@@ -24,5 +24,17 @@ export const lireVersion = (id) => request(`${MOTEUR}/versions/${id}`);
 /** Annule une version appliquée (crée son inverse). */
 export const annulerVersion = (id) => request(`${MOTEUR}/versions/${id}/annuler`, { method: 'POST' });
 
+/** La liste « Déjà pris en compte » du profil (ADM-02c). */
+export const lireProfil = () => request(`${MOTEUR}/contraintes/profil`);
+
+/** Les contraintes de l'école en vigueur aujourd'hui. */
+export const lireContraintes = () => request(`${MOTEUR}/contraintes`);
+
+/** Les six modèles de contrainte. */
+export const lireGabarits = () => request(`${MOTEUR}/gabarits`);
+
+/** Vérification à blanc de contraintes : refus, contradictions, contrôle de place si une période est donnée. */
+export const verifierContraintes = (corps) => request(`${MOTEUR}/contraintes/verifier`, { method: 'POST', body: corps });
+
 /** Abandonne un brouillon. */
 export const abandonnerVersion = (id) => request(`${MOTEUR}/versions/${id}/abandonner`, { method: 'POST' });

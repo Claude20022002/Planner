@@ -10,6 +10,9 @@ const TEXTES = {
     'configuration.refus.version_depassee': 'Version {{version}} changed this setting.',
     'configuration.refus.DATE_EFFET_PASSEE': 'Choose today or a later date.',
     'configuration.refus.inconnu': 'Refused.',
+    'configuration.refus.plage_inversee': 'The end time must come after the start time.',
+    'configuration.refus.champ_invalide.entier': 'Enter a whole number from {{min}} to {{max}}.',
+    'configuration.refus.champ_invalide.autre': 'This value is not valid.',
 };
 // Traduction minimale : clé connue avec ses paramètres, sinon defaultValue (comme i18next)
 const t = (cle, o = {}) => (TEXTES[cle] ? TEXTES[cle].replace(/\{\{(\w+)\}\}/g, (_, n) => o[n]) : (o.defaultValue ?? cle));
@@ -40,4 +43,11 @@ test('le refus se lit dans l’erreur de l’API', () => {
     const erreur = Object.assign(new Error('Erreur 409'), { response: { data: { code: 'VERSION_DEPASSEE', message: 'fr', violations: [{ cle: 'X' }] } } });
     assert.deepEqual(refusDeLErreur(erreur), { code: 'VERSION_DEPASSEE', message: 'fr', violations: [{ cle: 'X' }] });
     assert.deepEqual(refusDeLErreur(new Error('Réseau')), { code: null, message: 'Réseau', violations: [] });
+});
+
+test('ADM-02c : codes des contraintes, famille des malformés, champ invalide selon le type du champ', () => {
+    assert.equal(texteDuRefus({ code: 'plage_inversee', message: 'fr' }, t), 'The end time must come after the start time.');
+    for (const code of ['gabarit_inconnu', 'champ_inconnu']) assert.equal(texteDuRefus({ code, message: 'fr' }, t), 'This change is malformed.', code);
+    assert.equal(texteDuRefus({ code: 'champ_invalide', message: 'fr' }, t, { champ: { type: 'entier', min: 1, max: 3 } }), 'Enter a whole number from 1 to 3.');
+    assert.equal(texteDuRefus({ code: 'champ_invalide', message: 'fr' }, t), 'This value is not valid.');
 });

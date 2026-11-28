@@ -2,11 +2,12 @@
  * Brouillon de la page « Configuration » (ADM-02b) : les changements tenus par l'écran jusqu'à
  * « Appliquer », jamais gardés dans le navigateur ni envoyés au serveur avant l'aperçu.
  * `tour` change quand les champs doivent reprendre leur valeur (tout effacer, retirer, revenir au départ).
- * `regles`, `contraintes` et `retirer` restent vides en 02b : l'onglet des règles (02c) les remplira.
+ * L'onglet « Règles de génération » (ADM-02c) remplit `regles` (choix des règles réglables), `contraintes`
+ * (ajouts, chacun avec une clé locale `cle`, jamais envoyée) et `retirer` (numéros des contraintes en vigueur).
  * Fonctions pures.
  */
 
-export const BROUILLON_VIDE = { reglages: {}, regles: {}, contraintes: [], retirer: [], tour: 0 };
+export const BROUILLON_VIDE = { reglages: {}, regles: {}, contraintes: [], retirer: [], suivante: 1, tour: 0 };
 
 /** Pose une valeur (unité stockée) ; une valeur égale à celle en vigueur sort du brouillon. */
 export const poserReglage = (b, id, valeur, enVigueur) => {
@@ -23,6 +24,24 @@ export const retirerReglage = (b, id, { remettre = false } = {}) => {
     return { ...b, reglages: reste, tour: remettre ? b.tour + 1 : b.tour };
 };
 
+/** Choisit l'importance d'une règle ; le choix en vigueur la retire du brouillon. */
+export const choisirRegle = (b, id, choix, enVigueur) => {
+    const { [id]: _ancien, ...reste } = b.regles;
+    return { ...b, regles: choix === enVigueur ? reste : { ...reste, [id]: choix } };
+};
+
+/** Ajoute une contrainte, avec sa clé locale. */
+export const ajouterContrainte = (b, contrainte) => ({ ...b, contraintes: [...b.contraintes, { ...contrainte, cle: b.suivante }], suivante: b.suivante + 1 });
+
+/** Enlève du brouillon une contrainte ajoutée. */
+export const enleverContrainte = (b, cle) => ({ ...b, contraintes: b.contraintes.filter((c) => c.cle !== cle) });
+
+/** Retire une contrainte en vigueur (une seule fois). */
+export const retirerEnVigueur = (b, id) => (b.retirer.includes(id) ? b : { ...b, retirer: [...b.retirer, id] });
+
+/** Garde une contrainte en vigueur qu'on allait retirer. */
+export const garderEnVigueur = (b, id) => ({ ...b, retirer: b.retirer.filter((x) => x !== id) });
+
 /** Vide le brouillon. */
 export const viderBrouillon = (b) => ({ ...BROUILLON_VIDE, tour: b.tour + 1 });
 
@@ -30,14 +49,16 @@ export const viderBrouillon = (b) => ({ ...BROUILLON_VIDE, tour: b.tour + 1 });
 export const compter = (b) => Object.keys(b.reglages).length + Object.keys(b.regles).length + b.contraintes.length + b.retirer.length;
 
 /** Corps envoyé à l'aperçu et à « Appliquer » (POST /api/moteur/versions/apercu et /versions). */
-export const corpsDe = (b, { date_effet, base, libelle }) => ({
+export const corpsDe = (b, { date_effet, base, libelle, id_periode }) => ({
     ...(libelle?.trim() ? { libelle: libelle.trim() } : {}),
     date_effet,
     base,
     lignes: Object.entries(b.reglages).map(([cle, c]) => (c.retiree ? { cle, retiree: true } : { cle, valeur: c.valeur })),
     regles: Object.entries(b.regles).map(([id, choix]) => ({ id, choix })),
-    contraintes: b.contraintes,
+    contraintes: b.contraintes.map(({ cle: _cle, ...c }) => c),
     retirer: b.retirer,
+    // Le contrôle de place de l'aperçu (réponse 14) : seulement si une période est choisie
+    ...(id_periode ? { id_periode } : {}),
 });
 
 /** Réducteur de useBrouillon. */
@@ -51,6 +72,16 @@ export const reduireBrouillon = (b, action) => {
             return retirerReglage(b, action.id, { remettre: action.remettre });
         case 'vider':
             return viderBrouillon(b);
+        case 'choisir':
+            return choisirRegle(b, action.id, action.choix, action.enVigueur);
+        case 'ajouterContrainte':
+            return ajouterContrainte(b, action.contrainte);
+        case 'enleverContrainte':
+            return enleverContrainte(b, action.cle);
+        case 'retirerEnVigueur':
+            return retirerEnVigueur(b, action.id);
+        case 'garderEnVigueur':
+            return garderEnVigueur(b, action.id);
         default:
             return b;
     }

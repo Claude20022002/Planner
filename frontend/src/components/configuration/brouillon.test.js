@@ -1,7 +1,7 @@
 /** Vérifie le brouillon de la page « Configuration » : changements, retours, compte et corps envoyé. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BROUILLON_VIDE, compter, corpsDe, poserReglage, reduireBrouillon, retirerReglage, revenirAuDepart, viderBrouillon } from './brouillon.js';
+import { ajouterContrainte, BROUILLON_VIDE, choisirRegle, compter, corpsDe, enleverContrainte, garderEnVigueur, poserReglage, reduireBrouillon, retirerEnVigueur, retirerReglage, revenirAuDepart, viderBrouillon } from './brouillon.js';
 
 const TRAJET = 'LOG.TRAJET.CAMPUS_DEFAUT';
 const GROUPE = 'HOR.REGLE.MAX_H_JOUR_GROUPE';
@@ -65,4 +65,45 @@ test('le réducteur suit les actions et ignore les inconnues', () => {
     b = reduireBrouillon(b, { type: 'retirer', id: TRAJET, remettre: true });
     assert.equal(compter(b), 1);
     assert.equal(compter(reduireBrouillon(b, { type: 'vider' })), 0);
+});
+
+// ADM-02c : règles du profil et contraintes de l'école
+const PLAGE = { gabarit: 'plage_interdite', cibles: [{ type: 'ecole', id: null }], parametres: { jours: ['lundi'], debut: '08:00', fin: '09:00' }, nature: 'impossible', insistance: null };
+
+test('choisir une règle ; le choix en vigueur la retire du brouillon', () => {
+    const b = choisirRegle(BROUILLON_VIDE, 'HOR.REGLE.TROUS', 'coupee', 'normal');
+    assert.deepEqual(b.regles, { 'HOR.REGLE.TROUS': 'coupee' });
+    assert.equal(compter(b), 1);
+    assert.deepEqual(choisirRegle(b, 'HOR.REGLE.TROUS', 'normal', 'normal').regles, {});
+});
+
+test('ajouter et enlever une contrainte par sa clé locale ; retirer et garder une contrainte en vigueur', () => {
+    let b = ajouterContrainte(ajouterContrainte(BROUILLON_VIDE, PLAGE), { ...PLAGE, parametres: { ...PLAGE.parametres, jours: ['mardi'] } });
+    assert.deepEqual(b.contraintes.map((c) => c.cle), [1, 2]);
+    b = enleverContrainte(b, 1);
+    assert.deepEqual(b.contraintes.map((c) => c.parametres.jours[0]), ['mardi']);
+    b = retirerEnVigueur(retirerEnVigueur(b, 40), 40);
+    assert.deepEqual(b.retirer, [40]);
+    assert.equal(compter(b), 2);
+    assert.deepEqual(garderEnVigueur(b, 40).retirer, []);
+});
+
+test('le corps envoie les contraintes sans clé locale, les choix, les retraits et la période', () => {
+    const b = retirerEnVigueur(choisirRegle(ajouterContrainte(BROUILLON_VIDE, PLAGE), 'HOR.REGLE.TROUS', 'beaucoup', 'normal'), 40);
+    const corps = corpsDe(b, { date_effet: '2026-12-01', base: 4, id_periode: 3 });
+    assert.deepEqual(corps.contraintes, [PLAGE]);
+    assert.deepEqual(corps.regles, [{ id: 'HOR.REGLE.TROUS', choix: 'beaucoup' }]);
+    assert.deepEqual(corps.retirer, [40]);
+    assert.equal(corps.id_periode, 3);
+    assert.equal('id_periode' in corpsDe(b, { date_effet: '2026-12-01', base: 4, id_periode: null }), false);
+});
+
+test('le réducteur suit les actions des règles et des contraintes', () => {
+    let b = reduireBrouillon(BROUILLON_VIDE, { type: 'choisir', id: 'HOR.REGLE.TROUS', choix: 'peu', enVigueur: 'normal' });
+    b = reduireBrouillon(b, { type: 'ajouterContrainte', contrainte: PLAGE });
+    b = reduireBrouillon(b, { type: 'retirerEnVigueur', id: 9 });
+    assert.equal(compter(b), 3);
+    b = reduireBrouillon(b, { type: 'enleverContrainte', cle: 1 });
+    b = reduireBrouillon(b, { type: 'garderEnVigueur', id: 9 });
+    assert.equal(compter(b), 1);
 });

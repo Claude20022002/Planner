@@ -5,7 +5,7 @@
  */
 const configuration = {
     intro: 'Réglez ce que le calcul des emplois du temps et les contrôles appliquent à toute l’école. Vos changements forment un brouillon : vous voyez leur effet avant de les appliquer.',
-    onglets: { libelle: 'Parties de la configuration', reglages: 'Réglages', historique: 'Historique' },
+    onglets: { libelle: 'Parties de la configuration', regles: 'Règles de génération', reglages: 'Réglages', historique: 'Historique' },
     reglages: {
         HOR_REGLE_MAX_H_JOUR_GROUPE: { nom: 'Heures par jour · groupe', aide: 'Au-delà, une séance de plus dans la journée du groupe est refusée.' },
         ENS_CHARGE_MAX_H_JOUR: { nom: 'Heures par jour · enseignant', aide: 'Au-delà, une séance de plus dans la journée de l’enseignant est refusée.' },
@@ -19,6 +19,7 @@ const configuration = {
     dansBrouillon: 'Changé dans le brouillon',
     revenirDepart: 'Revenir à la valeur de départ',
     retirerDuBrouillon: 'Retirer du brouillon',
+    choix: { libelle: 'Importance de la règle', coupee: 'Coupée', peu: 'Peu', normal: 'Normal', beaucoup: 'Beaucoup', particulier: 'Réglage particulier' },
     effet: {
         saisie_et_generation: 'S’applique tout de suite aux séances placées à la main, et à la prochaine génération.',
         immediat: 'S’applique tout de suite.',
@@ -50,6 +51,9 @@ const configuration = {
         applique: 'Réglages appliqués.',
         prevu: 'Réglages prévus pour le {{date}}.',
         erreur: 'L’aperçu n’a pas pu être calculé. Réessayez.',
+        periode: 'Période du contrôle de place',
+        ajoutee: 'Ajoutée : {{phrase}}',
+        retiree: 'Retirée : {{phrase}}',
     },
     historique: {
         vide: { titre: 'Aucun changement pour l’instant', description: 'Les réglages appliqués apparaîtront ici, avec leur date et leur auteur.' },
@@ -110,6 +114,20 @@ const configuration = {
         VERSION_INTROUVABLE: 'Cette version n’existe plus : rechargez l’historique.',
         DROIT_INSUFFISANT: 'Cette version change une règle fixée par Planner : votre école ne peut pas l’annuler.',
         inconnu: 'Cette demande est refusée.',
+        cibles_vides: 'Choisissez au moins une cible.',
+        cible_interdite: 'Ce modèle ne s’applique pas à cette sorte de cible.',
+        cibles_incompatibles: '« Toute l’école » ou une salle ne se combine pas avec une autre sorte de cible : déclarez une contrainte à part.',
+        cible_inexistante: 'Cette cible n’existe plus : choisissez-en une autre.',
+        champ_manquant: 'Ce champ est à remplir.',
+        champ_invalide: { jours: 'Choisissez au moins un jour.', heure: 'Saisissez une heure.', entier: 'Saisissez un nombre entier de {{min}} à {{max}}.', matieres: 'Choisissez au moins une matière.', autre: 'Cette valeur n’est pas valide.' },
+        hors_liste: 'Choisissez une valeur de la liste.',
+        plage_inversee: 'L’heure de fin doit venir après l’heure de début.',
+        matieres_communes: 'Une même matière ne peut pas être des deux côtés.',
+        nature_interdite: 'Ce modèle ne peut pas être obligatoire avec ces réglages.',
+        insistance_interdite: 'Une contrainte obligatoire n’a pas d’insistance.',
+        contrainte_introuvable: 'Cette contrainte n’est plus en vigueur : rechargez la page.',
+        regle_non_reglable: 'Cette règle ne se règle pas depuis votre école.',
+        choix_invalide: 'Ce choix n’existe pas pour cette règle.',
     },
 };
 

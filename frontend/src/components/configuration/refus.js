@@ -14,6 +14,8 @@ const FAMILLES = {
     parametre_inconnu: 'mal_forme',
     cible_invalide: 'mal_forme',
     forme_invalide: 'mal_forme',
+    gabarit_inconnu: 'mal_forme',
+    champ_inconnu: 'mal_forme',
 };
 
 /** Le refus porté par une erreur de l'API : { code, message, violations }. */
@@ -26,9 +28,13 @@ export const refusDeLErreur = (erreur) => {
  * Le texte d'un refus (violation ou erreur).
  * @param {object} refus { code, message, id_version? }
  * @param {Function} t traduction
- * @param {object} [o] bornes : { min, max } déjà lisibles, pour hors_bornes
+ * @param {object} [o] bornes : { min, max } déjà lisibles, pour hors_bornes ; champ : le champ du modèle
+ *   (GET /gabarits), pour dire `champ_invalide` selon son type (ADM-02c)
  */
-export const texteDuRefus = (refus, t, { bornes } = {}) => {
+export const texteDuRefus = (refus, t, { bornes, champ } = {}) => {
+    if (refus?.code === 'champ_invalide') {
+        return t(`configuration.refus.champ_invalide.${champ?.type ?? 'autre'}`, { min: champ?.min, max: champ?.max, defaultValue: t('configuration.refus.champ_invalide.autre') });
+    }
     const code = FAMILLES[refus?.code] ?? refus?.code;
     const repli = refus?.message || t('configuration.refus.inconnu');
     // Sans bornes lisibles, la phrase du serveur dit mieux les bornes qu'un texte à trous
