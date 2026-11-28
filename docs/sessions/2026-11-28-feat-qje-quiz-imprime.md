@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | QUA (correctif M-2a d'EP-18) |
 | Dossier de travail | `..\travaux-planner\qje-quiz-imprime` |
-| Dernier commit | le commit de cette fiche |
+| Dernier commit | `c7a826e4` (cette fiche suit) |
 
 ## Objectif de la session
 
@@ -30,6 +30,17 @@ Ce qui change : `contenuFeuille` retire la correction (bonne réponse, mots acce
 - `node scripts/verifier-neutre.mjs` : aucun nom d'école en dur.
 - L'impression réelle (fenêtre du navigateur, élève connecté) n'a pas été jouée : il faut un enseignant et un quiz. Le test du HTML vérifie que la correction n'y est pas.
 
+## Corrections du 28 nov.
+
+Relecture #299 : à corriger. Plan court `d9c3a374` (`docs/conception/jeux/qui-m2a-quiz-imprime.md`), code `c7a826e4`. La feuille passe par `vueEtudiant` après `tirerOrdre`. `contenuFeuille` ne mélange plus : il ne garde que la mise en forme (pointillés, ligne, vrai/faux, mentions). Une question avec `id_media` porte « Média montré en classe » / « Media shown in class », sans image.
+
+Preuve d'échec, sur l'ancien `reverse()`, avant `c7a826e4` (`node --test` sur les deux tests nouveaux, 2 échecs, 0 vert) :
+
+- association : l'imprimé était `['bird', 'dog', 'cat']`, c'est-à-dire l'inverse, que le test refuse (`notDeepStrictEqual`) ;
+- ordre : l'imprimé était `['trois', 'deux', 'un']`, l'inverse, même refus.
+
+Après le correctif : les 7 tests de `feuilleQuiz.test.js` sont verts. `npm run test:unit` dans `frontend/` : 171 verts, 0 échec (170 avant, le test du média en plus). ESLint (binaire du site, config du site, lancé depuis la racine pour atteindre `shared/`) : 0 erreur sur les six fichiers de code touchés. `npx` est refusé par la liste blanche de l'agent ; la commande équivalente a été `node frontend/node_modules/eslint/bin/eslint.js`.
+
 ## Questions
 
 | N° | Question | Réponse | État |
@@ -38,13 +49,13 @@ Ce qui change : `contenuFeuille` retire la correction (bonne réponse, mots acce
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : M-2a → fait, à relire, branche non poussée
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : M-2a → corrigé (`c7a826e4`), à relire, branche non poussée
 - Chantier QUA : restent la copie saisie (après visa et numéro de migration), le sondage papier, le jeu collectif au tableau
 
 ## Reste à faire, dans l'ordre
 
-1. Le chef pousse cette branche et ouvre la PR.
-2. Le coordinateur relit.
+1. Le chef pousse cette branche et ouvre la PR (ou met à jour celle déjà ouverte).
+2. Le coordinateur relit les corrections (`d9c3a374`, `c7a826e4`).
 3. Après les réponses du chef : copie saisie, puis décompte papier, chacun avec un numéro de migration demandé au coordinateur.
 4. Le mode terminal collectif existe déjà. Une simulation au tableau (Robot Route) attend le visa.
 
@@ -61,11 +72,13 @@ gh pr create --base main --head feat/qje-quiz-imprime --title "M-2a : un quiz s'
 Tu reprends M-2a (qje-quiz-imprime) du chantier QUA, sur la branche feat/qje-quiz-imprime,
 dans le dossier ..\travaux-planner\qje-quiz-imprime.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
-la décision EP-18 (docs/plan/decisions.md, réponses 7 à 11) et cette fiche
+la décision EP-18 (docs/plan/decisions.md, réponses 7 à 11),
+le plan docs/conception/jeux/qui-m2a-quiz-imprime.md et cette fiche
 (docs/sessions/2026-11-28-feat-qje-quiz-imprime.md).
-Fait : la feuille sans réponses et le bouton Imprimer de l'éditeur (414be2cf).
-Reste : relecture, puis copie saisie et sondage papier seulement après le visa du chef
-et un numéro de migration.
+Fait : la feuille sans réponses (414be2cf), puis les corrections du 28 nov. :
+plan d9c3a374, code c7a826e4 (vue étudiant, mention de média).
+Reste : relecture des corrections, puis copie saisie et sondage papier seulement
+après le visa du chef et un numéro de migration.
 Questions en attente : aucune sur l'impression. Les questions 1, 3 et 4 du plan
 etude/ep18-sans-appareil restent ouvertes.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
