@@ -11,7 +11,7 @@ import { TableSkeleton } from '../../design-system/components/PremiumSkeleton';
 import DetailVersion from './DetailVersion';
 import { actionsDe, auteurDe, compteDe, dateLisible, etatDe, libelleDe, TEINTES } from './historique';
 
-export default function OngletHistorique({ modele: m, aujourdhui, reglages }) {
+export default function OngletHistorique({ modele: m, aujourdhui, reglages, noms }) {
     const { t, i18n } = useTranslation();
     const date = (jour) => dateLisible(jour, i18n.language);
     if (m.erreur) {
@@ -66,7 +66,7 @@ export default function OngletHistorique({ modele: m, aujourdhui, reglages }) {
                                 )}
                             </Stack>
                             <Collapse in={Boolean(detail)} unmountOnExit>
-                                {detail && <DetailVersion detail={detail} reglages={reglages} />}
+                                {detail && <DetailVersion detail={detail} reglages={reglages} noms={noms} />}
                             </Collapse>
                         </Box>
                     );

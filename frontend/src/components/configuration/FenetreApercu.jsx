@@ -2,6 +2,8 @@
  * La fenêtre d'aperçu (ADM-02b, réponses 3, 7, 8 et 13) : date d'effet (jour de l'école par défaut,
  * jamais une date passée), libellé facultatif, avant → après et quand pour chaque réglage, refus sous
  * leur ligne, conflits avec « Recharger », puis « Appliquer », actif seulement si le serveur le permet.
+ * ADM-02c : une règle se dit par son nom traduit et son choix ; les contraintes ajoutées et retirées, le
+ * contrôle de place et sa période sont dans ApercuContraintes.
  */
 import { useTranslation } from 'react-i18next';
 import { Alert, AlertTitle, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography, useMediaQuery } from '@mui/material';
@@ -9,17 +11,21 @@ import { useTheme } from '@mui/material/styles';
 import { dateLisible } from './historique';
 import { cleTexte, valeurLisible } from './reglages';
 import { texteDuRefus } from './refus';
+import { nomDeRegle } from './regles';
+import ApercuContraintes from './ApercuContraintes';
 
 const titreId = 'titre-apercu-configuration';
 
-export default function FenetreApercu({ modele: m, reglages = [] }) {
+export default function FenetreApercu({ modele: m, reglages = [], contraintes = {} }) {
     const { t, i18n } = useTranslation();
     const theme = useTheme();
     const plein = useMediaQuery(theme.breakpoints.down('sm'));
     const parId = new Map(reglages.map((r) => [r.id, r]));
     const r = m.resultat;
     const lisible = (id, v) => (parId.has(id) ? valeurLisible(parId.get(id), v, t) : v === null || v === undefined ? '—' : String(v));
-    const nomDe = (c) => t(`configuration.reglages.${cleTexte(c.id)}.nom`, { defaultValue: c.nom ?? c.id });
+    const estRegle = (c) => c.avant?.choix !== undefined || c.apres?.choix !== undefined;
+    const nomDe = (c) => (estRegle(c) ? nomDeRegle({ id: c.id, nom: c.nom }, t) : t(`configuration.reglages.${cleTexte(c.id)}.nom`, { defaultValue: c.nom ?? c.id }));
+    const valeurDe = (c, cote) => (c[cote]?.choix ? t(`configuration.choix.${c[cote].choix}`) : lisible(c.id, c[cote]?.valeur));
     const bornesDe = (cle) => (parId.has(cle) ? { min: lisible(cle, parId.get(cle).min), max: lisible(cle, parId.get(cle).max) } : undefined);
     const texte = (v) => texteDuRefus(v, t, { bornes: bornesDe(v.cle) });
     const quand = (c) => {
@@ -31,7 +37,8 @@ export default function FenetreApercu({ modele: m, reglages = [] }) {
     const violations = r?.violations ?? [];
     const conflits = r?.conflits ?? [];
     const changees = new Set((r?.changements ?? []).map((c) => c.id));
-    const sansLigne = violations.filter((v) => !changees.has(v.cle));
+    // Les refus des contraintes vont sous leur ligne (ApercuContraintes), ceux des règles sous la leur
+    const sansLigne = violations.filter((v) => !changees.has(v.cle) && !changees.has(v.regle) && v.contrainte === undefined && v.retrait === undefined);
 
     return (
         <Dialog open={m.ouvert} onClose={m.fermer} fullScreen={plein} maxWidth="sm" fullWidth aria-labelledby={titreId}>
@@ -89,14 +96,14 @@ export default function FenetreApercu({ modele: m, reglages = [] }) {
                         </Alert>
                     )}
                     {(r?.changements ?? []).map((c) => {
-                        const refusDeLaLigne = violations.filter((v) => v.cle === c.id);
+                        const refusDeLaLigne = violations.filter((v) => v.cle === c.id || v.regle === c.id);
                         return (
                             <Box key={c.id} sx={{ borderTop: '1px solid', borderColor: 'divider', pt: 1.5 }}>
                                 <Typography variant="subtitle2" component="h3">
                                     {nomDe(c)}
                                 </Typography>
                                 <Typography variant="body2">
-                                    {t('configuration.apercu.avant', { valeur: lisible(c.id, c.avant?.valeur) })} → {t('configuration.apercu.apres', { valeur: lisible(c.id, c.apres?.valeur) })}
+                                    {t('configuration.apercu.avant', { valeur: valeurDe(c, 'avant') })} → {t('configuration.apercu.apres', { valeur: valeurDe(c, 'apres') })}
                                 </Typography>
                                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                                     {quand(c)}
@@ -109,6 +116,7 @@ export default function FenetreApercu({ modele: m, reglages = [] }) {
                             </Box>
                         );
                     })}
+                    <ApercuContraintes resultat={r} periode={m.periode} {...contraintes} />
                 </Stack>
             </DialogContent>
             <DialogActions>

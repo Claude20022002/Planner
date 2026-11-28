@@ -39,6 +39,20 @@ export const basculerEcole = (c, coche) => ({ ...c, cibles: coche ? [{ type: 'ec
 /** Les cibles d'un type remplacées par ces identifiants (« toute l'école » sort). */
 export const poserCibles = (c, type, ids) => ({ ...c, cibles: [...c.cibles.filter((x) => x.type !== type && x.type !== 'ecole'), ...ids.map((id) => ({ type, id }))] });
 
+/** Les cibles qu'un type propose, tirées des listes du référentiel (R-8) : { id, nom }, par nom. */
+export const optionsDe = (type, listes, t) => {
+    const l = listes ?? {};
+    const parType = {
+        rythme: () => (l.rythmes ?? []).map((r) => ({ id: r, nom: t(`ref.regimes.${r}`, { defaultValue: r }) })),
+        filiere: () => (l.filieres ?? []).map((f) => ({ id: f.id_filiere, nom: f.nom_filiere })),
+        groupe: () => (l.groupes ?? []).map((g) => ({ id: g.id_groupe, nom: g.nom_groupe })),
+        matiere: () => (l.matieres ?? []).map((c) => ({ id: c.id_cours, nom: c.nom_cours })),
+        enseignant: () => (l.enseignants ?? []).map((e) => ({ id: e.id_user, nom: `${e.user?.prenom ?? ''} ${e.user?.nom ?? ''}`.trim() })),
+        salle: () => (l.salles ?? []).map((s) => ({ id: s.id_salle, nom: s.nom_salle })),
+    };
+    return (parType[type]?.() ?? []).sort((a, b) => String(a.nom).localeCompare(String(b.nom)));
+};
+
 /** Un champ permet-il au moins de composer la phrase ? */
 const rempli = (v) => (Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && v !== '');
 
