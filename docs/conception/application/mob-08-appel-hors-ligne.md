@@ -1,0 +1,175 @@
+# MOB-08 · Appel à la main hors ligne — conception
+
+| | |
+|---|---|
+| Module | [MOB](../../plan/modules/MOB-application.md) · étape 3, le supérieur |
+| Branche | `feat/mob-08-appel-hors-ligne`, base `3daf2771` |
+| Rédigé par | Codex, le 2026-11-28 |
+| **Validé** | En attente de Claude20022002 |
+| Mandat | Conception seule, demandée par le coordinateur le 28 novembre à la suite de l’arbitrage du chef. L’ouverture du chantier ou l’exception de réalisation reste à confirmer au suivi. |
+
+## 1. Objet et critère de « terminé »
+
+En mode avion, l’enseignant fait l’appel à la main pour une séance préparée avec du réseau. Planner garde les choix et l’heure de leur saisie. Au retour du réseau, après contrôle des droits, des heures et de l’état de la séance, le serveur enregistre l’appel une seule fois ou explique à l’enseignant comment reprendre la saisie. Un appel fait entre-temps sur un autre appareil, par QR ou à partir du papier reste visible et conserve ses données.
+
+La recette couvre le navigateur et l’application enseignant, après MOB-02 pour le natif. Elle coupe le réseau avant la première coche puis de nouveau après l’écriture serveur et avant l’accusé de réception. L’enseignant retrouve les mêmes choix, voit le passage de « En attente d’envoi » à « Envoyé » et ne crée ni doublon ni deuxième clôture. Lors d’un conflit, le serveur n’applique aucune partie du lot et l’écran permet de comparer sa saisie à l’état officiel, si le compte a toujours le droit de le consulter.
+
+## 2. Ce qui existe
+
+| Sujet | Point de départ vérifié |
+|---|---|
+| Appel web | [`Appel.jsx`, chargement et mise à jour](../../../frontend/src/pages/Appel.jsx#L87) : l’écran charge la liste, ouvre l’appel et interroge l’API. [La coche et la clôture](../../../frontend/src/pages/Appel.jsx#L128) attendent le serveur. |
+| Droits et liste | [`appel.js`, `seanceDeLEnseignant` et `etudiantsAttendus`](../../../backend/services/presences/appel.js#L65) : enseignant principal, co-enseignant habilité ou administration. Les attendus viennent des groupes et sous-groupes de la séance. |
+| Écritures concurrentes | [`appel.js`](../../../backend/services/presences/appel.js) ouvre, rouvre, ferme, enregistre le scan et applique la vérification surprise. [`statuts.js`](../../../backend/services/presences/statuts.js#L19) marque présent, en retard ou absent et journalise certaines corrections après clôture. Une absence est une suppression ou l’absence de ligne. |
+| Données serveur | [`AppelSeance`](../../../backend/models/AppelSeance.js) porte l’ouverture, la fermeture, l’auteur et le secret QR. [`Presence`](../../../backend/models/Presence.js) porte l’origine, `marque_le` et `modifie_le`. La [migration 0026](../../../backend/migrations/0026-appel-presences.js) impose l’unicité par séance et étudiant. |
+| Horloge | M-10 est dans la base examinée. Le serveur utilise la date de l’école, définie à ce stade par l’installation. Le mode et la date limite de M-1 viennent du serveur. [Décisions M-10 et M-1](../../plan/decisions.md). |
+| Papier et saisie après coup M-1 | Le plan `docs/conception/emploi-du-temps/edt-feuille-appel.md` se lit sur `origin/feat/edt-feuille-appel` (`be800297`). La base examinée précède son intégration. La feuille s’imprime en ligne et la clôture après coup, à la date serveur de l’école, est possible jusqu’au septième jour inclus sous ses conditions. Elle compte dans les taux et pour le visa, avec un état distinct revu par l’administration. |
+| Session et stockage web | [`AuthContext.jsx`](../../../frontend/src/contexts/AuthContext.jsx#L17) vérifie le compte en ligne au chargement. Aucun service worker ni usage d’IndexedDB trouvé dans le front. |
+| Session et stockage mobile | [`AuthContext.jsx`](../../../mobile/src/auth/AuthContext.jsx#L35) prévoit une ouverture en mode réseau indisponible, mais l’identité du profil n’y est pas rétablie dans ce cas. [La connexion refuse les enseignants](../../../mobile/src/auth/AuthContext.jsx#L63). [`cache.js`](../../../mobile/src/cache.js) est un cache AsyncStorage dont les erreurs d’écriture sont ignorées. Une file d’appels demande une écriture confirmée et un espace dédié. |
+
+## 3. Questions et réponses
+
+Toutes les propositions ci-dessous attendent le chef. Les délais chiffrés de M-1 sont des décisions déjà prises pour M-1.
+
+| N° | Question | Proposition | Réponse du chef | Bloque |
+|---|---|---|---|---|
+| 1 | Quel ordre et quel accès livrer sur le web ? | Serveur commun et pilote web après M-1. Le web continue depuis une session ouverte et déverrouille les brouillons après rechargement dès que le même compte se reconnecte. Le téléphone peut reprendre hors ligne après redémarrage, avec le déverrouillage local et MOB-02 livré. Si la décision « MOB-02 avant MOB-08 » s’applique à toute publication, conserver le pilote web en recette jusque-là. | En attente | Ordre de livraison et accès |
+| 2 | Qui peut préparer une séance et sur quel appareil ? | Enseignant habilité, y compris co-enseignant et vacataire selon les droits de la séance, sur un appareil de confiance choisi à la préparation. L’administration garde ses droits en ligne. Ajouter son mode hors ligne seulement sur validation explicite. | En attente | Droits et recette |
+| 3 | Quelles séances et quelles données préparer ? | Préparer explicitement une séance identifiée, du jour ou à venir dans une fenêtre à fixer. Garder l’en-tête, les noms des attendus, les statuts nécessaires, puis saisir présent, retard ou absent. Garder les motifs en ligne. Déduire la fenêtre de saisie du calendrier serveur et fixer le délai d’avance, le volume maximal et les durées de conservation avant réalisation. | En attente | Contrat, stockage |
+| 4 | Quand accepter une heure hors ligne, et jusqu’à quand ? | Conserver l’heure déclarée et l’heure de réception séparément. Pour l’acceptation automatique, borner la saisie au jour de la séance dans l’école, au repère serveur et à la réception, et refuser les incohérences détectées. Proposer comme limite d’envoi le même dernier jour que M-1. Le chef fixe la tolérance du contrôle de dérive, les conditions de reprise après perte du repère et le délai de conservation des refus. | En attente | Contrôle des heures |
+| 5 | Comment arbitrer un appel concurrent ou une séance fermée ? | Refuser le lot entier si l’état ou les attendus ont changé depuis la préparation, même pour des étudiants différents. Une séance déjà clôturée passe par les corrections en ligne autorisées. L’enseignant compare les écarts et choisit à nouveau, ligne par ligne. Aucun bouton d’écrasement ni réouverture automatique. | En attente | Conflits et clôture |
+| 6 | Quel effet sur le visa et les heures payées lorsque l’envoi arrive un autre jour ? | Afficher « Appel hors ligne reçu après coup », avec le même traitement de taux, de visa comptabilisé et de vérification administrative que celui décidé pour M-1. Un envoi reçu le jour même suit le visa ordinaire, avec l’origine hors ligne visible. Une heure douteuse ou un lot refusé ne produit aucun visa à lui seul. | En attente | Visa et traçabilité |
+| 7 | Que faire des brouillons sur les postes partagés, en cas d’expiration ou au retrait des droits ? | Appareil de confiance avec consentement explicite, stockage chiffré, accès borné dans le temps. À la déconnexion volontaire, proposer de rester ou d’abandonner et purger. À l’expiration de session, verrouiller et demander le même compte. Si le serveur confirme le retrait du droit, retirer l’accès et purger les données nominatives, avec un avis générique. Valider la durée de rétention, la garde des clés et la gestion d’un retrait hors réseau. | En attente | Protection des données |
+| 8 | Comment traiter une correction après coup ? | Permettre de rectifier un brouillon avant envoi, en gardant l’heure du dernier choix. Pour une séance close, demander le chemin de correction en ligne et son journal existant. Pour une saisie tardive sans clôture, proposer M-1 lorsqu’il est disponible et que la séance est éligible, avec l’heure réelle de cette nouvelle saisie. | En attente | Reprise après refus |
+
+## 4. Solution proposée
+
+```mermaid
+sequenceDiagram
+    actor E as Enseignant
+    participant C as Web ou mobile
+    participant S as Serveur de l’école
+    participant B as Base de l’école
+    E->>C: Préparer une séance avec du réseau
+    C->>S: Demander les attendus et le repère signé
+    S-->>C: Instantané minimal, version et bornes
+    E->>C: Cocher puis terminer sans réseau
+    C->>C: Valider le stockage local puis afficher En attente
+    C->>S: Envoyer le lot identifié avec la session active
+    S->>B: Verrouiller la séance, vérifier droits, version et heures
+    alt Saisie recevable
+        B-->>S: Présences, clôture et reçu validés ensemble
+        S-->>C: Reçu stable, même si le lot a déjà été appliqué
+        C-->>E: Envoyé
+    else Refus métier
+        S-->>C: Motif et état officiel si autorisé
+        C-->>E: Refusé, avec action de reprise
+    end
+```
+
+### Préparer, saisir et conserver
+
+- Ajouter une préparation authentifiée dans `presenceRoutes.js`. Le serveur relit les droits et produit un instantané cohérent de la séance, des attendus et de l’état initial. Le repère signé lie l’installation, l’école, le compte, la séance, la version, les attendus et les bornes émises par le serveur. La préparation ne déclenche aucune ouverture de QR ni clôture.
+- Web : préparer depuis l’écran d’appel, avec un chemin manuel qui évite l’ouverture automatique du QR. Tant que la session ouverte permet l’accès, la séance préparée se coche sans appeler l’API. IndexedDB conserve le brouillon chiffré. La clé de travail réside en mémoire, réouverte en ligne dans le contexte du même compte après rechargement. Un écran fermé pendant une coupure impose le repli papier dans cette première version proposée, puis la reprise du brouillon après reconnexion.
+- Mobile : une entrée enseignant fournie par MOB-02 mène à ses séances préparées. Un stockage local transactionnel et chiffré garde les brouillons. Une clé courte, protégée par le trousseau de l’appareil et le contrôle de l’utilisateur local, permet la reprise hors ligne dans le profil autorisé. Vérifier la solution de stockage et son cycle de vie avant de choisir un paquet.
+- Chaque coche attend la confirmation de l’écriture locale. Une case non cochée reste distincte d’une absence explicite. Avant « Terminer », montrer les lignes sans choix et demander une confirmation explicite si une action les marque toutes absentes. Chaque choix final porte son heure de saisie. Un brouillon reste modifiable avant sa mise en file. « Terminer » scelle un lot d’identifiant immuable par séance et de contenu durable. Un lot envoyé ou dont le résultat est inconnu garde cet identifiant et ce contenu jusqu’à résolution.
+- Sans préparation utilisable, sans capacité de stockage ou sans droit local, expliquer le blocage et indiquer le parcours papier M-1. Pendant la coupure, masquer le QR, les actions de vérification surprise et les commandes qui exigent une réponse serveur.
+
+### Contrôler et synchroniser
+
+- Ancrer la saisie à l’instant UTC émis par le serveur. Le client enregistre l’UTC déclaré à chaque coche et, tant que le repère est continu, le temps écoulé depuis l’ancrage via l’horloge monotone. Le serveur valide la signature et la portée, contrôle que la saisie déclarée et l’heure de fin restent dans les bornes du repère, de la fenêtre de la séance et de la réception, puis compare l’heure déclarée à l’estimation ancrée avec la tolérance validée. Les dates métier sont évaluées avec l’horloge de l’école côté serveur. Une rupture de repère, une incohérence ou une fenêtre expirée conduit à un refus explicite ou à la reprise en ligne. Le contrôle établit une plausibilité. L’heure déclarée ne sert jamais à prolonger un droit, un délai ou à antidater une clôture.
+- Après redémarrage, un lot déjà scellé conserve les mesures prises lors de sa saisie. Si le brouillon mobile est encore ouvert et que le repère ne peut plus être vérifié, indiquer que les nouvelles coches sont provisoires et proposer la reprise en ligne à la reconnexion. La question 4 fixe les conditions d’acceptation de cette saisie.
+- Envoyer automatiquement les lots scellés pendant que Planner est actif, au redémarrage ou à la reprise de l’application avec une session valide, et lors du retour réseau. L’événement réseau sert de signal. La réponse API confirme l’accès effectif. Après un échec transitoire, réessayer avec temporisation progressive. Après un 401, demander au même compte de se réauthentifier. Un 403 avéré, une séance déplacée ou annulée, la modification des droits ou des attendus et un lot invalide ont des issues distinctes. Un refus métier attend une action de reprise.
+- La transaction de l’école verrouille la ligne `Affectations` de la séance, qui existe même avant l’ouverture de l’appel, puis relit les droits, les attendus, l’état, la version et l’éventuel reçu. Une réémission du même lot avec le même contenu canonique restitue son reçu si le compte reste autorisé. Un identifiant avec un contenu différent est refusé. Le contrôle de version s’applique à tout nouveau lot, avant toute écriture. L’enseignant ne reçoit le reçu qu’après validation de la transaction.
+- La version avance dans la même transaction pour chaque chemin qui modifie l’appel, y compris ouverture et réouverture, clôture ou projection, scan QR, vérification surprise, saisie et correction manuelles et fin après coup M-1. Le serveur compare aussi l’identité de la séance, son état et les attendus actuels au repère. Vérifier la protection concurrente des changements de planning et de groupe avec le modèle d’isolation de l’école avant l’implémentation. En cas de changement pendant l’envoi, le résultat doit correspondre à un état cohérent de la séance. Une modification suivie de son annulation doit rester détectable côté appel, même si les statuts visibles sont redevenus identiques.
+- Appliquer tous les statuts et la clôture ensemble. Si l’appel du jour était ouvert dans l’instantané et est toujours identique, terminer selon les règles existantes, sans émettre de QR. Si aucun appel n’a encore été créé, créer un appel manuel fermé. Si la séance est déjà clôturée, la reprise après comparaison utilise les corrections autorisées en ligne. Pour un envoi valide reçu après le jour de la séance, appliquer le traitement du visa décidé à la question 6. Aucun traitement n’écrit comme si la réception avait eu lieu le jour de la saisie.
+
+### Ce que voit l’enseignant
+
+| État visible | Information et action |
+|---|---|
+| **Brouillon enregistré sur cet appareil** | Choix modifiables, séance, date et heure du dernier choix. « Terminer » met l’appel complet en file. |
+| **En attente d’envoi** | Appel scellé localement. Préciser si la connexion, la réponse du serveur ou la reconnexion au compte est attendue. Permettre de relancer le même lot. |
+| **Envoyé** | Afficher les heures de saisie et de réception avec leurs libellés, et le résultat officiel. Effacer l’instantané nominatif local dès réception du reçu. |
+| **Refusé** | Afficher le motif, conserver le brouillon dans les limites autorisées et donner l’action adaptée. En cas de conflit, présenter les différences avec la liste officielle, puis ouvrir la correction en ligne ou une nouvelle préparation si la séance le permet. En cas de retrait de droit, afficher seulement l’avis de refus. |
+
+Afficher le statut sur la séance et dans la liste des envois en attente. L’état reste lisible au clavier et par lecteur d’écran, avec des libellés traduits dans les langues disponibles et un signal accessible au changement d’état. Il reste visible après la disparition du message temporaire et respecte la lecture de droite à gauche lorsqu’elle est disponible.
+
+## 5. Fichiers envisagés pour la réalisation
+
+| Fichier ou zone | Créé ou modifié | Rôle | Taille visée |
+|---|---|---|---|
+| `backend/routes/presenceRoutes.js` | Modifié | Préparation et envoi par séance | Sous 200 lignes |
+| `backend/services/presences/` | Créé et modifié | Lot, contrôle temporel, transaction commune. Raccorder `appel.js`, `statuts.js` et `apresCoup.js`. Extraire les écritures concernées d’`appel.js`, déjà au-dessus du plafond. | Sous 300 lignes par fichier touché |
+| `backend/models/`, `backend/migrations/`, `backend/services/planning/visaSeances.js` | Créé et modifié | Version, reçu et saisies, visa selon l’arbitrage | Sous 300 lignes par fichier |
+| `shared/` | Créé si utile aux deux clients | Contrat de lot et états de reprise communs | Sous 300 lignes |
+| `frontend/src/pages/Appel.jsx`, `frontend/src/components/appel/`, `frontend/src/services/` | Créé et modifié | Préparation, stockage, états et comparaison, raccordement à M-1, session et traduction | Sous 300 lignes par fichier d’appel |
+| `mobile/src/app/`, `mobile/src/auth/`, `mobile/src/api/` | Créé et modifié après MOB-02 | Entrée enseignant, reprise du profil et de la file, synchronisation et traduction | Sous 300 lignes par fichier d’appel |
+| `backend/tests/integration/`, `frontend/tests/parcours/`, suites web et mobile existantes | Créé et modifié | Concurrence, isolation, cycle du lot et recette web/mobile | Sous 300 lignes par fichier |
+
+Les noms et le périmètre d’écriture du lot de réalisation seront fixés après relecture de M-1 et de MOB-02.
+
+## 6. Données et migration
+
+Conserver les tables d’appel et de présence comme état officiel. Garder `marque_le`, `modifie_le`, `ouvert_le` et `ferme_le` à leur sens serveur actuel. Proposer une migration additive dans la base de l’école pour la révision par séance et un reçu unique par lot. Le reçu porte le compte, la séance, la version, l’empreinte du contenu, le résultat et la réception serveur. Une trace dédiée, reliée au reçu et tenue dans la même transaction, conserve les choix finaux et leur heure déclarée, y compris les absences sans ligne dans `Presences`. Elle porte aussi le résultat du contrôle d’heure. Aucun nom ni motif dans le reçu ou le journal technique. La durée de conservation des reçus couvre au minimum la période où une réémission peut être traitée. Les règles de rétention et d’accès de la trace métier sont à valider.
+
+EDT reste propriétaire des présences, de la clôture et du visa. MOB porte la saisie hors ligne et son intégration client. Les séances historiques partent de la version initiale à leur première utilisation. Les présences anciennes restent lisibles sans remplissage rétroactif. Après accord du chef sur le schéma, faire réserver le numéro par le coordinateur et tester la migration sur base neuve et base déjà renseignée.
+
+## 7. Sécurité, isolation et exigences produit
+
+- Employer la session réelle et les contrôles de la séance sur chaque route. Le repère signé lie la préparation à un compte et à une école, sans autoriser l’envoi à lui seul. Revalider le statut du compte et ses droits au retour du réseau. Conserver les protections web des écritures authentifiées. Borner la taille d’un lot, valider les identifiants et les statuts avant traitement et limiter la cadence d’envoi.
+- Clés et données locales séparées par installation, école et compte. Sur le web, échanger ou dériver la clé de déverrouillage via une opération authentifiée et cloisonnée, avec secret serveur dédié et politique de rotation à valider. Purger la clé en mémoire à la fermeture de session, y compris dans les autres onglets. Sur mobile, exclure les brouillons et les clés des copies de sauvegarde accessibles et tester l’effacement, le changement de profil et le verrouillage de l’appareil. Aucun cache HTTP d’une liste d’appel ou d’un repère. Aucun nom, jeton, choix de présence ou heure déclarée dans la télémétrie.
+- Un retrait de droit est détectable au prochain échange authentifié. Pendant la coupure, raccourcir l’accès local par la durée validée et le verrouillage de l’appareil. Si le stockage échoue avant « Terminer », signaler immédiatement la saisie non protégée et proposer le papier. La révocation confirmée prime sur l’accès local aux noms.
+- **I-1** : ouvrir la transaction dans le contexte de l’école et y faire toutes les lectures et écritures. Tester deux écoles avec des identifiants identiques. **I-8** : garder la génération d’URL QR sur le chemin en ligne existant. **I-12 et I-13** : préserver le rattachement à l’installation et à l’hôte web de la préparation, même après changement d’adresse mobile ou de compte. **I-16** : appliquer l’horloge serveur courante de l’école et intégrer son changement dans les contrôles de reprise. [Canaux d’isolation](../plateforme/18-audit-isolation.md).
+- **EP-3, EP-11, EP-13, EP-18 et EP-19** : ouverture et parcours mesurés, états accessibles, données minimales sur l’appareil et aucun envoi à un tiers. Appliquer la condition légale du projet pour toute donnée réelle de mineur. Les essais de ce lot utilisent des comptes et séances fictifs.
+
+## 7 bis. Ce que disent les études
+
+| Ligne | Étude | Application au plan |
+|---|---|---|
+| R9 et N2 | [Synthèse des concurrents](../../etude-marche/14-reprendre-et-depasser.md) | Reprendre l’appel à la main et le retour réseau avec l’heure de saisie. Le QR signé et le scan restent en ligne. Go4School sert de repère de marché. |
+| R10 et N3 | [Synthèse des concurrents](../../etude-marche/14-reprendre-et-depasser.md) | La préparation transfère un instantané applicatif. Montrer une préparation échouée et permettre de la relancer, sans signaler une séance « prête » avant son enregistrement complet. La feuille imprimable reprend le parcours M-1. Ce lot n’ajoute aucun téléchargement de document. |
+| N1 | [Synthèse des concurrents](../../etude-marche/14-reprendre-et-depasser.md) | Mesurer le premier chargement web et le coût du chemin de préparation, avec le nombre de requêtes et les octets transférés. Reporter les mesures de la réalisation dans la PR. |
+| M-1, M-3 et réponses 7 et 9 | [Étude EP-18](../qualite/etude-ep18-faible-equipement.md) | La feuille M-1 sert en l’absence d’appareil ou de séance préparée. MOB-02 fournit le rôle enseignant natif avant MOB-08. La question 1 porte sur l’ordre du lot web. |
+| Appel pendant une coupure, correction et retour de synchronisation | Étude des parcours par rôle, `docs/recette/parcours-par-role.md` au commit `35327c14` | Couvrir les quatre parcours de saisie web (administration, responsable, permanent, vacataire) en recettant les droits et en soumettant l’extension hors ligne à l’administration à la question 2. Les étudiants sont servis par l’appel manuel. |
+
+Le supérieur à l’étape 3 sert de premier terrain de recette. Les groupes, les séances et l’horloge de l’établissement viennent du modèle et de la configuration. Les parcours restent utilisables pour les autres publics lorsqu’ils reposent sur ces mêmes données.
+
+## 7 ter. EP-18 · Tous les contextes
+
+| Contexte | Ce que fait la fonction | Preuve ou test |
+|---|---|---|
+| **A. Un étudiant sans téléphone ni ordinateur** | L’enseignant pointe pour lui, comme pour les autres. | Enseignant et vacataire font la saisie sans connexion ni interaction de l’étudiant. |
+| **B. Slow 3G ou coupure** | Mesurer à 400 kbit/s et 400 ms. Une séance préparée s’ouvre et les choix s’écrivent localement. Les lots se transmettent à la reprise de la connexion pendant que Planner est actif. Repli M-1 si aucune séance n’a été préparée ou si le profil web doit se rouvrir en ligne. | Mesures à froid et à chaud, coupure avant la première coche, redémarrage mobile, reprise web après reconnexion, réponse perdue après validation. |
+| **C1. Ordinateur et projecteur** | Le QR public de la séance se projette en ligne. La liste nominative et les statuts de synchronisation restent sur l’écran de l’enseignant. | Parcours QR existant et vérification du contenu de la projection. |
+| **C2. Aucun équipement en salle** | Préparer la feuille M-1, faire l’appel sur papier, puis le saisir et le terminer en ligne selon le calendrier de l’école. | Recette M-1 et cas où la saisie papier arrive avant un lot hors ligne. |
+
+Aucun pays ni fuseau codé en dur. Les heures de saisie s’affichent dans le contexte horaire de la séance et les jours limites sont fournis par le serveur.
+
+## 8. Tests de réalisation
+
+| Niveau | Vérifications |
+|---|---|
+| Unitaire serveur | Signature et portée du repère, bornes à minuit dans le fuseau de l’école, décalage et changement de décalage, horloge client avancée ou reculée, évolution monotone incohérente, repère perdu, délai après le jour de la séance et expiration. |
+| Intégration serveur | Lot valide avec présent, retard et absence, correction d’un brouillon, double soumission simultanée, reçu perdu et rejoué après clôture, identifiant réutilisé avec un contenu différent, panne entre deux écritures, aucune application partielle. Vérifier l’heure déclarée et celle du serveur pour chacun des trois statuts. |
+| Intégration concurrence et droits | Deux appareils, QR, clôture par projection, réouverture, correction après fermeture, M-1 et modification de liste ou annulation en concurrence. Vérifier le visa et les taux après réception tardive selon arbitrage. Refuser un rôle non habilité, un droit retiré et deux écoles aux mêmes identifiants. Couvrir la migration avec des données existantes et la non-régression du parcours QR. |
+| Clients | Stockage rempli, durable et verrouillé, onglets concurrents, perte de session puis reconnexion identique, autre compte ou école, brouillon avant départ réseau, durée de vie et purge. Vérifier libellés et annonces accessibles pour les états et les actions sur un refus. |
+| Parcours web et mobile | Coupure franche, reprise selon chaque plateforme, appel d’un permanent et d’un vacataire, correction après conflit, feuille M-1, appareil Android d’entrée de gamme (MOB-01), navigateur sous Slow 3G. Mesurer octets et durée et publier les écarts avant/après. |
+
+## 9. Étapes de livraison
+
+1. Soumettre ce plan au chef pour validation, arbitrage des questions et confirmation du chantier ou de l’exception. Le coordinateur consigne les dépendances, l’ordre et, après accord sur le schéma, le numéro de migration.
+2. Après validation, prendre M-1 comme référence commune. Mettre en place le serveur, la transaction commune, les reçus et les tests d’intégration.
+3. Intégrer le parcours web, ses états et la recette sous coupures. Publier selon l’ordre validé à la question 1.
+4. Une fois MOB-02 disponible, intégrer le parcours natif et tester sur appareil, dont la reprise hors ligne après redémarrage.
+5. Vérifier avec M-1, le visa et le QR existants. Documenter les mesures, le module et la recette. Le coordinateur tient le suivi.
+
+## 10. Risques et retour arrière
+
+Une coupure ou un refus après une première tentative laisse le lot identifiable jusqu’à son résultat. Une concurrence ou une incohérence temporelle demande une reprise explicite. La perte du stockage local avant l’envoi impose le repli papier et justifie de signaler tout échec d’écriture. Les sessions, appareils partagés et durées de rétention demandent une validation de sécurité avant réalisation.
+
+Pour un retrait de la fonction, couper d’abord les nouvelles préparations. Laisser terminer les lots compatibles en attente, ou afficher la reprise M-1 et les consignes décidées pour les autres. Garder les reçus et données officielles déjà enregistrés. Privilégier le retrait des interfaces et du traitement avant toute opération ultérieure de schéma. Vérifier le comportement des clients anciens pendant la transition.
+
+## 11. Hors périmètre
+
+Le scan QR hors ligne, la lecture hors ligne de tout l’emploi du temps (MOB-06), l’accès natif enseignant lui-même (MOB-02), la découverte d’installations (MOB-07), les notifications d’absence aux familles et la réalisation de la feuille M-1.
