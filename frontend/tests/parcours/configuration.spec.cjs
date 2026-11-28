@@ -1,7 +1,8 @@
 /**
  * Configuration de l'école (ADM-02b) : menu et ancienne adresse, refus sous le champ, aperçu, appliquer,
  * historique et annulation, date d'effet à venir, deux personnes en même temps (409), brouillon abandonné,
- * anglais sur téléphone, accessibilité. La base est partagée avec les parcours qui suivent (génération,
+ * anglais sur téléphone, accessibilité. Depuis ADM-02c, l'onglet par défaut est « Règles de génération » :
+ * ce parcours ouvre « Réglages » par l'adresse ou par l'onglet. La base est partagée avec les parcours qui suivent (génération,
  * examens) : chaque test rend les réglages tels qu'il les a trouvés (afterEach).
  */
 const { test, expect } = require('@playwright/test');
@@ -35,7 +36,7 @@ const seConnecterAdmin = async (page) => {
   depart = await lireReglages(page);
 };
 
-const ouvrir = async (page, chemin = '/gestion/configuration') => {
+const ouvrir = async (page, chemin = '/gestion/configuration?onglet=reglages') => {
   await seConnecterAdmin(page);
   await page.goto(chemin);
   await expect(page.getByRole('textbox', { name: /Trajet entre campus par défaut|Default travel time between campuses/ })).toBeVisible();
@@ -76,11 +77,13 @@ test.afterEach(async ({ page }) => {
 
 test('menu « Configuration », ancienne adresse, cinq réglages, accessibilité', async ({ page }) => {
   await seConnecterAdmin(page);
-  // Trois clics au plus jusqu'à un réglage (EP-2) : l'application « Établissement », l'entrée « Configuration » du menu, le champ
+  // Trois clics au plus depuis le menu jusqu'à un réglage (EP-2, critère 7) : l'entrée « Configuration », l'onglet « Réglages », le champ
   await page.goto('/applications');
   await page.getByRole('navigation', { name: 'Applications disponibles' }).getByRole('link', { name: 'Établissement', exact: true }).click();
   await page.getByRole('navigation', { name: 'Menu', exact: true }).getByText('Configuration', { exact: true }).click();
   await expect(page).toHaveURL(/\/gestion\/configuration$/);
+  await expect(page.getByRole('tab', { name: 'Règles de génération' })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('tab', { name: 'Réglages' }).click();
   await expect(page.getByRole('tab', { name: 'Réglages' })).toHaveAttribute('aria-selected', 'true');
   for (const nom of [GROUPE.nom, 'Heures par jour · enseignant', TRAJET.nom, 'Places utilisables en examen', SURVEILLANTS.nom]) {
     await expect(page.getByRole('textbox', { name: nom, exact: true })).toBeVisible();
@@ -90,6 +93,7 @@ test('menu « Configuration », ancienne adresse, cinq réglages, accessibilité
   await verifierAccessibilite(page);
   await page.goto('/gestion/parametres-planning');
   await expect(page).toHaveURL(/\/gestion\/configuration$/);
+  await expect(page.getByRole('tab', { name: 'Règles de génération' })).toHaveAttribute('aria-selected', 'true');
 });
 
 test('une valeur hors bornes : refus sous le champ, puis par le serveur à l’aperçu', async ({ page }) => {
@@ -220,7 +224,7 @@ test('en anglais, à 390 px, thème sombre : textes, aperçu, accessibilité, sa
   await seConnecterAdmin(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => (localStorage.setItem('hp.lang', 'en'), localStorage.setItem('themeMode', 'dark')));
-  await page.goto('/gestion/configuration');
+  await page.goto('/gestion/configuration?onglet=reglages');
   await expect(page.getByRole('tab', { name: 'Settings' })).toHaveAttribute('aria-selected', 'true');
   const champ = page.getByRole('textbox', { name: 'Default travel time between campuses', exact: true });
   await expect(champ).toBeVisible();
