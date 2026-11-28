@@ -5,7 +5,7 @@
 | Mission | [Étude des parcours par rôle](../../plan/missions/etude-parcours-par-role.md), hors chantier |
 | Branche | `etude/parcours-par-role` |
 | Rédigé par | Codex, le 28 novembre 2026 |
-| **Validé** | En attente du coordinateur |
+| **Validé** | par le coordinateur le 28 nov., avec la précision Quiz et Jeux pédagogiques |
 
 ## Périmètre et rôles
 
