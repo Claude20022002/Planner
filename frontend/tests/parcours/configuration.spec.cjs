@@ -231,6 +231,8 @@ test('en anglais, à 390 px, thème sombre : textes, aperçu, accessibilité, sa
   await page.getByRole('button', { name: 'Preview' }).click();
   const fenetre = page.getByRole('dialog', { name: 'Preview of changes' });
   await expect(fenetre.getByText('Applies at once to sessions placed by hand, and at the next generation.')).toBeVisible();
+  // La fenêtre finit d'apparaître (fondu) avant axe : pendant le fondu, ses couleurs sont mêlées au fond (CI de #294)
+  await expect(page.locator('.MuiDialog-container').filter({ has: fenetre })).toHaveCSS('opacity', '1');
   await verifierAccessibilite(page, '[role="dialog"]');
   await fenetre.getByRole('button', { name: 'Back to the draft' }).click();
   await page.getByRole('button', { name: 'Clear all' }).click();
