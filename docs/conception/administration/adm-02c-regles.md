@@ -8,7 +8,7 @@
 | Mission | `docs/plan/missions/adm-02.md` |
 | Branche | `feat/adm-02c-regles`, depuis `origin/feat/adm-02b-configuration` (`756b821b`, 02b pas encore fusionnée) ; `git merge origin/main` dès sa fusion |
 | Rédigé par | Claude Code (Opus 5.5), sous-agent du coordinateur, le 28 nov. 2026 |
-| **Validé** | à valider par le coordinateur (aucune migration, aucune route nouvelle) ; questions au § 8 |
+| **Validé** | par le coordinateur le 28 nov., réponses 1 à 6, dont 2 par un champ `modifiable` (ajouté par `profil.js`, lu par le site, au lieu de l'élimination) ; écarts 1 à 6 acceptés |
 
 ## 1. Ce que l'étape livre
 
