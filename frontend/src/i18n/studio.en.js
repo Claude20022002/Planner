@@ -117,6 +117,7 @@ const studio = {
       ordre: 'Number these items in the right order',
       associer: 'Match each item on the left with one on the right',
       image: 'Mark the area on the image shown in class',
+      media: 'Media shown in class',
       points: '{{points}} pt',
     },
     ouvrir: 'Open a session',

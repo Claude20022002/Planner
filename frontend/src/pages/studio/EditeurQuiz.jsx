@@ -95,6 +95,7 @@ export default function EditeurQuiz() {
       ordre: t('studio.editeur.feuille.ordre'),
       associer: t('studio.editeur.feuille.associer'),
       image: t('studio.editeur.feuille.image'),
+      media: t('studio.editeur.feuille.media'),
       points: (points) => t('studio.editeur.feuille.points', { points }),
     });
     if (!ok) toastRef.current.warning(t('studio.editeur.feuille.bloque'));

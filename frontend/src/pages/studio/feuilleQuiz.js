@@ -11,8 +11,8 @@ const echapper = (valeur) => String(valeur ?? "")
 
 const liste = (entrees) => (entrees ?? []).map((t) => `<li>${echapper(t)}</li>`).join("");
 
-const bloc = (question, index, L) => {
-    const c = contenuFeuille(question);
+const bloc = (question, index, L, aleatoire) => {
+    const c = contenuFeuille(question, aleatoire);
     const choix = (c.choix ?? []).map((id) => (id === "vrai" ? L.vrai : id === "faux" ? L.faux : id));
     const corps = [
         c.nombre ? `<p>${echapper(L.nombre(c.nombre))}</p>` : "",
@@ -22,13 +22,14 @@ const bloc = (question, index, L) => {
         c.gauches?.length ? `<p>${echapper(L.associer)}</p><ul>${liste(c.gauches)}</ul><ul>${liste(c.droites)}</ul>` : "",
         c.elements?.length ? `<p>${echapper(L.ordre)}</p><ul>${liste(c.elements)}</ul>` : "",
         c.ligne ? `<p>${echapper(L.ligne)}${c.unite ? ` (${echapper(c.unite)})` : ""} : ________</p>` : "",
+        c.media ? `<p>${echapper(L.media)}</p>` : "",
         c.image ? `<p>${echapper(L.image)}</p>` : "",
     ].join("");
     return `<article><h2>${index + 1}. ${echapper(c.enonce)}</h2><p>${echapper(L.points(c.points))}</p>${corps}</article>`;
 };
 
-/** HTML de la feuille. `L` porte les libellés déjà traduits. */
-export const htmlFeuille = (quiz, L) => `<!DOCTYPE html>
+/** HTML de la feuille. `L` porte les libellés déjà traduits. `aleatoire` fixe le mélange dans les tests. */
+export const htmlFeuille = (quiz, L, aleatoire) => `<!DOCTYPE html>
 <html lang="${echapper(L.langue)}">
 <head>
 <meta charset="utf-8">
@@ -46,7 +47,7 @@ export const htmlFeuille = (quiz, L) => `<!DOCTYPE html>
 <body>
 <h1>${echapper(quiz?.titre)}</h1>
 <p>${echapper(L.nom)} : ______________________________</p>
-${(quiz?.questions ?? []).map((q, i) => bloc(q, i, L)).join("\n")}
+${(quiz?.questions ?? []).map((q, i) => bloc(q, i, L, aleatoire)).join("\n")}
 </body>
 </html>`;
 

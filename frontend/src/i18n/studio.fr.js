@@ -117,6 +117,7 @@ const studio = {
       ordre: 'Numérotez ces éléments dans le bon ordre',
       associer: 'Reliez chaque élément de gauche à un élément de droite',
       image: 'Marquez la zone sur l’image montrée en classe',
+      media: 'Média montré en classe',
       points: '{{points}} pt',
     },
     ouvrir: 'Diffuser ce quiz',
