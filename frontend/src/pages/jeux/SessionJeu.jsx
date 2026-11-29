@@ -8,6 +8,7 @@ import ConfirmDialog from '../../components/common/ConfirmDialog';
 import CodeAcces from '../../components/studio/editeur/CodeAcces';
 import SuiviIndividuel from '../../components/jeux/session/SuiviIndividuel';
 import TableauCollectif from '../../components/jeux/session/TableauCollectif';
+import TableauRobot from '../../components/jeux/session/TableauRobot';
 import { useToast } from '../../contexts/ToastContext';
 import { sessionsJeuAPI } from '../../services/api';
 import { jeuParCode, libelle } from '../../../../shared/jeux/catalogue.js';
@@ -99,7 +100,11 @@ export default function SessionJeu() {
               </Typography>
             </Box>
           )}
-          {session.mode === 'collectif' ? <TableauCollectif session={session} onMaj={charger} /> : <SuiviIndividuel session={session} />}
+          {session.mode === 'collectif'
+            ? (session.code_jeu === 'robot-route'
+              ? <TableauRobot session={session} onMaj={charger} />
+              : <TableauCollectif session={session} onMaj={charger} />)
+            : <SuiviIndividuel session={session} />}
         </Box>
       )}
 

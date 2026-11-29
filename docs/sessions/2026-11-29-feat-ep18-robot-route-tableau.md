@@ -1,4 +1,4 @@
-# Session du 2026-11-29 · EP-18 Robot Route au tableau · `feat/ep18-robot-route-tableau`
+# Session du 2026-11-29 · EP-18 Robot Route tableau · `feat/ep18-robot-route-tableau`
 
 | | |
 |---|---|
@@ -9,45 +9,46 @@
 
 ## Objectif de la session
 
-Écrire le plan court de l'étape 6 (Robot Route au tableau, résultat de classe). Aucun code métier.
+Coder Robot Route au tableau (résultat de classe, sans migration) après le visa du chef.
 
 ## Plan
 
-[docs/conception/qualite/ep18-robot-route-tableau.md](../conception/qualite/ep18-robot-route-tableau.md)
+[docs/conception/qualite/ep18-robot-route-tableau.md](../conception/qualite/ep18-robot-route-tableau.md) · validé le 2026-11-29 (sans migration ; 0093 si champ dédié plus tard).
 
 ## Fait
 
-- Plan court : `modes` collectif sur Robot Route seulement ; pas de `JeuProgression` individuelle.
-- Migration : **proposition aucune** (réutiliser `commandes` + `reussi`) ; sinon demander 0092 au coordinateur.
+- Validé + réponses § 3.
+- `modes: collectif` sur robot-route ; `jouerProgrammeClasse` ; UI `TableauRobot` ; tests.
 
 ## Vérifié
 
-- Relu `sessions.js` (jeux), `simulations.js`, `robot-route.js`, `modesDuJeu` sur `origin/main`.
+- Unitaire modes : 1/1.
+- Intégration EP-18 Robot : 1/1 (succès sans `JeuProgression`, invalide 400, stock-pilot refuse collectif).
+- `verifier-neutre` : OK.
 
 ## Questions
 
-Voir le plan § 3 (migration oui/non, propositions élèves, historique) : au chef.
+Aucune.
 
 ## État laissé
 
-- EP-18 Robot Route tableau → plan écrit, en attente du visa du chef
+- EP-18 Robot Route → code fait, prêt pour relecture / PR
 
 ## Reste à faire
 
-1. Visa du chef (surtout la question migration).
-2. Code après « validé ».
+1. Push et PR par le chef.
 
 ## Commandes pour le chef de projet
 
 ```powershell
 git -C "..\travaux-planner\ep18-robot-route-tableau" push -u origin feat/ep18-robot-route-tableau
+gh pr create --base main --head feat/ep18-robot-route-tableau --title "EP-18 : Robot Route au tableau (résultat de classe)" --fill
 ```
 
 ## Prompt de reprise
 
 ```text
-Tu reprends EP-18 Robot Route au tableau sur feat/ep18-robot-route-tableau,
+Tu reprends EP-18 Robot Route sur feat/ep18-robot-route-tableau,
 dossier ..\travaux-planner\ep18-robot-route-tableau.
-Lis le plan docs/conception/qualite/ep18-robot-route-tableau.md et cette fiche.
-Fait : plan seul. Reste : code après visa. Jamais de push ; pas de suivi.md.
+Fait : Validé + code sans migration + tests. Jamais de push ; pas de suivi.md.
 ```
