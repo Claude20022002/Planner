@@ -10,6 +10,11 @@ export default function useBrouillon() {
             revenir: (id) => envoyer({ type: 'revenir', id }),
             retirer: (id, remettre = false) => envoyer({ type: 'retirer', id, remettre }),
             vider: () => envoyer({ type: 'vider' }),
+            choisir: (id, choix, enVigueur) => envoyer({ type: 'choisir', id, choix, enVigueur }),
+            ajouterContrainte: (contrainte) => envoyer({ type: 'ajouterContrainte', contrainte }),
+            enleverContrainte: (cle) => envoyer({ type: 'enleverContrainte', cle }),
+            retirerEnVigueur: (id) => envoyer({ type: 'retirerEnVigueur', id }),
+            garderEnVigueur: (id) => envoyer({ type: 'garderEnVigueur', id }),
         }),
         []
     );

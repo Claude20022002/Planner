@@ -3,6 +3,7 @@
  * l'ouverture et à chaque date d'effet valide ; « Appliquer » envoie le brouillon avec la base lue.
  * Un 409 garde le brouillon : « Recharger » relit la base et redemande l'aperçu.
  * Les refus de l'aperçu valent pour le brouillon qui l'a produit : un changement les fait tomber.
+ * ADM-02c : la période du contrôle de place (`periode`, tenue par la page) part avec l'aperçu et « Appliquer ».
  */
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,7 +15,7 @@ import { refusDeLErreur } from './refus';
 
 const JOUR = /^\d{4}-\d{2}-\d{2}$/;
 
-export default function useApercu({ brouillon, configuration, apresApplication }) {
+export default function useApercu({ brouillon, configuration, apresApplication, periode = { id: null, changer: () => {} } }) {
     const { t, i18n } = useTranslation();
     const toast = useToast();
     const [ouvert, setOuvert] = useState(false);
@@ -27,11 +28,11 @@ export default function useApercu({ brouillon, configuration, apresApplication }
     const donnees = configuration.donnees;
 
     const demander = useCallback(
-        async (date, base) => {
+        async (date, base, id_periode = periode.id) => {
             setEtat('calcul');
             setRefus(null);
             try {
-                setResultat({ pour: brouillon, ...(await demanderApercu(corpsDe(brouillon, { date_effet: date, base }))) });
+                setResultat({ pour: brouillon, ...(await demanderApercu(corpsDe(brouillon, { date_effet: date, base, id_periode }))) });
             } catch (erreur) {
                 setResultat(null);
                 setRefus(refusDeLErreur(erreur));
@@ -39,7 +40,7 @@ export default function useApercu({ brouillon, configuration, apresApplication }
                 setEtat('repos');
             }
         },
-        [brouillon]
+        [brouillon, periode.id]
     );
 
     const ouvrir = () => {
@@ -57,7 +58,7 @@ export default function useApercu({ brouillon, configuration, apresApplication }
     const appliquer = async () => {
         setEtat('envoi');
         try {
-            await appliquerBrouillon(corpsDe(brouillon, { date_effet: dateEffet, base: donnees.version_courante, libelle }));
+            await appliquerBrouillon(corpsDe(brouillon, { date_effet: dateEffet, base: donnees.version_courante, libelle, id_periode: periode.id }));
             setOuvert(false);
             setResultat(null);
             toast.success(dateEffet > donnees.aujourdhui ? t('configuration.apercu.prevu', { date: dateLisible(dateEffet, i18n.language) }) : t('configuration.apercu.applique'));
@@ -71,6 +72,11 @@ export default function useApercu({ brouillon, configuration, apresApplication }
         } finally {
             setEtat('repos');
         }
+    };
+
+    const changerPeriode = (id) => {
+        periode.changer(id);
+        if (ouvert && JOUR.test(dateEffet)) demander(dateEffet, donnees.version_courante, id);
     };
 
     const recharger = async () => {
@@ -98,5 +104,6 @@ export default function useApercu({ brouillon, configuration, apresApplication }
         appliquer,
         recharger,
         refusParCle,
+        periode: { id: periode.id, changer: changerPeriode },
     };
 }

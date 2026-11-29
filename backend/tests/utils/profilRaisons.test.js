@@ -49,4 +49,13 @@ describe("ADM-02 : la raison « sans effet » en données", () => {
         expect(l.get("HOR.REGLE.MAX_H_JOUR_GROUPE").verrouillee).toBe(false);
         expect(l.get("PRF.ENS.CRENEAUX_PREFERES").verrouillee).toBe(false);
     });
+
+    // ADM-02c, réponse 2 : le site lit qui règle chaque règle, sans le déduire
+    test("chaque règle dit qui peut la modifier", () => {
+        const l = liste(2);
+        expect(l.get("SAL.REGLE.CONFLIT").modifiable).toBe("non");
+        expect(l.get("HOR.REGLE.TROUS").modifiable).toBe("etablissement");
+        expect(l.get("PRF.ENS.CRENEAUX_PREFERES").modifiable).toBe("personne");
+        expect([...l.values()].every((r) => typeof r.modifiable === "string")).toBe(true);
+    });
 });
