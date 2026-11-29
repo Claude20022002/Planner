@@ -1,18 +1,32 @@
 import { DataTypes } from "sequelize";
 import sequelize from "../config/db.js";
 
+/**
+ * L'appartenance d'un élève à une classe (VSC-01, Q-6 : le groupe ne vit pas dans l'inscription).
+ *
+ * Deux portes depuis la migration 0065 : le compte (`id_user_etudiant`, l'existant) et la personne
+ * (`id_personne`). Un élève sans compte n'a que la seconde ; un élève qui a un compte porte les deux,
+ * pour que les lectures par compte (appel, quiz, notes) continuent de le voir.
+ */
 const Appartenir = sequelize.define(
     "Appartenir",
     {
-        id_user_etudiant: {
+        id_appartenance: {
             type: DataTypes.INTEGER,
             primaryKey: true,
-            // Les relations sont gérées via les associations dans models/index.js
+            autoIncrement: true,
+        },
+        id_user_etudiant: {
+            type: DataTypes.INTEGER,
+            allowNull: true,
+        },
+        id_personne: {
+            type: DataTypes.INTEGER,
+            allowNull: true,
         },
         id_groupe: {
             type: DataTypes.INTEGER,
-            primaryKey: true,
-            // Les relations sont gérées via les associations dans models/index.js
+            allowNull: false,
         },
     },
     {

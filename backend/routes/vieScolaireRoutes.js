@@ -1,6 +1,7 @@
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
+import { affecterAClasse, classesDeLaPersonne, elevesDeLaClasse, emploiDuTempsDeLaPersonne, retirerDeClasse } from "../services/vie-scolaire/affectations.js";
 import {
     compterSansCompte,
     creerPersonne,
@@ -27,6 +28,11 @@ import { anneesScolaires, changerEtatInscription, creerInscription, inscriptions
  *  - POST   /api/vie-scolaire/personnes/:id/responsables   { id_responsable, lien, titulaire }
  *  - DELETE /api/vie-scolaire/personnes/:id/responsables/:idResponsable
  *  - POST   /api/vie-scolaire/personnes/:id/inscriptions   { id_annee, niveau, date_entree }
+ *  - GET    /api/vie-scolaire/personnes/:id/classes        ses classes, avec ou sans compte (0065)
+ *  - POST   /api/vie-scolaire/personnes/:id/classes        { id_groupe } — affectation
+ *  - DELETE /api/vie-scolaire/personnes/:id/classes/:idGroupe
+ *  - GET    /api/vie-scolaire/personnes/:id/emploi-du-temps  ?du=&au= — celui de sa classe
+ *  - GET    /api/vie-scolaire/groupes/:id/eleves            les élèves, comptes et sans compte
  *  - GET    /api/vie-scolaire/responsables                 responsables et nombre d'enfants
  *  - POST   /api/vie-scolaire/responsables                 { personne, profession }
  *  - GET    /api/vie-scolaire/responsables/:id/enfants     les enfants et leurs inscriptions
@@ -80,6 +86,28 @@ router.delete("/personnes/:id/responsables/:idResponsable", planification(async 
 router.post("/personnes/:id/inscriptions", planification(async (req, res) => {
     const { id_annee, niveau, date_entree } = req.body ?? {};
     res.status(201).json(await creerInscription(req.user, identifiant(req.params.id), { id_annee, niveau, date_entree }));
+}));
+
+router.get("/personnes/:id/classes", planification(async (req, res) => {
+    res.json(await classesDeLaPersonne(req.user, identifiant(req.params.id)));
+}));
+
+router.post("/personnes/:id/classes", planification(async (req, res) => {
+    res.status(201).json(await affecterAClasse(req.user, identifiant(req.params.id), { id_groupe: req.body?.id_groupe }));
+}));
+
+router.delete("/personnes/:id/classes/:idGroupe", planification(async (req, res) => {
+    await retirerDeClasse(req.user, identifiant(req.params.id), identifiant(req.params.idGroupe));
+    res.status(204).end();
+}));
+
+router.get("/personnes/:id/emploi-du-temps", planification(async (req, res) => {
+    const { du, au } = req.query;
+    res.json(await emploiDuTempsDeLaPersonne(req.user, identifiant(req.params.id), { du, au }));
+}));
+
+router.get("/groupes/:id/eleves", planification(async (req, res) => {
+    res.json(await elevesDeLaClasse(req.user, identifiant(req.params.id)));
 }));
 
 router.get("/responsables", planification(async (req, res) => {

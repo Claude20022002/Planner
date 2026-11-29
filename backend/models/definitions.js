@@ -655,6 +655,10 @@ AnneeUniversitaire.hasMany(Inscription, { foreignKey: "id_annee", as: "inscripti
 Inscription.belongsTo(AnneeUniversitaire, { foreignKey: "id_annee", as: "annee" });
 Inscription.belongsTo(Inscription, { foreignKey: "id_inscription_precedente", as: "precedente" });
 
+// 0065 : l'élève sans compte, assis dans sa classe par la personne (`id_user_etudiant` reste pour l'existant)
+Appartenir.belongsTo(Personne, { foreignKey: "id_personne", as: "personne" });
+Personne.hasMany(Appartenir, { foreignKey: "id_personne", as: "appartenances" });
+
 // Export de tous les modèles
 export {
     Users,

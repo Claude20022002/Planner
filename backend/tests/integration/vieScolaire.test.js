@@ -1,6 +1,6 @@
-import { resetDatabase, closeDatabase, createUser, loginAs } from "./helpers/testApp.js";
+import { createPlanningFixture, resetDatabase, closeDatabase, createUser, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
-import { AnneeUniversitaire, Inscription, LienFamille, Personne, ResponsableLegal } from "../../models/index.js";
+import { AnneeUniversitaire, Appartenir, Inscription, LienFamille, Personne, ResponsableLegal } from "../../models/index.js";
 
 /**
  * Dossiers élèves et familles (VSC-02) : les tests de la conception — une personne sans compte,
@@ -248,5 +248,85 @@ describe("Comptes", () => {
         expect(comptes.status).toBe(200);
         expect(comptes.body.personnes).toBeGreaterThan(0);
         expect(comptes.body.sans_compte).toBe(comptes.body.personnes - comptes.body.avec_compte);
+    });
+});
+
+/**
+ * Second critère de la fiche du module : « un enfant sans compte apparaît dans l'emploi du temps de sa
+ * classe » (migration 0065). Le groupe est celui de la séance de la maquette, publiée ou non : ce qui
+ * se prouve ici, c'est que la classe de l'enfant est la sienne sans qu'aucun compte n'existe.
+ */
+describe("Élève sans compte dans sa classe (0065)", () => {
+    let fixture;
+
+    beforeAll(async () => {
+        fixture = await createPlanningFixture({ admin: admin.user, enseignant: enseignant.user });
+    });
+
+    const sansCompte = async (nom, prenom) => (await admin.send("post", "/api/vie-scolaire/personnes", { nom, prenom })).body;
+
+    test("le placer dans une classe fait de l'emploi du temps de la classe le sien", async () => {
+        const eleve = await sansCompte("Kabbaj", "Imane");
+        expect(eleve.a_un_compte).toBe(false);
+
+        const place = await admin.send("post", `/api/vie-scolaire/personnes/${eleve.id_personne}/classes`, { id_groupe: fixture.groupe.id_groupe });
+        expect(place.status).toBe(201);
+        expect(place.body.a_un_compte).toBe(false);
+        expect(place.body.classe.nom_groupe).toBe(fixture.groupe.nom_groupe);
+
+        const classes = await admin.get(`/api/vie-scolaire/personnes/${eleve.id_personne}/classes`);
+        expect(classes.status).toBe(200);
+        expect(classes.body.classes.map((c) => c.id_groupe)).toEqual([fixture.groupe.id_groupe]);
+
+        const emploi = await admin.get(`/api/vie-scolaire/personnes/${eleve.id_personne}/emploi-du-temps?du=2027-01-04&au=2027-01-31`);
+        expect(emploi.status).toBe(200);
+        expect(emploi.body.personne.a_un_compte).toBe(false);
+        expect(emploi.body.groupes.map((g) => g.id_groupe)).toContain(fixture.groupe.id_groupe);
+    });
+
+    test("il apparaît dans la liste de sa classe, à côté d'un élève qui a un compte", async () => {
+        const eleve = await sansCompte("Kabbaj", "Rayan");
+        await admin.send("post", `/api/vie-scolaire/personnes/${eleve.id_personne}/classes`, { id_groupe: fixture.groupe.id_groupe });
+        const compte = await createUser("etudiant");
+        await Appartenir.create({ id_user_etudiant: compte.id_user, id_groupe: fixture.groupe.id_groupe });
+
+        const liste = await admin.get(`/api/vie-scolaire/groupes/${fixture.groupe.id_groupe}/eleves`);
+        expect(liste.status).toBe(200);
+        expect(liste.body.eleves.filter((e) => !e.a_un_compte).map((e) => e.nom_complet)).toContain("Rayan KABBAJ");
+        expect(liste.body.eleves.some((e) => e.a_un_compte)).toBe(true);
+    });
+
+    test("un élève qui a un compte porte les deux portes : sa personne et son compte", async () => {
+        const compte = await createUser("etudiant");
+        const eleve = await sansCompte("Mansouri", "Hiba");
+        await Personne.update({ id_user: compte.id_user }, { where: { id_personne: eleve.id_personne } });
+
+        const place = await admin.send("post", `/api/vie-scolaire/personnes/${eleve.id_personne}/classes`, { id_groupe: fixture.autreGroupe.id_groupe });
+        expect(place.status).toBe(201);
+        expect(place.body.a_un_compte).toBe(true);
+
+        const ligne = await Appartenir.findOne({ where: { id_groupe: fixture.autreGroupe.id_groupe, id_personne: eleve.id_personne } });
+        expect(ligne.id_user_etudiant).toBe(compte.id_user);
+    });
+
+    test("le doublon est refusé, et le retrait laisse le dossier intact", async () => {
+        const eleve = await sansCompte("Naciri", "Sami");
+        await admin.send("post", `/api/vie-scolaire/personnes/${eleve.id_personne}/classes`, { id_groupe: fixture.groupe.id_groupe });
+        const doublon = await admin.send("post", `/api/vie-scolaire/personnes/${eleve.id_personne}/classes`, { id_groupe: fixture.groupe.id_groupe });
+        expect(doublon.status).toBe(409);
+        expect(doublon.body.message).toContain("déjà dans");
+
+        const retrait = await admin.agent.delete(`/api/vie-scolaire/personnes/${eleve.id_personne}/classes/${fixture.groupe.id_groupe}`).set("X-CSRF-Token", admin.csrf);
+        expect(retrait.status).toBe(204);
+        const classes = await admin.get(`/api/vie-scolaire/personnes/${eleve.id_personne}/classes`);
+        expect(classes.body.classes).toEqual([]);
+        expect((await admin.get(`/api/vie-scolaire/personnes/${eleve.id_personne}`)).status).toBe(200);
+    });
+
+    test("la classe et l'emploi du temps d'un élève restent réservés à l'administration", async () => {
+        const eleve = await sansCompte("Refus", "Enseignant");
+        const refus = await enseignant.send("post", `/api/vie-scolaire/personnes/${eleve.id_personne}/classes`, { id_groupe: fixture.groupe.id_groupe });
+        expect(refus.status).toBe(403);
+        expect((await enseignant.get(`/api/vie-scolaire/personnes/${eleve.id_personne}/emploi-du-temps`)).status).toBe(403);
     });
 });
