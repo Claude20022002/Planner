@@ -267,7 +267,7 @@ Les textes seront écrits, sourcés et visés dans le lot de chaque module, comm
 
 ### 4.7.1 Emploi du temps, scènes et textes FR/EN validés par le chef
 
-**Amendement validé par le chef le 29 novembre 2026.** Le § 4.7 prévoit de montrer un bilan par règle dans la vidéo E-A2. Le [rapport de génération](../../../frontend/src/components/generation/RapportGeneration.jsx) montre les séances créées, les enseignements complets, incomplets ou exclus, les conflits et les points à corriger. Son commentaire précise que le score et les contraintes internes du solveur ne s’affichent plus. Le [bilan du moteur](../../../backend/services/moteur/contraintes/bilan.js) ne constitue pas un écran à filmer. Pour E-A2, l’étape 3 du guide et la capture du § 4.10, proposition de montrer le rapport et ses liens de correction. Le chef a validé ce choix, les quatre scènes et les textes FR/EN ci-dessous (« Oui, vas y »). Les captures et rendus lui sont présentés avant intégration.
+**Amendement validé par le chef le 29 novembre 2026.** Le § 4.7 prévoit de montrer un bilan par règle dans la vidéo E-A2. Le [rapport de génération](../../../frontend/src/components/generation/RapportGeneration.jsx) montre les séances créées, les enseignements complets, incomplets ou exclus, les conflits et les points à corriger. Son commentaire précise que le score et les contraintes internes du solveur ne s’affichent plus. Le [bilan du moteur](../../../backend/services/moteur/contraintes/bilan.js) ne constitue pas un écran à filmer. Pour E-A2, l’étape 3 du guide et la capture du § 4.10, proposition de montrer le rapport et ses liens de correction. Le chef a validé ce choix, les quatre scènes et les textes FR/EN ci-dessous (« Oui, vas y »). Le chef donne le feu vert pour l’intégration après la présentation des rendus (« Vas y »). Sa précision du 29 novembre est appliquée : les captures de l’emploi du temps gardent la vue du mois. L’image de l’étape 6 montre le bouton actuel « Imprimer / PDF » dans cette vue. Le texte validé de l’étape conserve les autres possibilités existantes de partage.
 
 | Séquence | Geste à capturer | Image d’attente |
 |---|---|---|
@@ -302,7 +302,7 @@ Les séquences sont des montages courts. Le temps de calcul et le temps de trait
 | Guide, étape 5 | Dans l’emploi du temps du mois, sélectionnez une classe de la filière et publiez. | In the monthly timetable, select a class from the programme and publish. |
 | Guide, étape 6 | Téléchargez l’emploi du temps en PDF ou Excel, ou abonnez-vous à l’agenda dans les paramètres. | Download the timetable as a PDF or Excel file, or subscribe to the calendar in Settings. |
 | Capture du guide, étape 4 | Grille de l’emploi du temps généré pour une classe. | Generated timetable grid for one class. |
-| Capture du guide, étape 6 | Menu de téléchargement avec les options PDF, Excel et abonnement à l’agenda. | Download menu with PDF, Excel and calendar subscription options. |
+| Capture du guide, étape 6 (écran du mois) | Imprimer / PDF | Print / PDF |
 | FAQ, titre | Questions sur l’emploi du temps | Timetable questions |
 | FAQ 1 | Les étudiants voient-ils l’emploi du temps dès la fin du calcul ? | Can students see the timetable as soon as it is generated? |
 | FAQ 1, réponse | Les étudiants voient la version publiée du mois. L’administration ou le responsable de filière publie les nouvelles séances après vérification. | Students see the published monthly timetable. The administration or programme lead publishes new sessions after reviewing them. |
