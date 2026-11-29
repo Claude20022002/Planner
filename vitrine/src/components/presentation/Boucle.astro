@@ -1,6 +1,8 @@
 ---
 // Lecteur d’une courte capture Planner, avec image d’attente et commande au clavier.
-import { Pause, Play } from 'lucide-react';
+import iconeLecture from '../../../../shared/icones/vivantes/lecture.svg?raw';
+import iconePause from '../../../../shared/icones/vivantes/pause.svg?raw';
+import '../../../../shared/icones/vivantes/vivantes.css';
 
 interface Props {
   id: string;
@@ -18,9 +20,9 @@ const { id, video, image, alt, lire, pause } = Astro.props;
     <img src={image} alt={alt} width="800" height="500" loading="lazy" decoding="async" />
     <video id={id} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
   </div>
-  <button class="commande" type="button" aria-controls={id} data-commande hidden>
-    <span class="icone" data-icone-lire><Play size={18} aria-hidden="true" /></span>
-    <span class="icone" data-icone-pause hidden><Pause size={18} aria-hidden="true" /></span>
+  <button class="commande icone-vivante" type="button" aria-controls={id} data-commande hidden>
+    <span class="icone" data-icone-lire set:html={iconeLecture}></span>
+    <span class="icone" data-icone-pause hidden set:html={iconePause}></span>
     <span data-libelle>{lire}</span>
   </button>
 </figure>
@@ -60,6 +62,7 @@ const { id, video, image, alt, lire, pause } = Astro.props;
   }
   .commande:hover { background: var(--gris-fond); }
   .icone { display: inline-flex; }
+  .icone :global(.iv) { inline-size: 18px; block-size: 18px; }
   [hidden] { display: none; }
 
   @media print {
