@@ -4,10 +4,19 @@
     "description": ""
   },
   "ouverture": {
+    "surtitre": "",
     "titre": "",
+    "relief": "",
     "accroche": "",
     "decouvrir": "",
-    "contact": ""
+    "contact": "",
+    "roles": {
+      "intro": "",
+      "direction": "",
+      "scolarite": "",
+      "enseignants": "",
+      "etudiants": ""
+    }
   },
   "emploi": {
     "surtitre": "",
@@ -232,7 +241,6 @@
       {
         "titre": "",
         "lignes": [
-          "",
           ""
         ],
         "image": ""
@@ -256,7 +264,6 @@
     ],
     "illustrations": {
       "applications": [
-        "",
         "",
         "",
         "",
@@ -355,15 +362,6 @@
         "annonce": {
           "titre": "",
           "texte": ""
-        },
-        "bibliotheque": {
-          "titre": "",
-          "documents": [
-            "",
-            "",
-            "",
-            ""
-          ]
         }
       },
       "etablissement": {
@@ -395,7 +393,6 @@
       },
       "mobile": {
         "onglets": [
-          "",
           "",
           "",
           "",

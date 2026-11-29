@@ -24,6 +24,10 @@ C'est le cœur du produit d'aujourd'hui, et il est mûr.
   - services `services/planning/*` (ramadan, visas, assistant), `services/calendrier/envoiEdt.js`.
 - **Site** : `pages/gestion/*`, `pages/emploi-du-temps/*`, `EdtMensuel`, `MesAffectations`, `DemandesReport`, `Disponibilites`, `MesExamens`.
 - **PDF** : produit dans le navigateur (`utils/exportEmploiDuTemps.js`). La grille suit les créneaux de l'école (ME-1, #149).
+- **Liste d'appel imprimable et appel saisi après coup** (M-1, correctif de l'étude EP-18, 22 nov., [plan](../../conception/emploi-du-temps/edt-feuille-appel.md)).
+  - **Correction de l'étude** : une séance passée devient déjà « réalisée » toute seule (`marquerRealisees`, `services/planning/suivi.js`). Ce qui manquait, c'est de **terminer l'appel** d'une séance passée.
+  - La liste d'appel de chaque séance s'imprime (`components/appel/feuilleAppel.js`), à l'avance aussi : l'onglet « Appel » d'une classe montre les 7 prochains jours.
+  - L'appel fait sur papier se saisit, puis se termine du lendemain au 7e jour inclus (`services/presences/apresCoup.js`, `POST /api/presences/seances/:id/apres-coup`). Il compte (taux de présence, heures payées) et se voit : son visa est « appel saisi après coup », distinct de l'appel validé (réponse du chef). L'action est journalisée (`appel_saisi_apres_coup`).
 - **Décisions en vigueur** :
   - publication par l'administration ;
   - report proposé par le système puis validé (21 octobre) ;
@@ -34,11 +38,11 @@ C'est le cœur du produit d'aujourd'hui, et il est mûr.
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
 |---|---|---|---|---|---|---|
 | EDT-01 | Changement structurel refusé une fois les séances générées (groupes, volumes), avec un message qui dit quoi faire | ME-2b réduit | 3 | S | MOT-01 | à faire |
-| EDT-02 | Horaires saisonniers (ramadan, hiver, été) appliqués sans tout regénérer | F-11 | libre | M | MOT-01 | à faire |
+| EDT-02 | Horaires saisonniers (ramadan, hiver, été) appliqués sans tout regénérer | F-11 | 3 | M | MOT-01 | à faire |
 | EDT-03 | Écran d'explication des conflits et des refus : la règle, le groupe, la solution proposée (EP-4) | — | 3 | M | MOT-03 | à faire |
-| EDT-04 | Publication, PDF et courriels selon l'école : marque, langue, vocabulaire du profil, sans mot propre au supérieur pour une école scolaire | — | libre | M | UIX-02 | à faire |
-| EDT-05 | Paramètres datés complets : un réglage change à une date, sans toucher le passé | ME-2b complet | 5 | L | MOT-01 | reporté |
-| EDT-06 | Convocations aux examens : salle, place et heure par élève, liste d'émargement, PDF en français, anglais et arabe | — | 5 | S | VSC-02 | à faire |
+| EDT-04 | Publication, PDF et courriels selon l'école : marque, langue, vocabulaire du profil, sans mot propre au supérieur pour une école scolaire | — | 3 | M | UIX-02 | à faire |
+| EDT-05 | Paramètres datés complets : un réglage change à une date, sans toucher le passé | ME-2b complet | 7 | L | MOT-01 | reporté |
+| EDT-06 | Convocations aux examens : salle, place et heure par élève, liste d'émargement, PDF en français, anglais et arabe | — | 3 | S | les étudiants du modèle actuel (VSC-02 retirée le 26 nov., décision du chef) | à faire |
 | EDT-07 | Équipements et matériel : équipements de chaque salle, matériel réservable (ordinateurs, projecteur mobile) ; le besoin d'une séance passe au moteur par MOT-11 | — | libre | M | — | à faire |
 
 ## Critères de « terminé »
