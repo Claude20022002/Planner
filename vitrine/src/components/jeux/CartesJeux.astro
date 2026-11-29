@@ -33,7 +33,7 @@ const { id, surtitre, titre, cartes, ton = 'gris' } = Astro.props;
         <Apparition delai={(i % 3) * 0.1} class="carte-enveloppe">
           <article class="carte">
             {carte.image && (
-              <img src={carte.image} alt={carte.titre} width="512" height="512" loading="lazy" />
+              <img src={carte.image} alt={carte.accroche} width="512" height="512" loading="lazy" />
             )}
             <h3>{carte.titre}</h3>
             <p class="domaine">{carte.domaine}</p>

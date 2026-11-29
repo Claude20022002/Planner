@@ -11,6 +11,8 @@ import { CIBLE_TACTILE, creerStyles, espace } from '../theme';
 
 const VUES = {
   'terminal-linux': require('../../../shared/jeux/images/terminal-linux.webp'),
+  'big-o-lab': require('../../../shared/jeux/images/big-o-lab.webp'),
+  'quete-sql': require('../../../shared/jeux/images/quete-sql.webp'),
   'cpu-process': require('../../../shared/jeux/images/cpu-process.webp'),
   'robot-route': require('../../../shared/jeux/images/robot-route.webp'),
   'topo-reseau': require('../../../shared/jeux/images/topo-reseau.webp'),
@@ -21,7 +23,7 @@ const VUES = {
   'stock-pilot': require('../../../shared/jeux/images/stock-pilot.webp'),
 };
 
-/** `ouvrir(code)` lance l'écran du jeu. Les deux jeux sans vue (Codex) n'ont pas de fichier. */
+/** `ouvrir(code)` lance l'écran du jeu. Sans fichier WebP, la carte reste lisible. */
 export default function GroupeJeux({ jeux, langue, ouvrir }) {
   const { t } = useTranslation();
   const styles = useStyles();

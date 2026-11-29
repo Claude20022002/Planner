@@ -1,19 +1,17 @@
 # Crédits des images de jeux
 
-Vues du défi 1, dessinées à partir des éléments de l'écran (données fictives du catalogue). Aucune personne, aucune marque, aucun logo. WebP, 512 px, 15 Ko au plus.
+Illustrations générées par Codex (outil ImageGen), style « Atelier isométrique » choisi par le chef le 29 novembre 2026. Aucune personne, aucune marque, aucun logo, aucun texte dans l'image. WebP, 512 px, 15 Ko au plus.
 
-Labo Big-O et Requête Parfaite sont réservés à Codex (image générée). Leur fichier n'est pas là : la carte s'affiche sans image.
-
-| Code | Voie | Défi | Date |
+| Code | Voie | Style | Date |
 |---|---|---|---|
-| `terminal-linux` | vue | orientation-01 | 2026-11-28 |
-| `cpu-process` | vue | cpu-01 | 2026-11-28 |
-| `robot-route` | vue | robot-01 | 2026-11-28 |
-| `topo-reseau` | vue | reseau-01 | 2026-11-28 |
-| `tri-cyber` | vue | triage-01 | 2026-11-28 |
-| `threshold-lab` | vue | seuil-01 | 2026-11-28 |
-| `budget-erp` | vue | budget-01 | 2026-11-28 |
-| `sprint-agile` | vue | sprint-01 | 2026-11-28 |
-| `stock-pilot` | vue | stock-01 | 2026-11-28 |
-| `big-o-lab` | générée | complexite-01 | en attente de Codex, pas de fichier |
-| `quete-sql` | générée | sql-01 | en attente de Codex, pas de fichier |
+| `terminal-linux` | générée | Atelier isométrique | 2026-11-29 |
+| `big-o-lab` | générée | Atelier isométrique | 2026-11-29 |
+| `quete-sql` | générée | Atelier isométrique | 2026-11-29 |
+| `cpu-process` | générée | Atelier isométrique | 2026-11-29 |
+| `robot-route` | générée | Atelier isométrique | 2026-11-29 |
+| `topo-reseau` | générée | Atelier isométrique | 2026-11-29 |
+| `tri-cyber` | générée | Atelier isométrique | 2026-11-29 |
+| `threshold-lab` | générée | Atelier isométrique | 2026-11-29 |
+| `budget-erp` | générée | Atelier isométrique | 2026-11-29 |
+| `sprint-agile` | générée | Atelier isométrique | 2026-11-29 |
+| `stock-pilot` | générée | Atelier isométrique | 2026-11-29 |
