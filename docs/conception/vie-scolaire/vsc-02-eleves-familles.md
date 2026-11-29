@@ -131,6 +131,18 @@ La clé étrangère d'origine `Appartenir_ibfk_1` (vers `Etudiants.id_user`) res
 donner un compte ou les retirer, ce que le message dit. À l'aller, la reprise ne crée ni ne supprime
 la moindre appartenance : elle remplit une colonne.
 
+L'ordre des instructions de `down` n'est pas libre, et deux erreurs MySQL l'ont montré :
+
+1. **La clé de substitution redevient une simple colonne avant la dépose de la clé primaire.** Une
+   colonne auto-incrémentée doit être une clé ; retirer la clé primaire qu'elle porte la laisse
+   orpheline (« there can be only one auto column and it must be defined as a key »).
+2. **L'index unique `appartenir_etudiant_groupe` part en dernier.** La clé étrangère `Appartenir_ibfk_1`
+   s'appuie sur ses colonnes ; tant que la clé primaire composée n'est pas revenue, c'est lui qui la
+   porte (« Cannot drop index : needed in a foreign key constraint »).
+
+Le test `classQuizEteint.test.js` rejoue `0057` en descendant toutes les migrations au-dessus : il
+emprunte donc réellement ce `down`, et c'est lui, pas une vérification isolée, qui fait foi.
+
 ## 7. Sécurité, isolation et exigences produit
 
 - **Droits** : création et modification d'un dossier — `admin` ; lecture — `admin`, et plus tard le responsable légal pour ses enfants (VSC-02a, à l'ouverture de l'espace parents).

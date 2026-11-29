@@ -30,7 +30,8 @@ dépendance à PLA-01 ».
 |---|---|
 | `703df4ef` | `0065-appartenance-personne.js` (64 l.), `Appartenir.js`, deux associations dans `definitions.js`, `services/vie-scolaire/affectations.js` (176 l.), `seancesDesGroupes` extrait de `monEmploiDuTemps.js`, cinq routes, 5 tests d'intégration, 1 test d'isolation à deux écoles, conception mise à jour |
 | `6458d51c` | écran : section « Classe » du dossier, affectation, retrait, emploi du temps sur quatre semaines, `vieScolaireAPI` (+13 l.), libellés fr et en |
-| ce commit | cette fiche |
+| `1baceeb1` | cette fiche |
+| ce commit | la descente de `0065` : ordre des instructions corrigé après l'échec de la CI, § 6 de la conception et cette fiche mis à jour |
 
 ### Le choix de conception, en une phrase
 
@@ -51,7 +52,8 @@ par compte, et la migration reste purement additive.
 | `npm run test:unit` (site) | **231 tests verts** |
 | `npx vite build` | vert, 59 s ; seuls les avertissements de taille de lot déjà présents |
 | `node scripts/verifier-neutre.mjs` | vert |
-| `down` puis `up` de `0065` sur la base de test | descente et remontée vérifiées, colonnes et index rendus à l'état d'origine |
+| `down` puis `up` de `0065` (base de test) | l'ordre des instructions corrigé après l'échec de la CI : `classQuizEteint.test.js` descend jusqu'à `0057`, donc il rejoue ce `down` — **6 tests verts** |
+| suite d'intégration entière (serveur) | **712 tests, 69 suites, vert** |
 
 Les tests ajoutés prouvent : la personne sans compte placée dans une classe y est seule (aucune ligne
 `Etudiants`), `GET /personnes/:id/emploi-du-temps` rend les groupes de sa classe, `GET
@@ -59,6 +61,21 @@ Les tests ajoutés prouvent : la personne sans compte placée dans une classe y 
 remplit les deux colonnes, le doublon est refusé en 409, le retrait rend 204 et laisse le dossier, un
 enseignant reçoit 403. Et, pour PLA-01 : un dossier créé dans l'école B ne se lit pas dans A, sur une
 route réelle, sans une ligne de code spécifique.
+
+## Ce que la CI a trouvé
+
+Le premier passage de la CI a échoué sur un seul test, `classQuizEteint.test.js` : il descend les
+migrations jusqu'à `0057` pour rejouer cette étape, donc il exécute le `down` de `0065`, que ma
+vérification isolée n'avait pas réellement emprunté (`migrator.down()` défait la dernière migration,
+c'est-à-dire `0088`). Deux contraintes MySQL se sont révélées :
+
+1. une colonne auto-incrémentée doit rester une clé — la clé de substitution redevient donc une simple
+   colonne **avant** la dépose de la clé primaire ;
+2. la clé étrangère `Appartenir_ibfk_1` s'appuie sur l'index unique `appartenir_etudiant_groupe` — cet
+   index ne part donc **qu'après** le retour de la clé primaire composée.
+
+L'ordre correct est écrit dans la migration, expliqué en § 6 de la conception, et prouvé par ce test
+(6 verts). Leçon : une descente de migration se vérifie par le test qui la rejoue, pas à la main.
 
 ## Questions
 

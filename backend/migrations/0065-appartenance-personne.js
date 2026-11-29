@@ -61,9 +61,13 @@ export const down = async ({ queryInterface }) => {
     await queryInterface.sequelize.query("ALTER TABLE Appartenir DROP FOREIGN KEY appartenir_personne_fk");
     await queryInterface.sequelize.query("ALTER TABLE Appartenir DROP INDEX appartenir_personne_groupe, DROP COLUMN id_personne");
     await queryInterface.sequelize.query("ALTER TABLE Appartenir MODIFY id_user_etudiant INT NOT NULL");
+    // La clé propre redevient une simple colonne, puis la clé composée reprend sa place
+    await queryInterface.sequelize.query("ALTER TABLE Appartenir MODIFY id_appartenance INT NOT NULL");
     await queryInterface.sequelize.query(
         "ALTER TABLE Appartenir DROP PRIMARY KEY, ADD PRIMARY KEY (id_user_etudiant, id_groupe)"
     );
+    // L'index unique part en dernier : la clé étrangère vers `Etudiants` (ibfk_1) s'appuie sur ses
+    // colonnes, et seule la clé primaire retrouvée peut la porter
     await queryInterface.sequelize.query("ALTER TABLE Appartenir DROP INDEX appartenir_etudiant_groupe");
     await queryInterface.sequelize.query("ALTER TABLE Appartenir DROP COLUMN id_appartenance");
 };
