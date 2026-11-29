@@ -133,11 +133,10 @@ async function filmer(navigateur, langue) {
 
     await page.goto(origine + '/gestion/demandes-report');
     await prendre(page, 'report-recu', page.getByRole('row').filter({ hasText: 'Camille Arden' }));
-    await prof.goto(origine + '/emploi-du-temps/enseignant?date=2027-01-11');
-    const telecharger = prof.getByRole('button', { name: /^(Télécharger|Download)$/ });
-    await expect(telecharger).toBeEnabled();
-    await telecharger.click();
-    await prendre(prof, 'guide-export', prof.getByRole('menu'));
+    await page.goto(origine + '/emploi-du-temps/mensuel?groupe=1&mois=2027-01');
+    const imprimer = page.getByRole('button', { name: /^(Imprimer|Print) \/ PDF$/ });
+    await expect(imprimer).toBeEnabled();
+    await prendre(page, 'guide-mois', imprimer);
     await writeFile(resolve(sortie, 'positions.json'), JSON.stringify(prises, null, 2) + '\n');
   } catch (erreur) {
     for (const [nom, ecran] of [['admin', page], ['enseignant', prof]]) {

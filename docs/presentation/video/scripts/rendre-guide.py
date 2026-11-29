@@ -21,7 +21,7 @@ def rendre(captures, sortie):
     for langue in ("fr", "en"):
         dossier = captures / langue
         positions = json.loads((dossier / "positions.json").read_text(encoding="utf-8"))
-        for nom, largeur in (("guide-grille", 1104), ("guide-export", 680)):
+        for nom, largeur in (("guide-grille", 1104), ("guide-mois", 930)):
             p = positions[nom]
             hauteur = round(largeur * 5 / 8)
             with Image.open(dossier / (nom + ".png")) as image:

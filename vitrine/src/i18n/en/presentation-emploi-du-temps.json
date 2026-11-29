@@ -1,0 +1,56 @@
+{
+  "titre": "From generation to publication",
+  "actions": {
+    "calcul": {
+      "titre": "Generate a timetable",
+      "description": "Choose a period and the programmes to include, then start the calculation.",
+      "image": "Timetable generation form with the period and programmes selected."
+    },
+    "rapport": {
+      "titre": "Read the generation report",
+      "description": "See which sessions were created and what needs fixing. The report links to the relevant settings.",
+      "image": "Generation summary and a list of items to fix."
+    },
+    "publication": {
+      "titre": "Publish the month’s changes",
+      "description": "In the monthly timetable, check the affected classes and confirm publication for the programme.",
+      "image": "Monthly timetable showing the classes with changes awaiting publication."
+    },
+    "report": {
+      "titre": "Request a session reschedule",
+      "description": "The teacher proposes an available time slot. The administration reviews the request before changing the timetable.",
+      "image": "Rescheduling request with a session and a new time slot selected."
+    }
+  },
+  "guide": {
+    "lien": "View the guide",
+    "titre": "How to generate and publish a timetable",
+    "etapes": [
+      "On the generation tab, choose the period and the programmes to include.",
+      "Start the calculation and wait for the generation report.",
+      "Review the sessions created and open the items that need fixing.",
+      "Open the generated timetables and check a class schedule.",
+      "In the monthly timetable, select a class from the programme and publish.",
+      "Download the timetable as a PDF or Excel file, or subscribe to the calendar in Settings."
+    ],
+    "grille": "Generated timetable grid for one class.",
+    "mois": "Print / PDF"
+  },
+  "faq": {
+    "titre": "Timetable questions",
+    "questions": [
+      {
+        "question": "Can students see the timetable as soon as it is generated?",
+        "reponse": "Students see the published monthly timetable. The administration or programme lead publishes new sessions after reviewing them."
+      },
+      {
+        "question": "What happens if some courses are only partially scheduled?",
+        "reponse": "The report shows partially scheduled courses and items that need fixing. Its links open the relevant screens."
+      },
+      {
+        "question": "Can a teacher reschedule a session?",
+        "reponse": "The teacher proposes an available time slot. The administration reviews the request."
+      }
+    ]
+  }
+}

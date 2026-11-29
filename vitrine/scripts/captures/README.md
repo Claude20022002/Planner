@@ -18,3 +18,9 @@ Le script de capture et le script Remotion acceptent le chemin d’un Chrome ins
 Les dossiers `fr/` et `en/` contiennent les PNG et leurs positions de cadrage. Remotion rend quatre séquences dans chaque langue, avec un MP4 muet et une image fixe WebP par séquence. `poids.json` indique les octets transférés par fichier. Les limites sont 80 Ko par MP4, 16 Ko par image d’attente pour ce lot et 10 Ko par image du guide. Les sorties restent dans le dossier indiqué jusqu’au visa des captures et du rendu.
 
 Relancer le script Remotion avec `--images-seules` pour refaire les images d’attente à partir de MP4 déjà présents dans le dossier de sortie.
+
+Les captures sources du lot visé sont conservées dans
+`docs/presentation/video/public/captures-site/emploi-du-temps/`. Après un nouveau visa, copier
+les MP4 et leurs images d’attente dans `vitrine/public/videos/boucles/emploi-du-temps/` et les
+images du guide dans `vitrine/public/captures/emploi-du-temps/`, puis exécuter
+`node vitrine/scripts/empreinte-boucles-emploi.mjs --ecrire` et relancer les tests.
