@@ -10,10 +10,9 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 Ce que contient ce tableau, en une vue. Le détail est dans « Missions en cours » et dans le tableau des fonctions.
 
-**Fait depuis le 26 nov.** (fusionné dans `main`) : ADM-02a (#281), VIT-23 (#282), M-11 (#283), VIT-20f (logos #284, grilles #286), Q-20 l'identifiant de connexion (#270), correctif du parcours IIIA (#289), neutralité : emplois du temps réels hors du dépôt (#290).
+**Fait depuis le 26 nov.** (fusionné dans `main`) : plan de QJE-17 (#291), QJE-17a modules QUI, JEU, IAG (#292), coordination du 26 et du 27 nov. (#287, #288), ADM-02a (#281), VIT-23 (#282), M-11 (#283), VIT-20f (logos #284, grilles #286), Q-20 l'identifiant de connexion (#270), correctif du parcours IIIA (#289), neutralité : emplois du temps réels hors du dépôt (#290).
 
 **Prêt, attend le chef (push, fusion ou recette)** :
-- #291 (plan de QJE-17), puis #292 (QJE-17a), puis #288 (coordination, emporte #287) ;
 - #293 (montée d'Astro et audit du site) ; #294 (ADM-02b, page « Configuration ») ;
 - #280 (QJE-03) : recette Android ;
 - #285 (QJE-15) : catalogue fait, écrans en cours.
