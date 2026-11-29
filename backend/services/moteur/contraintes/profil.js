@@ -65,6 +65,8 @@ export const listeDuProfil = ({ parametres, dependances, resultats, valeurs }) =
                 origine: r.origine,
                 // Ce que l'école peut changer : ce qui est modifiable à son niveau ou en dessous (ecriture.js)
                 verrouillee: !peutModifier(p, "etablissement"),
+                // Qui peut la modifier (ADM-02c, réponse 2) : non, personne (vœux), responsable, etablissement, plateforme
+                modifiable: p.modifiable,
                 etat,
                 raison,
                 raison_code,

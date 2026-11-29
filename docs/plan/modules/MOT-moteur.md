@@ -23,6 +23,7 @@
   - le contrôle de place arrête la génération quand des plages interdites ne laissent pas assez de créneaux.
 
   **MOT-13b** (#182, fusionnée le 15 nov.) : la génération compile les contraintes en vigueur (`compilation.js`) et envoie les poids des règles du profil résolus à la portée de l'école (`poidsDuSolveur.js`) ; le solveur les tient (`tenu: true`) ; le rapport de chaque génération porte le bilan de chaque contrainte (`bilan.js`, `rapport.contraintes`), concordant avec le solveur sur un fichier commun. La pause du vendredi et le samedi après-midi sont des contraintes déclarées (migration 0081) ; la saisie manuelle lit les plages déclarées (`plagesDeLaSeance.js`). Collège fictif : `backend/tests/fixtures/collegeFictif.js`, `scripts/college-fictif.mjs`.
+  **MOT-13c** (avec ADM-02c, `feat/adm-02c-regles`) : l'écran « Règles de génération » de la page « Configuration » (voir le module ADM). Le serveur y gagne des champs en lecture : `modifiable` dans la liste du profil, `matieres` et `par_disponibilites` sur chaque manque de place, `choix` dans le détail d'une version pour les lignes de règle souple à la portée de l'école ; aucune route nouvelle.
 - **Limites du modèle actuel** ([ecarts-du-solveur.md](../../conception/moteur-planification/ecarts-du-solveur.md)) :
   - F-1 : une seule semaine type ;
   - F-2 : enseignant imposé avant le calcul ;

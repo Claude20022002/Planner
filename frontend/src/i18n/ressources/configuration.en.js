@@ -5,7 +5,7 @@
  */
 const configuration = {
     intro: 'Set what timetable generation and checks apply to the whole school. Your changes form a draft: you see their effect before applying them.',
-    onglets: { libelle: 'Configuration sections', reglages: 'Settings', historique: 'History' },
+    onglets: { libelle: 'Configuration sections', regles: 'Generation rules', reglages: 'Settings', historique: 'History' },
     reglages: {
         HOR_REGLE_MAX_H_JOUR_GROUPE: { nom: 'Hours per day · group', aide: 'Beyond this, one more session in the group’s day is refused.' },
         ENS_CHARGE_MAX_H_JOUR: { nom: 'Hours per day · teacher', aide: 'Beyond this, one more session in the teacher’s day is refused.' },
@@ -19,6 +19,7 @@ const configuration = {
     dansBrouillon: 'Changed in the draft',
     revenirDepart: 'Back to the starting value',
     retirerDuBrouillon: 'Remove from the draft',
+    choix: { libelle: 'Importance of the rule', coupee: 'Off', peu: 'A little', normal: 'Normal', beaucoup: 'A lot', particulier: 'Custom setting' },
     effet: {
         saisie_et_generation: 'Applies at once to sessions placed by hand, and at the next generation.',
         immediat: 'Applies at once.',
@@ -50,6 +51,9 @@ const configuration = {
         applique: 'Settings applied.',
         prevu: 'Settings scheduled for {{date}}.',
         erreur: 'The preview could not be prepared. Try again.',
+        periode: 'Period for the room check',
+        ajoutee: 'Added: {{phrase}}',
+        retiree: 'Removed: {{phrase}}',
     },
     historique: {
         vide: { titre: 'No changes yet', description: 'Applied settings will appear here, with their date and author.' },
@@ -110,6 +114,20 @@ const configuration = {
         VERSION_INTROUVABLE: 'This version no longer exists: reload the history.',
         DROIT_INSUFFISANT: 'This version changes a rule set by Planner: your school cannot undo it.',
         inconnu: 'This request is refused.',
+        cibles_vides: 'Choose at least one target.',
+        cible_interdite: 'This template does not apply to this kind of target.',
+        cibles_incompatibles: '“The whole school” or a room cannot be combined with another kind of target: declare a separate constraint.',
+        cible_inexistante: 'This target no longer exists: choose another one.',
+        champ_manquant: 'This field is required.',
+        champ_invalide: { jours: 'Choose at least one day.', heure: 'Enter a time.', entier: 'Enter a whole number from {{min}} to {{max}}.', matieres: 'Choose at least one subject.', autre: 'This value is not valid.' },
+        hors_liste: 'Choose a value from the list.',
+        plage_inversee: 'The end time must come after the start time.',
+        matieres_communes: 'The same subject cannot be on both sides.',
+        nature_interdite: 'This template cannot be required with these settings.',
+        insistance_interdite: 'A required constraint has no priority level.',
+        contrainte_introuvable: 'This constraint is no longer in force: reload the page.',
+        regle_non_reglable: 'This rule cannot be set by your school.',
+        choix_invalide: 'This choice does not exist for this rule.',
     },
 };
 
