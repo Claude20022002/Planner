@@ -6,11 +6,11 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
-## État au 29 novembre 2026, 16 h (coordinateur, suite)
+## État au 29 novembre 2026, 16 h 25 (coordinateur, suite)
 
 Ce que contient ce tableau, en une vue. Le détail est dans « Missions en cours » et dans le tableau des fonctions.
 
-**Fait depuis le 26 nov.** (fusionné dans `main`) : plan de QJE-17 (#291), QJE-17a modules QUI, JEU, IAG (#292), coordination du 26 et du 27 nov. (#287, #288), montée d'Astro et audit du site (#293), coordination du 28 nov. (#301), « 1 absents » (#296), parcours sans appareil, plan (#297), M-2a le quiz imprimé (#299) : fusionnées le 29 nov., ADM-02a (#281), VIT-23 (#282), M-11 (#283), VIT-20f (logos #284, grilles #286), Q-20 l'identifiant de connexion (#270), correctif du parcours IIIA (#289), neutralité : emplois du temps réels hors du dépôt (#290), **M-1 la feuille d'appel saisie après coup (#300) ADM-02b la page « Configuration » (#294), VIT-24 (#295) et le premier lot de VIT-25 (#298), le 29 nov. vers 14 h ; ADM-02c, l'onglet « Règles de génération » (#303), vers 14 h 45**.
+**Fait depuis le 26 nov.** (fusionné dans `main`) : plan de QJE-17 (#291), QJE-17a modules QUI, JEU, IAG (#292), coordination du 26 et du 27 nov. (#287, #288), montée d'Astro et audit du site (#293), coordination du 28 nov. (#301), « 1 absents » (#296), parcours sans appareil, plan (#297), M-2a le quiz imprimé (#299) : fusionnées le 29 nov., ADM-02a (#281), VIT-23 (#282), M-11 (#283), VIT-20f (logos #284, grilles #286), Q-20 l'identifiant de connexion (#270), correctif du parcours IIIA (#289), neutralité : emplois du temps réels hors du dépôt (#290), **M-1 la feuille d'appel saisie après coup (#300) ADM-02b la page « Configuration » (#294), VIT-24 (#295) et le premier lot de VIT-25 (#298), le 29 nov. vers 14 h ; ADM-02c, l'onglet « Règles de génération » (#303), vers 14 h 45 ; EXP-06, le premier administrateur (#304), vers 16 h 15**.
 
 **Prêt ou presque, attend le chef** :
 - #280 (QJE-03) : recette Android.
@@ -18,7 +18,7 @@ Ce que contient ce tableau, en une vue. Le détail est dans « Missions en cours
 **Plans visés par le chef le 28 nov. au soir** : BIB-06 (sept propositions), parcours sans appareil (questions 1, 3, 4), étude de QJE-18 (tout, dont le rejeu au tableau pour plus tard), VIT-25 (seize propositions) ; style des illustrations de QJE-15 : « Atelier isométrique » (29 nov.).
 
 **En cours chez les agents** :
-- Codex, sans éditeur : **MOB-08 (code) depuis 15 h 30** (migration 0089) ; puis la correction de BIB-06 (`modere_le`, BIB-06 importée à `a7f7b6ae`, à corriger) ; sa session de l'éditeur : VIT-25 lot Emploi du temps (visé), puis VIT-26 ; sa session de l'éditeur tient VIT-25 (lot suivant après la fusion de #295 et #298) ;
+- Codex, sans éditeur : **MOB-08 (code) depuis 16 h 22** (visa consigné `3d0fbea8`, arbitrages du chef reçus ; migration 0089) ; puis la correction de BIB-06 (`modere_le`, BIB-06 importée à `a7f7b6ae`, à corriger) ; sa session de l'éditeur : VIT-25 lot Emploi du temps (visé), puis VIT-26 ; sa session de l'éditeur tient VIT-25 (lot suivant après la fusion de #295 et #298) ;
 - agent de Cursor : **quota épuisé** sans éditeur (échecs à 13 h 26 et 13 h 49) ; EXP-06 lui est retirée ; dans l'éditeur, il a commencé les illustrations de QJE-15 à 13 h 58 (fusion de `main` terminée par le coordinateur avec l'accord du chef : `87b2ef18`, puis `a997d935`) ; **dans sa boîte** : la reprise des illustrations, puis les plans des étapes 3 à 6 du parcours sans appareil (migrations 0090 et 0091 réservées) ;
 - EXP-06 : codée et vérifiée par un sous-agent du coordinateur (`feat/pla-premier-admin`, `fbaf8fa8`), **relue : prête pour la PR** (15 h 25) ;
 - coordinateur : #295 et #298 relues (13 h 45) ; ADM-02c relue, prête (14 h 05) ;
