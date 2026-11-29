@@ -5,9 +5,9 @@
 | Module | [COU](../../plan/modules/COU-espace-de-cours.md) · exception hors chantier (parcours sans appareil) |
 | Branche | `feat/ep18-sondage-papier` |
 | Rédigé par | agent de Cursor, le 2026-11-29 |
-| **Validé** | en attente du chef (migration 0091) |
+| **Validé** | par Claude20022002 le 2026-11-29 (outil de questions), toutes les propositions ; condition Q2 : l'affichage additionne ligne et papier par choix, aucune voix en ligne à part sous le seuil d'anonymat |
 
-Plans seulement. Aucun code avant le « validé ».
+Code après ce visa (migration 0091).
 
 ## 1. Objet et critère de « terminé »
 
@@ -37,10 +37,10 @@ Lectures qui traitent `reponses` comme le seul compteur (à étendre) : `vueEnse
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Remplacement ou ajout à chaque enregistrement ? | Remplacement : le corps envoie le tableau complet `{ id_choix, papier }[]` ; chaque `papier` écrase la valeur précédente. | | oui |
-| 2 | Le seuil d'anonymat S-7 compte-t-il le papier ? | Oui : `total = somme(reponses + papier)` pour la visibilité des compteurs. | | oui |
-| 3 | Peut-on saisir le papier sur un sondage encore ouvert ? | Oui, tant que l'enseignant gère la classe ; utile si une partie a répondu en ligne et le reste à main levée. | | non |
-| 4 | Effectif : inscrits du groupe ou présents du jour ? | Effectif du groupe (`etudiantsDeLaClasse`), comme aujourd'hui pour `effectif` dans la vue. | | non |
+| 1 | Remplacement ou ajout à chaque enregistrement ? | Remplacement : le corps envoie le tableau complet `{ id_choix, papier }[]` ; chaque `papier` écrase la valeur précédente. | selon la proposition | oui |
+| 2 | Le seuil d'anonymat S-7 compte-t-il le papier ? | Oui : `total = somme(reponses + papier)` pour la visibilité des compteurs. | selon la proposition + condition : affichage additionne ligne et papier par choix ; aucune voix en ligne n'est montrée à part sous le seuil (test) | oui |
+| 3 | Peut-on saisir le papier sur un sondage encore ouvert ? | Oui, tant que l'enseignant gère la classe ; utile si une partie a répondu en ligne et le reste à main levée. | selon la proposition | non |
+| 4 | Effectif : inscrits du groupe ou présents du jour ? | Effectif du groupe (`etudiantsDeLaClasse`), comme aujourd'hui pour `effectif` dans la vue. | selon la proposition | non |
 
 ## 4. Solution
 
