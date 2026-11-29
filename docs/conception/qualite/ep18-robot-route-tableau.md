@@ -5,9 +5,9 @@
 | Module | [JEU](../../plan/modules/JEU-jeux-pedagogiques.md) · exception hors chantier (parcours sans appareil) |
 | Branche | `feat/ep18-robot-route-tableau` |
 | Rédigé par | agent de Cursor, le 2026-11-29 |
-| **Validé** | en attente du chef (pas de migration réservée ; voir § 6) |
+| **Validé** | par Claude20022002 le 2026-11-29 (outil de questions), toutes les propositions ; sans migration (0092 pris par BIB-06 ; 0093 si champ dédié plus tard) |
 
-Plans seulement. Aucun code avant le « validé ».
+Code après ce visa (sans migration).
 
 ## 1. Objet et critère de « terminé »
 
@@ -36,9 +36,9 @@ Le chemin terminal ne convient pas tel quel : Robot Route n'est pas une suite de
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Faut-il une migration ? | **Non** : réutiliser `SessionJeu.commandes` pour stocker le programme courant (une entrée string = le programme), et `reussi` pour le succès de classe. Si le chef préfère un champ `reponse` JSON dédié, demander **0092** au coordinateur (rien réservé ici). | | oui |
-| 2 | Les élèves connectés peuvent-ils proposer un programme (comme les propositions du terminal) ? | Non dans cette première version : seul l'enseignant tape au tableau. Les `PropositionJeu` du terminal restent pour le terminal. | | non |
-| 3 | Un succès de classe compte-t-il dans l'historique enseignant ? | Oui, via l'état de la session (`reussi`) ; pas dans `JeuProgression` des élèves. | | non |
+| 1 | Faut-il une migration ? | **Non** : réutiliser `SessionJeu.commandes` pour stocker le programme courant (une entrée string = le programme), et `reussi` pour le succès de classe. Si le chef préfère un champ `reponse` JSON dédié, demander **0092** au coordinateur (rien réservé ici). | selon la proposition (sans migration ; 0093 si besoin plus tard) | oui |
+| 2 | Les élèves connectés peuvent-ils proposer un programme (comme les propositions du terminal) ? | Non dans cette première version : seul l'enseignant tape au tableau. Les `PropositionJeu` du terminal restent pour le terminal. | selon la proposition | non |
+| 3 | Un succès de classe compte-t-il dans l'historique enseignant ? | Oui, via l'état de la session (`reussi`) ; pas dans `JeuProgression` des élèves. | selon la proposition | non |
 
 ## 4. Solution
 
