@@ -40,6 +40,7 @@ C'est le cœur du produit d'aujourd'hui, et il est mûr.
 | EDT-05 | Paramètres datés complets : un réglage change à une date, sans toucher le passé | ME-2b complet | 7 | L | MOT-01 | reporté |
 | EDT-06 | Convocations aux examens : salle, place et heure par élève, liste d'émargement, PDF en français, anglais et arabe | — | 3 | S | les étudiants du modèle actuel (VSC-02 retirée le 26 nov., décision du chef) | à faire |
 | EDT-07 | Équipements et matériel : équipements de chaque salle, matériel réservable (ordinateurs, projecteur mobile) ; le besoin d'une séance passe au moteur par MOT-11 | — | libre | M | — | à faire |
+| EDT-08 | Modèles d'emploi du temps proposés aux établissements : chaque école choisit son rythme (au mois, au semestre, à l'année) ; préparation, publication, vue, PDF et envoi suivent ce rythme. Le modèle au mois d'aujourd'hui reste celui par défaut (demande du chef du 29 nov.) | — | libre | L | EDT-04 ; le réglage de l'école dans ADM ; les périodes du moteur (MOT) | à faire : plan au chef (choix de produit) ; ensuite, le site (VIT-25) cesse de ne montrer que le mois |
 
 ## Critères de « terminé »
 
@@ -48,6 +49,7 @@ C'est le cœur du produit d'aujourd'hui, et il est mûr.
 - **EDT-03** : chaque refus du solveur, et chaque conflit, s'affiche avec ses trois éléments. Un parcours le prouve.
 - **EDT-04** : le PDF d'une école fictive de collège ne contient ni « filière » ni « semestre ».
 - **EDT-07** : un même projecteur ne peut pas être réservé deux fois sur le même créneau, et le refus nomme la réservation qui le bloque.
+- **EDT-08** : une école fictive réglée « au semestre » prépare, publie, imprime et envoie son emploi du temps pour le semestre, sans aucun écran ni texte « du mois » ; une école réglée « au mois » ne voit aucun changement. Un parcours le prouve pour chacun des trois rythmes.
 
 ## Exigences produit
 
