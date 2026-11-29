@@ -5,9 +5,9 @@
 | Module | [QUI](../../plan/modules/QUI-quiz.md) · exception hors chantier (parcours sans appareil, suite du plan d'ensemble) |
 | Branche | `feat/ep18-copie-saisie` |
 | Rédigé par | agent de Cursor, le 2026-11-29 |
-| **Validé** | en attente du chef (migration 0090) |
+| **Validé** | par Claude20022002 le 2026-11-29 (outil de questions), toutes les propositions |
 
-Plans seulement. Aucun code avant le « validé ».
+Code après ce visa (migration 0090).
 
 ## 1. Objet et critère de « terminé »
 
@@ -44,10 +44,10 @@ Lectures qui supposent aujourd'hui « toute copie vient de l'élève » (à éte
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Qui choisit l'élève ? | L'enseignant, parmi les étudiants du groupe de la passation (déjà connus de la session). | | oui |
-| 2 | Saisie des réponses ou seulement notes à la main ? | Les deux : l'enseignant remplit `reponses` comme l'élève, puis peut noter à la main (`main: true`) ; chronomètre absent (`echeance` null). | | oui |
-| 3 | Une copie élève déjà ouverte empêche-t-elle la saisie ? | Oui : s'il existe déjà une tentative de cet élève sur la passation, refus 409. Pas de fusion. | | non |
-| 4 | L'étape 5 (test terminal collectif sans téléphone) entre-t-elle ici ? | Oui, **dernière étape de livraison de cette branche**, sans migration : un test d'intégration qui fige `jouerCommande` avec `texte` seul (aucun élève connecté). Robot Route reste à `feat/ep18-robot-route-tableau`. | | non |
+| 1 | Qui choisit l'élève ? | L'enseignant, parmi les étudiants du groupe de la passation (déjà connus de la session). | selon la proposition | oui |
+| 2 | Saisie des réponses ou seulement notes à la main ? | Les deux : l'enseignant remplit `reponses` comme l'élève, puis peut noter à la main (`main: true`) ; chronomètre absent (`echeance` null). | selon la proposition | oui |
+| 3 | Une copie élève déjà ouverte empêche-t-elle la saisie ? | Oui : s'il existe déjà une tentative de cet élève sur la passation, refus 409. Pas de fusion. | selon la proposition | non |
+| 4 | L'étape 5 (test terminal collectif sans téléphone) entre-t-elle ici ? | Oui, **dernière étape de livraison de cette branche**, sans migration : un test d'intégration qui fige `jouerCommande` avec `texte` seul (aucun élève connecté). Robot Route reste à `feat/ep18-robot-route-tableau`. | selon la proposition | non |
 
 ## 4. Solution
 
