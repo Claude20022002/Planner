@@ -50,7 +50,11 @@ describe("Historique des versions (R-3)", () => {
         const creee = await client.send("post", "/api/moteur/versions", { lignes: [{ cle: "HOR.REGLE.TROUS", valeur: false }], contraintes: [plage] });
         const { status, body } = await client.get(`/api/moteur/versions/${creee.body.id_version}`);
         expect(status).toBe(200);
-        expect(body.reglages).toEqual([expect.objectContaining({ cle: "HOR.REGLE.TROUS", nom: "Éviter les trous", portee: "etablissement", valeur: false })]);
+        expect(body.reglages).toEqual([expect.objectContaining({ cle: "HOR.REGLE.TROUS", nom: "Éviter les trous", portee: "etablissement", valeur: false, choix: "coupee" })]);
+        // ADM-02c, réponse 4 : le choix de chaque ligne de règle, calculé par le serveur ; null pour un réglage
+        const choix = await client.send("post", "/api/moteur/versions", { regles: [{ id: "HOR.REGLE.TROUS", choix: "beaucoup" }, { id: "MAT.REGLE.JOURS_DIFFERENTS", choix: "peu" }], lignes: [{ cle: "LOG.TRAJET.CAMPUS_DEFAUT", valeur: 30 }] });
+        const parCle = new Map((await client.get(`/api/moteur/versions/${choix.body.id_version}`)).body.reglages.map((l) => [l.cle, l.choix]));
+        expect(Object.fromEntries(parCle)).toEqual({ "HOR.REGLE.TROUS": "beaucoup", "MAT.REGLE.JOURS_DIFFERENTS": "peu", "LOG.TRAJET.CAMPUS_DEFAUT": null });
         expect(body.contraintes).toEqual([expect.objectContaining({ gabarit: "plage_a_eviter", phrase: expect.stringMatching(/samedi/i) })]);
         expect(body.retraits).toEqual([]);
         expect((await client.get("/api/moteur/versions/999999")).status).toBe(404);
