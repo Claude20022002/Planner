@@ -265,9 +265,9 @@ Les textes seront écrits, sourcés et visés dans le lot de chaque module, comm
 - Guide « Comment envoyer une annonce » : 1. ouvrir Annonces, « Nouvelle annonce » ; 2. le titre et le texte ; 3. les destinataires ; 4. la pièce jointe et l'e-mail, au choix ; 5. envoyer ; 6. suivre les lectures et relancer. Côté étudiant, une image : l'annonce reçue dans l'application (`mobile/src/app/annonce/`).
 
 
-### 4.7.1 Emploi du temps, scènes et textes FR/EN proposés au visa du chef
+### 4.7.1 Emploi du temps, scènes et textes FR/EN validés par le chef
 
-**Amendement proposé le 29 novembre.** Le § 4.7 prévoit de montrer un bilan par règle dans la vidéo E-A2. Le [rapport de génération](../../../frontend/src/components/generation/RapportGeneration.jsx) montre les séances créées, les enseignements complets, incomplets ou exclus, les conflits et les points à corriger. Son commentaire précise que le score et les contraintes internes du solveur ne s’affichent plus. Le [bilan du moteur](../../../backend/services/moteur/contraintes/bilan.js) ne constitue pas un écran à filmer. Pour E-A2, l’étape 3 du guide et la capture du § 4.10, proposition de montrer le rapport et ses liens de correction. Le choix et les formulations ci-dessous attendent le visa du chef.
+**Amendement validé par le chef le 29 novembre 2026.** Le § 4.7 prévoit de montrer un bilan par règle dans la vidéo E-A2. Le [rapport de génération](../../../frontend/src/components/generation/RapportGeneration.jsx) montre les séances créées, les enseignements complets, incomplets ou exclus, les conflits et les points à corriger. Son commentaire précise que le score et les contraintes internes du solveur ne s’affichent plus. Le [bilan du moteur](../../../backend/services/moteur/contraintes/bilan.js) ne constitue pas un écran à filmer. Pour E-A2, l’étape 3 du guide et la capture du § 4.10, proposition de montrer le rapport et ses liens de correction. Le chef a validé ce choix, les quatre scènes et les textes FR/EN ci-dessous (« Oui, vas y »). Les captures et rendus lui sont présentés avant intégration.
 
 | Séquence | Geste à capturer | Image d’attente |
 |---|---|---|
