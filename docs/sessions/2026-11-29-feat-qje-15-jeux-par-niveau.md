@@ -5,11 +5,11 @@
 | Fait par | agent de Cursor (Composer) |
 | Chantier | exception hors chantier |
 | Dossier de travail | `..\travaux-planner\qje-15-jeux-par-niveau` |
-| Dernier commit | le commit de cette fiche |
+| Dernier commit | le commit de cette fiche (suite : alt = titre) |
 
 ## Objectif de la session
 
-Intégrer les onze illustrations « Atelier isométrique » (choix du chef, 29 nov.) : crédits, textes de remplacement, vérifications, poids EP-19.
+Intégrer les onze illustrations « Atelier isométrique » (choix du chef, 29 nov.) : crédits, textes de remplacement, vérifications, poids EP-19. Puis correction : le texte de remplacement est le **titre** du jeu (plan validé), pas l'accroche.
 
 ## Plan
 
