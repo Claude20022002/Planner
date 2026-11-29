@@ -264,6 +264,55 @@ Les textes seront écrits, sourcés et visés dans le lot de chaque module, comm
 - Blocs : (A-A1) écrire une annonce et choisir ses destinataires : l'établissement, un campus, une filière, un niveau ou un groupe (`pages/Annonces.jsx`, l. 34 et 337 à 380) ; (A-A2) joindre un fichier et envoyer aussi par e-mail (même fichier, l. 34, 209 et 276) ; (A-A3) voir qui a lu, puis relancer les non-lus (l. 145 à 150 et 234 ; `backend/services/annonces/annonces.js`).
 - Guide « Comment envoyer une annonce » : 1. ouvrir Annonces, « Nouvelle annonce » ; 2. le titre et le texte ; 3. les destinataires ; 4. la pièce jointe et l'e-mail, au choix ; 5. envoyer ; 6. suivre les lectures et relancer. Côté étudiant, une image : l'annonce reçue dans l'application (`mobile/src/app/annonce/`).
 
+
+### 4.7.1 Emploi du temps, scènes et textes FR/EN proposés au visa du chef
+
+**Amendement proposé le 29 novembre.** Le § 4.7 prévoit de montrer un bilan par règle dans la vidéo E-A2. Le [rapport de génération](../../../frontend/src/components/generation/RapportGeneration.jsx) montre les séances créées, les enseignements complets, incomplets ou exclus, les conflits et les points à corriger. Son commentaire précise que le score et les contraintes internes du solveur ne s’affichent plus. Le [bilan du moteur](../../../backend/services/moteur/contraintes/bilan.js) ne constitue pas un écran à filmer. Pour E-A2, l’étape 3 du guide et la capture du § 4.10, proposition de montrer le rapport et ses liens de correction. Le choix et les formulations ci-dessous attendent le visa du chef.
+
+| Séquence | Geste à capturer | Image d’attente |
+|---|---|---|
+| E-A1 | 0–2 s, choisir une période et une filière fictive. 2–4 s, lancer le calcul. 4–6 s, laisser visible l’écran d’attente. | Formulaire avant le lancement |
+| E-A2 | 0–2 s, montrer le résumé du calcul. 2–4 s, cadrer le premier point à corriger et son bouton. 4–6 s, montrer l’ouverture de ses détails via le bouton du rapport. | Résumé et points à corriger |
+| E-A3 | 0–2 s, montrer les classes avec des changements. 2–4 s, ouvrir la confirmation. 4–6 s, confirmer puis montrer le nouvel état publié. | Écran du mois avec changements à publier |
+| E-A4 | 0–2 s, ouvrir la demande sur une séance. 2–4 s, choisir un créneau libre et saisir un motif fictif. 4–7 s, envoyer puis montrer la demande reçue côté administration. | Formulaire avec un créneau proposé |
+
+Les séquences sont des montages courts. Le temps de calcul et le temps de traitement d’une demande ne font l’objet d’aucune promesse. FR et EN utilisent le même scénario et les libellés de l’application dans leur langue.
+
+| Élément | Français | English |
+|---|---|---|
+| Titre de la section | De la génération à la publication | From generation to publication |
+| E-A1, titre | Calculer l’emploi du temps | Generate a timetable |
+| E-A1, description | Choisissez une période et les filières à inclure, puis lancez le calcul. | Choose a period and the programmes to include, then start the calculation. |
+| E-A1, image | Formulaire de génération avec la période et les filières sélectionnées. | Timetable generation form with the period and programmes selected. |
+| E-A2, titre | Lire le rapport de génération | Read the generation report |
+| E-A2, description | Retrouvez les séances créées et les points à corriger. Les liens du rapport mènent aux réglages concernés. | See which sessions were created and what needs fixing. The report links to the relevant settings. |
+| E-A2, image | Résumé du calcul et liste des points à corriger. | Generation summary and a list of items to fix. |
+| E-A3, titre | Publier les changements du mois | Publish the month’s changes |
+| E-A3, description | Dans l’emploi du temps du mois, vérifiez les classes concernées et confirmez la publication pour la filière. | In the monthly timetable, check the affected classes and confirm publication for the programme. |
+| E-A3, image | Emploi du temps du mois avec les classes dont les changements attendent la publication. | Monthly timetable showing the classes with changes awaiting publication. |
+| E-A4, titre | Demander le report d’une séance | Request a session reschedule |
+| E-A4, description | L’enseignant propose un créneau libre. L’administration examine la demande avant de modifier l’emploi du temps. | The teacher proposes an available time slot. The administration reviews the request before changing the timetable. |
+| E-A4, image | Demande de report avec une séance et un nouveau créneau sélectionnés. | Rescheduling request with a session and a new time slot selected. |
+| Lien vers le guide | Voir le guide | View the guide |
+| Guide, titre | Comment calculer et publier un emploi du temps | How to generate and publish a timetable |
+| Guide, étape 1 | Dans « Générer », choisissez la période et les filières à inclure. | On the generation tab, choose the period and the programmes to include. |
+| Guide, étape 2 | Lancez le calcul et attendez le rapport de génération. | Start the calculation and wait for the generation report. |
+| Guide, étape 3 | Consultez les séances créées et ouvrez les points à corriger. | Review the sessions created and open the items that need fixing. |
+| Guide, étape 4 | Ouvrez les emplois du temps générés et vérifiez la grille d’une classe. | Open the generated timetables and check a class schedule. |
+| Guide, étape 5 | Dans l’emploi du temps du mois, sélectionnez une classe de la filière et publiez. | In the monthly timetable, select a class from the programme and publish. |
+| Guide, étape 6 | Téléchargez l’emploi du temps en PDF ou Excel, ou abonnez-vous à l’agenda dans les paramètres. | Download the timetable as a PDF or Excel file, or subscribe to the calendar in Settings. |
+| Capture du guide, étape 4 | Grille de l’emploi du temps généré pour une classe. | Generated timetable grid for one class. |
+| Capture du guide, étape 6 | Menu de téléchargement avec les options PDF, Excel et abonnement à l’agenda. | Download menu with PDF, Excel and calendar subscription options. |
+| FAQ, titre | Questions sur l’emploi du temps | Timetable questions |
+| FAQ 1 | Les étudiants voient-ils l’emploi du temps dès la fin du calcul ? | Can students see the timetable as soon as it is generated? |
+| FAQ 1, réponse | Les étudiants voient la version publiée du mois. L’administration ou le responsable de filière publie les nouvelles séances après vérification. | Students see the published monthly timetable. The administration or programme lead publishes new sessions after reviewing them. |
+| FAQ 2 | Que se passe-t-il si certains enseignements restent incomplets ? | What happens if some courses are only partially scheduled? |
+| FAQ 2, réponse | Le rapport indique les enseignements incomplets et les points à corriger. Les liens ouvrent les écrans correspondants. | The report shows partially scheduled courses and items that need fixing. Its links open the relevant screens. |
+| FAQ 3 | Un enseignant peut-il déplacer une séance ? | Can a teacher reschedule a session? |
+| FAQ 3, réponse | L’enseignant propose un créneau libre. L’administration examine la demande. | The teacher proposes an available time slot. The administration reviews the request. |
+
+Les textes de lecture et de pause déjà visés et la boucle de fiche de séance livrée par #298 sont réutilisés. Les images du guide réemploient les images d’attente lorsque le geste correspond. Le budget de page est à vérifier avec les 4 nouvelles images d’attente et les captures du guide. Si le budget est dépassé, préserver d’abord les scènes de génération et de publication et présenter un arbitrage au chef.
+
 ### 4.8 La technique : de la démonstration au site
 
 ```mermaid
