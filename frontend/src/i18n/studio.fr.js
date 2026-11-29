@@ -314,6 +314,12 @@ const studio = {
     enregistrerNote: 'Noter',
     notee: 'Note enregistrée',
     actualiser: 'Actualiser',
+    saisirCopie: 'Saisir une copie',
+    choisirEleve: 'Élève',
+    enregistrerSaisie: 'Enregistrer la copie',
+    saisieOk: 'Copie saisie enregistrée',
+    aucunEleveSaisie: 'Tous les élèves de la classe ont déjà une copie, ou aucun n’est inscrit.',
+    saisieEnseignant: 'Saisie par l’enseignant',
   },
   joueur: {
     rejoindreTitre: 'Rejoindre un quiz ou un jeu',
