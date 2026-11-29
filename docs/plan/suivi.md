@@ -15,7 +15,7 @@ Ce que contient ce tableau, en une vue. Le détail est dans « Missions en cours
 **Prêt ou presque, attend le chef** :
 - #300 (M-1) : `main` fusionnée dedans (`02c24864`), poussée le 29 nov., CI en cours ; à fusionner quand elle est verte, puis MOB-08 chez Codex ;
 - #294 (ADM-02b) : correctif de la CI (`fede5092`) poussé le 29 nov., CI en cours ;
-- #295 (VIT-24) et #298 (premier lot de VIT-25) : relecture du coordinateur commencée, à finir ;
+- #295 (VIT-24) : relue, **prête** ; #298 (premier lot de VIT-25) : relue, prête **après #295**, quand Codex aura confirmé le contenu du QR code de la boucle (message en boîte) ;
 - #280 (QJE-03) : recette Android.
 
 **Plans visés par le chef le 28 nov. au soir** : BIB-06 (sept propositions), parcours sans appareil (questions 1, 3, 4), étude de QJE-18 (tout, dont le rejeu au tableau pour plus tard), VIT-25 (seize propositions) ; style des illustrations de QJE-15 : « Atelier isométrique » (29 nov.).
@@ -23,7 +23,7 @@ Ce que contient ce tableau, en une vue. Le détail est dans « Missions en cours
 **En cours chez les agents** :
 - Codex, sans éditeur : fin d'ADM-02c (étape 5, fiche), bundle attendu ; ensuite BIB-06 (code) ; sa session de l'éditeur tient VIT-25 (lot suivant après la fusion de #295 et #298) ;
 - agent de Cursor : **arrêté le 29 nov. à 13 h 26, quota épuisé** (`resource_exhausted`), sans rien écrire ; EXP-06 (code écrit par un agent Claude arrêté, à relire, tester et commiter) est à relancer, puis l'intégration des illustrations de QJE-15 (#285, à mettre à jour depuis `main`), déjà dans sa boîte ;
-- coordinateur : relecture de #295 et #298 à finir ;
+- coordinateur : #295 et #298 relues (29 nov., 13 h 45) ;
 - Alexis : #229, #265, #230, #269 à corriger (messages en attente de transmission).
 
 **Ce qu'on construit d'abord (chef, 28 nov., d'après l'étude des parcours par rôle)** :
