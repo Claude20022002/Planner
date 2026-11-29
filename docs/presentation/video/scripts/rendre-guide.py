@@ -1,9 +1,19 @@
 """Rend les images du guide Emploi du temps à partir des captures Playwright."""
+import io
 import json
 import sys
 from pathlib import Path
 
 from PIL import Image
+
+
+def enregistrer_webp(image, fichier, maximum):
+    for qualite in (72, 65, 58, 51, 44, 37, 30, 23):
+        image.save(fichier, format="WEBP", quality=qualite, method=6)
+        taille = fichier.stat().st_size
+        if taille <= maximum:
+            return taille
+    raise SystemExit(f"Budget de capture dépassé pour {fichier.name}")
 
 
 def rendre(captures, sortie):
@@ -20,17 +30,15 @@ def rendre(captures, sortie):
                 cadre = image.crop((gauche, haut, gauche + largeur, haut + hauteur))
                 poster = cadre.convert("RGB").resize((640, 400), Image.Resampling.LANCZOS)
             fichier = sortie / f"{nom}-{langue}.webp"
-            for qualite in (72, 65, 58, 51, 44, 37):
-                poster.save(fichier, format="WEBP", quality=qualite, method=6)
-                if fichier.stat().st_size <= 10_000:
-                    break
-            taille = fichier.stat().st_size
+            taille = enregistrer_webp(poster, fichier, 10_000)
             print(f"{fichier.name} {taille} octets")
-            if taille > 10_000:
-                raise SystemExit(f"Budget de capture dépassé pour {fichier.name}")
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 3:
         raise SystemExit("Usage : python rendre-guide.py <captures> <sortie>")
-    rendre(*(Path(argument) for argument in sys.argv[1:]))
+    if sys.argv[1] == "--image":
+        with Image.open(io.BytesIO(sys.stdin.buffer.read())) as cadre:
+            enregistrer_webp(cadre.convert("RGB"), Path(sys.argv[2]), 16_000)
+    else:
+        rendre(*(Path(argument) for argument in sys.argv[1:]))

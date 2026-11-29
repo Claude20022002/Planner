@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { RenderInternals } from '@remotion/renderer';
 
 const projet = fileURLToPath(new URL('../', import.meta.url));
 const options = process.argv.slice(2);
@@ -27,13 +28,16 @@ const lancer = (args) => {
 mkdirSync(resolve(sortie), { recursive: true });
 if (!imagesSeules) lancer(['bundle', 'src/boucles/index.tsx', '--out-dir=' + paquet, '--public-dir=' + resolve(captures)]);
 
+const ffmpeg = RenderInternals.getExecutablePath({ type: 'ffmpeg', indent: false, logLevel: 'error', binariesDirectory: null });
+
 function rendreImage(video, image, poster) {
-  for (const qualite of [72, 63, 54, 45, 36, 27]) {
-    const resultat = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-ss', String(poster / 20),
-      '-i', video, '-frames:v', '1', '-c:v', 'libwebp', '-q:v', String(qualite), image], { stdio: 'inherit' });
-    if (resultat.status !== 0) throw new Error('Échec de FFmpeg : ' + image, { cause: resultat.error });
-    if (statSync(image).size <= 16_000) return;
-  }
+  const extraction = spawnSync(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-ss', String(poster / 20),
+    '-i', video, '-frames:v', '1', '-c:v', 'png', '-f', 'image2pipe', 'pipe:1'],
+    { stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 4 * 1024 * 1024 });
+  if (extraction.status !== 0) throw new Error('Échec de FFmpeg : ' + image, { cause: extraction.error });
+  const resultat = spawnSync('python', [join(projet, 'scripts', 'rendre-guide.py'), '--image', image],
+    { input: extraction.stdout, stdio: ['pipe', 'inherit', 'inherit'] });
+  if (resultat.status !== 0) throw new Error('Échec de Pillow : ' + image, { cause: resultat.error });
 }
 
 const poids = {};
