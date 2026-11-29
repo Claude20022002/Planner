@@ -6,22 +6,21 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
-## État au 29 novembre 2026, 14 h 20 (coordinateur, suite)
+## État au 29 novembre 2026, 14 h 25 (coordinateur, suite)
 
 Ce que contient ce tableau, en une vue. Le détail est dans « Missions en cours » et dans le tableau des fonctions.
 
-**Fait depuis le 26 nov.** (fusionné dans `main`) : plan de QJE-17 (#291), QJE-17a modules QUI, JEU, IAG (#292), coordination du 26 et du 27 nov. (#287, #288), montée d'Astro et audit du site (#293), coordination du 28 nov. (#301), « 1 absents » (#296), parcours sans appareil, plan (#297), M-2a le quiz imprimé (#299) : fusionnées le 29 nov., ADM-02a (#281), VIT-23 (#282), M-11 (#283), VIT-20f (logos #284, grilles #286), Q-20 l'identifiant de connexion (#270), correctif du parcours IIIA (#289), neutralité : emplois du temps réels hors du dépôt (#290), **M-1 la feuille d'appel saisie après coup (#300) et ADM-02b la page « Configuration » (#294), le 29 nov. vers 14 h**.
+**Fait depuis le 26 nov.** (fusionné dans `main`) : plan de QJE-17 (#291), QJE-17a modules QUI, JEU, IAG (#292), coordination du 26 et du 27 nov. (#287, #288), montée d'Astro et audit du site (#293), coordination du 28 nov. (#301), « 1 absents » (#296), parcours sans appareil, plan (#297), M-2a le quiz imprimé (#299) : fusionnées le 29 nov., ADM-02a (#281), VIT-23 (#282), M-11 (#283), VIT-20f (logos #284, grilles #286), Q-20 l'identifiant de connexion (#270), correctif du parcours IIIA (#289), neutralité : emplois du temps réels hors du dépôt (#290), **M-1 la feuille d'appel saisie après coup (#300) ADM-02b la page « Configuration » (#294), VIT-24 (#295) et le premier lot de VIT-25 (#298), le 29 nov. vers 14 h**.
 
 **Prêt ou presque, attend le chef** :
-- ADM-02c (`feat/adm-02c-regles`, `18bdd063`) : relue, **prête** ; `main` fusionnée dedans par le coordinateur (sans conflit ; site 231 sur 231, lint propre) ; à pousser, PR à ouvrir ;
-- #295 (VIT-24) : relue, **prête** ; #298 (premier lot de VIT-25) : relue, **prête après #295** ; la condition du QR code est levée (décodé par le coordinateur : `https://example.test/appel/demo`) ;
+- **#303 (ADM-02c)** : relue, prête, poussée le 29 nov. ; CI en cours ;
 - #280 (QJE-03) : recette Android.
 
 **Plans visés par le chef le 28 nov. au soir** : BIB-06 (sept propositions), parcours sans appareil (questions 1, 3, 4), étude de QJE-18 (tout, dont le rejeu au tableau pour plus tard), VIT-25 (seize propositions) ; style des illustrations de QJE-15 : « Atelier isométrique » (29 nov.).
 
 **En cours chez les agents** :
 - Codex, sans éditeur : ADM-02c livrée (bundle importé) ; **BIB-06 (code) depuis 14 h 01** (`feat/bib-06-api-documents`, `main` fusionnée par le coordinateur : `8f0aa555`) ; **puis MOB-08** (réglages du chef reçus à 14 h 15, migration 0089 réservée ; choix du chef : Codex garde la suite) ; sa session de l'éditeur tient VIT-25 (lot suivant après la fusion de #295 et #298) ;
-- agent de Cursor : **quota épuisé** (échecs à 13 h 26 et 13 h 49, `resource_exhausted`, rien écrit) ; EXP-06 lui est retirée ; l'intégration des illustrations de QJE-15 (#285) l'attend dans sa boîte ;
+- agent de Cursor : **quota épuisé** sans éditeur (échecs à 13 h 26 et 13 h 49) ; EXP-06 lui est retirée ; dans l'éditeur, il a commencé les illustrations de QJE-15 à 13 h 58 (fusion de `main` terminée par le coordinateur avec l'accord du chef : `87b2ef18`, puis `a997d935`) ; **dans sa boîte** : la reprise des illustrations, puis les plans des étapes 3 à 6 du parcours sans appareil (migrations 0090 et 0091 réservées) ;
 - EXP-06 : **sous-agent Claude du coordinateur** (Opus 5.5 ; Fable 5.2 demandait des crédits) depuis 14 h 05 : relire, tester, commiter dans `pla-premier-admin` ;
 - coordinateur : #295 et #298 relues (13 h 45) ; ADM-02c relue, prête (14 h 05) ;
 - Alexis : #229, #265, #230, #269 à corriger (messages en attente de transmission).
@@ -143,7 +142,9 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0087 | BIB-05 : documents, notes, téléchargements de la Bibliothèque reconstruite, avec `uid` ; réservée le 22 nov. ; un deuxième numéro se demande au coordinateur | écrite (`feat/bib-05-modele-stockage`, `5691fe48`), non appliquée |
 | 0088 | ADM-02 : reprise des anciens réglages (`parametresPlanning`) dans MP-1 ; réservée par le coordinateur le 22 nov. sur l'arbitrage du chef (plan de 9 h 37, réponse 15) | réservée |
 | 0089 | MOB-08 : révision par séance, reçus des lots, trace des choix hors ligne ; réservée par le coordinateur le 29 nov., après l'accord du chef sur le schéma | réservée |
-| 0090 et plus | libres | — |
+| 0090 | EP-18, copie saisie : colonne `origine` des tentatives du Studio (défaut `eleve`) ; réservée par le coordinateur le 29 nov. (schéma du § 6 du plan visé par le chef le 28 nov.) | réservée |
+| 0091 | EP-18, sondage papier : colonne `papier` de `SondagesChoix` (défaut 0) ; réservée par le coordinateur le 29 nov. | réservée |
+| 0092 et plus | libres | — |
 
 ## Fonctions
 
