@@ -6,24 +6,26 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
-## État au 29 novembre 2026, 16 h 25 (coordinateur, suite)
+## État au 29 novembre 2026, 16 h 50 (coordinateur, soir)
 
 Ce que contient ce tableau, en une vue. Le détail est dans « Missions en cours » et dans le tableau des fonctions.
 
 **Fait depuis le 26 nov.** (fusionné dans `main`) : plan de QJE-17 (#291), QJE-17a modules QUI, JEU, IAG (#292), coordination du 26 et du 27 nov. (#287, #288), montée d'Astro et audit du site (#293), coordination du 28 nov. (#301), « 1 absents » (#296), parcours sans appareil, plan (#297), M-2a le quiz imprimé (#299) : fusionnées le 29 nov., ADM-02a (#281), VIT-23 (#282), M-11 (#283), VIT-20f (logos #284, grilles #286), Q-20 l'identifiant de connexion (#270), correctif du parcours IIIA (#289), neutralité : emplois du temps réels hors du dépôt (#290), **M-1 la feuille d'appel saisie après coup (#300) ADM-02b la page « Configuration » (#294), VIT-24 (#295) et le premier lot de VIT-25 (#298), le 29 nov. vers 14 h ; ADM-02c, l'onglet « Règles de génération » (#303), vers 14 h 45 ; EXP-06, le premier administrateur (#304), vers 16 h 15**.
 
 **Prêt ou presque, attend le chef** :
-- #285 (QJE-15) : CI rouge (mobile, `GroupeJeux.jsx:63`), correction chez l'agent de Cursor ;
-- à relire à la clôture : copie saisie (`feat/ep18-copie-saisie`, `64b51cce`, 0090), intégration du lot Emploi du temps de VIT-25 (`b8290b7f`) ;
+- **VIT-25, lot Emploi du temps** (`feat/vit-25-videos-site`, `b8290b7f`) : **relu, prêt pour la PR** (16 h 40) ;
+- #285 (QJE-15) : CI toujours rouge (mobile, `GroupeJeux.jsx:63`) ; la correction est dans la boîte de l'agent de Cursor, **non lue** (le chef lui dit « lis ta boîte ») ;
+- copie saisie (`feat/ep18-copie-saisie`, `64b51cce`, 0090) : **relue, à corriger** (mode direct, route sans test, module QUI) ;
+- sondage papier (`feat/ep18-sondage-papier`, `39ba1513`, 0091) : **relu, à corriger** (anonymat : seuil sur les voix en ligne, décision du chef de 16 h 45) ;
+- #302 et #305 (coordination du 29 nov.) : à fusionner avant la PR de cette branche (elle en part) ;
 - #280 (QJE-03) : recette Android.
 
 **Plans visés par le chef le 28 nov. au soir** : BIB-06 (sept propositions), parcours sans appareil (questions 1, 3, 4), étude de QJE-18 (tout, dont le rejeu au tableau pour plus tard), VIT-25 (seize propositions) ; style des illustrations de QJE-15 : « Atelier isométrique » (29 nov.).
 
 **En cours chez les agents** :
-- Codex, sans éditeur : **MOB-08 (code) depuis 16 h 22** (visa consigné `3d0fbea8`, arbitrages du chef reçus ; migration 0089) ; puis la correction de BIB-06 (`modere_le`, BIB-06 importée à `a7f7b6ae`, à corriger) ; sa session de l'éditeur : VIT-25 lot Emploi du temps (visé), puis VIT-26 ; sa session de l'éditeur tient VIT-25 (lot suivant après la fusion de #295 et #298) ;
-- agent de Cursor : **quota épuisé** sans éditeur (échecs à 13 h 26 et 13 h 49) ; EXP-06 lui est retirée ; dans l'éditeur, il a commencé les illustrations de QJE-15 à 13 h 58 (fusion de `main` terminée par le coordinateur avec l'accord du chef : `87b2ef18`, puis `a997d935`) ; **dans sa boîte** : la reprise des illustrations, puis les plans des étapes 3 à 6 du parcours sans appareil (migrations 0090 et 0091 réservées) ;
-- EXP-06 : codée et vérifiée par un sous-agent du coordinateur (`feat/pla-premier-admin`, `fbaf8fa8`), **relue : prête pour la PR** (15 h 25) ;
-- coordinateur : #295 et #298 relues (13 h 45) ; ADM-02c relue, prête (14 h 05) ;
+- Codex : **à court de quota depuis 16 h 30 environ, retour annoncé à 18 h 22**. MOB-08 (code, migration 0089) est **non commité** dans `..\travaux-planner\mob-08-appel-hors-ligne` : ne pas y toucher, Codex reprend ; ensuite la correction de BIB-06 (`modere_le`, `a7f7b6ae`), puis VIT-26 (session de l'éditeur) ;
+- agent de Cursor (éditeur seulement, quota sans éditeur épuisé) : a commité le sondage papier (16 h 32) sans lire sa boîte ; **dans sa boîte, dans l'ordre** : correction du mobile de #285 (urgent), corrections de la copie saisie, correction du sondage papier, puis Robot Route (plan visé par le chef à 15 h 55, `fb817e8d`) ;
+- coordinateur : copie saisie, VIT-25 et sondage papier relus (16 h 35 à 16 h 45) ;
 - Alexis : #229, #265, #230, #269 à corriger (messages en attente de transmission).
 
 **Ce qu'on construit d'abord (chef, 28 nov., d'après l'étude des parcours par rôle)** :
@@ -113,7 +115,7 @@ Qui travaille sur quoi, module par module. Tenu par le **coordinateur** ([organi
 | VIT | plus tard : vidéos de motion design sur les captures, et lien « Ressources » (VIT-03) avec elles | — | — | décisions du chef du 18 nov. ([plan du site](../conception/vitrine/vit-vitrine.md), § 3 bis) | 18 nov. | [vit-equipe](missions/vit-equipe.md) |
 | VIT | suite de VIT-20 (n° 1 de la file de Codex) : VIT-20f, logos officiels (#284), puis grilles compactes (#286) ; ensuite VIT-24 | **Codex**, son modèle le plus fort | #284 (`a9ff151c`) puis #286 (`5aad8f6f`, contient #284), CI vertes | VIT-20d, VIT-21, VIT-22 fusionnées ; **#284 et #286 relues : prêtes** (tests refaits et montrés en échec sur l'ancien code, dans un dossier du coordinateur) ; fusion : #284, puis #286 | 27 nov. : **#284 et #286 prêtes** | [vit-20-equipe](missions/vit-20-equipe.md) |
 | VIT | VIT-24 finitions du catalogue et des pages de modules ; la tuile « Notes et évaluations » (décisions du chef du 27 nov.) | **Codex**, son modèle le plus fort | `feat/vit-24-finitions-modules` (à créer après la fusion de #286) | fiche écrite ; plan, planche de rendus et phrases nouvelles au chef ; aucun code avant | 27 nov. : fiche écrite | [vit-24-finitions-modules](missions/vit-24-finitions-modules.md) |
-| VIT | VIT-25 captures, boucles en motion design et animations du site, sur des données fictives ; avec VIT-09b (#227) | **session Claude neuve**, à ouvrir par le chef (Fable 5.2, sinon Opus 5.5) | `feat/vit-25-videos-site` (à créer) | fiche écrite ; plan, scènes et boucle d'essai au chef ; pages de modules après VIT-24, Quiz et Jeux après QJE-17 | 27 nov. : fiche écrite | [vit-25-videos-site](missions/vit-25-videos-site.md) |
+| VIT | VIT-25 captures, boucles en motion design et animations du site, sur des données fictives ; avec VIT-09b (#227) | **Codex, session de l'éditeur** | `feat/vit-25-videos-site` (`b8290b7f`, non poussée) ; premier lot fusionné (#298) | plan visé (seize propositions) ; lot Emploi du temps visé par le chef (textes, puis médias) et intégré : quatre boucles FR et EN, guide en six étapes, FAQ, empreinte ; lots suivants : pages de modules, Quiz et Jeux après QJE-17 | 29 nov. 16 h 40 : **lot Emploi du temps prêt pour la PR** (43 pages, 175 unitaires, 28 rendus, 85 parcours dont axe-core, EP-19 179 977 octets, deux tests qui mordent) | [vit-25-videos-site](missions/vit-25-videos-site.md) |
 | VIT | VIT-26 des personnages légèrement animés, un par rôle, et une comparaison plus vivante (demande du chef du 29 nov.) | **Codex, session de l'éditeur**, après le lot en cours de VIT-25 | `feat/vit-26-personnages` (à créer) | fiche écrite ; plan et planche d'essai (trois personnages, deux styles, un animé, maquette du comparatif) au chef ; aucun code avant | 29 nov. : en boîte | [vit-26-personnages](missions/vit-26-personnages.md) |
 | EXP | suite de l'audit (#198, fusionnée) : partie `vitrine/` le 27 nov. avec la montée d'Astro (n° 3 de la file de l'agent de Cursor) ; revue de l'exception picomatch avant le 18 déc. | agent de Cursor pour `vitrine/`, **après Q-37** | `fix/audit-vitrine` (à créer le 27 nov.) | **mission remise le 26 nov.** : le site passe sous `scripts/audit.mjs`, Astro 7.4.5 et `@astrojs/react` 7.1.2 montés à la dernière 7.x qui a 14 jours ; § 7 « Exécution » du plan d'abord, validé par le coordinateur | 26 nov. : fiche écrite | [fix-audit-vitrine](missions/fix-audit-vitrine.md) |
 | STA | STA-01 offres de stage, fiche publique comprise | Alexis (Destroya2) | #230 | plan validé par le chef le 26 nov. ; à corriger : découpage d'`OffresStage.jsx`, conflit `App.jsx`, `i18n/index.js`, `publiee_le`, devise sans défaut | 26 nov. | — |
@@ -143,8 +145,8 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0087 | BIB-05 : documents, notes, téléchargements de la Bibliothèque reconstruite, avec `uid` ; réservée le 22 nov. ; un deuxième numéro se demande au coordinateur | écrite (`feat/bib-05-modele-stockage`, `5691fe48`), non appliquée |
 | 0088 | ADM-02 : reprise des anciens réglages (`parametresPlanning`) dans MP-1 ; réservée par le coordinateur le 22 nov. sur l'arbitrage du chef (plan de 9 h 37, réponse 15) | réservée |
 | 0089 | MOB-08 : révision par séance, reçus des lots, trace des choix hors ligne ; réservée par le coordinateur le 29 nov., après l'accord du chef sur le schéma | réservée |
-| 0090 | EP-18, copie saisie : colonne `origine` des tentatives du Studio (défaut `eleve`) ; réservée par le coordinateur le 29 nov. (schéma du § 6 du plan visé par le chef le 28 nov.) | réservée |
-| 0091 | EP-18, sondage papier : colonne `papier` de `SondagesChoix` (défaut 0) ; réservée par le coordinateur le 29 nov. | réservée |
+| 0090 | EP-18, copie saisie : colonne `origine` des tentatives du Studio (défaut `eleve`) ; réservée par le coordinateur le 29 nov. (schéma du § 6 du plan visé par le chef le 28 nov.) | écrite (`feat/ep18-copie-saisie`, `64b51cce`) ; rejouée sur base remplie le 29 nov. : correcte ; branche à corriger |
+| 0091 | EP-18, sondage papier : colonne `papier` de `SondagesChoix` (défaut 0) ; réservée par le coordinateur le 29 nov. | écrite (`feat/ep18-sondage-papier`, `39ba1513`) ; branche à corriger (anonymat) |
 | 0092 | BIB-06 : colonne `bibliotheque_active` de `ConfigurationEtablissement` (défaut faux, ouverture école par école) ; réservée par le coordinateur le 29 nov. sur la décision du chef | réservée |
 | 0093 et plus | libres | — |
 
