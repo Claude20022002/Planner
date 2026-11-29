@@ -33,7 +33,7 @@ import {
 import { Add, Close, Delete, FamilyRestroom, PersonAdd, Search } from '@mui/icons-material';
 import DashboardLayout from '../../components/layouts/DashboardLayout';
 import EnteteGestion from '../../components/gestion/EnteteGestion';
-import { vieScolaireAPI } from '../../services/api';
+import { groupeAPI, vieScolaireAPI } from '../../services/api';
 import { useToast } from '../../contexts/ToastContext';
 import { LIENS_FAMILLE, SEXES, etatsSuivants } from '../../../../shared/vieScolaire.js';
 
@@ -61,6 +61,11 @@ export default function Dossiers() {
   const [envoi, setEnvoi] = useState(false);
   const [lien, setLien] = useState({ id_responsable: '', lien: 'pere', titulaire: false });
   const [responsablesDispo, setResponsablesDispo] = useState([]);
+  const [classes, setClasses] = useState([]);
+  const [classesDispo, setClassesDispo] = useState([]);
+  const [classeChoisie, setClasseChoisie] = useState('');
+  const [emploi, setEmploi] = useState(null); // emploi du temps de la classe, chargé à la demande
+  const [chargementEmploi, setChargementEmploi] = useState(false);
 
   const libelleAnnee = useMemo(
     () => Object.fromEntries(annees.map((a) => [a.id_annee, a.libelle])),
@@ -87,7 +92,11 @@ export default function Dossiers() {
 
   const ouvrirDossier = async (id) => {
     try {
-      setDossier(await vieScolaireAPI.dossier(id));
+      const [fiche, affectations] = await Promise.all([vieScolaireAPI.dossier(id), vieScolaireAPI.classes(id)]);
+      setDossier(fiche);
+      setClasses(affectations.classes ?? []);
+      setClasseChoisie('');
+      setEmploi(null);
       setLien({ id_responsable: '', lien: 'pere', titulaire: false });
     } catch (error) {
       toast.error(messageDe(error, t('dossiers.messages.erreur')));
@@ -181,6 +190,45 @@ export default function Dossiers() {
       'dossiers.messages.delie'
     );
     if (ok) await rechargerDossier();
+  };
+
+  const ouvrirClasses = async () => {
+    try {
+      const liste = await groupeAPI.getTous();
+      setClassesDispo(Array.isArray(liste) ? liste : liste.data ?? []);
+    } catch (error) {
+      toast.error(messageDe(error, t('dossiers.messages.erreur')));
+    }
+  };
+
+  const affecterClasse = async () => {
+    const ok = await envoyer(
+      () => vieScolaireAPI.affecterClasse(dossier.id_personne, Number(classeChoisie)),
+      'dossiers.messages.classeAffectee'
+    );
+    if (ok) await rechargerDossier();
+  };
+
+  const retirerClasse = async (idGroupe) => {
+    const ok = await envoyer(
+      () => vieScolaireAPI.retirerClasse(dossier.id_personne, idGroupe),
+      'dossiers.messages.classeRetiree'
+    );
+    if (ok) await rechargerDossier();
+  };
+
+  // Les périodes non publiées restent vides : c'est voulu (version publiée du calendrier)
+  const voirEmploi = async () => {
+    setChargementEmploi(true);
+    try {
+      const du = new Date().toISOString().slice(0, 10);
+      const au = new Date(Date.now() + 27 * 864e5).toISOString().slice(0, 10);
+      setEmploi(await vieScolaireAPI.emploiDuTempsPersonne(dossier.id_personne, { du, au }));
+    } catch (error) {
+      toast.error(messageDe(error, t('dossiers.messages.erreur')));
+    } finally {
+      setChargementEmploi(false);
+    }
   };
 
   const supprimerPersonne = async () => {
@@ -360,6 +408,68 @@ export default function Dossiers() {
                       </Stack>
                     );
                   })}
+                </Box>
+
+                <Divider />
+
+                <Box>
+                  <Typography variant="subtitle2" sx={{ mb: 1 }}>{t('dossiers.classes.titre')}</Typography>
+                  {!classes.length && (
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('dossiers.classes.aucune')}</Typography>
+                  )}
+                  {classes.map((classe) => (
+                    <Stack key={classe.id_groupe} direction="row" spacing={1} alignItems="center" sx={{ py: 0.5 }}>
+                      <Typography variant="body2" sx={{ flex: 1 }}>
+                        {[classe.nom_groupe, classe.niveau, classe.annee_scolaire].filter(Boolean).join(' · ')}
+                      </Typography>
+                      <Tooltip title={t('dossiers.classes.retirer')}>
+                        <IconButton size="small" disabled={envoi} onClick={() => retirerClasse(classe.id_groupe)}>
+                          <Delete fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    </Stack>
+                  ))}
+                  <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ mt: 1 }} alignItems={{ sm: 'center' }}>
+                    <TextField
+                      select
+                      size="small"
+                      label={t('dossiers.classes.choisir')}
+                      value={classeChoisie}
+                      onChange={(event) => setClasseChoisie(event.target.value)}
+                      onFocus={ouvrirClasses}
+                      sx={{ minWidth: 220 }}
+                    >
+                      {classesDispo.map((groupe) => (
+                        <MenuItem key={groupe.id_groupe} value={groupe.id_groupe}>{groupe.nom_groupe}</MenuItem>
+                      ))}
+                    </TextField>
+                    <Button variant="outlined" disabled={!classeChoisie || envoi} onClick={affecterClasse}>
+                      {t('dossiers.classes.ajouter')}
+                    </Button>
+                    <Button size="small" disabled={!classes.length || chargementEmploi} onClick={voirEmploi}>
+                      {t('dossiers.classes.emploi')}
+                    </Button>
+                  </Stack>
+                  {emploi && (
+                    <Box sx={{ mt: 1.5 }}>
+                      <Typography variant="caption" color="text.secondary">
+                        {t('dossiers.classes.periode', { du: emploi.du, au: emploi.au })}
+                      </Typography>
+                      {!emploi.seances.length && (
+                        <Typography variant="body2" color="text.secondary">{t('dossiers.classes.aucuneSeance')}</Typography>
+                      )}
+                      {emploi.seances.map((seance) => (
+                        <Stack key={seance.id_affectation} direction="row" spacing={1} sx={{ py: 0.25 }}>
+                          <Typography variant="body2" sx={{ minWidth: 96 }}>{seance.date_seance}</Typography>
+                          <Typography variant="body2" sx={{ minWidth: 104 }}>
+                            {seance.creneau ? `${seance.creneau.heure_debut.slice(0, 5)}–${seance.creneau.heure_fin.slice(0, 5)}` : ''}
+                          </Typography>
+                          <Typography variant="body2" sx={{ flex: 1 }}>{seance.cours?.nom_cours ?? '—'}</Typography>
+                          <Typography variant="body2" color="text.secondary">{seance.salle?.nom_salle ?? ''}</Typography>
+                        </Stack>
+                      ))}
+                    </Box>
+                  )}
                 </Box>
 
                 <Divider />

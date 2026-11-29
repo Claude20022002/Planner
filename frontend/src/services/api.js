@@ -838,4 +838,13 @@ export const vieScolaireAPI = {
     reinscrire: (id, donnees) => request(`/vie-scolaire/inscriptions/${encodeURIComponent(id)}/reinscription`, { method: 'POST', body: donnees }),
     // { data: [{ id_annee, libelle, active }] }
     annees: () => request('/vie-scolaire/annees'),
+    // { id_personne, nom_complet, a_un_compte, classes: [{ id_groupe, nom_groupe, niveau, annee_scolaire }] }
+    classes: (id) => request(`/vie-scolaire/personnes/${encodeURIComponent(id)}/classes`),
+    affecterClasse: (id, id_groupe) =>
+        request(`/vie-scolaire/personnes/${encodeURIComponent(id)}/classes`, { method: 'POST', body: { id_groupe } }),
+    retirerClasse: (id, idGroupe) =>
+        request(`/vie-scolaire/personnes/${encodeURIComponent(id)}/classes/${encodeURIComponent(idGroupe)}`, { method: 'DELETE' }),
+    // { du, au, groupes, seances, evenements, examens, personne } : l'emploi du temps de la classe, sans compte
+    emploiDuTempsPersonne: (id, { du, au }) =>
+        request(`/vie-scolaire/personnes/${encodeURIComponent(id)}/emploi-du-temps?du=${du}&au=${au}`),
 };
