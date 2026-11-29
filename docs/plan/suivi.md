@@ -6,7 +6,7 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
-## État au 29 novembre 2026, 14 h (coordinateur)
+## État au 29 novembre 2026, 14 h 10 (coordinateur, suite)
 
 Ce que contient ce tableau, en une vue. Le détail est dans « Missions en cours » et dans le tableau des fonctions.
 
@@ -14,16 +14,17 @@ Ce que contient ce tableau, en une vue. Le détail est dans « Missions en cours
 
 **Prêt ou presque, attend le chef** :
 - #300 (M-1) : `main` fusionnée dedans (`02c24864`), poussée le 29 nov., CI en cours ; à fusionner quand elle est verte, puis MOB-08 chez Codex ;
-- #294 (ADM-02b) : correctif de la CI (`fede5092`) poussé le 29 nov., CI en cours ;
-- #295 (VIT-24) : relue, **prête** ; #298 (premier lot de VIT-25) : relue, prête **après #295**, quand Codex aura confirmé le contenu du QR code de la boucle (message en boîte) ;
+- #294 (ADM-02b) : **CI verte** sur `fede5092` (29 nov., 14 h), prête : à fusionner ; puis ADM-02c (`b5426a19`, relue, prête) reçoit `main` et part en PR ;
+- #295 (VIT-24) : relue, **prête** ; #298 (premier lot de VIT-25) : relue, **prête après #295** ; la condition du QR code est levée (décodé par le coordinateur : `https://example.test/appel/demo`) ;
 - #280 (QJE-03) : recette Android.
 
 **Plans visés par le chef le 28 nov. au soir** : BIB-06 (sept propositions), parcours sans appareil (questions 1, 3, 4), étude de QJE-18 (tout, dont le rejeu au tableau pour plus tard), VIT-25 (seize propositions) ; style des illustrations de QJE-15 : « Atelier isométrique » (29 nov.).
 
 **En cours chez les agents** :
-- Codex, sans éditeur : fin d'ADM-02c (étape 5, fiche), bundle attendu ; ensuite BIB-06 (code) ; sa session de l'éditeur tient VIT-25 (lot suivant après la fusion de #295 et #298) ;
-- agent de Cursor : **arrêté le 29 nov. à 13 h 26, quota épuisé** (`resource_exhausted`), sans rien écrire ; EXP-06 (code écrit par un agent Claude arrêté, à relire, tester et commiter) est à relancer, puis l'intégration des illustrations de QJE-15 (#285, à mettre à jour depuis `main`), déjà dans sa boîte ;
-- coordinateur : #295 et #298 relues (29 nov., 13 h 45) ;
+- Codex, sans éditeur : ADM-02c livrée (bundle importé, `b5426a19`) ; **libre** : MOB-08 après la fusion de #300, puis BIB-06 ; sa session de l'éditeur tient VIT-25 (lot suivant après la fusion de #295 et #298) ;
+- agent de Cursor : **quota épuisé** (échecs à 13 h 26 et 13 h 49, `resource_exhausted`, rien écrit) ; EXP-06 lui est retirée ; l'intégration des illustrations de QJE-15 (#285) l'attend dans sa boîte ;
+- EXP-06 : **sous-agent Claude du coordinateur** (Opus 5.5 ; Fable 5.2 demandait des crédits) depuis 14 h 05 : relire, tester, commiter dans `pla-premier-admin` ;
+- coordinateur : #295 et #298 relues (13 h 45) ; ADM-02c relue, prête (14 h 05) ;
 - Alexis : #229, #265, #230, #269 à corriger (messages en attente de transmission).
 
 **Ce qu'on construit d'abord (chef, 28 nov., d'après l'étude des parcours par rôle)** :
@@ -92,7 +93,7 @@ Qui travaille sur quoi, module par module. Tenu par le **coordinateur** ([organi
 | MKT | MKT-05 et MKT-09 : vidéo publicitaire et présentation aux établissements (MKT-09 dégelé pour la préparation par le chef) | agent Claude du coordinateur | `mkt/mkt-05-video-presentation` (non poussée) | argumentaire, 3 scripts et plan de 18 diapositives écrits (`2a921691`) ; réponses du chef reçues ; recherche de sources en cours ; vidéo et .pptx après l'accord du chef | 15 nov. 23 h 50 | [mkt-video-presentation](missions/mkt-video-presentation.md) |
 | MKT | MKT-09 : la présentation de Planner aux chefs d'établissement, **le produit entier**, pour tous les pays et tous les contextes (demande du chef du 22 nov.) | Codex jusqu'à 14 h 35, puis **session Claude `plan-b-projet-pacte-d9`** (chef) | `mkt/mkt-09-presentation-produit` dans `..\planner-marketing` (`33ec18b`, sans dépôt distant) et dans le dépôt Planner (fiches, `15e5dfde`) | **présentation à envoyer livrée en local** : 22 diapositives aux couleurs du partenaire FinAdmin Tech, plan en 14 parties du chef ; écarts avec la mission tranchés par le chef (contact, concurrents, pilote « 3 mois offerts ») ; **avant l'envoi** : revue `creative-quality-review`, dépôt distant privé, accord de l'équipe sur ses photos, notes du présentateur (chef) | 22 nov. 16 h 55 : relue, conforme aux arbitrages du chef | [mkt-09-presentation-produit](missions/mkt-09-presentation-produit.md) |
 | UIX | UIX-10 charte commune (web et Studio quiz, mobile, jeux, StudyLib ; UIX-10g retirée) | Claude (VS Code) | — | UIX-10a (#207), UIX-10b (#235) et **UIX-10d (#251, fusionnée le 22 nov. à 9 h 38)** faites ; **suite : UIX-10e** (les jeux web et mobile, l'accent du Studio quiz ; S, plan court au coordinateur), prompt à transmettre par le chef ; BIB-10 attend le contrat d'API de BIB-06 ; UIX-10c attend les SVG officiels ; **UIX-10f sans objet** | 22 nov. 10 h 55 : 10e à lancer | plan d'UIX-10, § 9 |
-| ADM | ADM-02 panneau de configuration de l'école, avec MOT-13c (l'écran « Règles de génération ») | 02b : agent Claude du coordinateur ; 02c : agent Claude du coordinateur (étapes 1 à 4), puis **Codex** (étape 5, 29 nov.) | 02a : #281 fusionnée ; **02b : #294** (correctif de CI `fede5092` poussé le 29 nov.) ; **02c : `feat/adm-02c-regles`** (`80822d81`, `a616ca3b`, fusion de 02b `c3ec48fb` ; non poussée) | 02b relue, prête si la CI passe ; 02c : étapes 1 à 4 commitées (onglet « Règles de génération », parcours `configurationRegles.spec.cjs`), étape 5 (documents, fiche) chez Codex, bundle attendu ; puis relecture du coordinateur et PR | 29 nov. : 02c à recevoir | [adm-02](missions/adm-02.md) |
+| ADM | ADM-02 panneau de configuration de l'école, avec MOT-13c (l'écran « Règles de génération ») | 02b : agent Claude du coordinateur ; 02c : agent Claude du coordinateur (étapes 1 à 4), puis **Codex** (étape 5, 29 nov.) | 02a : #281 fusionnée ; **02b : #294** (correctif de CI `fede5092` poussé le 29 nov.) ; **02c : `feat/adm-02c-regles`** (`b5426a19`, non poussée) | 02b : CI verte, prête ; **02c : cinq étapes commitées**, bundle de Codex importé en avance rapide (`b5426a19`) ; relue : **prête pour la PR** après la fusion de #294 et de `main` dans la branche (parcours à confirmer par la CI) | 29 nov. 14 h 05 : 02c prête | [adm-02](missions/adm-02.md) |
 | VIT | VIT-06b conservation des journaux de la vitrine (Nginx, Traefik), avant le déploiement | Codex | — | #221 (le code de VIT-06) **fusionnée le 21 nov.** ; VIT-06b attend `N` (VIT-12) et le relevé Traefik du VPS par le chef ; le déploiement, le jour où les douze conditions sont réunies | 21 nov. | [vit-06-mise-en-ligne](missions/vit-06-mise-en-ligne.md) |
 | VIT | VIT-15 une page par module, avec le bloc « selon votre équipement » (condition 10) | Codex, après MKT-09 (trame) et VIT-09c (plan) | `feat/vit-15-pages-modules` (à créer) | fiche écrite ; ajouts de l'expertise (C5, PDF imprimé) | 22 nov. : VIT-11 fusionnée, débloquée | [vit-15-pages-modules](missions/vit-15-pages-modules.md) |
 | VIT | VIT-16 page Contact complète et page À propos (conditions 10 et 11) | session Claude de VIT-12 | `feat/vit-16-contact-a-propos` (`b6eaae02`, poussée) | plan écrit, « validé avec corrections » : **les corrections et `RÉSEAU` n'ont pas été reçus** ; D1 (une adresse, réponse sous deux jours ouvrés) ; le code après la fusion de VIT-12 | 21 nov. : en attente du chef | [vit-16-contact-a-propos](missions/vit-16-contact-a-propos.md) |
