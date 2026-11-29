@@ -6,35 +6,35 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
-## État au 28 novembre 2026, midi (coordinateur)
+## État au 29 novembre 2026, 13 h 30 (coordinateur)
 
 Ce que contient ce tableau, en une vue. Le détail est dans « Missions en cours » et dans le tableau des fonctions.
 
-**Fait depuis le 26 nov.** (fusionné dans `main`) : plan de QJE-17 (#291), QJE-17a modules QUI, JEU, IAG (#292), coordination du 26 et du 27 nov. (#287, #288), ADM-02a (#281), VIT-23 (#282), M-11 (#283), VIT-20f (logos #284, grilles #286), Q-20 l'identifiant de connexion (#270), correctif du parcours IIIA (#289), neutralité : emplois du temps réels hors du dépôt (#290).
+**Fait depuis le 26 nov.** (fusionné dans `main`) : plan de QJE-17 (#291), QJE-17a modules QUI, JEU, IAG (#292), coordination du 26 et du 27 nov. (#287, #288), montée d'Astro et audit du site (#293), ADM-02a (#281), VIT-23 (#282), M-11 (#283), VIT-20f (logos #284, grilles #286), Q-20 l'identifiant de connexion (#270), correctif du parcours IIIA (#289), neutralité : emplois du temps réels hors du dépôt (#290).
 
 **Prêt, attend le chef (push, fusion ou recette)** :
-- #293 (montée d'Astro et audit du site) ; #294 (ADM-02b, page « Configuration ») ;
-- #280 (QJE-03) : recette Android ;
-- #285 (QJE-15) : catalogue fait, écrans en cours.
+- #296 (« 1 absents », CI verte) ; #297 (parcours sans appareil, plan visé le 28 nov.) ; #299 (M-2a, relue après corrections : prête, CI verte) ; #301 (coordination du 28 nov.) ;
+- #300 (M-1) : la fusion de `main` est commitée en local (`02c24864`), **à pousser** ; puis MOB-08 chez Codex ;
+- #294 (ADM-02b) : le correctif de la CI est commité en local (`fede5092`), **à pousser** ;
+- #295 (VIT-24) et #298 (premier lot de VIT-25) : relecture du coordinateur en cours ;
+- #280 (QJE-03) : recette Android.
 
-**Plans qui attendent le visa du chef** : VIT-24 (finitions du site, planche `travaux-planner\captures-vit-24`), étude de QJE-18 (onze jeux), VIT-25 (pages de présentation par module : plan `0a5ce400`, boucle d'essai dans `travaux-planner\captures-vit-25`).
+**Plans visés par le chef le 28 nov. au soir** : BIB-06 (sept propositions), parcours sans appareil (questions 1, 3, 4), étude de QJE-18 (tout, dont le rejeu au tableau pour plus tard), VIT-25 (seize propositions) ; style des illustrations de QJE-15 : « Atelier isométrique » (29 nov.).
 
 **En cours chez les agents** :
-- Codex : l'étude des parcours par rôle (ce qui manque pour chaque utilisateur), puis deux images de QJE-15 ;
-- agent de Cursor : les écrans mobile et site de QJE-15 ;
-- agents Claude du coordinateur : le plan court d'ADM-02c, le plan de VIT-25 ;
-- session `plan-b-projet-pacte-0a` : en pause (17c, le site de QJE-17, après VIT-24) ;
+- Codex, sans éditeur : fin d'ADM-02c (étape 5, fiche), bundle attendu ; ensuite BIB-06 (code) ; sa session de l'éditeur tient VIT-25 (lot suivant après la fusion de #295 et #298) ;
+- agent de Cursor, sans éditeur : EXP-06, le premier administrateur (code écrit par un agent Claude arrêté, à relire, tester et commiter) ; ensuite l'intégration des illustrations de QJE-15 (#285, à mettre à jour depuis `main`) ;
+- coordinateur : relecture de #295 et #298 ;
 - Alexis : #229, #265, #230, #269 à corriger (messages en attente de transmission).
 
 **Ce qu'on construit d'abord (chef, 28 nov., d'après l'étude des parcours par rôle)** :
-1. premier administrateur d'une base neuve (PLA) : plan en cours, agent Claude, au chef ;
-2. appel hors ligne, web et mobile (MOB-08) : plan en cours, Codex, au chef ;
-3. parcours sans appareil de l'élève (M-2a, sondage papier, jeu collectif) : plan par l'agent de Cursor, après QJE-15 ;
-4. Bibliothèque et dépôt de documents (BIB-06 à BIB-10) : à lancer ;
+1. premier administrateur d'une base neuve (EXP-06) : plan validé, code en relecture et en test ;
+2. appel hors ligne, web et mobile (MOB-08) : plan validé, code après la fusion de M-1 ;
+3. parcours sans appareil de l'élève : M-2a prête (#299) ; copie saisie, sondage papier, Robot Route au tableau : plans à écrire (plan visé) ;
+4. Bibliothèque et dépôt de documents (BIB-06 à BIB-10) : plan de BIB-06 validé, code chez Codex ;
 5. décisions rouvertes : annonces des enseignants, devoirs, relevé du vacataire, mot de passe depuis le téléphone : un plan de produit chacune.
 
 **La suite décidée par le chef (28 nov.)** : construire ce que l'étude des parcours trouve manquant, puis des **profils de recette automatiques** qui jouent chaque parcours complet, de la création du compte administrateur à l'usage de chaque entité, avec un rapport et des captures (mission [QUA-13](missions/qua-13-recette-automatique.md), plan à écrire après l'étude).
-
 
 ## Chantiers
 
