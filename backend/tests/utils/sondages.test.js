@@ -52,6 +52,10 @@ describe("répartition (S-7)", () => {
         expect(repartition([{ reponses: 2 }, { reponses: 1 }])).toEqual([67, 33]);
     });
 
+    test("préfère total (ligne + papier) quand il est fourni", () => {
+        expect(repartition([{ reponses: 1, papier: 1, total: 2 }, { reponses: 0, papier: 1, total: 1 }])).toEqual([67, 33]);
+    });
+
     test("inconnue sous le seuil (compteurs absents) ou sans réponse : null", () => {
         expect(repartition([{ reponses: null }, { reponses: null }])).toBeNull();
         expect(repartition([{ reponses: 0 }, { reponses: 0 }])).toBeNull();

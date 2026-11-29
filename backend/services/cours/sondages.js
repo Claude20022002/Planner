@@ -64,13 +64,22 @@ const enTete = (sondage, jour) => ({
     createdAt: sondage.createdAt,
 });
 
-/** Vue de qui gère la classe : compteurs, sauf sous le seuil d'anonymat (S-7). */
+const voixChoix = (c) => (Number(c.reponses) || 0) + (Number(c.papier) || 0);
+
+/** Vue de qui gère la classe : compteurs ligne+papier, sauf sous le seuil d'anonymat (S-7, EP-18). */
 const vueEnseignant = (sondage, effectif, jour) => {
-    const total = sondage.choix.reduce((somme, c) => somme + c.reponses, 0);
+    const total = sondage.choix.reduce((somme, c) => somme + voixChoix(c), 0);
     const visible = total >= SEUIL_ANONYMAT;
     return {
         ...enTete(sondage, jour),
-        choix: sondage.choix.map((c) => ({ id_choix: c.id_choix, libelle: c.libelle, reponses: visible ? c.reponses : null })),
+        choix: sondage.choix.map((c) => ({
+            id_choix: c.id_choix,
+            libelle: c.libelle,
+            // Sous le seuil : aucune voix en ligne (ni papier) n'est montrée à part
+            reponses: visible ? c.reponses : null,
+            papier: visible ? c.papier ?? 0 : null,
+            total: visible ? voixChoix(c) : null,
+        })),
         reponses: total,
         effectif,
         a_repondu: false,
@@ -169,4 +178,37 @@ export const supprimer = async (user, id) => {
     await exigerActifs();
     const { sondage } = await sondageAutorise(user, id, { gerer: true });
     await sondage.destroy();
+};
+
+/**
+ * Dépouillement papier (EP-18) : remplace les nombres `papier` par choix.
+ * Corps : `{ voix: [{ id_choix, papier }, ...] }` (tableau complet). Total ligne+papier ≤ effectif.
+ */
+export const depouillerPapier = async (user, id, { voix } = {}) => {
+    await exigerActifs();
+    const { sondage, groupe } = await sondageAutorise(user, id, { gerer: true });
+    if (!Array.isArray(voix) || voix.length !== sondage.choix.length) {
+        throw new ErreurMetier("Indiquez un nombre papier pour chaque choix", 400, "SONDAGE_INVALIDE");
+    }
+    const parId = new Map(sondage.choix.map((c) => [c.id_choix, c]));
+    const maj = [];
+    for (const ligne of voix) {
+        const choix = parId.get(Number(ligne?.id_choix) || 0);
+        if (!choix) throw new ErreurMetier("Ce choix n'appartient pas au sondage", 400, "SONDAGE_INVALIDE");
+        const papier = Number(ligne.papier);
+        if (!Number.isInteger(papier) || papier < 0) throw new ErreurMetier("Le nombre de voix papier doit être un entier ≥ 0", 400);
+        maj.push({ choix, papier });
+    }
+    if (new Set(maj.map((m) => m.choix.id_choix)).size !== maj.length) {
+        throw new ErreurMetier("Chaque choix n'apparaît qu'une fois", 400, "SONDAGE_INVALIDE");
+    }
+    const effectif = (await etudiantsDeLaClasse(groupe.id_groupe)).length;
+    const total = maj.reduce((somme, m) => somme + m.choix.reponses + m.papier, 0);
+    if (total > effectif) throw new ErreurMetier("Le total des voix (en ligne et papier) dépasse l'effectif de la classe", 409);
+
+    await Sondage.sequelize.transaction(async (transaction) => {
+        for (const m of maj) await m.choix.update({ papier: m.papier }, { transaction });
+    });
+    const relus = await Sondage.findByPk(sondage.id_sondage, AVEC_CHOIX);
+    return vueEnseignant(relus, effectif, aujourdhui());
 };
