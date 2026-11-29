@@ -1,4 +1,4 @@
-# Session du 29 novembre 2026 · VIT-25
+# Session du 29 novembre 2026 · VIT-25 · Emploi du temps
 
 | | |
 |---|---|
@@ -6,53 +6,45 @@
 | Module | VIT, sur demande du chef |
 | Branche | `feat/vit-25-videos-site` |
 | Dossier de travail | `..\travaux-planner\vit-25-videos-site` |
+| Commit de livraison | `05eaa2d2` |
 | Dernier commit | Cette fiche |
 
 ## Fait
 
-- `abaf508c` consigne les seize propositions validées par le chef. `c7940068` intègre `origin/main` avec #295 et #298. `a9434231` utilise les icônes vivantes du lecteur et précise quand le MP4 se charge.
-- `fbce2aef` propose de montrer le résumé de génération, le point à corriger et le détail de l’enseignement incomplet. Le chef valide ce choix, les scènes et les textes FR/EN. Visa consigné en `392c52f9` au § 4.7.1 du [plan VIT-25](../conception/vitrine/vit-25-videos-site.md).
-- `ba74c377` livre les [commandes de reproduction](../../vitrine/scripts/captures/README.md), le scénario Playwright, les données fictives et les sources Remotion. Le frontend est celui du dépôt compilé avec Vite. Playwright simule les réponses de l’API en mémoire, bloque les autres origines et ferme les WebSockets. La génération et la publication sont des états de démonstration.
-- `b815358c` extrait les images d’attente des MP4 avec le FFmpeg de Remotion et les encode en WebP avec Pillow. Le guide dispose de deux images supplémentaires par langue.
-- Planche locale pour visa dans `..\travaux-planner\captures-vit-25\lot-emploi-du-temps\index.html`. Elle donne accès aux huit vidéos, aux quatre captures du guide et aux PNG d’origine.
+- `c7940068` intègre #295 et #298 depuis `origin/main`. `a9434231` branche le lecteur sur les icônes vivantes Lecture et Pause et précise quand le MP4 se charge.
+- Le chef valide les scènes, le guide, la FAQ et les textes FR/EN du § 4.7.1 du [plan VIT-25](../conception/vitrine/vit-25-videos-site.md). `392c52f9` consigne le visa. `06676d58` consigne le feu vert d’intégration et la consigne de garder la vue mensuelle.
+- `ba74c377` et `b815358c` livrent les [commandes de reproduction](../../vitrine/scripts/captures/README.md), l’API fictive Playwright, les sources Remotion et l’encodage WebP. Le vrai frontend est compilé avec Vite et les réponses de démonstration restent dans Chrome.
+- `05eaa2d2` intègre quatre nouveaux gestes en FR et EN, six étapes numérotées avec images fixes et trois questions. L’étape 6 montre le bouton « Imprimer / PDF » dans la vue du mois. Les sources PNG, les positions de cadrage, les médias et l’empreinte des libellés sont commités. La planche locale conserve les sources sur `..\travaux-planner\captures-vit-25\lot-emploi-du-temps\index.html`.
 
 ## Vérifié
 
-- Build Vite du frontend, réussi. Parcours Playwright, seize prises avec positions par langue. TypeScript vérifié sur la composition. Chrome lit les huit MP4 de 6 à 7 secondes. Les liens locaux de la planche existent et la planche tient à 390 px sans défilement horizontal.
-- MP4 de 30 332 à 68 103 octets, images d’attente de 11 014 à 15 596 octets, captures du guide de 5 998 à 10 000 octets. Le détail des fichiers est dans le rapport et dans `poids.json` à côté de la planche.
-- Sur la vitrine avant intégration, build Astro de 43 pages, 171 tests unitaires réussis et un ignoré, test de rendu réussi, six scénarios Chrome réussis. Neutralité et EP-19 sous le seuil. La page Emploi du temps transfère 102 610 octets en FR et 102 151 en EN.
-- Après intégration, mesurer le poids complet de la nouvelle page et lancer la recette et axe-core sur la page enrichie. Le moteur Docker du poste était inaccessible depuis cette session. Les commandes de capture utilisent donc le frontend compilé et l’API fictive, comme le premier lot de #298.
+- Build Astro, 43 pages. Unitaires, 175 réussis et un ignoré. Rendus, 81 réussis. Parcours des boucles, 8 réussis avec le Chrome installé.
+- Recette de la page FR et EN à 390, 768 et 1 440 px. Accès au guide, FAQ au clavier, lecture de la seule boucle choisie, images à l’impression, largeur du document et images chargées. Axe-core sans violation sur la page enrichie à 390 et 1 440 px, dans les deux langues, menus fermés et ouverts.
+- Neutralité réussie. EP-19, 179 977 octets transférés en FR (175,8 Kio) et 178 098 en EN (173,9 Kio). Boucles de 30 332 à 68 103 octets, images d’attente de 11 014 à 15 596, captures du guide de 8 256 à 10 000. Détail des poids dans la boîte.
+- La CI GitHub suit le push du chef. Les tests de la démonstration valident le frontend et ses gestes sur une API fictive en mémoire.
 
-## Décision attendue
+## État laissé
 
-| N° | Question | Proposition |
-|---|---|---|
-| 1 | Le chef vise-t-il les captures et les rendus du lot ? | Valider les quatre scènes en FR et EN, les images du guide et le jeu fictif de la planche pour passer à l’intégration. |
+Lot Emploi du temps intégré et prêt pour relecture et PR. VIT-26 est la prochaine mission de l’éditeur.
 
-## Reste à faire
-
-1. Obtenir le visa des captures et des rendus.
-2. Intégrer les scènes, le guide et la FAQ avec les textes approuvés. Ajouter l’empreinte des sources et des libellés. Mesurer le poids complet de la page et vérifier les parcours et axe-core.
-3. Remettre le rapport du lot. Commencer ensuite le plan et la planche de VIT-26.
-
-## Commandes pour le chef après livraison du lot
+## Commandes pour le chef
 
 ```powershell
 git -C '..\travaux-planner\vit-25-videos-site' push -u origin feat/vit-25-videos-site
 gh pr list --head feat/vit-25-videos-site
 ```
 
-Si aucune PR n’existe, ouvrir la PR du lot à partir de cette branche.
+Si aucune PR n’existe, la créer depuis le dépôt Planner avec `gh pr create --base main --head feat/vit-25-videos-site --title "VIT-25 - Presentation Emploi du temps" --fill`.
 
 ## Prompt de reprise
 
 ```text
-Reprends VIT-25, lot Emploi du temps, sur feat/vit-25-videos-site.
-Lis AGENTS.md, la boîte Codex, le § 4.7.1 du plan et cette fiche.
-Les textes et scènes sont visés. Les MP4 et les images attendent le visa sur la planche locale
-..\travaux-planner\captures-vit-25\lot-emploi-du-temps\index.html.
-Après ce visa, intègre les médias, le guide, la FAQ et les textes déjà approuvés.
-Utilise l’outillage commité, calcule l’empreinte, vérifie les tests, l’accessibilité et EP-19.
-Tiens cette fiche à jour, dépose le rapport dans sortie/ et ne pousse pas.
-VIT-26 suit ce lot. Quiz et Jeux attendent QJE-17c.
+Reprends VIT-26 dans une nouvelle session. Lis AGENTS.md, la boîte Codex et la mission
+docs/plan/missions/vit-26-personnages.md. Si elle n’est pas sur main, lis-la avec
+git show doc/coordination-2026-11-29-suite:docs/plan/missions/vit-26-personnages.md.
+Le lot VIT-25 Emploi du temps est livré localement. VIT-26 démarre depuis origin/main,
+sur feat/vit-26-personnages dans ..\travaux-planner\vit-26-personnages.
+Prépare uniquement le plan et la planche au chef avec les trois rôles, deux styles,
+une animation, la maquette du comparatif et les poids. Attends la validation avant le code.
+Une fiche de session, rapport dans sortie/, jamais de push.
 ```
