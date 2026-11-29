@@ -20,9 +20,9 @@ Intégrer les onze illustrations « Atelier isométrique » (choix du chef, 29 n
 - Fusion de `main` déjà faite par le coordinateur (`87b2ef18`, `a997d935`) : non refaite.
 - Vérifié : les onze WebP de `..\travaux-planner\qje-15-illustrations\images\<code>.webp` (série principale, 10,9 à 11,3 Ko) sont bien ceux de `shared/jeux/images/` et `vitrine/public/jeux/` ; aucune variante arcade/papier.
 - `credits.md` : les onze images en « générée », style Atelier isométrique, Codex ImageGen, 2026-11-29.
-- Texte de remplacement des images de la bibliothèque : accroches FR/EN du § 4 bis (`CartesJeux.astro`).
-- Mobile : `big-o-lab` et `quete-sql` ajoutés à `VUES`.
-- Test de rendu mis à jour : les dix illustrations du site sont présentes.
+- Texte de remplacement : d'abord l'accroche (consigne 13 h 24), puis **corrigé en titre** (consigne 15 h 11, plan § 4 bis.2).
+- Mobile : `big-o-lab` et `quete-sql` ajoutés à `VUES`. Image `accessible={false}` : le titre est déjà dans `accessibilityLabel` du bouton (décorative à côté du titre).
+- Test de rendu : `alt` de `big-o-lab.webp` = titre (« Labo Big-O » / « Big-O Lab ») ; échoue sur `b4bbb1d6` (accroche), passe après correction.
 
 ## Vérifié
 
@@ -52,7 +52,7 @@ Aucune.
 ## Écarts avec le plan
 
 - Les neuf « vues » du § 4 bis sont remplacées par la série générée « Atelier isométrique » (choix du chef du 29 nov.) ; Labo Big-O et Requête Parfaite ne manquent plus.
-- Le texte de remplacement suit la consigne de mission (accroches), pas le titre seul du § 4 bis.2.
+- Écart de la consigne 13 h 24 (accroche en `alt`) corrigé le 29 nov. à 15 h : retour au titre du plan.
 
 ## Commandes pour le chef de projet
 
