@@ -5,20 +5,19 @@
 | Fait par | agent de Cursor |
 | Chantier | DOC (hors chantier : conception seule) |
 | Dossier de travail | `..\travaux-planner\doc-02-diplomes` |
-| Dernier commit | `a5061ec8` |
+| Dernier commit | *(après visa)* |
 
 ## Plan
 
-[docs/conception/documents/doc-02-diplomes.md](../conception/documents/doc-02-diplomes.md) — corrigé après relecture coordinateur (cinq points + Q18 + 0096). Attente visa chef. Puis INS-03.
+[docs/conception/documents/doc-02-diplomes.md](../conception/documents/doc-02-diplomes.md) — **validé** Claude20022002 le 2026-11-30 ; migration **0096** ; code après DOC-01 + ouverture chantier DOC.
 
 ## Fait
 
-- Corrections : `champs_publics` sur ModeleDocument ; archive HTML ; pas de file ; ordre vérif. ; Q18 JournalSecurite ; clé `delivre_le` ; migration 0096 proposée.
-- Pas de code. Pas de push.
+- Visa : réponses chef ; Validé ; module « plan validé », Dépend de DOC-01. Pas de code. Pas de push.
 
 ## État laissé
 
-- DOC-02 → plan corrigé, prêt relecture / visa ; INS-03 à écrire ensuite.
+- DOC-02 → plan validé (code après DOC-01).
 
 ## Commandes pour le chef de projet
 
@@ -29,5 +28,5 @@ git -C "..\travaux-planner\doc-02-diplomes" push -u origin feat/doc-02-diplomes
 ## Prompt de reprise
 
 ```text
-Dossier ..\travaux-planner\doc-02-diplomes. Plan DOC-02 corrigé. Lis la boîte. Visa chef ou INS-03 selon consigne. Pas de code, jamais de push.
+Dossier ..\travaux-planner\doc-02-diplomes. Plan DOC-02 validé (0096). Pas de code avant DOC-01 + chantier. Lis la boîte. Jamais de push.
 ```
