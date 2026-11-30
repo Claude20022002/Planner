@@ -62,3 +62,4 @@
 |---|---|---|
 | 2026-11-28 | fiche écrite sur la demande du chef ; attend la fin de l'étude des parcours par rôle et la construction de ses manques bloquants | — |
 | 2026-11-30 | le chef lance le plan : Codex l'écrit (consigne `2026-11-30-1942-qua-13-plan.md`), à partir de l'étude des parcours par rôle (`etude/parcours-par-role`, `3ab7d4ec`, pas encore poussée) ; les manques à construire d'abord sont fusionnés, sauf BIB-06 (recette MinIO du chef) | plan en cours |
+| 2026-11-30 20 h 12 | plan (`b92a7253`) importé et relu ; **visé par le chef**, verdict à deux niveaux ; report du visa et deux corrections confiés à Codex (`2026-11-30-2012-qua-13-vise.md`) ; le lot a attend une consigne à part (MySQL, solveur, Playwright hors de son bac à sable) | plan visé |
