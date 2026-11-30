@@ -85,3 +85,12 @@ Quand tu as fini, dis-le dans ta boîte (sortie/) : le coordinateur relit ta bra
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-11-29 | fiche écrite après la demande du chef ; déposée dans la boîte de Codex, pour sa session de l'éditeur, après le lot en cours de VIT-25 | ouverte |
+
+## Précisions du chef du 30 novembre
+
+Elles remplacent ce qui, plus haut, dit le contraire ([decisions.md](../decisions.md), 30 nov.) :
+
+- **Style visé** : des personnages 3D au rendu doux et arrondi, façon figurines (deux références du chef, gardées hors du dépôt, jamais reprises telles quelles). Le style des illustrations du site et le SVG ne sont plus imposés.
+- **Source** : des bibliothèques gratuites seulement, et plus des personnages dessinés pour Planner. Une seule famille cohérente pour tous les rôles ; la licence de chaque personnage relevée dans le plan. Une citation d'auteur sur le site revient au chef.
+- **Animation** : optionnelle ; si elle existe, les règles ci-dessus restent.
+- Inchangés : un personnage par rôle et un dans la comparaison, EP-19 (200 Ko par page), plan et planche au chef avant le code, comparaison finale avec le travail du collaborateur du chef.
