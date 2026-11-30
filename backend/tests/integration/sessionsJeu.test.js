@@ -156,4 +156,22 @@ describe("Mode collectif", () => {
         expect((await prof.send("post", `${url}/commandes`, { texte: "ls" })).status).toBe(409);
         expect((await (await loginAs(etudiant)).send("post", "/api/sessions-jeu/rejoindre", { code: session.code })).status).toBe(409);
     });
+
+    // EP-18 étape 5 : terminal collectif sans téléphone d'élève (texte seul)
+    test("l'enseignant joue au tableau avec texte seul, sans élève connecté", async () => {
+        const { body: session } = await lancer("collectif");
+        const prof = await loginAs(enseignant);
+        const url = `/api/sessions-jeu/${session.id_session_jeu}`;
+        const suivi = await prof.get(url);
+        expect(suivi.body.participants).toEqual([]);
+        expect(suivi.body.propositions).toEqual([]);
+        let dernier = { body: { reussi: false } };
+        for (const ligne of solution(session.id_defi)) {
+            dernier = await prof.send("post", `${url}/commandes`, { texte: ligne });
+            expect(dernier.status).toBe(200);
+        }
+        expect(dernier.body.reussi).toBe(true);
+        expect(dernier.body.commandes).toEqual(solution(session.id_defi));
+        expect((await prof.get(url)).body.participants).toEqual([]);
+    });
 });

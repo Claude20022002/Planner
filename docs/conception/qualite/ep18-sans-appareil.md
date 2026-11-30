@@ -5,9 +5,9 @@
 | Module | [QUA](../../plan/modules/QUA-qualite-docs.md) · les trois fonctions touchent QJE, COU et les jeux |
 | Branche | `etude/ep18-sans-appareil` |
 | Rédigé par | agent de Cursor (Grok 4.7), le 2026-11-28 |
-| **Validé** | en attente du chef (migration possible, et un choix de produit sur le sondage) |
+| **Validé** | questions 1, 3 et 4 visées par Claude20022002 le 2026-11-28 (outil de questions), selon les propositions |
 
-Aucun code dans ce document. Les numéros de migration ne sont pas réservés.
+Aucun code dans ce document. Migrations **0090** (copie saisie) et **0091** (sondage papier) réservées par le coordinateur le 29 nov.
 
 ## 1. Objet et critère de « terminé »
 
@@ -51,10 +51,10 @@ Les lignes sont celles de `origin/main` au 28 nov. (`5df39283`).
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | La copie saisie est-elle une tentative de l'élève, marquée « saisie par l'enseignant » ? | Oui. Même passation, même élève, sans chronomètre. Une colonne `origine` (`eleve` ou `enseignant`) sur la tentative. Pas de deuxième copie si l'élève en a déjà une. | | oui |
-| 2 | L'impression et la saisie se livrent-elles ensemble ? | Non. D'abord l'impression sans les réponses (S, sans migration). Ensuite la copie (M, migration). M-2a reprend l'impression. | | non |
-| 3 | Le sondage papier revient-il sur la limite acceptée en M-16 ? | Oui, seulement le dépouillement. L'enseignant écrit un nombre par choix. Colonne `papier` sur `SondagesChoix`, total = réponses en ligne + papier. Aucune participation, donc aucun nom (S-6). | | oui |
-| 4 | Le jeu au tableau enregistre-t-il une progression par élève ? | Non. Le résultat est celui de la classe. Le terminal le fait déjà. Pour les simulations, une seule d'abord (Robot Route), après ce visa. Les neuf autres attendent. | | oui |
+| 1 | La copie saisie est-elle une tentative de l'élève, marquée « saisie par l'enseignant » ? | Oui. Même passation, même élève, sans chronomètre. Une colonne `origine` (`eleve` ou `enseignant`) sur la tentative. Pas de deuxième copie si l'élève en a déjà une. | visée le 2026-11-28 selon la proposition | non |
+| 2 | L'impression et la saisie se livrent-elles ensemble ? | Non. D'abord l'impression sans les réponses (S, sans migration). Ensuite la copie (M, migration). M-2a reprend l'impression. | impression fusionnée (#299) | non |
+| 3 | Le sondage papier revient-il sur la limite acceptée en M-16 ? | Oui, seulement le dépouillement. L'enseignant écrit un nombre par choix. Colonne `papier` sur `SondagesChoix`, total = réponses en ligne + papier. Aucune participation, donc aucun nom (S-6). | visée le 2026-11-28 selon la proposition | non |
+| 4 | Le jeu au tableau enregistre-t-il une progression par élève ? | Non. Le résultat est celui de la classe. Le terminal le fait déjà. Pour les simulations, une seule d'abord (Robot Route), après ce visa. Les neuf autres attendent. | visée le 2026-11-28 selon la proposition | non |
 | 5 | Une voix papier peut-elle dépasser l'effectif ? | Non. Le total des voix, en ligne et papier, ne dépasse pas l'effectif de la classe. Le serveur refuse. | | non |
 
 ## 4. Solution

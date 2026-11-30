@@ -29,6 +29,7 @@ Module né le 27 nov. de la séparation des quiz et des jeux (QJE-17, [conceptio
   - passation par QR code ou par code ;
   - quiz en direct (migration 0046) ;
   - feuille imprimable sans les réponses (`shared/quiz/studio/feuille.js`, bouton « Imprimer » de l'éditeur) : l'ordre est celui de la vue étudiant, et un média est annoncé sans être imprimé ;
+  - **copie saisie par l'enseignant** (EP-18, migration 0090) : tentative `origine = enseignant` sans chronomètre, hors mode direct ([conception](../../conception/qualite/ep18-copie-saisie.md)) ;
   - import des quiz de ClassQuiz (`deploy/vps/importer-classquiz.mjs`).
 - **Préparation par l'IA** : `quizIaRoutes`, `services/studio/iaGeneration.js` ; écran « Mes quiz » (`GenererIaDialog`). Le client d'IA lui-même est dans IAG.
 - **ClassQuiz** : fork dans un dépôt séparé, derrière l'interrupteur `classquiz_actif` de chaque école (migration 0057). Il est éteint pour une installation neuve et allumé pour l'école pilote. Ses conteneurs restent dans le compose.
