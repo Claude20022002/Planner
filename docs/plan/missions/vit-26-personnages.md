@@ -109,3 +109,15 @@ Elles remplacent ce qui, plus haut, dit le contraire ([decisions.md](../decision
 ## Choix du chef du 30 novembre, 11 h 55
 
 **Les personnages modelés dans Blender (VIT-26b) sont retenus** pour le site et les vidéos publicitaires. Les images générées et Icons8 sont abandonnés. Sources sur le poste du chef : scripts dans le dépôt, fichiers `.blend` et GLB hors du dépôt (`..\travaux-planner\atelier-personnages\`). **Le placement à côté de l'illustration principale est écarté** : nouvelle planche des personnages intégrés aux vraies pages, deux ou trois propositions par page, avant tout code. Lot en cours chez Codex sans éditeur depuis 11 h 51 : famille complète, squelette, poses, sources, planche d'intégration.
+
+## VIT-26c · la famille complète, par une session Claude (chef, 30 nov., 12 h 10)
+
+Pendant l'absence de quota de Codex (jusqu'à 14 h 17), **à la demande du chef**, une session Claude ouverte par le chef fait les **quatre personnages manquants** : administration, parent, vacataire, et un personnage pour le comparatif (une direction d'établissement). Elle reprend le script de VIT-26b, dans le même style.
+
+| | |
+|---|---|
+| Agent | session Claude (VS Code) ouverte par le chef ; Opus 5.5 ou Fable 5.2 |
+| Branche | `etude/vit-26b-famille`, partie de `8f1bb0b9` (`etude/vit-26b-blender`) ; dossier `..\travaux-planner\vit-26b-famille` (créé par le coordinateur) |
+| Périmètre | `vitrine/outils/personnages/` (scripts) ; `docs/conception/vitrine/vit-26b-blender.md` (section « Famille ») ; sa fiche de session. Rendus hors du dépôt dans `..\travaux-planner\boites\ressources\vit-26\blender\famille\` |
+| Hors périmètre | squelette et poses, fichiers `.blend` et GLB de l'atelier, intégration au site, `vitrine/src` et `vitrine/public`, `suivi.md`, `decisions.md` : la suite est à Codex au retour de son quota |
+| Fin | avant 14 h 15 de préférence, tout commité ; Codex part de la tête de cette branche |
