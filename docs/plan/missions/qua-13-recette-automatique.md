@@ -56,6 +56,31 @@
 
 `frontend/tests/recette/` (nouveau), ses données fictives, un script de lancement, le flux de CI de la recette (au visa du chef), le plan, le fichier du module QUA, la fiche de session. Ne touche pas le code de l'application : un manque trouvé devient une fonction à part.
 
+## Prompt du lot a (session Claude à ouvrir par le chef, Fable 5.2 sinon Opus 5.5)
+
+```text
+Tu travailles sur Planner. Ta mission : QUA-13, lot a (profils de recette automatiques : le profil
+administration, de la base neuve au premier emploi du temps publié), module QUA, hors chantier sur la
+demande du chef. Lis AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, ta fiche de mission
+docs/plan/missions/qua-13-recette-automatique.md et le plan VISÉ par le chef le 30 nov. :
+docs/conception/qualite/qua-13-recette-automatique.md (§ 4.1, 4.3 verdict à deux niveaux, 4.4, 4.5, 8, 9).
+Dossier ..\travaux-planner\qua-13-recette-automatique, branche test/qua-13-recette-automatique
+(à ecd1e755 ; fusionne origin/main d'abord). Pour l'étude des parcours :
+git show 3ab7d4ec:docs/recette/parcours-par-role.md.
+Périmètre : frontend/tests/recette/ (nouveau : lanceur, scénario du lot a, catalogue des étapes, données
+fictives, collecte, rapport HTML et Markdown), un script de lancement, le module QUA, ta fiche de session.
+Le flux .github/workflows/recette.yml attend un visa à part : ne l'écris pas dans ce lot. Ne touche pas le
+code de l'application ; un manque trouvé devient une étape « attendue » et une note pour le coordinateur.
+Réutilise frontend/tests/premier-admin/ (EXP-06) et frontend/tests/parcours/ sans les modifier.
+Base : MySQL 8.4 neuve, à toi, dans un conteneur jetable (jamais les ports 3321 ni 3326), le vrai solveur.
+Preuves attendues : le lot a joue seul de la base neuve au premier mois publié ; deux exécutions sur deux
+bases neuves donnent le même verdict ; une version fautive (copie locale où la vue publiée perd la séance)
+fait échouer l'étape et rend un code non nul ; rapport lisible hors ligne, captures expurgées (lien
+d'activation, clé MFA, codes) ; rien du rapport dans le dépôt ; verifier-neutre ; fichiers sous 300 lignes.
+Règles : questions avant toute supposition ; tout est commité ; fiche de session à jour ; jamais de
+git push ; docs/plan/suivi.md jamais. Le coordinateur relit : écris-lui par message direct quand le lot
+est commité (et à chaque blocage).
+```
 ## Suivi
 
 | Date | Relecture ou événement | Verdict |
@@ -63,3 +88,4 @@
 | 2026-11-28 | fiche écrite sur la demande du chef ; attend la fin de l'étude des parcours par rôle et la construction de ses manques bloquants | — |
 | 2026-11-30 | le chef lance le plan : Codex l'écrit (consigne `2026-11-30-1942-qua-13-plan.md`), à partir de l'étude des parcours par rôle (`etude/parcours-par-role`, `3ab7d4ec`, pas encore poussée) ; les manques à construire d'abord sont fusionnés, sauf BIB-06 (recette MinIO du chef) | plan en cours |
 | 2026-11-30 20 h 12 | plan (`b92a7253`) importé et relu ; **visé par le chef**, verdict à deux niveaux ; report du visa et deux corrections confiés à Codex (`2026-11-30-2012-qua-13-vise.md`) ; le lot a attend une consigne à part (MySQL, solveur, Playwright hors de son bac à sable) | plan visé |
+| 2026-11-30 22 h 55 | lot a confié à une session Claude à ouvrir par le chef (Codex ne lance ni MySQL, ni le solveur, ni Playwright) ; prompt ci-dessus | session à ouvrir |
