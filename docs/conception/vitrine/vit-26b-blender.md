@@ -145,6 +145,8 @@ La recette vérifie le déclenchement, l’arrivée sur la pose finale, le mouve
 
 Le coordinateur a validé ce correctif le 30 novembre. La recette combinée au commit `8e1a0f77` compte 227 943 octets en français et 226 135 en anglais, planche comprise. Les deux pages doivent passer sous 200 000 octets pour garder une marge sous EP-19.
 
-Essayer d’abord l’encodage de la planche de l’enseignant, puis ajuster si nécessaire l’encodage des affiches et des captures du guide. Reprendre les sources et reporter les réglages retenus dans les scripts de génération. Conserver les images du geste, les placements, les expressions, les vidéos, leur empreinte et le calcul EP-19. Si les encodages ne permettent pas d’atteindre la cible avec un rendu satisfaisant, soumettre les essais au coordinateur.
+Essayer d’abord l’encodage de la planche de l’enseignant, puis ajuster si nécessaire l’encodage des affiches et des captures du guide. Reprendre les sources et reporter les réglages retenus dans les scripts de génération. Conserver les images du geste, les placements, les expressions, les vidéos et le calcul EP-19. Si les encodages ne permettent pas d’atteindre la cible avec un rendu satisfaisant, soumettre les essais au coordinateur.
 
 Comparer les images affichées à 390 et 1 440 px, mesurer les trois pages avec leurs planches en FR et EN et lancer la construction, les tests unitaires et de rendu, le parcours des personnages, le vérificateur EP-19 et la neutralité.
+
+Le coordinateur a autorisé à 16 h 36 la régénération du manifeste VIT-25 par son script, car le contrôle hache les scripts d’encodage. Comparer les SHA-256 des MP4 et vérifier que le même test d’intégrité échoue avec l’ancien manifeste, puis passe avec le nouveau.
