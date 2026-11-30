@@ -3,6 +3,8 @@ import { texte, curriculum } from './_aide.js';
 
 export default {
     code: 'robot-route', type: 'simulation', discipline: 'robotique', moteur: 'robot',
+    // EP-18 : aussi au tableau (résultat de classe, sans progression individuelle)
+    modes: ['individuel', 'collectif'],
     cycles: ['superieur'], domaine: 'informatique',
     titre: texte('Robot Route', 'Robot Route'),
     resume: texte('Programmer un trajet, éviter les obstacles et vérifier chaque déplacement dans une grille simulée.', 'Program a route, avoid obstacles, and inspect every move in a simulated grid.'),

@@ -735,6 +735,7 @@ export const sessionsJeuAPI = {
     changerDefi: (id, idDefi) => request(`/sessions-jeu/${encodeURIComponent(id)}/defi`, { method: 'PUT', body: { id_defi: idDefi } }),
     // { id_proposition } : la réponse d'un étudiant ; { texte } : la commande tapée par l'enseignant
     jouer: (id, corps) => request(`/sessions-jeu/${encodeURIComponent(id)}/commandes`, { method: 'POST', body: corps }),
+    jouerProgramme: (id, programme) => request(`/sessions-jeu/${encodeURIComponent(id)}/programme`, { method: 'POST', body: { programme } }),
     ecarter: (id, idProposition) => request(`/sessions-jeu/${encodeURIComponent(id)}/propositions/${encodeURIComponent(idProposition)}`, { method: 'DELETE' }),
     // Étudiant
     rejoindre: (code) => request('/sessions-jeu/rejoindre', { method: 'POST', body: { code } }),
