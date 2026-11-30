@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor |
 | Chantier | DOC (hors chantier : conception seule) |
 | Dossier de travail | `..\travaux-planner\doc-01-certificats` |
-| Dernier commit | *(après visa)* |
+| Dernier commit | `85c40c91` |
 
 ## Plan
 
