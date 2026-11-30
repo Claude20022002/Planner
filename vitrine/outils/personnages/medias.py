@@ -42,9 +42,11 @@ def webp(rendus, dossier):
             planche.paste(cadre_image, (0, i * hauteur))
         nom = f"{role}-{pose}"
         fixe, sequence = dossier / f"{nom}.webp", dossier / f"{nom}-geste.webp"
-        # Les deux encodages gardent le même cadrage et le même canal alpha.
+        # Les deux encodages gardent le même cadrage.
         cadre_image.save(fixe, quality=82, method=6)
-        planche.save(sequence, quality=55, method=6)
+        # Emploi du temps inclut aussi les affiches et le guide de VIT-25.
+        qualite, qualite_alpha = (30, 50) if role == "enseignant" else (55, 100)
+        planche.save(sequence, quality=qualite, alpha_quality=qualite_alpha, method=6)
         mesures[nom] = {"largeur": largeur, "hauteur": hauteur, "images": IMAGES,
                         "fixe_octets": fixe.stat().st_size, "sequence_octets": sequence.stat().st_size}
     return mesures

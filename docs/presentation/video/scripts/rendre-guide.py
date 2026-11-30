@@ -8,7 +8,7 @@ from PIL import Image
 
 
 def enregistrer_webp(image, fichier, maximum):
-    for qualite in (72, 65, 58, 51, 44, 37, 30, 23):
+    for qualite in (72, 65, 58, 51, 44, 37, 30, 23, 19, 15):
         image.save(fichier, format="WEBP", quality=qualite, method=6)
         taille = fichier.stat().st_size
         if taille <= maximum:
@@ -30,7 +30,7 @@ def rendre(captures, sortie):
                 cadre = image.crop((gauche, haut, gauche + largeur, haut + hauteur))
                 poster = cadre.convert("RGB").resize((640, 400), Image.Resampling.LANCZOS)
             fichier = sortie / f"{nom}-{langue}.webp"
-            taille = enregistrer_webp(poster, fichier, 10_000)
+            taille = enregistrer_webp(poster, fichier, 7_500)
             print(f"{fichier.name} {taille} octets")
 
 
@@ -39,6 +39,6 @@ if __name__ == "__main__":
         raise SystemExit("Usage : python rendre-guide.py <captures> <sortie>")
     if sys.argv[1] == "--image":
         with Image.open(io.BytesIO(sys.stdin.buffer.read())) as cadre:
-            enregistrer_webp(cadre.convert("RGB"), Path(sys.argv[2]), 16_000)
+            enregistrer_webp(cadre.convert("RGB"), Path(sys.argv[2]), 11_000)
     else:
         rendre(*(Path(argument) for argument in sys.argv[1:]))
