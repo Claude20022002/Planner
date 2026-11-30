@@ -57,16 +57,19 @@
 | 4 | Types de frais (socle supérieur) ? | `inscription`, `scolarite`, `autre` (libellé libre). Pas de cantine/transport (SER). Pas de barème pays. | | oui |
 | 5 | **Échéancier** : génération ? | À partir de la grille + période : N échéances (proposition : mensuelles sur la période, nombre = saisi par l'admin, **pas** un chiffre magique). Montants égaux ou dernière échéance d'ajustement. | | oui |
 | 6 | Modes d'encaissement guichet ? | `especes`, `cheque`, `virement` (référence libre). **Pas** de carte / mobile money dans FIN-01 (PAI / N6 après VEN-02). | | oui |
-| 7 | Immutabilité : API ? | Aucun `UPDATE`/`DELETE` sur `Paiement` / `Recu`. Annulation = `PaiementAnnulation` (écriture inverse) + reçu d'avoir numéroté. | | oui |
+| 7 | Immutabilité : API ? | Aucun `UPDATE`/`DELETE` sur `Paiement` / `Recu` / `PaiementImputation`. **Annulation** = un **nouveau** `Paiement` d'écriture inverse (montant opposé), lié par `id_paiement_origine` au paiement annulé ; pas de table `PaiementAnnulation` séparée. Un **reçu d'avoir** est émis, numéroté dans la **même série** que les reçus (compteur unique, sans trou) — libellé « avoir » dans le snapshot. | | oui |
+| 7 bis | Immutabilité **en base** (au-delà de l'API) ? | Une personne avec accès SQL peut encore `UPDATE`/`DELETE`. **Proposition** : déclencheurs MySQL `BEFORE UPDATE` / `BEFORE DELETE` sur `Paiement`, `PaiementImputation` et `Recu` qui **refusent** toute modification (SIGNAL SQLSTATE). L'API reste le chemin normal ; les triggers sont la garde-fou. | | oui |
 | 8 | Numérotation des reçus ? | Séquence **par école et par année civile** (ou année scolaire — proposition : **année scolaire** de la période), format `RECU-{AAAA}-{NNNNNN}` sans trou. Attribution **atomique** (table compteur `FOR UPDATE` / transaction). Langues du reçu = langues actives de l'école (FR+EN d'abord ; AR avec UIX-04 si RTL PDF). | | oui |
 | 9 | Un reçu = un paiement ? | **Oui** pour le guichet simple. Un paiement peut couvrir **plusieurs échéances** du même élève (imputation). Fratrie (lot 5) : un paiement, un reçu, plusieurs élèves. | | oui |
 | 10 | Confirmation **expert-comptable** ? | Critère module : hors dépôt. Proposition : le chef fait relire le plan (§ 4–6) à un expert ; la fiche de session note la date / le visa. Le code ne « confirme » pas tout seul. | | oui |
 | 11 | Affichage solde élève / blocage documents ? | Études : **ne pas** bloquer les docs pour impayés dans FIN-01. Solde visible admin ; option « bloquant » **hors** FIN-01 (décision produit plus tard). | | non |
 | 12 | Acompte INS-02 ? | FIN-01 expose « encaisser un acompte » sur une échéance de type inscription / acompte. INS-02 appellera cette API. Pas de double moteur. | | non |
 | 13 | Droits ? | `admin` : tout. Rôle caisse dédié ? Proposition : **admin seulement** en FIN-01 ; responsable de filière : **lecture** des soldes de sa filière. | | oui |
-| 14 | Montants : précision ? | Décimal **2** chiffres (standard monétaire) ; pas d'entier centimes sauf si le chef préfère. Devise à 3 lettres. | | oui |
-| 15 | Exemples ? | Fictifs uniquement : « École Exemple », élève « Sara Mansouri », 1 200,00 `MAD` (ou devise de démo sans la figer en code). | | non |
+| 14 | Montants : précision ? | Deux décimales fixes ne conviennent pas à tous les pays (XOF/XAF : 0 ; TND/KWD : 3). **Proposition** : stocker en `DECIMAL(19,3)` (assez pour 0 à 3 décimales ISO) ; **afficher et arrondir** selon les décimales ISO 4217 de la devise (`Intl.NumberFormat` / table ISO côté serveur). Aucun pays ni nombre de décimales en dur. | | oui |
+| 15 | Exemples ? | Fictifs uniquement : « École Exemple », élève « Sara Mansouri », montant dans la devise de démo **sans** la figer en code. | | non |
 | 16 | Découpage XL ? | **Cinq lots** § 9. | | oui |
+| 17 | **Mentions légales** du reçu ? | Selon le pays : identifiants fiscaux, mentions obligatoires. **Proposition** : champ texte **configurable par l'école** sur le modèle / config de reçu (pas d'identifiant ni de pays en dur) ; à faire confirmer par l'expert-comptable (Q10). | | oui |
+| 18 | Caisse **sans réseau** (EP-18 B) ? | Refuser tout encaissement hors ligne bloque les guichets mal connectés. **Proposition** : option d'un **carnet de reçus papier de secours**, série distincte (ex. `PAPIER-{AAAA}-{NNNN}`), saisi **après coup** dans Planner (comme M-1 pour l'appel) ; le compteur serveur reste sans trou pour la série en ligne. Le chef tranche. | | oui |
 
 ## 4. Solution
 
@@ -87,7 +90,7 @@ sequenceDiagram
     A->>F: Encaisser (mode, montant, imputations)
     F->>F: Transaction : paiement + n° reçu + lignes
     F-->>A: Reçu bilingue imprimable
-    Note over F: Annulation = écriture inverse + nouveau n°
+    Note over F: Annulation = nouveau Paiement inverse + reçu avoir (même série)
 ```
 
 ### 4.3 Modèle de données (proposition)
@@ -101,27 +104,33 @@ GrilleFrais
 Echeance
   id_echeance, id_user_etudiant  (lot 5 : id_famille nullable)
   id_grille?, libelle, montant_du, devise
-  date_echeance, solde_restant  (dérivé ou stocké avec prudence)
+  date_echeance
+  -- pas de solde_restant stocké : solde = montant_du − Σ imputations
+  --   des paiements non annulés (+ effet des écritures inverses)
 
 Paiement
   id_paiement, id_user_etudiant  (ou id_famille lot 5)
-  montant, devise, mode, reference
+  montant DECIMAL(19,3), devise CHAR(3), mode, reference
   encaisse_le, encaisse_par
-  id_paiement_annule  null  → pointeur si écriture inverse
-  -- jamais UPDATE des montants
+  id_paiement_origine  null  → si écriture inverse, pointe le paiement annulé
+  -- jamais UPDATE / DELETE (API + triggers MySQL, Q7 bis)
 
 PaiementImputation
-  id_paiement, id_echeance, montant
+  id_paiement, id_echeance, montant DECIMAL(19,3)
 
 Recu
-  id_recu, numero  UNIQUE (ecole+serie)
+  id_recu, numero  UNIQUE (serie + numéro)
   id_paiement
-  contenu_fige JSON (snapshot bilingue)
+  type  encaissement | avoir
+  contenu_fige JSON (snapshot bilingue + mentions config. école, Q17)
   emis_le
 
 CompteurRecu
-  annee_serie, dernier_numero
+  annee_serie, dernier_numero   -- une série pour encaissements et avoirs
 ```
+
+**Solde d'une échéance** : toujours **calculé** (`montant_du` moins la somme des imputations des paiements encore actifs), jamais stocké ni mis à jour — cohérent avec l'immuabilité.
+
 
 ### 4.4 Lots et critère fratrie
 
@@ -174,15 +183,15 @@ Public d'abord : **supérieur**. Famille/fratrie = scolaire + VSC-02.
 | Contexte | Ce que fait la fonction | Preuve |
 |---|---|---|
 | **A. Sans appareil (élève)** | Le **guichet** encaisse ; le reçu est **imprimé** et remis. L'élève n'a pas besoin d'écran. | Parcours impression |
-| **B. Réseau lent / coupé** | Caisse **en ligne** requise pour le n° sans trou (compteur serveur). Hors ligne total : **pas** d'encaissement FIN-01 (éviter double numéros). Proposition : message « caisse indisponible ». | Test compteur concurrent |
+| **B. Réseau lent / coupé** | Compteur serveur = série en ligne sans trou. Hors ligne : selon **Q18**, carnet papier de secours (série distincte) saisi après coup ; sinon message « caisse indisponible ». | Test compteur concurrent ; saisie après coup si Q18 retenue |
 | **C. Salle / projecteur** | Sans objet. Bureau scolarité. | — |
 
 ## 8. Tests
 
-1. **Qui mord** : `UPDATE` paiement → 405/403 ; annulation → solde restauré + 2ᵉ numéro de reçu.
+1. **Qui mord** : `UPDATE`/`DELETE` paiement via API → refus ; trigger MySQL refuse aussi ; annulation → nouveau paiement inverse + reçu d'avoir (même série, n+1) ; solde échéance recalculé.
 2. Concurrence : 20 encaissements parallèles → 20 numéros distincts sans trou.
-3. Devise : création sans `devise` → refus ; aucun littéral `MAD` dans `services/finance`.
-4. Imputation : paiement partiel sur deux échéances.
+3. Devise : création sans `devise` → refus ; affichage XOF à 0 décimale / TND à 3 via ISO — aucun littéral `MAD` dans `services/finance`.
+4. Imputation : paiement partiel sur deux échéances ; solde jamais stocké.
 5. Droits : non-admin ne caisse pas.
 6. Lot 5 (plus tard) : un reçu, deux élèves.
 
