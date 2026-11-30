@@ -699,6 +699,12 @@ const fr = {
       anonyme: 'Votre réponse est anonyme : votre enseignant ne voit que le total de chaque choix.',
       merci: 'Réponse envoyée, merci.',
       dejaRepondu: 'Réponse envoyée, merci. Elle reste anonyme.',
+      depouiller: 'Dépouiller le papier',
+      depouillerAide: 'Indiquez le nombre de voix par choix (main levée ou bulletins). Ce nombre remplace la saisie précédente.',
+      enregistrerPapier: 'Enregistrer le dépouillement',
+      papierOk: 'Dépouillement papier enregistré',
+      dontPapier_one: '{{count}} papier',
+      dontPapier_other: '{{count}} papier',
     },
     appel: {
       aucune: 'Aucune séance passée pour cette classe',

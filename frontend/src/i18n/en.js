@@ -699,6 +699,12 @@ const en = {
       anonyme: 'Your answer is anonymous: your teacher only sees the total for each choice.',
       merci: 'Answer sent, thank you.',
       dejaRepondu: 'Answer sent, thank you. It stays anonymous.',
+      depouiller: 'Tally paper votes',
+      depouillerAide: 'Enter the number of votes per choice (show of hands or ballots). This replaces the previous tally.',
+      enregistrerPapier: 'Save paper tally',
+      papierOk: 'Paper tally saved',
+      dontPapier_one: '{{count}} paper',
+      dontPapier_other: '{{count}} paper',
     },
     appel: {
       aucune: 'No past session for this class',
