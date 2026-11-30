@@ -39,7 +39,7 @@ Module né le 27 nov. de la séparation des quiz et des jeux (QJE-17, [conceptio
 | QJE-04 | Fusion de `jeux-pedagogique` et ses quatre corrections ; entrée des jeux par scan ou depuis le module (contrat [jeux-pedagogiques](../../conception/jeux/jeux-pedagogiques.md)) | JC-0 | libre | M | — | fait (#196, 18 nov.) ; migration 0082 écrite, à appliquer au prochain déploiement |
 | QJE-05 | Service des jeux à part, avec des gabarits ; jeux maison ; bibliothèque des jeux plus belle | JC-1, JC-2, JC-5 | libre | L + M + M | QJE-04 | à faire |
 | QJE-08 | Créateurs de jeux et leur rémunération | JC-3, JC-4, JC-6, RC-1 à RC-4 | — | — | vente | gelé |
-| QJE-15 | Jeux rangés par niveau, puis par filière (site, web, mobile) | — | libre, exception du 18 nov. | M | — | à faire : fiche écrite le 18 nov. ; après VIT-10 |
+| QJE-15 | Chaque jeu du catalogue (le terminal et les dix simulations) a un ou plusieurs cycles et un domaine ; le web, le mobile et le site les rangent dans le même ordre, avec une image et une accroche. Les quiz du Studio n'y entrent pas. Le nom du module des jeux est fixé par QJE-17 ([conception](../../conception/jeux/qje-15-jeux-par-niveau.md)) | — | libre (exception hors chantier, 18 nov.) | M | VIT-10 | questions 1, 2, 5 et 6 visées (28 nov.) ; catalogue, mobile et bibliothèque du site écrits ; le web attend #229 ; illustrations « Atelier isométrique » de Codex à intégrer |
 | QJE-17 | Séparer les quiz et les jeux partout : site, application (web et mobile), offre, plan ; le module des jeux ne porte pas le nom « quiz » (décision du chef du 26 nov. ; numéro corrigé le 27 nov., QJE-16 étant l'interrupteur de l'IA) | — | libre | L, en étapes 17a à 17g | — | plan validé par le chef le 27 nov. ([conception](../../conception/jeux/qje-17-separer-quiz-jeux.md)) ; 17a (ce découpage du plan et l'offre) en cours |
 | QJE-18 | L'atelier des jeux : de nouveaux jeux par matière, sur des mécaniques éprouvées par les plateformes de jeux pédagogiques les plus jouées (jamais la copie d'un jeu), conçus un à un, chacun avec son image (Codex) ; étude et catalogue d'abord (demande du chef du 27 nov.) | — | libre | M, puis S ou M par jeu | QJE-15 (champs `cycles`, `domaine`, image) | à faire : étude au chef, session Claude à ouvrir ([fiche](../missions/qje-18-atelier-jeux.md)) |
 
@@ -48,6 +48,7 @@ QJE-09 (défis Linux *dans un quiz*) est rangée dans [QUI](QUI-quiz.md) : c'est
 ## Critères de « terminé »
 
 - **QJE-04** : un jeu envoie une réponse, jamais un score : le score est calculé par le serveur. Un test le prouve.
+- **QJE-15** : les onze jeux portent le cycle et la filière validés par le chef ; un cycle ou une filière sans jeu ne s'affiche pas ; `Jeux.jsx` repasse sous 300 lignes.
 - **QJE-17** :
   - aucun texte du site ni de l'application ne réunit les quiz et les jeux sous un seul nom ; un test de garde le prouve ;
   - deux pages, deux tuiles et deux logos sur le site ;
