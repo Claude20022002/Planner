@@ -7,7 +7,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { cartesRangees } from './cartes.js';
-import { CIBLE_TACTILE, creerStyles, espace } from '../theme';
+import { CIBLE_TACTILE, creerStyles, espace, useTheme } from '../theme';
 
 const VUES = {
   'terminal-linux': require('../../../shared/jeux/images/terminal-linux.webp'),
@@ -26,6 +26,7 @@ const VUES = {
 /** `ouvrir(code)` lance l'écran du jeu. Sans fichier WebP, la carte reste lisible. */
 export default function GroupeJeux({ jeux, langue, ouvrir }) {
   const { t } = useTranslation();
+  const { couleurs } = useTheme();
   const styles = useStyles();
   const groupes = cartesRangees(jeux, langue, (code) => VUES[code]);
 

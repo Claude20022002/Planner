@@ -1,8 +1,26 @@
 /**
  * QJE-15 : le rangement d'un module, et la carte qui reste lisible sans image.
+ * Un test de rendu : la carte lit les couleurs du thème (chevron) ; sans useTheme, plantage.
  */
+jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (cle, vals) => (vals ? `${cle}:${vals.reussis}/${vals.total}` : cle),
+    i18n: { language: 'fr' },
+  }),
+}));
+jest.mock('@expo/vector-icons', () => ({
+  MaterialCommunityIcons: 'MaterialCommunityIcons',
+}));
+
+import React from 'react';
+import { act, create } from 'react-test-renderer';
 import { accrocheDe } from '../src/jeux/accroches.js';
 import { cartesRangees } from '../src/jeux/cartes.js';
+import GroupeJeux from '../src/jeux/GroupeJeux.jsx';
+import { ThemeProvider } from '../src/theme';
+
+global.IS_REACT_ACT_ENVIRONMENT = true;
 
 const CODES = [
   'terminal-linux', 'big-o-lab', 'quete-sql', 'cpu-process', 'robot-route',
@@ -50,4 +68,22 @@ test('chaque accroche tient en 60 caractères', () => {
     expect(accrocheDe(code, 'en').length).toBeLessThanOrEqual(60);
     expect(accrocheDe(code, 'fr').length).toBeGreaterThan(0);
   }
+});
+
+test('GroupeJeux se rend avec une carte (couleurs du thème pour le chevron)', async () => {
+  let vue;
+  await act(async () => {
+    vue = create(
+      <ThemeProvider preferenceInitiale={{ mode: 'sombre' }}>
+        <GroupeJeux
+          jeux={[{ code: 'stock-pilot', progression }]}
+          langue="fr"
+          ouvrir={() => {}}
+        />
+      </ThemeProvider>
+    );
+  });
+  const json = JSON.stringify(vue.toJSON());
+  expect(json).toContain('Pilote des stocks');
+  expect(json).toContain('chevron-right');
 });
