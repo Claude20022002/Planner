@@ -40,41 +40,39 @@ Reprendre la coordination après 16 h 15 : tour d'état, relectures de l'agent d
 | FIN-01 Q1 à Q18 (bloquantes) | seize questions, quatre séries de quatre | toutes selon la proposition (chef, vers 16 h 40) ; code après VEN-02 | tranché, à reporter par l'agent de Cursor |
 | Codex, 16 h 35 | régénérer `empreinte.json` de VIT-25 ? | oui, par son script, MP4 identiques, contrôle qui mord (coordinateur) | tranché |
 
+## Suite de la session (17 h à 18 h 25)
+
+- Le chef a fusionné #308 à #315, #312 et #306, et poussé VIT-26 (#317 à `471a49da`).
+- **Relus** : report du visa de FIN-01 (`92e069ea`), conforme ; corrections de DOC-02 (`4c0ffb3a`), conformes ; plan d'INS-03 (`1c9ba71b`), **à corriger** (quatre points, message `2026-11-30-1819-ins-03-relecture.md`).
+- **DOC-02 visé par le chef** (deux séries de questions, toutes les propositions) ; migration **0096 réservée** ; report du visa en boîte (`2026-11-30-1821-doc-02-vise.md`).
+- Écart du coordinateur : un message déposé avec une heure inventée (17 h 15 au lieu de 18 h 19) ; corrigé avant lecture (nom et date).
+
 ## État laissé
 
-- VIT-25 lot Emploi du temps → PR ouverte (#306), à pousser (`4d9c7786`).
-- VIT-26 → PR ouverte (#317), prête, à pousser (`471a49da`), fusion après #306.
-- FIN-01 → plan visé (code après VEN-02), report du visa en boîte.
-- DOC-02 → plan écrit, à corriger. INS-03 → à faire après.
+- VIT-26 → #317 prête, CI en cours (construction du site verte).
+- FIN-01 → plan visé (code après VEN-02), visa reporté `92e069ea`, à pousser ; #316 à fusionner ensuite.
+- DOC-02 → plan visé (0096), report du visa en boîte, puis push et PR.
+- INS-03 → plan écrit, à corriger, puis visa du chef (0097 proposée).
 - BIB-06 → recette MinIO par le chef.
 
 ## Reste à faire, dans l'ordre
 
 1. **Chef** :
-   - pousser et fusionner (commandes ci-dessous) ;
-   - dire « lis ta boîte » à l'agent de Cursor ;
+   - fusionner #317 quand sa CI est verte ; pousser FIN-01 et fusionner #316 ;
+   - dire « lis ta boîte » à l'agent de Cursor (INS-03, puis visa de DOC-02) ;
    - recette MinIO de BIB-06, puis supprimer `planner_mysql_coord30` (port 3326) ;
    - faire relire FIN-01 par un expert-comptable avant le chantier FIN.
 2. **Coordinateur suivant** :
-   - relire le report du visa de FIN-01 (puis #316 à fusionner) ;
-   - relire les corrections de DOC-02, puis porter sa Q18 et son visa au chef (migration 0096) ;
-   - relire INS-03.
+   - relire les corrections d'INS-03 et porter son visa au chef (outil de questions ; dont : états de départ inactifs ou catalogue vide ; migration 0097) ;
+   - relire le report du visa de DOC-02, puis push et PR par le chef.
 3. Ensuite : QJE-18 (session Claude à ouvrir par le chef), QUA-13.
 
 ## Commandes pour le chef de projet
 
 ```powershell
-git -C "..\travaux-planner\doc-01-certificats" push
-git -C "..\travaux-planner\ins-01-candidatures" push
-git -C "..\travaux-planner\vit-25-videos-site" push
-git -C "..\travaux-planner\vit-26-personnages-site" push
-gh pr merge 308 --merge && gh pr merge 309 --merge && gh pr merge 310 --merge && gh pr merge 311 --merge
-gh pr merge 313 --merge
-gh pr checks 314 --watch && gh pr merge 314 --merge
-gh pr checks 315 --watch && gh pr merge 315 --merge
-gh pr merge 312 --merge
-gh pr checks 306 --watch && gh pr merge 306 --merge
 gh pr checks 317 --watch && gh pr merge 317 --merge
+git -C "..\travaux-planner\fin-01-frais-caisse" push
+gh pr checks 316 --watch && gh pr merge 316 --merge
 git -C "..\travaux-planner\coordination-2026-11-30-soir" push -u origin doc/coordination-2026-11-30-soir
 gh pr create --base main --head doc/coordination-2026-11-30-soir --title "Coordination du 30 nov. (soir)" --fill
 ```
@@ -83,7 +81,7 @@ gh pr create --base main --head doc/coordination-2026-11-30-soir --title "Coordi
 
 ```text
 Tu es le coordinateur de Planner (désigné par le chef). Lis AGENTS.md, le skill coordination,
-docs/plan/README.md, docs/plan/suivi.md (section « État au 30 novembre 2026, 16 h 55 » en tête)
+docs/plan/README.md, docs/plan/suivi.md (section « État au 30 novembre 2026, 18 h 25 » en tête)
 et docs/plan/decisions.md (lignes du 30 nov.) sur main après la fusion de la PR de
 doc/coordination-2026-11-30-soir, sinon sur cette branche, puis la fiche
 docs/sessions/2026-11-30-doc-coordination-2026-11-30-soir.md.
@@ -96,13 +94,14 @@ pas Docker : joue MySQL toi-même (base jetable neuve à toi, jamais le port 332
 -SansLancer, le chef lui dit « lis ta boîte ».
 RÈGLE DU CHEF : les missions de Codex et de l'agent de Cursor se déposent dans leur boîte, jamais confiées
 à un sous-agent Claude.
-Tour d'état d'abord : PR ouvertes et CI (lesquelles de #306, #308 à #317 le chef a fusionnées) ; boîtes
-(sortie\ et entree\) ; envoyer.ps1 -Etat ; ListAgents ; dates d'écriture des dossiers avant d'y toucher.
-Où on en est : #306 puis #317 (VIT-25 puis VIT-26, ensemble sous EP-19 après l'allègement des images)
-prêtes ; FIN-01 visé par le chef (toutes les propositions, code après VEN-02) : relis le report du visa
-par l'agent de Cursor, puis #316 à fusionner ; DOC-02 à corriger (cinq points, message de 16 h 18) :
-relis les corrections, porte sa question sur la limite du sceau et son visa au chef (migration 0096
-proposée) ; puis relis INS-03. BIB-06 attend la recette MinIO du chef (base sur le port 3326).
+Tour d'état d'abord : PR ouvertes et CI (#316, #317 et la PR de cette coordination fusionnées ?) ;
+boîtes (sortie\ et entree\) ; envoyer.ps1 -Etat ; ListAgents ; dates d'écriture des dossiers avant d'y toucher.
+Où on en est : #317 (VIT-26) prête ; #316 FIN-01 visé (code après VEN-02), visa à pousser puis fusion ;
+DOC-02 visé par le chef (migration 0096) : relis le report du visa par l'agent de Cursor, puis push et PR
+par le chef ; INS-03 à corriger (quatre points, message de 18 h 19) : relis les corrections, puis porte
+son visa au chef (outil de questions, recommandation à chaque fois ; états de départ inactifs ou catalogue
+vide ; migration 0097 proposée). La conception de l'étape 3 par l'agent de Cursor s'arrête après INS-03.
+BIB-06 attend la recette MinIO du chef (base sur le port 3326).
 Ensuite : QJE-18 (session Claude à ouvrir par le chef), QUA-13.
 Rappels : recharger le PATH pour gh ; jamais d'emplacement <n> dans une commande donnée au chef ; une PR
 brouillon passe en « prête » avant la fusion ; prouver qu'un test mord dans un dossier à soi ; regarder

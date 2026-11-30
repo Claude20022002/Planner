@@ -6,20 +6,24 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
-## État au 30 novembre 2026, 16 h 55 (coordinateur, soir)
+## État au 30 novembre 2026, 18 h 25 (coordinateur, soir)
 
-Ce qui a changé depuis 16 h 15. Le détail est dans [decisions.md](decisions.md) (30 nov., 16 h 18 à 16 h 50).
+Ce qui a changé depuis 16 h 15. Le détail est dans [decisions.md](decisions.md) (30 nov., 16 h 18 à 18 h 25).
 
-**À pousser, puis à fusionner par le chef, dans cet ordre** (suite simulée sans conflit) : #308, #309, #310, #311 ; #313, #314 et #315 (visas de DOC-01 et d'INS-01 à pousser d'abord) ; #312 ; **#306** (`main` fusionnée, `4d9c7786`, à pousser) ; **#317 VIT-26** (`471a49da`, à pousser) ; puis cette branche de coordination.
+**Fusionné le 30 nov. au soir** : #308 MOB-08, #309, #310, #311, #313 RHP-01, #314 DOC-01, #315 INS-01, #312 (coordination du 30 nov.), #306 VIT-25 (lot Emploi du temps).
 
-- **#306 et #317** : ensemble, Emploi du temps dépassait EP-19 (228 Ko avec la planche du geste). Codex a allégé les images sans toucher au seuil, aux placements, au geste ni aux MP4 : 198 Ko. Relu et rejoué : prête.
-- **FIN-01 visé par le chef** (seize réponses, toutes les propositions) ; code après VEN-02 ; relecture d'un expert-comptable par le chef avant le chantier. Report du visa par l'agent de Cursor en boîte, puis #316 à fusionner.
-- **DOC-02** : plan relu, à corriger (cinq points) ; migration 0096 proposée, réservée au visa du chef. INS-03 suit.
-- **BIB-06** : recette MinIO par le chef, toujours en attente (base sur le port 3326).
+**À fusionner par le chef** :
+- **#317 VIT-26** (`471a49da`, poussée) : avec VIT-25, Emploi du temps dépassait EP-19 (228 Ko avec la planche du geste) ; Codex a allégé les images sans toucher au seuil, aux placements, au geste ni aux MP4 : 198 Ko ; relue et rejouée : prête ; CI en cours ;
+- **#316 FIN-01** : visé par le chef (seize réponses, toutes les propositions ; code après VEN-02 ; relecture d'un expert-comptable avant le chantier) ; visa reporté (`92e069ea`), à pousser ;
+- puis cette branche de coordination.
 
-**Agents** : Codex libre ; agent de Cursor : deux messages en boîte (FIN-01 visé, DOC-02 relu), le chef lui dit « lis ta boîte ».
+**Plans** : **DOC-02 visé** par le chef (toutes les propositions, migration 0096) : report du visa en boîte, puis push et PR ; **INS-03** relu, à corriger (quatre points, dont : pas de colonnes sur `Filiere`), puis visa du chef (0097 proposée). La conception de l'étape 3 par l'agent de Cursor s'arrête là.
 
-**Ensuite** : relire le report de FIN-01, les corrections de DOC-02 et INS-03 ; QJE-18 (session Claude à ouvrir par le chef) ; QUA-13.
+**BIB-06** : recette MinIO par le chef, toujours en attente (base sur le port 3326).
+
+**Agents** : Codex libre ; agent de Cursor : deux messages en boîte (INS-03 à corriger, puis visa de DOC-02), le chef lui dit « lis ta boîte ».
+
+**Ensuite** : relire les corrections d'INS-03 et le report du visa de DOC-02, porter INS-03 au chef ; QJE-18 (session Claude à ouvrir par le chef) ; QUA-13.
 
 ## État au 30 novembre 2026, 16 h 15 (coordinateur)
 
@@ -132,7 +136,7 @@ Qui travaille sur quoi, module par module. Tenu par le **coordinateur** ([organi
 | VIT | VIT-06b conservation des journaux de la vitrine (Nginx, Traefik), avant le déploiement | Codex | — | #221 (le code de VIT-06) **fusionnée le 21 nov.** ; VIT-06b attend `N` (VIT-12) et le relevé Traefik du VPS par le chef ; le déploiement, le jour où les douze conditions sont réunies | 21 nov. | [vit-06-mise-en-ligne](missions/vit-06-mise-en-ligne.md) |
 | VIT | VIT-15 une page par module, avec le bloc « selon votre équipement » (condition 10) | Codex, après MKT-09 (trame) et VIT-09c (plan) | `feat/vit-15-pages-modules` (à créer) | fiche écrite ; ajouts de l'expertise (C5, PDF imprimé) | 22 nov. : VIT-11 fusionnée, débloquée | [vit-15-pages-modules](missions/vit-15-pages-modules.md) |
 | VIT | VIT-16 page Contact complète et page À propos (conditions 10 et 11) | session Claude de VIT-12 | `feat/vit-16-contact-a-propos` (`b6eaae02`, poussée) | plan écrit, « validé avec corrections » : **les corrections et `RÉSEAU` n'ont pas été reçus** ; D1 (une adresse, réponse sous deux jours ouvrés) ; le code après la fusion de VIT-12 | 21 nov. : en attente du chef | [vit-16-contact-a-propos](missions/vit-16-contact-a-propos.md) |
-| RHP, DOC, INS, FIN | conception de l'étape 3, un plan à la fois (**hors chantier, conception seule**, accord du chef du 30 nov.) ; suite accordée : DOC-02 puis INS-03 | agent de Cursor (éditeur) | #313 RHP-01, #314 DOC-01 (visa `adb2cd00`), #315 INS-01 (visa `37dd780a`), #316 FIN-01 ; `feat/doc-02-diplomes` (`175707e9`, non poussée) ; puis `feat/ins-03-accreditation` | **RHP-01, DOC-01, INS-01 visés** (0093, 0094, 0095 ; visas reportés, à pousser) ; **FIN-01 visé par le chef le 30 nov. vers 16 h 40** (seize réponses, toutes les propositions ; code après VEN-02 ; report du visa en boîte) ; **DOC-02 relu, à corriger** (cinq points) puis INS-03 ; aucun code | 30 nov. 16 h 45 | [conception-etape-3](missions/conception-etape-3.md) |
+| RHP, DOC, INS, FIN | conception de l'étape 3, un plan à la fois (**hors chantier, conception seule**, accord du chef du 30 nov.) ; dernière : INS-03 | agent de Cursor (éditeur) | #313, #314, #315 fusionnées ; #316 FIN-01 (visa reporté `92e069ea`, à pousser) ; `feat/doc-02-diplomes` (`4c0ffb3a`) ; `feat/ins-03-accreditation` (`1c9ba71b`) ; aucune poussée | **RHP-01, DOC-01, INS-01, FIN-01 et DOC-02 visés** (0093 à 0096 ; FIN sans numéro, code après VEN-02) ; report du visa de DOC-02 en boîte ; **INS-03 relu, à corriger** (quatre points), puis visa du chef ; aucun code | 30 nov. 18 h 25 | [conception-etape-3](missions/conception-etape-3.md) |
 | VIT | VIT-26b et VIT-26c : personnages modelés dans Blender (six, validés par le chef), squelettes, poses et expressions | Codex sans éditeur ; famille complète par une session Claude du chef (VIT-26c) | `etude/vit-26b-blender` (`e200b36a`) et `etude/vit-26b-famille` (`5173f5c4`), contenus dans `feat/vit-26-personnages-site` | atelier `.blend` et GLB dans `..\travaux-planner\atelier-personnages\` (hors du dépôt) ; les branches d'étude n'ont pas à être poussées seules | 30 nov. 16 h 10 | [vit-26-personnages](missions/vit-26-personnages.md) |
 | JEU | QJE-17 séparer les quiz et les jeux pédagogiques partout (site, application, offre, plan) | session Claude `plan-b-projet-pacte-0a` | `etude/qje-17-separer-quiz-jeux` (plan, `f85dd067`, visa `23ca5163`) ; `doc/qje-17a-modules` (17a, `ee9a26e5`, fiche `92e1b335`) | **plan validé par le chef le 27 nov.** (onze réponses ; description des jeux sans nombre ; questions 12 à 15 tranchées par le coordinateur) ; **17a faite** (modules QUI, JEU, IAG ; README ; étude 15 ; VEN) ; 17b (logos, Codex) après VIT-24 ; 17c (site) après VIT-24 et la part du site de QJE-15 ; 17d à 17g ensuite | 27 nov. : plan validé, 17a faite, à pousser | [qje-17-separer-quiz-jeux](missions/qje-17-separer-quiz-jeux.md) |
 | JEU | QJE-18 l'atelier des jeux : nouveaux jeux par matière, conçus un à un (étude et catalogue d'abord) | **session Claude neuve**, à ouvrir par le chef (Fable 5.2, sinon Opus 5.5) ; **images : Codex**, sur demande, jeu par jeu | `etude/qje-18-atelier-jeux` (à créer), puis une branche par jeu | **étude commitée** (`etude/qje-18-atelier-jeux`, `bc44598e`, fiche `491fb554`) : onze jeux, trois pour commencer ; questions 6 à 8 tranchées par le coordinateur, 1 à 5 et 9 à 12 au chef | 28 nov. : étude au chef | [qje-18-atelier-jeux](missions/qje-18-atelier-jeux.md) |
@@ -187,7 +191,8 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0093 | RHP-01 : relevés mensuels des vacataires (`ReleveVacataire`, `LigneReleveVacataire`) ; réservée par le coordinateur le 30 nov. au visa du chef ; code à l'ouverture du chantier RHP | réservée |
 | 0094 | DOC-01 : modèles de documents, documents délivrés (contenu figé, sceau HMAC), demandes ; réservée par le coordinateur le 30 nov. au visa du chef ; code à l'ouverture du chantier DOC | réservée |
 | 0095 | INS-01, lot a : sessions de candidature, candidatures, pièces attendues et pièces ; réservée par le coordinateur le 30 nov. au visa du chef (les lots b et c demanderont un numéro s'il le faut) ; code à l'ouverture du chantier INS | réservée |
-| 0096 et plus | libres | — |
+| 0096 | DOC-02 : statut `revoque`, type `diplome`, colonnes d'archive, `ModeleDocument.champs_publics` ; réservée par le coordinateur le 30 nov. au visa du chef ; code après DOC-01, à l'ouverture du chantier DOC | réservée |
+| 0097 et plus | libres (0097 proposée pour INS-03, à réserver à son visa) | — |
 
 ## Fonctions
 
