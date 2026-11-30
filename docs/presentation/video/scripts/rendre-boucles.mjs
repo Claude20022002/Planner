@@ -70,6 +70,6 @@ for (const langue of langues) {
   }
 }
 writeFileSync(join(resolve(sortie), 'poids.json'), JSON.stringify(poids, null, 2) + '\n');
-if (Object.values(poids).some(({ mp4, webp }) => mp4 > 80_000 || webp > 16_000)) {
+if (Object.values(poids).some(({ mp4, webp }) => mp4 > 80_000 || webp > 11_000)) {
   process.exitCode = 1;
 }

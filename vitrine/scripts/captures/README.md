@@ -15,7 +15,7 @@ python docs/presentation/video/scripts/rendre-guide.py "$env:TEMP/planner-captur
 
 Le script de capture et le script Remotion acceptent le chemin d’un Chrome installé en troisième argument. Python et Pillow sont nécessaires pour les images d’attente et du guide. Le rendu emploie la version de FFmpeg fournie avec Remotion.
 
-Les dossiers `fr/` et `en/` contiennent les PNG et leurs positions de cadrage. Remotion rend quatre séquences dans chaque langue, avec un MP4 muet et une image fixe WebP par séquence. `poids.json` indique les octets transférés par fichier. Les limites sont 80 Ko par MP4, 16 Ko par image d’attente pour ce lot et 10 Ko par image du guide. Les sorties restent dans le dossier indiqué jusqu’au visa des captures et du rendu.
+Les dossiers `fr/` et `en/` contiennent les PNG et leurs positions de cadrage. Remotion rend quatre séquences dans chaque langue, avec un MP4 muet et une image fixe WebP par séquence. `poids.json` indique les octets transférés par fichier. Les limites sont 80 Ko par MP4, 11 000 octets par image d’attente pour ce lot et 7 500 octets par image du guide. Les sorties restent dans le dossier indiqué jusqu’au visa des captures et du rendu.
 
 Relancer le script Remotion avec `--images-seules` pour refaire les images d’attente à partir de MP4 déjà présents dans le dossier de sortie.
 

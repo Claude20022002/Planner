@@ -3,6 +3,7 @@
 // (approche, puis son mot et, hors « court », son texte). Montrée sous le seuil où TableauComparatif
 // se cache : un seul des deux est affiché, donc lu par les lecteurs d'écran.
 import { traductions } from '../../i18n/index.js';
+import Personnage from '../personnages/Personnage.astro';
 
 interface Props {
   langue: string;
@@ -17,11 +18,15 @@ const approches: string[] = t('approches');
 const Balise = `h${niveau}`;
 ---
 <ul class:list={['cartes', court ? 'court' : 'long']} aria-label={t('accueil.texte')}>
-  {lignes.map((cle) => {
+  {lignes.map((cle, index) => {
     const cases: { mot: string; texte: string }[] = t(`lignes.${cle}.cases`);
+    const avecPersonnage = !court && index === 0;
     return (
       <li class="carte">
-        <Balise class="critere">{t(`lignes.${cle}.critere`)}</Balise>
+        <Balise class:list={['critere', { 'avec-personnage': avecPersonnage }]}>
+          {t(`lignes.${cle}.critere`)}
+          {avecPersonnage && <Personnage pose="administration-montrer" />}
+        </Balise>
         <dl>
           {cases.map((c, i) => (
             <div class:list={['case', { planner: i === 0 }]}>
@@ -42,6 +47,8 @@ const Balise = `h${niveau}`;
   .cartes { display: grid; gap: var(--espace-3); inline-size: 100%; margin: 0; padding: 0; list-style: none; text-align: start; }
   .carte { display: grid; gap: var(--espace-2); padding: var(--espace-3); border: 1px solid var(--gris-trait); border-radius: var(--rayon); background: var(--blanc); }
   .critere { font-size: 1.1875rem; font-weight: 650; line-height: 1.25; color: var(--encre); }
+  .avec-personnage { --hauteur-personnage: 6rem; position: relative; min-block-size: 4.8rem; padding-inline-end: 7rem; align-content: center; }
+  .avec-personnage :global(.personnage) { inset-inline-end: 0.9rem; inset-block-end: -0.1rem; }
   dl { display: grid; gap: 0.25rem; margin: 0; }
   .case { display: grid; gap: 0.25rem; padding: 0.625rem 0.75rem; border-radius: var(--rayon-petit); }
   .court .case { grid-template-columns: 1fr auto; align-items: baseline; gap: var(--espace-2); }
@@ -54,6 +61,10 @@ const Balise = `h${niveau}`;
   .planner .mot { color: var(--bleu-nuit); }
   .texte { display: block; margin-block-start: 0.25rem; font-size: 0.9375rem; line-height: 1.45; color: var(--gris-texte); text-wrap: pretty; }
 
+  @media (max-width: 47.99rem) {
+    .avec-personnage { --hauteur-personnage: 4.7rem; padding-inline-end: 4.1rem; }
+    .avec-personnage :global(.personnage) { inset-inline-end: -0.05rem; }
+  }
   @media (min-width: 48rem) {
     .court { display: none; }
   }
