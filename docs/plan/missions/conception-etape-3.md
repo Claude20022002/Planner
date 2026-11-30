@@ -75,3 +75,14 @@ Quand le plan est commité, dépose ton rapport dans ta boîte (sortie) : le coo
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-11-30 | mission écrite, déposée dans la boîte de l'agent de Cursor | — |
+
+## Suite accordée par le chef le 30 novembre (15 h 15)
+
+Les quatre premiers plans sont écrits : RHP-01, DOC-01 et INS-01 visés (migrations 0093, 0094, 0095), FIN-01 prêt (questions au chef à une prochaine séance). **Suite, même règles (conception seule, un plan à la fois, relecture du coordinateur avant le suivant) :**
+
+| Ordre | Fonction | Branche | Plan |
+|---|---|---|---|
+| 5 | **DOC-02** diplômes vérifiables : page publique (ce que l'école autorise), archivage, révocation (M ; dépend de DOC-01 et de VSC-04) | `feat/doc-02-diplomes` | `docs/conception/documents/doc-02-diplomes.md` |
+| 6 | **INS-03** état d'accréditation de chaque filière, affiché au candidat (S ; dépend d'INS-01) | `feat/ins-03-accreditation` | `docs/conception/admissions/ins-03-accreditation.md` |
+
+DOC-02 part des choix visés de DOC-01 (sceau HMAC, page publique minimale, contenu figé, nom figé après anonymisation) et pose la question de sa dépendance à VSC-04 (notes du scolaire). INS-03 part d'INS-01 visé. Aucun pays, ministère ni libellé d'accréditation officiel en dur.
