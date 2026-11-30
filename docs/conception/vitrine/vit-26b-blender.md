@@ -112,3 +112,19 @@ Poids en octets transférés, avec le vérificateur officiel EP-19 et le gzip de
 1. Validez-vous le carré rallongé avec le casque ? Proposition de conserver la longueur jusqu’à la mâchoire montrée dans `retouche-administration.png`.
 2. Quels placements retenir ? Proposition d’essayer l’élève en accueil B, la vacataire en Emploi du temps B et la direction en Comparer A. Les variantes A/B restent disponibles pour comparer à taille réelle.
 3. Quel mouvement doit entrer dans le futur lot vitrine ? Proposition de choisir après le visa des placements un geste court au défilement, avec les personnages immobiles quand le mouvement réduit est demandé. Les poses Blender restent également disponibles pour les vidéos.
+
+## Intégration retenue
+
+Le 30 novembre, le chef a validé le carré de l’administration allongé jusqu’à la mâchoire et les variantes Accueil B, Emploi du temps A et Comparer B. La mission d’intégration part de `e200b36a`, sur `feat/vit-26-personnages-site`.
+
+| Page | Placement validé, en français et en anglais |
+|---|---|
+| Accueil B | L’élève s’assoit sur le bord supérieur droit de la carte du comparatif. Sous 48 rem, le bord laisse de la place au-dessus des onglets. |
+| Emploi du temps A | Dans la section Calcul, l’enseignant pointe l’alerte « Séance non placée » au pied de l’illustration du planning. |
+| Comparer B | L’administration se tient à gauche de la colonne Planner, dans l’en-tête du critère. Sous 64 rem, elle rejoint le titre de la première carte. |
+
+Les trois poses de l’atelier sont recadrées en WebP transparents. Les images décoratives portent un texte de remplacement vide et des dimensions explicites. Les réserves de mise en page reprennent les maquettes et s’appliquent dès le rendu statique. Le comparatif reste disponible sans JavaScript.
+
+Le premier geste est une légère inclinaison de la pose fixe pendant 440 ms. Il se joue une seule fois, quand un quart du personnage entre à l’écran, puis la pose validée reste immobile. Le CSS et l’observation respectent `prefers-reduced-motion`. Le passage de la carte mobile au tableau de Comparer ne relance pas le geste. Aucune dépendance ni autre image à charger pour l’animation.
+
+Les contrôles portent sur les deux langues, les rendus statiques, le déclenchement unique, la pose immobile en mouvement réduit, axe-core à 390 et 1 440 px, le seuil EP-19 et la neutralité. Les captures avant et après sont déposées avec le rapport.
