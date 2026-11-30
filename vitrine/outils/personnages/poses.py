@@ -42,11 +42,11 @@ def reinitialiser(rig):
     bpy.context.view_layer.update()
 
 
-def appliquer(rig, cle, taille):
+def appliquer(rig, cle, taille, geste=None):
     reinitialiser(rig)
     if cle is None:
         return
-    _, bras, avant_bras, main, tete = POSES[cle]
+    _, bras, avant_bras, main, tete = POSES[geste or cle]
     os = rig.pose.bones
     libre = rig["Main libre"]
     signe = -1 if libre == "G" else 1
@@ -73,29 +73,45 @@ def appliquer(rig, cle, taille):
     bpy.context.view_layer.update()
 
 
-def enregistrer(rig, taille):
+def quaternions(rig):
+    for os in rig.pose.bones:
+        if os.rotation_mode == "XYZ":
+            rotation = os.rotation_euler.to_quaternion()
+            os.rotation_mode = "QUATERNION"
+            os.rotation_quaternion = rotation
+
+
+def archiver(animation, action):
+    slot = animation.action_slot
+    animation.action = None
+    piste = animation.nla_tracks.new()
+    piste.name = action.name
+    clip = piste.strips.new(action.name, 1, action)
+    clip.action_slot = slot
+    piste.mute = True
+
+
+def enregistrer(rig, expressions, taille):
     """Stocke six actions indépendantes et retourne la figurine à sa pose de repos."""
     animation = rig.animation_data_create()
+    visage = expressions.animation_data_create()
     for cle, (titre, *_) in POSES.items():
         appliquer(rig, cle, taille)
+        quaternions(rig)
         action = bpy.data.actions.new(titre)
         action.use_fake_user = True
         animation.action = action
         for os in rig.pose.bones:
-            canal = "rotation_euler" if os.rotation_mode == "XYZ" else "rotation_quaternion"
-            # Les actions partagent toutes un rig en quaternions.
-            if canal == "rotation_euler":
-                rotation = os.rotation_euler.to_quaternion()
-                os.rotation_mode = "QUATERNION"
-                os.rotation_quaternion = rotation
             for propriete in ("location", "rotation_quaternion", "scale"):
                 os.keyframe_insert(data_path=propriete, frame=1, group=os.name)
                 os.keyframe_insert(data_path=propriete, frame=2, group=os.name)
-        slot = animation.action_slot
-        animation.action = None
-        piste = animation.nla_tracks.new()
-        piste.name = titre
-        clip = piste.strips.new(titre, 1, action)
-        clip.action_slot = slot
-        piste.mute = True
+        if cle == "reflechir":
+            visage.action = action
+            concentration = expressions.key_blocks["Concentré"]
+            concentration.value = 1
+            concentration.keyframe_insert(data_path="value", frame=1)
+            concentration.keyframe_insert(data_path="value", frame=2)
+            archiver(visage, action)
+            concentration.value = 0
+        archiver(animation, action)
     reinitialiser(rig)

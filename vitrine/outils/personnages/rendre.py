@@ -15,6 +15,8 @@ from corps import tenue, visage  # noqa: E402
 from formes import matiere, mettre_a_l_echelle  # noqa: E402
 from roles import ROLES  # noqa: E402
 from atelier import construire_personnage, exporter  # noqa: E402
+from expressions import EXPRESSIONS, regler  # noqa: E402
+from gestes import GESTES, echantillonner  # noqa: E402
 from poses import POSES, appliquer  # noqa: E402
 
 
@@ -87,27 +89,49 @@ def portrait(scene, fichier, vue, pose=None):
     return {"secondes": round(perf_counter() - depart, 2), "octets_png": fichier.stat().st_size}
 
 
-def produire(nom, dossier, sources, poses, vues):
+def portraits_expressifs(scene, dossier, nom, expressions, taille):
+    scene.render.resolution_x = scene.render.resolution_y = 280
+    scene.camera.data.ortho_scale = 2.1 * taille
+    scene.camera.location = (1.45, -11.65, 5.72 * taille)
+    orienter(scene.camera, (0, -.05, 5.73 * taille))
+    for cle in EXPRESSIONS:
+        regler(expressions, **{cle: 1})
+        scene.render.filepath = str(dossier / f"{nom}-expression-{cle}.png")
+        bpy.ops.render.render(write_still=True)
+
+
+def produire(nom, dossier, sources, poses, vues, expressions=False, gestes=False):
     scene = preparer_scene()
     role = ROLES[nom]
     mats = palette(role)
     taille = role.get("stature", 1)
-    if sources or poses:
-        rig = construire_personnage(role, mats)
+    if sources or poses or expressions or gestes:
+        rig, visage_animable = construire_personnage(role, mats)
         appliquer(rig, None, taille)
         portrait_camera = scene.camera
         portrait_camera.location = VUES["trois-quarts"]
         orienter(portrait_camera, (-.10, -.025, 3.33))
         if sources:
-            exporter(rig, nom, sources, taille)
+            exporter(rig, visage_animable, nom, sources, taille)
+        if gestes and nom in GESTES:
+            for image in echantillonner(rig, visage_animable, nom, taille):
+                portrait(scene, dossier / f"{nom}-geste-{image}.png", "trois-quarts", GESTES[nom][0])
+            appliquer(rig, None, taille)
+            regler(visage_animable)
+        if expressions:
+            portraits_expressifs(scene, dossier, nom, visage_animable, taille)
         if not poses:
             return
+        if expressions:
+            scene.render.resolution_x = scene.render.resolution_y = 512
+            scene.camera.data.ortho_scale = 7.37
     else:
         habiller(role, mats)
     mesures = {}
     for pose in poses or (None,):
         if pose:
             appliquer(rig, pose, taille)
+            regler(visage_animable, concentre=float(pose == "reflechir"))
         for vue in vues:
             cle = f"{pose}-{vue}" if pose else vue
             mesures[cle] = portrait(scene, dossier / f"{nom}-{cle}.png", vue, pose)
@@ -122,6 +146,8 @@ if __name__ == "__main__":
     arguments.add_argument("--sources", type=Path, help="Répertoire des fichiers Blender et GLB.")
     arguments.add_argument("--pose", choices=(*POSES, "toutes"), action="append")
     arguments.add_argument("--vue", choices=VUES, action="append")
+    arguments.add_argument("--expressions", action="store_true", help="Rendre les cinq expressions en gros plan.")
+    arguments.add_argument("--gestes-site", action="store_true", help="Rendre les images des trois gestes de la vitrine.")
     options = arguments.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
     destination = options.dossier.resolve()
     destination.mkdir(parents=True, exist_ok=True)
@@ -132,4 +158,4 @@ if __name__ == "__main__":
     poses = tuple(POSES) if "toutes" in (options.pose or ()) else options.pose
     vues = options.vue or (("trois-quarts",) if poses else tuple(VUES))
     for personnage in choix:
-        produire(personnage, destination, sources, poses, vues)
+        produire(personnage, destination, sources, poses, vues, options.expressions, options.gestes_site)

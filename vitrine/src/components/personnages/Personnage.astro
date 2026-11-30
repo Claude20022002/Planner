@@ -1,8 +1,8 @@
 ---
-// Figurine décorative issue des poses Blender, avec un seul geste à sa première apparition.
+// Figurine décorative. La pose finale précède la planche jouée une seule fois à l’écran.
 const poses = {
   'eleve-assis': [112, 244],
-  'enseignant-montrer': [123, 296],
+  'enseignant-montrer': [124, 296],
   'administration-montrer': [78, 192],
 };
 
@@ -13,8 +13,10 @@ interface Props {
 const { pose } = Astro.props;
 const [largeur, hauteur] = poses[pose];
 ---
-<img class="personnage" data-personnage={pose} src={`/personnages/${pose}.webp`}
-  width={largeur} height={hauteur} alt="" loading="lazy" decoding="async" />
+<span class="personnage" data-personnage={pose} data-planche={`/personnages/${pose}-geste.webp`} aria-hidden="true">
+  <img class="pose-finale" src={`/personnages/${pose}.webp`}
+    width={largeur} height={hauteur} alt="" loading="lazy" decoding="async" />
+</span>
 
 <style>
   .personnage {
@@ -25,17 +27,37 @@ const [largeur, hauteur] = poses[pose];
     max-inline-size: none;
     block-size: var(--hauteur-personnage);
     margin: 0;
+    overflow: hidden;
     pointer-events: none;
     filter: drop-shadow(0 5px 7px rgb(26 42 108 / 0.17));
-    transform-origin: center bottom;
+  }
+
+  .pose-finale {
+    display: block;
+    block-size: 100%;
+    inline-size: auto;
+    max-inline-size: none;
+  }
+
+  .personnage :global(.planche-personnage) {
+    display: none;
+    position: absolute;
+    inset: 0 auto auto 0;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: auto;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .personnage[data-geste] { animation: geste-personnage 440ms ease-in-out; }
+    .personnage[data-geste] .pose-finale { visibility: hidden; }
+    .personnage[data-geste] :global(.planche-personnage) {
+      display: block;
+      animation: geste-personnage 640ms steps(7, end) forwards;
+    }
   }
 
   @keyframes geste-personnage {
-    50% { rotate: 4deg; }
+    to { transform: translateY(-87.5%); }
   }
 </style>
 
@@ -43,28 +65,55 @@ const [largeur, hauteur] = poses[pose];
   const reduit = matchMedia('(prefers-reduced-motion: reduce)');
   if ('IntersectionObserver' in window) {
     const joues = new Set<string>();
-    const figures = document.querySelectorAll<HTMLImageElement>('[data-personnage]');
-    const terminer = ({ currentTarget }: Event) => {
-      delete (currentTarget as HTMLImageElement).dataset.geste;
-    };
+    const visibles = new WeakSet<HTMLElement>();
+    const planches = new Map<string, Promise<HTMLImageElement | null>>();
+
+    function charger(url: string) {
+      let chargement = planches.get(url);
+      if (!chargement) {
+        const planche = new Image();
+        planche.className = 'planche-personnage';
+        planche.alt = '';
+        planche.src = url;
+        chargement = planche.decode().then(() => planche, () => null);
+        planches.set(url, chargement);
+      }
+      return chargement;
+    }
+
+    async function jouer(figure: HTMLElement) {
+      const { personnage, planche: url } = figure.dataset;
+      if (!personnage || !url || reduit.matches || joues.has(personnage)) return;
+      const planche = await charger(url);
+      if (!planche || reduit.matches || joues.has(personnage) || !visibles.has(figure) || !figure.offsetHeight) return;
+      joues.add(personnage);
+      const terminer = () => {
+        delete figure.dataset.geste;
+        planche.remove();
+        planches.delete(url);
+      };
+      planche.addEventListener('animationend', terminer, { once: true });
+      planche.addEventListener('animationcancel', terminer, { once: true });
+      figure.append(planche);
+      figure.dataset.geste = '';
+    }
+
     const observateur = new IntersectionObserver((entrees) => {
       for (const { target, intersectionRatio } of entrees) {
-        if (intersectionRatio < 0.25) continue;
-        const figure = target as HTMLImageElement;
-        const pose = figure.dataset.personnage!;
-        // Comparer a deux emplacements selon la largeur, mais un seul geste par pose.
-        observateur.unobserve(figure);
-        if (joues.has(pose)) continue;
-        joues.add(pose);
-        if (!reduit.matches) figure.dataset.geste = '';
+        const figure = target as HTMLElement;
+        if (intersectionRatio >= 0.25) {
+          visibles.add(figure);
+          void jouer(figure);
+        } else {
+          visibles.delete(figure);
+        }
       }
     }, { threshold: 0.25 });
-    for (const figure of figures) {
-      figure.addEventListener('animationend', terminer);
-      figure.addEventListener('animationcancel', terminer);
-      // Une image chargée à la demande peut encore être en transit à l’entrée à l’écran.
-      if (figure.naturalWidth) observateur.observe(figure);
-      else figure.addEventListener('load', () => observateur.observe(figure), { once: true });
+
+    for (const figure of document.querySelectorAll<HTMLElement>('[data-personnage]')) {
+      const pose = figure.querySelector('img')!;
+      if (pose.naturalWidth) observateur.observe(figure);
+      else pose.addEventListener('load', () => observateur.observe(figure), { once: true });
     }
   }
 </script>

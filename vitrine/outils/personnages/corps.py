@@ -39,21 +39,23 @@ def coiffure(materiau, role):
         boucle.rotation_euler.z = azimut if role["raie"] is None else role["raie"]
 
 
-def visage(m, role):
+def visage(m, role, animable=False):
     ovale("Cou", (0, .015, 4.99), (.245, .233, .395), m["peau"])
     ovale("Tête", (0, -.045, 5.70), (.586, .559, .755), m["peau"])
     for cote in (-1, 1):
         if role.get("oreilles", True):
             ovale("Oreille", (cote * .558, -.018, 5.62), (.143, .102, .184), m["peau"])
             ovale("Creux de l’oreille", (cote * .603, -.106, 5.62), (.041, .018, .079), m["levres"])
-        oeil = ovale("Œil", (cote * .209, -.570, 5.755), (.061, .027, .083), m["encre"])
-        oeil.rotation_euler.z = cote * .32
-        ovale("Reflet", (cote * .209 - .016, -.595, 5.788), (.014, .009, .014), m["ivoire"])
-        trait("Sourcil", [(cote * x, y, z) for x, y, z in
-              ((.127, -.555, 5.914), (.206, -.542, 5.944), (.280, -.515, 5.914))], .022, m["cheveux"])
+        if not animable:
+            oeil = ovale("Œil", (cote * .209, -.570, 5.755), (.061, .027, .083), m["encre"])
+            oeil.rotation_euler.z = cote * .32
+            ovale("Reflet", (cote * .209 - .016, -.595, 5.788), (.014, .009, .014), m["ivoire"])
+            trait("Sourcil", [(cote * x, y, z) for x, y, z in
+                  ((.127, -.555, 5.914), (.206, -.542, 5.944), (.280, -.515, 5.914))], .022, m["cheveux"])
     ovale("Nez", (0, -.608, 5.594), (.094, .105, .093), m["peau"])
-    trait("Sourire", [(-.18, -.541, 5.487), (-.119, -.554, 5.420), (0, -.568, 5.394),
-                     (.119, -.554, 5.420), (.18, -.541, 5.487)], .021, m["levres"])
+    if not animable:
+        trait("Sourire", [(-.18, -.541, 5.487), (-.119, -.554, 5.420), (0, -.568, 5.394),
+                         (.119, -.554, 5.420), (.18, -.541, 5.487)], .021, m["levres"])
     coiffure(m["cheveux"], role)
 
 

@@ -5,6 +5,7 @@ from mathutils import Vector
 from accessoires import ACCESSOIRES
 from armature import ATTACHES, construire, lier_corps, rigide
 from corps import tenue, visage
+from expressions import construire as construire_expressions, regler
 from formes import bloc, mettre_a_l_echelle, ovale
 from poses import appliquer, enregistrer
 
@@ -14,7 +15,8 @@ def elements():
 
 
 def construire_personnage(role, mats):
-    visage(mats, role)
+    visage(mats, role, animable=True)
+    expressions = construire_expressions(mats)
     tete = elements()
     avant = tenue(mats, role)
     corps = [objet for objet in elements() if objet not in tete]
@@ -31,7 +33,7 @@ def construire_personnage(role, mats):
         for objet in objets:
             rigide(objet, rig, ATTACHES[nom])
     ajouter_gestes(rig, mats, taille)
-    return rig
+    return rig, expressions.data.shape_keys
 
 
 def ajouter_gestes(rig, mats, taille):
@@ -53,10 +55,11 @@ def ajouter_gestes(rig, mats, taille):
             rigide(objet, rig, "Tablette")
 
 
-def exporter(rig, nom, dossier, taille):
+def exporter(rig, expressions, nom, dossier, taille):
     scene = bpy.context.scene
     scene.frame_end = 48
-    enregistrer(rig, taille)
+    enregistrer(rig, expressions, taille)
+    regler(expressions)
     bpy.ops.object.select_all(action="DESELECT")
     rig.select_set(True)
     bpy.context.view_layer.objects.active = rig
@@ -68,11 +71,20 @@ def exporter(rig, nom, dossier, taille):
     scene.tool_settings.use_keyframe_insert_auto = False
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(dossier / f"{nom}.blend"))
+    # Le GLB doit garder les formes du visage. Cuire les biseaux et le lissage
+    # des autres maillages après la sauvegarde de la source éditable.
+    bpy.ops.object.select_all(action="DESELECT")
     for enfant in rig.children:
+        bpy.context.view_layer.objects.active = enfant
+        for modificateur in list(enfant.modifiers):
+            if modificateur.type != "ARMATURE":
+                bpy.ops.object.modifier_apply(modifier=modificateur.name)
         enfant.select_set(True)
+    rig.select_set(True)
+    bpy.context.view_layer.objects.active = rig
     bpy.ops.export_scene.gltf(
         filepath=str(dossier / f"{nom}.glb"), export_format="GLB", use_selection=True,
-        export_apply=True, export_animation_mode="ACTIONS", export_cameras=False,
-        export_lights=False,
+        export_apply=False, export_animation_mode="ACTIONS", export_cameras=False,
+        export_lights=False, export_morph=True,
     )
     appliquer(rig, None, taille)
