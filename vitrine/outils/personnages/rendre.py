@@ -14,6 +14,8 @@ from accessoires import ACCESSOIRES  # noqa: E402
 from corps import tenue, visage  # noqa: E402
 from formes import matiere, mettre_a_l_echelle  # noqa: E402
 from roles import ROLES  # noqa: E402
+from atelier import construire_personnage, exporter  # noqa: E402
+from poses import POSES, appliquer  # noqa: E402
 
 
 def orienter(objet, cible):
@@ -55,38 +57,79 @@ def preparer_scene():
     return scene
 
 
-def rendre(nom, dossier):
-    scene = preparer_scene()
-    role = ROLES[nom]
+def palette(role):
     mats = {cle: matiere(cle, role[cle]) for cle in (
         "peau", "levres", "cheveux", "haut", "bord", "tissu", "pantalon", "chaussures", "accent")}
     mats.update(encre=matiere("Encre", "231B26", .43), ivoire=matiere("Ivoire", "FAF1DA"))
     mats.update({cle: matiere(cle, teinte) for cle, teinte in role.get("teintes", {}).items()})
+    return mats
+
+
+def habiller(role, mats):
     visage(mats, role)
     avant = tenue(mats, role)
     for accessoire in role["accessoires"]:
         ACCESSOIRES[accessoire](mats, role, avant)
     if role.get("stature", 1) != 1:
         mettre_a_l_echelle(role["stature"])
+
+VUES = {"face": (-.10, -13, 3.95), "trois-quarts": (7.28, -11.65, 4.11)}
+
+
+def portrait(scene, fichier, vue, pose=None):
+    x, y, z = VUES[vue]
+    decalage = -.64 if pose == "assis" else 0
+    scene.camera.location = (x, y, z + decalage)
+    orienter(scene.camera, (-.10, -.025, 3.33 + decalage))
+    scene.render.filepath = str(fichier)
+    depart = perf_counter()
+    bpy.ops.render.render(write_still=True)
+    return {"secondes": round(perf_counter() - depart, 2), "octets_png": fichier.stat().st_size}
+
+
+def produire(nom, dossier, sources, poses, vues):
+    scene = preparer_scene()
+    role = ROLES[nom]
+    mats = palette(role)
+    taille = role.get("stature", 1)
+    if sources or poses:
+        rig = construire_personnage(role, mats)
+        appliquer(rig, None, taille)
+        portrait_camera = scene.camera
+        portrait_camera.location = VUES["trois-quarts"]
+        orienter(portrait_camera, (-.10, -.025, 3.33))
+        if sources:
+            exporter(rig, nom, sources, taille)
+        if not poses:
+            return
+    else:
+        habiller(role, mats)
     mesures = {}
-    for vue, position in (("face", (-.10, -13, 3.95)), ("trois-quarts", (7.28, -11.65, 4.11))):
-        scene.camera.location = position
-        orienter(scene.camera, (-.10, -.025, 3.33))
-        fichier = dossier / f"{nom}-{vue}.png"
-        scene.render.filepath = str(fichier)
-        depart = perf_counter()
-        bpy.ops.render.render(write_still=True)
-        mesures[vue] = {"secondes": round(perf_counter() - depart, 2), "octets_png": fichier.stat().st_size}
-    (dossier / f"{nom}-rendus.json").write_text(json.dumps(mesures, indent=2) + "\n", encoding="utf-8")
+    for pose in poses or (None,):
+        if pose:
+            appliquer(rig, pose, taille)
+        for vue in vues:
+            cle = f"{pose}-{vue}" if pose else vue
+            mesures[cle] = portrait(scene, dossier / f"{nom}-{cle}.png", vue, pose)
+    suffixe = "poses" if poses else "rendus"
+    (dossier / f"{nom}-{suffixe}.json").write_text(json.dumps(mesures, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
     arguments = argparse.ArgumentParser(description="Rendre les figurines de Planner.")
     arguments.add_argument("dossier", type=Path)
     arguments.add_argument("--role", choices=(*ROLES, "tous", "famille"), default="enseignant")
+    arguments.add_argument("--sources", type=Path, help="Répertoire des fichiers Blender et GLB.")
+    arguments.add_argument("--pose", choices=(*POSES, "toutes"), action="append")
+    arguments.add_argument("--vue", choices=VUES, action="append")
     options = arguments.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
     destination = options.dossier.resolve()
     destination.mkdir(parents=True, exist_ok=True)
     choix = {"tous": tuple(ROLES), "famille": tuple(ROLES)[2:]}.get(options.role, (options.role,))
+    sources = options.sources.resolve() if options.sources else None
+    if sources:
+        sources.mkdir(parents=True, exist_ok=True)
+    poses = tuple(POSES) if "toutes" in (options.pose or ()) else options.pose
+    vues = options.vue or (("trois-quarts",) if poses else tuple(VUES))
     for personnage in choix:
-        rendre(personnage, destination)
+        produire(personnage, destination, sources, poses, vues)

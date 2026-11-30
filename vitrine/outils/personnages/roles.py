@@ -30,7 +30,7 @@ ROLES = {
         "haut": "D9765F", "bord": "B05644", "tissu": "F4E9DA",
         "pantalon": "3B4254", "chaussures": "6B4436", "accent": "35608C",
         "boucles": 26, "volume": .105, "allongement": 1.6, "raie": .30,
-        "masse": (1.86, .62, .30), "evasement": .03, "oreilles": False,
+        "masse": (2.34, 1.12, .28), "evasement": .04, "oreilles": False,
         "manche": ((-.77, .01, 3.97), (-.80, -.31, 3.53)),
         "devant": "boutons", "semelle": "encre", "carrure": .96, "stature": .97,
         "teintes": {"onglet_a": "DEB565", "onglet_b": "7FA36B", "onglet_c": "836CB0"},
