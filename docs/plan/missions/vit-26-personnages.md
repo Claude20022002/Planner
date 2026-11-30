@@ -105,3 +105,7 @@ Elles remplacent ce qui, plus haut, dit le contraire ([decisions.md](../decision
 | Livrable | un plan court (`docs/conception/vitrine/vit-26b-blender.md`) et un **essai** : un personnage (l'enseignant) produit par un script Python reproductible, rendu en PNG 512 px de face et de trois quarts, poids en WebP, temps de rendu ; si le temps le permet, une variante (élève) qui réutilise le même script avec d'autres paramètres ; **planche au chef** |
 | Périmètre | le plan ; les scripts dans `vitrine/outils/personnages/` (nouveau dossier) ; la fiche de session. Les rendus restent **hors du dépôt**, dans `..\boites\ressources\vit-26\blender\`, jusqu'au visa. Aucun fichier de `vitrine/src` ni de `vitrine/public` |
 | Comparaison | avec les images générées (session de l'éditeur) et le travail du collaborateur du chef : le chef choisit à la fin |
+
+## Choix du chef du 30 novembre, 11 h 55
+
+**Les personnages modelés dans Blender (VIT-26b) sont retenus** pour le site et les vidéos publicitaires. Les images générées et Icons8 sont abandonnés. Sources sur le poste du chef : scripts dans le dépôt, fichiers `.blend` et GLB hors du dépôt (`..\travaux-planner\atelier-personnages\`). **Le placement à côté de l'illustration principale est écarté** : nouvelle planche des personnages intégrés aux vraies pages, deux ou trois propositions par page, avant tout code. Lot en cours chez Codex sans éditeur depuis 11 h 51 : famille complète, squelette, poses, sources, planche d'intégration.
