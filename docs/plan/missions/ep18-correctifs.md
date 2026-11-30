@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | ouverte le 22 nov. ; un plan court par correctif |
+| État | **close le 29 nov.** (dernier correctif, M-1, fusionné : #300) ; ouverte le 22 nov., un plan court par correctif |
 | Agents | session Claude `plan-b-projet-pacte-20` : M-10, puis M-1 ; agent de Cursor (« Auto ») après le code de VIT-13 : M-12, M-11, puis M-9 ; l'agent de QJE-14a : M-2a (répartition du chef, 22 nov.) |
 | Modèle recommandé | M-10 : le plus capable (une date fausse touche tout le produit) ; les autres : un modèle moyen suffit (S, au plan validé) |
 | Attribuée le | 2026-11-22, par le coordinateur ; accord du chef : oui, le 22 nov. (outil de questions : l'ordre du § 9.1 de l'étude et cette répartition) |
@@ -38,3 +38,4 @@ Chaque plan court dit ses fichiers ; le coordinateur vérifie qu'ils ne croisent
 | 22 nov. 17 h | M-1 relue (`097e704c`) : **à corriger** (séance annulée ; date limite et lecture hors délai à l'écran) | à corriger |
 | 22 nov. 17 h 15 | M-1 corrigée (`be800297`) : **prête pour la PR**, après #255 | prête |
 | 26 nov. | M-9 : #272 fusionnée (CI 45735238707 verte, sept contrôles) ; fiche de la dernière étape (`53c80187`) restée en local sur la branche, sans effet | fusionnée |
+| 26 nov. 14 h 25 | M-11 (`4475a053`) relue : test 2/2 refait et qui mord, montants inchangés, fusion sans conflit | **prête pour la PR** |

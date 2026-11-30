@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | ouverte : questions et plan à écrire ; **plan au chef** (taille L, routes nouvelles, journal de sécurité) |
+| État | **close le 29 nov.** : ADM-02a (#281), ADM-02b (#294) et ADM-02c avec MOT-13c (#303) fusionnées |
 | Agent | **à choisir par le chef** ; proposition du coordinateur : une session Claude neuve (voir « Pourquoi cet agent ») |
 | Modèle recommandé | le plus capable disponible (Claude Fable 5.2, sinon Opus 5.5) : fonction L qui touche le serveur du moteur, le site et le journal de sécurité, avec un contrat à arbitrer (Q-04) |
 | Attribuée le | 2026-11-21, par le coordinateur ; accord du chef : ouverture d'ADM et MOT-13c avec ADM-02 (21 nov. au soir) ; agent : en attente |

@@ -65,6 +65,11 @@ const sessionsJeu = {
       ecartee: 'Votre réponse n’a pas été retenue :',
     },
   },
+  robot: {
+    programme: 'Programme de la classe',
+    aide: 'N, E, S, W — ce que la classe propose au tableau. Aucun élève n’est marqué « réussi ».',
+    jouerProgramme: 'Jouer le programme',
+  },
 };
 
 export default sessionsJeu;

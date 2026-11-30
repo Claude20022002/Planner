@@ -1,11 +1,11 @@
+/** Appel ordinaire, liste des attendus et contrôles de la séance. */
 import { FUSEAU_ECOLE as FUSEAU } from "../../config/fuseau.js";
 import crypto from "crypto";
-import { UniqueConstraintError } from "sequelize";
 import { Affectation, AppareilEtudiant, AppelSeance, Appartenir, Cours, Creneau, Enseignement, EnseignementEnseignant, Groupe, Presence, Salle, SignalementPresence, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
-import { groupesANotifier } from "../planning/seances.js";
+import { avecDescendants } from "../planning/groupes.js";
 import { journaliser } from "../journalSecurite.js";
-import { APPAREIL, empreinteAppareil } from "./appareil.js";
+import { avecAppelVerrouille, avancerRevision } from "./transactionAppel.js";
 
 /**
  * Appel par QR code en séance (phase I1). L'enseignant ouvre l'appel le jour de la séance et
@@ -26,21 +26,21 @@ import { APPAREIL, empreinteAppareil } from "./appareil.js";
  */
 
 export const FENETRE_MS = 30 * 1000;
-const CODE = /^(\d{1,10})\.(\d{1,12})\.([A-Za-z0-9_-]{22})$/;
-const STATUTS_FERMABLES = ["planifie", "confirme", "reporte"];
+export const CODE = /^(\d{1,10})\.(\d{1,12})\.([A-Za-z0-9_-]{22})$/;
+export const STATUTS_FERMABLES = ["planifie", "confirme", "reporte"];
 export const VERIFICATION_MAX = 5;
 
 const aujourdhui = (maintenant = new Date()) => maintenant.toLocaleDateString("en-CA", { timeZone: FUSEAU });
-const fenetreDe = (maintenant = new Date()) => Math.floor(maintenant.getTime() / FENETRE_MS);
-const signature = (secret, idSeance, fenetre) => crypto.createHmac("sha256", secret).update(`${idSeance}.${fenetre}`).digest("base64url").slice(0, 22);
-const egal = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
+export const fenetreDe = (maintenant = new Date()) => Math.floor(maintenant.getTime() / FENETRE_MS);
+export const signature = (secret, idSeance, fenetre) => crypto.createHmac("sha256", secret).update(`${idSeance}.${fenetre}`).digest("base64url").slice(0, 22);
 const nomComplet = (u) => (u ? `${u.prenom} ${u.nom}` : null);
 export const adresseDuCode = (code) => `${(process.env.FRONTEND_URL || "").replace(/\/$/, "")}/presence?c=${encodeURIComponent(code)}`;
 
-const seanceOuErreur = async (id) => {
+export const seanceOuErreur = async (id, transaction) => {
     const n = Number(id);
     const seance = Number.isInteger(n) && n > 0
         ? await Affectation.findByPk(n, {
+              transaction,
               include: [
                   { model: Cours, as: "cours", attributes: ["nom_cours"] },
                   { model: Creneau, as: "creneau", attributes: ["heure_debut", "heure_fin"] },
@@ -68,19 +68,19 @@ const peutFaireAppel = (user, seance) =>
     (user.role === "enseignant" &&
         (seance.id_user_enseignant === user.id_user || (seance.enseignement?.services ?? []).some((s) => s.id_user === user.id_user && s.role === "co_enseignant" && s.statut_service !== "refuse")));
 
-export const seanceDeLEnseignant = async (user, id) => {
-    const seance = await seanceOuErreur(id);
+export const seanceDeLEnseignant = async (user, id, transaction) => {
+    const seance = await seanceOuErreur(id, transaction);
     if (!peutFaireAppel(user, seance)) throw new ErreurMetier("Réservé aux enseignants de la séance", 403);
     return seance;
 };
 
 /** Étudiants attendus : ceux des groupes de la séance (et des enseignements mutualisés) et de leurs sous-groupes. */
-export const etudiantsAttendus = async (seance) => {
+export const etudiantsAttendus = async (seance, transaction) => {
     const racines = [seance.id_groupe, ...(seance.enseignement?.groupes ?? []).map((g) => g.id_groupe)].filter(Boolean);
-    const groupes = await groupesANotifier([...new Set(racines)]);
+    const groupes = await avecDescendants([...new Set(racines)], transaction);
     if (!groupes.length) return [];
-    const ids = [...new Set((await Appartenir.findAll({ where: { id_groupe: groupes }, attributes: ["id_user_etudiant"] })).map((a) => a.id_user_etudiant))];
-    return ids.length ? Users.findAll({ where: { id_user: ids, actif: true, role: "etudiant" }, attributes: ["id_user", "nom", "prenom"], order: [["nom", "ASC"], ["prenom", "ASC"]] }) : [];
+    const ids = [...new Set((await Appartenir.findAll({ where: { id_groupe: groupes }, attributes: ["id_user_etudiant"], transaction })).map((a) => a.id_user_etudiant))];
+    return ids.length ? Users.findAll({ where: { id_user: ids, actif: true, role: "etudiant" }, attributes: ["id_user", "nom", "prenom"], order: [["nom", "ASC"], ["prenom", "ASC"]], transaction }) : [];
 };
 
 const codeCourant = (appel, maintenant = new Date()) => {
@@ -91,7 +91,7 @@ const codeCourant = (appel, maintenant = new Date()) => {
     };
 };
 
-const resume = (seance) => ({
+export const resume = (seance) => ({
     id: seance.id_affectation,
     cours: seance.cours?.nom_cours ?? "Séance",
     date: String(seance.date_seance).slice(0, 10),
@@ -104,16 +104,18 @@ const resume = (seance) => ({
 // ── Enseignant ───────────────────────────────────────────────────────────
 
 /** Ouvrir (ou rouvrir) l'appel, le jour de la séance seulement. */
-export const ouvrirAppel = async (user, id, maintenant = new Date()) => {
-    const seance = await seanceDeLEnseignant(user, id);
+export const ouvrirAppel = (user, id, maintenant = new Date()) => avecAppelVerrouille(id, async (transaction) => {
+    const seance = await seanceDeLEnseignant(user, id, transaction);
     if (seance.statut === "annule") throw new ErreurMetier("Séance annulée", 409);
     if (String(seance.date_seance).slice(0, 10) !== aujourdhui(maintenant)) throw new ErreurMetier("L'appel se fait le jour de la séance", 409);
-    const existant = await AppelSeance.findByPk(seance.id_affectation);
+    const existant = await AppelSeance.findByPk(seance.id_affectation, { transaction });
+    const change = !existant || Boolean(existant.ferme_le);
     const appel = existant
-        ? await existant.update({ ferme_le: null })
-        : await AppelSeance.create({ id_affectation: seance.id_affectation, secret: crypto.randomBytes(32).toString("base64url"), ouvert_le: maintenant, id_user_ouverture: user.id_user });
+        ? await existant.update({ ferme_le: null }, { transaction })
+        : await AppelSeance.create({ id_affectation: seance.id_affectation, secret: crypto.randomBytes(32).toString("base64url"), ouvert_le: maintenant, id_user_ouverture: user.id_user }, { transaction });
+    if (change) await avancerRevision(seance.id_affectation, transaction);
     return { seance: resume(seance), ...codeCourant(appel, maintenant), url: adresseDuCode(codeCourant(appel, maintenant).code) };
-};
+});
 
 /**
  * Code à afficher maintenant (l'écran de l'enseignant le redemande avant expiration), avec la
@@ -146,7 +148,7 @@ export const listeDAppel = async (user, id) => {
     const signalesDe = (idUser) => signalements.filter((s) => s.id_user === idUser).map((s) => ({ motif: s.motif, lie: nomComplet(s.lie) }));
     return {
         seance: resume(seance),
-        appel: appel ? { ouvert: !appel.ferme_le, ouvert_le: appel.ouvert_le, ferme_le: appel.ferme_le } : null,
+        appel: appel ? { ouvert: !appel.ferme_le, ouvert_le: appel.ouvert_le, ferme_le: appel.ferme_le, ...(appel.provenance && { provenance: appel.provenance, recu_le: appel.hors_ligne_recu_le }) } : null,
         // « Présents » compte aussi les retards (ils sont dans la salle) ; les retards à part
         presents: presences.length,
         retards: presences.filter((p) => p.statut === "retard").length,
@@ -190,123 +192,35 @@ export const tirerVerification = async (user, id, nombre = 3) => {
 };
 
 /** Résultat de la vérification : vu dans la salle (présence confirmée) ou absent (présence retirée, signalement). */
-export const verifierEtudiant = async (user, id, idEtudiant, present, maintenant = new Date()) => {
-    const seance = await seanceDeLEnseignant(user, id);
-    const presence = await Presence.findOne({ where: { id_affectation: seance.id_affectation, id_user: idEtudiant } });
+export const verifierEtudiant = (user, id, idEtudiant, present, maintenant = new Date()) => avecAppelVerrouille(id, async (transaction) => {
+    const seance = await seanceDeLEnseignant(user, id, transaction);
+    const presence = await Presence.findOne({ where: { id_affectation: seance.id_affectation, id_user: idEtudiant }, transaction });
     if (!presence) throw new ErreurMetier("Cet étudiant n'est pas marqué présent", 404);
     if (present) {
-        await presence.update({ verifie_le: maintenant });
+        await presence.update({ verifie_le: maintenant }, { transaction });
+        await avancerRevision(seance.id_affectation, transaction);
         return { present: true };
     }
-    await presence.destroy();
-    await SignalementPresence.create({ id_affectation: seance.id_affectation, id_user: idEtudiant, motif: "absent_verification", id_user_auteur: user.id_user });
+    await presence.destroy({ transaction });
+    await SignalementPresence.create({ id_affectation: seance.id_affectation, id_user: idEtudiant, motif: "absent_verification", id_user_auteur: user.id_user }, { transaction });
+    await avancerRevision(seance.id_affectation, transaction);
     return { present: false };
-};
+});
 
 /** Fermer l'appel : les codes ne passent plus, la séance est marquée réalisée. */
-export const fermerAppel = async (user, id, maintenant = new Date()) => {
-    const seance = await seanceDeLEnseignant(user, id);
-    const appel = await AppelSeance.findByPk(seance.id_affectation);
+export const fermerAppel = (user, id, maintenant = new Date()) => avecAppelVerrouille(id, async (transaction) => {
+    const seance = await seanceDeLEnseignant(user, id, transaction);
+    const appel = await AppelSeance.findByPk(seance.id_affectation, { transaction });
     if (!appel) throw new ErreurMetier("Aucun appel pour cette séance", 404);
-    await appel.update({ ferme_le: maintenant });
-    if (STATUTS_FERMABLES.includes(seance.statut)) await seance.update({ statut: "realise" });
-    return { presents: await Presence.count({ where: { id_affectation: seance.id_affectation } }), statut: seance.statut };
-};
+    await appel.update({ ferme_le: maintenant }, { transaction });
+    if (STATUTS_FERMABLES.includes(seance.statut)) await seance.update({ statut: "realise" }, { transaction });
+    await avancerRevision(seance.id_affectation, transaction);
+    return { presents: await Presence.count({ where: { id_affectation: seance.id_affectation }, transaction }), statut: seance.statut };
+});
 
 // ── Étudiant ─────────────────────────────────────────────────────────────
 
-const signalerAppareilPartage = async (idSeance, a, b) => {
-    for (const [id_user, id_user_lie] of [[a, b], [b, a]]) {
-        await SignalementPresence.findOrCreate({ where: { id_affectation: idSeance, id_user, id_user_lie, motif: "appareil_partage" } });
-    }
-};
-
-const refusAppareilPartage = () =>
-    new ErreurMetier("Ce téléphone a déjà servi à l'appel d'un autre étudiant pour cette séance : chacun scanne avec son propre téléphone. L'enseignant en est averti.", 409);
-
-/**
- * Un compte = un téléphone. Premier scan : le compte est lié à ce téléphone. Ensuite, refus et
- * signalement si le compte est lié à un autre téléphone, ou si ce téléphone est lié à un autre compte.
- */
-const verifierTelephoneDuCompte = async (idSeance, idUser, empreinte, maintenant) => {
-    const [duCompte, duTelephone] = await Promise.all([AppareilEtudiant.findByPk(idUser), AppareilEtudiant.findOne({ where: { appareil: empreinte } })]);
-    if (duCompte?.appareil === empreinte) return;
-    if (duCompte) {
-        await SignalementPresence.findOrCreate({ where: { id_affectation: idSeance, id_user: idUser, motif: "autre_telephone" } });
-        throw new ErreurMetier("Votre compte est lié à un autre téléphone. Pointez avec votre téléphone habituel ; si vous en avez changé, demandez à l'administration de délier l'ancien. L'enseignant en est averti.", 409);
-    }
-    const refusTelephoneDUnAutre = async (proprietaire) => {
-        await SignalementPresence.findOrCreate({ where: { id_affectation: idSeance, id_user: idUser, id_user_lie: proprietaire, motif: "telephone_d_un_autre" } });
-        return new ErreurMetier("Ce téléphone est lié au compte d'un autre étudiant : chacun pointe avec son propre téléphone. L'enseignant en est averti.", 409);
-    };
-    if (duTelephone) throw await refusTelephoneDUnAutre(duTelephone.id_user);
-    try {
-        await AppareilEtudiant.create({ id_user: idUser, appareil: empreinte, lie_le: maintenant });
-    } catch (erreur) {
-        if (!(erreur instanceof UniqueConstraintError)) throw erreur;
-        // Deux premiers scans simultanés : on relit qui a gagné
-        const gagnant = await AppareilEtudiant.findOne({ where: { appareil: empreinte } });
-        if (gagnant?.id_user === idUser) return;
-        if (gagnant) throw await refusTelephoneDUnAutre(gagnant.id_user);
-        return verifierTelephoneDuCompte(idSeance, idUser, empreinte, maintenant);
-    }
-};
-
-/**
- * Scan d'un code (ou de l'adresse du QR) depuis l'application : présence enregistrée une fois.
- * `appareil` est l'identifiant d'installation de l'application ; seule son empreinte est conservée.
- */
-export const scannerCode = async (user, brut, maintenant = new Date(), appareil = null) => {
-    if (user.role !== "etudiant") throw new ErreurMetier("Réservé aux étudiants", 403);
-    if (typeof appareil !== "string" || !APPAREIL.test(appareil)) throw new ErreurMetier("Scannez le QR code avec l'application Planner à jour (icône QR de l'accueil)", 403);
-    let texte = String(brut ?? "").trim();
-    // Le QR contient une adresse « …/presence?c=CODE » : on en extrait le code
-    const dansAdresse = /[?&]c=([^&#]+)/.exec(texte);
-    if (dansAdresse) texte = decodeURIComponent(dansAdresse[1]);
-    const morceaux = CODE.exec(texte);
-    if (!morceaux) throw new ErreurMetier("Ce QR code n'est pas un appel Planner", 400);
-    const [, idTexte, fenetreTexte, sig] = morceaux;
-    const appel = await AppelSeance.findByPk(Number(idTexte));
-    if (!appel || appel.ferme_le) throw new ErreurMetier("L'appel de cette séance est fermé", 409);
-    const fenetre = Number(fenetreTexte);
-    const courante = fenetreDe(maintenant);
-    if (fenetre !== courante && fenetre !== courante - 1) throw new ErreurMetier("Code expiré : scannez le QR affiché maintenant", 410);
-    if (!egal(sig, signature(appel.secret, appel.id_affectation, fenetre))) throw new ErreurMetier("Code invalide", 400);
-
-    const seance = await seanceOuErreur(appel.id_affectation);
-    if (!(await etudiantsAttendus(seance)).some((e) => e.id_user === user.id_user)) throw new ErreurMetier("Vous n'êtes pas inscrit dans un groupe de cette séance", 403);
-    if (await Presence.findOne({ where: { id_affectation: seance.id_affectation, id_user: user.id_user } })) return { seance: resume(seance), deja: true };
-
-    // Un téléphone = un étudiant par séance
-    const empreinte = empreinteAppareil(appareil);
-    const dejaPointe = await Presence.findOne({ where: { id_affectation: seance.id_affectation, appareil: empreinte } });
-    if (dejaPointe) {
-        await signalerAppareilPartage(seance.id_affectation, user.id_user, dejaPointe.id_user);
-        throw refusAppareilPartage();
-    }
-    // Un compte = un téléphone (au-delà de cette séance)
-    await verifierTelephoneDuCompte(seance.id_affectation, user.id_user, empreinte, maintenant);
-    try {
-        await Presence.create({ id_affectation: seance.id_affectation, id_user: user.id_user, source: "qr", marque_le: maintenant, appareil: empreinte });
-    } catch (erreur) {
-        if (!(erreur instanceof UniqueConstraintError)) throw erreur;
-        // Deux scans simultanés : même étudiant (déjà présent) ou même téléphone (partagé)
-        const gagnant = await Presence.findOne({ where: { id_affectation: seance.id_affectation, appareil: empreinte } });
-        if (gagnant && gagnant.id_user !== user.id_user) {
-            await signalerAppareilPartage(seance.id_affectation, user.id_user, gagnant.id_user);
-            throw refusAppareilPartage();
-        }
-        return { seance: resume(seance), deja: true };
-    }
-    return { seance: resume(seance), deja: false };
-};
-
-/** Mes présences récentes (étudiant) : séances passées de mes groupes, présent ou non. */
-export const mesPresences = async (user) => {
-    if (user.role !== "etudiant") throw new ErreurMetier("Réservé aux étudiants", 403);
-    const presences = await Presence.findAll({ where: { id_user: user.id_user }, attributes: ["id_affectation", "marque_le"], order: [["marque_le", "DESC"]], limit: 100 });
-    return presences.map((p) => ({ id_affectation: p.id_affectation, marque_le: p.marque_le }));
-};
+export { scannerCode, mesPresences } from "./scanAppel.js";
 
 // ── Administration ───────────────────────────────────────────────────────
 

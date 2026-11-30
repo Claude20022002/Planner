@@ -32,6 +32,8 @@ export const EVENEMENTS = [
     "desactivation_annulee",
     "compte_anonymise",
     "comptes_importes",
+    "invitation_renouvelee",
+    "premier_admin_repris",
     "identite_ecole_modifiee",
     "parametres_version_appliquee",
     "parametres_version_abandonnee",
@@ -44,6 +46,7 @@ export const EVENEMENTS = [
     "support_retire",
     "support_publie_bibliotheque",
     "presence_corrigee",
+    "appel_saisi_apres_coup",
     "presences_exportees",
 ];
 

@@ -3,11 +3,15 @@ import { lireNoms } from "../contraintes/cibles.js";
 import { phraseDe } from "../contraintes/phrases.js";
 import { ErreurMetier } from "../../planning/enseignements.js";
 import { leCatalogue } from "./lecture.js";
+import { choixEnCours } from "./reglagesEcole.js";
+import { lireALEcole } from "./valeursDeLEcole.js";
 
 /**
  * Historique des versions des réglages du moteur (ADM-02, R-3) : une liste allégée, sans les lignes,
  * pour un historique rapide ; le détail d'une version à la demande, avec le nom de chaque réglage et la
  * phrase (en français) de chaque contrainte ajoutée ou retirée. Rien n'écrit ici.
+ * Une ligne de règle souple de l'école porte aussi son `choix` (coupee, peu, normal, beaucoup, particulier),
+ * calculé par choixEnCours avec le poids du profil à la date de la version (ADM-02c, réponse 4).
  */
 
 const LIMITE = 100;
@@ -50,6 +54,21 @@ export const listerVersionsAllegees = async () => {
     }));
 };
 
+/** Le choix de chaque ligne de règle souple à la portée de l'école ; null pour les autres lignes. */
+const choixDesLignes = async (lignes, date) => {
+    const parId = new Map(leCatalogue().parametres.map((p) => [p.id, p]));
+    const deRegle = (l) => l.portee === "etablissement" && parId.get(l.cle)?.role === "regle" && parId.get(l.cle)?.force === "souple";
+    const ids = [...new Set(lignes.filter(deRegle).map((l) => l.cle))];
+    if (!ids.length) return () => null;
+    const { resultats } = await lireALEcole(ids, { date });
+    return (l) => {
+        if (!deRegle(l)) return null;
+        if (l.retiree) return "normal";
+        const poidsDuProfil = resultats.get(l.cle).poids_du_profil;
+        return choixEnCours({ valeur: l.valeur, poids: l.poids ?? poidsDuProfil, poidsDuProfil });
+    };
+};
+
 /** Le détail d'une version : ses réglages, ses contraintes ajoutées et retirées, avec leur phrase. */
 export const detailVersion = async (id) => {
     const version = await VersionParametres.findByPk(id, { include: [AUTEUR, { model: ValeurParametre, as: "valeurs" }, { model: ContrainteDeclaree, as: "contraintes" }] });
@@ -60,6 +79,7 @@ export const detailVersion = async (id) => {
     const retirees = retraitsIds.length ? await ContrainteDeclaree.findAll({ where: { id_contrainte: retraitsIds } }) : [];
     const noms = await lireNoms([...ajouts, ...retirees]);
     const annulation = await VersionParametres.findOne({ where: { annule_version: version.id_version }, attributes: ["id_version"] });
+    const choixDe = await choixDesLignes(version.valeurs, version.date_effet);
     return {
         id_version: version.id_version,
         libelle: version.libelle,
@@ -69,7 +89,7 @@ export const detailVersion = async (id) => {
         auteur: auteurDe(version),
         annule_version: version.annule_version,
         annulee_par: annulation?.id_version ?? null,
-        reglages: version.valeurs.map((l) => ({ cle: l.cle, nom: nomDe.get(l.cle) ?? l.cle, portee: l.portee, id_portee: l.id_portee || null, valeur: l.valeur, force: l.force, poids: l.poids, retiree: l.retiree })),
+        reglages: version.valeurs.map((l) => ({ cle: l.cle, nom: nomDe.get(l.cle) ?? l.cle, portee: l.portee, id_portee: l.id_portee || null, valeur: l.valeur, force: l.force, poids: l.poids, retiree: l.retiree, choix: choixDe(l) })),
         contraintes: ajouts.map((c) => ({ id_contrainte: c.id_contrainte, gabarit: c.gabarit, cibles: c.cibles, parametres: c.parametres, nature: c.nature, insistance: c.insistance, phrase: phraseDe(c, noms) })),
         retraits: retirees.map((c) => ({ id_contrainte: c.id_contrainte, gabarit: c.gabarit, cibles: c.cibles, parametres: c.parametres, nature: c.nature, insistance: c.insistance, phrase: phraseDe(c, noms) })),
     };
