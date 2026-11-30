@@ -75,6 +75,7 @@ const optionsSansMelange = (q) => {
  */
 export const creerCopieSaisie = async (user, idSession, { id_user, reponses: brut, rendre } = {}) => {
     const session = await sessionDe(user, idSession);
+    if (session.mode === "direct") throw new ErreurMetier("Ce quiz se joue en direct : la copie saisie n'y a pas sa place", 409, "QUIZ_EN_DIRECT");
     if (!session.id_groupe) throw new ErreurMetier("Rattachez la passation à une classe avant de saisir une copie", 400);
     const idEleve = Number(id_user) || 0;
     const etudiants = await etudiantsDeLaPassation(session);

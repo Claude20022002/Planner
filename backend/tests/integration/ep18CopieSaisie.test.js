@@ -108,4 +108,60 @@ describe("EP-18 copie saisie", () => {
         const apres = (await p.get(`/api/studio-quiz/sessions/${session.id_session}/eleves`)).body;
         expect(apres.find((x) => x.id_user === etudiant.id_user).a_copie).toBe(true);
     });
+
+    test("passation en direct : copie saisie refusée 409", async () => {
+        // En direct : pas de réponse libre (QUESTIONS_HORS_DIRECT)
+        const quiz = (await p.send("post", "/api/studio-quiz/questionnaires", { titre: "Direct", reglages: {} })).body;
+        expect((await p.send("post", `/api/studio-quiz/questionnaires/${quiz.id_questionnaire}/questions`, QUESTIONS[0])).status).toBe(201);
+        const direct = await p.send("post", "/api/quiz-direct", {
+            id_questionnaire: quiz.id_questionnaire,
+            id_groupe: fixture.groupe.id_groupe,
+        });
+        expect(direct.status).toBe(201);
+        expect(direct.body.id_session).toBeTruthy();
+        const refus = await p.send("post", `/api/studio-quiz/sessions/${direct.body.id_session}/copies-saisies`, {
+            id_user: etudiant.id_user,
+            rendre: true,
+        });
+        expect(refus.status).toBe(409);
+        expect(refus.body.code).toBe("QUIZ_EN_DIRECT");
+    });
+
+    test("PUT /copies/:id/saisie : remplit une copie en cours ; refus 409 et 404", async () => {
+        const quiz = await creerQuiz();
+        const session = await ouvrir(quiz.id_questionnaire, { id_groupe: fixture.groupe.id_groupe });
+        const detail = (await p.get(`/api/studio-quiz/questionnaires/${quiz.id_questionnaire}`)).body;
+        const idChoix = detail.questions.find((q) => q.type === "choix_unique").id_question;
+
+        const brouillon = await p.send("post", `/api/studio-quiz/sessions/${session.id_session}/copies-saisies`, {
+            id_user: etudiant.id_user,
+            rendre: false,
+        });
+        expect(brouillon.status).toBe(201);
+        expect(brouillon.body.statut).toBe("en_cours");
+        expect(brouillon.body.origine).toBe("enseignant");
+
+        const remplie = await p.send("put", `/api/studio-quiz/copies/${brouillon.body.id_tentative}/saisie`, {
+            reponses: { [idChoix]: "o2" },
+            rendre: true,
+        });
+        expect(remplie.status).toBe(200);
+        expect(remplie.body).toMatchObject({ statut: "rendue", origine: "enseignant" });
+
+        expect((await p.send("put", `/api/studio-quiz/copies/${brouillon.body.id_tentative}/saisie`, {
+            reponses: { [idChoix]: "o1" },
+        })).status).toBe(409);
+
+        const sessionEleve = await ouvrir(quiz.id_questionnaire, { id_groupe: fixture.groupe.id_groupe, titre: "Eleve" });
+        expect((await e.send("post", "/api/passations/rejoindre", { code: sessionEleve.code })).status).toBe(200);
+        const debut = await e.send("post", `/api/passations/sessions/${sessionEleve.id_session}/tentatives`);
+        expect(debut.status).toBe(201);
+        expect((await p.send("put", `/api/studio-quiz/copies/${debut.body.id_tentative}/saisie`, {
+            reponses: { [idChoix]: "o2" },
+        })).status).toBe(409);
+
+        expect((await c.send("put", `/api/studio-quiz/copies/${brouillon.body.id_tentative}/saisie`, {
+            reponses: { [idChoix]: "o2" },
+        })).status).toBe(404);
+    });
 });
