@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor |
 | Chantier | MOB (hors chantier : conception seule) |
 | Dossier de travail | `..\travaux-planner\mob-11-acces-mobile` |
-| Dernier commit | *(après commit plan)* |
+| Dernier commit | `f697e6c6` |
 
 ## Plan
 
