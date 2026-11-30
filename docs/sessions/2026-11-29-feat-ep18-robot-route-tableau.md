@@ -9,7 +9,7 @@
 
 ## Objectif de la session
 
-Coder Robot Route au tableau (résultat de classe, sans migration) après le visa du chef.
+Coder Robot Route au tableau (résultat de classe, sans migration) après le visa du chef ; puis corriger le refus élève (rejoindre / proposer) et masquer le code d'accès.
 
 ## Plan
 
@@ -19,11 +19,13 @@ Coder Robot Route au tableau (résultat de classe, sans migration) après le vis
 
 - Validé + réponses § 3.
 - `modes: collectif` sur robot-route ; `jouerProgrammeClasse` ; UI `TableauRobot` ; tests.
+- **Correction (30 nov.)** : `rejoindreSession` et `proposer` refusent une simulation collective (409, message tableau) ; `SessionJeu` n'affiche plus `CodeAcces` pour Robot Route collectif ; ligne JEU ; deux tests d'intégration dans le bloc EP-18.
 
 ## Vérifié
 
-- Unitaire modes : 1/1.
-- Intégration EP-18 Robot : 1/1 (succès sans `JeuProgression`, invalide 400, stock-pilot refuse collectif).
+- Unitaire `ep18RobotRoute` : 1/1.
+- Unitaires `simulationSession` : 19/19.
+- Intégration `sessionsJeu` : 10/10 (dont 3 EP-18 : programme classe, rejoindre 409, proposer 409).
 - `verifier-neutre` : OK.
 
 ## Questions
@@ -32,7 +34,7 @@ Aucune.
 
 ## État laissé
 
-- EP-18 Robot Route → code fait, prêt pour relecture / PR
+- EP-18 Robot Route → code + correctif tableau-only, prêt pour relecture / PR
 
 ## Reste à faire
 
@@ -50,5 +52,5 @@ gh pr create --base main --head feat/ep18-robot-route-tableau --title "EP-18 : R
 ```text
 Tu reprends EP-18 Robot Route sur feat/ep18-robot-route-tableau,
 dossier ..\travaux-planner\ep18-robot-route-tableau.
-Fait : Validé + code sans migration + tests. Jamais de push ; pas de suivi.md.
+Fait : Validé + code + correctif 409 rejoindre/proposer + sans CodeAcces. Jamais de push ; pas de suivi.md.
 ```

@@ -92,13 +92,18 @@ export default function SessionJeu() {
               {[session.module ? `${session.module.code} · ${session.module.nom}` : null, t(`sessionsJeu.modes.${session.mode}.nom`), ouverte ? null : t('sessionsJeu.terminee')].filter(Boolean).join(' · ')}
             </Typography>
           </Box>
-          {ouverte && (
+          {ouverte && !(session.mode === 'collectif' && session.code_jeu === 'robot-route') && (
             <Box sx={{ border: 1, borderColor: 'divider', borderRadius: 2, bgcolor: 'background.paper', p: { xs: 2, sm: 3 } }}>
               <CodeAcces code={session.code} titre={titre} lien={lienSession(session.code)} page="/jeux" aide={t(`sessionsJeu.modes.${session.mode}.aide`)} libelle={t('sessionsJeu.code')} />
               <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
                 {t('sessionsJeu.participants', { count: session.participants.length })}
               </Typography>
             </Box>
+          )}
+          {ouverte && session.mode === 'collectif' && session.code_jeu === 'robot-route' && (
+            <Typography variant="body2" color="text.secondary">
+              {t('sessionsJeu.participants', { count: session.participants.length })}
+            </Typography>
           )}
           {session.mode === 'collectif'
             ? (session.code_jeu === 'robot-route'

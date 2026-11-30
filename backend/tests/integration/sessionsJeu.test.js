@@ -1,6 +1,6 @@
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginAs, anonymous } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
-import { AnneeUniversitaire, Appartenir, CoursComposante, Enseignement, EnseignementEnseignant, JeuModule, JeuProgression, Periode } from "../../models/index.js";
+import { AnneeUniversitaire, Appartenir, CoursComposante, Enseignement, EnseignementEnseignant, JeuModule, JeuProgression, ParticipationJeu, Periode } from "../../models/index.js";
 import { defisLinux } from "../../../shared/terminal/jeu.js";
 
 /** Commandes qui résolvent un défi (sa solution, une commande par ligne) */
@@ -186,5 +186,27 @@ describe("EP-18 Robot Route au tableau", () => {
         expect(echec.status).toBe(200);
         expect(echec.body.reussi).toBe(false);
         expect(await JeuProgression.count({ where: { code_jeu: "robot-route" } })).toBe(avant);
+    });
+
+    test("rejoindre une session collective Robot Route : 409 (se joue au tableau)", async () => {
+        const lance = await (await loginAs(enseignant)).send("post", "/api/sessions-jeu", {
+            code_jeu: "robot-route", id_cours: fixture.cours.id_cours, mode: "collectif",
+        });
+        expect(lance.status).toBe(201);
+        const res = await (await loginAs(etudiant)).send("post", "/api/sessions-jeu/rejoindre", { code: lance.body.code });
+        expect(res.status).toBe(409);
+        expect(res.body.message).toMatch(/tableau/i);
+    });
+
+    test("proposer sur une session collective Robot Route : 409 (se joue au tableau)", async () => {
+        const lance = await (await loginAs(enseignant)).send("post", "/api/sessions-jeu", {
+            code_jeu: "robot-route", id_cours: fixture.cours.id_cours, mode: "collectif",
+        });
+        expect(lance.status).toBe(201);
+        // Inscription forcée : rejoindre est déjà refusé ; proposer doit aussi refuser
+        await ParticipationJeu.create({ id_session_jeu: lance.body.id_session_jeu, id_user: etudiant.id_user });
+        const res = await (await loginAs(etudiant)).send("post", `/api/sessions-jeu/${lance.body.id_session_jeu}/propositions`, { texte: "EEESSS" });
+        expect(res.status).toBe(409);
+        expect(res.body.message).toMatch(/tableau/i);
     });
 });
