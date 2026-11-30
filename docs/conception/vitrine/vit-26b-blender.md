@@ -140,3 +140,11 @@ L’atelier offre cinq expressions réglables sur les six personnages. Il conser
 La vitrine garde une image fixe de la pose finale à deux pixels par pixel CSS à la taille maximale d’affichage. Quand un quart de la figurine est visible, un navigateur qui autorise le mouvement charge la planche WebP et joue le geste une fois en 0,64 s avec des pas CSS. La pose finale reste visible après le geste, en mouvement réduit et sans JavaScript. Le passage entre les deux dispositions de Comparer conserve le déclenchement unique.
 
 La recette vérifie le déclenchement, l’arrivée sur la pose finale, le mouvement réduit et les placements. Le calcul EP-19 additionne les octets transférés de la page et de sa planche chargée au défilement, pour les trois pages dans les deux langues. Les contrôles incluent dix parcours successifs, les tests de rendu, axe-core, la neutralité et des captures avant et après.
+
+## Poids d’Emploi du temps avec VIT-25
+
+Le coordinateur a validé ce correctif le 30 novembre. La recette combinée au commit `8e1a0f77` compte 227 943 octets en français et 226 135 en anglais, planche comprise. Les deux pages doivent passer sous 200 000 octets pour garder une marge sous EP-19.
+
+Essayer d’abord l’encodage de la planche de l’enseignant, puis ajuster si nécessaire l’encodage des affiches et des captures du guide. Reprendre les sources et reporter les réglages retenus dans les scripts de génération. Conserver les images du geste, les placements, les expressions, les vidéos, leur empreinte et le calcul EP-19. Si les encodages ne permettent pas d’atteindre la cible avec un rendu satisfaisant, soumettre les essais au coordinateur.
+
+Comparer les images affichées à 390 et 1 440 px, mesurer les trois pages avec leurs planches en FR et EN et lancer la construction, les tests unitaires et de rendu, le parcours des personnages, le vérificateur EP-19 et la neutralité.
