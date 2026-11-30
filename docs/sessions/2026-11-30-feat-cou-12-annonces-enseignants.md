@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor |
 | Chantier | COU (hors chantier : conception seule) |
 | Dossier de travail | `..\travaux-planner\cou-12-annonces-enseignants` |
-| Dernier commit | *(après commit plan)* |
+| Dernier commit | `e7d1e636` |
 
 ## Plan
 
