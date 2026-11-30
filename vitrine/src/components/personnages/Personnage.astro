@@ -1,0 +1,70 @@
+---
+// Figurine décorative issue des poses Blender, avec un seul geste à sa première apparition.
+const poses = {
+  'eleve-assis': [112, 244],
+  'enseignant-montrer': [123, 296],
+  'administration-montrer': [78, 192],
+};
+
+interface Props {
+  pose: keyof typeof poses;
+}
+
+const { pose } = Astro.props;
+const [largeur, hauteur] = poses[pose];
+---
+<img class="personnage" data-personnage={pose} src={`/personnages/${pose}.webp`}
+  width={largeur} height={hauteur} alt="" loading="lazy" decoding="async" />
+
+<style>
+  .personnage {
+    position: absolute;
+    z-index: 1;
+    display: block;
+    inline-size: auto;
+    max-inline-size: none;
+    block-size: var(--hauteur-personnage);
+    margin: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 5px 7px rgb(26 42 108 / 0.17));
+    transform-origin: center bottom;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .personnage[data-geste] { animation: geste-personnage 440ms ease-in-out; }
+  }
+
+  @keyframes geste-personnage {
+    50% { rotate: 4deg; }
+  }
+</style>
+
+<script>
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)');
+  if ('IntersectionObserver' in window) {
+    const joues = new Set<string>();
+    const figures = document.querySelectorAll<HTMLImageElement>('[data-personnage]');
+    const terminer = ({ currentTarget }: Event) => {
+      delete (currentTarget as HTMLImageElement).dataset.geste;
+    };
+    const observateur = new IntersectionObserver((entrees) => {
+      for (const { target, intersectionRatio } of entrees) {
+        if (intersectionRatio < 0.25) continue;
+        const figure = target as HTMLImageElement;
+        const pose = figure.dataset.personnage!;
+        // Comparer a deux emplacements selon la largeur, mais un seul geste par pose.
+        observateur.unobserve(figure);
+        if (joues.has(pose)) continue;
+        joues.add(pose);
+        if (!reduit.matches) figure.dataset.geste = '';
+      }
+    }, { threshold: 0.25 });
+    for (const figure of figures) {
+      figure.addEventListener('animationend', terminer);
+      figure.addEventListener('animationcancel', terminer);
+      // Une image chargée à la demande peut encore être en transit à l’entrée à l’écran.
+      if (figure.naturalWidth) observateur.observe(figure);
+      else figure.addEventListener('load', () => observateur.observe(figure), { once: true });
+    }
+  }
+</script>
