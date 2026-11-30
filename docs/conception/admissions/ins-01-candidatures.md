@@ -50,7 +50,7 @@ Lu sur `main` (`a93d8bd5`) :
 | Parité OpenEduCat | `parite-openeducat.md` | Admission Community / en ligne Enterprise ; différenciant : accepté sans ressaisie + sources (INS-04) |
 | Inventaire besoin A | rapport outils | Personne ne suit les prospects ; formulaire / liste d'attente absents |
 
-**Ce qui gêne** : dépendance `VSC-02` (étape 6) vs INS-01 étape 3 ; COU-02 / antivirus pas encore livrés (INS doit borner sans attendre l'antivirus si absent) ; formulaire public = surface d'attaque (spam, pièces malveillantes) ; VIT-02 pas prêt (INS peut vivre sous l'app `/candidater`, pas forcément la vitrine).
+**Ce qui gêne** : dépendance `VSC-02` (étape 6) vs INS-01 étape 3 ; formulaire public = surface d'attaque (spam, pièces) ; VIT-02 pas prêt (INS sous `/candidater`). Antivirus : aligné BIB-06 (sans, 28 nov.).
 
 ## 3. Questions et réponses
 
@@ -62,15 +62,17 @@ Lu sur `main` (`a93d8bd5`) :
 | 4 | **Champs propres** à l'école (ADM-10) ? | **Hors INS-01** : socle fixe. Les champs déclarés (JSON borné, décision 17 nov.) viennent avec ADM-10 / pack pays. Le schéma prévoit `donnees_extra` JSON **vide** et non exposé tant qu'ADM-10 n'a pas validé. | | non |
 | 5 | **États** d'une candidature ? | `brouillon` (jeton de reprise) → `deposee` → `en_revue` → `liste_attente` \| `acceptee` \| `refusee` \| `retiree`. Transitions admin seulement (sauf dépôt et retrait candidat). | | oui |
 | 6 | **Liste d'attente** : ordre ? | File **FIFO** dans une filière + période (`rang` = ordre d'entrée en liste d'attente). L'admin peut **réordonner** (drag ou rang entier). Passage en `acceptee` depuis la tête ou choix explicite. | | oui |
-| 7 | **Pièces** : types et taille ? | Aligné COU-02 / BIB : **PDF, JPEG, PNG** (pas d'Office en public : surface plus simple) ; **5 Mo** par fichier (comme annonces) ; **5 fichiers** max par candidature. Contrôle signature magique (`verifierFichier`). Antivirus : **si** un scan existe pour COU-02 à la livraison, même crochet ; sinon refus des types dangereux + quota, et case « antivirus » reportée avec COU-02 (ne pas inventer ClamAV ici). | | oui |
-| 8 | Stockage des pièces ? | **MinIO** domaine `candidatures` (même pile BIB-05). Pas de BLOB MySQL. URL signée courte pour lecture admin. Suppression des pièces si candidature `refusee` / `retiree` après **N** jours (proposition : 90 — chiffre à trancher) ou purge manuelle. | | oui |
+| 7 | **Pièces** : types et taille ? | Aligné COU-02 / BIB : **PDF, JPEG, PNG** (pas d'Office en public : surface plus simple) ; **5 Mo** par fichier (comme annonces) ; **5 fichiers** max par candidature. Contrôle signature magique (`verifierFichier`). **Antivirus** : le chef a validé **BIB-06 sans antivirus** (28 nov.) ; **même règle pour INS-01** — types, taille et signature suffisent pour l'instant ; pas de ClamAV. Si COU-02 introduit plus tard un scan commun, INS s'y branche. | | oui |
+| 8 | Stockage des pièces (refusés / retirés) ? | **MinIO** domaine `candidatures` (même pile BIB-05). Pas de BLOB MySQL. URL signée courte pour lecture admin. Suppression des pièces si candidature `refusee` / `retiree` après **N** jours (proposition : 90 — chiffre à trancher) ou purge manuelle. | | oui |
+| 8 bis | Conservation des pièces des candidats **acceptés** ? | Une pièce d'identité liée à l'élève indéfiniment ? **Proposition** : supprimer les pièces MinIO **N mois après l'acceptation** (proposition : **12 mois** — chiffre à trancher), **sauf** celles que l'école marque « à garder au dossier » (booléen admin à l'acceptation ou après). Le lien candidature → élève reste ; seules les pièces expirées partent. | | oui |
+| 8 ter | **Candidats mineurs** (légal) ? | Au supérieur, un candidat peut avoir 17 ans ; le formulaire public recueille ses données. **Proposition** : case obligatoire « j'ai 18 ans, ou mon représentant légal a donné son accord » ; **pas** de date de naissance (Q3). Le chef tranche. | | oui |
 | 9 | **Spam** / abus du formulaire public ? | `publicRateLimiter` (200/15 min) **plus** limite par IP : proposition **10 dépôts / heure / IP**. Honeypot champ caché. **Pas de captcha** en INS-01 (aucun Turnstile aujourd'hui) ; case ouverte si le spam réel l'exige après mise en ligne. Confirmation par **lien e-mail** si e-mail fourni (jeton 48 h) avant passage `deposee` — sinon dépôt immédiat avec téléphone seulement (Q3). | | oui |
 | 10 | Reprise de candidature (brouillon / pièces) ? | Lien magique ` /candidater/reprise/:jeton` (jeton opaque, TTL 7 jours, renouvelable). Pas de compte. | | non |
 | 11 | À l'**acceptation** : quels champs User/Etudiant ? | Mapping : `nom`, `prenom`, `email`, `telephone` → `Users` ; `numero_etudiant` = fourni par l'admin à l'acceptation **ou** généré selon règle école (proposition : **saisi par l'admin**, obligatoire à l'acceptation, prérempli si le candidat a donné un n° candidat interne) ; `niveau` = celui de la filière/période ; `identifiant` = créé par l'école (comme import : proposition préremplir avec e-mail local ou `prenom.nom` normalisé, admin peut corriger) ; mot de passe = invitation / `must_change_password` comme l'import. Groupe : optionnel à l'acceptation. | | oui |
 | 12 | Candidat **refusé** puis represéntation ? | Nouvelle candidature autorisée (nouvelle fiche). Pas de fusion automatique. | | non |
 | 13 | Notification ? | E-mail au candidat sur `deposee` (accusé), `acceptee`, `refusee`, `liste_attente` — **si** e-mail et si COM / SMTP configuré ; sinon message à l'écran seulement. Pas de SMS en INS-01. | | non |
 | 14 | Droits admin ? | `admin` : tout. Responsable de filière : **lecture + changer d'état** des candidatures de **ses** filières (comme le suivi modules). Pas de suppression physique : statut `retiree` / archive. | | oui |
-| 15 | Mineurs / consentement parental ? | **Hors INS-01** (supérieur d'abord). Si un jour le scolaire ouvre le formulaire : INS + VSC-02 / légal. Aucun champ parent en étape 3. | | non |
+| 15 | Mineurs scolaires / consentement parental riche ? | **Hors INS-01** pour le pack scolaire (familles = VSC-02). Pour le **supérieur**, voir **Q8 ter** (case 18 ans / représentant). Aucun compte parent en étape 3. | | non |
 | 16 | Mentions légales sur le formulaire ? | Lien vers pages légales de l'école / vitrine quand elles existent (VIT-12) ; case « j'ai lu » obligatoire. Textes : « Les données servent au traitement de votre candidature » (phrase à viser, pas inventée longue). | | oui |
 | 17 | Migration : numéro ? | Réservé par le coordinateur au visa. | | non (coord.) |
 | 18 | Exemples ? | Fictifs : « École Exemple », candidat « Nora Haddad », filière « Informatique 1A », fichier `piece-identite.pdf`. | | non |
@@ -187,9 +189,9 @@ MySQL : pas d'index unique partiel. `UNIQUE (jeton_reprise)` là où non null �
 - Isolation : une base / école ; formulaire sans choix d'école.
 - Pas de compte avant acceptation (8 nov.).
 - Rate-limit + honeypot (+ confirmation e-mail si Q9).
-- Pièces : Q7–Q8 ; pas d'exécution côté serveur.
+- Pièces : Q7–Q8 / Q8 bis ; pas d'exécution côté serveur ; **sans antivirus** comme BIB-06 (28 nov.).
 - EP-15 : routes publiques `/candidater*`, `/api/candidatures/public*` → liste + test CI.
-- Données personnelles : minimisation ; conservation Q8 ; pas de publication.
+- Données personnelles : minimisation ; conservation Q8 (refusés) et Q8 bis (acceptés) ; case mineurs Q8 ter ; pas de publication.
 - Journal : `depose`, `change_etat`, `accepte`, `refuse`.
 - Aucun pays / pièce d'identité d'État obligatoire en dur (l'école choisit les libellés de pièces via modèles simples — proposition : liste de **libellés** configurables `PieceAttendue` par session : ex. « Pièce d'identité », « Relevés » — sans code pays).
 
@@ -248,7 +250,7 @@ Public d'abord : **supérieur**. Neutre pour le scolaire plus tard (même fiche,
 | Spam / malware | Q7–Q9 ; MinIO hors web root |
 | Double élève (acceptation ×2) | Transaction + `id_user_eleve` unique non null |
 | VSC-02 en retard | Q1 : modèle actuel |
-| COU-02 antivirus absent | Même politique types/taille ; crochet plus tard |
+| Antivirus | Même règle que BIB-06 (sans antivirus, 28 nov.) ; types/taille/signature |
 | Confusion avec import CSV | Import reste pour masses déjà élèves ; candidature = avant |
 
 Retour arrière : `SessionCandidature.active = false` coupe le public.
