@@ -15,7 +15,7 @@
 
 **Précisé pour cette fonction** : à la fin de RHP-01,
 
-1. un **relevé mensuel** existe pour chaque vacataire qui a des séances réalisées dans le mois (fuseau de l'école) ;
+1. un **relevé mensuel** existe pour chaque vacataire qui a des séances réalisées dans le mois civil (`date_seance`) ;
 2. seules les séances **retenues pour la paie selon la règle tranchée au § 3** y figurent (jamais une séance écartée, jamais une séance encore « à vérifier ») ;
 3. **refaire** le relevé du même mois, sans nouvelle décision entre-temps, produit **le même contenu** (mêmes séances, mêmes heures, même total) ;
 4. l'administration peut **exporter** ce relevé (écran + export) et l'envoyer au logiciel de paie de l'école ;
@@ -33,7 +33,7 @@ Lu sur `main` (`a93d8bd5`) :
 | `VisaSeance` | `backend/models/VisaSeance.js` L4-16 ; table `VisasSeance` (migration 0039) | Décision admin par séance : `confirmee` \| `ecartee` ; reste **dans EDT** ; RHP lit |
 | États pour la paie | `backend/services/planning/visaSeances.js` L16-38 | `appel_valide`, `appel_saisi_apres_coup` (M-1), `a_verifier`, `confirmee`, `ecartee` ; champ `compte` |
 | Note produit | idem L27 | « Un appel validé est un indice… pas une preuve » |
-| Suivi du mois | `backend/services/planning/suivi.js` L140-164 (`realiseesDuMois`), L173-195 (`suiviEnseignants`), L202-227 (`seancesAVerifier`) | Séances `statut: "realise"` dont `date_seance` dans `AAAA-MM` (calendrier UTC du mois civil) |
+| Suivi du mois | `backend/services/planning/suivi.js` L140-164 (`realiseesDuMois`), L173-195 (`suiviEnseignants`), L202-227 (`seancesAVerifier`) | Séances `statut: "realise"` dont `date_seance` (`DATEONLY`) dans `AAAA-MM` ; le dernier jour du mois vient de `Date.UTC(annee, m, 0)` (numéro du jour seulement) |
 | Export CSV actuel | `suivi.js` L246-260 ; route `GET /api/suivi/vacataires.csv?mois=` | Une ligne par séance × vacataire ; filtre `compte && etat !== "a_verifier"` → **l'appel validé part sans visa admin** |
 | Écran admin | `HeuresDuMois` (frontend suivi) | Heures du mois + export |
 | Statut enseignant | `backend/models/Enseignant.js` L23-33 ; `STATUTS_ENSEIGNANT` = `permanent` \| `vacataire` | Vacataire : `service_annuel_heures` null, `entreprise` optionnelle |
@@ -60,13 +60,14 @@ Lu sur `main` (`a93d8bd5`) :
 | 6 | Qui **signe / vise** le relevé pour l'export ? | Un **admin** (rôle `admin`) vise le relevé du vacataire pour le mois. Ce visa d'ensemble est distinct du `VisaSeance` par séance. Sans ce visa, pas d'export. Motif optionnel si rejet (retour au vacataire). Pas de double validation ici (RHP-03). | | oui |
 | 7 | Format de l'**export** vers la paie ? | **CSV** (séparateur `;`, BOM UTF-8, protection formules déjà dans `champCsv`) **une ligne par séance**, colonnes actuelles + `mois`, `id_releve`, `confirme_le`, `vise_le`. Pas de PDF signé dans RHP-01 (RHP-03 / DOC). Pas de montant. Un second format (feuille Excel native) hors périmètre. | | oui |
 | 8 | Idempotence : snapshot en base ou recalcul ? | **Snapshot figé** à la première « préparation » (ou à la confirmation du vacataire, selon Q4) : table des lignes du relevé. Refaire = **relire le snapshot** si le relevé est déjà confirmé ou visé ; si encore brouillon, **recalculer** depuis les séances actuelles puis remplacer le brouillon. Ainsi « refait après visa » = identique ; « refait en brouillon après un nouveau visa de séance » = à jour. | | oui |
-| 9 | Mois de référence ? | **Mois civil** `AAAA-MM` dans le **fuseau de l'école** (`FUSEAU_ECOLE`), bornes `[01, dernier jour]`. Aligner `realiseesDuMois` qui aujourd'hui découpe le mois en UTC (`suivi.js` L143-146) — **corriger** pour le fuseau école (sinon décalage en fin de mois). Pas de mois « pédagogique » distinct. | | oui |
+| 9 | Mois de référence ? | **Mois civil** `AAAA-MM` d'après `date_seance` (`DATEONLY` : date civile sans heure). Bornes `[mois-01, dernier jour]` comme aujourd'hui dans `realiseesDuMois` (`suivi.js` L143-146) : `Date.UTC` ne sert qu'à obtenir le **numéro** du dernier jour, aucun décalage de fuseau. **Aucun changement de code** sur ce point. Pas de mois « pédagogique » distinct. | | oui |
 | 10 | Séances **annulées**, **reportées**, **remplacées** ? | Seules les séances `statut: "realise"` entrent (déjà le cas). Annulée / reportée : hors relevé. Remplaçant : les heures vont au **vacataire affecté** sur la séance réalisée (titulaire + co-enseignants acceptés, comme `enseignantsDe`). Pas de ligne « séance remplacée » séparée. | | non |
+| 10 bis | **Co-enseignement** : aujourd'hui `enseignantsDe` compte la **durée entière** de la séance pour chaque enseignant (titulaire et co-enseignants acceptés). Deux vacataires sur une séance de 2 h → 2 h chacun dans l'export. On **garde** cette règle, ou on **partage** (1 h chacun) ? | **Garder** : chacun a fait la séance ; le partage horaire est un choix de paie hors Planner. Le chef tranche. | | oui |
 | 11 | **Taux horaire** / montant ? | **Non** dans RHP-01 (ni dans Planner : décision 17 nov.). L'école applique ses taux dans son logiciel de paie. Aucun champ montant dans l'export. | | non |
 | 12 | Permanents dans le relevé ? | **Non** : RHP-01 = vacataires (`Enseignant.statut = "vacataire"`) seulement. Les permanents gardent « Heures du mois » pour le suivi de service, sans objet « relevé paie ». | | non |
 | 13 | Séances encore `a_verifier` à la préparation ? | Elles **apparaissent** sur le brouillon admin / vacataire comme non retenues, avec le libellé actuel. Elles **n'entrent pas** dans le total exportable tant qu'elles ne sont pas `confirmee` (ou écartées). On ne bloque pas la préparation ; on bloque le **visa d'ensemble** s'il reste des `a_verifier` pour ce vacataire (proposition stricte). | | oui |
 | 14 | Contestation du vacataire ? | Il marque une ligne « en désaccord » + motif court (≤ 255). L'admin tranche via `VisaSeance` (confirme / écarte) ; le relevé brouillon se met à jour. Pas de workflow de médiation au-delà. | | non |
-| 15 | Refaire un relevé **déjà exporté** ? | Le visa reste ; un nouvel export **relit le même snapshot** (identique). Pour **corriger** après export : l'admin **annule le visa** (journal), le relevé repasse brouillon, recalcul possible, nouvelle confirmation vacataire si les lignes ont changé, nouveau visa. Pas d'écriture inverse de sommes ici (RHP-03). | | oui |
+| 15 | Refaire un relevé **déjà exporté** ? | Le visa reste ; un nouvel export **relit le même snapshot** (identique). Pour **corriger** après export : l'admin **annule le visa** (écrit au **journal**), le **même** relevé repasse à `brouillon` (pas de seconde ligne, voir § 4.3), recalcul possible, nouvelle confirmation vacataire si les lignes ont changé, nouveau visa. Pas d'écriture inverse de sommes ici (RHP-03). | | oui |
 | 16 | Anticiper MOB-08 ? | Dans le plan et les libellés : traiter `appel_hors_ligne` et `appel_hors_ligne_apres_coup` comme `appel_valide` / après coup (`compte: true`). Le code RHP-01 sur `main` sans MOB-08 reste correct ; dès fusion de MOB-08, les états passent sans nouvelle migration RHP. | | non |
 | 17 | Migration : numéro ? | **À réserver par le coordinateur** au visa. Proposition de schéma § 6, sans numéro. | | non (coord.) |
 | 18 | Qui a le droit de viser / exporter ? | `admin` seulement pour viser et exporter. Le vacataire : lecture + confirmer + contester. Responsable de filière : **lecture** des relevés de sa filière (option), sans viser — pour ne pas élargir les droits paie. | | oui |
@@ -107,12 +108,13 @@ ReleveVacataire          (module RHP)
   id_releve
   id_user                → Enseignant vacataire
   mois                   CHAR(7)  AAAA-MM
-  etat                   brouillon | confirme_vacataire | vise | annule
+  etat                   brouillon | confirme_vacataire | vise
   prepare_le, prepare_par
   confirme_le            (vacataire)
   vise_le, vise_par      (admin)
   motif_rejet            nullable
-  unique (id_user, mois) où etat ≠ annule
+  UNIQUE (id_user, mois)     ← une seule ligne par vacataire et par mois
+                                 (MySQL n'a pas d'index unique partiel)
 
 LigneReleveVacataire
   id_ligne
@@ -125,11 +127,13 @@ LigneReleveVacataire
   desaccord              booléen + motif
 ```
 
+**Annulation de visa** : on ne crée pas de second relevé ni d'état `annule`. L'admin ramène le **même** enregistrement à `brouillon` (efface `vise_le` / `vise_par`, éventuellement `confirme_le` si les lignes changent) ; l'historique des visas et exports reste dans le **journal** (`annule_visa`, `vise`, `export`).
+
 `VisaSeance` inchangé (EDT). Pas de table de montants.
 
 ### 4.4 Règles de calcul d'une ligne
 
-- Source : `realiseesDuMois` (corrigé fuseau école) ∩ enseignants de la séance ∩ `statut vacataire`.
+- Source : `realiseesDuMois` ∩ enseignants de la séance ∩ `statut vacataire` (durée entière par co-enseignant, sauf réponse contraire à Q10 bis).
 - `retenue = true` ssi l'état paie a `compte: true` **et** n'est pas `a_verifier` (donc appel fermé comptant, ou `confirmee`).
 - `ecartee` → ligne absente ou `retenue = false` hors total (proposition : **absente** du snapshot exportable, visible seulement dans l'historique des écarts admin déjà fourni par `seancesAVerifier`).
 - Total heures = somme des `heures` des lignes `retenue`.
@@ -149,7 +153,7 @@ LigneReleveVacataire
 | `backend/models/ReleveVacataire.js`, `LigneReleveVacataire.js` | créé | Modèles | < 80 L |
 | `backend/services/personnel/relevesVacataires.js` | créé | Préparer, confirmer, viser, exporter, idempotence | < 300 L |
 | `backend/routes/…` + contrôleur | créé / étendu | API admin + enseignant | < 200 L |
-| `backend/services/planning/suivi.js` | modifié | Fuseau mois ; export délégué au relevé visé | delta petit |
+| `backend/services/planning/suivi.js` | modifié | Export délégué au relevé visé (pas de changement sur le découpage du mois) | delta petit |
 | `frontend/…` Heures du mois + Mes heures | modifié / créé | UI | écrans courts |
 | `backend/tests/…` | créé | Unitaires + un qui mord | — |
 | `docs/plan/modules/RHP-personnel-paie.md` | modifié | Ligne d'état RHP-01 seulement | — |
@@ -160,7 +164,7 @@ Aucun fichier hors périmètre de la mission (pas de `suivi.md` / `decisions.md`
 ## 6. Données et migration
 
 - **Module propriétaire** : RHP (tables `ReleveVacataire`, `LigneReleveVacataire`).
-- **Lit** : `Affectation`, `VisaSeance` (EDT), `AppelSeance`, `Enseignant`, `Creneau`, etc. **Sans les modifier** sauf correction du découpage de mois (fuseau) dans `suivi.js`.
+- **Lit** : `Affectation`, `VisaSeance` (EDT), `AppelSeance`, `Enseignant`, `Creneau`, etc. **Sans les modifier** (le découpage du mois civil sur `date_seance` reste tel quel).
 - **Numéro de migration** : réservé par le coordinateur au visa (ne pas inventer de numéro).
 - **Étendre puis contracter** : d'abord dualité possible entre ancien `GET …/vacataires.csv` (redirigé ou filtré) et nouvelle route par `id_releve` ; retirer l'ancien comportement « appel suffit » une fois les écrans branchés.
 - **Base déjà peuplée** : aucun relevé historique auto-créé ; l'admin prépare le mois courant (et les mois passés à la demande). Les `VisaSeance` existants restent valides.
@@ -185,7 +189,7 @@ Public d'abord : **supérieur** (étape 3 : vacataires, CM/TD/TP). Le modèle re
 | M18 | 14-reprendre § 5 | Contexte | Vacataires = cœur supérieur ; ce plan s'y ancre |
 | § 6 paie construite | 14-reprendre | Écartée | Décision 17–18 nov. ; export seulement |
 | R-11 / § 8 | remarques-par-profil | Appliquée | Complète les étapes 1–2 manquantes et ferme l'écart d'export |
-| EP-5 | configuration locale | Appliquée | Fuseau école pour le mois ; pas de fuseau écrit en dur hors config |
+| EP-5 | configuration locale | Appliquée | Mois civil sur `date_seance` (pas d'heure) ; aucun barème ni fuseau inventé pour le relevé |
 
 ## 7 ter. EP-18 : tous les contextes
 
@@ -202,7 +206,7 @@ Public d'abord : **supérieur** (étape 3 : vacataires, CM/TD/TP). Le modèle re
 3. **Intégration** : préparer → confirmer vacataire → viser → exporter → annuler visa → recalcul → nouvelle confirmation.
 4. **Droits** : vacataire ne vise pas ; autre vacataire ne lit pas le relevé d'autrui ; admin d'une autre base impossible (isolation déjà par base).
 5. **Régression** : l'ancien export sans relevé visé ne laisse plus partir d'heures « appel validé seul ».
-6. **Fuseau** : séance le dernier jour du mois à 23 h fuseau école ∈ mois ; hors mois UTC si différent (test avec fuseau de démo).
+6. **Co-enseignement** (selon Q10 bis) : deux vacataires sur une séance de 2 h → 2 h chacun si la règle est gardée.
 
 ## 9. Étapes de livraison
 
@@ -210,7 +214,7 @@ Public d'abord : **supérieur** (étape 3 : vacataires, CM/TD/TP). Le modèle re
 2. Réservation du numéro de migration (coordinateur).
 3. Migration + modèles + service (sans UI).
 4. API admin + enseignant + journal.
-5. Brancher / remplacer `exportVacataires` ; corriger le mois fuseau.
+5. Brancher / remplacer `exportVacataires`.
 6. UI admin (liste des relevés du mois) + bloc « Mes heures ».
 7. Tests § 8 ; fiche de session ; PR.
 8. DOC-01 ensuite (mission étape 3), après relecture de ce plan.

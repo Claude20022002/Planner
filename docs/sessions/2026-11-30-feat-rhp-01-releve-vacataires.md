@@ -5,59 +5,53 @@
 | Fait par | agent de Cursor |
 | Chantier | RHP (hors chantier : conception seule, exception du chef) |
 | Dossier de travail | `..\travaux-planner\rhp-01-releve-vacataires` |
-| Dernier commit | `80adf8b7` |
+| Dernier commit | *(après commit des corrections)* |
 
 ## Objectif de la session
 
-Écrire le plan de conception de RHP-01 (relevé mensuel des heures des vacataires), aucun code.
+Écrire le plan de conception de RHP-01, puis appliquer les trois corrections du coordinateur (12 h 40).
 
 ## Plan
 
-[docs/conception/personnel/rhp-01-releve-vacataires.md](../conception/personnel/rhp-01-releve-vacataires.md) — en attente de relecture coordinateur puis visa du chef.
+[docs/conception/personnel/rhp-01-releve-vacataires.md](../conception/personnel/rhp-01-releve-vacataires.md) — **relue par le coordinateur** (30 nov., 12 h 40) : très bon plan ; corrections faites ; **au chef** pour le visa.
 
 ## Fait
 
-- Lecture du code : `VisaSeance`, `visaSeances.js`, `suivi.js` (export), `Enseignant.statut`, `serviceRoutes`, M-1 ; notes MOB-08 sur la branche sœur.
-- Plan produit avec 20 questions (propositions), schéma proposé, EP-18, études.
-- Ligne d'état RHP-01 dans le fichier du module.
+- Lecture du code : `VisaSeance`, `visaSeances.js`, `suivi.js` (export), `Enseignant.statut`, `serviceRoutes`, M-1 ; notes MOB-08.
+- Plan produit (questions, schéma, EP-18, études) ; ligne d'état module.
+- Corrections coordinateur : Q9 (pas de fuseau à corriger), Q10 bis (co-enseignement), § 4.3 (`UNIQUE (id_user, mois)`, annulation → brouillon + journal).
 
 ## Vérifié
 
-Aucun test de code (conception seule). Plan relu localement contre le critère du module et les décisions du 11 oct. / 17 nov. / 28 nov.
+Conception seule. Affirmations sur le code confirmées par le coordinateur (dont l'écart `exportVacataires`).
 
 ## Questions
 
-Les 20 questions du plan § 3, pour le chef (dont bloquantes 1, 2, 3, 4, 6, 7, 8, 9, 13, 15, 18).
+§ 3 du plan pour le chef (bloquantes 1, 2, 3, 4, 6, 7, 8, 9, 10 bis, 13, 15, 18).
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : RHP-01 → conception (plan écrit, visa chef)
-- Chantier RHP : hors chantier ; suite mission : DOC-01 après relecture de ce plan
+- État de la fonction, pour `suivi.md` : RHP-01 → conception (plan corrigé, au chef)
+- Suite mission : DOC-01 (consigne du coordinateur)
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture coordinateur du plan.
-2. Visa du chef (réponses § 3).
-3. Réservation migration ; code après visa.
-4. Puis DOC-01 (même mission étape 3).
+1. Visa du chef (réponses § 3) — en parallèle possible avec DOC-01.
+2. Réservation migration ; code après visa.
+3. DOC-01 immédiatement (autre branche).
 
 ## Commandes pour le chef de projet
 
 ```powershell
-git -C "..\travaux-planner\rhp-01-releve-vacataires" push -u origin feat/rhp-01-releve-vacataires
-gh pr create --base main --head feat/rhp-01-releve-vacataires --title "RHP-01 : plan du relevé mensuel des vacataires" --fill
+git -C "..\travaux-planner\rhp-01-releve-vacataires" push
+# PR #313 déjà ouverte
 ```
 
 ## Prompt de reprise
 
 ```text
-Tu reprends RHP-01 (relevé vacataires) du chantier RHP, sur la branche feat/rhp-01-releve-vacataires,
-dans le dossier ..\travaux-planner\rhp-01-releve-vacataires.
-Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
-la conception docs/conception/personnel/rhp-01-releve-vacataires.md et cette fiche.
-Fait : plan écrit, 20 questions, aucun code.
-Reste : attendre relecture coordinateur et visa chef ; puis code selon le plan validé ; ensuite DOC-01.
-Questions en attente : § 3 du plan (bloquantes 1, 2, 3, 4, 6, 7, 8, 9, 13, 15, 18).
-Règles : pas de code hors du plan validé ; questions avant toute supposition ;
-fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
+Tu reprends RHP-01 sur feat/rhp-01-releve-vacataires,
+dossier ..\travaux-planner\rhp-01-releve-vacataires.
+Plan corrigé après relecture coordinateur (Q9, co-enseignement, UNIQUE) : au chef.
+Pas de code avant visa. DOC-01 est la suite de la mission étape 3.
 ```
