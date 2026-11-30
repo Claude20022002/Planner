@@ -15,7 +15,7 @@
 
 **Précisé pour INS-03** : à la fin,
 
-1. l'administration peut **renseigner**, pour chaque filière, un **état d'accréditation** dont les **libellés viennent de l'école** (aucun ministère, pays, ni formule officielle en dur dans le code) ;
+1. l'administration peut **renseigner**, pour chaque filière (via `AccreditationFiliere`, sans modifier `Filiere`), un **état d'accréditation** dont les **libellés viennent de l'école** (aucun ministère, pays, ni formule officielle en dur dans le code) ;
 2. sur le **formulaire public de candidature** (INS-01, `/candidater`), le candidat **voit** cet état à côté de chaque filière ouverte (s'il est marqué visible) ;
 3. l'affichage est **informatif** : il n'empêche pas de candidater sauf si l'école active explicitement un blocage (Q5) ;
 4. un changement d'état est **tracé** (qui, quand) ; l'historique simple suffit (S).
@@ -39,18 +39,18 @@
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Où stocker l'état ? | Colonnes sur **`Filiere`** (une filière = un état courant) + petite table **`EtatAccreditation`** (catalogue **par école**, donc dans la base de l'école) : `code` (interne, slug), `libelle` (texte libre affiché), `ordre`, `actif`. La filière pointe vers `id_etat_accreditation` (nullable = « non renseigné »). Pas de table d'historique XL en S : `accreditation_modifie_le`, `accreditation_modifie_par` sur `Filiere` suffisent ; journal optionnel via `JournalSecurite` si changement. | | oui |
-| 2 | Quels **états** livrés par défaut ? | Un **jeu de départ fictif** désactivable, **sans** nom d'autorité : ex. codes `ok`, `en_cours`, `non_renseigne`, `expire`, `autre` avec libellés FR du type « Reconnue pour cette filière », « Demande en cours », « Non renseigné », « Échéance dépassée », « Autre — voir l'école ». L'école **renomme** ou crée ses propres codes. **Interdit** dans le dépôt : noms de ministères, « Bulletin officiel », sigles d'agences réelles. | | oui |
-| 3 | Dates de validité ? | Sur `Filiere` : `accreditation_valide_du`, `accreditation_valide_au` (DATE, nullables). Si `valide_au` est passé et qu'un état « expire » existe dans le catalogue, l'admin peut basculer manuellement — **pas** de job nocturne obligatoire en INS-03 (proposition : affichage d'un bandeau admin « date dépassée » seulement). | | non |
+| 1 | Où stocker l'état ? | **Ne pas étendre `Filiere`** (table lue par de nombreux services EDT / moteur). Table INS **`AccreditationFiliere`** : `id_filiere` **UNIQUE** (FK → `Filiere`), `id_etat_accreditation`, `valide_du`, `valide_au`, `visible_candidat`, `modifie_le`, `modifie_par`. À côté du catalogue **`EtatAccreditation`** (`code`, `libelle`, `ordre`, `actif`, `bloque_candidature`). Pas de ligne `AccreditationFiliere` = rien d'affiché. `Filiere` **ne change pas**. Journal optionnel via `JournalSecurite` si changement. | | oui |
+| 2 | Quels **états** livrés par défaut ? | Options pour le chef : **(a)** états de départ livrés **inactifs** (`actif = false`) — codes `ok`, `en_cours`, `non_renseigne`, `expire`, `autre` avec libellés FR neutres (« Reconnue pour cette filière », « Demande en cours », …) que l'admin **relit, renomme et active** ; **(b)** catalogue vide, exemples seulement dans l'aide de l'écran. **Proposition : (a).** **Interdit** dans le dépôt : noms de ministères, « Bulletin officiel », sigles d'agences réelles. | | oui |
+| 3 | Dates de validité ? | Sur `AccreditationFiliere` : `valide_du`, `valide_au` (DATE, nullables). **Passé `valide_au`**, le libellé **n'est plus affiché au candidat** (même effet que `visible_candidat = false`) jusqu'à mise à jour admin ; un **bandeau admin** « date dépassée » reste. Pas de job nocturne obligatoire en INS-03. | | non |
 | 4 | Où **afficher** au candidat ? | (1) Liste / sélecteur de filières du formulaire **`/candidater`** (INS-01) : nom + libellé d'état (+ pastille sobre). (2) Optionnel : récap avant dépôt. **Pas** sur la vitrine (VIT) en INS-03. **Pas** sur la page de vérification des diplômes (DOC-02). | | oui |
 | 5 | L'état peut-il **bloquer** une candidature ? | Par défaut **non** (informatif). Case sur l'état du catalogue : `bloque_candidature` (bool, défaut faux). Si vrai et filière dans cet état → le formulaire refuse le dépôt avec message neutre (« cette filière n'accepte pas de candidature pour le moment »). | | oui |
 | 6 | Qui **modifie** ? | `admin` seulement. Le responsable de filière (INS-01 Q14) : **lecture** de l'état sur le suivi, **pas** d'édition (évite des libellés divergents). | | oui |
-| 7 | Visibilité par filière ? | Bool `accreditation_visible_candidat` (défaut **true** si un état est renseigné). Si faux ou état null → le candidat ne voit **rien** sur l'accréditation (la filière reste candidatable selon les règles INS-01). | | non |
+| 7 | Visibilité par filière ? | Bool `visible_candidat` sur `AccreditationFiliere` (défaut **true**). Si faux, pas de ligne, ou `valide_au` passé (Q3) → le candidat ne voit **rien** sur l'accréditation (la filière reste candidatable selon les règles INS-01). | | non |
 | 8 | Multilingue ? | Libellé du catalogue : FR d'abord (comme DOC/INS). Variante EN plus tard (UIX) ; AR après UIX-04. Proposition MVP : **un libellé** (langue principale de l'école). | | non |
 | 9 | Lien avec reconnaissance **d'établissement** (vs filière) ? | **Hors INS-03**. Une éventuelle fiche « établissement reconnu » serait ADM / config école, pas le sélecteur de filière. Ici : **par filière** seulement. | | non |
-| 10 | Migration : numéro ? | **Réservé par le coordinateur** au visa (après 0095). Tables DOC 0096 en parallèle d'une autre branche — ne pas présumer le n° INS. | | non |
+| 10 | Migration : numéro ? | **0097** (proposée, réservée au visa du chef ; DOC-02 a 0096). Crée `EtatAccreditation` + `AccreditationFiliere` ; **ne touche pas** `Filiere`. | | non |
 | 11 | Exemples ? | Fictifs : filière « Gestion des organisations », état `ok` libellé « Parcours reconnu par l'école Exemple », candidat « Nora Haddad ». Aucun BO, aucun ministère. | | non |
-| 12 | Découpage ? | Un lot S : migration + catalogue + colonnes Filiere + API admin + affichage sur `/candidater` + tests. | | non |
+| 12 | Découpage ? | Un lot S : migration + catalogue + `AccreditationFiliere` + API admin + affichage sur `/candidater` + tests. | | non |
 
 ## 4. Solution
 
@@ -69,7 +69,7 @@ sequenceDiagram
     A->>P: Créer / renommer états du catalogue
     A->>P: Affecter un état à une filière (+ dates, visible)
     C->>P: Ouvre /candidater
-    P->>P: Filères ouvertes INS-01 + états visibles
+    P->>P: Filières ouvertes INS-01 + états visibles (et non périmés)
     P-->>C: Liste : nom filière + libellé école
     C->>P: Dépose (si non bloqué Q5)
 ```
@@ -82,23 +82,26 @@ EtatAccreditation          (module INS, base de l'école)
   code                     VARCHAR slug UNIQUE  (ex. ok, en_cours)
   libelle                  VARCHAR              (texte libre école)
   ordre                    INT
-  actif                    BOOL
+  actif                    BOOL                 (seeds Q2a : false jusqu'à activation admin)
   bloque_candidature       BOOL DEFAULT false
 
-Filiere                    (étendu, sans toucher aux colonnes métier existantes hors besoin)
-  id_etat_accreditation    NULL → EtatAccreditation
-  accreditation_valide_du  DATE NULL
-  accreditation_valide_au  DATE NULL
-  accreditation_visible_candidat  BOOL DEFAULT true
-  accreditation_modifie_le DATETIME NULL
-  accreditation_modifie_par INT NULL → Users
+AccreditationFiliere       (module INS ; Filiere inchangée)
+  id_accreditation
+  id_filiere               UNIQUE, FK → Filiere
+  id_etat_accreditation    FK → EtatAccreditation
+  valide_du                DATE NULL
+  valide_au                DATE NULL
+  visible_candidat         BOOL DEFAULT true
+  modifie_le               DATETIME NULL
+  modifie_par              INT NULL → Users
 ```
 
-Seeds : états fictifs § Q2, **désactivables**. Aucune chaîne d'autorité publique.
+Seeds (si Q2 = a) : états **inactifs** ; l'admin active après relecture. Aucune chaîne d'autorité publique. Pas de ligne `AccreditationFiliere` = rien d'affiché.
 
 ### 4.4 Affichage public
 
 - Composant sobre à côté du nom : libellé seul (pas de logo d'État).
+- Affiché seulement si : ligne présente, `visible_candidat`, état `actif`, et (`valide_au` null ou ≥ aujourd'hui).
 - Si `bloque_candidature` : filière grisée ou message au dépôt.
 - EP-18 : lisible sans JS fantaisiste ; impression du récap possible plus tard.
 
@@ -107,8 +110,8 @@ Seeds : états fictifs § Q2, **désactivables**. Aucune chaîne d'autorité pub
 | Fichier | Créé / modifié | Rôle | Taille visée |
 |---|---|---|---|
 | `docs/conception/admissions/ins-03-accreditation.md` | créé | Plan | — |
-| `backend/migrations/0xxx-accreditation-filieres.js` | créé | Catalogue + colonnes | court |
-| `backend/models/EtatAccreditation.js`, `Filiere.js` | créé / modifié | Modèles | < 100 L |
+| `backend/migrations/0097-accreditation-filieres.js` | créé | `EtatAccreditation` + `AccreditationFiliere` (n° au visa) | court |
+| `backend/models/EtatAccreditation.js`, `AccreditationFiliere.js` | créé | Modèles INS ; **pas** de modif. `Filiere` | < 100 L |
 | `backend/routes/…` | créé / modifié | CRUD admin états ; lecture publique bornée | < 200 L |
 | `frontend/…` | modifié | Admin catalogue / affectation ; `/candidater` | écrans courts |
 | `backend/tests/…` | créé | Affichage + absence de littéraux interdits | — |
@@ -118,9 +121,9 @@ Seeds : états fictifs § Q2, **désactivables**. Aucune chaîne d'autorité pub
 ## 6. Données et migration
 
 - **Module propriétaire** : INS.
-- **Étend** `Filiere` ; **crée** `EtatAccreditation`.
-- **Numéro** : réservé au visa.
-- **Base peuplée** : filières existantes → `id_etat` null (rien affiché tant que l'admin ne configure pas).
+- **Crée** `EtatAccreditation` et `AccreditationFiliere` ; **`Filiere` inchangée**.
+- **Numéro** : **0097** (proposée, réservée au visa du chef).
+- **Base peuplée** : aucune ligne `AccreditationFiliere` (rien affiché) ; seeds catalogue inactifs si Q2 = a.
 - Ne modifie pas le schéma candidatures INS-01 au-delà de l'API de lecture jointe.
 
 ## 7. Sécurité, isolation et exigences produit
@@ -153,30 +156,34 @@ Public d'abord : **supérieur** (étape 3), là où l'accréditation **par fili�
 
 ## 8. Tests
 
-1. **Affichage** : état visible → libellé sur payload publique filière ; invisible / null → clé absente ou vide.
-2. **Blocage** (si Q5) : `bloque_candidature` → dépôt refusé ; sinon accepté.
-3. **Droits** : non-admin ne PATCH pas l'état.
-4. **Seeds** : aucun motif regex de ministère / sigle d'agence réelle dans les libellés livrés.
-5. **Régression INS-01** : candidater sans états configurés reste possible.
+1. **Affichage** : ligne `AccreditationFiliere` visible + état actif + dates OK → libellé sur payload publique ; pas de ligne / invisible → clé absente ou vide.
+2. **Date périmée** : `valide_au` dans le passé → **aucun** libellé au candidat ; bandeau admin présent.
+3. **Blocage** (si Q5) : `bloque_candidature` → dépôt refusé ; sinon accepté.
+4. **Droits** : non-admin ne PATCH pas l'état.
+5. **Seeds** : aucun motif regex de ministère / sigle d'agence réelle ; si Q2 = a, seeds `actif = false`.
+6. **Schéma** : migration n'altère pas `Filiere`.
+7. **Régression INS-01** : candidater sans `AccreditationFiliere` reste possible.
 
 ## 9. Étapes de livraison
 
 1. Conception (ce document) → relecture coordinateur → **visa du chef**.
-2. Réservation migration.
+2. Visa chef + confirmation migration **0097**.
 3. Attendre INS-01 (au moins filières ouvertes + `/candidater`).
-4. Migration + modèles + API + UI admin + affichage public.
+4. Migration (`EtatAccreditation`, `AccreditationFiliere`) + API + UI admin + affichage public.
 5. Tests § 8 ; fiche ; PR.
 
 ## 10. Risques et retour arrière
 
 | Risque | Mitigation |
 |---|---|
-| Libellés qui ressemblent à un sceau d'État | Seeds neutres + consigne admin ; pas de logo |
+| Libellés qui ressemblent à un sceau d'État | Seeds inactifs (Q2a) + consigne admin ; pas de logo |
+| Affirmation périmée au public | Masquage auto après `valide_au` (Q3) |
+| Toucher `Filiere` (EDT / moteur) | Table `AccreditationFiliere` à part (Q1) |
 | Confusion DOC-02 / INS-03 | DOC = vérif. diplôme ; INS = candidat |
 | INS-01 pas prêt | Pas de code avant |
 | Sur-ingénierie historique | Pas d'historique XL en S |
 
-Retour arrière : colonnes nulles + catalogue vide = comportement actuel (rien affiché).
+Retour arrière : supprimer les lignes `AccreditationFiliere` / catalogue = rien affiché.
 
 ## 11. Hors périmètre
 
