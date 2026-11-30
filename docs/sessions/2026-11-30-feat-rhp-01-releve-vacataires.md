@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor |
 | Chantier | RHP (hors chantier : conception seule) |
 | Dossier de travail | `..\travaux-planner\rhp-01-releve-vacataires` |
-| Dernier commit | *(après visa)* |
+| Dernier commit | `e65e68cd` |
 
 ## Objectif de la session
 
