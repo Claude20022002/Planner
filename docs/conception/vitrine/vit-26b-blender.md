@@ -6,7 +6,7 @@
 | Branche | `etude/vit-26b-blender`, depuis `a93d8bd5` |
 | Rédigé par | Codex, le 30 novembre 2026 |
 | Autorisation de l’essai | Demande du chef du 30 novembre consignée dans la fiche de mission VIT-26, section VIT-26b |
-| Visa de la planche | Attend le chef après comparaison des pistes |
+| Visa | Six personnages validés le 30 novembre. Choix des placements à faire par le chef. |
 
 ## Objet
 
@@ -31,7 +31,7 @@ Contrôler les dimensions, la transparence, l’absence de recadrage et les silh
 
 L’essai concerne une image décorative de la vitrine publique, utilisable quel que soit le type d’établissement. Les contextes EP-18 relatifs à l’appareil de l’élève et à l’équipement de la salle sont sans objet. Pour une connexion lente, l’étude [M12/N1](../../etude-marche/14-reprendre-et-depasser.md) impose le contrôle EP-19 à l’intégration. La mesure du WebP donne le coût du fichier seul. Le plafond de 200 Ko transférés se vérifie sur chaque page FR et EN après pose.
 
-Les personnages sont statiques. Un futur mouvement nécessiterait un squelette et un travail sur les articulations. Le choix de la famille et son usage sur le site attendent le visa du chef.
+L’essai initial livrait des images statiques. Le chef a retenu les figurines Blender pour la vitrine et les vidéos promotionnelles le 30 novembre.
 
 ## Famille (VIT-26c)
 
@@ -75,7 +75,7 @@ Chaque nouveau réglage est une clé facultative, dont la valeur par défaut rep
 python '.\vitrine\outils\personnages\planche.py' '..\boites\ressources\vit-26\blender\famille'
 ```
 
-`--role famille` rend seulement les quatre nouveaux rôles. Les rendus, `mesures.json` et `planche-vit-26c-famille.png` restent hors du dépôt jusqu’au visa. Hors de ce lot, et laissés à Codex : le squelette, les poses, les sources `.blend` et GLB, et l’intégration au site.
+`--role famille` rend seulement les quatre nouveaux rôles. Les rendus, `mesures.json` et `planche-vit-26c-famille.png` sont conservés dans les ressources de revue. Le lot atelier ci-dessous prend la suite de cet essai.
 
 ## Atelier des six personnages (suite de VIT-26b)
 
@@ -85,3 +85,30 @@ Demande du chef relayée par le coordinateur le 30 novembre après le visa des s
 - Six poses nommées, éditables dans les actions Blender : accueillir, montrer du doigt, tenir une tablette, réfléchir, s’appuyer sur un bord et s’asseoir. Les actions servent de points de départ pour l’animation. L’atelier livre un fichier Blender et un GLB par personnage, ainsi que les instructions de régénération et de rendu.
 - Construire une copie de la vitrine dans l’atelier. Deux placements par page sur l’accueil, un module et Comparer, dans le contenu de la page. Capturer les vraies pages à 1 440 et 390 px. Les figurines décoratives gardent un texte de remplacement vide et laissent les commandes et le contenu lisibles.
 - Mesurer le poids transféré par variante avec le vérificateur officiel EP-19. Le chef choisira les placements à retenir avant toute modification de la vitrine publiée.
+
+### Squelette et fichiers éditables
+
+Chaque personnage dispose de 17 ou 18 os. Les volumes du visage et les accessoires rigidement attachés suivent leur os. Les maillages des manches, des jambes et du vêtement partagent les poids aux articulations. La pose s’édite en cinématique directe dans Blender. Les six actions à deux clés décrivent des poses fixes à partir desquelles une animation peut être construite. Les variantes « montrer » et « tenir une tablette » révèlent un accessoire de geste lorsque le personnage en a besoin.
+
+`rendre.py` produit les portraits de référence ou pilote `atelier.py`, `armature.py` et `poses.py` pour les fichiers éditables et les rendus en pose. Avec `--role tous --sources <atelier> --pose toutes`, il produit les six `.blend`, les six GLB et 36 PNG transparents de trois quarts. L’atelier, voisin du dossier de travail, contient son `LISEZMOI.md` et les commandes de reproduction. Les cinq autres personnages donnent les mêmes dix images de référence RGBA que la version validée. Les deux images de l’administration montrent le carré allongé jusqu’à la mâchoire.
+
+### Essais dans la vitrine construite
+
+Les maquettes ont été construites avec Astro depuis les sources du lot. Les variantes modifient une copie du HTML produit et ajoutent un WebP transparent à chaque page. Les captures françaises montrent le navigateur à 1 440 et 390 px. La planche HTML dans `atelier-personnages/maquettes` donne les détails et les pages entières. Les personnages prennent appui sur des contenus existants, à l’échelle du bloc. Sur téléphone, un espace dégage les commandes. Dans Comparer B, le personnage passe de l’en-tête de colonne au titre de la première carte selon la largeur. Les captures utilisent le réglage de mouvement réduit.
+
+Poids en octets transférés, avec le vérificateur officiel EP-19 et le gzip de niveau 1. Le plafond est de 204 800 octets. Les six variantes passent dans les deux langues.
+
+| Variante | Placement essayé | Français | Anglais |
+|---|---|---:|---:|
+| Accueil A | Parent appuyé au cadre du planning | 150 179 | 148 089 |
+| Accueil B | Élève assis sur le bord du comparatif | 145 814 | 143 731 |
+| Emploi du temps A | Enseignant qui montre le planning | 114 638 | 114 149 |
+| Emploi du temps B | Vacataire assise sur le bord de l’avis de refus | 109 735 | 109 252 |
+| Comparer A | Direction avec tablette dans l’encadré Méthode | 80 502 | 80 099 |
+| Comparer B | Administration qui désigne le critère | 80 970 | 80 597 |
+
+### Questions au chef
+
+1. Validez-vous le carré rallongé avec le casque ? Proposition de conserver la longueur jusqu’à la mâchoire montrée dans `retouche-administration.png`.
+2. Quels placements retenir ? Proposition d’essayer l’élève en accueil B, la vacataire en Emploi du temps B et la direction en Comparer A. Les variantes A/B restent disponibles pour comparer à taille réelle.
+3. Quel mouvement doit entrer dans le futur lot vitrine ? Proposition de choisir après le visa des placements un geste court au défilement, avec les personnages immobiles quand le mouvement réduit est demandé. Les poses Blender restent également disponibles pour les vidéos.
