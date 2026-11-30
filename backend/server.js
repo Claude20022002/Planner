@@ -11,6 +11,7 @@ import { purgerCompteursDebit } from "./middleware/rateLimiterMiddleware.js";
 import { purgerGenerations } from "./services/ia/quiz.js";
 import { purgerStudio } from "./services/studio/iaGeneration.js";
 import { demarrerRenvoiQuotidien } from "./services/calendrier/envoiEdt.js";
+import { purgerAppelsHorsLigne } from "./services/presences/horsLigne.js";
 import { demarrerRappelsAppel } from "./services/presences/rappelAppel.js";
 import { passage } from "./services/taches/periodiques.js";
 import { passerDesactivations } from "./services/desactivation/programmation.js";
@@ -79,6 +80,7 @@ const seedIfRequested = async () => {
         const purgerSecurite = () => {
             passage("purge-journal", purgerJournal, (n) => n && `${accorder(n, "événement ancien supprimé", "événements anciens supprimés")} du journal de sécurité`);
             passage("purge-limiteurs", purgerCompteursDebit);
+            passage("purge-appels-hors-ligne", purgerAppelsHorsLigne);
             // Quiz par IA : générations interrompues, brouillons et supports de plus de 30 jours
             passage("purge-quiz-ia", purgerGenerations);
             passage("purge-studio-quiz", purgerStudio);

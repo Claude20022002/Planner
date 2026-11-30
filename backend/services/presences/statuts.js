@@ -1,5 +1,7 @@
+/** Saisie manuelle et journal des corrections de l’appel. */
 import { AppelSeance, Presence } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
+import { avecAppelVerrouille, avancerRevision } from "./transactionAppel.js";
 import { journaliser } from "../journalSecurite.js";
 import { etudiantsAttendus, seanceDeLEnseignant } from "./appel.js";
 
@@ -19,25 +21,29 @@ export const STATUTS_APPEL = ["present", "retard", "absent"];
 export const marquerPresence = async (user, id, idEtudiant, choix = {}, contexte = null) => {
     const statut = choix.statut ?? (choix.present === true ? "present" : "absent");
     if (!STATUTS_APPEL.includes(statut)) throw new ErreurMetier("Statut inconnu : présent, en retard ou absent", 400);
-    const seance = await seanceDeLEnseignant(user, id);
-    if (!(await etudiantsAttendus(seance)).some((e) => e.id_user === idEtudiant)) throw new ErreurMetier("Cet étudiant n'est pas attendu à cette séance", 404);
+    const correction = await avecAppelVerrouille(id, async (transaction) => {
+        const seance = await seanceDeLEnseignant(user, id, transaction);
+        if (!(await etudiantsAttendus(seance, transaction)).some((e) => e.id_user === idEtudiant)) throw new ErreurMetier("Cet étudiant n'est pas attendu à cette séance", 404);
 
-    const where = { id_affectation: seance.id_affectation, id_user: idEtudiant };
-    const avant = await Presence.findOne({ where });
-    // Lu avant la mise à jour : update() modifie l'objet lui-même
-    const precedent = avant?.statut ?? "absent";
-    const maintenant = new Date();
-    if (statut === "absent") {
-        await Presence.destroy({ where });
-    } else {
-        const champs = { statut, motif: String(choix.motif ?? "").trim().slice(0, 200) || null, modifie_par: user.id_user, modifie_le: maintenant };
-        if (avant) await avant.update(champs);
-        else await Presence.create({ ...where, ...champs, source: "manuel", marque_le: maintenant });
-    }
+        const where = { id_affectation: seance.id_affectation, id_user: idEtudiant };
+        const avant = await Presence.findOne({ where, transaction });
+        // Lu avant la mise à jour : update() modifie l'objet lui-même
+        const precedent = avant?.statut ?? "absent";
+        const maintenant = new Date();
+        if (statut === "absent") {
+            await Presence.destroy({ where, transaction });
+        } else {
+            const champs = { statut, motif: String(choix.motif ?? "").trim().slice(0, 200) || null, modifie_par: user.id_user, modifie_le: maintenant };
+            if (avant) await avant.update(champs, { transaction });
+            else await Presence.create({ ...where, ...champs, source: "manuel", marque_le: maintenant }, { transaction });
+        }
 
-    const appel = await AppelSeance.findByPk(seance.id_affectation);
-    if (appel?.ferme_le && precedent !== statut) {
-        await journaliser(contexte, { evenement: "presence_corrigee", user, details: { id_affectation: seance.id_affectation, id_etudiant: idEtudiant, avant: precedent, apres: statut } });
-    }
+        const appel = await AppelSeance.findByPk(seance.id_affectation, { transaction });
+        await avancerRevision(seance.id_affectation, transaction);
+        return appel?.ferme_le && precedent !== statut
+            ? { id_affectation: seance.id_affectation, id_etudiant: idEtudiant, avant: precedent, apres: statut }
+            : null;
+    });
+    if (correction) await journaliser(contexte, { evenement: "presence_corrigee", user, details: correction });
     return { statut, present: statut !== "absent" };
 };
