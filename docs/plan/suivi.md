@@ -20,7 +20,8 @@ Ce que contient ce tableau, en une vue. Le détail est dans « Missions en cours
 - #280 (QJE-03) : recette Android.
 
 **En cours chez les agents** :
-- Codex, sans éditeur : **correction de BIB-06** (`modere_le`) depuis 10 h 48 ; recette MinIO ensuite par le chef ;
+- **BIB-06** (`feat/bib-06-api-documents`, `7a9d33d0`, migration 0092) : correction relue, MySQL 8.4 vert ; **recette MinIO par le chef**, puis push et PR ;
+- Codex, sans éditeur : libre ;
 - Codex, session de l'éditeur : **VIT-26** : Icons8 suspendu (le chef écrit à Icons8, licence), **images fixes générées** de personnages originaux en attendant, planche au chef ; consigne en boîte, à lire sur « lis ta boîte » ;
 - agent de Cursor : boîte vide, quatre corrections livrées et relues ; prochaine mission à fixer (QUA-13 ou la suite d'EP-18) ;
 - Alexis : #229, #265, #230, #269 à corriger (messages en attente de transmission).
