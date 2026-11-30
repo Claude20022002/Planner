@@ -35,3 +35,4 @@ Pour chaque plan : `docs/conception/<module>/<identifiant>-<mot>.md`, la ligne d
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-11-30 | mission écrite sur l'accord du chef ; consigne en boîte (`2026-11-30-1949-decisions-rouvertes.md`) | à lire par l'agent |
+| 2026-11-30 20 h 54 | MOB-11 (`afa8bfb6`) relu, faits vérifiés dans le code ; **visé par le chef** (coller le lien dans l'app, TOTP dans l'app, outil admin existant) ; corrections et report du visa en boîte (`2026-11-30-2054-mob-11-vise.md`), puis COU-12 | plan visé |
