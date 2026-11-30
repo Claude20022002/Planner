@@ -21,7 +21,7 @@ Ce que contient ce tableau, en une vue. Le détail est dans « Missions en cours
 
 **En cours chez les agents** :
 - **BIB-06** (`feat/bib-06-api-documents`, `7a9d33d0`, migration 0092) : correction relue, MySQL 8.4 vert ; **recette MinIO par le chef**, puis push et PR ;
-- Codex, sans éditeur : **VIT-26b retenu par le chef** ; lot en cours depuis 11 h 51 : famille complète, squelette et poses, sources `.blend`/GLB hors du dépôt, planche des personnages intégrés aux vraies pages ;
+- Codex, sans éditeur : **VIT-26b retenu par le chef** ; **sans quota jusqu'à 14 h 17** ; lot à relancer ensuite : famille complète, squelette et poses, sources `.blend`/GLB hors du dépôt, planche des personnages intégrés aux vraies pages ;
 - Codex, session de l'éditeur : VIT-26, images générées **annulées** (le chef retient les personnages Blender) ; consigne d'arrêt en boîte ;
 - agent de Cursor : **conception de l'étape 3** (RHP-01 d'abord ; hors chantier, plans seulement, accord du chef) ; consigne en boîte, à lire sur « lis ta boîte » ;
 - Alexis : #229, #265, #230, #269 à corriger (messages en attente de transmission).
