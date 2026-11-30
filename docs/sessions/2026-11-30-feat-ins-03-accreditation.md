@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor |
 | Chantier | INS (hors chantier : conception seule) |
 | Dossier de travail | `..\travaux-planner\ins-03-accreditation` |
-| Dernier commit | *(après visa)* |
+| Dernier commit | `04209ba8` |
 
 ## Plan
 
