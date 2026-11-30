@@ -6,7 +6,7 @@
 | Branche | `etude/vit-26b-blender`, depuis `a93d8bd5` |
 | Rédigé par | Codex, le 30 novembre 2026 |
 | Autorisation de l’essai | Demande du chef du 30 novembre consignée dans la fiche de mission VIT-26, section VIT-26b |
-| Visa | Six personnages validés le 30 novembre. Choix des placements à faire par le chef. |
+| Visa | Six personnages, carré de l’administration et trois placements validés par le chef le 30 novembre. |
 
 ## Objet
 
