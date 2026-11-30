@@ -86,7 +86,7 @@ function ContenuDashboard({ children }) {
   }, [user?.id_user, user?.role]);
 
   const handleLogout = async () => {
-    await logout();
+    if (!await logout()) return;
     navigate('/connexion');
   };
 

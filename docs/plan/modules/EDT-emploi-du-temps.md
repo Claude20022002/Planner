@@ -28,6 +28,7 @@ C'est le cœur du produit d'aujourd'hui, et il est mûr.
   - **Correction de l'étude** : une séance passée devient déjà « réalisée » toute seule (`marquerRealisees`, `services/planning/suivi.js`). Ce qui manquait, c'est de **terminer l'appel** d'une séance passée.
   - La liste d'appel de chaque séance s'imprime (`components/appel/feuilleAppel.js`), à l'avance aussi : l'onglet « Appel » d'une classe montre les 7 prochains jours.
   - L'appel fait sur papier se saisit, puis se termine du lendemain au 7e jour inclus (`services/presences/apresCoup.js`, `POST /api/presences/seances/:id/apres-coup`). Il compte (taux de présence, heures payées) et se voit : son visa est « appel saisi après coup », distinct de l'appel validé (réponse du chef). L'action est journalisée (`appel_saisi_apres_coup`).
+- **Visa du pilote MOB-08** ([conception](../../conception/application/mob-08-appel-hors-ligne.md)). Une clôture hors ligne garde sa provenance et l'heure serveur de réception. Après le jour de la séance, elle compte comme M-1 et apparaît dans le suivi sous « Appel hors ligne reçu après coup ». La provenance subsiste après la purge du reçu et de ses choix.
 - **Décisions en vigueur** :
   - publication par l'administration ;
   - report proposé par le système puis validé (21 octobre) ;

@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Alert, Box, Chip, List, ListItem, ListItemButton, ListItemText, Paper, Skeleton } from '@mui/material';
+import { Alert, Box, Chip, IconButton, List, ListItem, ListItemButton, ListItemText, Paper, Skeleton } from '@mui/material';
+import { DownloadForOffline } from '@mui/icons-material';
 import EmptyState from '../../design-system/components/EmptyState';
 import BoutonImprimer from '../appel/BoutonImprimer';
+import { useAppelsLocaux } from '../appel/useAppelsLocaux';
+import { useAuth } from '../../contexts/AuthContext';
 import { espaceCoursAPI } from '../../services/espaceCours';
 import { localeEcran } from '../../utils/dates';
 // La date de l'école, pas celle du fuseau du navigateur (faux entre 23 h et minuit avec une base de fuseaux ancienne)
@@ -23,6 +26,9 @@ export default function OngletAppel({ idCours, idGroupe }) {
   const navigate = useNavigate();
   const [seances, setSeances] = useState(null);
   const [erreur, setErreur] = useState(false);
+  const { user } = useAuth();
+  const compte = user?.role === 'enseignant' ? String(user.id_user) : null;
+  const { lignes, disponible } = useAppelsLocaux(compte);
   const locale = localeEcran(i18n.language);
 
   useEffect(() => {
@@ -49,13 +55,25 @@ export default function OngletAppel({ idCours, idGroupe }) {
       <List disablePadding>
         {seances.map((s, i) => {
           const ouvrable = s.appel === 'ouvert' || s.appel === 'ferme' || (s.appel === 'a_faire' && (s.date === aujourdhui() || s.saisie_apres_coup));
+          const local = lignes?.find((l) => l.id === s.id_affectation);
+          const preparable = disponible && s.appel !== 'ferme' && s.date >= aujourdhui();
+          const appel = `/appel/${s.id_affectation}`;
           return (
-            <ListItem key={s.id_affectation} disablePadding divider={i < seances.length - 1} secondaryAction={<BoutonImprimer idAffectation={s.id_affectation} icone />}>
-              <ListItemButton disabled={!ouvrable} onClick={() => navigate(`/appel/${s.id_affectation}`)} sx={{ gap: 2, '&.Mui-disabled': { opacity: 1 } }}>
+            <ListItem key={s.id_affectation} disablePadding divider={i < seances.length - 1} secondaryAction={
+              <Box sx={{ display: 'flex' }}>
+                {preparable && !local && (
+                  <IconButton title={t('appelHorsLigne.titre')} aria-label={t('appelHorsLigne.titre')} onClick={() => navigate(`${appel}?hors-ligne=1`)}>
+                    <DownloadForOffline />
+                  </IconButton>
+                )}
+                <BoutonImprimer idAffectation={s.id_affectation} icone />
+              </Box>
+            }>
+              <ListItemButton disabled={!ouvrable && !local} onClick={() => navigate(appel)} sx={{ gap: 2, pr: preparable && !local ? 9 : 4, '&.Mui-disabled': { opacity: 1 } }}>
                 <ListItemText
                   // Majuscule à la première lettre seulement (« Jeudi 15 octobre »)
                   primary={<Box component="span" sx={{ display: 'inline-block', '&::first-letter': { textTransform: 'uppercase' } }}>{date(s)}</Box>}
-                  secondary={[`${s.heure_debut}–${s.heure_fin}`, s.salle, bilan(s)].filter(Boolean).join(' · ')}
+                  secondary={[`${s.heure_debut}–${s.heure_fin}`, s.salle, bilan(s), local && t(`appelHorsLigne.${local.etat}`)].filter(Boolean).join(' · ')}
                 />
                 <Chip size="small" color={COULEUR[s.appel]} variant={s.appel === 'ferme' ? 'filled' : 'outlined'} label={t(`espaceCours.appel.etats.${etat(s)}`)} sx={{ mr: 4 }} />
               </ListItemButton>
