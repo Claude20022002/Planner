@@ -32,3 +32,47 @@ Contrôler les dimensions, la transparence, l’absence de recadrage et les silh
 L’essai concerne une image décorative de la vitrine publique, utilisable quel que soit le type d’établissement. Les contextes EP-18 relatifs à l’appareil de l’élève et à l’équipement de la salle sont sans objet. Pour une connexion lente, l’étude [M12/N1](../../etude-marche/14-reprendre-et-depasser.md) impose le contrôle EP-19 à l’intégration. La mesure du WebP donne le coût du fichier seul. Le plafond de 200 Ko transférés se vérifie sur chaque page FR et EN après pose.
 
 Les personnages sont statiques. Un futur mouvement nécessiterait un squelette et un travail sur les articulations. Le choix de la famille et son usage sur le site attendent le visa du chef.
+
+## Famille (VIT-26c)
+
+Le chef a retenu les figurines Blender le 30 novembre. La famille ajoute quatre rôles aux deux figurines validées. Elle garde le même corps, le même éclairage, la même caméra et le même rendu. Session Claude, branche `etude/vit-26b-famille`, à la demande du chef (fiche de mission VIT-26, section VIT-26c).
+
+| Rôle | Trait reconnaissable | Carnation et silhouette |
+|---|---|---|
+| Enseignant | veste zippée bleu pétrole, carnet, main tendue | brun, de référence |
+| Élève | pull mauve, sac à dos | clair doré, de référence |
+| Administration | carré lisse, casque d’accueil avec micro, classeur à onglets | olive, buste plus fin, un peu plus petite |
+| Parent | manteau long à boutons, écharpe nouée, barbe, téléphone tendu | très foncé, plus large, un peu plus grand |
+| Vacataire | queue de cheval, sacoche en bandoulière, gobelet couvert | très clair rosé, fine, la plus petite |
+| Direction, pour le comparatif | veste bordeaux à revers et pochette, cheveux gris, lunettes, tablette | brun moyen, taille de référence |
+
+Les tablettes et téléphones montrent seulement des aplats. Aucune figurine ne porte de texte, de logo ou de marque.
+
+**Script.** Le fichier unique est découpé en modules de moins de 300 lignes, sans changer l’ordre de construction :
+
+- `formes.py` regroupe les matières et les volumes ;
+- `corps.py` le visage, la coiffure, les mains et la tenue ;
+- `accessoires.py` un accessoire par fonction ;
+- `roles.py` les six préréglages ;
+- `rendre.py` la scène et le rendu ;
+- `planche.py` les WebP, les mesures et la planche, avec Pillow, hors de Blender.
+
+Chaque nouveau réglage est une clé facultative, dont la valeur par défaut reproduit l’ancien calcul :
+
+- `masse` et `evasement` règlent la coupe de cheveux ;
+- `oreilles` les montre ou les cache ;
+- `carrure` élargit le buste et les épaules ;
+- `stature` met toute la figurine à l’échelle depuis le sol ;
+- `bas` allonge le vêtement en manteau ;
+- `manche_droite` règle le bras droit ;
+- `devant` choisit la glissière, les poches, les boutons, le manteau ou les revers ;
+- `teintes` ajoute les matières des accessoires.
+
+**Contrôle.** L’enseignant et l’élève rendus par le nouveau script sont identiques au pixel près aux images validées (comparaison RGBA après décodage, quatre vues). Les WebP gardent les réglages de VIT-26b (Pillow, qualité 82, méthode 6) et un canal alpha identique.
+
+```powershell
+& 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe' -b --factory-startup -t 8 --python-exit-code 1 -P '.\vitrine\outils\personnages\rendre.py' -- '..\boites\ressources\vit-26\blender\famille' --role tous
+python '.\vitrine\outils\personnages\planche.py' '..\boites\ressources\vit-26\blender\famille'
+```
+
+`--role famille` rend seulement les quatre nouveaux rôles. Les rendus, `mesures.json` et `planche-vit-26c-famille.png` restent hors du dépôt jusqu’au visa. Hors de ce lot, et laissés à Codex : le squelette, les poses, les sources `.blend` et GLB, et l’intégration au site.
