@@ -76,3 +76,12 @@ python '.\vitrine\outils\personnages\planche.py' '..\boites\ressources\vit-26\bl
 ```
 
 `--role famille` rend seulement les quatre nouveaux rôles. Les rendus, `mesures.json` et `planche-vit-26c-famille.png` restent hors du dépôt jusqu’au visa. Hors de ce lot, et laissés à Codex : le squelette, les poses, les sources `.blend` et GLB, et l’intégration au site.
+
+## Atelier des six personnages (suite de VIT-26b)
+
+Demande du chef relayée par le coordinateur le 30 novembre après le visa des six personnages. Le carré de l’administration descend jusqu’à la mâchoire, avec son casque. Les dix vues des cinq autres personnages servent de référence pixel pour pixel pour le rendu sans pose.
+
+- Squelette FK de la racine aux pieds, avec bassin, torse, tête, bras, avant-bras et mains. Les manches et les jambes se plient avec les articulations. Les accessoires suivent la tête, le torse ou la main qui les tient.
+- Six poses nommées, éditables dans les actions Blender : accueillir, montrer du doigt, tenir une tablette, réfléchir, s’appuyer sur un bord et s’asseoir. Les actions servent de points de départ pour l’animation. L’atelier livre un fichier Blender et un GLB par personnage, ainsi que les instructions de régénération et de rendu.
+- Construire une copie de la vitrine dans l’atelier. Deux placements par page sur l’accueil, un module et Comparer, dans le contenu de la page. Capturer les vraies pages à 1 440 et 390 px. Les figurines décoratives gardent un texte de remplacement vide et laissent les commandes et le contenu lisibles.
+- Mesurer le poids transféré par variante avec le vérificateur officiel EP-19. Le chef choisira les placements à retenir avant toute modification de la vitrine publiée.
