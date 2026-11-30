@@ -2,13 +2,13 @@
 
 | | |
 |---|---|
-| État | ouverte : plan à écrire **après l'étude des parcours par rôle** et la construction de ses manques bloquants |
-| Agent | à fixer avec le chef (voir la question 1) ; proposition : **Codex**, qui aura écrit l'étude des parcours et connaîtra chaque manque |
+| État | ouverte : **plan confié à Codex le 30 nov.** (accord du chef) ; aucun code avant son visa |
+| Agent | **Codex** sans éditeur (décision du chef du 30 nov., question 1 de la fiche) ; le coordinateur relit |
 | Modèle recommandé | le plus capable : la recette touche toute l'application, la base neuve et la CI |
 | Attribuée le | 2026-11-28, par le coordinateur ; demande du chef du 28 nov. |
 | Module et chantier | [QUA](../modules/QUA-qualite-docs.md) · **hors chantier**, sur la demande du chef ; dépend de PLA-03 (base neuve) |
 | Fonction | QUA-13 : des « profils de recette » automatiques (administrateur, responsable de filière, enseignant permanent, vacataire, étudiant web, étudiant mobile) jouent chacun son parcours complet sur une base neuve, et produisent un rapport complet avec captures · taille L, en lots |
-| Branche | `test/qua-13-recette-automatique`, depuis `origin/main` |
+| Branche | `test/qua-13-recette-automatique`, depuis `origin/main` `59a688d7`, dossier `..\travaux-planner\qua-13-recette-automatique` |
 | Plan de conception | à écrire : `docs/conception/qualite/qua-13-recette-automatique.md` · **validé par le chef** (étendue, rapport, fréquence) |
 
 ## Ce que le chef a demandé (28 nov.)
@@ -61,3 +61,4 @@
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-11-28 | fiche écrite sur la demande du chef ; attend la fin de l'étude des parcours par rôle et la construction de ses manques bloquants | — |
+| 2026-11-30 | le chef lance le plan : Codex l'écrit (consigne `2026-11-30-1942-qua-13-plan.md`), à partir de l'étude des parcours par rôle (`etude/parcours-par-role`, `3ab7d4ec`, pas encore poussée) ; les manques à construire d'abord sont fusionnés, sauf BIB-06 (recette MinIO du chef) | plan en cours |
