@@ -6,9 +6,28 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
-## État au 29 novembre 2026, 16 h 50 (coordinateur, soir)
+## État au 30 novembre 2026, 11 h 15 (coordinateur)
 
 Ce que contient ce tableau, en une vue. Le détail est dans « Missions en cours » et dans le tableau des fonctions.
+
+**Fusionné le 30 nov.** : coordination du 29 nov. (#302, #305, #307), vers 9 h 40.
+
+**Prêt, relu par le coordinateur, attend le chef** (push, PR, CI, fusion ; détail dans [decisions.md](decisions.md), 30 nov.) :
+- **#306 VIT-25, lot Emploi du temps** : CI verte, à fusionner ;
+- **#285 QJE-15** : correction du mobile `394545ba` à pousser (la CI était rouge sur `0fcbe377`) ; à fusionner **avant Robot Route** ;
+- **MOB-08** (`feat/mob-08-appel-hors-ligne`, `93f93678`, migration 0089) : serveur et web, tests QR, co-enseignant et Slow 3G ajoutés ; à pousser, PR ;
+- **EP-18 copie saisie** (`69a9d0ca`, 0090), **sondage papier** (`2931ded1`, 0091, seuil sur les voix en ligne), **Robot Route au tableau** (`44c0a32b`, sans migration ; conflit simple avec #285 sur `robot-route.js`) : à pousser, PR ;
+- #280 (QJE-03) : recette Android.
+
+**En cours chez les agents** :
+- Codex, sans éditeur : **correction de BIB-06** (`modere_le`) depuis 10 h 48 ; recette MinIO ensuite par le chef ;
+- Codex, session de l'éditeur : **VIT-26** : Icons8 suspendu (le chef écrit à Icons8, licence), **images fixes générées** de personnages originaux en attendant, planche au chef ; consigne en boîte, à lire sur « lis ta boîte » ;
+- agent de Cursor : boîte vide, quatre corrections livrées et relues ; prochaine mission à fixer (QUA-13 ou la suite d'EP-18) ;
+- Alexis : #229, #265, #230, #269 à corriger (messages en attente de transmission).
+
+**Ensuite** : QJE-18 (session Claude à ouvrir par le chef), QUA-13 (recette automatique, plan à écrire).
+
+## État au 29 novembre 2026, 16 h 50 (coordinateur, soir)
 
 **Fait depuis le 26 nov.** (fusionné dans `main`) : plan de QJE-17 (#291), QJE-17a modules QUI, JEU, IAG (#292), coordination du 26 et du 27 nov. (#287, #288), montée d'Astro et audit du site (#293), coordination du 28 nov. (#301), « 1 absents » (#296), parcours sans appareil, plan (#297), M-2a le quiz imprimé (#299) : fusionnées le 29 nov., ADM-02a (#281), VIT-23 (#282), M-11 (#283), VIT-20f (logos #284, grilles #286), Q-20 l'identifiant de connexion (#270), correctif du parcours IIIA (#289), neutralité : emplois du temps réels hors du dépôt (#290), **M-1 la feuille d'appel saisie après coup (#300) ADM-02b la page « Configuration » (#294), VIT-24 (#295) et le premier lot de VIT-25 (#298), le 29 nov. vers 14 h ; ADM-02c, l'onglet « Règles de génération » (#303), vers 14 h 45 ; EXP-06, le premier administrateur (#304), vers 16 h 15**.
 
@@ -116,7 +135,7 @@ Qui travaille sur quoi, module par module. Tenu par le **coordinateur** ([organi
 | VIT | suite de VIT-20 (n° 1 de la file de Codex) : VIT-20f, logos officiels (#284), puis grilles compactes (#286) ; ensuite VIT-24 | **Codex**, son modèle le plus fort | #284 (`a9ff151c`) puis #286 (`5aad8f6f`, contient #284), CI vertes | VIT-20d, VIT-21, VIT-22 fusionnées ; **#284 et #286 relues : prêtes** (tests refaits et montrés en échec sur l'ancien code, dans un dossier du coordinateur) ; fusion : #284, puis #286 | 27 nov. : **#284 et #286 prêtes** | [vit-20-equipe](missions/vit-20-equipe.md) |
 | VIT | VIT-24 finitions du catalogue et des pages de modules ; la tuile « Notes et évaluations » (décisions du chef du 27 nov.) | **Codex**, son modèle le plus fort | `feat/vit-24-finitions-modules` (à créer après la fusion de #286) | fiche écrite ; plan, planche de rendus et phrases nouvelles au chef ; aucun code avant | 27 nov. : fiche écrite | [vit-24-finitions-modules](missions/vit-24-finitions-modules.md) |
 | VIT | VIT-25 captures, boucles en motion design et animations du site, sur des données fictives ; avec VIT-09b (#227) | **Codex, session de l'éditeur** | `feat/vit-25-videos-site` (`b8290b7f`, non poussée) ; premier lot fusionné (#298) | plan visé (seize propositions) ; lot Emploi du temps visé par le chef (textes, puis médias) et intégré : quatre boucles FR et EN, guide en six étapes, FAQ, empreinte ; lots suivants : pages de modules, Quiz et Jeux après QJE-17 | 29 nov. 16 h 40 : **lot Emploi du temps prêt pour la PR** (43 pages, 175 unitaires, 28 rendus, 85 parcours dont axe-core, EP-19 179 977 octets, deux tests qui mordent) | [vit-25-videos-site](missions/vit-25-videos-site.md) |
-| VIT | VIT-26 des personnages légèrement animés, un par rôle, et une comparaison plus vivante (demande du chef du 29 nov.) | **Codex, session de l'éditeur**, après le lot en cours de VIT-25 | `feat/vit-26-personnages` (à créer) | fiche écrite ; plan et planche d'essai (trois personnages, deux styles, un animé, maquette du comparatif) au chef ; aucun code avant | 29 nov. : en boîte | [vit-26-personnages](missions/vit-26-personnages.md) |
+| VIT | VIT-26 des personnages légèrement animés, un par rôle, et une comparaison plus vivante (demande du chef du 29 nov.) | **Codex, session de l'éditeur**, après le lot en cours de VIT-25 | `feat/vit-26-personnages` (plan et planche SVG `f140966d`, plan Icons8 `71a21027`, fiche `b3a69764`) | **précisions du chef du 30 nov.** : style 3D façon figurines, sources gratuites, animation optionnelle ; Icons8 retenu puis **suspendu** (licence : le chef écrit à Icons8) ; **en attendant, images fixes générées** de personnages originaux, planche au chef ; aucun code avant | 30 nov. 10 h 50 : consigne en boîte (éditeur) | [vit-26-personnages](missions/vit-26-personnages.md) |
 | EXP | suite de l'audit (#198, fusionnée) : partie `vitrine/` le 27 nov. avec la montée d'Astro (n° 3 de la file de l'agent de Cursor) ; revue de l'exception picomatch avant le 18 déc. | agent de Cursor pour `vitrine/`, **après Q-37** | `fix/audit-vitrine` (à créer le 27 nov.) | **mission remise le 26 nov.** : le site passe sous `scripts/audit.mjs`, Astro 7.4.5 et `@astrojs/react` 7.1.2 montés à la dernière 7.x qui a 14 jours ; § 7 « Exécution » du plan d'abord, validé par le coordinateur | 26 nov. : fiche écrite | [fix-audit-vitrine](missions/fix-audit-vitrine.md) |
 | STA | STA-01 offres de stage, fiche publique comprise | Alexis (Destroya2) | #230 | plan validé par le chef le 26 nov. ; à corriger : découpage d'`OffresStage.jsx`, conflit `App.jsx`, `i18n/index.js`, `publiee_le`, devise sans défaut | 26 nov. | — |
 | QUA | QUA-02 découper les fichiers trop longs, un fichier par branche : `salleController` (247 lignes) d'abord, puis, signalés par le lint de la CI le 26 nov., `frontend/src/App.jsx` (436), `frontend/src/pages/Annonces.jsx` (435), `frontend/src/design-system/board/DepartureBoard.jsx` (403) | **Alexis** (choix du chef, 26 nov.), après ses corrections de #265, #230, #229, #269 et #270 | `refactor/qua-02-<fichier>`, une par fichier | à faire ; avertissements anciens, aucun ne bloque la CI ; plan court par fichier, validé par le coordinateur | 26 nov. | [qua-02](missions/qua-02.md) |
