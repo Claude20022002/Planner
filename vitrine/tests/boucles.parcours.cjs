@@ -73,7 +73,7 @@ test('lecture protégée, lecture à la demande et pause durable', async (t) => 
       await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { effectiveType: '4g' } }));
       await page.route('**/*', servir);
       await page.goto(origine + '/en/applications/emploi-du-temps/');
-      const figure = page.locator('[data-boucle]');
+      const figure = page.locator('#demonstration-module [data-boucle]');
       await figure.locator('video').scrollIntoViewIfNeeded();
       await videoChargee(page);
       await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
@@ -85,6 +85,32 @@ test('lecture protégée, lecture à la demande et pause durable', async (t) => 
       await figure.locator('[data-ecran]').scrollIntoViewIfNeeded();
       await figure.getByRole('button', { name: 'Play the animation' }).waitFor();
       assert.equal(await figure.locator('video').evaluate((v) => v.paused), true);
+    } finally {
+      await page.close();
+    }
+  });
+
+  await t.test('guide numéroté et lecture de la seule boucle activée', async () => {
+    const page = await navigateur.newPage({ viewport: { width: 390, height: 850 }, reducedMotion: 'reduce' });
+    try {
+      const requetes = [];
+      page.on('request', (r) => { if (r.url().endsWith('.mp4')) requetes.push(r.url()); });
+      await page.route('**/*', servir);
+      await page.goto(origine + '/en/applications/emploi-du-temps/');
+      await page.getByRole('link', { name: 'View the guide', exact: true }).click();
+      assert.equal(new URL(page.url()).hash, '#guide');
+      const liste = page.locator('#guide ol');
+      assert.equal(await liste.locator('li').count(), 6);
+      assert.equal(await liste.evaluate((ol) => getComputedStyle(ol).listStyleType), 'decimal');
+      assert.equal(requetes.length, 0);
+      const figure = page.locator('#actions-emploi [data-boucle]').last();
+      const commande = figure.getByRole('button', { name: 'Play the animation' });
+      await commande.press('Enter');
+      await figure.locator('video').evaluate((video) => new Promise((resoudre) => {
+        if (!video.paused) resoudre();
+        else video.addEventListener('playing', resoudre, { once: true });
+      }));
+      assert.deepEqual(requetes, [origine + '/videos/boucles/emploi-du-temps/report-en.mp4']);
     } finally {
       await page.close();
     }

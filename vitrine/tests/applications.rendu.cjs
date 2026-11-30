@@ -42,7 +42,13 @@ for (const langue of ['fr', 'en']) {
         ...Object.keys(MODULES).filter((nom) => nom !== segment).map((nom) => '/' + langue + '/applications/' + nom + '/'),
         '/' + langue + '/applications/',
       ]);
-      assert.doesNotMatch(html, /href="#guide"|id="guide"/);
+      if (segment === 'emploi-du-temps') {
+        assert.match(html, /href="#guide"/);
+        assert.match(html, /<section id="guide"/);
+        assert.ok(html.indexOf('id="guide"') < html.indexOf('id="equipement"'));
+      } else {
+        assert.doesNotMatch(html, /href="#guide"|id="guide"/);
+      }
       assert.ok(html.indexOf('id="page-titre"') < html.indexOf('id="fonctionnalites"'));
       assert.ok(html.indexOf('id="equipement"') < html.indexOf('id="autres-applications"'));
       const equipement = html.match(/<section id="equipement"[^>]*>([\s\S]*?)<\/section>/g) || [];
