@@ -94,3 +94,14 @@ Elles remplacent ce qui, plus haut, dit le contraire ([decisions.md](../decision
 - **Source** : des bibliothèques gratuites seulement, et plus des personnages dessinés pour Planner. Une seule famille cohérente pour tous les rôles ; la licence de chaque personnage relevée dans le plan. Une citation d'auteur sur le site revient au chef.
 - **Animation** : optionnelle ; si elle existe, les règles ci-dessus restent.
 - Inchangés : un personnage par rôle et un dans la comparaison, EP-19 (200 Ko par page), plan et planche au chef avant le code, comparaison finale avec le travail du collaborateur du chef.
+
+## VIT-26b · essai de personnages modelés dans Blender (chef, 30 nov.)
+
+| | |
+|---|---|
+| Agent | **Codex, lancement sans éditeur** (la session de l'éditeur garde les images générées) |
+| Branche | `etude/vit-26b-blender`, depuis `origin/main` ; dossier `..\travaux-planner\vit-26b-blender` (créé par le coordinateur) |
+| Objet | nos propres personnages, modelés par script dans Blender 5.2 (installé : `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`, en mode sans fenêtre `-b -P`), dans le style 3D doux et arrondi des références du chef, sans reprendre leurs personnages ; ils nous appartiennent et pourront s'animer plus tard |
+| Livrable | un plan court (`docs/conception/vitrine/vit-26b-blender.md`) et un **essai** : un personnage (l'enseignant) produit par un script Python reproductible, rendu en PNG 512 px de face et de trois quarts, poids en WebP, temps de rendu ; si le temps le permet, une variante (élève) qui réutilise le même script avec d'autres paramètres ; **planche au chef** |
+| Périmètre | le plan ; les scripts dans `vitrine/outils/personnages/` (nouveau dossier) ; la fiche de session. Les rendus restent **hors du dépôt**, dans `..\boites\ressources\vit-26\blender\`, jusqu'au visa. Aucun fichier de `vitrine/src` ni de `vitrine/public` |
+| Comparaison | avec les images générées (session de l'éditeur) et le travail du collaborateur du chef : le chef choisit à la fin |
