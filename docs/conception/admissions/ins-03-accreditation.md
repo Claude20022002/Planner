@@ -5,7 +5,7 @@
 | Module | [INS](../../plan/modules/INS-admissions.md) · hors chantier (exception du chef, 30 nov. : conception seule) |
 | Branche | `feat/ins-03-accreditation` |
 | Rédigé par | agent de Cursor, le 2026-11-30 |
-| **Validé** | en attente |
+| **Validé** | par Claude20022002 le 2026-11-30, outil de questions, toutes les propositions (Q2 : option a) ; migration 0097 ; code après INS-01 et l'ouverture du chantier INS |
 | Mission | [conception-etape-3](../../plan/missions/conception-etape-3.md) (suite DOC-02 / INS-03) |
 | Source mesurée | `origin/main` `a93d8bd5` ; héritage INS-01 visé (`feat/ins-01-candidatures`, migration 0095 lot a) |
 
@@ -39,18 +39,18 @@
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Où stocker l'état ? | **Ne pas étendre `Filiere`** (table lue par de nombreux services EDT / moteur). Table INS **`AccreditationFiliere`** : `id_filiere` **UNIQUE** (FK → `Filiere`), `id_etat_accreditation`, `valide_du`, `valide_au`, `visible_candidat`, `modifie_le`, `modifie_par`. À côté du catalogue **`EtatAccreditation`** (`code`, `libelle`, `ordre`, `actif`, `bloque_candidature`). Pas de ligne `AccreditationFiliere` = rien d'affiché. `Filiere` **ne change pas**. Journal optionnel via `JournalSecurite` si changement. | | oui |
-| 2 | Quels **états** livrés par défaut ? | Options pour le chef : **(a)** états de départ livrés **inactifs** (`actif = false`) — codes `ok`, `en_cours`, `non_renseigne`, `expire`, `autre` avec libellés FR neutres (« Reconnue pour cette filière », « Demande en cours », …) que l'admin **relit, renomme et active** ; **(b)** catalogue vide, exemples seulement dans l'aide de l'écran. **Proposition : (a).** **Interdit** dans le dépôt : noms de ministères, « Bulletin officiel », sigles d'agences réelles. | | oui |
-| 3 | Dates de validité ? | Sur `AccreditationFiliere` : `valide_du`, `valide_au` (DATE, nullables). **Passé `valide_au`**, le libellé **n'est plus affiché au candidat** (même effet que `visible_candidat = false`) jusqu'à mise à jour admin ; un **bandeau admin** « date dépassée » reste. Pas de job nocturne obligatoire en INS-03. | | non |
-| 4 | Où **afficher** au candidat ? | (1) Liste / sélecteur de filières du formulaire **`/candidater`** (INS-01) : nom + libellé d'état (+ pastille sobre). (2) Optionnel : récap avant dépôt. **Pas** sur la vitrine (VIT) en INS-03. **Pas** sur la page de vérification des diplômes (DOC-02). | | oui |
-| 5 | L'état peut-il **bloquer** une candidature ? | Par défaut **non** (informatif). Case sur l'état du catalogue : `bloque_candidature` (bool, défaut faux). Si vrai et filière dans cet état → le formulaire refuse le dépôt avec message neutre (« cette filière n'accepte pas de candidature pour le moment »). | | oui |
-| 6 | Qui **modifie** ? | `admin` seulement. Le responsable de filière (INS-01 Q14) : **lecture** de l'état sur le suivi, **pas** d'édition (évite des libellés divergents). | | oui |
-| 7 | Visibilité par filière ? | Bool `visible_candidat` sur `AccreditationFiliere` (défaut **true**). Si faux, pas de ligne, ou `valide_au` passé (Q3) → le candidat ne voit **rien** sur l'accréditation (la filière reste candidatable selon les règles INS-01). | | non |
-| 8 | Multilingue ? | Libellé du catalogue : FR d'abord (comme DOC/INS). Variante EN plus tard (UIX) ; AR après UIX-04. Proposition MVP : **un libellé** (langue principale de l'école). | | non |
-| 9 | Lien avec reconnaissance **d'établissement** (vs filière) ? | **Hors INS-03**. Une éventuelle fiche « établissement reconnu » serait ADM / config école, pas le sélecteur de filière. Ici : **par filière** seulement. | | non |
-| 10 | Migration : numéro ? | **0097** (proposée, réservée au visa du chef ; DOC-02 a 0096). Crée `EtatAccreditation` + `AccreditationFiliere` ; **ne touche pas** `Filiere`. | | non |
-| 11 | Exemples ? | Fictifs : filière « Gestion des organisations », état `ok` libellé « Parcours reconnu par l'école Exemple », candidat « Nora Haddad ». Aucun BO, aucun ministère. | | non |
-| 12 | Découpage ? | Un lot S : migration + catalogue + `AccreditationFiliere` + API admin + affichage sur `/candidater` + tests. | | non |
+| 1 | Où stocker l'état ? | **Ne pas étendre `Filiere`** (table lue par de nombreux services EDT / moteur). Table INS **`AccreditationFiliere`** : `id_filiere` **UNIQUE** (FK → `Filiere`), `id_etat_accreditation`, `valide_du`, `valide_au`, `visible_candidat`, `modifie_le`, `modifie_par`. À côté du catalogue **`EtatAccreditation`** (`code`, `libelle`, `ordre`, `actif`, `bloque_candidature`). Pas de ligne `AccreditationFiliere` = rien d'affiché. `Filiere` **ne change pas**. Journal optionnel via `JournalSecurite` si changement. | selon la proposition | oui |
+| 2 | Quels **états** livrés par défaut ? | Options pour le chef : **(a)** états de départ livrés **inactifs** (`actif = false`) — codes `ok`, `en_cours`, `non_renseigne`, `expire`, `autre` avec libellés FR neutres (« Reconnue pour cette filière », « Demande en cours », …) que l'admin **relit, renomme et active** ; **(b)** catalogue vide, exemples seulement dans l'aide de l'écran. **Proposition : (a).** **Interdit** dans le dépôt : noms de ministères, « Bulletin officiel », sigles d'agences réelles. | option (a), états livrés inactifs | oui |
+| 3 | Dates de validité ? | Sur `AccreditationFiliere` : `valide_du`, `valide_au` (DATE, nullables). **Passé `valide_au`**, le libellé **n'est plus affiché au candidat** (même effet que `visible_candidat = false`) jusqu'à mise à jour admin ; un **bandeau admin** « date dépassée » reste. Pas de job nocturne obligatoire en INS-03. | selon la proposition | non |
+| 4 | Où **afficher** au candidat ? | (1) Liste / sélecteur de filières du formulaire **`/candidater`** (INS-01) : nom + libellé d'état (+ pastille sobre). (2) Optionnel : récap avant dépôt. **Pas** sur la vitrine (VIT) en INS-03. **Pas** sur la page de vérification des diplômes (DOC-02). | selon la proposition | oui |
+| 5 | L'état peut-il **bloquer** une candidature ? | Par défaut **non** (informatif). Case sur l'état du catalogue : `bloque_candidature` (bool, défaut faux). Si vrai et filière dans cet état → le formulaire refuse le dépôt avec message neutre (« cette filière n'accepte pas de candidature pour le moment »). | selon la proposition | oui |
+| 6 | Qui **modifie** ? | `admin` seulement. Le responsable de filière (INS-01 Q14) : **lecture** de l'état sur le suivi, **pas** d'édition (évite des libellés divergents). | selon la proposition | oui |
+| 7 | Visibilité par filière ? | Bool `visible_candidat` sur `AccreditationFiliere` (défaut **true**). Si faux, pas de ligne, ou `valide_au` passé (Q3) → le candidat ne voit **rien** sur l'accréditation (la filière reste candidatable selon les règles INS-01). | selon la proposition | non |
+| 8 | Multilingue ? | Libellé du catalogue : FR d'abord (comme DOC/INS). Variante EN plus tard (UIX) ; AR après UIX-04. Proposition MVP : **un libellé** (langue principale de l'école). | selon la proposition | non |
+| 9 | Lien avec reconnaissance **d'établissement** (vs filière) ? | **Hors INS-03**. Une éventuelle fiche « établissement reconnu » serait ADM / config école, pas le sélecteur de filière. Ici : **par filière** seulement. | selon la proposition | non |
+| 10 | Migration : numéro ? | **0097** (proposée, réservée au visa du chef ; DOC-02 a 0096). Crée `EtatAccreditation` + `AccreditationFiliere` ; **ne touche pas** `Filiere`. | **0097** (réservée par le coordinateur) | non |
+| 11 | Exemples ? | Fictifs : filière « Gestion des organisations », état `ok` libellé « Parcours reconnu par l'école Exemple », candidat « Nora Haddad ». Aucun BO, aucun ministère. | selon la proposition | non |
+| 12 | Découpage ? | Un lot S : migration + catalogue + `AccreditationFiliere` + API admin + affichage sur `/candidater` + tests. | selon la proposition | non |
 
 ## 4. Solution
 
@@ -122,7 +122,7 @@ Seeds (si Q2 = a) : états **inactifs** ; l'admin active après relecture. Aucun
 
 - **Module propriétaire** : INS.
 - **Crée** `EtatAccreditation` et `AccreditationFiliere` ; **`Filiere` inchangée**.
-- **Numéro** : **0097** (proposée, réservée au visa du chef).
+- **Numéro** : **0097** (réservée par le coordinateur au visa).
 - **Base peuplée** : aucune ligne `AccreditationFiliere` (rien affiché) ; seeds catalogue inactifs si Q2 = a.
 - Ne modifie pas le schéma candidatures INS-01 au-delà de l'API de lecture jointe.
 

@@ -5,19 +5,19 @@
 | Fait par | agent de Cursor |
 | Chantier | INS (hors chantier : conception seule) |
 | Dossier de travail | `..\travaux-planner\ins-03-accreditation` |
-| Dernier commit | `bd4fe745` |
+| Dernier commit | *(après visa)* |
 
 ## Plan
 
-[docs/conception/admissions/ins-03-accreditation.md](../conception/admissions/ins-03-accreditation.md) — corrigé (AccreditationFiliere, date périmée, seeds inactifs, 0097). Attente visa. Mission conception terminée sans autre plan.
+[docs/conception/admissions/ins-03-accreditation.md](../conception/admissions/ins-03-accreditation.md) — **validé** Claude20022002 le 2026-11-30 ; Q2 option (a) ; migration **0097** ; code après INS-01 + chantier INS.
 
 ## Fait
 
-- Quatre points relecture + typo Filères. Pas de code. Pas de push.
+- Visa reporté ; module « plan validé ». Fin de la mission de conception étape 3. Pas de code. Pas de push.
 
 ## État laissé
 
-- INS-03 → plan corrigé, prêt visa.
+- INS-03 → plan validé (code après INS-01).
 
 ## Commandes pour le chef de projet
 
