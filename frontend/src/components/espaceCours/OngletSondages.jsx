@@ -21,8 +21,8 @@ function PastilleEtat({ sondage }) {
 }
 
 /**
- * Résultats d'un sondage pour l'enseignant (règle S-7) : le nombre de réponses toujours, la part de
- * chaque choix seulement à partir de SEUIL_ANONYMAT réponses (le serveur ne l'envoie pas avant).
+ * Résultats d'un sondage pour l'enseignant (S-7, EP-18) : total toujours ; parts en ligne seulement
+ * à partir de SEUIL_ANONYMAT réponses en ligne ; papier toujours affiché même sous le seuil.
  */
 function CarteSondage({ sondage, onClore, onSupprimer, onDepouiller }) {
   const { t } = useTranslation();
@@ -41,23 +41,25 @@ function CarteSondage({ sondage, onClore, onSupprimer, onDepouiller }) {
       <Stack spacing={1}>
         {sondage.choix.map((c, i) => {
           const voix = typeof c.total === 'number' ? c.total : c.reponses;
+          const papier = typeof c.papier === 'number' ? c.papier : 0;
           return (
             <Box key={c.id_choix}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
                 <Typography variant="body2">{c.libelle}</Typography>
-                {parts && (
-                  <Typography variant="body2" sx={{ fontVariantNumeric: 'tabular-nums' }}>
-                    {t('espaceCours.sondages.part', { count: voix, pourcent: parts[i] })}
-                    {typeof c.papier === 'number' && c.papier > 0 ? ` · ${t('espaceCours.sondages.dontPapier', { count: c.papier })}` : ''}
-                  </Typography>
-                )}
+                <Typography variant="body2" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                  {parts
+                    ? `${t('espaceCours.sondages.part', { count: voix, pourcent: parts[i] })}${papier > 0 ? ` · ${t('espaceCours.sondages.dontPapier', { count: papier })}` : ''}`
+                    : papier > 0
+                      ? t('espaceCours.sondages.dontPapier', { count: papier })
+                      : null}
+                </Typography>
               </Box>
               {parts && <LinearProgress variant="determinate" value={parts[i]} sx={{ height: 6, borderRadius: 3, mt: 0.5 }} aria-hidden />}
             </Box>
           );
         })}
       </Stack>
-      {!parts && sondage.reponses > 0 && (
+      {!parts && (
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
           {t('espaceCours.sondages.seuil', { count: SEUIL_ANONYMAT })}
         </Typography>

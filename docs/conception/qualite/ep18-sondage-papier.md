@@ -38,7 +38,7 @@ Lectures qui traitent `reponses` comme le seul compteur (à étendre) : `vueEnse
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
 | 1 | Remplacement ou ajout à chaque enregistrement ? | Remplacement : le corps envoie le tableau complet `{ id_choix, papier }[]` ; chaque `papier` écrase la valeur précédente. | selon la proposition | oui |
-| 2 | Le seuil d'anonymat S-7 compte-t-il le papier ? | Oui : `total = somme(reponses + papier)` pour la visibilité des compteurs. | selon la proposition + condition : affichage additionne ligne et papier par choix ; aucune voix en ligne n'est montrée à part sous le seuil (test) | oui |
+| 2 | Le seuil d'anonymat S-7 compte-t-il le papier ? | Oui : `total = somme(reponses + papier)` pour la visibilité des compteurs. | **seuil sur les voix en ligne** (décision du chef du 29 nov.) : `papier` toujours affiché ; `reponses` et `total` par choix nuls sous `SEUIL_ANONYMAT` réponses en ligne | oui |
 | 3 | Peut-on saisir le papier sur un sondage encore ouvert ? | Oui, tant que l'enseignant gère la classe ; utile si une partie a répondu en ligne et le reste à main levée. | selon la proposition | non |
 | 4 | Effectif : inscrits du groupe ou présents du jour ? | Effectif du groupe (`etudiantsDeLaClasse`), comme aujourd'hui pour `effectif` dans la vue. | selon la proposition | non |
 
@@ -94,7 +94,7 @@ sequenceDiagram
 | Ligne | Étude | Appliquée ou écartée | Comment |
 |---|---|---|---|
 | M-16 | EP-18 | écartée pour le seul dépouillement | visa question 3 du plan d'ensemble |
-| S-6, S-7 | conception sondages | appliquées | anonymat ; seuil sur total combiné |
+| S-6, S-7 | conception sondages | appliquées | anonymat ; **seuil sur les voix en ligne** (décision du chef du 29 nov.), papier toujours visible |
 | Parcours bloquants | parcours-par-role | appliquée | sondage sans appareil |
 
 ## 7 ter. EP-18 : tous les contextes

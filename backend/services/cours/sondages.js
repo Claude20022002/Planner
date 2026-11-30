@@ -66,18 +66,22 @@ const enTete = (sondage, jour) => ({
 
 const voixChoix = (c) => (Number(c.reponses) || 0) + (Number(c.papier) || 0);
 
-/** Vue de qui gère la classe : compteurs ligne+papier, sauf sous le seuil d'anonymat (S-7, EP-18). */
+/**
+ * Vue de qui gère la classe (S-7, EP-18) : seuil d'anonymat sur les voix **en ligne** seulement
+ * (décision du chef du 29 nov.). Le papier s'affiche toujours ; `reponses` et `total` par choix
+ * restent nuls sous le seuil.
+ */
 const vueEnseignant = (sondage, effectif, jour) => {
+    const enLigne = sondage.choix.reduce((somme, c) => somme + (Number(c.reponses) || 0), 0);
     const total = sondage.choix.reduce((somme, c) => somme + voixChoix(c), 0);
-    const visible = total >= SEUIL_ANONYMAT;
+    const visible = enLigne >= SEUIL_ANONYMAT;
     return {
         ...enTete(sondage, jour),
         choix: sondage.choix.map((c) => ({
             id_choix: c.id_choix,
             libelle: c.libelle,
-            // Sous le seuil : aucune voix en ligne (ni papier) n'est montrée à part
             reponses: visible ? c.reponses : null,
-            papier: visible ? c.papier ?? 0 : null,
+            papier: c.papier ?? 0,
             total: visible ? voixChoix(c) : null,
         })),
         reponses: total,
