@@ -18,11 +18,11 @@
 1. l'administration peut **délivrer** un certificat de scolarité, une attestation, ou un relevé (structure prête pour VSC-08), à partir d'un **modèle** de l'école ;
 2. chaque document délivré porte un **code de vérification** (et un QR qui l'encode) ;
 3. le PDF (ou l'impression) reprend le **nom, logo et couleurs** de l'école (D-11 / `ConfigurationEtablissement`) ;
-4. une **vérification** (saisie du code, ou lecture du QR) confirme que le document est **authentique et intact** ; si le contenu enregistré a changé après la délivrance, la vérification **échoue** (refus) ;
+4. une **vérification** (saisie du code, ou lecture du QR) confirme que le document est **authentique** : le vérificateur compare le **papier ou le PDF** au contenu du **registre** que la page affiche (nom, type, dates…). La fraude courante est un document **retouché** (nom, dates) ; la page sert à le confronter au registre. L'état « altéré » ne détecte qu'une modification **en base** après délivrance (empreinte, Q7), pas un PDF falsifié hors ligne ;
 5. l'étudiant concerné peut **télécharger** / réimprimer son document déjà délivré (même contenu, même code) ;
 6. **DOC-02** (page publique riche, diplômes, archivage long, révocation affichée) n'est pas livré ici, mais le schéma et le code de vérification de DOC-01 ne le bloquent pas.
 
-**Vérification** : un test qui délivre un document, recalcule son empreinte, la fait diverger en base, puis appelle la vérification → refus ; un second qui ne touche à rien → acceptation.
+**Vérification (tests)** : (a) code inconnu → `invalide` ; (b) document intact → `valide` et affichage conforme au papier ; (c) contenu modifié **en base** sans mettre à jour l'empreinte → `altéré`.
 
 ## 2. Ce qui existe
 
@@ -53,9 +53,9 @@ Lu sur `main` (`a93d8bd5`) :
 | 2 | Quels **types** dans DOC-01 ? | Trois types : `certificat_scolarite`, `attestation` (sous-motifs en texte libre du modèle, ex. « assiduité », « réussite d'un module » — **sans** liste pays), `releve` (enveloppe vide ou résumé structurel ; le détail notes = VSC-08). **Pas de diplôme** (DOC-02). | | oui |
 | 3 | **Modèles** par école : qui les écrit ? | L'**admin** crée / active des modèles (titre, corps avec variables `{{nom}}`, `{{prenom}}`, `{{numero_etudiant}}`, `{{annee}}`, `{{niveau}}`, date de délivrance). Un jeu de **modèles de départ** livré en français (exemples fictifs), désactivables. Pas d'éditeur WYSIWYG riche en DOC-01 : Markdown ou texte + variables, rendu PDF simple. | | oui |
 | 4 | Qui **délivre** ? | `admin` seulement dans DOC-01. L'étudiant demande (optionnel, Q5) ; l'admin valide et délivre. Pas le responsable de filière (évite la dispersion des documents officiels). | | oui |
-| 5 | Demande par l'étudiant ? | **Oui**, simple : « Demander un certificat de scolarité » → file admin. Les autres types : admin seulement, ou aussi demandables si un modèle le permet (`demodable: bool`). | | non |
+| 5 | Demande par l'étudiant ? | **Oui**, simple : « Demander un certificat de scolarité » → file admin. Les autres types : admin seulement, ou aussi demandables si un modèle le permet (`demandable: bool`). | | non |
 | 6 | Format du **code** de vérification ? | Chaîne **opaque** 12–16 caractères alphnumériques (ex. `XK7M-2PLQ-9R4C`), unique dans l'école, **non** dérivable de l'identité. Stockée **en clair** pour la recherche (ce n'est pas un secret de session) + **empreinte** du contenu (Q7). Pas de numéro séquentiel devinable. | | oui |
-| 7 | Comment détecter une **modification** après délivrance ? | À la délivrance : calculer `empreinte = SHA-256(canonique(contenu_figé))` et la stocker. À la vérification : recalculer depuis le contenu **stocké** ; si différent de l'empreinte → **refus** (document altéré). Le PDF n'est pas la source de vérité : la base l'est. Toute édition admin d'un document délivré est **interdite** (il faut révoquer / en délivrer un nouveau — révocation affichée = DOC-02 ; en DOC-01 : statut `remplace` + nouveau code). | | oui |
+| 7 | Comment détecter une **modification en base** après délivrance ? | Menace principale hors ligne : **papier/PDF retouché** — traitée par la page qui montre le registre (le vérificateur compare). Menace en base : contenu modifié après coup. À la délivrance : calculer une empreinte du contenu canonique et la stocker. À la vérification serveur : recalculer ; si différent → `altéré`. **Choix d'empreinte (sécurité, le chef tranche)** : (A) **HMAC-SHA-256** avec un **secret du serveur** hors base (rotation sur le modèle de `APPEL_HORS_LIGNE_CLES` / MOB-08) — résiste à qui modifie la base sans le secret ; (B) **SHA-256 simple** stockée à côté du contenu — plus simple, mais un attaquant qui écrit en base peut recalculer les deux. **Proposition : (A) HMAC.** Toute édition admin d'un document délivré est **interdite** (statut `remplace` + nouveau code ; révocation affichée = DOC-02). | | oui |
 | 8 | Vérification dans DOC-01 : où ? | **Écran minimal** authentifié ou public : champ « code » → réponse `valide` / `invalide` / `altéré`, avec **seulement** ce que le document imprimé montre déjà (nom de l'école, type, nom de la personne, date, statut). La **page publique riche** et le parcours sans compte multi-école = **DOC-02**. Si le chef veut déjà l'URL publique en DOC-01 : une route `/verifier-document` **sans auth**, inscrite EP-15. Proposition : **route publique minimale dès DOC-01** (sinon le critère « vérification » ne sert qu'en interne). | | oui |
 | 9 | QR : que contient-il ? | URL de vérification + code, ou code seul. Proposition : **URL relative** `/verifier-document?code=…` (le domaine vient de la config de l'installation — pas d'URL écrite en dur). EP-18 : le **code imprimé en clair** sous le QR ; la vérification par saisie suffit sans téléphone. | | oui |
 | 10 | PDF : côté client ou serveur ? | **Serveur** pour la délivrance (empreinte sur le contenu canonique JSON/texte, PDF généré une fois, fichier ou régénérable à l'identique). Proposition : stocker le **contenu canonique** + générer le PDF à la volée avec les mêmes données (idempotent) ; pas de BLOB PDF obligatoire en DOC-01 (poids). jsPDF côté admin pour aperçu possible, mais la vérité = serveur. Chiffre / pile PDF serveur à trancher (réutiliser une lib déjà en CI, ou HTML→print). Proposition concrète : **HTML imprimé** (fenêtre d'impression) + export PDF via la pile déjà connue **si** une lib serveur existe sans nouvelle dépendance lourde ; sinon jsPDF côté client **après** que le serveur a figé contenu + empreinte + code. | | oui |
@@ -86,11 +86,12 @@ sequenceDiagram
 
     E->>A: Demande (optionnel) certificat
     A->>D: Délivrer (modèle + id_user)
-    D->>D: Figer contenu, code, empreinte SHA-256
+    D->>D: Figer contenu, code, empreinte (HMAC ou SHA-256, Q7)
     D-->>A: PDF / page imprimable + QR
     A-->>E: Document
     V->>D: Saisie code ou QR (/verifier-document)
-    D->>D: Retrouver + comparer empreinte
+    Note over V,D: V compare le papier au registre affiché ; « altéré » = base modifiée
+    D->>D: Retrouver + vérifier empreinte
     D-->>V: valide | invalide | altéré (| expire)
 ```
 
@@ -102,7 +103,7 @@ ModeleDocument          (module DOC)
   code_type             certificat_scolarite | attestation | releve
   titre                 (par langue : table fille ou JSON borné — à trancher Q11)
   corps_modele          texte avec {{variables}}
-  demodable             bool
+  demandable            bool
   validite_jours        int null
   actif                 bool
   UNIQUE aspects : (code_type, titre) souple — plutôt id seul + actif
@@ -113,7 +114,7 @@ DocumentDelivre
   id_user               → étudiant (Users / Etudiant)
   code_verification     VARCHAR, UNIQUE
   contenu_fige          JSON/TEXT  (snapshot : identité, textes, lignes)
-  empreinte             CHAR(64)   SHA-256 hex
+  empreinte             VARCHAR    HMAC ou SHA-256 hex (selon Q7)
   delivre_le, delivre_par
   statut                delivre | remplace
   id_remplace           null ou → DocumentDelivre précédent
@@ -144,7 +145,7 @@ Exemple fictif :
 }
 ```
 
-L'empreinte porte sur une **sérialisation canonique** (clés ordonnées, UTF-8) **sans** le champ `empreinte` lui-même. Modifier `texte` en base sans recalcul → vérification `altéré`.
+L'empreinte porte sur une **sérialisation canonique** (clés ordonnées, UTF-8) **sans** le champ `empreinte` lui-même. Modifier `texte` en base sans le secret HMAC (ou sans recalcul SHA-256) → vérification `altéré`. Cela ne détecte **pas** un PDF retouché hors ligne : pour cela, le vérificateur lit ce que la page affiche et le confronte au papier.
 
 ### 4.5 Réutilisation
 
@@ -179,11 +180,13 @@ L'empreinte porte sur une **sérialisation canonique** (clés ordonnées, UTF-8)
 - Isolation : une base / école ; codes non globaux hors installation.
 - Droits : Q4–Q5 ; journal `delivre`, `remplace`, `verifie` (sans logger le motif de chaque tiers au-delà du nécessaire).
 - Données personnelles : snapshot minimal ; pas de notes détaillées hors type `releve` quand VSC-08 alimente.
+- **Mineurs** : la page publique affiche le nom de la personne à quiconque a le code. C'est acceptable pour le **supérieur** (étape 3). L'ouverture au **scolaire** (élèves mineurs) **reviendra au chef** avant toute activation de ce parcours.
 - Rate-limit sur `/verifier-document` (anti-énumération de codes).
 - EP-15 : si route publique → liste + test CI.
 - EP-18 : code en clair ; pas de dépendance au téléphone.
 - EP-19 : page de vérif. légère ; PDF / impression : poids annoncé si téléchargement lourd (N3).
 - Aucun pays / numéro de diplôme d'État en dur.
+- Secret HMAC (si Q7 = A) : hors base, rotation documentée comme les clés MOB-08 ; jamais dans le dépôt public.
 
 ## 7 bis. Ce que disent les études
 
