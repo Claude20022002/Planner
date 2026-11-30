@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor |
 | Chantier | FIN (hors chantier : conception seule, exception du chef) |
 | Dossier de travail | `..\travaux-planner\fin-01-frais-caisse` |
-| Dernier commit | *(après commit)* |
+| Dernier commit | `ba618bf6` |
 
 ## Objectif de la session
 
