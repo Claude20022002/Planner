@@ -46,10 +46,13 @@ export const collisionCleConnexion = async ({ identifiant = null, email = null, 
     return null;
 };
 
-/** Crée (ou remplace) le jeton d'invitation d'un compte et renvoie le lien à ouvrir. */
-export const creerLienInvitation = async (user, transaction) => {
+/**
+ * Crée (ou remplace) le jeton d'invitation d'un compte et renvoie le lien à ouvrir. Durée : 7 jours,
+ * ou `dureeMs` (le premier administrateur reçoit un lien de 24 h, EXP-06).
+ */
+export const creerLienInvitation = async (user, transaction, { dureeMs = DUREE_INVITATION_JOURS * 24 * 3600 * 1000 } = {}) => {
     const jeton = crypto.randomBytes(32).toString("hex");
-    const expiration = new Date(Date.now() + DUREE_INVITATION_JOURS * 24 * 3600 * 1000);
+    const expiration = new Date(Date.now() + dureeMs);
     await PasswordResetToken.destroy({ where: { id_user: user.id_user, used: false }, transaction });
     await PasswordResetToken.create({ id_user: user.id_user, token: sha256(jeton), expires_at: expiration, used: false }, { transaction });
     return `${process.env.FRONTEND_URL || "http://localhost:5173"}/reinitialiser-mot-de-passe?token=${jeton}&id=${user.id_user}&invitation=1`;
@@ -58,22 +61,28 @@ export const creerLienInvitation = async (user, transaction) => {
 const echapper = (valeur = "") =>
     String(valeur).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-/** Envoie le lien d'invitation ; renvoie vrai si l'envoi a abouti (sans jamais lever). */
-export const envoyerInvitation = async (user, lien) => {
-    // Sans adresse (VSC-03), l'invitation ne part pas : le lien est remis par l'école
-    if (!user.email) return false;
-    try {
-        const resultat = await sendEmail({
-            to: user.email,
-            subject: "Votre compte {{produit}}",
-            text: `Bonjour ${user.prenom} ${user.nom},\n\nUn compte {{produit}} a été créé pour vous. Choisissez votre mot de passe en ouvrant ce lien (valable ${DUREE_INVITATION_JOURS} jours) :\n\n${lien}\n\nL'équipe {{produit}}`,
-            html: `<div style="font-family: Arial, sans-serif; max-width: 600px;">
+/**
+ * Courriel d'invitation : la durée annoncée est celle du lien (7 jours, ou 24 heures pour le
+ * premier administrateur, EXP-06).
+ */
+export const courrielInvitation = (user, lien, duree = `${DUREE_INVITATION_JOURS} jours`) => ({
+    to: user.email,
+    subject: "Votre compte {{produit}}",
+    text: `Bonjour ${user.prenom} ${user.nom},\n\nUn compte {{produit}} a été créé pour vous. Choisissez votre mot de passe en ouvrant ce lien (valable ${duree}) :\n\n${lien}\n\nL'équipe {{produit}}`,
+    html: `<div style="font-family: Arial, sans-serif; max-width: 600px;">
                 <p>Bonjour ${echapper(user.prenom)} ${echapper(user.nom)},</p>
                 <p>Un compte {{produit}} a été créé pour vous. Choisissez votre mot de passe :</p>
                 <p><a href="${lien}" style="background:#001861;color:#fff;padding:12px 24px;text-decoration:none;border-radius:4px;display:inline-block;">Choisir mon mot de passe</a></p>
-                <p style="color:#666;font-size:12px;">Ce lien est valable ${DUREE_INVITATION_JOURS} jours.</p>
+                <p style="color:#666;font-size:12px;">Ce lien est valable ${duree}.</p>
             </div>`,
-        });
+});
+
+/** Envoie le lien d'invitation ; renvoie vrai si l'envoi a abouti (sans jamais lever). */
+export const envoyerInvitation = async (user, lien, { duree } = {}) => {
+    // Sans adresse (VSC-03), l'invitation ne part pas : le lien est remis par l'école
+    if (!user.email) return false;
+    try {
+        const resultat = await sendEmail(courrielInvitation(user, lien, duree));
         return resultat?.success !== false;
     } catch (error) {
         console.error(`Invitation non envoyée à ${user.email} :`, error.message);

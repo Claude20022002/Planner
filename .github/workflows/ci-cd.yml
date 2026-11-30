@@ -288,6 +288,16 @@ jobs:
           DB_USER: root
           DB_PASSWORD: root
 
+      # Premier administrateur (EXP-06) : sa propre base neuve, sans compte ; la commande crée le compte
+      - name: Parcours du premier administrateur
+        run: npm run test:premier-admin
+        env:
+          CI: "true"
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USER: root
+          DB_PASSWORD: root
+
       - name: Rapport en cas d'échec
         if: failure()
         uses: actions/upload-artifact@v4

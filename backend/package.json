@@ -8,6 +8,7 @@
         "dev": "nodemon server.js",
         "seed": "node seed.js",
         "migrate": "node migrations/cli.js",
+        "premier-admin": "node outils/premier-admin.js",
         "lint": "eslint .",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
         "test:integration": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config jest.integration.config.js",
