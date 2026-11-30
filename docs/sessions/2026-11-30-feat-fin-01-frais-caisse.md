@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor |
 | Chantier | FIN (hors chantier : conception seule) |
 | Dossier de travail | `..\travaux-planner\fin-01-frais-caisse` |
-| Dernier commit | *(après visa)* |
+| Dernier commit | `2ed70583` |
 
 ## Plan
 
