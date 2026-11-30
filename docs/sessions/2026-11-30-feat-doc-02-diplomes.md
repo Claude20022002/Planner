@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor |
 | Chantier | DOC (hors chantier : conception seule) |
 | Dossier de travail | `..\travaux-planner\doc-02-diplomes` |
-| Dernier commit | *(après commit plan)* |
+| Dernier commit | `0530db22` |
 
 ## Plan
 
