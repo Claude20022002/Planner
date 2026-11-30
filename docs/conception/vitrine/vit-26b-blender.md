@@ -128,3 +128,15 @@ Les trois poses de l’atelier sont recadrées en WebP transparents. Les images 
 Le premier geste est une légère inclinaison de la pose fixe pendant 440 ms. Il se joue une seule fois, quand un quart du personnage entre à l’écran, puis la pose validée reste immobile. Le CSS et l’observation respectent `prefers-reduced-motion`. Le passage de la carte mobile au tableau de Comparer ne relance pas le geste. Aucune dépendance ni autre image à charger pour l’animation.
 
 Les contrôles portent sur les deux langues, les rendus statiques, le déclenchement unique, la pose immobile en mouvement réduit, axe-core à 390 et 1 440 px, le seuil EP-19 et la neutralité. Les captures avant et après sont déposées avec le rapport.
+
+## Geste articulé et expressions
+
+Le chef a validé le 30 novembre à 15 h 30 le mouvement du bras sur les trois placements, puis à 15 h 35 les expressions des six figurines. La consigne de reprise autorise la mise en œuvre sur `feat/vit-26-personnages-site` à partir de `67c4b2be`.
+
+L’enseignant lève le bras vers l’alerte et l’administration vers la colonne Planner. L’élève reste assis et ouvre un petit geste de la main vers le comparatif. Blender interpole les articulations de repos et celles de la pose finale. Les désignations reprennent « montrer » et le mouvement de l’élève s’appuie sur « accueillir ». Le sourire s’ouvre et les sourcils se lèvent au cours du geste.
+
+L’atelier offre cinq expressions réglables sur les six personnages. Il conserve le sourire calme et ajoute le grand sourire, les sourcils levés, le clin d’œil et l’expression concentrée appliquée à « réfléchir ». Les fichiers Blender et GLB exposent les formes du visage pour les vidéos. Une planche présente les cinq expressions de chaque personnage.
+
+La vitrine garde une image fixe de la pose finale à deux pixels par pixel CSS à la taille maximale d’affichage. Quand un quart de la figurine est visible, un navigateur qui autorise le mouvement charge la planche WebP et joue le geste une fois en 0,64 s avec des pas CSS. La pose finale reste visible après le geste, en mouvement réduit et sans JavaScript. Le passage entre les deux dispositions de Comparer conserve le déclenchement unique.
+
+La recette vérifie le déclenchement, l’arrivée sur la pose finale, le mouvement réduit et les placements. Le calcul EP-19 additionne les octets transférés de la page et de sa planche chargée au défilement, pour les trois pages dans les deux langues. Les contrôles incluent dix parcours successifs, les tests de rendu, axe-core, la neutralité et des captures avant et après.
