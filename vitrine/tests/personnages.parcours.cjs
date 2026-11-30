@@ -42,10 +42,16 @@ async function ouvrir(page, langue, adresse, pose) {
 
 async function entrer(figure) {
   await figure.scrollIntoViewIfNeeded();
-  await figure.evaluate(async (image) => {
-    await image.decode();
+  const image = await figure.elementHandle();
+  try {
+    // Le défilement peut précéder le chargement d’une pose différée.
+    await figure.page().waitForFunction((image) => image.complete && image.naturalWidth > 0, image, { timeout: 5000 });
+  } finally {
+    await image.dispose();
+  }
+  await figure.evaluate((image) => {
     // La notification garantit que l’image est assez visible pour déclencher le geste.
-    await new Promise((reussir) => {
+    return new Promise((reussir) => {
       const observation = new IntersectionObserver(([entree]) => {
         if (entree.intersectionRatio < 0.25) return;
         observation.disconnect();
