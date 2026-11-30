@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor |
 | Chantier | INS (hors chantier : conception seule) |
 | Dossier de travail | `..\travaux-planner\ins-01-candidatures` |
-| Dernier commit | *(après visa)* |
+| Dernier commit | `77219267` |
 
 ## Plan
 
