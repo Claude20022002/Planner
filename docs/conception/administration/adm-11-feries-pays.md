@@ -1,0 +1,32 @@
+# ADM-11 · Jours fériés selon le pays de l'école
+
+Statut **à viser par le chef**. Le choix d'ADM-11 a été validé le 1er décembre 2026. Base de conception `origin/main` à `59a688d7`. ADM-02 est clos après les fusions #281, #294 et #303. La décision du 21 novembre et le [module ADM](../../plan/modules/ADM-administration.md) définissent le comportement attendu.
+
+## État actuel
+
+Le Calendrier affiche « Ajouter les fériés du Maroc » dans `BarreAnnee.jsx`. `useEvenements.js` appelle la route réservée à l'administration `POST /calendrier/annees/:id/feries`. Le contrôleur lit les bornes de l'année et utilise directement `evenementsCalendrierMaroc`. L'opération crée les événements et renvoie le nombre créé et le nombre à confirmer. La déduplication actuelle cherche une combinaison titre, type et date de début. Le générateur est aussi utilisé par le jeu de démonstration. `ConfigurationEtablissement` ne porte actuellement aucun champ de pays.
+
+## Proposition
+
+- Enregistrer un choix d'école facultatif dans `ConfigurationEtablissement` sous forme de code pays à deux lettres validé côté serveur. Raccorder le choix à l'interface d'administration et l'exposer au Calendrier par une lecture administrative. La première option est « Aucun pays ». Demander le numéro de migration au coordinateur après arbitrage du chef.
+- Afficher l'action d'ajout groupé uniquement pour une année sélectionnée et un pays pris en charge, avec le nom localisé du pays. Sans sélection, proposer un accès au réglage dans un état approprié du Calendrier. Revoir les textes génériques et l'état sans année en français et en anglais, qui citent aussi le Maroc.
+- Conserver la route existante et sélectionner le générateur à partir du réglage de l'école côté serveur. L'appel direct sans pays configuré répond avec une erreur métier claire. Chaque calendrier pris en charge repose sur une source officielle identifiée et une plage de dates couverte. Préparer localement des données sourcées et versionnées. Distinguer les dates officielles des estimations et marquer les estimations « à confirmer ».
+- Utiliser les bornes de l'année existante et conserver les événements déjà saisis ou générés. Relancer pour le même pays et la même année doit être idempotent. Sérialiser les générations concurrentes pour la même année dans la transaction avant la recherche et la création. Présenter le bilan créé et à confirmer.
+- Faire le premier lot avec le générateur marocain et un deuxième pays approuvé afin de prouver la neutralité du chemin. Traiter explicitement le Ramadan et les données historiques lors du visa.
+
+## Questions pour le chef
+
+1. Quels pays ouvrent le lot ? Proposition : le Maroc et un deuxième pays prioritaire que tu confirmes. Prendre en charge seulement les pays dont les sources officielles et la plage de dates ont été vérifiées. Pour ces pays, utiliser les jours fériés nationaux, y compris les dates mobiles confirmées par la source.
+2. Où placer le réglage et comment le nommer ? Proposition : « Pays des jours fériés » dans l'onglet de configuration de l'établissement qui porte son identité, avec « Aucun pays » et un lien depuis le Calendrier. Ce champ est local au calendrier à ce stade. Avant de finaliser le schéma, vérifier avec le chef comment PLA-13 réutilisera le pays de l'école.
+3. Que faire à la migration ? Proposition : laisser le choix vide pour chaque école existante et nouvelle, conserver les événements et faire sélectionner explicitement le pays par l'administration. Les données de démonstration peuvent déclarer leur choix dans le seed.
+4. Que faire quand le pays change et que les années ont été remplies ? Proposition : garder les événements existants. Générer le calendrier du nouveau pays lors d'une action explicite et laisser l'administration gérer les événements précédents par les opérations déjà disponibles.
+5. Le Ramadan doit-il rester proposé avec les fériés pour le Maroc ? Proposition : préserver la possibilité actuelle pour le Maroc et identifier le Ramadan comme une période distincte, avec ses dates estimées à confirmer. Garder ce comportement lié au générateur marocain.
+6. Jusqu'à quelle année fournir les calendriers, et qui tient les sources à jour ? Proposition : vérifier une période de couverture explicite par pays avant livraison, montrer une erreur claire si une partie de l'année sort de la couverture, et consigner dans la documentation le lien officiel, la date de vérification et la procédure de mise à jour.
+
+## Vérification après visa
+
+- Tests unitaires des générateurs pour deux pays, bornes d'année à cheval sur deux années civiles, dates fixes et mobiles, plages non couvertes et état à confirmer.
+- Tests d'intégration du calendrier pour choix nul, pays invalide, absence de droits, sélection par l'école, changement de pays, conservation des événements, répétition et deux générations simultanées. Vérifier que la migration conserve les lignes existantes et fonctionne sur une base neuve.
+- Parcours d'administration de la configuration au Calendrier, français et anglais, avec et sans pays, puis vérification du bilan et des événements à confirmer. Rejouer les tests actuels du référentiel et le contrôle de neutralité.
+
+La mise en œuvre commence après le visa du chef sur les questions de produit et de schéma, avec le numéro de migration réservé par le coordinateur.
