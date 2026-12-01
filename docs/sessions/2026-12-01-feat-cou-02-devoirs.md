@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor |
 | Chantier | COU (hors chantier : conception seule) |
 | Dossier de travail | `..\travaux-planner\cou-02-devoirs` |
-| Dernier commit | *(après commit plan)* |
+| Dernier commit | `b8ed40fb` |
 
 ## Plan
 
