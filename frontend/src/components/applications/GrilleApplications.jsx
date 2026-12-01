@@ -17,10 +17,10 @@ export default function GrilleApplications({ applications, enRecherche, compacte
         sx={{
           display: 'grid',
           gridTemplateColumns: compacte
-            ? 'repeat(auto-fill, minmax(min(100%, 88px), 1fr))'
+            ? { xs: 'repeat(auto-fill, minmax(min(100%, 112px), 1fr))', md: 'repeat(auto-fill, minmax(120px, 1fr))' }
             : { xs: 'repeat(auto-fill, minmax(min(100%, 96px), 1fr))', md: 'repeat(auto-fill, minmax(120px, 1fr))' },
           alignItems: 'start',
-          gap: compacte ? 2 : { xs: '24px 12px', md: '28px 24px' },
+          gap: compacte ? { xs: '20px 12px', md: 2 } : { xs: '24px 12px', md: '28px 24px' },
           padding: 0,
           margin: 0,
           listStyle: 'none',

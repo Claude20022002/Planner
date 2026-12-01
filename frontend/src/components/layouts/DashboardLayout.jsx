@@ -134,7 +134,7 @@ function ContenuDashboard({ children }) {
             borderBottomColor: 'divider',
           }}
         >
-          <Toolbar sx={{ minHeight: { xs: 56, md: 64 }, px: { xs: 1, sm: 2, md: 3 }, gap: 0.5, flexWrap: 'wrap', py: { xs: 0.5, md: 0 } }}>
+          <Toolbar sx={{ minHeight: { xs: 56, md: 64 }, px: { xs: 1, sm: 2, md: 3 }, gap: afficherNavigationAdmin ? { xs: 0, md: 0.5 } : 0.5, flexWrap: 'wrap', py: { xs: 0.5, md: 0 } }}>
             {!isDesktop && !accueilApplications && (
               <IconButton aria-label={t('nav.menu')} onClick={() => setDrawerOpen(true)} sx={{ color: 'inherit' }}>
                 <MenuIcon />
@@ -145,7 +145,7 @@ function ContenuDashboard({ children }) {
                 <IconButton component={RouterLink} to="/applications" aria-label={t('applications.retour')} sx={{ color: 'inherit', minWidth: 44, minHeight: 44 }}><Apps /></IconButton>
               </Tooltip>
             )}
-            <Box sx={{ flexGrow: 1, minWidth: 80, marginInlineStart: 1 }}>
+            <Box sx={{ flexGrow: 1, minWidth: afficherNavigationAdmin ? { xs: 0, md: 80 } : 80, marginInlineStart: 1 }}>
               {application && <Breadcrumbs aria-label={t('applications.titre')} sx={{ fontSize: 12, display: { xs: 'none', sm: 'block' } }}>
                 <Link component={RouterLink} to="/applications" color="inherit" underline="hover">{t('applications.titre')}</Link>
                 <Link component={RouterLink} to={application.chemin} color="inherit" underline="hover">{t(`applications.${application.id}.titre`)}</Link>

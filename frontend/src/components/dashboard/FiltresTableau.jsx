@@ -5,7 +5,7 @@ import { campusAPI } from '../../services/api';
 import useBloc from './useBloc';
 
 export default function FiltresTableau({ mois, moisCourant, choisirMois, campus, choisirCampus }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { donnees, chargement, erreur, recharger } = useBloc(campusAPI.getAll);
   const campusDisponibles = donnees ?? [];
 
@@ -21,7 +21,8 @@ export default function FiltresTableau({ mois, moisCourant, choisirMois, campus,
             const valeur = e.target.value;
             if (valeur === '' || /^\d{4}-(0[1-9]|1[0-2])$/.test(valeur)) choisirMois(valeur);
           }}
-          slotProps={{ inputLabel: { shrink: true } }}
+          slotProps={{ inputLabel: { shrink: true }, htmlInput: { lang: i18n.resolvedLanguage } }}
+          sx={{ colorScheme: (theme) => theme.palette.mode }}
         />
         <TextField
           select

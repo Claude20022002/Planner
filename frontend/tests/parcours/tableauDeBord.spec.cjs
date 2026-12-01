@@ -210,10 +210,13 @@ test("tableau de bord : la réponse d’un ancien mois ne remplace pas le mois s
   await premiere;
   await champ.fill("2025-02");
   const chiffre = page.getByRole("button", { name: /20 comptes actifs, février 2025/ });
+  const ancienneReponse = page.waitForResponse((reponse) =>
+    reponse.url().includes("/statistiques/usage?mois=2025-01"));
   try {
     await expect(chiffre).toBeVisible();
   } finally {
     liberer();
   }
+  await (await ancienneReponse).finished();
   await expect(chiffre).toBeVisible();
 });
