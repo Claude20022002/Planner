@@ -11,25 +11,23 @@ import BlocSuivi from '../../components/dashboard/BlocSuivi';
 import BlocAVenir from '../../components/dashboard/BlocAVenir';
 import BlocUsage from '../../components/dashboard/BlocUsage';
 import VoletLignes from '../../components/dashboard/VoletLignes';
+import FiltresTableau from '../../components/dashboard/FiltresTableau';
+import { moisEnCours } from '../../components/dashboard/periodes';
 
-/**
- * Places des blocs (UIX-11, plan § 4.3, réponse 8 du chef). L'ordre du code est celui du téléphone,
- * une colonne : ce qui attend une décision (B), puis les chiffres (C à F), puis le panneau (A), le
- * plus long (jusqu'à 100 séances). Sur ordinateur, le panneau seul à gauche et les blocs l'un sous
- * l'autre à droite ; la dernière rangée « 1fr » absorbe la hauteur du panneau. Le panneau garde
- * au moins 576 px (son tableau en demande 560, plus son cadre) : plus étroit, il défilait de côté
- * sans pouvoir prendre le focus (axe-core, scrollable-region-focusable, à 1200 et 1280 px).
- */
+/** La file des décisions précède les indicateurs. Le panneau passe à côté sur grand écran. */
 const grille = {
   display: 'grid',
   gap: { xs: 2, md: 3 },
   alignItems: 'start',
-  gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))', lg: 'minmax(576px, 1fr) minmax(300px, 400px)' },
-  gridTemplateRows: { lg: 'auto auto auto auto 1fr' },
+  gridTemplateColumns: {
+    xs: 'minmax(0, 1fr)',
+    md: 'repeat(2, minmax(0, 1fr))',
+    lg: 'minmax(260px, 1fr) minmax(576px, 2fr)',
+  },
   gridTemplateAreas: {
     xs: '"b" "c" "d" "e" "f" "a"',
     md: '"b b" "c d" "e f" "a a"',
-    lg: '"a b" "a c" "a d" "a e" "a f"',
+    lg: '"b a" "c d" "e f"',
   },
 };
 
@@ -42,12 +40,17 @@ export default function AdminDashboard() {
   const navigate = useNavigate();
   // Le chiffre dont le volet est ouvert : { chiffre, titre, periode, periodeTexte }, ou null
   const [volet, setVolet] = useState(null);
+  const [moisChoisi, choisirMois] = useState('');
+  const [campus, choisirCampus] = useState(null);
+  const moisCourant = moisEnCours();
+  const mois = moisChoisi || moisCourant;
   const ouvrir = useCallback((v) => setVolet(v), []);
   const fermer = useCallback(() => setVolet(null), []);
 
   return (
     <DashboardLayout>
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: { xs: 2, md: 3 } }}>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'end', justifyContent: 'space-between', gap: 2, mb: { xs: 2, md: 3 } }}>
+        <FiltresTableau mois={mois} moisCourant={moisCourant} choisirMois={choisirMois} campus={campus} choisirCampus={choisirCampus} />
         <Button variant="contained" startIcon={<Add />} onClick={() => navigate('/gestion/affectations')}>
           {t('tableauDeBord.planifierSeance')}
         </Button>
@@ -61,16 +64,16 @@ export default function AdminDashboard() {
           <BlocSemaine ouvrir={ouvrir} />
         </Box>
         <Box sx={{ gridArea: 'd', minWidth: 0 }}>
-          <BlocSuivi ouvrir={ouvrir} />
+          <BlocSuivi key={mois} ouvrir={ouvrir} mois={mois} moisCourant={moisCourant} />
         </Box>
         <Box sx={{ gridArea: 'e', minWidth: 0 }}>
           <BlocAVenir ouvrir={ouvrir} />
         </Box>
         <Box sx={{ gridArea: 'f', minWidth: 0 }}>
-          <BlocUsage ouvrir={ouvrir} />
+          <BlocUsage key={mois} ouvrir={ouvrir} mois={mois} moisCourant={moisCourant} />
         </Box>
         <Box sx={{ gridArea: 'a', minWidth: 0 }}>
-          <BlocSeances />
+          <BlocSeances key={campus?.id_campus ?? 'tous'} campus={campus} />
         </Box>
       </Box>
 

@@ -33,7 +33,7 @@ const REPOS = { scale: 1 };
 const AGRANDI = { scale: 1.05 };
 const TUILE = { repos: REPOS, survol: AGRANDI, focus: AGRANDI };
 
-export default function TuileApplication({ application, chemin, mouvementReduit, inactive = false }) {
+export default function TuileApplication({ application, chemin, mouvementReduit, inactive = false, compacte = false }) {
   const { t } = useTranslation();
   const { id, icone } = application;
   const animee = !mouvementReduit && !inactive;
@@ -72,15 +72,15 @@ export default function TuileApplication({ application, chemin, mouvementReduit,
           sx={{
             display: 'grid',
             placeItems: 'center',
-            inlineSize: { xs: 96, md: 120 },
+            inlineSize: compacte ? 72 : { xs: 96, md: 120 },
             maxInlineSize: '100%',
             aspectRatio: '1',
-            borderRadius: { xs: '25px', md: '30px' },
+            borderRadius: compacte ? 4 : { xs: '25px', md: '30px' },
             backgroundImage: inactive ? 'none' : DEGRADES_APPLICATIONS[id],
             bgcolor: inactive ? 'action.disabledBackground' : 'primary.dark',
             color: inactive ? 'text.disabled' : 'oklch(0.99 0.006 255)',
             boxShadow: inactive ? 'none' : 'inset 0 0 0 1px oklch(1 0 0 / 0.15)',
-            '& svg': { inlineSize: { xs: 36, md: 44 }, blockSize: { xs: 36, md: 44 } },
+            '& svg': { inlineSize: compacte ? 32 : { xs: 36, md: 44 }, blockSize: compacte ? 32 : { xs: 36, md: 44 } },
           }}
         >
           {animee ? <IconeAnimee nom={icone} /> : <IconeApplication nom={icone} />}

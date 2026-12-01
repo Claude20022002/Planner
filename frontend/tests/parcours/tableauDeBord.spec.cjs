@@ -146,3 +146,74 @@ test("tableau de bord : au clavier, Entrée ouvre le volet, Échap le ferme et r
   await expect(volet).toBeHidden();
   await expect(chiffre).toBeFocused();
 });
+
+test("tableau de bord : le mois sélectionné suit les chiffres et leur volet", async ({ page }) => {
+  await ouvrirTableau(page);
+  await attendreLesBlocs(page);
+  const champ = page.locator('input[type="month"]');
+  const moisInitial = await champ.inputValue();
+  const mois = "2025-02";
+  const surveiller = (chemin) => page.waitForResponse((reponse) => {
+    const url = new URL(reponse.url());
+    return url.pathname === chemin && url.searchParams.get("mois") === mois && reponse.ok();
+  });
+
+  const heures = surveiller("/api/suivi/enseignants");
+  const usage = surveiller("/api/statistiques/usage");
+  await champ.fill(mois);
+  await Promise.all([heures, usage]);
+
+  await expect(page.getByRole("button", { name: /heures réalisées, février 2025/ })).toBeVisible();
+  const bouton = page.getByRole("button", { name: /comptes actifs, février 2025/ });
+  const detail = surveiller("/api/statistiques/usage");
+  await bouton.click();
+  await detail;
+  await expect(page.getByRole("dialog").getByText("février 2025", { exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Réinitialiser les filtres" }).click();
+  await expect(champ).toHaveValue(moisInitial);
+});
+
+test("tableau de bord : le campus est envoyé avec la requête paginée des prochaines séances", async ({ page }) => {
+  const campus = { id_campus: 981, nom: "Campus des Dunes" };
+  await page.route("**/api/campus", (route) => route.fulfill({ json: [campus] }));
+  await ouvrirTableau(page);
+  const requeteCampus = page.waitForRequest((requete) => {
+    const url = new URL(requete.url());
+    return url.pathname === "/api/affectations"
+      && url.searchParams.get("id_campus") === String(campus.id_campus)
+      && url.searchParams.get("limit") === "100";
+  });
+  await page.getByRole("combobox", { name: "Campus des prochaines séances" }).click();
+  await page.getByRole("option", { name: campus.nom }).click();
+  await requeteCampus;
+  await expect(page.getByRole("combobox", { name: "Campus des prochaines séances" })).toContainText(campus.nom);
+});
+
+test("tableau de bord : la réponse d’un ancien mois ne remplace pas le mois sélectionné", async ({ page }) => {
+  await ouvrirTableau(page);
+  await attendreLesBlocs(page);
+  let liberer;
+  const attendre = new Promise((resolve) => { liberer = resolve; });
+  await page.route("**/api/statistiques/usage?*", async (route) => {
+    const mois = new URL(route.request().url()).searchParams.get("mois");
+    if (mois === "2025-01") {
+      await attendre;
+      await route.fulfill({ json: { comptes_actifs: { total: 10 } } });
+    } else {
+      await route.fulfill({ json: { comptes_actifs: { total: 20 } } });
+    }
+  });
+  const champ = page.locator('input[type="month"]');
+  const premiere = page.waitForRequest((req) => req.url().includes("/statistiques/usage?mois=2025-01"));
+  await champ.fill("2025-01");
+  await premiere;
+  await champ.fill("2025-02");
+  const chiffre = page.getByRole("button", { name: /20 comptes actifs, février 2025/ });
+  try {
+    await expect(chiffre).toBeVisible();
+  } finally {
+    liberer();
+  }
+  await expect(chiffre).toBeVisible();
+});
