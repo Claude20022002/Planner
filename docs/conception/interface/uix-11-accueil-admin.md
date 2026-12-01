@@ -1,6 +1,8 @@
 # UIX-11 · Accueil et tableau de bord de l'administration
 
-Direction validée par le chef le 1er décembre 2026. **Plan à viser** pour les choix d'implémentation ci-dessous. Base `origin/main` à `59a688d7`. Suite de [UIX-11](uix-11-tableau-de-bord.md) sur l'accueil connecté et le tableau de bord des administrateurs.
+Direction validée par le chef le 1er décembre 2026. Les choix de réalisation ci-dessous sont visés. Base `origin/main` à `59a688d7`. Suite de [UIX-11](uix-11-tableau-de-bord.md) sur l'accueil connecté et le tableau de bord des administrateurs.
+
+**Visa du chef, 1er décembre 2026.** Les trois propositions sont retenues. Le mois agit sur les heures réalisées et l'usage. Le filtre campus des séances s'applique avant pagination et remplace le sélecteur de bâtiment sur le tableau. Les deux liens explicites apparaissent sur Applications et Tableau de bord. Le chef autorise la réalisation.
 
 ## Parcours validé
 
@@ -26,7 +28,7 @@ Les routes actuelles utilisent plusieurs fenêtres métier. Le taux d'occupation
 | Campus des prochaines séances | Utiliser la liste de campus de l'établissement et appliquer le choix avant la pagination du panneau. L'API des affectations filtre aujourd'hui par date et statut seulement. Proposer un paramètre facultatif sur la lecture existante, en utilisant les salles du campus sélectionné avec le même contrôle d'accès. « Tous les campus » inclut les séances sans salle. Le filtre local de bâtiment du panneau est proposé en retrait pour éviter deux sélecteurs portant sur des périmètres différents. |
 | Valeurs initiales | Mois en cours dans le fuseau de l'école, tous les campus, choix réinitialisables. Conserver des paramètres distincts pour les blocs qui ne suivent pas le mois. |
 
-## Questions pour le visa du plan
+## Choix soumis au visa et validés
 
 1. **Période.** Valides-tu le mois pour les heures réalisées et l'usage ? Proposition : choisir ce périmètre et afficher la période propre des autres blocs. Un filtre transversal exigerait d'abord des définitions et routes compatibles.
 2. **Campus.** Valides-tu le filtre des séances appliqué avant pagination et le retrait du sélecteur bâtiment dans ce tableau ? Proposition : oui, avec un libellé de portée visible et un paramètre facultatif sur la route de lecture.
@@ -39,4 +41,4 @@ Les routes actuelles utilisent plusieurs fenêtres métier. Le taux d'occupation
 - Tester un campus dont les séances seraient hors de la première page globale. Contrôler la cohérence de la pagination, les séances sans salle, la sélection invalide et le comportement historique en l'absence du paramètre.
 - Rejouer les parcours Applications et Tableau de bord, contrôler axe-core et prendre les captures FR/EN en clair et sombre à 390 px et sur grand écran. Vérifier la lisibilité des liens et l'absence de défilement horizontal de la page.
 
-Cette étape porte sur les deux écrans, leur navigation, les filtres et leurs tests. La réalisation commence après visa du plan, dans le périmètre confié par le coordinateur.
+Cette étape porte sur les deux écrans, leur navigation, les filtres et leurs tests. Le visa autorise la réalisation décrite ci-dessus.
