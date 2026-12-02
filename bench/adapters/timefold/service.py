@@ -6,6 +6,7 @@ Seuls les conteneurs portant l'étiquette planner.bench=mot-14 sont créés et r
 from __future__ import annotations
 
 import json
+import os
 import re
 import secrets
 import subprocess
@@ -13,7 +14,7 @@ import time
 import urllib.error
 import urllib.request
 
-IMAGE = "planner-solver:mot-14"
+IMAGE = os.environ.get("BENCH_IMAGE", "planner-solver:mot-14")
 LABEL = "planner.bench=mot-14"
 LIMITS = {"vps": ("1.5", "640m"), "free": ("4", "2g")}
 
@@ -56,7 +57,7 @@ class SolverService:
             args += ["-e", f"{key}={value}"]
         for mount in self.mounts:
             args += ["-v", mount]
-        import os
+
         started = time.perf_counter()
         done = subprocess.run(["docker", *args, IMAGE], capture_output=True, text=True, env={**os.environ, "SOLVER_TOKEN": self.token})
         if done.returncode:
