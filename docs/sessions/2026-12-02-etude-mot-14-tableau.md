@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Composer) |
 | Chantier | MOT · hors chantier (demande directe du chef) |
 | Dossier de travail | `..\travaux-planner\mot-14-tableau` |
-| Dernier commit | *(ce commit CU-01)* |
+| Dernier commit | `58d58c6f` |
 
 ## Objectif de la session
 
@@ -17,6 +17,7 @@ TASK-CU-01 : tableau de bord statique hors ligne du banc d’essai (`dashboard/`
 
 ## Fait
 
+- `58d58c6f` — MOT-14 · CU-01 : tableau de bord hors ligne (données fictives)
 - `dashboard/` : page autonome (HTML/CSS/JS modules), 6 vues SVG, filtres, score + porte, thème clair/sombre, FR/EN.
 - `dashboard/outils/donnees-factices.mjs` : 10 000 runs, `synthetic: true`, graine 20261202.
 - `dashboard/outils/empaqueter.mjs` → `dashboard/data/summary.js` (`window.__SUMMARY__`).
