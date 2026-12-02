@@ -1,0 +1,32 @@
+{
+ "bilan": {
+  "cas": 100,
+  "plantes": 20,
+  "plantes_non_faisables": 0,
+  "cas_en_ecart": 0
+ },
+ "regles_exercees": {
+  "s02_distinct_days": 100,
+  "s03_cm_first": 100,
+  "s04_gaps": 100,
+  "s05_avoid": 97,
+  "s06_preferred": 99,
+  "s08_room_size": 98,
+  "h01_room_clash": 78,
+  "h02_teacher_clash": 79,
+  "h03_group_clash": 80,
+  "h04_capacity": 80,
+  "h05_room_type": 80,
+  "h06_equipment": 80,
+  "h07_room_required": 78,
+  "h08_regime": 80,
+  "h10_unavailable": 80,
+  "h11_daily_minutes": 75,
+  "h12_travel": 80,
+  "s01_one_campus": 80,
+  "s07_remote_room": 79,
+  "s09_room_change": 55,
+  "h09_two_slots": 63
+ },
+ "exemples": {}
+}
