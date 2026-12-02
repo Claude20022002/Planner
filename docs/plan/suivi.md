@@ -6,6 +6,18 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 2 décembre 2026, 22 h 30 (coordinateur)
+
+Le détail est dans [decisions.md](decisions.md) (2 déc.).
+
+**PR ouvertes, dans l'ordre de fusion** : #324 (identifiants de l'app et audits npm, à fusionner en premier), puis #320, #321, #323, #325 et #322 ; #319 DOC-02 après le push de `76bff2e5` (conflit résolu).
+
+**Prêt, à pousser** : UIX-11 accueil admin (`effce428`) ; MOB-11 (`f44cfd82`, plan visé) ; J1 (`922c2fa1`, sauf l'image au visa du chef).
+
+**Au chef** : image de J1 ; confirmation des réponses 2 à 6 d'ADM-11 (0098 réservée) ; COU-12 et COU-02 après correction par l'agent de Cursor.
+
+**Toujours en attente** : recette MinIO de BIB-06 ; expert-comptable pour FIN-01 ; session du lot a de QUA-13.
+
 ## État au 30 novembre 2026, 19 h 45 (coordinateur, nuit)
 
 **Fusionné depuis 18 h 40** : #317 VIT-26 (personnages du site), #316 FIN-01 (plan visé), #318 (coordination du soir).
@@ -209,7 +221,8 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0095 | INS-01, lot a : sessions de candidature, candidatures, pièces attendues et pièces ; réservée par le coordinateur le 30 nov. au visa du chef (les lots b et c demanderont un numéro s'il le faut) ; code à l'ouverture du chantier INS | réservée |
 | 0096 | DOC-02 : statut `revoque`, type `diplome`, colonnes d'archive, `ModeleDocument.champs_publics` ; réservée par le coordinateur le 30 nov. au visa du chef ; code après DOC-01, à l'ouverture du chantier DOC | réservée |
 | 0097 | INS-03 : catalogue `EtatAccreditation` et table `AccreditationFiliere` (`Filiere` inchangée) ; réservée par le coordinateur le 30 nov. au visa du chef ; code après INS-01, à l'ouverture du chantier INS | réservée |
-| 0098 et plus | libres | — |
+| 0098 | ADM-11 : pays facultatif des jours fériés dans `ConfigurationEtablissement` ; réservée par le coordinateur le 2 déc. ; à écrire après confirmation par le chef des réponses 2 à 6 du plan | réservée |
+| 0099 et plus | libres | — |
 
 ## Fonctions
 
