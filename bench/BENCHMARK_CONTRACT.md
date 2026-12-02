@@ -1,4 +1,4 @@
-# BENCHMARK_CONTRACT · v1.0
+# BENCHMARK_CONTRACT · v1.1
 
 Source unique de vérité du banc d'essai du solveur (MOT-14). Textes en français, code et identifiants en anglais.
 **Seul l'agent principal (coordinateur) modifie ce fichier et `bench/schemas/`.** Un agent qui a besoin d'un
@@ -46,7 +46,10 @@ ASCII, sans `dureeSecondes`).
   épinglée ou un démarrage à chaud `creneau {id}`, `salle {id}` ;
 - `contraintesDeclarees` (facultatif) : § 3.4 ; `poidsDesRegles` : nom de la règle souple vers son poids, de 0 à 1 000 (§ 3.3).
 
-`groupes` = groupes occupés, hiérarchie comprise ; `groupesDirects` = ceux qui suivent la séance ; `feuilles` = groupes les plus fins.
+**Types** (v1.1) : `lecons[].id` est un texte ; `enseignementId`, `coursId`, `enseignants`, `groupes`, `groupesDirects`, `feuilles`,
+`campusId` et tous les autres identifiants sont des **entiers** (le service lit des `Long` : un texte donne HTTP 400).
+
+`groupes` = groupes occupés, hiérarchie comprise, **ancêtres et descendants** des groupes directs (comme `groupesLies` de Planner) ; `groupesDirects` = ceux qui suivent la séance ; `feuilles` = groupes les plus fins.
 
 Bornes du service : 5 000 leçons, 500 créneaux, 2 000 salles, 200 000 vœux, 2 000 contraintes, corps de 5 242 880 octets.
 
@@ -84,6 +87,10 @@ le solveur annonce `dur = 0` (constat de MOT-02 : réponses « 0hard » dont la 
 | `h10_unavailable` | Enseignant indisponible | par créneau occupé et par vœu `INDISPONIBLE` d'un enseignant de la leçon |
 | `h11_daily_minutes` | Heures maximales par jour | par ressource et par jour, si le total des `dur` dépasse le plafond de sa nature : `1 + (total - plafond) / 60` |
 | `h12_travel` | Temps de trajet entre campus | par ressource et par jour, leçons **ayant une salle** triées par `start` : paires voisines sans chevauchement, campus différents, `start(b) - end(a) < trajet` |
+
+Départage (v1.1) : quand une règle trie les leçons d'une journée (h12, s09, plafond à la suite), l'ordre est `start`, puis `end`, puis
+`id`. Le solveur de `main` au 2 déc. ne départage pas (constat C1 de l'audit) : ces deux codes ne se comparent à lui que sur des
+solutions sans conflit, ou avec l'image corrigée.
 
 Trajet : 0 si un campus est nul ou si les deux sont égaux, sinon `trajets["min-max"]`, à défaut `trajetDefautMinutes`.
 Les instances du banc ont un trajet inférieur à la durée d'un créneau : la condition sur les voisines équivaut alors à la
@@ -158,6 +165,8 @@ avec une violation dure, c01 ou c02 est **INVALIDE** (`invalid = true`).
   10 000 tirages, graine 20261202, 95 %.
 - **Tension** : `rho_rooms`, `rho_teachers`, `rho_groups` = créneaux demandés / créneaux offerts par nature ; `rho` = le
   plus grand des trois.
+- `rho_teachers` (v1.1) : les indisponibilités distinctes sont retranchées des créneaux offerts. `d_ensemble` : couples orientés a-b distincts ;
+  `c02` : une occurrence par référence inconnue et par leçon absente ou en double.
 - **n** (taille) : `n_lessons × n_slots × n_rooms`. **Densité** : `nnz / (n_vars × n_cons)` du modèle MILP `core`.
 - **Profil de complexité** : calculé par l'adaptateur HiGHS sans résoudre ; la même valeur pour tous les solveurs d'une instance.
 - **`t_first`** : première solution vérifiée faisable (nul sinon). **`t_best`** : dernière amélioration. **`t_total`** :
@@ -184,3 +193,9 @@ Codes de sortie : 0 succès, 1 échec métier (solution non faisable), 2 entrée
 `results/raw/<campaign>.jsonl` : ajout seul, un `run_record.v1` par ligne, `run_id` unique. Rien n'est modifié ni supprimé.
 Les agrégats sont régénérés par script dans `results/summary.json` (`schemas/summary.v1.json`).
 Graines : 1 à 99 pour la **calibration**, 1 000 et plus pour le **verdict**.
+
+## 9. Historique
+
+- **v1.0** (2 déc. 2026, R0).
+- **v1.1** (2 déc. 2026, R1) : types des identifiants, sens de `groupes`, départage des tris, réponses aux questions de CX-01 à CX-03. Vérificateur confronté
+  au score natif de l'image corrigée : 100 cas sur 100 sans écart, sur les 20 règles.
