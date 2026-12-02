@@ -1,36 +1,100 @@
 # Identifiants neutres pour l'application mobile
 
-Statut **à viser par le chef**. Mission du 30 novembre 2026, relevé sur `origin/main` à `59a688d7`. Le correctif M-12 a neutralisé le nom affiché et les permissions. Il avait explicitement conservé les identifiants de distribution de l'école pilote.
+| | |
+|---|---|
+| Module | [MOB](../../plan/modules/MOB-application.md) · hors chantier (correctif de neutralité, suite de M-12) |
+| Branche | `fix/mob-identifiants-neutres` |
+| Rédigé par | Codex, le 2026-11-30 (base `59a688d7`) ; **relecture Cursor**, le 2026-12-02 (base `origin/main` `c545a11e`) |
+| **Validé** | en attente |
 
-## Relevé et effets
+Statut **à viser par le chef**. Le correctif M-12 a neutralisé le nom affiché et les permissions ; il avait **conservé** slug, schéma et paquets de l'école pilote (`decisions.md`, M-12). MOB-11 (visé le 30 nov.) refuse les deep links et renvoie explicitement la correction de `scheme` / `com.hestim.planner` à **ce** plan court.
+
+## 1. Objet et critère de « terminé »
+
+Après visa et code :
+
+1. `slug`, `scheme`, `android.package` et `ios.bundleIdentifier` ne portent plus le nom de l'école pilote.
+2. `verifier-neutre` refuse une réintroduction de ces quatre valeurs (et du nom npm si Q6 = oui).
+3. Les tests `cache.test.js` figent les **nouvelles** valeurs.
+4. Aucune migration serveur. Les magasins / EAS : selon les réponses 3 à 5, contrôlés par le chef avant distribution.
+
+## 2. Relevé (confirmé le 2 déc. 2026 sur `c545a11e`)
 
 | Emplacement | Constat | Effet et proposition |
 |---|---|---|
-| `mobile/app.json:4` | Slug Expo `hestim-planner`. | Proposer `planner`, sous réserve de disponibilité dans le compte Expo choisi. Coût faible côté appareil. Vérifier les références au projet Expo, les liens de partage et l'association EAS avant de renommer un projet existant. |
-| `mobile/app.json:8` | Schéma `hestim`. Aucune URL littérale `hestim://` ou forme encodée dans les sources suivies. | Proposer `planner`. Coût faible si aucun lien externe ne dépend de l'ancien schéma. Une nouvelle compilation native est nécessaire. Vérifier QR codes, liens et redirections éventuels hors dépôt avant de retirer l'ancien schéma. |
-| `mobile/app.json:12,28` | Android `android.package` et iOS `ios.bundleIdentifier` valent `com.hestim.planner`. | Utiliser le même identifiant DNS inversé sur les deux plateformes, construit sur un domaine confirmé par le chef. Le système traite la nouvelle application comme une installation distincte. Les installations existantes gardent leur ancienne version et leurs données locales. La nouvelle application demande une reconnexion et un nouvel enregistrement des notifications. |
-| `mobile/eas.json:17,23` et `mobile/src/config.js` | Les profils preview et production pointent vers le serveur pilote. Le commentaire de configuration documente cette valeur. Aucun des quatre identifiants dans `eas.json`. Les versions EAS sont distantes. | Confirmer le compte, le projet EAS, les profils, les compteurs de version et les identifiants de signature et de notifications pour le nouveau paquet. Les profils EAS déterminent aussi le serveur ciblé. Voir la question 5. |
-| Configuration native | Aucun fichier suivi dans `mobile/android` ou `mobile/ios`. `mobile/.gitignore` ignore les dossiers générés. Aucun identifiant de projet EAS dans `app.json` sur cette base. | Après visa, générer dans une copie jetable et contrôler `applicationId`, manifeste Android, `PRODUCT_BUNDLE_IDENTIFIER` et `CFBundleURLTypes` sur iOS. Confirmer les liaisons et les identifiants distants auprès du chef. |
-| `mobile/__tests__/cache.test.js:19–22` | Quatre assertions figent les anciennes valeurs. Les tests d'authentification et de thème référencent aussi des clés locales historiques. | Remplacer les quatre assertions par les valeurs visées. Les clés locales relèvent de la compatibilité des données d'une installation. |
-| `mobile/package.json:2`, `mobile/package-lock.json:2,8` | Nom npm privé `hestim-planner-mobile`. | Proposer `planner-mobile` dans le manifeste et le verrou. Impact limité à l'identité du projet npm local. |
-| Documentation | Le titre de `mobile/README.md` porte encore l'ancien nom et le guide décrit EAS, le compte Expo et l'URL des profils. La conception et la fiche M-12 du 22 novembre documentent la conservation des identifiants. | Actualiser le guide actif selon les réponses, et référencer ce plan depuis la documentation mobile. Les mentions dans la conception M-12 attestent de la décision de l'époque. |
-| `scripts/verifier-neutre.mjs:8–12,26–37,40–49` | Le filtre `/HESTIM\|hestim\.ma\|Stendhal\|Gandhi/` lit `mobile/app.json` mais laisse passer les identifiants minuscules. Aucune exception explicite pour ce fichier. EAS, les manifestes npm et la documentation mobile ne sont pas dans la liste des fichiers mobiles lus. L'exception mobile existante couvre `IntroLogo.jsx` pour l'école pilote. | Contrôler explicitement les quatre champs Expo et le nom npm mobile contre les anciens identifiants, avec un message indiquant le champ fautif. Conserver la portée du filtre global et de ses exceptions. Contrôler le guide et EAS selon la décision sur les profils. |
+| `mobile/app.json:4` | Slug Expo `hestim-planner`. | Proposer `planner`, sous réserve de disponibilité dans le compte Expo. |
+| `mobile/app.json:8` | Schéma `hestim`. Aucune URL `hestim://` dans les sources suivies. MOB-11 colle le lien web : **pas** de dépendance au schéma pour le reset. | Proposer `planner`. Nouvelle compilation native. |
+| `mobile/app.json:12,28` | `android.package` et `ios.bundleIdentifier` = `com.hestim.planner`. | Même DNS inversé sur les deux plateformes, domaine confirmé par le chef. Nouvelle app = autre installation (reconnexion, push à refaire). |
+| `mobile/eas.json:17,23` et `mobile/src/config.js` | Preview et production : `https://planner.hestim.ma`. | Voir Q5. Les quatre identifiants Expo ne sont pas dans `eas.json`. |
+| Config native | Pas de `mobile/android` ni `mobile/ios` suivis. | Après visa : générer en copie jetable et contrôler `applicationId` / `CFBundleURLTypes`. |
+| `mobile/__tests__/cache.test.js:19–22` | Figent slug, scheme et paquets historiques. | Remplacer par les valeurs visées. |
+| `mobile/package.json` / lock | Nom npm `hestim-planner-mobile`. | Proposer `planner-mobile` (Q6). |
+| `mobile/README.md:1` | Titre « HESTIM Planner — … ». | Proposer « Planner — application mobile étudiant » (Q6). |
+| `scripts/verifier-neutre.mjs` | Lit `app.json` mais le motif global laisse passer les minuscules techniques. Exception `IntroLogo.jsx` inchangée. | Contrôle **explicite** des quatre champs + nom npm ; message par champ. |
 
-Le relevé mobile a également trouvé des clés de stockage, des champs ClassQuiz, un libellé de test du terminal et les références de l'intro de l'école. La recherche à l'échelle du dépôt retrouve aussi des homonymes dans l'émetteur de jetons, les UID de calendrier, la dérivation MFA et les archives de présentation. Ces usages ont leurs propres contrats.
+### Hors périmètre de ce lot (à trancher ou laisser)
 
-Pour Google Play, un autre identifiant Android crée une autre application. Apple impose une nouvelle fiche après le premier téléversement d'une build avec l'ancien identifiant. Avant ce seuil, une fiche iOS existante peut encore basculer vers le nouvel identifiant. [Android Developers](https://developer.android.com/build/configure-app-module) · [Apple Developer](https://developer.apple.com/documentation/xcode/changing-the-bundle-identifier) · [Configuration Expo](https://docs.expo.dev/versions/latest/config/app/) · [Liens Expo](https://docs.expo.dev/linking/into-your-app/)
+| Emplacement | Constat | Proposition |
+|---|---|---|
+| Clés SecureStore / AsyncStorage (`hestim.jeton_*`, `hestim.theme`, `hestim.langue`, …) | Toujours préfixées `hestim.` | **Q7** : les renommer en `planner.` dans le même lot (comme M-12 pour le cache), sans migrer les anciennes clés, **ou** les laisser (autre correctif). |
+| Protocole ClassQuiz (`hestim` dans `join_game`, événements `hestim_sortie` / `hestim_capture`) | Contrat avec le fork ClassQuiz | **Laisser** tant que ClassQuiz tourne (sortie = QJE-06). |
+| `IntroLogo.jsx` (`ECOLE_DU_LOGO = 'HESTIM'`) | Exception neutre déjà écrite | **Laisser**. |
+| Commentaire `BoutonEspaces.jsx` (« espaces HESTIM ») | Commentaire seul | Corriger le commentaire dans le lot si on touche au guide (cosmétiqué). |
 
-## Questions pour le chef
+Magasins : un autre `applicationId` Android = autre application ; iOS idem après premier upload. [Android](https://developer.android.com/build/configure-app-module) · [Apple](https://developer.apple.com/documentation/xcode/changing-the-bundle-identifier) · [Expo app.json](https://docs.expo.dev/versions/latest/config/app/)
 
-1. Quel domaine l'équipe possède-t-elle pour les identifiants Android et iOS ? Proposition : confirmer le domaine, adopter son DNS inversé avec le suffixe `.planner` pour les deux plateformes et vérifier sa disponibilité.
-2. Quels slug et schéma retenir ? Proposition : `planner` pour les deux, avec vérification dans le compte Expo et essai d'un lien sur les deux plateformes.
-3. À quel moment et dans quel ordre basculer ? Proposition : relever d'abord l'état des comptes, des liens et des installations pilotes, puis appliquer les quatre changements ensemble avant le premier téléversement dans les magasins. Si le domaine tarde et que les liens et le projet Expo sont vérifiés, le slug et le schéma peuvent être traités en premier.
-4. Quelles installations ou fiches existent déjà ? Proposition : relever APK installés, pistes Play, premiers téléversements Apple et liens distribués. Si seuls des APK pilotes circulent, prévenir les testeurs de la réinstallation, de la reconnexion et du traitement des données locales, en particulier les saisies d'appel en attente de synchronisation.
-5. Quel compte Expo et quelles URL doivent porter les profils ? Proposition : garder preview pour le serveur pilote, fournir l'URL de production approuvée par configuration EAS avant une compilation destinée aux magasins et préciser la procédure dans le guide.
-6. Neutraliser aussi le nom npm et le titre du guide ? Proposition : adopter `planner-mobile` et « Planner — application mobile étudiant » dans le même lot.
+## 3. Questions et réponses
 
-## Vérification après visa
+| N° | Question | Proposition | Réponse du chef | Bloque |
+|---|---|---|---|---|
+| 1 | Domaine pour Android / iOS ? | Confirmer le domaine détenu ; DNS inversé + `.planner` sur les deux plateformes. | | oui |
+| 2 | Slug et schéma ? | `planner` pour les deux (compte Expo + essai de lien). | | oui |
+| 3 | Moment et ordre de bascule ? | Relever comptes / liens / APK pilotes, puis les **quatre** changements ensemble **avant** le 1er upload magasin. Si le domaine tarde : slug + schéma d'abord. | | oui |
+| 4 | Installations ou fiches déjà existantes ? | Relevé APK, pistes Play, uploads Apple, liens distribués. Si seuls APK pilotes : prévenir réinstall + reconnexion (+ lots d'appel hors ligne). | | oui |
+| 5 | Compte Expo et URL des profils EAS ? | Preview → serveur pilote ; URL prod approuvée avant build magasin ; procédure dans le guide. | | oui |
+| 6 | Nom npm + titre du README ? | `planner-mobile` et « Planner — application mobile étudiant » dans le même lot. | | non |
+| 7 | Clés locales `hestim.*` (SecureStore / AsyncStorage) ? | Les renommer en `planner.*` dans ce lot, **sans** migrer (comme le cache M-12) ; session perdue une fois, acceptable pour le pilote. | | oui |
+| 8 | Protocole ClassQuiz (`hestim` / `hestim_sortie`) ? | **Ne pas toucher** jusqu'à QJE-06. | | non |
 
-- Exécuter le test mobile ciblé, vérifier la cohérence manifeste/verrou, puis lancer `node scripts/verifier-neutre.mjs`. Vérifier qu'une réintroduction de chaque ancienne valeur fait échouer le contrôle ciblé.
-- Lire la configuration Expo résolue et les configurations natives générées sur les plateformes disponibles. Vérifier le nouveau lien, le lancement, la connexion et les notifications sur une version de test autorisée. Vérifier que l'ancienne installation et la nouvelle sont distinctes lorsque des APK pilotes existent.
-- Le chef contrôle les comptes EAS et magasins, les signatures, les notifications et le serveur cible avant de lancer les opérations de distribution.
+## 4. Solution (après visa)
+
+1. Mettre à jour `mobile/app.json` (slug, scheme, package, bundleIdentifier) selon Q1–Q2.
+2. Mettre à jour tests, README, package.json/lock selon Q6 ; clés locales selon Q7.
+3. Étendre `scripts/verifier-neutre.mjs` : échec ciblé si l'une des anciennes valeurs revient dans les champs contrôlés.
+4. Ne pas toucher ClassQuiz ni `IntroLogo`.
+5. Le chef valide EAS / signatures / URL avant toute distribution.
+
+```mermaid
+flowchart LR
+  M12[M-12 nom affiché] --> Plan[Ce plan]
+  MOB11[MOB-11 coller le lien] -.->|pas de deep link| Plan
+  Plan --> Visa{Visa chef}
+  Visa -->|oui| Code[Code local]
+  Code --> Chef[Chef : EAS / magasins]
+```
+
+## 5. Fichiers créés ou modifiés (après visa)
+
+| Fichier | Action |
+|---|---|
+| `mobile/app.json` | slug, scheme, package, bundleIdentifier |
+| `mobile/package.json`, `mobile/package-lock.json` | nom npm si Q6 |
+| `mobile/README.md` | titre / guide si Q6 |
+| `mobile/src/auth/stockage.js` et autres clés `hestim.*` | si Q7 = oui |
+| `mobile/__tests__/cache.test.js` (+ tests clés si Q7) | nouvelles valeurs |
+| `scripts/verifier-neutre.mjs` | contrôles ciblés |
+| `mobile/eas.json` | seulement si Q5 change les URL |
+| Fiche de session + ligne d'état module MOB | après code |
+
+Aucun `docs/plan/suivi.md`. Aucune migration.
+
+## 6. Vérification après visa
+
+- Tests mobiles ciblés ; `node scripts/verifier-neutre.mjs` vert ; réintroduction d'une ancienne valeur → échec ciblé.
+- Config Expo résolue + natives générées (copie jetable).
+- Ancienne et nouvelle install distinctes si APK pilotes existent.
+- Chef : comptes EAS, signatures, notifications, serveur cible.
+
+## 7. Lien MOB-11
+
+MOB-11 vise « coller le lien » **sans** deep link, précisément parce que `scheme` / paquets portent encore HESTIM. Ce plan les neutralise ; il **n'introduit pas** d'App Link. Si plus tard on veut des deep links, ce sera un autre plan, sur le schéma déjà neutre.
