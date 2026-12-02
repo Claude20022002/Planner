@@ -14,7 +14,9 @@ Le détail est dans [decisions.md](decisions.md) (2 déc.).
 
 **Prêt, à pousser** : UIX-11 accueil admin (`effce428`) ; MOB-11 (`f44cfd82`, plan visé) ; J1 (`922c2fa1`, sauf l'image au visa du chef).
 
-**Au chef** : image de J1 ; confirmation des réponses 2 à 6 d'ADM-11 (0098 réservée) ; COU-12 et COU-02 après correction par l'agent de Cursor.
+**Visés par le chef (22 h 50)** : image de J1 ; réponses 2 à 6 d'ADM-11 (0098 à écrire). COU-12 et COU-02 : à corriger par l'agent de Cursor.
+
+**En cours** : MOT-14 (audit et banc du solveur, demande directe du chef) : Codex sur CX-01 à CX-03, agent de Cursor sur CU-01, agent principal sur l'audit et les campagnes.
 
 **Toujours en attente** : recette MinIO de BIB-06 ; expert-comptable pour FIN-01 ; session du lot a de QUA-13.
 
@@ -221,7 +223,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0095 | INS-01, lot a : sessions de candidature, candidatures, pièces attendues et pièces ; réservée par le coordinateur le 30 nov. au visa du chef (les lots b et c demanderont un numéro s'il le faut) ; code à l'ouverture du chantier INS | réservée |
 | 0096 | DOC-02 : statut `revoque`, type `diplome`, colonnes d'archive, `ModeleDocument.champs_publics` ; réservée par le coordinateur le 30 nov. au visa du chef ; code après DOC-01, à l'ouverture du chantier DOC | réservée |
 | 0097 | INS-03 : catalogue `EtatAccreditation` et table `AccreditationFiliere` (`Filiere` inchangée) ; réservée par le coordinateur le 30 nov. au visa du chef ; code après INS-01, à l'ouverture du chantier INS | réservée |
-| 0098 | ADM-11 : pays facultatif des jours fériés dans `ConfigurationEtablissement` ; réservée par le coordinateur le 2 déc. ; à écrire après confirmation par le chef des réponses 2 à 6 du plan | réservée |
+| 0098 | ADM-11 : pays facultatif des jours fériés dans `ConfigurationEtablissement` ; réservée par le coordinateur le 2 déc. ; réponses 2 à 6 du plan confirmées par le chef le 2 déc. | réservée |
 | 0099 et plus | libres | — |
 
 ## Fonctions
