@@ -42,7 +42,7 @@ test("envoie à Planner l'identifiant de l'installation, stable et gardé à la 
   const premier = fetch.mock.calls[0][1].headers['X-Appareil'];
   expect(premier).toMatch(/^[0-9a-f]{48}$/);
   await client.definirJetons(null);
-  expect(SecureStore.__coffre.get('hestim.installation')).toBe(premier);
+  expect(SecureStore.__coffre.get('iplanner.installation')).toBe(premier);
   await client.planner('/presences/scanner', { method: 'POST', body: { code: 'x' }, auth: false });
   expect(fetch.mock.calls[1][1].headers['X-Appareil']).toBe(premier);
 });
@@ -59,7 +59,7 @@ test('jeton expiré : un seul renouvellement pour des appels simultanés, puis n
   // Le jeton de renouvellement part dans le corps, jamais dans l'URL
   const appelRefresh = fetch.mock.calls.find(([url]) => url.endsWith('/auth/refresh'));
   expect(JSON.parse(appelRefresh[1].body)).toEqual({ refresh_token: 'renouv-1' });
-  expect(SecureStore.__coffre.get('hestim.jeton_renouvellement')).toBe('renouv-2');
+  expect(SecureStore.__coffre.get('iplanner.jeton_renouvellement')).toBe('renouv-2');
 });
 
 test('renouvellement refusé : jetons effacés et session perdue', async () => {
@@ -69,7 +69,7 @@ test('renouvellement refusé : jetons effacés et session perdue', async () => {
   await expect(client.planner('/a')).rejects.toMatchObject({ statut: 401 });
   expect(perdue).toHaveBeenCalledTimes(1);
   // Seul reste l'identifiant de l'installation (il survit à la déconnexion)
-  expect([...SecureStore.__coffre.keys()]).toEqual(['hestim.installation']);
+  expect([...SecureStore.__coffre.keys()]).toEqual(['iplanner.installation']);
 });
 
 test('hors ligne : erreur réseau, la session est gardée', async () => {
@@ -78,7 +78,7 @@ test('hors ligne : erreur réseau, la session est gardée', async () => {
   fetch.mockRejectedValue(new TypeError('Network request failed'));
   await expect(client.planner('/a')).rejects.toMatchObject({ code: 'RESEAU' });
   expect(perdue).not.toHaveBeenCalled();
-  expect(SecureStore.__coffre.get('hestim.jeton_acces')).toBe('acces-1');
+  expect(SecureStore.__coffre.get('iplanner.jeton_acces')).toBe('acces-1');
 });
 
 test('bibliothèque : un 401 sans code déclenche aussi le renouvellement', async () => {
