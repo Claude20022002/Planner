@@ -1,0 +1,52 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "solution.v1",
+ "type": "object",
+ "required": [
+  "schema_version",
+  "instance_hash",
+  "solver",
+  "assignments"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": "solution.v1"
+  },
+  "instance_hash": {
+   "type": "string"
+  },
+  "solver": {
+   "type": "string"
+  },
+  "assignments": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "lesson_id",
+     "slot_id",
+     "room_id"
+    ],
+    "properties": {
+     "lesson_id": {
+      "type": "string"
+     },
+     "slot_id": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "room_id": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     }
+    },
+    "additionalProperties": false
+   }
+  }
+ },
+ "additionalProperties": false
+}

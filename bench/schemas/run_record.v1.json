@@ -1,0 +1,357 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "run_record.v1",
+ "type": "object",
+ "required": [
+  "schema_version",
+  "run_id",
+  "campaign",
+  "scenario",
+  "tension",
+  "instance_id",
+  "instance_hash",
+  "seed",
+  "permutation_id",
+  "profile",
+  "solver",
+  "solver_version",
+  "git_sha",
+  "image_digest",
+  "started_at",
+  "host_id",
+  "threads",
+  "time_limit",
+  "t_prepare",
+  "t_build",
+  "t_search",
+  "t_verify",
+  "t_total",
+  "t_first",
+  "t_best",
+  "cpu_time",
+  "status",
+  "status_claimed",
+  "invalid",
+  "error",
+  "objective",
+  "bound",
+  "best_known_bound",
+  "bound_source",
+  "gap_unified",
+  "gap_native",
+  "hard_violations",
+  "medium_penalties",
+  "soft_penalties",
+  "peak_rss_mb",
+  "oom",
+  "n_vars",
+  "n_bin",
+  "n_int",
+  "n_cont",
+  "n_cons",
+  "nnz",
+  "density",
+  "horizon",
+  "n_objectives",
+  "tightness",
+  "nodes_or_iterations",
+  "assignments_changed",
+  "warm_start",
+  "trajectory",
+  "solution_sha256",
+  "expected_feasibility"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": "run_record.v1"
+  },
+  "run_id": {
+   "type": "string"
+  },
+  "campaign": {
+   "type": "string"
+  },
+  "scenario": {
+   "type": "string"
+  },
+  "tension": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "instance_id": {
+   "type": "string"
+  },
+  "instance_hash": {
+   "type": "string"
+  },
+  "seed": {
+   "type": "integer"
+  },
+  "permutation_id": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "profile": {
+   "enum": [
+    "core",
+    "full"
+   ]
+  },
+  "solver": {
+   "type": "string"
+  },
+  "solver_version": {
+   "type": "string"
+  },
+  "git_sha": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "image_digest": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "started_at": {
+   "type": "string"
+  },
+  "host_id": {
+   "type": "string"
+  },
+  "threads": {
+   "type": "integer"
+  },
+  "time_limit": {
+   "type": "number"
+  },
+  "t_prepare": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "t_build": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "t_search": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "t_verify": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "t_total": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "t_first": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "t_best": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "cpu_time": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "status": {
+   "enum": [
+    "optimal",
+    "feasible",
+    "infeasible",
+    "timeout",
+    "error",
+    "unknown"
+   ]
+  },
+  "status_claimed": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "invalid": {
+   "type": "boolean"
+  },
+  "error": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "objective": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "bound": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "best_known_bound": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "bound_source": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "gap_unified": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "gap_native": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "hard_violations": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "integer"
+   }
+  },
+  "medium_penalties": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "integer"
+   }
+  },
+  "soft_penalties": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "integer"
+   }
+  },
+  "peak_rss_mb": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "oom": {
+   "type": "boolean"
+  },
+  "n_vars": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "n_bin": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "n_int": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "n_cont": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "n_cons": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "nnz": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "density": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "horizon": {
+   "type": "integer"
+  },
+  "n_objectives": {
+   "type": "integer"
+  },
+  "tightness": {
+   "type": "number"
+  },
+  "nodes_or_iterations": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "assignments_changed": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "warm_start": {
+   "type": "boolean"
+  },
+  "trajectory": {
+   "type": "array",
+   "items": {
+    "type": "array"
+   }
+  },
+  "solution_sha256": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "expected_feasibility": {
+   "enum": [
+    "feasible",
+    "infeasible",
+    "unknown"
+   ]
+  }
+ },
+ "additionalProperties": false
+}
