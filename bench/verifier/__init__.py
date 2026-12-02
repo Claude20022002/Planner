@@ -1,1 +1,48 @@
-"""Banc MOT-14 : verifier (voir bench/BENCHMARK_CONTRACT.md)."""
+"""Recalcule les violations et l'objectif à partir du contrat MOT-14."""
+
+from . import declared, hard, soft
+from .facts import Facts, Report
+from .inputs import InputError, WEIGHTS, parse
+
+HARD_CODES = (
+    "c01_unassigned_slot", "c02_unknown_reference", "h01_room_clash", "h02_teacher_clash",
+    "h03_group_clash", "h04_capacity", "h05_room_type", "h06_equipment", "h07_room_required",
+    "h08_regime", "h09_two_slots", "h10_unavailable", "h11_daily_minutes", "h12_travel",
+)
+DECLARED_CODES = tuple(declared.CODES.values())
+
+
+def verify(instance, solution):
+    """Retourne les compteurs bruts, les détails bornés et le coût décalé."""
+    try:
+        problem, slots, rooms, lessons = parse(instance, solution)
+    except (AttributeError, KeyError, TypeError) as error:
+        raise InputError(f"Structure d’entrée invalide : {error}.") from error
+    facts = Facts(problem, slots, rooms, lessons, solution["assignments"])
+    report = Report(HARD_CODES + DECLARED_CODES, DECLARED_CODES, tuple(WEIGHTS) + DECLARED_CODES)
+    for code in HARD_CODES:
+        getattr(hard, code)(facts, report)
+    for code in WEIGHTS:
+        getattr(soft, code)(facts, report)
+    declared.evaluate(facts, report)
+    hard_counts = report.levels["DUR"]
+    medium_counts = report.levels["MOYEN"]
+    soft_counts = report.levels["SOUPLE"]
+    complete = not (hard_counts[HARD_CODES[0]] or hard_counts[HARD_CODES[1]])
+    hard_total = sum(hard_counts.values())
+    preferred = soft.preferred_max(facts)
+    weights = problem.get("poidsDesRegles", {})
+    objective = report.soft_declared_cost
+    for code, (name, default) in WEIGHTS.items():
+        raw = preferred - soft_counts[code] if code == "s06_preferred" else soft_counts[code]
+        objective += weights.get(name, default) * raw
+    feasible = complete and hard_total == 0
+    return dict(
+        feasible=feasible, complete=complete, hard=hard_counts, medium=medium_counts, soft=soft_counts,
+        hard_total=hard_total, medium_total=sum(medium_counts.values()),
+        objective=objective if feasible else None, preferred_max=preferred,
+        details={code: sorted(ids) for code, ids in sorted(report.details.items())},
+    )
+
+
+__all__ = ["InputError", "verify"]
