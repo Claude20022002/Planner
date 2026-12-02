@@ -1,6 +1,6 @@
 # ADM-11 · Jours fériés selon le pays de l'école
 
-Statut **plan validé le 2 décembre 2026**. Le chef a demandé de poursuivre après le rappel des questions 2 à 6. Le générateur français et ses tests avancent pendant la réservation de la migration, selon la consigne du chef du 2 décembre. Le choix d'ADM-11 a été validé le 1er décembre 2026. Base de conception `origin/main` à `59a688d7`. ADM-02 est clos après les fusions #281, #294 et #303. La décision du 21 novembre et le [module ADM](../../plan/modules/ADM-administration.md) définissent le comportement attendu.
+Statut **plan validé le 2 décembre 2026**. Le chef a demandé de poursuivre après le rappel des questions 2 à 6. Les générateurs, la sélection du pays et leurs tests avancent pendant la réservation de la migration, selon la consigne du chef du 2 décembre. Le choix d'ADM-11 a été validé le 1er décembre 2026. Base de conception `origin/main` à `59a688d7`. ADM-02 est clos après les fusions #281, #294 et #303. La décision du 21 novembre et le [module ADM](../../plan/modules/ADM-administration.md) définissent le comportement attendu.
 
 ## État actuel
 
@@ -19,6 +19,8 @@ Le Calendrier affiche « Ajouter les fériés du Maroc » dans `BarreAnnee.jsx`.
 L'[article L3133-1 du Code du travail](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000033020901) fixe les onze fêtes légales nationales, dont Noël et le lundi de Pâques. Vérifier les dates fixes et mobiles par rapprochement avec le [calendrier officiel 2026](https://www.service-public.gouv.fr/particuliers/actualites/A18558?lang=fr). Le plan prévoit les jours nationaux. Les jours propres à l'Alsace-Moselle ou à l'outre-mer nécessitent un réglage territorial distinct.
 
 Le générateur français couvre les années civiles 2026 à 2028. Le [calendrier de Service Public](https://www.service-public.gouv.fr/particuliers/vosdroits/F2405) donne 2026 et 2027. La [décision publiée au Journal officiel de l’Union européenne](https://eur-lex.europa.eu/eli/C/2026/3802/oj/fra) et le [calendrier scolaire de Mayotte](https://www.ac-mayotte.fr/sites/ac_mayotte/files/2025-12/calendrier-scolaire-2027-2028-mayotte-24462.pdf) permettent de vérifier les dates mobiles nationales de 2028. Pour ajouter une année, vérifier les trois dates mobiles dans une publication officielle, les ajouter au tableau et compléter le test des onze dates.
+
+Pour le Maroc, vérifier les fêtes fixes sur le [portail national](https://maroc.ma/fr/le-maroc/fetes-nationales-et-religieuses). Les estimations lunaires et de Ramadan déjà présentes couvrent 2026 à 2028. La sélection du pays refuse une plage au-delà de cette couverture et conserve le statut à confirmer des estimations. Prolonger la couverture lorsque les tables de fêtes et de Ramadan sont toutes deux mises à jour.
 
 ## Choix retenus
 
