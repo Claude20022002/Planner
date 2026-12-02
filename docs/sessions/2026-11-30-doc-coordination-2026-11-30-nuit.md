@@ -2,98 +2,103 @@
 
 | | |
 |---|---|
-| Fait par | Claude Code (Opus 5.5), coordinateur désigné par le chef ; session `plan-b-projet-pacte-4a`, suite de la session du soir (fiche `2026-11-30-doc-coordination-2026-11-30-soir.md`) |
+| Fait par | Claude Code (Opus 5.5), coordinateur désigné par le chef ; suite de la session du soir (fiche `2026-11-30-doc-coordination-2026-11-30-soir.md`) ; close le 2 déc. vers 22 h 15 |
 | Chantier | coordination |
 | Dossier de travail | `..\travaux-planner\coordination-2026-11-30-nuit` |
-| Branche | partie de `origin/main` `59a688d7` (#318 fusionnée) |
+| Branche | partie de `origin/main` `59a688d7` (#318 fusionnée) ; PR #322 ouverte à `8a2be6db`, la branche a avancé depuis (à repousser) |
 
 ## Objectif de la session
 
-Après les fusions du soir : clore la conception de l'étape 3 et lancer la suite choisie par le chef (QUA-13, QJE-18).
+Après les fusions du soir : clore la conception de l'étape 3, lancer la suite choisie par le chef (QUA-13, QJE-18, décisions rouvertes) et répartir le travail.
 
 ## Fait
 
-- Visa d'INS-03 reporté par l'agent de Cursor (`04209ba8`, `14c1517d`) : relu, conforme ; fin de sa mission de conception (six plans visés).
-- Choix du chef (outil de questions) : QUA-13 confié à Codex (plan seul) ; QJE-18 : session Claude à ouvrir (visa de l'étude, PR, puis fiche de J1).
-- Dossier `..\travaux-planner\qua-13-recette-automatique` créé (`test/qua-13-recette-automatique` depuis `59a688d7`) ; consigne `2026-11-30-1942-qua-13-plan.md` ; Codex lancé sans éditeur à 19 h 42.
-- `decisions.md`, `suivi.md` (état de 19 h 45, lignes QJE-18, QUA-13, étude des parcours, conception de l'étape 3), fiches de mission `qua-13-recette-automatique.md` et `qje-18-atelier-jeux.md`.
+- **INS-03** : report du visa relu (`14c1517d`) ; conception de l'étape 3 terminée (six plans visés).
+- **QUA-13** :
+  - plan de Codex importé et relu (`b92a7253`), **visé par le chef** avec un verdict à deux niveaux (une régression ou une panne d'infrastructure en rouge ; les étapes attendues listées sans faire échouer la CI) ;
+  - report du visa et deux corrections importés (`ecd1e755`, bundles vérifiés, fichiers identiques aux objets) ;
+  - lot a confié à une session Claude (prompt dans la fiche de mission).
+- **QJE-18** :
+  - étape A relue (`7085bb5d`) ;
+  - **J1 « Le Courrier du port » visé par le chef**, questions 3 et 4 tranchées par le coordinateur ;
+  - code relu : `1e602d37`, puis `922c2fa1` ;
+  - **image de J1 livrée par Codex** dans `boites\ressources\qje-18\j1\` (14 984 o, 512 × 512, planche avec trois images existantes). Le coordinateur l'a regardée : style conforme, aucun texte, chiffre, logo, drapeau ni personne. Elle attend le visa du chef sur la planche.
+- **Agent de Cursor** :
+  - mission `decisions-rouvertes` : MOB-11, COU-12 et COU-02, un plan à la fois ;
+  - **MOB-11 relu (faits vérifiés dans le code) et visé par le chef** : coller le lien reçu dans l'app, code TOTP dans l'app, outil d'administration existant, aucune migration.
+- **Trouvé en relisant** :
+  - `mobile/app.json` porte le nom de l'école pilote (slug, schéma, paquet) : plan court au chef ;
+  - le texte commun « cadre » des simulations parle de « sécurité robotique » ;
+  - les deux plans courts sont confiés à Codex.
+- **Fichiers d'état** : `decisions.md`, `suivi.md` (état de 19 h 45 en tête, lignes QUA-13, QJE-18, MOB et COU, étude des parcours), fiches de mission `qua-13-recette-automatique.md`, `qje-18-atelier-jeux.md` et `decisions-rouvertes.md`.
 
 ## Vérifié
 
-- `git merge-tree` : `feat/ins-03-accreditation` et `etude/parcours-par-role` se fusionnent sans conflit avec `main` ; `etude/qje-18-atelier-jeux` aussi.
-- `etude/parcours-par-role` n'existe pas sur `origin` (jamais poussée).
+- **J1**, rejoué dans une copie du coordinateur, supprimée ensuite (les `node_modules` du dépôt principal sont intacts) :
+  - 114 tests serveur, 20 tests mobile, neutralité ;
+  - deux mutants détectés : la bonne position qui fuit dans le tableau, et une solution inversée ;
+  - le tableau montre la position choisie par l'élève (pas de fuite).
+- **Fusions** : `git merge-tree` sans conflit pour INS-03, l'étude des parcours et l'étude de QJE-18.
+
+## Non relu à la clôture (pour le coordinateur suivant)
+
+- Codex, `sortie\2026-11-30-2323-deux-plans-courts-rapport.md` et deux bundles (`mob-identifiants-neutres`, `simulations-cadre-neutre`). **#324 (`fix/mob-identifiants-neutres`) est déjà ouverte** : relire avant toute fusion.
+- Agent de Cursor, `sortie\2026-11-30-2118-mob-11-vise-cou-12-plan.md` : report du visa de MOB-11 et plan de COU-12.
+- **#319 (DOC-02) en conflit** avec `main` : trouver le fichier, résoudre sur la branche ou le renvoyer à l'agent.
 
 ## État laissé
 
-- QUA-13 → plan en cours chez Codex.
-- QJE-18 → session Claude à ouvrir par le chef (prompt ci-dessous).
-- #319 DOC-02, INS-03, étude des parcours par rôle → à pousser et fusionner.
-- BIB-06 → recette MinIO par le chef.
+| Travail | État |
+|---|---|
+| PR ouvertes | #319 DOC-02 (en conflit), #320 INS-03, #321 étude des parcours, #322 cette coordination (à repousser), #323 étude de QJE-18, #324 identifiants de l'app (à relire) |
+| Non poussées | `test/qua-13-recette-automatique` (`ecd1e755`, plan visé) ; `feat/qje-18-courrier-du-port` (`922c2fa1`, prête sauf l'image) ; `feat/mob-11-acces-mobile` |
+| Sessions | aucune session Claude ouverte au 2 déc. 22 h 15 ; la session du lot a de QUA-13 n'est pas encore ouverte |
+| BIB-06 | recette MinIO par le chef (base sur le port 3326) |
+| FIN-01 | relecture d'un expert-comptable avant le chantier FIN |
 
 ## Reste à faire, dans l'ordre
 
-1. **Chef** : commandes ci-dessous ; ouvrir la session QJE-18 avec son prompt ; recette MinIO de BIB-06.
-2. **Coordinateur** : relire le plan de QUA-13 (bundle de Codex) et le porter au chef ; relire le visa de l'étude de QJE-18 puis la fiche de J1 ; déposer la consigne d'image de J1 chez Codex quand la session l'écrit.
+1. Relire les deux plans courts de Codex (et #324), le rapport de l'agent de Cursor (MOB-11, COU-12) et le conflit de #319.
+2. Montrer au chef la planche de l'image de J1 ; après son visa, une session reprend J1 (fiche `docs/sessions/2026-11-30-feat-qje-18-courrier-du-port.md` sur la branche) pour ajouter l'image, sa ligne de crédits et le `require` du mobile.
+3. Faire ouvrir par le chef la session du lot a de QUA-13 (prompt dans `docs/plan/missions/qua-13-recette-automatique.md`).
+4. Ensuite : COU-02 (agent de Cursor), J2 L'Archipel après la fusion de J1.
 
 ## Commandes pour le chef de projet
 
 ```powershell
-gh pr checks 319 --watch && gh pr merge 319 --merge
-git -C "..\travaux-planner\ins-03-accreditation" push -u origin feat/ins-03-accreditation
-gh pr create --base main --head feat/ins-03-accreditation --title "INS-03 : plan de l'état d'accréditation des filières" --fill
-git -C "..\travaux-planner\parcours-par-role" push -u origin etude/parcours-par-role
-gh pr create --base main --head etude/parcours-par-role --title "Étude : ce qui manque dans les parcours, rôle par rôle" --fill
-git -C "..\travaux-planner\coordination-2026-11-30-nuit" push -u origin doc/coordination-2026-11-30-nuit
-gh pr create --base main --head doc/coordination-2026-11-30-nuit --title "Coordination du 30 nov. (nuit)" --fill
-```
-
-## Prompt de la session QJE-18 (à coller par le chef dans une session Claude neuve, Fable 5.2 sinon Opus 5.5)
-
-```text
-Tu travailles sur Planner. Ta mission : QJE-18 (l'atelier des jeux), module JEU, hors chantier sur la
-demande du chef. Lis AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, ta fiche de mission
-docs/plan/missions/qje-18-atelier-jeux.md, le contrat docs/conception/jeux/jeux-pedagogiques.md, puis ton
-étude sur la branche etude/qje-18-atelier-jeux (dossier ..\travaux-planner\qje-18-atelier-jeux, à 491fb554) :
-docs/conception/jeux/qje-18-atelier-jeux.md et la fiche docs/sessions/ de l'étude.
-Étape A : fusionne origin/main dans etude/qje-18-atelier-jeux (sans conflit attendu). Reporte dans l'étude le
-visa du chef du 28 nov. (docs/plan/decisions.md, ligne « Visas du chef (outil de questions, 28 nov. au
-soir) ») : « Validé : par Claude20022002 le 2026-11-28, outil de questions, tout ; questions 6 à 8 tranchées
-par le coordinateur » ; réponses du chef dans la colonne du § 3 ; inscris au module JEU
-(docs/plan/modules/JEU-jeux-pedagogiques.md) la fonction « rejeu au tableau des simulations », pour plus
-tard. Commit, fiche de session ; dis au coordinateur que c'est prêt (le chef pousse et ouvre la PR).
-Étape B : sur une branche feat/qje-18-courrier-du-port depuis origin/main (dossier
-..\travaux-planner\qje-18-courrier-du-port), écris la fiche du premier jeu seul, J1 « Le Courrier du port »
-(docs/conception/jeux/qje-18-courrier-du-port.md, modèle docs/plan/modeles/conception.md) : mécanique,
-moteur nouveau ou réutilisé, défis, niveaux, textes FR/EN, mode collectif, EP-18, EP-19, tests, et la
-consigne d'image (Codex la génère sur dépôt du coordinateur). Questions numérotées avec une proposition.
-Le chef vise la fiche avant tout code. J2 et J3 viendront ensuite, un à la fois.
-Supports de cours : seulement les fichiers listés dans ..\travaux-planner\boites\supports-de-cours.md ; n'en
-recopie rien dans le dépôt. Règle d'inspiration : des mécaniques éprouvées, jamais la copie d'un jeu existant
-(nom, personnages, graphismes, niveaux, textes). Périmètre d'écriture : celui de ta fiche de mission ;
-docs/plan/suivi.md jamais. Pas de code avant le visa ; questions avant toute supposition ; tout est commité ;
-fiche de session à jour ; jamais de git push. Le coordinateur (session plan-b-projet-pacte-4a) relit chaque
-étape : écris-lui par message direct quand une étape est finie.
+git -C "..\travaux-planner\coordination-2026-11-30-nuit" push
+git -C "..\travaux-planner\qua-13-recette-automatique" push -u origin test/qua-13-recette-automatique
+gh pr create --base main --head test/qua-13-recette-automatique --title "QUA-13 : plan des profils de recette automatiques" --fill
 ```
 
 ## Prompt de reprise (coordinateur)
 
 ```text
 Tu es le coordinateur de Planner (désigné par le chef). Lis AGENTS.md, le skill coordination,
-docs/plan/README.md, docs/plan/suivi.md (section « État au 30 novembre 2026, 19 h 45 » en tête) et
-docs/plan/decisions.md (lignes du 30 nov.) sur main après la fusion de la PR de
-doc/coordination-2026-11-30-nuit, sinon sur cette branche, puis la fiche
-docs/sessions/2026-11-30-doc-coordination-2026-11-30-nuit.md.
-Canal direct : ..\travaux-planner\boites\envoyer.ps1 (boites\README.md). Codex livre des bundles : vérifie,
-importe en avance rapide ; il n'a pas Docker. Dans chaque consigne à Codex : « ne range que CE message ».
-Missions de Codex et de l'agent de Cursor : dans leur boîte, jamais à un sous-agent Claude.
-Tour d'état d'abord : PR (#319, INS-03, étude des parcours, coordination de la nuit) ; boîtes ;
-envoyer.ps1 -Etat ; ListAgents (session QJE-18 ouverte ?).
-Où on en est : Codex écrit le plan de QUA-13 (test/qua-13-recette-automatique, consigne de 19 h 42) :
-relis-le, puis porte-le au chef (outil de questions, séries de quatre, recommandation à chaque fois).
-QJE-18 : la session ouverte par le chef reporte le visa de l'étude (PR), puis écrit la fiche de J1 :
-relis chaque étape ; dépose la consigne d'image de J1 chez Codex quand elle est écrite. BIB-06 attend la
-recette MinIO du chef (port 3326).
-Rappels : recharger le PATH pour gh ; heure réelle du poste dans les noms des messages ; jamais
-d'emplacement <n> dans une commande donnée au chef ; simuler la suite de fusions ; regarder une capture
-avant de la décrire ; deux agents Claude à la fois au plus ; jamais de git push ; fiche de session en fin.
+docs/plan/README.md, docs/plan/suivi.md et docs/plan/decisions.md (lignes du 30 nov.) sur la branche
+doc/coordination-2026-11-30-nuit (PR #322, sinon main après sa fusion), puis la fiche
+docs/sessions/2026-11-30-doc-coordination-2026-11-30-nuit.md (sections « Non relu à la clôture » et
+« Reste à faire »). Crée ta branche de coordination depuis origin/main si #322 est fusionnée, sinon depuis
+sa pointe ; dans ..\travaux-planner\.
+Canal direct : ..\travaux-planner\boites\envoyer.ps1 (boites\README.md) : -Agent codex|cursor|alexis,
+-Dossier, -Etat, -SansLancer. Codex livre des bundles : vérifie-les (git bundle verify), compare les
+fichiers laissés dans le dossier aux objets, importe en avance rapide ; il ne lance ni MySQL ni Docker :
+joue-les toi-même (base jetable à toi, jamais les ports 3321 ni 3326). Dans chaque consigne à Codex :
+« ne range que CE message ». L'agent de Cursor n'a de quota que dans l'éditeur : dépose, le chef lui dit
+« lis ta boîte ». Missions de Codex et de l'agent de Cursor : dans leur boîte, jamais à un sous-agent Claude.
+Tour d'état d'abord : PR ouvertes et CI (#319 en conflit, #320 à #324) ; boîtes (sortie\ et entree\) ;
+envoyer.ps1 -Etat ; ListAgents (session du lot a de QUA-13 ouverte ?).
+À relire en premier : les deux plans courts de Codex (rapport de 23 h 23, deux bundles ; #324 déjà
+ouverte : identifiants neutres de l'app mobile, au visa du chef ; texte « cadre » des simulations, ton
+visa) ; le rapport de l'agent de Cursor de 21 h 18 (report du visa de MOB-11, plan de COU-12 : choix de
+produit, au chef) ; le conflit de #319 (DOC-02).
+Puis : montrer au chef la planche de l'image de J1 (..\travaux-planner\boites\ressources\qje-18\j1\,
+regardée par le coordinateur : conforme) ; après son visa, faire reprendre J1 par une session Claude
+(image, ligne de crédits, require du mobile ; branche feat/qje-18-courrier-du-port à 922c2fa1, non
+poussée). Faire ouvrir la session du lot a de QUA-13 (prompt dans sa fiche de mission). Ensuite COU-02,
+J2 L'Archipel. En attente du chef : recette MinIO de BIB-06, expert-comptable pour FIN-01.
+Rappels : recharger le PATH pour gh ; heure réelle du poste dans les noms des messages ; pas d'accents
+graves dans une chaîne PowerShell entre guillemets doubles (chaîne littérale) ; jamais d'emplacement <n>
+dans une commande donnée au chef ; simuler la suite de fusions ; regarder une image avant de la décrire ;
+deux agents Claude à la fois au plus ; jamais de git push ; fiche de session en fin de session.
 ```
