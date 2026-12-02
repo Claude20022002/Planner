@@ -12,11 +12,15 @@ Le Calendrier affiche « Ajouter les fériés du Maroc » dans `BarreAnnee.jsx`.
 - Afficher l'action d'ajout groupé uniquement pour une année sélectionnée et un pays pris en charge, avec le nom localisé du pays. Sans sélection, proposer un accès au réglage dans un état approprié du Calendrier. Revoir les textes génériques et l'état sans année en français et en anglais, qui citent aussi le Maroc.
 - Conserver la route existante et sélectionner le générateur à partir du réglage de l'école côté serveur. L'appel direct sans pays configuré répond avec une erreur métier claire. Chaque calendrier pris en charge repose sur une source officielle identifiée et une plage de dates couverte. Préparer localement des données sourcées et versionnées. Distinguer les dates officielles des estimations et marquer les estimations « à confirmer ».
 - Utiliser les bornes de l'année existante et conserver les événements déjà saisis ou générés. Relancer pour le même pays et la même année doit être idempotent. Sérialiser les générations concurrentes pour la même année dans la transaction avant la recherche et la création. Présenter le bilan créé et à confirmer.
-- Faire le premier lot avec le générateur marocain et un deuxième pays approuvé afin de prouver la neutralité du chemin. Traiter explicitement le Ramadan et les données historiques lors du visa.
+- Faire le premier lot avec le générateur marocain et le calendrier national français, selon le choix du chef du 2 décembre 2026. Traiter explicitement le Ramadan et les données historiques lors du visa.
+
+## Référence du calendrier français
+
+L'[article L3133-1 du Code du travail](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000033020901) fixe les onze fêtes légales nationales, dont Noël et le lundi de Pâques. Vérifier les dates fixes et mobiles par rapprochement avec le [calendrier officiel 2026](https://www.service-public.gouv.fr/particuliers/actualites/A18558?lang=fr). Le plan prévoit les jours nationaux. Les jours propres à l'Alsace-Moselle ou à l'outre-mer nécessitent un réglage territorial distinct.
 
 ## Questions pour le chef
 
-1. Quels pays ouvrent le lot ? Proposition : le Maroc et un deuxième pays prioritaire que tu confirmes. Prendre en charge seulement les pays dont les sources officielles et la plage de dates ont été vérifiées. Pour ces pays, utiliser les jours fériés nationaux, y compris les dates mobiles confirmées par la source.
+1. **Tranché le 2 décembre 2026**. Maroc et France. Inclure les fêtes religieuses qui figurent dans la liste officielle des jours fériés nationaux.
 2. Où placer le réglage et comment le nommer ? Proposition : « Pays des jours fériés » dans l'onglet de configuration de l'établissement qui porte son identité, avec « Aucun pays » et un lien depuis le Calendrier. Ce champ est local au calendrier à ce stade. Avant de finaliser le schéma, vérifier avec le chef comment PLA-13 réutilisera le pays de l'école.
 3. Que faire à la migration ? Proposition : laisser le choix vide pour chaque école existante et nouvelle, conserver les événements et faire sélectionner explicitement le pays par l'administration. Les données de démonstration peuvent déclarer leur choix dans le seed.
 4. Que faire quand le pays change et que les années ont été remplies ? Proposition : garder les événements existants. Générer le calendrier du nouveau pays lors d'une action explicite et laisser l'administration gérer les événements précédents par les opérations déjà disponibles.
