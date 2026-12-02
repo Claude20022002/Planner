@@ -8,6 +8,7 @@ import { TAILLE_MAX, TYPES_SUPPORTS } from "../services/ia/extraction.js";
 import * as banque from "../services/studio/questionnaires.js";
 import * as medias from "../services/studio/medias.js";
 import * as sessions from "../services/studio/sessions.js";
+import * as copieSaisie from "../services/studio/copieSaisie.js";
 import * as ia from "../services/studio/iaGeneration.js";
 import * as classquiz from "../services/studio/importClassQuiz.js";
 
@@ -27,6 +28,7 @@ import * as classquiz from "../services/studio/importClassQuiz.js";
  *  ClassQuiz    GET /classquiz (quiz du service de quiz pas encore importés) · POST /classquiz/importer (les importer, en brouillon)
  *  Passations   GET /sessions?id_questionnaire= · POST /questionnaires/:id/sessions · PUT/DELETE /sessions/:id
  *               GET /sessions/:id/resultats (.csv) · GET /copies/:id · PUT /copies/:id/questions/:idq/note
+ *               GET /sessions/:id/eleves · POST /sessions/:id/copies-saisies · PUT /copies/:id/saisie (EP-18)
  */
 const router = express.Router();
 router.use(authenticateToken, requireRole("enseignant"));
@@ -135,5 +137,20 @@ router.get(
 );
 router.get("/copies/:id", route((req) => sessions.detailCopie(req.user, req.params.id)));
 router.put("/copies/:id/questions/:idq/note", route((req) => sessions.noterCopieAMain(req.user, req.params.id, req.params.idq, req.body)));
+router.get("/sessions/:id/eleves", route((req) => copieSaisie.listerElevesPassation(req.user, req.params.id)));
+router.post(
+    "/sessions/:id/copies-saisies",
+    route(async (req) => {
+        const tentative = await copieSaisie.creerCopieSaisie(req.user, req.params.id, req.body);
+        return sessions.detailCopie(req.user, tentative.id_tentative);
+    }, 201)
+);
+router.put(
+    "/copies/:id/saisie",
+    route(async (req) => {
+        const id = await copieSaisie.enregistrerSaisie(req.user, req.params.id, req.body);
+        return sessions.detailCopie(req.user, id);
+    })
+);
 
 export default router;

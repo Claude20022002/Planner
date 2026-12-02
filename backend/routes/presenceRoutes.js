@@ -1,3 +1,5 @@
+/** Routes authentifiées de l’appel et du changement de téléphone. */
+import appelsHorsLigne from "./appelHorsLigneRoutes.js";
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { ACCESS_COOKIE } from "../config/authCookies.js";
@@ -45,6 +47,7 @@ import { etatPourLAppel, terminerApresCoup } from "../services/presences/apresCo
  */
 const router = express.Router();
 router.use(authenticateToken);
+router.use("/seances/:id/hors-ligne", appelsHorsLigne);
 
 const idEtudiant = (req) => {
     const id = Number(req.params.idUser);
@@ -74,6 +77,7 @@ router.get("/seances/:id/code", planification(async (req, res) => {
 }));
 
 router.get("/seances/:id", planification(async (req, res) => {
+    res.set("Cache-Control", "no-store");
     res.json(await listeDAppel(req.user, req.params.id));
 }));
 

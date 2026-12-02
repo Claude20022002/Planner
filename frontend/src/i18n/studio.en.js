@@ -314,6 +314,12 @@ const studio = {
     enregistrerNote: 'Grade',
     notee: 'Grade saved',
     actualiser: 'Refresh',
+    saisirCopie: 'Enter an attempt',
+    choisirEleve: 'Student',
+    enregistrerSaisie: 'Save attempt',
+    saisieOk: 'Hand-entered attempt saved',
+    aucunEleveSaisie: 'Every student in the class already has an attempt, or none are enrolled.',
+    saisieEnseignant: 'Entered by teacher',
   },
   joueur: {
     rejoindreTitre: 'Join a quiz or a game',

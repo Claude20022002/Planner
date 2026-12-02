@@ -6,6 +6,7 @@ import { defiDuJeu, jeuParCode, modesDuJeu } from "../../../shared/jeux/catalogu
 import { avatarDe } from "../../../shared/jeux/avatars.js";
 import { COMMANDES_MAX, LONGUEUR_COMMANDE_MAX, rejouerDefi } from "../../../shared/terminal/jeu.js";
 import { JOUEUR_CLASSE } from "../../../shared/terminal/tableau.js";
+import { evaluerSimulation } from "../../../shared/simulations/moteur.js";
 import { coursDeSesClasses } from "./jeux.js";
 
 /**
@@ -188,6 +189,8 @@ export const jouerCommande = async (user, id, { texte, id_proposition } = {}) =>
     const session = await sessionDe(user, id);
     exigerCollectif(session);
     exigerOuverte(session);
+    const jeu = jeuParCode(session.code_jeu);
+    if (jeu?.type === "simulation") throw new ErreurMetier("Ce jeu se joue avec un programme de classe, pas une commande", 400);
     let ligne;
     let proposition = null;
     if (id_proposition !== undefined && id_proposition !== null) {
@@ -203,6 +206,27 @@ export const jouerCommande = async (user, id, { texte, id_proposition } = {}) =>
     await session.update({ commandes, reussi });
     if (proposition) await proposition.update({ statut: "choisie" });
     return vueSession(session);
+};
+
+/**
+ * EP-18 : programme de la classe pour une simulation en collectif (Robot Route).
+ * Met à jour `commandes` / `reussi` ; n'écrit aucune `JeuProgression`.
+ */
+export const jouerProgrammeClasse = async (user, id, { programme } = {}) => {
+    const session = await sessionDe(user, id);
+    exigerCollectif(session);
+    exigerOuverte(session);
+    const jeu = jeuParCode(session.code_jeu);
+    if (!jeu || jeu.type !== "simulation" || !modesDuJeu(jeu).includes("collectif")) {
+        throw new ErreurMetier("Ce jeu ne se joue pas au tableau", 400);
+    }
+    const defi = defiDuJeu(jeu, String(session.id_defi ?? ""));
+    if (!defi) throw new ErreurMetier("Défi inconnu", 404);
+    const reponse = { programme: typeof programme === "string" ? programme : "" };
+    const resultat = evaluerSimulation(jeu, defi, reponse);
+    if (!resultat) throw new ErreurMetier("Programme invalide", 400);
+    await session.update({ commandes: [reponse.programme.replace(/\s/g, "")], reussi: resultat.ok === true });
+    return { ...vueSession(session), evaluation: { ok: resultat.ok, problemes: resultat.problemes ?? [], pas: resultat.pas } };
 };
 
 /** Mode collectif : écarter une réponse sans la jouer. */

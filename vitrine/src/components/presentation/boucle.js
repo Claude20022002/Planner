@@ -1,4 +1,4 @@
-// Commande des boucles de modules. Le fichier n'est chargé qu'au moment de lire.
+// Commande des boucles de modules. Le MP4 est chargé au moment de lancer la lecture.
 import { videoPeutPartirSeule } from '../accueil/videoAutoplay.js';
 
 function preparer(figure) {

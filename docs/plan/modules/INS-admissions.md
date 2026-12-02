@@ -22,13 +22,13 @@ L'inventaire n'a trouvé aucun outil qui suive les prospects dans les écoles ma
 
 - **Import des étudiants** depuis Excel ou CSV, page par page.
 - **Règle** (décision du 8 novembre) : un élève a un compte, créé par son établissement, jamais par une inscription libre. Un candidat n'est donc pas un compte : c'est une fiche.
-- **Absent** : aucun formulaire public, aucun suivi de candidat.
+- **Absent** : aucun formulaire public, aucun suivi de candidat (plan INS-01 **validé**, migration 0095 lot a, code après ouverture du chantier).
 
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
 |---|---|---|---|---|---|---|
-| INS-01 | Formulaire public de candidature, pièces jointes, suivi des candidats, liste d'attente ; un candidat accepté devient un élève de VSC-02, sans ressaisie | — | 3 | L | VSC-02 | à faire |
+| INS-01 | Formulaire public de candidature, pièces jointes, suivi des candidats, liste d'attente ; un candidat accepté devient un élève de VSC-02, sans ressaisie | — | 3 | L | VSC-02 | plan validé (migration 0095, lot a) |
 | INS-02 | Acompte, contrat annuel école-famille généré et signé, réinscription en un clic | — | 3 | M | INS-01, FIN-01 | à faire |
 | INS-03 | État d'accréditation de chaque filière, affiché au candidat | — | 3 | S | INS-01 | à faire |
 | INS-04 | Prospects et campagnes : source de chaque contact, portes ouvertes, relances planifiées, taux de transformation par source ; formulaire public relié au site | — | 6 | M | INS-01, COM-01 | à faire |
