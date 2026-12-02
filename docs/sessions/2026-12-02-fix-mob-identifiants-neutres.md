@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor |
 | Chantier | MOB (hors chantier, correctif) |
 | Dossier de travail | `..\travaux-planner\mob-identifiants-neutres` |
-| Dernier commit | *(après commit de cette session)* |
+| Dernier commit | c2b18a0c |
 
 ## Objectif de la session
 
