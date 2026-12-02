@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) · hors chantier (correctif de neutralité, suite de M-12) |
 | Branche | `fix/mob-identifiants-neutres` |
 | Rédigé par | Codex, le 2026-11-30 (base `59a688d7`) ; **relecture Cursor**, le 2026-12-02 (base `origin/main` `c545a11e`) |
-| **Validé** | par Claude20022002 le 2026-12-02 ; propositions retenues, adaptées au nom **Iplanner** (identifiants techniques `iplanner`) ; Q1 (domaine exact) et Q9–Q10 (orthographe affichée, portée du `name`) ci-dessous avant le code des paquets |
+| **Validé** | par Claude20022002 le 2026-12-02 ; domaine `iplanner.fr` ; paquets `fr.iplanner.app` ; slug/schéma/clés/npm `iplanner` ; **name affiché reste « Planner »** (renommage Iplanner = plan produit à part) |
 
 Le correctif M-12 a neutralisé le nom affiché et les permissions ; il avait **conservé** slug, schéma et paquets de l'école pilote (`decisions.md`, M-12). MOB-11 (visé le 30 nov.) refuse les deep links et renvoie la correction de `scheme` / `com.hestim.planner` à **ce** plan. **Décision du chef du 2 déc.** : le nom du produit **va devenir Iplanner** (remplace « Planner » pour les nouveaux identifiants de ce lot ; le renommage global hors mobile reste un plan à part sauf Q10).
 
@@ -48,16 +48,16 @@ Magasins : un autre `applicationId` Android = autre application ; iOS idem aprè
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Domaine pour Android / iOS ? | Domaine détenu ; DNS inversé + `.iplanner`. | **partiel** : suffixe `.iplanner` retenu ; **domaine exact encore à donner** | oui |
-| 2 | Slug et schéma ? | `iplanner` / `iplanner`. | **selon proposition adaptée Iplanner** | oui |
-| 3 | Moment et ordre de bascule ? | Quatre changements ensemble avant 1er upload ; si domaine tarde : slug + schéma d'abord. | **selon proposition** | oui |
+| 1 | Domaine pour Android / iOS ? | Domaine détenu ; DNS inversé + produit. | **`iplanner.fr` → paquets `fr.iplanner.app`** | oui |
+| 2 | Slug et schéma ? | `iplanner` / `iplanner`. | **selon proposition** | oui |
+| 3 | Moment et ordre de bascule ? | Quatre changements ensemble avant 1er upload ; si domaine tarde : slug + schéma d'abord. | **selon proposition** (domaine connu : les quatre ensemble) | oui |
 | 4 | Installations ou fiches déjà existantes ? | Relevé ; si pilotes seulement → prévenir réinstall. | **selon proposition** | oui |
-| 5 | Compte Expo et URL des profils EAS ? | Preview = pilote ; URL prod avant build magasin. | **selon proposition** | oui |
-| 6 | Nom npm + titre du README ? | `iplanner-mobile` et « Iplanner — application mobile étudiant ». | **selon proposition adaptée Iplanner** | non |
-| 7 | Clés locales `hestim.*` ? | Renommer en `iplanner.*` sans migrer. | **selon proposition adaptée Iplanner** | oui |
+| 5 | Compte Expo et URL des profils EAS ? | Preview = pilote ; URL prod avant build magasin. | **selon proposition** (`eas.json` inchangé dans ce lot) | oui |
+| 6 | Nom npm + titre du README ? | `iplanner-mobile` ; titre guide sans HESTIM. | **`iplanner-mobile`** ; titre « Planner — application mobile étudiant » (name encore Planner) | non |
+| 7 | Clés locales `hestim.*` ? | Renommer en `iplanner.*` sans migrer. | **selon proposition** | oui |
 | 8 | Protocole ClassQuiz ? | Ne pas toucher jusqu'à QJE-06. | **selon proposition** | non |
-| 9 | Orthographe affichée exacte ? | **Iplanner** (comme écrit le 2 déc.), technique toujours `iplanner` en minuscules. | | oui |
-| 10 | `name` + permissions dans `app.json` ? | Passer à « Iplanner » **dans ce lot** (permissions : « Iplanner … ») ; le reste du dépôt (README racine, vitrine, PRODUCT.md, décision du 5 nov.) = **plan de renommage produit** à part. | | oui |
+| 9 | Orthographe du futur nom produit ? | Iplanner / technique `iplanner`. | **Iplanner** (futur) ; technique `iplanner` dès ce lot | non |
+| 10 | `name` + permissions dans `app.json` ? | Garder « Planner » dans ce lot ; renommage Iplanner = plan produit à part. | **garder « Planner »** | oui |
 
 ## 4. Solution (après visa)
 
