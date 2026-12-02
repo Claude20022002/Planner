@@ -4,7 +4,7 @@ import * as SecureStore from 'expo-secure-store';
  * Jetons de session dans le trousseau sécurisé de l'appareil (Android Keystore), jamais en
  * clair : accessibles seulement à l'application, et seulement une fois le téléphone déverrouillé.
  */
-const CLES = { acces: 'hestim.jeton_acces', renouvellement: 'hestim.jeton_renouvellement', pushToken: 'hestim.push' };
+const CLES = { acces: 'iplanner.jeton_acces', renouvellement: 'iplanner.jeton_renouvellement', pushToken: 'iplanner.push' };
 const OPTIONS = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
 
 export const lireJetons = async () => {
@@ -26,7 +26,7 @@ export const effacerJetons = async () => {
  * déconnexion : l'appel par QR n'accepte qu'un étudiant par téléphone et par séance. Ce n'est pas
  * un identifiant matériel ; il ne quitte jamais le trousseau ailleurs que vers Planner.
  */
-const CLE_INSTALLATION = 'hestim.installation';
+const CLE_INSTALLATION = 'iplanner.installation';
 
 const tirerIdentifiant = () => {
   const octets = new Uint8Array(24);

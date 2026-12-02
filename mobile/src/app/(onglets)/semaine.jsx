@@ -19,7 +19,7 @@ import { useMargeOnglets } from '../../verre/Verre';
 
 const VUES = ['liste', 'grille', 'mois'];
 const ICONES_VUES = { liste: 'format-list-bulleted', grille: 'view-week-outline', mois: 'calendar-month-outline' };
-const CLE_VUE = 'hestim.semaine.vue';
+const CLE_VUE = 'iplanner.semaine.vue';
 
 const lundiDe = (date) => {
   const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());

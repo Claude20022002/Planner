@@ -8,9 +8,11 @@
  * Cherche « HESTIM » (en capitales), le domaine « hestim.ma », « Stendhal » et « Gandhi » dans le code du serveur, du site,
  * de l'application, du dossier partagé et du site vitrine (textes, pages, logos), hors commentaires
  * et hors tests. Les identifiants
- * techniques en minuscules (« hestim-planner », colonne annees_a_hestim…) sont figés et ne
- * s'affichent pas : ils ne sont pas cherchés. Les exceptions sont listées ci-dessous, avec leur
- * raison ; toute autre occurrence fait échouer la vérification (CI : job du site).
+ * techniques en minuscules (colonne annees_a_hestim…) sont figés et ne
+ * s'affichent pas : ils ne sont pas cherchés, sauf le contrôle ciblé des identifiants Expo / npm
+ * de l'application (plus de hestim-planner, schéma hestim, com.hestim.planner). Les exceptions
+ * sont listées ci-dessous, avec leur raison ; toute autre occurrence fait échouer la vérification
+ * (CI : job du site).
  * backend/.env.example est lu aussi, commentaires « # » compris : chaque école copie ce fichier tel quel.
  * DEPLOIEMENT.md est lu en entier : une ligne qui commence par « * » ne doit pas passer pour un commentaire.
  *
@@ -78,6 +80,27 @@ if (trouves.length) {
   console.error(`Nom de l'école pilote écrit en dur (${trouves.length}) : passer par l'identité de l'école ({{ecole}}, {{produit}}, identiteEcole()).`);
   for (const { chemin, numero, ligne } of trouves) console.error(`  ${chemin}:${numero}  ${ligne.trim().slice(0, 140)}`);
   process.exit(1);
+}
+
+// Identifiants de distribution de l'application (2 déc. 2026) : neutres (iplanner / fr.iplanner.app).
+const IDENTIFIANTS_MOBILES_INTERDITS = [
+  { chemin: 'mobile/app.json', champ: 'slug', interdit: 'hestim-planner' },
+  { chemin: 'mobile/app.json', champ: 'scheme', interdit: 'hestim' },
+  { chemin: 'mobile/app.json', champ: 'android.package', interdit: 'com.hestim.planner' },
+  { chemin: 'mobile/app.json', champ: 'ios.bundleIdentifier', interdit: 'com.hestim.planner' },
+  { chemin: 'mobile/package.json', champ: 'name', interdit: 'hestim-planner-mobile' },
+];
+const valeurChamp = (objet, champ) => champ.split('.').reduce((acc, cle) => acc?.[cle], objet);
+for (const { chemin, champ, interdit } of IDENTIFIANTS_MOBILES_INTERDITS) {
+  const fichier = path.join(RACINE, chemin);
+  if (!fs.existsSync(fichier)) continue;
+  const brut = JSON.parse(fs.readFileSync(fichier, 'utf8'));
+  const racineJson = chemin.endsWith('app.json') ? brut.expo : brut;
+  const valeur = valeurChamp(racineJson, champ);
+  if (valeur === interdit) {
+    console.error(`Identifiant mobile d'école pilote dans ${chemin} (${champ}=${interdit}) : utiliser iplanner / fr.iplanner.app.`);
+    process.exit(1);
+  }
 }
 // Documents bureautiques (27 nov. 2026) : un PDF ou un document Office peut porter des noms réels que la
 // recherche ci-dessus ne lit pas (les emplois du temps d'origine portaient ceux des enseignants). Tout
