@@ -57,6 +57,7 @@
     "jest-expo": "~57.0.5"
   },
   "overrides": {
-    "postcss": "^8.5.28"
+    "postcss": "^8.5.28",
+    "cross-spawn": "7.1.2"
   }
 }
