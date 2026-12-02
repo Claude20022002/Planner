@@ -1,6 +1,6 @@
 # ADM-11 · Jours fériés selon le pays de l'école
 
-Statut **à viser par le chef**. Le choix d'ADM-11 a été validé le 1er décembre 2026. Base de conception `origin/main` à `59a688d7`. ADM-02 est clos après les fusions #281, #294 et #303. La décision du 21 novembre et le [module ADM](../../plan/modules/ADM-administration.md) définissent le comportement attendu.
+Statut **plan validé le 2 décembre 2026**. Le chef a demandé de poursuivre après le rappel des questions 2 à 6. La mise en œuvre attend la réservation de migration. Le choix d'ADM-11 a été validé le 1er décembre 2026. Base de conception `origin/main` à `59a688d7`. ADM-02 est clos après les fusions #281, #294 et #303. La décision du 21 novembre et le [module ADM](../../plan/modules/ADM-administration.md) définissent le comportement attendu.
 
 ## État actuel
 
@@ -18,14 +18,14 @@ Le Calendrier affiche « Ajouter les fériés du Maroc » dans `BarreAnnee.jsx`.
 
 L'[article L3133-1 du Code du travail](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000033020901) fixe les onze fêtes légales nationales, dont Noël et le lundi de Pâques. Vérifier les dates fixes et mobiles par rapprochement avec le [calendrier officiel 2026](https://www.service-public.gouv.fr/particuliers/actualites/A18558?lang=fr). Le plan prévoit les jours nationaux. Les jours propres à l'Alsace-Moselle ou à l'outre-mer nécessitent un réglage territorial distinct.
 
-## Questions pour le chef
+## Choix retenus
 
 1. **Tranché le 2 décembre 2026**. Maroc et France. Inclure les fêtes religieuses qui figurent dans la liste officielle des jours fériés nationaux.
-2. Où placer le réglage et comment le nommer ? Proposition : « Pays des jours fériés » dans l'onglet de configuration de l'établissement qui porte son identité, avec « Aucun pays » et un lien depuis le Calendrier. Ce champ est local au calendrier à ce stade. Avant de finaliser le schéma, vérifier avec le chef comment PLA-13 réutilisera le pays de l'école.
-3. Que faire à la migration ? Proposition : laisser le choix vide pour chaque école existante et nouvelle, conserver les événements et faire sélectionner explicitement le pays par l'administration. Les données de démonstration peuvent déclarer leur choix dans le seed.
-4. Que faire quand le pays change et que les années ont été remplies ? Proposition : garder les événements existants. Générer le calendrier du nouveau pays lors d'une action explicite et laisser l'administration gérer les événements précédents par les opérations déjà disponibles.
-5. Le Ramadan doit-il rester proposé avec les fériés pour le Maroc ? Proposition : préserver la possibilité actuelle pour le Maroc et identifier le Ramadan comme une période distincte, avec ses dates estimées à confirmer. Garder ce comportement lié au générateur marocain.
-6. Jusqu'à quelle année fournir les calendriers, et qui tient les sources à jour ? Proposition : vérifier une période de couverture explicite par pays avant livraison, montrer une erreur claire si une partie de l'année sort de la couverture, et consigner dans la documentation le lien officiel, la date de vérification et la procédure de mise à jour.
+2. **Retenu selon la proposition.** Où placer le réglage et comment le nommer ? Proposition : « Pays des jours fériés » dans l'onglet de configuration de l'établissement qui porte son identité, avec « Aucun pays » et un lien depuis le Calendrier. Ce champ est local au calendrier à ce stade. PLA-13 pourra décider de réutiliser ce réglage dans son propre plan.
+3. **Retenu selon la proposition.** Que faire à la migration ? Proposition : laisser le choix vide pour chaque école existante et nouvelle, conserver les événements et faire sélectionner explicitement le pays par l'administration. Les données de démonstration peuvent déclarer leur choix dans le seed.
+4. **Retenu selon la proposition.** Que faire quand le pays change et que les années ont été remplies ? Proposition : garder les événements existants. Générer le calendrier du nouveau pays lors d'une action explicite et laisser l'administration gérer les événements précédents par les opérations déjà disponibles.
+5. **Retenu selon la proposition.** Le Ramadan doit-il rester proposé avec les fériés pour le Maroc ? Proposition : préserver la possibilité actuelle pour le Maroc et identifier le Ramadan comme une période distincte, avec ses dates estimées à confirmer. Garder ce comportement lié au générateur marocain.
+6. **Retenu selon la proposition.** Jusqu'à quelle année fournir les calendriers, et qui tient les sources à jour ? Proposition : vérifier une période de couverture explicite par pays avant livraison, montrer une erreur claire si une partie de l'année sort de la couverture, et consigner dans la documentation le lien officiel, la date de vérification et la procédure de mise à jour.
 
 ## Vérification après visa
 
