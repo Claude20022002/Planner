@@ -15,6 +15,9 @@
 - **Campagne des départs** (`bench/runner/starts.py`, `bench/analysis/starts.py`), 340 calculs, lancée à 6 h 33 sur le serveur : `design` et `noise` (208 cellules), puis `confirm`.
 - **Essai OR-Tools Java** : branche `etude/mot-14-ortools-java` (fiche à part). Dépendance non justifiée à ce jour.
 
+- **Suite (8 h)** : CX-10 reçue, vérifiée et fusionnée ; CX-11 confiée à 8 h 03 (infaisables que les comptages ne voient pas). Décision du chef : **OR-Tools hors du produit**, comptages portés
+  (`feat/mot-14-comptages`, `2d3a334b`, dossier `..	ravaux-planner\mot-14-comptages` ; phrases au visa du chef). Ne pas mettre à jour le dépôt du serveur avant la fin de `starts`.
+
 ## Vérifié
 
 - Noyau : 21 tests (Windows), 33 tests noyau et prototype (Linux, Java 21) ; 17 solutions d'instances que Codex n'avait pas vues, coût égal au vérificateur ; `--check 1` en `core` et `full`.
@@ -32,12 +35,13 @@
 | N° | Question | État |
 |---|---|---|
 | 1 | Telegram : `@ClaudeCode2002_bot` n'a reçu **aucun** message (vérifié à 5 h 53 et à 7 h 04) | le chef écrit un message au bot ; l'agent pose ensuite `notify.env` sur le poste et sur le serveur |
-| 2 | OR-Tools dans le produit | proposition : non ; porter les comptages sans bibliothèque (décision du chef) |
+| 2 | OR-Tools dans le produit | **non** (chef, 3 déc.) ; comptages portés, phrases au visa |
+| 3 | Bloquer la génération sur un manque certain ? | proposition : non (au chef) |
 
 ## Reste à faire, dans l'ordre
 
 1. Fin de `design` et `noise` (vers 10 h 30) : `python -m bench.analysis.starts <fichier> design`, **écrire la règle dans l'étude et la commiter**, puis seulement lire `confirm` (vers 13 h).
-2. Codex, CX-10 : même contrôle (bundle, tests, mutants, `--check`, 300 affectations avec contraintes déclarées), import, rejeu sur le serveur.
+2. Codex, CX-11 : même contrôle ; rejeu de CX-10 sur le serveur **après** `starts`. À regarder : le niveau moyen ne peut jamais remonter pendant le recuit (blocage possible).
 3. Telegram (question 1).
 4. Corpus d'infaisables que les comptages ne voient pas ; LNS de finition ; arrêt selon le progrès ; catalogue du supérieur privé ; protocole étendu puis gel.
 5. Hors solveur : PR à relever (`gh` n'est pas sur ce poste dans cette session), ADM-11 (0098), J1, COU-12 et COU-02, CU-02.
@@ -58,7 +62,7 @@ Tu es le coordinateur de Planner et l'agent principal de MOT-14 (désigné par l
 docs/REFERENCE_SOLVERS_STUDY.md (§ 1 bis et § 4), bench/tasks/STATUS.md, bench/runner/starts.py. Priorité du chef : LE SOLVEUR, supérieur privé d'abord.
 Le chef t'autorise à lancer les commandes du serveur partagé (ssh depuis PowerShell, voir ta mémoire ; jamais de sudo, ne jamais toucher n8n, aucune adresse dans le dépôt).
 D'abord : 1) campagne starts sur le serveur (~/planner-bench/etat/starts.log, resultats-starts.tar.gz à la fin) : analyser design et noise, écrire et commiter la règle de choix,
-PUIS lire confirm ; 2) Codex CX-10 (envoyer.ps1 -Etat, boîte sortie) : bundle, tests, mutants, --check, import en avance rapide, rejeu sur le serveur ; 3) Telegram si le bot a
+PUIS lire confirm ; 2) Codex CX-11 (envoyer.ps1 -Etat, boîte sortie) : bundle, tests, certificats, import ; rejouer CX-10 sur le serveur après la campagne ; 3) Telegram si le bot a
 reçu un message du chef ; 4) infaisables que les comptages ne voient pas, LNS, arrêt selon le progrès, protocole étendu puis gel. Les instances paires d'ITC-2007 restent scellées.
 Rien n'est un verdict tant que le protocole n'est pas gelé. Jamais de git push ; Codex par sa boîte (« ne range que CE message ») ; fiche de session à la fin.
 ```
