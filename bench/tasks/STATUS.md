@@ -11,5 +11,6 @@ Tenu par l'agent principal. Un « fait » n'est écrit qu'après que l'agent pri
 | CU-02 | agent de Cursor | confiée (R0) | `etude/mot-14-tableau` | CU-01, `docs/PROTOCOL.md` figé |
 | CX-06, CX-06b | Codex | **reçues** : 48 JSON, 100 sources, 0 maquette complète du supérieur privé ; hors du dépôt | — | — |
 | CX-07 | Codex | **faite** (`67fe551e`) : 56 tests relancés ; 94 % des paramètres du supérieur privé sont **supposés** | `etude/mot-14-generateur` | — |
-| CX-08 | Codex | confiée (SCIP), après CX-09 | `etude/mot-14-adaptateurs` | — |
-| CX-09 | Codex | confiée : noyau Java | `etude/mot-14-noyau` | — |
+| CX-08 | Codex | **faite** (`6be3630d`) : 22 tests relancés ; bornes valides mais faibles ; aucun témoin universitaire | `etude/mot-14-adaptateurs` | — |
+| CX-09 | Codex | **faite** (`776e500d`) : 21 tests relancés (Windows et Linux), mutants du delta tués, 0 écart au vérificateur sur 18 instances non vues | `etude/mot-14-noyau` | — |
+| CX-10 | Codex | confiée : contraintes déclarées, `full`, recherche guidée | `etude/mot-14-noyau` | — |
