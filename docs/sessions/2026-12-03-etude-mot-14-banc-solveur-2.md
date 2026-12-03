@@ -21,6 +21,10 @@
 - **Point d'étape du chef (8 h 10)** : `docs/PARAMETER_CATALOG.md` (A à D), sondes (`results/audit/2026-12-03-parametres.json`), contrat v1.2 (marge de capacité) et schémas, CX-12 écrite et **non envoyée**.
   Attendus du chef : pentes et défauts de la marge, plan de l'implémentation (`docs/PARAMETER_CATALOG.md` § D). Comptages : phrases visées, avertir sans bloquer.
 
+- **Marge de capacité validée (8 h 17)** et codée sur branches, sans fusion : noyau `etude/mot-14-marge-noyau` (`5c53a823`, dossier `..	ravaux-planner\mot-14-marge-noyau`, 69 tests de marge), Timefold
+  `etude/mot-14-marge-timefold` (`f003c9a3`, 66 tests Java, image locale `planner-solver:mot-14-marge`). Sans marge, le noyau rend les mêmes plannings leçon par leçon. Les deux notent pareil 5 plannings.
+  **Reste** : CX-12 (vérificateur) à envoyer après CX-11, sur `etude/mot-14-marge` à créer depuis le banc ; puis avant/après ; puis le plan du déploiement et de la saisie (migration).
+
 ## Vérifié
 
 - Noyau : 21 tests (Windows), 33 tests noyau et prototype (Linux, Java 21) ; 17 solutions d'instances que Codex n'avait pas vues, coût égal au vérificateur ; `--check 1` en `core` et `full`.
@@ -40,7 +44,7 @@
 | 1 | Telegram : `@ClaudeCode2002_bot` n'a reçu **aucun** message (vérifié à 5 h 53 et à 7 h 04) | le chef écrit un message au bot ; l'agent pose ensuite `notify.env` sur le poste et sur le serveur |
 | 2 | OR-Tools dans le produit | **non** (chef, 3 déc.) ; comptages portés, phrases au visa |
 | 3 | Bloquer la génération sur un manque certain ? | **non, avertir** (chef, 3 déc.) ; phrases visées |
-| 4 | Marge de capacité : pentes 2/6/18, défauts +10 % et 5 places (cours, amphi), 0 (labo, info, atelier), passe finale contre les dépassements évitables | au visa |
+| 4 | Marge de capacité : pentes 2/6/18, défauts +10 % et 5 places (cours, amphi), 0 (labo, info, atelier), passe finale contre les dépassements évitables | **oui aux quatre** (chef, 3 déc.) |
 
 ## Reste à faire, dans l'ordre
 
