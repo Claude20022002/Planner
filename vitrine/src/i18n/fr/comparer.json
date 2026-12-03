@@ -34,7 +34,7 @@
       "cases": [
         {
           "mot": "Oui",
-          "texte": "Planner place les séances en tenant ensemble les salles, les enseignants, les groupes, les disponibilités et les trajets entre campus. Les règles strictes sont toujours tenues, les règles souples autant que possible."
+          "texte": "Planner place les séances en respectant les salles, les enseignants, les groupes, les disponibilités et les trajets entre campus. Les règles strictes sont toujours tenues, les règles souples autant que possible."
         },
         {
           "mot": "À la main",
@@ -80,7 +80,7 @@
       ]
     },
     "report": {
-      "critere": "Le report de séance, suivi de bout en bout",
+      "critere": "Le report de séance, suivi à chaque étape",
       "cases": [
         {
           "mot": "Oui",
@@ -125,7 +125,7 @@
         },
         {
           "mot": "Oui",
-          "texte": "Les absences sont au cœur de ces logiciels, souvent avec un envoi aux familles."
+          "texte": "Les absences sont la fonction principale de ces logiciels, souvent avec un envoi aux familles."
         }
       ]
     },
@@ -250,7 +250,7 @@
         },
         {
           "mot": "Oui",
-          "texte": "C'est son cœur : absences, bulletins, frais et application des familles."
+          "texte": "C'est son métier : absences, bulletins, frais et application des familles."
         }
       ]
     }

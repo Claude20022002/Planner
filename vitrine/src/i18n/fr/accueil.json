@@ -8,7 +8,7 @@
     "titre": "L'emploi du temps calculé selon vos règles. Puis toute la classe.",
     "relief": "selon vos règles",
     "accroche": "Pour l'enseignement supérieur et la formation professionnelle, Planner calcule l'emploi du temps et accompagne chaque séance. Le collège et le lycée arrivent bientôt.",
-    "decouvrir": "Découvrir",
+    "decouvrir": "Voir le produit",
     "contact": "Nous contacter",
     "roles": {
       "intro": "Vous êtes :",
@@ -113,7 +113,7 @@
   },
   "report": {
     "surtitre": "Reports de séance",
-    "titre": "Un report, suivi de bout en bout.",
+    "titre": "Un report, suivi à chaque étape.",
     "texte": "Chaque étape est visible par ceux qu'elle concerne. Les étudiants apprennent le changement avant de se déplacer.",
     "etapes": [
       {
@@ -203,7 +203,7 @@
       {
         "titre": "Votre semestre, calculé.",
         "lignes": [
-          "Salles, enseignants, groupes, campus : vos règles, tenues ensemble.",
+          "Salles, enseignants, groupes, campus : vos règles, toutes respectées.",
           "Une séance ne trouve pas sa place ? Planner dit quelle règle la bloque."
         ],
         "image": "Sur un ordinateur, la semaine se remplit séance par séance. Puis un avis apparaît : une séance non placée, avec sa raison."

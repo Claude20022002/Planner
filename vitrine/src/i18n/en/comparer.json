@@ -34,7 +34,7 @@
       "cases": [
         {
           "mot": "Yes",
-          "texte": "Planner places sessions while keeping rooms, teachers, groups, availability and travel between campuses together. Strict rules are always kept, flexible rules as far as possible."
+          "texte": "Planner places sessions while respecting rooms, teachers, groups, availability and travel between campuses. Strict rules are always kept, flexible rules as far as possible."
         },
         {
           "mot": "By hand",
@@ -80,7 +80,7 @@
       ]
     },
     "report": {
-      "critere": "A session change, tracked from end to end",
+      "critere": "A session change, followed at every step",
       "cases": [
         {
           "mot": "Yes",
@@ -125,7 +125,7 @@
         },
         {
           "mot": "Yes",
-          "texte": "Absences are at the heart of these tools, often with a message to families."
+          "texte": "Absences are the main job of these tools, often with a message to families."
         }
       ]
     },

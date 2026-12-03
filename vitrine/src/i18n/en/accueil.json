@@ -8,7 +8,7 @@
     "titre": "A timetable built from your rules. Then the whole classroom.",
     "relief": "from your rules",
     "accroche": "For higher education and vocational training, Planner builds the timetable and supports every session. Lower and upper secondary schools are coming soon.",
-    "decouvrir": "Discover",
+    "decouvrir": "See the product",
     "contact": "Contact us",
     "roles": {
       "intro": "You are:",
@@ -113,7 +113,7 @@
   },
   "report": {
     "surtitre": "Session changes",
-    "titre": "A change, tracked from start to finish.",
+    "titre": "A change, followed at every step.",
     "texte": "Every step is visible to the people it concerns. Students learn about the change before they travel.",
     "etapes": [
       {
@@ -203,7 +203,7 @@
       {
         "titre": "Your semester, worked out.",
         "lignes": [
-          "Rooms, teachers, groups, campuses: all your rules, held together.",
+          "Rooms, teachers, groups, campuses: all your rules, kept.",
           "A session can't be placed? Planner tells you which rule is in the way."
         ],
         "image": "On a computer, the week fills up session by session. Then a notice appears: a session that could not be placed, with its reason."
