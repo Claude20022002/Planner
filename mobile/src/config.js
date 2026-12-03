@@ -1,6 +1,6 @@
 /**
  * Adresse de la plateforme (Planner et la bibliothèque sur la même origine).
- * EXPO_PUBLIC_API_URL : https://planner.hestim.ma en production (eas.json), l'adresse IP du PC
+ * EXPO_PUBLIC_API_URL : adresse HTTPS de l'installation en production (eas.json), l'adresse IP du PC
  * sur le réseau local en développement (http://192.168.x.y).
  */
 const origine = (process.env.EXPO_PUBLIC_API_URL || 'http://localhost').replace(/\/$/, '');

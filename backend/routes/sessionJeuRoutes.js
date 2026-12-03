@@ -2,7 +2,7 @@ import express from "express";
 import { authenticateToken } from "../middleware/index.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
-import { changerDefi, ecarterProposition, jouerCommande, lancerSession, sessionsOuvertes, suiviSession, terminerSession } from "../services/jeux/sessions.js";
+import { changerDefi, ecarterProposition, jouerCommande, jouerProgrammeClasse, lancerSession, sessionsOuvertes, suiviSession, terminerSession } from "../services/jeux/sessions.js";
 import { proposer, rejoindreSession, vueEtudiant } from "../services/jeux/sessionsEtudiant.js";
 
 /**
@@ -13,7 +13,8 @@ import { proposer, rejoindreSession, vueEtudiant } from "../services/jeux/sessio
  *  - GET    /api/sessions-jeu/:id                     participants et, en collectif, réponses en attente
  *  - POST   /api/sessions-jeu/:id/terminer
  *  - PUT    /api/sessions-jeu/:id/defi                { id_defi } : collectif, défi projeté (terminal remis à zéro)
- *  - POST   /api/sessions-jeu/:id/commandes           { id_proposition } ou { texte } : collectif, jouer au tableau
+ *  - POST   /api/sessions-jeu/:id/commandes           { id_proposition } ou { texte } : collectif terminal
+ *  - POST   /api/sessions-jeu/:id/programme           { programme } : collectif simulation (EP-18 Robot Route)
  *  - DELETE /api/sessions-jeu/:id/propositions/:idp   écarter une réponse
  * Étudiant :
  *  - POST   /api/sessions-jeu/rejoindre               { code }
@@ -56,6 +57,7 @@ router.get("/:id", route((req) => suiviSession(req.user, req.params.id)));
 router.post("/:id/terminer", route((req) => terminerSession(req.user, req.params.id)));
 router.put("/:id/defi", route((req) => changerDefi(req.user, req.params.id, req.body?.id_defi)));
 router.post("/:id/commandes", route((req) => jouerCommande(req.user, req.params.id, req.body ?? {})));
+router.post("/:id/programme", route((req) => jouerProgrammeClasse(req.user, req.params.id, req.body ?? {})));
 router.delete("/:id/propositions/:idp", route((req) => ecarterProposition(req.user, req.params.id, req.params.idp)));
 router.get("/:id/tableau", route((req) => vueEtudiant(req.user, req.params.id)));
 router.post("/:id/propositions", route((req) => proposer(req.user, req.params.id, req.body?.texte), 201));

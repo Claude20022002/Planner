@@ -1,3 +1,4 @@
+import { FUSEAU_ECOLE as FUSEAU } from "../../config/fuseau.js";
 import { Op } from "sequelize";
 import {
     Affectation,
@@ -28,7 +29,6 @@ import { NOTE_APPEL, etatDeLaSeance } from "./visaSeances.js";
  * des vacataires (paie hors périmètre).
  */
 
-const FUSEAU = process.env.APP_TIMEZONE || "Africa/Casablanca";
 const heureCourante = () => new Date().toLocaleTimeString("en-GB", { timeZone: FUSEAU, hour: "2-digit", minute: "2-digit" });
 const heures = (creneau) => (minutes(creneau.heure_fin) - minutes(creneau.heure_debut)) / 60;
 const arrondi = (n) => Math.round(n * 10) / 10;
@@ -151,7 +151,8 @@ const realiseesDuMois = async (mois) => {
             { model: Salle, as: "salle", attributes: ["nom_salle"] },
             { model: Enseignement, as: "enseignement", include: [{ model: EnseignementEnseignant, as: "services", where: { role: "co_enseignant", statut_service: "accepte" }, required: false }] },
             // Appel et visa dans la même requête : la liste du mois garde son budget de requêtes (banc SQL)
-            { model: AppelSeance, as: "appel", attributes: ["id_affectation", "ferme_le"], required: false },
+            // Le secret dit si l'appel a été saisi après coup (M-1) ; il ne sort jamais de cette lecture
+            { model: AppelSeance, as: "appel", attributes: ["id_affectation", "ferme_le", "secret", "provenance"], required: false },
             { model: VisaSeance, as: "visa", required: false },
         ],
         order: [["date_seance", "ASC"]],

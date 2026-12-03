@@ -1,0 +1,56 @@
+{
+  "titre": "",
+  "actions": {
+    "calcul": {
+      "titre": "",
+      "description": "",
+      "image": ""
+    },
+    "rapport": {
+      "titre": "",
+      "description": "",
+      "image": ""
+    },
+    "publication": {
+      "titre": "",
+      "description": "",
+      "image": ""
+    },
+    "report": {
+      "titre": "",
+      "description": "",
+      "image": ""
+    }
+  },
+  "guide": {
+    "lien": "",
+    "titre": "",
+    "etapes": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "grille": "",
+    "mois": ""
+  },
+  "faq": {
+    "titre": "",
+    "questions": [
+      {
+        "question": "",
+        "reponse": ""
+      },
+      {
+        "question": "",
+        "reponse": ""
+      },
+      {
+        "question": "",
+        "reponse": ""
+      }
+    ]
+  }
+}

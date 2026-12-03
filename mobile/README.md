@@ -1,4 +1,4 @@
-# HESTIM Planner — application mobile étudiant
+# Planner — application mobile étudiant
 
 Expo SDK 57 · expo-router 57 · React Native 0.86 · JavaScript. Android d'abord (APK EAS, puis Play Store).
 

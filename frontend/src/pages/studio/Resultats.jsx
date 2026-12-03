@@ -5,6 +5,7 @@ import { Alert, Box, Button, Chip, CircularProgress, LinearProgress, Paper, Stac
 import { ArrowBack, Download, QrCode2, Refresh, WarningAmber } from '@mui/icons-material';
 import DashboardLayout from '../../components/layouts/DashboardLayout';
 import CopieDialog from '../../components/studio/resultats/CopieDialog';
+import SaisieCopieDialog from '../../components/studio/resultats/SaisieCopieDialog';
 import CodeAcces from '../../components/studio/editeur/CodeAcces';
 import { IconeType } from '../../components/studio/typesQuestion';
 import { studioAPI } from '../../services/studioApi';
@@ -37,6 +38,7 @@ export default function Resultats() {
   const [r, setR] = useState(null);
   const [erreur, setErreur] = useState(null);
   const [copie, setCopie] = useState(null);
+  const [saisie, setSaisie] = useState(false);
   const [qr, setQr] = useState(false);
 
   const charger = useCallback(() => studioAPI.resultats(id).then(setR).catch((e) => setErreur(e.message)), [id]);
@@ -74,6 +76,11 @@ export default function Resultats() {
           <Button startIcon={<Refresh />} onClick={charger}>
             {t('studio.resultats.actualiser')}
           </Button>
+          {r.session.id_groupe && (
+            <Button variant="outlined" onClick={() => setSaisie(true)}>
+              {t('studio.resultats.saisirCopie')}
+            </Button>
+          )}
           <Button variant="contained" startIcon={<Download />} onClick={() => studioAPI.resultatsCsv(id, r.session.code).catch((e) => toast.error(e.message))}>
             {t('studio.resultats.exporter')}
           </Button>
@@ -123,6 +130,7 @@ export default function Resultats() {
                   <TableCell>
                     <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
                       {c.statut === 'en_cours' ? <Chip size="small" color="primary" variant="outlined" label={t('studio.resultats.enCours')} /> : c.reussi === null ? null : <Chip size="small" color={c.reussi ? 'success' : 'error'} label={c.reussi ? t('studio.resultats.reussi') : t('studio.resultats.echoue')} />}
+                      {c.origine === 'enseignant' && <Chip size="small" variant="outlined" label={t('studio.resultats.saisieEnseignant')} />}
                       {c.a_corriger > 0 && <Chip size="small" color="warning" label={t('studio.resultats.aCorriger', { count: c.a_corriger })} />}
                     </Stack>
                   </TableCell>
@@ -204,6 +212,13 @@ export default function Resultats() {
         </Table>
       </TableContainer>
       <CopieDialog idCopie={copie} onFermer={fermerCopie} onNotee={charger} />
+      <SaisieCopieDialog
+        idSession={id}
+        questions={r.questions_saisie ?? []}
+        open={saisie}
+        onFermer={() => setSaisie(false)}
+        onCreee={() => charger()}
+      />
     </DashboardLayout>
   );
 }

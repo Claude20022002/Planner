@@ -154,6 +154,7 @@ const vueCopie = (c, seuil) => ({
     etudiant: c.etudiant ? { id_user: c.etudiant.id_user, nom: c.etudiant.nom, prenom: c.etudiant.prenom, email: c.etudiant.email } : null,
     numero: c.numero,
     statut: c.statut,
+    origine: c.origine ?? "eleve",
     debut: c.debut,
     rendue_le: c.rendue_le,
     duree_s: c.rendue_le ? Math.round((new Date(c.rendue_le) - new Date(c.debut)) / 1000) : null,
@@ -177,6 +178,8 @@ export const resultatsSession = async (user, id) => {
         copies: copies.map((c) => vueCopie(c, session.reglages.seuil_reussite)),
         statistiques: statistiques(meilleures, session.reglages.seuil_reussite),
         questions: analyserQuestions(session, meilleures),
+        // Snapshot figé de la passation : saisie d'une copie sans appareil (EP-18)
+        questions_saisie: session.questions,
     };
 };
 

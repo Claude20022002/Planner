@@ -6,6 +6,7 @@
   "entete": {
     "surtitre": "Security and data",
     "titre": "Everyone sees what concerns them.",
+    "relief": "what concerns them",
     "accroche": "This page only describes what Planner already does. What is in preparation is marked “Coming soon”."
   },
   "protections": {
@@ -34,7 +35,7 @@
       },
       {
         "titre": "AI without student data",
-        "texte": "When the school turns AI on, it never receives student data, and teachers review what it suggests."
+        "texte": "When AI is turned on for your school, it never receives student data, and teachers review what it suggests."
       }
     ]
   },

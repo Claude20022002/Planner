@@ -1,5 +1,6 @@
 import { Cours, ParticipationJeu, PropositionJeu, SessionJeu } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
+import { jeuParCode } from "../../../shared/jeux/catalogue.js";
 import { modulesDuJoueur } from "./jeux.js";
 import { ligneOuErreur, vueSession } from "./sessions.js";
 
@@ -7,7 +8,16 @@ import { ligneOuErreur, vueSession } from "./sessions.js";
  * Sessions de jeu, côté étudiant : rejoindre par le QR code projeté (/jeux/session/<code>) ou par
  * le code, puis, en mode collectif, suivre le tableau et envoyer sa réponse. Seuls les étudiants
  * du module de la session y entrent.
+ * EP-18 : une simulation collective (Robot Route) se joue au tableau — pas de rejoindre ni proposer.
  */
+
+/** Simulation en mode collectif : seul l'enseignant tape au tableau (décision du chef, Q2). */
+const exigerPasSimulationCollective = (session) => {
+    const jeu = jeuParCode(session.code_jeu);
+    if (session.mode === "collectif" && jeu?.type === "simulation") {
+        throw new ErreurMetier("Cette partie se joue au tableau : suivez-la sur l'écran de la classe.", 409);
+    }
+};
 
 // Une réponse d'étudiant reste courte : c'est une ligne de commande, pas un texte
 export const LONGUEUR_PROPOSITION_MAX = 300;
@@ -28,6 +38,7 @@ export const rejoindreSession = async (user, code) => {
     const session = /^[A-Z0-9]{6}$/.test(valeur) ? await SessionJeu.findOne({ where: { code: valeur }, ...avecModule }) : null;
     if (!session) throw new ErreurMetier("Aucune session de jeu ne porte ce code", 404);
     if (session.statut !== "ouverte") throw new ErreurMetier("Cette session de jeu est terminée", 409);
+    exigerPasSimulationCollective(session);
     if (!(await modulesDuJoueur(user)).includes(session.id_cours)) throw new ErreurMetier("Cette session est lancée pour un module que vous ne suivez pas", 403);
     await ParticipationJeu.findOrCreate({ where: { id_session_jeu: session.id_session_jeu, id_user: user.id_user } });
     return vueSession(session);
@@ -61,6 +72,7 @@ export const vueEtudiant = async (user, id) => {
 export const proposer = async (user, id, texte) => {
     const session = await maSession(user, id);
     if (session.mode !== "collectif") throw new ErreurMetier("Dans cette session, chacun joue sur son téléphone", 409);
+    exigerPasSimulationCollective(session);
     if (session.statut !== "ouverte") throw new ErreurMetier("Cette session de jeu est terminée", 409);
     const ligne = ligneOuErreur(texte, LONGUEUR_PROPOSITION_MAX);
     const enAttente = await PropositionJeu.findOne({ where: { id_session_jeu: session.id_session_jeu, id_user: user.id_user, id_defi: session.id_defi, statut: "attente" } });

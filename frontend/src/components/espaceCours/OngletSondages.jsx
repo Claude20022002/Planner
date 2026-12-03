@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Box, Button, Chip, LinearProgress, Paper, Stack, Typography } from '@mui/material';
 import { Add, DeleteOutline, Lock } from '@mui/icons-material';
 import NouveauSondageDialog from './NouveauSondageDialog';
+import DepouillerPapierDialog from './DepouillerPapierDialog';
 import { espaceCoursAPI } from '../../services/espaceCours';
 import { useToast } from '../../contexts/ToastContext';
 import { useConfirmation } from '../../contexts/ConfirmationContext';
@@ -20,10 +21,10 @@ function PastilleEtat({ sondage }) {
 }
 
 /**
- * Résultats d'un sondage pour l'enseignant (règle S-7) : le nombre de réponses toujours, la part de
- * chaque choix seulement à partir de SEUIL_ANONYMAT réponses (le serveur ne l'envoie pas avant).
+ * Résultats d'un sondage pour l'enseignant (S-7, EP-18) : total toujours ; parts en ligne seulement
+ * à partir de SEUIL_ANONYMAT réponses en ligne ; papier toujours affiché même sous le seuil.
  */
-function CarteSondage({ sondage, onClore, onSupprimer }) {
+function CarteSondage({ sondage, onClore, onSupprimer, onDepouiller }) {
   const { t } = useTranslation();
   const parts = repartition(sondage.choix);
   return (
@@ -38,26 +39,35 @@ function CarteSondage({ sondage, onClore, onSupprimer }) {
         {t('espaceCours.sondages.reponses', { count: sondage.reponses, effectif: sondage.effectif })}
       </Typography>
       <Stack spacing={1}>
-        {sondage.choix.map((c, i) => (
-          <Box key={c.id_choix}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-              <Typography variant="body2">{c.libelle}</Typography>
-              {parts && (
+        {sondage.choix.map((c, i) => {
+          const voix = typeof c.total === 'number' ? c.total : c.reponses;
+          const papier = typeof c.papier === 'number' ? c.papier : 0;
+          return (
+            <Box key={c.id_choix}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+                <Typography variant="body2">{c.libelle}</Typography>
                 <Typography variant="body2" sx={{ fontVariantNumeric: 'tabular-nums' }}>
-                  {t('espaceCours.sondages.part', { count: c.reponses, pourcent: parts[i] })}
+                  {parts
+                    ? `${t('espaceCours.sondages.part', { count: voix, pourcent: parts[i] })}${papier > 0 ? ` · ${t('espaceCours.sondages.dontPapier', { count: papier })}` : ''}`
+                    : papier > 0
+                      ? t('espaceCours.sondages.dontPapier', { count: papier })
+                      : null}
                 </Typography>
-              )}
+              </Box>
+              {parts && <LinearProgress variant="determinate" value={parts[i]} sx={{ height: 6, borderRadius: 3, mt: 0.5 }} aria-hidden />}
             </Box>
-            {parts && <LinearProgress variant="determinate" value={parts[i]} sx={{ height: 6, borderRadius: 3, mt: 0.5 }} aria-hidden />}
-          </Box>
-        ))}
+          );
+        })}
       </Stack>
-      {!parts && sondage.reponses > 0 && (
+      {!parts && (
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
           {t('espaceCours.sondages.seuil', { count: SEUIL_ANONYMAT })}
         </Typography>
       )}
-      <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end', mt: 1.5 }}>
+      <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end', mt: 1.5, flexWrap: 'wrap' }}>
+        <Button size="small" onClick={() => onDepouiller(sondage)} sx={{ textTransform: 'none' }}>
+          {t('espaceCours.sondages.depouiller')}
+        </Button>
         {sondage.ouvert && (
           <Button size="small" startIcon={<Lock />} onClick={() => onClore(sondage)} sx={{ textTransform: 'none' }}>
             {t('espaceCours.sondages.clore')}
@@ -80,6 +90,7 @@ export default function OngletSondages({ idCours, idGroupe, sondages, onRecharge
   const toast = useToast();
   const confirmer = useConfirmation();
   const [creation, setCreation] = useState(false);
+  const [papier, setPapier] = useState(null);
 
   const agir = async (action, succes) => {
     try {
@@ -117,7 +128,7 @@ export default function OngletSondages({ idCours, idGroupe, sondages, onRecharge
       ) : (
         <Stack spacing={2}>
           {sondages.map((s) => (
-            <CarteSondage key={s.id_sondage} sondage={s} onClore={clore} onSupprimer={supprimer} />
+            <CarteSondage key={s.id_sondage} sondage={s} onClore={clore} onSupprimer={supprimer} onDepouiller={setPapier} />
           ))}
         </Stack>
       )}
@@ -131,6 +142,12 @@ export default function OngletSondages({ idCours, idGroupe, sondages, onRecharge
           toast.success(t('espaceCours.sondages.publie'));
           onRecharger();
         }}
+      />
+      <DepouillerPapierDialog
+        sondage={papier}
+        ouvert={Boolean(papier)}
+        onFermer={() => setPapier(null)}
+        onEnregistre={onRecharger}
       />
     </>
   );

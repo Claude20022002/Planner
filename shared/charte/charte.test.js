@@ -1,5 +1,6 @@
 // Tests de la charte (UIX-10a, plan court § 8) : contrastes de la source, sorties générées à jour,
 // en-tête (version, empreinte), variables du site. Lancement : node --test shared/charte/charte.test.js
+import { LOGOS } from '../icones/index.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -7,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import { controlerPaires, pairesCalculees } from './contraste.mjs';
+import { FOND_PANNEAU, verifierCouleur } from '../couleurs.js';
 import {
     CHEMIN_CSS_SITE, RACINE, construireSorties, empreinte, lireEntete, verifierSorties,
 } from './generer.mjs';
@@ -95,4 +97,37 @@ test('6. le CSS du site ne contient que les jetons marqués « site »', () => {
 
 test('7. le CSS du site porte exactement les noms de variables d\'aujourd\'hui', () => {
     assert.deepEqual(nomsDuCss, NOMS_DU_SITE);
+});
+
+test('8. chaque application a ses deux tons, et le blanc tient 4,5:1 sur chacun (VIT-09a)', () => {
+    const attendues = Object.values(LOGOS).flatMap(({ teinte, fonce }) => [teinte, fonce]).sort();
+    const teintes = source.familles.applications;
+    assert.deepEqual(Object.keys(teintes).sort(), attendues);
+    const paires = pairesCalculees(source).filter((p) => p.fond.startsWith('app-'));
+    assert.deepEqual(paires.map((paire) => paire.fond).sort(), attendues);
+    for (const p of paires) assert.ok(p.texte === 'blanc' && p.seuil === 4.5 && p.rapport >= 4.5, `${p.texte} sur ${p.fond}`);
+});
+
+// UIX-10b : statuts, lignes et panneau entrent dans la source ; chacun a ses paires déclarées
+test('9. statuts, lignes et lampes du panneau ont leurs paires, et aucune couleur ne sort sur le site', () => {
+    const declarees = new Set(Object.values(source.paires).flat().map(([texte, fond]) => `${texte} sur ${fond}`));
+    for (const nom of Object.keys(source.familles.statuts).filter((n) => !n.endsWith('-fond'))) {
+        for (const fond of [`${nom}-fond`, 'blanc', 'gris-fond']) assert.ok(declarees.has(`${nom} sur ${fond}`), `${nom} sur ${fond}`);
+    }
+    for (const nom of Object.keys(source.familles.lignes)) assert.ok(declarees.has(`${nom} sur blanc`), `${nom} sur blanc`);
+    for (const nom of Object.keys(source.familles.panneau).filter((n) => n.startsWith('lampe-'))) {
+        for (const fond of ['ecran', 'surface-sombre']) assert.ok(declarees.has(`${nom} sur ${fond}`), `${nom} sur ${fond}`);
+    }
+    for (const famille of ['statuts', 'lignes', 'panneau']) {
+        assert.ok(Object.values(source.familles[famille]).every((j) => !j.site), `${famille} hors du site`);
+    }
+});
+
+test('10. le fond du panneau de shared/couleurs.js est « ecran » ; un accent se mesure sur ce fond', () => {
+    assert.equal(FOND_PANNEAU, source.familles.couleurs.ecran.valeur);
+    assert.ok(verifierCouleur('#F26322', 'accent').valide, 'orange livré avant la charte');
+    assert.ok(verifierCouleur(source.familles.couleurs['bleu-vif'].valeur, 'accent').valide, 'bleu-vif, accent de repli');
+    // #137D3F passe sur blanc (5,21:1) et sur le fond « ecran » (3,35:1) ; #8B0000 ne passe pas sur le panneau
+    assert.ok(verifierCouleur('#137D3F', 'accent').valide);
+    assert.match(verifierCouleur('#8B0000', 'accent').message, /panneau sombre/);
 });

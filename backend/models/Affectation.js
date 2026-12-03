@@ -9,6 +9,7 @@ const Affectation = sequelize.define(
             autoIncrement: true,
             primaryKey: true,
         },
+        revision_appel: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 },
         date_seance: {
             type: DataTypes.DATEONLY,
             allowNull: false,

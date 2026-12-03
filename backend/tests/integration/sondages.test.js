@@ -159,16 +159,69 @@ describe("Répondre (S-5, S-6, S-7, S-8)", () => {
         let vue = (await lire(prof)).body.sondages[0];
         expect(vue).toMatchObject({ reponses: 2, effectif: 3 });
         expect(vue.choix.map((c) => c.reponses)).toEqual([null, null]);
+        expect(vue.choix.map((c) => c.papier)).toEqual([0, 0]);
         await repondre(etuC, id, choix[1].id_choix);
         vue = (await lire(prof)).body.sondages[0];
         expect(vue.reponses).toBe(3);
         expect(vue.choix.map((c) => c.reponses)).toEqual([2, 1]);
+        expect(vue.choix.map((c) => c.papier)).toEqual([0, 0]);
+        expect(vue.choix.map((c) => c.total)).toEqual([2, 1]);
     });
 
     test("aucune colonne ne relie un étudiant à son choix", async () => {
         const qi = sequelize.getQueryInterface();
         expect(Object.keys(await qi.describeTable("SondagesParticipations")).sort()).toEqual(["id_sondage", "id_user"]);
-        expect(Object.keys(await qi.describeTable("SondagesChoix")).sort()).toEqual(["id_choix", "id_sondage", "libelle", "rang", "reponses"]);
+        expect(Object.keys(await qi.describeTable("SondagesChoix")).sort()).toEqual(["id_choix", "id_sondage", "libelle", "papier", "rang", "reponses"]);
+    });
+});
+
+describe("EP-18 dépouillement papier", () => {
+    test("seuil sur les voix en ligne ; papier toujours visible ; remplacement ; 404 étudiant ; 409 effectif", async () => {
+        const { id_sondage: id, choix } = (await creer()).body;
+        const url = `/api/sondages/${id}/papier`;
+        const client = await loginAs(prof);
+
+        // 0 en ligne + papier : papier visible, reponses/total masqués
+        let vue = (await client.send("put", url, { voix: [
+            { id_choix: choix[0].id_choix, papier: 2 },
+            { id_choix: choix[1].id_choix, papier: 0 },
+        ] })).body;
+        expect(vue.reponses).toBe(2);
+        expect(vue.choix.map((c) => [c.reponses, c.papier, c.total])).toEqual([[null, 2, null], [null, 0, null]]);
+
+        // 1 en ligne + papier : toujours sous le seuil → ne révèle pas le vote en ligne
+        await repondre(etuA, id, choix[0].id_choix);
+        expect((await client.send("put", url, { voix: [
+            { id_choix: choix[0].id_choix, papier: 2 },
+            { id_choix: choix[1].id_choix, papier: 0 },
+        ] })).status).toBe(200);
+        const participationsAvant = await SondageParticipation.count({ where: { id_sondage: id } });
+        vue = (await client.send("put", url, { voix: [
+            { id_choix: choix[0].id_choix, papier: 1 },
+            { id_choix: choix[1].id_choix, papier: 1 },
+        ] })).body;
+        expect(vue.reponses).toBe(3);
+        expect(vue.choix.map((c) => [c.reponses, c.papier, c.total])).toEqual([[null, 1, null], [null, 1, null]]);
+        expect(await SondageParticipation.count({ where: { id_sondage: id } })).toBe(participationsAvant);
+        expect(await SondageChoix.sum("reponses", { where: { id_sondage: id } })).toBe(1);
+
+        // 3 en ligne → tout visible
+        await repondre(etuB, id, choix[0].id_choix);
+        await repondre(etuC, id, choix[1].id_choix);
+        vue = (await lire(prof)).body.sondages[0];
+        expect(vue.reponses).toBe(5);
+        expect(vue.choix.map((c) => [c.reponses, c.papier, c.total])).toEqual([[2, 1, 3], [1, 1, 2]]);
+
+        // S-2 : hors gestion de la classe → 404
+        expect((await (await loginAs(etuA)).send("put", url, { voix: [
+            { id_choix: choix[0].id_choix, papier: 0 },
+            { id_choix: choix[1].id_choix, papier: 0 },
+        ] })).status).toBe(404);
+
+        expect((await client.send("put", url, { voix: [
+            { id_choix: choix[0].id_choix, papier: 2 },
+            { id_choix: choix[1].id_choix, papier: 0 },
+        ] })).status).toBe(409);
     });
 });
 

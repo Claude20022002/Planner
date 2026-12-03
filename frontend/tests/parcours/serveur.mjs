@@ -45,6 +45,7 @@ process.env.STUDYLIB_API_URL = `http://127.0.0.1:${portBibliotheque}/api`;
 // Tous les parcours viennent de 127.0.0.1 : la limite globale de l'API (500 requêtes en 15 min)
 // ferait échouer les derniers quand la série est rapide (CI)
 process.env.RATE_LIMIT_API_MAX = "20000";
+process.env.APPEL_HORS_LIGNE_CLES = `parcours:${crypto.randomBytes(32).toString("hex")}`;
 await import(pathToFileURL(path.join(racine, "backend/tests/integration/setupEnv.js")).href);
 
 // La base doit exister avant que le serveur s'y connecte
@@ -54,6 +55,14 @@ await connexion.query(`CREATE DATABASE IF NOT EXISTS \`${process.env.DB_NAME}\` 
 await connexion.end();
 
 const donnees = await preparerDonnees(racine);
+const { createUser, createPlanningFixture } = await import(pathToFileURL(path.join(racine, "backend/tests/integration/helpers/testApp.js")).href);
+const { Users } = await import(pathToFileURL(path.join(racine, "backend/models/index.js")).href);
+const admin = await Users.findOne({ where: { email: donnees.admin.email } });
+const enseignantHorsLigne = await createUser("enseignant");
+const eleveHorsLigne = await createUser("etudiant");
+const { affectation } = await createPlanningFixture({ admin, enseignant: enseignantHorsLigne, etudiant: eleveHorsLigne });
+await affectation.update({ date_seance: new Date().toISOString().slice(0, 10), statut: "confirme" });
+donnees.appelHorsLigne = { id: affectation.id_affectation, email: enseignantHorsLigne.email, etudiant: `${eleveHorsLigne.prenom} ${eleveHorsLigne.nom}` };
 const service = await demarrerFauxServiceQuiz(portQuiz, process.env.QUIZ_WEBHOOK_SECRET);
 await demarrerFausseIa(portIa);
 await demarrerFausseBibliotheque(portBibliotheque);

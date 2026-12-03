@@ -1,7 +1,7 @@
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
-import { clore, creerSondage, lireSondages, repondre, supprimer } from "../services/cours/sondages.js";
+import { clore, creerSondage, depouillerPapier, lireSondages, repondre, supprimer } from "../services/cours/sondages.js";
 
 /**
  * Sondages de l'enseignant à sa classe (plan multi-établissements, lot EC-9 ;
@@ -22,6 +22,9 @@ router.post("/sondages/:id/reponse", authenticateToken, planification(async (req
 }));
 router.post("/sondages/:id/cloture", authenticateToken, planification(async (req, res) => {
     res.json(await clore(req.user, req.params.id));
+}));
+router.put("/sondages/:id/papier", authenticateToken, planification(async (req, res) => {
+    res.json(await depouillerPapier(req.user, req.params.id, req.body));
 }));
 router.delete("/sondages/:id", authenticateToken, planification(async (req, res) => {
     await supprimer(req.user, req.params.id);

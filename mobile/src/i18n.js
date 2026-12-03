@@ -18,11 +18,13 @@ const fr = {
       titre: 'Connexion',
       email: 'Adresse e-mail de l’école',
       exempleEmail: 'prenom.nom@ecole.ma',
+      identifiant: 'Identifiant',
+      identifiantAide: 'Identifiant ou adresse e-mail',
       motDePasse: 'Mot de passe',
       afficher: 'Afficher le mot de passe',
       masquer: 'Masquer le mot de passe',
       valider: 'Se connecter',
-      erreurIdentifiants: 'Adresse e-mail ou mot de passe incorrect. Vérifiez-les, puis réessayez.',
+      erreurIdentifiants: 'Identifiant ou mot de passe incorrect. Vérifiez-les, puis réessayez.',
       erreurReseau: '{{produit}} ne répond pas. Vérifiez votre connexion Internet, puis réessayez.',
       erreurRole: 'Cette application est faite pour les étudiants. Avec votre compte, passez par le site web.',
       erreurConfiguration: 'L’application ne peut pas se connecter en toute sécurité. Prévenez l’administration de l’école.',
@@ -172,12 +174,6 @@ const fr = {
       groupe: 'Groupe',
       version: 'Version {{version}}',
       theme: 'Apparence',
-      themes: {
-        planner: 'Planner',
-        plannerAide: 'Le panneau des départs de l’école.',
-        studylib: 'StudyLib',
-        studylibAide: 'Le style clair de la bibliothèque.',
-      },
       mode: 'Mode d’affichage',
       modes: { automatique: 'Auto', clair: 'Clair', sombre: 'Sombre' },
     },
@@ -429,11 +425,13 @@ const en = {
       titre: 'Sign in',
       email: 'School email address',
       exempleEmail: 'firstname.lastname@school.edu',
+      identifiant: 'Username',
+      identifiantAide: 'Username or email address',
       motDePasse: 'Password',
       afficher: 'Show password',
       masquer: 'Hide password',
       valider: 'Sign in',
-      erreurIdentifiants: 'Wrong email address or password. Check them and try again.',
+      erreurIdentifiants: 'Wrong username or password. Check them and try again.',
       erreurReseau: '{{produit}} isn’t responding. Check your Internet connection and try again.',
       erreurRole: 'This app is for students. Please use the website.',
       erreurConfiguration: 'The app can’t connect securely. Please let the school administration know.',
@@ -583,12 +581,6 @@ const en = {
       groupe: 'Group',
       version: 'Version {{version}}',
       theme: 'Appearance',
-      themes: {
-        planner: 'Planner',
-        plannerAide: 'The school departure board.',
-        studylib: 'StudyLib',
-        studylibAide: 'The library’s clean style.',
-      },
       mode: 'Display mode',
       modes: { automatique: 'Auto', clair: 'Light', sombre: 'Dark' },
     },
@@ -838,7 +830,7 @@ const en = {
 };
 
 // Clé figée : la renommer ferait oublier la langue choisie sur les téléphones déjà installés
-const CLE_LANGUE = 'hestim.langue';
+const CLE_LANGUE = 'iplanner.langue';
 
 i18n.use(initReactI18next).init({
   resources: { fr: { translation: { ...fr, simulations: simulationsFr } }, en: { translation: { ...en, simulations: simulationsEn } } },

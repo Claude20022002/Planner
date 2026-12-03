@@ -4,10 +4,19 @@
     "description": ""
   },
   "ouverture": {
+    "surtitre": "",
     "titre": "",
+    "relief": "",
     "accroche": "",
     "decouvrir": "",
-    "contact": ""
+    "contact": "",
+    "roles": {
+      "intro": "",
+      "direction": "",
+      "scolarite": "",
+      "enseignants": "",
+      "etudiants": ""
+    }
   },
   "emploi": {
     "surtitre": "",
@@ -169,5 +178,227 @@
   "contact": {
     "titre": "",
     "texte": ""
+  },
+  "video": {
+    "surtitre": "",
+    "titre": "",
+    "commandes": {
+      "lire": "",
+      "lireMobile": "",
+      "pause": "",
+      "revoir": ""
+    },
+    "transcription": {
+      "ouvrir": "",
+      "image": ""
+    },
+    "scenes": [
+      {
+        "titre": "",
+        "lignes": [
+          ""
+        ],
+        "image": ""
+      },
+      {
+        "titre": "",
+        "lignes": [
+          "",
+          ""
+        ],
+        "image": ""
+      },
+      {
+        "titre": "",
+        "lignes": [
+          ""
+        ],
+        "image": ""
+      },
+      {
+        "titre": "",
+        "lignes": [
+          "",
+          ""
+        ],
+        "image": ""
+      },
+      {
+        "titre": "",
+        "lignes": [
+          ""
+        ],
+        "image": ""
+      },
+      {
+        "titre": "",
+        "lignes": [
+          "",
+          ""
+        ],
+        "image": ""
+      },
+      {
+        "titre": "",
+        "lignes": [
+          ""
+        ],
+        "image": ""
+      },
+      {
+        "titre": "",
+        "lignes": [
+          "",
+          ""
+        ],
+        "image": ""
+      },
+      {
+        "titre": "",
+        "lignes": [
+          "",
+          ""
+        ],
+        "image": ""
+      }
+    ],
+    "illustrations": {
+      "applications": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "semaine": "",
+      "calcul": "",
+      "report": {
+        "ecran": "",
+        "jours": [
+          "",
+          ""
+        ],
+        "notification": {
+          "titre": "",
+          "texte": ""
+        }
+      },
+      "appel": {
+        "renouvellement": "",
+        "presence": "",
+        "statuts": {
+          "present": "",
+          "retard": "",
+          "absent": ""
+        }
+      },
+      "quiz": {
+        "types": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "points": "",
+        "classement": ""
+      },
+      "jeux": {
+        "cartes": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "tableau": "",
+        "commandes": [
+          "",
+          "",
+          ""
+        ],
+        "proposer": "",
+        "envoyer": ""
+      },
+      "cours": {
+        "classe": "",
+        "sections": [
+          {
+            "titre": "",
+            "supports": [
+              ""
+            ]
+          },
+          {
+            "titre": "",
+            "supports": [
+              "",
+              ""
+            ]
+          },
+          {
+            "titre": "",
+            "supports": [
+              ""
+            ]
+          }
+        ],
+        "sondage": {
+          "titre": "",
+          "question": "",
+          "choix": [
+            "",
+            "",
+            ""
+          ]
+        },
+        "annonce": {
+          "titre": "",
+          "texte": ""
+        }
+      },
+      "etablissement": {
+        "campus": [
+          "",
+          ""
+        ],
+        "trajet": "",
+        "occupation": "",
+        "salles": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "examen": {
+          "titre": "",
+          "detail": ""
+        }
+      },
+      "securite": {
+        "code": "",
+        "valider": "",
+        "roles": [
+          "",
+          "",
+          ""
+        ]
+      },
+      "mobile": {
+        "onglets": [
+          "",
+          "",
+          "",
+          ""
+        ]
+      }
+    }
   }
 }

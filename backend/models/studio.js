@@ -113,6 +113,8 @@ export const TentativeQuiz = sequelize.define(
         statut: { type: DataTypes.STRING(20), allowNull: false, defaultValue: "en_cours" },
         debut: { type: DataTypes.DATE, allowNull: false },
         echeance: { type: DataTypes.DATE, allowNull: true },
+        // EP-18 : `eleve` (passation) ou `enseignant` (copie saisie sans appareil)
+        origine: { type: DataTypes.STRING(20), allowNull: false, defaultValue: "eleve" },
         rendue_le: { type: DataTypes.DATE, allowNull: true },
         ordre: { type: DataTypes.JSON, allowNull: false },
         reponses: { type: DataTypes.JSON, allowNull: false },

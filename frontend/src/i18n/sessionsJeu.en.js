@@ -65,6 +65,11 @@ const sessionsJeu = {
       ecartee: 'Your answer was not picked:',
     },
   },
+  robot: {
+    programme: 'Class programme',
+    aide: 'N, E, S, W — what the class proposes on the board. No student is marked as having cleared the challenge.',
+    jouerProgramme: 'Run the programme',
+  },
 };
 
 export default sessionsJeu;

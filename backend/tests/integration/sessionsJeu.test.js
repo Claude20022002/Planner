@@ -1,6 +1,6 @@
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginAs, anonymous } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
-import { AnneeUniversitaire, Appartenir, CoursComposante, Enseignement, EnseignementEnseignant, JeuModule, Periode } from "../../models/index.js";
+import { AnneeUniversitaire, Appartenir, CoursComposante, Enseignement, EnseignementEnseignant, JeuModule, JeuProgression, ParticipationJeu, Periode } from "../../models/index.js";
 import { defisLinux } from "../../../shared/terminal/jeu.js";
 
 /** Commandes qui résolvent un défi (sa solution, une commande par ligne) */
@@ -155,5 +155,76 @@ describe("Mode collectif", () => {
         expect((await prof.send("post", `${url}/terminer`)).body.statut).toBe("fermee");
         expect((await prof.send("post", `${url}/commandes`, { texte: "ls" })).status).toBe(409);
         expect((await (await loginAs(etudiant)).send("post", "/api/sessions-jeu/rejoindre", { code: session.code })).status).toBe(409);
+    });
+
+    // EP-18 étape 5 : terminal collectif sans téléphone d'élève (texte seul)
+    test("l'enseignant joue au tableau avec texte seul, sans élève connecté", async () => {
+        const { body: session } = await lancer("collectif");
+        const prof = await loginAs(enseignant);
+        const url = `/api/sessions-jeu/${session.id_session_jeu}`;
+        const suivi = await prof.get(url);
+        expect(suivi.body.participants).toEqual([]);
+        expect(suivi.body.propositions).toEqual([]);
+        let dernier = { body: { reussi: false } };
+        for (const ligne of solution(session.id_defi)) {
+            dernier = await prof.send("post", `${url}/commandes`, { texte: ligne });
+            expect(dernier.status).toBe(200);
+        }
+        expect(dernier.body.reussi).toBe(true);
+        expect(dernier.body.commandes).toEqual(solution(session.id_defi));
+        expect((await prof.get(url)).body.participants).toEqual([]);
+    });
+});
+
+describe("EP-18 Robot Route au tableau", () => {
+    test("succès de classe sans JeuProgression ; programme invalide 400 ; stock-pilot refuse collectif", async () => {
+        const avant = await JeuProgression.count({ where: { code_jeu: "robot-route" } });
+        const prof = await loginAs(enseignant);
+        expect((await prof.send("post", "/api/sessions-jeu", {
+            code_jeu: "stock-pilot", id_cours: fixture.cours.id_cours, mode: "collectif",
+        })).status).toBe(400);
+
+        const lance = await prof.send("post", "/api/sessions-jeu", {
+            code_jeu: "robot-route", id_cours: fixture.cours.id_cours, mode: "collectif",
+        });
+        expect(lance.status).toBe(201);
+        expect(lance.body).toMatchObject({ code_jeu: "robot-route", mode: "collectif", id_defi: "robot-01", reussi: false });
+        const url = `/api/sessions-jeu/${lance.body.id_session_jeu}`;
+
+        expect((await prof.send("post", `${url}/commandes`, { texte: "EEESSS" })).status).toBe(400);
+        expect((await prof.send("post", `${url}/programme`, { programme: "" })).status).toBe(400);
+        expect((await prof.send("post", `${url}/programme`, { programme: "XYZ" })).status).toBe(400);
+
+        const ok = await prof.send("post", `${url}/programme`, { programme: "EEESSS" });
+        expect(ok.status).toBe(200);
+        expect(ok.body).toMatchObject({ reussi: true, commandes: ["EEESSS"] });
+        expect(await JeuProgression.count({ where: { code_jeu: "robot-route" } })).toBe(avant);
+
+        const echec = await prof.send("post", `${url}/programme`, { programme: "NNNN" });
+        expect(echec.status).toBe(200);
+        expect(echec.body.reussi).toBe(false);
+        expect(await JeuProgression.count({ where: { code_jeu: "robot-route" } })).toBe(avant);
+    });
+
+    test("rejoindre une session collective Robot Route : 409 (se joue au tableau)", async () => {
+        const lance = await (await loginAs(enseignant)).send("post", "/api/sessions-jeu", {
+            code_jeu: "robot-route", id_cours: fixture.cours.id_cours, mode: "collectif",
+        });
+        expect(lance.status).toBe(201);
+        const res = await (await loginAs(etudiant)).send("post", "/api/sessions-jeu/rejoindre", { code: lance.body.code });
+        expect(res.status).toBe(409);
+        expect(res.body.message).toMatch(/tableau/i);
+    });
+
+    test("proposer sur une session collective Robot Route : 409 (se joue au tableau)", async () => {
+        const lance = await (await loginAs(enseignant)).send("post", "/api/sessions-jeu", {
+            code_jeu: "robot-route", id_cours: fixture.cours.id_cours, mode: "collectif",
+        });
+        expect(lance.status).toBe(201);
+        // Inscription forcée : rejoindre est déjà refusé ; proposer doit aussi refuser
+        await ParticipationJeu.create({ id_session_jeu: lance.body.id_session_jeu, id_user: etudiant.id_user });
+        const res = await (await loginAs(etudiant)).send("post", `/api/sessions-jeu/${lance.body.id_session_jeu}/propositions`, { texte: "EEESSS" });
+        expect(res.status).toBe(409);
+        expect(res.body.message).toMatch(/tableau/i);
     });
 });

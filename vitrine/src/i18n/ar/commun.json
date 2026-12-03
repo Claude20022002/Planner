@@ -17,6 +17,7 @@
     "etablissement": "",
     "securite": "",
     "bientot": "",
+    "comparer": "",
     "contact": "",
     "parEtablissement": "",
     "parRole": "",
@@ -24,7 +25,20 @@
     "scolarite": "",
     "enseignants": "",
     "etudiants": "",
-    "ressources": ""
+    "ressources": "",
+    "mentionsLegales": "",
+    "confidentialite": "",
+    "applications": "",
+    "etablissements": "",
+    "contactLien": "",
+    "demonstration": "",
+    "seConnecter": "",
+    "toutesLesApplications": "",
+    "voirLesApplications": "",
+    "unBesoin": "",
+    "toutesLesFonctionnalites": "",
+    "apercu": "",
+    "fonctionnalites": ""
   },
   "langues": {
     "label": "",
@@ -45,5 +59,27 @@
   "redirection": {
     "titre": "",
     "lien": ""
+  },
+  "contact": {
+    "email": ""
+  },
+  "categories": {
+    "organiser": "",
+    "enseigner": "",
+    "gerer": "",
+    "communiquer": ""
+  },
+  "socle": {
+    "titre": "",
+    "etablissement": "",
+    "personnes": "",
+    "webMobile": "",
+    "securite": ""
+  },
+  "pourQui": {
+    "titre": ""
+  },
+  "equipement": {
+    "titre": ""
   }
 }

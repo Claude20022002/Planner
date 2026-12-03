@@ -68,6 +68,9 @@ export const studioAPI = {
   resultatsCsv: (id, code) => telecharger(`/studio-quiz/sessions/${id}/resultats.csv`, `resultats-${code}.csv`),
   copie: (id) => request(`/studio-quiz/copies/${id}`),
   noter: (idCopie, idQuestion, note) => request(`/studio-quiz/copies/${idCopie}/questions/${idQuestion}/note`, { method: 'PUT', body: note }),
+  elevesPassation: (id) => request(`/studio-quiz/sessions/${id}/eleves`),
+  creerCopieSaisie: (id, data) => request(`/studio-quiz/sessions/${id}/copies-saisies`, { method: 'POST', body: data }),
+  enregistrerSaisie: (idCopie, data) => request(`/studio-quiz/copies/${idCopie}/saisie`, { method: 'PUT', body: data }),
 };
 
 export const passationAPI = {

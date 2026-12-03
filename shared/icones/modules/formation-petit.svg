@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+<!-- Logo de l'application Formation et financeurs (VIT-09d), dessin simplifié pour 24 à 32 px, dans le style du logo Planner : escalier de trois marches et drapeau. Charte : app-formation (tuile en aplat), app-formation-fonce (ombres et traits), blanc, bleu-clair. -->
+<rect x="4" y="4" width="88" height="88" rx="19.5" fill="#752F70"/>
+<rect x="4.5" y="4.5" width="87" height="87" rx="19" fill="none" stroke="#FFFFFF" stroke-opacity=".15"/>
+<path d="M64 38V11" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+<path d="M66 9h15l-4.5 5.5L81 20H66z" fill="#A6CAEE"/>
+<path d="M14 82V65a2 2 0 0 1 2-2h17V50a2 2 0 0 1 2-2h17V37a2 2 0 0 1 2-2h20a2 2 0 0 1 2 2v45z" fill="#FFFFFF"/>
+</svg>

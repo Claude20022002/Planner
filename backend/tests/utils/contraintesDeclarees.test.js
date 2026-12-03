@@ -176,7 +176,7 @@ describe("MOT-13a : le contrôle de place", () => {
         const contraintes = [avec(plage([{ type: "groupe", id: 10 }], ["mercredi"], "08:00", "18:00"))];
         const [refus, ...reste] = controlerPlace({ lecons: cinqSeances, creneaux, salles: [], contraintes, contexte });
         expect(reste).toEqual([]);
-        expect(refus).toMatchObject({ type: "groupe", id: 11, besoin: 5, libres: 3, contraintes: [0] });
+        expect(refus).toMatchObject({ type: "groupe", id: 11, besoin: 5, libres: 3, contraintes: [0], matieres: [], par_disponibilites: false });
         expect(refus.message).toBe("Le groupe 6e A1 : 5 créneaux nécessaires par semaine, il en reste 3 à cause de « Pas de cours pour le groupe 6e A le mercredi, de 8 h à 18 h ». Retirez ou réduisez l'une de ces contraintes.");
     });
 
@@ -184,7 +184,8 @@ describe("MOT-13a : le contrôle de place", () => {
         const maths = [1, 2, 3, 4].map((n) => lecon(`m${n}`, 5, [11]));
         const contraintes = [avec(plage([{ type: "matiere", id: 5 }], ["lundi"], "08:00", "18:00"))];
         const [refus] = controlerPlace({ lecons: maths.concat(lecon("x", 6, [11])), creneaux, salles: [], contraintes, contexte });
-        expect(refus).toMatchObject({ besoin: 4, libres: 3 });
+        // ADM-02c, réponse 1 : la partie visée est aussi en données, pour que le site la dise dans la langue de la personne
+        expect(refus).toMatchObject({ besoin: 4, libres: 3, matieres: [5] });
         expect(refus.message.startsWith("Les cours de Mathématiques du groupe 6e A1")).toBe(true);
     });
 
@@ -200,7 +201,7 @@ describe("MOT-13a : le contrôle de place", () => {
         const seances = [1, 2, 3].map((n) => lecon(`d${n}`, 6, [11]));
         const contraintes = [avec(plage([{ type: "groupe", id: 10 }], ["mercredi"], "08:00", "09:00"))];
         const [refus] = controlerPlace({ lecons: seances, creneaux, salles: [], voeux, contraintes, contexte });
-        expect(refus).toMatchObject({ besoin: 3, libres: 2 });
+        expect(refus).toMatchObject({ besoin: 3, libres: 2, par_disponibilites: true });
         expect(refus.message).toContain("et des disponibilités des enseignants");
     });
 
@@ -214,6 +215,6 @@ describe("MOT-13a : le contrôle de place", () => {
         const labo = [1, 2, 3, 4].map((n) => lecon(`t${n}`, 6, [11 + (n % 2)], { typeSalleRequis: "labo" }));
         const contraintes = [avec(plage([{ type: "salle", id: 3 }], ["lundi"], "08:00", "18:00"))];
         const [refus] = controlerPlace({ lecons: labo, creneaux, salles: [{ id: 3, type: "labo" }], contraintes, contexte });
-        expect(refus).toMatchObject({ type: "salle", id: "labo", besoin: 4, libres: 3 });
+        expect(refus).toMatchObject({ type: "salle", id: "labo", besoin: 4, libres: 3, matieres: [], par_disponibilites: false });
     });
 });

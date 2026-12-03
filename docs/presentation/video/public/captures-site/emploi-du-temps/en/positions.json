@@ -1,0 +1,98 @@
+{
+  "calcul-periode": {
+    "x": 289,
+    "y": 352.25,
+    "width": 200,
+    "height": 35.25
+  },
+  "calcul-filiere": {
+    "x": 501,
+    "y": 317,
+    "width": 287,
+    "height": 35.25
+  },
+  "calcul-choix": {
+    "x": 799.9375,
+    "y": 270,
+    "width": 173.3125,
+    "height": 44
+  },
+  "calcul-attente": {
+    "x": 310,
+    "y": 497.75,
+    "width": 1068,
+    "height": 6
+  },
+  "rapport-resume": {
+    "x": 1332.546875,
+    "y": 583.640625,
+    "width": 66.453125,
+    "height": 44
+  },
+  "rapport-ouvrir": {
+    "x": 289,
+    "y": 652.640625,
+    "width": 250.8125,
+    "height": 44
+  },
+  "rapport-details": {
+    "x": 289,
+    "y": 652.640625,
+    "width": 250.8125,
+    "height": 44
+  },
+  "guide-grille": {
+    "x": 289,
+    "y": 291.828125,
+    "width": 1110,
+    "height": 558.875
+  },
+  "publication-changements": {
+    "x": 339,
+    "y": 357.6875,
+    "width": 175.09375,
+    "height": 44
+  },
+  "publication-confirmer": {
+    "x": 739.359375,
+    "y": 505.171875,
+    "width": 178.640625,
+    "height": 44
+  },
+  "publication-publiee": {
+    "x": 289,
+    "y": 252.1875,
+    "width": 1110,
+    "height": 18.1875
+  },
+  "report-nouvelle": {
+    "x": 1268.140625,
+    "y": 153,
+    "width": 147.859375,
+    "height": 44
+  },
+  "report-ouvrir": {
+    "x": 444,
+    "y": 334.03125,
+    "width": 552,
+    "height": 38.5625
+  },
+  "report-proposer": {
+    "x": 820.453125,
+    "y": 691.1875,
+    "width": 179.546875,
+    "height": 44
+  },
+  "report-recu": {
+    "x": 272,
+    "y": 205.5,
+    "width": 1144,
+    "height": 96
+  },
+  "guide-mois": {
+    "x": 1266.296875,
+    "y": 170,
+    "width": 132.703125,
+    "height": 44
+  }
+}

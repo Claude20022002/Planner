@@ -6,6 +6,8 @@ const AppelSeance = sequelize.define(
     "AppelSeance",
     {
         id_affectation: { type: DataTypes.INTEGER, primaryKey: true },
+        hors_ligne_recu_le: { type: DataTypes.DATE(3), allowNull: true },
+        provenance: { type: DataTypes.STRING(32), allowNull: true },
         secret: { type: DataTypes.STRING(64), allowNull: false },
         ouvert_le: { type: DataTypes.DATE, allowNull: false },
         ferme_le: { type: DataTypes.DATE, allowNull: true },

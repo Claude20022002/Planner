@@ -32,10 +32,12 @@
 - **VEN-01** :
   - éteindre un module retire son menu et ses routes (404) ;
   - allumer un module dont un autre dépend allume aussi celui-ci ;
-  - HESTIM ne voit rien changer.
+  - HESTIM ne voit rien changer ;
+  - Quiz (`quiz`) et Jeux pédagogiques (`jeux`) sont deux modules du registre, chacun allumé ou éteint seul (QJE-17, décision du chef du 26 nov. ; n° 4 et n° 18 de l'étude 15).
 - **VEN-02** :
   - cinq comptes rendus d'entretien sont rangés dans `docs/etude-marche/entretiens/`, anonymisés ;
   - les conséquences pour VSC-04 et FIN-01 sont écrites dans leurs modules.
+- **VEN-02** (21 nov.) : pour l'étape 3, les entretiens se mènent auprès d'écoles **du supérieur** (le supérieur d'abord). Deux questions de plus : l'argent mobile pour payer les frais, là où il sert (N6 : PAI-03 reste reporté) ; et une **tutelle comme client**, réseau d'écoles, diocèse ou ONG (N8 : GRP reste reporté).
 
 ## Décisions
 

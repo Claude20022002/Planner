@@ -1,0 +1,38 @@
+---
+// « Pour qui » (plan VIT-20, § 4.4, point 6) : types d’établissement associés au module dans Solutions.
+import Section from '../socle/Section.astro';
+import Titre from '../socle/Titre.astro';
+import { pourQui } from './pourQui.js';
+import { traductions } from '../../i18n/index.js';
+
+interface Props {
+  langue: string;
+  cle: string;
+}
+
+const { langue, cle } = Astro.props;
+const commun = traductions(langue, 'commun');
+const liens = pourQui(langue, cle);
+---
+{liens.length > 0 && (
+  <Section id="pour-qui" etiquette="pour-qui-titre">
+    <Titre id="pour-qui-titre" taille="moyen">{commun('pourQui.titre')}</Titre>
+    <ul class="liens">
+      {liens.map((lien) => <li><a href={lien.href}>{lien.texte}</a></li>)}
+    </ul>
+  </Section>
+)}
+
+<style>
+  .liens { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--espace-1); margin: 0; padding: 0; list-style: none; }
+  a {
+    display: inline-block;
+    padding: 0.5rem 1.1rem;
+    border-radius: var(--rayon-pilule);
+    background: color-mix(in srgb, var(--module-base) 12%, var(--blanc));
+    color: var(--module-fonce);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  a:hover { background: color-mix(in srgb, var(--module-base) 20%, var(--blanc)); }
+</style>

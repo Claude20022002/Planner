@@ -56,18 +56,17 @@ export default function Connexion() {
       </View>
 
       <View style={styles.formulaire}>
-        <Text style={styles.libelle}>{t('app.connexion.email')}</Text>
+        <Text style={styles.libelle}>{t('app.connexion.identifiant')}</Text>
         <TextInput
           style={styles.champ}
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
-          autoComplete="email"
-          keyboardType="email-address"
+          autoComplete="username"
           textContentType="username"
           placeholderTextColor={couleurs.lettreAttenuee}
-          placeholder={t('app.connexion.exempleEmail')}
-          accessibilityLabel={t('app.connexion.email')}
+          placeholder={t('app.connexion.identifiantAide')}
+          accessibilityLabel={t('app.connexion.identifiant')}
           returnKeyType="next"
         />
         <Text style={styles.libelle}>{t('app.connexion.motDePasse')}</Text>
@@ -116,7 +115,7 @@ const useStyles = creerStyles((t) => ({
     backgroundColor: t.couleurs.cellule,
     borderRadius: t.rayons.sm,
     borderWidth: t.sombre ? 0 : 1,
-    borderColor: t.couleurs.filet,
+    borderColor: t.couleurs.bord,
     color: t.couleurs.lettre,
     fontFamily: t.polices.texte,
     fontSize: 16,
@@ -124,7 +123,7 @@ const useStyles = creerStyles((t) => ({
   },
   ligneMdp: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   champMdp: { flex: 1 },
-  oeil: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center', backgroundColor: t.couleurs.cellule, borderRadius: t.rayons.sm, borderWidth: t.sombre ? 0 : 1, borderColor: t.couleurs.filet },
+  oeil: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center', backgroundColor: t.couleurs.cellule, borderRadius: t.rayons.sm, borderWidth: t.sombre ? 0 : 1, borderColor: t.couleurs.bord },
   oeilTexte: { color: t.couleurs.lettre, fontSize: 18 },
   erreur: { color: t.couleurs.annule, fontFamily: t.polices.texte, fontSize: 14, marginTop: 8 },
   bouton: { marginTop: 20, minHeight: CIBLE_TACTILE + 4, backgroundColor: t.couleurs.accent, borderRadius: t.rayons.sm, alignItems: 'center', justifyContent: 'center' },

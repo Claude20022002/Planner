@@ -10,6 +10,8 @@ const SondageChoix = sequelize.define(
         rang: { type: DataTypes.TINYINT, allowNull: false },
         libelle: { type: DataTypes.STRING(100), allowNull: false },
         reponses: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+        // EP-18 : voix papier / main levée saisies par l'enseignant (remplacement, pas d'ajout cumulatif)
+        papier: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
     },
     { tableName: "SondagesChoix", freezeTableName: true, timestamps: false }
 );

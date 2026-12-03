@@ -46,9 +46,11 @@ export const sondageOuvert = (sondage, jour) => !sondage.clos_le && (!sondage.fe
 /**
  * Part de chaque choix, en pour cent arrondis, dans l'ordre des choix ; null si la répartition
  * n'est pas connue (sous le seuil, le serveur ne l'envoie pas) ou s'il n'y a aucune réponse.
+ * Préfère `total` (ligne + papier, EP-18) quand il est fourni.
  */
 export const repartition = (choix) => {
-  if (!choix.length || choix.some((c) => typeof c.reponses !== 'number')) return null;
-  const total = choix.reduce((somme, c) => somme + c.reponses, 0);
-  return total ? choix.map((c) => Math.round((100 * c.reponses) / total)) : null;
+  const comptes = choix.map((c) => (typeof c.total === 'number' ? c.total : c.reponses));
+  if (!choix.length || comptes.some((n) => typeof n !== 'number')) return null;
+  const total = comptes.reduce((somme, n) => somme + n, 0);
+  return total ? comptes.map((n) => Math.round((100 * n) / total)) : null;
 };
