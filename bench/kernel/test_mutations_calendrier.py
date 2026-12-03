@@ -1,4 +1,4 @@
-"""Compile et confronte les six mutants exigés par CX-16 à leurs témoins."""
+"""Compile et confronte les mutants du calendrier à leurs témoins."""
 
 from os import pathsep
 from subprocess import run
@@ -16,6 +16,7 @@ from .test_calendrier import (
     test_masques_lecon_feuille_et_enseignant as _masques,
     test_pic_trajet_unique_et_journees_ponderees as _journee,
 )
+from .test_classes_semaines import test_quarante_classes_avec_plafond_journalier as _quarante_classes
 from .test_noyau import _java
 
 
@@ -74,6 +75,10 @@ MUTANTS = [
      "poids[debuts[i] + k] = 1;", _journee),
     ("raffinement-feuille", "ClassesSemaines", "raffiner(l.presence.masque(i));",
      "raffiner(l.presence.actif);", _feuille),
+    ("classes-ouvertes-sur-32-bits", "ClassesSemaines", "ouvertes[i] |= 1L << k;",
+     "ouvertes[i] |= 1 << k;", _quarante_classes),
+    ("encodage-sur-32-bits", "ClassesSemaines", "masque |= 1L << i;",
+     "masque |= 1 << i;", _quarante_classes),
     ("h11-somme", "EtatCalendrier", "score[Score.MINUTES] += maximum - ancienMax;",
      "int somme = 0; for (int i = base; i < classes.debuts[jour + 1]; i++) "
      "if (journees[i] != null) somme += Score.plafond(journees[i].minutes, limite); "
