@@ -17,7 +17,7 @@ final class Voisinages {
         d = etat.d;
         this.hasard = hasard;
         coup = new Coup(etat);
-        mobiles = java.util.stream.IntStream.range(0, d.lecons.length).filter(l -> !d.lecons[l].fixe).toArray();
+        mobiles = new Fenetre(d, null).mobiles;
         marques = new int[d.lecons.length];
         guide = strategie == Strategie.GUIDE ? new Guide(etat) : null;
         fermerKempe = strategie == Strategie.KEMPE;
