@@ -29,7 +29,7 @@ Pas de code du coordinateur ; critères écrits avant chaque mesure (`docs/REFER
 
 ## Vérifié
 
-- Suite complète du banc après CX-18 : 513 réussis. `bench/kernel` et `bench/moves` après CX-20 et CX-17 : **300 réussis**. Suite complète sur la réunion : voir « Reste à faire ».
+- Suite complète du banc après CX-18 : 513 réussis. `bench/kernel` et `bench/moves` après CX-20 et CX-17 : **300 réussis**. Suite complète sur la réunion : **670 réussis**, 1 916 sous-tests.
 - Réunion CX-17 + CX-20 : 63 empreintes sans calendrier identiques à l'avant-CX-17 sur 63 (sept stratégies, S1 à S3) ; 42 fenêtres **datées** (1, 2 et 8 dates) : 0 gelée déplacée, 0 infaisable.
 - CX-20 : 224 fenêtres à part (12 000 et 60 000 coups), 0 gelée déplacée ; mutants du coordinateur : 8 tués sur 11 après CX-20b, 3 restants expliqués dans `STATUS.md`.
 - Non vérifié : les latences de CX-18 (mesurées par Codex seul) ; le clavier de CU-03 dans un navigateur.
@@ -41,7 +41,7 @@ Reste ouvert : § 7 de `PROTOCOL-EXTENSION.md` (X de H7, formule de l'adaptation
 ## Reste à faire
 
 1. **Plan d'intégration du noyau au produit** (chef : « Oui, écris le plan »), conception sans code, à valider ; préalable à la note. Question Q12 : `n_unplaced` accepté, non codé.
-2. Recette de la marge (étape 3) : rapport dans `boites\codex\sortie\` ; suite complète du serveur à relancer par le coordinateur (base MySQL locale), migration 0100.
+2. **Marge suspendue par Codex avant tout code** (23 h 50) : questions 2 et 3 de la fiche de mission au chef ; question 1 (chemins, `deploiement.js`) réglée par le coordinateur ; 200 cas de concordance dans `boites\codex\sortie`. CU-04 chez Cursor, lancée par une autre session, à relire. Puis recette de la marge (étape 3) : rapport dans `boites\codex\sortie\` ; suite complète du serveur à relancer par le coordinateur (base MySQL locale), migration 0100.
 3. Relire R7 à R9 (Claude n° 2, `b5aae8fc`) et, quand ils viendront, R10 puis R11 ; présenter R8 et R9 § 5 au chef.
 4. Protocole étendu : § 7, puis report dans `PROTOCOL.md`, **gel par le chef** dans un commit à part.
 5. Étude du coût à 1 date (hypothèse du chemin rapide, § 1 septies), sans code.
