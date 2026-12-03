@@ -7,9 +7,9 @@ import pytest
 
 from bench.generator import generate
 from bench.verifier import verify
-from bench.verifier.tests.fixtures import assignment, documents, example, lesson
+from bench.verifier.tests.fixtures import assignment, documents, example, lesson, room, slot
 
-from . import commande
+from . import CODES, _compteurs, commande
 from .export import exporter
 from .test_noyau import dossier
 
@@ -98,3 +98,32 @@ def test_fenetres_tirees(dossier, scenario):
         refus += rejetes
     assert all(mobiles.values())
     print(f"{scenario} {len(essais)} fenêtres, changements {mobiles}, {refus} refus")
+
+
+def cas_delta(dossier, regle):
+    p, _ = example()
+    p["creneaux"] = [slot(1, 1, 1, 480), slot(2, 1, 2, 550), slot(3, 1, 3, 630), slot(4, 2, 1, 480)]
+    p["salles"] = [room(1, 1), room(2, 2 if regle == "h12_travel" else 1)]
+    p["parametres"]["trajetDefautMinutes"] = 45
+    if regle == "h11_daily_minutes":
+        p["parametres"].update(maxMinutesJourGroupe=90, maxMinutesJourEnseignant=90)
+    creneau = 3 if regle == "s04_gaps" else 2
+    salle = 2 if regle in ("h12_travel", "s09_room_change") else 1
+    instance, depart = documents(p, [assignment("a", 1), assignment("b", 4)])
+    apres = dict(depart, assignments=[assignment("a", 1), assignment("b", creneau, salle)])
+    chemin = dossier / "delta.n1"
+    index = exporter(instance, chemin, "full", depart)
+    libre = index.lecons.index("b")
+    args = ("pose", chemin, libre, libre, index.creneaux.index(creneau), index.salles.index(salle))
+    return args, _compteurs(verify(instance, depart)), _compteurs(verify(instance, apres))
+
+
+@pytest.mark.parametrize("regle,nombre", [
+    ("h11_daily_minutes", 2), ("h12_travel", 2), ("s04_gaps", 1), ("s09_room_change", 1),
+])
+def test_delta_libre_gelee(dossier, regle, nombre):
+    args, avant, apres = cas_delta(dossier, regle)
+    assert avant[CODES.index(regle)] == 0 and apres[CODES.index(regle)] == nombre
+    assert avant[1] == apres[1] == 0  # c02 : une séance gelée n'est pas une séance épinglée.
+    scores = [list(map(int, ligne.split())) for ligne in lancer(*args).stdout.splitlines()]
+    assert [score[:len(avant)] for score in scores] == [avant, apres, avant]

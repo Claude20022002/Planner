@@ -24,6 +24,8 @@ public final class EssaiFenetre {
             case "propositions" -> propositions(etat, Strategie.valueOf(args[2]), selection(args[3]));
             case "reprise" -> reprise(etat, Strategie.valueOf(args[2]), Integer.parseInt(args[3]),
                     Integer.parseInt(args[4]));
+            case "pose" -> poser(etat, selection(args[2]), Integer.parseInt(args[3]),
+                    Integer.parseInt(args[4]), Integer.parseInt(args[5]));
             default -> throw new IllegalArgumentException("Épreuve inconnue : " + args[0]);
         }
     }
@@ -96,5 +98,26 @@ public final class EssaiFenetre {
             throw new IllegalStateException("Temoin global remplace.");
         }
         System.out.printf("%d %d %d%n", execution.coups, execution.evaluations, recuit.refusGeles());
+    }
+
+    private static void poser(Etat etat, BitSet selection, int lecon, int creneau, int salle) {
+        if (!new Fenetre(etat.d, selection).libre(lecon)) throw new IllegalArgumentException("Leçon gelée.");
+        Controle controle = new Controle(etat.d);
+        Coup coup = new Coup(etat);
+        coup.ajouter(lecon, creneau, salle);
+        afficherScore(controle, etat, 0);
+        coup.vider();
+        coup.poser();
+        afficherScore(controle, etat, 1);
+        coup.vider();
+        coup.restaurer();
+        afficherScore(controle, etat, 2);
+    }
+
+    private static void afficherScore(Controle controle, Etat etat, int etape) {
+        controle.verifier(etat, etape);
+        StringBuilder ligne = new StringBuilder();
+        for (long valeur : etat.score) ligne.append(valeur).append(' ');
+        System.out.println(ligne);
     }
 }
