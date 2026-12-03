@@ -51,7 +51,7 @@ class SolverService:
 
     def __enter__(self) -> "SolverService":
         cpus, memory = LIMITS[self.limits]
-        args = ["run", "-d", "--name", self.name, "--label", LABEL, "--cpus", cpus, "--memory", memory, "--memory-swap", memory,
+        args = ["run", "-d", "--name", self.name, "--label", LABEL, "--oom-score-adj", "1000", "--cpus", cpus, "--memory", memory, "--memory-swap", memory,
                 "-e", "SOLVER_TOKEN", "-p", "127.0.0.1::8080"]
         if os.environ.get("BENCH_CPUSET"):  # serveur partagé : cœurs réservés au banc
             args += ["--cpuset-cpus", os.environ["BENCH_CPUSET"]]

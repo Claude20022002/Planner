@@ -16,6 +16,7 @@
 | CX-02 vérificateur | Codex | `etude/mot-14-verificateur`, `mot-14-verificateur` | `bench/verifier/` | [tâche](../../../bench/tasks/TASK-CX-02-verifier.md) |
 | CX-03 adaptateurs | Codex | `etude/mot-14-adaptateurs`, `mot-14-adaptateurs` | `bench/adapters/` sauf `timefold/` | [tâche](../../../bench/tasks/TASK-CX-03-adapters.md) |
 | CU-01, CU-02 tableau | agent de Cursor | `etude/mot-14-tableau`, `mot-14-tableau` | `dashboard/` | [CU-01](../../../bench/tasks/TASK-CU-01-dashboard.md), [CU-02](../../../bench/tasks/TASK-CU-02-methodology.md) |
+| CX-06 données de terrain | Codex (recherche web) | hors du dépôt, dossier `donnees-terrain` | aucun fichier du dépôt | [tâche](../../../bench/tasks/TASK-CX-06-field-data.md) |
 | audit, exécuteur, analyse, rapport | agent principal | branche d'intégration | le reste (contrat, § 1) | prompt du chef |
 
 ## Rendez-vous
@@ -32,3 +33,17 @@
 
 `solver/`, `backend/` et `frontend/` ne changent pas pendant l'audit. `results/` est en ajout seul. Personne ne pousse. Données synthétiques seulement.
 La publication du tableau de bord sur le site est une décision du chef, après le rapport.
+
+## Version 2 du programme (chef, 3 décembre 2026)
+
+Le prompt v2 remplace la v1 : sept phases (audit, catalogue des paramètres et des contextes scolaires, benchmark multi-contextes, étude
+des solveurs, amélioration, assistant, interface) avec des portes de passage ; **accord du chef obligatoire** avant la phase 6
+(assistant : modèle, coût, données) et la phase 7 (interface). Décidé en plus ce jour :
+
+- la note porte sur la **version corrigée** du solveur, l'écart avec l'actuelle est publié ;
+- exécution **sur le serveur partagé** : le chef lance les commandes ([bench/server](../../../bench/server/README.md)) et reçoit un message à la fin ;
+- données de **validation** réelles pour le Maroc, le Gabon et la RDC, collectées par Codex hors du dépôt public.
+
+Acquis gardés : phase 0 (contrat, vague 1), phase 1 (audit), vérificateur, oracles, exécuteur. À faire : catalogue et contextes (phase 2),
+extension du générateur et du vérificateur aux familles manquantes, contrat v1.2 (`context`, `feature_flags`, `anytime_trace`,
+`solver_params`), protocole étendu (H7) puis gelé.

@@ -9,3 +9,4 @@ Tenu par l'agent principal. Un « fait » n'est écrit qu'après que l'agent pri
 | CX-03, CX-03b | Codex | **faite** (`57950f58`) : tests relancés (43, avec `--basetemp`) ; HiGHS et CBC trop lents au-delà de S1 | `etude/mot-14-adaptateurs` | — |
 | CU-01 | agent de Cursor | intégrée (`384d519c`), 14 tests relancés ; **à corriger** (sept points en boîte) | `etude/mot-14-tableau` | — |
 | CU-02 | agent de Cursor | confiée (R0) | `etude/mot-14-tableau` | CU-01, `docs/PROTOCOL.md` figé |
+| CX-06 | Codex (recherche web) | **en cours** depuis le 3 déc. 0 h 43 | hors du dépôt | — |

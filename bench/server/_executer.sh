@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Exécution surveillée (lancée par lancer.sh) : cœurs épinglés, mémoire bornée, garde-fou, messages.
+# Exécution surveillée (lancée par lancer.sh) : cœurs épinglés, première victime si la mémoire manque, garde-fou, messages.
 . "$(dirname "$0")/commun.sh"
 campagne="$1"; cd "$RACINE"
 prevenir "Campagne $campagne : départ" "$("$VENV/bin/python" -m bench.runner "$campagne" --estimate 2>/dev/null || true)"
@@ -10,7 +10,7 @@ prevenir "Campagne $campagne : départ" "$("$VENV/bin/python" -m bench.runner "$
     fi
   done ) & gardien=$!
 code=0
-prlimit --as="$MEMOIRE_ORACLE_O" taskset -c "$BENCH_CPUSET" nice -n 10 "$VENV/bin/python" -m bench.runner "$campagne" || code=$?
+choom -n 1000 -- taskset -c "$BENCH_CPUSET" nice -n 10 "$VENV/bin/python" -m bench.runner "$campagne" || code=$?
 kill "$gardien" 2>/dev/null || true
 if photo_voisins | diff -q "$ETAT/voisins-avant.txt" - >/dev/null; then voisins="autres services inchangés"; else voisins="ATTENTION : la liste des autres conteneurs a changé"; fi
 bilan="$("$VENV/bin/python" - "$campagne" <<'PY'

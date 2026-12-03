@@ -9,8 +9,8 @@
 ## 1. Question et versions mesurées
 
 Évaluer le solveur de Planner en rapidité, précision, complexité, stabilité et qualité de décision. Deux versions, mêmes instances, mêmes réglages :
-`planner` (`main`, `dd5401c8`) et `planner-fix` (`fix/mot-14-score-stable`, `17f16d79`). **À décider par le chef avant le gel** : laquelle porte la note
-(proposition : `planner-fix`, l'écart étant publié).
+`planner` (`main`, `dd5401c8`) et `planner-fix` (`fix/mot-14-score-stable`, `17f16d79`). **La note porte sur `planner-fix`** (chef, 3 déc.) ;
+l'écart avec `planner` est publié.
 
 ## 2. Hypothèses falsifiables
 
@@ -85,6 +85,7 @@ le défaut est corrigé (temps : `t_best` au lieu de `t_total` ; contraintes : s
 
 ## 9. Journal des modifications
 
+- 3 déc. : version notée tranchée ; exécution sur le serveur partagé ([SERVER_PROFILE.md](SERVER_PROFILE.md)) ; prompt v2 reçu : contextes, tableaux couvrants et H7 à ajouter avant le gel.
 - 3 déc. : brouillon. En attente du pilote (graines 1 à 3) et de la réponse du chef sur la version notée et les créneaux de machine libre.
 
 ## 10. Limites connues
