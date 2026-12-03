@@ -1,233 +1,336 @@
 {
- "$schema": "https://json-schema.org/draft/2020-12/schema",
- "title": "instance.v1",
- "type": "object",
- "required": [
-  "schema_version",
-  "instance_id",
-  "instance_hash",
-  "meta",
-  "problem",
-  "planted",
-  "expected_feasibility"
- ],
- "properties": {
-  "schema_version": {
-   "const": "instance.v1"
-  },
-  "instance_id": {
-   "type": "string"
-  },
-  "instance_hash": {
-   "type": "string",
-   "pattern": "^[0-9a-f]{64}$"
-  },
-  "meta": {
-   "type": "object",
-   "required": [
-    "scenario",
-    "tension",
-    "seed",
-    "generator_version",
-    "spec",
-    "rho",
-    "rho_rooms",
-    "rho_teachers",
-    "rho_groups",
-    "n_lessons",
-    "n_slots",
-    "n_rooms",
-    "n_teachers",
-    "n_leaf_groups",
-    "n_students",
-    "n_subjects"
-   ],
-   "properties": {
-    "scenario": {
-     "type": "string"
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "instance.v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "instance_id",
+    "instance_hash",
+    "meta",
+    "problem",
+    "planted",
+    "expected_feasibility"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "instance.v1"
     },
-    "tension": {
-     "type": "string"
+    "instance_id": {
+      "type": "string"
     },
-    "seed": {
-     "type": "integer"
+    "instance_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     },
-    "generator_version": {
-     "type": "string"
-    },
-    "spec": {
-     "type": "object"
-    },
-    "rho": {
-     "type": "number"
-    },
-    "rho_rooms": {
-     "type": "number"
-    },
-    "rho_teachers": {
-     "type": "number"
-    },
-    "rho_groups": {
-     "type": "number"
-    },
-    "n_lessons": {
-     "type": "integer"
-    },
-    "n_slots": {
-     "type": "integer"
-    },
-    "n_rooms": {
-     "type": "integer"
-    },
-    "n_teachers": {
-     "type": "integer"
-    },
-    "n_leaf_groups": {
-     "type": "integer"
-    },
-    "n_students": {
-     "type": "integer"
-    },
-    "n_subjects": {
-     "type": "integer"
-    },
-    "variant": {
-     "type": [
-      "string",
-      "null"
-     ]
-    },
-    "infeasibility_proof": {
-     "type": [
-      "string",
-      "null"
-     ]
-    }
-   },
-   "additionalProperties": true
-  },
-  "problem": {
-   "type": "object",
-   "required": [
-    "creneaux",
-    "salles",
-    "voeux",
-    "ressources",
-    "lecons",
-    "parametres"
-   ],
-   "properties": {
-    "creneaux": {
-     "type": "array"
-    },
-    "salles": {
-     "type": "array",
-     "items": {
+    "meta": {
       "type": "object",
+      "required": [
+        "scenario",
+        "tension",
+        "seed",
+        "generator_version",
+        "spec",
+        "rho",
+        "rho_rooms",
+        "rho_teachers",
+        "rho_groups",
+        "n_lessons",
+        "n_slots",
+        "n_rooms",
+        "n_teachers",
+        "n_leaf_groups",
+        "n_students",
+        "n_subjects"
+      ],
       "properties": {
-       "tolerance": {
-        "type": "object",
-        "properties": {
-         "relative_pct": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100
-         },
-         "places": {
-          "type": "integer",
-          "minimum": 0
-         }
-        },
-        "additionalProperties": false
-       },
-       "hard_cap": {
-        "type": [
-         "integer",
-         "null"
-        ],
-        "minimum": 0
-       }
-      }
-     }
-    },
-    "voeux": {
-     "type": "array"
-    },
-    "ressources": {
-     "type": "array"
-    },
-    "lecons": {
-     "type": "array"
-    },
-    "contraintesDeclarees": {
-     "type": "array"
-    }
-   }
-  },
-  "planted": {
-   "anyOf": [
-    {
-     "type": "null"
-    },
-    {
-     "type": "object",
-     "required": [
-      "schema_version",
-      "instance_hash",
-      "solver",
-      "assignments"
-     ],
-     "properties": {
-      "schema_version": {
-       "const": "solution.v1"
-      },
-      "instance_hash": {
-       "type": "string"
-      },
-      "solver": {
-       "type": "string"
-      },
-      "assignments": {
-       "type": "array",
-       "items": {
-        "type": "object",
-        "required": [
-         "lesson_id",
-         "slot_id",
-         "room_id"
-        ],
-        "properties": {
-         "lesson_id": {
+        "scenario": {
           "type": "string"
-         },
-         "slot_id": {
-          "type": [
-           "integer",
-           "null"
-          ]
-         },
-         "room_id": {
-          "type": [
-           "integer",
-           "null"
-          ]
-         }
         },
-        "additionalProperties": false
-       }
+        "tension": {
+          "type": "string"
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "generator_version": {
+          "type": "string"
+        },
+        "spec": {
+          "type": "object"
+        },
+        "rho": {
+          "type": "number"
+        },
+        "rho_rooms": {
+          "type": "number"
+        },
+        "rho_teachers": {
+          "type": "number"
+        },
+        "rho_groups": {
+          "type": "number"
+        },
+        "n_lessons": {
+          "type": "integer"
+        },
+        "n_slots": {
+          "type": "integer"
+        },
+        "n_rooms": {
+          "type": "integer"
+        },
+        "n_teachers": {
+          "type": "integer"
+        },
+        "n_leaf_groups": {
+          "type": "integer"
+        },
+        "n_students": {
+          "type": "integer"
+        },
+        "n_subjects": {
+          "type": "integer"
+        },
+        "variant": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "infeasibility_proof": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "problem": {
+      "type": "object",
+      "required": [
+        "creneaux",
+        "salles",
+        "voeux",
+        "ressources",
+        "lecons",
+        "parametres"
+      ],
+      "properties": {
+        "creneaux": {
+          "type": "array"
+        },
+        "salles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "tolerance": {
+                "type": "object",
+                "properties": {
+                  "relative_pct": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "places": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "hard_cap": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "voeux": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "semaines": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 62
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            }
+          }
+        },
+        "ressources": {
+          "type": "array"
+        },
+        "lecons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "semaines": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 62
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "semainesParFeuille": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 62
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        },
+        "contraintesDeclarees": {
+          "type": "array"
+        },
+        "calendrier": {
+          "type": "object",
+          "required": [
+            "semaines"
+          ],
+          "properties": {
+            "semaines": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 62
+            },
+            "joursFermes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "semaine",
+                  "jour"
+                ],
+                "properties": {
+                  "semaine": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 62
+                  },
+                  "jour": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 6
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "cmParRang": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "volumes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "enseignementId",
+              "minutes"
+            ],
+            "properties": {
+              "enseignementId": {
+                "type": "integer"
+              },
+              "minutes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
       }
-     },
-     "additionalProperties": false
+    },
+    "planted": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "schema_version",
+            "instance_hash",
+            "solver",
+            "assignments"
+          ],
+          "properties": {
+            "schema_version": {
+              "const": "solution.v1"
+            },
+            "instance_hash": {
+              "type": "string"
+            },
+            "solver": {
+              "type": "string"
+            },
+            "assignments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "lesson_id",
+                  "slot_id",
+                  "room_id"
+                ],
+                "properties": {
+                  "lesson_id": {
+                    "type": "string"
+                  },
+                  "slot_id": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "room_id": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "expected_feasibility": {
+      "enum": [
+        "feasible",
+        "infeasible",
+        "unknown"
+      ]
     }
-   ]
   },
-  "expected_feasibility": {
-   "enum": [
-    "feasible",
-    "infeasible",
-    "unknown"
-   ]
-  }
- },
- "additionalProperties": false
+  "additionalProperties": false
 }
