@@ -151,7 +151,7 @@ Par salle : `tolerance.relative_pct` (entier, 0 à 100) et `tolerance.places` (e
 - `limite = capacite + d_max`, abaissée à `hard_cap` s'il est donné (un `hard_cap` inférieur à la capacité l'abaisse aussi). `h04` se mesure sur `limite`.
 - `excess = max(0, effectif - capacite)`. `a = ceil(d_max / 3)`, `b = ceil(2 × d_max / 3)`.
   `s10_overcapacity = 2 × min(excess, a) + 6 × max(0, min(excess, b) - a) + 18 × max(0, excess - b)`, somme sur les leçons ayant une salle. Convexe, entier, ajouté à `C` tel quel.
-  Les pentes 2, 6 et 18 sont **provisoires**, au visa du chef ; elles ne sont pas une clé de `poidsDesRegles` tant que le service ne les connaît pas (une clé inconnue est refusée).
+  Pentes 2, 6 et 18 **validées** (chef, 3 déc.) ; elles ne sont pas une clé de `poidsDesRegles` tant que le service ne les connaît pas (une clé inconnue est refusée).
 - `o01_avoidable` (compté à part, ni dur ni souple) : leçon non épinglée en dépassement alors qu'une salle de même campus, du type et des équipements demandés, avec `capacite >= effectif`, est libre sur tous ses intervalles.
 - Sans `tolerance` ni `hard_cap` : mêmes valeurs qu'en v1.1, au point près.
 - `solution.v1.overcapacity` (facultatif) : `[{lesson_id, slot_id, room_id, excess, excess_pct}]`, une ligne par leçon en dépassement, `excess_pct = 100 × excess / capacite` tronqué. Le vérificateur rend toujours la
@@ -220,4 +220,4 @@ Graines : 1 à 99 pour la **calibration**, 1 000 et plus pour le **verdict**.
 - **v1.0** (2 déc. 2026, R0).
 - **v1.1** (2 déc. 2026, R1) : types des identifiants, sens de `groupes`, départage des tris, réponses aux questions de CX-01 à CX-03. Vérificateur confronté
   au score natif de l'image corrigée : 100 cas sur 100 sans écart, sur les 20 règles.
-- **v1.2** (3 déc. 2026) : marge de capacité (`tolerance`, `hard_cap`, `s10_overcapacity`, `overcapacity`, `o01_avoidable`), demandée par le chef ; **pentes et valeurs par défaut au visa**. Sans marge, rien ne change.
+- **v1.2** (3 déc. 2026) : marge de capacité (`tolerance`, `hard_cap`, `s10_overcapacity`, `overcapacity`, `o01_avoidable`), demandée par le chef ; pentes et valeurs par défaut validées le jour même. Sans marge, rien ne change.

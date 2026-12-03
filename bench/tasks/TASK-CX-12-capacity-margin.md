@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | **écrite, non envoyée** : pentes, valeurs par défaut et plan au visa du chef |
+| État | **validée** par le chef le 3 déc. ; à envoyer après CX-11 |
 | Objectif | Tenir le contrat v1.2, § 3.6, de bout en bout dans le banc ; le noyau et Timefold suivent (agent principal) |
 | Agent | Codex |
 | Branche, dossier | `etude/mot-14-marge`, `..\travaux-planner\mot-14-marge` (à créer depuis `etude/mot-14-banc-solveur`) |

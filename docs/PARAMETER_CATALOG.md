@@ -127,7 +127,7 @@ Sonde : groupe de 20, seule salle de 18 → Timefold `-1hard` et séance **sans 
 
 **3. Sortie** : `solution.v1.overcapacity` = `[{lesson_id, slot_id, room_id, excess, excess_pct}]` ; le vérificateur la **recalcule** et refuse une liste fausse.
 
-**4. Défauts à valider par le chef** (rien n'est appliqué sans son accord) : salle de cours et amphi +10 %, 5 places au plus ; labo, salle informatique, atelier 0 % ; `hard_cap` vide.
+**4. Défauts validés par le chef (3 déc.)** : salle de cours et amphi +10 %, 5 places au plus ; labo, salle informatique, atelier 0 % ; `hard_cap` vide.
 
 **5. Tests** : faisable seulement grâce à la marge ; augmenter la tolérance n'aggrave jamais l'**optimum** (exact sur l'oracle ; à la dispersion près pour un heuristique) ; salle suffisante libre → aucun dépassement ;
 plafond jamais franchi, y compris `hard_cap < capacite` ; arrondis (`⌊⌋`) ; sans tolérance, coûts identiques à v1.1.
