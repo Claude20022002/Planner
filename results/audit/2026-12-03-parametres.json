@@ -1,0 +1,205 @@
+{
+ "sondes": [
+  {
+   "case": "20 élèves, seule salle 18 places",
+   "timefold": {
+    "annonce": "-1hard/0medium/0soft",
+    "salles": [
+     null
+    ],
+    "faisable": false,
+    "dur": {
+     "h07_room_required": 1
+    },
+    "erreur": ""
+   },
+   "noyau": {
+    "statut": "unknown",
+    "erreur": "Construction incomplète. Leçons restant à placer au meilleur essai : 1."
+   }
+  },
+  {
+   "case": "20 élèves, salles 18 et 20",
+   "timefold": {
+    "annonce": "0hard/0medium/0soft",
+    "salles": [
+     2
+    ],
+    "faisable": true,
+    "dur": {},
+    "erreur": ""
+   },
+   "noyau": {
+    "statut": "feasible",
+    "erreur": null
+   }
+  },
+  {
+   "case": "deux groupes de 20 ensemble, salles 18 et 20, un créneau",
+   "timefold": {
+    "annonce": "-1hard/0medium/0soft",
+    "salles": [
+     2,
+     null
+    ],
+    "faisable": false,
+    "dur": {
+     "h07_room_required": 1
+    },
+    "erreur": ""
+   },
+   "noyau": {
+    "statut": "unknown",
+    "erreur": "Construction incomplète. Leçons restant à placer au meilleur essai : 1."
+   }
+  },
+  {
+   "case": "durées 55, 90 et 120 min dans la même grille",
+   "timefold": {
+    "annonce": "0hard/0medium/0soft",
+    "salles": [
+     1,
+     1,
+     1
+    ],
+    "faisable": true,
+    "dur": {},
+    "erreur": ""
+   },
+   "noyau": {
+    "statut": "feasible",
+    "erreur": null
+   }
+  },
+  {
+   "case": "séance de trois créneaux",
+   "timefold": {
+    "http": 400,
+    "corps": "HTTP 400: {\"erreur\":\"Leçon invalide (identifiant manquant ou longueur hors de 1-2)\"}"
+   },
+   "noyau": {
+    "statut": "error",
+    "erreur": "Longueur de leçon invalide."
+   }
+  },
+  {
+   "case": "grilles qui se chevauchent, même groupe",
+   "timefold": {
+    "annonce": "-3hard/0medium/0soft",
+    "salles": [
+     1,
+     null
+    ],
+    "faisable": false,
+    "dur": {
+     "h02_teacher_clash": 1,
+     "h03_group_clash": 1,
+     "h07_room_required": 1
+    },
+    "erreur": ""
+   },
+   "noyau": {
+    "statut": "unknown",
+    "erreur": "Construction incomplète. Leçons restant à placer au meilleur essai : 1."
+   }
+  },
+  {
+   "case": "deux créneaux autour d'une pause de 30 min",
+   "timefold": {
+    "annonce": "0hard/0medium/0soft",
+    "salles": [
+     1
+    ],
+    "faisable": true,
+    "dur": {},
+    "erreur": ""
+   },
+   "noyau": {
+    "statut": "feasible",
+    "erreur": null
+   }
+  }
+ ],
+ "pas_de_temps": {
+  "60 min": {
+   "S3-medium": {
+    "creneaux": 45,
+    "couples_lecon_creneau_salle": 214200,
+    "statut": "feasible",
+    "premier_s": 0.16,
+    "evaluations_par_s": 244096,
+    "C": 208,
+    "erreur": null
+   },
+   "S4-medium": {
+    "creneaux": 45,
+    "couples_lecon_creneau_salle": 537300,
+    "statut": "feasible",
+    "premier_s": 0.18,
+    "evaluations_par_s": 198236,
+    "C": 355,
+    "erreur": null
+   }
+  },
+  "30 min": {
+   "S3-medium": {
+    "creneaux": 85,
+    "couples_lecon_creneau_salle": 404600,
+    "statut": "feasible",
+    "premier_s": 0.15,
+    "evaluations_par_s": 267562,
+    "C": 2655,
+    "erreur": null
+   },
+   "S4-medium": {
+    "creneaux": 85,
+    "couples_lecon_creneau_salle": 1014900,
+    "statut": "feasible",
+    "premier_s": 0.19,
+    "evaluations_par_s": 190782,
+    "C": 4560,
+    "erreur": null
+   }
+  },
+  "15 min": {
+   "S3-medium": {
+    "creneaux": 165,
+    "couples_lecon_creneau_salle": 785400,
+    "statut": "feasible",
+    "premier_s": 0.2,
+    "evaluations_par_s": 229160,
+    "C": 7962,
+    "erreur": null
+   },
+   "S4-medium": {
+    "creneaux": 165,
+    "couples_lecon_creneau_salle": 1970100,
+    "statut": "feasible",
+    "premier_s": 0.23,
+    "evaluations_par_s": 151972,
+    "C": 13390,
+    "erreur": null
+   }
+  },
+  "5 min": {
+   "S3-medium": {
+    "creneaux": 485,
+    "couples_lecon_creneau_salle": 2308600,
+    "statut": "feasible",
+    "premier_s": 0.33,
+    "evaluations_par_s": 114442,
+    "C": 26964,
+    "erreur": null
+   },
+   "S4-medium": {
+    "creneaux": 485,
+    "couples_lecon_creneau_salle": 5790900,
+    "statut": "feasible",
+    "premier_s": 0.36,
+    "evaluations_par_s": 105690,
+    "C": 45203,
+    "erreur": null
+   }
+  }
+ }
+}
