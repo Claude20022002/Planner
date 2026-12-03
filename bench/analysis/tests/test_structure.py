@@ -149,3 +149,45 @@ def test_la_partition_conserve_cours_et_enseignements_entiers():
     utilisateurs = {("t", 1): ["td", "autre"]}
     partition = grappes(lecons, utilisateurs, plafond=2)
     assert partition == [["cm", "td", "suite"], ["autre"]]
+
+
+# Tests du coordinateur : trois mutants qui rendraient la borne fausse survivaient
+def test_cm_et_td_sans_groupe_commun_ne_paient_rien():
+    """Le TD doit passer avant le CM, mais ne partage aucun groupe avec lui : s03 vaut 0 (contrat, § 3.3)."""
+    probleme, _ = example()
+    probleme.update(creneaux=[slot(1, 1, 1, 480), slot(2, 1, 2, 600)], salles=[room(1), room(2)],
+                    voeux=[dict(enseignantId=1, creneauId=1, type="INDISPONIBLE"), dict(enseignantId=2, creneauId=2, type="INDISPONIBLE")],
+                    lecons=[dict(lesson("cm"), type="CM", coursId=1, enseignementId=1, enseignants=[1], groupes=[1], groupesDirects=[1], feuilles=[1]),
+                            dict(lesson("td"), type="TD", coursId=1, enseignementId=2, enseignants=[2], groupes=[2], groupesDirects=[2], feuilles=[2])])
+    instance, solution = documents(probleme, [assignment("cm", 2, 1), assignment("td", 1, 2)])
+    releve = verify(profile_instance(instance, "core"), solution)
+    assert releve["feasible"]
+    assert Structure(instance).times_bound() <= releve["objective"] and releve["soft"]["s03_cm_first"] == 0
+
+
+def test_seances_sans_enseignant_en_meme_temps():
+    """Deux enseignements de deux séances sans enseignant, un seul créneau le lundi : elles s'y croisent sans conflit, la borne reste à 0."""
+    probleme, _ = example()
+    probleme.update(creneaux=[slot(1, 1, 1, 480), slot(2, 2, 1, 480), slot(3, 2, 2, 600), slot(4, 2, 3, 720)], salles=[room(1), room(2)], voeux=[],
+                    lecons=[dict(lesson(f"{e}{i}"), type="TD", enseignementId=e, coursId=e, enseignants=[], groupes=[e], groupesDirects=[e], feuilles=[e]) for e in (1, 2) for i in (1, 2)])
+    instance, solution = documents(probleme, [assignment("11", 1, 1), assignment("12", 2, 1), assignment("21", 1, 2), assignment("22", 2, 2)])
+    releve = verify(profile_instance(instance, "core"), solution)
+    assert releve["feasible"] and releve["soft"]["s02_distinct_days"] == 0
+    assert Structure(instance)._owner_bound(5) == 0
+
+
+def test_temps_ecoule_rend_la_borne_duale_jamais_le_cout():
+    import highspy
+
+    from bench.analysis.structure_cm import borne_duale
+
+    class Interrompu:
+        def minimize(self):
+            pass
+
+        def getModelStatus(self):
+            return highspy.HighsModelStatus.kTimeLimit
+
+        def getInfo(self):
+            return type("Info", (), {"valid": True, "mip_dual_bound": 3.2, "objective_function_value": 10.0})()
+    assert borne_duale(Interrompu()) == 4
