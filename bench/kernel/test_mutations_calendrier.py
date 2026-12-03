@@ -12,6 +12,7 @@ from . import SOURCES, commande
 from .export import exporter
 from .test_calendrier import (
     test_jour_ferme_voeux_et_volume_par_delta as _volume,
+    test_masque_de_feuille_seul_dans_une_semaine as _feuille,
     test_masques_lecon_feuille_et_enseignant as _masques,
     test_pic_trajet_unique_et_journees_ponderees as _journee,
 )
@@ -69,10 +70,12 @@ MUTANTS = [
      "jours[j] = calendrier.ouverts[j];", _masques),
     ("fermeture", "Calendrier", "jours[j] = actif & calendrier.ouverts[j];",
      "jours[j] = actif;", _volume),
-    ("poids", "Calendrier", "poids = source.liste();",
-     "poids = source.liste(); Arrays.fill(poids, 1);", _journee),
+    ("poids", "ClassesSemaines", "poids[debuts[i] + k] = nombre;",
+     "poids[debuts[i] + k] = 1;", _journee),
+    ("raffinement-feuille", "ClassesSemaines", "raffiner(l.presence.masque(i));",
+     "raffiner(l.presence.actif);", _feuille),
     ("h11-somme", "EtatCalendrier", "score[Score.MINUTES] += maximum - ancienMax;",
-     "int somme = 0; for (int i = base; i < base + segments; i++) "
+     "int somme = 0; for (int i = base; i < classes.debuts[jour + 1]; i++) "
      "if (journees[i] != null) somme += Score.plafond(journees[i].minutes, limite); "
      "score[Score.MINUTES] += somme - ancienMax; maxima[jour] = somme;", _journee),
     ("volume", "EtatCalendrier", "h.duree() * lecon.presence.poidsJours[jour]",

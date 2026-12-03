@@ -1,4 +1,4 @@
-"""Regroupe les semaines équivalentes et écrit la section calendrier de N1."""
+"""Écrit les masques de semaines et les vœux datés dans N1."""
 
 from collections import Counter
 
@@ -7,19 +7,8 @@ def _masque(semaines):
     return sum(1 << (s - 1) for s in semaines)
 
 
-def _raffiner(semaines, masques):
-    # Deux semaines restent ensemble exactement quand chaque masque donne la même
-    # présence pour les deux. L'ouverture du jour rend alors identiques les réunions,
-    # les présences par feuille et les vœux de ce jour, pour tout placement possible.
-    # Les décomptes d'une journée se répètent donc avec le cardinal du segment.
-    segments = [semaines]
-    for masque in dict.fromkeys(masques):
-        segments = [partie for s in segments for partie in (s & masque, s & ~masque) if partie]
-    return sorted(segments, key=lambda s: s & -s)
-
-
 def preparer(probleme, lecons, groupes, ig, it, ic):
-    """Prépare les masques des segments dans les mêmes ordres que les faits N1."""
+    """Prépare les masques de semaines dans les mêmes ordres que les faits N1."""
     calendrier = probleme["calendrier"]
     semaines = range(1, calendrier["semaines"] + 1)
     toutes = _masque(semaines)
@@ -39,37 +28,20 @@ def preparer(probleme, lecons, groupes, ig, it, ic):
          _masque(v.get("semaines", semaines)))
         for v in probleme["voeux"] if v["enseignantId"] in it and v["creneauId"] in ic
     )
-    tous_ouverts = 0
-    for m in ouverts:
-        tous_ouverts |= m
-    jours = {ic[c["id"]]: {c["jour"] - 1} for c in probleme["creneaux"]}
-    for c in probleme["creneaux"]:
-        if c.get("suivantId") in ic:
-            jours[ic[c["suivantId"]]].add(c["jour"] - 1)
-    segments = _raffiner(toutes, (
-        *ouverts, *(m & tous_ouverts for m in actifs),
-        *(m & tous_ouverts for gs in feuilles for m in gs),
-        *(m & ouverts[j] for _, c, _, m in voeux for j in sorted(jours[c])),
-    ))
-
-    def encoder(masque):
-        return sum(1 << i for i, s in enumerate(segments) if (s & -s) & masque)
-
     return (
-        [s.bit_count() for s in segments],
-        [encoder(m) for m in ouverts],
-        [(m, encoder(m), *(encoder(f) for f in fs)) for m, fs in zip(actifs, feuilles)],
-        [(t, c, k, m, encoder(m), n) for (t, c, k, m), n in sorted(voeux.items())],
+        toutes, ouverts,
+        [(m, *fs) for m, fs in zip(actifs, feuilles)],
+        [(t, c, k, m, n) for (t, c, k, m), n in sorted(voeux.items())],
     )
 
 
 def ecrire(ligne, probleme, lecons, groupes, ig, it, ic, ie):
-    poids, ouverts, lecons_actives, voeux = preparer(probleme, lecons, groupes, ig, it, ic)
+    semaines, ouverts, lecons_actives, voeux = preparer(probleme, lecons, groupes, ig, it, ic)
     volumes, fixe = _volumes(probleme, lecons, lecons_actives, ie)
-    ligne("CALENDRIER", len(poids), *poids)
+    ligne("CALENDRIER_SEMAINES", semaines)
     ligne(*ouverts)
     for masques in lecons_actives:
-        ligne(len(masques) - 2, *masques)
+        ligne(len(masques) - 1, *masques)
     ligne(len(voeux))
     for voeu in voeux:
         ligne(*voeu)

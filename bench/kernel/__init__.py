@@ -118,7 +118,7 @@ def solve(instance, time_limit, threads, seed, profile="core", warm_start=None, 
                          capture_output=True, text=True, encoding="utf-8", timeout=restant)
             resultat, brut, _ = lire_resultat(sortie.stdout, index)
             if "calendrier" in instance["problem"]:
-                resultat["solver_version"] = "kernel-cx16"
+                resultat["solver_version"] = "kernel-cx17"
             record["t_build"] = resultat["t_build"]
             decalage = record["t_prepare"] + record["t_build"]
             for point in resultat["trajectory"]:

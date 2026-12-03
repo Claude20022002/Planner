@@ -18,7 +18,7 @@ final class Controle {
         d = donnees;
         ressources = listes(d.ressources * 6);
         salles = listes(d.salles.length * 6);
-        enseignements = new int[d.enseignements * 6 * (d.calendrier == null ? 1 : d.calendrier.poids.length)];
+        enseignements = new int[d.enseignements * 6 * (d.calendrier == null ? 1 : Long.bitCount(d.calendrier.semaines))];
     }
 
     @SuppressWarnings("unchecked")
@@ -51,11 +51,10 @@ final class Controle {
             int base = 6 * l.enseignement + h.jour();
             if (d.calendrier == null) valeurs[Score.JOUR] += enseignements[base]++;
             else {
-                int[] poids = d.calendrier.poids;
-                for (int k = 0; k < poids.length; k++) {
-                    if ((rencontre & (1L << k)) == 0) continue;
-                    valeurs[Score.JOUR] += (long)poids[k] * enseignements[base * poids.length + k]++;
-                    minutes[l.enseignement] += (long)poids[k] * h.duree();
+                int semaines = Long.bitCount(d.calendrier.semaines);
+                for (long m = rencontre; m != 0; m &= m - 1) {
+                    valeurs[Score.JOUR] += enseignements[base * semaines + Long.numberOfTrailingZeros(m)]++;
+                    minutes[l.enseignement] += h.duree();
                 }
             }
             for (int u : l.ressources) ressources[6 * u + h.jour()].add(i);
@@ -64,7 +63,7 @@ final class Controle {
                 for (int autre : l.ordreCm) {
                     if (position[autre] >= 0 && debutAvant(horaire(autre), h)) {
                         valeurs[Score.CM] += l.presence == null ? 1
-                                : d.calendrier.poids(rencontre & d.lecons[autre].presence.jours[horaire(autre).jour()]);
+                                : Long.bitCount(rencontre & d.lecons[autre].presence.jours[horaire(autre).jour()]);
                     }
                 }
             }
@@ -158,13 +157,13 @@ final class Controle {
             return;
         }
         int jour = horaire(liste.get(0)).jour(), maximum = 0;
-        int[] poids = d.calendrier.poids;
         ArrayList<Integer> presentes = new ArrayList<>(liste.size());
         trajets.clear();
-        for (int k = 0; k < poids.length; k++) {
+        for (long m = d.calendrier.ouverts[jour]; m != 0; m &= m - 1) {
             presentes.clear();
-            for (int l : liste) if ((d.lecons[l].presence(u, jour) & (1L << k)) != 0) presentes.add(l);
-            if (!presentes.isEmpty()) maximum = Math.max(maximum, compterJournee(presentes, groupe, poids[k]));
+            long semaine = Long.lowestOneBit(m);
+            for (int l : liste) if ((d.lecons[l].presence(u, jour) & semaine) != 0) presentes.add(l);
+            if (!presentes.isEmpty()) maximum = Math.max(maximum, compterJournee(presentes, groupe, 1));
         }
         valeurs[Score.MINUTES] += maximum;
         valeurs[Score.TRAJET] += trajets.size();

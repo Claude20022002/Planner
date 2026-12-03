@@ -159,7 +159,7 @@ final class Donnees {
         }
         aDesTrajets = deplacement;
         String section = source.mot();
-        if (section.equals("CALENDRIER")) {
+        if (section.equals("CALENDRIER_SEMAINES")) {
             calendrier = new Calendrier(source, n[0], enseignements);
             source.section("VOEUX");
         } else {
@@ -180,6 +180,7 @@ final class Donnees {
             maximum += lecon.meilleurSouhait;
         }
         preferences = maximum;
+        if (calendrier != null) calendrier.classes = new ClassesSemaines(this);
         declarations = new Declarations(source, this);
         mots = (lecons.length + 63) >>> 6;
         conflits = new long[lecons.length * mots];

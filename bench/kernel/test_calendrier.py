@@ -99,13 +99,13 @@ def test_relation_a(tmp_path, graine):
     assert rapport["objective"] == semaines * base["objective"]
 
 
-def test_regroupement_maximal_meme_si_les_semaines_ne_se_suivent_pas():
+def test_export_garde_les_semaines_des_voeux_et_les_fermetures():
     p, _ = example()
     _calendrier(p, 5, joursFermes=[dict(semaine=s, jour=1) for s in (2, 4)])
     p["voeux"] = [dict(enseignantId=1, creneauId=1, type="PREFERE", semaines=[4])]
-    poids, ouverts, _, voeux = preparer(p, p["lecons"], [{1}, {1}], {1: 0}, {1: 0}, {1: 0, 2: 1, 3: 2, 4: 3, 5: 4})
-    assert poids == [3, 2] and ouverts == [1, 3, 3, 3, 3, 3]
-    assert voeux[0][3] == 1 << 3
+    semaines, ouverts, _, voeux = preparer(p, p["lecons"], [{1}, {1}], {1: 0}, {1: 0}, {1: 0, 2: 1, 3: 2, 4: 3, 5: 4})
+    assert semaines == 31 and ouverts == [21, 31, 31, 31, 31, 31]
+    assert voeux == [(0, 0, 2, 1 << 3, 1)]
 
 
 def test_masques_lecon_feuille_et_enseignant(tmp_path, java=_java):
@@ -148,13 +148,14 @@ def test_volume_au_dela_des_entiers_java(tmp_path):
 def test_pic_trajet_unique_et_journees_ponderees(tmp_path, java=_java):
     p, _ = example()
     _calendrier(p, 5)
+    p["lecons"][0]["semaines"] = [1, 2, 3, 4]
     p["salles"][1]["campusId"] = 2
-    p["parametres"].update(maxMinutesJourGroupe=60, maxMinutesJourEnseignant=60)
+    p["parametres"].update(maxMinutesJourGroupe=59, maxMinutesJourEnseignant=59)
     p["voeux"] = [dict(enseignantId=1, creneauId=1, type="EVITER", semaines=[1, 3])]
     p["creneaux"][1]["rang"] = 3
     [rapport] = _auditer(tmp_path, p, [[assignment("a", 1), assignment("b", 2, 2)]], java)
     assert [rapport["hard"][c] for c in ("h11_daily_minutes", "h12_travel")] == [4, 2]
-    assert [rapport["soft"][c] for c in ("s01_one_campus", "s04_gaps", "s09_room_change")] == [5, 5, 5]
+    assert [rapport["soft"][c] for c in ("s01_one_campus", "s04_gaps", "s09_room_change")] == [4, 4, 4]
 
 
 def test_180_affectations_avec_ou_sans_conflit(tmp_path):
@@ -210,7 +211,7 @@ def test_adaptateur_et_passe_finale_partagent_une_salle_par_semaine():
 
 
 # Coordinateur : ce mutant (segments non raffinés par les masques de feuille) survivait à la recette
-def test_masque_de_feuille_seul_dans_une_semaine(tmp_path):
+def test_masque_de_feuille_seul_dans_une_semaine(tmp_path, java=_java):
     """La feuille 2 ne suit « a » qu'en semaine 1 : le trou entre « a » et « c » ne compte que cette semaine-là."""
     probleme, _ = example()
     probleme.update(creneaux=[dict(slot(1, 1, 1, 480)), slot(2, 1, 2, 600), slot(3, 1, 3, 720)], salles=[room(1), room(2)], voeux=[],
@@ -218,5 +219,6 @@ def test_masque_de_feuille_seul_dans_une_semaine(tmp_path):
                             dict(lesson("c"), enseignementId=2, coursId=2, enseignants=[2], groupes=[2], groupesDirects=[2], feuilles=[2])])
     _calendrier(probleme, 4)
     probleme["lecons"][0]["semainesParFeuille"] = {"2": [1]}
-    rapports = _auditer(tmp_path, probleme, [[assignment("a", 1, 1), assignment("c", 3, 2)], [assignment("a", 1, 1), assignment("c", 2, 2)]])
+    rapports = _auditer(tmp_path, probleme, [[assignment("a", 1, 1), assignment("c", 3, 2)],
+                                            [assignment("a", 1, 1), assignment("c", 2, 2)]], java)
     assert [r["soft"]["s04_gaps"] for r in rapports] == [1, 0]

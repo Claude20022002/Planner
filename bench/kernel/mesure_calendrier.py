@@ -1,9 +1,12 @@
 """Mesure le débit du noyau à budget fixe avec et sans calendrier."""
 
 from argparse import ArgumentParser
+from collections import Counter
 from copy import deepcopy
+from hashlib import sha256
 import json
 from pathlib import Path
+from random import Random
 from statistics import median
 from subprocess import run
 
@@ -13,7 +16,8 @@ from . import commande, compiler, lire_resultat
 from .export import exporter
 
 SCENARIOS = ("private-300-tight", "private-800-medium")
-SEGMENTS = (1, 2, 4, 8, 16)
+DATES = (1, 2, 4, 8)
+VOEUX = "voeux-16"
 GRAINE = 201
 SEMAINES = 16
 
@@ -33,8 +37,48 @@ def dater(instance, segments):
     return datee
 
 
+def dater_groupes(instance, nombre):
+    """Répartit les séances de chaque filière dans des séries de semaines distinctes."""
+    datee = deepcopy(instance)
+    p = datee["problem"]
+    p["calendrier"] = dict(semaines=SEMAINES, joursFermes=[], cmParRang=False)
+    promotions = {promo["id"]: promo["filiere"] for promo in instance["meta"]["context"]["promotions"]}
+    rng = Random(instance["meta"]["seed"])
+    calendriers = {}
+    for filiere in sorted(set(promotions.values())):
+        semaines = list(range(1, SEMAINES + 1))
+        rng.shuffle(semaines)
+        calendriers[filiere] = [sorted(semaines[i::nombre]) for i in range(nombre)]
+
+    compte = Counter()
+    for lecon in sorted(p["lecons"], key=lambda l: l["id"]):
+        filieres = {promotions[g] for g in lecon["groupes"] if g in promotions}
+        # Un tronc commun à plusieurs filières garde ses séances sur toutes les semaines.
+        if len(filieres) == 1:
+            filiere = next(iter(filieres))
+            lecon["semaines"] = calendriers[filiere][compte[filiere] % nombre]
+            compte[filiere] += 1
+    if any(compte[filiere] < nombre for filiere in calendriers):
+        raise ValueError("Une filière ne comporte pas assez de séances pour toutes ses dates.")
+    datee["instance_hash"] = datee["planted"]["instance_hash"] = problem_hash(p)
+    return datee
+
+
+def empreinte(texte):
+    lignes = []
+    for ligne in texte.splitlines():
+        champs = ligne.split()
+        if champs[0] == "RESULT":
+            del champs[5]
+            del champs[3]
+        elif champs[0] == "TRACE":
+            del champs[1]
+        lignes.append(" ".join(champs))
+    return sha256("\n".join(lignes).encode("ascii")).hexdigest()
+
+
 def mesurer(chemin, index, coups, classes):
-    cmd = commande(chemin, "--moves", coups, "--seed", GRAINE)
+    cmd = commande(chemin, "--moves", coups, "--seed", GRAINE, "--stats")
     cmd[cmd.index("-cp") + 1] = str(classes)
     execution = run(cmd, check=True, capture_output=True, text=True, encoding="utf-8", timeout=300)
     resultat, _, effectues = lire_resultat(execution.stdout, index)
@@ -42,21 +86,16 @@ def mesurer(chemin, index, coups, classes):
         raise RuntimeError("La mesure doit terminer le même budget avec un témoin.")
     temps = resultat["t_search"]
     evaluations = resultat["nodes_or_iterations"]
-    return dict(coups=coups, evaluations=evaluations, secondes=temps, debit=evaluations / temps)
+    return dict(coups=coups, evaluations=evaluations, secondes=temps, debit=evaluations / temps,
+                empreinte=empreinte(execution.stdout))
 
 
 def preparer(instance, dossier, scenario):
+    cas = {0: instance, **{n: dater_groupes(instance, n) for n in DATES}, VOEUX: dater(instance, 16)}
     entrees = {}
-    for nombre in (0, *SEGMENTS):
-        datee = dater(instance, nombre) if nombre else instance
-        chemin = dossier / f"{scenario}-{nombre}.n1"
-        index = exporter(datee, chemin, warm_start=datee["planted"])
-        if nombre:
-            with chemin.open(encoding="ascii") as entree:
-                entete = next(ligne.split() for ligne in entree if ligne.startswith("CALENDRIER "))
-            if len(entete) != nombre + 2:
-                raise RuntimeError(f"Attendu {nombre} segments, export {entete}.")
-        entrees[nombre] = chemin, index
+    for nom, datee in cas.items():
+        chemin = dossier / f"{scenario}-{nom}.n1"
+        entrees[nom] = chemin, exporter(datee, chemin, warm_start=datee["planted"])
     return entrees
 
 
@@ -69,18 +108,25 @@ def campagne(args, sortie):
         mesures = {}
         for repetition in range(5):
             ordre = ("base", "sans") if repetition % 2 == 0 else ("sans", "base")
+            empreintes = set()
             for nom in ordre:
                 resultat = mesurer(*entrees[0], args.moves, args.base_classes if nom == "base" else classes)
+                empreintes.add(resultat["empreinte"])
                 enregistrer(sortie, mesures, scenario, nom, repetition, resultat)
+            if len(empreintes) != 1:
+                raise RuntimeError(f"Trajectoires sans calendrier différentes pour {scenario}, paire {repetition + 1}.")
         for repetition in range(args.repetitions):
-            ordre = SEGMENTS if repetition % 2 == 0 else reversed(SEGMENTS)
+            variantes = (*DATES, VOEUX)
+            ordre = variantes if repetition % 2 == 0 else reversed(variantes)
             for nombre in ordre:
                 resultat = mesurer(*entrees[nombre], args.moves, classes)
                 enregistrer(sortie, mesures, scenario, nombre, repetition, resultat)
-        reference = median(mesures[1])
+        rapports = [courant / base for courant, base in zip(mesures["sans"], mesures["base"])]
+        print(scenario, "médiane des rapports sans calendrier", f"{median(rapports):.1%}", flush=True)
         for variante, debits in mesures.items():
             mediane = median(debits)
-            rapport = mediane / (median(mesures["base"]) if variante in ("base", "sans") else reference)
+            reference = mesures["base"] if variante in ("base", "sans") else mesures[1]
+            rapport = mediane / median(reference)
             print(scenario, variante, f"{mediane:.0f} éval/s", f"{rapport:.1%}", flush=True)
 
 
@@ -97,7 +143,7 @@ def main():
     parser.add_argument("--instances", type=Path, required=True)
     parser.add_argument("--sortie", type=Path, required=True)
     parser.add_argument("--moves", type=int, default=600_000)
-    parser.add_argument("--repetitions", type=int, default=3)
+    parser.add_argument("--repetitions", type=int, default=5)
     args = parser.parse_args()
     with args.sortie.open("x", encoding="utf-8") as sortie:
         campagne(args, sortie)

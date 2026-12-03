@@ -1,4 +1,4 @@
-// Indexe les occupations par ressource, position et segment.
+// Indexe les occupations par ressource et position au moyen de masques de semaines.
 import java.util.Arrays;
 
 final class OccupationCalendrier {
@@ -7,9 +7,8 @@ final class OccupationCalendrier {
         private long[] suivants;
         private int taille;
 
-        // Une occupation par leçon, encodée par les segments dont elle incrémente
-        // le compteur. Intersecter ce masque compte la leçon une fois, même si
-        // plusieurs compteurs de segment contiennent cette même leçon.
+        // Intersecter les masques compte chaque paire de leçons une fois, quel
+        // que soit le nombre de semaines communes.
         int collisions(long masque) {
             int total = (premier & masque) == 0 ? 0 : 1;
             for (int i = 1; i < taille; i++) if ((suivants[i - 1] & masque) != 0) total++;
