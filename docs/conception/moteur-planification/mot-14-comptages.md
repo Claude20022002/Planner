@@ -4,7 +4,7 @@
 |---|---|
 | Branche | `feat/mot-14-comptages`, depuis `origin/main` |
 | Décision | chef, 3 déc. 2026 : « garde OR-Tools hors du produit, porte les comptages » (essai mesuré sur la branche `etude/mot-14-ortools-java`, jamais fusionnée) |
-| Validé | taille S, ni migration, ni sécurité, ni changement de ce qui bloque : *(coordinateur)*, 3 déc. ; **les phrases du § 3 sont au visa du chef avant la fusion** |
+| Validé | taille S, ni migration, ni sécurité, ni changement de ce qui bloque : *(coordinateur)*, 3 déc. ; **phrases du § 3 visées, avertir sans bloquer** (chef, 3 déc.) |
 
 ## 1. Ce qui existe, ce qui manque
 
@@ -29,7 +29,7 @@ Nouveau fichier pur `backend/services/generation/timefold/comptages.js`, appelé
 Compté au plus large : durée la plus courte possible de chaque séance, intervalles élémentaires (grilles qui se chevauchent comprises) ; les occupations déjà en place **retirent** leur
 créneau (une fois, même doublées), elles ne s'ajoutent pas à la demande. On ne dit que la plus petite famille de salles en cause.
 
-## 3. Phrases (visa du chef)
+## 3. Phrases (visées par le chef, 3 déc.)
 
 - « {Module} ({CM}) : aucune salle {de type « amphi »} d'au moins {120} places{ avec les équipements demandés}. Ajoutez une salle ou revoyez l'effectif. »
 - « {Module} ({CM}) : aucun créneau de la semaine type ne convient (grille, ou disponibilités de ses enseignants). Ouvrez des créneaux. »

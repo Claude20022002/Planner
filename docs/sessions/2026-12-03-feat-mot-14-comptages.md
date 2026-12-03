@@ -20,8 +20,8 @@
 
 | N° | Question | Proposition | État |
 |---|---|---|---|
-| 1 | Les cinq phrases du § 3 du plan | telles quelles | visa du chef avant la fusion |
-| 2 | Bloquer la génération sur un manque certain ? | non : la semaine type confond des semaines différentes (F-1), et un planning partiel reste utile | au chef |
+| 1 | Les cinq phrases du § 3 du plan | telles quelles | **visées** (chef, 3 déc.) |
+| 2 | Bloquer la génération sur un manque certain ? | non : la semaine type confond des semaines différentes (F-1), et un planning partiel reste utile | **non, avertir** (chef, 3 déc.) |
 
 ## État laissé
 
@@ -31,5 +31,5 @@ MOT-14 : comptages portés, à relire et à fusionner. `suivi.md` non touché (c
 
 ```text
 Lis AGENTS.md et docs/conception/moteur-planification/mot-14-comptages.md, dossier ..\travaux-planner\mot-14-comptages, branche feat/mot-14-comptages.
-Reste : visa du chef sur les phrases, PR, CI. Ne rien bloquer sans sa décision.
+Reste : PR, CI. Décidé : avertir sans bloquer.
 ```
