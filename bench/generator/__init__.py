@@ -4,6 +4,7 @@ from random import Random
 
 from .instance import assemble
 from .planting import Planting, add_noise, resources
+from .private_higher_ed import generer_prive
 from .specs import GenerationError, latin_hypercube, normalize
 from .transforms import permute, perturb, relabel, restore_solution
 from .variants import make_infeasible
@@ -11,6 +12,8 @@ from .variants import make_infeasible
 
 def generate(spec, *, seed=None):
     """Construit une instance et, pour un scénario faisable, son témoin."""
+    if isinstance(spec, dict) and spec.get("scenario") == "private_higher_ed":
+        return generer_prive(spec, seed)
     config = normalize(spec)
     if seed is not None:
         config = normalize(dict(config, seed=seed))
