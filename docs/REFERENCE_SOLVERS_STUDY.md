@@ -26,6 +26,27 @@ Lecture : départ et amélioration sont deux problèmes ; la règle de choix com
 | Les 17 instances infaisables connues se prouvent **par comptage**, en moins de 0,1 s, sans solveur | branche `etude/mot-14-ortools-java`, conclusion de l'essai |
 | Serveur partagé : 1,03 à 4 fois plus d'itérations que le poste au même budget (pilote, Timefold, 24 couples) ; 48 calculs, 0 invalide, voisins inchangés | `pilot.serveur-1.jsonl` ; **les coûts du poste ne se comparent pas à ceux du serveur** |
 
+### 1 ter. Règle de choix des départs, écrite le 3 décembre à 10 h 20, **avant** toute lecture du jeu `confirm`
+
+Campagne `starts` (serveur, code `e05a2e5d`, profil `core`, 60 s, un fil ; noyau de CX-09, sans CX-10 ni marge). Jeu `design`, 44 instances (graines 201 à 203 ; 11 réelles impaires), 0 invalide, 0 erreur. `comp01` est infaisable
+(prouvé par comptage) : 43 instances à résoudre. « Meilleur » = le meilleur des quatre bras sur l'instance.
+
+| Bras | Résolues | Médiane de C / meilleur | Pire | Supérieur privé (27) |
+|---|---:|---:|---:|---:|
+| Timefold seul | 19 / 43 | 1,81 | 4,31 | 6 / 27 |
+| CP-SAT, puis Timefold | 31 / 43 | 1,96 | 3,73 | 15 / 27 |
+| Noyau 3 s, puis Timefold | 43 / 43 | 1,05 | 1,41 | 27 / 27 |
+| **Noyau seul** | **43 / 43** | **1,00** | **1,06** | **27 / 27** |
+
+Noyau contre Timefold seul : mieux 43 fois sur 43 (échecs comptés ; Wilcoxon p = 5 × 10⁻⁹) ; contre noyau puis Timefold : 37 mieux, 1 égal, 5 moins bien. Les règles d'attente et les deux départs en parallèle (31 / 43)
+n'apportent rien. Bruit à l'identique (29 répétitions sur 32) : Timefold 0,3 à 4,6 %, noyau (graines différentes) 4,6 à 16 % : **l'écart entre noyau et noyau puis Timefold est du même ordre que ce bruit**, l'écart avec Timefold seul non.
+
+**Règle : le noyau seul.** Repli : s'il ne rend rien, comptages (preuve) ; Timefold seulement pour ce que le noyau refuserait.
+
+**Elle échoue si**, sur `confirm` (33 instances, graines 301 à 303, jamais lues) : (a) le noyau laisse une instance non résolue qu'un autre bras résout ; ou (b) il est moins bon que Timefold seul sur une instance ; ou
+(c) une exécution est invalide ; ou (d) sa médiane de C / meilleur dépasse 1,05. Rapporté à part, sans être un critère : noyau contre noyau puis Timefold.
+Ce n'est **pas un verdict** : développement, protocole non gelé, 94 % des paramètres du supérieur privé supposés, objectif C du banc.
+
 ## 2. Ce que dit la littérature
 
 | Technique | Principe | Où c'est établi | Transfert ici |

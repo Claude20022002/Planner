@@ -145,7 +145,7 @@ plafond jamais franchi, y compris `hard_cap < capacite` ; arrondis (`⌊⌋`) ; 
 
 ### E. Heures des cours, dates de début et de fin, groupes décalés (exigence du chef, 3 déc.)
 
-« Chaque cours au supérieur possède un nombre d'heures, et un planning possède un début et une fin ; chaque groupe ne commence pas forcément à la même date » (message interrompu : la suite est **à préciser par le chef**).
+« Chaque cours au supérieur possède un nombre d'heures, et un planning possède un début et une fin ; chaque groupe ne commence pas forcément à la même date » (message interrompu à « et certaine » : la suite est **à préciser par le chef**). Réponses du 3 déc. : les dates se fixent **par groupe et par cours et groupe, la seconde l'emportant** ; le plan de conception s'écrit **maintenant**, avant la LNS et l'arrêt des calculs.
 
 | Exigence | Aujourd'hui | Preuve |
 |---|---|---|
