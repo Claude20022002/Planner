@@ -10,6 +10,7 @@ from bench.adapters.highs.engine import options as highs_options
 from bench.adapters.scip.engine import options as scip_options
 from bench.adapters.milp_model import build_model, profile_instance
 from bench.adapters.records import validate_record
+from bench.adapters.scip.comparer import borne_par_choix, retenir_borne
 from bench.generator import generate
 from bench.generator.instance import assemble
 from bench.verifier import verify
@@ -50,6 +51,16 @@ class MatrixTests(unittest.TestCase):
             self.assertIn("randomCbcSeed 17", cbc_kwargs["options"])
             self.assertEqual(scip_options(request)["parallel/maxnthreads"], threads)
             self.assertEqual(scip_options(request)["randomization/randomseedshift"], 17)
+
+    def test_borne_par_choix(self):
+        for problem in cases():
+            instance = bench_instance(problem)
+            self.assertLessEqual(borne_par_choix(instance), min(costs(problem, "core").values()))
+        r = dict(status="timeout", objective=None, bound=None)
+        retenir_borne(r, 12)
+        self.assertIsNone(r["bound"])
+        self.assertEqual(r["best_known_bound"], 12)
+        self.assertEqual(r["bound_source"], "choix_independants")
 
     def test_declared_rejected(self):
         p = next(cases())
