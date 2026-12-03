@@ -11,7 +11,7 @@ from bench.generator.calendar import FAMILIES
 from bench.generator.specs import normalize
 from bench.generator.tests.test_private_higher_ed import spec as spec_prive
 from bench.verifier import verify
-from bench.verifier.tests.fixtures import assignment, documents, example
+from bench.verifier.tests.fixtures import assignment, documents, example, lesson, room, slot
 
 from . import _comparer, _compteurs, lire_resultat, solve
 from .calendrier import preparer
@@ -207,3 +207,16 @@ def test_adaptateur_et_passe_finale_partagent_une_salle_par_semaine():
     assert record["status"] == "feasible", record
     assert solution["assignments"] == [assignment(l, 1, 2) for l in "ab"]
     assert verify(instance, solution)["avoidable"] == 0
+
+
+# Coordinateur : ce mutant (segments non raffinés par les masques de feuille) survivait à la recette
+def test_masque_de_feuille_seul_dans_une_semaine(tmp_path):
+    """La feuille 2 ne suit « a » qu'en semaine 1 : le trou entre « a » et « c » ne compte que cette semaine-là."""
+    probleme, _ = example()
+    probleme.update(creneaux=[dict(slot(1, 1, 1, 480)), slot(2, 1, 2, 600), slot(3, 1, 3, 720)], salles=[room(1), room(2)], voeux=[],
+                    lecons=[dict(lesson("a"), enseignementId=1, coursId=1, enseignants=[1], groupes=[1, 2], groupesDirects=[1, 2], feuilles=[1, 2]),
+                            dict(lesson("c"), enseignementId=2, coursId=2, enseignants=[2], groupes=[2], groupesDirects=[2], feuilles=[2])])
+    _calendrier(probleme, 4)
+    probleme["lecons"][0]["semainesParFeuille"] = {"2": [1]}
+    rapports = _auditer(tmp_path, probleme, [[assignment("a", 1, 1), assignment("c", 3, 2)], [assignment("a", 1, 1), assignment("c", 2, 2)]])
+    assert [r["soft"]["s04_gaps"] for r in rapports] == [1, 0]
