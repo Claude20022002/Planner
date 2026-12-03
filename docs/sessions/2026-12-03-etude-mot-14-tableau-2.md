@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Composer) |
 | Chantier | MOT · hors chantier (demande directe / feu vert coordinateur) |
 | Dossier de travail | `..\travaux-planner\mot-14-tableau` |
-| Dernier commit | *(ce commit CU-03)* |
+| Dernier commit | `31d7965e` |
 
 ## Objectif de la session
 
