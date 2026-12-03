@@ -46,6 +46,19 @@
             <groupId>ai.timefold.solver</groupId>
             <artifactId>timefold-solver-core</artifactId>
         </dependency>
+        <!-- Essai MOT-14 (preuve d'infaisabilité) : jamais fusionné sans décision du chef -->
+        <dependency>
+            <groupId>com.google.ortools</groupId>
+            <artifactId>ortools-java</artifactId>
+            <version>9.15.6755</version>
+            <!-- Une seule plateforme : 148 Mo de JAR sinon -->
+            <exclusions>
+                <exclusion><groupId>com.google.ortools</groupId><artifactId>ortools-darwin-aarch64</artifactId></exclusion>
+                <exclusion><groupId>com.google.ortools</groupId><artifactId>ortools-darwin-x86-64</artifactId></exclusion>
+                <exclusion><groupId>com.google.ortools</groupId><artifactId>ortools-linux-aarch64</artifactId></exclusion>
+                <exclusion><groupId>com.google.ortools</groupId><artifactId>ortools-win32-x86-64</artifactId></exclusion>
+            </exclusions>
+        </dependency>
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -65,6 +78,13 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- Le chargeur d'OR-Tools ne lit pas un JAR imbriqué -->
+                    <requiresUnpack>
+                        <dependency><groupId>com.google.ortools</groupId><artifactId>ortools-java</artifactId></dependency>
+                        <dependency><groupId>com.google.ortools</groupId><artifactId>ortools-linux-x86-64</artifactId></dependency>
+                    </requiresUnpack>
+                </configuration>
             </plugin>
         </plugins>
     </build>

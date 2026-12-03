@@ -2,13 +2,13 @@
 # Cible « parcours » : JAR déjà produit hors Docker (CI, évite 429 Maven dans BuildKit).
 # Cible par défaut (dernière) : build Maven multi-stage pour la publication.
 
-FROM eclipse-temurin:21-jre-alpine AS execution
+FROM eclipse-temurin:21-jre AS execution
 WORKDIR /app
-RUN addgroup -S solver && adduser -S solver -G solver
+RUN groupadd --system solver && useradd --system --gid solver --create-home solver
 EXPOSE 8080
 # Mémoire bornée : le modèle (créneau + salle à choisir) reste petit
 ENV JAVA_OPTS="-XX:MaxRAMPercentage=75"
-HEALTHCHECK --interval=15s --timeout=5s --retries=5 CMD wget -qO- http://localhost:8080/health || exit 1
+HEALTHCHECK --interval=15s --timeout=5s --retries=5 CMD curl -fsS http://localhost:8080/health || exit 1
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
 
 # Parcours CI : le JAR vient du contexte (mvn package sur le runner)
