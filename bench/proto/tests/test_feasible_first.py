@@ -4,7 +4,7 @@ import pytest
 from bench.adapters.milp_model import profile_instance
 from bench.generator import generate
 from bench.generator.specs import normalize
-from bench.proto.feasible_first import start
+from bench.proto.feasible_first import Unsupported, start
 from bench.verifier import verify
 
 
@@ -54,3 +54,43 @@ def test_generated_instances(spec, campuses):
     solution, info = start(instance, 60, 2, 1)
     assert solution is not None, info
     assert verify(profile_instance(instance, "core"), solution)["feasible"]
+
+
+def overfull(**room_update) -> dict:
+    """Neuf places, dix étudiants : faisable seulement grâce à la marge (contrat, § 3.6)."""
+    instance = micro(0)
+    for lesson_ in instance["problem"]["lecons"]:
+        lesson_.update(effectif=10)
+    for room in instance["problem"]["salles"]:
+        room.update(room_update)
+    return instance
+
+
+def test_margin_is_not_a_false_proof():
+    solution, info = start(overfull(tolerance={"places": 1}), 10, 1, 1)
+    assert solution is not None and "proof" not in info
+
+
+@pytest.mark.parametrize("room_update", [{}, {"tolerance": {"places": 1}, "hard_cap": 9}, {"tolerance": {"relative_pct": 10, "places": 1}}])
+def test_margin_too_small_stays_refused(room_update):
+    with pytest.raises(Unsupported):
+        start(overfull(**room_update), 10, 1, 1)
+
+
+def test_hard_cap_below_capacity_is_kept():
+    instance = micro(0)
+    for room in instance["problem"]["salles"]:
+        room.update(hard_cap=4)
+    with pytest.raises(Unsupported):
+        start(instance, 10, 1, 1)
+
+
+def test_margin_avoids_a_false_infeasibility_proof():
+    """Un créneau, deux séances de dix, une salle de dix places et une de neuf à une place de marge : sans lire la marge, Hall « prouve » l'infaisable."""
+    instance = overfull(tolerance={"places": 1})
+    problem = instance["problem"]
+    problem["creneaux"], problem["salles"][1]["capacite"] = problem["creneaux"][:1], 10
+    for number, item in enumerate(problem["lecons"], 1):
+        item.update(typeSalleRequis=None, enseignants=[number], groupes=[number], groupesDirects=[number], feuilles=[number])
+    solution, info = start(instance, 10, 1, 1)
+    assert solution is not None and "proof" not in info

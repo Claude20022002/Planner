@@ -10,6 +10,7 @@ from time import perf_counter
 
 from ortools.sat.python import cp_model
 
+from bench.adapters.capacity import overcapacity_cost, room_terms
 from bench.adapters.milp_model import profile_instance
 from bench.verifier import verify
 
@@ -42,7 +43,7 @@ class Data:
             key = lesson["id"]
             self.resources[key] = [("g", g) for g in lesson["feuilles"] or lesson["groupesDirects"]] + [("t", t) for t in lesson["enseignants"]]
             self.admissible[key] = frozenset() if lesson["distanciel"] else frozenset(
-                r["id"] for r in problem["salles"] if lesson.get("typeSalleRequis") in (None, r["type"]) and r["capacite"] >= lesson["effectif"]
+                r["id"] for r in problem["salles"] if lesson.get("typeSalleRequis") in (None, r["type"]) and room_terms(r)[0] >= lesson["effectif"]
                 and set(lesson["equipementsRequis"]) <= set(r["equipements"]))
             choices = {}
             for slot in problem["creneaux"]:
@@ -178,7 +179,7 @@ def _rooms(data: Data, times: dict, limit: float, threads: int, seed: int) -> tu
             continue
         for room in choices:
             z[key, room] = model.new_bool_var("")
-            waste = max(0, (data.rooms[room]["capacite"] - lesson["effectif"] - 1) // 10)
+            waste = max(0, (data.rooms[room]["capacite"] - lesson["effectif"] - 1) // 10) + overcapacity_cost(lesson["effectif"], data.rooms[room], room_terms(data.rooms[room])[1:])
             if waste:
                 cost.append(waste * z[key, room])
             for cell in data.domain[key][slot]:
