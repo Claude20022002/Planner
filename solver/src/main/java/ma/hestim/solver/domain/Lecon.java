@@ -153,7 +153,7 @@ public class Lecon {
         }
         sallesPossibles = distanciel ? List.of() : salles.stream()
                 .filter(s -> (typeSalleRequis == null || typeSalleRequis.equals(s.getType()))
-                        && s.getCapacite() >= effectif
+                        && s.getLimite() >= effectif
                         && s.getEquipements().containsAll(equipementsRequis))
                 .toList();
     }
