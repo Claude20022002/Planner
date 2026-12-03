@@ -39,3 +39,8 @@
 | 33 | TimeTabler (October Resolutions), pages produit | **vérifiée** (4 pages, par un agent de lecture) | <https://timetabler.com/timetabler/> |
 | 34 | JSTOR 3010580, supposé Carter, Laporte, Lee, *Examination timetabling: algorithmic strategies and applications*, JORS 47(3), 1996 | **à vérifier** (JSTOR refuse l'accès automatique) | <https://www.jstor.org/stable/3010580> |
 | 35 | Qu, Burke, McCollum, Merlot, Lee, revue des examens, J. Scheduling 12(1), 2009 ; ITC-2007 piste 1 | **à vérifier** (liens morts ou refusés) | — |
+| 36 | Schrijver, *A Course in Combinatorial Optimization*, notes de cours, CWI et Univ. d'Amsterdam, 23 mars 2017 | **vérifiée** (texte entier, extraction `pdftotext`) | <https://homepages.cwi.nl/~lex/files/dict.pdf> |
+| 37 | Wikipédia, *List edge-coloring* (révision 1365478980), pour Galvin 1995, *The list chromatic index of a bipartite multigraph*, JCTB 63 | page **vérifiée** ; article de Galvin **à vérifier** | <https://en.wikipedia.org/wiki/List_edge-coloring> |
+| 38 | Wikipédia, *Brooks' theorem* (révision 1321322249) | **vérifiée** | <https://en.wikipedia.org/wiki/Brooks%27_theorem> |
+| 39 | Wikipédia, *Interval graph* (révision 1384823566) | **vérifiée** (fin de page lue par résumé) | <https://en.wikipedia.org/wiki/Interval_graph> |
+| 40 | Even, Itai, Shamir, *On the complexity of timetable and multicommodity flow problems*, SIAM J. Comput. 5(4), 1976 ; de Werra, *An introduction to timetabling*, EJOR 19, 1985 | **à vérifier** (SIAM et ScienceDirect : 403) | — |
