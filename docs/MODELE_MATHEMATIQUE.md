@@ -221,11 +221,11 @@ Sources, pseudo-code, hypothèses H-inc0 à H-inc4 : `docs/recherche/R3-reoptimi
 
 Donné $x_0$ valide, une épingle $P$ (séances imposées par l'utilisateur, positions $p_\ell$) :
 
-$$\operatorname{lex\,min}\big(h(x),\ m(x),\ f(x)+\lambda\, d(x,x_0)\big)\quad\text{s.c.}\quad x_\ell=p_\ell\ (\ell\in P),\qquad d(x,x_0)=\sum_{\ell\notin P}\pi_\ell\big(\omega^t[s_\ell\ne s^0_\ell]+\omega^j[j(s_\ell)\ne j(s^0_\ell)]+\omega^r[r_\ell\ne r^0_\ell]\big)$$
+$$\operatorname{lex\,min}\big(h(x),\ m(x),\ f(x)+\lambda\, d(x,x_0)\big)\quad\text{s.c.}\quad x_\ell=p_\ell\ (\ell\in P),\qquad d(x,x_0)=\sum_{\ell\notin P}\hat\pi_\ell\big(\omega^t[s_\ell\ne s^0_\ell]+\omega^j[j(s_\ell)\ne j(s^0_\ell)]+\omega^r[r_\ell\ne r^0_\ell]\big)$$
 
-$\pi_\ell$ : nombre de personnes touchées par $\ell$ (étudiants de ses feuilles, enseignants) ; $\omega^r<\omega^t<\omega^j$, valeurs à fixer. Pour $\lambda\to\infty$ : perturbation minimale ; $\lambda=0$ : optimisation à froid. L'épingle change le problème : **$f^\ast$ sous $P$ peut être plus grand que $f(x_0)$** même sans conflit.
+$\hat\pi_\ell=\pi_\ell/\bar\pi$ : nombre de personnes touchées par $\ell$ (étudiants de ses feuilles, enseignants), divisé par sa moyenne sur $L$. Valeurs proposées (R3 § 3, *hypothèse*, à calibrer au banc) : $\omega^r=1$, $\omega^t=\omega^j=4$, $\lambda=5$. Un changement de jour coûte ainsi deux fois un changement d'heure, comme chez Phillips et al. 2017 (§ 6.1). $d$ se mesure toujours par rapport à $x_0$. Pour $\lambda\to\infty$ : perturbation minimale ; $\lambda=0$ : optimisation à froid. L'épingle change le problème : **$f^\ast$ sous $P$ peut être plus grand que $f(x_0)$** même sans conflit.
 
-Voisinage de réparation $F$ (séances libres), les autres fixées : $\mathrm{opt}(F)\subseteq\mathrm{opt}(\text{tout})$ pour la **faisabilité** (toute solution du sous-problème est valide pour le tout, les règles comptant les fixes), jamais pour l'optimalité.
-Élargissement : **chaînes d'éjection** de profondeur 1, 2, 3, puis **fenêtres** ressource × jour, ressource × semaine, jour, tout. **Pas** de boule de 2 sauts : sur nos instances elle contient 48 à 97 % des séances (médiane, R3 § 2).
+Voisinage de réparation $F$ (séances libres), les autres fixées : $\mathrm{Sol}(F)\subseteq\mathrm{Sol}(\text{tout})$ (ensembles de solutions valides) (toute solution du sous-problème est valide pour le tout, les règles comptant les fixes), jamais pour l'optimalité.
+Élargissement : profondeur 1 **exhaustive**, puis séparation et évaluation bornée de profondeur 2 et 3 (UniTime, MISTA 2009), puis **fenêtres en cases** (créneaux proches × salles compatibles, Phillips et al. § 6), puis tout. Seules la profondeur 1 et une séparation et évaluation **finie** prouvent qu'il faut élargir. **Pas** de boule de 2 sauts : sur nos instances elle contient 48 à 97 % des séances (médiane, R3 § 2).
 Vérification instantanée : deltas du noyau, 912 positions au plus par séance sur nos instances, environ 10 ms **calculés** à 105 000 évaluations par seconde.
 

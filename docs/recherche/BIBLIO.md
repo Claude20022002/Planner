@@ -4,10 +4,10 @@
 
 | N° | Référence | État | Lien |
 |---|---|---|---|
-| 1 | Müller, Rudová, *Minimal Perturbation Problem in Course Timetabling*, PATAT 2004 (LNCS 3616, 126-146, 2005) | **vérifiée** | <https://www.unitime.org/papers/patat04.pdf> |
+| 1 | Müller, Rudová, *Minimal Perturbation Problem in Course Timetabling*, PATAT 2004 (LNCS 3616, 126-146, 2005) | **vérifiée** (texte entier relu le 3 déc.) | <https://www.unitime.org/papers/patat04.pdf> |
 | 2 | Müller, Murray, Schluttenhofer, *University Course Timetabling & Student Sectioning System*, démonstration ICAPS 2007 | **vérifiée** | <https://icaps07-satellite.icaps-conference.org/demos/1/mms.pdf> |
 | 3 | UniTime, aide *Suggestions* et *Course solver* | **vérifiée** | <https://help.unitime.org/suggestions> |
-| 4 | Phillips, Walker, Ehrgott, Ryan, *Integer programming for minimal perturbation problems…*, AOR 252(2), 283-304, 2017 | *résumé* | <https://link.springer.com/10.1007/s10479-015-2094-z> |
+| 4 | Phillips, Walker, Ehrgott, Ryan, *Integer programming for minimal perturbation problems…*, AOR 252(2), 283-304, 2017 | **vérifiée** (manuscrit accepté, texte entier, 3 déc.) | <https://eprints.lancs.ac.uk/id/eprint/77963> ; éditeur : <https://link.springer.com/10.1007/s10479-015-2094-z> |
 | 5 | Lindahl, thèse DTU (chapitre 7 : *Quality Recovering*, EJOR 276(2), 422-435, 2019) | **vérifiée** (thèse) | <https://backend.orbit.dtu.dk/ws/files/138593409/MLindahl_UniversityTimetabling.pdf> |
 | 6 | Kotas, Pham, *Optimal minimal-perturbation university timetabling*, arXiv 2008.12342 | **vérifiée** (passages) | <https://arxiv.org/pdf/2008.12342> |
 | 7 | Akkan et al., *Bi-criteria simulated annealing… robustness approximation*, J. Scheduling 2022 | **vérifiée** (passages) | <https://research.sabanciuniv.edu/42811/1/Akkan_etal_JofSched_2022.pdf> |
@@ -34,3 +34,4 @@
 | 28 | Nagata, *Random partial neighborhood search…*, 2018 | *résumé* (notice) | — |
 | 29 | Barták, Müller, *Interactive Timetabling*, arXiv cs/0109022 | **vérifiée** (passages) | <https://arxiv.org/pdf/cs/0109022> |
 | 30 | Schaerf, *A survey of automated timetabling*, 1999 ; Pillay (lycée) ; AHP ; SMAC ; Optuna | **à vérifier** | — |
+| 31 | Müller, Rudová, Murray, *Interactive Course Timetabling*, MISTA 2009 (résumé étendu, 4 pages) | **vérifiée** (texte entier) | <https://www.unitime.org/papers/mista09.pdf> |
