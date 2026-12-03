@@ -7,10 +7,11 @@ from random import Random
 from bench.field.parameters import HYPOTHESES, PROVENANCES, VERSION
 
 from .instance import assemble
+from .margins import apply_margin
 from .private_groups import activites, structure
 from .private_planting import Placement
 from .private_resources import enseignants, grille, salles
-from .specs import GenerationError, TENSIONS
+from .specs import GenerationError, TENSIONS, normalize_margin
 
 TAILLES = (300, 800, 2000)
 
@@ -47,6 +48,7 @@ def generer_prive(spec, seed=None):
         raise GenerationError("Graine hors limites.")
     if spec.get("variant") is not None:
         raise GenerationError("Le profil du supérieur privé produit des cas faisables avec témoin.")
+    margin = normalize_margin(spec.get("margin"))
     rng = Random(seed)
     parametres = echantillonner(spec.get("profile"), rng)
     groupes, feuilles, promotions = structure(students, parametres, rng)
@@ -72,6 +74,9 @@ def generer_prive(spec, seed=None):
     config = dict(scenario="private_higher_ed", students=students, tension=tension, rho=TENSIONS[tension],
                   seed=seed, subjects=len({a.cours for a in activite}), variant=None, parameters=parametres,
                   facteur_offre_salles=facteur_offre)
+    if "margin" in spec:
+        config["margin"] = margin
+    apply_margin(probleme, assignations, margin, None)
     resultat = assemble(probleme, config, assignations, expected="feasible")
     resultat["meta"]["context"] = dict(
         promotions=promotions, taille_feuilles=feuilles, vacataires=vacataires,

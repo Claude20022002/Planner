@@ -75,3 +75,14 @@ def test_empreintes_s1_a_s6():
     empreintes = [generate(f"S{s}-{t}")["instance_hash"]
                   for s, t in product(range(1, 7), ("easy", "medium", "tight"))]
     assert sha256("".join(empreintes).encode()).hexdigest() == "a77a7b7df89243ea3eaef4b287fb0e0a958507b58af9c98412ee1da23730ae14"
+
+def test_private_profile_accepts_margin_without_changing_classes():
+    specification = spec(300, "easy")
+    margin = {"tolerance": {"places": 1}}
+    base = generate(specification)
+    instance = generate(dict(specification, margin=margin))
+    assert base["meta"]["context"] == instance["meta"]["context"]
+    assert base["problem"]["lecons"] == instance["problem"]["lecons"]
+    for room in instance["problem"]["salles"]:
+        assert room.get("tolerance") == (None if room["type"] == "labo" else {"places": 1})
+    assert verify(instance, instance["planted"])["feasible"]

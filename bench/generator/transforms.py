@@ -48,7 +48,7 @@ def lookup(values, rng):
 
 def remap_assignments(assignments, mapping):
     return [
-        {field: mapping[field].get(value, value) for field, value in assignment.items()}
+        {field: mapping.get(field, {}).get(value, value) for field, value in assignment.items()}
         for assignment in assignments
     ]
 
@@ -114,8 +114,12 @@ def relabel(instance, seed):
 
 def restore_solution(solution, mapping, instance):
     """Rétablit les références d'une solution renommée dans l'instance d'origine."""
-    return dict(solution, instance_hash=instance["instance_hash"],
-                assignments=remap_assignments(solution["assignments"], mapping))
+    restored = dict(solution, instance_hash=instance["instance_hash"],
+                    assignments=remap_assignments(solution["assignments"], mapping))
+    if "overcapacity" in solution:
+        remapped = remap_assignments(solution["overcapacity"], mapping)
+        restored["overcapacity"] = sorted(remapped, key=lambda row: row["lesson_id"])
+    return restored
 
 
 def perturb(instance, solution, kind, seed):

@@ -17,6 +17,7 @@ def main(argv=None):
     parser.add_argument("--seed", type=int)
     parser.add_argument("--profile", type=Path, help="Profil préparé du supérieur privé.")
     parser.add_argument("--variant", choices=VARIANTS)
+    parser.add_argument("--margin", type=json.loads, help="Objet JSON : tolerance et/ou hard_cap, hors laboratoires.")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
@@ -34,6 +35,8 @@ def main(argv=None):
             spec = normalize(raw)
         if args.variant:
             spec["variant"] = args.variant
+        if args.margin is not None:
+            spec["margin"] = args.margin
         result = generate(spec, seed=args.seed)
         args.out.write_bytes((canonical(result) + "\n").encode("utf-8"))
     except (OSError, ValueError) as error:

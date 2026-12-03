@@ -18,11 +18,28 @@ WEIGHTS = (
     "Même salle pour deux cours qui se suivent",
 )
 HARD_VARIANTS = ("clique", "half_day", "travel", "daily_cap", "windows")
-VARIANTS = ("pigeonhole", "teacher_blocked", "room_capacity", "no_room") + HARD_VARIANTS
+VARIANTS = ("pigeonhole", "teacher_blocked", "room_capacity", "no_room") + HARD_VARIANTS + ("margin_only",)
 
 
 class GenerationError(ValueError):
     """Signale une spécification invalide ou une tension non atteinte."""
+
+
+def normalize_margin(margin):
+    """Valide une option de génération qui reprend les champs de salle."""
+    if margin is None:
+        return None
+    if not isinstance(margin, dict) or margin.keys() - {"tolerance", "hard_cap"}:
+        raise GenerationError("margin doit contenir tolerance et/ou hard_cap.")
+    tolerance = margin.get("tolerance", {})
+    if not isinstance(tolerance, dict) or tolerance.keys() - {"relative_pct", "places"} or any(
+        type(value) is not int or value < 0 for value in tolerance.values()
+    ) or tolerance.get("relative_pct", 0) > 100:
+        raise GenerationError("Tolérance de génération invalide.")
+    ceiling = margin.get("hard_cap")
+    if ceiling is not None and (type(ceiling) is not int or ceiling < 0):
+        raise GenerationError("Plafond de capacité de génération invalide.")
+    return {key: dict(value) if key == "tolerance" else value for key, value in margin.items()}
 
 
 def normalize(spec):
@@ -65,6 +82,8 @@ def normalize(spec):
         raise GenerationError("Poids de règle inconnus ou hors limites.")
     if config["variant"] is not None and config["variant"] not in VARIANTS:
         raise GenerationError(f"Variante inconnue : {config['variant']}")
+    if "margin" in config:
+        config["margin"] = normalize_margin(config["margin"])
     return config
 
 

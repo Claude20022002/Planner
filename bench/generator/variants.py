@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 
+from .margins import room_limit
 from .specs import HARD_VARIANTS, GenerationError
 from .variants_hard import greffer
 
@@ -29,7 +30,7 @@ def make_infeasible(problem, variant):
         base["equipementsRequis"].append("equipement-unique")
         clone_lessons(lessons, base, len(slots) // base["longueur"] + 1)
         return "Les leçons exigeant un équipement unique dépassent les créneaux de la seule salle équipée."
-    base["effectif"] = 1 + max(r["capacite"] for r in problem["salles"])
+    base["effectif"] = 1 + max(map(room_limit, problem["salles"]))
     return "Une leçon exige une salle dont la capacité dépasse celle de toutes les salles de son type."
 
 
