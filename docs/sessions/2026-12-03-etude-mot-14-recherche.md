@@ -44,7 +44,8 @@ Voir [docs/recherche/QUESTIONS.md](../recherche/QUESTIONS.md). Pour le chef : Q1
 ## Commandes pour le chef de projet
 
 ```powershell
-git -C "..\travaux-planner\mot-14-recherche" push origin etude/mot-14-recherche
+# depuis un dossier de travail voisin (..\travaux-planner\<nom>)
+git -C "..\mot-14-recherche" push origin etude/mot-14-recherche
 ```
 
 ## Prompt de reprise
