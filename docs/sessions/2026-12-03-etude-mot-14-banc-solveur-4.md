@@ -19,6 +19,12 @@
 | Campagne `improve` (CX-10, marge) prête, critères écrits avant la mesure | `REFERENCE_SOLVERS_STUDY.md` § 1 quater |
 | Mission CX-13 (niveau moyen) envoyée à Codex | `bench/tasks/TASK-CX-13-medium-level.md` |
 
+| Plans du calendrier et de la marge **validés** (chef, 11 h 05) ; 0099 et 0100 réservées | branches des plans, `coordination-2026-12-02` |
+| Contrat **v1.3** (calendrier) et mission CX-15 écrite, pas encore envoyée | `bench/BENCHMARK_CONTRACT.md` § 3.7 |
+| CX-13 reçue, recettée, fusionnée dans le banc ; CX-13b et CX-14 chez Codex | `bench/tasks/STATUS.md` |
+| Questionnaire du supérieur privé (35 questions, script Google Forms, plan d'exploitation, guide d'entretien) | `etude/mot-14-enquete`, `docs/enquete/` |
+| Prototype MiniZinc, adaptateur `proto`, fiches du modèle, matrice d'écarts | `proto/`, `docs/MODELE_FICHES.md`, `docs/MATRICE_ECARTS.md` |
+
 ## Mesuré
 
 1. Borne par décomposition : écart médian au meilleur connu **30,7 %** sur 43 instances `design` (supérieur privé 55,2 %, ITC-2007 20,0 %, `comp11` 1,3 %).
