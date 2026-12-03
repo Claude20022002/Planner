@@ -7,17 +7,20 @@ final class Voisinages {
     private final Donnees d;
     private final SplittableRandom hasard;
     private final int[] mobiles, marques;
+    private final Fenetre fenetre;
     private final Guide guide;
     private final boolean fermerKempe;
     private int estampille, c1, c2;
+    long refusGeles;
     final Coup coup;
 
-    Voisinages(Etat etat, SplittableRandom hasard, Strategie strategie) {
+    Voisinages(Etat etat, SplittableRandom hasard, Strategie strategie, Fenetre fenetre) {
         this.etat = etat;
         d = etat.d;
         this.hasard = hasard;
         coup = new Coup(etat);
-        mobiles = new Fenetre(d, null).mobiles;
+        this.fenetre = fenetre;
+        mobiles = (fenetre == null ? new Fenetre(d, null) : fenetre).mobiles;
         marques = new int[d.lecons.length];
         guide = strategie == Strategie.GUIDE ? new Guide(etat) : null;
         fermerKempe = strategie == Strategie.KEMPE;
@@ -34,6 +37,19 @@ final class Voisinages {
         else if (type < 98) kempe(l);
         else reaffecter(l);
         return coup.taille == 0 ? 0 : type < 94 ? 1 : type < 98 ? 3 : 2;
+    }
+
+    boolean toucheGelee() {
+        for (int i = 0; i < coup.taille; i++) {
+            if (refuserGelee(coup.lecons[i])) return true;
+        }
+        return false;
+    }
+
+    private boolean refuserGelee(int lecon) {
+        if (fenetre == null || fenetre.libre(lecon)) return false;
+        refusGeles++;
+        return true;
     }
 
     private int choisir() {
@@ -137,7 +153,7 @@ final class Voisinages {
             for (int b = 0; b < d.lecons.length; b++) {
                 if (etat.creneau[b] != c || marques[b] == estampille || !d.conflit(a, b)) continue;
                 int autre = c == c2 ? c1 : c2;
-                if (d.lecons[b].fixe || !accepte(b, autre)) {
+                if (d.lecons[b].fixe || refuserGelee(b) || !accepte(b, autre)) {
                     coup.taille = 0;
                     return;
                 }
@@ -153,7 +169,7 @@ final class Voisinages {
             for (int b = 0; b < d.lecons.length; b++) {
                 if (marques[b] == estampille || !d.conflit(a, b)
                         || !d.grille.chevauche[position][etat.position[b]]) continue;
-                int autre = d.lecons[b].fixe ? -1 : transposer(b, cible, etat.creneau[a]);
+                int autre = d.lecons[b].fixe || refuserGelee(b) ? -1 : transposer(b, cible, etat.creneau[a]);
                 if (autre < 0) {
                     coup.taille = 0;
                     return;
