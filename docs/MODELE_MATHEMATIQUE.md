@@ -137,12 +137,12 @@ Validité testée contre la solution plantée, et sous le meilleur coût connu s
 |---|---:|---:|---:|
 | ITC-2007 impaires (10) | 20,0 % | 1,3 à 69,4 % | 8 |
 | Synthétiques S3 à S5 (6) | 25,7 % | 23,3 à 30,7 % | 2 |
-| Supérieur privé (27) | 55,2 % | 12,7 à 81,0 % | 5 |
-| Toutes (43) | **30,7 %** | | 15 |
+| Supérieur privé (27) | 55,2 % ; **45,0 %** avec CX-14 | 12,7 à 81,0 % | 5 ; 6 avec CX-14 |
+| Toutes (43) | 30,7 % ; **29,8 %** avec CX-14 | | 15 ; 16 avec CX-14 |
 
 `comp11` : meilleur 744, borne 734, donc à 1,3 % au plus de l'optimum ; `comp13` : 6,7 %. Pour mémoire, les bornes natives de CX-08 étaient 18, 54, 426 et 734 (catalogue § C ; instances non recroisées).
 
-**Pourquoi le privé est loin.** Coût du noyau, 15 s, poste chargé (ordres de grandeur) : CM d'abord ($n_3$) 185 sur 314, 325 sur 567, 780 sur 2 145, 2 990 sur 13 471 ; salles 104, 132, 885, 8 561. La borne ne minore pas $n_3$ : c'est **le terme à borner ensuite** (par cours, avec l'enseignant).
+**Pourquoi le privé est loin.** Coût du noyau, 15 s, poste chargé (ordres de grandeur) : CM d'abord ($n_3$) 185 sur 314, 325 sur 567, 780 sur 2 145, 2 990 sur 13 471 ; salles 104, 132, 885, 8 561. CX-14 borne $n_3$ par grappes de cours (17 bornes relevées sur 27 dans le privé, jamais au-dessus du meilleur coût, `results/audit/2026-12-03-structure-design-cx14.jsonl`, rejoué par le coordinateur) : l'écart reste large, la borne du privé n'est **pas** informative.
 Question de fond liée au calendrier : dans une semaine type **répétée**, « CM avant TD » n'a de sens que la première semaine ; avec des dates, c'est le $i$-ième TD après le $i$-ième CM (plan, question 9).
 
 | Outil | Résultat mesuré |
