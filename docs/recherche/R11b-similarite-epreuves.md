@@ -15,3 +15,18 @@
 **5.3 Réidentification avec dix écoles** (*calcul*, horizon de 10 écoles à 3 ans, décision du 17 nov.). Un profil issu d'**une** école la désigne dès que sa structure est rare : « le seul lycée à trois campus ». Règle proposée : aucun réglage ne sort d'un groupe de moins de $k$ écoles de mêmes classes de caractéristiques (*hypothèse* : $k=3$). Avec 10 écoles, il y a au plus $\lfloor 10/3\rfloor=3$ groupes ; s'il y a déjà 3 types d'école, il faut **toutes** les écoles d'un type dans un seul groupe, et les autres caractéristiques ne servent plus à rien. Chiffré : avec 10 écoles, N4 se réduit à « un profil type par type d'école, nourri par au moins 3 écoles » ; la similarité fine attend plus d'écoles. Autres risques énoncés : les poids révèlent des pratiques (secret des affaires entre écoles concurrentes) ; une école qui retire son accord doit pouvoir sortir de l'agrégat, donc chaque contribution se garde à part pour recalculer (*conséquence de conception*).
 
 **5.4 Questions pour l'avis juridique** (rien n'est tranché). (1) Qualité de Planner quand il agrège des réglages de plusieurs écoles (responsable ou sous-traitant) ; (2) des réglages d'école sont-ils des données personnelles quand l'école est petite (un poids sur les trous des enseignants, avec trois enseignants) ? (3) forme de l'accord, effet du retrait sur un profil déjà publié ; (4) information des enseignants sur les signaux détaillés (Q28) ; (5) secret des affaires ; (6) pays des écoles et lieu de l'agrégat.
+
+## 6. Épreuves à prévoir (écrites avant, rien d'exécuté)
+
+Instances : générateur, graines de calibration 1 à 99 seulement (jamais 301 à 303 ni les paires scellées). Toute « école » est simulée.
+
+| Épreuve | Mise en place | Échec (écrit d'avance) |
+|---|---|---|
+| E-N1 reprise | an $N$ simulé, puis an $N+1$ muté (10 à 30 % de séances changées, une salle retirée, un enseignant remplacé), correspondance vraie connue | correspondance fausse sur une séance de clé égale ; départ A **pire** qu'à froid à 60 s (apparié, médiane) ; réoptimisation au-delà des seuils de H5 |
+| E-N2 retrouver | écoles à poids **connus** $w^*$ tirés sur les paliers ; un correcteur simulé fait des gestes qui améliorent $f_{w^*}$, avec une part $p$ de gestes au hasard | un poids montré hors du palier de $w^*$ dans plus de 10 % des cas (*hypothèse*) ; un poids jamais touché qui change ; une règle dure modifiée (une seule = échec) |
+| E-N2 trier | le correcteur suit aussi une contrainte cachée (« jamais le lundi » pour un enseignant) ; d'autres gestes réparent un défaut injecté | la contrainte cachée devient un poids au lieu d'une question ; un défaut classé habitude |
+| E-N3 encadrer | instances S1 et S2, optimum connu, habitude connue | prix exact hors de l'encadrement de R11 § 4 (une seule fois = faute de code, le résultat est démontré) ; « au moins » annoncé dans le bruit |
+| E-N4 jamais vue | une école retirée tour à tour ; profil appris des autres contre θ0 **et** contre le profil type, mêmes graines | pas mieux que **les deux** : rapport médian de $f_{w^*}$ sous 0,95 et p < 0,01 (rangs signés, critère de R5 § 4), sinon N4 est **abandonné** |
+| E-vie privée | à partir d'un profil agrégé publié, retrouver l'école d'origine par la caractéristique la plus proche | taux de réussite au-dessus de $1/k$ |
+
+**Note sur 10** (*décision* 5) : la première porte sur le solveur sans apprentissage ; la version apprise est notée ensuite, même barème, à partir de ces épreuves ; le barème ne change pas après lecture des résultats.
