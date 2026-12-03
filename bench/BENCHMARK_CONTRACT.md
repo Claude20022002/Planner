@@ -143,8 +143,6 @@ Les trois adaptateurs tiennent `core` ; CP-SAT tient aussi `full`. Aucune compar
 
 ### 3.6 Marge de capacité (v1.2)
 
-**Pas encore tenu par le code** : le vérificateur v1.1 ignore ces champs jusqu'à `TASK-CX-12` ; aucune instance à marge avant.
-
 Par salle : `tolerance.relative_pct` (entier, 0 à 100) et `tolerance.places` (entier ≥ 0), chacun facultatif ; `hard_cap` (entier ≥ 0, facultatif). Entiers seulement, divisions tronquées.
 
 - `d_max` = le plus petit de `capacite × relative_pct / 100` et `places`, parmi ceux qui sont donnés ; 0 si aucun.
@@ -154,6 +152,7 @@ Par salle : `tolerance.relative_pct` (entier, 0 à 100) et `tolerance.places` (e
   et `effectif <= limite` (au-delà, h04 seul compte). Convexe, entier, ajouté à `C` tel quel.
   Pentes 2, 6 et 18 **validées** (chef, 3 déc.) ; elles ne sont pas une clé de `poidsDesRegles` tant que le service ne les connaît pas (une clé inconnue est refusée).
 - `o01_avoidable` (compté à part, ni dur ni souple) : leçon non épinglée en dépassement alors qu'une salle de même campus, du type et des équipements demandés, avec `capacite >= effectif` **et** `limite >= effectif`, est libre sur tous ses intervalles.
+  `avoidable = 0` est exigé des **moteurs** (noyau, Timefold : passe finale), pas de l'optimum de C : un oracle peut préférer un petit dépassement à une salle surdimensionnée, il le rapporte.
 - Sans `tolerance` ni `hard_cap` : mêmes valeurs qu'en v1.1, au point près.
 - `solution.v1.overcapacity` (facultatif) : `[{lesson_id, slot_id, room_id, excess, excess_pct}]`, une ligne par leçon en dépassement, `excess_pct = 100 × excess / max(1, capacite)` tronqué.
   L'ordre des lignes est indifférent ; le rapport les trie par identifiant de leçon. Une capacité nulle se juge comme en v1.1 (h04), jamais par une erreur d'entrée. Le vérificateur rend toujours la

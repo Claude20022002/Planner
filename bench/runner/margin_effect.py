@@ -13,10 +13,11 @@ import sys
 from bench import kernel
 from bench.adapters.milp_model import profile_instance
 from bench.generator.instance import problem_hash
+from bench.margin import bounds
 from bench.verifier import verify
 
 FOLDER = pathlib.Path(os.environ.get("BENCH_INSTANCES", "../instances-mot14"))
-DEFAULT = {"amphi": {"relative_pct": 10, "places": 5}, "salle": {"relative_pct": 10, "places": 5}}  # labo : strict (chef, 3 déc.)
+DEFAULT = {"amphi": {"relative_pct": 10}, "salle": {"relative_pct": 10, "places": 5}}  # labo : strict (chef, 3 déc.)
 
 
 def variant(instance: dict, factor: float, margin: bool) -> dict:
@@ -42,7 +43,7 @@ def main() -> int:
             line = {"instance": path.stem, "factor": factor, "margin": margin, "status": record["status"], "invalid": record["invalid"], "objective": record["objective"], "error": record["error"],
                     "first": record["t_first"], "overcapacity": report and len(report["overcapacity"]), "cost": report and report["soft"]["s10_overcapacity"],
                     "avoidable": report and report["avoidable"], "worst_pct": report and max((r["excess_pct"] for r in report["overcapacity"]), default=0),
-                    "no_room": sum(not any(r["type"] == x["typeSalleRequis"] or x["typeSalleRequis"] is None for r in instance["problem"]["salles"] if r["capacite"] + (0 if not margin or "tolerance" not in r else min(r["capacite"] * 10 // 100, 5)) >= x["effectif"]) for x in instance["problem"]["lecons"])}
+                    "no_room": sum(not any(r["type"] == x["typeSalleRequis"] or x["typeSalleRequis"] is None for r in instance["problem"]["salles"] if bounds(r)[0] >= x["effectif"]) for x in instance["problem"]["lecons"])}
             with target.open("a", encoding="utf8", newline="\n") as out:
                 out.write(json.dumps(line, ensure_ascii=False) + "\n")
     return 0
