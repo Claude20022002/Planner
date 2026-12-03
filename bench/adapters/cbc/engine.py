@@ -37,7 +37,9 @@ def optimize(matrix, request, remaining, directory, start):
         cols[index].setInitialValue(value)
     logfile = directory / "cbc.log"
     remaining = max(0.001, min(remaining, request["limit"] - (monotonic() - start)))
-    engine = pulp.PULP_CBC_CMD(**options(request, remaining, logfile, bool(hint)))
+    # PuLP doit écrire le MPS, puis décoder le résultat avant l'arrêt externe.
+    budget = max(0.001, remaining - min(3.0, remaining / 8))
+    engine = pulp.PULP_CBC_CMD(**options(request, budget, logfile, bool(hint)))
     engine.tmpDir = str(directory)
     search = monotonic()
     with chdir(directory):
@@ -53,7 +55,7 @@ def optimize(matrix, request, remaining, directory, start):
     ):
         return dict(result, status_claimed="infeasible")
     if model.sol_status not in (pulp.LpSolutionOptimal, pulp.LpSolutionIntegerFeasible):
-        return dict(result, status_claimed="unknown")
+        return dict(result, status_claimed="unknown", bound=logged_bound(log, matrix.offset))
     optimal = model.sol_status == pulp.LpSolutionOptimal and "Optimal solution found" in log
     values = [col.value() or 0 for col in cols]
     objective = matrix.offset + sum(c * values[i] for i, c in matrix.cost.items())
