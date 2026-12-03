@@ -32,3 +32,22 @@ Aucun code de reconduction d'une année à l'autre (recherche « reconduire », 
 - Export : départ indexé par `lesson_id` ; une séance, une salle ou un créneau **inconnus** font échouer l'export (`bench/kernel/export.py:53-63`) ; une séance absente du départ part vide (`:156`). La correspondance de § 1.2 doit donc précéder l'appel ; un départ brut de l'an passé serait refusé (identifiants nouveaux).
 - Construction : épinglées d'abord (`Construction.java:45-48`) ; départ entier s'il est valide (`:81-93`) ; sinon séance par séance, si le créneau et la salle sont dans le domaine, l'horaire valide, le vœu non « impossible » (`:95-98`) et si la pose ne crée aucune faute dure (`:100-104`) ; puis la construction habituelle (`:59-76`).
 - Manques : (1) aucun terme de distance dans le score (« départ » n'apparaît que dans `Construction`) : le recuit peut tout déplacer ; pour Timefold, 74 affectations sur 84 changées après 30 s (audit M4, `docs/SOLVER_AUDIT.md:107-109`), non mesuré pour le noyau. (2) Un redémarrage retire **toutes** les non-épinglées, départ compris (`Construction.java:231-234`) : sur une instance difficile, le départ réparé se perd (voir Q25). (3) Le calendrier v1.3 est refusé (`export.py:99-100`). (4) Planner n'envoie aucun départ : séances `epinglee: false`, sans créneau (`probleme.js:141`) ; seules les séances déjà tenues sont envoyées épinglées (`:184-198`).
+
+## 2. Signaux : ce qu'on enregistrerait (liste fermée)
+
+**Existant** (*fait*). `HistoriqueAffectation` garde déjà chaque changement : action (création, modification, suppression, annulation, report), date et heure, anciennes et nouvelles données en JSON, commentaire, forçage, `id_affectation` et **l'auteur** `id_user` (`backend/models/HistoriqueAffectation.js:12-43`), écrit par `backend/services/planning/seances.js:76`. C'est un journal de gestion, pas une source d'apprentissage : il porte l'auteur, que la décision 4 du chef exclut.
+
+| N° | Signal | Contenu | Sert à |
+|---|---|---|---|
+| G1 | geste | type ∈ {déplacer, changer de salle, échanger, épingler, désépingler, retirer, forcer, annuler} | N2 : quoi corrige-t-on |
+| G2 | avant | créneau, salle, et les compteurs de règles $\varphi(x)$ du vérificateur (un nombre par règle) | N2, N3 |
+| G3 | après | idem, $\varphi(x')$ ; donc $\Delta\varphi=\varphi(x')-\varphi(x)$ | N2 (optimisation inverse) |
+| G4 | proposition refusée | suggestion de Planner montrée puis écartée (rang dans le front de R3), ou planning calculé remplacé | N2 : préférence révélée |
+| G5 | contexte | phase (brouillon, publié), séance issue du calcul ou saisie à la main, **jour** (pas l'heure) | tri des signaux |
+
+Rien d'autre : ni auteur, ni commentaire libre (il peut contenir un nom ; le motif d'un forçage reste dans le journal de gestion, Q14), ni `id_affectation` (sa jointure avec `HistoriqueAffectation` rendrait l'auteur), ni l'heure du geste. Un geste « annulé » dans la minute (R9, principe annuler) n'est pas un signal : il est retiré avec celui qu'il annule.
+
+**Minimisation.** Un geste sans auteur peut encore **désigner une personne** : (1) la séance désigne son enseignant et son groupe ; « on retire toujours Mme X du lundi » est une donnée sur Mme X, parfois sensible (santé, famille), *hypothèse* sur la nature, certaine sur l'identification ; (2) l'auteur se devine : seule l'administration modifie (Q19), souvent une ou deux personnes, et le jour du geste suffit à la retrouver. Proposition, en deux niveaux :
+- **N-détail** : G1 à G5 avec la séance, donc l'enseignant ; gardé dans la base de l'école jusqu'au calcul de l'année suivante, 13 mois au plus (*hypothèse*), puis agrégé et effacé. Usage : N1, N2 et les **questions posées à l'école** (§ 3), rien d'autre.
+- **N-agrégé** : comptes par (règle, sens de $\Delta\varphi$), par (type de geste, jour, rang), par type de séance ; aucun identifiant de personne, de groupe ou de salle. Seul niveau permis pour N3 et, réduit aux réglages, pour N4.
+Enregistrer demande probablement une migration (décision 4) : la liste ci-dessus est l'entrée du plan à présenter au chef ; aucun numéro réservé. Durées et base légale : avis juridique (décision 3), Q28.
