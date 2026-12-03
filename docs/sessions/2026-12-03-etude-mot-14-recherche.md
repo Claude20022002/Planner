@@ -1,0 +1,57 @@
+# Session du 3 décembre 2026 · MOT-14 · `etude/mot-14-recherche`
+
+| | |
+|---|---|
+| Fait par | Claude n° 2 (Claude Opus 5.5), chercheur, brief `boites/claude-2/BRIEF-MOT-14-recherche.md` |
+| Chantier | MOT-14, recherche et modélisation (feu vert du chef) |
+| Dossier de travail | `..\travaux-planner\mot-14-recherche` |
+| Périmètre | `docs/recherche/`, `docs/MODELE_MATHEMATIQUE.md` ; cette fiche |
+
+## Objectif de la session
+
+Travaux du brief, dans l'ordre : R3, R2, R4, R6, R1, R5, relecture du modèle. Une étape de 45 minutes au plus, un commit et une ligne d'`ETAT.md` par étape.
+
+## Fait
+
+| Étape | Commit | Livraison |
+|---|---|---|
+| R3 | `b1d3a6b4` | Phillips et al. 2017, Müller et al. 2009 et Müller, Rudová 2004 lus en entier. § 1 complété ; élargissement critiqué : sans preuve, sans salles, trop large dans le temps. Profondeur 1 exhaustive ; $\lambda=5$, $\omega^r=1$, $\omega^t=\omega^j=4$ proposés (hypothèses) ; manques du banc de déplacements ; § 11 du modèle aligné |
+
+## Vérifié
+
+Aucun calcul lancé (le brief l'interdit). Coûts de profondeur 1 et 2 : calculés à partir du débit mesuré du noyau, non mesurés. Textes lus par extraction `pdftotext` des PDF ouverts ; le symbole $\epsilon$ de Phillips et al. § 6.1 est illisible dans l'extraction.
+
+## Questions
+
+Voir [docs/recherche/QUESTIONS.md](../recherche/QUESTIONS.md) : Q1 (référence $x_0$ d'une suite de gestes, chef), Q2 (poids d'un changement de salle après publication, chef), Q3 (schéma `move_record`, coordinateur).
+
+## État laissé
+
+- MOT-14 recherche : R3 fait (version 2) ; R2, R4, R6, R1, R5 et la relecture du modèle restent.
+
+## Reste à faire, dans l'ordre
+
+1. R2 : schéma JSON du profil θ, trois profils types, composition, P1 à P4.
+2. R4 : borne par feuille et sa preuve.
+3. R6 : segmentation par ressource, preuve et coût.
+4. R1, R5, relecture du modèle.
+
+## Commandes pour le chef de projet
+
+```powershell
+git -C "..\travaux-planner\mot-14-recherche" push origin etude/mot-14-recherche
+```
+
+## Prompt de reprise
+
+```text
+Tu reprends la recherche de MOT-14 (Claude n° 2), branche etude/mot-14-recherche,
+dans le dossier ..\travaux-planner\mot-14-recherche.
+Lis AGENTS.md, le brief ..\boites\claude-2\BRIEF-MOT-14-recherche.md, docs/recherche/ETAT.md,
+docs/recherche/QUESTIONS.md et cette fiche (docs/sessions/2026-12-03-etude-mot-14-recherche.md).
+Fait : voir le tableau « Fait » et ETAT.md.
+Reste : la première ligne de « Reste à faire ».
+Règles : n'écrire que docs/recherche/, docs/MODELE_MATHEMATIQUE.md et la fiche de session ;
+chaque affirmation sourcée ou étiquetée ; fiches de 100 lignes au plus ; aucun calcul lourd ;
+commits locaux sans ligne de co-auteur ; jamais de git push.
+```
