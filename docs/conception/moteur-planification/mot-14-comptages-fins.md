@@ -33,3 +33,8 @@ Trajets et cliques : **non vus** (il faut raisonner sur les enchaînements, ou s
 ## 4. Vérification
 
 Tests unitaires, mutants ; contre le banc : 36 cas de CX-11 signalés (fenêtres, plafond, demi-journées), les 24 autres non, et **0 signalement** sur les 144 instances faisables et les 10 réelles.
+
+## 5. Résultat (3 déc.)
+
+8 tests unitaires, 12 mutants tués (quatre avaient survécu : test ajouté). Suite serveur 630 verts avant l'ajout du dernier test (un fichier non chargé, `@aws-sdk` absent du poste) ; intégration de la génération 16 verts.
+Contre le banc : **36 sur 60** de CX-11 (fenêtres, plafond, demi-journées : toutes ; cliques et trajets : aucune), 48 sur 48 anciens infaisables et `comp01`, **0 sur 144** faisables. 284 ms au plus.

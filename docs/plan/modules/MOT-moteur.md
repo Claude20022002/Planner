@@ -35,6 +35,7 @@
   - F-8 : les examens sont hors du calcul.
 
 - **Comptages avant la génération, MOT-14** (`feat/mot-14-comptages`, 3 décembre) : `generation/timefold/comptages.js` ajoute au rapport, **sans bloquer**, ce que la semaine type ne peut pas contenir à coup sûr (séance sans salle ou sans créneau, famille de salles, enseignant, groupe surchargés) ; [plan](../../conception/moteur-planification/mot-14-comptages.md). OR-Tools reste hors du produit (chef, 3 déc.).
+  Extension (`feat/mot-14-comptages-fins`) : `comptagesFins.js` (salles aux heures des enseignants, plafond de la journée, séances doubles) ; [plan](../../conception/moteur-planification/mot-14-comptages-fins.md). Trajets et conflits croisés : non vus.
 - **MOT-02** (branche `etude/mot-02-mesure-solveur`, 15 novembre) : [banc local](../../../scripts/mesures/mot-02/README.md), jeu supérieur simplifié versionné de 20 000 étudiants (4 800 leçons), témoin faisable séparé, contrôles de complétude et compteurs cgroup. Plan validé par le coordinateur, 18 tests verts. Six passages avant/après MOT-12 de 600 s : tous incomplets. Le [complément du 21 novembre](../../conception/moteur-planification/mot-02-mesure-solveur.md#supérieur-21-novembre) a été validé et mesuré sur deux tailles. Les douze passages sont faisables. À 960 étudiants, la médiane souple passe de +5 à 0. [Mesures et limites](../../conception/moteur-planification/mesures.md).
 
 ## Fonctions

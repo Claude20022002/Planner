@@ -21,7 +21,7 @@ import { STATUTS_ACTIFS } from "../../planning/affectationRules.js";
 import { groupesLies, ligneesDe } from "../../planning/groupes.js";
 import { lireParametres } from "../../planning/referentiel.js";
 import { avertissementsAvantGeneration } from "./avertissements.js";
-import { comptagesAvantGeneration } from "./comptages.js";
+import { tousLesComptages } from "./comptagesFins.js";
 
 /**
  * Construit le problème de la semaine type envoyé au solveur Timefold (phase E).
@@ -251,12 +251,13 @@ export const construireProbleme = async ({ id_periode, id_filieres = [], dureeSe
     };
     const signales = avertissementsAvantGeneration(connus);
     // Puis les comptages (MOT-14) : séances, salles, enseignants et groupes que la semaine ne peut pas contenir
-    const comptes = comptagesAvantGeneration({ ...connus, salles, index, avertissements: signales });
+    const parametres = await lireParametres();
+    const plafonds = { groupe: parametres.max_heures_jour_groupe.valeur * 60, enseignant: parametres.max_heures_jour_enseignant.valeur * 60 };
+    const comptes = tousLesComptages({ ...connus, salles, index, avertissements: signales, plafonds });
     const feuilles = await Groupe.findAll({ where: { id_groupe: comptes.filter((c) => c.id_groupe).map((c) => c.id_groupe) }, attributes: ["id_groupe", "nom_groupe"] });
     const nomDe = (id) => feuilles.find((g) => g.id_groupe === id)?.nom_groupe ?? String(id);
     const avertissements = [...signales, ...comptes.map((c) => (c.id_groupe ? { ...c, groupe: nomDe(c.id_groupe) } : c))];
 
-    const parametres = await lireParametres();
     const trajets = Object.fromEntries((await TrajetCampus.findAll()).map((t) => [`${Math.min(t.id_campus_a, t.id_campus_b)}-${Math.max(t.id_campus_a, t.id_campus_b)}`, t.minutes]));
 
     return {
@@ -274,8 +275,8 @@ export const construireProbleme = async ({ id_periode, id_filieres = [], dureeSe
                 ...[...enseignantsUtilises].map((id) => ({ nature: "ENSEIGNANT", id })),
             ],
             parametres: {
-                maxMinutesJourGroupe: parametres.max_heures_jour_groupe.valeur * 60,
-                maxMinutesJourEnseignant: parametres.max_heures_jour_enseignant.valeur * 60,
+                maxMinutesJourGroupe: plafonds.groupe,
+                maxMinutesJourEnseignant: plafonds.enseignant,
                 trajetDefautMinutes: parametres.trajet_inter_campus_defaut_minutes.valeur,
                 trajets,
             },

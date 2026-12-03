@@ -43,17 +43,24 @@ const COMPTAGES = {
         lien: `/gestion/enseignements?enseignement=${a.id_enseignement}`,
     }),
     salles_insuffisantes: (a) => ({
-        texte: `Salles (${pluriel(a.salles, "salle")} de type ${a.types.map((t) => `« ${t} »`).join(" ou ")}) : ${a.seances > 1 ? `${a.seances} séances ne vont que là` : "une séance ne va que là"}, ${nombre(a.heures_besoin)} h par semaine pour ${nombre(a.heures_offertes)} h ouvertes. Ajoutez une salle, ou assouplissez le type ou l'effectif.`,
+        texte: `Salles (${pluriel(a.salles, "salle")} de type ${a.types.map((t) => `« ${t} »`).join(" ou ")}) : ${a.seances > 1 ? `${a.seances} séances ne vont que là` : "une séance ne va que là"}, ${nombre(a.heures_besoin)} h par semaine pour ${nombre(a.heures_offertes)} h ${a.par_disponibilites ? "aux heures où leurs enseignants sont libres. Ajoutez une salle ou ouvrez des créneaux aux enseignants." : "ouvertes. Ajoutez une salle, ou assouplissez le type ou l'effectif."}`,
         lien: "/gestion/salles",
     }),
     enseignant_surcharge: (a) => ({
-        texte: `${a.enseignant} : ${charge(a)} de créneaux${a.par_indisponibilites ? " compte tenu de ses indisponibilités" : ""}. Confiez une partie des cours${a.par_indisponibilites ? " ou demandez-lui d'ouvrir des créneaux" : ""}.`,
+        texte: a.plafond ? `${a.enseignant} : ${charge(a)} possibles, plafond de la journée compris. Confiez une partie des cours.` : `${a.enseignant} : ${charge(a)} de créneaux${a.par_indisponibilites ? " compte tenu de ses indisponibilités" : ""}. Confiez une partie des cours${a.par_indisponibilites ? " ou demandez-lui d'ouvrir des créneaux" : ""}.`,
         lien: `/gestion/enseignants?enseignant=${a.id_user}`,
     }),
     groupe_surcharge: (a) => ({
-        texte: `Groupe ${a.groupe} : ${charge(a)} de créneaux. Ouvrez des créneaux ou réduisez la semaine type.`,
+        texte: a.plafond ? `Groupe ${a.groupe} : ${charge(a)} possibles, plafond de la journée et disponibilités des enseignants compris. Étalez la semaine type ou ouvrez des créneaux.` : `Groupe ${a.groupe} : ${charge(a)} de créneaux. Ouvrez des créneaux ou réduisez la semaine type.`,
         lien: "/gestion/groupes",
     }),
+    doubles_insuffisantes: (a) => {
+        const qui = a.qui === "groupe" ? `Groupe ${a.groupe}` : a.qui === "enseignant" ? a.enseignant : `Salles (${pluriel(a.salles, "salle")} de type ${a.types.map((t) => `« ${t} »`).join(" ou ")})`;
+        return {
+            texte: `${qui} : ${pluriel(a.seances, "séance")} de deux créneaux à placer, la semaine n'en loge que ${a.places}. Ouvrez des demi-journées ou scindez des séances.`,
+            lien: a.qui === "groupe" ? "/gestion/groupes" : a.qui === "enseignant" ? `/gestion/enseignants?enseignant=${a.id_user}` : "/gestion/salles",
+        };
+    },
 };
 const nomSeance = (a) => `${a.module}${a.type_seance ? ` (${a.type_seance})` : ""}`;
 

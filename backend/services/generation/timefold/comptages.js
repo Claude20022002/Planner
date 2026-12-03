@@ -10,7 +10,7 @@
  */
 
 /** Intervalles élémentaires de la grille : pour chaque créneau, ceux qu'il couvre, seul ou avec son suivant. */
-const decouper = (creneaux) => {
+export const decouper = (creneaux) => {
     const bornes = new Map();
     for (const c of creneaux) {
         if (!bornes.has(c.jour)) bornes.set(c.jour, new Set());
@@ -32,19 +32,19 @@ const decouper = (creneaux) => {
 };
 
 /** Placements possibles d'une séance : intervalles, minutes et créneaux occupés, sans regarder les disponibilités. */
-const placements = (lecon, creneaux, grille) =>
+export const placements = (lecon, creneaux, grille) =>
     creneaux
         .filter((c) => (!lecon.regime || c.regime === lecon.regime) && (lecon.longueur === 1 || c.suivantId))
         .map((c) => {
             const deux = lecon.longueur === 2 && c.finAvecSuivant;
-            return { atomes: deux ? grille.avecSuivant.get(c.id) : grille.seul.get(c.id), minutes: (deux ? c.finAvecSuivant : c.fin) - c.debut, creneaux: lecon.longueur === 2 ? [c.id, c.suivantId] : [c.id] };
+            return { jour: c.jour, debut: c.debut, atomes: deux ? grille.avecSuivant.get(c.id) : grille.seul.get(c.id), minutes: (deux ? c.finAvecSuivant : c.fin) - c.debut, creneaux: lecon.longueur === 2 ? [c.id, c.suivantId] : [c.id] };
         });
 
-const admet = (salle, lecon) =>
+export const admet = (salle, lecon) =>
     (!lecon.typeSalleRequis || salle.type === lecon.typeSalleRequis) && salle.capacite >= lecon.effectif && (lecon.equipementsRequis ?? []).every((e) => (salle.equipements ?? []).includes(e));
 
-const minutesDe = (atomes, duree) => [...atomes].reduce((t, a) => t + duree.get(a), 0);
-const heures = (minutes) => Math.round(minutes / 6) / 10;
+export const minutesDe = (atomes, duree) => [...atomes].reduce((t, a) => t + duree.get(a), 0);
+export const heures = (minutes) => Math.round(minutes / 6) / 10;
 
 /** Demande et offre de séances qui ne peuvent pas se chevaucher ; `pris` : intervalles déjà occupés. */
 const compter = (seances, duree, pris, garder = () => true) => {
@@ -60,17 +60,17 @@ const compter = (seances, duree, pris, garder = () => true) => {
 };
 
 /** Familles de salles demandées (masques), et leurs unions deux à deux quand elles se croisent sans s'inclure. */
-const famillesDe = (seances) => {
+export const famillesDe = (seances) => {
     const demandees = [...new Set(seances.map((s) => s.masque))].filter(Boolean);
     const toutes = new Set(demandees);
     for (const a of demandees) for (const b of demandees) if (a & b && (a | b) !== a && (a | b) !== b) toutes.add(a | b);
     return [...toutes];
 };
 
-const taille = (masque) => masque.toString(2).replaceAll("0", "").length;
+export const taille = (masque) => masque.toString(2).replaceAll("0", "").length;
 
 /** Salles : les plus petites familles dont les séances réservées dépassent les minutes ouvertes. */
-const manquesDeSalles = (seances, salles, prisParSalle, duree) => {
+export const manquesDeSalles = (seances, salles, prisParSalle, duree) => {
     const trouvees = [];
     for (const masque of famillesDe(seances).sort((a, b) => taille(a) - taille(b))) {
         if (trouvees.some((t) => (t.masque & masque) === t.masque)) continue;
@@ -85,14 +85,14 @@ const manquesDeSalles = (seances, salles, prisParSalle, duree) => {
     return trouvees.map((t) => t.avertissement);
 };
 
-const parCle = (lecons, cles) => {
+export const parCle = (lecons, cles) => {
     const groupes = new Map();
     for (const l of lecons) for (const k of cles(l)) groupes.set(k, [...(groupes.get(k) ?? []), l]);
     return groupes;
 };
 
 /** Intervalles déjà pris par les occupations en place, pour chaque enseignant, groupe ou salle. */
-const prisPar = (occupations, cles, grille) => {
+export const prisPar = (occupations, cles, grille) => {
     const pris = new Map();
     for (const o of occupations) {
         const atomes = (o.longueur === 2 ? grille.avecSuivant : grille.seul).get(o.creneau?.id) ?? [];
