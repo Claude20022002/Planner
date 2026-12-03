@@ -17,7 +17,17 @@ def generate(spec, *, seed=None):
     rng = Random(config["seed"])
     problem = resources(config, rng)
     planting = Planting(config, problem, rng)
-    assignments = planting.run()
+    try:
+        assignments = planting.run()
+    except GenerationError:
+        if config["n_campus"] == 1:
+            raise
+        # Les CM occupent ensemble les feuilles d'une promotion et réduisent
+        # la fragmentation des créneaux entre campus à forte tension.
+        rng = Random(config["seed"])
+        problem = resources(config, rng)
+        planting = Planting(config, problem, rng)
+        assignments = planting.run(prefer_cm=True)
     add_noise(problem, assignments, planting.teacher_uses, config, rng)
     rng.shuffle(problem["lecons"])
     rng.shuffle(problem["voeux"])
