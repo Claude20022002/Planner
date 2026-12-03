@@ -153,9 +153,10 @@ Par salle : `tolerance.relative_pct` (entier, 0 à 100) et `tolerance.places` (e
   `s10_overcapacity = 2 × min(excess, a) + 6 × max(0, min(excess, b) - a) + 18 × max(0, excess - b)`, somme sur les leçons ayant une salle
   et `effectif <= limite` (au-delà, h04 seul compte). Convexe, entier, ajouté à `C` tel quel.
   Pentes 2, 6 et 18 **validées** (chef, 3 déc.) ; elles ne sont pas une clé de `poidsDesRegles` tant que le service ne les connaît pas (une clé inconnue est refusée).
-- `o01_avoidable` (compté à part, ni dur ni souple) : leçon non épinglée en dépassement alors qu'une salle de même campus, du type et des équipements demandés, avec `capacite >= effectif`, est libre sur tous ses intervalles.
+- `o01_avoidable` (compté à part, ni dur ni souple) : leçon non épinglée en dépassement alors qu'une salle de même campus, du type et des équipements demandés, avec `capacite >= effectif` **et** `limite >= effectif`, est libre sur tous ses intervalles.
 - Sans `tolerance` ni `hard_cap` : mêmes valeurs qu'en v1.1, au point près.
-- `solution.v1.overcapacity` (facultatif) : `[{lesson_id, slot_id, room_id, excess, excess_pct}]`, une ligne par leçon en dépassement, `excess_pct = 100 × excess / capacite` tronqué. Le vérificateur rend toujours la
+- `solution.v1.overcapacity` (facultatif) : `[{lesson_id, slot_id, room_id, excess, excess_pct}]`, une ligne par leçon en dépassement, `excess_pct = 100 × excess / max(1, capacite)` tronqué.
+  L'ordre des lignes est indifférent ; le rapport les trie par identifiant de leçon. Une capacité nulle se juge comme en v1.1 (h04), jamais par une erreur d'entrée. Le vérificateur rend toujours la
   sienne et pose `overcapacity_mismatch = true` si une liste donnée diffère ; la solution est alors **invalide**.
 - Adaptateur qui ne connaît pas la marge : refus clair, jamais de marge ignorée en silence. Le service Timefold actuel ignore les champs inconnus (constat M5) : il calcule en dur.
 - Relation métamorphique : augmenter `relative_pct`, `places` ou `hard_cap` n'augmente jamais l'**optimum** de C ni ne rend infaisable.
