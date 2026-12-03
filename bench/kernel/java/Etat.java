@@ -5,6 +5,7 @@ final class Etat {
     final Donnees d;
     final int[] creneau, salle, position, occupation;
     final Journee[] journees;
+    final DeltaDeclare declare;
     final long[] score = new long[Score.NOMBRE];
     private final int[] enseignements;
     private final int largeur;
@@ -24,6 +25,7 @@ final class Etat {
         occupation = new int[(d.ressources + d.salles.length) * largeur];
         journees = new Journee[d.ressources * 6];
         enseignements = new int[d.enseignements * 6];
+        declare = new DeltaDeclare(this);
     }
 
     void poser(int l, int c, int s) {
@@ -64,6 +66,7 @@ final class Etat {
         }
         int campus = s < 0 ? -1 : d.salles[s].campus();
         for (int u : lecon.ressources) modifierRessource(l, p, u, campus, sens);
+        if (d.declarations.paquets.length > 0 || d.declarations.plages.length > 0) declare.modifier(l, sens);
     }
 
     private void modifierUnitaire(Donnees.Lecon l, int c, int s, int sens) {
@@ -142,6 +145,14 @@ final class Etat {
 
     long dur() {
         return Score.dur(score);
+    }
+
+    long durConstruction() {
+        return dur() + declare.correctionConstruction;
+    }
+
+    long moyen() {
+        return Score.moyen(score);
     }
 
     long cout() {

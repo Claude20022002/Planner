@@ -88,6 +88,7 @@ final class Donnees {
     final Grille grille;
     final Salle[] salles;
     final Lecon[] lecons;
+    final Declarations declarations;
     final int groupes, ressources, enseignements, campus, limiteGroupe, limiteEnseignant, mots;
     final int[] poids, degre;
     final int[][] trajets;
@@ -147,6 +148,7 @@ final class Donnees {
             maximum += meilleur;
         }
         preferences = maximum;
+        declarations = new Declarations(source, this);
         mots = (lecons.length + 63) >>> 6;
         conflits = new long[lecons.length * mots];
         degre = new int[lecons.length];

@@ -41,23 +41,30 @@ final class Construction {
     }
 
     boolean construire() {
+        execution.restantes = ordre.length;
         for (int l : ordre) {
             Donnees.Lecon lecon = d.lecons[l];
             if (lecon.tailleDomaine() == 0) return false;
             if (lecon.fixe) poser(l, lecon.fixeC, lecon.fixeS);
         }
-        if (etat.dur() != 0) return false;
-        if (chargerDepartValide()) return true;
+        if (etat.durConstruction() != 0) return false;
+        execution.restantes = manquantes.cardinality();
+        if (chargerDepartValide()) {
+            execution.restantes = 0;
+            return true;
+        }
         for (int l : ordre) {
             if (manquantes.get(rang[l])) essayerDepart(l);
         }
         int meilleur = manquantes.cardinality();
+        execution.restantes = meilleur;
         long progres = execution.coups;
         while (!manquantes.isEmpty() && execution.continuer()) {
             int lecon = choisir();
             if (!placerDirect(lecon)) expulser(lecon);
             execution.avancer();
             int reste = manquantes.cardinality();
+            execution.restantes = Math.min(execution.restantes, reste);
             if (reste < meilleur) {
                 meilleur = reste;
                 progres = execution.coups;
@@ -68,7 +75,7 @@ final class Construction {
                 progres = execution.coups;
             }
         }
-        return manquantes.isEmpty();
+        return manquantes.isEmpty() && etat.dur() == 0;
     }
 
     private boolean chargerDepartValide() {
@@ -133,7 +140,7 @@ final class Construction {
     private boolean poserSiDurNul(int l, int c, int s) {
         etat.poser(l, c, s);
         execution.evaluations++;
-        if (etat.dur() == 0) {
+        if (etat.durConstruction() == 0) {
             index.noter(l);
             manquantes.clear(rang[l]);
             return true;

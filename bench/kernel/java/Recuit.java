@@ -17,12 +17,15 @@ final class Recuit {
     }
 
     void ameliorer() {
-        long courant = etat.cout(), age = 0;
+        long courant = etat.cout(), moyen = etat.moyen(), age = 0;
         double refroidissement = Math.pow(0.025, 1.0 / longueurCycle);
         double temperature = initiale;
         while (execution.continuer()) {
             int type = voisinages.proposer();
-            if (type > 0) courant = essayer(type, courant, temperature);
+            if (type > 0) {
+                courant = essayer(type, moyen, courant, temperature);
+                moyen = etat.moyen();
+            }
             execution.avancer();
             age++;
             temperature *= refroidissement;
@@ -30,12 +33,13 @@ final class Recuit {
                 age = 0;
                 reprendreMeilleur();
                 courant = etat.cout();
+                moyen = etat.moyen();
                 temperature = initiale;
             }
         }
     }
 
-    private long essayer(int type, long courant, double temperature) {
+    private long essayer(int type, long moyen, long courant, double temperature) {
         Coup coup = voisinages.coup;
         coup.vider();
         if (type >= 2 && !apparier(coup, type)) {
@@ -45,9 +49,10 @@ final class Recuit {
         coup.poser();
         execution.evaluations++;
         long prochain = etat.cout();
-        if (etat.dur() == 0 && (prochain <= courant
-                || execution.hasard.nextDouble() < Math.exp((courant - prochain) / temperature))) {
-            if (prochain < execution.cout) execution.conserver();
+        long niveau = etat.moyen();
+        if (etat.dur() == 0 && (niveau < moyen || niveau == moyen && (prochain <= courant
+                || execution.hasard.nextDouble() < Math.exp((courant - prochain) / temperature)))) {
+            execution.conserver();
             return prochain;
         }
         coup.vider();

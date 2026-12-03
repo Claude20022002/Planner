@@ -55,7 +55,29 @@ final class Conflits {
         for (int q = 0; q < places.length; q++) {
             if (d.grille.positions[q].jour() == jour) taille = ajouterPosition(l, q, conflits, taille);
         }
-        return salle(s, p, conflits, taille);
+        taille = salle(s, p, conflits, taille);
+        for (int i = 0; i < taille; i++) marques[conflits[i]] = marque;
+        for (Declarations.Membre membre : d.declarations.lecons[l]) {
+            Declarations.Paquet paquet = d.declarations.paquets[membre.paquet()];
+            if (paquet.regle().niveau() != 0) continue;
+            taille = ajouterPaquet(paquet.a(), paquet, jour, conflits, taille);
+            taille = ajouterPaquet(paquet.b(), paquet, jour, conflits, taille);
+        }
+        return taille;
+    }
+
+    private int ajouterPaquet(int[] ids, Declarations.Paquet paquet, int jour, int[] conflits, int taille) {
+        for (int l : ids) {
+            int p = etat.position[l];
+            if (p < 0 || d.lecons[l].fixe || marques[l] == marque) continue;
+            int ecart = Math.abs(d.grille.positions[p].jour() - jour);
+            int type = paquet.regle().type();
+            if (type == Declarations.SIMULTANE || (type == Declarations.REPARTITION ? ecart < paquet.seuil() : ecart == 0)) {
+                marques[l] = marque;
+                conflits[taille++] = l;
+            }
+        }
+        return taille;
     }
 
     int salle(int s, int p, int[] conflits, int taille) {

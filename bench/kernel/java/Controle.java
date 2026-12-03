@@ -57,6 +57,7 @@ final class Controle {
             ArrayList<Integer> liste = ressources[i];
             if (!liste.isEmpty()) pourRessource(liste, i / 6 < d.groupes);
         }
+        if (d.declarations.paquets.length > 0 || d.declarations.plages.length > 0) new ControleDeclare(etat).compter(valeurs);
         return valeurs;
     }
 

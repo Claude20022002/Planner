@@ -68,8 +68,8 @@ public final class Noyau {
     private static void imprimer(Execution execution, double preparation) {
         double temps = execution.temps();
         int[] c = execution.meilleursC, s = execution.meilleuresS;
-        System.out.printf(Locale.ROOT, "RESULT %d %d %.9f %d %.9f%n",
-                execution.coups, execution.evaluations, temps, c == null ? -1 : execution.cout, preparation);
+        System.out.printf(Locale.ROOT, "RESULT %d %d %.9f %d %.9f %d%n",
+                execution.coups, execution.evaluations, temps, c == null ? -1 : execution.cout, preparation, execution.restantes);
         for (Execution.Point p : execution.trajectoire) {
             System.out.printf(Locale.ROOT, "TRACE %.9f %d%n", p.temps(), p.cout());
         }
@@ -80,7 +80,7 @@ public final class Noyau {
             System.out.printf(Locale.ROOT, "%d %d %d%n", l, c[l], s[l]);
         }
         new Controle(etat.d).verifier(etat, execution.coups);
-        if (etat.dur() != 0 || etat.cout() != execution.cout) {
+        if (etat.dur() != 0 || etat.moyen() != execution.moyen || etat.cout() != execution.cout) {
             throw new IllegalStateException("Le meilleur témoin ne correspond pas au score conservé.");
         }
         afficherScore(etat);

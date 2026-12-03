@@ -17,6 +17,10 @@ final class Agenda {
         return index == taille ? -1 : cles[index];
     }
 
+    int taille() {
+        return taille;
+    }
+
     void ajouter(int cle, int index) {
         if (taille == cles.length) cles = Arrays.copyOf(cles, 2 * taille);
         System.arraycopy(cles, index, cles, index + 1, taille - index);
