@@ -6,7 +6,7 @@
 | Branche | `feat/mot-14-marge-deploiement`, depuis `main` `202bc604` |
 | Taille | **M, migration** (0100 proposée, à réserver après le visa ; 0099 est proposée pour le calendrier) |
 | Rédigé par | Claude Code (Opus 5.5), coordinateur, le 2026-12-03 |
-| **Validé** | en attente. **Aucune ligne de code avant.** |
+| **Validé** | par Claude20022002 le 2026-12-03, avec toutes les propositions |
 
 ## 1. Objet et critère de « terminé »
 
@@ -34,14 +34,14 @@ une école sans marge se comporte comme aujourd'hui, au point près ; la CI et l
 
 | N° | Question | Proposition par défaut | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Où régler la marge : écran « Configuration », ou fichier ? | **valeurs du moteur (MP-1), par type de salle**, dans l'écran « Configuration » existant : datées, versionnées ; plus une exception par salle (question 3) | | écran |
-| 2 | Défaut pour « Salle TD » et « Salle de réunion » ? | TD : comme une salle de cours ; réunion : 0 % | | valeurs |
-| 3 | Exception par salle ? | **oui** : deux colonnes facultatives sur `Salle`, `marge_places` et `capacite_max` | | migration |
-| 4 | **Capacité de sécurité** : deux politiques d'universités publiques interdisent tout dépassement (Trinity College § 6.3.2 ; Strathclyde, point 31 : « under no circumstances »). La marge s'applique-t-elle si `capacite_max` n'est pas renseignée ? | **non au départ** : marge à 0 tant que l'école ne l'a pas activée elle-même, en confirmant que la capacité saisie n'est pas la limite de sécurité | | sécurité, produit |
-| 5 | À la saisie à la main, un dépassement dans la marge : permis ou averti ? | **averti**, avec places et pourcentage ; au-delà : bloquant, comme aujourd'hui | | saisie |
-| 6 | Réservations (hors cours) : la marge s'applique-t-elle ? | **non** | | périmètre |
-| 7 | Salle libre plus grande disponible : le déploiement refuse-t-il un dépassement évitable ? | non : la passe finale du moteur s'en charge ; le rapport le signale | | déploiement |
-| 8 | Où voir les dépassements ? | dans le rapport de génération : séance, salle, places de trop, pourcentage | | écran |
+| 1 | Où régler la marge : écran « Configuration », ou fichier ? | **valeurs du moteur (MP-1), par type de salle**, dans l'écran « Configuration » existant : datées, versionnées ; plus une exception par salle (question 3) | **oui** (3 déc.) | écran |
+| 2 | Défaut pour « Salle TD » et « Salle de réunion » ? | TD : comme une salle de cours ; réunion : 0 % | **oui** (3 déc.) | valeurs |
+| 3 | Exception par salle ? | **oui** : deux colonnes facultatives sur `Salle`, `marge_places` et `capacite_max` | **oui** (3 déc.) | migration |
+| 4 | **Capacité de sécurité** : deux politiques d'universités publiques interdisent tout dépassement (Trinity College § 6.3.2 ; Strathclyde, point 31 : « under no circumstances »). La marge s'applique-t-elle si `capacite_max` n'est pas renseignée ? | **non au départ** : marge à 0 tant que l'école ne l'a pas activée elle-même, en confirmant que la capacité saisie n'est pas la limite de sécurité | **oui** (3 déc.) | sécurité, produit |
+| 5 | À la saisie à la main, un dépassement dans la marge : permis ou averti ? | **averti**, avec places et pourcentage ; au-delà : bloquant, comme aujourd'hui | **oui** (3 déc.) | saisie |
+| 6 | Réservations (hors cours) : la marge s'applique-t-elle ? | **non** | **oui** (3 déc.) | périmètre |
+| 7 | Salle libre plus grande disponible : le déploiement refuse-t-il un dépassement évitable ? | non : la passe finale du moteur s'en charge ; le rapport le signale | **oui** (3 déc.) | déploiement |
+| 8 | Où voir les dépassements ? | dans le rapport de génération : séance, salle, places de trop, pourcentage | **oui** (3 déc.) | écran |
 
 ## 4. Solution
 
