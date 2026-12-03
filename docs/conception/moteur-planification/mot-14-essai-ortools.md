@@ -40,19 +40,24 @@ preuve rapide).
 
 | Mesure | Résultat |
 |---|---|
-| Tests Java | 67 verts (60 existants, 7 nouveaux) |
+| Tests Java | 68 verts (60 existants, 8 nouveaux) |
 | Image | 349 → 578 Mo (Alpine → Ubuntu, et bibliothèques natives) ; JAR 148 Mo si l'on garde les quatre autres plateformes, 62 Mo sans |
-| Infaisables | **17 prouvés sur 17** (quatre variantes de S1 à S4, et `comp01` avec capacité dure) : 0,02 s par contrôle immédiat, sinon 0,2 à 3 s de preuve, 9 s au plus avec l'explication |
-| Explication | une seule raison (une famille de salles, ou un enseignant) sur les huit variantes calculées ; deux sur `comp01` ; toutes re-prouvées |
-| Fausses preuves | **0** sur les instances faisables par construction essayées (synthétiques S1 à S6, supérieur privé de 125 à 930 leçons, un et deux campus) |
+| Infaisables | 17 prouvés sur 17 (quatre variantes de S1 à S4, et `comp01` avec capacité dure) |
+| **Par quoi** | **les 17 par des contrôles sans bibliothèque** (`Comptages` et raisons immédiates) : moins de 0,1 s, hors tout premier appel. CP-SAT les prouvait aussi (0,2 à 3 s, 9 s avec l'explication) mais n'en prouve **aucun de plus** |
+| Explication | une seule raison à chaque fois ; pour `comp01` : 64 séances ne vont que dans deux salles, 60 places |
+| Fausses preuves | 0 sur les instances faisables par construction (synthétiques, supérieur privé de 125 à 930 leçons, un et deux campus) qui ont rendu une réponse |
 | Instances faisables | relaxation rarement résolue en 5 s dès 200 leçons : `INDETERMINE`. La limite de temps est dépassée jusqu'à 4 s (présolution) |
-| **Mémoire** | 160 Mio au démarrage, puis **croissance native d'appel en appel** : 440 à 480 Mio après S4, **640 Mio sur S6, et le service s'arrête** (tas à 35 %, deux arènes) |
+| **Mémoire** | 160 Mio au démarrage, puis croissance native d'appel en appel : 440 à 480 Mio après S4, 620 à 640 Mio sur S6, **et le service s'arrête** (tas à 35 %, deux arènes) |
 
-## Conclusion proposée (au chef, pour la phase d'intégration)
+Erreur corrigée en route : la première version disait « minimale » une explication dont un essai avait été coupé par le temps (`comp01`, deux raisons au lieu d'une). Le comptage
+indépendant l'a montré ; `minimal` n'est plus vrai que si chaque retrait a rendu la relaxation possible.
 
-1. **La preuve vaut le coup** : c'est la première réponse au constat M2, en une phrase lisible par une école.
-2. **Jamais dans le processus de Timefold** : un grand problème ferait tomber les calculs en cours. Un conteneur à part, avec sa limite, ou un processus fils par appel.
-3. **Ne la lancer que si le départ échoue** : le noyau (CX-09) trouve un planning valide en 0,1 à 0,5 s quand il existe ; la preuve ne sert qu'aux autres cas.
-4. Les contrôles immédiats et de comptage, sans bibliothèque, règlent une partie des cas : à porter dans Planner avant toute dépendance.
+## Conclusion proposée (au chef)
 
-Limites : variantes fabriquées, un seul tirage par cellule, machine partagée avec un agent ; contraintes déclarées ignorées ; pas de mesure sur le serveur encore.
+1. **Les contrôles de comptage et les raisons immédiates, sans dépendance**, sont le vrai gain sur M2 : à porter dans le service ou dans Planner, avec leurs phrases.
+2. **OR-Tools n'est pas justifié par les cas connus.** Toutes nos variantes infaisables sont des tiroirs trop pleins ; il faut d'abord un corpus d'infaisables que les comptages ne voient pas
+   (conflits croisés, trajets, plafonds). Tant qu'il n'existe pas, garder CP-SAT comme oracle du banc, hors produit.
+3. S'il se justifie un jour : **jamais dans le processus de Timefold** (un grand problème ferait tomber les calculs en cours), et **seulement si le noyau échoue** à trouver un planning valide.
+
+Limites : variantes fabriquées, un seul tirage par cellule, machine partagée avec un agent ; contraintes déclarées ignorées ; les instances situées après l'arrêt du service ont été
+reprises dans un conteneur neuf ; `S6-tight` à deux campus n'a pas de mesure.

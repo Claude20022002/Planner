@@ -118,6 +118,26 @@ class PreuveTest {
     }
 
     @Test
+    void lesComptagesDisentLesTroisCasSansRecherche() {
+        EmploiDuTemps p = probleme(4);
+        p.getVoeux().add(new Voeu(7L, 1L, Voeu.Type.INDISPONIBLE));
+        for (int i = 0; i < 4; i++) {
+            lecon(p, "cours", 7, 100 + i);
+        }
+        assertThat(Comptages.chercher(relaxation(p))).extracting(Raison::nature)
+                .containsExactly(Raison.Nature.ENSEIGNANT, Raison.Nature.INDISPONIBILITES);
+        lecon(p, "cours", 7, 200);
+        assertThat(Comptages.chercher(relaxation(p))).extracting(Raison::nature).containsExactly(Raison.Nature.ENSEIGNANT);
+        EmploiDuTemps q = probleme(2);
+        for (int i = 0; i < 2; i++) {
+            lecon(q, "labo", 10 + i, 100 + i);
+        }
+        assertThat(Comptages.chercher(relaxation(q))).isEmpty();
+        lecon(q, "labo", 12, 102);
+        assertThat(Comptages.chercher(relaxation(q))).extracting(Raison::nature).containsExactly(Raison.Nature.SALLES);
+    }
+
+    @Test
     void leTrajetEntreCampusCompte() {
         EmploiDuTemps p = probleme(2);
         lecon(p, "labo", 7, 100);

@@ -6,9 +6,9 @@ import java.util.List;
 import com.google.ortools.sat.CpSolverStatus;
 
 /**
- * Plus petit ensemble de raisons qui suffit à rendre le problème impossible (QuickXplain de Junker) :
- * en retirer une seule rend la relaxation possible, ou sa preuve trop longue. Chaque essai refait un
- * modèle ; le temps restant borne l'ensemble.
+ * Petit ensemble de raisons qui suffit à rendre le problème impossible (QuickXplain de Junker). Chaque
+ * essai refait un modèle ; le temps restant borne l'ensemble. Un essai coupé par le temps est compté
+ * « possible » : l'ensemble reste prouvé, mais il n'est plus dit minimal.
  */
 final class Explication {
 
@@ -20,6 +20,7 @@ final class Explication {
     private final Relaxation relaxation;
     private final long echeance;
     private int essais;
+    private boolean coupe;
 
     Explication(Relaxation relaxation, long echeance) {
         this.relaxation = relaxation;
@@ -34,6 +35,11 @@ final class Explication {
         } catch (TempsEcoule e) {
             return List.of();
         }
+    }
+
+    /** Vrai si chaque retrait a vraiment rendu la relaxation possible. */
+    boolean minimale() {
+        return !coupe;
     }
 
     int essais() {
@@ -61,7 +67,9 @@ final class Explication {
             throw new TempsEcoule();
         }
         essais++;
-        return relaxation.resoudre(raisons, Math.min(ESSAI_SECONDES, reste)) == CpSolverStatus.INFEASIBLE;
+        CpSolverStatus statut = relaxation.resoudre(raisons, Math.min(ESSAI_SECONDES, reste));
+        coupe |= statut == CpSolverStatus.UNKNOWN;
+        return statut == CpSolverStatus.INFEASIBLE;
     }
 
     private static List<Raison> union(List<Raison> a, List<Raison> b) {

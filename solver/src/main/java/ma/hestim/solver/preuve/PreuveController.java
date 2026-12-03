@@ -56,6 +56,14 @@ public class PreuveController {
             reponse.put("secondes", secondes(debut));
             return reponse;
         }
+        List<Raison> comptees = Comptages.chercher(relaxation);
+        if (!comptees.isEmpty()) {
+            reponse.put("verdict", "INFAISABLE");
+            reponse.put("raisons", comptees.stream().map(Raison::texte).toList());
+            reponse.put("minimal", true);
+            reponse.put("secondes", secondes(debut));
+            return reponse;
+        }
         CpSolverStatus statut = relaxation.resoudre(relaxation.raisons(), PREUVE_SECONDES);
         reponse.put("secondesPreuve", secondes(debut));
         if (statut == CpSolverStatus.INFEASIBLE) {
@@ -63,7 +71,7 @@ public class PreuveController {
             List<Raison> raisons = explication.chercher();
             reponse.put("verdict", "INFAISABLE");
             reponse.put("raisons", raisons.stream().map(Raison::texte).toList());
-            reponse.put("minimal", !raisons.isEmpty());
+            reponse.put("minimal", !raisons.isEmpty() && explication.minimale());
             reponse.put("essais", explication.essais());
         } else {
             reponse.put("verdict", statut == CpSolverStatus.UNKNOWN ? "INDETERMINE" : "PAS_DE_PREUVE");

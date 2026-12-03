@@ -14,12 +14,8 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import com.google.ortools.Loader;
-import com.google.ortools.sat.BoolVar;
-import com.google.ortools.sat.CpModel;
 import com.google.ortools.sat.CpSolver;
 import com.google.ortools.sat.CpSolverStatus;
-import com.google.ortools.sat.LinearExpr;
-import com.google.ortools.sat.Literal;
 
 import ma.hestim.solver.domain.Creneau;
 import ma.hestim.solver.domain.EmploiDuTemps;
@@ -40,19 +36,19 @@ final class Relaxation {
     }
 
     /** Une valeur possible : le créneau, le campus (null sans salle), les intervalles et les minutes occupés. */
-    private record Valeur(Creneau creneau, Long campus, List<Integer> atomes, List<Long> creneaux, int minutes) {
+    record Valeur(Creneau creneau, Long campus, List<Integer> atomes, List<Long> creneaux, int minutes) {
     }
 
     /** Deux leçons d'une ressource ne peuvent pas finir et commencer à ces instants sur deux campus. */
-    private record Trop(int fin, int debut, Long avant, Long apres) {
+    record Trop(int fin, int debut, Long avant, Long apres) {
     }
 
-    private final EmploiDuTemps probleme;
-    private final Map<Lecon, List<Valeur>> valeurs = new LinkedHashMap<>();
-    private final Map<Lecon, Map<Long, Set<Salle>>> sallesParCampus = new HashMap<>();
+    final EmploiDuTemps probleme;
+    final Map<Lecon, List<Valeur>> valeurs = new LinkedHashMap<>();
+    final Map<Lecon, Map<Long, Set<Salle>>> sallesParCampus = new HashMap<>();
     private final Map<Long, Set<Long>> indisponibles = new HashMap<>();
-    private final List<Set<Salle>> familles = new ArrayList<>();
-    private final List<Trop> trajets = new ArrayList<>();
+    final List<Set<Salle>> familles = new ArrayList<>();
+    final List<Trop> trajets = new ArrayList<>();
     private final List<Raison> raisons = new ArrayList<>();
     private final List<String> immediates = new ArrayList<>();
 
@@ -73,6 +69,51 @@ final class Relaxation {
 
     List<Raison> raisons() {
         return raisons;
+    }
+
+    List<Creneau> creneaux() {
+        return probleme.getCreneaux();
+    }
+
+    /** Ce qu'une leçon demande à une ressource : ses minutes, au mieux, et les intervalles où elle peut tomber. */
+    record Demande(int minutes, Set<Integer> atomes) {
+    }
+
+    /** Les demandes faites à une raison ; {@code absences} : sans les créneaux où l'enseignant est indisponible. */
+    List<Demande> demandes(Raison raison, boolean absences) {
+        List<Demande> resultat = new ArrayList<>();
+        valeurs.forEach((l, possibles) -> {
+            if (!concerne(raison, l)) {
+                return;
+            }
+            Set<Integer> atomes = new HashSet<>();
+            int minutes = Integer.MAX_VALUE;
+            for (Valeur v : possibles) {
+                if (absences && !l.isEpinglee() && bloque(raison.cle(), v)) {
+                    continue;
+                }
+                atomes.addAll(v.atomes());
+                minutes = Math.min(minutes, v.minutes());
+            }
+            resultat.add(new Demande(atomes.isEmpty() ? 0 : minutes, atomes));
+        });
+        return resultat;
+    }
+
+    int capacite(Raison raison) {
+        return raison.nature() == Raison.Nature.SALLES ? familles.get((int) raison.cle()).size() : 1;
+    }
+
+    private boolean concerne(Raison raison, Lecon l) {
+        return switch (raison.nature()) {
+            case ENSEIGNANT, INDISPONIBILITES -> l.getEnseignants().contains(raison.cle());
+            case GROUPE -> l.getFeuillesEffectives().contains(raison.cle());
+            case SALLES -> {
+                Map<Long, Set<Salle>> campus = sallesParCampus.get(l);
+                yield campus.values().stream().noneMatch(Set::isEmpty)
+                        && campus.values().stream().allMatch(familles.get((int) raison.cle())::containsAll);
+            }
+        };
     }
 
     private void preparer(Lecon l) {
@@ -111,7 +152,7 @@ final class Relaxation {
         return l.getEnseignants().stream().anyMatch(e -> bloque(e, v));
     }
 
-    private boolean bloque(Long enseignant, Valeur v) {
+    boolean bloque(Long enseignant, Valeur v) {
         Set<Long> non = indisponibles.get(enseignant);
         return non != null && v.creneaux().stream().anyMatch(non::contains);
     }
@@ -189,116 +230,9 @@ final class Relaxation {
 
     /** Résout avec les seuls groupes de contraintes donnés. */
     CpSolverStatus resoudre(Collection<Raison> actives, double secondes) {
-        Modele m = new Modele(new HashSet<>(actives));
+        Modele m = new Modele(this, new HashSet<>(actives));
         CpSolver solveur = new CpSolver();
         solveur.getParameters().setNumWorkers(1).setMaxTimeInSeconds(Math.max(0.05, secondes));
         return solveur.solve(m.modele);
-    }
-
-    /** Construction d'un modèle CP-SAT pour un ensemble de raisons actives. */
-    private final class Modele {
-
-        final CpModel modele = new CpModel();
-        private final Set<Raison> actives;
-        private final Set<Long> enseignants = new HashSet<>();
-        private final Set<Long> groupes = new HashSet<>();
-        private final Set<Long> absences = new HashSet<>();
-        private final Map<Ressource, Map<Integer, List<Literal>>> occupation = new LinkedHashMap<>();
-        private final Map<Ressource, Map<Integer, List<BoolVar>>> duJour = new LinkedHashMap<>();
-        private final Map<Ressource, Map<Integer, List<Long>>> minutesDuJour = new HashMap<>();
-        private final Map<Set<Salle>, Map<Integer, List<BoolVar>>> parFamille = new LinkedHashMap<>();
-        private final Map<Ressource, Map<String, List<Literal>>> bornes = new HashMap<>();
-
-        Modele(Set<Raison> actives) {
-            this.actives = actives;
-            for (Raison r : actives) {
-                switch (r.nature()) {
-                    case ENSEIGNANT -> enseignants.add(r.cle());
-                    case GROUPE -> groupes.add(r.cle());
-                    case INDISPONIBILITES -> absences.add(r.cle());
-                    default -> { }
-                }
-            }
-            valeurs.forEach(this::variables);
-            occupation.values().forEach(m -> m.values().forEach(x -> modele.addAtMostOne(x)));
-            plafonds();
-            salles();
-            trajets();
-        }
-
-        private boolean active(Ressource r) {
-            return (r.getNature() == Ressource.Nature.GROUPE ? groupes : enseignants).contains(r.getId());
-        }
-
-        private void variables(Lecon l, List<Valeur> possibles) {
-            List<Literal> choix = new ArrayList<>();
-            List<Ressource> ressources = l.getRessources().stream().filter(this::active).toList();
-            for (Valeur v : possibles) {
-                if (!l.isEpinglee() && l.getEnseignants().stream().anyMatch(e -> absences.contains(e) && bloque(e, v))) {
-                    continue;
-                }
-                BoolVar x = modele.newBoolVar("");
-                choix.add(x);
-                int jour = v.creneau().getJour();
-                for (Ressource r : ressources) {
-                    v.atomes().forEach(a -> occupation.computeIfAbsent(r, k -> new LinkedHashMap<>()).computeIfAbsent(a, k -> new ArrayList<>()).add(x));
-                    duJour.computeIfAbsent(r, k -> new LinkedHashMap<>()).computeIfAbsent(jour, k -> new ArrayList<>()).add(x);
-                    minutesDuJour.computeIfAbsent(r, k -> new HashMap<>()).computeIfAbsent(jour, k -> new ArrayList<>()).add((long) v.minutes());
-                    if (v.campus() != null && !trajets.isEmpty()) {
-                        int debut = jour * 1440 + v.creneau().getDebut();
-                        Map<String, List<Literal>> b = bornes.computeIfAbsent(r, k -> new HashMap<>());
-                        b.computeIfAbsent("d" + debut + "/" + v.campus(), k -> new ArrayList<>()).add(x);
-                        b.computeIfAbsent("f" + (debut + v.minutes()) + "/" + v.campus(), k -> new ArrayList<>()).add(x);
-                    }
-                }
-                Set<Salle> famille = sallesParCampus.get(l).get(v.campus());
-                if (!famille.isEmpty()) {
-                    v.atomes().forEach(a -> parFamille.computeIfAbsent(famille, k -> new LinkedHashMap<>()).computeIfAbsent(a, k -> new ArrayList<>()).add(x));
-                }
-            }
-            modele.addExactlyOne(choix);
-        }
-
-        private void plafonds() {
-            duJour.forEach((r, jours) -> jours.forEach((jour, x) -> {
-                long plafond = r.getNature() == Ressource.Nature.GROUPE ? probleme.getParametres().getMaxMinutesJourGroupe()
-                        : probleme.getParametres().getMaxMinutesJourEnseignant();
-                long[] poids = minutesDuJour.get(r).get(jour).stream().mapToLong(Long::longValue).toArray();
-                modele.addLessOrEqual(LinearExpr.weightedSum(x.toArray(new BoolVar[0]), poids), plafond);
-            }));
-        }
-
-        private void salles() {
-            Set<Integer> atomes = new TreeSet<>();
-            parFamille.values().forEach(m -> atomes.addAll(m.keySet()));
-            for (Raison r : actives) {
-                if (r.nature() != Raison.Nature.SALLES) {
-                    continue;
-                }
-                Set<Salle> union = familles.get((int) r.cle());
-                List<Map<Integer, List<BoolVar>>> dedans = parFamille.entrySet().stream().filter(e -> union.containsAll(e.getKey())).map(Map.Entry::getValue).toList();
-                for (Integer a : atomes) {
-                    List<BoolVar> x = new ArrayList<>();
-                    dedans.forEach(m -> x.addAll(m.getOrDefault(a, List.of())));
-                    if (x.size() > union.size()) {
-                        modele.addLessOrEqual(LinearExpr.sum(x.toArray(new BoolVar[0])), union.size());
-                    }
-                }
-            }
-        }
-
-        private void trajets() {
-            bornes.forEach((r, b) -> {
-                for (Trop t : trajets) {
-                    List<Literal> avant = b.get("f" + t.fin() + "/" + t.avant());
-                    List<Literal> apres = b.get("d" + t.debut() + "/" + t.apres());
-                    if (avant != null && apres != null) {
-                        List<Literal> x = new ArrayList<>(avant);
-                        x.addAll(apres);
-                        modele.addAtMostOne(x);
-                    }
-                }
-            });
-        }
     }
 }
