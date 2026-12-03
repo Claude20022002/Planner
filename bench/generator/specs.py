@@ -17,7 +17,8 @@ WEIGHTS = (
     "Salle à la taille du groupe",
     "Même salle pour deux cours qui se suivent",
 )
-VARIANTS = ("pigeonhole", "teacher_blocked", "room_capacity", "no_room")
+HARD_VARIANTS = ("clique", "half_day", "travel", "daily_cap", "windows")
+VARIANTS = ("pigeonhole", "teacher_blocked", "room_capacity", "no_room") + HARD_VARIANTS
 
 
 class GenerationError(ValueError):
