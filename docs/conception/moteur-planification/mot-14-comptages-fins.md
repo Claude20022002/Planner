@@ -4,7 +4,7 @@
 |---|---|
 | Branche | `feat/mot-14-comptages-fins`, posée sur `feat/mot-14-comptages` (à fusionner après elle) |
 | Décision | chef, 3 déc. 2026 : extension à part ; avertir sans bloquer |
-| Validé | taille S, ni migration ni sécurité ni blocage : *(coordinateur)*, 3 déc. ; **phrases du § 3 au visa du chef** |
+| Validé | taille S, ni migration ni sécurité ni blocage : *(coordinateur)*, 3 déc. ; **phrases du § 3 visées** (chef, 3 déc.) |
 
 ## 1. Pourquoi
 
@@ -23,7 +23,7 @@ Nouveau fichier pur `generation/timefold/comptagesFins.js`, appelé après `comp
 
 Trajets et cliques : **non vus** (il faut raisonner sur les enchaînements, ou sur plusieurs ressources).
 
-## 3. Phrases (visa du chef)
+## 3. Phrases (visées par le chef, 3 déc.)
 
 - « Salles ({1} salle de type « amphi ») : {5} séances ne vont que là, {7,5} h par semaine pour {6} h **aux heures où leurs enseignants sont libres**. Ajoutez une salle ou ouvrez des créneaux aux enseignants. »
 - « Groupe {TD A} : {9} séances, {9} h par semaine pour {8} h **possibles, plafond de la journée et disponibilités des enseignants compris**. Étalez la semaine type ou ouvrez des créneaux. »
