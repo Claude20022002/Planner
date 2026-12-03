@@ -28,21 +28,6 @@ WEIGHT = {"s01_one_campus": 10, "s02_distinct_days": 20, "s03_cm_first": 5, "s04
           "s07_remote_room": 5, "s08_room_size": 1, "s09_room_change": 2}
 
 
-def normalize_ids(problem: dict) -> None:
-    """Défauts connus de CX-01 au 2 déc. (à retirer après correction) : identifiants textuels, groupes sans hiérarchie."""
-    teaching = {}
-    leaves = {}
-    for lesson in problem["lecons"]:
-        lesson["enseignementId"] = teaching.setdefault(lesson["enseignementId"], len(teaching) + 1)
-        for group in lesson["groupesDirects"]:
-            leaves[group] = set(lesson["feuilles"])
-        for leaf in lesson["feuilles"]:
-            leaves.setdefault(leaf, {leaf})
-    for lesson in problem["lecons"]:
-        own = [leaves[g] for g in lesson["groupesDirects"]]
-        lesson["groupes"] = sorted(g for g, mine in leaves.items() if any(mine <= o or o <= mine for o in own))
-
-
 def corrupt(problem: dict, rng: random.Random) -> None:
     """Sort l'instance des cas faciles : équipements, distanciel, second campus, régime, co-enseignants, indisponibilités."""
     for index, room in enumerate(problem["salles"]):
@@ -105,7 +90,6 @@ def main() -> int:
         for case in range(count):
             rng = random.Random(case)
             instance = generate(f"{rng.choice(['S1', 'S2'])}-{rng.choice(['easy', 'medium', 'tight'])}", seed=case + 1)
-            normalize_ids(instance["problem"])
             planted = case % 5 == 0
             if planted:
                 assign = {a["lesson_id"]: (a["slot_id"], a["room_id"]) for a in instance["planted"]["assignments"]}

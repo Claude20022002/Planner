@@ -14,7 +14,7 @@ import sys
 
 from bench.adapters.timefold.service import SolverService
 from bench.generator import generate
-from bench.runner.confront import corrupt, normalize_ids
+from bench.runner.confront import corrupt
 
 
 def native(service, problem, seconds=5):
@@ -27,7 +27,6 @@ def part_one(service) -> dict:
     for seed in range(1, 21):
         rng = random.Random(seed)
         problem = generate("S1-tight", seed=seed)["problem"]
-        normalize_ids(problem)
         corrupt(problem, rng)
         for lesson in problem["lecons"]:
             lesson.update(epinglee=True, creneau={"id": rng.choice(problem["creneaux"])["id"]}, salle={"id": rng.choice(problem["salles"])["id"]})
@@ -50,7 +49,6 @@ def part_two(service) -> dict:
     for seed in range(1, 13):
         rng = random.Random(seed)
         problem = generate("S2-tight", seed=seed)["problem"]
-        normalize_ids(problem)
         corrupt(problem, rng)
         for lesson in problem["lecons"]:
             lesson["distanciel"] = False

@@ -35,14 +35,16 @@ def _docker(*args: str, check: bool = True) -> str:
     return done.stdout.strip()
 
 
-def image_digest() -> str:
-    return _docker("image", "inspect", IMAGE, "--format", "{{.Id}}")
+def image_digest(image: str | None = None) -> str:
+    return _docker("image", "inspect", image or IMAGE, "--format", "{{.Id}}")
 
 
 class SolverService:
     """Gestionnaire de contexte : `with SolverService() as s: s.solve(...)`."""
 
-    def __init__(self, limits: str = "vps", java_opts: str | None = None, env: dict | None = None, mounts: list | None = None):
+    def __init__(self, limits: str = "vps", java_opts: str | None = None, env: dict | None = None, mounts: list | None = None,
+                 image: str | None = None):
+        self.image = image or IMAGE
         self.limits, self.java_opts, self.env, self.mounts = limits, java_opts, env or {}, mounts or []
         self.token = secrets.token_hex(24)
         self.name = f"planner_bench_{secrets.token_hex(4)}"
@@ -59,7 +61,7 @@ class SolverService:
             args += ["-v", mount]
 
         started = time.perf_counter()
-        done = subprocess.run(["docker", *args, IMAGE], capture_output=True, text=True, env={**os.environ, "SOLVER_TOKEN": self.token})
+        done = subprocess.run(["docker", *args, self.image], capture_output=True, text=True, env={**os.environ, "SOLVER_TOKEN": self.token})
         if done.returncode:
             raise RuntimeError(done.stderr.strip()[:300])
         port = _docker("port", self.name, "8080").splitlines()[0].rsplit(":", 1)[1]

@@ -12,7 +12,6 @@ import sys
 from bench.adapters.timefold import service as svc
 from bench.generator import generate
 from bench.generator.specs import normalize
-from bench.runner.confront import normalize_ids
 
 GRID = [("S1-tight", 1, None), ("S1-tight", 2, None), ("S2-tight", 1, None), ("S2-tight", 2, None), ("S3-tight", 1, None), ("S3-tight", 2, None),
         ("S1-tight", 1, "room_capacity"), ("S1-tight", 2, "room_capacity"), ("S1-tight", 2, "pigeonhole"), ("S1-tight", 1, "pigeonhole")]
@@ -33,7 +32,6 @@ def main() -> int:
                     issues["generation"] += 1
                     errors[str(error)[:80]] += 1
                     continue
-                normalize_ids(problem)
                 state = service.solve(problem, 12)["state"]
                 issues[state["statut"]] += 1
                 scores.append(state.get("score"))
