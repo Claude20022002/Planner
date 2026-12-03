@@ -39,7 +39,7 @@ Campagne `starts` (serveur, code `e05a2e5d`, profil `core`, 60 s, un fil ; noyau
 | **Noyau seul** | **43 / 43** | **1,00** | **1,06** | **27 / 27** |
 
 Noyau contre Timefold seul : mieux 43 fois sur 43 (échecs comptés ; Wilcoxon p = 5 × 10⁻⁹) ; contre noyau puis Timefold : 37 mieux, 1 égal, 5 moins bien. Les règles d'attente et les deux départs en parallèle (31 / 43)
-n'apportent rien. Bruit à l'identique (29 répétitions sur 32) : Timefold 0,3 à 4,6 %, noyau (graines différentes) 4,6 à 16 % : **l'écart entre noyau et noyau puis Timefold est du même ordre que ce bruit**, l'écart avec Timefold seul non.
+n'apportent rien. Bruit (complété à 208 calculs, `starts-design-noise.serveur-1.jsonl` ; cinq répétitions par cas) : Timefold 0,3 à 4,6 % (aucune réussite sur 5 pour `comp05` et `private-800-tight`), noyau (graines différentes, 5 sur 5 partout) 4,6 à 16,1 % : **l'écart entre noyau et noyau puis Timefold est du même ordre que ce bruit**, l'écart avec Timefold seul non.
 
 **Règle : le noyau seul.** Repli : s'il ne rend rien, comptages (preuve) ; Timefold seulement pour ce que le noyau refuserait.
 

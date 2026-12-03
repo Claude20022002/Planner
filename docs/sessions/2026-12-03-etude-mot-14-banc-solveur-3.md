@@ -10,7 +10,7 @@
 
 | Objet | État |
 |---|---|
-| Campagne `starts` | serveur, lancée à 6 h 33, 205 calculs sur 340 à 10 h 16. `design` complet et analysé ; `noise` 29 sur 32 ; `confirm` en cours (fin vers 13 h), **jamais lu** |
+| Campagne `starts` | serveur, lancée à 6 h 33, 205 calculs sur 340 à 10 h 16. `design` complet et analysé ; `noise` complet et analysé, commités (`starts-design-noise.serveur-1.jsonl`) ; `confirm` en cours (fin vers 13 h), **jamais lu** |
 | Règle de choix | **noyau seul**, écrite et commitée (`767e5db1`, `docs/REFERENCE_SOLVERS_STUDY.md` § 1 ter) avec ses quatre critères d'échec |
 | Codex | libre. CX-08 à CX-12 vérifiées et fusionnées dans le banc |
 | Marge de capacité | banc, noyau (fusionnés), Timefold (`etude/mot-14-marge-timefold`, sans fusion, image locale `planner-solver:mot-14-marge`) ; trois écritures d'accord ; aperçu 11 → 16 sur 27 (avant l'ajustement des amphis) |
@@ -33,7 +33,7 @@ moteurs d'abord, **déploiement et saisie par un plan à part** ; calendrier : d
 
 ## Reste à faire, dans l'ordre
 
-1. Fin de `starts` : analyser `noise` complet, puis **seulement alors** `confirm` contre les critères du § 1 ter ; rapatrier et commiter `starts.serveur-1.jsonl`.
+1. Fin de `starts` (`noise` est fait) : `confirm` contre les critères du § 1 ter ; rapatrier et commiter `starts.serveur-1.jsonl`.
 2. **Plan de conception du calendrier du supérieur** (L, migration ; `docs/conception/moteur-planification/`, branche à part) : questions numérotées, modèle des semaines actives et des segments, volume → nombre de séances, dates par groupe et par
    cours et groupe, saisie, déploiement, comptages par segment, coût mesuré sur le noyau, étapes. **Aucun code avant « validé ».**
 3. Mesure avant/après de la marge et de CX-10 sur le serveur (étalonnage, descente), machine libre ; puis plan du déploiement et de la saisie de la marge (huit contrôles au moins, migration, numéro à demander).
@@ -62,7 +62,7 @@ docs/PARAMETER_CATALOG.md (§ D et E), bench/BENCHMARK_CONTRACT.md v1.2, bench/t
 dans ..\travaux-planner\coordination-2026-12-02. Priorité du chef : LE SOLVEUR, supérieur privé d'abord.
 Le chef t'autorise à lancer les commandes du serveur partagé (ssh depuis PowerShell, voir ta mémoire ; jamais de sudo, ne jamais toucher n8n,
 aucune adresse dans le dépôt) ; attendre par boucles courtes, la liaison se coupe.
-D'abord : 1) campagne starts (~/planner-bench/etat/starts.log ; resultats-starts.tar.gz à la fin) : noise complet, puis SEULEMENT alors confirm,
+D'abord : 1) campagne starts (~/planner-bench/etat/starts.log ; resultats-starts.tar.gz à la fin) : noise est fait ; lire confirm une fois la campagne finie,
 contre les quatre critères d'échec écrits au § 1 ter ; commiter les résultats, voisins inchangés ; 2) demander au chef la suite de son message
 sur le calendrier, puis écrire le PLAN DE CONCEPTION du calendrier du supérieur (heures par cours, début et fin, dates par groupe et par cours et
 groupe, la seconde l'emportant) : questions numérotées avec proposition, aucune ligne de code avant « validé » ; 3) marge et CX-10 mesurées
