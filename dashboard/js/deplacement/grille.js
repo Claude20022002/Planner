@@ -1,7 +1,7 @@
 /**
  * Rendu de la grille hebdomadaire et des pastilles de séance.
  */
-import { JOURS, CRENEAUX, libelleCase } from './donnees.js';
+import { JOURS, CRENEAUX, libelleCase, LIBELLES_ETAT } from './donnees.js';
 
 /**
  * @param {HTMLElement} racine
@@ -46,9 +46,14 @@ export function rendreGrille(racine, etat, cbs) {
       td.dataset.creneau = c.id;
       td.setAttribute('role', 'gridcell');
 
-      const seance = seances.find((s) => s.jour === j.id && s.creneau === c.id);
-      if (seance) {
-        td.appendChild(rendrePastille(seance, selectionId, cbs));
+      const dansCase = seances.filter((s) => s.jour === j.id && s.creneau === c.id);
+      if (dansCase.length) {
+        const pile = document.createElement('div');
+        pile.className = 'case-pile';
+        for (const seance of dansCase) {
+          pile.appendChild(rendrePastille(seance, selectionId, cbs));
+        }
+        td.appendChild(pile);
       } else {
         td.setAttribute('aria-label', `${libelleCase(j.id, c.id)} · vide`);
       }
@@ -70,6 +75,15 @@ export function peindreCases(racine, seance, seances, evaluer) {
     td.classList.add(`case-${peinte.couleur}`);
     td.dataset.regle = peinte.regle;
     td.title = peinte.regle;
+    let badge = td.querySelector('.case-etat');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'case-etat';
+      badge.setAttribute('aria-hidden', 'true');
+      td.prepend(badge);
+    }
+    badge.textContent = LIBELLES_ETAT[peinte.couleur] || peinte.couleur;
+    badge.dataset.etat = peinte.couleur;
   }
   const pastille = racine.querySelector(`.seance[data-id="${seance.id}"]`);
   pastille?.classList.add('seance-glisse');
@@ -81,6 +95,7 @@ export function effacerPeinture(racine) {
     td.classList.remove('case-vert', 'case-orange', 'case-rouge', 'case-neutre', 'case-cible');
     td.removeAttribute('title');
     delete td.dataset.regle;
+    td.querySelector('.case-etat')?.remove();
   }
   racine.querySelectorAll('.seance-glisse').forEach((el) => el.classList.remove('seance-glisse'));
 }
@@ -153,28 +168,26 @@ function rendrePastille(seance, selectionId, cbs) {
   return btn;
 }
 
-/** Liste clavier des cases pour « Déplacer vers… ». */
+/** Liste clavier des cases pour « Déplacer vers… » (boutons, sans listbox/option). */
 export function rendreListeCibles(conteneur, seance, seances, evaluer, onChoisir) {
-  const ul = document.createElement('ul');
-  ul.className = 'liste-cibles';
-  ul.setAttribute('role', 'listbox');
-  ul.setAttribute('aria-label', 'Choisir une case');
+  const groupe = document.createElement('div');
+  groupe.className = 'liste-cibles';
+  groupe.setAttribute('role', 'group');
+  groupe.setAttribute('aria-label', 'Choisir une case');
 
   for (const j of JOURS) {
     for (const c of CRENEAUX) {
       const ev = evaluer(seance, j.id, c.id, seances);
       if (ev.couleur === 'neutre') continue;
-      const li = document.createElement('li');
-      li.setAttribute('role', 'option');
       const b = document.createElement('button');
       b.type = 'button';
       b.className = `cible cible-${ev.couleur}`;
-      b.textContent = `${libelleCase(j.id, c.id)} — ${ev.couleur}`;
+      const mot = LIBELLES_ETAT[ev.couleur] || ev.couleur;
+      b.textContent = `${libelleCase(j.id, c.id)} — ${mot}`;
       b.title = ev.regle;
       b.addEventListener('click', () => onChoisir(j.id, c.id));
-      li.appendChild(b);
-      ul.appendChild(li);
+      groupe.appendChild(b);
     }
   }
-  conteneur.replaceChildren(ul);
+  conteneur.replaceChildren(groupe);
 }

@@ -66,6 +66,11 @@ for (const s of scenarios) {
   await page.goto(base, { waitUntil: 'networkidle' });
   await page.evaluate((theme) => {
     document.documentElement.setAttribute('data-theme', theme);
+    const btn = document.getElementById('btn-theme');
+    if (btn) {
+      btn.textContent = theme === 'sombre' ? 'Clair' : 'Sombre';
+      btn.setAttribute('aria-pressed', theme === 'sombre' ? 'true' : 'false');
+    }
   }, s.theme);
   // Scénario visible : sélection + panneau propositions (dépôt orange/rouge simulé via UI)
   await page.click('.seance:not(.seance-epinglee)');

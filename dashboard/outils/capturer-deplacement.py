@@ -71,7 +71,14 @@ def main() -> None:
             page = browser.new_page(viewport={"width": w, "height": h})
             page.goto(base, wait_until="networkidle")
             page.evaluate(
-                "(t) => document.documentElement.setAttribute('data-theme', t)",
+                """(t) => {
+                  document.documentElement.setAttribute('data-theme', t);
+                  const btn = document.getElementById('btn-theme');
+                  if (btn) {
+                    btn.textContent = t === 'sombre' ? 'Clair' : 'Sombre';
+                    btn.setAttribute('aria-pressed', t === 'sombre' ? 'true' : 'false');
+                  }
+                }""",
                 theme,
             )
             peindre_glisse(page)

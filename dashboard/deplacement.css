@@ -46,28 +46,45 @@
   width: 3.5rem; background: var(--fond); font-variant-numeric: tabular-nums;
   text-align: right; padding-right: 0.4rem; color: var(--texte-second);
 }
-.case { min-height: 3.4rem; background: var(--surface); transition: background var(--duree) var(--courbe); }
+.case {
+  min-height: 3.4rem; background: var(--surface);
+  transition: background var(--duree) var(--courbe);
+  overflow: hidden; position: relative;
+}
+.case-pile { display: grid; gap: 0.2rem; min-width: 0; }
+.case-etat {
+  display: block; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.03em;
+  text-transform: uppercase; line-height: 1.2; margin-bottom: 0.15rem;
+}
 .case-vert { background: var(--statut-confirme-fond); outline: 2px solid var(--statut-confirme); outline-offset: -2px; }
 .case-orange { background: var(--statut-reporte-fond); outline: 2px solid var(--statut-reporte); outline-offset: -2px; }
 .case-rouge { background: var(--statut-annule-fond); outline: 2px solid var(--statut-annule); outline-offset: -2px; }
 .case-neutre { background: var(--fond); }
+.case-vert .case-etat { color: var(--statut-confirme); }
+.case-orange .case-etat { color: var(--statut-reporte); }
+.case-rouge .case-etat { color: var(--statut-annule); }
+.case-neutre .case-etat { color: var(--texte-second); }
 .case-cible { box-shadow: inset 0 0 0 3px var(--focus); }
 
 .seance {
-  display: grid; gap: 0.1rem; width: 100%; text-align: left;
+  display: grid; gap: 0.1rem; width: 100%; max-width: 100%; text-align: left;
   font: inherit; font-size: 0.75rem; line-height: 1.25;
   border: 2px solid var(--bleu); border-radius: var(--rayon-commande);
   background: var(--blanc); color: var(--encre); padding: 0.3rem 0.35rem;
-  cursor: grab; min-height: 3rem;
+  cursor: grab; min-height: 3rem; min-width: 0; overflow: hidden;
 }
 [data-theme="sombre"] .seance { background: var(--surface-sombre); color: var(--texte-sombre); }
 .seance:active { cursor: grabbing; }
+.seance-titre, .seance-meta {
+  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+}
 .seance-titre { font-weight: 700; }
 .seance-meta { color: var(--texte-second); }
 .seance-pin {
-  display: inline-block; margin-top: 0.15rem; padding: 0 0.35rem;
+  display: inline-block; max-width: 100%; margin-top: 0.15rem; padding: 0 0.35rem;
   border-radius: 2px; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.04em;
   text-transform: uppercase; background: var(--bleu-pale); color: var(--bleu-nuit);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .seance-epinglee { cursor: not-allowed; border-style: dashed; opacity: 0.92; }
 .seance-selection { border-color: var(--focus); box-shadow: 0 0 0 2px rgb(42 103 159 / 25%); }
@@ -115,7 +132,11 @@
 .cible-rouge { border-color: var(--statut-annule); background: var(--statut-annule-fond); }
 
 @media (max-width: 420px) {
-  .grille-semaine { min-width: 100%; font-size: 0.7rem; }
-  .seance { font-size: 0.65rem; min-height: 2.6rem; padding: 0.2rem; }
-  .grille-semaine tbody th { width: 2.4rem; }
+  .grille-semaine { min-width: 0; width: 100%; font-size: 0.65rem; table-layout: fixed; }
+  .grille-semaine th, .grille-semaine td { padding: 0.15rem; }
+  .seance { font-size: 0.6rem; min-height: 2.4rem; padding: 0.15rem; }
+  .seance-meta { font-size: 0.55rem; }
+  .seance-pin { font-size: 0.5rem; letter-spacing: 0; padding: 0 0.2rem; }
+  .case-etat { font-size: 0.5rem; }
+  .grille-semaine tbody th { width: 2.1rem; font-size: 0.6rem; }
 }

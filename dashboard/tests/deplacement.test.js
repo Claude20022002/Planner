@@ -8,9 +8,13 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   SEANCES_INITIALES,
+  JOURS,
+  CRENEAUX,
   clonerSeances,
   evaluerCase,
   proposerReparations,
+  aCaseDouble,
+  simulerMouvements,
 } from '../js/deplacement/donnees.js';
 
 const racine = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -50,6 +54,38 @@ describe('CU-03 évaluation des cases', () => {
     assert.equal(props.length, 3);
     assert.deepEqual(props.map((p) => p.seancesDeplacees), [1, 2, 3]);
     assert.ok(props.every((p) => /fictif/i.test(p.gain) && /fictif/i.test(p.cout)));
+  });
+
+  it('aucune proposition applicable ne crée une case double', () => {
+    for (const seance of SEANCES_INITIALES) {
+      if (seance.epinglee) continue;
+      for (const j of JOURS) {
+        for (const c of CRENEAUX) {
+          const ev = evaluerCase(seance, j.id, c.id, SEANCES_INITIALES);
+          if (ev.couleur === 'neutre') continue;
+          const props = proposerReparations(seance, j.id, c.id, ev, SEANCES_INITIALES);
+          for (const p of props) {
+            if (!p.applicable) continue;
+            const apres = simulerMouvements(SEANCES_INITIALES, p.mouvements);
+            assert.equal(
+              aCaseDouble(apres),
+              false,
+              `${seance.id} → ${j.id}/${c.id} · ${p.id}`,
+            );
+          }
+        }
+      }
+    }
+  });
+
+  it('Réparer · 1 séance sur case occupée n’est pas applicable', () => {
+    const s = SEANCES_INITIALES.find((x) => x.id === 's1');
+    const ev = evaluerCase(s, 'mar', 'c14', SEANCES_INITIALES); // s4 Physique
+    assert.equal(ev.couleur, 'orange');
+    const props = proposerReparations(s, 'mar', 'c14', ev, SEANCES_INITIALES);
+    const p1 = props.find((p) => p.id === 'p1');
+    assert.equal(p1.applicable, false);
+    assert.match(p1.detail, /Impossible|double/i);
   });
 
   it('clonerSeances isole les mutations', () => {

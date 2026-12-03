@@ -61,6 +61,14 @@ export const SEANCES_INITIALES = [
   },
 ];
 
+/** Libellés d’état visibles (pas la couleur seule). */
+export const LIBELLES_ETAT = {
+  vert: 'Libre',
+  orange: 'Souple',
+  rouge: 'Dure',
+  neutre: 'Ici',
+};
+
 /**
  * Évalue une case cible pour une séance en mouvement.
  * vert = libre · orange = conflit souple · rouge = conflit dur.
@@ -126,69 +134,108 @@ export function evaluerCase(seance, jour, creneau, seances) {
   return { couleur: 'vert', regle: 'Aucun conflit détecté (données fictives).' };
 }
 
+/** True si deux séances ou plus partagent une case. */
+export function aCaseDouble(seances) {
+  const vus = new Set();
+  for (const s of seances) {
+    const cle = `${s.jour}|${s.creneau}`;
+    if (vus.has(cle)) return true;
+    vus.add(cle);
+  }
+  return false;
+}
+
+/** Applique des mouvements sur une copie. */
+export function simulerMouvements(seances, mouvements) {
+  const clone = clonerSeances(seances);
+  for (const m of mouvements) {
+    const s = clone.find((x) => x.id === m.id);
+    if (s) {
+      s.jour = m.jour;
+      s.creneau = m.creneau;
+    }
+  }
+  return clone;
+}
+
 /**
  * Trois propositions de réparation (1, 2 ou 3 séances déplacées).
  * Gain / coût fictifs, étiquetés comme tels.
+ * Une proposition applicable ne laisse jamais deux séances dans une case.
  */
 export function proposerReparations(seance, jour, creneau, evaluation, seances) {
-  const base = evaluerCase(seance, jour, creneau, seances);
+  const base = evaluation || evaluerCase(seance, jour, creneau, seances);
   const conflit = base.conflitId
     ? seances.find((s) => s.id === base.conflitId)
     : null;
 
+  const mvtSeul = [{ id: seance.id, jour, creneau }];
+  const seulOk = !aCaseDouble(simulerMouvements(seances, mvtSeul));
   const p1 = {
     id: 'p1',
     seancesDeplacees: 1,
     titre: 'Réparer · 1 séance',
-    detail: conflit
-      ? `Déplacer seulement « ${seance.titre} » ici ; « ${conflit.titre} » reste (refus si rouge).`
-      : `Placer « ${seance.titre} » sur ${libelleCase(jour, creneau)}.`,
+    detail: seulOk
+      ? `Placer « ${seance.titre} » sur ${libelleCase(jour, creneau)}.`
+      : conflit
+        ? `Impossible sans déplacer aussi « ${conflit.titre} » (la case resterait double).`
+        : `Impossible : la case ${libelleCase(jour, creneau)} resterait double.`,
     gain: 'Gain fictif · +12 (souple)',
     cout: 'Coût fictif · 1 changement',
-    applicable: base.couleur !== 'rouge' || !conflit,
-    mouvements: [{ id: seance.id, jour, creneau }],
+    applicable: seulOk && base.couleur !== 'rouge',
+    mouvements: mvtSeul,
   };
 
-  const libre = trouverCaseLibre(conflit || seance, seances, seance.id);
+  const libre = conflit && !conflit.epinglee
+    ? trouverCaseLibre(conflit, seances, seance.id)
+    : null;
+  const mvt2 = conflit && libre
+    ? [
+      { id: seance.id, jour, creneau },
+      { id: conflit.id, jour: libre.jour, creneau: libre.creneau },
+    ]
+    : [];
+  const deuxOk = mvt2.length === 2 && !aCaseDouble(simulerMouvements(seances, mvt2));
   const p2 = {
     id: 'p2',
     seancesDeplacees: 2,
     titre: 'Réparer · 2 séances',
-    detail: conflit && libre
+    detail: deuxOk
       ? `Échanger : « ${seance.titre} » ici, « ${conflit.titre} » vers ${libelleCase(libre.jour, libre.creneau)}.`
-      : `Déplacer « ${seance.titre} » et une séance voisine pour libérer le créneau.`,
+      : conflit
+        ? `Pas de case libre pour déplacer « ${conflit.titre} » sans collision.`
+        : 'Pas d’occupant à permuter sur cette case.',
     gain: 'Gain fictif · +28 (souple)',
     cout: 'Coût fictif · 2 changements',
-    applicable: Boolean(conflit && libre && !conflit.epinglee),
-    mouvements: conflit && libre
-      ? [
-        { id: seance.id, jour, creneau },
-        { id: conflit.id, jour: libre.jour, creneau: libre.creneau },
-      ]
-      : [{ id: seance.id, jour, creneau }],
+    applicable: deuxOk,
+    mouvements: mvt2,
   };
 
-  const troisieme = seances.find(
-    (s) => s.id !== seance.id && (!conflit || s.id !== conflit.id) && !s.epinglee,
-  );
-  const libre3 = troisieme
-    ? trouverCaseLibre(troisieme, seances, seance.id, conflit?.id)
-    : null;
+  const ignores = new Set([seance.id, conflit?.id].filter(Boolean));
+  const troisieme = seances.find((s) => !ignores.has(s.id) && !s.epinglee);
+  let mvt3 = [];
+  if (conflit && libre && troisieme) {
+    const apresDeux = simulerMouvements(seances, mvt2);
+    const libre3 = trouverCaseLibre(troisieme, apresDeux, seance.id, conflit.id);
+    if (libre3) {
+      mvt3 = [
+        ...mvt2,
+        { id: troisieme.id, jour: libre3.jour, creneau: libre3.creneau },
+      ];
+    }
+  }
+  const troisOk = mvt3.length === 3 && !aCaseDouble(simulerMouvements(seances, mvt3));
   const p3 = {
     id: 'p3',
     seancesDeplacees: 3,
     titre: 'Réparer · 3 séances',
-    detail: 'Chaîne de trois déplacements pour absorber le conflit (scénario fictif).',
+    detail: troisOk
+      ? `Chaîne de trois déplacements : « ${seance.titre} », « ${conflit.titre} », « ${troisieme.titre} ».`
+      : 'Chaîne de trois déplacements impossible sans collision (scénario fictif).',
     gain: 'Gain fictif · +41 (souple)',
     cout: 'Coût fictif · 3 changements',
-    applicable: Boolean(conflit && libre && troisieme && libre3 && !conflit.epinglee),
-    mouvements: (conflit && libre && troisieme && libre3)
-      ? [
-        { id: seance.id, jour, creneau },
-        { id: conflit.id, jour: libre.jour, creneau: libre.creneau },
-        { id: troisieme.id, jour: libre3.jour, creneau: libre3.creneau },
-      ]
-      : [],
+    applicable: troisOk,
+    mouvements: mvt3,
   };
 
   return [p1, p2, p3];
