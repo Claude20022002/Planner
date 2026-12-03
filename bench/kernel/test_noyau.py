@@ -205,3 +205,52 @@ def test_score_lexicographique(dossier):
     resultat, score, _ = lire_resultat(_java(chemin, "--moves", 500, "--check", 1), index)
     assert resultat["trajectory"][0][1] < 1_000_000 <= score[0]
     assert score[2 + len(CODES) + 4] == 0
+
+
+def test_ifs_expulse_un_conflit_declare_seul(dossier):
+    p = _deux_lecons()
+    p["lecons"][0]["typeSalleRequis"] = "salle"
+    p["lecons"][1]["typeSalleRequis"] = p["salles"][1]["type"] = "labo"
+    p["voeux"] = [dict(enseignantId=2, creneauId=c["id"], type="INDISPONIBLE")
+                 for c in p["creneaux"] if c["jour"] == 2]
+    p["contraintesDeclarees"] = [_regle("ENSEMBLE", "DUR", paquets=[dict(a=["a"], b=["b"])],
+                                          relation="JAMAIS_LE_MEME_JOUR")]
+    instance, depart = documents(p, [dict(lesson_id="a", slot_id=1, room_id=1)])
+    chemin = dossier / "instance.n1"
+    index = exporter(instance, chemin, "full", depart)
+    resultat, score, coups = lire_resultat(
+        _java(chemin, "--seed", 17, "--moves", 200, "--check", 1, "--feasibility"), index)
+    assert coups >= 2
+    solution = dict(schema_version="solution.v1", instance_hash=instance["instance_hash"],
+                    solver="kernel", assignments=resultat["assignments"])
+    assert resultat["assignments"][0]["slot_id"] in {4, 5}
+    attendu = verify(instance, solution)
+    assert attendu["feasible"] and score[0] == attendu["objective"]
+
+
+def test_filtre_conserve_les_coups_acceptes(dossier):
+    instance = generate(dict(normalize("S1-tight"), n_campus=2, n_declared=10, seed=101))
+    chemin = dossier / "instance.n1"
+    index = exporter(instance, chemin, "full", instance["planted"])
+    options = ("--seed", 101, "--moves", 4000, "--check", 1)
+    reference, score, coups = lire_resultat(_java(chemin, *options, "--ablation", "base"), index)
+    filtre, score_filtre, coups_filtre = lire_resultat(_java(chemin, *options, "--ablation", "filtre"), index)
+    assert coups == coups_filtre == 4000
+    assert score == score_filtre and reference["assignments"] == filtre["assignments"]
+    assert [c for _, c, _ in reference["trajectory"]] == [c for _, c, _ in filtre["trajectory"]]
+    assert filtre["nodes_or_iterations"] < reference["nodes_or_iterations"]
+
+
+@pytest.mark.parametrize("variante", ["guide", "etalonnage", "descente"])
+def test_ablation_conserve_un_temoin(dossier, variante):
+    instance = generate(dict(normalize("S1-medium"), n_campus=2, n_declared=10, seed=102))
+    chemin = dossier / "instance.n1"
+    index = exporter(instance, chemin, "full", instance["planted"])
+    options = ("--seconds", 3) if variante == "descente" else ()
+    resultat, score, coups = lire_resultat(
+        _java(chemin, "--seed", 102, "--moves", 2500, "--check", 1, "--ablation", variante, *options), index)
+    solution = dict(schema_version="solution.v1", instance_hash=instance["instance_hash"],
+                    solver="kernel", assignments=resultat["assignments"])
+    attendu = verify(instance, solution)
+    assert coups == 2500 and attendu["feasible"]
+    assert score == [attendu["objective"], attendu["preferred_max"], *_compteurs(attendu)]

@@ -76,7 +76,7 @@ def _comparer(instance, solution, profile, resultat, brut):
     return brut == attendu and resultat["native_objective"] == attendu[0]
 
 
-def solve(instance, time_limit, threads, seed, profile="core", warm_start=None, stop_first=False):
+def solve(instance, time_limit, threads, seed, profile="core", warm_start=None, stop_first=False, *, _ablation=None):
     """Calcule un témoin et donne le statut à partir du vérificateur indépendant."""
     validate_options(profile, time_limit, threads, seed)
     record = initial(instance, "kernel", profile, seed, threads, time_limit, warm_start)
@@ -99,6 +99,8 @@ def solve(instance, time_limit, threads, seed, profile="core", warm_start=None, 
             if restant <= 0:
                 raise TimeoutExpired("Noyau", time_limit)
             options = ["--feasibility"] if stop_first else []
+            if _ablation:
+                options.extend(["--ablation", _ablation])
             sortie = run(commande(chemin, "--seconds", restant - marge, "--seed", seed, *options), check=True,
                          capture_output=True, text=True, encoding="utf-8", timeout=restant)
             resultat, brut, _ = lire_resultat(sortie.stdout, index)

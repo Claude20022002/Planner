@@ -29,6 +29,10 @@ final class Execution {
         return coups < maximum && System.nanoTime() < echeance;
     }
 
+    boolean dernieresSecondes(int secondes) {
+        return echeance != Long.MAX_VALUE && echeance - System.nanoTime() <= secondes * 1_000_000_000L;
+    }
+
     void avancer() {
         coups++;
         if (controle != null && coups % intervalle == 0) controle.verifier(etat, coups);

@@ -22,6 +22,26 @@ final class Journee {
         return Math.max(0, valeurs[rangs.length() - 1] - valeurs[rangs.nextSetBit(0)] + 1 - occupation);
     }
 
+    int trousApres(Grille grille, int retirer, int ajouter) {
+        int premier = rangs.nextSetBit(0), dernier = rangs.length() - 1, places = occupation;
+        if (retirer >= 0) {
+            int a = grille.premierRang[retirer], b = grille.dernierRang[retirer];
+            int multiplicite = a == b ? 2 : 1;
+            if (a == premier && effectifs[a] == multiplicite) premier = rangs.nextSetBit(a + 1);
+            if (b == premier && effectifs[b] == multiplicite) premier = rangs.nextSetBit(b + 1);
+            if (b == dernier && effectifs[b] == multiplicite) dernier = rangs.previousSetBit(b - 1);
+            if (a == dernier && effectifs[a] == multiplicite) dernier = rangs.previousSetBit(a - 1);
+            places -= grille.positions[retirer].occupation();
+        }
+        if (ajouter >= 0) {
+            int a = grille.premierRang[ajouter], b = grille.dernierRang[ajouter];
+            premier = premier < 0 ? a : Math.min(premier, a);
+            dernier = Math.max(dernier, b);
+            places += grille.positions[ajouter].occupation();
+        }
+        return places == 0 ? 0 : Math.max(0, grille.rangs[dernier] - grille.rangs[premier] + 1 - places);
+    }
+
     void changerGroupe(Grille grille, int p, int lieu, int sens, long[] score) {
         int avant = trous(grille.rangs);
         int premier = grille.premierRang[p], dernier = grille.dernierRang[p];

@@ -12,6 +12,7 @@ public final class Noyau {
         long maximum = Long.MAX_VALUE, graine = 1, check = 0;
         double secondes = Double.POSITIVE_INFINITY;
         boolean faisabilite = false;
+        Strategie strategie = Strategie.BASE;
         Path audit = null;
         for (int i = 1; i < args.length; i++) {
             switch (args[i]) {
@@ -20,6 +21,7 @@ public final class Noyau {
                 case "--seed" -> graine = Long.parseLong(args[++i]);
                 case "--check" -> check = Long.parseLong(args[++i]);
                 case "--feasibility" -> faisabilite = true;
+                case "--ablation" -> strategie = Strategie.valueOf(args[++i].toUpperCase(Locale.ROOT));
                 case "--audit" -> audit = Path.of(args[++i]);
                 default -> throw new IllegalArgumentException("Option inconnue : " + args[i]);
             }
@@ -37,7 +39,7 @@ public final class Noyau {
         double preparation = (System.nanoTime() - debut) * 1e-9;
         if (new Construction(execution).construire()) {
             execution.conserver();
-            if (!faisabilite && etat.d.lecons.length > 0) new Recuit(execution).ameliorer();
+            if (!faisabilite && etat.d.lecons.length > 0) new Recuit(execution, strategie).ameliorer();
         }
         imprimer(execution, preparation);
     }

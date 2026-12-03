@@ -7,16 +7,18 @@ final class Voisinages {
     private final Donnees d;
     private final SplittableRandom hasard;
     private final int[] mobiles, marques;
+    private final Guide guide;
     private int estampille, c1, c2;
     final Coup coup;
 
-    Voisinages(Etat etat, SplittableRandom hasard) {
+    Voisinages(Etat etat, SplittableRandom hasard, boolean guider) {
         this.etat = etat;
         d = etat.d;
         this.hasard = hasard;
         coup = new Coup(etat);
         mobiles = java.util.stream.IntStream.range(0, d.lecons.length).filter(l -> !d.lecons[l].fixe).toArray();
         marques = new int[d.lecons.length];
+        guide = guider ? new Guide(etat) : null;
     }
 
     int proposer() {
@@ -34,6 +36,19 @@ final class Voisinages {
 
     private int choisir() {
         int a = mobile();
+        if (guide != null) {
+            if (hasard.nextBoolean()) return a;
+            long poids = guide.lecon(a);
+            for (int i = 0; i < 3; i++) {
+                int b = mobile();
+                long candidat = guide.lecon(b);
+                if (candidat > poids) {
+                    a = b;
+                    poids = candidat;
+                }
+            }
+            return a;
+        }
         if (hasard.nextInt(4) != 0) return a;
         int b = mobile(), c = mobile();
         if (penalite(b) > penalite(a)) a = b;
@@ -66,7 +81,18 @@ final class Voisinages {
 
     private int choisirC(int l) {
         int[] choix = d.lecons[l].choixC;
-        return choix[hasard.nextInt(choix.length)];
+        int c = choix[hasard.nextInt(choix.length)];
+        if (guide == null || hasard.nextBoolean()) return c;
+        long prix = guide.creneau(l, c);
+        for (int i = 0; i < 2; i++) {
+            int b = choix[hasard.nextInt(choix.length)];
+            long candidat = guide.creneau(l, b);
+            if (candidat < prix) {
+                c = b;
+                prix = candidat;
+            }
+        }
+        return c;
     }
 
     private int choisirS(Donnees.Lecon l) {
