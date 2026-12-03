@@ -25,6 +25,9 @@
   `etude/mot-14-marge-timefold` (`f003c9a3`, 66 tests Java, image locale `planner-solver:mot-14-marge`). Sans marge, le noyau rend les mêmes plannings leçon par leçon. Les deux notent pareil 5 plannings.
   **Reste** : CX-12 (vérificateur) à envoyer après CX-11, sur `etude/mot-14-marge` à créer depuis le banc ; puis avant/après ; puis le plan du déploiement et de la saisie (migration).
 
+- **9 h 30** : CX-11 fusionnée (0 sur 60 vu par les comptages). CX-12, étape vérificateur relue : noyau, vérificateur et `bench/margin.py` d'accord sur 200 affectations aléatoires et 5 plannings (0 évitable) ; trois
+  précisions au contrat, réponse déposée à Codex. Aperçu de la marge (27 instances du supérieur privé, places −5 %, 8 s, poste chargé) : 11 → 16 résolues, 0 perdue ; 36 séances d'amphi bloquées par le plafond de 5 places.
+
 ## Vérifié
 
 - Noyau : 21 tests (Windows), 33 tests noyau et prototype (Linux, Java 21) ; 17 solutions d'instances que Codex n'avait pas vues, coût égal au vérificateur ; `--check 1` en `core` et `full`.
