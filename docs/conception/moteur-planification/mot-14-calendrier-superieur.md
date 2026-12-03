@@ -6,7 +6,7 @@
 | Branche | `feat/mot-14-calendrier`, depuis `main` `202bc604`, dossier `..\travaux-planner\mot-14-calendrier` |
 | Taille | **L, migration** (0099, libre, à réserver après le visa) |
 | Rédigé par | Claude Code (Opus 5.5), coordinateur, le 2026-12-03 |
-| **Validé** | en attente. **Aucune ligne de code avant.** |
+| **Validé** | par Claude20022002 le 2026-12-03, avec les propositions des questions 2 à 17 (question 1 ouverte) |
 
 Équations : `docs/MODELE_MATHEMATIQUE.md` § 5.2 (branche `etude/mot-14-banc-solveur`). Pratiques observées ailleurs : `docs/PROCESSUS_ETABLISSEMENTS_PRIVES.md`, même branche.
 
@@ -44,23 +44,23 @@ Le groupe est annuel (`Groupe.annee_scolaire`) et la période est un semestre : 
 
 | N° | Question | Proposition par défaut | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | **Suite de votre message** : « chaque groupe ne commence pas forcément à la même date et certaine… » ? | aucune supposée | | tout |
-| 2 | Un « cours » pour la date la plus fine : le module entier, ou sa partie (CM, TD, TP) ? | **la partie** : c'est l'enseignement, déjà relié au groupe. L'écran permet de poser la même date pour tout le module en un geste | | données |
-| 3 | La date d'un groupe vaut-elle pour l'année ou pour une période ? | **par période** (S1 et S2 peuvent différer) | | migration |
-| 4 | Un TD sans date hérite-t-il de sa promotion ? | **oui**, de l'ancêtre le plus proche qui en a une ; sinon la période. Ordre complet : cours et groupe, cours et ancêtre, groupe, ancêtre, période | | priorité |
-| 5 | **Séance commune** (un CM pour quatre TD) quand un TD commence plus tard : on attend tout le monde, ou on commence sans lui ? | **on commence** (union des semaines) ; le groupe en retard n'occupe que ses semaines, et le calcul affiche ses **heures manquantes** par cours, pour décider d'un rattrapage ou d'un groupe à part | | calcul |
-| 6 | Un cours et groupe peut-il dépasser les dates du groupe ou de la période ? | du groupe : **oui**, la plus fine l'emporte, avec un avertissement ; de la période : **non**, refusé à la saisie | | saisie |
-| 7 | Une date de début en milieu de semaine : la semaine est-elle active ? | **oui**, les seuls jours compris dans les dates sont utilisables | | calcul |
-| 8 | Le nombre de séances par semaine est-il déduit ? | **oui** : séances = heures ÷ durée, par semaine = séances ÷ semaines actives, arrondi au-dessus. `seances_par_semaine` saisi l'emporte ; plafond porté de 6 à **12**, au-delà refus écrit, jamais de coupe silencieuse | | calcul |
-| 9 | « CM avant TD » (préférence) : dans la semaine, ou dans le semestre ? | **dans le semestre** : le *i*-ième TD après le *i*-ième CM ; dans la semaine type, la règle actuelle pèse 57 à 59 % du coût à 300 étudiants, 36 % à 800, 22 % à 2 000 (quatre instances, premier relevé, non gelé) | | préférence, peut attendre |
-| 10 | Quand il faut deux séances par semaine au début et une ensuite, lesquelles s'arrêtent ? | la **dernière** séance de la semaine s'arrête dès que les heures sont tenues ; aucune séance ne change de créneau | | calcul |
-| 11 | Un groupe peut-il changer de créneau en cours de période (nouvelle semaine type à chaque changement) ? | **non** en première version : un créneau par séance, pour toutes ses semaines | | modèle |
-| 12 | Heures non plaçables : le calcul échoue, ou il rend le meilleur planning avec le manque ? | **il le rend**, le manque au niveau **moyen** (indispensable, jamais compensé par une préférence), et le dit par cours et groupe | | calcul |
-| 13 | Un jour férié dans les semaines actives : perdu ou rattrapé ? | **rattrapé** dans les semaines restantes si les dates le permettent (c'est déjà ce que fait le déploiement) ; le calcul préfère les jours moins touchés | | calcul |
-| 14 | Le plafond d'heures par semaine de l'enseignant entre-t-il au calcul en même temps (les semaines le rendent enfin calculable) ? | **non, à part** : c'est le plan de la marge étendue (catalogue § D.6) | | périmètre |
-| 15 | Quel moteur d'abord : le noyau ou Timefold ? | **banc et noyau d'abord**, puis Timefold (service en place), sur branches mesurées ; déploiement et écrans ensuite. Aucune bascule du produit vers le noyau ici | | ordre |
-| 16 | Alternance (semaines en entreprise) : par les mêmes dates ? | **pas maintenant** : le modèle accepte des semaines non continues (masque), l'écran ne saisit qu'un début et une fin | | périmètre |
-| 17 | Qui peut saisir ces dates ? | administrateur et responsable de filière sur sa filière, comme la maquette | | droits |
+| 1 | **Suite de votre message** : « chaque groupe ne commence pas forcément à la même date et certaine… » ? | aucune supposée | plan validé le 3 déc. ; **la suite du message reste attendue** : si elle change une règle, ce plan se corrige et se revalide | — |
+| 2 | Un « cours » pour la date la plus fine : le module entier, ou sa partie (CM, TD, TP) ? | **la partie** : c'est l'enseignement, déjà relié au groupe. L'écran permet de poser la même date pour tout le module en un geste | **oui** (3 déc.) | données |
+| 3 | La date d'un groupe vaut-elle pour l'année ou pour une période ? | **par période** (S1 et S2 peuvent différer) | **oui** (3 déc.) | migration |
+| 4 | Un TD sans date hérite-t-il de sa promotion ? | **oui**, de l'ancêtre le plus proche qui en a une ; sinon la période. Ordre complet : cours et groupe, cours et ancêtre, groupe, ancêtre, période | **oui** (3 déc.) | priorité |
+| 5 | **Séance commune** (un CM pour quatre TD) quand un TD commence plus tard : on attend tout le monde, ou on commence sans lui ? | **on commence** (union des semaines) ; le groupe en retard n'occupe que ses semaines, et le calcul affiche ses **heures manquantes** par cours, pour décider d'un rattrapage ou d'un groupe à part | **oui** (3 déc.) | calcul |
+| 6 | Un cours et groupe peut-il dépasser les dates du groupe ou de la période ? | du groupe : **oui**, la plus fine l'emporte, avec un avertissement ; de la période : **non**, refusé à la saisie | **oui** (3 déc.) | saisie |
+| 7 | Une date de début en milieu de semaine : la semaine est-elle active ? | **oui**, les seuls jours compris dans les dates sont utilisables | **oui** (3 déc.) | calcul |
+| 8 | Le nombre de séances par semaine est-il déduit ? | **oui** : séances = heures ÷ durée, par semaine = séances ÷ semaines actives, arrondi au-dessus. `seances_par_semaine` saisi l'emporte ; plafond porté de 6 à **12**, au-delà refus écrit, jamais de coupe silencieuse | **oui** (3 déc.) | calcul |
+| 9 | « CM avant TD » (préférence) : dans la semaine, ou dans le semestre ? | **dans le semestre** : le *i*-ième TD après le *i*-ième CM ; dans la semaine type, la règle actuelle pèse 57 à 59 % du coût à 300 étudiants, 36 % à 800, 22 % à 2 000 (quatre instances, premier relevé, non gelé) | **oui** (3 déc.) | préférence, peut attendre |
+| 10 | Quand il faut deux séances par semaine au début et une ensuite, lesquelles s'arrêtent ? | la **dernière** séance de la semaine s'arrête dès que les heures sont tenues ; aucune séance ne change de créneau | **oui** (3 déc.) | calcul |
+| 11 | Un groupe peut-il changer de créneau en cours de période (nouvelle semaine type à chaque changement) ? | **non** en première version : un créneau par séance, pour toutes ses semaines | **oui** (3 déc.) | modèle |
+| 12 | Heures non plaçables : le calcul échoue, ou il rend le meilleur planning avec le manque ? | **il le rend**, le manque au niveau **moyen** (indispensable, jamais compensé par une préférence), et le dit par cours et groupe | **oui** (3 déc.) | calcul |
+| 13 | Un jour férié dans les semaines actives : perdu ou rattrapé ? | **rattrapé** dans les semaines restantes si les dates le permettent (c'est déjà ce que fait le déploiement) ; le calcul préfère les jours moins touchés | **oui** (3 déc.) | calcul |
+| 14 | Le plafond d'heures par semaine de l'enseignant entre-t-il au calcul en même temps (les semaines le rendent enfin calculable) ? | **non, à part** : c'est le plan de la marge étendue (catalogue § D.6) | **oui** (3 déc.) | périmètre |
+| 15 | Quel moteur d'abord : le noyau ou Timefold ? | **banc et noyau d'abord**, puis Timefold (service en place), sur branches mesurées ; déploiement et écrans ensuite. Aucune bascule du produit vers le noyau ici | **oui** (3 déc.) | ordre |
+| 16 | Alternance (semaines en entreprise) : par les mêmes dates ? | **pas maintenant** : le modèle accepte des semaines non continues (masque), l'écran ne saisit qu'un début et une fin | **oui** (3 déc.) | périmètre |
+| 17 | Qui peut saisir ces dates ? | administrateur et responsable de filière sur sa filière, comme la maquette | **oui** (3 déc.) | droits |
 
 ## 4. Solution
 
