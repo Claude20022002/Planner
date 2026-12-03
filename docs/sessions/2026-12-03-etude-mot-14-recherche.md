@@ -15,6 +15,7 @@ Travaux du brief, dans l'ordre : R3, R2, R4, R6, R1, R5, relecture du modèle. U
 
 | Étape | Commit | Livraison |
 |---|---|---|
+| R6 | `f67b5224` | Segmentation par ressource démontrée exacte (théorème 5) ; segments globaux = raffinement, d'où un test de non-régression ; $K_u\le 2m_u-1$ ; coût par coup en fonction de $k_u$ ; vœux datés sans segments ; § 5.2 du modèle complété |
 | R4 | `59f3ef73` | Borne par feuille démontrée (théorème 1, lemmes 2 et 3, concavité en $\alpha$) ; assemblages A et B avec les blocs actuels ; six fautes qui la rendraient fausse ; expérience et mutants proposés |
 | R2 | `0bee495b` | Schéma JSON du profil θ ; θ0 et trois profils types, une étiquette par valeur ; composition en 7 pas ; P1 corrigé (lemme F), P2 démontré sous (H1)-(H4) avec contre-exemples (repli, modules qui relâchent), P3 par construction, P4 réduit au lemme L ; § 10 du modèle aligné |
 | R3 | `b1d3a6b4` | Phillips et al. 2017, Müller et al. 2009 et Müller, Rudová 2004 lus en entier. § 1 complété ; élargissement critiqué : sans preuve, sans salles, trop large dans le temps. Profondeur 1 exhaustive ; $\lambda=5$, $\omega^r=1$, $\omega^t=\omega^j=4$ proposés (hypothèses) ; manques du banc de déplacements ; § 11 du modèle aligné |
@@ -29,12 +30,13 @@ Voir [docs/recherche/QUESTIONS.md](../recherche/QUESTIONS.md). Pour le chef : Q1
 
 ## État laissé
 
-- MOT-14 recherche : R3, R2 et R4 faits ; R6, R1, R5 et la relecture du modèle restent.
+- MOT-14 recherche : R3, R2, R4 et R6 faits ; R1, R5 et la relecture du modèle restent.
 
 ## Reste à faire, dans l'ordre
 
-1. R6 : segmentation par ressource, preuve et coût.
-2. R1, R5, relecture du modèle.
+1. R1 : deux étapes et supernœuds face à nos deux modèles ; protocole de mesure.
+2. R5 : une LNS, ses fenêtres, son critère d'arrêt.
+3. Relecture de `MODELE_MATHEMATIQUE.md` de bout en bout.
 
 ## Commandes pour le chef de projet
 
