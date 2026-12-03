@@ -81,6 +81,10 @@ def _judge(record: dict, result: dict, prepared: dict, instance: dict, watcher: 
 def solve(instance, time_limit, threads, seed, profile="core", warm_start=None, *, image=None, limits="vps", solver="planner", poll=0.2):
     """Rend (run_record, solution). Le solveur n'a qu'un fil et une graine fixe : `threads` n'est pas transmis."""
     record = initial(instance, solver, profile, seed, 1, time_limit, warm_start)
+    if "calendrier" in instance["problem"]:
+        record.update(status="error", error="Cet adaptateur Timefold ne prend pas en charge le calendrier v1.3.")
+        validate_record(record)
+        return record, None
     prepared = profile_instance(instance, profile)
     problem = warm(prepared["problem"], warm_start) if warm_start else prepared["problem"]
     watcher, solution, began = _Watcher(prepared, instance, solver), None, perf_counter()

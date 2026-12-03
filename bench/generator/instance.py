@@ -19,21 +19,28 @@ def problem_hash(problem):
     return sha256(canonical({k: v for k, v in problem.items() if k != "dureeSecondes"}).encode("utf-8")).hexdigest()
 
 
-def load_counts(problem):
+def load_counts(problem, week=None):
     """Compte demande et offre en créneaux par type de ressource."""
-    slots = {slot["id"] for slot in problem["creneaux"]}
+    closed = {row["jour"] for row in problem.get("calendrier", {}).get("joursFermes", ())
+              if row["semaine"] == week}
+    slots = {slot["id"] for slot in problem["creneaux"] if slot["jour"] not in closed}
     teachers = {r["id"] for r in problem["ressources"] if r["nature"] == "ENSEIGNANT"}
     groups = {r["id"] for r in problem["ressources"] if r["nature"] == "GROUPE"}
     unavailable = {
         (w["enseignantId"], w["creneauId"]) for w in problem["voeux"]
         if w["type"] == "INDISPONIBLE" and w["enseignantId"] in teachers and w["creneauId"] in slots
+        and (week is None or "semaines" not in w or week in w["semaines"])
     }
     demand = Counter()
     for lesson in problem["lecons"]:
+        if week is not None and "semaines" in lesson and week not in lesson["semaines"]:
+            continue
         length = lesson["longueur"]
         demand["rooms"] += length * (not lesson["distanciel"])
         demand["teachers"] += length * len(set(lesson["enseignants"]))
-        demand["groups"] += length * len(set(lesson["feuilles"] or lesson["groupesDirects"]))
+        leaves = set(lesson["feuilles"] or lesson["groupesDirects"])
+        masks = lesson.get("semainesParFeuille", {}) if week is not None else {}
+        demand["groups"] += length * sum(str(leaf) not in masks or week in masks[str(leaf)] for leaf in leaves)
     supply = dict(rooms=len(problem["salles"]) * len(slots),
                   teachers=len(teachers) * len(slots) - len(unavailable),
                   groups=len(groups) * len(slots))
@@ -42,8 +49,15 @@ def load_counts(problem):
 
 def tensions(problem):
     """Recalcule les trois tensions à partir du problème transmis."""
-    demand, supply = load_counts(problem)
-    return {f"rho_{kind}": demand[kind] / cap if cap else 0 for kind, cap in supply.items()}
+    weeks = range(1, problem["calendrier"]["semaines"] + 1) if "calendrier" in problem else (None,)
+    ratios = dict.fromkeys(("rho_rooms", "rho_teachers", "rho_groups"), 0)
+    for week in weeks:
+        demand, supply = load_counts(problem, week)
+        for kind, cap in supply.items():
+            if cap:
+                key = f"rho_{kind}"
+                ratios[key] = max(ratios[key], demand[kind] / cap)
+    return ratios
 
 
 def assemble(problem, spec, assignments=None, expected="unknown", proof=None):

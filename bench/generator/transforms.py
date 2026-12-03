@@ -67,7 +67,9 @@ def relabel(instance, seed):
     teachers = lookup((r["id"] for r in problem["ressources"] if r["nature"] == "ENSEIGNANT"), rng)
     campuses = lookup((r["campusId"] for r in rooms if r["campusId"] is not None), rng)
     courses = lookup((l["coursId"] for l in lessons), rng)
-    teachings = lookup((l["enseignementId"] for l in lessons), rng)
+    teachings = lookup([l["enseignementId"] for l in lessons]
+                       + [v["enseignementId"] for v in problem.get("volumes", ())], rng)
+    leaf_keys = {str(old): str(new) for old, new in groups.items()}
     for slot in slots:
         slot["id"] = slot_ids[slot["id"]]
         slot["suivantId"] = slot_ids.get(slot["suivantId"])
@@ -86,11 +88,17 @@ def relabel(instance, seed):
         lesson["enseignementId"] = teachings[lesson["enseignementId"]]
         for field in ("groupes", "groupesDirects", "feuilles"):
             lesson[field] = [groups[g] for g in lesson[field]]
+        if "semainesParFeuille" in lesson:
+            lesson["semainesParFeuille"] = {
+                leaf_keys[leaf]: weeks for leaf, weeks in lesson["semainesParFeuille"].items()
+            }
         lesson["enseignants"] = [teachers.get(t, t) for t in lesson["enseignants"]]
         for field, ids in (("creneau", slot_ids), ("salle", room_ids)):
             if lesson.get(field):
                 ref = lesson[field]
                 ref["id"] = ids.get(ref["id"], ref["id"])
+    for volume in problem.get("volumes", ()):
+        volume["enseignementId"] = teachings[volume["enseignementId"]]
     for constraint in problem.get("contraintesDeclarees", []):
         for field, ids in (("lecons", lesson_ids), ("salles", room_ids), ("creneaux", slot_ids)):
             if field in constraint:

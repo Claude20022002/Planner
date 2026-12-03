@@ -23,6 +23,8 @@ def solve(instance, time_limit, threads, seed, profile="core", warm_start=None):
     record, solution, began = initial(instance, "proto", profile, seed, threads, time_limit, warm_start), None, monotonic()
     result = {"solver_version": f"{VERSION}/{engine}", "status_claimed": "unknown"}
     try:
+        if "calendrier" in instance["problem"]:
+            raise Refus("Le prototype ne prend pas en charge le calendrier v1.3.")
         if warm_start is not None:
             raise Refus("le prototype n'accepte pas de départ")
         data, index = preparer(instance, profile)
