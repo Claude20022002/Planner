@@ -49,7 +49,7 @@
 | 2 | Comment **allumer** ? | Passer `ANNONCES_ENSEIGNANTS_ACTIVES` à `true` dans `shared/fonctions.js` **et** `true` dans l'env serveur (exemples `.env*` mis à jour). Documenter dans EXP / fiche de bascule. **Pas** encore un interrupteur par école (D-04) en COU-12 — une installation = une école (D-03) aujourd'hui. | | oui |
 | 3 | Ciblage enseignant : quoi ? | **Uniquement** les **groupes de cours** où il enseigne, public `etudiants` (déjà codé). Pas d'annonce « toute l'école » pour un enseignant simple. Niveau / filière = responsable ou admin. | | oui |
 | 4 | **Pièces jointes** : revue de sécurité ? | Réutiliser les contrôles **déjà** sur les PJ d'annonce ; les aligner explicitement sur les principes BIB-05 (taille, type MIME, pas d'antivirus produit — comme BIB-06/DOC). Si un écart est trouvé au code, le lister en correctif dans le même lot ; sinon « conforme, rien à ajouter ». | | oui |
-| 5 | **E-mail** `envoyer_email` ? | Conserver l'option existante. Pas de nouvel canal (SMS). Rate-limit / volume : s'appuyer sur l'existant ; si absent, question ouverte au code — proposition : ne pas inventer un limiteur annonces dans COU-12 sans mesure. | | non |
+| 5 | **E-mail** `envoyer_email` ? | Conserver l'option. **Plafond métier** (mesure `apiRateLimiter` : 500 req / 15 min par compte, **aucun** quota e-mail) : proposition au chef — **20 annonces avec `envoyer_email: true` par enseignant et par jour civil** (fuseau école si connu, sinon UTC). **Admin et responsables hors plafond en V1.** Annonces sans courriel : hors ce plafond (restent sous `apiRateLimiter`). Code métier `ANNONCES_EMAIL_QUOTA` → 429. | | **oui** |
 | 6 | **Relance** des non-lus ? | Garder l'API `relancer` pour l'auteur. Pas de changement de règles. | | non |
 | 7 | Lien **COU-05** ? | L'accusé de lecture d'annonce (`lu_le`, liste lecteurs) est **déjà** dans le module annonces. COU-12 **ne fusionne pas** COU-05 : COU-05 reste pour les **supports** (et éventuelle harmonisation UI plus tard). Mettre à jour l'énoncé module : « accusé déjà livré pour les annonces ». | | oui |
 | 8 | **Envoi depuis le mobile** ? | **Non** en COU-12 : lecture seule mobile (comme aujourd'hui). Envoi = site. | | oui |
@@ -159,6 +159,7 @@ Pas de nouvelle table. Pas d'écran mobile d'envoi.
 4. Accusé lecture : `lu_le` ; liste lecteurs réservée auteur.
 5. PJ : rejet type/taille si règles présentes.
 6. Mobile : lecture + lue ; pas d'UI d'envoi.
+7. Quota e-mail (Q5) : enseignant, 20 annonces `envoyer_email` le même jour → 429 ; la 21ᵉ sans e-mail passe ; admin / responsable non plafonnés ; lendemain (horloge mock) → OK.
 
 ## 9. Étapes de livraison
 
@@ -173,7 +174,7 @@ Pas de nouvelle table. Pas d'écran mobile d'envoi.
 | Risque | Mitigation |
 |---|---|
 | Front ON / serveur OFF (ou inverse) | Bascule documentée des **deux** ; test d'intégration |
-| Spam interne / e-mails | Option e-mail existante ; volume à observer (Q5) |
+| Spam interne / e-mails | Q5 : 20 e-mails / enseignant / jour ; admin & responsables hors plafond V1 |
 | Confusion COU-05 | Q7 : annonces déjà accusées |
 | PJ dangereuse | Revue Q4 / BIB |
 
