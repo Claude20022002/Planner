@@ -5,16 +5,23 @@ final class Recuit {
     private final Voisinages voisinages;
     private final Couplage couplage;
     private final Strategie strategie;
+    private final Fenetre fenetre;
+    private TemoinFenetre temoin;
     private Etalonnage etalonnage;
     private double initiale;
     private long longueurCycle;
     private boolean descente;
 
     Recuit(Execution execution, Strategie strategie) {
+        this(execution, strategie, null);
+    }
+
+    Recuit(Execution execution, Strategie strategie, Fenetre fenetre) {
         this.execution = execution;
         this.strategie = strategie;
+        this.fenetre = fenetre;
         etat = execution.etat;
-        voisinages = new Voisinages(etat, execution.hasard, strategie);
+        voisinages = new Voisinages(etat, execution.hasard, strategie, fenetre);
         couplage = new Couplage(etat, execution.hasard);
         initiale = Math.max(3, Math.min(60, etat.cout() / (double)Math.max(1, etat.d.lecons.length)));
         longueurCycle = Math.max(5000, 250L * etat.d.lecons.length);
@@ -22,6 +29,7 @@ final class Recuit {
     }
 
     void ameliorer() {
+        if (fenetre != null) temoin = new TemoinFenetre(etat, fenetre);
         long courant = etat.cout(), moyen = etat.moyen(), age = 0;
         double refroidissement = Math.pow(0.025, 1.0 / longueurCycle);
         double temperature = initiale;
@@ -33,7 +41,7 @@ final class Recuit {
                 moyen = etat.moyen();
             }
             long seuil = strategie == Strategie.OSCILLE ? seuilMoyen(age) : 0;
-            if (strategie == Strategie.OSCILLE && moyen - execution.moyen > seuil) {
+            if (strategie == Strategie.OSCILLE && moyen - meilleurMoyen() > seuil) {
                 reprendreMeilleur();
                 courant = etat.cout();
                 moyen = etat.moyen();
@@ -73,6 +81,7 @@ final class Recuit {
 
     private long essayer(int type, long moyen, long courant, double temperature, long seuil) {
         Coup coup = voisinages.coup;
+        if (fenetre != null && voisinages.toucheGelee()) return courant;
         if (type == 1 && strategie.filtre() && coup.collisionAvantPose()) return courant;
         coup.vider();
         if (type >= 2 && !apparier(coup, type)) {
@@ -86,15 +95,24 @@ final class Recuit {
         if (etat.dur() == 0) {
             if (etalonnage != null && niveau == moyen) etalonnage.observer(prochain - courant);
             if (niveau < moyen || niveau == moyen && accepter(prochain, courant, temperature)
-                    || niveau > moyen && niveau - execution.moyen <= seuil) {
+                    || niveau > moyen && niveau - meilleurMoyen() <= seuil) {
                 if (execution.statistiques && coup.changePlacement()) execution.acceptations++;
                 execution.conserver();
+                if (temoin != null) temoin.conserver();
                 return prochain;
             }
         }
         coup.vider();
         coup.restaurer();
         return courant;
+    }
+
+    long refusGeles() {
+        return voisinages.refusGeles;
+    }
+
+    private long meilleurMoyen() {
+        return temoin == null ? execution.moyen : temoin.moyen();
     }
 
     private boolean accepter(long prochain, long courant, double temperature) {
@@ -116,6 +134,10 @@ final class Recuit {
     }
 
     private void reprendreMeilleur() {
+        if (temoin != null) {
+            temoin.reprendre();
+            return;
+        }
         for (int l = 0; l < etat.creneau.length; l++) etat.retirer(l);
         for (int l = 0; l < etat.creneau.length; l++) etat.poser(l, execution.meilleursC[l], execution.meilleuresS[l]);
     }
