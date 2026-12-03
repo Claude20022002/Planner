@@ -24,8 +24,9 @@ final class Donnees {
         final int[][] voeux;
         final int meilleurSouhait;
         final byte[] defautsSalle;
+        final Calendrier.Presence presence;
 
-        Lecon(Lecture source, Donnees d, int[][][] souhaits) throws IOException {
+        Lecon(Lecture source, Donnees d, int[][][] souhaits, int id) throws IOException {
             int[] v = source.entiers(12);
             enseignement = v[0];
             cm = v[1] != 0;
@@ -42,13 +43,17 @@ final class Donnees {
             ressources = source.liste();
             equipements = bits(source.liste());
             ordreCm = source.liste();
+            presence = d.calendrier == null ? null : d.calendrier.presences[id];
             int nc = d.grille.creneaux.length;
             voeux = new int[3][nc];
             int[] possibles = new int[nc];
             int n = 0, maximum = 0;
             for (int c = 0; c < nc; c++) {
                 Grille.Creneau horaire = d.grille.creneaux[c];
-                for (int u : ressources) {
+                int borne = 0;
+                if (presence != null) {
+                    borne = d.calendrier.compilerVoeux(this, c, horaire, d.groupes);
+                } else for (int u : ressources) {
                     if (u < d.groupes) continue;
                     int[][] souhait = souhaits[u - d.groupes];
                     for (int k = 0; k < 3; k++) {
@@ -57,7 +62,7 @@ final class Donnees {
                     }
                 }
                 if (horaireValide(horaire)) {
-                    maximum = Math.max(maximum, voeux[2][c]);
+                    maximum = Math.max(maximum, presence == null ? voeux[2][c] : borne);
                     if (voeux[0][c] == 0 && (!fixe || fixeC == c)) possibles[n++] = c;
                 }
             }
@@ -101,12 +106,17 @@ final class Donnees {
         long tailleDomaine() {
             return (long)choixC.length * choixS.length;
         }
+
+        long presence(int u, int jour) {
+            return presence.ressource(Arrays.binarySearch(ressources, u), jour);
+        }
     }
 
     final Grille grille;
     final Salle[] salles;
     final Lecon[] lecons;
     final Declarations declarations;
+    final Calendrier calendrier;
     final int groupes, ressources, enseignements, campus, limiteGroupe, limiteEnseignant, mots;
     final int[] poids, degre;
     final int[][] trajets;
@@ -148,7 +158,14 @@ final class Donnees {
             for (int minutes : trajets[i]) deplacement |= minutes > 0;
         }
         aDesTrajets = deplacement;
-        source.section("VOEUX");
+        String section = source.mot();
+        if (section.equals("CALENDRIER_SEMAINES")) {
+            calendrier = new Calendrier(source, n[0], enseignements);
+            source.section("VOEUX");
+        } else {
+            calendrier = null;
+            if (!section.equals("VOEUX")) throw new IOException("Section attendue : VOEUX.");
+        }
         int[][][] souhaits = new int[n[4]][3][n[1]];
         for (int i = 0; i < n[7]; i++) {
             int[] v = source.entiers(4);
@@ -158,18 +175,19 @@ final class Donnees {
         lecons = new Lecon[n[0]];
         long maximum = 0;
         for (int l = 0; l < lecons.length; l++) {
-            Lecon lecon = new Lecon(source, this, souhaits);
+            Lecon lecon = new Lecon(source, this, souhaits, l);
             lecons[l] = lecon;
             maximum += lecon.meilleurSouhait;
         }
         preferences = maximum;
+        if (calendrier != null) calendrier.classes = new ClassesSemaines(this);
         declarations = new Declarations(source, this);
         mots = (lecons.length + 63) >>> 6;
         conflits = new long[lecons.length * mots];
         degre = new int[lecons.length];
         for (int a = 0; a < lecons.length; a++) {
             for (int b = 0; b < a; b++) {
-                if (!partagent(lecons[a].ressources, lecons[b].ressources)) continue;
+                if (!partagent(lecons[a], lecons[b], -1)) continue;
                 conflits[a * mots + (b >>> 6)] |= 1L << b;
                 conflits[b * mots + (a >>> 6)] |= 1L << a;
                 degre[a]++;
@@ -182,10 +200,27 @@ final class Donnees {
         return (conflits[a * mots + (b >>> 6)] & (1L << b)) != 0;
     }
 
-    private static boolean partagent(int[] a, int[] b) {
+    boolean conflit(int a, int b, int jour) {
+        return conflit(a, b) && (calendrier == null || partagent(lecons[a], lecons[b], jour));
+    }
+
+    boolean memeSalle(int a, int b, int jour) {
+        return calendrier == null || (lecons[a].presence.jours[jour] & lecons[b].presence.jours[jour]) != 0;
+    }
+
+    private static boolean partagent(Lecon gauche, Lecon droite, int jour) {
+        int[] a = gauche.ressources, b = droite.ressources;
         int i = 0, j = 0;
         while (i < a.length && j < b.length) {
-            if (a[i] == b[j]) return true;
+            if (a[i] == b[j]) {
+                if (gauche.presence == null) return true;
+                long commun = jour < 0 ? gauche.presence.masque(i) & droite.presence.masque(j)
+                        : gauche.presence.ressource(i, jour) & droite.presence.ressource(j, jour);
+                if (commun != 0) return true;
+                i++;
+                j++;
+                continue;
+            }
             if (a[i] < b[j]) i++;
             else j++;
         }

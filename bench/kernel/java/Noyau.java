@@ -1,5 +1,6 @@
 // Point d'entrée du noyau autonome et du contrôle des décomptes.
 import java.io.IOException;
+import java.math.BigInteger;
 import java.nio.file.Path;
 import java.util.Locale;
 
@@ -76,7 +77,10 @@ public final class Noyau {
 
     private static void afficherScore(Etat etat) {
         StringBuilder ligne = new StringBuilder("SCORE ").append(etat.cout()).append(' ').append(etat.d.preferences);
-        for (long valeur : etat.score) ligne.append(' ').append(valeur);
+        for (int i = 0; i < Score.VOLUME; i++) ligne.append(' ').append(etat.score[i]);
+        if (etat.calendrier != null) {
+            ligne.append(' ').append(etat.d.calendrier.volumeFixe.add(BigInteger.valueOf(etat.score[Score.VOLUME])));
+        }
         System.out.println(ligne);
     }
 

@@ -7,6 +7,7 @@ final class Couplage {
     private final Donnees d;
     private final SplittableRandom hasard;
     private final int[] proprietaires, visites, rangs;
+    private final CouplageCalendrier calendrier;
     private Coup coup;
     private int estampille;
 
@@ -17,6 +18,7 @@ final class Couplage {
         proprietaires = new int[d.salles.length];
         visites = new int[d.salles.length];
         rangs = new int[d.lecons.length];
+        calendrier = d.calendrier == null ? null : new CouplageCalendrier(etat, hasard);
     }
 
     boolean reaffecterChaine(Coup candidat) {
@@ -40,6 +42,7 @@ final class Couplage {
     }
 
     boolean reaffecter(Coup candidat, int creneau) {
+        if (calendrier != null) return calendrier.reaffecter(candidat, creneau);
         coup = candidat;
         Arrays.fill(proprietaires, -1);
         for (int i = 0; i < coup.taille; i++) {

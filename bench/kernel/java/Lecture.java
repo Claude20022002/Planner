@@ -22,9 +22,23 @@ final class Lecture implements Closeable {
     }
 
     void section(String attendue) throws IOException {
+        if (!mot().equals(attendue)) throw new IOException("Section attendue : " + attendue);
+    }
+
+    String mot() throws IOException {
         StringBuilder nom = new StringBuilder();
         for (int c = debut(); c > ' '; c = entree.read()) nom.append((char)c);
-        if (!nom.toString().equals(attendue)) throw new IOException("Section attendue : " + attendue);
+        return nom.toString();
+    }
+
+    long longPositif() throws IOException {
+        try {
+            long valeur = Long.parseLong(mot());
+            if (valeur >= 0) return valeur;
+        } catch (NumberFormatException e) {
+            throw new IOException("Entier long hors limites.", e);
+        }
+        throw new IOException("Entier positif attendu.");
     }
 
     int entier() throws IOException {

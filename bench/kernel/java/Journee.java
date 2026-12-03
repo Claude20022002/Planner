@@ -43,17 +43,21 @@ final class Journee {
     }
 
     void changerGroupe(Grille grille, int p, int lieu, int sens, long[] score) {
+        changerGroupe(grille, p, lieu, sens, score, 1);
+    }
+
+    void changerGroupe(Grille grille, int p, int lieu, int sens, long[] score, int poids) {
         int avant = trous(grille.rangs);
         int premier = grille.premierRang[p], dernier = grille.dernierRang[p];
         rangs.set(premier, (effectifs[premier] += sens) != 0);
         rangs.set(dernier, (effectifs[dernier] += sens) != 0);
         occupation += grille.positions[p].occupation() * sens;
-        score[Score.TROUS] += trous(grille.rangs) - avant;
+        score[Score.TROUS] += (long)poids * (trous(grille.rangs) - avant);
         if (lieu < 0) return;
         int old = Math.max(0, distincts - 1);
         int n = campus[lieu];
         campus[lieu] += sens;
         if (n == 0 || campus[lieu] == 0) distincts += sens;
-        score[Score.CAMPUS] += Math.max(0, distincts - 1) - old;
+        score[Score.CAMPUS] += (long)poids * (Math.max(0, distincts - 1) - old);
     }
 }

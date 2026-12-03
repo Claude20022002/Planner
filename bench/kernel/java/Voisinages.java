@@ -80,7 +80,9 @@ final class Voisinages {
         int jour = d.grille.creneaux[c].jour();
         for (int g : lecon.ressources) {
             if (g >= d.groupes) break;
-            prix += etat.journee(g, jour).trous(d.grille.rangs) * (long)d.poids[3];
+            long trous = etat.calendrier == null ? etat.journee(g, jour).trous(d.grille.rangs)
+                    : etat.calendrier.trous(l, g, jour);
+            prix += trous * d.poids[3];
         }
         if (s < 0) return prix;
         Donnees.Salle piece = d.salles[s];
@@ -151,7 +153,8 @@ final class Voisinages {
         for (int i = 0; i < coup.taille; i++) {
             int a = coup.lecons[i], c = coup.creneaux[i];
             for (int b = 0; b < d.lecons.length; b++) {
-                if (etat.creneau[b] != c || marques[b] == estampille || !d.conflit(a, b)) continue;
+                if (etat.creneau[b] != c || marques[b] == estampille
+                        || !d.conflit(a, b, d.grille.creneaux[c].jour())) continue;
                 int autre = c == c2 ? c1 : c2;
                 if (d.lecons[b].fixe || refuserGelee(b) || !accepte(b, autre)) {
                     coup.taille = 0;
@@ -167,7 +170,7 @@ final class Voisinages {
             int a = coup.lecons[i], cible = coup.creneaux[i];
             int position = 2 * cible + d.lecons[a].longueur;
             for (int b = 0; b < d.lecons.length; b++) {
-                if (marques[b] == estampille || !d.conflit(a, b)
+                if (marques[b] == estampille || !d.conflit(a, b, d.grille.creneaux[cible].jour())
                         || !d.grille.chevauche[position][etat.position[b]]) continue;
                 int autre = d.lecons[b].fixe || refuserGelee(b) ? -1 : transposer(b, cible, etat.creneau[a]);
                 if (autre < 0) {

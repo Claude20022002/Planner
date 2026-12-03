@@ -5,7 +5,7 @@ final class Score {
             INDISPONIBLE = 11, MINUTES = 12, TRAJET = 13, CAMPUS = 14, JOUR = 15, CM = 16,
             TROUS = 17, EVITER = 18, PREFERE = 19, DISTANCE = 20, TAILLE = 21, CHANGEMENT = 22;
     static final int DECLARE = 23, DECLARE_PONDERE = DECLARE + 12,
-            SURPLUS = DECLARE_PONDERE + 1, NOMBRE = SURPLUS + 1;
+            SURPLUS = DECLARE_PONDERE + 1, VOLUME = SURPLUS + 1, NOMBRE = VOLUME + 1;
 
     private Score() {}
 
@@ -17,7 +17,7 @@ final class Score {
     }
 
     static long moyen(long[] valeurs) {
-        return valeurs[DECLARE + 4] + valeurs[DECLARE + 5] + valeurs[DECLARE + 6] + valeurs[DECLARE + 7];
+        return valeurs[DECLARE + 4] + valeurs[DECLARE + 5] + valeurs[DECLARE + 6] + valeurs[DECLARE + 7] + valeurs[VOLUME];
     }
 
     static long cout(Donnees d, long[] valeurs) {

@@ -1,6 +1,5 @@
 """Reproduit les blocages du niveau moyen et compare les témoins du noyau."""
 
-from hashlib import sha256
 from itertools import combinations, product
 
 import pytest
@@ -13,6 +12,7 @@ from bench.verifier.tests.fixtures import assignment, documents, example, lesson
 
 from . import _comparer, lire_resultat
 from .export import exporter
+from .mesure_calendrier import empreinte
 from .test_noyau import _java, _regle
 
 
@@ -88,16 +88,7 @@ def empreinte_defaut(chemin, scenario, graine):
     instance = generate(dict(normalize(scenario), n_declared=10, seed=graine))
     index = exporter(instance, chemin, warm_start=instance["planted"])
     _, sortie = executer(instance, index, chemin, graine, 4000, "--check", 1)
-    lignes = []
-    for ligne in sortie.splitlines():
-        champs = ligne.split()
-        if champs[0] == "RESULT":
-            del champs[5]
-            del champs[3]
-        elif champs[0] == "TRACE":
-            del champs[1]
-        lignes.append(" ".join(champs))
-    return sha256("\n".join(lignes).encode("ascii")).hexdigest()
+    return empreinte(sortie)
 
 
 @pytest.mark.parametrize("scenario,graine", REFERENCES)

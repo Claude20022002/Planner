@@ -121,7 +121,7 @@ final class Recuit {
     }
 
     private boolean apparier(Coup coup, int type) {
-        if (type == 3 && strategie == Strategie.KEMPE) return couplage.reaffecterChaine(coup);
+        if (type == 3 && (strategie == Strategie.KEMPE || etat.calendrier != null)) return couplage.reaffecterChaine(coup);
         int premier = coup.creneaux[0];
         if (!couplage.reaffecter(coup, premier)) return false;
         if (type == 3) {
