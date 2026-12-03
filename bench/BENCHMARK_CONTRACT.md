@@ -150,7 +150,8 @@ Par salle : `tolerance.relative_pct` (entier, 0 à 100) et `tolerance.places` (e
 - `d_max` = le plus petit de `capacite × relative_pct / 100` et `places`, parmi ceux qui sont donnés ; 0 si aucun.
 - `limite = capacite + d_max`, abaissée à `hard_cap` s'il est donné (un `hard_cap` inférieur à la capacité l'abaisse aussi). `h04` se mesure sur `limite`.
 - `excess = max(0, effectif - capacite)`. `a = ceil(d_max / 3)`, `b = ceil(2 × d_max / 3)`.
-  `s10_overcapacity = 2 × min(excess, a) + 6 × max(0, min(excess, b) - a) + 18 × max(0, excess - b)`, somme sur les leçons ayant une salle. Convexe, entier, ajouté à `C` tel quel.
+  `s10_overcapacity = 2 × min(excess, a) + 6 × max(0, min(excess, b) - a) + 18 × max(0, excess - b)`, somme sur les leçons ayant une salle
+  et `effectif <= limite` (au-delà, h04 seul compte). Convexe, entier, ajouté à `C` tel quel.
   Pentes 2, 6 et 18 **validées** (chef, 3 déc.) ; elles ne sont pas une clé de `poidsDesRegles` tant que le service ne les connaît pas (une clé inconnue est refusée).
 - `o01_avoidable` (compté à part, ni dur ni souple) : leçon non épinglée en dépassement alors qu'une salle de même campus, du type et des équipements demandés, avec `capacite >= effectif`, est libre sur tous ses intervalles.
 - Sans `tolerance` ni `hard_cap` : mêmes valeurs qu'en v1.1, au point près.
