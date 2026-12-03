@@ -50,6 +50,20 @@ Relire les travaux des agents, puis distribuer (message du chef : « 1 oui 2 oui
 3. Recette de CX-17b, puis de CX-18.
 4. Relire CU-03 corrigée, les corrections de Claude n° 2, le plan de la LNS.
 
+## Suite (21 h 37)
+
+| Objet | Résultat |
+|---|---|
+| `reconfirm` | 132 sur 132, 0 invalide ; médiane 0,968 mais p = 0,068 : **`etalonnage` non confirmé**, `filtre` reste (`72d69559`) |
+| CX-17, CX-17b | mesure serveur faite ; **un critère non tenu** (87,0 % au lieu de 95, privé 800, 600 000 coups, rapport des médianes) ; non fusionnées ; coût dès 1 date, prédiction 2 de R6 réfutée (`35f7f061`) |
+| CX-18, CX-18b | faites ; 20 tests, 6 mutants sur 6, épreuve à part 0 écart |
+| CU-02, CU-03 | structure en brouillon ; corrections acceptées (33 puis 38 tests relancés) ; poids affiché périmé (message envoyé) |
+| Claude n° 2 | R6 § 4, plancher de Q7 et `PLAN-LNS.md` relus ; plan présenté au chef, non validé |
+
+Reste ouvert pour le chef : CX-17 (confirmation ou abandon), intégration de CX-18b, plan de la LNS, trois fichiers de `bench/` non commités dans `mot-14-tableau`.
+
+Reste à faire remplace la liste ci-dessus : 1. réponses du chef ; 2. CX-17, confirmation à critères écrits avant, si demandée ; 3. relire CU-02 au gel du protocole ; 4. gel du protocole étendu.
+
 ## Commandes pour le chef de projet
 
 ```powershell
