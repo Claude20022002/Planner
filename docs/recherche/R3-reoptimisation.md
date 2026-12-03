@@ -34,7 +34,10 @@
 
 1. **Retour instantané** : à 105 000 coups par seconde (`improve`, un fil), juger les 912 positions d'une séance prend environ 10 ms. C'est un *calcul*, pas une mesure.
 2. **La boule de deux sauts n'est pas locale** : elle couvre 48 à 97 % des séances (médiane).
-3. **Profondeur 1 : exacte seulement pour une séance chassée** (*calcul*, corrigé après l'objection Q8). Sans grilles qui se chevauchent, un geste chasse au plus $d_\ell(\lvert U_\ell\rvert+1)$ séances : par ressource et pour la salle, une occupante par créneau occupé, soit 4 environ pour $d_\ell=1$, 8 pour $d_\ell=2$. *Une* séance chassée : ses 912 positions s'énumèrent en 10 ms environ, et la profondeur 1 est **exhaustive, donc exacte**. *Plusieurs* chassées : les replacer une à une est glouton et peut échouer à tort. Exemple : A de domaine $\{p,q\}$, B de domaine $\{p\}$ ; A posée en $p$ bloque B, alors que A en $q$ et B en $p$ convient. L'énumération conjointe de $k$ chassées coûte jusqu'à $912^k$ et non $k\times912$ : elle relève de la séparation et évaluation, exacte seulement si elle **finit**. Ordre proposé (*hypothèse*) : la chassée au plus petit domaine libre d'abord. À la profondeur 2, chaque séance chassée peut en chasser une autre : $912^2\approx 830\,000$ coups, environ **8 s** par séance chassée sans coupe. C'est l'ordre de grandeur de [31], 40 à 129 s sans limite à la profondeur 2. Il faut la coupe par la $n$-ième suggestion et une limite de temps.
+3. **Profondeur 1 : exacte seulement pour une séance chassée** (*calcul*, corrigé après l'objection Q8).
+   *Combien de chassées.* On ne chasse que pour h01 à h03 (les autres fautes ne se règlent pas en délogeant). Dans $x_0$ valide, les occupantes d'une même ressource ne se chevauchent pas. Si chacune dure au moins $\delta$, celles qui croisent $[a_\ell,b_\ell[$ sont au plus $\lfloor(b_\ell-a_\ell)/\delta\rfloor+2$ : toutes sauf la première et la dernière tiennent dedans. Donc **$k\le(\lvert U_\ell\rvert+1)\big(\lfloor(b_\ell-a_\ell)/\delta\rfloor+2\big)$** en général, et **$k\le d_\ell(\lvert U_\ell\rvert+1)$** si toutes les séances suivent la même grille (une occupante par créneau). Exemples : grille unique, environ 4 pour $d_\ell=1$ et 8 pour $d_\ell=2$ ; séance de 2 h sur des grilles de 1 h et 1 h 30 ($\delta=60$), au plus 4 par ressource. Avec un calendrier, seules comptent les occupantes qui rencontrent $\ell$.
+   *Coût* (à 105 000 évaluations par seconde ; 912 positions au plus par séance sur nos instances). Une chassée : 912 évaluations, **10 ms** : exhaustif, donc exact. $k$ chassées une à une : $k\times912$, soit **35 ms** pour $k=4$, **70 ms** pour $k=8$. C'est un passage **glouton**, qui peut échouer à tort : A de domaine $\{p,q\}$, B de domaine $\{p\}$ ; A posée en $p$ bloque B, alors que A en $q$ et B en $p$ convient. Exact : l'énumération **conjointe**, jusqu'à $912^k$ ($k=2$ : environ 8 s sans coupe), donc une séparation et évaluation, exacte seulement si elle **finit**. Ordre proposé (*hypothèse*) : le glouton d'abord (70 ms au plus ; s'il réussit, sa solution est valide) ; s'il échoue, la séparation conjointe, la chassée au plus petit domaine libre en tête, avec sa limite de temps.
+   À la profondeur 2, chaque séance chassée peut en chasser une autre : $912^2\approx 830\,000$ coups, environ **8 s** par séance chassée sans coupe. C'est l'ordre de grandeur de [31], 40 à 129 s sans limite à la profondeur 2. Il faut la coupe par la $n$-ième suggestion et une limite de temps.
 
 ## 3. Formulation et critique
 
@@ -54,8 +57,8 @@ Calibrage : grille $\lambda\in\{1,5,25,\infty\}$ sur le banc. Pour chaque geste,
 ```text
 DEPLACER(x0, l, position, P) :          # d toujours mesurée par rapport à x0 ([4] § 6.1)
   1. VERIFIER : deltas des règles touchant l                         -> vert / orange / rouge + règles en cause
-  2. si rouge : une chassée -> profondeur 1 EXHAUSTIVE ; k ≥ 2 chassées -> séparation et évaluation
-     CONJOINTE (plus petit domaine d'abord, § 2.3) ; garder les n meilleures (f + λd)
+  2. si rouge : une chassée -> profondeur 1 EXHAUSTIVE ; k ≥ 2 chassées -> glouton une à une, puis
+     s'il échoue séparation et évaluation CONJOINTE (plus petit domaine d'abord, § 2.3) ; garder les n meilleures (f + λd)
      profondeur 2, 3 : séparation et évaluation [31] (coupe par la n-ième, valeurs triées par delta, limite 1 s)
   3. sinon fenêtres F(k), k = 1, 2, … : créneaux à distance ≤ k (ordre ω, puis même rang les autres jours)
         × salles compatibles par classes (capacité, type, équipements ; les plus proches d'abord, [4] § 6.2)
