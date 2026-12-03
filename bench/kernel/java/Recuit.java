@@ -4,39 +4,63 @@ final class Recuit {
     private final Etat etat;
     private final Voisinages voisinages;
     private final Couplage couplage;
-    private final double initiale;
-    private final long longueurCycle;
+    private final Strategie strategie;
+    private Etalonnage etalonnage;
+    private double initiale;
+    private long longueurCycle;
+    private boolean descente;
 
-    Recuit(Execution execution) {
+    Recuit(Execution execution, Strategie strategie) {
         this.execution = execution;
+        this.strategie = strategie;
         etat = execution.etat;
-        voisinages = new Voisinages(etat, execution.hasard);
+        voisinages = new Voisinages(etat, execution.hasard, strategie == Strategie.GUIDE);
         couplage = new Couplage(etat, execution.hasard);
         initiale = Math.max(3, Math.min(60, etat.cout() / (double)Math.max(1, etat.d.lecons.length)));
         longueurCycle = Math.max(5000, 250L * etat.d.lecons.length);
+        if (strategie == Strategie.ETALONNAGE) etalonnage = new Etalonnage(etat.d.lecons.length);
     }
 
     void ameliorer() {
-        long courant = etat.cout(), age = 0;
+        long courant = etat.cout(), moyen = etat.moyen(), age = 0;
         double refroidissement = Math.pow(0.025, 1.0 / longueurCycle);
         double temperature = initiale;
         while (execution.continuer()) {
+            if (!descente && strategie == Strategie.DESCENTE && execution.dernieresSecondes(10)) {
+                descente = true;
+                reprendreMeilleur();
+                courant = etat.cout();
+                moyen = etat.moyen();
+            }
             int type = voisinages.proposer();
-            if (type > 0) courant = essayer(type, courant, temperature);
+            if (type > 0) {
+                courant = essayer(type, moyen, courant, temperature);
+                moyen = etat.moyen();
+            }
             execution.avancer();
             age++;
             temperature *= refroidissement;
-            if (age == longueurCycle) {
+            if (etalonnage != null && age == etalonnage.echantillon) {
+                initiale = etalonnage.temperature(initiale);
+                longueurCycle = etalonnage.cycle(longueurCycle);
+                refroidissement = Math.pow(0.025, 1.0 / longueurCycle);
+                etalonnage = null;
+                age = 0;
+                temperature = initiale;
+            }
+            if (!descente && age == longueurCycle) {
                 age = 0;
                 reprendreMeilleur();
                 courant = etat.cout();
+                moyen = etat.moyen();
                 temperature = initiale;
             }
         }
     }
 
-    private long essayer(int type, long courant, double temperature) {
+    private long essayer(int type, long moyen, long courant, double temperature) {
         Coup coup = voisinages.coup;
+        if (type == 1 && strategie == Strategie.FILTRE && coup.collisionAvantPose()) return courant;
         coup.vider();
         if (type >= 2 && !apparier(coup, type)) {
             coup.restaurer();
@@ -45,14 +69,22 @@ final class Recuit {
         coup.poser();
         execution.evaluations++;
         long prochain = etat.cout();
-        if (etat.dur() == 0 && (prochain <= courant
-                || execution.hasard.nextDouble() < Math.exp((courant - prochain) / temperature))) {
-            if (prochain < execution.cout) execution.conserver();
-            return prochain;
+        long niveau = etat.moyen();
+        if (etat.dur() == 0) {
+            if (etalonnage != null && niveau == moyen) etalonnage.observer(prochain - courant);
+            if (niveau < moyen || niveau == moyen && accepter(prochain, courant, temperature)) {
+                execution.conserver();
+                return prochain;
+            }
         }
         coup.vider();
         coup.restaurer();
         return courant;
+    }
+
+    private boolean accepter(long prochain, long courant, double temperature) {
+        if (descente) return prochain < courant;
+        return prochain <= courant || execution.hasard.nextDouble() < Math.exp((courant - prochain) / temperature);
     }
 
     private boolean apparier(Coup coup, int type) {

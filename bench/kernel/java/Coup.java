@@ -33,4 +33,29 @@ final class Coup {
     void restaurer() {
         for (int i = 0; i < taille; i++) etat.poser(lecons[i], anciensC[i], anciennesS[i]);
     }
+
+    // Écarte les collisions certaines, en déduisant les occupations qui vont disparaître.
+    boolean collisionAvantPose() {
+        Donnees d = etat.d;
+        for (int i = 0; i < taille; i++) {
+            int l = lecons[i], p = 2 * creneaux[i] + d.lecons[l].longueur, s = salles[i];
+            int autre = taille == 1 ? -1 : lecons[1 - i];
+            boolean ancien = d.grille.chevauche[p][etat.position[l]];
+            boolean ancienAutre = autre >= 0 && d.grille.chevauche[p][etat.position[autre]];
+            boolean partage = autre >= 0 && d.conflit(l, autre);
+            for (int u : d.lecons[l].ressources) {
+                int retires = (ancien ? 1 : 0) + (ancienAutre && partage
+                        && java.util.Arrays.binarySearch(d.lecons[autre].ressources, u) >= 0 ? 1 : 0);
+                if (etat.collisions(u, p) > retires) return true;
+            }
+            if (s >= 0) {
+                int retires = (ancien && anciennesS[i] == s ? 1 : 0)
+                        + (ancienAutre && anciennesS[1 - i] == s ? 1 : 0);
+                if (etat.collisions(d.ressources + s, p) > retires) return true;
+            }
+            if (i == 0 && autre >= 0 && d.grille.chevauche[p][2 * creneaux[1] + d.lecons[autre].longueur]
+                    && (partage || s >= 0 && salles[1] == s)) return true;
+        }
+        return false;
+    }
 }

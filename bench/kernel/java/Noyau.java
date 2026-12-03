@@ -12,6 +12,7 @@ public final class Noyau {
         long maximum = Long.MAX_VALUE, graine = 1, check = 0;
         double secondes = Double.POSITIVE_INFINITY;
         boolean faisabilite = false;
+        Strategie strategie = Strategie.FILTRE;
         Path audit = null;
         for (int i = 1; i < args.length; i++) {
             switch (args[i]) {
@@ -20,6 +21,7 @@ public final class Noyau {
                 case "--seed" -> graine = Long.parseLong(args[++i]);
                 case "--check" -> check = Long.parseLong(args[++i]);
                 case "--feasibility" -> faisabilite = true;
+                case "--ablation" -> strategie = Strategie.valueOf(args[++i].toUpperCase(Locale.ROOT));
                 case "--audit" -> audit = Path.of(args[++i]);
                 default -> throw new IllegalArgumentException("Option inconnue : " + args[i]);
             }
@@ -37,7 +39,7 @@ public final class Noyau {
         double preparation = (System.nanoTime() - debut) * 1e-9;
         if (new Construction(execution).construire()) {
             execution.conserver();
-            if (!faisabilite && etat.d.lecons.length > 0) new Recuit(execution).ameliorer();
+            if (!faisabilite && etat.d.lecons.length > 0) new Recuit(execution, strategie).ameliorer();
         }
         imprimer(execution, preparation);
     }
@@ -68,8 +70,8 @@ public final class Noyau {
     private static void imprimer(Execution execution, double preparation) {
         double temps = execution.temps();
         int[] c = execution.meilleursC, s = execution.meilleuresS;
-        System.out.printf(Locale.ROOT, "RESULT %d %d %.9f %d %.9f%n",
-                execution.coups, execution.evaluations, temps, c == null ? -1 : execution.cout, preparation);
+        System.out.printf(Locale.ROOT, "RESULT %d %d %.9f %d %.9f %d%n",
+                execution.coups, execution.evaluations, temps, c == null ? -1 : execution.cout, preparation, execution.restantes);
         for (Execution.Point p : execution.trajectoire) {
             System.out.printf(Locale.ROOT, "TRACE %.9f %d%n", p.temps(), p.cout());
         }
@@ -80,7 +82,7 @@ public final class Noyau {
             System.out.printf(Locale.ROOT, "%d %d %d%n", l, c[l], s[l]);
         }
         new Controle(etat.d).verifier(etat, execution.coups);
-        if (etat.dur() != 0 || etat.cout() != execution.cout) {
+        if (etat.dur() != 0 || etat.moyen() != execution.moyen || etat.cout() != execution.cout) {
             throw new IllegalStateException("Le meilleur témoin ne correspond pas au score conservé.");
         }
         afficherScore(etat);

@@ -14,6 +14,7 @@ final class Donnees {
         final BitSet equipements, salles;
         final int[] choixC, choixS;
         final int[][] voeux;
+        final int meilleurSouhait;
         final byte[] defautsSalle;
 
         Lecon(Lecture source, Donnees d, int[][][] souhaits) throws IOException {
@@ -36,7 +37,7 @@ final class Donnees {
             int nc = d.grille.creneaux.length;
             voeux = new int[3][nc];
             int[] possibles = new int[nc];
-            int n = 0;
+            int n = 0, maximum = 0;
             for (int c = 0; c < nc; c++) {
                 Grille.Creneau horaire = d.grille.creneaux[c];
                 for (int u : ressources) {
@@ -47,8 +48,12 @@ final class Donnees {
                         if (longueur == 1 && horaire.suivant() >= 0) voeux[k][c] += souhait[k][horaire.suivant()];
                     }
                 }
-                if (horaireValide(horaire) && voeux[0][c] == 0 && (!fixe || fixeC == c)) possibles[n++] = c;
+                if (horaireValide(horaire)) {
+                    maximum = Math.max(maximum, voeux[2][c]);
+                    if (voeux[0][c] == 0 && (!fixe || fixeC == c)) possibles[n++] = c;
+                }
             }
+            meilleurSouhait = maximum;
             choixC = Arrays.copyOf(possibles, n);
             salles = new BitSet(d.salles.length);
             defautsSalle = new byte[d.salles.length];
@@ -88,6 +93,7 @@ final class Donnees {
     final Grille grille;
     final Salle[] salles;
     final Lecon[] lecons;
+    final Declarations declarations;
     final int groupes, ressources, enseignements, campus, limiteGroupe, limiteEnseignant, mots;
     final int[] poids, degre;
     final int[][] trajets;
@@ -140,13 +146,10 @@ final class Donnees {
         for (int l = 0; l < lecons.length; l++) {
             Lecon lecon = new Lecon(source, this, souhaits);
             lecons[l] = lecon;
-            int meilleur = 0;
-            for (int c = 0; c < n[1]; c++) {
-                if (lecon.horaireValide(grille.creneaux[c])) meilleur = Math.max(meilleur, lecon.voeux[2][c]);
-            }
-            maximum += meilleur;
+            maximum += lecon.meilleurSouhait;
         }
         preferences = maximum;
+        declarations = new Declarations(source, this);
         mots = (lecons.length + 63) >>> 6;
         conflits = new long[lecons.length * mots];
         degre = new int[lecons.length];

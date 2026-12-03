@@ -11,7 +11,8 @@ final class Execution {
     final List<Point> trajectoire = new ArrayList<>();
     private final Controle controle;
     private final long intervalle, maximum, echeance, depart;
-    long coups, evaluations, cout = Long.MAX_VALUE;
+    long coups, evaluations, moyen = Long.MAX_VALUE, cout = Long.MAX_VALUE;
+    int restantes;
     int[] meilleursC, meilleuresS;
 
     Execution(Etat etat, long graine, long maximum, long intervalle, double secondes, long lancement) {
@@ -28,14 +29,19 @@ final class Execution {
         return coups < maximum && System.nanoTime() < echeance;
     }
 
+    boolean dernieresSecondes(int secondes) {
+        return echeance != Long.MAX_VALUE && echeance - System.nanoTime() <= secondes * 1_000_000_000L;
+    }
+
     void avancer() {
         coups++;
         if (controle != null && coups % intervalle == 0) controle.verifier(etat, coups);
     }
 
     void conserver() {
-        long candidat = etat.cout();
-        if (candidat >= cout) return;
+        long niveau = etat.moyen(), candidat = etat.cout();
+        if (niveau > moyen || niveau == moyen && candidat >= cout) return;
+        moyen = niveau;
         cout = candidat;
         meilleursC = etat.creneau.clone();
         meilleuresS = etat.salle.clone();

@@ -62,12 +62,42 @@ def _depart(solution, instance, lecons, creneaux, salles):
     return depart
 
 
+def _ids(valeurs, index):
+    return sorted({index[v] for v in valeurs if v in index})
+
+
+def _declarations(ligne, contraintes, lecons, creneaux, salles):
+    niveaux = ("DUR", "MOYEN", "SOUPLE")
+    plafonds = ("SEANCES", "HEURES", "SEANCES_A_LA_SUITE")
+    relations = ("EN_MEME_TEMPS", "JAMAIS_LE_MEME_JOUR", "JAMAIS_A_LA_SUITE")
+    ligne("DECLAREES", len(contraintes))
+    for regle in contraintes:
+        famille = regle["famille"]
+        niveau = niveaux.index(regle["niveau"])
+        poids = regle["poids"] if niveau == 2 else 1
+        if famille == "PLAGE":
+            cs = _ids(regle["creneaux"], creneaux)
+            rs = _ids(regle["salles"], salles)
+            ls = _ids(regle["lecons"], lecons)
+            ligne(0, niveau, poids, int(bool(regle["salles"])), len(cs), *cs, len(rs), *rs, len(ls), *ls)
+            continue
+        if famille == "PLAFOND":
+            type_regle, seuil = 1 + plafonds.index(regle["quoi"]), regle["seuil"]
+        elif famille == "REPARTITION":
+            type_regle, seuil = 4, regle["ecart"]
+        else:
+            type_regle, seuil = 5 + relations.index(regle["relation"]), 0
+        ligne(type_regle, niveau, poids, min(seuil, 2**31 - 1), len(regle["paquets"]))
+        for paquet in regle["paquets"]:
+            a = _ids(paquet["a"], lecons)
+            b = _ids(paquet.get("b", []), lecons) if famille == "ENSEMBLE" else []
+            ligne(len(a), *a, len(b), *b)
+
+
 def exporter(instance, destination, profile="core", warm_start=None):
     """Écrit les sections N1 et retourne les tables de correspondance."""
     if profile not in ("core", "full"):
         raise ValueError(f"Profil inconnu : {profile}.")
-    if instance["problem"].get("contraintesDeclarees"):
-        raise ValueError("Le noyau refuse les contraintes déclarées.")
     probleme, creneaux, salles, lecons = parse(instance, dict(
         schema_version="solution.v1", instance_hash=instance["instance_hash"], solver="kernel", assignments=[],
     ))
@@ -125,6 +155,7 @@ def exporter(instance, destination, profile="core", warm_start=None):
             ts = sorted(len(ig) + it[t] for t in enseignants[i])
             eq = [equipements[e] for e in lecon["equipementsRequis"]]
             ligne(len(gs) + len(ts), *gs, *ts, len(eq), *eq, len(voisins[i]), *voisins[i])
+        _declarations(ligne, probleme.get("contraintesDeclarees", []), _index(ids_lecons), ic, ir)
     return Index(ids_lecons, tuple(ic), tuple(ir))
 
 

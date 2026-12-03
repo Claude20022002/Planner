@@ -9,14 +9,20 @@ from time import monotonic
 from bench.adapters.common import reconcile, validate_options
 from bench.adapters.milp_model import profile_instance
 from bench.adapters.records import initial, validate_record
-from bench.verifier import HARD_CODES, verify
-from bench.verifier.inputs import WEIGHTS
+from bench.verifier import DECLARED_CODES, HARD_CODES, verify
+from bench.verifier.inputs import InputError, WEIGHTS
 
 from .export import exporter
 
 SOURCES = Path(__file__).with_name("java")
 TRAVAIL = SOURCES.parents[1] / ".local" / "kernel"
 CODES = (*HARD_CODES, *WEIGHTS)
+
+
+def _compteurs(rapport):
+    dur, moyen, souple = (rapport[niveau] for niveau in ("hard", "medium", "soft"))
+    return [*(dur[c] for c in HARD_CODES), *(souple[c] for c in WEIGHTS),
+            *(niveau[c] for niveau in (dur, moyen, souple) for c in DECLARED_CODES)]
 
 
 @cache
@@ -42,7 +48,7 @@ def commande(chemin, *options):
 def lire_resultat(texte, index):
     """Découpe le témoin, la trajectoire et les compteurs produits par Java."""
     entete, *lignes = texte.splitlines()
-    formatage, coups, evaluations, temps, cout, preparation = entete.split()
+    formatage, coups, evaluations, temps, cout, preparation, restantes = entete.split()
     if formatage != "RESULT":
         raise ValueError(f"Résultat Java illisible : {entete}.")
     placements, trace, brut = [], [], None
@@ -51,11 +57,13 @@ def lire_resultat(texte, index):
         if code == "TRACE":
             trace.append([float(champs[0]), int(champs[1]), None])
         elif code == "SCORE":
-            brut = list(map(int, champs))
+            brut = list(map(int, champs[:-1]))
         else:
             placements.append(tuple(map(int, (code, *champs))))
     resultat = dict(t_search=float(temps), t_build=float(preparation), nodes_or_iterations=int(evaluations),
-                    trajectory=trace, solver_version="kernel-n1", status_claimed="unknown" if brut is None else "feasible")
+                    trajectory=trace, solver_version="kernel-cx10", status_claimed="unknown" if brut is None else "feasible")
+    if brut is None:
+        resultat["error"] = f"Construction incomplète. Leçons restant à placer au meilleur essai : {restantes}."
     if brut is not None:
         resultat.update(assignments=index.affectations(placements), t_first=trace[0][0], t_best=trace[-1][0],
                         native_objective=int(cout))
@@ -64,19 +72,16 @@ def lire_resultat(texte, index):
 
 def _comparer(instance, solution, profile, resultat, brut):
     releve = verify(profile_instance(instance, profile), solution)
-    valeurs = releve["hard"] | releve["soft"]
-    attendu = [releve["objective"], releve["preferred_max"], *(valeurs[c] for c in CODES)]
+    attendu = [releve["objective"], releve["preferred_max"], *_compteurs(releve)]
     return brut == attendu and resultat["native_objective"] == attendu[0]
 
 
-def solve(instance, time_limit, threads, seed, profile="core", warm_start=None):
+def solve(instance, time_limit, threads, seed, profile="core", warm_start=None, stop_first=False, *, _ablation=None):
     """Calcule un témoin et donne le statut à partir du vérificateur indépendant."""
     validate_options(profile, time_limit, threads, seed)
     record = initial(instance, "kernel", profile, seed, threads, time_limit, warm_start)
-    if threads != 1 or instance["problem"].get("contraintesDeclarees"):
-        record.update(status="error", t_total=0, error=(
-            "Le noyau refuse les contraintes déclarées." if instance["problem"].get("contraintesDeclarees")
-            else "Le noyau accepte un seul fil de calcul."))
+    if threads != 1:
+        record.update(status="error", t_total=0, error="Le noyau accepte un seul fil de calcul.")
         validate_record(record)
         return record, None
     solution = None
@@ -93,7 +98,10 @@ def solve(instance, time_limit, threads, seed, profile="core", warm_start=None):
             marge = min(0.7, restant * 0.35)
             if restant <= 0:
                 raise TimeoutExpired("Noyau", time_limit)
-            sortie = run(commande(chemin, "--seconds", restant - marge, "--seed", seed), check=True,
+            options = ["--feasibility"] if stop_first else []
+            if _ablation:
+                options.extend(["--ablation", _ablation])
+            sortie = run(commande(chemin, "--seconds", restant - marge, "--seed", seed, *options), check=True,
                          capture_output=True, text=True, encoding="utf-8", timeout=restant)
             resultat, brut, _ = lire_resultat(sortie.stdout, index)
             record["t_build"] = resultat["t_build"]
@@ -118,7 +126,7 @@ def solve(instance, time_limit, threads, seed, profile="core", warm_start=None):
         if isinstance(detail, bytes):
             detail = detail.decode("utf-8", errors="replace")
         record.update(status="error", error=(detail or str(erreur)).strip())
-    except (OSError, ValueError) as erreur:
+    except (OSError, ValueError, InputError) as erreur:
         record.update(status="error", error=str(erreur))
     record["t_total"] = monotonic() - debut
     validate_record(record)
