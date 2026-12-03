@@ -44,11 +44,11 @@ Voir [docs/recherche/QUESTIONS.md](../recherche/QUESTIONS.md). Q1 à Q11 tranch�
 
 ## Reste à faire, dans l'ordre
 
-1. Lire la boîte `boites/claude-2/` : toute nouvelle suite du coordinateur passe avant le reste. Une objection de relecture se traite comme Q8.
+1. **Demande du chef (3 déc.)** : lui poser les 8 questions de `R9-interfaces.md` § 5 avec l'outil de questions (4 au plus par appel, chacune avec sa proposition en premier), puis reporter les réponses dans R9 § 3 et § 5 et dans `QUESTIONS.md` (Q13 à Q20), un commit.
+1 bis. Lire la boîte `boites/claude-2/` : toute nouvelle suite du coordinateur passe avant le reste. Une objection de relecture se traite comme Q8.
 2. Si le chef dépose les PDF (JSTOR 3010580, Qu et al. 2009, ITC-2007 piste 1, Kiefer 2017) dans `boites/claude-2/` : refaire R7 § 3 sur texte.
-3. Poser au chef les 8 questions de `R9-interfaces.md` § 5 s'il le demande.
-4. Si le chef le demande : revérifier ligne à ligne les colonnes Timefold et noyau du modèle (§ 3, § 4).
-5. Les expériences (R1 § 4, R4 § 5, R5 § 4, R6 § 5) reviennent au coordinateur et aux agents qui codent, pas au chercheur.
+3. Si le chef le demande : revérifier ligne à ligne les colonnes Timefold et noyau du modèle (§ 3, § 4).
+4. Les expériences (R1 § 4, R4 § 5, R5 § 4, R6 § 5) reviennent au coordinateur et aux agents qui codent, pas au chercheur.
 
 ## Commandes pour le chef de projet
 
