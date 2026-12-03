@@ -99,6 +99,15 @@ def test_salle_suffisante_libre_jamais_de_depassement(graine):
     assert resoudre(cas, "--feasibility", graine=graine)["assignments"][0]["room_id"] == 2
 
 
+def test_le_plus_gros_effectif_choisit_d_abord():
+    # 19 en salle de 18 et 22 en salle de 20 : seul l'ordre « 22 vers 22, puis 19 vers 20 » ôte les deux dépassements
+    cas = seul(19, [room(1, 18, tolerance=DEFAUT), room(2, 20, tolerance=DEFAUT), room(3, 22)], n=2)
+    cas["problem"]["lecons"][1]["effectif"] = 22
+    for graine in range(1, 6):
+        resultat = resoudre(cas, "--feasibility", graine=graine)
+        assert resultat["overcapacity_cost"] == 0, graine
+
+
 def test_passe_finale_reste_sur_le_campus():
     cas = seul(19, [room(1, 18, tolerance=DEFAUT), room(2, 400, campusId=2)])
     assert resoudre(cas)["assignments"][0]["room_id"] == 1

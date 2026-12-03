@@ -1,4 +1,7 @@
 // Passe finale : retire les dépassements de capacité qu'une salle suffisante du même campus, libre, permet d'éviter.
+import java.util.Comparator;
+import java.util.stream.IntStream;
+
 final class Marge {
     private final Execution execution;
     private final Etat etat;
@@ -16,10 +19,13 @@ final class Marge {
         for (int l = 0; l < etat.creneau.length; l++) if (etat.creneau[l] >= 0) etat.retirer(l);
         for (int l = 0; l < etat.creneau.length; l++) etat.poser(l, execution.meilleursC[l], execution.meilleuresS[l]);
         long moyen = etat.moyen();
+        // Le plus gros effectif d'abord : c'est lui qui a le moins de salles suffisantes
+        int[] ordre = IntStream.range(0, d.lecons.length).boxed()
+                .sorted(Comparator.comparingInt((Integer l) -> -d.lecons[l].effectif)).mapToInt(Integer::intValue).toArray();
         boolean change = false, encore = true;
         while (encore) {
             encore = false;
-            for (int l = 0; l < etat.creneau.length; l++) encore |= deplacer(l, moyen);
+            for (int l : ordre) encore |= deplacer(l, moyen);
             change |= encore;
         }
         if (change) execution.remplacer();
