@@ -19,6 +19,9 @@ def execute(directory):
     request = read_json(directory / "request.json")
     start = request["started_monotonic"]
     build_start = monotonic()
+    if request["solver"] == "cpsat":
+        engine = import_module(ENGINES["cpsat"])
+        return engine.optimize(request, directory, start, build_start)
     try:
         instance = request["instance"]
         profile = request["profile"]

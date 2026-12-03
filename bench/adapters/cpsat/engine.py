@@ -1,85 +1,148 @@
-"""Transcrit les clauses linéaires entières de la matrice dans CP-SAT."""
+"""Recherche CP-SAT et transmission des solutions vérifiées au processus parent."""
 
-from math import floor, isfinite
+from math import ceil, isfinite
 from time import monotonic
+
+import ortools
+from ortools.sat.python import cp_model
 
 from bench.verifier import verify
 
-from ..milp_model import profile_instance
-from ..records import write_json
+from ..milp_model import NoCandidate, complexity, profile_instance
+from ..records import gap, write_json
+from .model import assignments, complete, prepare
+from .witness import build_timing, place_rooms, room_domains
+
+WITNESS_PROBE_LESSONS = 250
+WITNESS_PROBE_SECONDS = 15
 
 
-def optimize(matrix, request, remaining, directory, start):
-    """Résout le modèle entier et sauvegarde chaque incumbent améliorant."""
-    import ortools
-    from ortools.sat.python import cp_model
+def objective_bound(value):
+    """Arrondit la borne à l'entier compatible avec l'objectif C."""
+    return ceil(value - 1e-6) if isfinite(value) else None
 
-    # Les clauses linéaires réutilisent la formulation et les vérifications des deux MILP.
-    model = cp_model.CpModel()
-    cols = [model.NewIntVar(0, upper, f"x{i}") for i, upper in enumerate(matrix.variables)]
-    for row, lower, upper in matrix.rows:
-        expr = sum(c * cols[i] for i, c in row.items())
-        if lower is not None:
-            model.Add(expr >= lower)
-        if upper is not None:
-            model.Add(expr <= upper)
-    model.Minimize(matrix.offset + sum(c * cols[i] for i, c in matrix.cost.items()))
-    for index, value in matrix.hint(request["warm_start"]).items():
-        model.AddHint(cols[index], value)
+
+class Incumbents(cp_model.CpSolverSolutionCallback):
+    """Conserve les améliorations dont la faisabilité et le coût sont vérifiés."""
+
+    def __init__(self, instance, decisions, directory, start):
+        super().__init__()
+        self.instance = instance
+        self.decisions = decisions
+        self.directory = directory
+        self.start = start
+        self.result = {}
+
+    def on_solution_callback(self):
+        objective = round(self.objective_value)
+        if not self.result or objective < self.result["native_objective"]:
+            self.publish(assignments(self.decisions, self.value), objective, objective_bound(self.best_objective_bound))
+
+    def publish(self, placed, announced=None, bound=None):
+        """Vérifie aussi le témoin issu de la recherche sans objectif."""
+        stamp = monotonic() - self.start
+        solution = dict(schema_version="solution.v1", instance_hash=self.instance["instance_hash"],
+                        solver="cpsat", assignments=placed)
+        checked = verify(self.instance, solution)
+        objective = checked["objective"]
+        if not checked["feasible"] or announced is not None and announced != objective:
+            return None
+        if self.result and objective >= self.result["native_objective"]:
+            return None
+        first = self.result.get("t_first", stamp)
+        path = self.result.get("trajectory", []) + [[stamp, objective, bound]]
+        self.result = dict(
+            solver_version=ortools.__version__, status_claimed="feasible", assignments=placed,
+            native_objective=objective, bound=bound, gap_native=gap(objective, bound),
+            t_first=first, t_best=stamp, trajectory=path,
+        )
+        write_json(self.directory / "progress.json", self.result)
+        return solution
+
+
+def configured_solver(request, time_limit):
     solver = cp_model.CpSolver()
     solver.parameters.num_workers = request["threads"]
     solver.parameters.random_seed = request["seed"]
-    solver.parameters.max_time_in_seconds = max(0.001, min(remaining, request["limit"] - (monotonic() - start)))
+    solver.parameters.max_time_in_seconds = time_limit
+    return solver
 
-    instance = profile_instance(request["instance"], request["profile"])
 
-    class Incumbents(cp_model.CpSolverSolutionCallback):
-        def __init__(self):
-            super().__init__()
-            self.result = {}
-
-        def on_solution_callback(self):
-            stamp = monotonic() - start
-            objective = round(self.ObjectiveValue())
-            if self.result and objective >= self.result["native_objective"]:
-                return
-            assignments = matrix.assignments([self.Value(variable) for variable in cols])
-            solution = dict(schema_version="solution.v1", instance_hash=instance["instance_hash"],
-                            solver="cpsat", assignments=assignments)
-            verified = verify(instance, solution)
-            if not verified["feasible"] or verified["objective"] != objective:
-                return
-            native = self.BestObjectiveBound()
-            bound = floor(native) if isfinite(native) else None
-            first = self.result.get("t_first", stamp)
-            path = self.result.get("trajectory", []) + [[stamp, objective, bound]]
-            self.result = dict(
-                solver_version=ortools.__version__, status_claimed="feasible",
-                assignments=assignments,
-                native_objective=objective, bound=bound, t_first=first, t_best=stamp, trajectory=path,
-            )
-            write_json(directory / "progress.json", self.result)
-
-    incumbent = Incumbents()
-    searched = monotonic()
-    status = solver.Solve(model, incumbent)
-    result = dict(solver_version=ortools.__version__, t_search=monotonic() - searched,
-                  nodes_or_iterations=solver.NumBranches(), **{
-                      key: value for key, value in incumbent.result.items() if key != "solver_version"
-                  })
+def search_witness(schedule, domains, incumbent, request):
+    """Cherche un témoin temporel puis lui affecte des salles admissibles."""
+    parameters = request["instance"]["problem"]["parametres"]
+    model, timings = build_timing(schedule.decisions, domains, parameters)
+    remaining = request["limit"] - (monotonic() - incumbent.start)
+    budget = min(WITNESS_PROBE_SECONDS, remaining / 3)
+    if budget <= 0:
+        return None, 0, 0
+    solver = configured_solver(request, budget)
+    start = monotonic()
+    status = solver.solve(model)
+    elapsed = monotonic() - start
+    hint = None
     if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        value, bound = solver.ObjectiveValue(), solver.BestObjectiveBound()
+        hint = incumbent.publish(place_rooms(timings, domains, solver.value))
+    return hint, elapsed, solver.num_branches
+
+
+def optimize(request, directory, start, build_start):
+    """Construit et résout les intervalles dans le délai supervisé."""
+    instance = request["instance"]
+    profile = request["profile"]
+    try:
+        schedule = prepare(instance, profile)
+    except NoCandidate:
+        write_json(directory / "stage.json", dict(t_build=monotonic() - build_start, **complexity(instance)))
+        return dict(solver_version=ortools.__version__, status_claimed="infeasible")
+
+    model, decisions = schedule.model, schedule.decisions
+    incumbent = Incumbents(profile_instance(instance, profile), decisions, directory, start)
+    hint = request["warm_start"]
+    probe_time, probe_nodes = 0, 0
+    if hint is None and len(decisions) >= WITNESS_PROBE_LESSONS:
+        domains = room_domains(decisions)
+        if domains is not None:
+            hint, probe_time, probe_nodes = search_witness(schedule, domains, incumbent, request)
+    complete(schedule, hint)
+
+    # La complexité publiée reste celle du MILP core pour les trois oracles.
+    stats = complexity(instance)
+    write_json(directory / "stage.json", dict(t_build=monotonic() - build_start - probe_time, **stats))
+    remaining = request["limit"] - (monotonic() - start)
+    result = dict(incumbent.result, solver_version=ortools.__version__, t_search=probe_time, nodes_or_iterations=probe_nodes)
+    if remaining <= 0:
+        return result if incumbent.result else dict(result, status_claimed="timeout")
+
+    # Réserve le temps de publier l'incumbent et la borne avant l'arrêt externe.
+    budget = max(0.001, remaining - min(1.0, remaining / 10))
+    solver = configured_solver(request, budget)
+    searched = monotonic()
+    status = solver.solve(model, incumbent)
+    result = dict(incumbent.result, solver_version=ortools.__version__,
+                  t_search=probe_time + monotonic() - searched, nodes_or_iterations=probe_nodes + solver.num_branches)
+    if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        value = round(solver.objective_value)
+        bound = objective_bound(solver.best_objective_bound)
+        if result.get("native_objective", value) < value:
+            return dict(result, bound=bound, gap_native=gap(result["native_objective"], bound))
         moment = monotonic() - start
         result.update(
             status_claimed="optimal" if status == cp_model.OPTIMAL else "feasible",
-            native_objective=value, bound=floor(bound), gap_native=100 * abs(value - bound) / max(1, abs(value)),
-            assignments=matrix.assignments([solver.Value(variable) for variable in cols]),
+            native_objective=value, bound=bound, gap_native=gap(value, bound),
+            assignments=assignments(decisions, solver.value),
             t_first=result.get("t_first", moment), t_best=result.get("t_best", moment),
         )
     elif status == cp_model.INFEASIBLE:
-        result.update(status_claimed="infeasible")
+        if incumbent.result:
+            result.update(error="Le modèle complet contredit un témoin vérifié.")
+        else:
+            result.update(status_claimed="infeasible")
     elif status == cp_model.MODEL_INVALID:
-        result.update(status_claimed="error", error=solver.ResponseStats())
-    elif not incumbent.result:
-        result.update(status_claimed="unknown")
+        result.update(status_claimed="error", error=solver.response_stats())
+    else:
+        bound = objective_bound(solver.best_objective_bound)
+        result.update(bound=bound, gap_native=gap(result.get("native_objective"), bound))
+        if not incumbent.result:
+            result.update(status_claimed="unknown")
     return result
