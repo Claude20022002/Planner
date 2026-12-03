@@ -14,7 +14,7 @@
 | Question B : processus des établissements, questionnaire d'entretien (15 questions) | `docs/PROCESSUS_ETABLISSEMENTS_PRIVES.md` |
 | Plan du calendrier du supérieur, 17 questions | `feat/mot-14-calendrier`, `docs/conception/moteur-planification/mot-14-calendrier-superieur.md` |
 | Plan de déploiement et de saisie de la marge, 8 questions | `feat/mot-14-marge-deploiement`, même dossier |
-| Défaut corrigé : le départ CP-SAT ignorait la marge et pouvait prouver l'infaisable à tort (4 tests de plus, tous rouges ou mordants sur l'ancienne règle) | `c90e03b5` |
+| Défaut corrigé : le départ CP-SAT ignorait la marge et pouvait prouver l'infaisable à tort (six cas de test ajoutés, dont trois échouent sur l'ancienne règle) | `c90e03b5` |
 | Graphe, DSatur, symétries, borne par décomposition, 6 tests | `bench/analysis/structure.py`, `results/audit/2026-12-03-structure-design.jsonl` |
 | Campagne `improve` (CX-10, marge) prête, critères écrits avant la mesure | `REFERENCE_SOLVERS_STUDY.md` § 1 quater |
 | Mission CX-13 (niveau moyen) envoyée à Codex | `bench/tasks/TASK-CX-13-medium-level.md` |
