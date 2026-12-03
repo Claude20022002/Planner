@@ -2,7 +2,7 @@
 "titre": "Comment votre établissement construit-il ses emplois du temps ? (supérieur privé)",
 "sections": [
  {"id":"INTRO","titre":"Avant de commencer","questions":[
-  {"n": "I1", "t": "Acceptez-vous que vos réponses soient utilisées, sans nom, pour cette étude ?", "type": "choix", "o": [["Oui, je commence", "A"], ["Non, je m'arrête ici", "FIN"]], "req": true, "el": "branchement", "us": "Sans consentement, aucune réponse n'est lue.", "fam": []}]},
+  {"n": "I1", "t": "J'ai lu ce qui précède et j'accepte que mes réponses soient utilisées pour cette étude.", "type": "choix", "o": [["Oui, je commence", "A"], ["Non, je m'arrête ici", "FIN"]], "req": true, "el": "branchement", "us": "Sans consentement, aucune réponse n'est lue.", "fam": []}]},
  {"id":"A","titre":"Votre établissement","questions":[
   {"n": "A1", "t": "Quel est votre rôle dans la construction de l'emploi du temps ?", "type": "choix", "o": ["Je construis l'emploi du temps", "Je le coordonne ou le valide (direction des études, responsable de filière)", "Je saisis ou je corrige (scolarité)", "J'enseigne"], "autre": true, "el": "processus / produit", "us": "Pondère la réponse : un planificateur décrit le processus, un enseignant décrit l'effet.", "fam": ["01"]},
   {"n": "A2", "t": "Dans quel pays se trouve votre établissement ?", "type": "choix", "o": ["Maroc", "Gabon", "République démocratique du Congo", "France", "Sénégal", "Côte d'Ivoire", "Cameroun", "Tunisie", "Belgique", "Canada"], "autre": true, "el": "paramètre", "us": "Jours fermés et jours de cours par défaut (ensemble J, jours F du calendrier).", "fam": ["01", "02"]},
@@ -44,6 +44,5 @@
   {"n": "F4", "t": "Combien de temps accepteriez-vous d'attendre un emploi du temps complet ?", "type": "choix", "o": ["Moins d'une minute", "1 à 5 minutes", "6 à 30 minutes", "Une heure", "Une nuit"], "el": "paramètre", "us": "Temps cibles du protocole, critère d'arrêt.", "fam": ["15"]}]},
  {"id":"G","titre":"Pour finir","questions":[
   {"n": "G1", "t": "Y a-t-il une règle importante que nous n'avons pas demandée ?", "type": "long", "el": "contrainte dure", "us": "Découvre les règles absentes du catalogue.", "fam": ["11", "14"]},
-  {"n": "G2", "t": "Accepteriez-vous… ?", "type": "cases", "o": ["Un entretien de 30 minutes", "De partager un emploi du temps sans nom", "De recevoir la synthèse des réponses"], "el": "processus / produit", "us": "Volontaires du guide d'entretien ; instances anonymes.", "fam": []},
-  {"n": "G3", "t": "Si oui, à quelle adresse e-mail vous écrire ?", "type": "email", "el": "processus / produit", "us": "Contact seulement ; séparé des réponses avant l'analyse.", "fam": []}]}
+  {"n": "G2", "t": "Accepteriez-vous… ? (Si oui, écrivez-nous à l'adresse de contact : elle n'est pas demandée ici.)", "type": "cases", "o": ["Un entretien de 30 minutes", "De partager un emploi du temps sans nom", "De recevoir la synthèse des réponses"], "el": "processus / produit", "us": "Volontaires du guide d'entretien ; instances anonymes.", "fam": []}]}
 ]}

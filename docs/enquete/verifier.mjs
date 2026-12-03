@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const script = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "creer_formulaire.gs"), "utf8").replace('const CONTACT = ""', 'const CONTACT = "x@exemple.org"');
+const script = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "creer_formulaire.gs"), "utf8").replace('const CONTACT = ""', 'const CONTACT = "x@exemple.org"').replace('const RESPONSABLE = ""', 'const RESPONSABLE = "Responsable d\'essai"');
 const pages = [{ items: [], apres: null }];
 const base = (kind) => {
     const it = { kind, choices: null };
@@ -50,3 +50,16 @@ const complets = parcours.filter((p) => p.vues > 1);
 if (!complets.some((p) => p.chemin.some((c) => c.startsWith("Quand un groupe"))) || !complets.some((p) => !p.chemin.some((c) => c.startsWith("Quand un groupe")))) throw new Error("section C2 mal reliée");
 for (const p of parcours.filter((x) => x.vues > 1)) if (!p.chemin.includes("Pour finir")) throw new Error("parcours incomplet : " + p.chemin);
 console.log(`${parcours.length} parcours, ${Math.min(...parcours.filter((p) => p.vues > 1).map((p) => p.vues))} à ${max} questions.`);
+
+// corrigerFormulaire : sans réponse la question e-mail disparaît, avec réponses elle devient muette et rien n'est effacé
+for (const reponses of [0, 2]) {
+    const items = ["Acceptez-vous que vos réponses soient utilisées, sans nom, pour cette étude ?", "Accepteriez-vous… ?", "Si oui, à quelle adresse e-mail vous écrire ?", "Autre question"].map((titre) => {
+        const it = { titre, getTitle: () => it.titre, setTitle: (t) => ((it.titre = t), it), setHelpText: () => it };
+        return it;
+    });
+    const f = { setDescription: (t) => ((f.texte = t), f), setConfirmationMessage: () => f, setCollectEmail: () => f, getResponses: () => Array(reponses), getItems: () => [...items], deleteItem: (it) => items.splice(items.indexOf(it), 1) };
+    new Function("FormApp", "Logger", script + "\ncorrigerFormulaire();")({ ...FormApp, openByUrl: () => f }, { log: () => {} });
+    if (f.texte.includes("VALIDER") || !f.texte.includes("Responsable d'essai") || !f.texte.includes("09-08")) throw new Error("introduction");
+    if (items.length !== (reponses ? 4 : 3) || items.some((i) => i.titre.startsWith("Si oui") || i.titre.startsWith("Acceptez-vous"))) throw new Error("correction");
+}
+console.log("corrigerFormulaire : 2 cas, aucune réponse effacée.");

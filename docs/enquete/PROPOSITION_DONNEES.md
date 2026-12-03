@@ -1,4 +1,4 @@
-# Questionnaire : proposition sur les données personnelles (au visa du chef)
+# Questionnaire : proposition sur les données personnelles (**validée par le chef le 3 déc. 2026**)
 
 3 décembre 2026, par le coordinateur. Texte de la loi marocaine 09-08 lu sur une [copie en ligne](https://www.id4africa.com/main/files/Morocco_Loi_09_08.pdf) (articles 2 à 5, 12, 43, 44), **pas** sur le Bulletin officiel. Ceci n'est pas un avis juridique.
 

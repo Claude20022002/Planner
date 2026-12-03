@@ -1,7 +1,7 @@
 # Questionnaire de recueil des besoins en planification d'emploi du temps
 
 3 décembre 2026, par le coordinateur, à la demande du chef. **Produit par `generer.py` depuis `questions.json` : corriger la source, jamais ce fichier** (ni `creer_formulaire.gs`).
-{{TOTAL}} questions en tout, 35 au plus vues par un répondant. Destinataires : responsables de la planification du **supérieur privé** (consigne du chef du 3 déc. : « les questions doivent être tournées supérieur privé »).
+{{TOTAL}} questions en tout, 34 au plus vues par un répondant (35 permises). Destinataires : responsables de la planification du **supérieur privé** (consigne du chef du 3 déc. : « les questions doivent être tournées supérieur privé »).
 Les modules des autres types (université publique, collège et lycée, formation professionnelle) sont **gardés en réserve**, hors du formulaire : `reserve-autres-types.json`. Ils donneront un second formulaire quand le chef le demandera.
 
 Écarts assumés à la consigne : la **ville** n'est pas demandée (elle n'alimente rien) ; **qui valide** est dans le guide d'entretien (la limite de 35 questions) ; les questions qui envoient à une section n'ont pas d'option « Autre »,
@@ -40,14 +40,14 @@ Barème : 10 s par question fermée, 30 s par grille, 60 s par question ouverte,
 ## 4. Introduction, consentement et données
 
 - L'introduction dit l'objet, la durée, le caractère facultatif, l'usage et le contact. I1 demande le consentement ; « Non » envoie le formulaire sans autre question.
-- Aucune donnée nominative obligatoire ; l'adresse e-mail (G3) est facultative. Elle est **retirée du tableur et rangée à part avant toute analyse**. Aucune réponse brute n'entre dans le dépôt.
-- **À faire valider par le chef** : la phrase sur la loi 09-08 (marquée « FORMULATION À VALIDER » dans le script), le responsable du traitement, la durée de conservation (12 mois proposés).
-  Non vérifié : si une déclaration à la CNDP est nécessaire, et si le stockage chez Google (hors du Maroc) demande une autorisation ; si des répondants d'autres pays relèvent d'un autre droit (France : RGPD). À demander à la [CNDP](https://www.cndp.ma).
+- **Aucune adresse demandée** (proposition validée par le chef, 3 déc.) : les volontaires écrivent à l'adresse de contact. Aucune réponse brute n'entre dans le dépôt.
+- Responsable : le chef, nommé **dans le script seulement**. Réponses effacées après 12 mois, messages 30 jours ([PROPOSITION_DONNEES.md](PROPOSITION_DONNEES.md), validée le 3 déc.).
+- **Non vérifié** : si une déclaration à la [CNDP](https://www.cndp.ma) est nécessaire ; question écrite à envoyer. Hors du Maroc, un autre droit peut s'ajouter (France : RGPD).
 - Le compte Google qui crée le formulaire est celui du chef ; il ne figure pas dans le dépôt.
 
 ## 5. Plan d'exploitation des réponses
 
-1. **Nettoyage** : retirer G3 (à part), supprimer tout nom écrit par mégarde dans les textes, coder les « Autre » ; garder une ligne par réponse avec A1 (rôle) et A4 (type).
+1. **Nettoyage** : supprimer tout nom écrit par mégarde dans les textes, coder les « Autre » ; garder une ligne par réponse avec A1 (rôle) et A4 (type).
 2. **Du formulaire au modèle**
 
 | Réponse | Devient | Comment |
