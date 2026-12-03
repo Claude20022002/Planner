@@ -1,6 +1,7 @@
 """Prototype : un premier planning valide, vite. Créneaux d'abord (CP-SAT), salles ensuite (CP-SAT), repli si les salles ne suivent pas.
 
-Un campus, aucune contrainte déclarée (refus clair sinon). Le vérificateur indépendant tranche toujours à la fin.
+Un ou plusieurs campus (une variable par leçon, créneau et campus ; trajet compris) ; contraintes déclarées et grilles qui se
+chevauchent refusées clairement. Le vérificateur indépendant tranche toujours à la fin.
 """
 from __future__ import annotations
 
@@ -11,6 +12,9 @@ from ortools.sat.python import cp_model
 
 from bench.adapters.milp_model import profile_instance
 from bench.verifier import verify
+
+
+ROOMS_SECONDS = 2  # affectation des salles à créneaux fixés, au plus près de l'effectif
 
 
 class Unsupported(ValueError):
@@ -27,8 +31,6 @@ class Data:
     def __init__(self, problem: dict):
         if problem.get("contraintesDeclarees"):
             raise Unsupported("contraintes déclarées")
-        if len({r["campusId"] for r in problem["salles"]}) > 1:
-            raise Unsupported("plusieurs campus")
         self.problem, self.slots = problem, {c["id"]: c for c in problem["creneaux"]}
         self.rooms = {r["id"]: r for r in problem["salles"]}
         blocked = defaultdict(set)
@@ -50,36 +52,70 @@ class Data:
                 choices[slot["id"]] = cells
             if lesson["epinglee"]:
                 choices = {lesson["creneau"]["id"]: choices.get(lesson["creneau"]["id"], (lesson["creneau"]["id"],))}
+                self.admissible[key] = frozenset({lesson["salle"]["id"]} if lesson.get("salle") else ())
             self.domain[key] = choices
-            if not choices or (not self.admissible[key] and not lesson["distanciel"]):
+            if not choices or not (self.admissible[key] or lesson["distanciel"] or lesson["epinglee"]):
                 raise Unsupported(f"leçon {key} sans valeur recevable (infaisable)")
+        # Salles admissibles rangées par campus ; None : leçon sans salle (distanciel), hors de la règle de trajet
+        self.by_campus = {}
+        for key, rooms in self.admissible.items():
+            sites = defaultdict(set)
+            for room in rooms:
+                sites[self.rooms[room]["campusId"]].add(room)
+            self.by_campus[key] = {c: frozenset(r) for c, r in sites.items()} or {None: frozenset()}
         self.lessons = {x["id"]: x for x in problem["lecons"]}
         self.overlaps = len({(c["jour"], c["debut"]) for c in problem["creneaux"]}) != len(problem["creneaux"])
         if self.overlaps:
             raise Unsupported("grilles qui se chevauchent")
+        self.close = self._close_cells()
+
+    def travel(self, one, two) -> int:
+        limits = self.problem["parametres"]
+        if one is None or two is None or one == two:
+            return 0
+        return (limits.get("trajets") or {}).get(f"{min(one, two)}-{max(one, two)}", limits["trajetDefautMinutes"])
+
+    def _close_cells(self) -> list:
+        """Couples de cases d'un même jour trop proches pour changer de campus : (case avant, case après, campus avant, campus après)."""
+        sites = sorted({r["campusId"] for r in self.rooms.values() if r["campusId"] is not None})
+        longest = max((self.travel(a, b) for a in sites for b in sites), default=0)
+        if longest and longest >= min(s["fin"] - s["debut"] for s in self.slots.values()):
+            raise Unsupported("trajet plus long qu'un créneau")  # la condition sur les voisines ne vaudrait plus pour toutes les paires
+        return [(x["id"], y["id"], a, b) for x in self.slots.values() for y in self.slots.values()
+                if x["jour"] == y["jour"] and x["fin"] <= y["debut"] and y["debut"] - x["fin"] < longest
+                for a in sites for b in sites if a != b and y["debut"] - x["fin"] < self.travel(a, b)]
 
     def minutes(self, key: str, slot: int) -> int:
         lesson, s = self.lessons[key], self.slots[slot]
         return (s["finAvecSuivant"] if lesson["longueur"] == 2 and s["finAvecSuivant"] else s["fin"]) - s["debut"]
 
 
-def _times(data: Data, limit: float, threads: int, seed: int, forbidden: list, soft: bool) -> dict | None:
+def _model(data: Data, soft: bool) -> tuple:
+    """Modèle des créneaux (et campus), sans les salles exactes."""
     model = cp_model.CpModel()
-    y = {(k, s): model.new_bool_var("") for k, choices in data.domain.items() for s in choices}
-    busy, load, classes = defaultdict(list), defaultdict(list), defaultdict(list)
+    y = {(k, s, c): model.new_bool_var("") for k, choices in data.domain.items() for s in choices for c in data.by_campus[k]}
+    busy, load, classes, sited = defaultdict(list), defaultdict(list), defaultdict(list), defaultdict(list)
     for key, choices in data.domain.items():
-        model.add_exactly_one(y[key, s] for s in choices)
+        model.add_exactly_one(y[key, s, c] for s in choices for c in data.by_campus[key])
         for s, cells in choices.items():
-            for cell in cells:
+            for campus, rooms in data.by_campus[key].items():
+                var = y[key, s, campus]
+                for cell in cells:
+                    for resource in data.resources[key]:
+                        busy[resource, cell].append(var)
+                        sited[resource, cell, campus].append(var)
+                    if rooms:
+                        classes[rooms, cell].append(var)
                 for resource in data.resources[key]:
-                    busy[resource, cell].append(y[key, s])
-                if data.admissible[key]:
-                    classes[data.admissible[key], cell].append(y[key, s])
-            for resource in data.resources[key]:
-                load[resource, data.slots[s]["jour"]].append((data.minutes(key, s), y[key, s]))
+                    load[resource, data.slots[s]["jour"]].append((data.minutes(key, s), var))
     for literals in busy.values():
         if len(literals) > 1:
             model.add_at_most_one(literals)
+    for resource in dict.fromkeys(r for r, _, _ in sited) if data.close else ():
+        for before, after, one, two in data.close:
+            left, right = sited.get((resource, before, one)), sited.get((resource, after, two))
+            if left and right:
+                model.add_at_most_one(left + right)
     limits = data.problem["parametres"]
     for (resource, _), terms in load.items():
         cap = limits["maxMinutesJourGroupe" if resource[0] == "g" else "maxMinutesJourEnseignant"]
@@ -93,19 +129,24 @@ def _times(data: Data, limit: float, threads: int, seed: int, forbidden: list, s
             terms = [v for f in families if f <= union for v in classes.get((f, cell), ())]
             if len(terms) > len(union):
                 model.add(sum(terms) <= len(union))
-    for refused in forbidden:
-        model.add_bool_or([y[k, s].negated() for k, s in refused])
     if soft:
         model.minimize(_soft(model, data, y))
+    return model, y
+
+
+def _times(data: Data, model, y: dict, limit: float, threads: int, seed: int, quick: bool, proof: bool) -> dict | None:
+    """Une recherche. `quick` : ni présolution ni relaxation linéaire, trouve vite mais ne prouve rien d'utile ; sinon réglage par défaut."""
     solver = cp_model.CpSolver()
-    solver.parameters.max_time_in_seconds = max(0.5, limit)
+    solver.parameters.max_time_in_seconds = max(0.1, limit)
     solver.parameters.num_workers, solver.parameters.random_seed = threads, seed
+    if quick:
+        solver.parameters.linearization_level, solver.parameters.cp_model_presolve = 0, False
     status = solver.solve(model)
-    if status == cp_model.INFEASIBLE and not forbidden:
+    if status == cp_model.INFEASIBLE and proof:
         raise Infeasible("aucune répartition des créneaux ne tient (relaxation sans les salles exactes)")
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         return None
-    return {k: next(s for s in choices if solver.value(y[k, s])) for k, choices in data.domain.items()}
+    return {k: next((s, c) for s in choices for c in data.by_campus[k] if solver.value(y[k, s, c])) for k, choices in data.domain.items()}
 
 
 def _soft(model, data: Data, y: dict):
@@ -114,7 +155,7 @@ def _soft(model, data: Data, y: dict):
     wishes = defaultdict(int)
     for wish in data.problem["voeux"]:
         wishes[wish["enseignantId"], wish["creneauId"]] += {"EVITER": 3, "PREFERE": -1}.get(wish["type"], 0)
-    for (key, s), var in y.items():
+    for (key, s, _), var in y.items():
         weight = sum(wishes[t, c] for t in data.lessons[key]["enseignants"] for c in data.domain[key][s])
         if weight:
             cost.append(weight * var)
@@ -131,18 +172,18 @@ def _rooms(data: Data, times: dict, limit: float, threads: int, seed: int) -> tu
     """Salles pour des créneaux fixés, au plus près de l'effectif. En cas d'échec : les leçons en cause, pour interdire ce placement."""
     model, z, cells = cp_model.CpModel(), {}, defaultdict(list)
     cost = []
-    for key, slot in times.items():
-        if not data.admissible[key]:
+    for key, (slot, campus) in times.items():
+        lesson, choices = data.lessons[key], sorted(data.by_campus[key][campus])
+        if not choices:
             continue
-        lesson = data.lessons[key]
-        for room in data.admissible[key]:
+        for room in choices:
             z[key, room] = model.new_bool_var("")
             waste = max(0, (data.rooms[room]["capacite"] - lesson["effectif"] - 1) // 10)
             if waste:
                 cost.append(waste * z[key, room])
             for cell in data.domain[key][slot]:
                 cells[room, cell].append(z[key, room])
-        model.add_exactly_one(z[key, r] for r in data.admissible[key])
+        model.add_exactly_one(z[key, r] for r in choices)
     for literals in cells.values():
         if len(literals) > 1:
             model.add_at_most_one(literals)
@@ -151,34 +192,40 @@ def _rooms(data: Data, times: dict, limit: float, threads: int, seed: int) -> tu
     solver.parameters.max_time_in_seconds, solver.parameters.num_workers = max(0.5, limit), threads
     solver.parameters.random_seed = seed
     if solver.solve(model) in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        return {k: next((r for r in data.admissible[k] if solver.value(z[k, r])), None) for k in times}, []
-    return None, [(k, s) for k, s in times.items() if data.lessons[k]["longueur"] == 2]
+        return {k: next((r for r in data.by_campus[k][times[k][1]] if solver.value(z[k, r])), None) for k in times}, []
+    return None, [(k, v) for k, v in times.items() if data.lessons[k]["longueur"] == 2]
 
 
 def start(instance: dict, limit: float, threads: int, seed: int, profile: str = "core", soft: bool = False) -> tuple[dict | None, dict]:
     """Rend (solution vérifiée ou None, mesures)."""
-    began, forbidden, rounds = perf_counter(), [], 0
+    began, forbidden, rounds, stage = perf_counter(), 0, 0, 0
     data = Data(profile_instance(instance, profile)["problem"])
+    model, y = _model(data, soft)
     built = perf_counter() - began
     solution = None
-    while perf_counter() - began < limit and rounds < 5:
-        rounds += 1
+    while limit - (perf_counter() - began) > 0.3 and forbidden < 5:
+        # Paliers qui doublent : recherche vive, puis réglage par défaut (preuve d'infaisabilité) ; queue lourde coupée par les reprises
+        quick, share = stage % 2 == 0, (4 if stage % 2 == 0 else 1.5) * 2 ** (stage // 2)
+        rest, rounds = limit - (perf_counter() - began), rounds + 1
         try:
-            times = _times(data, limit - (perf_counter() - began) - 1, threads, seed + rounds, forbidden, soft)
+            times = _times(data, model, y, min(share, rest), threads, seed + rounds, quick, not forbidden)
         except Infeasible as proof:
             return None, {"seconds": round(perf_counter() - began, 2), "prepare": round(built, 2), "rounds": rounds, "objective": None, "proof": str(proof)}
         if times is None:
-            break
-        rooms, conflict = _rooms(data, times, min(2, limit), threads, seed)
+            stage += 1
+            continue
+        rooms, conflict = _rooms(data, times, min(ROOMS_SECONDS, limit), threads, seed)
         if rooms is None:
-            forbidden.append(conflict or list(times.items()))
+            forbidden += 1
+            model.add_bool_or([y[k, s, c].negated() for k, (s, c) in conflict or times.items()])
             continue
         candidate = {"schema_version": "solution.v1", "instance_hash": instance["instance_hash"], "solver": "feasible-first",
-                     "assignments": [{"lesson_id": k, "slot_id": s, "room_id": rooms.get(k)} for k, s in times.items()]}
+                     "assignments": [{"lesson_id": k, "slot_id": s, "room_id": rooms.get(k)} for k, (s, _) in times.items()]}
         report = verify(profile_instance(instance, profile), candidate)
         if report["feasible"]:
             solution = candidate
             break
-        forbidden.append(list(times.items()))
+        forbidden += 1
+        model.add_bool_or([y[k, s, c].negated() for k, (s, c) in times.items()])
     return solution, {"seconds": round(perf_counter() - began, 2), "prepare": round(built, 2), "rounds": rounds,
                       "objective": verify(profile_instance(instance, profile), solution)["objective"] if solution else None}
