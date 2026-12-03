@@ -41,7 +41,7 @@
 
 | Objet | Où |
 |---|---|
-| Fiches R1 à R6 et bibliographie (17 références vérifiées, 12 en résumé, 1 ligne à vérifier) | `docs/recherche/` |
+| Fiches R1 à R6 et bibliographie (30 entrées : 19 vérifiées, souvent par passages, 10 en résumé, 1 à vérifier) | `docs/recherche/` |
 | Compilateur de modèle (§ 10) et réoptimisation (§ 11), équations, **sans code** | `docs/MODELE_MATHEMATIQUE.md` |
 | Brief de Claude n° 2 | `..oites\claude-2\BRIEF-MOT-14-recherche.md` (hors dépôt) |
 | CX-17, CX-18, CU-03 préparées et déposées **« ne pas commencer »** | `bench/tasks/`, boîtes |
