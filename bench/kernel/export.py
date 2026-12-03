@@ -1,10 +1,12 @@
-"""Exporte les faits du contrat v1.1 sous forme d'identifiants denses."""
+"""Exporte les faits du contrat du banc sous forme d'identifiants denses."""
 
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 
 from bench.margin import bounds
 from bench.verifier.inputs import WEIGHTS, parse
+
+from . import calendrier
 
 ABSENT = -1
 
@@ -97,13 +99,18 @@ def _declarations(ligne, contraintes, lecons, creneaux, salles):
 
 def exporter(instance, destination, profile="core", warm_start=None):
     """Écrit les sections N1 et retourne les tables de correspondance."""
-    if "calendrier" in instance["problem"]:
-        raise ValueError("Le noyau ne prend pas en charge le calendrier v1.3.")
+    date = instance["problem"].get("calendrier")
+    if isinstance(date, dict) and date.get("cmParRang") is True:
+        raise ValueError("Le noyau accepte le calendrier v1.3 uniquement avec cmParRang faux.")
     if profile not in ("core", "full"):
         raise ValueError(f"Profil inconnu : {profile}.")
     probleme, creneaux, salles, lecons = parse(instance, dict(
         schema_version="solution.v1", instance_hash=instance["instance_hash"], solver="kernel", assignments=[],
     ))
+    if "calendrier" in probleme:
+        from bench.verifier.calendar_inputs import validate
+
+        validate(probleme, lecons)
     ids_lecons = tuple(sorted(lecons))
     lecons = [lecons[i] for i in ids_lecons]
     ic, ir = _index(creneaux), _index(salles)
@@ -124,7 +131,8 @@ def exporter(instance, destination, profile="core", warm_start=None):
         poids[-1] = 0
     voeux = Counter((it[v["enseignantId"]], ic[v["creneauId"]],
                      ("INDISPONIBLE", "EVITER", "PREFERE").index(v["type"]))
-                    for v in probleme["voeux"] if v["enseignantId"] in it and v["creneauId"] in ic)
+                    for v in probleme["voeux"]
+                    if date is None and v["enseignantId"] in it and v["creneauId"] in ic)
     with destination.open("w", encoding="ascii", newline="\n") as sortie:
         ligne = lambda *valeurs: sortie.write(_texte(valeurs))
         ligne("N1", len(lecons), len(ic), len(ir), len(ig), len(it), len(ie), len(campus), len(voeux))
@@ -141,6 +149,8 @@ def exporter(instance, destination, profile="core", warm_start=None):
         ligne("TRAJETS")
         for a in campus:
             ligne(*(_trajet(a, b, params) for b in campus))
+        if date is not None:
+            calendrier.ecrire(ligne, probleme, lecons, groupes, ig, it, ic, ie)
         ligne("VOEUX")
         for (enseignant, creneau, type_voeu), nombre in sorted(voeux.items()):
             ligne(enseignant, creneau, type_voeu, nombre)

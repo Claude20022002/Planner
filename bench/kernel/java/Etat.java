@@ -6,6 +6,7 @@ final class Etat {
     final int[] creneau, salle, position, occupation;
     final Journee[] journees;
     final DeltaDeclare declare;
+    final EtatCalendrier calendrier;
     final long[] score = new long[Score.NOMBRE];
     private final int[] enseignements;
     private final int largeur;
@@ -23,9 +24,10 @@ final class Etat {
         score[Score.ABSENTE] = n;
         for (Donnees.Lecon l : d.lecons) if (l.fixe) score[Score.REFERENCE]++;
         largeur = d.grille.positions.length;
-        occupation = new int[(d.ressources + d.salles.length) * largeur];
-        journees = new Journee[d.ressources * 6];
-        enseignements = new int[d.enseignements * 6];
+        calendrier = d.calendrier == null ? null : new EtatCalendrier(this);
+        occupation = calendrier == null ? new int[(d.ressources + d.salles.length) * largeur] : null;
+        journees = calendrier == null ? new Journee[d.ressources * 6] : null;
+        enseignements = calendrier == null ? new int[d.enseignements * 6] : null;
         declare = new DeltaDeclare(this);
     }
 
@@ -56,6 +58,10 @@ final class Etat {
         score[Score.ABSENTE] -= sens;
         if (lecon.fixe && c == lecon.fixeC && s == lecon.fixeS) score[Score.REFERENCE] -= sens;
         modifierUnitaire(lecon, c, s, sens);
+        if (calendrier != null) {
+            calendrier.modifier(l, p, s, sens);
+            return;
+        }
         if (s >= 0) modifierOccupation(d.ressources + s, p, Score.SALLE, sens);
         int index = lecon.enseignement * 6 + h.jour();
         int nombre = enseignements[index];
@@ -84,15 +90,14 @@ final class Etat {
             return;
         }
         int ecart = d.salles[s].capacite() - l.effectif;
-        if (ecart < 0) {
-            int manque = l.effectif - d.salles[s].limite();
-            if (manque > 0) score[Score.CAPACITE] += (long)sens * (1 + manque / 10);
-            score[Score.SURPLUS] += sens * d.salles[s].surplus(l.effectif);
-        }
+        int manque = l.effectif - d.salles[s].limite();
+        if (manque > 0) score[Score.CAPACITE] += (long)sens * (1 + manque / 10);
+        int poids = l.presence == null ? 1 : l.presence.poidsJours[h.jour()];
+        if (ecart < 0) score[Score.SURPLUS] += sens * poids * d.salles[s].surplus(l.effectif);
         score[Score.TYPE] += sens * (l.defautsSalle[s] & 1);
         score[Score.EQUIPEMENT] += sens * (l.defautsSalle[s] >>> 1);
-        if (l.distance) score[Score.DISTANCE] += sens;
-        score[Score.TAILLE] += (long)sens * Math.max(0, (ecart - 1) / 10);
+        if (l.distance) score[Score.DISTANCE] += sens * poids;
+        score[Score.TAILLE] += (long)sens * poids * Math.max(0, (ecart - 1) / 10);
     }
 
     void activerGuidage() {
@@ -130,6 +135,13 @@ final class Etat {
         int total = 0;
         for (int q : d.grille.chevauchements[p]) total += occupation[base + q];
         return total;
+    }
+
+    int collisions(int l, int u, int p) {
+        if (calendrier == null) return collisions(u, p);
+        int jour = d.grille.positions[p].jour();
+        long masque = d.lecons[l].presence(u, jour);
+        return calendrier.occupation.collisions(u, p, masque);
     }
 
     private void modifierOccupation(int u, int p, int code, int sens) {

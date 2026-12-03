@@ -137,7 +137,7 @@ final class Construction {
             if (!index.ressourcesLibres(l, p)) continue;
             for (int j = 0; j < fin - premier; j++) {
                 int s = ss[premier + (j + debutS) % (fin - premier)];
-                if (index.salleLibre(s, p) && poserSiDurNul(l, c, s)) return true;
+                if (index.salleLibre(l, s, p) && poserSiDurNul(l, c, s)) return true;
             }
         }
         return false;
@@ -167,7 +167,7 @@ final class Construction {
             int debut = hasard.nextInt(ss.length);
             for (int j = 0; j < ss.length; j++) {
                 int s = ss[(j + debut) % ss.length];
-                int total = index.salle(s, p, candidats, nombre);
+                int total = index.salle(l, s, p, candidats, nombre);
                 double note = (total == nombre ? base : prix(total)) + hasard.nextDouble(0.35);
                 if (note < prix && total > 0) retenir(c, s, total, note);
                 if (total == nombre) break;

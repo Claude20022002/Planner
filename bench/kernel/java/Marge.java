@@ -47,7 +47,8 @@ final class Marge {
         long meilleur = Long.MAX_VALUE;
         for (int i = 0; i < lecon.suffisantes; i++) {
             int t = lecon.choixS[i];
-            if (t < 0 || d.salles[t].campus() != d.salles[s].campus() || etat.collisions(d.ressources + t, p) != 0) continue;
+            if (t < 0 || d.salles[t].campus() != d.salles[s].campus()
+                    || etat.collisions(l, d.ressources + t, p) != 0) continue;
             etat.retirer(l);
             etat.poser(l, c, t);
             if (etat.dur() == 0 && etat.moyen() <= moyen && etat.cout() < meilleur) {

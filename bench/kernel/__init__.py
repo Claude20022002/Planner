@@ -59,7 +59,12 @@ def lire_resultat(texte, index):
         if code == "TRACE":
             trace.append([float(champs[0]), int(champs[1]), None])
         elif code == "SCORE":
-            *brut, _, surplus = map(int, champs)
+            compteurs = list(map(int, champs))
+            if len(compteurs) == 2 + len(CODES) + 3 * len(DECLARED_CODES) + 3:
+                volume = compteurs.pop()
+            else:
+                volume = 0
+            *brut, _, surplus = compteurs
         elif code == "ACCEPTES":
             acceptations = tuple(map(int, champs))
         else:
@@ -72,16 +77,16 @@ def lire_resultat(texte, index):
         resultat["error"] = f"Construction incomplète. Leçons restant à placer au meilleur essai : {restantes}."
     if brut is not None:
         resultat.update(assignments=index.affectations(placements), t_first=trace[0][0], t_best=trace[-1][0],
-                        native_objective=int(cout), overcapacity_cost=surplus)
+                        native_objective=int(cout), overcapacity_cost=surplus, missing_hours=volume)
     return resultat, brut, int(coups)
 
 
 def _comparer(instance, solution, profile, resultat, brut):
     releve = verify(profile_instance(instance, profile), solution)
     attendu = [releve["objective"], releve["preferred_max"], *_compteurs(releve)]
-    # Un vérificateur qui ignore la marge (v1.1) rend 0 : une instance à marge est alors refusée, jamais acceptée en silence
     return (brut == attendu and resultat["native_objective"] == attendu[0]
-            and resultat["overcapacity_cost"] == releve["soft"].get("s10_overcapacity", 0))
+            and resultat["overcapacity_cost"] == releve["soft"].get("s10_overcapacity", 0)
+            and resultat["missing_hours"] == releve["medium"].get("m01_missing", 0))
 
 
 def solve(instance, time_limit, threads, seed, profile="core", warm_start=None, stop_first=False, *, _ablation=None):
@@ -112,6 +117,8 @@ def solve(instance, time_limit, threads, seed, profile="core", warm_start=None, 
             sortie = run(commande(chemin, "--seconds", restant - marge, "--seed", seed, *options), check=True,
                          capture_output=True, text=True, encoding="utf-8", timeout=restant)
             resultat, brut, _ = lire_resultat(sortie.stdout, index)
+            if "calendrier" in instance["problem"]:
+                resultat["solver_version"] = "kernel-cx16"
             record["t_build"] = resultat["t_build"]
             decalage = record["t_prepare"] + record["t_build"]
             for point in resultat["trajectory"]:
