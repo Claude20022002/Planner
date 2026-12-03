@@ -36,3 +36,19 @@
 | 16 | 18 068 (40,4 %) | 19 625 (31,1 %) |
 
 **Point d'arrêt du plan franchi sur une instance sur deux** (perte de 52,5 %, seuil 50 %), et le critère « à 5 % près sans calendrier » n'est **pas tenu** sur le privé 800 (−13,7 %). CX-16 **n'est pas fusionnée**. Décision du chef : question 1.
+
+## Recherche (branche `etude/mot-14-recherche`)
+
+| Objet | Où |
+|---|---|
+| Fiches R1 à R6 et bibliographie (17 références vérifiées, 12 en résumé, 1 ligne à vérifier) | `docs/recherche/` |
+| Compilateur de modèle (§ 10) et réoptimisation (§ 11), équations, **sans code** | `docs/MODELE_MATHEMATIQUE.md` |
+| Brief de Claude n° 2 | `..oites\claude-2\BRIEF-MOT-14-recherche.md` (hors dépôt) |
+| CX-17, CX-18, CU-03 préparées et déposées **« ne pas commencer »** | `bench/tasks/`, boîtes |
+
+Mesure de graphe (aucun code nouveau) : voisinage à 1 saut ≈ 40 séances ; à 2 sauts **48 à 97 %** de l'instance (médiane).
+
+## À faire à la reprise
+
+1. `reconfirm` (serveur, 132 calculs ; lue contre le § 1 quinquies ; archive `resultats-reconfirm.tar.gz`). 2. Décision du chef sur CX-16/CX-17 et sur les feux verts. 3. Relire les livrables de Claude n° 2.
+
