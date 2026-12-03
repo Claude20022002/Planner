@@ -21,8 +21,9 @@ Paramètres (volumes, durées, capacités, marge, disponibilités, dates, coûts
 
 ## 2. Variables : choix justifié
 
-Entiers $s_\ell, r_\ell$ à domaines filtrés, intervalles dérivés, `disjunctive` par personne, paires réifiées pour les salles (**hybride**, `proto/modele/base.mzn`). Raisons : lisible ; un seul jeu de contraintes pour CP-SAT, Chuffed, Gecode et HiGHS (linéarisé par MiniZinc) ; le filtrage du domaine rend inutiles h04 à h10.
-Écartées : $x_{\ell sr}$ (2,3 millions de variables à S6, contre 118 000 pour $y+z$) ; intervalles optionnels par salle (forme de `bench/adapters/cpsat`, **volontairement différente** du prototype pour que les deux écritures se contrôlent).
+Binaires $y_{\ell s}$ (créneau), $z_{\ell r}$ (salle), $x_{\ell sr}$ (les deux), reliées par des sommes, et entiers $c_\ell, r_\ell$ pour relire la solution (`proto/modele/base.mzn`). Conflits par **cases** (intervalles élémentaires) : au plus une séance par personne, par salle et par case.
+**Mesuré** : une première écriture à intervalles et tables (`element`, `disjunctive`) n'avait aucune relaxation utile (S1-easy : 430, borne 0) ; l'écriture binaire **prouve l'optimum 72** de S1-easy en 62 s sur 4 fils (`proto/ECARTS.md`, E2). Un seul jeu de contraintes pour CP-SAT, Chuffed, Gecode et HiGHS ; h04 à h10 sont dans les domaines.
+Prix : $x_{\ell sr}$ croît comme séances × créneaux × salles (2,3 millions à S6). Écriture **indépendante** de `bench/adapters/cpsat` (intervalles optionnels) et de `bench/adapters/milp_model.py` (affectation seule), pour que les modèles se contrôlent entre eux.
 
 ## 3. Objectif
 
@@ -72,7 +73,7 @@ Lexicographique : dur, puis moyen (indispensable), puis $C$ (somme pondérée). 
 | S5 | 787 | 40 | 60 | 180 | 574 260 | 44 466 | 14 206 | 102 837 | 19 200 |
 | S6 | 1 548 | 40 | 120 | 360 | 2 250 456 | 118 176 | 27 454 | 398 611 | 38 400 |
 
-Le prototype pose deux réifications par paire à salle commune et par salle : **au-delà de S4, la mémoire de la traduction MiniZinc est à mesurer**. Il n'est pas destiné à S5 et S6 (étape 3, point 3 : meilleure solution et borne, sans optimum).
+Le prototype crée $x_{\ell sr}$ : **au-delà de S3, la mémoire de la traduction MiniZinc est à mesurer**. Il n'est pas destiné à S5 et S6 (étape 3, point 3 : meilleure solution et borne, sans optimum).
 
 ## 6. Traçabilité : questionnaire → modèle → test
 

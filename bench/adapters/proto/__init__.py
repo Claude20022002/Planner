@@ -37,7 +37,8 @@ def solve(instance, time_limit, threads, seed, profile="core", warm_start=None):
                           trajectory=[[record["t_build"] + t, c, None] for t, c in out["trajectoire"]],
                           t_first=record["t_build"] + out["trajectoire"][0][0], t_best=record["t_build"] + out["trajectoire"][-1][0])
         solution = reconcile(record, result, instance, warm_start, out["statut"] == "timeout")
-        if solution is not None and out["objectif"] != record["objective"]:
+        # Sans preuve, les variables auxiliaires peuvent être lâches : le coût vérifié peut être plus bas que l'annoncé, jamais plus haut
+        if solution is not None and (record["objective"] > out["objectif"] or out["statut"] == "optimal" and record["objective"] != out["objectif"]):
             record.update(status="error", invalid=True, error=f"Coût annoncé {out['objectif']}, vérifié {record['objective']}.", bound=None, gap_unified=None)
             solution = None
     except SansValeur:

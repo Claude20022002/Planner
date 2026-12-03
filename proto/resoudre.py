@@ -23,7 +23,7 @@ def lancer(donnees: dict, solveur: str, secondes: float, fils: int = 1, graine: 
         pathlib.Path(dossier, "d.json").write_text(json.dumps(donnees), encoding="utf8")
         for f in MODELE.glob("*.mzn"):
             pathlib.Path(dossier, f.name).write_text(f.read_text(encoding="utf8"), encoding="utf8")
-        options = ["--solver", SOLVEURS[solveur], "--time-limit", str(int(secondes * 1000)), "-s", "-a" if solveur in ("cp-sat", "chuffed", "gecode") else "-i", "--json-stream", "--output-mode", "json",
+        options = ["--solver", SOLVEURS[solveur], "--time-limit", str(int(secondes * 1000)), "-s", "-i", "--json-stream", "--output-mode", "json",
                    *(["-r", str(graine)] if solveur != "highs" else []), *(["-p", str(fils)] if solveur in ("cp-sat", "highs", "gecode") and fils > 1 else [])]
         natif = os.environ.get("PROTO_MINIZINC")
         nom = f"proto-{uuid4().hex[:8]}"

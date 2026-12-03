@@ -2,7 +2,7 @@
 
 Modèle : [docs/MODELE_MATHEMATIQUE.md](../docs/MODELE_MATHEMATIQUE.md) et [docs/MODELE_FICHES.md](../docs/MODELE_FICHES.md). Données synthétiques seulement.
 
-**Pourquoi MiniZinc** : une contrainte se lit comme sa formule, les contraintes globales (`disjunctive`) sont natives, et un même modèle se résout avec CP-SAT, Chuffed, Gecode et HiGHS, donc se contrôle lui-même. CPMpy dépendrait des mêmes solveurs sans cette séparation modèle / données.
+**Pourquoi MiniZinc** : une contrainte se lit comme sa formule, données et modèle sont séparés, et un même modèle se résout avec CP-SAT, Chuffed, Gecode et HiGHS, donc se contrôle lui-même. CPMpy dépendrait des mêmes solveurs sans cette séparation modèle / données.
 
 | Fichier | Rôle |
 |---|---|

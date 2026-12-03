@@ -106,6 +106,10 @@ def preparer(instance: dict, profil: str = "core", drapeaux: dict | None = None)
         occupes.append(x["longueur"])
         cout_c.append(couts)
         cout_s.append(prix)
+    # Cases : intervalles élémentaires entre deux bornes consécutives de la grille ; deux leçons se chevauchent si elles ont une case commune
+    bornes = sorted({b for s in creneaux for b in (HALF_DAY * s["jour"] + s["debut"], HALF_DAY * s["jour"] + s["fin"])} | {f for ligne in fin for f in ligne})
+    d["A"] = max(1, len(bornes) - 1)
+    d["cases"] = [[{"set": [i for i, (b, e) in enumerate(zip(bornes, bornes[1:]), 1) if depart <= b and e <= f]} for depart, f in zip(d["debut"], ligne)] for ligne in fin]
     feuilles, profs, enseignements, cm, autres = {}, {}, {}, {}, {}
     for i, x in enumerate(lecons, 1):
         for g in set(x["feuilles"] or x["groupesDirects"]):

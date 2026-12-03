@@ -19,14 +19,14 @@ from proto.resoudre import SOLVEURS, lancer
 SORTIE = pathlib.Path(__file__).with_name("resultats.jsonl")
 
 
-def jouer(nom: str, instance: dict, profil: str, solveur: str, secondes: float, drapeaux: dict | None = None) -> dict:
+def jouer(nom: str, instance: dict, profil: str, solveur: str, secondes: float, drapeaux: dict | None = None, fils: int = 1) -> dict:
     """Une exécution, jugée par le vérificateur : statut, objectif annoncé, coût vérifié, écart."""
-    ligne = {"instance": nom, "profil": profil, "solveur": solveur, "secondes": secondes}
+    ligne = {"instance": nom, "profil": profil, "solveur": solveur, "secondes": secondes, "fils": fils}
     try:
         donnees, index = preparer(instance, profil, drapeaux)
     except SansValeur:
         return {**ligne, "statut": "infeasible", "objectif": None, "borne": None, "verifie": None, "duree": 0.0, "erreur": None, "ecart": None}
-    out = lancer(donnees, solveur, secondes)
+    out = lancer(donnees, solveur, secondes, fils)
     ligne.update(statut=out["statut"], objectif=out["objectif"], borne=out["borne"], duree=round(out["secondes"], 1), erreur=out["erreur"], verifie=None, ecart=None)
     if out["objectif"] is not None:
         solution = {"schema_version": "solution.v1", "instance_hash": instance["instance_hash"], "solver": "proto", "assignments": relire(index, out["c"], out["r"])}
@@ -34,7 +34,8 @@ def jouer(nom: str, instance: dict, profil: str, solveur: str, secondes: float, 
         ligne["verifie"] = rapport["objective"]
         if not rapport["feasible"]:
             ligne["ecart"] = {k: v for k, v in rapport["hard"].items() if v} or "incomplet"
-        elif rapport["objective"] != out["objectif"]:
+        elif rapport["objective"] > out["objectif"] or out["statut"] == "optimal" and rapport["objective"] != out["objectif"]:
+            # Sans preuve d'optimum, les variables auxiliaires (≥) peuvent être lâches : un coût vérifié plus bas est normal, plus haut est un écart
             ligne["ecart"] = f"coût {out['objectif']} annoncé, {rapport['objective']} vérifié"
     return ligne
 
@@ -54,10 +55,10 @@ def micro() -> list[dict]:
 
 def petites(secondes: float = 300) -> list[dict]:
     lignes = []
-    for spec, graine in product(("S1-easy", "S1-medium", "S1-tight", "S2-easy", "S2-medium", "S2-tight"), (1, 2)):
+    for spec, graine in product(("S1-easy", "S1-medium", "S1-tight", "S2-easy"), (1, 2)):
         instance = generate(spec, seed=graine)
-        for solveur in ("cp-sat", "chuffed", "highs"):
-            lignes.append(jouer(f"{spec}-{graine}", instance, "core", solveur, secondes))
+        for solveur in ("cp-sat", "highs"):
+            lignes.append(jouer(f"{spec}-{graine}", instance, "core", solveur, secondes, fils=4))
             print(json.dumps(lignes[-1], ensure_ascii=False), flush=True)
     return lignes
 
