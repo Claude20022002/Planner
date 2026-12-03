@@ -7,7 +7,9 @@ import sys
 import unittest
 from unittest.mock import patch
 
+from bench.adapters.cbc.engine import optimize as optimize_cbc
 from bench.adapters.common import reconcile, run
+from bench.adapters.milp_model import build_model
 from bench.adapters.processes import run_process
 from bench.adapters.records import gap, initial, validate_record
 from bench.verifier.tests.fixtures import assignment
@@ -38,6 +40,24 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(r["status"], "timeout")
         self.assertIsNone(r["t_build"])
         self.assertIsNone(solution)
+
+    def test_cbc_bound_without_witness(self):
+        from pulp import LpSolutionNoSolutionFound
+
+        instance = bench_instance(list(cases())[-1])
+        matrix = build_model(instance)
+        self.assertEqual(matrix.offset, 1)
+        request = dict(threads=1, seed=1, limit=10, warm_start=None)
+
+        def stop_at_bound(model, engine):
+            Path(engine.optionsDict["logPath"]).write_text("Lower bound: 0.00\n", encoding="utf-8")
+            model.sol_status = LpSolutionNoSolutionFound
+
+        with TemporaryDirectory() as scratch, patch("pulp.LpProblem.solve", stop_at_bound):
+            result = optimize_cbc(matrix, request, 10, Path(scratch), monotonic())
+        self.assertEqual(result["status_claimed"], "unknown")
+        self.assertEqual(result["bound"], 0)
+        self.assertNotIn("assignments", result)
 
     def test_proof_requires_agreement(self):
         instance = bench_instance(next(cases()))

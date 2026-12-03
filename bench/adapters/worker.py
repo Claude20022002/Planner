@@ -12,6 +12,7 @@ ENGINES = {
     "cpsat": "bench.adapters.cpsat.engine",
     "highs": "bench.adapters.highs.engine",
     "cbc": "bench.adapters.cbc.engine",
+    "scip": "bench.adapters.scip.engine",
 }
 
 

@@ -4,9 +4,10 @@ from copy import deepcopy
 from itertools import product
 import unittest
 
-from bench.adapters import cbc, cpsat, highs
+from bench.adapters import cbc, cpsat, highs, scip
 from bench.adapters.cbc.engine import options as cbc_options
 from bench.adapters.highs.engine import options as highs_options
+from bench.adapters.scip.engine import options as scip_options
 from bench.adapters.milp_model import build_model, profile_instance
 from bench.adapters.records import validate_record
 from bench.generator import generate
@@ -47,12 +48,14 @@ class MatrixTests(unittest.TestCase):
             cbc_kwargs = cbc_options(request, 60, "cbc.log", True)
             self.assertEqual(cbc_kwargs["threads"], threads)
             self.assertIn("randomCbcSeed 17", cbc_kwargs["options"])
+            self.assertEqual(scip_options(request)["parallel/maxnthreads"], threads)
+            self.assertEqual(scip_options(request)["randomization/randomseedshift"], 17)
 
     def test_declared_rejected(self):
         p = next(cases())
         p["contraintesDeclarees"] = [dict(id=1, famille="PLAGE", niveau="DUR",
                                          lecons=[], creneaux=[], salles=[])]
-        for adapter in (cbc, cpsat, highs):
+        for adapter in (cbc, cpsat, highs, scip):
             r, solution = adapter.solve(bench_instance(p), 10, 1, 1)
             self.assertEqual(r["status"], "error")
             self.assertIn("déclarées", r["error"])
@@ -97,6 +100,9 @@ class EngineTests(unittest.TestCase):
 
     def test_highs(self):
         self.check_engine(highs)
+
+    def test_scip(self):
+        self.check_engine(scip)
 
     def test_cpsat(self):
         self.check_engine(cpsat)

@@ -48,7 +48,9 @@ def optimize(matrix, request, remaining, directory, start):
                                  np.array(list(hint.values()), dtype=np.float64))
         if code == highspy.HighsStatus.kError:
             raise ValueError("HiGHS refuse la solution initiale.")
-    highs.setOptionValue("time_limit", max(0.001, min(remaining, request["limit"] - (monotonic() - start))))
+    remaining = min(remaining, request["limit"] - (monotonic() - start))
+    # Laisse le temps de publier la borne avant l'arrêt externe.
+    highs.setOptionValue("time_limit", max(0.001, remaining - min(1.0, remaining / 10)))
     search = monotonic()
     run_status = highs.run()
     status, info = highs.getModelStatus(), highs.getInfo()
