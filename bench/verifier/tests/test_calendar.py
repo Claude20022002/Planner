@@ -139,7 +139,7 @@ def test_alternative_room_may_be_busy_in_other_weeks():
     assert check(problem, assignments)["avoidable"] == 0
 
 
-def test_rank_pairs_meetings_across_weeks_for_each_common_group():
+def test_rank_pairs_meetings_across_weeks_once_per_pair_of_teachings():
     problem, assignments = example()
     dated(problem, 3)
     problem["lecons"][0].update(type="CM", enseignementId=1, semaines=[2, 3],
@@ -148,7 +148,7 @@ def test_rank_pairs_meetings_across_weeks_for_each_common_group():
                                 groupes=[1, 2], groupesDirects=[1, 2], feuilles=[1, 2])
     assert check(problem, assignments)["soft"]["s03_cm_first"] == 0
     problem["calendrier"]["cmParRang"] = True
-    assert check(problem, assignments)["soft"]["s03_cm_first"] == 4
+    assert check(problem, assignments)["soft"]["s03_cm_first"] == 2  # une fois par couple, jamais par groupe commun
 
 
 @pytest.mark.parametrize("field,value", [

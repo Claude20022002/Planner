@@ -145,14 +145,11 @@ def course_scores(placed, dates, ranked, soft):
             continue
         cm_dates = [p for p in cms if teaching(p) == left]
         other_dates = [p for p in others if teaching(p) == right]
-        common = set()
-        for cm, other in product((p for p in cm_members if teaching(p) == left),
-                                 (p for p in other_members if teaching(p) == right)):
-            common.update(g for g in cm.lesson["groupesDirects"] if g in other.lesson["groupes"])
-            common.update(g for g in other.lesson["groupesDirects"] if g in cm.lesson["groupes"])
-        for group in common:
-            sides = [sorted(p.date for p in side if group in p.lesson["groupes"] + p.lesson["groupesDirects"])
-                     for side in (cm_dates, other_dates)]
+        linked = any(set(cm.lesson["groupesDirects"]).intersection(other.lesson["groupes"])
+                     or set(other.lesson["groupesDirects"]).intersection(cm.lesson["groupes"])
+                     for cm in cm_members if teaching(cm) == left for other in other_members if teaching(other) == right)
+        if linked:
+            sides = [sorted(p.date for p in side) for side in (cm_dates, other_dates)]
             soft["s03_cm_first"] += sum(b < a for a, b in zip(*sides))
 
 

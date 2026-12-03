@@ -41,7 +41,7 @@ MUTANTS = [
                         "soft.s01_one_campus, soft.s04_gaps")],
      [cases.test_wish_travel_daily_and_soft_aggregation]),
     ("s03", calendar, [('if calendar.get("cmParRang", False):', "if False:")],
-     [cases.test_rank_pairs_meetings_across_weeks_for_each_common_group]),
+     [cases.test_rank_pairs_meetings_across_weeks_once_per_pair_of_teachings]),
     ("s05-s06", calendar, [('sum(hits(kind, p.teachers, p.occupied, dates))',
                            'sum(n > 0 for n in hits(kind, p.teachers, p.occupied, dates))')],
      [cases.test_wish_travel_daily_and_soft_aggregation]),

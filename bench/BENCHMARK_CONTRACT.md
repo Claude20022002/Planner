@@ -182,7 +182,7 @@ Deux leçons **se rencontrent** pour `u` si `meet(a, u) ∩ meet(b, u)` n'est pa
 | h12 | paires de leçons voisines **dans une semaine** en faute dans au moins une semaine, comptées une fois par ressource |
 | s01, s04, s09 | **somme sur les semaines** du décompte de la journée de cette semaine (feuilles présentes) |
 | s02 | paires du même enseignement et du même jour, × nombre de semaines où elles se rencontrent |
-| s03 | `cmParRang` faux : couple en faute × nombre de semaines communes. Vrai : pour chaque couple (enseignement CM, autre enseignement du même cours, un groupe en commun), les réunions de chacun triées par (semaine, jour, début) ; 1 par rang `i` présent des deux côtés où la `i`-ième autre commence **strictement avant** la `i`-ième du CM |
+| s03 | `cmParRang` faux : couple en faute × nombre de semaines communes. Vrai : pour chaque couple (enseignement CM, autre enseignement du même cours) ayant **au moins un** groupe en commun, compté **une fois** quel que soit le nombre de groupes, **toutes** les réunions de chacun triées par (semaine, jour, début) ; 1 par rang `i` présent des deux côtés où la `i`-ième autre commence **strictement avant** la `i`-ième du CM |
 | s05, s06 | par créneau occupé et vœu : nombre de semaines de `meet(l)` où le vœu vaut |
 | s07, s08, s10 | décompte de la leçon × `|meet(l)|` |
 | `P` | somme, sur les leçons, du maximum par créneau recevable (régime et longueur, jours fermés non retirés) du nombre de couples (vœu `PREFERE`, semaine de la leçon) touchés |
@@ -191,7 +191,7 @@ Deux leçons **se rencontrent** pour `u` si `meet(a, u) ∩ meet(b, u)` n'est pa
 
 Un `joursFermes` hors de 1..W ou 1..6, une semaine en double, un masque vide, une feuille inconnue : entrée invalide (code 2). `contraintesDeclarees` avec `calendrier` : **refus clair** en v1.3. `expected_feasibility` et la tension `rho` gardent leur sens, semaine par semaine (la plus chargée).
 
-Relations attendues : (a) toutes les leçons de 1 à W, aucun jour fermé, `cmParRang` faux, sans volume : **mêmes violations dures qu'en v1.2 et `C = W × C(v1.2)`** ; (b) à leçons fixées, retirer une semaine d'un masque n'ajoute jamais de violation dure (trajets plus courts qu'un créneau, § 3.2) ;
+Relations attendues : (a) toutes les leçons de 1 à W, aucun jour fermé, `cmParRang` faux, sans volume : **mêmes violations dures qu'en v1.2 et `C = W × C(v1.2)`** ; (b) à leçons fixées, retirer une semaine d'un masque n'ajoute jamais de violation dure, si les trajets sont plus courts qu'un créneau (§ 3.2) **et si la ressource n'a pas de chevauchement** (contre-exemple de CX-15 : retirer la séance du milieu de trois qui se chevauchent rend voisines les deux autres) ;
 (c) deux leçons de masques disjoints n'entrent jamais en conflit, quelle que soit la ressource ; (d) un moteur qui ignore `calendrier` doit le refuser, jamais le taire.
 
 ## 4. Gap, formule unique
@@ -256,4 +256,4 @@ Graines : 1 à 99 pour la **calibration**, 1 000 et plus pour le **verdict**.
 - **v1.1** (2 déc. 2026, R1) : types des identifiants, sens de `groupes`, départage des tris, réponses aux questions de CX-01 à CX-03. Vérificateur confronté
   au score natif de l'image corrigée : 100 cas sur 100 sans écart, sur les 20 règles.
 - **v1.2** (3 déc. 2026) : marge de capacité (`tolerance`, `hard_cap`, `s10_overcapacity`, `overcapacity`, `o01_avoidable`), demandée par le chef ; pentes et valeurs par défaut validées le jour même. Sans marge, rien ne change.
-- **v1.3** (3 déc. 2026) : calendrier (§ 3.7), plan validé par le chef. Champs facultatifs ; sans eux, rien ne change. Schéma et code : CX-15.
+- **v1.3** (3 déc. 2026) : calendrier (§ 3.7), plan validé par le chef. Champs facultatifs ; sans eux, rien ne change. Code : CX-15, reçue le 3 déc. ; relation (b) et `cmParRang` précisés à cette recette.
