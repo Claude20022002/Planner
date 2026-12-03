@@ -19,6 +19,9 @@ umask 077; nano ~/planner-bench/notify.env      # TELEGRAM_TOKEN=…  puis  TELE
 
 À la place, un webhook n8n (`n8n-notification.json`) : une ligne `NOTIFY_URL=https://…`.
 
+Noyau Java (campagne `starts`) : décompresser un JDK 21 (Temurin, même version que l'image du solveur) dans `~/planner-bench/jdk/`, et les instances
+simulées (`python -m bench.runner.starts --export`, sur le poste) dans `~/planner-bench/instances/`. Rien ne s'installe dans le système.
+
 Lancer, suivre, arrêter :
 
 ```bash

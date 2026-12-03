@@ -8,6 +8,8 @@ export BENCH_CPUSET="${BENCH_CPUSET:-2,3}"          # deux cœurs sur quatre : l
 export BENCH_HOST_ID="${BENCH_HOST_ID:-serveur-1}"  # jamais le nom réel de la machine dans les résultats
 export BENCH_THREADS_MAX="${BENCH_THREADS_MAX:-2}"
 MEMOIRE_MIN_MO="${BENCH_MEMOIRE_MIN_MO:-2500}"      # en dessous, on ne lance pas ; pas d'échange sur ce serveur
+export BENCH_INSTANCES="${BENCH_INSTANCES:-$TRAVAIL/instances}"  # instances simulées envoyées du poste, hors dépôt
+for jdk in "$TRAVAIL"/jdk/jdk-*/bin; do [ -d "$jdk" ] && export PATH="$jdk:$PATH"; done  # JDK 21 du noyau, sans installation système
 mkdir -p "$ETAT"
 # L'adresse du webhook est secrète : fichier lisible par le compte seul, hors du dépôt
 [ -f "$TRAVAIL/notify.env" ] && { set -a; . "$TRAVAIL/notify.env"; set +a; }
