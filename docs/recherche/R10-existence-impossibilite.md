@@ -40,3 +40,22 @@ Généralisation sûre : la même règle de compatibilité dans la condition C (
 *Coût* (*calcul*) : au plus $\lvert S_\ell\rvert\,\lvert S_{\ell'}\rvert\le912^2\approx8{,}3\cdot10^5$ tests par paire ; on ne regarde que les paires d'une même ressource à campus disjoints et petits domaines. Temps réel : à mesurer.
 
 **Ce que ni C ni T ne voient** : une impossibilité qui demande de raisonner sur un enchaînement de trois séances ou plus (avec un campus intermédiaire), ou sur la combinaison des salles et des personnes ; elles restent « non tranché ».
+
+## 3. Ajouter ne rend jamais impossible ? Règle par règle
+
+« Faisable » = c01, c02 et les règles dures à 0, contraintes déclarées `DUR` comprises (contrat § 3.1, § 3.2, § 3.4). **Lemme M** (*démontré*) : si un ajout ne change ni les données des objets existants ni l'évaluation des règles sur une affectation qui n'utilise pas l'objet ajouté, une solution de l'ancien problème reste une solution du nouveau. Il suffit donc de vérifier chaque règle sur l'ancienne solution, inchangée.
+
+| Règle | Salle ajoutée | Créneau ajouté | Places ajoutées (capacité, `relative_pct`, `places`, `hard_cap`) |
+|---|---|---|---|
+| c01, c02 | inchangées | inchangées | inchangées |
+| h01, h04 à h07 | portent sur les salles **utilisées** : inchangées | inchangées | h04 : augmenter une valeur **déjà donnée** ne fait pas décroître `limite` = min(`capacite` + `d_max`, `hard_cap`). Mais **poser** un champ absent peut l'abaisser : `d_max` est le plus petit des champs donnés (capacité 100, 10 % : 10 places ; ajouter `places` = 2 : 2), et un `hard_cap` neuf plafonne |
+| h02, h03, h10, h11 | inchangées (positions et `dur` des leçons placées identiques) | **inchangées si** aucun créneau existant ne change son `suivantId` ou `finAvecSuivant` (voir ci-dessous) | inchangées |
+| h08, h09 | inchangées | idem | inchangées |
+| h12 (voisines) | tri des seules leçons **ayant une salle**, salles utilisées : inchangé | idem | inchangé |
+| `d_plage` | compte les leçons placées dans les salles **listées** : la salle neuve n'est pas listée | compte les créneaux occupés **listés** : idem | inchangé |
+| `d_plafond`, `d_repartition`, `d_ensemble` | ne lisent que les leçons placées : inchangés | idem | inchangés |
+
+**Le piège du créneau suivant** (*démontré*). Si l'ajout fixe le suivant d'un créneau $c$ qui n'en avait pas (fin de demi-journée), aucune ancienne solution n'avait de séance double en $c$ (h09) : rien ne change. Mais s'il **remplace** le suivant de $c$, une séance double en $c$ change de fin. Contre-exemple : $c_1$ (8 h-9 h) a pour suivant $c_2$ (9 h-10 h) ; D (double, même groupe que F) n'est recevable qu'en $c_1$ ; F n'est recevable qu'en $c_3$ (10 h-11 h). Faisable. On ajoute $c^*$ (9 h-10 h 30) et on en fait le suivant de $c_1$ : D finit à 10 h 30, chevauche F (h03), et le problème devient impossible. Règle : un ajout de créneau est monotone **s'il ne modifie aucun lien existant**.
+**Hors faisabilité.** `o01_avoidable` n'est ni dur ni souple (§ 3.6) : une salle neuve, ou des places, peuvent rendre « évitable » un dépassement de l'ancienne solution. Elle reste faisable, mais un moteur doit la reprendre (avoidable = 0 exigé des moteurs). Le contrat énonce déjà la relation métamorphique pour la marge (§ 3.6, dernière ligne) ; ce tableau l'étend aux salles et aux créneaux. Retirer une indisponibilité est monotone de même (h10 ne compte que les vœux restants).
+
+**Encadrement d'un seuil** (*démontré* à partir du lemme M). Fixons une **chaîne** d'ajouts emboîtés (par exemple $k$ salles d'un même type, campus et capacité) et $P_k$ le problème avec $k$ ajouts. Une solution trouvée pour $P_k$ vaut pour tout $P_{k'}$, $k'\ge k$ ; une impossibilité prouvée pour $P_k$ vaut pour tout $k'\le k$. Le seuil $k^*$ vérifie donc $L\le k^*\le U$, avec $L$ = 1 + le plus grand $k$ prouvé impossible (comptages, conditions C et T) et $U$ = le plus petit $k$ où le noyau a **trouvé** un planning complet. Dichotomie : on essaie le milieu ; solution trouvée, $U$ descend ; impossibilité prouvée, $L$ monte ; ni l'un ni l'autre, on s'arrête et on affiche $[L, U]$. Le noyau n'étant pas monotone (heuristique), un échec à $k$ ne dit **rien**. Le seuil dépend de la chaîne choisie (quelle salle) : question du travail 5.
