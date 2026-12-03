@@ -110,6 +110,19 @@ Les débits de Codex sur le poste ne tranchent pas. De 1 à 8 dates par filière
 Mesure sur le serveur libre, après `reconfirm` : `bench/kernel/mesure_calendrier.py`, privé 300 serré et 800 moyen, graine 201, `taskset`, 5 répétitions, deux fois (600 000 et 3 000 000 coups), base `3d19840f`.
 CX-17 est proposée à la fusion si, **dans les deux budgets et les deux scénarios** : 8 dates gardent plus de 50 % du débit à 1 date, en évaluations **et** en coups par seconde ; sans calendrier, le rapport des médianes et la médiane des rapports appariés sont tous deux ≥ 95 %, en évaluations et en coups par seconde ; empreintes sans calendrier identiques. Sinon elle reste hors du banc, et l'écart est présenté au chef. Le pire cas par vœux de CX-16 est rapporté, sans seuil.
 
+**Résultat, lu le 3 décembre à 21 h 36** (serveur libre, `698c7a7f`, base `3d19840f`, 21 h 28 à 21 h 34, voisins inchangés, empreintes sans calendrier identiques ; `results/audit/2026-12-03-cx17-debits-*.serveur-1.jsonl`) :
+
+| Scénario, coups par essai | 8 dates / 1, éval./s | 8 dates / 1, coups/s | Sans calendrier : rapport des médianes | Sans calendrier : médiane appariée |
+|---|---:|---:|---:|---:|
+| privé 300, 600 000 | 544,6 % | 65,4 % | 115,5 % | 115,0 % |
+| privé 300, 3 000 000 | 436,3 % | 52,6 % | 100,9 % | 103,8 % |
+| privé 800, 600 000 | 294,8 % | 69,3 % | **87,0 %** | 98,4 % |
+| privé 800, 3 000 000 | 247,6 % | 58,3 % | 103,9 % | 101,9 % |
+
+Les quatre critères « 8 dates > 50 % » tiennent, en coups par seconde aussi (52,6 % au plus bas, marge faible). **« Sans calendrier ≥ 95 % » n'est pas tenu : 87,0 % au rapport des médianes, privé 800, 600 000 coups.** Selon la règle écrite, **CX-17 n'est pas proposée à la fusion**, bien que les trois autres lignes passent ; les essais à 600 000 coups durent 0,6 à 0,9 s et sont dispersés (74 777 à 89 727 éval./s sans calendrier). Le seuil n'est pas changé après coup.
+Constats hors critères : le calendrier coûte dès **une** date, par rapport à l'absence de calendrier : en coups par seconde 75,0 et 84,1 % (600 000), 73,1 et **59,8 %** (3 000 000). La prédiction 2 de R6 § 4 (1 date ≥ 95 %) est **réfutée**, dans les quatre cas. Le pire cas par vœux de CX-16 est sans surcoût sensible (98,3 à 103,6 % de 1 date).
+Proposition au chef : ne pas fusionner, puis une mesure de confirmation à critères écrits avant, plus longue (3 000 000 coups, 15 paires), et un profil du coût à 1 date.
+
 ## 2. Ce que dit la littérature
 
 | Technique | Principe | Où c'est établi | Transfert ici |
