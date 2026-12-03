@@ -130,6 +130,16 @@ Serveur libre, `698c7a7f`, base `3d19840f`, privé 300 serré et 800 moyen, grai
 Le résultat est présenté au chef **avec** l'échec de 600 000 coups, qui n'est pas effacé : cette confirmation ne vaut pas fusion d'office.
 Profil : après les mesures de chaque scénario, 20 000 000 coups avec JFR sur base, sans calendrier et 1 date ; il sert à **décrire** le coût à 1 date, sans seuil, et ses durées ne sont pas des mesures de débit.
 
+**Résultat, lu le 3 décembre à 22 h 00** (serveur libre, 120 mesures, empreintes sans calendrier identiques dans les 30 paires, voisins inchangés ; `results/audit/2026-12-03-cx17-confirmation.serveur-1.jsonl`, lecture par `lire_confirmation_cx17.py`, commité à 21 h 54). Entre crochets : intervalle à 95 %, sans seuil.
+
+| Scénario | Sans calendrier / base, rapport des médianes (coups/s) | Médiane appariée (coups/s) | 8 dates / 1, coups/s | 8 dates / 1, éval./s |
+|---|---:|---:|---:|---:|
+| privé 300 | 105,8 % [96,3 ; 109,6] | 104,2 % [97,8 ; 109,6] | 51,3 % [50,3 ; 52,8] | 425,9 % |
+| privé 800 | 101,2 % [96,3 ; 103,6] | 101,0 % [95,5 ; 104,1] | 56,8 % [55,6 ; 58,1] | 241,6 % |
+
+**CX-17 confirmée** : les critères du § 1 septies tiennent tous. Cela n'efface pas l'échec du § 1 sexies (87,0 %, privé 800, 600 000 coups, médiane appariée 98,4 %) : les deux sont présentés au chef. Limites : une graine (201), deux instances, marge de 1,3 point au plus bas sur « 8 dates » (privé 300).
+**Coût à 1 date**, en coups/s contre l'absence de calendrier : 70,9 % [68,9 ; 73,6] et 63,0 % [61,0 ; 65,7]. Profil JFR (cadre du haut, donc sensible à l'intégration des méthodes par la JVM) : `OccupationCalendrier$Case.collisions` 20,9 et 21,6 %, `EtatCalendrier.modifierAgenda` 14,0 et 18,6 %, `binarySearch0` 12,7 et 11,5 %, puis `trous`, `modifier` et `modifierLien` (5 à 9 % chacun). Sans calendrier, aucun de ces chemins n'existe. *Hypothèse, non testée* : un chemin rapide quand une ressource n'a qu'une classe de semaines récupérerait une part du coût ; à soumettre comme étude, pas à coder sans accord.
+
 ## 2. Ce que dit la littérature
 
 | Technique | Principe | Où c'est établi | Transfert ici |
