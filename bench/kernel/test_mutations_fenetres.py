@@ -5,7 +5,10 @@ from subprocess import run
 import pytest
 
 from . import SOURCES
-from .test_fenetres import cas_delta, cas_propositions, cas_reprise, dossier, lancer
+from .test_fenetres import (
+    GRAINES_REPRISE, cas_delta, cas_propositions, cas_reprise, dossier, lancer, observer_temoins,
+    verifier_epinglee, verifier_moyen_fenetre, verifier_reprises, verifier_temoin_global,
+)
 
 
 MUTANTS_VOISINAGES = [
@@ -25,6 +28,19 @@ MUTANTS_DELTA = [
     ("h12_travel", "if (pause < d.trajets[", "if (a != 0 && b != 0 && pause < d.trajets["),
     ("s04_gaps", "if (groupe) j.changerGroupe(", "if (groupe && l != 0) j.changerGroupe("),
     ("s09_room_change", "if (groupe && pause <= 30", "if (a != 0 && b != 0 && groupe && pause <= 30"),
+]
+
+MUTANTS_TEMOIN = [
+    ("reprise_partielle", "TemoinFenetre.java", "for (int lecon : mobiles) etat.retirer(lecon);",
+     "for (int i = 1; i < mobiles.length; i++) etat.retirer(mobiles[i]);", "Leçon déjà placée"),
+    ("reprise_sans_salle", "TemoinFenetre.java", """for (int lecon : mobiles) etat.retirer(lecon);
+        for (int i = 0; i < mobiles.length; i++) etat.poser(mobiles[i], creneaux[i], salles[i]);""",
+     """int[] sallesCourantes = etat.salle.clone();
+        for (int lecon : mobiles) etat.retirer(lecon);
+        for (int i = 0; i < mobiles.length; i++) etat.poser(mobiles[i], creneaux[i], sallesCourantes[mobiles[i]]);""",
+     "Témoin de fenêtre différent"),
+    ("temoin_garde_le_pire", "TemoinFenetre.java", "candidat >= cout", "candidat <= cout", "Témoin de fenêtre différent"),
+    ("temoin_jamais_conserve", "Recuit.java", "if (temoin != null) temoin.conserver();", "", "Témoin de fenêtre différent"),
 ]
 
 
@@ -65,7 +81,7 @@ def test_mutant_gel_confond_epinglage(dossier):
             }
         }"""),
     )
-    chemin, selection = cas_propositions(dossier)
+    chemin, selection, _ = cas_propositions(dossier)
     exiger_echec(classes, ("propositions", chemin, "FILTRE", selection), "Delta incorrect au coup 0")
 
 
@@ -73,7 +89,7 @@ def test_mutant_gel_confond_epinglage(dossier):
                          ids=[ligne[0] for ligne in MUTANTS_VOISINAGES])
 def test_mutant_voisinages(dossier, nom, strategie, original, mutant):
     classes = compiler_mutant(dossier, ("Voisinages.java", original, mutant))
-    chemin, selection = cas_propositions(dossier)
+    chemin, selection, _ = cas_propositions(dossier)
     exiger_echec(classes, ("propositions", chemin, strategie, selection), "Gelee proposee.")
 
 
@@ -89,3 +105,39 @@ def test_mutant_delta(dossier, regle, original, mutant):
     classes = compiler_mutant(dossier, ("Etat.java", original, mutant))
     args, _, _ = cas_delta(dossier, regle)
     exiger_echec(classes, args, "Delta incorrect au coup 1")
+
+
+@pytest.mark.parametrize("nom,fichier,original,mutant,message", MUTANTS_TEMOIN, ids=[ligne[0] for ligne in MUTANTS_TEMOIN])
+def test_mutant_temoin_fenetre(dossier, nom, fichier, original, mutant, message):
+    classes = compiler_mutant(dossier, (fichier, original, mutant))
+    with pytest.raises(AssertionError, match=message):
+        verifier_reprises(dossier, "FILTRE", classes)
+
+
+def test_mutant_epinglee_libre(dossier):
+    classes = compiler_mutant(dossier, ("Fenetre.java", "!donnees.lecons[l].fixe &&", "true &&"))
+    with pytest.raises(AssertionError, match="La séance épinglée est libre"):
+        verifier_epinglee(dossier, classes)
+
+
+def test_mutant_temoin_global_jamais_conserve(dossier):
+    classes = compiler_mutant(dossier, ("Recuit.java", "                execution.conserver();", ""))
+    with pytest.raises(AssertionError, match="Le témoin global est resté au départ"):
+        verifier_temoin_global(dossier, classes)
+
+
+def test_mutant_meilleur_moyen_global(dossier):
+    classes = compiler_mutant(dossier, ("Recuit.java", "temoin == null ? execution.moyen : temoin.moyen()", "execution.moyen"))
+    with pytest.raises(AssertionError, match="Oscillation perdue avec le niveau moyen global"):
+        verifier_moyen_fenetre(dossier, classes)
+
+
+def test_mutant_garde_gelee_redondante(dossier):
+    # Les coups simples, échanges et réaffectations partent de mobiles ; Kempe filtre chaque ajout.
+    # Le couplage modifie les salles du coup sans ajouter de séance. La garde est une défense redondante.
+    classes = compiler_mutant(dossier, ("Recuit.java", "        if (fenetre != null && voisinages.toucheGelee()) return courant;", ""))
+    chemin, selection, _ = cas_propositions(dossier)
+    for strategie in GRAINES_REPRISE:
+        assert observer_temoins(chemin, strategie, selection, 500, classes=classes) == observer_temoins(
+            chemin, strategie, selection, 500,
+        )

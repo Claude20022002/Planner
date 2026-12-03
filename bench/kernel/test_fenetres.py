@@ -11,7 +11,11 @@ from bench.verifier.tests.fixtures import assignment, documents, example, lesson
 
 from . import CODES, _compteurs, commande
 from .export import exporter
-from .test_noyau import dossier
+from .test_noyau import _regle, dossier
+
+
+# Ces graines donnent un placement libre différent du meilleur juste avant les deux reprises.
+GRAINES_REPRISE = {"BASE": 3, "GUIDE": 1, "FILTRE": 3, "ETALONNAGE": 1, "DESCENTE": 3, "OSCILLE": 2, "KEMPE": 3}
 
 
 def lancer(*arguments, entree=None, classes=None, verifier_sortie=True):
@@ -20,6 +24,7 @@ def lancer(*arguments, entree=None, classes=None, verifier_sortie=True):
         str(classes), "Noyau", *map(str, arguments),
     ]
     cmd[5] = "EssaiFenetre"
+    cmd.insert(1, "-Dfile.encoding=UTF-8")
     resultat = run(cmd, input=entree, capture_output=True, text=True, encoding="utf-8", timeout=180)
     if verifier_sortie:
         assert resultat.returncode == 0, resultat.stderr
@@ -36,12 +41,12 @@ def cas_propositions(dossier):
     instance, depart = documents(p, placements)
     chemin = dossier / "propositions.n1"
     index = exporter(instance, chemin, "full", depart)
-    return chemin, ",".join(str(index.lecons.index(l)) for l in ("a", "p"))
+    return chemin, ",".join(str(index.lecons.index(l)) for l in ("a", "p")), index
 
 
 @pytest.mark.parametrize("strategie", ["FILTRE", "KEMPE"])
 def test_propositions_et_refus(dossier, strategie):
-    chemin, selection = cas_propositions(dossier)
+    chemin, selection, _ = cas_propositions(dossier)
     _, simples, salles, chaines, refus = map(
         int, lancer("propositions", chemin, strategie, selection).stdout.split())
     assert simples > 0 and salles > 0 and chaines > 0 and refus > 0
@@ -59,6 +64,94 @@ def cas_reprise(dossier):
 def test_fenetre_vide_et_meilleur_global_different(dossier, strategie):
     chemin, lecon, creneau = cas_reprise(dossier)
     assert lancer("reprise", chemin, strategie, lecon, creneau).stdout.split() == ["5100", "0", "0"]
+
+
+def cas_temoins(dossier, *, cout_salle=True, oscillation=False):
+    p, _ = example()
+    # Un créneau par jour et trois salles égales, dont deux à coût minimal.
+    p["creneaux"] = [slot(j, j, 1, 480) for j in range(1, 6)]
+    p["salles"] = [room(s) for s in range(1, 4)]
+    p["contraintesDeclarees"] = [
+        _regle("PLAGE", "MOYEN", lecons=["a"], creneaux=[4], salles=[]),
+        _regle("PLAGE", "MOYEN", id=2, lecons=["b"], creneaux=[1, 4, 5], salles=[]),
+    ]
+    if cout_salle:
+        p["contraintesDeclarees"].append(
+            _regle("PLAGE", "SOUPLE", id=3, lecons=[], creneaux=list(range(1, 6)), salles=[1])
+        )
+    placements = [assignment("a", 1, 2), assignment("b", 2, 2) if oscillation else assignment("b", 5)]
+    instance, depart = documents(p, placements)
+    chemin = dossier / "temoins.n1"
+    return chemin, exporter(instance, chemin, "full", depart)
+
+
+def observer_temoins(chemin, strategie, selection, budget, *depart, graine=1, classes=None):
+    sortie = lancer("temoins", chemin, strategie, selection, graine, budget, *depart, classes=classes)
+    libres, *lignes = [list(map(int, ligne.split())) for ligne in sortie.stdout.splitlines()]
+    courant, global_ = [(tuple(ligne[:2]), list(zip(ligne[2::2], ligne[3::2], strict=True))) for ligne in lignes]
+    return libres, courant, global_
+
+
+def verifier_reprises(dossier, strategie, classes=None):
+    # Sans variation de coût au même niveau moyen, l'étalonnage garde son cycle de 5 000 coups.
+    etalonnage = strategie == "ETALONNAGE"
+    chemin, index = cas_temoins(dossier, cout_salle=not etalonnage)
+    gelee, libre = (index.lecons.index(l) for l in ("a", "b"))
+    position_gelee = index.creneaux.index(1), index.salles.index(2)
+    graine = GRAINES_REPRISE[strategie]
+    for cycle in (5_000, 10_000):
+        budget = cycle + 500 * etalonnage
+        _, courant, global_ = observer_temoins(chemin, strategie, libre, budget, graine=graine, classes=classes)
+        assert courant[1][gelee] == position_gelee, "Séance gelée déplacée"
+        assert courant == global_, f"Témoin de fenêtre différent du meilleur atteint à {budget} coups"
+        assert courant[0] == (0, 0), "Meilleur coût de la fenêtre non atteint"
+        _, avant, meilleur_avant = observer_temoins(chemin, strategie, libre, budget - 1, graine=graine, classes=classes)
+        assert avant[1][gelee] == position_gelee
+        assert avant[1][libre] != meilleur_avant[1][libre], f"Aucun écart juste avant la reprise à {budget} coups"
+
+
+@pytest.mark.parametrize("strategie", GRAINES_REPRISE)
+def test_reprises_fenetre_non_vide(dossier, strategie):
+    verifier_reprises(dossier, strategie)
+
+
+def verifier_temoin_global(dossier, classes=None):
+    chemin, index = cas_temoins(dossier)
+    libre = index.lecons.index("b")
+    _, _, global_ = observer_temoins(chemin, "FILTRE", libre, 500, classes=classes)
+    assert global_[0] == (0, 0), "Le témoin global est resté au départ"
+    creneau, salle = global_[1][libre]
+    assert index.creneaux[creneau] in (2, 3) and index.salles[salle] in (2, 3)
+
+
+def test_meilleur_global_conserve_par_la_fenetre(dossier):
+    verifier_temoin_global(dossier)
+
+
+def verifier_moyen_fenetre(dossier, classes=None):
+    chemin, index = cas_temoins(dossier, cout_salle=False, oscillation=True)
+    gelee, libre = (index.lecons.index(l) for l in ("a", "b"))
+    creneau = index.creneaux.index(4)
+    # À 750 coups, le seuil vaut 1. La fenêtre part à 1 et le meilleur global vaut 0.
+    _, courant, global_ = observer_temoins(chemin, "OSCILLE", libre, 750, gelee, creneau, classes=classes)
+    assert global_[0][0] == 0 and courant[1][gelee] == (creneau, index.salles.index(2))
+    assert courant[0][0] == 2, "Oscillation perdue avec le niveau moyen global"
+
+
+def test_oscillation_relative_au_meilleur_moyen_de_la_fenetre(dossier):
+    verifier_moyen_fenetre(dossier)
+
+
+def verifier_epinglee(dossier, classes=None):
+    chemin, selection, index = cas_propositions(dossier)
+    _, epinglee = map(int, selection.split(","))
+    libres, courant, _ = observer_temoins(chemin, "KEMPE", selection, 500, classes=classes)
+    assert libres[epinglee] == 0, "La séance épinglée est libre"
+    assert courant[1][epinglee] == (index.creneaux.index(5), index.salles.index(2)), "Séance épinglée déplacée"
+
+
+def test_selection_exclut_une_epinglee(dossier):
+    verifier_epinglee(dossier)
 
 
 def _tirages(dossier, scenario):

@@ -24,6 +24,7 @@ public final class EssaiFenetre {
             case "propositions" -> propositions(etat, Strategie.valueOf(args[2]), selection(args[3]));
             case "reprise" -> reprise(etat, Strategie.valueOf(args[2]), Integer.parseInt(args[3]),
                     Integer.parseInt(args[4]));
+            case "temoins" -> temoins(etat, args);
             case "pose" -> poser(etat, selection(args[2]), Integer.parseInt(args[3]),
                     Integer.parseInt(args[4]), Integer.parseInt(args[5]));
             default -> throw new IllegalArgumentException("Épreuve inconnue : " + args[0]);
@@ -98,6 +99,34 @@ public final class EssaiFenetre {
             throw new IllegalStateException("Temoin global remplace.");
         }
         System.out.printf("%d %d %d%n", execution.coups, execution.evaluations, recuit.refusGeles());
+    }
+
+    private static void temoins(Etat etat, String[] args) {
+        Strategie strategie = Strategie.valueOf(args[2]);
+        Fenetre fenetre = new Fenetre(etat.d, selection(args[3]));
+        long graine = Long.parseLong(args[4]), budget = Long.parseLong(args[5]);
+        Execution execution = new Execution(etat, graine, budget, 97, Double.POSITIVE_INFINITY, 0, true);
+        execution.conserver();
+        if (args.length == 8) {
+            // Le point de départ de la fenêtre peut différer du meilleur témoin global.
+            int gelee = Integer.parseInt(args[6]), salle = etat.salle[gelee];
+            etat.retirer(gelee);
+            etat.poser(gelee, Integer.parseInt(args[7]), salle);
+        }
+        new Recuit(execution, strategie, fenetre).ameliorer();
+        if (execution.coups != budget) throw new IllegalStateException("Budget non atteint.");
+        new Controle(etat.d).verifier(etat, execution.coups);
+        StringBuilder libres = new StringBuilder();
+        for (int l = 0; l < etat.creneau.length; l++) libres.append(fenetre.libre(l) ? "1 " : "0 ");
+        System.out.println(libres);
+        afficherTemoin(etat.moyen(), etat.cout(), etat.creneau, etat.salle);
+        afficherTemoin(execution.moyen, execution.cout, execution.meilleursC, execution.meilleuresS);
+    }
+
+    private static void afficherTemoin(long moyen, long cout, int[] creneaux, int[] salles) {
+        StringBuilder ligne = new StringBuilder().append(moyen).append(' ').append(cout);
+        for (int l = 0; l < creneaux.length; l++) ligne.append(' ').append(creneaux[l]).append(' ').append(salles[l]);
+        System.out.println(ligne);
     }
 
     private static void poser(Etat etat, BitSet selection, int lecon, int creneau, int salle) {
