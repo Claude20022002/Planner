@@ -15,26 +15,26 @@ Travaux du brief, dans l'ordre : R3, R2, R4, R6, R1, R5, relecture du modèle. U
 
 | Étape | Commit | Livraison |
 |---|---|---|
+| R2 | `0bee495b` | Schéma JSON du profil θ ; θ0 et trois profils types, une étiquette par valeur ; composition en 7 pas ; P1 corrigé (lemme F), P2 démontré sous (H1)-(H4) avec contre-exemples (repli, modules qui relâchent), P3 par construction, P4 réduit au lemme L ; § 10 du modèle aligné |
 | R3 | `b1d3a6b4` | Phillips et al. 2017, Müller et al. 2009 et Müller, Rudová 2004 lus en entier. § 1 complété ; élargissement critiqué : sans preuve, sans salles, trop large dans le temps. Profondeur 1 exhaustive ; $\lambda=5$, $\omega^r=1$, $\omega^t=\omega^j=4$ proposés (hypothèses) ; manques du banc de déplacements ; § 11 du modèle aligné |
 
 ## Vérifié
 
-Aucun calcul lancé (le brief l'interdit). Coûts de profondeur 1 et 2 : calculés à partir du débit mesuré du noyau, non mesurés. Textes lus par extraction `pdftotext` des PDF ouverts ; le symbole $\epsilon$ de Phillips et al. § 6.1 est illisible dans l'extraction.
+R2 : les quatre profils sont valides contre le schéma, et cinq profils fautifs sont refusés (`jsonschema` 4.26, `bench-venv` ; script de travail hors dépôt). Aucun calcul de solveur lancé (le brief l'interdit). Coûts de profondeur 1 et 2 : calculés à partir du débit mesuré du noyau, non mesurés. Textes lus par extraction `pdftotext` des PDF ouverts ; le symbole $\epsilon$ de Phillips et al. § 6.1 est illisible dans l'extraction.
 
 ## Questions
 
-Voir [docs/recherche/QUESTIONS.md](../recherche/QUESTIONS.md) : Q1 (référence $x_0$ d'une suite de gestes, chef), Q2 (poids d'un changement de salle après publication, chef), Q3 (schéma `move_record`, coordinateur).
+Voir [docs/recherche/QUESTIONS.md](../recherche/QUESTIONS.md). Pour le chef : Q1 (référence $x_0$ d'une suite de gestes), Q2 (poids d'un changement de salle après publication), Q5 (barrettes du lycée sous v1.3), Q7 (niveau plancher de h01 à h03). Pour le coordinateur : Q3 (schéma `move_record`), Q4 (poids de stabilité du catalogue), Q6 (activation contradictoire dans `profils.md`).
 
 ## État laissé
 
-- MOT-14 recherche : R3 fait (version 2) ; R2, R4, R6, R1, R5 et la relecture du modèle restent.
+- MOT-14 recherche : R3 et R2 faits ; R4, R6, R1, R5 et la relecture du modèle restent.
 
 ## Reste à faire, dans l'ordre
 
-1. R2 : schéma JSON du profil θ, trois profils types, composition, P1 à P4.
-2. R4 : borne par feuille et sa preuve.
-3. R6 : segmentation par ressource, preuve et coût.
-4. R1, R5, relecture du modèle.
+1. R4 : borne par feuille et sa preuve.
+2. R6 : segmentation par ressource, preuve et coût.
+3. R1, R5, relecture du modèle.
 
 ## Commandes pour le chef de projet
 
