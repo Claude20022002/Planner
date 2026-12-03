@@ -16,7 +16,7 @@ Travaux du brief, dans l'ordre : R3, R2, R4, R6, R1, R5, relecture du modèle. P
 | Étape | Commit | Livraison |
 |---|---|---|
 | Suite 4 : plan LNS | `562bf90c` | `PLAN-LNS.md` sans code : existant du noyau avec lignes, sept interfaces (gelée distincte de `fixe`, partenaires restreints à la fenêtre…), huit étapes avec tests et mutants, ablations, ordre de codage |
-| Suite 3 : R6 § 4 | `a0134a50` | Ajustement $approx15$, $11$ retiré ($p$ non constant) ; modèle en coups $	au=t_r+p\,t_e$ ; quatre prédictions écrites **avant** la mesure serveur de CX-17, quatre cas de réfutation |
+| Suite 3 : R6 § 4 | `a0134a50` | Ajustement $a\approx15$, $11$ retiré ($p$ non constant) ; modèle en coups $\tau=t_r+p\,t_e$ ; quatre prédictions écrites **avant** la mesure serveur de CX-17, quatre cas de réfutation |
 | Suite 1 et 2 | `607c14f7`, `5a995580` | Borne générale des chassées (grilles qui se chevauchent), coûts refaits (10 ms exact, 35 à 70 ms glouton) ; Q7 au pas 6 de R2, Q5 dite dans R2 |
 | Décisions et Q8 | `378ea519`, `d2fd17e5` | Décisions du chef Q1, Q2, Q7 reportées (R3, modèle § 11, schéma du profil) ; Q5 reportée ; objection Q8 du coordinateur acceptée et corrigée (profondeur 1 exacte pour une seule chassée) |
 | Modèle | `ef24dca2` | `MODELE_MATHEMATIQUE.md` relu contre le contrat v1.3 : toutes les définitions écrites sans renvoi au code (ensembles, décomptes durs, termes souples, $P$, réunions, volume, multiplicateurs de semaines) ; trois erreurs corrigées (salle en distanciel, $s_{10}$, $o_{01}$) ; filtre de conflit fixe seulement sans jour fermé |
