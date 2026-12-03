@@ -127,6 +127,10 @@ Barème : 10 s par question fermée, 30 s par grille, 60 s par question ouverte,
    **En dessous de 8 réponses pour un type, aucun chiffre de type n'est conclu** : liste de cas seulement.
 5. **Suite** : chaque règle nouvelle entre d'abord dans `docs/MODELE_MATHEMATIQUE.md`, puis dans le prototype, puis en ticket pour le solveur. La source (« question D1 ») est écrite dans la table de traçabilité.
 
+6. **Envoi réel (chef, 3 déc.) : trois personnes.** Trois réponses sont des **études de cas** : aucune généralisation, aucune fréquence, aucun poids moyen. Par répondant, une fiche anonymisée **hors du dépôt public** (`donnees-terrain`) : profil, processus, règles jamais / on essaie, priorités, difficultés, temps.
+   Lecture transversale : règles citées par les trois (candidates au noyau), par un seul (candidates à un module, à confirmer en entretien), **contradictions** (indice qu'un paramètre doit être réglable). Les règles du point 3 (moitié, deux types sur trois) ne s'appliquent qu'à partir de 8 réponses par type.
+   Proposé au chef : demander aux trois un **entretien de 30 minutes** et **un emploi du temps anonymisé** ; c'est ce qui permet l'optimisation inverse des poids (`docs/recherche/R2`).
+
 ## 6. Guide d'entretien (volontaires, 30 minutes, 11 questions)
 
 1. Racontez la dernière semaine où vous avez construit un emploi du temps, du lundi au vendredi.
