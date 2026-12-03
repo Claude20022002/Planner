@@ -2,11 +2,14 @@
 
 from copy import deepcopy
 
-from .specs import GenerationError
+from .specs import HARD_VARIANTS, GenerationError
+from .variants_hard import greffer
 
 
 def make_infeasible(problem, variant):
     """Modifie le problème et donne une preuve indépendante du solveur."""
+    if variant in HARD_VARIANTS:
+        return greffer(problem, variant)
     lessons = problem["lecons"]
     if not lessons:
         raise GenerationError("La variante requiert un témoin contenant des leçons.")
