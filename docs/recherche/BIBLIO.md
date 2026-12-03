@@ -1,0 +1,36 @@
+# Bibliographie de MOT-14 (3 décembre 2026)
+
+**vérifiée** : texte ou passages ouverts et lus. *résumé* : notice, résumé ou citation. **à vérifier** : citée de mémoire ou non retrouvée. Aucune référence n'est donnée sans lien quand elle est « vérifiée ».
+
+| N° | Référence | État | Lien |
+|---|---|---|---|
+| 1 | Müller, Rudová, *Minimal Perturbation Problem in Course Timetabling*, PATAT 2004 (LNCS 3616, 126-146, 2005) | **vérifiée** | <https://www.unitime.org/papers/patat04.pdf> |
+| 2 | Murray, Müller, Rudová, système UniTime (cours et étudiants), démonstration ICAPS 2007 | **vérifiée** | <https://icaps07-satellite.icaps-conference.org/demos/1/mms.pdf> |
+| 3 | UniTime, aide *Suggestions* et *Course solver* | **vérifiée** | <https://help.unitime.org/suggestions> |
+| 4 | Phillips, Walker, Ehrgott, Ryan, *Integer programming for minimal perturbation problems…*, AOR 252(2), 283-304, 2017 | *résumé* | <https://link.springer.com/10.1007/s10479-015-2094-z> |
+| 5 | Lindahl, thèse DTU (chapitre 7 : *Quality Recovering*, EJOR 276(2), 422-435, 2019) | **vérifiée** (thèse) | <https://backend.orbit.dtu.dk/ws/files/138593409/MLindahl_UniversityTimetabling.pdf> |
+| 6 | Kotas, Pham, *Optimal minimal-perturbation university timetabling*, arXiv 2008.12342 | **vérifiée** (passages) | <https://arxiv.org/pdf/2008.12342> |
+| 7 | Akkan et al., *Bi-criteria simulated annealing… robustness approximation*, J. Scheduling 2022 | **vérifiée** (passages) | <https://research.sabanciuniv.edu/42811/1/Akkan_etal_JofSched_2022.pdf> |
+| 8 | Timefold, *Non-disruptive replanning*, *Real-time planning* | **vérifiée** | <https://docs.timefold.ai/timefold-solver/latest/responding-to-change/non-disruptive-replanning> |
+| 9 | OR-Tools, `cp_model.proto`, `model.md` | **vérifiée** | <https://github.com/google/or-tools/blob/stable/ortools/sat/cp_model.proto> |
+| 10 | MiniZinc, annotations de Gecode, solveurs | **vérifiée** (par un agent de lecture) | <https://docs.minizinc.dev/en/stable/solvers.html> |
+| 11 | Post et al., *An XML format for benchmarks in High School Timetabling*, AOR 194, 385-397, 2012 | **vérifiée** (passages) | <https://link.springer.com/content/pdf/10.1007/s10479-010-0699-9.pdf> |
+| 12 | XHSTT, FAQ et tutoriel | **vérifiée** (par un agent de lecture) | <https://www.utwente.nl/en/eemcs/dmmp/hstt/faq> |
+| 13 | Barichard et al., *A Constraint Language For University Timetabling Problems*, 2022 | **vérifiée** (passages) | <https://leria-info.univ-angers.fr/~marc.legeay/publi/2022_constraint_language_for_university_timetabling_problems.pdf> |
+| 14 | Ceschia, Di Gaspero, Schaerf, arXiv 2201.07525 (EJOR 2022) | **vérifiée** (passages) | <https://arxiv.org/pdf/2201.07525> |
+| 15 | Holm et al., *A MIP Formulation of the ITC 2019 Problem* | **vérifiée** (passages) | <https://backend.orbit.dtu.dk/ws/files/221992887/A_MIP_Formulation_of_the_International_Timetabling_Competition_2019_Problem.pdf> |
+| 16 | Benavides et al. (modèles de traits en CSP) ; thèse METU (compilateur) | *résumé* | <https://open.metu.edu.tr/bitstream/handle/11511/27977/index.pdf> |
+| 17 | Bärmann, Martin, Pokutta, Schneider, *An Online-Learning Approach to Inverse Optimization*, arXiv 1810.12997 | **vérifiée** (passages) | <https://arxiv.org/pdf/1810.12997> |
+| 18 | De Coster et al., *Algorithm selection and instance space analysis for CB-CTT*, J. Scheduling 25, 35-58, 2022 | *résumé* | <https://link.springer.com/doi/10.1007/s10951-021-00701-x> |
+| 19 | Bettinelli, Cacchiani, Roberti, Toth, revue CB-CTT, TOP 2015 | *résumé* | <https://orbit.dtu.dk/en/publications/an-overview-of-curriculum-based-course-timetabling/> |
+| 20 | Lach, Lübbecke, AOR 194(1), 255-272, 2012 | *résumé* | <https://ideas.repec.org/a/spr/annopr/v194y2012i1p255-27210.1007-s10479-010-0700-7.html> |
+| 21 | Burke, Mareček, Parkes, Rudová, *A supernodal formulation…*, AOR 179, 105-130, 2010 | **vérifiée** (passages) | <https://arxiv.org/pdf/0710.3603> |
+| 22 | Bagger, Sørensen, Stidsen, *Dantzig-Wolfe… daily course pattern*, EJOR 2019 | *résumé* (titre) | — |
+| 23 | Cacchiani, Caprara, Roberti, Toth, *A new lower bound for CB-CTT*, C&OR 40(10), 2013 | *résumé* | <https://cris.unibo.it/handle/11585/185111> |
+| 24 | Hao, Benlic, *Lower bounds for the ITC-2007 CB-CTT*, EJOR 212(3), 464-472, 2011 | **vérifiée** (passages) | <https://leria-info.univ-angers.fr/%7Ejinkao.hao/papers/EJORITC2011.pdf> |
+| 25 | Carter, Tovey, *When Is the Classroom Assignment Problem Hard?*, OR 40, 1992 | *résumé* | <https://pubsonline.informs.org/doi/abs/10.1287/opre.40.1.S28> |
+| 26 | Bellio et al., *Feature-based tuning of simulated annealing…*, arXiv 1409.7186 | **vérifiée** (passages) | <https://arxiv.org/pdf/1409.7186> |
+| 27 | Kiefer, Hartl, Schnell, *ALNS for CB-CTT*, AOR 252(2), 255-282, 2017 | *résumé* | <https://link.springer.com/doi/10.1007/s10479-016-2151-2> |
+| 28 | Nagata, *Random partial neighborhood search…*, 2018 | *résumé* (notice) | — |
+| 29 | Barták, Müller, *Interactive Timetabling*, arXiv cs/0109022 | **vérifiée** (passages) | <https://arxiv.org/pdf/cs/0109022> |
+| 30 | Schaerf, *A survey of automated timetabling*, 1999 ; Pillay (lycée) ; AHP ; SMAC ; Optuna | **à vérifier** | — |
