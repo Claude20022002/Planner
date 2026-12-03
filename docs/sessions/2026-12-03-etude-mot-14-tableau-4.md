@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Composer) |
 | Chantier | MOT · hors chantier (suite CU-02 avant gel protocole) |
 | Dossier de travail | `..\travaux-planner\mot-14-tableau` |
-| Dernier commit | (après commit) |
+| Dernier commit | `327f9923` |
 
 ## Objectif de la session
 
