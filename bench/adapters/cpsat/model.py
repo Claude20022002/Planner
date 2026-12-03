@@ -162,7 +162,18 @@ def add_hint(model, decisions, warm_start):
             hinted.add(key)
 
 
-def build(instance, profile, warm_start):
+@dataclass(slots=True)
+class Schedule:
+    """Modèle dur et données nécessaires à son objectif."""
+
+    model: cp_model.CpModel
+    decisions: dict
+    groups: dict
+    costs: list
+    weights: dict
+
+
+def prepare(instance, profile):
     """Construit les intervalles indépendamment de la matrice des MILP."""
     instance = profile_instance(instance, profile)
     if instance["problem"].get("contraintesDeclarees"):
@@ -191,11 +202,23 @@ def build(instance, profile, warm_start):
         decisions[key] = decision
         costs.append(local_cost(decision, choices, weights))
     groups = add_calendars(model, decisions, problem["parametres"])
-    costs.extend(add_soft_rules(model, groups, decisions, weights))
-    model.minimize(sum(costs))
+    return Schedule(model, decisions, groups, costs, weights)
+
+
+def complete(schedule, warm_start):
+    """Ajoute les coûts du profil et l'indice de départ."""
+    model, decisions = schedule.model, schedule.decisions
+    costs = add_soft_rules(model, schedule.groups, decisions, schedule.weights)
+    model.minimize(sum([*schedule.costs, *costs]))
     symmetry(model, decisions)
     add_hint(model, decisions, warm_start)
-    return model, decisions
+
+
+def build(instance, profile, warm_start):
+    """Construit le modèle complet du profil."""
+    schedule = prepare(instance, profile)
+    complete(schedule, warm_start)
+    return schedule.model, schedule.decisions
 
 
 def assignments(decisions, value):

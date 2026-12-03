@@ -1,6 +1,7 @@
 """Recette ciblée des choix CP-SAT, des voisins et de la borne entière."""
 
 from itertools import product
+from time import monotonic
 
 import pytest
 
@@ -11,8 +12,10 @@ from bench.verifier.tests.fixtures import assignment, documents, example, lesson
 pytest.importorskip("ortools")
 from ortools.sat.python import cp_model
 
+from bench.adapters.cpsat import engine
 from bench.adapters.cpsat.engine import objective_bound
-from bench.adapters.cpsat.model import assignments, build
+from bench.adapters.cpsat.model import assignments, build, prepare
+from bench.adapters.cpsat.witness import room_domains
 
 
 def solve_pinned(problem, placed, profile):
@@ -60,3 +63,30 @@ def test_integer_bound_rounds_up_with_numeric_tolerance():
     assert objective_bound(18.2) == 19
     assert objective_bound(18.0000001) == 18
     assert objective_bound(float("inf")) is None
+
+
+def test_hard_witness_is_verified_then_completed(tmp_path, monkeypatch):
+    problem, _ = example()
+    instance, planted = documents(problem, [assignment("a", 999)])
+    instance["planted"] = planted
+    monkeypatch.setattr(engine, "WITNESS_PROBE_LESSONS", 1)
+    start = monotonic()
+    request = dict(instance=instance, warm_start=None, profile="full", threads=1, seed=1, limit=10)
+    result = engine.optimize(request, tmp_path, start, start)
+    assert result["status_claimed"] == "optimal"
+    assert result["trajectory"][0][2] is None
+    solution = dict(planted, assignments=result["assignments"])
+    checked = verify(instance, solution)
+    assert checked["feasible"]
+    assert checked["objective"] == result["native_objective"] == result["bound"]
+
+
+def test_timing_probe_requires_disjoint_room_domains():
+    problem, _ = example()
+    problem["salles"][1]["capacite"] = 50
+    problem["lecons"][1]["effectif"] = 40
+    instance, _ = documents(problem, [])
+    schedule = prepare(instance, "core")
+    assert set(schedule.decisions["a"].z) == {1, 2}
+    assert set(schedule.decisions["b"].z) == {2}
+    assert room_domains(schedule.decisions) is None
