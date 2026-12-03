@@ -26,16 +26,43 @@ def grid(days, slots_per_day):
                        finAvecSuivant=starts + 120 if has_next else None)
 
 
+def room_layout(room_count, campus_count):
+    """Répartit les types par campus, en assurant la couverture complète si possible."""
+    kinds = [ROOM_TYPES[i % len(ROOM_TYPES)] for i in range(room_count)]
+    if room_count == 3:
+        kinds[2] = "labo"
+    counts = Counter(kinds)
+    if room_count >= 3 * campus_count:
+        for kind in counts:
+            for _ in range(campus_count - counts[kind]):
+                index = next(i for i in reversed(range(room_count)) if counts[kinds[i]] > campus_count)
+                counts[kinds[index]] -= 1
+                kinds[index] = kind
+                counts[kind] += 1
+    complete = min(campus_count, min(counts.values()))
+    used = Counter()
+    campuses = range(1, campus_count + 1)
+    campus_load = Counter(dict.fromkeys(range(1, complete + 1), len(counts)))
+    type_load = Counter({(kind, c): 1 for kind in counts for c in range(1, complete + 1)})
+    for kind in kinds:
+        ordinal = used[kind]
+        if ordinal < complete:
+            campus = ordinal + 1
+        else:
+            eligible = range(complete + 1, campus_count + 1) if ordinal < campus_count else campuses
+            campus = min(eligible, key=lambda c: (type_load[kind, c], campus_load[c], c))
+            type_load[kind, campus] += 1
+            campus_load[campus] += 1
+        used[kind] += 1
+        yield kind, campus
+
+
 def resources(spec, rng):
     """Crée la grille, les salles et les ressources synthétiques."""
     slots = list(grid(spec["days"], spec["slots_per_day"]))
     rooms = []
-    for rid in range(1, spec["rooms"] + 1):
-        kind = ROOM_TYPES[(rid - 1) % len(ROOM_TYPES)]
-        if spec["rooms"] == 3 and rid == 3:
-            kind = "labo"
+    for rid, (kind, campus) in enumerate(room_layout(spec["rooms"], spec["n_campus"]), 1):
         capacity = {"amphi": 100, "salle": 50, "labo": 25}[kind] + rng.choice((0, 5, 10, 20))
-        campus = (rid - 1) % spec["n_campus"] + 1
         rooms.append(dict(id=rid, nom=f"Salle {rid}", capacite=capacity, type=kind,
                           equipements=["poste"] if kind == "labo" else [], campusId=campus))
     teachers = range(1, spec["teachers"] + 1)
@@ -137,11 +164,12 @@ class Planting:
                     if self.demand["groups"] + length * len(leaves) > self.group_limit + 1e-12:
                         continue
                     if all(self.available(self.group_uses, g, occupied, campus) for g in leaves):
-                        self.reserve(kind, direct, parents, leaves, occupancy, teacher, room, occupied)
+                        related = [group for group, ancestors, _ in choices.values() if direct in ancestors]
+                        self.reserve(kind, direct, parents + related, leaves, occupancy, teacher, room, occupied)
                         return True
         return False
 
-    def reserve(self, kind, direct, parents, leaves, occupancy, teacher, room, occupied):
+    def reserve(self, kind, direct, related, leaves, occupancy, teacher, room, occupied):
         rid = room["id"]
         campus = room["campusId"]
         self.room_uses.update((rid, s) for s in occupied)
@@ -155,9 +183,9 @@ class Planting:
         self.subject_count[direct] += 1
         direct_groups = [direct]
         self.problem["lecons"].append(dict(
-            id=lesson_id, enseignementId=f"e{direct}-{course}", coursId=course,
+            id=lesson_id, enseignementId=direct * self.spec["subjects"] + course, coursId=course,
             type=kind, regime="initiale", longueur=length, enseignants=[teacher],
-            groupesDirects=direct_groups, groupes=direct_groups + parents, feuilles=list(leaves),
+            groupesDirects=direct_groups, groupes=direct_groups + related, feuilles=list(leaves),
             effectif=sum(occupancy[g] for g in leaves), typeSalleRequis=room["type"],
             equipementsRequis=["poste"] if kind == "TP" else [], distanciel=False, epinglee=False,
         ))
@@ -165,7 +193,7 @@ class Planting:
         self.counts[kind] += 1
         self.demand.update(dict(rooms=length, teachers=length, groups=length * len(leaves)))
 
-    def run(self):
+    def run(self, *, prefer_cm=False):
         target = self.spec["rho"]
         self.group_limit = (target + TOLERANCE) * self.supply["groups"]
         slots = list(self.slots)
@@ -176,7 +204,7 @@ class Planting:
             for slot in slots:
                 if len(self.assignments) >= MAX_LESSONS:
                     break
-                if self.try_slot(slot, target):
+                if self.try_slot(slot, target, prefer_cm):
                     placed = True
                 if self.ratio() >= target - 1e-12:
                     break
@@ -189,10 +217,10 @@ class Planting:
             raise GenerationError("Le témoin contient moins de 15 % de CM.")
         return self.assignments
 
-    def try_slot(self, slot, target):
+    def try_slot(self, slot, target, prefer_cm):
         n = len(self.assignments)
         allowed = ("CM",) if 20 * self.counts["CM"] < 3 * (n + 1) else ("TD", "TP", "CM")
-        preferred = ("CM", "TD", "TP")[n % 3]
+        preferred = "CM" if prefer_cm and n >= 3 else ("CM", "TD", "TP")[n % 3]
         kinds = sorted(allowed, key=lambda kind: kind != preferred)
         for kind in kinds:
             lengths = (2, 1) if n == 0 or (n > 2 and self.rng.random() < 0.19) else (1, 2)

@@ -62,7 +62,7 @@ def assemble(problem, spec, assignments=None, expected="unknown", proof=None):
         schema_version="instance.v1", instance_id=instance_id, instance_hash=digest,
         meta=dict(
             scenario=spec["scenario"], tension=spec["tension"], seed=spec["seed"],
-            generator_version="1.0", spec=spec, rho=max(ratios.values()), **ratios,
+            generator_version="1.1", spec=spec, rho=max(ratios.values()), **ratios,
             n_lessons=len(problem["lecons"]), n_slots=len(problem["creneaux"]),
             n_rooms=len(problem["salles"]), n_teachers=resources["ENSEIGNANT"],
             n_leaf_groups=resources["GROUPE"], n_students=spec["students"],
