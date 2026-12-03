@@ -35,3 +35,7 @@
 | 29 | Barták, Müller, *Interactive Timetabling*, arXiv cs/0109022 | **vérifiée** (passages) | <https://arxiv.org/pdf/cs/0109022> |
 | 30 | Schaerf, *A survey of automated timetabling*, 1999 ; Pillay (lycée) ; AHP ; SMAC ; Optuna | **à vérifier** | — |
 | 31 | Müller, Rudová, Murray, *Interactive Course Timetabling*, MISTA 2009 (résumé étendu, 4 pages) | **vérifiée** (texte entier) | <https://www.unitime.org/papers/mista09.pdf> |
+| 32 | Abdipoor, Yaakob, Goh, Abdullah, *Meta-heuristic approaches for the University Course Timetabling Problem*, Intelligent Systems with Applications 19, 200253, 2023 | **vérifiée** (texte entier, PDF fourni par le chef, 3 déc.) | <https://doi.org/10.1016/j.iswa.2023.200253> |
+| 33 | TimeTabler (October Resolutions), pages produit | **vérifiée** (4 pages, par un agent de lecture) | <https://timetabler.com/timetabler/> |
+| 34 | JSTOR 3010580, supposé Carter, Laporte, Lee, *Examination timetabling: algorithmic strategies and applications*, JORS 47(3), 1996 | **à vérifier** (JSTOR refuse l'accès automatique) | <https://www.jstor.org/stable/3010580> |
+| 35 | Qu, Burke, McCollum, Merlot, Lee, revue des examens, J. Scheduling 12(1), 2009 ; ITC-2007 piste 1 | **à vérifier** (liens morts ou refusés) | — |
