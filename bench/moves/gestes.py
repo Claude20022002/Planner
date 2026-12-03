@@ -5,7 +5,7 @@ from random import Random
 
 from bench.generator.instance import assemble
 
-TYPES = ("hasard", "prefere", "occupee")
+TYPES = ("hasard", "prefere", "occupee", "non_rouge")
 NOMBRE_GESTES = 20
 SCENARIOS = ("S3-tight", "S4-tight", "S5-tight", "private-300-tight",
              "private-800-medium", "private-2000-tight")
@@ -59,7 +59,7 @@ def ajouter_voeux_prives(instance, graine):
 
 
 class Gestes:
-    """Tire des cibles aléatoires, préférées ou déjà prises par une autre séance."""
+    """Tire des cibles de déplacement à partir du planning courant."""
 
     def __init__(self, instance, placements, positions, hasard):
         probleme = instance["problem"]
@@ -83,15 +83,24 @@ class Gestes:
             return creneau, suivant
         return (creneau,)
 
+    def ordre_mobile(self):
+        """Rend les séances mobiles dans un ordre aléatoire reproductible."""
+        return self.hasard.sample(self.mobiles, len(self.mobiles))
+
+    def cible_non_rouge(self, lecon, grille):
+        """Tire une nouvelle position verte ou orange dans la grille de la séance."""
+        ancienne = self.placements[lecon]
+        cibles = [case for case, verdict in grille.items() if case != ancienne and verdict.couleur != "rouge"]
+        return self.hasard.choice(cibles) if cibles else None
+
     def tirer(self, type_geste):
         """Tire une séance mobile et une cible différente de sa position actuelle."""
         if type_geste == "occupee":
             cases = [(autre, (c, salle)) for autre, (creneau, salle) in self.placements.items() if salle is not None
                      for c in self._creneaux_occupes(autre, creneau)]
-        if type_geste not in TYPES:
+        if type_geste not in TYPES or type_geste == "non_rouge":
             raise ValueError(f"Type de geste inconnu : {type_geste}.")
-        lecons = self.hasard.sample(self.mobiles, len(self.mobiles))
-        for lecon in lecons:
+        for lecon in self.ordre_mobile():
             ancienne = self.placements[lecon]
             if type_geste == "prefere":
                 cibles = [(c, ancienne[1]) for c in self.creneaux
