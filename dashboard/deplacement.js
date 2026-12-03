@@ -116,7 +116,7 @@ function deposer(jour, creneau) {
   effacerPeinture(elGrille());
   afficherRegle(evaluation.regle);
 
-  if (evaluation.couleur === 'vert') {
+  if (evaluation.niveau === 'bon') {
     pousserHistorique();
     s.jour = jour;
     s.creneau = creneau;

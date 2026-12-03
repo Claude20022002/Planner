@@ -1,7 +1,7 @@
 /**
  * Rendu de la grille hebdomadaire et des pastilles de séance.
  */
-import { JOURS, CRENEAUX, libelleCase, LIBELLES_ETAT } from './donnees.js';
+import { JOURS, CRENEAUX, libelleCase, LIBELLES_NIVEAU } from './donnees.js';
 
 /**
  * @param {HTMLElement} racine
@@ -71,8 +71,8 @@ export function peindreCases(racine, seance, seances, evaluer) {
   racine.classList.add('grille-en-glisse');
   for (const td of racine.querySelectorAll('.case')) {
     const peinte = evaluer(seance, td.dataset.jour, td.dataset.creneau, seances);
-    td.classList.remove('case-vert', 'case-orange', 'case-rouge', 'case-neutre', 'case-cible');
-    td.classList.add(`case-${peinte.couleur}`);
+    td.classList.remove('case-bon', 'case-reserve', 'case-impossible', 'case-neutre', 'case-cible');
+    td.classList.add(`case-${peinte.niveau}`);
     td.dataset.regle = peinte.regle;
     td.title = peinte.regle;
     let badge = td.querySelector('.case-etat');
@@ -82,8 +82,9 @@ export function peindreCases(racine, seance, seances, evaluer) {
       badge.setAttribute('aria-hidden', 'true');
       td.prepend(badge);
     }
-    badge.textContent = LIBELLES_ETAT[peinte.couleur] || peinte.couleur;
-    badge.dataset.etat = peinte.couleur;
+    badge.textContent = LIBELLES_NIVEAU[peinte.niveau] || peinte.niveau;
+    badge.dataset.etat = peinte.niveau;
+    poserIconeImpossible(td, peinte.niveau === 'impossible');
   }
   const pastille = racine.querySelector(`.seance[data-id="${seance.id}"]`);
   pastille?.classList.add('seance-glisse');
@@ -92,12 +93,37 @@ export function peindreCases(racine, seance, seances, evaluer) {
 export function effacerPeinture(racine) {
   racine.classList.remove('grille-en-glisse');
   for (const td of racine.querySelectorAll('.case')) {
-    td.classList.remove('case-vert', 'case-orange', 'case-rouge', 'case-neutre', 'case-cible');
+    td.classList.remove('case-bon', 'case-reserve', 'case-impossible', 'case-neutre', 'case-cible');
     td.removeAttribute('title');
     delete td.dataset.regle;
     td.querySelector('.case-etat')?.remove();
+    td.querySelector('.case-icone')?.remove();
   }
   racine.querySelectorAll('.seance-glisse').forEach((el) => el.classList.remove('seance-glisse'));
+}
+
+/** Icône d’interdit, en plus du mot et du hachurage (jamais la teinte seule). */
+function poserIconeImpossible(td, visible) {
+  const deja = td.querySelector('.case-icone');
+  if (!visible) {
+    deja?.remove();
+    return;
+  }
+  if (deja) return;
+  const span = document.createElement('span');
+  span.className = 'case-icone';
+  span.setAttribute('aria-hidden', 'true');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 12 12');
+  svg.setAttribute('width', '12');
+  svg.setAttribute('height', '12');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', 'M3 3 L9 9 M9 3 L3 9');
+  path.setAttribute('stroke', 'currentColor');
+  path.setAttribute('stroke-width', '1.6');
+  svg.appendChild(path);
+  span.appendChild(svg);
+  td.appendChild(span);
 }
 
 function lierCasesDrop(racine, cbs) {
@@ -178,11 +204,11 @@ export function rendreListeCibles(conteneur, seance, seances, evaluer, onChoisir
   for (const j of JOURS) {
     for (const c of CRENEAUX) {
       const ev = evaluer(seance, j.id, c.id, seances);
-      if (ev.couleur === 'neutre') continue;
+      if (ev.niveau === 'neutre') continue;
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = `cible cible-${ev.couleur}`;
-      const mot = LIBELLES_ETAT[ev.couleur] || ev.couleur;
+      b.className = `cible cible-${ev.niveau}`;
+      const mot = LIBELLES_NIVEAU[ev.niveau] || ev.niveau;
       b.textContent = `${libelleCase(j.id, c.id)} — ${mot}`;
       b.title = ev.regle;
       b.addEventListener('click', () => onChoisir(j.id, c.id));

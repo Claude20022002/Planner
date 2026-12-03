@@ -23,21 +23,21 @@ describe('CU-03 évaluation des cases', () => {
   it('case actuelle = neutre', () => {
     const s = SEANCES_INITIALES[0];
     const ev = evaluerCase(s, s.jour, s.creneau, SEANCES_INITIALES);
-    assert.equal(ev.couleur, 'neutre');
+    assert.equal(ev.niveau, 'neutre');
   });
 
-  it('case libre = vert', () => {
+  it('case libre = bon', () => {
     const s = SEANCES_INITIALES.find((x) => x.id === 's1');
     const ev = evaluerCase(s, 'mer', 'c08', SEANCES_INITIALES);
-    assert.equal(ev.couleur, 'vert');
+    assert.equal(ev.niveau, 'bon');
+    assert.equal(ev.couleur, undefined);
     assert.match(ev.regle, /Aucun conflit|fictives/i);
   });
 
-  it('conflit enseignant = rouge', () => {
+  it('conflit enseignant = impossible', () => {
     const s = SEANCES_INITIALES.find((x) => x.id === 's1'); // Ens. A lun c09
-    // s3 = Ens. A mar c09 — viser la case de s7? Better: drop s1 onto s3's slot
     const ev = evaluerCase(s, 'mar', 'c09', SEANCES_INITIALES);
-    assert.equal(ev.couleur, 'rouge');
+    assert.equal(ev.niveau, 'impossible');
     assert.match(ev.regle, /enseignant/i);
   });
 
@@ -62,7 +62,7 @@ describe('CU-03 évaluation des cases', () => {
       for (const j of JOURS) {
         for (const c of CRENEAUX) {
           const ev = evaluerCase(seance, j.id, c.id, SEANCES_INITIALES);
-          if (ev.couleur === 'neutre') continue;
+          if (ev.niveau === 'neutre') continue;
           const props = proposerReparations(seance, j.id, c.id, ev, SEANCES_INITIALES);
           for (const p of props) {
             if (!p.applicable) continue;
@@ -81,7 +81,7 @@ describe('CU-03 évaluation des cases', () => {
   it('Réparer · 1 séance sur case occupée n’est pas applicable', () => {
     const s = SEANCES_INITIALES.find((x) => x.id === 's1');
     const ev = evaluerCase(s, 'mar', 'c14', SEANCES_INITIALES); // s4 Physique
-    assert.equal(ev.couleur, 'orange');
+    assert.equal(ev.niveau, 'reserve');
     const props = proposerReparations(s, 'mar', 'c14', ev, SEANCES_INITIALES);
     const p1 = props.find((p) => p.id === 'p1');
     assert.equal(p1.applicable, false);
@@ -92,6 +92,28 @@ describe('CU-03 évaluation des cases', () => {
     const a = clonerSeances(SEANCES_INITIALES);
     a[0].jour = 'ven';
     assert.notEqual(SEANCES_INITIALES[0].jour, 'ven');
+  });
+});
+
+describe('Q13 couleurs de l’aperçu', () => {
+  it('bon, réserve et impossible remplacent vert, orange et rouge', async () => {
+    const s = SEANCES_INITIALES.find((x) => x.id === 's1');
+    const bon = evaluerCase(s, 'mer', 'c08', SEANCES_INITIALES);
+    const reserve = evaluerCase(s, 'mar', 'c14', SEANCES_INITIALES);
+    const impossible = evaluerCase(s, 'mar', 'c09', SEANCES_INITIALES);
+    assert.equal(bon.niveau, 'bon');
+    assert.equal(reserve.niveau, 'reserve');
+    assert.equal(impossible.niveau, 'impossible');
+    assert.equal(bon.couleur, undefined);
+    const css = await readFile(join(racine, 'deplacement.css'), 'utf8');
+    assert.match(css, /\.case-bon[\s\S]*--bleu-pale/);
+    assert.match(css, /\.case-reserve[\s\S]*dotted[\s\S]*--bleu/);
+    assert.match(css, /\.case-impossible[\s\S]*repeating-linear-gradient/);
+    assert.match(css, /data-theme="sombre"/);
+    assert.doesNotMatch(css, /case-vert|case-orange|case-rouge|statut-confirme|statut-annule/);
+    const grille = await readFile(join(racine, 'js/deplacement/grille.js'), 'utf8');
+    assert.match(grille, /case-icone/);
+    assert.match(grille, /LIBELLES_NIVEAU/);
   });
 });
 

@@ -1,5 +1,6 @@
 /**
- * Maquette CU-03. Jetons : shared/charte/jetons.json (statuts vert / orange / rouge).
+ * Maquette de déplacement. Aperçu Q13 : fond bleu-pale, contour pointillé bleu,
+ * gris hachuré et icône. Jamais le vert, l’orange ou le rouge des états.
  */
 .page-deplacement { grid-template-columns: 1fr; }
 .outils-deplacement {
@@ -56,15 +57,43 @@
   display: block; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.03em;
   text-transform: uppercase; line-height: 1.2; margin-bottom: 0.15rem;
 }
-.case-vert { background: var(--statut-confirme-fond); outline: 2px solid var(--statut-confirme); outline-offset: -2px; }
-.case-orange { background: var(--statut-reporte-fond); outline: 2px solid var(--statut-reporte); outline-offset: -2px; }
-.case-rouge { background: var(--statut-annule-fond); outline: 2px solid var(--statut-annule); outline-offset: -2px; }
+.case-bon { background: var(--bleu-pale); }
+.case-bon .case-etat { color: var(--bleu-nuit); }
+.case-reserve {
+  background: var(--surface);
+  outline: 2px dotted var(--bleu);
+  outline-offset: -3px;
+}
+.case-reserve .case-etat { color: var(--bleu); }
+.case-impossible {
+  background-color: var(--gris-fond);
+  background-image: repeating-linear-gradient(-45deg, transparent 0 4px, var(--gris-trait) 4px 6px);
+}
+.case-impossible .case-etat,
+.case-impossible .case-icone { color: var(--gris-texte); }
 .case-neutre { background: var(--fond); }
-.case-vert .case-etat { color: var(--statut-confirme); }
-.case-orange .case-etat { color: var(--statut-reporte); }
-.case-rouge .case-etat { color: var(--statut-annule); }
 .case-neutre .case-etat { color: var(--texte-second); }
+.case-icone {
+  position: absolute; top: 0.15rem; right: 0.15rem;
+  display: grid; place-items: center; width: 1rem; height: 1rem;
+}
 .case-cible { box-shadow: inset 0 0 0 3px var(--focus); }
+[data-theme="sombre"] .case-reserve { outline-color: var(--bleu-clair); }
+[data-theme="sombre"] .case-reserve .case-etat { color: var(--bleu-clair); }
+[data-theme="sombre"] .case-impossible {
+  background-color: var(--surface-sombre);
+  background-image: repeating-linear-gradient(-45deg, transparent 0 4px, var(--trait-fort) 4px 6px);
+}
+[data-theme="sombre"] .case-impossible .case-etat,
+[data-theme="sombre"] .case-impossible .case-icone { color: var(--texte-sombre-second); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"]) .case-reserve { outline-color: var(--bleu-clair); }
+  :root:not([data-theme="clair"]) .case-reserve .case-etat { color: var(--bleu-clair); }
+  :root:not([data-theme="clair"]) .case-impossible {
+    background-color: var(--surface-sombre);
+    background-image: repeating-linear-gradient(-45deg, transparent 0 4px, var(--trait-fort) 4px 6px);
+  }
+}
 
 .seance {
   display: grid; gap: 0.1rem; width: 100%; max-width: 100%; text-align: left;
@@ -127,9 +156,19 @@
   border: 2px solid var(--bord); border-radius: var(--rayon-commande);
   padding: 0.45rem 0.6rem; cursor: pointer; background: var(--surface); color: var(--texte-couleur);
 }
-.cible-vert { border-color: var(--statut-confirme); background: var(--statut-confirme-fond); }
-.cible-orange { border-color: var(--statut-reporte); background: var(--statut-reporte-fond); }
-.cible-rouge { border-color: var(--statut-annule); background: var(--statut-annule-fond); }
+.cible-bon { background: var(--bleu-pale); color: var(--bleu-nuit); border-color: var(--bleu); }
+.cible-reserve { border-style: dotted; border-color: var(--bleu); }
+.cible-impossible {
+  border-color: var(--gris-texte);
+  background-color: var(--gris-fond);
+  background-image: repeating-linear-gradient(-45deg, transparent 0 4px, var(--gris-trait) 4px 6px);
+}
+[data-theme="sombre"] .cible-reserve { border-color: var(--bleu-clair); }
+[data-theme="sombre"] .cible-impossible {
+  background-color: var(--surface-sombre);
+  background-image: repeating-linear-gradient(-45deg, transparent 0 4px, var(--trait-fort) 4px 6px);
+  color: var(--texte-sombre);
+}
 
 @media (max-width: 420px) {
   .grille-semaine { min-width: 0; width: 100%; font-size: 0.65rem; table-layout: fixed; }

@@ -61,21 +61,24 @@ export const SEANCES_INITIALES = [
   },
 ];
 
-/** Libellés d’état visibles (pas la couleur seule). */
-export const LIBELLES_ETAT = {
-  vert: 'Libre',
-  orange: 'Souple',
-  rouge: 'Dure',
+/**
+ * Mots de l’aperçu (Q13). Le niveau ne se lit jamais à la teinte seule.
+ * bon = fond bleu-pale · réserve = contour pointillé bleu · impossible = gris hachuré et icône.
+ */
+export const LIBELLES_NIVEAU = {
+  bon: 'Bon',
+  reserve: 'Avec réserve',
+  impossible: 'Impossible',
   neutre: 'Ici',
 };
 
 /**
  * Évalue une case cible pour une séance en mouvement.
- * vert = libre · orange = conflit souple · rouge = conflit dur.
+ * bon · réserve · impossible · neutre. Aucune couleur d’état (vert, orange, rouge).
  */
 export function evaluerCase(seance, jour, creneau, seances) {
   if (seance.jour === jour && seance.creneau === creneau) {
-    return { couleur: 'neutre', regle: 'Emplacement actuel.' };
+    return { niveau: 'neutre', regle: 'Emplacement actuel.' };
   }
   const autres = seances.filter((s) => s.id !== seance.id);
   const occupant = autres.find((s) => s.jour === jour && s.creneau === creneau);
@@ -83,27 +86,27 @@ export function evaluerCase(seance, jour, creneau, seances) {
   if (occupant) {
     if (occupant.ens === seance.ens) {
       return {
-        couleur: 'rouge',
+        niveau: 'impossible',
         regle: `Règle dure · enseignant déjà pris (« ${occupant.titre} »).`,
         conflitId: occupant.id,
       };
     }
     if (occupant.groupe === seance.groupe) {
       return {
-        couleur: 'rouge',
+        niveau: 'impossible',
         regle: `Règle dure · groupe déjà en cours (« ${occupant.titre} »).`,
         conflitId: occupant.id,
       };
     }
     if (occupant.salle === seance.salle) {
       return {
-        couleur: 'rouge',
+        niveau: 'impossible',
         regle: `Règle dure · salle déjà occupée (« ${occupant.titre} »).`,
         conflitId: occupant.id,
       };
     }
     return {
-      couleur: 'orange',
+      niveau: 'reserve',
       regle: `Règle souple · autre séance dans le créneau (« ${occupant.titre} ») : permutation possible.`,
       conflitId: occupant.id,
     };
@@ -112,7 +115,7 @@ export function evaluerCase(seance, jour, creneau, seances) {
   const memeJour = autres.filter((s) => s.jour === jour && s.ens === seance.ens);
   if (memeJour.length >= 2) {
     return {
-      couleur: 'orange',
+      niveau: 'reserve',
       regle: 'Règle souple · charge enseignant : déjà deux séances ce jour-là.',
     };
   }
@@ -125,13 +128,13 @@ export function evaluerCase(seance, jour, creneau, seances) {
     );
     if (!trou && (creneau === 'c11' || creneau === 'c16')) {
       return {
-        couleur: 'orange',
+        niveau: 'reserve',
         regle: 'Règle souple · risque de trou dans la journée du groupe.',
       };
     }
   }
 
-  return { couleur: 'vert', regle: 'Aucun conflit détecté (données fictives).' };
+  return { niveau: 'bon', regle: 'Aucun conflit détecté (données fictives).' };
 }
 
 /** True si deux séances ou plus partagent une case. */
@@ -182,7 +185,7 @@ export function proposerReparations(seance, jour, creneau, evaluation, seances) 
         : `Impossible : la case ${libelleCase(jour, creneau)} resterait double.`,
     gain: 'Gain fictif · +12 (souple)',
     cout: 'Coût fictif · 1 changement',
-    applicable: seulOk && base.couleur !== 'rouge',
+    applicable: seulOk && base.niveau !== 'impossible',
     mouvements: mvtSeul,
   };
 
@@ -256,7 +259,7 @@ function trouverCaseLibre(seance, seances, ...ignores) {
       );
       if (occ) continue;
       const ev = evaluerCase(seance, j.id, c.id, seances.filter((s) => !ignore.has(s.id)));
-      if (ev.couleur === 'vert') return { jour: j.id, creneau: c.id };
+      if (ev.niveau === 'bon') return { jour: j.id, creneau: c.id };
     }
   }
   return null;
