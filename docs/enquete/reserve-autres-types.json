@@ -1,0 +1,323 @@
+{
+ "titre": "Réserve : modules des autres types d'établissement, retirés du formulaire (chef, 3 déc. 2026)",
+ "sections": [
+  {
+   "id": "M2",
+   "titre": "Université ou supérieur public",
+   "apres": "B",
+   "questions": [
+    {
+     "n": "M2.1",
+     "t": "Comment savez-vous quels étudiants suivent quel cours ?",
+     "type": "choix",
+     "o": [
+      "Par groupe, fixé d'avance",
+      "Par inscription de chaque étudiant",
+      "Un mélange des deux"
+     ],
+     "autre": true,
+     "req": true,
+     "el": "ensemble / indice",
+     "us": "Conflits par feuille ou par étudiant (écart F-5).",
+     "fam": [
+      "03"
+     ]
+    },
+    {
+     "n": "M2.2",
+     "t": "Quand un étudiant a deux cours en même temps, que faites-vous ?",
+     "type": "choix",
+     "o": [
+      "On déplace un cours",
+      "On demande à l'étudiant de changer de choix",
+      "On accepte le conflit s'il touche peu d'étudiants",
+      "Cela n'arrive pas"
+     ],
+     "autre": true,
+     "el": "contrainte souple + poids",
+     "us": "Conflit individuel dur, ou souple avec un seuil.",
+     "fam": [
+      "03",
+      "14"
+     ]
+    },
+    {
+     "n": "M2.3",
+     "t": "Qui attribue les salles ?",
+     "type": "choix",
+     "o": [
+      "Un service central",
+      "Chaque département",
+      "Les grandes salles au centre, les autres au département"
+     ],
+     "autre": true,
+     "el": "processus / produit",
+     "us": "Sous-ensembles R par département, ordre de résolution.",
+     "fam": [
+      "06",
+      "12"
+     ]
+    },
+    {
+     "n": "M2.4",
+     "t": "Quand les enseignants-chercheurs ont des jours sans cours, comment cela se règle-t-il ?",
+     "type": "choix",
+     "o": [
+      "C'est une règle fixe",
+      "On essaie",
+      "Non",
+      "Je ne sais pas"
+     ],
+     "el": "contrainte souple + poids",
+     "us": "Jours sans cours par enseignant, dur ou souple.",
+     "fam": [
+      "05",
+      "09"
+     ]
+    },
+    {
+     "n": "M2.5",
+     "t": "Comment un cours est-il décrit au moment de planifier ?",
+     "type": "cases",
+     "o": [
+      "Nombre d'heures au total",
+      "Nombre de séances par semaine",
+      "Date de début et date de fin",
+      "Semaines précises"
+     ],
+     "autre": true,
+     "el": "structure temporelle",
+     "us": "Volume V et dates I(c,g).",
+     "fam": [
+      "02",
+      "04"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "M3",
+   "titre": "Collège ou lycée",
+   "apres": "B",
+   "questions": [
+    {
+     "n": "M3.1",
+     "t": "L'emploi du temps reste-t-il le même toute l'année ?",
+     "type": "choix",
+     "o": [
+      "Oui, le même chaque semaine",
+      "Une semaine sur deux est différente",
+      "Il change à chaque trimestre ou semestre"
+     ],
+     "autre": true,
+     "req": true,
+     "el": "structure temporelle",
+     "us": "Une semaine type, semaines A et B, ou périodes.",
+     "fam": [
+      "02"
+     ]
+    },
+    {
+     "n": "M3.2",
+     "t": "Avez-vous des cours placés au même moment pour plusieurs classes (langues, options) ?",
+     "type": "choix",
+     "o": [
+      "Oui, beaucoup",
+      "Oui, quelques-uns",
+      "Non"
+     ],
+     "el": "contrainte dure",
+     "us": "Cours alignés (d_ensemble, EN_MEME_TEMPS).",
+     "fam": [
+      "03",
+      "04"
+     ]
+    },
+    {
+     "n": "M3.3",
+     "t": "Comment les élèves sont-ils répartis dans les langues et les options ?",
+     "type": "choix",
+     "o": [
+      "Par classe entière",
+      "Par groupes mélangeant plusieurs classes",
+      "Les deux"
+     ],
+     "autre": true,
+     "el": "ensemble / indice",
+     "us": "Groupes transversaux, conflits par élève (F-5, F-6).",
+     "fam": [
+      "03"
+     ]
+    },
+    {
+     "n": "M3.4",
+     "t": "Quelles règles tiennent compte du professeur principal ?",
+     "type": "cases",
+     "o": [
+      "Il a plus d'heures avec sa classe",
+      "Il a une heure de vie de classe",
+      "Il voit sa classe en début ou en fin de semaine",
+      "Aucune"
+     ],
+     "autre": true,
+     "el": "contrainte souple + poids",
+     "us": "Séance de vie de classe, préférences de placement.",
+     "fam": [
+      "05",
+      "08"
+     ]
+    },
+    {
+     "n": "M3.5",
+     "t": "Vos heures de demi-groupe doivent-elles être placées ensemble ?",
+     "type": "choix",
+     "o": [
+      "Oui, les deux moitiés en même temps",
+      "Oui, l'une après l'autre",
+      "Non",
+      "Pas de demi-groupe"
+     ],
+     "el": "contrainte dure",
+     "us": "Relation entre séances jumelles (en même temps ou à la suite).",
+     "fam": [
+      "03",
+      "04"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "M4",
+   "titre": "Formation professionnelle",
+   "apres": "B",
+   "questions": [
+    {
+     "n": "M4.1",
+     "t": "Comment vos groupes entrent-ils en formation ?",
+     "type": "choix",
+     "o": [
+      "Tous en même temps",
+      "Plusieurs entrées dans l'année, à dates fixes",
+      "Entrées à tout moment"
+     ],
+     "autre": true,
+     "req": true,
+     "el": "structure temporelle",
+     "us": "Dates D_g, nombre de segments du calendrier.",
+     "fam": [
+      "02",
+      "03"
+     ]
+    },
+    {
+     "n": "M4.2",
+     "t": "Quelle est la durée habituelle d'une séance ?",
+     "type": "choix",
+     "o": [
+      "1 à 2 heures",
+      "Une demi-journée",
+      "Une journée entière",
+      "Plusieurs jours à la suite"
+     ],
+     "autre": true,
+     "el": "structure temporelle",
+     "us": "Durées d_l au-delà de deux créneaux (écart F-3).",
+     "fam": [
+      "04",
+      "07"
+     ]
+    },
+    {
+     "n": "M4.3",
+     "t": "Dans un atelier, qu'est-ce qui limite le nombre de personnes ?",
+     "type": "choix",
+     "o": [
+      "Le nombre de postes ou de machines",
+      "La surface ou la sécurité",
+      "Le nombre de formateurs",
+      "Rien de précis"
+     ],
+     "autre": true,
+     "el": "contrainte dure",
+     "us": "Plafond dur de capacité (hard_cap), ressource poste.",
+     "fam": [
+      "06",
+      "10",
+      "11"
+     ]
+    },
+    {
+     "n": "M4.4",
+     "t": "Comment les périodes en entreprise sont-elles placées ?",
+     "type": "choix",
+     "o": [
+      "Fixées avant l'emploi du temps",
+      "Placées par l'emploi du temps",
+      "Pas de période en entreprise"
+     ],
+     "autre": true,
+     "el": "structure temporelle",
+     "us": "Semaines indisponibles du groupe (données ou variables).",
+     "fam": [
+      "02",
+      "08"
+     ]
+    },
+    {
+     "n": "M4.5",
+     "t": "Qui choisit le formateur d'un module ?",
+     "type": "choix",
+     "o": [
+      "Il est connu avant l'emploi du temps",
+      "Plusieurs sont possibles, on choisit en planifiant",
+      "Il est trouvé après"
+     ],
+     "autre": true,
+     "el": "ensemble / indice",
+     "us": "Choix de l'enseignant comme variable (écart F-2).",
+     "fam": [
+      "05"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "M5",
+   "titre": "Votre type d'établissement",
+   "apres": "B",
+   "questions": [
+    {
+     "n": "M5.1",
+     "t": "Comment décririez-vous votre établissement en quelques mots ?",
+     "type": "court",
+     "el": "branchement",
+     "us": "Rattache la réponse à un module existant ou en ouvre un.",
+     "fam": [
+      "01"
+     ]
+    },
+    {
+     "n": "M5.2",
+     "t": "Parmi ces situations, lesquelles existent chez vous ?",
+     "type": "cases",
+     "o": [
+      "Des groupes qui commencent à des dates différentes",
+      "Des intervenants extérieurs",
+      "Des ateliers ou laboratoires",
+      "Un groupe coupé en deux",
+      "Des cours communs à plusieurs groupes",
+      "Des périodes en entreprise"
+     ],
+     "autre": true,
+     "el": "ensemble / indice",
+     "us": "Dit quels éléments du noyau servent à ce type.",
+     "fam": [
+      "03",
+      "05",
+      "06"
+     ]
+    }
+   ]
+  }
+ ]
+}

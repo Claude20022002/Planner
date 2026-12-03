@@ -6,7 +6,7 @@
  * 2. Effacer le contenu, coller tout ce fichier, puis écrire votre adresse de contact entre les guillemets de CONTACT.
  *    Cette adresse ne va jamais dans le dépôt, qui est public.
  * 3. Choisir la fonction « creerFormulaire », cliquer « Exécuter », puis accorder l'autorisation demandée (Forms, pour votre compte).
- * 4. Ouvrir « Journal d'exécution » : le lien de modification s'y trouve. Le formulaire est NON PUBLIÉ : relire chaque section et tester les cinq branches.
+ * 4. Ouvrir « Journal d'exécution » : le lien de modification s'y trouve. Le formulaire est NON PUBLIÉ : relire chaque section et tester les deux parcours (groupes décalés ou non).
  * 5. Faire le test pilote (QUESTIONNAIRE.md, § 8), corriger, puis cliquer « Publier » dans Forms et copier le lien de réponse.
  *
  * Méthodes de FormApp vérifiées dans https://developers.google.com/apps-script/reference/forms (3 déc. 2026).
@@ -14,7 +14,7 @@
 const CONTACT = ""; // exemple : "nom@exemple.org"
 
 const DONNEES = {
- "titre": "Comment construisez-vous vos emplois du temps ?",
+ "titre": "Comment votre établissement construit-il ses emplois du temps ? (supérieur privé)",
  "sections": [
   {
    "id": "INTRO",
@@ -50,10 +50,10 @@ const DONNEES = {
      "t": "Quel est votre rôle dans la construction de l'emploi du temps ?",
      "type": "choix",
      "o": [
-      "Je le construis",
-      "Je le coordonne ou le valide",
-      "Je saisis ou je corrige",
-      "Je le subis (enseignant, formateur)"
+      "Je construis l'emploi du temps",
+      "Je le coordonne ou le valide (direction des études, responsable de filière)",
+      "Je saisis ou je corrige (scolarité)",
+      "J'enseigne"
      ],
      "autre": true,
      "el": "processus / produit",
@@ -91,12 +91,12 @@ const DONNEES = {
      "t": "Quelle est, à peu près, la taille de votre établissement ?",
      "type": "grille",
      "lignes": [
-      "Sites ou campus",
-      "Étudiants ou élèves",
-      "Enseignants ou formateurs",
+      "Campus ou sites",
+      "Étudiants",
+      "Enseignants permanents et vacataires",
       "Salles",
-      "Groupes ou classes",
-      "Matières ou modules"
+      "Groupes (promotions, TD, TP)",
+      "Modules par semestre"
      ],
      "cols": [
       "1",
@@ -120,33 +120,20 @@ const DONNEES = {
     },
     {
      "n": "A4",
-     "t": "De quel type est votre établissement ?",
+     "t": "De quel type est votre établissement supérieur privé ?",
      "type": "choix",
      "o": [
-      [
-       "Enseignement supérieur privé",
-       "M1"
-      ],
-      [
-       "Université ou supérieur public",
-       "M2"
-      ],
-      [
-       "Collège ou lycée",
-       "M3"
-      ],
-      [
-       "Formation professionnelle",
-       "M4"
-      ],
-      [
-       "Autre type d'établissement",
-       "M5"
-      ]
+      "École de commerce ou de gestion",
+      "École d'ingénieurs",
+      "Université privée",
+      "Institut ou école spécialisée (santé, art, informatique…)",
+      "BTS, licence professionnelle ou équivalent",
+      "Plusieurs de ces types"
      ],
+     "autre": true,
      "req": true,
      "el": "branchement",
-     "us": "Dit dans quel module va une règle citée par un seul type.",
+     "us": "Dit dans quel module va une règle citée par un seul type d'école.",
      "fam": [
       "01"
      ]
@@ -154,13 +141,12 @@ const DONNEES = {
    ]
   },
   {
-   "id": "M1",
-   "titre": "Enseignement supérieur privé",
-   "apres": "B",
+   "id": "P",
+   "titre": "Vos cours, vos groupes, vos intervenants",
    "questions": [
     {
-     "n": "M1.1",
-     "t": "Comment un cours est-il décrit au moment de planifier ?",
+     "n": "P1",
+     "t": "Comment un module est-il décrit au moment de planifier ?",
      "type": "cases",
      "o": [
       "Nombre d'heures au total",
@@ -179,7 +165,7 @@ const DONNEES = {
      ]
     },
     {
-     "n": "M1.2",
+     "n": "P2",
      "t": "Quelle part des heures est assurée par des vacataires (intervenants extérieurs) ?",
      "type": "choix",
      "o": [
@@ -196,15 +182,36 @@ const DONNEES = {
      ]
     },
     {
-     "n": "M1.3",
+     "n": "P3",
+     "t": "Quand les vacataires donnent-ils leurs disponibilités ?",
+     "type": "choix",
+     "o": [
+      "Une fois avant le semestre",
+      "Chaque mois",
+      "Chaque semaine",
+      "Au fur et à mesure",
+      "Nous n'avons pas de vacataires"
+     ],
+     "autre": true,
+     "el": "processus / produit",
+     "us": "Fréquence de recalcul, stabilité à prévoir.",
+     "fam": [
+      "05",
+      "16"
+     ]
+    },
+    {
+     "n": "P4",
      "t": "Ces situations existent-elles chez vous ?",
      "type": "grille",
      "lignes": [
-      "Un cours en amphi pour plusieurs groupes",
+      "Un CM pour plusieurs groupes ou filières",
       "Un groupe coupé en deux pour les TD ou les TP",
-      "Un cours commun à plusieurs filières",
-      "Un groupe qui change de site dans la journée",
+      "Des étudiants qui choisissent leurs options",
+      "Un groupe qui change de campus dans la journée",
       "Des cours à distance",
+      "Des cours du soir ou du week-end",
+      "Des examens placés en même temps que les cours",
       "Une salle ou un matériel partagé avec un autre établissement"
      ],
      "cols": [
@@ -213,16 +220,18 @@ const DONNEES = {
       "Jamais"
      ],
      "el": "ensemble / indice",
-     "us": "Hiérarchie des groupes et séances communes (feuilles G_l), trajets, salles partagées.",
+     "us": "Hiérarchie des groupes et séances communes, options (conflits par étudiant, F-5), trajets, régimes, examens (F-8).",
      "fam": [
       "03",
       "06",
+      "07",
       "10",
-      "12"
+      "12",
+      "13"
      ]
     },
     {
-     "n": "M1.4",
+     "n": "P5",
      "t": "Vos étudiants en alternance sont présents selon quel rythme ?",
      "type": "choix",
      "o": [
@@ -238,341 +247,6 @@ const DONNEES = {
      "fam": [
       "02",
       "08"
-     ]
-    },
-    {
-     "n": "M1.5",
-     "t": "Comment les examens sont-ils planifiés ?",
-     "type": "choix",
-     "o": [
-      "Dans la même construction que les cours",
-      "À part, sur une période réservée",
-      "Au fil du semestre, à la place d'un cours",
-      "Par quelqu'un d'autre"
-     ],
-     "autre": true,
-     "el": "structure temporelle",
-     "us": "Décide si les examens entrent dans L (écart F-8).",
-     "fam": [
-      "13"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "M2",
-   "titre": "Université ou supérieur public",
-   "apres": "B",
-   "questions": [
-    {
-     "n": "M2.1",
-     "t": "Comment savez-vous quels étudiants suivent quel cours ?",
-     "type": "choix",
-     "o": [
-      "Par groupe, fixé d'avance",
-      "Par inscription de chaque étudiant",
-      "Un mélange des deux"
-     ],
-     "autre": true,
-     "req": true,
-     "el": "ensemble / indice",
-     "us": "Conflits par feuille ou par étudiant (écart F-5).",
-     "fam": [
-      "03"
-     ]
-    },
-    {
-     "n": "M2.2",
-     "t": "Quand un étudiant a deux cours en même temps, que faites-vous ?",
-     "type": "choix",
-     "o": [
-      "On déplace un cours",
-      "On demande à l'étudiant de changer de choix",
-      "On accepte le conflit s'il touche peu d'étudiants",
-      "Cela n'arrive pas"
-     ],
-     "autre": true,
-     "el": "contrainte souple + poids",
-     "us": "Conflit individuel dur, ou souple avec un seuil.",
-     "fam": [
-      "03",
-      "14"
-     ]
-    },
-    {
-     "n": "M2.3",
-     "t": "Qui attribue les salles ?",
-     "type": "choix",
-     "o": [
-      "Un service central",
-      "Chaque département",
-      "Les grandes salles au centre, les autres au département"
-     ],
-     "autre": true,
-     "el": "processus / produit",
-     "us": "Sous-ensembles R par département, ordre de résolution.",
-     "fam": [
-      "06",
-      "12"
-     ]
-    },
-    {
-     "n": "M2.4",
-     "t": "Quand les enseignants-chercheurs ont des jours sans cours, comment cela se règle-t-il ?",
-     "type": "choix",
-     "o": [
-      "C'est une règle fixe",
-      "On essaie",
-      "Non",
-      "Je ne sais pas"
-     ],
-     "el": "contrainte souple + poids",
-     "us": "Jours sans cours par enseignant, dur ou souple.",
-     "fam": [
-      "05",
-      "09"
-     ]
-    },
-    {
-     "n": "M2.5",
-     "t": "Comment un cours est-il décrit au moment de planifier ?",
-     "type": "cases",
-     "o": [
-      "Nombre d'heures au total",
-      "Nombre de séances par semaine",
-      "Date de début et date de fin",
-      "Semaines précises"
-     ],
-     "autre": true,
-     "el": "structure temporelle",
-     "us": "Volume V et dates I(c,g).",
-     "fam": [
-      "02",
-      "04"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "M3",
-   "titre": "Collège ou lycée",
-   "apres": "B",
-   "questions": [
-    {
-     "n": "M3.1",
-     "t": "L'emploi du temps reste-t-il le même toute l'année ?",
-     "type": "choix",
-     "o": [
-      "Oui, le même chaque semaine",
-      "Une semaine sur deux est différente",
-      "Il change à chaque trimestre ou semestre"
-     ],
-     "autre": true,
-     "req": true,
-     "el": "structure temporelle",
-     "us": "Une semaine type, semaines A et B, ou périodes.",
-     "fam": [
-      "02"
-     ]
-    },
-    {
-     "n": "M3.2",
-     "t": "Avez-vous des cours placés au même moment pour plusieurs classes (langues, options) ?",
-     "type": "choix",
-     "o": [
-      "Oui, beaucoup",
-      "Oui, quelques-uns",
-      "Non"
-     ],
-     "el": "contrainte dure",
-     "us": "Cours alignés (d_ensemble, EN_MEME_TEMPS).",
-     "fam": [
-      "03",
-      "04"
-     ]
-    },
-    {
-     "n": "M3.3",
-     "t": "Comment les élèves sont-ils répartis dans les langues et les options ?",
-     "type": "choix",
-     "o": [
-      "Par classe entière",
-      "Par groupes mélangeant plusieurs classes",
-      "Les deux"
-     ],
-     "autre": true,
-     "el": "ensemble / indice",
-     "us": "Groupes transversaux, conflits par élève (F-5, F-6).",
-     "fam": [
-      "03"
-     ]
-    },
-    {
-     "n": "M3.4",
-     "t": "Quelles règles tiennent compte du professeur principal ?",
-     "type": "cases",
-     "o": [
-      "Il a plus d'heures avec sa classe",
-      "Il a une heure de vie de classe",
-      "Il voit sa classe en début ou en fin de semaine",
-      "Aucune"
-     ],
-     "autre": true,
-     "el": "contrainte souple + poids",
-     "us": "Séance de vie de classe, préférences de placement.",
-     "fam": [
-      "05",
-      "08"
-     ]
-    },
-    {
-     "n": "M3.5",
-     "t": "Vos heures de demi-groupe doivent-elles être placées ensemble ?",
-     "type": "choix",
-     "o": [
-      "Oui, les deux moitiés en même temps",
-      "Oui, l'une après l'autre",
-      "Non",
-      "Pas de demi-groupe"
-     ],
-     "el": "contrainte dure",
-     "us": "Relation entre séances jumelles (en même temps ou à la suite).",
-     "fam": [
-      "03",
-      "04"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "M4",
-   "titre": "Formation professionnelle",
-   "apres": "B",
-   "questions": [
-    {
-     "n": "M4.1",
-     "t": "Comment vos groupes entrent-ils en formation ?",
-     "type": "choix",
-     "o": [
-      "Tous en même temps",
-      "Plusieurs entrées dans l'année, à dates fixes",
-      "Entrées à tout moment"
-     ],
-     "autre": true,
-     "req": true,
-     "el": "structure temporelle",
-     "us": "Dates D_g, nombre de segments du calendrier.",
-     "fam": [
-      "02",
-      "03"
-     ]
-    },
-    {
-     "n": "M4.2",
-     "t": "Quelle est la durée habituelle d'une séance ?",
-     "type": "choix",
-     "o": [
-      "1 à 2 heures",
-      "Une demi-journée",
-      "Une journée entière",
-      "Plusieurs jours à la suite"
-     ],
-     "autre": true,
-     "el": "structure temporelle",
-     "us": "Durées d_l au-delà de deux créneaux (écart F-3).",
-     "fam": [
-      "04",
-      "07"
-     ]
-    },
-    {
-     "n": "M4.3",
-     "t": "Dans un atelier, qu'est-ce qui limite le nombre de personnes ?",
-     "type": "choix",
-     "o": [
-      "Le nombre de postes ou de machines",
-      "La surface ou la sécurité",
-      "Le nombre de formateurs",
-      "Rien de précis"
-     ],
-     "autre": true,
-     "el": "contrainte dure",
-     "us": "Plafond dur de capacité (hard_cap), ressource poste.",
-     "fam": [
-      "06",
-      "10",
-      "11"
-     ]
-    },
-    {
-     "n": "M4.4",
-     "t": "Comment les périodes en entreprise sont-elles placées ?",
-     "type": "choix",
-     "o": [
-      "Fixées avant l'emploi du temps",
-      "Placées par l'emploi du temps",
-      "Pas de période en entreprise"
-     ],
-     "autre": true,
-     "el": "structure temporelle",
-     "us": "Semaines indisponibles du groupe (données ou variables).",
-     "fam": [
-      "02",
-      "08"
-     ]
-    },
-    {
-     "n": "M4.5",
-     "t": "Qui choisit le formateur d'un module ?",
-     "type": "choix",
-     "o": [
-      "Il est connu avant l'emploi du temps",
-      "Plusieurs sont possibles, on choisit en planifiant",
-      "Il est trouvé après"
-     ],
-     "autre": true,
-     "el": "ensemble / indice",
-     "us": "Choix de l'enseignant comme variable (écart F-2).",
-     "fam": [
-      "05"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "M5",
-   "titre": "Votre type d'établissement",
-   "apres": "B",
-   "questions": [
-    {
-     "n": "M5.1",
-     "t": "Comment décririez-vous votre établissement en quelques mots ?",
-     "type": "court",
-     "el": "branchement",
-     "us": "Rattache la réponse à un module existant ou en ouvre un.",
-     "fam": [
-      "01"
-     ]
-    },
-    {
-     "n": "M5.2",
-     "t": "Parmi ces situations, lesquelles existent chez vous ?",
-     "type": "cases",
-     "o": [
-      "Des groupes qui commencent à des dates différentes",
-      "Des intervenants extérieurs",
-      "Des ateliers ou laboratoires",
-      "Un groupe coupé en deux",
-      "Des cours communs à plusieurs groupes",
-      "Des périodes en entreprise"
-     ],
-     "autre": true,
-     "el": "ensemble / indice",
-     "us": "Dit quels éléments du noyau servent à ce type.",
-     "fam": [
-      "03",
-      "05",
-      "06"
      ]
     }
    ]
@@ -605,7 +279,7 @@ const DONNEES = {
      "t": "Combien de temps cela vous prend-il ?",
      "type": "grille",
      "lignes": [
-      "Avant la rentrée, vous commencez",
+      "Avant le début du semestre, vous commencez",
       "Du début à la version finale",
       "En temps de travail cumulé",
       "Par mois, à gérer les changements"
@@ -674,7 +348,7 @@ const DONNEES = {
    "questions": [
     {
      "n": "C1",
-     "t": "Quand avez-vous cours ?",
+     "t": "Quand vos étudiants ont-ils cours ?",
      "type": "cases",
      "o": [
       "Du lundi au vendredi, en journée",
@@ -696,12 +370,12 @@ const DONNEES = {
      "t": "Combien de temps durent vos séances ?",
      "type": "cases",
      "o": [
-      "Moins d'une heure",
       "1 heure",
       "1 heure 30",
       "2 heures",
       "3 heures",
-      "Une demi-journée ou plus"
+      "Une demi-journée",
+      "Une journée"
      ],
      "autre": true,
      "req": true,
@@ -718,7 +392,7 @@ const DONNEES = {
      "type": "cases",
      "o": [
       "Selon le jour",
-      "Selon le niveau ou la filière",
+      "Selon la filière ou l'année d'études",
       "Pendant le Ramadan",
       "Pendant les examens",
       "Une semaine sur deux",
@@ -751,7 +425,7 @@ const DONNEES = {
     },
     {
      "n": "C5",
-     "t": "Vos groupes commencent-ils les cours en même temps ?",
+     "t": "Vos groupes et promotions commencent-ils les cours en même temps ?",
      "type": "choix",
      "o": [
       [
@@ -783,11 +457,11 @@ const DONNEES = {
   },
   {
    "id": "C2",
-   "titre": "Quand un groupe commence plus tard",
+   "titre": "Quand un groupe commence plus tard (rentrée décalée)",
    "questions": [
     {
      "n": "C6",
-     "t": "Si ce groupe partage un cours avec d'autres, que se passe-t-il ?",
+     "t": "Si ce groupe partage un CM ou un module avec d'autres, que se passe-t-il ?",
      "type": "choix",
      "o": [
       "On attend qu'il arrive",
@@ -814,13 +488,14 @@ const DONNEES = {
      "t": "Personnes et groupes : pour chaque règle, dites si elle s'applique.",
      "type": "grille",
      "lignes": [
-      "Respecter les vœux des enseignants",
+      "Respecter les vœux des enseignants permanents",
+      "Respecter les disponibilités des vacataires",
       "Un maximum d'heures par jour pour un enseignant",
       "Un maximum d'heures par semaine pour un enseignant",
       "Peu de trous pour les enseignants",
-      "Peu de trous pour les étudiants ou élèves",
+      "Peu de trous pour les étudiants",
       "Une pause pour déjeuner",
-      "Le temps de trajet entre deux sites"
+      "Le temps de trajet entre deux campus"
      ],
      "cols": [
       "On ne l'enfreint jamais",
@@ -843,12 +518,12 @@ const DONNEES = {
      "t": "Salles et enchaînements : pour chaque règle, dites si elle s'applique.",
      "type": "grille",
      "lignes": [
-      "Une salle du bon type (labo, informatique…)",
+      "Une salle du bon type (amphi, informatique, labo…)",
       "Les équipements demandés",
       "Assez de places pour le groupe",
       "La même salle pour deux cours qui se suivent",
-      "Le cours magistral avant les TD et TP",
-      "Pas deux fois la même matière dans la journée",
+      "Le CM avant les TD et les TP",
+      "Pas deux séances du même module dans la journée",
       "Pas trop d'heures de cours à la suite"
      ],
      "cols": [
@@ -934,7 +609,7 @@ const DONNEES = {
      "lignes": [
       "Peu de trous pour les étudiants",
       "Peu de trous pour les enseignants",
-      "Les vœux des enseignants",
+      "Les vœux et disponibilités des enseignants",
       "Une salle bien adaptée",
       "Une semaine équilibrée",
       "Peu de changements d'une semaine à l'autre",
@@ -960,10 +635,10 @@ const DONNEES = {
      "type": "grille",
      "lignes": [
       "Le vœu d'un enseignant (gauche) ou une journée sans trou pour les étudiants (droite)",
+      "La disponibilité d'un vacataire (gauche) ou le meilleur créneau du groupe (droite)",
       "La salle idéale (gauche) ou le bon créneau (droite)",
-      "La bonne heure pour un groupe (gauche) ou l'heure stable toute l'année (droite)",
-      "Un cours le soir (gauche) ou un cours reporté (droite)",
-      "Deux matières le même jour (gauche) ou un trou dans la journée (droite)"
+      "Un cours le soir ou le samedi (gauche) ou un cours reporté (droite)",
+      "Deux séances du même module le même jour (gauche) ou un trou dans la journée (droite)"
      ],
      "cols": [
       "À gauche",
@@ -999,8 +674,8 @@ const DONNEES = {
      "type": "cases",
      "max": 3,
      "o": [
-      "Les disponibilités arrivent trop tard",
-      "Les effectifs sont inconnus ou changent",
+      "Les disponibilités des vacataires arrivent trop tard",
+      "Les effectifs et les inscriptions changent après la rentrée",
       "Pas assez de salles adaptées",
       "Trop de règles qui se contredisent",
       "Les changements de dernière minute",
@@ -1118,7 +793,7 @@ const DONNEES = {
 };
 
 const INTRODUCTION = [
-  "Nous cherchons à comprendre comment les établissements construisent leurs emplois du temps, pour concevoir un outil qui respecte leurs vraies règles.",
+  "Nous cherchons à comprendre comment les établissements supérieurs privés construisent leurs emplois du temps, pour concevoir un outil qui respecte leurs vraies règles.",
   "Durée : 12 à 15 minutes. Répondre est facultatif, et vous pouvez vous arrêter à tout moment. Des ordres de grandeur suffisent.",
   "Aucun nom n'est demandé : ni le vôtre, ni celui de votre établissement, ni celui d'un enseignant ou d'un étudiant. Merci de n'en écrire aucun.",
   "Vos réponses servent à cette étude seulement et sont conservées 12 mois au plus. [FORMULATION À VALIDER] Conformément à la loi marocaine 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel, si vous laissez une adresse e-mail, vous pouvez demander à la consulter, la corriger ou la supprimer, et vous opposer à son usage, en écrivant au contact ci-dessous.",
@@ -1144,11 +819,6 @@ function creerFormulaire() {
     x.item.setChoices(x.q.o.map(function (o) {
       return o[1] === "FIN" ? x.item.createChoice(o[0], FormApp.PageNavigationType.SUBMIT) : x.item.createChoice(o[0], pages[o[1]]);
     }));
-  });
-  // 3. Après un module, aller au tronc commun : setGoToPage d'une page règle la suite de la page qui la PRÉCÈDE.
-  DONNEES.sections.forEach(function (s, i) {
-    const suivante = DONNEES.sections[i + 1];
-    if (s.apres && suivante && suivante.id !== s.apres) pages[suivante.id].setGoToPage(pages[s.apres]);
   });
   Logger.log("Modifier : " + f.getEditUrl());
   Logger.log("Répondre (après publication) : " + f.getPublishedUrl());

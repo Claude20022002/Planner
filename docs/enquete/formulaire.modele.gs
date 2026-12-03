@@ -6,7 +6,7 @@
  * 2. Effacer le contenu, coller tout ce fichier, puis écrire votre adresse de contact entre les guillemets de CONTACT.
  *    Cette adresse ne va jamais dans le dépôt, qui est public.
  * 3. Choisir la fonction « creerFormulaire », cliquer « Exécuter », puis accorder l'autorisation demandée (Forms, pour votre compte).
- * 4. Ouvrir « Journal d'exécution » : le lien de modification s'y trouve. Le formulaire est NON PUBLIÉ : relire chaque section et tester les cinq branches.
+ * 4. Ouvrir « Journal d'exécution » : le lien de modification s'y trouve. Le formulaire est NON PUBLIÉ : relire chaque section et tester les deux parcours (groupes décalés ou non).
  * 5. Faire le test pilote (QUESTIONNAIRE.md, § 8), corriger, puis cliquer « Publier » dans Forms et copier le lien de réponse.
  *
  * Méthodes de FormApp vérifiées dans https://developers.google.com/apps-script/reference/forms (3 déc. 2026).
@@ -16,7 +16,7 @@ const CONTACT = ""; // exemple : "nom@exemple.org"
 const DONNEES = /*DONNEES*/null;
 
 const INTRODUCTION = [
-  "Nous cherchons à comprendre comment les établissements construisent leurs emplois du temps, pour concevoir un outil qui respecte leurs vraies règles.",
+  "Nous cherchons à comprendre comment les établissements supérieurs privés construisent leurs emplois du temps, pour concevoir un outil qui respecte leurs vraies règles.",
   "Durée : 12 à 15 minutes. Répondre est facultatif, et vous pouvez vous arrêter à tout moment. Des ordres de grandeur suffisent.",
   "Aucun nom n'est demandé : ni le vôtre, ni celui de votre établissement, ni celui d'un enseignant ou d'un étudiant. Merci de n'en écrire aucun.",
   "Vos réponses servent à cette étude seulement et sont conservées 12 mois au plus. [FORMULATION À VALIDER] Conformément à la loi marocaine 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel, si vous laissez une adresse e-mail, vous pouvez demander à la consulter, la corriger ou la supprimer, et vous opposer à son usage, en écrivant au contact ci-dessous.",
@@ -42,11 +42,6 @@ function creerFormulaire() {
     x.item.setChoices(x.q.o.map(function (o) {
       return o[1] === "FIN" ? x.item.createChoice(o[0], FormApp.PageNavigationType.SUBMIT) : x.item.createChoice(o[0], pages[o[1]]);
     }));
-  });
-  // 3. Après un module, aller au tronc commun : setGoToPage d'une page règle la suite de la page qui la PRÉCÈDE.
-  DONNEES.sections.forEach(function (s, i) {
-    const suivante = DONNEES.sections[i + 1];
-    if (s.apres && suivante && suivante.id !== s.apres) pages[suivante.id].setGoToPage(pages[s.apres]);
   });
   Logger.log("Modifier : " + f.getEditUrl());
   Logger.log("Répondre (après publication) : " + f.getPublishedUrl());

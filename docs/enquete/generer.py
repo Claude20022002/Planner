@@ -14,8 +14,8 @@ TYPES = {"choix": "Choix multiple", "cases": "Cases à cocher", "court": "Répon
          "rangs": "Grille à choix multiples, une réponse par colonne", "long": "Paragraphe"}
 FAMILLES = {"01": "Établissement", "02": "Calendrier", "03": "Groupes", "04": "Matières", "05": "Enseignants", "06": "Salles", "07": "Horaires", "08": "Pédagogie", "09": "Humain",
             "10": "Ressources", "11": "Réglementation", "12": "Logistique", "13": "Examens", "14": "Préférences", "15": "Moteur", "16": "Imprévus", "17": "Finances", "18": "Événements"}
-MODULES = {"M1": "Supérieur privé", "M2": "Université publique", "M3": "Collège ou lycée", "M4": "Formation professionnelle", "M5": "Autre type"}
-TRONC = ["INTRO", "A", "B", "C", "C2", "D", "E", "F", "G"]
+TOUTES = ["INTRO", "A", "P", "B", "C", "C2", "D", "E", "F", "G"]
+PARCOURS = {"Groupes décalés (section C2 ouverte)": TOUTES, "Tous la même semaine": [x for x in TOUTES if x != "C2"]}
 
 
 def questions(donnees: dict, ids: list[str]) -> list[dict]:
@@ -39,7 +39,7 @@ def tableau(donnees: dict) -> list[str]:
     lignes = ["| N° | Section | Question (texte exact) | Type Google Forms | Options de réponse | Obligatoire | Condition d'affichage / saut | Élément du modèle alimenté | Exemple d'usage dans le modèle |",
               "|---|---|---|---|---|---|---|---|---|"]
     for s in donnees["sections"]:
-        condition = {"C2": "si C5 = non", **{m: f"si A4 = {nom.lower()}" for m, nom in MODULES.items()}}.get(s["id"], "")
+        condition = {"C2": "si C5 = non"}.get(s["id"], "")
         for q in s["questions"]:
             renvoi = saut(q, titres)
             lignes.append(f"| {q['n']} | {s['titre']} | {q['t']} | {TYPES[q['type']]} | {options(q)} | {'oui' if q.get('req') else 'non'} | "
@@ -48,9 +48,9 @@ def tableau(donnees: dict) -> list[str]:
 
 
 def durees(donnees: dict) -> list[str]:
-    lignes = ["| Branche | Questions vues | Fermées | Grilles | Ouvertes | Durée calculée |", "|---|---:|---:|---:|---:|---:|"]
-    for module, nom in MODULES.items():
-        vues = questions(donnees, TRONC + [module])
+    lignes = ["| Parcours | Questions vues | Fermées | Grilles | Ouvertes | Durée calculée |", "|---|---:|---:|---:|---:|---:|"]
+    for nom, ids in PARCOURS.items():
+        vues = questions(donnees, ids)
         grilles = sum(q["type"] in ("grille", "rangs") for q in vues)
         ouvertes = sum(q["type"] == "long" for q in vues)
         secondes = sum(SECONDES[q["type"]] for q in vues) + 60  # lecture de l'introduction
@@ -61,12 +61,11 @@ def durees(donnees: dict) -> list[str]:
 
 
 def couverture(donnees: dict) -> list[str]:
-    lignes = ["| Famille du catalogue (498 paramètres) | Tronc commun | Modules |", "|---|---|---|"]
+    lignes = ["| Famille du catalogue (498 paramètres) | Questions |", "|---|---|"]
     for code, nom in FAMILLES.items():
-        tronc = [q["n"] for q in questions(donnees, TRONC) if code in q["fam"]]
-        autres = [q["n"] for q in questions(donnees, list(MODULES)) if code in q["fam"]]
-        lignes.append(f"| {code} {nom} | {', '.join(tronc) or '—'} | {', '.join(autres) or '—'} |")
-        assert tronc or autres, f"famille {code} non couverte"
+        numeros = [q["n"] for q in questions(donnees, TOUTES) if code in q["fam"]]
+        lignes.append(f"| {code} {nom} | {', '.join(numeros)} |")
+        assert numeros, f"famille {code} non couverte"
     return lignes
 
 
