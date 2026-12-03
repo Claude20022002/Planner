@@ -68,6 +68,30 @@ Serveur, machine libre, après la fin de `starts` et la mise à jour du dépôt 
 - **Marge** (30 s, 27 instances du supérieur privé × 2 graines, places × 1,0 et × 0,95, sans puis avec ; valeurs du chef). Elle échoue si : (a) une exécution est invalide ; (b) `avoidable` > 0 ; (c) un dépassement passe la limite de la salle ;
   (d) à places × 0,95, plus de résolues perdues que gagnées ; (e) à places × 1,0, médiane de C avec / sans > 1,05. L'aperçu du poste (11 → 16 sur 27, avant l'ajustement des amphis) n'est pas un critère.
 
+**Résultat d'`improve`, lu le 3 décembre à 19 h 10** (408 calculs, 13 h 51 à 18 h 32, 0 invalide, 0 erreur, voisins inchangés ; `results/raw/improve.serveur-1.jsonl`, code `46f0bc21`) :
+
+| Stratégie contre `filtre` (32 couples) | Résolues | Médiane C / filtre | Pire famille | p (Holm) | Remplace selon les critères |
+|---|---:|---:|---|---:|---|
+| **`etalonnage`** | 32 | **0,923** | ITC-2007 1,006 | 0,001 | **oui** |
+| `descente` | 32 | 0,964 | privé 0,970 | 0,10 | non (p) |
+| `guide` | 32 | 0,972 | synthétiques 1,011 | 0,096 | non (p) |
+| `kempe` (CX-13) | 32 | 0,994 | ITC-2007 1,000 | 0,061 | non |
+| `base` | 32 | 1,016 | privé 1,028 | 6 × 10⁻⁶ | non : le filtre gagne |
+
+`etalonnage` ne gagne rien sur les instances réelles ITC-2007 (1,006) : le gain est surtout dans le privé simulé. Il se **reconfirme sur graines neuves** avant tout usage (§ 1 quinquies).
+
+| Marge (54 couples) | Résolues sans | avec | Gagnées | Perdues | C avec / sans | Évitables | Pire dépassement |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| places × 1,0 | 54 | 54 | 0 | 0 | 0,992 | 0 | 7 % |
+| places × 0,95 | **22** | **54** | 32 | 0 | 0,995 | 0 | 7 % |
+
+**Aucun des cinq critères d'échec de la marge n'est atteint.** Lecture : avec 5 % de places en moins, 16 instances simulées sur 27 n'ont plus de planning sans marge et en retrouvent un avec ; un effectif juste au-dessus d'une capacité est fréquent **dans nos tirages**, sa fréquence réelle est non vérifiée.
+
+### 1 quinquies. Confirmation d'`etalonnage` : critères écrits le 3 décembre à 19 h 20, **avant** la mesure
+
+Graines **401 à 403**, jamais vues : 27 instances du supérieur privé simulé, 6 synthétiques (S3, S4, S5 ; facile et tendue ; graine 401). Les instances réelles publiques impaires ont toutes servi : aucune ici. 60 s, un fil, deux graines de recherche, `etalonnage` contre `filtre` (132 calculs, 136 min).
+`etalonnage` devient le réglage du noyau **du banc** si : 0 invalide ; aucune instance perdue ; médiane de C / C(`filtre`) ≤ 0,97 ; Wilcoxon apparié p < 0,05 ; aucune famille à médiane > 1,02. Sinon `filtre` reste. Aucune conséquence sur le produit.
+
 ## 2. Ce que dit la littérature
 
 | Technique | Principe | Où c'est établi | Transfert ici |
