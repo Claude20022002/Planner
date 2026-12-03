@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Branche | `feat/mot-14-comptages`, depuis `origin/main` |
-| Décision | chef, 3 déc. 2026 : « garde OR-Tools hors du produit, porte les comptages » ([essai](https://github.com/Claude20022002/Planner), branche `etude/mot-14-ortools-java`, jamais fusionnée) |
+| Décision | chef, 3 déc. 2026 : « garde OR-Tools hors du produit, porte les comptages » (essai mesuré sur la branche `etude/mot-14-ortools-java`, jamais fusionnée) |
 | Validé | taille S, ni migration, ni sécurité, ni changement de ce qui bloque : *(coordinateur)*, 3 déc. ; **les phrases du § 3 sont au visa du chef avant la fusion** |
 
 ## 1. Ce qui existe, ce qui manque
@@ -42,3 +42,10 @@ créneau (une fois, même doublées), elles ne s'ajoutent pas à la demande. On 
 - Tests unitaires par contrôle, avec le cas juste suffisant (rien n'est signalé) et une occupation en double.
 - **Contre le banc** (`etude/mot-14-banc-solveur`) : les 17 instances infaisables sont signalées ; **aucun** signalement sur les instances faisables par construction.
 - Suite serveur ; test d'intégration de la génération inchangé.
+
+## 5. Résultat (3 déc.)
+
+- 9 tests unitaires, 12 mutants tués (deux avaient survécu au premier jet : tests complétés), 1 test d'intégration ajouté (10 verts dans `generation.test.js`).
+- Contre le banc : **48 infaisables sur 48** (quatre variantes, S1 à S4, trois graines) et `comp01` ; **0 signalement sur 144 instances faisables** (synthétiques un et deux campus, supérieur
+  privé de 300 à 2 000 étudiants) et sur les 10 autres réelles impaires. 41 ms au plus.
+- Limite : tous nos infaisables sont des tiroirs trop pleins. Un problème impossible autrement (conflits croisés, trajets, plafonds par jour) n'est pas vu.
