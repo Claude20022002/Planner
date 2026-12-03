@@ -35,7 +35,8 @@ const FR = {
   porteNonEvalue: 'NON ÉVALUÉ',
   ajustement: 'Ajustement t = a·n^b',
   icB: 'IC de b',
-  bandeGap: 'Bandes : <1 % excellent · 1–5 % bon · 5–10 % moyen · >10 % faible',
+  bandeGap: 'Bandes : 0–1 % excellent · 1–3 % très bon · 3–5 % bon · 5–10 % à examiner · >10 % insuffisant',
+  afficherPoints: 'Afficher les points (survol / option)',
 };
 
 const EN = {
@@ -72,7 +73,8 @@ const EN = {
   porteNonEvalue: 'NOT EVALUATED',
   ajustement: 'Fit t = a·n^b',
   icB: 'CI for b',
-  bandeGap: 'Bands: <1% excellent · 1–5% good · 5–10% fair · >10% poor',
+  bandeGap: 'Bands: 0–1% excellent · 1–3% very good · 3–5% good · 5–10% review · >10% insufficient',
+  afficherPoints: 'Show points (hover / option)',
 };
 
 let langue = 'fr';

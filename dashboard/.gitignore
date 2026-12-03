@@ -1,0 +1,2 @@
+# Données fictives lourdes : générer via `node dashboard/outils/empaqueter.mjs --fictif`
+data/summary.js

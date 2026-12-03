@@ -4,23 +4,19 @@
 import { filtrer } from '../filtres.js';
 import { fmtNombre, fmtSecondes } from '../format.js';
 import { t } from '../i18n.js';
+import { rendreTableauSecours } from '../table.js';
 import {
   cadre, axes, echelleLog, ticksLog, points, ligne,
 } from '../svg.js';
 
 const COULEURS = {
   planner: 'var(--ligne-1)',
-  cpsat: 'var(--ligne-2)',
-  highs: 'var(--ligne-3)',
-  ortools: 'var(--ligne-4)',
+  'planner-fix': 'var(--ligne-2)',
+  cpsat: 'var(--ligne-3)',
+  highs: 'var(--ligne-4)',
+  cbc: 'var(--ligne-5)',
 };
 
-/**
- * @param {HTMLElement} hostGraph
- * @param {HTMLElement} hostTable
- * @param {object} summary
- * @param {import('../filtres.js').Filtres} filtres
- */
 export function rendreTemps(hostGraph, hostTable, summary, filtres) {
   const runs = filtrer(summary.runs || [], filtres)
     .filter((r) => r.t_total != null && r.size_n > 0);
@@ -28,7 +24,7 @@ export function rendreTemps(hostGraph, hostTable, summary, filtres) {
 
   if (!runs.length) {
     hostGraph.textContent = t('aucuneDonnee');
-    hostTable.innerHTML = '';
+    hostTable.replaceChildren();
     return;
   }
 
@@ -58,11 +54,8 @@ export function rendreTemps(hostGraph, hostTable, summary, filtres) {
     solver: r.solver,
   }));
   points(svg, pts);
-
-  // colorer par solveur via CSS custom — attribut data
   svg.querySelectorAll('.pt').forEach((c, i) => {
-    const s = pts[i].solver;
-    c.style.fill = COULEURS[s] || 'var(--bleu)';
+    c.style.fill = COULEURS[pts[i].solver] || 'var(--bleu)';
   });
 
   for (const fit of fits) {
@@ -77,27 +70,34 @@ export function rendreTemps(hostGraph, hostTable, summary, filtres) {
     ligne(svg, curve, { className: 'courbe-fit' });
   }
 
-  const legende = fits.map((f) => {
-    const b = f.b?.value == null ? '—' : fmtNombre(f.b.value, 3);
-    const ic = f.b?.lo == null ? '' : ` [${fmtNombre(f.b.lo, 3)} ; ${fmtNombre(f.b.hi, 3)}]`;
-    return `<tr><td>${f.solver}</td><td>${f.threads}</td><td>${f.profile}</td>
-      <td>${fmtNombre(f.a, 3)}</td><td>${b}${ic}</td></tr>`;
-  }).join('');
+  const host = document.createElement('div');
+  hostTable.replaceChildren(host);
+  const aide = document.createElement('p');
+  aide.className = 'aide';
+  aide.textContent = `${t('ajustement')} · ${t('icB')}`;
+  host.appendChild(aide);
 
-  const echantillon = runs.slice(0, 200).map((r) =>
-    `<tr><td>${r.run_id}</td><td>${r.solver}</td><td>${fmtNombre(r.size_n, 0)}</td>
-     <td>${fmtSecondes(r.t_total)}</td><td>${r.status}</td></tr>`).join('');
+  const fitHost = document.createElement('div');
+  host.appendChild(fitHost);
+  rendreTableauSecours(fitHost, {
+    caption: t('ajustement'),
+    thead: '<tr><th>Solveur</th><th>Fils</th><th>Profil</th><th>a</th><th>b (IC)</th></tr>',
+    rows: fits.map((f) => {
+      const b = f.b?.value == null ? '—' : fmtNombre(f.b.value, 3);
+      const ic = f.b?.lo == null ? '' : ` [${fmtNombre(f.b.lo, 3)} ; ${fmtNombre(f.b.hi, 3)}]`;
+      return `<tr><td>${f.solver}</td><td>${f.threads}</td><td>${f.profile}</td>
+        <td>${fmtNombre(f.a, 3)}</td><td>${b}${ic}</td></tr>`;
+    }),
+    open: true,
+  });
 
-  hostTable.innerHTML = `
-    <p class="aide">${t('ajustement')} · ${t('icB')}</p>
-    <table class="secours">
-      <caption>${t('ajustement')}</caption>
-      <thead><tr><th>Solveur</th><th>Fils</th><th>Profil</th><th>a</th><th>b (IC)</th></tr></thead>
-      <tbody>${legende || '<tr><td colspan="5">—</td></tr>'}</tbody>
-    </table>
-    <table class="secours">
-      <caption>${t('tableauSecours')} (200 / ${runs.length})</caption>
-      <thead><tr><th>run</th><th>solveur</th><th>n</th><th>t</th><th>statut</th></tr></thead>
-      <tbody>${echantillon}</tbody>
-    </table>`;
+  const runHost = document.createElement('div');
+  host.appendChild(runHost);
+  rendreTableauSecours(runHost, {
+    caption: t('tableauSecours'),
+    thead: '<tr><th>run</th><th>solveur</th><th>n</th><th>t</th><th>statut</th></tr>',
+    rows: runs.map((r) =>
+      `<tr><td>${r.run_id}</td><td>${r.solver}</td><td>${fmtNombre(r.size_n, 0)}</td>
+       <td>${fmtSecondes(r.t_total)}</td><td>${r.status}</td></tr>`),
+  });
 }
