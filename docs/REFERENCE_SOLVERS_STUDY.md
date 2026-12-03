@@ -123,9 +123,9 @@ Les quatre critères « 8 dates > 50 % » tiennent, en coups par seconde aussi (
 Constats hors critères : le calendrier coûte dès **une** date, par rapport à l'absence de calendrier : en coups par seconde 75,0 et 84,1 % (600 000), 73,1 et **59,8 %** (3 000 000). La prédiction 2 de R6 § 4 (1 date ≥ 95 %) est **réfutée**, dans les quatre cas. Le pire cas par vœux de CX-16 est sans surcoût sensible (98,3 à 103,6 % de 1 date).
 Proposition au chef : ne pas fusionner, puis une mesure de confirmation à critères écrits avant, plus longue (3 000 000 coups, 15 paires), et un profil du coût à 1 date.
 
-### 1 septies. Confirmation de CX-17 : critères écrits le 3 décembre à 21 h 55, **avant** la mesure (chef, « 1 oui »)
+### 1 septies. Confirmation de CX-17 : critères écrits le 3 décembre à 21 h 50, **avant** la mesure (chef, « 1 oui »)
 
-Serveur libre, `698c7a7f`, base `3d19840f`, privé 300 serré et 800 moyen, graine 201, **3 000 000 coups**, **15 blocs** de quatre calculs (base, sans calendrier, 1 date, 8 dates), ordre en rotation, base et sans calendrier toujours voisins, un cœur réservé aux calculs comme en § 1 sexies. Script : `results/audit/confirmer_cx17.py`.
+Serveur libre, `698c7a7f`, base `3d19840f`, privé 300 serré et 800 moyen, graine 201, **3 000 000 coups**, **15 blocs** de quatre calculs (base, sans calendrier, 1 date, 8 dates), ordre en rotation, base et sans calendrier toujours voisins, cœurs 2 et 3 (`taskset`) comme en § 1 sexies. Script : `results/audit/confirmer_cx17.py`.
 **CX-17 confirmée** si, dans les deux scénarios : sans calendrier ≥ 95 % (rapport des médianes **et** médiane appariée, éval./s et coups/s) ; 8 dates / 1 > 50 % (médianes, éval./s **et** coups/s) ; empreintes sans calendrier identiques. Sinon, non confirmée ; aucun autre essai ne sera fait sur ces critères. Un intervalle à 95 % (bootstrap par blocs, 10 000 tirages, graine 1) est rapporté sans seuil.
 Le résultat est présenté au chef **avec** l'échec de 600 000 coups, qui n'est pas effacé : cette confirmation ne vaut pas fusion d'office.
 Profil : après les mesures de chaque scénario, 20 000 000 coups avec JFR sur base, sans calendrier et 1 date ; il sert à **décrire** le coût à 1 date, sans seuil, et ses durées ne sont pas des mesures de débit.
