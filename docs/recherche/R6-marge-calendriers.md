@@ -39,10 +39,23 @@ Exemples : un groupe dont toutes les séances ont les mêmes dates a $K=1$, quel
 **Coût d'un coup** (lecture du code, *modèle*). Déplacer $\ell$ du jour $j$ au jour $j'$ coûte
 $$T(\ell)\approx c_0+\sum_{u\in U_\ell}\big(k_u(\ell,j)+k_u(\ell,j')\big)\,c_1\;+\;\big(k_e(\ell,j)+k_e(\ell,j')\big)\,c_2\;+\;[\text{h11 à recalculer}]\;K_u\,c_3,$$
 où $k_u(\ell,j)$ est le nombre de classes de $u$ où $\ell$ est présente avec $p_{K,j}>0$. Aujourd'hui, $k_u=k^{\text{glob}}(\ell,j)$ est le même pour toutes les ressources : c'est le nombre de segments **globaux** où $\ell$ est présente. Avec la segmentation par ressource, $k_u\le K_u\le 2m_u-1$, souvent 1.
-**Ordre de grandeur** (*hypothèse* : $\ell$ présente dans les 8 segments, coût linéaire). Le rapport de débit vaut $(a+2)/(a+2k)$ avec $a=c_0/(c_1\lvert U_\ell\rvert)$. Les deux mesures de CX-16 ($k=8$) donnent $a\approx15$ (privé 300) et $a\approx11$ (privé 800). Avec $\bar k=1$, le débit reviendrait à celui sans calendrier ; avec $\bar k=2$, environ 88 % de celui-ci. **À mesurer** : deux points ne valident pas un modèle linéaire.
+**Ordre de grandeur : retiré** (3 déc., après la recette de CX-17). J'ajustais $a=c_0/(c_1\lvert U_\ell\rvert)\approx15$ et $11$ sur des **évaluations** par seconde (CX-16), en supposant constante la part $p$ des coups évalués. Elle ne l'est pas : de 1 à 8 dates par filière, $p$ passe de 5,2 à 43,2 % (privé 300) et de 12,6 à 53,5 % (privé 800) (`docs/REFERENCE_SOLVERS_STUDY.md` § 1 sexies, mesures du poste). CX-16 ne donne pas $p$ : $a$ n'est pas identifiable sur ces données.
+
+**Modèle en coups** (lecture de `Recuit.java`, `refs/codex/cx17`). Un coup est une itération. Le voisinage propose ; un déplacement qui heurte une occupante est rejeté **avant la pose** (`collisionAvantPose`), un échange qui ne s'apparie pas aussi ; les autres sont posés, évalués (`evaluations++`), puis gardés ou défaits. Donc
+$$\tau(n)=t_r+p(n)\,t_e(n),\qquad \text{coups/s}=1/\tau,\qquad \text{évaluations/s}=p/\tau .$$
+$t_r$ (proposer, tester la collision) ne lit qu'un ET de masques (§ 3) : *indépendant du nombre de dates* $n$. $t_e(n)$ (poser, évaluer, défaire) est proportionnel à $a+2\bar k(n)$, d'où $\gamma(n)=t_e(n)/t_e(1)\in[1,\ \bar k(n)/\bar k(1)]$ **quel que soit $a\ge0$**. Les salles n'ont pas de classes : aucune règle journalière ne porte sur elles (h01 se compte par paires).
+
+**Prédictions** (écrites avant la mesure serveur de CX-17 ; rien n'est ajusté après). Soit $\rho=t_e(1)/t_r$ et $r_c=\text{coups/s}(8)/\text{coups/s}(1)=(1+p_1\rho)/(1+p_8\gamma\rho)$.
+1. **Une perte en coups par seconde n'est pas, à elle seule, un surcoût du calendrier.** Même avec $\gamma=1$, $r_c<1$ dès que $p_8>p_1$ : plus de dates, moins de collisions, donc plus de coups légaux à évaluer. $r_c>1/2\iff\rho<1/(p_8\gamma-2p_1)$ ; avec les $p$ du poste et $\gamma=1$ : $\rho<3{,}0$ (privé 300), $\rho<3{,}5$ (privé 800).
+2. **Sans calendrier contre 1 date** : mêmes collisions, donc même $p$ au bruit près, et $k_u=1$ partout : coups/s et évaluations/s à 95 % ou plus.
+3. **$t_r$ ne dépend pas de $n$** : le temps par coup rejeté est le même à 1 et à 8 dates.
+4. **$\gamma(8)\le\bar k(8)/\bar k(1)$**, où $\bar k$ (moyenne, sur les séances, des classes ouvertes de leurs ressources) se compte sur l'instance **avant** la mesure (calcul léger).
+
+**Ce qui réfuterait le modèle** : (a) à 1 date, $p$ ou les coups/s s'écartent de la base sans calendrier au-delà du bruit des 5 répétitions ; (b) $\hat\gamma>\bar k(8)/\bar k(1)$ : l'évaluation coûte plus que ses classes (autre source : vœux, h11 recalculé sur tout $K_u$) ; (c) $\hat\gamma$ nettement sous 1 ; (d) $\tau$ non affine en $p$ à $n$ fixé.
+**Pour trancher 1, 3 et 4**, il faut $p(n)$ (évaluations / coups : déjà dans `mesure_calendrier.py`) et $\rho$, $\hat\gamma$ : deux chronomètres (rejet, évaluation), ou une régression de $\tau$ sur $p$ entre répétitions et budgets. Sans eux, seule la prédiction 2 se teste. Choix laissé au coordinateur.
 
 ## 5. Retenu / à décider / à tester
 
 - **Retenu** : marge telle quelle ; théorème 5 : la segmentation par ressource est **exacte**, sous (H-0).
-- **À décider (chef)** : segmentation par ressource (recommandée par ce qui précède), ou calendrier au déploiement seul, ou perte acceptée.
-- **À tester** : (1) $K_u$ et $k_u$ sur les instances de CX-16 et sur 8 segments **réels** (dates de groupes), calcul léger ; (2) égalité des décomptes, ancien et nouveau calcul (corollaire 6) ; (3) débit contre le modèle du § 4.
+- **Décidé (chef, 3 déc., soir)** : segmentation par ressource, codée par CX-17 ; mesure serveur selon les critères écrits avant (`REFERENCE_SOLVERS_STUDY.md` § 1 sexies).
+- **À tester** : (1) $K_u$ et $k_u$ sur les instances de CX-16 et sur 8 segments **réels** (dates de groupes), calcul léger ; (2) égalité des décomptes, ancien et nouveau calcul (corollaire 6) ; (3) coups et évaluations par seconde contre les prédictions 1 à 4 du § 4, avec $p(n)$ rapporté.
