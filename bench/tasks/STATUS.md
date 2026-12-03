@@ -14,5 +14,5 @@ Tenu par l'agent principal. Un « fait » n'est écrit qu'après que l'agent pri
 | CX-08 | Codex | **faite** (`6be3630d`) : 22 tests relancés ; bornes valides mais faibles ; aucun témoin universitaire | `etude/mot-14-adaptateurs` | — |
 | CX-09 | Codex | **faite** (`776e500d`) : 21 tests relancés (Windows et Linux), mutants du delta tués, 0 écart au vérificateur sur 17 solutions d'instances non vues | `etude/mot-14-noyau` | — |
 | CX-10 | Codex | **faite** (`c767902e`) : 36 tests relancés, quatre mutants du coordinateur tués, 40 cas avec contraintes déclarées sans écart | `etude/mot-14-noyau` | — |
-| CX-12 | Codex | validée (chef, 3 déc.), à envoyer après CX-11 | `etude/mot-14-marge` | CX-11 |
-| CX-11 | Codex | confiée : infaisables que les comptages ne voient pas | `etude/mot-14-generateur` | — |
+| CX-12 | Codex | envoyée le 3 déc. | `etude/mot-14-marge` | — | Codex | **faite** (`3dd2e3ac`) : 124 tests relancés ; les comptages du produit n'en signalent aucun (0 sur 60, rejoué par le coordinateur) | `etude/mot-14-generateur` | — |
+| CX-11 | Codex | **faite** (`3dd2e3ac`) : 124 tests relancés ; les comptages du produit n'en signalent aucun (0 sur 60, rejoué par le coordinateur) | `etude/mot-14-generateur` | — |

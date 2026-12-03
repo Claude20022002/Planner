@@ -22,6 +22,7 @@ Lecture : départ et amélioration sont deux problèmes ; la règle de choix com
 | Delta contrôlé | `--check 1` sans écart ; mutants du delta tués ; 33 tests verts sous Linux, Java 21 |
 | CP-SAT par créneaux : sans relaxation linéaire ni présolution, un départ passe de « rien en 29 s » à 1 à 2 s (800 étudiants) | `feasible_first.py`, recherche par paliers ; irrégulier au-delà de 800 leçons |
 | Le réglage vif **ne prouve plus** l'infaisable ; le réglage par défaut le prouve en 0,1 à 0,9 s | d'où les paliers alternés |
+| **CX-11** : 60 infaisables (clique, demi-journée, trajet, plafond par jour, fenêtres) dont aucun n'est vu par les comptages du produit (0 sur 60) ; CP-SAT les prouve tous (2,9 à 66,5 s au total, un fil) ; le noyau ne rend jamais « faisable » (59 `unknown`, 1 `timeout`) | `bench/generator/variants_hard.py`, rejoué |
 | Les 17 instances infaisables connues se prouvent **par comptage**, en moins de 0,1 s, sans solveur | branche `etude/mot-14-ortools-java`, conclusion de l'essai |
 | Serveur partagé : 1,03 à 4 fois plus d'itérations que le poste au même budget (pilote, Timefold, 24 couples) ; 48 calculs, 0 invalide, voisins inchangés | `pilot.serveur-1.jsonl` ; **les coûts du poste ne se comparent pas à ceux du serveur** |
 
