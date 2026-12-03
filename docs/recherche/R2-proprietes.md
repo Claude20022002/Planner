@@ -12,12 +12,12 @@ Modèle compilé : `MODELE_MATHEMATIQUE.md` § 10. Notations : niveaux dur ≻ m
 | 3 | **Requiert** : active($g$) ⇒ active($g'$) au niveau demandé | catalogue ; contrat | marge ⇒ h04 dur ; m01 ⇒ calendrier ; `cmParRang` ⇒ calendrier ; s10 ⇒ marge ; `ENS.REGLE.QUALIFIE` ⇒ `CHOIX_ENSEIGNANT` |
 | 4 | **Exclut** : jamais les deux actives | contrat § 3.7 ; catalogue « Exclusions » | calendrier ⟂ déclarées (v1.3) ; `DEMI_JOURNEES` ⟂ `JOURNEE_CONTINUE` |
 | 5 | **Bornes** entre paramètres | catalogue « Bornes » | plafond de h11 ≤ `REG.TRAVAIL.MAX_JOUR` |
-| 6 | **Capacité du moteur** : table (moteur, gabarit, niveau) → tient / refuse | contrat § 3.6 et § 3.7 (d) | Timefold refuse le calendrier ; tous refusent `GRP.REGLE.CONFLIT_ELEVES` |
+| 6 | **Capacité du moteur** : table (moteur, gabarit, niveau) → tient / refuse. **Plancher** : c01, c02, h01, h02, h03 n'ont que le niveau « dur », jamais réglable (*décision* du chef, 3 déc., Q7) | contrat § 3.6 et § 3.7 (d) ; Q7 | Timefold refuse le calendrier ; tous refusent `GRP.REGLE.CONFLIT_ELEVES` ; h01 souple refusé partout |
 | 7 | **Tensions** : avertissement, jamais refus | catalogue « Tensions » | s04 contre s02 |
 
 Les pas 3 à 5 suivent les rangs du catalogue (graphe sans cycle). Sur un θ donné, c'est une **vérification** linéaire en nombre de relations, pas une recherche.
-**Fait** : trois relations des pas 3 et 4 sont codées dans le schéma (`allOf`). Les quatre profils passent. Cinq profils fautifs sont refusés : marge sans h04 dur, calendrier avec déclarées, m01 sans calendrier, poids nul, poids hors souple. Validation `jsonschema` 4.26, script de travail hors dépôt.
-**Constat sur les profils types** : `lycee` et `formation_pro` sont **refusés par tous les moteurs actuels** (pas 6). Ils contiennent des règles qu'aucun moteur ne tient : élèves, alignement, choix de l'enseignant. C'est le comportement voulu par P3.
+**Fait** : trois relations des pas 3 et 4, et le plancher du pas 6, sont codés dans le schéma (`allOf`). Les quatre profils passent. Dix profils fautifs sont refusés : marge sans h04 dur, calendrier avec déclarées, m01 sans calendrier, poids nul, poids hors souple, et c01, c02, h01, h02 ou h03 en souple. Validation `jsonschema` 4.26, script de travail hors dépôt.
+**Constat sur les profils types** : `lycee` et `formation_pro` sont **refusés par tous les moteurs actuels** (pas 6). Ils contiennent des règles qu'aucun moteur ne tient : élèves, alignement, choix de l'enseignant. C'est le comportement voulu par P3. Le profil `lycee` est de plus **incompilable en v1.3** (barrettes par contrainte déclarée et semaines A/B) : question Q5, **reportée** par le chef le 3 déc., le supérieur privé passant d'abord.
 
 ## 2. Forme canonique et empreinte
 
