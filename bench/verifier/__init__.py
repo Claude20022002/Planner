@@ -1,6 +1,6 @@
 """Recalcule les violations et l'objectif à partir du contrat MOT-14."""
 
-from . import declared, hard, soft
+from . import capacity, declared, hard, soft
 from .facts import Facts, Report
 from .inputs import InputError, WEIGHTS, parse
 
@@ -19,11 +19,16 @@ def verify(instance, solution):
     except (AttributeError, KeyError, TypeError) as error:
         raise InputError(f"Structure d’entrée invalide : {error}.") from error
     facts = Facts(problem, slots, rooms, lessons, solution["assignments"])
-    report = Report(HARD_CODES + DECLARED_CODES, DECLARED_CODES, tuple(WEIGHTS) + DECLARED_CODES)
+    report = Report(HARD_CODES + DECLARED_CODES, DECLARED_CODES,
+                    tuple(WEIGHTS) + ("s10_overcapacity",) + DECLARED_CODES)
     for code in HARD_CODES:
         getattr(hard, code)(facts, report)
     for code in WEIGHTS:
         getattr(soft, code)(facts, report)
+    overcapacity, avoidable = capacity.evaluate(facts, report)
+    mismatch = "overcapacity" in solution and overcapacity != sorted(
+        solution["overcapacity"], key=lambda row: row["lesson_id"]
+    )
     declared.evaluate(facts, report)
     hard_counts = report.levels["DUR"]
     medium_counts = report.levels["MOYEN"]
@@ -32,15 +37,16 @@ def verify(instance, solution):
     hard_total = sum(hard_counts.values())
     preferred = soft.preferred_max(facts)
     weights = problem.get("poidsDesRegles", {})
-    objective = report.soft_declared_cost
+    objective = report.soft_declared_cost + soft_counts["s10_overcapacity"]
     for code, (name, default) in WEIGHTS.items():
         raw = preferred - soft_counts[code] if code == "s06_preferred" else soft_counts[code]
         objective += weights.get(name, default) * raw
-    feasible = complete and hard_total == 0
+    feasible = complete and hard_total == 0 and not mismatch
     return dict(
         feasible=feasible, complete=complete, hard=hard_counts, medium=medium_counts, soft=soft_counts,
         hard_total=hard_total, medium_total=sum(medium_counts.values()),
         objective=objective if feasible else None, preferred_max=preferred,
+        overcapacity=overcapacity, avoidable=avoidable, overcapacity_mismatch=mismatch,
         details={code: sorted(ids) for code, ids in sorted(report.details.items())},
     )
 
