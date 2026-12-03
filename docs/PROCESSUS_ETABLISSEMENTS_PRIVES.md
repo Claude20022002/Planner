@@ -74,6 +74,7 @@ Recherche « écoles de commerce et d'ingénieurs, rentrée décalée, vacataire
 ## 3. Indicateurs à reprendre
 
 Fréquence (heures utilisées / ouvertes), remplissage (effectif / capacité), utilisation (produit des deux) ; heures posées / prévues **par cours et par groupe** ; heures par jour par étudiant et enseignant ; changements après publication, avec motif ; contraintes refusées, avec motif.
+Cibles publiées par une université [1, annexe 1, lue] : salles réservées **80 %** du temps ouvert et utilisées **70 %** ; réservations non utilisées moins de **10 %** ; activités changées après publication moins de **10 %** ; et, à faire baisser d'année en année : étudiants à plus de 5 h d'affilée, enseignants à plus de 4 h, journées sans pause entre 12 h et 15 h, conflits non résolus.
 
 ## 4. Ce que cela change pour le catalogue, par impact sur le supérieur privé
 
