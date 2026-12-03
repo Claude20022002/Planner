@@ -9,12 +9,14 @@
 
 ## Objectif de la session
 
-Travaux du brief, dans l'ordre : R3, R2, R4, R6, R1, R5, relecture du modèle. Puis la suite du coordinateur (`boites/claude-2/2026-12-03-suite-recherche.md`) : Q8, décisions à reporter, R6 § 4 en coups par seconde, plan de la LNS. Puis la demande directe du chef (fin de soirée) : littérature (R7), un système par problème et un synchroniseur (R8), interfaces des logiciels existants par un sous-agent (R9). Une étape de 45 minutes au plus, un commit et une ligne d'`ETAT.md` par étape.
+Travaux du brief, dans l'ordre : R3, R2, R4, R6, R1, R5, relecture du modèle. Puis la suite du coordinateur (`boites/claude-2/2026-12-03-suite-recherche.md`) : Q8, décisions à reporter, R6 § 4 en coups par seconde, plan de la LNS. Puis la demande directe du chef (fin de soirée) : littérature (R7), un système par problème et un synchroniseur (R8), interfaces des logiciels existants par un sous-agent (R9). Reprise (même jour) : les 8 questions de R9 posées au chef, puis la boîte : mesure de CX-17 (R6 § 4), missions R10 (existence, impossibilité, planning partiel) et R11 (apprentissage). Une étape de 45 minutes au plus, un commit et une ligne d'`ETAT.md` par étape.
 
 ## Fait
 
 | Étape | Commit | Livraison |
 |---|---|---|
+| Suite 5 : CX-17 mesurée | `0cb50ca4` | R6 § 4 : prédiction 2 réfutée (1 date : 59,8 à 84,1 % des coups/s sans calendrier), modèle non ajusté ; six hypothèses réfutables sur le coût à 1 date, lues dans le code mesuré (`698c7a7f`) |
+| Décisions R9 | `f828d290` | 8 questions posées au chef (outil de questions) : Q13 à Q19 suivies, Q20 (langage naturel) « à étudier » ; reportées dans R9 § 3 et § 5, `QUESTIONS.md`, `ETAT.md` |
 | R9 : interfaces | `c4ae5b30` | Sous-agent, fiche relue : 9 outils comparés, gestes communs et manques, 10 principes selon la charte (aperçu pendant le glisser, une phrase par refus, épingle, annuler, réparation locale, clic puis clic), protocole de test, 8 questions |
 | R8 : systèmes | `952467ad` | Six systèmes S0 à S5 et un synchroniseur (registre d'occupation, ordre, constats en retour, vérification globale) ; mesures du chef mises en regard de `run_record` ; décisions Q9 (examens après les cours), Q10 (enseignants : donnée), Q11 (groupes donnés **ou** proposés) |
 | R7 : littérature | `b6acb7a1` | Abdipoor et al. 2023 lu en entier ; TimeTabler ; examens : JSTOR, Springer, Nottingham et ITC-2007 refusés, contenu étiqueté à vérifier |
@@ -36,16 +38,18 @@ R2 : les quatre profils sont valides contre le schéma, et dix profils fautifs s
 
 ## Questions
 
-Voir [docs/recherche/QUESTIONS.md](../recherche/QUESTIONS.md). Q1 à Q11 tranchées (chef : Q1, Q2, Q7, Q9, Q10 suivies, Q11 « les deux », Q5 reportée ; coordinateur : Q3, Q4, Q6 ; Q8 corrigée). **Ouverte** : Q12 (coordinateur, champ `n_unplaced` au banc). Les 8 questions d'interface sont dans `R9-interfaces.md` § 5, non encore posées au chef.
+Voir [docs/recherche/QUESTIONS.md](../recherche/QUESTIONS.md). Q1 à Q11 tranchées (chef : Q1, Q2, Q7, Q9, Q10 suivies, Q11 « les deux », Q5 reportée ; coordinateur : Q3, Q4, Q6 ; Q8 corrigée). Q13 à Q20 (interface, R9 § 5) tranchées par le chef le 3 déc. : propositions suivies, sauf Q20 « à étudier » (fiche d'étude à prévoir). **Ouverte** : Q12 (coordinateur, champ `n_unplaced` au banc). **Numéros** : la mission R10 réservait « Q13 et suivantes » ; le chef a donné Q13 à Q20 aux questions d'interface, donc R10 commence à **Q21** (à dire au coordinateur).
 
 ## État laissé
 
-- MOT-14 recherche : les sept travaux du brief et les quatre points de la suite sont faits. Rien n'a été mesuré : chaque proposition attend son expérience (protocoles dans R1, R4, R5, R6 ; prédictions de R6 § 4 à confronter à la mesure serveur de CX-17, sans ajustement après coup). `PLAN-LNS.md` attend sa présentation au chef. R7 à R9 : propositions, rien de validé ; le découpage en systèmes (R8) est un choix d'architecture qui revient au chef.
+- MOT-14 recherche : les sept travaux du brief et les quatre points de la suite sont faits. Rien n'a été mesuré par le chercheur : chaque proposition attend son expérience (protocoles dans R1, R4, R5, R6). CX-17 a réfuté la prédiction 2 de R6 § 4 ; hypothèses H-a à H-f à éprouver. `PLAN-LNS.md` attend sa présentation au chef. R7 à R9 : propositions, rien de validé ; le découpage en systèmes (R8) est un choix d'architecture qui revient au chef.
 
 ## Reste à faire, dans l'ordre
 
-1. **Demande du chef (3 déc.)** : lui poser les 8 questions de `R9-interfaces.md` § 5 avec l'outil de questions (4 au plus par appel, chacune avec sa proposition en premier), puis reporter les réponses dans R9 § 3 et § 5 et dans `QUESTIONS.md` (Q13 à Q20), un commit.
-1 bis. Lire la boîte `boites/claude-2/` : toute nouvelle suite du coordinateur passe avant le reste. Une objection de relecture se traite comme Q8.
+0. Lire la boîte `boites/claude-2/` : toute nouvelle suite du coordinateur passe avant le reste. Une objection de relecture se traite comme Q8.
+1. **R10** (mission `2026-12-03-2220-mission-R7-impossibilite.md`, renumérotée par celle de R11) : `R10-existence-impossibilite.md`, six travaux dans l'ordre (catalogue des théorèmes, 24 cas non vus, seuil minimal, planning partiel, améliorations, épreuves), un commit et une ligne d'`ETAT.md` chacun ; questions à partir de **Q21** ; aucune valeur de seuil.
+1 bis. **R11** (mission `2026-12-03-2313-mission-R11-apprentissage.md`) : `R11-apprentissage.md`, N1 à N4, signaux, épreuves ; après R10.
+1 ter. Q20 « à étudier » : fiche d'étude sur la commande en langage naturel, quand le chef ou le coordinateur la place dans l'ordre.
 2. Si le chef dépose les PDF (JSTOR 3010580, Qu et al. 2009, ITC-2007 piste 1, Kiefer 2017) dans `boites/claude-2/` : refaire R7 § 3 sur texte.
 3. Si le chef le demande : revérifier ligne à ligne les colonnes Timefold et noyau du modèle (§ 3, § 4).
 4. Les expériences (R1 § 4, R4 § 5, R5 § 4, R6 § 5) reviennent au coordinateur et aux agents qui codent, pas au chercheur.
