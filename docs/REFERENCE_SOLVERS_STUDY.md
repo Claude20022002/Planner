@@ -47,6 +47,18 @@ n'apportent rien. Bruit (complété à 208 calculs, `starts-design-noise.serveur
 (c) une exécution est invalide ; ou (d) sa médiane de C / meilleur dépasse 1,05. Rapporté à part, sans être un critère : noyau contre noyau puis Timefold.
 Ce n'est **pas un verdict** : développement, protocole non gelé, 94 % des paramètres du supérieur privé supposés, objectif C du banc.
 
+**Résultat sur `confirm`, lu le 3 décembre à 13 h 50, campagne finie** (340 calculs, 0 invalide, 0 erreur, voisins inchangés, archive à empreinte vérifiée ; `results/raw/starts.serveur-1.jsonl`, dont les 208 premières lignes sont identiques à celles déjà commitées). **Aucun des quatre critères d'échec n'est atteint** :
+
+| Critère | Constat sur 33 instances |
+|---|---|
+| (a) une instance non résolue par le noyau et résolue par un autre | aucune ; le noyau résout 33 / 33, Timefold seul 10, CP-SAT puis Timefold 19 |
+| (b) moins bon que Timefold seul | aucune : mieux 33 fois sur 33 (échecs comptés, Wilcoxon p = 1,7 × 10⁻⁷) |
+| (c) une exécution invalide | aucune |
+| (d) médiane de C / meilleur > 1,05 | 1,00 ; pire 1,01 |
+
+À part, sans être un critère : contre noyau 3 s puis Timefold, mieux 32 fois, moins bien 1 fois (médiane de ce bras 1,10). Premier planning valide du noyau : 1,23 s au plus. Supérieur privé : 27 / 27, contre 6 / 27 pour Timefold seul.
+Cinq lignes de `confirm` avaient été vues par accident à 10 h 34 dans un journal ; la règle et ses critères étaient commités à 10 h 20. **Ce n'est toujours pas un verdict** : protocole non gelé, instances simulées, 94 % de paramètres supposés.
+
 ### 1 quater. Campagne `improve` (CX-10 et marge) : critères écrits le 3 décembre, **avant** la mesure
 
 Serveur, machine libre, après la fin de `starts` et la mise à jour du dépôt du serveur. Un fil, noyau seul, profil `core`, `bench/runner/improve.py` (408 calculs, 314 min environ). Graines déjà vues : **développement**, rien n'est un verdict.
@@ -55,6 +67,30 @@ Serveur, machine libre, après la fin de `starts` et la mise à jour du dépôt 
   p de Wilcoxon apparié < 0,05 après Holm (cinq comparaisons), aucune famille à médiane > 1,02. Sinon `filtre` reste. Un gagnant se reconfirme sur graines neuves avant tout usage. Référence : le bruit du noyau vaut 4,6 à 16,1 % (§ 1 ter).
 - **Marge** (30 s, 27 instances du supérieur privé × 2 graines, places × 1,0 et × 0,95, sans puis avec ; valeurs du chef). Elle échoue si : (a) une exécution est invalide ; (b) `avoidable` > 0 ; (c) un dépassement passe la limite de la salle ;
   (d) à places × 0,95, plus de résolues perdues que gagnées ; (e) à places × 1,0, médiane de C avec / sans > 1,05. L'aperçu du poste (11 → 16 sur 27, avant l'ajustement des amphis) n'est pas un critère.
+
+**Résultat d'`improve`, lu le 3 décembre à 19 h 10** (408 calculs, 13 h 51 à 18 h 32, 0 invalide, 0 erreur, voisins inchangés ; `results/raw/improve.serveur-1.jsonl`, code `46f0bc21`) :
+
+| Stratégie contre `filtre` (32 couples) | Résolues | Médiane C / filtre | Pire famille | p (Holm) | Remplace selon les critères |
+|---|---:|---:|---|---:|---|
+| **`etalonnage`** | 32 | **0,923** | ITC-2007 1,006 | 0,001 | **oui** |
+| `descente` | 32 | 0,964 | privé 0,970 | 0,10 | non (p) |
+| `guide` | 32 | 0,972 | synthétiques 1,011 | 0,096 | non (p) |
+| `kempe` (CX-13) | 32 | 0,994 | ITC-2007 1,000 | 0,061 | non |
+| `base` | 32 | 1,016 | privé 1,028 | 6 × 10⁻⁶ | non : le filtre gagne |
+
+`etalonnage` ne gagne rien sur les instances réelles ITC-2007 (1,006) : le gain est surtout dans le privé simulé. Il se **reconfirme sur graines neuves** avant tout usage (§ 1 quinquies).
+
+| Marge (54 couples) | Résolues sans | avec | Gagnées | Perdues | C avec / sans | Évitables | Pire dépassement |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| places × 1,0 | 54 | 54 | 0 | 0 | 0,992 | 0 | 7 % |
+| places × 0,95 | **22** | **54** | 32 | 0 | 0,995 | 0 | 7 % |
+
+**Aucun des cinq critères d'échec de la marge n'est atteint.** Lecture : avec 5 % de places en moins, 16 instances simulées sur 27 n'ont plus de planning sans marge et en retrouvent un avec ; un effectif juste au-dessus d'une capacité est fréquent **dans nos tirages**, sa fréquence réelle est non vérifiée.
+
+### 1 quinquies. Confirmation d'`etalonnage` : critères écrits le 3 décembre à 19 h 20, **avant** la mesure
+
+Graines **401 à 403**, jamais vues : 27 instances du supérieur privé simulé, 6 synthétiques (S3, S4, S5 ; facile et tendue ; graine 401). Les instances réelles publiques impaires ont toutes servi : aucune ici. 60 s, un fil, deux graines de recherche, `etalonnage` contre `filtre` (132 calculs, 136 min).
+`etalonnage` devient le réglage du noyau **du banc** si : 0 invalide ; aucune instance perdue ; médiane de C / C(`filtre`) ≤ 0,97 ; Wilcoxon apparié p < 0,05 ; aucune famille à médiane > 1,02. Sinon `filtre` reste. Aucune conséquence sur le produit.
 
 ## 2. Ce que dit la littérature
 

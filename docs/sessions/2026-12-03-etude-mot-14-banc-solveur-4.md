@@ -4,7 +4,7 @@
 |---|---|
 | Fait par | Claude Code (Opus 5.5), coordinateur et agent principal de MOT-14 |
 | Suite de | `2026-12-03-etude-mot-14-banc-solveur-3.md` |
-| État | **en cours** : attend la fin de `starts` (serveur) et de CX-13 (Codex) |
+| État | **en cours** : attend la fin d'`improve` (serveur) et de CX-16 (Codex) |
 
 ## Fait
 
@@ -24,6 +24,10 @@
 | CX-13 reçue, recettée, fusionnée dans le banc ; CX-13b et CX-14 chez Codex | `bench/tasks/STATUS.md` |
 | Questionnaire du supérieur privé (35 questions, script Google Forms, plan d'exploitation, guide d'entretien) | `etude/mot-14-enquete`, `docs/enquete/` |
 | Prototype MiniZinc, adaptateur `proto`, fiches du modèle, matrice d'écarts | `proto/`, `docs/MODELE_FICHES.md`, `docs/MATRICE_ECARTS.md` |
+
+| **Campagne `starts` finie, `confirm` lu : aucun des quatre critères d'échec atteint** | `REFERENCE_SOLVERS_STUDY.md` § 1 ter |
+| CX-14 (borne, 45,0 % au lieu de 55,2 % dans le privé) et CX-15 (calendrier) reçues et fusionnées ; CX-16 (noyau à calendrier) chez Codex | `bench/tasks/STATUS.md` |
+| Campagne `improve` lancée sur le serveur à 13 h 51 (408 calculs, 314 min estimées) | `~/planner-bench/etat/improve.log` |
 
 ## Mesuré
 

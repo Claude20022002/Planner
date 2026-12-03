@@ -20,7 +20,7 @@ from bench.adapters.records import validate_record
 from bench.runner.cells import CAMPAIGNS, IMAGES, PLANNERS, Cell, instance_of
 
 RAW = pathlib.Path("results/raw")
-DEVELOPMENT = ("starts", "improve")  # campagnes de développement : bench.runner.starts, bench.runner.improve
+DEVELOPMENT = ("starts", "improve", "reconfirm")  # campagnes de développement : bench.runner.<nom>
 
 
 def environment() -> dict:
