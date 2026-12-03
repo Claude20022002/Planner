@@ -39,11 +39,13 @@ def ablation(rows: list[dict]) -> list[str]:
     cells = defaultdict(dict)
     for row in rows:
         cells[row["spec"], row["seed"], row["run"]][row["variant"]] = row
-    cells = {k: v for k, v in cells.items() if len(v) == 1 + len(OTHERS)}
+    expected = {r["variant"] for r in rows}
+    cells = {k: v for k, v in cells.items() if set(v) == expected}
     lines = [f"\n### Stratégies de CX-10 contre `{DEFAULT}` ({len(cells)} couples)\n",
              "| Stratégie | Résolues | Médiane C / filtre | Pire famille (médiane) | p (Holm) | Remplace ? |", "|---|---:|---:|---|---:|---|"]
+    others = tuple(v for v in OTHERS if any(v in c for c in cells.values()))
     data, raw = {}, {}
-    for name in OTHERS:
+    for name in others:
         pairs = [(cost(c[name]), cost(c[DEFAULT])) for c in cells.values()]
         families = defaultdict(list)
         for (spec, _, _), c in cells.items():
@@ -52,8 +54,8 @@ def ablation(rows: list[dict]) -> list[str]:
         raw[name] = wilcoxon(logs).pvalue if any(logs) else 1.0
         worst = max(((statistics.median(v), f) for f, v in families.items() if v), default=(math.inf, "—"))
         data[name] = (pairs, statistics.median(ratios(pairs)) if ratios(pairs) else math.inf, worst)
-    invalid = {name: sum(c[name]["invalid"] for c in cells.values()) for name in OTHERS}
-    lost = {name: sum(cost(c[name]) == math.inf and cost(c[DEFAULT]) < math.inf for c in cells.values()) for name in OTHERS}
+    invalid = {name: sum(c[name]["invalid"] for c in cells.values()) for name in others}
+    lost = {name: sum(cost(c[name]) == math.inf and cost(c[DEFAULT]) < math.inf for c in cells.values()) for name in others}
     for name, p in holm(raw).items():
         pairs, middle, worst = data[name]
         good = invalid[name] == 0 and lost[name] == 0 and middle <= 0.98 and p < 0.05 and worst[0] <= 1.02
