@@ -127,6 +127,8 @@ $$m_{e} = \Big(V_e-\sum_{\ell\in L_e}\mathrm{occ}(\ell,s_\ell)\,(b_{s_\ell}-a_{s
 
 Aujourd'hui $f_e$ est saisi (1 à 6, P:123) et $m_e$ n'est connu qu'au déploiement (D:102-148).
 
+**Règles journalières et semaines** (h11, h12, s01, s04, s09 ; contrat § 3.7). Le profil de présence de $u$ en semaine $w$ est $v_u(w)=([w\in A_u(\ell)])_{\ell\in L_u}$ ; ses **classes** sont les ensembles de semaines de même profil non nul. La règle journalière de $u$ au jour $j$ se calcule exactement par classe, avec le poids $\lvert K\setminus F_j\rvert$ : somme pondérée pour s01, s04 et s09, maximum sur les classes ouvertes pour h11, union pour h12. Hypothèse : une journée vide ne coûte rien (démonstration : `docs/recherche/R6-marge-calendriers.md`, théorème 5). Avec des masques en intervalles, $K_u\le 2m_u-1$, où $m_u$ est le nombre de masques distincts des séances de $u$. Les vœux datés et les conflits n'ont besoin d'aucun segment.
+
 ## 6. Bornes et graphes : ce que ces outils donnent (*fait*, 43 instances `design`, `bench/analysis/structure.py`, 6 tests)
 
 **Borne par décomposition.** $C$ est une somme de termes portant sur des parties disjointes du coût ; la somme des minimums séparés minore donc l'optimum. Retenu : (i) salles, $n_7,n_8,s_{10}$ : **problème de transport** relâché (séances vers classes de salles,

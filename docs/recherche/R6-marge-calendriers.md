@@ -1,8 +1,8 @@
 # R6 · Marge de capacité et calendriers multiples
 
-3 décembre 2026, première version (coordinateur). **Question** : ces deux décisions du chef gardent-elles la structure exploitable (relaxations, décomposition) ?
+3 décembre 2026. Première version par le coordinateur ; § 3 à § 5 par le chercheur (Claude n° 2) : segmentation par ressource, preuve et coût. **Question** : ces deux décisions du chef gardent-elles la structure exploitable (relaxations, décomposition) ?
 
-## Marge
+## 1. Marge (coordinateur)
 
 - Coût **convexe par salle choisie** : un coût unitaire par couple (séance, salle). La structure d'affectation ou de flot des salles est **conservée** ; la relaxation n'est pas affaiblie par la marge elle-même (coût linéaire en $z_{\ell r}$, *démontré* : $\phi_r(n_\ell-q_r)$ est une constante par couple).
 - Effet attendu sur la recherche : domaines de salles plus grands, plus de salles quasi équivalentes (symétries accrues) : *hypothèse*.
@@ -10,13 +10,39 @@
 - Limite : la post-condition `o01` (dépassement évitable) **n'est pas** un terme de $C$ : elle casse la correspondance avec l'optimum ; l'oracle la rapporte seulement.
 - Capacité molle d'ITC-2007 : pénalité par étudiant sans place (Ceschia et al. [14]) ; UniTime : rapport de places attendu [3]. Politiques d'universités publiques : jamais au-dessus de la capacité (`docs/PROCESSUS_ETABLISSEMENTS_PRIVES.md`).
 
-## Calendriers
+## 2. Calendriers : constat (coordinateur)
 
-- Masque fixe : le graphe des conflits **perd des arêtes**, donc la relaxation ne peut que s'affaiblir en coupes de cliques mais le problème devient plus facile à satisfaire. Les règles journalières se comptent par **segment**.
+- Masque fixe : le graphe des conflits **perd des arêtes** ; les règles journalières se comptent par **segment**.
 - **Mesuré, CX-16, serveur libre** : à 8 segments, le noyau garde 54,9 % (privé 300) et **47,5 %** (privé 800) de son débit ; sans calendrier, le privé 800 perd 13,7 %. **Point d'arrêt du plan franchi.**
-- Cause probable (*lecture du code*) : chaque journée de ressource est dédoublée par segment **global** (`EtatCalendrier.java`, boucles sur les bits du masque), même pour une ressource dont les séances ont toutes les mêmes dates ; les vœux datés créent aussi des segments, sans nécessité pour les journées.
-- **Piste de correction** (à valider avant code) : **segmentation par ressource**. Pour une ressource $u$, ne garder que les classes de semaines distinguées par **ses** séances : un groupe à dates uniques n'a qu'un segment ; un enseignant commun à deux groupes décalés en a deux ou trois. Les vœux restent au niveau de la séance.
-  Équivalence : les décomptes d'une journée de $u$ ne dépendent que des séances de $u$ présentes ; deux semaines où elles coïncident ont le même décompte, quel que soit le reste (*démonstration courte, à écrire avec l'invariant « poids = nombre de semaines »*). Conflits de salle : déjà par masques, sans segments (`OccupationCalendrier.java`).
+- Cause (lecture de `bench/kernel/java/EtatCalendrier.java`, branche `etude/mot-14-noyau-calendrier`, confirmée le 3 déc.). Les présences sont des masques de bits sur des segments **globaux** (`Calendrier.Presence`). Une `Journee` existe par (ressource, jour, segment) (`EtatCalendrier.java:26`). Chaque coup boucle sur les bits actifs de la séance pour chacune de ses ressources (`:75-88`) et, pour s02, pour son enseignement (`:40-45`). Le maximum de h11 se recalcule sur **tous** les segments (`:89-93`).
 - ITC-2019 : semaines comme ensemble dans l'horaire ; pas de segments (Holm et al. [15]).
 
-**Retenu** : marge telle quelle. **À décider (chef)** : segmentation par ressource, ou abandon du calendrier dans le noyau au profit du déploiement seul, ou acceptation de la perte. **À tester** : 8 segments **réels** (dates de groupes) au lieu de 8 segments globaux par vœux, qui est le pire cas.
+## 3. Segmentation par ressource : énoncé et preuve
+
+Notations du contrat § 3.7. $A_u(\ell)$ : semaines de $\ell$ pour la ressource $u$ (`semainesParFeuille` pour une feuille, `semaines` sinon) ; $F_j$ : semaines dont le jour $j$ est fermé ; $L_u$ : séances de $u$. Une **règle journalière** de $u$ au jour $j$ et à la semaine $w$ vaut $f\big(\{\ell\in L_u : j(\ell)=j,\ w\in A_u(\ell)\setminus F_j\}\big)$. Ce sont h11, h12, s01, s04 et s09 : chacune ne lit que les séances de $u$ présentes ce jour-là (contrat § 3.2, § 3.3).
+**Profil de présence** de $u$ : $v_u(w)=\big([w\in A_u(\ell)]\big)_{\ell\in L_u}\in\{0,1\}^{L_u}$. **Classes** de $u$ : les ensembles de semaines de même profil non nul ; $K_u$ est leur nombre.
+
+**Théorème 5 (équivalence).** On suppose (H-0) qu'une journée vide ne coûte rien, $f(\emptyset)=0$, ce que vérifient les cinq règles : s01 est tronqué à 0 (`bench/verifier/soft.py:13`), et les autres comptent des paires, des rangs ou des minutes de séances présentes. Alors, pour tout placement $x$, chaque règle journalière de $u$ au jour $j$ se calcule **exactement** sur les classes de $u$ avec les poids $p_{K,j}=\lvert K\setminus F_j\rvert$ :
+somme sur les semaines (s01, s04, s09) $=\sum_K p_{K,j}\,f_K(x)$ ; maximum sur les semaines (h11) $=\max_{K:\,p_{K,j}>0}f_K(x)$ ; « en faute dans au moins une semaine » (h12) = union sur les classes où $p_{K,j}>0$.
+*Preuve.* Soit $w\notin F_j$. L'ensemble des séances lues en $(u,j,w)$ est $\{\ell : j(\ell)=j,\ v_u(w)_\ell=1\}$ : il ne dépend que de $x$ et du profil $v_u(w)$. Deux semaines ouvertes de la même classe donnent donc la même valeur $f_K(x)$. Une semaine de $F_j$ lit l'ensemble vide et vaut 0 (H-0) : elle sort de la somme, et ne relève pas le maximum puisque les valeurs sont $\ge0$. Les semaines de profil nul lisent aussi l'ensemble vide. On regroupe la somme par classe : chaque classe $K$ compte $\lvert K\setminus F_j\rvert$ fois. Pour le maximum et l'union, seules comptent les classes ayant au moins une semaine ouverte. ∎
+
+**Corollaire 6.** Les segments globaux actuels raffinent les classes de chaque ressource : si toutes les séances ont la même présence en $w$ et en $w'$, celles de $u$ aussi. Le calcul actuel est donc juste, mais redondant. Le nouveau doit donner **exactement** les mêmes décomptes : c'est un test de non-régression gratuit, à faire sur toutes les instances de CX-16.
+
+**Ce qui ne demande pas de segment.** Vœux (h10, s05, s06) : par séance, $\lvert\mathrm{meet}(\ell)\cap V\rvert$, un comptage de bits par jour, précalculable par $(\ell, j)$. Conflits h01 à h03 : un test $A_u(\ell)\cap A_u(\ell')\neq\emptyset$ sur un mot de 64 bits (déjà fait par `OccupationCalendrier`). Les vœux datés **ne doivent donc plus créer de segments**. s02 : même raisonnement, avec l'enseignement à la place de $u$ (classes de l'enseignement).
+
+## 4. Nombre de classes et coût d'un coup
+
+**Proposition 7.** Soit $m_u$ le nombre de masques distincts parmi les séances de $u$. Si ce sont des **intervalles** de semaines (dates de début et de fin), $K_u\le\min(W,\ 2m_u-1)$. Pour des masques quelconques (semaines A/B…), $K_u\le\min(W,\ 2^{m_u}-1)$.
+*Preuve.* Le profil ne change qu'aux bornes des intervalles, soit au plus $2m_u$ points, donc au plus $2m_u+1$ plages. La première et la dernière sont de profil nul : il reste au plus $2m_u-1$ plages non nulles, et réunir des plages de même profil ne peut qu'en réduire le nombre. Cas général : au plus $2^{m_u}-1$ profils non nuls. ∎
+Exemples : un groupe dont toutes les séances ont les mêmes dates a $K=1$, quels que soient les vœux ou les fermetures ; deux groupes décalés de même enseignant donnent $K\le3$ ; semaines A/B donnent $K=2$.
+
+**Coût d'un coup** (lecture du code, *modèle*). Déplacer $\ell$ du jour $j$ au jour $j'$ coûte
+$$T(\ell)\approx c_0+\sum_{u\in U_\ell}\big(k_u(\ell,j)+k_u(\ell,j')\big)\,c_1\;+\;\big(k_e(\ell,j)+k_e(\ell,j')\big)\,c_2\;+\;[\text{h11 à recalculer}]\;K_u\,c_3,$$
+où $k_u(\ell,j)$ est le nombre de classes de $u$ où $\ell$ est présente avec $p_{K,j}>0$. Aujourd'hui, $k_u=k^{\text{glob}}(\ell,j)$ est le même pour toutes les ressources : c'est le nombre de segments **globaux** où $\ell$ est présente. Avec la segmentation par ressource, $k_u\le K_u\le 2m_u-1$, souvent 1.
+**Ordre de grandeur** (*hypothèse* : $\ell$ présente dans les 8 segments, coût linéaire). Le rapport de débit vaut $(a+2)/(a+2k)$ avec $a=c_0/(c_1\lvert U_\ell\rvert)$. Les deux mesures de CX-16 ($k=8$) donnent $a\approx15$ (privé 300) et $a\approx11$ (privé 800). Avec $\bar k=1$, le débit reviendrait à celui sans calendrier ; avec $\bar k=2$, environ 88 % de celui-ci. **À mesurer** : deux points ne valident pas un modèle linéaire.
+
+## 5. Retenu / à décider / à tester
+
+- **Retenu** : marge telle quelle ; théorème 5 : la segmentation par ressource est **exacte**, sous (H-0).
+- **À décider (chef)** : segmentation par ressource (recommandée par ce qui précède), ou calendrier au déploiement seul, ou perte acceptée.
+- **À tester** : (1) $K_u$ et $k_u$ sur les instances de CX-16 et sur 8 segments **réels** (dates de groupes), calcul léger ; (2) égalité des décomptes, ancien et nouveau calcul (corollaire 6) ; (3) débit contre le modèle du § 4.
