@@ -9,12 +9,15 @@
 
 ## Objectif de la session
 
-Travaux du brief, dans l'ordre : R3, R2, R4, R6, R1, R5, relecture du modèle. Puis la suite du coordinateur (`boites/claude-2/2026-12-03-suite-recherche.md`) : Q8, décisions à reporter, R6 § 4 en coups par seconde, plan de la LNS. Une étape de 45 minutes au plus, un commit et une ligne d'`ETAT.md` par étape.
+Travaux du brief, dans l'ordre : R3, R2, R4, R6, R1, R5, relecture du modèle. Puis la suite du coordinateur (`boites/claude-2/2026-12-03-suite-recherche.md`) : Q8, décisions à reporter, R6 § 4 en coups par seconde, plan de la LNS. Puis la demande directe du chef (fin de soirée) : littérature (R7), un système par problème et un synchroniseur (R8), interfaces des logiciels existants par un sous-agent (R9). Une étape de 45 minutes au plus, un commit et une ligne d'`ETAT.md` par étape.
 
 ## Fait
 
 | Étape | Commit | Livraison |
 |---|---|---|
+| R9 : interfaces | `c4ae5b30` | Sous-agent, fiche relue : 9 outils comparés, gestes communs et manques, 10 principes selon la charte (aperçu pendant le glisser, une phrase par refus, épingle, annuler, réparation locale, clic puis clic), protocole de test, 8 questions |
+| R8 : systèmes | `952467ad` | Six systèmes S0 à S5 et un synchroniseur (registre d'occupation, ordre, constats en retour, vérification globale) ; mesures du chef mises en regard de `run_record` ; décisions Q9 (examens après les cours), Q10 (enseignants : donnée), Q11 (groupes donnés **ou** proposés) |
+| R7 : littérature | `b6acb7a1` | Abdipoor et al. 2023 lu en entier ; TimeTabler ; examens : JSTOR, Springer, Nottingham et ITC-2007 refusés, contenu étiqueté à vérifier |
 | Suite 4 : plan LNS | `562bf90c` | `PLAN-LNS.md` sans code : existant du noyau avec lignes, sept interfaces (gelée distincte de `fixe`, partenaires restreints à la fenêtre…), huit étapes avec tests et mutants, ablations, ordre de codage |
 | Suite 3 : R6 § 4 | `a0134a50` | Ajustement $a\approx15$, $11$ retiré ($p$ non constant) ; modèle en coups $\tau=t_r+p\,t_e$ ; quatre prédictions écrites **avant** la mesure serveur de CX-17, quatre cas de réfutation |
 | Suite 1 et 2 | `607c14f7`, `5a995580` | Borne générale des chassées (grilles qui se chevauchent), coûts refaits (10 ms exact, 35 à 70 ms glouton) ; Q7 au pas 6 de R2, Q5 dite dans R2 |
@@ -33,17 +36,19 @@ R2 : les quatre profils sont valides contre le schéma, et dix profils fautifs s
 
 ## Questions
 
-Voir [docs/recherche/QUESTIONS.md](../recherche/QUESTIONS.md). Q1 à Q8 sont toutes tranchées (chef : Q1, Q2, Q7 suivies, Q5 reportée ; coordinateur : Q3, Q4, Q6 acceptées ; Q8 acceptée et corrigée). Aucune question ouverte.
+Voir [docs/recherche/QUESTIONS.md](../recherche/QUESTIONS.md). Q1 à Q11 tranchées (chef : Q1, Q2, Q7, Q9, Q10 suivies, Q11 « les deux », Q5 reportée ; coordinateur : Q3, Q4, Q6 ; Q8 corrigée). **Ouverte** : Q12 (coordinateur, champ `n_unplaced` au banc). Les 8 questions d'interface sont dans `R9-interfaces.md` § 5, non encore posées au chef.
 
 ## État laissé
 
-- MOT-14 recherche : les sept travaux du brief et les quatre points de la suite sont faits. Rien n'a été mesuré : chaque proposition attend son expérience (protocoles dans R1, R4, R5, R6 ; prédictions de R6 § 4 à confronter à la mesure serveur de CX-17, sans ajustement après coup). `PLAN-LNS.md` attend sa présentation au chef.
+- MOT-14 recherche : les sept travaux du brief et les quatre points de la suite sont faits. Rien n'a été mesuré : chaque proposition attend son expérience (protocoles dans R1, R4, R5, R6 ; prédictions de R6 § 4 à confronter à la mesure serveur de CX-17, sans ajustement après coup). `PLAN-LNS.md` attend sa présentation au chef. R7 à R9 : propositions, rien de validé ; le découpage en systèmes (R8) est un choix d'architecture qui revient au chef.
 
 ## Reste à faire, dans l'ordre
 
 1. Lire la boîte `boites/claude-2/` : toute nouvelle suite du coordinateur passe avant le reste. Une objection de relecture se traite comme Q8.
-2. Si le chef le demande : revérifier ligne à ligne les colonnes Timefold et noyau du modèle (§ 3, § 4).
-3. Les expériences (R1 § 4, R4 § 5, R5 § 4, R6 § 5) reviennent au coordinateur et aux agents qui codent, pas au chercheur.
+2. Si le chef dépose les PDF (JSTOR 3010580, Qu et al. 2009, ITC-2007 piste 1, Kiefer 2017) dans `boites/claude-2/` : refaire R7 § 3 sur texte.
+3. Poser au chef les 8 questions de `R9-interfaces.md` § 5 s'il le demande.
+4. Si le chef le demande : revérifier ligne à ligne les colonnes Timefold et noyau du modèle (§ 3, § 4).
+5. Les expériences (R1 § 4, R4 § 5, R5 § 4, R6 § 5) reviennent au coordinateur et aux agents qui codent, pas au chercheur.
 
 ## Commandes pour le chef de projet
 
