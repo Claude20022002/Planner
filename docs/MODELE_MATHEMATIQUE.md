@@ -131,7 +131,8 @@ Aujourd'hui $f_e$ est saisi (1 à 6, P:123) et $m_e$ n'est connu qu'au déploiem
 
 **Borne par décomposition.** $C$ est une somme de termes portant sur des parties disjointes du coût ; la somme des minimums séparés minore donc l'optimum. Retenu : (i) salles, $n_7,n_8,s_{10}$ : **problème de transport** relâché (séances vers classes de salles,
 capacité en minutes de la semaine) ; (ii) temps, $n_2,n_5,n_6$ : une **affectation entière par enseignant**, jours distincts compris ; (iii) les autres termes minorés par 0.
-Validité testée contre la solution plantée, et sous le meilleur coût connu sur les 43 instances.
+Validité testée contre la solution plantée, et sous le meilleur coût connu sur les 43 instances. Depuis CX-14, le bloc (ii) porte sur $n_2,n_3,n_5,n_6$, par grappes de 16 séances au plus (`bench/analysis/structure_cm.py`).
+**Borne par feuille** (proposée, démontrée, non mesurée : `docs/recherche/R4-bornes-decomposition.md`). On prend un sous-problème par feuille $g$, sur les séances $L_g$ : $n_4$ y est exact. Les termes vus par plusieurs feuilles y sont partagés par des poids $\alpha_{t,g}\ge0$, nuls hors des feuilles qui voient tout le terme, et de somme au plus 1. $\sum_g$(borne prouvée du sous-problème $g$) minore $C$ sur les placements valides (théorème 1). La meilleure combinaison de poids se cherche par sous-gradient, car la borne est concave en $\alpha$. Condition à ne pas oublier : h12 entre dans le sous-problème sous forme « toutes paires », donc seulement si les trajets sont plus courts qu'un créneau.
 
 | Famille (instances) | Écart médian (meilleur − borne) / meilleur | Étendue | Écart < 25 % (borne « informative », protocole § 5) |
 |---|---:|---:|---:|
