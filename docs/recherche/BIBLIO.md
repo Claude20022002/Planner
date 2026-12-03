@@ -23,8 +23,8 @@
 | 17 | Bärmann, Martin, Pokutta, Schneider, *An Online-Learning Approach to Inverse Optimization*, arXiv 1810.12997 | **vérifiée** (passages) | <https://arxiv.org/pdf/1810.12997> |
 | 18 | De Coster et al., *Algorithm selection and instance space analysis for CB-CTT*, J. Scheduling 25, 35-58, 2022 | *résumé* | <https://link.springer.com/doi/10.1007/s10951-021-00701-x> |
 | 19 | Bettinelli, Cacchiani, Roberti, Toth, revue CB-CTT, TOP 2015 | *résumé* | <https://orbit.dtu.dk/en/publications/an-overview-of-curriculum-based-course-timetabling/> |
-| 20 | Lach, Lübbecke, AOR 194(1), 255-272, 2012 | *résumé* | <https://ideas.repec.org/a/spr/annopr/v194y2012i1p255-27210.1007-s10479-010-0700-7.html> |
-| 21 | Burke, Mareček, Parkes, Rudová, *A supernodal formulation…*, AOR 179, 105-130, 2010 | **vérifiée** (passages) | <https://arxiv.org/pdf/0710.3603> |
+| 20 | Lach, Lübbecke, *Curriculum based course timetabling: new solutions to Udine benchmark instances*, AOR 194(1), 255-272, 2012 | **vérifiée** (texte entier, 3 déc.) | <https://www.or.rwth-aachen.de/files/research/publications/udine.pdf> |
+| 21 | Burke, Mareček, Parkes, Rudová, *A supernodal formulation…*, AOR 179, 105-130, 2010 | **vérifiée** (texte entier, version arXiv, 3 déc.) | <https://arxiv.org/pdf/0710.3603> |
 | 22 | Bagger, Sørensen, Stidsen, *Dantzig-Wolfe… daily course pattern*, EJOR 2019 | *résumé* (titre) | — |
 | 23 | Cacchiani, Caprara, Roberti, Toth, *A new lower bound for CB-CTT*, C&OR 40(10), 2013 | *résumé* | <https://cris.unibo.it/handle/11585/185111> |
 | 24 | Hao, Benlic, *Lower bounds for the ITC-2007 CB-CTT*, EJOR 212(3), 464-472, 2011 | **vérifiée** (passages) | <https://leria-info.univ-angers.fr/%7Ejinkao.hao/papers/EJORITC2011.pdf> |

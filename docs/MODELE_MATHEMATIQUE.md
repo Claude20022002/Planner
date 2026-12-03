@@ -178,14 +178,14 @@ Question de fond liée au calendrier : dans une semaine type **répétée**, « 
 | Difficulté | Méthode connue | Référence | Appliquée ? |
 |---|---|---|---|
 | **Lenteur** | évaluation par delta, voisinage composite | Bellio et al., arXiv 1409.7186, § 4.2 (texte lu en partie) | oui, noyau (105 000 à 304 000 évaluations/s, catalogue § C) |
-| | temps d'abord, salles ensuite | Lach et Lübbecke (*udine*) : résumé seulement | oui, relaxation `F`, Hall partiel |
+| | temps d'abord, salles ensuite | Lach et Lübbecke 2012 (lu, R1 § 2) : exact si une séance occupe une seule période ; **pas** chez nous avec les séances doubles (contre-exemple, R1 § 3) | oui, relaxation `F`, Hall partiel ; l'étape 1 reste une borne valide |
 | **Solution initiale** | DSatur (Brélaz 1979 : **référence citée de mémoire, non relue**) | — | essayé ici : insuffisant seul dans le privé (§ 6) |
 | | recherche itérative avant, statistiques de conflits | Müller, thèse 2005 (notice) | oui, noyau |
 | | échange récursif (« recursive swapping ») | FET, [description de l'algorithme](https://lalescu.ro/liviu/fet/doc/en/generation-algorithm-description.html) (lue) | même famille que l'expulsion du noyau (`K Construction.java:158`) ; non comparé |
 | **Salles** | couplage à chemins augmentants | classique | oui (`K Couplage.java`) ; **flot à coût minimum : non**, le couplage du noyau est faisable mais ne minimise pas le coût |
 | | affectation d'intervalles : NP-complet | [Carter, Tovey 1992](https://pubsonline.informs.org/doi/abs/10.1287/opre.40.1.S28) (résumé) | repli CP-SAT (`F:172`) |
 | **Contraintes globales** | intervalles, `NoOverlap` | CP-SAT | oui (`A/cpsat/agenda.py:24`, `:65`) |
-| **Symétries** | ordre lexicographique des jumelles, classes de salles | recherche du 3 déc. : **rien trouvé** de propre à CB-CTT | jumelles : oui (`A/cpsat/model.py:133`) ; salles : non (§ 6 dit combien) |
+| **Symétries** | ordre lexicographique des jumelles, classes de salles ; supernœuds et multicoloration | supernœuds : Burke et al. 2010 (lu, R1 § 2), temps de CPLEX divisé par environ 4 sur Udine | jumelles : oui (`A/cpsat/model.py:133`) ; salles : non (§ 6 dit combien) |
 | **Infaisabilité** | comptages, cliques, Hall, relaxation ; noyau minimal (QuickXplain, Junker 2004) | catalogue [6] (notice) | comptages codés (branches à pousser) ; noyau minimal : essayé, hors du produit (*décision*) |
 | **Qualité** | recuit à un seul niveau, poids élevé sur le dur, réglé entre 10 et 1 000 | Bellio et al., § 4.1 et tableau des paramètres (lu) : l'espace **contient** les conflits | **non** : le noyau reste dans le faisable ; essai à faire à l'étape 4 |
 | | oscillation stratégique entre faisable et infaisable | Glover et Hao (résumé) | non ; candidate pour le blocage du niveau moyen |
