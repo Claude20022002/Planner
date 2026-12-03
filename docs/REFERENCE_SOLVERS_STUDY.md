@@ -67,8 +67,8 @@ scolaire libre, AGPL). Les deux derniers servent de **comparaison externe** (ex�
 
 ## 4. Plan d'attaque, dans l'ordre
 
-1. **Noyau Java** : fait pour `core` et `full` sans contrainte déclarée (CX-09) ; contraintes déclarées et recherche guidée en cours (CX-10).
-2. **Portefeuille** : campagne `starts` (340 calculs, serveur). Jeu `design` (graines 201 à 203) pour écrire la règle, `confirm` (301 à 303) lu **ensuite** ; bruit mesuré à part.
+1. **Noyau Java** : fait pour `core` et `full`, contraintes déclarées comprises (CX-09, CX-10 ; `bench/tasks/STATUS.md`). Modèle écrit : `docs/MODELE_MATHEMATIQUE.md`.
+2. **Départs** (le portefeuille des deux départs en parallèle n'apporte rien, § 1 ter) : campagne `starts` (340 calculs, serveur). Jeu `design` (graines 201 à 203) pour écrire la règle, `confirm` (301 à 303) lu **ensuite** ; bruit mesuré à part.
    Quatre bras : Timefold seul, CP-SAT puis Timefold, noyau 3 s puis Timefold, noyau seul.
 3. **Preuve** : comptages d'abord (sans dépendance) ; corpus d'infaisables que les comptages ne voient pas, à générer ; CP-SAT reste l'oracle du banc.
 4. **LNS** de finition, puis arrêt selon le progrès et la taille (sur le noyau si la campagne confirme).

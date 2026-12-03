@@ -1,0 +1,200 @@
+# MOT-14 · Modèle mathématique de la planification
+
+3 décembre 2026, par le coordinateur, en réponse au chef : « As-tu fait une modélisation mathématique de la planification avec le solveur ? »
+Lu dans le code de `etude/mot-14-banc-solveur`. Chemins courts : **T** = `solver/src/main/java/ma/hestim/solver/`, **K** = `bench/kernel/java/`, **A** = `bench/adapters/`,
+**F** = `bench/proto/feasible_first.py`, **P** = `backend/services/generation/timefold/probleme.js`, **D** = `deploiement.js` (même dossier que P).
+Étiquettes : *fait* (code ou mesure), *décision* (chef), *hypothèse*, **non vérifié**.
+
+## 1. Réponse : partiel
+
+| Morceau | Existe avant ce document | Preuve |
+|---|---|---|
+| Sémantique de chaque règle (décompte, ordre lexicographique) | oui | `bench/BENCHMARK_CONTRACT.md` § 3 |
+| Variables et contraintes en équations | **non**, seulement en code : un MILP, un CP-SAT, une relaxation CP-SAT | `A/milp_model.py:156`, `A/cpsat/model.py:171`, `F:94` |
+| Esquisse de méthode (coloration, couplage, Hall) | en une page | `.claude/skills/optimisation-emploi-du-temps/SKILL.md` § 1 |
+| Calendrier, marge mise en équations, bornes | **non** (marge : contrat § 3.6, sans modèle) | ce document, § 5 et § 6 |
+
+Le service en production n'est **pas** un modèle d'optimisation résolu exactement : c'est une fonction de score et une recherche locale (`docs/SOLVER_AUDIT.md` § 1). Le modèle ci-dessous est celui que ce score décrit.
+
+## 2. Ensembles, données, variables
+
+| Symbole | Sens | Code |
+|---|---|---|
+| $L$ | séances de la semaine type (leçons) | P:124-148 |
+| $S$, $J$, $R$, $K$ | créneaux, jours, salles, campus | P:150-160 |
+| $E$, $G$ | enseignants ; feuilles (groupes les plus fins) ; $U = E \cup G$ | P:119-120, `T domain/Lecon.java:183` |
+| $U_\ell \subseteq U$ | ressources humaines de $\ell$ | idem |
+| $d_\ell \in \{1,2\}$, $n_\ell$ | longueur en créneaux, effectif | P:132, P:137 |
+| $[a_s, b_s^{d}[$ | intervalle occupé par un créneau $s$ pour une longueur $d$ | `K Grille.java:31-33` |
+| $S_\ell$ | créneaux recevables : régime, suivant si $d_\ell = 2$, aucun vœu INDISPONIBLE d'un enseignant de $\ell$, épinglage | `K Donnees.java:49-62` |
+| $R_\ell$ | salles recevables : type, équipements, $n_\ell \le$ limite de la salle ; $\{\varnothing\}$ si distanciel | `K Donnees.java:66-90` |
+| $q_r$, $\bar q_r$ | capacité nominale, limite avec marge (§ 5.1) | `bench/margin.py` |
+
+**Variables.** Forme compacte : $s_\ell \in S_\ell$ et $r_\ell \in R_\ell$ (Timefold : `T domain/Lecon.java:52-56` ; noyau : `K Etat.java:6`). Formes binaires équivalentes :
+
+- **affectation** (MILP, `A/milp_model.py:145`) : $x_{\ell s r} \in \{0,1\}$ ;
+- **séparée** (CP-SAT, `A/cpsat/model.py:88-117`) : $y_{\ell s}, z_{\ell r} \in \{0,1\}$, plus un intervalle $I_\ell = [a, b[$ par leçon et un intervalle optionnel par couple (leçon, salle) (`A/cpsat/agenda.py:8-24`) ;
+- **créneaux et campus** (relaxation, `F:97`) : $y_{\ell s k}$.
+
+$\mathrm{ov}(\ell,\ell')=1$ si les deux intervalles se croisent : même jour, $a_\ell < b_{\ell'}$ et $a_{\ell'} < b_\ell$.
+
+## 3. Contraintes dures
+
+$$\sum_{s\in S_\ell}\sum_{r\in R_\ell} x_{\ell s r}=1 \quad \forall \ell\in L$$
+
+| Code | Contrainte | Timefold (pénalité) | Noyau | Oracle |
+|---|---|---|---|---|
+| c01 | chaque séance a un créneau | **absent** (constat C2) ; `T domain/Lecon.java:52` | `K Score.java:3` `ABSENTE`, construction complète exigée | `A/milp_model.py:152` |
+| h01 | $\forall r$ : les intervalles des séances de $r$ ne se croisent pas (`NoOverlap`) | `T contraintes/ContraintesEmploiDuTemps.java:113` | `K Etat.java:59` | `A/cpsat/agenda.py:24` |
+| h02, h03 | $\forall u\in U$ : `NoOverlap` des $I_\ell$, $u \in U_\ell$ | `:117`, `:121` | `K Etat.java:144` | `A/cpsat/agenda.py:65` |
+| h04 | $n_\ell \le \bar q_{r_\ell}$ | `:125` (capacité **stricte**) | `K Donnees.java:78` | `A/milp_model.py:104` |
+| h05, h06, h07 | type, équipements, salle en présentiel | `:132`, `:139`, `:146` | `K Donnees.java:70-77`, `:84` | `A/milp_model.py:100` |
+| h08, h09, h10 | régime, deux créneaux, indisponibilité | `:154`, `:161`, `:168` | `K Donnees.java:59-61`, `:93` | `A/milp_model.py:126-136` |
+| h11 | $\forall u, j$ : $\sum_{\ell \ni u,\ j_\ell=j} (b_\ell - a_\ell) \le M_u$ | `:185` | `K Etat.java:149-152` | `A/model_rules.py:79` |
+| h12 | $\forall u,j$, séances voisines $\ell \to \ell'$ de campus $k \ne k'$ : $a_{\ell'} - b_\ell \ge \tau_{kk'}$ | `:201` | `K Etat.java:177` | `A/model_rules.py:49` |
+| d_* | contraintes déclarées (plage, plafond, répartition, ensemble), dures, moyennes ou souples | `T contraintes/ContraintesDeclarees.java:165-214` | `K PaquetActif.java`, `K DeltaDeclare.java` | **refusées** (`A/milp_model.py:159`) |
+
+**Lecture en graphe.** $\mathcal G=(L, A)$ avec $\{\ell,\ell'\}\in A \iff U_\ell\cap U_{\ell'}\ne\emptyset$ (`K Donnees.java:170-178`). Sans salle ni trajet, h02 et h03 sont une **coloration par listes** de $\mathcal G$ (listes $S_\ell$,
+multi-coloration par intervalles si $d_\ell=2$). À créneaux fixés, h01, h04 à h07 sont un **couplage biparti** si chaque séance occupe un créneau, une **affectation d'intervalles fixes** sinon
+(NP-complète en général dès que les séances durent plusieurs périodes : Carter et Tovey 1992, lu en résumé).
+
+## 4. Objectif
+
+$$\operatorname{lex\,min}\ \Big(\ \underbrace{\textstyle\sum_k h_k}_{\text{dur}},\ \ \underbrace{\textstyle\sum_{c\ \text{moyen}} v_c}_{\text{moyen}},\ \ C\Big),\qquad
+C = w_6 P + \sum_{k\in\{1..5,7,8,9\}} w_k n_k - w_6 n_6 + s_{10} + \sum_{c\ \text{souple}} w_c v_c$$
+
+Lexicographique entre les trois niveaux (`HardMediumSoftScore` ; `K Recuit.java:73-75`), **somme pondérée** à l'intérieur de $C$ (`K Score.java:23`). Poids par défaut 10, 20, 5, 5, 3, 1, 5, 1, 2 (`T contraintes/PreferencesEmploiDuTemps.java:48-56`).
+
+| Terme | Écriture | Timefold | Noyau |
+|---|---|---|---|
+| $n_1$ campus | $\sum_{g,j} (\lvert\{k(r_\ell)\}\rvert - 1)^+$ | `Preferences…:82` | `K Journee.java:53-57` |
+| $n_2$ jours distincts | $\sum_{e,j}\binom{m_{ej}}{2}$, $m_{ej}$ séances de l'enseignement $e$ le jour $j$ | `:93` | `K Etat.java:60-63` |
+| $n_3$ CM d'abord | $\lvert\{(\ell,\ell') : \text{CM, non-CM},\ \text{même cours, groupe commun},\ t_{\ell'} < t_\ell\}\rvert$ | `:101` | `K Etat.java:64-69` |
+| $n_4$ trous | $\sum_{g,j} (\max \text{rang} - \min \text{rang} + 1 - \text{occupés})^+$ | `:112` | `K Journee.java:20` |
+| $n_5$, $n_6$ vœux | créneaux « à éviter », « préférés » touchés | `:127`, `:133` | `K Etat.java:80-81` |
+| $n_7$, $n_8$ salle | salle inutile à distance ; $\lfloor (q_r-n_\ell-1)/10\rfloor^+$ | `:139`, `:148` | `K Etat.java:94-95` |
+| $n_9$ changement | voisines à 30 min au plus, salles différentes | `:155` (profil `full`) | `K Etat.java:178` |
+| $s_{10}$ marge | § 5.1 | **absent** (branche `etude/mot-14-marge-timefold`) | `K Donnees.java:10-13` |
+
+**Linéarisations des oracles** : $\binom m2 = \max_{1\le k<n}\{k m - k(k+1)/2\}$ (`A/model_rules.py:134-145`, enveloppe exacte sur les entiers) ; trous par $\mathit{first},\mathit{last}$ et grand M
+(`:100-113`) ; $s_{10}$ : fonction affine par morceaux et convexe, coût par colonne (`A/capacity.py:22`).
+
+### Taille des modèles
+
+| Modèle | Variables | Contraintes |
+|---|---|---|
+| Timefold | $2\lvert L\rvert$ variables à domaine | 12 dures, 9 souples, 12 déclarées, évaluées par delta |
+| MILP | $\sum_\ell \lvert S_\ell\rvert\lvert R_\ell\rvert$ + auxiliaires (trous, campus, jours, CM) | $\lvert L\rvert + O((\lvert R\rvert+\lvert U\rvert)\lvert S\rvert) + O(\sum_\ell \lvert G_\ell\rvert\lvert S_\ell\rvert\lvert R_\ell\rvert)$ (trous) |
+| CP-SAT complet | $\sum_\ell (\lvert S_\ell\rvert + \lvert R_\ell\rvert)$ + auxiliaires | $\lvert U\rvert+\lvert R\rvert$ `NoOverlap` + liens |
+| Relaxation créneaux | $\sum_\ell \lvert S_\ell\rvert\lvert K_\ell\rvert$ | $\lvert L\rvert + O(\lvert U\rvert\lvert S\rvert)$ + Hall |
+| Noyau | $2\lvert L\rvert$ entiers ; $2\lvert S\rvert(\lvert U\rvert+\lvert R\rvert)$ compteurs | delta $O(\lvert U_\ell\rvert \times \text{créneaux chevauchés})$ |
+
+| Mesuré (*fait*, jeu `design`) | Séances | MILP variables / contraintes | CP-SAT | Relaxation | Compteurs du noyau |
+|---|---:|---:|---:|---:|---:|
+| S3-easy 201 | 159 | 42 921 / 160 666 | 9 647 / 6 865 | 5 762 / 2 625 | 5 920 |
+| private-300-easy 201 | 125 | 15 067 / 49 596 | 6 934 / 6 055 | 3 599 / 1 932 | 4 320 |
+| private-300-tight 201 | 145 | 19 957 / 47 591 | 8 677 / 6 278 | 5 042 / 1 634 | 3 240 |
+| private-800-easy 201 | 322 | non construit | 20 197 / 17 313 | 9 617 / 4 588 | 11 250 |
+
+## 5. Décisions du chef mises en équations
+
+### 5.1 Marge de capacité (*décision* du 3 déc. ; contrat § 3.6)
+
+$\delta_r = \min(\lfloor q_r\rho_r/100\rfloor, p_r)$ (le seul donné s'il n'y en a qu'un, 0 sinon), $\bar q_r=\min(q_r+\delta_r, \kappa_r)$, $\alpha_r=\lceil\delta_r/3\rceil$, $\beta_r=\lceil 2\delta_r/3\rceil$, $e=(n_\ell-q_r)^+$ :
+
+$$\text{dur : } n_\ell\le \bar q_{r}\qquad \phi_r(e)=2\min(e,\alpha_r)+6\,(\min(e,\beta_r)-\alpha_r)^+ +18\,(e-\beta_r)^+\qquad s_{10}=\sum_{\ell:\ n_\ell\le\bar q_{r_\ell}}\phi_{r_\ell}(e_\ell)$$
+
+$\phi_r$ est convexe (pentes 2, 6, 18) et nulle en 0. Cours : $\rho=10$, $p=5$. Amphi : $\rho=10$, $p=\infty$. Labo, informatique, atelier : $\rho=0$. $\kappa=\infty$ par défaut.
+
+**Évitables** : après l'optimisation, à créneaux figés, aucune séance ne reste en dépassement si une salle du même campus avec $q_r\ge n_\ell$ est libre : $o_{01}=0$ (`K Marge.java:17`). C'est une **post-condition**, pas un terme de $C$ :
+l'optimum de $C$ peut la violer. Propriété *démontrée* : agrandir $\rho$, $p$ ou $\kappa$ agrandit $R_\ell$ et n'augmente $\phi_r(e)$ en aucun point ($\alpha$ et $\beta$ croissent avec $\delta$), donc **l'optimum de $C$ ne monte pas** et la faisabilité ne se perd pas.
+Elle ne vaut ni pour un heuristique, ni pour $C$ après la passe finale.
+
+### 5.2 Calendrier du supérieur (*décision* du 3 déc. : la date la plus fine l'emporte)
+
+Semaines $W=\{1..w\}$ de la période. Dates éventuelles : $D_{cg}$ (cours et groupe), $D_g$ (groupe), $D_\pi$ (période, toujours donnée).
+
+$$I(c,g)=\begin{cases}D_{cg}&\text{si elle existe}\\ D_g&\text{sinon, si elle existe}\\ D_\pi&\text{sinon}\end{cases}
+\qquad A_u(\ell)=\{w : w\cap I(c_\ell,u)\ne\emptyset\}\ (u\in G_\ell),\quad A(\ell)=\bigoplus_{g\in G_\ell}A_g(\ell),\quad A_u(\ell)=A(\ell)\ (u\in E\cup R)$$
+
+$\bigoplus$ (union ou intersection, quand une séance commune réunit des groupes aux dates différentes) est **une question au chef** (plan `mot-14-calendrier-superieur.md`, branche `feat/mot-14-calendrier`, question 5).
+Conflit d'une ressource $u$ : $\mathrm{ov}(\ell,\ell')=1$ **et** $A_u(\ell)\cap A_u(\ell')\ne\emptyset$. Comme $A$ ne dépend pas des variables, c'est un filtre fixe du graphe $\mathcal G$ : $A' = \{\{\ell,\ell'\}\in A : \exists u\in U_\ell\cap U_{\ell'},\ A_u(\ell)\cap A_u(\ell')\neq\emptyset\}$.
+Salles : le même filtre s'applique à tout couple de séances. Un masque de 62 semaines tient dans un entier de 64 bits.
+
+Volume $V_{cg}$ en minutes, jours fermés $F$ : $\mathrm{occ}(\ell,s)=\lvert\{w\in A(\ell) : \mathrm{date}(w,j_s)\notin F_\ell\}\rvert$. Le manque devient visible du calcul :
+
+$$m_{e} = \Big(V_e-\sum_{\ell\in L_e}\mathrm{occ}(\ell,s_\ell)\,(b_{s_\ell}-a_{s_\ell})\Big)^+ \quad\text{et}\quad \lvert L_e\rvert = f_e=\Big\lceil \frac{N_e}{\lvert A_e\rvert}\Big\rceil,\ N_e=\Big\lceil \frac{V_e}{\text{durée d'une séance}}\Big\rceil$$
+
+Aujourd'hui $f_e$ est saisi (1 à 6, P:123) et $m_e$ n'est connu qu'au déploiement (D:102-148).
+
+## 6. Bornes et graphes : ce que ces outils donnent (*fait*, 43 instances `design`, `bench/analysis/structure.py`, 6 tests)
+
+**Borne par décomposition.** $C$ est une somme de termes portant sur des parties disjointes du coût ; la somme des minimums séparés minore donc l'optimum. Retenu : (i) salles, $n_7,n_8,s_{10}$ : **problème de transport** relâché (séances vers classes de salles,
+capacité en minutes de la semaine) ; (ii) temps, $n_2,n_5,n_6$ : une **affectation entière par enseignant**, jours distincts compris ; (iii) les autres termes minorés par 0.
+Validité testée contre la solution plantée, et sous le meilleur coût connu sur les 43 instances.
+
+| Famille (instances) | Écart médian (meilleur − borne) / meilleur | Étendue | Écart < 25 % (borne « informative », protocole § 5) |
+|---|---:|---:|---:|
+| ITC-2007 impaires (10) | 20,0 % | 1,3 à 69,4 % | 8 |
+| Synthétiques S3 à S5 (6) | 25,7 % | 23,3 à 30,7 % | 2 |
+| Supérieur privé (27) | 55,2 % | 12,7 à 81,0 % | 5 |
+| Toutes (43) | **30,7 %** | | 15 |
+
+`comp11` : meilleur 744, borne 734, donc à 1,3 % au plus de l'optimum ; `comp13` : 6,7 %. Pour mémoire, les bornes natives de CX-08 étaient 18, 54, 426 et 734 (catalogue § C ; instances non recroisées).
+
+**Pourquoi le privé est loin.** Coût du noyau, 15 s, poste chargé (ordres de grandeur) : CM d'abord ($n_3$) 185 sur 314, 325 sur 567, 780 sur 2 145, 2 990 sur 13 471 ; salles 104, 132, 885, 8 561. La borne ne minore pas $n_3$ : c'est **le terme à borner ensuite** (par cours, avec l'enseignant).
+Question de fond liée au calendrier : dans une semaine type **répétée**, « CM avant TD » n'a de sens que la première semaine ; avec des dates, c'est le $i$-ième TD après le $i$-ième CM (plan, question 9).
+
+| Outil | Résultat mesuré |
+|---|---|
+| Graphe des conflits | densité 0,03 à 0,33 ; **une seule composante** dans 25 instances sur 43, au plus 8 : découper par composantes ne suffit pas |
+| **DSatur** avec salles (solution initiale) | complet sur 15 sur 16 hors privé ; incomplet sur **26 sur 27** du privé (1 à 24 séances). Le noyau (IFS) : 0 séance non placée, 43 sur 43. DSatur peut **amorcer**, pas remplacer |
+| Symétries | séances jumelles : 29 % de classes distinctes sur ITC-2007, 76 % dans le privé, presque aucune sur S3 à S5 ; salles : 59 pour 40 classes (privé, 2 000 étudiants), 60 pour 12 classes (S5) |
+| Décomposition temps puis salles | $x$ contre $y+z$ : 1,5 à 13 fois moins de variables |
+| Couplage / transport | borne des salles exacte à la relaxation près ; domine la borne dans le privé |
+
+## 7. Écarts entre le code et le modèle
+
+**Le code fait, le modèle ne le dit pas**
+
+1. Séance sans créneau : aucune pénalité dans Timefold, la solution incomplète vaut 0 (C2). Séance sans aucun créneau de son régime : Timefold lui ouvre **toute** la grille (`T domain/Lecon.java:141-144`), le noyau rend la main (`K Construction.java:47`).
+2. $P$ se calcule sur le régime et la longueur **sans retirer les indisponibilités** (`bench/verifier/soft.py`, `preferred_max` ; `K Donnees.java:59-64`) : la constante dépasse parfois l'atteignable, $C^\ast>0$ même pour un planning parfait, et le gap est surestimé. Sans effet sur l'ordre des solutions.
+3. $n_8$ a une marge de 10 places en dur, $n_9$ et « à la suite » une pause de 30 min en dur (`UsageDesSalles.java:20`, `:23` ; `K Etat.java:178`).
+4. h12 et $n_9$ ne regardent que des voisines ; sans départage, le score dépendait de l'ordre (C1, corrigé, fusionné par #328).
+5. Le recuit du noyau reste **dans le faisable** et ne remonte jamais le niveau moyen (`K Recuit.java:73-75`) : le modèle n'impose ni l'un ni l'autre, c'est un choix de recherche.
+6. La chaîne de Kempe ne suit que les séances **au même créneau de départ** (`K Voisinages.java:132`) : avec deux créneaux ou des grilles qui se chevauchent, elle n'est pas close ; le coup invalide est rejeté, donc perdu (qualité, pas justesse).
+7. Corrigé aujourd'hui : le départ CP-SAT ignorait la marge et pouvait **« prouver » l'infaisable à tort** (`F:45` avant `c90e03b5`) ; trois tests, qui échouent sur l'ancienne règle. Sans effet sur `starts` (aucune marge dans ces instances).
+
+**Le modèle dit (ou devrait), le code ne le fait pas**
+
+8. Marge dans Timefold, déploiement et saisie (catalogue § D.1). 9. Semaines, dates et volume dans le calcul (F-1 ; § 5.2). 10. Plafond hebdomadaire $\sum_\ell (b-a)\le H_u$ : seulement averti (catalogue § A). 11. Indisponibilités : filtre du domaine dans le noyau, pénalité seule dans Timefold (m2).
+12. Conflits par élève (F-5) : $U_\ell$ porte des feuilles, pas des inscrits. 13. Hall : la relaxation ne pose la condition que pour les familles et leurs unions deux à deux (`F:126-132`), donc **nécessaire mais pas toujours suffisante**. 14. Contraintes déclarées : aucun oracle exact.
+
+## 8. Méthodes de la littérature face aux difficultés du banc
+
+| Difficulté | Méthode connue | Référence | Appliquée ? |
+|---|---|---|---|
+| **Lenteur** | évaluation par delta, voisinage composite | Bellio et al., arXiv 1409.7186, § 4.2 (texte lu en partie) | oui, noyau (105 000 à 304 000 évaluations/s, catalogue § C) |
+| | temps d'abord, salles ensuite | Lach et Lübbecke (*udine*) : résumé seulement | oui, relaxation `F`, Hall partiel |
+| **Solution initiale** | DSatur (Brélaz 1979 : **référence citée de mémoire, non relue**) | — | essayé ici : insuffisant seul dans le privé (§ 6) |
+| | recherche itérative avant, statistiques de conflits | Müller, thèse 2005 (notice) | oui, noyau |
+| | échange récursif (« recursive swapping ») | FET, [description de l'algorithme](https://lalescu.ro/liviu/fet/doc/en/generation-algorithm-description.html) (lue) | même famille que l'expulsion du noyau (`K Construction.java:158`) ; non comparé |
+| **Salles** | couplage à chemins augmentants | classique | oui (`K Couplage.java`) ; **flot à coût minimum : non**, le couplage du noyau est faisable mais ne minimise pas le coût |
+| | affectation d'intervalles : NP-complet | [Carter, Tovey 1992](https://pubsonline.informs.org/doi/abs/10.1287/opre.40.1.S28) (résumé) | repli CP-SAT (`F:172`) |
+| **Contraintes globales** | intervalles, `NoOverlap` | CP-SAT | oui (`A/cpsat/agenda.py:24`, `:65`) |
+| **Symétries** | ordre lexicographique des jumelles, classes de salles | recherche du 3 déc. : **rien trouvé** de propre à CB-CTT | jumelles : oui (`A/cpsat/model.py:133`) ; salles : non (§ 6 dit combien) |
+| **Infaisabilité** | comptages, cliques, Hall, relaxation ; noyau minimal (QuickXplain, Junker 2004) | catalogue [6] (notice) | comptages codés (branches à pousser) ; noyau minimal : essayé, hors du produit (*décision*) |
+| **Qualité** | recuit à un seul niveau, poids élevé sur le dur, réglé entre 10 et 1 000 | Bellio et al., § 4.1 et tableau des paramètres (lu) : l'espace **contient** les conflits | **non** : le noyau reste dans le faisable ; essai à faire à l'étape 4 |
+| | oscillation stratégique entre faisable et infaisable | Glover et Hao (résumé) | non ; candidate pour le blocage du niveau moyen |
+| | LNS, fix-and-optimize | [Ceschia et al.](https://arxiv.org/pdf/2201.07525), § 4.6 : ITC-2019 gagnée ainsi (lu) | non (étape 4) |
+| **Bornes** | objectif coupé en deux, somme des bornes | Cacchiani et al. 2013 (résumé) | **oui, § 6** |
+| | motifs de journée, génération de colonnes | Bagger et al. 2019 (résumé) | non |
+| **Semaines différentes** | horaire = ensemble de semaines, jours, début, durée ; conflit si les quatre se croisent | [Holm et al., MIP d'ITC-2019](https://backend.orbit.dtu.dk/ws/files/221992887/A_MIP_Formulation_of_the_International_Timetabling_Competition_2019_Problem.pdf), § 4.2.7 à 4.2.9 (lu) | non : § 5.2 |
+| | une séance par semaine, semaines libres | langage UTP, [Barichard et al. 2022](https://leria-info.univ-angers.fr/~marc.legeay/publi/2022_constraint_language_for_university_timetabling_problems.pdf), § 2.5 (lu en partie) | écartée en première version (plan, § 4) |
+
+## 9. Ce que ce modèle change pour la suite
+
+1. **Borne** : ajouter $n_3$ (puis $n_4$) par cours, pour que le gap du supérieur privé soit publiable avant le gel (protocole § 5 demande moins de 25 %).
+2. **Couplage à coût minimum** dans la réaffectation des salles et la passe finale de la marge : les salles font jusqu'à 64 % du coût à 2 000 étudiants.
+3. **Kempe close sur les intervalles** et **seuil oscillant** du niveau moyen : étape 4, avec ablation.
+4. **Symétries des salles** : inutile au noyau (recherche locale), utile à l'oracle.
