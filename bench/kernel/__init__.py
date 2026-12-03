@@ -53,17 +53,21 @@ def lire_resultat(texte, index):
     formatage, coups, evaluations, temps, cout, preparation, restantes = entete.split()
     if formatage != "RESULT":
         raise ValueError(f"Résultat Java illisible : {entete}.")
-    placements, trace, brut, surplus = [], [], None, 0
+    placements, trace, brut, surplus, acceptations = [], [], None, 0, None
     for ligne in lignes:
         code, *champs = ligne.split()
         if code == "TRACE":
             trace.append([float(champs[0]), int(champs[1]), None])
         elif code == "SCORE":
             *brut, _, surplus = map(int, champs)
+        elif code == "ACCEPTES":
+            acceptations = tuple(map(int, champs))
         else:
             placements.append(tuple(map(int, (code, *champs))))
     resultat = dict(t_search=float(temps), t_build=float(preparation), nodes_or_iterations=int(evaluations),
                     trajectory=trace, solver_version="kernel-cx10", status_claimed="unknown" if brut is None else "feasible")
+    if acceptations is not None:
+        resultat["acceptations"], resultat["coups_recuit"] = acceptations
     if brut is None:
         resultat["error"] = f"Construction incomplète. Leçons restant à placer au meilleur essai : {restantes}."
     if brut is not None:

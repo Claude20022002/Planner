@@ -8,17 +8,19 @@ final class Voisinages {
     private final SplittableRandom hasard;
     private final int[] mobiles, marques;
     private final Guide guide;
+    private final boolean fermerKempe;
     private int estampille, c1, c2;
     final Coup coup;
 
-    Voisinages(Etat etat, SplittableRandom hasard, boolean guider) {
+    Voisinages(Etat etat, SplittableRandom hasard, Strategie strategie) {
         this.etat = etat;
         d = etat.d;
         this.hasard = hasard;
         coup = new Coup(etat);
         mobiles = java.util.stream.IntStream.range(0, d.lecons.length).filter(l -> !d.lecons[l].fixe).toArray();
         marques = new int[d.lecons.length];
-        guide = guider ? new Guide(etat) : null;
+        guide = strategie == Strategie.GUIDE ? new Guide(etat) : null;
+        fermerKempe = strategie == Strategie.KEMPE;
     }
 
     int proposer() {
@@ -126,6 +128,10 @@ final class Voisinages {
         if (c1 == c2) return;
         estampille++;
         ajouterKempe(l, c2);
+        if (fermerKempe) {
+            suivreChevauchements();
+            return;
+        }
         for (int i = 0; i < coup.taille; i++) {
             int a = coup.lecons[i], c = coup.creneaux[i];
             for (int b = 0; b < d.lecons.length; b++) {
@@ -138,6 +144,38 @@ final class Voisinages {
                 ajouterKempe(b, autre);
             }
         }
+    }
+
+    private void suivreChevauchements() {
+        for (int i = 0; i < coup.taille; i++) {
+            int a = coup.lecons[i], cible = coup.creneaux[i];
+            int position = 2 * cible + d.lecons[a].longueur;
+            for (int b = 0; b < d.lecons.length; b++) {
+                if (marques[b] == estampille || !d.conflit(a, b)
+                        || !d.grille.chevauche[position][etat.position[b]]) continue;
+                int autre = d.lecons[b].fixe ? -1 : transposer(b, cible, etat.creneau[a]);
+                if (autre < 0) {
+                    coup.taille = 0;
+                    return;
+                }
+                ajouterKempe(b, autre);
+            }
+        }
+    }
+
+    private int transposer(int l, int source, int destination) {
+        int c = etat.creneau[l];
+        if (c == source && accepte(l, destination)) return destination;
+        Grille.Creneau actuel = d.grille.creneaux[c];
+        Grille.Creneau origine = d.grille.creneaux[source], arrivee = d.grille.creneaux[destination];
+        // Reporter le décalage horaire sur la grille du bloqueur, dans l'autre fenêtre.
+        int debut = arrivee.debut() + actuel.debut() - origine.debut();
+        for (int candidat : d.lecons[l].choixC) {
+            Grille.Creneau horaire = d.grille.creneaux[candidat];
+            if (horaire.jour() == arrivee.jour() && horaire.debut() == debut
+                    && horaire.regime() == actuel.regime()) return candidat;
+        }
+        return -1;
     }
 
     private void ajouterKempe(int l, int c) {

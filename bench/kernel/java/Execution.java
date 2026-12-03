@@ -9,14 +9,16 @@ final class Execution {
     final Etat etat;
     final SplittableRandom hasard;
     final List<Point> trajectoire = new ArrayList<>();
+    final boolean statistiques;
     private final Controle controle;
     private final long intervalle, maximum, echeance, depart;
-    long coups, evaluations, moyen = Long.MAX_VALUE, cout = Long.MAX_VALUE;
+    long coups, evaluations, coupsRecuit, acceptations, moyen = Long.MAX_VALUE, cout = Long.MAX_VALUE;
     int restantes;
     int[] meilleursC, meilleuresS;
 
-    Execution(Etat etat, long graine, long maximum, long intervalle, double secondes, long lancement) {
+    Execution(Etat etat, long graine, long maximum, long intervalle, double secondes, long lancement, boolean statistiques) {
         this.etat = etat;
+        this.statistiques = statistiques;
         hasard = new SplittableRandom(graine);
         controle = intervalle > 0 ? new Controle(etat.d) : null;
         this.maximum = maximum;

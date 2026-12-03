@@ -16,7 +16,7 @@ def main():
     parser.add_argument("cellules", nargs="+")
     parser.add_argument("--cbctt", type=Path)
     parser.add_argument("--instances", type=Path)
-    parser.add_argument("--ablations", nargs="+", choices=("base", "guide", "filtre", "etalonnage", "descente"))
+    parser.add_argument("--ablations", nargs="+", choices=("base", "guide", "filtre", "etalonnage", "descente", "oscille", "kempe"))
     parser.add_argument("--seconds", type=float, default=60)
     parser.add_argument("--seeds", type=int, nargs="+", default=[101, 102])
     parser.add_argument("--sortie", type=Path, required=True)
