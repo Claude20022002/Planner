@@ -4,6 +4,7 @@
 import { filtrer } from '../filtres.js';
 import { fmtNombre } from '../format.js';
 import { t } from '../i18n.js';
+import { rendreTableauSecours } from '../table.js';
 import {
   cadre, axes, echelleLog, echelleLineaire, ticksLog, ticksLin, points,
 } from '../svg.js';
@@ -14,7 +15,7 @@ export function rendreMemoire(hostGraph, hostTable, summary, filtres) {
 
   if (!runs.length) {
     hostGraph.textContent = t('aucuneDonnee');
-    hostTable.innerHTML = '';
+    hostTable.replaceChildren();
     return;
   }
 
@@ -43,16 +44,15 @@ export function rendreMemoire(hostGraph, hostTable, summary, filtres) {
     if (!parSolveur[r.solver]) parSolveur[r.solver] = [];
     parSolveur[r.solver].push(r.peak_rss_mb);
   }
-  const resume = Object.entries(parSolveur).map(([s, arr]) => {
-    const m = arr.reduce((a, b) => a + b, 0) / arr.length;
-    return `<tr><td>${s}</td><td>${arr.length}</td><td>${fmtNombre(m, 1)}</td>
-      <td>${fmtNombre(Math.max(...arr), 1)}</td></tr>`;
-  }).join('');
 
-  hostTable.innerHTML = `
-    <table class="secours">
-      <caption>${t('tableauSecours')}</caption>
-      <thead><tr><th>solveur</th><th>n</th><th>RSS moy.</th><th>RSS max</th></tr></thead>
-      <tbody>${resume}</tbody>
-    </table>`;
+  rendreTableauSecours(hostTable, {
+    caption: t('tableauSecours'),
+    thead: '<tr><th>solveur</th><th>n</th><th>RSS moy.</th><th>RSS max</th></tr>',
+    rows: Object.entries(parSolveur).map(([s, arr]) => {
+      const m = arr.reduce((a, b) => a + b, 0) / arr.length;
+      return `<tr><td>${s}</td><td>${arr.length}</td><td>${fmtNombre(m, 1)}</td>
+        <td>${fmtNombre(Math.max(...arr), 1)}</td></tr>`;
+    }),
+    open: true,
+  });
 }

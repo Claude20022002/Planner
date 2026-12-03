@@ -4,6 +4,7 @@
 import { filtrer } from '../filtres.js';
 import { fmtIc, fmtNombre, fmtSecondes } from '../format.js';
 import { t } from '../i18n.js';
+import { rendreTableauSecours } from '../table.js';
 import {
   cadre, axes, echelleLineaire, ticksLin, ligne,
 } from '../svg.js';
@@ -17,7 +18,7 @@ export function rendreComparaison(hostGraph, hostTable, summary, filtres) {
 
   if (!profils.length && !aggs.length) {
     hostGraph.textContent = t('aucuneDonnee');
-    hostTable.innerHTML = '';
+    hostTable.replaceChildren();
     return;
   }
 
@@ -40,26 +41,24 @@ export function rendreComparaison(hostGraph, hostTable, summary, filtres) {
     ligne(svg, pts, { className: 'courbe', stroke: COULEURS[i % COULEURS.length] });
   });
 
-  const corps = aggs.map((a) => `
-    <tr>
-      <td>${a.solver}</td><td>${a.scenario}</td><td>${a.tension ?? '—'}</td>
-      <td>${a.threads}</td><td>${a.profile}</td>
-      <td>${a.n_runs}</td><td>${a.n_invalid}</td>
-      <td>${fmtIc(a.success_rate, 2)}</td>
-      <td>${a.p50?.value == null ? '—' : fmtSecondes(a.p50.value)}</td>
-      <td>${a.p95?.value == null ? '—' : fmtSecondes(a.p95.value)}</td>
-      <td>${a.gap_p50?.value == null ? '—' : fmtNombre(a.gap_p50.value)}</td>
-      <td>${a.par10?.value == null ? '—' : fmtSecondes(a.par10.value)}</td>
-    </tr>`).join('');
-
-  hostTable.innerHTML = `
-    <table class="secours">
-      <caption>${t('vueComparaison')}</caption>
-      <thead><tr>
-        <th>solveur</th><th>scénario</th><th>tension</th><th>fils</th><th>profil</th>
-        <th>n</th><th>invalid</th><th>succès</th><th>P50</th><th>P95</th>
-        <th>gap P50</th><th>PAR10</th>
-      </tr></thead>
-      <tbody>${corps || '<tr><td colspan="12">—</td></tr>'}</tbody>
-    </table>`;
+  void fmtNombre;
+  rendreTableauSecours(hostTable, {
+    caption: t('vueComparaison'),
+    thead: `<tr>
+      <th>solveur</th><th>scénario</th><th>tension</th><th>fils</th><th>profil</th>
+      <th>n</th><th>invalid</th><th>succès</th><th>P50</th><th>P95</th>
+      <th>gap P50</th><th>PAR10</th>
+    </tr>`,
+    rows: aggs.map((a) => `
+      <tr>
+        <td>${a.solver}</td><td>${a.scenario}</td><td>${a.tension ?? '—'}</td>
+        <td>${a.threads}</td><td>${a.profile}</td>
+        <td>${a.n_runs}</td><td>${a.n_invalid}</td>
+        <td>${fmtIc(a.success_rate, 2)}</td>
+        <td>${a.p50?.value == null ? '—' : fmtSecondes(a.p50.value)}</td>
+        <td>${a.p95?.value == null ? '—' : fmtSecondes(a.p95.value)}</td>
+        <td>${a.gap_p50?.value == null ? '—' : fmtIc(a.gap_p50, 1)}</td>
+        <td>${a.par10?.value == null ? '—' : fmtSecondes(a.par10.value)}</td>
+      </tr>`),
+  });
 }

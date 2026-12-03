@@ -5,15 +5,16 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { genererDonneesFactices } from './donnees-factices.mjs';
+import { genererDonneesFactices, genererResumeCourt } from './donnees-factices.mjs';
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const racine = resolve(__dir, '../..');
 
 function args(argv) {
-  const out = { fictif: false, in: null, out: null };
+  const out = { fictif: false, court: false, in: null, out: null };
   for (let i = 2; i < argv.length; i++) {
     if (argv[i] === '--fictif') out.fictif = true;
+    else if (argv[i] === '--court') out.court = true;
     else if (argv[i] === '--in') out.in = argv[++i];
     else if (argv[i] === '--out') out.out = argv[++i];
   }
@@ -29,11 +30,14 @@ export function empaqueterObjet(summary) {
 }
 
 export async function empaqueter(options = {}) {
-  const dest = resolve(
-    options.out || resolve(__dir, '../data/summary.js'),
-  );
+  const destDefaut = options.court
+    ? resolve(__dir, '../data/resume.js')
+    : resolve(__dir, '../data/summary.js');
+  const dest = resolve(options.out || destDefaut);
   let summary;
-  if (options.fictif) {
+  if (options.court) {
+    summary = genererResumeCourt();
+  } else if (options.fictif) {
     summary = genererDonneesFactices();
   } else {
     const src = resolve(options.in || resolve(racine, 'results/summary.json'));
@@ -50,7 +54,7 @@ const estPrincipal = process.argv[1] &&
 
 if (estPrincipal) {
   const a = args(process.argv);
-  empaqueter({ fictif: a.fictif, in: a.in, out: a.out })
+  empaqueter({ fictif: a.fictif, court: a.court, in: a.in, out: a.out })
     .then((r) => {
       console.log(`OK ${r.dest} · runs=${r.n_runs} · synthetic=${r.synthetic}`);
     })

@@ -36,9 +36,11 @@
   }
 }
 *, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; max-width: 100%; }
 body {
   margin: 0; font-family: var(--police); font-size: var(--texte);
   line-height: 1.5; color: var(--texte-couleur); background: var(--fond);
+  overflow-x: clip; width: 100%; max-width: 100%;
 }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
@@ -66,7 +68,8 @@ body {
 .btn:hover { background: rgb(166 202 238 / 18%); }
 
 .page {
-  max-width: var(--largeur-contenu); margin: 0 auto; padding: var(--espace-3) var(--gouttiere);
+  max-width: min(var(--largeur-contenu), 100%); margin: 0 auto;
+  padding: var(--espace-3) var(--gouttiere);
   display: grid; gap: var(--espace-3); grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 960px) { .page { grid-template-columns: 280px minmax(0, 1fr); } }
@@ -137,13 +140,31 @@ body {
 .pt { fill: var(--bleu); opacity: 0.55; }
 .courbe { stroke-width: 2; fill: none; }
 .courbe-fit { stroke: var(--statut-reporte); stroke-width: 2; stroke-dasharray: 5 4; fill: none; }
-.bande-excellent { fill: rgb(19 125 63 / 18%); }
+.bande-excellent { fill: rgb(19 125 63 / 20%); }
+.bande-tres-bon { fill: rgb(15 138 126 / 16%); }
 .bande-bon { fill: rgb(43 103 159 / 12%); }
-.bande-moyen { fill: rgb(180 65 12 / 12%); }
-.bande-faible { fill: rgb(181 22 28 / 14%); }
+.bande-examiner { fill: rgb(180 65 12 / 14%); }
+.bande-insuffisant { fill: rgb(181 22 28 / 16%); }
+.bande-ic { pointer-events: none; }
 .barre-reussite { fill: var(--bleu); }
 .barre-label { fill: var(--texte-couleur); }
 .ic-barre { stroke: var(--encre); stroke-width: 2; }
+.secours-details { margin-top: var(--espace-2); }
+.secours-details summary {
+  cursor: pointer; font-weight: 600; font-size: var(--texte-petit);
+  padding: 0.35rem 0;
+}
+.secours-nav {
+  display: flex; align-items: center; gap: var(--espace-1);
+  margin-top: var(--espace-1); font-size: var(--texte-petit);
+}
+.btn-page {
+  font: inherit; border: 2px solid var(--bord); background: var(--surface);
+  color: var(--texte-couleur); border-radius: var(--rayon-commande);
+  padding: 0.2rem 0.55rem; cursor: pointer;
+}
+.btn-page:disabled { opacity: 0.4; cursor: not-allowed; }
 .bloc-meta dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; margin: 0; font-size: var(--texte-petit); }
 .bloc-meta dt { color: var(--texte-second); }
-.bloc-meta dd { margin: 0; }
+.bloc-meta dd { margin: 0; word-break: break-word; }
+.entete, .carte-score, .filtres, .vue, .bloc-meta, .graphique { max-width: 100%; min-width: 0; }

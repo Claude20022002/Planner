@@ -4,6 +4,7 @@
 import { filtrer } from '../filtres.js';
 import { fmtNombre } from '../format.js';
 import { t } from '../i18n.js';
+import { rendreTableauSecours } from '../table.js';
 import {
   cadre, axes, echelleLog, echelleLineaire, ticksLog, ticksLin, ligne,
 } from '../svg.js';
@@ -15,7 +16,7 @@ export function rendreAnytime(hostGraph, hostTable, summary, filtres) {
   const series = filtrer(summary.anytime || [], filtres);
   if (!series.length) {
     hostGraph.textContent = t('aucuneDonnee');
-    hostTable.innerHTML = '';
+    hostTable.replaceChildren();
     return;
   }
 
@@ -57,11 +58,10 @@ export function rendreAnytime(hostGraph, hostTable, summary, filtres) {
     }
   });
 
-  hostTable.innerHTML = `
-    <table class="secours">
-      <caption>${t('tableauSecours')}</caption>
-      <thead><tr><th>solveur</th><th>scénario</th><th>fils</th><th>profil</th>
-        <th>t</th><th>gap</th><th>faisable</th></tr></thead>
-      <tbody>${rows.join('')}</tbody>
-    </table>`;
+  rendreTableauSecours(hostTable, {
+    caption: t('tableauSecours'),
+    thead: `<tr><th>solveur</th><th>scénario</th><th>fils</th><th>profil</th>
+      <th>t</th><th>gap</th><th>faisable</th></tr>`,
+    rows,
+  });
 }

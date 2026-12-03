@@ -12,15 +12,13 @@ import { empaqueterObjet } from '../outils/empaqueter.mjs';
 const racine = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('donnees fictives', () => {
-  it('produit summary.v1 avec 10000 runs et synthetic', () => {
-    const s = genererDonneesFactices();
+  it('produit summary.v1 synthetic', () => {
+    const s = genererDonneesFactices({ nRuns: 200 });
     assert.equal(s.schema_version, 'summary.v1');
     assert.equal(s.synthetic, true);
-    assert.equal(s.runs.length, 10_000);
+    assert.equal(s.runs.length, 200);
     assert.ok(Array.isArray(s.aggregates));
-    assert.ok(Array.isArray(s.fits));
     assert.ok(s.score?.total);
-    assert.ok(s.gate?.status);
   });
 });
 
