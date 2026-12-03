@@ -92,6 +92,13 @@ Serveur, machine libre, après la fin de `starts` et la mise à jour du dépôt 
 Graines **401 à 403**, jamais vues : 27 instances du supérieur privé simulé, 6 synthétiques (S3, S4, S5 ; facile et tendue ; graine 401). Les instances réelles publiques impaires ont toutes servi : aucune ici. 60 s, un fil, deux graines de recherche, `etalonnage` contre `filtre` (132 calculs, 136 min).
 `etalonnage` devient le réglage du noyau **du banc** si : 0 invalide ; aucune instance perdue ; médiane de C / C(`filtre`) ≤ 0,97 ; Wilcoxon apparié p < 0,05 ; aucune famille à médiane > 1,02. Sinon `filtre` reste. Aucune conséquence sur le produit.
 
+### 1 sexies. Mesure de CX-17 : critères écrits le 3 décembre à 20 h 45, **avant** la mesure (chef, « 1 oui »)
+
+Les débits de Codex sur le poste ne tranchent pas. De 1 à 8 dates par filière, la part des coups évalués passe de 5,2 à 43,2 % (privé 300) et de 12,6 à 53,5 % (privé 800) : en évaluations par seconde le rapport est de 530 et 293 %, en **coups par seconde** de 63,7 et 68,9 %. Les essais sans calendrier durent 1 à 2 s, et les deux séries se contredisent (privé 800 : 112,2 % à 600 000 coups, 78,5 % à 3 000 000).
+
+Mesure sur le serveur libre, après `reconfirm` : `bench/kernel/mesure_calendrier.py`, privé 300 serré et 800 moyen, graine 201, `taskset`, 5 répétitions, deux fois (600 000 et 3 000 000 coups), base `3d19840f`.
+CX-17 est proposée à la fusion si, **dans les deux budgets et les deux scénarios** : 8 dates gardent plus de 50 % du débit à 1 date, en évaluations **et** en coups par seconde ; sans calendrier, le rapport des médianes et la médiane des rapports appariés sont tous deux ≥ 95 %, en évaluations et en coups par seconde ; empreintes sans calendrier identiques. Sinon elle reste hors du banc, et l'écart est présenté au chef. Le pire cas par vœux de CX-16 est rapporté, sans seuil.
+
 ## 2. Ce que dit la littérature
 
 | Technique | Principe | Où c'est établi | Transfert ici |
