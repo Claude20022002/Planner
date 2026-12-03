@@ -47,6 +47,15 @@ n'apportent rien. Bruit (complété à 208 calculs, `starts-design-noise.serveur
 (c) une exécution est invalide ; ou (d) sa médiane de C / meilleur dépasse 1,05. Rapporté à part, sans être un critère : noyau contre noyau puis Timefold.
 Ce n'est **pas un verdict** : développement, protocole non gelé, 94 % des paramètres du supérieur privé supposés, objectif C du banc.
 
+### 1 quater. Campagne `improve` (CX-10 et marge) : critères écrits le 3 décembre, **avant** la mesure
+
+Serveur, machine libre, après la fin de `starts` et la mise à jour du dépôt du serveur. Un fil, noyau seul, profil `core`, `bench/runner/improve.py` (376 calculs, 281 min environ). Graines déjà vues : **développement**, rien n'est un verdict.
+
+- **Stratégies de CX-10** (60 s, 16 instances × 2 graines de recherche, contre `filtre`, le défaut). Une stratégie remplace `filtre` si, **toutes à la fois** : 0 invalide, aucune instance perdue, médiane de C / C(`filtre`) ≤ 0,98,
+  p de Wilcoxon apparié < 0,05 après Holm (quatre comparaisons), aucune famille à médiane > 1,02. Sinon `filtre` reste. Un gagnant se reconfirme sur graines neuves avant tout usage. Référence : le bruit du noyau vaut 4,6 à 16,1 % (§ 1 ter).
+- **Marge** (30 s, 27 instances du supérieur privé × 2 graines, places × 1,0 et × 0,95, sans puis avec ; valeurs du chef). Elle échoue si : (a) une exécution est invalide ; (b) `avoidable` > 0 ; (c) un dépassement passe la limite de la salle ;
+  (d) à places × 0,95, plus de résolues perdues que gagnées ; (e) à places × 1,0, médiane de C avec / sans > 1,05. L'aperçu du poste (11 → 16 sur 27, avant l'ajustement des amphis) n'est pas un critère.
+
 ## 2. Ce que dit la littérature
 
 | Technique | Principe | Où c'est établi | Transfert ici |

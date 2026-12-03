@@ -20,7 +20,7 @@ from bench.adapters.records import validate_record
 from bench.runner.cells import CAMPAIGNS, IMAGES, PLANNERS, Cell, instance_of
 
 RAW = pathlib.Path("results/raw")
-STARTS = ("starts",)  # campagne de développement de bench.runner.starts
+DEVELOPMENT = ("starts", "improve")  # campagnes de développement : bench.runner.starts, bench.runner.improve
 
 
 def environment() -> dict:
@@ -55,12 +55,11 @@ def run(cell: Cell, campaign: str, git_sha: str) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("campaign", choices=sorted([*CAMPAIGNS, *STARTS]))
+    parser.add_argument("campaign", choices=sorted([*CAMPAIGNS, *DEVELOPMENT]))
     parser.add_argument("--estimate", action="store_true")
     args = parser.parse_args()
-    if args.campaign in STARTS:
-        from bench.runner import starts
-        return starts.main(args.campaign, args.estimate)
+    if args.campaign in DEVELOPMENT:
+        return importlib.import_module(f"bench.runner.{args.campaign}").main(args.campaign, args.estimate)
     cells = CAMPAIGNS[args.campaign]()
     # Un fichier par machine : les résultats du poste ne doivent pas faire sauter des calculs sur le serveur
     host = os.environ.get("BENCH_HOST_ID", "poste-1")
