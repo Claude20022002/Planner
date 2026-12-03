@@ -52,3 +52,16 @@ Mesure de graphe (aucun code nouveau) : voisinage à 1 saut ≈ 40 séances ; à
 
 1. `reconfirm` (serveur, 132 calculs ; lue contre le § 1 quinquies ; archive `resultats-reconfirm.tar.gz`). 2. Décision du chef sur CX-16/CX-17 et sur les feux verts. 3. Relire les livrables de Claude n° 2.
 
+
+## Clôture (19 h 30) : feux verts et répartition
+
+Le chef : « Je valide ta proposition » (CX-17), et demande la répartition entre deux abonnements Claude, Codex et Cursor. CX-17 lancée à 19 h 24. Pour CX-18, CU-03 et les § 10 et § 11 du modèle, la confirmation est dans le prompt que le chef colle : il l'efface s'il n'est pas d'accord.
+
+| Agent | Maintenant | Ensuite | Écrit seulement dans |
+|---|---|---|---|
+| **Claude n° 1** (coordinateur) | recette de CX-17, `reconfirm`, serveur | pilote le banc, mesure CX-17, protocole | banc, contrat, fiches |
+| **Claude n° 2** | brief `..\boites\claude-2\` : R3, R2, R4, R6, puis R1, R5, modèle | — | `docs/recherche/`, `docs/MODELE_MATHEMATIQUE.md` (branche `etude/mot-14-recherche`) |
+| **Codex** | CX-17 (`etude/mot-14-segments`) | CX-18 (`bench/moves/`), puis CX-19 (réparation) | `bench/kernel/`, `bench/moves/` |
+| **Cursor** | CU-03 (maquette d'interaction) | CU-02 (page méthodologie) | `dashboard/` |
+
+Prompt de reprise : `docs/sessions/PROMPT-REPRISE-2026-12-04.md`.
