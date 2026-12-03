@@ -81,7 +81,10 @@ final class Controle {
         }
         Donnees.Salle piece = d.salles[s];
         int manque = l.effectif - piece.capacite();
-        if (manque > 0) valeurs[Score.CAPACITE] += 1 + manque / 10;
+        if (l.effectif > piece.limite()) valeurs[Score.CAPACITE] += 1 + (l.effectif - piece.limite()) / 10;
+        for (int place = 1; place <= manque && l.effectif <= piece.limite(); place++) {
+            valeurs[Score.SURPLUS] += place <= piece.a() ? 2 : place <= piece.b() ? 6 : 18;
+        }
         if (l.typeSalle >= 0 && l.typeSalle != piece.type()) valeurs[Score.TYPE]++;
         for (int e = l.equipements.nextSetBit(0); e >= 0; e = l.equipements.nextSetBit(e + 1)) {
             if (!piece.equipements().get(e)) {

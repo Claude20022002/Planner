@@ -48,6 +48,15 @@ final class Execution {
         trajectoire.add(new Point(temps(), cout));
     }
 
+    /** Remplace le meilleur témoin sans condition de coût (passe finale de la marge). */
+    void remplacer() {
+        moyen = etat.moyen();
+        cout = etat.cout();
+        meilleursC = etat.creneau.clone();
+        meilleuresS = etat.salle.clone();
+        trajectoire.add(new Point(temps(), cout));
+    }
+
     double temps() {
         return (System.nanoTime() - depart) * 1e-9;
     }

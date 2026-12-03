@@ -12,6 +12,8 @@ from bench.adapters.records import initial, validate_record
 from bench.verifier import DECLARED_CODES, HARD_CODES, verify
 from bench.verifier.inputs import InputError, WEIGHTS
 
+from bench.margin import overcapacity
+
 from .export import exporter
 
 SOURCES = Path(__file__).with_name("java")
@@ -51,13 +53,13 @@ def lire_resultat(texte, index):
     formatage, coups, evaluations, temps, cout, preparation, restantes = entete.split()
     if formatage != "RESULT":
         raise ValueError(f"Résultat Java illisible : {entete}.")
-    placements, trace, brut = [], [], None
+    placements, trace, brut, surplus = [], [], None, 0
     for ligne in lignes:
         code, *champs = ligne.split()
         if code == "TRACE":
             trace.append([float(champs[0]), int(champs[1]), None])
         elif code == "SCORE":
-            brut = list(map(int, champs[:-1]))
+            *brut, _, surplus = map(int, champs)
         else:
             placements.append(tuple(map(int, (code, *champs))))
     resultat = dict(t_search=float(temps), t_build=float(preparation), nodes_or_iterations=int(evaluations),
@@ -66,14 +68,16 @@ def lire_resultat(texte, index):
         resultat["error"] = f"Construction incomplète. Leçons restant à placer au meilleur essai : {restantes}."
     if brut is not None:
         resultat.update(assignments=index.affectations(placements), t_first=trace[0][0], t_best=trace[-1][0],
-                        native_objective=int(cout))
+                        native_objective=int(cout), overcapacity_cost=surplus)
     return resultat, brut, int(coups)
 
 
 def _comparer(instance, solution, profile, resultat, brut):
     releve = verify(profile_instance(instance, profile), solution)
     attendu = [releve["objective"], releve["preferred_max"], *_compteurs(releve)]
-    return brut == attendu and resultat["native_objective"] == attendu[0]
+    # Un vérificateur qui ignore la marge (v1.1) rend 0 : une instance à marge est alors refusée, jamais acceptée en silence
+    return (brut == attendu and resultat["native_objective"] == attendu[0]
+            and resultat["overcapacity_cost"] == releve["soft"].get("s10_overcapacity", 0))
 
 
 def solve(instance, time_limit, threads, seed, profile="core", warm_start=None, stop_first=False, *, _ablation=None):
@@ -112,10 +116,13 @@ def solve(instance, time_limit, threads, seed, profile="core", warm_start=None, 
                 if instant in resultat:
                     resultat[instant] += decalage
             solution = reconcile(record, resultat, instance, warm_start, False)
+            depassements = overcapacity(instance["problem"], solution["assignments"]) if solution is not None else []
             if solution is not None and not _comparer(instance, solution, profile, resultat, brut):
                 record.update(status="error", invalid=True, error="Le décompte Java diffère du vérificateur.",
                               objective=None, solution_sha256=None, t_first=None, t_best=None, gap_unified=None)
                 solution = None
+            if solution is not None and depassements:
+                solution["overcapacity"] = depassements
     except TimeoutExpired as erreur:
         if erreur.cmd == "Noyau" or Path(erreur.cmd[0]).stem.lower() == "java":
             record.update(status="timeout")

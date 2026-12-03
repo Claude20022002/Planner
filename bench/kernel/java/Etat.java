@@ -84,7 +84,11 @@ final class Etat {
             return;
         }
         int ecart = d.salles[s].capacite() - l.effectif;
-        if (ecart < 0) score[Score.CAPACITE] += (long)sens * (1 - ecart / 10);
+        if (ecart < 0) {
+            int manque = l.effectif - d.salles[s].limite();
+            if (manque > 0) score[Score.CAPACITE] += (long)sens * (1 + manque / 10);
+            score[Score.SURPLUS] += sens * d.salles[s].surplus(l.effectif);
+        }
         score[Score.TYPE] += sens * (l.defautsSalle[s] & 1);
         score[Score.EQUIPEMENT] += sens * (l.defautsSalle[s] >>> 1);
         if (l.distance) score[Score.DISTANCE] += sens;
@@ -107,7 +111,9 @@ final class Etat {
         long prix = prixHoraire(l, c) + (long)d.lecons[l].meilleurSouhait * d.poids[5];
         if (s < 0) return prix;
         if (d.lecons[l].distance) prix += d.poids[6];
-        return prix + Math.max(0, (d.salles[s].capacite() - d.lecons[l].effectif - 1) / 10) * (long)d.poids[7];
+        Donnees.Salle piece = d.salles[s];
+        return prix + piece.surplus(d.lecons[l].effectif)
+                + Math.max(0, (piece.capacite() - d.lecons[l].effectif - 1) / 10) * (long)d.poids[7];
     }
 
     long poidsGuide(int l) {

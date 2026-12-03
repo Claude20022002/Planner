@@ -65,7 +65,8 @@ final class Voisinages {
             prix += etat.journee(g, jour).trous(d.grille.rangs) * (long)d.poids[3];
         }
         if (s < 0) return prix;
-        return prix + (d.salles[s].capacite() - lecon.effectif) / 10L * d.poids[7];
+        Donnees.Salle piece = d.salles[s];
+        return prix + piece.surplus(lecon.effectif) + Math.max(0, piece.capacite() - lecon.effectif) / 10L * d.poids[7];
     }
 
     private int mobile() {
