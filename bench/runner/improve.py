@@ -1,4 +1,4 @@
-"""Campagne d'amélioration du noyau (développement, hors verdict) : stratégies de CX-10, puis marge de capacité. Un fil, graines déjà vues (201 à 203).
+"""Campagne d'amélioration du noyau (développement, hors verdict) : stratégies de CX-10 et Kempe close de CX-13, puis marge de capacité. Un fil, graines déjà vues (201 à 203).
 
     python -m bench.runner improve
 Les critères sont écrits avant la mesure : docs/REFERENCE_SOLVERS_STUDY.md, § 1 quater. Les stratégies d'une même instance se suivent, pour que la dérive de la
@@ -16,7 +16,7 @@ from bench.runner.margin_effect import variant
 from bench.runner.starts import load
 from bench.verifier import verify
 
-STRATEGIES = ("filtre", "base", "etalonnage", "descente", "guide")
+STRATEGIES = ("filtre", "base", "etalonnage", "descente", "guide", "kempe")
 ABLATION_BUDGET, MARGIN_BUDGET = 60, 30
 FACTORS = (1.0, 0.95)
 

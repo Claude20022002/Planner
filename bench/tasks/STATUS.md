@@ -16,4 +16,5 @@ Tenu par l'agent principal. Un « fait » n'est écrit qu'après que l'agent pri
 | CX-10 | Codex | **faite** (`c767902e`) : 36 tests relancés, quatre mutants du coordinateur tués, 40 cas avec contraintes déclarées sans écart | `etude/mot-14-noyau` | — |
 | CX-12 | Codex | **faite** (`dcb28e5a`) : 231 tests relancés, 11 mutants du coordinateur sur 11 tués, trois écritures confrontées sans écart | `etude/mot-14-marge` | — |
 | CX-11 | Codex | **faite** (`3dd2e3ac`) : 124 tests relancés ; les comptages du produit n'en signalent aucun (0 sur 60, rejoué par le coordinateur) | `etude/mot-14-generateur` | — |
-| CX-13 | Codex | confiée le 3 déc. (niveau moyen : preuve du blocage, seuil oscillant, Kempe close) | `etude/mot-14-noyau-moyen` | — |
+| CX-13 | Codex | **faite** (`91ab433d`) : 117 tests relancés, 6 mutants du coordinateur sur 9 tués ; survivants : filtre étendu aux autres stratégies (test ajouté, quatre cas, mordants), séance fixe dans Kempe (équivalent : domaine réduit à son créneau), reprise du meilleur d'`OSCILLE` (**non couverte**, CX-13b). Blocage **prouvé** sur deux micro-cas depuis un départ imposé ; fréquence réelle non mesurée | `etude/mot-14-noyau-moyen` | — |
+| CX-13b, CX-14 | Codex | confiées le 3 déc. (test de la reprise ; borne de « CM avant TD ») | `etude/mot-14-borne-cm` | — |

@@ -181,3 +181,16 @@ def test_kempe_ferme_la_chaine_sur_des_intervalles_de_grilles_distinctes(tmp_pat
     defaut, _ = executer(instance, index, chemin, 101, 4000, "--check", 1)
     ferme, _ = executer(instance, index, chemin, 101, 4000, "--ablation", "kempe", "--check", 1)
     assert defaut["medium_total"] == 1 and ferme["medium_total"] == 0
+
+
+@pytest.mark.parametrize("variante", ["base", "guide", "etalonnage", "descente"])
+def test_le_filtre_reste_hors_des_autres_strategies(tmp_path, variante):
+    """Coordinateur : `filtre()` ne vaut que pour FILTRE, OSCILLE et KEMPE ; sinon l'ablation de CX-10 compare le filtre à lui-même."""
+    instance = generate(normalize("S2-tight"), seed=4)
+    chemin = tmp_path / "instance.n1"
+    index = exporter(instance, chemin, "core", None)
+    evaluations = {}
+    for strategie in ("filtre", variante):
+        resultat, _, coups = lire_resultat(_java(chemin, "--seed", 4, "--moves", 20_000, "--ablation", strategie), index)
+        evaluations[strategie] = resultat["nodes_or_iterations"] / coups
+    assert evaluations[variante] > 1.2 * evaluations["filtre"]

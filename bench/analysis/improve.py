@@ -15,7 +15,7 @@ from scipy.stats import wilcoxon
 
 from bench.analysis.starts import family
 
-DEFAULT, OTHERS = "filtre", ("base", "etalonnage", "descente", "guide")
+DEFAULT, OTHERS = "filtre", ("base", "etalonnage", "descente", "guide", "kempe")
 
 
 def cost(row: dict) -> float:
