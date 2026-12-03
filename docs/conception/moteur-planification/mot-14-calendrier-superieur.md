@@ -6,7 +6,7 @@
 | Branche | `feat/mot-14-calendrier`, depuis `main` `202bc604`, dossier `..\travaux-planner\mot-14-calendrier` |
 | Taille | **L, migration** (0099, libre, à réserver après le visa) |
 | Rédigé par | Claude Code (Opus 5.5), coordinateur, le 2026-12-03 |
-| **Validé** | par Claude20022002 le 2026-12-03, avec les propositions des questions 2 à 17 (question 1 ouverte) |
+| **Validé** | par Claude20022002 le 2026-12-03, avec les propositions des questions 2 à 17 (question 1 close, sans suite) |
 
 Équations : `docs/MODELE_MATHEMATIQUE.md` § 5.2 (branche `etude/mot-14-banc-solveur`). Pratiques observées ailleurs : `docs/PROCESSUS_ETABLISSEMENTS_PRIVES.md`, même branche.
 
@@ -44,7 +44,7 @@ Le groupe est annuel (`Groupe.annee_scolaire`) et la période est un semestre : 
 
 | N° | Question | Proposition par défaut | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | **Suite de votre message** : « chaque groupe ne commence pas forcément à la même date et certaine… » ? | aucune supposée | plan validé le 3 déc. ; **la suite du message reste attendue** : si elle change une règle, ce plan se corrige et se revalide | — |
+| 1 | **Suite de votre message** : « chaque groupe ne commence pas forcément à la même date et certaine… » ? | aucune supposée | **sans suite** (chef, 3 déc. : « oublie la suite, je ne me rappelle plus ») : rien de plus n'est supposé | — |
 | 2 | Un « cours » pour la date la plus fine : le module entier, ou sa partie (CM, TD, TP) ? | **la partie** : c'est l'enseignement, déjà relié au groupe. L'écran permet de poser la même date pour tout le module en un geste | **oui** (3 déc.) | données |
 | 3 | La date d'un groupe vaut-elle pour l'année ou pour une période ? | **par période** (S1 et S2 peuvent différer) | **oui** (3 déc.) | migration |
 | 4 | Un TD sans date hérite-t-il de sa promotion ? | **oui**, de l'ancêtre le plus proche qui en a une ; sinon la période. Ordre complet : cours et groupe, cours et ancêtre, groupe, ancêtre, période | **oui** (3 déc.) | priorité |
