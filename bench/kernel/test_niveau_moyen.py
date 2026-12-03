@@ -131,6 +131,25 @@ def test_oscillation_refuse_une_hausse_superieure_au_plafond(tmp_path):
     assert resultat["acceptations"] == 0 and resultat["coups_recuit"] == 10_000
 
 
+def test_oscillation_reprend_le_meilleur_quand_le_seuil_redescend(tmp_path):
+    probleme, _ = example()
+    probleme.update(
+        creneaux=[slot(c, c, 1, 480) for c in (1, 2)], salles=[],
+        lecons=[dict(lesson("a"), distanciel=True)],
+        contraintesDeclarees=[_regle("PLAGE", "MOYEN", lecons=["a"], salles=[], creneaux=[2])],
+    )
+    instance, depart = documents(probleme, [assignment("a", 1, None)])
+    chemin = tmp_path / "reprise.n1"
+    index = exporter(instance, chemin, warm_start=depart)
+    # Le cycle dure 5 000 coups : le seuil vaut 1 à l'âge 4 500, puis 0 à 4 501.
+    for coups, ecart in ((4501, 1), (4502, 0)):
+        lignes = _java(chemin, "--seed", 102, "--moves", coups, "--ablation", "oscille",
+                       "--check", 1, "--stats-etat").splitlines()
+        assert lignes[-1] == f"ECART_MOYEN {ecart}"
+        resultat, _, effectues = lire_resultat("\n".join(lignes[:-1]), index)
+        assert effectues == coups and resultat["assignments"] == depart["assignments"]
+
+
 def test_oscillation_refuse_le_dur_meme_si_moyen_et_c_baissent(tmp_path):
     probleme, _ = example()
     probleme["creneaux"] = [slot(c, c, 1, 480) for c in (1, 2, 3)]

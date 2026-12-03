@@ -9,11 +9,12 @@ public final class Noyau {
     public static void main(String[] args) throws IOException {
         long debut = System.nanoTime();
         if (args.length < 1) throw new IllegalArgumentException(
-                "Usage : Noyau instance.n1 [--moves N] [--seconds S] [--check N] [--ablation STRATEGIE] [--stats]");
+                "Usage : Noyau instance.n1 [--moves N] [--seconds S] [--check N] [--ablation STRATEGIE] [--stats] [--stats-etat]");
         long maximum = Long.MAX_VALUE, graine = 1, check = 0;
         double secondes = Double.POSITIVE_INFINITY;
         boolean faisabilite = false;
         boolean statistiques = false;
+        boolean statistiquesEtat = false;
         Strategie strategie = Strategie.FILTRE;
         Path audit = null;
         for (int i = 1; i < args.length; i++) {
@@ -24,6 +25,7 @@ public final class Noyau {
                 case "--check" -> check = Long.parseLong(args[++i]);
                 case "--feasibility" -> faisabilite = true;
                 case "--stats" -> statistiques = true;
+                case "--stats-etat" -> statistiquesEtat = true;
                 case "--ablation" -> strategie = Strategie.valueOf(args[++i].toUpperCase(Locale.ROOT));
                 case "--audit" -> audit = Path.of(args[++i]);
                 default -> throw new IllegalArgumentException("Option inconnue : " + args[i]);
@@ -40,6 +42,7 @@ public final class Noyau {
         }
         Execution execution = new Execution(etat, graine, maximum, check, secondes, debut, statistiques);
         double preparation = (System.nanoTime() - debut) * 1e-9;
+        long ecartMoyen = -1;
         if (new Construction(execution).construire()) {
             execution.conserver();
             if (!faisabilite && etat.d.lecons.length > 0) {
@@ -47,9 +50,11 @@ public final class Noyau {
                 new Recuit(execution, strategie).ameliorer();
                 execution.coupsRecuit = execution.coups - debutRecuit;
             }
+            if (statistiquesEtat) ecartMoyen = etat.moyen() - execution.moyen;
             new Marge(execution).retirerEvitables();
         }
         imprimer(execution, preparation);
+        if (statistiquesEtat) System.out.printf(Locale.ROOT, "ECART_MOYEN %d%n", ecartMoyen);
     }
 
     private static void auditer(Etat etat, Path chemin) throws IOException {

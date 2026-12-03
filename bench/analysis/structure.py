@@ -1,8 +1,8 @@
 """Structure d'une instance : graphe des conflits, DSatur, symétries, taille des modèles, borne inférieure par décomposition.
 
     python -m bench.analysis.structure results/raw/starts-design-noise.serveur-1.jsonl
-Développement, hors verdict. Lit le seul jeu `design`. La borne additionne des minimums indépendants (docs/MODELE_MATHEMATIQUE.md, § 6) :
-salles (problème de transport relâché), temps par enseignant (affectation entière : vœux et jours distincts). Les autres termes sont minorés par 0.
+Développement, hors verdict. Lit le seul jeu `design`. Additionne les bornes des blocs salles et temps.
+Le bloc temps prend le maximum des relaxations par enseignant et par grappe de cours (preuve dans structure_cm).
 """
 from __future__ import annotations
 
@@ -12,7 +12,6 @@ import statistics
 import sys
 from collections import Counter, defaultdict
 
-import highspy
 import numpy as np
 from scipy.optimize import linprog
 from scipy.sparse import coo_matrix
@@ -21,6 +20,11 @@ from bench.adapters.capacity import room_cost, room_terms
 from bench.adapters.milp_model import eligible_rooms, profile_instance
 from bench.verifier.facts import Facts
 from bench.verifier.inputs import WEIGHTS, parse
+
+from .structure_cm import (
+    PLAFOND_GRAPPE, SECONDES_GRAPPE, borne_duale, borne_grappes, jours_distincts,
+    sans_chevauchement, solveur_temporel,
+)
 
 
 class Structure:
@@ -125,6 +129,8 @@ class Structure:
 
     def rooms_bound(self) -> int:
         """Transport relâché : chaque leçon choisit une classe de salles, chaque classe offre ses minutes de la semaine."""
+        if not self.lessons:
+            return 0
         classes, sample = Counter(), {}
         for room in self.rooms.values():
             mark = json.dumps({k: v for k, v in room.items() if k not in ("id", "nom")}, sort_keys=True)
@@ -136,7 +142,16 @@ class Structure:
         for number, (key, lesson) in enumerate(self.lessons.items()):
             if not self.times[key]:
                 return 0
-            length = min(e - b for _, b, e, _ in self.times[key].values())
+            lengths = []
+            for candidate in self.times[key]:
+                slot = self.slots[candidate]
+                minutes_lesson = slot["fin"] - slot["debut"]
+                if lesson["longueur"] == 2:
+                    # L'union hebdomadaire ne compte pas le vide entre les deux créneaux.
+                    following = self.slots[slot["suivantId"]]
+                    minutes_lesson += following["fin"] - following["debut"]
+                lengths.append(minutes_lesson)
+            length = min(lengths)
             options = {None if r is None else json.dumps({k: v for k, v in r.items() if k not in ("id", "nom")}, sort_keys=True) for r in self.choices[key]}
             if not options:
                 return 0
@@ -154,51 +169,44 @@ class Structure:
         result = linprog(cost, A_ub=inequality, b_ub=upper, A_eq=equality, b_eq=np.ones(len(self.lessons)), bounds=(0, 1), method="highs")
         return math.ceil(result.fun - 1e-6) if result.success else 0
 
-    def times_bound(self, seconds: float = 5) -> int:
-        """Par enseignant « propriétaire » : affectation entière leçons × créneaux, vœux et jours distincts. Somme des bornes duales."""
+    def times_bound(self, seconds: float = 5, cluster_limit: int = PLAFOND_GRAPPE) -> int:
+        """Retient la meilleure des deux bornes temporelles calculées séparément."""
+        return max(self._owner_bound(seconds), borne_grappes(self, min(seconds, SECONDES_GRAPPE), cluster_limit))
+
+    def _owner_bound(self, seconds: float) -> int:
+        """Borne historique par enseignant propriétaire, sans coût s03."""
         owner, total = defaultdict(list), 0
         for key, lesson in self.lessons.items():
             owner[min(lesson["enseignants"], default=None)].append(key)
-        for keys in owner.values():
-            total += self._teacher(keys, seconds)
+        for teacher, keys in owner.items():
+            total += self._teacher(keys, seconds, teacher is not None)
         return total
 
-    def _teacher(self, keys: list, seconds: float) -> int:
-        solver = highspy.Highs()
-        solver.setOptionValue("output_flag", False)
-        solver.setOptionValue("time_limit", seconds)
-        solver.setOptionValue("threads", 1)
-        columns, cells, days = {}, defaultdict(list), defaultdict(list)
+    def _teacher(self, keys: list, seconds: float, collision: bool) -> int:
+        solver = solveur_temporel(seconds)
+        cells, days = defaultdict(list), defaultdict(list)
         for key in keys:
-            for slot, (day, start, end, wish) in self.times[key].items():
-                columns[key, slot] = solver.addBinary(obj=wish + self.best[key])
-                cells[day].append((start, end, columns[key, slot]))
-                days[self.lessons[key]["enseignementId"], day].append(columns[key, slot])
             if not self.times[key]:
                 return 0
-            solver.addConstr(sum(columns[key, s] for s in self.times[key]) == 1)
-        for values in cells.values():
-            for moment in {s for s, _, _ in values}:
-                active = [v for s, e, v in values if s <= moment < e]
-                if len(active) > 1:
-                    solver.addConstr(sum(active) <= 1)
+            choices = []
+            for day, start, end, wish in self.times[key].values():
+                variable = solver.addBinary(obj=wish + self.best[key])
+                choices.append(variable)
+                if collision:
+                    cells[day].append((start, end, variable))
+                days[self.lessons[key]["enseignementId"], day].append(variable)
+            solver.addConstr(solver.qsum(choices) == 1)
+        sans_chevauchement(solver, cells)
         count = Counter(self.lessons[k]["enseignementId"] for k in keys)
-        for (teaching, _), values in days.items():
-            n = count[teaching]
-            if n > 1 and self.weights["s02_distinct_days"]:
-                pairs = solver.addVariable(lb=0, obj=self.weights["s02_distinct_days"])
-                for k in range(1, n):
-                    solver.addConstr(k * sum(values) - pairs <= k * (k + 1) // 2)
-        solver.minimize()
-        bound = solver.getInfo().mip_dual_bound
-        return max(0, math.ceil(bound - 1e-6)) if math.isfinite(bound) else 0
+        jours_distincts(solver, days, count, self.weights["s02_distinct_days"])
+        return borne_duale(solver)
 
     def report(self) -> dict:
         graph, n = self.neighbours(), len(self.lessons)
         twins, rooms = self.symmetries()
         sizes = self.components(graph)
         return {"lessons": n, "slots": len(self.slots), "rooms": len(self.rooms), "density": round(sum(map(len, graph.values())) / max(1, n * (n - 1)), 3),
-                "components": len(sizes), "largest": sizes[0], "dsatur_unplaced": self.dsatur(graph), "lesson_classes": twins, "room_classes": rooms,
+                "components": len(sizes), "largest": max(sizes, default=0), "dsatur_unplaced": self.dsatur(graph), "lesson_classes": twins, "room_classes": rooms,
                 "x_assignment": sum(len(self.times[k]) * len(self.choices[k]) for k in self.lessons),
                 "y_plus_z": sum(len(self.times[k]) + len(self.choices[k]) for k in self.lessons),
                 "bound_rooms": self.rooms_bound(), "bound_times": self.times_bound()}
