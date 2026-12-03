@@ -224,7 +224,9 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0096 | DOC-02 : statut `revoque`, type `diplome`, colonnes d'archive, `ModeleDocument.champs_publics` ; réservée par le coordinateur le 30 nov. au visa du chef ; code après DOC-01, à l'ouverture du chantier DOC | réservée |
 | 0097 | INS-03 : catalogue `EtatAccreditation` et table `AccreditationFiliere` (`Filiere` inchangée) ; réservée par le coordinateur le 30 nov. au visa du chef ; code après INS-01, à l'ouverture du chantier INS | réservée |
 | 0098 | ADM-11 : pays facultatif des jours fériés dans `ConfigurationEtablissement` ; réservée par le coordinateur le 2 déc. ; réponses 2 à 6 du plan confirmées par le chef le 2 déc. | réservée |
-| 0099 et plus | libres | — |
+| 0099 | MOT-14 calendrier du supérieur : `GroupesPeriodes`, dates sur `EnseignementGroupes` ; réservée par le coordinateur le 3 déc. au visa du chef | réservée |
+| 0100 | MOT-14 marge de capacité : `Salles.marge_places`, `Salles.capacite_max` ; réservée par le coordinateur le 3 déc. au visa du chef | réservée |
+| 0101 et plus | libres | — |
 
 ## Fonctions
 
