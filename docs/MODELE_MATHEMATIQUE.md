@@ -198,3 +198,34 @@ Question de fond liée au calendrier : dans une semaine type **répétée**, « 
 2. **Couplage à coût minimum** dans la réaffectation des salles et la passe finale de la marge : les salles font jusqu'à 64 % du coût à 2 000 étudiants.
 3. **Kempe close sur les intervalles** et **seuil oscillant** du niveau moyen : étape 4, avec ablation.
 4. **Symétries des salles** : inutile au noyau (recherche locale), utile à l'oracle.
+
+## 10. Compilateur de modèle (version de travail, **à valider par le chef**, aucun code)
+
+Sources et choix : `docs/recherche/R2-modeles-adaptatifs.md`. Fiches des règles : `MODELE_FICHES.md`.
+
+Un **gabarit** est $g=(\text{id},\ \text{portée},\ \text{paramètres},\ \text{niveau},\ \text{poids},\ \text{décompte})$ : la portée est un filtre d'entités (séances, feuilles, enseignants, salles), le décompte une fonction $n_g(x)\in\mathbb N$ vérifiée par le vérificateur.
+Un **profil** $\theta$ donne, pour chaque gabarit, $\mathrm{niv}_\theta(g)\in\{\text{dur},\text{moyen},\text{souple},\text{coupé}\}$, ses paramètres et son poids $w_\theta(g)\ge 0$.
+
+$$\mathrm{Compiler}(I,\theta)=M(I,\theta):\quad \operatorname{lex\,min}\Big(\sum_{g\,\text{dur}} n_g(x),\ \sum_{g\,\text{moyen}} n_g(x),\ \sum_{g\,\text{souple}} w_\theta(g)\,n_g(x)+c_\theta\Big)\quad\text{s.c. } x_\ell\in D_\theta(\ell)$$
+
+où $D_\theta(\ell)$ filtre les gabarits durs **unaires** (type, capacité, régime, indisponibilité) et $c_\theta$ est la constante qui rend le coût positif. **Composition** : un ensemble de relations $\text{requiert}(g,g')$, $\text{exclut}(g,g')$, $\text{borne}(g,\text{paramètre},[a,b])$ ; $\mathrm{Compiler}$ n'est défini que si elles tiennent, sinon il rend la liste des violations (en phrases).
+
+Propriétés à tester, pour chaque moteur : (P1) $M(I,\theta_0)$ égale le modèle actuel au bit près ; (P2) abaisser le niveau d'une règle, ou couper une règle, n'augmente pas l'optimum du niveau supérieur ; (P3) $\mathrm{Compiler}$ est **totale ou refuse** : aucune règle active n'est ignorée ;
+(P4) le vérificateur, paramétré par le même $\theta$, est d'accord. (P2 exige que la règle coupée n'entre pas dans un filtre de domaine plus large qu'elle : vérifié par construction, à démontrer gabarit par gabarit.)
+
+Profils types : `superieur_prive` (modules calendrier, marge, déclarées, vacataires), `lycee` (semaines A/B, barrettes, élèves), `formation_pro` (journées longues, cohortes, postes). Seul le premier est **en cours de définition** ; les autres restent « hypothèse provisoire » jusqu'aux réponses.
+
+## 11. Réoptimisation après un geste (version de travail, **à valider par le chef**, aucun code)
+
+Sources, pseudo-code, hypothèses H-inc0 à H-inc4 : `docs/recherche/R3-reoptimisation.md`.
+
+Donné $x_0$ valide, une épingle $P$ (séances imposées par l'utilisateur, positions $p_\ell$) :
+
+$$\operatorname{lex\,min}\big(h(x),\ m(x),\ f(x)+\lambda\, d(x,x_0)\big)\quad\text{s.c.}\quad x_\ell=p_\ell\ (\ell\in P),\qquad d(x,x_0)=\sum_{\ell\notin P}\pi_\ell\big(\omega^t[s_\ell\ne s^0_\ell]+\omega^j[j(s_\ell)\ne j(s^0_\ell)]+\omega^r[r_\ell\ne r^0_\ell]\big)$$
+
+$\pi_\ell$ : nombre de personnes touchées par $\ell$ (étudiants de ses feuilles, enseignants) ; $\omega^r<\omega^t<\omega^j$, valeurs à fixer. Pour $\lambda\to\infty$ : perturbation minimale ; $\lambda=0$ : optimisation à froid. L'épingle change le problème : **$f^\ast$ sous $P$ peut être plus grand que $f(x_0)$** même sans conflit.
+
+Voisinage de réparation $F$ (séances libres), les autres fixées : $\mathrm{opt}(F)\subseteq\mathrm{opt}(\text{tout})$ pour la **faisabilité** (toute solution du sous-problème est valide pour le tout, les règles comptant les fixes), jamais pour l'optimalité.
+Élargissement : **chaînes d'éjection** de profondeur 1, 2, 3, puis **fenêtres** ressource × jour, ressource × semaine, jour, tout. **Pas** de boule de 2 sauts : sur nos instances elle contient 48 à 97 % des séances (médiane, R3 § 2).
+Vérification instantanée : deltas du noyau, 912 positions au plus par séance sur nos instances, environ 10 ms **calculés** à 105 000 évaluations par seconde.
+

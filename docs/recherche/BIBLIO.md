@@ -5,7 +5,7 @@
 | N° | Référence | État | Lien |
 |---|---|---|---|
 | 1 | Müller, Rudová, *Minimal Perturbation Problem in Course Timetabling*, PATAT 2004 (LNCS 3616, 126-146, 2005) | **vérifiée** | <https://www.unitime.org/papers/patat04.pdf> |
-| 2 | Murray, Müller, Rudová, système UniTime (cours et étudiants), démonstration ICAPS 2007 | **vérifiée** | <https://icaps07-satellite.icaps-conference.org/demos/1/mms.pdf> |
+| 2 | Müller, Murray, Schluttenhofer, *University Course Timetabling & Student Sectioning System*, démonstration ICAPS 2007 | **vérifiée** | <https://icaps07-satellite.icaps-conference.org/demos/1/mms.pdf> |
 | 3 | UniTime, aide *Suggestions* et *Course solver* | **vérifiée** | <https://help.unitime.org/suggestions> |
 | 4 | Phillips, Walker, Ehrgott, Ryan, *Integer programming for minimal perturbation problems…*, AOR 252(2), 283-304, 2017 | *résumé* | <https://link.springer.com/10.1007/s10479-015-2094-z> |
 | 5 | Lindahl, thèse DTU (chapitre 7 : *Quality Recovering*, EJOR 276(2), 422-435, 2019) | **vérifiée** (thèse) | <https://backend.orbit.dtu.dk/ws/files/138593409/MLindahl_UniversityTimetabling.pdf> |
