@@ -92,6 +92,17 @@ Serveur, machine libre, après la fin de `starts` et la mise à jour du dépôt 
 Graines **401 à 403**, jamais vues : 27 instances du supérieur privé simulé, 6 synthétiques (S3, S4, S5 ; facile et tendue ; graine 401). Les instances réelles publiques impaires ont toutes servi : aucune ici. 60 s, un fil, deux graines de recherche, `etalonnage` contre `filtre` (132 calculs, 136 min).
 `etalonnage` devient le réglage du noyau **du banc** si : 0 invalide ; aucune instance perdue ; médiane de C / C(`filtre`) ≤ 0,97 ; Wilcoxon apparié p < 0,05 ; aucune famille à médiane > 1,02. Sinon `filtre` reste. Aucune conséquence sur le produit.
 
+**Résultat, lu le 3 décembre à 21 h 27** (132 calculs, 19 h 12 à 21 h 23, 0 invalide, 66 paires résolues sur 66 des deux côtés, archive à empreinte vérifiée, voisins inchangés ; `results/raw/reconfirm.serveur-1.jsonl`, code `69ccd087`) :
+
+| Critère | Mesure | Tenu ? |
+|---|---|---|
+| 0 invalide ; aucune instance perdue | 0 ; 0 | oui |
+| médiane C / C(`filtre`) ≤ 0,97 | 0,968 | oui |
+| Wilcoxon apparié p < 0,05 | **0,068** | **non** |
+| aucune famille à médiane > 1,02 | pire famille 0,983 (synthétiques) | oui |
+
+**`etalonnage` n'est pas confirmé ; `filtre` reste le réglage du noyau du banc.** Sur 66 paires, 43 gains et 23 pertes ; moyenne géométrique 0,978. Les deux graines de recherche d'une même instance ne sont pas indépendantes : en moyennant par instance (33), p = 0,18. Le gain de 7,7 % d'`improve` (0,923) ne se retrouve pas sur graines neuves. Aucune suite sans nouvelle question ; ne pas retirer des instances pour l'améliorer.
+
 ### 1 sexies. Mesure de CX-17 : critères écrits le 3 décembre à 20 h 45, **avant** la mesure (chef, « 1 oui »)
 
 Les débits de Codex sur le poste ne tranchent pas. De 1 à 8 dates par filière, la part des coups évalués passe de 5,2 à 43,2 % (privé 300) et de 12,6 à 53,5 % (privé 800) : en évaluations par seconde le rapport est de 530 et 293 %, en **coups par seconde** de 63,7 et 68,9 %. Les essais sans calendrier durent 1 à 2 s, et les deux séries se contredisent (privé 800 : 112,2 % à 600 000 coups, 78,5 % à 3 000 000).
