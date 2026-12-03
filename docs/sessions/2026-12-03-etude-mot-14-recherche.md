@@ -15,6 +15,7 @@ Travaux du brief, dans l'ordre : R3, R2, R4, R6, R1, R5, relecture du modèle. P
 
 | Étape | Commit | Livraison |
 |---|---|---|
+| R10 : existence, impossibilité, partiel | `ed682f40`, `7e3394d0`, `9798b556`, `22b46c39`, `7472420c` | `R10-existence-impossibilite.md` : catalogue des théorèmes (Schrijver 2017 lu en entier), décider « faisable » NP-complet (démontré), valeurs intermédiaires ; conditions C (cliques) et T (trajets) démontrées sans fausse alerte, CX-11 vus ; ajouts monotones sauf deux pièges (suivant remplacé, champ de marge posé), encadrement $[L,U]$ ; épreuves écrites avant. `R10b-partiel-ameliorations.md` : état `partiel`, h12 et `EN_MEME_TEMPS` non héréditaires, borne par déficits, noyau qui perd son meilleur partiel (lignes), leviers et règle d'honnêteté ; Q21 à Q25 |
 | Suite 5 : CX-17 mesurée | `0cb50ca4` | R6 § 4 : prédiction 2 réfutée (1 date : 59,8 à 84,1 % des coups/s sans calendrier), modèle non ajusté ; six hypothèses réfutables sur le coût à 1 date, lues dans le code mesuré (`698c7a7f`) |
 | Décisions R9 | `f828d290` | 8 questions posées au chef (outil de questions) : Q13 à Q19 suivies, Q20 (langage naturel) « à étudier » ; reportées dans R9 § 3 et § 5, `QUESTIONS.md`, `ETAT.md` |
 | R9 : interfaces | `c4ae5b30` | Sous-agent, fiche relue : 9 outils comparés, gestes communs et manques, 10 principes selon la charte (aperçu pendant le glisser, une phrase par refus, épingle, annuler, réparation locale, clic puis clic), protocole de test, 8 questions |
@@ -38,17 +39,17 @@ R2 : les quatre profils sont valides contre le schéma, et dix profils fautifs s
 
 ## Questions
 
-Voir [docs/recherche/QUESTIONS.md](../recherche/QUESTIONS.md). Q1 à Q11 tranchées (chef : Q1, Q2, Q7, Q9, Q10 suivies, Q11 « les deux », Q5 reportée ; coordinateur : Q3, Q4, Q6 ; Q8 corrigée). Q13 à Q20 (interface, R9 § 5) tranchées par le chef le 3 déc. : propositions suivies, sauf Q20 « à étudier » (fiche d'étude à prévoir). **Ouverte** : Q12 (coordinateur, champ `n_unplaced` au banc). **Numéros** : la mission R10 réservait « Q13 et suivantes » ; le chef a donné Q13 à Q20 aux questions d'interface, donc R10 commence à **Q21** (à dire au coordinateur).
+Voir [docs/recherche/QUESTIONS.md](../recherche/QUESTIONS.md). Q1 à Q11 tranchées (chef : Q1, Q2, Q7, Q9, Q10 suivies, Q11 « les deux », Q5 reportée ; coordinateur : Q3, Q4, Q6 ; Q8 corrigée). Q13 à Q20 (interface, R9 § 5) tranchées par le chef le 3 déc. : propositions suivies, sauf Q20 « à étudier » (fiche d'étude à prévoir). **Ouvertes** : Q12 (coordinateur, `n_unplaced`) ; Q21 à Q23 (chef : part placée, priorité, ordre des leviers) ; Q24 (coordinateur puis chef : inégalité triangulaire des trajets) ; Q25 (coordinateur : garder le meilleur partiel). **Numéros** : la mission R10 réservait « Q13 et suivantes » ; le chef a donné Q13 à Q20 aux questions d'interface, donc R10 commence à **Q21** (à dire au coordinateur).
 
 ## État laissé
 
-- MOT-14 recherche : les sept travaux du brief et les quatre points de la suite sont faits. Rien n'a été mesuré par le chercheur : chaque proposition attend son expérience (protocoles dans R1, R4, R5, R6). CX-17 a réfuté la prédiction 2 de R6 § 4 ; hypothèses H-a à H-f à éprouver. `PLAN-LNS.md` attend sa présentation au chef. R7 à R9 : propositions, rien de validé ; le découpage en systèmes (R8) est un choix d'architecture qui revient au chef.
+- MOT-14 recherche : les sept travaux du brief et les quatre points de la suite sont faits. Rien n'a été mesuré par le chercheur : chaque proposition attend son expérience (protocoles dans R1, R4, R5, R6). CX-17 a réfuté la prédiction 2 de R6 § 4 ; hypothèses H-a à H-f à éprouver. R10 fini (propositions et preuves, rien de mesuré) ; R11 pas commencée. `PLAN-LNS.md` attend sa présentation au chef. R7 à R9 : propositions, rien de validé ; le découpage en systèmes (R8) est un choix d'architecture qui revient au chef.
 
 ## Reste à faire, dans l'ordre
 
 0. Lire la boîte `boites/claude-2/` : toute nouvelle suite du coordinateur passe avant le reste. Une objection de relecture se traite comme Q8.
-1. **R10** (mission `2026-12-03-2220-mission-R7-impossibilite.md`, renumérotée par celle de R11) : `R10-existence-impossibilite.md`, six travaux dans l'ordre (catalogue des théorèmes, 24 cas non vus, seuil minimal, planning partiel, améliorations, épreuves), un commit et une ligne d'`ETAT.md` chacun ; questions à partir de **Q21** ; aucune valeur de seuil.
-1 bis. **R11** (mission `2026-12-03-2313-mission-R11-apprentissage.md`) : `R11-apprentissage.md`, N1 à N4, signaux, épreuves ; après R10.
+1. **R11** (mission `2026-12-03-2313-mission-R11-apprentissage.md`) : `R11-apprentissage.md` (au besoin une seconde fiche pour N4), six travaux dans l'ordre (N1, signaux, N2, N3, N4, épreuves), un commit et une ligne d'`ETAT.md` chacun ; questions à partir de **Q26** ; De Coster et al. [18] à lire.
+1 bis. Reporter les réponses du chef et du coordinateur à Q21 à Q25 dans R10, R10b et `QUESTIONS.md` dès qu'elles arrivent.
 1 ter. Q20 « à étudier » : fiche d'étude sur la commande en langage naturel, quand le chef ou le coordinateur la place dans l'ordre.
 2. Si le chef dépose les PDF (JSTOR 3010580, Qu et al. 2009, ITC-2007 piste 1, Kiefer 2017) dans `boites/claude-2/` : refaire R7 § 3 sur texte.
 3. Si le chef le demande : revérifier ligne à ligne les colonnes Timefold et noyau du modèle (§ 3, § 4).
@@ -69,7 +70,8 @@ dans le dossier ..\travaux-planner\mot-14-recherche.
 Lis AGENTS.md, le brief ..\boites\claude-2\BRIEF-MOT-14-recherche.md, docs/recherche/ETAT.md,
 docs/recherche/QUESTIONS.md et cette fiche (docs/sessions/2026-12-03-etude-mot-14-recherche.md).
 Fait : voir le tableau « Fait » et ETAT.md.
-Reste : la première ligne de « Reste à faire ».
+Reste : la première ligne de « Reste à faire » (lire d'abord la boîte ..oites\claude-2\ ;
+R10 est fini, R11 commence ; questions à partir de Q26).
 Règles : n'écrire que docs/recherche/, docs/MODELE_MATHEMATIQUE.md et la fiche de session ;
 chaque affirmation sourcée ou étiquetée ; fiches de 100 lignes au plus ; aucun calcul lourd ;
 commits locaux sans ligne de co-auteur ; jamais de git push.
