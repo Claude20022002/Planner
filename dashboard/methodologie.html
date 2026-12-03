@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Méthodologie · Banc d’essai du solveur · Planner</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="methodologie.css">
+</head>
+<body>
+  <div class="bandeau-fictif" role="status">Données fictives · protocole BROUILLON, non figé · page générée, aucun appel réseau</div>
+
+  <header class="entete">
+    <div>
+      <h1>Méthodologie</h1>
+      <p class="sous-titre">Comment lire les graphiques · gap, P95, PAR10 · limites de l’étude</p>
+    </div>
+    <div class="entete-actions">
+      <a class="btn" href="index.html">Tableau de bord</a>
+      <a class="btn" href="deplacement.html">Maquette déplacement</a>
+      <button type="button" class="btn" id="btn-theme" aria-pressed="false">Sombre</button>
+    </div>
+  </header>
+
+  <main class="page page-methodologie">
+    <section class="bloc-meta" aria-labelledby="titre-limites">
+      <h2 id="titre-limites">Limites de l’étude</h2>
+      <p>Instances synthétiques ; semaine type, pas de semestre ; conflits par groupe et non par élève ; une seule machine, portable ; le verdict vaut pour le service, pas pour toute la chaîne<br>(Planner revérifie chaque séance au déploiement) ; pas de contraintes déclarées dans la comparaison aux oracles.</p>
+    </section>
+
+    <section class="bloc-meta" aria-labelledby="titre-proto">
+      <h2 id="titre-proto">Protocole (résumé embarqué)</h2>
+      <dl class="grille-dl"><dt>État du document</dt><dd>BROUILLON, non figé</dd><dt>SHA gel (résumé)</dt><dd>—</dd><dt>Gelé le</dt><dd>—</dd><dt>n_runs (protocole résumé)</dt><dd>36</dd><dt>ε (gap)</dt><dd>1e-9</dd></dl>
+    </section>
+
+    <section class="bloc-meta" aria-labelledby="titre-env">
+      <h2 id="titre-env">Environnement mesuré</h2>
+      <dl class="grille-dl"><dt>CPU</dt><dd>Synthetic CPU (fake)</dd><dt>Cœurs</dt><dd>8</dd><dt>RAM (Go)</dt><dd>32</dd><dt>OS</dt><dd>Windows 10 (synthetic)</dd><dt>Python</dt><dd>3.13.0</dd><dt>Solveur (banc)</dt><dd>planner-synth-0</dd><dt>git</dt><dd>9865522a5d2a</dd><dt>image</dt><dd>sha256:synthetic000</dd></dl>
+    </section>
+
+    <section class="bloc-meta" aria-labelledby="titre-def">
+      <h2 id="titre-def">Définitions (gap, P95, PAR10…)</h2>
+      <dl class="grille-dl"><dt>P50 / P95</dt><dd>Quantiles par interpolation linéaire.</dd><dt>Gap</dt><dd>|S − B| / max(|S|, ε) × 100 ; null sans borne.</dd><dt>Porte</dt><dd>NON FIABLE prime sur la note dès qu’il y a des runs invalides.</dd></dl>
+      <p class="aide">Les formules détaillées sont dans le protocole et le contrat § 4 et § 6. Une valeur absente s’affiche « — ».</p>
+    </section>
+
+    <section class="bloc-meta" aria-labelledby="titre-vues">
+      <h2 id="titre-vues">Lire chaque vue du tableau de bord</h2>
+      <div class="grille-vues">
+    <article class="carte-vue" id="vue-temps">
+      <h3>Temps vs taille</h3>
+      <p><strong>Ce qu’on voit.</strong> Chaque point est une exécution : abscisse = taille n, ordonnée = t_total (échelles log). Les courbes sont les ajustements t = a·n^b du résumé.</p>
+      <p><strong>Comment le lire.</strong> Comparer les pentes entre solveurs. Un exposant b proche de 1 reste linéaire ; au-delà de 2, la croissance est suspecte (hypothèse H1).</p>
+      <p class="avertissement"><strong>Ne pas conclure.</strong> Un point bas ne prouve pas qu’une version est meilleure : filtrez scénario, tension et profil. Un t_total proche de la limite de temps peut être un plancher imposé, pas le vrai coût.</p>
+    </article>
+
+    <article class="carte-vue" id="vue-anytime">
+      <h3>Qualité vs temps</h3>
+      <p><strong>Ce qu’on voit.</strong> Pour une cellule, la trajectoire du gap (et du taux faisable) aux temps 1, 2, 5, 10, 30, 60 s.</p>
+      <p><strong>Comment le lire.</strong> La descente du gap montre la qualité obtenue tôt. Comparez à budget de temps égal.</p>
+      <p class="avertissement"><strong>Ne pas conclure.</strong> Un gap nul sans borne informative ne prouve pas l’optimalité. Une courbe basée sur des données synthétiques n’est qu’une maquette.</p>
+    </article>
+
+    <article class="carte-vue" id="vue-gap">
+      <h3>Évolution du gap</h3>
+      <p><strong>Ce qu’on voit.</strong> Distribution ou agrégats du gap unifié (médiane, P95) selon les filtres.</p>
+      <p><strong>Comment le lire.</strong> Le gap se lit avec la mention « borne faible » du protocole : hors H3 et hors note qualité.</p>
+      <p class="avertissement"><strong>Ne pas conclure.</strong> Ne jamais conclure qu’un gap absent (—) vaut zéro. Ne pas moyenner des gaps de statuts différents.</p>
+    </article>
+
+    <article class="carte-vue" id="vue-memoire">
+      <h3>Mémoire</h3>
+      <p><strong>Ce qu’on voit.</strong> Pic RSS (Mo) par exécution, face à la taille ou au solveur.</p>
+      <p><strong>Comment le lire.</strong> Repérer les profiles qui explosent en mémoire avant le temps.</p>
+      <p class="avertissement"><strong>Ne pas conclure.</strong> La mémoire du conteneur Planner (profil vps) n’est pas comparable telle quelle à un oracle hors conteneur.</p>
+    </article>
+
+    <article class="carte-vue" id="vue-comparaison">
+      <h3>Comparaison</h3>
+      <p><strong>Ce qu’on voit.</strong> Profils de performance (Dolan–Moré) : part des instances résolues dans un facteur τ du meilleur temps.</p>
+      <p><strong>Comment le lire.</strong> Plus la courbe monte tôt, plus le solveur est souvent proche du meilleur.</p>
+      <p class="avertissement"><strong>Ne pas conclure.</strong> Le profil ignore la qualité de la solution : un solveur rapide mais mauvais en gap peut paraître excellent.</p>
+    </article>
+
+    <article class="carte-vue" id="vue-reussite">
+      <h3>Taux de réussite</h3>
+      <p><strong>Ce qu’on voit.</strong> Part d’exécutions aboutissant à une solution vérifiée faisable (avec IC).</p>
+      <p><strong>Comment le lire.</strong> Croiser avec les statuts invalid et la porte NON FIABLE.</p>
+      <p class="avertissement"><strong>Ne pas conclure.</strong> Un taux élevé avec des runs INVALIDE annule la confiance : la porte prime sur la note.</p>
+    </article></div>
+    </section>
+
+    
+      <section class="bloc-meta" aria-labelledby="sec-proto-0">
+        <h2 id="sec-proto-0">1. Question et versions mesurées</h2>
+        <p>Évaluer le solveur de Planner en rapidité, précision, complexité, stabilité et qualité de décision. Deux versions, mêmes instances, mêmes réglages :<br>`planner` (`main`, `dd5401c8`) et `planner-fix` (`fix/mot-14-score-stable`, `17f16d79`). **À décider par le chef avant le gel** : laquelle porte la note<br>(proposition : `planner-fix`, l'écart étant publié).</p>
+      </section>
+
+      <section class="bloc-meta" aria-labelledby="sec-proto-1">
+        <h2 id="sec-proto-1">2. Hypothèses falsifiables</h2>
+        <pre class="tableau-md">| N° | Énoncé | Réfutée si |
+|---|---|---|
+| H1 | `t_total ≈ a·n^b` avec b ≤ 2, n = leçons × créneaux × salles | l'IC à 95 % de b est entièrement au-dessus de 2 |
+| H1 bis | le temps jusqu'à la première solution faisable suit la même loi | idem, sur `t_first` (`t_total` est en partie imposé par les règles d'arrêt, constat M1) |
+| H2 | zéro violation dure ni leçon non placée sur toute réponse **annoncée faisable** | une seule exécution `invalid` |
+| H3 | gap unifié ≤ 3 % (médiane) à la limite de temps, S1 à S5 | médiane &gt; 3 % sur un scénario où la borne est **informative** (§ 5) |
+| H4 | une instance infaisable est déclarée infaisable, jamais faisable, en moins de 30 s | une déclarée faisable, ou aucune preuve rendue |
+| H5 | une réoptimisation coûte ≤ 20 % d'une résolution à froid et change ≤ 10 % des affectations non touchées | médiane au-dessus de l'un des deux seuils |
+| H6 | sous permutation des données : CV du temps &lt; 10 %, dispersion (IQR / médiane) de l'objectif &lt; 1 % | l'une des deux dépassée sur plus d'un quart des instances |</pre>
+      </section>
+
+      <section class="bloc-meta" aria-labelledby="sec-proto-2">
+        <h2 id="sec-proto-2">3. Instances</h2>
+        <p>Scénarios S1 à S6 et tensions du contrat. **Calibration** : graines 1 à 99, jamais dans le verdict. **Verdict** : graines 1 000 à 1 009 (dix par cellule).<br>Un campus partout, plus deux campus sur S2 et S3 (constat C1). Profil `core` pour toute comparaison ; `full` pour `planner*` et CP-SAT, en annexe.</p>
+      </section>
+
+      <section class="bloc-meta" aria-labelledby="sec-proto-3">
+        <h2 id="sec-proto-3">4. Machine et réglages</h2>
+        <ul><li>Machine du chef, une mesure à la fois, aucun agent actif, charge relevée avant chaque campagne. **Une campagne ne démarre pas si la charge dépasse 10 %** pendant 60 s.</li><li>Solveur de Planner : conteneur neuf par calcul, profil `vps` (1,5 CPU, 640 Mio, sans échange), un calcul d'échauffement écarté, un fil (le service n'en a qu'un).</li><li>Oracles : 1 fil (comparaison équitable) et 8 fils (borne). Ils tournent hors conteneur : leur temps n'est comparé à celui de Planner qu'à titre indicatif.</li><li>Limites : S1 30 s, S2 45 s, S3 à S6 60 s. Temps imposé de l'extérieur. Le temps de lecture de la trajectoire (200 ms) borne la précision de `t_first` et `t_best`.</li></ul>
+      </section>
+
+      <section class="bloc-meta" aria-labelledby="sec-proto-4">
+        <h2 id="sec-proto-4">5. Bornes</h2>
+        <p>B = la plus grande borne inférieure valide obtenue pour l'instance et le profil, toutes exécutions confondues, plus une **longue résolution CP-SAT** (600 s, 8 fils) sur S1 à S3.<br>Une borne est dite **informative** si le meilleur objectif connu et elle sont à moins de 25 % l'un de l'autre. Sinon le gap est publié avec la mention « borne faible » et<br>n'entre ni dans H3 ni dans la note de qualité : il est remplacé par l'écart au meilleur objectif connu (`S / S_best − 1`), présenté comme tel.</p>
+      </section>
+
+      <section class="bloc-meta" aria-labelledby="sec-proto-5">
+        <h2 id="sec-proto-5">6. Campagnes</h2>
+        <pre class="tableau-md">| N° | Plan | Exécutions (Planner) |
+|---|---|---|
+| E1 | micro-instances à optimum énuméré, 20 cas, deux versions | 40 |
+| E2 | S1 à S6 × 3 tensions × 10 graines, deux versions ; oracles 1 fil jusqu'à S4 | 360 + 240 |
+| E3 | un facteur à la fois autour de S3, puis hypercube latin de 40 points, `planner-fix` | 100 |
+| E4 | trajectoires d'E2 ; points à 1, 2, 5, 10, 30, 60 s ; intégrale primale | 0 de plus |
+| E5 | 4 variantes infaisables × 2 tailles × 5 graines, cas limites, entrées malformées, deux versions | 110 |
+| E6 | 30 répétitions et 20 permutations sur S1-tight, S2-medium, S3-medium, `planner-fix` | 150 |
+| E7 | 4 perturbations × S2, S3 × 5 graines, à froid et à chaud | 80 |
+| E8 | relations métamorphiques sur S1 et S2, 10 graines (ajout et relâche de contrainte, poids × λ, renommage, permutation) | 120 |</pre>
+<p>La durée est estimée par `python -m bench.runner &lt;campagne&gt; --estimate` et annoncée au chef avant chaque lancement.</p>
+<p>**E8, lecture.** Les relations portent sur l'**optimum**. Le solveur étant heuristique, une relation violée par ses valeurs n'est une faute que si elle dépasse la dispersion<br>mesurée en E6 ; les relations sont aussi vérifiées exactement sur l'oracle, aux tailles où il prouve l'optimum.</p>
+      </section>
+
+      <section class="bloc-meta" aria-labelledby="sec-proto-6">
+        <h2 id="sec-proto-6">7. Agrégation</h2>
+        <p>Formules du contrat, § 4 et § 6. Comparaisons : Wilcoxon apparié sur les mêmes instances, delta de Cliff, correction de Holm ; profils de Dolan et Moré. Aucun gap n'est moyenné<br>entre statuts différents ; aucun échec n'est écarté.</p>
+      </section>
+
+      <section class="bloc-meta" aria-labelledby="sec-proto-7">
+        <h2 id="sec-proto-7">8. Note sur 100</h2>
+        <p>**Porte** : une exécution annoncée faisable et INVALIDE met son scénario à 0 et le verdict à « NON FIABLE ».</p>
+<pre class="tableau-md">| Critère | Poids | Formule |
+|---|---|---|
+| Temps | 20 | par scénario S1 à S5 : `max(0, 1 − max(0, P95 / cible − 1) / 4)`, moyenne ; cibles 1, 3, 10, 30, 60 s |
+| Qualité | 25 | par exécution : gap ≤ 1 % : 100, ≤ 3 % : 80, ≤ 5 % : 60, ≤ 10 % : 30, au-delà : 0 ; sans solution : 0 ; moyenne sur S1 à S5 (borne informative, sinon § 5) |
+| Contraintes | 20 | part des réponses annoncées faisables sans violation × part des infaisables **prouvées** (E5) |
+| Scalabilité | 15 | 10 × (rang du plus grand scénario tenant sa cible) / 6 + 5 × `max(0, min(1, 3 − b))` |
+| Robustesse | 10 | moyenne de : part d'E5 sans plantage ni 500, part d'E6 dans les seuils de H6 |
+| Réoptimisation | 10 | moyenne de : `max(0, 1 − rapport chaud/froid)`, `max(0, 1 − part d'affectations changées / 0,5)` |</pre>
+<p>Chaque note porte son IC et son nombre d'exécutions.</p>
+<p>**Avertissement écrit d'avance.** M1 (plancher de temps) et M2 (aucune preuve) rendent deux notes basses **par conception** : le rapport montrera, à côté de la note, ce que chacune devient si<br>le défaut est corrigé (temps : `t_best` au lieu de `t_total` ; contraintes : sans le facteur infaisable).</p>
+      </section>
+
+      <section class="bloc-meta" aria-labelledby="sec-proto-8">
+        <h2 id="sec-proto-8">9. Journal des modifications</h2>
+        <ul><li>3 déc. : brouillon. En attente du pilote (graines 1 à 3) et de la réponse du chef sur la version notée et les créneaux de machine libre.</li></ul>
+      </section>
+  </main>
+
+  <script type="module">
+    function themeActuel() {
+      const attr = document.documentElement.getAttribute('data-theme');
+      if (attr === 'sombre' || attr === 'clair') return attr;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair';
+    }
+    function sync() {
+      const sombre = themeActuel() === 'sombre';
+      const btn = document.getElementById('btn-theme');
+      btn.textContent = sombre ? 'Clair' : 'Sombre';
+      btn.setAttribute('aria-pressed', sombre ? 'true' : 'false');
+    }
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      const sombre = themeActuel() === 'sombre';
+      document.documentElement.setAttribute('data-theme', sombre ? 'clair' : 'sombre');
+      sync();
+    });
+    sync();
+  </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+/**
+ * Mise en forme de la page méthodologie (CU-02).
+ */
+.page-methodologie {
+  grid-template-columns: 1fr;
+  max-width: min(52rem, 100%);
+}
+.page-methodologie .grille-dl {
+  display: grid;
+  grid-template-columns: minmax(7rem, 12rem) minmax(0, 1fr);
+  gap: 0.35rem var(--espace-2);
+  margin: 0;
+}
+.page-methodologie .grille-dl dt { font-weight: 700; color: var(--texte-second); }
+.page-methodologie .grille-dl dd { margin: 0; overflow-wrap: anywhere; }
+.page-methodologie .aide { font-size: var(--texte-petit); color: var(--texte-second); }
+.grille-vues { display: grid; gap: var(--espace-2); }
+.carte-vue {
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon-commande);
+  padding: var(--espace-2);
+  display: grid;
+  gap: 0.5rem;
+}
+.carte-vue h3 { margin: 0; font-size: 1.125rem; }
+.carte-vue p { margin: 0; font-size: var(--texte-petit); }
+.carte-vue .avertissement {
+  border-left: 3px solid var(--statut-reporte);
+  padding-left: var(--espace-1);
+}
+.tableau-md {
+  overflow-x: auto;
+  font-size: 0.75rem;
+  background: var(--fond);
+  padding: var(--espace-1);
+  border-radius: var(--rayon-commande);
+  border: 1px solid var(--bord);
+  white-space: pre;
+}
+.page-methodologie .entete-actions a.btn { text-decoration: none; }
