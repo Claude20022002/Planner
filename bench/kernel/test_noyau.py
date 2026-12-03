@@ -96,7 +96,7 @@ def test_300_affectations(dossier):
                 couverts.update((niveau, c) for c, n in report[niveau].items() if n)
             declares = Report(DECLARED_CODES, DECLARED_CODES, DECLARED_CODES)
             evaluate(Facts(*parse(instance, solution), solution["assignments"]), declares)
-            attendus.append([report["preferred_max"], *_compteurs(report), declares.soft_declared_cost])
+            attendus.append([report["preferred_max"], *_compteurs(report), declares.soft_declared_cost, 0])
     scores = [list(map(int, ligne.split()[2:])) for ligne in _java(chemin, "--audit", trace).splitlines()]
     assert scores == attendus
     assert set(CODES) <= {c for _, c in couverts}

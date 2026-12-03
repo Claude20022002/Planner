@@ -40,6 +40,7 @@ public final class Noyau {
         if (new Construction(execution).construire()) {
             execution.conserver();
             if (!faisabilite && etat.d.lecons.length > 0) new Recuit(execution, strategie).ameliorer();
+            new Marge(execution).retirerEvitables();
         }
         imprimer(execution, preparation);
     }

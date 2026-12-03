@@ -3,6 +3,7 @@
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 
+from bench.margin import bounds
 from bench.verifier.inputs import WEIGHTS, parse
 
 ABSENT = -1
@@ -133,7 +134,7 @@ def exporter(instance, destination, profile="core", warm_start=None):
                   ic.get(c["suivantId"], ABSENT), c["finAvecSuivant"] or c["fin"])
         ligne("SALLES")
         for s in salles.values():
-            ligne(s["capacite"], types.get(s["type"], ABSENT), campus[s["campusId"]],
+            ligne(s["capacite"], *bounds(s), types.get(s["type"], ABSENT), campus[s["campusId"]],
                   len(s["equipements"]), *(equipements[e] for e in s["equipements"]))
         ligne("TRAJETS")
         for a in campus:

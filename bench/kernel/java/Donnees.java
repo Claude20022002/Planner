@@ -5,7 +5,13 @@ import java.util.Arrays;
 import java.util.BitSet;
 
 final class Donnees {
-    record Salle(int capacite, int type, int campus, BitSet equipements) {}
+    /** {@code limite} : effectif admis, marge comprise ; a et b : fins des deux premiers tiers de la marge (contrat, § 3.6). */
+    record Salle(int capacite, int limite, int a, int b, int type, int campus, BitSet equipements) {
+        long surplus(int effectif) {
+            int e = effectif - capacite;
+            return e <= 0 || effectif > limite ? 0 : 2L * Math.min(e, a) + 6L * Math.max(0, Math.min(e, b) - a) + 18L * Math.max(0, e - b);
+        }
+    }
 
     static final class Lecon {
         final int enseignement, regime, longueur, effectif, typeSalle, fixeC, fixeS, departC, departS;
@@ -13,6 +19,8 @@ final class Donnees {
         final int[] ressources, ordreCm;
         final BitSet equipements, salles;
         final int[] choixC, choixS;
+        /** Les premières valeurs de choixS n'excèdent pas la capacité nominale. */
+        final int suffisantes;
         final int[][] voeux;
         final int meilleurSouhait;
         final byte[] defautsSalle;
@@ -67,10 +75,15 @@ final class Donnees {
                     }
                 }
                 defautsSalle[s] = (byte)defauts;
-                if (defauts == 0 && effectif <= salle.capacite && (!fixe || fixeS == s)) salles.set(s);
+                if (defauts == 0 && effectif <= salle.limite && (!fixe || fixeS == s)) salles.set(s);
             }
-            int[] rooms = salles.stream().toArray();
-            if (distance && (!fixe || fixeS == -1)) {
+            // Salles suffisantes d'abord : la construction n'entame la marge qu'à défaut
+            int[] grandes = salles.stream().filter(s -> d.salles[s].capacite >= effectif).toArray();
+            int[] rooms = java.util.stream.IntStream.concat(Arrays.stream(grandes),
+                    salles.stream().filter(s -> d.salles[s].capacite < effectif)).toArray();
+            int sansSalle = distance && (!fixe || fixeS == -1) ? 1 : 0;
+            suffisantes = grandes.length + sansSalle;
+            if (sansSalle == 1) {
                 choixS = new int[rooms.length + 1];
                 choixS[0] = -1;
                 System.arraycopy(rooms, 0, choixS, 1, rooms.length);
@@ -124,7 +137,8 @@ final class Donnees {
         source.section("SALLES");
         salles = new Salle[n[2]];
         for (int s = 0; s < salles.length; s++) {
-            salles[s] = new Salle(source.entier(), source.entier(), source.entier(), bits(source.liste()));
+            salles[s] = new Salle(source.entier(), source.entier(), source.entier(), source.entier(),
+                    source.entier(), source.entier(), bits(source.liste()));
         }
         source.section("TRAJETS");
         trajets = new int[campus][];

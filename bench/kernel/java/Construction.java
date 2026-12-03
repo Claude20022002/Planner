@@ -122,15 +122,21 @@ final class Construction {
         return choisi;
     }
 
+    /** Dans une salle suffisante d'abord ; la marge de capacité seulement si aucune n'est libre. */
     private boolean placerDirect(int l) {
         Donnees.Lecon lecon = d.lecons[l];
+        return placerDirect(l, lecon, 0, lecon.suffisantes) || placerDirect(l, lecon, lecon.suffisantes, lecon.choixS.length);
+    }
+
+    private boolean placerDirect(int l, Donnees.Lecon lecon, int premier, int fin) {
+        if (premier >= fin) return false;
         int[] cs = lecon.choixC, ss = lecon.choixS;
-        int debutC = hasard.nextInt(cs.length), debutS = hasard.nextInt(ss.length);
+        int debutC = hasard.nextInt(cs.length), debutS = hasard.nextInt(fin - premier);
         for (int i = 0; i < cs.length; i++) {
             int c = cs[(i + debutC) % cs.length], p = 2 * c + lecon.longueur;
             if (!index.ressourcesLibres(l, p)) continue;
-            for (int j = 0; j < ss.length; j++) {
-                int s = ss[(j + debutS) % ss.length];
+            for (int j = 0; j < fin - premier; j++) {
+                int s = ss[premier + (j + debutS) % (fin - premier)];
                 if (index.salleLibre(s, p) && poserSiDurNul(l, c, s)) return true;
             }
         }
