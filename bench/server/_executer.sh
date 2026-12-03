@@ -14,8 +14,8 @@ choom -n 1000 -- taskset -c "$BENCH_CPUSET" nice -n 10 "$VENV/bin/python" -m ben
 kill "$gardien" 2>/dev/null || true
 if photo_voisins | diff -q "$ETAT/voisins-avant.txt" - >/dev/null; then voisins="autres services inchangés"; else voisins="ATTENTION : la liste des autres conteneurs a changé"; fi
 bilan="$("$VENV/bin/python" - "$campagne" <<'PY'
-import collections, json, pathlib, sys
-p = pathlib.Path("results/raw") / f"{sys.argv[1]}.jsonl"
+import collections, json, os, pathlib, sys
+p = pathlib.Path("results/raw") / f"{sys.argv[1]}.{os.environ['BENCH_HOST_ID']}.jsonl"
 r = [json.loads(x) for x in p.read_text(encoding="utf8").splitlines()] if p.exists() else []
 print(len(r), "calculs :", dict(collections.Counter(x["status"] for x in r)), "; invalides :", sum(x["invalid"] for x in r))
 PY

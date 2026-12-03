@@ -58,7 +58,10 @@ def main() -> int:
     parser.add_argument("--estimate", action="store_true")
     args = parser.parse_args()
     cells = CAMPAIGNS[args.campaign]()
-    path = RAW / f"{args.campaign}.jsonl"
+    # Un fichier par machine : les résultats du poste ne doivent pas faire sauter des calculs sur le serveur
+    host = os.environ.get("BENCH_HOST_ID", "poste-1")
+    name = args.campaign if host == "poste-1" else f"{args.campaign}.{host}"
+    path = RAW / f"{name}.jsonl"
     done = {json.loads(line)["run_id"] for line in path.read_text(encoding="utf8").splitlines()} if path.exists() else set()
     todo = [c for c in cells if c.key() not in done]
     worst = sum(c.time_limit + 14 for c in todo)
@@ -67,7 +70,7 @@ def main() -> int:
         return 0
     RAW.mkdir(parents=True, exist_ok=True)
     env = environment()
-    with (RAW / f"{args.campaign}.env.jsonl").open("a", encoding="utf8", newline="\n") as out:
+    with (RAW / f"{name}.env.jsonl").open("a", encoding="utf8", newline="\n") as out:
         out.write(json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), **env}, ensure_ascii=False) + "\n")
     print(f"charge de la machine au départ : {env['cpu_percent']} %", flush=True)
     for index, cell in enumerate(todo, 1):
