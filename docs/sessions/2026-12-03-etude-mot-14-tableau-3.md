@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Composer) |
 | Chantier | MOT · hors chantier (consigne coordinateur) |
 | Dossier de travail | `..\travaux-planner\mot-14-tableau` |
-| Dernier commit | (voir `git log -1` après commit) |
+| Dernier commit | `0a1a9a73` |
 
 ## Objectif de la session
 
