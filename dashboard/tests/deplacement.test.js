@@ -1,0 +1,114 @@
+/**
+ * Tests de la maquette CU-03 (évaluation des cases et propositions).
+ */
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, stat } from 'node:fs/promises';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  SEANCES_INITIALES,
+  clonerSeances,
+  evaluerCase,
+  proposerReparations,
+} from '../js/deplacement/donnees.js';
+
+const racine = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+describe('CU-03 évaluation des cases', () => {
+  it('case actuelle = neutre', () => {
+    const s = SEANCES_INITIALES[0];
+    const ev = evaluerCase(s, s.jour, s.creneau, SEANCES_INITIALES);
+    assert.equal(ev.couleur, 'neutre');
+  });
+
+  it('case libre = vert', () => {
+    const s = SEANCES_INITIALES.find((x) => x.id === 's1');
+    const ev = evaluerCase(s, 'mer', 'c08', SEANCES_INITIALES);
+    assert.equal(ev.couleur, 'vert');
+    assert.match(ev.regle, /Aucun conflit|fictives/i);
+  });
+
+  it('conflit enseignant = rouge', () => {
+    const s = SEANCES_INITIALES.find((x) => x.id === 's1'); // Ens. A lun c09
+    // s3 = Ens. A mar c09 — viser la case de s7? Better: drop s1 onto s3's slot
+    const ev = evaluerCase(s, 'mar', 'c09', SEANCES_INITIALES);
+    assert.equal(ev.couleur, 'rouge');
+    assert.match(ev.regle, /enseignant/i);
+  });
+
+  it('séances épinglées présentes', () => {
+    const pins = SEANCES_INITIALES.filter((s) => s.epinglee);
+    assert.ok(pins.length >= 2);
+    assert.ok(pins.every((s) => s.ens && s.titre));
+  });
+
+  it('propositions 1, 2 et 3 séances', () => {
+    const s = SEANCES_INITIALES.find((x) => x.id === 's1');
+    const ev = evaluerCase(s, 'mar', 'c09', SEANCES_INITIALES);
+    const props = proposerReparations(s, 'mar', 'c09', ev, SEANCES_INITIALES);
+    assert.equal(props.length, 3);
+    assert.deepEqual(props.map((p) => p.seancesDeplacees), [1, 2, 3]);
+    assert.ok(props.every((p) => /fictif/i.test(p.gain) && /fictif/i.test(p.cout)));
+  });
+
+  it('clonerSeances isole les mutations', () => {
+    const a = clonerSeances(SEANCES_INITIALES);
+    a[0].jour = 'ven';
+    assert.notEqual(SEANCES_INITIALES[0].jour, 'ven');
+  });
+});
+
+describe('CU-03 livrables statiques', () => {
+  it('page et modules sans http(s) hors SVG', async () => {
+    const fichiers = [
+      'deplacement.html',
+      'deplacement.js',
+      'deplacement.css',
+      'js/deplacement/donnees.js',
+      'js/deplacement/grille.js',
+      'js/deplacement/propositions.js',
+    ];
+    for (const f of fichiers) {
+      const texte = await readFile(join(racine, f), 'utf8');
+      const sansSvg = texte.replaceAll('http://www.w3.org/2000/svg', '');
+      assert.doesNotMatch(sansSvg, /https?:\/\//, f);
+    }
+  });
+
+  it('aucun nom réel dans les données', () => {
+    const texte = JSON.stringify(SEANCES_INITIALES);
+    assert.doesNotMatch(texte, /\b(Dupont|Martin|Fatima|Youssef|Hestim)\b/i);
+    assert.match(texte, /Ens\. [A-D]/u)
+  });
+
+  it('fichiers de la maquette sous 300 lignes', async () => {
+    const fichiers = [
+      'deplacement.js',
+      'deplacement.css',
+      'js/deplacement/donnees.js',
+      'js/deplacement/grille.js',
+      'js/deplacement/propositions.js',
+    ];
+    for (const f of fichiers) {
+      const texte = await readFile(join(racine, f), 'utf8');
+      const lignes = texte.split(/\r?\n/).length;
+      assert.ok(lignes <= 300, `${f} : ${lignes} lignes`);
+    }
+  });
+
+  it('poids total des assets sous le plafond EP-19 (200 Ko)', async () => {
+    const assets = [
+      'deplacement.html',
+      'deplacement.css',
+      'deplacement.js',
+      'style.css',
+      'js/deplacement/donnees.js',
+      'js/deplacement/grille.js',
+      'js/deplacement/propositions.js',
+    ];
+    let total = 0;
+    for (const f of assets) total += (await stat(join(racine, f))).size;
+    assert.ok(total < 204_800, `poids ${total} o`);
+  });
+});

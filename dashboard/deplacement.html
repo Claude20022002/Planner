@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maquette · Déplacement de séance · Planner</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="deplacement.css">
+</head>
+<body>
+  <div class="bandeau-fictif" role="status">
+    Données fictives · horaires et temps de calcul fictifs · aucun appel au noyau
+  </div>
+
+  <header class="entete">
+    <div>
+      <h1>Déplacement de séance</h1>
+      <p class="sous-titre">Maquette CU-03 · calendrier hebdomadaire (charte)</p>
+    </div>
+    <div class="entete-actions">
+      <a class="btn" href="index.html">Tableau de bord</a>
+      <button type="button" class="btn" id="btn-theme" aria-pressed="false">Sombre</button>
+    </div>
+  </header>
+
+  <main class="page page-deplacement">
+    <section class="outils-deplacement" aria-label="Commandes">
+      <p id="poids-page" class="poids-ep19" data-poids-ko="12.9"></p>
+      <div class="barre-actions">
+        <button type="button" class="btn-sec" id="btn-deplacer" disabled>Déplacer vers…</button>
+        <button type="button" class="btn-sec" id="btn-annuler" disabled>Annuler</button>
+      </div>
+      <p id="phrase-regle" class="phrase-regle" role="status" aria-live="polite"></p>
+      <p class="aide">
+        Glisser une séance non épinglée, ou la sélectionner puis « Déplacer vers… » (clavier).
+        Vert = libre, orange = souple, rouge = dure. Les temps affichés sont fictifs.
+      </p>
+    </section>
+
+    <div class="corps-deplacement">
+      <section class="vue grille-wrap" aria-labelledby="titre-grille">
+        <h2 id="titre-grille">Semaine fictive</h2>
+        <div id="grille"></div>
+      </section>
+
+      <aside id="panneau-propositions" class="panneau-propositions" hidden aria-live="polite"></aside>
+    </div>
+  </main>
+
+  <div id="dialogue-deplacer" class="dialogue" hidden role="dialog" aria-modal="true" aria-labelledby="dialogue-titre">
+    <div class="dialogue-carte">
+      <h2 id="dialogue-titre" class="dialogue-titre">Déplacer vers…</h2>
+      <div id="liste-cibles"></div>
+      <button type="button" class="btn-sec" id="btn-fermer-dialogue">Fermer</button>
+    </div>
+  </div>
+
+  <script type="module" src="deplacement.js"></script>
+</body>
+</html>

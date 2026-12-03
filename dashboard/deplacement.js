@@ -1,0 +1,207 @@
+/**
+ * Maquette CU-03 : glisser une séance sur un calendrier hebdomadaire fictif.
+ */
+import {
+  SEANCES_INITIALES,
+  clonerSeances,
+  evaluerCase,
+  proposerReparations,
+} from './js/deplacement/donnees.js';
+import {
+  rendreGrille,
+  rendreListeCibles,
+  peindreCases,
+  effacerPeinture,
+} from './js/deplacement/grille.js';
+import { rendrePropositions } from './js/deplacement/propositions.js';
+
+const etat = {
+  seances: clonerSeances(SEANCES_INITIALES),
+  historique: [],
+  selectionId: null,
+  enGlisse: null,
+  panneau: null,
+  dialogueOuvert: false,
+};
+
+const elGrille = () => document.getElementById('grille');
+const elRegle = () => document.getElementById('phrase-regle');
+const elProp = () => document.getElementById('panneau-propositions');
+const elDial = () => document.getElementById('dialogue-deplacer');
+const elCibles = () => document.getElementById('liste-cibles');
+
+function seanceSel() {
+  return etat.seances.find((s) => s.id === etat.selectionId) || null;
+}
+
+function pousserHistorique() {
+  etat.historique.push(clonerSeances(etat.seances));
+}
+
+function afficherRegle(texte) {
+  elRegle().textContent = texte
+    || 'Survolez une case pendant le glissement pour lire la règle.';
+}
+
+function cbs() {
+  return {
+    onSelect: (id) => {
+      etat.selectionId = id;
+      const s = etat.seances.find((x) => x.id === id);
+      document.getElementById('btn-deplacer').disabled = !s || s.epinglee;
+      rafraichir();
+    },
+    onDragStart: (id) => {
+      const s = etat.seances.find((x) => x.id === id);
+      if (!s || s.epinglee) return;
+      etat.selectionId = id;
+      etat.enGlisse = id;
+      document.getElementById('btn-deplacer').disabled = false;
+      afficherRegle('Glissement en cours (données fictives)…');
+      peindreCases(elGrille(), s, etat.seances, evaluerCase);
+    },
+    onDragEnd: () => {
+      if (!etat.enGlisse) return;
+      etat.enGlisse = null;
+      effacerPeinture(elGrille());
+      rafraichir();
+    },
+    onSurvol: (_jour, _creneau, regle) => {
+      afficherRegle(regle);
+    },
+    onDrop: (jour, creneau) => deposer(jour, creneau),
+  };
+}
+
+function rafraichir() {
+  rendreGrille(elGrille(), {
+    seances: etat.seances,
+    selectionId: etat.selectionId,
+  }, cbs());
+
+  document.getElementById('btn-annuler').disabled = etat.historique.length === 0;
+
+  if (etat.panneau) {
+    rendrePropositions(elProp(), {
+      visible: true,
+      regle: etat.panneau.regle,
+      propositions: etat.panneau.propositions,
+      onAppliquer: appliquerProposition,
+      onFermer: () => {
+        etat.panneau = null;
+        rafraichir();
+      },
+    });
+  } else {
+    rendrePropositions(elProp(), { visible: false });
+  }
+}
+
+function deposer(jour, creneau) {
+  const id = etat.enGlisse || etat.selectionId;
+  const s = etat.seances.find((x) => x.id === id);
+  if (!s || s.epinglee) return;
+  const evaluation = evaluerCase(s, jour, creneau, etat.seances);
+  etat.enGlisse = null;
+  effacerPeinture(elGrille());
+  afficherRegle(evaluation.regle);
+
+  if (evaluation.couleur === 'vert') {
+    pousserHistorique();
+    s.jour = jour;
+    s.creneau = creneau;
+    etat.panneau = null;
+    rafraichir();
+    return;
+  }
+
+  etat.panneau = {
+    regle: evaluation.regle,
+    propositions: proposerReparations(s, jour, creneau, evaluation, etat.seances),
+  };
+  rafraichir();
+}
+
+function appliquerProposition(p) {
+  if (!p.applicable || !p.mouvements?.length) return;
+  pousserHistorique();
+  for (const m of p.mouvements) {
+    const s = etat.seances.find((x) => x.id === m.id);
+    if (s && !s.epinglee) {
+      s.jour = m.jour;
+      s.creneau = m.creneau;
+    }
+  }
+  etat.panneau = null;
+  afficherRegle(`Proposition appliquée · ${p.titre} (${p.gain}, ${p.cout}).`);
+  rafraichir();
+}
+
+function annuler() {
+  if (!etat.historique.length) return;
+  etat.seances = etat.historique.pop();
+  etat.panneau = null;
+  etat.enGlisse = null;
+  afficherRegle('Dernier déplacement annulé.');
+  rafraichir();
+}
+
+function ouvrirDeplacerVers() {
+  const s = seanceSel();
+  if (!s || s.epinglee) return;
+  etat.dialogueOuvert = true;
+  const dial = elDial();
+  dial.hidden = false;
+  dial.querySelector('.dialogue-titre').textContent =
+    `Déplacer « ${s.titre} » vers…`;
+  rendreListeCibles(elCibles(), s, etat.seances, evaluerCase, (jour, creneau) => {
+    fermerDialogue();
+    etat.selectionId = s.id;
+    deposer(jour, creneau);
+  });
+  elCibles().querySelector('button')?.focus();
+}
+
+function fermerDialogue() {
+  etat.dialogueOuvert = false;
+  elDial().hidden = true;
+  elCibles().replaceChildren();
+}
+
+function basculerTheme() {
+  const html = document.documentElement;
+  const actuel = html.getAttribute('data-theme');
+  const sombre = actuel === 'sombre'
+    || (!actuel && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  html.setAttribute('data-theme', sombre ? 'clair' : 'sombre');
+  document.getElementById('btn-theme').textContent = sombre ? 'Sombre' : 'Clair';
+}
+
+function afficherPoids() {
+  const el = document.getElementById('poids-page');
+  const ko = Number(el.dataset.poidsKo || '0');
+  el.textContent = ko
+    ? `Poids affiché (EP-19) · ${ko} Ko transférés estimés — fichiers de la maquette (mesure locale).`
+    : 'Poids affiché (EP-19) · lancez outils/mesurer-poids-deplacement.mjs';
+}
+
+function init() {
+  document.getElementById('btn-theme').addEventListener('click', basculerTheme);
+  document.getElementById('btn-annuler').addEventListener('click', annuler);
+  document.getElementById('btn-deplacer').addEventListener('click', ouvrirDeplacerVers);
+  document.getElementById('btn-fermer-dialogue').addEventListener('click', fermerDialogue);
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (etat.dialogueOuvert) fermerDialogue();
+    else if (etat.enGlisse) {
+      etat.enGlisse = null;
+      effacerPeinture(elGrille());
+      rafraichir();
+    }
+  });
+  afficherPoids();
+  afficherRegle('');
+  rafraichir();
+}
+
+init();
