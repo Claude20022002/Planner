@@ -15,6 +15,7 @@ Travaux du brief, dans l'ordre : R3, R2, R4, R6, R1, R5, relecture du modèle. P
 
 | Étape | Commit | Livraison |
 |---|---|---|
+| R11 : apprentissage | `6d0ad420`, `f178a84b`, `b7acd975`, `732c6d07`, `0cc613da`, `bdd297d0` | `R11-apprentissage.md` : prémisse du temps de calcul fausse sous sa forme (1,23 s), gains réfutables ; N1 (ce qui change d'une année à l'autre, correspondance par clé, départ réparé ; noyau : départ accepté mais refusé si un identifiant est inconnu, perdu au redémarrage, sans distance) ; signaux G1 à G5 sans auteur, deux niveaux ; N2 (cône des poids, identifiabilité, tri défaut / habitude / contrainte non déclarée, Q7 intouchable) ; N3 (prix encadré par témoin et borne de R4, démontré, règle de silence). `R11b-similarite-epreuves.md` : N4 (10 écoles, $k=3$ : un profil type par type d'école), six questions juridiques ; six épreuves écrites avant. Chan, Mahmood, Zhu [41] lu en entier ; De Coster [18] refusé (403). Q26 à Q32 |
 | R10 : existence, impossibilité, partiel | `ed682f40`, `7e3394d0`, `9798b556`, `22b46c39`, `7472420c` | `R10-existence-impossibilite.md` : catalogue des théorèmes (Schrijver 2017 lu en entier), décider « faisable » NP-complet (démontré), valeurs intermédiaires ; conditions C (cliques) et T (trajets) démontrées sans fausse alerte, CX-11 vus ; ajouts monotones sauf deux pièges (suivant remplacé, champ de marge posé), encadrement $[L,U]$ ; épreuves écrites avant. `R10b-partiel-ameliorations.md` : état `partiel`, h12 et `EN_MEME_TEMPS` non héréditaires, borne par déficits, noyau qui perd son meilleur partiel (lignes), leviers et règle d'honnêteté ; Q21 à Q25 |
 | Suite 5 : CX-17 mesurée | `0cb50ca4` | R6 § 4 : prédiction 2 réfutée (1 date : 59,8 à 84,1 % des coups/s sans calendrier), modèle non ajusté ; six hypothèses réfutables sur le coût à 1 date, lues dans le code mesuré (`698c7a7f`) |
 | Décisions R9 | `f828d290` | 8 questions posées au chef (outil de questions) : Q13 à Q19 suivies, Q20 (langage naturel) « à étudier » ; reportées dans R9 § 3 et § 5, `QUESTIONS.md`, `ETAT.md` |
@@ -39,17 +40,17 @@ R2 : les quatre profils sont valides contre le schéma, et dix profils fautifs s
 
 ## Questions
 
-Voir [docs/recherche/QUESTIONS.md](../recherche/QUESTIONS.md). Q1 à Q11 tranchées (chef : Q1, Q2, Q7, Q9, Q10 suivies, Q11 « les deux », Q5 reportée ; coordinateur : Q3, Q4, Q6 ; Q8 corrigée). Q13 à Q20 (interface, R9 § 5) tranchées par le chef le 3 déc. : propositions suivies, sauf Q20 « à étudier » (fiche d'étude à prévoir). Q21 à Q23 tranchées par le chef (3 déc.) : propositions suivies, Q23 avec un signalement des indisponibilités et un compromis. **Ouvertes** : Q12 (coordinateur, `n_unplaced`) ; Q24 (coordinateur puis chef : inégalité triangulaire des trajets) ; Q25 (coordinateur : garder le meilleur partiel). **Numéros** : la mission R10 réservait « Q13 et suivantes » ; le chef a donné Q13 à Q20 aux questions d'interface, donc R10 commence à **Q21** (à dire au coordinateur).
+Voir [docs/recherche/QUESTIONS.md](../recherche/QUESTIONS.md). Q1 à Q11 tranchées (chef : Q1, Q2, Q7, Q9, Q10 suivies, Q11 « les deux », Q5 reportée ; coordinateur : Q3, Q4, Q6 ; Q8 corrigée). Q13 à Q20 (interface, R9 § 5) tranchées par le chef le 3 déc. : propositions suivies, sauf Q20 « à étudier » (fiche d'étude à prévoir). Q21 à Q23 tranchées par le chef (3 déc.) : propositions suivies, Q23 avec un signalement des indisponibilités et un compromis. **Ouvertes** : Q12 (coordinateur, `n_unplaced`) ; Q24 (coordinateur puis chef : inégalité triangulaire des trajets) ; Q25 (coordinateur : garder le meilleur partiel) ; Q26 à Q32 (R11 : groupes d'une année à l'autre, départ ou stabilité, durée des signaux, poids proposé ou appliqué, caractéristiques qui sortent, lieu des profils communs, questions juridiques). **Numéros** : la mission R10 réservait « Q13 et suivantes » ; le chef a donné Q13 à Q20 aux questions d'interface, donc R10 commence à **Q21** (à dire au coordinateur).
 
 ## État laissé
 
-- MOT-14 recherche : les sept travaux du brief et les quatre points de la suite sont faits. Rien n'a été mesuré par le chercheur : chaque proposition attend son expérience (protocoles dans R1, R4, R5, R6). CX-17 a réfuté la prédiction 2 de R6 § 4 ; hypothèses H-a à H-f à éprouver. R10 fini (propositions et preuves, rien de mesuré) ; R11 pas commencée. `PLAN-LNS.md` attend sa présentation au chef. R7 à R9 : propositions, rien de validé ; le découpage en systèmes (R8) est un choix d'architecture qui revient au chef.
+- MOT-14 recherche : les sept travaux du brief et les quatre points de la suite sont faits. Rien n'a été mesuré par le chercheur : chaque proposition attend son expérience (protocoles dans R1, R4, R5, R6). CX-17 a réfuté la prédiction 2 de R6 § 4 ; hypothèses H-a à H-f à éprouver. R10 fini (propositions et preuves, rien de mesuré) ; R11 fini (propositions et une preuve, rien de mesuré) ; N4 attend l'avis juridique (Q32). `PLAN-LNS.md` attend sa présentation au chef. R7 à R9 : propositions, rien de validé ; le découpage en systèmes (R8) est un choix d'architecture qui revient au chef.
 
 ## Reste à faire, dans l'ordre
 
 0. Lire la boîte `boites/claude-2/` : toute nouvelle suite du coordinateur passe avant le reste. Une objection de relecture se traite comme Q8.
-1. **R11** (mission `2026-12-03-2313-mission-R11-apprentissage.md`) : `R11-apprentissage.md` (au besoin une seconde fiche pour N4), six travaux dans l'ordre (N1, signaux, N2, N3, N4, épreuves), un commit et une ligne d'`ETAT.md` chacun ; questions à partir de **Q26** ; De Coster et al. [18] à lire.
-1 bis. Reporter les réponses du coordinateur à Q24 et Q25 ; faire confirmer la lecture du « compromis » de Q23 (R10b § 5) dans R10, R10b et `QUESTIONS.md` dès qu'elles arrivent.
+1. Si le chef dépose le PDF de De Coster et al. [18] dans `boites/claude-2/` : le lire et confronter R11b § 5.2 ; vérifier aussi Gower et le raisonnement par cas (cités de mémoire). Prochaine question : **Q33**.
+1 bis. Reporter les réponses à Q24 à Q32 (R10, R10b, R11, R11b) ; faire confirmer la lecture du « compromis » de Q23 (R10b § 5) dans R10, R10b et `QUESTIONS.md` dès qu'elles arrivent.
 1 ter. Q20 « à étudier » : fiche d'étude sur la commande en langage naturel, quand le chef ou le coordinateur la place dans l'ordre.
 2. Si le chef dépose les PDF (JSTOR 3010580, Qu et al. 2009, ITC-2007 piste 1, Kiefer 2017) dans `boites/claude-2/` : refaire R7 § 3 sur texte.
 3. Si le chef le demande : revérifier ligne à ligne les colonnes Timefold et noyau du modèle (§ 3, § 4).
@@ -71,7 +72,7 @@ Lis AGENTS.md, le brief ..\boites\claude-2\BRIEF-MOT-14-recherche.md, docs/reche
 docs/recherche/QUESTIONS.md et cette fiche (docs/sessions/2026-12-03-etude-mot-14-recherche.md).
 Fait : voir le tableau « Fait » et ETAT.md.
 Reste : la première ligne de « Reste à faire » (lire d'abord la boîte ..\boites\claude-2\ ;
-R10 est fini, R11 commence ; questions à partir de Q26).
+R10 et R11 sont finis ; questions à partir de Q33).
 Règles : n'écrire que docs/recherche/, docs/MODELE_MATHEMATIQUE.md et la fiche de session ;
 chaque affirmation sourcée ou étiquetée ; fiches de 100 lignes au plus ; aucun calcul lourd ;
 commits locaux sans ligne de co-auteur ; jamais de git push.
