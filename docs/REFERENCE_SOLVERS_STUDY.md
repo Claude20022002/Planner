@@ -47,6 +47,18 @@ n'apportent rien. Bruit (complété à 208 calculs, `starts-design-noise.serveur
 (c) une exécution est invalide ; ou (d) sa médiane de C / meilleur dépasse 1,05. Rapporté à part, sans être un critère : noyau contre noyau puis Timefold.
 Ce n'est **pas un verdict** : développement, protocole non gelé, 94 % des paramètres du supérieur privé supposés, objectif C du banc.
 
+**Résultat sur `confirm`, lu le 3 décembre à 13 h 50, campagne finie** (340 calculs, 0 invalide, 0 erreur, voisins inchangés, archive à empreinte vérifiée ; `results/raw/starts.serveur-1.jsonl`, dont les 208 premières lignes sont identiques à celles déjà commitées). **Aucun des quatre critères d'échec n'est atteint** :
+
+| Critère | Constat sur 33 instances |
+|---|---|
+| (a) une instance non résolue par le noyau et résolue par un autre | aucune ; le noyau résout 33 / 33, Timefold seul 10, CP-SAT puis Timefold 19 |
+| (b) moins bon que Timefold seul | aucune : mieux 33 fois sur 33 (échecs comptés, Wilcoxon p = 1,7 × 10⁻⁷) |
+| (c) une exécution invalide | aucune |
+| (d) médiane de C / meilleur > 1,05 | 1,00 ; pire 1,01 |
+
+À part, sans être un critère : contre noyau 3 s puis Timefold, mieux 32 fois, moins bien 1 fois (médiane de ce bras 1,10). Premier planning valide du noyau : 1,23 s au plus. Supérieur privé : 27 / 27, contre 6 / 27 pour Timefold seul.
+Cinq lignes de `confirm` avaient été vues par accident à 10 h 34 dans un journal ; la règle et ses critères étaient commités à 10 h 20. **Ce n'est toujours pas un verdict** : protocole non gelé, instances simulées, 94 % de paramètres supposés.
+
 ### 1 quater. Campagne `improve` (CX-10 et marge) : critères écrits le 3 décembre, **avant** la mesure
 
 Serveur, machine libre, après la fin de `starts` et la mise à jour du dépôt du serveur. Un fil, noyau seul, profil `core`, `bench/runner/improve.py` (408 calculs, 314 min environ). Graines déjà vues : **développement**, rien n'est un verdict.
