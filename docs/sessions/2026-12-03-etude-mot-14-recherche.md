@@ -70,7 +70,7 @@ dans le dossier ..\travaux-planner\mot-14-recherche.
 Lis AGENTS.md, le brief ..\boites\claude-2\BRIEF-MOT-14-recherche.md, docs/recherche/ETAT.md,
 docs/recherche/QUESTIONS.md et cette fiche (docs/sessions/2026-12-03-etude-mot-14-recherche.md).
 Fait : voir le tableau « Fait » et ETAT.md.
-Reste : la première ligne de « Reste à faire » (lire d'abord la boîte ..oites\claude-2\ ;
+Reste : la première ligne de « Reste à faire » (lire d'abord la boîte ..\boites\claude-2\ ;
 R10 est fini, R11 commence ; questions à partir de Q26).
 Règles : n'écrire que docs/recherche/, docs/MODELE_MATHEMATIQUE.md et la fiche de session ;
 chaque affirmation sourcée ou étiquetée ; fiches de 100 lignes au plus ; aucun calcul lourd ;
