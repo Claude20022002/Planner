@@ -3,6 +3,7 @@
 from heapq import heappop, heappush
 from itertools import chain, pairwise
 
+from .capacity import capacity_limit
 from .facts import chronological
 
 
@@ -61,7 +62,11 @@ def h03_group_clash(facts, report):
 
 def h04_capacity(facts, report):
     for p in facts.placements.values():
-        if p.room is not None and (excess := p.lesson["effectif"] - p.room["capacite"]) > 0:
+        if p.room is None:
+            continue
+        _, limit = capacity_limit(p.room)
+        excess = p.lesson["effectif"] - limit
+        if excess > 0:
             report.add("h04_capacity", 1 + excess // 10, [p.id])
 
 

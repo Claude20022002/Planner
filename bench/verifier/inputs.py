@@ -83,6 +83,13 @@ def validate_room(room):
         if room[field] is not None and not identifier(room[field]):
             raise InputError(f"Valeur de salle invalide dans {field}.")
     list_of(room, "equipements", identifier)
+    tolerance = room.get("tolerance", {})
+    if not isinstance(tolerance, dict) or tolerance.keys() - {"relative_pct", "places"} or not all(
+        natural(value) for value in tolerance.values()
+    ) or tolerance.get("relative_pct", 0) > 100:
+        raise InputError("Tolérance de salle invalide.")
+    if room.get("hard_cap") is not None and not natural(room["hard_cap"]):
+        raise InputError("Plafond de capacité invalide.")
 
 
 def validate_lesson(lesson):
@@ -186,4 +193,11 @@ def parse(instance, solution):
             assignment[key] is None or integer(assignment[key]) for key in ("slot_id", "room_id")
         ):
             raise InputError("Affectation invalide.")
+    if "overcapacity" in solution:
+        for row in records(solution, "overcapacity"):
+            if (not isinstance(row["lesson_id"], str)
+                    or not all(integer(row[key]) for key in ("slot_id", "room_id"))
+                    or not natural(row["excess"]) or row["excess"] == 0
+                    or not natural(row["excess_pct"])):
+                raise InputError("Relevé de dépassement invalide.")
     return problem, slots, rooms, lessons

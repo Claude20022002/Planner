@@ -3,6 +3,7 @@
 from random import Random
 
 from .instance import assemble
+from .margins import apply_margin
 from .planting import Planting, add_noise, resources
 from .private_higher_ed import generer_prive
 from .specs import GenerationError, latin_hypercube, normalize
@@ -34,8 +35,10 @@ def generate(spec, *, seed=None):
     add_noise(problem, assignments, planting.teacher_uses, config, rng)
     rng.shuffle(problem["lecons"])
     rng.shuffle(problem["voeux"])
-    if config["variant"]:
-        proof = make_infeasible(problem, config["variant"])
+    variant = config["variant"]
+    apply_margin(problem, assignments, config.get("margin"), variant)
+    if variant and variant != "margin_only":
+        proof = make_infeasible(problem, variant)
         return assemble(problem, config, expected="infeasible", proof=proof)
     return assemble(problem, config, assignments, expected="feasible")
 
