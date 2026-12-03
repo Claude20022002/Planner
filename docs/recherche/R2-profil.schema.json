@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "planner/mot-14/profil.v1",
+  "title": "Profil d'établissement θ (annexe de R2, proposition non validée)",
+  "description": "Entrée du compilateur Compiler(I, θ). Les relations requiert / exclut codées ici par if/then sont celles de R2-proprietes.md § 1 ; les autres se vérifient dans le compilateur.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "nom", "version", "base", "modules", "regles"],
+  "properties": {
+    "schema": {"const": "profil.v1"},
+    "nom": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "base": {"enum": ["superieur_prive", "lycee", "formation_pro"]},
+    "herite_de": {"type": "string", "description": "Profil type complété par celui-ci (fusion par identifiant de règle, champ par champ)."},
+    "modules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "calendrier": {
+          "type": "object", "additionalProperties": false, "required": ["actif", "source"],
+          "properties": {
+            "actif": {"type": "boolean"},
+            "cmParRang": {"type": "boolean"},
+            "cycle_semaines": {"type": "integer", "minimum": 1, "maximum": 62, "description": "2 = semaines A/B ; absent = dates réelles."},
+            "source": {"$ref": "#/$defs/source"}, "ref": {"type": "string"}
+          }
+        },
+        "marge": {
+          "type": "object", "additionalProperties": false, "required": ["actif", "source"],
+          "properties": {
+            "actif": {"type": "boolean"},
+            "par_type_de_salle": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object", "additionalProperties": false, "required": ["relative_pct"],
+                "properties": {
+                  "relative_pct": {"type": "integer", "minimum": 0, "maximum": 100},
+                  "places": {"type": ["integer", "null"], "minimum": 0},
+                  "hard_cap": {"type": ["integer", "null"], "minimum": 0}
+                }
+              }
+            },
+            "pentes": {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 3, "maxItems": 3},
+            "source": {"$ref": "#/$defs/source"}, "ref": {"type": "string"}
+          }
+        },
+        "declarees": {
+          "type": "object", "additionalProperties": false, "required": ["actif", "source"],
+          "properties": {"actif": {"type": "boolean"}, "source": {"$ref": "#/$defs/source"}, "ref": {"type": "string"}}
+        },
+        "stabilite": {
+          "type": "object", "additionalProperties": false, "required": ["actif", "source"],
+          "properties": {
+            "actif": {"type": "boolean"},
+            "lambda": {"type": "number", "minimum": 0},
+            "omega": {
+              "type": "object", "additionalProperties": false, "required": ["salle", "heure", "jour"],
+              "properties": {"salle": {"type": "number", "minimum": 0}, "heure": {"type": "number", "minimum": 0}, "jour": {"type": "number", "minimum": 0}}
+            },
+            "reference": {"enum": ["publie", "dernier_valide"]},
+            "source": {"$ref": "#/$defs/source"}, "ref": {"type": "string"}
+          }
+        },
+        "horaires": {
+          "type": "object", "additionalProperties": false, "required": ["pas_minutes", "source"],
+          "properties": {"pas_minutes": {"enum": [5, 15, 30, 60]}, "source": {"$ref": "#/$defs/source"}, "ref": {"type": "string"}}
+        }
+      }
+    },
+    "regles": {
+      "type": "object",
+      "propertyNames": {"pattern": "^(c0[12]|h(0[1-9]|1[0-2])|s(0[1-9]|10)|m01|M([1-9]|1[01])|[A-Z]{3}\\.[A-Z]+\\.[A-Z_]+)$"},
+      "additionalProperties": {"$ref": "#/$defs/regle"}
+    },
+    "calcul": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "moteur": {"enum": ["noyau", "timefold", "minizinc"]},
+        "budget_s": {"type": "number", "exclusiveMinimum": 0},
+        "graine": {"type": "integer", "minimum": 0}
+      }
+    }
+  },
+  "$defs": {
+    "source": {"enum": ["decision", "hypothese"], "description": "decision : validée par le chef (date dans ref). hypothese : provisoire, à confirmer (question du questionnaire ou du chef dans ref)."},
+    "regle": {
+      "type": "object", "additionalProperties": false,
+      "required": ["niveau", "source"],
+      "properties": {
+        "niveau": {"enum": ["dur", "moyen", "souple", "coupe"]},
+        "poids": {"type": "integer", "minimum": 1, "maximum": 1000, "description": "Seulement au niveau souple. Jamais 0 : une règle à poids nul s'écrit « coupe » (forme canonique, R2-proprietes.md § 2)."},
+        "parametres": {"type": "object"},
+        "cat": {"type": "string", "description": "Identifiant du catalogue (docs/conception/moteur-planification/catalogue)."},
+        "source": {"$ref": "#/$defs/source"},
+        "ref": {"type": "string"}
+      },
+      "if": {"properties": {"niveau": {"const": "souple"}}},
+      "then": {"required": ["poids"]},
+      "else": {"not": {"required": ["poids"]}}
+    }
+  },
+  "allOf": [
+    {
+      "description": "requiert : marge active ⇒ h04 dur (la limite est une règle dure).",
+      "if": {"properties": {"modules": {"properties": {"marge": {"properties": {"actif": {"const": true}}, "required": ["actif"]}}, "required": ["marge"]}}, "required": ["modules"]},
+      "then": {"properties": {"regles": {"properties": {"h04": {"properties": {"niveau": {"const": "dur"}}}}, "required": ["h04"]}}}
+    },
+    {
+      "description": "requiert : m01 actif ⇒ calendrier actif (le volume se compte en semaines).",
+      "if": {"properties": {"regles": {"properties": {"m01": {"properties": {"niveau": {"enum": ["dur", "moyen", "souple"]}}, "required": ["niveau"]}}, "required": ["m01"]}}, "required": ["regles"]},
+      "then": {"properties": {"modules": {"properties": {"calendrier": {"properties": {"actif": {"const": true}}}}, "required": ["calendrier"]}}}
+    },
+    {
+      "description": "exclut (contrat v1.3, § 3.7) : calendrier actif ⟂ contraintes déclarées actives.",
+      "if": {"properties": {"modules": {"properties": {"calendrier": {"properties": {"actif": {"const": true}}, "required": ["actif"]}}, "required": ["calendrier"]}}, "required": ["modules"]},
+      "then": {"properties": {"modules": {"properties": {"declarees": {"properties": {"actif": {"const": false}}}}}}}
+    }
+  ]
+}

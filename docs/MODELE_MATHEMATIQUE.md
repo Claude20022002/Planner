@@ -204,16 +204,21 @@ Question de fond liée au calendrier : dans une semaine type **répétée**, « 
 Sources et choix : `docs/recherche/R2-modeles-adaptatifs.md`. Fiches des règles : `MODELE_FICHES.md`.
 
 Un **gabarit** est $g=(\text{id},\ \text{portée},\ \text{paramètres},\ \text{niveau},\ \text{poids},\ \text{décompte})$ : la portée est un filtre d'entités (séances, feuilles, enseignants, salles), le décompte une fonction $n_g(x)\in\mathbb N$ vérifiée par le vérificateur.
-Un **profil** $\theta$ donne, pour chaque gabarit, $\mathrm{niv}_\theta(g)\in\{\text{dur},\text{moyen},\text{souple},\text{coupé}\}$, ses paramètres et son poids $w_\theta(g)\ge 0$.
+Un **profil** $\theta$ donne, pour chaque gabarit, $\mathrm{niv}_\theta(g)\in\{\text{dur},\text{moyen},\text{souple},\text{coupé}\}$, ses paramètres et son poids $w_\theta(g)\in\{1,\dots,1000\}$ au niveau souple (un poids nul s'écrit « coupé » : forme canonique, `R2-proprietes.md` § 2). Le vœu préféré (s06) est une récompense : son terme est $P-n_{06}\ge 0$.
+Schéma du profil : `docs/recherche/R2-profil.schema.json` ; profils : `docs/recherche/profils/`.
 
 $$\mathrm{Compiler}(I,\theta)=M(I,\theta):\quad \operatorname{lex\,min}\Big(\sum_{g\,\text{dur}} n_g(x),\ \sum_{g\,\text{moyen}} n_g(x),\ \sum_{g\,\text{souple}} w_\theta(g)\,n_g(x)+c_\theta\Big)\quad\text{s.c. } x_\ell\in D_\theta(\ell)$$
 
 où $D_\theta(\ell)$ filtre les gabarits durs **unaires** (type, capacité, régime, indisponibilité) et $c_\theta$ est la constante qui rend le coût positif. **Composition** : un ensemble de relations $\text{requiert}(g,g')$, $\text{exclut}(g,g')$, $\text{borne}(g,\text{paramètre},[a,b])$ ; $\mathrm{Compiler}$ n'est défini que si elles tiennent, sinon il rend la liste des violations (en phrases).
 
-Propriétés à tester, pour chaque moteur : (P1) $M(I,\theta_0)$ égale le modèle actuel au bit près ; (P2) abaisser le niveau d'une règle, ou couper une règle, n'augmente pas l'optimum du niveau supérieur ; (P3) $\mathrm{Compiler}$ est **totale ou refuse** : aucune règle active n'est ignorée ;
-(P4) le vérificateur, paramétré par le même $\theta$, est d'accord. (P2 exige que la règle coupée n'entre pas dans un filtre de domaine plus large qu'elle : vérifié par construction, à démontrer gabarit par gabarit.)
+Propriétés, pour chaque moteur (preuves et contre-exemples : `docs/recherche/R2-proprietes.md`) :
 
-Profils types : `superieur_prive` (modules calendrier, marge, déclarées, vacataires), `lycee` (semaines A/B, barrettes, élèves), `formation_pro` (journées longues, cohortes, postes). Seul le premier est **en cours de définition** ; les autres restent « hypothèse provisoire » jusqu'aux réponses.
+- (P1) $M_e(I,\theta_0)$ égale le modèle du **contrat**, terme à terme, par construction. Il n'existe pas un seul « modèle actuel » : Timefold et le noyau s'écartent du contrat de façons différentes (§ 7). Filtrer une règle dure unaire ou la compter en dur donne le même optimum **si l'instance est faisable** (lemme F), pas sinon.
+- (P2) **Théorème** : abaisser le niveau d'une règle, baisser son poids ou la couper laisse inchangés les niveaux au-dessus du sien et n'augmente pas l'optimum de son niveau. Hypothèses : profils valides ; terme $\ge 0$ sur $D_\theta$ ; $D_\theta(\ell)$ = intersection des filtres durs unaires, **sans repli** si elle est vide ; aucun autre paramètre changé. Faux avec un repli comme celui de `T domain/Lecon.java:141-144`, et faux pour les **modules** qui relâchent (marge, calendrier), qui ne sont pas des règles.
+- (P3) $\mathrm{Compiler}$ est **totale ou refuse**, par construction, si la table (moteur, gabarit, niveau) → {tient, refuse} n'a pas de branche par défaut. Contre-exemples dans le code : Timefold ignore les champs inconnus (M5) et ne compile pas c01 (C2).
+- (P4) Le vérificateur, paramétré par le même $\theta$, est d'accord sur $D_\theta$. Cela se teste ; ça ne se démontre pas. Par linéarité (lemme L), il suffit que chaque gabarit soit d'accord.
+
+Profils types : `superieur_prive` (calendrier, marge, stabilité ; *décision* pour le calendrier et la marge, *hypothèse* pour le reste), `lycee` (semaines A/B, alignement, élèves) et `formation_pro` (dates, heures à la suite, choix de l'enseignant). Les deux derniers sont des hypothèses tirées du catalogue (`profils.md`), et tous les moteurs actuels les refusent (P3).
 
 ## 11. Réoptimisation après un geste (version de travail, **à valider par le chef**, aucun code)
 

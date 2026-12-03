@@ -33,8 +33,9 @@ Le catalogue (498 paramètres, 18 familles, dépendances `requiert`, `borne`, `e
 ```
 
 - **Gabarit** = (identifiant, portée `AppliesTo` par filtre, paramètres typés, niveau, poids, fonction de coût). Une règle du noyau et une règle déclarée ont la **même forme** ; le profil dit seulement le niveau.
-- **Composition** : `requiert` (marge → capacité), `exclut` (cmParRang vrai ⟂ contraintes déclarées tant que non écrites), `borne`. Vérifiée **avant** toute compilation ; un profil invalide est refusé avec une phrase (MOT-03).
-- **Invariants testables** : (i) θ par défaut = modèle actuel **au bit près** ; (ii) couper une règle n'augmente jamais l'optimum ; (iii) deux profils équivalents donnent le même hash de modèle ; (iv) chaque règle active apparaît dans le rapport ou est refusée, **jamais ignorée**.
+- **Composition** : `requiert` (marge → capacité), `exclut` (calendrier ⟂ contraintes déclarées en v1.3 : le contrat, § 3.7, exclut tout le calendrier, pas seulement `cmParRang`), `borne`. Vérifiée **avant** toute compilation ; un profil invalide est refusé avec une phrase (MOT-03).
+- **Invariants testables** : (i) θ par défaut = modèle actuel **au bit près** ; (ii) couper une règle n'augmente jamais l'optimum ; (iii) deux profils équivalents donnent le même hash de modèle ; (iv) chaque règle active apparaît dans le rapport ou est refusée, **jamais ignorée**. Repris dans [R2-proprietes.md](R2-proprietes.md), avec des corrections : (i) se mesure contre le contrat, pas contre « le » modèle actuel ; (ii) est démontré sous quatre hypothèses, dont l'absence de repli, et il est faux pour les modules qui relâchent (marge, calendrier) ; (iii) ne vaut que dans un sens.
+- **Formalisé** (3 déc., chercheur) : schéma [R2-profil.schema.json](R2-profil.schema.json) ; profils [profils/](profils/) (`theta0`, `superieur_prive`, `lycee`, `formation_pro`), avec une étiquette `decision` ou `hypothese` sur chaque valeur ; composition en sept pas ([R2-proprietes.md](R2-proprietes.md) § 1).
 - **Trois moteurs, un profil** : le compilateur vise le noyau (compteurs), le prototype MiniZinc (fichiers inclus) et Timefold (`ConstraintWeightOverrides`). Une règle qu'un moteur ne sait pas tenir est refusée par lui (règle du contrat, § 3.6 et § 3.7).
 
 ## 4. Poids : d'où viennent-ils ?
