@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | ouverte (remise à Codex dès que CX-20b est rendue) |
+| État | **suspendue** par Codex avant tout code, 3 déc., 23 h 50 (questions 2 et 3) ; 200 cas de concordance livrés |
 | Agent | Codex (VS Code) |
 | Modèle recommandé | le plus capable, effort élevé : migration et six contrôles de capacité dans le produit |
 | Attribuée le | 2026-12-03, par le coordinateur ; accord du chef : oui, le 2026-12-03 (« Marge d'abord ») |
@@ -20,7 +20,7 @@
 
 L'agent peut modifier :
 
-- `backend/services/planning/capaciteSalle.js` et son test (créés) ; `affectationRules.js`, `assistant.js`, `imprevus.js`, `probleme.js`, `rapport.js` du même dossier ; `controllers/emploiDuTempsController.js` (recherche de salle) ; `controllers/salleController.js` ; `models/Salle.js` ; `migrations/0100-*.js` ; les tests correspondants ; le catalogue des valeurs (clés `SAL.CAPACITE.*`, défaut 0) ;
+- `backend/services/planning/capaciteSalle.js` et son test (créés) ; `affectationRules.js`, `assistant.js` (salles proposées seulement ; `proposerCreneauxReservation`, réservations, reste strict), `imprevus.js` du même dossier ; `backend/services/generation/timefold/probleme.js`, `rapport.js` et `deploiement.js` (celui-ci pour relever dans les lignes existantes du rapport les dépassements des seules séances créées) et leurs tests ; `controllers/emploiDuTempsController.js` (recherche de salle) ; `controllers/salleController.js` ; `models/Salle.js` ; `migrations/0100-*.js` ; les tests correspondants ; le catalogue des valeurs (clés `SAL.CAPACITE.*`, défaut 0) ;
 - `docs/plan/modules/MOT-moteur.md` et sa fiche de session.
 
 L'agent ne touche pas :
@@ -38,7 +38,9 @@ L'agent ne touche pas :
 
 | N° | Question | Proposition | À qui |
 |---|---|---|---|
-| — | aucune connue ; toute nouvelle question remonte au chef par le coordinateur, avec une proposition | | |
+| 1 | Chemins et `deploiement.js` | corrigés dans le périmètre (coordinateur, 3 déc., 23 h 58) | close |
+| 2 | Quel lot met la marge sur le fil vers Timefold et adapte `comptages.js` (`:44`, capacité nominale) ? | bornes côté Node à l'étape 3, déploiement vérifié avec une réponse simulée ; transmission, comptages et essai de bout en bout à l'étape 4 | chef, **ouverte** |
+| 3 | Représentation des valeurs par type et de la confirmation de sécurité (MP-1 n'a pas de portée « type de salle ») | deux valeurs de portée établissement, indexées par type, défaut 0 ; marge **inactive** jusqu'à l'étape 5 (activation explicite) | chef, **ouverte** |
 
 ## Prompt à donner à l'agent
 
