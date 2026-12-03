@@ -9,6 +9,7 @@ from bench.verifier.facts import Facts
 from bench.verifier.inputs import WEIGHTS, parse
 from bench.verifier.soft import preferred_max
 
+from ..capacity import room_cost, room_terms
 from ..milp_model import ModelError, NoCandidate, eligible_rooms, profile_instance
 from ..records import canonical
 from .agenda import add_calendars
@@ -122,17 +123,11 @@ def choice_cost(flags, costs):
     return baseline + sum((cost - baseline) * flags[key] for key, cost in costs.items() if cost != baseline)
 
 
-def local_cost(decision, rooms, weights):
-    lesson = decision.lesson
-    cost = choice_cost(decision.y, {t.slot: t.cost for t in decision.times})
-    room_costs = {}
-    for room in rooms:
-        if room is None:
-            room_costs[None] = 0
-        else:
-            size = max(0, (room["capacite"] - lesson["effectif"] - 1) // 10)
-            room_costs[room["id"]] = weights["s07_remote_room"] * lesson["distanciel"] + weights["s08_room_size"] * size
-    return cost + choice_cost(decision.z, room_costs)
+def local_cost(decision, rooms, weights, terms):
+    time_costs = {time.slot: time.cost for time in decision.times}
+    room_costs = {room["id"] if room is not None else None: room_cost(decision.lesson, room, weights, terms)
+                  for room in rooms}
+    return choice_cost(decision.y, time_costs) + choice_cost(decision.z, room_costs)
 
 
 def symmetry(model, decisions):
@@ -188,9 +183,10 @@ def prepare(instance, profile):
     stride = max((slot["fin"] for slot in slots.values()), default=0) + 1
     room_codes = {rid: index for index, rid in enumerate(rooms, 1)}
     room_codes[None] = 0
+    terms = {rid: room_terms(room) for rid, room in rooms.items()}
     for key, lesson in lessons.items():
         times = list(eligible_times(facts, lesson, weights, stride))
-        choices = eligible_rooms(lesson, rooms.values())
+        choices = eligible_rooms(lesson, rooms.values(), terms)
         if lesson["epinglee"]:
             pinned = (lesson.get("salle") or {}).get("id")
             choices = [room for room in choices if (room["id"] if room is not None else None) == pinned]
@@ -200,7 +196,7 @@ def prepare(instance, profile):
         z, campuses, room_code = add_rooms(model, key, choices, room_codes)
         decision = Decision(lesson, times, y, z, start, end, duration, days, interval, campuses, room_code)
         decisions[key] = decision
-        costs.append(local_cost(decision, choices, weights))
+        costs.append(local_cost(decision, choices, weights, terms))
     groups = add_calendars(model, decisions, problem["parametres"])
     return Schedule(model, decisions, groups, costs, weights)
 

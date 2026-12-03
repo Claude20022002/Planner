@@ -62,6 +62,8 @@ def reconcile(record, result, instance, warm_start, timed_out):
         if claimed in ("optimal", "feasible"):
             record.update(status="error", invalid=True, error="L’affectation annoncée est infaisable.", bound=None)
         return None
+    if checked["overcapacity"]:
+        solution["overcapacity"] = checked["overcapacity"]
     objective = checked["objective"]
     record.update(status="feasible", objective=objective, solution_sha256=solution_digest(solution))
     if warm_start is not None:

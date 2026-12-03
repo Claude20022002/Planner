@@ -7,6 +7,7 @@ from bench.verifier.facts import Facts
 from bench.verifier.inputs import WEIGHTS, parse
 from bench.verifier.soft import preferred_max
 
+from .capacity import room_cost, room_terms
 from .model_rules import hard_constraints, soft_constraints
 
 
@@ -96,11 +97,11 @@ def profile_instance(instance, profile):
     return dict(instance, problem=dict(problem, poidsDesRegles=weights))
 
 
-def eligible_rooms(lesson, rooms):
+def eligible_rooms(lesson, rooms, terms):
     required = lesson["typeSalleRequis"]
     equipment = set(lesson["equipementsRequis"])
     result = [room for room in rooms if
-              (required is None or room["type"] == required) and room["capacite"] >= lesson["effectif"]
+              (required is None or room["type"] == required) and terms[room["id"]][0] >= lesson["effectif"]
               and equipment.issubset(room["equipements"])]
     if lesson["distanciel"]:
         result.append(None)
@@ -115,8 +116,11 @@ def pin_allows(lesson, slot, room_id):
 
 def add_candidates(matrix, facts, weights):
     by_lesson = defaultdict(list)
+    terms = {rid: room_terms(room) for rid, room in facts.rooms.items()}
     for key, lesson in facts.lessons.items():
-        rooms = eligible_rooms(lesson, facts.rooms.values())
+        rooms = eligible_rooms(lesson, facts.rooms.values(), terms)
+        room_costs = {room["id"] if room is not None else None: room_cost(lesson, room, weights, terms)
+                      for room in rooms}
         teachers = set(lesson["enseignants"])
         for slot in facts.slots.values():
             if lesson["regime"] is not None and slot["regime"] != lesson["regime"]:
@@ -138,11 +142,7 @@ def add_candidates(matrix, facts, weights):
                 room_id = room["id"] if room is not None else None
                 if not pin_allows(lesson, slot, room_id):
                     continue
-                cost = slot_cost
-                if room is not None:
-                    cost += weights["s07_remote_room"] * lesson["distanciel"]
-                    cost += weights["s08_room_size"] * max(0, (room["capacite"] - lesson["effectif"] - 1) // 10)
-                column = matrix.variable(cost=cost)
+                column = matrix.variable(cost=slot_cost + room_costs[room_id])
                 matrix.choices[column] = Choice(key, slot["id"], room_id,
                                                 room["campusId"] if room is not None else None,
                                                 slot["jour"], slot["debut"], end, slot["rang"], len(ids))
