@@ -15,6 +15,7 @@ Travaux du brief, dans l'ordre : R3, R2, R4, R6, R1, R5, relecture du modèle. U
 
 | Étape | Commit | Livraison |
 |---|---|---|
+| R5 | `7c34601d`, `3c335b93` | Une LNS retenue : 4 types de fenêtres guidées par le coût, taille adaptative de 8 à 64, reconstruction par le noyau (CP-SAT au banc seulement), 4 critères d'arrêt ; expérience, ablation, critère de décision. Seuils : hypothèses |
 | R1 | `0afa430e` | Lach et Lübbecke 2012 et Burke et al. 2010 lus en entier ; Hall par case insuffisant avec les séances doubles (contre-exemple), donc étape 1 = borne ; supernœuds définis pour nos séances ; protocole de mesure |
 | R6 | `f67b5224` | Segmentation par ressource démontrée exacte (théorème 5) ; segments globaux = raffinement, d'où un test de non-régression ; $K_u\le 2m_u-1$ ; coût par coup en fonction de $k_u$ ; vœux datés sans segments ; § 5.2 du modèle complété |
 | R4 | `59f3ef73` | Borne par feuille démontrée (théorème 1, lemmes 2 et 3, concavité en $\alpha$) ; assemblages A et B avec les blocs actuels ; six fautes qui la rendraient fausse ; expérience et mutants proposés |
@@ -31,12 +32,11 @@ Voir [docs/recherche/QUESTIONS.md](../recherche/QUESTIONS.md). Pour le chef : Q1
 
 ## État laissé
 
-- MOT-14 recherche : R3, R2, R4, R6 et R1 faits ; R5 et la relecture du modèle restent.
+- MOT-14 recherche : R3, R2, R4, R6, R1 et R5 faits ; la relecture du modèle reste.
 
 ## Reste à faire, dans l'ordre
 
-1. R5 : une LNS, ses fenêtres, son critère d'arrêt.
-2. Relecture de `MODELE_MATHEMATIQUE.md` de bout en bout.
+1. Relecture de `MODELE_MATHEMATIQUE.md` de bout en bout.
 
 ## Commandes pour le chef de projet
 
