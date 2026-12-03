@@ -1,0 +1,85 @@
+// Retrouve les leçons à expulser dans une affectation partielle sans conflit.
+import java.util.Arrays;
+
+final class Conflits {
+    private final Etat etat;
+    private final Donnees d;
+    private final long[][] places;
+    private final int[][] salles;
+    private final int[] marques;
+    private int marque;
+
+    Conflits(Etat etat) {
+        this.etat = etat;
+        d = etat.d;
+        int n = d.grille.positions.length;
+        places = new long[n][d.mots];
+        salles = new int[d.salles.length][n];
+        for (int[] ligne : salles) Arrays.fill(ligne, -1);
+        marques = new int[d.lecons.length];
+    }
+
+    void noter(int l) {
+        int p = etat.position[l], s = etat.salle[l];
+        places[p][l >>> 6] |= 1L << l;
+        if (s >= 0) salles[s][p] = l;
+    }
+
+    void effacer(int l) {
+        int p = etat.position[l], s = etat.salle[l];
+        places[p][l >>> 6] &= ~(1L << l);
+        if (s >= 0) salles[s][p] = -1;
+    }
+
+    boolean salleLibre(int s, int p) {
+        if (s < 0) return true;
+        for (int q : d.grille.chevauchements[p]) if (salles[s][q] >= 0) return false;
+        return true;
+    }
+
+    boolean ressourcesLibres(int l, int p) {
+        for (int u : d.lecons[l].ressources) if (etat.collisions(u, p) > 0) return false;
+        return true;
+    }
+
+    int ressources(int l, int p, int[] conflits) {
+        marque++;
+        int taille = 0;
+        for (int q : d.grille.chevauchements[p]) taille = ajouterPosition(l, q, conflits, taille);
+        return taille;
+    }
+
+    int jour(int l, int p, int s, int[] conflits) {
+        int taille = ressources(l, p, conflits);
+        int jour = d.grille.positions[p].jour();
+        for (int q = 0; q < places.length; q++) {
+            if (d.grille.positions[q].jour() == jour) taille = ajouterPosition(l, q, conflits, taille);
+        }
+        return salle(s, p, conflits, taille);
+    }
+
+    int salle(int s, int p, int[] conflits, int taille) {
+        if (s < 0) return taille;
+        for (int q : d.grille.chevauchements[p]) {
+            int l = salles[s][q];
+            if (l >= 0 && marques[l] != marque) conflits[taille++] = l;
+        }
+        return taille;
+    }
+
+    private int ajouterPosition(int l, int p, int[] conflits, int taille) {
+        int debut = l * d.mots;
+        for (int m = 0; m < d.mots; m++) {
+            long mot = places[p][m] & d.conflits[debut + m];
+            while (mot != 0) {
+                int autre = 64 * m + Long.numberOfTrailingZeros(mot);
+                if (marques[autre] != marque) {
+                    marques[autre] = marque;
+                    conflits[taille++] = autre;
+                }
+                mot &= mot - 1;
+            }
+        }
+        return taille;
+    }
+}
