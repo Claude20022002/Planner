@@ -143,6 +143,23 @@ plafond jamais franchi, y compris `hard_cap < capacite` ; arrondis (`⌊⌋`) ; 
 | Trajet entre sites | minutes | quelques minutes | minimum réel | retard toléré ; dur strict aujourd'hui (h12) |
 | Salles partagées entre établissements | heures réservées | débordement négocié | heures ouvertes | hors modèle aujourd'hui |
 
+### E. Heures des cours, dates de début et de fin, groupes décalés (exigence du chef, 3 déc.)
+
+« Chaque cours au supérieur possède un nombre d'heures, et un planning possède un début et une fin ; chaque groupe ne commence pas forcément à la même date » (message interrompu : la suite est **à préciser par le chef**).
+
+| Exigence | Aujourd'hui | Preuve |
+|---|---|---|
+| Nombre d'heures d'un cours | stocké (`CoursComposante.volume_heures`, `Enseignement.heures_prevues`) et tenu **au déploiement** : on pose semaine après semaine jusqu'au volume. **Le calcul l'ignore** : il place un nombre de séances par semaine saisi (1 à 6) | `models/CoursComposante.js:26`, `models/Enseignement.js:23`, `deploiement.js:102-112`, P:123 |
+| Début et fin du planning | ceux de la **période** (semestre), communs à tous ; la génération porte sur une période | `models/Periode.js:23-31`, `deploiement.js:32-35`, `:109` |
+| Début et fin d'un cours | en numéros de semaine, par **composante** (`semaine_debut`, `semaine_fin`), lus au déploiement seulement | `models/CoursComposante.js:57-58`, `deploiement.js:96-97` |
+| **Début et fin par groupe** | **non** : aucune date portée par le groupe, ni par le couple cours et groupe | recherche dans `models/` : rien |
+| Conflits selon les dates | **non** : la semaine type confond toutes les semaines ; un cours des semaines 1 à 6 et un des semaines 7 à 12 s'excluent à tort (F-1) | P (aucune date dans le problème envoyé) |
+
+**Modélisation proposée, sans code** (taille L, migration : décision du chef, plan de conception d'abord). Chaque séance porte un **ensemble de semaines actives**, déduit des dates du groupe et du cours ; deux
+séances ne sont en conflit que si leurs semaines se croisent. Le nombre de séances se **déduit** du volume : `séances = volume / durée`, réparties sur les semaines actives. Les semaines se regroupent en **segments**
+entre deux dates de changement (quelques-uns par semestre) : le noyau passe de « ressource × créneau » à « ressource × créneau × segment ». C'est la forme d'ITC-2019 (semaines en masque), où les données réelles de
+plusieurs universités sont décrites ainsi (inscription requise, **non lue**). Coût : nombre de segments × compteurs ; **non mesuré**. Effet sur les comptages : ils deviennent justes par segment, et non plus « dans la semaine type ».
+
 ### Sources
 
 Notices ou résumés lus, sauf mention ; aucun texte intégral lu pour les numéros 1, 2, 7 à 15 (14 : lu pour l'étude précédente).
