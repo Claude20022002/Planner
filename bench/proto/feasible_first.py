@@ -17,6 +17,10 @@ class Unsupported(ValueError):
     """Instance hors du périmètre du prototype."""
 
 
+class Infeasible(ValueError):
+    """Infaisabilité prouvée : le modèle des créneaux est une relaxation du problème."""
+
+
 class Data:
     """Index de l'instance : domaines filtrés (régime, suivant, indisponibilités), salles admissibles, ressources."""
 
@@ -96,7 +100,10 @@ def _times(data: Data, limit: float, threads: int, seed: int, forbidden: list, s
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = max(0.5, limit)
     solver.parameters.num_workers, solver.parameters.random_seed = threads, seed
-    if solver.solve(model) not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+    status = solver.solve(model)
+    if status == cp_model.INFEASIBLE and not forbidden:
+        raise Infeasible("aucune répartition des créneaux ne tient (relaxation sans les salles exactes)")
+    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         return None
     return {k: next(s for s in choices if solver.value(y[k, s])) for k, choices in data.domain.items()}
 
@@ -156,7 +163,10 @@ def start(instance: dict, limit: float, threads: int, seed: int, profile: str = 
     solution = None
     while perf_counter() - began < limit and rounds < 5:
         rounds += 1
-        times = _times(data, limit - (perf_counter() - began) - 1, threads, seed + rounds, forbidden, soft)
+        try:
+            times = _times(data, limit - (perf_counter() - began) - 1, threads, seed + rounds, forbidden, soft)
+        except Infeasible as proof:
+            return None, {"seconds": round(perf_counter() - began, 2), "prepare": round(built, 2), "rounds": rounds, "objective": None, "proof": str(proof)}
         if times is None:
             break
         rooms, conflict = _rooms(data, times, min(2, limit), threads, seed)

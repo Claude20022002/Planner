@@ -6,19 +6,28 @@ Stratégies : alone (construction de Timefold), witness (premier planning valide
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import sys
 from time import perf_counter
 
-from bench.adapters import timefold
+from bench.adapters import cpsat, timefold
 from bench.generator import generate
 from bench.proto.feasible_first import start
+from bench.public.cbctt import convert
 from bench.runner.cells import IMAGES
 
 THREADS = 2
+CBCTT = pathlib.Path("../instances-publiques/cbctt")
+STRATEGIES = os.environ.get("STRATEGIES", "alone,witness,witness_soft").split(",")
 
 
 def one(instance: dict, name: str, seed: int, strategy: str, budget: float) -> dict:
+    if strategy == "cpsat":
+        record, _ = cpsat.solve(instance, budget, THREADS, seed)
+        return {"spec": name, "seed": seed, "strategy": strategy, "witness_objective": None, "witness_seconds": 0, "status": record["status"],
+                "objective": record["objective"], "bound": record["bound"], "first": record["t_first"], "total": record["t_total"],
+                "invalid": record["invalid"], "hard": {}, "error": record["error"]}
     began, witness, first = perf_counter(), None, {}
     if strategy != "alone":
         witness, first = start(instance, budget / 3, THREADS, seed, soft=strategy == "witness_soft")
@@ -34,8 +43,8 @@ def main() -> int:
     target, budget = pathlib.Path(sys.argv[1]), float(sys.argv[2])
     for item in sys.argv[3:]:
         name, seed = item.split(":")
-        instance = generate(name, seed=int(seed))
-        for strategy in ("alone", "witness", "witness_soft"):
+        instance = convert(CBCTT / f"{name}.ctt") if name.startswith("comp") else generate(name, seed=int(seed))
+        for strategy in STRATEGIES:
             line = one(instance, name, int(seed), strategy, budget)
             with target.open("a", encoding="utf8", newline="\n") as out:
                 out.write(json.dumps(line, ensure_ascii=False) + "\n")

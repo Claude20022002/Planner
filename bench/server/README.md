@@ -11,11 +11,13 @@ cd depot && git fetch origin fix/mot-14-score-stable && git checkout etude/mot-1
 bench/server/preparer.sh
 ```
 
-Recevoir un message : importer `n8n-notification.json` dans n8n, y mettre un chemin secret et le compte de destination, activer, puis :
+Recevoir un message par Telegram : le propriétaire envoie d'abord un message à son bot, puis écrit deux lignes dans un fichier hors du dépôt.
 
 ```bash
-umask 077; nano ~/planner-bench/notify.env      # une ligne : NOTIFY_URL=https://…/webhook/<chemin secret>
+umask 077; nano ~/planner-bench/notify.env      # TELEGRAM_TOKEN=…  puis  TELEGRAM_CHAT_ID=…
 ```
+
+À la place, un webhook n8n (`n8n-notification.json`) : une ligne `NOTIFY_URL=https://…`.
 
 Lancer, suivre, arrêter :
 
