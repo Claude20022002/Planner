@@ -34,7 +34,7 @@
 
 1. **Retour instantané** : à 105 000 coups par seconde (`improve`, un fil), juger les 912 positions d'une séance prend environ 10 ms. C'est un *calcul*, pas une mesure.
 2. **La boule de deux sauts n'est pas locale** : elle couvre 48 à 97 % des séances (médiane).
-3. **Profondeur 1 exhaustive, profondeur 2 non** (*calcul*). Un geste chasse au plus $\lvert U_\ell\rvert+1$ séances, soit 4 environ (ressources et salle). Les replacer une à une coûte au plus $4\times 912\approx 3\,600$ coups, environ **35 ms** : la profondeur 1 est **exhaustive**, donc exacte. À la profondeur 2, chaque séance chassée peut en chasser une autre : $912^2\approx 830\,000$ coups, environ **8 s** par séance chassée sans coupe. C'est l'ordre de grandeur de [31], 40 à 129 s sans limite à la profondeur 2. Il faut la coupe par la $n$-ième suggestion et une limite de temps.
+3. **Profondeur 1 : exacte seulement pour une séance chassée** (*calcul*, corrigé après l'objection Q8). Sans grilles qui se chevauchent, un geste chasse au plus $d_\ell(\lvert U_\ell\rvert+1)$ séances : par ressource et pour la salle, une occupante par créneau occupé, soit 4 environ pour $d_\ell=1$, 8 pour $d_\ell=2$. *Une* séance chassée : ses 912 positions s'énumèrent en 10 ms environ, et la profondeur 1 est **exhaustive, donc exacte**. *Plusieurs* chassées : les replacer une à une est glouton et peut échouer à tort. Exemple : A de domaine $\{p,q\}$, B de domaine $\{p\}$ ; A posée en $p$ bloque B, alors que A en $q$ et B en $p$ convient. L'énumération conjointe de $k$ chassées coûte jusqu'à $912^k$ et non $k\times912$ : elle relève de la séparation et évaluation, exacte seulement si elle **finit**. Ordre proposé (*hypothèse*) : la chassée au plus petit domaine libre d'abord. À la profondeur 2, chaque séance chassée peut en chasser une autre : $912^2\approx 830\,000$ coups, environ **8 s** par séance chassée sans coupe. C'est l'ordre de grandeur de [31], 40 à 129 s sans limite à la profondeur 2. Il faut la coupe par la $n$-ième suggestion et une limite de temps.
 
 ## 3. Formulation et critique
 
@@ -44,7 +44,7 @@ $$d(x,x_0)=\sum_{\ell\notin P}\hat\pi_\ell\big(\omega^r[r_\ell\ne r^0_\ell]+\ome
 | Valeur | Justification | Degré |
 |---|---|---|
 | $\omega^j=\omega^t$ | Changer de jour coûte alors $2\omega^t$, deux fois un changement d'heure dans la journée : c'est le rapport de [4] § 6.1 (1 par heure, 2 par jour) pour les plus petits déplacements | lu ([4]), transposé |
-| $\omega^r=\omega^t/4$ | [4] : $\epsilon$ « petit » pour la salle, moins grave que l'heure (§ 2), mais pas nul après la publication (§ 2, phase d'inscription). Le facteur 4 est une *hypothèse* | *hypothèse* |
+| $\omega^r=\omega^t/4$ | [4] : $\epsilon$ « petit » pour la salle, moins grave que l'heure (§ 2), mais pas nul après la publication (§ 2, phase d'inscription). Le facteur 4 est une *hypothèse*. $\omega^r=1$ avant **et** après publication jusqu'au questionnaire D5 (*décision* du chef, 3 déc., Q2) | *hypothèse* ; *décision* d'attente |
 | $\lambda\,\omega^t=20$, donc $\lambda=5$ | Un changement ajouté par le système (séance moyenne, même jour) doit rapporter au moins le plus gros poids par défaut (s02 = 20, `PreferencesEmploiDuTemps.java:48-56`), soit 4 trous ou 7 vœux « à éviter ». Les 1 000 points de Timefold sont dans son échelle : non transposables. Lindahl [5] interdit $\lambda=\infty$ : quelques changements de plus récupèrent 2 à 88 % | *hypothèse*, à calibrer |
 | Variante 0 : $\omega^r=\omega^t=1$, $\omega^j=0$, $\hat\pi=1$ | Distance de [1] et de `assignments_changed` (`bench/adapters/records.py:62`) : référence de comparaison | lu |
 | Variante B : 1 par rang déplacé, 2 par jour, $\omega^r=1$ | Distance de [4]. L'indicatrice $[s\ne s^0]$ traite pareil 1 h et 4 h ; [4] § 7.2.1 juge un déplacement de 4 h peut-être trop grand | lu ([4]) |
@@ -54,22 +54,24 @@ Calibrage : grille $\lambda\in\{1,5,25,\infty\}$ sur le banc. Pour chaque geste,
 ```text
 DEPLACER(x0, l, position, P) :          # d toujours mesurée par rapport à x0 ([4] § 6.1)
   1. VERIFIER : deltas des règles touchant l                         -> vert / orange / rouge + règles en cause
-  2. si rouge : profondeur 1 EXHAUSTIVE (chassées replacées une à une, § 2.3) ; garder les n meilleures (f + λd)
+  2. si rouge : une chassée -> profondeur 1 EXHAUSTIVE ; k ≥ 2 chassées -> séparation et évaluation
+     CONJOINTE (plus petit domaine d'abord, § 2.3) ; garder les n meilleures (f + λd)
      profondeur 2, 3 : séparation et évaluation [31] (coupe par la n-ième, valeurs triées par delta, limite 1 s)
   3. sinon fenêtres F(k), k = 1, 2, … : créneaux à distance ≤ k (ordre ω, puis même rang les autres jours)
         × salles compatibles par classes (capacité, type, équipements ; les plus proches d'abord, [4] § 6.2)
         séances libérées = celles de ces cases + celles des ressources de l sur ces créneaux, hors P
         noyau à chaud, budget 0,3 / 1 / 5 s ; arrêt au premier valide ; puis « tout »
-  4. échec : AFFICHER les affectations en conflit et les règles en cause ([31]) ; dire « non prouvé » sauf profondeur 1 finie
+  4. échec : AFFICHER les affectations en conflit et les règles en cause ([31]) ; dire « non prouvé » sauf énumération finie
+     (profondeur 1 à une chassée, ou séparation et évaluation conjointe allée au bout)
   5. en fond : recuit sur f + λd depuis x ; PROPOSER seulement (jamais appliquer), si le gain dépasse λ par changement
 ```
 
 **Critique de la première version.**
-1. *Élargir sans preuve.* [4] n'élargit que si le PLNE prouve le voisinage insuffisant. Notre IFS à budget ne prouve rien : un échec à 0,3 s ne dit pas que la fenêtre est trop petite. Correction : la profondeur 1 est exhaustive ; la séparation et évaluation est exacte quand elle finit, et l'enregistrement dit si elle a fini ; pour les fenêtres, on n'annonce jamais « impossible ».
+1. *Élargir sans preuve.* [4] n'élargit que si le PLNE prouve le voisinage insuffisant. Notre IFS à budget ne prouve rien : un échec à 0,3 s ne dit pas que la fenêtre est trop petite. Correction : la profondeur 1 est exhaustive quand le geste chasse une seule séance ; au-delà, la séparation et évaluation conjointe est exacte quand elle finit, et l'enregistrement dit si elle a fini ; pour les fenêtres, on n'annonce jamais « impossible ».
 2. *Fenêtre « ressources × jour ».* Elle oublie les salles. Un conflit de salle (h01) ou de capacité (h04) se répare en libérant les **occupants de salles compatibles** aux créneaux voisins, non les séances des ressources. D'où des fenêtres en cases (créneaux × salles), comme [4] § 6.
 3. *Élargir dans le temps.* « Ressource × semaine » saute trop loin. [4] ajoute les périodes par ordre de pénalité. Pour une règle par jour (s02), il faut aussi le **même rang les autres jours** (analogue à la stabilité horaire de [4] § 6.1).
 4. *Explication.* La version précédente passait par les hypothèses de CP-SAT, qui est hors du produit. On montre les affectations en conflit, comme UniTime [31] ; la vérification par retrait (H-inc4) se fait au banc avec l'oracle.
-5. *Référence.* Dans une suite de gestes, faut-il $x_0$ = planning publié ou dernier état validé ? Question au chef, Q1 dans [QUESTIONS.md](QUESTIONS.md).
+5. *Référence.* Dans une suite de gestes, $x_0$ est le planning **publié** s'il existe, sinon le dernier état validé (*décision* du chef, 3 déc., Q1).
 6. *Garantie.* Toute solution d'un sous-problème à reste fixé est valide pour le tout, si le noyau compte les règles qui lient fixes et libres (h11, h12, s04). Aucune garantie d'optimalité.
 
 ## 4. Hypothèses falsifiables (seuils **proposés**)
@@ -89,6 +91,6 @@ Manque : (1) un **générateur de gestes** (au hasard, vers un créneau préfér
 
 ## 6. Retenu / Écarté / À tester
 
-- **Retenu** : vérification par delta ; profondeur 1 exhaustive ; séparation et évaluation de profondeur 2 bornée [31] ; fenêtres en cases [4] ; distance pondérée par rapport à $x_0$ ; front de suggestions ; rien d'appliqué sans l'utilisateur.
+- **Retenu** : vérification par delta ; profondeur 1 exhaustive à une chassée, conjointe au-delà ; séparation et évaluation de profondeur 2 bornée [31] ; fenêtres en cases [4] ; distance pondérée par rapport à $x_0$ ; front de suggestions ; rien d'appliqué sans l'utilisateur.
 - **Écarté** : boule de 2 sauts ; CP-SAT dans le produit ; perturbation minimale seule ([5]) ; « impossible » annoncé sans preuve.
 - **À tester** : $\lambda$, $\omega$ et les variantes 0 et B ; robustesse *a priori* [7].
