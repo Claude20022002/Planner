@@ -52,7 +52,7 @@ Le groupe est annuel (`Groupe.annee_scolaire`) et la période est un semestre : 
 | 6 | Un cours et groupe peut-il dépasser les dates du groupe ou de la période ? | du groupe : **oui**, la plus fine l'emporte, avec un avertissement ; de la période : **non**, refusé à la saisie | | saisie |
 | 7 | Une date de début en milieu de semaine : la semaine est-elle active ? | **oui**, les seuls jours compris dans les dates sont utilisables | | calcul |
 | 8 | Le nombre de séances par semaine est-il déduit ? | **oui** : séances = heures ÷ durée, par semaine = séances ÷ semaines actives, arrondi au-dessus. `seances_par_semaine` saisi l'emporte ; plafond porté de 6 à **12**, au-delà refus écrit, jamais de coupe silencieuse | | calcul |
-| 9 | « CM avant TD » (préférence) : dans la semaine, ou dans le semestre ? | **dans le semestre** : le *i*-ième TD après le *i*-ième CM ; dans la semaine type, la règle actuelle pèse 36 à 59 % du coût à 300 étudiants (premier relevé, non gelé) | | préférence, peut attendre |
+| 9 | « CM avant TD » (préférence) : dans la semaine, ou dans le semestre ? | **dans le semestre** : le *i*-ième TD après le *i*-ième CM ; dans la semaine type, la règle actuelle pèse 57 à 59 % du coût à 300 étudiants, 36 % à 800, 22 % à 2 000 (quatre instances, premier relevé, non gelé) | | préférence, peut attendre |
 | 10 | Quand il faut deux séances par semaine au début et une ensuite, lesquelles s'arrêtent ? | la **dernière** séance de la semaine s'arrête dès que les heures sont tenues ; aucune séance ne change de créneau | | calcul |
 | 11 | Un groupe peut-il changer de créneau en cours de période (nouvelle semaine type à chaque changement) ? | **non** en première version : un créneau par séance, pour toutes ses semaines | | modèle |
 | 12 | Heures non plaçables : le calcul échoue, ou il rend le meilleur planning avec le manque ? | **il le rend**, le manque au niveau **moyen** (indispensable, jamais compensé par une préférence), et le dit par cours et groupe | | calcul |
@@ -126,8 +126,8 @@ Aucune donnée personnelle nouvelle. Droits : question 17. Base par école : tab
 
 | Ligne | Étude | Appliquée ou écartée | Comment, ou pourquoi |
 |---|---|---|---|
-| M18 | étude 14, § 3 (supérieur oublié) | appliquée | groupes décalés, CM/TD/TP, vacataires |
-| M1 | étude 14, § 3 (emploi du temps non calculé) | appliquée | les heures entrent dans le calcul et le manque s'explique |
+| M18 | étude 14 (supérieur oublié) | appliquée | groupes décalés, CM/TD/TP, vacataires |
+| M1 | étude 14 (emploi du temps non calculé) | appliquée | les heures entrent dans le calcul et le manque s'explique |
 | — | Hyperplanning 2018 : « Dates d'entrée et de sortie des groupes » | appliquée | confirme l'usage : c'est une fonction connue des éditeurs du supérieur |
 | — | UniTime, Untis : motifs de dates, groupes de cours datés | appliquée en partie | début et fin ; motifs alternés plus tard (question 16) |
 
@@ -146,7 +146,7 @@ Public : le supérieur d'abord ; le masque sert ensuite au collège (semaines A/
 - Priorité : table des cinq niveaux, héritage, date hors période refusée (fonction pure).
 - Masques : début en milieu de semaine, férié, période de 62 semaines, groupe sans semaine active (refus écrit).
 - **Non-régression** : sans date, `probleme` et score identiques, octet pour octet, sur le jeu de démonstration.
-- Métamorphiques : retirer une semaine commune à deux séances ne crée jamais de conflit ; **avancer** la fin d'un groupe ne rend jamais faisable un infaisable ; toutes les dates égales à la période = aucune date.
+- Métamorphiques, **à nombre de séances fixé** : retirer une semaine d'un masque ne crée jamais de conflit ; toutes les dates égales à la période = aucune date. (Sans cette précaution, raccourcir des dates ajoute des séances par semaine : aucune monotonie.)
 - Cas miroir : deux groupes aux semaines disjointes, un enseignant, une salle, un créneau : faisable **seulement** grâce aux dates.
 - Vérificateur contre moteur : 40 instances à dates, 0 écart ; mutants (ignorer les masques, union pour intersection, priorité inversée) tués.
 
