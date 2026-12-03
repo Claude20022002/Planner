@@ -8,10 +8,12 @@ public final class Noyau {
 
     public static void main(String[] args) throws IOException {
         long debut = System.nanoTime();
-        if (args.length < 1) throw new IllegalArgumentException("Usage : Noyau instance.n1 [--moves N] [--seconds S] [--check N]");
+        if (args.length < 1) throw new IllegalArgumentException(
+                "Usage : Noyau instance.n1 [--moves N] [--seconds S] [--check N] [--ablation STRATEGIE] [--stats]");
         long maximum = Long.MAX_VALUE, graine = 1, check = 0;
         double secondes = Double.POSITIVE_INFINITY;
         boolean faisabilite = false;
+        boolean statistiques = false;
         Strategie strategie = Strategie.FILTRE;
         Path audit = null;
         for (int i = 1; i < args.length; i++) {
@@ -21,6 +23,7 @@ public final class Noyau {
                 case "--seed" -> graine = Long.parseLong(args[++i]);
                 case "--check" -> check = Long.parseLong(args[++i]);
                 case "--feasibility" -> faisabilite = true;
+                case "--stats" -> statistiques = true;
                 case "--ablation" -> strategie = Strategie.valueOf(args[++i].toUpperCase(Locale.ROOT));
                 case "--audit" -> audit = Path.of(args[++i]);
                 default -> throw new IllegalArgumentException("Option inconnue : " + args[i]);
@@ -35,11 +38,15 @@ public final class Noyau {
             auditer(etat, audit);
             return;
         }
-        Execution execution = new Execution(etat, graine, maximum, check, secondes, debut);
+        Execution execution = new Execution(etat, graine, maximum, check, secondes, debut, statistiques);
         double preparation = (System.nanoTime() - debut) * 1e-9;
         if (new Construction(execution).construire()) {
             execution.conserver();
-            if (!faisabilite && etat.d.lecons.length > 0) new Recuit(execution, strategie).ameliorer();
+            if (!faisabilite && etat.d.lecons.length > 0) {
+                long debutRecuit = execution.coups;
+                new Recuit(execution, strategie).ameliorer();
+                execution.coupsRecuit = execution.coups - debutRecuit;
+            }
             new Marge(execution).retirerEvitables();
         }
         imprimer(execution, preparation);
@@ -73,6 +80,7 @@ public final class Noyau {
         int[] c = execution.meilleursC, s = execution.meilleuresS;
         System.out.printf(Locale.ROOT, "RESULT %d %d %.9f %d %.9f %d%n",
                 execution.coups, execution.evaluations, temps, c == null ? -1 : execution.cout, preparation, execution.restantes);
+        if (execution.statistiques) System.out.printf(Locale.ROOT, "ACCEPTES %d %d%n", execution.acceptations, execution.coupsRecuit);
         for (Execution.Point p : execution.trajectoire) {
             System.out.printf(Locale.ROOT, "TRACE %.9f %d%n", p.temps(), p.cout());
         }

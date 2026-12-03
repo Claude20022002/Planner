@@ -34,6 +34,13 @@ final class Coup {
         for (int i = 0; i < taille; i++) etat.poser(lecons[i], anciensC[i], anciennesS[i]);
     }
 
+    boolean changePlacement() {
+        for (int i = 0; i < taille; i++) {
+            if (creneaux[i] != anciensC[i] || salles[i] != anciennesS[i]) return true;
+        }
+        return false;
+    }
+
     // Écarte les collisions certaines, en déduisant les occupations qui vont disparaître.
     boolean collisionAvantPose() {
         Donnees d = etat.d;

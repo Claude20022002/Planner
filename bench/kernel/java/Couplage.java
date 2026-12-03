@@ -19,6 +19,26 @@ final class Couplage {
         rangs = new int[d.lecons.length];
     }
 
+    boolean reaffecterChaine(Coup candidat) {
+        boolean[] traites = new boolean[d.grille.creneaux.length];
+        boolean valide = true;
+        for (int i = 0; valide && i < candidat.taille; i++) {
+            int creneau = candidat.creneaux[i];
+            if (traites[creneau]) continue;
+            valide = reaffecter(candidat, creneau);
+            if (!valide) break;
+            traites[creneau] = true;
+            // Rendre visibles aux prochains couplages les salles utilisées sur des intervalles qui se croisent.
+            for (int j = i; j < candidat.taille; j++) {
+                if (candidat.creneaux[j] == creneau) etat.poser(candidat.lecons[j], creneau, candidat.salles[j]);
+            }
+        }
+        for (int i = 0; i < candidat.taille; i++) {
+            if (traites[candidat.creneaux[i]]) etat.retirer(candidat.lecons[i]);
+        }
+        return valide;
+    }
+
     boolean reaffecter(Coup candidat, int creneau) {
         coup = candidat;
         Arrays.fill(proprietaires, -1);
