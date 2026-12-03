@@ -39,7 +39,7 @@ R2 : les quatre profils sont valides contre le schéma, et dix profils fautifs s
 
 ## Questions
 
-Voir [docs/recherche/QUESTIONS.md](../recherche/QUESTIONS.md). Q1 à Q11 tranchées (chef : Q1, Q2, Q7, Q9, Q10 suivies, Q11 « les deux », Q5 reportée ; coordinateur : Q3, Q4, Q6 ; Q8 corrigée). Q13 à Q20 (interface, R9 § 5) tranchées par le chef le 3 déc. : propositions suivies, sauf Q20 « à étudier » (fiche d'étude à prévoir). **Ouvertes** : Q12 (coordinateur, `n_unplaced`) ; Q21 à Q23 (chef : part placée, priorité, ordre des leviers) ; Q24 (coordinateur puis chef : inégalité triangulaire des trajets) ; Q25 (coordinateur : garder le meilleur partiel). **Numéros** : la mission R10 réservait « Q13 et suivantes » ; le chef a donné Q13 à Q20 aux questions d'interface, donc R10 commence à **Q21** (à dire au coordinateur).
+Voir [docs/recherche/QUESTIONS.md](../recherche/QUESTIONS.md). Q1 à Q11 tranchées (chef : Q1, Q2, Q7, Q9, Q10 suivies, Q11 « les deux », Q5 reportée ; coordinateur : Q3, Q4, Q6 ; Q8 corrigée). Q13 à Q20 (interface, R9 § 5) tranchées par le chef le 3 déc. : propositions suivies, sauf Q20 « à étudier » (fiche d'étude à prévoir). Q21 à Q23 tranchées par le chef (3 déc.) : propositions suivies, Q23 avec un signalement des indisponibilités et un compromis. **Ouvertes** : Q12 (coordinateur, `n_unplaced`) ; Q24 (coordinateur puis chef : inégalité triangulaire des trajets) ; Q25 (coordinateur : garder le meilleur partiel). **Numéros** : la mission R10 réservait « Q13 et suivantes » ; le chef a donné Q13 à Q20 aux questions d'interface, donc R10 commence à **Q21** (à dire au coordinateur).
 
 ## État laissé
 
@@ -49,7 +49,7 @@ Voir [docs/recherche/QUESTIONS.md](../recherche/QUESTIONS.md). Q1 à Q11 tranch�
 
 0. Lire la boîte `boites/claude-2/` : toute nouvelle suite du coordinateur passe avant le reste. Une objection de relecture se traite comme Q8.
 1. **R11** (mission `2026-12-03-2313-mission-R11-apprentissage.md`) : `R11-apprentissage.md` (au besoin une seconde fiche pour N4), six travaux dans l'ordre (N1, signaux, N2, N3, N4, épreuves), un commit et une ligne d'`ETAT.md` chacun ; questions à partir de **Q26** ; De Coster et al. [18] à lire.
-1 bis. Reporter les réponses du chef et du coordinateur à Q21 à Q25 dans R10, R10b et `QUESTIONS.md` dès qu'elles arrivent.
+1 bis. Reporter les réponses du coordinateur à Q24 et Q25 ; faire confirmer la lecture du « compromis » de Q23 (R10b § 5) dans R10, R10b et `QUESTIONS.md` dès qu'elles arrivent.
 1 ter. Q20 « à étudier » : fiche d'étude sur la commande en langage naturel, quand le chef ou le coordinateur la place dans l'ordre.
 2. Si le chef dépose les PDF (JSTOR 3010580, Qu et al. 2009, ITC-2007 piste 1, Kiefer 2017) dans `boites/claude-2/` : refaire R7 § 3 sur texte.
 3. Si le chef le demande : revérifier ligne à ligne les colonnes Timefold et noyau du modèle (§ 3, § 4).
