@@ -14,6 +14,17 @@
 
 Lecture : départ et amélioration sont deux problèmes ; la règle de choix compte autant que l'algorithme ; la vitesse d'évaluation est le point aveugle (8 000 par seconde à l'audit).
 
+### 1 bis. Matin du 3 décembre (développement, rien de gelé)
+
+| Fait | Preuve |
+|---|---|
+| **Le noyau Java (CX-09) trouve un planning valide en 0,1 à 0,5 s partout où il en existe un connu** : S3 à S6 tendus, supérieur privé de 125 à 930 leçons, instances réelles impaires essayées | rapport CX-09 (24 essais), contrôle du coordinateur (17 solutions, vérificateur d'accord sur le coût) |
+| Delta contrôlé | `--check 1` sans écart ; mutants du delta tués ; 33 tests verts sous Linux, Java 21 |
+| CP-SAT par créneaux : sans relaxation linéaire ni présolution, un départ passe de « rien en 29 s » à 1 à 2 s (800 étudiants) | `feasible_first.py`, recherche par paliers ; irrégulier au-delà de 800 leçons |
+| Le réglage vif **ne prouve plus** l'infaisable ; le réglage par défaut le prouve en 0,1 à 0,9 s | d'où les paliers alternés |
+| Les 17 instances infaisables connues se prouvent **par comptage**, en moins de 0,1 s, sans solveur | branche `etude/mot-14-ortools-java`, conclusion de l'essai |
+| Serveur partagé : 1,03 à 4 fois plus d'itérations que le poste au même budget (pilote, Timefold, 24 couples) ; 48 calculs, 0 invalide, voisins inchangés | `pilot.serveur-1.jsonl` ; **les coûts du poste ne se comparent pas à ceux du serveur** |
+
 ## 2. Ce que dit la littérature
 
 | Technique | Principe | Où c'est établi | Transfert ici |
@@ -34,12 +45,12 @@ scolaire libre, AGPL). Les deux derniers servent de **comparaison externe** (ex�
 
 ## 4. Plan d'attaque, dans l'ordre
 
-1. **Noyau Java** : données compactes, delta constant, IFS et CBS pour la faisabilité, recuit avec chaînes de Kempe et réaffectation des salles (CX-09). Critère : évaluations par
-   seconde ≥ 20 fois Timefold sur la même machine ; puis coût à 60 s.
-2. **Portefeuille** : construction de Timefold et départ valide côte à côte ; règle de choix mesurée sur graines neuves.
-3. **Preuve** : comptages puis relaxation CP-SAT ; explication par noyau insatisfiable.
-4. **LNS** de finition, puis arrêt selon le progrès et la taille.
-5. **Intégration** : d'abord en service séparé mesurable, ensuite seulement le choix (Timefold seul, Timefold plus noyau, noyau seul), soumis au chef.
+1. **Noyau Java** : fait pour `core` et `full` sans contrainte déclarée (CX-09) ; contraintes déclarées et recherche guidée en cours (CX-10).
+2. **Portefeuille** : campagne `starts` (340 calculs, serveur). Jeu `design` (graines 201 à 203) pour écrire la règle, `confirm` (301 à 303) lu **ensuite** ; bruit mesuré à part.
+   Quatre bras : Timefold seul, CP-SAT puis Timefold, noyau 3 s puis Timefold, noyau seul.
+3. **Preuve** : comptages d'abord (sans dépendance) ; corpus d'infaisables que les comptages ne voient pas, à générer ; CP-SAT reste l'oracle du banc.
+4. **LNS** de finition, puis arrêt selon le progrès et la taille (sur le noyau si la campagne confirme).
+5. **Intégration**, soumise au chef : noyau comme départ de Timefold, ou noyau seul ; service séparé mesurable d'abord.
 
 ## 5. Sources
 
