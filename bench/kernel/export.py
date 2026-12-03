@@ -97,6 +97,8 @@ def _declarations(ligne, contraintes, lecons, creneaux, salles):
 
 def exporter(instance, destination, profile="core", warm_start=None):
     """Écrit les sections N1 et retourne les tables de correspondance."""
+    if "calendrier" in instance["problem"]:
+        raise ValueError("Le noyau ne prend pas en charge le calendrier v1.3.")
     if profile not in ("core", "full"):
         raise ValueError(f"Profil inconnu : {profile}.")
     probleme, creneaux, salles, lecons = parse(instance, dict(

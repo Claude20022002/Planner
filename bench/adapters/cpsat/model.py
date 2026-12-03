@@ -170,6 +170,8 @@ class Schedule:
 
 def prepare(instance, profile):
     """Construit les intervalles indépendamment de la matrice des MILP."""
+    if "calendrier" in instance["problem"]:
+        raise ModelError("Le modèle CP-SAT ne prend pas en charge le calendrier v1.3.")
     instance = profile_instance(instance, profile)
     if instance["problem"].get("contraintesDeclarees"):
         raise ModelError("Les adaptateurs de référence refusent les contraintes déclarées.")

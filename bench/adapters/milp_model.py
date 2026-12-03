@@ -155,6 +155,8 @@ def add_candidates(matrix, facts, weights):
 
 def build_model(instance, profile="core"):
     """Construit une seule représentation de l'objectif C et des contraintes."""
+    if "calendrier" in instance["problem"]:
+        raise ModelError("Le modèle MILP ne prend pas en charge le calendrier v1.3.")
     instance = profile_instance(instance, profile)
     if instance["problem"].get("contraintesDeclarees"):
         raise ModelError("Les adaptateurs de référence refusent les contraintes déclarées.")

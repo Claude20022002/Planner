@@ -26,7 +26,7 @@ def excess_percentage(excess, capacity):
     return 100 * excess // max(1, capacity)
 
 
-def has_alternative(facts, placement):
+def has_alternative(facts, placement, meetings=None):
     lesson = placement.lesson
     required_type = lesson["typeSalleRequis"]
     equipment = set(lesson["equipementsRequis"])
@@ -38,12 +38,14 @@ def has_alternative(facts, placement):
                 or not equipment.issubset(room["equipements"])):
             continue
         occupied = facts.by_room.get((room["id"], placement.day), ())
-        if not any(placement.start < other.end and other.start < placement.end for other in occupied):
+        if not any(placement.start < other.end and other.start < placement.end
+                   and (meetings is None or not meetings[placement.id].isdisjoint(meetings[other.id]))
+                   for other in occupied):
             return True
     return False
 
 
-def evaluate(facts, report):
+def evaluate(facts, report, meetings=None):
     """Évalue toutes les leçons en salle et retourne les diagnostics hors score."""
     rows = []
     avoidable = 0
@@ -57,9 +59,10 @@ def evaluate(facts, report):
             continue
         excess = effectif - capacity
         if effectif <= limit:
-            report.add("s10_overcapacity", excess_cost(excess, maximum), [placement.id], "SOUPLE")
+            repeats = 1 if meetings is None else len(meetings[placement.id])
+            report.add("s10_overcapacity", repeats * excess_cost(excess, maximum), [placement.id], "SOUPLE")
         rows.append(dict(lesson_id=placement.id, slot_id=placement.slot["id"],
                          room_id=placement.room["id"], excess=excess, excess_pct=excess_percentage(excess, capacity)))
-        if not placement.lesson["epinglee"] and has_alternative(facts, placement):
+        if not placement.lesson["epinglee"] and has_alternative(facts, placement, meetings):
             avoidable += 1
     return sorted(rows, key=lambda row: row["lesson_id"]), avoidable

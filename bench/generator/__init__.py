@@ -2,6 +2,7 @@
 
 from random import Random
 
+from .calendar import apply_calendar, normalize_calendar
 from .instance import assemble
 from .margins import apply_margin
 from .planting import Planting, add_noise, resources
@@ -13,6 +14,16 @@ from .variants import make_infeasible
 
 def generate(spec, *, seed=None):
     """Construit une instance et, pour un scénario faisable, son témoin."""
+    calendar = normalize_calendar(spec.get("calendar")) if isinstance(spec, dict) else None
+    if calendar:
+        spec = {key: value for key, value in spec.items() if key != "calendar"}
+        if spec.get("n_declared") or spec.get("variant") not in (None, "margin_only"):
+            raise GenerationError("calendar requiert un témoin et refuse les contraintes déclarées.")
+    instance = generate_week(spec, seed)
+    return apply_calendar(instance, calendar) if calendar else instance
+
+
+def generate_week(spec, seed):
     if isinstance(spec, dict) and spec.get("scenario") == "private_higher_ed":
         return generer_prive(spec, seed)
     config = normalize(spec)

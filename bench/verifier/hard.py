@@ -115,17 +115,21 @@ def h11_daily_minutes(facts, report):
                 report.add("h11_daily_minutes", 1 + excess // 60, (p.id for p in values))
 
 
+def short_trips(values, parameters):
+    """Énumère les paires voisines en faute pour une ressource et un jour."""
+    housed = sorted((p for p in values if p.room is not None), key=chronological)
+    for first, second in pairwise(housed):
+        left, right = first.room["campusId"], second.room["campusId"]
+        pause = second.start - first.end
+        if left is None or right is None or left == right or pause < 0:
+            continue
+        route = "-".join(map(str, sorted((left, right), key=lambda k: (type(k).__name__, k))))
+        if pause < parameters["trajets"].get(route, parameters["trajetDefautMinutes"]):
+            yield first.id, second.id
+
+
 def h12_travel(facts, report):
     parameters = facts.problem["parametres"]
     for values in chain(facts.by_group.values(), facts.by_teacher.values()):
-        if len(values) < 2:
-            continue
-        housed = sorted((p for p in values if p.room is not None), key=chronological)
-        for first, second in pairwise(housed):
-            left, right = first.room["campusId"], second.room["campusId"]
-            pause = second.start - first.end
-            if left is None or right is None or left == right or pause < 0:
-                continue
-            route = "-".join(map(str, sorted((left, right), key=lambda k: (type(k).__name__, k))))
-            if pause < parameters["trajets"].get(route, parameters["trajetDefautMinutes"]):
-                report.add("h12_travel", 1, [first.id, second.id])
+        for pair in short_trips(values, parameters):
+            report.add("h12_travel", 1, pair)
