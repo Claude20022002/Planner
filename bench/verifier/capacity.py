@@ -1,8 +1,5 @@
 """Calcule la capacité dure, la pénalité et les diagnostics de dépassement."""
 
-from .inputs import InputError
-
-
 def capacity_limit(room):
     margin = room.get("tolerance", {})
     allowances = []
@@ -25,6 +22,10 @@ def excess_cost(excess, maximum):
             + 18 * max(0, excess - second))
 
 
+def excess_percentage(excess, capacity):
+    return 100 * excess // max(1, capacity)
+
+
 def has_alternative(facts, placement):
     lesson = placement.lesson
     required_type = lesson["typeSalleRequis"]
@@ -32,6 +33,7 @@ def has_alternative(facts, placement):
     for room in facts.rooms.values():
         if (room["campusId"] != placement.room["campusId"]
                 or room["capacite"] < lesson["effectif"]
+                or capacity_limit(room)[1] < lesson["effectif"]
                 or required_type is not None and room["type"] != required_type
                 or not equipment.issubset(room["equipements"])):
             continue
@@ -56,10 +58,8 @@ def evaluate(facts, report):
         excess = effectif - capacity
         if effectif <= limit:
             report.add("s10_overcapacity", excess_cost(excess, maximum), [placement.id], "SOUPLE")
-        if capacity == 0:
-            raise InputError("Pourcentage de dépassement indéfini pour une salle de capacité nulle.")
         rows.append(dict(lesson_id=placement.id, slot_id=placement.slot["id"],
-                         room_id=placement.room["id"], excess=excess, excess_pct=100 * excess // capacity))
+                         room_id=placement.room["id"], excess=excess, excess_pct=excess_percentage(excess, capacity)))
         if not placement.lesson["epinglee"] and has_alternative(facts, placement):
             avoidable += 1
     return sorted(rows, key=lambda row: row["lesson_id"]), avoidable

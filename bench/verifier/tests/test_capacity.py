@@ -136,11 +136,34 @@ def test_invalid_room_margin(fields):
         verify(*documents(*case(25, **fields)))
 
 
-def test_undefined_percentage():
-    problem, assignments = case(1, capacite=0, tolerance={"places": 1})
+def test_zero_capacity_percentage_and_mutant(monkeypatch):
+    problem, assignments = case(1, capacite=0)
     assignments[1]["room_id"] = 2
-    with pytest.raises(InputError, match="capacité nulle"):
-        verify(*documents(problem, assignments))
+    args = documents(problem, assignments)
+    checked = verify(*args)
+    assert checked["hard"]["h04_capacity"] == 1
+    assert checked["overcapacity"] == [
+        dict(lesson_id="a", slot_id=1, room_id=1, excess=1, excess_pct=100)
+    ]
+    monkeypatch.setattr(capacity, "excess_percentage", lambda excess, nominal: 100 * excess // nominal)
+    with pytest.raises(ZeroDivisionError):
+        verify(*args)
+
+
+def test_alternative_must_respect_hard_cap_and_mutant(monkeypatch):
+    problem, assignments = case(26, tolerance={"places": 1})
+    problem["salles"][1].update(capacite=26, hard_cap=25)
+    args = documents(problem, assignments)
+    assert verify(*args)["avoidable"] == 0
+    original = capacity.capacity_limit
+
+    def ignore_alternative_ceiling(room):
+        if room["id"] == 2:
+            return 0, room["capacite"]
+        return original(room)
+
+    monkeypatch.setattr(capacity, "capacity_limit", ignore_alternative_ceiling)
+    assert verify(*args)["avoidable"] == 1
 
 
 def test_penalty_is_excluded_from_configurable_weights():
