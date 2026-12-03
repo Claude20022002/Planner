@@ -1,0 +1,48 @@
+// Partage le budget, les compteurs de recherche et les instantanés des améliorations.
+import java.util.ArrayList;
+import java.util.List;
+import java.util.SplittableRandom;
+
+final class Execution {
+    record Point(double temps, long cout) {}
+
+    final Etat etat;
+    final SplittableRandom hasard;
+    final List<Point> trajectoire = new ArrayList<>();
+    private final Controle controle;
+    private final long intervalle, maximum, echeance, depart;
+    long coups, evaluations, cout = Long.MAX_VALUE;
+    int[] meilleursC, meilleuresS;
+
+    Execution(Etat etat, long graine, long maximum, long intervalle, double secondes, long lancement) {
+        this.etat = etat;
+        hasard = new SplittableRandom(graine);
+        controle = intervalle > 0 ? new Controle(etat.d) : null;
+        this.maximum = maximum;
+        this.intervalle = intervalle;
+        depart = System.nanoTime();
+        echeance = Double.isFinite(secondes) ? lancement + (long)(secondes * 1e9) : Long.MAX_VALUE;
+    }
+
+    boolean continuer() {
+        return coups < maximum && System.nanoTime() < echeance;
+    }
+
+    void avancer() {
+        coups++;
+        if (controle != null && coups % intervalle == 0) controle.verifier(etat, coups);
+    }
+
+    void conserver() {
+        long candidat = etat.cout();
+        if (candidat >= cout) return;
+        cout = candidat;
+        meilleursC = etat.creneau.clone();
+        meilleuresS = etat.salle.clone();
+        trajectoire.add(new Point(temps(), cout));
+    }
+
+    double temps() {
+        return (System.nanoTime() - depart) * 1e-9;
+    }
+}
