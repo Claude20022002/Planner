@@ -44,3 +44,4 @@
 | 38 | Wikipédia, *Brooks' theorem* (révision 1321322249) | **vérifiée** | <https://en.wikipedia.org/wiki/Brooks%27_theorem> |
 | 39 | Wikipédia, *Interval graph* (révision 1384823566) | **vérifiée** (fin de page lue par résumé) | <https://en.wikipedia.org/wiki/Interval_graph> |
 | 40 | Even, Itai, Shamir, *On the complexity of timetable and multicommodity flow problems*, SIAM J. Comput. 5(4), 1976 ; de Werra, *An introduction to timetabling*, EJOR 19, 1985 | **à vérifier** (SIAM et ScienceDirect : 403) | — |
+| 41 | Chan, Mahmood, Zhu, *Inverse Optimization: Theory and Applications*, Operations Research 73(2), 1046-1074, 2025 (arXiv 2109.03920 v2) | **vérifiée** (texte entier, extraction `pdftotext`, § 2 à § 5 lus) | <https://arxiv.org/abs/2109.03920> |
