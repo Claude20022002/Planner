@@ -1,0 +1,29 @@
+# Banc sur le serveur partagé
+
+Le chef lance ces commandes lui-même, avec le compte `debian`, sans `sudo`. Profil et règles : [SERVER_PROFILE.md](../../docs/SERVER_PROFILE.md).
+
+Première fois (les deux branches doivent être sur GitHub) :
+
+```bash
+mkdir -p ~/planner-bench && cd ~/planner-bench
+git clone https://github.com/Claude20022002/Planner.git depot
+cd depot && git fetch origin fix/mot-14-score-stable && git checkout etude/mot-14-banc-solveur
+bench/server/preparer.sh
+```
+
+Recevoir un message : importer `n8n-notification.json` dans n8n, y mettre un chemin secret et le compte de destination, activer, puis :
+
+```bash
+umask 077; nano ~/planner-bench/notify.env      # une ligne : NOTIFY_URL=https://…/webhook/<chemin secret>
+```
+
+Lancer, suivre, arrêter :
+
+```bash
+bench/server/lancer.sh pilot
+tail -f ~/planner-bench/etat/pilot.log
+bench/server/arreter.sh
+```
+
+Relancer la même commande reprend où la campagne s'était arrêtée. À la fin, `~/planner-bench/etat/resultats-<campagne>.tar.gz` contient les résultats à rapatrier.
+Tout retirer : `bench/server/arreter.sh && rm -rf ~/planner-bench` puis `docker rmi planner-solver:mot-14 planner-solver:mot-14-fix`.

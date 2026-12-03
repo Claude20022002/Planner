@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import os
 import pathlib
 import platform
 import subprocess
@@ -42,7 +43,7 @@ def run(cell: Cell, campaign: str, git_sha: str) -> dict:
     else:
         module = importlib.import_module(f"bench.adapters.{cell.solver}")
         record, solution = module.solve(instance, cell.time_limit, cell.threads, cell.seed, cell.profile)
-    record.update(run_id=cell.key(), campaign=f"{campaign}/{cell.experiment}", git_sha=git_sha, permutation_id=cell.permutation)
+    record.update(run_id=cell.key(), host_id=os.environ.get("BENCH_HOST_ID", "poste-1"), campaign=f"{campaign}/{cell.experiment}", git_sha=git_sha, permutation_id=cell.permutation)
     validate_record(record)
     if solution is not None:
         folder = RAW / "solutions" / campaign

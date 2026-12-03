@@ -1,6 +1,7 @@
 """Cellules des campagnes : une cellule = une instance, un solveur, des réglages. Identité stable, donc reprise possible."""
 from __future__ import annotations
 
+import os
 from dataclasses import asdict, dataclass
 from functools import lru_cache
 from hashlib import sha256
@@ -11,6 +12,7 @@ from bench.generator.specs import normalize
 IMAGES = {"planner": "planner-solver:mot-14", "planner-fix": "planner-solver:mot-14-fix"}
 PLANNERS = tuple(IMAGES)
 ORACLES = ("cpsat", "highs", "cbc")
+MANY = int(os.environ.get("BENCH_THREADS_MAX", "8"))
 
 
 @dataclass(frozen=True)
@@ -45,7 +47,7 @@ def instance_of(cell: Cell) -> dict:
 
 
 def smoke() -> list[Cell]:
-    return [Cell("smoke", "S1-easy", 1, s, threads=t, time_limit=20) for s, t in (("planner", 1), ("planner-fix", 1), ("cpsat", 8), ("highs", 1), ("cbc", 1))]
+    return [Cell("smoke", "S1-easy", 1, s, threads=t, time_limit=20) for s, t in (("planner", 1), ("planner-fix", 1), ("cpsat", MANY), ("highs", 1), ("cbc", 1))]
 
 
 def pilot() -> list[Cell]:
@@ -55,7 +57,7 @@ def pilot() -> list[Cell]:
         for tension in ("easy", "tight"):
             for seed in (1, 2, 3):
                 cells += [Cell("pilot", f"{scenario}-{tension}", seed, "planner-fix", time_limit=limit),
-                          Cell("pilot", f"{scenario}-{tension}", seed, "cpsat", threads=8, time_limit=limit)]
+                          Cell("pilot", f"{scenario}-{tension}", seed, "cpsat", threads=MANY, time_limit=limit)]
     return cells
 
 
