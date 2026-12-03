@@ -9,7 +9,7 @@
 | **H7** : la qualité ne se dégrade pas de plus de X points de gap quand une famille de plus est activée, par contexte | absente ; **X n'est pas fixé par le prompt** | § 2 ; question 2 |
 | Contextes scolaires croisés avec S1 à S6 | aucun | § 3 ; question 3 |
 | Tableaux couvrants 2 à 2, puis 3 à 3 sur les familles critiques | E3 n'a qu'un facteur à la fois et un hypercube | § 4 |
-| Contrôle de réalisme : instances publiques | absent | ITC-2007 **impaires** seulement ; les paires restent scellées |
+| Contrôle de réalisme : instances publiques | absent | ITC-2007 **impaires** avant le gel ; les **paires** sont le juge extérieur (chef, 3 déc.), ouvertes une seule fois, après le gel |
 | Couverture fonctionnelle par contexte | absente | part des familles du catalogue supportées, d'après [MATRICE_ECARTS.md](MATRICE_ECARTS.md) |
 | Agrégation : moyenne géométrique décalée (1 s), PAR10, bootstrap 10 000 | contrat § 4 et § 6, à reprendre mot pour mot | repris |
 
@@ -46,19 +46,25 @@ Calendrier (contrat v1.3) : instances datées dans le verdict **seulement si** C
 
 1. Contrat v1.1 → **v1.3** ; niveau moyen (CX-13) et marge (CX-12) décrits comme exécutés.
 2. **Machine** : § 4 dit « machine du chef » ; décidé depuis : serveur partagé, deux cœurs, machine témoin ([SERVER_PROFILE.md](SERVER_PROFILE.md)). `8 fils` devient **2** pour l'oracle du serveur ; les bornes longues peuvent tourner ailleurs.
-3. **Versions mesurées** : `planner-fix` reste la version notée. Le noyau Java (`FILTRE`, confirmé par `reconfirm` : `etalonnage` n'est pas retenu) reçoit la même formule, dans une colonne à part ; question 1.
+3. **Versions mesurées** (chef, 3 déc.) : la version notée est le **noyau intégré au produit** (`FILTRE`, `etalonnage` non retenu), Timefold (`planner-fix`) en comparaison. L'intégration doit donc être **finie avant la campagne de verdict** ; elle est soumise au chef (aucun plan à ce jour). Le § 1 et le § 8 du protocole sont à réécrire en conséquence.
 4. **H5** : réoptimisation depuis le planning **publié**, sinon le dernier état validé (chef). Latence du glisser-déposer : `bench/moves`, p95 par geste, en annexe sans note.
 5. **Débit** : toute comparaison entre versions qui n'évaluent pas la même part des coups se lit en coups/s **et** en éval./s (leçon de CX-17) ; essais d'au moins 3 000 000 coups, 15 blocs appariés en rotation.
 6. **Critères écrits et commités avant la mesure** ; un critère non tenu reste affiché même si une confirmation le contredit.
 7. **Graines** : calibration 1 à 99 ; développement 201 à 203 ; 301 à 303 **scellées**, jamais dans une étude d'amélioration ; verdict 1 000 à 1 009, jamais ouvertes avant le gel.
 8. **E7** : perturbations du prompt (absence, fermeture de salle, cours ajouté), plus « effectif en hausse », à comparer aux quatre de `transforms.perturb`. *Non vérifié* : que ces quatre couvrent les trois du prompt.
 
-## 6. Questions au chef
+## 6. Note (chef, 3 déc., confirmé)
 
-1. Le noyau Java est-il noté à côté de `planner-fix` ? **Proposition : oui**, deux notes séparées, jamais additionnées.
-2. X de H7 ? **Proposition : 3 points**, borne basse de l'intervalle.
-3. Verdict sur la référence et le supérieur privé seulement, les autres contextes « non évalués » ? **Proposition : oui.**
-4. Note unique ou une par contexte ? **Proposition : une par contexte**, sans moyenne.
-5. Le calendrier entre-t-il dans le protocole ? **Proposition : seulement si CX-17 est fusionnée avant le gel.**
+- **Une note sur 10 par contexte** (référence, supérieur privé), jamais moyennée : note sur 100 divisée par 10, intervalle à 95 %, et une note par critère. « NON FIABLE » dès qu'un planning annoncé faisable est invalide.
+- **Poids** : temps 10 (au lieu de 20), **adaptation 10** ; qualité 25, contraintes 20, scalabilité 15, robustesse 10 et réoptimisation 10 inchangées ; total 100.
+- **Juge extérieur** : ITC-2007 paires, dans la qualité, sans point de plus ; comparé aux meilleurs résultats publiés. Nos règles diffèrent d'ITC-2007 : la comparaison passe par `itc_cost` (`bench/public/cbctt.py`), dont la portée est à écrire avant l'ouverture.
+- **Adaptation** : aucune formule. Piste (*non décidée*) : H7 et la part des familles du catalogue supportées, par contexte. À proposer au chef avant le gel.
 
-Estimation de durée : `python -m bench.runner <campagne> --estimate`, à produire après les réponses et à vous annoncer avant tout lancement. Elle n'a **pas** été calculée ici.
+## 7. Questions encore ouvertes
+
+1. X de H7 ? **Proposition : 3 points**, borne basse de l'intervalle.
+2. Formule de l'adaptation (10 points) : à vous proposer après R7 et le plan d'intégration.
+3. Le calendrier entre-t-il dans le protocole ? **Proposition : seulement si CX-17 est fusionnée avant le gel.**
+4. Le contexte supérieur privé reste marqué « paramètres supposés » (94 %, CX-07) dans sa note ? **Proposition : oui**, écrit sur la note elle-même.
+
+Estimation de durée : à produire par `python -m bench.runner <campagne> --estimate` après les réponses, avant tout lancement ; non calculée ici.
