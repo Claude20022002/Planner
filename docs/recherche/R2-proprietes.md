@@ -62,4 +62,4 @@ Pièges : (a) une règle filtrée doit **quand même** être comptée par le vé
 
 ## 7. Questions ouvertes
 
-Q4 à Q7 de [QUESTIONS.md](QUESTIONS.md) : poids de stabilité du catalogue, barrettes au lycée sous v1.3, activation contradictoire dans `profils.md`, niveau plancher des règles h01 à h03.
+Q4 à Q7 de [QUESTIONS.md](QUESTIONS.md), toutes tranchées le 3 déc. : Q4 et Q6 acceptées par le coordinateur ; Q5 reportée par le chef ; Q7 décidée par le chef (c01, c02, h01, h02 et h03 restent dures ; plancher écrit dans le schéma).

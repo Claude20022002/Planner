@@ -15,6 +15,7 @@ Travaux du brief, dans l'ordre : R3, R2, R4, R6, R1, R5, relecture du modèle. U
 
 | Étape | Commit | Livraison |
 |---|---|---|
+| Décisions et Q8 | voir `git log` | Décisions du chef Q1, Q2, Q7 reportées (R3, modèle § 11, schéma du profil) ; Q5 reportée ; objection Q8 du coordinateur acceptée et corrigée (profondeur 1 exacte pour une seule chassée) |
 | Modèle | `ef24dca2` | `MODELE_MATHEMATIQUE.md` relu contre le contrat v1.3 : toutes les définitions écrites sans renvoi au code (ensembles, décomptes durs, termes souples, $P$, réunions, volume, multiplicateurs de semaines) ; trois erreurs corrigées (salle en distanciel, $s_{10}$, $o_{01}$) ; filtre de conflit fixe seulement sans jour fermé |
 | R5 | `7c34601d`, `3c335b93` | Une LNS retenue : 4 types de fenêtres guidées par le coût, taille adaptative de 8 à 64, reconstruction par le noyau (CP-SAT au banc seulement), 4 critères d'arrêt ; expérience, ablation, critère de décision. Seuils : hypothèses |
 | R1 | `0afa430e` | Lach et Lübbecke 2012 et Burke et al. 2010 lus en entier ; Hall par case insuffisant avec les séances doubles (contre-exemple), donc étape 1 = borne ; supernœuds définis pour nos séances ; protocole de mesure |
@@ -37,7 +38,7 @@ Voir [docs/recherche/QUESTIONS.md](../recherche/QUESTIONS.md). Pour le chef : Q1
 
 ## Reste à faire, dans l'ordre
 
-1. Réponses du chef et du coordinateur à Q1 à Q7, puis reporter les décisions dans R2, R3 et le modèle.
+1. Aucune question ouverte. Si une objection de relecture arrive, la traiter comme Q8.
 2. Si le chef le demande : revérifier ligne à ligne les colonnes Timefold et noyau du modèle (§ 3, § 4).
 3. Les expériences (R1 § 4, R4 § 5, R5 § 4, R6 § 5) reviennent au coordinateur et aux agents qui codent, pas au chercheur.
 

@@ -114,6 +114,16 @@
       "description": "exclut (contrat v1.3, § 3.7) : calendrier actif ⟂ contraintes déclarées actives.",
       "if": {"properties": {"modules": {"properties": {"calendrier": {"properties": {"actif": {"const": true}}, "required": ["actif"]}}, "required": ["calendrier"]}}, "required": ["modules"]},
       "then": {"properties": {"modules": {"properties": {"declarees": {"properties": {"actif": {"const": false}}}}}}}
+    },
+    {
+      "description": "plancher (décision du chef, 3 déc., Q7) : c01, c02, h01, h02, h03 toujours dures, jamais réglables.",
+      "properties": {"regles": {"properties": {
+        "c01": {"properties": {"niveau": {"const": "dur"}}},
+        "c02": {"properties": {"niveau": {"const": "dur"}}},
+        "h01": {"properties": {"niveau": {"const": "dur"}}},
+        "h02": {"properties": {"niveau": {"const": "dur"}}},
+        "h03": {"properties": {"niveau": {"const": "dur"}}}
+      }}}
     }
   ]
 }
