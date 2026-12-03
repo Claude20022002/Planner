@@ -12,7 +12,7 @@ public final class Noyau {
         long maximum = Long.MAX_VALUE, graine = 1, check = 0;
         double secondes = Double.POSITIVE_INFINITY;
         boolean faisabilite = false;
-        Strategie strategie = Strategie.BASE;
+        Strategie strategie = Strategie.FILTRE;
         Path audit = null;
         for (int i = 1; i < args.length; i++) {
             switch (args[i]) {

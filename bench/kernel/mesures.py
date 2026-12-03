@@ -16,8 +16,7 @@ def main():
     parser.add_argument("cellules", nargs="+")
     parser.add_argument("--cbctt", type=Path)
     parser.add_argument("--instances", type=Path)
-    parser.add_argument("--ablations", nargs="+", choices=("base", "guide", "filtre", "etalonnage", "descente"),
-                        default=["base"])
+    parser.add_argument("--ablations", nargs="+", choices=("base", "guide", "filtre", "etalonnage", "descente"))
     parser.add_argument("--seconds", type=float, default=60)
     parser.add_argument("--seeds", type=int, nargs="+", default=[101, 102])
     parser.add_argument("--sortie", type=Path, required=True)
@@ -37,14 +36,14 @@ def main():
                     instance = convert(args.cbctt / f"{cellule}.ctt")
                 else:
                     instance = generate(cellule, seed=graine)
-                for variante in args.ablations:
+                for variante in args.ablations or [None]:
                     cpu_percent()
                     record, _ = solve(instance, args.seconds, 1, graine, _ablation=variante)
                     charge = cpu_percent()
-                    record["campaign"] = f"kernel-{variante}"
+                    record["campaign"] = f"kernel-{variante}" if variante else "kernel-dev"
                     sortie.write(json.dumps(record, ensure_ascii=False) + "\n")
                     sortie.flush()
-                    print(cellule, graine, variante, record["status"], record["objective"], record["t_search"],
+                    print(cellule, graine, variante or "courant", record["status"], record["objective"], record["t_search"],
                           record["nodes_or_iterations"], f"{charge:.1f} % CPU", record["error"] or "", flush=True)
 
 

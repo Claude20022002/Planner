@@ -234,7 +234,7 @@ def test_filtre_conserve_les_coups_acceptes(dossier):
     index = exporter(instance, chemin, "full", instance["planted"])
     options = ("--seed", 101, "--moves", 4000, "--check", 1)
     reference, score, coups = lire_resultat(_java(chemin, *options, "--ablation", "base"), index)
-    filtre, score_filtre, coups_filtre = lire_resultat(_java(chemin, *options, "--ablation", "filtre"), index)
+    filtre, score_filtre, coups_filtre = lire_resultat(_java(chemin, *options), index)
     assert coups == coups_filtre == 4000
     assert score == score_filtre and reference["assignments"] == filtre["assignments"]
     assert [c for _, c, _ in reference["trajectory"]] == [c for _, c, _ in filtre["trajectory"]]
