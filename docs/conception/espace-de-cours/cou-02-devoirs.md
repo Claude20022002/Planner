@@ -25,7 +25,7 @@
 3. un dépôt **après** la date limite est **accepté** et marqué `en_retard` (Q5), sauf option « dépôt fermé » si le chef la retient ;
 4. l'enseignant **télécharge** le rendu, **note** (0–20) + commentaire ; l'étudiant est notifié (chemin existant « Devoir corrigé ») ;
 5. la **revue de sécurité** est écrite et appliquée : alignée BIB-05/06 (**pas d'antivirus produit** pour l'instant, Q2) ; le libellé « antivirus » du module est corrigé au visa ;
-6. les **devoirs-quiz** (ClassQuiz) restent hors cœur de ce plan (Q1) : flag `DEVOIRS_ACTIFS` et interaction à trancher.
+6. les **devoirs-quiz** (ClassQuiz) restent derrière `DEVOIRS_ACTIFS` ; le fichier a **`DEVOIRS_FICHIER_ACTIFS`** (Q1).
 
 **Vérification** : (a) type interdit → 400/415 ; (b) étudiant A ne GET pas la copie de B ; (c) dépôt après limite → `en_retard` true ; (d) parcours enseignant→étudiant→note bout en bout sous flag ON.
 
@@ -53,14 +53,14 @@
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Périmètre : fichier seul, ou aussi quiz ? | **COU-02 = devoir-fichier** (recréation MinIO). Les devoirs-quiz restent le code existant ; les rallumer (`DEVOIRS_ACTIFS`) peut être **le même interrupteur** ou un second — proposition : **un flag** `DEVOIRS_ACTIFS` pour les deux familles une fois le fichier prêt, pour ne pas rouvrir le quiz sans le fichier. | | oui |
+| 1 | Périmètre : fichier seul, ou aussi quiz ? | **COU-02 = devoir-fichier** (MinIO). Mesure code : `DEVOIRS_ACTIFS` / `exigerDevoirsActifs` ferme **aussi** les devoirs-quiz ClassQuiz (`devoirRoutes`, service `type=quiz`, UI). Proposition : **deux drapeaux** — `DEVOIRS_FICHIER_ACTIFS` (fichier COU-02) et `DEVOIRS_ACTIFS` (quiz ClassQuiz, comportement actuel). Livrer le fichier sans rouvrir ClassQuiz. | | oui |
 | 2 | **Antivirus** ? | **Sans antivirus** pour l'instant (aligné BIB-06 / INS-01). Contrôles : taille, MIME annoncé, **signature magique** (+ structure Office comme BIB si applicable). Corriger le libellé du module COU-02. | | oui |
 | 3 | **Types** acceptés ? | Premier lot = **même jeu que BIB** (PDF, DOC, DOCX, PPT, PPTX) + images déjà dans `fichiers.js` (PNG/JPEG/WebP) si utiles aux énoncés. **Pas** la liste large §14.6 (code source, odt, archives génériques) en V1. | | oui |
 | 4 | **Taille** max ? | **20 Mo** comme BIB-05 (plus les 10 Mo BLOB historiques). Pas de réglage par école en V1. | | oui |
 | 5 | **Après la deadline** ? | **Accepter** le dépôt et poser `en_retard = true` (ancien comportement + §14.6). Option « fermer le dépôt » = hors V1 ou bool sur le devoir (proposition : **hors V1**). | | oui |
 | 6 | **Remplacer** sa copie ? | Tant que `note === null` : oui (écrase l'objet MinIO + métadonnées). Une fois noté : 409. | | oui |
 | 7 | **Stockage** ? | Seau `planner`, préfixe `ecoles/<école>/devoirs/...` ; ajouter le domaine `devoirs` dans `DOMAINES` de `stockage.js`. Métadonnées en base (`FichierDevoir` **sans** BLOB `contenu` — migration qui retire la colonne ou la laisse null). Liens téléchargement signés (modèle BIB). | | oui |
-| 8 | **BLOB historiques** ? | Aucune donnée réelle attendue en dépôt public / démo. Migration : drop colonne `contenu` ou table recréée propre ; lignes `type=fichier` orphelines restent 404 jusqu'à recréation. Pas de migration de contenu BLOB → MinIO en V1. | | non |
+| 8 | **BLOB historiques** ? | « Aucune donnée réelle » **n'est pas prouvé**. Migration **irréversible** : avant `removeColumn('contenu')`, `SELECT COUNT(*) FROM FichiersDevoirs` (+ éventuellement `SUM(LENGTH(contenu))`) ; si `COUNT > 0` → **arrêter** la migration. Commande prod pour le chef : `SELECT COUNT(*) AS n_fichiers, COALESCE(SUM(LENGTH(contenu)),0) AS octets_blob FROM FichiersDevoirs;` — visa seulement si n=0 (ou purge/export hors V1). Pas de BLOB→MinIO en V1. | | **oui** |
 | 9 | **Dépendance BIB** ? | Code après **BIB-05** (stockage) disponible sur `main` ; réutiliser le client stockage. BIB-06 API bibliothèque **pas** requise pour le catalogue ; seulement les primitives fichiers. | | oui |
 | 10 | **Notation** V1 ? | Note 0–20 + commentaire texte. **Pas** de fichier annoté en retour (reporté). | | oui |
 | 11 | **Multi-fichiers** par rendu ? | **Un fichier** par rendu en V1 (comme l'ancien). Multi = plus tard. | | oui |
@@ -69,7 +69,9 @@
 | 14 | Versement au **carnet** (VSC-08) ? | **Non** en COU-02. Note dans `DevoirRendu` seulement ; COU-06 / VSC plus tard. | | oui |
 | 15 | Migration : numéro ? | **Réservé au visa** (drop BLOB + domaine stockage ; éventuellement colonnes `cle_objet` / `empreinte` sur `FichierDevoir`). | | non |
 | 16 | Exemples ? | Fictifs : « M. Benali », groupe « Gestion 2A », fichier `dossier-2099.pdf`. | | non |
-| 17 | Découpage L ? | **Trois lots** : (a) migration + stockage MinIO + API fichier (énoncé/copie/note) + tests sécurité ; (b) UI web enseignant/étudiant ; (c) flag ON + notifications + recette parcours + mobile lecture seule. | | oui |
+| 17 | Découpage L ? | **Trois lots** : (a) migration + stockage MinIO + API fichier (énoncé/copie/note) + tests sécurité ; (b) UI web enseignant/étudiant ; (c) flag fichier ON + notifications + recette parcours + mobile lecture seule. | | oui |
+| 18 | **Conservation** copies / MinIO ? | Proposition : **2 ans** après `date_limite`, puis purge job (métadonnées + objet) ; énoncés enseignant : même durée. | | **oui** |
+| 19 | **Compte anonymisé** : sort des copies ? | À l'anonymisation : **supprimer** objets MinIO des copies de cet `id_user` + lignes `FichiersDevoirs` / rendus liés. En COU-02 : suppression complète des fichiers de la personne (pas de conservation anonymisée des objets). | | **oui** |
 
 ## 4. Solution
 
@@ -99,15 +101,15 @@ sequenceDiagram
 
 ### 4.3 API (proposition, noms à caler sur l'ancien)
 
-Réactiver sous `exigerDevoirsActifs` :
+Sous `exigerDevoirsFichierActifs` (nouveau, Q1) pour le fichier ; le quiz reste sous `exigerDevoirsActifs` :
 
 - `POST /api/devoirs` accepte `type: "fichier"` (+ champs consignes, dates…)
 - `PUT/GET …/enonce` — enseignant
 - `PUT/GET …/copie` — étudiant (PUT) ; enseignant GET copie d'un `id_user`
-- `PUT …/copies/:idUser/note` — enseignant
+- `PUT …/copies/:idUser/note` — enseignant (**aussi sans fichier** : rendu papier EP-18, Q ci-dessous)
 - Lister / détail : ne plus 404 les `type=fichier` actifs
 
-Réutiliser limiteurs auth / upload raisonnables (aligner BIB quotas si pertinent — Q ouverte au code).
+Réutiliser limiteurs auth / upload raisonnables (aligner BIB quotas si pertinent).
 
 ### 4.4 Données
 
@@ -120,14 +122,14 @@ FichierDevoir (évolué)
   -- contenu BLOB : retiré (migration)
 
 DevoirRendu
-  … inchangé ; brancher en_retard, note, commentaire, note_le
+  … + mode_rendu éventuel (`fichier` | `papier` / `sans_fichier`) ; brancher en_retard, note, commentaire, note_le
 ```
 
 ### 4.5 UI web
 
-- Enseignant : créer devoir fichier (hors panneau « quiz seulement »), déposer énoncé, voir copies, noter.
+- Enseignant : créer devoir fichier (hors panneau « quiz seulement »), déposer énoncé, voir copies, noter — **y compris un étudiant sans fichier** (rendu papier EP-18 en V1).
 - Étudiant : consigne, dépôt, statut retard, note/commentaire.
-- Masquage tant que flag off (D-1/D-2).
+- Masquage tant que `DEVOIRS_FICHIER_ACTIFS` off ; quiz inchangé derrière `DEVOIRS_ACTIFS`.
 
 ## 5. Fichiers créés ou modifiés
 
@@ -146,8 +148,9 @@ DevoirRendu
 ## 6. Données et migration
 
 - Module propriétaire : COU.
-- Migration : retirer/neutraliser BLOB ; colonnes objet MinIO ; **n° réservé au visa**.
-- Base peuplée : anciens `type=fichier` restent inaccessibles ou à purger (Q8).
+- Migration : retirer BLOB **après comptage Q8** ; colonnes objet MinIO ; **n° réservé au visa**.
+- Base peuplée : si `FichiersDevoirs` non vide → migration refusée jusqu’à décision chef (Q8).
+- Conservation / anonymisation : Q18–Q19.
 
 ## 7. Sécurité, isolation et exigences produit
 
@@ -155,7 +158,7 @@ DevoirRendu
 - Étudiant : uniquement sa copie (critère module).
 - Pas d'antivirus produit (Q2) ; signature + types bornés.
 - EP-13 : pas d'envoi tiers.
-- EP-18 : dépôt **web** ; élève sans appareil → rendu papier / saisie enseignant hors V1 (noter comme limite) ; enseignant peut noter sur poste école.
+- EP-18 : dépôt **web** ; **V1** : l’enseignant peut noter un rendu **papier sans fichier** (statut dédié) ; l’élève voit la note comme un rendu fichier.
 - EP-19 / N3 : poids affiché avant téléchargement / dépôt.
 - Journal : pas de contenu fichier dans les logs.
 
@@ -173,7 +176,7 @@ DevoirRendu
 
 | Contexte | Ce que fait la fonction | Preuve ou test |
 |---|---|---|
-| **A. Élève sans téléphone** | Dépose sur **poste web** école / maison. Sans aucun appareil : pas de dépôt numérique V1 — l'enseignant note un rendu papier hors système (limite assumée). | Parcours web |
+| **A. Élève sans téléphone** | Dépose sur **poste web** école / maison. Sans dépôt numérique : l'enseignant **note un rendu papier en V1** (pas de fichier requis) ; l'élève voit la note. | Test note sans PUT copie |
 | **B. Connexion lente** | Poids avant envoi ; reprise si client BIB-like (Range sur téléchargement enseignant). Dépôt : échec net si coupure (pas de demi-fichier noté). | Tests taille / erreur |
 | **C. Projecteur** | Consigne projetable ; dépôt et notation sur poste. | Recette manuelle |
 
@@ -186,7 +189,9 @@ DevoirRendu
 5. Remplacement avant note OK ; après note 409.
 6. Flag OFF → 503 sur routes fichier.
 7. Parcours E2E (lot c).
-8. Régression devoir-quiz si flag commun.
+8. Flags séparés : fichier ON / quiz OFF et l’inverse.
+9. Note papier sans fichier (EP-18) → 200 ; isolation inchangée.
+10. Migration Q8 : `COUNT > 0` → échec migration (test unitaire migration).
 
 ## 9. Étapes de livraison
 
@@ -201,7 +206,9 @@ DevoirRendu
 
 | Risque | Mitigation |
 |---|---|
-| Rouvrir quiz sans fichier | Q1 : un flag après fichier prêt |
+| Rouvrir quiz sans fichier | Q1 : deux flags |
+| Drop BLOB avec données | Q8 : comptage + stop |
+| Conservation / RGPD | Q18–Q19 |
 | BLOB / sauvegardes | Migration hors BLOB |
 | Types trop larges | Q3 : liste BIB |
 | Confusion StudyLib | Voie B explicite |
@@ -211,7 +218,7 @@ Retour arrière : flag `false` ; domaine MinIO inutilisé.
 
 ## 11. Hors périmètre
 
-- Devoir-quiz ClassQuiz (sauf bascule flag Q1).
+- Devoir-quiz ClassQuiz (flag séparé Q1 ; pas de modification quiz dans ce lot sauf isolation des flags).
 - Multi-fichiers, fichier annoté retour, carnet VSC.
 - Dépôt mobile fichier.
 - Antivirus produit.
