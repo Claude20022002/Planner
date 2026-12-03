@@ -1,4 +1,4 @@
-# BENCHMARK_CONTRACT · v1.1
+# BENCHMARK_CONTRACT · v1.2
 
 Source unique de vérité du banc d'essai du solveur (MOT-14). Textes en français, code et identifiants en anglais.
 **Seul l'agent principal (coordinateur) modifie ce fichier et `bench/schemas/`.** Un agent qui a besoin d'un
@@ -37,7 +37,7 @@ ASCII, sans `dureeSecondes`).
 `problem` :
 
 - `creneaux` : `id, jour (1..6), debut, fin` (minutes), `rang, regime, suivantId, finAvecSuivant` (nuls en fin de demi-journée) ;
-- `salles` : `id, nom, capacite, type, equipements[], campusId` ;
+- `salles` : `id, nom, capacite, type, equipements[], campusId` ; facultatifs (v1.2, § 3.6) : `tolerance {relative_pct, places}`, `hard_cap` ;
 - `voeux` : `enseignantId, creneauId, type` (`INDISPONIBLE`, `EVITER`, `PREFERE`) ;
 - `ressources` : `nature` (`GROUPE`, `ENSEIGNANT`), `id` ;
 - `parametres` : `maxMinutesJourGroupe, maxMinutesJourEnseignant, trajetDefautMinutes, trajets {"1-2": 30}` ;
@@ -78,7 +78,7 @@ le solveur annonce `dur = 0` (constat de MOT-02 : réponses « 0hard » dont la 
 | `h01_room_clash` | Salle déjà occupée | paires de leçons de même salle qui se chevauchent |
 | `h02_teacher_clash` | Enseignant déjà pris | par enseignant, paires de ses leçons qui se chevauchent (avec ou sans salle) |
 | `h03_group_clash` | Groupe déjà pris | par feuille, paires de ses leçons qui se chevauchent (avec ou sans salle) |
-| `h04_capacity` | Capacité de la salle | si `effectif > capacite` : `1 + (effectif - capacite) / 10` |
+| `h04_capacity` | Capacité de la salle | si `effectif > limite` (§ 3.6 ; sans marge, `limite = capacite`) : `1 + (effectif - limite) / 10` |
 | `h05_room_type` | Type de salle | `typeSalleRequis` non nul et différent du type de la salle |
 | `h06_equipment` | Équipements de la salle | au moins un équipement requis manque (1 par leçon) |
 | `h07_room_required` | Salle requise en présentiel | leçon en présentiel sans salle |
@@ -131,6 +131,8 @@ Sans contraintes déclarées, le niveau intermédiaire vaut 0. La comparaison au
 
 ### 3.5 Objectif unique, à minimiser
 
+v1.2 : `C` inclut `s10_overcapacity` (§ 3.6), nul sans marge. `s08_room_size` est inchangé.
+
 `P` = somme, sur les leçons, du nombre maximal de vœux `PREFERE` qu'un créneau recevable (bon régime, suivant présent si
 longueur 2) peut toucher. `C = Σ w_k · n_k (k ≠ s06) + w_s06 · (P - n_s06) + Σ souples déclarés`. Donc **C ≥ 0** et
 `C = w_s06 · P - souple_natif`. L'ordre est lexicographique : dur, puis intermédiaire, puis C.
@@ -138,6 +140,24 @@ longueur 2) peut toucher. `C = Σ w_k · n_k (k ≠ s06) + w_s06 · (P - n_s06) 
 
 Profils : **`core`** = toutes les règles dures et s01 à s08, avec s09 à 0 ; **`full`** = les neuf poids par défaut.
 Les trois adaptateurs tiennent `core` ; CP-SAT tient aussi `full`. Aucune comparaison entre profils.
+
+### 3.6 Marge de capacité (v1.2)
+
+**Pas encore tenu par le code** : le vérificateur v1.1 ignore ces champs jusqu'à `TASK-CX-12` ; aucune instance à marge avant.
+
+Par salle : `tolerance.relative_pct` (entier, 0 à 100) et `tolerance.places` (entier ≥ 0), chacun facultatif ; `hard_cap` (entier ≥ 0, facultatif). Entiers seulement, divisions tronquées.
+
+- `d_max` = le plus petit de `capacite × relative_pct / 100` et `places`, parmi ceux qui sont donnés ; 0 si aucun.
+- `limite = capacite + d_max`, abaissée à `hard_cap` s'il est donné (un `hard_cap` inférieur à la capacité l'abaisse aussi). `h04` se mesure sur `limite`.
+- `excess = max(0, effectif - capacite)`. `a = ceil(d_max / 3)`, `b = ceil(2 × d_max / 3)`.
+  `s10_overcapacity = 2 × min(excess, a) + 6 × max(0, min(excess, b) - a) + 18 × max(0, excess - b)`, somme sur les leçons ayant une salle. Convexe, entier, ajouté à `C` tel quel.
+  Les pentes 2, 6 et 18 sont **provisoires**, au visa du chef ; elles ne sont pas une clé de `poidsDesRegles` tant que le service ne les connaît pas (une clé inconnue est refusée).
+- `o01_avoidable` (compté à part, ni dur ni souple) : leçon non épinglée en dépassement alors qu'une salle de même campus, du type et des équipements demandés, avec `capacite >= effectif`, est libre sur tous ses intervalles.
+- Sans `tolerance` ni `hard_cap` : mêmes valeurs qu'en v1.1, au point près.
+- `solution.v1.overcapacity` (facultatif) : `[{lesson_id, slot_id, room_id, excess, excess_pct}]`, une ligne par leçon en dépassement, `excess_pct = 100 × excess / capacite` tronqué. Le vérificateur rend toujours la
+  sienne et pose `overcapacity_mismatch = true` si une liste donnée diffère ; la solution est alors **invalide**.
+- Adaptateur qui ne connaît pas la marge : refus clair, jamais de marge ignorée en silence. Le service Timefold actuel ignore les champs inconnus (constat M5) : il calcule en dur.
+- Relation métamorphique : augmenter `relative_pct`, `places` ou `hard_cap` n'augmente jamais l'**optimum** de C ni ne rend infaisable.
 
 ## 4. Gap, formule unique
 
@@ -182,7 +202,8 @@ bench.verifier : verify(instance, solution) -> report
   python -m bench.verifier instance.json solution.json
 bench.adapters.<name> : solve(instance, time_limit, threads, seed, profile="core", warm_start=None) -> (run_record, solution)
   python -m bench.adapters.<name> instance.json --time-limit 30 --threads 1 --seed 1 --profile core
-report = {feasible, complete, hard{code:int}, medium{code:int}, soft{code:int}, hard_total, medium_total, objective, preferred_max}
+report = {feasible, complete, hard{code:int}, medium{code:int}, soft{code:int}, hard_total, medium_total, objective, preferred_max,
+          overcapacity[], avoidable:int, overcapacity_mismatch:bool}   # les trois derniers : v1.2
 ```
 
 `solution.v1` : `{schema_version, instance_hash, solver, assignments: [{lesson_id, slot_id|null, room_id|null}]}`.
@@ -199,3 +220,4 @@ Graines : 1 à 99 pour la **calibration**, 1 000 et plus pour le **verdict**.
 - **v1.0** (2 déc. 2026, R0).
 - **v1.1** (2 déc. 2026, R1) : types des identifiants, sens de `groupes`, départage des tris, réponses aux questions de CX-01 à CX-03. Vérificateur confronté
   au score natif de l'image corrigée : 100 cas sur 100 sans écart, sur les 20 règles.
+- **v1.2** (3 déc. 2026) : marge de capacité (`tolerance`, `hard_cap`, `s10_overcapacity`, `overcapacity`, `o01_avoidable`), demandée par le chef ; **pentes et valeurs par défaut au visa**. Sans marge, rien ne change.

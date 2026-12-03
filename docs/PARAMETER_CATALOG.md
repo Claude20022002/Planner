@@ -67,7 +67,7 @@ Lignes lues sur `etude/mot-14-banc-solveur` (`solver/` et `backend/` = `main` `d
 |---|---|---|
 | 1. Heures réelles ? | **Oui** : chaque créneau porte un jour, un début et une fin en minutes ; les conflits se jugent sur les heures. Mais une séance ne commence qu'au début d'un créneau de la grille | `models/Creneau.js:22-26`, P:50-55 ; `T domain/Creneau.java` (`calculerAtomes`) ; sonde « grilles qui se chevauchent » : conflit vu |
 | 2. Durées variables ? | **Partiel**. Les créneaux d'une même grille peuvent durer 55, 90 ou 120 min (sonde : planning valide), mais la séance ne demande pas une durée : elle prend celle du créneau reçu. 1 ou 2 créneaux ; 3 refusé. Demi-journée : seulement si elle fait deux créneaux | P:132, `rest/ProblemeRecu.java:49`, sondes « durées 55, 90 et 120 », « séance de trois créneaux » (HTTP 400) |
-| 3. Pauses ? | **Implicites** : un trou de la grille. Une séance simple ne chevauche jamais une pause. Une séance double **enjambe** une pause de 30 min au plus ; elle ne franchit pas midi (12 h 30, en dur). Aucun repas garanti si la grille est continue | P:34, P:45 ; sonde « pause de 30 min » : acceptée |
+| 3. Pauses ? | **Implicites** : un trou de la grille. Une séance simple ne chevauche jamais une pause. Une séance double **enjambe** une pause de 30 min au plus ; elle ne franchit pas midi (12 h 30, en dur). Aucun repas garanti si la grille est continue | P:34, P:45 ; sonde « pause de 30 min » : acceptée par le calcul ; le seuil de 30 min est posé par P:45 |
 | 4. Selon le jour, le niveau, la période ? | Jour : oui (la grille est par jour). Niveau : par **régime** de filière seulement (P:121). Ramadan : **après** le calcul, même rang, horaires réduits (`planning/ramadan.js:5-9`, R:203) ; le calcul ignore ces durées. Vendredi : grille ou plage interdite déclarée. **Semaines A/B : non** ; début et fin de semaine par enseignement au déploiement seulement (`deploiement.js:96-97`). Examens : hors calcul | idem |
 | 5. Ouvertures et disponibilités ? | École : par la grille. Salles : drapeau, ou plage déclarée. Enseignants : **au créneau**, jamais à la minute | `models/Disponibilite.js:37`, P:229-237 |
 | 6. Trajets ? | Entre campus, en minutes, deux à deux, entre séances voisines. **Entre bâtiments : non** | T `…:201-227`, P:253 |
@@ -76,9 +76,9 @@ Lignes lues sur `etude/mot-14-banc-solveur` (`solver/` et `backend/` = `main` `d
 établissement (ouverture par jour et régime, pas de temps, départs permis, pauses nommées interdites) et séance = **intervalle** `[s, s + d[` avec `d` en multiples du pas. On la **compile** en une liste de
 positions (départ, durée) : le noyau raisonne déjà ainsi (`bench/kernel/java/Grille.java`, `Position`), la salle et les personnes en `NoOverlap`. Les trous et « à la suite » se comptent en **minutes**, plus en rangs.
 
-| Pas | Créneaux (6 j × 9 h → `S3`, `S4`) | Couples leçon × créneau × salle, S4 | Noyau, évaluations/s S3 / S4 | Premier planning S3 / S4 |
+| Pas | Créneaux (5 j × 9 h, midi compris) | Couples leçon × créneau × salle, S4 | Noyau, évaluations/s S3 / S4 | Premier planning S3 / S4 |
 |---|---:|---:|---:|---:|
-| 60 min (actuel) | 45 | 0,54 M | 244 000 / 198 000 | 0,16 / 0,18 s |
+| 60 min (une séance simple dure 60 min) | 45 | 0,54 M | 244 000 / 198 000 | 0,16 / 0,18 s |
 | 30 min | 85 | 1,01 M | 268 000 / 191 000 | 0,15 / 0,19 s |
 | 15 min | 165 | 1,97 M | 229 000 / 152 000 | 0,20 / 0,23 s |
 | 5 min | 485 | 5,79 M | 114 000 / 106 000 | 0,33 / 0,36 s |
@@ -119,7 +119,7 @@ Sonde : groupe de 20, seule salle de 18 → Timefold `-1hard` et séance **sans 
 - `d_max = min(⌊capacite × relative_pct / 100⌋, places)` (un seul des deux donné : lui ; aucun : 0) ; `limite = min(capacite + d_max, hard_cap)`. `hard_cap` peut aussi **abaisser** la capacité.
 - Dur : `effectif ≤ limite` (h04 mesuré sur `limite`).
 - Souple `s10_overcapacity` : `d = max(0, effectif − capacite)`, coût convexe par tiers de `d_max` : 2 par place dans le premier tiers, 6 dans le deuxième, 18 au-delà (bornes `⌈d_max/3⌉` et `⌈2 d_max/3⌉`).
-  Exemples : 30 places à +10 % : 1, 2, 3 places de trop coûtent 2, 8, 26 ; amphi de 100 à +10 % : 5 places coûtent 14, 10 places 80.
+  Exemples : 30 places à +10 % : 1, 2, 3 places de trop coûtent 2, 8, 26 ; amphi de 100 à +10 %, sans plafond en places : 5 places coûtent 14, 10 places 80.
 - **Deux exigences s'opposent** : « quelques places coûtent peu » et « jamais de dépassement si une salle suffisante est libre ». Aucun poids faible ne garantit la seconde contre les autres préférences. Proposition : poids
   modérés **et** une passe finale à créneaux figés, par couplage, qui minimise d'abord le dépassement ; le vérificateur signale tout dépassement **évitable** (`o01_avoidable` : une salle suffisante du même campus,
   admissible et libre sur ce créneau).
@@ -148,7 +148,7 @@ plafond jamais franchi, y compris `hard_cap < capacite` ; arrondis (`⌊⌋`) ; 
 Notices ou résumés lus, sauf mention ; aucun texte intégral lu pour les numéros 1, 2, 7 à 15 (14 : lu pour l'étude précédente).
 
 1. Müller, Rudová, Barták, *Minimal Perturbation Problem in Course Timetabling*, PATAT V, 2005 : <https://is.muni.cz/publication/621512>. 2. Müller, thèse, 2005 : <https://www.dei.unipd.it/~pini/fse-doc/corsi/phd05-Muller.pdf>.
-3. Liu, Wei, Li, arXiv 2610.37100 (en partie). 4. Lü, Hao, tabou adaptatif : <https://leria-info.univ-angers.fr/~jinkao.hao/papers/JoH2010.pdf> (notice). 5. Bellio et al., arXiv 1409.7186. 6. Junker, *QuickXplain*, AAAI 2004 :
+3. Liu, Wei, Li, arXiv 2610.37100 (en partie). 4. Tabou à voisinage composite : cité par la revue 14 (§ 4.2), article d'origine **non lu**. 5. Bellio et al., arXiv 1409.7186. 6. Junker, *QuickXplain*, AAAI 2004 :
 <https://mlanthology.org/aaai/2004/junker2004aaai-quickxplain>. 7. Lindahl, Sørensen, Stidsen, 2018 : <https://orbit.dtu.dk/en/publications/a-fix-and-optimize-matheuristic-for-university-timetabling/>. 8. Mikkelsen, Holm, 2022 (ITC 2019) :
 <https://link.springer.com/content/pdf/10.1007/s10951-022-00728-8.pdf>. 9. Oscillation et poids adaptatifs : <https://arxiv.org/pdf/1004.3147>. 10. <https://arxiv.org/pdf/2310.20334.pdf>. 11. Cacchiani, Caprara, Roberti, Toth, 2013 :
 <https://cris.unibo.it/handle/11585/185111>. 12. Hao, Benlic, 2011 : <https://leria-info.univ-angers.fr/%7Ejinkao.hao/papers/EJORITC2011.pdf>. 13. Bagger et al. : titres seulement. 14. Ceschia, Di Gaspero, Schaerf, arXiv 2201.07525.

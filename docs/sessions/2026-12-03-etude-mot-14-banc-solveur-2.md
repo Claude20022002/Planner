@@ -18,6 +18,9 @@
 - **Suite (8 h)** : CX-10 reçue, vérifiée et fusionnée ; CX-11 confiée à 8 h 03 (infaisables que les comptages ne voient pas). Décision du chef : **OR-Tools hors du produit**, comptages portés
   (`feat/mot-14-comptages`, `2d3a334b`, dossier `..	ravaux-planner\mot-14-comptages` ; phrases au visa du chef). Ne pas mettre à jour le dépôt du serveur avant la fin de `starts`.
 
+- **Point d'étape du chef (8 h 10)** : `docs/PARAMETER_CATALOG.md` (A à D), sondes (`results/audit/2026-12-03-parametres.json`), contrat v1.2 (marge de capacité) et schémas, CX-12 écrite et **non envoyée**.
+  Attendus du chef : pentes et défauts de la marge, plan de l'implémentation (`docs/PARAMETER_CATALOG.md` § D). Comptages : phrases visées, avertir sans bloquer.
+
 ## Vérifié
 
 - Noyau : 21 tests (Windows), 33 tests noyau et prototype (Linux, Java 21) ; 17 solutions d'instances que Codex n'avait pas vues, coût égal au vérificateur ; `--check 1` en `core` et `full`.
@@ -36,7 +39,8 @@
 |---|---|---|
 | 1 | Telegram : `@ClaudeCode2002_bot` n'a reçu **aucun** message (vérifié à 5 h 53 et à 7 h 04) | le chef écrit un message au bot ; l'agent pose ensuite `notify.env` sur le poste et sur le serveur |
 | 2 | OR-Tools dans le produit | **non** (chef, 3 déc.) ; comptages portés, phrases au visa |
-| 3 | Bloquer la génération sur un manque certain ? | proposition : non (au chef) |
+| 3 | Bloquer la génération sur un manque certain ? | **non, avertir** (chef, 3 déc.) ; phrases visées |
+| 4 | Marge de capacité : pentes 2/6/18, défauts +10 % et 5 places (cours, amphi), 0 (labo, info, atelier), passe finale contre les dépassements évitables | au visa |
 
 ## Reste à faire, dans l'ordre
 
