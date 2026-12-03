@@ -16,7 +16,7 @@ Le détail est dans [decisions.md](decisions.md) (2 déc.).
 
 **Visés par le chef (22 h 50)** : image de J1 ; réponses 2 à 6 d'ADM-11 (0098 à écrire). COU-12 et COU-02 : à corriger par l'agent de Cursor.
 
-**En cours** : MOT-14 (programme v2 du solveur, demande directe du chef) : audit fait, défaut critique corrigé (`fix/mot-14-score-stable`, PR à ouvrir), banc sur le serveur partagé, pilote en cours ; Codex sur le noyau Java (CX-09) puis SCIP (CX-08). Priorité du chef : le solveur, supérieur privé d'abord.
+**En cours** : MOT-14 (programme v2 du solveur, demande directe du chef) : audit fait, défaut critique corrigé (`fix/mot-14-score-stable`, PR à ouvrir), banc sur le serveur partagé, pilote fini ; noyau Java (CX-09) et SCIP (CX-08) intégrés ; essai OR-Tools mesuré (sans fusion) ; campagne des départs en cours ; Codex sur CX-10 (contraintes déclarées du noyau). Priorité du chef : le solveur, supérieur privé d'abord.
 
 **Toujours en attente** : recette MinIO de BIB-06 ; expert-comptable pour FIN-01 ; session du lot a de QUA-13.
 
