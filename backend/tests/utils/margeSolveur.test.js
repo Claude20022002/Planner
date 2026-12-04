@@ -1,6 +1,7 @@
 /** Transmission de la marge au solveur (MOT-14, étape 4) : mêmes limites que Node et que Timefold. */
 import { readFileSync } from "node:fs";
 import { evaluerCapaciteSalle } from "../../services/planning/capaciteSalle.js";
+import { comptagesAvantGeneration } from "../../services/generation/timefold/comptages.js";
 import { bornesSalle, pourLeSolveur } from "../../services/generation/timefold/probleme.js";
 
 const { cas } = JSON.parse(readFileSync(new URL("./donnees/capaciteSalle.json", import.meta.url), "utf8"));
@@ -87,4 +88,34 @@ test("un type absent envoie zéro place de marge, pas null", () => {
     const marge = { active: true, margePct: { [type]: 10 }, margePlaces: { [type]: null } };
     expect(bornesSalle(planner, marge).tolerance).toEqual({ relative_pct: 0, places: 0 });
     expect(evaluerCapaciteSalle(planner, 0, marge).limite).toBe(80);
+});
+
+test("sans marge ni plafond, le problème envoyé ne s'écarte de l'étape 3 que par deux champs nuls", () => {
+    const etape3 = {
+        dureeSecondes: 60,
+        creneaux: [{ id: 1, jour: 1, debut: 480, fin: 570, rang: 1, regime: "initiale", suivantId: null, finAvecSuivant: null }],
+        salles: [
+            { id: 1, nom: "A", capacite: 40, type: "Salle de cours", equipements: [], campusId: 3 },
+            { id: 2, nom: "B", capacite: 18, type: "Labo", equipements: ["paillasse"], campusId: 3 },
+        ],
+        voeux: [],
+        ressources: [{ nature: "GROUPE", id: 9 }],
+        parametres: { maxMinutesJourGroupe: 480 },
+        lecons: [{ id: "e1-1", effectif: 40 }],
+    };
+    const salles = etape3.salles.map((s) => {
+        const planner = { capacite: s.capacite, type_salle: s.type, marge_places: null, capacite_max: null };
+        const bornes = bornesSalle(planner, { active: false });
+        return { ...s, limite: evaluerCapaciteSalle(planner, 0, { active: false }).limite, ...bornes };
+    });
+    expect(salles.map((s) => s.limite)).toEqual([40, 18]);
+    expect(pourLeSolveur({ ...etape3, salles, enseignants: [{ id: "1", nom: "A" }], groupes: [], matieres: [] })).toEqual({
+        ...etape3,
+        salles: etape3.salles.map((s) => ({ ...s, tolerance: null, hard_cap: null })),
+    });
+    const lecon = { id: "l", enseignementId: 1, type: "TD", regime: "initiale", longueur: 1, enseignants: [1], feuilles: [1], effectif: 18, typeSalleRequis: null, equipementsRequis: [], distanciel: false };
+    const nominales = etape3.salles.map(({ id, type: typeSalle, capacite, equipements }) => ({ id, type: typeSalle, capacite, equipements }));
+    const avecLimite = salles.map(({ id, type: typeSalle, capacite, equipements, limite, tolerance, hard_cap }) => ({ id, type: typeSalle, capacite, equipements, limite, tolerance, hard_cap }));
+    const donnees = { lecons: [lecon], creneaux: etape3.creneaux, voeux: [], enseignants: [{ id_user: 1, nom: "A" }], occupations: [] };
+    expect(comptagesAvantGeneration({ ...donnees, salles: avecLimite })).toEqual(comptagesAvantGeneration({ ...donnees, salles: nominales }));
 });
