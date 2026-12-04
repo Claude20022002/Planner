@@ -33,7 +33,7 @@ Vérifier l'état avant de relancer ; ce que ni le plan ni les décisions n'éta
 ## Suite (0 h 10 à 0 h 20)
 
 Chef : « 1 oui 2 oui 3 oui 4 oui, j'ai poussé ». Plan du noyau **validé** (`c9b4b2eb`) ; forçage interdit au-delà de `capacite_max` (étape 5 de la marge) ; Q24 : table des trajets non complétée, école avertie ; adresse des commits corrigée (vérifiée). Décisions : `21853e16`.
-Contrat **v1.4** (§ 3.8), `n_unplaced` et `inherited_violations` facultatifs, missions **CX-21** (vérificateur) puis **CX-22** (noyau) écrites, **pas lancées** (`ced23aed`). Relancé après le schéma : 187 réussis (`analysis`, `adapters`, `verifier`, `runner`, avec `..ench-venv`), `test_noyau.py` réussi. Le Python par défaut n'a pas `highspy`.
+Contrat **v1.4** (§ 3.8), `n_unplaced` et `inherited_violations` facultatifs, missions **CX-21** (vérificateur) puis **CX-22** (noyau) écrites, **pas lancées** (`ced23aed`). Relancé après le schéma : 187 réussis (`analysis`, `adapters`, `verifier`, `runner`, avec `..bench-venv`), `test_noyau.py` réussi. Le Python par défaut n'a pas `highspy`.
 
 ## Questions
 

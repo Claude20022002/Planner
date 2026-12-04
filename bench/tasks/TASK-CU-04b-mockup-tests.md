@@ -14,4 +14,4 @@ Relu par le coordinateur : 45 tests réussis, aucune erreur ni débordement dans
 
 Seuil entre téléphone et tablette (votre question 1) : au chef. Votre question 2 : proposition acceptée.
 
-Terminé quand : `node --test dashboard/tests/*.test.js` passe ; rapport dans `..oites\cursor\sortie\` avec le mutant tué par chaque test. Jamais de push.
+Terminé quand : `node --test dashboard/tests/*.test.js` passe ; rapport dans `..boites\cursor\sortie\` avec le mutant tué par chaque test. Jamais de push.
