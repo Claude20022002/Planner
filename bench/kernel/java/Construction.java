@@ -44,10 +44,9 @@ final class Construction {
         execution.restantes = ordre.length;
         for (int l : ordre) {
             Donnees.Lecon lecon = d.lecons[l];
-            if (lecon.tailleDomaine() == 0) return false;
             if (lecon.fixe) poser(l, lecon.fixeC, lecon.fixeS);
         }
-        if (etat.durConstruction() != 0) return false;
+        if (Arrays.stream(d.lecons).anyMatch(l -> l.tailleDomaine() == 0) || etat.durConstruction() != 0) return false;
         execution.restantes = manquantes.cardinality();
         if (chargerDepartValide()) {
             execution.restantes = 0;

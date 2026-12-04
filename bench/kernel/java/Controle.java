@@ -10,7 +10,10 @@ final class Controle {
     private final ArrayList<Integer>[] ressources, salles;
     private final int[] enseignements;
     private final long[] valeurs = new long[Score.NOMBRE];
+    private final long[] heritees = new long[Score.NOMBRE];
+    private Controle controleEpinglees;
     private int[] creneau, salle, position;
+    private boolean suivreHeritage, jourAvecLibre;
     private final Comparator<Integer> chronologie = this::comparer;
     private final Set<Long> trajets = new HashSet<>();
 
@@ -33,6 +36,8 @@ final class Controle {
         salle = etat.salle;
         position = etat.position;
         Arrays.fill(valeurs, 0);
+        Arrays.fill(heritees, 0);
+        suivreHeritage = etat.epinglees != null;
         Arrays.fill(enseignements, 0);
         for (ArrayList<Integer> groupe : ressources) groupe.clear();
         for (ArrayList<Integer> salleJour : salles) salleJour.clear();
@@ -79,8 +84,19 @@ final class Controle {
                 valeurs[Score.VOLUME] += ecart / 60 + (ecart % 60 == 0 ? 0 : 1);
             }
         }
-        if (d.declarations.paquets.length > 0 || d.declarations.plages.length > 0) new ControleDeclare(etat).compter(valeurs);
+        if (d.declarations.paquets.length > 0 || d.declarations.plages.length > 0) {
+            new ControleDeclare(etat).compter(valeurs, suivreHeritage ? heritees : null);
+        }
+        if (suivreHeritage) ajouterHeritageFixe(etat.epinglees);
         return valeurs;
+    }
+
+    private void ajouterHeritageFixe(Etat fixe) {
+        if (controleEpinglees == null) controleEpinglees = new Controle(d);
+        long[] reference = controleEpinglees.recalculer(fixe);
+        System.arraycopy(reference, Score.SALLE, heritees, Score.SALLE, Score.MINUTES - Score.SALLE);
+        heritees[Score.DECLARE] = reference[Score.DECLARE];
+        heritees[Score.DECLARE + 2] = reference[Score.DECLARE + 2];
     }
 
     void verifier(Etat etat, long coup) {
@@ -88,6 +104,16 @@ final class Controle {
             throw new IllegalStateException("Delta incorrect au coup " + coup + " : "
                     + Arrays.toString(etat.score) + " != " + Arrays.toString(valeurs));
         }
+        if (suivreHeritage) {
+            for (int k = Score.SALLE; k < Score.CAMPUS; k++) verifierHeritage(etat, coup, k);
+            for (int k = Score.DECLARE; k < Score.DECLARE + 4; k++) verifierHeritage(etat, coup, k);
+        }
+    }
+
+    private void verifierHeritage(Etat etat, long coup, int code) {
+        if (etat.herite(code) != heritees[code]) throw new IllegalStateException(
+                "Héritage incorrect au coup " + coup + ", compteur " + code + " : "
+                        + etat.herite(code) + " != " + heritees[code]);
     }
 
     private void pourLecon(Donnees.Lecon l, int c, int s) {
@@ -153,19 +179,27 @@ final class Controle {
         valeurs[groupe ? Score.GROUPE : Score.ENSEIGNANT] += conflits(liste, u);
         liste.sort(chronologie);
         if (d.calendrier == null) {
-            valeurs[Score.MINUTES] += compterJournee(liste, groupe, 1);
+            int compte = compterJournee(liste, groupe, 1);
+            valeurs[Score.MINUTES] += compte;
+            if (suivreHeritage && !jourAvecLibre) heritees[Score.MINUTES] += compte;
             return;
         }
         int jour = horaire(liste.get(0)).jour(), maximum = 0;
+        boolean picHerite = true;
         ArrayList<Integer> presentes = new ArrayList<>(liste.size());
         trajets.clear();
         for (long m = d.calendrier.ouverts[jour]; m != 0; m &= m - 1) {
             presentes.clear();
             long semaine = Long.lowestOneBit(m);
             for (int l : liste) if ((d.lecons[l].presence(u, jour) & semaine) != 0) presentes.add(l);
-            if (!presentes.isEmpty()) maximum = Math.max(maximum, compterJournee(presentes, groupe, 1));
+            if (presentes.isEmpty()) continue;
+            int compte = compterJournee(presentes, groupe, 1);
+            if (compte > maximum) picHerite = !jourAvecLibre;
+            else if (compte == maximum) picHerite &= !jourAvecLibre;
+            maximum = Math.max(maximum, compte);
         }
         valeurs[Score.MINUTES] += maximum;
+        if (suivreHeritage && picHerite) heritees[Score.MINUTES] += maximum;
         valeurs[Score.TRAJET] += trajets.size();
     }
 
@@ -173,8 +207,10 @@ final class Controle {
         int minutes = 0, premier = Integer.MAX_VALUE, dernier = 0, occupation = 0;
         int distincts = 0;
         int precedent = -1;
+        jourAvecLibre = false;
         for (int i = 0; i < liste.size(); i++) {
             int l = liste.get(i);
+            if (suivreHeritage && !d.lecons[l].fixe) jourAvecLibre = true;
             Grille.Position h = horaire(l);
             minutes += h.duree();
             premier = Math.min(premier, h.rang());
@@ -206,8 +242,9 @@ final class Controle {
         int pause = horaire(b).debut() - horaire(a).fin();
         if (pause < 0) return;
         if (pause < d.trajets[d.salles[salle[a]].campus()][d.salles[salle[b]].campus()]) {
+            boolean premier = d.calendrier == null || trajets.add((long)a * d.lecons.length + b);
             if (d.calendrier == null) valeurs[Score.TRAJET]++;
-            else trajets.add((long)a * d.lecons.length + b);
+            if (suivreHeritage && premier && d.lecons[a].fixe && d.lecons[b].fixe) heritees[Score.TRAJET]++;
         }
         if (groupe && pause <= 30 && salle[a] != salle[b] && d.lecons[a].typeSalle < 0 && d.lecons[b].typeSalle < 0) {
             valeurs[Score.CHANGEMENT] += poids;

@@ -18,6 +18,7 @@ public final class Noyau {
         boolean statistiquesEtat = false;
         Strategie strategie = Strategie.FILTRE;
         Path audit = null;
+        boolean auditHeritage = false;
         for (int i = 1; i < args.length; i++) {
             switch (args[i]) {
                 case "--moves" -> maximum = Long.parseLong(args[++i]);
@@ -29,6 +30,10 @@ public final class Noyau {
                 case "--stats-etat" -> statistiquesEtat = true;
                 case "--ablation" -> strategie = Strategie.valueOf(args[++i].toUpperCase(Locale.ROOT));
                 case "--audit" -> audit = Path.of(args[++i]);
+                case "--audit-heritage" -> {
+                    audit = Path.of(args[++i]);
+                    auditHeritage = true;
+                }
                 default -> throw new IllegalArgumentException("Option inconnue : " + args[i]);
             }
         }
@@ -38,7 +43,7 @@ public final class Noyau {
         }
         Etat etat = new Etat(Donnees.lire(Path.of(args[0])));
         if (audit != null) {
-            auditer(etat, audit);
+            auditer(etat, audit, auditHeritage);
             return;
         }
         Execution execution = new Execution(etat, graine, maximum, check, secondes, debut, statistiques);
@@ -58,7 +63,7 @@ public final class Noyau {
         if (statistiquesEtat) System.out.printf(Locale.ROOT, "ECART_MOYEN %d%n", ecartMoyen);
     }
 
-    private static void auditer(Etat etat, Path chemin) throws IOException {
+    private static void auditer(Etat etat, Path chemin, boolean heritage) throws IOException {
         Controle controle = new Controle(etat.d);
         try (Lecture entree = new Lecture(chemin)) {
             int nombre = entree.entier();
@@ -70,7 +75,8 @@ public final class Noyau {
                     if (c >= 0) etat.poser(l, c, s);
                 }
                 controle.verifier(etat, i);
-                afficherScore(etat);
+                if (heritage) afficherHeritage(etat, true);
+                else afficherScore(etat);
             }
         }
     }
@@ -82,6 +88,23 @@ public final class Noyau {
             ligne.append(' ').append(etat.d.calendrier.volumeFixe.add(BigInteger.valueOf(etat.score[Score.VOLUME])));
         }
         System.out.println(ligne);
+    }
+
+    private static void afficherHeritage(Etat etat, boolean audit) {
+        if (!audit && etat.epinglees == null) return;
+        StringBuilder ligne = new StringBuilder("HERITEES");
+        long total = 0;
+        for (int k = Score.SALLE; k < Score.CAMPUS; k++) {
+            long compte = etat.herite(k);
+            total += compte;
+            ligne.append(' ').append(compte);
+        }
+        for (int k = Score.DECLARE; k < Score.DECLARE + 4; k++) {
+            long compte = etat.herite(k);
+            total += compte;
+            ligne.append(' ').append(compte);
+        }
+        if (audit || total > 0) System.out.println(ligne);
     }
 
     private static void imprimer(Execution execution, double preparation) {
@@ -104,5 +127,6 @@ public final class Noyau {
             throw new IllegalStateException("Le meilleur témoin ne correspond pas au score conservé.");
         }
         afficherScore(etat);
+        afficherHeritage(etat, false);
     }
 }

@@ -81,6 +81,7 @@ final class EtatCalendrier {
             if (j == null) journees[i] = j = new Journee(d, groupe);
             int avant = Score.plafond(j.minutes, limite);
             j.minutes += h.duree() * sens;
+            if (etat.epinglees != null && !d.lecons[l].fixe) j.libres += sens;
             int apres = Score.plafond(j.minutes, limite);
             maximum = Math.max(maximum, apres);
             recalculer |= apres < avant && avant == ancienMax;
@@ -96,6 +97,21 @@ final class EtatCalendrier {
         }
         maxima[jour] = maximum;
         score[Score.MINUTES] += maximum - ancienMax;
+        if (etat.epinglees != null && (ancienMax > 0 || maximum > 0)) actualiserHeritage(jour, limite, maximum);
+    }
+
+    private final Map<Integer, Integer> picsHerites = new HashMap<>();
+
+    private void actualiserHeritage(int jour, int limite, int maximum) {
+        int ancien = picsHerites.getOrDefault(jour, 0);
+        int herite = maximum;
+        for (int i = classes.debuts[jour]; i < classes.debuts[jour + 1] && herite > 0; i++) {
+            Journee journee = journees[i];
+            if (journee != null && journee.libres > 0 && Score.plafond(journee.minutes, limite) == maximum) herite = 0;
+        }
+        if (herite == 0) picsHerites.remove(jour);
+        else picsHerites.put(jour, herite);
+        etat.minutesHeritees += herite - ancien;
     }
 
     private void modifierAgenda(Agenda agenda, int u, int l, int p, boolean groupe, int sens, int poids) {
@@ -123,7 +139,10 @@ final class EtatCalendrier {
             int avant = trajets.getOrDefault(cle, 0), apres = avant + sens;
             if (apres == 0) trajets.remove(cle);
             else trajets.put(cle, apres);
-            if (avant == 0 || apres == 0) score[Score.TRAJET] += sens;
+            if (avant == 0 || apres == 0) {
+                score[Score.TRAJET] += sens;
+                if (etat.epinglees != null && d.lecons[a].fixe && d.lecons[b].fixe) etat.trajetsHerites += sens;
+            }
         }
         if (groupe && pause <= 30 && s != t && d.lecons[a].typeSalle < 0 && d.lecons[b].typeSalle < 0) {
             score[Score.CHANGEMENT] += (long)sens * poids;
