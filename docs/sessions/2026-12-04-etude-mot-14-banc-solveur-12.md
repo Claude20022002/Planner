@@ -53,3 +53,25 @@
 > - après la réponse sur E1 : la mission `objective_placed` (Codex) et les deux mesures de débit ;
 > - après le visa du parcours : fichiers de module RES, SUI, EDT et plan de VEN-01 ;
 > - Claude n° 2 a une file vide.
+
+## Suite, 12 h 40 : réponses du chef et répartition
+
+Le chef a tout validé (« je valide », inscrit dans `decisions.md`, `c7b286a4`) : E1, l'étape 5 de la marge (question 8 corrigée), le parcours v3 avec les questions 1 à 15, et VIT-27 (le site présente les modules vendus).
+
+| Tâche | Agent | Branche, dossier | État à 12 h 40 |
+|---|---|---|---|
+| VIT-27, phase (a) : plan du site | Codex (`xhigh`) | `feat/vit-27-modules-vendus`, `vit-27-modules-vendus` | lancée (mission `docs/plan/missions/vit-27-modules-vendus.md`) |
+| Marge, étape 5 : code | agent de Cursor | `feat/mot-14-marge-activation`, `mot-14-marge-activation` | lancée |
+| CX-23 : `objective_placed` | Codex, **après** VIT-27 (a) | `etude/mot-14-epinglees` | fiche `bench/tasks/TASK-CX-23-objective-placed.md` (`f90a10ec`), **pas encore déposée** |
+| T5 : fichiers de module, README, VEN-01 (tâches A et D) | Claude n° 2 | `doc/parcours-applications` | message de 12 h 35 |
+| E2 : déplacement des sources du noyau | Codex | — | après la fusion de l'étape 3 de la marge |
+
+## Prompt de reprise (remplace le précédent)
+
+> Lis `docs/sessions/PROMPT-REPRISE-2026-12-04.md` (garde-fous), puis `docs/sessions/2026-12-04-etude-mot-14-banc-solveur-12.md` (cette fiche, section « Suite, 12 h 40 ») dans `..\travaux-planner\mot-14-banc-solveur`. Tu es le coordinateur et l'agent principal de MOT-14. Commence par `boites\envoyer.ps1 -Etat` et les `sortie\` de Codex, de Cursor et de `claude-2`. Puis :
+> 1. **VIT-27 (a)** : relis le plan de Codex (bundle à importer si l'index a refusé l'écriture), vérifie chaque ligne « disponible » contre le code et l'audit de Cursor, puis soumets-le au chef (taille L) ; après son visa, envoie la phase (b).
+> 2. Quand Codex est libre : dépose et lance **CX-23** (`-Fichier` sur `bench/tasks/TASK-CX-23-objective-placed.md`, `-Dossier mot-14-epinglees`), puis recette (suite complète, mutant `coutPlace`).
+> 3. **Marge, étape 5** (Cursor) : relecture avec le skill `relecture-branche`, tests rejoués, mutants.
+> 4. **T5** (Claude n° 2) : relire les fichiers de module et VEN-01.
+> 5. Recette d'E1 sur le serveur : les deux mesures de débit de T1 (`--stop-file`, construction avec paquets durs), même méthode que CX-22.
+> 6. Rappeler au chef : PR de l'étape 3 puis de l'étape 4 de la marge (E2 attend la fusion de l'étape 3) ; Q41 à Q51 (R13 et R8b) toujours ouvertes.
