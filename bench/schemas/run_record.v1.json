@@ -364,6 +364,25 @@
    "additionalProperties": {
     "type": "integer"
    }
+  },
+  "placed_share": {
+   "type": "object",
+   "properties": {
+    "total": {
+     "type": "array",
+     "items": { "type": "integer", "minimum": 0 },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "worst_leaf": {
+     "type": "array",
+     "items": { "type": "integer", "minimum": 0 },
+     "minItems": 2,
+     "maxItems": 2
+    }
+   },
+   "required": ["total", "worst_leaf"],
+   "additionalProperties": false
   }
  },
  "additionalProperties": false
