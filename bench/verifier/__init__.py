@@ -4,6 +4,7 @@ from . import calendar, capacity, declared, hard, soft
 from .calendar_inputs import validate as validate_calendar
 from .facts import Facts, Report
 from .inputs import InputError, WEIGHTS, parse
+from .placed_share import comparer_fractions, parts_placees
 
 HARD_CODES = (
     "c01_unassigned_slot", "c02_unknown_reference", "h01_room_clash", "h02_teacher_clash",
@@ -61,11 +62,38 @@ def verify(instance, solution):
         feasible=feasible, complete=complete, hard=hard_counts, medium=medium_counts, soft=soft_counts,
         hard_total=hard_total, medium_total=sum(medium_counts.values()),
         status="feasible" if feasible else "unknown", partial=partial, n_unplaced=n_unplaced,
-        inherited_violations=dict(report.inherited),
+        inherited_violations=dict(report.inherited), placed_share=parts_placees(facts),
         objective=objective if feasible else None, preferred_max=preferred,
         overcapacity=overcapacity, avoidable=avoidable, overcapacity_mismatch=mismatch,
         details={code: sorted(ids) for code, ids in sorted(report.details.items())},
     )
 
 
-__all__ = ["InputError", "verify"]
+def compare_partials(a, b):
+    """Compare deux couples (instance, solution) partiels. Rend 1 si a gagne, -1 si b gagne, 0 à égalité."""
+    rapport_a, rapport_b = verify(*a), verify(*b)
+    if not (rapport_a["partial"] and rapport_b["partial"]):
+        raise InputError("La comparaison exige deux plannings partiels valides.")
+    parts_a, parts_b = rapport_a["placed_share"], rapport_b["placed_share"]
+    if not (parts_a["total"][1] and parts_b["total"][1]):
+        raise InputError("La comparaison exige des grilles dont les leçons ont une durée nominale.")
+    for cle in ("worst_leaf", "total"):
+        ordre = comparer_fractions(parts_a[cle], parts_b[cle])
+        if ordre:
+            return ordre
+    cout_a, cout_b = _cout_place(*a), _cout_place(*b)
+    return (cout_b > cout_a) - (cout_b < cout_a)
+
+
+def _cout_place(instance, solution):
+    # La borne des préférences du coût C porte elle aussi sur les seules leçons placées.
+    affectations = [ligne for ligne in solution["assignments"] if ligne["slot_id"] is not None]
+    placees = {ligne["lesson_id"] for ligne in affectations}
+    probleme = instance["problem"]
+    lecons = [lecon for lecon in probleme["lecons"] if lecon["id"] in placees]
+    rapport = verify(dict(instance, problem=dict(probleme, lecons=lecons)),
+                     dict(solution, assignments=affectations))
+    return rapport["objective"]
+
+
+__all__ = ["InputError", "compare_partials", "verify"]

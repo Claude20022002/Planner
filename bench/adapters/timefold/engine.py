@@ -6,7 +6,7 @@ from time import perf_counter
 
 from bench.adapters.milp_model import profile_instance
 from bench.adapters.pinned import REFUS_EPINGLEES, refus_epinglees
-from bench.adapters.records import changed_assignments, gap, initial, solution_digest, validate_record
+from bench.adapters.records import changed_assignments, gap, initial, reporter_part_placee, solution_digest, validate_record
 from bench.verifier import verify
 
 from .service import ServiceError, SolverService, image_digest, phases
@@ -69,6 +69,7 @@ def _judge(record: dict, result: dict, prepared: dict, instance: dict, watcher: 
     report = verify(prepared, solution)
     record.update(t_verify=perf_counter() - began, hard_violations=report["hard"], medium_penalties=report["medium"],
                   soft_penalties=report["soft"], t_best=watcher.best_at, invalid=bool(state.get("dur") == 0 and not report["feasible"]))
+    reporter_part_placee(record, report)
     if report["inherited_violations"]:
         record.update(status="error", error=REFUS_EPINGLEES, t_best=None)
         return None

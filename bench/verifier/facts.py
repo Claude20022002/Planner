@@ -4,6 +4,11 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 
 
+def feuilles_de(lecon):
+    """Retourne les feuilles distinctes d’une leçon, avec le repli du contrat."""
+    return set(lecon["feuilles"] or lecon["groupesDirects"])
+
+
 @dataclass(slots=True)
 class Placement:
     lesson: dict
@@ -36,7 +41,7 @@ class Placement:
 
     @property
     def leaves(self):
-        return set(self.lesson["feuilles"] or self.lesson["groupesDirects"])
+        return feuilles_de(self.lesson)
 
     @property
     def teachers(self):

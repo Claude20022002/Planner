@@ -77,6 +77,12 @@ def validate_record(record):
         Draft202012Validator(schema).validate(record)
 
 
+def reporter_part_placee(record, rapport):
+    """Transmet la part placée si le vérificateur l’a fournie."""
+    if "placed_share" in rapport:
+        record["placed_share"] = rapport["placed_share"]
+
+
 def validate_fields(value, schema):
     """Contrôle les mots-clés utilisés par run_record.v1."""
     checks = {
