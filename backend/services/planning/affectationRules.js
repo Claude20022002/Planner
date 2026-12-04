@@ -253,7 +253,7 @@ export const validerAffectation = async (seance, { transaction, verrouiller = fa
         if (salle.disponible === false) signaler("salle_indisponible", `La salle ${salle.nom_salle} est hors service`);
         const marge = await lu(`margeSalle|${date}`, () => lireMargeSalle({ date, transaction }));
         const { limite, admis, exces, exces_pct } = evaluerCapaciteSalle(salle, effectif, marge);
-        if (!admis) signaler("capacite", `${effectif} étudiants pour ${limite} places en ${salle.nom_salle}`);
+        if (!admis) signaler("capacite", `${effectif} étudiants pour ${limite} places en ${salle.nom_salle}`, salle.capacite_max != null && effectif > salle.capacite_max ? { forceable: false } : {});
         else if (exces > 0) {
             signaler("marge_capacite", `${salle.nom_salle} : ${exces} place${exces === 1 ? "" : "s"} de trop (${exces_pct} %).`,
                 { id_salle: salle.id_salle, nom_salle: salle.nom_salle, exces, exces_pct }, false);

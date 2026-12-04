@@ -42,6 +42,9 @@ export const retirerEnVigueur = (b, id) => (b.retirer.includes(id) ? b : { ...b,
 /** Garde une contrainte en vigueur qu'on allait retirer. */
 export const garderEnVigueur = (b, id) => ({ ...b, retirer: b.retirer.filter((x) => x !== id) });
 
+/** La case de confirmation de la marge : elle part avec l'aperçu et l'application, elle n'est pas une valeur. */
+export const confirmerMarge = (b, confirmationMarge) => ({ ...b, confirmationMarge: confirmationMarge === true });
+
 /** Vide le brouillon. */
 export const viderBrouillon = (b) => ({ ...BROUILLON_VIDE, tour: b.tour + 1 });
 
@@ -59,6 +62,7 @@ export const corpsDe = (b, { date_effet, base, libelle, id_periode }) => ({
     retirer: b.retirer,
     // Le contrôle de place de l'aperçu (réponse 14) : seulement si une période est choisie
     ...(id_periode ? { id_periode } : {}),
+    ...(b.confirmationMarge ? { confirmation_marge: true } : {}),
 });
 
 /** Réducteur de useBrouillon. */
@@ -82,6 +86,8 @@ export const reduireBrouillon = (b, action) => {
             return retirerEnVigueur(b, action.id);
         case 'garderEnVigueur':
             return garderEnVigueur(b, action.id);
+        case 'confirmerMarge':
+            return confirmerMarge(b, action.confirmation);
         default:
             return b;
     }

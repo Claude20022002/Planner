@@ -63,7 +63,7 @@ export const enregistrerSeance = async ({ donnees, id = null, user, forcer = fal
         const bloquantes = violations.filter((v) => v.bloquant);
         const force = bloquantes.length > 0;
         if (force) {
-            if (!forcer || user.role !== "admin") throw new ViolationsBloquantes(violations);
+            if (bloquantes.some((v) => v.forceable === false) || !forcer || user.role !== "admin") throw new ViolationsBloquantes(violations);
             if (!String(justification || "").trim()) throw new ErreurMetier("Indiquez pourquoi la séance est enregistrée malgré les règles", 400);
         }
 

@@ -1,8 +1,14 @@
 /** Capacité admissible d'une salle de cours et dépassement de sa capacité nominale (MOT-14). */
 
-/** Lit les deux barèmes MP-1 seulement si la marge est activée. */
-export const lireMargeSalle = async ({ active = false, date, transaction } = {}) => {
-    if (!active) return { active };
+/** Lit les deux barèmes MP-1 seulement si la marge est activée. Sans `active`, lit le booléen daté. */
+export const lireMargeSalle = async ({ active, date, transaction } = {}) => {
+    if (active === undefined) {
+        const { lireALEcole } = await import("../moteur/valeurs/valeursDeLEcole.js");
+        const cle = "SAL.CAPACITE.MARGE_ACTIVE";
+        const { resultats } = await lireALEcole([cle], { date, transaction });
+        active = resultats.get(cle)?.valeur === true;
+    }
+    if (!active) return { active: false };
     const { lireALEcole } = await import("../moteur/valeurs/valeursDeLEcole.js");
     const pct = "SAL.CAPACITE.MARGE_PCT";
     const places = "SAL.CAPACITE.MARGE_PLACES";
