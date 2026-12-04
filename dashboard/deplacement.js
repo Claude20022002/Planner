@@ -9,6 +9,7 @@ import {
 import { proposerReparations } from './js/deplacement/reparations.js';
 import { lierForcage } from './js/deplacement/forcage.js';
 import { basculerEpingle, compterEpingles, libelleEpingles } from './js/deplacement/epingles.js';
+import { estAnnulationClavier, phrasePublication } from './js/deplacement/brouillon.js';
 import {
   rendreGrille,
   rendreListeCibles,
@@ -163,6 +164,10 @@ function appliquerProposition(p) {
   rafraichir();
 }
 
+function publier() {
+  afficherRegle(phrasePublication());
+}
+
 function annuler() {
   if (!etat.historique.length) return;
   etat.seances = etat.historique.pop();
@@ -258,6 +263,14 @@ function init() {
   });
   document.getElementById('btn-theme').addEventListener('click', basculerTheme);
   document.getElementById('btn-annuler').addEventListener('click', annuler);
+  document.getElementById('btn-publier').addEventListener('click', publier);
+  document.addEventListener('keydown', (e) => {
+    if (!estAnnulationClavier(e)) return;
+    const tag = document.activeElement?.tagName;
+    if (tag === 'TEXTAREA' || tag === 'INPUT') return;
+    e.preventDefault();
+    annuler();
+  });
   document.getElementById('btn-deplacer').addEventListener('click', ouvrirDeplacerVers);
   document.getElementById('btn-fermer-dialogue').addEventListener('click', fermerDialogue);
   document.addEventListener('keydown', (e) => {

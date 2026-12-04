@@ -19,6 +19,7 @@ import {
 } from '../js/deplacement/donnees.js';
 import { proposerReparations } from '../js/deplacement/reparations.js';
 import { basculerEpingle, libelleEpingles } from '../js/deplacement/epingles.js';
+import { estAnnulationClavier, phrasePublication } from '../js/deplacement/brouillon.js';
 
 const racine = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -165,6 +166,24 @@ describe('Q15 épingle', () => {
   });
 });
 
+describe('Q16 brouillon', () => {
+  it('bandeau brouillon, bouton Publier, annulation sur plusieurs pas et Ctrl+Z', async () => {
+    assert.equal(estAnnulationClavier({ ctrlKey: true, shiftKey: false, key: 'z' }), true);
+    assert.equal(estAnnulationClavier({ ctrlKey: true, shiftKey: true, key: 'z' }), false);
+    assert.match(phrasePublication(), /fictive/i);
+    assert.match(phrasePublication(), /Rien n’est envoyé/);
+    const html = await readFile(join(racine, 'deplacement.html'), 'utf8');
+    const js = await readFile(join(racine, 'deplacement.js'), 'utf8');
+    assert.match(html, /bandeau-brouillon/);
+    assert.match(html, />Brouillon</);
+    assert.match(html, /id="btn-publier"/);
+    assert.match(html, />Publier</);
+    assert.match(html, /administration seule/);
+    assert.match(js, /estAnnulationClavier/);
+    assert.match(js, /historique/);
+  });
+});
+
 describe('CU-03 livrables statiques', () => {
   it('page et modules sans http(s) hors SVG', async () => {
     const fichiers = [
@@ -177,6 +196,7 @@ describe('CU-03 livrables statiques', () => {
       'js/deplacement/reparations.js',
       'js/deplacement/epingles.js',
       'js/deplacement/forcage.js',
+      'js/deplacement/brouillon.js',
     ];
     for (const f of fichiers) {
       const texte = await readFile(join(racine, f), 'utf8');
@@ -201,6 +221,7 @@ describe('CU-03 livrables statiques', () => {
       'js/deplacement/reparations.js',
       'js/deplacement/epingles.js',
       'js/deplacement/forcage.js',
+      'js/deplacement/brouillon.js',
     ];
     for (const f of fichiers) {
       const texte = await readFile(join(racine, f), 'utf8');
@@ -221,6 +242,7 @@ describe('CU-03 livrables statiques', () => {
       'js/deplacement/reparations.js',
       'js/deplacement/epingles.js',
       'js/deplacement/forcage.js',
+      'js/deplacement/brouillon.js',
     ];
     let total = 0;
     for (const f of assets) total += (await stat(join(racine, f))).size;
