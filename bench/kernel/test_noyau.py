@@ -188,8 +188,9 @@ def test_construction_simultaneite_et_reste():
     instance, _ = documents(p, [])
     instance["meta"]["scenario"] = "CX-10"
     record, solution = solve(instance, 1, 1, 17, stop_first=True)
-    assert solution is None and record["status"] == "unknown", record
-    assert record["error"].endswith("1.")
+    assert solution is not None and record["status"] == record["status_claimed"] == "unknown", record
+    assert record["n_unplaced"] == 1 and record["objective"] is None
+    assert verify(instance, solution)["partial"]
 
 
 def test_score_lexicographique(dossier):
