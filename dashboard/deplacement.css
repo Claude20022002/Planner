@@ -25,6 +25,7 @@
 .btn-sec, .btn-prim {
   font: inherit; font-weight: 600; border-radius: var(--rayon-commande);
   padding: 0.4rem 0.9rem; cursor: pointer; border: 2px solid var(--bord);
+  min-height: 44px; min-width: 44px;
   background: var(--surface); color: var(--texte-couleur);
 }
 .btn-sec:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -60,7 +61,7 @@
   text-align: right; padding-right: 0.4rem; color: var(--texte-second);
 }
 .case {
-  min-height: 3.4rem; background: var(--surface);
+  min-height: 44px; background: var(--surface);
   transition: background var(--duree) var(--courbe);
   overflow: hidden; position: relative;
 }
@@ -122,7 +123,7 @@
 .seance-titre { font-weight: 700; }
 .seance-meta { color: var(--texte-second); }
 .seance-choix {
-  display: grid; gap: 0.1rem; width: 100%; min-width: 0; text-align: left;
+  display: grid; gap: 0.1rem; width: 100%; min-width: 0; min-height: 44px; text-align: left;
   font: inherit; color: inherit; background: transparent; border: 0; padding: 0;
   cursor: inherit;
 }
@@ -130,7 +131,12 @@
   justify-self: start; max-width: 100%; margin-top: 0.15rem; padding: 0 0.35rem;
   border: 0; border-radius: 2px; font: inherit; font-size: 0.65rem; font-weight: 700;
   letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer;
+  min-height: 44px; min-width: 44px;
   background: var(--bleu-pale); color: var(--bleu-nuit);
+}
+.seance-choix:focus-visible, .seance-pin-btn:focus-visible,
+.cible:focus-visible, .case:focus-visible, .btn-sec:focus-visible, .btn-prim:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 2px;
 }
 .compteur-epingles { margin: 0; font-size: var(--texte-petit); font-weight: 700; }
 .seance-epinglee { cursor: not-allowed; border-style: dashed; opacity: 0.92; }
@@ -173,6 +179,7 @@
   width: 100%; text-align: left; font: inherit; font-size: var(--texte-petit); font-weight: 600;
   border: 2px solid var(--bord); border-radius: var(--rayon-commande);
   padding: 0.45rem 0.6rem; cursor: pointer; background: var(--surface); color: var(--texte-couleur);
+  min-height: 44px;
 }
 .cible-bon { background: var(--bleu-pale); color: var(--bleu-nuit); border-color: var(--bleu); }
 .cible-reserve { border-style: dotted; border-color: var(--bleu); }
@@ -188,10 +195,13 @@
   color: var(--texte-sombre);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .case, .seance, .btn, .btn-sec, .btn-prim, .cible { transition: none; animation: none; }
+}
 @media (max-width: 420px) {
   .grille-semaine { min-width: 0; width: 100%; font-size: 0.65rem; table-layout: fixed; }
   .grille-semaine th, .grille-semaine td { padding: 0.15rem; }
-  .seance { font-size: 0.6rem; min-height: 2.4rem; padding: 0.15rem; }
+  .seance { font-size: 0.6rem; min-height: 44px; padding: 0.15rem; }
   .seance-meta { font-size: 0.55rem; }
   .seance-pin-btn { font-size: 0.5rem; letter-spacing: 0; padding: 0 0.2rem; }
   .case-etat { font-size: 0.5rem; }

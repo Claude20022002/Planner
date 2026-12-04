@@ -45,6 +45,7 @@ export function rendreGrille(racine, etat, cbs) {
       td.dataset.jour = j.id;
       td.dataset.creneau = c.id;
       td.setAttribute('role', 'gridcell');
+      td.tabIndex = 0;
 
       const dansCase = seances.filter((s) => s.jour === j.id && s.creneau === c.id);
       if (dansCase.length) {
@@ -67,8 +68,8 @@ export function rendreGrille(racine, etat, cbs) {
 }
 
 /** Colore les cases sans reconstruire le DOM (conserve le glisser natif). */
-export function peindreCases(racine, seance, seances, evaluer) {
-  racine.classList.add('grille-en-glisse');
+export function peindreCases(racine, seance, seances, evaluer, mode = 'glisse') {
+  racine.classList.add(mode === 'apercu' ? 'grille-en-apercu' : 'grille-en-glisse');
   for (const td of racine.querySelectorAll('.case')) {
     const peinte = evaluer(seance, td.dataset.jour, td.dataset.creneau, seances);
     td.classList.remove('case-bon', 'case-reserve', 'case-impossible', 'case-neutre', 'case-cible');
@@ -91,7 +92,7 @@ export function peindreCases(racine, seance, seances, evaluer) {
 }
 
 export function effacerPeinture(racine) {
-  racine.classList.remove('grille-en-glisse');
+  racine.classList.remove('grille-en-glisse', 'grille-en-apercu');
   for (const td of racine.querySelectorAll('.case')) {
     td.classList.remove('case-bon', 'case-reserve', 'case-impossible', 'case-neutre', 'case-cible');
     td.removeAttribute('title');
@@ -139,6 +140,24 @@ function lierCasesDrop(racine, cbs) {
       if (!racine.classList.contains('grille-en-glisse')) return;
       e.preventDefault();
       cbs.onDrop?.(td.dataset.jour, td.dataset.creneau);
+    });
+    td.addEventListener('mouseenter', () => {
+      if (!racine.classList.contains('grille-en-glisse') && !racine.classList.contains('grille-en-apercu')) return;
+      cbs.onSurvol?.(td.dataset.jour, td.dataset.creneau, td.dataset.regle || '');
+    });
+    const choisir = () => {
+      if (racine.classList.contains('grille-en-glisse')) return;
+      cbs.onCase?.(td.dataset.jour, td.dataset.creneau);
+    };
+    td.addEventListener('click', (e) => {
+      if (e.target.closest('.seance-choix, .seance-pin-btn')) return;
+      choisir();
+    });
+    td.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.target.closest('.seance-choix, .seance-pin-btn')) return;
+      e.preventDefault();
+      choisir();
     });
   }
 }

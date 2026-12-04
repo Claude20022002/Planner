@@ -226,6 +226,21 @@ describe('Q17 téléphone', () => {
   });
 });
 
+describe('sans souris', () => {
+  it('clic carte puis case, cibles 44 px, focus visible, mouvement réduit', async () => {
+    const grille = await readFile(join(racine, 'js/deplacement/grille.js'), 'utf8');
+    const js = await readFile(join(racine, 'deplacement.js'), 'utf8');
+    const css = await readFile(join(racine, 'deplacement.css'), 'utf8');
+    assert.match(grille, /onCase/);
+    assert.match(js, /onCase:/);
+    assert.match(js, /peindreCases\([\s\S]*'apercu'\)/);
+    assert.match(css, /min-height:\s*44px/);
+    assert.match(css, /:focus-visible/);
+    assert.match(css, /prefers-reduced-motion:\s*reduce/);
+    assert.match(css, /transition:\s*none/);
+  });
+});
+
 describe('CU-03 livrables statiques', () => {
   it('page et modules sans http(s) hors SVG', async () => {
     const fichiers = [

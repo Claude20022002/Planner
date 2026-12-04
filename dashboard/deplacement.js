@@ -96,6 +96,12 @@ function cbs() {
       afficherRegle(regle);
     },
     onDrop: (jour, creneau) => deposer(jour, creneau),
+    onCase: (jour, creneau) => {
+      if (consultation() || etat.enGlisse) return;
+      const s = seanceSel();
+      if (!s || s.epinglee) return;
+      deposer(jour, creneau);
+    },
   };
 }
 
@@ -135,6 +141,9 @@ function rafraichir() {
     rendrePropositions(elProp(), { visible: false });
   }
 
+  if (sel && !sel.epinglee && !consultation() && !etat.enGlisse) {
+    peindreCases(elGrille(), sel, etat.seances, evaluerCase, 'apercu');
+  }
   focusSeance(idFocus);
 }
 
