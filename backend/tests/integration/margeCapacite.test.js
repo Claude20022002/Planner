@@ -1,9 +1,10 @@
 /** Contrôles SQL et HTTP de l'étape 3, avec un placement Timefold simulé. */
 import { jest } from "@jest/globals";
-import { evaluerCapaciteSalle, lireMargeSalle } from "../../services/planning/capaciteSalle.js";
+import { bornesSalle, evaluerCapaciteSalle, lireMargeSalle } from "../../services/planning/capaciteSalle.js";
 
 let active = false;
 jest.unstable_mockModule("../../services/planning/capaciteSalle.js", () => ({
+    bornesSalle,
     evaluerCapaciteSalle,
     lireMargeSalle: (options) => lireMargeSalle({ ...options, active }),
 }));
@@ -100,6 +101,7 @@ test.each([
     expect(salleNode.limite >= cas.effectif).toBe(cas.admis);
     expect(pourLeSolveur(probleme).salles.find((s) => s.id === salle.id_salle)).toEqual({
         id: salle.id_salle, nom: salle.nom_salle, capacite: 40, type: salle.type_salle, equipements: [], campusId: salle.id_campus,
+        tolerance: cas.active ? { relative_pct: null, places: 1 } : null, hard_cap: null,
     });
 
     const resultat = await deployerSemaineType({
