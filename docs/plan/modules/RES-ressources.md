@@ -30,6 +30,16 @@
   - `capacite_max` d'une salle vaut aussi pour les réservations et les examens (étape 5 de la marge, MOT-14, chef, 4 déc.).
 - **Absent** : équipements, matériel réservable, tickets, stocks.
 
+## Actions par rôle
+
+Recopié du [parcours et applications](../parcours-et-applications.md), § 5, validé par le chef le 4 déc. Ce que le module apporte à l'administration est vendu ; les actions des rôles sont gratuites pour la personne. ★ : l'action existe aussi sans le module, sous sa forme simple (§ 4 du document).
+
+- **Vendu** : oui ; inclus avec Planification.
+- **Scolarité, administration** : sites, salles, capacité et marge, équipements, matériel ; réservations ; tickets et maintenance ; plus tard les stocks.
+- **Enseignant** : réserver une salle ou du matériel ; ★ signaler un problème, suivre son ticket.
+- **Étudiant** : ★ signaler un problème ; réserver une salle de travail (question 13).
+- **Parent** : —
+
 ## Fonctions
 
 | ID | Fonction | Origine | Étape | Taille | Dépend de | État |

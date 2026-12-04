@@ -33,6 +33,16 @@
 - **Visa des séances** par l'administration : `VisaSeance`, migration 0039 (décrit jusqu'ici dans RHP).
 - **Règle déjà posée** : un appel validé est un indice, pas une preuve ; le visa est exigé avant tout export pour la paie (RHP).
 
+## Actions par rôle
+
+Recopié du [parcours et applications](../parcours-et-applications.md), § 5, validé par le chef le 4 déc. Ce que le module apporte à l'administration est vendu ; les actions des rôles sont gratuites pour la personne. ★ : l'action existe aussi sans le module, sous sa forme simple (§ 4 du document).
+
+- **Vendu** : oui, sur un emploi du temps saisi ou importé.
+- **Scolarité, administration** : assiduité par classe et par élève, alertes, justificatifs, visas, heures réalisées.
+- **Enseignant** : ★ faire l'appel ; viser sa séance ; voir l'assiduité de sa classe.
+- **Étudiant** : ★ scanner l'appel ; voir ses absences ; déposer un justificatif.
+- **Parent** : voir les absences ; justifier (avec Vie scolaire).
+
 ## Fonctions
 
 | ID | Fonction | Origine | Étape | Taille | Dépend de | État |

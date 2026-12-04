@@ -22,6 +22,16 @@ L'inventaire relève de faux résultats et des diplômes non reconnus dans plusi
 - **PDF de l'emploi du temps** au logo de l'école : export du site (`TimetableExportMenu`).
 - **Absent** : aucun certificat, aucune attestation, aucune vérification (plan DOC-01 **validé**, migration 0094, code après ouverture du chantier).
 
+## Actions par rôle
+
+Recopié du [parcours et applications](../parcours-et-applications.md), § 5, validé par le chef le 4 déc. Ce que le module apporte à l'administration est vendu ; les actions des rôles sont gratuites pour la personne. ★ : l'action existe aussi sans le module, sous sa forme simple (§ 4 du document).
+
+- **Vendu** : oui.
+- **Scolarité, administration** : modèles, délivrance, signature (question 12), vérification.
+- **Enseignant** : ★ demander une attestation.
+- **Étudiant** : ★ demander un document, le télécharger.
+- **Parent** : demander un certificat.
+
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |

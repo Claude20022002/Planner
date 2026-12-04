@@ -28,6 +28,16 @@ L'inventaire montre que cette chaîne casse partout : vacataires payés de 6 à 
 - **Règle déjà posée** : un appel validé est un indice, pas une preuve. Le visa est exigé avant tout export pour la paie.
 - **Absent** : relevé mensuel (plan RHP-01 **validé**, migration 0093, code après ouverture du chantier), contrat, autorisation de cumul, état signé.
 
+## Actions par rôle
+
+Recopié du [parcours et applications](../parcours-et-applications.md), § 5, validé par le chef le 4 déc. Ce que le module apporte à l'administration est vendu ; les actions des rôles sont gratuites pour la personne. ★ : l'action existe aussi sans le module, sous sa forme simple (§ 4 du document).
+
+- **Vendu** : avec Suivi.
+- **Scolarité, administration** : service prévu et réalisé, vacations, état de paie à exporter.
+- **Enseignant** : voir ses heures, valider son relevé.
+- **Étudiant** : —
+- **Parent** : —
+
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |

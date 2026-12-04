@@ -40,6 +40,16 @@ Passées le 4 déc. : `Salle`, `Campus`, `TrajetCampus`, `Reservation`, `Reserva
   - report proposé par le système puis validé (21 octobre) ;
   - Planification est le module de base ; une école peut ne prendre qu'elle (4 déc.).
 
+## Actions par rôle
+
+Recopié du [parcours et applications](../parcours-et-applications.md), § 5, validé par le chef le 4 déc. Ce que le module apporte à l'administration est vendu ; les actions des rôles sont gratuites pour la personne. ★ : l'action existe aussi sans le module, sous sa forme simple (§ 4 du document).
+
+- **Vendu** : **oui**.
+- **Scolarité, administration** : décrire classes, cours et volumes ; calculer, vérifier, ajuster ; versions et publication ; traiter reports et imprévus ; examens et surveillances.
+- **Enseignant** : ★ voir son emploi du temps ; ★ donner ses disponibilités ; ★ demander un report ; voir ses surveillances.
+- **Étudiant** : ★ voir son emploi du temps, ses examens, les changements.
+- **Parent** : ★ voir l'emploi du temps de son enfant.
+
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |

@@ -22,6 +22,26 @@
 - **Champs obligatoires propres au supérieur** : `Cours.semestre`, `Cours.volume_horaire`, `Cours.type_cours`, `Groupe.id_filiere`.
 - **Conception C-5** : le plan du document et 14 questions, dans [conception-c5](../../conception/vie-scolaire/conception-c5-modele-donnees-scolaire.md). Le plan attend la validation du chef de projet avant d'être rempli.
 
+## Actions par rôle
+
+Recopié du [parcours et applications](../parcours-et-applications.md), § 5, validé par le chef le 4 déc. Ce que le module apporte à l'administration est vendu ; les actions des rôles sont gratuites pour la personne. ★ : l'action existe aussi sans le module, sous sa forme simple (§ 4 du document).
+
+**Évaluations**
+
+- **Vendu** : oui.
+- **Scolarité, administration** : maquettes, crédits, jurys, bulletins, relevés, mémoires.
+- **Enseignant** : ★ saisir les notes de sa classe (question 2) ; siéger en jury.
+- **Étudiant** : voir ses notes et relevés ; réclamer sur une note.
+- **Parent** : voir les bulletins.
+
+**Vie scolaire et familles**
+
+- **Vendu** : oui.
+- **Scolarité, administration** : dossier de l'élève, responsables, discipline, activités, absences prévenues.
+- **Enseignant** : noter un incident ; écrire aux familles.
+- **Étudiant** : voir ses sanctions et activités.
+- **Parent** : compte famille ; prévenir une absence ; écrire à l'école.
+
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
