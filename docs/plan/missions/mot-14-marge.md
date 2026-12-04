@@ -44,7 +44,7 @@ L'agent ne touche pas :
 | 4 | `marge_places` et la marge du type | elle remplace la marge du type ; 0 = aucune ; vide = marge du type ; `capacite_max` s'applique toujours | **close** (chef, 4 déc.) |
 | 5 | Salle sans `capacite_max` après l'activation | la marge s'applique ; avant, aucune marge nulle part | **close** (chef, 4 déc.) |
 | 6 | Pages générées du catalogue | autorisées, seulement celles dont le contenu change | **close** (coordinateur, 4 déc.) |
-| 7 | Un administrateur peut-il forcer au-delà de `capacite_max` ? (aujourd'hui toute violation bloquante se force avec un motif) | non, à traiter dans l'étape 5, quand la colonne devient modifiable (`seances.js`) | chef, **ouverte**, ne bloque pas l'étape 3 |
+| 7 | Un administrateur peut-il forcer au-delà de `capacite_max` ? (aujourd'hui toute violation bloquante se force avec un motif) | non, à traiter dans l'étape 5, quand la colonne devient modifiable (`seances.js`) | **close** (chef, 4 déc.) : forçage interdit au-delà de `capacite_max`, à l'étape 5 |
 
 ## Prompt à donner à l'agent
 
