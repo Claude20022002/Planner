@@ -2,6 +2,7 @@ package ma.hestim.solver.domain;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -57,6 +58,14 @@ public class Lecon {
 
     public Lecon() {
     }
+
+    /**
+     * Ordre total d'une journée : début, puis fin, puis identifiant. Sans départage, deux leçons qui
+     * commencent ensemble sont lues dans l'ordre de leurs déplacements : le score dépend alors de
+     * l'historique, et Timefold arrête le calcul (« Solver corruption was detected »).
+     */
+    public static final Comparator<Lecon> ORDRE_DE_LA_JOURNEE =
+            Comparator.comparingInt(Lecon::getDebut).thenComparingInt(Lecon::getFin).thenComparing(Lecon::getId);
 
     // ── Calculs utilisés par les contraintes ─────────────────────────────
 

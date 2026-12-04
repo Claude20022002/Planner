@@ -5,7 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
  * seule fois par téléphone, et seulement si le système peut encore poser la question.
  */
 
-const CLE = 'hestim.alertes.proposees';
+const CLE = 'iplanner.alertes.proposees';
 
 /** true s'il faut proposer les alertes : autorisation encore à demander, jamais proposée ici */
 export const doitProposer = (autorisation, dejaProposee) => autorisation === 'a_demander' && !dejaProposee;

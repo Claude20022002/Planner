@@ -27,15 +27,15 @@ describe('Thèmes de la charte', () => {
   });
 
   test("une préférence d'avant la charte garde son mode, sa famille est ignorée (réponse 5 d'UIX-10)", async () => {
-    await AsyncStorage.setItem('hestim.theme', JSON.stringify({ famille: 'studylib', mode: 'clair' }));
+    await AsyncStorage.setItem('iplanner.theme', JSON.stringify({ famille: 'studylib', mode: 'clair' }));
     await expect(restaurerTheme()).resolves.toEqual({ mode: 'clair' });
     expect(themePour(await restaurerTheme(), 'dark').id).toBe('clair');
   });
 
   test('une préférence abîmée donne automatique', async () => {
-    await AsyncStorage.setItem('hestim.theme', '{ pas du json');
+    await AsyncStorage.setItem('iplanner.theme', '{ pas du json');
     await expect(restaurerTheme()).resolves.toEqual({ mode: 'automatique' });
-    await AsyncStorage.setItem('hestim.theme', JSON.stringify({ mode: 'violet' }));
+    await AsyncStorage.setItem('iplanner.theme', JSON.stringify({ mode: 'violet' }));
     await expect(restaurerTheme()).resolves.toEqual({ mode: 'automatique' });
   });
 

@@ -213,7 +213,7 @@ public class ContraintesEmploiDuTemps implements ConstraintProvider {
     }
 
     static int trajetsTropCourts(List<Lecon> lecons, Parametres p) {
-        List<Lecon> journee = lecons.stream().sorted(Comparator.comparingInt(Lecon::getDebut)).toList();
+        List<Lecon> journee = lecons.stream().sorted(Lecon.ORDRE_DE_LA_JOURNEE).toList();
         int manques = 0;
         for (int i = 1; i < journee.size(); i++) {
             Lecon a = journee.get(i - 1);
