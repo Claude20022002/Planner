@@ -6,7 +6,7 @@
 | Branche | `feat/mot-14-marge-deploiement`, depuis `main` `202bc604` |
 | Taille | **M, migration** (0100 proposée, à réserver après le visa ; 0099 est proposée pour le calendrier) |
 | Rédigé par | Claude Code (Opus 5.5), coordinateur, le 2026-12-03 |
-| **Validé** | par Claude20022002 le 2026-12-03, avec toutes les propositions |
+| **Validé** | par Claude20022002 le 2026-12-03, avec toutes les propositions ; **amendé le 2026-12-04** (questions 9 à 12, réponses du chef, § 3 bis) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -43,6 +43,18 @@ une école sans marge se comporte comme aujourd'hui, au point près ; la CI et l
 | 7 | Salle libre plus grande disponible : le déploiement refuse-t-il un dépassement évitable ? | non : la passe finale du moteur s'en charge ; le rapport le signale | **oui** (3 déc.) | déploiement |
 | 8 | Où voir les dépassements ? | dans le rapport de génération : séance, salle, places de trop, pourcentage | **oui** (3 déc.) | écran |
 
+## 3 bis. Amendement du 4 décembre (constats de Codex, réponses du chef)
+
+| N° | Constat | Réponse du chef |
+|---|---|---|
+| 9 | Timefold ne lit que `capacite`, et `comptages.js:44` compare l'effectif à la capacité nominale | transmission au solveur, comptages et essai de bout en bout à **l'étape 4**, ensemble ; à l'étape 3, bornes côté Node et déploiement essayé avec une réponse **simulée** du solveur |
+| 10 | MP-1 n'a pas de portée « type de salle » | **deux valeurs de portée établissement, indexées par type, à 0** ; marge **inactive** jusqu'à l'activation explicite par l'école, à l'étape 5 |
+| 11 | `Salle.marge_places` : combinaison avec la marge du type non écrite | elle **remplace** la marge du type pour cette salle (0 = aucune marge) ; vide = marge du type ; `capacite_max` s'applique toujours |
+| 12 | Salle sans `capacite_max`, marge activée | la marge **s'applique** (pas de plafond dur par défaut, confirmation de l'école) ; avant l'activation, aucune marge nulle part |
+
+Choix techniques du coordinateur (réversibles) : `SAL.CAPACITE.MARGE_PCT` et `SAL.CAPACITE.MARGE_PLACES`, type `structure` (type de salle vers nombre), `niveaux` G, `modifiable` « non » tant que l'étape 5 n'existe pas, donc refusées à l'écriture. Dans `MARGE_PLACES`, `null` = pas de plafond en places (amphi) ; type absent = 0.
+Le lecteur commun reçoit `active`, **faux** à l'étape 3 : les tests l'activent, le produit jamais. Le seul contrôle de l'assistant concerné est celui des salles proposées ; `proposerCreneauxReservation` reste strict (question 6).
+
 ## 4. Solution
 
 ```mermaid
@@ -58,7 +70,7 @@ Une fonction pure `services/planning/capaciteSalle.js` (60 lignes) : `limite`, `
 
 ## 5. Fichiers
 
-`capaciteSalle.js` et son test (créés) ; les six contrôles du § 2 (modifiés, sans examens ni réservations) ; `probleme.js`, `rapport.js` ; `models/Salle.js`, migration 0100 ; catalogue des valeurs ; écran « Configuration » (une section), fiche salle (deux champs) ; contrôle de l'import des salles (`salleController.js`).
+`capaciteSalle.js` et son test (créés) ; les six contrôles du § 2 (modifiés, sans examens ni réservations) ; `generation/timefold/probleme.js` (bornes préparées, pas transmises), `rapport.js` et `deploiement.js` (dépassements des seules séances créées) ; `models/Salle.js`, migration 0100 ; catalogue des valeurs ; écran « Configuration » (une section), fiche salle (deux champs) ; contrôle de l'import des salles (`salleController.js`).
 
 ## 6. Données et migration
 
@@ -89,7 +101,7 @@ Concordance avec le banc (200 cas, arrondis, `capacite_max` sous la capacité) ;
 
 ## 9. Étapes
 
-1. Ce plan, visé. 2. Mesure avant/après de la marge sur le serveur (banc). 3. Migration, fonction, contrôles. 4. Timefold (PR à part). 5. Valeurs, écrans, parcours.
+1. Ce plan, visé. 2. Mesure avant/après de la marge sur le serveur (banc). 3. Migration, fonction, contrôles, marge inactive. 4. Timefold, transmission, comptages, essai de bout en bout (PR à part). 5. Activation, valeurs, écrans, parcours.
 
 ## 10. Risques
 
