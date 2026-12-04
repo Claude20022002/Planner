@@ -34,6 +34,10 @@ L'agent ne touche pas :
 - Le plan dit que la marge ne s'applique à une salle que selon sa question 4 (capacité de sécurité) : **lire la réponse dans le plan, ne pas la supposer.**
 - Même formule que le contrat § 3.6 ; concordance sur un fichier commun de 200 cas avec `bench/margin.py`. Si `bench/margin.py` n'est pas sur cette branche, le dire et livrer un fichier de cas généré, sans importer `bench/`.
 
+## État
+
+**Étape 3 recettée** (coordinateur, 4 déc., 1 h 25) : prête à pousser et à proposer en PR sur `78ea2693` ; intégration 756 sur 756, unitaire 670 sur 670, mutants rejoués, descente de la migration 0100 corrigée. Détail : fiche `docs/sessions/2026-12-04-feat-mot-14-marge-deploiement.md` de la branche. Étape 4 : pas commencée.
+
 ## Questions en attente
 
 | N° | Question | Proposition | À qui |
