@@ -6,6 +6,8 @@
 
 `bench/verifier/` : `placed_share` dans le rapport, sur toute solution (complète : parts égales à 1) ; une fonction `compare_partials(a, b)` qui rend -1, 0 ou 1 selon D4, D3, `C`, par produits croisés d'entiers. `bench/adapters/` : le champ passe dans le `run_record` quand il existe.
 
+`bench/adapters/tests/` : trois mutants du coordinateur survivent à CX-21. (a) `format_v14` sans `lecon["type"] == "occupation"` : une occupation qui porte tous les champs v1.3 doit être refusée ; (b) `common.reconcile` et (c) `timefold/engine._judge` sans leur refus des `inherited_violations` : une solution rendue « faisable » par le moteur, avec une libre, deux épinglées en faute de trajet (h12) et aucune faute nouvelle, doit finir en `error`. Un test par mutant.
+
 ## Épreuves
 
 - Les deux exemples de R10b § 4, écrits à la main : A (deux doubles absentes) contre B (trois simples absentes), créneaux de 90 min ; trois groupes de quatre simples, A (deux absentes du même groupe) contre B (une par groupe). Dans le second, B gagne.
