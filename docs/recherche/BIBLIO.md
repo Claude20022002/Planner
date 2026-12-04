@@ -18,7 +18,7 @@
 | 12 | XHSTT, FAQ et tutoriel | **vérifiée** (par un agent de lecture) | <https://www.utwente.nl/en/eemcs/dmmp/hstt/faq> |
 | 13 | Barichard et al., *A Constraint Language For University Timetabling Problems*, 2022 | **vérifiée** (passages) | <https://leria-info.univ-angers.fr/~marc.legeay/publi/2022_constraint_language_for_university_timetabling_problems.pdf> |
 | 14 | Ceschia, Di Gaspero, Schaerf, arXiv 2201.07525 (EJOR 2022) | **vérifiée** (passages) | <https://arxiv.org/pdf/2201.07525> |
-| 15 | Holm et al., *A MIP Formulation of the ITC 2019 Problem* | **vérifiée** (passages) | <https://backend.orbit.dtu.dk/ws/files/221992887/A_MIP_Formulation_of_the_International_Timetabling_Competition_2019_Problem.pdf> |
+| 15 | Holm et al., *A MIP Formulation of the ITC 2019 Problem* | **vérifiée** (passages ; § 4, 4.2.17 à 4.2.19 et `SameAttendees` relus le 4 déc. par `pdftotext`) | <https://backend.orbit.dtu.dk/ws/files/221992887/A_MIP_Formulation_of_the_International_Timetabling_Competition_2019_Problem.pdf> |
 | 16 | Benavides et al. (modèles de traits en CSP) ; thèse METU (compilateur) | *résumé* | <https://open.metu.edu.tr/bitstream/handle/11511/27977/index.pdf> |
 | 17 | Bärmann, Martin, Pokutta, Schneider, *An Online-Learning Approach to Inverse Optimization*, arXiv 1810.12997 | **vérifiée** (passages) | <https://arxiv.org/pdf/1810.12997> |
 | 18 | De Coster, Musliu, Schaerf, Schoisswohl, Smith-Miles, *Algorithm selection and instance space analysis for curriculum-based course timetabling*, J. Scheduling 25, 35-58, 2022 | *résumé* (résumé de l'éditeur lu le 4 déc. ; texte payant, Udine : 403) | <https://link.springer.com/doi/10.1007/s10951-021-00701-x> |
@@ -53,3 +53,7 @@
 | 47 | Vasileiou, Yeoh, *TRACE-cs: A Hybrid Logic-LLM System for Explainable Course Scheduling*, arXiv 2409.03671 v3 (AAAI 2025, démonstration) | **vérifiée** (texte entier) | <https://arxiv.org/abs/2409.03671> |
 | 48 | aSc Timetables, page d'accueil, paragraphe *Integrated AI* (lue le 4 déc. 2026) | **vérifiée** (page) ; fonctionnement **à vérifier** | <https://asctimetables.com/> |
 | 49 | aSc Timetables, politique de confidentialité (« © 2025 ») et page des prix, lues le 4 déc. 2026 | **vérifiée** (pages) ; aucune mention de l'IA | <https://asctimetables.com/privacy/?privacypolicy>, <https://asctimetables.com/a/prices> |
+| 50 | Carleton University, *Basic rules of timetabling*, § 2 *Instructors* (lue le 4 déc. 2026) | **vérifiée** (page) | <https://carleton.ca/ses/timetabling-and-space-management/basic-rules-of-timetabling> |
+| 51 | California State University San Bernardino, FSD 85-143.R2 (FAM 665.7), *Guidelines for scheduling of instructional faculty* | **vérifiée** (texte extrait par `pdftotext`) | <https://www.csusb.edu/sites/default/files/upload/file/%28FSD85-143.R2%29Scheduling_Faculty_0.pdf> |
+| 52 | University of Surrey, *Code of practice for the scheduling of teaching and assessment*, 2026/27, points 26, 31, 56 | **vérifiée** (texte extrait par `pdftotext`) | <https://www.surrey.ac.uk/sites/default/files/timetabling-policy.pdf> |
+| 53 | Maroc, Code du travail (loi 65-99), art. 184 : 44 h par semaine, journée normale de 10 h au plus | **à vérifier** (extraits de recherche, texte officiel non lu) | <https://adala.justice.gov.ma/api/uploads/2024/04/30/code%20du%20travail-1714463246806.pdf> |
