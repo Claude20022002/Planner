@@ -1,111 +1,106 @@
-# Parcours d'un établissement et découpage de Planner en applications
+# Parcours d'un établissement, actions gratuites et applications vendues
 
 | | |
 |---|---|
-| Demande | chef, 4 déc. 2026 : « Mets en place un parcours complet de l'utilisation de Planner pour un établissement et fais un découpage en modules (apps qui seront vendues) » |
-| Rédigé par | Claude Code (Opus 5.5), coordinateur, le 2026-12-04 |
-| État | **proposition, à valider par le chef** (choix de produit) ; la vente reste gelée (5 nov.) : aucun prix ici |
-| Sources | `docs/plan/modules/*.md` et `decisions.md` sur `main` (`25a3794a`) ; tuiles des applications dans `shared/charte/README.md` ; registre des modules (VEN-01) |
+| Demande | chef, 4 déc. 2026 : un parcours complet de l'utilisation de Planner par un établissement, et un découpage en modules (« apps qui seront vendues ») |
+| Rédigé par | Claude Code (Opus 5.5), coordinateur ; version 2 du 2026-12-04, après les réponses du chef |
+| État | décidé en principe (§ 1) ; **§ 4 à § 6 : propositions à valider** ; la vente reste gelée (5 nov.) : aucun prix ici |
+| Sources | `docs/plan/modules/*.md` et `decisions.md` sur `main` (`25a3794a`) ; tuiles de `shared/charte/README.md` ; VEN-01 |
 
-## 1. Ce qui est décidé
+## 1. Décidé par le chef (4 déc.)
 
-- **La planification est l'application de base** de Planner. Elle réunit le moteur (MOT) et la conception des emplois du temps (EDT). Le module garde l'identifiant EDT, et les fonctions en cours gardent leur numéro (chef, 4 déc.).
-- **Le suivi est séparé** : appel, présences, visas des séances, heures réalisées. Il lit la planification sans la modifier (chef, 4 déc.).
-- **La gestion des ressources est une application** (chef, 4 déc.) ; « ensuite le reste ».
-- **Campus** : les bâtiments d'un même site forment un seul campus. Des campus éloignés sont des établissements séparés, reliés par le registre d'occupation (chef, 4 déc.).
-- Planner se vend **par modules**. Un **socle** est toujours inclus ; les dépendances s'activent seules ; le menu suit les modules actifs (VEN-01).
+1. **Planification** est l'application de base : le moteur (MOT) et la conception des emplois du temps (EDT). Elle garde le code **EDT**.
+2. **Suivi** est un module à part (code **SUI**) : appel, présences, visas, heures réalisées. Il lit la planification.
+3. **Ressources** est un module (code **RES**) : sites, campus, salles, équipements, matériel réservable, réservations, plus tard les stocks. Les enseignants restent dans Personnes ; leurs disponibilités sont dans Planification.
+4. **Enseignements** (classes, groupes, cours, volumes) fait partie de Planification.
+5. Le socle comprend Établissement, Personnes, Annonces et notifications. L'application mobile est un canal.
+6. Les fonctions en cours gardent leur numéro ; les nouvelles prennent le code de leur module.
+7. **Principe des actions gratuites.** Tout ce qu'un enseignant fait gratuitement sur Google Classroom ou Moodle, il le fait gratuitement sur son profil Planner, **sur un seul site, sans changer de page**. Par exemple :
+   - envoyer un support, faire l'appel par QR code, voir son emploi du temps ;
+   - demander un report ou un document, signaler un problème à la logistique ;
+   - créer un devoir, donner ses disponibilités ;
+   - créer un quiz à partir de ses ressources (PDF, DOCX, Excel, MP4…), lancer un jeu en classe ;
+   - faire un sondage, recevoir l'avis des étudiants sur le cours, le module et sur lui-même.
+8. **Principe des modules vendus.** Tout ce qu'un établissement peut utiliser **seul** est un module vendu. Une école peut ne prendre que la planification optimale et garder ses autres outils.
 
-## 2. Le parcours complet d'un établissement
+## 2. Action ou module : la règle
 
-Une année type, de la première visite à la rentrée suivante. Colonne « Aujourd'hui » : lu dans les fichiers de module. « Existe » veut dire en service sur `main` ; « plan » veut dire plan validé, sans code.
+- Une **action** est ce qu'une personne fait pour elle-même ou pour sa classe : un enseignant, un étudiant, un parent, un agent. Elle est **gratuite**, incluse pour tout établissement qui utilise Planner.
+- Un **module** est ce qui fait tourner un domaine de l'établissement pour l'administration : calculer, gérer, encaisser, piloter, rendre compte. Il est **vendu**, et il peut s'utiliser seul.
+- Une action qui dépend d'un module vendu reste gratuite. Si l'école n'a pas ce module, l'action prend sa forme simple. Par exemple, « signaler un problème » part en notification à l'administration ; avec Ressources, il devient un ticket suivi.
 
-| # | Étape | Qui | Ce qui se passe | Application | Aujourd'hui |
-|---|---|---|---|---|---|
-| 1 | Découvrir | directeur | site vitrine, démonstration, demande de contact | Site (hors vente) | existe (VIT) ; démonstration gelée |
-| 2 | Ouvrir l'établissement | Planner | une base par école, premier administrateur, modules choisis | Socle | à faire (PLA-05, VEN-01) |
-| 3 | Se présenter | administrateur | nom, logo, couleurs, langue, profil pédagogique (primaire à université, formation) | Socle · Établissement | partiel (identité de l'école, profils du moteur) |
-| 4 | Ouvrir l'année | administrateur | année, périodes, calendrier, jours fermés, horaires saisonniers | Socle · Établissement | partiel (années ME-18 ; EDT-02 à faire) |
-| 5 | Créer les comptes | administrateur | enseignants, étudiants, personnel, rôles et droits, import Excel ou CSV | Socle · Personnes | existe (ADM) ; import commun à faire (ADM-03) |
-| 6 | Décrire les lieux et le matériel | administrateur | sites, salles (capacité, marge, plafond), équipements, matériel réservable | **Ressources** | partiel (salles, campus ; marge en cours MOT-14 ; matériel EDT-07 à faire) |
-| 7 | Décrire l'enseignement | responsable pédagogique | filières ou classes, groupes, cours, volumes, enseignants affectés | **Planification** | existe (enseignements, groupes) |
-| 8 | Recueillir les contraintes | enseignants, administration | disponibilités et vœux, règles de l'école, contraintes déclarées | **Planification** | existe (disponibilités, MOT-13) |
-| 9 | Vérifier avant le calcul | Planner | comptages : ce qui ne peut pas tenir, avant de calculer | **Planification** | existe (#330) |
-| 10 | Calculer | administrateur | génération par le solveur, rapport lisible, versions annulables | **Planification** | existe (Timefold) ; noyau en intégration (MOT-14) |
-| 11 | Ajuster | administrateur | déplacer une séance, réparer, forcer une règle souple | **Planification** | maquette (CU-04) |
-| 12 | Publier | administration | préparation, publication, PDF, courriels, agenda (ICS), application mobile | **Planification** | existe (au mois ; EDT-08 pour semestre et année) |
-| 13 | Vivre la semaine | tous | imprévus, reports proposés puis validés, réservations, examens et surveillances | **Planification** et **Ressources** | existe ; convocations EDT-06 à faire |
-| 14 | Faire l'appel | enseignant | appel par QR code, trois statuts, appel après coup, hors ligne | **Suivi** | existe |
-| 15 | Compter les heures | administration | visa des séances, heures réalisées, « Mon service » | **Suivi**, puis **Vacataires et heures** | partiel (visa, service) ; paie à faire (RHP) |
-| 16 | Enseigner en ligne | enseignant, étudiant | espace de cours, supports, devoirs, quiz, jeux, bibliothèque, IA | Espace de cours · Quiz et jeux · Bibliothèque | existe (IA : fournisseur non choisi) |
-| 17 | Évaluer | enseignant, jury | notes, crédits, jurys, bulletins | Évaluations | à faire (VSC-04, VSC-08) |
-| 18 | Informer les familles | administration | annonces, absences prévenues, compte famille | Annonces · Vie scolaire et familles | annonces et notifications existent ; familles à faire (VSC-02, VSC-03) |
-| 19 | Délivrer des documents | secrétariat | attestations et certificats vérifiables | Documents vérifiables | plan (DOC-01, #314) |
-| 20 | Recruter l'année suivante | admissions | candidatures, accréditations, inscription | Inscriptions | plan (INS-01 #315, INS-03 #320) |
-| 21 | Encaisser | caisse | frais, caisse, reçus, relances ; paiement en ligne | Frais et caisse · Paiements en ligne | plan (FIN-01 #316) ; paiements : rien |
-| 22 | Piloter | direction | tableaux de bord : occupation, charge, présence, trésorerie | Pilotage | partiel (statistiques de l'emploi du temps) |
-| 23 | Rendre compte à l'État | administration | Massar et autres connecteurs | Échanges avec l'État | rien |
-| 24 | Clore et reconduire | administrateur | archiver l'année, reconduire la structure, recommencer en 4 | Socle · Planification | partiel (années) |
+## 3. Le parcours complet d'un établissement
 
-**Le fil rouge.** Tout part des étapes 6 à 12. Les ressources décrivent *où*, la planification décide *quand* et *avec qui*. Toutes les autres applications lisent ce résultat : le suivi (qui était là), les heures (qui a fait cours), les familles (où est l'enfant), le pilotage (ce qui a été fait).
+Une année type. Les colonnes « Gratuit » et « Module » disent ce qui sert à chaque étape. Le détail de ce qui existe aujourd'hui sera relevé par l'audit de l'espace enseignant (§ 7, tâche B).
 
-## 3. Le découpage en applications
+| # | Étape | Qui | Gratuit (actions, socle) | Module vendu |
+|---|---|---|---|---|
+| 1 | Découvrir, essayer | directeur | site, démonstration | — |
+| 2 | Ouvrir l'établissement | Planner | base de l'école, premier administrateur | choix des modules (VEN-01) |
+| 3 | Se présenter, ouvrir l'année | administrateur | identité, profil, année, périodes, calendrier | — |
+| 4 | Créer les comptes | administrateur | personnes, rôles, import | — |
+| 5 | Décrire les lieux | administrateur | liste simple des salles | **Ressources** : sites, capacités, marge, équipements, matériel |
+| 6 | Décrire l'enseignement | responsable pédagogique | — | **Planification** |
+| 7 | Donner ses disponibilités | enseignant | **action** | lue par Planification |
+| 8 | Calculer, ajuster, publier | administrateur | emploi du temps saisi ou importé (question 1) | **Planification** : calcul optimal, vérification, versions, préparation, publication |
+| 9 | Voir son emploi du temps | enseignant, étudiant, parent | **action** (site, mobile, agenda) | — |
+| 10 | Faire cours | enseignant | **actions** : supports, devoirs, quiz depuis ses ressources, jeux en classe, sondages | Bibliothèque partagée (question 4) ; option IA (question 5) |
+| 11 | Faire l'appel | enseignant | **action** : QR code, appel après coup, hors ligne | — |
+| 12 | Demander, signaler | enseignant | **actions** : report, document, problème logistique | reçus par Planification, Documents vérifiables, Ressources |
+| 13 | Recevoir les avis | enseignant | **action** : avis des étudiants sur son cours, son module, lui-même | campagnes de l'administration (question 3) |
+| 14 | Suivre l'assiduité, compter les heures | administration | — | **Suivi**, puis **Vacataires et heures** |
+| 15 | Évaluer | enseignant, jury | saisie de notes de sa classe (question 2) | **Évaluations** : crédits, jurys, bulletins |
+| 16 | Familles | administration | annonces | **Vie scolaire et familles** |
+| 17 | Recruter, encaisser | admissions, caisse | — | **Inscriptions**, **Frais et caisse**, **Paiements en ligne** |
+| 18 | Délivrer des documents | secrétariat | la demande est une action | **Documents vérifiables** |
+| 19 | Piloter, rendre compte | direction | — | **Pilotage**, **Échanges avec l'État** |
+| 20 | Clore et reconduire | administrateur | archivage, reconduction | — |
 
-### 3.1 Le socle, toujours inclus
+## 4. Les actions gratuites (proposition)
 
-| Application | Contenu | Module du plan |
-|---|---|---|
-| **Établissement** | identité, profil pédagogique, années et périodes, calendrier, réglages, registre des modules | ADM, PLA, VEN-01 |
-| **Personnes** | comptes, rôles et droits, import, connexion (et identité fournie aux applications partenaires) | ADM |
-| **Annonces et notifications** | messages, notifications, envoi vers les téléphones | COM |
-| **Application mobile** | un canal, pas une application vendue : chaque application achetée y apparaît | MOB |
+| Pour | Actions |
+|---|---|
+| **Enseignant** | voir son emploi du temps ; donner ses disponibilités ; demander un report ; faire l'appel (QR code, après coup, hors ligne) ; envoyer un support (PDF, DOCX, Excel, MP4…) ; créer un devoir et le corriger ; créer un quiz, y compris à partir de ses ressources ; lancer un jeu en classe ; faire un sondage ; recevoir l'avis des étudiants ; demander un document ; signaler un problème de salle ou de matériel ; écrire à sa classe |
+| **Étudiant** | voir son emploi du temps ; scanner l'appel ; recevoir les supports ; rendre un devoir ; faire un quiz ou un jeu ; répondre à un sondage ; donner son avis ; demander un document |
+| **Parent** | voir l'emploi du temps et les annonces de son enfant (le compte famille complet est dans Vie scolaire) |
+| **Administration** | comptes, année, calendrier, annonces, liste des salles, emploi du temps saisi ou importé (question 1) |
 
-### 3.2 Les applications vendues
+La tuile « Présences » disparaît des applications vendues : l'appel est une action. Les tuiles « Espace de cours » et « Quiz et jeux » deviennent l'**espace enseignant**, gratuit.
 
-| Rang | Application | Contenu | Dépend de | Module du plan | Tuile existante |
-|---|---|---|---|---|---|
-| **1 · base** | **Planification** | enseignements et groupes, disponibilités, règles et contraintes, vérification, calcul, ajustement, préparation, publication, PDF et agenda, reports et imprévus, planification des examens | socle ; **Ressources** | EDT (MOT fondu) | « Emploi du temps » et « Enseignements » |
-| **2** | **Ressources** | sites et campus, salles (capacité, marge, plafond), équipements, matériel réservable, réservations ; plus tard, les stocks | socle | EDT (salles, campus, réservations), EDT-07, STK | aucune |
-| 3 | **Suivi** | appel, présences, visas, heures réalisées, assiduité | Planification | EDT (appel, présences), VSC (appel) | « Présences » |
-| 4 | Vacataires et heures | service des enseignants, vacataires, état de paie | Suivi | RHP | « Vacataires et heures » |
-| 5 | Vie scolaire et familles | élèves et responsables, absences prévenues, discipline, activités | Suivi | VSC, COM | « Vie scolaire et familles » |
-| 6 | Évaluations | notes, crédits, jurys, bulletins, mémoires | Planification (examens) | VSC-04, VSC-08, VSC-10, VSC-11 | « Évaluations, crédits et jurys » |
-| 7 | Espace de cours | supports, devoirs, sondages, échanges | Planification (classes) | COU | « Espace de cours » |
-| 8 | Quiz et jeux | studio quiz, quiz en direct, jeux pédagogiques | Espace de cours | QUI, JEU | « Quiz et jeux » |
-| 9 | Bibliothèque | fichiers, ressources partagées | socle | BIB | « Bibliothèque » |
-| 10 | Inscriptions | candidatures, admissions, accréditations, réinscription | socle | INS | « Inscriptions » |
-| 11 | Frais et caisse | frais, caisse, reçus, relances, export comptable | Inscriptions | FIN | « Frais et caisse » |
-| 12 | Paiements en ligne | paiement, rapprochement | Frais et caisse | PAI | « Paiements en ligne » |
-| 13 | Documents vérifiables | attestations, certificats | Inscriptions ou Évaluations | DOC | « Documents vérifiables » |
-| 14 | Pilotage | tableaux de bord de la direction | toute application active | PIL | « Pilotage » |
-| 15 | Échanges avec l'État | Massar, puis autres connecteurs | Vie scolaire ou Évaluations | ETA | « Échanges avec l'État » |
-| 16 | Stages | offres, conventions, tuteurs | Inscriptions | STA | « Stages » |
-| 17 | Formation et financeurs | formation continue, financeurs, assiduité | Planification, Suivi | FOR | « Formation et financeurs » |
-| — | Option IA | assistant de l'enseignant, tuteur | Espace de cours | IAG | — |
-| — | Plus tard | services annexes (cantine, transport, internat), réseaux d'écoles | — | SER, GRP | — |
+## 5. Les modules vendus (proposition)
 
-### 3.3 Trois remarques sur ce découpage
+| Module | Ce qu'il apporte à l'administration | Utilisable seul ? | Code |
+|---|---|---|---|
+| **Planification** | calcul optimal, vérification, ajustement assisté, versions, préparation, publication, reports et imprévus, examens | **oui** : le cas « planification seule » | EDT |
+| **Ressources** | sites, salles, marge et plafond, équipements, matériel, réservations, tickets de logistique ; plus tard les stocks | oui (réservations seules) ; inclus avec Planification | RES |
+| **Suivi** | assiduité par classe et par élève, alertes, visas des séances, heures réalisées | oui, sur un emploi du temps saisi ou importé | SUI |
+| Vacataires et heures | service, vacataires, état de paie | avec Suivi | RHP |
+| Évaluations | crédits, jurys, bulletins, mémoires | oui | VSC |
+| Vie scolaire et familles | élèves et responsables, absences prévenues, discipline, activités | oui | VSC |
+| Inscriptions | candidatures, accréditations, réinscription | oui | INS |
+| Frais et caisse | frais, caisse, reçus, relances, export comptable | oui | FIN |
+| Paiements en ligne | paiement, rapprochement | avec Frais et caisse | PAI |
+| Documents vérifiables | attestations et certificats | oui | DOC |
+| Pilotage | tableaux de bord, campagnes d'avis sur les enseignants (question 3) | avec un autre module | PIL |
+| Échanges avec l'État | Massar, puis d'autres connecteurs | avec Vie scolaire ou Évaluations | ETA |
+| Stages | offres, conventions, tuteurs | oui | STA |
+| Formation et financeurs | formation continue, financeurs | oui | FOR |
+| Option IA | génération assistée (quiz depuis un support, tuteur), au-delà d'un quota gratuit (question 5) | option | IAG |
 
-1. **« Enseignements » rejoint Planification.** La tuile existe à part. Mais la structure pédagogique (classes, groupes, cours, volumes) est l'entrée même du calcul : sans elle, la planification n'a rien à planifier. On peut en faire une partie de Planification, ou du socle (question 2).
-2. **Ressources a besoin d'une tuile** (charte, VIT-09). Elle prendrait les salles, les campus et les réservations, aujourd'hui dans EDT. Le solveur continue de lire ces données ; seul le propriétaire des tables change (question 3).
-3. **Le suivi existe déjà**, sous la tuile « Présences ». Le renommer « Suivi » couvre aussi les visas et les heures réalisées (question 4).
+## 6. Questions au chef
 
-## 4. Ce qu'il faudrait pour vendre ainsi
+1. **Emploi du temps gratuit.** Pour que l'appel, les reports et « voir son emploi du temps » marchent sans Planification, il faut un emploi du temps **saisi à la main ou importé** dans le socle. Le calcul optimal reste vendu. Proposition : oui.
+2. **Notes.** Saisir les notes de sa classe et les montrer à ses étudiants est une action gratuite (Classroom le fait), et les bulletins, crédits et jurys restent dans Évaluations ? Proposition : oui.
+3. **Avis.** L'enseignant reçoit gratuitement l'avis sur son propre cours. Une campagne lancée par l'administration sur tous les enseignants, avec ses résultats, relève de Pilotage, vendu ? Proposition : oui.
+4. **Bibliothèque.** L'envoi des supports est gratuit, avec un quota de stockage par établissement. La bibliothèque partagée de l'école (StudyLib) est vendue ? Proposition : oui, quota à fixer après mesure.
+5. **IA.** La création d'un quiz est gratuite ; la génération par l'IA à partir d'un support coûte à chaque appel. Elle est gratuite dans un quota, puis passe par l'option IA ? Proposition : oui, quota à fixer après mesure (le fournisseur n'est pas encore choisi).
+6. **Signalement.** Sans Ressources, un problème de logistique part en notification à l'administration ; avec Ressources, il devient un ticket suivi ? Proposition : oui.
 
-- **VEN-01**, le registre des modules : dépendances, activation, menu. C'est le préalable technique.
-- **PLA-05**, la création d'une école par une commande : une base par école.
-- **Fichiers de module** à mettre à jour après le visa :
-  - « Planification » (EDT avec MOT fondu) ;
-  - un nouveau fichier « Ressources » (code proposé : RES) ;
-  - un fichier « Suivi » (code proposé : SUI), ou une section d'EDT (question 5) ;
-  - `docs/plan/README.md` et `suivi.md`, par le coordinateur.
-- **Les prix** restent hors de ce document : la vente est gelée, et aucun des quatre prix qui ont circulé n'est en vigueur.
+## 7. Travaux qui en découlent (répartition du 4 déc.)
 
-## 5. Questions au chef
-
-1. **Socle** : Établissement, Personnes, Annonces et notifications, et l'application mobile comme canal ? Proposition : oui.
-2. **Enseignements** : dans Planification ? Proposition : oui, la structure pédagogique est l'entrée du calcul ; la tuile « Enseignements » devient un écran de Planification.
-3. **Ressources** : sites, campus, salles, équipements, matériel réservable et réservations, puis les stocks (STK) ? Les **enseignants** restent dans Personnes, et leurs disponibilités dans Planification ? Proposition : oui aux deux.
-4. **Suivi** : renommer la tuile « Présences » en « Suivi » ? Proposition : oui.
-5. **Codes** : RES pour Ressources, et SUI pour Suivi en module à part ? Proposition : oui. Les fonctions en cours gardent leur numéro.
-6. **Ordre des applications** : le rang du § 3.2 (Planification, Ressources, Suivi, puis vacataires, vie scolaire, évaluations…) devient-il l'ordre de travail après MOT-14 ? Proposition : oui, sous réserve des chantiers ouverts (3 au plus).
-7. **Planification sans Ressources** : peut-on vendre Planification seule ? Proposition : non. Ressources est **incluse** dans Planification, et vendue seule pour une école qui ne veut que les réservations.
+| Tâche | Agent | Livrable | Code |
+|---|---|---|---|
+| A. Ce document, puis les fichiers de module (RES, SUI, EDT) et `docs/plan/README.md` après le visa | coordinateur | branche `doc/parcours-applications` | non |
+| B. **Audit de l'espace enseignant** : chaque action du § 4 relevée dans le code (site et mobile), avec ce qui existe, ce qui manque et ce qui est bridé aujourd'hui par une fonctionnalité payante | agent de Cursor | `docs/conception/espace-enseignant/audit-actions.md` | non |
+| C. **Parité Classroom et Moodle** : la liste des actions gratuites de Google Classroom, Moodle et Microsoft Teams pour l'enseignant et l'étudiant, avec leurs sources | Codex, avec lecture du web | `docs/etude-marche/parite-classroom-moodle.md` | non |
+| D. Plan de VEN-01 (registre des modules) mis à jour : actions gratuites, modules utilisables seuls, dépendances du § 5 | après le visa de ce document | — | non |
