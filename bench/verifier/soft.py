@@ -4,12 +4,12 @@ from collections import defaultdict
 from functools import lru_cache
 from itertools import pairwise
 
-from .facts import chronological
+from .facts import chronological, situe
 
 
 def s01_one_campus(facts, report):
     for values in facts.by_group.values():
-        housed = [p for p in values if p.room is not None]
+        housed = [p for p in values if situe(p)]
         count = max(0, len({p.room["campusId"] for p in housed}) - 1)
         report.add("s01_one_campus", count, (p.id for p in housed), "SOUPLE")
 
@@ -74,7 +74,7 @@ def s09_room_change(facts, report):
     for values in facts.by_group.values():
         if len(values) < 2:
             continue
-        housed = sorted((p for p in values if p.room is not None), key=chronological)
+        housed = sorted((p for p in values if situe(p)), key=chronological)
         for first, second in pairwise(housed):
             if (0 <= second.start - first.end <= 30 and first.room["id"] != second.room["id"]
                     and first.lesson["typeSalleRequis"] is None

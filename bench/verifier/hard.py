@@ -4,7 +4,7 @@ from heapq import heappop, heappush
 from itertools import chain, pairwise
 
 from .capacity import capacity_limit
-from .facts import chronological
+from .facts import chronological, situe
 
 
 def c01_unassigned_slot(facts, report):
@@ -124,7 +124,7 @@ def h11_daily_minutes(facts, report):
 
 def short_trips(values, parameters):
     """Énumère les paires voisines en faute pour une ressource et un jour."""
-    housed = sorted((p for p in values if p.room is not None), key=chronological)
+    housed = sorted((p for p in values if situe(p)), key=chronological)
     for first, second in pairwise(housed):
         left, right = first.room["campusId"], second.room["campusId"]
         pause = second.start - first.end

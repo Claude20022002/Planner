@@ -53,6 +53,11 @@ def chronological(placement):
     return placement.start, placement.end, placement.id
 
 
+def situe(placement):
+    """Q40 : une séance à distance ne situe personne, même si elle porte une salle."""
+    return placement.room is not None and not placement.lesson["distanciel"]
+
+
 class Facts:
     """Indexe une seule fois les placements valides et les vœux."""
 

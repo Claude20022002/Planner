@@ -96,7 +96,7 @@ def resource_scores(problem, all_dates, weeks, hard, soft):
                 extra = sum(p.duration for p in cases) - cap
                 if extra > 0:
                     peak = max(peak, 1 + extra // 60)
-                in_room = sorted((p for p in cases if p.room is not None),
+                in_room = sorted((p for p in cases if p.room is not None and not p.lesson["distanciel"]),
                                  key=lambda p: (p.slot["debut"], p.end, p.lesson["id"]))
                 for index, a in enumerate(in_room[:-1]):
                     b = in_room[index + 1]

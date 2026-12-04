@@ -86,7 +86,7 @@ le solveur annonce `dur = 0` (constat de MOT-02 : réponses « 0hard » dont la 
 | `h09_two_slots` | Deux créneaux consécutifs | `longueur = 2` sur un créneau sans suivant |
 | `h10_unavailable` | Enseignant indisponible | par créneau occupé et par vœu `INDISPONIBLE` d'un enseignant de la leçon |
 | `h11_daily_minutes` | Heures maximales par jour | par ressource et par jour, si le total des `dur` dépasse le plafond de sa nature : `1 + (total - plafond) / 60` |
-| `h12_travel` | Temps de trajet entre campus | par ressource et par jour, leçons **ayant une salle** triées par `start` : paires voisines sans chevauchement, campus différents, `start(b) - end(a) < trajet` |
+| `h12_travel` | Temps de trajet entre campus | par ressource et par jour, leçons **ayant une salle, hors distanciel** (Q40 : une séance à distance ne situe personne, même avec une salle) triées par `start` : paires voisines sans chevauchement, campus différents, `start(b) - end(a) < trajet` |
 
 Départage (v1.1) : quand une règle trie les leçons d'une journée (h12, s09, plafond à la suite), l'ordre est `start`, puis `end`, puis
 `id`. Le solveur de `main` au 2 déc. ne départage pas (constat C1 de l'audit) : ces deux codes ne se comparent à lui que sur des
@@ -100,7 +100,7 @@ condition sur toutes les paires du jour, ce que les adaptateurs peuvent utiliser
 
 | Code | Nom exact (clé de `poidsDesRegles`) | Défaut | Décompte |
 |---|---|---|---|
-| `s01_one_campus` | `Un seul campus par jour pour un groupe` | 10 | par feuille et jour, (campus distincts des leçons ayant une salle) - 1 |
+| `s01_one_campus` | `Un seul campus par jour pour un groupe` | 10 | par feuille et jour, (campus distincts des leçons ayant une salle, hors distanciel, Q40) - 1 |
 | `s02_distinct_days` | `Séances d'un enseignement sur des jours différents` | 20 | paires de leçons de même `enseignementId` le même jour |
 | `s03_cm_first` | `CM avant TD et TP du même module` | 5 | couples (CM, non-CM) de même `coursId`, avec un groupe en commun, le non-CM commençant strictement avant dans la semaine |
 | `s04_gaps` | `Journées sans trous` | 5 | par feuille et jour : `dernier rang - premier rang + 1 - somme des rangs occupés`, si positif |
@@ -108,7 +108,7 @@ condition sur toutes les paires du jour, ce que les adaptateurs peuvent utiliser
 | `s06_preferred` | `Vœu : créneau préféré` | 1 | par créneau occupé et vœu `PREFERE` (**récompense**) |
 | `s07_remote_room` | `Pas de salle en distanciel` | 5 | leçon à distance ayant une salle |
 | `s08_room_size` | `Salle à la taille du groupe` | 1 | `max(0, (capacite - effectif - 10 + 9) / 10)` par leçon ayant une salle |
-| `s09_room_change` | `Même salle pour deux cours qui se suivent` | 2 | par feuille et jour, leçons ayant une salle triées par `start` : voisines sans chevauchement, pause de 30 min au plus, salles différentes, aucune des deux n'ayant de `typeSalleRequis` |
+| `s09_room_change` | `Même salle pour deux cours qui se suivent` | 2 | par feuille et jour, leçons ayant une salle, hors distanciel (Q40), triées par `start` : voisines sans chevauchement, pause de 30 min au plus, salles différentes, aucune des deux n'ayant de `typeSalleRequis` |
 
 Groupe en commun (s03) : `groupesDirects(a) ∩ groupes(b)` ou `groupesDirects(b) ∩ groupes(a)` non vide.
 Rangs d'une leçon : de `rang` du créneau à `rang + nombre de créneaux occupés - 1`.
