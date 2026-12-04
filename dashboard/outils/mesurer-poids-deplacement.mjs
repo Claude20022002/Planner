@@ -1,5 +1,5 @@
 /**
- * Mesure le poids des fichiers de la maquette CU-03 et inscrit data-poids-ko.
+ * Mesure le poids des fichiers de la maquette de déplacement et inscrit data-poids-ko.
  */
 import { readFile, writeFile, stat } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
@@ -15,6 +15,12 @@ const assets = [
   'js/deplacement/donnees.js',
   'js/deplacement/grille.js',
   'js/deplacement/propositions.js',
+  'js/deplacement/reparations.js',
+  'js/deplacement/epingles.js',
+  'js/deplacement/forcage.js',
+  'js/deplacement/brouillon.js',
+  'js/deplacement/consultation.js',
+  'js/deplacement/chrome.js',
 ];
 
 let brut = 0;
