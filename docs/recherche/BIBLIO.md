@@ -52,3 +52,4 @@
 | 46 | Michailidis, Tsouros, Guns, *DCP-Bench-Open: Evaluating LLMs for Constraint Modelling of Discrete Combinatorial Problems*, arXiv 2506.06052 v3, 28 janv. 2026 (titre de la v1 : *CP-Bench*) | **vérifiée** (résumé, § 1, résultats Q1 à Q4 lus) | <https://arxiv.org/abs/2506.06052> |
 | 47 | Vasileiou, Yeoh, *TRACE-cs: A Hybrid Logic-LLM System for Explainable Course Scheduling*, arXiv 2409.03671 v3 (AAAI 2025, démonstration) | **vérifiée** (texte entier) | <https://arxiv.org/abs/2409.03671> |
 | 48 | aSc Timetables, page d'accueil, paragraphe *Integrated AI* (lue le 4 déc. 2026) | **vérifiée** (page) ; fonctionnement **à vérifier** | <https://asctimetables.com/> |
+| 49 | aSc Timetables, politique de confidentialité (« © 2025 ») et page des prix, lues le 4 déc. 2026 | **vérifiée** (pages) ; aucune mention de l'IA | <https://asctimetables.com/privacy/?privacypolicy>, <https://asctimetables.com/a/prices> |

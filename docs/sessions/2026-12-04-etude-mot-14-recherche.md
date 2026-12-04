@@ -53,6 +53,8 @@ Reprise de la fiche du 3 déc. (`2026-12-03-etude-mot-14-recherche.md`), « Rest
 | Boîte et décisions | — | Boîte `claude-2` : rien après 1 h 15. `decisions.md` (`55d6ba85`, 1 h 19) et banc (`7b8fe23d`) inchangés depuis la reprise 4. Seul commit non lu : `etude/mot-14-epinglees` (CX-21 `1da1192a`, 1 h 09 ; recette `7abd7c5d` ; fusion de `7b8fe23d` en `46c90a68`, 1 h 17) |
 | CX-21 contre Q39 | ce commit | `bench/verifier/declared.py:67-74` applique la règle d'avant Q39 (décidée à 1 h 18) ; les quatre tests `EN_MEME_TEMPS` (`test_pinned.py:151-198`) restent vrais sous Q39, vérifié à la main ; manque l'épreuve du contre-exemple. Reporté dans R10b § 4 |
 | Vérificateur contre Q40 | ce commit | h12 trie les leçons ayant une salle sans écarter le distanciel (contrat l. 89, `hard.py:119`). Reporté dans R10 § 2. Aucune question nouvelle |
+| Modèle, renvois P et D (chef : « avançons ») | `c36df94c` | Sept renvois relus à `7b8fe23d` (fichiers inchangés depuis `a2dc9657`, 22 nov.) : cinq exacts (P:123, P:132, P:137, P:150-160, D:102-148) ; corrigés : $E$ à P:114 (P:119-120 ne donne que $G$), $L$ séparé en libres (P:124-146) et épinglées (P:171-200 : motifs d'au moins deux dates, longueur 1, distanciel si sans salle) ; précisés : suivant (P:42-57, pause d'au plus 30 min), $G_\ell$, $\Gamma_\ell$ (P:115, P:118), cours, enseignement, type (P:128-130) |
+| aSc, aide sur l'IA (R12 § 1) | ce commit | Aucune page d'aide atteinte (certificat expiré, page d'erreur) ; politique de confidentialité et prix lus [49] : rien sur l'IA. Aperçu, annulation, contrôle, fournisseur, données : non trouvés ; rien conclu du silence |
 
 ## Fait
 
@@ -82,7 +84,7 @@ Tranchées ce jour : Q23 (lecture), Q34, Q20 (moment), Q35, Q36 par le chef ; Q1
 
 ## État laissé
 
-- **Reprise 5** : rien de nouveau dans la boîte ni dans `decisions.md`. Pour le coordinateur, alignement Q39 : changer `declared.py:67-74` (CX-21), garder les quatre tests, ajouter le contre-exemple de R10b § 4 (faisable, faute de $y$ héritée) ; alignement Q40 : contrat l. 89 et `hard.py:119` écartent `distanciel`. La file du chercheur est vide hors attentes.
+- **Reprise 5** : rien de nouveau dans la boîte ni dans `decisions.md`. Pour le coordinateur, alignement Q39 : changer `declared.py:67-74` (CX-21), garder les quatre tests, ajouter le contre-exemple de R10b § 4 (faisable, faute de $y$ héritée) ; alignement Q40 : contrat l. 89 et `hard.py:119` écartent `distanciel`. Point 3 de « Reste à faire » fait (`c36df94c` et commit suivant). La file du chercheur est vide hors attentes.
 - **Reprise 4** : modèle revérifié à `7b8fe23d` (renvois P et D du backend non revérifiés). Pour le coordinateur : aligner le contrat § 3 (h12, $n_1$, $n_9$ : distanciel ignoré), le vérificateur et le noyau (`Etat.java:166`) sur Q40, en plus de Q39 ; mutant : « séance à distance avec salle comptée dans h12 » ; test : le contre-exemple A, M, B (R10 § 2) devient infaisable.
 - **Reprise 3** : contrat § 3.8 et R10b § 4 d'accord ; Q39 décidée par le chef : le coordinateur aligne la table d'héritage du contrat § 3.8 et les épreuves de CX-21 (test : le contre-exemple de R10b § 4 ; mutant : « $z$ avec $x$ refusé ») ; Q32 attend l'avis juridique. Plus rien d'autre en file.
 - MOT-14 recherche : R1 à R12 écrits ; rien de mesuré par le chercheur. La file ne contient plus que des points en attente : avis juridique (Q32), Q33, PDF à déposer.
@@ -95,7 +97,7 @@ Tranchées ce jour : Q23 (lecture), Q34, Q20 (moment), Q35, Q36 par le chef ; Q1
 0. Lire la boîte `boites/claude-2/` : tout message **postérieur au 4 déc., 1 h 15** passe avant le reste (ceux de 0 h 40 et 1 h 15 sont traités). Une objection de relecture se traite comme Q8 et Q38.
 1. Reporter l'avis juridique (Q32, Q35 : R11, R11b, R12) dès qu'il arrive ; quand la table d'héritage (Q39) ou h12 (Q40) change dans le contrat, relire R10b § 4 et R10 § 2. Prochaine question : **Q41**.
 2. Si le chef dépose des PDF dans `boites/claude-2/` : De Coster et al. [18] (confronter R11b § 5.2), Gower 1971 [43], JSTOR 3010580, Qu et al. 2009, ITC-2007 piste 1, Kiefer 2017 (refaire R7 § 3 sur texte).
-3. Si le chef le demande : lire l'aide en ligne d'aSc sur son panneau IA (R12 § 1) ; revérifier les renvois P et D (backend) du modèle. Colonnes Timefold et noyau : **faites** (reprise 4).
+3. **Fait** : colonnes Timefold et noyau (reprise 4), renvois P et D et aide d'aSc (reprise 5 ; l'aide d'aSc reste à relire si `help.asc.sk` revient en ligne).
 4. Les expériences (R1 § 4, R4 § 5, R5 § 4, R6 § 5, R10 § 6, R11b § 6, R12 § 4) reviennent au coordinateur et aux agents qui codent, pas au chercheur.
 
 ## Commandes pour le chef de projet
