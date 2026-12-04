@@ -82,7 +82,7 @@ final class Etat {
             int ordre = d.grille.temps[p] - d.grille.temps[q];
             if (lecon.cm ? ordre > 0 : ordre < 0) score[Score.CM] += sens;
         }
-        int campus = s < 0 ? -1 : d.salles[s].campus();
+        int campus = s < 0 || lecon.distance ? -1 : d.salles[s].campus();
         for (int u : lecon.ressources) modifierRessource(l, p, u, campus, sens);
         if (d.declarations.paquets.length > 0 || d.declarations.plages.length > 0) declare.modifier(l, sens);
     }

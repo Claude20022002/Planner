@@ -33,7 +33,7 @@ final class EtatCalendrier {
         int jour = h.jour();
         long actif = lecon.presence.jours[jour];
         if (actif == 0) return;
-        int campus = s < 0 ? -1 : d.salles[s].campus();
+        int campus = s < 0 || lecon.distance ? -1 : d.salles[s].campus();
         if (s >= 0) occupation.modifier(d.ressources + s, p, actif, Score.SALLE, sens, score);
         int enseignement = lecon.enseignement;
         int jourEnseignement = 6 * (d.ressources + enseignement) + jour;

@@ -216,7 +216,7 @@ final class Controle {
             premier = Math.min(premier, h.rang());
             dernier = Math.max(dernier, h.dernier());
             occupation += h.occupation();
-            if (salle[l] < 0) continue;
+            if (salle[l] < 0 || d.lecons[l].distance) continue;
             int campus = d.salles[salle[l]].campus();
             if (groupe && nouveauCampus(liste, i, campus)) distincts++;
             if (precedent >= 0) compterLien(precedent, l, groupe, poids);
@@ -232,8 +232,8 @@ final class Controle {
 
     private boolean nouveauCampus(ArrayList<Integer> liste, int i, int campus) {
         for (int j = 0; j < i; j++) {
-            int autre = salle[liste.get(j)];
-            if (autre >= 0 && d.salles[autre].campus() == campus) return false;
+            int lecon = liste.get(j), autre = salle[lecon];
+            if (autre >= 0 && !d.lecons[lecon].distance && d.salles[autre].campus() == campus) return false;
         }
         return true;
     }
