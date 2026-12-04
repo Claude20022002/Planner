@@ -6,7 +6,7 @@
 | Chantier | MOT-14, recherche et modélisation (feu vert du chef) |
 | Dossier de travail | `..\travaux-planner\mot-14-recherche` |
 | Périmètre | `docs/recherche/`, `docs/MODELE_MATHEMATIQUE.md` ; cette fiche |
-| Dernier commit avant la fiche | `cb2bee79` (première partie) ; `21dbb05e` (reprise) ; `127ab4f4` (reprise 2) ; `1fe5ac27` (reprise 3) ; `88483cf9` (reprise 4) |
+| Dernier commit avant la fiche | `cb2bee79` (première partie) ; `21dbb05e` (reprise) ; `127ab4f4` (reprise 2) ; `1fe5ac27` (reprise 3) ; `88483cf9` (reprise 4) ; `2a75f0a3` (reprise 6) ; `f0e6d496` (reprise 7) |
 
 ## Objectif de la session
 
@@ -66,6 +66,14 @@ Reprise de la fiche du 3 déc. (`2026-12-03-etude-mot-14-recherche.md`), « Rest
 | T3 : R13, seuils | `ce2740e7` | `R13-seuils-compromis.md` : gabarit de la marge, lemme de monotonie, règles sans seuil, inventaire (catalogue MP-1 : 48 règles strictes ; deux seuils implicites trouvés : pause de 30 min, volume à moins d'un créneau près), niveaux de réglage, ordre de priorité ; Q41 à Q47 ; sources [50] à [53] (Carleton, CSUSB, Surrey lus ; code du travail marocain à vérifier) |
 | T4 : campus (R8b) | `2a75f0a3` | `R8b-campus-separes.md` : décision lue contre D-20 (Q48) ; seuil en créneaux perdus, zones Z0 à Z3, séparation exacte à l'attribution près en Z2 et Z3 (démontré) ; registre en minutes absolues et budget de charge (h11 non séparable) ; UniTime, EDT, Untis, TimeTabler lus, aSc à vérifier ; Q48 à Q51 ; sources [54] à [58] |
 
+## Reprise 7 du 4 déc.
+
+| Étape | Commit | Livraison |
+|---|---|---|
+| Boîte et décisions | — | Un seul message nouveau, celui de 12 h 35 (`2026-12-04-1235-t5-modules-et-ven01.md`). `decisions.md` (`c7b286a4`, 12 h 35) : E1 validée par le chef, parcours v3 validé, répartition de midi. Branche `etude/mot-14-epinglees` : mission CX-23 (`f90a10ec`). Banc : fiche 12 (`8ebbc815`) |
+| Réponses à T1 | `f0e6d496` | Mutant de Q33 accepté comme équivalent ; `objective_placed` confié à CX-23 (Codex, après VIT-27 (a)), donc après la validation d'E1, contrairement à ma proposition ; mesures de débit dans la recette d'E1. Reporté dans `relecture-CX-22.md` et `ETAT.md` |
+| T5 (fichiers de module, VEN-01) | — | **Pas commencée.** Elle sort du périmètre de cette session (autre branche, `doc/parcours-applications`), et l'écriture a été refusée. Le chef a choisi (outil de questions) une **nouvelle session T5**. L'analyse déjà faite et six questions proposées sont dans le rapport `boites/claude-2/sortie/2026-12-04-1300-t5-nouvelle-session.md` (hors dépôt) |
+
 ## Fait
 
 | Étape | Commit | Livraison |
@@ -82,6 +90,8 @@ Aucun calcul lancé (le brief l'interdit). Lectures : code du noyau à `698c7a7f
 
 ## Questions
 
+**Reprise 7** : aucune question de recherche nouvelle. Pour T5, six questions sont proposées dans le rapport de 13 h, et la session T5 les numérotera. **Ouvertes** : Q32, Q41 à Q51. Prochaine question : **Q52**.
+
 **Reprise 6** : Q41 à Q51 posées dans R13 et R8b (toutes ouvertes, au chef par le coordinateur). **Ouvertes** : Q32, Q41 à Q51. Prochaine question : **Q52**.
 
 **Reprise 5** : aucune question nouvelle. **Ouverte** : Q32 seule. Prochaine question : **Q41**.
@@ -96,6 +106,7 @@ Tranchées ce jour : Q23 (lecture), Q34, Q20 (moment), Q35, Q36 par le chef ; Q1
 
 ## État laissé
 
+- **Reprise 7** : la relecture de CX-22 est close (réponses du coordinateur reportées). CX-23 reste à relire quand il sera livré, si le coordinateur le demande. T5 attend une session à part, ouverte avec le prompt donné au chef. Toujours en attente : Q41 à Q51 (chef), Q32 (avis juridique), PDF.
 - **Reprise 6** : T1, T3, T4 faites ; T2 retirée par le coordinateur. En attente : réponses du coordinateur à la relecture de CX-22 (équivalence de Q33, `objective_placed`, mesures de débit) et du chef à Q41 à Q51. Rapports dans `boites/claude-2/sortie/`.
 - **Reprise 5** : rien de nouveau dans la boîte ni dans `decisions.md`. Pour le coordinateur, alignement Q39 : changer `declared.py:67-74` (CX-21), garder les quatre tests, ajouter le contre-exemple de R10b § 4 (faisable, faute de $y$ héritée) ; alignement Q40 : contrat l. 89 et `hard.py:119` écartent `distanciel`. Point 3 de « Reste à faire » fait (`c36df94c` et commit suivant). Message au coordinateur déposé dans `boites/claude-2/sortie/` (10 h 22 ; Q39, Q40, demande de tâches) : traiter sa réponse en premier, comme une consigne de travail.
 - **Reprise 4** : modèle revérifié à `7b8fe23d` (renvois P et D du backend non revérifiés). Pour le coordinateur : aligner le contrat § 3 (h12, $n_1$, $n_9$ : distanciel ignoré), le vérificateur et le noyau (`Etat.java:166`) sur Q40, en plus de Q39 ; mutant : « séance à distance avec salle comptée dans h12 » ; test : le contre-exemple A, M, B (R10 § 2) devient infaisable.
@@ -107,7 +118,7 @@ Tranchées ce jour : Q23 (lecture), Q34, Q20 (moment), Q35, Q36 par le chef ; Q1
 
 ## Reste à faire, dans l'ordre
 
-0. Lire la boîte `boites/claude-2/` : tout message **postérieur au 4 déc., 11 h 32** passe avant le reste (ceux de 10 h 39 et 11 h 32 sont traités : T1, T3, T4 faites). Une objection de relecture se traite comme Q8 et Q38.
+0. Lire la boîte `boites/claude-2/` : tout message **postérieur au 4 déc., 12 h 35** passe avant le reste. Ceux de 10 h 39, 11 h 32 et 12 h 35 sont traités : T1, T3 et T4 sont faites, et T5 passe à une autre session. Une objection de relecture se traite comme Q8 et Q38. Une tâche hors de `docs/recherche/` se fait dans une session à part.
 1. Reporter l'avis juridique (Q32, Q35 : R11, R11b, R12) dès qu'il arrive ; quand la table d'héritage (Q39) ou h12 (Q40) change dans le contrat, relire R10b § 4 et R10 § 2. Prochaine question : **Q41**.
 2. Si le chef dépose des PDF dans `boites/claude-2/` : De Coster et al. [18] (confronter R11b § 5.2), Gower 1971 [43], JSTOR 3010580, Qu et al. 2009, ITC-2007 piste 1, Kiefer 2017 (refaire R7 § 3 sur texte).
 3. **Fait** : colonnes Timefold et noyau (reprise 4), renvois P et D et aide d'aSc (reprise 5 ; l'aide d'aSc reste à relire si `help.asc.sk` revient en ligne).
@@ -124,18 +135,21 @@ git -C "..\mot-14-recherche" push origin etude/mot-14-recherche
 
 ```text
 Tu reprends la recherche de MOT-14 (Claude n° 2), branche etude/mot-14-recherche,
-dans le dossier ..\travaux-planner\mot-14-recherche.
-Lis AGENTS.md, le brief ..\boites\claude-2\BRIEF-MOT-14-recherche.md, docs/recherche/ETAT.md,
+dans le dossier ..	ravaux-planner\mot-14-recherche.
+Lis AGENTS.md, le brief ..oites\claude-2\BRIEF-MOT-14-recherche.md, docs/recherche/ETAT.md,
 docs/recherche/QUESTIONS.md et cette fiche (docs/sessions/2026-12-04-etude-mot-14-recherche.md).
-Fait : voir les tableaux « Fait », « Reprise du 4 déc. », « Reprise 2 », « Reprise 3 » à « Reprise 6 »,
-et ETAT.md (R1 à R12 écrits ; modèle revérifié à 7b8fe23d ; Q1 à Q40 tranchées sauf Q32 ; Q41 à Q51 ouvertes ; messages du coordinateur de 0 h 40 et 1 h 15
-traités ; contrat § 3.8 aligné sur Q37 ; CX-21 relu contre Q39 et Q40).
-Reste : la première ligne de « Reste à faire » (lire d'abord la boîte ..\boites\claude-2\ :
-seuls les messages après le 4 déc., 11 h 32 sont nouveaux ; puis docs/plan/decisions.md de la
-branche de coordination et les derniers commits de etude/mot-14-banc-solveur, contrat § 3.8,
-table d'héritage et h12 ; questions à partir de Q52).
-En attente : Q32 (avis juridique), alignement du contrat sur Q39 et Q40 (coordinateur), PDF à déposer par le chef.
-Règles : n'écrire que docs/recherche/, docs/MODELE_MATHEMATIQUE.md et la fiche de session ;
-chaque affirmation sourcée ou étiquetée ; fiches de 100 lignes au plus ; aucun calcul lourd ;
-commits locaux sans ligne de co-auteur ; jamais de git push.
+Fait : voir les tableaux « Fait », « Reprise du 4 déc. », « Reprise 2 », « Reprise 3 » à « Reprise 7 »,
+et ETAT.md (R1 à R13, R8b et relecture-CX-22 écrits, réponses du coordinateur reportées ;
+modèle revérifié à 7b8fe23d ; Q1 à Q40 tranchées sauf Q32 ; Q41 à Q51 ouvertes ;
+messages du coordinateur jusqu'à 12 h 35 traités ; T5 confiée à une autre session).
+Reste : la première ligne de « Reste à faire » (lire d'abord la boîte ..oites\claude-2\ :
+seuls les messages après le 4 déc., 12 h 35 sont nouveaux ; mon rapport de 13 h sur T5 est dans sortie\ ;
+puis docs/plan/decisions.md de la branche de coordination et les derniers commits de
+etude/mot-14-epinglees (CX-23) et etude/mot-14-banc-solveur ; questions à partir de Q52).
+En attente : réponses du chef à Q41 à Q51 (R13 seuils, R8b campus) ; Q32 (avis juridique) ;
+livraison de CX-23 (objective_placed) ; PDF à déposer par le chef.
+Règles : n'écrire que docs/recherche/, docs/MODELE_MATHEMATIQUE.md, la fiche de session
+et les rapports dans ..oites\claude-2\sortie\ ; une tâche hors de ce périmètre se fait dans
+une autre session ; chaque affirmation sourcée ou étiquetée ; fiches de 100 lignes au plus ;
+aucun calcul lourd ; commits locaux sans ligne de co-auteur ; jamais de git push.
 ```
