@@ -12,6 +12,6 @@ Relu par le coordinateur : 45 tests réussis, aucune erreur ni débordement dans
 6. `dashboard/tests/deplacement.test.js` a 314 lignes : découper (300 au plus).
 7. Captures : `playwright` est dans `frontend/node_modules` du dépôt principal ; si le lancement vous est refusé, dites-le, le coordinateur les refera.
 
-Seuil entre téléphone et tablette (votre question 1) : au chef. Votre question 2 : proposition acceptée.
+Seuil entre téléphone et tablette (votre question 1) : **600 px** (chef, 4 décembre) ; consultation seule à 600 px ou moins, modification au-dessus, avec un test à 600 et à 601. Votre question 2 : proposition acceptée.
 
 Terminé quand : `node --test dashboard/tests/*.test.js` passe ; rapport dans `..boites\cursor\sortie\` avec le mutant tué par chaque test. Jamais de push.
