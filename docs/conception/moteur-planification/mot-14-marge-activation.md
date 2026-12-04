@@ -6,15 +6,15 @@
 | Branche | `feat/mot-14-marge-activation`, base `4c39985d` |
 | Taille | **M** · migration : aucune proposée (question 9) |
 | Rédigé par | Agent de Cursor (Grok 4.7), le 2026-12-04 |
-| **Validé** | en attente (sécurité des personnes, question 4 du plan de déploiement) |
+| **Validé** | visé par le chef le 4 déc. (les douze propositions ; question 8 corrigée : le plafond vaut aussi pour les réservations et les examens) |
 
-Plan parent visé : [mot-14-marge-deploiement.md](mot-14-marge-deploiement.md). Ce document ne code rien. Les propositions du § 3 attendent le chef.
+Plan parent visé : [mot-14-marge-deploiement.md](mot-14-marge-deploiement.md). Le chef a visé ce plan le 4 décembre 2026.
 
 ## 1. Objet et critère de « terminé »
 
 L'étape 4 est recettée : la marge inactive laisse le produit comme aujourd'hui, et le vrai solveur place dans la marge quand les tests l'activent. L'étape 5 rend cette activation possible pour l'école.
 
-**Terminé quand** : un administrateur active la marge dans « Configuration », après la confirmation de la question 4, et les valeurs par type prennent effet à une date ; la fiche salle et l'import enregistrent `marge_places` et `capacite_max` ; un dépassement dans la marge se lit (places, pourcentage) à la saisie et dans le rapport ; aucune séance n'est enregistrée ni déployée au-delà de `capacite_max`, même forcée ; désactiver ramène au comportement d'aujourd'hui. Les parcours Playwright sont ceux du coordinateur.
+**Terminé quand** : un administrateur active la marge dans « Configuration », après la confirmation de la question 4, et les valeurs par type prennent effet à une date ; la fiche salle et l'import enregistrent `marge_places` et `capacite_max` ; un dépassement dans la marge se lit (places, pourcentage) à la saisie et dans le rapport ; aucune séance, aucune réservation et aucun examen n'est enregistré au-delà de `capacite_max`, même forcé ; désactiver ramène au comportement d'aujourd'hui. Les parcours Playwright sont ceux du coordinateur.
 
 ## 2. Ce qui existe (lu sur `4c39985d`)
 
@@ -44,20 +44,20 @@ Déjà tranché par le plan parent (3 et 4 décembre) : valeurs MP-1 par type, e
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Où vit l'activation ? | Booléen daté `SAL.CAPACITE.MARGE_ACTIVE`, portée établissement, `modifiable: etablissement`. Absent ou faux : `lireMargeSalle` ne lit pas les barèmes. Écarté : une colonne d'établissement, un interrupteur hors des versions, une variable d'environnement. | | sécurité |
-| 2 | Phrase exacte de la confirmation ? | « Je confirme que le nombre de places de chaque salle est celui du cours, et non une limite de sécurité. Si une salle a un plafond de sécurité, je le saisis à part : Planner ne le dépassera pas. » La case non cochée refuse l'application. | | sécurité, produit |
-| 3 | Quelle trace (qui, quand) ? | La version appliquée : auteur, date d'effet, horodatage, visibles dans Historique. La phrase reste à l'écran, elle n'entre pas dans le journal de sécurité (il ne garde pas les valeurs). Écarté : une table de signatures. | | sécurité |
-| 4 | Quand redemander la case ? | Seulement quand on passe de inactif à actif, y compris une réactivation. Un changement de barème déjà actif ne la redemande pas. | | produit |
-| 5 | Comment poser les défauts sur les huit types ? | Cours et TD : 10 % et 5 places. Amphi : 10 % et `null` places. Les quatre labos et la réunion : 0 % et 0 place. Pas de type Atelier : un type ajouté plus tard et absent du barème vaut 0. L'écran préremplit ; rien n'est écrit avant l'application par l'administrateur, à la date d'effet du brouillon. Écarté : une migration ou le jeu d'essai qui écrirait ces nombres, et un type Atelier créé ici. | | valeurs |
-| 6 | Bornes des nombres ? | Pourcentage entier de 0 à 100. Places du type : entier ≥ 0, ou `null`. `marge_places` de la salle : entier ≥ 0, ou vide. `capacite_max` : entier ≥ 1, ou vide ; il peut être sous la capacité. Écarté : aucune borne. | | saisie |
-| 7 | Le forçage peut-il dépasser `capacite_max` ? | Non. Une violation `capacite` dont l'effectif dépasse `capacite_max` porte `forceable: false` ; `enregistrerSeance` et `verifierPlace` refusent malgré l'administrateur et la justification. Entre la marge et le plafond, le forçage justifié reste (question 5 du parent, EP-14). Sans plafond, le forçage d'un dépassement reste celui d'aujourd'hui. Écarté : interdire tout forçage de capacité ; laisser forcer au-delà du plafond. | | sécurité |
-| 8 | Le plafond couvre-t-il réservations et examens ? | Non dans cette étape : le plan parent les laisse hors marge. Ils comparent encore à la capacité nominale ou d'examen, et l'administrateur peut forcer. | | sécurité |
-| 9 | Faut-il une migration ? | Non. Les deux colonnes sont déjà là (0100). Le booléen et les barèmes sont des valeurs MP-1. Aucun numéro demandé. | | données |
-| 10 | Colonnes absentes à l'import ? | Absentes : on ne touche pas la valeur déjà en base. Cellule vide : `null`. Valeur illégale : l'import entier est refusé. Écarté : remettre à `null` dès que la colonne manque (un ancien fichier effacerait les plafonds). | | import |
-| 11 | Aides des deux champs ? | Places en plus : « Places en plus pour cette salle seule. Vide : on suit le type. Zéro : aucune place en plus. » Plafond : « Plafond à ne jamais dépasser, même en forçant. Vide : pas de plafond. Il peut être plus bas que la capacité du cours. » Les deux champs sont toujours là : le plafond agit déjà sans marge. | | produit |
-| 12 | Comment montrer l'avertissement de la question 5 ? | Le succès de la saisie reprend la phrase du serveur (salle, places, pourcentage), pas seulement le compte. Le rapport de génération garde la liste `a_corriger`, déjà au bon texte. Écarté : une deuxième fenêtre, qui ressemblerait à un refus. | | écran |
+| 1 | Où vit l'activation ? | Booléen daté `SAL.CAPACITE.MARGE_ACTIVE`, portée établissement, `modifiable: etablissement`. Absent ou faux : `lireMargeSalle` ne lit pas les barèmes. Écarté : une colonne d'établissement, un interrupteur hors des versions, une variable d'environnement. | proposition | sécurité |
+| 2 | Phrase exacte de la confirmation ? | « Je confirme que le nombre de places de chaque salle est celui du cours, et non une limite de sécurité. Si une salle a un plafond de sécurité, je le saisis à part : Planner ne le dépassera pas. » La case non cochée refuse l'application. | proposition | sécurité, produit |
+| 3 | Quelle trace (qui, quand) ? | La version appliquée : auteur, date d'effet, horodatage, visibles dans Historique. La phrase reste à l'écran, elle n'entre pas dans le journal de sécurité (il ne garde pas les valeurs). Écarté : une table de signatures. | proposition | sécurité |
+| 4 | Quand redemander la case ? | Seulement quand on passe de inactif à actif, y compris une réactivation. Un changement de barème déjà actif ne la redemande pas. | proposition | produit |
+| 5 | Comment poser les défauts sur les huit types ? | Cours et TD : 10 % et 5 places. Amphi : 10 % et `null` places. Les quatre labos et la réunion : 0 % et 0 place. Pas de type Atelier : un type ajouté plus tard et absent du barème vaut 0. L'écran préremplit ; rien n'est écrit avant l'application par l'administrateur, à la date d'effet du brouillon. Écarté : une migration ou le jeu d'essai qui écrirait ces nombres, et un type Atelier créé ici. | proposition | valeurs |
+| 6 | Bornes des nombres ? | Pourcentage entier de 0 à 100. Places du type : entier ≥ 0, ou `null`. `marge_places` de la salle : entier ≥ 0, ou vide. `capacite_max` : entier ≥ 1, ou vide ; il peut être sous la capacité. Écarté : aucune borne. | proposition | saisie |
+| 7 | Le forçage peut-il dépasser `capacite_max` ? | Non. Une violation `capacite` dont l'effectif dépasse `capacite_max` porte `forceable: false` ; `enregistrerSeance` et `verifierPlace` refusent malgré l'administrateur et la justification. Entre la marge et le plafond, le forçage justifié reste (question 5 du parent, EP-14). Sans plafond, le forçage d'un dépassement reste celui d'aujourd'hui. Écarté : interdire tout forçage de capacité ; laisser forcer au-delà du plafond. | proposition | sécurité |
+| 8 | Le plafond couvre-t-il réservations et examens ? | Non dans cette étape : le plan parent les laisse hors marge. Ils comparent encore à la capacité nominale ou d'examen, et l'administrateur peut forcer. | **Non** à la proposition : `capacite_max` vaut aussi pour les réservations et les examens (4 déc.). La marge, elle, ne s'y applique pas. Au-delà du plafond, le forçage est refusé, comme à la question 7. | sécurité |
+| 9 | Faut-il une migration ? | Non. Les deux colonnes sont déjà là (0100). Le booléen et les barèmes sont des valeurs MP-1. Aucun numéro demandé. | proposition | données |
+| 10 | Colonnes absentes à l'import ? | Absentes : on ne touche pas la valeur déjà en base. Cellule vide : `null`. Valeur illégale : l'import entier est refusé. Écarté : remettre à `null` dès que la colonne manque (un ancien fichier effacerait les plafonds). | proposition | import |
+| 11 | Aides des deux champs ? | Places en plus : « Places en plus pour cette salle seule. Vide : on suit le type. Zéro : aucune place en plus. » Plafond : « Plafond à ne jamais dépasser, même en forçant. Vide : pas de plafond. Il peut être plus bas que la capacité du cours. » Les deux champs sont toujours là : le plafond agit déjà sans marge. | proposition | produit |
+| 12 | Comment montrer l'avertissement de la question 5 ? | Le succès de la saisie reprend la phrase du serveur (salle, places, pourcentage), pas seulement le compte. Le rapport de génération garde la liste `a_corriger`, déjà au bon texte. Écarté : une deuxième fenêtre, qui ressemblerait à un refus. | proposition | écran |
 
-Choix d'écran proposé, réversible : la section « Marge de capacité » est dans l'onglet Réglages, sous son propre titre, et passe par le même brouillon, le même aperçu et la même version que les cinq réglages. Écarté : un quatrième onglet, ou une page seulement sous les salles (la question 1 du parent place les valeurs dans Configuration).
+Choix d'écran retenu, réversible : la section « Marge de capacité » est dans l'onglet Réglages, sous son propre titre, et passe par le même brouillon, le même aperçu et la même version que les cinq réglages. Écarté : un quatrième onglet, ou une page seulement sous les salles (la question 1 du parent place les valeurs dans Configuration).
 
 ## 4. Solution
 
@@ -78,22 +78,31 @@ sequenceDiagram
 
 Le forçage des autres règles ne change pas. Le déploiement et le solveur refusent déjà au-delà de la limite : on n'y ajoute pas de forçage. Les chemins qui contournent aujourd'hui sont `seances.js` (séance, et le remplacement d'enseignant qui l'appelle) et `reportDecision.js` (report).
 
+Réservations et examens (réponse 8) : la marge ne change pas leur capacité nominale ou d'examen. Si `capacite_max` est renseigné et que l'effectif le dépasse, la violation `capacite` porte `forceable: false`. `reservations.js` et `examens.js` refusent alors le forçage. L'assistant de réservation ne propose pas une salle dans ce cas. Aucun de ces fichiers n'est dans `solver/` ni dans `generation/timefold/`.
+
 ## 5. Fichiers créés ou modifiés
 
-À l'étape de code, après le visa. Rien dans cette session.
+À l'étape de code, le visa étant donné.
 
 | Fichier | Action | Rôle | Taille visée |
 |---|---|---|---|
 | `06-salles.json` | modifié | `MARGE_ACTIVE` ; les trois deviennent modifiables par l'établissement | inchangée |
 | `capaciteSalle.js` | modifié | lit le booléen daté quand l'appelant ne force pas `active` | sous 80 |
-| contrôle des cartes | créé | bornes des deux structures et de la case | sous 80 |
-| section Configuration | créé | une ligne par type, deux nombres, case, aides | sous 200 |
+| `controleMarge.js` | créé | bornes des deux structures et de la case | sous 80 |
+| `versions.js`, `apercu.js`, `moteurValeursController.js` | modifiés | appellent ce contrôle ; `confirmation_marge` vient du corps, il n'est pas stocké | |
+| `valeursDeLEcole.js` | modifié | la réponse des réglages porte les trois valeurs, pour préremplir | |
+| `SectionMarge.jsx` | créé | une ligne par type, deux nombres, case, aides | sous 200 |
 | `OngletReglages.jsx` | modifié | insère la section dans le brouillon existant | |
+| `brouillon.js`, `useBrouillon.js` | modifiés | la case voyage avec le même brouillon | |
 | `SalleDialog.jsx`, `fiche.js` | modifiés | deux champs, aides, envoi | |
-| contrôle d'import | créé | `salleController.js` a 248 lignes : les contrôles n'y entrent pas | sous 80 |
+| `controleChampsSalle.js` | créé | bornes des deux champs ; `salleController.js` l'appelle sans grossir | sous 80 |
+| `affectationRules.js` | modifié | la violation `capacite` porte `forceable: false` au-delà du plafond ; le fichier ne grossit pas | |
 | `seances.js`, `reportDecision.js` | modifiés | refus si `forceable` est faux | |
 | `Affectations.jsx` | modifié | la phrase d'avertissement au succès | |
-| `fr.js`, `en.js` (et référentiel) | modifiés | tous les textes montrés | |
+| `fr.js`, `en.js` | modifiés | aides des deux champs de la fiche | |
+| `configuration.fr.js`, `configuration.en.js` | modifiés | textes de la section (déjà hors du premier chargement) | |
+| `reservations.js`, `examens.js` | modifiés | plafond, forçage refusé (réponse 8) | |
+| `assistant.js` | modifié | ne propose pas une réservation au-delà du plafond (déjà cité au § 2) | |
 | tests du § 8 | créés ou modifiés | le test qui attend les champs ignorés change de sens | |
 
 ## 6. Données et migration
@@ -130,7 +139,7 @@ Unitaires : booléen absent ou faux → marge non lue ; date d'effet future non 
 
 Intégration : version appliquée puis `lireMargeSalle` actif à la date ; création, modification et import enregistrent les deux champs ; colonne absente ne les efface pas ; séance au-delà du plafond refusée avec `forcer` et une justification ; séance entre la marge et le plafond forcée par l'administrateur ; déploiement inchangé (séance dans la marge créée, au-delà sautée).
 
-Mutants à tuer : valeur absente lue comme active ; application sans la case ; forçage au-delà du plafond qui réussit ; désactivation qui laisse le pourcentage ; import sans colonne qui remet les plafonds à `null` ; type absent qui reçoit le barème du cours ; succès de saisie qui n'affiche que le compte.
+Mutants à tuer : valeur absente lue comme active ; application sans la case ; forçage au-delà du plafond qui réussit ; désactivation qui laisse le pourcentage ; import sans colonne qui remet les plafonds à `null` ; type absent qui reçoit le barème du cours ; succès de saisie qui n'affiche que le compte. Deux mutants de plus, à la main dans une copie : retirer le contrôle de `capacite_max` d'une réservation, puis d'un examen ; le test correspondant doit échouer.
 
 Parcours Playwright, lancés par le coordinateur : activer avec la case et lire l'auteur dans Historique ; refuser sans la case ; enregistrer les deux champs ; importer ; saisir dans la marge et lire la phrase ; forcer au-delà du plafond et échouer ; lire la ligne du rapport ; désactiver et constater le refus d'une place de trop ; clavier et axe sur la section, la fiche et le rapport.
 
@@ -145,4 +154,4 @@ Une école peut confirmer à tort : la désactivation est une version `MARGE_ACT
 
 ## 11. Hors périmètre
 
-Examens, réservations (sauf réponse contraire à la question 8), autres ressources à marge, présence attendue, création d'un type Atelier, traduction arabe (non publiée).
+La marge sur les examens et les réservations (leur capacité reste nominale ou d'examen). Le plafond, lui, s'y applique (réponse 8). Autres ressources à marge, présence attendue, création d'un type Atelier, traduction arabe (non publiée). `solver/` et `generation/timefold/` ne sont pas modifiés.
