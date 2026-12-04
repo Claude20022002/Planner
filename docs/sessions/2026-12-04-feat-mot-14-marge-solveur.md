@@ -48,6 +48,20 @@ Les 200 cas de `capaciteSalle.json` ont la même limite par la formule Java repr
 2. Trancher la question 2 (catalogue).
 3. Étape 5 : activation explicite, valeurs, écrans.
 
+## Recette du coordinateur (4 déc., 10 h 10 à 11 h)
+
+| Objet | Résultat |
+|---|---|
+| Unitaire (`tests/utils`) | 652 sur 652 (50 suites), après retouches |
+| Intégration complète, MySQL 8.4, quatre parts | 756 sur 756 (75 fichiers), 2 sautés (essai au vrai solveur, lancé à la main) |
+| Java (`mvn test`, `maven:3.9-eclipse-temurin-21`) | 66 sur 66 |
+| **Bout en bout, vrai Timefold** (`margeSolveurReel.test.js`, `SOLVER_REEL=1`) | 2 sur 2 : marge active, 41 étudiants placés dans la salle de 40 (marge 1) et 2 séances déployées, 1 dépassement signalé ; marge inactive, rien de créé |
+| Mutants du coordinateur | marge inactive ignorée (3 échecs), type absent envoyé `null` (1), plafond seulement si la marge est active (1), `tolerance` jamais envoyée au vrai solveur (1) : tous tués |
+
+Retouches : `bornesSalle` rangée dans `capaciteSalle.js` avec les autres règles de la marge, commentaire de `construireProbleme` rétabli, `probleme.js` à 298 lignes (`d3d1d04d`) ; questions 1 et 2 tranchées par le coordinateur : `margeCapacite.test.js` aligné, coût du dépassement exclu du catalogue (fixé par la salle, sans poids réglable) (`2cd679ae`) ; essai de bout en bout ajouté (`dd83203f`).
+
+Verdict : **prête pour la PR**, après la fusion de l'étape 3 (`feat/mot-14-marge-deploiement`), sur laquelle elle s'appuie.
+
 ## Commandes pour le chef de projet
 
 Après la recette et la relecture, depuis le dossier de travail :
