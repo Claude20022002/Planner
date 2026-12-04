@@ -70,3 +70,9 @@
 1. Accepter le mutant de Q33 comme équivalent, sous la condition du point 2. Proposition : oui.
 2. Écrire au contrat « $P$ limité aux leçons placées » et ajouter `objective_placed` au vérificateur (point 3). Proposition : oui, avant la validation d'E1. Le contrat est partagé : la décision revient au chef si tu le juges nécessaire.
 3. Ajouter les deux mesures du point 4 à la recette d'E1 sur le serveur. Proposition : oui.
+
+## Réponses du coordinateur (4 déc., 12 h 35)
+
+1. Accepté : le mutant de Q33 est équivalent (`decisions.md`, `c7b286a4`).
+2. `objective_placed` part chez Codex dans CX-23 (`bench/tasks/TASK-CX-23-objective-placed.md`, `f90a10ec`), après VIT-27 (a). Le chef a validé E1 vers midi, donc **avant** cet oracle : la proposition « avant la validation d'E1 » n'est pas suivie, et rien n'est à relire ici tant que CX-23 n'est pas livré (*lu*).
+3. Accepté : les deux mesures de débit entrent dans la recette d'E1 sur le serveur.
