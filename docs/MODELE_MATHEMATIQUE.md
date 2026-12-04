@@ -1,7 +1,7 @@
 # MOT-14 · Modèle mathématique de la planification
 
 3 décembre 2026, par le coordinateur, en réponse au chef : « As-tu fait une modélisation mathématique de la planification avec le solveur ? »
-Lu dans le code de `etude/mot-14-banc-solveur`. Chemins courts : **T** = `solver/src/main/java/ma/hestim/solver/`, **K** = `bench/kernel/java/`, **A** = `bench/adapters/`,
+Lu dans le code de `etude/mot-14-banc-solveur`. Renvois **T** et **K** revérifiés ligne à ligne le 4 déc. par le chercheur, à `7b8fe23d` (§ 2 à § 4, § 7, § 8). Chemins courts : **T** = `solver/src/main/java/ma/hestim/solver/`, **K** = `bench/kernel/java/`, **A** = `bench/adapters/`,
 **F** = `bench/proto/feasible_first.py`, **P** = `backend/services/generation/timefold/probleme.js`, **D** = `deploiement.js` (même dossier que P).
 Étiquettes : *fait* (code ou mesure), *décision* (chef), *hypothèse*, **non vérifié**.
 Relu de bout en bout le 3 déc. par le chercheur (Claude n° 2) contre le contrat v1.3. But : qu'un tiers puisse réimplanter le modèle **sans lire le code**. Les décomptes viennent du contrat ; les chemins de code ne servent plus que de preuve.
@@ -29,8 +29,8 @@ Le service en production n'est **pas** un modèle d'optimisation résolu exactem
 | $c_\ell$, $e_\ell$, $\mathrm{type}_\ell$ | cours, enseignement, type CM, TD ou TP | P |
 | $d_\ell \in \{1,2\}$, $n_\ell$ | longueur en créneaux, effectif | P:132, P:137 |
 | $[a_s, b_s^{d}[$, $j_s$, $\rho_s$ | intervalle occupé par le créneau $s$ pour la longueur $d$ (avec son suivant si $d=2$), jour, rang dans la demi-journée | `K Grille.java:31-33` |
-| $S_\ell$ | créneaux recevables : régime, suivant si $d_\ell = 2$, épinglage. Le noyau retire aussi les créneaux où un enseignant de $\ell$ est INDISPONIBLE ; le contrat les compte en h10. Les deux donnent le même optimum si l'instance est faisable (lemme F, `R2-proprietes.md` § 3) | `K Donnees.java:49-62` |
-| $R_\ell$ | salles recevables : type, équipements, $n_\ell \le \bar q_r$ ; en distanciel, $R_\ell\cup\{\varnothing\}$ (une salle reste permise et coûte $n_7$) | `K Donnees.java:66-90` |
+| $S_\ell$ | créneaux recevables : régime, suivant si $d_\ell = 2$, épinglage. Le noyau retire aussi les créneaux où un enseignant de $\ell$ est INDISPONIBLE ; le contrat les compte en h10. Les deux donnent le même optimum si l'instance est faisable (lemme F, `R2-proprietes.md` § 3) | `K Donnees.java:50-68`, `:98-99` |
+| $R_\ell$ | salles recevables : type, équipements, $n_\ell \le \bar q_r$ ; en distanciel, $R_\ell\cup\{\varnothing\}$ (une salle reste permise et coûte $n_7$) | `K Donnees.java:71-95` ; Timefold : aucune salle en distanciel non épinglé, capacité nominale (`T domain/Lecon.java:145-149`), § 7 point 7 bis |
 | $q_r$, $\bar q_r$, $k_r$ | capacité nominale, limite avec marge (§ 5.1), campus (peut être nul) | `bench/margin.py` |
 | $M_u$ | plafond de minutes par jour : `maxMinutesJourGroupe` pour une feuille, `maxMinutesJourEnseignant` pour un enseignant | contrat § 2 |
 | $\tau_{kk'}$ | trajet : 0 si un campus est nul ou si $k=k'$ ; sinon `trajets["min-max"]`, à défaut `trajetDefautMinutes` | contrat § 3.2 |
@@ -50,20 +50,20 @@ $$\sum_{s\in S_\ell}\sum_{r\in R_\ell} x_{\ell s r}=1 \quad \forall \ell\in L$$
 
 | Code | Contrainte | Timefold (pénalité) | Noyau | Oracle |
 |---|---|---|---|---|
-| c01 | chaque séance a un créneau | **absent** (constat C2) ; `T domain/Lecon.java:52` | `K Score.java:3` `ABSENTE`, construction complète exigée | `A/milp_model.py:152` |
-| c02 | références connues, aucune séance en double, séance épinglée non déplacée ($S_\ell=\{p_\ell\}$, $R_\ell=\{r_\ell^p\}$) | entrée | `K Donnees.java` (`fixe`) | vérificateur |
-| h01 | $\forall r$ : les intervalles des séances de $r$ ne se croisent pas (`NoOverlap`) | `T contraintes/ContraintesEmploiDuTemps.java:113` | `K Etat.java:59` | `A/cpsat/agenda.py:24` |
-| h02, h03 | $\forall u\in U$ : `NoOverlap` des $I_\ell$, $u \in U_\ell$ | `:117`, `:121` | `K Etat.java:144` | `A/cpsat/agenda.py:65` |
-| h04 | $n_\ell \le \bar q_{r_\ell}$ | `:125` (capacité **stricte**) | `K Donnees.java:78` | `A/milp_model.py:104` |
-| h05, h06, h07 | type, équipements, salle en présentiel | `:132`, `:139`, `:146` | `K Donnees.java:70-77`, `:84` | `A/milp_model.py:100` |
-| h08, h09, h10 | régime, deux créneaux, indisponibilité | `:154`, `:161`, `:168` | `K Donnees.java:59-61`, `:93` | `A/milp_model.py:126-136` |
-| h11 | $\forall u, j$ : $\sum_{\ell \ni u,\ j_\ell=j} (b_\ell - a_\ell) \le M_u$ | `:185` | `K Etat.java:149-152` | `A/model_rules.py:79` |
-| h12 | $\forall u,j$ : séances de $u$ **ayant une salle**, triées par $(a, b, \text{id})$ ; pour deux voisines $\ell \to \ell'$ sans chevauchement, de campus $k \ne k'$ : $a_{\ell'} - b_\ell \ge \tau_{kk'}$ | `:201` | `K Etat.java:177` | `A/model_rules.py:49` |
-| d_* | contraintes déclarées (plage, plafond, répartition, ensemble), dures, moyennes ou souples ; décomptes : contrat § 3.4 ; **refusées avec un calendrier** (v1.3) | `T contraintes/ContraintesDeclarees.java:165-214` | `K PaquetActif.java`, `K DeltaDeclare.java` | **refusées** (`A/milp_model.py:159`) |
+| c01 | chaque séance a un créneau | **absent** (constat C2) ; `T domain/Lecon.java:52` | `K Score.java:3` `ABSENTE`, `K Etat.java:58`, hors de `dur()` (`K Score.java:14`) : construction complète exigée | `A/milp_model.py:152` |
+| c02 | références connues, aucune séance en double, séance épinglée non déplacée ($S_\ell=\{p_\ell\}$, $R_\ell=\{r_\ell^p\}$) | entrée | `K Donnees.java:38-40` (`fixe`), domaines `:66`, `:83`, `:89` ; `K Etat.java:59` | vérificateur |
+| h01 | $\forall r$ : les intervalles des séances de $r$ ne se croisent pas (`NoOverlap`) | `T contraintes/ContraintesEmploiDuTemps.java:113` | `K Etat.java:65`, `:147-152` | `A/cpsat/agenda.py:24` |
+| h02, h03 | $\forall u\in U$ : `NoOverlap` des $I_\ell$, $u \in U_\ell$ | `:117`, `:121` | `K Etat.java:156` | `A/cpsat/agenda.py:65` |
+| h04 | $n_\ell \le \bar q_{r_\ell}$ | `:125` (capacité **stricte**) | domaine `K Donnees.java:83` (limite avec marge) ; épinglée `K Etat.java:93-94` | `A/milp_model.py:104` |
+| h05, h06, h07 | type, équipements, salle en présentiel | `:132`, `:139`, `:146` | domaine `K Donnees.java:75-83`, `:89` ; épinglée `K Etat.java:89`, `:97-98` | `A/milp_model.py:100` |
+| h08, h09, h10 | régime, deux créneaux, indisponibilité | `:154`, `:161`, `:168` | domaine `K Donnees.java:64-66`, `:98-99` ; épinglée `K Etat.java:83-85` | `A/milp_model.py:126-136` |
+| h11 | $\forall u, j$ : $\sum_{\ell \ni u,\ j_\ell=j} (b_\ell - a_\ell) \le M_u$ | `:185` | `K Etat.java:161-164`, `K Score.java:31-33` | `A/model_rules.py:79` |
+| h12 | $\forall u,j$ : séances de $u$ **ayant une salle**, triées par $(a, b, \text{id})$ ; pour deux voisines $\ell \to \ell'$ sans chevauchement, de campus $k \ne k'$ : $a_{\ell'} - b_\ell \ge \tau_{kk'}$ | `:201` | `K Etat.java:166`, `:169-189` | `A/model_rules.py:49` |
+| d_* | contraintes déclarées (plage, plafond, répartition, ensemble), dures, moyennes ou souples ; décomptes : contrat § 3.4 ; **refusées avec un calendrier** (v1.3) | `T contraintes/ContraintesDeclarees.java:49-165` | `K PaquetActif.java`, `K DeltaDeclare.java` | **refusées** (`A/milp_model.py:159`) |
 
 **Décomptes** $h_k$ (contrat § 3.2 ; ce sont eux que l'objectif somme, pas des indicatrices). h01 à h03 : paires qui se chevauchent, par salle, par enseignant, par feuille. h04 : $1+\lfloor(n_\ell-\bar q_r)/10\rfloor$ si $n_\ell>\bar q_r$. h05 à h09 : 1 par séance fautive. h10 : 1 par (créneau occupé, vœu INDISPONIBLE d'un enseignant de $\ell$). h11 : $1+\lfloor(\text{total}-M_u)/60\rfloor$ par ressource et jour en dépassement. h12 : 1 par paire voisine fautive. Une séance de longueur 2 occupe deux créneaux : h10, $n_5$ et $n_6$ comptent chacun d'eux. **Faisable** : $c_{01}=c_{02}=0$ et $\sum_k h_k=0$ (contrat § 5).
 
-**Lecture en graphe.** $\mathcal G=(L, A)$ avec $\{\ell,\ell'\}\in A \iff U_\ell\cap U_{\ell'}\ne\emptyset$ (`K Donnees.java:170-178`). Sans salle ni trajet, h02 et h03 sont une **coloration par listes** de $\mathcal G$ (listes $S_\ell$,
+**Lecture en graphe.** $\mathcal G=(L, A)$ avec $\{\ell,\ell'\}\in A \iff U_\ell\cap U_{\ell'}\ne\emptyset$ (`K Donnees.java:188-196`). Sans salle ni trajet, h02 et h03 sont une **coloration par listes** de $\mathcal G$ (listes $S_\ell$,
 multi-coloration par intervalles si $d_\ell=2$). À créneaux fixés, h01, h04 à h07 sont un **couplage biparti** si chaque séance occupe un créneau, une **affectation d'intervalles fixes** sinon
 (NP-complète en général dès que les séances durent plusieurs périodes : Carter et Tovey 1992, lu en résumé).
 
@@ -72,18 +72,18 @@ multi-coloration par intervalles si $d_\ell=2$). À créneaux fixés, h01, h04 �
 $$\operatorname{lex\,min}\ \Big(\ \underbrace{\textstyle\sum_k h_k}_{\text{dur}},\ \ \underbrace{\textstyle\sum_{c\ \text{moyen}} v_c}_{\text{moyen}},\ \ C\Big),\qquad
 C = w_6 P + \sum_{k\in\{1..5,7,8,9\}} w_k n_k - w_6 n_6 + s_{10} + \sum_{c\ \text{souple}} w_c v_c$$
 
-Lexicographique entre les trois niveaux (`HardMediumSoftScore` ; `K Recuit.java:73-75`), **somme pondérée** à l'intérieur de $C$ (`K Score.java:23`). Poids par défaut $w_1..w_9$ = 10, 20, 5, 5, 3, 1, 5, 1, 2 (contrat § 3.3 ; `T contraintes/PreferencesEmploiDuTemps.java:48-56`), modifiables de 0 à 1 000 par `poidsDesRegles`. Profil `core` : $w_9=0$ ; profil `full` : les neuf. Le niveau moyen vaut 0 sans contrainte déclarée ni volume (§ 5.2, $m_{01}$).
+Lexicographique entre les trois niveaux (`HardMediumSoftScore` ; noyau : meilleur gardé par (moyen, $C$) à dur nul, `K Execution.java:44-50` ; acceptation `K Recuit.java:95-98`), **somme pondérée** à l'intérieur de $C$ (`K Score.java:23`). Poids par défaut $w_1..w_9$ = 10, 20, 5, 5, 3, 1, 5, 1, 2 (contrat § 3.3 ; `T contraintes/PreferencesEmploiDuTemps.java:48-56`), modifiables de 0 à 1 000 par `poidsDesRegles`. Profil `core` : $w_9=0$ ; profil `full` : les neuf. Le niveau moyen vaut 0 sans contrainte déclarée ni volume (§ 5.2, $m_{01}$).
 
 | Terme | Écriture (contrat § 3.3) | Timefold | Noyau |
 |---|---|---|---|
-| $n_1$ campus | $\sum_{g,j} (\lvert\{k_{r_\ell} : \ell\ni g,\ j_\ell=j,\ r_\ell\ne\varnothing\}\rvert - 1)^+$ | `Preferences…:82` | `K Journee.java:53-57` |
-| $n_2$ jours distincts | $\sum_{e,j}\binom{m_{ej}}{2}$, $m_{ej}$ séances de l'enseignement $e$ le jour $j$ | `:93` | `K Etat.java:60-63` |
-| $n_3$ CM d'abord | $\lvert\{(\ell,\ell') : \mathrm{type}_\ell=\text{CM}\ne\mathrm{type}_{\ell'},\ c_\ell=c_{\ell'},\ (G_\ell\cap\Gamma_{\ell'})\cup(G_{\ell'}\cap\Gamma_\ell)\ne\varnothing,\ (j,a)_{\ell'} <_{\text{lex}} (j,a)_\ell\}\rvert$ | `:101` | `K Etat.java:64-69` |
-| $n_4$ trous | $\sum_{g,j} (\max \rho - \min \rho + 1 - \text{rangs occupés})^+$ ; une séance occupe les rangs $\rho_s$ à $\rho_s+d_\ell-1$ | `:112` | `K Journee.java:20` |
-| $n_5$, $n_6$ vœux | $\lvert\{(s',v) : s'\in\mathrm{occ}(\ell),\ v=(t,s')\in V^{\text{év}}\ (\text{resp. } V^{\text{pré}}),\ t\in U_\ell\cap E\}\rvert$, sommé sur $\ell$ | `:127`, `:133` | `K Etat.java:80-81` |
-| $n_7$, $n_8$ salle | séance à distance ayant une salle ; $\lfloor (q_r-n_\ell-1)/10\rfloor^+$ par séance ayant une salle | `:139`, `:148` | `K Etat.java:94-95` |
-| $n_9$ changement | par feuille et jour, séances ayant une salle triées par $(a,b,\text{id})$ : voisines sans chevauchement, pause $\le 30$ min, salles différentes, aucune des deux avec un type de salle requis | `:155` (profil `full`) | `K Etat.java:178` |
-| $s_{10}$ marge | § 5.1 | **absent** (branche `etude/mot-14-marge-timefold`) | `K Donnees.java:10-13` |
+| $n_1$ campus | $\sum_{g,j} (\lvert\{k_{r_\ell} : \ell\ni g,\ j_\ell=j,\ r_\ell\ne\varnothing\}\rvert - 1)^+$ | `Preferences…:82` | `K Journee.java:56-61` |
+| $n_2$ jours distincts | $\sum_{e,j}\binom{m_{ej}}{2}$, $m_{ej}$ séances de l'enseignement $e$ le jour $j$ | `:93` | `K Etat.java:66-69` |
+| $n_3$ CM d'abord | $\lvert\{(\ell,\ell') : \mathrm{type}_\ell=\text{CM}\ne\mathrm{type}_{\ell'},\ c_\ell=c_{\ell'},\ (G_\ell\cap\Gamma_{\ell'})\cup(G_{\ell'}\cap\Gamma_\ell)\ne\varnothing,\ (j,a)_{\ell'} <_{\text{lex}} (j,a)_\ell\}\rvert$ | `:101` | `K Etat.java:70-75` |
+| $n_4$ trous | $\sum_{g,j} (\max \rho - \min \rho + 1 - \text{rangs occupés})^+$ ; une séance occupe les rangs $\rho_s$ à $\rho_s+d_\ell-1$ | `:112` | `K Journee.java:20-23`, `:50-55` |
+| $n_5$, $n_6$ vœux | $\lvert\{(s',v) : s'\in\mathrm{occ}(\ell),\ v=(t,s')\in V^{\text{év}}\ (\text{resp. } V^{\text{pré}}),\ t\in U_\ell\cap E\}\rvert$, sommé sur $\ell$ | `:127`, `:133` | `K Etat.java:86-87` |
+| $n_7$, $n_8$ salle | séance à distance ayant une salle ; $\lfloor (q_r-n_\ell-1)/10\rfloor^+$ par séance ayant une salle | `:139`, `:148` | `K Etat.java:99-100` |
+| $n_9$ changement | par feuille et jour, séances ayant une salle triées par $(a,b,\text{id})$ : voisines sans chevauchement, pause $\le 30$ min, salles différentes, aucune des deux avec un type de salle requis | `:155` (profil `full`) | `K Etat.java:190-192` |
+| $s_{10}$ marge | § 5.1 | **absent** (branche `etude/mot-14-marge-timefold`) | `K Donnees.java:10-13`, `K Etat.java:96` |
 
 **Constante** $P=\sum_\ell \max_{s}\lvert\{(s',v) : s'\in\mathrm{occ}_s(\ell),\ v\in V^{\text{pré}}\text{ d'un enseignant de }\ell\}\rvert$, le maximum portant sur les créneaux de bon régime et ayant un suivant si $d_\ell=2$ (indisponibilités **non** retirées, § 7 point 2). Ainsi $C\ge0$.
 
@@ -174,12 +174,13 @@ Question de fond liée au calendrier : dans une semaine type **répétée**, « 
 **Le code fait, le modèle ne le dit pas**
 
 1. Séance sans créneau : aucune pénalité dans Timefold, la solution incomplète vaut 0 (C2). Séance sans aucun créneau de son régime : Timefold lui ouvre **toute** la grille (`T domain/Lecon.java:141-144`), le noyau rend la main (`K Construction.java:47`).
-2. $P$ se calcule sur le régime et la longueur **sans retirer les indisponibilités** (`bench/verifier/soft.py`, `preferred_max` ; `K Donnees.java:59-64`) : la constante dépasse parfois l'atteignable, $C^\ast>0$ même pour un planning parfait, et le gap est surestimé. Sans effet sur l'ordre des solutions.
-3. $n_8$ a une marge de 10 places en dur, $n_9$ et « à la suite » une pause de 30 min en dur (`UsageDesSalles.java:20`, `:23` ; `K Etat.java:178`).
+2. $P$ se calcule sur le régime et la longueur **sans retirer les indisponibilités** (`bench/verifier/soft.py`, `preferred_max` ; `K Donnees.java:64-65`) : la constante dépasse parfois l'atteignable, $C^\ast>0$ même pour un planning parfait, et le gap est surestimé. Sans effet sur l'ordre des solutions.
+3. $n_8$ a une marge de 10 places en dur, $n_9$ et « à la suite » une pause de 30 min en dur (`UsageDesSalles.java:20`, `:23` ; `K Etat.java:190`).
 4. h12 et $n_9$ ne regardent que des voisines ; sans départage, le score dépendait de l'ordre (C1, corrigé, fusionné par #328).
-5. Le recuit du noyau reste **dans le faisable** et ne remonte jamais le niveau moyen (`K Recuit.java:73-75`) : le modèle n'impose ni l'un ni l'autre, c'est un choix de recherche.
-6. La chaîne de Kempe ne suit que les séances **au même créneau de départ** (`K Voisinages.java:132`) : avec deux créneaux ou des grilles qui se chevauchent, elle n'est pas close ; le coup invalide est rejeté, donc perdu (qualité, pas justesse).
+5. Le recuit du noyau reste **dans le faisable** et ne remonte jamais le niveau moyen dans sa stratégie par défaut (`FILTRE`, `K Noyau.java:19` ; `K Recuit.java:95-98`) ; la variante d'ablation `OSCILLE` accepte un moyen au plus 4 au-dessus du meilleur (`:43-44`, `:75-80`) : le modèle n'impose ni l'un ni l'autre, c'est un choix de recherche.
+6. Par défaut, la chaîne de Kempe ne suit que les séances **au même créneau de départ** (`K Voisinages.java:153-165`, test `:156`) : avec deux créneaux ou des grilles qui se chevauchent, elle n'est pas close ; le coup invalide est rejeté, donc perdu (qualité, pas justesse). La variante d'ablation `KEMPE` suit les chevauchements (`:149-151`, `:168-182`).
 7. Corrigé aujourd'hui : le départ CP-SAT ignorait la marge et pouvait **« prouver » l'infaisable à tort** (`F:45` avant `c90e03b5`) ; trois tests, qui échouent sur l'ancienne règle. Sans effet sur `starts` (aucune marge dans ces instances).
+7 bis. Timefold : une séance en distanciel non épinglée n'a **aucune** salle possible, et les salles se filtrent à la capacité nominale (`T domain/Lecon.java:145-149`) ; le contrat (§ 3) et le noyau lui en permettent une (`K Donnees.java:89-95`). Conséquence (*démontré*, contre-exemple A, M, B de R10 § 2, Q38) : sans inégalité triangulaire (Q24), une salle donnée à une séance à distance peut satisfaire h12 ; Timefold manque alors un planning que le contrat dit faisable, le noyau peut le trouver. Question Q40.
 
 **Le modèle dit (ou devrait), le code ne le fait pas**
 
