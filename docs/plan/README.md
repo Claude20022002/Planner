@@ -52,7 +52,7 @@ Un module se travaille par **chantier** : le chef l'ouvre, au plus 3 sont ouvert
 | DOC | Documents et attestations vérifiables | [DOC-documents-verifiables.md](modules/DOC-documents-verifiables.md) | `DOC-01`… | **vendu, seul** |
 | INS | Admissions et prospects | [INS-admissions.md](modules/INS-admissions.md) | `INS-01`… | **vendu, seul** (Inscriptions) |
 | PIL | Pilotage (tableaux de bord de la direction) | [PIL-pilotage.md](modules/PIL-pilotage.md) | `PIL-01`… | **vendu**, avec un autre module |
-| GRP | Groupes et réseaux d'écoles | [GRP-groupes-reseaux.md](modules/GRP-groupes-reseaux.md) | `GRP-01`… | non classé |
+| GRP | Groupes et réseaux d'écoles | [GRP-groupes-reseaux.md](modules/GRP-groupes-reseaux.md) | `GRP-01`… | non classé jusqu'à l'étape 7 (réponse 23) |
 | STA | Stages et alternance | [STA-stages-alternance.md](modules/STA-stages-alternance.md) | `STA-01`… | **vendu, seul** |
 | SER | Services annexes : modules candidats Restauration, Transport, Internat ; Santé (VSC-14) | [SER-services-annexes.md](modules/SER-services-annexes.md) | `SER-01`… | modules candidats, sans calendrier |
 | STK | Stocks et achats : rattaché à Ressources le 4 déc. | [STK-stocks-achats.md](modules/STK-stocks-achats.md) | `STK-01` (dans RES) ; plus aucun numéro STK | rattaché à RES |

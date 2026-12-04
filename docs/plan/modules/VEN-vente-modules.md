@@ -29,7 +29,7 @@
 
 ## Plan de VEN-01 (mis à jour le 4 déc.)
 
-D'après le [parcours et applications](../parcours-et-applications.md), validé par le chef le 4 déc. (§ 1 à § 6 et réponses 1 à 21). **Aucun prix** : la vente reste gelée. VEN-01 n'a pas encore de plan de conception dans `docs/conception/` ; ce plan en est la base.
+D'après le [parcours et applications](../parcours-et-applications.md), validé par le chef le 4 déc. (§ 1 à § 6 et réponses 1 à 24). **Aucun prix** : la vente reste gelée. VEN-01 n'a pas encore de plan de conception dans `docs/conception/` ; ce plan en est la base.
 
 **1. Toujours inclus.** Le socle : Établissement, Personnes, Annonces et notifications ; l'application mobile est un canal. L'emploi du temps **saisi à la main ou importé** est dans le socle (réponse 1). Les **actions gratuites** du § 4 restent actives quels que soient les modules : l'espace enseignant (supports, devoirs, quiz, quiz en direct, sondages, avis), l'appel, les reports, les disponibilités, les demandes de document, le signalement, les rendez-vous (réponse 11), les notes de sa classe (réponse 2). Une action liée à un module vendu prend sa forme simple sans lui (★ du § 5) : par exemple, sans Ressources, le signalement part en notification (réponse 6).
 
@@ -57,14 +57,18 @@ D'après le [parcours et applications](../parcours-et-applications.md), validé 
 | Quiz (`quiz`) | QUI | entrée **gratuite** (espace enseignant, réponse 16) | — |
 | Restauration, Transport, Internat, Santé | SER, VSC-14 | **candidats, sans calendrier** (réponses 7 et 21) ; Santé après avis juridique | — |
 
-Hors registre : la comptabilité générale et la paie complète (export vers l'outil de l'école, réponse 8) ; la présence biométrique (refusée, réponse 10). Les SMS passent par des crédits payés à l'usage (réponse 9, COM-03) ; le stockage des supports suit un quota par établissement (réponse 4).
+Hors registre : la comptabilité générale et la paie complète (export vers l'outil de l'école, réponse 8) ; la présence biométrique (refusée, réponse 10) ; GRP, non classé jusqu'à sa reprise à l'étape 7 (réponse 23). Les SMS passent par des crédits payés à l'usage (réponse 9, COM-03) ; le stockage des supports suit un quota par établissement (réponse 4).
 
 **3. Points que la conception de VEN-01 doit trancher** (propositions, à valider) :
 1. « Inclus avec Planification » : allumer Planification allume Ressources ; Ressources peut s'allumer seule. Proposition : oui.
 2. Dépendance « l'un parmi plusieurs » (Pilotage, Échanges avec l'État) : la règle « allumer un module allume celui dont il dépend » ne sait pas lequel choisir. Proposition : refuser l'activation en nommant les modules qui la permettent.
-3. Planification éteinte : la saisie, l'import et la vue de l'emploi du temps restent (socle) ; le calcul, les versions et les ajustements s'éteignent. Les tables restent à EDT. Proposition : oui.
+3. Planification éteinte : la saisie, l'import et la vue de l'emploi du temps restent (socle) ; le calcul, les versions et les ajustements s'éteignent. Les tables restent à EDT. Proposition : oui. Le calendrier de l'année (`Evenement`, route `calendrier`) reste allumé : il est dans le socle (**réponse 22 du chef, 4 déc. : oui**).
 4. Vie scolaire et familles et Évaluations sont deux entrées d'un même fichier de module (VSC) : deux clés du registre, à nommer à la conception.
 5. Forme simple des actions ★ : chaque action liée à un module vendu dit sa forme sans lui. Proposition : une table dans la conception, reprise du § 5.
+
+**4. Écarts à corriger avec la conception de VEN-01, pas avant** (réponse 24 du chef, 4 déc.) :
+- [QJE-17](../../conception/jeux/qje-17-separer-quiz-jeux.md), point 4 : « deux modules vendables, Quiz et Jeux pédagogiques ». Depuis la réponse 16, Quiz est une entrée **gratuite** ; seuls les jeux sont vendus. Les clés `quiz` et `jeux` restent.
+- [UIX-09](../../conception/interface/uix-09-grille-applications.md), question 2 : les modules non achetés, grisés avec « Découvrir », se montrent d'après la liste du registre (§ 2) ; une entrée gratuite n'est jamais grisée.
 
 ## Critères de « terminé »
 

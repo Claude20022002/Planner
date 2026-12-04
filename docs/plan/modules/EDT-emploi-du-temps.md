@@ -27,6 +27,8 @@ C'est le cœur du produit d'aujourd'hui, et il est mûr.
 
 Passées le 4 déc. : `Salle`, `Campus`, `TrajetCampus`, `Reservation`, `ReservationParticipant` vers [RES](RES-ressources.md) ; `VisaSeance`, `AppelSeance`, `Presence`, `SignalementPresence`, `AppareilEtudiant`, `DemandeTelephone`, `AppelHorsLigne` vers [SUI](SUI-suivi.md).
 
+Calendrier de l'année : `Evenement` (fériés, vacances, événements qui bloquent les affectations) et la route `calendrier` restent ici, mais restent allumés quand Planification est éteinte, car le calendrier est dans le socle (réponse 22 du chef, 4 déc. ; [VEN-01](VEN-vente-modules.md), § 3, point 3). Il n'y a pas de table `Calendrier` ; `AnneeUniversitaire` et `Periode` sont à [ADM](ADM-administration.md).
+
 ## Ce qui existe
 
 - **Serveur** :

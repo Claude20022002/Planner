@@ -4,7 +4,7 @@
 |---|---|
 | Demande | chef, 4 déc. 2026 : un parcours complet de l'utilisation de Planner par un établissement, et un découpage en modules (« apps qui seront vendues ») ; puis, le même jour, les applications vendables relevées chez OpenEduCat, Go4School et Odoo, et les actions de chaque rôle écrites dans chaque module |
 | Rédigé par | Claude Code (Opus 5.5), coordinateur ; version 3 du 2026-12-04 ; réponses du chef inscrites par Claude n° 2 (tâche T5) |
-| État | **validé par le chef le 4 déc.** (« je valide », version 3, `5a88e1e5`) avec les propositions des questions 1 à 15 ; précisions du chef du même jour : questions 16 à 21 (§ 7) ; la vente reste gelée (5 nov.) : aucun prix ici |
+| État | **validé par le chef le 4 déc.** (« je valide », version 3, `5a88e1e5`) avec les propositions des questions 1 à 15 ; précisions du chef du même jour : questions 16 à 24 (§ 7) ; la vente reste gelée (5 nov.) : aucun prix ici |
 | Sources | `docs/plan/modules/*.md` et `decisions.md` sur `main` (`25a3794a`) ; tuiles de `shared/charte/README.md` ; VEN-01 ; pages publiques lues le 4 déc. 2026 (§ 6) |
 
 ## 1. Décidé par le chef (4 déc.)
@@ -155,6 +155,9 @@ Le chef a validé le 4 déc. (« je valide ») les propositions des questions 1 
 19. **Fonctions à cheval sur deux modules.** COM-04 (guichet des demandes), COM-05 (rendez-vous), MOB-08 (appel hors ligne), VSC-03 (absences prévenues, justificatifs) et VSC-06 (assiduité pour les bourses) gardent leur module et leur numéro ; RES et SUI les citent. **Réponse : oui.**
 20. **Besoins sans fonction.** Tickets et maintenance, réservation d'une salle de travail, alertes d'assiduité : fonctions RES et SUI nouvelles, « à concevoir », sans étape ni taille. **Réponse : oui.**
 21. **Modules candidats.** SER-01 à SER-03 gardent leur étape ; « candidat, sans calendrier » veut dire inscrit au registre, sans chantier ouvert. Restauration, Transport et Internat renvoient à SER-01, SER-02 et SER-03 ; Santé renvoie à VSC-14 et attend l'avis juridique. **Réponse : oui.**
+22. **Calendrier de l'année.** L'étape 3 du § 3 le met dans le socle, mais ses données sont à EDT : `Evenement` (fériés, vacances, événements qui bloquent les affectations) et la route `calendrier` ; il n'y a pas de table `Calendrier`, et `AnneeUniversitaire` et `Periode` sont à ADM. Proposition : `Evenement` reste à EDT, et VEN-01 garde le calendrier allumé quand Planification est éteinte. **Réponse : oui.**
+23. **GRP (groupes et réseaux d'écoles).** Il n'est classé ni au § 4 ni au § 5. Proposition : « non classé », hors registre, jusqu'à sa reprise à l'étape 7. **Réponse : oui.**
+24. **Conceptions qui anticipent VEN-01.** `qje-17-separer-quiz-jeux.md` (point 4) fait de Quiz un « module vendable », contraire à la réponse 16 ; `uix-09-grille-applications.md` (question 2) grisera les modules non achetés, ce qui suppose la liste du registre. Proposition : l'écart est noté dans le plan de VEN-01 et ces deux conceptions sont corrigées avec celle de VEN-01, pas avant. **Réponse : oui.**
 
 Salles et campus : la décision de 11 h les plaçait dans Planification ; celle des applications, prise ensuite le même jour, et le § 1 (point 3) les mettent dans **Ressources**. Planification lit ces tables.
 
