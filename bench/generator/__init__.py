@@ -5,9 +5,10 @@ from random import Random
 from .calendar import apply_calendar, normalize_calendar
 from .instance import assemble
 from .margins import apply_margin
+from .pinned import greffer_epinglees
 from .planting import Planting, add_noise, resources
 from .private_higher_ed import generer_prive
-from .specs import GenerationError, latin_hypercube, normalize
+from .specs import PINNED_VARIANTS, GenerationError, latin_hypercube, normalize
 from .transforms import permute, perturb, relabel, restore_solution
 from .variants import make_infeasible
 
@@ -48,6 +49,11 @@ def generate_week(spec, seed):
     rng.shuffle(problem["voeux"])
     variant = config["variant"]
     apply_margin(problem, assignments, config.get("margin"), variant)
+    if variant in PINNED_VARIANTS:
+        fautes = greffer_epinglees(problem, assignments, variant)
+        instance = assemble(problem, config, assignments, expected="feasible")
+        instance["meta"]["planted_inherited_violations"] = fautes
+        return instance
     if variant and variant != "margin_only":
         proof = make_infeasible(problem, variant)
         return assemble(problem, config, expected="infeasible", proof=proof)

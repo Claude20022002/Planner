@@ -12,9 +12,9 @@ def placed(facts, ids):
     return [facts.placements[key] for key in dict.fromkeys(ids) if key in facts.placements]
 
 
-def hit(report, constraint, count, values):
+def hit(report, constraint, count, values, *, inherited=None):
     report.add(CODES[constraint["famille"]], count, (p.id for p in values),
-               constraint["niveau"], constraint.get("poids", 1))
+               constraint["niveau"], constraint.get("poids", 1), inherited=inherited)
 
 
 def d_plage(facts, constraint, report):
@@ -64,16 +64,22 @@ def d_repartition(facts, constraint, report):
                 hit(report, constraint, 1, [left, right])
 
 
+def en_meme_temps(constraint, left, right, report):
+    for side, opposite in ((left, right), (right, left)):
+        starts = {(p.day, p.start) for p in opposite}
+        opposes_epingles = all(p.id in report.pinned for p in opposite)
+        for p in side:
+            if (p.day, p.start) not in starts:
+                inherited = p.id in report.pinned and opposes_epingles
+                hit(report, constraint, 1, [p], inherited=int(inherited))
+
+
 def d_ensemble(facts, constraint, report):
     relation = constraint["relation"]
     for pack in constraint["paquets"]:
         left, right = placed(facts, pack["a"]), placed(facts, pack["b"])
         if relation == "EN_MEME_TEMPS":
-            for side, opposite in ((left, right), (right, left)):
-                starts = {(p.day, p.start) for p in opposite}
-                for p in side:
-                    if (p.day, p.start) not in starts:
-                        hit(report, constraint, 1, [p])
+            en_meme_temps(constraint, left, right, report)
             continue
         for a, b in product(left, right):
             if a.id != b.id and a.day == b.day and (
@@ -86,3 +92,17 @@ def evaluate(facts, report):
     """Applique les familles déclarées aux niveaux de leur schéma."""
     for constraint in facts.problem.get("contraintesDeclarees", []):
         globals()[CODES[constraint["famille"]]](facts, constraint, report)
+
+
+def paquets_entiers(facts, pinned):
+    """Vérifie que chaque paquet synchrone dur conserve toutes ses leçons libres ou aucune."""
+    for constraint in facts.problem.get("contraintesDeclarees", []):
+        if constraint["niveau"] != "DUR" or constraint.get("relation") != "EN_MEME_TEMPS":
+            continue
+        for pack in constraint["paquets"]:
+            membres = set(pack["a"]) | set(pack["b"])
+            libres = (membres & facts.lessons.keys()) - pinned
+            places = libres & facts.placements.keys()
+            if places and places != libres:
+                return False
+    return True

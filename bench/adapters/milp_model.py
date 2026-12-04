@@ -9,6 +9,7 @@ from bench.verifier.soft import preferred_max
 
 from .capacity import room_cost, room_terms
 from .model_rules import hard_constraints, soft_constraints
+from .pinned import REFUS_EPINGLEES, format_v14
 
 
 class ModelError(ValueError):
@@ -157,6 +158,8 @@ def build_model(instance, profile="core"):
     """Construit une seule représentation de l'objectif C et des contraintes."""
     if "calendrier" in instance["problem"]:
         raise ModelError("Le modèle MILP ne prend pas en charge le calendrier v1.3.")
+    if format_v14(instance["problem"]):
+        raise ModelError(REFUS_EPINGLEES)
     instance = profile_instance(instance, profile)
     if instance["problem"].get("contraintesDeclarees"):
         raise ModelError("Les adaptateurs de référence refusent les contraintes déclarées.")

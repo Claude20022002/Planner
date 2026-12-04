@@ -87,15 +87,23 @@ class Facts:
 class Report:
     """Accumule la valeur brute et jusqu'à 50 identifiants distincts par code."""
 
-    def __init__(self, hard, medium, soft):
+    def __init__(self, hard, medium, soft, pinned=()):
         self.levels = {"DUR": dict.fromkeys(hard, 0), "MOYEN": dict.fromkeys(medium, 0), "SOUPLE": dict.fromkeys(soft, 0)}
         self.details = defaultdict(set)
         self.soft_declared_cost = 0
+        self.pinned = frozenset(pinned)
+        self.inherited = Counter()
 
-    def add(self, code, count, ids, level="DUR", weight=1):
+    def add(self, code, count, ids, level="DUR", weight=1, *, inherited=None):
         if not count:
             return
         self.levels[level][code] += count
+        if level == "DUR" and self.pinned and not code.startswith("c"):
+            if inherited is None:
+                ids = set(ids)
+                inherited = count if ids and ids <= self.pinned else 0
+            if inherited:
+                self.inherited[code] += inherited
         if level == "SOUPLE" and code.startswith("d_"):
             self.soft_declared_cost += weight * count
         detail = self.details[code]

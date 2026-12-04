@@ -121,7 +121,8 @@ def evaluate(facts, report):
             involved[teaching].add(key)
 
     for (code, _), distinct in pairs.items():
-        report.add(code, len(distinct), (key for pair in distinct for key in pair))
+        inherited = sum(a in report.pinned and b in report.pinned for a, b in distinct) if report.pinned else 0
+        report.add(code, len(distinct), (key for pair in distinct for key in pair), inherited=inherited)
     for count, ids in peaks.values():
         report.add("h11_daily_minutes", count, ids)
     if calendar.get("cmParRang", False):

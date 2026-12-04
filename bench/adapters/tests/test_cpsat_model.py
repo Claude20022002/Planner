@@ -27,7 +27,8 @@ def solve_pinned(problem, placed, profile):
     model, decisions = build(instance, profile, None)
     solver = cp_model.CpSolver()
     status = solver.solve(model)
-    if not expected["feasible"]:
+    # Le modèle v1.3 compte les fautes des épinglées au même titre que les autres.
+    if expected["hard_total"]:
         assert status == cp_model.INFEASIBLE
         return expected
     assert status == cp_model.OPTIMAL

@@ -11,6 +11,7 @@ from bench.verifier.soft import preferred_max
 
 from ..capacity import room_cost, room_terms
 from ..milp_model import ModelError, NoCandidate, eligible_rooms, profile_instance
+from ..pinned import REFUS_EPINGLEES, format_v14
 from ..records import canonical
 from .agenda import add_calendars
 from .objective import add_soft_rules
@@ -172,6 +173,8 @@ def prepare(instance, profile):
     """Construit les intervalles indépendamment de la matrice des MILP."""
     if "calendrier" in instance["problem"]:
         raise ModelError("Le modèle CP-SAT ne prend pas en charge le calendrier v1.3.")
+    if format_v14(instance["problem"]):
+        raise ModelError(REFUS_EPINGLEES)
     instance = profile_instance(instance, profile)
     if instance["problem"].get("contraintesDeclarees"):
         raise ModelError("Les adaptateurs de référence refusent les contraintes déclarées.")

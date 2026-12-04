@@ -245,5 +245,5 @@ def test_200_draws_match_dated_oracle_rule_by_rule():
             assert {k: n for k, n in report[level].items() if n} == {k: n for k, n in expected.items() if n}, (index, level)
         assert report["medium_total"] == report["medium"]["m01_missing"] == medium, index
         assert (report["preferred_max"], report["overcapacity"], report["avoidable"]) == (preferred, rows, avoidable), index
-        assert report["feasible"] == (not sum(hard.values())), index
+        assert report["feasible"] == (sum(hard.values()) == sum(report["inherited_violations"].values())), index
         assert report["objective"] == (cost if report["feasible"] else None), index

@@ -23,9 +23,10 @@ def verify(instance, solution):
     except (AttributeError, KeyError, TypeError) as error:
         raise InputError(f"Structure d’entrée invalide : {error}.") from error
     facts = Facts(problem, slots, rooms, lessons, solution["assignments"])
+    pinned = {key for key, lesson in lessons.items() if lesson["epinglee"]}
     medium_codes = DECLARED_CODES + (("m01_missing",) if dated else ())
     report = Report(HARD_CODES + DECLARED_CODES, medium_codes,
-                    tuple(WEIGHTS) + ("s10_overcapacity",) + DECLARED_CODES)
+                    tuple(WEIGHTS) + ("s10_overcapacity",) + DECLARED_CODES, pinned)
     if dated:
         preferred, overcapacity, avoidable = calendar.evaluate(facts, report)
     else:
@@ -42,17 +43,25 @@ def verify(instance, solution):
     hard_counts = report.levels["DUR"]
     medium_counts = report.levels["MOYEN"]
     soft_counts = report.levels["SOUPLE"]
-    complete = not (hard_counts[HARD_CODES[0]] or hard_counts[HARD_CODES[1]])
+    n_unplaced = hard_counts[HARD_CODES[0]]
+    unknown_references = hard_counts[HARD_CODES[1]]
+    complete = not (n_unplaced or unknown_references)
     hard_total = sum(hard_counts.values())
     weights = problem.get("poidsDesRegles", {})
     objective = report.soft_declared_cost + soft_counts["s10_overcapacity"]
     for code, (name, default) in WEIGHTS.items():
         raw = preferred - soft_counts[code] if code == "s06_preferred" else soft_counts[code]
         objective += weights.get(name, default) * raw
-    feasible = complete and hard_total == 0 and not mismatch
+    new_hard = hard_total - n_unplaced - unknown_references - sum(report.inherited.values())
+    valid_placed = not (unknown_references or new_hard or mismatch)
+    feasible = complete and valid_placed
+    partial = bool(n_unplaced and valid_placed and pinned <= facts.placements.keys()
+                   and declared.paquets_entiers(facts, pinned))
     return dict(
         feasible=feasible, complete=complete, hard=hard_counts, medium=medium_counts, soft=soft_counts,
         hard_total=hard_total, medium_total=sum(medium_counts.values()),
+        status="feasible" if feasible else "unknown", partial=partial, n_unplaced=n_unplaced,
+        inherited_violations=dict(report.inherited),
         objective=objective if feasible else None, preferred_max=preferred,
         overcapacity=overcapacity, avoidable=avoidable, overcapacity_mismatch=mismatch,
         details={code: sorted(ids) for code, ids in sorted(report.details.items())},

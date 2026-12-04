@@ -57,7 +57,7 @@ def costs(problem, profile):
         assignments = [assignment(lesson_id, *choice) for lesson_id, choice in zip(ids, choices)]
         instance, solution = documents(problem, assignments)
         checked = verify(profile_instance(instance, profile), solution)
-        if checked["feasible"]:
+        if checked["feasible"] and not checked["hard_total"]:
             feasible[choices] = checked["objective"]
     return feasible
 
