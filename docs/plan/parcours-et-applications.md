@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Demande | chef, 4 déc. 2026 : un parcours complet de l'utilisation de Planner par un établissement, et un découpage en modules (« apps qui seront vendues ») ; puis, le même jour, les applications vendables relevées chez OpenEduCat, Go4School et Odoo, et les actions de chaque rôle écrites dans chaque module |
-| Rédigé par | Claude Code (Opus 5.5), coordinateur ; version 3 du 2026-12-04 |
-| État | décidé en principe (§ 1) ; **§ 4 à § 7 : propositions à valider** ; la vente reste gelée (5 nov.) : aucun prix ici |
+| Rédigé par | Claude Code (Opus 5.5), coordinateur ; version 3 du 2026-12-04 ; réponses du chef inscrites par Claude n° 2 (tâche T5) |
+| État | **validé par le chef le 4 déc.** (« je valide », version 3, `5a88e1e5`) avec les propositions des questions 1 à 15 ; précisions du chef du même jour : questions 16 à 21 (§ 7) ; la vente reste gelée (5 nov.) : aucun prix ici |
 | Sources | `docs/plan/modules/*.md` et `decisions.md` sur `main` (`25a3794a`) ; tuiles de `shared/charte/README.md` ; VEN-01 ; pages publiques lues le 4 déc. 2026 (§ 6) |
 
 ## 1. Décidé par le chef (4 déc.)
@@ -19,7 +19,7 @@
    - envoyer un support, faire l'appel par QR code, voir son emploi du temps ;
    - demander un report ou un document, signaler un problème à la logistique ;
    - créer un devoir, donner ses disponibilités ;
-   - créer un quiz à partir de ses ressources (PDF, DOCX, Excel, MP4…), lancer un jeu en classe ;
+   - créer un quiz à partir de ses ressources (PDF, DOCX, Excel, MP4…), lancer un quiz en direct en classe (précision du 4 déc. : les jeux pédagogiques de Planner sont vendus, question 16) ;
    - faire un sondage, recevoir l'avis des étudiants sur le cours, le module et sur lui-même.
 8. **Principe des modules vendus.** Tout ce qu'un établissement peut utiliser **seul** est un module vendu. Une école peut ne prendre que la planification optimale et garder ses autres outils.
 9. **Chaque module dit, en bref, les actions de chaque rôle** : enseignant, étudiant, parent, scolarité et administration (§ 5).
@@ -45,7 +45,7 @@ Une année type. Les colonnes « Gratuit » et « Module » disent ce qui sert �
 | 7 | Donner ses disponibilités | enseignant | **action** | lue par Planification |
 | 8 | Calculer, ajuster, publier | administrateur | emploi du temps saisi ou importé (question 1) | **Planification** |
 | 9 | Voir son emploi du temps | enseignant, étudiant, parent | **action** (site, mobile, agenda) | — |
-| 10 | Faire cours | enseignant | **actions** : supports, devoirs, quiz, jeux, sondages | Bibliothèque partagée (question 4) ; option IA (question 5) |
+| 10 | Faire cours | enseignant | **actions** : supports, devoirs, quiz, quiz en direct, sondages | Bibliothèque partagée (question 4) ; **Jeux pédagogiques** (question 16) ; option IA (question 5) |
 | 11 | Faire l'appel | enseignant | **action** : QR code, après coup, hors ligne | — |
 | 12 | Demander, signaler | enseignant, étudiant | **actions** : report, document, problème | Planification, Documents, Ressources |
 | 13 | Recevoir les avis | enseignant | **action** : avis sur son cours, son module, lui-même | campagnes (question 3) |
@@ -57,20 +57,20 @@ Une année type. Les colonnes « Gratuit » et « Module » disent ce qui sert �
 | 19 | Piloter, rendre compte | direction | — | **Pilotage**, **Échanges avec l'État** |
 | 20 | Clore et reconduire | administrateur | archivage, reconduction | — |
 
-## 4. Les actions gratuites du socle (proposition)
+## 4. Les actions gratuites du socle (validé le 4 déc.)
 
 Ces actions existent même si l'école n'a acheté aucun module.
 
 | Pour | Actions |
 |---|---|
-| **Enseignant** | voir son emploi du temps ; donner ses disponibilités ; demander un report ; faire l'appel (QR code, après coup, hors ligne) ; envoyer un support (PDF, DOCX, Excel, MP4…) ; créer un devoir et le corriger ; créer un quiz, y compris à partir de ses ressources ; lancer un jeu en classe ; faire un sondage ; recevoir l'avis des étudiants ; demander un document ; signaler un problème de salle ou de matériel ; écrire à sa classe ; ouvrir des créneaux de rendez-vous (question 11) |
-| **Étudiant** | voir son emploi du temps ; scanner l'appel ; recevoir les supports ; rendre un devoir ; faire un quiz ou un jeu ; répondre à un sondage ; donner son avis ; demander un document ; signaler un problème |
+| **Enseignant** | voir son emploi du temps ; donner ses disponibilités ; demander un report ; faire l'appel (QR code, après coup, hors ligne) ; envoyer un support (PDF, DOCX, Excel, MP4…) ; créer un devoir et le corriger ; créer un quiz, y compris à partir de ses ressources, au besoin avec sa propre clé d'API (question 17) ; lancer un quiz en direct en classe ; faire un sondage ; recevoir l'avis des étudiants ; demander un document ; signaler un problème de salle ou de matériel ; écrire à sa classe ; ouvrir des créneaux de rendez-vous (question 11) |
+| **Étudiant** | voir son emploi du temps ; scanner l'appel ; recevoir les supports ; rendre un devoir ; faire un quiz ; répondre à un sondage ; donner son avis ; demander un document ; signaler un problème |
 | **Parent** | voir l'emploi du temps et les annonces de son enfant ; prendre un rendez-vous avec un enseignant |
 | **Scolarité, administration** | comptes, année, calendrier, annonces, liste des salles, emploi du temps saisi ou importé (question 1) |
 
-La tuile « Présences » disparaît des applications vendues : l'appel est une action. Les tuiles « Espace de cours » et « Quiz et jeux » deviennent l'**espace enseignant**, gratuit.
+La tuile « Présences » disparaît des applications vendues : l'appel est une action. Les tuiles « Espace de cours » et « Quiz » deviennent l'**espace enseignant**, gratuit. Les jeux pédagogiques de Planner forment un module vendu (question 16).
 
-## 5. Les modules vendus et les actions de chaque rôle (proposition)
+## 5. Les modules vendus et les actions de chaque rôle (validé le 4 déc.)
 
 Ce que le module apporte à l'administration est vendu. Les actions des rôles sont gratuites pour la personne ; ★ : l'action existe aussi sans le module, sous sa forme simple (§ 4).
 
@@ -90,6 +90,7 @@ Ce que le module apporte à l'administration est vendu. Les actions des rôles s
 | Échanges avec l'État (ETA) | avec Vie scolaire ou Évaluations | Massar, puis d'autres connecteurs | — | — | — |
 | Stages (STA) | oui | offres, conventions, tuteurs, suivi | suivre et noter ses stagiaires | chercher une offre, déposer convention et rapport | — |
 | Formation et financeurs (FOR) | oui | sessions de formation continue, financeurs, feuilles d'émargement | animer une session | suivre une session, signer sa présence | — |
+| Jeux pédagogiques (JEU) | oui (question 16) | allumer les jeux de Planner (terminal, simulations à défis, atelier) pour l'école | lancer un jeu au tableau ; suivre la progression de sa classe | jouer sur son téléphone, réussir des défis, voir sa progression | — |
 | Option IA (IAG) | option | quota de l'école | générer un quiz ou un résumé depuis un support, au-delà du quota gratuit (question 5) | réviser avec un tuteur | — |
 
 ## 6. Ce que vendent OpenEduCat, Go4School et Odoo (lu le 4 déc. 2026)
@@ -100,7 +101,7 @@ Pages lues : `openeducat.org/features/`, `go4school.net/fr#modules`, `odoo.com/f
 - **Go4School** (gestion scolaire) : un cœur de 6 modules (scolarité et notes, configuration, documents, studio de documents, RH, frais), 8 modules en plus (comptabilité, dépenses, paie, stocks, communication, restauration, santé, flotte de véhicules), et des services inclus ou payés à l'usage (indicateurs, crédits d'IA, crédits de SMS, stockage de 10 à 50 Go, partage, analyses, outils d'enseignement et d'apprentissage).
 - **Odoo** (suite de gestion généraliste) : 49 applications en 9 familles, chacune activable seule. Pour une école, les plus proches sont l'assistance, la maintenance, les rendez-vous, les événements, les sondages, la signature, les documents, la formation en ligne, la flotte, les dépenses, les achats, l'inventaire, le recrutement, les congés et la paie.
 
-Ce que Planner en retient. Le tableau ne vaut que comme proposition : rien n'y est décidé.
+Ce que Planner en retient. Le tableau a été validé avec le document le 4 déc. ; les lignes qui renvoient à une question sont décidées par sa réponse, les autres sont des orientations, à préciser quand leur module sera conçu.
 
 | Ce qu'ils vendent | Proposition pour Planner | Actions des rôles |
 |---|---|---|
@@ -128,31 +129,40 @@ Ce que Planner en retient. Le tableau ne vaut que comme proposition : rien n'y e
 | stockage (quota) | quota par établissement (question 4) | — |
 | crédits d'IA | **Option IA** (déjà prévu) | — |
 
-## 7. Questions au chef
+## 7. Questions au chef et réponses
 
-Les questions 1 à 6 viennent de la version 2 ; elles restent ouvertes.
+Le chef a validé le 4 déc. (« je valide ») les propositions des questions 1 à 15. Les questions 16 à 21 lui ont été posées le même jour par Claude n° 2 (tâche T5, outil de questions) ; il a suivi les propositions, sauf à la question 16, qui reprend sa propre réponse.
 
-1. **Emploi du temps gratuit.** Pour que l'appel, les reports et « voir son emploi du temps » marchent sans Planification, il faut un emploi du temps **saisi à la main ou importé** dans le socle. Le calcul optimal reste vendu. Proposition : oui.
-2. **Notes.** Saisir les notes de sa classe et les montrer à ses étudiants est une action gratuite (Classroom le fait) ; bulletins, crédits et jurys restent dans Évaluations ? Proposition : oui.
-3. **Avis.** L'enseignant reçoit gratuitement l'avis sur son propre cours. Une campagne de l'administration sur tous les enseignants relève de Pilotage, vendu ? Proposition : oui.
-4. **Bibliothèque.** L'envoi des supports est gratuit, avec un quota de stockage par établissement. La bibliothèque partagée (StudyLib), avec les prêts de livres papier, est vendue ? Proposition : oui, quota à fixer après mesure.
-5. **IA.** La génération d'un quiz par l'IA est gratuite dans un quota, puis passe par l'option IA ? Proposition : oui, quota à fixer après mesure.
-6. **Signalement.** Sans Ressources, un problème part en notification ; avec Ressources, il devient un ticket suivi ? Proposition : oui.
-7. **Nouveaux modules candidats.** Restauration, Transport, Internat et Santé s'ajoutent au registre comme « candidats », sans calendrier, après les modules du § 5. Santé attend un avis juridique (données de santé, souvent de mineurs). Proposition : oui.
-8. **Comptabilité et paie.** Planner ne fait ni la comptabilité générale ni la paie complète ; il exporte vers l'outil de l'école. Proposition : oui.
-9. **SMS.** Les messages dans l'application et les e-mails sont gratuits ; les SMS coûtent à chaque envoi et passent par des crédits payés à l'usage, comme l'IA. Proposition : oui.
-10. **Présence biométrique.** Planner ne la propose pas (données biométriques). Proposition : non, on ne la fait pas.
-11. **Rendez-vous.** L'enseignant ouvre des créneaux et le parent ou l'étudiant en réserve un : action gratuite. Proposition : oui.
-12. **Signature électronique.** Elle va dans Documents vérifiables (conventions de stage, contrats de vacation), après vérification du cadre légal marocain. Proposition : oui.
-13. **Salles de travail.** Un étudiant peut réserver une salle libre avec Ressources. Proposition : oui, si l'école l'active.
-14. **Feuilles optiques.** La correction de QCM sur papier scanné entre dans Évaluations, plus tard. Proposition : oui, en dernier.
-15. **Liaisons.** Une école qui garde Moodle, Zoom ou Meet peut y relier Planner (lien de visioconférence dans la séance, export des notes). Proposition : oui, après l'espace enseignant.
+1. **Emploi du temps gratuit.** Pour que l'appel, les reports et « voir son emploi du temps » marchent sans Planification, il faut un emploi du temps **saisi à la main ou importé** dans le socle. Le calcul optimal reste vendu. Proposition : oui. **Réponse : oui.**
+2. **Notes.** Saisir les notes de sa classe et les montrer à ses étudiants est une action gratuite (Classroom le fait) ; bulletins, crédits et jurys restent dans Évaluations ? Proposition : oui. **Réponse : oui.**
+3. **Avis.** L'enseignant reçoit gratuitement l'avis sur son propre cours. Une campagne de l'administration sur tous les enseignants relève de Pilotage, vendu ? Proposition : oui. **Réponse : oui.**
+4. **Bibliothèque.** L'envoi des supports est gratuit, avec un quota de stockage par établissement. La bibliothèque partagée (StudyLib), avec les prêts de livres papier, est vendue ? Proposition : oui, quota à fixer après mesure. **Réponse : oui ; quota fixé après mesure.**
+5. **IA.** La génération d'un quiz par l'IA est gratuite dans un quota, puis passe par l'option IA ? Proposition : oui, quota à fixer après mesure. **Réponse : oui ; quota fixé après mesure.**
+6. **Signalement.** Sans Ressources, un problème part en notification ; avec Ressources, il devient un ticket suivi ? Proposition : oui. **Réponse : oui.**
+7. **Nouveaux modules candidats.** Restauration, Transport, Internat et Santé s'ajoutent au registre comme « candidats », sans calendrier, après les modules du § 5. Santé attend un avis juridique (données de santé, souvent de mineurs). Proposition : oui. **Réponse : oui.**
+8. **Comptabilité et paie.** Planner ne fait ni la comptabilité générale ni la paie complète ; il exporte vers l'outil de l'école. Proposition : oui. **Réponse : oui.**
+9. **SMS.** Les messages dans l'application et les e-mails sont gratuits ; les SMS coûtent à chaque envoi et passent par des crédits payés à l'usage, comme l'IA. Proposition : oui. **Réponse : oui.**
+10. **Présence biométrique.** Planner ne la propose pas (données biométriques). Proposition : non, on ne la fait pas. **Réponse : Planner ne la fait pas.**
+11. **Rendez-vous.** L'enseignant ouvre des créneaux et le parent ou l'étudiant en réserve un : action gratuite. Proposition : oui. **Réponse : oui.**
+12. **Signature électronique.** Elle va dans Documents vérifiables (conventions de stage, contrats de vacation), après vérification du cadre légal marocain. Proposition : oui. **Réponse : oui, après vérification du cadre légal.**
+13. **Salles de travail.** Un étudiant peut réserver une salle libre avec Ressources. Proposition : oui, si l'école l'active. **Réponse : oui, si l'école l'active.**
+14. **Feuilles optiques.** La correction de QCM sur papier scanné entre dans Évaluations, plus tard. Proposition : oui, en dernier. **Réponse : oui, en dernier.**
+15. **Liaisons.** Une école qui garde Moodle, Zoom ou Meet peut y relier Planner (lien de visioconférence dans la séance, export des notes). Proposition : oui, après l'espace enseignant. **Réponse : oui, après l'espace enseignant.**
+
+16. **Jeux pédagogiques.** Réponse du chef : l'accès aux jeux pédagogiques que Planner crée est **payant** ; l'enseignant conçoit gratuitement, depuis son espace, ses quiz et ses sondages. Confirmé ensuite : les jeux de Planner (terminal, simulations à défis, atelier : module JEU) forment un **module vendu, utilisable seul** ; le quiz en direct en classe (QUI) reste gratuit.
+17. **Clé d'API de l'enseignant.** L'enseignant peut aussi préparer ses quiz avec son propre agent et sa clé d'API. **Réponse : oui**, une fonction IAG « à concevoir » : la clé est à lui, chiffrée, jamais lue par l'école ni par Planner ; ses appels ne comptent pas dans le quota gratuit. Enjeu de sécurité : le plan revient au chef.
+18. **Tables des Enseignements.** `Cours`, `CoursComposante`, `Enseignement`, `EnseignementEnseignant`, `EnseignementGroupe`, `Groupe` et `Filiere` vont dans Planification (EDT) ; `Enseignant` et `CompetenceEnseignant` restent dans Personnes (ADM). **Réponse : oui.**
+19. **Fonctions à cheval sur deux modules.** COM-04 (guichet des demandes), COM-05 (rendez-vous), MOB-08 (appel hors ligne), VSC-03 (absences prévenues, justificatifs) et VSC-06 (assiduité pour les bourses) gardent leur module et leur numéro ; RES et SUI les citent. **Réponse : oui.**
+20. **Besoins sans fonction.** Tickets et maintenance, réservation d'une salle de travail, alertes d'assiduité : fonctions RES et SUI nouvelles, « à concevoir », sans étape ni taille. **Réponse : oui.**
+21. **Modules candidats.** SER-01 à SER-03 gardent leur étape ; « candidat, sans calendrier » veut dire inscrit au registre, sans chantier ouvert. Restauration, Transport et Internat renvoient à SER-01, SER-02 et SER-03 ; Santé renvoie à VSC-14 et attend l'avis juridique. **Réponse : oui.**
+
+Salles et campus : la décision de 11 h les plaçait dans Planification ; celle des applications, prise ensuite le même jour, et le § 1 (point 3) les mettent dans **Ressources**. Planification lit ces tables.
 
 ## 8. Travaux qui en découlent (répartition du 4 déc.)
 
 | Tâche | Agent | Livrable | Code |
 |---|---|---|---|
-| A. Ce document, puis les fichiers de module (RES, SUI, EDT) et `docs/plan/README.md` après le visa | coordinateur | branche `doc/parcours-applications` | non |
+| A. Ce document, puis les fichiers de module (RES, SUI, EDT) et `docs/plan/README.md` après le visa | coordinateur, puis Claude n° 2 (tâche T5, 4 déc.) | branche `doc/parcours-applications` | non |
 | B. **Audit de l'espace enseignant** : chaque action du § 4 relevée dans le code (site et mobile), avec ce qui existe, ce qui manque et ce qui est bridé | agent de Cursor | `docs/conception/espace-enseignant/audit-actions.md` | non |
 | C. **Parité Classroom et Moodle** : les actions gratuites de Classroom, Moodle et Teams pour l'enseignant et l'étudiant, avec leurs sources | Codex, avec lecture du web | `docs/etude-marche/parite-classroom-moodle.md` | non |
-| D. Plan de VEN-01 (registre des modules) mis à jour : actions gratuites, modules utilisables seuls, dépendances, modules candidats du § 6 | après le visa de ce document | — | non |
+| D. Plan de VEN-01 (registre des modules) mis à jour : actions gratuites, modules utilisables seuls, dépendances, modules candidats du § 6 | Claude n° 2 (tâche T5, 4 déc.) | `docs/plan/modules/VEN-vente-modules.md` | non |
