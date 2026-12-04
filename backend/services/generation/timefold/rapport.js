@@ -84,7 +84,15 @@ export const aCorriger = ({ avertissements = [], exclus = [], enseignements = []
         const manque = x.raison === "sans_enseignant" ? "aucun enseignant n'est affecté" : x.raison === "sans_groupe" ? "aucune classe n'est rattachée" : "il n'est pas prêt";
         points.push({ type: x.raison, texte: `${nomModule(x)} : ${manque}, il n'a pas été planifié.`, lien: `/gestion/enseignements?enseignement=${x.id_enseignement}` });
     }
-    for (const e of enseignements.filter((x) => !x.complet)) {
+    for (const e of enseignements) {
+        for (const d of e.depassements ?? []) {
+            points.push({
+                type: "marge_capacite",
+                texte: `${nomModule(e)}, séance du ${d.date} en ${d.nom_salle} : ${pluriel(d.exces, "place")} de trop (${d.exces_pct} %), dans la marge autorisée.`,
+                lien: `/gestion/enseignements?enseignement=${e.id_enseignement}`,
+            });
+        }
+        if (e.complet) continue;
         const raisons = [...new Set((e.sautees ?? []).flatMap((s) => s.raisons ?? []))].map(raisonLisible);
         const manque = Math.max(0, Math.round((e.heures_prevues - e.heures_planifiees) * 10) / 10);
         points.push({

@@ -1,3 +1,4 @@
+/** Construction du problème Node et conversion vers le contrat Timefold. */
 import { Op } from "sequelize";
 import {
     Affectation,
@@ -18,18 +19,11 @@ import {
 } from "../../../models/index.js";
 import { ErreurMetier } from "../../planning/enseignements.js";
 import { STATUTS_ACTIFS } from "../../planning/affectationRules.js";
+import { evaluerCapaciteSalle, lireMargeSalle } from "../../planning/capaciteSalle.js";
 import { groupesLies, ligneesDe } from "../../planning/groupes.js";
 import { lireParametres } from "../../planning/referentiel.js";
 import { avertissementsAvantGeneration } from "./avertissements.js";
 import { tousLesComptages } from "./comptagesFins.js";
-
-/**
- * Construit le problème de la semaine type envoyé au solveur Timefold (phase E).
- * Chaque enseignement de la période donne une ou plusieurs leçons (séances par semaine) dont
- * l'enseignant et les groupes sont connus ; le solveur choisit seulement créneau et salle.
- * Les occupations déjà en place (séances saisies à la main, autres filières) sont envoyées
- * épinglées : le solveur les contourne sans les déplacer.
- */
 
 const JOURS = { lundi: 1, mardi: 2, mercredi: 3, jeudi: 4, vendredi: 5, samedi: 6, dimanche: 7 };
 const APRES_MIDI = 12 * 60 + 30;
@@ -151,10 +145,12 @@ export const construireProbleme = async ({ id_periode, id_filieres = [], dureeSe
     const creneauxBase = await Creneau.findAll({ where: { regime: [...regimes], variante: "normale", rang: { [Op.ne]: null } }, order: [["jour_semaine", "ASC"], ["rang", "ASC"]] });
     const creneaux = construireCreneaux(creneauxBase);
 
+    const marge = await lireMargeSalle({ date: periode.date_debut });
     const salles = (await Salle.findAll({ where: { disponible: true } })).map((s) => ({
         id: s.id_salle,
         nom: s.nom_salle,
         capacite: s.capacite,
+        limite: evaluerCapaciteSalle(s, 0, marge).limite,
         type: s.type_salle,
         equipements: s.equipements || [],
         campusId: s.id_campus,
@@ -289,11 +285,16 @@ export const construireProbleme = async ({ id_periode, id_filieres = [], dureeSe
     };
 };
 
-/** Copie envoyée au solveur : sans les listes de noms, qu'il ne connaît pas. */
+/** Copie envoyée au solveur : seules les propriétés de son contrat actuel sont transmises. */
 export const pourLeSolveur = (probleme) => {
     const copie = { ...probleme };
     delete copie.enseignants;
     delete copie.groupes;
     delete copie.matieres;
+    copie.salles = probleme.salles.map((salle) => {
+        const entree = { ...salle };
+        delete entree.limite;
+        return entree;
+    });
     return copie;
 };
