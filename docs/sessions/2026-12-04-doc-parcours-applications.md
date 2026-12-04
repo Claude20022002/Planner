@@ -4,7 +4,7 @@
 |---|---|
 | Fait par | Claude Code (Opus 5.5), Claude n° 2, tâche T5 du coordinateur |
 | Chantier | documentation du plan (aucun code) |
-| Dossier de travail | `..\travaux-planner\doc-parcours-applications` |
+| Dossier de travail | `..\doc-parcours-applications` |
 | Dernier commit | `d4e975ce` (avant cette fiche) |
 
 ## Objectif de la session
@@ -60,15 +60,15 @@ La consigne T5 et le § 8 du document. Avant d'écrire, six questions posées au
 ## Commandes pour le chef de projet
 
 ```powershell
-git -C "..\travaux-planner\doc-parcours-applications" push origin doc/parcours-applications
-gh pr create --base main --head doc/parcours-applications --title "Parcours et applications : document validé, modules Planification, RES, SUI, plan de VEN-01" --fill
+git -C "..\doc-parcours-applications" push origin doc/parcours-applications
+# PR #332 déjà ouverte : le push la met à jour.
 ```
 
 ## Prompt de reprise
 
 ```text
 Tu reprends la tâche T5 (documentation, aucun code) sur la branche doc/parcours-applications,
-dans le dossier ..\travaux-planner\doc-parcours-applications.
+dans le dossier ..\doc-parcours-applications.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/parcours-et-applications.md (validé le 4 déc.,
 réponses 1 à 21 au § 7) et cette fiche (docs/sessions/2026-12-04-doc-parcours-applications.md).
 Fait : document validé et réponses inscrites ; EDT devient Planification ; RES et SUI créés ;
