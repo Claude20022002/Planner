@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | **suspendue** par Codex avant tout code, 3 déc., 23 h 50 (questions 2 et 3) ; 200 cas de concordance livrés |
+| État | **reprise** le 4 déc. : questions 2 à 5 closes par le chef, plan amendé (§ 3 bis) ; 200 cas de concordance livrés par Codex |
 | Agent | Codex (VS Code) |
 | Modèle recommandé | le plus capable, effort élevé : migration et six contrôles de capacité dans le produit |
 | Attribuée le | 2026-12-03, par le coordinateur ; accord du chef : oui, le 2026-12-03 (« Marge d'abord ») |
@@ -25,7 +25,7 @@ L'agent peut modifier :
 
 L'agent ne touche pas :
 
-- `solver/` (étape 4, PR à part), les écrans et parcours (étape 5), les examens, les réservations, `bench/` (CX-20b, CX-17) ;
+- `solver/`, `comptages.js` et la transmission au solveur (étape 4, PR à part), les écrans et parcours (étape 5), les examens, les réservations, `bench/` (CX-20b, CX-17) ;
 - `docs/plan/suivi.md` ; la migration 0099 (calendrier) ; tout autre fichier : s'arrêter et demander.
 
 ## Ce qui est déjà décidé
@@ -39,8 +39,10 @@ L'agent ne touche pas :
 | N° | Question | Proposition | À qui |
 |---|---|---|---|
 | 1 | Chemins et `deploiement.js` | corrigés dans le périmètre (coordinateur, 3 déc., 23 h 58) | close |
-| 2 | Quel lot met la marge sur le fil vers Timefold et adapte `comptages.js` (`:44`, capacité nominale) ? | bornes côté Node à l'étape 3, déploiement vérifié avec une réponse simulée ; transmission, comptages et essai de bout en bout à l'étape 4 | chef, **ouverte** |
-| 3 | Représentation des valeurs par type et de la confirmation de sécurité (MP-1 n'a pas de portée « type de salle ») | deux valeurs de portée établissement, indexées par type, défaut 0 ; marge **inactive** jusqu'à l'étape 5 (activation explicite) | chef, **ouverte** |
+| 2 | Quel lot met la marge sur le fil vers Timefold et adapte `comptages.js` (`:44`, capacité nominale) ? | bornes côté Node à l'étape 3, déploiement vérifié avec une réponse simulée ; transmission, comptages et essai de bout en bout à l'étape 4 | **close** (chef, 4 déc.) : proposition suivie |
+| 3 | Représentation des valeurs par type et de la confirmation de sécurité (MP-1 n'a pas de portée « type de salle ») | deux valeurs de portée établissement, indexées par type, défaut 0 ; marge **inactive** jusqu'à l'étape 5 (activation explicite) | **close** (chef, 4 déc.) : proposition suivie |
+| 4 | `marge_places` et la marge du type | elle remplace la marge du type ; 0 = aucune ; vide = marge du type ; `capacite_max` s'applique toujours | **close** (chef, 4 déc.) |
+| 5 | Salle sans `capacite_max` après l'activation | la marge s'applique ; avant, aucune marge nulle part | **close** (chef, 4 déc.) |
 
 ## Prompt à donner à l'agent
 
