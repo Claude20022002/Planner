@@ -72,43 +72,53 @@ export const LIBELLES_NIVEAU = {
   neutre: 'Ici',
 };
 
+/** Motif écrit exigé pour forcer une règle stricte réglable. Rien n’est conservé. */
+export function motifAcceptable(texte) {
+  return typeof texte === 'string' && texte.trim().length > 0;
+}
+
+function accordCreneaux(n) {
+  return n === 1 ? '1 autre créneau libre' : `${n} autres créneaux libres`;
+}
+
+function refusVerrouille(motif, occupant) {
+  return {
+    niveau: 'impossible',
+    famille: 'verrouillee',
+    motifCourt: motif,
+    titreOccupant: occupant.titre,
+    conflitId: occupant.id,
+    regle: '',
+  };
+}
+
 /**
- * Évalue une case cible pour une séance en mouvement.
- * bon · réserve · impossible · neutre. Aucune couleur d’état (vert, orange, rouge).
+ * Jugement sans le décompte des créneaux libres (évite l’appel récursif).
  */
-export function evaluerCase(seance, jour, creneau, seances) {
+function jugerCase(seance, jour, creneau, seances) {
   if (seance.jour === jour && seance.creneau === creneau) {
-    return { niveau: 'neutre', regle: 'Emplacement actuel.' };
+    return { niveau: 'neutre', famille: null, regle: 'Emplacement actuel.' };
   }
   const autres = seances.filter((s) => s.id !== seance.id);
   const occupant = autres.find((s) => s.jour === jour && s.creneau === creneau);
 
   if (occupant) {
-    if (occupant.ens === seance.ens) {
-      return {
-        niveau: 'impossible',
-        regle: `Règle dure · enseignant déjà pris (« ${occupant.titre} »).`,
-        conflitId: occupant.id,
-      };
-    }
-    if (occupant.groupe === seance.groupe) {
-      return {
-        niveau: 'impossible',
-        regle: `Règle dure · groupe déjà en cours (« ${occupant.titre} »).`,
-        conflitId: occupant.id,
-      };
-    }
-    if (occupant.salle === seance.salle) {
-      return {
-        niveau: 'impossible',
-        regle: `Règle dure · salle déjà occupée (« ${occupant.titre} »).`,
-        conflitId: occupant.id,
-      };
-    }
+    if (occupant.ens === seance.ens) return refusVerrouille('enseignant déjà pris', occupant);
+    if (occupant.groupe === seance.groupe) return refusVerrouille('groupe déjà en cours', occupant);
+    if (occupant.salle === seance.salle) return refusVerrouille('salle déjà occupée', occupant);
     return {
       niveau: 'reserve',
-      regle: `Règle souple · autre séance dans le créneau (« ${occupant.titre} ») : permutation possible.`,
+      famille: 'preference',
+      regle: `Avec réserve · autre séance dans le créneau (« ${occupant.titre} ») : permutation possible.`,
       conflitId: occupant.id,
+    };
+  }
+
+  if (creneau === 'c16') {
+    return {
+      niveau: 'impossible',
+      famille: 'reglable',
+      regle: 'Règle stricte réglable · créneau de fin de journée interdit par défaut (donnée fictive).',
     };
   }
 
@@ -116,7 +126,8 @@ export function evaluerCase(seance, jour, creneau, seances) {
   if (memeJour.length >= 2) {
     return {
       niveau: 'reserve',
-      regle: 'Règle souple · charge enseignant : déjà deux séances ce jour-là.',
+      famille: 'preference',
+      regle: 'Avec réserve · charge enseignant : déjà deux séances ce jour-là.',
     };
   }
 
@@ -126,15 +137,43 @@ export function evaluerCase(seance, jour, creneau, seances) {
     const trou = autres.find(
       (s) => s.jour === jour && s.groupe === seance.groupe && s.creneau === voisin.id,
     );
-    if (!trou && (creneau === 'c11' || creneau === 'c16')) {
+    if (!trou && creneau === 'c11') {
       return {
         niveau: 'reserve',
-        regle: 'Règle souple · risque de trou dans la journée du groupe.',
+        famille: 'preference',
+        regle: 'Avec réserve · risque de trou dans la journée du groupe.',
       };
     }
   }
 
-  return { niveau: 'bon', regle: 'Aucun conflit détecté (données fictives).' };
+  return { niveau: 'bon', famille: null, regle: 'Aucun conflit détecté (données fictives).' };
+}
+
+/** Nombre de cases « bon », hors l’emplacement actuel. */
+export function compterCreneauxLibres(seance, seances) {
+  let n = 0;
+  for (const j of JOURS) {
+    for (const c of CRENEAUX) {
+      if (j.id === seance.jour && c.id === seance.creneau) continue;
+      if (jugerCase(seance, j.id, c.id, seances).niveau === 'bon') n += 1;
+    }
+  }
+  return n;
+}
+
+/**
+ * Évalue une case. Règle verrouillée : phrase et nombre d’autres créneaux libres.
+ * Règle stricte réglable : forçage possible, le motif n’est pas journalisé.
+ */
+export function evaluerCase(seance, jour, creneau, seances) {
+  const brut = jugerCase(seance, jour, creneau, seances);
+  if (brut.famille !== 'verrouillee') return brut;
+  const n = compterCreneauxLibres(seance, seances);
+  return {
+    ...brut,
+    creneauxLibres: n,
+    regle: `Règle verrouillée · ${brut.motifCourt} (« ${brut.titreOccupant} »). ${accordCreneaux(n)}.`,
+  };
 }
 
 /** True si deux séances ou plus partagent une case. */
@@ -161,108 +200,10 @@ export function simulerMouvements(seances, mouvements) {
   return clone;
 }
 
-/**
- * Trois propositions de réparation (1, 2 ou 3 séances déplacées).
- * Gain / coût fictifs, étiquetés comme tels.
- * Une proposition applicable ne laisse jamais deux séances dans une case.
- */
-export function proposerReparations(seance, jour, creneau, evaluation, seances) {
-  const base = evaluation || evaluerCase(seance, jour, creneau, seances);
-  const conflit = base.conflitId
-    ? seances.find((s) => s.id === base.conflitId)
-    : null;
-
-  const mvtSeul = [{ id: seance.id, jour, creneau }];
-  const seulOk = !aCaseDouble(simulerMouvements(seances, mvtSeul));
-  const p1 = {
-    id: 'p1',
-    seancesDeplacees: 1,
-    titre: 'Réparer · 1 séance',
-    detail: seulOk
-      ? `Placer « ${seance.titre} » sur ${libelleCase(jour, creneau)}.`
-      : conflit
-        ? `Impossible sans déplacer aussi « ${conflit.titre} » (la case resterait double).`
-        : `Impossible : la case ${libelleCase(jour, creneau)} resterait double.`,
-    gain: 'Gain fictif · +12 (souple)',
-    cout: 'Coût fictif · 1 changement',
-    applicable: seulOk && base.niveau !== 'impossible',
-    mouvements: mvtSeul,
-  };
-
-  const libre = conflit && !conflit.epinglee
-    ? trouverCaseLibre(conflit, seances, seance.id)
-    : null;
-  const mvt2 = conflit && libre
-    ? [
-      { id: seance.id, jour, creneau },
-      { id: conflit.id, jour: libre.jour, creneau: libre.creneau },
-    ]
-    : [];
-  const deuxOk = mvt2.length === 2 && !aCaseDouble(simulerMouvements(seances, mvt2));
-  const p2 = {
-    id: 'p2',
-    seancesDeplacees: 2,
-    titre: 'Réparer · 2 séances',
-    detail: deuxOk
-      ? `Échanger : « ${seance.titre} » ici, « ${conflit.titre} » vers ${libelleCase(libre.jour, libre.creneau)}.`
-      : conflit
-        ? `Pas de case libre pour déplacer « ${conflit.titre} » sans collision.`
-        : 'Pas d’occupant à permuter sur cette case.',
-    gain: 'Gain fictif · +28 (souple)',
-    cout: 'Coût fictif · 2 changements',
-    applicable: deuxOk,
-    mouvements: mvt2,
-  };
-
-  const ignores = new Set([seance.id, conflit?.id].filter(Boolean));
-  const troisieme = seances.find((s) => !ignores.has(s.id) && !s.epinglee);
-  let mvt3 = [];
-  if (conflit && libre && troisieme) {
-    const apresDeux = simulerMouvements(seances, mvt2);
-    const libre3 = trouverCaseLibre(troisieme, apresDeux, seance.id, conflit.id);
-    if (libre3) {
-      mvt3 = [
-        ...mvt2,
-        { id: troisieme.id, jour: libre3.jour, creneau: libre3.creneau },
-      ];
-    }
-  }
-  const troisOk = mvt3.length === 3 && !aCaseDouble(simulerMouvements(seances, mvt3));
-  const p3 = {
-    id: 'p3',
-    seancesDeplacees: 3,
-    titre: 'Réparer · 3 séances',
-    detail: troisOk
-      ? `Chaîne de trois déplacements : « ${seance.titre} », « ${conflit.titre} », « ${troisieme.titre} ».`
-      : 'Chaîne de trois déplacements impossible sans collision (scénario fictif).',
-    gain: 'Gain fictif · +41 (souple)',
-    cout: 'Coût fictif · 3 changements',
-    applicable: troisOk,
-    mouvements: mvt3,
-  };
-
-  return [p1, p2, p3];
-}
-
 export function libelleCase(jour, creneau) {
   const j = JOURS.find((x) => x.id === jour)?.libelle || jour;
   const c = CRENEAUX.find((x) => x.id === creneau);
   return c ? `${j} ${c.debut}–${c.fin}` : `${j} ${creneau}`;
-}
-
-function trouverCaseLibre(seance, seances, ...ignores) {
-  const ignore = new Set(ignores.filter(Boolean));
-  for (const j of JOURS) {
-    for (const c of CRENEAUX) {
-      const occ = seances.find(
-        (s) => s.jour === j.id && s.creneau === c.id && !ignore.has(s.id),
-      );
-      if (occ) continue;
-      const ev = evaluerCase(seance, j.id, c.id, seances.filter((s) => !ignore.has(s.id)));
-      if (ev.niveau === 'bon') return { jour: j.id, creneau: c.id };
-    }
-  }
-  return null;
 }
 
 export function clonerSeances(liste) {

@@ -5,8 +5,9 @@ import {
   SEANCES_INITIALES,
   clonerSeances,
   evaluerCase,
-  proposerReparations,
+  motifAcceptable,
 } from './js/deplacement/donnees.js';
+import { proposerReparations } from './js/deplacement/reparations.js';
 import {
   rendreGrille,
   rendreListeCibles,
@@ -22,6 +23,7 @@ const etat = {
   enGlisse: null,
   panneau: null,
   dialogueOuvert: false,
+  forcage: null,
 };
 
 const elGrille = () => document.getElementById('grille');
@@ -29,6 +31,7 @@ const elRegle = () => document.getElementById('phrase-regle');
 const elProp = () => document.getElementById('panneau-propositions');
 const elDial = () => document.getElementById('dialogue-deplacer');
 const elCibles = () => document.getElementById('liste-cibles');
+const elForcer = () => document.getElementById('dialogue-forcer');
 
 function seanceSel() {
   return etat.seances.find((s) => s.id === etat.selectionId) || null;
@@ -94,6 +97,8 @@ function rafraichir() {
       visible: true,
       regle: etat.panneau.regle,
       propositions: etat.panneau.propositions,
+      peutForcer: etat.panneau.peutForcer,
+      onForcer: etat.panneau.onForcer,
       onAppliquer: appliquerProposition,
       onFermer: () => {
         etat.panneau = null;
@@ -128,7 +133,41 @@ function deposer(jour, creneau) {
   etat.panneau = {
     regle: evaluation.regle,
     propositions: proposerReparations(s, jour, creneau, evaluation, etat.seances),
+    peutForcer: evaluation.famille === 'reglable',
+    onForcer: () => ouvrirForcage(s, jour, creneau, evaluation),
   };
+  rafraichir();
+}
+
+function ouvrirForcage(seance, jour, creneau, evaluation) {
+  etat.forcage = { id: seance.id, jour, creneau };
+  const dial = elForcer();
+  dial.hidden = false;
+  document.getElementById('phrase-forcer').textContent = evaluation.regle;
+  const motif = document.getElementById('motif-forcer');
+  motif.value = '';
+  document.getElementById('btn-confirmer-forcer').disabled = true;
+  motif.focus();
+}
+
+function fermerForcage() {
+  etat.forcage = null;
+  elForcer().hidden = true;
+  document.getElementById('motif-forcer').value = '';
+}
+
+function confirmerForcage() {
+  const motif = document.getElementById('motif-forcer').value;
+  if (!motifAcceptable(motif) || !etat.forcage) return;
+  const { id, jour, creneau } = etat.forcage;
+  const s = etat.seances.find((x) => x.id === id);
+  fermerForcage();
+  if (!s || s.epinglee) return;
+  pousserHistorique();
+  s.jour = jour;
+  s.creneau = creneau;
+  etat.panneau = null;
+  afficherRegle('Règle stricte forcée (maquette). Le motif n’est pas journalisé.');
   rafraichir();
 }
 
@@ -232,9 +271,15 @@ function init() {
   document.getElementById('btn-annuler').addEventListener('click', annuler);
   document.getElementById('btn-deplacer').addEventListener('click', ouvrirDeplacerVers);
   document.getElementById('btn-fermer-dialogue').addEventListener('click', fermerDialogue);
+  document.getElementById('btn-annuler-forcer').addEventListener('click', fermerForcage);
+  document.getElementById('btn-confirmer-forcer').addEventListener('click', confirmerForcage);
+  document.getElementById('motif-forcer').addEventListener('input', (e) => {
+    document.getElementById('btn-confirmer-forcer').disabled = !motifAcceptable(e.target.value);
+  });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (etat.dialogueOuvert) fermerDialogue();
+    if (etat.forcage) fermerForcage();
+    else if (etat.dialogueOuvert) fermerDialogue();
     else if (etat.enGlisse) {
       etat.enGlisse = null;
       effacerPeinture(elGrille());

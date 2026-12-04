@@ -49,6 +49,20 @@
     </div>
   </main>
 
+  <div id="dialogue-forcer" class="dialogue" hidden role="dialog" aria-modal="true" aria-labelledby="titre-forcer">
+    <div class="dialogue-carte">
+      <h2 id="titre-forcer" class="dialogue-titre">Forcer la règle stricte</h2>
+      <p id="phrase-forcer"></p>
+      <label for="motif-forcer">Motif obligatoire</label>
+      <textarea id="motif-forcer" rows="3"></textarea>
+      <p class="aide">Maquette : le motif n’est pas journalisé.</p>
+      <div class="barre-actions">
+        <button type="button" class="btn-prim" id="btn-confirmer-forcer" disabled>Forcer</button>
+        <button type="button" class="btn-sec" id="btn-annuler-forcer">Annuler</button>
+      </div>
+    </div>
+  </div>
+
   <div id="dialogue-deplacer" class="dialogue" hidden role="dialog" aria-modal="true" aria-labelledby="dialogue-titre">
     <div class="dialogue-carte">
       <h2 id="dialogue-titre" class="dialogue-titre">Déplacer vers…</h2>

@@ -1,7 +1,9 @@
 /**
  * Panneau « propositions » : réparer en 1, 2 ou 3 déplacements.
  */
-export function rendrePropositions(racine, { visible, regle, propositions, onAppliquer, onFermer }) {
+export function rendrePropositions(racine, {
+  visible, regle, propositions, peutForcer, onForcer, onAppliquer, onFermer,
+}) {
   if (!visible) {
     racine.hidden = true;
     racine.replaceChildren();
@@ -61,6 +63,14 @@ export function rendrePropositions(racine, { visible, regle, propositions, onApp
   fermer.textContent = 'Fermer';
   fermer.addEventListener('click', () => onFermer?.());
   actions.appendChild(fermer);
+  if (peutForcer) {
+    const forcer = document.createElement('button');
+    forcer.type = 'button';
+    forcer.className = 'btn-prim';
+    forcer.textContent = 'Forcer avec un motif';
+    forcer.addEventListener('click', () => onForcer?.());
+    actions.appendChild(forcer);
+  }
 
   racine.replaceChildren(titre, phrase, liste, actions);
 }

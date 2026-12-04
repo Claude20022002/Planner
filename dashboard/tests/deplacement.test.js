@@ -12,10 +12,12 @@ import {
   CRENEAUX,
   clonerSeances,
   evaluerCase,
-  proposerReparations,
   aCaseDouble,
   simulerMouvements,
+  compterCreneauxLibres,
+  motifAcceptable,
 } from '../js/deplacement/donnees.js';
+import { proposerReparations } from '../js/deplacement/reparations.js';
 
 const racine = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -117,6 +119,30 @@ describe('Q13 couleurs de l’aperçu', () => {
   });
 });
 
+describe('Q14 refus et forçage', () => {
+  it('verrouillé dit ce qui bloque et compte les créneaux ; réglable exige un motif', async () => {
+    const s = SEANCES_INITIALES.find((x) => x.id === 's1');
+    const verrou = evaluerCase(s, 'mar', 'c09', SEANCES_INITIALES);
+    assert.equal(verrou.famille, 'verrouillee');
+    assert.equal(verrou.niveau, 'impossible');
+    assert.match(verrou.regle, /verrouillée/);
+    assert.match(verrou.regle, /enseignant/);
+    assert.equal(verrou.creneauxLibres, compterCreneauxLibres(s, SEANCES_INITIALES));
+    assert.match(verrou.regle, new RegExp(String(verrou.creneauxLibres)));
+    const reglable = evaluerCase(s, 'mer', 'c16', SEANCES_INITIALES);
+    assert.equal(reglable.famille, 'reglable');
+    assert.match(reglable.regle, /réglable/);
+    assert.equal(motifAcceptable(' '), false);
+    assert.equal(motifAcceptable('remplacement fictif'), true);
+    const html = await readFile(join(racine, 'deplacement.html'), 'utf8');
+    const js = await readFile(join(racine, 'deplacement.js'), 'utf8');
+    assert.match(html, /motif-forcer/);
+    assert.match(html, /pas journalisé/i);
+    assert.match(js, /motifAcceptable/);
+    assert.doesNotMatch(js, /localStorage/);
+  });
+});
+
 describe('CU-03 livrables statiques', () => {
   it('page et modules sans http(s) hors SVG', async () => {
     const fichiers = [
@@ -126,6 +152,7 @@ describe('CU-03 livrables statiques', () => {
       'js/deplacement/donnees.js',
       'js/deplacement/grille.js',
       'js/deplacement/propositions.js',
+      'js/deplacement/reparations.js',
     ];
     for (const f of fichiers) {
       const texte = await readFile(join(racine, f), 'utf8');
@@ -147,6 +174,7 @@ describe('CU-03 livrables statiques', () => {
       'js/deplacement/donnees.js',
       'js/deplacement/grille.js',
       'js/deplacement/propositions.js',
+      'js/deplacement/reparations.js',
     ];
     for (const f of fichiers) {
       const texte = await readFile(join(racine, f), 'utf8');
@@ -164,6 +192,7 @@ describe('CU-03 livrables statiques', () => {
       'js/deplacement/donnees.js',
       'js/deplacement/grille.js',
       'js/deplacement/propositions.js',
+      'js/deplacement/reparations.js',
     ];
     let total = 0;
     for (const f of assets) total += (await stat(join(racine, f))).size;
