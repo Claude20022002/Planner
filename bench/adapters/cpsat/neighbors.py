@@ -23,6 +23,11 @@ def all_of(model, literals, name):
     return flag
 
 
+def lieux(decision):
+    """Q40 : une séance à distance ne situe personne, même si elle porte une salle."""
+    return {} if decision.lesson["distanciel"] else decision.campuses
+
+
 def housed(decision):
     """Donne les conditions de présence d'une salle."""
     return [~decision.z[None]] if None in decision.z else []
@@ -44,7 +49,7 @@ def neighbor_conditions(model, first, second, day, entries, limit):
     # Des intervalles positifs ne peuvent partager un début sur une
     # même ressource. Le départage par fin et id est donc sans effet ici.
     for middle, times in entries:
-        if middle is first or middle is second or not middle.campuses:
+        if middle is first or middle is second or not lieux(middle):
             continue
         if min(t.end - t.start for t in times) > limit:
             continue
@@ -59,11 +64,11 @@ def neighbor_conditions(model, first, second, day, entries, limit):
 
 def travel(model, day, entries, params):
     """Interdit une transition de campus trop courte entre voisins."""
-    campuses = {campus for decision, _ in entries for campus in decision.campuses if campus is not None}
+    campuses = {campus for decision, _ in entries for campus in lieux(decision) if campus is not None}
     if len(campuses) < 2:
         return
     for (first, left), (second, right) in permutations(entries, 2):
-        routes = [(a, b, travel_route(params, a, b)) for a in first.campuses for b in second.campuses
+        routes = [(a, b, travel_route(params, a, b)) for a in lieux(first) for b in lieux(second)
                   if a is not None and b is not None and a != b]
         routes = [(a, b, duration) for a, b, duration in routes if duration and can_follow(left, right, duration - 1)]
         if routes:
@@ -77,7 +82,7 @@ def travel(model, day, entries, params):
 def room_changes(model, day, entries):
     """Compte les changements de salle entre voisins libres de type."""
     candidates = [(decision, times) for decision, times in entries
-                  if decision.campuses and decision.lesson["typeSalleRequis"] is None]
+                  if lieux(decision) and decision.lesson["typeSalleRequis"] is None]
     for (first, left), (second, right) in permutations(candidates, 2):
         if len((first.z.keys() | second.z.keys()) - {None}) < 2 or not can_follow(left, right, 30):
             continue

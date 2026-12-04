@@ -31,6 +31,7 @@ class Choice:
     end: int
     rank: int
     length: int
+    situe: bool  # Q40 : une salle, hors distanciel
 
 
 class Matrix:
@@ -146,7 +147,8 @@ def add_candidates(matrix, facts, weights):
                 column = matrix.variable(cost=slot_cost + room_costs[room_id])
                 matrix.choices[column] = Choice(key, slot["id"], room_id,
                                                 room["campusId"] if room is not None else None,
-                                                slot["jour"], slot["debut"], end, slot["rang"], len(ids))
+                                                slot["jour"], slot["debut"], end, slot["rang"], len(ids),
+                                                room is not None and not lesson["distanciel"])
                 by_lesson[key].append(column)
         if not by_lesson[key]:
             raise NoCandidate(f"La leçon {key} n’a aucune affectation admissible.")

@@ -47,9 +47,9 @@ def test_neighbors_with_a_room_and_a_long_trip(middle_room, profile):
     problem["parametres"]["trajetDefautMinutes"] = 120
     placed = [assignment("a", 1, 1), assignment("b", 2, middle_room), assignment("c", 3, 2)]
     expected = solve_pinned(problem, placed, profile)
-    assert expected["hard"]["h12_travel"] == (2 if middle_room is None else 0)
-    if middle_room is not None:
-        assert expected["soft"]["s09_room_change"] == 2
+    # Q40 : b, à distance, ne situe personne, même avec une salle ; a et c restent voisines.
+    assert expected["hard"]["h12_travel"] == 2
+    assert expected["soft"]["s09_room_change"] == 0
 
 
 def test_gaps_use_occupied_length_when_distinct_slots_share_a_rank():
