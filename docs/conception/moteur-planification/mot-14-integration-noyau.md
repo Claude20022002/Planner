@@ -5,7 +5,7 @@
 | Module | [MOT](../../plan/modules/MOT-moteur.md) · programme MOT-14 · taille **L** |
 | Branche | `etude/mot-14-integration-noyau` (ce plan seul), depuis `origin/main` `25a3794a` |
 | Rédigé par | Claude Code (Opus 5.5), coordinateur, le 2026-12-04, à la demande du chef (« Oui, écris le plan ») |
-| **Validé** | en attente. **Aucun code avant l'accord du chef** |
+| **Validé** | par Claude20022002 le 2026-12-04, avec les six propositions du § 3 (« 1 oui ») |
 
 Chemins : `bench/` et `docs/` du banc = branche `etude/mot-14-banc-solveur` (`1b2d2d5e`) ; `backend/`, `solver/` = `main`.
 
@@ -43,12 +43,12 @@ une génération que Timefold rend aujourd'hui n'est jamais rendue **vide** par 
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Timefold reste-t-il dans l'image ? | **oui, et reste le moteur par défaut** jusqu'à la note ; le noyau s'active par installation (`SOLVER_MOTEUR=noyau`). Retirer Timefold : décision à part (MOT-04) | | E4 |
-| 2 | Le noyau ne rend rien ou refuse le problème : Timefold prend-il le relais tout seul ? | **non** pour la note (elle doit juger un seul moteur) ; **oui** dans le produit, une fois, et le rapport le dit | | E4 |
-| 3 | Planning incomplet, tant que le seuil (D3 et D4, décision Q21) n'a pas de valeur : que fait le produit ? | **comme aujourd'hui** : déployé en brouillon, séances non placées listées, rien de publié sans un geste de l'administration. Le blocage sous le seuil a son propre plan | | E5 |
-| 4 | Épinglées fautives (B1) : que fait le calcul ? | elles **restent où elles sont**, leurs fautes entre elles sont comptées à part et **affichées** (EP-4) ; le noyau place tout le reste sans aucune faute nouvelle. Le statut « valide » porte sur les séances que le calcul place | | E1 |
-| 5 | Source du noyau : une ou deux copies ? | **une**, dans `solver/…/noyau/` ; le banc la compile de là. Deux copies divergeraient | | E2 |
-| 6 | Passage en production | aucun avec ce plan : activation sur une installation d'essai, puis la note, puis votre décision | | — |
+| 1 | Timefold reste-t-il dans l'image ? | **oui, et reste le moteur par défaut** jusqu'à la note ; le noyau s'active par installation (`SOLVER_MOTEUR=noyau`). Retirer Timefold : décision à part (MOT-04) | **oui** (4 déc.) | E4 |
+| 2 | Le noyau ne rend rien ou refuse le problème : Timefold prend-il le relais tout seul ? | **non** pour la note (elle doit juger un seul moteur) ; **oui** dans le produit, une fois, et le rapport le dit | **oui** (4 déc.) | E4 |
+| 3 | Planning incomplet, tant que le seuil (D3 et D4, décision Q21) n'a pas de valeur : que fait le produit ? | **comme aujourd'hui** : déployé en brouillon, séances non placées listées, rien de publié sans un geste de l'administration. Le blocage sous le seuil a son propre plan | **oui** (4 déc.) | E5 |
+| 4 | Épinglées fautives (B1) : que fait le calcul ? | elles **restent où elles sont**, leurs fautes entre elles sont comptées à part et **affichées** (EP-4) ; le noyau place tout le reste sans aucune faute nouvelle. Le statut « valide » porte sur les séances que le calcul place | **oui** (4 déc.) | E1 |
+| 5 | Source du noyau : une ou deux copies ? | **une**, dans `solver/…/noyau/` ; le banc la compile de là. Deux copies divergeraient | **oui** (4 déc.) | E2 |
+| 6 | Passage en production | aucun avec ce plan : activation sur une installation d'essai, puis la note, puis votre décision | **oui** (4 déc.) | — |
 
 Le coordinateur tranche seul, par délégation (réversible, interne au module) : noms, découpage, durée et règle d'arrêt gardées à celles d'aujourd'hui, un fil par calcul.
 
