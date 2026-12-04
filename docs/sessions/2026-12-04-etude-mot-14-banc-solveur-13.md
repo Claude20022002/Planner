@@ -83,3 +83,24 @@ Arbre `mesure-cx22b` : sources Java identiques à `f90a10ec` (36 fichiers, empre
 - **Étape 5 de la marge (Cursor, `fa9ef901`) : à corriger, un point.** Rejoué dans `mot-14-marge-recette` (remis ensuite à `5d6d7886`) : unitaires ciblés 35/35, suite unitaire 682/682, intégration sur `planner_marge_test` 36/36 puis 97/97 ; mutant de la séance forcée tué ; **mutant du report (`reportDecision.js:30`) survivant** : test demandé à Cursor (consigne de 14 h 17). Parcours Playwright du plan : pas encore lancés. `affectationRules.js` (395 lignes) et `salleController.js` (233) dépassaient déjà la limite avant la branche.
 - **CI rouge sur `main`** depuis `25a3794a` : `npm audit --audit-level=high` du frontend échoue sur `dompurify` ≤ 3.4.18 (avis publié, dépendance facultative de `jspdf`, `^3.3.1`) ; 3.5.1 disponible. Toute PR hérite de l'échec (#329, #331).
 - **PR** : aucune pour les étapes 3, 4 et 5 de la marge. #331 (`etude/mot-14-recherche`) apporte tout le banc dans `main` (323 fichiers) ; #332 (`doc/parcours-applications`) ne contient pas encore T5.
+
+## Suite, 15 h 20 à 23 h 05 : correctifs de la CI, livraisons à recetter
+
+- **CI de `main`** : deux correctifs préparés à la demande du chef, poussés par lui.
+  - #335 (`fix/ci-audit-dompurify`, `5af70ba6`) : `dompurify` 3.5.1. Job « Build Frontend » rejoué en local : audit, lint, charte et build réussis.
+  - #336 (`fix/audit-cross-spawn`, `35a64c88`), empilée sur #335 : `cross-spawn` 7.1.2 dans le frontend, le backend et la vidéo. Audit réussi ; 650 tests unitaires du backend sur 650.
+- **PR des étapes 3 et 4 de la marge** ouvertes par le chef : #333 et #334.
+- **Livrées, pas encore recettées** :
+  - CX-24 (Codex, 14 h 41) : bundle `boites\codex\sortie\2026-12-04-cx-24-arret-par-intervalle.bundle`, base `2b253790`. Codex annonce 780 tests et 1 916 sous-tests, le mutant tué, un arrêt vu en 15 ms.
+  - Correction de l'étape 5 (Cursor, 14 h 33) : `ed88c823` (test du report forcé au-delà du plafond, qui tue le mutant de `reportDecision.js:30`) et `153d5b1b` (fiche `-3`). La branche locale `feat/mot-14-marge-activation` n'est pas poussée.
+
+## Prompt de reprise (remplace les précédents)
+
+> Lis `docs/sessions/PROMPT-REPRISE-2026-12-04.md` (garde-fous), puis `docs/sessions/2026-12-04-etude-mot-14-banc-solveur-13.md` (toute la fiche, surtout les sections « Vérifié » et « Suite, 15 h 20 ») dans `..\travaux-planner\mot-14-banc-solveur`. Tu es le coordinateur de Planner et l'agent principal de MOT-14 (skills `coordination`, `relecture-branche`, `fin-de-session`). `gh` n'est pas dans le PATH : il est sous `%LOCALAPPDATA%\Microsoft\WinGet\Packages\GitHub.cli_*\bin\gh.exe` ; passer `--repo Claude20022002/Planner`. Commence par `boites\envoyer.ps1 -Etat`, les `sortie\` de Codex, de Cursor et de `claude-2`, et `gh pr list`. Puis, dans l'ordre :
+> 1. **Fusions** : CI de #335 (`dompurify`) puis de #336 (`cross-spawn`, empilée). Ordre proposé au chef : #335, #336, puis #329 et #333 (migration 0100) après `gh pr update-branch`, puis #334. Ne pas fusionner #331 (elle verse tout le banc dans `main`, proposition : brouillon jusqu'au gel du protocole) ni #332 avant T5.
+> 2. **Recette de CX-24** : importer le bundle vers `refs/codex/cx-24` dans `mot-14-epinglees`, avancer la branche si le dossier est identique (`git reset --mixed`), rejouer la suite complète (`bench-venv`, `--basetemp` à toi, profil Hypothesis `ci`) et le mutant. Puis refaire la mesure `stop` sur le serveur : ssh depuis PowerShell, envoyer l'arbre par `git bundle`, puis `~/planner-bench/mesure_e1.py stop … 15` avec `PYTHONPATH` sur ce nouvel arbre, cœurs 2 et 3, comme `~/planner-bench/mesure-e1.sh`. Critère de fusion dans le banc : médiane ≥ 95 % (avant : 36,5 %). Résultats hors dépôt, dans `..\travaux-planner\hors-depot\`.
+> 3. **Étape 5 de la marge** : relire `ed88c823` et `153d5b1b`, rejouer le mutant du report dans `mot-14-marge-recette`, en le remettant ensuite à `5d6d7886` (base `planner_mysql_marge`, port 3331 ; le mot de passe se lit dans la configuration du conteneur, sans l'afficher). Lancer les parcours Playwright du § 8 du plan. Puis donner au chef le push et la PR, à fusionner après #334.
+> 4. **T5** : relire le rapport de la nouvelle session Claude sur `doc/parcours-applications` (#332).
+> 5. **Questions en attente du chef** : visa de VIT-27 (plan `refs/codex/vit27a`, dix questions et deux corrections de la fiche 13, puis phase (b) chez Codex) ; étude de la construction avec paquets durs (plan sans code) ; Q41 à Q51 (R13, R8b) ; retrait de l'exception `picomatch` de `deploy/audit-exceptions.json` ; autres alertes des audits complets (vidéo, mobile, backend), à traiter plus tard.
+>
+> Aucune ligne de code du modèle adaptatif sans plan validé. Jamais de `git push` ni de fusion. Fiche de session après chaque étape (45 minutes au plus).
