@@ -6,11 +6,19 @@
 | Chantier | MOT-14, recherche et modélisation (feu vert du chef) |
 | Dossier de travail | `..\travaux-planner\mot-14-recherche` |
 | Périmètre | `docs/recherche/`, `docs/MODELE_MATHEMATIQUE.md` ; cette fiche |
-| Dernier commit avant la fiche | `cb2bee79` |
+| Dernier commit avant la fiche | `cb2bee79` (première partie) ; `21dbb05e` (reprise) |
 
 ## Objectif de la session
 
-Reprise de la fiche du 3 déc. (`2026-12-03-etude-mot-14-recherche.md`), « Reste à faire » dans l'ordre : boîte, puis De Coster, Gower et le raisonnement par cas, reports des réponses (Q24, Q25, Q32, compromis de Q23), puis Q20.
+Reprise de la fiche du 3 déc. (`2026-12-03-etude-mot-14-recherche.md`), « Reste à faire » dans l'ordre : boîte, puis De Coster, Gower et le raisonnement par cas, reports des réponses (Q24, Q25, Q32, compromis de Q23), puis Q20. **Reprise** (même jour, nouvelle session) : ligne 0 et 1 de « Reste à faire ».
+
+## Reprise du 4 déc.
+
+| Étape | Commit | Livraison |
+|---|---|---|
+| Boîte et décisions | — | Boîte `claude-2` : rien après le 3 déc., 23 h 54 ; `decisions.md` (`doc/coordination-2026-12-02`) inchangé depuis 0 h 10 (`21853e16`) : ni Q32 ni Q33. Branche du banc : contrat v1.4 et missions CX-21, CX-22 (`ced23aed`, 0 h 12), pas lus à la première partie |
+| Contrat v1.4 contre R10b § 4 | `52761478` | Partiel du contrat (§ 3.8) = celui de R10b, héritées mises à part ; paquet `EN_MEME_TEMPS` entier exigé et mutant dans CX-21 : **Q33 réduite** au choix du meilleur essai après retrait des moitiés (contre-exemple) et au test E1. Le contrat compare les partiels par `n_unplaced`, contraire à D3 et D4 (Q21) : contre-exemples, **Q37**. **Correction** de R10b : D3 n'était pas définie pour une séance non placée ; durée nominale $d(\ell)$ proposée. `\tau` rétabli (tabulation) dans R10b et Q34 |
+| Décision Q37 | `21dbb05e` | Chef (outil de questions) : pire groupe (D4), puis total (D3), puis $C$ ; `n_unplaced` reste rapporté. Contrat et CX-22 à aligner par le coordinateur |
 
 ## Fait
 
@@ -24,21 +32,22 @@ Reprise de la fiche du 3 déc. (`2026-12-03-etude-mot-14-recherche.md`), « Rest
 
 ## Vérifié
 
-Aucun calcul lancé (le brief l'interdit). Lectures : code du noyau à `698c7a7f` (`Construction.java`, `Etat.java`, `DeltaDeclare.java`, `PaquetActif.java`), avec numéros de ligne revérifiés. Textes extraits par `pdftotext` (arXiv, Auckland) ou depuis le HTML (aSc, documentation R), dans le bloc-notes de session, hors dépôt. Fiches : R10b 37 lignes, R11b 32, R12 48, toutes sous 100.
+Aucun calcul lancé (le brief l'interdit). Lectures : code du noyau à `698c7a7f` (`Construction.java`, `Etat.java`, `DeltaDeclare.java`, `PaquetActif.java`), avec numéros de ligne revérifiés. Textes extraits par `pdftotext` (arXiv, Auckland) ou depuis le HTML (aSc, documentation R), dans le bloc-notes de session, hors dépôt. Fiches : R10b 37 lignes, R11b 32, R12 48, toutes sous 100. Reprise : contrat v1.4 lu à `ced23aed` (§ 3, § 3.4, § 3.8), `TASK-CX-21`, `TASK-CX-22`, plan d'intégration à `c9b4b2eb` ; heures de commit lues par `git log` ; contre-exemples vérifiés à la main ; R10b 41 lignes.
 
 ## Questions
 
-Tranchées ce jour : Q23 (lecture), Q34, Q20 (moment), Q35, Q36 par le chef ; Q12 (coordinateur) et Q24, Q25 (chef) trouvées dans `decisions.md`. **Ouvertes** : Q32 (six questions pour l'avis juridique, par le coordinateur ; N4 attend) ; Q33 (coordinateur : juger le meilleur partiel de E1 par `dur()`, test et mutant proposés). L'avis juridique est aussi demandé par Q28 et Q35.
+Tranchées ce jour : Q23 (lecture), Q34, Q20 (moment), Q35, Q36 par le chef ; Q12 (coordinateur) et Q24, Q25 (chef) trouvées dans `decisions.md`. **Ouvertes** : Q32 (six questions pour l'avis juridique, par le coordinateur ; N4 attend) ; Q33 (coordinateur : juger le meilleur partiel de E1 par `dur()`, test et mutant proposés). L'avis juridique est aussi demandé par Q28 et Q35. **Reprise** : Q37 posée et tranchée (chef : D4, puis D3, puis $C$) ; Q33 **réduite** (meilleur essai compté après retrait des moitiés de paquet ; test E1 au paquet dur infaisable).
 
 ## État laissé
 
 - MOT-14 recherche : R1 à R12 écrits ; rien de mesuré par le chercheur. La file ne contient plus que des points en attente : avis juridique (Q32), Q33, PDF à déposer.
 - Pour le coordinateur : Q33 touche l'étape E1 du plan d'intégration (Codex, après la marge) ; Q34 (avertissement des trajets) et R12 sont des propositions décidées, sans fonction inscrite.
+- Pour le coordinateur, avant le lancement de CX-21 et CX-22 : aligner le contrat v1.4 § 3.8 (« d'abord par `n_unplaced` ») et CX-22 point 2 (« le moins de libres non placées ») sur Q37 (D4, puis D3, puis $C$, durée nominale de R10b § 4) et sur Q33 réduite.
 
 ## Reste à faire, dans l'ordre
 
 0. Lire la boîte `boites/claude-2/` : toute nouvelle suite du coordinateur passe avant le reste. Une objection de relecture se traite comme Q8.
-1. Reporter la réponse à Q33 (R10b § 4) et l'avis juridique (Q32, Q35 : R11, R11b, R12) dès qu'ils arrivent. Prochaine question : **Q37**.
+1. Reporter la réponse à Q33 réduite (R10b § 4) et l'avis juridique (Q32, Q35 : R11, R11b, R12) dès qu'ils arrivent ; si le contrat v1.4 change (Q37), le relire contre R10b § 4. Prochaine question : **Q38**.
 2. Si le chef dépose des PDF dans `boites/claude-2/` : De Coster et al. [18] (confronter R11b § 5.2), Gower 1971 [43], JSTOR 3010580, Qu et al. 2009, ITC-2007 piste 1, Kiefer 2017 (refaire R7 § 3 sur texte).
 3. Si le chef le demande : revérifier ligne à ligne les colonnes Timefold et noyau du modèle (§ 3, § 4) ; lire l'aide en ligne d'aSc sur son panneau IA (R12 § 1).
 4. Les expériences (R1 § 4, R4 § 5, R5 § 4, R6 § 5, R10 § 6, R11b § 6, R12 § 4) reviennent au coordinateur et aux agents qui codent, pas au chercheur.
@@ -57,10 +66,13 @@ Tu reprends la recherche de MOT-14 (Claude n° 2), branche etude/mot-14-recherch
 dans le dossier ..\travaux-planner\mot-14-recherche.
 Lis AGENTS.md, le brief ..\boites\claude-2\BRIEF-MOT-14-recherche.md, docs/recherche/ETAT.md,
 docs/recherche/QUESTIONS.md et cette fiche (docs/sessions/2026-12-04-etude-mot-14-recherche.md).
-Fait : voir le tableau « Fait » et ETAT.md (R1 à R12 écrits, Q1 à Q36 sauf Q32 et Q33 tranchées).
-Reste : la première ligne de « Reste à faire » (lire d'abord la boîte ..\boites\claude-2\ et
-docs/plan/decisions.md de la branche de coordination ; questions à partir de Q37).
-En attente : Q32 (avis juridique), Q33 (coordinateur), PDF à déposer par le chef.
+Fait : voir les tableaux « Fait » et « Reprise du 4 déc. », et ETAT.md (R1 à R12 écrits,
+Q1 à Q37 sauf Q32 et Q33 tranchées).
+Reste : la première ligne de « Reste à faire » (lire d'abord la boîte ..\boites\claude-2\,
+docs/plan/decisions.md de la branche de coordination et les derniers commits de
+etude/mot-14-banc-solveur, contrat v1.4 § 3.8 ; questions à partir de Q38).
+En attente : Q32 (avis juridique), Q33 réduite (coordinateur), alignement du contrat sur Q37,
+PDF à déposer par le chef.
 Règles : n'écrire que docs/recherche/, docs/MODELE_MATHEMATIQUE.md et la fiche de session ;
 chaque affirmation sourcée ou étiquetée ; fiches de 100 lignes au plus ; aucun calcul lourd ;
 commits locaux sans ligne de co-auteur ; jamais de git push.
