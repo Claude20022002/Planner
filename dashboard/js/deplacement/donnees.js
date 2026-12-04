@@ -96,9 +96,6 @@ function refusVerrouille(motif, occupant) {
  * Jugement sans le décompte des créneaux libres (évite l’appel récursif).
  */
 function jugerCase(seance, jour, creneau, seances) {
-  if (seance.jour === jour && seance.creneau === creneau) {
-    return { niveau: 'neutre', famille: null, regle: 'Emplacement actuel.' };
-  }
   const autres = seances.filter((s) => s.id !== seance.id);
   const occupant = autres.find((s) => s.jour === jour && s.creneau === creneau);
 
@@ -166,6 +163,9 @@ export function compterCreneauxLibres(seance, seances) {
  * Règle stricte réglable : forçage possible, le motif n’est pas journalisé.
  */
 export function evaluerCase(seance, jour, creneau, seances) {
+  if (seance.jour === jour && seance.creneau === creneau) {
+    return { niveau: 'neutre', famille: null, regle: 'Emplacement actuel.' };
+  }
   const brut = jugerCase(seance, jour, creneau, seances);
   if (brut.famille !== 'verrouillee') return brut;
   const n = compterCreneauxLibres(seance, seances);

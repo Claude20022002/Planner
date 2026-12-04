@@ -27,8 +27,8 @@
     <section class="outils-deplacement" aria-label="Commandes">
       <p class="bandeau-brouillon" role="status">Brouillon</p>
       <p class="mention-admin">Modification à la main : administration seule (première version). Cette maquette ne gère pas les rôles.</p>
-      <p id="note-consultation" class="note-consultation" hidden>Consultation seule (390 px). Modification sur ordinateur ou tablette.</p>
-      <p id="poids-page" class="poids-ep19" data-poids-ko="19"></p>
+      <p id="note-consultation" class="note-consultation" hidden>Consultation seule (600 px ou moins). La modification se fait au-dessus.</p>
+      <p id="poids-page" class="poids-ep19" data-poids-ko="21.1"></p>
       <p id="compteur-epingles" class="compteur-epingles" role="status"></p>
       <div class="barre-actions">
         <button type="button" class="btn-sec" id="btn-deplacer" disabled>Déplacer vers…</button>
@@ -36,13 +36,8 @@
         <button type="button" class="btn-prim" id="btn-publier">Publier</button>
       </div>
       <p id="phrase-regle" class="phrase-regle" role="status" aria-live="polite"></p>
-      <p class="aide">
-        Glisser une séance non épinglée, ou cliquer la carte puis la case
-        (même aperçu, même phrase). Au clavier : « Déplacer vers… », ou Entrée sur la case.
-        Pendant le glissement, chaque case porte un mot : Bon, Avec réserve ou Impossible
-        (fond bleu pâle, contour pointillé, gris hachuré et icône — jamais la teinte seule).
-        Les temps affichés sont fictifs.
-      </p>
+      <p id="aide-modification" class="aide"></p>
+      <p id="aide-consultation" class="aide" hidden></p>
     </section>
 
     <div class="corps-deplacement">

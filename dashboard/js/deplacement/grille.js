@@ -2,6 +2,7 @@
  * Rendu de la grille hebdomadaire et des pastilles de séance.
  */
 import { JOURS, CRENEAUX, libelleCase, LIBELLES_NIVEAU } from './donnees.js';
+import { seanceDeplacable } from './geste.js';
 
 /**
  * @param {HTMLElement} racine
@@ -85,7 +86,7 @@ export function peindreCases(racine, seance, seances, evaluer, mode = 'glisse') 
     }
     badge.textContent = LIBELLES_NIVEAU[peinte.niveau] || peinte.niveau;
     badge.dataset.etat = peinte.niveau;
-    poserIconeImpossible(td, peinte.niveau === 'impossible');
+    poserIconeImpossible(td, peinte.niveau);
   }
   const pastille = racine.querySelector(`.seance[data-id="${seance.id}"]`);
   pastille?.classList.add('seance-glisse');
@@ -103,10 +104,17 @@ export function effacerPeinture(racine) {
   racine.querySelectorAll('.seance-glisse').forEach((el) => el.classList.remove('seance-glisse'));
 }
 
+/** Trace de l’icône d’interdit. Chaîne vide si le niveau n’est pas impossible. */
+export function traceIconeImpossible(niveau) {
+  if (niveau !== 'impossible') return '';
+  return 'M3 3 L9 9 M9 3 L3 9';
+}
+
 /** Icône d’interdit, en plus du mot et du hachurage (jamais la teinte seule). */
-function poserIconeImpossible(td, visible) {
+function poserIconeImpossible(td, niveau) {
+  const trace = traceIconeImpossible(niveau);
   const deja = td.querySelector('.case-icone');
-  if (!visible) {
+  if (!trace) {
     deja?.remove();
     return;
   }
@@ -119,7 +127,7 @@ function poserIconeImpossible(td, visible) {
   svg.setAttribute('width', '12');
   svg.setAttribute('height', '12');
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute('d', 'M3 3 L9 9 M9 3 L3 9');
+  path.setAttribute('d', trace);
   path.setAttribute('stroke', 'currentColor');
   path.setAttribute('stroke-width', '1.6');
   svg.appendChild(path);
@@ -201,7 +209,7 @@ function rendrePastille(seance, selectionId, cbs) {
     cbs.onEpingler?.(seance.id);
   });
 
-  if (!seance.epinglee) {
+  if (seanceDeplacable(seance)) {
     article.draggable = true;
     article.addEventListener('dragstart', (e) => {
       e.dataTransfer.setData('text/plain', seance.id);

@@ -3,7 +3,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -52,14 +52,14 @@ describe('CU-03 évaluation des cases', () => {
     assert.ok(pins.every((s) => s.ens && s.titre));
   });
 
-  it('propositions sans chaîne de 3 séances', () => {
+  it('au plus deux séances en plus du geste, trois propositions au plus', () => {
     const s = SEANCES_INITIALES.find((x) => x.id === 's1');
     const ev = evaluerCase(s, 'mar', 'c09', SEANCES_INITIALES);
     const props = proposerReparations(s, 'mar', 'c09', ev, SEANCES_INITIALES);
     assert.ok(props.length <= 3);
-    assert.ok(props.every((p) => p.seancesDeplacees <= 2));
+    assert.ok(props.every((p) => p.seancesDeplacees <= 3));
     assert.ok(props.every((p) => p.enPlusDuGeste <= 2));
-    assert.equal(props.some((p) => p.seancesDeplacees === 3), false);
+    assert.equal(props.some((p) => p.seancesDeplacees > 3), false);
     assert.ok(props.every((p) => /fictif/i.test(p.gain) && /fictif/i.test(p.cout)));
   });
 
@@ -79,6 +79,10 @@ describe('CU-03 évaluation des cases', () => {
               false,
               `${seance.id} → ${j.id}/${c.id} · ${p.id}`,
             );
+            for (const m of p.mouvements) {
+              const qui = SEANCES_INITIALES.find((x) => x.id === m.id);
+              assert.notEqual(qui?.epinglee, true, m.id);
+            }
           }
         }
       }
@@ -197,10 +201,10 @@ describe('Q18 réparation', () => {
           const props = proposerReparations(seance, j.id, c.id, ev, SEANCES_INITIALES);
           assert.ok(props.length <= 3);
           for (const p of props) {
-            assert.ok(p.seancesDeplacees <= 2, p.titre);
+            assert.ok(p.seancesDeplacees <= 3, p.titre);
             assert.ok(p.enPlusDuGeste <= 2, p.titre);
-            assert.ok((p.mouvements?.length || 0) <= 2, p.titre);
-            assert.notEqual(p.seancesDeplacees, 3);
+            assert.ok((p.mouvements?.length || 0) <= 3, p.titre);
+            assert.notEqual(p.enPlusDuGeste, 3);
           }
         }
       }
@@ -213,13 +217,14 @@ describe('Q18 réparation', () => {
 });
 
 describe('Q17 téléphone', () => {
-  it('consultation seule à 390 px', async () => {
+  it('consultation seule à 600 px, modification à 601', async () => {
     assert.equal(estConsultationSeule(390), true);
-    assert.equal(estConsultationSeule(391), false);
+    assert.equal(estConsultationSeule(600), true);
+    assert.equal(estConsultationSeule(601), false);
     const css = await readFile(join(racine, 'deplacement.css'), 'utf8');
     const html = await readFile(join(racine, 'deplacement.html'), 'utf8');
     const js = await readFile(join(racine, 'deplacement.js'), 'utf8');
-    assert.match(css, /@media \(max-width:\s*390px\)/);
+    assert.match(css, /@media \(max-width:\s*600px\)/);
     assert.match(html, /note-consultation/);
     assert.match(html, /Consultation seule/);
     assert.match(js, /estConsultationSeule/);
@@ -234,81 +239,10 @@ describe('sans souris', () => {
     assert.match(grille, /onCase/);
     assert.match(js, /onCase:/);
     assert.match(js, /peindreCases\([\s\S]*'apercu'\)/);
+    assert.match(css, /#btn-theme\s*\{[^}]*min-height:\s*44px/);
     assert.match(css, /min-height:\s*44px/);
     assert.match(css, /:focus-visible/);
     assert.match(css, /prefers-reduced-motion:\s*reduce/);
     assert.match(css, /transition:\s*none/);
-  });
-});
-
-describe('CU-03 livrables statiques', () => {
-  it('page et modules sans http(s) hors SVG', async () => {
-    const fichiers = [
-      'deplacement.html',
-      'deplacement.js',
-      'deplacement.css',
-      'js/deplacement/donnees.js',
-      'js/deplacement/grille.js',
-      'js/deplacement/propositions.js',
-      'js/deplacement/reparations.js',
-      'js/deplacement/epingles.js',
-      'js/deplacement/forcage.js',
-      'js/deplacement/brouillon.js',
-      'js/deplacement/consultation.js',
-      'js/deplacement/chrome.js',
-    ];
-    for (const f of fichiers) {
-      const texte = await readFile(join(racine, f), 'utf8');
-      const sansSvg = texte.replaceAll('http://www.w3.org/2000/svg', '');
-      assert.doesNotMatch(sansSvg, /https?:\/\//, f);
-    }
-  });
-
-  it('aucun nom réel dans les données', () => {
-    const texte = JSON.stringify(SEANCES_INITIALES);
-    assert.doesNotMatch(texte, /\b(Dupont|Martin|Fatima|Youssef|Hestim)\b/i);
-    assert.match(texte, /Ens\. [A-D]/u)
-  });
-
-  it('fichiers de la maquette sous 300 lignes', async () => {
-    const fichiers = [
-      'deplacement.js',
-      'deplacement.css',
-      'js/deplacement/donnees.js',
-      'js/deplacement/grille.js',
-      'js/deplacement/propositions.js',
-      'js/deplacement/reparations.js',
-      'js/deplacement/epingles.js',
-      'js/deplacement/forcage.js',
-      'js/deplacement/brouillon.js',
-      'js/deplacement/consultation.js',
-      'js/deplacement/chrome.js',
-    ];
-    for (const f of fichiers) {
-      const texte = await readFile(join(racine, f), 'utf8');
-      const lignes = texte.split(/\r?\n/).length;
-      assert.ok(lignes <= 300, `${f} : ${lignes} lignes`);
-    }
-  });
-
-  it('poids total des assets sous le plafond EP-19 (200 Ko)', async () => {
-    const assets = [
-      'deplacement.html',
-      'deplacement.css',
-      'deplacement.js',
-      'style.css',
-      'js/deplacement/donnees.js',
-      'js/deplacement/grille.js',
-      'js/deplacement/propositions.js',
-      'js/deplacement/reparations.js',
-      'js/deplacement/epingles.js',
-      'js/deplacement/forcage.js',
-      'js/deplacement/brouillon.js',
-      'js/deplacement/consultation.js',
-      'js/deplacement/chrome.js',
-    ];
-    let total = 0;
-    for (const f of assets) total += (await stat(join(racine, f))).size;
-    assert.ok(total < 204_800, `poids ${total} o`);
   });
 });

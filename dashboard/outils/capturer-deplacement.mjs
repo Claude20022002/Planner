@@ -1,5 +1,6 @@
 /**
- * Captures CU-03 (1280 et 390, clair/sombre) via Playwright si disponible.
+ * Captures (1280 et 390, clair/sombre) via Playwright si disponible.
+ * 390 px est en consultation (seuil 600).
  * Usage : node dashboard/outils/capturer-deplacement.mjs
  */
 import { createServer } from 'node:http';
@@ -40,12 +41,18 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const { port } = server.address();
 const base = `http://127.0.0.1:${port}/deplacement.html`;
 
+async function chargerNavigateurs(spec) {
+  const mod = await import(spec);
+  return mod.chromium ? mod : mod.default;
+}
+
 let chromium;
 try {
-  ({ chromium } = await import('playwright'));
+  const spec = process.env.PLAYWRIGHT_MODULE || 'playwright';
+  ({ chromium } = await chargerNavigateurs(spec));
 } catch {
   try {
-    ({ chromium } = await import('playwright-core'));
+    ({ chromium } = await chargerNavigateurs('playwright-core'));
   } catch {
     console.error('Playwright absent : installez-le ou capturez à la main dans dashboard/captures/.');
     server.close();
@@ -53,38 +60,41 @@ try {
   }
 }
 
-const browser = await chromium.launch();
-const scenarios = [
-  { nom: 'clair-1280', w: 1280, h: 800, theme: 'clair' },
-  { nom: 'sombre-1280', w: 1280, h: 800, theme: 'sombre' },
-  { nom: 'clair-390', w: 390, h: 844, theme: 'clair' },
-  { nom: 'sombre-390', w: 390, h: 844, theme: 'sombre' },
-];
+let browser;
+try {
+  browser = await chromium.launch();
+  const scenarios = [
+    { nom: 'clair-1280', w: 1280, h: 800, theme: 'clair' },
+    { nom: 'sombre-1280', w: 1280, h: 800, theme: 'sombre' },
+    { nom: 'clair-390', w: 390, h: 844, theme: 'clair' },
+    { nom: 'sombre-390', w: 390, h: 844, theme: 'sombre' },
+  ];
 
-for (const s of scenarios) {
-  const page = await browser.newPage({ viewport: { width: s.w, height: s.h } });
-  await page.goto(base, { waitUntil: 'networkidle' });
-  await page.evaluate((theme) => {
-    document.documentElement.setAttribute('data-theme', theme);
-    const btn = document.getElementById('btn-theme');
-    if (btn) {
-      btn.textContent = theme === 'sombre' ? 'Clair' : 'Sombre';
-      btn.setAttribute('aria-pressed', theme === 'sombre' ? 'true' : 'false');
+  for (const s of scenarios) {
+    const page = await browser.newPage({ viewport: { width: s.w, height: s.h } });
+    await page.goto(base, { waitUntil: 'networkidle' });
+    await page.evaluate((theme) => {
+      document.documentElement.setAttribute('data-theme', theme);
+      const btn = document.getElementById('btn-theme');
+      if (btn) {
+        btn.textContent = theme === 'sombre' ? 'Clair' : 'Sombre';
+        btn.setAttribute('aria-pressed', theme === 'sombre' ? 'true' : 'false');
+      }
+    }, s.theme);
+    // Carte puis case vide « fin de journée » (règle réglable), même aperçu que le glisser.
+    // À 600 px ou moins la consultation bloque le dépôt : la capture montre la grille seule.
+    if (s.w > 600) {
+      await page.click('.seance[data-id="s1"] .seance-choix');
+      await page.waitForSelector('.case-impossible', { timeout: 3000 });
+      await page.click('.case[data-jour="mer"][data-creneau="c16"]');
+      await page.waitForSelector('#panneau-propositions:not([hidden])', { timeout: 2000 });
     }
-  }, s.theme);
-  // Carte puis case vide « fin de journée » (règle réglable), même aperçu que le glisser.
-  // À 390 px la consultation bloque le dépôt : la capture montre la grille seule.
-  if (s.w > 390) {
-    await page.click('.seance[data-id="s1"] .seance-choix');
-    await page.waitForSelector('.case-impossible', { timeout: 3000 });
-    await page.click('.case[data-jour="mer"][data-creneau="c16"]');
-    await page.waitForSelector('#panneau-propositions:not([hidden])', { timeout: 2000 });
+    await page.screenshot({ path: join(out, `${s.nom}.png`), fullPage: true });
+    await page.close();
+    console.log('écrit', `${s.nom}.png`);
   }
-  await page.screenshot({ path: join(out, `${s.nom}.png`), fullPage: true });
-  await page.close();
-  console.log('écrit', `${s.nom}.png`);
+  console.log('captures dans', out);
+} finally {
+  if (browser) await browser.close();
+  server.close();
 }
-
-await browser.close();
-server.close();
-console.log('captures dans', out);

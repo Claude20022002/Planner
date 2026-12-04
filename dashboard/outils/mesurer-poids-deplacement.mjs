@@ -20,6 +20,7 @@ const assets = [
   'js/deplacement/forcage.js',
   'js/deplacement/brouillon.js',
   'js/deplacement/consultation.js',
+  'js/deplacement/geste.js',
   'js/deplacement/chrome.js',
 ];
 

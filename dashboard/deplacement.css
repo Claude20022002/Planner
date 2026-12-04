@@ -17,7 +17,8 @@
 }
 .mention-admin { margin: 0; font-size: var(--texte-petit); color: var(--texte-second); }
 .note-consultation { margin: 0; font-size: var(--texte-petit); font-weight: 700; }
-@media (max-width: 390px) {
+#btn-theme { min-height: 44px; min-width: 44px; }
+@media (max-width: 600px) {
   #btn-deplacer, #btn-annuler, #btn-publier, .seance-pin-btn { display: none; }
   .seance { cursor: default; }
 }

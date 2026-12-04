@@ -7,10 +7,11 @@ import {
   evaluerCase,
 } from './js/deplacement/donnees.js';
 import { proposerReparations } from './js/deplacement/reparations.js';
-import { lierForcage } from './js/deplacement/forcage.js';
+import { lierForcage, prochainFocus } from './js/deplacement/forcage.js';
 import { basculerEpingle, compterEpingles, libelleEpingles } from './js/deplacement/epingles.js';
-import { estAnnulationClavier, phrasePublication } from './js/deplacement/brouillon.js';
-import { estConsultationSeule } from './js/deplacement/consultation.js';
+import { estAnnulationClavier, phrasePublication, appliquerAvecHistorique } from './js/deplacement/brouillon.js';
+import { estConsultationSeule, phraseAide, phraseAuRepos } from './js/deplacement/consultation.js';
+import { depotAutorise, forcageOffert } from './js/deplacement/geste.js';
 import { lierChrome } from './js/deplacement/chrome.js';
 import {
   rendreGrille,
@@ -50,8 +51,7 @@ function pousserHistorique() {
 }
 
 function afficherRegle(texte) {
-  elRegle().textContent = texte
-    || 'Survolez une case pendant le glissement pour lire la règle.';
+  elRegle().textContent = texte || phraseAuRepos(consultation());
 }
 
 function focusSeance(id) {
@@ -77,9 +77,8 @@ function cbs() {
       rafraichir();
     },
     onDragStart: (id) => {
-      if (consultation()) return;
       const s = etat.seances.find((x) => x.id === id);
-      if (!s || s.epinglee) return;
+      if (!depotAutorise(window.innerWidth, s)) return;
       etat.selectionId = id;
       etat.enGlisse = id;
       document.getElementById('btn-deplacer').disabled = false;
@@ -97,9 +96,8 @@ function cbs() {
     },
     onDrop: (jour, creneau) => deposer(jour, creneau),
     onCase: (jour, creneau) => {
-      if (consultation() || etat.enGlisse) return;
-      const s = seanceSel();
-      if (!s || s.epinglee) return;
+      if (etat.enGlisse) return;
+      if (!depotAutorise(window.innerWidth, seanceSel())) return;
       deposer(jour, creneau);
     },
   };
@@ -117,7 +115,12 @@ function rafraichir() {
   document.getElementById('btn-annuler').disabled = consultation() || etat.historique.length === 0;
   document.getElementById('btn-publier').disabled = consultation();
   document.body.dataset.consultation = consultation() ? 'telephone' : 'modification';
-  document.getElementById('note-consultation').hidden = !consultation();
+  const seule = consultation();
+  document.getElementById('note-consultation').hidden = !seule;
+  document.getElementById('aide-modification').hidden = seule;
+  document.getElementById('aide-consultation').hidden = !seule;
+  document.getElementById('aide-modification').textContent = phraseAide(false);
+  document.getElementById('aide-consultation').textContent = phraseAide(true);
   document.getElementById('compteur-epingles').textContent =
     libelleEpingles(compterEpingles(etat.seances));
 
@@ -148,10 +151,9 @@ function rafraichir() {
 }
 
 function deposer(jour, creneau) {
-  if (consultation()) return;
   const id = etat.enGlisse || etat.selectionId;
   const s = etat.seances.find((x) => x.id === id);
-  if (!s || s.epinglee) return;
+  if (!depotAutorise(window.innerWidth, s)) return;
   const evaluation = evaluerCase(s, jour, creneau, etat.seances);
   etat.enGlisse = null;
   effacerPeinture(elGrille());
@@ -169,7 +171,7 @@ function deposer(jour, creneau) {
   etat.panneau = {
     regle: evaluation.regle,
     propositions: proposerReparations(s, jour, creneau, evaluation, etat.seances),
-    peutForcer: evaluation.famille === 'reglable',
+    peutForcer: forcageOffert(evaluation),
     onForcer: () => forcage.ouvrir(s, jour, creneau, evaluation),
   };
   rafraichir();
@@ -177,14 +179,9 @@ function deposer(jour, creneau) {
 
 function appliquerProposition(p) {
   if (!p.applicable || !p.mouvements?.length) return;
-  pousserHistorique();
-  for (const m of p.mouvements) {
-    const s = etat.seances.find((x) => x.id === m.id);
-    if (s && !s.epinglee) {
-      s.jour = m.jour;
-      s.creneau = m.creneau;
-    }
-  }
+  const suivi = appliquerAvecHistorique(etat.seances, etat.historique, p.mouvements);
+  etat.seances = suivi.seances;
+  etat.historique = suivi.historique;
   etat.panneau = null;
   afficherRegle(`Proposition appliquée · ${p.titre} (${p.gain}, ${p.cout}).`);
   rafraichir();
@@ -210,17 +207,10 @@ function focusablesDialogue() {
 
 function piegerTab(e) {
   if (!etat.dialogueOuvert || e.key !== 'Tab') return;
-  const liste = focusablesDialogue();
-  if (!liste.length) return;
-  const premier = liste[0];
-  const dernier = liste[liste.length - 1];
-  if (e.shiftKey && document.activeElement === premier) {
-    e.preventDefault();
-    dernier.focus();
-  } else if (!e.shiftKey && document.activeElement === dernier) {
-    e.preventDefault();
-    premier.focus();
-  }
+  const cible = prochainFocus(focusablesDialogue(), document.activeElement, e.shiftKey);
+  if (!cible) return;
+  e.preventDefault();
+  cible.focus();
 }
 
 function ouvrirDeplacerVers() {
