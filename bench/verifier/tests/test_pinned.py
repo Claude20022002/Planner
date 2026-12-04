@@ -196,3 +196,52 @@ def test_en_meme_temps_epinglee_seule_et_vis_a_vis_libre_non_place():
     assert rapport["hard"]["d_ensemble"] == 1
     assert rapport["inherited_violations"] == {"d_ensemble": 1}
     assert rapport["partial"] and rapport["n_unplaced"] == 1 and not rapport["feasible"]
+
+
+def contre_exemple_q39():
+    """R10b § 4 : a et c épinglées à deux heures, b libre seule en face."""
+    probleme, _ = example()
+    probleme["lecons"] += [lesson("c"), lesson("d")]
+    for lecon in probleme["lecons"][1::2]:
+        lecon.update(enseignants=[2], groupes=[2], groupesDirects=[2], feuilles=[2])
+    probleme["ressources"] += [dict(nature="ENSEIGNANT", id=2), dict(nature="GROUPE", id=2)]
+    epingler(probleme["lecons"][0], 1, 1)
+    epingler(probleme["lecons"][2], 4, 1)
+    probleme["contraintesDeclarees"] = [paquet("EN_MEME_TEMPS", ["a", "c"], ["b", "d"])]
+    return probleme
+
+
+@pytest.mark.parametrize("b,d,faisable,heritees,total", [
+    ((1, 2), (None, None), False, 1, 1),   # b sert l'heure de a ; d non placée : c01
+    ((1, 2), (4, 2), True, 0, 0),          # b et d servent chacune une heure
+    ((None, None), (None, None), False, 2, 2),
+    ((2, 2), (None, None), False, 0, 3),   # b placée hors d'une heure épinglée : nouvelle
+])
+def test_en_meme_temps_q39_libre_a_une_heure_epinglee(b, d, faisable, heritees, total):
+    probleme = contre_exemple_q39()
+    valeurs = [assignment("a", 1, 1), assignment("b", *b), assignment("c", 4, 1), assignment("d", *d)]
+    rapport = verify(*documents(probleme, valeurs))
+    assert rapport["hard"]["d_ensemble"] == total
+    assert rapport["inherited_violations"].get("d_ensemble", 0) == heritees
+    assert rapport["feasible"] is faisable
+
+
+def test_en_meme_temps_q39_sans_d_le_contre_exemple_est_faisable():
+    probleme = contre_exemple_q39()
+    del probleme["lecons"][3]
+    probleme["contraintesDeclarees"][0]["paquets"][0]["b"] = ["b"]
+    valeurs = [assignment("a", 1, 1), assignment("b", 1, 2), assignment("c", 4, 1)]
+    rapport = verify(*documents(probleme, valeurs))
+    assert rapport["inherited_violations"] == {"d_ensemble": 1}
+    assert rapport["feasible"] and rapport["hard"]["d_ensemble"] == 1
+
+
+def test_en_meme_temps_q39_deux_libres_a_la_meme_heure_rendent_l_occurrence_nouvelle():
+    probleme = contre_exemple_q39()
+    probleme["lecons"][3].update(enseignants=[3], groupes=[3], groupesDirects=[3], feuilles=[3])
+    probleme["ressources"] += [dict(nature="ENSEIGNANT", id=3), dict(nature="GROUPE", id=3)]
+    probleme["salles"].append(room(3))
+    valeurs = [assignment("a", 1, 1), assignment("b", 1, 2), assignment("c", 4, 1), assignment("d", 1, 3)]
+    rapport = verify(*documents(probleme, valeurs))
+    assert rapport["inherited_violations"].get("d_ensemble", 0) == 0
+    assert rapport["hard"]["d_ensemble"] == 1 and not rapport["feasible"]

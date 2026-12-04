@@ -24,7 +24,7 @@ from . import test_pinned as cas
                  cas.test_partiel_sans_faute_nouvelle_reste_unknown, id="partiel-faisable"),
     pytest.param(declared, declared, "paquets_entiers", "if places and places != libres:", "if False:",
                  cas.test_en_meme_temps_refuse_un_paquet_a_moitie_place_meme_sans_compteur_d_ensemble, id="paquet-a-moitie"),
-    pytest.param(declared, declared, "en_meme_temps", "p.id in report.pinned and opposes_epingles", "p.id in report.pinned",
+    pytest.param(declared, declared, "en_meme_temps", "p.id in report.pinned and libres_servent", "p.id in report.pinned",
                  cas.test_en_meme_temps_tient_compte_de_tous_les_vis_a_vis_places, id="seule-lecon-fautive"),
 ])
 def test_mutant_tue(monkeypatch, source, cible, nom, avant, apres, temoin):

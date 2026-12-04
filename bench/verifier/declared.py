@@ -67,10 +67,13 @@ def d_repartition(facts, constraint, report):
 def en_meme_temps(constraint, left, right, report):
     for side, opposite in ((left, right), (right, left)):
         starts = {(p.day, p.start) for p in opposite}
-        opposes_epingles = all(p.id in report.pinned for p in opposite)
+        # Q39 : chaque libre placée en face sert une heure épinglée de ce côté, une libre par heure.
+        heures_epinglees = {(p.day, p.start) for p in side if p.id in report.pinned}
+        libres = [(q.day, q.start) for q in opposite if q.id not in report.pinned]
+        libres_servent = len(set(libres)) == len(libres) and set(libres) <= heures_epinglees
         for p in side:
             if (p.day, p.start) not in starts:
-                inherited = p.id in report.pinned and opposes_epingles
+                inherited = p.id in report.pinned and libres_servent
                 hit(report, constraint, 1, [p], inherited=int(inherited))
 
 
