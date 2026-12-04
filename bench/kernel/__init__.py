@@ -54,6 +54,7 @@ def lire_resultat(texte, index):
     if formatage != "RESULT":
         raise ValueError(f"Résultat Java illisible : {entete}.")
     placements, trace, brut, surplus, acceptations = [], [], None, 0, None
+    partiel = False
     for ligne in lignes:
         code, *champs = ligne.split()
         if code == "TRACE":
@@ -65,19 +66,27 @@ def lire_resultat(texte, index):
             else:
                 volume = 0
             *brut, _, surplus = compteurs
+        elif code == "PARTIEL":
+            partiel = True
+        elif code == "HERITEES":
+            continue
         elif code == "ACCEPTES":
             acceptations = tuple(map(int, champs))
         else:
             placements.append(tuple(map(int, (code, *champs))))
     resultat = dict(t_search=float(temps), t_build=float(preparation), nodes_or_iterations=int(evaluations),
-                    trajectory=trace, solver_version="kernel-cx10", status_claimed="unknown" if brut is None else "feasible")
+                    trajectory=trace, solver_version="kernel-cx10", status_claimed="unknown" if brut is None or partiel else "feasible")
     if acceptations is not None:
         resultat["acceptations"], resultat["coups_recuit"] = acceptations
     if brut is None:
         resultat["error"] = f"Construction incomplète. Leçons restant à placer au meilleur essai : {restantes}."
     if brut is not None:
-        resultat.update(assignments=index.affectations(placements), t_first=trace[0][0], t_best=trace[-1][0],
-                        native_objective=int(cout), overcapacity_cost=surplus, missing_hours=volume)
+        resultat.update(assignments=index.affectations(placements), native_objective=int(cout),
+                        overcapacity_cost=surplus, missing_hours=volume)
+        if trace:
+            resultat.update(t_first=trace[0][0], t_best=trace[-1][0])
+    if partiel:
+        resultat["error"] = f"Construction incomplète. Leçons restant à placer au meilleur essai : {restantes}."
     return resultat, brut, int(coups)
 
 

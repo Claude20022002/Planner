@@ -117,13 +117,14 @@ public final class Noyau {
             System.out.printf(Locale.ROOT, "TRACE %.9f %d%n", p.temps(), p.cout());
         }
         if (c == null) return;
+        if (execution.partiel) System.out.println("PARTIEL");
         Etat etat = new Etat(execution.etat.d);
         for (int l = 0; l < c.length; l++) {
-            etat.poser(l, c[l], s[l]);
+            if (c[l] >= 0) etat.poser(l, c[l], s[l]);
             System.out.printf(Locale.ROOT, "%d %d %d%n", l, c[l], s[l]);
         }
         new Controle(etat.d).verifier(etat, execution.coups);
-        if (etat.dur() != 0 || etat.moyen() != execution.moyen || etat.cout() != execution.cout) {
+        if (etat.dur() != 0 || !execution.partiel && etat.moyen() != execution.moyen || etat.cout() != execution.cout) {
             throw new IllegalStateException("Le meilleur témoin ne correspond pas au score conservé.");
         }
         afficherScore(etat);

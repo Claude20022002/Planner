@@ -10,6 +10,7 @@ final class Construction {
     private final Etat etat;
     private final Donnees d;
     private final Conflits index;
+    private final MeilleurPartiel partiels;
     private final SplittableRandom hasard;
     private final BitSet manquantes;
     private final int[] ordre, rang, incidents, candidats, cAnciens, sAnciennes;
@@ -24,6 +25,7 @@ final class Construction {
         d = etat.d;
         hasard = execution.hasard;
         index = new Conflits(etat);
+        partiels = new MeilleurPartiel(d);
         int n = d.lecons.length;
         manquantes = new BitSet(n);
         manquantes.set(0, n);
@@ -31,7 +33,10 @@ final class Construction {
         ordre = IntStream.range(0, n).boxed().sorted(Comparator
                 .comparingLong((Integer a) -> d.lecons[a].tailleDomaine())
                 .thenComparingInt(a -> -d.degre[a])).mapToInt(Integer::intValue).toArray();
-        for (int i = 0; i < n; i++) rang[ordre[i]] = i;
+        for (int i = 0; i < n; i++) {
+            rang[ordre[i]] = i;
+            if (d.lecons[ordre[i]].tailleDomaine() == 0) manquantes.clear(i);
+        }
         incidents = new int[n];
         actualises = new long[n];
         candidats = new int[n];
@@ -46,21 +51,25 @@ final class Construction {
             Donnees.Lecon lecon = d.lecons[l];
             if (lecon.fixe) poser(l, lecon.fixeC, lecon.fixeS);
         }
-        if (Arrays.stream(d.lecons).anyMatch(l -> l.tailleDomaine() == 0) || etat.durConstruction() != 0) return false;
-        execution.restantes = manquantes.cardinality();
+        if (etat.durConstruction() != 0) throw new IllegalStateException("Les seules épinglées ont des fautes nouvelles.");
+        if (partiels.aDesPaquets()) partiels.conserver(etat);
         if (chargerDepartValide()) {
             execution.restantes = 0;
             return true;
         }
         for (int l : ordre) {
-            if (manquantes.get(rang[l])) essayerDepart(l);
+            if (manquantes.get(rang[l]) && essayerDepart(l) && partiels.aDesPaquets()) partiels.conserver(etat);
         }
         int meilleur = manquantes.cardinality();
         execution.restantes = meilleur;
         long progres = execution.coups;
         while (!manquantes.isEmpty() && execution.continuer()) {
             int lecon = choisir();
-            if (!placerDirect(lecon)) expulser(lecon);
+            if (!placerDirect(lecon)) {
+                partiels.conserver(etat);
+                expulser(lecon);
+            }
+            if (partiels.aDesPaquets()) partiels.conserver(etat);
             execution.avancer();
             int reste = manquantes.cardinality();
             execution.restantes = Math.min(execution.restantes, reste);
@@ -69,12 +78,16 @@ final class Construction {
                 progres = execution.coups;
             }
             if (execution.coups - progres > Math.max(250, 6L * ordre.length)) {
+                partiels.conserver(etat);
                 redemarrer();
                 meilleur = manquantes.cardinality();
                 progres = execution.coups;
             }
         }
-        return manquantes.isEmpty() && etat.dur() == 0;
+        if (etat.score[Score.ABSENTE] == 0 && etat.dur() == 0) return true;
+        partiels.conserver(etat);
+        execution.rendrePartiel(partiels);
+        return false;
     }
 
     private boolean chargerDepartValide() {
@@ -96,10 +109,9 @@ final class Construction {
                 && lecon.horaireValide(d.grille.creneaux[lecon.departC]) && lecon.voeux[0][lecon.departC] == 0;
     }
 
-    private void essayerDepart(int l) {
+    private boolean essayerDepart(int l) {
         Donnees.Lecon lecon = d.lecons[l];
-        if (!departAdmissible(lecon)) return;
-        poserSiDurNul(l, lecon.departC, lecon.departS);
+        return departAdmissible(lecon) && poserSiDurNul(l, lecon.departC, lecon.departS);
     }
 
     private int choisir() {

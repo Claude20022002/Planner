@@ -14,6 +14,7 @@ final class Execution {
     private final long intervalle, maximum, echeance, depart;
     long coups, evaluations, coupsRecuit, acceptations, moyen = Long.MAX_VALUE, cout = Long.MAX_VALUE;
     int restantes;
+    boolean partiel;
     int[] meilleursC, meilleuresS;
 
     Execution(Etat etat, long graine, long maximum, long intervalle, double secondes, long lancement, boolean statistiques) {
@@ -57,6 +58,16 @@ final class Execution {
         meilleursC = etat.creneau.clone();
         meilleuresS = etat.salle.clone();
         trajectoire.add(new Point(temps(), cout));
+    }
+
+    void rendrePartiel(MeilleurPartiel partiels) {
+        if (partiels.creneaux == null) throw new IllegalStateException("Aucun partiel valide.");
+        partiel = true;
+        meilleursC = partiels.creneaux;
+        meilleuresS = partiels.salles;
+        cout = partiels.cout;
+        restantes = 0;
+        for (int c : meilleursC) if (c < 0) restantes++;
     }
 
     double temps() {
