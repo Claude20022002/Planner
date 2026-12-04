@@ -57,6 +57,15 @@ Reprise de la fiche du 3 déc. (`2026-12-03-etude-mot-14-recherche.md`), « Rest
 | aSc, aide sur l'IA (R12 § 1) | ce commit | Aucune page d'aide atteinte (certificat expiré, page d'erreur) ; politique de confidentialité et prix lus [49] : rien sur l'IA. Aperçu, annulation, contrôle, fournisseur, données : non trouvés ; rien conclu du silence |
 | Message au coordinateur (chef : « écris-lui ») | — | 1 h 45, `SendMessage` à `mot-14-tableau-d0`, seule session voisine : c'était **la session précédente de Claude n° 2**, pas le coordinateur (sa réponse ; elle cesse d'écrire sur la branche). Session du coordinateur injoignable d'ici : message déposé par écrit à 10 h 22, `boites/claude-2/sortie/2026-12-04-1022-q39-q40-et-demande-de-taches.md`, hors dépôt. Contenu : Q39 et Q40 à aligner (contrat § 3.8 et l. 89, `declared.py:67-74`, `hard.py:119`, `Etat.java:166`, tests et mutants) ; demande de tâches, avec trois propositions (relire CX-21b, CX-22 ou E1 ; spécifier les épreuves de Q39, Q40, Q33 ; autre relecture). Réponse attendue |
 
+## Reprise 6 du 4 déc. (chef : « relire CX-22 et CX-22b, R13 sur les seuils, puis l'étude des campus »)
+
+| Étape | Commit | Livraison |
+|---|---|---|
+| Boîte | — | Messages du coordinateur de 10 h 39 (T1 à T3 ; Q39 appliquée au vérificateur, `64851f0c`) et de 11 h 32 (Q40 confirmée, `891925b6` ; T1 élargie à CX-22b ; T2 retirée ; T4 nouvelle). Mon premier message de 1 h 45 était parti vers la session précédente de recherche ; redéposé à 10 h 22 dans `boites/claude-2/sortie/` |
+| T1 : CX-22 et CX-22b | `c26a30a3` | `relecture-CX-22.md` (à `8fc73067`) : aucun écart de justesse. Q39 dans le noyau égale au vérificateur ; mutant de Q33 équivalent (démontré, sous l'invariant de normalisation ; le mutant « une seule passe » est déjà tué) ; D4, D3 conformes, mais $C$ des partiels sans oracle (proposition `objective_placed`) ; arrêt conforme, deux réserves de débit (`Files.exists` à chaque coup, partiel recalculé à chaque pas) ; Q40 dans le noyau conforme. Rapport : `sortie/2026-12-04-1144-t1-relecture-cx22.md` |
+| T3 : R13, seuils | `ce2740e7` | `R13-seuils-compromis.md` : gabarit de la marge, lemme de monotonie, règles sans seuil, inventaire (catalogue MP-1 : 48 règles strictes ; deux seuils implicites trouvés : pause de 30 min, volume à moins d'un créneau près), niveaux de réglage, ordre de priorité ; Q41 à Q47 ; sources [50] à [53] (Carleton, CSUSB, Surrey lus ; code du travail marocain à vérifier) |
+| T4 : campus (R8b) | `2a75f0a3` | `R8b-campus-separes.md` : décision lue contre D-20 (Q48) ; seuil en créneaux perdus, zones Z0 à Z3, séparation exacte à l'attribution près en Z2 et Z3 (démontré) ; registre en minutes absolues et budget de charge (h11 non séparable) ; UniTime, EDT, Untis, TimeTabler lus, aSc à vérifier ; Q48 à Q51 ; sources [54] à [58] |
+
 ## Fait
 
 | Étape | Commit | Livraison |
@@ -73,6 +82,8 @@ Aucun calcul lancé (le brief l'interdit). Lectures : code du noyau à `698c7a7f
 
 ## Questions
 
+**Reprise 6** : Q41 à Q51 posées dans R13 et R8b (toutes ouvertes, au chef par le coordinateur). **Ouvertes** : Q32, Q41 à Q51. Prochaine question : **Q52**.
+
 **Reprise 5** : aucune question nouvelle. **Ouverte** : Q32 seule. Prochaine question : **Q41**.
 
 **Reprise 4** : **Q40** posée et décidée par le chef (une séance à distance ne situe personne). **Ouverte** : Q32 seule. Prochaine question : **Q41**.
@@ -85,6 +96,7 @@ Tranchées ce jour : Q23 (lecture), Q34, Q20 (moment), Q35, Q36 par le chef ; Q1
 
 ## État laissé
 
+- **Reprise 6** : T1, T3, T4 faites ; T2 retirée par le coordinateur. En attente : réponses du coordinateur à la relecture de CX-22 (équivalence de Q33, `objective_placed`, mesures de débit) et du chef à Q41 à Q51. Rapports dans `boites/claude-2/sortie/`.
 - **Reprise 5** : rien de nouveau dans la boîte ni dans `decisions.md`. Pour le coordinateur, alignement Q39 : changer `declared.py:67-74` (CX-21), garder les quatre tests, ajouter le contre-exemple de R10b § 4 (faisable, faute de $y$ héritée) ; alignement Q40 : contrat l. 89 et `hard.py:119` écartent `distanciel`. Point 3 de « Reste à faire » fait (`c36df94c` et commit suivant). Message au coordinateur déposé dans `boites/claude-2/sortie/` (10 h 22 ; Q39, Q40, demande de tâches) : traiter sa réponse en premier, comme une consigne de travail.
 - **Reprise 4** : modèle revérifié à `7b8fe23d` (renvois P et D du backend non revérifiés). Pour le coordinateur : aligner le contrat § 3 (h12, $n_1$, $n_9$ : distanciel ignoré), le vérificateur et le noyau (`Etat.java:166`) sur Q40, en plus de Q39 ; mutant : « séance à distance avec salle comptée dans h12 » ; test : le contre-exemple A, M, B (R10 § 2) devient infaisable.
 - **Reprise 3** : contrat § 3.8 et R10b § 4 d'accord ; Q39 décidée par le chef : le coordinateur aligne la table d'héritage du contrat § 3.8 et les épreuves de CX-21 (test : le contre-exemple de R10b § 4 ; mutant : « $z$ avec $x$ refusé ») ; Q32 attend l'avis juridique. Plus rien d'autre en file.
@@ -95,7 +107,7 @@ Tranchées ce jour : Q23 (lecture), Q34, Q20 (moment), Q35, Q36 par le chef ; Q1
 
 ## Reste à faire, dans l'ordre
 
-0. Lire la boîte `boites/claude-2/` : tout message **postérieur au 4 déc., 1 h 15** passe avant le reste (ceux de 0 h 40 et 1 h 15 sont traités). Une objection de relecture se traite comme Q8 et Q38.
+0. Lire la boîte `boites/claude-2/` : tout message **postérieur au 4 déc., 11 h 32** passe avant le reste (ceux de 10 h 39 et 11 h 32 sont traités : T1, T3, T4 faites). Une objection de relecture se traite comme Q8 et Q38.
 1. Reporter l'avis juridique (Q32, Q35 : R11, R11b, R12) dès qu'il arrive ; quand la table d'héritage (Q39) ou h12 (Q40) change dans le contrat, relire R10b § 4 et R10 § 2. Prochaine question : **Q41**.
 2. Si le chef dépose des PDF dans `boites/claude-2/` : De Coster et al. [18] (confronter R11b § 5.2), Gower 1971 [43], JSTOR 3010580, Qu et al. 2009, ITC-2007 piste 1, Kiefer 2017 (refaire R7 § 3 sur texte).
 3. **Fait** : colonnes Timefold et noyau (reprise 4), renvois P et D et aide d'aSc (reprise 5 ; l'aide d'aSc reste à relire si `help.asc.sk` revient en ligne).
@@ -115,13 +127,13 @@ Tu reprends la recherche de MOT-14 (Claude n° 2), branche etude/mot-14-recherch
 dans le dossier ..\travaux-planner\mot-14-recherche.
 Lis AGENTS.md, le brief ..\boites\claude-2\BRIEF-MOT-14-recherche.md, docs/recherche/ETAT.md,
 docs/recherche/QUESTIONS.md et cette fiche (docs/sessions/2026-12-04-etude-mot-14-recherche.md).
-Fait : voir les tableaux « Fait », « Reprise du 4 déc. », « Reprise 2 », « Reprise 3 », « Reprise 4 » et « Reprise 5 »,
-et ETAT.md (R1 à R12 écrits ; modèle revérifié à 7b8fe23d ; Q1 à Q40 tranchées sauf Q32 ; messages du coordinateur de 0 h 40 et 1 h 15
+Fait : voir les tableaux « Fait », « Reprise du 4 déc. », « Reprise 2 », « Reprise 3 » à « Reprise 6 »,
+et ETAT.md (R1 à R12 écrits ; modèle revérifié à 7b8fe23d ; Q1 à Q40 tranchées sauf Q32 ; Q41 à Q51 ouvertes ; messages du coordinateur de 0 h 40 et 1 h 15
 traités ; contrat § 3.8 aligné sur Q37 ; CX-21 relu contre Q39 et Q40).
 Reste : la première ligne de « Reste à faire » (lire d'abord la boîte ..\boites\claude-2\ :
-seuls les messages après le 4 déc., 1 h 15 sont nouveaux ; puis docs/plan/decisions.md de la
+seuls les messages après le 4 déc., 11 h 32 sont nouveaux ; puis docs/plan/decisions.md de la
 branche de coordination et les derniers commits de etude/mot-14-banc-solveur, contrat § 3.8,
-table d'héritage et h12 ; questions à partir de Q41).
+table d'héritage et h12 ; questions à partir de Q52).
 En attente : Q32 (avis juridique), alignement du contrat sur Q39 et Q40 (coordinateur), PDF à déposer par le chef.
 Règles : n'écrire que docs/recherche/, docs/MODELE_MATHEMATIQUE.md et la fiche de session ;
 chaque affirmation sourcée ou étiquetée ; fiches de 100 lignes au plus ; aucun calcul lourd ;
