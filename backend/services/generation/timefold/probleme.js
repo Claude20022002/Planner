@@ -24,12 +24,15 @@ import { lireParametres } from "../../planning/referentiel.js";
 import { avertissementsAvantGeneration } from "./avertissements.js";
 import { tousLesComptages } from "./comptagesFins.js";
 
-/**
- * Construit le problème de la semaine type envoyé au solveur Timefold (phase E).
- * Chaque enseignement de la période donne une ou plusieurs leçons (séances par semaine) dont l'enseignant et les groupes
- * sont connus ; le solveur choisit seulement créneau et salle. Les occupations déjà en place (séances saisies à la main,
- * autres filières) sont envoyées épinglées : le solveur les contourne sans les déplacer.
- */
+/** Tolerance et plafond dur pour Timefold ; tolerance nulle tant que la marge est inactive. */
+export const bornesSalle = (salle, { active = false, margePct = {}, margePlaces = {} } = {}) => {
+    const hard_cap = salle.capacite_max ?? null;
+    if (!active) return { tolerance: null, hard_cap };
+    if (salle.marge_places != null) return { tolerance: { relative_pct: null, places: salle.marge_places }, hard_cap };
+    const duType = margePlaces ?? {};
+    const places = Object.hasOwn(duType, salle.type_salle) ? duType[salle.type_salle] : 0;
+    return { tolerance: { relative_pct: margePct?.[salle.type_salle] ?? 0, places }, hard_cap };
+};
 
 const JOURS = { lundi: 1, mardi: 2, mercredi: 3, jeudi: 4, vendredi: 5, samedi: 6, dimanche: 7 };
 const APRES_MIDI = 12 * 60 + 30;
@@ -58,6 +61,7 @@ const construireCreneaux = (creneaux) =>
     });
 
 /**
+ * Semaine type pour Timefold : leçons à placer, occupations épinglées, salles et leur marge.
  * @param {object} options id_periode, id_filieres (toutes si vide), dureeSecondes
  * @returns {{ probleme, index, exclus, periode }}
  */
@@ -156,7 +160,7 @@ export const construireProbleme = async ({ id_periode, id_filieres = [], dureeSe
         id: s.id_salle,
         nom: s.nom_salle,
         capacite: s.capacite,
-        limite: evaluerCapaciteSalle(s, 0, marge).limite,
+        limite: evaluerCapaciteSalle(s, 0, marge).limite, ...bornesSalle(s, marge),
         type: s.type_salle,
         equipements: s.equipements || [],
         campusId: s.id_campus,
@@ -291,7 +295,7 @@ export const construireProbleme = async ({ id_periode, id_filieres = [], dureeSe
     };
 };
 
-/** Copie envoyée au solveur : sans les listes de noms ni la limite des salles, qu'il ne connaît pas. */
+/** Copie envoyée au solveur : sans les noms, ni la limite Node (il recalcule avec tolerance et hard_cap). */
 export const pourLeSolveur = ({ enseignants, groupes, matieres, ...probleme }) => ({
     ...probleme,
     salles: probleme.salles.map(({ limite, ...salle }) => salle),
