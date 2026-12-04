@@ -60,11 +60,11 @@ Calendrier (contrat v1.3) : instances datées dans le verdict **seulement si** C
 - **Juge extérieur** : ITC-2007 paires, dans la qualité, sans point de plus ; comparé aux meilleurs résultats publiés. Nos règles diffèrent d'ITC-2007 : la comparaison passe par `itc_cost` (`bench/public/cbctt.py`), dont la portée est à écrire avant l'ouverture.
 - **Adaptation** : aucune formule. Piste (*non décidée*) : H7 et la part des familles du catalogue supportées, par contexte. À proposer au chef avant le gel.
 
-## 7. Questions encore ouvertes
+## 7. Questions : réponses du chef (4 décembre) et reste ouvert
 
-1. X de H7 ? **Proposition : 3 points**, borne basse de l'intervalle.
-2. Formule de l'adaptation (10 points) : à vous proposer après R7 et le plan d'intégration.
-3. Le calendrier entre-t-il dans le protocole ? **Proposition : seulement si CX-17 est fusionnée avant le gel.**
-4. Le contexte supérieur privé reste marqué « paramètres supposés » (94 %, CX-07) dans sa note ? **Proposition : oui**, écrit sur la note elle-même.
+1. X de H7 : **3 points**, borne basse de l'intervalle (**décidé**).
+2. Formule de l'adaptation (10 points) : **ouverte**, présentée après la relecture de R10 et le plan d'intégration du noyau ; **le gel attend** (décidé).
+3. Le calendrier entre dans le protocole (**décidé** ; CX-17 est intégrée au banc, `cb030a4d`). Instances datées à ajouter aux contextes avant le gel : **à écrire**.
+4. La note du supérieur privé porte, écrite sur elle-même, « 94 % de paramètres supposés » (CX-07) (**décidé**).
 
 Estimation de durée : à produire par `python -m bench.runner <campagne> --estimate` après les réponses, avant tout lancement ; non calculée ici.
