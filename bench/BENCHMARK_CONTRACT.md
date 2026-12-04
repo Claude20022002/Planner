@@ -209,7 +209,7 @@ Une occurrence de règle dure est **héritée** si toutes les leçons qu'elle me
 | h11 | toutes les leçons de la ressource ce jour-là (avec calendrier : de la semaine retenue ; à égalité de maximum, héritée seulement si toutes les semaines au maximum le sont) |
 | h12 | les deux voisines (avec calendrier : héritée si la paire est épinglée) |
 | `d_plafond`, `d_repartition` | toutes les leçons du paquet qui entrent dans le décompte en faute |
-| `EN_MEME_TEMPS` | les deux leçons du couple en faute |
+| `EN_MEME_TEMPS` | la leçon sans vis-à-vis et **toutes les leçons placées** du côté opposé du paquet (précision du 4 déc., CX-21) : une libre placée de l'autre côté rend l'occurrence nouvelle ; une libre non placée est comptée par c01, elle ne la rend pas nouvelle |
 
 Le partage ne change pas les totaux : nouvelles + héritées = décompte de v1.3, code par code. Une leçon à placer ajoutée à une journée déjà au-dessus du plafond rend l'occurrence h11 **nouvelle**.
 
