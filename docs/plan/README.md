@@ -22,40 +22,44 @@ Chaque fonction porte l'identifiant de son module (`MOT-03`). Aucun numéro ne s
 
 Un module se travaille par **chantier** : le chef l'ouvre, au plus 3 sont ouverts à la fois, et un chantier commencé se termine ([organisation.md](organisation.md), § 3). La branche d'une tâche se nomme par son type, puis son identifiant : `feat/pla-05-creer-ecole`, `fix/edt-…`, `etude/pla-06-…` ([organisation.md](organisation.md), § 4).
 
-| Code | Module | Fichier | Identifiants |
-|---|---|---|---|
-| PLA | Plateforme multi-écoles et isolation | [PLA-plateforme.md](modules/PLA-plateforme.md) | `PLA-01`… |
-| EXP | Déploiement, exploitation, sauvegardes, supervision | [EXP-exploitation.md](modules/EXP-exploitation.md) | `EXP-01`… |
-| MOT | Moteur de planification (solveur, catalogue, profils) | [MOT-moteur.md](modules/MOT-moteur.md) | `MOT-01`… |
-| EDT | Emploi du temps, côté application (séances, publication, examens, salles) | [EDT-emploi-du-temps.md](modules/EDT-emploi-du-temps.md) | `EDT-01`… |
-| ADM | Administration selon les rôles (comptes, droits, configuration, import, années) | [ADM-administration.md](modules/ADM-administration.md) | `ADM-01`… |
-| VSC | Vie scolaire (élèves, familles, absences, notes, bulletins) | [VSC-vie-scolaire.md](modules/VSC-vie-scolaire.md) | `VSC-01`… |
-| COU | Espace de cours (supports, devoirs, sondages, échanges) | [COU-espace-de-cours.md](modules/COU-espace-de-cours.md) | `COU-01`… |
-| BIB | Bibliothèque (StudyLib, fichiers) | [BIB-bibliotheque.md](modules/BIB-bibliotheque.md) | `BIB-01`… |
-| QUI | Quiz (Studio quiz, quiz en direct, questionnaires, évaluation notée, sortie de ClassQuiz) | [QUI-quiz.md](modules/QUI-quiz.md) | `QUI-01`… ; garde ses `QJE-xx` (voir plus bas) |
-| JEU | Jeux pédagogiques (terminal, simulations à défis, atelier des jeux) | [JEU-jeux-pedagogiques.md](modules/JEU-jeux-pedagogiques.md) | `JEU-01`… ; garde ses `QJE-xx` |
-| IAG | IA (fournisseur, interrupteur par école, assistant de l'enseignant, tuteur) | [IAG-ia.md](modules/IAG-ia.md) | `IAG-01`… ; garde ses `QJE-xx` |
-| MOB | Application mobile | [MOB-application.md](modules/MOB-application.md) | `MOB-01`… |
-| UIX | Interface du site (socle neutre, accessibilité, langues, textes) | [UIX-interface.md](modules/UIX-interface.md) | `UIX-01`… |
-| VIT | Site vitrine public et contact | [VIT-site-vitrine.md](modules/VIT-site-vitrine.md) | `VIT-01`… |
-| VEN | Vente, registre des modules, abonnements | [VEN-vente-modules.md](modules/VEN-vente-modules.md) | `VEN-01`… |
-| FIN | Finance de l'école (frais, caisse, reçus, relances, export comptable) | [FIN-finance-ecole.md](modules/FIN-finance-ecole.md) | `FIN-01`… |
-| QUA | Qualité du code, tests et documentation | [QUA-qualite-docs.md](modules/QUA-qualite-docs.md) | `QUA-01`… |
-| MKT | Marketing, par des agents spécialisés (vente gelée : on prépare, on ne publie pas) | [MKT-marketing.md](modules/MKT-marketing.md) | `MKT-01`… |
-| COM | Communication et notifications (service d'envoi commun, plages de silence, compte famille, crédits de messages) | [COM-communication.md](modules/COM-communication.md) | `COM-01`… |
-| ETA | Échanges avec l'État (cadre de connecteurs ; Massar d'abord) | [ETA-echanges-etat.md](modules/ETA-echanges-etat.md) | `ETA-01`… |
-| PAI | Paiements en ligne et rapprochement | [PAI-paiements.md](modules/PAI-paiements.md) | `PAI-01`… |
-| RHP | Personnel, vacataires et paie | [RHP-personnel-paie.md](modules/RHP-personnel-paie.md) | `RHP-01`… |
-| FOR | Formation continue et financeurs | [FOR-formation-continue.md](modules/FOR-formation-continue.md) | `FOR-01`… |
-| DOC | Documents et attestations vérifiables | [DOC-documents-verifiables.md](modules/DOC-documents-verifiables.md) | `DOC-01`… |
-| INS | Admissions et prospects | [INS-admissions.md](modules/INS-admissions.md) | `INS-01`… |
-| PIL | Pilotage (tableaux de bord de la direction) | [PIL-pilotage.md](modules/PIL-pilotage.md) | `PIL-01`… |
-| GRP | Groupes et réseaux d'écoles | [GRP-groupes-reseaux.md](modules/GRP-groupes-reseaux.md) | `GRP-01`… |
-| STA | Stages et alternance | [STA-stages-alternance.md](modules/STA-stages-alternance.md) | `STA-01`… |
-| SER | Services annexes (cantine, transport, internat) | [SER-services-annexes.md](modules/SER-services-annexes.md) | `SER-01`… |
-| STK | Stocks et achats | [STK-stocks-achats.md](modules/STK-stocks-achats.md) | `STK-01`… |
+| Code | Module | Fichier | Identifiants | Dans l'offre (4 déc.) |
+|---|---|---|---|---|
+| PLA | Plateforme multi-écoles et isolation | [PLA-plateforme.md](modules/PLA-plateforme.md) | `PLA-01`… | technique, hors offre |
+| EXP | Déploiement, exploitation, sauvegardes, supervision | [EXP-exploitation.md](modules/EXP-exploitation.md) | `EXP-01`… | technique, hors offre |
+| MOT | Moteur de planification (solveur, catalogue, profils), partie de Planification | [MOT-moteur.md](modules/MOT-moteur.md) | `MOT-01`… ; une fonction nouvelle prend `EDT-` | partie de Planification (EDT) |
+| EDT | **Planification**, module de base (Enseignements, séances, publication, reports, disponibilités, examens ; moteur dans MOT) | [EDT-emploi-du-temps.md](modules/EDT-emploi-du-temps.md) | `EDT-01`… | **vendu, seul** ; module de base |
+| RES | Ressources (sites, campus, salles, équipements, matériel, réservations, tickets ; plus tard les stocks) | [RES-ressources.md](modules/RES-ressources.md) | `RES-01`… ; garde EDT-07 et STK-01 | **vendu, seul** ; inclus avec Planification |
+| SUI | Suivi (appel, présences, visas, heures réalisées, assiduité) | [SUI-suivi.md](modules/SUI-suivi.md) | `SUI-01`… | **vendu, seul**, sur un emploi du temps saisi ou importé |
+| ADM | Administration selon les rôles (comptes, droits, configuration, import, années) | [ADM-administration.md](modules/ADM-administration.md) | `ADM-01`… | socle (Établissement, Personnes) |
+| VSC | Vie scolaire (élèves, familles, absences, notes, bulletins) | [VSC-vie-scolaire.md](modules/VSC-vie-scolaire.md) | `VSC-01`… | **vendu, seul** : Évaluations ; Vie scolaire et familles |
+| COU | Espace de cours (supports, devoirs, sondages, échanges) | [COU-espace-de-cours.md](modules/COU-espace-de-cours.md) | `COU-01`… | gratuit (espace enseignant) |
+| BIB | Bibliothèque (StudyLib, fichiers) | [BIB-bibliotheque.md](modules/BIB-bibliotheque.md) | `BIB-01`… | supports gratuits (quota) ; bibliothèque partagée **vendue** |
+| QUI | Quiz (Studio quiz, quiz en direct, questionnaires, évaluation notée, sortie de ClassQuiz) | [QUI-quiz.md](modules/QUI-quiz.md) | `QUI-01`… ; garde ses `QJE-xx` (voir plus bas) | gratuit (espace enseignant) |
+| JEU | Jeux pédagogiques (terminal, simulations à défis, atelier des jeux) | [JEU-jeux-pedagogiques.md](modules/JEU-jeux-pedagogiques.md) | `JEU-01`… ; garde ses `QJE-xx` | **vendu, seul** |
+| IAG | IA (fournisseur, interrupteur par école, assistant de l'enseignant, tuteur) | [IAG-ia.md](modules/IAG-ia.md) | `IAG-01`… ; garde ses `QJE-xx` | option ; gratuit dans un quota |
+| MOB | Application mobile | [MOB-application.md](modules/MOB-application.md) | `MOB-01`… | canal |
+| UIX | Interface du site (socle neutre, accessibilité, langues, textes) | [UIX-interface.md](modules/UIX-interface.md) | `UIX-01`… | technique, hors offre |
+| VIT | Site vitrine public et contact | [VIT-site-vitrine.md](modules/VIT-site-vitrine.md) | `VIT-01`… | hors produit |
+| VEN | Vente, registre des modules, abonnements | [VEN-vente-modules.md](modules/VEN-vente-modules.md) | `VEN-01`… | registre des modules (VEN-01) |
+| FIN | Finance de l'école (frais, caisse, reçus, relances, export comptable) | [FIN-finance-ecole.md](modules/FIN-finance-ecole.md) | `FIN-01`… | **vendu, seul** (Frais et caisse) |
+| QUA | Qualité du code, tests et documentation | [QUA-qualite-docs.md](modules/QUA-qualite-docs.md) | `QUA-01`… | technique, hors offre |
+| MKT | Marketing, par des agents spécialisés (vente gelée : on prépare, on ne publie pas) | [MKT-marketing.md](modules/MKT-marketing.md) | `MKT-01`… | hors produit |
+| COM | Communication et notifications (service d'envoi commun, plages de silence, compte famille, crédits de messages) | [COM-communication.md](modules/COM-communication.md) | `COM-01`… | socle (annonces et notifications) ; SMS en crédits |
+| ETA | Échanges avec l'État (cadre de connecteurs ; Massar d'abord) | [ETA-echanges-etat.md](modules/ETA-echanges-etat.md) | `ETA-01`… | **vendu**, avec Vie scolaire ou Évaluations |
+| PAI | Paiements en ligne et rapprochement | [PAI-paiements.md](modules/PAI-paiements.md) | `PAI-01`… | **vendu**, avec Frais et caisse |
+| RHP | Personnel, vacataires et paie | [RHP-personnel-paie.md](modules/RHP-personnel-paie.md) | `RHP-01`… | **vendu**, avec Suivi (Vacataires et heures) |
+| FOR | Formation continue et financeurs | [FOR-formation-continue.md](modules/FOR-formation-continue.md) | `FOR-01`… | **vendu, seul** |
+| DOC | Documents et attestations vérifiables | [DOC-documents-verifiables.md](modules/DOC-documents-verifiables.md) | `DOC-01`… | **vendu, seul** |
+| INS | Admissions et prospects | [INS-admissions.md](modules/INS-admissions.md) | `INS-01`… | **vendu, seul** (Inscriptions) |
+| PIL | Pilotage (tableaux de bord de la direction) | [PIL-pilotage.md](modules/PIL-pilotage.md) | `PIL-01`… | **vendu**, avec un autre module |
+| GRP | Groupes et réseaux d'écoles | [GRP-groupes-reseaux.md](modules/GRP-groupes-reseaux.md) | `GRP-01`… | non classé |
+| STA | Stages et alternance | [STA-stages-alternance.md](modules/STA-stages-alternance.md) | `STA-01`… | **vendu, seul** |
+| SER | Services annexes : modules candidats Restauration, Transport, Internat ; Santé (VSC-14) | [SER-services-annexes.md](modules/SER-services-annexes.md) | `SER-01`… | modules candidats, sans calendrier |
+| STK | Stocks et achats : rattaché à Ressources le 4 déc. | [STK-stocks-achats.md](modules/STK-stocks-achats.md) | `STK-01` (dans RES) ; plus aucun numéro STK | rattaché à RES |
 
 Les douze derniers modules (COM à STK) viennent de l'inventaire du 11 novembre ([06-outils-structures-formation.md](../etude-marche/06-outils-structures-formation.md)), ajoutés au plan le 13 novembre.
+
+**Découpage du 4 décembre** ([parcours et applications](parcours-et-applications.md), validé par le chef) : EDT devient **Planification**, le module de base ; le moteur (MOT) et les Enseignements lui sont rattachés. **Ressources (RES)** et **Suivi (SUI)** sont des modules nouveaux ; STK est rattaché à RES ; SER porte les modules candidats. Les fonctions gardent leur numéro (EDT-07 et STK-01 sont décrites dans RES) ; une fonction nouvelle prend le code de son module. La colonne « Dans l'offre » suit les § 4 à § 6 du document : *socle* et *gratuit* sont inclus pour tous, *vendu* est un module que l'école choisit dans le registre (VEN-01) ; la vente reste gelée, aucun prix n'est fixé.
 
 **QUI, JEU et IAG remplacent QJE depuis le 27 novembre** (QJE-17, décision du chef du 26 nov. : les quiz et les jeux sont séparés partout ; [conception](../conception/jeux/qje-17-separer-quiz-jeux.md)). Des branches, des missions et des commits citent les fonctions QJE-xx : elles **gardent leur numéro**, et aucun numéro QJE n'est plus attribué. Une fonction nouvelle prend le code de son module. L'ancien fichier [QJE-quiz-jeux-ia.md](modules/QJE-quiz-jeux-ia.md) ne garde qu'un renvoi.
 
