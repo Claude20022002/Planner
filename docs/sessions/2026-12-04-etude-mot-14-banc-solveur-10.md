@@ -1,4 +1,4 @@
-# Session du 2026-12-04 (matin, 9 h 45 à 10 h 05) · MOT-14 · `etude/mot-14-banc-solveur`
+# Session du 2026-12-04 (matin, 9 h 45 à 9 h 55) · MOT-14 · `etude/mot-14-banc-solveur`
 
 | | |
 |---|---|
