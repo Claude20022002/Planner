@@ -58,3 +58,15 @@ Obtiens la décision du chef sur le forçage administratif du plafond capacite_m
 L'étape 4 est réservée à la transmission Timefold, aux comptages et à l'essai de bout en bout.
 Suis le périmètre de la mission, range les messages lus et dépose le rapport en boîte Codex.
 ```
+
+## Recette du coordinateur (4 décembre, 1 h 25)
+
+**Verdict : prête à pousser et à proposer en PR**, sur `5d6d7886`. Bundle intégré en avance rapide, relu fichier par fichier contre le plan amendé.
+
+- Suite complète sur cette tête, MySQL 8.4 jetable : **intégration 756 tests sur 756 (75 fichiers, quatre parts), unitaire 670 sur 670 (54 suites)**, dépendances installées par `npm ci`. En un seul processus, l'intégration dépasse la mémoire de Node vers le soixantième fichier : `--shard=1/4` à `4/4`.
+- Corrections du coordinateur : `cab70cc4` (deux commentaires de rôle effacés, rétablis), `9889ed7a` (test « la marge reste inactive sans activation explicite »), `5d6d7886` (la descente de 0100 levait toujours une erreur et cassait `bibliothequeDeuxEcoles` ; elle refuse maintenant seulement si une marge ou un plafond est saisi).
+- Mutants du coordinateur sur MySQL : 19 tués d'emblée ; « marge active par défaut » survivait, tué par `9889ed7a` ; « réservation au-delà du nominal » survit, car l'assistant refiltre les salles (code non modifié ici).
+- Question 2 close (chef) : forçage **interdit** au-delà de `capacite_max`, à l'étape 5.
+- Non vérifié : intégration continue GitHub ; parcours d'écran (aucun écran touché) ; une vraie base d'école.
+
+Cette section remplace le « reste à rejouer » ci-dessus. Suite : étape 4 (transmission à Timefold, comptages, bout en bout), à part.
