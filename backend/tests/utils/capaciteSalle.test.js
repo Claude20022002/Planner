@@ -1,6 +1,6 @@
 /** Concordance avec le banc Python et décisions propres à la saisie Planner. */
 import { readFileSync } from "node:fs";
-import { evaluerCapaciteSalle } from "../../services/planning/capaciteSalle.js";
+import { evaluerCapaciteSalle, lireMargeSalle } from "../../services/planning/capaciteSalle.js";
 
 const { cas } = JSON.parse(readFileSync(new URL("./donnees/capaciteSalle.json", import.meta.url), "utf8"));
 const type_salle = "Salle de cours";
@@ -20,6 +20,10 @@ test("les 200 cas distincts du banc donnent la même limite et le même excès",
         });
         expect({ salle, effectif, ...resultat }).toEqual({ salle, effectif, ...attendu });
     }
+});
+
+test("sans activation explicite, la marge est inactive et les barèmes ne sont pas lus", async () => {
+    expect(await lireMargeSalle({ date: "2035-01-01" })).toEqual({ active: false });
 });
 
 const salle = { type_salle, capacite: 80 };
