@@ -135,21 +135,21 @@ git -C "..\mot-14-recherche" push origin etude/mot-14-recherche
 
 ```text
 Tu reprends la recherche de MOT-14 (Claude n° 2), branche etude/mot-14-recherche,
-dans le dossier ..	ravaux-planner\mot-14-recherche.
-Lis AGENTS.md, le brief ..oites\claude-2\BRIEF-MOT-14-recherche.md, docs/recherche/ETAT.md,
+dans le dossier ..\travaux-planner\mot-14-recherche.
+Lis AGENTS.md, le brief ..\boites\claude-2\BRIEF-MOT-14-recherche.md, docs/recherche/ETAT.md,
 docs/recherche/QUESTIONS.md et cette fiche (docs/sessions/2026-12-04-etude-mot-14-recherche.md).
 Fait : voir les tableaux « Fait », « Reprise du 4 déc. », « Reprise 2 », « Reprise 3 » à « Reprise 7 »,
 et ETAT.md (R1 à R13, R8b et relecture-CX-22 écrits, réponses du coordinateur reportées ;
 modèle revérifié à 7b8fe23d ; Q1 à Q40 tranchées sauf Q32 ; Q41 à Q51 ouvertes ;
 messages du coordinateur jusqu'à 12 h 35 traités ; T5 confiée à une autre session).
-Reste : la première ligne de « Reste à faire » (lire d'abord la boîte ..oites\claude-2\ :
+Reste : la première ligne de « Reste à faire » (lire d'abord la boîte ..\boites\claude-2\ :
 seuls les messages après le 4 déc., 12 h 35 sont nouveaux ; mon rapport de 13 h sur T5 est dans sortie\ ;
 puis docs/plan/decisions.md de la branche de coordination et les derniers commits de
 etude/mot-14-epinglees (CX-23) et etude/mot-14-banc-solveur ; questions à partir de Q52).
 En attente : réponses du chef à Q41 à Q51 (R13 seuils, R8b campus) ; Q32 (avis juridique) ;
 livraison de CX-23 (objective_placed) ; PDF à déposer par le chef.
 Règles : n'écrire que docs/recherche/, docs/MODELE_MATHEMATIQUE.md, la fiche de session
-et les rapports dans ..oites\claude-2\sortie\ ; une tâche hors de ce périmètre se fait dans
+et les rapports dans ..\boites\claude-2\sortie\ ; une tâche hors de ce périmètre se fait dans
 une autre session ; chaque affirmation sourcée ou étiquetée ; fiches de 100 lignes au plus ;
 aucun calcul lourd ; commits locaux sans ligne de co-auteur ; jamais de git push.
 ```
