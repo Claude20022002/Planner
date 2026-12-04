@@ -18,21 +18,18 @@ import {
 } from "../../../models/index.js";
 import { ErreurMetier } from "../../planning/enseignements.js";
 import { STATUTS_ACTIFS } from "../../planning/affectationRules.js";
-import { evaluerCapaciteSalle, lireMargeSalle } from "../../planning/capaciteSalle.js";
+import { bornesSalle, evaluerCapaciteSalle, lireMargeSalle } from "../../planning/capaciteSalle.js";
 import { groupesLies, ligneesDe } from "../../planning/groupes.js";
 import { lireParametres } from "../../planning/referentiel.js";
 import { avertissementsAvantGeneration } from "./avertissements.js";
 import { tousLesComptages } from "./comptagesFins.js";
 
-/** Tolerance et plafond dur pour Timefold ; tolerance nulle tant que la marge est inactive. */
-export const bornesSalle = (salle, { active = false, margePct = {}, margePlaces = {} } = {}) => {
-    const hard_cap = salle.capacite_max ?? null;
-    if (!active) return { tolerance: null, hard_cap };
-    if (salle.marge_places != null) return { tolerance: { relative_pct: null, places: salle.marge_places }, hard_cap };
-    const duType = margePlaces ?? {};
-    const places = Object.hasOwn(duType, salle.type_salle) ? duType[salle.type_salle] : 0;
-    return { tolerance: { relative_pct: margePct?.[salle.type_salle] ?? 0, places }, hard_cap };
-};
+/**
+ * Construit le problème de la semaine type envoyé au solveur Timefold (phase E).
+ * Chaque enseignement de la période donne une ou plusieurs leçons (séances par semaine) dont l'enseignant et les groupes
+ * sont connus ; le solveur choisit seulement créneau et salle. Les occupations déjà en place (séances saisies à la main,
+ * autres filières) sont envoyées épinglées : le solveur les contourne sans les déplacer.
+ */
 
 const JOURS = { lundi: 1, mardi: 2, mercredi: 3, jeudi: 4, vendredi: 5, samedi: 6, dimanche: 7 };
 const APRES_MIDI = 12 * 60 + 30;
@@ -61,7 +58,6 @@ const construireCreneaux = (creneaux) =>
     });
 
 /**
- * Semaine type pour Timefold : leçons à placer, occupations épinglées, salles et leur marge.
  * @param {object} options id_periode, id_filieres (toutes si vide), dureeSecondes
  * @returns {{ probleme, index, exclus, periode }}
  */

@@ -1,8 +1,8 @@
 /** Transmission de la marge au solveur (MOT-14, étape 4) : mêmes limites que Node et que Timefold. */
 import { readFileSync } from "node:fs";
-import { evaluerCapaciteSalle } from "../../services/planning/capaciteSalle.js";
+import { bornesSalle, evaluerCapaciteSalle } from "../../services/planning/capaciteSalle.js";
 import { comptagesAvantGeneration } from "../../services/generation/timefold/comptages.js";
-import { bornesSalle, pourLeSolveur } from "../../services/generation/timefold/probleme.js";
+import { pourLeSolveur } from "../../services/generation/timefold/probleme.js";
 
 const { cas } = JSON.parse(readFileSync(new URL("./donnees/capaciteSalle.json", import.meta.url), "utf8"));
 const type = "Salle de cours";
