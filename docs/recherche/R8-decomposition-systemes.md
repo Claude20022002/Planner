@@ -76,7 +76,7 @@ D'où la proposition : garder heures et salles **ensemble** dans le noyau (c'est
 | Temps jusqu'à une bonne solution | `t_best`, `trajectory` | seuil « bonne » à fixer (par ex. 5 % du meilleur connu), *hypothèse* |
 | Écart d'optimalité | `bound`, `gap_unified`, `gap_native` | bornes meilleures : R1, R4 |
 | Score métier | `objective`, `medium_penalties`, `soft_penalties` ; par règle dans `summary` | — |
-| Nombre de cours placés | non, sauf via les violations dures (c01) | champ `n_unplaced` (Q12) |
+| Nombre de cours placés | non, sauf via les violations dures (c01) | champ `n_unplaced` (Q12) ; part placée `placed_share`, D4 puis D3 (contrat § 3.8, Q37) |
 | Nombre de violations | `hard_violations` | — |
 | Mémoire | `peak_rss_mb`, `oom` | — |
 | P95 du temps | `t_total` par exécution ; le P95 se calcule sur les exécutions appariées | dans le résumé, **à vérifier** |
@@ -92,4 +92,4 @@ D'où la proposition : garder heures et salles **ensemble** dans le noyau (c'est
 4. S3 en mode « groupes proposés » (Q11). Le mode « groupes donnés » existe déjà.
 5. S1 n'est pas construit (Q10 : une donnée de l'école).
 
-Le passage par plusieurs systèmes est un choix de produit et d'architecture : il remonte au chef (AGENTS.md, « Qui décide »).
+Le passage par plusieurs systèmes est un choix de produit et d'architecture : il remonte au chef (AGENTS.md, « Qui décide »). **Principe validé** (chef, 4 déc., 1 h 10, `decisions.md` `d0448717`) : un système par problème et un synchroniseur, en commençant par le registre d'occupation et la vérification globale (point 2) ; **aucun code avant un plan**.
