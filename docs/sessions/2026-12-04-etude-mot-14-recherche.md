@@ -86,13 +86,13 @@ git -C "..\mot-14-recherche" push origin etude/mot-14-recherche
 
 ```text
 Tu reprends la recherche de MOT-14 (Claude n° 2), branche etude/mot-14-recherche,
-dans le dossier ..	ravaux-planner\mot-14-recherche.
-Lis AGENTS.md, le brief ..oites\claude-2\BRIEF-MOT-14-recherche.md, docs/recherche/ETAT.md,
+dans le dossier ..\travaux-planner\mot-14-recherche.
+Lis AGENTS.md, le brief ..\boites\claude-2\BRIEF-MOT-14-recherche.md, docs/recherche/ETAT.md,
 docs/recherche/QUESTIONS.md et cette fiche (docs/sessions/2026-12-04-etude-mot-14-recherche.md).
 Fait : voir les tableaux « Fait », « Reprise du 4 déc. », « Reprise 2 » et « Reprise 3 », et ETAT.md
 (R1 à R12 écrits ; Q1 à Q39 tranchées sauf Q32 et Q39 ; messages du coordinateur de 0 h 40 et 1 h 15
 traités ; contrat § 3.8 aligné sur Q37).
-Reste : la première ligne de « Reste à faire » (lire d'abord la boîte ..oites\claude-2\ :
+Reste : la première ligne de « Reste à faire » (lire d'abord la boîte ..\boites\claude-2\ :
 seuls les messages après le 4 déc., 1 h 15 sont nouveaux ; puis docs/plan/decisions.md de la
 branche de coordination et les derniers commits de etude/mot-14-banc-solveur, contrat § 3.8,
 table d'héritage ; questions à partir de Q40).
