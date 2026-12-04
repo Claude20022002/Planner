@@ -351,6 +351,19 @@
     "infeasible",
     "unknown"
    ]
+  },
+  "n_unplaced": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 0
+  },
+  "inherited_violations": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "integer"
+   }
   }
  },
  "additionalProperties": false

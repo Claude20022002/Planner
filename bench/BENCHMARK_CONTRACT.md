@@ -1,4 +1,4 @@
-# BENCHMARK_CONTRACT · v1.3
+# BENCHMARK_CONTRACT · v1.4
 
 Source unique de vérité du banc d'essai du solveur (MOT-14). Textes en français, code et identifiants en anglais.
 **Seul l'agent principal (coordinateur) modifie ce fichier et `bench/schemas/`.** Un agent qui a besoin d'un
@@ -193,6 +193,29 @@ Un `joursFermes` hors de 1..W ou 1..6, une semaine en double, un masque vide, un
 
 Relations attendues : (a) toutes les leçons de 1 à W, aucun jour fermé, `cmParRang` faux, sans volume : **mêmes violations dures qu'en v1.2 et `C = W × C(v1.2)`** ; (b) à leçons fixées, retirer une semaine d'un masque n'ajoute jamais de violation dure, si les trajets sont plus courts qu'un créneau (§ 3.2) **et si la ressource n'a pas de chevauchement** (contre-exemple de CX-15 : retirer la séance du milieu de trois qui se chevauchent rend voisines les deux autres) ;
 (c) deux leçons de masques disjoints n'entrent jamais en conflit, quelle que soit la ressource ; (d) un moteur qui ignore `calendrier` doit le refuser, jamais le taire.
+
+### 3.8 Épinglées, fautes héritées et planning partiel (v1.4)
+
+Plan validé par le chef le 4 déc. (`docs/conception/moteur-planification/mot-14-integration-noyau.md`, branche `etude/mot-14-integration-noyau`, question 4). **Sans épinglée fautive et avec une solution complète, tout vaut exactement v1.3.**
+
+Entrée, en plus de v1.3 : `type` accepte `occupation` (traité comme un non-CM partout, s03 compris) ; `typeSalleRequis` absent vaut nul, `equipementsRequis` absent vaut vide. Une épinglée dont la salle n'est pas dans `salles` est placée **sans salle** : la solution rend `room_id` nul, ce n'est pas un c02. Une épinglée dont le créneau est inconnu reste une entrée refusée.
+
+Une occurrence de règle dure est **héritée** si toutes les leçons qu'elle met en cause sont épinglées ; sinon elle est **nouvelle**. Leçons mises en cause :
+
+| Règle | Leçons mises en cause |
+|---|---|
+| h01, h02, h03, `JAMAIS_*` | les deux leçons de la paire |
+| h04 à h10, `d_plage` | la leçon |
+| h11 | toutes les leçons de la ressource ce jour-là (avec calendrier : de la semaine retenue ; à égalité de maximum, héritée seulement si toutes les semaines au maximum le sont) |
+| h12 | les deux voisines (avec calendrier : héritée si la paire est épinglée) |
+| `d_plafond`, `d_repartition` | toutes les leçons du paquet qui entrent dans le décompte en faute |
+| `EN_MEME_TEMPS` | les deux leçons du couple en faute |
+
+Le partage ne change pas les totaux : nouvelles + héritées = décompte de v1.3, code par code. Une leçon à placer ajoutée à une journée déjà au-dessus du plafond rend l'occurrence h11 **nouvelle**.
+
+**Faisable** : aucun c01, aucun c02, aucune faute dure **nouvelle**. `hard_violations` garde les totaux ; `inherited_violations` (facultatif) donne la part héritée par code. Les niveaux moyen et souple, et `C`, sont inchangés.
+
+**Partiel** : c01 ≥ 1, c02 nul, aucune faute dure nouvelle sur les leçons placées, toutes les épinglées placées, chaque paquet `EN_MEME_TEMPS` dur placé en entier ou pas du tout (épinglées mises à part). Statut `unknown`, jamais `feasible` ; `n_unplaced` (facultatif) = nombre de c01. Deux partiels se comparent d'abord par `n_unplaced`, jamais par `C` seul.
 
 ## 4. Gap, formule unique
 
