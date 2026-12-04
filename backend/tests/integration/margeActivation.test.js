@@ -1,7 +1,7 @@
-/** Activation de la marge, plafond non forçable, réservation et examen (MOT-14, étape 5). */
+/** Activation de la marge, plafond non forçable, réservation, examen et report (MOT-14, étape 5). */
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
-import { Enseignant, Groupe } from "../../models/index.js";
+import { Affectation, DemandeReport, Enseignant, Groupe } from "../../models/index.js";
 import { lireMargeSalle } from "../../services/planning/capaciteSalle.js";
 import { enregistrerSeance } from "../../services/planning/seances.js";
 import { validerAffectation } from "../../services/planning/affectationRules.js";
@@ -133,4 +133,32 @@ test("un examen au-delà du plafond est refusé même forcé", async () => {
     });
     expect(reponse.status).toBe(409);
     expect(reponse.body.violations.find((v) => v.forceable === false)?.code).toBe("capacite");
+});
+
+test("un report forcé au-delà du plafond est refusé et la séance ne bouge pas", async () => {
+    await ref.salle.update({ capacite: 40, capacite_max: null, marge_places: null });
+    await Groupe.update({ effectif: 25 }, { where: { id_groupe: ref.groupe.id_groupe } });
+    const seance = await Affectation.findByPk(ref.affectation.id_affectation);
+    const lieu = { date_seance: seance.date_seance, id_creneau: seance.id_creneau, id_salle: seance.id_salle };
+    const enseignant = await loginAs(prof);
+    const creee = await enseignant.send("post", "/api/demandes-report", {
+        id_affectation: seance.id_affectation,
+        motif: "Colloque",
+        nouvelle_date: "2027-01-11",
+    });
+    expect(creee.status).toBe(201);
+
+    await ref.salle.update({ capacite_max: 10 });
+    const reponse = await client.send("patch", `/api/demandes-report/${creee.body.id_demande}/traiter`, {
+        action: "approuver",
+        date: "2027-01-11",
+        id_creneau: ref.creneau.id_creneau,
+        id_salle: ref.salle.id_salle,
+        forcer: true,
+        justification: "On serre les places",
+    });
+    expect(reponse.status).toBe(409);
+    expect(reponse.body.violations.find((v) => v.code === "capacite")).toMatchObject({ forceable: false });
+    expect(await Affectation.findByPk(seance.id_affectation)).toMatchObject(lieu);
+    expect((await DemandeReport.findByPk(creee.body.id_demande)).statut_demande).toBe("en_attente");
 });
