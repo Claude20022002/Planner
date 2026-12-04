@@ -1,4 +1,6 @@
 // Partage le budget, les compteurs de recherche et les instantanés des améliorations.
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.SplittableRandom;
@@ -11,13 +13,20 @@ final class Execution {
     final List<Point> trajectoire = new ArrayList<>();
     final boolean statistiques;
     private final Controle controle;
-    private final long intervalle, maximum, echeance, depart;
+    private final long intervalle, maximum, echeance, depart, delaiSansProgres;
+    private final Path fichierArret;
+    private long dernierProgres;
     long coups, evaluations, coupsRecuit, acceptations, moyen = Long.MAX_VALUE, cout = Long.MAX_VALUE;
     int restantes;
     boolean partiel;
     int[] meilleursC, meilleuresS;
 
     Execution(Etat etat, long graine, long maximum, long intervalle, double secondes, long lancement, boolean statistiques) {
+        this(etat, graine, maximum, intervalle, secondes, lancement, statistiques, null, Double.POSITIVE_INFINITY);
+    }
+
+    Execution(Etat etat, long graine, long maximum, long intervalle, double secondes, long lancement,
+              boolean statistiques, Path fichierArret, double secondesSansProgres) {
         this.etat = etat;
         this.statistiques = statistiques;
         hasard = new SplittableRandom(graine);
@@ -25,11 +34,33 @@ final class Execution {
         this.maximum = maximum;
         this.intervalle = intervalle;
         depart = System.nanoTime();
+        dernierProgres = depart;
+        this.fichierArret = fichierArret;
+        delaiSansProgres = (long)(secondesSansProgres * 1e9);
         echeance = Double.isFinite(secondes) ? lancement + (long)(secondes * 1e9) : Long.MAX_VALUE;
     }
 
     boolean continuer() {
-        return coups < maximum && System.nanoTime() < echeance;
+        if (coups >= maximum) return false;
+        long maintenant = System.nanoTime();
+        return maintenant < echeance && !arretDemande(maintenant);
+    }
+
+    boolean suitProgres() {
+        return delaiSansProgres != Long.MAX_VALUE;
+    }
+
+    void noterProgres() {
+        if (suitProgres()) dernierProgres = System.nanoTime();
+    }
+
+    boolean arretDemande() {
+        return (fichierArret != null || suitProgres()) && arretDemande(System.nanoTime());
+    }
+
+    private boolean arretDemande(long maintenant) {
+        return suitProgres() && maintenant - dernierProgres >= delaiSansProgres
+                || fichierArret != null && Files.exists(fichierArret);
     }
 
     boolean dernieresSecondes(int secondes) {
@@ -49,6 +80,7 @@ final class Execution {
         meilleursC = etat.creneau.clone();
         meilleuresS = etat.salle.clone();
         trajectoire.add(new Point(temps(), cout));
+        noterProgres();
     }
 
     /** Remplace le meilleur témoin sans condition de coût (passe finale de la marge). */

@@ -52,13 +52,15 @@ final class Construction {
             if (lecon.fixe) poser(l, lecon.fixeC, lecon.fixeS);
         }
         if (etat.durConstruction() != 0) throw new IllegalStateException("Les seules épinglées ont des fautes nouvelles.");
-        if (partiels.aDesPaquets()) partiels.conserver(etat);
-        if (chargerDepartValide()) {
+        boolean suivreLesPoses = partiels.aDesPaquets() || execution.suitProgres();
+        if (suivreLesPoses) conserverPartiel();
+        if (!execution.arretDemande() && chargerDepartValide()) {
             execution.restantes = 0;
             return true;
         }
         for (int l : ordre) {
-            if (manquantes.get(rang[l]) && essayerDepart(l) && partiels.aDesPaquets()) partiels.conserver(etat);
+            if (execution.arretDemande()) break;
+            if (manquantes.get(rang[l]) && essayerDepart(l) && suivreLesPoses) conserverPartiel();
         }
         int meilleur = manquantes.cardinality();
         execution.restantes = meilleur;
@@ -66,10 +68,10 @@ final class Construction {
         while (!manquantes.isEmpty() && execution.continuer()) {
             int lecon = choisir();
             if (!placerDirect(lecon)) {
-                partiels.conserver(etat);
-                expulser(lecon);
+                conserverPartiel();
+                if (!execution.arretDemande()) expulser(lecon);
             }
-            if (partiels.aDesPaquets()) partiels.conserver(etat);
+            if (suivreLesPoses) conserverPartiel();
             execution.avancer();
             int reste = manquantes.cardinality();
             execution.restantes = Math.min(execution.restantes, reste);
@@ -78,16 +80,20 @@ final class Construction {
                 progres = execution.coups;
             }
             if (execution.coups - progres > Math.max(250, 6L * ordre.length)) {
-                partiels.conserver(etat);
+                conserverPartiel();
                 redemarrer();
                 meilleur = manquantes.cardinality();
                 progres = execution.coups;
             }
         }
         if (etat.score[Score.ABSENTE] == 0 && etat.dur() == 0) return true;
-        partiels.conserver(etat);
+        conserverPartiel();
         execution.rendrePartiel(partiels);
         return false;
+    }
+
+    private void conserverPartiel() {
+        if (partiels.conserver(etat)) execution.noterProgres();
     }
 
     private boolean chargerDepartValide() {
