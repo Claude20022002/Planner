@@ -59,7 +59,7 @@ L'étape 4 est réservée à la transmission Timefold, aux comptages et à l'ess
 Suis le périmètre de la mission, range les messages lus et dépose le rapport en boîte Codex.
 ```
 
-## Recette du coordinateur (4 décembre, 1 h 25)
+## Recette du coordinateur (4 décembre, 1 h 15)
 
 **Verdict : prête à pousser et à proposer en PR**, sur `5d6d7886`. Bundle intégré en avance rapide, relu fichier par fichier contre le plan amendé.
 
