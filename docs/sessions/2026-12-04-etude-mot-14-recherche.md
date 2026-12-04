@@ -36,7 +36,15 @@ Reprise de la fiche du 3 déc. (`2026-12-03-etude-mot-14-recherche.md`), « Rest
 | Contrat § 3.8 contre R10b § 4 | `1fe5ac27` | Rien de contraire ; précisions reportées (D4 par feuille, sans feuille D4 = D3, minutes entières, fractions exactes). Pour CX-21b : D4 peut dépasser D3 (exemple), aucune épreuve ne doit supposer l'inverse. **Correction** de R10b : la formule de la grille uniforme exige aussi l'absence de pause entre un créneau et son suivant (`end` = `finAvecSuivant`) |
 | Héritage `EN_MEME_TEMPS` (Q39) | `1fe5ac27` | Contre-exemple : deux épinglées à deux heures contre une seule libre ; le contrat refuse la libre placée avec l'une (1 faute, nouvelle) et n'accepte que le partiel sans elle (2 fautes héritées). Proposition : héritée si chaque libre placée en face sert une heure épinglée, au plus une par heure |
 | R8 | `1fe5ac27` | Principe validé reporté (§ 6) ; `placed_share` ajouté aux mesures (§ 5) |
-| Décision Q39 | ce commit | Chef : proposition suivie. Reportée dans R10b § 4 et QUESTIONS ; le contre-exemple devient faisable, faute héritée affichée. Contrat § 3.8 (table d'héritage) et épreuves de CX-21 à aligner par le coordinateur |
+| Décision Q39 | `67bff196` | Chef : proposition suivie. Reportée dans R10b § 4 et QUESTIONS ; le contre-exemple devient faisable, faute héritée affichée. Contrat § 3.8 (table d'héritage) et épreuves de CX-21 à aligner par le coordinateur |
+
+## Reprise 4 du 4 déc. (chef : « avançons sur les tâches »)
+
+| Étape | Commit | Livraison |
+|---|---|---|
+| Boîte et décisions | — | Boîte : rien après 1 h 15. `decisions.md` : rien de nouveau pour la recherche (`78494659`, `55d6ba85` : marge). Banc inchangé depuis `7b8fe23d` |
+| Modèle, point 3 de « Reste à faire » | `790d44c5` | Renvois T et K des § 2 à § 4, § 7, § 8 revérifiés ligne à ligne à `7b8fe23d`. Timefold exact sauf les contraintes déclarées (`:49-165`, pas `:165-214`). Noyau : renvois décalés recalés ; h04 à h10 filtres de domaine, comptés pour les épinglées ; c01 hors de `dur()` ; § 7 points 5 et 6 vrais pour les stratégies par défaut seulement (`FILTRE`, `Noyau.java:19`) |
+| Q40 (distanciel et trajets) | `790d44c5`, ce commit | Timefold ne donne aucune salle à une séance à distance non épinglée (`Lecon.java:145`) ; sans inégalité triangulaire, une salle inutile peut rendre h12 satisfaite (contre-exemple de Q38). **Décidé** (chef, outil de questions) : une séance à distance ne situe personne ; h12, $n_1$, $n_9$ l'ignorent. Reporté : modèle § 3 et § 7 point 7 bis, R10 § 2, QUESTIONS |
 
 ## Fait
 
@@ -54,6 +62,8 @@ Aucun calcul lancé (le brief l'interdit). Lectures : code du noyau à `698c7a7f
 
 ## Questions
 
+**Reprise 4** : **Q40** posée et décidée par le chef (une séance à distance ne situe personne). **Ouverte** : Q32 seule. Prochaine question : **Q41**.
+
 **Reprise 3** : Q37 confirmée par le chef, contrat aligné ; **Q39** posée, puis **décidée** par le chef (proposition suivie). **Ouverte** : Q32 seule. Prochaine question : **Q40**.
 
 **Reprise 2** : Q38 (objection de relecture) acceptée et corrigée ; Q33 acceptée en entier par le coordinateur ; Q37 décidée par le chef, que le coordinateur fait confirmer avant de changer le contrat. **Ouverte** : Q32 seule. Prochaine question : **Q39**.
@@ -62,6 +72,7 @@ Tranchées ce jour : Q23 (lecture), Q34, Q20 (moment), Q35, Q36 par le chef ; Q1
 
 ## État laissé
 
+- **Reprise 4** : modèle revérifié à `7b8fe23d` (renvois P et D du backend non revérifiés). Pour le coordinateur : aligner le contrat § 3 (h12, $n_1$, $n_9$ : distanciel ignoré), le vérificateur et le noyau (`Etat.java:166`) sur Q40, en plus de Q39 ; mutant : « séance à distance avec salle comptée dans h12 » ; test : le contre-exemple A, M, B (R10 § 2) devient infaisable.
 - **Reprise 3** : contrat § 3.8 et R10b § 4 d'accord ; Q39 décidée par le chef : le coordinateur aligne la table d'héritage du contrat § 3.8 et les épreuves de CX-21 (test : le contre-exemple de R10b § 4 ; mutant : « $z$ avec $x$ refusé ») ; Q32 attend l'avis juridique. Plus rien d'autre en file.
 - MOT-14 recherche : R1 à R12 écrits ; rien de mesuré par le chercheur. La file ne contient plus que des points en attente : avis juridique (Q32), Q33, PDF à déposer.
 - Pour le coordinateur : Q33 touche l'étape E1 du plan d'intégration (Codex, après la marge) ; Q34 (avertissement des trajets) et R12 sont des propositions décidées, sans fonction inscrite.
@@ -71,9 +82,9 @@ Tranchées ce jour : Q23 (lecture), Q34, Q20 (moment), Q35, Q36 par le chef ; Q1
 ## Reste à faire, dans l'ordre
 
 0. Lire la boîte `boites/claude-2/` : tout message **postérieur au 4 déc., 1 h 15** passe avant le reste (ceux de 0 h 40 et 1 h 15 sont traités). Une objection de relecture se traite comme Q8 et Q38.
-1. Reporter l'avis juridique (Q32, Q35 : R11, R11b, R12) dès qu'il arrive ; quand la table d'héritage du contrat change (Q39), la relire contre R10b § 4. Prochaine question : **Q40**.
+1. Reporter l'avis juridique (Q32, Q35 : R11, R11b, R12) dès qu'il arrive ; quand la table d'héritage (Q39) ou h12 (Q40) change dans le contrat, relire R10b § 4 et R10 § 2. Prochaine question : **Q41**.
 2. Si le chef dépose des PDF dans `boites/claude-2/` : De Coster et al. [18] (confronter R11b § 5.2), Gower 1971 [43], JSTOR 3010580, Qu et al. 2009, ITC-2007 piste 1, Kiefer 2017 (refaire R7 § 3 sur texte).
-3. Si le chef le demande : revérifier ligne à ligne les colonnes Timefold et noyau du modèle (§ 3, § 4) ; lire l'aide en ligne d'aSc sur son panneau IA (R12 § 1).
+3. Si le chef le demande : lire l'aide en ligne d'aSc sur son panneau IA (R12 § 1) ; revérifier les renvois P et D (backend) du modèle. Colonnes Timefold et noyau : **faites** (reprise 4).
 4. Les expériences (R1 § 4, R4 § 5, R5 § 4, R6 § 5, R10 § 6, R11b § 6, R12 § 4) reviennent au coordinateur et aux agents qui codent, pas au chercheur.
 
 ## Commandes pour le chef de projet
@@ -90,14 +101,14 @@ Tu reprends la recherche de MOT-14 (Claude n° 2), branche etude/mot-14-recherch
 dans le dossier ..\travaux-planner\mot-14-recherche.
 Lis AGENTS.md, le brief ..\boites\claude-2\BRIEF-MOT-14-recherche.md, docs/recherche/ETAT.md,
 docs/recherche/QUESTIONS.md et cette fiche (docs/sessions/2026-12-04-etude-mot-14-recherche.md).
-Fait : voir les tableaux « Fait », « Reprise du 4 déc. », « Reprise 2 » et « Reprise 3 », et ETAT.md
-(R1 à R12 écrits ; Q1 à Q39 tranchées sauf Q32 ; messages du coordinateur de 0 h 40 et 1 h 15
+Fait : voir les tableaux « Fait », « Reprise du 4 déc. », « Reprise 2 », « Reprise 3 » et « Reprise 4 »,
+et ETAT.md (R1 à R12 écrits ; modèle revérifié à 7b8fe23d ; Q1 à Q40 tranchées sauf Q32 ; messages du coordinateur de 0 h 40 et 1 h 15
 traités ; contrat § 3.8 aligné sur Q37).
 Reste : la première ligne de « Reste à faire » (lire d'abord la boîte ..\boites\claude-2\ :
 seuls les messages après le 4 déc., 1 h 15 sont nouveaux ; puis docs/plan/decisions.md de la
 branche de coordination et les derniers commits de etude/mot-14-banc-solveur, contrat § 3.8,
-table d'héritage ; questions à partir de Q40).
-En attente : Q32 (avis juridique), alignement du contrat sur Q39 (coordinateur), PDF à déposer par le chef.
+table d'héritage et h12 ; questions à partir de Q41).
+En attente : Q32 (avis juridique), alignement du contrat sur Q39 et Q40 (coordinateur), PDF à déposer par le chef.
 Règles : n'écrire que docs/recherche/, docs/MODELE_MATHEMATIQUE.md et la fiche de session ;
 chaque affirmation sourcée ou étiquetée ; fiches de 100 lignes au plus ; aucun calcul lourd ;
 commits locaux sans ligne de co-auteur ; jamais de git push.
