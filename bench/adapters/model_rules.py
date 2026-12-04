@@ -50,7 +50,7 @@ def travel(matrix, indices, parameters):
     at = defaultdict(list)
     for i in indices:
         choice = matrix.choices[i]
-        if choice.room is not None:
+        if choice.situe:
             at[choice.start].append(i)
     if len({matrix.choices[i].campus for values in at.values() for i in values if matrix.choices[i].campus is not None}) <= 1:
         return
@@ -88,7 +88,7 @@ def one_campus(matrix, indices, weight):
     campuses = defaultdict(list)
     for i in indices:
         choice = matrix.choices[i]
-        if choice.room is not None:
+        if choice.situe:
             campuses[choice.campus].append(i)
     if len(campuses) > 1:
         flags = [matrix.presence(values) for values in campuses.values()]
@@ -117,7 +117,7 @@ def room_changes(matrix, indices, facts, weight):
     at = defaultdict(list)
     for i in indices:
         choice = matrix.choices[i]
-        if choice.room is not None:
+        if choice.situe:
             at[choice.start].append(i)
     starts = sorted(at)
     for left_at, right_at in combinations(starts, 2):

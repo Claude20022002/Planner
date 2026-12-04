@@ -11,11 +11,14 @@ def rebuild(instance, problem, assignments, *, kind=None):
     spec = deepcopy(instance["meta"]["spec"])
     if kind:
         spec["variant"] = kind
-    return assemble(
+    transforme = assemble(
         problem, spec, assignments,
         "unknown" if kind else instance["expected_feasibility"],
         None if kind else instance["meta"].get("infeasibility_proof"),
     )
+    if not kind and "planted_inherited_violations" in instance["meta"]:
+        transforme["meta"]["planted_inherited_violations"] = deepcopy(instance["meta"]["planted_inherited_violations"])
+    return transforme
 
 
 def permute(instance, seed):
@@ -59,7 +62,9 @@ def relabel(instance, seed):
     slots, rooms, lessons = (problem[key] for key in ("creneaux", "salles", "lecons"))
     rng = Random(seed)
     slot_ids = lookup((s["id"] for s in slots), rng)
-    room_ids = lookup((r["id"] for r in rooms), rng)
+    references_salles = {r["id"] for r in rooms}
+    references_salles.update(l["salle"]["id"] for l in lessons if l["epinglee"] and l.get("salle"))
+    room_ids = lookup(references_salles, rng)
     lesson_ids = lookup((l["id"] for l in lessons), rng)
     group_ids = {r["id"] for r in problem["ressources"] if r["nature"] == "GROUPE"}
     group_ids.update(g for l in lessons for field in ("groupes", "groupesDirects", "feuilles") for g in l[field])

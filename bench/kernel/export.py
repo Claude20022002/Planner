@@ -162,7 +162,7 @@ def exporter(instance, destination, profile="core", warm_start=None):
             ligne(ie[lecon["enseignementId"]], int(lecon["type"] == "CM"), regimes.get(lecon["regime"], ABSENT),
                   lecon["longueur"] - 1, lecon["effectif"], types.get(lecon["typeSalleRequis"], ABSENT),
                   int(lecon["distanciel"]), int(fixe), ic.get(c, -2) if fixe else ABSENT,
-                  ir.get(s, -2) if fixe and s is not None else ABSENT,
+                  ir.get(s, ABSENT) if fixe else ABSENT,
                   *depart.get(lecon["id"], (ABSENT, ABSENT)))
             gs = sorted(ig[g] for g in groupes[i])
             ts = sorted(len(ig) + it[t] for t in enseignants[i])

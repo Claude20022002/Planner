@@ -9,6 +9,7 @@ import os
 from time import monotonic
 
 from bench.adapters.common import reconcile, validate_options
+from bench.adapters.pinned import refus_epinglees
 from bench.adapters.records import gap, initial, validate_record
 from proto.donnees import Refus, SansValeur, preparer, relire
 from proto.resoudre import lancer
@@ -25,6 +26,8 @@ def solve(instance, time_limit, threads, seed, profile="core", warm_start=None):
     try:
         if "calendrier" in instance["problem"]:
             raise Refus("Le prototype ne prend pas en charge le calendrier v1.3.")
+        if erreur := refus_epinglees(instance):
+            raise Refus(erreur)
         if warm_start is not None:
             raise Refus("le prototype n'accepte pas de départ")
         data, index = preparer(instance, profile)

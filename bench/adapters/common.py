@@ -10,9 +10,10 @@ from time import monotonic
 from bench.verifier import InputError, verify
 
 from .milp_model import profile_instance
+from .pinned import REFUS_EPINGLEES, refus_epinglees
 from .processes import run_process
-from .records import (canonical, changed_assignments, gap, initial, read_json, solution_digest,
-                      validate_record, write_json)
+from .records import (canonical, changed_assignments, gap, initial, read_json, reporter_part_placee,
+                      solution_digest, validate_record, write_json)
 
 
 def validate_options(profile, time_limit, threads, seed):
@@ -57,6 +58,10 @@ def reconcile(record, result, instance, warm_start, timed_out):
     finally:
         record["t_verify"] = monotonic() - start
     record.update(hard_violations=checked["hard"], medium_penalties=checked["medium"], soft_penalties=checked["soft"])
+    reporter_part_placee(record, checked)
+    if checked["inherited_violations"]:
+        record.update(status="error", error=REFUS_EPINGLEES, bound=None, t_first=None, t_best=None)
+        return None
     if not checked["feasible"]:
         record.update(t_first=None, t_best=None)
         if claimed in ("optimal", "feasible"):
@@ -95,6 +100,8 @@ def run(solver, instance, time_limit, threads, seed, profile="core", warm_start=
         error = "Les adaptateurs refusent les contraintes déclarées."
     elif profile == "full" and solver != "cpsat":
         error = "Ce solveur exige le profil core."
+    else:
+        error = refus_epinglees(instance)
     if error:
         record.update(status="error", error=error, t_total=monotonic() - start)
         validate_record(record)

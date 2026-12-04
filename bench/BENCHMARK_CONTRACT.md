@@ -86,7 +86,7 @@ le solveur annonce `dur = 0` (constat de MOT-02 : réponses « 0hard » dont la 
 | `h09_two_slots` | Deux créneaux consécutifs | `longueur = 2` sur un créneau sans suivant |
 | `h10_unavailable` | Enseignant indisponible | par créneau occupé et par vœu `INDISPONIBLE` d'un enseignant de la leçon |
 | `h11_daily_minutes` | Heures maximales par jour | par ressource et par jour, si le total des `dur` dépasse le plafond de sa nature : `1 + (total - plafond) / 60` |
-| `h12_travel` | Temps de trajet entre campus | par ressource et par jour, leçons **ayant une salle** triées par `start` : paires voisines sans chevauchement, campus différents, `start(b) - end(a) < trajet` |
+| `h12_travel` | Temps de trajet entre campus | par ressource et par jour, leçons **ayant une salle, hors distanciel** (Q40 : une séance à distance ne situe personne, même avec une salle) triées par `start` : paires voisines sans chevauchement, campus différents, `start(b) - end(a) < trajet` |
 
 Départage (v1.1) : quand une règle trie les leçons d'une journée (h12, s09, plafond à la suite), l'ordre est `start`, puis `end`, puis
 `id`. Le solveur de `main` au 2 déc. ne départage pas (constat C1 de l'audit) : ces deux codes ne se comparent à lui que sur des
@@ -100,7 +100,7 @@ condition sur toutes les paires du jour, ce que les adaptateurs peuvent utiliser
 
 | Code | Nom exact (clé de `poidsDesRegles`) | Défaut | Décompte |
 |---|---|---|---|
-| `s01_one_campus` | `Un seul campus par jour pour un groupe` | 10 | par feuille et jour, (campus distincts des leçons ayant une salle) - 1 |
+| `s01_one_campus` | `Un seul campus par jour pour un groupe` | 10 | par feuille et jour, (campus distincts des leçons ayant une salle, hors distanciel, Q40) - 1 |
 | `s02_distinct_days` | `Séances d'un enseignement sur des jours différents` | 20 | paires de leçons de même `enseignementId` le même jour |
 | `s03_cm_first` | `CM avant TD et TP du même module` | 5 | couples (CM, non-CM) de même `coursId`, avec un groupe en commun, le non-CM commençant strictement avant dans la semaine |
 | `s04_gaps` | `Journées sans trous` | 5 | par feuille et jour : `dernier rang - premier rang + 1 - somme des rangs occupés`, si positif |
@@ -108,7 +108,7 @@ condition sur toutes les paires du jour, ce que les adaptateurs peuvent utiliser
 | `s06_preferred` | `Vœu : créneau préféré` | 1 | par créneau occupé et vœu `PREFERE` (**récompense**) |
 | `s07_remote_room` | `Pas de salle en distanciel` | 5 | leçon à distance ayant une salle |
 | `s08_room_size` | `Salle à la taille du groupe` | 1 | `max(0, (capacite - effectif - 10 + 9) / 10)` par leçon ayant une salle |
-| `s09_room_change` | `Même salle pour deux cours qui se suivent` | 2 | par feuille et jour, leçons ayant une salle triées par `start` : voisines sans chevauchement, pause de 30 min au plus, salles différentes, aucune des deux n'ayant de `typeSalleRequis` |
+| `s09_room_change` | `Même salle pour deux cours qui se suivent` | 2 | par feuille et jour, leçons ayant une salle, hors distanciel (Q40), triées par `start` : voisines sans chevauchement, pause de 30 min au plus, salles différentes, aucune des deux n'ayant de `typeSalleRequis` |
 
 Groupe en commun (s03) : `groupesDirects(a) ∩ groupes(b)` ou `groupesDirects(b) ∩ groupes(a)` non vide.
 Rangs d'une leçon : de `rang` du créneau à `rang + nombre de créneaux occupés - 1`.
@@ -209,7 +209,7 @@ Une occurrence de règle dure est **héritée** si toutes les leçons qu'elle me
 | h11 | toutes les leçons de la ressource ce jour-là (avec calendrier : de la semaine retenue ; à égalité de maximum, héritée seulement si toutes les semaines au maximum le sont) |
 | h12 | les deux voisines (avec calendrier : héritée si la paire est épinglée) |
 | `d_plafond`, `d_repartition` | toutes les leçons du paquet qui entrent dans le décompte en faute |
-| `EN_MEME_TEMPS` | la leçon sans vis-à-vis et **toutes les leçons placées** du côté opposé du paquet (précision du 4 déc., CX-21) : une libre placée de l'autre côté rend l'occurrence nouvelle ; une libre non placée est comptée par c01, elle ne la rend pas nouvelle |
+| `EN_MEME_TEMPS` | la leçon sans vis-à-vis, si chaque libre **placée** du côté opposé est à l'heure (jour, début) d'une épinglée du côté de cette leçon, au plus une libre par heure (Q39, 4 déc.) ; sinon l'occurrence est nouvelle (libre placée ailleurs, ou deux libres à la même heure). Une libre non placée est comptée par c01, elle ne la rend pas nouvelle. Le choix de l'heure servie n'est pas jugé |
 
 Le partage ne change pas les totaux : nouvelles + héritées = décompte de v1.3, code par code. Une leçon à placer ajoutée à une journée déjà au-dessus du plafond rend l'occurrence h11 **nouvelle**.
 
@@ -218,6 +218,8 @@ Le partage ne change pas les totaux : nouvelles + héritées = décompte de v1.3
 **Partiel** : c01 ≥ 1, c02 nul, aucune faute dure nouvelle sur les leçons placées, toutes les épinglées placées, chaque paquet `EN_MEME_TEMPS` dur placé en entier ou pas du tout (épinglées mises à part). Statut `unknown`, jamais `feasible` ; `n_unplaced` (facultatif) = nombre de c01. `n_unplaced` est rapporté, il ne départage pas.
 
 **Comparer deux partiels** (chef, 4 déc., Q37) : (1) part placée de la feuille la moins bien servie, la plus haute gagne (D4) ; (2) part placée au total (D3) ; (3) `C` sur les leçons placées, le plus bas gagne. Parts en minutes, comparées en **fractions exactes**, jamais en flottants.
+
+Pour un partiel valide, `C` suit la formule du § 3.5 sur les seules leçons placées, y compris pour la constante `P` (avec le calcul daté du § 3.7 si le calendrier est fourni). Le rapport du vérificateur donne ce coût dans `objective_placed` et rend `objective` nul. La clé `objective_placed` figure uniquement dans les rapports des partiels valides.
 Minutes d'une leçon `d(l)`, les mêmes qu'elle soit placée ou non : la plus petite valeur de `end - start` (§ 3) parmi les créneaux de son régime (tous si nul) qui acceptent sa longueur (suivant exigé si `longueur = 2`), vœux et salles ignorés ; si aucun ne convient, `longueur` × la plus petite valeur de `fin - debut` de la grille.
 D3 = somme des `d(l)` placées / somme des `d(l)`. D4 = le minimum, sur les feuilles qui ont au moins une leçon, de la même part limitée aux leçons dont `leaves(l)` contient la feuille (un CM compte dans chacune) ; sans feuille, D4 = D3. Épinglées comprises. Champ facultatif `placed_share` = `{"total": [placées, total], "worst_leaf": [placées, total]}`, en minutes, non simplifiées ; à part égale, la feuille de plus petit identifiant.
 
@@ -264,7 +266,7 @@ bench.verifier : verify(instance, solution) -> report
   python -m bench.verifier instance.json solution.json
 bench.adapters.<name> : solve(instance, time_limit, threads, seed, profile="core", warm_start=None) -> (run_record, solution)
   python -m bench.adapters.<name> instance.json --time-limit 30 --threads 1 --seed 1 --profile core
-report = {feasible, complete, hard{code:int}, medium{code:int}, soft{code:int}, hard_total, medium_total, objective, preferred_max,
+report = {feasible, complete, hard{code:int}, medium{code:int}, soft{code:int}, hard_total, medium_total, objective, objective_placed?, preferred_max,
           overcapacity[], avoidable:int, overcapacity_mismatch:bool}   # les trois derniers : v1.2
 ```
 

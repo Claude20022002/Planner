@@ -18,7 +18,11 @@ WEIGHTS = (
     "Même salle pour deux cours qui se suivent",
 )
 HARD_VARIANTS = ("clique", "half_day", "travel", "daily_cap", "windows")
-VARIANTS = ("pigeonhole", "teacher_blocked", "room_capacity", "no_room") + HARD_VARIANTS + ("margin_only",)
+PINNED_VARIANTS = (
+    "pinned_healthy", "pinned_room_clash", "pinned_alternating", "pinned_unavailable",
+    "pinned_missing_room", "pinned_daily", "pinned_travel",
+)
+VARIANTS = ("pigeonhole", "teacher_blocked", "room_capacity", "no_room") + HARD_VARIANTS + ("margin_only",) + PINNED_VARIANTS
 
 
 class GenerationError(ValueError):

@@ -11,7 +11,7 @@ final class ControleDeclare {
         d = etat.d;
     }
 
-    void compter(long[] valeurs) {
+    void compter(long[] valeurs, long[] heritees) {
         for (Declarations.Plage plage : d.declarations.plages) {
             long nombre = 0;
             for (int l = 0; l < d.lecons.length; l++) {
@@ -32,10 +32,22 @@ final class ControleDeclare {
                 case Declarations.SEANCES, Declarations.HEURES, Declarations.SUITE -> plafonds(paquet);
                 case Declarations.REPARTITION -> repartition(paquet);
                 case Declarations.SIMULTANE -> sansPartenaire(paquet.a(), paquet.b()) + sansPartenaire(paquet.b(), paquet.a());
-                default -> exclusifs(paquet);
+                default -> exclusifs(paquet, false);
             };
             paquet.regle().ajouter(valeurs, nombre);
+            if (heritees != null && paquet.regle().niveau() == 0 && nombre > 0) {
+                heritees[paquet.regle().compteur()] += compterHeritees(paquet, nombre);
+            }
         }
+    }
+
+    private long compterHeritees(Declarations.Paquet paquet, long nombre) {
+        int type = paquet.regle().type();
+        if (type == Declarations.REPARTITION) return 0;  // Repris du décompte des seules épinglées.
+        if (type >= Declarations.MEME_JOUR) return exclusifs(paquet, true);
+        var heritage = new HeritagePaquet(paquet, etat);
+        heritage.actualiser(-1, nombre, 0);
+        return heritage.heritees;
     }
 
     private Grille.Position horaire(int l) {
@@ -108,13 +120,13 @@ final class ControleDeclare {
         return nombre;
     }
 
-    private long exclusifs(Declarations.Paquet paquet) {
+    private long exclusifs(Declarations.Paquet paquet, boolean epinglees) {
         long nombre = 0;
         for (int l : paquet.a()) {
             Grille.Position a = horaire(l);
-            if (a == null) continue;
+            if (a == null || epinglees && !d.lecons[l].fixe) continue;
             for (int autre : paquet.b()) {
-                if (l == autre) continue;
+                if (l == autre || epinglees && !d.lecons[autre].fixe) continue;
                 Grille.Position b = horaire(autre);
                 if (b == null || a.jour() != b.jour()) continue;
                 if (paquet.regle().type() == Declarations.MEME_JOUR

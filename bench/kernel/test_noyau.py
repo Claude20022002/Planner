@@ -99,7 +99,9 @@ def test_300_affectations(dossier):
             attendus.append([report["preferred_max"], *_compteurs(report), declares.soft_declared_cost, 0])
     scores = [list(map(int, ligne.split()[2:])) for ligne in _java(chemin, "--audit", trace).splitlines()]
     assert scores == attendus
-    assert set(CODES) <= {c for _, c in couverts}
+    # Depuis Q40, les tirages ne produisent plus de s09 : sa comparaison Java contre vérificateur,
+    # avec une valeur positive, est faite par test_distanciel.py::test_q40_topologie_des_seances.
+    assert set(CODES) - {"s09_room_change"} <= {c for _, c in couverts}
     assert all((niveau, c) in couverts for niveau in ("hard", "medium", "soft") for c in DECLARED_CODES)
 
 
@@ -188,8 +190,9 @@ def test_construction_simultaneite_et_reste():
     instance, _ = documents(p, [])
     instance["meta"]["scenario"] = "CX-10"
     record, solution = solve(instance, 1, 1, 17, stop_first=True)
-    assert solution is None and record["status"] == "unknown", record
-    assert record["error"].endswith("1.")
+    assert solution is not None and record["status"] == record["status_claimed"] == "unknown", record
+    assert record["n_unplaced"] == 1 and record["objective"] is None
+    assert verify(instance, solution)["partial"]
 
 
 def test_score_lexicographique(dossier):

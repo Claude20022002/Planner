@@ -37,7 +37,7 @@ final class Donnees {
             distance = v[6] != 0;
             fixe = v[7] != 0;
             fixeC = v[8];
-            fixeS = v[9];
+            fixeS = Math.max(-1, v[9]);
             departC = v[10];
             departS = v[11];
             ressources = source.liste();
@@ -45,6 +45,9 @@ final class Donnees {
             ordreCm = source.liste();
             presence = d.calendrier == null ? null : d.calendrier.presences[id];
             int nc = d.grille.creneaux.length;
+            if (fixe && (fixeC < 0 || fixeC >= nc || fixeS >= d.salles.length)) {
+                throw new IOException("Référence épinglée inconnue.");
+            }
             voeux = new int[3][nc];
             int[] possibles = new int[nc];
             int n = 0, maximum = 0;
@@ -63,11 +66,11 @@ final class Donnees {
                 }
                 if (horaireValide(horaire)) {
                     maximum = Math.max(maximum, presence == null ? voeux[2][c] : borne);
-                    if (voeux[0][c] == 0 && (!fixe || fixeC == c)) possibles[n++] = c;
+                    if (voeux[0][c] == 0) possibles[n++] = c;
                 }
             }
             meilleurSouhait = maximum;
-            choixC = Arrays.copyOf(possibles, n);
+            choixC = fixe ? new int[]{fixeC} : Arrays.copyOf(possibles, n);
             salles = new BitSet(d.salles.length);
             defautsSalle = new byte[d.salles.length];
             for (int s = 0; s < d.salles.length; s++) {
@@ -82,11 +85,16 @@ final class Donnees {
                 defautsSalle[s] = (byte)defauts;
                 if (defauts == 0 && effectif <= salle.limite && (!fixe || fixeS == s)) salles.set(s);
             }
+            if (fixe) {
+                choixS = new int[]{fixeS};
+                suffisantes = fixeS < 0 || d.salles[fixeS].capacite >= effectif ? 1 : 0;
+                return;
+            }
             // Salles suffisantes d'abord : la construction n'entame la marge qu'à défaut
             int[] grandes = salles.stream().filter(s -> d.salles[s].capacite >= effectif).toArray();
             int[] rooms = java.util.stream.IntStream.concat(Arrays.stream(grandes),
                     salles.stream().filter(s -> d.salles[s].capacite < effectif)).toArray();
-            int sansSalle = distance && (!fixe || fixeS == -1) ? 1 : 0;
+            int sansSalle = distance ? 1 : 0;
             suffisantes = grandes.length + sansSalle;
             if (sansSalle == 1) {
                 choixS = new int[rooms.length + 1];
@@ -100,7 +108,7 @@ final class Donnees {
         }
 
         boolean accepteSalle(int s) {
-            return s < 0 ? distance && (!fixe || fixeS == -1) : salles.get(s);
+            return fixe ? s == fixeS : s < 0 ? distance : salles.get(s);
         }
 
         long tailleDomaine() {
@@ -123,6 +131,7 @@ final class Donnees {
     final long[] conflits;
     final long preferences;
     final boolean aDesTrajets;
+    final boolean aDesEpinglees;
 
     static Donnees lire(Path chemin) throws IOException {
         try (Lecture source = new Lecture(chemin)) {
@@ -180,6 +189,7 @@ final class Donnees {
             maximum += lecon.meilleurSouhait;
         }
         preferences = maximum;
+        aDesEpinglees = Arrays.stream(lecons).anyMatch(l -> l.fixe);
         if (calendrier != null) calendrier.classes = new ClassesSemaines(this);
         declarations = new Declarations(source, this);
         mots = (lecons.length + 63) >>> 6;

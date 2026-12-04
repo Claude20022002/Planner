@@ -23,18 +23,18 @@ class ScoreTests(unittest.TestCase):
         self.assertEqual(report(p, values)["objective"], 0)
         values[1].update(slot_id=3, room_id=2)
         p["salles"][1].update(campusId=2, capacite=36)
-        p["lecons"][1].update(type="CM", distanciel=True)
+        p["lecons"][1].update(type="CM")
         p["voeux"] = [dict(type="EVITER", enseignantId=1, creneauId=3),
                       dict(type="PREFERE", enseignantId=1, creneauId=2),
                       dict(type="PREFERE", enseignantId=1, creneauId=3)]
         result = report(p, values)
         # Deux campus, une paire de même enseignement, le TD avant le CM.
-        # Rang 2 libre, un vœu de chaque type touché, une salle en distanciel.
+        # Rang 2 libre, un vœu de chaque type touché ; présentiel : s07 est éprouvée dans test_distanciel (Q40).
         # Capacité excédentaire 11 => une dizaine au-delà de la marge.
         # Changement de salle à exactement 30 min ; P = 1 + 1.
-        self.assertEqual(tuple(result["soft"].values())[:9], (1, 1, 1, 1, 1, 1, 1, 1, 1))
+        self.assertEqual(tuple(result["soft"].values())[:9], (1, 1, 1, 1, 1, 1, 0, 1, 1))
         self.assertEqual(result["preferred_max"], 2)
-        self.assertEqual(result["objective"], 52)  # 10+20+5+5+3+1+5+1+2.
+        self.assertEqual(result["objective"], 47)  # 10+20+5+5+3+1+1+2.
         p["salles"][1]["capacite"] = 35
         p["creneaux"][2].update(debut=571, fin=631)
         p["lecons"][1]["groupesDirects"] = [2]

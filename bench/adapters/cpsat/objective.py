@@ -4,7 +4,7 @@ from collections import defaultdict
 from itertools import product
 
 from .agenda import days_for
-from .neighbors import all_of, reify, room_changes
+from .neighbors import all_of, lieux, reify, room_changes
 
 
 def distinct_days(model, decisions):
@@ -115,7 +115,7 @@ def one_campus(model, day, entries):
     """Compte les campus supplémentaires dans la journée d'une feuille."""
     by_campus = defaultdict(list)
     for decision, _ in entries:
-        for campus, flag in decision.campuses.items():
+        for campus, flag in lieux(decision).items():
             by_campus[campus].append((decision.days[day], flag))
     if len(by_campus) < 2:
         return 0

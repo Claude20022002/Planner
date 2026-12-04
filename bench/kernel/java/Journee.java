@@ -7,7 +7,7 @@ final class Journee {
     private final int[] campus;
     private int distincts, occupation;
     final Agenda agenda;
-    int minutes;
+    int minutes, libres;
 
     Journee(Donnees d, boolean groupe) {
         int n = groupe ? d.grille.rangs.length : 0;

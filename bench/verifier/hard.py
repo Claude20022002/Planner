@@ -4,7 +4,7 @@ from heapq import heappop, heappush
 from itertools import chain, pairwise
 
 from .capacity import capacity_limit
-from .facts import chronological
+from .facts import chronological, situe
 
 
 def c01_unassigned_slot(facts, report):
@@ -25,6 +25,8 @@ def c02_unknown_reference(facts, report):
                        + int(room is not None and room not in facts.rooms), [lesson_id])
             if lesson["epinglee"]:
                 pinned_room = (lesson.get("salle") or {}).get("id")
+                if pinned_room not in facts.rooms:
+                    pinned_room = None
                 if slot != lesson["creneau"]["id"] or room != pinned_room:
                     report.add(code, 1, [lesson_id])
     for lesson_id in facts.assignments.keys() - facts.lessons.keys():
@@ -35,9 +37,9 @@ def clashes(code, groups, report):
     for values in groups.values():
         if len(values) < 2:
             continue
-        heap, involved = [], []
+        heap, pinned_heap, involved = [], [], []
         ordered = sorted(values, key=chronological)
-        count = 0
+        count = inherited = 0
         for i, placement in enumerate(ordered):
             while heap and heap[0] <= placement.start:
                 heappop(heap)
@@ -45,7 +47,12 @@ def clashes(code, groups, report):
             if heap or i + 1 < len(ordered) and ordered[i + 1].start < placement.end:
                 involved.append(placement.id)
             heappush(heap, placement.end)
-        report.add(code, count, involved)
+            if placement.lesson["epinglee"]:
+                while pinned_heap and pinned_heap[0] <= placement.start:
+                    heappop(pinned_heap)
+                inherited += len(pinned_heap)
+                heappush(pinned_heap, placement.end)
+        report.add(code, count, involved, inherited=inherited)
 
 
 def h01_room_clash(facts, report):
@@ -117,7 +124,7 @@ def h11_daily_minutes(facts, report):
 
 def short_trips(values, parameters):
     """Énumère les paires voisines en faute pour une ressource et un jour."""
-    housed = sorted((p for p in values if p.room is not None), key=chronological)
+    housed = sorted((p for p in values if situe(p)), key=chronological)
     for first, second in pairwise(housed):
         left, right = first.room["campusId"], second.room["campusId"]
         pause = second.start - first.end

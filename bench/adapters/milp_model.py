@@ -9,6 +9,7 @@ from bench.verifier.soft import preferred_max
 
 from .capacity import room_cost, room_terms
 from .model_rules import hard_constraints, soft_constraints
+from .pinned import REFUS_EPINGLEES, format_v14
 
 
 class ModelError(ValueError):
@@ -30,6 +31,7 @@ class Choice:
     end: int
     rank: int
     length: int
+    situe: bool  # Q40 : une salle, hors distanciel
 
 
 class Matrix:
@@ -145,7 +147,8 @@ def add_candidates(matrix, facts, weights):
                 column = matrix.variable(cost=slot_cost + room_costs[room_id])
                 matrix.choices[column] = Choice(key, slot["id"], room_id,
                                                 room["campusId"] if room is not None else None,
-                                                slot["jour"], slot["debut"], end, slot["rang"], len(ids))
+                                                slot["jour"], slot["debut"], end, slot["rang"], len(ids),
+                                                room is not None and not lesson["distanciel"])
                 by_lesson[key].append(column)
         if not by_lesson[key]:
             raise NoCandidate(f"La leçon {key} n’a aucune affectation admissible.")
@@ -157,6 +160,8 @@ def build_model(instance, profile="core"):
     """Construit une seule représentation de l'objectif C et des contraintes."""
     if "calendrier" in instance["problem"]:
         raise ModelError("Le modèle MILP ne prend pas en charge le calendrier v1.3.")
+    if format_v14(instance["problem"]):
+        raise ModelError(REFUS_EPINGLEES)
     instance = profile_instance(instance, profile)
     if instance["problem"].get("contraintesDeclarees"):
         raise ModelError("Les adaptateurs de référence refusent les contraintes déclarées.")

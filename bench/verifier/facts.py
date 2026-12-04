@@ -4,6 +4,11 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 
 
+def feuilles_de(lecon):
+    """Retourne les feuilles distinctes d’une leçon, avec le repli du contrat."""
+    return set(lecon["feuilles"] or lecon["groupesDirects"])
+
+
 @dataclass(slots=True)
 class Placement:
     lesson: dict
@@ -36,7 +41,7 @@ class Placement:
 
     @property
     def leaves(self):
-        return set(self.lesson["feuilles"] or self.lesson["groupesDirects"])
+        return feuilles_de(self.lesson)
 
     @property
     def teachers(self):
@@ -46,6 +51,11 @@ class Placement:
 def chronological(placement):
     """Stabilise le tri chronologique, y compris sur une affectation en conflit."""
     return placement.start, placement.end, placement.id
+
+
+def situe(placement):
+    """Q40 : une séance à distance ne situe personne, même si elle porte une salle."""
+    return placement.room is not None and not placement.lesson["distanciel"]
 
 
 class Facts:
@@ -87,15 +97,23 @@ class Facts:
 class Report:
     """Accumule la valeur brute et jusqu'à 50 identifiants distincts par code."""
 
-    def __init__(self, hard, medium, soft):
+    def __init__(self, hard, medium, soft, pinned=()):
         self.levels = {"DUR": dict.fromkeys(hard, 0), "MOYEN": dict.fromkeys(medium, 0), "SOUPLE": dict.fromkeys(soft, 0)}
         self.details = defaultdict(set)
         self.soft_declared_cost = 0
+        self.pinned = frozenset(pinned)
+        self.inherited = Counter()
 
-    def add(self, code, count, ids, level="DUR", weight=1):
+    def add(self, code, count, ids, level="DUR", weight=1, *, inherited=None):
         if not count:
             return
         self.levels[level][code] += count
+        if level == "DUR" and self.pinned and not code.startswith("c"):
+            if inherited is None:
+                ids = set(ids)
+                inherited = count if ids and ids <= self.pinned else 0
+            if inherited:
+                self.inherited[code] += inherited
         if level == "SOUPLE" and code.startswith("d_"):
             self.soft_declared_cost += weight * count
         detail = self.details[code]

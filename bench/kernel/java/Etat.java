@@ -7,12 +7,18 @@ final class Etat {
     final Journee[] journees;
     final DeltaDeclare declare;
     final EtatCalendrier calendrier;
+    final Etat epinglees;  // Miroir des placements fixes pour les occurrences stables.
     final long[] score = new long[Score.NOMBRE];
+    long minutesHeritees, trajetsHerites;
     private final int[] enseignements;
     private final int largeur;
     private long[] poidsGuide;
 
     Etat(Donnees donnees) {
+        this(donnees, donnees.aDesEpinglees);
+    }
+
+    private Etat(Donnees donnees, boolean suivreEpinglees) {
         d = donnees;
         int n = d.lecons.length;
         creneau = new int[n];
@@ -28,6 +34,7 @@ final class Etat {
         occupation = calendrier == null ? new int[(d.ressources + d.salles.length) * largeur] : null;
         journees = calendrier == null ? new Journee[d.ressources * 6] : null;
         enseignements = calendrier == null ? new int[d.enseignements * 6] : null;
+        epinglees = suivreEpinglees ? new Etat(donnees, false) : null;
         declare = new DeltaDeclare(this);
     }
 
@@ -37,11 +44,13 @@ final class Etat {
         salle[l] = s;
         position[l] = 2 * c + d.lecons[l].longueur;
         if (poidsGuide != null) poidsGuide[l] = prixUnitaire(l, c, s);
+        if (epinglees != null && d.lecons[l].fixe) epinglees.poser(l, c, s);
         modifier(l, 1);
     }
 
     void retirer(int l) {
         if (creneau[l] < 0) throw new IllegalStateException("Leçon déjà retirée.");
+        if (epinglees != null && d.lecons[l].fixe) epinglees.retirer(l);
         modifier(l, -1);
         if (poidsGuide != null) poidsGuide[l] = 0;
         creneau[l] = salle[l] = position[l] = -1;
@@ -73,7 +82,7 @@ final class Etat {
             int ordre = d.grille.temps[p] - d.grille.temps[q];
             if (lecon.cm ? ordre > 0 : ordre < 0) score[Score.CM] += sens;
         }
-        int campus = s < 0 ? -1 : d.salles[s].campus();
+        int campus = s < 0 || lecon.distance ? -1 : d.salles[s].campus();
         for (int u : lecon.ressources) modifierRessource(l, p, u, campus, sens);
         if (d.declarations.paquets.length > 0 || d.declarations.plages.length > 0) declare.modifier(l, sens);
     }
@@ -161,7 +170,13 @@ final class Etat {
         int limite = groupe ? d.limiteGroupe : d.limiteEnseignant;
         int ancien = Score.plafond(j.minutes, limite);
         j.minutes += h.duree() * sens;
-        score[Score.MINUTES] += Score.plafond(j.minutes, limite) - ancien;
+        int apres = Score.plafond(j.minutes, limite);
+        score[Score.MINUTES] += apres - ancien;
+        if (epinglees != null) {
+            if (j.libres == 0) minutesHeritees -= ancien;
+            if (!d.lecons[l].fixe) j.libres += sens;
+            if (j.libres == 0) minutesHeritees += apres;
+        }
         if (groupe) j.changerGroupe(d.grille, p, campus, sens, score);
         if (campus >= 0 && j.agenda != null) modifierAgenda(j.agenda, l, p, groupe, sens);
     }
@@ -186,14 +201,31 @@ final class Etat {
         int pause = d.grille.positions[position[b]].debut() - d.grille.positions[position[a]].fin();
         if (pause < 0) return;
         int s = salle[a], t = salle[b];
-        if (pause < d.trajets[d.salles[s].campus()][d.salles[t].campus()]) score[Score.TRAJET] += sens;
+        if (pause < d.trajets[d.salles[s].campus()][d.salles[t].campus()]) {
+            score[Score.TRAJET] += sens;
+            if (epinglees != null && d.lecons[a].fixe && d.lecons[b].fixe) trajetsHerites += sens;
+        }
         if (groupe && pause <= 30 && s != t && d.lecons[a].typeSalle < 0 && d.lecons[b].typeSalle < 0) {
             score[Score.CHANGEMENT] += sens;
         }
     }
 
     long dur() {
-        return Score.dur(score);
+        long total = Score.dur(score);
+        if (epinglees == null) return total;
+        long herite = minutesHeritees + trajetsHerites + declare.correctionPlafonds + declare.correctionSimultanes;
+        for (int k = Score.SALLE; k < Score.MINUTES; k++) herite += epinglees.score[k];
+        for (int k = Score.DECLARE; k < Score.DECLARE + 4; k++) herite += epinglees.score[k];
+        return total - herite;
+    }
+
+    long herite(int code) {
+        if (epinglees == null || code < Score.SALLE) return 0;
+        if (code == Score.MINUTES) return minutesHeritees;
+        if (code == Score.TRAJET) return trajetsHerites;
+        if (code == Score.DECLARE + 1) return epinglees.score[code] + declare.correctionPlafonds;
+        if (code == Score.DECLARE + 3) return epinglees.score[code] + declare.correctionSimultanes;
+        return epinglees.score[code];
     }
 
     long durConstruction() {

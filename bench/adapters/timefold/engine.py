@@ -5,7 +5,8 @@ import copy
 from time import perf_counter
 
 from bench.adapters.milp_model import profile_instance
-from bench.adapters.records import changed_assignments, gap, initial, solution_digest, validate_record
+from bench.adapters.pinned import REFUS_EPINGLEES, refus_epinglees
+from bench.adapters.records import changed_assignments, gap, initial, reporter_part_placee, solution_digest, validate_record
 from bench.verifier import verify
 
 from .service import ServiceError, SolverService, image_digest, phases
@@ -68,6 +69,10 @@ def _judge(record: dict, result: dict, prepared: dict, instance: dict, watcher: 
     report = verify(prepared, solution)
     record.update(t_verify=perf_counter() - began, hard_violations=report["hard"], medium_penalties=report["medium"],
                   soft_penalties=report["soft"], t_best=watcher.best_at, invalid=bool(state.get("dur") == 0 and not report["feasible"]))
+    reporter_part_placee(record, report)
+    if report["inherited_violations"]:
+        record.update(status="error", error=REFUS_EPINGLEES, t_best=None)
+        return None
     if not report["feasible"]:
         record["status"] = "timeout" if result["killed"] else "unknown"
         return solution
@@ -81,8 +86,10 @@ def _judge(record: dict, result: dict, prepared: dict, instance: dict, watcher: 
 def solve(instance, time_limit, threads, seed, profile="core", warm_start=None, *, image=None, limits="vps", solver="planner", poll=0.2):
     """Rend (run_record, solution). Le solveur n'a qu'un fil et une graine fixe : `threads` n'est pas transmis."""
     record = initial(instance, solver, profile, seed, 1, time_limit, warm_start)
-    if "calendrier" in instance["problem"]:
-        record.update(status="error", error="Cet adaptateur Timefold ne prend pas en charge le calendrier v1.3.")
+    error = ("Cet adaptateur Timefold ne prend pas en charge le calendrier v1.3."
+             if "calendrier" in instance["problem"] else refus_epinglees(instance))
+    if error:
+        record.update(status="error", error=error)
         validate_record(record)
         return record, None
     prepared = profile_instance(instance, profile)

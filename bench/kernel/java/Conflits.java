@@ -33,7 +33,7 @@ final class Conflits {
 
     boolean salleLibre(int l, int s, int p) {
         if (s < 0) return true;
-        if (salles == null) return etat.collisions(l, d.ressources + s, p) == 0;
+        if (salles == null || d.aDesEpinglees) return etat.collisions(l, d.ressources + s, p) == 0;
         for (int q : d.grille.chevauchements[p]) if (salles[s][q] >= 0) return false;
         return true;
     }
@@ -83,7 +83,7 @@ final class Conflits {
 
     int salle(int lecon, int s, int p, int[] conflits, int taille) {
         if (s < 0) return taille;
-        if (salles == null) return salleCalendrier(lecon, s, p, conflits, taille);
+        if (salles == null || d.aDesEpinglees) return salleOccupee(lecon, s, p, conflits, taille);
         for (int q : d.grille.chevauchements[p]) {
             int l = salles[s][q];
             if (l >= 0 && marques[l] != marque) conflits[taille++] = l;
@@ -91,7 +91,7 @@ final class Conflits {
         return taille;
     }
 
-    private int salleCalendrier(int l, int s, int p, int[] conflits, int taille) {
+    private int salleOccupee(int l, int s, int p, int[] conflits, int taille) {
         if (salleLibre(l, s, p)) return taille;
         int jour = d.grille.positions[p].jour();
         for (int q : d.grille.chevauchements[p]) {

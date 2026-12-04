@@ -98,7 +98,7 @@ def validate_lesson(lesson):
     for field in ("enseignementId", "coursId", "regime", "typeSalleRequis"):
         if lesson[field] is not None and not identifier(lesson[field]):
             raise InputError(f"Valeur de leçon invalide dans {field}.")
-    if lesson["type"] not in ("CM", "TD", "TP") or not natural(lesson["effectif"]):
+    if lesson["type"] not in ("CM", "TD", "TP", "occupation") or not natural(lesson["effectif"]):
         raise InputError("Type ou effectif de leçon invalide.")
     if not integer(lesson["longueur"]) or lesson["longueur"] not in (1, 2):
         raise InputError("Longueur de leçon invalide.")
@@ -170,8 +170,12 @@ def parse(instance, solution):
         validate_slot(slot, slots)
     for room in rooms.values():
         validate_room(room)
-    for lesson in lessons.values():
+    for key, lesson in lessons.items():
+        lesson = {"typeSalleRequis": None, "equipementsRequis": [], **lesson}
         validate_lesson(lesson)
+        if lesson["epinglee"] and lesson["creneau"]["id"] not in slots:
+            raise InputError("Créneau de référence inconnu pour une leçon épinglée.")
+        lessons[key] = lesson
     for resource in records(problem, "ressources"):
         if resource["nature"] not in ("GROUPE", "ENSEIGNANT") or not identifier(resource["id"]):
             raise InputError("Ressource invalide.")

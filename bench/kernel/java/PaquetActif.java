@@ -9,6 +9,7 @@ final class PaquetActif {
     private final int[][] presents;
     private final int[] sansPartenaire = new int[2];
     private final int[] absentes;
+    long total;
 
     PaquetActif(Declarations.Paquet paquet, Etat etat) {
         this.paquet = paquet;
