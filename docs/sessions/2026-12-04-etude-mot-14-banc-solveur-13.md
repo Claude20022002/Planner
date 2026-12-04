@@ -75,3 +75,11 @@ Arbre `mesure-cx22b` : sources Java identiques à `f90a10ec` (36 fichiers, empre
 > 3. **VIT-27** : après le visa du chef, envoyer la phase (b) à Codex avec les deux corrections de la fiche 13.
 > 4. **T5** : relire le travail de la nouvelle session quand elle rend son rapport.
 > 5. Si le chef l'accepte : plan d'étude de la construction avec paquets durs (sans code).
+
+## Suite, 14 h 20 : recettes et état des fusions
+
+- **CX-23 recettée** : bundle importé (`refs/codex/cx-23`), `etude/mot-14-epinglees` avancée à `2b253790` (dossier identique au bundle) ; suite complète rejouée, **778 tests et 1 916 sous-tests** ; mutant `coutPlace = candidat.cout()` tué par 6 tests. `objective_placed` absent pour un planning complet (empreintes gardées) : accepté.
+- **CX-24 lancée** chez Codex à 14 h 17 (base `2b253790`).
+- **Étape 5 de la marge (Cursor, `fa9ef901`) : à corriger, un point.** Rejoué dans `mot-14-marge-recette` (remis ensuite à `5d6d7886`) : unitaires ciblés 35/35, suite unitaire 682/682, intégration sur `planner_marge_test` 36/36 puis 97/97 ; mutant de la séance forcée tué ; **mutant du report (`reportDecision.js:30`) survivant** : test demandé à Cursor (consigne de 14 h 17). Parcours Playwright du plan : pas encore lancés. `affectationRules.js` (395 lignes) et `salleController.js` (233) dépassaient déjà la limite avant la branche.
+- **CI rouge sur `main`** depuis `25a3794a` : `npm audit --audit-level=high` du frontend échoue sur `dompurify` ≤ 3.4.18 (avis publié, dépendance facultative de `jspdf`, `^3.3.1`) ; 3.5.1 disponible. Toute PR hérite de l'échec (#329, #331).
+- **PR** : aucune pour les étapes 3, 4 et 5 de la marge. #331 (`etude/mot-14-recherche`) apporte tout le banc dans `main` (323 fichiers) ; #332 (`doc/parcours-applications`) ne contient pas encore T5.
