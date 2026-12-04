@@ -6,11 +6,11 @@
 | Chantier | MOT-14, recherche et modélisation (feu vert du chef) |
 | Dossier de travail | `..\travaux-planner\mot-14-recherche` |
 | Périmètre | `docs/recherche/`, `docs/MODELE_MATHEMATIQUE.md` ; cette fiche |
-| Dernier commit avant la fiche | `cb2bee79` (première partie) ; `21dbb05e` (reprise) ; `127ab4f4` (reprise 2) |
+| Dernier commit avant la fiche | `cb2bee79` (première partie) ; `21dbb05e` (reprise) ; `127ab4f4` (reprise 2) ; `1fe5ac27` (reprise 3) |
 
 ## Objectif de la session
 
-Reprise de la fiche du 3 déc. (`2026-12-03-etude-mot-14-recherche.md`), « Reste à faire » dans l'ordre : boîte, puis De Coster, Gower et le raisonnement par cas, reports des réponses (Q24, Q25, Q32, compromis de Q23), puis Q20. **Reprise** (même jour, nouvelle session) : ligne 0 et 1 de « Reste à faire ». **Reprise 2** (même jour) : boîte d'abord, relecture du coordinateur de 0 h 40.
+Reprise de la fiche du 3 déc. (`2026-12-03-etude-mot-14-recherche.md`), « Reste à faire » dans l'ordre : boîte, puis De Coster, Gower et le raisonnement par cas, reports des réponses (Q24, Q25, Q32, compromis de Q23), puis Q20. **Reprise** (même jour, nouvelle session) : ligne 0 et 1 de « Reste à faire ». **Reprise 2** (même jour) : boîte d'abord, relecture du coordinateur de 0 h 40. **Reprise 3** (même jour) : boîte (message de 1 h 15), contrat § 3.8 aligné.
 
 ## Reprise du 4 déc.
 
@@ -28,6 +28,15 @@ Reprise de la fiche du 3 déc. (`2026-12-03-etude-mot-14-recherche.md`), « Rest
 | Objection R10 § 2 (Q38) | `127ab4f4` | **Acceptée** après lecture du contrat (l. 61, 89, 109, 182) : condition T, (iii) porte sur toute séance qui **peut porter** une salle ($R_m\neq\varnothing$, distanciel compris) ; preuve refaite dans une semaine où les deux séances ont lieu ; contre-exemple A, M, B écrit ; généralisation de C alignée ; mutant ajouté en § 6. CX-11 `travel` reste vu ($g=0$) |
 | Q33 | `127ab4f4` | Acceptée en entier (coordinateur) : reportée dans QUESTIONS et R10b § 4, écart a |
 
+## Reprise 3 du 4 déc.
+
+| Étape | Commit | Livraison |
+|---|---|---|
+| Boîte et décisions | — | Message `2026-12-04-0115-q37-confirmee.md` : Q37 confirmée, contrat § 3.8, CX-21b et CX-22 alignés ; R8 validé ; « reste la condition T » : déjà corrigée à `127ab4f4` (1 h 07, avant le message). `decisions.md` (`d0448717`, 1 h 10) : Q37 et R8 ; les fichiers `bench/` non commités de `mot-14-tableau` ne sont pas touchés. Banc : `d665e38d` (héritage `EN_MEME_TEMPS`), `7b8fe23d` (comparer deux partiels, CX-21b) |
+| Contrat § 3.8 contre R10b § 4 | `1fe5ac27` | Rien de contraire ; précisions reportées (D4 par feuille, sans feuille D4 = D3, minutes entières, fractions exactes). Pour CX-21b : D4 peut dépasser D3 (exemple), aucune épreuve ne doit supposer l'inverse. **Correction** de R10b : la formule de la grille uniforme exige aussi l'absence de pause entre un créneau et son suivant (`end` = `finAvecSuivant`) |
+| Héritage `EN_MEME_TEMPS` (Q39) | `1fe5ac27` | Contre-exemple : deux épinglées à deux heures contre une seule libre ; le contrat refuse la libre placée avec l'une (1 faute, nouvelle) et n'accepte que le partiel sans elle (2 fautes héritées). Proposition : héritée si chaque libre placée en face sert une heure épinglée, au plus une par heure |
+| R8 | `1fe5ac27` | Principe validé reporté (§ 6) ; `placed_share` ajouté aux mesures (§ 5) |
+
 ## Fait
 
 | Étape | Commit | Livraison |
@@ -44,12 +53,15 @@ Aucun calcul lancé (le brief l'interdit). Lectures : code du noyau à `698c7a7f
 
 ## Questions
 
+**Reprise 3** : Q37 confirmée par le chef, contrat aligné ; **Q39** posée (coordinateur). **Ouvertes** : Q32, Q39. Prochaine question : **Q40**.
+
 **Reprise 2** : Q38 (objection de relecture) acceptée et corrigée ; Q33 acceptée en entier par le coordinateur ; Q37 décidée par le chef, que le coordinateur fait confirmer avant de changer le contrat. **Ouverte** : Q32 seule. Prochaine question : **Q39**.
 
 Tranchées ce jour : Q23 (lecture), Q34, Q20 (moment), Q35, Q36 par le chef ; Q12 (coordinateur) et Q24, Q25 (chef) trouvées dans `decisions.md`. **Ouvertes** : Q32 (six questions pour l'avis juridique, par le coordinateur ; N4 attend) ; Q33 (coordinateur : juger le meilleur partiel de E1 par `dur()`, test et mutant proposés). L'avis juridique est aussi demandé par Q28 et Q35. **Reprise** : Q37 posée et tranchée (chef : D4, puis D3, puis $C$) ; Q33 **réduite** (meilleur essai compté après retrait des moitiés de paquet ; test E1 au paquet dur infaisable).
 
 ## État laissé
 
+- **Reprise 3** : contrat § 3.8 et R10b § 4 d'accord ; Q39 attend le coordinateur (contrat, réversible) ; Q32 attend l'avis juridique. Plus rien d'autre en file.
 - MOT-14 recherche : R1 à R12 écrits ; rien de mesuré par le chercheur. La file ne contient plus que des points en attente : avis juridique (Q32), Q33, PDF à déposer.
 - Pour le coordinateur : Q33 touche l'étape E1 du plan d'intégration (Codex, après la marge) ; Q34 (avertissement des trajets) et R12 sont des propositions décidées, sans fonction inscrite.
 - **Reprise 2** : la relecture de 0 h 40 est traitée (Q38 corrigée, Q33 reportée). Réponse au coordinateur : par ce dépôt (commit `127ab4f4` et cette fiche), la boîte n'étant pas dans le périmètre du chercheur (`boites/claude-2/LISEZMOI.md` : « ses réponses vont dans le dépôt »). R8 reste à soumettre au chef (architecture), par le coordinateur.
@@ -57,8 +69,8 @@ Tranchées ce jour : Q23 (lecture), Q34, Q20 (moment), Q35, Q36 par le chef ; Q1
 
 ## Reste à faire, dans l'ordre
 
-0. Lire la boîte `boites/claude-2/` : tout message **postérieur au 4 déc., 0 h 40** passe avant le reste (celui de 0 h 40 est traité). Une objection de relecture se traite comme Q8 et Q38.
-1. Reporter l'avis juridique (Q32, Q35 : R11, R11b, R12) dès qu'il arrive ; si le contrat v1.4 § 3.8 change (Q37 confirmée), le relire contre R10b § 4 (ordre D4, D3, $C$ ; durée nominale $d(\ell)$). Prochaine question : **Q39**.
+0. Lire la boîte `boites/claude-2/` : tout message **postérieur au 4 déc., 1 h 15** passe avant le reste (ceux de 0 h 40 et 1 h 15 sont traités). Une objection de relecture se traite comme Q8 et Q38.
+1. Reporter l'avis juridique (Q32, Q35 : R11, R11b, R12) dès qu'il arrive ; reporter la réponse à Q39 dans R10b § 4 (et relire la table d'héritage du contrat si elle change). Prochaine question : **Q40**.
 2. Si le chef dépose des PDF dans `boites/claude-2/` : De Coster et al. [18] (confronter R11b § 5.2), Gower 1971 [43], JSTOR 3010580, Qu et al. 2009, ITC-2007 piste 1, Kiefer 2017 (refaire R7 § 3 sur texte).
 3. Si le chef le demande : revérifier ligne à ligne les colonnes Timefold et noyau du modèle (§ 3, § 4) ; lire l'aide en ligne d'aSc sur son panneau IA (R12 § 1).
 4. Les expériences (R1 § 4, R4 § 5, R5 § 4, R6 § 5, R10 § 6, R11b § 6, R12 § 4) reviennent au coordinateur et aux agents qui codent, pas au chercheur.
@@ -74,17 +86,17 @@ git -C "..\mot-14-recherche" push origin etude/mot-14-recherche
 
 ```text
 Tu reprends la recherche de MOT-14 (Claude n° 2), branche etude/mot-14-recherche,
-dans le dossier ..\travaux-planner\mot-14-recherche.
-Lis AGENTS.md, le brief ..\boites\claude-2\BRIEF-MOT-14-recherche.md, docs/recherche/ETAT.md,
+dans le dossier ..	ravaux-planner\mot-14-recherche.
+Lis AGENTS.md, le brief ..oites\claude-2\BRIEF-MOT-14-recherche.md, docs/recherche/ETAT.md,
 docs/recherche/QUESTIONS.md et cette fiche (docs/sessions/2026-12-04-etude-mot-14-recherche.md).
-Fait : voir les tableaux « Fait », « Reprise du 4 déc. » et « Reprise 2 », et ETAT.md
-(R1 à R12 écrits ; Q1 à Q38 tranchées sauf Q32 ; relecture du coordinateur de 0 h 40 traitée).
-Reste : la première ligne de « Reste à faire » (lire d'abord la boîte ..\boites\claude-2\ :
-seuls les messages après le 4 déc., 0 h 40 sont nouveaux ; puis docs/plan/decisions.md de la
-branche de coordination et les derniers commits de etude/mot-14-banc-solveur, contrat § 3.8 ;
-questions à partir de Q39).
-En attente : Q32 (avis juridique), confirmation de Q37 par le chef et alignement du contrat,
-PDF à déposer par le chef.
+Fait : voir les tableaux « Fait », « Reprise du 4 déc. », « Reprise 2 » et « Reprise 3 », et ETAT.md
+(R1 à R12 écrits ; Q1 à Q39 tranchées sauf Q32 et Q39 ; messages du coordinateur de 0 h 40 et 1 h 15
+traités ; contrat § 3.8 aligné sur Q37).
+Reste : la première ligne de « Reste à faire » (lire d'abord la boîte ..oites\claude-2\ :
+seuls les messages après le 4 déc., 1 h 15 sont nouveaux ; puis docs/plan/decisions.md de la
+branche de coordination et les derniers commits de etude/mot-14-banc-solveur, contrat § 3.8,
+table d'héritage ; questions à partir de Q40).
+En attente : Q32 (avis juridique), Q39 (coordinateur, héritage EN_MEME_TEMPS), PDF à déposer par le chef.
 Règles : n'écrire que docs/recherche/, docs/MODELE_MATHEMATIQUE.md et la fiche de session ;
 chaque affirmation sourcée ou étiquetée ; fiches de 100 lignes au plus ; aucun calcul lourd ;
 commits locaux sans ligne de co-auteur ; jamais de git push.
