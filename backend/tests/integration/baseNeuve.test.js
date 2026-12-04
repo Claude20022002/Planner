@@ -3,7 +3,7 @@ import { Sequelize } from "sequelize";
 import sequelize from "../../config/db.js";
 import { resetDatabase, closeDatabase } from "./helpers/testApp.js";
 import { migrateurPour } from "../../migrations/migrator.js";
-import { up as ajouterMarge } from "../../migrations/0100-marge-capacite-salles.js";
+import { up as ajouterMarge, down as retirerMarge } from "../../migrations/0100-marge-capacite-salles.js";
 import { installerEcolePilote } from "../../demo/ecolePilote.js";
 import { identite, identitePublique, oublierIdentite } from "../../services/etablissement/identite.js";
 
@@ -151,6 +151,13 @@ describe("Base d'origine (des comptes avant la migration 0003)", () => {
         await base.query("UPDATE Salles SET marge_places = 0, capacite_max = 29 WHERE nom_salle = 'S01'");
         await ajouterMarge({ queryInterface });
         expect((await lireSalles())[0]).toEqual({ capacite: 30, marge_places: 0, capacite_max: 29 });
+        // La descente garde les valeurs saisies, et se rejoue avec la montée une fois les colonnes vides
+        await expect(retirerMarge({ queryInterface })).rejects.toThrow("0100 (descente)");
+        await base.query("UPDATE Salles SET marge_places = NULL, capacite_max = NULL");
+        await retirerMarge({ queryInterface });
+        expect(Object.keys(await queryInterface.describeTable("Salles"))).not.toEqual(expect.arrayContaining(["marge_places"]));
+        await ajouterMarge({ queryInterface });
+        expect(await lireSalles()).toHaveLength(3);
     });
 });
 

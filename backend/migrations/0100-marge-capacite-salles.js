@@ -8,6 +8,11 @@ export const up = async ({ queryInterface }) => {
     }
 };
 
-export const down = async () => {
-    throw new Error("La migration 0100 est additive : conserver les colonnes lors d'un retour du code.");
+export const down = async ({ queryInterface }) => {
+    const [[{ total }]] = await queryInterface.sequelize.query(
+        "SELECT COUNT(*) AS total FROM Salles WHERE marge_places IS NOT NULL OR capacite_max IS NOT NULL"
+    );
+    if (Number(total) > 0) throw new Error("0100 (descente) : des salles ont une marge ou un plafond saisis ; retirez-les avant");
+    await queryInterface.removeColumn("Salles", "capacite_max");
+    await queryInterface.removeColumn("Salles", "marge_places");
 };
