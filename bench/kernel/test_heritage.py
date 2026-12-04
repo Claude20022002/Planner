@@ -77,6 +77,22 @@ def auditer(dossier, probleme, etats):
     return java
 
 
+def test_q39_deux_libres_a_la_meme_heure_rendent_la_faute_nouvelle(dossier):
+    probleme = contre_exemple_q39()
+    probleme["lecons"][3].update(enseignants=[3], groupes=[3], groupesDirects=[3], feuilles=[3])
+    probleme["ressources"] += [dict(nature="ENSEIGNANT", id=3), dict(nature="GROUPE", id=3)]
+    probleme["salles"].append(room(3))
+    une_libre = [assignment("a", 1, 1), assignment("b", 1, 2), assignment("c", 4, 1)]
+    avec_absence = une_libre + [assignment("d", None, None)]
+    deux_libres = une_libre + [assignment("d", 1, 3)]
+
+    rapport = verify(*documents(probleme, deux_libres))
+    assert rapport["hard"]["d_ensemble"] == 1 and not rapport["feasible"]
+    assert auditer(dossier, probleme, [avec_absence, deux_libres, avec_absence]) == [
+        {"d_ensemble": 1}, {}, {"d_ensemble": 1},
+    ]
+
+
 @pytest.mark.parametrize("duree,date,compte", [(60, False, 0), (60, True, 0), (30, True, 2)])
 def test_h11_evolue_au_fil_des_poses(dossier, duree, date, compte):
     probleme = journee_depassee()
