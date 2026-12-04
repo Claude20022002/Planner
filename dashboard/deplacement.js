@@ -10,6 +10,8 @@ import { proposerReparations } from './js/deplacement/reparations.js';
 import { lierForcage } from './js/deplacement/forcage.js';
 import { basculerEpingle, compterEpingles, libelleEpingles } from './js/deplacement/epingles.js';
 import { estAnnulationClavier, phrasePublication } from './js/deplacement/brouillon.js';
+import { estConsultationSeule } from './js/deplacement/consultation.js';
+import { lierChrome } from './js/deplacement/chrome.js';
 import {
   rendreGrille,
   rendreListeCibles,
@@ -35,6 +37,10 @@ const elDial = () => document.getElementById('dialogue-deplacer');
 const elCibles = () => document.getElementById('liste-cibles');
 let forcage;
 
+function consultation() {
+  return estConsultationSeule(window.innerWidth);
+}
+
 function seanceSel() {
   return etat.seances.find((s) => s.id === etat.selectionId) || null;
 }
@@ -58,6 +64,7 @@ function focusSeance(id) {
 function cbs() {
   return {
     onEpingler: (id) => {
+      if (consultation()) return;
       pousserHistorique();
       if (!basculerEpingle(etat.seances, id)) return;
       etat.selectionId = id;
@@ -66,10 +73,11 @@ function cbs() {
     onSelect: (id) => {
       etat.selectionId = id;
       const s = etat.seances.find((x) => x.id === id);
-      document.getElementById('btn-deplacer').disabled = !s || s.epinglee;
+      document.getElementById('btn-deplacer').disabled = consultation() || !s || s.epinglee;
       rafraichir();
     },
     onDragStart: (id) => {
+      if (consultation()) return;
       const s = etat.seances.find((x) => x.id === id);
       if (!s || s.epinglee) return;
       etat.selectionId = id;
@@ -98,7 +106,12 @@ function rafraichir() {
     selectionId: etat.selectionId,
   }, cbs());
 
-  document.getElementById('btn-annuler').disabled = etat.historique.length === 0;
+  const sel = seanceSel();
+  document.getElementById('btn-deplacer').disabled = consultation() || !sel || sel.epinglee;
+  document.getElementById('btn-annuler').disabled = consultation() || etat.historique.length === 0;
+  document.getElementById('btn-publier').disabled = consultation();
+  document.body.dataset.consultation = consultation() ? 'telephone' : 'modification';
+  document.getElementById('note-consultation').hidden = !consultation();
   document.getElementById('compteur-epingles').textContent =
     libelleEpingles(compterEpingles(etat.seances));
 
@@ -109,6 +122,9 @@ function rafraichir() {
       propositions: etat.panneau.propositions,
       peutForcer: etat.panneau.peutForcer,
       onForcer: etat.panneau.onForcer,
+      onChercher: () => {
+        afficherRegle('Chercher plus loin · délai fictif de 1 s dépassé. Aucun appel au noyau.');
+      },
       onAppliquer: appliquerProposition,
       onFermer: () => {
         etat.panneau = null;
@@ -123,6 +139,7 @@ function rafraichir() {
 }
 
 function deposer(jour, creneau) {
+  if (consultation()) return;
   const id = etat.enGlisse || etat.selectionId;
   const s = etat.seances.find((x) => x.id === id);
   if (!s || s.epinglee) return;
@@ -165,11 +182,12 @@ function appliquerProposition(p) {
 }
 
 function publier() {
+  if (consultation()) return;
   afficherRegle(phrasePublication());
 }
 
 function annuler() {
-  if (!etat.historique.length) return;
+  if (consultation() || !etat.historique.length) return;
   etat.seances = etat.historique.pop();
   etat.panneau = null;
   etat.enGlisse = null;
@@ -197,6 +215,7 @@ function piegerTab(e) {
 }
 
 function ouvrirDeplacerVers() {
+  if (consultation()) return;
   const s = seanceSel();
   if (!s || s.epinglee) return;
   etat.dialogueOuvert = true;
@@ -221,36 +240,11 @@ function fermerDialogue() {
   focusSeance(etat.selectionId);
 }
 
-function themeActuel() {
-  const attr = document.documentElement.getAttribute('data-theme');
-  if (attr === 'sombre' || attr === 'clair') return attr;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair';
-}
-
-function syncBoutonTheme() {
-  const sombre = themeActuel() === 'sombre';
-  const btn = document.getElementById('btn-theme');
-  btn.textContent = sombre ? 'Clair' : 'Sombre';
-  btn.setAttribute('aria-pressed', sombre ? 'true' : 'false');
-}
-
-function basculerTheme() {
-  const sombre = themeActuel() === 'sombre';
-  document.documentElement.setAttribute('data-theme', sombre ? 'clair' : 'sombre');
-  syncBoutonTheme();
-}
-
-function afficherPoids() {
-  const el = document.getElementById('poids-page');
-  const ko = Number(el.dataset.poidsKo || '0');
-  el.textContent = ko
-    ? `Poids affiché (EP-19) · ${ko} Ko transférés estimés — fichiers de la maquette (mesure locale).`
-    : 'Poids affiché (EP-19) · lancez outils/mesurer-poids-deplacement.mjs';
-}
-
 function init() {
+  lierChrome();
   forcage = lierForcage(etat, {
     onForce: ({ id, jour, creneau }) => {
+      if (consultation()) return;
       const s = etat.seances.find((x) => x.id === id);
       if (!s || s.epinglee) return;
       pousserHistorique();
@@ -261,7 +255,6 @@ function init() {
       rafraichir();
     },
   });
-  document.getElementById('btn-theme').addEventListener('click', basculerTheme);
   document.getElementById('btn-annuler').addEventListener('click', annuler);
   document.getElementById('btn-publier').addEventListener('click', publier);
   document.addEventListener('keydown', (e) => {
@@ -283,8 +276,7 @@ function init() {
       rafraichir();
     }
   });
-  syncBoutonTheme();
-  afficherPoids();
+  window.addEventListener('resize', () => rafraichir());
   afficherRegle('');
   rafraichir();
 }

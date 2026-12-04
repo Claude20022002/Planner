@@ -20,6 +20,7 @@ import {
 import { proposerReparations } from '../js/deplacement/reparations.js';
 import { basculerEpingle, libelleEpingles } from '../js/deplacement/epingles.js';
 import { estAnnulationClavier, phrasePublication } from '../js/deplacement/brouillon.js';
+import { estConsultationSeule } from '../js/deplacement/consultation.js';
 
 const racine = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -51,12 +52,14 @@ describe('CU-03 évaluation des cases', () => {
     assert.ok(pins.every((s) => s.ens && s.titre));
   });
 
-  it('propositions 1, 2 et 3 séances', () => {
+  it('propositions sans chaîne de 3 séances', () => {
     const s = SEANCES_INITIALES.find((x) => x.id === 's1');
     const ev = evaluerCase(s, 'mar', 'c09', SEANCES_INITIALES);
     const props = proposerReparations(s, 'mar', 'c09', ev, SEANCES_INITIALES);
-    assert.equal(props.length, 3);
-    assert.deepEqual(props.map((p) => p.seancesDeplacees), [1, 2, 3]);
+    assert.ok(props.length <= 3);
+    assert.ok(props.every((p) => p.seancesDeplacees <= 2));
+    assert.ok(props.every((p) => p.enPlusDuGeste <= 2));
+    assert.equal(props.some((p) => p.seancesDeplacees === 3), false);
     assert.ok(props.every((p) => /fictif/i.test(p.gain) && /fictif/i.test(p.cout)));
   });
 
@@ -184,6 +187,45 @@ describe('Q16 brouillon', () => {
   });
 });
 
+describe('Q18 réparation', () => {
+  it('au plus 2 séances en plus du geste, trois propositions au plus, puis chercher plus loin', async () => {
+    for (const seance of SEANCES_INITIALES) {
+      if (seance.epinglee) continue;
+      for (const j of JOURS) {
+        for (const c of CRENEAUX) {
+          const ev = evaluerCase(seance, j.id, c.id, SEANCES_INITIALES);
+          const props = proposerReparations(seance, j.id, c.id, ev, SEANCES_INITIALES);
+          assert.ok(props.length <= 3);
+          for (const p of props) {
+            assert.ok(p.seancesDeplacees <= 2, p.titre);
+            assert.ok(p.enPlusDuGeste <= 2, p.titre);
+            assert.ok((p.mouvements?.length || 0) <= 2, p.titre);
+            assert.notEqual(p.seancesDeplacees, 3);
+          }
+        }
+      }
+    }
+    const panneau = await readFile(join(racine, 'js/deplacement/propositions.js'), 'utf8');
+    assert.match(panneau, /Chercher plus loin/);
+    const page = await readFile(join(racine, 'deplacement.js'), 'utf8');
+    assert.match(page, /délai fictif de 1 s/);
+  });
+});
+
+describe('Q17 téléphone', () => {
+  it('consultation seule à 390 px', async () => {
+    assert.equal(estConsultationSeule(390), true);
+    assert.equal(estConsultationSeule(391), false);
+    const css = await readFile(join(racine, 'deplacement.css'), 'utf8');
+    const html = await readFile(join(racine, 'deplacement.html'), 'utf8');
+    const js = await readFile(join(racine, 'deplacement.js'), 'utf8');
+    assert.match(css, /@media \(max-width:\s*390px\)/);
+    assert.match(html, /note-consultation/);
+    assert.match(html, /Consultation seule/);
+    assert.match(js, /estConsultationSeule/);
+  });
+});
+
 describe('CU-03 livrables statiques', () => {
   it('page et modules sans http(s) hors SVG', async () => {
     const fichiers = [
@@ -197,6 +239,8 @@ describe('CU-03 livrables statiques', () => {
       'js/deplacement/epingles.js',
       'js/deplacement/forcage.js',
       'js/deplacement/brouillon.js',
+      'js/deplacement/consultation.js',
+      'js/deplacement/chrome.js',
     ];
     for (const f of fichiers) {
       const texte = await readFile(join(racine, f), 'utf8');
@@ -222,6 +266,8 @@ describe('CU-03 livrables statiques', () => {
       'js/deplacement/epingles.js',
       'js/deplacement/forcage.js',
       'js/deplacement/brouillon.js',
+      'js/deplacement/consultation.js',
+      'js/deplacement/chrome.js',
     ];
     for (const f of fichiers) {
       const texte = await readFile(join(racine, f), 'utf8');
@@ -243,6 +289,8 @@ describe('CU-03 livrables statiques', () => {
       'js/deplacement/epingles.js',
       'js/deplacement/forcage.js',
       'js/deplacement/brouillon.js',
+      'js/deplacement/consultation.js',
+      'js/deplacement/chrome.js',
     ];
     let total = 0;
     for (const f of assets) total += (await stat(join(racine, f))).size;

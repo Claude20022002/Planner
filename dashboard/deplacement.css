@@ -16,6 +16,11 @@
   border-radius: var(--rayon-commande);
 }
 .mention-admin { margin: 0; font-size: var(--texte-petit); color: var(--texte-second); }
+.note-consultation { margin: 0; font-size: var(--texte-petit); font-weight: 700; }
+@media (max-width: 390px) {
+  #btn-deplacer, #btn-annuler, #btn-publier, .seance-pin-btn { display: none; }
+  .seance { cursor: default; }
+}
 .barre-actions { display: flex; flex-wrap: wrap; gap: var(--espace-1); }
 .btn-sec, .btn-prim {
   font: inherit; font-weight: 600; border-radius: var(--rayon-commande);
