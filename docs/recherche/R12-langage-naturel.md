@@ -25,12 +25,12 @@
 **Chaîne** (*proposition*) : phrase → proposition structurée (JSON validé contre le schéma de l'opération ; identifiants vérifiés dans la base) → **reformulation en clair écrite par Planner à partir du JSON**, pas par le modèle → confirmation de l'utilisateur (comme TRACE-cs) → application par le chemin habituel (brouillon, aperçu, Ctrl+Z, CU-04) → vérificateur. Une traduction fausse se voit donc **avant** d'agir, et la phrase montrée ne peut pas mentir sur ce qui sera fait.
 **Refus en clair** : une phrase qui ne tombe dans aucune opération reçoit « Je ne sais pas faire cela » et les réglages voisins, jamais une approximation silencieuse. Plusieurs lectures possibles : on les montre toutes, l'utilisateur choisit.
 **O4 sans modèle de langue d'abord** : les certificats (comptage, conditions C et T de R10) et les phrases de refus sont déjà des textes ; le modèle ne sert qu'à **comprendre** la question, pas à rédiger un fait.
-**Où les mots aident** (*hypothèse*, d'après [48]) : O2 et O3 (« pas plus de 4 h de suite pour les L1 », « les TP de chimie jamais le vendredi ») ; O1 reste plus simple au glisser-déposer.
+**Où les mots aident** (*hypothèse*, d'après [48]) : O2 et O3 (« pas plus de 4 h de suite pour les L1 », « les TP de chimie jamais le vendredi ») ; O1 reste plus simple au glisser-déposer. **Décidé (chef, 4 déc., Q36)** : si l'étude devient une fonction, O2, O3 et O4 d'abord ; O1 reste au glisser-déposer.
 
 ## 3. Données et réglage
 
 - Planner a déjà un client d'IA réglé par l'exploitant : sans clé, rien ne part (`docs/envois-sortants.md:12`, `:23` ; décision QUA-10 du 16 nov. ; `backend/services/ia/client.js`). R12 le réutiliserait : aucune dépendance nouvelle (*lecture*).
-- Ce qui partirait : la phrase, et les libellés nécessaires à la traduction (noms d'enseignants, de groupes, de salles). C'est un **envoi nouveau** vers un tiers, qui doit entrer dans `envois-sortants.md`. *Proposition* : remplacer les noms par des codes avant l'envoi (« enseignant 7 ») et les remettre au retour ; activation par l'école, pas seulement par l'exploitant. Lycée : données de mineurs, décision du chef. Avis juridique avant tout envoi (Q35).
+- Ce qui partirait : la phrase, et les libellés nécessaires à la traduction (noms d'enseignants, de groupes, de salles). C'est un **envoi nouveau** vers un tiers, qui doit entrer dans `envois-sortants.md`. *Proposition* : remplacer les noms par des codes avant l'envoi (« enseignant 7 ») et les remettre au retour ; activation par l'école, pas seulement par l'exploitant. Lycée : données de mineurs, décision du chef. Avis juridique avant tout envoi. **Décidé (chef, 4 déc., Q35)** : proposition suivie (codes avant l'envoi, activation par l'école, ligne dans `envois-sortants.md`, lycée exclu pour l'instant, avis juridique avant tout envoi).
 
 ## 4. Épreuves écrites avant (si l'étude devient une fonction)
 
@@ -45,4 +45,4 @@
 
 ## 5. Questions
 
-Q35 (chef, légal) et Q36 (chef, produit) : [QUESTIONS.md](QUESTIONS.md).
+Q35 et Q36 tranchées par le chef le 4 déc. ([QUESTIONS.md](QUESTIONS.md)). Rien n'est ouvert ici ; l'avis juridique reste à demander avant tout envoi.
