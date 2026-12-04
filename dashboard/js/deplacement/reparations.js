@@ -1,5 +1,6 @@
 /**
- * Propositions de réparation locale (données fictives, aucun appel au noyau).
+ * Réparations locales (Q18) : au plus 2 séances en plus du geste,
+ * au plus trois propositions. La suite est « chercher plus loin ».
  * Une proposition applicable ne laisse jamais deux séances dans une case.
  */
 import {
@@ -61,35 +62,7 @@ export function proposerReparations(seance, jour, creneau, evaluation, seances) 
     mouvements: mvt2,
   };
 
-  const ignores = new Set([seance.id, conflit?.id].filter(Boolean));
-  const troisieme = seances.find((s) => !ignores.has(s.id) && !s.epinglee);
-  let mvt3 = [];
-  if (conflit && libre && troisieme) {
-    const apresDeux = simulerMouvements(seances, mvt2);
-    const libre3 = trouverCaseLibre(troisieme, apresDeux, seance.id, conflit.id);
-    if (libre3) {
-      mvt3 = [
-        ...mvt2,
-        { id: troisieme.id, jour: libre3.jour, creneau: libre3.creneau },
-      ];
-    }
-  }
-  const troisOk = mvt3.length === 3 && !aCaseDouble(simulerMouvements(seances, mvt3));
-  const p3 = {
-    id: 'p3',
-    seancesDeplacees: 3,
-    enPlusDuGeste: 2,
-    titre: 'Réparer · 3 séances',
-    detail: troisOk
-      ? `Chaîne de trois déplacements : « ${seance.titre} », « ${conflit.titre} », « ${troisieme.titre} ».`
-      : 'Chaîne de trois déplacements impossible sans collision (scénario fictif).',
-    gain: 'Gain fictif · +41 (souple)',
-    cout: 'Coût fictif · 3 changements',
-    applicable: troisOk,
-    mouvements: mvt3,
-  };
-
-  return [p1, p2, p3];
+  return [p1, p2].filter((p) => p.enPlusDuGeste <= 2).slice(0, 3);
 }
 
 function trouverCaseLibre(seance, seances, ...ignores) {

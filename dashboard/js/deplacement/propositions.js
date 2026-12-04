@@ -1,8 +1,8 @@
 /**
- * Panneau « propositions » : réparer en 1, 2 ou 3 déplacements.
+ * Panneau des propositions, puis « chercher plus loin » (Q18).
  */
 export function rendrePropositions(racine, {
-  visible, regle, propositions, peutForcer, onForcer, onAppliquer, onFermer,
+  visible, regle, propositions, peutForcer, onForcer, onChercher, onAppliquer, onFermer,
 }) {
   if (!visible) {
     racine.hidden = true;
@@ -63,6 +63,12 @@ export function rendrePropositions(racine, {
   fermer.textContent = 'Fermer';
   fermer.addEventListener('click', () => onFermer?.());
   actions.appendChild(fermer);
+  const plus = document.createElement('button');
+  plus.type = 'button';
+  plus.className = 'btn-sec';
+  plus.textContent = 'Chercher plus loin';
+  plus.addEventListener('click', () => onChercher?.());
+  actions.appendChild(plus);
   if (peutForcer) {
     const forcer = document.createElement('button');
     forcer.type = 'button';
