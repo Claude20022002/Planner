@@ -72,16 +72,13 @@ for (const s of scenarios) {
       btn.setAttribute('aria-pressed', theme === 'sombre' ? 'true' : 'false');
     }
   }, s.theme);
-  // Scénario visible : sélection + panneau propositions (dépôt orange/rouge simulé via UI)
-  await page.click('.seance:not(.seance-epinglee)');
-  await page.click('#btn-deplacer');
-  await page.waitForSelector('#liste-cibles button.cible-rouge, #liste-cibles button.cible-orange', { timeout: 3000 }).catch(() => {});
-  const cible = page.locator('#liste-cibles button.cible-rouge, #liste-cibles button.cible-orange').first();
-  if (await cible.count()) {
-    await cible.click();
-    await page.waitForSelector('#panneau-propositions:not([hidden])', { timeout: 2000 }).catch(() => {});
-  } else {
-    await page.click('#btn-fermer-dialogue').catch(() => {});
+  // Carte puis case vide « fin de journée » (règle réglable), même aperçu que le glisser.
+  // À 390 px la consultation bloque le dépôt : la capture montre la grille seule.
+  if (s.w > 390) {
+    await page.click('.seance[data-id="s1"] .seance-choix');
+    await page.waitForSelector('.case-impossible', { timeout: 3000 });
+    await page.click('.case[data-jour="mer"][data-creneau="c16"]');
+    await page.waitForSelector('#panneau-propositions:not([hidden])', { timeout: 2000 });
   }
   await page.screenshot({ path: join(out, `${s.nom}.png`), fullPage: true });
   await page.close();
