@@ -18,6 +18,7 @@ import {
   motifAcceptable,
 } from '../js/deplacement/donnees.js';
 import { proposerReparations } from '../js/deplacement/reparations.js';
+import { basculerEpingle, libelleEpingles } from '../js/deplacement/epingles.js';
 
 const racine = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -135,11 +136,32 @@ describe('Q14 refus et forçage', () => {
     assert.equal(motifAcceptable(' '), false);
     assert.equal(motifAcceptable('remplacement fictif'), true);
     const html = await readFile(join(racine, 'deplacement.html'), 'utf8');
-    const js = await readFile(join(racine, 'deplacement.js'), 'utf8');
+    const js = await readFile(join(racine, 'js/deplacement/forcage.js'), 'utf8');
     assert.match(html, /motif-forcer/);
     assert.match(html, /pas journalisé/i);
     assert.match(js, /motifAcceptable/);
     assert.doesNotMatch(js, /localStorage/);
+  });
+});
+
+describe('Q15 épingle', () => {
+  it('un seul niveau, au clic et au clavier, avec le compteur', async () => {
+    assert.equal(libelleEpingles(0), '0 séances épinglées');
+    assert.equal(libelleEpingles(1), '1 séance épinglée');
+    assert.equal(libelleEpingles(2), '2 séances épinglées');
+    const copie = clonerSeances(SEANCES_INITIALES);
+    const id = copie.find((s) => !s.epinglee).id;
+    assert.equal(basculerEpingle(copie, id), true);
+    assert.equal(copie.find((s) => s.id === id).epinglee, true);
+    basculerEpingle(copie, id);
+    assert.equal(copie.find((s) => s.id === id).epinglee, false);
+    const html = await readFile(join(racine, 'deplacement.html'), 'utf8');
+    const grille = await readFile(join(racine, 'js/deplacement/grille.js'), 'utf8');
+    assert.match(html, /compteur-epingles/);
+    assert.match(grille, /seance-pin-btn/);
+    assert.match(grille, /Épingler/);
+    assert.match(grille, /aria-pressed/);
+    assert.doesNotMatch(grille, /peut bouger/);
   });
 });
 
@@ -153,6 +175,8 @@ describe('CU-03 livrables statiques', () => {
       'js/deplacement/grille.js',
       'js/deplacement/propositions.js',
       'js/deplacement/reparations.js',
+      'js/deplacement/epingles.js',
+      'js/deplacement/forcage.js',
     ];
     for (const f of fichiers) {
       const texte = await readFile(join(racine, f), 'utf8');
@@ -175,6 +199,8 @@ describe('CU-03 livrables statiques', () => {
       'js/deplacement/grille.js',
       'js/deplacement/propositions.js',
       'js/deplacement/reparations.js',
+      'js/deplacement/epingles.js',
+      'js/deplacement/forcage.js',
     ];
     for (const f of fichiers) {
       const texte = await readFile(join(racine, f), 'utf8');
@@ -193,6 +219,8 @@ describe('CU-03 livrables statiques', () => {
       'js/deplacement/grille.js',
       'js/deplacement/propositions.js',
       'js/deplacement/reparations.js',
+      'js/deplacement/epingles.js',
+      'js/deplacement/forcage.js',
     ];
     let total = 0;
     for (const f of assets) total += (await stat(join(racine, f))).size;

@@ -144,13 +144,16 @@ function lierCasesDrop(racine, cbs) {
 }
 
 function rendrePastille(seance, selectionId, cbs) {
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'seance';
-  if (seance.epinglee) btn.classList.add('seance-epinglee');
-  if (selectionId === seance.id) btn.classList.add('seance-selection');
-  btn.dataset.id = seance.id;
-  btn.setAttribute(
+  const article = document.createElement('article');
+  article.className = 'seance';
+  article.dataset.id = seance.id;
+  if (seance.epinglee) article.classList.add('seance-epinglee');
+  if (selectionId === seance.id) article.classList.add('seance-selection');
+
+  const choix = document.createElement('button');
+  choix.type = 'button';
+  choix.className = 'seance-choix';
+  choix.setAttribute(
     'aria-label',
     [
       seance.titre,
@@ -160,38 +163,37 @@ function rendrePastille(seance, selectionId, cbs) {
       seance.epinglee ? 'épinglée' : 'déplaçable',
     ].join(' · '),
   );
-
   const titre = document.createElement('span');
   titre.className = 'seance-titre';
   titre.textContent = seance.titre;
-  btn.appendChild(titre);
-
   const meta = document.createElement('span');
   meta.className = 'seance-meta';
   meta.textContent = `${seance.ens} · ${seance.groupe}`;
-  btn.appendChild(meta);
+  choix.append(titre, meta);
+  choix.addEventListener('click', () => cbs.onSelect?.(seance.id));
 
-  if (seance.epinglee) {
-    const pin = document.createElement('span');
-    pin.className = 'seance-pin';
-    pin.textContent = 'Épinglée';
-    pin.title = 'Séance épinglée : non déplaçable';
-    btn.appendChild(pin);
-  }
-
-  btn.addEventListener('click', () => cbs.onSelect?.(seance.id));
+  const pin = document.createElement('button');
+  pin.type = 'button';
+  pin.className = 'seance-pin-btn';
+  pin.textContent = seance.epinglee ? 'Désépingler' : 'Épingler';
+  pin.setAttribute('aria-pressed', seance.epinglee ? 'true' : 'false');
+  pin.addEventListener('click', (e) => {
+    e.stopPropagation();
+    cbs.onEpingler?.(seance.id);
+  });
 
   if (!seance.epinglee) {
-    btn.draggable = true;
-    btn.addEventListener('dragstart', (e) => {
+    article.draggable = true;
+    article.addEventListener('dragstart', (e) => {
       e.dataTransfer.setData('text/plain', seance.id);
       e.dataTransfer.effectAllowed = 'move';
       cbs.onDragStart?.(seance.id);
     });
-    btn.addEventListener('dragend', () => cbs.onDragEnd?.());
+    article.addEventListener('dragend', () => cbs.onDragEnd?.());
   }
 
-  return btn;
+  article.append(choix, pin);
+  return article;
 }
 
 /** Liste clavier des cases pour « Déplacer vers… » (boutons, sans listbox/option). */

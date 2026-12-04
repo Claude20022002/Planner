@@ -109,12 +109,18 @@
 }
 .seance-titre { font-weight: 700; }
 .seance-meta { color: var(--texte-second); }
-.seance-pin {
-  display: inline-block; max-width: 100%; margin-top: 0.15rem; padding: 0 0.35rem;
-  border-radius: 2px; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.04em;
-  text-transform: uppercase; background: var(--bleu-pale); color: var(--bleu-nuit);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+.seance-choix {
+  display: grid; gap: 0.1rem; width: 100%; min-width: 0; text-align: left;
+  font: inherit; color: inherit; background: transparent; border: 0; padding: 0;
+  cursor: inherit;
 }
+.seance-pin-btn {
+  justify-self: start; max-width: 100%; margin-top: 0.15rem; padding: 0 0.35rem;
+  border: 0; border-radius: 2px; font: inherit; font-size: 0.65rem; font-weight: 700;
+  letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer;
+  background: var(--bleu-pale); color: var(--bleu-nuit);
+}
+.compteur-epingles { margin: 0; font-size: var(--texte-petit); font-weight: 700; }
 .seance-epinglee { cursor: not-allowed; border-style: dashed; opacity: 0.92; }
 .seance-selection { border-color: var(--focus); box-shadow: 0 0 0 2px rgb(42 103 159 / 25%); }
 .seance-glisse { opacity: 0.55; }
@@ -175,7 +181,7 @@
   .grille-semaine th, .grille-semaine td { padding: 0.15rem; }
   .seance { font-size: 0.6rem; min-height: 2.4rem; padding: 0.15rem; }
   .seance-meta { font-size: 0.55rem; }
-  .seance-pin { font-size: 0.5rem; letter-spacing: 0; padding: 0 0.2rem; }
+  .seance-pin-btn { font-size: 0.5rem; letter-spacing: 0; padding: 0 0.2rem; }
   .case-etat { font-size: 0.5rem; }
   .grille-semaine tbody th { width: 2.1rem; font-size: 0.6rem; }
 }
