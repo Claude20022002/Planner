@@ -29,7 +29,7 @@ def verify(instance, solution):
     report = Report(HARD_CODES + DECLARED_CODES, medium_codes,
                     tuple(WEIGHTS) + ("s10_overcapacity",) + DECLARED_CODES, pinned)
     if dated:
-        preferred, overcapacity, avoidable = calendar.evaluate(facts, report)
+        preferred, unplaced_preferred, overcapacity, avoidable = calendar.evaluate(facts, report)
     else:
         for code in HARD_CODES:
             getattr(hard, code)(facts, report)
@@ -37,7 +37,7 @@ def verify(instance, solution):
             getattr(soft, code)(facts, report)
         overcapacity, avoidable = capacity.evaluate(facts, report)
         declared.evaluate(facts, report)
-        preferred = soft.preferred_max(facts)
+        preferred, unplaced_preferred = soft.preferred_bounds(facts)
     mismatch = "overcapacity" in solution and overcapacity != sorted(
         solution["overcapacity"], key=lambda row: row["lesson_id"]
     )
@@ -58,7 +58,7 @@ def verify(instance, solution):
     feasible = complete and valid_placed
     partial = bool(n_unplaced and valid_placed and pinned <= facts.placements.keys()
                    and declared.paquets_entiers(facts, pinned))
-    return dict(
+    result = dict(
         feasible=feasible, complete=complete, hard=hard_counts, medium=medium_counts, soft=soft_counts,
         hard_total=hard_total, medium_total=sum(medium_counts.values()),
         status="feasible" if feasible else "unknown", partial=partial, n_unplaced=n_unplaced,
@@ -67,6 +67,10 @@ def verify(instance, solution):
         overcapacity=overcapacity, avoidable=avoidable, overcapacity_mismatch=mismatch,
         details={code: sorted(ids) for code, ids in sorted(report.details.items())},
     )
+    if partial:
+        preference_weight, default = WEIGHTS["s06_preferred"]
+        result["objective_placed"] = objective - weights.get(preference_weight, default) * unplaced_preferred
+    return result
 
 
 def compare_partials(a, b):
@@ -81,19 +85,8 @@ def compare_partials(a, b):
         ordre = comparer_fractions(parts_a[cle], parts_b[cle])
         if ordre:
             return ordre
-    cout_a, cout_b = _cout_place(*a), _cout_place(*b)
+    cout_a, cout_b = rapport_a["objective_placed"], rapport_b["objective_placed"]
     return (cout_b > cout_a) - (cout_b < cout_a)
-
-
-def _cout_place(instance, solution):
-    # La borne des préférences du coût C porte elle aussi sur les seules leçons placées.
-    affectations = [ligne for ligne in solution["assignments"] if ligne["slot_id"] is not None]
-    placees = {ligne["lesson_id"] for ligne in affectations}
-    probleme = instance["problem"]
-    lecons = [lecon for lecon in probleme["lecons"] if lecon["id"] in placees]
-    rapport = verify(dict(instance, problem=dict(probleme, lecons=lecons)),
-                     dict(solution, assignments=affectations))
-    return rapport["objective"]
 
 
 __all__ = ["InputError", "compare_partials", "verify"]

@@ -4,6 +4,8 @@ from subprocess import run
 
 import pytest
 
+from bench.generator import generate
+from bench.generator.specs import normalize
 from bench.verifier import compare_partials, verify
 from bench.verifier.tests.fixtures import assignment, documents, example, lesson, room, slot
 from bench.verifier.tests.test_pinned import paquet
@@ -32,7 +34,8 @@ def choisir(dossier, candidats):
     cmd = commande(chemin, trace)
     cmd[5] = "EssaiPartiel"
     resultat = run(cmd, check=True, capture_output=True, text=True, timeout=15)
-    return index.affectations([tuple(map(int, l.split())) for l in resultat.stdout.splitlines()])
+    cout, *placements = resultat.stdout.splitlines()
+    return index.affectations([tuple(map(int, l.split())) for l in placements]), int(cout)
 
 
 def doubles_et_simples():
@@ -76,8 +79,26 @@ def cout_place(calendrier=False):
 def test_ordre_comme_le_verificateur(dossier, cas, inverse):
     a, b = cas()
     assert compare_partials(a, b) == -1
-    assert choisir(dossier, [b, a] if inverse else [a, b]) == sorted(
-        b[1]["assignments"], key=lambda affectation: affectation["lesson_id"])
+    placements, cout = choisir(dossier, [b, a] if inverse else [a, b])
+    assert placements == sorted(b[1]["assignments"], key=lambda affectation: affectation["lesson_id"])
+    assert cout == verify(*b)["objective_placed"]
+
+
+@pytest.mark.parametrize(("scenario", "famille"), [("S1-easy", None), ("S2-easy", "holidays")])
+def test_cout_des_placees_sur_le_banc(dossier, scenario, famille):
+    spec = normalize(scenario)
+    if famille:
+        spec["calendar"] = famille
+    instance = generate(spec, seed=101)
+    temoin = instance["planted"]
+    affectations = [dict(a, slot_id=None, room_id=None) if i % 3 == 0 else a
+                    for i, a in enumerate(temoin["assignments"])]
+    solution = dict(temoin, assignments=affectations)
+    rapport = verify(instance, solution)
+    assert rapport["partial"] and rapport["preferred_max"] > 0
+    placements, cout = choisir(dossier, [(instance, solution)])
+    assert placements == sorted(affectations, key=lambda affectation: affectation["lesson_id"])
+    assert cout == rapport["objective_placed"]
 
 
 def test_paquets_recouvrants_retires_avant_de_mesurer(dossier):
@@ -91,7 +112,8 @@ def test_paquets_recouvrants_retires_avant_de_mesurer(dossier):
     a = documents(probleme, [assignment("a", 1, 1), assignment("b", 1, 2), assignment("c", 1, 3),
                             assignment("d", None, None), assignment("e", None, None)])
     b = _partiel(probleme, {"e": 4})
-    assert choisir(dossier, [b, a]) == b[1]["assignments"]
+    placements, _ = choisir(dossier, [b, a])
+    assert placements == b[1]["assignments"]
 
 
 def test_retrait_peut_creer_un_trajet_nouveau(dossier):
@@ -104,7 +126,8 @@ def test_retrait_peut_creer_un_trajet_nouveau(dossier):
     a = documents(probleme, [assignment("a", 1), assignment("b", 3, 2), assignment("c", 2, 3),
                             assignment("d", None, None)])
     b = _partiel(probleme, {"a": 1})
-    assert choisir(dossier, [b, a]) == b[1]["assignments"]
+    placements, _ = choisir(dossier, [b, a])
+    assert placements == b[1]["assignments"]
 
 
 def test_construction_restitue_le_partiel_apres_redemarrage(dossier):
@@ -145,4 +168,5 @@ def test_moitie_sans_faute_d_ensemble_ne_peut_pas_etre_conservee(dossier):
                             assignment("d", 4)])
     b = _partiel(probleme, {"d": 4})
     assert verify(*a)["hard"]["d_ensemble"] == 0 and not verify(*a)["partial"]
-    assert choisir(dossier, [b, a]) == b[1]["assignments"]
+    placements, _ = choisir(dossier, [b, a])
+    assert placements == b[1]["assignments"]

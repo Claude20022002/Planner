@@ -83,9 +83,14 @@ def s09_room_change(facts, report):
 
 
 def preferred_max(facts):
-    """Maximise les préférences de chaque leçon sur les créneaux recevables."""
+    """Retourne la borne totale des préférences pour les modèles du banc."""
+    return preferred_bounds(facts)[0]
+
+
+def preferred_bounds(facts):
+    """Retourne la borne des préférences totale et celle des leçons absentes."""
     if not any(wish == "PREFERE" for wish, _, _ in facts.wishes):
-        return 0
+        return 0, 0
 
     @lru_cache(maxsize=None)
     def maximum(regime, length, teachers):
@@ -101,4 +106,10 @@ def preferred_max(facts):
             best = max(best, facts.hits("PREFERE", teachers, ids))
         return best
 
-    return sum(maximum(l["regime"], l["longueur"], frozenset(l["enseignants"])) for l in facts.lessons.values())
+    total, unplaced = 0, 0
+    for key, lesson in facts.lessons.items():
+        best = maximum(lesson["regime"], lesson["longueur"], frozenset(lesson["enseignants"]))
+        total += best
+        if key not in facts.placements:
+            unplaced += best
+    return total, unplaced

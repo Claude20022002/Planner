@@ -43,6 +43,10 @@ final class MeilleurPartiel {
         return synchrones.length > 0;
     }
 
+    long coutPlace() {
+        return part.cout();
+    }
+
     private int dureeNominale(Donnees.Lecon lecon) {
         int meilleure = Integer.MAX_VALUE, simple = Integer.MAX_VALUE;
         for (Grille.Creneau c : d.grille.creneaux) {

@@ -90,6 +90,7 @@ def test_grille_vide_garde_le_rapport_sans_fabriquer_de_minutes_ni_de_classement
     partiel = _partiel(probleme, {})
     rapport = verify(*partiel)
     assert rapport["partial"] and rapport["placed_share"] == dict(total=[0, 0], worst_leaf=[0, 0])
+    assert rapport["objective_placed"] == 0
     with pytest.raises(InputError, match="durée nominale"):
         compare_partials(partiel, partiel)
 
@@ -138,12 +139,24 @@ def test_departage_par_le_cout_sur_les_lecons_placees(calendrier):
     if calendrier:
         probleme["calendrier"] = {"semaines": 2}
     probleme["lecons"][1]["enseignants"] = [2]
+    probleme["poidsDesRegles"] = {"Vœu : créneau préféré": 7}
     probleme["voeux"] = [dict(type="PREFERE", enseignantId=2, creneauId=creneau) for creneau in (1, 1, 4)]
-    a = _partiel(probleme, {"a": 1})  # 0 - 0 vœu atteint.
-    b = _partiel(probleme, {"b": 4})  # 2 - 1 vœu atteint, par semaine.
-    assert verify(*a)["objective"] is None and verify(*b)["objective"] is None
+    probleme["voeux"].append(dict(type="EVITER", enseignantId=1, creneauId=1))
+    a = _partiel(probleme, {"a": 1})  # 3 pour le vœu à éviter, par semaine.
+    b = _partiel(probleme, {"b": 4})  # 7 × (2 - 1) pour le vœu préféré, par semaine.
+    rapport_a, rapport_b = verify(*a), verify(*b)
+    assert rapport_a["objective"] is None and rapport_b["objective"] is None
+    semaines = 2 if calendrier else 1
+    assert rapport_a["preferred_max"] == rapport_b["preferred_max"] == 2 * semaines
+    assert rapport_a["objective_placed"] == 3 * semaines
+    assert rapport_b["objective_placed"] == 7 * semaines
     assert compare_partials(a, b) == 1
     assert compare_partials(b, a) == -1
     assert compare_partials(a, a) == 0
+    complet = _partiel(probleme, {"a": 1, "b": 4})
+    rapport_complet = verify(*complet)
+    assert rapport_complet["objective"] == 10 * semaines and "objective_placed" not in rapport_complet
+    invalide = verify(*_partiel(probleme, {"a": 999}))
+    assert not invalide["partial"] and "objective_placed" not in invalide
     with pytest.raises(InputError, match="partiels valides"):
-        compare_partials(a, _partiel(probleme, {"a": 1, "b": 4}))
+        compare_partials(a, complet)

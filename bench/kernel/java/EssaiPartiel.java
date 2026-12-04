@@ -20,6 +20,7 @@ public final class EssaiPartiel {
             }
         }
         if (meilleur.creneaux == null) return;
+        System.out.println(meilleur.coutPlace());
         for (int l = 0; l < d.lecons.length; l++) {
             System.out.printf("%d %d %d%n", l, meilleur.creneaux[l], meilleur.salles[l]);
         }

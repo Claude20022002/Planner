@@ -89,9 +89,14 @@ def wish_rules(facts, report, weeks, active, meetings):
         return best
 
     if not any(kind == "PREFERE" for kind, _, _ in by_key):
-        return 0
-    return sum(maximum(l["regime"], l["longueur"], frozenset(l["enseignants"]), active[key])
-               for key, l in facts.lessons.items())
+        return 0, 0
+    total, unplaced = 0, 0
+    for key, lesson in facts.lessons.items():
+        best = maximum(lesson["regime"], lesson["longueur"], frozenset(lesson["enseignants"]), active[key])
+        total += best
+        if key not in facts.placements:
+            unplaced += best
+    return total, unplaced
 
 
 def evaluate(facts, report):
@@ -131,6 +136,6 @@ def evaluate(facts, report):
         teaching = target["enseignementId"]
         missing = max(0, target["minutes"] - actual[teaching])
         report.add("m01_missing", (missing + 59) // 60, involved[teaching], "MOYEN")
-    preferred = wish_rules(facts, report, weeks, active, meetings)
+    preferred, unplaced_preferred = wish_rules(facts, report, weeks, active, meetings)
     rows, avoidable = capacity.evaluate(facts, report, meetings)
-    return preferred, rows, avoidable
+    return preferred, unplaced_preferred, rows, avoidable
