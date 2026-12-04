@@ -215,7 +215,11 @@ Le partage ne change pas les totaux : nouvelles + héritées = décompte de v1.3
 
 **Faisable** : aucun c01, aucun c02, aucune faute dure **nouvelle**. `hard_violations` garde les totaux ; `inherited_violations` (facultatif) donne la part héritée par code. Les niveaux moyen et souple, et `C`, sont inchangés.
 
-**Partiel** : c01 ≥ 1, c02 nul, aucune faute dure nouvelle sur les leçons placées, toutes les épinglées placées, chaque paquet `EN_MEME_TEMPS` dur placé en entier ou pas du tout (épinglées mises à part). Statut `unknown`, jamais `feasible` ; `n_unplaced` (facultatif) = nombre de c01. Deux partiels se comparent d'abord par `n_unplaced`, jamais par `C` seul.
+**Partiel** : c01 ≥ 1, c02 nul, aucune faute dure nouvelle sur les leçons placées, toutes les épinglées placées, chaque paquet `EN_MEME_TEMPS` dur placé en entier ou pas du tout (épinglées mises à part). Statut `unknown`, jamais `feasible` ; `n_unplaced` (facultatif) = nombre de c01. `n_unplaced` est rapporté, il ne départage pas.
+
+**Comparer deux partiels** (chef, 4 déc., Q37) : (1) part placée de la feuille la moins bien servie, la plus haute gagne (D4) ; (2) part placée au total (D3) ; (3) `C` sur les leçons placées, le plus bas gagne. Parts en minutes, comparées en **fractions exactes**, jamais en flottants.
+Minutes d'une leçon `d(l)`, les mêmes qu'elle soit placée ou non : la plus petite valeur de `end - start` (§ 3) parmi les créneaux de son régime (tous si nul) qui acceptent sa longueur (suivant exigé si `longueur = 2`), vœux et salles ignorés ; si aucun ne convient, `longueur` × la plus petite valeur de `fin - debut` de la grille.
+D3 = somme des `d(l)` placées / somme des `d(l)`. D4 = le minimum, sur les feuilles qui ont au moins une leçon, de la même part limitée aux leçons dont `leaves(l)` contient la feuille (un CM compte dans chacune) ; sans feuille, D4 = D3. Épinglées comprises. Champ facultatif `placed_share` = `{"total": [placées, total], "worst_leaf": [placées, total]}`, en minutes, non simplifiées ; à part égale, la feuille de plus petit identifiant.
 
 ## 4. Gap, formule unique
 
