@@ -1,0 +1,168 @@
+# Parité gratuite avec Classroom, Moodle et Teams Éducation
+
+Étude du 4 décembre 2026. Le chef demande de réunir les actions gratuites de l’enseignant sur son profil Planner, sur un seul site et sans changer de page. Le parcours étudiant correspondant fait partie de la comparaison.
+
+## Périmètre et lecture
+
+- **Classroom** couvre Google Workspace for Education Fundamentals, gratuit pour les établissements admissibles. Les outils de la suite sont nommés quand ils prennent le relais. [G1]
+- **Moodle** couvre le cœur de Moodle LMS 5.3 auto-hébergé, sous licence libre. L’école fournit hébergement, stockage et exploitation. Les extensions libres installées à part sont signalées, hors du cœur comparé. MoodleCloud est une offre hébergée payante. [M1]
+- **Teams** couvre Teams Éducation avec Office 365 A1, historiquement gratuit pour les établissements admissibles, et les applications comprises dans cette licence. Microsoft a fermé le canal web direct à A1 le **5 novembre 2026**, prévoit la fin de vente via partenaires le **1er mai 2027** et le retrait le **1er janvier 2028**, avec maintien des droits selon le contrat en cours. Le futur A0 étudiant est conditionné à une couverture payante du personnel et n’inclut pas Teams. La colonne Teams décrit les droits A1, utiles pour comparer les usages des établissements équipés. [T1]
+- Les constats sont tirés des documentations officielles, sans essai avec des comptes d’établissement. **Inclus** désigne une action documentée dans l’offre, **Suite** un autre outil inclus, **Dépend** un service, une configuration ou une licence distincte. Un tiret indique qu’aucun équivalent dans l’offre n’a été établi par les sources lues. Les propositions pour Planner sont signalées comme telles.
+
+## Les actions documentées
+
+### Publier et partager
+
+- **Enseignant** · Classroom publie supports, liens Drive et YouTube et les range par sujet, programme les publications et réutilise un post ou copie une classe. Moodle structure un cours par sections, ajoute fichier, dossier, page, livre et lien, conditionne l’accès et réimporte le contenu d’un cours. Teams publie dans les canaux, distribue des ressources dans Fichiers ou dans la bibliothèque du bloc-notes de classe et donne aux étudiants un espace de collaboration. Les trois gèrent l’accès à la classe. [G1, G2, M1, M2, T2]
+- **Étudiant** · Rejoindre la classe puis consulter ou télécharger les ressources autorisées. Classroom et les outils Office en ligne permettent aussi de travailler sur un document partagé avec des droits d’édition. Moodle permet des contributions dans les activités ouvertes aux étudiants, par exemple le forum. [G2, G3, M2, M7, T2]
+- **Payant** · Google réserve notamment le partage de modèles de classe par lien à Plus, et les modules complémentaires Classroom à Plus ou au module Teaching and Learning. L’accès aux services de tiers suit leur propre licence. [G1, G10]
+
+### Devoirs et correction
+
+- **Enseignant** · Sur les trois, créer un devoir avec consigne, fichiers, échéance et destinataires, suivre les rendus, noter avec une grille, retourner un commentaire et exporter les notes. Classroom prépare une copie individuelle des fichiers Google et exporte en Sheets ou CSV. Moodle accepte texte en ligne et dépôt individuel ou collectif, gère les dates de remise et de fermeture, permet un fichier de retour et annote les PDF, DOCX ou ODT avec les composants serveur nécessaires. Teams assigne aussi à des groupes, renvoie pour révision, exporte vers Excel et permet de configurer les notifications et le calendrier. [G2, G3, M3, T3]
+- **Étudiant** · Voir les travaux à faire et leurs échéances, remettre des fichiers ou le document donné, voir la note et le retour. Classroom et Teams documentent le retrait puis un nouveau dépôt selon l’état ou l’échéance. Moodle permet au professeur de rouvrir une tentative. Moodle et Teams documentent un rendu commun par équipe. [G3, M3, T3]
+- **Originalité** · Fundamentals permet le contrôle sur **5 devoirs par classe**, avec des types de fichiers éligibles. L’enseignant lance ou consulte le rapport et l’étudiant peut vérifier son document avant remise si l’option est activée. Les rapports illimités et la comparaison avec les copies de pairs relèvent de Plus ou de Teaching and Learning. Moodle ne fournit aucun détecteur préinstallé. Dans Teams, l’intégration Turnitin exige un abonnement Turnitin. [G1, G5, M10, T9]
+
+### Quiz et évaluations
+
+- **Enseignant** · Classroom assigne un quiz Forms, le programme, laisse Forms corriger les réponses prévues et importe les notes sous conditions. Teams assigne un quiz Forms, affiche les corrigés et les points selon le réglage et permet de consulter les réponses. Moodle crée des quiz intégrés avec banque de questions, tirage aléatoire, durée, tentatives, correction automatique ou manuelle et réglage de ce que l’élève voit. Les imports GIFT et Moodle XML réutilisent des questions déjà structurées. [G4, M4, T4]
+- **Étudiant** · Passer le quiz et consulter le score ou le corrigé selon l’enseignant. Google documente un mode verrouillé sur Chromebook administré. Moodle couvre aussi les leçons à embranchements, contenus H5P interactifs et ateliers d’évaluation par les pairs avec une grille donnée par l’enseignant. Teams documente les exercices de lecture et leur suivi dans Insights. [G4, M4, M5, T2, T10]
+- **Créer à partir de ressources** · Le Gemini de Classroom est documenté pour toutes les éditions et peut proposer des questions. Gemini Notebook, outil de la suite, génère des quiz de révision à partir de sources telles que PDF, DOCX, Google Sheets et transcription audio, y compris d’un MP4 avec parole. Un lien YouTube exige une vidéo publique sous-titrée et seule la transcription est importée. La création enrichie dans Forms dépend d’une édition ou d’un module éligible. Les sources n’établissent pas un parcours Fundamentals unique qui prend tous ces formats et publie directement un quiz noté. [G1, G6]
+- **Créer à partir de ressources, suite** · Teams permet d’assigner un quiz Microsoft Forms. L’import rapide de Forms convertit un **questionnaire existant** Word ou PDF de **10 Mo** maximum, avec choix multiples et texte libre, puis invite à relire et compléter les réponses attendues. L’import direct de tableurs ou de vidéos comme sources de ce quiz n’est pas établi. Le cœur de Moodle documente l’import de questions structurées et l’édition manuelle. Ses outils IA requièrent un fournisseur configuré et n’établissent pas un parcours standard de génération de quiz à partir de ces fichiers. [M4, M11, T4]
+- **Extensions et offres** · Google réserve les exercices guidés interactifs (*practice sets*) et les questions interactives dans YouTube à Plus ou à Teaching and Learning. Moodle propose des activités ludiques H5P dans le cœur. Microsoft documente un essai Minecraft Education avec un compte scolaire, puis une licence selon l’offre. Cet essai ne compte pas comme usage gratuit durable dans A1. [G7, M5, T11]
+
+### Présence
+
+- **Enseignant et étudiant** · En ligne, Teams permet à l’organisateur de télécharger un relevé de réunion si l’administration l’autorise. Le rapport peut contenir arrivées, départs et durées. Les statistiques avancées d’engagement relèvent de licences supérieures. Classroom Fundamentals fournit la visio Meet, tandis que le relevé automatique de présence est réservé notamment à Plus ou Teaching and Learning. Moodle propose un connecteur BigBlueButton et des rapports d’activité Moodle. Ces journaux mesurent des accès et l’achèvement d’activités. [G1, G8, M6, M8, T5]
+- **En salle** · Aucun appel natif par QR lié à la séance n’a été établi dans les trois périmètres. Le greffon libre Moodle **Attendance** ajoute précisément le relevé de présence, le pointage étudiant et le QR après installation. Un code d’inscription à la classe ou un QR de partage de formulaire sert à un autre usage. [G2, M8, T6]
+
+### Communication
+
+- **Enseignant** · Classroom publie une annonce dans le flux, règle les droits de publication et peut commenter un rendu en privé ou joindre l’étudiant par courriel si autorisé. Moodle propose annonces, abonnements aux forums, messagerie et notifications. Teams combine publications ou annonces de canal, réponses, chat et réunion, selon les règles de l’établissement. [G2, G3, M7, T2, T5]
+- **Étudiant** · Lire les messages, suivre les notifications et répondre dans le fil lorsque l’enseignant le permet. Le retour privé se fait dans le devoir sur Classroom, par le devoir ou la messagerie sur Moodle, et par le devoir ou le chat dans Teams. [G2, G3, M3, M7, T2, T3]
+- **Payant** · Meet dispose de capacités supplémentaires selon l’offre, dont l’enregistrement et les salles de sous-groupes côté Education Plus. Teams A1 couvre les réunions ordinaires et les réunions enregistrées selon la politique de l’établissement. Les webinaires et événements de type *town hall* apparaissent dans les offres supérieures du comparatif Microsoft. Pour Moodle, BigBlueButton demande un serveur configuré. La formule hébergée gratuite documentée est limitée à **5 personnes**, **30 minutes**, **une séance à la fois**, sans enregistrement. [G1, M6, T1, T5]
+
+### Calendrier
+
+- **Enseignant** · Fixer les échéances, consulter les événements et organiser des séances. Classroom alimente le calendrier de classe et Google Agenda pour les événements ajoutés. Moodle affiche les échéances et les événements de cours ou de groupe, avec export ou abonnement iCal. Teams ajoute des réunions de classe et permet d’inscrire les échéances de devoir au calendrier selon le réglage. [G9, M7, T3, T5]
+- **Étudiant** · Voir les échéances et événements, rejoindre une réunion planifiée et retrouver les devoirs à faire. Moodle et les suites Google et Microsoft proposent une vue calendrier. Une grille pédagogique construite à partir des contraintes de salles, groupes et enseignants constitue un autre usage. [G9, M7, T3, T5]
+
+### Retours et sondages
+
+- **Enseignant** · Classroom pose une question rapide à choix ou à texte et exploite Forms pour un questionnaire sur le cours, le module ou l’enseignant, avec collecte des adresses configurable, résultats et export Sheets ou CSV. Moodle utilise Choix pour le vote et Feedback pour une enquête sur mesure, nominative ou anonyme, avec analyse et export. Teams utilise Forms pour les sondages de canal ou de réunion et les formulaires. Le réglage de Forms permet d’omettre les noms des répondants. Teams propose aussi Reflect pour les retours sur le ressenti. [G4, G8, M9, T6]
+- **Étudiant** · Répondre au vote ou au questionnaire, puis voir les résultats si l’enseignant les partage. Dans Reflect, l’enseignant peut configurer un retour dont les noms ne sont pas enregistrés. Microsoft documente alors un minimum de trois réponses avant affichage des résultats. Les sondages intégrés à une réunion **Meet** sont réservés aux éditions éligibles, dont Plus et Teaching and Learning. [G4, G8, M9, T6]
+
+### Intégrations
+
+- **Enseignant et administration** · Fundamentals relie Classroom à Drive, Docs, Sheets, Calendar et Forms. Google propose aussi Assignments LTI dans un LMS compatible. Moodle fournit LTI, SCORM, des dépôts externes et la réutilisation des cours. Office 365 A1 comprend notamment OneDrive, SharePoint, Office web, le bloc-notes de classe et Forms. Microsoft documente aussi School Data Sync pour les listes de classe et Microsoft 365 LTI pour un LMS, selon configuration et services activés. [G1, G10, M2, M10, T1, T7]
+- **Étudiant** · Ouvrir une ressource ou un outil relié, remettre son travail et retrouver le résultat si le connecteur transmet la note. Les éditeurs gardent leurs propres conditions de licence. Chez Google, la synchronisation d’effectifs depuis un SIS et l’export natif des notes vers un SIS sont distincts de l’export CSV, avec licences éligibles indiquées dans la documentation. Chez Microsoft, les applications Office de bureau sont incluses dans les offres A3/A5, tandis qu’Office 365 A1 donne les applications web. [G3, G10, M10, T1, T7]
+
+### Formats de fichiers et limites
+
+- **Classroom** · Enseignant et étudiant peuvent joindre des fichiers, des liens Drive ou YouTube selon l’action. Drive documente notamment PDF, DOCX, XLSX, PPTX et MP4. Le plafond Drive d’un fichier non converti est de **5 To**, soumis au quota. Fundamentals fournit **100 To mutualisés** à l’établissement. Dans Classroom, **1 000 membres** par classe, **50 enseignants** et **20 classes** pour une publication simultanée. Le plafond Drive ne constitue pas une promesse de taille pour chaque écran de remise. [G1, G3, G11]
+- **Moodle** · Les fichiers PDF, bureautiques et vidéo peuvent être servis comme ressources. La prévisualisation dépend du navigateur ou du lecteur. Pour un devoir, l’enseignant fixe les types, le nombre et la taille autorisés parmi les limites du cours, du site et du serveur. Le cœur auto-hébergé n’a pas de quota de stockage par licence. [M1, M2, M3, M12]
+- **Teams** · Les canaux s’appuient sur SharePoint et le partage privé sur OneDrive. Office web permet de travailler sur DOCX, XLSX et PPTX, les PDF sont consultables et Microsoft 365 prend en charge le MP4. Le plafond général SharePoint/OneDrive est **250 Go par fichier**, sous quota. L’établissement A1 dispose d’une base de **100 To mutualisés**, avec **100 Go OneDrive** au plus par utilisateur A1. Côté devoir, l’enseignant peut joindre **10 ressources** dont **5 modifiables**, jusqu’à **500 Mo** par ressource en lecture seule et **50 Mo** par fichier modifiable. L’étudiant peut joindre **10 ressources**, **500 Mo** chacune. Teams documente **1 000 membres** pour utiliser Devoirs dans une équipe de classe. [T3, T8]
+
+## Sources officielles
+
+Toutes les sources de ce registre ont été lues le **4 décembre 2026**. Les repères entre crochets relient les actions et le tableau aux documents.
+
+- **G1** [Google for Education, comparatif des éditions](https://edu.google.com/workspace-for-education/editions/compare-editions/).
+- **G2** [Premiers pas enseignants](https://support.google.com/edu/classroom/answer/9582854), [supports](https://support.google.com/edu/classroom/answer/9123621), [flux côté étudiant](https://support.google.com/edu/classroom/answer/6020274), [copie d’une classe](https://support.google.com/edu/classroom/answer/9093680).
+- **G3** [Création d’un devoir](https://support.google.com/edu/classroom/answer/6020265), [partage des pièces jointes](https://support.google.com/edu/classroom/answer/6020260), [remise](https://support.google.com/edu/classroom/answer/6020285), [correction et retours](https://support.google.com/edu/classroom/answer/16643267), [carnet de notes et export](https://support.google.com/edu/classroom/answer/9199710).
+- **G4** [Devoir-quiz et import des notes](https://support.google.com/edu/classroom/answer/9095575), [question d’une classe](https://support.google.com/edu/classroom/answer/6020293), [réponses Forms](https://support.google.com/docs/answer/139706).
+- **G5** [Activation et quota des rapports](https://support.google.com/edu/classroom/answer/9335816), [rapport côté étudiant](https://support.google.com/edu/classroom/answer/9335819).
+- **G6** [Gemini dans Classroom](https://support.google.com/edu/classroom/answer/15410566), [sources de Gemini Notebook](https://support.google.com/gemininotebook/answer/16215270), [quiz de révision du Notebook](https://support.google.com/gemininotebook/answer/16958963), [création dans Forms avec Gemini](https://support.google.com/docs/answer/16346789).
+- **G7** [Exercices interactifs](https://support.google.com/edu/classroom/answer/13455950), [questions sur YouTube](https://support.google.com/edu/classroom/answer/14010140).
+- **G8** [Présence dans Meet](https://support.google.com/meet/answer/10090454), [sondages dans Meet](https://support.google.com/meet/answer/10165071).
+- **G9** [Calendrier de classe et Google Agenda](https://support.google.com/edu/classroom/answer/6272985).
+- **G10** [Modules complémentaires](https://support.google.com/edu/classroom/answer/12234529), [intégration SIS](https://support.google.com/edu/classroom/answer/14654610), [export SIS](https://support.google.com/edu/classroom/answer/9356369).
+- **G11** [Formats et limites Drive](https://support.google.com/drive/answer/37603), [limites Classroom](https://support.google.com/edu/classroom/answer/7300976).
+- **M1** [Cœur libre et rôles](https://docs.moodle.org/503/en/Features), [hébergement MoodleCloud](https://support.moodle.com/support/solutions/articles/80000825155-moodlecloud-and-moodle-hosting-options), [offres MoodleCloud](https://support.moodle.com/support/solutions/articles/80000833221-moodlecloud-plans-overview).
+- **M2** [Activités et ressources](https://docs.moodle.org/503/en/Activity_chooser), [ressource Fichier](https://docs.moodle.org/503/en/File_resource), [réutilisation d’un cours](https://docs.moodle.org/503/en/Import_course_data), [achèvement de cours](https://docs.moodle.org/503/en/Course_completion).
+- **M3** [Paramètres des devoirs et annotation](https://docs.moodle.org/503/en/Assignment_settings), [rendu et correction](https://docs.moodle.org/503/en/Using_Assignment), [export du carnet](https://docs.moodle.org/503/en/Grade_export).
+- **M4** [Réglages d’un quiz](https://docs.moodle.org/503/en/Quiz_settings), [import de questions](https://docs.moodle.org/501/en/Importing_questions), [export de questions](https://docs.moodle.org/503/en/Export_questions).
+- **M5** [Leçon](https://docs.moodle.org/503/en/Lesson_activity), [H5P](https://docs.moodle.org/503/en/H5P_activity), [atelier de correction par les pairs](https://docs.moodle.org/503/en/Workshop_activity).
+- **M6** [BigBlueButton et formule gratuite](https://docs.moodle.org/503/en/BigBlueButton).
+- **M7** [Forum](https://docs.moodle.org/503/en/Forum_activity), [messagerie](https://docs.moodle.org/503/en/Messaging), [notifications](https://docs.moodle.org/503/en/Notifications), [calendrier et iCal](https://docs.moodle.org/503/en/Calendar_export).
+- **M8** [Rapport d’achèvement](https://docs.moodle.org/503/en/Activity_completion_report), [journaux Moodle](https://docs.moodle.org/503/en/Logs), [documentation du greffon Attendance et de son QR](https://docs.moodle.org/38/en/mod/attendance/export).
+- **M9** [Choix](https://docs.moodle.org/503/en/Choice_activity), [Feedback](https://docs.moodle.org/503/en/Feedback_activity), [réglages et anonymat](https://docs.moodle.org/503/en/Adding/editing_a_feedback_form), [consultation et export](https://docs.moodle.org/503/en/Using_Feedback).
+- **M10** [Outils LTI](https://docs.moodle.org/503/en/External_tool), [dépôts](https://docs.moodle.org/503/en/Repositories), [intégration antiplagiat](https://docs.moodle.org/503/en/Plagiarism_prevention).
+- **M11** [Outils et fournisseurs IA](https://docs.moodle.org/503/en/AI_subsystem).
+- **M12** [Limites de dépôt](https://docs.moodle.org/503/en/Manage_file_uploads).
+- **T1** [Admissibilité d’Office 365 A1](https://learn.microsoft.com/en-us/microsoft-365/commerce/subscriptions/verify-academic-eligibility), [services A1/A3/A5](https://learn.microsoft.com/en-us/office365/servicedescriptions/office-365-platform-service-description/office-365-education), [matrice Microsoft](https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/bade/documents/products-and-services/en-us/education/modern-workplan-comparison-education.pdf), [calendrier de retrait](https://learn.microsoft.com/en-us/training/educator-center/instructor-materials/microsoft-365-education-frequently-asked-questions).
+- **T2** [Équipe de classe, canaux, fichiers, bloc-notes et Insights](https://support.microsoft.com/en-us/teams/education/quick-start/get-organized-in-your-class-team).
+- **T3** [Création et limites d’un devoir](https://support.microsoft.com/en-us/education/assignments/create-an-assignment-in-microsoft-teams), [remise](https://support.microsoft.com/en-us/education/assignments/turn-in-an-assignment-in-microsoft-teams), [correction](https://support.microsoft.com/en-us/education/assignments/grading-an-assignment-overview), [réutilisation](https://support.microsoft.com/en-us/education/assignments/reuse-an-assignment-in-microsoft-teams), [export Excel](https://support.microsoft.com/en-gb/education/assignments/export-grades-from-microsoft-teams-to-excel).
+- **T4** [Quiz, corrigé et points dans Teams](https://support.microsoft.com/en-us/forms/display-answers-and-points-on-quiz-questions), [conversion Word/PDF](https://support.microsoft.com/en-us/forms/convert-a-word-or-pdf-form-or-quiz-to-microsoft-forms).
+- **T5** [Calendrier et réunions de classe](https://support.microsoft.com/en-us/teams/education/quick-start/organize-class-meetings), [participants et engagement](https://learn.microsoft.com/en-us/microsoftteams/teams-analytics-and-reports/meeting-attendance-report).
+- **T6** [Forms pour l’éducation](https://support.microsoft.com/en-us/forms/microsoft-forms-for-education), [sondages en réunion](https://support.microsoft.com/en-us/forms/poll-attendees-during-a-teams-meeting), [noms et options de réponse](https://support.microsoft.com/en-us/forms/adjust-your-form-or-quiz-settings-in-microsoft-forms), [Reflect dans Teams](https://support.microsoft.com/en-gb/education/learning-accelerators/get-started-with-reflect-in-teams).
+- **T7** [School Data Sync](https://learn.microsoft.com/en-us/schooldatasync/protecting-student-personal-data), [Microsoft 365 LTI](https://learn.microsoft.com/en-us/microsoft-365/lti/).
+- **T8** [Stockage Éducation](https://www.microsoft.com/en-us/education/products/Microsoft-365-Storage-Options), [limites OneDrive/SharePoint](https://support.microsoft.com/en-us/onedrive/restrictions-and-limitations-in-onedrive-and-sharepoint), [formats vidéo](https://support.microsoft.com/en-us/onedrive/video-formats-you-can-play-on-microsoft-365), [limites des équipes](https://learn.microsoft.com/en-us/microsoftteams/limits-specifications-teams).
+- **T9** [Licence Turnitin et intégration](https://support.microsoft.com/en-us/education/assignments/use-turnitin-with-microsoft-teams).
+- **T10** [Exercices de lecture et statistiques](https://support.microsoft.com/en-us/education/insights/view-reading-progress-data-in-insights).
+- **T11** [Conditions d’essai Minecraft Education](https://edusupport.minecraft.net/hc/en-us/articles/360047116432-Try-Minecraft-Education-for-free), [licences Minecraft Education](https://education.minecraft.net/en-us/licensing).
+
+## Tableau de référence
+
+Les cellules « Payant » concernent l’action de la ligne. Les variantes et restrictions figurent dans les sections ci-dessus.
+
+| Action | Classroom | Moodle | Teams |
+|---|---|---|---|
+| Publier, classer et consulter des supports | Inclus, sujets [G2] | Inclus, sections et ressources [M2] | Inclus, canaux et bibliothèque [T2] |
+| Programmer une publication ou une ouverture et réutiliser du contenu | Inclus [G2, G3] | Inclus [M2, M3] | Inclus pour les devoirs [T3] |
+| Coéditer un document bureautique | Suite, Docs/Sheets/Slides [G1] | Dépend d’un outil bureautique externe [M10] | Suite, Office web [T1, T2] |
+| Créer un devoir, déposer un fichier et suivre le retard | Inclus [G3] | Inclus [M3] | Inclus [T3] |
+| Déposer une copie commune à une équipe | — [G3] | Inclus [M3] | Inclus [T3] |
+| Noter avec une grille, rendre et exporter | Inclus [G3] | Inclus [M3] | Inclus [T3] |
+| Contrôler l’originalité et voir le rapport | Inclus sur 5 devoirs/classe, illimité payant [G5] | Dépend d’un greffon [M10] | Dépend d’une licence Turnitin [T9] |
+| Assigner et passer un quiz autocorrigé | Suite, Forms [G4] | Inclus [M4] | Suite, Forms [T4] |
+| Réutiliser une banque et importer GIFT/XML | Réemploi de quiz Forms, formats non établis [G4] | Inclus [M4] | Réemploi de quiz Forms, formats non établis [T4] |
+| Générer ou convertir des questions depuis des ressources | Suite, Gemini et Notebook, avec limites [G6] | Import de questions, IA dépend d’un fournisseur [M4, M11] | Suite, conversion Word/PDF d’un quiz existant [T4] |
+| Faire un exercice interactif ou une activité ludique | Quiz Forms inclus, *practice sets* et YouTube interactif payants [G4, G7] | Inclus, Leçon et H5P [M5] | Quiz interactif et Reading Progress inclus, Minecraft en essai selon licence [T4, T10, T11] |
+| Évaluer une copie entre pairs avec une grille | — [G3] | Inclus, Atelier [M5] | — [T3] |
+| Voir qui a ouvert ou achevé une activité | Statuts des travaux inclus, statistiques avancées payantes [G1, G3] | Inclus, rapports et achèvement [M2, M8] | Inclus, Insights et statuts [T2, T3] |
+| Faire l’appel en salle par QR | — [G2, G8] | Dépend du greffon libre Attendance [M8] | — [T5] |
+| Organiser et rejoindre une classe en visio | Suite, Meet [G1] | Dépend d’un serveur BigBlueButton [M6] | Inclus [T1, T5] |
+| Télécharger la présence en visio | Payant, Meet [G8] | Dépend du serveur ou d’une extension [M6, M8] | Inclus sous politique, engagement avancé sous licence supérieure [T5] |
+| Annoncer, commenter et recevoir des notifications | Inclus, flux et devoirs [G2, G3] | Inclus, annonces, forum et notifications [M7] | Inclus, canaux et activité [T2] |
+| Échanger en privé | Commentaire de devoir, suite Gmail [G1, G3] | Inclus, messagerie et devoir [M3, M7] | Inclus, chat et devoir [T2, T3] |
+| Consulter échéances, agenda et événements | Inclus, suite Google Agenda [G9] | Inclus, export iCal [M7] | Inclus, calendrier Teams [T3, T5] |
+| Voter ou répondre à une enquête de cours | Inclus, question ou suite Forms [G4] | Inclus, Choix et Feedback [M9] | Suite, Forms et Reflect [T6] |
+| Recueillir des avis sans enregistrer les noms et exporter | Suite, Forms [G4] | Inclus, Feedback [M9] | Suite, Forms [T6] |
+| Ouvrir un outil tiers ou synchroniser un SIS | Suite, Workspace LTI dans un LMS. Modules Classroom et SIS payants [G1, G10] | Inclus, LTI et SCORM. Licence éventuelle de l’outil [M2, M10] | Suite, Microsoft 365 LTI et School Data Sync. Configuration requise [T7] |
+| Partager et rendre PDF, bureautique ou MP4 | Drive et limites de classe [G3, G11] | Limites du site et du devoir [M3, M12] | SharePoint/OneDrive, limites propres aux devoirs [T3, T8] |
+
+## Minimum gratuit proposé pour Planner
+
+Cette proposition couvre le quotidien de l’enseignant et les actions associées de ses étudiants. Le tableau conserve la portée plus large de la parité demandée. Les usages spécialisés à arbitrer figurent dans les questions au chef.
+
+1. **Classe et ressources** · Depuis le profil enseignant, choisir une classe, publier ou programmer un support réutilisable, partager un lien ou joindre PDF, DOCX, XLSX, PPTX ou MP4. Côté étudiant, afficher les supports, les consignes et ce qui est à faire. Afficher le poids et reprendre les téléchargements interrompus.
+2. **Devoir et correction** · Créer un devoir individuel ou d’équipe, fixer échéance et règle de retard, accepter un fichier ou une réponse, suivre les remises et rendre une note, une grille et un commentaire privé, avec possibilité de nouvelle remise. Côté étudiant, montrer état, remise et retour. Exporter les notes et prévoir le versement au carnet officiel après validation.
+3. **Quiz et jeux** · Créer, réutiliser, minuter, publier et corriger un quiz, importer GIFT et Moodle XML, et prévisualiser le parcours étudiant. Préparer des questions à partir des ressources du professeur, relire avant publication et garder l’édition manuelle disponible. Choisir et lancer un jeu en classe avec un parcours au tableau. Pour les quiz, proposer aussi l’impression et la saisie d’une copie par l’enseignant.
+4. **Cours et messages** · Publier une annonce ciblée, recevoir une question de classe ou un commentaire privé, retrouver les notifications utiles et les échéances sur la séance ou l’agenda. Permettre de rejoindre une visio liée à la séance et d’accéder au support depuis le même profil.
+5. **Sondages et retours** · Lancer un vote rapide, puis une enquête libre sur la séance, le module ou l’enseignant. Permettre la réponse en ligne ou le dépouillement papier, définir anonymat et visibilité, et exporter les résultats selon les droits.
+6. **Vie de l’établissement** · Depuis la séance, afficher l’emploi du temps publié, prendre les présences par QR ou à la main, saisir les disponibilités, demander un report, demander un document ou signaler une panne à la logistique et suivre la réponse. Garder le contexte de classe et de séance pour toutes les actions.
+
+Critère proposé pour « sans changer de page » · L’enseignant enchaîne ces actions depuis son profil, sans changer d’adresse ou se reconnecter, garde la séance sélectionnée à la fermeture d’un panneau, et retrouve l’état du travail. L’étudiant retrouve la publication, la remise, la note ou le retour dans son espace. Le parcours de recette inclut un élève sans téléphone et une connexion interrompue (EP-18).
+
+## Ce qui distingue déjà Planner ou pourrait le distinguer
+
+Constats Planner à la base `25a3794a`. Pour les concurrents, l’absence concerne les parcours natifs comparés. Les applications de calendrier, les messages, les formulaires, les greffons et les flux configurés peuvent couvrir une partie du besoin.
+
+| Parcours métier | Planner sur la base étudiée | Équivalent dans les offres comparées |
+|---|---|---|
+| Lire l’emploi du temps publié, puis agir sur une séance avec sa salle et son groupe | Existant. Vue, PDF et agenda ICS. [EDT](../plan/modules/EDT-emploi-du-temps.md) | Calendriers avec événements et échéances. Aucun parcours établi pour générer cette grille sous contraintes et relier les actions à la séance publiée. |
+| Faire l’appel de la séance en salle, avec QR ou sans téléphone étudiant | Existant. QR, saisie manuelle, feuille papier saisie après coup et pilote web de synchronisation hors ligne. [Code de l’appel](../../frontend/src/components/mesSeances/ListeMesSeances.jsx), [EDT](../plan/modules/EDT-emploi-du-temps.md), [MOB](../plan/modules/MOB-application.md) | Aucun appel QR natif de ce type établi. Le greffon libre Attendance de Moodle offre le pointage QR. [M8] |
+| Demander un report de séance et transmettre ses disponibilités au planning | Existant. Demandes de report et disponibilités font partie du module EDT. [EDT](../plan/modules/EDT-emploi-du-temps.md) | Modification d’événement, sondage ou message possibles. Aucun flux établi qui soumet la demande à validation et la rattache au planning pédagogique. |
+| Demander un document ou signaler une panne à la logistique avec suivi | Prévu. COM-04 prévoit déjà certificat, panne de salle, état et réponse tracée. Le routage au service compétent et l’attache à la séance restent à préciser. [COM](../plan/modules/COM-communication.md) | Formulaires, chat ou flux configurables possibles. Aucun guichet natif équivalent établi dans le périmètre. |
+| Enchaîner support, quiz sur ses ressources, jeu et retour depuis la séance | Supports avec dates d’ouverture, Studio avec préparation IA et jeux déjà présents. Annonces et devoirs éteints, sondage anonyme sous interrupteur avec dépouillement papier. L’évaluation notée, les enquêtes avancées et l’IA en production relèvent de QJE-10, QJE-14, QJE-07 et QJE-16. [COU](../plan/modules/COU-espace-de-cours.md), [QUI](../plan/modules/QUI-quiz.md), [JEU](../plan/modules/JEU-jeux-pedagogiques.md), [IAG](../plan/modules/IAG-ia.md) | Les trois couvrent une partie de la chaîne. L’enchaînement depuis une même séance d’emploi du temps avec ces actions n’a pas été établi. |
+
+## Questions au chef
+
+1. **À quelles actions appliquer la parité en premier ?** Proposition · Valider les six parcours du minimum gratuit pour le supérieur. Inscrire ensuite comme écarts à arbitrer les fonctions gratuites plus spécialisées, notamment l’évaluation par les pairs, le suivi de progression, la coédition, la visio intégrée et les intégrations LTI/SCORM.
+2. **Que doit permettre le profil sans changer de page ?** Proposition · Garder classe et séance sélectionnées pendant la publication, la correction, le quiz, l’appel et les demandes. Prévoir les panneaux et la prévisualisation dans le profil. Traiter les véritables outils externes comme des intégrations facultatives.
+3. **Quels formats et quotas engager pour les ressources et l’IA ?** Proposition · Valider des limites distinctes pour partage, rendu et traitement. Tester PDF, DOCX et XLSX avec des supports fictifs, puis le MP4 via transcription après validation du fournisseur et des quotas QJE-07/QJE-16. Garder la création manuelle gratuite et la relecture obligatoire avant diffusion.
+4. **Qui peut consulter les retours sur un enseignant ?** Proposition · Réutiliser QJE-14 pour les enquêtes et COU-01 pour les votes rapides. Pour les avis, privilégier des résultats agrégés anonymes, appliquer le seuil décidé pour les sondages en ligne après validation de son adéquation aux enquêtes et faire trancher les destinataires et la conservation avant mise en service.
+5. **Jusqu’où aller pour l’originalité et la note officielle ?** Proposition · Faire d’abord fonctionner grilles, retours privés, export et versement validé à VSC-08. Garder le contrôle d’originalité comme écart de parité à trancher avec le chef avant tout envoi de copies à un tiers.
+6. **Où loger les demandes de documents et de logistique ?** Proposition · Relier le panneau de séance au guichet COM-04, avec types « document » et « incident de salle », destinataire d’établissement et suivi. Utiliser le flux EDT pour les demandes de report.
+7. **Quelle valeur donner à Teams A1 après son retrait annoncé ?** Proposition · Garder A1 comme référence des gestes à remplacer chez les établissements équipés et dater sa sortie. Suivre A0/A2 lors de la prochaine révision de l’étude. [T1]
