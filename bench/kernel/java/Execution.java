@@ -8,6 +8,8 @@ import java.util.SplittableRandom;
 final class Execution {
     record Point(double temps, long cout) {}
 
+    private static final long INTERVALLE_ARRET_NS = 50_000_000L;
+
     final Etat etat;
     final SplittableRandom hasard;
     final List<Point> trajectoire = new ArrayList<>();
@@ -15,7 +17,8 @@ final class Execution {
     private final Controle controle;
     private final long intervalle, maximum, echeance, depart, delaiSansProgres;
     private final Path fichierArret;
-    private long dernierProgres;
+    private long dernierProgres, derniereLectureArret;
+    private boolean arretParFichier;
     long coups, evaluations, coupsRecuit, acceptations, moyen = Long.MAX_VALUE, cout = Long.MAX_VALUE;
     int restantes;
     boolean partiel;
@@ -35,6 +38,7 @@ final class Execution {
         this.intervalle = intervalle;
         depart = System.nanoTime();
         dernierProgres = depart;
+        derniereLectureArret = depart - INTERVALLE_ARRET_NS;
         this.fichierArret = fichierArret;
         delaiSansProgres = (long)(secondesSansProgres * 1e9);
         echeance = Double.isFinite(secondes) ? lancement + (long)(secondes * 1e9) : Long.MAX_VALUE;
@@ -43,7 +47,10 @@ final class Execution {
     boolean continuer() {
         if (coups >= maximum) return false;
         long maintenant = System.nanoTime();
-        return maintenant < echeance && !arretDemande(maintenant);
+        if (maintenant >= echeance || sansProgres(maintenant)) return false;
+        if (fichierArret == null) return true;
+        if (maintenant - derniereLectureArret >= INTERVALLE_ARRET_NS) lireFichierArret(maintenant);
+        return !arretParFichier;
     }
 
     boolean suitProgres() {
@@ -55,12 +62,19 @@ final class Execution {
     }
 
     boolean arretDemande() {
-        return (fichierArret != null || suitProgres()) && arretDemande(System.nanoTime());
+        if (fichierArret == null && !suitProgres()) return false;
+        long maintenant = System.nanoTime();
+        return fichierArret != null && lireFichierArret(maintenant) || sansProgres(maintenant);
     }
 
-    private boolean arretDemande(long maintenant) {
-        return suitProgres() && maintenant - dernierProgres >= delaiSansProgres
-                || fichierArret != null && Files.exists(fichierArret);
+    private boolean sansProgres(long maintenant) {
+        return suitProgres() && maintenant - dernierProgres >= delaiSansProgres;
+    }
+
+    private boolean lireFichierArret(long maintenant) {
+        derniereLectureArret = maintenant;
+        arretParFichier = Files.exists(fichierArret);
+        return arretParFichier;
     }
 
     boolean dernieresSecondes(int secondes) {
