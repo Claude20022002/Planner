@@ -1,7 +1,7 @@
 # MOT-14 · Modèle mathématique de la planification
 
 3 décembre 2026, par le coordinateur, en réponse au chef : « As-tu fait une modélisation mathématique de la planification avec le solveur ? »
-Lu dans le code de `etude/mot-14-banc-solveur`. Renvois **T** et **K** revérifiés ligne à ligne le 4 déc. par le chercheur, à `7b8fe23d` (§ 2 à § 4, § 7, § 8). Chemins courts : **T** = `solver/src/main/java/ma/hestim/solver/`, **K** = `bench/kernel/java/`, **A** = `bench/adapters/`,
+Lu dans le code de `etude/mot-14-banc-solveur`. Renvois **T** et **K** revérifiés ligne à ligne le 4 déc. par le chercheur, à `7b8fe23d` (§ 2 à § 4, § 7, § 8) ; renvois **P** et **D** revérifiés le même jour (fichiers inchangés depuis `a2dc9657`). Chemins courts : **T** = `solver/src/main/java/ma/hestim/solver/`, **K** = `bench/kernel/java/`, **A** = `bench/adapters/`,
 **F** = `bench/proto/feasible_first.py`, **P** = `backend/services/generation/timefold/probleme.js`, **D** = `deploiement.js` (même dossier que P).
 Étiquettes : *fait* (code ou mesure), *décision* (chef), *hypothèse*, **non vérifié**.
 Relu de bout en bout le 3 déc. par le chercheur (Claude n° 2) contre le contrat v1.3. But : qu'un tiers puisse réimplanter le modèle **sans lire le code**. Les décomptes viennent du contrat ; les chemins de code ne servent plus que de preuve.
@@ -21,12 +21,12 @@ Le service en production n'est **pas** un modèle d'optimisation résolu exactem
 
 | Symbole | Sens | Code |
 |---|---|---|
-| $L$ | séances de la semaine type (leçons) | P:124-148 |
-| $S$, $J$, $R$, $K$ | créneaux, jours, salles, campus | P:150-160 |
-| $E$, $G$ | enseignants ; feuilles (groupes les plus fins) ; $U = E \cup G$ | P:119-120, `T domain/Lecon.java:183` |
+| $L$ | séances de la semaine type (leçons) : libres, une par séance hebdomadaire saisie ; épinglées, une par motif qui revient (au moins deux dates, créneau de la grille envoyée, longueur 1, distanciel si sans salle) | libres P:124-146 ; épinglées P:171-200 |
+| $S$, $J$, $R$, $K$ | créneaux, jours, salles, campus | P:150-160 ; suivant : même jour, régime et demi-journée, rang suivant, pause d'au plus 30 min (P:42-57) |
+| $E$, $G$ | enseignants ; feuilles (groupes les plus fins) ; $U = E \cup G$ | $E$ : P:114 (principal et co-enseignants acceptés) ; $G$ : P:119-120 ; `T domain/Lecon.java:183` |
 | $U_\ell \subseteq U$ | ressources de $\ell$ : ses enseignants et ses feuilles, ou ses groupes directs si elle n'a pas de feuille (contrat § 3) | idem |
-| $G_\ell$, $\Gamma_\ell$ | groupes directs (qui suivent $\ell$) ; groupes occupés, ancêtres et descendants compris (contrat § 2) | P |
-| $c_\ell$, $e_\ell$, $\mathrm{type}_\ell$ | cours, enseignement, type CM, TD ou TP | P |
+| $G_\ell$, $\Gamma_\ell$ | groupes directs (qui suivent $\ell$) ; groupes occupés, ancêtres et descendants compris (contrat § 2) | P:115, P:118 |
+| $c_\ell$, $e_\ell$, $\mathrm{type}_\ell$ | cours, enseignement, type CM, TD ou TP | P:128-130 |
 | $d_\ell \in \{1,2\}$, $n_\ell$ | longueur en créneaux, effectif | P:132, P:137 |
 | $[a_s, b_s^{d}[$, $j_s$, $\rho_s$ | intervalle occupé par le créneau $s$ pour la longueur $d$ (avec son suivant si $d=2$), jour, rang dans la demi-journée | `K Grille.java:31-33` |
 | $S_\ell$ | créneaux recevables : régime, suivant si $d_\ell = 2$, épinglage. Le noyau retire aussi les créneaux où un enseignant de $\ell$ est INDISPONIBLE ; le contrat les compte en h10. Les deux donnent le même optimum si l'instance est faisable (lemme F, `R2-proprietes.md` § 3) | `K Donnees.java:50-68`, `:98-99` |
