@@ -93,3 +93,5 @@ D'où la proposition : garder heures et salles **ensemble** dans le noyau (c'est
 5. S1 n'est pas construit (Q10 : une donnée de l'école).
 
 Le passage par plusieurs systèmes est un choix de produit et d'architecture : il remonte au chef (AGENTS.md, « Qui décide »). **Principe validé** (chef, 4 déc., 1 h 10, `decisions.md` `d0448717`) : un système par problème et un synchroniseur, en commençant par le registre d'occupation et la vérification globale (point 2) ; **aucun code avant un plan**.
+
+**Campus éloignés** (décision du chef, 4 déc., 11 h) : quand séparer, ce que le registre synchronise, pratique des autres logiciels : `R8b-campus-separes.md`.
