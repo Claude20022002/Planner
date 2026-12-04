@@ -6,11 +6,11 @@
 | Chantier | MOT-14, recherche et modélisation (feu vert du chef) |
 | Dossier de travail | `..\travaux-planner\mot-14-recherche` |
 | Périmètre | `docs/recherche/`, `docs/MODELE_MATHEMATIQUE.md` ; cette fiche |
-| Dernier commit avant la fiche | `cb2bee79` (première partie) ; `21dbb05e` (reprise) ; `127ab4f4` (reprise 2) ; `1fe5ac27` (reprise 3) |
+| Dernier commit avant la fiche | `cb2bee79` (première partie) ; `21dbb05e` (reprise) ; `127ab4f4` (reprise 2) ; `1fe5ac27` (reprise 3) ; `88483cf9` (reprise 4) |
 
 ## Objectif de la session
 
-Reprise de la fiche du 3 déc. (`2026-12-03-etude-mot-14-recherche.md`), « Reste à faire » dans l'ordre : boîte, puis De Coster, Gower et le raisonnement par cas, reports des réponses (Q24, Q25, Q32, compromis de Q23), puis Q20. **Reprise** (même jour, nouvelle session) : ligne 0 et 1 de « Reste à faire ». **Reprise 2** (même jour) : boîte d'abord, relecture du coordinateur de 0 h 40. **Reprise 3** (même jour) : boîte (message de 1 h 15), contrat § 3.8 aligné.
+Reprise de la fiche du 3 déc. (`2026-12-03-etude-mot-14-recherche.md`), « Reste à faire » dans l'ordre : boîte, puis De Coster, Gower et le raisonnement par cas, reports des réponses (Q24, Q25, Q32, compromis de Q23), puis Q20. **Reprise** (même jour, nouvelle session) : ligne 0 et 1 de « Reste à faire ». **Reprise 2** (même jour) : boîte d'abord, relecture du coordinateur de 0 h 40. **Reprise 3** (même jour) : boîte (message de 1 h 15), contrat § 3.8 aligné. **Reprise 5** (même jour, 1 h 31) : ligne 0 et 1 de « Reste à faire ».
 
 ## Reprise du 4 déc.
 
@@ -46,6 +46,14 @@ Reprise de la fiche du 3 déc. (`2026-12-03-etude-mot-14-recherche.md`), « Rest
 | Modèle, point 3 de « Reste à faire » | `790d44c5` | Renvois T et K des § 2 à § 4, § 7, § 8 revérifiés ligne à ligne à `7b8fe23d`. Timefold exact sauf les contraintes déclarées (`:49-165`, pas `:165-214`). Noyau : renvois décalés recalés ; h04 à h10 filtres de domaine, comptés pour les épinglées ; c01 hors de `dur()` ; § 7 points 5 et 6 vrais pour les stratégies par défaut seulement (`FILTRE`, `Noyau.java:19`) |
 | Q40 (distanciel et trajets) | `790d44c5`, ce commit | Timefold ne donne aucune salle à une séance à distance non épinglée (`Lecon.java:145`) ; sans inégalité triangulaire, une salle inutile peut rendre h12 satisfaite (contre-exemple de Q38). **Décidé** (chef, outil de questions) : une séance à distance ne situe personne ; h12, $n_1$, $n_9$ l'ignorent. Reporté : modèle § 3 et § 7 point 7 bis, R10 § 2, QUESTIONS |
 
+## Reprise 5 du 4 déc.
+
+| Étape | Commit | Livraison |
+|---|---|---|
+| Boîte et décisions | — | Boîte `claude-2` : rien après 1 h 15. `decisions.md` (`55d6ba85`, 1 h 19) et banc (`7b8fe23d`) inchangés depuis la reprise 4. Seul commit non lu : `etude/mot-14-epinglees` (CX-21 `1da1192a`, 1 h 09 ; recette `7abd7c5d` ; fusion de `7b8fe23d` en `46c90a68`, 1 h 17) |
+| CX-21 contre Q39 | ce commit | `bench/verifier/declared.py:67-74` applique la règle d'avant Q39 (décidée à 1 h 18) ; les quatre tests `EN_MEME_TEMPS` (`test_pinned.py:151-198`) restent vrais sous Q39, vérifié à la main ; manque l'épreuve du contre-exemple. Reporté dans R10b § 4 |
+| Vérificateur contre Q40 | ce commit | h12 trie les leçons ayant une salle sans écarter le distanciel (contrat l. 89, `hard.py:119`). Reporté dans R10 § 2. Aucune question nouvelle |
+
 ## Fait
 
 | Étape | Commit | Livraison |
@@ -62,6 +70,8 @@ Aucun calcul lancé (le brief l'interdit). Lectures : code du noyau à `698c7a7f
 
 ## Questions
 
+**Reprise 5** : aucune question nouvelle. **Ouverte** : Q32 seule. Prochaine question : **Q41**.
+
 **Reprise 4** : **Q40** posée et décidée par le chef (une séance à distance ne situe personne). **Ouverte** : Q32 seule. Prochaine question : **Q41**.
 
 **Reprise 3** : Q37 confirmée par le chef, contrat aligné ; **Q39** posée, puis **décidée** par le chef (proposition suivie). **Ouverte** : Q32 seule. Prochaine question : **Q40**.
@@ -72,6 +82,7 @@ Tranchées ce jour : Q23 (lecture), Q34, Q20 (moment), Q35, Q36 par le chef ; Q1
 
 ## État laissé
 
+- **Reprise 5** : rien de nouveau dans la boîte ni dans `decisions.md`. Pour le coordinateur, alignement Q39 : changer `declared.py:67-74` (CX-21), garder les quatre tests, ajouter le contre-exemple de R10b § 4 (faisable, faute de $y$ héritée) ; alignement Q40 : contrat l. 89 et `hard.py:119` écartent `distanciel`. La file du chercheur est vide hors attentes.
 - **Reprise 4** : modèle revérifié à `7b8fe23d` (renvois P et D du backend non revérifiés). Pour le coordinateur : aligner le contrat § 3 (h12, $n_1$, $n_9$ : distanciel ignoré), le vérificateur et le noyau (`Etat.java:166`) sur Q40, en plus de Q39 ; mutant : « séance à distance avec salle comptée dans h12 » ; test : le contre-exemple A, M, B (R10 § 2) devient infaisable.
 - **Reprise 3** : contrat § 3.8 et R10b § 4 d'accord ; Q39 décidée par le chef : le coordinateur aligne la table d'héritage du contrat § 3.8 et les épreuves de CX-21 (test : le contre-exemple de R10b § 4 ; mutant : « $z$ avec $x$ refusé ») ; Q32 attend l'avis juridique. Plus rien d'autre en file.
 - MOT-14 recherche : R1 à R12 écrits ; rien de mesuré par le chercheur. La file ne contient plus que des points en attente : avis juridique (Q32), Q33, PDF à déposer.
@@ -101,9 +112,9 @@ Tu reprends la recherche de MOT-14 (Claude n° 2), branche etude/mot-14-recherch
 dans le dossier ..\travaux-planner\mot-14-recherche.
 Lis AGENTS.md, le brief ..\boites\claude-2\BRIEF-MOT-14-recherche.md, docs/recherche/ETAT.md,
 docs/recherche/QUESTIONS.md et cette fiche (docs/sessions/2026-12-04-etude-mot-14-recherche.md).
-Fait : voir les tableaux « Fait », « Reprise du 4 déc. », « Reprise 2 », « Reprise 3 » et « Reprise 4 »,
+Fait : voir les tableaux « Fait », « Reprise du 4 déc. », « Reprise 2 », « Reprise 3 », « Reprise 4 » et « Reprise 5 »,
 et ETAT.md (R1 à R12 écrits ; modèle revérifié à 7b8fe23d ; Q1 à Q40 tranchées sauf Q32 ; messages du coordinateur de 0 h 40 et 1 h 15
-traités ; contrat § 3.8 aligné sur Q37).
+traités ; contrat § 3.8 aligné sur Q37 ; CX-21 relu contre Q39 et Q40).
 Reste : la première ligne de « Reste à faire » (lire d'abord la boîte ..\boites\claude-2\ :
 seuls les messages après le 4 déc., 1 h 15 sont nouveaux ; puis docs/plan/decisions.md de la
 branche de coordination et les derniers commits de etude/mot-14-banc-solveur, contrat § 3.8,
