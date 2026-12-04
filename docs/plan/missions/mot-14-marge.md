@@ -36,7 +36,7 @@ L'agent ne touche pas :
 
 ## État
 
-**Étape 3 recettée** (coordinateur, 4 déc., 1 h 25) : prête à pousser et à proposer en PR sur `78ea2693` ; intégration 756 sur 756, unitaire 670 sur 670, mutants rejoués, descente de la migration 0100 corrigée. Détail : fiche `docs/sessions/2026-12-04-feat-mot-14-marge-deploiement.md` de la branche. Étape 4 : pas commencée.
+**Étape 3 recettée** (coordinateur, 4 déc., 1 h 15) : prête à pousser et à proposer en PR sur `78ea2693` ; intégration 756 sur 756, unitaire 670 sur 670, mutants rejoués, descente de la migration 0100 corrigée. Détail : fiche `docs/sessions/2026-12-04-feat-mot-14-marge-deploiement.md` de la branche. Étape 4 : pas commencée.
 
 ## Questions en attente
 
