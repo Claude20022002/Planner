@@ -5,7 +5,7 @@
 | Module | [Planification](../../plan/modules/EDT-emploi-du-temps.md), chantier ouvert le 5 décembre 2026 d'après la mission |
 | Branche | `feat/edt-01-changement-structurel` |
 | Rédigé par | Codex, le 5 décembre 2026 |
-| Validé | En attente |
+| Validé | **par le chef, le 5 déc. 2026 à 18 h 45** (outil de questions), avec les cinq propositions du § 4 ; code après la fusion de #375 |
 
 ## 1. Critère de fin
 
