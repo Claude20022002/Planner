@@ -30,6 +30,10 @@ export const ETUDIANTS = [
   { nom: "Bastide", prenom: "Noé", email: "noe.bastide@ecole-alpha.test", numero: "A2026002", niveau: "L1" },
 ];
 
+// Pays des jours fériés choisi dans l'identité de l'école (ADM-11) ; son Jour de l'An tombe toujours
+// dans l'année universitaire (1er septembre – 31 juillet), qui sert de repère à la relecture
+export const PAYS_FERIES = { nom: "France", repere: "Jour de l'An" };
+
 // Réglage de la Configuration (ADM-02) choisi par la recette, relu après rechargement
 export const REGLE = { nom: "Séances sur des jours différents", importance: "Beaucoup" };
 

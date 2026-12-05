@@ -5,6 +5,7 @@
  */
 import { baseNeuve, choisirMotDePasse, commandePremierAdmin, doubleAuthentification, premiereConnexion } from "./premierCompte.mjs";
 import { anneeEtSemestre, campus, configuration, creneau, ferie, identite, salle } from "./etablissement.mjs";
+import { feriesDuPays } from "./feries.mjs";
 import { enseignant, enseignements, etudiants, filiere, module, motDePasseProvisoire, promotion } from "./referentiel.mjs";
 import { accepterService, premiereConnexionEnseignant } from "./enseignant.mjs";
 import { generer, publier, relireMoisPublie, verifierSeances, versionActive } from "./planning.mjs";
@@ -18,6 +19,7 @@ export const IMPLEMENTATIONS = {
   "ADM-A07": identite,
   "ADM-A09": anneeEtSemestre,
   "ADM-A10": ferie,
+  "ADM-A11": feriesDuPays,
   "ADM-A12": campus,
   "ADM-A13": salle,
   "ADM-A14": creneau,
