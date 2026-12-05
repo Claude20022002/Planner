@@ -4,16 +4,25 @@
     "description": "Planner builds your school's timetable from your own rules, then supports the classroom: attendance by QR code or by hand, live quizzes, games and tracked session changes."
   },
   "ouverture": {
-    "titre": "Planner",
-    "accroche": "Your school's timetable, built from your rules. And everything that happens next in class.",
+    "surtitre": "Planner",
+    "titre": "A timetable built from your rules. Then the whole classroom.",
+    "relief": "from your rules",
+    "accroche": "For higher education and vocational training, Planner builds the timetable and supports every session. Lower and upper secondary schools are coming soon.",
     "decouvrir": "Discover",
-    "contact": "Contact us"
+    "contact": "Contact us",
+    "roles": {
+      "intro": "You are:",
+      "direction": "Leadership",
+      "scolarite": "Registrar",
+      "enseignants": "Teacher",
+      "etudiants": "Student"
+    }
   },
   "emploi": {
     "surtitre": "Timetable",
     "titre": "Your semester, worked out.",
     "texte": "Rooms, teachers, groups, availability, travel between campuses: Planner places every session while respecting your hard and soft rules. Lectures, tutorials and labs follow their groups.",
-    "refus": "When a session cannot be placed, Planner tells you which rule is in the way.",
+    "refus": "When a session cannot be placed, Planner says what is in the way, and where to fix it.",
     "lien": "Learn more about timetables",
     "illustration": {
       "label": "Example week built by Planner, with one unplaced session and its reason",
@@ -73,7 +82,7 @@
   "appel": {
     "surtitre": "In class",
     "titre": "Attendance in one gesture.",
-    "texte": "The teacher shows a QR code. Students scan it with their phone, and their attendance is recorded. The teacher can also mark each student by hand: present, late or absent.",
+    "texte": "The teacher marks each student: present, late or absent. If they wish, they display a QR code that students scan with the Planner app. The code changes every 30 seconds.",
     "lien": "Learn more about the classroom",
     "illustration": {
       "label": "QR code attendance screen on a phone",
@@ -85,8 +94,8 @@
   },
   "quiz": {
     "surtitre": "Quizzes and games",
-    "titre": "Live quizzes. Games for revision.",
-    "texte": "Ten question types, images and videos, quizzes run live or as homework. Teachers can also offer games to their classes.",
+    "titre": "Live quizzes. Games to practise.",
+    "texte": "Ten question types, with images, sounds and videos. Six can be played live, all ten at one's own pace. Teachers can also offer games to their classes.",
     "lien": "Learn more about quizzes and games",
     "illustration": {
       "label": "Live quiz question on a phone",
@@ -141,7 +150,7 @@
       },
       {
         "titre": "AI without student data",
-        "texte": "When the school turns AI on, it never receives student data, and teachers review what it suggests."
+        "texte": "When AI is turned on for your school, it never receives student data, and teachers review what it suggests."
       }
     ]
   },
@@ -175,6 +184,7 @@
     "titre": "All of Planner, in ninety seconds.",
     "commandes": {
       "lire": "Play the video",
+      "lireMobile": "Play the video",
       "pause": "Pause",
       "revoir": "Watch again"
     },
@@ -216,7 +226,7 @@
       {
         "titre": "Live quizzes, or at your own pace.",
         "lignes": [
-          "Ten question types. Live, points reward accuracy and speed."
+          "Ten question types, six of them live. Live, points reward accuracy and speed."
         ],
         "image": "The ten question types line up. Then, on a phone, a live quiz question with its timer; the right answer earns points."
       },
@@ -231,26 +241,25 @@
       {
         "titre": "Every class has its own space.",
         "lignes": [
-          "Materials by section, polls, school announcements.",
-          "The library opens with the same account."
+          "Links by section, polls, school announcements."
         ],
-        "image": "A class space: its sections and their materials, a poll whose bars rise, an announcement. Then the library opens."
+        "image": "A class space: its sections and their links, a poll whose bars rise, an announcement."
       },
       {
         "titre": "The whole school at a glance.",
         "lignes": [
           "Rooms, exams and invigilation, across several campuses.",
-          "Two-step sign-in, role-based access. When the school turns on AI, it never receives student data."
+          "Two-step sign-in, role-based access. When AI is turned on for your school, it never receives student data."
         ],
         "image": "Two campuses linked by their travel time, room occupancy and an exam session. Then a six-digit verification code and the three roles."
       },
       {
         "titre": "On the phone, too.",
         "lignes": [
-          "The week, the attendance scanner, the library.",
+          "The week, the attendance scanner.",
           "Let's talk about your school."
         ],
-        "image": "On a phone, the bottom bar shows the Board, Week, Scan, Library and Account tabs; the week, the scanner, then the library go by. Then the Planner logo and name."
+        "image": "On a phone, the bottom bar shows the Board, Week, Scan and Account tabs; the week, then the scanner go by. Then the Planner logo and name."
       }
     ],
     "illustrations": {
@@ -260,8 +269,7 @@
         "People",
         "School",
         "Announcements",
-        "Quizzes and games",
-        "Library"
+        "Quizzes and games"
       ],
       "semaine": "Week 12",
       "calcul": "Building the timetable",
@@ -354,15 +362,6 @@
         "annonce": {
           "titre": "School announcement",
           "texte": "Exam registration opens on Monday."
-        },
-        "bibliotheque": {
-          "titre": "Library",
-          "documents": [
-            "Point mechanics",
-            "Calculus 1",
-            "Organic chemistry",
-            "Algorithms"
-          ]
         }
       },
       "etablissement": {
@@ -397,7 +396,6 @@
           "Board",
           "Week",
           "Scan",
-          "Library",
           "Account"
         ]
       }

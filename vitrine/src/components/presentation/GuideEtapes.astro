@@ -1,0 +1,49 @@
+---
+// Les étapes de la procédure, chacune illustrée par une capture fixe de Planner.
+import Section from '../socle/Section.astro';
+import Titre from '../socle/Titre.astro';
+
+interface Props {
+  titre: string;
+  etapes: { texte: string; image: { src: string; alt: string; largeur: number; hauteur: number } }[];
+}
+
+const { titre, etapes } = Astro.props;
+---
+<Section id="guide" large etiquette="guide-titre">
+  <Titre id="guide-titre" taille="moyen">{titre}</Titre>
+  <ol>
+    {etapes.map(({ texte, image }) => (
+      <li>
+        <p>{texte}</p>
+        <img src={image.src} alt={image.alt} width={image.largeur} height={image.hauteur} loading="lazy" decoding="async" />
+      </li>
+    ))}
+  </ol>
+</Section>
+
+<style>
+  ol {
+    display: grid;
+    gap: var(--espace-4, 1.5rem);
+    inline-size: 100%;
+    padding-inline-start: 1.65rem;
+    margin: 0;
+    list-style: decimal;
+    text-align: start;
+  }
+  li { min-inline-size: 0; padding-inline-start: .45rem; }
+  li::marker { color: var(--module-fonce); font-weight: 700; }
+  p { margin: 0 0 var(--espace-2); font-weight: 600; }
+  img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--rayon);
+    background: var(--gris-fond);
+    box-shadow: var(--ombre-carte);
+  }
+  @media (min-width: 48rem) {
+    ol { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--espace-5); }
+  }
+</style>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   AppBar,
@@ -16,7 +16,7 @@ import {
   useMediaQuery,
 } from '@mui/material';
 import { Apps, Notifications, Search, Menu as MenuIcon } from '@mui/icons-material';
-import ThemeGestion from '../common/ThemeGestion';
+import useFaviconPlanner from '../common/useFaviconPlanner';
 import GlobalSearch from '../common/GlobalSearch';
 import SelecteurEspaces from '../espaces/SelecteurEspaces';
 import Aide from '../aide/Aide';
@@ -36,6 +36,8 @@ const RAIL_WIDTH = 248;
 /** Coquille commune : barre d’outils, accueil des applications et menu du module courant. */
 export default function DashboardLayout({ children }) {
   const { pathname } = useLocation();
+  // Favicon générique du kit sur les pages passées les premières à la nouvelle interface (UIX-06a) ;
+  // le thème est le même partout depuis UIX-10b, le favicon change pour toutes en UIX-10c
   const pilote = pathname === '/applications' || [
     '/gestion/utilisateurs',
     '/gestion/enseignants',
@@ -45,7 +47,8 @@ export default function DashboardLayout({ children }) {
     '/gestion/cours',
     '/gestion/enseignements',
   ].includes(pathname);
-  return <ThemeGestion actif={pilote}><ContenuDashboard>{children}</ContenuDashboard></ThemeGestion>;
+  useFaviconPlanner(pilote);
+  return <ContenuDashboard>{children}</ContenuDashboard>;
 }
 
 function ContenuDashboard({ children }) {
@@ -63,6 +66,7 @@ function ContenuDashboard({ children }) {
   const applications = useMemo(() => construireApplications(navigation), [navigation]);
   const application = trouverApplication(applications, location.pathname);
   const accueilApplications = location.pathname === '/applications';
+  const afficherNavigationAdmin = role === 'admin' && (accueilApplications || location.pathname === '/dashboard/admin');
   const bottomTabs = useMemo(() => bottomTabsFor(role), [role]);
   const showBottomTabs = !accueilApplications && !isDesktop && (role === 'etudiant' || role === 'enseignant');
 
@@ -83,7 +87,7 @@ function ContenuDashboard({ children }) {
   }, [user?.id_user, user?.role]);
 
   const handleLogout = async () => {
-    await logout();
+    if (!await logout()) return;
     navigate('/connexion');
   };
 
@@ -130,23 +134,25 @@ function ContenuDashboard({ children }) {
             borderBottomColor: 'divider',
           }}
         >
-          <Toolbar sx={{ minHeight: { xs: 56, md: 64 }, px: { xs: 1, sm: 2, md: 3 }, gap: 0.5, flexWrap: 'wrap', py: { xs: 0.5, md: 0 } }}>
+          <Toolbar sx={{ minHeight: { xs: 56, md: 64 }, px: { xs: 1, sm: 2, md: 3 }, gap: afficherNavigationAdmin ? { xs: 0, md: 0.5 } : 0.5, flexWrap: 'wrap', py: { xs: 0.5, md: 0 } }}>
             {!isDesktop && !accueilApplications && (
               <IconButton aria-label={t('nav.menu')} onClick={() => setDrawerOpen(true)} sx={{ color: 'inherit' }}>
                 <MenuIcon />
               </IconButton>
             )}
-            <Tooltip title={t('applications.retour')}>
-              <IconButton component={RouterLink} to="/applications" aria-label={t('applications.retour')} sx={{ color: 'inherit', minWidth: 44, minHeight: 44 }}><Apps /></IconButton>
-            </Tooltip>
-            <Box sx={{ flexGrow: 1, minWidth: 80, marginInlineStart: 1 }}>
+            {!afficherNavigationAdmin && (
+              <Tooltip title={t('applications.retour')}>
+                <IconButton component={RouterLink} to="/applications" aria-label={t('applications.retour')} sx={{ color: 'inherit', minWidth: 44, minHeight: 44 }}><Apps /></IconButton>
+              </Tooltip>
+            )}
+            <Box sx={{ flexGrow: 1, minWidth: afficherNavigationAdmin ? { xs: 0, md: 80 } : 80, marginInlineStart: 1 }}>
               {application && <Breadcrumbs aria-label={t('applications.titre')} sx={{ fontSize: 12, display: { xs: 'none', sm: 'block' } }}>
                 <Link component={RouterLink} to="/applications" color="inherit" underline="hover">{t('applications.titre')}</Link>
                 <Link component={RouterLink} to={application.chemin} color="inherit" underline="hover">{t(`applications.${application.id}.titre`)}</Link>
               </Breadcrumbs>}
               <Typography component="h1" noWrap sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 600, fontSize: { xs: 16, md: 18 } }}>{title}</Typography>
             </Box>
-            {accueilApplications && <Button component={RouterLink} to={`/dashboard/${role}`} sx={{ display: { xs: 'none', md: 'inline-flex' }, textTransform: 'none', fontFamily: 'Inter, sans-serif' }}>{t(role === 'admin' ? 'nav.dashboard' : 'nav.board')}</Button>}
+            {accueilApplications && !afficherNavigationAdmin && <Button component={RouterLink} to={`/dashboard/${role}`} sx={{ display: { xs: 'none', md: 'inline-flex' }, textTransform: 'none', fontFamily: 'Inter, sans-serif' }}>{t('nav.board')}</Button>}
             <Aide aller={go} />
             <SelecteurEspaces role={role} />
             <CompteApplications aller={go} deconnecter={handleLogout} />
@@ -165,6 +171,17 @@ function ContenuDashboard({ children }) {
                   </Badge>
                 </IconButton>
               </Tooltip>
+            )}
+            {afficherNavigationAdmin && (
+              <Box component="nav" aria-label={t('tableauDeBord.navigationAdmin')} sx={{
+                display: 'flex', flexBasis: { xs: '100%', md: 'auto' }, gap: 0.5,
+                order: { xs: 1, md: 0 },
+                '& a': { minHeight: 44, px: 1.5, textTransform: 'none' },
+                '& a[aria-current="page"]': { bgcolor: 'action.selected', fontWeight: 700 },
+              }}>
+                <Button component={NavLink} to="/applications" end>{t('applications.titre')}</Button>
+                <Button component={NavLink} to="/dashboard/admin" end>{t('nav.dashboard')}</Button>
+              </Box>
             )}
           </Toolbar>
         </AppBar>

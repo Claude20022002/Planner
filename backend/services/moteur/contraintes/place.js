@@ -10,6 +10,8 @@ import { citation } from "./phrases.js";
  * lesquels) : un manque signalé est donc certain. Un manque dû aux seules disponibilités des
  * enseignants n'est pas signalé ici : avertissements.js le dit déjà, sans bloquer.
  * Fonction pure : elle lit le problème construit par probleme.js et les contraintes en vigueur.
+ * Chaque manque porte aussi, en données, la partie visée (`matieres`, vide pour tout le groupe) et
+ * `par_disponibilites`, pour que le site le dise dans la langue de la personne (ADM-02c, réponse 1).
  */
 
 const rangsDe = (jours) => new Set(jours.map((j) => JOURS.indexOf(j) + 1));
@@ -79,19 +81,20 @@ const controlerGroupes = ({ lecons, creneaux, plages, indisponible, ctx }) => {
         const grille = creneaux.filter((c) => regimes.has(c.regime) && !prisParEpinglees.has(c.id));
         const nomDuGroupe = ctx.noms.get(`groupe:${f}`) ?? `groupe ${f}`;
         // Toute la journée du groupe, puis la part de chaque contrainte qui n'en vise qu'une partie
-        const ensembles = [{ seances: aPlacer, qui: `Le groupe ${nomDuGroupe}` }];
+        const ensembles = [{ seances: aPlacer, qui: `Le groupe ${nomDuGroupe}`, matieres: [] }];
         for (const k of plages) {
             const part = aPlacer.filter((l) => k.concernees.has(l.id));
             if (part.length && part.length < aPlacer.length) {
-                const cours = liste([...new Set(part.map((l) => ctx.noms.get(`matiere:${l.coursId}`) ?? `matière ${l.coursId}`))]);
-                ensembles.push({ seances: part, qui: `Les cours de ${cours} du groupe ${nomDuGroupe}` });
+                const matieres = [...new Set(part.map((l) => l.coursId))];
+                const cours = liste(matieres.map((id) => ctx.noms.get(`matiere:${id}`) ?? `matière ${id}`));
+                ensembles.push({ seances: part, qui: `Les cours de ${cours} du groupe ${nomDuGroupe}`, matieres });
             }
         }
         for (const e of ensembles) {
             const m = manqueDe(e.seances, grille, plages, indisponible);
             if (!m) continue;
             const texte = message(e.qui, m, plages);
-            if (!refus.has(texte)) refus.set(texte, { type: "groupe", id: f, besoin: m.besoin, libres: m.libres, contraintes: m.causes, message: texte });
+            if (!refus.has(texte)) refus.set(texte, { type: "groupe", id: f, besoin: m.besoin, libres: m.libres, contraintes: m.causes, matieres: e.matieres, par_disponibilites: m.parDisponibilites, message: texte });
         }
     }
     return [...refus.values()];
@@ -118,7 +121,7 @@ const controlerSalles = ({ lecons, creneaux, salles, plages }) => {
         }
         if (besoin > libres && causes.size) {
             const m = { besoin, libres, causes: [...causes].sort((a, b) => a - b), parDisponibilites: false };
-            refus.push({ type: "salle", id: type, besoin, libres, contraintes: m.causes, message: message(`Les salles de type « ${type} »`, m, plages) });
+            refus.push({ type: "salle", id: type, besoin, libres, contraintes: m.causes, matieres: [], par_disponibilites: false, message: message(`Les salles de type « ${type} »`, m, plages) });
         }
     }
     return refus;
@@ -132,7 +135,7 @@ const controlerSalles = ({ lecons, creneaux, salles, plages }) => {
  * @param {object[]} [o.voeux] vœux du problème : « INDISPONIBLE » ferme le créneau à l'enseignant
  * @param {object[]} o.contraintes contraintes en vigueur, normalisées, chacune avec sa phrase
  * @param {object} o.contexte filiereDuCours (Map), feuillesDuGroupe (Map de Set), noms (Map)
- * @returns {{ type, id, besoin, libres, contraintes: number[], message }[]} les manques certains
+ * @returns {{ type, id, besoin, libres, contraintes: number[], matieres: number[], par_disponibilites: boolean, message }[]} les manques certains
  */
 export const controlerPlace = ({ lecons, creneaux, salles, voeux = [], contraintes, contexte }) => {
     const plages = compiler(contraintes).map((k) => ({ ...k, concernees: new Set(lecons.filter((l) => concerne(k, l, contexte)).map((l) => l.id)) }));

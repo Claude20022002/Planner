@@ -19,6 +19,7 @@ import { lireParametre } from "./referentiel.js";
 import { occupationsDuJour } from "./occupations.js";
 import { ViolationsBloquantes, notifierChangementSeance } from "./seances.js";
 import { creerNotificationsMultiples } from "../../utils/notificationHelper.js";
+import { accorder } from "../../../shared/accords.js";
 
 /**
  * Examens (phase P5) : une épreuve d'un module pour des groupes, répartie sur des salles en
@@ -91,12 +92,18 @@ export const validerExamen = async (examen, { transaction } = {}) => {
     if (violations.some((v) => v.code === "horaires")) return { violations, bloquant: true };
 
     const effectif = groupes.reduce((t, g) => t + (g.effectif || 0), 0);
-    let places = 0;
+    const avecPlaces = [];
     for (const salle of salles) {
         if (salle.disponible === false) signaler("salle_indisponible", `La salle ${salle.nom_salle} est hors service`);
-        places += await placesExamen(salle);
+        avecPlaces.push({ id_salle: salle.id_salle, places: await placesExamen(salle), nom: salle.nom_salle, plafond: salle.capacite_max });
     }
+    const places = avecPlaces.reduce((t, s) => t + s.places, 0);
     if (salles.length && effectif > places) signaler("capacite", `${effectif} étudiants pour ${places} places d'examen`);
+    const connus = new Map((examen.salles ?? []).filter((s) => Number.isInteger(s.effectif)).map((s) => [s.id_salle, s.effectif]));
+    const parts = connus.size === salles.length ? avecPlaces.map((s) => ({ ...s, effectif: connus.get(s.id_salle) })) : repartir(effectif, avecPlaces);
+    for (const part of parts) {
+        if (part.plafond != null && part.effectif > part.plafond) signaler("capacite", `${part.effectif} étudiants pour ${part.plafond} places au maximum en ${part.nom}`, { forceable: false });
+    }
 
     const groupesOccupes = new Set((await Promise.all(groupes.map((g) => groupesLies(g.id_groupe, transaction)))).flat());
     const occupations = await occupationsDuJour(examen.date, { transaction, exclure: { examen: examen.id_session } });
@@ -115,7 +122,7 @@ export const validerExamen = async (examen, { transaction } = {}) => {
     const minimum = await lireParametre("surveillants_par_salle");
     for (const salle of salles) {
         const nombre = surveillances.filter((s) => s.id_salle === salle.id_salle).length;
-        if (nombre < minimum) signaler("surveillants_manquants", `${salle.nom_salle} : ${nombre} surveillant(s) sur ${minimum}`, { id_salle: salle.id_salle }, false);
+        if (nombre < minimum) signaler("surveillants_manquants", `${salle.nom_salle} : ${accorder(nombre, "surveillant", "surveillants")} sur ${minimum}`, { id_salle: salle.id_salle }, false);
     }
     return { violations, bloquant: violations.some((v) => v.bloquant) };
 };
@@ -140,7 +147,7 @@ export const enregistrerExamen = async ({ id = null, donnees, groupes, salles, u
 
         const { violations } = await validerExamen(examen, { transaction });
         if (violations.some((v) => v.bloquant)) {
-            if (!forcer || user.role !== "admin") throw new ViolationsBloquantes(violations);
+            if (violations.some((v) => v.forceable === false) || !forcer || user.role !== "admin") throw new ViolationsBloquantes(violations);
             if (!String(justification || "").trim()) throw new ErreurMetier("Indiquez pourquoi l'épreuve est enregistrée malgré les règles", 400);
         }
 

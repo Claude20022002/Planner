@@ -22,13 +22,23 @@ L'inventaire le dit : le vrai problème est d'**imputer chaque paiement au bon �
 
 **Rien.** Planner n'encaisse rien aujourd'hui. FIN-01 (reçus numérotés sans trou, annulation par écriture inverse) est prévu, mais pas codé.
 
+## Actions par rôle
+
+Recopié du [parcours et applications](../parcours-et-applications.md), § 5, validé par le chef le 4 déc. Ce que le module apporte à l'administration est vendu ; les actions des rôles sont gratuites pour la personne. ★ : l'action existe aussi sans le module, sous sa forme simple (§ 4 du document).
+
+- **Vendu** : avec Frais et caisse.
+- **Scolarité, administration** : rapprochement des paiements.
+- **Enseignant** : —
+- **Étudiant** : payer en ligne.
+- **Parent** : payer en ligne.
+
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
 |---|---|---|---|---|---|---|
-| PAI-01 | Rapprochement : référence unique par élève, import des relevés (banque, CMI), rapprochement automatique avec les reçus de FIN-01, alerte de paiement non imputé, double validation d'un rapprochement manuel | — | 4 | L | FIN-01, VEN-02 | à faire |
-| PAI-02 | Paiement en ligne par carte et CMI : la commission et qui la paie sont affichées sur le reçu | — | 4 | M | PAI-01 | à faire |
-| PAI-03 | Argent mobile par des agrégateurs (Wave, Orange Money, MTN, M-Pesa…), plusieurs devises, quand l'Afrique subsaharienne est visée | — | 5 | L | PAI-01, PLA-13 | reporté |
+| PAI-01 | Rapprochement : référence unique par élève, import des relevés (banque, CMI), rapprochement automatique avec les reçus de FIN-01, alerte de paiement non imputé, double validation d'un rapprochement manuel | — | 6 | L | FIN-01, VEN-02 | à faire |
+| PAI-02 | Paiement en ligne par carte et CMI : la commission et qui la paie sont affichées sur le reçu | — | 6 | M | PAI-01 | à faire |
+| PAI-03 | Argent mobile par des agrégateurs (Wave, Orange Money, MTN, M-Pesa…), plusieurs devises, quand l'Afrique subsaharienne est visée | — | 7 | L | PAI-01, PLA-13 | reporté |
 
 ## Critères de « terminé »
 

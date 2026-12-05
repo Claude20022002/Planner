@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+/** Page d’appel, avec accès au brouillon local pour les enseignants. */
+import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'qrcode';
 import {
@@ -14,29 +15,39 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import { ArrowBack, CastForEducation } from '@mui/icons-material';
-import DashboardLayout from '../components/layouts/DashboardLayout';
+import { CastForEducation } from '@mui/icons-material';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import VerificationSurprise from '../components/appel/VerificationSurprise';
 import LigneAppel from '../components/appel/LigneAppel';
+import BandeauApresCoup from '../components/appel/BandeauApresCoup';
+import BoutonImprimer from '../components/appel/BoutonImprimer';
+import CadreAppel from '../components/appel/CadreAppel';
+import { modeDeLaPage } from '../components/appel/modeAppel';
+import { aujourdhui } from '../../../shared/dates.js';
 import { presenceAPI } from '../services/api';
 import { useToast } from '../contexts/ToastContext';
 import { ds } from '../design-system/tokens';
+import { texteBilanAppel } from './bilanAppel';
 
 const RAFRAICHIR_LISTE_MS = 5000;
 
 /**
  * Appel par QR code (I1), écran de l'enseignant : le QR à projeter, qui change toutes les 30 s
  * (un code photographié ne sert plus longtemps), les présents qui arrivent en direct, la liste
- * pour cocher à la main, et la fin de l'appel (la séance est marquée réalisée).
+ * pour cocher à la main, et la fin de l'appel (la séance est marquée réalisée). Une séance passée
+ * sans appel se saisit après coup, sans QR code, puis se termine dans les 7 jours ; hors délai, à venir
+ * ou annulée, elle reste en lecture. Le serveur dit lequel (M-1) : l'écran ne calcule aucune date.
  * Facultatif : une vérification surprise tire quelques présents au hasard, à appeler à voix haute ;
  * un absent perd sa présence et est signalé. Les signalements (téléphone partagé…) s'affichent
  * dans la liste.
  */
 export default function Appel() {
-  const { t } = useTranslation();
   const { id } = useParams();
-  const navigate = useNavigate();
+  return <CadreAppel id={id}><AppelEnLigne id={id} /></CadreAppel>;
+}
+
+function AppelEnLigne({ id }) {
+  const { t } = useTranslation();
   const toast = useToast();
   const [seance, setSeance] = useState(null);
   const [qr, setQr] = useState(null); // { image, expire_le }
@@ -46,6 +57,10 @@ export default function Appel() {
   const [terminer, setTerminer] = useState(false);
   const [ferme, setFerme] = useState(false);
   const [verification, setVerification] = useState(false);
+  // Séance sans appel hors du jour même : l'état rendu par le serveur ({ mode, saisie_possible_jusqu_au })
+  const [bandeau, setBandeau] = useState(null);
+  const apresCoup = bandeau?.mode === 'apres_coup';
+  const lecture = Boolean(bandeau) && !apresCoup;
   const minuterie = useRef(null);
 
   const dessiner = useCallback(async ({ url, expire_dans_ms }) => {
@@ -91,12 +106,16 @@ export default function Appel() {
     let actif = true;
     presenceAPI
       .liste(id)
-      .then((l) => {
+      .then(async (l) => {
         if (!actif) return;
         setListe(l);
         setSeance(l.seance);
-        if (l.appel && !l.appel.ouvert) setFerme(true);
-        else ouvrir();
+        const etat = l.appel ? null : await presenceAPI.etatApresCoup(id);
+        if (!actif) return;
+        const mode = modeDeLaPage(l, etat);
+        if (mode === 'ferme') setFerme(true);
+        else if (mode === 'ouvrir') ouvrir();
+        else setBandeau(etat);
       })
       .catch((e) => actif && setErreur(e?.message || t('appel.erreur')));
     const rafraichir = setInterval(chargerListe, RAFRAICHIR_LISTE_MS);
@@ -135,9 +154,10 @@ export default function Appel() {
   const fermer = async () => {
     setTerminer(false);
     try {
-      const r = await presenceAPI.fermer(id);
+      const r = await (apresCoup ? presenceAPI.apresCoup(id) : presenceAPI.fermer(id));
       clearTimeout(minuterie.current);
       setFerme(true);
+      setBandeau(null);
       setQr(null);
       toast.success(t('appel.termine', { count: r.presents }));
       chargerListe();
@@ -168,13 +188,7 @@ export default function Appel() {
     : [{ cle: 'tous', titre: null, lignes: etudiants }];
 
   return (
-    <DashboardLayout>
-      <Button startIcon={<ArrowBack />} onClick={() => navigate('/mes-classes')} sx={{ mb: 1 }}>
-        {t('appel.retour')}
-      </Button>
-      <Typography variant="h1" component="h2" sx={{ mb: 0.5 }}>
-        {t('appel.titre')}
-      </Typography>
+    <>
       {seance && (
         <Typography color="text.secondary" sx={{ mb: 2 }}>
           {[seance.cours, `${seance.heure_debut}–${seance.heure_fin}`, seance.salle, seance.groupe].filter(Boolean).join(' · ')}
@@ -187,13 +201,23 @@ export default function Appel() {
           {ferme ? (
             <Box sx={{ py: 6 }}>
               <Typography sx={{ fontFamily: ds.font.board, fontSize: '1.5rem', letterSpacing: '0.08em' }}>{t('appel.ferme')}</Typography>
+              {liste?.appel?.provenance && (
+                <Typography sx={{ color: ds.board.letterDim }}>
+                  {t(liste.appel.provenance === 'hors_ligne_apres_coup' ? 'appelHorsLigne.tardif' : 'appelHorsLigne.titre')}
+                </Typography>
+              )}
               <Typography sx={{ mt: 1, color: ds.board.letterDim }}>
-                {t(retards ? 'appel.bilanRetards' : 'appel.bilan', { presents, retards, absents: Math.max(0, attendus - presents) })}
+                {texteBilanAppel(t, { presents, absents: Math.max(0, attendus - presents), retards })}
               </Typography>
-              <Button variant="outlined" onClick={ouvrir} sx={{ mt: 2, color: ds.board.letter, borderColor: ds.board.seam }}>
-                {t('appel.rouvrir')}
-              </Button>
+              {/* Rouvrir : le jour de la séance seulement (le serveur refuse les autres jours) */}
+              {seance?.date === aujourdhui() && (
+                <Button variant="outlined" onClick={ouvrir} sx={{ mt: 2, color: ds.board.letter, borderColor: ds.board.seam }}>
+                  {t('appel.rouvrir')}
+                </Button>
+              )}
             </Box>
+          ) : bandeau ? (
+            <BandeauApresCoup seance={seance} etat={bandeau} />
           ) : qr ? (
             <>
               <Box component="img" src={qr.image} alt={t('appel.qrAlt')} sx={{ width: '100%', maxWidth: 520, aspectRatio: '1', borderRadius: 1, bgcolor: '#FFFFFF' }} />
@@ -230,11 +254,14 @@ export default function Appel() {
         <Paper sx={{ p: 2 }}>
           <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
             <Typography variant="h6">{t('appel.liste')}</Typography>
-            <Stack direction="row" spacing={1}>
-              <Button variant="outlined" onClick={() => setVerification(true)} disabled={!seance || presents === 0} title={t('appel.verifierAide')}>
-                {t('appel.verifier')}
-              </Button>
-              {!ferme && (
+            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+              <BoutonImprimer idAffectation={id} />
+              {!bandeau && (
+                <Button variant="outlined" onClick={() => setVerification(true)} disabled={!seance || presents === 0} title={t('appel.verifierAide')}>
+                  {t('appel.verifier')}
+                </Button>
+              )}
+              {!ferme && !lecture && (
                 <Button variant="contained" onClick={() => setTerminer(true)} disabled={!seance}>
                   {t('appel.terminer')}
                 </Button>
@@ -247,7 +274,7 @@ export default function Appel() {
           {groupes.map((groupe) => (
           <List key={groupe.cle} dense subheader={groupe.titre ? <ListSubheader disableSticky sx={{ px: 0, fontWeight: 700, color: 'text.primary' }}>{groupe.titre}</ListSubheader> : undefined}>
             {groupe.lignes.map((e) => (
-              <LigneAppel key={e.id_user} etudiant={e} onStatut={changerStatut} libelleSignalement={libelleSignalement} />
+              <LigneAppel key={e.id_user} etudiant={e} onStatut={changerStatut} libelleSignalement={libelleSignalement} lectureSeule={lecture} />
             ))}
           </List>
           ))}
@@ -265,6 +292,6 @@ export default function Appel() {
         onConfirm={fermer}
         onCancel={() => setTerminer(false)}
       />
-    </DashboardLayout>
+    </>
   );
 }

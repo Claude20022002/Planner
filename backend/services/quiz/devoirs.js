@@ -1,3 +1,4 @@
+import { FUSEAU_ECOLE } from "../../config/fuseau.js";
 import crypto from "crypto";
 import { Appartenir, Cours, Devoir, DevoirRendu, Groupe, Users } from "../../models/index.js";
 import { butEtNotion } from "../activites/but.js";
@@ -34,9 +35,10 @@ export { definirClientClassQuiz, signatureClassQuiz };
 export const creerQuizClassQuiz = async (user, quiz) => {
     if (user.role !== "enseignant") throw new ErreurMetier("Réservé aux enseignants", 403);
     const cree = await appelerClassQuiz("/api/v1/hestim/quiz", {
-        email: user.email,
+        // L'identifiant suit le compte (VSC-03) ; l'adresse n'est transmise que si elle existe
+        ...(user.email ? { email: user.email } : {}),
         sub: idCompte(user.id_user),
-        username: user.email.split("@")[0].slice(0, 100),
+        username: String(user.identifiant ?? user.email).slice(0, 100),
         titre: quiz.titre,
         description: quiz.description ?? "",
         questions: quiz.questions,
@@ -237,7 +239,7 @@ export const creerDevoir = async (user, donnees = {}) => {
         await creerNotificationsMultiples({
             id_users: etudiants,
             titre: "Nouveau devoir",
-            message: `${devoir.titre} (${cours.nom_cours}). À rendre avant le ${limite.toLocaleString("fr-FR", { timeZone: process.env.APP_TIMEZONE || "Africa/Casablanca", dateStyle: "short", timeStyle: "short" })}.`,
+            message: `${devoir.titre} (${cours.nom_cours}). À rendre avant le ${limite.toLocaleString("fr-FR", { timeZone: FUSEAU_ECOLE, dateStyle: "short", timeStyle: "short" })}.`,
             type_notification: "info",
             lien: "/jeux",
         });

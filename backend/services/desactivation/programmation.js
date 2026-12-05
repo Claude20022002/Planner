@@ -8,6 +8,7 @@ import { journaliser } from "../journalSecurite.js";
 import { appliquerEffets } from "./desactivation.js";
 import { seancesFutures, verifierCible } from "./regles.js";
 import { ErreurMetier } from "../planning/enseignements.js";
+import { accorder } from "../../../shared/accords.js";
 
 /**
  * Désactivations programmées (lot ME-17), passées chaque heure par une tâche périodique :
@@ -28,7 +29,8 @@ const texteDate = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("fr-F
 /** Envoie les préavis dus ; rend le nombre de courriels envoyés. */
 export const envoyerPreavis = async (jour = aujourdhui()) => {
     const concernes = await Users.findAll({
-        where: { actif: true, desactivation_preavis: true, preavis_envoye_le: null, desactivation_prevue_le: { [Op.between]: [jour, dansJours(jour, JOURS_PREAVIS)] } },
+        // Un compte sans adresse (VSC-03) ne peut pas recevoir de préavis : il est ignoré, pas compté
+        where: { actif: true, email: { [Op.ne]: null }, desactivation_preavis: true, preavis_envoye_le: null, desactivation_prevue_le: { [Op.between]: [jour, dansJours(jour, JOURS_PREAVIS)] } },
     });
     let envoyes = 0;
     for (const user of concernes) {
@@ -74,7 +76,7 @@ const empechement = async (user, jour) => {
         throw erreur;
     }
     const futures = user.role === "enseignant" ? await seancesFutures(user.id_user, jour) : [];
-    if (futures.length) return { raison: `${futures.length} séance(s) à venir à confier à un remplaçant ou à annuler`, details: { seances: futures.length } };
+    if (futures.length) return { raison: `${accorder(futures.length, "séance à venir", "séances à venir")} à confier à un remplaçant ou à annuler`, details: { seances: futures.length } };
     return null;
 };
 

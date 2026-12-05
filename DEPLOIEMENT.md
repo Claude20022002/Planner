@@ -1,4 +1,4 @@
-# Guide de déploiement — HESTIM Planner
+# Guide de déploiement — Planner
 
 Deux parties. La première décrit le **serveur de production** (le VPS de `planner.finadmintech.fr`) : mise à jour, changement de dépendances, retour arrière. La seconde, à partir de « Comparatif des plateformes », décrit l'hébergement gratuit d'origine (Railway et Vercel). Le nouveau serveur Debian, partagé avec n8n, est la section qui suit.
 
@@ -12,13 +12,82 @@ EXP-02a prépare les fichiers. Elle **ne lance pas Planner** et ne se connecte p
 - Traefik de n8n tient déjà 80 et 443. On ne réinstalle pas Docker et on ne le met pas à jour : n8n redémarrerait.
 - **Interdit** : dans le dossier de n8n, `docker compose --profile cpu up`. Ce profil ramènerait Ollama. On n'édite pas le compose de n8n, on ne redémarre pas ses conteneurs, et on ne branche pas son réseau à la main.
 - Planner s'utilise **toujours** avec les deux fichiers : `-f docker-compose.yml -f deploy/vps/docker-compose.vps.yml`. Le fichier de base seul publie 80 et 443.
-- La surcharge retire les ports publics de Caddy, pose les labels Traefik et déclare le réseau externe `n8n_default`. Les noms publics sont lus dans `.env.docker` : `SITE_ADDRESS`, `FICHIERS_ADDRESS`, `QUIZ_ADDRESS`. Seul Caddy rejoint ce réseau ; il reste aussi sur `hestim_net`.
+- La surcharge retire les ports publics de Caddy, pose les labels Traefik et déclare le réseau externe `n8n_default`. Les noms publics sont lus dans `.env.docker` : `SITE_ADDRESS`, `FICHIERS_ADDRESS`, `QUIZ_ADDRESS`. Caddy rejoint ce réseau et reste aussi sur `hestim_net`. La vitrine y accède via son propre profil.
 - Contrôle local, sans rien démarrer : `docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml config`. Le YAML de Caddy ne doit montrer ni port 80 ni port 443 sur l'hôte.
 - EXP-02b, par le chef de projet, et seulement avec la surcharge : `docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml up -d`. Avant cette commande : `docker network inspect n8n_default`, puis une photo des conteneurs n8n (identifiant court et heure de démarrage). Après : la même photo. n8n doit être inchangé.
+
+## Vitrine publique sur le VPS (VIT-06)
+
+Le profil Compose `vitrine` démarre un Nginx statique sur le réseau `n8n_default`. Traefik
+termine le HTTPS pour `vitrine.finadmintech.fr`. S'assurer que cet hôte diffère de celui de
+l'application (`SITE_ADDRESS=planner.finadmintech.fr`). La vitrine reste désactivée lors d'une
+mise à jour ordinaire de Planner.
+
+### Préparer l’image et vérifier les conditions
+
+- Consulter les [douze conditions et la recette](docs/conception/exploitation/vit-06-mise-en-ligne.md#conditions-et-recette-du-chef).
+  Vérifier notamment l'audit et la montée d'Astro à partir du 27 novembre, les textes légaux approuvés,
+  les logos officiels, le `noindex` ainsi que le contenu, la vidéo, les illustrations, les pages
+  par rôle, le catalogue, la FAQ, l’adresse de contact publiée, la stabilité du menu sur téléphone et le score mobile de l’accueil.
+- Dans GitHub Actions, le chef crée `VITRINE_DOCKERHUB_USERNAME` et `VITRINE_DOCKERHUB_TOKEN`.
+  Le jeton doit expirer et permettre la lecture et l'écriture sur le seul dépôt
+  `claude20022002/planner-vitrine`, sans droit de suppression. La CI publie l'image testée
+  sur un push à `main` si les deux secrets sont configurés. Si un secret est ajouté après
+  le passage de la CI, relancer le workflow complet du push retenu.
+- Relever le `sha256:…` dans le résumé du job « Publier l’image vitrine sur Docker Hub » et
+  le vérifier avec `docker buildx imagetools inspect docker.io/claude20022002/planner-vitrine:<SHA complet>`.
+  Relever aussi le digest actuellement en service pour pouvoir revenir à cette version.
+- Dans le fichier privé `.env.docker` du projet Planner, renseigner `VITRINE_ADDRESS=vitrine.finadmintech.fr`
+  et `VITRINE_IMAGE_DIGEST=sha256:…`. Vérifier que le DNS de la vitrine pointe vers le VPS.
+
+### Activer le profil et contrôler le résultat
+
+Le chef lance ces commandes dans le dossier du déploiement Planner, avec le même nom de projet
+Compose que pour l'installation existante.
+
+```sh
+docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml --profile vitrine config --quiet
+docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml --profile vitrine pull vitrine
+docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml --profile vitrine up -d --no-deps vitrine
+```
+
+- Vérifier le certificat HTTPS, `/`, `/fr/`, `/en/`, les deux pages légales, une image, `/robots.txt`
+  et une URL inconnue (404). Avec `curl -sSI https://vitrine.finadmintech.fr/fr/`, vérifier
+  `X-Robots-Tag: noindex`, HSTS sur ce seul hôte, `nosniff`, `no-referrer` et la CSP.
+  `/robots.txt` doit laisser les robots lire les réponses qui portent `noindex`.
+- Dans le navigateur, vérifier le menu sur mobile, les animations, les illustrations de chaque page,
+  la lecture de la vidéo d'accueil et l'absence de refus CSP ou de requêtes externes. Contrôler
+  les types MIME WebM, MP4, AVIF ou WebP selon les ressources livrées. Les médias à nom stable
+  ont `Cache-Control: public, no-cache` et un validateur. Les fichiers Astro à nom versionné
+  ont `Cache-Control: public, max-age=31536000, immutable`.
+- Vérifier aussi l'accès à Planner et aux services voisins.
+
+Pour revenir à une version précédente, remettre son digest dans `.env.docker`, puis relancer
+les trois commandes ci-dessus. Pour retirer une première publication, arrêter le seul service
+vitrine. Le chef peut ensuite retirer l'enregistrement DNS créé pour elle, si nécessaire.
+
+```sh
+docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml --profile vitrine stop vitrine
+```
+
+Vérifier la version restaurée ou la disparition de la route, puis l'accès aux services voisins.
 
 ## Serveur de production : mise à jour et retour arrière
 
 Les scripts de cette section sont écrits pour `root`. Sur le nouveau serveur, le compte `debian` les lance avec `sudo`. Le chef de projet les lance lui-même. Les scripts sont dans `deploy/vps/` ; chacun explique son rôle dans son en-tête.
+
+### Avant de déployer `main` : ce que `.env.docker` doit contenir
+
+À vérifier sur le serveur **avant** la mise en ligne qui apporte ces variables :
+
+- **`APP_TIMEZONE`**, le fuseau de l'école (M-10), est **obligatoire**. C'est un nom de la base des fuseaux, par exemple `Africa/Casablanca` ou `Africa/Kinshasa`. Sans lui, le serveur de Planner refuse de démarrer : il n'y a plus de fuseau par défaut. Le site et l'application reçoivent l'heure de l'école du serveur, changements d'heure compris. Sur un serveur déjà en service :
+  ```bash
+  grep -q '^APP_TIMEZONE=' /opt/hestim/.env.docker || echo "APP_TIMEZONE=Africa/Casablanca" >> /opt/hestim/.env.docker
+  cd /opt/hestim && docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml up -d --no-deps --force-recreate backend
+  docker logs hestim_backend 2>&1 | grep "fuseau de l'école"
+  ```
+  Un serveur neuf la reçoit de `deploy/vps/generer-env.sh`, qui la demande en quatrième argument.
+- **Les envois chez un tiers** (QUA-10) : le courriel (`SMTP_*` ou `EMAIL_*`) et l'IA (`IA_URL`, `IA_MODELE`, `IA_CLE`) n'ont plus d'adresse ni de modèle par défaut. Ce qui n'est pas réglé ne part pas. Au démarrage, le résumé des envois dit ce qui part et vers qui (`docs/envois-sortants.md`).
 
 ### Mettre en ligne par la commande (lot ME-0b)
 
@@ -66,9 +135,38 @@ Une base sans comptes, une fois migrée, n'a de lignes que dans `SequelizeMeta` 
 
 Les campus et l'identité de l'école d'origine ne sont donnés qu'à une base qui a déjà des comptes au moment où les migrations 0003 et 0055 s'appliquent. Une base déjà migrée ne change pas. Le jeu de démonstration (`npm run seed`) apporte lui-même ses deux campus et son identité (`backend/demo/ecolePilote.js`).
 
+### Premier administrateur d'une école neuve (EXP-06)
+
+Conception : `docs/conception/plateforme/pla-premier-admin.md`. Une base neuve n'a aucun compte. La commande `premier-admin` crée le premier administrateur, sans mot de passe connu de personne. Elle affiche un **lien à usage unique, valable 24 heures**, avec lequel la personne choisit son mot de passe. À sa première connexion, la personne configure la double authentification.
+
+1. **Quand** : une fois, sur une base neuve et migrée (le serveur a démarré une fois). La commande refuse dès qu'un administrateur existe, même désactivé : les autres comptes se créent depuis la page Utilisateurs.
+2. **Avant** :
+   - `FRONTEND_URL` est l'adresse publique du site : c'est la base du lien ;
+   - `MFA_ADMINS_OBLIGATOIRE` n'est pas à `false`. En production, la commande refuse sinon ;
+   - pour envoyer aussi le lien par courriel (`--envoyer`), le SMTP est réglé. Sans SMTP, rien ne part et la commande le dit ;
+   - **avant la première école**, vérifier si le proxy de n8n (Traefik) tient un journal d'accès. Si oui, ce journal contient l'adresse complète du lien ; le masquer ou l'éteindre. Le journal du site Planner (Nginx) masque déjà `token=`.
+3. **La commande**, depuis `/opt/hestim` (l'adresse est obligatoire, l'identifiant facultatif : l'adresse en tient lieu) :
+   ```bash
+   docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml \
+     exec -T backend npm run --silent premier-admin -- --email prenom.nom@exemple.org --prenom Prénom --nom Nom
+   ```
+   La sortie donne le lien et son échéance, à l'heure de l'école. Le lien ne s'écrit que dans ce terminal : ni dans le journal du conteneur, ni dans le journal de sécurité. Codes de sortie : 0 fait, 1 refus (la raison est affichée), 2 un administrateur existe déjà.
+4. **Remettre le lien** à la personne seule, par un canal sûr, jamais dans un ticket ni une discussion de groupe. Lui dire qu'il lui faut une application d'authentification, sur téléphone ou sur ordinateur. Sur un téléphone seul, elle ne peut pas scanner son propre écran : elle saisit la clé affichée sous le QR code. Ses dix codes de secours se recopient ou s'impriment.
+5. **Contrôle** : la personne arrive sur le tableau de l'administration. Le journal de sécurité montre, dans l'ordre, `compte_cree` (origine `commande`), `mot_de_passe_reinitialise`, `connexion_reussie` et `mfa_activee`.
+6. **Écarts** (même commande, après `premier-admin --`) :
+   - **lien expiré**, mot de passe pas encore choisi : `--nouveau-lien prenom.nom@exemple.org`. L'ancien lien ne vaut plus. Si l'adresse reçoit les courriels, « mot de passe oublié » marche aussi ;
+   - **« lien déjà utilisé »** alors que la personne ne l'a pas ouvert : quelqu'un d'autre l'a pris. Lire le journal de sécurité (adresse IP de `mot_de_passe_reinitialise`), puis `--reprendre prenom.nom@exemple.org`. Cette commande ferme les sessions, retire la double authentification, rend le mot de passe inutilisable et donne un nouveau lien. Elle ne vaut que si ce compte est le seul administrateur, créé par la commande depuis moins de 7 jours. Au-delà, un autre administrateur le réinitialise depuis la page Utilisateurs, ou on utilise `deploy/vps/reinitialiser-mfa.mjs` ;
+   - `--json` donne `{ id_user, identifiant, lien, expire_le, envoyee }` (pour la recette automatique).
+7. **À ne pas faire** sur la base d'une vraie école :
+   - lancer `npm run seed`, ou démarrer avec `SEED_ON_EMPTY=true` ;
+   - écrire un compte à la main en SQL ;
+   - copier le lien dans un journal.
+
+   En développement, une base où la commande a créé un administrateur n'est plus vide : `SEED_ON_EMPTY` ne s'y lance plus.
+
 ### Allumer ou éteindre ClassQuiz pour l'école (lot ME-0c)
 
-ClassQuiz est une fonctionnalité de l'établissement (`ConfigurationEtablissement.classquiz_actif`, migration 0057). Une installation neuve part éteinte ; la base de HESTIM, qui avait déjà des comptes, est restée allumée. Éteint, Planner ne lance plus de partie, refuse le webhook et la connexion par OpenID Connect, et `/api/quiz/config` répond `actif: false` (l'espace « Quiz » disparaît du sélecteur). Les conteneurs du quiz, eux, tournent toujours : les arrêter est une autre décision.
+ClassQuiz est une fonctionnalité de l'établissement (`ConfigurationEtablissement.classquiz_actif`, migration 0057). Une installation neuve part éteinte ; la base de l'école pilote, qui avait déjà des comptes, est restée allumée. Éteint, Planner ne lance plus de partie, refuse le webhook et la connexion par OpenID Connect, et `/api/quiz/config` répond `actif: false` (l'espace « Quiz » disparaît du sélecteur). Les conteneurs du quiz, eux, tournent toujours : les arrêter est une autre décision.
 
 Sur le serveur (`1` pour allumer, `0` pour éteindre), puis redémarrer le serveur de Planner, qui garde la ligne de l'école en mémoire :
 
@@ -331,7 +429,7 @@ Conception et diagrammes : `docs/conception/exploitation/conception-me21-supervi
 1. **Sur le serveur, une fois** : ajouter à `/opt/hestim/.env.docker` le jeton des mesures et le nom de l'école dans les journaux, puis recréer le conteneur du serveur de Planner (un simple redémarrage ne relit pas `.env.docker`) :
    ```bash
    echo "SUPERVISION_TOKEN=$(openssl rand -hex 32)" >> /opt/hestim/.env.docker
-   echo "ETABLISSEMENT_NOM=hestim" >> /opt/hestim/.env.docker
+   echo "ETABLISSEMENT_NOM=<nom-court-de-l-ecole>" >> /opt/hestim/.env.docker
    cd /opt/hestim && docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml up -d --no-deps --force-recreate backend
    ```
 2. **Dans le service de sonde** : créer les moniteurs du tableau du § 3 de la conception (site, `/api/supervision/sante` en code 200, les mots-clés `"solveur":"ok"` et `"erreurs":"ok"`, la bibliothèque), à l'intervalle le plus court de l'offre ; les alertes vont au courriel et à l'application du service sur le téléphone d'astreinte (notifications autorisées la nuit).
@@ -439,7 +537,7 @@ SMTP_PORT=587
 SMTP_SECURE=false
 SMTP_USER=votre-email@gmail.com
 SMTP_PASSWORD=VOTRE_APP_PASSWORD_GMAIL
-EMAIL_FROM="HESTIM Planner <votre-email@gmail.com>"
+EMAIL_FROM="Planner <votre-email@example.com>"
 ```
 
 ### 1.6 Premier déploiement et seed
@@ -457,7 +555,7 @@ railway login
 railway run --service backend node seed.js
 ```
 
-**URL du backend Railway** : copiez l'URL publique (ex: `https://hestim-backend.up.railway.app`)
+**URL du backend Railway** : copiez l'URL publique (ex: `https://planner-backend.up.railway.app`)
 
 ---
 
@@ -483,7 +581,7 @@ railway run --service backend node seed.js
 Dans **Environment Variables** du projet Vercel :
 
 ```env
-VITE_API_URL=https://hestim-backend.up.railway.app/api
+VITE_API_URL=https://planner-backend.up.railway.app/api
 ```
 
 > Remplacer par l'URL réelle de votre service Railway.
@@ -492,14 +590,14 @@ VITE_API_URL=https://hestim-backend.up.railway.app/api
 
 Cliquer **Deploy**. Vercel construit et publie en ~2 minutes.
 
-**URL frontend** (ex: `https://hestim-planner.vercel.app`)
+**URL frontend** (ex: `https://planner.vercel.app`)
 
 ### 2.5 Mettre à jour CORS sur Railway
 
 Retournez dans Railway → Variables du backend, mettez à jour :
 
 ```env
-ALLOWED_ORIGINS=https://hestim-planner.vercel.app
+ALLOWED_ORIGINS=https://planner.vercel.app
 ```
 
 Railway redéploie automatiquement.
@@ -548,7 +646,7 @@ Push sur main
 
 ### Vercel (frontend)
 1. Vercel Project → Settings → Domains
-2. Ajouter `planner.hestim.ma`
+2. Ajouter `planner.votre-ecole.example`
 3. Configurer le CNAME chez votre registrar :
    ```
    planner  CNAME  cname.vercel-dns.com
@@ -556,7 +654,7 @@ Push sur main
 
 ### Railway (backend)
 1. Railway Service → Settings → Networking → Custom Domain
-2. Ajouter `api.hestim.ma`
+2. Ajouter `api.votre-ecole.example`
 3. CNAME :
    ```
    api  CNAME  <votre-service>.up.railway.app
@@ -608,11 +706,11 @@ cd frontend && vercel --prod
 - [ ] Plugin MySQL ajouté sur Railway
 - [ ] `ALLOWED_ORIGINS` contient l'URL Vercel exacte
 - [ ] `VITE_API_URL` contient l'URL Railway exacte
-- [ ] Seed lancé après le premier déploiement
+- [ ] Seed lancé après le premier déploiement (démonstration seulement ; pour une vraie école, premier administrateur par la commande : « Premier administrateur d'une école neuve (EXP-06) »)
 - [ ] Secrets GitHub Actions configurés (si CI/CD activé)
 - [ ] Mots de passe de démonstration remplacés (`deploy/vps/mots-de-passe-demo.mjs`), puis contrôle : `deploy/vps/verifier-mots-de-passe-demo.mjs` se termine par « OK »
 - [ ] Test de connexion admin avec le mot de passe écrit par ce script (plus jamais `password123`)
 
 ---
 
-*Guide rédigé pour HESTIM Planner — Mai 2026*
+*Guide rédigé pour Planner — Mai 2026*

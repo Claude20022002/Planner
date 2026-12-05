@@ -20,12 +20,21 @@
   - parcours de démonstration (Playwright) dans la CI ;
   - le modèle des tests locaux est dans `DEPLOIEMENT.md`.
 - **CI** : `.github/workflows/ci-cd.yml`. **`main` n'est pas protégée** : on a déjà fusionné une PR rouge (#127).
+- **Signalement des failles** : `SECURITY.md` à la racine (QUA-08) : signalement privé de GitHub, 7 jours et 90 jours au plus. Le formulaire du site viendra avec VIT-02.
 - **Documentation d'entrée périmée** :
   - `README.md` : nombres de tests anciens ; « retrait du multi-tenant », contraire au plan ; devoirs pour les étudiants ;
   - `PRODUCT.md` : « jury PACTE » ; « pas d'application mobile » ; deux bâtiments d'HESTIM.
 - **Pile** : confirmée le 13 novembre, sous condition que D-01 tienne ([pile.md](../../conception/qualite/pile.md)) ; montées de version listées, non décidées.
+- **Heure de l'école** (M-10, correctif de l'étude EP-18, 22 nov., [plan](../../conception/qualite/qua-decalage-ecole.md)) : le serveur lit le fuseau dans `APP_TIMEZONE`, en un seul endroit (`backend/config/fuseau.js`) et sans défaut de pays. En production, il refuse de démarrer sans lui. Il rend la table des décalages de l'école, changements d'heure compris, dans `GET /api/etablissement`. Le site et l'application la lisent (`shared/dates.js` : `configurerHorloge`, `maintenantEcole`). Une garde (`backend/tests/utils/fuseauEnDur.test.js`) refuse tout fuseau écrit en dur, et le parcours `horlogeEcole.spec.cjs` essaie une école à UTC+1.
 - **Contrôleurs trop longs** : `authController` (759 lignes), `statistiques` et `emploiDuTemps` (512 chacun), `etudiant` (443).
 - **Données personnelles** : `docs/users.xlsx` (noms, adresses, mots de passe) a été retiré de l'arbre le 7 novembre, mais **il reste dans l'historique d'un dépôt public**.
+- **Envois sortants** (code lu le 15 nov.) : IA (`backend/services/ia/client.js`), notifications par Expo (`backend/services/push.js`), courriel (`backend/utils/sendEmail.js`), sauvegardes vers B2 (`deploy/vps/sauvegarder.sh`). Aucune télémétrie ; Sentry n'est qu'un commentaire. Liste publique : [docs/envois-sortants.md](../../envois-sortants.md) (QUA-09, 16 nov.), mise à jour par QUA-10 avec le push générique par défaut, les destinations explicites de l’IA et du courriel et le résumé au démarrage.
+- **Signalement des failles** : pas de `SECURITY.md`.
+- **Poids du premier chargement** (M-9, correctif hors chantier, 26 nov., [plan](../../conception/qualite/fix-qua-poids-application.md)) : gzip reste, avec `gzip_vary`. Pas de brotli. La bibliothèque d'animation ne part qu'avec le lanceur. L'état vide apparaît en CSS.
+- **Exemple de configuration** (Q-37, correctif hors chantier, 26 nov., [plan](../../conception/qualite/fix-neutralite-env-example.md)) : `backend/.env.example` ne nomme plus l'école pilote. `verifier-neutre` lit ce fichier, commentaires compris. Les identifiants techniques en minuscules restent.
+- **Guides d'installation** (correctif hors chantier, 26 nov., [plan](../../conception/qualite/fix-neutralite-docs.md)) : `DEPLOIEMENT.md` ne nomme plus l'école pilote dans les exemples. `verifier-neutre` lit ce fichier en entier. `README.md` et les noms techniques restent.
+
+- **Mes affectations** (correctif hors chantier, 26 nov., [plan](../../conception/qualite/fix-mes-affectations-useeffect.md)) : la page charge les séances par identifiant enseignant, conserve la pagination et ignore les réponses des chargements annulés. Le nombre de requêtes est couvert par le test unitaire.
 
 ## Fonctions
 
@@ -38,6 +47,13 @@
 | QUA-05 | Supprimer les branches et les dossiers de travail morts, après vérification de leur contenu ; fermer #40 | C-1, P-57 | libre | S | — | à faire |
 | QUA-06 | `docs/users.xlsx` : si les personnes sont réelles, prévenir l'école, changer les mots de passe des comptes concernés s'ils existent encore, puis décider de la réécriture de l'historique (Q-14) | 0-1, A-1 | 0 | S | — | fait : personnes fictives, décision du 8 nov. |
 | QUA-07 | Protéger `main` : CI verte exigée avant de fusionner (Q-15) | — | 0 | S | — | fait : 6 contrôles exigés, constaté le 8 nov. |
+| QUA-08 | `SECURITY.md` (comment signaler une faille, délai de réponse) et signalement privé de GitHub ouvert sur le dépôt (décisions du 15 et du 16 nov.) | — | libre | S | — | en cours ([plan](../../conception/qualite/qua-08-security.md)) |
+| QUA-09 | Liste publique des envois sortants de Planner : destinataire, données envoyées, raison (EP-13, décision du 15 nov.) | — | libre | S | — | en cours ([plan](../../conception/qualite/qua-09-envois-sortants.md), validé le 16 nov.) : liste écrite, à fusionner |
+| QUA-10 | Aucun envoi implicite chez un tiers : (a) plus de destination par défaut vers DeepSeek (texte de l'IA), OpenAI (médias) ni `smtp.gmail.com` (courriel) une fois la clé ou le compte réglé ; (b) texte générique chez Expo par défaut, contenu détaillé sur choix de l’école. Le lecteur pdf.js relève de MOB-09 (EP-13, décision du 16 nov.) | — | libre | S | QUA-09 | **fait** (#241, fusionnée le 21 nov.) : destinations explicites, push générique par défaut, résumé des envois au démarrage ; avant le déploiement, le `.env` du serveur nomme ses destinations |
+| QUA-11 | Aucune adresse réelle dans `deploy/` : les adresses de l'installation écrites en dur dans `deploy/vps/appliquer-maj.sh` et `appliquer-quiz.sh` sont lues dans le `.env` du serveur ; `scripts/verifier-neutre.mjs` lit aussi `deploy/` (décision du 16 nov.) | — | libre | S | — | à faire |
+| QUA-12 | Aucun secret dans les journaux : sans compte de courriel réglé, `sendEmail` écrit aujourd'hui tout le courriel dans le journal du serveur (`backend/utils/sendEmail.js:84-88`), liens d'invitation et de réinitialisation compris ; en production, seuls le destinataire et le sujet sont écrits (décision du 16 nov.) | — | libre | S | — | à faire |
+| QUA-13 | Six profils de recette sur base neuve, du premier administrateur à l’usage de chaque rôle, avec rapport et captures | — | libre | L | PLA-03a, EXP-06 et construction des manques de l’étude par rôle | plan validé ([conception](../../conception/qualite/qua-13-recette-automatique.md)) ; **lot a** (administration, base neuve → premier mois publié) codé sur `test/qua-13-recette-automatique` : `npm run test:recette` (`frontend/tests/recette/`), 27 étapes réussies et 4 attendues (ADM-A11, fériés du pays, jouée depuis la fusion d'ADM-11), verdict vert ; flux de CI au visa du chef |
+| QUA-14 | Les parcours de l'appel ne cassent plus quand minuit passe entre la préparation des données et le test | — | libre | S | — | code fait ; preuve faite par Claude n° 1 (rouge sur `main`, vert avec le correctif, après minuit : fiche 17 de `etude/mot-14-banc-solveur`) ; PR ouverte |
 
 ## Critères de « terminé »
 
@@ -46,6 +62,12 @@
 - **QUA-02** : aucun contrôleur ne dépasse 200 lignes ; la suite complète passe sans changer un seul test.
 - **QUA-05** : `git branch -a --no-merged main` ne liste que des branches en cours, chacune avec sa ligne dans [suivi.md](../suivi.md).
 - **QUA-07** : une PR rouge ne peut plus être fusionnée.
+- **QUA-08** : `SECURITY.md` est sur `main` et promet un accusé de réception sous 7 jours, un correctif ou un avis publié sous 90 jours au plus (décision du 15 nov.) ; le chef a ouvert le signalement privé dans les réglages du dépôt.
+- **QUA-09** : chaque envoi sortant trouvé dans le code (clients HTTP, SMTP, SDK de services) figure dans la liste ; le modèle de PR demande si la PR en ajoute un.
+- **QUA-10** : une clé ou un compte sans adresse n'envoie rien, et le journal le dit ; aucun nom de personne ni motif ne part chez Expo sans que l'école l'ait choisi ; un test fige chaque point ; la liste des envois sortants est à jour.
+- **QUA-11** : aucun nom de domaine réel dans `deploy/` ; `verifier-neutre` lit `deploy/` et échoue si une adresse réelle y revient ; `appliquer-maj.sh` et `appliquer-quiz.sh` vérifient toujours les mêmes adresses, lues dans le `.env`.
+- **QUA-12** : en production, aucun lien secret ni corps de courriel dans le journal du serveur ; un test le fige.
+- **QUA-14** : un passage de minuit pendant la suite ne fait échouer aucun parcours ; la preuve hors CI est rouge sur les tests d'avant le correctif et verte après.
 
 ## Références
 

@@ -12,7 +12,7 @@
 - l'élève et sa famille comme personnes : VSC ;
 - l'équipe Planner qui gère les écoles : PLA.
 
-**Tables possédées** : `Users`, `AuthSession`, `MfaDefi`, `MfaCodeSecours`, `PasswordResetToken`, `JournalSecurite`, `Desactivation`, `AnneeUniversitaire`, `Periode`, `ResponsableFiliere`.
+**Tables possédées** : `Enseignant`, `CompetenceEnseignant` (Personnes, réponse 18 du chef, 4 déc. ; aucun module ne les déclarait), `Users`, `AuthSession`, `MfaDefi`, `MfaCodeSecours`, `PasswordResetToken`, `JournalSecurite`, `Desactivation`, `AnneeUniversitaire`, `Periode`, `ResponsableFiliere`.
 
 ## Les rôles
 
@@ -29,30 +29,46 @@
 
 - **Serveur** : `authRoutes`, `userRoutes`, `services/comptes.js`, `services/mfa.js`, `services/desactivation/*` (ME-17), `services/annees` (ME-18), `journalSecuriteRoutes`, `statistiquesRoutes`, `etablissementRoutes`.
 - **Fournisseur d'identité** : Planner fournit l'identité à ClassQuiz (OIDC) et à StudyLib (JWKS).
+- **Configuration de l'école (ADM-02a)** : `GET /api/moteur/reglages` (cinq réglages et règles réglables avec leur choix), `POST /api/moteur/versions/apercu` (à blanc), `POST /api/moteur/versions` avec `regles`, `appliquer` et `base` (409 `VERSION_DEPASSEE`), `GET /api/moteur/versions` allégée et `GET /api/moteur/versions/:id` ; événements `parametres_version_appliquee`, `_abandonnee`, `_annulee` au journal de sécurité ; services `backend/services/moteur/valeurs/` (`reglagesEcole`, `valeursDeLEcole`, `apercu`, `concurrence`, `historique`, `annulation`). Migration **0088** : reprise, dans une version appliquée du jour, des écarts entre l'ancienne table `ParametresPlanning` et MP-1 (une version seulement s'il y a un écart).
+- **Page « Configuration » (ADM-02b)** : `/gestion/configuration` (l'ancienne adresse `/gestion/parametres-planning` y mène), entrée « Configuration » du menu (clé `nav.planningSettings`) ; onglets « Réglages » (les cinq réglages, refus sous le champ, valeur de départ, effet) et « Historique » (versions, détail, annuler, abandonner) ; brouillon tenu par l'écran, aperçu avec date d'effet, « Appliquer » avec la base (409 et « Recharger », brouillon gardé). Fichiers : `pages/gestion/ParametresPlanning.jsx`, `components/configuration/`, textes `i18n/ressources/configuration.{fr,en}.js` enregistrés avec la page (hors du premier chargement). **Limite connue** : quitter la page par le menu perd le brouillon sans question ; seuls le rechargement et la fermeture de l'onglet du navigateur demandent confirmation (le routeur du site, `BrowserRouter`, ne permet pas de bloquer une navigation).
+- **Onglet « Règles de génération » (ADM-02c, MOT-13c)**, premier et par défaut de `/gestion/configuration` : profil affiché sans pouvoir le changer ; liste « Déjà pris en compte » (`GET /api/moteur/contraintes/profil`, avec `modifiable` depuis 02c) : état de chaque règle, raison si elle est sans effet, choix proposés (Coupée, Peu, Normal, Beaucoup selon la règle) pour les règles réglables, « Se règle dans Réglages » pour les plafonds, « Réglée par chaque enseignant » pour les vœux ; contraintes de l'école en vigueur, « Retirer » ; assistant « Ajouter une contrainte » (six modèles, cibles du référentiel, vérification à blanc, ajout permis après une vérification sans refus) ; contrôle de place pour la période proposée (en cours, sinon la suivante, parmi les années actives), en avertissement, jamais en refus. Les phrases des contraintes sont composées par le site dans la langue de la personne (`components/configuration/phrases.js`, mot pour mot celles du serveur en français) ; textes dans `i18n/ressources/configuration.regles.{fr,en}.js`. Côté serveur : `matieres` et `par_disponibilites` sur chaque manque de place (`contraintes/place.js`), `choix` dans le détail d'une version pour les lignes de règle souple à la portée de l'école (`valeurs/historique.js`). **Limite connue** : une contrainte d'une version datée du futur n'est pas dans la liste de l'onglet ; seul l'historique la montre (« Prévue le … »).
 - **Site** : `gestion/Utilisateurs`, `gestion/JournalSecurite`, `gestion/IdentiteEcole`, `Statistiques`, et l'import CSV (`components/common/ImportCsvDialog.jsx`) sur cinq pages.
+- **Jours fériés selon le pays (ADM-11)** : `ConfigurationEtablissement.pays_feries` (migration **0098**, vide par défaut) ; choix « Pays des jours fériés » dans `/gestion/identite` (Aucun pays, France, Maroc), lu seulement par l'administration ; `POST /calendrier/annees/:id/feries` prend le générateur de ce pays, refuse sans pays ou hors couverture 2026-2028, et verrouille l'année avant la recherche. Le bouton du Calendrier n'apparaît que pour un pays pris en charge ; sinon un lien mène au réglage.
 - **Modèles d'import fictifs** : `docs/modeles/`.
+- **Import des enseignants** (correctif du 5 décembre 2026) : une ligne sans spécialité ou sans département est refusée avant toute écriture, avec un message qui nomme le champ ; le compte, le changement de rôle et la fiche d'une ligne passent dans une transaction, et l'invitation part ensuite (`backend/services/enseignants/ligneImport.js`). Le passage au rôle enseignant d'un compte d'un autre rôle reste posé au chef.
 
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
 |---|---|---|---|---|---|---|
-| ADM-01 | Habilitations à portée : un droit vaut pour une filière, un niveau, un cycle ou toute l'école | ME-12 | 5 | M | VSC-01 | à faire |
-| ADM-02 | Panneau de configuration de l'école : réglages du moteur montrés à l'école (le reste reste au profil), aperçu puis appliquer | ME-2c | 3 | L | MOT-01, Q-04 | à faire |
+| ADM-01 | Habilitations à portée : un droit vaut pour une filière, un niveau, un cycle ou toute l'école | ME-12 | 3 | M | VSC-01 | à faire |
+| ADM-02 | Panneau de configuration de l'école : réglages du moteur montrés à l'école (le reste reste au profil), aperçu puis appliquer ; avec MOT-13c, l'écran « Règles de génération ». Trois étapes : 02a serveur, 02b page Réglages et Historique, 02c Règles de génération ([conception](../../conception/administration/adm-02-configuration.md)) | ME-2c | 3 | L + M | MOT-01, Q-04 (tranchée par le plan) | à faire |
 | ADM-03 | Import : zone de préparation, contrôles, tout ou rien, classeur unique, clés naturelles ; le classeur porte la classe et le groupe de langue | ME-9 | 3 | L | VSC-01, VSC-07 | à faire |
-| ADM-04 | Assistant de démarrage avec un modèle par type d'école (EP-1) ; le modèle collège crée les groupes de langue, prêts pour l'import | ME-10 | 3 | L | ADM-02, ADM-03, UIX-01 | à faire |
-| ADM-05 | Rôle parent : compte facultatif, lien prouvé avec l'enfant, droits par enfant | — | 4 | M | VSC-02, PLA-11 | à faire |
-| ADM-06 | Clôture d'une année (lecture seule) et préparation de la suivante : passage des élèves, groupes reconduits (EP-8) | ME-19, ME-20 | 5 | L + M | VSC-02 | à faire |
-| ADM-07 | Enseignants partagés entre écoles : heures « occupé » fédérées | ME-13 | 5 | M | PLA-11 | à faire |
+| ADM-04 | Assistant de démarrage avec un modèle par type d'école (EP-1) ; le modèle collège crée les groupes de langue, prêts pour l'import | ME-10 | 3 et 5 | L | ADM-02, ADM-03, UIX-01 | à faire |
+| ADM-05 | Rôle parent : compte facultatif, lien prouvé avec l'enfant, droits par enfant | — | 6 | M | VSC-02, PLA-11 | à faire |
+| ADM-06 | Clôture d'une année (lecture seule) et préparation de la suivante : passage des élèves, groupes reconduits (EP-8) | ME-19, ME-20 | 7 | L + M | VSC-02 | à faire |
+| ADM-07 | Enseignants partagés entre écoles : heures « occupé » fédérées | ME-13 | 7 | M | PLA-11 | à faire |
 | ADM-08 | Annuaire de l'école | ME-8b | — | M | — | reporté |
 | ADM-09 | Échanges OneRoster | ME-9b | — | M | ADM-03 | reporté |
+| ADM-10 | Champs et listes propres à l'école, sans code : champs ajoutés aux fiches élève, enseignant et candidature, listes de valeurs ; repris par l'import, les exports et les modèles de documents | — | 5 | L | VSC-01, ADM-02 | à faire |
+| ADM-11 | Fériés selon le pays : l'école choisit son pays, ou aucun, et le Calendrier propose les fériés de ce pays (EP-5, décision du chef du 21 nov.) | — | 3 | M | ADM-02 | code écrit, migration 0098, à relire |
 
 ## Critères de « terminé »
 
+- **ADM-02** (proposé par le plan, validé le 22 nov.) :
+  - une personne de l'administration d'une école du supérieur règle seule, depuis le panneau, chaque réglage que le calcul ou les contrôles lisent et que l'école peut changer (cinq réglages, six règles souples du profil, ses contraintes déclarées), sans copie du catalogue dans le site ;
+  - une seule source : la génération, la saisie manuelle et les examens lisent ces réglages dans MP-1 ; l'ancienne route d'écriture refuse ; le problème envoyé au solveur est identique avant et après la bascule ;
+  - chaque refus sous son champ, traduit par son code ; l'aperçu dit ce qui change et quand cela vaut ; deux applications simultanées : la seconde reçoit 409 et recharge ;
+  - l'historique se lit, une version s'annule, une version future s'annule avant sa date ; appliquer, abandonner et annuler vont au journal de sécurité, sans valeur ;
+  - l'onglet « Règles de génération » crée une contrainte à partir des six modèles, montre sa phrase dans la langue de la personne, le contrôle de place et la liste « Déjà pris en compte » avec l'état de chaque règle ;
+  - trois clics au plus, axe-core sans violation, parcours verts en français et en anglais, charte d'UIX-10b ; premier chargement mesuré dans les PR de 02b et 02c.
 - **ADM-01** : un responsable de niveau ne voit ni ne modifie rien hors de son niveau. Un test par route touchée.
 - **ADM-03** : un fichier de 300 élèves avec dix erreurs volontaires est refusé avec dix messages lisibles ; corrigé, il passe en entier ou pas du tout. Une langue en double pour le même élève est l'une de ces erreurs, et le message nomme l'élève.
 - **ADM-04** : la mesure EP-1 est faite par une personne extérieure et notée. Le modèle collège lui propose des groupes de langue vides, et l'import ADM-03 les remplit.
 - **ADM-05** : le lien parent-enfant ne se crée que par l'école ; deux parents séparés ont chacun leurs droits. Les règles sont validées avec le juriste (revue A-6).
 - **ADM-06** : une école de démonstration passe d'une année à l'autre en moins d'une demi-journée, et l'année close reste lisible.
+- **ADM-10** : un champ ajouté par une école n'existe pas pour une autre ; il passe dans l'import, l'export complet (PLA-12) et un modèle de document.
+- **ADM-11** : une école sans pays choisi ne voit aucun bouton de fériés nommant un pays ; une école qui choisit un pays reçoit ses fériés, les fêtes à date mobile restant « à confirmer ». Aucun texte de l'interface ne nomme un pays par défaut.
 
 ## Exigences produit
 

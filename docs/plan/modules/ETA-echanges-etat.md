@@ -23,13 +23,23 @@ Massar est le premier connecteur, les autres pays suivent avec le même cadre.
 - **Import fichier par fichier** depuis Excel ou CSV, sur chaque page de gestion. L'import commun est prévu dans ADM-03.
 - **Formats** : celui de Massar n'est pas encore obtenu. Les connecteurs dépendent de documents à demander aux AREF et aux ministères.
 
+## Actions par rôle
+
+Recopié du [parcours et applications](../parcours-et-applications.md), § 5, validé par le chef le 4 déc. Ce que le module apporte à l'administration est vendu ; les actions des rôles sont gratuites pour la personne. ★ : l'action existe aussi sans le module, sous sa forme simple (§ 4 du document).
+
+- **Vendu** : avec Vie scolaire ou Évaluations.
+- **Scolarité, administration** : Massar, puis d'autres connecteurs.
+- **Enseignant** : —
+- **Étudiant** : —
+- **Parent** : —
+
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
 |---|---|---|---|---|---|---|
-| ETA-01 | Cadre des connecteurs : import des listes officielles, export au format exigé, contrôle de cohérence avant envoi, horodatage, envoi qu'on peut refaire, calendrier des échéances, correspondance des identifiants | — | 4 | L | VSC-01 | à faire |
-| ETA-02 | Massar : import des listes, export des absences et des notes **au format accepté** (EP-5) ; premier connecteur du cadre | VSC-05, F-17 | 4 | M | ETA-01, VSC-03, VSC-04 | à faire |
-| ETA-03 | Un connecteur par autre pays visé (cartescolaire.cm, « Vie scolaire » en Tunisie, PLANETE au Sénégal, LSU en France…), quand ce pays est visé | — | 5 | M par pays | ETA-01, PLA-13 | reporté |
+| ETA-01 | Cadre des connecteurs : import des listes officielles, export au format exigé, contrôle de cohérence avant envoi, horodatage, envoi qu'on peut refaire, calendrier des échéances, correspondance des identifiants | — | 6 | L | VSC-01 | à faire |
+| ETA-02 | Massar : import des listes, export des absences et des notes **au format accepté** (EP-5) ; premier connecteur du cadre | VSC-05, F-17 | 6 | M | ETA-01, VSC-03, VSC-04 | à faire |
+| ETA-03 | Un connecteur par autre pays visé (cartescolaire.cm, « Vie scolaire » en Tunisie, PLANETE au Sénégal, LSU en France…), quand ce pays est visé | — | 7 | M par pays | ETA-01, PLA-13 | reporté |
 
 ## Critères de « terminé »
 
@@ -37,7 +47,9 @@ Massar est le premier connecteur, les autres pays suivent avec le même cadre.
   - un envoi refusé par le contrôle de cohérence dit, ligne par ligne, ce qui manque ;
   - un envoi refait donne le même fichier ;
   - le journal garde qui a envoyé quoi et quand.
-- **ETA-02** : un fichier exporté est **accepté par Massar**, preuve à l'appui (accusé ou capture de l'import réussi, sans donnée réelle dans le dépôt).
+- **ETA-02** :
+  - un fichier exporté est **accepté par Massar**, preuve à l'appui (accusé ou capture de l'import réussi, sans donnée réelle dans le dépôt) ;
+  - l'élève y est identifié par son **matricule de l'État** (code Massar), sans identifiant créé par Planner pour l'échange (décision du 15 nov.).
 
 ## Exigences produit
 
