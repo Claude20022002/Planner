@@ -66,7 +66,7 @@ class MatrixTests(unittest.TestCase):
         p = next(cases())
         p["contraintesDeclarees"] = [dict(id=1, famille="PLAGE", niveau="DUR",
                                          lecons=[], creneaux=[], salles=[])]
-        for adapter in (cbc, cpsat, highs, scip):
+        for adapter in (cbc, highs, scip):
             r, solution = adapter.solve(bench_instance(p), 10, 1, 1)
             self.assertEqual(r["status"], "error")
             self.assertIn("déclarées", r["error"])

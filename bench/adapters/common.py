@@ -94,7 +94,11 @@ def run(solver, instance, time_limit, threads, seed, profile="core", warm_start=
     record = initial(instance, solver, profile, seed, threads, time_limit, warm_start)
     problem = instance["problem"]
     error = None
-    if "calendrier" in problem:
+    if solver == "cpsat" and problem.get("contraintesDeclarees"):
+        from .cpsat.entree_declaree import erreur_entree
+
+        error = erreur_entree(instance)
+    elif "calendrier" in problem:
         error = "Cet adaptateur ne prend pas en charge le calendrier v1.3."
     elif problem.get("contraintesDeclarees"):
         error = "Les adaptateurs refusent les contraintes déclarées."
