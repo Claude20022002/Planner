@@ -318,7 +318,8 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0099 | MOT-14 calendrier du supérieur : `GroupesPeriodes`, dates sur `EnseignementGroupes` ; réservée par le coordinateur le 3 déc. au visa du chef | réservée |
 | 0100 | MOT-14 marge de capacité : `Salles.marge_places`, `Salles.capacite_max` ; réservée par le coordinateur le 3 déc. au visa du chef | réservée |
 | 0101 | COU-02 : `FichiersDevoirs` sans BLOB `contenu` (colonne retirée, migration arrêtée si elle contient des données), clé d'objet MinIO et empreinte ; réservée par le coordinateur le 5 déc. au visa du chef ; **avant la production, le chef compte les anciens fichiers** (commande du plan, Q8) | réservée |
-| 0102 et plus | libres | — |
+| 0102 | COU-05 : première ouverture d'un support par un étudiant (support, compte, instant), conservée 90 jours ; réservée par le coordinateur le 5 déc., après le visa du chef | `feat/cou-05-vu` |
+| 0103 et plus | libres | — |
 
 ## Fonctions
 
@@ -435,6 +436,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [UIX-09](modules/UIX-interface.md) | Grille d'applications façon iCloud | libre | M | fait (#213) | #213 |
 | [UIX-10](modules/UIX-interface.md) | Charte commune à toutes les plateformes, en cinq fonctions (10a à 10e ; 10g retirée, 10f sans objet le 22 nov.) | 3 | L | en cours : plan validé (#206) ; **UIX-10a** (#207) et **UIX-10b** (#235, 21 nov.) **faites** ; **10d en cours** (`feat/uix-10d-mobile-charte`) ; ensuite 10c, 10e | #206, #207, #235 |
 | [UIX-11](modules/UIX-interface.md) | Tableau de bord de l'administration : refait à la charte, complété des données qui existent déjà, chaque chiffre menant à ses lignes | 3 | M | **fait** (#240, puis le correctif #247, fusionnées le 21 nov.) | #240, #247 |
+| [UIX-12](modules/UIX-interface.md) | DESIGN.md réduit à un renvoi vers la charte et les règles d'interface, sans nom ni photo d'école (décision du chef du 5 déc.) | libre | S | à faire |  |
 | [VIT-01](modules/VIT-site-vitrine.md) | Conception | libre | M | fait : socle, accueil et cinq pages de fonctions (VIT-05 en préparation), #195 fusionnée le 18 nov. ; rien n'est en ligne | #195 |
 | [VIT-02](modules/VIT-site-vitrine.md) | Une page et un formulaire de contact | libre | M | à faire |  |
 | [VIT-03](modules/VIT-site-vitrine.md) | Centre d'aide | libre | M | à faire |  |

@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-| État | **proposé** le 5 décembre 2026 par Claude Code (agent de recherche), pour le coordinateur. **Le chef le valide.** Jusque-là, la grille sert de conseil et n'arrête aucune PR |
+| État | **validé par le chef le 5 décembre 2026** (outil de questions, « valider tel quel »), proposé le même jour par Claude Code (agent de recherche) pour le coordinateur. Les règles **[B]** arrêtent une PR dès maintenant |
 | S'applique à | toute PR qui touche une interface : site (`frontend/`), application mobile, site vitrine, jeux, Studio quiz |
 | Source | [étude 18](../etude-marche/18-regles-interface.md) ; chaque règle renvoie à son § |
 | Avec | la charte (`shared/charte/`), qui fixe couleurs, police, rayons et mouvement ; EP-2 à EP-19 du [README](README.md), § 6 |
 
-**Comment s'en servir.** L'auteur d'une PR coche la grille (§ 9) dans sa description. Le coordinateur la vérifie à la relecture. Une règle marquée **[B]** est bloquante une fois la règle validée ; les autres se signalent et se corrigent dans la PR ou dans une suivante.
+**Comment s'en servir.** L'auteur d'une PR coche la grille (§ 9) dans sa description. Le coordinateur la vérifie à la relecture. Une règle marquée **[B]** est bloquante ; les autres se signalent et se corrigent dans la PR ou dans une suivante.
 
 ## 1. Structure et perception
 
