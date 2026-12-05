@@ -38,9 +38,9 @@ Analyser usenos.org, Prime Timetable, OptaPlanner et QB365 à la demande du chef
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
-| 1 | MOB-11 (plan validé) peut-il être codé par Whissy maintenant, hors chantier ? | proposition : oui, une fois sa connexion en cours livrée | au chef |
-| 2 | « Un compte aussi pour le planificateur » : un rôle Planificateur dans Planner, ou le compte d'achat du solveur seul ? | proposition : les deux sont à concevoir ; le rôle avec ADM-01 (habilitations), le compte client avec MOT-15 | au chef |
-| 3 | Compte GitHub de Whissy, pour lui attribuer ses issues ? | — | au chef |
+| 1 | MOB-11 (plan validé) peut-il être codé par Whissy maintenant, hors chantier ? | **oui**, après la livraison de la connexion (chef, 5 déc.) | tranchée |
+| 2 | « Un compte aussi pour le planificateur » : un rôle Planificateur dans Planner, ou le compte d'achat du solveur seul ? | **les deux** : rôle avec ADM-01, compte client avec MOT-15 (chef, 5 déc.) | tranchée |
+| 3 | Compte GitHub de Whissy, pour lui attribuer ses issues ? | il s'attribue seul ses issues (chef, 5 déc.) | tranchée |
 | 4 | Texte de `LICENSE` | à relire par le chef avant fusion | au chef |
 
 ## État laissé
@@ -83,8 +83,8 @@ validé) ; style du site comme nOS (plan vit-29-style-captures.md, validé) ; r�
 tâches de l'équipe dans les issues GitHub, prompt de RLufwa dans docs/plan/missions/rlufwa.md.
 D'abord : relève boites\codex\sortie et boites\cursor\sortie ; à l'étape 1 de VIT-29a, envoie l'étape 2
 de VIT-29b (envoyer.ps1). Puis le solveur : recette d'E2 (CX-25) et la suite de l'intégration du noyau.
-Questions au chef en attente : MOB-11 pour Whissy, sens de « compte pour le planificateur »,
-compte GitHub de Whissy, relecture du fichier LICENSE.
+Question au chef en attente : relecture du fichier LICENSE. Tranché le 5 déc. : MOB-11 à Whissy après
+la connexion ; rôle Planificateur (ADM-01) et compte client du solveur (MOT-15).
 Règles : pas de code hors d'un plan validé ; jamais de push ; décisions simples tranchées par toi
 et écrites dans decisions.md (« (coordinateur) ») ; le reste au chef par l'outil de questions.
 ```
