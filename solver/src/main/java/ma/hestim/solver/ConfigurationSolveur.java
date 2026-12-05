@@ -25,7 +25,7 @@ import ma.hestim.solver.domain.Lecon;
 public class ConfigurationSolveur {
 
     /** Durée par défaut d'un calcul ; le contrôleur la remplace à chaque requête. */
-    static final Duration DUREE_PAR_DEFAUT = Duration.ofSeconds(60);
+    public static final Duration DUREE_PAR_DEFAUT = Duration.ofSeconds(60);
 
     @Bean
     SolverFactory<EmploiDuTemps> fabriqueDuSolveur() {
