@@ -5,9 +5,10 @@
   },
   "ouverture": {
     "surtitre": "Planner",
-    "titre": "L'emploi du temps calculé selon vos règles. Puis toute la classe.",
-    "relief": "selon vos règles",
+    "titre": "Planner calcule l'emploi du temps des établissements du supérieur.",
+    "relief": "établissements du supérieur",
     "accroche": "Pour l'enseignement supérieur et la formation professionnelle, Planner calcule l'emploi du temps et accompagne chaque séance. Le collège et le lycée arrivent bientôt.",
+    "capture": "La semaine d'un groupe montre un cours, un TD et un TP.",
     "decouvrir": "Découvrir",
     "contact": "Nous contacter",
     "roles": {
@@ -20,10 +21,12 @@
   },
   "emploi": {
     "surtitre": "Emploi du temps",
-    "titre": "Votre semestre, calculé.",
+    "titre": "Planner place les cours, les TD et les TP du semestre.",
     "texte": "Salles, enseignants, groupes, disponibilités, trajets entre campus : Planner place chaque séance en respectant vos règles strictes et souples. Cours, TD et TP suivent leurs groupes.",
     "refus": "Quand une séance ne trouve pas sa place, Planner dit ce qui la bloque, et où le corriger.",
     "lien": "En savoir plus sur l'emploi du temps",
+    "phrase": "Planner calcule l'emploi du temps de votre établissement. Pour chaque séance qu'il ne peut pas placer, il dit pourquoi.",
+    "capture": "Une séance n'est pas placée, et Planner affiche la raison.",
     "illustration": {
       "label": "Exemple de semaine calculée par Planner, avec une séance non placée et sa raison",
       "jours": [
@@ -81,9 +84,10 @@
   },
   "appel": {
     "surtitre": "En classe",
-    "titre": "L'appel en un geste.",
+    "titre": "L'enseignant fait l'appel au début de la séance.",
     "texte": "L'enseignant coche chaque étudiant : présent, en retard ou absent. S'il le veut, il affiche un QR code, que les étudiants scannent avec l'application Planner. Le code change toutes les 30 secondes.",
     "lien": "En savoir plus sur la classe",
+    "capture": "L'appel d'une séance affiche son QR code.",
     "illustration": {
       "label": "Écran d'appel par QR code sur un téléphone",
       "cours": "TD Physique",
@@ -115,6 +119,7 @@
     "surtitre": "Reports de séance",
     "titre": "Un report, suivi de bout en bout.",
     "texte": "Chaque étape est visible par ceux qu'elle concerne. Les étudiants apprennent le changement avant de se déplacer.",
+    "capture": "La scolarité a approuvé une demande de report.",
     "etapes": [
       {
         "titre": "Demande",

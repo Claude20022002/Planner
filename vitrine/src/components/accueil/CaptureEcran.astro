@@ -1,0 +1,24 @@
+---
+// Capture du supérieur dans le cadre d'ordinateur. Les deux WebP ont le même cadrage, 1440×900 et 720×450.
+// 40 rem correspond à la colonne. L'ouverture passe une largeur plus étroite. L'arabe n'est pas publié : le français sert de repli.
+import CadreOrdinateur from '../socle/CadreOrdinateur.astro';
+
+interface Props {
+  ecran: 'semaine-groupe' | 'seance-non-placee' | 'report-valide' | 'appel-seance';
+  langue: string;
+  alt: string;
+  chargement?: 'eager' | 'lazy';
+  tailles?: string;
+}
+
+const { ecran, langue, alt, chargement = 'lazy', tailles = '(min-width: 900px) 40rem, 90vw' } = Astro.props;
+const code = langue === 'en' ? 'en' : 'fr';
+const base = `/captures/${ecran}/${code}`;
+---
+<CadreOrdinateur
+  petite={{ src: `${base}-720.webp`, largeur: 720 }}
+  grande={{ src: `${base}-1440.webp`, largeur: 1440, hauteur: 900 }}
+  alt={alt}
+  chargement={chargement}
+  tailles={tailles}
+/>

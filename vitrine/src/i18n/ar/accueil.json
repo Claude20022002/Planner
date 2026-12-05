@@ -8,6 +8,7 @@
     "titre": "",
     "relief": "",
     "accroche": "",
+    "capture": "",
     "decouvrir": "",
     "contact": "",
     "roles": {
@@ -24,6 +25,8 @@
     "texte": "",
     "refus": "",
     "lien": "",
+    "phrase": "",
+    "capture": "",
     "illustration": {
       "label": "",
       "jours": [
@@ -84,6 +87,7 @@
     "titre": "",
     "texte": "",
     "lien": "",
+    "capture": "",
     "illustration": {
       "label": "",
       "cours": "",
@@ -115,6 +119,7 @@
     "surtitre": "",
     "titre": "",
     "texte": "",
+    "capture": "",
     "etapes": [
       {
         "titre": "",
