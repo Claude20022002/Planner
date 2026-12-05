@@ -19,8 +19,10 @@ def contrainte(type_: str, obligatoire: bool, statut: str, poids: int = 0, raiso
     return {"type": type_, "obligatoire": obligatoire, "statut": statut, "poids": poids, "raison": raison}
 
 
-def rapport(instance_id: str, jeu: str, contraintes: list[dict], structure: list[str] = ()) -> dict:
-    """Synthèse d'une instance : comptes par type et statut, verdict, raisons, parts du poids souple ignoré et approché."""
+def rapport(instance_id: str, jeu: str, contraintes: list[dict], structure: list[str] = (), notes: list[str] = ()) -> dict:
+    """Synthèse d'une instance : comptes par type et statut, verdict, raisons, parts du poids souple ignoré et approché.
+
+    `notes` : ce que la conversion fait sans changer le verdict (ex. événements sans salle mis en distanciel)."""
     comptes: dict[str, Counter] = {}
     for c in contraintes:
         comptes.setdefault(c["type"], Counter())[c["statut"]] += 1
@@ -34,6 +36,7 @@ def rapport(instance_id: str, jeu: str, contraintes: list[dict], structure: list
         "jeu": jeu,
         "verdict": "non prise en charge" if raisons else "mesurable",
         "raisons": raisons,
+        "notes": list(notes),
         "obligatoires_approchees": sorted({c["type"] for c in contraintes if c["obligatoire"] and c["statut"] == "approchee"}),
         "poids_souple_ignore_pct": part["ignoree"],
         "poids_souple_approche_pct": part["approchee"],
