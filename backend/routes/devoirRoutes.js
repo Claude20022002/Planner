@@ -11,12 +11,14 @@ import {
     supprimerDevoir,
 } from "../services/quiz/devoirs.js";
 import { exigerDevoirsActifs } from "../services/quiz/devoirsActifs.js";
+import devoirFichierRoutes from "./devoirFichierRoutes.js";
 
 /**
- * Devoirs notés : un quiz ClassQuiz corrigé par Planner (phase Q). Les devoirs « fichier » ont été
- * retirés le 10 octobre 2026 (l'enseignant ne donne que des quiz).
+ * Devoirs notés : un quiz ClassQuiz corrigé par Planner (phase Q), derrière DEVOIRS_ACTIFS.
+ * Les devoirs « fichier » (COU-02) sont dans devoirFichierRoutes, derrière DEVOIRS_FICHIER_ACTIFS.
  *  - GET    /api/devoirs/quiz-disponibles  mes quiz ClassQuiz (enseignant)
- *  - GET    /api/devoirs                   mes devoirs (étudiant) ou ceux que j'ai donnés (enseignant)
+ *  - GET    /api/devoirs/fichiers          devoirs fichier (DEVOIRS_FICHIER_ACTIFS)
+ *  - GET    /api/devoirs                   mes devoirs quiz (étudiant) ou ceux que j'ai donnés (enseignant)
  *  - POST   /api/devoirs                   { quiz_id, id_cours, id_groupe?, date_limite }
  *  - GET    /api/devoirs/:id               sujet (sans réponses), correction après la date limite
  *  - POST   /api/devoirs/:id/rendu         { reponses } : une copie, notée sur 20
@@ -32,6 +34,9 @@ router.use(authenticateToken);
 router.get("/quiz-disponibles", planification(async (req, res) => {
     res.json({ data: await quizDisponibles(req.user) });
 }));
+
+// Devoirs fichier (COU-02) : leur interrupteur à eux. Un POST sans type « fichier » continue vers le quiz.
+router.use(devoirFichierRoutes);
 
 router.use(exigerDevoirsActifs);
 

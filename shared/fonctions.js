@@ -9,6 +9,13 @@
 export const DEVOIRS_ACTIFS = false;
 
 /**
+ * Devoirs avec rendu de fichier (COU-02). Éteint : les écrans du lot b restent dans le code
+ * mais ne s'affichent pas. Le serveur a son propre drapeau ; le lot c allumera les deux ensemble.
+ * Passer à true pour montrer les écrans.
+ */
+export const DEVOIRS_FICHIER_ACTIFS = false;
+
+/**
  * Contexte i18next des textes qui citent les devoirs : rend 'sansDevoirs' quand ils sont masqués,
  * undefined sinon. t('cle', { context: CONTEXTE_DEVOIRS }) lit alors 'cle_sansDevoirs' s'il existe,
  * et 'cle' sinon : seuls les textes qui parlent de devoirs ont besoin d'une variante.

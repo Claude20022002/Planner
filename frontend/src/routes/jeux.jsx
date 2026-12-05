@@ -7,6 +7,8 @@ const Jeux = lazy(() => import('../pages/jeux/AccueilJeux'));
 const JeuTerminal = lazy(() => import('../pages/jeux/JeuTerminal'));
 const JeuSimulation = lazy(() => import('../pages/jeux/JeuSimulation'));
 const DevoirJouer = lazy(() => import('../pages/jeux/DevoirJouer'));
+const DevoirsFichier = lazy(() => import('../pages/jeux/DevoirsFichier'));
+const DevoirFichier = lazy(() => import('../pages/jeux/DevoirFichier'));
 const SessionJeu = lazy(() => import('../pages/jeux/SessionJeu'));
 const RejoindreJeu = lazy(() => import('../pages/jeux/RejoindreJeu'));
 const JeuEnDirect = lazy(() => import('../pages/jeux/JeuEnDirect'));
@@ -24,6 +26,8 @@ export const routesJeux = () => [
     <Route key="sessions" path="/jeux/sessions/:id" element={ecran(<SessionJeu />, ['enseignant'])} />,
     <Route key="session" path="/jeux/session/:code" element={ecran(<RejoindreJeu />, ['etudiant'])} />,
     <Route key="direct" path="/jeux/direct/:id" element={ecran(<JeuEnDirect />, ['etudiant'])} />,
+    <Route key="devoirs-fichier" path="/jeux/devoirs-fichier" element={ecran(<DevoirsFichier />)} />,
+    <Route key="devoir-fichier" path="/jeux/devoirs-fichier/:id" element={ecran(<DevoirFichier />)} />,
     <Route key="devoirs" path="/jeux/devoirs/:id" element={ecran(<DevoirJouer />, ['etudiant'])} />,
     <Route key="simulation" path="/jeux/:code" element={ecran(<JeuSimulation />)} />,
 ];

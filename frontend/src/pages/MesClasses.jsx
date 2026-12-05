@@ -8,7 +8,7 @@ import CarteClasse from '../components/mesClasses/CarteClasse';
 import SeanceEnCours from '../components/mesClasses/SeanceEnCours';
 import { cleClasse, minutesAvantFin, nomClasse } from '../components/mesClasses/classe';
 import { enseignantAPI } from '../services/api';
-import { DEVOIRS_ACTIFS } from '../../../shared/fonctions.js';
+import { DEVOIRS_ACTIFS, DEVOIRS_FICHIER_ACTIFS } from '../../../shared/fonctions.js';
 import useLiveRefresh from '../hooks/useLiveRefresh';
 import useClassQuiz from '../hooks/useClassQuiz';
 import { localeEcran } from '../utils/dates';
@@ -94,6 +94,7 @@ export default function MesClasses() {
             options={options}
             onAppel={ouvrirAppel}
             onDevoir={(cl) => navigate('/jeux', { state: { donnerDevoir: { id_cours: cl.id_cours, id_groupe: cl.id_groupe } } })}
+            onDevoirFichier={DEVOIRS_FICHIER_ACTIFS ? (cl) => navigate('/jeux', { state: { donnerDevoirFichier: { id_cours: cl.id_cours, id_groupe: cl.id_groupe } } }) : undefined}
             onSupports={(cl) => ouvrirEspace(cl)}
           />
         ))}
