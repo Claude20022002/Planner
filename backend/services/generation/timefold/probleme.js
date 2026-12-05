@@ -18,7 +18,7 @@ import {
 } from "../../../models/index.js";
 import { ErreurMetier } from "../../planning/enseignements.js";
 import { STATUTS_ACTIFS } from "../../planning/affectationRules.js";
-import { evaluerCapaciteSalle, lireMargeSalle } from "../../planning/capaciteSalle.js";
+import { bornesSalle, evaluerCapaciteSalle, lireMargeSalle } from "../../planning/capaciteSalle.js";
 import { groupesLies, ligneesDe } from "../../planning/groupes.js";
 import { lireParametres } from "../../planning/referentiel.js";
 import { avertissementsAvantGeneration } from "./avertissements.js";
@@ -156,7 +156,7 @@ export const construireProbleme = async ({ id_periode, id_filieres = [], dureeSe
         id: s.id_salle,
         nom: s.nom_salle,
         capacite: s.capacite,
-        limite: evaluerCapaciteSalle(s, 0, marge).limite,
+        limite: evaluerCapaciteSalle(s, 0, marge).limite, ...bornesSalle(s, marge),
         type: s.type_salle,
         equipements: s.equipements || [],
         campusId: s.id_campus,
@@ -291,7 +291,7 @@ export const construireProbleme = async ({ id_periode, id_filieres = [], dureeSe
     };
 };
 
-/** Copie envoyée au solveur : sans les listes de noms ni la limite des salles, qu'il ne connaît pas. */
+/** Copie envoyée au solveur : sans les noms, ni la limite Node (il recalcule avec tolerance et hard_cap). */
 export const pourLeSolveur = ({ enseignants, groupes, matieres, ...probleme }) => ({
     ...probleme,
     salles: probleme.salles.map(({ limite, ...salle }) => salle),
