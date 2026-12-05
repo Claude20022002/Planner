@@ -13,6 +13,8 @@ import { appliquerRamadan, horairesSurPlage } from "./ramadan.js";
  * qui servent déjà aux vues (`occupationsDuJour`, `appliquerRamadan`) : les heures montrées sont
  * celles que donneront les vues après la confirmation. L'aperçu annule la transaction ; la
  * confirmation la valide. Rien n'est gardé : l'aperçu se recalcule à chaque ouverture.
+ * La proposition de l'assistant se demande séance par séance (réponse 12 du chef : ~80 ms par
+ * conflit, près d'une minute pour 560 conflits si l'aperçu les calculait toutes).
  */
 
 // Réponse 3 du chef (5 déc.) : avertissement si la période commence dans moins de 14 jours
@@ -70,19 +72,8 @@ const aDeplacer = (conflit, sansCorrespondance, changees) => {
     return seances.find((id) => sansCorrespondance.has(id)) ?? seances.find((id) => changees.has(id)) ?? seances[0] ?? null;
 };
 
-const proposer = async (seance, jour, transaction) => {
-    const { propositions, refus } = await proposerCreneauxSeance({
-        seance: (({ id_affectation, id_groupe, id_user_enseignant, id_cours, id_enseignement, id_salle }) => ({ id_affectation, id_groupe, id_user_enseignant, id_cours, id_enseignement, id_salle }))(seance),
-        date_debut: jour,
-        date_fin: jour,
-        limite: 1,
-        transaction,
-    });
-    return { proposition: propositions[0] ?? null, refus: propositions.length ? [] : refus };
-};
-
 /** Compare la période sans elle et avec elle ; laisse la période confirmée dans `transaction`. */
-const analyser = async (evenement, transaction, { avecPropositions }) => {
+const analyser = async (evenement, transaction) => {
     const etaitConfirmee = evenement.date_confirmee;
     const jours = joursEntre(evenement.date_debut, evenement.date_fin);
     const horsPeriode = await Affectation.findAll({
@@ -122,7 +113,6 @@ const analyser = async (evenement, transaction, { avecPropositions }) => {
                 ...(c.regle === "trajet" ? { ecart: c.ecart, necessaire: c.necessaire } : {}),
                 occupations: c.occupations.map((o) => ({ source: o.source, id: o.id, libelle: o.libelle, heure_debut: hhmm(o.heure_debut), heure_fin: hhmm(o.heure_fin), groupe: o.source === "seance" ? avec.seances.get(o.id)?.groupe?.nom_groupe ?? null : null })),
                 a_deplacer: id,
-                ...(avecPropositions && id ? await proposer(avec.seances.get(id), jour, transaction) : {}),
             });
         }
     }
@@ -147,16 +137,42 @@ export const apercuHoraire = async (idEvenement) => {
     const transaction = await enTransaction();
     try {
         const evenement = await Evenement.findByPk(idEvenement, { transaction, lock: transaction.LOCK.UPDATE });
-        return await analyser(evenement, transaction, { avecPropositions: true });
+        return await analyser(evenement, transaction);
     } finally {
         await transaction.rollback();
     }
 };
 
-/** Confirmation : le même calcul, sans les propositions, puis la période reste confirmée. */
+/**
+ * Une place pour une séance de la période, le même jour, aux heures de la période : l'assistant
+ * lit la base avec la période confirmée, puis tout est annulé. Null si la séance n'est pas dans la période.
+ */
+export const propositionHoraire = async (idEvenement, idAffectation) => {
+    const transaction = await enTransaction();
+    try {
+        const evenement = await Evenement.findByPk(idEvenement, { transaction, lock: transaction.LOCK.UPDATE });
+        const seance = await Affectation.findByPk(idAffectation, { transaction });
+        const jour = seance?.date_seance;
+        if (!seance || !STATUTS_SEANCE_ACTIFS.includes(seance.statut) || jour < evenement.date_debut || jour > evenement.date_fin) return null;
+        await evenement.update({ date_confirmee: true }, { transaction });
+        const { id_affectation, id_groupe, id_user_enseignant, id_cours, id_enseignement, id_salle } = seance;
+        const { propositions, refus } = await proposerCreneauxSeance({
+            seance: { id_affectation, id_groupe, id_user_enseignant, id_cours, id_enseignement, id_salle },
+            date_debut: jour,
+            date_fin: jour,
+            limite: 1,
+            transaction,
+        });
+        return { id_affectation, date: jour, proposition: propositions[0] ?? null, refus: propositions.length ? [] : refus };
+    } finally {
+        await transaction.rollback();
+    }
+};
+
+/** Confirmation : le même calcul, puis la période reste confirmée. */
 export const confirmerHoraire = (idEvenement) =>
     enTransaction(async (transaction) => {
         const evenement = await Evenement.findByPk(idEvenement, { transaction, lock: transaction.LOCK.UPDATE });
-        const apercu = await analyser(evenement, transaction, { avecPropositions: false });
+        const apercu = await analyser(evenement, transaction);
         return { evenement, apercu };
     });

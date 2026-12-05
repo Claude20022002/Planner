@@ -1,6 +1,6 @@
 import { Evenement } from "../models/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
-import { apercuHoraire, confirmerHoraire } from "../services/planning/apercuHoraire.js";
+import { apercuHoraire, confirmerHoraire, propositionHoraire } from "../services/planning/apercuHoraire.js";
 import { estSaisonnier } from "../services/planning/periodesSaisonnieres.js";
 
 /**
@@ -10,6 +10,16 @@ import { estSaisonnier } from "../services/planning/periodesSaisonnieres.js";
  */
 
 const introuvable = (res, id) => res.status(404).json({ message: "Événement non trouvé", error: `Aucun événement avec l'ID ${id}` });
+const pasSaisonniere = (res) => res.status(400).json({ message: "Erreur de validation", error: "Cet événement ne change pas les horaires : il n'a pas d'aperçu." });
+
+/** La période saisonnière de la route, ou null après avoir répondu 404 ou 400. */
+const periodeDeLaRoute = async (req, res) => {
+    const evenement = await Evenement.findByPk(req.params.id);
+    if (!evenement) introuvable(res, req.params.id);
+    else if (!estSaisonnier(evenement.type_evenement)) pasSaisonniere(res);
+    else return evenement;
+    return null;
+};
 
 /** Passe la main au gestionnaire d'une période saisonnière, ou à la route suivante pour un autre événement. */
 export const siPeriodeSaisonniere = (gestionnaire) =>
@@ -22,12 +32,17 @@ export const siPeriodeSaisonniere = (gestionnaire) =>
 
 // 🔍 Ce que la période changerait (ou change, si elle est confirmée) : séances, sans correspondance, conflits
 export const apercuPeriode = asyncHandler(async (req, res) => {
-    const evenement = await Evenement.findByPk(req.params.id);
-    if (!evenement) return introuvable(res, req.params.id);
-    if (!estSaisonnier(evenement.type_evenement)) {
-        return res.status(400).json({ message: "Erreur de validation", error: "Cet événement ne change pas les horaires : il n'a pas d'aperçu." });
-    }
-    res.json(await apercuHoraire(evenement.id_evenement));
+    const evenement = await periodeDeLaRoute(req, res);
+    if (evenement) res.json(await apercuHoraire(evenement.id_evenement));
+});
+
+// 💡 Une place pour une séance en conflit, le même jour, aux heures de la période (à la demande)
+export const propositionPeriode = asyncHandler(async (req, res) => {
+    const evenement = await periodeDeLaRoute(req, res);
+    if (!evenement) return;
+    const resultat = await propositionHoraire(evenement.id_evenement, Number(req.query.id_affectation));
+    if (!resultat) return res.status(400).json({ message: "Erreur de validation", error: "Cette séance n'a pas lieu pendant la période." });
+    res.json(resultat);
 });
 
 // ✔️ Confirmer une période : ses heures s'appliquent, publiés compris

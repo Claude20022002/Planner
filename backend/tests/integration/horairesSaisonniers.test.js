@@ -140,18 +140,28 @@ describe("Période à confirmer", () => {
         expect(body.periode).toMatchObject({ date_confirmee: false });
     });
 
-    test("conflits créés seulement, chacun avec sa règle et une proposition le même jour, aux heures de la période", async () => {
+    test("conflits créés seulement, chacun avec sa règle et la séance à déplacer", async () => {
         const { body } = await clients.admin.get(`/api/evenements/${periode.id_evenement}/apercu-horaire`);
         const { m2, j1, j2 } = ref.seances;
         expect(body.conflits.map((c) => `${c.date} ${c.regle}`).sort()).toEqual([`${MERCREDI} groupe`, `${MERCREDI} salle`, `${JEUDI} enseignant`]);
         expect(body.conflits.some((c) => c.date === MARDI)).toBe(false); // t1 et t2 dans la même salle : conflit d'avant
         const groupe = body.conflits.find((c) => c.regle === "groupe");
         expect(groupe.a_deplacer).toBe(m2.id_affectation);
-        expect(groupe.proposition).toMatchObject({ date: MERCREDI, heure_debut: "13:00", heure_fin: "14:30" });
         const enseignant = body.conflits.find((c) => c.regle === "enseignant");
         expect(enseignant.occupations.map((o) => o.id).sort((a, b) => a - b)).toEqual([j1.id_affectation, j2.id_affectation]);
         expect(enseignant.enseignant).toBeTruthy();
-        expect("proposition" in enseignant).toBe(true);
+    });
+
+    test("une proposition à la demande : le même jour, aux heures de la période, sans rien écrire", async () => {
+        const avant = await etatBase();
+        const url = (id) => `/api/evenements/${periode.id_evenement}/apercu-horaire/proposition?id_affectation=${id}`;
+        const { status, body } = await clients.admin.get(url(ref.seances.m2.id_affectation));
+        expect(status).toBe(200);
+        expect(body.proposition).toMatchObject({ date: MERCREDI, heure_debut: "13:00", heure_fin: "14:30" });
+        expect(await etatBase()).toBe(avant);
+        const horsPeriode = await clients.admin.get(url(ref.seances.lundi.id_affectation));
+        expect(horsPeriode.status).toBe(400);
+        expect(horsPeriode.body.error).toMatch(/pendant la période/);
     });
 
     test("l'aperçu n'écrit rien", async () => {
@@ -170,8 +180,9 @@ describe("Période à confirmer", () => {
         expect((await clients.admin.send("delete", `/api/evenements/${proche.body.evenement.id_evenement}`)).status).toBe(200);
     });
 
-    test("droits : un enseignant reçoit 403 sur l'aperçu, la confirmation et la suppression", async () => {
+    test("droits : un enseignant reçoit 403 sur l'aperçu, la proposition, la confirmation et la suppression", async () => {
         expect((await clients.prof.get(`/api/evenements/${periode.id_evenement}/apercu-horaire`)).status).toBe(403);
+        expect((await clients.prof.get(`/api/evenements/${periode.id_evenement}/apercu-horaire/proposition?id_affectation=${ref.seances.m2.id_affectation}`)).status).toBe(403);
         expect((await clients.prof.send("patch", `/api/evenements/${periode.id_evenement}/confirmer`, {})).status).toBe(403);
         expect((await clients.prof.send("delete", `/api/evenements/${periode.id_evenement}`)).status).toBe(403);
     });

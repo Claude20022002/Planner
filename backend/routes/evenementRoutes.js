@@ -7,6 +7,7 @@ import {
     confirmerEvenement,
     deleteEvenement,
     apercuPeriode,
+    propositionPeriode,
     confirmerPeriode,
     supprimerPeriode,
     siPeriodeSaisonniere,
@@ -28,6 +29,7 @@ router.get("/", asyncHandler(getEvenements));
 router.get("/:id", asyncHandler(getEvenementById));
 // Aperçu d'une période saisonnière (EDT-02) : il nomme des personnes, réservé à l'administration
 router.get("/:id/apercu-horaire", requireAdmin, asyncHandler(apercuPeriode));
+router.get("/:id/apercu-horaire/proposition", requireAdmin, asyncHandler(propositionPeriode));
 
 // ✏️ Écriture réservée à l'administration
 router.post("/", requireAdmin, validateEvenement(true), asyncHandler(createEvenement));
