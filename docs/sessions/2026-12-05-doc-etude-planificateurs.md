@@ -92,18 +92,38 @@ Le brief de Claude n° 2 est à donner à la session du second abonnement : « l
 3. `LICENSE` dès la raison sociale reçue.
 4. Relire le plan MOT-16a de Claude n° 2 ; issues GitHub après le lancement du script.
 
+## Suite, 15 h à 15 h 10
+
+- Chef : **le coordinateur peut pousser son travail, jamais `main`** (inscrit dans `decisions.md`) ; `doc/etude-planificateurs` poussée.
+- CX-26 : Codex s'était arrêté (fixture MOT-13b refusée par `export.py`) ; sa proposition (JSON complet dérivé, `TD` pour les types absents) est retenue, et Codex a été relancé à 14 h 52 (pid 17456). Sa question de 14 h 56 (`tolerance: null` refusée par le banc) : **oui**, `validate_room` accepte `null`, bundle à part vers `refs/codex/cx-26-banc` ; réponse déposée **sans relance** (`entree\2026-12-05-1506-cx-26-tolerance-nulle.md`).
+- Agent de Cursor relancé à 14 h 51 depuis PowerShell 7 (pid 26356) : le premier lancement, fait depuis PowerShell 5, avait écrit `cli.json` avec un BOM.
+- Whissy : règle du chef confirmée et inscrite (il valide sur sa branche, seul `main` est contrôlé) ; deux missions ajoutées au suivi (connexion, non poussée ; MOB-11 après) ; le chef lui transmet le message de Claude n° 2 (`boites\whissy\entree\2026-12-05-1503-mob-11-commencer.md`).
+- À 15 h 10 : les deux agents tournent encore ; aucun rapport final.
+
 ## Prompt de reprise
 
 ```text
 Tu es le coordinateur de Planner (skills coordination, relecture-branche, fin-de-session).
 Lis AGENTS.md, docs/plan/README.md, puis docs/sessions/2026-12-05-doc-etude-planificateurs.md
 (branche doc/etude-planificateurs, PR #345, dossier ..\travaux-planner\etude-planificateurs),
-section « Suite, 14 h 15 à 14 h 55 » d'abord. Décisions du 5 déc. : dernières lignes de docs/plan/decisions.md.
-En cours : Codex sur E3 (CX-26, feat/mot-14-traduction, tâche bench/tasks/TASK-CX-26-traduction.md du banc) ;
-agent de Cursor sur l'étape 2 de VIT-29b (feat/vit-29b-captures). VIT-29a est prête pour la PR (44e9ec34).
-D'abord : boites\envoyer.ps1 -Etat (depuis PowerShell 7), puis relève boites\codex\sortie et boites\cursor\sortie,
-et fais la recette de CX-26 (bundle, concordance, empreintes, mvn test et image par Docker) et la relecture de 29b.
-Questions au chef : raison sociale de la société titulaire de LICENSE ; traits de E3b non couverts (non bloquant).
-Règles : pas de code hors d'un plan validé ; jamais de push ; décisions simples tranchées par toi
-et écrites dans decisions.md (« (coordinateur) ») ; le reste au chef par l'outil de questions.
+sections « Suite, 14 h 15 » et « Suite, 15 h » d'abord, et les dernières lignes de docs/plan/decisions.md.
+Tu peux pousser tes branches, jamais main ni --force (chef, 5 déc.) ; la fusion reste au chef.
+Lance boites\envoyer.ps1 depuis PowerShell 7 seulement (jamais powershell.exe 5).
+1. .\envoyer.ps1 -Etat. Codex (CX-26 = E3 du noyau, feat/mot-14-traduction) et l'agent de Cursor
+   (VIT-29b étape 2, feat/vit-29b-captures) tournaient à 15 h 10.
+2. Codex : relève boites\codex\sortie (bundles refs/codex/cx-26 et refs/codex/cx-26-banc). S'il a fini
+   sans traiter entree\2026-12-05-1506-cx-26-tolerance-nulle.md, relance-le (-SansMessage). Recette :
+   concordance N1 (exceptions de numérotation listées), empreintes, mutants, 18 problèmes de
+   ..\travaux-planner\mot-14-e3b-problemes\, suite du banc, puis mvn test et l'image du solveur par Docker
+   (Maven absent du poste ; volume planner-m2). Base jetable planner_mysql_e3b (port 3361) : à supprimer
+   après la recette d'E3.
+3. Cursor : relis l'étape 2 (fusion de feat/vit-29a-composants, FaqRole.astro supprimé, captures ar-*
+   retirées, illustrations sur Comparer et Contact seulement, EP-19 avant et après) ; porte au chef sa
+   question sur la capture du quiz.
+4. Pousse les branches prêtes (jamais main) et donne au chef l'ordre des PR : #345, puis VIT-29a
+   (sa branche part de #345), puis VIT-29b ; la PR d'E3 après sa recette.
+Questions au chef : raison sociale de la société titulaire de LICENSE (#345 ne se fusionne pas avant) ;
+traits d'E3b non couverts (non bloquant). Whissy : il valide sur sa branche, on relit seulement sa PR.
+Règles : pas de code hors d'un plan validé ; décisions simples tranchées par toi et écrites dans
+decisions.md (« (coordinateur) ») ; le reste au chef par l'outil de questions.
 ```
