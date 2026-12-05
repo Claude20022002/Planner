@@ -7,7 +7,7 @@
 | Module | [VIT](../../plan/modules/VIT-site-vitrine.md) · chantier VIT ouvert par le chef le 2026-12-05 à 17 h 45 |
 | Branche | `feat/vit-28-rubrique-solveur` |
 | Rédigé par | agent de Cursor, le 2026-12-05 |
-| **Validé** | en attente |
+| **Validé** | **par le chef, le 5 déc. 2026 à 18 h 20** (outil de questions), avec les neuf propositions du § 3 ; code après la fusion de #368 |
 
 ## 1. Objet et critère de "terminé"
 
