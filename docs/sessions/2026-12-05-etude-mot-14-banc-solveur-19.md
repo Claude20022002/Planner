@@ -1,4 +1,4 @@
-# Session du 2026-12-05 (10 h 50 à 11 h 30) · documents vivants : le noyau est dans `solver/` · `etude/mot-14-banc-solveur`
+# Session du 2026-12-05 (10 h 50 à 11 h 05) · documents vivants : le noyau est dans `solver/` · `etude/mot-14-banc-solveur`
 
 | | |
 |---|---|
@@ -31,7 +31,7 @@ Deux constats n'étaient plus vrais ; je les ai corrigés en citant le lot qui l
 
 ## Ligne du catalogue, à la demande du chef
 
-- `PARAMETER_CATALOG.md`, ligne « Blocage possible au niveau moyen » : mise à jour à la demande du chef (11 h 40). `OSCILLE` existe en option depuis CX-13 et n'est pas la stratégie par défaut ; la mesure des micro-cas est citée (`test_niveau_moyen.py:108`) ; la fréquence réelle du blocage reste non mesurée.
+- `PARAMETER_CATALOG.md`, ligne « Blocage possible au niveau moyen » : mise à jour à la demande du chef (vers 11 h). `OSCILLE` existe en option depuis CX-13 et n'est pas la stratégie par défaut ; la mesure des micro-cas est citée (`test_niveau_moyen.py:108`) ; la fréquence réelle du blocage reste non mesurée.
 
 ## État en fin de session
 
