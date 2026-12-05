@@ -1,6 +1,9 @@
-// Liste des captures VIT-29b et contrôle : un écran attendu absent arrête le script.
+// Liste des captures VIT-29b et VIT-29c, et contrôle : un écran attendu absent arrête le script.
 
-export const ECRANS = ['semaine-groupe', 'seance-non-placee', 'report-valide', 'appel-seance'];
+export const ECRANS = [
+  'semaine-groupe', 'seance-non-placee', 'report-valide', 'appel-seance',
+  'occupation-salles', 'supports-publies', 'liste-annonces',
+];
 export const LANGUES = ['fr', 'en', 'ar'];
 /** Français et anglais seulement. L'arabe reste dans LANGUES, derrière l'option --arabe. */
 export const LANGUES_PUBLIEES = ['fr', 'en'];

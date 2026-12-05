@@ -12,6 +12,7 @@
     "surtitre": "",
     "titre": "",
     "texte": "",
+    "capture": "",
     "cartes": [
       { "titre": "", "texte": "" }
     ]
@@ -19,6 +20,7 @@
   "annonces": {
     "surtitre": "",
     "titre": "",
+    "capture": "",
     "cartes": [
       { "titre": "", "texte": "" }
     ]

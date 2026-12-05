@@ -158,6 +158,29 @@ for (const langue of ['fr', 'en']) {
     assert.equal(html.includes('/captures/'), false);
   });
 
+  test(`${langue} · le socle montre l'occupation des salles, sans le dessin`, () => {
+    const html = page(`/${langue}/socle/`);
+    assert.ok(html.includes(`/captures/occupation-salles/${langue}-1440.webp`));
+    assert.ok(html.includes(`/captures/occupation-salles/${langue}-720.webp`));
+    assert.equal(html.includes('class="statistiques"'), false);
+    assert.equal((html.match(/\/captures\/[^"]+-1440\.webp/g) || []).length, 1);
+  });
+
+  test(`${langue} · Espace de cours montre les supports publiés, à côté du texte`, () => {
+    const html = page(`/${langue}/applications/espace-de-cours/`);
+    assert.ok(html.includes(`/captures/supports-publies/${langue}-1440.webp`));
+    assert.ok(html.includes('class="cadre-ordinateur"'));
+    assert.ok(html.includes('id="supports"'));
+    assert.equal((html.match(/\/captures\/[^"]+-1440\.webp/g) || []).length, 1);
+  });
+
+  test(`${langue} · Annonces montre la liste, à côté du texte`, () => {
+    const html = page(`/${langue}/applications/annonces-et-messages/`);
+    assert.ok(html.includes(`/captures/liste-annonces/${langue}-1440.webp`));
+    assert.ok(html.includes('id="annonces"'));
+    assert.equal((html.match(/\/captures\/[^"]+-1440\.webp/g) || []).length, 1);
+  });
+
   test(`${langue} · Emploi du temps ne charge qu'une capture de 1 440 px`, () => {
     const html = page(`/${langue}/applications/emploi-du-temps/`);
     assert.ok(html.includes(`/captures/semaine-groupe/${langue}-1440.webp`));

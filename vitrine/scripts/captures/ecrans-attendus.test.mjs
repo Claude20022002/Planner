@@ -1,7 +1,7 @@
 // Le script de captures s'arrête quand un écran attendu n'a pas été écrit.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cheminsAttendus, exigerEcrans } from './ecrans-attendus.mjs';
+import { ECRANS, cheminsAttendus, exigerEcrans } from './ecrans-attendus.mjs';
 
 test('la liste complète des écrans passe', () => {
   exigerEcrans(new Set(cheminsAttendus()));
@@ -16,7 +16,7 @@ test('un fichier manquant arrête le script', () => {
 test('sans option, les captures arabes ne sont pas attendues', () => {
   const chemins = cheminsAttendus();
   assert.equal(chemins.some((chemin) => chemin.includes('/ar-')), false);
-  assert.equal(chemins.length, 16);
+  assert.equal(chemins.length, ECRANS.length * 2 * 2);
 });
 
 test('l\'option arabe rend les captures arabes obligatoires', () => {

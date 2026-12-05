@@ -1,4 +1,4 @@
-// Capture les quatre écrans du supérieur. Playwright sert le frontend et répond à l'API avec des données fictives.
+// Capture les écrans du supérieur et des trois pages VIT-29c. Playwright sert le frontend et répond à l'API avec des données fictives.
 import { spawn } from 'node:child_process';
 import { mkdir, rm, stat } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -25,6 +25,9 @@ const PARCOURS = [
   { ecran: 'seance-non-placee', adresse: '/gestion/generation-automatique', preuve: 'raison', preparer: preparerRaison },
   { ecran: 'report-valide', adresse: '/gestion/demandes-report', preuve: 'report' },
   { ecran: 'appel-seance', adresse: '/appel/1', preuve: 'appel', preparer: preparerAppel },
+  { ecran: 'occupation-salles', adresse: '/statistiques', preuve: 'occupation', preparer: preparerOccupation, preparerDabord: true },
+  { ecran: 'supports-publies', adresse: '/mes-cours/1/1', preuve: 'supports', role: 'etudiant' },
+  { ecran: 'liste-annonces', adresse: '/annonces', preuve: 'annonces', role: 'etudiant' },
 ];
 
 const INTERDIT = /@(gmail|hotmail|outlook|yahoo|hec|edu)\b|\b(?:\d{1,3}\.){3}\d{1,3}\b|hestim/i;
@@ -66,7 +69,19 @@ async function preparerAppel(page) {
   await page.getByRole('img', { name: /QR|رمز/ }).waitFor();
 }
 
+async function centrer(page, texte) {
+  const cible = page.getByText(texte, { exact: false }).first();
+  await cible.waitFor();
+  await cible.evaluate((element) => element.scrollIntoView({ block: 'center', inline: 'nearest' }));
+}
+
+async function preparerOccupation(page) {
+  await page.getByRole('tab', { name: /Occupation des salles|Room occupancy/ }).click();
+  await centrer(page, 'C12');
+}
+
 async function capturer(page, langue, demo, parcours) {
+  demo.profil.role = parcours.role || 'admin';
   const inconnues = new Set();
   await page.route('**/api/**', async (route) => {
     const url = new URL(route.request().url());
@@ -78,11 +93,12 @@ async function capturer(page, langue, demo, parcours) {
   await page.clock.setFixedTime(new Date(HORLOGE));
   await page.goto(origine + parcours.adresse, { waitUntil: 'domcontentloaded', timeout: 180000 });
   if (langue === 'ar') await appliquerArabe(page);
+  if (parcours.preparer && parcours.preparerDabord) await parcours.preparer(page, demo);
   const textes = [].concat(demo.preuves[parcours.preuve]);
   for (const texte of textes) {
     await page.getByText(texte, { exact: false }).first().waitFor({ timeout: 20000 });
   }
-  if (parcours.preparer) await parcours.preparer(page, demo);
+  if (parcours.preparer && !parcours.preparerDabord) await parcours.preparer(page, demo);
   const ancre = parcours.ecran === 'semaine-groupe' ? textes[0] : textes.at(-1);
   const ligne = page.getByText(ancre, { exact: false });
   await (parcours.ecran === 'semaine-groupe' ? ligne.first() : ligne.last()).scrollIntoViewIfNeeded();
