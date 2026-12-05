@@ -152,7 +152,7 @@ Neuf : l'écriture de la solution au format officiel, et la confrontation d'`itc
 | AssignTime (chaque event reçoit une heure) | `c01` | exact |
 | AvoidClashes | `h01` à `h03` | exact |
 | AvoidUnavailableTimes | `h10` (enseignant), enseignant fictif (classe), `d_plage` sur la salle | exact |
-| PreferTimes | `d_plage`, `DUR` ou `SOUPLE` × poids | exact si coût linéaire |
+| PreferTimes | `d_plage`, `DUR` ou `SOUPLE` × poids | exact pour une leçon de 1 créneau ; approché pour une double (XHSTT juge le début, `d_plage` les créneaux occupés), sauf l'interdiction d'une double à cheval sur une pause, dite par `suivantId` ; coût linéaire seulement |
 | LinkEvents | `d_ensemble` `EN_MEME_TEMPS` | exact |
 | SpreadEvents | `d_repartition` ou `s02` | approché |
 | LimitIdleTimes | `s04` (classes) ; rien pour les enseignants | approché |
@@ -161,6 +161,8 @@ Neuf : l'écriture de la solution au format officiel, et la confrontation d'`itc
 | Fonctions de coût quadratique ou en marche | seul le linéaire existe | approché |
 
 Le tableau couvre les **16 types** de la spécification de HSEval 2.15 (lue le 5 déc., 15 h). Les poids XHSTT (0 à 1 000) tiennent dans `poidsDesRegles` (0 à 1 000).
+
+Les adaptateurs CP-SAT et MILP refusent les contraintes déclarées (`d_plage`, `d_plafond`, `d_ensemble`), dont la conversion a besoin quand aucune règle native n'est exacte : sans extension de ces adaptateurs, ils sont publiés « refusé » sur ces instances (question 14). Détail de la conversion : `mot-16a-conversion-xhstt.md` (branche `feat/mot-16a-jeux-publics`).
 
 #### 4.2.3 ITC 2019 : très peu, aujourd'hui
 
