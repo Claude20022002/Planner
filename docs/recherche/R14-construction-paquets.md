@@ -27,7 +27,7 @@ Copie du noyau dans un dossier temporaire, avec des compteurs ajoutés à `Const
 | C5 | Va-et-vient : après C4, la leçon est à un instant tiré au hasard et son partenaire est sorti ; quand il revient, il retombe en C3 puis C4 et sort la première. Les expulsions de phase 2 font 68 % des expulsions à 40 paquets | C3 + C4 | démontrée (compteurs) ; l'enchaînement exact est une hypothèse |
 | C6 | Un redémarrage survient après `max(250, 6n)` = 2 286 coups sans nouveau minimum et vide toute la construction. C'est un symptôme, pas une cause : à 40 paquets, 307 redémarrages et aucun succès | `Construction.java:82-87, 248-251` | lue ; démontrée (mesure) |
 | C7 | Les 5 répétitions du serveur utilisent toutes la graine 201 : c'est **une seule trajectoire**, pas 5 (coups identiques à chaque répétition ; `n_unplaced` = 98 chaque fois) | `mesure_e1.py:19, 97` ; `mesure-e1.log` | lue ; démontrée |
-| C8 | Hors réserve 2 : le recuit n'accepte que des états à dur nul et ne déplace qu'une leçon (ou une paire de leçons échangées, une chaîne de Kempe). Les deux membres d'une paire ne partagent aucune ressource et ne sont donc jamais dans la même chaîne : une paire dure serait **figée** après la construction | `Recuit.java:95` ; `Voisinages.java:33-38` | hypothèse (lecture partielle) |
+| C8 | Hors réserve 2 : le recuit n'accepte que des états à dur nul. Déplacer un membre (45 % des coups) ou l'échanger avec une autre leçon (22 %) laisse l'autre seul : refusé ; réaffecter (2 %) ne change que les salles. Seule une chaîne de Kempe (4 %) peut changer l'heure d'une paire, si un maillon partage une ressource avec le partenaire. Mesure (graine 201, 20 paquets, 3 M coups de recuit) : 6 membres sur 40 changent de créneau (3 paires), contre 270 leçons sur 341 pour les autres. Les paires sont **presque figées** | `Recuit.java:95` ; `Voisinages.java:33-38, 96-101, 123-137, 143-166, 205-210` | lue ; démontrée (une mesure, une graine) |
 
 Rien ne boucle à l'infini au sens strict : sans épinglée, la phase 2 trouve toujours une expulsion de prix fini (le partenaire placé compte, `total ≥ 1`), et `p2echec` = 0 dans les trois mesures. La panne vient du rendement : C3 fait viser le mauvais instant 93 fois sur 100, et C4 transforme chaque erreur en expulsion d'une journée de conflits. Le surcoût par coup (×2 à ×6) s'ajoute mais n'explique pas l'échec.
 
@@ -57,7 +57,7 @@ Rien ne boucle à l'infini au sens strict : sans épinglée, la phase 2 trouve t
 
 ## 6. Recommandation
 
-Un seul lot, petit et gardé : **O2 + O1 + O3**, sans toucher au chemin sans paquet. Il remet la construction en accord avec l'IFS ([1]) et traite C3, C4 et C5. O5 sert de variante d'ablation. O4 seulement si l'épreuve 1 ou 2 échoue, ou pour le recuit (C8, Q55). O6 est écartée. Rien n'est codé avant le visa du chef.
+Un seul lot, petit et gardé : **O2 + O1 + O3**, sans toucher au chemin sans paquet. Il remet la construction en accord avec l'IFS ([1]) et traite C3, C4 et C5. O5 sert de variante d'ablation. O4 seulement si l'épreuve 1 ou 2 échoue, ou pour le recuit (C8, démontrée le 5 déc. : Q55). O6 est écartée. Rien n'est codé avant le visa du chef.
 
 ## 7. Questions (suite de Q51)
 
