@@ -6,6 +6,8 @@
 - la préparation des quiz par l'IA, quand elle est activée ;
 - la sortie de ClassQuiz.
 
+**Gratuit, dans l'espace enseignant** ([parcours et applications](../parcours-et-applications.md), § 4, réponse 16 du chef, 4 déc.) : créer un quiz, y compris à partir de ses ressources, le lancer en direct en classe, faire un sondage. Ce module n'est pas vendu ; la génération par l'IA suit le quota d'[IAG](IAG-ia.md).
+
 Module né le 27 nov. de la séparation des quiz et des jeux (QJE-17, [conception](../../conception/jeux/qje-17-separer-quiz-jeux.md)). Les jeux sont dans [JEU](JEU-jeux-pedagogiques.md), l'IA dans [IAG](IAG-ia.md). **Les fonctions QJE-xx gardent leur numéro** ; une fonction nouvelle prend le code `QUI-` (table de correspondance : [README](../README.md), § 1).
 
 **Hors module** :
@@ -29,6 +31,7 @@ Module né le 27 nov. de la séparation des quiz et des jeux (QJE-17, [conceptio
   - passation par QR code ou par code ;
   - quiz en direct (migration 0046) ;
   - feuille imprimable sans les réponses (`shared/quiz/studio/feuille.js`, bouton « Imprimer » de l'éditeur) : l'ordre est celui de la vue étudiant, et un média est annoncé sans être imprimé ;
+  - **copie saisie par l'enseignant** (EP-18, migration 0090) : tentative `origine = enseignant` sans chronomètre, hors mode direct ([conception](../../conception/qualite/ep18-copie-saisie.md)) ;
   - import des quiz de ClassQuiz (`deploy/vps/importer-classquiz.mjs`).
 - **Préparation par l'IA** : `quizIaRoutes`, `services/studio/iaGeneration.js` ; écran « Mes quiz » (`GenererIaDialog`). Le client d'IA lui-même est dans IAG.
 - **ClassQuiz** : fork dans un dépôt séparé, derrière l'interrupteur `classquiz_actif` de chaque école (migration 0057). Il est éteint pour une installation neuve et allumé pour l'école pilote. Ses conteneurs restent dans le compose.

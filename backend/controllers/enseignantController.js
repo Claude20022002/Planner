@@ -5,8 +5,8 @@ import { getPaginationParams, createPaginationResponse } from "../utils/paginati
 import { hashPassword, verifierMotDePasse } from "../utils/passwordHelper.js";
 import { pick } from "../utils/validationHelper.js";
 import { chargesEnseignants, disponibiliteEnseignant } from "../services/planning/enseignants.js";
-import { STATUTS_ENSEIGNANT } from "../config/referentiel.js";
 import { collisionCleConnexion, creerLienInvitation, empreinteInutilisable, envoyerInvitation } from "../services/comptes.js";
+import { verifierLigne } from "../services/enseignants/ligneImport.js";
 import { accorder } from "../../shared/accords.js";
 
 /**
@@ -222,19 +222,6 @@ export const deleteEnseignant = asyncHandler(async (req, res) => {
     });
 });
 
-// Colonnes facultatives du fichier d'import : statut, service dû, plafond, entreprise
-const nombreOuNull = (valeur) => (valeur === undefined || valeur === null || String(valeur).trim() === "" || Number.isNaN(Number(valeur)) ? null : Number(valeur));
-const colonnesP3Import = (ligne) => {
-    const statut = String(ligne.statut || "").trim().toLowerCase();
-    if (statut && !STATUTS_ENSEIGNANT.includes(statut)) throw new Error(`Statut inconnu : ${ligne.statut} (permanent ou vacataire)`);
-    return {
-        ...(statut && { statut }),
-        service_annuel_heures: nombreOuNull(ligne.service_annuel_heures),
-        max_heures_semaine: nombreOuNull(ligne.max_heures_semaine),
-        entreprise: String(ligne.entreprise || "").trim() || null,
-    };
-};
-
 // 📥 Importer des enseignants en masse
 export const importEnseignants = asyncHandler(async (req, res) => {
     const { enseignants } = req.body;
@@ -253,7 +240,6 @@ export const importEnseignants = asyncHandler(async (req, res) => {
 
     for (const enseignantData of enseignants) {
         try {
-            // Vérifier les champs requis
             if (!enseignantData.email || !enseignantData.nom || !enseignantData.prenom) {
                 results.errors.push({
                     email: enseignantData.email || "N/A",
@@ -262,10 +248,13 @@ export const importEnseignants = asyncHandler(async (req, res) => {
                 continue;
             }
 
-            // Colonnes facultatives validées avant toute création (pas de compte orphelin)
-            const colonnesP3 = colonnesP3Import(enseignantData);
+            // Spécialité, département et colonnes facultatives : avant toute requête
+            const ligne = verifierLigne(enseignantData);
+            if (ligne.erreur) {
+                results.errors.push({ email: enseignantData.email, error: ligne.erreur });
+                continue;
+            }
 
-            // Vérifier si l'email existe déjà
             let user = await Users.findOne({ where: { email: enseignantData.email } });
 
             // Le compte prend son adresse comme identifiant (reprise de 0064) : il ne peut pas
@@ -280,8 +269,9 @@ export const importEnseignants = asyncHandler(async (req, res) => {
                 continue;
             }
 
-            if (!user) {
-                // Créer l'utilisateur
+            const compteNouveau = !user;
+            let password_hash = null;
+            if (compteNouveau) {
                 // Mot de passe du fichier (provisoire) ou aléatoire + invitation ; à changer à la connexion.
                 // Provisoire, il suit quand même la politique : il reste valable jusqu'à la première connexion
                 if (enseignantData.password) {
@@ -290,58 +280,47 @@ export const importEnseignants = asyncHandler(async (req, res) => {
                         results.errors.push({ email: enseignantData.email, error: verification.errors[0] });
                         continue;
                     }
+                    password_hash = await hashPassword(String(enseignantData.password));
+                } else {
+                    password_hash = await empreinteInutilisable();
                 }
-                const password_hash = enseignantData.password ? await hashPassword(String(enseignantData.password)) : await empreinteInutilisable();
-
-                user = await Users.create({
-                    nom: enseignantData.nom,
-                    prenom: enseignantData.prenom,
-                    email: enseignantData.email,
-                    role: "enseignant",
-                    telephone: enseignantData.telephone || null,
-                    actif: enseignantData.actif !== undefined ? enseignantData.actif : true,
-                    password_hash: password_hash,
-                    must_change_password: true,
-                });
-                if (!enseignantData.password) await envoyerInvitation(user, await creerLienInvitation(user));
-            } else if (user.role !== "enseignant") {
-                // Mettre à jour le rôle si nécessaire
-                await user.update({ role: "enseignant" });
             }
 
-            // Vérifier si l'enseignant existe déjà
-            const existingEnseignant = await Enseignant.findByPk(user.id_user);
-            if (existingEnseignant) {
-                results.errors.push({
-                    email: enseignantData.email,
-                    error: "Enseignant déjà existant",
-                });
-                continue;
-            }
-
-            // Créer l'enseignant
-            const enseignant = await Enseignant.create({
-                id_user: user.id_user,
-                specialite: enseignantData.specialite || null,
-                departement: enseignantData.departement || null,
+            // Compte, rôle existant et fiche : une transaction par ligne. L'invitation attend la validation.
+            let lien = null;
+            const fiche = {
+                id_user: null,
+                specialite: ligne.specialite,
+                departement: ligne.departement,
                 grade: enseignantData.grade || null,
                 bureau: enseignantData.bureau || null,
-                ...colonnesP3,
+                ...ligne.colonnes,
+            };
+            await sequelize.transaction(async (transaction) => {
+                if (!user) {
+                    user = await Users.create({
+                        nom: enseignantData.nom, prenom: enseignantData.prenom, email: enseignantData.email,
+                        role: "enseignant", telephone: enseignantData.telephone || null,
+                        actif: enseignantData.actif !== undefined ? enseignantData.actif : true,
+                        password_hash, must_change_password: true,
+                    }, { transaction });
+                } else if (user.role !== "enseignant") {
+                    await user.update({ role: "enseignant" }, { transaction });
+                }
+                if (await Enseignant.findByPk(user.id_user, { transaction })) throw new Error("Enseignant déjà existant");
+                fiche.id_user = user.id_user;
+                await Enseignant.create(fiche, { transaction });
+                if (compteNouveau && !enseignantData.password) lien = await creerLienInvitation(user, transaction);
             });
+            if (lien) await envoyerInvitation(user, lien);
 
-            const enseignantAvecUser = await Enseignant.findByPk(enseignant.id_user, {
-                include: [
-                    {
-                        model: Users,
-                        as: "user",
-                        attributes: { exclude: ["password_hash"] },
-                    },
-                ],
-            });
-
-            results.success.push(enseignantAvecUser);
+            results.success.push(await Enseignant.findByPk(user.id_user, {
+                include: [{ model: Users, as: "user", attributes: { exclude: ["password_hash"] } }],
+            }));
         } catch (error) {
-            console.error(`Erreur lors de la création de l'enseignant ${enseignantData.email}:`, error);
+            if (error.message !== "Enseignant déjà existant") {
+                console.error(`Erreur lors de la création de l'enseignant ${enseignantData.email}:`, error);
+            }
             results.errors.push({
                 email: enseignantData.email || "N/A",
                 error: error.message || "Erreur lors de la création",

@@ -32,6 +32,14 @@
 | `SAL.CARAC.COMPATIBILITE` | Compatibilité salle et matière | Liste directe, quand le type et les équipements ne suffisent pas. | donnee | liste_references | — | individuel (salle) | non | — | 3 | — | etablissement | permanent | absent | 6.60 |
 | `SAL.CARAC.RESERVE_DEPARTEMENT` | Réservable par | Qui peut réserver la salle. | donnee | enum : admin, enseignants | — | individuel (salle) | non | — | 3 | — | etablissement | permanent | base (Salle.reservable_par) | ajout |
 
+## Marge de capacité des cours
+
+| Identifiant | Nom | Description | Rôle | Type | Valeur par défaut | Niveau | Obligatoire | Force | Priorité | Poids | Modifiable par | Validité | État aujourd'hui | Source |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `SAL.CAPACITE.MARGE_ACTIVE` | Marge de capacité activée | Tant qu'elle est absente ou fausse, les barèmes par type ne sont pas lus. | pilotage | booleen | `false` | global | non | — | 3 | — | etablissement | permanent | parametre | ajout |
+| `SAL.CAPACITE.MARGE_PCT` | Marge en pourcentage par type de salle | Pourcentage de la capacité nominale. Un type absent vaut 0. | pilotage | structure | `{}` | global | non | — | 3 | — | etablissement | permanent | parametre | ajout |
+| `SAL.CAPACITE.MARGE_PLACES` | Marge en places par type de salle | Plafond de places supplémentaires. Un type absent vaut 0 et une valeur nulle laisse agir le pourcentage seul. | pilotage | structure | `{}` | global | non | — | 3 | — | etablissement | permanent | parametre | ajout |
+
 ## Disponibilité
 
 | Identifiant | Nom | Description | Rôle | Type | Valeur par défaut | Niveau | Obligatoire | Force | Priorité | Poids | Modifiable par | Validité | État aujourd'hui | Source |

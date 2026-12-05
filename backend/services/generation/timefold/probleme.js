@@ -18,16 +18,17 @@ import {
 } from "../../../models/index.js";
 import { ErreurMetier } from "../../planning/enseignements.js";
 import { STATUTS_ACTIFS } from "../../planning/affectationRules.js";
+import { bornesSalle, evaluerCapaciteSalle, lireMargeSalle } from "../../planning/capaciteSalle.js";
 import { groupesLies, ligneesDe } from "../../planning/groupes.js";
 import { lireParametres } from "../../planning/referentiel.js";
 import { avertissementsAvantGeneration } from "./avertissements.js";
+import { tousLesComptages } from "./comptagesFins.js";
 
 /**
  * Construit le problème de la semaine type envoyé au solveur Timefold (phase E).
- * Chaque enseignement de la période donne une ou plusieurs leçons (séances par semaine) dont
- * l'enseignant et les groupes sont connus ; le solveur choisit seulement créneau et salle.
- * Les occupations déjà en place (séances saisies à la main, autres filières) sont envoyées
- * épinglées : le solveur les contourne sans les déplacer.
+ * Chaque enseignement de la période donne une ou plusieurs leçons (séances par semaine) dont l'enseignant et les groupes
+ * sont connus ; le solveur choisit seulement créneau et salle. Les occupations déjà en place (séances saisies à la main,
+ * autres filières) sont envoyées épinglées : le solveur les contourne sans les déplacer.
  */
 
 const JOURS = { lundi: 1, mardi: 2, mercredi: 3, jeudi: 4, vendredi: 5, samedi: 6, dimanche: 7 };
@@ -150,10 +151,12 @@ export const construireProbleme = async ({ id_periode, id_filieres = [], dureeSe
     const creneauxBase = await Creneau.findAll({ where: { regime: [...regimes], variante: "normale", rang: { [Op.ne]: null } }, order: [["jour_semaine", "ASC"], ["rang", "ASC"]] });
     const creneaux = construireCreneaux(creneauxBase);
 
+    const marge = await lireMargeSalle({ date: periode.date_debut });
     const salles = (await Salle.findAll({ where: { disponible: true } })).map((s) => ({
         id: s.id_salle,
         nom: s.nom_salle,
         capacite: s.capacite,
+        limite: evaluerCapaciteSalle(s, 0, marge).limite, ...bornesSalle(s, marge),
         type: s.type_salle,
         equipements: s.equipements || [],
         campusId: s.id_campus,
@@ -241,15 +244,22 @@ export const construireProbleme = async ({ id_periode, id_filieres = [], dureeSe
 
     // Ce qu'aucun calcul ne peut résoudre (disponibilités insuffisantes, plafond hebdomadaire dépassé)
     // est signalé avant tout
-    const avertissements = avertissementsAvantGeneration({
+    const connus = {
         enseignants: enseignantsInfos.map((e) => ({ id_user: e.id_user, nom: `${e.user?.prenom ?? ""} ${e.user?.nom ?? ""}`.trim(), statut: e.statut, max_heures_semaine: e.max_heures_semaine })),
         voeux,
         lecons,
         occupations: [...motifs.values()],
         creneaux,
-    });
-
+    };
+    const signales = avertissementsAvantGeneration(connus);
+    // Puis les comptages (MOT-14) : séances, salles, enseignants et groupes que la semaine ne peut pas contenir
     const parametres = await lireParametres();
+    const plafonds = { groupe: parametres.max_heures_jour_groupe.valeur * 60, enseignant: parametres.max_heures_jour_enseignant.valeur * 60 };
+    const comptes = tousLesComptages({ ...connus, salles, index, avertissements: signales, plafonds });
+    const feuilles = await Groupe.findAll({ where: { id_groupe: comptes.filter((c) => c.id_groupe).map((c) => c.id_groupe) }, attributes: ["id_groupe", "nom_groupe"] });
+    const nomDe = (id) => feuilles.find((g) => g.id_groupe === id)?.nom_groupe ?? String(id);
+    const avertissements = [...signales, ...comptes.map((c) => (c.id_groupe ? { ...c, groupe: nomDe(c.id_groupe) } : c))];
+
     const trajets = Object.fromEntries((await TrajetCampus.findAll()).map((t) => [`${Math.min(t.id_campus_a, t.id_campus_b)}-${Math.max(t.id_campus_a, t.id_campus_b)}`, t.minutes]));
 
     return {
@@ -267,8 +277,8 @@ export const construireProbleme = async ({ id_periode, id_filieres = [], dureeSe
                 ...[...enseignantsUtilises].map((id) => ({ nature: "ENSEIGNANT", id })),
             ],
             parametres: {
-                maxMinutesJourGroupe: parametres.max_heures_jour_groupe.valeur * 60,
-                maxMinutesJourEnseignant: parametres.max_heures_jour_enseignant.valeur * 60,
+                maxMinutesJourGroupe: plafonds.groupe,
+                maxMinutesJourEnseignant: plafonds.enseignant,
                 trajetDefautMinutes: parametres.trajet_inter_campus_defaut_minutes.valeur,
                 trajets,
             },
@@ -281,11 +291,8 @@ export const construireProbleme = async ({ id_periode, id_filieres = [], dureeSe
     };
 };
 
-/** Copie envoyée au solveur : sans les listes de noms, qu'il ne connaît pas. */
-export const pourLeSolveur = (probleme) => {
-    const copie = { ...probleme };
-    delete copie.enseignants;
-    delete copie.groupes;
-    delete copie.matieres;
-    return copie;
-};
+/** Copie envoyée au solveur : sans les noms, ni la limite Node (il recalcule avec tolerance et hard_cap). */
+export const pourLeSolveur = ({ enseignants, groupes, matieres, ...probleme }) => ({
+    ...probleme,
+    salles: probleme.salles.map(({ limite, ...salle }) => salle),
+});

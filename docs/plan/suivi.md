@@ -6,35 +6,163 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
-## État au 28 novembre 2026, midi (coordinateur)
+## État au 5 décembre 2026, 11 h (coordinateur de nuit, clôture)
 
-Ce que contient ce tableau, en une vue. Le détail est dans « Missions en cours » et dans le tableau des fonctions.
+**CI de `main` à `685f02cf`** : entièrement verte, publications comprises. **Poussée sans PR** : `etude/mot-14-banc-solveur` à `25c8ed42`. Les documents vivants du noyau (`MODELE_MATHEMATIQUE.md`, `MATRICE_ECARTS.md`, `PARAMETER_CATALOG.md`) citent maintenant `solver/…/noyau/`. **Agents** : tous libres. **La PR de cette coordination (#344)** est fusionnée en dernier.
 
-**Fait depuis le 26 nov.** (fusionné dans `main`) : plan de QJE-17 (#291), QJE-17a modules QUI, JEU, IAG (#292), coordination du 26 et du 27 nov. (#287, #288), ADM-02a (#281), VIT-23 (#282), M-11 (#283), VIT-20f (logos #284, grilles #286), Q-20 l'identifiant de connexion (#270), correctif du parcours IIIA (#289), neutralité : emplois du temps réels hors du dépôt (#290).
+## État au 5 décembre 2026, 6 h 50 (coordinateur de nuit)
 
-**Prêt, attend le chef (push, fusion ou recette)** :
-- #293 (montée d'Astro et audit du site) ; #294 (ADM-02b, page « Configuration ») ;
-- #280 (QJE-03) : recette Android ;
-- #285 (QJE-15) : catalogue fait, écrans en cours.
+**Fusionnées** : **#343** QUA-13 lot a (6 h 43) ; **#342** correctif de l'import des enseignants (6 h 47). CI verte avant chaque fusion ; CI de `main` à `685f02cf` en cours.
 
-**Plans qui attendent le visa du chef** : VIT-24 (finitions du site, planche `travaux-planner\captures-vit-24`), étude de QJE-18 (onze jeux), VIT-25 (pages de présentation par module : plan `0a5ce400`, boucle d'essai dans `travaux-planner\captures-vit-25`).
+**Fusionnées cette nuit par le coordinateur, en tout** : #337, #338, #326, #325, #319, #339, #327, #340, #341, #343, #342. **Attendent le chef** : #331 (plan R14, Q52 et Q53) ; #322 (coordination du 30 nov., contenue dans `main`, à fermer) ; la PR de cette coordination.
+
+## État au 5 décembre 2026, 6 h 15 (coordinateur de nuit)
+
+**Fusionnée** : **#341** ADM-11 (5 h 01) ; CI de `main` entièrement verte à `d443c6fb`, publications comprises.
+
+**PR ouvertes** : **#343** QUA-13 lot a (recette automatique du profil administration : base neuve → premier mois publié, 27 étapes réussies, 4 attendues ; faute injectée prouvée) ; **#342** correctif de l'import des enseignants (trouvé par la recette : compte orphelin quand le département manque ; régression rouge sur `main`, verte avec le correctif). CI en cours pour les deux. #331 (R14) attend le visa du chef.
+
+**Poussées sans PR** : `etude/mot-14-banc-solveur` (le banc compile le noyau de `solver/`, `98e38a53`).
+
+**Manques trouvés par la recette** (étapes « attendues ») : amorçage depuis l'écran (PLA-05), assistant (ADM-04), **création d'un enseignant à l'unité** (aucune fonction : question au chef), import global (ADM-03).
+
+## État au 5 décembre 2026, 4 h 55 (coordinateur de nuit)
+
+**Fusionnée** : **#340** QUA-14 (4 h 28, CI verte). CI de `main` après #327 : tous les tests verts ; seul le job « Publier solver » échoue (Maven Central a répondu 429 pendant la construction de l'image), non relancé.
+
+**PR ouverte** : **#341** ADM-11 (migration **0098**, plan et migration visés par le chef le 2 déc.) : recette complète du coordinateur, parcours ADM-11 et Calendrier 3/3 après les corrections de l'agent de Cursor (`d14cb04d`), puis 2/2 sur l'arbre réuni avec #340 ; CI en cours.
+
+**En cours** : **QUA-13 lot a** (profil administration, de la base neuve au premier emploi du temps publié) : sous-agent du coordinateur, `test/qua-13-recette-automatique` remise sur `main` (`a3562d3c`), base jetable sur le port 3351 ; R14 (Claude n° 1, pas encore commencée à 4 h 50). **Bloquées** : ADM-01 et ADM-03 attendent VSC-01 (conception à geler, #215).
+
+## État au 5 décembre 2026, 4 h 15 (coordinateur de nuit)
+
+**Fusionnées depuis 3 h 10** : **#339** E2, le noyau dans `solver/` (3 h 24) ; **#327** UIX-11 accueil de l'administration (3 h 57, vérifiée en local sur l'arbre fusionné avec `main`, parcours 16/16).
+
+**PR ouverte** : **#340** QUA-14 (preuve complète par Claude n° 1, fiche 17 ; `main` fusionnée, conflit de `QUA-qualite-docs.md` résolu ; CI en cours).
+
+**En cours** : ADM-11 (agent de Cursor) : recette du coordinateur faite côté serveur et migration ; les parcours ont trouvé un défaut d'affichage (« Aucun pays » invisible) et un libellé d'année deviné : corrections en cours ; R14 (Claude n° 1, révision et prototype hors dépôt).
+
+## État au 5 décembre 2026, 3 h 10 (coordinateur de nuit)
+
+**Fusionnées cette nuit par le coordinateur** (exception du chef pour la nuit) : #337 (marge, étape 5, 2 h 41 : la marge est entière sur `main`), #338 (coordination, 2 h 42), #326 (plan MOB-11), #325 (plan QUA-13), #319 (plan DOC-02), à 2 h 43 (plans visés par le chef le 30 nov., documentation seule).
+
+**PR ouvertes** : **#339** E2 (CX-25, le noyau entre dans `solver/`, branché à rien ; recette complète du coordinateur ; CI en cours) ; #327 UIX-11 accueil admin (vérifiée en local sur l'arbre fusionné avec `main` : site vert ; serveur en cours) ; #322 (coordination du 30 nov.) entièrement contenue dans `main` : à fermer par le chef.
+
+**En cours** : ADM-11 (agent de Cursor, migration 0098 au plan visé par le chef ; recette du coordinateur en cours) ; QUA-14 (preuve par Claude n° 1, puis PR par le coordinateur) ; R14 (révision après contestation, confiée à Claude n° 1 après QUA-14).
+
+## État au 5 décembre 2026, 2 h 30 (coordinateur de nuit)
+
+**Fusionnées le 5 déc. à 1 h 05 par le chef** : #329 (coordination des 2 et 3 déc.), #333 (marge, étape 3, migration 0100), #334 (marge, étape 4), #332 (T5, parcours et applications). **À fusionner** : #337 (marge, étape 5 ; `update-branch` fait à 2 h 10, tête `39996a15`, CI en cours), puis #338 (cette coordination).
+
+**En cours** : QUA-14, preuve par Claude n° 1 (rouge faite, verte vers 3 h UTC), puis relecture et PR par le coordinateur ; **CX-25 = E2** relancée chez Codex à 2 h 05 (`feat/mot-14-noyau-produit` remise sur `origin/main` avec #333, `cff0b7fc`) ; **R14** relue, en contestation avant le plan au chef.
+
+## État au 5 décembre 2026, 1 h (coordinateur)
+
+Le détail est dans [decisions.md](decisions.md) (5 déc.).
+
+**Fusionnées le 4 déc.** : #335 et #336 (audits de `dompurify` et `cross-spawn`). **À fusionner, dans l'ordre** : #329, #333 (migration 0100), #334, #337 (étape 5 de la marge, après `update-branch`), #332 (T5). Les parcours de l'appel étaient rouges par passage de minuit UTC pendant la CI (jobs à relancer) : correctif **QUA-14** confié à l'agent de Cursor.
+
+**Applications de Planner (T5)** : réponses 16 à 24 confirmées par le chef le 5 déc. ; RES-01, RES-02, SUI-01, IAG-01 inscrites « à concevoir » ; VEN-01 : conception à écrire.
+
+**En cours** : MOT-14 ; R14 (construction avec paquets durs, recherche sans code) chez Claude n° 2.
+
+## État au 2 décembre 2026, 22 h 30 (coordinateur)
+
+Le détail est dans [decisions.md](decisions.md) (2 déc.).
+
+**PR ouvertes, dans l'ordre de fusion** : #324 (identifiants de l'app et audits npm, à fusionner en premier), puis #320, #321, #323, #325 et #322 ; #319 DOC-02 après le push de `76bff2e5` (conflit résolu).
+
+**Prêt, à pousser** : UIX-11 accueil admin (`effce428`) ; MOB-11 (`f44cfd82`, plan visé) ; J1 (`922c2fa1`, sauf l'image au visa du chef).
+
+**Visés par le chef (22 h 50)** : image de J1 ; réponses 2 à 6 d'ADM-11 (0098 à écrire). COU-12 et COU-02 : à corriger par l'agent de Cursor.
+
+**En cours** : MOT-14 (programme v2 du solveur, demande directe du chef) : audit fait, défaut critique corrigé (`fix/mot-14-score-stable`, PR à ouvrir), banc sur le serveur partagé, pilote fini ; noyau Java (CX-09) et SCIP (CX-08) intégrés ; essai OR-Tools mesuré (sans fusion) ; campagne des départs en cours ; Codex sur CX-10 (contraintes déclarées du noyau). Priorité du chef : le solveur, supérieur privé d'abord.
+
+**Toujours en attente** : recette MinIO de BIB-06 ; expert-comptable pour FIN-01 ; session du lot a de QUA-13.
+
+## État au 30 novembre 2026, 19 h 45 (coordinateur, nuit)
+
+**Fusionné depuis 18 h 40** : #317 VIT-26 (personnages du site), #316 FIN-01 (plan visé), #318 (coordination du soir).
+
+**À pousser et fusionner par le chef** : #319 DOC-02 (plan visé) ; INS-03 (`feat/ins-03-accreditation`, `14c1517d`, visa reporté et relu) ; l'**étude des parcours par rôle** (`etude/parcours-par-role`, `3ab7d4ec`, livrée le 28 nov., jamais poussée ; fusion sans conflit avec `main`) ; puis cette branche.
+
+**Lancé** (choix du chef, 30 nov. vers 19 h 40) :
+- **QUA-13** : Codex écrit le plan des profils de recette automatiques (aucun code avant le visa du chef) ;
+- **QJE-18** : session Claude à ouvrir par le chef : elle reporte le visa du 28 nov. dans l'étude (PR), puis écrit la fiche de J1 « Le Courrier du port », au visa du chef avant tout code.
+
+**Toujours en attente** : recette MinIO de BIB-06 (base sur le port 3326) ; relecture de FIN-01 par un expert-comptable avant le chantier FIN.
+
+**Agents** : Codex sur QUA-13 ; agent de Cursor libre (conception de l'étape 3 terminée, six plans visés) ; session QJE-18 à ouvrir.
+
+## État au 30 novembre 2026, 18 h 40 (coordinateur, soir)
+
+Ce qui a changé depuis 16 h 15. Le détail est dans [decisions.md](decisions.md) (30 nov., 16 h 18 à 18 h 40).
+
+**Fusionné le 30 nov. au soir** : #308 MOB-08, #309, #310, #311, #313 RHP-01, #314 DOC-01, #315 INS-01, #312 (coordination du 30 nov.), #306 VIT-25 (lot Emploi du temps).
+
+**À fusionner par le chef** :
+- **#317 VIT-26** (`471a49da`, poussée) : avec VIT-25, Emploi du temps dépassait EP-19 (228 Ko avec la planche du geste) ; Codex a allégé les images sans toucher au seuil, aux placements, au geste ni aux MP4 : 198 Ko ; relue et rejouée : prête ; CI en cours ;
+- **#316 FIN-01** : visé par le chef (seize réponses, toutes les propositions ; code après VEN-02 ; relecture d'un expert-comptable avant le chantier) ; visa reporté (`92e069ea`), à pousser ;
+- puis cette branche de coordination.
+
+**Plans** : **DOC-02 visé** par le chef (migration 0096 ; visa reporté `5c36904f`, push et PR à faire) ; **INS-03 visé** par le chef (migration 0097 ; état dans une table INS, `Filiere` inchangée ; report du visa en boîte, puis push et PR). La conception de l'étape 3 par l'agent de Cursor est terminée : six plans visés (RHP-01, DOC-01, INS-01, FIN-01, DOC-02, INS-03).
+
+**BIB-06** : recette MinIO par le chef, toujours en attente (base sur le port 3326).
+
+**Agents** : Codex libre ; agent de Cursor : un message en boîte (report du visa d'INS-03), le chef lui dit « lis ta boîte ».
+
+**Ensuite** : relire le report du visa d'INS-03 ; QJE-18 (session Claude à ouvrir par le chef) ; QUA-13.
+
+## État au 30 novembre 2026, 16 h 15 (coordinateur)
+
+Ce que contient ce tableau, en une vue. Le détail est dans « Missions en cours », dans le tableau des fonctions et dans [decisions.md](decisions.md) (30 nov.).
+
+**Fusionné le 30 nov.** : coordination du 29 nov. (#302, #305, #307), vers 9 h 40 ; **#285 QJE-15** (jeux par niveau), vers 11 h 20.
+
+**PR ouvertes, relues, CI verte, à fusionner par le chef** (les migrations passent par sa fusion) :
+- **#306 VIT-25**, lot Emploi du temps (`b8290b7f`) : relue le 29 nov. ; l'état de fusion est « inconnu » sur GitHub, à vérifier ;
+- **#308 MOB-08** (`93f93678`, migration 0089) ; **#309 copie saisie** (`69a9d0ca`, 0090) ; **#310 sondage papier** (`2931ded1`, 0091) ; **#311 Robot Route** (`0674e095`, `main` fusionnée, sans migration) ;
+- **plans visés** : **#313 RHP-01** (0093) ; **#314 DOC-01** (0094) et **#315 INS-01** (0095), dont l'agent de Cursor reporte le visa dans un commit à pousser ; **#316 FIN-01** : plan prêt, **questions au chef à une prochaine séance** (son code attend aussi VEN-02) ;
+- **#312** (cette coordination) : à repousser, la branche a avancé.
+
+**Prêt, à pousser** :
+- **VIT-26, personnages du site** (`feat/vit-26-personnages-site`, `1208c75f`) : six personnages modelés dans Blender, validés par le chef ; trois placements (accueil B, Emploi du temps A, Comparer B), vrai geste du bras (640 ms, une fois) et expressions ; parcours stable, mouvement réduit prouvé ; EP-19 sous le plafond. Sources `.blend` et GLB, poses et expressions dans `..\travaux-planner\atelier-personnages\` (hors du dépôt public).
+- **BIB-06** (`feat/bib-06-api-documents`, `7a9d33d0`, migration 0092) : MySQL 8.4 vert ; **recette MinIO par le chef**, puis push et PR (pas encore poussée).
 
 **En cours chez les agents** :
-- Codex : l'étude des parcours par rôle (ce qui manque pour chaque utilisateur), puis deux images de QJE-15 ;
-- agent de Cursor : les écrans mobile et site de QJE-15 ;
-- agents Claude du coordinateur : le plan court d'ADM-02c, le plan de VIT-25 ;
-- session `plan-b-projet-pacte-0a` : en pause (17c, le site de QJE-17, après VIT-24) ;
+- agent de Cursor : report des visas de DOC-01 et d'INS-01, puis conception de **DOC-02** puis **INS-03** (accord du chef ; hors chantier, plans seulement) ; consignes en boîte ;
+- Codex : libre (sans éditeur) ; la session de l'éditeur a une consigne d'arrêt des images générées en boîte ;
+- Alexis : #229, #265, #230, #269 à corriger (messages en attente de transmission).
+
+**Ensuite** : questions de FIN-01 au chef ; QJE-18 (session Claude à ouvrir par le chef) ; QUA-13 (recette automatique, plan à écrire).
+## État au 29 novembre 2026, 16 h 50 (coordinateur, soir)
+
+**Fait depuis le 26 nov.** (fusionné dans `main`) : plan de QJE-17 (#291), QJE-17a modules QUI, JEU, IAG (#292), coordination du 26 et du 27 nov. (#287, #288), montée d'Astro et audit du site (#293), coordination du 28 nov. (#301), « 1 absents » (#296), parcours sans appareil, plan (#297), M-2a le quiz imprimé (#299) : fusionnées le 29 nov., ADM-02a (#281), VIT-23 (#282), M-11 (#283), VIT-20f (logos #284, grilles #286), Q-20 l'identifiant de connexion (#270), correctif du parcours IIIA (#289), neutralité : emplois du temps réels hors du dépôt (#290), **M-1 la feuille d'appel saisie après coup (#300) ADM-02b la page « Configuration » (#294), VIT-24 (#295) et le premier lot de VIT-25 (#298), le 29 nov. vers 14 h ; ADM-02c, l'onglet « Règles de génération » (#303), vers 14 h 45 ; EXP-06, le premier administrateur (#304), vers 16 h 15**.
+
+**Prêt ou presque, attend le chef** :
+- **VIT-25, lot Emploi du temps** (`feat/vit-25-videos-site`, `b8290b7f`) : **relu, prêt pour la PR** (16 h 40) ;
+- #285 (QJE-15) : CI toujours rouge (mobile, `GroupeJeux.jsx:63`) ; la correction est dans la boîte de l'agent de Cursor, **non lue** (le chef lui dit « lis ta boîte ») ;
+- copie saisie (`feat/ep18-copie-saisie`, `64b51cce`, 0090) : **relue, à corriger** (mode direct, route sans test, module QUI) ;
+- sondage papier (`feat/ep18-sondage-papier`, `39ba1513`, 0091) : **relu, à corriger** (anonymat : seuil sur les voix en ligne, décision du chef de 16 h 45) ;
+- #302 et #305 (coordination du 29 nov.) : à fusionner avant la PR de cette branche (elle en part) ;
+- #280 (QJE-03) : recette Android.
+
+**Plans visés par le chef le 28 nov. au soir** : BIB-06 (sept propositions), parcours sans appareil (questions 1, 3, 4), étude de QJE-18 (tout, dont le rejeu au tableau pour plus tard), VIT-25 (seize propositions) ; style des illustrations de QJE-15 : « Atelier isométrique » (29 nov.).
+
+**En cours chez les agents** :
+- Codex : **à court de quota depuis 16 h 30 environ, retour annoncé à 18 h 22**. MOB-08 (code, migration 0089) est **non commité** dans `..\travaux-planner\mob-08-appel-hors-ligne` : ne pas y toucher, Codex reprend ; ensuite la correction de BIB-06 (`modere_le`, `a7f7b6ae`), puis VIT-26 (session de l'éditeur) ;
+- agent de Cursor (éditeur seulement, quota sans éditeur épuisé) : a commité le sondage papier (16 h 32) sans lire sa boîte ; **dans sa boîte, dans l'ordre** : correction du mobile de #285 (urgent), corrections de la copie saisie, correction du sondage papier, puis Robot Route (plan visé par le chef à 15 h 55, `fb817e8d`) ;
+- coordinateur : copie saisie, VIT-25 et sondage papier relus (16 h 35 à 16 h 45) ;
 - Alexis : #229, #265, #230, #269 à corriger (messages en attente de transmission).
 
 **Ce qu'on construit d'abord (chef, 28 nov., d'après l'étude des parcours par rôle)** :
-1. premier administrateur d'une base neuve (PLA) : plan en cours, agent Claude, au chef ;
-2. appel hors ligne, web et mobile (MOB-08) : plan en cours, Codex, au chef ;
-3. parcours sans appareil de l'élève (M-2a, sondage papier, jeu collectif) : plan par l'agent de Cursor, après QJE-15 ;
-4. Bibliothèque et dépôt de documents (BIB-06 à BIB-10) : à lancer ;
+1. premier administrateur d'une base neuve (EXP-06) : plan validé, code en relecture et en test ;
+2. appel hors ligne, web et mobile (MOB-08) : plan validé, code après la fusion de M-1 ;
+3. parcours sans appareil de l'élève : M-2a fusionnée (#299) ; copie saisie, sondage papier, Robot Route au tableau : plans à écrire (plan visé) ;
+4. Bibliothèque et dépôt de documents (BIB-06 à BIB-10) : plan de BIB-06 validé, code chez Codex ;
 5. décisions rouvertes : annonces des enseignants, devoirs, relevé du vacataire, mot de passe depuis le téléphone : un plan de produit chacune.
 
 **La suite décidée par le chef (28 nov.)** : construire ce que l'étude des parcours trouve manquant, puis des **profils de recette automatiques** qui jouent chaque parcours complet, de la création du compte administrateur à l'usage de chaque entité, avec un rapport et des captures (mission [QUA-13](missions/qua-13-recette-automatique.md), plan à écrire après l'étude).
-
 
 ## Chantiers
 
@@ -93,22 +221,21 @@ Qui travaille sur quoi, module par module. Tenu par le **coordinateur** ([organi
 | MKT | MKT-05 et MKT-09 : vidéo publicitaire et présentation aux établissements (MKT-09 dégelé pour la préparation par le chef) | agent Claude du coordinateur | `mkt/mkt-05-video-presentation` (non poussée) | argumentaire, 3 scripts et plan de 18 diapositives écrits (`2a921691`) ; réponses du chef reçues ; recherche de sources en cours ; vidéo et .pptx après l'accord du chef | 15 nov. 23 h 50 | [mkt-video-presentation](missions/mkt-video-presentation.md) |
 | MKT | MKT-09 : la présentation de Planner aux chefs d'établissement, **le produit entier**, pour tous les pays et tous les contextes (demande du chef du 22 nov.) | Codex jusqu'à 14 h 35, puis **session Claude `plan-b-projet-pacte-d9`** (chef) | `mkt/mkt-09-presentation-produit` dans `..\planner-marketing` (`33ec18b`, sans dépôt distant) et dans le dépôt Planner (fiches, `15e5dfde`) | **présentation à envoyer livrée en local** : 22 diapositives aux couleurs du partenaire FinAdmin Tech, plan en 14 parties du chef ; écarts avec la mission tranchés par le chef (contact, concurrents, pilote « 3 mois offerts ») ; **avant l'envoi** : revue `creative-quality-review`, dépôt distant privé, accord de l'équipe sur ses photos, notes du présentateur (chef) | 22 nov. 16 h 55 : relue, conforme aux arbitrages du chef | [mkt-09-presentation-produit](missions/mkt-09-presentation-produit.md) |
 | UIX | UIX-10 charte commune (web et Studio quiz, mobile, jeux, StudyLib ; UIX-10g retirée) | Claude (VS Code) | — | UIX-10a (#207), UIX-10b (#235) et **UIX-10d (#251, fusionnée le 22 nov. à 9 h 38)** faites ; **suite : UIX-10e** (les jeux web et mobile, l'accent du Studio quiz ; S, plan court au coordinateur), prompt à transmettre par le chef ; BIB-10 attend le contrat d'API de BIB-06 ; UIX-10c attend les SVG officiels ; **UIX-10f sans objet** | 22 nov. 10 h 55 : 10e à lancer | plan d'UIX-10, § 9 |
-| ADM | ADM-02 panneau de configuration de l'école, avec MOT-13c (l'écran « Règles de génération ») | agent Claude du coordinateur (02b), Opus 5.5 | 02a : #281 fusionnée ; **02b : `feat/adm-02b-configuration`** (`e605ca8a` à `756b821b`, non poussée) | plan validé par le chef (`49488efd`) ; **02b faite** : plan court validé par le coordinateur, page « Configuration » (Réglages, Historique, aperçu), route `/gestion/configuration`, 186 unitaires, parcours `configuration.spec.cjs` 14/14 en local, premier chargement inchangé (339,8 Ko) ; limite : un clic dans le menu perd le brouillon (au chef) ; **ensuite 02c** (= MOT-13c) | 28 nov. : 02b relue, **prête pour la PR** | [adm-02](missions/adm-02.md) |
 | VIT | VIT-06b conservation des journaux de la vitrine (Nginx, Traefik), avant le déploiement | Codex | — | #221 (le code de VIT-06) **fusionnée le 21 nov.** ; VIT-06b attend `N` (VIT-12) et le relevé Traefik du VPS par le chef ; le déploiement, le jour où les douze conditions sont réunies | 21 nov. | [vit-06-mise-en-ligne](missions/vit-06-mise-en-ligne.md) |
 | VIT | VIT-15 une page par module, avec le bloc « selon votre équipement » (condition 10) | Codex, après MKT-09 (trame) et VIT-09c (plan) | `feat/vit-15-pages-modules` (à créer) | fiche écrite ; ajouts de l'expertise (C5, PDF imprimé) | 22 nov. : VIT-11 fusionnée, débloquée | [vit-15-pages-modules](missions/vit-15-pages-modules.md) |
 | VIT | VIT-16 page Contact complète et page À propos (conditions 10 et 11) | session Claude de VIT-12 | `feat/vit-16-contact-a-propos` (`b6eaae02`, poussée) | plan écrit, « validé avec corrections » : **les corrections et `RÉSEAU` n'ont pas été reçus** ; D1 (une adresse, réponse sous deux jours ouvrés) ; le code après la fusion de VIT-12 | 21 nov. : en attente du chef | [vit-16-contact-a-propos](missions/vit-16-contact-a-propos.md) |
-| JEU | QJE-15 les jeux rangés par niveau, puis par filière, sur le site et dans l'application (web et mobile) | agent de Cursor (Grok 4.7) | #285 (plan seul ; révisé le 27 nov. : `5cb58101`, fiche `0276f2be`) | **plan révisé après la décision quiz et jeux** : il ne range que les jeux (terminal et dix simulations), laisse le nom du module à QJE-17 et relève les trois écrans mêlés (§ 2 bis) ; relu par le coordinateur : conforme ; **visé par le chef le 27 nov.** (quatre cycles, tableau tel quel) **avec des images des jeux** : § « Présentation » à ajouter, planche au chef avant le code des écrans ; ordre : amendement, `fix-audit-vitrine`, catalogue et `rangerJeux`, écrans web après #229 ; le champ s'appelle `domaine` | 27 nov. : visé, à amender | [qje-15-jeux-par-niveau](missions/qje-15-jeux-par-niveau.md) |
+| RHP, DOC, INS, FIN | conception de l'étape 3, un plan à la fois (**hors chantier, conception seule**, accord du chef du 30 nov.) ; **terminée** | agent de Cursor (éditeur) | #313 à #316 fusionnées ; #319 DOC-02 (plan visé) ; `feat/ins-03-accreditation` (`14c1517d`, visa reporté, à pousser) | **six plans visés** : RHP-01, DOC-01, INS-01, FIN-01, DOC-02, INS-03 (0093 à 0097 ; FIN sans numéro, code après VEN-02) ; reste : PR d'INS-03, fusion de #319 et d'INS-03 ; aucun code | 30 nov. 19 h 40 : visa d'INS-03 relu, conforme | [conception-etape-3](missions/conception-etape-3.md) |
+| VIT | VIT-26b et VIT-26c : personnages modelés dans Blender (six, validés par le chef), squelettes, poses et expressions | Codex sans éditeur ; famille complète par une session Claude du chef (VIT-26c) | `etude/vit-26b-blender` (`e200b36a`) et `etude/vit-26b-famille` (`5173f5c4`), contenus dans `feat/vit-26-personnages-site` | atelier `.blend` et GLB dans `..\travaux-planner\atelier-personnages\` (hors du dépôt) ; les branches d'étude n'ont pas à être poussées seules | 30 nov. 16 h 10 | [vit-26-personnages](missions/vit-26-personnages.md) |
 | JEU | QJE-17 séparer les quiz et les jeux pédagogiques partout (site, application, offre, plan) | session Claude `plan-b-projet-pacte-0a` | `etude/qje-17-separer-quiz-jeux` (plan, `f85dd067`, visa `23ca5163`) ; `doc/qje-17a-modules` (17a, `ee9a26e5`, fiche `92e1b335`) | **plan validé par le chef le 27 nov.** (onze réponses ; description des jeux sans nombre ; questions 12 à 15 tranchées par le coordinateur) ; **17a faite** (modules QUI, JEU, IAG ; README ; étude 15 ; VEN) ; 17b (logos, Codex) après VIT-24 ; 17c (site) après VIT-24 et la part du site de QJE-15 ; 17d à 17g ensuite | 27 nov. : plan validé, 17a faite, à pousser | [qje-17-separer-quiz-jeux](missions/qje-17-separer-quiz-jeux.md) |
-| JEU | QJE-18 l'atelier des jeux : nouveaux jeux par matière, conçus un à un (étude et catalogue d'abord) | **session Claude neuve**, à ouvrir par le chef (Fable 5.2, sinon Opus 5.5) ; **images : Codex**, sur demande, jeu par jeu | `etude/qje-18-atelier-jeux` (à créer), puis une branche par jeu | **étude commitée** (`etude/qje-18-atelier-jeux`, `bc44598e`, fiche `491fb554`) : onze jeux, trois pour commencer ; questions 6 à 8 tranchées par le coordinateur, 1 à 5 et 9 à 12 au chef | 28 nov. : étude au chef | [qje-18-atelier-jeux](missions/qje-18-atelier-jeux.md) |
+| JEU | QJE-18 l'atelier des jeux : nouveaux jeux par matière, conçus un à un (étude et catalogue d'abord) | **session Claude neuve**, à ouvrir par le chef (Fable 5.2, sinon Opus 5.5) ; **images : Codex**, sur demande, jeu par jeu | `etude/qje-18-atelier-jeux` (à créer), puis une branche par jeu | **étude commitée** (`etude/qje-18-atelier-jeux`, `bc44598e`, fiche `491fb554`) : onze jeux, trois pour commencer ; questions 6 à 8 tranchées par le coordinateur ; **étude visée par le chef le 28 nov.** (tout), visa à reporter dans le document | 30 nov. 21 h : étude prête (`7085bb5d`, à pousser) ; **J1 « Le Courrier du port » visé et codé** (`feat/qje-18-courrier-du-port`, `1e602d37`, relu, mutants détectés) ; image chez Codex ; session `plan-b-projet-pacte-71` | [qje-18-atelier-jeux](missions/qje-18-atelier-jeux.md) |
 | QUI | sortie de ClassQuiz : QJE-03 (joueur natif), puis QJE-06 (plus aucun conteneur ClassQuiz) | Codex | #280 (brouillon, plan `b10f9566`) | plan **visé par le chef** le 26 nov. (quatre propositions retenues) ; le code vient **après VIT-24** (choix du chef du 27 nov.) ; QJE-06 attend le transfert vérifié des quiz de l'école pilote | 27 nov. : après VIT-24 | [sortie-classquiz](missions/sortie-classquiz.md) |
 | QUI | QJE-14 : le Studio quiz « comme Google Forms » (sections et logique, tableau des réponses et export, questionnaires non notés, création simple) | Claude (VS Code) | — | plan validé par le chef le 21 nov. (`dfefc613`, 24 réponses) ; **#248 fusionnée le 22 nov. à 9 h 28** ; découpage 14a à 14e ; migrations 0084 à 0086 réservées ; **ensuite QJE-14a, plan court** (agent à fixer par le chef) | 22 nov. 9 h 35 : plan sur `main` | [qje-14-studio-forms](missions/qje-14-studio-forms.md) |
 | EXP | correctif : retirer le Meilisearch de StudyLib (inutilisé) | agent de Cursor | `fix/exp-retirer-meilisearch` (`1d1451f8`, plan seul, poussé) | **plan court écrit, au chef** (serveur) : question 1 (garder `meili_data` jusqu'à la sauvegarde suivante vérifiée), et l'étape 5 (« redémarrer StudyLib ») à confronter à la décision du 22 nov. (StudyLib ne tourne plus) ; question 2 : proposition retenue par le coordinateur ; `quiz-meilisearch` n'est pas touché | 22 nov. 1 h 05 : **au chef** | [exp-retirer-meilisearch](missions/exp-retirer-meilisearch.md) |
-| BIB | BIB-06 à BIB-08 : API des documents, espace de cours, reprise (BIB-05 fusionnée : #252) | session Claude « BIB » ou session neuve (choix du chef) | `feat/bib-06-api-documents` (à créer) | **BIB-05 fusionnée** (#252, migration 0087) ; BIB-06 pas commencée : aucune branche ; à ouvrir par le chef | 27 nov. : à lancer | [bib-reconstruction](missions/bib-reconstruction.md) |
+| BIB | BIB-06 à BIB-08 : API des documents, espace de cours, reprise (BIB-05 fusionnée : #252) | **Codex** (plan, puis code) | `feat/bib-06-api-documents` (plan `0b810f4d`, fiche `d7505bff`, `main` fusionnée `8f0aa555`) | **BIB-05 fusionnée** (#252, migration 0087) ; plan de BIB-06 **validé par le chef le 28 nov.** (sept propositions, sans antivirus, sans migration) ; code importé (`7a9d33d0`, correction de `modere_le`), MySQL 8.4 vert, mutant confirmé ; **recette MinIO par le chef**, puis push et PR (migration 0092) | 30 nov. 11 h 05 : prête sous réserve de MinIO | [bib-reconstruction](missions/bib-reconstruction.md) |
 | BIB | BIB-09 écrans web de la Bibliothèque, à la charte | Claude (VS Code), après UIX-10d et BIB-10 | `feat/bib-09-ecrans` (à créer) | fiche écrite le 22 nov. ; attend le contrat d'API de BIB-06 ; plan au chef | 22 nov. : en attente | [bib-09-ecrans](missions/bib-09-ecrans.md) |
 | BIB | BIB-10 Bibliothèque du mobile sur l'API de Planner | Claude (VS Code), à la suite d'UIX-10d | `feat/bib-10-mobile` (à créer) | fiche écrite le 22 nov. ; tient `bibliotheque.jsx` et `donnees.js` ; plan au coordinateur | 22 nov. : en attente | [bib-10-mobile](missions/bib-10-mobile.md) |
 | STA | STA-03 avis de stage et idées de projet, venus de StudyLib | Alexis et son agent | `feat/sta-03-avis-idees` (proposée) | fiche écrite le 22 nov. ; après EDT-04 et #230 ; part mobile après BIB-10 ; plan au chef | 22 nov. : en attente | [sta-avis-idees](missions/sta-avis-idees.md) |
 | BIB | BIB-11 import générique d'un dossier de documents | Alexis et son agent | `feat/bib-11-import` (à créer) | fiche écrite le 22 nov. ; après BIB-06 ; plan au coordinateur | 22 nov. : en attente | [bib-11-import](missions/bib-11-import.md) |
-| QUA | les correctifs courts d'EP-18 : **M-10 (#255), M-12 (#258), M-11 (#283) et M-9 (#272) fusionnées** ; restent M-1 (feuille d'appel) et M-2a (quiz imprimé) | session 20 (M-1) ; agent de QJE-14a (M-2a, à fixer par le chef) | `feat/edt-feuille-appel` (`be800297`, **poussée le 27 nov.**, PR à ouvrir) | M-1 relue, prête (plan `30625a36`, corrections `be800297`) ; M-2a sans agent | 27 nov. : M-1 poussée, PR à ouvrir | [ep18-correctifs](missions/ep18-correctifs.md) |
 | VIT | VIT-09b intégration des illustrations, avec C2, C3 et C10 de l'expertise ; en dernier sur le site (conditions 7 et 10) | Claude (VS Code) | #227 (brouillon, plan) | 09a fusionnée (#222, 21 nov.) ; 09b : plan court **validé par le chef** (`8f451998`), code en dernier | 21 nov. | [vit-09-illustrations](missions/vit-09-illustrations.md) |
 | JEU | suite de QJE-04 : un nom accessible par bouton du catalogue de jeux (demande du chef du 18 nov.) | Alexis et son agent | #229 (`f07b9392`) | plan validé après coup par le coordinateur (21 nov.) ; **CI rouge** : `sessionsJeu.spec.cjs` l. 49 attend plus d'un bouton « Lancer « … » en classe » (run 44640514265) | 21 nov. : **à corriger** | — |
 | EDT | EDT-04 publication de l'emploi du temps : PDF et courriels selon l'école | Alexis et son agent | `feat/edt-04-publication` (à créer depuis `origin/main`) | exception hors chantier du chef (21 nov.) ; après les corrections de #229 et #230 ; plan au chef (le PDF et les courriels touchent au produit ; COM-01 n'existe pas encore) | 21 nov. | [edt-04-publication](missions/edt-04-publication.md) |
@@ -116,11 +243,15 @@ Qui travaille sur quoi, module par module. Tenu par le **coordinateur** ([organi
 | VIT | plus tard : vidéos de motion design sur les captures, et lien « Ressources » (VIT-03) avec elles | — | — | décisions du chef du 18 nov. ([plan du site](../conception/vitrine/vit-vitrine.md), § 3 bis) | 18 nov. | [vit-equipe](missions/vit-equipe.md) |
 | VIT | suite de VIT-20 (n° 1 de la file de Codex) : VIT-20f, logos officiels (#284), puis grilles compactes (#286) ; ensuite VIT-24 | **Codex**, son modèle le plus fort | #284 (`a9ff151c`) puis #286 (`5aad8f6f`, contient #284), CI vertes | VIT-20d, VIT-21, VIT-22 fusionnées ; **#284 et #286 relues : prêtes** (tests refaits et montrés en échec sur l'ancien code, dans un dossier du coordinateur) ; fusion : #284, puis #286 | 27 nov. : **#284 et #286 prêtes** | [vit-20-equipe](missions/vit-20-equipe.md) |
 | VIT | VIT-24 finitions du catalogue et des pages de modules ; la tuile « Notes et évaluations » (décisions du chef du 27 nov.) | **Codex**, son modèle le plus fort | `feat/vit-24-finitions-modules` (à créer après la fusion de #286) | fiche écrite ; plan, planche de rendus et phrases nouvelles au chef ; aucun code avant | 27 nov. : fiche écrite | [vit-24-finitions-modules](missions/vit-24-finitions-modules.md) |
-| VIT | VIT-25 captures, boucles en motion design et animations du site, sur des données fictives ; avec VIT-09b (#227) | **session Claude neuve**, à ouvrir par le chef (Fable 5.2, sinon Opus 5.5) | `feat/vit-25-videos-site` (à créer) | fiche écrite ; plan, scènes et boucle d'essai au chef ; pages de modules après VIT-24, Quiz et Jeux après QJE-17 | 27 nov. : fiche écrite | [vit-25-videos-site](missions/vit-25-videos-site.md) |
+| VIT | VIT-25 captures, boucles en motion design et animations du site, sur des données fictives ; avec VIT-09b (#227) | **Codex, session de l'éditeur** | #306 (`b8290b7f` ; `main` fusionnée par le coordinateur le 30 nov. : `4d9c7786`, à pousser) ; premier lot fusionné (#298) | plan visé (seize propositions) ; lot Emploi du temps visé par le chef (textes, puis médias) et intégré : quatre boucles FR et EN, guide en six étapes, FAQ, empreinte ; lots suivants : pages de modules, Quiz et Jeux après QJE-17 | 30 nov. 16 h 20 : conflit de #306 résolu (ligne du module VIT) ; 29 nov. 16 h 40 : **lot Emploi du temps prêt pour la PR** (43 pages, 175 unitaires, 28 rendus, 85 parcours dont axe-core, EP-19 179 977 octets, deux tests qui mordent) | [vit-25-videos-site](missions/vit-25-videos-site.md) |
+| VIT | VIT-26 les personnages du site : trois placements, vrai geste du bras, expressions (choix du chef du 30 nov.) | Codex sans éditeur (la session de l'éditeur a été arrêtée) | #317 ; `feat/vit-26-personnages-site` à `471a49da` en local (contient VIT-25 `4d9c7786` et l'allègement des images), à pousser | **relue, prête** : avec VIT-25, Emploi du temps à 198 Ko avec la planche (rendus 85 sur 85, parcours 14 sur 14, MP4 inchangés) ; fusion après #306 | 30 nov. 16 h 50 | [vit-26-personnages](missions/vit-26-personnages.md) |
 | EXP | suite de l'audit (#198, fusionnée) : partie `vitrine/` le 27 nov. avec la montée d'Astro (n° 3 de la file de l'agent de Cursor) ; revue de l'exception picomatch avant le 18 déc. | agent de Cursor pour `vitrine/`, **après Q-37** | `fix/audit-vitrine` (à créer le 27 nov.) | **mission remise le 26 nov.** : le site passe sous `scripts/audit.mjs`, Astro 7.4.5 et `@astrojs/react` 7.1.2 montés à la dernière 7.x qui a 14 jours ; § 7 « Exécution » du plan d'abord, validé par le coordinateur | 26 nov. : fiche écrite | [fix-audit-vitrine](missions/fix-audit-vitrine.md) |
 | STA | STA-01 offres de stage, fiche publique comprise | Alexis (Destroya2) | #230 | plan validé par le chef le 26 nov. ; à corriger : découpage d'`OffresStage.jsx`, conflit `App.jsx`, `i18n/index.js`, `publiee_le`, devise sans défaut | 26 nov. | — |
 | QUA | QUA-02 découper les fichiers trop longs, un fichier par branche : `salleController` (247 lignes) d'abord, puis, signalés par le lint de la CI le 26 nov., `frontend/src/App.jsx` (436), `frontend/src/pages/Annonces.jsx` (435), `frontend/src/design-system/board/DepartureBoard.jsx` (403) | **Alexis** (choix du chef, 26 nov.), après ses corrections de #265, #230, #229, #269 et #270 | `refactor/qua-02-<fichier>`, une par fichier | à faire ; avertissements anciens, aucun ne bloque la CI ; plan court par fichier, validé par le coordinateur | 26 nov. | [qua-02](missions/qua-02.md) |
-| — | étude : ce qui manque dans les parcours, rôle par rôle (demande du chef du 26 nov. ; n° 4 de la file de Codex) | Codex, son modèle le plus fort | `etude/parcours-par-role` (à créer) | plan d'étude à écrire, validé par le coordinateur ; sans code | 26 nov. | [etude-parcours-par-role](missions/etude-parcours-par-role.md) |
+| — | étude : ce qui manque dans les parcours, rôle par rôle (demande du chef du 26 nov.) | Codex, son modèle le plus fort | `etude/parcours-par-role` (`3ab7d4ec`, **jamais poussée**) | étude livrée le 28 nov. (`docs/recette/parcours-par-role.md`) ; ses manques à construire d'abord sont fusionnés le 30 nov. (sauf BIB-06) ; **à pousser et fusionner** : QUA-13 en part | 30 nov. 19 h 40 | [etude-parcours-par-role](missions/etude-parcours-par-role.md) |
+| QUA | QUA-13 profils de recette automatiques : chaque rôle joue son parcours complet sur une base neuve, rapport avec captures | **Codex** sans éditeur (décision du chef du 30 nov.) | `test/qua-13-recette-automatique` (`ecd1e755`, bundles importés, à pousser) | **plan visé par le chef le 30 nov.** (verdict à deux niveaux : régression ou infrastructure en rouge, étapes attendues listées) ; lot a (administration) : consigne à écrire, le coordinateur joue MySQL, le solveur et Playwright | 30 nov. 21 h | [qua-13-recette-automatique](missions/qua-13-recette-automatique.md) |
+| QUA | QUA-14 parcours indépendants de minuit (correctif de la CI, accord du chef du 5 déc.) | agent de Cursor | `fix/qua-14-parcours-minuit` | plan visé par le coordinateur (`884f3f9d`) ; code en cours | 5 déc. 1 h 10 : plan visé | [qua-14](missions/qua-14.md) |
+| MOB, COU | les trois décisions rouvertes du 28 nov. : MOB-11, COU-12, COU-02, un plan de produit chacun (conception seule, accord du chef du 30 nov.) | agent de Cursor (éditeur) | `feat/mob-11-acces-mobile` (`afa8bfb6`) ; puis `feat/cou-12-annonces-enseignants`, `feat/cou-02-devoirs` | **MOB-11 visé par le chef** (coller le lien dans l'app, TOTP dans l'app, aucune migration) : report du visa en boîte ; puis COU-12 | 30 nov. 20 h 54 | [decisions-rouvertes](missions/decisions-rouvertes.md) |
 | EDT | EDT-04 (#265) : libellé « Format du supérieur » à corriger (décision du chef du 25 nov.) ; #264, #266 et #267 fusionnées le 26 nov. | Alexis (Destroya2) | #265 | à corriger | 25 nov. 23 h 40 | — |
 
 Hors chantier, PR ouvertes : #194 (essai PostgreSQL, brouillon), #193 (plan de parité avec OpenEduCat, fusion automatique), #242 (étude 15, modules vendables et packs), #168 (kit vidéo MKT-05 et MKT-09), #53 (vidéo promo, octobre). Fusionnées le 21 nov. : #222, #226, #232, #233, #191, #192, #221, #189 et #186 (8 h 33), puis #235, #228, #238, #239 (18 h 42 à 18 h 48), **#237 (20 h 21), #243 (VIT-18b, 20 h 58), #190 (22 h 46), #240 (UIX-11, 22 h 49), #246 (correction de `/ar/`, 23 h 27), #241 (QUA-10, 23 h 55), #245 (UIX-06c, 23 h 56), #247 (correctif d'UIX-11, 23 h 59)** ; le 22 nov. : **#169 (modèle économique, 0 h 58), #234 (études 13 et 14, 1 h 06), #250 (VIT-19, 8 h 52), #236 (VIT-11), #248 (plan de QJE-14), #249 (étude StudyLib), #244 (cache Maven), 9 h 28, #251 (UIX-10d, 9 h 38)** ; #188 fermée. La CI du site est de nouveau verte sur `main` depuis #246. La PR de coordination est #211.
@@ -144,7 +275,19 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0086 | QJE-14e : migration C (`SessionsQuizGroupes`, recopie de `id_groupe`) ; réservée le 22 nov. | réservée |
 | 0087 | BIB-05 : documents, notes, téléchargements de la Bibliothèque reconstruite, avec `uid` ; réservée le 22 nov. ; un deuxième numéro se demande au coordinateur | écrite (`feat/bib-05-modele-stockage`, `5691fe48`), non appliquée |
 | 0088 | ADM-02 : reprise des anciens réglages (`parametresPlanning`) dans MP-1 ; réservée par le coordinateur le 22 nov. sur l'arbitrage du chef (plan de 9 h 37, réponse 15) | réservée |
-| 0089 et plus | libres | — |
+| 0089 | MOB-08 : révision par séance, reçus des lots, trace des choix hors ligne ; réservée par le coordinateur le 29 nov., après l'accord du chef sur le schéma | réservée |
+| 0090 | EP-18, copie saisie : colonne `origine` des tentatives du Studio (défaut `eleve`) ; réservée par le coordinateur le 29 nov. (schéma du § 6 du plan visé par le chef le 28 nov.) | écrite (`feat/ep18-copie-saisie`, `64b51cce`) ; rejouée sur base remplie le 29 nov. : correcte ; branche à corriger |
+| 0091 | EP-18, sondage papier : colonne `papier` de `SondagesChoix` (défaut 0) ; réservée par le coordinateur le 29 nov. | écrite (`feat/ep18-sondage-papier`, `39ba1513`) ; branche à corriger (anonymat) |
+| 0092 | BIB-06 : colonne `bibliotheque_active` de `ConfigurationEtablissement` (défaut faux, ouverture école par école) ; réservée par le coordinateur le 29 nov. sur la décision du chef | réservée |
+| 0093 | RHP-01 : relevés mensuels des vacataires (`ReleveVacataire`, `LigneReleveVacataire`) ; réservée par le coordinateur le 30 nov. au visa du chef ; code à l'ouverture du chantier RHP | réservée |
+| 0094 | DOC-01 : modèles de documents, documents délivrés (contenu figé, sceau HMAC), demandes ; réservée par le coordinateur le 30 nov. au visa du chef ; code à l'ouverture du chantier DOC | réservée |
+| 0095 | INS-01, lot a : sessions de candidature, candidatures, pièces attendues et pièces ; réservée par le coordinateur le 30 nov. au visa du chef (les lots b et c demanderont un numéro s'il le faut) ; code à l'ouverture du chantier INS | réservée |
+| 0096 | DOC-02 : statut `revoque`, type `diplome`, colonnes d'archive, `ModeleDocument.champs_publics` ; réservée par le coordinateur le 30 nov. au visa du chef ; code après DOC-01, à l'ouverture du chantier DOC | réservée |
+| 0097 | INS-03 : catalogue `EtatAccreditation` et table `AccreditationFiliere` (`Filiere` inchangée) ; réservée par le coordinateur le 30 nov. au visa du chef ; code après INS-01, à l'ouverture du chantier INS | réservée |
+| 0098 | ADM-11 : pays facultatif des jours fériés dans `ConfigurationEtablissement` ; réservée par le coordinateur le 2 déc. ; réponses 2 à 6 du plan confirmées par le chef le 2 déc. ; écrite (`0098-pays-feries.js`), fusionnée (#341, 5 déc.) | utilisée |
+| 0099 | MOT-14 calendrier du supérieur : `GroupesPeriodes`, dates sur `EnseignementGroupes` ; réservée par le coordinateur le 3 déc. au visa du chef | réservée |
+| 0100 | MOT-14 marge de capacité : `Salles.marge_places`, `Salles.capacite_max` ; réservée par le coordinateur le 3 déc. au visa du chef | réservée |
+| 0101 et plus | libres | — |
 
 ## Fonctions
 
@@ -168,7 +311,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [EXP-03](modules/EXP-exploitation.md) | ME-0b adapté au nouveau serveur | 1 | M | code fait (#145), adaptation à faire | #145 |
 | [EXP-04](modules/EXP-exploitation.md) | Sauvegardes sur le nouveau serveur | 1 | M | à faire |  |
 | [EXP-05](modules/EXP-exploitation.md) | Supervision en service | 1 | M | code fait, mise en service à faire | ME-21 |
-| [EXP-06](modules/EXP-exploitation.md) | Premier administrateur d'une vraie école, sans le jeu de démonstration d'HESTIM… | 3 | S | à faire |  |
+| [EXP-06](modules/EXP-exploitation.md) | Premier administrateur d'une vraie école, sans le jeu de démonstration d'HESTIM… | 3 | S | fait (#304, 29 nov.) | #304 |
 | [EXP-07](modules/EXP-exploitation.md) | Noms neutres | 2 | M | à faire |  |
 | [EXP-08](modules/EXP-exploitation.md) | Test d'intrusion et de charge, avant que toute école extérieure utilise l'installation… | 3 | M | à faire |  |
 | [EXP-09](modules/EXP-exploitation.md) | Mises à jour de ClassQuiz par la CI comme le reste, jusqu'à QJE-06 (la part de StudyLib est sans objet depuis la voie B) | libre | M | à faire |  |
@@ -191,7 +334,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [EDT-04](modules/EDT-emploi-du-temps.md) | Publication, PDF et courriels selon l'école | 3 | M | à faire : Alexis, après ses corrections de #229 et #230 (exception hors chantier du chef, 21 nov.) | |
 | [EDT-05](modules/EDT-emploi-du-temps.md) | Paramètres datés complets | 7 | L | reporté |  |
 | [ADM-01](modules/ADM-administration.md) | Habilitations à portée | 3 | M | à faire |  |
-| [ADM-02](modules/ADM-administration.md) | Panneau de configuration de l'école | 3 | L | en cours : plan validé par le chef ; 02a fusionnée (#281) ; **02b prête** (#294) ; 02c : plan court en cours | #281, #294 |
+| [ADM-02](modules/ADM-administration.md) | Panneau de configuration de l'école | 3 | L | fait : 02a (#281), 02b (#294), 02c (#303, 29 nov.) fusionnées | #281, #294, #303 |
 | [ADM-03](modules/ADM-administration.md) | Import | 3 | L | à faire |  |
 | [ADM-04](modules/ADM-administration.md) | Assistant de démarrage avec un modèle par type d'école (EP-1) | 3 et 5 | L | à faire |  |
 | [ADM-05](modules/ADM-administration.md) | Rôle parent | 6 | M | à faire |  |
@@ -199,7 +342,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [ADM-07](modules/ADM-administration.md) | Enseignants partagés entre écoles | 7 | M | à faire |  |
 | [ADM-08](modules/ADM-administration.md) | Annuaire de l'école | — | M | reporté |  |
 | [ADM-09](modules/ADM-administration.md) | Échanges OneRoster | — | M | reporté |  |
-| [ADM-11](modules/ADM-administration.md) | Fériés selon le pays choisi par l'école, ou aucun (EP-5) | 3 | M | à faire : créée le 21 nov. (chef), après ADM-02 |  |
+| [ADM-11](modules/ADM-administration.md) | Fériés selon le pays choisi par l'école, ou aucun (EP-5) | 3 | M | fait : #341 fusionnée le 5 déc. (5 h 01) | #341 |
 | [VSC-01](modules/VSC-vie-scolaire.md) | Modèle de données du scolaire (conception seule, avec diagrammes) | 1 | L | en cours : plan validé (chef, 18 nov.), conception écrite et corrigée, N7 ajouté (#215, poussée le 21 nov.) ; à relire par les groupes A et B, puis gelée sans code | #215 |
 | [VSC-02](modules/VSC-vie-scolaire.md) | Élèves et familles | 6 | L | à faire |  |
 | [VSC-03](modules/VSC-vie-scolaire.md) | Absences prévenues aux parents, justificatifs, saisie déléguée (EP-6) | 6 | M | à faire |  |
@@ -281,7 +424,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [VIT-17](modules/VIT-site-vitrine.md) | Correctifs techniques du site : saut du menu, vidéo sur demande, pages `/ar/`, Open Graph, grilles, `README.md` (condition 12) | libre | S | **fait** (#237, puis #246 pour le contrôle de l'image, fusionnées le 21 nov.) | #237, #246 |
 | [VIT-18](modules/VIT-site-vitrine.md) | Textes exacts du site : P1 à P6, D2, D3, D4, récit EP-18 (condition 10) | libre | S | **fait** (#228, fusionnée le 21 nov.) ; suite : VIT-18b | #228 |
 | [VIT-19](modules/VIT-site-vitrine.md) | Contrôle d'EP-19 dans la CI du site : 200 Ko transférés au plus par page (N1) | 3 | S | en cours : plan validé par le coordinateur (21 nov.) ; code fait, **à corriger** (image fixe à compter, 22 nov.) ; agent de Cursor | `feat/vit-19-ep19-poids` |
-| [VEN-01](modules/VEN-vente-modules.md) | Registre des modules | 2 | L | à faire ; **contenu validé par le chef le 21 nov.** : les 17 modules vendables et le socle, et trois états par fonction (ouverte, verrouillée et visible, absente) ([étude 15](../etude-marche/15-modules-et-packs.md), sur `etude/ven-modules-packs`) |  |
+| [VEN-01](modules/VEN-vente-modules.md) | Registre des modules | 2 | L | à faire : **conception à écrire**, d'après le plan de `VEN-vente-modules.md` (T5, 4 déc.) ; **contenu validé par le chef le 21 nov.** : les 17 modules vendables et le socle, et trois états par fonction (ouverte, verrouillée et visible, absente) ([étude 15](../etude-marche/15-modules-et-packs.md), sur `etude/ven-modules-packs`) |  |
 | [VEN-02](modules/VEN-vente-modules.md) | Cinq entretiens de terrain avec des directeurs d'écoles privées, séparés de toute… | 3 | S par entretien | à faire |  |
 | [VEN-03](modules/VEN-vente-modules.md) | Abonnements et factures | — | L | gelé |  |
 | [VEN-04](modules/VEN-vente-modules.md) | Essai gratuit avec filigrane, effacé après 60 jours | — | M | gelé |  |
@@ -339,7 +482,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [QUA-05](modules/QUA-qualite-docs.md) | Supprimer les branches et les dossiers de travail morts, après vérification de leur… | libre | S | à faire |  |
 | [QUA-06](modules/QUA-qualite-docs.md) | `docs/users.xlsx` | 0 | S | fait (personnes fictives, rien à réécrire) |  |
 | [QUA-07](modules/QUA-qualite-docs.md) | Protéger `main` | 0 | S | fait : les 6 contrôles de la CI sont exigés (contournable seulement par `gh pr merge --admin`) |  |
-| [QUA-13](modules/QUA-qualite-docs.md) | Profils de recette automatiques : chaque rôle joue son parcours complet sur une base neuve (du premier compte administrateur à l'usage de chaque entité), rapport avec captures | libre, demande du chef du 28 nov. | L | à faire : après l'étude des parcours par rôle et la construction de ses manques bloquants ; plan au chef | |
+| [QUA-13](modules/QUA-qualite-docs.md) | Profils de recette automatiques : chaque rôle joue son parcours complet sur une base neuve (du premier compte administrateur à l'usage de chaque entité), rapport avec captures | libre, demande du chef du 28 nov. | L | en cours : plan visé (#325, 30 nov.) ; **lot a** (administration) fait : #343 fusionnée le 5 déc. (6 h 43) ; lots b à d et flux de CI à venir | #325, #343 |
 | [VSC-09](modules/VSC-vie-scolaire.md) | Activités et clubs | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [VSC-11](modules/VSC-vie-scolaire.md) | Mémoires et projets de fin d'études (sans VSC-02 depuis le 26 nov.) | 3 | M | à faire ; parité, placée le 26 nov. |  |
 | [VSC-12](modules/VSC-vie-scolaire.md) | Choix des options et matières facultatives | 5 | M | à faire ; parité, placée le 26 nov. |  |
@@ -361,6 +504,11 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [RHP-04](modules/RHP-personnel-paie.md) | Congés et absences du personnel | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [STA-04](modules/STA-stages-alternance.md) | Anciens élèves | 7 | M | à faire ; parité, placée le 26 nov. |  |
 | [MOB-10](modules/MOB-application.md) | Rôle de la scolarité et de la direction sur le téléphone | 6 | M | à faire ; parité, placée le 26 nov. |  |
+| [RES-01](modules/RES-ressources.md) | Tickets et maintenance des salles et du matériel | — | à estimer | à concevoir (T5, réponse 20, chef, 4 déc.) |  |
+| [RES-02](modules/RES-ressources.md) | Salles de travail (réservation par les étudiants) | — | à estimer | à concevoir (T5, réponse 20) |  |
+| [SUI-01](modules/SUI-suivi.md) | Alertes d'assiduité | — | à estimer | à concevoir (T5, réponse 20) |  |
+| [IAG-01](modules/IAG-ia.md) | Clé d'API de l'enseignant : chiffrée, jamais lue par l'école ni par Planner, hors quota gratuit | — | à estimer | à concevoir (T5, réponse 17) ; enjeu de sécurité : plan validé par le chef |  |
+| [QUA-14](modules/QUA-qualite-docs.md) | Parcours de démonstration indépendants du passage de minuit | libre | S | fait : #340 fusionnée le 5 déc. (4 h 28) | #340 |
 
 ## Conception UIX-06a proposée le 15 novembre
 

@@ -9,6 +9,8 @@
 - devoirs ;
 - échanges.
 
+**Gratuit, dans l'espace enseignant** ([parcours et applications](../parcours-et-applications.md), § 4, 4 déc.) : supports, devoirs, sondages et échanges sont des actions gratuites ; ce module n'est pas vendu. L'envoi des supports suit un quota de stockage par établissement (réponse 4).
+
 Les offres de stage sont passées dans [STA](STA-stages-alternance.md) le 13 novembre (COU-07 y est devenue STA-01).
 
 Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : supports, annonces, devoirs, questions. Les quiz restent dans QJE, et les questions au format Moodle entrent par QJE-02. Ouvrir un outil extérieur est COU-09, reporté.
@@ -28,7 +30,7 @@ Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : suppo
   - dates d'ouverture (EC-1, migration 0056) ;
   - annonces des enseignants (EC-5, **éteintes** par `ANNONCES_ENSEIGNANTS_ACTIVES`) ;
   - lien de visio (EC-11, migration 0058).
-- **Sondage de l'enseignant à sa classe** (EC-9, migration 0059, fusionné le 7 novembre) : anonyme, derrière l'interrupteur de l'école.
+- **Sondage de l'enseignant à sa classe** (EC-9, migration 0059, fusionné le 7 novembre) : anonyme, derrière l'interrupteur de l'école. Dépouillement papier (EP-18, migration 0091) : l'enseignant saisit les voix papier ; le seuil d'anonymat porte sur les réponses en ligne seulement (décision du chef du 29 nov.), le papier reste toujours visible.
 - **Devoirs** : le code existe (`devoirRoutes`) mais est **éteint** (`DEVOIRS_ACTIFS=false`). Le retour des devoirs avec rendu de fichier est décidé depuis le 25 octobre.
 
 ## Fonctions

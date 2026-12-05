@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+/** Page d’appel, avec accès au brouillon local pour les enseignants. */
+import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'qrcode';
 import {
@@ -14,13 +15,13 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import { ArrowBack, CastForEducation } from '@mui/icons-material';
-import DashboardLayout from '../components/layouts/DashboardLayout';
+import { CastForEducation } from '@mui/icons-material';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import VerificationSurprise from '../components/appel/VerificationSurprise';
 import LigneAppel from '../components/appel/LigneAppel';
 import BandeauApresCoup from '../components/appel/BandeauApresCoup';
 import BoutonImprimer from '../components/appel/BoutonImprimer';
+import CadreAppel from '../components/appel/CadreAppel';
 import { modeDeLaPage } from '../components/appel/modeAppel';
 import { aujourdhui } from '../../../shared/dates.js';
 import { presenceAPI } from '../services/api';
@@ -41,9 +42,12 @@ const RAFRAICHIR_LISTE_MS = 5000;
  * dans la liste.
  */
 export default function Appel() {
-  const { t } = useTranslation();
   const { id } = useParams();
-  const navigate = useNavigate();
+  return <CadreAppel id={id}><AppelEnLigne id={id} /></CadreAppel>;
+}
+
+function AppelEnLigne({ id }) {
+  const { t } = useTranslation();
   const toast = useToast();
   const [seance, setSeance] = useState(null);
   const [qr, setQr] = useState(null); // { image, expire_le }
@@ -184,13 +188,7 @@ export default function Appel() {
     : [{ cle: 'tous', titre: null, lignes: etudiants }];
 
   return (
-    <DashboardLayout>
-      <Button startIcon={<ArrowBack />} onClick={() => navigate('/mes-classes')} sx={{ mb: 1 }}>
-        {t('appel.retour')}
-      </Button>
-      <Typography variant="h1" component="h2" sx={{ mb: 0.5 }}>
-        {t('appel.titre')}
-      </Typography>
+    <>
       {seance && (
         <Typography color="text.secondary" sx={{ mb: 2 }}>
           {[seance.cours, `${seance.heure_debut}–${seance.heure_fin}`, seance.salle, seance.groupe].filter(Boolean).join(' · ')}
@@ -203,6 +201,11 @@ export default function Appel() {
           {ferme ? (
             <Box sx={{ py: 6 }}>
               <Typography sx={{ fontFamily: ds.font.board, fontSize: '1.5rem', letterSpacing: '0.08em' }}>{t('appel.ferme')}</Typography>
+              {liste?.appel?.provenance && (
+                <Typography sx={{ color: ds.board.letterDim }}>
+                  {t(liste.appel.provenance === 'hors_ligne_apres_coup' ? 'appelHorsLigne.tardif' : 'appelHorsLigne.titre')}
+                </Typography>
+              )}
               <Typography sx={{ mt: 1, color: ds.board.letterDim }}>
                 {texteBilanAppel(t, { presents, absents: Math.max(0, attendus - presents), retards })}
               </Typography>
@@ -289,6 +292,6 @@ export default function Appel() {
         onConfirm={fermer}
         onCancel={() => setTerminer(false)}
       />
-    </DashboardLayout>
+    </>
   );
 }

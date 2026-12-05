@@ -11,6 +11,8 @@
     "test": "playwright test --config=playwright.parcours.config.cjs",
     "test:unit": "node --import ./scripts/import-json-tests.mjs --import ./scripts/horloge-tests.mjs --test \"src/**/*.test.js\"",
     "test:parcours": "playwright test --config=playwright.parcours.config.cjs",
+    "test:premier-admin": "playwright test --config=playwright.premier-admin.config.cjs",
+    "test:recette": "node tests/recette/lancer.mjs",
     "test:report": "playwright show-report playwright-report-parcours",
     "demo": "node scripts/demo-locale.mjs"
   },
@@ -37,7 +39,7 @@
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-i18next": "^17.0.15",
-    "react-router-dom": "^7.11.0",
+    "react-router-dom": "^7.18.7",
     "react-window": "^2.2.7",
     "react-window-infinite-loader": "^2.0.1",
     "recharts": "^3.3.0",
@@ -61,5 +63,8 @@
     "globals": "^16.4.0",
     "prettier": "^3.6.2",
     "vite": "^7.1.7"
+  },
+  "overrides": {
+    "ws": "8.23.1"
   }
 }

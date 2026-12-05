@@ -1,4 +1,6 @@
+/** Clôture de la feuille d’appel après coup, dans la fenêtre M-1. */
 import crypto from "node:crypto";
+import { avecAppelVerrouille, avancerRevision } from "./transactionAppel.js";
 import { AppelSeance, Presence } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { aujourdhui } from "../planning/affectationRules.js";
@@ -21,7 +23,7 @@ export const PREFIXE_APRES_COUP = "apres-coup.";
 /** Vrai si l'appel a été saisi après coup (lecture de la ligne d'AppelSeance, secret compris). */
 export const estApresCoup = (appel) => String(appel?.secret ?? "").startsWith(PREFIXE_APRES_COUP);
 
-const plusJours = (date, n) => new Date(Date.parse(`${String(date).slice(0, 10)}T12:00:00Z`) + n * 24 * 3600 * 1000).toISOString().slice(0, 10);
+export const plusJours = (date, n) => new Date(Date.parse(`${String(date).slice(0, 10)}T12:00:00Z`) + n * 24 * 3600 * 1000).toISOString().slice(0, 10);
 
 /** Dernier jour (AAAA-MM-JJ) où l'appel d'une séance peut encore être terminé après coup. */
 export const limiteApresCoup = (dateSeance) => plusJours(dateSeance, DELAI_APRES_COUP_JOURS);
@@ -58,29 +60,33 @@ export const etatPourLAppel = async (user, id) => {
  * l'est pas encore ; l'action est journalisée avec son heure réelle.
  */
 export const terminerApresCoup = async (user, id, contexte = null, maintenant = new Date()) => {
-    const seance = await seanceDeLEnseignant(user, id);
-    // Comme ouvrirAppel : une séance annulée ne reçoit pas d'appel, qui compterait dans les taux
-    if (seance.statut === "annule") throw new ErreurMetier("Séance annulée", 409);
-    const date = String(seance.date_seance).slice(0, 10);
-    const jour = aujourdhui();
-    if (date >= jour) throw new ErreurMetier(date === jour ? "L'appel du jour se fait depuis la page de l'appel, puis se termine" : "Cette séance n'a pas encore eu lieu", 409);
-    if (!dansLeDelai(date, jour)) throw new ErreurMetier(`Le délai de saisie après coup est passé (jusqu'au ${limiteApresCoup(date)}) : l'administration peut confirmer la séance dans le suivi`, 409);
-    if (await AppelSeance.findByPk(seance.id_affectation)) throw new ErreurMetier("L'appel de cette séance existe déjà : terminez-le depuis sa page", 409);
-    try {
-        await AppelSeance.create({
-            id_affectation: seance.id_affectation,
-            secret: `${PREFIXE_APRES_COUP}${crypto.randomBytes(24).toString("hex")}`,
-            ouvert_le: maintenant,
-            ferme_le: maintenant,
-            id_user_ouverture: user.id_user,
-        });
-    } catch (err) {
-        // Deux envois en même temps : le second trouve l'appel déjà créé
-        if (err?.name === "SequelizeUniqueConstraintError") throw new ErreurMetier("L'appel de cette séance existe déjà : terminez-le depuis sa page", 409);
-        throw err;
-    }
-    if (STATUTS_FERMABLES.includes(seance.statut)) await seance.update({ statut: "realise" });
-    const presents = await Presence.count({ where: { id_affectation: seance.id_affectation } });
+    const { seance, date, presents } = await avecAppelVerrouille(id, async (transaction) => {
+        const seance = await seanceDeLEnseignant(user, id, transaction);
+        // Comme ouvrirAppel : une séance annulée ne reçoit pas d'appel, qui compterait dans les taux
+        if (seance.statut === "annule") throw new ErreurMetier("Séance annulée", 409);
+        const date = String(seance.date_seance).slice(0, 10);
+        const jour = aujourdhui();
+        if (date >= jour) throw new ErreurMetier(date === jour ? "L'appel du jour se fait depuis la page de l'appel, puis se termine" : "Cette séance n'a pas encore eu lieu", 409);
+        if (!dansLeDelai(date, jour)) throw new ErreurMetier(`Le délai de saisie après coup est passé (jusqu'au ${limiteApresCoup(date)}) : l'administration peut confirmer la séance dans le suivi`, 409);
+        if (await AppelSeance.findByPk(seance.id_affectation, { transaction })) throw new ErreurMetier("L'appel de cette séance existe déjà : terminez-le depuis sa page", 409);
+        try {
+            await AppelSeance.create({
+                id_affectation: seance.id_affectation,
+                secret: `${PREFIXE_APRES_COUP}${crypto.randomBytes(24).toString("hex")}`,
+                ouvert_le: maintenant,
+                ferme_le: maintenant,
+                id_user_ouverture: user.id_user,
+            }, { transaction });
+        } catch (err) {
+            // Deux envois en même temps : le second trouve l'appel déjà créé
+            if (err?.name === "SequelizeUniqueConstraintError") throw new ErreurMetier("L'appel de cette séance existe déjà : terminez-le depuis sa page", 409);
+            throw err;
+        }
+        if (STATUTS_FERMABLES.includes(seance.statut)) await seance.update({ statut: "realise" }, { transaction });
+        const presents = await Presence.count({ where: { id_affectation: seance.id_affectation }, transaction });
+        await avancerRevision(seance.id_affectation, transaction);
+        return { seance, date, presents };
+    });
     await journaliser(contexte, { evenement: "appel_saisi_apres_coup", user, details: { id_affectation: seance.id_affectation, date_seance: date, presents } });
     return { presents, statut: seance.statut, apres_coup: true };
 };

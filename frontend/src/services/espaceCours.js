@@ -32,6 +32,7 @@ export const espaceCoursAPI = {
   creerSondage: (idCours, idGroupe, sondage) => request(`${classe(idCours, idGroupe)}/sondages`, { method: 'POST', body: sondage }),
   repondreSondage: (id, idChoix) => request(`/sondages/${id}/reponse`, { method: 'POST', body: { id_choix: idChoix } }),
   cloreSondage: (id) => request(`/sondages/${id}/cloture`, { method: 'POST' }),
+  depouillerPapier: (id, voix) => request(`/sondages/${id}/papier`, { method: 'PUT', body: { voix } }),
   supprimerSondage: (id) => request(`/sondages/${id}`, { method: 'DELETE' }),
 };
 

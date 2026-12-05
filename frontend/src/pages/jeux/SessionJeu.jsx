@@ -8,6 +8,7 @@ import ConfirmDialog from '../../components/common/ConfirmDialog';
 import CodeAcces from '../../components/studio/editeur/CodeAcces';
 import SuiviIndividuel from '../../components/jeux/session/SuiviIndividuel';
 import TableauCollectif from '../../components/jeux/session/TableauCollectif';
+import TableauRobot from '../../components/jeux/session/TableauRobot';
 import { useToast } from '../../contexts/ToastContext';
 import { sessionsJeuAPI } from '../../services/api';
 import { jeuParCode, libelle } from '../../../../shared/jeux/catalogue.js';
@@ -91,7 +92,7 @@ export default function SessionJeu() {
               {[session.module ? `${session.module.code} · ${session.module.nom}` : null, t(`sessionsJeu.modes.${session.mode}.nom`), ouverte ? null : t('sessionsJeu.terminee')].filter(Boolean).join(' · ')}
             </Typography>
           </Box>
-          {ouverte && (
+          {ouverte && !(session.mode === 'collectif' && session.code_jeu === 'robot-route') && (
             <Box sx={{ border: 1, borderColor: 'divider', borderRadius: 2, bgcolor: 'background.paper', p: { xs: 2, sm: 3 } }}>
               <CodeAcces code={session.code} titre={titre} lien={lienSession(session.code)} page="/jeux" aide={t(`sessionsJeu.modes.${session.mode}.aide`)} libelle={t('sessionsJeu.code')} />
               <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
@@ -99,7 +100,16 @@ export default function SessionJeu() {
               </Typography>
             </Box>
           )}
-          {session.mode === 'collectif' ? <TableauCollectif session={session} onMaj={charger} /> : <SuiviIndividuel session={session} />}
+          {ouverte && session.mode === 'collectif' && session.code_jeu === 'robot-route' && (
+            <Typography variant="body2" color="text.secondary">
+              {t('sessionsJeu.participants', { count: session.participants.length })}
+            </Typography>
+          )}
+          {session.mode === 'collectif'
+            ? (session.code_jeu === 'robot-route'
+              ? <TableauRobot session={session} onMaj={charger} />
+              : <TableauCollectif session={session} onMaj={charger} />)
+            : <SuiviIndividuel session={session} />}
         </Box>
       )}
 

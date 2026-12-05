@@ -10,6 +10,7 @@ import { localeEcran } from '../../utils/dates';
 
 // Teinte de la pastille de chaque état (codes du serveur, services/planning/visaSeances.js)
 const TONS = { a_verifier: 'warning', confirmee: 'success', ecartee: 'danger', appel_saisi_apres_coup: 'info' };
+const LIBELLES_HORS_LIGNE = { appel_hors_ligne: 'appelHorsLigne.titre', appel_hors_ligne_apres_coup: 'appelHorsLigne.tardif' };
 const MOTIF_MAX = 255;
 
 /**
@@ -97,7 +98,9 @@ export default function SeancesAVerifier({ mois, onChange }) {
                   </TableCell>
                   <TableCell>{enseignants(s)}</TableCell>
                   <TableCell>
-                    <StateChip tone={TONS[s.etat] ?? 'neutral'}>{t(`tracking.visa.etats.${s.etat}`)}</StateChip>
+                    <StateChip tone={TONS[s.etat] ?? (LIBELLES_HORS_LIGNE[s.etat] ? 'info' : 'neutral')}>
+                      {t(LIBELLES_HORS_LIGNE[s.etat] ?? `tracking.visa.etats.${s.etat}`)}
+                    </StateChip>
                     {s.appel_ouvert && s.etat === 'a_verifier' && (
                       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>{t('tracking.visa.appelOuvert')}</Typography>
                     )}
