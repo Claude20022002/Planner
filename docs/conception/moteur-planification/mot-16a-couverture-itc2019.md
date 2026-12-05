@@ -6,7 +6,7 @@
 | Branche | `feat/mot-16a-jeux-publics` |
 | Plan parent | `mot-16-benchmark-public.md` (branche `etude/mot-16-benchmark-public`), **visé par le chef** le 5 déc. ; ce texte en précise le § 4.2.3 et le corrige sur trois lignes (§ 6) |
 | Rédigé par | Claude Code (Opus 5.5), Claude n° 2, le 2026-12-05 |
-| Accords du chef | question 3 : **oui**, le chef crée le compte (5 déc., soir) ; E2-1 : extension du noyau **après le verdict** de MOT-14 ; E4-6 : **non**, la règle du plan tient |
+| Accords du chef | question 3 : **oui**, le chef crée le compte (5 déc., soir) ; E2-1 : extension du noyau **après le verdict** de MOT-14 ; E4-6 : **non**, la règle du plan tient ; E4-12 et E4-13 : **oui** aux propositions (5 déc., 20 h 20) |
 | **Validé** | **par le coordinateur, le 5 déc. à 19 h 45**, avec une correction sur E4-8 (trajets non triangulaires et `SameAttendees` obligatoire → non prise en charge) ; E4-1 à E4-5, E4-7, E4-9 à E4-11 retenues telles quelles |
 
 Aucune ligne de code avant la ligne « Validé ». Rien de copié : ce qui suit vient du texte du site, lu le 5 déc. dans son script (`bundle.js`, pages *Format*, *Instances*, FAQ), hors du dépôt. Aucune instance n'est encore lue : leurs comptes viendront du rapport.
@@ -51,6 +51,8 @@ Une limite du contrat pèse sur tout le reste : **`contraintesDeclarees` est ref
 | E4-8 | Trajets ? | `campusId` = la salle, `trajets` = valeur × 5 min par paire, `trajetDefautMinutes` 0 : la matrice est reprise telle quelle. `h12` ne juge que les voisines : `SameAttendees` obligatoire est **exacte si l'inégalité triangulaire tient** sur les trajets (le lecteur la vérifie). **Sinon, l'instance est non prise en charge** (« trajets non triangulaires avec `SameAttendees` obligatoire ») : ne contrôler que les voisines serait moins strict qu'ITC, et la règle d'E4-9 vaut ici aussi. `NotOverlap` par ressource fictive : exacte sans trajet, plus stricte sinon (`h12` s'y applique aussi), notée | coordinateur : **corrigée** (5 déc., 19 h 45) |
 | E4-9 | Quelles distributions traduit-on ? | **seulement** l'exact et le plus strict (§ 4) ; toutes les autres sont ignorées : obligatoire → non prise en charge, souple → poids non modélisé. Le rapport compte, par type, les instances qu'il bloque, pour que le propriétaire du contrat juge une extension, sans rien demander d'ici là | coordinateur |
 | E4-10 | Que fait-on si aucune instance n'est mesurable ? | l'étape 4 s'arrête au rapport (« 0 sur 36 », raisons publiées) ; pas de conversion ni de retour sans instance à convertir. Sinon, étape 4b par un ajout à ce plan, validé avant le code ; validation en ligne **sans dépôt**, comptes du chef seulement | coordinateur ; chef pour les envois au site |
+| E4-12 | La borne « corps de 5 Mio » ne se mesure que sur le JSON converti, qui vient en 4b. Que dit le rapport de 4a ? | 4a vérifie les bornes que l'on compte (créneaux, leçons, vœux, contraintes, salles) ; la taille du corps est notée « à mesurer en 4b » et se juge sur le vrai JSON : une instance qui la dépasse passe alors « hors des bornes du service » | chef : **retenue** (5 déc., 20 h 20) |
+| E4-13 | Faut-il une leçon épinglée pour **chaque** bloc d'indisponibilité de salle ? | non : seulement les blocs qui chevauchent (jour, heure, semaines) au moins une option d'une classe qui peut prendre la salle ; les autres ne gênent personne, les retirer reste exact. Les blocs du 7ᵉ jour tombent ainsi d'eux-mêmes ; le rapport compte les blocs retirés | chef : **retenue** (5 déc., 20 h 20) |
 | E4-11 | Part du poids souple non modélisé ? Dans ITC, les pénalités de temps, de salle et les conflits d'étudiants ne sont pas des poids par contrainte. | la part se calcule sur les **distributions souples** (pénalité × poids `distribution`) ; les trois autres critères sont notés « non modélisés », avec leur poids d'`optimization` | coordinateur |
 
 ## 4. Solution
@@ -65,7 +67,7 @@ Principe : **une table de règles**, lue par le rapport et, en 4b, par la conver
 | Pénalité d'une option, d'une salle | — | ignorée, notée (E4-2, E4-3, E4-11) |
 | Semaines d'une classe | `lecons[].semaines`, `calendrier` si nécessaire | exact ; semaines à choisir → **non prise en charge** (E4-5) |
 | Liste des salles ; `room="false"` | jeton du domaine ; `distanciel` | exact (E4-3) |
-| Salle indisponible | leçon fictive épinglée | exact (E4-4) |
+| Salle indisponible | leçon fictive épinglée, pour les seuls blocs qui touchent une option d'une classe de la salle | exact (E4-4, E4-13) |
 | Trajets | campus par salle, `trajets` par paire | voir E4-8 |
 | `SameAttendees` | enseignant fictif propre à la contrainte (`h02`, `h12`) | obligatoire : exact si les trajets sont triangulaires, sinon **non prise en charge** (E4-8) ; souple : ignorée |
 | `NotOverlap` | idem, sans trajet | obligatoire : exact ou plus strict (noté) ; souple : ignorée |
@@ -73,7 +75,7 @@ Principe : **une table de règles**, lue par le rapport et, en 4b, par la conver
 | `DifferentDays` (sans calendrier) | `d_ensemble JAMAIS_LE_MEME_JOUR` sur toutes les classes | obligatoire : exact ; souple : ignorée (couples comptés deux fois) |
 | Les 14 autres types | — | ignorée |
 | Étudiants | — | combinaison unique : note ; sinon **non prise en charge** (E4-7) |
-| Taille | bornes du service : 500 créneaux, 5 000 leçons (fictives comprises), 200 000 vœux, 2 000 contraintes, corps de 5 Mio | au-delà : **non prise en charge** (« hors des bornes du service ») |
+| Taille | bornes du service : 500 créneaux, 5 000 leçons (fictives comprises), 200 000 vœux, 2 000 contraintes, corps de 5 Mio | au-delà : **non prise en charge** (« hors des bornes du service ») ; en 4a, le corps est « à mesurer en 4b » (E4-12) ; la borne de 2 000 salles du contrat est vérifiée aussi |
 
 Comme pour XHSTT, la décision vient en deux temps : la **structure** (jours, semaines, étudiants, taille), puis chaque **distribution**. Le rapport reprend le format commun de `couverture.py`, sans changement.
 
