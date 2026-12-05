@@ -4,7 +4,7 @@ Une seule table, `regles`, lue par le rapport de couverture et par la conversion
 jamais dite traduite sans l'être. Ordre de préférence : règle native exacte, contrainte déclarée exacte, approchée, ignorée.
 Chaque décision porte son statut, sa raison et la clé de sa traduction (lue par la conversion ; nulle pour une règle native
 ou une contrainte sans effet). L'archive reste hors du dépôt.
-    python -m bench.public.xhstt ..\\instances-publiques\\xhstt\\XHSTT-2014.zip [--json couverture.json]
+    python -m bench.public.xhstt ..\\instances-publiques\\xhstt\\XHSTT-2014.zip [--json couverture.json] [--convertir dossier]
 """
 from __future__ import annotations
 
@@ -152,14 +152,15 @@ def couverture(instance) -> dict:
     # Raisons sans compte, pour que la synthèse les regroupe ; les comptes vont dans les notes
     fixes = sum(1 for e in lue.evenements.values() if e["heure"])
     sans_salle = sum(1 for e in lue.evenements.values() if all(t != "Room" for _, _, t in e["ressources"]))
-    plusieurs = sum(1 for e in lue.evenements.values() if sum(t == "Room" for _, _, t in e["ressources"]) > 1)
+    salles = {e: sum(t == "Room" for _, _, t in ev["ressources"]) for e, ev in lue.evenements.items()}
+    plusieurs, ombres = sum(n > 1 for n in salles.values()), sum((n - 1) * len(morceaux.get(e, ())) for e, n in salles.items() if n > 1)
     structure = ([f"{len(lue.jours)} jours (le contrat en dit 6 au plus)"] * (len(lue.jours) > 6)
                  + ["découpe obligatoire impossible en leçons de 1 ou 2 créneaux (E3-2)"] * bool(impossibles)
                  + ["événements à heure fixée d'avance : non traités par le convertisseur"] * bool(fixes))
     notes = ([f"{len(impossibles)} événements sans découpe possible"] * bool(impossibles)
              + [f"{fixes} événements à heure fixée d'avance"] * bool(fixes)
              + [f"{sans_salle} événements sans salle dans XHSTT : distanciel (E3-4)"] * bool(sans_salle)
-             + [f"{plusieurs} événements à plusieurs salles : une leçon d'ombre par salle en plus (E3-11)"] * bool(plusieurs))
+             + [f"salles multiples : {ombres} leçons d'ombre ({plusieurs} événements) (E3-11)"] * bool(plusieurs))
     if duree_creneau(lue) != 60:
         notes.append(f"créneaux de {duree_creneau(lue)} min : règles en heures approchées (E3-6)")
     return rapport(f"xhstt-{lue.id}", "xhstt", lignes, structure, notes)
@@ -169,8 +170,18 @@ def principal(arguments=None) -> int:
     analyseur = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     analyseur.add_argument("archive", type=pathlib.Path)
     analyseur.add_argument("--json", type=pathlib.Path)
+    analyseur.add_argument("--convertir", type=pathlib.Path, help="dossier hors du dépôt : une instance.v1 par instance mesurable")
     options = analyseur.parse_args(arguments)
     instances = list(lire_archive(options.archive).find("Instances"))
+    if options.convertir:
+        from bench.public.telecharger import verifier_dossier  # refuse une destination dans le dépôt
+        from bench.public.xhstt_conversion import convertir
+        dossier = verifier_dossier(options.convertir)
+        dossier.mkdir(parents=True, exist_ok=True)
+        for xml in instances:
+            converti = convertir(xml)
+            if converti is not None:
+                (dossier / f"{converti['instance_id']}.json").write_text(json.dumps(converti, ensure_ascii=False), encoding="utf-8")
     rapports = [couverture(i) for i in instances]
     for r in rapports:
         print(f"{r['instance']:<16} {r['verdict']:<20} souple ignoré {r['poids_souple_ignore_pct']:>5} % · approché {r['poids_souple_approche_pct']:>5} %  {' ; '.join(r['raisons'])}")

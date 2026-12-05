@@ -47,7 +47,7 @@ def test_enseignant_a_choisir_obligatoire_rend_non_prise_en_charge():
 
 def test_plusieurs_salles_restent_mesurables_e3_11():
     r = couverture(instance([("E1", 1, ["C1", "S1", "S2"], [])], [TOUT_PLACER]))
-    assert r["verdict"] == "mesurable" and r["notes"] == ["1 événements à plusieurs salles : une leçon d'ombre par salle en plus (E3-11)"]
+    assert r["verdict"] == "mesurable" and r["notes"] == ["salles multiples : 1 leçons d'ombre (1 événements) (E3-11)"]
 
 
 def test_plus_de_six_jours_rend_non_prise_en_charge():
