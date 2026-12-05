@@ -113,7 +113,9 @@ inconnu.
 
 **Mobile** (écran `stage/offres`, ouvert depuis Bibliothèque → Stages → « Offres de stage ») : la
 liste publiée, filtrable par filière, et la fiche. La publication reste sur le web, comme les
-annonces : l'application mobile reçoit, elle ne rédige pas.
+annonces : l'application mobile reçoit, elle ne rédige pas. La carte d'entrée est son propre
+composant (`mobile/src/bibliotheque/CarteOffresStage.jsx`), pour que la page Bibliothèque reste sous
+les 300 lignes (relecture du 5 décembre).
 
 Textes en français et en anglais dans un espace propre (`offresStage`), jamais en dur dans les écrans.
 
