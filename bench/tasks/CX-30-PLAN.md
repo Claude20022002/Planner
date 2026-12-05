@@ -1,6 +1,7 @@
 # CX-30 · Contraintes déclarées dans CP-SAT
 
-Plan soumis au coordinateur. Base `808a4e04`. Contrat [v1.4, § 3.4, 3.5 et 3.8](../BENCHMARK_CONTRACT.md).
+Plan validé par le coordinateur le 5 décembre 2026 à 19 h 20. Base `808a4e04`.
+Contrat [v1.4, § 3.4, 3.5 et 3.8](../BENCHMARK_CONTRACT.md).
 Le convertisseur XHSTT de MOT-16a produit des contraintes aux niveaux `DUR` et `SOUPLE` et des leçons sans épinglage,
 y compris les leçons d’ombre synchronisées. Le résultat attendu est de lever le refus des règles traduites pour ces 13 cas.
 
@@ -80,4 +81,6 @@ et faire confirmer sa faisabilité par le vérificateur. Conserver l’empreinte
   recherche préliminaire de témoin dans les deux branches du harnais local. Publier les temps bruts et les écarts
   par cas. Le résultat du jumeau donne un coût de référence pour la formulation, sans comparaison de qualité.
 
-Visa demandé sur la couverture et les refus, puis sur les trois cas choisis et la publication de la complexité.
+Le visa confirme la couverture, les refus, les trois cas de mesure et les champs de complexité commune nuls
+avec déclarations. La recherche préliminaire de témoin est sautée avec déclarations et désactivée sur les jumeaux
+des deux versions dans le harnais de mesure.
