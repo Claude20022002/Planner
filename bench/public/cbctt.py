@@ -1,8 +1,11 @@
 """Instances universitaires réelles d'ITC-2007 (CB-CTT, université d'Udine, cours anonymes) converties en instance.v1.
 
-Les fichiers .ctt restent hors du dépôt (aucune licence jointe). Différences avec le problème d'origine, assumées :
-capacité dure ici (molle là-bas : un cours plus grand que la plus grande salle prend sa capacité) ; objectif de Planner, pas celui
-d'ITC-2007. Les bornes publiées ne s'appliquent donc pas à C ; `itc_cost` recalcule le coût d'ITC-2007 d'une solution, à titre de repère.
+Les fichiers .ctt et .ectt (format étendu d'OptHub, lu de la même façon : ROOM_CONSTRAINTS ignorées, comme en UD2) restent hors
+du dépôt (aucune licence jointe). Différences avec le problème d'origine, assumées : capacité dure ici (molle là-bas : un cours plus
+grand que la plus grande salle prend sa capacité) ; objectif de Planner, pas celui d'ITC-2007, sauf avec `poids_ud2` (MOT-16) :
+s02 approche les jours minimaux (5), s04 les cours isolés (2), les autres règles valent 0 ; la stabilité de salle reste ignorée.
+Les bornes publiées ne s'appliquent donc pas à C ; `itc_cost` recalcule le coût d'ITC-2007 d'une solution, et `ecrire_solution`
+la rend au format officiel (« cours salle jour période »), pour le validateur d'Udine.
     python -m bench.public.cbctt comp01.ctt sortie.json
 """
 from __future__ import annotations
@@ -13,8 +16,13 @@ import sys
 from collections import defaultdict
 
 from bench.generator.instance import problem_hash, tensions
+from bench.verifier.inputs import WEIGHTS
 
-# Ceschia, Di Gaspero, Schaerf (arXiv 2201.07525), tableau 13 : borne inférieure et meilleur coût connus (formulation UD2)
+# Poids alignés sur le coût UD2 (question 13 du plan MOT-16) ; défaut de Planner sans cette option
+POIDS_UD2 = {nom: {"s02_distinct_days": 5, "s04_gaps": 2}.get(code, 0) for code, (nom, _) in WEIGHTS.items()}
+
+# Ceschia, Di Gaspero, Schaerf (arXiv 2201.07525), tableau 13 : borne inférieure et meilleur coût connus (formulation UD2).
+# Repère interne de MOT-14 ; les meilleures connues du benchmark public se lisent dans manifeste.json (OptHub : comp05 283, comp12 289)
 KNOWN = {"comp01": (5, 5), "comp02": (24, 24), "comp03": (58, 64), "comp04": (35, 35), "comp05": (247, 284), "comp06": (27, 27),
          "comp07": (6, 6), "comp08": (37, 37), "comp09": (96, 96), "comp10": (4, 4), "comp11": (0, 0), "comp12": (248, 294),
          "comp13": (59, 59), "comp14": (51, 51), "comp15": (58, 62), "comp16": (18, 18), "comp17": (56, 56), "comp18": (61, 61),
@@ -42,7 +50,8 @@ def parse(path) -> dict:
             "unavailable": [(u[0], int(u[1]), int(u[2])) for u in sections["UNAVAILABILITY_CONSTRAINTS"]]}
 
 
-def convert(path) -> dict:
+def convert(path, poids_ud2: bool = False) -> dict:
+    """Instance du banc ; `poids_ud2` aligne les poids sur le coût officiel (MOT-16), sans changer l'instance de MOT-14 par défaut."""
     raw, name = parse(path), pathlib.Path(path).stem
     number = {kind: {key: i + 1 for i, key in enumerate(sorted(keys))} for kind, keys in (
         ("teacher", {c["teacher"] for c in raw["courses"].values()}), ("course", raw["courses"]), ("room", raw["rooms"]), ("group", raw["curricula"]))}
@@ -71,14 +80,48 @@ def convert(path) -> dict:
                "voeux": [{"enseignantId": 50000 + number["course"][c], "creneauId": slot_id(d, p), "type": "INDISPONIBLE"} for c, d, p in raw["unavailable"]],
                "ressources": [{"nature": "GROUPE", "id": i} for i in number["group"].values()],
                "parametres": {"maxMinutesJourGroupe": 1440, "maxMinutesJourEnseignant": 1440, "trajetDefautMinutes": 0, "trajets": {}},
-               "poidsDesRegles": {}}
+               "poidsDesRegles": dict(POIDS_UD2) if poids_ud2 else {}}
     rho = tensions(problem)
-    meta = {"scenario": name, "tension": "real", "seed": 0, "generator_version": "cbctt-1", "spec": {"source": "ITC-2007 CB-CTT", "clipped": clipped},
+    spec = {"source": "ITC-2007 CB-CTT", "clipped": clipped, **({"poids": "UD2"} if poids_ud2 else {})}
+    meta = {"scenario": name, "tension": "real", "seed": 0, "generator_version": "cbctt-1", "spec": spec,
             **rho, "rho": max(rho.values()), "n_lessons": len(lessons), "n_slots": len(slots), "n_rooms": len(raw["rooms"]),
             "n_teachers": len(number["teacher"]), "n_leaf_groups": len(number["group"]), "n_students": sum(c["students"] for c in raw["courses"].values()),
             "n_subjects": len(raw["courses"])}
-    return {"schema_version": "instance.v1", "instance_id": f"cbctt-{name}", "instance_hash": problem_hash(problem), "meta": meta, "problem": problem,
-            "planted": None, "expected_feasibility": "unknown"}
+    return {"schema_version": "instance.v1", "instance_id": f"cbctt-{name}" + ("-ud2" if poids_ud2 else ""), "instance_hash": problem_hash(problem),
+            "meta": meta, "problem": problem, "planted": None, "expected_feasibility": "unknown"}
+
+
+def ecrire_solution(path, solution: dict) -> str:
+    """Solution au format officiel d'ITC-2007 : une ligne « cours salle jour période » par leçon placée (jour et période depuis 0)."""
+    raw = parse(path)
+    salles = sorted(raw["rooms"])
+    lignes = []
+    for item in solution["assignments"]:
+        if item["slot_id"] is None or item["room_id"] is None:
+            continue  # une leçon non placée n'a pas de ligne : le validateur la compte en violation
+        slot = item["slot_id"] - 1
+        lignes.append(f"{item['lesson_id'].rsplit('-', 1)[0]} {salles[item['room_id'] - 1]} {slot // raw['periods']} {slot % raw['periods']}")
+    return "\n".join(lignes) + "\n"
+
+
+def lire_solution(path, texte: str) -> dict:
+    """Solution officielle relue en affectations du banc ; les leçons d'un cours sont numérotées dans l'ordre des lignes.
+
+    Comme le validateur d'Udine, une ligne hors format (ex. « Cost: 64 » ajouté par un solveur) est écartée et rendue dans `ignorees`."""
+    raw = parse(path)
+    salle = {nom: i + 1 for i, nom in enumerate(sorted(raw["rooms"]))}
+    vues, affectations, ignorees = defaultdict(int), [], []
+    for ligne in texte.split("\n"):
+        champs = ligne.split()
+        if not champs:
+            continue
+        if len(champs) != 4 or champs[0] not in raw["courses"] or champs[1] not in salle or not (champs[2] + champs[3]).isdigit():
+            ignorees.append(ligne.strip())
+            continue
+        cours, nom, jour, periode = champs
+        vues[cours] += 1
+        affectations.append({"lesson_id": f"{cours}-{vues[cours]}", "slot_id": int(jour) * raw["periods"] + int(periode) + 1, "room_id": salle[nom]})
+    return {"assignments": affectations, "ignorees": ignorees}
 
 
 def itc_cost(path, solution: dict) -> dict:
