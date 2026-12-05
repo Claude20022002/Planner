@@ -52,6 +52,7 @@
 | QUA-10 | Aucun envoi implicite chez un tiers : (a) plus de destination par défaut vers DeepSeek (texte de l'IA), OpenAI (médias) ni `smtp.gmail.com` (courriel) une fois la clé ou le compte réglé ; (b) texte générique chez Expo par défaut, contenu détaillé sur choix de l’école. Le lecteur pdf.js relève de MOB-09 (EP-13, décision du 16 nov.) | — | libre | S | QUA-09 | **fait** (#241, fusionnée le 21 nov.) : destinations explicites, push générique par défaut, résumé des envois au démarrage ; avant le déploiement, le `.env` du serveur nomme ses destinations |
 | QUA-11 | Aucune adresse réelle dans `deploy/` : les adresses de l'installation écrites en dur dans `deploy/vps/appliquer-maj.sh` et `appliquer-quiz.sh` sont lues dans le `.env` du serveur ; `scripts/verifier-neutre.mjs` lit aussi `deploy/` (décision du 16 nov.) | — | libre | S | — | à faire |
 | QUA-12 | Aucun secret dans les journaux : sans compte de courriel réglé, `sendEmail` écrit aujourd'hui tout le courriel dans le journal du serveur (`backend/utils/sendEmail.js:84-88`), liens d'invitation et de réinitialisation compris ; en production, seuls le destinataire et le sujet sont écrits (décision du 16 nov.) | — | libre | S | — | à faire |
+| QUA-13 | Six profils de recette sur base neuve, du premier administrateur à l’usage de chaque rôle, avec rapport et captures | — | libre | L | PLA-03a, EXP-06 et construction des manques de l’étude par rôle | plan validé ([conception](../../conception/qualite/qua-13-recette-automatique.md)) |
 
 ## Critères de « terminé »
 
