@@ -6,12 +6,14 @@ import { Creneau, Evenement } from "../../models/index.js";
  * son rang mais prend les horaires du créneau « ramadan » de même jour, même grille et même
  * rang. La semaine type ne bouge pas ; seuls les horaires changent. Sans créneau ramadan
  * correspondant, les horaires normaux restent.
+ * EDT-02 : seule une période confirmée s'applique. Une période aux dates estimées (ADM-11) ne
+ * change aucun horaire ; l'aperçu (apercuHoraire.js) la confirme dans une transaction annulée.
  */
 
-/** Variantes applicables entre deux dates, ou null s'il n'y a pas de Ramadan sur la plage. */
+/** Variantes applicables entre deux dates, ou null s'il n'y a pas de Ramadan confirmé sur la plage. */
 const variantesEntre = async (debut, fin, transaction) => {
     const periodes = await Evenement.findAll({
-        where: { type_evenement: "ramadan", date_debut: { [Op.lte]: fin }, date_fin: { [Op.gte]: debut } },
+        where: { type_evenement: "ramadan", date_confirmee: true, date_debut: { [Op.lte]: fin }, date_fin: { [Op.gte]: debut } },
         attributes: ["date_debut", "date_fin"],
         transaction,
     });
