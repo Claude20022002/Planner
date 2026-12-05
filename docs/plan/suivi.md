@@ -6,6 +6,10 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 5 décembre 2026, 11 h (coordinateur de nuit, clôture)
+
+**CI de `main` à `685f02cf`** : entièrement verte, publications comprises. **Poussée sans PR** : `etude/mot-14-banc-solveur` à `25c8ed42`. Les documents vivants du noyau (`MODELE_MATHEMATIQUE.md`, `MATRICE_ECARTS.md`, `PARAMETER_CATALOG.md`) citent maintenant `solver/…/noyau/`. **Agents** : tous libres. **La PR de cette coordination (#344)** est fusionnée en dernier.
+
 ## État au 5 décembre 2026, 6 h 50 (coordinateur de nuit)
 
 **Fusionnées** : **#343** QUA-13 lot a (6 h 43) ; **#342** correctif de l'import des enseignants (6 h 47). CI verte avant chaque fusion ; CI de `main` à `685f02cf` en cours.

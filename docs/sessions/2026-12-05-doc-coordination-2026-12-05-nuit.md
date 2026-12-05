@@ -15,7 +15,7 @@
 4. **Q3 · Import** : une adresse qui appartient à un compte d'un autre rôle (administrateur compris) le fait passer enseignant. Proposition : refuser la ligne ; objection : une école peut vouloir un rôle cumulé.
 5. **Q4 · Enseignant à l'unité** (manque trouvé par la recette, aucune fonction) : créer une fonction ADM (fiche et compte dans un formulaire) ? Objection : ADM-03 et ADM-04 pourraient suffire.
 6. **Q5 à Q8** : l'ajout de 2 h 05 (serveur, chantiers), reçu par relais, n'a pas servi : confirmez-vous ? `gh pr update-branch` est refusé à ma session : ajouter une règle de permission ? Fermer #322 (contenue dans `main`) ? `personnes.spec.cjs` instable sur `main` : une fonction QUA ?
-7. **Agents** : Claude n° 1 finit la passe de documentation du noyau (branche du banc) ; Cursor et Codex libres ; le sous-agent de QUA-13 a fini.
+7. **Agents** : tous libres. Claude n° 1 a fini la passe de documentation du noyau ; je l'ai relue et poussée (`etude/mot-14-banc-solveur`, `25c8ed42`). Cursor et Codex sont libres ; le sous-agent de QUA-13 a fini.
 8. **Décisions prises en votre absence, à confirmer** : #327 fusionnée après vérification locale (sans `update-branch`) ; ADM-11 confiée à Cursor ; R14 contestée avant le plan ; QUA-13 lot a confié à un sous-agent ; correctif de l'import validé par moi (S). Détail : `decisions.md`, 5 déc.
 
 ## Fait
@@ -126,5 +126,16 @@ Reste à faire : CI de #342 et #343, puis fusion ; documentation de Claude n° 1
 Reste à faire : CI de `main` à `685f02cf` ; documentation de Claude n° 1 (relire, pousser) ; la PR de cette coordination, à ouvrir pour le chef.
 
 **Prompt de reprise (à jour)** : lis `PROMPT-REPRISE-2026-12-05-nuit.md` puis cette fiche ; tour d'état (`boites\envoyer.ps1 -Etat`, `sortie\` de codex, cursor et claude-1, `gh pr list`) ; puis le dernier « Reste à faire ». Bases locales : `planner_mysql_nuit` (3341) et `planner_mysql_qua13` (3351), jetables ; Claude n° 1 garde `planner_mysql_marge` (3331).
+
+## Suite (6 h 50 à 11 h)
+
+| Objet | Où |
+|---|---|
+| CI de `main` à `685f02cf` **entièrement verte**, publications comprises (exécution `47490748546`) | GitHub |
+| **Documentation du noyau** (Claude n° 1) relue et poussée : `c940c719` (`MODELE_MATHEMATIQUE.md`, `MATRICE_ECARTS.md`, `PARAMETER_CATALOG.md`, 38 lignes ajoutées et 38 retirées) et `25c8ed42` (fiche 19). Les 40 citations K sont remises sur `solver/…/noyau/`, et sept ont été vérifiées par moi dans le code. Deux constats corrigés : CX-22 (pas de « rendre la main ») et CX-17 (seuil `OSCILLE`) | `etude/mot-14-banc-solveur` (`98e38a53..25c8ed42`) |
+| Réponse à Claude n° 1 : ligne datée de `PARAMETER_CATALOG.md` laissée telle quelle ; aucune nouvelle tâche | `boites\claude-1\entree\2026-12-05-1100-doc-noyau-relue.md` |
+| PR de cette coordination : #344, fusionnée en dernier | GitHub |
+
+Reste à faire : rien pour la nuit. Le chef reprend avec le « Message au chef » en tête de cette fiche. Les agents sont libres. La base `planner_mysql_qua13` (3351) tourne encore : elle est jetable et peut être arrêtée.
 
 Reste à faire (4 h 15, pour mémoire) : CI de #340 puis fusion ; ADM-11, corrections de Cursor puis parcours rejoués, PR, fusion ; R14 (relecture du rapport de Claude n° 1, plan au chef) ; bascule du banc sur `solver/` après E2 (à confier : `etude/mot-14-banc-solveur` est la branche où écrit Claude n° 1) ; QUA-13 lot a (à proposer à Claude n° 1 après R14).
