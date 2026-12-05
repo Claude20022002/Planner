@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Alert, Box, Button, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Alert, Box, Button, Typography } from '@mui/material';
 import { affectationAPI } from '../../services/api';
 import { DepartureBoard } from '../../design-system/board';
 import { byStart, findSpotlight, toBoardSession } from '../../utils/session';
@@ -13,25 +13,26 @@ import { joursSuivants } from './periodes';
 /** Aujourd'hui et les 2 jours suivants, comme avant UIX-11. */
 const JOURS_SUIVANTS = 2;
 
-const charger = () => {
+const charger = (campus) => {
   const { debut, fin } = joursSuivants(JOURS_SUIVANTS);
   // Les plus proches d'abord : la page est plafonnée à 100 séances par le serveur, et sans cet ordre
   // un campus chargé perdait les séances du jour au profit de celles du surlendemain
   return affectationAPI
-    .getAll({ date_from: debut, date_to: fin, ordre: 'asc', limit: PLAFOND_SEANCES })
+    .getAll({
+      date_from: debut, date_to: fin, ordre: 'asc', limit: PLAFOND_SEANCES,
+      ...(campus && { id_campus: campus.id_campus }),
+    })
     .then((r) => (r?.data || []).map(toBoardSession).sort(byStart));
 };
 
 /**
- * Bloc A, le panneau des séances à venir (UIX-11) : inchangé dans sa forme, il est déjà ses lignes.
- * Il se charge seul (une panne de la liste des séances ne vide plus la page) et garde son filtre par
- * bâtiment. La lampe s'allume sur la prochaine séance qui démarre.
+ * Panneau des séances à venir. Le serveur filtre le campus avant pagination.
+ * La lampe s'allume sur la prochaine séance qui démarre.
  */
-export default function BlocSeances() {
+export default function BlocSeances({ campus }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { donnees, chargement, erreur, recharger } = useBloc(useCallback(charger, []));
-  const [batiment, setBatiment] = useState('all');
+  const { donnees, chargement, erreur, recharger } = useBloc(useCallback(() => charger(campus), [campus]));
   const [maintenant, setMaintenant] = useState(() => new Date());
 
   useEffect(() => {
@@ -39,30 +40,19 @@ export default function BlocSeances() {
     return () => clearInterval(id);
   }, []);
 
-  const seances = useMemo(() => donnees ?? [], [donnees]);
-  const batiments = useMemo(() => [...new Set(seances.map((s) => s.building).filter(Boolean))].sort(), [seances]);
   const aVenir = useMemo(
-    () => seances.filter((s) => (!s.end || s.end > maintenant) && (batiment === 'all' || s.building === batiment)),
-    [seances, maintenant, batiment]
+    () => (donnees ?? []).filter((seance) => !seance.end || seance.end > maintenant),
+    [donnees, maintenant]
   );
   const lampe = useMemo(() => findSpotlight(aVenir, maintenant), [aVenir, maintenant]);
   const titre = t('tableauDeBord.blocs.seances.titre');
 
   return (
     <Box component="section" aria-label={titre} data-bloc="seances" sx={{ minWidth: 0 }}>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5, mb: 1.5 }}>
-        <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', flexGrow: 1 }}>{t('tableauDeBord.blocs.seances.periode')}</Typography>
-        {batiments.length > 1 && (
-          <ToggleButtonGroup size="small" exclusive value={batiment} onChange={(_, v) => v && setBatiment(v)} aria-label={t('tableauDeBord.blocs.seances.filtrerBatiment')}>
-            <ToggleButton value="all">{t('tableauDeBord.blocs.seances.tousBatiments')}</ToggleButton>
-            {batiments.map((b) => (
-              <ToggleButton key={b} value={b}>
-                {b}
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        )}
-      </Box>
+      <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', mb: 1.5 }}>
+        {t('tableauDeBord.blocs.seances.periode')}
+        {' · '}{campus?.nom ?? t('tableauDeBord.filtres.tousCampus')}
+      </Typography>
       {erreur ? (
         <Alert severity="error" action={<Button color="inherit" size="small" onClick={recharger}>{t('common.retry')}</Button>}>
           {t('tableauDeBord.erreurBloc')}

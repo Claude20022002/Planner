@@ -22,6 +22,16 @@ C'est un besoin réel des lycées professionnels, des CFA et de la formation pro
 - **Branche `b/offres-stage`**, jamais fusionnée (dernier commit `2efd772` : « onglet Offres et partage d'une offre par son lien »). Il reste à décider de la reprendre ou de la fermer : c'est STA-01, ancienne COU-07.
 - **Absent** : conventions, tuteurs, présence en entreprise.
 
+## Actions par rôle
+
+Recopié du [parcours et applications](../parcours-et-applications.md), § 5, validé par le chef le 4 déc. Ce que le module apporte à l'administration est vendu ; les actions des rôles sont gratuites pour la personne. ★ : l'action existe aussi sans le module, sous sa forme simple (§ 4 du document).
+
+- **Vendu** : oui.
+- **Scolarité, administration** : offres, conventions, tuteurs, suivi.
+- **Enseignant** : suivre et noter ses stagiaires.
+- **Étudiant** : chercher une offre, déposer convention et rapport.
+- **Parent** : —
+
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |

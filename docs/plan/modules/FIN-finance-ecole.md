@@ -20,6 +20,16 @@ C'est ce qu'une école privée demande le plus après les notes. L'argent **de P
 - **Rien pour les frais** (plan FIN-01 **validé**, code après VEN-02 ; migrations à l'ouverture du chantier FIN).
 - Ce qui existe pour les heures (visa des séances, « Mon service ») est décrit dans [RHP](RHP-personnel-paie.md).
 
+## Actions par rôle
+
+Recopié du [parcours et applications](../parcours-et-applications.md), § 5, validé par le chef le 4 déc. Ce que le module apporte à l'administration est vendu ; les actions des rôles sont gratuites pour la personne. ★ : l'action existe aussi sans le module, sous sa forme simple (§ 4 du document).
+
+- **Vendu** : oui.
+- **Scolarité, administration** : frais, échéanciers, caisse, reçus, relances, export comptable.
+- **Enseignant** : —
+- **Étudiant** : voir son solde et ses reçus.
+- **Parent** : voir le solde et les reçus.
+
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
