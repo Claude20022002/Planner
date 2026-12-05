@@ -5,7 +5,7 @@
 | Module | [Planification (EDT)](../../plan/modules/EDT-emploi-du-temps.md), chantier ouvert le 5 décembre 2026 |
 | Branche | `feat/edt-03-explication-conflits` |
 | Rédigé par | Codex, le 5 décembre 2026 |
-| **Validé** | En attente |
+| **Validé** | **par le chef, le 5 déc. 2026 à 18 h 15** (outil de questions), avec les sept propositions du § 3 ; code après la fusion de #375 |
 
 **Aucune migration prévue.** Le rapport utilise le JSON de la session de génération. La fiche d'un conflit enregistré utilise son type et ses séances liées.
 
