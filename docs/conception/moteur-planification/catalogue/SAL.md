@@ -36,8 +36,9 @@
 
 | Identifiant | Nom | Description | Rôle | Type | Valeur par défaut | Niveau | Obligatoire | Force | Priorité | Poids | Modifiable par | Validité | État aujourd'hui | Source |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `SAL.CAPACITE.MARGE_PCT` | Marge en pourcentage par type de salle | Pourcentage de la capacité nominale. Un type absent vaut 0. | pilotage | structure | `{}` | global | non | — | 3 | — | non | permanent | parametre | ajout |
-| `SAL.CAPACITE.MARGE_PLACES` | Marge en places par type de salle | Plafond de places supplémentaires. Un type absent vaut 0 et une valeur nulle laisse agir le pourcentage seul. | pilotage | structure | `{}` | global | non | — | 3 | — | non | permanent | parametre | ajout |
+| `SAL.CAPACITE.MARGE_ACTIVE` | Marge de capacité activée | Tant qu'elle est absente ou fausse, les barèmes par type ne sont pas lus. | pilotage | booleen | `false` | global | non | — | 3 | — | etablissement | permanent | parametre | ajout |
+| `SAL.CAPACITE.MARGE_PCT` | Marge en pourcentage par type de salle | Pourcentage de la capacité nominale. Un type absent vaut 0. | pilotage | structure | `{}` | global | non | — | 3 | — | etablissement | permanent | parametre | ajout |
+| `SAL.CAPACITE.MARGE_PLACES` | Marge en places par type de salle | Plafond de places supplémentaires. Un type absent vaut 0 et une valeur nulle laisse agir le pourcentage seul. | pilotage | structure | `{}` | global | non | — | 3 | — | etablissement | permanent | parametre | ajout |
 
 ## Disponibilité
 

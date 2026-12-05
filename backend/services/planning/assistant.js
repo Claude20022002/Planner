@@ -172,9 +172,9 @@ export const proposerCreneauxReservation = async ({ type = "soutenance", partici
     const groupesOccupes = new Set((await Promise.all(idsGroupes.map((id) => groupesLies(id)))).flat());
     const effectif = idsUsers.length + groupes.reduce((t, g) => t + (g.effectif || 0), 0);
     const typesPreferes = type === "reunion" ? ["Salle de réunion", "Salle de cours"] : ["Salle de cours", "Salle de réunion", "Amphithéâtre"];
-    const salles = (await Salle.findAll({ where: { disponible: true, capacite: { [Op.gte]: Math.max(effectif, 1) }, ...(id_salle ? { id_salle } : { type_salle: typesPreferes }) } })).sort(
-        (a, b) => typesPreferes.indexOf(a.type_salle) - typesPreferes.indexOf(b.type_salle) || a.capacite - b.capacite
-    );
+    const salles = (await Salle.findAll({ where: { disponible: true, capacite: { [Op.gte]: Math.max(effectif, 1) }, ...(id_salle ? { id_salle } : { type_salle: typesPreferes }) } }))
+        .filter((s) => s.capacite_max == null || s.capacite_max >= effectif)
+        .sort((a, b) => typesPreferes.indexOf(a.type_salle) - typesPreferes.indexOf(b.type_salle) || a.capacite - b.capacite);
     const debuts = [...new Set((await Creneau.findAll({ where: { regime: "initiale", variante: "normale" } })).map((c) => `${c.jour_semaine}|${String(c.heure_debut).slice(0, 5)}`))];
 
     const refus = {};

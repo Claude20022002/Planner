@@ -120,16 +120,22 @@ test.each([
     }
 });
 
-test("création, modification et import ignorent les deux champs réservés", async () => {
+test("création, modification et import enregistrent les deux champs ; une colonne absente ne les efface pas", async () => {
     const saisie = { nom_salle: "Salle via API", type_salle: "Salle de cours", id_campus: ref.salle.id_campus, capacite: 30, marge_places: 7, capacite_max: 31 };
     const creation = await client.send("post", "/api/salles", saisie);
     expect(creation.status).toBe(201);
     const id = creation.body.salle.id_salle;
-    expect(await Salle.findByPk(id)).toMatchObject({ marge_places: null, capacite_max: null });
-    const modification = await client.send("put", `/api/salles/${id}`, saisie);
+    expect(await Salle.findByPk(id)).toMatchObject({ marge_places: 7, capacite_max: 31 });
+    const modification = await client.send("put", `/api/salles/${id}`, { ...saisie, marge_places: 0, capacite_max: 29 });
     expect(modification.status).toBe(200);
-    expect(await Salle.findByPk(id)).toMatchObject({ marge_places: null, capacite_max: null });
-    const resultat = await client.send("post", "/api/salles/import", { salles: [{ ...saisie, campus: "N" }] });
+    expect(await Salle.findByPk(id)).toMatchObject({ marge_places: 0, capacite_max: 29 });
+    const sansColonnes = { ...saisie };
+    delete sansColonnes.marge_places;
+    delete sansColonnes.capacite_max;
+    const resultat = await client.send("post", "/api/salles/import", { salles: [{ ...sansColonnes, campus: "N" }] });
     expect(resultat.status).toBe(200);
-    expect(await Salle.findByPk(id)).toMatchObject({ marge_places: null, capacite_max: null });
+    expect(await Salle.findByPk(id)).toMatchObject({ marge_places: 0, capacite_max: 29 });
+    const illegal = await client.send("post", "/api/salles/import", { salles: [{ ...saisie, campus: "N", capacite_max: 0 }] });
+    expect(illegal.status).toBe(400);
+    expect(await Salle.findByPk(id)).toMatchObject({ capacite_max: 29 });
 });
