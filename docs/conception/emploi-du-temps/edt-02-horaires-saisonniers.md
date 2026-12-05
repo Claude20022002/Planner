@@ -75,6 +75,7 @@ Ce qui gêne :
 | 12 | Durée de l'aperçu ? | mesurée sur le poste et écrite dans la PR (un mois de séances du jeu de démonstration, puis 5 000 séances) ; aucun seuil supposé avant la mesure | **mesurée** (5 déc., base de test, données construites : le jeu de démonstration n'a pas de séances) : ~1 000 séances et 104 conflits, aperçu 9 s ; ~5 000 séances et 560 conflits, aperçu 51 s, confirmation 7 s, réponse 1,4 Mo ; le temps vient des propositions (~80 ms par conflit). **Chef, 5 déc. : propositions à la demande**, conflit par conflit | — |
 | 13 | L'assistant (`proposerCreneauxSeance`) n'accepte pas de transaction et compare les créneaux candidats avec leurs heures normales, même pendant un Ramadan confirmé : dans l'aperçu, ses propositions ignoreraient la période (écart relevé au début du code) | une option `transaction` dans `assistant.js`, passée aux lectures et aux règles ; les candidats sont comparés avec leurs heures effectives (`creneauEffectif`) | **oui**, 5 déc. | — |
 | 14 | Un événement est « bloquant » par défaut dans le calendrier : une période de Ramadan créée ainsi interdirait toutes les séances de la période | une période saisonnière est toujours enregistrée non bloquante, quoi qu'on envoie ; la fenêtre masque la case pour ce type | **oui**, 5 déc. | — |
+| 15 | Appliquer une proposition avant la confirmation : la route de déplacement vérifierait la séance aux heures normales, alors que la proposition est calculée aux heures de la période | le traitement vient **après** la confirmation : avant, l'aperçu est en lecture seule ; ensuite, l'aperçu de la période confirmée offre « Appliquer », « À reprogrammer » et « Garder », par les routes existantes, inchangées. Une séance déplacée ensuite reçoit l'avis du déplacement | **oui**, 5 déc. | — |
 
 ## 4. Solution
 
@@ -91,13 +92,13 @@ Ce qui gêne :
 
 Seuls les conflits **créés** par la période sont listés : on compare au même balayage sans la période. L'écran montre la règle, les deux séances et la séance à déplacer. Un bouton « Proposer une place » demande à l'assistant une place le même jour, dans la période (`proposerCreneauxSeance`), pour ce conflit seul : même transaction annulée, environ 0,1 s (EP-4, réponse 12).
 
-**Traitement.** L'administration choisit, séance par séance :
+**Traitement**, une fois la période confirmée (réponse 15) : avant, l'aperçu est en lecture seule, car la route de déplacement vérifie une séance aux heures en vigueur. L'administration rouvre l'aperçu de la période confirmée et choisit, séance par séance :
 
 - la proposition, appliquée par la route de déplacement existante (règles, historique, ligne publiée, avis) ;
 - « à reprogrammer » (question 8) ;
 - garder la séance, par un forçage justifié et tracé (EP-14).
 
-Elle peut confirmer avec des conflits non traités. Ceux-ci restent alors visibles dans l'aperçu, que l'on peut rouvrir à tout moment.
+Les conflits non traités restent visibles dans l'aperçu, que l'on peut rouvrir à tout moment. Une séance déplacée reçoit l'avis du déplacement, en plus de l'avis de la confirmation.
 
 ```mermaid
 sequenceDiagram
@@ -118,11 +119,11 @@ sequenceDiagram
     A->>C: « Proposer une place » sur un conflit
     C->>E: GET /:id/apercu-horaire/proposition?id_affectation=…
     E->>V: transaction : période confirmée, assistant pour cette séance, rollback
-    A->>C: traite des conflits (proposition, à reprogrammer, forçage)
     A->>C: confirme
     C->>E: PATCH /:id/confirmer
     E->>V: même calcul, commit
     E->>N: une notification par enseignant et par étudiant touchés
+    A->>C: rouvre l'aperçu, traite les conflits (proposition, à reprogrammer, forçage)
 ```
 
 Dates changées d'une période confirmée : la période repasse « à confirmer », et le même chemin reprend. L'avis ne va qu'à ceux dont une séance change entre l'ancien et le nouvel état. Suppression d'une période confirmée : avis à ceux dont les séances reprennent leurs heures normales.
