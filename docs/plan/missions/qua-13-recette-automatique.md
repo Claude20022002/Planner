@@ -81,6 +81,32 @@ Règles : questions avant toute supposition ; tout est commité ; fiche de sessi
 git push ; docs/plan/suivi.md jamais. Le coordinateur relit : écris-lui par message direct quand le lot
 est commité (et à chaque blocage).
 ```
+## Prompt du lot b (session Claude neuve, à ouvrir par le chef ; Fable 5.2 sinon Opus 5.5)
+
+Dossier prêt : `..	ravaux-planner\qua-13-lot-b`, branche `test/qua-13-lot-b` à `origin/main` (`0d06663a`), non poussée. Prompt écrit par Claude n° 2 le 5 déc., relu par le coordinateur.
+
+```text
+Tu travailles sur Planner. Mission : QUA-13, lot b (recette automatique : profils responsable de filière,
+enseignant permanent et vacataire), module QUA, hors chantier sur la demande du chef. Lis AGENTS.md,
+docs/plan/README.md, la fiche docs/plan/missions/qua-13-recette-automatique.md, le plan VISÉ par le chef le
+30 nov. docs/conception/qualite/qua-13-recette-automatique.md (§ 4.1 à 4.5, 8, 9 ; lot b au § 9), la fiche
+du lot a docs/sessions/2026-12-05-test-qua-13-recette-automatique.md et l'étude
+(git show 3ab7d4ec:docs/recette/parcours-par-role.md). Dossier ..\travaux-planner\qua-13-lot-b, branche
+test/qua-13-lot-b (origin/main 0d06663a ; le lot a, #343, y est). Périmètre : frontend/tests/recette/
+(dossiers neufs filiere/, permanent/, vacataire/, ajouts au catalogue, aux données fictives et au lanceur
+sans casser le lot a), le fichier du module QUA, ta fiche de session ; pas de .github/workflows/recette.yml ;
+aucun code de l'application (un manque devient une étape « attendue » et une note au coordinateur) ;
+frontend/tests/parcours/ et premier-admin/ réutilisés sans modification. Base : MySQL 8.4 neuve dans un
+conteneur jetable, port 3372 (jamais 3321, 3326, 3351, 3361), vrai solveur construit depuis main, conteneur
+supprimé à la fin. Preuves : chaque profil joue seul après le lot a ; deux exécutions sur deux bases neuves,
+même verdict ; une version fautive (copie locale, par exemple l'appel qui ne s'enregistre pas) fait échouer
+l'étape et rend un code non nul ; rapport lisible hors ligne, captures expurgées ; rien du rapport dans le
+dépôt ; verifier-neutre ; fichiers sous 300 lignes. Questions avant toute supposition (le plan en laisse :
+serveur de courriel de test, question 3 du lot a) ; si Docker ou Playwright manque, ou si un profil demande
+un choix de produit, écris-le et arrête-toi. Tout commité ; fiche de session ; jamais de git push ;
+suivi.md et decisions.md jamais.
+```
+
 ## Suivi
 
 | Date | Relecture ou événement | Verdict |
@@ -89,3 +115,4 @@ est commité (et à chaque blocage).
 | 2026-11-30 | le chef lance le plan : Codex l'écrit (consigne `2026-11-30-1942-qua-13-plan.md`), à partir de l'étude des parcours par rôle (`etude/parcours-par-role`, `3ab7d4ec`, pas encore poussée) ; les manques à construire d'abord sont fusionnés, sauf BIB-06 (recette MinIO du chef) | plan en cours |
 | 2026-11-30 20 h 12 | plan (`b92a7253`) importé et relu ; **visé par le chef**, verdict à deux niveaux ; report du visa et deux corrections confiés à Codex (`2026-11-30-2012-qua-13-vise.md`) ; le lot a attend une consigne à part (MySQL, solveur, Playwright hors de son bac à sable) | plan visé |
 | 2026-11-30 22 h 55 | lot a confié à une session Claude à ouvrir par le chef (Codex ne lance ni MySQL, ni le solveur, ni Playwright) ; prompt ci-dessus | session à ouvrir |
+| 2026-12-05 16 h 05 | lot a fusionné (#343) ; **lot b** : Claude n° 2 ne le prend pas (point 13 d'AGENTS.md, sa session porte MOT-16a) ; ni Codex ni l'agent de Cursor ne lancent MySQL et Playwright ; **session neuve à ouvrir par le chef**, prompt ci-dessus | en attente du chef |
