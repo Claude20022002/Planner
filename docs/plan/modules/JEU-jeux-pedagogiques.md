@@ -8,6 +8,8 @@
 
 On joue sur son téléphone, ou tous ensemble au tableau.
 
+**Module vendu, utilisable seul** (réponse 16 du chef, 4 déc., [parcours et applications](../parcours-et-applications.md)) : l'accès aux jeux que Planner crée est payant ; les quiz, les sondages et le quiz en direct en classe restent gratuits dans l'espace enseignant ([QUI](QUI-quiz.md)). Aucun prix : la vente reste gelée.
+
 Module né le 27 nov. de la séparation des quiz et des jeux (QJE-17, [conception](../../conception/jeux/qje-17-separer-quiz-jeux.md)). **Son nom ne contient pas « quiz »** (décision du chef du 26 nov.). Les quiz sont dans [QUI](QUI-quiz.md), l'IA dans [IAG](IAG-ia.md). **Les fonctions QJE-xx gardent leur numéro** ; une fonction nouvelle prend le code `JEU-` (table de correspondance : [README](../README.md), § 1).
 
 **Hors module** :
@@ -32,6 +34,16 @@ Module né le 27 nov. de la séparation des quiz et des jeux (QJE-17, [conceptio
   - **unité des défis** (M-11, #283, fusionnée) : les consignes et les bilans comptent en crédits. Les montants ne changent pas.
 - **Vue par module** : `activiteRoutes` (`GET /api/activites`) regroupe encore les quiz en cours, les devoirs et les jeux par module. Seul l'écran mobile « Activités » la lit. QJE-17 la garde telle quelle jusqu'à l'étape 17g.
 - **Encore mêlé aux quiz** jusqu'aux étapes 17c à 17g de QJE-17 : la page web « Activités » (`/jeux`), l'écran mobile « Activités », la page « Quiz et jeux » du site et son onglet « Bibliothèque des jeux », le logo `activites`.
+
+## Actions par rôle
+
+Recopié du [parcours et applications](../parcours-et-applications.md), § 5, validé par le chef le 4 déc. Ce que le module apporte à l'administration est vendu ; les actions des rôles sont gratuites pour la personne. ★ : l'action existe aussi sans le module, sous sa forme simple (§ 4 du document).
+
+- **Vendu** : oui (question 16).
+- **Scolarité, administration** : allumer les jeux de Planner (terminal, simulations à défis, atelier) pour l'école.
+- **Enseignant** : lancer un jeu au tableau ; suivre la progression de sa classe.
+- **Étudiant** : jouer sur son téléphone, réussir des défis, voir sa progression.
+- **Parent** : —
 
 ## Fonctions
 
