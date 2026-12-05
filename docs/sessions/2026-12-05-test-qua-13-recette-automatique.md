@@ -5,7 +5,7 @@
 | Fait par | Claude (Opus 5.5), sous-agent du coordinateur de nuit |
 | Chantier | QUA (hors chantier) |
 | Dossier de travail | `..\travaux-planner\qua-13-recette-automatique` |
-| Dernier commit | `033b118f` (code), puis cette fiche |
+| Dernier commit | `936e0fcc` (code), puis cette fiche |
 
 ## Objectif de la session
 
@@ -21,6 +21,10 @@ Coder le **lot a** de QUA-13 : le profil « administration » de la recette auto
   - le dossier `frontend/tests/recette/` : lanceur, services, moteur, catalogue de 31 étapes, données fictives, collecte, rapport HTML et Markdown, 8 tests du moteur ;
   - le script `test:recette` dans `frontend/package.json`.
 - `033b118f` QUA-13 · lot a : préchauffage du site et cache Vite propre ; ligne du module.
+- `32f944f3` QUA-13 · lot a : fiche de session.
+- `ca00e1c9` fusion de `origin/main` : ADM-11 (#341), sans changement des `package.json`.
+- `47e299cc` QUA-13 · lot a : ADM-A11 jouée. L'étape choisit la France dans l'identité, fait ajouter ses fériés depuis le Calendrier, puis relit : 10 fériés ajoutés, dont 0 à confirmer ; Jour de l'An le 2027-01-01 ; aucun férié du pays dans la période ; semestre inchangé. Le férié manuel d'A10 est gardé.
+- `936e0fcc` QUA-13 · lot a : fériés du pays dans la période, gardés pour ADM-A28. Ils ne font plus échouer A11 ; A28 vérifie qu'aucune séance n'y tombe.
 
 Commande, depuis `frontend/` (les valeurs sont celles de l'environnement local de cette nuit) :
 
@@ -43,6 +47,13 @@ Les autres variables sont décrites en tête de `frontend/tests/recette/lancer.m
   - Résultat : rouge, code 1. ADM-A27 à ADM-A30 réussissent ; **ADM-A31 échoue** (motif régression : l'EDT publié n'affiche plus « Algorithmique »).
   - Totaux : 25 réussies, 1 en échec, 5 attendues, en 4 min 0 s, dont 42 s de préchauffage du site dans un dossier neuf.
 - **Contrôle après `033b118f`**, avec `npm run test:recette` : vert, code 0, en 3 min 46 s. 26 réussies, 5 attendues. Préchauffage de 42 s (premier remplissage du cache de Vite) ; 25 captures, 2,0 Mio.
+- **Après ADM-11, ADM-A11 jouée** : deux passages sur base neuve, tous deux verts, code 0, avec 27 réussies, 0 en échec, 4 attendues.
+  - Passage 1 (`ca00e1c9` et A11 non commitée) : 4 min 10 s.
+  - Passage 2 (`47e299cc`) : 3 min 41 s. Le rapport indique « Mêmes statuts, étape par étape ».
+  - `936e0fcc` : les fériés du pays qui tombent dans la période sont gardés pour ADM-A28. Passages de contrôle, tous deux verts (code 0, 27 réussies et 4 attendues) :
+    - semaine par défaut : 3 min 40 s ;
+    - `RECETTE_SEMAINE=2026-11-15` (période du 7 décembre au 2 janvier) : 3 min 34 s. A11 garde Noël et le Jour de l'An dans la période ; A28 place les séances le 7 et le 21 décembre.
+  - ADM-A28 reste identique : séances le 4 et le 18 janvier, aucune le 11.
 - **Preuve 4, rapport** : HTML et Markdown lisibles hors ligne (CSP, aucun lien externe, liens relatifs).
   - Captures masquées : mots de passe et `code` partout ; toutes les saisies et la liste des codes de secours sur les écrans du premier compte.
   - Aucun secret trouvé à la recherche. Le rapport ne figure pas dans `git status`.
@@ -64,6 +75,7 @@ Les autres variables sont décrites en tête de `frontend/tests/recette/lancer.m
 | 4 | Faut-il masquer toutes les saisies sur toutes les captures, ou seulement sur les écrans sensibles (choix actuel, plus lisible) ? | Proposition : garder le choix actuel ; les données sont fictives. | en attente |
 | 5 | L'image du solveur par défaut est `hestim-solver:parcours`, comme pour les parcours. | Proposition : la garder ; la CI construira la sienne. | en attente |
 | 6 | Sur une base neuve, la marque s'affiche en double (« PLANNER \| PLANNER »). | Proposition : défaut mineur, à rattacher à MOT ou UIX. | en attente |
+| 7 | Selon la semaine de référence (`RECETTE_SEMAINE`), un férié français peut entrer dans la période d'essai, par exemple Noël pour une période de décembre. Un férié tombé un lundi enlève alors un créneau. ADM-A11 garde les fériés de la période, et ADM-A28 vérifie qu'aucune séance n'y est placée. | Proposition : garder ce comportement. La semaine par défaut (mois suivant) n'y est exposée qu'en octobre, novembre, avril et mai. | en attente |
 
 ## État laissé
 
@@ -74,7 +86,7 @@ Les autres variables sont décrites en tête de `frontend/tests/recette/lancer.m
   - la faute de la preuve 3 est placée dans `edtMensuel.js` ;
   - le préchauffage du site est compté à l'infrastructure ;
   - la configuration Vite propre à la recette (`fs.allow`, cache) est imposée par les `node_modules` en jonction.
-- Constats sur l'application (étapes « attendues » ou notes) : ADM-A06 (PLA-05), A08 (ADM-04), A11 (ADM-11), A20 (questions 1 et 2), A23 (ADM-03). Le push et le courriel sont inactifs en test.
+- Constats sur l'application (étapes « attendues » ou notes) : ADM-A06 (PLA-05), A08 (ADM-04), A20 (questions 1 et 2), A23 (ADM-03). ADM-A11 est jouée depuis la fusion d'ADM-11. Le push et le courriel sont inactifs en test.
 
 ## Reste à faire, dans l'ordre
 
@@ -99,9 +111,9 @@ la conception docs/conception/qualite/qua-13-recette-automatique.md, la fiche de
 docs/plan/missions/qua-13-recette-automatique.md et cette fiche
 (docs/sessions/2026-12-05-test-qua-13-recette-automatique.md).
 Fait : lot a (profil administration, base neuve -> premier mois publié), npm run test:recette
-depuis frontend/, 26 réussies et 5 attendues, vert ; preuve de la version fautive (ADM-A31, code 1).
+depuis frontend/, 27 réussies et 4 attendues (A11 jouée après ADM-11), vert ; preuve de la version fautive (ADM-A31, code 1).
 Reste : lots b à d ; flux de CI recette.yml au visa du chef.
-Questions en attente : 1 à 6 de cette fiche (ADM-A20, erreur brute de l'import, mot de passe
+Questions en attente : 1 à 7 de cette fiche (ADM-A20, erreur brute de l'import, mot de passe
 provisoire au lieu de l'invitation, masques, image du solveur, marque en double).
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push ;
