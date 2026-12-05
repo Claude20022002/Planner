@@ -5,7 +5,7 @@
 | Module | [QUA](../../plan/modules/QUA-qualite-docs.md) · correctif hors chantier (accord du chef, 5 déc.) |
 | Branche | `fix/qua-14-parcours-minuit`, depuis `origin/main` (`b069d94a`) |
 | Rédigé par | agent de Cursor (Grok 4.7), le 2026-12-05 |
-| **Validé** | en attente du coordinateur (taille S, ni migration, ni sécurité, ni donnée de mineur) |
+| **Validé** | par le coordinateur le 2026-12-05 |
 
 Aucun code dans cette session. Le choix retenu est **(a)**. **(b)** n'est pas retenu : il suffit de viser, au moment du test, la séance dont la date est celle de l'école.
 
@@ -71,12 +71,12 @@ Playwright transmet l'environnement du processus au serveur (`webServerPlugin.js
 
 | N° | Question | Proposition | Réponse | Bloque |
 |---|---|---|---|---|
-| 1 | `appelApresCoup` vise la séance dont la date est **hier selon le serveur au moment du test** (D−1 avant minuit, D après). Il n'exige plus une seule ligne dans toute la liste. Après la saisie, **cette** ligne a disparu ; l'autre séance passée peut rester. | oui | | oui |
-| 2 | L'appel hors ligne a deux séances, datées dans le **fuseau de l'école** (pas `toISOString`) : le jour de la préparation et le lendemain. Le test ouvre celle dont la date est le jour du serveur à ce moment. | oui | | oui |
-| 3 | Les autres parcours du tableau ne changent pas. | oui | | non |
-| 4 | `entreRoles` continue de déplacer `seance.id`, même si minuit en a fait une date passée. | oui : le forçage le fait déjà passer | | non |
-| 5 | La preuve (section 8) ne lance que ces deux specs, avec une attente entre la création des données et les tests. La suite complète reste le passage ordinaire, en UTC. | oui | | oui |
-| 6 | Aucune date figée dans le serveur. | non, comme la fiche | | non |
+| 1 | `appelApresCoup` vise la séance dont la date est **hier selon le serveur au moment du test** (D−1 avant minuit, D après). Il n'exige plus une seule ligne dans toute la liste. Après la saisie, **cette** ligne a disparu ; l'autre séance passée peut rester. | oui | oui | oui |
+| 2 | L'appel hors ligne a deux séances, datées dans le **fuseau de l'école** (pas `toISOString`) : le jour de la préparation et le lendemain. Le test ouvre celle dont la date est le jour du serveur à ce moment. | oui | oui | oui |
+| 3 | Les autres parcours du tableau ne changent pas. | oui | oui | non |
+| 4 | `entreRoles` continue de déplacer `seance.id`, même si minuit en a fait une date passée. | oui : le forçage le fait déjà passer | oui | non |
+| 5 | La preuve (section 8) ne lance que ces deux specs, avec une attente entre la création des données et les tests. La suite complète reste le passage ordinaire, en UTC. | oui | oui | oui |
+| 6 | Aucune date figée dans le serveur. | non, comme la fiche | oui : pas de date figée | non |
 
 ## 4. Solution
 
