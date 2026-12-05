@@ -21,19 +21,20 @@ Relancer le script Remotion avec `--images-seules` pour refaire les images d’a
 
 ## Écrans du supérieur (VIT-29b)
 
-Le script `prendre-superieur.mjs` lance le frontend (Vite, port 5196) et répond aux appels `/api` avec des données fictives. Il écrit quatre écrans, en français, en anglais et en arabe, chacun en 1440 px et en 720 px :
+Le script `prendre-superieur.mjs` lance le frontend (Vite, port 5196) et répond aux appels `/api` avec des données fictives. Il écrit quatre écrans, en français et en anglais, chacun en 1440 px et en 720 px. L'arabe s'ajoute avec l'option `--arabe`.
 
 `vitrine/public/captures/<écran>/<langue>-<largeur>.webp`
 
 Les écrans sont la semaine d'un groupe (CM, TD, TP), une séance non placée avec sa raison, une demande de report approuvée, et l'appel d'une séance. Le script s'arrête si un de ces fichiers manque, ou si le texte visible contient une adresse de messagerie publique, une adresse IP, ou le nom HESTIM.
 
-L'application n'a pas de catalogue arabe. Pour les fichiers `ar-*.webp`, le script ajoute des libellés arabes dans le navigateur, après le chargement, et pose `dir="rtl"`. Ces libellés sont dans `textes-arabe.mjs`. Ils ne sont pas ceux du frontend.
+L'arabe est désactivé par défaut. Ces captures ajoutaient des libellés après le chargement, alors que l'application n'a pas de catalogue arabe. Les jours restaient en anglais et les dates en français. Les publier montrerait une traduction qui n'existe pas. Le site public construit le français et l'anglais. Le script garde l'arabe dans `textes-arabe.mjs` et pose `dir="rtl"` seulement avec `--arabe`, quand l'application aura un catalogue arabe.
 
 Depuis la racine du dépôt, avec les dépendances de `frontend/` et Chromium (ou Chrome) :
 
 ```powershell
 node --test vitrine/scripts/captures/ecrans-attendus.test.mjs
 node vitrine/scripts/captures/prendre-superieur.mjs
+node vitrine/scripts/captures/prendre-superieur.mjs --arabe
 ```
 
 Le test unitaire vérifie que la liste des fichiers attendus refuse un écran manquant. ffmpeg avec libwebp, ou Python avec Pillow, encode les WebP.

@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { creerDemo, HORLOGE } from './donnees-superieur.mjs';
-import { ECRANS, LANGUES, exigerEcrans, nomFichier } from './ecrans-attendus.mjs';
+import { ECRANS, LANGUES, LANGUES_PUBLIEES, exigerEcrans, nomFichier } from './ecrans-attendus.mjs';
 import { ecrireDeuxWebp } from './ecrire-webp.mjs';
 import { textesArabe } from './textes-arabe.mjs';
 
@@ -17,6 +17,8 @@ const port = process.env.PORT_CAPTURES || '5196';
 const origine = `http://127.0.0.1:${port}`;
 const require = createRequire(resolve(frontend, 'package.json'));
 const { chromium } = require('playwright');
+
+const langues = process.argv.includes('--arabe') ? LANGUES : LANGUES_PUBLIEES;
 
 const PARCOURS = [
   { ecran: 'semaine-groupe', adresse: '/gestion/emplois-du-temps', preuve: 'semaine' },
@@ -126,7 +128,7 @@ try {
   } catch {
     navigateur = await chromium.launch({ channel: 'chrome' });
   }
-  for (const langue of LANGUES) {
+  for (const langue of langues) {
     const demo = creerDemo(langue);
     for (const parcours of PARCOURS) {
       const page = await ouvrirPage(navigateur, langue);
@@ -143,7 +145,7 @@ try {
   }
   const presents = new Set();
   for (const ecran of ECRANS) {
-    for (const langue of LANGUES) {
+    for (const langue of langues) {
       for (const taille of [1440, 720]) {
         const relatif = `${ecran}/${nomFichier(langue, taille)}`;
         const fichier = resolve(destination, relatif);
@@ -154,7 +156,7 @@ try {
       }
     }
   }
-  exigerEcrans(presents);
+  exigerEcrans(presents, langues);
 } finally {
   await navigateur?.close();
   vite.kill();
