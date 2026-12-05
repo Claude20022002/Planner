@@ -5,7 +5,7 @@
 | Demande | consigne du chef du 5 décembre 2026. Analyser les pages des concurrents et dire comment la rubrique « Solveur » peut faire mieux. |
 | Rédigé par | agent de Cursor, le 5 décembre 2026 |
 | Pour qui | le plan de VIT-28, qui n'est pas ouvert. Aucun code, aucune page du site. |
-| Méthode | les pages publiques n'ont pas pu être ouvertes dans cette session. Chaque fait vient d'un document du dépôt, cité. Une case absente de ces documents est écrite « non lu ». Aucun prix, aucun chiffre et aucune fonction ne sont complétés de mémoire. |
+| Méthode | les pages publiques n'ont pas pu être ouvertes le 5 décembre 2026, ni à 16 h 35, ni à 16 h 51. La lecture des pages et la commande curl ont été refusées. Chaque fait vient d'un document du dépôt, cité. Une case absente de ces documents est écrite « non lu ». Aucun prix, aucun chiffre et aucune fonction ne sont complétés de mémoire. |
 | Plan lu | [mot-15-solveur-vendu.md](../conception/moteur-planification/mot-15-solveur-vendu.md), validé le 5 décembre. [mot-16-benchmark-public.md](../conception/moteur-planification/mot-16-benchmark-public.md) lu sur `origin/etude/mot-16-benchmark-public`, pas dans ce dossier. |
 
 Les deux solveurs scolaires ajoutés sont aSc Timetables et QB365 (TimeTableSoftware.in). Ils sont déjà dans les études 01 et 16. Aucune recherche sur le web n'a été faite pour en trouver d'autres.
