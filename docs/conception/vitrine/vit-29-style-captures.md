@@ -5,7 +5,7 @@
 | Module | [VIT](../../plan/modules/VIT-site-vitrine.md) · le chantier qui le portera reste à fixer (question 8) |
 | Branche | `feat/vit-29-style-captures` (à créer depuis `main` quand la fonction sera attribuée) |
 | Rédigé par | Claude Code (Opus 5.5), coordinateur, le 5 décembre 2026 |
-| **Validé** | en attente : le principe est demandé par le chef ; les réponses aux questions du § 3 forment le visa |
+| **Validé** | par Claude20022002 le 2026-12-05 (outil de questions) : réponses au § 3 bis ; questions 3, 5, 6 et 7 selon les propositions (« selon tes recommandations ») |
 
 ## 1. Objet et critère de « terminé »
 
@@ -43,6 +43,20 @@ Demande du chef, 5 décembre 2026, après les captures du site de nOS (P-94) : �
 | 6 | Les deux colonnes partout ? | sur les sections de contenu de l'accueil, des pages d'applications et de VIT-28 ; pas sur les en-têtes, le catalogue ni les formulaires | | non |
 | 7 | Les captures pèsent lourd : comment rester sous 200 Ko ? | WebP à deux tailles (`srcset`), chargement différé sous la ligne de flottaison, une seule capture au-dessus de la ligne ; mesure de chaque page en CI avant et après | | non |
 | 8 | Quand, et dans quel chantier ? | après les PR VIT en cours, dans le même chantier que VIT-28 ; attribuée par le coordinateur à un agent (Codex ou l'agent de Cursor) avec une fiche de mission | | oui |
+
+## 3 bis. Réponses du chef (5 décembre 2026) et découpage
+
+1. **Illustrations** : les captures remplacent les illustrations dessinées. Les **personnages 3D de VIT-26 sont ratés** : ils sont **archivés** (copie sur le disque externe G:, `G:\usenos\archives-planner\`) et **retirés du site** ; ils seront refaits plus tard. À leur place, **sur quelques pages seulement**, des illustrations **dessinées pour nous en SVG**, dans un style proche de celles de Microsoft Teams (aplats, formes arrondies, personnages simples), aux couleurs de la charte, **sans copier aucune image de Microsoft**. Les illustrations des modules (VIT-09c) restent sur les tuiles du catalogue ; la vidéo VIT-08 reste.
+2. **Captures** : un script sur les données de démonstration fictives, en trois langues, refait à chaque version.
+3. **Phrases** : selon la proposition, mais en **phrases claires et entières**, jamais des titres de deux mots. **Le supérieur d'abord** : l'accueil parle d'abord aux établissements du supérieur. Phrase de l'accueil proposée : « Planner calcule l'emploi du temps de votre établissement. Pour chaque séance qu'il ne peut pas placer, il dit pourquoi. » (texte final relu par le chef avec la PR).
+4. **Qui** : la conception du site va à **Codex** et à **l'agent de Cursor** ; tout texte écrit passe par le skill **unslop** (`~/.agents/skills/unslop`), pour éviter le style générique.
+
+**Découpage en deux lots, un propriétaire par fichier** :
+
+| Lot | Agent | Contenu | Fichiers à lui seul |
+|---|---|---|---|
+| VIT-29a | Codex | étape 1 : `CadreOrdinateur`, `PhraseDefilement`, `SectionDeuxColonnes`, `Faq` (remplace `FaqRole` et la FAQ de `faq.astro`) ; étape 2 : illustrations SVG dessinées pour nous | `vitrine/src/components/socle/` (fichiers neufs), `vitrine/src/components/fonctions/FaqRole.astro`, `PageRole.astro`, `vitrine/src/pages/[lang]/faq.astro`, `vitrine/src/components/illustrations/` (neuf), leurs textes dans un JSON à part |
+| VIT-29b | agent de Cursor | étape 1 : script de captures sur les données fictives ; étape 2, **après l'étape 1 de 29a** : accueil (supérieur d'abord, phrase, captures dans le cadre), retrait des personnages et des `Illustration*.astro`, placement des illustrations de 29a | `vitrine/scripts/captures/` (neuf), `vitrine/public/captures/`, `vitrine/public/personnages/`, `vitrine/src/components/accueil/`, `comparer/`, `personnages/`, `vitrine/src/pages/[lang]/applications/emploi-du-temps.astro`, les textes de l'accueil |
 
 ## 4. Solution
 
