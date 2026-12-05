@@ -5,7 +5,7 @@
 | Fait par | Whissy (`WhissyMt`), avec Claude Code (Claude Opus 5.5) |
 | Chantier | MOB (hors chantier : accord du chef du 5 déc., issue #365) |
 | Dossier de travail | dépôt principal, branche `feat/mob-11-ecrans` (partie de `main` à `0d06663a`) |
-| Dernier commit | `77f6eadc` (code), puis cette fiche |
+| Dernier commit | `3899ccfa` (relecture du coordinateur), puis cette fiche |
 
 ## Objectif de la session
 
