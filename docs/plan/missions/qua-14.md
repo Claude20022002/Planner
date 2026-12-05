@@ -10,7 +10,7 @@
 | Fonction | QUA-14 : les parcours de démonstration ne doivent plus échouer quand minuit (fuseau du serveur) passe entre la création des données et les tests · taille S |
 | Branche | `fix/qua-14-parcours-minuit`, depuis `origin/main` |
 | Dossier de travail | `..\travaux-planner\qua-14-parcours-minuit` |
-| Plan de conception | plan court à écrire (`docs/conception/qualite/qua-14-parcours-minuit.md`) · à valider par le coordinateur (S, ni migration ni sécurité) |
+| Plan de conception | [`docs/conception/qualite/qua-14-parcours-minuit.md`](../../conception/qualite/qua-14-parcours-minuit.md) (`884f3f9d`) · **validé par le coordinateur le 2026-12-05** |
 
 ## Le défaut (constaté le 5 déc., 0 h 34)
 
@@ -73,3 +73,4 @@ Quand tu as fini, dis-le : le coordinateur relit ta branche avant la PR.
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-05 | Mission écrite | — |
+| 2026-12-05 1 h 10 | Plan relu (faits vérifiés : `serveur.mjs:64`, `horsLigne.js:67-68`, `shared/dates.js`) ; visé avec trois précisions (créneau du bon jour, `import()` dynamique, preuve rouge puis verte) ; code lancé | visé |
