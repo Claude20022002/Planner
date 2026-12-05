@@ -172,9 +172,9 @@ Les adaptateurs CP-SAT et MILP refusent les contraintes déclarées (`d_plage`, 
 | 7 jours | `jour` de 1 à 6 | non pris en charge si le 7ᵉ jour sert |
 | Semaines (`weeks`) | `calendrier`, `lecons[].semaines` (v1.3) | exact |
 | Une classe = plusieurs rencontres à la même heure, dans la même salle | aucun lien « même début, jours différents » | **non pris en charge** |
-| Temps et salles permis par classe, avec pénalité | `d_plage`… mais refusé avec `calendrier` | **non pris en charge** |
-| Salle indisponible (avec semaines) | `d_plage` sur la salle, refusé avec `calendrier` | non pris en charge |
-| Trajets entre salles | trajets par campus seulement | approché |
+| Temps et salles permis par classe, avec pénalité | temps : régime par durée et enseignant fictif propre à la classe, `INDISPONIBLE` hors de ses options (`h08`, `h10`, compatible avec le calendrier) ; salles : un jeton d'équipement par ensemble de salles ; pénalités ignorées et notées (E4-2, E4-3, plan court de l'étape 4) | domaine exact ; pénalités ignorées |
+| Salle indisponible (avec semaines) | leçon fictive épinglée par bloc et par jour, salle et semaines du bloc, pour les seuls blocs qui touchent une option d'une classe de la salle (E4-4, E4-13) | exact |
+| Trajets entre salles | un campus par salle, `trajets` par paire (E4-8) | exact si l'inégalité triangulaire tient ; sinon, avec un `SameAttendees` obligatoire, **non pris en charge** |
 | Répartition des étudiants dans les classes | absente : Planner raisonne par groupe | **non pris en charge** |
 | Distributions : SameAttendees, NotOverlap | ressource commune fictive | exact |
 | DifferentDays, SameDays, Precedence, MaxDays… et les 19 types | quelques-uns approchés, la plupart sans équivalent | presque tout ignoré |
@@ -244,7 +244,8 @@ Aucun en MOT-16a tant que le plan n'est pas validé. Ensuite, sur la branche de 
 | `bench/public/couverture.py` | créé | format commun du rapport de couverture | 120 |
 | `bench/public/cbctt.py` | modifié | poids alignés, écriture de la solution officielle | 150 |
 | `bench/public/xhstt.py`, `xhstt_retour.py` | créés | lecture, conversion, retour au format XHSTT | 250 chacun |
-| `bench/public/itc2019.py`, `itc2019_retour.py` | créés | lecture, rapport de couverture ; conversion des seules instances couvertes | 250 chacun |
+| `bench/public/itc2019_lecture.py`, `itc2019.py` | créés (étape 4a) | lecture du XML ; table de règles et rapport de couverture (plan court `mot-16a-couverture-itc2019.md`) | 150 et 200 |
+| `bench/public/itc2019_conversion.py`, `itc2019_retour.py` | créés (étape 4b, si une instance est mesurable, E4-10) | conversion des seules instances couvertes, retour au format officiel | par un ajout au plan court |
 | `bench/public/validateurs.py` | créé | appel des validateurs officiels (programme local ou service), lecture de leur verdict | 200 |
 | `bench/public/tests/` | créés | aller-retour, couverture, confrontation au validateur | — |
 | `bench/runner/public.py` | créé | campagne `public`, estimation de durée | 200 |
