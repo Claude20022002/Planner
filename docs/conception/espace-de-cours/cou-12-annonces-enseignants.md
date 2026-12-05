@@ -5,7 +5,7 @@
 | Module | [COU](../../plan/modules/COU-espace-de-cours.md) · hors chantier (exception du chef, 30 nov. : conception seule) |
 | Branche | `feat/cou-12-annonces-enseignants` |
 | Rédigé par | agent de Cursor, le 2026-11-30 |
-| **Validé** | en attente |
+| **Validé** | **par le chef, le 5 déc. 2026 à 18 h 05** (outil de questions, sur le résumé du coordinateur), avec toutes les propositions du § 3 |
 | Mission | [decisions-rouvertes](../../plan/missions/decisions-rouvertes.md) |
 | Source mesurée | `origin/main` `59a688d7` ; décision 20 oct. (masquage) ; rouverte 28 nov. |
 
