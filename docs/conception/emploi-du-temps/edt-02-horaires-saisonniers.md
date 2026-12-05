@@ -6,7 +6,7 @@
 | Branche | `feat/edt-02-horaires-saisonniers` |
 | Rédigé par | Claude Code (Opus 5.5), Claude n° 2, le 2026-12-05 |
 | Mission | [edt-02](../../plan/missions/edt-02.md) (sur `origin/doc/etude-planificateurs`) |
-| **Validé** | en attente : validation par le chef (choix de produit ; 02b aura une migration) |
+| **Validé** | **oui, par le chef, le 2026-12-05** (EDT-02a ; 02b aura son plan court et sa migration) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -26,7 +26,7 @@ Précisé (réponses du chef, 5 déc., § 3) :
 Découpage retenu (réponse 1) :
 
 - **EDT-02a**, sans migration : tout ce qui précède, pour la variante « ramadan ». Le critère se prouve ici.
-- **EDT-02b** : les variantes « hiver » et « été », sur le même mécanisme. Il demande une migration (0103, à réserver) et aura un plan court à part.
+- **EDT-02b** : les variantes « hiver » et « été », sur le même mécanisme. Il demande une migration (numéro à réserver auprès du coordinateur ; 0103 est prise par STA-03) et aura un plan court à part.
 
 Vérification : tests d'intégration par règle (§ 8) et parcours `horaires-saisonniers.spec.cjs`. Le parcours compare, en base, les séances hors de la période avant et après la confirmation (date, créneau, salle, enseignant, statut).
 
@@ -61,7 +61,7 @@ Ce qui gêne :
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Découpage ? | 02a sans migration (ramadan : aperçu, conflits, avis, parcours), puis 02b (hiver, été, migration 0103) | **oui**, 5 déc. | — |
+| 1 | Découpage ? | 02a sans migration (ramadan : aperçu, conflits, avis, parcours), puis 02b (hiver, été, une migration) | **oui**, 5 déc. | — |
 | 2 | Une séance de la période ne trouve plus de place ? | l'assistant propose une place le même jour, dans la période ; l'administration valide séance par séance, ou la met « à reprogrammer » ; rien ne bouge seul (décision du 21 oct.) | **oui**, 5 déc. | — |
 | 3 | Qui déclare, quel préavis ? | l'administration, dans le calendrier : elle voit l'aperçu, puis confirme ; avis à la confirmation, un par personne ; pas de délai imposé, un avertissement si la période commence dans moins de 14 jours | **oui**, 5 déc. | — |
 | 4 | Dates estimées d'ADM-11 ? | une période à confirmer ne change aucun horaire, seul l'aperçu la montre ; elle s'applique à la confirmation, publiés compris, avec l'avis | **oui**, 5 déc. | — |
@@ -152,7 +152,7 @@ Rien dans `solver/`, ni dans `affectationRules.js` ou `emploiDuTempsController.j
 
 - **EDT-02a : aucune migration.** Tables lues : `Evenement`, `Creneau`, `Affectation`, `Appartenir` et les occupations ; tables écrites : `Evenement.date_confirmee`, `Notification`, et `Affectation` par la route de déplacement existante. Toutes appartiennent à EDT, sauf `Notification` (service commun, utilisé comme les reports).
 - **Base qui a déjà des données** : une période de ramadan confirmée (créée à la main, `date_confirmee` vaut vrai par défaut) continue de s'appliquer. Une période créée par ADM-11 et pas encore confirmée cesse de s'appliquer jusqu'à sa confirmation : c'est la réponse 4. Le calendrier la montre déjà « à confirmer ». Le prochain Ramadan estimé commence en février 2027 : aucune séance passée n'est touchée.
-- **EDT-02b** : migration 0103 à réserver auprès du coordinateur. Elle ajoute « hiver » et « été » à `Creneau.variante`, et un moyen de dater ces variantes (type d'événement ou colonne : au plan court). Elle étend sans contracter.
+- **EDT-02b** : migration à réserver auprès du coordinateur (0103 est prise par STA-03). Elle ajoute « hiver » et « été » à `Creneau.variante`, et un moyen de dater ces variantes (type d'événement ou colonne : au plan court). Elle étend sans contracter.
 
 ## 7. Sécurité, isolation et exigences produit
 
@@ -223,8 +223,8 @@ Unitaires (`conflitsHoraire.test.js`) : chevauchement par enseignant, groupe et 
 1. Ce plan, commité seul ; validation du chef. Question 8 au coordinateur.
 2. Serveur : la porte de `ramadan.js`, `periodesSaisonnieres`, `conflitsHoraire`, `apercuHoraire`, les routes ; tests 1 à 6 et 9 à 12 ; mesure de la durée de l'aperçu (question 12).
 3. Traitement des conflits (proposition, « à reprogrammer », forçage) et `avisHoraire` ; tests 7 et 8.
-4. Site : fenêtre d'aperçu, calendrier, textes ; parcours ; poids mesuré. Fichier du module, fiche de session, PR (le chef).
-5. EDT-02b : plan court (variantes hiver et été, migration 0103), puis le code.
+4. Site : fenêtre d'aperçu, calendrier, textes ; parcours ; poids mesuré. Les écrans suivent `docs/plan/regles-interface.md` (décision du chef du 5 déc.) : grille du § 9 remplie dans la PR. Fichier du module, fiche de session, PR (le chef).
+5. EDT-02b : plan court (variantes hiver et été, migration à réserver), puis le code.
 
 ## 10. Risques et retour arrière
 
