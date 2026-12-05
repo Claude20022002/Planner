@@ -1,14 +1,4 @@
 {
   "role": "Failles hautes ou critiques acceptées, une par avis, lues par scripts/audit.mjs. Chacune dit sa raison et expire au plus 30 jours après sa dernière revue. Plan : docs/conception/exploitation/fix-audit-dependances.md.",
-  "exceptions": [
-    {
-      "dossier": "backend",
-      "avis": "GHSA-fc5q-39xc-vjpf",
-      "paquet": "picomatch",
-      "chemin": "umzug 3.8.3 > tinyglobby 0.2.17 > picomatch 4.0.7 (et fdir)",
-      "raison": "Revue du 5 décembre 2026. Aucune version de picomatch après 4.0.7, publiée le 24 août 2026. umzug reste en 3.8.3, tinyglobby en 0.2.17 avec picomatch ^4.0.4, et astro 7.4.14 dépend encore de picomatch ^4.0.7. npm audit --omit=dev compte 0 faille dans backend et dans vitrine. L'avis GHSA-fc5q-39xc-vjpf n'apparaît plus, même en comptant les outils de développement (backend : 19 moyennes, 0 haute). Retirer cette ligne laisse l'audit vert. Le motif des migrations reste la constante de migrations/migrator.js, vérifiée par tests/architecture/motifMigrations.test.js.",
-      "revue": "2026-12-05",
-      "expire": "2027-01-04"
-    }
-  ]
+  "exceptions": []
 }
