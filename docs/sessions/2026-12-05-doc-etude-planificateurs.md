@@ -32,7 +32,7 @@ Analyser usenos.org, Prime Timetable, OptaPlanner et QB365 à la demande du chef
 - Solveur sur `main` : Timefold 1.35.0 ; `ScoreAnalysis` utilisé dans `rest/AnalyseDesRegles.java`, `@ConstraintWeight` dans trois fichiers, paquets `score.buildin` dans 9 fichiers de code et 4 de tests ; noyau présent dans `solver/…/noyau/` (34 fichiers).
 - Script des issues : analyse syntaxique PowerShell sans erreur ; jamais exécuté.
 - Archives : aucun fichier source absent de la copie ; les seuls fichiers en plus venaient de deux jonctions internes (`node_modules`, `dist`), retirées de la copie.
-- Non lancé : construction du site, tests, `verifier-neutre.mjs` (documentation seule sur cette branche, hors `LICENSE`).
+- `node scripts/verifier-neutre.mjs` : passe (aucun nom d'école en dur, 7 exceptions justifiées). Non lancés : construction du site et tests (documentation seule sur cette branche, hors `LICENSE`).
 
 ## Questions
 
