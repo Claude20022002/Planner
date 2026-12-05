@@ -47,12 +47,24 @@ Puis, une PR à la fois, CI verte avant chaque fusion : #329, #333, #334 ; `gh p
 
 Claude n° 2 sur R14. Codex et Cursor au repos.
 
+## Suite (0 h 45 à 1 h) : le chef valide les propositions et demande la distribution
+
+| Qui | Tâche | Où |
+|---|---|---|
+| Claude n° 2 | R14, construction avec paquets durs (recherche sans code) | `etude/mot-14-recherche` |
+| agent de Cursor | QUA-14, plan court seulement (parcours indépendants de minuit) ; lancé à 0 h 47 | `fix/qua-14-parcours-minuit`, mission `docs/plan/missions/qua-14.md` |
+| Codex | CX-25 = E2 (le noyau entre dans `solver/…/noyau/`, empreintes identiques) ; lancé à 0 h 51 | `feat/mot-14-noyau-produit`, `bench/tasks/TASK-CX-25-noyau-dans-solver.md` (`46dd336b`) |
+
+Branche de coordination `doc/coordination-2026-12-05` (depuis celle de #329) : `4ff95a75` (réponses 16 à 24 de T5, RES-01, RES-02, SUI-01, IAG-01, VEN-01, QUA-14), `530086f5` (E2 lancée avant la fusion de #333 : n'écrit que `solver/…/noyau/` ; PR fusionnée après la marge).
+
+Reprise : relire le plan de QUA-14 (boîte de Cursor), recetter CX-25 (bundle `refs/codex/cx-25`, empreintes rejouées par moi), relire R14.
+
 ## Prompt de reprise (remplace les précédents)
 
 > Lis `docs/sessions/PROMPT-REPRISE-2026-12-04.md` (garde-fous), puis `docs/sessions/2026-12-05-etude-mot-14-banc-solveur-15.md` dans `..\travaux-planner\mot-14-banc-solveur`. Tu es le coordinateur de Planner et l'agent principal de MOT-14 (skills `coordination`, `relecture-branche`, `fin-de-session`). `gh` : `%LOCALAPPDATA%\Microsoft\WinGet\Packages\GitHub.cli_*\bin\gh.exe`, `--repo Claude20022002/Planner`. Commence par `boites\envoyer.ps1 -Etat`, les `sortie\` de Codex, de Cursor et de `claude-2`, et `gh pr list`. Puis :
 > 1. **CI et fusions** : vérifier les relances et l'ordre de la fiche 15 ; après la fusion de #334, `update-branch` de #337 et sa CI.
 > 2. **R14** (Claude n° 2) : relire `docs/recherche/R14-construction-paquets.md` sur `etude/mot-14-recherche` (code relu ligne à ligne, contre-exemple, épreuves) et porter le plan et Q52 et suivantes au chef.
-> 3. **Parcours de l'appel dépendants de l'heure** : proposer au chef un correctif court (fiche 15, point 2).
+> 3. **QUA-14** (Cursor) : valider son plan court ; **CX-25** (Codex, E2) : recette (empreintes, banc, `solver/`).
 > 4. **Questions en attente du chef** : T5 (réponses 16 à 24) ; visa de VIT-27 ; Q41 à Q51 ; exception `picomatch` ; autres alertes d'audit.
 >
 > Aucune ligne de code du modèle adaptatif sans plan validé. Jamais de `git push` ni de fusion sur `main`. Fiche de session après chaque étape (45 minutes au plus).
