@@ -6,7 +6,7 @@
 | Branche | `feat/mot-16a-jeux-publics` |
 | Plan parent | `mot-16-benchmark-public.md` (branche `etude/mot-16-benchmark-public`), **visé par le chef** le 5 déc. ; ce texte en précise le § 4.2.2 et le corrige sur deux points (§ 6) |
 | Rédigé par | Claude Code (Opus 5.5), Claude n° 2, le 2026-12-05 |
-| **Validé** | en attente (coordinateur : fonction M, sans migration, sans enjeu de sécurité ; le chef pour E3-3 s'il le veut) |
+| **Validé** | coordinateur, 5 déc. 2026, 17 h 35 (fonction M, banc seul, sans migration ni enjeu de sécurité ; E3-2 à E3-9 : propositions retenues) |
 
 Aucune ligne de code de conversion avant la ligne « Validé ». Rien de copié : les chiffres ci-dessous sont des comptes, lus le 5 déc. dans `XHSTT-2014.zip`, hors du dépôt.
 
