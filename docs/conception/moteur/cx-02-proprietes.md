@@ -2,6 +2,8 @@
 
 Plan soumis au coordinateur le 5 décembre 2026. Base `349a8b5d`, branche `fix/cx-02-proprietes`.
 
+**Validé** : le coordinateur, 5 déc., 23 h 55 (correctif S, test seul, sans migration). La sortie historique est perdue : la relance de MOT-16a n'a gardé que les dernières lignes. Le contexte désigne le délai : poste à moins de 1 Gio libre, graine non reproductible, trois relances vertes. Si un échec revient après le correctif, sa sortie complète est gardée et le diagnostic reprend.
+
 ## Diagnostic
 
 La fiche `docs/sessions/2026-12-05-feat-mot-16a-jeux-publics-5.md` sur `feat/mot-16a-jeux-publics` rapporte 222 réussites et un échec intermittent. Elle donne la graine `190760584096496683925169259459652499722` et décrit quatre relances réussies, dont une avec cette graine. La sortie détaillée de l’échec manque.
