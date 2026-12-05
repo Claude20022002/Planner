@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor |
 | Chantier | COU |
 | Dossier de travail | `..\travaux-planner\cou-02-devoirs` |
-| Dernier commit | `9cc287d6` |
+| Dernier commit | `bd9cb259` |
 
 ## Objectif de la session
 
@@ -19,6 +19,7 @@ Lot a de COU-02 : migration, domaine MinIO, API fichier (énoncé, copie, note, 
 
 - `138b4841` — fusion de `origin/main` dans `feat/cou-02-devoirs` (la branche était en retard ; aucun conflit à trancher à la main).
 - `9cc287d6` — migration 0101 (étendre sans retirer le BLOB), domaine `devoirs` dans le stockage, API fichier derrière `DEVOIRS_FICHIER_ACTIFS` éteint, tests.
+- `bd9cb259` — fiche de session et fichier du module COU.
 
 ## Vérifié
 
