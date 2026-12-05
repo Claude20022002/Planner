@@ -24,7 +24,7 @@ const MESSAGES = {
     niveau: "Le niveau : 50 caractères au plus",
     dates: "Les dates vont au format AAAA-MM-JJ, et la fin ne précède pas le début",
     gratification: "La gratification : un montant entre 0 et 100 000, deux décimales au plus",
-    devise: "La devise ne fait pas partie de la liste",
+    devise: "La devise : choisie dans la liste, obligatoire dès qu'une gratification est saisie",
     lien: "Le lien de candidature : une adresse http ou https, 500 caractères au plus",
     email: "Le courriel de contact n'est pas valide",
 };

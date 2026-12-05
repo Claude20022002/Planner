@@ -18,7 +18,7 @@ const valide = {
 };
 
 describe("contenu d'une offre (STA-01)", () => {
-    test("acceptée, nettoyée : espaces retirés, vides → null, devise par défaut MAD", () => {
+    test("acceptée, nettoyée : espaces retirés, vides → null, aucune devise par défaut", () => {
         const { offre } = verifierOffre({ ...valide, titre: "  Stage développeur web  ", niveau: "  ", debut: "", fin: null });
         expect(offre).toEqual({
             titre: "Stage développeur web",
@@ -29,7 +29,7 @@ describe("contenu d'une offre (STA-01)", () => {
             debut: null,
             fin: null,
             gratification: null,
-            devise: "MAD",
+            devise: null,
             lien_candidature: null,
             contact_email: null,
         });
@@ -61,7 +61,8 @@ describe("contenu d'une offre (STA-01)", () => {
         ["prix négatif", { ...valide, gratification: -5 }, "gratification"],
         ["prix à trois décimales", { ...valide, gratification: "1500.505" }, "gratification"],
         ["prix au-dessus du plafond", { ...valide, gratification: OFFRE_STAGE.gratificationMax + 1 }, "gratification"],
-        ["devise inconnue", { ...valide, devise: "GBP" }, "devise"],
+        ["devise inconnue", { ...valide, gratification: 1500, devise: "GBP" }, "devise"],
+        ["prix sans devise", { ...valide, gratification: 1500 }, "devise"],
         ["lien en javascript:", { ...valide, lien_candidature: "javascript:alert(1)" }, "lien"],
         ["lien relatif", { ...valide, lien_candidature: "/candidature" }, "lien"],
         ["lien en ftp", { ...valide, lien_candidature: "ftp://hestim.ma/offre" }, "lien"],
@@ -73,6 +74,11 @@ describe("contenu d'une offre (STA-01)", () => {
     test("dates et prix acceptés, prix ramené à deux décimales", () => {
         const { offre } = verifierOffre({ ...valide, debut: "2026-11-02", fin: "2026-11-02", gratification: "1 500,5", devise: "eur" });
         expect(offre).toMatchObject({ debut: "2026-11-02", fin: "2026-11-02", gratification: 1500.5, devise: "EUR" });
+    });
+
+    test("une devise sans montant n'est pas gardée : sans montant, pas de devise", () => {
+        const { offre } = verifierOffre({ ...valide, gratification: "", devise: "MAD" });
+        expect(offre).toMatchObject({ gratification: null, devise: null });
     });
 
     test("un lien http ou https est accepté, un autre protocole refusé", () => {
@@ -103,6 +109,7 @@ describe("publication et prix", () => {
         [1500, "MAD", "1\u202F500 MAD"],
         [1500.5, "MAD", "1\u202F500,50 MAD"],
         ["25000", "EUR", "25\u202F000 EUR"],
+        [1500, null, null],
     ])("prix affiché : %s %s", (gratification, devise, attendu) => {
         expect(formaterMontant(gratification, devise)).toBe(attendu);
     });

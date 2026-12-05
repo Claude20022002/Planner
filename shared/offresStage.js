@@ -19,15 +19,18 @@ export const OFFRE_STAGE = {
   niveauMax: 50,
   lienMax: 500,
   emailMax: 190,
-  // Montant mensuel brut, en dirhams ou dans la devise de l'offre
+  // Montant mensuel brut, dans la devise de l'offre
   gratificationMax: 100000,
 };
 
 export const STATUTS_OFFRE_STAGE = ["brouillon", "publiee", "close"];
 
-// Devises proposées à la saisie ; le dirham par défaut
+/**
+ * Devises proposées à la saisie, liste fermée. Aucune devise par défaut (décision du chef du
+ * 26 nov.) : elle est obligatoire dès qu'une gratification est saisie, et sans montant il n'y a
+ * pas de devise. Le défaut d'une école viendra de son réglage, avec PLA-13.
+ */
 export const DEVISES = ["MAD", "EUR", "USD", "XOF", "XAF", "DZD", "TND"];
-export const DEVISE_PAR_DEFAUT = "MAD";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const COURRIEL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -96,8 +99,14 @@ export const verifierOffre = ({ titre, entreprise, ville, description, niveau, d
 
   const { motif: motifMontant, valeur: prix } = lireMontant(gratification);
   if (motifMontant) return { motif: motifMontant };
-  const deviseLue = (facultatif(devise) ?? DEVISE_PAR_DEFAUT).toUpperCase();
-  if (!DEVISES.includes(deviseLue)) return { motif: "devise" };
+  // La devise accompagne le montant : obligatoire avec une gratification, absente sans montant
+  const deviseSaisie = facultatif(devise);
+  let deviseLue = null;
+  if (prix !== null) {
+    if (!deviseSaisie) return { motif: "devise" };
+    deviseLue = deviseSaisie.toUpperCase();
+    if (!DEVISES.includes(deviseLue)) return { motif: "devise" };
+  }
 
   const lienLu = facultatif(lien);
   if (lienLu && (lienLu.length > OFFRE_STAGE.lienMax || !lienAutorise(lienLu))) return { motif: "lien" };
@@ -130,17 +139,19 @@ export const manquesPourPublier = (offre) =>
   offre.lien_candidature || offre.contact_email ? [] : ["candidature"];
 
 /**
- * Écrit le prix : « 1 500 MAD », « 1 500,50 MAD ». Null s'il n'y a pas de montant.
+ * Écrit le prix : « 1 500 MAD », « 1 500,50 MAD ». Null s'il n'y a pas de montant, ou pas de
+ * devise : un montant ne s'écrit jamais sans la sienne.
  * Séparateur de milliers : espace fine insécable, comme le reste des montants du site.
  */
 export const formaterMontant = (gratification, devise) => {
   if (gratification === null || gratification === undefined || gratification === "") return null;
+  if (!devise) return null;
   const nombre = Number(gratification);
   if (!Number.isFinite(nombre)) return null;
   const [entier, decimales] = Math.abs(nombre).toFixed(2).split(".");
   const milliers = entier.replace(/\B(?=(\d{3})+(?!\d))/g, "\u202F");
   const montant = decimales === "00" ? milliers : `${milliers},${decimales}`;
-  return `${nombre < 0 ? "-" : ""}${montant} ${devise || DEVISE_PAR_DEFAUT}`;
+  return `${nombre < 0 ? "-" : ""}${montant} ${devise}`;
 };
 
 /**

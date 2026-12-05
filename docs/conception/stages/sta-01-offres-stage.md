@@ -3,6 +3,14 @@
 **Statut** : plan écrit le 19 novembre 2026, pour le chef de projet. Le code suit dans la même
 branche, comme demandé, et la PR attend sa relecture.
 
+**Validé par le chef le 26 novembre 2026**, avec ses trois choix : `b/offres-stage` fermée après la
+fusion et la fonction rebâtie sur `main` ; l'administration et les responsables de leurs filières
+publient ; la fiche publique sans compte est acceptée (jeton aléatoire de 128 bits, 60 lectures par
+quart d'heure, `no-store`, `noindex`, 404 indistinguables). Les corrections de la relecture du même
+jour sont appliquées : `OffresStage.jsx` découpé (§ 6), conflit `App.jsx` résolu avec `main`,
+remise en forme de `i18n/index.js` retirée, `publiee_le` aligné entre ce plan et la migration
+(§ 3), et **plus de devise par défaut** (§ 3).
+
 **Fonction** : STA-01, [fiche du module](../../plan/modules/STA-stages-alternance.md) — « offres de stage
 (espace Carrière) », taille M, **sans dépendance**, seule fonction des modules du supérieur et de la
 formation professionnelle classée « Libre » dans [le plan](../../plan/README.md), § 2.
@@ -36,12 +44,12 @@ formation professionnelle classée « Libre » dans [le plan](../../plan/README.
 | `niveau` | STRING(50) | facultatif (2A, 3A, licence 3…), liste lue dans les groupes de la filière |
 | `debut`, `fin` | DATEONLY | facultatifs, `fin` ≥ `debut` ; lus et rendus sous la forme `AAAA-MM-JJ`, sans heure (les écrans saisissent un jour, pas un instant) |
 | **`gratification`** | **DECIMAL(10,2)** | **le prix : montant mensuel brut, facultatif, 0 à 100 000, deux décimales** |
-| **`devise`** | **CHAR(3)** | **`MAD` par défaut ; liste fermée `DEVISES` du référentiel** |
+| **`devise`** | **CHAR(3), nulle** | **obligatoire dès qu'une gratification est saisie, choisie dans la liste fermée `DEVISES` ; sans montant, pas de devise. Aucune valeur par défaut : le défaut d'une école viendra de son réglage, avec PLA-13** |
 | `lien_candidature` | STRING(500) | facultatif, **http ou https seulement** (jamais `javascript:`) |
 | `contact_email` | STRING(190) | facultatif, format vérifié |
 | `statut` | ENUM(`brouillon`, `publiee`, `close`) | `brouillon` par défaut |
 | `jeton_partage` | CHAR(32), unique | 16 octets aléatoires en hexadécimal, posé à la première publication |
-| `publiee_le` | DATEONLY | posée à la publication |
+| `publiee_le` | DATE (horodatage) | posée à la première publication, jamais réécrite — `DATE` comme dans la migration, pas `DATEONLY` |
 | `id_user_auteur` | INTEGER, FK `Users`, `ON DELETE CASCADE` | obligatoire |
 | `createdAt`, `updatedAt` | DATE (horodatage) | |
 
@@ -90,8 +98,14 @@ responsable de filière (`estResponsable`) et de l'étudiant) :
 1. liste : recherche, filtre par filière et par niveau, badge du statut pour le personnel, prix
    affiché « 1 500 MAD / mois » ;
 2. formulaire de création et de modification (dialogue), avec le champ **gratification** et la
-   devise, et le bouton « Publier », « Fermer » ;
+   devise — désactivée tant qu'aucun montant n'est saisi, effacée quand le montant l'est —, et le
+   bouton « Publier », « Fermer » ;
 3. bouton « Copier le lien de partage » sur une offre publiée.
+
+L'écran est découpé sous `frontend/src/pages/offres-stage/`, aucun fichier au-dessus de 230 lignes :
+`OffresStage.jsx` (état, chargement, liste), `BarreFiltres.jsx` (recherche, filière, niveau, statut),
+`CarteOffre.jsx` (une offre et ses actions), `FormulaireOffre.jsx` (le dialogue de saisie) et
+`champs.js` (formulaire vide, aller-retour avec une offre du serveur).
 
 **Page publique** (`/offres-stage/p/:jeton`, sans connexion) : la même fiche en lecture seule, sans
 navigation, avec le nom de l'école et le contact, et un message si l'offre est fermée ou le lien
@@ -106,7 +120,8 @@ Textes en français et en anglais dans un espace propre (`offresStage`), jamais 
 ## 7. Tests
 
 - **Backend, unitaires** : validation des champs (prix, devise, dates, lien), transitions de statut,
-  refus de suppression d'une offre publiée.
+  refus de suppression d'une offre publiée ; la devise accompagne le montant — obligatoire avec une
+  gratification, nulle sans montant, jamais de valeur par défaut.
 - **Backend, intégration** : création par un responsable, 403 pour un enseignant non responsable,
   brouillon invisible pour l'étudiant, 404 pour l'auteur d'un autre, partage public d'une offre
   publiée et 404 d'une offre fermée, limiteur de débit.

@@ -1,6 +1,6 @@
 import { DataTypes } from "sequelize";
 import sequelize from "../config/db.js";
-import { DEVISE_PAR_DEFAUT, STATUTS_OFFRE_STAGE } from "../../shared/offresStage.js";
+import { STATUTS_OFFRE_STAGE } from "../../shared/offresStage.js";
 
 /**
  * Offre de stage ou d'alternance (STA-01, espace Carrière) : l'école publie une offre pour une
@@ -24,7 +24,8 @@ const OffreStage = sequelize.define(
         fin: { type: DataTypes.DATEONLY, allowNull: true },
         // Le prix affiché : montant mensuel brut, tel qu'il est saisi, jamais recalculé
         gratification: { type: DataTypes.DECIMAL(10, 2), allowNull: true },
-        devise: { type: DataTypes.CHAR(3), allowNull: false, defaultValue: DEVISE_PAR_DEFAUT },
+        // La devise accompagne le montant : aucune devise par défaut, aucune devise sans montant
+        devise: { type: DataTypes.CHAR(3), allowNull: true },
         lien_candidature: { type: DataTypes.STRING(500), allowNull: true },
         contact_email: { type: DataTypes.STRING(190), allowNull: true },
         statut: { type: DataTypes.ENUM(...STATUTS_OFFRE_STAGE), allowNull: false, defaultValue: "brouillon" },

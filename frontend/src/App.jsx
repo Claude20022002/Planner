@@ -38,7 +38,7 @@ const Connexion = lazy(() => import('./pages/Connexion'));
 const Accueil = lazy(() => import('./pages/Accueil'));
 const Annonces = lazy(() => import('./pages/Annonces'));
 // Offres de stage (STA-01) : la liste et le formulaire, puis la fiche partagée sans compte
-const OffresStage = lazy(() => import('./pages/OffresStage'));
+const OffresStage = lazy(() => import('./pages/offres-stage/OffresStage'));
 const OffreStagePublique = lazy(() => import('./pages/OffreStagePublique'));
 const Appel = lazy(() => import('./pages/Appel'));
 const Presence = lazy(() => import('./pages/Presence'));

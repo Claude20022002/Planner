@@ -30,6 +30,8 @@ const offreValide = (surcharge = {}) => ({
     ville: "Casablanca",
     description: "Stage de six mois sur la maintenance d'une plateforme de planning scolaire.",
     gratification: "1 500",
+    // La devise accompagne le montant : obligatoire dès qu'une gratification est saisie
+    devise: "MAD",
     contact_email: "rh@hestim.ma",
     id_filiere: fixture.filiere.id_filiere,
     ...surcharge,
@@ -64,6 +66,16 @@ describe("Écrire une offre", () => {
             filiere: "Informatique & IA",
         });
         expect(res.body.id_user_auteur).toBe(responsable.id_user);
+    });
+
+    test("un prix sans devise est refusé ; sans montant, aucune devise n'est gardée", async () => {
+        const sansDevise = await (await loginAs(responsable)).send("post", "/api/offres-stage", { ...offreValide(), devise: null });
+        expect(sansDevise.status).toBe(400);
+        expect(sansDevise.body.code).toBe("OFFRE_INVALIDE");
+
+        const sansMontant = await (await loginAs(responsable)).send("post", "/api/offres-stage", { ...offreValide(), gratification: null });
+        expect(sansMontant.status).toBe(201);
+        expect(sansMontant.body).toMatchObject({ gratification: null, devise: null });
     });
 
     test("l'administration crée sans filière, le nom de l'auteur est rendu", async () => {

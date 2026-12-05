@@ -2,8 +2,9 @@
  * Offres de stage (STA-01, espace Carrière) : l'école publie, l'étudiant consulte.
  *  - une offre appartient à une filière (facultative pour l'administration), à un niveau et à des
  *    dates de stage facultatifs ;
- *  - le prix (gratification) est un montant mensuel brut en dirhams ou dans la devise de l'offre,
- *    affiché tel quel — Planner n'est pas comptable de l'école ici ;
+ *  - le prix (gratification) est un montant mensuel brut dans la devise de l'offre, affiché tel
+ *    quel — Planner n'est pas comptable de l'école ici. La devise accompagne le montant :
+ *    obligatoire avec une gratification, nulle sans montant, et sans valeur par défaut ;
  *  - le statut mène la vie de l'offre (brouillon, publiée, close) et le jeton de partage (32
  *    caractères hexadécimaux) ouvre la fiche publique, sans compte.
  */
@@ -28,7 +29,7 @@ export const up = async ({ queryInterface }) => {
         debut: { type: DataTypes.DATEONLY, allowNull: true },
         fin: { type: DataTypes.DATEONLY, allowNull: true },
         gratification: { type: DataTypes.DECIMAL(10, 2), allowNull: true },
-        devise: { type: DataTypes.CHAR(3), allowNull: false, defaultValue: "MAD" },
+        devise: { type: DataTypes.CHAR(3), allowNull: true },
         lien_candidature: { type: DataTypes.STRING(500), allowNull: true },
         contact_email: { type: DataTypes.STRING(190), allowNull: true },
         statut: { type: DataTypes.ENUM("brouillon", "publiee", "close"), allowNull: false, defaultValue: "brouillon" },
