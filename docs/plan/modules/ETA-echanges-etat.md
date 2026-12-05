@@ -23,6 +23,16 @@ Massar est le premier connecteur, les autres pays suivent avec le même cadre.
 - **Import fichier par fichier** depuis Excel ou CSV, sur chaque page de gestion. L'import commun est prévu dans ADM-03.
 - **Formats** : celui de Massar n'est pas encore obtenu. Les connecteurs dépendent de documents à demander aux AREF et aux ministères.
 
+## Actions par rôle
+
+Recopié du [parcours et applications](../parcours-et-applications.md), § 5, validé par le chef le 4 déc. Ce que le module apporte à l'administration est vendu ; les actions des rôles sont gratuites pour la personne. ★ : l'action existe aussi sans le module, sous sa forme simple (§ 4 du document).
+
+- **Vendu** : avec Vie scolaire ou Évaluations.
+- **Scolarité, administration** : Massar, puis d'autres connecteurs.
+- **Enseignant** : —
+- **Étudiant** : —
+- **Parent** : —
+
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |

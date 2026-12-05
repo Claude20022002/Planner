@@ -14,6 +14,8 @@
 
 **Origine** : inventaire du 11 novembre (besoin P), décision du 13 novembre.
 
+**Dans l'offre** : **non classé** jusqu'à sa reprise à l'étape 7 : ni action gratuite, ni module vendu, hors du registre de VEN-01 pour l'instant (réponse 23 du chef, 4 déc. ; [parcours et applications](../parcours-et-applications.md), § 7).
+
 ## Ce qui existe
 
 - **Plusieurs campus d'une même école** : `Campus`, et `TrajetCampus` pour les temps de trajet pris en compte par le moteur.

@@ -1,3 +1,4 @@
+/** Salle de l'établissement, capacités de cours et d'examen. */
 import { DataTypes } from "sequelize";
 import sequelize from "../config/db.js";
 import { TYPES_SALLE, RESERVABLE_PAR } from "../config/referentiel.js";
@@ -23,6 +24,8 @@ const Salle = sequelize.define(
             type: DataTypes.INTEGER,
             allowNull: false,
         },
+        marge_places: { type: DataTypes.INTEGER, allowNull: true },
+        capacite_max: { type: DataTypes.INTEGER, allowNull: true },
         // Places utilisables en examen (≈ moitié de la capacité si non renseigné)
         capacite_examen: DataTypes.INTEGER,
         id_campus: {

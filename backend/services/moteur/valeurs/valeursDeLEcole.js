@@ -66,11 +66,13 @@ export const versionCourante = async ({ transaction } = {}) => (await VersionPar
 
 // Les règles dont l'école pourrait changer le choix : celles que le solveur lit (le tri fin est dans reglesReglables)
 const reglesCandidates = (parametres) => parametres.filter((p) => p.role === "regle" && p.regle_solveur).map((p) => p.id);
+const objetMarge = (valeur) => (valeur && typeof valeur === "object" && !Array.isArray(valeur) ? valeur : {});
 
 /** Ce que rend GET /api/moteur/reglages : les cinq réglages et les règles réglables, avec leur choix. */
 export const decrireReglages = async ({ date = aujourdhui() } = {}) => {
     const { parametres } = leCatalogue();
-    const ids = [...REGLAGES_ECOLE.map((r) => r.id), ...reglesCandidates(parametres)];
+    const margeIds = ["SAL.CAPACITE.MARGE_ACTIVE", "SAL.CAPACITE.MARGE_PCT", "SAL.CAPACITE.MARGE_PLACES"];
+    const ids = [...REGLAGES_ECOLE.map((r) => r.id), ...margeIds, ...reglesCandidates(parametres)];
     const [{ profil, resultats }, version_courante] = await Promise.all([lireALEcole(ids, { date }), versionCourante()]);
     return {
         date,
@@ -82,6 +84,11 @@ export const decrireReglages = async ({ date = aujourdhui() } = {}) => {
             const r = resultats.get(id);
             return { id, valeur: r.valeur, valeur_du_profil: r.valeur_du_profil, origine: r.origine, unite, min, max, pas, effet };
         }),
+        marge: {
+            active: resultats.get(margeIds[0])?.valeur === true,
+            pct: objetMarge(resultats.get(margeIds[1])?.valeur),
+            places: objetMarge(resultats.get(margeIds[2])?.valeur),
+        },
         regles: reglesReglables({ parametres, resultats }).map((id) => {
             const r = resultats.get(id);
             return { id, choix: choixEnCours({ valeur: r.valeur, poids: r.poids, poidsDuProfil: r.poids_du_profil }), poids: r.poids, poids_du_profil: r.poids_du_profil, choix_possibles: choixPossibles(r.poids_du_profil) };

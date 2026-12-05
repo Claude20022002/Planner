@@ -1,34 +1,7 @@
-# STK · Stocks et achats
+# STK · Stocks et achats : rattaché à Ressources le 4 déc.
 
-**Objet** :
-- l'inventaire des manuels, des uniformes et du matériel prêté ;
-- les bons de commande, avec validation ;
-- le lien entre une vente et son reçu.
+Ce module est **rattaché à [RES · Ressources](RES-ressources.md)** depuis la validation du [parcours et applications](../parcours-et-applications.md) par le chef, le 4 déc. (§ 1, point 3 : « plus tard les stocks » ; § 6 : stocks, achats et inventaire dans Ressources, plus tard).
 
-L'inventaire voit dans les stocks un point d'entrée de la fraude.
-
-**Hors module** :
-- la comptabilité générale de l'école : s'intégrer de préférence à un ERP général ;
-- la Bibliothèque des documents de cours (BIB).
-
-**Tables possédées** : articles, mouvements de stock, bons de commande (à concevoir).
-
-**Origine** : inventaire du 11 novembre (besoin Q), décision du 13 novembre.
-
-## Ce qui existe
-
-**Rien.**
-
-## Fonctions
-
-| ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
-|---|---|---|---|---|---|---|
-| STK-01 | Inventaire (manuels, uniformes, matériel prêté), bons de commande validés par une seconde personne, lien entre la vente et le reçu de FIN-01 | — | 7 | M | FIN-01 | reporté (étape 7, feuille de route du 21 nov. ; la parité du 17 nov. la reprenait) |
-
-## Critères de « terminé »
-
-- **STK-01** : un mouvement de stock n'est jamais modifié, il s'annule par un mouvement inverse ; une sortie sans bon ni vente est signalée.
-
-## Références
-
-- [Inventaire du 11 novembre, rapport](<../../etude-marche/reports/Outils scolaires et besoins par pays.md>) : besoin Q.
+- **STK-01** (inventaire, bons de commande, lien entre la vente et le reçu) garde son numéro ; sa ligne, son critère de « terminé » et l'objet des stocks sont dans [RES](RES-ressources.md).
+- Aucun numéro STK n'est plus attribué : une fonction nouvelle des stocks prend le code `RES-`.
+- Origine : inventaire du 11 novembre (besoin Q), décision du 13 novembre.

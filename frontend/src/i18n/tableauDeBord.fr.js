@@ -1,5 +1,13 @@
 /** Textes du tableau de bord de l'administration (UIX-11) : blocs, chiffres, volets et périodes. */
 export default {
+  navigationAdmin: "Navigation de l’administration",
+  filtres: {
+    mois: "Mois de suivi",
+    campus: "Campus des prochaines séances",
+    tousCampus: "Tous les campus",
+    reinitialiser: "Réinitialiser les filtres",
+    erreurCampus: "La liste des campus n’a pas pu se charger.",
+  },
   erreurBloc: 'Ce bloc n’a pas pu se charger. Les autres restent à jour.',
   erreurVolet: 'Les lignes n’ont pas pu se charger.',
   aucuneLigne: 'Aucune ligne sur cette période.',
@@ -17,9 +25,7 @@ export default {
     seances: {
       titre: 'Prochains départs · campus',
       periode: 'Aujourd’hui et les 2 jours suivants',
-      vide: 'Aucune séance aujourd’hui sur le campus.',
-      tousBatiments: 'Tous les bâtiments',
-      filtrerBatiment: 'Filtrer par bâtiment',
+      vide: "Aucune séance à venir sur cette période.",
       emplois: 'Emplois du temps',
     },
     aTraiter: {

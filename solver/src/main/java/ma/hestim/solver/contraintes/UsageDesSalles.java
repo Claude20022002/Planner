@@ -39,7 +39,7 @@ final class UsageDesSalles {
      * le changement, et une leçon à distance n'a pas de salle : ni l'une ni l'autre ne compte.
      */
     static int changementsDeSalle(List<Lecon> lecons) {
-        List<Lecon> journee = lecons.stream().sorted(Comparator.comparingInt(Lecon::getDebut)).toList();
+        List<Lecon> journee = lecons.stream().sorted(Lecon.ORDRE_DE_LA_JOURNEE).toList();
         int changements = 0;
         for (int i = 1; i < journee.size(); i++) {
             Lecon a = journee.get(i - 1);
