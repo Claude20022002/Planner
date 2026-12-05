@@ -161,7 +161,7 @@ Question de fond liée au calendrier : dans une semaine type **répétée**, « 
 2. $P$ se calcule sur le régime et la longueur **sans retirer les indisponibilités** (`bench/verifier/soft.py`, `preferred_max` ; `K Donnees.java:68-73`) : la constante dépasse parfois l'atteignable, $C^\ast>0$ même pour un planning parfait, et le gap est surestimé. Sans effet sur l'ordre des solutions.
 3. $n_8$ a une marge de 10 places en dur, $n_9$ et « à la suite » une pause de 30 min en dur (`UsageDesSalles.java:20`, `:23` ; `K Etat.java:209`).
 4. h12 et $n_9$ ne regardent que des voisines ; sans départage, le score dépendait de l'ordre (C1, corrigé, fusionné par #328).
-5. Le recuit du noyau reste **dans le faisable** et ne remonte le niveau moyen qu'avec la stratégie `OSCILLE` (CX-17), dans un seuil (`K Recuit.java:96-99`) : le modèle n'impose ni l'un ni l'autre, c'est un choix de recherche.
+5. Le recuit du noyau reste **dans le faisable** et ne remonte le niveau moyen qu'avec la stratégie `OSCILLE` (CX-13), dans un seuil (`K Recuit.java:96-99`) : le modèle n'impose ni l'un ni l'autre, c'est un choix de recherche.
 6. La chaîne de Kempe ne suit que les séances **au même créneau de départ** (`K Voisinages.java:157`) : avec deux créneaux ou des grilles qui se chevauchent, elle n'est pas close ; le coup invalide est rejeté, donc perdu (qualité, pas justesse).
 7. Corrigé aujourd'hui : le départ CP-SAT ignorait la marge et pouvait **« prouver » l'infaisable à tort** (`F:45` avant `c90e03b5`) ; trois tests, qui échouent sur l'ancienne règle. Sans effet sur `starts` (aucune marge dans ces instances).
 
