@@ -74,7 +74,7 @@ Lignes lues sur `etude/mot-14-banc-solveur` (`solver/` et `backend/` = `main` `d
 
 **Modélisation proposée** (aucun code). Les horaires ne sont pas de simples indices, mais les **départs** sont limités à la grille et les **durées** à un ou deux créneaux. Donc : grille **paramétrée** par
 établissement (ouverture par jour et régime, pas de temps, départs permis, pauses nommées interdites) et séance = **intervalle** `[s, s + d[` avec `d` en multiples du pas. On la **compile** en une liste de
-positions (départ, durée) : le noyau raisonne déjà ainsi (`bench/kernel/java/Grille.java`, `Position`), la salle et les personnes en `NoOverlap`. Les trous et « à la suite » se comptent en **minutes**, plus en rangs.
+positions (départ, durée) : le noyau raisonne déjà ainsi (`solver/src/main/java/ma/hestim/solver/noyau/Grille.java`, `Position`), la salle et les personnes en `NoOverlap`. Les trous et « à la suite » se comptent en **minutes**, plus en rangs.
 
 | Pas | Créneaux (5 j × 9 h, midi compris) | Couples leçon × créneau × salle, S4 | Noyau, évaluations/s S3 / S4 | Premier planning S3 / S4 |
 |---|---:|---:|---:|---:|

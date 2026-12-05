@@ -1,17 +1,17 @@
 # MOT-14 · Matrice d'écarts : modèle × notre solveur, et tickets classés
 
-3 décembre 2026. **O** oui, **P** partiel, **N** non. « Notre solveur » = Timefold en service (**T**) et noyau Java du banc (**K**), deux moteurs distincts ; le choix n'est pas fait. Rien n'est un verdict. Chemins : `solver/src/main/java/ma/hestim/solver/` (T) et `bench/kernel/java/` (K). Les règles d'un moteur n'entrent dans le produit que par une branche mesurée.
+3 décembre 2026. **O** oui, **P** partiel, **N** non. « Notre solveur » = Timefold en service (**T**) et noyau Java du banc (**K**), deux moteurs distincts ; le choix n'est pas fait. Rien n'est un verdict. Chemins : `solver/src/main/java/ma/hestim/solver/` hors `noyau/` (T) et `solver/src/main/java/ma/hestim/solver/noyau/` (depuis E2 du 5 déc. ; au banc, `bench/kernel/java/` ne garde que `NoyauBanc`, `EssaiFenetre` et `EssaiPartiel` ; lignes citées remises à jour le 5 déc.) (K). Les règles d'un moteur n'entrent dans le produit que par une branche mesurée.
 
 | Id | T | K | Où, ou pourquoi non |
 |---|:-:|:-:|---|
-| H01 à H03 | O | O | `ContraintesEmploiDuTemps.java:113-123` ; `Etat.java:59`, `:144` |
-| H04 | **P** | O | T : capacité stricte (`:125`, domaine `Lecon.java:147`) ; marge sur `etude/mot-14-marge-timefold`, sans fusion ; K : `Donnees.java:78` |
-| H05 à H09 | O | O | `:132-165` ; `Donnees.java:59-77` |
-| H10 | **P** | O | T : pénalité sans réduire le domaine (m2) ; K : domaine, `Donnees.java:61` |
-| H11, H12 | O | O | `:185`, `:201` ; `Etat.java:149`, `:177` (départage corrigé, #328) |
+| H01 à H03 | O | O | `ContraintesEmploiDuTemps.java:113-123` ; `Etat.java:75`, `:166` |
+| H04 | **P** | O | T : capacité stricte (`:125`, domaine `Lecon.java:147`) ; marge sur `etude/mot-14-marge-timefold`, sans fusion ; K : `Donnees.java:87` |
+| H05 à H09 | O | O | `:132-165` ; `Donnees.java:68-86` |
+| H10 | **P** | O | T : pénalité sans réduire le domaine (m2) ; K : domaine, `Donnees.java:70` |
+| H11, H12 | O | O | `:185`, `:201` ; `Etat.java:171`, `:205-206` (départage corrigé, #328) |
 | c01 (séance sans créneau) | **N** | O | constat C2 : solution incomplète notée 0 ; K exige la complétude |
 | S01 à S07 | O | O | `PreferencesEmploiDuTemps.java:82-143` ; `Etat.java`, `Journee.java` |
-| S08 | O | O | marge de 10 places **en dur** (`UsageDesSalles.java:20` ; `Etat.java:95`) |
+| S08 | O | O | marge de 10 places **en dur** (`UsageDesSalles.java:20` ; `Etat.java:110`) |
 | S09 | O | O | pause de 30 min en dur |
 | S10 | **N** | O | voir H04 |
 | M1 déclarées | O | O | T : `ContraintesDeclarees.java` ; K : CX-10 ; **aucun oracle exact** |
