@@ -20,7 +20,7 @@ Précisé (réponses du chef, 5 déc., § 3) :
 - Avant de confirmer, l'administration voit un **aperçu** :
   - les séances dont l'horaire change ;
   - celles qui n'ont pas de créneau correspondant ;
-  - les **conflits** que les nouveaux horaires créent, chacun avec sa règle et une proposition.
+  - les **conflits** que les nouveaux horaires créent, chacun avec sa règle ; une proposition de place se demande conflit par conflit (réponse 12).
 - À la confirmation, chaque enseignant et chaque étudiant dont une séance change reçoit **un** avis.
 
 Découpage retenu (réponse 1) :
@@ -72,7 +72,7 @@ Ce qui gêne :
 | 9 | Rang sans correspondance, mais sans conflit ? | heures normales ; listée à part dans l'aperçu, sans rien demander | **oui**, 5 déc. | — |
 | 10 | Canal de l'avis ? | notification dans le site et l'application, avec un lien vers l'emploi du temps ; courriel et SMS avec COM-01 | **oui**, 5 déc. | — |
 | 11 | Variantes de 02b : nom ? | liste fixe traduite (normale, ramadan, hiver, été) ; une variante de plus demande une migration | **oui**, 5 déc. | 02b |
-| 12 | Durée de l'aperçu ? | mesurée sur le poste et écrite dans la PR (un mois de séances du jeu de démonstration, puis 5 000 séances) ; aucun seuil supposé avant la mesure | coordinateur | étape 2 |
+| 12 | Durée de l'aperçu ? | mesurée sur le poste et écrite dans la PR (un mois de séances du jeu de démonstration, puis 5 000 séances) ; aucun seuil supposé avant la mesure | **mesurée** (5 déc., base de test, données construites : le jeu de démonstration n'a pas de séances) : ~1 000 séances et 104 conflits, aperçu 9 s ; ~5 000 séances et 560 conflits, aperçu 51 s, confirmation 7 s, réponse 1,4 Mo ; le temps vient des propositions (~80 ms par conflit). **Chef, 5 déc. : propositions à la demande**, conflit par conflit | — |
 | 13 | L'assistant (`proposerCreneauxSeance`) n'accepte pas de transaction et compare les créneaux candidats avec leurs heures normales, même pendant un Ramadan confirmé : dans l'aperçu, ses propositions ignoreraient la période (écart relevé au début du code) | une option `transaction` dans `assistant.js`, passée aux lectures et aux règles ; les candidats sont comparés avec leurs heures effectives (`creneauEffectif`) | **oui**, 5 déc. | — |
 | 14 | Un événement est « bloquant » par défaut dans le calendrier : une période de Ramadan créée ainsi interdirait toutes les séances de la période | une période saisonnière est toujours enregistrée non bloquante, quoi qu'on envoie ; la fenêtre masque la case pour ce type | **oui**, 5 déc. | — |
 
@@ -89,7 +89,7 @@ Ce qui gêne :
 - par salle ;
 - trajet entre campus, avec la règle existante.
 
-Seuls les conflits **créés** par la période sont listés : on compare au même balayage sans la période. Pour chacun, l'assistant cherche une place le même jour, dans la période (`proposerCreneauxSeance`). L'écran montre la règle, les deux séances et la proposition (EP-4).
+Seuls les conflits **créés** par la période sont listés : on compare au même balayage sans la période. L'écran montre la règle, les deux séances et la séance à déplacer. Un bouton « Proposer une place » demande à l'assistant une place le même jour, dans la période (`proposerCreneauxSeance`), pour ce conflit seul : même transaction annulée, environ 0,1 s (EP-4, réponse 12).
 
 **Traitement.** L'administration choisit, séance par séance :
 
@@ -112,9 +112,12 @@ sequenceDiagram
     E->>P: portée établissement ? chevauchement ?
     P-->>E: créée « à confirmer » (aucun horaire ne change)
     C->>E: GET /:id/apercu-horaire
-    E->>V: transaction : période confirmée, occupations jour par jour, conflits, propositions
+    E->>V: transaction : période confirmée, occupations jour par jour, conflits
     V-->>E: rollback ; séances changées, sans correspondance, conflits
     E-->>C: aperçu (avertissement si D1 dans moins de 14 jours)
+    A->>C: « Proposer une place » sur un conflit
+    C->>E: GET /:id/apercu-horaire/proposition?id_affectation=…
+    E->>V: transaction : période confirmée, assistant pour cette séance, rollback
     A->>C: traite des conflits (proposition, à reprogrammer, forçage)
     A->>C: confirme
     C->>E: PATCH /:id/confirmer
@@ -133,15 +136,15 @@ EDT-02a seulement. 02b aura son plan court.
 | `backend/services/planning/ramadan.js` | modifié | n'appliquer que les périodes `date_confirmee = true` | 85 |
 | `backend/services/planning/periodesSaisonnieres.js` | créé | règles de déclaration : portée établissement, toujours non bloquante (question 14), chevauchement refusé, dates changées → « à confirmer » | 120 |
 | `backend/services/planning/assistant.js` | modifié | option `transaction` et heures effectives des créneaux candidats (question 13) | ≤ 230 |
-| `backend/services/planning/apercuHoraire.js` | créé | aperçu et confirmation dans une transaction : séances changées, sans correspondance, conflits, propositions | 200 |
+| `backend/services/planning/apercuHoraire.js` | créé | aperçu et confirmation dans une transaction : séances changées, sans correspondance, conflits ; proposition pour une séance, à la demande | 200 |
 | `backend/services/planning/conflitsHoraire.js` | créé | balayage des occupations d'un jour par enseignant, groupe, salle et trajet ; seuls les conflits créés | 150 |
 | `backend/services/planning/avisHoraire.js` | créé | personnes dont une séance change ; une notification chacune (`creerNotificationsMultiples`) | 100 |
 | `backend/controllers/periodeSaisonniereController.js` | créé | aperçu, confirmation et suppression d'une période saisonnière | 120 |
 | `backend/controllers/evenementController.js` | modifié | création et modification d'un type saisonnier passent par `periodesSaisonnieres` ; le commentaire « phase P6 » est retiré | ≤ 160 |
-| `backend/routes/evenementRoutes.js` | modifié | `GET /:id/apercu-horaire` (administration) ; `confirmer` et `delete` d'un type saisonnier vers le nouveau contrôleur | ≤ 45 |
+| `backend/routes/evenementRoutes.js` | modifié | `GET /:id/apercu-horaire` et `GET /:id/apercu-horaire/proposition` (administration) ; `confirmer` et `delete` d'un type saisonnier vers le nouveau contrôleur | ≤ 45 |
 | `backend/tests/integration/horairesSaisonniers.test.js` | créé | une règle, un test (§ 8) | 280 |
 | `backend/tests/utils/conflitsHoraire.test.js` | créé | balayage sur des occupations écrites à la main | 150 |
-| `frontend/src/components/calendrier/ApercuHoraireDialog.jsx` | créé | aperçu : chiffres, séances par jour, conflits (règle, séances, proposition, choix), confirmer | 200 |
+| `frontend/src/components/calendrier/ApercuHoraireDialog.jsx` | créé | aperçu : chiffres, séances par jour, conflits (règle, séances, « Proposer une place », choix), confirmer | 200 |
 | `frontend/src/hooks/useApercuHoraire.js` | créé | charge l'aperçu, applique un choix, confirme | 80 |
 | `frontend/src/components/calendrier/EvenementDialog.jsx` | modifié | un type saisonnier est créé « à confirmer », puis l'aperçu s'ouvre | ≤ 160 |
 | `frontend/src/components/calendrier/SectionEvenements.jsx` | modifié | « Voir l'aperçu et confirmer » sur une période à confirmer | ≤ 140 |
@@ -201,7 +204,7 @@ Intégration (`horairesSaisonniers.test.js`), une règle par test :
 2. Après confirmation, une séance de la période prend les heures de la variante de même jour, régime et rang ; la date, le créneau enregistré, la salle et l'enseignant ne changent pas.
 3. **Bornes** : les séances du jour d'avant `date_debut` et du jour d'après `date_fin` ne changent pas ; celles des deux bornes changent.
 4. Rang sans correspondance et sans conflit : heures normales, listée « sans correspondance ».
-5. Conflit créé par la variante (enseignant sur deux régimes ; rang sans correspondance qui chevauche le rang voisin ; salle) : listé avec sa règle et une proposition le même jour, dans la période. Un conflit qui existait déjà sans la période n'est pas listé.
+5. Conflit créé par la variante (enseignant sur deux régimes ; rang sans correspondance qui chevauche le rang voisin ; salle) : listé avec sa règle et la séance à déplacer. La proposition demandée pour cette séance tombe le même jour, dans la période, aux heures de la période ; elle n'écrit rien. Un conflit qui existait déjà sans la période n'est pas listé.
 6. L'aperçu n'écrit rien : la base est identique avant et après (`Evenement`, `Affectation`, `Notification`).
 7. Avis : un par enseignant et par étudiant touchés ; aucun pour ceux qui n'ont pas de séance dans la période.
 8. Dates changées d'une période confirmée : elle repasse « à confirmer » ; avis seulement à ceux dont une séance change. Suppression : avis du retour aux heures normales.
@@ -235,7 +238,7 @@ Unitaires (`conflitsHoraire.test.js`) : chevauchement par enseignant, groupe et 
 |---|---|---|
 | Une école attend que le Ramadan estimé s'applique tout seul | horaires normaux jusqu'à la confirmation | la carte du calendrier dit « à confirmer » ; l'avertissement des 14 jours le rappelle ; c'est le comportement voulu (réponse 4) |
 | Une génération lancée après la confirmation ne connaît pas les variantes (solveur sur la grille normale) | conflits créés par la variante non vus par la génération | l'aperçu d'une période confirmée se rouvre à tout moment et les montre ; à signaler à MOT pour plus tard, sans toucher `solver/` |
-| Aperçu lent sur une grande école | attente à l'écran | balayage par jour, une lecture par jour ; mesure dans la PR (question 12) |
+| Aperçu lent sur une grande école | attente à l'écran | propositions à la demande (réponse 12) : ~7 s mesurées à 5 000 séances ; mesure dans la PR |
 | Beaucoup d'étudiants à prévenir | beaucoup de notifications d'un coup | `creerNotificationsMultiples` en un lot par confirmation, un avis par personne |
 
 Retour arrière : retirer la porte de `ramadan.js` rend le comportement d'avant (périodes à confirmer appliquées). Les nouveaux fichiers se retirent sans toucher aux données. Pas de migration en 02a.
