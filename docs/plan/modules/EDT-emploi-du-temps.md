@@ -34,6 +34,7 @@ Calendrier de l'année : `Evenement` (fériés, vacances, événements qui bloqu
 - **Serveur** :
   - routes `affectation`, `creneau`, `conflit`, `emploiDuTemps`, `preparation`, `imprevu`, `demandeReport`, `disponibilite`, `service`, `examen`, `evenement`, `calendrier`, `agenda` ; Enseignements : `filiere`, `groupe`, `cours`, `enseignement` ;
   - services `services/planning/*` (ramadan, assistant ; `visaSeances.js` et `suivi.js` relèvent de SUI, `reservations.js` de RES, sans déplacement de fichier), `services/calendrier/envoiEdt.js`.
+  - périodes saisonnières (EDT-02a, en cours) : seule une période de ramadan **confirmée** change les heures (`ramadan.js`) ; une période saisonnière est de portée établissement, non bloquante, une seule par date (`periodesSaisonnieres.js`) ; aperçu et confirmation dans une transaction (`apercuHoraire.js`, `conflitsHoraire.js`), routes `GET /api/evenements/:id/apercu-horaire` et `…/apercu-horaire/proposition`. Avis, traitement des conflits et écran : à venir.
 - **Site** : `pages/gestion/*`, `pages/emploi-du-temps/*`, `EdtMensuel`, `MesAffectations`, `DemandesReport`, `Disponibilites`, `MesExamens`.
 - **PDF** : produit dans le navigateur (`utils/exportEmploiDuTemps.js`). La grille suit les créneaux de l'école (ME-1, #149).
 - **Appel, liste d'appel imprimable, appel après coup, visa de MOB-08** : décrits dans [SUI](SUI-suivi.md) depuis le 4 déc.
@@ -57,7 +58,7 @@ Recopié du [parcours et applications](../parcours-et-applications.md), § 5, va
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
 |---|---|---|---|---|---|---|
 | EDT-01 | Changement structurel refusé une fois les séances générées (groupes, volumes), avec un message qui dit quoi faire | ME-2b réduit | 3 | S | MOT-01 | à faire |
-| EDT-02 | Horaires saisonniers (ramadan, hiver, été) appliqués sans tout regénérer | F-11 | 3 | M | MOT-01 | à faire |
+| EDT-02 | Horaires saisonniers (ramadan, hiver, été) appliqués sans tout regénérer | F-11 | 3 | M | MOT-01 | en cours (02a : serveur fait) |
 | EDT-03 | Écran d'explication des conflits et des refus : la règle, le groupe, la solution proposée (EP-4) | — | 3 | M | MOT-03 | à faire |
 | EDT-04 | Publication, PDF et courriels selon l'école : marque, langue, vocabulaire du profil, sans mot propre au supérieur pour une école scolaire | — | 3 | M | UIX-02 | à faire |
 | EDT-05 | Paramètres datés complets : un réglage change à une date, sans toucher le passé | ME-2b complet | 7 | L | MOT-01 | reporté |
