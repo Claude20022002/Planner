@@ -1,4 +1,4 @@
-import { comptagesAvantGeneration } from "../../services/generation/timefold/comptages.js";
+import { admet, comptagesAvantGeneration } from "../../services/generation/timefold/comptages.js";
 import { aCorriger } from "../../services/generation/timefold/rapport.js";
 
 // Comptages avant la génération (MOT-14) : ce que la semaine type ne peut pas contenir, à coup sûr.
@@ -98,5 +98,18 @@ describe("comptagesAvantGeneration", () => {
             expect(p.lien).toMatch(/^\/gestion\//);
             expect(p.texte).not.toMatch(/undefined|null|NaN/);
         }
+    });
+
+    test("admet revenu à capacite : l'effectif est comparé à la limite, et une salle sans limite garde sa capacité", () => {
+        const base = { type: "cours", equipements: [] };
+        const lecon = { effectif: 35, typeSalleRequis: null, equipementsRequis: [] };
+        expect(admet({ ...base, capacite: 30, limite: 40 }, lecon)).toBe(true);
+        expect(admet({ ...base, capacite: 40, limite: 30 }, lecon)).toBe(false);
+        expect(admet({ ...base, capacite: 35 }, lecon)).toBe(true);
+        expect(admet({ ...base, capacite: 34 }, lecon)).toBe(false);
+        const seance = { id: "l", enseignementId: 1, type: "TD", regime: "initiale", longueur: 1, enseignants: [], feuilles: [], effectif: 35, typeSalleRequis: "cours", equipementsRequis: [], distanciel: false };
+        const manques = (salle) => comptagesAvantGeneration({ lecons: [seance], creneaux: [], salles: [salle], voeux: [], enseignants: [] });
+        expect(manques({ id: 1, ...base, capacite: 30, limite: 40 }).some((a) => a.type === "aucune_salle")).toBe(false);
+        expect(manques({ id: 1, ...base, capacite: 50, limite: 30 }).some((a) => a.type === "aucune_salle")).toBe(true);
     });
 });

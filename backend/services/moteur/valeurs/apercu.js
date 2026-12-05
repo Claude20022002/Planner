@@ -52,9 +52,9 @@ const retireesDe = async (retirer, date) => {
  * @param {object} corps date_effet, lignes, regles ([{ id, choix }]), contraintes, retirer, id_periode, base
  * @param {string} auteur
  */
-export const apercuVersion = async ({ date_effet = aujourdhui(), lignes = [], regles = [], contraintes = [], retirer = [], id_periode, base }, auteur) => {
+export const apercuVersion = async ({ date_effet = aujourdhui(), lignes = [], regles = [], contraintes = [], retirer = [], id_periode, base, confirmation_marge }, auteur) => {
     exigerDate(date_effet);
-    const { normalisees, preparees, violations } = await preparerVersion({ date_effet, lignes, contraintes, retirer, regles }, auteur);
+    const { normalisees, preparees, violations } = await preparerVersion({ date_effet, lignes, contraintes, retirer, regles }, auteur, { confirmation: confirmation_marge === true });
     const nomDe = (id) => leCatalogue().parametres.find((p) => p.id === id)?.nom ?? id;
     const conflits = base === undefined || base === null ? [] : conflitsAvecLaBase({ lignes: normalisees, retraits: preparees.retraits, recentes: await versionsApresLaBase(base), nomDe });
     const formeValide = Array.isArray(contraintes) && !preparees.violations.some((v) => v.code === "forme_invalide");

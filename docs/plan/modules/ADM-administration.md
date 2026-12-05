@@ -12,7 +12,7 @@
 - l'élève et sa famille comme personnes : VSC ;
 - l'équipe Planner qui gère les écoles : PLA.
 
-**Tables possédées** : `Users`, `AuthSession`, `MfaDefi`, `MfaCodeSecours`, `PasswordResetToken`, `JournalSecurite`, `Desactivation`, `AnneeUniversitaire`, `Periode`, `ResponsableFiliere`.
+**Tables possédées** : `Enseignant`, `CompetenceEnseignant` (Personnes, réponse 18 du chef, 4 déc. ; aucun module ne les déclarait), `Users`, `AuthSession`, `MfaDefi`, `MfaCodeSecours`, `PasswordResetToken`, `JournalSecurite`, `Desactivation`, `AnneeUniversitaire`, `Periode`, `ResponsableFiliere`.
 
 ## Les rôles
 

@@ -124,8 +124,8 @@ public class ContraintesEmploiDuTemps implements ConstraintProvider {
 
     Constraint capaciteSalle(ConstraintFactory factory) {
         return factory.forEach(Lecon.class)
-                .filter(l -> l.getSalle() != null && l.getEffectif() > l.getSalle().getCapacite())
-                .penalize(HardMediumSoftScore.ONE_HARD, l -> 1 + (l.getEffectif() - l.getSalle().getCapacite()) / 10)
+                .filter(l -> l.getSalle() != null && l.getEffectif() > l.getSalle().getLimite())
+                .penalize(HardMediumSoftScore.ONE_HARD, l -> 1 + (l.getEffectif() - l.getSalle().getLimite()) / 10)
                 .asConstraint("Capacité de la salle");
     }
 

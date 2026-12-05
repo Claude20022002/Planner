@@ -6,7 +6,7 @@
 - l'assistant de l'enseignant ;
 - le tuteur de l'élève.
 
-**L'IA ne se vend pas à part** : elle est incluse (décision du 11 oct.). L'offre d'IA payante, VEN-08, est gelée.
+**L'IA ne se vend pas à part** : elle est incluse (décision du 11 oct.). L'offre d'IA payante, VEN-08, est gelée. **Précisé le 4 déc.** ([parcours et applications](../parcours-et-applications.md), réponses 5 et 17) : la génération d'un quiz par l'IA est gratuite dans un quota par établissement, fixé après mesure, puis passe par l'option IA (aucun prix : la vente reste gelée) ; l'enseignant peut aussi se servir de sa propre clé d'API (IAG-01).
 
 Module né le 27 nov. de la séparation des quiz et des jeux (QJE-17, réponse 3 du chef, [conception](../../conception/jeux/qje-17-separer-quiz-jeux.md)). **Les fonctions QJE-xx gardent leur numéro** ; une fonction nouvelle prend le code `IAG-` (table de correspondance : [README](../README.md), § 1).
 
@@ -20,6 +20,16 @@ Module né le 27 nov. de la séparation des quiz et des jeux (QJE-17, réponse 3
 - **Fournisseur** : il **n'est pas choisi en production** (loi 09-08). Q-16 et Q-24 visaient Haiku 5.5, sous enveloppe.
 - **Interrupteur** : aujourd'hui, la clé du serveur allume l'IA pour toutes les écoles. Aucun réglage par école n'existe (décision D2 du 18 nov.).
 
+## Actions par rôle
+
+Recopié du [parcours et applications](../parcours-et-applications.md), § 5, validé par le chef le 4 déc. Ce que le module apporte à l'administration est vendu ; les actions des rôles sont gratuites pour la personne. ★ : l'action existe aussi sans le module, sous sa forme simple (§ 4 du document).
+
+- **Vendu** : option.
+- **Scolarité, administration** : quota de l'école.
+- **Enseignant** : générer un quiz ou un résumé depuis un support, au-delà du quota gratuit (question 5).
+- **Étudiant** : réviser avec un tuteur.
+- **Parent** : —
+
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
@@ -27,6 +37,7 @@ Module né le 27 nov. de la séparation des quiz et des jeux (QJE-17, réponse 3
 | QJE-07 | Fournisseur d'IA en production : choix conforme à la loi 09-08, clé par école ou coûts séparés (canal I-15), quotas | IA-7, I-15 | 3 | M | — | à faire |
 | QJE-12 | Assistant IA de l'enseignant : séquence de cours, grille d'évaluation, commentaires de copie à relire ; aucune donnée d'élève envoyée | — | libre | M | QJE-07 | à faire |
 | QJE-13 | Tuteur IA pour l'élève, sur le contenu de ses cours | — | — | L | QJE-07, avis CNDP | conditionnel (règle « aucune donnée d'élève ») |
+| IAG-01 | Clé d'API de l'enseignant : l'enseignant prépare ses quiz avec son propre agent et sa clé ; la clé est à lui, chiffrée, jamais lue par l'école ni par Planner ; ses appels ne comptent pas dans le quota gratuit. Enjeu de sécurité : le plan revient au chef | nouvelle (réponse 17 du chef, 4 déc.) | — | — | — | à concevoir |
 | QJE-16 | Interrupteur de l'IA par école (aujourd'hui, la clé du serveur l'allume pour toutes) | — | 3 | à estimer | — | à faire, sans date : décision D2 du chef (18 nov.) ; une migration est probable, donc au chef |
 
 ## Critères de « terminé »

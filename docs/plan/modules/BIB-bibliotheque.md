@@ -7,6 +7,8 @@
 - les médias du Studio quiz ;
 - les documents servant de source à l'IA.
 
+**Vendu** ([parcours et applications](../parcours-et-applications.md), réponse 4 du chef, 4 déc.) : la bibliothèque partagée, avec les prêts de livres papier, est un module vendu ; l'envoi des supports reste gratuit, avec un quota de stockage par établissement fixé après mesure.
+
 **Hors module** :
 - l'organisation pédagogique des supports : COU ;
 - le Studio quiz lui-même : QJE.

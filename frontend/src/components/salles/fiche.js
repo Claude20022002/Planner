@@ -1,10 +1,13 @@
 /** Salle : formulaire vide, passage salle ↔ formulaire ↔ envoi, contrôles locaux, filtre et étage. Fonctions sans effet. */
+const entier = (valeur, min) => /^-?\d+$/.test(String(valeur).trim()) && Number(valeur) >= min;
 export const SALLE_VIDE = {
   nom_salle: '',
   type_salle: '',
   id_campus: '',
   capacite: '',
   capacite_examen: '',
+  marge_places: '',
+  capacite_max: '',
   etage: '',
   equipements: [],
   reservable_par: 'admin',
@@ -12,7 +15,7 @@ export const SALLE_VIDE = {
 };
 
 export const MODELE_CSV = [
-  'nom_salle;type_salle;capacite;campus;etage;equipements;capacite_examen;reservable_par',
+  'nom_salle;type_salle;capacite;campus;etage;equipements;capacite_examen;reservable_par;marge_places;capacite_max',
   'G-S01;Salle de cours;38;G;1;Vidéoprojecteur, Tableau blanc;19;admin',
   'ST-LABO01;Labo informatique;28;ST;1;28 postes, AutoCAD;;enseignants',
 ].join('\n');
@@ -26,6 +29,8 @@ export const formulaireDepuisSalle = (salle, idCampusParDefaut = '') =>
         id_campus: salle.id_campus,
         capacite: salle.capacite,
         capacite_examen: salle.capacite_examen ?? '',
+        marge_places: salle.marge_places ?? '',
+        capacite_max: salle.capacite_max ?? '',
         etage: salle.etage ?? '',
         equipements: salle.equipements || [],
         reservable_par: salle.reservable_par || 'admin',
@@ -42,6 +47,8 @@ export const erreursSalle = (form) => {
   if (!(Number(form.capacite) >= 1)) erreurs.capacite = 'capacityInvalid';
   // La capacité d'examen ne dépasse jamais la capacité
   if (form.capacite_examen !== '' && Number(form.capacite_examen) > Number(form.capacite)) erreurs.capacite_examen = 'examTooHigh';
+  if (form.marge_places !== '' && !entier(form.marge_places, 0)) erreurs.marge_places = 'extraSeatsInvalid';
+  if (form.capacite_max !== '' && !entier(form.capacite_max, 1)) erreurs.capacite_max = 'ceilingInvalid';
   return erreurs;
 };
 
@@ -52,6 +59,8 @@ export const donneesSalle = (form) => ({
   capacite: Number(form.capacite),
   id_campus: Number(form.id_campus),
   capacite_examen: form.capacite_examen === '' ? null : Number(form.capacite_examen),
+  marge_places: form.marge_places === '' ? null : Number(form.marge_places),
+  capacite_max: form.capacite_max === '' ? null : Number(form.capacite_max),
   etage: form.etage === '' ? null : Number(form.etage),
 });
 

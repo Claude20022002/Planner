@@ -24,6 +24,8 @@ describe("catalogue du moteur : paramètres", () => {
     });
 
     test("chaque règle du solveur a son paramètre, et aucun paramètre n'invente de règle", () => {
+        // Coût du dépassement fixé par la salle (marge, 2, 6 puis 18 par place) : aucun poids réglable, donc aucun paramètre
+        const SANS_POIDS = ["Places en trop, dans la marge de la salle"];
         const dossier = path.join(RACINE, "solver/src/main/java/ma/hestim/solver/contraintes");
         const java = readFileSync(path.join(dossier, "ContraintesEmploiDuTemps.java"), "utf8");
         const preferences = readFileSync(path.join(dossier, "PreferencesEmploiDuTemps.java"), "utf8");
@@ -33,7 +35,7 @@ describe("catalogue du moteur : paramètres", () => {
         const dansLeCode = [
             ...[...java.matchAll(/asConstraint\("([^"]+)"\)|, "([^"]+)"\);/g)].map((m) => m[1] ?? m[2]),
             ...[...preferences.matchAll(/public static final String \w+ = "([^"]+)";/g)].map((m) => m[1]),
-        ];
+        ].filter((nom) => !SANS_POIDS.includes(nom));
         const dansLeCatalogue = parametres.map((p) => p.regle_solveur).filter(Boolean);
         expect(dansLeCode).toHaveLength(21);
         expect([...dansLeCatalogue].sort()).toEqual([...dansLeCode].sort());
