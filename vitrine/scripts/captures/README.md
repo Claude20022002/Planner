@@ -37,7 +37,7 @@ node vitrine/scripts/captures/prendre-superieur.mjs
 node vitrine/scripts/captures/prendre-superieur.mjs --arabe
 ```
 
-Le test unitaire vérifie que la liste des fichiers attendus refuse un écran manquant. ffmpeg avec libwebp, ou Python avec Pillow, encode les WebP.
+Le test unitaire vérifie que la liste des fichiers attendus refuse un écran manquant. ffmpeg avec libwebp, ou Python avec Pillow, encode les WebP. Le fichier de 1 440 px est en qualité 40, celui de 720 px en qualité 74. À 74, une capture de 1 440 px fait dépasser 200 Ko dès qu'une page en compte une (EP-19, candidat le plus lourd du srcset).
 
 Les captures sources du lot visé sont conservées dans
 `docs/presentation/video/public/captures-site/emploi-du-temps/`. Après un nouveau visa, copier

@@ -17,8 +17,11 @@ test('l\'accueil place la phrase, les captures et les illustrations, sans person
   const contact = lire('src/components/accueil/Contact.astro');
   assert.match(emploi, /PhraseDefilement/);
   assert.match(emploi, /seance-non-placee/);
+  assert.match(emploi, /pleine=\{false\}/);
   assert.match(appel, /appel-seance/);
+  assert.match(appel, /pleine=\{false\}/);
   assert.match(ouverture, /semaine-groupe/);
+  assert.equal(ouverture.includes('pleine={false}'), false);
   assert.match(ouverture, /chargement="eager"/);
   assert.match(pourquoi, /composer-la-semaine\.svg/);
   assert.match(contact, /faire-le-point\.svg/);

@@ -20,7 +20,7 @@ const { t, langue } = Astro.props;
     <p>{t('emploi.refus')}</p>
     <BoutonPrincipal href={chemin(langue, pageModule('emploiDuTemps'))} variante="lien">{t('emploi.lien')}</BoutonPrincipal>
   </div>
-  <CaptureEcran ecran="seance-non-placee" langue={langue} alt={t('emploi.capture')} />
+  <CaptureEcran ecran="seance-non-placee" langue={langue} alt={t('emploi.capture')} pleine={false} />
 </SectionDeuxColonnes>
 
 <style>

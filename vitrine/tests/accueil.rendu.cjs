@@ -20,9 +20,11 @@ for (const langue of ['fr', 'en']) {
       ? 'Planner calcule l\'emploi du temps de votre établissement. Pour chaque séance qu\'il ne peut pas placer, il dit pourquoi.'
       : 'Planner builds your school\'s timetable. For each session it cannot place, it says why.';
     assert.ok(html.includes(phrase.replaceAll("'", '&#39;')), phrase);
-    for (const ecran of ['semaine-groupe', 'seance-non-placee', 'appel-seance']) {
-      assert.ok(html.includes(`/captures/${ecran}/${langue}-1440.webp`), ecran);
+    assert.ok(html.includes(`/captures/semaine-groupe/${langue}-1440.webp`));
+    assert.ok(html.includes(`/captures/semaine-groupe/${langue}-720.webp`));
+    for (const ecran of ['seance-non-placee', 'appel-seance']) {
       assert.ok(html.includes(`/captures/${ecran}/${langue}-720.webp`), ecran);
+      assert.equal(html.includes(`/captures/${ecran}/${langue}-1440.webp`), false, ecran);
     }
     assert.equal(html.includes('data-personnage'), false);
     const alts = langue === 'fr'

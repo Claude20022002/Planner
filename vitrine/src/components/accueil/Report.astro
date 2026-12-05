@@ -16,7 +16,7 @@ const ICONES = [Send, CircleCheck, BellRing, CalendarCheck];
 ---
 <SectionDeuxColonnes id="report" ton="gris" titre={t('report.titre')}>
   <p class="intro">{t('report.texte')}</p>
-  <CaptureEcran ecran="report-valide" langue={langue} alt={t('report.capture')} />
+  <CaptureEcran ecran="report-valide" langue={langue} alt={t('report.capture')} pleine={false} />
   <ol class="etapes">
     {etapes.map((etape, i) => {
       const Icone = ICONES[i];
