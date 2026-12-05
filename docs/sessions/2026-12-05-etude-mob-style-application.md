@@ -34,7 +34,7 @@ Proposer un meilleur style pour l'application mobile, d'après le site vitrine e
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
-| 1 à 6 | Questions au chef de l'étude (§ 8) : identifiant, Lucide, jeu maison, pilule, fond de la barre d'onglets, Lottie | | en attente (chef) |
+| 1 à 6 | Questions au chef de l'étude (§ 8) : identifiant, Lucide, jeu maison, pilule, fond de la barre d'onglets, Lottie | reposées au chef dans un commentaire de la PR #383 (Whissy, 5 déc., 21 h) | en attente (chef) |
 | 7 | Séances fictives dans la base locale | oui (Whissy) | réglée |
 | 8 | Captures : école fictive | oui (Whissy) | réglée |
 
