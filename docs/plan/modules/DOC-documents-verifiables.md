@@ -37,7 +37,7 @@ Recopié du [parcours et applications](../parcours-et-applications.md), § 5, va
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
 |---|---|---|---|---|---|---|
 | DOC-01 | Certificats de scolarité, attestations et relevés, avec un code de vérification ; modèles par école | — | 3 | M | VSC-02 | plan validé (migration 0094) |
-| DOC-02 | Diplômes vérifiables : page publique de vérification (elle ne montre que ce que l'école autorise), archivage, révocation | — | 3 | M | DOC-01, VSC-04 | à faire |
+| DOC-02 | Diplômes vérifiables : page publique de vérification (elle ne montre que ce que l'école autorise), archivage, révocation | — | 3 | M | DOC-01 | plan validé (migration 0096) |
 
 ## Critères de « terminé »
 
