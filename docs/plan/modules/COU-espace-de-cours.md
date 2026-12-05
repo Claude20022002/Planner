@@ -31,14 +31,14 @@ Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : suppo
   - annonces des enseignants (EC-5, **éteintes** par `ANNONCES_ENSEIGNANTS_ACTIVES`) ;
   - lien de visio (EC-11, migration 0058).
 - **Sondage de l'enseignant à sa classe** (EC-9, migration 0059, fusionné le 7 novembre) : anonyme, derrière l'interrupteur de l'école. Dépouillement papier (EP-18, migration 0091) : l'enseignant saisit les voix papier ; le seuil d'anonymat porte sur les réponses en ligne seulement (décision du chef du 29 nov.), le papier reste toujours visible.
-- **Devoirs** : le quiz existe (`devoirRoutes`) mais est **éteint** (`DEVOIRS_ACTIFS=false`). Le devoir fichier (COU-02, lot a, migration 0101) dépose l'énoncé et la copie dans MinIO (domaine `devoirs`) ; le BLOB historique reste. La note papier sans fichier est prévue. Le tout est **éteint** (`DEVOIRS_FICHIER_ACTIFS` absent ou différent de `true`). L'interface et les notifications ne sont pas dans ce lot.
+- **Devoirs** : le quiz existe (`devoirRoutes`) mais est **éteint** (`DEVOIRS_ACTIFS=false`). Le devoir fichier (COU-02, lot a, migration 0101) dépose l'énoncé et la copie dans MinIO (domaine `devoirs`) ; le BLOB historique reste. `GET /api/devoirs/fichiers` liste, pour l'enseignant, les devoirs qu'il a donnés (50 au plus) et, pour l'étudiant, ceux de ses classes avec l'état de son seul rendu. La note papier sans fichier est prévue. Le tout est **éteint** (`DEVOIRS_FICHIER_ACTIFS` absent ou différent de `true`). L'interface et les notifications ne sont pas dans ce lot.
 
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
 |---|---|---|---|---|---|---|
 | COU-01 | Sondage de l'enseignant à sa classe | EC-9 | libre | S | — | fait (#148) |
-| COU-02 | Devoirs avec rendu de fichier, après une revue de sécurité (taille, type, signature — sans antivirus produit pour l'instant —, stockage MinIO BIB-05 ; StudyLib n'est plus redéployé, voie B du 21 nov.) | EC-2 | 3 | L | BIB-05 (BIB-01 absorbée) | plan visé le 5 déc. ; lot a écrit (`feat/cou-02-devoirs`, migration 0101) ; lots b et c à faire |
+| COU-02 | Devoirs avec rendu de fichier, après une revue de sécurité (taille, type, signature — sans antivirus produit pour l'instant —, stockage MinIO BIB-05 ; StudyLib n'est plus redéployé, voie B du 21 nov.) | EC-2 | 3 | L | BIB-05 (BIB-01 absorbée) | plan visé le 5 déc. ; lot a écrit (`feat/cou-02-devoirs`, migration 0101, liste `GET /api/devoirs/fichiers`) ; lots b et c à faire |
 | COU-03 | Commentaires sur un support ou un devoir | EC-6 | 3 | M | COU-02 | à faire |
 | COU-04 | Questions partagées de la classe | EC-7 | 3 | M | — | à faire |
 | COU-05 | « Vu » : l'enseignant sait qui a ouvert un support ou une annonce | EC-8 | 3 | M | — | à faire |

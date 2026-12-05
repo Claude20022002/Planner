@@ -5,70 +5,84 @@
 | Fait par | agent de Cursor |
 | Chantier | COU |
 | Dossier de travail | `..\travaux-planner\cou-02-devoirs` |
-| Dernier commit | `bd9cb259` |
+| Dernier commit | `76880a99` |
 
 ## Objectif de la session
 
-Lot a de COU-02 : migration, domaine MinIO, API fichier (énoncé, copie, note, y compris sans fichier) et tests de sécurité. Pas l'interface, pas le drapeau du site, pas les notifications.
+Corrections du lot a après relecture : tests d'intégration qui prouvent vraiment la suppression et l'isolement, liste `GET /api/devoirs/fichiers`, morsure des contrôles, et ce que le plan demande encore avant d'allumer le drapeau.
 
 ## Plan
 
-[docs/conception/espace-de-cours/cou-02-devoirs.md](../conception/espace-de-cours/cou-02-devoirs.md) — visé par le chef le 5 déc. 2026 à 18 h 05. Consigne du lot : `boites/cursor/entree` du 5 déc. 19 h 38 (rangée dans `traites` en fin de session).
+[docs/conception/espace-de-cours/cou-02-devoirs.md](../conception/espace-de-cours/cou-02-devoirs.md) — visé par le chef le 5 déc. 2026 à 18 h 05. Consigne de correction : boîte du 5 déc. 20 h 22.
 
 ## Fait
 
-- `138b4841` — fusion de `origin/main` dans `feat/cou-02-devoirs` (la branche était en retard ; aucun conflit à trancher à la main).
-- `9cc287d6` — migration 0101 (étendre sans retirer le BLOB), domaine `devoirs` dans le stockage, API fichier derrière `DEVOIRS_FICHIER_ACTIFS` éteint, tests.
-- `bd9cb259` — fiche de session et fichier du module COU.
+- `138b4841` — fusion de `origin/main` dans `feat/cou-02-devoirs`.
+- `9cc287d6` — migration 0101, domaine MinIO `devoirs`, API fichier, tests.
+- `bd9cb259` — fiche et fichier du module. `8bc5a768` — sha de cette fiche.
+- `76880a99` — corrections : liste `GET /api/devoirs/fichiers` (`services/devoirs/listeFichier.js`, 84 lignes ; `rendusFichier.js` reste à 270), descente 0101 appelée directement, remplacement prouvé par la suppression de l'ancienne clé, drapeaux remis à leur valeur d'avant.
 
 ## Vérifié
 
-- Tests unitaires, après remise des contrôles : 3 suites, 53 tests, tous verts (`devoirsFichier`, `bibliothequeStockage`, `bibliothequeFichiers`).
-- Chaque contrôle unitaire a été retiré, le test a échoué, le contrôle a été remis :
-  - signature retirée : « une signature qui ne correspond pas au type annoncé est refusée » échoue (`aucune erreur levée`) ;
-  - taille retirée : « 20 Mo passent, un octet de plus est refusé » échoue (`aucune erreur levée`) ;
-  - type hors jeu retiré : le test échoue (statut `undefined` au lieu de 415).
-- ESLint sur les fichiers du lot : rien à signaler.
-- Suite d'intégration (devoirs, devoirs fichier, bibliothèque deux écoles) : **non lancée**. Rien n'écoute sur le port 3307, et la liste des commandes permises à l'agent ne contient pas Docker. Les tests d'isolation, de retard, de refus après note, de drapeau, de classe et de note papier sont écrits (`backend/tests/integration/devoirsFichier.test.js`, 9 tests) ; leur morsure n'a pas été constatée sur une base.
+Suite d'intégration sur la base de test du port 3362, contrôles en place : **3 suites, 33 tests, tous verts**.
+
+- `devoirsFichier.test.js` : 10
+- `devoirs.test.js` : 10
+- `bibliothequeDeuxEcoles.test.js` : 13
+
+ESLint sur les fichiers du correctif : rien.
+
+Chaque contrôle de sécurité a été retiré, le test a échoué (1 échec, 9 réussis sur les 10 de `devoirsFichier.test.js`), puis le contrôle a été remis :
+
+- copie d'un camarade (`idUser !== user.id_user` retiré dans `lireCopie`) : l. 125, attendu 404, reçu 200 ;
+- étudiant hors classe (`estVise` retiré dans `deposerCopie`) : l. 127, attendu 404, reçu 200 ;
+- enseignant hors classe, énoncé (403 retiré dans `exigerVisible`) : l. 117, attendu 403, reçu 404 ;
+- enseignant hors classe, copie (`peutGerer` retiré dans `lireCopie`) : l. 133, attendu 403, reçu 200 ;
+- retard (`enRetard` forcé à faux) : l. 155, attendu `true`, reçu `false` ;
+- 409 après la note (refus retiré) : l. 147, attendu 409, reçu 200 ;
+- drapeau éteint (middleware qui laisse passer) : l. 194, attendu six 503, reçu 201 puis cinq 200 ;
+- note papier (fichier exigé) : l. 165, attendu 200, reçu 404 ;
+- liste, autre groupe (filtre de groupe retiré) : l. 242, l'étudiant de l'autre groupe voit le devoir 3 ;
+- liste, copie d'un camarade (`id_user` retiré) : l. 231, note 7 et `rendu: true` au lieu de `null` et `false`.
+
+Les tests unitaires du lot (53) n'ont pas été relancés : aucun fichier qu'ils couvrent n'a changé.
 
 ## Écarts avec le plan
 
-- Le plan (question 8) retire le BLOB `contenu` après comptage. La consigne du lot a interdit toute suppression de colonne ou de table (« étendre puis contracter »). `contenu` devient facultatif ; les nouveaux fichiers n'y écrivent plus. La contraction reste à faire, avec le comptage.
-- `shared/fonctions.js` n'est pas modifié (lot c, et COU-12 touche ce fichier). Le serveur lit `DEVOIRS_FICHIER_ACTIFS`, éteint tant que la valeur n'est pas `true`.
-- Aucune notification « Nouveau devoir » ni « Devoir corrigé » (lot c).
-- Les routes quiz répondent toujours 404 pour un devoir `fichier` (elles supposent des questions). Les routes fichier, sous l'autre drapeau, le servent.
-- `mode_rendu` vaut `fichier` ou `papier` (le plan écrit aussi `sans_fichier` comme synonyme de papier).
+- Le plan (question 8) retire le BLOB `contenu`. La consigne du lot a l'interdit dans cette migration. `contenu` reste, facultatif. La contraction demandera un **nouveau numéro de migration**, à demander au coordinateur le moment venu.
+- `shared/fonctions.js` n'est pas modifié (lot c). Le serveur lit `DEVOIRS_FICHIER_ACTIFS`.
+- Aucune notification (lot c).
+- `GET /api/devoirs` reste la liste des quiz, sous `DEVOIRS_ACTIFS`. Les devoirs fichier sont sous `GET /api/devoirs/fichiers` et `DEVOIRS_FICHIER_ACTIFS` (plan § 4.3).
+- `mode_rendu` vaut `fichier` ou `papier`.
 - Les images PNG, JPEG et WebP sont acceptées en plus du jeu Bibliothèque (question 3, visée).
-- `docs/plan/suivi.md` sur `origin/main` dit encore « 0101 et plus : libres ». La migration 0101 est écrite quand même, sur la consigne, et `suivi.md` n'a pas été modifié.
 
 ## Questions
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
-| 1 | `suivi.md` ne réserve pas 0101, la consigne si. Faut-il la marquer réservée pour COU-02 ? | | ouverte, coordinateur |
+| 1 | `suivi.md` ne réserve pas 0101, la consigne si. Faut-il la marquer réservée pour COU-02 ? | 0101 est réservée pour COU-02 dans `suivi.md`, sur la branche de coordination (`doc/etude-planificateurs`, PR #345). Elle arrivera sur `main` à la fusion de #345. Rien à faire ici. | répondue |
 
 ## État laissé
 
-- COU-02 → lot a écrit, en cours, branche `feat/cou-02-devoirs`. Lots b (interface) et c (drapeau du site, notifications, recette) non commencés. La suite d'intégration n'a pas de chiffre.
+- COU-02 → lot a corrigé, en cours, branche `feat/cou-02-devoirs`. Lots b (interface) et c (drapeau du site, notifications, conservation, anonymisation, recette) non commencés.
 - Chantier COU : le lot a de COU-02 est le seul travail de cette session.
 
 ## Reste à faire, dans l'ordre
 
-1. Lancer MySQL de test (port 3307) et la suite d'intégration : `devoirs.test.js`, `devoirsFichier.test.js`, `bibliothequeDeuxEcoles.test.js`. Pour chaque test de sécurité encore non prouvé (copie d'un autre, hors classe, enseignant hors classe, retard, 409 après note, drapeau éteint, note papier), retirer la vérification, constater l'échec, la remettre.
-2. Le coordinateur marque 0101 dans `suivi.md`.
-3. Lot b : interface web enseignant et étudiant.
-4. Lot c : `DEVOIRS_FICHIER_ACTIFS` dans `shared/fonctions.js`, notifications, recette. Ne pas le faire tant que COU-12 tient ce fichier.
-5. Plus tard : contraction du BLOB, après le comptage de la question 8.
+1. Lot b : interface web enseignant et étudiant. La liste à afficher est `GET /api/devoirs/fichiers`.
+2. Lot c, **avant d'allumer le drapeau** : `DEVOIRS_FICHIER_ACTIFS` dans `shared/fonctions.js`, notifications, recette. Ne pas le faire tant que COU-12 tient `shared/fonctions.js`.
+3. **Q18, conservation** (lot c, avant le drapeau) : 2 ans après `date_limite`, puis purge de l'objet MinIO et des métadonnées. Les énoncés suivent la même durée.
+4. **Q19, anonymisation** (lot c, avant le drapeau) : à l'anonymisation d'un compte, supprimer les objets MinIO et les lignes (`FichiersDevoirs`, rendus) de la personne. Pas de conservation anonymisée des objets.
+5. Contraction du BLOB `contenu`, après le comptage de la question 8. Nouveau numéro de migration à demander au coordinateur à ce moment-là. Pas dans 0101.
 
 ## Commandes pour le chef de projet
 
 ```powershell
-docker run -d --name hestim_mysql_test -e MYSQL_ROOT_PASSWORD=test_root -e MYSQL_DATABASE=hestim_test -p 3307:3306 mysql:8.4.13
 git -C "..\travaux-planner\cou-02-devoirs" push -u origin feat/cou-02-devoirs
 gh pr create --base main --head feat/cou-02-devoirs --title "COU-02 : devoirs fichier (lot a)" --fill
 ```
 
-La branche attend la relecture du coordinateur. La suite d'intégration n'a pas tourné ici.
+La branche attend la relecture du coordinateur. La suite d'intégration des trois fichiers est verte (33/33) sur le port 3362.
 
 ## Prompt de reprise
 
@@ -78,16 +92,19 @@ dans le dossier ..\travaux-planner\cou-02-devoirs.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/espace-de-cours/cou-02-devoirs.md et cette fiche
 (docs/sessions/2026-12-05-feat-cou-02-devoirs.md).
-Fait : fusion de origin/main (138b4841) ; lot a commité (9cc287d6) : migration 0101
-(cle_objet, empreinte, mode_rendu, BLOB conservé et facultatif), domaine MinIO « devoirs »,
-API énoncé / copie / note papier derrière DEVOIRS_FICHIER_ACTIFS éteint.
-Tests unitaires 53/53. La suite d'intégration n'a pas tourné (MySQL 3307 absent).
-Reste : lancer l'intégration (devoirs, devoirsFichier, bibliothequeDeuxEcoles) et prouver
-que les tests de sécurité qui restent mordent ; puis lot b (interface), lot c (drapeau du site,
-notifications, recette). Ne pas toucher shared/fonctions.js ni backend/services/annonces/
-sans consigne. Ne pas supprimer le BLOB dans ce lot.
-Questions en attente : le coordinateur doit-il marquer 0101 réservée dans suivi.md
-(le fichier dit encore « libres ») ?
+Fait : fusion de origin/main (138b4841) ; lot a (9cc287d6) ; corrections (76880a99) :
+migration 0101 appelée directement à la descente, domaine MinIO « devoirs »,
+API énoncé / copie / note papier, GET /api/devoirs/fichiers (enseignant : 50 au plus,
+les siens ; étudiant : ses classes, son rendu seulement).
+Suite d'intégration 33/33 (devoirsFichier 10, devoirs 10, bibliothequeDeuxEcoles 13)
+sur le port 3362. Les contrôles de sécurité ont mordu, puis ont été remis.
+Reste : lot b (interface, la liste est GET /api/devoirs/fichiers) ; lot c avant le drapeau
+(shared/fonctions.js, notifications, recette, Q18 conservation 2 ans après date_limite,
+Q19 suppression des objets et des lignes à l'anonymisation). La contraction du BLOB
+demande un nouveau numéro de migration, à demander au coordinateur le moment venu.
+Ne pas toucher shared/fonctions.js ni backend/services/annonces/ sans consigne.
+Ne pas modifier suivi.md. Question 1 répondue : 0101 est réservée sur la branche
+de coordination (PR #345).
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
 ```
