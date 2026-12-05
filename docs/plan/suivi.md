@@ -6,6 +6,14 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 5 décembre 2026, 4 h 55 (coordinateur de nuit)
+
+**Fusionnée** : **#340** QUA-14 (4 h 28, CI verte). CI de `main` après #327 : tous les tests verts ; seul le job « Publier solver » échoue (Maven Central a répondu 429 pendant la construction de l'image), non relancé.
+
+**PR ouverte** : **#341** ADM-11 (migration **0098**, plan et migration visés par le chef le 2 déc.) : recette complète du coordinateur, parcours ADM-11 et Calendrier 3/3 après les corrections de l'agent de Cursor (`d14cb04d`), puis 2/2 sur l'arbre réuni avec #340 ; CI en cours.
+
+**En cours** : **QUA-13 lot a** (profil administration, de la base neuve au premier emploi du temps publié) : sous-agent du coordinateur, `test/qua-13-recette-automatique` remise sur `main` (`a3562d3c`), base jetable sur le port 3351 ; R14 (Claude n° 1, pas encore commencée à 4 h 50). **Bloquées** : ADM-01 et ADM-03 attendent VSC-01 (conception à geler, #215).
+
 ## État au 5 décembre 2026, 4 h 15 (coordinateur de nuit)
 
 **Fusionnées depuis 3 h 10** : **#339** E2, le noyau dans `solver/` (3 h 24) ; **#327** UIX-11 accueil de l'administration (3 h 57, vérifiée en local sur l'arbre fusionné avec `main`, parcours 16/16).
@@ -256,7 +264,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0095 | INS-01, lot a : sessions de candidature, candidatures, pièces attendues et pièces ; réservée par le coordinateur le 30 nov. au visa du chef (les lots b et c demanderont un numéro s'il le faut) ; code à l'ouverture du chantier INS | réservée |
 | 0096 | DOC-02 : statut `revoque`, type `diplome`, colonnes d'archive, `ModeleDocument.champs_publics` ; réservée par le coordinateur le 30 nov. au visa du chef ; code après DOC-01, à l'ouverture du chantier DOC | réservée |
 | 0097 | INS-03 : catalogue `EtatAccreditation` et table `AccreditationFiliere` (`Filiere` inchangée) ; réservée par le coordinateur le 30 nov. au visa du chef ; code après INS-01, à l'ouverture du chantier INS | réservée |
-| 0098 | ADM-11 : pays facultatif des jours fériés dans `ConfigurationEtablissement` ; réservée par le coordinateur le 2 déc. ; réponses 2 à 6 du plan confirmées par le chef le 2 déc. | réservée |
+| 0098 | ADM-11 : pays facultatif des jours fériés dans `ConfigurationEtablissement` ; réservée par le coordinateur le 2 déc. ; réponses 2 à 6 du plan confirmées par le chef le 2 déc. ; écrite (`0098-pays-feries.js`), PR #341 | utilisée (PR ouverte) |
 | 0099 | MOT-14 calendrier du supérieur : `GroupesPeriodes`, dates sur `EnseignementGroupes` ; réservée par le coordinateur le 3 déc. au visa du chef | réservée |
 | 0100 | MOT-14 marge de capacité : `Salles.marge_places`, `Salles.capacite_max` ; réservée par le coordinateur le 3 déc. au visa du chef | réservée |
 | 0101 et plus | libres | — |
@@ -314,7 +322,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [ADM-07](modules/ADM-administration.md) | Enseignants partagés entre écoles | 7 | M | à faire |  |
 | [ADM-08](modules/ADM-administration.md) | Annuaire de l'école | — | M | reporté |  |
 | [ADM-09](modules/ADM-administration.md) | Échanges OneRoster | — | M | reporté |  |
-| [ADM-11](modules/ADM-administration.md) | Fériés selon le pays choisi par l'école, ou aucun (EP-5) | 3 | M | à faire : créée le 21 nov. (chef), après ADM-02 |  |
+| [ADM-11](modules/ADM-administration.md) | Fériés selon le pays choisi par l'école, ou aucun (EP-5) | 3 | M | PR ouverte : #341 (recette du coordinateur, 5 déc.) | #341 |
 | [VSC-01](modules/VSC-vie-scolaire.md) | Modèle de données du scolaire (conception seule, avec diagrammes) | 1 | L | en cours : plan validé (chef, 18 nov.), conception écrite et corrigée, N7 ajouté (#215, poussée le 21 nov.) ; à relire par les groupes A et B, puis gelée sans code | #215 |
 | [VSC-02](modules/VSC-vie-scolaire.md) | Élèves et familles | 6 | L | à faire |  |
 | [VSC-03](modules/VSC-vie-scolaire.md) | Absences prévenues aux parents, justificatifs, saisie déléguée (EP-6) | 6 | M | à faire |  |
@@ -480,7 +488,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [RES-02](modules/RES-ressources.md) | Salles de travail (réservation par les étudiants) | — | à estimer | à concevoir (T5, réponse 20) |  |
 | [SUI-01](modules/SUI-suivi.md) | Alertes d'assiduité | — | à estimer | à concevoir (T5, réponse 20) |  |
 | [IAG-01](modules/IAG-ia.md) | Clé d'API de l'enseignant : chiffrée, jamais lue par l'école ni par Planner, hors quota gratuit | — | à estimer | à concevoir (T5, réponse 17) ; enjeu de sécurité : plan validé par le chef |  |
-| [QUA-14](modules/QUA-qualite-docs.md) | Parcours de démonstration indépendants du passage de minuit | libre | S | en cours : plan visé le 5 déc. ([mission](missions/qua-14.md)) | `fix/qua-14-parcours-minuit` |
+| [QUA-14](modules/QUA-qualite-docs.md) | Parcours de démonstration indépendants du passage de minuit | libre | S | fait : #340 fusionnée le 5 déc. (4 h 28) | #340 |
 
 ## Conception UIX-06a proposée le 15 novembre
 

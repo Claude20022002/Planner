@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | ouverte |
+| État | PR #341 ouverte le 5 déc. (4 h 35), après recette complète du coordinateur ; fusion à CI verte |
 | Agent | agent de Cursor (sans éditeur) ; Codex a écrit le premier lot (générateurs, sélection) le 2 déc. |
 | Modèle recommandé | le plus fort de Cursor, effort élevé : migration et concurrence |
 | Attribuée le | 2026-12-05, par le coordinateur de nuit ; plan et migration visés par le chef le 2 déc. (« 1 oui », `decisions.md`) |

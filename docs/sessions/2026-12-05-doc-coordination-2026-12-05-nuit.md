@@ -70,4 +70,17 @@ Reste à faire : CI de #339 puis fusion ; ADM-11, intégration rejouée, migrati
 
 Observation : la descente des migrations suit l'ordre des noms (Umzug), pas l'ordre d'application : sur une base où 0100 est passée avant 0098, une descente défait d'abord 0100.
 
-Reste à faire : CI de #340 puis fusion ; ADM-11, corrections de Cursor puis parcours rejoués, PR, fusion ; R14 (relecture du rapport de Claude n° 1, plan au chef) ; bascule du banc sur `solver/` après E2 (à confier : `etude/mot-14-banc-solveur` est la branche où écrit Claude n° 1) ; QUA-13 lot a (à proposer à Claude n° 1 après R14).
+## Suite (4 h 15 à 4 h 55)
+
+| Objet | Où |
+|---|---|
+| **#340 fusionnée** (4 h 28, `a3562d3c`) : CI verte, tête vérifiée | GitHub |
+| CI de `main` après #327 : tests verts ; « Publier solver » en échec (Maven Central, 429), non relancé | run `47476059853` |
+| **ADM-11** : corrections de Cursor relues (`d14cb04d` : `displayEmpty`, libellé « 2026-2027 », message du serveur gardé) ; parcours ADM-11 et Calendrier **3/3** ; périmètre conforme ; branche poussée ; **PR #341** ; parcours rejoués sur l'arbre réuni avec #340 : 2/2 (premier passage à froid au-delà de 90 s) | `feat/adm-11-feries-pays` |
+| **QUA-13 lot a** confié à un sous-agent (voir `decisions.md`, 4 h 50) : branche remise sur `main`, base jetable `planner_mysql_qua13` (port 3351) | `test/qua-13-recette-automatique` |
+| Point envoyé à Claude n° 1 (R14 pas encore prise ; bascule du banc proposée après R14) | `boites\claude-1\entree\2026-12-05-0450-point.md` |
+| ADM-01 et ADM-03 bloquées par VSC-01 (#215, conception à geler) ; EXP demande le serveur ; rien d'autre à prendre tout de suite dans les chantiers ouverts | `suivi.md` |
+
+Reste à faire : CI de #341 puis fusion ; rapport du sous-agent de QUA-13 lot a, relecture, PR ; R14 (réponse de Claude n° 1) ; manques trouvés par la recette, à ranger en fonctions ; message au chef au réveil.
+
+Reste à faire (4 h 15, pour mémoire) : CI de #340 puis fusion ; ADM-11, corrections de Cursor puis parcours rejoués, PR, fusion ; R14 (relecture du rapport de Claude n° 1, plan au chef) ; bascule du banc sur `solver/` après E2 (à confier : `etude/mot-14-banc-solveur` est la branche où écrit Claude n° 1) ; QUA-13 lot a (à proposer à Claude n° 1 après R14).
