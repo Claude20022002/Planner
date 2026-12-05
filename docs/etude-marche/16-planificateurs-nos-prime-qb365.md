@@ -101,11 +101,15 @@ Les propositions de forme (1 à 4) viennent de nOS ; elles touchent l'interface 
 5. **Scénarios comparés côte à côte** (deux à quatre versions d'un emploi du temps, avec leurs indicateurs) : Planner garde déjà des versions réactivables ; il manque la comparaison. *Proposition : idée à inscrire au registre, sans chantier aujourd'hui.*
 6. **Prix** : nOS publie une grille simple par élève et par an ; Prime (149 à 299 $ par an, à confirmer) et QB365 (5 900 ₹ par an) vendent le générateur seul pour quelques centaines de dollars au plus. Cela confirme qu'il ne faut **pas** vendre Planner comme « un générateur », mais comme le pack qui le prolonge (15-modules-et-packs.md). Aucun prix n'est proposé ici (décision du 13 nov. : après VEN-02).
 
-## 7. Questions au chef
+## 7. Réponses du chef (5 décembre, outil de questions)
 
-1. **Timefold 1.x (§ 5)** : rester en 1.35 jusqu'à la fin de MOT-04, passer en 2.x libre sans `ScoreAnalysis`, ou demander un prix à Timefold ? *Proposition : rester en 1.35 et accélérer MOT-04, dont l'évaluateur rend `ScoreAnalysis` inutile ; demander quand même un devis, pour chiffrer la solution de repli.*
-2. **Propositions 1 à 5** : lesquelles inscrire au registre (03-propositions.md) ? *Proposition : 1, 2 et 4 tout de suite ; 3 avec la prochaine mission du site ; 5 en attente.*
-3. **Prime Timetable** : faut-il un essai réel de l'offre gratuite (30 jours, données fictives) pour comparer le générateur au nôtre sur le même jeu ? *Proposition : oui, dans le banc de MOT-14, sans donnée réelle.*
+1. **Timefold 1.x** : on **garde 1.35 en attendant**. Le chef demande si l'on peut reprendre cette version pour en faire la nôtre et l'améliorer. Réponse du coordinateur, **à confirmer par le chef** :
+   - *Le droit* : oui. Timefold 1.35 est sous licence Apache 2.0, qui permet de copier, modifier et vendre, à condition de garder la licence et l'avis `NOTICE`, de signaler les fichiers modifiés et de ne pas appeler notre version « Timefold » (la marque n'est pas cédée). L'analyse des règles (`ScoreAnalysis`) y est encore libre.
+   - *Le fond* : cette « version à nous » existe déjà, et sans copier Timefold. Le **noyau de MOT-14**, écrit pour Planner, est sur `main` dans `solver/…/noyau/` ; il résout les 43 instances du jeu de développement, Timefold seul 19 (3 déc.). Le plan d'intégration validé le 4 déc. garde Timefold par défaut jusqu'à la note sur 10, puis seulement en repli.
+   - *Ce que coûterait une reprise de Timefold* : maintenir seuls un moteur entier, écrit par une équipe à plein temps, et en porter les correctifs. Effort mieux placé dans notre noyau.
+   - *Proposition* : garder 1.35 en repli sans y toucher ; finir l'intégration du noyau (E2 et suite) ; l'évaluateur hors solveur remplace `ScoreAnalysis`. Ne reprendre le code de Timefold 1.35 que si le noyau échouait à la note, et seulement le morceau utile, licence et `NOTICE` gardées.
+2. **Propositions** : P-90 à P-93 retenues (raisons de refus fixes, écart au meilleur possible, pages limites et sécurité, IA avec confirmation) ; le chef ajoute **le style du site de nOS**, effets au défilement et illustrations (P-94, à regarder dans un navigateur par la mission VIT, sans rien copier). Scénarios côte à côte en attente (P-96).
+3. **Prime Timetable** : essai retenu dans le banc de MOT-14, données fictives (P-95).
 
 ## Sources (lues le 5 décembre 2026)
 

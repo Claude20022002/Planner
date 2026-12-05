@@ -172,3 +172,15 @@ Par ordre chronologique. Une décision remplacée reste dans le tableau, avec ce
 | P-87 | 17 nov. | Ne pas utiliser la faille des présences d'OpenEduCat en communication ; ajouter aux tests de Planner une vérification qu'aucune route n'est ouverte sans connexion hors d'une liste écrite (PLA-04, EXP-08). | 11-etude-openeducat.md § 4.3 | test des routes repris en EP-15 (17 nov., à valider avec la PR) ; communication à trancher |
 | P-88 | 17 nov. | Garder les contrôles de conflit de Planner toujours actifs, avec le forçage tracé actuel. | 11-etude-openeducat.md § 4.1 | reprise en EP-14 (17 nov., à valider avec la PR) |
 | P-89 | 17 nov. | Format importable par Odoo dans FIN-02 et ADM-03 ; échange limité (élèves, groupes, enseignants) si une école pilote a déjà Odoo. | 11-etude-openeducat.md § 8 | export Odoo repris en FIN-05 (17 nov.) ; échange limité à trancher |
+
+### Étude des planificateurs (5 déc.)
+
+| N° | Date | Proposition | Origine | Statut |
+| --- | --- | --- | --- | --- |
+| P-90 | 5 déc. | Un vocabulaire fixe de raisons de refus : chaque séance non placée ou report refusé reçoit une raison d'une liste courte, en français courant. | 16-planificateurs-nos-prime-qb365.md § 6 (nOS) | **retenue par le chef** (5 déc.) ; à étudier dans MOT-04 avec l'évaluateur hors solveur |
+| P-91 | 5 déc. | Afficher l'écart au meilleur possible : avant la génération, combien de séances on peut placer au plus ; après, l'écart. | idem (nOS) | **retenue par le chef** (5 déc.) ; à porter dans la conception de MOT-14 (marge de capacité) |
+| P-92 | 5 déc. | Une page « Ce que Planner ne fait pas » et une page sécurité franche sur le site vitrine, sans affirmation non vérifiée. | idem (nOS) | **retenue par le chef** (5 déc.) ; prochaine mission VIT |
+| P-93 | 5 déc. | Tout changement proposé par une IA passe par une carte à confirmer, jamais appliqué seul. | idem (nOS) | **retenue par le chef** (5 déc.) ; règle pour toute fonction d'assistant |
+| P-94 | 5 déc. | S'inspirer du style du site de nOS : effets au défilement et illustrations ; à décrire par la mission VIT qui le regardera dans un navigateur, sans copier ses illustrations ni ses textes. | chef, 5 déc. | **retenue par le chef** (5 déc.) ; prochaine mission VIT |
+| P-95 | 5 déc. | Essayer l'offre gratuite de Prime Timetable (30 jours, données fictives) et comparer son générateur au nôtre sur le même jeu. | 16-planificateurs-nos-prime-qb365.md § 7 | **retenue par le chef** (5 déc.) ; dans le banc de MOT-14, sans donnée réelle |
+| P-96 | 5 déc. | Scénarios comparés côte à côte (deux à quatre versions d'un emploi du temps, avec leurs indicateurs). | 16-planificateurs-nos-prime-qb365.md § 6 (nOS) | non retenue le 5 déc. ; en attente |
