@@ -39,6 +39,8 @@ import etablissementFr from './etablissement.fr.js';
 import etablissementEn from './etablissement.en.js';
 import tableauDeBordFr from './tableauDeBord.fr.js';
 import tableauDeBordEn from './tableauDeBord.en.js';
+import devoirsFichierFr from './devoirsFichier.fr.js';
+import devoirsFichierEn from './devoirsFichier.en.js';
 import { fr as appelHorsLigneFr, en as appelHorsLigneEn } from './appelHorsLigne.js';
 import { fr as simulationsFr, en as simulationsEn } from '../../../shared/simulations/i18n.js';
 
@@ -83,6 +85,7 @@ i18n.use(initReactI18next).init({
             direct: directFr,
             etablissement: etablissementFr,
             tableauDeBord: tableauDeBordFr,
+            devoirsFichier: devoirsFichierFr,
             appelHorsLigne: appelHorsLigneFr,
             simulations: simulationsFr,
         },
@@ -108,6 +111,7 @@ i18n.use(initReactI18next).init({
             direct: directEn,
             etablissement: etablissementEn,
             tableauDeBord: tableauDeBordEn,
+            devoirsFichier: devoirsFichierEn,
             appelHorsLigne: appelHorsLigneEn,
             simulations: simulationsEn,
         },

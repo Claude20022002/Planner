@@ -1,0 +1,101 @@
+/**
+ * Dépôt d'un énoncé ou d'une copie (COU-02, lot b) : le poids est montré avant l'envoi,
+ * la progression et « Arrêter » pendant l'envoi, « Annuler » avant un remplacement.
+ */
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, LinearProgress, Typography } from '@mui/material';
+import { avisFichier, poidsLisible } from './phrases';
+
+const cible = { minHeight: 44 };
+
+export default function DepotFichier({ existant, bloque, envoyer, onFini, libelleDeposer, libelleRemplacer }) {
+  const { t } = useTranslation();
+  const unites = { ko: t('devoirsFichier.ko'), mo: t('devoirsFichier.mo') };
+  const [fichier, setFichier] = useState(null);
+  const [erreur, setErreur] = useState(null);
+  const [progres, setProgres] = useState(null);
+  const [coupe, setCoupe] = useState(null);
+  const [confirmer, setConfirmer] = useState(false);
+
+  const choisir = (e) => {
+    const choisi = e.target.files?.[0] ?? null;
+    e.target.value = '';
+    const avis = avisFichier(choisi);
+    setFichier(choisi);
+    setErreur(avis);
+    setProgres(null);
+  };
+
+  const lancer = async () => {
+    setConfirmer(false);
+    if (!fichier || erreur) return;
+    const envoi = envoyer(fichier, setProgres);
+    setCoupe(() => envoi.arreter);
+    setProgres(0);
+    try {
+      await envoi.promesse;
+      setFichier(null);
+      setErreur(null);
+      onFini?.();
+    } catch (e) {
+      if (!e?.arrete) setErreur(e?.status === 413 ? 'tropLourd' : e?.status === 415 ? 'refuse' : e?.status === 409 ? 'dejaNotee' : 'echecEnvoi');
+    } finally {
+      setProgres(null);
+      setCoupe(null);
+    }
+  };
+
+  const demanderEnvoi = () => {
+    if (existant) setConfirmer(true);
+    else lancer();
+  };
+
+  return (
+    <Box sx={{ display: 'grid', gap: 1 }}>
+      {existant && (
+        <Typography variant="body2">
+          {existant.nom} ({poidsLisible(existant.taille, unites)})
+        </Typography>
+      )}
+      {bloque ? (
+        <Typography role="status">{t('devoirsFichier.dejaNotee')}</Typography>
+      ) : (
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+          <Button component="label" variant={fichier ? 'outlined' : 'contained'} sx={cible}>
+            {t('devoirsFichier.choisir')}
+            <input hidden type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.ppt,.pptx" onChange={choisir} />
+          </Button>
+          {fichier && !erreur && progres === null && (
+            <Button variant="contained" sx={cible} onClick={demanderEnvoi}>
+              {existant ? libelleRemplacer : libelleDeposer}
+            </Button>
+          )}
+        </Box>
+      )}
+      {fichier && (
+        <Typography variant="body2">{t('devoirsFichier.poidsChoisi', { poids: poidsLisible(fichier.size, unites) })}</Typography>
+      )}
+      {erreur && <Typography role="alert" color="error">{t(`devoirsFichier.${erreur}`)}</Typography>}
+      {progres !== null && (
+        <Box>
+          <Typography role="status">{t('devoirsFichier.envoi', { progres })}</Typography>
+          <LinearProgress variant="determinate" value={progres} aria-valuenow={progres} aria-valuemin={0} aria-valuemax={100} />
+          <Button variant="outlined" sx={{ ...cible, marginBlockStart: 1 }} onClick={() => coupe?.()}>
+            {t('devoirsFichier.arreter')}
+          </Button>
+        </Box>
+      )}
+      <Dialog open={confirmer} onClose={() => setConfirmer(false)} fullWidth maxWidth="xs">
+        <DialogTitle>{libelleRemplacer}</DialogTitle>
+        <DialogContent>
+          <Typography>{t('devoirsFichier.confirmerRemplacement', { nom: existant?.nom ?? '' })}</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button sx={cible} onClick={() => { setConfirmer(false); setFichier(null); }}>{t('devoirsFichier.annuler')}</Button>
+          <Button variant="contained" sx={cible} onClick={lancer}>{t('devoirsFichier.remplacer')}</Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
+  );
+}

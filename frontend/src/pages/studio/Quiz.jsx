@@ -6,6 +6,7 @@ import { CheckCircleOutline, CancelOutlined, Timer, Repeat, Quiz as IconeQuiz } 
 import DashboardLayout from '../../components/layouts/DashboardLayout';
 import PageHeader from '../../design-system/components/PageHeader';
 import { passationAPI } from '../../services/studioApi';
+import ZoneDevoirsFichier from '../../components/devoirsFichier/ZoneDevoirsFichier';
 import { sessionsJeuAPI } from '../../services/api';
 import { localeEcran } from '../../utils/dates';
 
@@ -180,6 +181,7 @@ export default function Quiz() {
             </Paper>
           )}
         </Box>
+        <ZoneDevoirsFichier enseignant={false} />
       </Box>
     </DashboardLayout>
   );

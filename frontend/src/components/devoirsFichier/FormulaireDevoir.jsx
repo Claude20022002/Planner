@@ -1,0 +1,130 @@
+/**
+ * Fenêtre « Donner un devoir » (COU-02, lot b) : classe, titre, consignes, date limite.
+ * Les quatre états portent sur la liste des classes. La saisie reste après un refus.
+ */
+import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, TextField, Typography } from '@mui/material';
+import { enseignantAPI } from '../../services/api';
+import { devoirsFichierAPI } from '../../services/devoirsFichier';
+import { useToast } from '../../contexts/ToastContext';
+import { EtatsDevoir } from './etats';
+import { appliquerErreur, etatListe } from './phrases';
+
+const cible = { minHeight: 44 };
+const cle = (c) => (c ? `${c.id_cours}:${c.id_groupe}` : '');
+
+const dansUneSemaine = () => {
+  const d = new Date(Date.now() + 7 * 24 * 3600 * 1000);
+  d.setHours(23, 59, 0, 0);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+};
+
+const saisieVide = () => ({ titre: '', consignes: '', date: dansUneSemaine(), erreur: null });
+
+export default function FormulaireDevoir({ ouvert, fermer, cree, preselection = null }) {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const [classes, setClasses] = useState(null);
+  const [echec, setEchec] = useState(false);
+  const [filtre, setFiltre] = useState('');
+  const [classe, setClasse] = useState(null);
+  const [saisie, setSaisie] = useState(saisieVide);
+  const [champs, setChamps] = useState({});
+  const [envoi, setEnvoi] = useState(false);
+
+  const charger = useCallback(() => {
+    setEchec(false);
+    setClasses(null);
+    enseignantAPI.mesClasses()
+      .then((liste) => setClasses(Array.isArray(liste) ? liste : []))
+      .catch(() => { setClasses([]); setEchec(true); });
+  }, []);
+
+  useEffect(() => {
+    if (ouvert) charger();
+  }, [ouvert, charger]);
+
+  const visibles = (classes ?? []).filter((c) => `${c.code_cours} ${c.nom_cours} ${c.nom_groupe}`.toLocaleLowerCase().includes(filtre.trim().toLocaleLowerCase()));
+  const etat = etatListe({ chargement: ouvert && classes === null && !echec, erreur: echec, total: classes?.length ?? 0, visibles: visibles.length });
+
+  useEffect(() => {
+    if (classe || !classes?.length) return;
+    const q = filtre.trim().toLocaleLowerCase();
+    const liste = classes.filter((c) => `${c.code_cours} ${c.nom_cours} ${c.nom_groupe}`.toLocaleLowerCase().includes(q));
+    if (!liste.length) return;
+    const voulue = preselection ? `${preselection.id_cours}:${preselection.id_groupe}` : '';
+    setClasse(liste.find((c) => cle(c) === voulue) ?? liste[0]);
+  }, [classe, classes, filtre, preselection]);
+
+  const textes = { ...t('devoirsFichier.etats.formulaire', { returnObjects: true }), reessayer: t('devoirsFichier.reessayer') };
+
+  const changer = (champ) => (e) => {
+    setSaisie((s) => ({ ...s, [champ]: e.target.value, erreur: null }));
+    setChamps((c) => ({ ...c, [champ]: null }));
+  };
+
+  const valider = async () => {
+    const suivants = {};
+    if (!saisie.titre.trim()) suivants.titre = 'devoirsFichier.titreManquant';
+    const limite = new Date(saisie.date);
+    const tropLoin = limite - Date.now() > 366 * 24 * 3600 * 1000;
+    if (Number.isNaN(limite.getTime()) || limite <= new Date() || tropLoin) suivants.date = 'devoirsFichier.dateManquante';
+    setChamps(suivants);
+    if (Object.keys(suivants).length || !classe) return;
+    setEnvoi(true);
+    try {
+      await devoirsFichierAPI.creer({
+        titre: saisie.titre.trim(),
+        consignes: saisie.consignes.trim(),
+        id_cours: classe.id_cours,
+        id_groupe: classe.id_groupe,
+        date_limite: limite.toISOString(),
+      });
+      toast.success(t('devoirsFichier.devoirDonne'));
+      setSaisie(saisieVide());
+      cree();
+    } catch (e) {
+      setSaisie((s) => appliquerErreur(s, e?.status));
+    } finally {
+      setEnvoi(false);
+    }
+  };
+
+  return (
+    <Dialog open={ouvert} onClose={fermer} fullWidth maxWidth="sm">
+      <DialogTitle>{t('devoirsFichier.donner')}</DialogTitle>
+      <DialogContent sx={{ display: 'grid', gap: 2 }}>
+        {etat !== 'contenu' && etat !== 'aucun' ? (
+          <EtatsDevoir etat={etat} textes={textes} onReessayer={charger} />
+        ) : (
+          <>
+            <TextField label={t('devoirsFichier.filtreClasse')} value={filtre} onChange={(e) => setFiltre(e.target.value)} />
+            {etat === 'aucun' ? (
+              <EtatsDevoir etat="aucun" textes={textes} onAction={() => setFiltre('')} />
+            ) : (
+              <TextField select label={t('devoirsFichier.classeLabel')} value={cle(classe)} onChange={(e) => setClasse(visibles.find((c) => cle(c) === e.target.value) ?? classe)}>
+                {visibles.map((c) => (
+                  <MenuItem key={cle(c)} value={cle(c)}>{c.code_cours} {c.nom_cours} · {c.nom_groupe}</MenuItem>
+                ))}
+              </TextField>
+            )}
+            <TextField label={t('devoirsFichier.titreLabel')} value={saisie.titre} onChange={changer('titre')} error={Boolean(champs.titre)} helperText={champs.titre ? t(champs.titre) : undefined} inputProps={{ maxLength: 255 }} />
+            <TextField label={t('devoirsFichier.consignesLabel')} value={saisie.consignes} onChange={changer('consignes')} multiline minRows={3} inputProps={{ maxLength: 5000 }} />
+            <TextField type="datetime-local" label={t('devoirsFichier.dateLabel')} value={saisie.date} onChange={changer('date')} error={Boolean(champs.date)} helperText={champs.date ? t(champs.date) : undefined} InputLabelProps={{ shrink: true }} />
+            {saisie.erreur && <Typography role="alert" color="error">{t(`devoirsFichier.${saisie.erreur}`)}</Typography>}
+          </>
+        )}
+      </DialogContent>
+      <DialogActions>
+        <Button sx={cible} onClick={fermer}>{t('devoirsFichier.annuler')}</Button>
+        {etat === 'contenu' && (
+          <Button variant="contained" sx={cible} disabled={envoi} onClick={valider}>
+            {envoi ? t('devoirsFichier.enregistrement') : t('devoirsFichier.donner')}
+          </Button>
+        )}
+      </DialogActions>
+    </Dialog>
+  );
+}
