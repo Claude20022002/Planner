@@ -8,6 +8,7 @@
     "web": "expo start --web",
     "test": "node --require ./jest.esm-fix.js node_modules/jest/bin/jest.js",
     "lint": "expo lint",
+    "pdfjs": "node scripts/pdfjs.js",
     "export:android": "expo export --platform android --output-dir dist-verif"
   },
   "dependencies": {
@@ -15,6 +16,7 @@
     "@expo/vector-icons": "^15.0.3",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~57.0.27",
+    "expo-asset": "~57.0.22",
     "expo-blur": "~57.0.3",
     "expo-camera": "~57.0.6",
     "expo-constants": "~57.0.20",

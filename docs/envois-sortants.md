@@ -75,7 +75,6 @@ Ces envois partent du navigateur ou du téléphone de la personne, pas du serveu
 | Envoi | Destinataire | Données | Quand | Code |
 |---|---|---|---|---|
 | Inscription aux notifications | Expo | le jeton du téléphone, l'identifiant du projet | à la connexion dans l'application, si la personne accepte les notifications | `mobile/src/push.js` |
-| Lecteur de PDF (Android) | `cdnjs.cloudflare.com` | aucune donnée de l'école : le téléphone télécharge le programme pdf.js (contrôle d'intégrité). Le document reste sur le téléphone | à l'ouverture d'un PDF | `mobile/src/documents/Lecteur.jsx` |
 | Bouton « Google Agenda » | Google | l'**adresse secrète** de l'agenda personnel ; Google lit ensuite l'emploi du temps de la personne, et ses mises à jour | **seulement si** la personne clique | `frontend/src/components/agenda/AbonnementAgenda.jsx` |
 
 Le site ne charge aucun script, aucune police ni aucune image d'un autre domaine.
