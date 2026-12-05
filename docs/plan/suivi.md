@@ -6,6 +6,16 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 5 décembre 2026, 6 h 15 (coordinateur de nuit)
+
+**Fusionnée** : **#341** ADM-11 (5 h 01) ; CI de `main` entièrement verte à `d443c6fb`, publications comprises.
+
+**PR ouvertes** : **#343** QUA-13 lot a (recette automatique du profil administration : base neuve → premier mois publié, 27 étapes réussies, 4 attendues ; faute injectée prouvée) ; **#342** correctif de l'import des enseignants (trouvé par la recette : compte orphelin quand le département manque ; régression rouge sur `main`, verte avec le correctif). CI en cours pour les deux. #331 (R14) attend le visa du chef.
+
+**Poussées sans PR** : `etude/mot-14-banc-solveur` (le banc compile le noyau de `solver/`, `98e38a53`).
+
+**Manques trouvés par la recette** (étapes « attendues ») : amorçage depuis l'écran (PLA-05), assistant (ADM-04), **création d'un enseignant à l'unité** (aucune fonction : question au chef), import global (ADM-03).
+
 ## État au 5 décembre 2026, 4 h 55 (coordinateur de nuit)
 
 **Fusionnée** : **#340** QUA-14 (4 h 28, CI verte). CI de `main` après #327 : tous les tests verts ; seul le job « Publier solver » échoue (Maven Central a répondu 429 pendant la construction de l'image), non relancé.
@@ -462,7 +472,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [QUA-05](modules/QUA-qualite-docs.md) | Supprimer les branches et les dossiers de travail morts, après vérification de leur… | libre | S | à faire |  |
 | [QUA-06](modules/QUA-qualite-docs.md) | `docs/users.xlsx` | 0 | S | fait (personnes fictives, rien à réécrire) |  |
 | [QUA-07](modules/QUA-qualite-docs.md) | Protéger `main` | 0 | S | fait : les 6 contrôles de la CI sont exigés (contournable seulement par `gh pr merge --admin`) |  |
-| [QUA-13](modules/QUA-qualite-docs.md) | Profils de recette automatiques : chaque rôle joue son parcours complet sur une base neuve (du premier compte administrateur à l'usage de chaque entité), rapport avec captures | libre, demande du chef du 28 nov. | L | à faire : après l'étude des parcours par rôle et la construction de ses manques bloquants ; plan au chef | |
+| [QUA-13](modules/QUA-qualite-docs.md) | Profils de recette automatiques : chaque rôle joue son parcours complet sur une base neuve (du premier compte administrateur à l'usage de chaque entité), rapport avec captures | libre, demande du chef du 28 nov. | L | en cours : plan visé (#325, 30 nov.) ; **lot a** (administration) PR #343 (5 déc.) ; lots b à d et flux de CI à venir | #325, #343 |
 | [VSC-09](modules/VSC-vie-scolaire.md) | Activités et clubs | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [VSC-11](modules/VSC-vie-scolaire.md) | Mémoires et projets de fin d'études (sans VSC-02 depuis le 26 nov.) | 3 | M | à faire ; parité, placée le 26 nov. |  |
 | [VSC-12](modules/VSC-vie-scolaire.md) | Choix des options et matières facultatives | 5 | M | à faire ; parité, placée le 26 nov. |  |

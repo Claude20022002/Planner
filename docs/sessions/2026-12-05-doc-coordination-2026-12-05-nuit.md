@@ -95,4 +95,14 @@ Reste à faire : CI de #341 puis fusion ; rapport du sous-agent de QUA-13 lot a,
 
 Reste à faire : rapport du sous-agent de QUA-13, relecture, PR ; documentation de Claude n° 1, relecture, poussée ; manques de la recette à ranger en fonctions ; message au chef au réveil.
 
+## Suite (5 h 40 à 6 h 15)
+
+| Objet | Où |
+|---|---|
+| **QUA-13 lot a** : rapport du sous-agent relu ; recette rejouée par moi deux fois (vert, code 0) ; capture de la double authentification vérifiée (pas de clé) ; ADM-A11 rendue réelle après ADM-11 (27 réussies, 4 attendues ; vert en semaine de novembre) ; **PR #343** | `test/qua-13-recette-automatique` (`36ba03ba`) |
+| **Correctif de l'import des enseignants** (trouvé par la recette) : plan court validé par moi (`e41ccdad`), codé par l'agent de Cursor (`e02219b7`, `55dac737`) ; relu (transaction par ligne, jeton dans la transaction, invitation après) ; intégration **18/18**, et **3 en échec** sur le contrôleur de `main` ; **PR #342** | `fix/adm-import-enseignants` |
+| Question au chef : un import qui reprend l'adresse d'un compte d'un autre rôle le fait passer enseignant (`decisions.md`, 5 h 55) | — |
+
+Reste à faire : CI de #342 et #343, puis fusion ; documentation de Claude n° 1 ; message au chef au réveil.
+
 Reste à faire (4 h 15, pour mémoire) : CI de #340 puis fusion ; ADM-11, corrections de Cursor puis parcours rejoués, PR, fusion ; R14 (relecture du rapport de Claude n° 1, plan au chef) ; bascule du banc sur `solver/` après E2 (à confier : `etude/mot-14-banc-solveur` est la branche où écrit Claude n° 1) ; QUA-13 lot a (à proposer à Claude n° 1 après R14).
