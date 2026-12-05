@@ -2,8 +2,10 @@
  * Parcours « calendrier de l'école » (lot B-7 : un parcours avant de découper
  * pages/gestion/Calendrier.jsx). L'année 2025-2026 commence en 2025 : le choix 6
  * refuse cette plage. On vise 2026-2027, déjà dans les données des parcours
- * (1er septembre 2026 au 31 juillet 2027), entièrement dans la couverture
- * 2026-2028. Le Maroc se choisit par l'API : l'écran d'identité est déjà couvert
+ * (1er septembre 2026 au 31 juillet 2027, marquée active), entièrement dans
+ * la couverture 2026-2028. L'option du sélecteur porte ce libellé seul :
+ * la pastille « Année active » est à côté, elle n'est pas dans l'option.
+ * Le Maroc se choisit par l'API : l'écran d'identité est déjà couvert
  * par le parcours ADM-11. Les fériés ajoutés et le pays sont retirés à la fin.
  * Le férié du 15 mars 2027, posé par la préparation, reste : la génération s'en sert.
  * La fermeture d'essai est en septembre 2026, dans l'année, hors des séances déjà posées.
@@ -41,6 +43,7 @@ test("calendrier : fériés du Maroc, date confirmée, fermeture créée, modifi
   expect(annee, "année 2026-2027 des parcours").toBeTruthy();
   expect(annee.date_debut).toBe(DEBUT_ANNEE);
   expect(annee.date_fin).toBe(FIN_ANNEE);
+  expect(annee.active, "marqueur d'année active des données de génération").toBe(true);
   const dejaLa = new Set((await evenementsDe(page)).map((e) => e.id_evenement));
 
   try {
@@ -50,7 +53,7 @@ test("calendrier : fériés du Maroc, date confirmée, fermeture créée, modifi
 
     await page.goto("/gestion/calendrier");
     await page.getByRole("combobox", { name: "Année universitaire" }).click();
-    await page.getByRole("option", { name: "2026-2027 (en cours)" }).click();
+    await page.getByRole("option", { name: LIBELLE, exact: true }).click();
 
     await page.getByRole("button", { name: "Ajouter les fériés · Maroc" }).click();
     await expect(page.getByText("Événements ajoutés : 12, dont 4 à confirmer")).toBeVisible();

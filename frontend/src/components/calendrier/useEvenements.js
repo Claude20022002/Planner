@@ -75,7 +75,7 @@ export default function useEvenements({ annee, t, toast, executer }) {
       await relireEvenements();
     } catch (error) {
       const cle = { PAYS_FERIES_ABSENT: 'ref.calendar.noCountry', FERIES_HORS_COUVERTURE: 'ref.calendar.outOfCoverage' }[error.response?.data?.code];
-      toast.error(cle ? t(cle) : error.message);
+      toast.error(cle ? t(cle) : (error.response?.data?.error || error.response?.data?.errors?.[0]?.message || error.message));
     }
   };
 

@@ -118,6 +118,8 @@ export default function IdentiteEcole() {
             value={saisie.pays_feries}
             onChange={texte('pays_feries')}
             helperText={t('etablissement.champs.paysFeriesAide')}
+            SelectProps={{ displayEmpty: true }}
+            InputLabelProps={{ shrink: true }}
             sx={{ maxWidth: 360 }}
           >
             <MenuItem value="">{t('etablissement.champs.paysAucun')}</MenuItem>
