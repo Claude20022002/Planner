@@ -99,6 +99,12 @@ class Lue:
     def salles_a_choisir(self) -> bool:
         return any(r is None and t == "Room" for e in self.evenements.values() for r, _, t in e["ressources"])
 
+    def roles_facultatifs(self) -> int:
+        """Rôles de salle à choisir qu'aucune `AssignResource` obligatoire ne vise : XHSTT permet de les laisser vides."""
+        vises = {(e, c.findtext("Role")) for c in self.contraintes() if c.tag == "AssignResourceConstraint" and c.findtext("Required") == "true"
+                 for e in self.evenements_de(c)}
+        return sum(1 for e, ev in self.evenements.items() for r, role, t in ev["ressources"] if t == "Room" and r is None and (e, role) not in vises)
+
     def ensembles_jours(self) -> list[set]:
         return [self.groupes_temps[j] for j in self.jours]
 

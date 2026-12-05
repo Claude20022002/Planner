@@ -50,6 +50,11 @@ def test_plusieurs_salles_restent_mesurables_e3_11():
     assert r["verdict"] == "mesurable" and r["notes"] == ["salles multiples : 1 leçons d'ombre (1 événements) (E3-11)"]
 
 
+def test_role_de_salle_facultatif_note_comme_plus_strict():
+    r = couverture(instance([("E1", 1, ["C1"], [SALLE])], [TOUT_PLACER]))
+    assert r["notes"] == ["1 rôles de salle sans AssignResource obligatoire : salle exigée quand même (h07), plus strict"]
+
+
 def test_plus_de_six_jours_rend_non_prise_en_charge():
     r = couverture(instance([("E1", 1, ["C1"], [])], [TOUT_PLACER], jours=10))
     assert r["verdict"] == "non prise en charge" and r["raisons"] == ["10 jours (le contrat en dit 6 au plus)"]

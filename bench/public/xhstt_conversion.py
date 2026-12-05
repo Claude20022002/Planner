@@ -24,7 +24,7 @@ def _numeros(valeurs) -> dict:
     return {v: i + 1 for i, v in enumerate(dict.fromkeys(valeurs))}
 
 
-def _creneaux(lue: Lue, exclus: set) -> tuple[list, dict]:
+def grille_creneaux(lue: Lue, exclus: set) -> tuple[list, dict]:
     duree, creneaux, numero = duree_creneau(lue), [], {}
     for j, jour in enumerate(lue.jours):
         temps = [t for t in lue.temps if lue.jour_de.get(t) == jour]
@@ -110,7 +110,7 @@ def convertir(xml) -> dict | None:
                        for g in lue.evenements_de(c, par_groupe=True) for o in g[1:]]
             declarer(d, "ENSEMBLE", relation="EN_MEME_TEMPS", paquets=paquets)
 
-    creneaux, numero = _creneaux(lue, exclus)
+    creneaux, numero = grille_creneaux(lue, exclus)
     voeux = [{"enseignantId": n, "creneauId": numero[t], "type": "INDISPONIBLE"} for n, t in dict.fromkeys(voeux)]
     for c in declarees:
         if c["famille"] == "PLAGE":
