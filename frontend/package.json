@@ -12,6 +12,7 @@
     "test:unit": "node --import ./scripts/import-json-tests.mjs --import ./scripts/horloge-tests.mjs --test \"src/**/*.test.js\"",
     "test:parcours": "playwright test --config=playwright.parcours.config.cjs",
     "test:premier-admin": "playwright test --config=playwright.premier-admin.config.cjs",
+    "test:recette": "node tests/recette/lancer.mjs",
     "test:report": "playwright show-report playwright-report-parcours",
     "demo": "node scripts/demo-locale.mjs"
   },
