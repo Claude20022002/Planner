@@ -57,3 +57,17 @@ Voir `decisions.md` (5 déc., 2 h 30) : pas de serveur ni de chantier sur la foi
 | R14 : révision confiée à Claude n° 1 après QUA-14 | `boites\claude-1\entree\2026-12-05-0307-r14-revision.md` |
 
 Reste à faire : CI de #339 puis fusion ; ADM-11, intégration rejouée, migration (base neuve et base migrée), parcours ADM-11 et Calendrier, puis PR et fusion ; #327, fin des tests du serveur puis fusion ; QUA-14 dès le rapport de Claude n° 1 ; suite du § 4.5.
+
+## Suite (3 h 10 à 4 h 15)
+
+| Objet | Où |
+|---|---|
+| **#339 fusionnée** (3 h 24) : CI verte, sans conflit, rien dans `solver/` entré dans `main` depuis sa base | GitHub |
+| **#327 fusionnée** (3 h 57) après vérification locale de l'arbre fusionné (voir `decisions.md`, 3 h 57) : parcours `applications` et `tableauDeBord` 16/16 (un premier passage à froid dépasse 30 s au premier `goto`, vert rejoué) | GitHub |
+| **QUA-14** : rapport de Claude n° 1 (preuve rouge, 409 compris, et verte en fuseaux `+20:00` et `+20:30`) ; `main` fusionnée dans la branche (`69898c1e`, conflit du fichier du module résolu en gardant QUA-13 et QUA-14) ; **PR #340** | `fix/qua-14-parcours-minuit` |
+| **ADM-11, recette** : intégration `feriesPays` 12/12 (les premiers essais tombaient sur `resetDatabase` à plus de 30 s pendant que d'autres tests chargeaient la même base) ; mutant sans verrou tué 3 fois sur 3 ; 0098 sur base neuve et sur base migrée (après 0100 ; ligne conservée, pays vide) ; descente refusée tant qu'un pays est choisi, remontée réussie ; `main` fusionnée dans la branche (`fe6a940f`) ; lint, 239 et 706 unitaires. **Parcours : 3 échecs** : « Aucun pays » invisible (vrai défaut, `displayEmpty` manquant) ; libellé d'année « 2026-2027 (en cours) » deviné et absent des données. Corrections envoyées à Cursor (4 h 10), avec le message du serveur perdu dans `useEvenements.js` | `feat/adm-11-feries-pays` |
+| Claude n° 1 sur R14 (révision après contestation) | `etude/mot-14-recherche` |
+
+Observation : la descente des migrations suit l'ordre des noms (Umzug), pas l'ordre d'application : sur une base où 0100 est passée avant 0098, une descente défait d'abord 0100.
+
+Reste à faire : CI de #340 puis fusion ; ADM-11, corrections de Cursor puis parcours rejoués, PR, fusion ; R14 (relecture du rapport de Claude n° 1, plan au chef) ; bascule du banc sur `solver/` après E2 (à confier : `etude/mot-14-banc-solveur` est la branche où écrit Claude n° 1) ; QUA-13 lot a (à proposer à Claude n° 1 après R14).

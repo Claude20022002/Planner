@@ -6,6 +6,14 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 5 décembre 2026, 4 h 15 (coordinateur de nuit)
+
+**Fusionnées depuis 3 h 10** : **#339** E2, le noyau dans `solver/` (3 h 24) ; **#327** UIX-11 accueil de l'administration (3 h 57, vérifiée en local sur l'arbre fusionné avec `main`, parcours 16/16).
+
+**PR ouverte** : **#340** QUA-14 (preuve complète par Claude n° 1, fiche 17 ; `main` fusionnée, conflit de `QUA-qualite-docs.md` résolu ; CI en cours).
+
+**En cours** : ADM-11 (agent de Cursor) : recette du coordinateur faite côté serveur et migration ; les parcours ont trouvé un défaut d'affichage (« Aucun pays » invisible) et un libellé d'année deviné : corrections en cours ; R14 (Claude n° 1, révision et prototype hors dépôt).
+
 ## État au 5 décembre 2026, 3 h 10 (coordinateur de nuit)
 
 **Fusionnées cette nuit par le coordinateur** (exception du chef pour la nuit) : #337 (marge, étape 5, 2 h 41 : la marge est entière sur `main`), #338 (coordination, 2 h 42), #326 (plan MOB-11), #325 (plan QUA-13), #319 (plan DOC-02), à 2 h 43 (plans visés par le chef le 30 nov., documentation seule).
