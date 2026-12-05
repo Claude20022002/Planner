@@ -1,3 +1,4 @@
+// Rôle : écran du premier accès, où l'étudiant remplace son mot de passe provisoire (MOB-11).
 import { useState } from 'react';
 import { Redirect } from 'expo-router';
 import { useTranslation } from 'react-i18next';

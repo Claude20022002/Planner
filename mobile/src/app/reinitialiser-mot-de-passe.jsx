@@ -1,3 +1,4 @@
+// Rôle : écran du nouveau mot de passe, après le lien de réinitialisation collé (MOB-11).
 import { useState } from 'react';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';

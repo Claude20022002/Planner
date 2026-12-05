@@ -1,3 +1,4 @@
+// Rôle : écran de connexion de l'application (identifiant, mot de passe, puis code de double authentification).
 import { useState } from 'react';
 import { Image, Text, View } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';

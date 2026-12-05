@@ -23,6 +23,7 @@ Coder MOB-11 : un étudiant fait son premier accès (mot de passe provisoire) et
 4. **Pas d'interrupteur de retour arrière côté application** (§ 10 du plan) : le retour arrière est le retour au commit précédent.
 5. **Ancienne version de l'application** face au nouveau serveur, compte à double authentification : elle reçoit le défi au lieu du 403 et affiche « Cette application est faite pour les étudiants » au lieu de « identifiants incorrects ». Aucun accès ouvert ; message faux jusqu'à la mise à jour de l'application.
 6. Le test « 429 après le plafond du compte » n'est pas ajouté : les limiteurs ne changent pas et leurs tests existants restent.
+7. **Client qui ne correspond pas au défi** (relevé par le coordinateur, 5 déc.) : `/mfa/verifier` répond 401 **après** `resoudreDefi`, donc le code présenté (code de l'application ou code de secours) est déjà consommé. Seul un client anormal le rencontre (un défi du site rejoué par l'application, ou l'inverse) ; ce n'est pas une faille, mais un code de secours ainsi présenté est perdu.
 
 ## Fait
 
@@ -45,7 +46,8 @@ Coder MOB-11 : un étudiant fait son premier accès (mot de passe provisoire) et
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
-| 1 | La connexion (#364) : le travail de l'autre poste n'a jamais été poussé ; que doit-elle changer ? | posée au chef dans #364 | en attente |
+| 1 | La connexion (#364) : le travail de l'autre poste n'a jamais été poussé ; que doit-elle changer ? | le coordinateur la pose au chef à son retour ; aucun code sur `feat/pla-connexion` avant (#364, 5 déc.) | en attente |
+| 2 | Relecture de #366 par le coordinateur (5 déc.) | au chef (sécurité) ; avant la fusion : essai sur téléphone, parcours de la CI ; en-têtes de rôle ajoutés | essai sur téléphone en attente |
 
 ## État laissé
 

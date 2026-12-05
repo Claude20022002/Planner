@@ -1,3 +1,4 @@
+// Rôle : écran « Mot de passe oublié » : demande du lien, puis collage du lien reçu par e-mail (MOB-11).
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';

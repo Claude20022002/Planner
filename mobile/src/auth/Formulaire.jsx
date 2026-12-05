@@ -1,3 +1,4 @@
+// Rôle : pièces de formulaire communes aux écrans d'accès (mise en page, champs, bouton, lien, message).
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
