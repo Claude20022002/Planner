@@ -6,6 +6,14 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 5 décembre 2026, 3 h 10 (coordinateur de nuit)
+
+**Fusionnées cette nuit par le coordinateur** (exception du chef pour la nuit) : #337 (marge, étape 5, 2 h 41 : la marge est entière sur `main`), #338 (coordination, 2 h 42), #326 (plan MOB-11), #325 (plan QUA-13), #319 (plan DOC-02), à 2 h 43 (plans visés par le chef le 30 nov., documentation seule).
+
+**PR ouvertes** : **#339** E2 (CX-25, le noyau entre dans `solver/`, branché à rien ; recette complète du coordinateur ; CI en cours) ; #327 UIX-11 accueil admin (vérifiée en local sur l'arbre fusionné avec `main` : site vert ; serveur en cours) ; #322 (coordination du 30 nov.) entièrement contenue dans `main` : à fermer par le chef.
+
+**En cours** : ADM-11 (agent de Cursor, migration 0098 au plan visé par le chef ; recette du coordinateur en cours) ; QUA-14 (preuve par Claude n° 1, puis PR par le coordinateur) ; R14 (révision après contestation, confiée à Claude n° 1 après QUA-14).
+
 ## État au 5 décembre 2026, 2 h 30 (coordinateur de nuit)
 
 **Fusionnées le 5 déc. à 1 h 05 par le chef** : #329 (coordination des 2 et 3 déc.), #333 (marge, étape 3, migration 0100), #334 (marge, étape 4), #332 (T5, parcours et applications). **À fusionner** : #337 (marge, étape 5 ; `update-branch` fait à 2 h 10, tête `39996a15`, CI en cours), puis #338 (cette coordination).

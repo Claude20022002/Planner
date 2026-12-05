@@ -44,3 +44,16 @@ Voir `decisions.md` (5 déc., 2 h 30) : pas de serveur ni de chantier sur la foi
 ## Prompt de reprise
 
 > Lis `docs/sessions/PROMPT-REPRISE-2026-12-05-nuit.md` puis cette fiche (`docs/sessions/2026-12-05-doc-coordination-2026-12-05-nuit.md`, branche `doc/coordination-2026-12-05`). Tu es le coordinateur de nuit. Tour d'état (`boites\envoyer.ps1 -Etat`, `sortie\` de codex, cursor, claude-2 et **claude-1**, `gh pr list`). Puis le « Reste à faire » ci-dessus, dans l'ordre. Claude n° 1 se joint par `boites\claude-1\entree\` (pas par message direct). Aucun serveur, aucun chantier ouvert sans confirmation directe du chef ; aucune ligne de code du modèle adaptatif sans plan validé ; fiche après chaque étape (45 minutes au plus).
+
+## Suite (2 h 30 à 3 h 10)
+
+| Objet | Où |
+|---|---|
+| **#337 fusionnée** (2 h 41, CI verte sur `39996a15`) ; **#338** (2 h 42) ; **#326, #325, #319** (2 h 43 : plans visés par le chef, documentation seule, sans conflit) | GitHub |
+| **CX-25 recettée** : bundle `f338fd72…` conforme ; déplacement vérifié fichier par fichier contre `723961c7` (seule la ligne `package`, `Noyau.java` sans l'audit, deux méthodes en visibilité de paquet) ; empreintes 4 × 63 identiques et audits octet pour octet (rejoués par moi) ; banc depuis `solver/` **852/852**, 1 916 sous-tests ; `mvn test` Java 21 dans un conteneur **66/66** (`CollegeFictifTest` à 37 s sous charge, 21 s seul, limite 31 s) ; image construite. Branche avancée sur `2754599b`, poussée ; **PR #339** | `feat/mot-14-noyau-produit` |
+| **#327** vérifiée en local sur l'arbre fusionné avec `main` (dossier détaché temporaire) : lint 0 erreur, 239/239 unitaires du site, construction, neutralité ; serveur (unitaires, intégration, banc SQL) en cours sur ma base `planner_mysql_nuit` (port 3341) | — |
+| **ADM-11** : code de Cursor (`698a3072`, parcours du Calendrier adapté `3ced75e3`) relu : conforme au plan ; point mineur : erreur sans code connu affichée brute (`useEvenements.js`, `error.message`, EP-16). Intégration : `referentiel` verte ; `feriesPays` en dépassement de 30 s dans `resetDatabase` pendant que les tests de #327 chargent la même base : à rejouer | `feat/adm-11-feries-pays` |
+| QUA-14 : fiche 16 de Claude n° 1 lue (rouge prouvée, suite et verte en cours) | `etude/mot-14-banc-solveur` |
+| R14 : révision confiée à Claude n° 1 après QUA-14 | `boites\claude-1\entree\2026-12-05-0307-r14-revision.md` |
+
+Reste à faire : CI de #339 puis fusion ; ADM-11, intégration rejouée, migration (base neuve et base migrée), parcours ADM-11 et Calendrier, puis PR et fusion ; #327, fin des tests du serveur puis fusion ; QUA-14 dès le rapport de Claude n° 1 ; suite du § 4.5.
