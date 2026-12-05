@@ -19,6 +19,25 @@ Les dossiers `fr/` et `en/` contiennent les PNG et leurs positions de cadrage. R
 
 Relancer le script Remotion avec `--images-seules` pour refaire les images d’attente à partir de MP4 déjà présents dans le dossier de sortie.
 
+## Écrans du supérieur (VIT-29b)
+
+Le script `prendre-superieur.mjs` lance le frontend (Vite, port 5196) et répond aux appels `/api` avec des données fictives. Il écrit quatre écrans, en français, en anglais et en arabe, chacun en 1440 px et en 720 px :
+
+`vitrine/public/captures/<écran>/<langue>-<largeur>.webp`
+
+Les écrans sont la semaine d'un groupe (CM, TD, TP), une séance non placée avec sa raison, une demande de report approuvée, et l'appel d'une séance. Le script s'arrête si un de ces fichiers manque, ou si le texte visible contient une adresse de messagerie publique, une adresse IP, ou le nom HESTIM.
+
+L'application n'a pas de catalogue arabe. Pour les fichiers `ar-*.webp`, le script ajoute des libellés arabes dans le navigateur, après le chargement, et pose `dir="rtl"`. Ces libellés sont dans `textes-arabe.mjs`. Ils ne sont pas ceux du frontend.
+
+Depuis la racine du dépôt, avec les dépendances de `frontend/` et Chromium (ou Chrome) :
+
+```powershell
+node --test vitrine/scripts/captures/ecrans-attendus.test.mjs
+node vitrine/scripts/captures/prendre-superieur.mjs
+```
+
+Le test unitaire vérifie que la liste des fichiers attendus refuse un écran manquant. ffmpeg avec libwebp, ou Python avec Pillow, encode les WebP.
+
 Les captures sources du lot visé sont conservées dans
 `docs/presentation/video/public/captures-site/emploi-du-temps/`. Après un nouveau visa, copier
 les MP4 et leurs images d’attente dans `vitrine/public/videos/boucles/emploi-du-temps/` et les
