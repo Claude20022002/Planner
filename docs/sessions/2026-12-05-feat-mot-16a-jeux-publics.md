@@ -5,7 +5,20 @@
 | Fait par | Claude Code (Opus 5.5), Claude n° 2 (second abonnement) |
 | Chantier | MOT, hors chantier (plan seulement jusqu'au 5 déc. ; étape 1 lancée sur la demande du chef) |
 | Dossier de travail | `..\travaux-planner\mot-16a-jeux-publics`, depuis `origin/etude/mot-14-banc-solveur` `32e96192` (question 15) |
-| Dernier commit | voir `git log -1` (commit de cette fiche) ; code : `5f9aa32d` (étape 1), `efbdfcd5` (étape 2, sans validateur), `f7f17f75` (étape 3, début) |
+| Dernier commit | voir `git log -1` (commit de cette fiche) ; code : `5f9aa32d` (étape 1), `efbdfcd5` (étape 2, sans validateur), `f7f17f75` (étape 3, début), `d621681f` (validateur d'Udine) ; plan court : `a97777f0` |
+
+## Reprise de 17 h (même jour, même branche)
+
+- Réponses reçues : coordinateur, 16 h 55, E1-2 oui (OptHub) et E3-1 retenue (règle des 6 jours maintenue) ; E2-1 portée au chef. Chef, en session à 17 h 25 : **E1-1 oui** (compiler et exécuter sur ce poste), **E1-3 oui** (il envoie les brouillons).
+- **Fin de l'étape 3 arrêtée avant le code** (AGENTS.md, point 7). La lecture des 19 instances mesurables contredit le plan sur deux points :
+  - FI-PB-98, FI-WP-06, IT-I4-96 et US-WS-09 ont une découpe obligatoire impossible en leçons de 1 ou 2 créneaux. Le plan les dit non prises en charge ; `xhstt.py` ne l'applique pas. Le verdict passerait de 19 à **15 mesurables**.
+  - CP-SAT et MILP refusent toute contrainte déclarée, or les 15 instances en demandent.
+  - Plan court de la conversion, avec ses questions E3-2 à E3-9 : `a97777f0`, `docs/conception/moteur-planification/mot-16a-conversion-xhstt.md`. Il attend la validation du coordinateur (message de 17 h 24 dans `sortie\`).
+- **Validateurs essayés** (E1-1), hors du dépôt, notes dans `..\hors-depot\mot-16a\validateurs\LISEZMOI.md` :
+  - `validator.cc` compilé (g++ 15.2, MSYS2). `d621681f` : `bench/public/validateurs.py` lit son verdict et le confronte à `itc_cost` (6 tests). **51 solutions des impaires (7 du noyau, 44 d'OptHub) : 0 écart, composante par composante**, aucune violation dure. L'étape 2 est close.
+  - HSEval de KHE 2.15 compilé (plate-forme et HSEval seulement, sources intactes, un en-tête de compatibilité pour Windows écrit par nous). Essai sur GR-H1-97, un seul événement placé : `371.00000`, valeur attendue. `hseval -r` est cassé en 2.15 ; `hseval -t` donne le coût total.
+- Rapport au coordinateur : `sortie\2026-12-05-1740-mot-16a-validateurs-essayes.md`.
+- Vérifié : `pytest bench/public bench/field` **37 réussis** (avec `--basetemp` dans le bloc-notes : le dossier temporaire de pytest sous `%TEMP%` est refusé par le bac à sable) ; `node scripts/verifier-neutre.mjs` passe.
 
 ## Objectif de la session
 
@@ -74,17 +87,18 @@
 - Recoupement d'`itc_cost` avec les coûts publiés par OptHub, hors dépôt : **44 solutions** des impaires (jusqu'à 4 par instance, dont la meilleure), **0 écart**. Ce n'est pas le validateur officiel : OptHub ne valide pas ses solutions.
 - Suite complète `pytest bench` : 871 réussis et 1 échec, `EngineTests::test_cbc`. Windows avait gardé `cbc.log` verrouillé pendant le nettoyage du dossier temporaire (WinError 32). Relancé seul, il passe. Aucun fichier du banc modifié.
 - Rien sur le serveur ; seules les mesures internes de l'étape 2, sur le poste. Aucune instance publique, brute ou convertie, dans le dépôt (test `test_aucune_instance_publique_suivie_par_git`).
-- **Non fait : les validateurs essayés à la main.** Compiler `validator.cc` (g++ de MSYS2 présent) puis l'exécuter sur `comp01` et une solution d'OptHub a été **refusé par le contrôle des permissions** de la session : un programme téléchargé ne s'exécute pas sans accord. Je n'ai pas contourné ce refus. KHE demande aussi `make`, absent de ce poste.
+- **Non fait à 16 h, fait à la reprise de 17 h (voir plus haut) : les validateurs essayés à la main.** Compiler `validator.cc` (g++ de MSYS2 présent) puis l'exécuter sur `comp01` et une solution d'OptHub a été **refusé par le contrôle des permissions** de la session : un programme téléchargé ne s'exécute pas sans accord. Je n'ai pas contourné ce refus. KHE demande aussi `make`, absent de ce poste.
 
 ## Questions
 
 | N° | Question | Proposition | Décide | État |
 |---|---|---|---|---|
-| E1-1 | Compiler et exécuter `validator.cc` et KHE 2.15 sur ce poste, pour l'essai à la main de l'étape 1 ? | oui : le chef autorise la commande dans la session (ou la lance lui-même), dans un dossier hors du dépôt ; sinon on le fera dans un conteneur Docker jetable | chef | ouverte |
-| E1-2 | La source d'ITC 2007 devient OptHub (`.ectt`), QUB étant injoignable. On s'y tient ? | oui, avec la comparaison au `.ctt` de QUB si le site revient (question 17) | coordinateur | ouverte |
-| E1-3 | Brouillons aux responsables : le chef les envoie-t-il ? | oui, depuis l'adresse du projet ; d'ici là, lier sans copier | chef | ouverte |
-| E2-1 | Ajouter au noyau et au contrat les règles UD2 exactes (jours minimaux, cours isolés, stabilité de salle) ? | oui, comme extension de contrat demandée par MOT-16, par le propriétaire du noyau, après le verdict de la note sur 10 ; règles génériques, aucun réglage par instance | coordinateur, puis chef (le noyau est partagé) | ouverte |
-| E3-1 | Quatre instances XHSTT ont un cycle de deux semaines (10 jours). Le plan dit « plus de 6 jours : non prise en charge ». Le calendrier du contrat v1.3 (`lecons[].semaines`) pourrait-il les dire ? | garder la règle du plan pour l'instant ; étudier la traduction par semaines avec la conversion (fin de l'étape 3) | coordinateur | ouverte |
+| E1-1 | Compiler et exécuter `validator.cc` et KHE 2.15 sur ce poste, pour l'essai à la main de l'étape 1 ? | oui : le chef autorise la commande dans la session (ou la lance lui-même), dans un dossier hors du dépôt ; sinon on le fera dans un conteneur Docker jetable | chef | **oui, sur ce poste** (chef, 17 h 25) ; fait |
+| E1-2 | La source d'ITC 2007 devient OptHub (`.ectt`), QUB étant injoignable. On s'y tient ? | oui, avec la comparaison au `.ctt` de QUB si le site revient (question 17) | coordinateur | **oui** (coordinateur, 16 h ; `decisions.md`) |
+| E1-3 | Brouillons aux responsables : le chef les envoie-t-il ? | oui, depuis l'adresse du projet ; d'ici là, lier sans copier | chef | **oui, il les envoie** (chef, 17 h 25) |
+| E2-1 | Ajouter au noyau et au contrat les règles UD2 exactes (jours minimaux, cours isolés, stabilité de salle) ? | oui, comme extension de contrat demandée par MOT-16, par le propriétaire du noyau, après le verdict de la note sur 10 ; règles génériques, aucun réglage par instance | chef (le noyau est partagé) | ouverte, portée au chef par le coordinateur ; rien dans le noyau d'ici là |
+| E3-1 | Quatre instances XHSTT ont un cycle de deux semaines (10 jours). Le plan dit « plus de 6 jours : non prise en charge ». Le calendrier du contrat v1.3 (`lecons[].semaines`) pourrait-il les dire ? | garder la règle du plan pour l'instant ; étudier la traduction par semaines avec la conversion (fin de l'étape 3) | coordinateur | **retenue** (16 h 55) ; tout code qui change le verdict lui revient d'abord |
+| E3-2 à E3-9 | Conversion XHSTT : verdict 19 → 15, CP-SAT et les contraintes déclarées, événements sans salle, découpe, créneaux, ressources, poids, correction du § 4.2.2 | voir `mot-16a-conversion-xhstt.md`, § 3 | coordinateur (E3-3 : le chef si l'on retire un adversaire) | ouvertes |
 
 Écarts avec le plan :
 - source d'ITC 2007 : OptHub au lieu de QUB, injoignable (E1-2) ;
@@ -95,18 +109,16 @@ Fichier du module MOT : non modifié. Il ne parle pas encore de MOT-15 ni de MOT
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOT-16a → **plan visé ; étape 1 commitée, sauf l'essai des validateurs (permission) ; étape 2 commitée sauf la confrontation au validateur ; étape 3 commencée (rapport de couverture XHSTT)** ; étape 4 à faire.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOT-16a → **plan visé ; étapes 1 et 2 faites (validateurs essayés, 51 solutions à 0 écart) ; étape 3 commencée (rapport de couverture XHSTT), conversion arrêtée en attente du plan court `a97777f0`** ; étape 4 à faire (compte d'ITC 2019).
 - QUA-13 lot b, confié à Claude n° 2 à 15 h 45 : **non commencé ici** (AGENTS.md, point 13 ; accord du coordinateur, 16 h 05). Il ira à une session neuve ; le dossier `..\travaux-planner\qua-13-lot-b` (`test/qua-13-lot-b`, `origin/main` `0d06663a`) est prêt et vide de modifications.
 - Chantier : aucun ouvert pour MOT-16.
 
 ## Reste à faire, dans l'ordre
 
-1. Coordinateur : relire `efbdfcd5`, `f7f17f75` et cette fiche, pousser la branche.
-2. Chef : questions E1-1 et E1-3 ; compte d'ITC 2019 (question 3). Coordinateur : E1-2, E2-1, E3-1.
-3. Essai à la main de `validator.cc` sur `comp01` et une solution publiée, puis de KHE sur une instance XHSTT.
-4. Fin de l'étape 2 : confronter `itc_cost` au validateur sur les 7 solutions du noyau rangées hors du dépôt et sur celles d'OptHub (0 écart exigé).
-5. Fin de l'étape 3 : conversion des 19 instances mesurables vers `instance.v1` (découpe des événements longs, jetons de salle, enseignants fictifs pour les indisponibilités de classe), retour au format XHSTT (`xhstt_retour.py`), essai avec KHE ou HSEval.
-6. Étape 4 (ITC 2019) : lecteur et rapport de couverture des 36 instances, après le compte (question 3).
+1. Coordinateur : relire `a97777f0`, `d621681f` et cette fiche ; pousser la branche ; **valider le plan court** (E3-2 à E3-9).
+2. Chef : envoyer les brouillons (E1-3) ; E2-1 ; compte d'ITC 2019 (question 3).
+3. Après validation : étape 3a (table de règles commune, verdict corrigé, rapport refait hors du dépôt), 3b (conversion des 15 mesurables, vérifiées par `bench.verifier`), 3c (`xhstt_retour.py`, essai avec `hseval -t`). Puis corriger le § 4.2.2 du plan parent sur `etude/mot-16-benchmark-public` (E3-9, E3-3).
+4. Étape 4 (ITC 2019) : lecteur et rapport de couverture des 36 instances, après le compte (question 3).
 
 ## Commandes pour le chef de projet
 
@@ -128,12 +140,16 @@ Fait : manifeste (60 fichiers, 46 meilleures connues), telecharger.py, 16 tests 
 dans ..\instances-publiques\ (itc2007\*.ectt impaires, xhstt\XHSTT-2014.zip, validateurs\).
 Étape 2 aussi : cbctt lit le .ectt, poids_ud2 en option, solution officielle (efbdfcd5) ; mesures internes
 hors dépôt dans ..\hors-depot\mot-16a\mesures-internes-2026-12-05\.
-Étape 3 commencée : couverture.py et xhstt.py (f7f17f75), 28 tests ; XHSTT-2014 : 19 mesurables, 6 non prises
-en charge (rapport hors dépôt dans ..\hors-depot\mot-16a\couverture-xhstt-2014-2026-12-05.json).
-Reste : essai de validator.cc et de KHE (question E1-1, accord du chef), confrontation d'itc_cost au
-validateur (0 écart exigé), conversion des 19 instances XHSTT mesurables et retour au format XHSTT,
-puis étape 4 (ITC 2019, après le compte de la question 3). Questions en attente : E1-1, E1-3 (chef) ;
-E1-2, E2-1, E3-1 (coordinateur). Pas de code hors du plan validé ; questions avant toute supposition.
+Validateurs compilés hors dépôt (E1-1, accord du chef) : ..\hors-depot\mot-16a\validateurs\ (LISEZMOI.md) ;
+validateurs.py (d621681f) ; itc_cost = validator.cc sur 51 solutions (0 écart) : étape 2 close. HSEval de KHE
+2.15 marche en « hseval -tlc » (« -r » cassé en 2.15).
+Étape 3 commencée : couverture.py et xhstt.py (f7f17f75) ; conversion ARRÊTÉE avant le code : plan court
+docs/conception/moteur-planification/mot-16a-conversion-xhstt.md (a97777f0), questions E3-2 à E3-9 au
+coordinateur (verdict 19 → 15 mesurables ; CP-SAT refuse les contraintes déclarées). Lis sa réponse dans ta
+boîte avant tout code ; s'il valide : étapes 3a, 3b, 3c du plan court, puis correction du § 4.2.2 du plan parent.
+Puis étape 4 (ITC 2019, après le compte de la question 3). En attente : E2-1 (chef), E3-2 à E3-9 (coordinateur).
+37 tests (bench/public, bench/field) : lancer pytest avec --basetemp dans le bloc-notes (%TEMP% refusé).
+Pas de code hors du plan validé ; questions avant toute supposition.
 Les paires d'ITC 2007 restent scellées jusqu'au verdict de MOT-14. Aucune instance publique dans le dépôt ;
 aucune mesure sur le serveur ; commits locaux seulement, jamais de push ; suivi.md non modifié ;
 fiche de session en fin de session.
