@@ -1,5 +1,5 @@
 /**
- * Étapes ADM-A24 à ADM-A28 de la recette QUA-13 : génération de la période par le vrai solveur
+ * Étapes ADM-A27 à ADM-A31 de la recette QUA-13 : génération de la période par le vrai solveur
  * depuis l'écran, vérification de chaque séance placée, version active, publication du mois
  * (« Publier et envoyer ») et relecture de l'EDT du mois publié. Même chemin que les parcours
  * generation.spec.cjs et publication.spec.cjs, sur les entités créées à l'écran par la recette.

@@ -105,6 +105,17 @@ try {
       return c.newPage();
     };
     page = await ouvrirPage();
+    // Préchauffage : la première page assemble les dépendances du site (jusqu'à une minute ou plus
+    // dans un dossier neuf) ; ce temps est compté à l'infrastructure, pas à la première étape
+    const t = Date.now();
+    try {
+      await page.goto("/connexion", { timeout: 240_000, waitUntil: "load" });
+      await page.getByRole("textbox", { name: "Identifiant" }).waitFor({ timeout: 240_000 });
+    } catch (erreur) {
+      demarrage = { phase: "préchauffage du site", message: nettoyerTexte(erreur.message), journal: services.journal("site") };
+    } finally {
+      meta.durees["préchauffage du site"] = Date.now() - t;
+    }
     const pageEnseignant = await ouvrirPage();
     profils.enseignant = { page: pageEnseignant, collecte: brancherCollecte(pageEnseignant) };
     const mysql = (await import(pathToFileURL(path.join(racine, "backend/node_modules/mysql2/promise.js")).href)).default;
@@ -128,7 +139,7 @@ try {
       return null;
     },
   });
-  meta.durees.scenario = Date.now() - t0;
+  meta.durees["scénario"] = Date.now() - t0;
   await sqlConnexion?.end().catch(() => {});
   await navigateur?.close().catch(() => {});
 } catch (erreur) {

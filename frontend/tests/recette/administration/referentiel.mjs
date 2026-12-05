@@ -1,7 +1,7 @@
 /**
- * Étapes ADM-A16 à ADM-A22 de la recette QUA-13 : filière, promotion, module et sa composante CM,
+ * Étapes ADM-A16 à ADM-A22 et ADM-A24 de la recette QUA-13 : filière, promotion, module et sa composante CM,
  * import de l'enseignant permanent et des étudiants (fichiers CSV produits au vol, déposés dans les
- * fenêtres d'import des écrans), enseignements de la période et équipe. Les liens entre entités sont
+ * fenêtres d'import des écrans), enseignements de la période et équipe, mot de passe provisoire de l'enseignant. Les liens entre entités sont
  * relus dans les écrans.
  *
  * Chaque fonction reçoit le contexte du lanceur et rend le résultat observé.
