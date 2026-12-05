@@ -36,8 +36,8 @@ Ta mission tient en deux conceptions, l'une après l'autre. Aucune ligne de code
 AU DÉBUT
 1. Lis AGENTS.md, CLAUDE.md, docs/plan/README.md, docs/plan/suivi.md,
    puis ta fiche docs/plan/missions/rlufwa.md et l'étude docs/etude-marche/16-planificateurs-nos-prime-qb365.md.
-2. Regarde les tâches qui te sont attribuées : gh issue list --assignee RLufwa
-   (attribue-toi une issue libre de ton domaine avec gh issue edit <numéro> --add-assignee @me).
+2. Regarde tes tâches : gh issue list --repo Claude20022002/Planner --label pour:rlufwa
+   puis attribue-les-toi : gh issue edit <numéro> --repo Claude20022002/Planner --add-assignee @me.
 
 CONCEPTION 1 : EDT-09, le studio de planification (branche etude/edt-09-studio-planification, depuis origin/main)
 Ce que le chef veut : déplacer une séance sur un calendrier visuel de la semaine, à la souris ou au doigt ;
