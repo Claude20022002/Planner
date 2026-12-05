@@ -83,7 +83,7 @@ est commité (et à chaque blocage).
 ```
 ## Prompt du lot b (session Claude neuve, à ouvrir par le chef ; Fable 5.2 sinon Opus 5.5)
 
-Dossier prêt : `..	ravaux-planner\qua-13-lot-b`, branche `test/qua-13-lot-b` à `origin/main` (`0d06663a`), non poussée. Prompt écrit par Claude n° 2 le 5 déc., relu par le coordinateur.
+Dossier prêt : `..\travaux-planner\qua-13-lot-b`, branche `test/qua-13-lot-b` à `origin/main` (`0d06663a`), non poussée. Prompt écrit par Claude n° 2 le 5 déc., relu par le coordinateur.
 
 ```text
 Tu travailles sur Planner. Mission : QUA-13, lot b (recette automatique : profils responsable de filière,
