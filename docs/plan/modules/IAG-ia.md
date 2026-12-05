@@ -38,6 +38,7 @@ Recopié du [parcours et applications](../parcours-et-applications.md), § 5, va
 | QJE-12 | Assistant IA de l'enseignant : séquence de cours, grille d'évaluation, commentaires de copie à relire ; aucune donnée d'élève envoyée | — | libre | M | QJE-07 | à faire |
 | QJE-13 | Tuteur IA pour l'élève, sur le contenu de ses cours | — | — | L | QJE-07, avis CNDP | conditionnel (règle « aucune donnée d'élève ») |
 | IAG-01 | Clé d'API de l'enseignant : l'enseignant prépare ses quiz avec son propre agent et sa clé ; la clé est à lui, chiffrée, jamais lue par l'école ni par Planner ; ses appels ne comptent pas dans le quota gratuit. Enjeu de sécurité : le plan revient au chef | nouvelle (réponse 17 du chef, 4 déc.) | — | — | — | à concevoir |
+| IAG-02 | Assistant de planification en langage naturel : l'administrateur écrit une demande (indisponibilité d'un enseignant, effectif d'un groupe, « et si »), l'assistant propose des cartes et un rapport d'impact ; rien n'est appliqué sans « Confirmer » (P-93) ; aucun nom d'étudiant ne part | nOS (étude 16) | 3 | L | QJE-07, QJE-16 ; EDT-09 pour les déplacements | à concevoir : [plan à valider](../../conception/ia/iag-02-assistant-planification.md) (`etude/iag-02-assistant-planification`) ; enjeu de sécurité et de données : le chef seul valide |
 | QJE-16 | Interrupteur de l'IA par école (aujourd'hui, la clé du serveur l'allume pour toutes) | — | 3 | à estimer | — | à faire, sans date : décision D2 du chef (18 nov.) ; une migration est probable, donc au chef |
 
 ## Critères de « terminé »
