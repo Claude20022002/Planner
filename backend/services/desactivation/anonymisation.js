@@ -3,6 +3,7 @@ import sequelize from "../../config/db.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { empreinteInutilisable } from "../comptes.js";
 import { journaliser } from "../journalSecurite.js";
+import { effacerCopiesDe } from "../devoirs/purgerFichiers.js";
 import { compteOuErreur } from "./regles.js";
 
 /**
@@ -16,6 +17,8 @@ export const anonymiser = async (acteur, idUser, contexte = null) => {
     const user = await compteOuErreur(idUser);
     if (user.actif) throw new ErreurMetier("Désactivez le compte avant de l'anonymiser", 409, "COMPTE_ACTIF");
     if (user.anonymise_le) throw new ErreurMetier("Ce compte est déjà anonymisé", 409, "ANONYMISE");
+    // Copies de cette personne d'abord : si MinIO échoue, le compte n'est pas anonymisé.
+    await effacerCopiesDe(user.id_user);
     const empreinte = await empreinteInutilisable();
     await sequelize.transaction(async (transaction) => {
         await Users.update(

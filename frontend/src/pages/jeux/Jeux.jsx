@@ -22,6 +22,7 @@ import Panneau, { Capitales, LignePanneau } from '../../components/jeux/Panneau'
 import SceneJoueur from '../../components/jeux/SceneJoueur';
 import ResultatsQuiz from '../../components/jeux/ResultatsQuiz';
 import ZoneQuizEtDevoirs from '../../components/jeux/ZoneQuizEtDevoirs';
+import ZoneDevoirsFichier from '../../components/devoirsFichier/ZoneDevoirsFichier';
 import PanneauSessions from '../../components/jeux/session/PanneauSessions';
 import LancerJeuDialog from '../../components/jeux/session/LancerJeuDialog';
 import SuiviModuleDialog from '../../components/jeux/session/SuiviModuleDialog';
@@ -170,6 +171,7 @@ export default function Jeux() {
 
         {/* ── Mes quiz (créer, relire) : la zone quiz de l'enseignant, en haut (R-6) ── */}
         {accueil && <ZoneQuizEtDevoirs enseignant={enseignant} />}
+        {accueil && <ZoneDevoirsFichier enseignant={enseignant} />}
 
         {/* ── Jeux de mes modules ─────────────────────────────────────── */}
         {(enseignant || modules.length > 0) && (

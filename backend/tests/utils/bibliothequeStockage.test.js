@@ -42,8 +42,14 @@ describe("clés par école", () => {
         expect(dansB(() => prefixeEcole())).toBe("ecoles/ecole-b/");
     });
 
+    test("le domaine devoirs (COU-02) reste sous le préfixe de l'école", () => {
+        expect(dansA(() => cleObjet("devoirs", UID))).toBe(`ecoles/ecole-a/devoirs/${UID}`);
+        expect(dansA(() => estDeLEcole(`ecoles/ecole-a/devoirs/${UID}`))).toBe(true);
+        expect(dansB(() => estDeLEcole(`ecoles/ecole-a/devoirs/${UID}`))).toBe(false);
+    });
+
     test.each([
-        ["domaine inconnu", () => cleObjet("devoirs", UID)],
+        ["domaine inconnu", () => cleObjet("archives", UID)],
         ["uid en majuscules", () => cleObjet("bibliotheque", UID.toUpperCase())],
         ["uid qui remonte l'arborescence", () => cleObjet("bibliotheque", "../ecole-b/bibliotheque/x")],
         ["uid absent", () => cleObjet("bibliotheque")],
