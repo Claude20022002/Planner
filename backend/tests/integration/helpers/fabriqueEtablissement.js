@@ -1,9 +1,10 @@
 import sequelizeParDefaut from "../../../config/db.js";
-import * as definitions from "../../../models/definitions.js";
+import "../../../models/index.js";
+import { etablissementParDefaut } from "../../../contexte/etablissement.js";
 
 /**
  * Modèles d'un autre établissement, pour l'essai réduit de ME-3a seulement. Les modèles de l'école
- * par défaut (definitions.js, liés à config/db.js) servent de patrons : on les redéfinit à
+ * par défaut (models/index.js, liés à config/db.js) servent de patrons : on les redéfinit à
  * l'identique sur une autre connexion, avec leurs crochets, leurs méthodes et leurs relations.
  * ME-3a complet remplacera ce clonage par une vraie fabrique (chaque fichier de modèle exporte
  * « (sequelize) => sequelize.define(...) »), sans rien changer au reste : l'essai ne juge que les
@@ -61,6 +62,6 @@ export const creerEtablissement = (nom, sequelize) => {
         copierMembres(patron.prototype, copies.get(patron.name).prototype);
         copierMembres(patron, copies.get(patron.name));
     }
-    const modeles = Object.fromEntries(Object.entries(definitions).map(([cle, patron]) => [cle, copies.get(patron.name)]));
+    const modeles = Object.fromEntries(Object.entries(etablissementParDefaut().modeles).map(([cle, patron]) => [cle, copies.get(patron.name)]));
     return { nom, sequelize, modeles };
 };

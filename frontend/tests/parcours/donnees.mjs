@@ -17,8 +17,9 @@ import { creerGrille } from "./grille.mjs";
 import { preparerGeneration } from "./donneesGeneration.mjs";
 import { preparerIiia } from "./donneesIiia.mjs";
 
-// Le Maroc est à UTC+0 toute l'année ; la séance doit tomber « aujourd'hui » pour le serveur
-const FUSEAU = "Africa/Casablanca";
+// La séance doit tomber « aujourd'hui » pour le serveur : le même fuseau que lui (M-10), lu à l'appel,
+// après setupEnv.js (APP_TIMEZONE=UTC si la CI ne l'a pas posé)
+const fuseau = () => process.env.APP_TIMEZONE || "UTC";
 const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
 // Identifiants d'installation de l'application (R-10) : l'ancien téléphone est lié à la préparation
 const TELEPHONES = { ancien: "parcours-ancien-telephone-r10", nouveau: "parcours-nouveau-telephone-r10" };
@@ -46,7 +47,7 @@ export const preparerDonnees = async (racine) => {
   for (const e of etudiants.slice(1)) await Appartenir.create({ id_user_etudiant: e.id_user, id_groupe: fixture.groupe.id_groupe });
 
   const maintenant = new Date();
-  const aujourdhui = maintenant.toLocaleDateString("en-CA", { timeZone: FUSEAU });
+  const aujourdhui = maintenant.toLocaleDateString("en-CA", { timeZone: fuseau() });
   const jourDe = (date) => JOURS[new Date(`${date}T12:00:00Z`).getUTCDay()];
   const plusTard = (date, jours) => {
     const d = new Date(`${date}T12:00:00Z`);
@@ -78,6 +79,9 @@ export const preparerDonnees = async (racine) => {
   await seanceDu(demain, creneauDemain.id_creneau, fixture.salle.id_salle);
   // La même séance dans une semaine, à distance (sans salle) : son lien de visio (lot EC-11, lienVisio.spec)
   const seanceADistance = await seanceDu(plusTard(aujourdhui, 7), creneau.id_creneau, null);
+  // Une séance d'hier sans appel, à distance elle aussi (aucune salle prise, aucun créneau de plus) :
+  // l'appel fait sur papier s'y saisit après coup (M-1, appelApresCoup.spec)
+  const seanceHier = await seanceDu(plusTard(aujourdhui, -1), creneau.id_creneau, null);
 
   // Les étudiants ne voient un mois qu'une fois publié : ceux de la séance du jour, du lendemain, de la séance à distance et de la séance fixe de la classe le sont
   const moisPublies = [...new Set([aujourdhui, demain, seanceADistance.date_seance, String(fixture.affectation.date_seance).slice(0, 10)].map((d) => String(d).slice(0, 7)))];
@@ -109,8 +113,9 @@ export const preparerDonnees = async (racine) => {
     enseignante: compte(enseignante),
     etudiants: etudiants.map(compte),
     changementTelephone: { etudiante: compte(changeDeTelephone), ...TELEPHONES },
-    seance: { id: seance.id_affectation, cours: fixture.cours.nom_cours, groupe: fixture.groupe.nom_groupe },
+    seance: { id: seance.id_affectation, date: aujourdhui, cours: fixture.cours.nom_cours, groupe: fixture.groupe.nom_groupe },
     seanceADistance: { id: seanceADistance.id_affectation, date: String(seanceADistance.date_seance).slice(0, 10) },
+    seanceHier: { id: seanceHier.id_affectation, date: String(seanceHier.date_seance).slice(0, 10) },
     // Séance déjà planifiée lundi 4 janvier 2027 à 9 h (createPlanningFixture) : le parcours des séances la percute
     seanceFixe: { date: String(fixture.affectation.date_seance).slice(0, 10), salle: fixture.salle.nom_salle, groupe: fixture.groupe.nom_groupe, autreGroupe: fixture.autreGroupe.nom_groupe },
     generation,

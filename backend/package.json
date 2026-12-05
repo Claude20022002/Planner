@@ -8,6 +8,7 @@
         "dev": "nodemon server.js",
         "seed": "node seed.js",
         "migrate": "node migrations/cli.js",
+        "premier-admin": "node outils/premier-admin.js",
         "lint": "eslint .",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
         "test:integration": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config jest.integration.config.js",
@@ -21,6 +22,8 @@
     "license": "ISC",
     "type": "module",
     "dependencies": {
+        "@aws-sdk/client-s3": "3.1164.0",
+        "@aws-sdk/s3-request-presigner": "3.1164.0",
         "bcryptjs": "^3.0.2",
         "cors": "^2.8.5",
         "dotenv": "^16.4.5",

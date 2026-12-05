@@ -48,7 +48,7 @@ jobs:
       # Ce qui part dans le navigateur (Motion, Lucide, Inter) : une vulnérabilité haute bloque.
       # Astro et React ne servent qu'à la construction (devDependencies).
       - name: Audit des dépendances livrées
-        run: npm audit --omit=dev --audit-level=high
+        run: node ../scripts/audit.mjs vitrine
 
       - name: Aucun nom d'école écrit en dur
         run: node ../scripts/verifier-neutre.mjs
@@ -58,6 +58,9 @@ jobs:
 
       - name: Construction
         run: npm run build
+
+      - name: Tests du site construit (pages de module, accueil)
+        run: node --test tests/*.rendu.cjs
 
       - name: EP-19 · poids transféré ≤ 200 Ko par page
         run: node scripts/verifier-poids-ep19.mjs

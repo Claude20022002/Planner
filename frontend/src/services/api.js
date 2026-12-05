@@ -350,9 +350,8 @@ export const evenementAPI = {
 
 // ==================== PARAMÈTRES DE PLANIFICATION ====================
 export const parametrePlanningAPI = {
+    // Lecture seule : ces réglages s'écrivent dans « Configuration » (/api/moteur, ADM-02)
     getAll: () => request('/parametres-planning'),
-    update: (cle, valeur) => request(`/parametres-planning/${cle}`, { method: 'PUT', body: { valeur } }),
-    reset: (cle) => request(`/parametres-planning/${cle}`, { method: 'DELETE' }),
 };
 
 // ==================== COURS ====================
@@ -736,6 +735,7 @@ export const sessionsJeuAPI = {
     changerDefi: (id, idDefi) => request(`/sessions-jeu/${encodeURIComponent(id)}/defi`, { method: 'PUT', body: { id_defi: idDefi } }),
     // { id_proposition } : la réponse d'un étudiant ; { texte } : la commande tapée par l'enseignant
     jouer: (id, corps) => request(`/sessions-jeu/${encodeURIComponent(id)}/commandes`, { method: 'POST', body: corps }),
+    jouerProgramme: (id, programme) => request(`/sessions-jeu/${encodeURIComponent(id)}/programme`, { method: 'POST', body: { programme } }),
     ecarter: (id, idProposition) => request(`/sessions-jeu/${encodeURIComponent(id)}/propositions/${encodeURIComponent(idProposition)}`, { method: 'DELETE' }),
     // Étudiant
     rejoindre: (code) => request('/sessions-jeu/rejoindre', { method: 'POST', body: { code } }),
@@ -805,6 +805,9 @@ export const presenceAPI = {
     // statut : « present », « retard » ou « absent » (lot E-6)
     marquer: (id, idUser, statut) => request(`/presences/seances/${encodeURIComponent(id)}/etudiants/${encodeURIComponent(idUser)}`, { method: 'PUT', body: { statut } }),
     fermer: (id) => request(`/presences/seances/${encodeURIComponent(id)}/fermer`, { method: 'POST' }),
+    // Appel fait sur papier, terminé après coup, dans les 7 jours (M-1) ; l'état dit si la page le propose
+    etatApresCoup: (id) => request(`/presences/seances/${encodeURIComponent(id)}/apres-coup`),
+    apresCoup: (id) => request(`/presences/seances/${encodeURIComponent(id)}/apres-coup`, { method: 'POST' }),
     // Vérification surprise facultative : { etudiants: [{ id_user, nom, prenom }], restants }
     tirerVerification: (id, nombre) => request(`/presences/seances/${encodeURIComponent(id)}/verification`, { method: 'POST', body: { nombre } }),
     verifier: (id, idUser, present) => request(`/presences/seances/${encodeURIComponent(id)}/verification/${encodeURIComponent(idUser)}`, { method: 'PUT', body: { present } }),

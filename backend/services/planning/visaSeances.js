@@ -1,5 +1,7 @@
+/** Qualification de l’appel et visa administratif pour le suivi et la paie. */
 import { Affectation, AppelSeance, VisaSeance } from "../../models/index.js";
 import { ErreurMetier } from "./enseignements.js";
+import { estApresCoup } from "../presences/apresCoup.js";
 
 /**
  * Visa de l'administration sur les séances réalisées, avant l'export de la paie des vacataires
@@ -14,9 +16,19 @@ import { ErreurMetier } from "./enseignements.js";
 /** États d'une séance réalisée pour la paie ; `compte` : ses heures entrent dans les heures du mois. */
 export const ETATS = {
     appel_valide: { libelle: "appel validé", compte: true },
+    // Appel fait sur papier, terminé dans les 7 jours (M-1) : il compte, et se voit (réponse du chef)
+    appel_saisi_apres_coup: { libelle: "appel saisi après coup", compte: true },
+    appel_hors_ligne_apres_coup: { libelle: "appel hors ligne reçu après coup", compte: true },
+    appel_hors_ligne: { libelle: "appel hors ligne", compte: true },
     a_verifier: { libelle: "à vérifier (pas d'appel validé)", compte: true },
     confirmee: { libelle: "confirmée par l'administration", compte: true },
     ecartee: { libelle: "écartée par l'administration", compte: false },
+};
+const etatAppel = (appel) => {
+    if (!appel?.ferme_le) return "a_verifier";
+    if (appel.provenance === "hors_ligne_apres_coup") return "appel_hors_ligne_apres_coup";
+    if (appel.provenance === "hors_ligne") return "appel_hors_ligne";
+    return estApresCoup(appel) ? "appel_saisi_apres_coup" : "appel_valide";
 };
 const DECISIONS = ["confirmee", "ecartee"];
 
@@ -31,7 +43,7 @@ export const NOTE_APPEL = "Un appel validé est un indice que le cours a eu lieu
 export const etatDeLaSeance = (appel, visa) => {
     // Une décision inconnue (ligne modifiée à la main) ne vaut pas décision
     const decision = DECISIONS.includes(visa?.decision) ? visa.decision : null;
-    const etat = decision ?? (appel?.ferme_le ? "appel_valide" : "a_verifier");
+    const etat = decision ?? etatAppel(appel);
     return { etat, ...ETATS[etat], appel_ouvert: Boolean(appel && !appel.ferme_le), motif: decision ? visa.motif : null, decide_le: decision ? visa.updatedAt : null };
 };
 
@@ -39,7 +51,7 @@ export const etatDeLaSeance = (appel, visa) => {
 export const etatsDesSeances = async (ids) => {
     if (!ids.length) return new Map();
     const [appels, visas] = await Promise.all([
-        AppelSeance.findAll({ where: { id_affectation: ids }, attributes: ["id_affectation", "ferme_le"], raw: true }),
+        AppelSeance.findAll({ where: { id_affectation: ids }, attributes: ["id_affectation", "ferme_le", "secret", "provenance"], raw: true }),
         VisaSeance.findAll({ where: { id_affectation: ids }, raw: true }),
     ]);
     const appelDe = new Map(appels.map((a) => [a.id_affectation, a]));

@@ -6,17 +6,18 @@
   "entete": {
     "surtitre": "Registrar's office",
     "titre": "Your semester, worked out.",
+    "relief": "worked out",
     "accroche": "You describe your rooms, teachers, groups and rules. Planner places the sessions, and tells you why when it cannot."
   },
   "aujourdhui": "Today",
   "cartes": [
     {
-      "page": "etablissement",
+      "page": "socle",
       "titre": "For schools",
       "texte": "School leaders and the registrar's office find rooms, exams and timetable figures in one place."
     },
     {
-      "page": "enClasse",
+      "page": "module.presences",
       "titre": "In class",
       "texte": "Attendance, quizzes, games and polls all happen in the same tool, with the same account."
     },

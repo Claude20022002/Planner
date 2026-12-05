@@ -20,14 +20,24 @@ L'inventaire relève de faux résultats et des diplômes non reconnus dans plusi
 ## Ce qui existe
 
 - **PDF de l'emploi du temps** au logo de l'école : export du site (`TimetableExportMenu`).
-- **Absent** : aucun certificat, aucune attestation, aucune vérification.
+- **Absent** : aucun certificat, aucune attestation, aucune vérification (plan DOC-01 **validé**, migration 0094, code après ouverture du chantier).
+
+## Actions par rôle
+
+Recopié du [parcours et applications](../parcours-et-applications.md), § 5, validé par le chef le 4 déc. Ce que le module apporte à l'administration est vendu ; les actions des rôles sont gratuites pour la personne. ★ : l'action existe aussi sans le module, sous sa forme simple (§ 4 du document).
+
+- **Vendu** : oui.
+- **Scolarité, administration** : modèles, délivrance, signature (question 12), vérification.
+- **Enseignant** : ★ demander une attestation.
+- **Étudiant** : ★ demander un document, le télécharger.
+- **Parent** : demander un certificat.
 
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
 |---|---|---|---|---|---|---|
-| DOC-01 | Certificats de scolarité, attestations et relevés, avec un code de vérification ; modèles par école | — | 5 | M | VSC-02 | à faire |
-| DOC-02 | Diplômes vérifiables : page publique de vérification (elle ne montre que ce que l'école autorise), archivage, révocation | — | 5 | M | DOC-01, VSC-04 | à faire |
+| DOC-01 | Certificats de scolarité, attestations et relevés, avec un code de vérification ; modèles par école | — | 3 | M | VSC-02 | plan validé (migration 0094) |
+| DOC-02 | Diplômes vérifiables : page publique de vérification (elle ne montre que ce que l'école autorise), archivage, révocation | — | 3 | M | DOC-01 | plan validé (migration 0096) |
 
 ## Critères de « terminé »
 

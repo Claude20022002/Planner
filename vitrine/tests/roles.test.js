@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FONCTIONS, NAVIGATION, ROLES, chemin } from '../src/i18n/langues.js';
+import { PAGES, ROLES, chemin } from '../src/i18n/langues.js';
 
 const DOSSIER = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'i18n');
 const charger = (langue, page) => JSON.parse(fs.readFileSync(path.join(DOSSIER, langue, `${page}.json`), 'utf8'));
@@ -16,17 +16,15 @@ const descriptionSecuriteSansFin = (langue) => {
   return debut.endsWith('.') ? debut : `${debut}.`;
 };
 
-test('les quatre rôles ont une adresse et restent hors du menu Fonctions', () => {
+test('les quatre rôles ont une adresse et sont des pages du menu Établissements', () => {
   assert.deepEqual(ROLES, ['direction', 'scolarite', 'enseignants', 'etudiants']);
   assert.equal(chemin('fr', 'direction'), '/fr/direction/');
   assert.equal(chemin('en', 'scolarite'), '/en/scolarite/');
   assert.equal(chemin('ar', 'enseignants'), '/ar/enseignants/');
   assert.equal(chemin('fr', 'etudiants'), '/fr/etudiants/');
   for (const role of ROLES) {
-    assert.equal(FONCTIONS.includes(role), false, role);
-    assert.equal(NAVIGATION.includes(role), false, role);
+    assert.ok(role in PAGES, role);
   }
-  assert.equal(NAVIGATION[0], 'solutions');
 });
 
 test('les autres pages ne passent pas de lien à la grille partagée', () => {
@@ -60,7 +58,6 @@ test('les lignes « avec » et la FAQ recopient des phrases déjà visées', () 
   const enClasse = charger('fr', 'en-classe');
   const cours = charger('fr', 'cours-et-annonces');
   const quiz = charger('fr', 'quiz-et-jeux');
-  const biblio = charger('fr', 'bibliotheque');
   const premiere = (texte) => texte.slice(0, texte.indexOf('. ') + 1);
   const lien = quiz.entete.accroche.split('. ').slice(1).join('. ');
   const plan = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'docs', 'conception', 'vitrine', 'vit-11-catalogue-faq.md'), 'utf8');
@@ -89,8 +86,7 @@ test('les lignes « avec » et la FAQ recopient des phrases déjà visées', () 
   ]);
   assert.deepEqual(avec('etudiants'), [
     cours.supports.texte,
-    biblio.entete.accroche,
-    vise(7),
+    "L'application des étudiants montre leur semaine et scanne le QR code de l'appel. Sans téléphone, l'emploi du temps et les ressources s'ouvrent dans un navigateur, et l'enseignant fait l'appel à la main.",
     lien,
     cours.annonces.cartes[0].texte,
   ]);
@@ -100,9 +96,9 @@ test('les lignes « avec » et la FAQ recopient des phrases déjà visées', () 
   assert.equal(reponses('scolarite')[1], premiere(emploi.refus.texte));
   assert.equal(reponses('enseignants')[0], vise(8));
   assert.equal(reponses('enseignants')[2], lien);
-  assert.equal(reponses('etudiants')[0], vise(7));
+  assert.deepEqual(reponses('etudiants'), ["L'application des étudiants montre leur semaine et scanne le QR code de l'appel. Sans téléphone, l'emploi du temps et les ressources s'ouvrent dans un navigateur, et l'enseignant fait l'appel à la main.", cours.supports.texte]);
   for (const page of ['direction', 'scolarite', 'enseignants', 'etudiants']) {
-    assert.equal(charger('fr', page).passage.lignes.length, 5, page);
+    assert.equal(charger('fr', page).passage.lignes.length, page === 'etudiants' ? 4 : 5, page);
     assert.equal(/MAD|prix|tarif/i.test(JSON.stringify(charger('fr', page))), false, page);
   }
   const faq = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'components', 'fonctions', 'FaqRole.astro'), 'utf8');
@@ -115,7 +111,7 @@ test('Direction recopie la phrase de l\'établissement, sans prix', () => {
   const page = charger('fr', 'direction');
   assert.equal(page.entete.titre, charger('fr', 'etablissement').entete.titre);
   assert.equal(page.entete.accroche, charger('fr', 'etablissement').entete.accroche);
-  assert.equal(page.cartes.some((carte) => carte.page === 'emploiDuTemps'), true);
+  assert.equal(page.cartes.some((carte) => carte.page === 'module.emploiDuTemps'), true);
   assert.equal(/MAD|prix|tarif/i.test(JSON.stringify(page)), false);
 });
 

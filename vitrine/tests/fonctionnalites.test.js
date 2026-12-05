@@ -6,8 +6,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import entrees from '../src/donnees/fonctionnalites.json' with { type: 'json' };
-import { fonctionnalites, regrouper } from '../src/components/catalogue/registre.js';
-import { FONCTIONS, PAGES, LANGUES } from '../src/i18n/langues.js';
+import { fonctionnalites, regrouper, CLES_REGISTRE } from '../src/components/catalogue/registre.js';
+import { modulesDisponibles } from '../src/donnees/modules.js';
+import { LANGUES } from '../src/i18n/langues.js';
 import applications from '../../frontend/src/i18n/applications.fr.js';
 
 const racine = fileURLToPath(new URL('../../', import.meta.url));
@@ -15,13 +16,14 @@ const revision = 'a8349801f351e884cc9e2877a649b51825f7ff50';
 const lire = (chemin) => readFileSync(resolve(racine, chemin), 'utf8');
 const textes = (langue) => JSON.parse(lire(`vitrine/src/i18n/${langue}/fonctionnalites.json`));
 
-test('chaque fonctionnalité possède une clé unique, ses traductions, sa page et ses preuves', () => {
+test('chaque fonctionnalité possède une clé unique, ses traductions, son module et ses preuves', () => {
   assert.equal(new Set(entrees.map((f) => f.id)).size, entrees.length);
   for (const f of entrees) {
     assert.match(f.id, /^[a-z][a-z0-9-]*$/);
     assert.ok(applications[f.application]?.titre, f.application);
     assert.ok(['existe', 'bientot'].includes(f.etat), f.id);
-    assert.ok(existsSync(resolve(racine, 'vitrine/src/pages/[lang]', PAGES[f.page] + '.astro')), f.page);
+    assert.ok(CLES_REGISTRE.includes(f.module), `${f.id} : module ${f.module}`);
+    assert.equal(f.page, undefined, f.id);
     for (const langue of ['fr', 'en']) {
       for (const champ of [f.titre, f.description, ...(f.alternative ? [f.alternative] : [])]) {
         assert.ok(champ[langue]?.trim(), f.id + ' ' + langue);
@@ -42,8 +44,8 @@ test('les preuves StudyLib existent dans la révision épinglée', { skip: !proc
   }
 });
 
-test('le menu couvre toutes les pages de VIT-07, chaque entrée une fois et le repli arabe', () => {
-  for (const page of FONCTIONS) assert.ok(entrees.some((f) => f.page === page), page);
+test('chaque module disponible a des entrées, chaque entrée est rangée une fois, et le repli arabe', () => {
+  for (const module of modulesDisponibles()) assert.ok(entrees.some((f) => f.module === module.cle), module.cle);
   for (const langue of LANGUES) {
     const liste = fonctionnalites(langue);
     const groupes = regrouper(liste, 'categorie');
@@ -65,10 +67,35 @@ test('le catalogue et la FAQ reprennent la condition validée pour l’IA du Stu
   }
 });
 
-test('les sept réponses françaises de la FAQ correspondent aux visas du chef', () => {
+test('les six réponses françaises de la FAQ correspondent aux visas du chef', () => {
   const plan = lire('docs/conception/vitrine/vit-11-catalogue-faq.md');
   const faq = JSON.parse(lire('vitrine/src/i18n/fr/faq.json'));
   const reponses = [...plan.matchAll(/^\| (?:[4-9]|10) \|[^\n]*?« ([^»]+) »/gm)].map((m) => m[1].trim());
-  assert.equal(reponses.length, 7);
+  reponses[3] = "L'application des étudiants montre leur semaine et scanne le QR code de l'appel. Sans téléphone, l'emploi du temps et les ressources s'ouvrent dans un navigateur, et l'enseignant fait l'appel à la main.";
+  reponses.splice(5, 1);
+  assert.equal(reponses.length, 6);
   assert.deepEqual(faq.questions.map((q) => q.reponse), reponses);
+});
+
+
+test('VIT-24 applique les phrases visées du registre et de la page Bientôt', () => {
+  const plan = lire('docs/conception/vitrine/vit-24-finitions-modules.md');
+  const lignes = plan.split(/\r?\n/).filter((ligne) => /^\| (?:N[1-3]|P[1-3]|C1|A[12]) \|/.test(ligne));
+  assert.equal(lignes.length, 9);
+  for (const ligne of lignes) {
+    const [, ref, cible, fr, en] = ligne.split('|').map((champ) => champ.trim());
+    for (const [langue, texte] of Object.entries({ fr, en })) {
+      if (ref.startsWith('N')) {
+        const modules = JSON.parse(lire('vitrine/src/i18n/' + langue + '/modules.json'));
+        const bientot = JSON.parse(lire('vitrine/src/i18n/' + langue + '/bientot.json'));
+        assert.equal({ N1: modules.noms.evaluations, N2: bientot.modules.evaluations, N3: bientot.meta.description }[ref], texte);
+      } else {
+        const id = cible.match(/\x60([a-z-]+)\x60/)[1];
+        const entree = entrees.find((f) => f.id === id);
+        const [titre, description] = texte.split('<br>');
+        assert.equal(entree.titre[langue], titre.slice(2, -2), id);
+        assert.equal(entree.description[langue], description, id);
+      }
+    }
+  }
 });

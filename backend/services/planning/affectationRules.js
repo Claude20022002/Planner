@@ -1,3 +1,4 @@
+import { FUSEAU_ECOLE as FUSEAU } from "../../config/fuseau.js";
 import { Op } from "sequelize";
 import {
     Affectation,
@@ -20,6 +21,7 @@ import { lireParametre, minutesTrajet } from "./referentiel.js";
 import { disponibiliteEnseignant } from "./enseignants.js";
 import { occupationsDuJour } from "./occupations.js";
 import { appliquerRamadan, creneauEffectif } from "./ramadan.js";
+import { evaluerCapaciteSalle, lireMargeSalle } from "./capaciteSalle.js";
 
 /**
  * Règles d'une séance (phase B). `validerAffectation` renvoie la liste des violations, sans
@@ -31,15 +33,14 @@ import { appliquerRamadan, creneauEffectif } from "./ramadan.js";
  * plage interdite déclarée par l'école, capacité, type de salle et équipements, salle hors
  * service, enseignant indisponible (vacataire opt-in, permanent opt-out), trajet entre campus,
  * événement bloquant, maximum d'heures par jour, date passée.
- * Avertissement : plage à éviter déclarée par l'école, vœu « à éviter », plafond hebdomadaire,
- * enseignant hors de l'équipe.
+ * Avertissement : dépassement dans la marge de capacité (MOT-14), plage à éviter déclarée par
+ * l'école, vœu « à éviter », plafond hebdomadaire, enseignant hors de l'équipe.
  */
 
 // Séances qui occupent leur créneau (une séance reportée l'occupe à sa nouvelle date)
 export const STATUTS_ACTIFS = ["planifie", "confirme", "reporte", "realise"];
 
 const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
-const FUSEAU = process.env.APP_TIMEZONE || "Africa/Casablanca";
 
 export const minutes = (heure) => {
     const [h, m] = String(heure).split(":").map(Number);
@@ -250,7 +251,13 @@ export const validerAffectation = async (seance, { transaction, verrouiller = fa
         : groupe.effectif || 0;
     if (salle) {
         if (salle.disponible === false) signaler("salle_indisponible", `La salle ${salle.nom_salle} est hors service`);
-        if (effectif > salle.capacite) signaler("capacite", `${effectif} étudiants pour ${salle.capacite} places en ${salle.nom_salle}`);
+        const marge = await lu(`margeSalle|${date}`, () => lireMargeSalle({ date, transaction }));
+        const { limite, admis, exces, exces_pct } = evaluerCapaciteSalle(salle, effectif, marge);
+        if (!admis) signaler("capacite", `${effectif} étudiants pour ${limite} places en ${salle.nom_salle}`, salle.capacite_max != null && effectif > salle.capacite_max ? { forceable: false } : {});
+        else if (exces > 0) {
+            signaler("marge_capacite", `${salle.nom_salle} : ${exces} place${exces === 1 ? "" : "s"} de trop (${exces_pct} %).`,
+                { id_salle: salle.id_salle, nom_salle: salle.nom_salle, exces, exces_pct }, false);
+        }
         if (composante?.type_salle_requis && salle.type_salle !== composante.type_salle_requis) {
             signaler("type_salle", `Ce ${composante.type} demande une salle « ${composante.type_salle_requis} », ${salle.nom_salle} est « ${salle.type_salle} »`);
         }

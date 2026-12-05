@@ -2,47 +2,28 @@ import sequelize from "../config/db.js";
 import { Campus, Salle } from "../models/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { getPaginationParams, createPaginationResponse } from "../utils/paginationHelper.js";
-import { pick } from "../utils/validationHelper.js";
 import { TYPES_SALLE, RESERVABLE_PAR, normaliserTypeSalle } from "../config/referentiel.js";
 import { lireParametre } from "../services/planning/referentiel.js";
+import { normaliserEquipements, preparerCorpsSalle, problemesMarge } from "../services/planning/controleChampsSalle.js";
 
 /**
  * Contrôleur pour les salles (rattachées à un campus : Gandhi, Stendhal…)
  */
 
-const SALLE_FIELDS = [
-    "nom_salle",
-    "type_salle",
-    "capacite",
-    "capacite_examen",
-    "id_campus",
-    "etage",
-    "equipements",
-    "reservable_par",
-    "disponible",
-];
-
 const salleIntrouvable = (res, id) =>
     res.status(404).json({ message: "Salle non trouvée", error: `Aucune salle trouvée avec l'ID ${id}` });
-
-/** Liste d'équipements à partir d'un tableau ou d'un texte « a, b ; c ». */
-const normaliserEquipements = (valeur) => {
-    if (valeur === undefined) return undefined;
-    if (valeur === null || valeur === "") return [];
-    const liste = Array.isArray(valeur) ? valeur : String(valeur).split(/[,;]/);
-    return [...new Set(liste.map((item) => String(item).trim()).filter(Boolean))];
-};
 
 /** Capacité d'examen par défaut : part réglable de la capacité. */
 const capaciteExamenParDefaut = async (capacite) =>
     Math.floor(Number(capacite) * (await lireParametre("ratio_capacite_examen")));
 
-const preparerSalle = (body) => {
-    const data = pick(body, SALLE_FIELDS);
-    if (data.type_salle !== undefined) data.type_salle = normaliserTypeSalle(data.type_salle);
-    if (data.equipements !== undefined) data.equipements = normaliserEquipements(data.equipements);
-    if (typeof data.nom_salle === "string") data.nom_salle = data.nom_salle.trim();
-    return data;
+const preparerSalle = (body, res) => {
+    const pret = preparerCorpsSalle(body);
+    if (pret.erreur) {
+        res.status(400).json({ message: "Erreur de validation", error: pret.erreur });
+        return null;
+    }
+    return pret.data;
 };
 
 const nomDejaPris = async (nom, idSalleExclue = null) => {
@@ -94,7 +75,8 @@ export const getSalleById = asyncHandler(async (req, res) => {
 
 // ➕ Créer une salle
 export const createSalle = asyncHandler(async (req, res) => {
-    const data = preparerSalle(req.body);
+    const data = preparerSalle(req.body, res);
+    if (!data) return;
 
     if (await nomDejaPris(data.nom_salle)) {
         return res.status(409).json({
@@ -118,7 +100,8 @@ export const updateSalle = asyncHandler(async (req, res) => {
     const salle = await Salle.findByPk(req.params.id);
     if (!salle) return salleIntrouvable(res, req.params.id);
 
-    const data = preparerSalle(req.body);
+    const data = preparerSalle(req.body, res);
+    if (!data) return;
 
     if (data.nom_salle && data.nom_salle !== salle.nom_salle && (await nomDejaPris(data.nom_salle, salle.id_salle))) {
         return res.status(409).json({
@@ -208,6 +191,8 @@ export const importSalles = asyncHandler(async (req, res) => {
             problemes.push("capacite_examen doit être un entier entre 0 et la capacité");
         }
         if (!RESERVABLE_PAR.includes(reservablePar)) problemes.push("reservable_par doit valoir admin ou enseignants");
+        const marge = problemesMarge(ligne);
+        problemes.push(...marge.problemes);
 
         if (problemes.length) erreurs.push({ ligne: numero, nom_salle: nom || null, erreurs: problemes });
 
@@ -221,6 +206,7 @@ export const importSalles = asyncHandler(async (req, res) => {
             capacite_examen: capaciteExamen ?? Math.floor(capacite * ratio),
             reservable_par: reservablePar,
             disponible: ligne.disponible === undefined ? true : !["false", "0", "non", false, 0].includes(ligne.disponible),
+            ...marge.data,
         };
     });
 

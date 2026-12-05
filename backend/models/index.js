@@ -1,5 +1,6 @@
 import sequelize from "../config/db.js";
 import * as definitions from "./definitions.js";
+import * as appelHorsLigne from "./AppelHorsLigne.js";
 import { definirParDefaut } from "../contexte/etablissement.js";
 import { resolveur } from "../contexte/resolveur.js";
 
@@ -12,7 +13,7 @@ import { resolveur } from "../contexte/resolveur.js";
  * L'établissement par défaut est celui de config/db.js, avec les modèles de definitions.js : c'est
  * l'école d'aujourd'hui, utilisée hors contexte tant que le mode strict est éteint.
  */
-definirParDefaut({ nom: "defaut", sequelize, modeles: definitions });
+definirParDefaut({ nom: "defaut", sequelize, modeles: { ...definitions, ...appelHorsLigne } });
 
 export const Users = resolveur("Users");
 export const User = resolveur("User");
@@ -68,6 +69,9 @@ export const DevoirRendu = resolveur("DevoirRendu");
 export const FichierDevoir = resolveur("FichierDevoir");
 export const AbonnementCalendrier = resolveur("AbonnementCalendrier");
 export const EnvoiEdt = resolveur("EnvoiEdt");
+export const PreparationAppel = resolveur("PreparationAppel");
+export const RecuAppel = resolveur("RecuAppel");
+export const ChoixAppel = resolveur("ChoixAppel");
 export const AppelSeance = resolveur("AppelSeance");
 export const Presence = resolveur("Presence");
 export const SignalementPresence = resolveur("SignalementPresence");
@@ -104,3 +108,6 @@ export const ParticipationJeu = resolveur("ParticipationJeu");
 export const PropositionJeu = resolveur("PropositionJeu");
 export const JoueurDirect = resolveur("JoueurDirect");
 export const ReponseDirect = resolveur("ReponseDirect");
+export const DocumentBibliotheque = resolveur("DocumentBibliotheque");
+export const NoteDocument = resolveur("NoteDocument");
+export const TelechargementDocument = resolveur("TelechargementDocument");

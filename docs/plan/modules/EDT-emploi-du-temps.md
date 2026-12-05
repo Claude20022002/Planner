@@ -1,45 +1,70 @@
-# EDT · Emploi du temps, côté application
+# EDT · Planification
 
-**Objet** : tout ce que les utilisateurs font avec l'emploi du temps :
-- séances et affectations ;
+**Module de base de Planner, vendu et utilisable seul** (décisions du chef du 4 déc. ; [parcours et applications](../parcours-et-applications.md), § 1 et § 5). Il garde le code **EDT** ; les fonctions gardent leur numéro, les nouvelles prennent `EDT-`. Ancien nom : « Emploi du temps, côté application ».
+
+**Objet** : concevoir, calculer et publier les emplois du temps :
+- **Enseignements** : filières, classes et groupes, cours et leurs composantes, volumes, enseignements et leurs enseignants ;
+- **moteur** : paramètres et contraintes, solveur et génération, profils (fichier à part : [MOT · Moteur](MOT-moteur.md), rattaché à ce module) ;
+- séances, créneaux et affectations ;
 - préparation, publication et envoi mensuel ;
 - reports et imprévus ;
-- disponibilités ;
-- salles et campus ;
+- disponibilités des enseignants et services proposés ;
 - examens et surveillances ;
-- appel des séances ;
 - calendrier ;
 - PDF et agenda (ICS).
 
 C'est le cœur du produit d'aujourd'hui, et il est mûr.
 
-**Hors module** : le calcul lui-même (MOT).
+**Hors module** :
+- sites, campus, salles, équipements, matériel et réservations : [RES · Ressources](RES-ressources.md), que Planification lit ;
+- appel, présences, visas et heures réalisées : [SUI · Suivi](SUI-suivi.md), qui lit la planification ;
+- les enseignants comme personnes (`Enseignant`, `CompetenceEnseignant`) : Personnes ([ADM](ADM-administration.md)).
 
-**Tables possédées** : `Affectation`, `Creneau`, `Conflit`, `HistoriqueAffectation`, `DemandeReport`, `Disponibilite`, `Salle`, `Campus`, `TrajetCampus`, `Reservation`, `SessionExamen*`, `Surveillance`, `Evenement`, `EnvoiEdt`, `VisaSeance`, `AbonnementCalendrier`, `AppelSeance`, `Presence`, `SignalementPresence`, `AppareilEtudiant`, `DemandeTelephone`.
+**Tables possédées** :
+- planification : `Affectation`, `Creneau`, `Conflit`, `HistoriqueAffectation`, `DemandeReport`, `Disponibilite`, `SessionExamen*`, `Surveillance`, `Evenement`, `EnvoiEdt`, `AbonnementCalendrier` ;
+- Enseignements (réponse 18 du chef, 4 déc.) : `Filiere`, `Groupe`, `Cours`, `CoursComposante`, `Enseignement`, `EnseignementEnseignant`, `EnseignementGroupe` ;
+- moteur : voir [MOT](MOT-moteur.md).
+
+Passées le 4 déc. : `Salle`, `Campus`, `TrajetCampus`, `Reservation`, `ReservationParticipant` vers [RES](RES-ressources.md) ; `VisaSeance`, `AppelSeance`, `Presence`, `SignalementPresence`, `AppareilEtudiant`, `DemandeTelephone`, `AppelHorsLigne` vers [SUI](SUI-suivi.md).
+
+Calendrier de l'année : `Evenement` (fériés, vacances, événements qui bloquent les affectations) et la route `calendrier` restent ici, mais restent allumés quand Planification est éteinte, car le calendrier est dans le socle (réponse 22 du chef, 4 déc. ; [VEN-01](VEN-vente-modules.md), § 3, point 3). Il n'y a pas de table `Calendrier` ; `AnneeUniversitaire` et `Periode` sont à [ADM](ADM-administration.md).
 
 ## Ce qui existe
 
 - **Serveur** :
-  - routes `affectation`, `creneau`, `conflit`, `emploiDuTemps`, `preparation`, `suivi`, `imprevu`, `demandeReport`, `disponibilite`, `service`, `salle`, `campus`, `reservation`, `examen`, `evenement`, `calendrier`, `agenda` ;
-  - services `services/planning/*` (ramadan, visas, assistant), `services/calendrier/envoiEdt.js`.
+  - routes `affectation`, `creneau`, `conflit`, `emploiDuTemps`, `preparation`, `imprevu`, `demandeReport`, `disponibilite`, `service`, `examen`, `evenement`, `calendrier`, `agenda` ; Enseignements : `filiere`, `groupe`, `cours`, `enseignement` ;
+  - services `services/planning/*` (ramadan, assistant ; `visaSeances.js` et `suivi.js` relèvent de SUI, `reservations.js` de RES, sans déplacement de fichier), `services/calendrier/envoiEdt.js`.
 - **Site** : `pages/gestion/*`, `pages/emploi-du-temps/*`, `EdtMensuel`, `MesAffectations`, `DemandesReport`, `Disponibilites`, `MesExamens`.
 - **PDF** : produit dans le navigateur (`utils/exportEmploiDuTemps.js`). La grille suit les créneaux de l'école (ME-1, #149).
+- **Appel, liste d'appel imprimable, appel après coup, visa de MOB-08** : décrits dans [SUI](SUI-suivi.md) depuis le 4 déc.
 - **Décisions en vigueur** :
   - publication par l'administration ;
   - report proposé par le système puis validé (21 octobre) ;
-  - Planner ne connaît pas les bâtiments (4 novembre).
+  - Planification est le module de base ; une école peut ne prendre qu'elle (4 déc.).
+
+## Actions par rôle
+
+Recopié du [parcours et applications](../parcours-et-applications.md), § 5, validé par le chef le 4 déc. Ce que le module apporte à l'administration est vendu ; les actions des rôles sont gratuites pour la personne. ★ : l'action existe aussi sans le module, sous sa forme simple (§ 4 du document).
+
+- **Vendu** : **oui**.
+- **Scolarité, administration** : décrire classes, cours et volumes ; calculer, vérifier, ajuster ; versions et publication ; traiter reports et imprévus ; examens et surveillances.
+- **Enseignant** : ★ voir son emploi du temps ; ★ donner ses disponibilités ; ★ demander un report ; voir ses surveillances.
+- **Étudiant** : ★ voir son emploi du temps, ses examens, les changements.
+- **Parent** : ★ voir l'emploi du temps de son enfant.
 
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
 |---|---|---|---|---|---|---|
 | EDT-01 | Changement structurel refusé une fois les séances générées (groupes, volumes), avec un message qui dit quoi faire | ME-2b réduit | 3 | S | MOT-01 | à faire |
-| EDT-02 | Horaires saisonniers (ramadan, hiver, été) appliqués sans tout regénérer | F-11 | libre | M | MOT-01 | à faire |
+| EDT-02 | Horaires saisonniers (ramadan, hiver, été) appliqués sans tout regénérer | F-11 | 3 | M | MOT-01 | à faire |
 | EDT-03 | Écran d'explication des conflits et des refus : la règle, le groupe, la solution proposée (EP-4) | — | 3 | M | MOT-03 | à faire |
-| EDT-04 | Publication, PDF et courriels selon l'école : marque, langue, vocabulaire du profil, sans mot propre au supérieur pour une école scolaire | — | libre | M | UIX-02 | à faire |
-| EDT-05 | Paramètres datés complets : un réglage change à une date, sans toucher le passé | ME-2b complet | 5 | L | MOT-01 | reporté |
-| EDT-06 | Convocations aux examens : salle, place et heure par élève, liste d'émargement, PDF en français, anglais et arabe | — | 5 | S | VSC-02 | à faire |
-| EDT-07 | Équipements et matériel : équipements de chaque salle, matériel réservable (ordinateurs, projecteur mobile) ; le besoin d'une séance passe au moteur par MOT-11 | — | libre | M | — | à faire |
+| EDT-04 | Publication, PDF et courriels selon l'école : marque, langue, vocabulaire du profil, sans mot propre au supérieur pour une école scolaire | — | 3 | M | UIX-02 | à faire |
+| EDT-05 | Paramètres datés complets : un réglage change à une date, sans toucher le passé | ME-2b complet | 7 | L | MOT-01 | reporté |
+| EDT-06 | Convocations aux examens : salle, place et heure par élève, liste d'émargement, PDF en français, anglais et arabe | — | 3 | S | les étudiants du modèle actuel (VSC-02 retirée le 26 nov., décision du chef) | à faire |
+| EDT-08 | Modèles d'emploi du temps proposés aux établissements : chaque école choisit son rythme (au mois, au semestre, à l'année) ; préparation, publication, vue, PDF et envoi suivent ce rythme. Le modèle au mois d'aujourd'hui reste celui par défaut (demande du chef du 29 nov.) | — | libre | L | EDT-04 ; le réglage de l'école dans ADM ; les périodes du moteur (MOT) | à faire : plan au chef (choix de produit) ; ensuite, le site (VIT-25) cesse de ne montrer que le mois |
+
+EDT-07 (équipements et matériel) est passée dans [RES](RES-ressources.md) le 4 déc., avec son numéro.
 
 ## Critères de « terminé »
 
@@ -47,7 +72,7 @@ C'est le cœur du produit d'aujourd'hui, et il est mûr.
 - **EDT-02** : passer à l'horaire de ramadan sur une période donnée ne déplace que les séances de cette période. Un parcours le prouve.
 - **EDT-03** : chaque refus du solveur, et chaque conflit, s'affiche avec ses trois éléments. Un parcours le prouve.
 - **EDT-04** : le PDF d'une école fictive de collège ne contient ni « filière » ni « semestre ».
-- **EDT-07** : un même projecteur ne peut pas être réservé deux fois sur le même créneau, et le refus nomme la réservation qui le bloque.
+- **EDT-08** : une école fictive réglée « au semestre » prépare, publie, imprime et envoie son emploi du temps pour le semestre, sans aucun écran ni texte « du mois » ; une école réglée « au mois » ne voit aucun changement. Un parcours le prouve pour chacun des trois rythmes.
 
 ## Exigences produit
 

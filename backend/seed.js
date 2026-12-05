@@ -4,7 +4,7 @@ import sequelize, { testConnection } from './config/db.js';
 import './models/index.js';
 import {
     Users, Enseignant, Etudiant, Filiere, Groupe, Salle, Cours, Creneau, Disponibilite, Appartenir, Campus,
-    CoursComposante, AnneeUniversitaire, Periode, Evenement, Enseignement,
+    CoursComposante, AnneeUniversitaire, Periode, Evenement, Enseignement, ConfigurationEtablissement,
     CompetenceEnseignant, EnseignementEnseignant, ResponsableFiliere, JeuModule,
 } from './models/index.js';
 import { JEUX } from '../shared/jeux/catalogue.js';
@@ -13,8 +13,10 @@ import { runMigrations } from './migrations/migrator.js';
 import { installerEcolePilote } from './demo/ecolePilote.js';
 import { recalculerRangs } from './services/planning/referentiel.js';
 import { genererEnseignements, fusionnerEnseignements } from './services/planning/enseignements.js';
-import { evenementsCalendrierMaroc } from './utils/feriesMaroc.js';
+import { evenementsCalendrierPays } from './utils/feriesCalendrier.js';
+import { oublierIdentite } from './services/etablissement/identite.js';
 import { creerNotification } from './utils/notificationHelper.js';
+import { accorder } from '../shared/accords.js';
 
 dotenv.config();
 
@@ -591,8 +593,11 @@ async function seed() {
             });
             periodes[p.code] = periode;
         }
+        // Choix de la démonstration seulement : la migration 0098 laisse le pays vide.
+        await ConfigurationEtablissement.update({ pays_feries: 'MA' }, { where: { id: 1 } });
+        oublierIdentite();
         let evenementsCrees = 0;
-        for (const e of evenementsCalendrierMaroc(annee.date_debut, annee.date_fin)) {
+        for (const e of evenementsCalendrierPays('MA', annee.date_debut, annee.date_fin)) {
             const [, cree] = await Evenement.findOrCreate({
                 where: { titre: e.titre, type_evenement: e.type_evenement, date_debut: e.date_debut },
                 defaults: { ...e, id_user_createur: admin.id_user },
@@ -805,7 +810,7 @@ async function seed() {
                 nbMutualisations++;
             }
         }
-        console.log(`✅ Enseignements S1 : ${rapport.crees} créés, ${nbMutualisations} mutualisation(s)`);
+        console.log(`✅ Enseignements S1 : ${accorder(rapport.crees, 'créé', 'créés')}, ${accorder(nbMutualisations, 'mutualisation', 'mutualisations')}`);
 
         // ── 11. Services : un principal par enseignement, co-enseignement des projets ──
         // Celui qui assure déjà une autre composante du module (CM et TD par le même enseignant), sinon
