@@ -90,24 +90,26 @@ def optimize(request, directory, start, build_start):
     """Construit et résout les intervalles dans le délai supervisé."""
     instance = request["instance"]
     profile = request["profile"]
+    declarees = bool(instance["problem"].get("contraintesDeclarees"))
     try:
         schedule = prepare(instance, profile)
     except NoCandidate:
-        write_json(directory / "stage.json", dict(t_build=monotonic() - build_start, **complexity(instance)))
+        stats = {} if declarees else complexity(instance)
+        write_json(directory / "stage.json", dict(t_build=monotonic() - build_start, **stats))
         return dict(solver_version=ortools.__version__, status_claimed="infeasible")
 
     model, decisions = schedule.model, schedule.decisions
     incumbent = Incumbents(profile_instance(instance, profile), decisions, directory, start)
     hint = request["warm_start"]
     probe_time, probe_nodes = 0, 0
-    if hint is None and len(decisions) >= WITNESS_PROBE_LESSONS:
+    if not declarees and hint is None and len(decisions) >= WITNESS_PROBE_LESSONS:
         domains = room_domains(decisions)
         if domains is not None:
             hint, probe_time, probe_nodes = search_witness(schedule, domains, incumbent, request)
     complete(schedule, hint)
 
     # La complexité publiée reste celle du MILP core pour les trois oracles.
-    stats = complexity(instance)
+    stats = {} if declarees else complexity(instance)
     write_json(directory / "stage.json", dict(t_build=monotonic() - build_start - probe_time, **stats))
     remaining = request["limit"] - (monotonic() - start)
     result = dict(incumbent.result, solver_version=ortools.__version__, t_search=probe_time, nodes_or_iterations=probe_nodes)

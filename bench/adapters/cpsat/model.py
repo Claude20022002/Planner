@@ -14,7 +14,9 @@ from ..milp_model import ModelError, NoCandidate, eligible_rooms, profile_instan
 from ..pinned import REFUS_EPINGLEES, format_v14
 from ..records import canonical
 from .agenda import add_calendars
+from .entree_declaree import lire_entree
 from .objective import add_soft_rules
+from .regles_declarees import couts_declares, lecons_distinguees
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,10 +133,12 @@ def local_cost(decision, rooms, weights, terms):
     return choice_cost(decision.y, time_costs) + choice_cost(decision.z, room_costs)
 
 
-def symmetry(model, decisions):
+def symmetry(model, decisions, distinguees=()):
     """Ordonne les leçons strictement interchangeables d'un enseignement."""
     previous = {}
     for key in sorted(decisions):
+        if key in distinguees:
+            continue
         decision = decisions[key]
         signature = canonical({k: v for k, v in decision.lesson.items() if k != "id"})
         if signature in previous:
@@ -167,19 +171,23 @@ class Schedule:
     groups: dict
     costs: list
     weights: dict
+    creneaux: dict
+    regles: list
 
 
 def prepare(instance, profile):
     """Construit les intervalles indépendamment de la matrice des MILP."""
-    if "calendrier" in instance["problem"]:
-        raise ModelError("Le modèle CP-SAT ne prend pas en charge le calendrier v1.3.")
-    if format_v14(instance["problem"]):
-        raise ModelError(REFUS_EPINGLEES)
     instance = profile_instance(instance, profile)
-    if instance["problem"].get("contraintesDeclarees"):
-        raise ModelError("Les adaptateurs de référence refusent les contraintes déclarées.")
-    empty = dict(schema_version="solution.v1", instance_hash=instance["instance_hash"], solver="cpsat", assignments=[])
-    problem, slots, rooms, lessons = parse(instance, empty)
+    regles = instance["problem"].get("contraintesDeclarees", [])
+    if regles:
+        problem, slots, rooms, lessons = lire_entree(instance)
+    else:
+        if "calendrier" in instance["problem"]:
+            raise ModelError("Le modèle CP-SAT ne prend pas en charge le calendrier v1.3.")
+        if format_v14(instance["problem"]):
+            raise ModelError(REFUS_EPINGLEES)
+        empty = dict(schema_version="solution.v1", instance_hash=instance["instance_hash"], solver="cpsat", assignments=[])
+        problem, slots, rooms, lessons = parse(instance, empty)
     facts = Facts(problem, slots, rooms, lessons, ())
     weights = {code: problem["poidsDesRegles"].get(name, default) for code, (name, default) in WEIGHTS.items()}
     model = cp_model.CpModel()
@@ -203,15 +211,17 @@ def prepare(instance, profile):
         decisions[key] = decision
         costs.append(local_cost(decision, choices, weights, terms))
     groups = add_calendars(model, decisions, problem["parametres"])
-    return Schedule(model, decisions, groups, costs, weights)
+    return Schedule(model, decisions, groups, costs, weights, slots, regles)
 
 
 def complete(schedule, warm_start):
     """Ajoute les coûts du profil et l'indice de départ."""
     model, decisions = schedule.model, schedule.decisions
-    costs = add_soft_rules(model, schedule.groups, decisions, schedule.weights)
-    model.minimize(sum([*schedule.costs, *costs]))
-    symmetry(model, decisions)
+    costs = [*schedule.costs, *add_soft_rules(model, schedule.groups, decisions, schedule.weights)]
+    if schedule.regles:
+        couts_declares(model, decisions, schedule.creneaux, schedule.regles, costs)
+    model.minimize(sum(costs))
+    symmetry(model, decisions, lecons_distinguees(schedule.regles))
     add_hint(model, decisions, warm_start)
 
 
