@@ -70,3 +70,4 @@ Rapport dans ta sortie à la fin de chaque étape : commits, tests et chiffres, 
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-05 | mission écrite et envoyée | — |
+| 2026-12-05 14 h 30 | relecture de `44e9ec34` (bundle de Codex relevé ; dossier propre) : périmètre tenu, quatre composants courts et commentés, `FaqRole.astro` laissé en relais ; construction (43 pages), 176 unitaires, 97 rendus, EP-19 et neutralité relancés par le coordinateur, conformes au rapport ; navigateur (11 vérifications) cru sur parole | **prête pour la PR** |
