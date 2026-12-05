@@ -1,3 +1,4 @@
+/** Propositions de créneaux pour les séances de cours et les réservations. */
 import { Op } from "sequelize";
 import {
     Affectation,
@@ -14,6 +15,7 @@ import { aujourdhui, jourDe, minutes, seChevauchent, validerAffectation } from "
 import { groupesLies } from "./groupes.js";
 import { occupationsDuJour } from "./occupations.js";
 import { validerReservation } from "./reservations.js";
+import { evaluerCapaciteSalle, lireMargeSalle } from "./capaciteSalle.js";
 
 /**
  * Assistant de planification (innovation I8) : propose des créneaux libres pour une séance
@@ -85,9 +87,10 @@ export const proposerCreneauxSeance = async ({ seance, date_debut, date_fin, gar
     // Aucune filière ni classe n'a de campus (21 octobre 2026) : seul celui de la salle actuelle passe devant
     const campusRef = salleRef?.id_campus ?? null;
     const types = typeRequis ? [typeRequis] : [...new Set([...(salleRef ? [salleRef.type_salle] : []), ...TYPES_COURANTS])];
+    const marge = await lireMargeSalle();
     const salles = distanciel
         ? []
-        : (await Salle.findAll({ where: { disponible: true, capacite: { [Op.gte]: effectif }, type_salle: types } })).sort(
+        : (await Salle.findAll({ where: { disponible: true, type_salle: types } })).filter((s) => evaluerCapaciteSalle(s, effectif, marge).admis).sort(
               (a, b) =>
                   Number(b.id_salle === salleRef?.id_salle) - Number(a.id_salle === salleRef?.id_salle) ||
                   Number(b.id_campus === campusRef) - Number(a.id_campus === campusRef) ||
