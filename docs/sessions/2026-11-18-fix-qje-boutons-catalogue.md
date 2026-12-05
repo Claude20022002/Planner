@@ -5,9 +5,9 @@
 | Fait par | Qoder, agent d'Alexis |
 | Mission | message du chef du 18 novembre : « 11 boutons au même nom ne se distinguent pas au lecteur d'écran » |
 | Module | QJE · suite de [#196](https://github.com/Claude20022002/Planner/pull/196) et de [#205](https://github.com/Claude20022002/Planner/pull/205), toutes deux fusionnées |
-| Dossier de travail | le dépôt principal, branche créée depuis `origin/main` (`7f3c7089`), `main` (`736a8f7e`) fusionnée le 19 nov. |
-| Dernier commit | voir `git log -1` ; code : `8723e69b` ; fusion de `main` : `506ebd67` |
-| PR | [#229](https://github.com/Claude20022002/Planner/pull/229), poussée le 19 nov. |
+| Dossier de travail | `.travaux/qje-229`, branche reprise le 5 déc. ; créée depuis `origin/main` (`7f3c7089`), `main` (`736a8f7e`) fusionnée le 19 nov., puis `main` du 5 déc. (`0d06663a`, 426 commits) fusionnée sans conflit |
+| Dernier commit | voir `git log -1` ; code : `8723e69b` ; fusion de `main` : `506ebd67` ; correction du parcours : ce commit |
+| PR | [#229](https://github.com/Claude20022002/Planner/pull/229), poussée le 19 nov., reprise le 5 déc. |
 | Fiche précédente | [2026-11-18-fix-qje-404-hors-classes.md](2026-11-18-fix-qje-404-hors-classes.md) |
 
 ## Objectif de la session
@@ -53,15 +53,28 @@ seul (`24e0b4f9`).
   déjà — aucun bouton du catalogue ne s'appelle exactement « Lancer en classe », et au moins deux
   portent `Lancer « <jeu> » en classe`. Pas de compte fixe : le catalogue peut grandir.
 
+## Ce que la CI a trouvé (5 décembre 2026)
+
+La PR était rouge depuis le 19 nov. sur un seul contrôle, `Parcours de démonstration`. Le journal
+(run `44640514265`) donne la ligne exacte : `sessionsJeu.spec.cjs:49`, plus de 1 attendu, **0 reçu**,
+deux fois (essai puis reprise). La cause n'est pas le nom des boutons — le clic de la ligne 26 les vise
+par leur nom et passe — mais le **moment** du compte : `count()` ne réessaie pas, et il tombait avant
+que `/jeux` ait reçu sa réponse `getAccueil`.
+
+Correctif : l'assertion attend le **deuxième** bouton nommé (`expect(boutonsLancer.nth(1)).toBeVisible()`)
+puis vérifie l'absence du bouton générique. Rejoué en local sur une base jetable : **1 test, passé en
+2 min 6**.
+
 ## Vérifié
 
 | Contrôle | Résultat |
 |---|---|
 | `npm run test:unit` (frontend) | 79 tests, passés (66 avant la fusion de `main`) |
-| `npm run lint` (frontend) | 0 erreur, 17 avertissements préexistants |
+| `npm run lint` (frontend) | 0 erreur, 17 avertissements préexistants ; `eslint` du seul parcours, 0 erreur le 5 déc. |
 | `npm run build` | construit en 36,1 s, après `npm install` (`lucide-react` et `axe-core` viennent de `main`) |
 | `node --check` du parcours | passe |
-| Non vérifié en local | les parcours et l'intégration : pas de MySQL (démon Docker arrêté, 3306 et 3307 fermés). La CI les fait après le push |
+| Parcours `sessionsJeu.spec.cjs` (5 déc., local) | 1 test passé en 2 min 6 : base `hestim_b_parcours_test` sur un MySQL 8.4 jetable (port 3308), faux solveur pour `/health`, API 5001 et site 5174 |
+| Intégration backend | non rejouée en local (la branche ne touche que le front) ; la CI la joue après le push |
 
 ## Écarts avec le message
 
@@ -73,8 +86,8 @@ Aucune en attente.
 
 ## État laissé
 
-- Branche `fix/qje-boutons-catalogue` poussée le 19 nov., PR
-  [#229](https://github.com/Claude20022002/Planner/pull/229) ouverte sur `main`.
+- Branche `fix/qje-boutons-catalogue` repoussée le 5 déc. (fusion de `main` `0d06663a`, 426 commits,
+  puis correction du parcours), PR [#229](https://github.com/Claude20022002/Planner/pull/229) ouverte.
 - L'attente demandée par le chef est levée : #199 (UIX-06b) et #205 sont fusionnées dans `main`
   (`736a8f7e`), la fusion s'est faite sans conflit.
 - `main` non touché, `docs/plan/suivi.md` non touché ; `frontend/src/i18n/index.js` non touché par la
@@ -86,23 +99,22 @@ Aucune en attente.
 
 ## Reste à faire, dans l'ordre
 
-1. Suivre les six contrôles de la CI de #229 (Parcours compris).
+1. Suivre les six contrôles de la CI de #229 après le push du 5 déc. (elle était rouge sur les
+   parcours depuis le 19 nov. : c'est le défaut que ce commit ferme).
 2. Relecture du coordinateur, puis fusion par le chef.
 
 ## Prompt de reprise
 
 ```text
 Tu reprends le correctif des noms de boutons du catalogue de jeux de Planner, branche
-fix/qje-boutons-catalogue, poussée, PR #229 ouverte.
+fix/qje-boutons-catalogue, poussée, PR #229 ouverte et repoussée le 5 déc.
 Lis AGENTS.md, le plan docs/conception/jeux/qje-boutons-catalogue.md et la fiche
 docs/sessions/2026-11-18-fix-qje-boutons-catalogue.md.
 Fait : jeux.jouerNom et jeux.continuerNom (fr, en) ; aria-label sur les boutons étudiant du catalogue
-et des modules ; deux assertions de non-régression dans sessionsJeu.spec.cjs.
-Le bouton enseignant avait déjà son nom depuis #196 (98ea71d4) ; l'audit des parcours n'a trouvé aucun
-autre clic générique. main (736a8f7e) est fusionnée dans la branche, sans conflit (#199 et #205 entrées
-entre-temps), et le push n'attend plus rien.
-Vérifié : 79 tests unitaires, lint 0 erreur, build après npm install, node --check. Non vérifié : parcours
-et intégration (pas de MySQL local).
-Reste : CI verte sur #229, relecture du coordinateur, fusion par le chef.
+et des modules ; deux assertions de non-régression dans sessionsJeu.spec.cjs, la seconde en attente du
+second bouton nommé (nth(1).toBeVisible) au lieu d'un count() lu d'un coup.
+main (0d06663a) est fusionnée dans la branche sans conflit, rien n'attend plus de ce côté.
+Vérifié : 79 tests unitaires, lint 0 erreur, build, node --check, et le parcours sessionsJeu rejoué en
+local le 5 déc. (1 test, 2 min 6, base jetable). Reste : CI verte sur #229, relecture, fusion.
 Règles : ne touche jamais à main, ne fusionne pas, une branche = une tâche.
 ```

@@ -40,6 +40,12 @@ pas de bouton « Continuer » / « Jouer » dans le catalogue) :
 
 Deux assertions plutôt qu'un compte fixe (11) : le catalogue grandira sans casser le test.
 
+**L'assertion attend.** Le second bouton nommé doit devenir visible
+(`expect(boutonsLancer.nth(1)).toBeVisible()`), et l'absence du bouton générique se vérifie ensuite. Un
+`count()` lu d'un coup vaut zéro tant que le catalogue n'est pas chargé : la CI du 19 novembre a rendu 0
+au lieu de plus de 1, deux fois de suite, avant que la page n'ait ses boutons. `nth(1)` attend, sans
+compter sur un délai fixe.
+
 ## 4. Hors périmètre
 
 - `components/jeux/CatalogueJeux.jsx` n'est importé nulle part (code mort) ; il porte encore des boutons

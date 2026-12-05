@@ -44,9 +44,11 @@ test("sessions de jeu : au tableau avec la classe par QR code, puis chacun sur s
   await page.goto("/jeux");
   const catalogue = page.getByRole("region", { name: "Tous les jeux" });
   await expect(catalogue.getByRole("button", { name: /Continuer|Jouer/ })).toHaveCount(0);
-  // Un bouton par jeu : chacun porte le nom de son jeu, aucun ne s'appelle juste « Lancer en classe »
+  // Un bouton par jeu : chacun porte le nom de son jeu, aucun ne s'appelle juste « Lancer en classe ».
+  // L'attente porte sur le second bouton nommé : un compte lu d'un coup vaut zéro avant le chargement.
+  const boutonsLancer = catalogue.getByRole("button", { name: /^Lancer « .+ » en classe$/ });
+  await expect(boutonsLancer.nth(1)).toBeVisible();
   await expect(catalogue.getByRole("button", { name: "Lancer en classe", exact: true })).toHaveCount(0);
-  expect(await catalogue.getByRole("button", { name: /^Lancer « .+ » en classe$/ }).count()).toBeGreaterThan(1);
 
   // ── Ensemble, au tableau ──
   const code = await lancer(page, "Ensemble, au tableau");
