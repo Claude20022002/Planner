@@ -6,7 +6,7 @@
 | Branche | `feat/edt-02-horaires-saisonniers` |
 | Rédigé par | Claude Code (Opus 5.5), Claude n° 2, le 2026-12-05 |
 | Mission | [edt-02](../../plan/missions/edt-02.md) (sur `origin/doc/etude-planificateurs`) |
-| **Validé** | **oui, par le chef, le 2026-12-05** (EDT-02a ; 02b aura son plan court et sa migration) |
+| **Validé** | **oui, par le chef, le 2026-12-05** (EDT-02a ; 02b aura son plan court et sa migration) ; corrigé le 5 déc. au soir : question 8 tranchée par le coordinateur, questions 16 à 19 répondues par le chef |
 
 ## 1. Objet et critère de « terminé »
 
@@ -68,14 +68,18 @@ Ce qui gêne :
 | 5 | Portée d'une période saisonnière ? | l'établissement seul ; une autre portée est refusée avec une phrase ; un régime sans variante garde ses heures | **oui**, 5 déc. | — |
 | 6 | Deux périodes saisonnières se chevauchent ? | refusé : une seule période par date ; la phrase dit de découper la période | **oui**, 5 déc. | — |
 | 7 | Dates changées ou suppression d'une période confirmée ? | dates changées : la période redevient « à confirmer », nouvel aperçu, avis à ceux dont une séance change ; suppression : avis que les horaires redeviennent normaux | **oui**, 5 déc. | — |
-| 8 | « À reprogrammer » n'existe que par une demande de report. Comment l'administration y met une séance ? | une demande de report créée par l'administration, motif « Horaire saisonnier », puis `reporterPlusTard` : la séance suit le circuit R-1 (avis, date fixée plus tard) | coordinateur (dans le module) | étape 3 |
+| 8 | « À reprogrammer » n'existe que par une demande de report. Comment l'administration y met une séance ? | une demande de report créée par l'administration, motif « Horaire saisonnier », puis `reporterPlusTard` : la séance suit le circuit R-1 (avis, date fixée plus tard) | **Coordinateur, 5 déc. : oui** (`decisions.md`), sous trois conditions : (1) un avis par personne, les avis par séance de `reporterPlusTard` coupés pendant le traitement, avec un test d'intégration (au moins trois séances d'une personne, un seul avis) ; (2) un texte propre pour l'enseignant, qui n'a rien demandé : « l'administration a mis la séance à reprogrammer à cause de l'horaire saisonnier » ; (3) sans migration : `id_user_enseignant` reste l'enseignant de la séance, l'origine se lit par le motif et `id_user_decision`. La suite du circuit ne change pas | — |
 | 9 | Rang sans correspondance, mais sans conflit ? | heures normales ; listée à part dans l'aperçu, sans rien demander | **oui**, 5 déc. | — |
 | 10 | Canal de l'avis ? | notification dans le site et l'application, avec un lien vers l'emploi du temps ; courriel et SMS avec COM-01 | **oui**, 5 déc. | — |
 | 11 | Variantes de 02b : nom ? | liste fixe traduite (normale, ramadan, hiver, été) ; une variante de plus demande une migration | **oui**, 5 déc. | 02b |
 | 12 | Durée de l'aperçu ? | mesurée sur le poste et écrite dans la PR (un mois de séances du jeu de démonstration, puis 5 000 séances) ; aucun seuil supposé avant la mesure | **mesurée** (5 déc., base de test, données construites : le jeu de démonstration n'a pas de séances) : ~1 000 séances et 104 conflits, aperçu 9 s ; ~5 000 séances et 560 conflits, aperçu 51 s, confirmation 7 s, réponse 1,4 Mo ; le temps vient des propositions (~80 ms par conflit). **Chef, 5 déc. : propositions à la demande**, conflit par conflit | — |
 | 13 | L'assistant (`proposerCreneauxSeance`) n'accepte pas de transaction et compare les créneaux candidats avec leurs heures normales, même pendant un Ramadan confirmé : dans l'aperçu, ses propositions ignoreraient la période (écart relevé au début du code) | une option `transaction` dans `assistant.js`, passée aux lectures et aux règles ; les candidats sont comparés avec leurs heures effectives (`creneauEffectif`) | **oui**, 5 déc. | — |
 | 14 | Un événement est « bloquant » par défaut dans le calendrier : une période de Ramadan créée ainsi interdirait toutes les séances de la période | une période saisonnière est toujours enregistrée non bloquante, quoi qu'on envoie ; la fenêtre masque la case pour ce type | **oui**, 5 déc. | — |
-| 15 | Appliquer une proposition avant la confirmation : la route de déplacement vérifierait la séance aux heures normales, alors que la proposition est calculée aux heures de la période | le traitement vient **après** la confirmation : avant, l'aperçu est en lecture seule ; ensuite, l'aperçu de la période confirmée offre « Appliquer », « À reprogrammer » et « Garder », par les routes existantes, inchangées. Une séance déplacée ensuite reçoit l'avis du déplacement | **oui**, 5 déc. | — |
+| 15 | Appliquer une proposition avant la confirmation : la route de déplacement vérifierait la séance aux heures normales, alors que la proposition est calculée aux heures de la période | le traitement vient **après** la confirmation : avant, l'aperçu est en lecture seule ; ensuite, l'aperçu de la période confirmée offre « Appliquer », « À reprogrammer » et « Garder », par les routes existantes, inchangées. Une séance déplacée ensuite reçoit l'avis du déplacement | **oui**, 5 déc. (« à reprogrammer » et « garder » : voir 16 à 18) | — |
+| 16 | Condition 1 de la question 8 : l'avis de la confirmation est déjà parti quand l'administration traite les conflits (réponse 15). Il ne peut donc pas remplacer les avis par séance | « à reprogrammer » **par lot** : l'aperçu coche des séances, puis « Mettre à reprogrammer » ; les avis par séance de `reporterPlusTard` sont coupés par une option (la ligne publiée est gardée) ; chaque personne reçoit un seul avis pour le lot | **oui**, 5 déc. | — |
+| 17 | `DemandeReport.nouvelle_date` est obligatoire, mais la demande créée par l'administration n'a pas encore de date | la date de la séance, provisoire, remplacée quand l'administration fixe la date (`reprogrammer`) ; les écrans montrent déjà « date à venir » pour une demande à reprogrammer (`format.js:44`) ; date et créneau d'origine = ceux de la séance | **oui**, 5 déc. | — |
+| 18 | « Garder par un forçage justifié » : `PUT /api/affectations/:id` ne revalide une séance que si un champ change ; une séance gardée telle quelle ne serait ni vérifiée ni tracée | une option `revalider` dans `enregistrerSeance` (la route PUT ne change pas) ; `POST …/apercu-horaire/garder` revalide la séance aux heures de la période, exige la justification, la trace dans l'historique (« Forcé : … ») et ouvre les conflits comme tout forçage ; l'aperçu marque le conflit « gardé » si la séance a un forçage tracé depuis la confirmation | **oui**, 5 déc. | — |
+| 19 | Le plan fait passer le texte de l'avis par la traduction (EP-16), mais aucune notification du serveur n'est traduite aujourd'hui : `Notification` garde un titre et un message en français, affichés tels quels | en français, comme les autres notifications ; l'écart à EP-16 est écrit au plan et dans la PR ; la traduction des notifications reste une fonction commune, pour toutes à la fois | **oui**, 5 déc. | — |
 
 ## 4. Solution
 
@@ -95,10 +99,14 @@ Seuls les conflits **créés** par la période sont listés : on compare au mêm
 **Traitement**, une fois la période confirmée (réponse 15) : avant, l'aperçu est en lecture seule, car la route de déplacement vérifie une séance aux heures en vigueur. L'administration rouvre l'aperçu de la période confirmée et choisit, séance par séance :
 
 - la proposition, appliquée par la route de déplacement existante (règles, historique, ligne publiée, avis) ;
-- « à reprogrammer » (question 8) ;
-- garder la séance, par un forçage justifié et tracé (EP-14).
+- « à reprogrammer », **par lot** (questions 8, 16 et 17) : `POST /:id/apercu-horaire/a-reprogrammer { ids_affectation }`. Pour chaque séance de la période, encore active et sans demande en cours, le serveur crée une demande de report : motif « Horaire saisonnier », enseignant de la séance, `nouvelle_date` provisoire égale à la date de la séance. Puis il appelle `reporterPlusTard` avec ses avis coupés : la séance passe « à reprogrammer » et sa ligne publiée est mise à jour. Une séance refusée est rendue avec sa raison ; sa demande est retirée si `reporterPlusTard` échoue. Ensuite, un seul avis par personne pour le lot : l'enseignant lit que l'administration a mis ses séances à reprogrammer à cause de l'horaire saisonnier ; les étudiants lisent que les nouvelles dates leur seront communiquées. La suite est le circuit R-1, inchangé ;
+- garder la séance, par un forçage justifié et tracé (EP-14, question 18) : `POST /:id/apercu-horaire/garder { id_affectation, justification }` appelle `enregistrerSeance` avec `revalider` : la séance est vérifiée aux heures de la période, la justification est exigée, le forçage est écrit dans l'historique et les conflits s'ouvrent comme pour tout forçage.
 
-Les conflits non traités restent visibles dans l'aperçu, que l'on peut rouvrir à tout moment. Une séance déplacée reçoit l'avis du déplacement, en plus de l'avis de la confirmation.
+Ces deux routes refusent une période qui n'est pas confirmée (400). Les conflits non traités restent visibles dans l'aperçu, que l'on peut rouvrir à tout moment. Un conflit dont la séance a un forçage tracé depuis la confirmation (date de mise à jour de la période) est marqué « gardé », avec la justification. Une séance déplacée reçoit l'avis du déplacement, en plus de l'avis de la confirmation. Une séance mise à reprogrammer quitte les séances actives : elle sort de l'aperçu.
+
+**Avis** (`avisHoraire.js`) : un par personne et par événement : confirmation, dates changées, suppression, lot « à reprogrammer ». Les personnes sont l'enseignant de chaque séance changée et les étudiants de son groupe, sous-groupes compris (`groupesANotifier`, comme `notifierChangementSeance`). Les textes sont écrits par le serveur en français, comme toutes les notifications aujourd'hui (la page des notifications affiche `titre` et `message` tels quels) : c'est un écart à EP-16, accepté par le chef (question 19) et signalé dans la PR. La traduction des notifications sera une fonction commune, pour toutes à la fois.
+
+Dates changées d'une période confirmée : la période repasse « à confirmer », donc ses heures cessent de s'appliquer tout de suite. L'avis va à ceux dont une séance change à ce moment-là, ceux de l'ancienne période. Ceux de la nouvelle période le reçoivent à la nouvelle confirmation. Garder l'ancien état jusqu'à la confirmation demanderait une colonne, donc une migration.
 
 ```mermaid
 sequenceDiagram
@@ -123,7 +131,11 @@ sequenceDiagram
     C->>E: PATCH /:id/confirmer
     E->>V: même calcul, commit
     E->>N: une notification par enseignant et par étudiant touchés
-    A->>C: rouvre l'aperçu, traite les conflits (proposition, à reprogrammer, forçage)
+    A->>C: rouvre l'aperçu, traite les conflits
+    C->>E: PUT /api/affectations/:id (proposition, route existante)
+    C->>E: POST /:id/apercu-horaire/a-reprogrammer (lot)
+    E->>N: un avis par personne pour le lot
+    C->>E: POST /:id/apercu-horaire/garder (justification)
 ```
 
 Dates changées d'une période confirmée : la période repasse « à confirmer », et le même chemin reprend. L'avis ne va qu'à ceux dont une séance change entre l'ancien et le nouvel état. Suppression d'une période confirmée : avis à ceux dont les séances reprennent leurs heures normales.
@@ -139,11 +151,15 @@ EDT-02a seulement. 02b aura son plan court.
 | `backend/services/planning/assistant.js` | modifié | option `transaction` et heures effectives des créneaux candidats (question 13) | ≤ 230 |
 | `backend/services/planning/apercuHoraire.js` | créé | aperçu et confirmation dans une transaction : séances changées, sans correspondance, conflits ; proposition pour une séance, à la demande | 200 |
 | `backend/services/planning/conflitsHoraire.js` | créé | balayage des occupations d'un jour par enseignant, groupe, salle et trajet ; seuls les conflits créés | 150 |
-| `backend/services/planning/avisHoraire.js` | créé | personnes dont une séance change ; une notification chacune (`creerNotificationsMultiples`) | 100 |
-| `backend/controllers/periodeSaisonniereController.js` | créé | aperçu, confirmation et suppression d'une période saisonnière | 120 |
-| `backend/controllers/evenementController.js` | modifié | création et modification d'un type saisonnier passent par `periodesSaisonnieres` ; le commentaire « phase P6 » est retiré | ≤ 160 |
-| `backend/routes/evenementRoutes.js` | modifié | `GET /:id/apercu-horaire` et `GET /:id/apercu-horaire/proposition` (administration) ; `confirmer` et `delete` d'un type saisonnier vers le nouveau contrôleur | ≤ 45 |
-| `backend/tests/integration/horairesSaisonniers.test.js` | créé | une règle, un test (§ 8) | 280 |
+| `backend/services/planning/avisHoraire.js` | créé | personnes dont une séance change ; une notification chacune (`creerNotificationsMultiples`) : confirmation, dates changées, suppression, lot « à reprogrammer » | 100 |
+| `backend/services/planning/traitementHoraire.js` | créé | après la confirmation : « à reprogrammer » par lot (demande motif « Horaire saisonnier », `reporterPlusTard` sans avis par séance) et « garder » par forçage (questions 8, 16 à 18) | 120 |
+| `backend/services/planning/reportPlusTard.js` | modifié | option `avis` : sans avis par séance, la ligne publiée est gardée (condition 1 de la question 8) | ≤ 105 |
+| `backend/services/planning/seances.js` | modifié | option `revalider` d'`enregistrerSeance` : vérifie une séance même si aucun champ ne change (question 18) | ≤ 215 |
+| `backend/controllers/periodeSaisonniereController.js` | créé | aperçu, confirmation, suppression, « à reprogrammer » et « garder » d'une période saisonnière ; avis | ≤ 200 |
+| `backend/controllers/evenementController.js` | modifié | création et modification d'un type saisonnier passent par `periodesSaisonnieres` ; une période confirmée dont les dates changent prévient ceux dont une séance change ; le commentaire « phase P6 » est retiré | ≤ 160 |
+| `backend/routes/evenementRoutes.js` | modifié | `GET /:id/apercu-horaire`, `GET /:id/apercu-horaire/proposition`, `POST /:id/apercu-horaire/a-reprogrammer` et `POST /:id/apercu-horaire/garder` (administration) ; `confirmer` et `delete` d'un type saisonnier vers le nouveau contrôleur | ≤ 50 |
+| `backend/tests/integration/horairesSaisonniers.test.js` | créé | une règle, un test (§ 8) : tests 1 à 6 et 9 à 12 | 280 |
+| `backend/tests/integration/horairesSaisonniersTraitement.test.js` | créé | tests 7, 8, 13 et 14 (avis et traitement), sur un jeu à part | 280 |
 | `backend/tests/utils/conflitsHoraire.test.js` | créé | balayage sur des occupations écrites à la main | 150 |
 | `frontend/src/components/calendrier/ApercuHoraireDialog.jsx` | créé | aperçu : chiffres, séances par jour, conflits (règle, séances, « Proposer une place », choix), confirmer | 200 |
 | `frontend/src/hooks/useApercuHoraire.js` | créé | charge l'aperçu, applique un choix, confirme | 80 |
@@ -169,7 +185,7 @@ Rien dans `solver/`, ni dans `affectationRules.js` ou `emploiDuTempsController.j
 - **EP-7** : un seul avis par personne et par confirmation.
 - **EP-10** : l'aperçu n'est pas une page de gestion simple ; sa durée est mesurée et écrite dans la PR (question 12).
 - **EP-14** : aucun contrôle ne s'éteint ; garder une séance en conflit passe par le forçage justifié existant.
-- **EP-16** : tous les textes passent par la traduction (fr, en ; l'arabe suivra avec UIX).
+- **EP-16** : tous les textes de l'écran passent par la traduction (fr, en ; l'arabe suivra avec UIX). Les avis sont écrits en français par le serveur, comme toutes les notifications : écart accepté par le chef (question 19), signalé dans la PR.
 - **EP-18** : voir § 7 ter. **EP-19** : poids de la fenêtre d'aperçu mesuré dans la PR.
 - **Aucun pays supposé** : la variante « ramadan » est une donnée de l'école. ADM-11 ne la propose que pour le Maroc ; une école d'un autre pays peut la déclarer ou non. Aucune date ni aucun horaire n'est écrit dans le code. « Aujourd'hui », pour l'avertissement des 14 jours, est la date de l'école (`aujourdhui()`), pas celle du navigateur.
 
@@ -208,11 +224,13 @@ Intégration (`horairesSaisonniers.test.js`), une règle par test :
 5. Conflit créé par la variante (enseignant sur deux régimes ; rang sans correspondance qui chevauche le rang voisin ; salle) : listé avec sa règle et la séance à déplacer. La proposition demandée pour cette séance tombe le même jour, dans la période, aux heures de la période ; elle n'écrit rien. Un conflit qui existait déjà sans la période n'est pas listé.
 6. L'aperçu n'écrit rien : la base est identique avant et après (`Evenement`, `Affectation`, `Notification`).
 7. Avis : un par enseignant et par étudiant touchés ; aucun pour ceux qui n'ont pas de séance dans la période.
-8. Dates changées d'une période confirmée : elle repasse « à confirmer » ; avis seulement à ceux dont une séance change. Suppression : avis du retour aux heures normales.
+8. Dates changées d'une période confirmée : elle repasse « à confirmer » ; avis seulement à ceux dont une séance change (ceux de l'ancienne période). Modification sans changement de dates : aucun avis. Suppression d'une période confirmée : avis du retour aux heures normales ; d'une période à confirmer : aucun avis.
 9. Portée autre qu'« établissement » refusée (400, phrase) ; chevauchement de deux périodes refusé (400, phrase) ; une période envoyée « bloquante » est enregistrée non bloquante.
 10. Droits : un enseignant reçoit 403 sur l'aperçu, la confirmation et la suppression.
 11. Avertissement « moins de 14 jours » calculé avec la date de l'école.
 12. Le test existant « Grille du Ramadan » (`imprevus.test.js:167`) reste vert.
+13. « À reprogrammer » par lot (questions 8, 16, 17) : une personne avec au moins trois séances dans le lot reçoit **un seul** avis ; aucun avis par séance. Chaque séance passe « à reprogrammer » ; sa demande a le motif « Horaire saisonnier », l'enseignant de la séance, `id_user_decision` de l'administration, la date de la séance comme `nouvelle_date`. Le texte de l'enseignant dit que l'administration a mis ses séances à reprogrammer à cause de l'horaire saisonnier. Une séance hors de la période ou avec une demande en cours est refusée avec sa raison, sans rien écrire pour elle. Période non confirmée : 400. La date se fixe ensuite par la route existante (`reprogrammer`).
+14. « Garder » (question 18) : sans justification, 400 ; avec, la séance ne bouge pas, l'historique porte le forçage (« Forcé : … ») et l'aperçu marque le conflit « gardé ». Un enseignant reçoit 403 sur les deux routes.
 
 Unitaires (`conflitsHoraire.test.js`) : chevauchement par enseignant, groupe et sous-groupe, salle et trajet ; intervalles bord à bord sans conflit.
 
@@ -229,7 +247,7 @@ Unitaires (`conflitsHoraire.test.js`) : chevauchement par enseignant, groupe et 
 
 1. Ce plan, commité seul ; validation du chef. Question 8 au coordinateur.
 2. Serveur : la porte de `ramadan.js`, `periodesSaisonnieres`, `conflitsHoraire`, `apercuHoraire`, les routes ; tests 1 à 6 et 9 à 12 ; mesure de la durée de l'aperçu (question 12).
-3. Traitement des conflits (proposition, « à reprogrammer », forçage) et `avisHoraire` ; tests 7 et 8.
+3. Traitement des conflits (proposition, « à reprogrammer », forçage) et `avisHoraire` ; tests 7, 8, 13 et 14.
 4. Site : fenêtre d'aperçu, calendrier, textes ; parcours ; poids mesuré. Les écrans suivent `docs/plan/regles-interface.md` (décision du chef du 5 déc.) : grille du § 9 remplie dans la PR. Fichier du module, fiche de session, PR (le chef).
 5. EDT-02b : plan court (variantes hiver et été, migration à réserver), puis le code.
 
