@@ -1,9 +1,9 @@
 Planner
-Copyright (c) 2026 Claude20022002 (chef de projet de Planner) et les auteurs de Planner.
+Copyright (c) 2026 Finadmintech.
 Tous droits réservés.
 
 Ce dépôt est public pour être lu. Sa publication n'accorde aucune licence :
-sans accord écrit préalable du titulaire, il est interdit de copier, modifier,
+sans accord écrit préalable de Finadmintech, il est interdit de copier, modifier,
 distribuer, vendre, héberger pour autrui ou réutiliser tout ou partie de ce code,
 de sa documentation ou de ses images.
 
@@ -15,5 +15,6 @@ dans les dépendances déclarées (package.json, pom.xml).
 
 All rights reserved. This repository is public for reading only. No licence is
 granted: copying, modifying, distributing, selling, hosting for others or reusing
-any part of this code, documentation or images requires prior written consent.
+any part of this code, documentation or images requires prior written consent
+from Finadmintech.
 Third-party components keep their own licences.

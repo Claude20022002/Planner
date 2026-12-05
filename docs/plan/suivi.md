@@ -168,7 +168,7 @@ Ce que contient ce tableau, en une vue. Le détail est dans « Missions en cours
 
 Au plus **3 chantiers ouverts** en même temps, bloqués compris. On ne prend une fonction que dans un chantier ouvert. Un chantier ouvert se termine avant d'en ouvrir un autre à sa place ([organisation.md](organisation.md), § 3).
 
-### Ouverts (4, dont VSC par exception) · **ADM s'est ouvert le 21 nov. à la place de MOT**, à la fusion de #239 (décision du chef) ; **VSC ouvert par exception le 25 nov.**, décision maintenue le 26 nov. en connaissance de cause (quatre chantiers, sans date de retour à trois)
+### Ouverts (8 depuis le 5 déc., 17 h 45 : **MOB, VIT, EDT et COU ouverts par le chef** pour que tout le projet avance en parallèle ; la limite de 3 est levée par lui) · **ADM s'est ouvert le 21 nov. à la place de MOT**, à la fusion de #239 (décision du chef) ; **VSC ouvert par exception le 25 nov.**, décision maintenue le 26 nov. en connaissance de cause (quatre chantiers, sans date de retour à trois)
 
 | Module | Ouvert le | Fonctions du chantier, dans l'ordre | Reste | État |
 |---|---|---|---|---|
@@ -176,6 +176,10 @@ Au plus **3 chantiers ouverts** en même temps, bloqués compris. On ne prend un
 | [PLA](modules/PLA-plateforme.md) | 9 nov. 2026 | PLA-06, PLA-03, PLA-05, PLA-01, PLA-02, PLA-04, PLA-07 | 7 | ouvert ; ordre validé le 10 nov. PLA-01 attend EXP-02 (QUA-03 levée le 13 nov. : pile confirmée), PLA-07 attend EXP-04 |
 | [ADM](modules/ADM-administration.md) | 21 nov. 2026 (fusion de #239, à la place de MOT ; décision du chef) | ADM-02 et MOT-13c, ADM-01, ADM-03, ADM-04 (modèle du supérieur) | 5 | ouvert ; **ADM-02** : fiche écrite, une session Claude neuve à ouvrir par le chef (choix du chef, 21 nov.), plan au chef (L ; Q-04, R-1 à R-4 de la relecture de MP-1, à trancher dans le plan) ; ADM-01 et ADM-03 lisent la conception de VSC-01 (#215) ; ADM-03 attend aussi VSC-07 |
 | [VSC](modules/VSC-vie-scolaire.md) | 25 nov. 2026, par exception (décision du chef) | VSC-01, VSC-02, VSC-03 | 3 | ouvert ; VSC-01 : référence #215 (décision du chef du 25 nov.), enrichie de #268 (fermée le 26 nov.) ; #269 (VSC-02) à corriger (élève sans compte dans sa classe, dépendance PLA-01) ; #270 (lot Q-20, pas VSC-03) à renommer, en dernier ; **relecture de sécurité faite le 26 nov.** ; relevé de 9 h 40 (`7178ff70`) : **CI verte**, parcours sur « Identifiant », PR renommée Q-20 ; ****les trois conditions du chef sont traitées** (`fb2b105b`, 26 nov. 10 h 24 : collision identifiant et adresse refusée en 409, Q-2 et Q-8 dans les imports, import passé dans `services/comptes.js` ; `userController.js` à 251 lignes contre 299 sur `main`), CI verte sur `fe990f82` ; **relue à fond le 27 nov. : prête** ; le chef la fait passer **avant #215 et #269** ; 0064 confirmée |
+| [MOB](modules/MOB-application.md) | 5 déc. 2026 (chef) | MOB-07, MOB-09, MOB-06, puis MOB-01, MOB-03, MOB-02, MOB-05 ; MOB-08 (branche poussée, migration 0089) et MOB-11 (#366) en cours | 8 | ouvert ; Whissy : MOB-07 puis MOB-09 (sa connexion est abandonnée, décision du chef) |
+| [VIT](modules/VIT-site-vitrine.md) | 5 déc. 2026 (chef) | VIT-29 (#368, #370, #374) à fusionner, puis VIT-28 (rubrique « Solveur ») | 2 | ouvert ; agent de Cursor : plan de VIT-28 d'après l'étude 17 (#376) et MOT-15 § 6 |
+| [EDT](modules/EDT-emploi-du-temps.md) | 5 déc. 2026 (chef) | EDT-04 (Alexis, #265), EDT-03, EDT-01, EDT-02 ; EDT-09 (RLufwa, conception) | 4 | ouvert ; Codex : plan d'EDT-03 |
+| [COU](modules/COU-espace-de-cours.md) | 5 déc. 2026 (chef) | COU-03, COU-05, COU-04, COU-06 ; COU-02 après sa revue de sécurité | 5 | ouvert ; agent de Cursor : plan de COU-03 après VIT-28 |
 
 ### Fermés
 
