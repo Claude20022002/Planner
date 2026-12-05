@@ -18,6 +18,10 @@ E5 du plan `docs/conception/moteur-planification/mot-14-integration-noyau.md`, s
 - Le rapport nomme le moteur et donne la raison du relais quand elle est fournie. Il liste les conflits des séances existantes et les séances manquantes de la semaine type. Le placement des séances trouvées suit le circuit de brouillon et de publication en vigueur.
 - Les deux suites d’intégration utilisent la simulation HTTP en CI et peuvent appeler le service Java en fixant `SOLVER_MOTEUR_TEST` à `timefold` ou `noyau`. Le cas partiel du noyau vérifie qu’un CM est créé en brouillon tandis que le TP manquant est signalé.
 
+## Écarts
+
+- `gen.intro` (fr.js et en.js) reprend le texte de `89c08bb5` : Timefold reste le moteur par défaut, et les captures ainsi que les vidéos du site montrent encore « Le service Timefold calcule… ». Le texte neutre reviendra avec l’activation du noyau, en même temps que la boucle VIT-25 refaite.
+
 ## Vérifié
 
 - Backend, rapport de génération : **8/8** tests, dont quatre cas E5. Suite backend complète : **691 tests réussis** dans **57 suites**. La suite `bibliothequeStockage.test.js` ne charge pas, faute de `@aws-sdk/client-s3` dans les dépendances locales.

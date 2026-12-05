@@ -301,7 +301,7 @@ const fr = {
   },
   gen: {
     tabs: { run: 'Générer', versions: 'Versions' },
-    intro: 'Le service de calcul établit une semaine type (créneau et salle de chaque séance, enseignants et groupes déjà fixés par les services), puis elle est déployée sur toutes les semaines de la période, jusqu’au volume prévu. Chaque séance repasse par les règles de planification : une date bloquée (férié, examen, réservation…) est sautée. Les séances posées à la main sont conservées.',
+    intro: 'Le service Timefold calcule une semaine type (créneau et salle de chaque séance, enseignants et groupes déjà fixés par les services), puis elle est déployée sur toutes les semaines de la période, jusqu’au volume prévu. Chaque séance repasse par les règles de planification : une date bloquée (férié, examen, réservation…) est sautée. Les séances posées à la main sont conservées.',
     programs: 'Filières',
     programsHelp: 'Aucune sélection : toutes les filières de la période.',
     start: 'Lancer la génération',
