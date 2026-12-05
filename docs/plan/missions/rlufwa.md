@@ -26,6 +26,10 @@ Pour chacune : un plan au [modèle](../modeles/conception.md), dans `docs/concep
 - Le moteur : le noyau de `solver/src/main/java/ma/hestim/solver/noyau/` remplace Timefold par étapes ; objectif du chef : **réoptimisation au glisser-déposer**, mesurée depuis le planning publié (MOT-14).
 - IAG-01 : l'enseignant utilise sa propre clé d'API ; IA de Planner : Haiku 5.5 (plan multi-établissements). Le coût de l'IA est une question du plan.
 
+## Ajout du 5 déc., soir (décision du chef)
+
+EDT-09 reste à RLufwa. **Avant d'écrire le plan du studio**, lire `docs/etude-marche/18-regles-interface.md` et `docs/plan/regles-interface.md` (sur `origin/doc/etude-planificateurs`, en cours d'écriture le 5 déc. au soir : attendre que le coordinateur les annonce). Le chef veut un studio inspiré des outils étudiés (études 16 et 17), **meilleur en style et en fonctions, sans accumuler les fonctions** : le plan dit, pour chaque fonction retenue, pourquoi elle est là (fréquence et importance) et ce qui est écarté ou caché par défaut. Le plan applique la grille de relecture d'un écran de `regles-interface.md`, et le dit écran par écran.
+
 ## Prompt à donner à la session Claude Code de RLufwa
 
 ```text
