@@ -35,6 +35,7 @@
 - **Site** : `gestion/Utilisateurs`, `gestion/JournalSecurite`, `gestion/IdentiteEcole`, `Statistiques`, et l'import CSV (`components/common/ImportCsvDialog.jsx`) sur cinq pages.
 - **Jours fériés selon le pays (ADM-11)** : `ConfigurationEtablissement.pays_feries` (migration **0098**, vide par défaut) ; choix « Pays des jours fériés » dans `/gestion/identite` (Aucun pays, France, Maroc), lu seulement par l'administration ; `POST /calendrier/annees/:id/feries` prend le générateur de ce pays, refuse sans pays ou hors couverture 2026-2028, et verrouille l'année avant la recherche. Le bouton du Calendrier n'apparaît que pour un pays pris en charge ; sinon un lien mène au réglage.
 - **Modèles d'import fictifs** : `docs/modeles/`.
+- **Import des enseignants** (correctif du 5 décembre 2026) : une ligne sans spécialité ou sans département est refusée avant toute écriture, avec un message qui nomme le champ ; le compte, le changement de rôle et la fiche d'une ligne passent dans une transaction, et l'invitation part ensuite (`backend/services/enseignants/ligneImport.js`). Le passage au rôle enseignant d'un compte d'un autre rôle reste posé au chef.
 
 ## Fonctions
 
