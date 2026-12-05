@@ -2,6 +2,8 @@
 
 import pytest
 
+from bench.kernel.export import exporter
+from bench.margin import bounds
 from bench.verifier import InputError, capacity, verify
 
 from .fixtures import documents, example
@@ -34,6 +36,25 @@ def test_bounds(headcount, fields, hard, soft):
         dict(lesson_id="a", slot_id=1, room_id=1, excess=headcount - 25,
              excess_pct=4 * (headcount - 25))
     ])
+
+
+@pytest.mark.parametrize("explicite, omis", [
+    (dict(tolerance=None, hard_cap=None), {}),
+    (dict(tolerance=dict(relative_pct=None, places=2), hard_cap=None), dict(tolerance=dict(places=2))),
+    (dict(tolerance=dict(relative_pct=10, places=None)), dict(tolerance=dict(relative_pct=10))),
+    (dict(tolerance=dict(relative_pct=None, places=None)), {}),
+])
+def test_tolerance_nulle_egale_au_champ_absent(tmp_path, explicite, omis):
+    source_nulle, solution_nulle = documents(*case(26, **explicite))
+    source_omise, solution_omise = documents(*case(26, **omis))
+    salle_nulle = source_nulle["problem"]["salles"][0]
+    assert bounds(salle_nulle) == bounds(source_omise["problem"]["salles"][0])
+    assert verify(source_nulle, solution_nulle) == verify(source_omise, solution_omise)
+    nulle, omise = tmp_path / "nulle.n1", tmp_path / "omise.n1"
+    exporter(source_nulle, nulle, "full")
+    exporter(source_omise, omise, "full")
+    assert nulle.read_bytes() == omise.read_bytes()
+    assert all(salle_nulle[cle] == valeur for cle, valeur in explicite.items())
 
 
 @pytest.mark.parametrize("maximum, costs", [
@@ -128,7 +149,7 @@ def test_avoidable(variant, expected):
 
 
 @pytest.mark.parametrize("fields", [
-    {"tolerance": None}, {"tolerance": {"relative_pct": 101}}, {"tolerance": {"places": True}},
+    {"tolerance": []}, {"tolerance": {"relative_pct": 101}}, {"tolerance": {"places": True}},
     {"tolerance": {"places": -1}}, {"hard_cap": 2.5}, {"hard_cap": -1},
 ])
 def test_invalid_room_margin(fields):

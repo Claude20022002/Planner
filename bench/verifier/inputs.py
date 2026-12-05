@@ -83,13 +83,21 @@ def validate_room(room):
         if room[field] is not None and not identifier(room[field]):
             raise InputError(f"Valeur de salle invalide dans {field}.")
     list_of(room, "equipements", identifier)
-    tolerance = room.get("tolerance", {})
-    if not isinstance(tolerance, dict) or tolerance.keys() - {"relative_pct", "places"} or not all(
-        natural(value) for value in tolerance.values()
-    ) or tolerance.get("relative_pct", 0) > 100:
+    tolerance = room.get("tolerance")
+    if tolerance is not None and (
+        not isinstance(tolerance, dict)
+        or tolerance.keys() - {"relative_pct", "places"}
+        or any(value is not None and not natural(value) for value in tolerance.values())
+        or (tolerance.get("relative_pct") or 0) > 100
+    ):
         raise InputError("Tolérance de salle invalide.")
     if room.get("hard_cap") is not None and not natural(room["hard_cap"]):
         raise InputError("Plafond de capacité invalide.")
+
+    # Les calculs du banc lisent l'absence de borne. Garder la requête brute intacte.
+    if "tolerance" not in room:
+        return room
+    return {**room, "tolerance": {key: value for key, value in (tolerance or {}).items() if value is not None}}
 
 
 def validate_lesson(lesson):
@@ -168,8 +176,8 @@ def parse(instance, solution):
     lessons = index(records(problem, "lecons"), lambda value: type(value) is str and bool(value), "lecons")
     for slot in slots.values():
         validate_slot(slot, slots)
-    for room in rooms.values():
-        validate_room(room)
+    for key, room in rooms.items():
+        rooms[key] = validate_room(room)
     for key, lesson in lessons.items():
         lesson = {"typeSalleRequis": None, "equipementsRequis": [], **lesson}
         validate_lesson(lesson)
