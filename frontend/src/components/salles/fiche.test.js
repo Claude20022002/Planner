@@ -48,6 +48,8 @@ test('l’envoi convertit les nombres et garde vides les champs facultatifs', ()
   assert.equal(data.capacite, 30);
   assert.equal(data.id_campus, 2);
   assert.equal(data.capacite_examen, null);
+  assert.equal(data.marge_places, null);
+  assert.equal(data.capacite_max, null);
   assert.equal(data.etage, null);
   assert.equal(donneesSalle({ ...formulaireDepuisSalle(salle), etage: '-1' }).etage, -1);
 });
@@ -58,6 +60,18 @@ test('le filtre combine le campus et la recherche, équipements compris', () => 
   assert.deepEqual(filtrerSalles([salle, autre], 'S', ''), [autre]);
   assert.deepEqual(filtrerSalles([salle, autre], 'tous', 'vidéo'), [salle]);
   assert.deepEqual(filtrerSalles([salle, autre], 'S', 'vidéo'), []);
+});
+
+test('les places en plus et le plafond sont entiers, ou vides', () => {
+  const form = formulaireDepuisSalle(salle);
+  assert.equal(form.marge_places, '');
+  assert.equal(form.capacite_max, '');
+  assert.deepEqual(erreursSalle({ ...form, marge_places: '-1' }), { marge_places: 'extraSeatsInvalid' });
+  assert.deepEqual(erreursSalle({ ...form, capacite_max: '0' }), { capacite_max: 'ceilingInvalid' });
+  assert.deepEqual(erreursSalle({ ...form, marge_places: '0', capacite_max: '12' }), {});
+  const data = donneesSalle({ ...form, nom_salle: 'N-101', marge_places: '4', capacite_max: '28' });
+  assert.equal(data.marge_places, 4);
+  assert.equal(data.capacite_max, 28);
 });
 
 test('l’étage distingue rez-de-chaussée, sous-sol, étage et absence', () => {

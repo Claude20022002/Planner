@@ -40,8 +40,9 @@ export const placements = (lecon, creneaux, grille) =>
             return { jour: c.jour, debut: c.debut, atomes: deux ? grille.avecSuivant.get(c.id) : grille.seul.get(c.id), minutes: (deux ? c.finAvecSuivant : c.fin) - c.debut, creneaux: lecon.longueur === 2 ? [c.id, c.suivantId] : [c.id] };
         });
 
+/** L'effectif est comparé à la limite (marge et plafond). Sans limite, la capacité nominale reste la borne. */
 export const admet = (salle, lecon) =>
-    (!lecon.typeSalleRequis || salle.type === lecon.typeSalleRequis) && salle.capacite >= lecon.effectif && (lecon.equipementsRequis ?? []).every((e) => (salle.equipements ?? []).includes(e));
+    (!lecon.typeSalleRequis || salle.type === lecon.typeSalleRequis) && (salle.limite ?? salle.capacite) >= lecon.effectif && (lecon.equipementsRequis ?? []).every((e) => (salle.equipements ?? []).includes(e));
 
 export const minutesDe = (atomes, duree) => [...atomes].reduce((t, a) => t + duree.get(a), 0);
 export const heures = (minutes) => Math.round(minutes / 6) / 10;

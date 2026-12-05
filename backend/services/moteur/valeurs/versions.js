@@ -5,6 +5,7 @@ import { avecRepriseSurInterblocage, conflitsAvecLaBase, exigerBase, versionsApr
 import { controlerEcriture } from "./ecriture.js";
 import { aujourdhui, leCatalogue, valeursEnVigueur } from "./lecture.js";
 import { controlerBornes } from "./reglagesEcole.js";
+import { controlerMargeALaDate } from "./controleMarge.js";
 import { lignesDesChoix } from "./valeursDeLEcole.js";
 
 /**
@@ -76,6 +77,9 @@ export const controler = async (lignes, auteur, date, options) => {
         // Les bornes de l'écran des cinq réglages du panneau (ADM-02, § 5.2), en plus de celles du catalogue
         if (!refus.length && !l.retiree) for (const r of controlerBornes(l.cle, l.valeur)) signaler(l, r.code, r.message);
     }
+    if (lignes.some((l) => String(l.cle).startsWith("SAL.CAPACITE.MARGE_"))) {
+        violations.push(...(await controlerMargeALaDate(lignes, { confirmation: options?.confirmation === true, date, transaction: options?.transaction })));
+    }
     return violations;
 };
 
@@ -114,12 +118,12 @@ const nomDe = (id) => leCatalogue().parametres.find((p) => p.id === id)?.nom ?? 
  * sans effet tant qu'il n'est pas appliqué. Avec `appliquer` et la `base` lue par l'écran (ADM-02, R-4) :
  * créée et appliquée dans une seule transaction, ou 409 VERSION_DEPASSEE.
  */
-export const creerVersion = async ({ libelle, date_effet = aujourdhui(), lignes = [], contraintes = [], retirer = [], regles = [], id_auteur, auteur, appliquer = false, base }) => {
+export const creerVersion = async ({ libelle, date_effet = aujourdhui(), lignes = [], contraintes = [], retirer = [], regles = [], id_auteur, auteur, appliquer = false, base, confirmation = false }) => {
     exigerDate(date_effet);
     if (!Array.isArray(lignes) || !(nombre(lignes) + nombre(contraintes) + nombre(retirer) + nombre(regles))) throw new ErreurMetier("Une version contient au moins un réglage ou une contrainte", 400, "VERSION_VIDE");
     const contenu = { date_effet, lignes, contraintes, retirer, regles };
     if (!appliquer) {
-        const prete = await preparerVersion(contenu, auteur);
+        const prete = await preparerVersion(contenu, auteur, { confirmation });
         if (prete.violations.length) throw new ErreurReglages(prete.violations);
         return transaction((t) => enregistrer({ libelle, date_effet, statut: "brouillon", id_auteur }, prete, t));
     }
@@ -127,7 +131,7 @@ export const creerVersion = async ({ libelle, date_effet = aujourdhui(), lignes 
     return avecRepriseSurInterblocage(() =>
         transaction(async (t) => {
             const recentes = await versionsApresLaBase(base, { transaction: t });
-            const prete = await preparerVersion(contenu, auteur, { transaction: t });
+            const prete = await preparerVersion(contenu, auteur, { transaction: t, confirmation });
             const conflits = conflitsAvecLaBase({ lignes: prete.normalisees, retraits: prete.preparees.retraits, recentes, nomDe });
             if (conflits.length) throw new ErreurReglages(conflits, { status: 409, code: "VERSION_DEPASSEE", message: "Les réglages ont changé depuis votre ouverture : rechargez la page" });
             if (prete.violations.length) throw new ErreurReglages(prete.violations);
@@ -144,14 +148,14 @@ export const verrouiller = async (id, t) => {
 };
 
 /** Applique un brouillon, d'un seul coup. Les contrôles se refont : les réglages ont pu bouger depuis. */
-export const appliquerVersion = (id, { auteur }) =>
+export const appliquerVersion = (id, { auteur, confirmation = false }) =>
     transaction(async (t) => {
         const version = await verrouiller(id, t);
         if (version.statut !== "brouillon") throw new ErreurMetier("Seul un brouillon s'applique", 409, "VERSION_NON_BROUILLON");
         exigerDate(version.date_effet);
         const lignes = version.valeurs.map((v) => normaliser({ ...v.get(), force: v.force ?? undefined, poids: v.poids ?? undefined, valeur: v.valeur === null && !v.retiree ? undefined : v.valeur }));
         const preparees = await preparerContraintes(contenuDeLaVersion(version), { date: version.date_effet, transaction: t });
-        const violations = [...(await controler(lignes, auteur, version.date_effet, { transaction: t })), ...preparees.violations];
+        const violations = [...(await controler(lignes, auteur, version.date_effet, { transaction: t, confirmation })), ...preparees.violations];
         if (violations.length) throw new ErreurReglages(violations);
         return version.update({ statut: "appliquee", appliquee_le: new Date() }, { transaction: t });
     });

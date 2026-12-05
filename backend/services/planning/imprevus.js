@@ -1,3 +1,4 @@
+/** Solutions aux imprévus de planning affectant les enseignants et les salles. */
 import { Op } from "sequelize";
 import sequelize from "../../config/db.js";
 import {
@@ -19,6 +20,7 @@ import { disponibiliteEnseignant } from "./enseignants.js";
 import { enregistrerSeance, notifierChangementSeance } from "./seances.js";
 import { notifierAdministrateurs } from "../../utils/notificationHelper.js";
 import { accorder } from "../../../shared/accords.js";
+import { evaluerCapaciteSalle, lireMargeSalle } from "./capaciteSalle.js";
 
 /**
  * Imprévus du semestre (phase P6) : absence d'un enseignant (remplaçant ou rattrapage), salle
@@ -131,8 +133,9 @@ export const relogerSeances = async ({ id_salle, date_debut, date_fin, appliquer
 
     const resultats = [];
     for (const seance of seances) {
+        const marge = await lireMargeSalle({ date: seance.date_seance });
         let choisie = null;
-        for (const candidate of equivalentes.filter((s) => s.capacite >= (seance.groupe?.effectif || 0))) {
+        for (const candidate of equivalentes.filter((s) => evaluerCapaciteSalle(s, seance.groupe?.effectif || 0, marge).admis)) {
             const { violations } = await validerAffectation({ ...seance.get({ plain: true }), id_salle: candidate.id_salle });
             if (!violations.some((v) => v.bloquant)) {
                 choisie = candidate;
