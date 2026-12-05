@@ -170,6 +170,42 @@ Les boutons portent un verbe et un nom, jamais une icône seule (RI-05). Aucun `
 
 Le filtre « sans objet » de l'écran étudiant : la page montre un seul devoir. Les quatre états sont ceux du chargement de cette page (chargement, échec, devoir introuvable traité comme échec, et l'état vide si l'enseignant n'a encore rien écrit). Il n'y a pas de filtre qui viderait une liste d'un seul élément : le dire ici plutôt que d'inventer un filtre.
 
+### 4.7 Lot c : avant la mise en service
+
+Les deux drapeaux restent éteints. `DEVOIRS_FICHIER_ACTIFS` du site (`shared/fonctions.js`) et la variable du serveur ne passent pas à `true` ici. Les allumer est une décision du chef, à la mise en service : un commit d'une ligne à part, pas dans ce lot.
+
+#### Notifications
+
+À la création, une notification « Nouveau devoir » par étudiant visé, une seule. À la première note, une notification « Devoir corrigé » pour cet étudiant, une seule : changer la note ensuite n'en renvoie pas. Mêmes titres que les devoirs-quiz (`services/quiz/devoirs.js`, `creerNotificationsMultiples`). Le lien ouvre `/jeux/devoirs-fichier/:id`.
+
+Rien n'est écrit tant que la variable du serveur est éteinte. La route répond 503 avant le service, et le service n'écrit pas non plus. Un test le prouve.
+
+Le filtre `sansNotificationsDeDevoirs` (`services/quiz/devoirsActifs.js`) masque ces deux titres quand les devoirs-quiz sont fermés. La question 1 laisse le quiz fermé au moment où le fichier s'ouvrira. Le filtre ne masque donc ces titres que lorsque les deux drapeaux sont éteints. Sinon une notification de devoir fichier ne serait jamais lue. Les anciennes notifications de quiz qui portent les mêmes titres redeviennent visibles quand le fichier s'ouvre : aucune colonne ne les distingue.
+
+`backend/services/annonces/` n'est pas modifié.
+
+#### Q18, conservation
+
+Deux ans après `date_limite`, anniversaire calendaire : la purge court dès que cette date est atteinte. La tâche quotidienne déjà en place (`purgerSecurite` dans `server.js`, au démarrage puis toutes les 24 h) retire les objets MinIO de l'énoncé et des copies, puis les lignes `FichiersDevoirs`. L'objet part avant la ligne. Si MinIO échoue, la ligne reste et le passage suivant réessaie. Les autres lignes du même passage continuent.
+
+Le devoir et les `DevoirsRendus` ne sont pas purgés. La note et le commentaire n'ont pas d'autre copie (question 14 : pas de versement au carnet). Après la purge, l'écran montre la note sans fichier, comme un rendu papier (EP-18). Supprimer le devoir emporterait la note. Les consignes écrites restent sur le devoir ; seul le fichier d'énoncé part.
+
+#### Q19, anonymisation
+
+À l'anonymisation (`services/desactivation/anonymisation.js`), avant de retirer l'identité : les objets MinIO des copies de cette personne, puis les lignes `FichiersDevoirs` de ces copies, puis ses `DevoirsRendus` de devoirs fichier (question 19 déjà visée : rendus liés). Les rendus de quiz ne sont pas touchés. Un énoncé (`id_user` nul) reste, même si l'enseignant qui l'a déposé est anonymisé. Le devoir reste. L'autre étudiant de la même classe reste intact : son objet, sa ligne et sa note.
+
+Si MinIO échoue, la ligne de la copie en échec reste, le compte n'est pas anonymisé, et la même action réessaie. Une copie déjà retirée ne bloque pas le nouvel essai : un objet déjà absent n'est pas une erreur.
+
+#### Mobile
+
+Hors de ce lot. L'onglet Activités n'affiche que les devoirs-quiz, derrière `DEVOIRS_ACTIFS` et ClassQuiz. L'écran `devoir/[id]` est un joueur de QCM. Lire les consignes, l'état et la note demanderait une route nouvelle, un appel à `GET /api/devoirs/fichiers` et des textes français et anglais. Ce n'est pas un petit branchement. Le dépôt de fichier sur le téléphone reste hors périmètre (question 12).
+
+#### Parcours
+
+`frontend/tests/parcours/devoirs-fichier.spec.cjs` passe de « écrit » à « prêt à lancer ». Il reste sauté sans `PARCOURS_DEVOIRS_FICHIER=1`. Quand il part, il ouvre chaque écran (liste enseignant, fenêtre « Donner un devoir », devoir enseignant, liste étudiant, devoir étudiant) et y passe axe-core (WCAG A/AA, RI-14). Il a besoin des deux drapeaux allumés et de Docker. Le coordinateur le lance. Ce lot ne l'exécute pas.
+
+Questions ouvertes : aucune. Les trois points que la consigne laissait à trancher sont écrits ci-dessus : les notes restent à la purge des deux ans, la purge se branche sur la tâche quotidienne qui existe déjà, le mobile reste hors du lot.
+
 ## 5. Fichiers créés ou modifiés
 
 | Fichier | Créé / modifié | Rôle | Taille visée |
@@ -189,7 +225,7 @@ Le filtre « sans objet » de l'écran étudiant : la page montre un seul devoir
 - Module propriétaire : COU.
 - Migration : retirer BLOB **après comptage Q8** ; colonnes objet MinIO ; **n° réservé au visa**.
 - Base peuplée : si `FichiersDevoirs` non vide → migration refusée jusqu’à décision chef (Q8).
-- Conservation / anonymisation : Q18–Q19.
+- Conservation / anonymisation : § 4.7 (Q18–Q19). Les notes restent ; les fichiers partent.
 
 ## 7. Sécurité, isolation et exigences produit
 
@@ -231,6 +267,9 @@ Le filtre « sans objet » de l'écran étudiant : la page montre un seul devoir
 8. Flags séparés : fichier ON / quiz OFF et l’inverse.
 9. Note papier sans fichier (EP-18) → 200 ; isolation inchangée.
 10. Migration Q8 : `COUNT > 0` → échec migration (test unitaire migration).
+11. Drapeau fichier éteint : aucune notification « Nouveau devoir » ni « Devoir corrigé ».
+12. Purge à deux ans : objets et lignes `FichiersDevoirs` partis, devoir et notes encore là ; panne MinIO : la ligne reste.
+13. Anonymisation : les copies d'un compte partent, celles de l'autre restent ; l'énoncé reste.
 
 ## 9. Étapes de livraison
 
@@ -238,7 +277,7 @@ Le filtre « sans objet » de l'écran étudiant : la page montre un seul devoir
 2. Réservation migration.
 3. Lot a : migration + API + MinIO + tests sécu.
 4. Lot b : UI web.
-5. Lot c : flag, notifs, recette ; mobile lecture si simple.
+5. Lot c : notifications, conservation, anonymisation, parcours prêt à lancer. Les drapeaux restent éteints (commit à part, à la mise en service). Mobile : hors lot (§ 4.7).
 6. Fiche ; PR. Pas d'autre plan sans consigne.
 
 ## 10. Risques et retour arrière
