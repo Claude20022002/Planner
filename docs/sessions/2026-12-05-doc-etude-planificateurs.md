@@ -69,22 +69,41 @@ gh auth login
 
 Le brief de Claude n° 2 est à donner à la session du second abonnement : « lis ..\travaux-planner\boites\claude-2\2026-12-05-1359-mission-mot-16a-benchmark.md ». Le prompt de RLufwa est dans `docs/plan/missions/rlufwa.md` (bloc « Prompt »).
 
+## Suite, 14 h 15 à 14 h 55 (coordinateur, nouvelle session)
+
+- **VIT-29a** : livraison de Codex relevée (bundle vérifié, SHA-256 conforme) ; `feat/vit-29a-composants` placée sur `44e9ec34` sans toucher aux fichiers (arbre propre). Relecture : **prête pour la PR** ; construction (43 pages), 176 unitaires, 97 rendus, EP-19 et neutralité relancés ; les 11 vérifications Chromium crues sur parole.
+- **Chef (outil de questions)** : les trois illustrations aux placements proposés ; `LICENSE` au nom d'**une société**, raison sociale **non encore donnée** (fichier inchangé).
+- Placements réels : Comparer (« Pourquoi Planner ») et la section Contact de l'accueil ; pas de page À propos, la troisième illustration attend.
+- **VIT-29b** : étape 1 relue (`5712f3b6`, `56fc8f59`, 24 captures fictives) ; captures arabes retirées (écran qui n'existe pas) ; **étape 2 lancée à 14 h 40** chez l'agent de Cursor (pid 24320). Le message déposé avait ses accents abîmés par Windows PowerShell 5 : réparé aussitôt ; lancer `envoyer.ps1` depuis PowerShell 7.
+- **Solveur** : la recette d'E2 était déjà faite (#339 fusionnée la nuit). **E3 (CX-26)** écrite (`d9d81502` sur `etude/mot-14-banc-solveur`, local) et **lancée chez Codex à 14 h 35** (pid 33472, `feat/mot-14-traduction` depuis `0d06663a`). **E3b** : 18 problèmes de `probleme.js` recueillis sans modifier le dépôt, dans `..\travaux-planner\mot-14-e3b-problemes\` ; complément déposé dans la boîte de Codex (sans lancement).
+- Hors dépôt : base `planner_mysql_e3b` (port 3361) et dossier détaché `e3b-produit` dans le dossier temporaire de la session, jetables.
+
+### Questions au chef
+
+| N° | Question | Proposition | État |
+|---|---|---|---|
+| 5 | Raison sociale exacte de la société titulaire de `LICENSE` | — (le chef la donne) | au chef |
+| 6 | Deux régimes, contraintes déclarées et marge active aussi depuis `probleme.js` (donnée de test de plus) ? | non pour E3 : les instances générées et `concordance-declarees.json` les couvrent | au chef, non bloquante |
+
+### Reste à faire, dans l'ordre
+
+1. Rapport de Codex sur CX-26 (`boites\codex\sortie\`) : relever le bundle vers `refs/codex/cx-26`, recette (concordance, empreintes, mutants, `mvn test` et image par Docker), puis lui faire traiter le complément E3b s'il ne l'a pas lu.
+2. Rapport de l'agent de Cursor sur l'étape 2 de VIT-29b : relecture (fusion de 29a, `FaqRole` supprimé, captures `ar-*` retirées, EP-19 avant et après), question du quiz au chef.
+3. `LICENSE` dès la raison sociale reçue.
+4. Relire le plan MOT-16a de Claude n° 2 ; issues GitHub après le lancement du script.
+
 ## Prompt de reprise
 
 ```text
 Tu es le coordinateur de Planner (skills coordination, relecture-branche, fin-de-session).
-Lis AGENTS.md, docs/plan/README.md, puis cette fiche :
-docs/sessions/2026-12-05-doc-etude-planificateurs.md (branche doc/etude-planificateurs, PR #345,
-dossier ..\travaux-planner\etude-planificateurs).
-Décisions du chef du 5 déc. dans docs/plan/decisions.md (dernières lignes) : Timefold 1.35 en repli
-et fin du noyau ; solveur vendu seul en API hébergée avec benchmark public (plan mot-15-solveur-vendu.md,
-validé) ; style du site comme nOS (plan vit-29-style-captures.md, validé) ; répartition : site à Codex
-(VIT-29a) et à l'agent de Cursor (VIT-29b), solveur au coordinateur et à Claude n° 2 (MOT-16a),
-tâches de l'équipe dans les issues GitHub, prompt de RLufwa dans docs/plan/missions/rlufwa.md.
-D'abord : relève boites\codex\sortie et boites\cursor\sortie ; à l'étape 1 de VIT-29a, envoie l'étape 2
-de VIT-29b (envoyer.ps1). Puis le solveur : recette d'E2 (CX-25) et la suite de l'intégration du noyau.
-Question au chef en attente : relecture du fichier LICENSE. Tranché le 5 déc. : MOB-11 à Whissy après
-la connexion ; rôle Planificateur (ADM-01) et compte client du solveur (MOT-15).
+Lis AGENTS.md, docs/plan/README.md, puis docs/sessions/2026-12-05-doc-etude-planificateurs.md
+(branche doc/etude-planificateurs, PR #345, dossier ..\travaux-planner\etude-planificateurs),
+section « Suite, 14 h 15 à 14 h 55 » d'abord. Décisions du 5 déc. : dernières lignes de docs/plan/decisions.md.
+En cours : Codex sur E3 (CX-26, feat/mot-14-traduction, tâche bench/tasks/TASK-CX-26-traduction.md du banc) ;
+agent de Cursor sur l'étape 2 de VIT-29b (feat/vit-29b-captures). VIT-29a est prête pour la PR (44e9ec34).
+D'abord : boites\envoyer.ps1 -Etat (depuis PowerShell 7), puis relève boites\codex\sortie et boites\cursor\sortie,
+et fais la recette de CX-26 (bundle, concordance, empreintes, mvn test et image par Docker) et la relecture de 29b.
+Questions au chef : raison sociale de la société titulaire de LICENSE ; traits de E3b non couverts (non bloquant).
 Règles : pas de code hors d'un plan validé ; jamais de push ; décisions simples tranchées par toi
 et écrites dans decisions.md (« (coordinateur) ») ; le reste au chef par l'outil de questions.
 ```
