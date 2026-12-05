@@ -6,7 +6,7 @@
 | Issue | #378 |
 | Branche | `feat/mob-09-pdfjs-local` |
 | Rédigé par | Whissy (`WhissyMt`), avec Claude Code, le 2026-12-05 |
-| **Validé** | à faire (Whissy valide sur sa branche, consigne du chef du 5 déc. ; le chef relit la PR) |
+| **Validé** | **oui, par Whissy, le 5 déc.** (questions 1 à 7), selon la consigne du chef du 5 déc. : Whissy valide sur sa branche, le chef relit la PR. Confirmation de cette consigne demandée au coordinateur dans #378 |
 | Source mesurée | `origin/main` `0d06663a` |
 
 ## 1. Objet et critère de « terminé »
@@ -34,25 +34,26 @@ Sur Android, la WebView ne sait pas afficher un PDF : `mobile/src/documents/Lect
 
 | N° | Question | Proposition | Réponse | Bloque |
 |---|---|---|---|---|
-| 1 | Quelle version de pdf.js embarquer ? | **La même : 3.11.174.** Les fichiers sont identiques à ceux d'aujourd'hui (empreintes vérifiées) : aucun changement d'affichage, aucun risque de régression. Les versions 4 et suivantes ne livrent que des modules ES (`.mjs`), plus délicats dans une WebView ancienne ; une montée de version est un autre travail. | | oui |
-| 2 | D'où viennent les fichiers ? | **Copiés du paquet npm `pdfjs-dist@3.11.174`** (version exacte, en `devDependencies` du mobile) dans `mobile/assets/pdfjs/` par un script `npm run pdfjs`, et **versionnés** avec leur licence (Apache 2.0). Un test vérifie que les fichiers versionnés ont toujours les empreintes ci-dessus. Raison : la construction EAS n'a alors rien à télécharger ni à générer. | | oui |
-| 3 | Comment la WebView les lit-elle ? | Les deux fichiers sont des **ressources** de l'application (extension propre, par exemple `.pdfjs`, ajoutée à `assetExts` dans `metro.config.js`, pour que Metro ne les compile pas). Au premier PDF, l'application les relit (`expo-asset` puis `expo-file-system`), les garde en mémoire, et les **insère dans la page HTML** : la bibliothèque dans un `<script>`, le worker en `blob:` comme aujourd'hui. **Pas** d'accès de la WebView aux fichiers du téléphone (`allowFileAccessFromFileURLs` reste fermé). | | oui |
-| 4 | Le poids de l'application augmente : acceptable ? | **Oui** : +1,4 Mo non compressé, environ +380 Ko compressé dans l'APK. En contrepartie, plus aucun téléchargement de 1,4 Mo à chaque premier PDF sur données mobiles (EP-18 : connexion lente). | | non |
-| 5 | Et si la lecture des fichiers locaux échoue ? | Même comportement qu'aujourd'hui quand pdf.js manque : l'écran affiche l'erreur de lecture (`surErreur`). **Aucun repli vers cdnjs.** | | non |
-| 6 | Garder un contrôle d'intégrité à l'exécution ? | **Non** : les fichiers font partie de l'application signée. Le contrôle se fait au dépôt, par le test des empreintes (point 2). | | non |
+| 1 | Quelle version de pdf.js embarquer ? | **La même : 3.11.174.** Les fichiers sont identiques à ceux d'aujourd'hui (empreintes vérifiées) : aucun changement d'affichage, aucun risque de régression. Les versions 4 et suivantes ne livrent que des modules ES (`.mjs`), plus délicats dans une WebView ancienne ; une montée de version est un autre travail. | **oui** (Whissy, 5 déc.) | oui |
+| 2 | D'où viennent les fichiers ? | **Copiés du paquet npm `pdfjs-dist@3.11.174`** (version exacte, en `devDependencies` du mobile) dans `mobile/assets/pdfjs/` par un script `npm run pdfjs`, et **versionnés** avec leur licence (Apache 2.0). Un test vérifie que les fichiers versionnés ont toujours les empreintes ci-dessus. Raison : la construction EAS n'a alors rien à télécharger ni à générer. | **oui** (Whissy, 5 déc.) | oui |
+| 3 | Comment la WebView les lit-elle ? | Les deux fichiers sont des **ressources** de l'application (extension propre, par exemple `.pdfjs`, ajoutée à `assetExts` dans `metro.config.js`, pour que Metro ne les compile pas). Au premier PDF, l'application les relit (`expo-asset` puis `expo-file-system`), les garde en mémoire, et les **insère dans la page HTML** : la bibliothèque dans un `<script>`, le worker en `blob:` comme aujourd'hui. **Pas** d'accès de la WebView aux fichiers du téléphone (`allowFileAccessFromFileURLs` reste fermé). | **oui** (Whissy, 5 déc.) | oui |
+| 4 | Le poids de l'application augmente : acceptable ? | **Oui** : +1,4 Mo non compressé, environ +380 Ko compressé dans l'APK. En contrepartie, plus aucun téléchargement de 1,4 Mo à chaque premier PDF sur données mobiles (EP-18 : connexion lente). | **oui** (Whissy, 5 déc.) | non |
+| 5 | Et si la lecture des fichiers locaux échoue ? | Même comportement qu'aujourd'hui quand pdf.js manque : l'écran affiche l'erreur de lecture (`surErreur`). **Aucun repli vers cdnjs.** | **oui** (Whissy, 5 déc.) | non |
+| 6 | Garder un contrôle d'intégrité à l'exécution ? | **Non** : les fichiers font partie de l'application signée. Le contrôle se fait au dépôt, par le test des empreintes (point 2). | **oui** (Whissy, 5 déc.) | non |
+| 7 | `expo-asset` arrive avec `expo`, mais n'est pas une dépendance déclarée du mobile : le déclarer ? | **Oui**, par `npx expo install expo-asset` (version du SDK 57) : Expo demande de l'installer explicitement. Ce n'est pas une bibliothèque nouvelle, elle fait déjà partie du SDK. | **oui** (Whissy, 5 déc.) | oui |
 
 ## 4. Solution
 
-1. `mobile/package.json` : `pdfjs-dist` en `devDependencies`, version exacte `3.11.174` ; script `pdfjs` qui copie les deux fichiers et la licence dans `mobile/assets/pdfjs/`.
+1. `mobile/package.json` : `pdfjs-dist` en `devDependencies`, version exacte `3.11.174` ; `expo-asset` en `dependencies` (question 7) ; script `pdfjs` qui copie les deux fichiers et la licence dans `mobile/assets/pdfjs/`.
 2. `mobile/metro.config.js` : ajoute l'extension des deux ressources à `assetExts`.
 3. `mobile/src/documents/pdfjs.js` (nouveau, court) : charge une fois les deux ressources (texte), les garde en mémoire.
-4. `mobile/src/documents/Lecteur.jsx` : plus de `PDFJS` ni de `SRI` ; la page HTML reçoit le texte de la bibliothèque et du worker ; le reste (message, rendu au défilement, `isEvalSupported: false`) ne change pas.
+4. `mobile/src/documents/Lecteur.jsx` : plus de `PDFJS` ni de `SRI` ; la page HTML reçoit le texte de la bibliothèque (dans un `<script>`) et du worker (dans un `<script type="text/plain">`, converti en `blob:` comme aujourd'hui) ; le reste (message, rendu au défilement, `isEvalSupported: false`) ne change pas.
 5. `docs/envois-sortants.md` : retrait de la ligne « Lecteur de PDF (Android) ».
 6. `docs/plan/modules/MOB-application.md` : ligne MOB-09.
 
 ## 5. Tests
 
-1. **Test des empreintes** (`mobile/__tests__/`) : les fichiers versionnés de `assets/pdfjs/` ont les empreintes sha512 de 3.11.174.
+1. **Test des empreintes** (`mobile/__tests__/`) : les fichiers versionnés de `assets/pdfjs/` ont les empreintes sha512 de 3.11.174, et aucun ne contient `</script` (qui fermerait la balise où il est inséré ; vérifié le 5 déc. : aucun).
 2. **Test « aucune adresse externe »** : `Lecteur.jsx` et `pdfjs.js` ne contiennent aucune adresse `http://` ni `https://`.
 3. **Essai sur un téléphone Android, en mode avion** : un PDF déjà téléchargé s'ouvre, défile et se zoome. À faire par Whissy (Expo Go ou construction de développement) ; résultat dans la PR.
 4. `expo lint`, tests du mobile, `expo export --platform android`.
