@@ -307,7 +307,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/wbg-fal10.xml",
-   "sha256": null,
+   "sha256": "dcfca95a4fdc34cdb85d2b84dd072e2bdfed05747abb5dfd0afc61dfe7514ed4",
    "acces": "compte"
   },
   {
@@ -319,7 +319,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/lums-sum17.xml",
-   "sha256": null,
+   "sha256": "988f1ff05a49f13586b27d7c386b825c2f6b18ee727bd92ed891191033066418",
    "acces": "compte"
   },
   {
@@ -331,7 +331,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/bet-sum18.xml",
-   "sha256": null,
+   "sha256": "2bfcc6a6bfb0ecf53476f5a24b5fcb3ebcd99a1918e4f044077b6c2543002f7f",
    "acces": "compte"
   },
   {
@@ -343,7 +343,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/pu-cs-fal07.xml",
-   "sha256": null,
+   "sha256": "394c92db206dae0e35c9db4967b24737244c85c5bb55adfdcdd1eb36eb0d7c2d",
    "acces": "compte"
   },
   {
@@ -355,7 +355,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/pu-llr-spr07.xml",
-   "sha256": null,
+   "sha256": "f71055741159b0d6c23cc5279ad7b6edb69e46d47d7e36d8d91bc3e4f4aab195",
    "acces": "compte"
   },
   {
@@ -367,7 +367,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/pu-c8-spr07.xml",
-   "sha256": null,
+   "sha256": "b817bc97bf5bd8a1823825f6950d928e1a02a7e47f668861a1724ceaf5e2cd33",
    "acces": "compte"
   },
   {
@@ -379,7 +379,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/agh-fis-spr17.xml",
-   "sha256": null,
+   "sha256": "faf74761c795a0620b96f2919e618ba5e989f8cc59a4f5814ffc34160fc3ce03",
    "acces": "compte"
   },
   {
@@ -391,7 +391,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/agh-ggis-spr17.xml",
-   "sha256": null,
+   "sha256": "8b081a1ba0d649109e272718633d7da6c3705841ae7bbdbee51abcc27570ee5b",
    "acces": "compte"
   },
   {
@@ -403,7 +403,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/bet-fal17.xml",
-   "sha256": null,
+   "sha256": "df31cd20e2f3c4062675d7915ee5701a544af645ee44090b926b77d9b913726a",
    "acces": "compte"
   },
   {
@@ -415,7 +415,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/iku-fal17.xml",
-   "sha256": null,
+   "sha256": "753fa4f5800bbc73580a693eaee39dd06911b127092b9000282dcd2bd73b5c24",
    "acces": "compte"
   },
   {
@@ -427,7 +427,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/mary-spr17.xml",
-   "sha256": null,
+   "sha256": "2362253334a5a38ddb56d7aeb9cea36f5dc0850df93fbbe1c04b17175ae06a4e",
    "acces": "compte"
   },
   {
@@ -439,7 +439,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/muni-fi-spr16.xml",
-   "sha256": null,
+   "sha256": "24ade384213545a5416a628fbfeb6cbf2408e8a89423d515f1ae8c7b01c1d532",
    "acces": "compte"
   },
   {
@@ -451,7 +451,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/muni-fsps-spr17.xml",
-   "sha256": null,
+   "sha256": "89ce17b3f8e8a1052c63b4b2d2f7012f052e5cb9790bdedf713a0e9a6579b8d6",
    "acces": "compte"
   },
   {
@@ -463,7 +463,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/muni-pdf-spr16c.xml",
-   "sha256": null,
+   "sha256": "2c57dc3d5ec8958fe867643ecffe17632fd5fb6f4ec39522523067868c5c4ef1",
    "acces": "compte"
   },
   {
@@ -475,7 +475,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/pu-llr-spr17.xml",
-   "sha256": null,
+   "sha256": "c2d2269524a4fdf5e5d463691dff29a7692ab23972090c9f406443417406f7b5",
    "acces": "compte"
   },
   {
@@ -487,7 +487,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/tg-fal17.xml",
-   "sha256": null,
+   "sha256": "1a63049d7f80c496655b00aa1d5b4fc427abd051ad4070f22da78c4fe7c6d72c",
    "acces": "compte"
   },
   {
@@ -499,7 +499,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/agh-ggos-spr17.xml",
-   "sha256": null,
+   "sha256": "a945791560f74d42e16ffc8ec30bb6edc87ce16b826752e0d47bf3e8992f5c35",
    "acces": "compte"
   },
   {
@@ -511,7 +511,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/agh-h-spr17.xml",
-   "sha256": null,
+   "sha256": "aba9469b10d77732b6c646910171d76cf6da6f6342f4de4ff03fd45e547ea074",
    "acces": "compte"
   },
   {
@@ -523,7 +523,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/lums-spr18.xml",
-   "sha256": null,
+   "sha256": "ea9ec5ebcaf4e8d46a5c26af03d59e99b3d4e47be10cc0eff583cb83227edc23",
    "acces": "compte"
   },
   {
@@ -535,7 +535,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/muni-fi-spr17.xml",
-   "sha256": null,
+   "sha256": "a0e6956c30bf302fa618e4c832a648b35589cb6e6771ddecdfaffd44d4f0bfd7",
    "acces": "compte"
   },
   {
@@ -547,7 +547,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/muni-fsps-spr17c.xml",
-   "sha256": null,
+   "sha256": "4cf2679dcc36d422683fa4e9ef900b14d187a94e6fafb9b74bb077a379fab70f",
    "acces": "compte"
   },
   {
@@ -559,7 +559,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/muni-pdf-spr16.xml",
-   "sha256": null,
+   "sha256": "c9bd7290d885ce7f7162d11c8b1c95e7d522900bbf4156080c02583bfbfe4ca3",
    "acces": "compte"
   },
   {
@@ -571,7 +571,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/nbi-spr18.xml",
-   "sha256": null,
+   "sha256": "7f6a7b19e2f5a8f02ea72bcac7ad8c3c98f0d86605b8defbc6ba11a5733caa95",
    "acces": "compte"
   },
   {
@@ -583,7 +583,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/pu-d5-spr17.xml",
-   "sha256": null,
+   "sha256": "7b64fbc923a7fe3610cfcaf0f34ac07f3052240049f66ff5c5d1ce35859af19a",
    "acces": "compte"
   },
   {
@@ -595,7 +595,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/pu-proj-fal19.xml",
-   "sha256": null,
+   "sha256": "211fee22513f84609149c346fc9fc2442fd99b8570e216450806cd1745d093bb",
    "acces": "compte"
   },
   {
@@ -607,7 +607,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/yach-fal17.xml",
-   "sha256": null,
+   "sha256": "9c4bf766be0fb8b689f14c240b212d0839bf53e5594b56f0b425740f812bfa82",
    "acces": "compte"
   },
   {
@@ -619,7 +619,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/agh-fal17.xml",
-   "sha256": null,
+   "sha256": "bae3363ed68e895280cd33bc20686bf396932f532c2b197f7b863f4167437528",
    "acces": "compte"
   },
   {
@@ -631,7 +631,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/bet-spr18.xml",
-   "sha256": null,
+   "sha256": "ebf688b465fcc59197c6490d027f6e0cc8a78b1f8ddc5636f7752ea36654bf1f",
    "acces": "compte"
   },
   {
@@ -643,7 +643,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/iku-spr18.xml",
-   "sha256": null,
+   "sha256": "1bb39842f04172cad5f6f758e63dbf460fab40705fb25dca221d0c953fa72138",
    "acces": "compte"
   },
   {
@@ -655,7 +655,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/lums-fal17.xml",
-   "sha256": null,
+   "sha256": "adac22bc2922ffae7363c3aae35ac40399a93e30604c0a6f5b31c05fef55c242",
    "acces": "compte"
   },
   {
@@ -667,7 +667,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/mary-fal18.xml",
-   "sha256": null,
+   "sha256": "cf3c60edd73c6f82c8bbde7d8c29e6793dff3640128392582763f681567c4036",
    "acces": "compte"
   },
   {
@@ -679,7 +679,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/muni-fi-fal17.xml",
-   "sha256": null,
+   "sha256": "e449a657c0f8e5b5ab3fcd1e5f4ea5f773f0539d9cbe591cde179e43641612f5",
    "acces": "compte"
   },
   {
@@ -691,7 +691,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/muni-fspsx-fal17.xml",
-   "sha256": null,
+   "sha256": "151664dfc27f377e5048cf0bf8ad48fac350c46a7db6ca7181fed6d1933960b6",
    "acces": "compte"
   },
   {
@@ -703,7 +703,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/muni-pdfx-fal17.xml",
-   "sha256": null,
+   "sha256": "579f4c4359a8bed478ead694da9db25d10457151c29ac52578a460412505a574",
    "acces": "compte"
   },
   {
@@ -715,7 +715,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/pu-d9-fal19.xml",
-   "sha256": null,
+   "sha256": "5a93257c4d237239354605e275f9643e2494c8f2bdfed534f37eaf03a4ab2299",
    "acces": "compte"
   },
   {
@@ -727,7 +727,7 @@
    "adresse": null,
    "page": "https://www.itc2019.org/",
    "chemin": "itc2019/tg-spr18.xml",
-   "sha256": null,
+   "sha256": "aa9e1f71f74cccf825c0ce64006ad73e5c001caaadf55a6f101cd9a3480bf952",
    "acces": "compte"
   },
   {
