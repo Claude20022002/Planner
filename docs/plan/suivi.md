@@ -6,6 +6,22 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 5 décembre 2026, 2 h 30 (coordinateur de nuit)
+
+**Fusionnées le 5 déc. à 1 h 05 par le chef** : #329 (coordination des 2 et 3 déc.), #333 (marge, étape 3, migration 0100), #334 (marge, étape 4), #332 (T5, parcours et applications). **À fusionner** : #337 (marge, étape 5 ; `update-branch` fait à 2 h 10, tête `39996a15`, CI en cours), puis #338 (cette coordination).
+
+**En cours** : QUA-14, preuve par Claude n° 1 (rouge faite, verte vers 3 h UTC), puis relecture et PR par le coordinateur ; **CX-25 = E2** relancée chez Codex à 2 h 05 (`feat/mot-14-noyau-produit` remise sur `origin/main` avec #333, `cff0b7fc`) ; **R14** relue, en contestation avant le plan au chef.
+
+## État au 5 décembre 2026, 1 h (coordinateur)
+
+Le détail est dans [decisions.md](decisions.md) (5 déc.).
+
+**Fusionnées le 4 déc.** : #335 et #336 (audits de `dompurify` et `cross-spawn`). **À fusionner, dans l'ordre** : #329, #333 (migration 0100), #334, #337 (étape 5 de la marge, après `update-branch`), #332 (T5). Les parcours de l'appel étaient rouges par passage de minuit UTC pendant la CI (jobs à relancer) : correctif **QUA-14** confié à l'agent de Cursor.
+
+**Applications de Planner (T5)** : réponses 16 à 24 confirmées par le chef le 5 déc. ; RES-01, RES-02, SUI-01, IAG-01 inscrites « à concevoir » ; VEN-01 : conception à écrire.
+
+**En cours** : MOT-14 ; R14 (construction avec paquets durs, recherche sans code) chez Claude n° 2.
+
 ## État au 2 décembre 2026, 22 h 30 (coordinateur)
 
 Le détail est dans [decisions.md](decisions.md) (2 déc.).
@@ -190,6 +206,7 @@ Qui travaille sur quoi, module par module. Tenu par le **coordinateur** ([organi
 | QUA | QUA-02 découper les fichiers trop longs, un fichier par branche : `salleController` (247 lignes) d'abord, puis, signalés par le lint de la CI le 26 nov., `frontend/src/App.jsx` (436), `frontend/src/pages/Annonces.jsx` (435), `frontend/src/design-system/board/DepartureBoard.jsx` (403) | **Alexis** (choix du chef, 26 nov.), après ses corrections de #265, #230, #229, #269 et #270 | `refactor/qua-02-<fichier>`, une par fichier | à faire ; avertissements anciens, aucun ne bloque la CI ; plan court par fichier, validé par le coordinateur | 26 nov. | [qua-02](missions/qua-02.md) |
 | — | étude : ce qui manque dans les parcours, rôle par rôle (demande du chef du 26 nov.) | Codex, son modèle le plus fort | `etude/parcours-par-role` (`3ab7d4ec`, **jamais poussée**) | étude livrée le 28 nov. (`docs/recette/parcours-par-role.md`) ; ses manques à construire d'abord sont fusionnés le 30 nov. (sauf BIB-06) ; **à pousser et fusionner** : QUA-13 en part | 30 nov. 19 h 40 | [etude-parcours-par-role](missions/etude-parcours-par-role.md) |
 | QUA | QUA-13 profils de recette automatiques : chaque rôle joue son parcours complet sur une base neuve, rapport avec captures | **Codex** sans éditeur (décision du chef du 30 nov.) | `test/qua-13-recette-automatique` (`ecd1e755`, bundles importés, à pousser) | **plan visé par le chef le 30 nov.** (verdict à deux niveaux : régression ou infrastructure en rouge, étapes attendues listées) ; lot a (administration) : consigne à écrire, le coordinateur joue MySQL, le solveur et Playwright | 30 nov. 21 h | [qua-13-recette-automatique](missions/qua-13-recette-automatique.md) |
+| QUA | QUA-14 parcours indépendants de minuit (correctif de la CI, accord du chef du 5 déc.) | agent de Cursor | `fix/qua-14-parcours-minuit` | plan visé par le coordinateur (`884f3f9d`) ; code en cours | 5 déc. 1 h 10 : plan visé | [qua-14](missions/qua-14.md) |
 | MOB, COU | les trois décisions rouvertes du 28 nov. : MOB-11, COU-12, COU-02, un plan de produit chacun (conception seule, accord du chef du 30 nov.) | agent de Cursor (éditeur) | `feat/mob-11-acces-mobile` (`afa8bfb6`) ; puis `feat/cou-12-annonces-enseignants`, `feat/cou-02-devoirs` | **MOB-11 visé par le chef** (coller le lien dans l'app, TOTP dans l'app, aucune migration) : report du visa en boîte ; puis COU-12 | 30 nov. 20 h 54 | [decisions-rouvertes](missions/decisions-rouvertes.md) |
 | EDT | EDT-04 (#265) : libellé « Format du supérieur » à corriger (décision du chef du 25 nov.) ; #264, #266 et #267 fusionnées le 26 nov. | Alexis (Destroya2) | #265 | à corriger | 25 nov. 23 h 40 | — |
 
@@ -250,7 +267,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [EXP-03](modules/EXP-exploitation.md) | ME-0b adapté au nouveau serveur | 1 | M | code fait (#145), adaptation à faire | #145 |
 | [EXP-04](modules/EXP-exploitation.md) | Sauvegardes sur le nouveau serveur | 1 | M | à faire |  |
 | [EXP-05](modules/EXP-exploitation.md) | Supervision en service | 1 | M | code fait, mise en service à faire | ME-21 |
-| [EXP-06](modules/EXP-exploitation.md) | Premier administrateur d'une vraie école, sans le jeu de démonstration d'HESTIM… | 3 | S | à faire |  |
+| [EXP-06](modules/EXP-exploitation.md) | Premier administrateur d'une vraie école, sans le jeu de démonstration d'HESTIM… | 3 | S | fait (#304, 29 nov.) | #304 |
 | [EXP-07](modules/EXP-exploitation.md) | Noms neutres | 2 | M | à faire |  |
 | [EXP-08](modules/EXP-exploitation.md) | Test d'intrusion et de charge, avant que toute école extérieure utilise l'installation… | 3 | M | à faire |  |
 | [EXP-09](modules/EXP-exploitation.md) | Mises à jour de ClassQuiz par la CI comme le reste, jusqu'à QJE-06 (la part de StudyLib est sans objet depuis la voie B) | libre | M | à faire |  |
@@ -273,7 +290,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [EDT-04](modules/EDT-emploi-du-temps.md) | Publication, PDF et courriels selon l'école | 3 | M | à faire : Alexis, après ses corrections de #229 et #230 (exception hors chantier du chef, 21 nov.) | |
 | [EDT-05](modules/EDT-emploi-du-temps.md) | Paramètres datés complets | 7 | L | reporté |  |
 | [ADM-01](modules/ADM-administration.md) | Habilitations à portée | 3 | M | à faire |  |
-| [ADM-02](modules/ADM-administration.md) | Panneau de configuration de l'école | 3 | L | en cours : plan validé par le chef ; 02a fusionnée (#281) ; **02b prête** (#294) ; 02c : plan court en cours | #281, #294 |
+| [ADM-02](modules/ADM-administration.md) | Panneau de configuration de l'école | 3 | L | fait : 02a (#281), 02b (#294), 02c (#303, 29 nov.) fusionnées | #281, #294, #303 |
 | [ADM-03](modules/ADM-administration.md) | Import | 3 | L | à faire |  |
 | [ADM-04](modules/ADM-administration.md) | Assistant de démarrage avec un modèle par type d'école (EP-1) | 3 et 5 | L | à faire |  |
 | [ADM-05](modules/ADM-administration.md) | Rôle parent | 6 | M | à faire |  |
@@ -363,7 +380,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [VIT-17](modules/VIT-site-vitrine.md) | Correctifs techniques du site : saut du menu, vidéo sur demande, pages `/ar/`, Open Graph, grilles, `README.md` (condition 12) | libre | S | **fait** (#237, puis #246 pour le contrôle de l'image, fusionnées le 21 nov.) | #237, #246 |
 | [VIT-18](modules/VIT-site-vitrine.md) | Textes exacts du site : P1 à P6, D2, D3, D4, récit EP-18 (condition 10) | libre | S | **fait** (#228, fusionnée le 21 nov.) ; suite : VIT-18b | #228 |
 | [VIT-19](modules/VIT-site-vitrine.md) | Contrôle d'EP-19 dans la CI du site : 200 Ko transférés au plus par page (N1) | 3 | S | en cours : plan validé par le coordinateur (21 nov.) ; code fait, **à corriger** (image fixe à compter, 22 nov.) ; agent de Cursor | `feat/vit-19-ep19-poids` |
-| [VEN-01](modules/VEN-vente-modules.md) | Registre des modules | 2 | L | à faire ; **contenu validé par le chef le 21 nov.** : les 17 modules vendables et le socle, et trois états par fonction (ouverte, verrouillée et visible, absente) ([étude 15](../etude-marche/15-modules-et-packs.md), sur `etude/ven-modules-packs`) |  |
+| [VEN-01](modules/VEN-vente-modules.md) | Registre des modules | 2 | L | à faire : **conception à écrire**, d'après le plan de `VEN-vente-modules.md` (T5, 4 déc.) ; **contenu validé par le chef le 21 nov.** : les 17 modules vendables et le socle, et trois états par fonction (ouverte, verrouillée et visible, absente) ([étude 15](../etude-marche/15-modules-et-packs.md), sur `etude/ven-modules-packs`) |  |
 | [VEN-02](modules/VEN-vente-modules.md) | Cinq entretiens de terrain avec des directeurs d'écoles privées, séparés de toute… | 3 | S par entretien | à faire |  |
 | [VEN-03](modules/VEN-vente-modules.md) | Abonnements et factures | — | L | gelé |  |
 | [VEN-04](modules/VEN-vente-modules.md) | Essai gratuit avec filigrane, effacé après 60 jours | — | M | gelé |  |
@@ -443,6 +460,11 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [RHP-04](modules/RHP-personnel-paie.md) | Congés et absences du personnel | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [STA-04](modules/STA-stages-alternance.md) | Anciens élèves | 7 | M | à faire ; parité, placée le 26 nov. |  |
 | [MOB-10](modules/MOB-application.md) | Rôle de la scolarité et de la direction sur le téléphone | 6 | M | à faire ; parité, placée le 26 nov. |  |
+| [RES-01](modules/RES-ressources.md) | Tickets et maintenance des salles et du matériel | — | à estimer | à concevoir (T5, réponse 20, chef, 4 déc.) |  |
+| [RES-02](modules/RES-ressources.md) | Salles de travail (réservation par les étudiants) | — | à estimer | à concevoir (T5, réponse 20) |  |
+| [SUI-01](modules/SUI-suivi.md) | Alertes d'assiduité | — | à estimer | à concevoir (T5, réponse 20) |  |
+| [IAG-01](modules/IAG-ia.md) | Clé d'API de l'enseignant : chiffrée, jamais lue par l'école ni par Planner, hors quota gratuit | — | à estimer | à concevoir (T5, réponse 17) ; enjeu de sécurité : plan validé par le chef |  |
+| [QUA-14](modules/QUA-qualite-docs.md) | Parcours de démonstration indépendants du passage de minuit | libre | S | en cours : plan visé le 5 déc. ([mission](missions/qua-14.md)) | `fix/qua-14-parcours-minuit` |
 
 ## Conception UIX-06a proposée le 15 novembre
 
