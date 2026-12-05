@@ -6,6 +6,12 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 5 décembre 2026, 2 h 30 (coordinateur de nuit)
+
+**Fusionnées le 5 déc. à 1 h 05 par le chef** : #329 (coordination des 2 et 3 déc.), #333 (marge, étape 3, migration 0100), #334 (marge, étape 4), #332 (T5, parcours et applications). **À fusionner** : #337 (marge, étape 5 ; `update-branch` fait à 2 h 10, tête `39996a15`, CI en cours), puis #338 (cette coordination).
+
+**En cours** : QUA-14, preuve par Claude n° 1 (rouge faite, verte vers 3 h UTC), puis relecture et PR par le coordinateur ; **CX-25 = E2** relancée chez Codex à 2 h 05 (`feat/mot-14-noyau-produit` remise sur `origin/main` avec #333, `cff0b7fc`) ; **R14** relue, en contestation avant le plan au chef.
+
 ## État au 5 décembre 2026, 1 h (coordinateur)
 
 Le détail est dans [decisions.md](decisions.md) (5 déc.).
