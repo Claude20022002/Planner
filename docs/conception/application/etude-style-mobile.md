@@ -186,13 +186,13 @@ Le `Switch` reste celui du téléphone, mais aux couleurs de la charte : on n'en
 | N° | Question | Proposition | Réponse | Bloque |
 |---|---|---|---|---|
 | 1 | Identifiant et rattachement de ce travail | **UIX-10h**, « finition du mobile à la charte », suite d'UIX-10d ; le coordinateur l'inscrit | | le nom de la branche |
-| 2 | Remplacer `@expo/vector-icons` (Material) par **`lucide-react-native`** (ISC, dépendance nouvelle) ? | **oui** : même famille d'icônes que le site et le web | | le prototype |
-| 3 | Bibliothèque de composants, ou jeu maison sur la charte ? | **jeu maison** (`mobile/src/ui/`), sans Tailwind (§ 4.2) | | le prototype |
+| 2 | Remplacer `@expo/vector-icons` (Material) par **`lucide-react-native`** (ISC, dépendance nouvelle) ? | **oui** : même famille d'icônes que le site et le web | prototype construit avec la proposition, à la demande de Whissy (5 déc.) ; **reste au chef** | la mise en production |
+| 3 | Bibliothèque de composants, ou jeu maison sur la charte ? | **jeu maison** (`mobile/src/ui/`), sans Tailwind (§ 4.2) | prototype construit avec la proposition (5 déc.) ; **reste au chef** | la mise en production |
 | 4 | Boutons en **pilule**, comme le site ? UIX-10d avait pris 8 px pour les commandes | **pilule** pour les boutons et les choix ; 8 px pour les champs | | non |
 | 5 | Barre d'onglets : **verre** (transparent, flou) ou **fond plein** ? | **fond plein** : lisible sur tous les écrans, plus léger sur un petit téléphone | | non |
 | 6 | **Lottie** pour les moments forts (succès, état vide) ? | **pas dans le prototype** ; à rouvrir après, avec des fichiers dessinés à la charte et leur poids mesuré | | non |
-| 7 | Séances fictives dans la **base locale** (hors dépôt) pour les captures du Tableau et de la Semaine ? | **oui** : la base de démonstration n'en a aucune | | les captures |
-| 8 | Où montrer les captures avant et après, puisque la démonstration porte l'identité d'une école ? | une **école fictive** dans la base locale, puis captures jointes à la PR | | les captures |
+| 7 | Séances fictives dans la **base locale** (hors dépôt) pour les captures du Tableau et de la Semaine ? | **oui** : la base de démonstration n'en a aucune | **oui** (Whissy, 5 déc.) | réglée |
+| 8 | Où montrer les captures avant et après, puisque la démonstration porte l'identité d'une école ? | une **école fictive** dans la base locale, puis captures jointes à la PR | **école fictive** (Whissy, 5 déc.) ; l'identifiant de l'étudiant affiché a aussi été rendu fictif dans la base locale | réglée |
 
 ## 9. Le prototype : ce qui sera montré
 
@@ -213,6 +213,42 @@ Si le chef retient le style, la mise en production suit en `feat/`, avec un plan
 - Le contenu et les fonctions des écrans : seule l'apparence change.
 - Le site vitrine (le débordement relevé au § 2.4 revient à ses sessions).
 - `docs/plan/suivi.md`.
+
+## 11. Résultat du prototype (5 déc.)
+
+Commit `acdf26ec` sur `etude/mob-style-application`. Essai sur émulateur Android 15 (API 35, Expo Go, SDK 57), base locale : école fictive « École Exemple », dix séances fictives, identifiant de l'étudiant rendu fictif. Rien de cela n'est dans le dépôt.
+
+### 11.1 Avant, après
+
+À gauche l'application de `main`, à droite le prototype. Le rond gris en haut à droite est le bouton d'outils d'Expo Go, pas l'application.
+
+| Clair | Sombre |
+|---|---|
+| ![Tableau, clair](captures-style-mobile/clair-tableau.jpg) | ![Tableau, sombre](captures-style-mobile/sombre-tableau.jpg) |
+| ![Semaine, clair](captures-style-mobile/clair-semaine-suivante.jpg) | ![Semaine, sombre](captures-style-mobile/sombre-semaine.jpg) |
+| ![Compte, clair](captures-style-mobile/clair-compte.jpg) | ![Compte, sombre](captures-style-mobile/sombre-compte.jpg) |
+| ![Semaine sans séance, clair](captures-style-mobile/clair-semaine-liste.jpg) | ![Connexion, clair](captures-style-mobile/clair-connexion.jpg) |
+
+### 11.2 Mesures
+
+| Mesure | Avant | Après |
+|---|---|---|
+| Paquet Android (`expo export --platform android`, Hermes) | 5 520 664 octets | 5 565 030 octets (**+43 Ko**, +0,8 %) : 22 icônes Lucide et `mobile/src/ui/` ; Material reste pour les écrans non repris |
+| Tests de l'application | 93 | **103** réussis sur 103 (`styleEtude.test.js` : 10 tests) |
+| `expo lint` | 0 erreur | 0 erreur (les 3 avertissements d'`i18n.js`, déjà là) |
+| Connexion réelle avec le nouveau bouton et l'œil Lucide | | passe (étudiant de démonstration) |
+
+### 11.3 Écarts avec le § 9, à relire
+
+1. **Contraste des pastilles en sombre** : le test a trouvé « Reportée » sous 4,5:1 avec un fond teinté à 20 %. Le fond est teinté à 8 %, et un liseré de la couleur du statut dessine la pastille ; le test le garde.
+2. **Libellés des onglets à 11 px**, sous l'échelle (12) : à 12 px, « Bibliothèque » est coupé sur un téléphone de 412 dp.
+3. **Icônes animées** : la cloche (sonne à l'arrivée d'une alerte), l'onglet actif (rebond) et l'**apparition** de l'icône des états vides. La **coche** est prête (`ICONES.coche`, animation `apparition`), mais aucun écran du prototype n'a de moment de succès où la montrer.
+4. **Le trait « maintenant »** de la liste du jour (§ 5.3) n'est pas fait : il touche au calcul de l'heure de l'école, hors du style.
+5. **`Texte`** est créé, mais les écrans repris lisent l'échelle directement (`t.texte.*`) ; le composant servira à la mise en production.
+6. **La barre de la fiche de la prochaine séance** prend la couleur de la filière, comme les lignes du Tableau en dessous (et non celle du cours).
+7. **L'action de l'état vide** du Tableau reprend le libellé existant « Semaine » : pas de nouvelle clé dans `i18n.js`, qui dépasse déjà 860 lignes.
+8. **`jest.config.js`** : Jest lit les icônes Lucide dans leur version CommonJS (le résolveur de React Native prend l'ESM, que Jest ne lit pas). Les couleurs des pastilles et des boutons sont dans `ui/tons.js`, sans React, pour être testées sans Reanimated.
+9. **Le titre plus grand** (28 px, `Ecran.jsx`) s'applique à tous les écrans qui utilisent `Ecran`, au-delà des quatre repris.
 
 ## Sources
 
