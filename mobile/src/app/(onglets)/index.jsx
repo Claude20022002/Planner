@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { findSpotlight, formatDayLabel, groupByDay, toLocalISODate } from '../../../../shared/session.js';
 import { maintenantEcole } from '../../../../shared/dates.js';
 import Ecran, { Message } from '../../board/Ecran';
@@ -17,6 +16,9 @@ import useRafraichissement from '../../hooks/useRafraichissement';
 import { HORIZON_TABLEAU_JOURS } from '../../config';
 import { CIBLE_TACTILE, creerStyles, espace, useTheme } from '../../theme';
 import { useMargeOnglets } from '../../verre/Verre';
+import Carte from '../../ui/Carte';
+import EtatVide from '../../ui/EtatVide';
+import IconeVivante from '../../ui/IconeVivante';
 
 const heure = (iso) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 // Les dates reviennent du cache en texte : on refait des objets Date
@@ -44,7 +46,11 @@ const lireTableau = async (utilisateur, silencieux) => {
   }
 };
 
-/** Tableau : prochaine séance, aujourd'hui et le prochain jour de cours, changements récents. */
+/**
+ * Tableau : prochaine séance, aujourd'hui et le prochain jour de cours, changements récents.
+ * Étude du style (§ 5.3) : la cloche sonne quand une alerte arrive, les séances du jour sont
+ * groupées dans une carte, et l'écran sans séance propose d'ouvrir la semaine.
+ */
 export default function Tableau() {
   const { couleurs } = useTheme();
   const styles = useStyles();
@@ -101,7 +107,7 @@ export default function Tableau() {
   // Le scan a son onglet, au milieu de la barre du bas : la barre de titre ne garde que les alertes
   const cloche = (
     <Pressable onPress={() => router.push('/alertes')} style={styles.cloche} accessibilityRole="button" accessibilityLabel={`${t('app.tableau.alertes')} : ${alertes.length}`}>
-      <MaterialCommunityIcons name="bell-outline" size={24} color={couleurs.surCadre} />
+      <IconeVivante nom="cloche" animation="sonne" declencheur={alertes.length} couleur={couleurs.surCadre} />
       {alertes.length > 0 ? <View style={styles.pastille} /> : null}
     </Pressable>
   );
@@ -122,41 +128,44 @@ export default function Tableau() {
         {vedette ? (
           <Spotlight seance={vedette.session} phase={vedette.phase} maintenant={maintenant} supports={supports[codeVedette]} onSupports={() => router.push(`/module/${encodeURIComponent(codeVedette)}`)} />
         ) : !etat.chargement && !etat.erreur ? (
-          <View>
-            <Text style={styles.videTitre}>{t('board.noSessionsTitle')}</Text>
-            <Message>{t('board.noSessionsBody')}</Message>
-          </View>
+          <EtatVide titre={t('board.noSessionsTitle')} texte={t('board.noSessionsBody')} action={{ titre: t('app.onglets.semaine'), icone: 'semaine', onPress: () => router.push('/semaine') }} />
         ) : null}
 
         {duJour.length > 0 ? (
           <View>
-            <Text style={styles.section}>{t('app.tableau.aujourdhui')}</Text>
-            {duJour.map((s) => (
-              <DepartureRow key={s.id} seance={s} enVedette={vedette?.session.id === s.id && vedette.phase === 'live'} onPress={() => setFiche(s)} />
-            ))}
+            <Text style={styles.section} accessibilityRole="header">{t('app.tableau.aujourdhui')}</Text>
+            <Carte serree>
+              {duJour.map((s) => (
+                <DepartureRow key={s.id} seance={s} enVedette={vedette?.session.id === s.id && vedette.phase === 'live'} onPress={() => setFiche(s)} />
+              ))}
+            </Carte>
           </View>
         ) : null}
 
         {prochainJour ? (
           <View>
-            <Text style={styles.section}>{formatDayLabel(prochainJour.date, i18n.language)}</Text>
-            {prochainJour.items.map((s) => (
-              <DepartureRow key={s.id} seance={s} onPress={() => setFiche(s)} />
-            ))}
+            <Text style={styles.section} accessibilityRole="header">{formatDayLabel(prochainJour.date, i18n.language)}</Text>
+            <Carte serree>
+              {prochainJour.items.map((s) => (
+                <DepartureRow key={s.id} seance={s} onPress={() => setFiche(s)} />
+              ))}
+            </Carte>
           </View>
         ) : null}
 
         {alertes.length > 0 ? (
           <View style={styles.changements}>
-            <Text style={styles.section}>{t('board.changesTitle')}</Text>
-            {alertes.slice(0, 3).map((a) => (
-              <Pressable key={a.id_notification} onPress={() => router.push('/alertes')} style={styles.alerte} accessibilityRole="button">
-                <Text style={styles.alerteTitre}>{a.titre}</Text>
-                <Text style={styles.alerteTexte} numberOfLines={2}>
-                  {a.message}
-                </Text>
-              </Pressable>
-            ))}
+            <Text style={styles.section} accessibilityRole="header">{t('board.changesTitle')}</Text>
+            <Carte serree>
+              {alertes.slice(0, 3).map((a) => (
+                <Pressable key={a.id_notification} onPress={() => router.push('/alertes')} style={styles.alerte} accessibilityRole="button">
+                  <Text style={styles.alerteTitre}>{a.titre}</Text>
+                  <Text style={styles.alerteTexte} numberOfLines={2}>
+                    {a.message}
+                  </Text>
+                </Pressable>
+              ))}
+            </Carte>
           </View>
         ) : null}
       </ScrollView>
@@ -168,12 +177,11 @@ export default function Tableau() {
 const useStyles = creerStyles((t) => ({
   cloche: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
   pastille: { position: 'absolute', top: 10, right: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: t.couleurs.reporte },
-  section: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneau, fontSize: 14, textTransform: t.capitales, letterSpacing: espace(t, 1.2), paddingHorizontal: 16, paddingTop: 20, paddingBottom: 6 },
-  videTitre: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 22, textTransform: t.capitales, paddingHorizontal: 16, paddingTop: 24 },
-  reessayer: { marginHorizontal: 16, minHeight: CIBLE_TACTILE, justifyContent: 'center' },
-  reessayerTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15, textDecorationLine: 'underline' },
-  changements: { paddingBottom: 24 },
-  alerte: { paddingHorizontal: 16, paddingVertical: 10, minHeight: CIBLE_TACTILE, borderBottomWidth: 1, borderBottomColor: t.couleurs.filet },
-  alerteTitre: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15 },
-  alerteTexte: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 14, marginTop: 2 },
+  section: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: t.texte.intertitre, textTransform: t.capitales, letterSpacing: espace(t, 1.2), paddingHorizontal: t.espaces.base, paddingTop: t.espaces.large, paddingBottom: t.espaces.petit },
+  reessayer: { marginHorizontal: t.espaces.base, minHeight: CIBLE_TACTILE, justifyContent: 'center' },
+  reessayerTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: t.texte.texte, textDecorationLine: 'underline' },
+  changements: { paddingBottom: t.espaces.large },
+  alerte: { paddingHorizontal: t.espaces.base, paddingVertical: t.espaces.moyen, minHeight: CIBLE_TACTILE, borderBottomWidth: 1, borderBottomColor: t.couleurs.filet },
+  alerteTitre: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: t.texte.texte },
+  alerteTexte: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: t.texte.petit, marginTop: 2 },
 }));

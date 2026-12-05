@@ -2,25 +2,27 @@ import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { relativeTo } from '../../../shared/session.js';
 import FlapTiles from './FlapTiles';
-import { CIBLE_TACTILE, couleurStatut, creerStyles, espace, useTheme } from '../theme';
+import { CIBLE_TACTILE, creerStyles, espace, lineColor } from '../theme';
+import Pastille from '../ui/Pastille';
 
 /**
  * La séance en vedette (en cours ou prochaine) : l'heure sur les volets, la salle en très grand
  * comme un numéro de quai, puis quand, où, avec qui, et les supports du cours s'il y en a.
+ * Étude du style (§ 5.3) : en fiche comme sur le site, barre de la couleur de la filière (comme les lignes) et pastille d'état.
  */
 export default function Spotlight({ seance: s, phase, maintenant, supports, onSupports }) {
   const { t, i18n } = useTranslation();
-  const theme = useTheme();
   const styles = useStyles();
   const enCours = phase === 'live';
   const quand = enCours ? t('board.startedAgo') : t('board.startsIn', { duration: relativeTo(s.start, i18n.language, maintenant) });
-  const couleur = s.status === 'reporte' || s.status === 'annule' ? couleurStatut(theme, s.status) : theme.couleurs.enCours;
+  // Une séance reportée ou annulée montre son statut ; sinon « en cours » ou « prochaine »
+  const signal = ['reporte', 'annule'].includes(s.status) ? s.status : enCours ? 'live' : 'next';
 
   return (
     <View style={styles.cadre}>
+      <View style={[styles.barreCours, { backgroundColor: lineColor(s.lineKey) }]} />
       <View style={styles.entete}>
-        <View style={[styles.lampe, { backgroundColor: couleur }]} />
-        <Text style={[styles.phase, { color: couleur }]}>{t(`status.${enCours ? 'live' : 'next'}`)}</Text>
+        <Pastille statut={signal} libelle={t(`status.${signal}`)} />
         <Text style={styles.quand}>{quand}</Text>
       </View>
       <FlapTiles valeur={s.startLabel} taille={44} accessibilityLabel={`${t('board.time')} ${s.startLabel}`} />
@@ -46,22 +48,23 @@ export default function Spotlight({ seance: s, phase, maintenant, supports, onSu
 
 const useStyles = creerStyles((t) => ({
   cadre: {
-    margin: 16,
-    padding: 16,
+    margin: t.espaces.base,
+    padding: t.espaces.base,
+    paddingLeft: t.espaces.base + 6,
     backgroundColor: t.couleurs.cellule,
-    borderRadius: t.rayons.md,
-    gap: 10,
-    // Clair : la carte se détache du sol par un filet
-    ...(t.sombre ? null : { borderWidth: 1, borderColor: t.couleurs.filet }),
+    borderRadius: t.rayons.lg,
+    gap: t.espaces.moyen,
+    overflow: 'hidden',
+    // Ombre de la charte en clair, filet en sombre
+    ...t.ombre,
   },
-  entete: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  lampe: { width: 8, height: 8, borderRadius: 4 },
-  phase: { fontFamily: t.polices.panneau, fontSize: 14, textTransform: t.capitalesVolet, letterSpacing: espace(t, 1) },
-  quand: { marginLeft: 'auto', color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13 },
-  cours: { color: t.couleurs.lettre, fontFamily: t.polices.panneau, fontSize: 19, textTransform: t.capitalesVolet, letterSpacing: espace(t, 0.4) },
+  barreCours: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 6 },
+  entete: { flexDirection: 'row', alignItems: 'center', gap: t.espaces.petit },
+  quand: { marginLeft: 'auto', color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: t.texte.petit },
+  cours: { color: t.couleurs.lettre, fontFamily: t.polices.panneau, fontSize: t.texte.titre, lineHeight: 28, textTransform: t.capitalesVolet, letterSpacing: espace(t, 0.4) },
   salle: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 44, lineHeight: 50, letterSpacing: espace(t, 1), textTransform: t.capitalesVolet, fontVariant: ['tabular-nums'] },
-  details: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 14 },
-  avant: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13, textDecorationLine: 'line-through' },
+  details: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: t.texte.petit, lineHeight: 20 },
+  avant: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: t.texte.petit, textDecorationLine: 'line-through' },
   supports: { minHeight: CIBLE_TACTILE, justifyContent: 'center' },
-  supportsTexte: { color: t.couleurs.accent, fontFamily: t.polices.texteGras, fontSize: 15, textDecorationLine: 'none' },
+  supportsTexte: { color: t.couleurs.accent, fontFamily: t.polices.texteGras, fontSize: t.texte.texte, textDecorationLine: 'none' },
 }));

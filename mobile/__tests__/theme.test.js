@@ -52,8 +52,8 @@ describe('Thèmes de la charte', () => {
     }
   });
 
-  test('arrondis de la charte : 8 px les commandes, 12 px les cartes, 20 px les feuilles', () => {
-    expect(THEMES.clair.rayons).toEqual({ xs: 8, sm: 8, md: 12, lg: 20 });
+  test('arrondis de la charte : 8 px les commandes, 12 px les cartes, 20 px les feuilles, la pilule', () => {
+    expect(THEMES.clair.rayons).toEqual({ xs: 8, sm: 8, md: 12, lg: 20, pilule: 999 });
   });
 
   test("sans couleurs d'école : l'action est le bleu de la charte, la barre de titre est sur la surface", () => {
