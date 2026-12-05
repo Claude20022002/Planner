@@ -16,7 +16,7 @@ const ICONE = { planner: 'calendar-month-outline', bibliotheque: 'bookshelf' };
 const ESPACES_APPLICATION = ESPACES.filter((e) => ECRAN[e.code]);
 
 /**
- * Bouton des espaces HESTIM (barre de titre de chaque onglet) : la feuille liste Planner et la
+ * Bouton des espaces (barre de titre de chaque onglet) : la feuille liste Planner et la
  * Bibliothèque. Toucher un espace l'ouvre dans l'application ; « Site web » ouvre son
  * interface complète, déjà connecté. Tout espace est donc à deux gestes.
  */

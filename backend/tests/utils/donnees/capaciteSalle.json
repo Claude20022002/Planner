@@ -1,0 +1,3146 @@
+{
+  "reference": "7eb6f0f3:bench/margin.py",
+  "contrat": "v1.2 section 3.6",
+  "cas": [
+    {
+      "salle": {
+        "capacite": 1
+      },
+      "effectif": 0,
+      "attendu": {
+        "limite": 1,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 1
+      },
+      "effectif": 1,
+      "attendu": {
+        "limite": 1,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 1
+      },
+      "effectif": 2,
+      "attendu": {
+        "limite": 1,
+        "admis": false,
+        "exces": 1,
+        "exces_pct": 100
+      }
+    },
+    {
+      "salle": {
+        "capacite": 1
+      },
+      "effectif": 3,
+      "attendu": {
+        "limite": 1,
+        "admis": false,
+        "exces": 2,
+        "exces_pct": 200
+      }
+    },
+    {
+      "salle": {
+        "capacite": 1
+      },
+      "effectif": 4,
+      "attendu": {
+        "limite": 1,
+        "admis": false,
+        "exces": 3,
+        "exces_pct": 300
+      }
+    },
+    {
+      "salle": {
+        "capacite": 1
+      },
+      "effectif": 5,
+      "attendu": {
+        "limite": 1,
+        "admis": false,
+        "exces": 4,
+        "exces_pct": 400
+      }
+    },
+    {
+      "salle": {
+        "capacite": 1
+      },
+      "effectif": 6,
+      "attendu": {
+        "limite": 1,
+        "admis": false,
+        "exces": 5,
+        "exces_pct": 500
+      }
+    },
+    {
+      "salle": {
+        "capacite": 1
+      },
+      "effectif": 7,
+      "attendu": {
+        "limite": 1,
+        "admis": false,
+        "exces": 6,
+        "exces_pct": 600
+      }
+    },
+    {
+      "salle": {
+        "capacite": 1
+      },
+      "effectif": 8,
+      "attendu": {
+        "limite": 1,
+        "admis": false,
+        "exces": 7,
+        "exces_pct": 700
+      }
+    },
+    {
+      "salle": {
+        "capacite": 1
+      },
+      "effectif": 9,
+      "attendu": {
+        "limite": 1,
+        "admis": false,
+        "exces": 8,
+        "exces_pct": 800
+      }
+    },
+    {
+      "salle": {
+        "capacite": 7,
+        "tolerance": {
+          "relative_pct": 10
+        }
+      },
+      "effectif": 0,
+      "attendu": {
+        "limite": 7,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 7,
+        "tolerance": {
+          "relative_pct": 10
+        }
+      },
+      "effectif": 6,
+      "attendu": {
+        "limite": 7,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 7,
+        "tolerance": {
+          "relative_pct": 10
+        }
+      },
+      "effectif": 7,
+      "attendu": {
+        "limite": 7,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 7,
+        "tolerance": {
+          "relative_pct": 10
+        }
+      },
+      "effectif": 8,
+      "attendu": {
+        "limite": 7,
+        "admis": false,
+        "exces": 1,
+        "exces_pct": 14
+      }
+    },
+    {
+      "salle": {
+        "capacite": 7,
+        "tolerance": {
+          "relative_pct": 10
+        }
+      },
+      "effectif": 9,
+      "attendu": {
+        "limite": 7,
+        "admis": false,
+        "exces": 2,
+        "exces_pct": 28
+      }
+    },
+    {
+      "salle": {
+        "capacite": 7,
+        "tolerance": {
+          "relative_pct": 10
+        }
+      },
+      "effectif": 10,
+      "attendu": {
+        "limite": 7,
+        "admis": false,
+        "exces": 3,
+        "exces_pct": 42
+      }
+    },
+    {
+      "salle": {
+        "capacite": 7,
+        "tolerance": {
+          "relative_pct": 10
+        }
+      },
+      "effectif": 11,
+      "attendu": {
+        "limite": 7,
+        "admis": false,
+        "exces": 4,
+        "exces_pct": 57
+      }
+    },
+    {
+      "salle": {
+        "capacite": 7,
+        "tolerance": {
+          "relative_pct": 10
+        }
+      },
+      "effectif": 12,
+      "attendu": {
+        "limite": 7,
+        "admis": false,
+        "exces": 5,
+        "exces_pct": 71
+      }
+    },
+    {
+      "salle": {
+        "capacite": 7,
+        "tolerance": {
+          "relative_pct": 10
+        }
+      },
+      "effectif": 13,
+      "attendu": {
+        "limite": 7,
+        "admis": false,
+        "exces": 6,
+        "exces_pct": 85
+      }
+    },
+    {
+      "salle": {
+        "capacite": 7,
+        "tolerance": {
+          "relative_pct": 10
+        }
+      },
+      "effectif": 14,
+      "attendu": {
+        "limite": 7,
+        "admis": false,
+        "exces": 7,
+        "exces_pct": 100
+      }
+    },
+    {
+      "salle": {
+        "capacite": 9,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 0,
+      "attendu": {
+        "limite": 9,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 9,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 8,
+      "attendu": {
+        "limite": 9,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 9,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 9,
+      "attendu": {
+        "limite": 9,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 9,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 10,
+      "attendu": {
+        "limite": 9,
+        "admis": false,
+        "exces": 1,
+        "exces_pct": 11
+      }
+    },
+    {
+      "salle": {
+        "capacite": 9,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 11,
+      "attendu": {
+        "limite": 9,
+        "admis": false,
+        "exces": 2,
+        "exces_pct": 22
+      }
+    },
+    {
+      "salle": {
+        "capacite": 9,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 12,
+      "attendu": {
+        "limite": 9,
+        "admis": false,
+        "exces": 3,
+        "exces_pct": 33
+      }
+    },
+    {
+      "salle": {
+        "capacite": 9,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 13,
+      "attendu": {
+        "limite": 9,
+        "admis": false,
+        "exces": 4,
+        "exces_pct": 44
+      }
+    },
+    {
+      "salle": {
+        "capacite": 9,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 14,
+      "attendu": {
+        "limite": 9,
+        "admis": false,
+        "exces": 5,
+        "exces_pct": 55
+      }
+    },
+    {
+      "salle": {
+        "capacite": 9,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 15,
+      "attendu": {
+        "limite": 9,
+        "admis": false,
+        "exces": 6,
+        "exces_pct": 66
+      }
+    },
+    {
+      "salle": {
+        "capacite": 9,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 16,
+      "attendu": {
+        "limite": 9,
+        "admis": false,
+        "exces": 7,
+        "exces_pct": 77
+      }
+    },
+    {
+      "salle": {
+        "capacite": 10,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 0,
+      "attendu": {
+        "limite": 11,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 10,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 9,
+      "attendu": {
+        "limite": 11,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 10,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 10,
+      "attendu": {
+        "limite": 11,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 10,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 11,
+      "attendu": {
+        "limite": 11,
+        "admis": true,
+        "exces": 1,
+        "exces_pct": 10
+      }
+    },
+    {
+      "salle": {
+        "capacite": 10,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 12,
+      "attendu": {
+        "limite": 11,
+        "admis": false,
+        "exces": 2,
+        "exces_pct": 20
+      }
+    },
+    {
+      "salle": {
+        "capacite": 10,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 13,
+      "attendu": {
+        "limite": 11,
+        "admis": false,
+        "exces": 3,
+        "exces_pct": 30
+      }
+    },
+    {
+      "salle": {
+        "capacite": 10,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 14,
+      "attendu": {
+        "limite": 11,
+        "admis": false,
+        "exces": 4,
+        "exces_pct": 40
+      }
+    },
+    {
+      "salle": {
+        "capacite": 10,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 15,
+      "attendu": {
+        "limite": 11,
+        "admis": false,
+        "exces": 5,
+        "exces_pct": 50
+      }
+    },
+    {
+      "salle": {
+        "capacite": 10,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 16,
+      "attendu": {
+        "limite": 11,
+        "admis": false,
+        "exces": 6,
+        "exces_pct": 60
+      }
+    },
+    {
+      "salle": {
+        "capacite": 10,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 17,
+      "attendu": {
+        "limite": 11,
+        "admis": false,
+        "exces": 7,
+        "exces_pct": 70
+      }
+    },
+    {
+      "salle": {
+        "capacite": 11,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 0,
+      "attendu": {
+        "limite": 12,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 11,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 10,
+      "attendu": {
+        "limite": 12,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 11,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 11,
+      "attendu": {
+        "limite": 12,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 11,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 12,
+      "attendu": {
+        "limite": 12,
+        "admis": true,
+        "exces": 1,
+        "exces_pct": 9
+      }
+    },
+    {
+      "salle": {
+        "capacite": 11,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 13,
+      "attendu": {
+        "limite": 12,
+        "admis": false,
+        "exces": 2,
+        "exces_pct": 18
+      }
+    },
+    {
+      "salle": {
+        "capacite": 11,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 14,
+      "attendu": {
+        "limite": 12,
+        "admis": false,
+        "exces": 3,
+        "exces_pct": 27
+      }
+    },
+    {
+      "salle": {
+        "capacite": 11,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 15,
+      "attendu": {
+        "limite": 12,
+        "admis": false,
+        "exces": 4,
+        "exces_pct": 36
+      }
+    },
+    {
+      "salle": {
+        "capacite": 11,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 16,
+      "attendu": {
+        "limite": 12,
+        "admis": false,
+        "exces": 5,
+        "exces_pct": 45
+      }
+    },
+    {
+      "salle": {
+        "capacite": 11,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 17,
+      "attendu": {
+        "limite": 12,
+        "admis": false,
+        "exces": 6,
+        "exces_pct": 54
+      }
+    },
+    {
+      "salle": {
+        "capacite": 11,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 18,
+      "attendu": {
+        "limite": 12,
+        "admis": false,
+        "exces": 7,
+        "exces_pct": 63
+      }
+    },
+    {
+      "salle": {
+        "capacite": 15,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 0,
+      "attendu": {
+        "limite": 16,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 15,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 14,
+      "attendu": {
+        "limite": 16,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 15,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 15,
+      "attendu": {
+        "limite": 16,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 15,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 16,
+      "attendu": {
+        "limite": 16,
+        "admis": true,
+        "exces": 1,
+        "exces_pct": 6
+      }
+    },
+    {
+      "salle": {
+        "capacite": 15,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 17,
+      "attendu": {
+        "limite": 16,
+        "admis": false,
+        "exces": 2,
+        "exces_pct": 13
+      }
+    },
+    {
+      "salle": {
+        "capacite": 15,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 18,
+      "attendu": {
+        "limite": 16,
+        "admis": false,
+        "exces": 3,
+        "exces_pct": 20
+      }
+    },
+    {
+      "salle": {
+        "capacite": 15,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 19,
+      "attendu": {
+        "limite": 16,
+        "admis": false,
+        "exces": 4,
+        "exces_pct": 26
+      }
+    },
+    {
+      "salle": {
+        "capacite": 15,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 20,
+      "attendu": {
+        "limite": 16,
+        "admis": false,
+        "exces": 5,
+        "exces_pct": 33
+      }
+    },
+    {
+      "salle": {
+        "capacite": 15,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 21,
+      "attendu": {
+        "limite": 16,
+        "admis": false,
+        "exces": 6,
+        "exces_pct": 40
+      }
+    },
+    {
+      "salle": {
+        "capacite": 15,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 22,
+      "attendu": {
+        "limite": 16,
+        "admis": false,
+        "exces": 7,
+        "exces_pct": 46
+      }
+    },
+    {
+      "salle": {
+        "capacite": 20,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 0,
+      "attendu": {
+        "limite": 22,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 20,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 19,
+      "attendu": {
+        "limite": 22,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 20,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 20,
+      "attendu": {
+        "limite": 22,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 20,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 21,
+      "attendu": {
+        "limite": 22,
+        "admis": true,
+        "exces": 1,
+        "exces_pct": 5
+      }
+    },
+    {
+      "salle": {
+        "capacite": 20,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 22,
+      "attendu": {
+        "limite": 22,
+        "admis": true,
+        "exces": 2,
+        "exces_pct": 10
+      }
+    },
+    {
+      "salle": {
+        "capacite": 20,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 23,
+      "attendu": {
+        "limite": 22,
+        "admis": false,
+        "exces": 3,
+        "exces_pct": 15
+      }
+    },
+    {
+      "salle": {
+        "capacite": 20,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 24,
+      "attendu": {
+        "limite": 22,
+        "admis": false,
+        "exces": 4,
+        "exces_pct": 20
+      }
+    },
+    {
+      "salle": {
+        "capacite": 20,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 25,
+      "attendu": {
+        "limite": 22,
+        "admis": false,
+        "exces": 5,
+        "exces_pct": 25
+      }
+    },
+    {
+      "salle": {
+        "capacite": 20,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 26,
+      "attendu": {
+        "limite": 22,
+        "admis": false,
+        "exces": 6,
+        "exces_pct": 30
+      }
+    },
+    {
+      "salle": {
+        "capacite": 20,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 27,
+      "attendu": {
+        "limite": 22,
+        "admis": false,
+        "exces": 7,
+        "exces_pct": 35
+      }
+    },
+    {
+      "salle": {
+        "capacite": 29,
+        "tolerance": {
+          "relative_pct": 33,
+          "places": 5
+        }
+      },
+      "effectif": 0,
+      "attendu": {
+        "limite": 34,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 29,
+        "tolerance": {
+          "relative_pct": 33,
+          "places": 5
+        }
+      },
+      "effectif": 28,
+      "attendu": {
+        "limite": 34,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 29,
+        "tolerance": {
+          "relative_pct": 33,
+          "places": 5
+        }
+      },
+      "effectif": 29,
+      "attendu": {
+        "limite": 34,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 29,
+        "tolerance": {
+          "relative_pct": 33,
+          "places": 5
+        }
+      },
+      "effectif": 30,
+      "attendu": {
+        "limite": 34,
+        "admis": true,
+        "exces": 1,
+        "exces_pct": 3
+      }
+    },
+    {
+      "salle": {
+        "capacite": 29,
+        "tolerance": {
+          "relative_pct": 33,
+          "places": 5
+        }
+      },
+      "effectif": 33,
+      "attendu": {
+        "limite": 34,
+        "admis": true,
+        "exces": 4,
+        "exces_pct": 13
+      }
+    },
+    {
+      "salle": {
+        "capacite": 29,
+        "tolerance": {
+          "relative_pct": 33,
+          "places": 5
+        }
+      },
+      "effectif": 34,
+      "attendu": {
+        "limite": 34,
+        "admis": true,
+        "exces": 5,
+        "exces_pct": 17
+      }
+    },
+    {
+      "salle": {
+        "capacite": 29,
+        "tolerance": {
+          "relative_pct": 33,
+          "places": 5
+        }
+      },
+      "effectif": 35,
+      "attendu": {
+        "limite": 34,
+        "admis": false,
+        "exces": 6,
+        "exces_pct": 20
+      }
+    },
+    {
+      "salle": {
+        "capacite": 29,
+        "tolerance": {
+          "relative_pct": 33,
+          "places": 5
+        }
+      },
+      "effectif": 36,
+      "attendu": {
+        "limite": 34,
+        "admis": false,
+        "exces": 7,
+        "exces_pct": 24
+      }
+    },
+    {
+      "salle": {
+        "capacite": 29,
+        "tolerance": {
+          "relative_pct": 33,
+          "places": 5
+        }
+      },
+      "effectif": 37,
+      "attendu": {
+        "limite": 34,
+        "admis": false,
+        "exces": 8,
+        "exces_pct": 27
+      }
+    },
+    {
+      "salle": {
+        "capacite": 29,
+        "tolerance": {
+          "relative_pct": 33,
+          "places": 5
+        }
+      },
+      "effectif": 38,
+      "attendu": {
+        "limite": 34,
+        "admis": false,
+        "exces": 9,
+        "exces_pct": 31
+      }
+    },
+    {
+      "salle": {
+        "capacite": 30,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 0
+        }
+      },
+      "effectif": 0,
+      "attendu": {
+        "limite": 30,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 30,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 0
+        }
+      },
+      "effectif": 29,
+      "attendu": {
+        "limite": 30,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 30,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 0
+        }
+      },
+      "effectif": 30,
+      "attendu": {
+        "limite": 30,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 30,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 0
+        }
+      },
+      "effectif": 31,
+      "attendu": {
+        "limite": 30,
+        "admis": false,
+        "exces": 1,
+        "exces_pct": 3
+      }
+    },
+    {
+      "salle": {
+        "capacite": 30,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 0
+        }
+      },
+      "effectif": 32,
+      "attendu": {
+        "limite": 30,
+        "admis": false,
+        "exces": 2,
+        "exces_pct": 6
+      }
+    },
+    {
+      "salle": {
+        "capacite": 30,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 0
+        }
+      },
+      "effectif": 33,
+      "attendu": {
+        "limite": 30,
+        "admis": false,
+        "exces": 3,
+        "exces_pct": 10
+      }
+    },
+    {
+      "salle": {
+        "capacite": 30,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 0
+        }
+      },
+      "effectif": 34,
+      "attendu": {
+        "limite": 30,
+        "admis": false,
+        "exces": 4,
+        "exces_pct": 13
+      }
+    },
+    {
+      "salle": {
+        "capacite": 30,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 0
+        }
+      },
+      "effectif": 35,
+      "attendu": {
+        "limite": 30,
+        "admis": false,
+        "exces": 5,
+        "exces_pct": 16
+      }
+    },
+    {
+      "salle": {
+        "capacite": 30,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 0
+        }
+      },
+      "effectif": 36,
+      "attendu": {
+        "limite": 30,
+        "admis": false,
+        "exces": 6,
+        "exces_pct": 20
+      }
+    },
+    {
+      "salle": {
+        "capacite": 30,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 0
+        }
+      },
+      "effectif": 37,
+      "attendu": {
+        "limite": 30,
+        "admis": false,
+        "exces": 7,
+        "exces_pct": 23
+      }
+    },
+    {
+      "salle": {
+        "capacite": 37,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 39
+      },
+      "effectif": 0,
+      "attendu": {
+        "limite": 39,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 37,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 39
+      },
+      "effectif": 36,
+      "attendu": {
+        "limite": 39,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 37,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 39
+      },
+      "effectif": 37,
+      "attendu": {
+        "limite": 39,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 37,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 39
+      },
+      "effectif": 38,
+      "attendu": {
+        "limite": 39,
+        "admis": true,
+        "exces": 1,
+        "exces_pct": 2
+      }
+    },
+    {
+      "salle": {
+        "capacite": 37,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 39
+      },
+      "effectif": 39,
+      "attendu": {
+        "limite": 39,
+        "admis": true,
+        "exces": 2,
+        "exces_pct": 5
+      }
+    },
+    {
+      "salle": {
+        "capacite": 37,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 39
+      },
+      "effectif": 40,
+      "attendu": {
+        "limite": 39,
+        "admis": false,
+        "exces": 3,
+        "exces_pct": 8
+      }
+    },
+    {
+      "salle": {
+        "capacite": 37,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 39
+      },
+      "effectif": 41,
+      "attendu": {
+        "limite": 39,
+        "admis": false,
+        "exces": 4,
+        "exces_pct": 10
+      }
+    },
+    {
+      "salle": {
+        "capacite": 37,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 39
+      },
+      "effectif": 42,
+      "attendu": {
+        "limite": 39,
+        "admis": false,
+        "exces": 5,
+        "exces_pct": 13
+      }
+    },
+    {
+      "salle": {
+        "capacite": 37,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 39
+      },
+      "effectif": 43,
+      "attendu": {
+        "limite": 39,
+        "admis": false,
+        "exces": 6,
+        "exces_pct": 16
+      }
+    },
+    {
+      "salle": {
+        "capacite": 37,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 39
+      },
+      "effectif": 44,
+      "attendu": {
+        "limite": 39,
+        "admis": false,
+        "exces": 7,
+        "exces_pct": 18
+      }
+    },
+    {
+      "salle": {
+        "capacite": 49,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 49
+      },
+      "effectif": 0,
+      "attendu": {
+        "limite": 49,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 49,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 49
+      },
+      "effectif": 48,
+      "attendu": {
+        "limite": 49,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 49,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 49
+      },
+      "effectif": 49,
+      "attendu": {
+        "limite": 49,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 49,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 49
+      },
+      "effectif": 50,
+      "attendu": {
+        "limite": 49,
+        "admis": false,
+        "exces": 1,
+        "exces_pct": 2
+      }
+    },
+    {
+      "salle": {
+        "capacite": 49,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 49
+      },
+      "effectif": 51,
+      "attendu": {
+        "limite": 49,
+        "admis": false,
+        "exces": 2,
+        "exces_pct": 4
+      }
+    },
+    {
+      "salle": {
+        "capacite": 49,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 49
+      },
+      "effectif": 52,
+      "attendu": {
+        "limite": 49,
+        "admis": false,
+        "exces": 3,
+        "exces_pct": 6
+      }
+    },
+    {
+      "salle": {
+        "capacite": 49,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 49
+      },
+      "effectif": 53,
+      "attendu": {
+        "limite": 49,
+        "admis": false,
+        "exces": 4,
+        "exces_pct": 8
+      }
+    },
+    {
+      "salle": {
+        "capacite": 49,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 49
+      },
+      "effectif": 54,
+      "attendu": {
+        "limite": 49,
+        "admis": false,
+        "exces": 5,
+        "exces_pct": 10
+      }
+    },
+    {
+      "salle": {
+        "capacite": 49,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 49
+      },
+      "effectif": 55,
+      "attendu": {
+        "limite": 49,
+        "admis": false,
+        "exces": 6,
+        "exces_pct": 12
+      }
+    },
+    {
+      "salle": {
+        "capacite": 49,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 49
+      },
+      "effectif": 56,
+      "attendu": {
+        "limite": 49,
+        "admis": false,
+        "exces": 7,
+        "exces_pct": 14
+      }
+    },
+    {
+      "salle": {
+        "capacite": 50,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 52
+      },
+      "effectif": 0,
+      "attendu": {
+        "limite": 52,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 50,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 52
+      },
+      "effectif": 49,
+      "attendu": {
+        "limite": 52,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 50,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 52
+      },
+      "effectif": 50,
+      "attendu": {
+        "limite": 52,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 50,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 52
+      },
+      "effectif": 51,
+      "attendu": {
+        "limite": 52,
+        "admis": true,
+        "exces": 1,
+        "exces_pct": 2
+      }
+    },
+    {
+      "salle": {
+        "capacite": 50,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 52
+      },
+      "effectif": 52,
+      "attendu": {
+        "limite": 52,
+        "admis": true,
+        "exces": 2,
+        "exces_pct": 4
+      }
+    },
+    {
+      "salle": {
+        "capacite": 50,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 52
+      },
+      "effectif": 53,
+      "attendu": {
+        "limite": 52,
+        "admis": false,
+        "exces": 3,
+        "exces_pct": 6
+      }
+    },
+    {
+      "salle": {
+        "capacite": 50,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 52
+      },
+      "effectif": 54,
+      "attendu": {
+        "limite": 52,
+        "admis": false,
+        "exces": 4,
+        "exces_pct": 8
+      }
+    },
+    {
+      "salle": {
+        "capacite": 50,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 52
+      },
+      "effectif": 55,
+      "attendu": {
+        "limite": 52,
+        "admis": false,
+        "exces": 5,
+        "exces_pct": 10
+      }
+    },
+    {
+      "salle": {
+        "capacite": 50,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 52
+      },
+      "effectif": 56,
+      "attendu": {
+        "limite": 52,
+        "admis": false,
+        "exces": 6,
+        "exces_pct": 12
+      }
+    },
+    {
+      "salle": {
+        "capacite": 50,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 52
+      },
+      "effectif": 57,
+      "attendu": {
+        "limite": 52,
+        "admis": false,
+        "exces": 7,
+        "exces_pct": 14
+      }
+    },
+    {
+      "salle": {
+        "capacite": 51,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 48
+      },
+      "effectif": 0,
+      "attendu": {
+        "limite": 48,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 51,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 48
+      },
+      "effectif": 47,
+      "attendu": {
+        "limite": 48,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 51,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 48
+      },
+      "effectif": 48,
+      "attendu": {
+        "limite": 48,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 51,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 48
+      },
+      "effectif": 49,
+      "attendu": {
+        "limite": 48,
+        "admis": false,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 51,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 48
+      },
+      "effectif": 50,
+      "attendu": {
+        "limite": 48,
+        "admis": false,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 51,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 48
+      },
+      "effectif": 51,
+      "attendu": {
+        "limite": 48,
+        "admis": false,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 51,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 48
+      },
+      "effectif": 52,
+      "attendu": {
+        "limite": 48,
+        "admis": false,
+        "exces": 1,
+        "exces_pct": 1
+      }
+    },
+    {
+      "salle": {
+        "capacite": 51,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 48
+      },
+      "effectif": 53,
+      "attendu": {
+        "limite": 48,
+        "admis": false,
+        "exces": 2,
+        "exces_pct": 3
+      }
+    },
+    {
+      "salle": {
+        "capacite": 51,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 48
+      },
+      "effectif": 54,
+      "attendu": {
+        "limite": 48,
+        "admis": false,
+        "exces": 3,
+        "exces_pct": 5
+      }
+    },
+    {
+      "salle": {
+        "capacite": 51,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        },
+        "hard_cap": 48
+      },
+      "effectif": 55,
+      "attendu": {
+        "limite": 48,
+        "admis": false,
+        "exces": 4,
+        "exces_pct": 7
+      }
+    },
+    {
+      "salle": {
+        "capacite": 85,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 0,
+      "attendu": {
+        "limite": 90,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 85,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 84,
+      "attendu": {
+        "limite": 90,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 85,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 85,
+      "attendu": {
+        "limite": 90,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 85,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 86,
+      "attendu": {
+        "limite": 90,
+        "admis": true,
+        "exces": 1,
+        "exces_pct": 1
+      }
+    },
+    {
+      "salle": {
+        "capacite": 85,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 89,
+      "attendu": {
+        "limite": 90,
+        "admis": true,
+        "exces": 4,
+        "exces_pct": 4
+      }
+    },
+    {
+      "salle": {
+        "capacite": 85,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 90,
+      "attendu": {
+        "limite": 90,
+        "admis": true,
+        "exces": 5,
+        "exces_pct": 5
+      }
+    },
+    {
+      "salle": {
+        "capacite": 85,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 91,
+      "attendu": {
+        "limite": 90,
+        "admis": false,
+        "exces": 6,
+        "exces_pct": 7
+      }
+    },
+    {
+      "salle": {
+        "capacite": 85,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 92,
+      "attendu": {
+        "limite": 90,
+        "admis": false,
+        "exces": 7,
+        "exces_pct": 8
+      }
+    },
+    {
+      "salle": {
+        "capacite": 85,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 93,
+      "attendu": {
+        "limite": 90,
+        "admis": false,
+        "exces": 8,
+        "exces_pct": 9
+      }
+    },
+    {
+      "salle": {
+        "capacite": 85,
+        "tolerance": {
+          "relative_pct": 10,
+          "places": 5
+        }
+      },
+      "effectif": 94,
+      "attendu": {
+        "limite": 90,
+        "admis": false,
+        "exces": 9,
+        "exces_pct": 10
+      }
+    },
+    {
+      "salle": {
+        "capacite": 100,
+        "tolerance": {
+          "relative_pct": 10
+        }
+      },
+      "effectif": 0,
+      "attendu": {
+        "limite": 110,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 100,
+        "tolerance": {
+          "relative_pct": 10
+        }
+      },
+      "effectif": 99,
+      "attendu": {
+        "limite": 110,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 100,
+        "tolerance": {
+          "relative_pct": 10
+        }
+      },
+      "effectif": 100,
+      "attendu": {
+        "limite": 110,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 100,
+        "tolerance": {
+          "relative_pct": 10
+        }
+      },
+      "effectif": 101,
+      "attendu": {
+        "limite": 110,
+        "admis": true,
+        "exces": 1,
+        "exces_pct": 1
+      }
+    },
+    {
+      "salle": {
+        "capacite": 100,
+        "tolerance": {
+          "relative_pct": 10
+        }
+      },
+      "effectif": 109,
+      "attendu": {
+        "limite": 110,
+        "admis": true,
+        "exces": 9,
+        "exces_pct": 9
+      }
+    },
+    {
+      "salle": {
+        "capacite": 100,
+        "tolerance": {
+          "relative_pct": 10
+        }
+      },
+      "effectif": 110,
+      "attendu": {
+        "limite": 110,
+        "admis": true,
+        "exces": 10,
+        "exces_pct": 10
+      }
+    },
+    {
+      "salle": {
+        "capacite": 100,
+        "tolerance": {
+          "relative_pct": 10
+        }
+      },
+      "effectif": 111,
+      "attendu": {
+        "limite": 110,
+        "admis": false,
+        "exces": 11,
+        "exces_pct": 11
+      }
+    },
+    {
+      "salle": {
+        "capacite": 100,
+        "tolerance": {
+          "relative_pct": 10
+        }
+      },
+      "effectif": 112,
+      "attendu": {
+        "limite": 110,
+        "admis": false,
+        "exces": 12,
+        "exces_pct": 12
+      }
+    },
+    {
+      "salle": {
+        "capacite": 100,
+        "tolerance": {
+          "relative_pct": 10
+        }
+      },
+      "effectif": 113,
+      "attendu": {
+        "limite": 110,
+        "admis": false,
+        "exces": 13,
+        "exces_pct": 13
+      }
+    },
+    {
+      "salle": {
+        "capacite": 100,
+        "tolerance": {
+          "relative_pct": 10
+        }
+      },
+      "effectif": 114,
+      "attendu": {
+        "limite": 110,
+        "admis": false,
+        "exces": 14,
+        "exces_pct": 14
+      }
+    },
+    {
+      "salle": {
+        "capacite": 102,
+        "tolerance": {
+          "places": 5
+        }
+      },
+      "effectif": 0,
+      "attendu": {
+        "limite": 107,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 102,
+        "tolerance": {
+          "places": 5
+        }
+      },
+      "effectif": 101,
+      "attendu": {
+        "limite": 107,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 102,
+        "tolerance": {
+          "places": 5
+        }
+      },
+      "effectif": 102,
+      "attendu": {
+        "limite": 107,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 102,
+        "tolerance": {
+          "places": 5
+        }
+      },
+      "effectif": 103,
+      "attendu": {
+        "limite": 107,
+        "admis": true,
+        "exces": 1,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 102,
+        "tolerance": {
+          "places": 5
+        }
+      },
+      "effectif": 106,
+      "attendu": {
+        "limite": 107,
+        "admis": true,
+        "exces": 4,
+        "exces_pct": 3
+      }
+    },
+    {
+      "salle": {
+        "capacite": 102,
+        "tolerance": {
+          "places": 5
+        }
+      },
+      "effectif": 107,
+      "attendu": {
+        "limite": 107,
+        "admis": true,
+        "exces": 5,
+        "exces_pct": 4
+      }
+    },
+    {
+      "salle": {
+        "capacite": 102,
+        "tolerance": {
+          "places": 5
+        }
+      },
+      "effectif": 108,
+      "attendu": {
+        "limite": 107,
+        "admis": false,
+        "exces": 6,
+        "exces_pct": 5
+      }
+    },
+    {
+      "salle": {
+        "capacite": 102,
+        "tolerance": {
+          "places": 5
+        }
+      },
+      "effectif": 109,
+      "attendu": {
+        "limite": 107,
+        "admis": false,
+        "exces": 7,
+        "exces_pct": 6
+      }
+    },
+    {
+      "salle": {
+        "capacite": 102,
+        "tolerance": {
+          "places": 5
+        }
+      },
+      "effectif": 110,
+      "attendu": {
+        "limite": 107,
+        "admis": false,
+        "exces": 8,
+        "exces_pct": 7
+      }
+    },
+    {
+      "salle": {
+        "capacite": 102,
+        "tolerance": {
+          "places": 5
+        }
+      },
+      "effectif": 111,
+      "attendu": {
+        "limite": 107,
+        "admis": false,
+        "exces": 9,
+        "exces_pct": 8
+      }
+    },
+    {
+      "salle": {
+        "capacite": 150,
+        "tolerance": {
+          "relative_pct": 100
+        },
+        "hard_cap": 151
+      },
+      "effectif": 0,
+      "attendu": {
+        "limite": 151,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 150,
+        "tolerance": {
+          "relative_pct": 100
+        },
+        "hard_cap": 151
+      },
+      "effectif": 149,
+      "attendu": {
+        "limite": 151,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 150,
+        "tolerance": {
+          "relative_pct": 100
+        },
+        "hard_cap": 151
+      },
+      "effectif": 150,
+      "attendu": {
+        "limite": 151,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 150,
+        "tolerance": {
+          "relative_pct": 100
+        },
+        "hard_cap": 151
+      },
+      "effectif": 151,
+      "attendu": {
+        "limite": 151,
+        "admis": true,
+        "exces": 1,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 150,
+        "tolerance": {
+          "relative_pct": 100
+        },
+        "hard_cap": 151
+      },
+      "effectif": 152,
+      "attendu": {
+        "limite": 151,
+        "admis": false,
+        "exces": 2,
+        "exces_pct": 1
+      }
+    },
+    {
+      "salle": {
+        "capacite": 150,
+        "tolerance": {
+          "relative_pct": 100
+        },
+        "hard_cap": 151
+      },
+      "effectif": 153,
+      "attendu": {
+        "limite": 151,
+        "admis": false,
+        "exces": 3,
+        "exces_pct": 2
+      }
+    },
+    {
+      "salle": {
+        "capacite": 150,
+        "tolerance": {
+          "relative_pct": 100
+        },
+        "hard_cap": 151
+      },
+      "effectif": 154,
+      "attendu": {
+        "limite": 151,
+        "admis": false,
+        "exces": 4,
+        "exces_pct": 2
+      }
+    },
+    {
+      "salle": {
+        "capacite": 150,
+        "tolerance": {
+          "relative_pct": 100
+        },
+        "hard_cap": 151
+      },
+      "effectif": 155,
+      "attendu": {
+        "limite": 151,
+        "admis": false,
+        "exces": 5,
+        "exces_pct": 3
+      }
+    },
+    {
+      "salle": {
+        "capacite": 150,
+        "tolerance": {
+          "relative_pct": 100
+        },
+        "hard_cap": 151
+      },
+      "effectif": 156,
+      "attendu": {
+        "limite": 151,
+        "admis": false,
+        "exces": 6,
+        "exces_pct": 4
+      }
+    },
+    {
+      "salle": {
+        "capacite": 150,
+        "tolerance": {
+          "relative_pct": 100
+        },
+        "hard_cap": 151
+      },
+      "effectif": 157,
+      "attendu": {
+        "limite": 151,
+        "admis": false,
+        "exces": 7,
+        "exces_pct": 4
+      }
+    },
+    {
+      "salle": {
+        "capacite": 201,
+        "tolerance": {
+          "relative_pct": 0,
+          "places": 5
+        }
+      },
+      "effectif": 0,
+      "attendu": {
+        "limite": 201,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 201,
+        "tolerance": {
+          "relative_pct": 0,
+          "places": 5
+        }
+      },
+      "effectif": 200,
+      "attendu": {
+        "limite": 201,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 201,
+        "tolerance": {
+          "relative_pct": 0,
+          "places": 5
+        }
+      },
+      "effectif": 201,
+      "attendu": {
+        "limite": 201,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 201,
+        "tolerance": {
+          "relative_pct": 0,
+          "places": 5
+        }
+      },
+      "effectif": 202,
+      "attendu": {
+        "limite": 201,
+        "admis": false,
+        "exces": 1,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 201,
+        "tolerance": {
+          "relative_pct": 0,
+          "places": 5
+        }
+      },
+      "effectif": 203,
+      "attendu": {
+        "limite": 201,
+        "admis": false,
+        "exces": 2,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 201,
+        "tolerance": {
+          "relative_pct": 0,
+          "places": 5
+        }
+      },
+      "effectif": 204,
+      "attendu": {
+        "limite": 201,
+        "admis": false,
+        "exces": 3,
+        "exces_pct": 1
+      }
+    },
+    {
+      "salle": {
+        "capacite": 201,
+        "tolerance": {
+          "relative_pct": 0,
+          "places": 5
+        }
+      },
+      "effectif": 205,
+      "attendu": {
+        "limite": 201,
+        "admis": false,
+        "exces": 4,
+        "exces_pct": 1
+      }
+    },
+    {
+      "salle": {
+        "capacite": 201,
+        "tolerance": {
+          "relative_pct": 0,
+          "places": 5
+        }
+      },
+      "effectif": 206,
+      "attendu": {
+        "limite": 201,
+        "admis": false,
+        "exces": 5,
+        "exces_pct": 2
+      }
+    },
+    {
+      "salle": {
+        "capacite": 201,
+        "tolerance": {
+          "relative_pct": 0,
+          "places": 5
+        }
+      },
+      "effectif": 207,
+      "attendu": {
+        "limite": 201,
+        "admis": false,
+        "exces": 6,
+        "exces_pct": 2
+      }
+    },
+    {
+      "salle": {
+        "capacite": 201,
+        "tolerance": {
+          "relative_pct": 0,
+          "places": 5
+        }
+      },
+      "effectif": 208,
+      "attendu": {
+        "limite": 201,
+        "admis": false,
+        "exces": 7,
+        "exces_pct": 3
+      }
+    },
+    {
+      "salle": {
+        "capacite": 280,
+        "hard_cap": 0
+      },
+      "effectif": 0,
+      "attendu": {
+        "limite": 0,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 280,
+        "hard_cap": 0
+      },
+      "effectif": 1,
+      "attendu": {
+        "limite": 0,
+        "admis": false,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 280,
+        "hard_cap": 0
+      },
+      "effectif": 279,
+      "attendu": {
+        "limite": 0,
+        "admis": false,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 280,
+        "hard_cap": 0
+      },
+      "effectif": 280,
+      "attendu": {
+        "limite": 0,
+        "admis": false,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 280,
+        "hard_cap": 0
+      },
+      "effectif": 281,
+      "attendu": {
+        "limite": 0,
+        "admis": false,
+        "exces": 1,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 280,
+        "hard_cap": 0
+      },
+      "effectif": 282,
+      "attendu": {
+        "limite": 0,
+        "admis": false,
+        "exces": 2,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 280,
+        "hard_cap": 0
+      },
+      "effectif": 283,
+      "attendu": {
+        "limite": 0,
+        "admis": false,
+        "exces": 3,
+        "exces_pct": 1
+      }
+    },
+    {
+      "salle": {
+        "capacite": 280,
+        "hard_cap": 0
+      },
+      "effectif": 284,
+      "attendu": {
+        "limite": 0,
+        "admis": false,
+        "exces": 4,
+        "exces_pct": 1
+      }
+    },
+    {
+      "salle": {
+        "capacite": 280,
+        "hard_cap": 0
+      },
+      "effectif": 285,
+      "attendu": {
+        "limite": 0,
+        "admis": false,
+        "exces": 5,
+        "exces_pct": 1
+      }
+    },
+    {
+      "salle": {
+        "capacite": 280,
+        "hard_cap": 0
+      },
+      "effectif": 286,
+      "attendu": {
+        "limite": 0,
+        "admis": false,
+        "exces": 6,
+        "exces_pct": 2
+      }
+    },
+    {
+      "salle": {
+        "capacite": 351,
+        "tolerance": {
+          "relative_pct": 10
+        },
+        "hard_cap": 379
+      },
+      "effectif": 0,
+      "attendu": {
+        "limite": 379,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 351,
+        "tolerance": {
+          "relative_pct": 10
+        },
+        "hard_cap": 379
+      },
+      "effectif": 350,
+      "attendu": {
+        "limite": 379,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 351,
+        "tolerance": {
+          "relative_pct": 10
+        },
+        "hard_cap": 379
+      },
+      "effectif": 351,
+      "attendu": {
+        "limite": 379,
+        "admis": true,
+        "exces": 0,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 351,
+        "tolerance": {
+          "relative_pct": 10
+        },
+        "hard_cap": 379
+      },
+      "effectif": 352,
+      "attendu": {
+        "limite": 379,
+        "admis": true,
+        "exces": 1,
+        "exces_pct": 0
+      }
+    },
+    {
+      "salle": {
+        "capacite": 351,
+        "tolerance": {
+          "relative_pct": 10
+        },
+        "hard_cap": 379
+      },
+      "effectif": 378,
+      "attendu": {
+        "limite": 379,
+        "admis": true,
+        "exces": 27,
+        "exces_pct": 7
+      }
+    },
+    {
+      "salle": {
+        "capacite": 351,
+        "tolerance": {
+          "relative_pct": 10
+        },
+        "hard_cap": 379
+      },
+      "effectif": 379,
+      "attendu": {
+        "limite": 379,
+        "admis": true,
+        "exces": 28,
+        "exces_pct": 7
+      }
+    },
+    {
+      "salle": {
+        "capacite": 351,
+        "tolerance": {
+          "relative_pct": 10
+        },
+        "hard_cap": 379
+      },
+      "effectif": 380,
+      "attendu": {
+        "limite": 379,
+        "admis": false,
+        "exces": 29,
+        "exces_pct": 8
+      }
+    },
+    {
+      "salle": {
+        "capacite": 351,
+        "tolerance": {
+          "relative_pct": 10
+        },
+        "hard_cap": 379
+      },
+      "effectif": 381,
+      "attendu": {
+        "limite": 379,
+        "admis": false,
+        "exces": 30,
+        "exces_pct": 8
+      }
+    },
+    {
+      "salle": {
+        "capacite": 351,
+        "tolerance": {
+          "relative_pct": 10
+        },
+        "hard_cap": 379
+      },
+      "effectif": 382,
+      "attendu": {
+        "limite": 379,
+        "admis": false,
+        "exces": 31,
+        "exces_pct": 8
+      }
+    },
+    {
+      "salle": {
+        "capacite": 351,
+        "tolerance": {
+          "relative_pct": 10
+        },
+        "hard_cap": 379
+      },
+      "effectif": 383,
+      "attendu": {
+        "limite": 379,
+        "admis": false,
+        "exces": 32,
+        "exces_pct": 9
+      }
+    }
+  ]
+}

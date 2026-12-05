@@ -90,7 +90,7 @@ export const THEMES = {
 
 export const MODES = ['automatique', 'clair', 'sombre'];
 const PREFERENCE_DEFAUT = { mode: 'automatique' };
-const CLE_THEME = 'hestim.theme';
+const CLE_THEME = 'iplanner.theme';
 
 /** Thème pour une préférence et l'apparence du téléphone ; apparence inconnue : le sombre (réponse 4) */
 export const themePour = ({ mode }, schemaSysteme) => {

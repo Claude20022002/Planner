@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { authAPI } from '../services/api';
+import i18n from '../i18n';
+import { stockageAppelsUtilise } from '../services/appelHorsLigneStockage';
 
 const AuthContext = createContext(null);
 
@@ -15,6 +17,39 @@ export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const compteAppel = isAuthenticated && user?.role === 'enseignant' ? String(user.id_user) : null;
+
+    useEffect(() => {
+        if (stockageAppelsUtilise()) import('../services/appelHorsLigne').then(({ appelsDuCompte }) => appelsDuCompte(null)).catch(() => {});
+    }, []);
+
+    useEffect(() => {
+        if (!compteAppel) return undefined;
+        let actif = true;
+        let suivi;
+        const demarrer = () => {
+            if (!stockageAppelsUtilise() || suivi) return;
+            suivi = import('../services/appelHorsLigne').then((appels) => actif && appels.suivreAppels(compteAppel));
+        };
+        const deconnexionDistante = () => {
+            window.dispatchEvent(new CustomEvent('auth:logout'));
+            setUser(null);
+            setIsAuthenticated(false);
+        };
+        demarrer();
+        window.addEventListener('planner:appels-hors-ligne', demarrer);
+        window.addEventListener('storage', demarrer);
+        window.addEventListener('auth:deconnexion-distante', deconnexionDistante);
+        window.addEventListener('auth:session-appel-expiree', deconnexionDistante);
+        return () => {
+            actif = false;
+            suivi?.then((arreter) => arreter && arreter());
+            window.removeEventListener('planner:appels-hors-ligne', demarrer);
+            window.removeEventListener('storage', demarrer);
+            window.removeEventListener('auth:deconnexion-distante', deconnexionDistante);
+            window.removeEventListener('auth:session-appel-expiree', deconnexionDistante);
+        };
+    }, [compteAppel]);
 
     // Vérifier si l'utilisateur est connecté au chargement
     useEffect(() => {
@@ -80,6 +115,16 @@ export const AuthProvider = ({ children }) => {
 
     const logout = async () => {
         try {
+            if (compteAppel && stockageAppelsUtilise()) {
+                const { quitterAppels } = await import('../services/appelHorsLigne');
+                const quitter = await quitterAppels(compteAppel, () => window.confirm(i18n.t('appelHorsLigne.deconnexion')));
+                if (!quitter) return false;
+            }
+        } catch {
+            window.alert(i18n.t('appelHorsLigne.purgeImpossible'));
+            return false;
+        }
+        try {
             await authAPI.logout();
         } catch (error) {
             console.error('Erreur lors de la déconnexion:', error);
@@ -89,6 +134,7 @@ export const AuthProvider = ({ children }) => {
             setUser(null);
             setIsAuthenticated(false);
         }
+        return true;
     };
 
     const value = {

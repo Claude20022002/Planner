@@ -12,7 +12,10 @@ import { useToast } from '../../contexts/ToastContext';
 
 // Modèle de l'EDT du mois (EDT-04) : « planner » neutre ou « hestim » au format de l'école d'origine
 const CHAMPS = ['nom', 'nom_court', 'couleur_principale', 'couleur_accent', 'expediteur_nom', 'adresse_reponse', 'modele_edt'];
-const saisieDe = (config) => Object.fromEntries(CHAMPS.map((champ) => [champ, config[champ] ?? '']));
+const saisieDe = (config) => ({
+  ...Object.fromEntries(CHAMPS.map((champ) => [champ, config[champ] ?? ''])),
+  pays_feries: config.pays_feries ?? '',
+});
 const produitDe = (nomCourt) => (nomCourt === 'Planner' || !nomCourt ? 'Planner' : `${nomCourt} Planner`);
 
 // Les couleurs, le nom et le logo sont posés au démarrage du site (main.jsx) : on recharge la page
@@ -75,6 +78,7 @@ export default function IdentiteEcole() {
     if (!lisibles || saisie.nom.trim().length < 2 || saisie.nom_court.trim().length < 2) return toast.error(t('etablissement.corriger'));
     // Seuls les champs changés partent au serveur
     const changes = Object.fromEntries(CHAMPS.filter((champ) => saisie[champ] !== (config[champ] ?? '')).map((champ) => [champ, saisie[champ] || null]));
+    if (saisie.pays_feries !== (config.pays_feries ?? '')) changes.pays_feries = saisie.pays_feries || null;
     if (!Object.keys(changes).length) return undefined;
     return agir(() => etablissementAPI.modifier(changes));
   };
@@ -109,6 +113,20 @@ export default function IdentiteEcole() {
             inputProps={{ maxLength: 30 }}
             sx={{ maxWidth: 360 }}
           />
+          <TextField
+            select
+            label={t('etablissement.champs.paysFeries')}
+            value={saisie.pays_feries}
+            onChange={texte('pays_feries')}
+            helperText={t('etablissement.champs.paysFeriesAide')}
+            SelectProps={{ displayEmpty: true }}
+            InputLabelProps={{ shrink: true }}
+            sx={{ maxWidth: 360 }}
+          >
+            <MenuItem value="">{t('etablissement.champs.paysAucun')}</MenuItem>
+            <MenuItem value="FR">{t('etablissement.champs.paysFR')}</MenuItem>
+            <MenuItem value="MA">{t('etablissement.champs.paysMA')}</MenuItem>
+          </TextField>
         </Rubrique>
 
         <Rubrique titre={t('etablissement.sections.couleurs')}>

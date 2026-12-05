@@ -1,4 +1,4 @@
-# Guide de déploiement — HESTIM Planner
+# Guide de déploiement — Planner
 
 Deux parties. La première décrit le **serveur de production** (le VPS de `planner.finadmintech.fr`) : mise à jour, changement de dépendances, retour arrière. La seconde, à partir de « Comparatif des plateformes », décrit l'hébergement gratuit d'origine (Railway et Vercel). Le nouveau serveur Debian, partagé avec n8n, est la section qui suit.
 
@@ -135,9 +135,38 @@ Une base sans comptes, une fois migrée, n'a de lignes que dans `SequelizeMeta` 
 
 Les campus et l'identité de l'école d'origine ne sont donnés qu'à une base qui a déjà des comptes au moment où les migrations 0003 et 0055 s'appliquent. Une base déjà migrée ne change pas. Le jeu de démonstration (`npm run seed`) apporte lui-même ses deux campus et son identité (`backend/demo/ecolePilote.js`).
 
+### Premier administrateur d'une école neuve (EXP-06)
+
+Conception : `docs/conception/plateforme/pla-premier-admin.md`. Une base neuve n'a aucun compte. La commande `premier-admin` crée le premier administrateur, sans mot de passe connu de personne. Elle affiche un **lien à usage unique, valable 24 heures**, avec lequel la personne choisit son mot de passe. À sa première connexion, la personne configure la double authentification.
+
+1. **Quand** : une fois, sur une base neuve et migrée (le serveur a démarré une fois). La commande refuse dès qu'un administrateur existe, même désactivé : les autres comptes se créent depuis la page Utilisateurs.
+2. **Avant** :
+   - `FRONTEND_URL` est l'adresse publique du site : c'est la base du lien ;
+   - `MFA_ADMINS_OBLIGATOIRE` n'est pas à `false`. En production, la commande refuse sinon ;
+   - pour envoyer aussi le lien par courriel (`--envoyer`), le SMTP est réglé. Sans SMTP, rien ne part et la commande le dit ;
+   - **avant la première école**, vérifier si le proxy de n8n (Traefik) tient un journal d'accès. Si oui, ce journal contient l'adresse complète du lien ; le masquer ou l'éteindre. Le journal du site Planner (Nginx) masque déjà `token=`.
+3. **La commande**, depuis `/opt/hestim` (l'adresse est obligatoire, l'identifiant facultatif : l'adresse en tient lieu) :
+   ```bash
+   docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml \
+     exec -T backend npm run --silent premier-admin -- --email prenom.nom@exemple.org --prenom Prénom --nom Nom
+   ```
+   La sortie donne le lien et son échéance, à l'heure de l'école. Le lien ne s'écrit que dans ce terminal : ni dans le journal du conteneur, ni dans le journal de sécurité. Codes de sortie : 0 fait, 1 refus (la raison est affichée), 2 un administrateur existe déjà.
+4. **Remettre le lien** à la personne seule, par un canal sûr, jamais dans un ticket ni une discussion de groupe. Lui dire qu'il lui faut une application d'authentification, sur téléphone ou sur ordinateur. Sur un téléphone seul, elle ne peut pas scanner son propre écran : elle saisit la clé affichée sous le QR code. Ses dix codes de secours se recopient ou s'impriment.
+5. **Contrôle** : la personne arrive sur le tableau de l'administration. Le journal de sécurité montre, dans l'ordre, `compte_cree` (origine `commande`), `mot_de_passe_reinitialise`, `connexion_reussie` et `mfa_activee`.
+6. **Écarts** (même commande, après `premier-admin --`) :
+   - **lien expiré**, mot de passe pas encore choisi : `--nouveau-lien prenom.nom@exemple.org`. L'ancien lien ne vaut plus. Si l'adresse reçoit les courriels, « mot de passe oublié » marche aussi ;
+   - **« lien déjà utilisé »** alors que la personne ne l'a pas ouvert : quelqu'un d'autre l'a pris. Lire le journal de sécurité (adresse IP de `mot_de_passe_reinitialise`), puis `--reprendre prenom.nom@exemple.org`. Cette commande ferme les sessions, retire la double authentification, rend le mot de passe inutilisable et donne un nouveau lien. Elle ne vaut que si ce compte est le seul administrateur, créé par la commande depuis moins de 7 jours. Au-delà, un autre administrateur le réinitialise depuis la page Utilisateurs, ou on utilise `deploy/vps/reinitialiser-mfa.mjs` ;
+   - `--json` donne `{ id_user, identifiant, lien, expire_le, envoyee }` (pour la recette automatique).
+7. **À ne pas faire** sur la base d'une vraie école :
+   - lancer `npm run seed`, ou démarrer avec `SEED_ON_EMPTY=true` ;
+   - écrire un compte à la main en SQL ;
+   - copier le lien dans un journal.
+
+   En développement, une base où la commande a créé un administrateur n'est plus vide : `SEED_ON_EMPTY` ne s'y lance plus.
+
 ### Allumer ou éteindre ClassQuiz pour l'école (lot ME-0c)
 
-ClassQuiz est une fonctionnalité de l'établissement (`ConfigurationEtablissement.classquiz_actif`, migration 0057). Une installation neuve part éteinte ; la base de HESTIM, qui avait déjà des comptes, est restée allumée. Éteint, Planner ne lance plus de partie, refuse le webhook et la connexion par OpenID Connect, et `/api/quiz/config` répond `actif: false` (l'espace « Quiz » disparaît du sélecteur). Les conteneurs du quiz, eux, tournent toujours : les arrêter est une autre décision.
+ClassQuiz est une fonctionnalité de l'établissement (`ConfigurationEtablissement.classquiz_actif`, migration 0057). Une installation neuve part éteinte ; la base de l'école pilote, qui avait déjà des comptes, est restée allumée. Éteint, Planner ne lance plus de partie, refuse le webhook et la connexion par OpenID Connect, et `/api/quiz/config` répond `actif: false` (l'espace « Quiz » disparaît du sélecteur). Les conteneurs du quiz, eux, tournent toujours : les arrêter est une autre décision.
 
 Sur le serveur (`1` pour allumer, `0` pour éteindre), puis redémarrer le serveur de Planner, qui garde la ligne de l'école en mémoire :
 
@@ -400,7 +429,7 @@ Conception et diagrammes : `docs/conception/exploitation/conception-me21-supervi
 1. **Sur le serveur, une fois** : ajouter à `/opt/hestim/.env.docker` le jeton des mesures et le nom de l'école dans les journaux, puis recréer le conteneur du serveur de Planner (un simple redémarrage ne relit pas `.env.docker`) :
    ```bash
    echo "SUPERVISION_TOKEN=$(openssl rand -hex 32)" >> /opt/hestim/.env.docker
-   echo "ETABLISSEMENT_NOM=hestim" >> /opt/hestim/.env.docker
+   echo "ETABLISSEMENT_NOM=<nom-court-de-l-ecole>" >> /opt/hestim/.env.docker
    cd /opt/hestim && docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml up -d --no-deps --force-recreate backend
    ```
 2. **Dans le service de sonde** : créer les moniteurs du tableau du § 3 de la conception (site, `/api/supervision/sante` en code 200, les mots-clés `"solveur":"ok"` et `"erreurs":"ok"`, la bibliothèque), à l'intervalle le plus court de l'offre ; les alertes vont au courriel et à l'application du service sur le téléphone d'astreinte (notifications autorisées la nuit).
@@ -508,7 +537,7 @@ SMTP_PORT=587
 SMTP_SECURE=false
 SMTP_USER=votre-email@gmail.com
 SMTP_PASSWORD=VOTRE_APP_PASSWORD_GMAIL
-EMAIL_FROM="HESTIM Planner <votre-email@gmail.com>"
+EMAIL_FROM="Planner <votre-email@example.com>"
 ```
 
 ### 1.6 Premier déploiement et seed
@@ -526,7 +555,7 @@ railway login
 railway run --service backend node seed.js
 ```
 
-**URL du backend Railway** : copiez l'URL publique (ex: `https://hestim-backend.up.railway.app`)
+**URL du backend Railway** : copiez l'URL publique (ex: `https://planner-backend.up.railway.app`)
 
 ---
 
@@ -552,7 +581,7 @@ railway run --service backend node seed.js
 Dans **Environment Variables** du projet Vercel :
 
 ```env
-VITE_API_URL=https://hestim-backend.up.railway.app/api
+VITE_API_URL=https://planner-backend.up.railway.app/api
 ```
 
 > Remplacer par l'URL réelle de votre service Railway.
@@ -561,14 +590,14 @@ VITE_API_URL=https://hestim-backend.up.railway.app/api
 
 Cliquer **Deploy**. Vercel construit et publie en ~2 minutes.
 
-**URL frontend** (ex: `https://hestim-planner.vercel.app`)
+**URL frontend** (ex: `https://planner.vercel.app`)
 
 ### 2.5 Mettre à jour CORS sur Railway
 
 Retournez dans Railway → Variables du backend, mettez à jour :
 
 ```env
-ALLOWED_ORIGINS=https://hestim-planner.vercel.app
+ALLOWED_ORIGINS=https://planner.vercel.app
 ```
 
 Railway redéploie automatiquement.
@@ -617,7 +646,7 @@ Push sur main
 
 ### Vercel (frontend)
 1. Vercel Project → Settings → Domains
-2. Ajouter `planner.hestim.ma`
+2. Ajouter `planner.votre-ecole.example`
 3. Configurer le CNAME chez votre registrar :
    ```
    planner  CNAME  cname.vercel-dns.com
@@ -625,7 +654,7 @@ Push sur main
 
 ### Railway (backend)
 1. Railway Service → Settings → Networking → Custom Domain
-2. Ajouter `api.hestim.ma`
+2. Ajouter `api.votre-ecole.example`
 3. CNAME :
    ```
    api  CNAME  <votre-service>.up.railway.app
@@ -677,11 +706,11 @@ cd frontend && vercel --prod
 - [ ] Plugin MySQL ajouté sur Railway
 - [ ] `ALLOWED_ORIGINS` contient l'URL Vercel exacte
 - [ ] `VITE_API_URL` contient l'URL Railway exacte
-- [ ] Seed lancé après le premier déploiement
+- [ ] Seed lancé après le premier déploiement (démonstration seulement ; pour une vraie école, premier administrateur par la commande : « Premier administrateur d'une école neuve (EXP-06) »)
 - [ ] Secrets GitHub Actions configurés (si CI/CD activé)
 - [ ] Mots de passe de démonstration remplacés (`deploy/vps/mots-de-passe-demo.mjs`), puis contrôle : `deploy/vps/verifier-mots-de-passe-demo.mjs` se termine par « OK »
 - [ ] Test de connexion admin avec le mot de passe écrit par ce script (plus jamais `password123`)
 
 ---
 
-*Guide rédigé pour HESTIM Planner — Mai 2026*
+*Guide rédigé pour Planner — Mai 2026*
