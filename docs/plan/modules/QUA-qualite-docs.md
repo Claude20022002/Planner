@@ -52,6 +52,7 @@
 | QUA-10 | Aucun envoi implicite chez un tiers : (a) plus de destination par défaut vers DeepSeek (texte de l'IA), OpenAI (médias) ni `smtp.gmail.com` (courriel) une fois la clé ou le compte réglé ; (b) texte générique chez Expo par défaut, contenu détaillé sur choix de l’école. Le lecteur pdf.js relève de MOB-09 (EP-13, décision du 16 nov.) | — | libre | S | QUA-09 | **fait** (#241, fusionnée le 21 nov.) : destinations explicites, push générique par défaut, résumé des envois au démarrage ; avant le déploiement, le `.env` du serveur nomme ses destinations |
 | QUA-11 | Aucune adresse réelle dans `deploy/` : les adresses de l'installation écrites en dur dans `deploy/vps/appliquer-maj.sh` et `appliquer-quiz.sh` sont lues dans le `.env` du serveur ; `scripts/verifier-neutre.mjs` lit aussi `deploy/` (décision du 16 nov.) | — | libre | S | — | à faire |
 | QUA-12 | Aucun secret dans les journaux : sans compte de courriel réglé, `sendEmail` écrit aujourd'hui tout le courriel dans le journal du serveur (`backend/utils/sendEmail.js:84-88`), liens d'invitation et de réinitialisation compris ; en production, seuls le destinataire et le sujet sont écrits (décision du 16 nov.) | — | libre | S | — | à faire |
+| QUA-14 | Les parcours de l'appel ne cassent plus quand minuit passe entre la préparation des données et le test | — | libre | S | — | en cours : code sur `fix/qua-14-parcours-minuit` ; preuve et suite non lancées (Docker et MySQL refusés à l'agent) |
 
 ## Critères de « terminé »
 
@@ -65,6 +66,7 @@
 - **QUA-10** : une clé ou un compte sans adresse n'envoie rien, et le journal le dit ; aucun nom de personne ni motif ne part chez Expo sans que l'école l'ait choisi ; un test fige chaque point ; la liste des envois sortants est à jour.
 - **QUA-11** : aucun nom de domaine réel dans `deploy/` ; `verifier-neutre` lit `deploy/` et échoue si une adresse réelle y revient ; `appliquer-maj.sh` et `appliquer-quiz.sh` vérifient toujours les mêmes adresses, lues dans le `.env`.
 - **QUA-12** : en production, aucun lien secret ni corps de courriel dans le journal du serveur ; un test le fige.
+- **QUA-14** : un passage de minuit pendant la suite ne fait échouer aucun parcours ; la preuve hors CI est rouge sur les tests d'avant le correctif et verte après.
 
 ## Références
 
