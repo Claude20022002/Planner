@@ -1,0 +1,247 @@
+# EDT-02 · Horaires saisonniers — conception
+
+| | |
+|---|---|
+| Module | [EDT](../../plan/modules/EDT-emploi-du-temps.md) · chantier ouvert le 2026-12-05 |
+| Branche | `feat/edt-02-horaires-saisonniers` |
+| Rédigé par | Claude Code (Opus 5.5), Claude n° 2, le 2026-12-05 |
+| Mission | [edt-02](../../plan/missions/edt-02.md) (sur `origin/doc/etude-planificateurs`) |
+| **Validé** | en attente : validation par le chef (choix de produit ; 02b aura une migration) |
+
+## 1. Objet et critère de « terminé »
+
+Critère du module : **passer à l'horaire de ramadan sur une période donnée ne déplace que les séances de cette période. Un parcours le prouve.**
+
+Précisé (réponses du chef, 5 déc., § 3) :
+
+- « Passer à l'horaire de ramadan », c'est **confirmer** une période saisonnière dans le calendrier. Une période aux dates estimées ne change aucun horaire.
+- À la confirmation, les séances de la période prennent les heures du créneau de même jour, même régime et même rang dans la grille saisonnière. Aucune séance ne change de date, de rang, de salle ni d'enseignant.
+- Une séance hors de la période ne change pas du tout.
+- Avant de confirmer, l'administration voit un **aperçu** :
+  - les séances dont l'horaire change ;
+  - celles qui n'ont pas de créneau correspondant ;
+  - les **conflits** que les nouveaux horaires créent, chacun avec sa règle et une proposition.
+- À la confirmation, chaque enseignant et chaque étudiant dont une séance change reçoit **un** avis.
+
+Découpage retenu (réponse 1) :
+
+- **EDT-02a**, sans migration : tout ce qui précède, pour la variante « ramadan ». Le critère se prouve ici.
+- **EDT-02b** : les variantes « hiver » et « été », sur le même mécanisme. Il demande une migration (0103, à réserver) et aura un plan court à part.
+
+Vérification : tests d'intégration par règle (§ 8) et parcours `horaires-saisonniers.spec.cjs`. Le parcours compare, en base, les séances hors de la période avant et après la confirmation (date, créneau, salle, enseignant, statut).
+
+## 2. Ce qui existe
+
+Lu le 5 déc. sur `main` (`0d06663a`).
+
+| Ce qui existe | Où | Pour EDT-02 |
+|---|---|---|
+| Grille par régime et par variante : `Creneau.variante` ∈ {normale, ramadan}, `rang` dans la journée | `models/Creneau.js`, migration 0005, `config/referentiel.js:48` | **réutilisé** : la correspondance par rang est la règle de décalage |
+| Écran des grilles : grille « Ramadan » éditable par régime | `pages/gestion/Creneaux.jsx`, parcours `ressources-creneaux.spec.cjs` | réutilisé tel quel |
+| Période = `Evenement` de type « ramadan » (dates, portée, `date_confirmee`) | `models/Evenement.js`, migration 0004 | réutilisé ; la portée est **ignorée** aujourd'hui |
+| ADM-11 crée le Ramadan du Maroc avec des dates estimées (`date_confirmee = false`) | `utils/feriesMaroc.js:92`, migration 0098 | lu, pas refait |
+| Horaires de ramadan appliqués **à la lecture** : vues, PDF mensuel, ICS, version publiée, règles, occupations, suivi et paie, rappel d'appel | `services/planning/ramadan.js` (75 l.) et ses 12 appelants | réutilisé ; il faudra n'appliquer que les périodes confirmées |
+| Rang sans créneau de ramadan : heures normales, **sans signalement** | `ramadan.js:5-8` | à signaler dans l'aperçu |
+| Règles d'une séance avec les heures de ramadan (test « Grille du Ramadan ») | `affectationRules.js:203`, `tests/integration/imprevus.test.js:167` | réutilisé pour une séance qu'on déplace |
+| Confirmation d'une date (« les séances touchées seront replanifiées en phase P6 » : jamais fait) | `evenementController.js:97-116` | c'est le point d'entrée de « passer à l'horaire » |
+| Assistant : places libres pour une séance, sous toutes les règles | `services/planning/assistant.js:67` (`proposerCreneauxSeance`) | **réutilisé** pour les propositions |
+| Déplacer une séance : règles, historique, publication de la ligne, avis | `PUT /api/affectations/:id`, `seances.js` (`enregistrerSeance`, `notifierChangementSeance`) | réutilisé |
+| « À reprogrammer » (R-1), seulement par une demande de report | `reportPlusTard.js:24` | question 8 |
+| Occupations d'un jour (séances, réservations, épreuves), heures de ramadan comprises | `occupations.js:70` | base du contrôle des conflits |
+| Solveur : grille « normale » seulement, la variante s'applique au déploiement | `generation/timefold/probleme.js:150` | **inchangé** : pas de `solver/`, pas de nouveau calcul |
+| Une base par école | `docs/conception/plateforme/02-decisions.md` | aucune colonne d'école à ajouter |
+
+Ce qui gêne :
+
+- Une période aux dates estimées change déjà les horaires, y compris ceux que voient les étudiants (la version publiée réapplique le ramadan à la lecture, `versionPubliee.js:125`), sans aucun avis.
+- Déclarer ou décaler une période ne vérifie rien. Deux cas créent des conflits invisibles : un rang sans correspondance, qui garde ses heures normales et chevauche le rang voisin ; un enseignant sur deux régimes qui n'ont pas la même grille de ramadan.
+- `affectationRules.js` (395 l.) et `emploiDuTempsController.js` (508 l.) sont déjà trop longs : EDT-02 ne les fait pas grossir.
+
+## 3. Questions et réponses
+
+| N° | Question | Proposition | Réponse du chef | Bloque |
+|---|---|---|---|---|
+| 1 | Découpage ? | 02a sans migration (ramadan : aperçu, conflits, avis, parcours), puis 02b (hiver, été, migration 0103) | **oui**, 5 déc. | — |
+| 2 | Une séance de la période ne trouve plus de place ? | l'assistant propose une place le même jour, dans la période ; l'administration valide séance par séance, ou la met « à reprogrammer » ; rien ne bouge seul (décision du 21 oct.) | **oui**, 5 déc. | — |
+| 3 | Qui déclare, quel préavis ? | l'administration, dans le calendrier : elle voit l'aperçu, puis confirme ; avis à la confirmation, un par personne ; pas de délai imposé, un avertissement si la période commence dans moins de 14 jours | **oui**, 5 déc. | — |
+| 4 | Dates estimées d'ADM-11 ? | une période à confirmer ne change aucun horaire, seul l'aperçu la montre ; elle s'applique à la confirmation, publiés compris, avec l'avis | **oui**, 5 déc. | — |
+| 5 | Portée d'une période saisonnière ? | l'établissement seul ; une autre portée est refusée avec une phrase ; un régime sans variante garde ses heures | **oui**, 5 déc. | — |
+| 6 | Deux périodes saisonnières se chevauchent ? | refusé : une seule période par date ; la phrase dit de découper la période | **oui**, 5 déc. | — |
+| 7 | Dates changées ou suppression d'une période confirmée ? | dates changées : la période redevient « à confirmer », nouvel aperçu, avis à ceux dont une séance change ; suppression : avis que les horaires redeviennent normaux | **oui**, 5 déc. | — |
+| 8 | « À reprogrammer » n'existe que par une demande de report. Comment l'administration y met une séance ? | une demande de report créée par l'administration, motif « Horaire saisonnier », puis `reporterPlusTard` : la séance suit le circuit R-1 (avis, date fixée plus tard) | coordinateur (dans le module) | étape 3 |
+| 9 | Rang sans correspondance, mais sans conflit ? | heures normales ; listée à part dans l'aperçu, sans rien demander | **oui**, 5 déc. | — |
+| 10 | Canal de l'avis ? | notification dans le site et l'application, avec un lien vers l'emploi du temps ; courriel et SMS avec COM-01 | **oui**, 5 déc. | — |
+| 11 | Variantes de 02b : nom ? | liste fixe traduite (normale, ramadan, hiver, été) ; une variante de plus demande une migration | **oui**, 5 déc. | 02b |
+| 12 | Durée de l'aperçu ? | mesurée sur le poste et écrite dans la PR (un mois de séances du jeu de démonstration, puis 5 000 séances) ; aucun seuil supposé avant la mesure | coordinateur | étape 2 |
+
+## 4. Solution
+
+**Principe.** La règle de décalage existe déjà : même jour, même régime, même rang. EDT-02a lui ajoute trois choses : une **porte** (seule une période confirmée s'applique), un **aperçu** des effets, et un **avis**. Pas de nouveau calcul de l'emploi du temps : P-25 et la réponse 2 demandent de garder enseignants, classes et salles, et de ne changer que les heures.
+
+**Aperçu dans une transaction annulée.** L'aperçu ouvre une transaction et y marque la période comme confirmée. Il relit ensuite, jour par jour, les occupations avec les fonctions existantes (`occupationsDuJour`, `appliquerRamadan`), qui acceptent déjà une transaction, puis il annule. Ainsi, les heures montrées sont exactement celles que donneront les vues après la confirmation, sans copier la règle. La confirmation refait le même calcul, puis valide la transaction et envoie l'avis.
+
+**Conflits.** Un balayage par jour compare les intervalles des occupations :
+
+- par enseignant (enseignants de l'équipe compris) ;
+- par groupe (sous-groupes compris, `avecDescendants`) ;
+- par salle ;
+- trajet entre campus, avec la règle existante.
+
+Seuls les conflits **créés** par la période sont listés : on compare au même balayage sans la période. Pour chacun, l'assistant cherche une place le même jour, dans la période (`proposerCreneauxSeance`). L'écran montre la règle, les deux séances et la proposition (EP-4).
+
+**Traitement.** L'administration choisit, séance par séance :
+
+- la proposition, appliquée par la route de déplacement existante (règles, historique, ligne publiée, avis) ;
+- « à reprogrammer » (question 8) ;
+- garder la séance, par un forçage justifié et tracé (EP-14).
+
+Elle peut confirmer avec des conflits non traités. Ceux-ci restent alors visibles dans l'aperçu, que l'on peut rouvrir à tout moment.
+
+```mermaid
+sequenceDiagram
+    actor A as Administration
+    participant C as Calendrier (site)
+    participant E as /api/evenements
+    participant P as periodesSaisonnieres
+    participant V as apercuHoraire
+    participant N as avisHoraire
+    A->>C: déclare « Ramadan » du D1 au D2
+    C->>E: POST (type ramadan)
+    E->>P: portée établissement ? chevauchement ?
+    P-->>E: créée « à confirmer » (aucun horaire ne change)
+    C->>E: GET /:id/apercu-horaire
+    E->>V: transaction : période confirmée, occupations jour par jour, conflits, propositions
+    V-->>E: rollback ; séances changées, sans correspondance, conflits
+    E-->>C: aperçu (avertissement si D1 dans moins de 14 jours)
+    A->>C: traite des conflits (proposition, à reprogrammer, forçage)
+    A->>C: confirme
+    C->>E: PATCH /:id/confirmer
+    E->>V: même calcul, commit
+    E->>N: une notification par enseignant et par étudiant touchés
+```
+
+Dates changées d'une période confirmée : la période repasse « à confirmer », et le même chemin reprend. L'avis ne va qu'à ceux dont une séance change entre l'ancien et le nouvel état. Suppression d'une période confirmée : avis à ceux dont les séances reprennent leurs heures normales.
+
+## 5. Fichiers créés ou modifiés
+
+EDT-02a seulement. 02b aura son plan court.
+
+| Fichier | Créé / modifié | Rôle | Taille visée |
+|---|---|---|---|
+| `backend/services/planning/ramadan.js` | modifié | n'appliquer que les périodes `date_confirmee = true` | 85 |
+| `backend/services/planning/periodesSaisonnieres.js` | créé | règles de déclaration : portée établissement, chevauchement refusé, dates changées → « à confirmer » | 120 |
+| `backend/services/planning/apercuHoraire.js` | créé | aperçu et confirmation dans une transaction : séances changées, sans correspondance, conflits, propositions | 200 |
+| `backend/services/planning/conflitsHoraire.js` | créé | balayage des occupations d'un jour par enseignant, groupe, salle et trajet ; seuls les conflits créés | 150 |
+| `backend/services/planning/avisHoraire.js` | créé | personnes dont une séance change ; une notification chacune (`creerNotificationsMultiples`) | 100 |
+| `backend/controllers/periodeSaisonniereController.js` | créé | aperçu, confirmation et suppression d'une période saisonnière | 120 |
+| `backend/controllers/evenementController.js` | modifié | création et modification d'un type saisonnier passent par `periodesSaisonnieres` ; le commentaire « phase P6 » est retiré | ≤ 160 |
+| `backend/routes/evenementRoutes.js` | modifié | `GET /:id/apercu-horaire` (administration) ; `confirmer` et `delete` d'un type saisonnier vers le nouveau contrôleur | ≤ 45 |
+| `backend/tests/integration/horairesSaisonniers.test.js` | créé | une règle, un test (§ 8) | 280 |
+| `backend/tests/utils/conflitsHoraire.test.js` | créé | balayage sur des occupations écrites à la main | 150 |
+| `frontend/src/components/calendrier/ApercuHoraireDialog.jsx` | créé | aperçu : chiffres, séances par jour, conflits (règle, séances, proposition, choix), confirmer | 200 |
+| `frontend/src/hooks/useApercuHoraire.js` | créé | charge l'aperçu, applique un choix, confirme | 80 |
+| `frontend/src/components/calendrier/EvenementDialog.jsx` | modifié | un type saisonnier est créé « à confirmer », puis l'aperçu s'ouvre | ≤ 160 |
+| `frontend/src/components/calendrier/SectionEvenements.jsx` | modifié | « Voir l'aperçu et confirmer » sur une période à confirmer | ≤ 140 |
+| `frontend/src/i18n/fr.js`, `en.js` (ou un fichier `horaires.*.js`, comme `etablissement.*.js`) | modifié | textes de l'aperçu et de l'avis (EP-16) | — |
+| `frontend/tests/parcours/horaires-saisonniers.spec.cjs` | créé | le parcours du critère | 150 |
+| `docs/plan/modules/EDT-emploi-du-temps.md` | modifié | ce qui existe, état d'EDT-02a | — |
+
+Rien dans `solver/`, ni dans `affectationRules.js` ou `emploiDuTempsController.js`.
+
+## 6. Données et migration
+
+- **EDT-02a : aucune migration.** Tables lues : `Evenement`, `Creneau`, `Affectation`, `Appartenir` et les occupations ; tables écrites : `Evenement.date_confirmee`, `Notification`, et `Affectation` par la route de déplacement existante. Toutes appartiennent à EDT, sauf `Notification` (service commun, utilisé comme les reports).
+- **Base qui a déjà des données** : une période de ramadan confirmée (créée à la main, `date_confirmee` vaut vrai par défaut) continue de s'appliquer. Une période créée par ADM-11 et pas encore confirmée cesse de s'appliquer jusqu'à sa confirmation : c'est la réponse 4. Le calendrier la montre déjà « à confirmer ». Le prochain Ramadan estimé commence en février 2027 : aucune séance passée n'est touchée.
+- **EDT-02b** : migration 0103 à réserver auprès du coordinateur. Elle ajoute « hiver » et « été » à `Creneau.variante`, et un moyen de dater ces variantes (type d'événement ou colonne : au plan court). Elle étend sans contracter.
+
+## 7. Sécurité, isolation et exigences produit
+
+- **Droits** : déclarer, voir l'aperçu, confirmer, traiter : `requireAdmin`, comme l'écriture du calendrier aujourd'hui. Les enseignants et les étudiants lisent leurs horaires et reçoivent l'avis. L'aperçu nomme des personnes et des groupes : il reste à l'administration.
+- **Isolation** : une base par école. Aucune clé en mémoire. L'aperçu n'est pas gardé, il se recalcule.
+- **EP-4** : chaque conflit de l'aperçu nomme la règle et les séances, et propose une place.
+- **EP-7** : un seul avis par personne et par confirmation.
+- **EP-10** : l'aperçu n'est pas une page de gestion simple ; sa durée est mesurée et écrite dans la PR (question 12).
+- **EP-14** : aucun contrôle ne s'éteint ; garder une séance en conflit passe par le forçage justifié existant.
+- **EP-16** : tous les textes passent par la traduction (fr, en ; l'arabe suivra avec UIX).
+- **EP-18** : voir § 7 ter. **EP-19** : poids de la fenêtre d'aperçu mesuré dans la PR.
+- **Aucun pays supposé** : la variante « ramadan » est une donnée de l'école. ADM-11 ne la propose que pour le Maroc ; une école d'un autre pays peut la déclarer ou non. Aucune date ni aucun horaire n'est écrit dans le code. « Aujourd'hui », pour l'avertissement des 14 jours, est la date de l'école (`aujourdhui()`), pas celle du navigateur.
+
+## 7 bis. Ce que disent les études
+
+| Ligne | Étude | Appliquée ou écartée | Comment, ou pourquoi |
+|---|---|---|---|
+| Recalages ministériels (Ramadan, heure légale), deux à trois fois par an, préavis d'environ deux semaines | `reports/Problèmes des établissements scolaires.md` (l. 103), notes `logistique_planification.md` (l. 24-28) | appliquée | avertissement sous 14 jours (réponse 3) ; 02b pour les autres saisons |
+| « Modèles de créneaux saisonniers ; ne changer que les heures » ; priorité haute | même rapport (l. 196 et 209) | appliquée | correspondance par rang, aucune séance déplacée sans validation |
+| P-25 : garder professeurs, classes et salles, ne changer que les heures | `03-propositions.md` (l. 85) | appliquée | c'est le principe du § 4 ; aucun nouveau calcul du solveur |
+| Ramadan 2026 au Maroc : matin décalé de 30 min « à volume constant », vendredi à part, ajustements locaux | `logistique_planification.md` (l. 134) | appliquée | la grille de variante est par jour et par régime : vendredi distinct, décalage sans réduction possibles ; chaque école a sa grille |
+| M2 et EP-4 : chaque refus s'explique | `14-reprendre-et-depasser.md` | appliquée | conflits de l'aperçu avec règle, séances et proposition |
+| M3 et EP-14 : contrôles toujours actifs | même registre | appliquée | forçage justifié seulement |
+| M17 et EP-18 : aucun pays écrit dans le produit | même registre | appliquée | variante et dates sont des données de l'école |
+| R11 : SMS pour ceux sans application | même registre | écartée pour 02a | avis dans l'application seulement (réponse 10) ; COM-01 ensuite |
+| P-38 : calendrier de campagne (février, Ramadan) | `03-propositions.md` (l. 103) | sans objet | sujet de vente (MKT), pas du produit |
+
+**Public** : le supérieur d'abord (étape 3 ; régimes initiale, continue et executive). Rien n'est propre au supérieur : la règle par jour, régime et rang sert au collège et au lycée (note du Ramadan, vendredi distinct), sans changement.
+
+## 7 ter. EP-18 : tous les contextes
+
+| Contexte | Ce que fait la fonction | Preuve ou test |
+|---|---|---|
+| **A. Au moins un élève sans téléphone ni ordinateur** | le PDF mensuel imprimé porte déjà les heures de ramadan et les marque (`edtMensuel.js:206`). Après confirmation, l'administration réimprime le mois ; l'avis ne remplace pas l'affichage | test : PDF d'un mois qui contient la période confirmée, heures saisonnières présentes ; période à confirmer : heures normales |
+| **B. Connexion lente ou coupée** | l'aperçu ne sert qu'à l'administration, en ligne ; son poids est mesuré dans la PR. L'application mobile lit l'emploi du temps gardé hors ligne : les nouveaux horaires arrivent à la synchronisation suivante, avec l'avis | poids mesuré (Slow 3G) dans la PR |
+| **C. Ordinateur et projecteur (C1), ou rien dans la salle (C2)** | C1 : l'emploi du temps projeté montre les nouveaux horaires. C2 : le PDF imprimé, comme en A | même test que A |
+
+## 8. Tests
+
+Intégration (`horairesSaisonniers.test.js`), une règle par test :
+
+1. Une période **à confirmer** ne change aucun horaire, ni dans les vues, ni dans la version publiée, ni dans les règles.
+2. Après confirmation, une séance de la période prend les heures de la variante de même jour, régime et rang ; la date, le créneau enregistré, la salle et l'enseignant ne changent pas.
+3. **Bornes** : les séances du jour d'avant `date_debut` et du jour d'après `date_fin` ne changent pas ; celles des deux bornes changent.
+4. Rang sans correspondance et sans conflit : heures normales, listée « sans correspondance ».
+5. Conflit créé par la variante (enseignant sur deux régimes ; rang sans correspondance qui chevauche le rang voisin ; salle) : listé avec sa règle et une proposition le même jour, dans la période. Un conflit qui existait déjà sans la période n'est pas listé.
+6. L'aperçu n'écrit rien : la base est identique avant et après (`Evenement`, `Affectation`, `Notification`).
+7. Avis : un par enseignant et par étudiant touchés ; aucun pour ceux qui n'ont pas de séance dans la période.
+8. Dates changées d'une période confirmée : elle repasse « à confirmer » ; avis seulement à ceux dont une séance change. Suppression : avis du retour aux heures normales.
+9. Portée autre qu'« établissement » refusée (400, phrase) ; chevauchement de deux périodes refusé (400, phrase).
+10. Droits : un enseignant reçoit 403 sur l'aperçu, la confirmation et la suppression.
+11. Avertissement « moins de 14 jours » calculé avec la date de l'école.
+12. Le test existant « Grille du Ramadan » (`imprevus.test.js:167`) reste vert.
+
+Unitaires (`conflitsHoraire.test.js`) : chevauchement par enseignant, groupe et sous-groupe, salle et trajet ; intervalles bord à bord sans conflit.
+
+**Parcours** (`horaires-saisonniers.spec.cjs`), le critère :
+
+1. L'administration déclare un Ramadan d'une semaine.
+2. L'aperçu affiche N séances changées et 0 hors de la période.
+3. Elle confirme.
+4. Une séance de la semaine montre l'horaire de ramadan dans l'emploi du temps du groupe ; une séance de la semaine suivante garde le sien.
+5. En base, les séances hors de la période sont identiques avant et après (date, créneau, salle, enseignant, statut).
+6. L'enseignant voit l'avis.
+
+## 9. Étapes de livraison
+
+1. Ce plan, commité seul ; validation du chef. Question 8 au coordinateur.
+2. Serveur : la porte de `ramadan.js`, `periodesSaisonnieres`, `conflitsHoraire`, `apercuHoraire`, les routes ; tests 1 à 6 et 9 à 12 ; mesure de la durée de l'aperçu (question 12).
+3. Traitement des conflits (proposition, « à reprogrammer », forçage) et `avisHoraire` ; tests 7 et 8.
+4. Site : fenêtre d'aperçu, calendrier, textes ; parcours ; poids mesuré. Fichier du module, fiche de session, PR (le chef).
+5. EDT-02b : plan court (variantes hiver et été, migration 0103), puis le code.
+
+## 10. Risques et retour arrière
+
+| Risque | Effet | Parade |
+|---|---|---|
+| Une école attend que le Ramadan estimé s'applique tout seul | horaires normaux jusqu'à la confirmation | la carte du calendrier dit « à confirmer » ; l'avertissement des 14 jours le rappelle ; c'est le comportement voulu (réponse 4) |
+| Une génération lancée après la confirmation ne connaît pas les variantes (solveur sur la grille normale) | conflits créés par la variante non vus par la génération | l'aperçu d'une période confirmée se rouvre à tout moment et les montre ; à signaler à MOT pour plus tard, sans toucher `solver/` |
+| Aperçu lent sur une grande école | attente à l'écran | balayage par jour, une lecture par jour ; mesure dans la PR (question 12) |
+| Beaucoup d'étudiants à prévenir | beaucoup de notifications d'un coup | `creerNotificationsMultiples` en un lot par confirmation, un avis par personne |
+
+Retour arrière : retirer la porte de `ramadan.js` rend le comportement d'avant (périodes à confirmer appliquées). Les nouveaux fichiers se retirent sans toucher aux données. Pas de migration en 02a.
+
+## 11. Hors périmètre
+
+- Nouveau calcul de l'emploi du temps sur la période (solveur, `solver/`, MOT-14).
+- Les heures comptées pour le suivi et la paie d'une séance de ramadan : inchangées (elles suivent déjà les heures de la variante, `suivi.js:160`).
+- Les disponibilités et les vœux restent ceux du créneau normal, comme aujourd'hui.
+- Une portée plus fine que l'établissement (réponse 5).
+- EDT-05 (paramètres datés complets), EDT-08 (rythme de l'école), le calendrier d'ADM-11 (lu, pas refait).
+- Courriel et SMS de l'avis (COM-01).
