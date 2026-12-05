@@ -54,6 +54,34 @@ def test_scellees_et_comptes_jamais_lus(tmp_path, acces):
     assert not any(tmp_path.rglob("*"))
 
 
+def deposer(tmp_path, contenu=CONTENU):
+    (tmp_path / "itc2019").mkdir()
+    (tmp_path / "itc2019" / "essai.xml").write_bytes(contenu)
+
+
+def compte(**champs):
+    return entree(id="itc2019-essai", jeu="itc2019", adresse=None, chemin="itc2019/essai.xml", acces="compte", **champs)
+
+
+def test_compte_depose_et_juste_present_sans_reseau_e4_1(tmp_path):
+    deposer(tmp_path)
+    assert telecharger(compte(), tmp_path, lire=jamais) == "present"
+
+
+def test_compte_depose_empreinte_fausse_arrete_e4_1(tmp_path):
+    deposer(tmp_path, b"autre")
+    with pytest.raises(Arret, match="SHA-256"):
+        telecharger(compte(), tmp_path, lire=jamais)
+
+
+def test_compte_depose_sans_empreinte_demande_noter_e4_1(tmp_path):
+    deposer(tmp_path)
+    with pytest.raises(Arret, match="--noter"):
+        telecharger(compte(sha256=None), tmp_path, lire=jamais)
+    fiche = compte(sha256=None)
+    assert telecharger(fiche, tmp_path, noter=True, lire=jamais) == "note" and fiche["sha256"] == SHA
+
+
 def test_destination_dans_le_depot_refusee(tmp_path):
     for interdit in (DEPOT, DEPOT / "bench" / "public"):
         with pytest.raises(Arret, match="hors du dépôt"):

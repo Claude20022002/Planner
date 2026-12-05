@@ -2,7 +2,8 @@
 
 Le manifeste (`manifeste.json`) donne l'adresse et le SHA-256 de chaque fichier. Une empreinte différente arrête tout et
 rien n'est gardé ; une empreinte absente ne s'inscrit qu'avec --noter (premier téléchargement, relu avant le commit du
-manifeste). Les instances scellées (juge de la note sur 10 de MOT-14) et celles qui demandent un compte ne sont jamais lues.
+manifeste). Les instances scellées (juge de la note sur 10 de MOT-14) ne sont jamais lues ; celles qui demandent un compte
+sont déposées à la main par le chef : leur empreinte est vérifiée, ou notée avec --noter, sans aucun accès au réseau (E4-1).
     python -m bench.public.telecharger [--jeu itc2007] [--dossier ..\\instances-publiques] [--noter]
 """
 from __future__ import annotations
@@ -46,8 +47,26 @@ def verifier_dossier(dossier: pathlib.Path, depot: pathlib.Path = DEPOT) -> path
     return cible
 
 
+def depose(entree: dict, dossier: pathlib.Path, noter: bool) -> str:
+    """Accès « compte » (E4-1) : le chef dépose le fichier à la main ; on vérifie ou note son empreinte, sans réseau."""
+    cible, attendue = dossier / entree["chemin"], entree["sha256"]
+    if not cible.exists():
+        return "compte"
+    obtenue = empreinte(cible)
+    if attendue:
+        if obtenue != attendue:
+            raise Arret(f"{entree['id']} : SHA-256 {obtenue} au lieu de {attendue} ; fichier déposé à revoir")
+        return "present"
+    if not noter:
+        raise Arret(f"{entree['id']} : empreinte absente du manifeste ; relancer avec --noter, puis relire le manifeste")
+    entree["sha256"] = obtenue
+    return "note"
+
+
 def telecharger(entree: dict, dossier: pathlib.Path, noter: bool = False, lire=lire_reseau) -> str:
     """Rend l'état du fichier : present, telecharge, note, scellee ou compte."""
+    if entree["acces"] == "compte":
+        return depose(entree, dossier, noter)
     if entree["acces"] != "libre":
         return entree["acces"]
     cible, attendue = dossier / entree["chemin"], entree["sha256"]
