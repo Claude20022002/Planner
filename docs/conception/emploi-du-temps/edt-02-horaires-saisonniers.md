@@ -73,6 +73,8 @@ Ce qui gêne :
 | 10 | Canal de l'avis ? | notification dans le site et l'application, avec un lien vers l'emploi du temps ; courriel et SMS avec COM-01 | **oui**, 5 déc. | — |
 | 11 | Variantes de 02b : nom ? | liste fixe traduite (normale, ramadan, hiver, été) ; une variante de plus demande une migration | **oui**, 5 déc. | 02b |
 | 12 | Durée de l'aperçu ? | mesurée sur le poste et écrite dans la PR (un mois de séances du jeu de démonstration, puis 5 000 séances) ; aucun seuil supposé avant la mesure | coordinateur | étape 2 |
+| 13 | L'assistant (`proposerCreneauxSeance`) n'accepte pas de transaction et compare les créneaux candidats avec leurs heures normales, même pendant un Ramadan confirmé : dans l'aperçu, ses propositions ignoreraient la période (écart relevé au début du code) | une option `transaction` dans `assistant.js`, passée aux lectures et aux règles ; les candidats sont comparés avec leurs heures effectives (`creneauEffectif`) | **oui**, 5 déc. | — |
+| 14 | Un événement est « bloquant » par défaut dans le calendrier : une période de Ramadan créée ainsi interdirait toutes les séances de la période | une période saisonnière est toujours enregistrée non bloquante, quoi qu'on envoie ; la fenêtre masque la case pour ce type | **oui**, 5 déc. | — |
 
 ## 4. Solution
 
@@ -129,7 +131,8 @@ EDT-02a seulement. 02b aura son plan court.
 | Fichier | Créé / modifié | Rôle | Taille visée |
 |---|---|---|---|
 | `backend/services/planning/ramadan.js` | modifié | n'appliquer que les périodes `date_confirmee = true` | 85 |
-| `backend/services/planning/periodesSaisonnieres.js` | créé | règles de déclaration : portée établissement, chevauchement refusé, dates changées → « à confirmer » | 120 |
+| `backend/services/planning/periodesSaisonnieres.js` | créé | règles de déclaration : portée établissement, toujours non bloquante (question 14), chevauchement refusé, dates changées → « à confirmer » | 120 |
+| `backend/services/planning/assistant.js` | modifié | option `transaction` et heures effectives des créneaux candidats (question 13) | ≤ 230 |
 | `backend/services/planning/apercuHoraire.js` | créé | aperçu et confirmation dans une transaction : séances changées, sans correspondance, conflits, propositions | 200 |
 | `backend/services/planning/conflitsHoraire.js` | créé | balayage des occupations d'un jour par enseignant, groupe, salle et trajet ; seuls les conflits créés | 150 |
 | `backend/services/planning/avisHoraire.js` | créé | personnes dont une séance change ; une notification chacune (`creerNotificationsMultiples`) | 100 |
@@ -202,7 +205,7 @@ Intégration (`horairesSaisonniers.test.js`), une règle par test :
 6. L'aperçu n'écrit rien : la base est identique avant et après (`Evenement`, `Affectation`, `Notification`).
 7. Avis : un par enseignant et par étudiant touchés ; aucun pour ceux qui n'ont pas de séance dans la période.
 8. Dates changées d'une période confirmée : elle repasse « à confirmer » ; avis seulement à ceux dont une séance change. Suppression : avis du retour aux heures normales.
-9. Portée autre qu'« établissement » refusée (400, phrase) ; chevauchement de deux périodes refusé (400, phrase).
+9. Portée autre qu'« établissement » refusée (400, phrase) ; chevauchement de deux périodes refusé (400, phrase) ; une période envoyée « bloquante » est enregistrée non bloquante.
 10. Droits : un enseignant reçoit 403 sur l'aperçu, la confirmation et la suppression.
 11. Avertissement « moins de 14 jours » calculé avec la date de l'école.
 12. Le test existant « Grille du Ramadan » (`imprevus.test.js:167`) reste vert.
