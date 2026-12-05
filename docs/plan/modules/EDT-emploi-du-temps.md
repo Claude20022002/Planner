@@ -63,6 +63,7 @@ Recopié du [parcours et applications](../parcours-et-applications.md), § 5, va
 | EDT-05 | Paramètres datés complets : un réglage change à une date, sans toucher le passé | ME-2b complet | 7 | L | MOT-01 | reporté |
 | EDT-06 | Convocations aux examens : salle, place et heure par élève, liste d'émargement, PDF en français, anglais et arabe | — | 3 | S | les étudiants du modèle actuel (VSC-02 retirée le 26 nov., décision du chef) | à faire |
 | EDT-08 | Modèles d'emploi du temps proposés aux établissements : chaque école choisit son rythme (au mois, au semestre, à l'année) ; préparation, publication, vue, PDF et envoi suivent ce rythme. Le modèle au mois d'aujourd'hui reste celui par défaut (demande du chef du 29 nov.) | — | libre | L | EDT-04 ; le réglage de l'école dans ADM ; les périodes du moteur (MOT) | à faire : plan au chef (choix de produit) ; ensuite, le site (VIT-25) cesse de ne montrer que le mois |
+| EDT-09 | Studio de planification : déplacer une séance sur la grille de la semaine (souris, doigt, clavier), verdict et raison avant toute écriture, lot de changements en attente, réarrangement local autour du déplacement, écart au planning publié | nOS (étude 16) | 3 | L | MOT-03 ; étape 6 : MOT-14 E4 | à concevoir : [plan à valider](../../conception/emploi-du-temps/edt-09-studio-planification.md) (`etude/edt-09-studio-planification`) |
 
 EDT-07 (équipements et matériel) est passée dans [RES](RES-ressources.md) le 4 déc., avec son numéro.
 
