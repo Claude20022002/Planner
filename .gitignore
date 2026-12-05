@@ -49,3 +49,6 @@ Jeux_HESTIM/
 
 # Planche d'aperçu des logos et des icônes (VIT-09a), régénérée en local
 shared/icones/apercu.html
+
+# Graphe local de Graphify (régénéré, ne se versionne pas)
+graphify-out/

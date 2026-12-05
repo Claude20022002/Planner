@@ -56,13 +56,54 @@ await connexion.end();
 
 const donnees = await preparerDonnees(racine);
 const { createUser, createPlanningFixture } = await import(pathToFileURL(path.join(racine, "backend/tests/integration/helpers/testApp.js")).href);
-const { Users } = await import(pathToFileURL(path.join(racine, "backend/models/index.js")).href);
+const { Users, Affectation, Creneau } = await import(pathToFileURL(path.join(racine, "backend/models/index.js")).href);
 const admin = await Users.findOne({ where: { email: donnees.admin.email } });
 const enseignantHorsLigne = await createUser("enseignant");
 const eleveHorsLigne = await createUser("etudiant");
 const { affectation } = await createPlanningFixture({ admin, enseignant: enseignantHorsLigne, etudiant: eleveHorsLigne });
-await affectation.update({ date_seance: new Date().toISOString().slice(0, 10), statut: "confirme" });
-donnees.appelHorsLigne = { id: affectation.id_affectation, email: enseignantHorsLigne.email, etudiant: `${eleveHorsLigne.prenom} ${eleveHorsLigne.nom}` };
+// Même jour que donnees.mjs : le fuseau de l'école, pas la date UTC. Le lendemain existe déjà pour
+// la classe ; l'appel hors ligne ne l'avait pas, et minuit rendait l'unique séance « hier » (409).
+const fuseau = process.env.APP_TIMEZONE || "UTC";
+const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+const jourSemaine = (date) => JOURS[new Date(`${date}T12:00:00Z`).getUTCDay()];
+const plusTard = (date, jours) => {
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + jours);
+  return d.toISOString().slice(0, 10);
+};
+// Vérifié : validerAffectation refuse une date dont le jour n'est pas celui du créneau
+// (affectationRules.js, code jour_creneau, bloquant). L'écriture ici est directe, comme l'update
+// d'origine, donc la règle ne s'applique pas toute seule : on prend le créneau du bon jour.
+const creneauTouteLaJournee = async (jour) => {
+  const cree = await Creneau.create({ jour_semaine: jour, heure_debut: "00:00:00", heure_fin: "24:00:00", duree_minutes: 1440 });
+  const relu = await Creneau.findByPk(cree.id_creneau);
+  const fin = String(relu?.heure_fin ?? "").slice(0, 5);
+  if (fin !== "24:00") throw new Error(`Le créneau du ${jour} n'a pas gardé 24:00 (lu : ${relu?.heure_fin}). Arrêt, sans autre codage.`);
+  return cree;
+};
+const aujourdhui = new Date().toLocaleDateString("en-CA", { timeZone: fuseau });
+const demain = plusTard(aujourdhui, 1);
+const creneauJour = await creneauTouteLaJournee(jourSemaine(aujourdhui));
+const creneauDemain = await creneauTouteLaJournee(jourSemaine(demain));
+await affectation.update({ date_seance: aujourdhui, statut: "confirme", id_creneau: creneauJour.id_creneau });
+const seanceDemain = await Affectation.create({
+  date_seance: demain,
+  statut: "confirme",
+  id_cours: affectation.id_cours,
+  id_groupe: affectation.id_groupe,
+  id_user_enseignant: affectation.id_user_enseignant,
+  id_salle: affectation.id_salle,
+  id_creneau: creneauDemain.id_creneau,
+  id_user_admin: affectation.id_user_admin,
+});
+donnees.appelHorsLigne = {
+  seances: [
+    { id: affectation.id_affectation, date: aujourdhui },
+    { id: seanceDemain.id_affectation, date: demain },
+  ],
+  email: enseignantHorsLigne.email,
+  etudiant: `${eleveHorsLigne.prenom} ${eleveHorsLigne.nom}`,
+};
 const service = await demarrerFauxServiceQuiz(portQuiz, process.env.QUIZ_WEBHOOK_SECRET);
 await demarrerFausseIa(portIa);
 await demarrerFausseBibliotheque(portBibliotheque);

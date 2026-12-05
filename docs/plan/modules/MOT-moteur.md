@@ -1,5 +1,7 @@
 # MOT · Moteur de planification
 
+**Partie du module [Planification](EDT-emploi-du-temps.md) (code EDT) depuis le 4 déc.** (décision du chef : le solveur appartient à Planification). Ce fichier reste à part ; les fonctions MOT-xx gardent leur numéro, et une fonction nouvelle du moteur prend `EDT-`.
+
 **Objet** : un **moteur central, configurable par profil pédagogique** (primaire, collège, lycée, formation, université). Ce n'est jamais un générateur par type d'école (décision du 3 novembre). Le module couvre :
 - le solveur ;
 - le catalogue des paramètres et les profils ;
@@ -7,13 +9,14 @@
 - la validation avant le calcul ;
 - les performances.
 
-**Hors module** : l'affichage et la gestion des séances, la publication, les examens saisis (EDT).
+**Hors de ce fichier** : l'affichage et la gestion des séances, la publication, les examens saisis, les Enseignements ([EDT](EDT-emploi-du-temps.md)) ; les salles, campus et trajets que le calcul lit ([RES](RES-ressources.md)).
 
 **Tables possédées** : `ParametrePlanning`, `VersionParametres`, `ValeurParametre`, `ContrainteDeclaree` (MOT-13, migration 0080), `GenerationSession`, `PlanningSnapshot`.
 
 ## Ce qui existe
 
 - **Solveur** : `solver/`, en Java 21, Spring Boot 4.1.2 et cœur de **Timefold 1.35.0** sans le starter (MOT-12, `ConfigurationSolveur.java`), limité à 1 Go et à 2 calculs simultanés. Depuis MOT-13b (#182) : score `HardMediumSoftScore` ; 12 règles dures (`ContraintesEmploiDuTemps`), 9 souples du profil (`PreferencesEmploiDuTemps`, poids reçus de Planner par `ConstraintWeightOverrides`), 12 règles des contraintes déclarées (`ContraintesDeclarees`, calculs dans `CalculsDeclares`) ; contrôleur découpé (`ProblemeRecu`, `AnalyseDesRegles`) ; 15 classes de test. Côté serveur : `backend/services/generation/timefold/*`, `generationAutomatiqueRoutes`, et la page `gestion/GenerationAutomatique`. Il compte 7 classes de test.
+- **Noyau autonome, MOT-14 (E2)**. La branche `feat/mot-14-noyau-produit` rassemble les sources Java du noyau dans `solver/src/main/java/ma/hestim/solver/noyau/`. Le service utilise Timefold. Le raccordement du noyau est prévu à l’étape E4.
 - **Catalogue** : 498 paramètres et 5 profils, dans `backend/services/moteur/catalogue/` (JSON, qui font foi). Les pages lisibles sont générées par `node scripts/catalogue-moteur-doc.mjs` dans [conception/moteur-planification/catalogue](../../conception/moteur-planification/catalogue/README.md).
 - **MP-1** (fusionnée le 7 novembre) : valeurs versionnées et datées (migration 0061), routes `/api/moteur`. **La génération en lit les poids des 9 règles souples du profil**, à la portée de l'école (MOT-13b) : un poids plus fin est refusé à l'enregistrement (`portee_non_tenue`, réponse 20), de même qu'une activation plus fine des six règles qu'une école règle (réponses 23 à 25 ; les vœux des enseignants restent permis) ; le reste attend MOT-10. **Depuis ADM-02a** (`feat/adm-02-configuration`), les anciens paramètres de planification (plafonds par jour d'un groupe et d'un enseignant, trajet entre campus, capacité d'examen, surveillants, durée de séance) se lisent aussi dans MP-1, à la portée de l'école (`services/planning/referentiel.js` → `valeurs/valeursDeLEcole.js`) : la table `ParametrePlanning` n'est plus lue, et son ancienne route d'écriture répond 410. La migration 0088 reprend dans MP-1 les valeurs que l'ancienne page a changées après la copie de la 0061. Les deux réglages d'examen sont réglables pour toute l'école (niveaux « GPI », réponse 18 d'ADM-02).
 - **Contraintes déclarées, MOT-13a** (branche `feat/mot-13-contraintes`, 15 novembre) :
@@ -34,6 +37,10 @@
   - F-7 : une séance ne mobilise que des enseignants et une salle ;
   - F-8 : les examens sont hors du calcul.
 
+- **Comptages avant la génération, MOT-14** (`feat/mot-14-comptages`, 3 décembre) : `generation/timefold/comptages.js` ajoute au rapport, **sans bloquer**, ce que la semaine type ne peut pas contenir à coup sûr (séance sans salle ou sans créneau, famille de salles, enseignant, groupe surchargés) ; [plan](../../conception/moteur-planification/mot-14-comptages.md). OR-Tools reste hors du produit (chef, 3 déc.).
+  Extension (`feat/mot-14-comptages-fins`) : `comptagesFins.js` (salles aux heures des enseignants, plafond de la journée, séances doubles) ; [plan](../../conception/moteur-planification/mot-14-comptages-fins.md). Trajets et conflits croisés : non vus.
+- **Marge de capacité des salles, MOT-14** (`feat/mot-14-marge-deploiement`, étape 3, 4 décembre) : migration additive 0100, barèmes MP-1 par type de salle et contrôle commun côté Node. Une séance créée dans la marge est signalée dans le rapport avec le nombre de places de trop et le pourcentage. La transmission à Timefold et les comptages sont l'étape 4. [Plan](../../conception/moteur-planification/mot-14-marge-deploiement.md).
+  Activation (`feat/mot-14-marge-activation`, étape 5, 4 décembre, pas encore fusionnée) : le booléen daté `SAL.CAPACITE.MARGE_ACTIVE` reste faux tant que l'école ne l'applique pas, avec la case au passage à actif. Le plafond `capacite_max` s'applique aux séances, aux réservations et aux examens, et ne se force pas. Pas de migration. Le parcours Playwright reste au coordinateur. [Plan](../../conception/moteur-planification/mot-14-marge-activation.md).
 - **MOT-02** (branche `etude/mot-02-mesure-solveur`, 15 novembre) : [banc local](../../../scripts/mesures/mot-02/README.md), jeu supérieur simplifié versionné de 20 000 étudiants (4 800 leçons), témoin faisable séparé, contrôles de complétude et compteurs cgroup. Plan validé par le coordinateur, 18 tests verts. Six passages avant/après MOT-12 de 600 s : tous incomplets. Le [complément du 21 novembre](../../conception/moteur-planification/mot-02-mesure-solveur.md#supérieur-21-novembre) a été validé et mesuré sur deux tailles. Les douze passages sont faisables. À 960 étudiants, la médiane souple passe de +5 à 0. [Mesures et limites](../../conception/moteur-planification/mesures.md).
 
 ## Fonctions

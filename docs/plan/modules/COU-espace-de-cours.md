@@ -9,6 +9,8 @@
 - devoirs ;
 - échanges.
 
+**Gratuit, dans l'espace enseignant** ([parcours et applications](../parcours-et-applications.md), § 4, 4 déc.) : supports, devoirs, sondages et échanges sont des actions gratuites ; ce module n'est pas vendu. L'envoi des supports suit un quota de stockage par établissement (réponse 4).
+
 Les offres de stage sont passées dans [STA](STA-stages-alternance.md) le 13 novembre (COU-07 y est devenue STA-01).
 
 Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : supports, annonces, devoirs, questions. Les quiz restent dans QJE, et les questions au format Moodle entrent par QJE-02. Ouvrir un outil extérieur est COU-09, reporté.
