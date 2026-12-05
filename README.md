@@ -436,7 +436,7 @@ Le pas à pas, les secrets à préparer et le retour arrière sont dans [`DEPLOI
 | [docs/conception/](docs/conception/README.md) | Architecture multi-écoles, moteur et catalogue, déploiement, supervision, socle neutre, modèle du scolaire, contrat des jeux |
 | [docs/README.md](docs/README.md) | Index complet de la documentation |
 | [DEPLOIEMENT.md](DEPLOIEMENT.md) | Production : installation, mise à jour, sauvegardes, supervision, retour arrière |
-| [DESIGN.md](DESIGN.md) | Système visuel « panneau à volets » |
+| [DESIGN.md](DESIGN.md) | Charte et règles d'interface |
 | [PRODUCT.md](PRODUCT.md) | Utilisateurs, contexte, fonctions et principes du produit |
 | [docs/etude-marche/](docs/etude-marche/README.md) | Concurrents, problèmes des écoles, arguments |
 | [docs/recette/](docs/recette/scenarios-de-test.md) | Scénarios de recette, essais de restauration et de supervision |
