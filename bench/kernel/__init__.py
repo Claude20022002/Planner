@@ -1,6 +1,7 @@
 """Adaptateur mono-fil du noyau Java pour le banc MOT-14."""
 
 from functools import cache
+import os
 from pathlib import Path
 from subprocess import CalledProcessError, TimeoutExpired, run
 from tempfile import TemporaryDirectory
@@ -15,8 +16,9 @@ from bench.verifier.inputs import InputError, WEIGHTS
 from .export import exporter
 from .rapport import rapprocher, scores_concordent
 
-SOURCES = Path(__file__).with_name("java")
-TRAVAIL = SOURCES.parents[1] / ".local" / "kernel"
+OUTILS = Path(__file__).with_name("java")
+SOURCES = Path(os.environ.get("CX25_NOYAU", OUTILS.parents[2] / "solver/src/main/java/ma/hestim/solver/noyau"))
+TRAVAIL = OUTILS.parents[1] / ".local" / "kernel"
 CODES = (*HARD_CODES, *WEIGHTS)
 
 
@@ -33,7 +35,7 @@ def compiler():
     dossier = TemporaryDirectory(prefix="java-", dir=TRAVAIL)
     try:
         run(["javac", "-encoding", "UTF-8", "--release", "17", "-d", dossier.name,
-             *sorted(map(str, SOURCES.glob("*.java")))], check=True, capture_output=True, text=True, timeout=60)
+             *sorted(map(str, SOURCES.glob("*.java"))), *sorted(map(str, OUTILS.glob("*.java")))], check=True, capture_output=True, text=True, timeout=60)
     except BaseException:
         dossier.cleanup()
         raise
@@ -43,7 +45,7 @@ def compiler():
 def commande(chemin, *options):
     """Construit la commande Java mono-fil à partir d'un export N1."""
     return ["java", "-XX:+UseSerialGC", "-XX:ActiveProcessorCount=1", "-cp",
-            compiler().name, "Noyau", str(chemin), *map(str, options)]
+            compiler().name, "ma.hestim.solver.noyau.NoyauBanc", str(chemin), *map(str, options)]
 
 
 def lire_resultat(texte, index):

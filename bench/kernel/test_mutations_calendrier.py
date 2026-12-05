@@ -8,7 +8,7 @@ import pytest
 from bench.generator import generate
 from bench.generator.specs import normalize
 
-from . import SOURCES, commande
+from . import OUTILS, SOURCES, commande
 from .export import exporter
 from .test_calendrier import (
     test_jour_ferme_voeux_et_volume_par_delta as _volume,
@@ -23,7 +23,7 @@ from .test_noyau import _java
 def _compiler(source, classes):
     autres = sorted(p for p in SOURCES.glob("*.java") if p.name != source.name)
     retour = run(["javac", "--release", "17", "-encoding", "UTF-8", "-d", str(classes),
-                  *map(str, autres), str(source)], capture_output=True, text=True, timeout=60)
+                  *map(str, autres), *map(str, OUTILS.glob("*.java")), str(source)], capture_output=True, text=True, timeout=60)
     assert retour.returncode == 0, retour.stderr
 
 
@@ -32,7 +32,8 @@ def _couplage(tmp_path, java=_java):
     chemin = tmp_path / "couplage.n1"
     exporter(cas, chemin, "full")
     source = tmp_path / "SondeCouplage.java"
-    source.write_text("""import java.nio.file.Path;
+    source.write_text("""package ma.hestim.solver.noyau;
+import java.nio.file.Path;
 import java.util.SplittableRandom;
 
 public class SondeCouplage {
@@ -60,7 +61,7 @@ def _java_avec_classes(chemin, *options, mutant=None, sonde=None):
     if classes:
         cmd[i + 1] = pathsep.join(map(str, classes))
     if sonde is not None:
-        cmd[i + 2] = "SondeCouplage"
+        cmd[i + 2] = "ma.hestim.solver.noyau.SondeCouplage"
     retour = run(cmd, capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert retour.returncode == 0, retour.stderr
     return retour.stdout

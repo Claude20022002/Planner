@@ -32,7 +32,7 @@ def choisir(dossier, candidats):
         lignes.append(" ".join(map(str, champs)))
     trace.write_text("\n".join(lignes) + "\n", encoding="ascii")
     cmd = commande(chemin, trace)
-    cmd[5] = "EssaiPartiel"
+    cmd[5] = "ma.hestim.solver.noyau.EssaiPartiel"
     resultat = run(cmd, check=True, capture_output=True, text=True, timeout=15)
     cout, *placements = resultat.stdout.splitlines()
     return index.affectations([tuple(map(int, l.split())) for l in placements]), int(cout)

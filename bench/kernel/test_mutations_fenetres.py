@@ -4,7 +4,7 @@ from subprocess import run
 
 import pytest
 
-from . import SOURCES
+from . import OUTILS, SOURCES
 from .test_fenetres import (
     GRAINES_REPRISE, cas_delta, cas_propositions, cas_reprise, dossier, lancer, observer_temoins,
     verifier_epinglee, verifier_moyen_fenetre, verifier_reprises, verifier_temoin_global,
@@ -59,7 +59,7 @@ def compiler_mutant(dossier, *mutations):
             copie.write_text(sources[fichier.name], encoding="utf-8")
             fichier = copie
         fichiers.append(str(fichier))
-    compilation = run(["javac", "-encoding", "UTF-8", "--release", "17", "-d", str(classes), *fichiers],
+    compilation = run(["javac", "-encoding", "UTF-8", "--release", "17", "-d", str(classes), *fichiers, *map(str, OUTILS.glob("*.java"))],
                       capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert compilation.returncode == 0, compilation.stderr
     return classes

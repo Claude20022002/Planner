@@ -40,7 +40,7 @@ class NoyauDeplacements:
             chemin = Path(self.dossier.name) / "instance.n1"
             self.index = exporter(instance, chemin, "full", depart)
             self.cmd = commande(chemin)
-            self.cmd[self.cmd.index("-cp") + 2] = "Deplacements"
+            self.cmd[self.cmd.index("-cp") + 2] = "ma.hestim.solver.noyau.Deplacements"
         except BaseException:
             self.dossier.cleanup()
             raise

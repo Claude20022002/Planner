@@ -21,9 +21,9 @@ GRAINES_REPRISE = {"BASE": 3, "GUIDE": 1, "FILTRE": 3, "ETALONNAGE": 1, "DESCENT
 def lancer(*arguments, entree=None, classes=None, verifier_sortie=True):
     cmd = commande(*arguments) if classes is None else [
         "java", "-XX:+UseSerialGC", "-XX:ActiveProcessorCount=1", "-cp",
-        str(classes), "Noyau", *map(str, arguments),
+        str(classes), "ma.hestim.solver.noyau.NoyauBanc", *map(str, arguments),
     ]
-    cmd[5] = "EssaiFenetre"
+    cmd[5] = "ma.hestim.solver.noyau.EssaiFenetre"
     cmd.insert(1, "-Dfile.encoding=UTF-8")
     resultat = run(cmd, input=entree, capture_output=True, text=True, encoding="utf-8", timeout=180)
     if verifier_sortie:

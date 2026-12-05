@@ -1,4 +1,5 @@
 // Présente au sélectionneur des instantanés successifs pour les épreuves de construction.
+package ma.hestim.solver.noyau;
 import java.io.IOException;
 import java.nio.file.Path;
 

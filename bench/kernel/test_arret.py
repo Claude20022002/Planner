@@ -45,7 +45,8 @@ def test_arret_demande_pendant_le_recuit(dossier):
     chemin = dossier / "recuit.n1"
     exporter(instance, chemin, "full", instance["planted"])
     source = dossier / "SondeArret.java"
-    source.write_text("""import java.nio.file.Files;
+    source.write_text("""package ma.hestim.solver.noyau;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.concurrent.FutureTask;
@@ -72,7 +73,7 @@ final class SondeArret {
         // Attendre un coup du recuit avant de creer le signal et de lancer le chronometre.
         long debutAttente = System.nanoTime();
         while (Arrays.stream(fil.getStackTrace()).noneMatch(cadre ->
-                cadre.getClassName().equals("Recuit") && cadre.getMethodName().equals("essayer"))) {
+                cadre.getClassName().equals(Recuit.class.getName()) && cadre.getMethodName().equals("essayer"))) {
             if (recherche.isDone() || System.nanoTime() - debutAttente >= TimeUnit.SECONDS.toNanos(5)) {
                 throw new AssertionError("Aucun coup de recuit observe");
             }
@@ -99,7 +100,7 @@ final class SondeArret {
     assert compilation.returncode == 0, compilation.stderr
     cmd = commande(chemin, dossier / "signal")
     position = cmd.index("-cp") + 1
-    cmd[position:position + 2] = [str(dossier), "SondeArret"]
+    cmd[position:position + 2] = [str(dossier), "ma.hestim.solver.noyau.SondeArret"]
     resultat = run(cmd, capture_output=True, text=True, timeout=15)
     assert resultat.returncode == 0, resultat.stderr
 

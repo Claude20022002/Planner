@@ -1,4 +1,5 @@
 // Point d'entrée de test des fenêtres, indépendant de la commande Noyau.
+package ma.hestim.solver.noyau;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
