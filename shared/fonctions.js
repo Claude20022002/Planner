@@ -34,10 +34,10 @@ export const QUIZ_DANS_L_APPLICATION = false;
 export const SURVEILLANCES_ACTIVES = false;
 
 /**
- * Annonces écrites par les enseignants à leurs classes (plan multi-établissements, lot EC-5). Décision
- * du chef de projet, le 20 octobre : pas d'annonces d'enseignant pour le moment, et pas d'entrée de menu.
- * Le code reste : le serveur ferme l'envoi par sa variable ANNONCES_ENSEIGNANTS_ACTIVES, et les deux se
- * rallument ensemble. Un responsable de filière écrit toujours à sa filière ; tous lisent leurs
- * annonces reçues. Passer à true pour rendre l'entrée « Annonces » du menu de l'enseignant.
+ * Annonces écrites par les enseignants à leurs classes (COU-12, visa du chef le 5 décembre 2026).
+ * L'entrée « Annonces » du menu enseignant est visible. Le serveur n'accepte l'envoi que si sa
+ * variable ANNONCES_ENSEIGNANTS_ACTIVES vaut « true ». Les deux se règlent ensemble à la mise en
+ * service, puis le site est reconstruit. Un responsable de filière voit le menu même si l'envoi
+ * est fermé. Tout le monde lit les annonces reçues.
  */
-export const ANNONCES_ENSEIGNANTS_ACTIVES = false;
+export const ANNONCES_ENSEIGNANTS_ACTIVES = true;

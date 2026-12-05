@@ -104,6 +104,21 @@ sequenceDiagram
 | Mobile | Lecture seule |
 | Accusé `lu_le` | Visible auteur, pas aux camarades (aligné esprit COU-05) |
 
+### 4.5 Revue au code, 5 décembre 2026
+
+Revue faite après la fusion de `origin/main` (`0d06663a`). Fichiers lus : `backend/services/annonces/annonces.js`, `interrupteur.js`, `backend/routes/annonceRoutes.js`, `backend/utils/fichiers.js`, `backend/services/bibliotheque/fichiers.js`, le menu enseignant de `navigation.jsx`, les écrans mobiles `alertes.jsx` et `annonce/[id].jsx`.
+
+Les six points sont conformes. La bascule et le plafond de la question 5 suivent cette revue.
+
+| Point | Résultat |
+|---|---|
+| Enseignant, ses groupes seulement | conforme. `verifierCible` accepte un groupe où il enseigne, et les sous-groupes de ce groupe. Le public est `etudiants`. Un autre groupe, un autre public, une filière, un niveau, un campus ou l'établissement répondent 403. |
+| Interrupteur éteint | conforme. La réponse est 403 `ANNONCES_CLASSES_FERMEES`. La liste de cibles est vide. L'entrée de menu enseignant est absente. Le responsable de filière et l'administration ne dépendent pas de l'interrupteur. |
+| Destinataires figés | conforme. Les lignes `AnnonceDestinataire` sont écrites à la publication. Aucune route ne les ajoute ensuite. |
+| Pièces jointes | conforme. La limite est 5 Mo. Les types sont PDF, PNG, JPEG et WebP. `verifierFichier` contrôle la signature du contenu avec la table `SIGNATURES`, la même que BIB-05. Le nom perd son chemin. Le téléchargement part en pièce jointe. Le fichier n'est pas exécuté. Il n'y a pas d'antivirus produit, comme BIB-05. |
+| Mobile | conforme. L'écran lit l'annonce, pose l'accusé à l'ouverture, et ouvre la pièce jointe sur le site. Il n'y a pas d'écran d'envoi. |
+| Accusé `lu_le` | conforme. `GET /api/annonces/:id/lecteurs` est réservé à l'auteur et à l'administration. Un autre enseignant reçoit 403. Le détail ne contient que l'accusé du compte qui lit. |
+
 ## 5. Fichiers créés ou modifiés
 
 | Fichier | Créé / modifié | Rôle | Taille visée |
@@ -111,7 +126,10 @@ sequenceDiagram
 | `docs/conception/espace-de-cours/cou-12-annonces-enseignants.md` | créé | Plan | — |
 | `shared/fonctions.js` | modifié | Flag `true` | 1 ligne |
 | `backend/.env.example`, `.env.docker.example` | modifié | Défaut / commentaire bascule | court |
-| `backend/tests/integration/annonces.test.js` | modifié | Cas flag ON enseignant | — |
+| `backend/tests/integration/annonces.test.js` | modifié | Cas flag ON enseignant, plafond des 20 | — |
+| `backend/services/annonces/plafondEmail.js` | créé | Jour civil et décision du plafond | court |
+| `backend/services/annonces/quotaEmail.js` | créé | Compte en base, refus 429, envoi des courriels | court |
+| `backend/tests/utils/plafondAnnoncesEmail.test.js` | créé | Jour civil, seuil, horloge simulée | court |
 | `docs/plan/modules/COU-espace-de-cours.md` | modifié | État COU-12 + critère | — |
 | `docs/sessions/…` | créé | Fiche | — |
 | Éventuels correctifs PJ / droits | modifié | Seulement si la revue trouve un trou | court |

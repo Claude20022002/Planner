@@ -28,7 +28,7 @@ Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : suppo
 - **Livré par l'espace de cours (E-0 à E-10)** :
   - migrations 0042 et 0043 ;
   - dates d'ouverture (EC-1, migration 0056) ;
-  - annonces des enseignants (EC-5, **éteintes** par `ANNONCES_ENSEIGNANTS_ACTIVES`) ;
+  - annonces des enseignants (EC-5, **rallumées** par COU-12, interrupteur `ANNONCES_ENSEIGNANTS_ACTIVES`) ;
   - lien de visio (EC-11, migration 0058).
 - **Sondage de l'enseignant à sa classe** (EC-9, migration 0059, fusionné le 7 novembre) : anonyme, derrière l'interrupteur de l'école. Dépouillement papier (EP-18, migration 0091) : l'enseignant saisit les voix papier ; le seuil d'anonymat porte sur les réponses en ligne seulement (décision du chef du 29 nov.), le papier reste toujours visible.
 - **Devoirs** : le code existe (`devoirRoutes`) mais est **éteint** (`DEVOIRS_ACTIFS=false`). Le retour des devoirs avec rendu de fichier est décidé depuis le 25 octobre.
@@ -47,7 +47,7 @@ Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : suppo
 | COU-09 | LTI : ouvrir un outil extérieur dans l'espace de cours | EC-12 | — | L | — | reporté |
 | COU-10 | Cours en ligne : modules, leçons (texte, vidéo, document), conditions d'accès, progression et achèvement par élève, attestation d'achèvement par DOC-01 | — | 4 | XL | COU-02, BIB-01 | à faire |
 | COU-11 | Classe virtuelle : salle de visio créée avec la séance (outil libre hébergé, ou lien Meet, Zoom ou Teams), présence relevée, enregistrement seulement si l'école l'autorise | — | 4 | M | — | à faire |
-| COU-12 | Annonces de l'école et de la classe : rallumer les annonces éteintes après revue, ciblage par classe, niveau ou rôle, accusé de lecture avec COU-05 | — | libre | M | — | plan écrit (attente relecture) |
+| COU-12 | Annonces de l'école et de la classe. Envoi enseignant rallumé après revue. Un enseignant vise ses groupes de cours. L'administration et le responsable visent la classe, le niveau ou le rôle. L'accusé de lecture des annonces est déjà livré. COU-05 reste les supports. | — | libre | M | — | codé sur feat/cou-12-annonces-enseignants, à relire |
 | COU-13 | Cahier de textes et progression : contenu de chaque séance, travail à faire, progression prévue et réalisée par matière, rempli depuis la séance de l'emploi du temps | — | libre | M | — | à faire |
 
 ## Critères de « terminé »
@@ -57,11 +57,11 @@ Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : suppo
   - un étudiant ne voit que son rendu ;
   - le rendu tardif est marqué ;
   - un parcours complet le prouve.
-- **COU-05** : le « vu » ne s'affiche qu'à l'enseignant de la classe, jamais aux autres élèves.
+- **COU-05** : le « vu » d'un support ne s'affiche qu'à l'enseignant de la classe, jamais aux autres élèves. L'accusé de lecture d'une annonce est déjà livré. La liste des lecteurs est réservée à l'auteur. COU-12 ne reprend pas COU-05.
 - **Toute fonction qui fait télécharger un support ou un document** : le poids est affiché avant le téléchargement, et le téléchargement reprend après une coupure (N3, décision du chef du 21 nov. ; R10 de la [synthèse des concurrents](../../etude-marche/14-reprendre-et-depasser.md)).
 - **COU-10** : un élève reprend un cours là où il l'a laissé, sur le téléphone comme sur le site ; l'enseignant voit l'avancement de sa classe.
 - **COU-13** : une séance reportée garde son contenu au cahier de textes ; l'élève absent voit le travail à faire.
-- **COU-12** : un enseignant publie une annonce à un de ses groupes de cours lorsque les interrupteurs sont allumés ; un étudiant du groupe la reçoit et peut la marquer lue.
+- **COU-12** : les deux interrupteurs sont allumés ensemble. Un enseignant publie une annonce aux étudiants d'un de ses groupes de cours. Un étudiant du groupe la reçoit et peut la marquer lue. La vingt-et-unième annonce avec courriel du même jour civil répond 429, code `ANNONCES_EMAIL_QUOTA`. Une annonce sans courriel passe. L'administration et un responsable de filière ne sont pas plafonnés.
 
 ## Exigences produit
 
