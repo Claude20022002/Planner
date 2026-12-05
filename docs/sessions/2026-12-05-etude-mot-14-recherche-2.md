@@ -30,7 +30,7 @@ Remarque : un `grep` qui comptait les leçons épinglées a parcouru aussi les f
 
 ## Vérifié
 
-- Prototype : copie de `bench/` à `723961c7` dans le dossier temporaire de la session (`C:\Users\clusa\AppData\Local\Temp\claude\s\197635970573\scratchpad\r14\`) ; rien d'écrit dans un dossier de travail du dépôt, aucun serveur.
+- Prototype : copie de `bench/` à `723961c7` dans le dossier temporaire de la session, copié avec le script et les 140 résultats dans `..\travaux-planner\hors-depot\r14-prototype-2026-12-05\` (hors dépôt, voir son `LISEZMOI.md`) ; rien d'écrit dans un dossier de travail du dépôt, aucun serveur.
 - Empreintes : `723961c7` et prototype à variante vide, identiques avec et sans paquets ; variantes 23 et 123 identiques sans paquet.
 - Chaque témoin `feasible` passe le vérificateur indépendant (`bench.verifier.verify`).
 - **Non vérifié** : la minimalité de R (glouton) ; le débit sans paquet en paires alternées (épreuve 3, à faire sur le code du lot) ; les petits cas ne sont qu'écrits (tests du lot).
