@@ -301,7 +301,7 @@ const en = {
   },
   gen: {
     tabs: { run: 'Generate', versions: 'Versions' },
-    intro: 'The Timefold service computes a typical week (time slot and room of each session; teachers and groups are already set by the teaching assignments), which is then rolled out over every week of the period until the planned hours are reached. Each session goes through the planning rules again: a blocked date (holiday, exam, booking…) is skipped. Sessions placed by hand are kept.',
+    intro: 'The scheduling service computes a typical week (time slot and room of each session; teachers and groups are already set by the teaching assignments), which is then rolled out over every week of the period until the planned hours are reached. Each session goes through the planning rules again: a blocked date (holiday, exam, booking…) is skipped. Sessions placed by hand are kept.',
     programs: 'Programs',
     programsHelp: 'No selection: every program of the period.',
     start: 'Start generation',

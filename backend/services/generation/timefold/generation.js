@@ -1,3 +1,4 @@
+/** Génération automatique en tâche de fond, avec suivi de la semaine type et du déploiement. */
 import { Filiere, GenerationSession, Periode } from "../../../models/index.js";
 import { ErreurMetier } from "../../planning/enseignements.js";
 import { dateDesContraintes, preparerContraintes } from "../../moteur/contraintes/avantGeneration.js";
@@ -7,12 +8,11 @@ import { lirePoidsDuSolveur } from "../../moteur/valeurs/poidsDuSolveur.js";
 import { construireProbleme, pourLeSolveur } from "./probleme.js";
 import { arreterCalcul, attendreSolution, lancerCalcul } from "./solveurClient.js";
 import { deployerSemaineType } from "./deploiement.js";
-import { aCorriger, dureeAutomatique, resume } from "./rapport.js";
+import { aCorriger, bilanCalcul, dureeAutomatique, origineCalcul, resume } from "./rapport.js";
 import { accorder } from "../../../../shared/accords.js";
 
 /**
- * Génération automatique par Timefold (phase E), en tâche de fond : construction du problème,
- * calcul de la semaine type par le service `solver/`, puis déploiement sur le semestre sous les
+ * Le service `solver/` calcule la semaine type. Planner la déploie sur le semestre sous les
  * règles de la phase B. L'avancement et le rapport final vivent dans GenerationSession, que le
  * frontend interroge, avec l'étape en cours (config.etape : preparation, calcul, placement ; R-4).
  * Sans durée demandée, la durée du calcul suit la taille du problème (rapport.js).
@@ -55,7 +55,7 @@ const executer = async (session, { id_periode, id_filieres, dureeSecondes, user 
 
         await etape(session, "placement", { progress: 75, last_message: "Placement des séances sur les semaines du semestre" });
         const filieres = id_filieres.length ? await Filiere.findAll({ where: { id_filiere: id_filieres }, attributes: ["code_filiere"] }) : [];
-        const libelle = `Timefold ${periode.code} ${periode.annee?.libelle ?? ""}${filieres.length ? ` · ${filieres.map((f) => f.code_filiere).join(", ")}` : ""}`.trim();
+        const libelle = `Génération automatique ${periode.code} ${periode.annee?.libelle ?? ""}${filieres.length ? ` · ${filieres.map((f) => f.code_filiere).join(", ")}` : ""}`.trim();
         const deploiement = await deployerSemaineType({
             periode,
             placements: etat.lecons,
@@ -72,10 +72,12 @@ const executer = async (session, { id_periode, id_filieres, dureeSecondes, user 
 
         const nonPlaces = deploiement.enseignements.filter((e) => !e.complet);
         const leconsEnConflit = (etat.leconsEnConflit ?? []).filter((l) => index[l]).map((l) => index[l].module);
+        const calcul = origineCalcul(etat);
         const rapport = {
             // Ce que lit l'administration (M-3) : des chiffres positifs, puis quoi corriger et où
             resume: resume({ enseignements: deploiement.enseignements, exclus, creees: deploiement.creees }),
             a_corriger: aCorriger({ avertissements, exclus, enseignements: deploiement.enseignements, leconsEnConflit }),
+            ...bilanCalcul({ calcul, etat, index, probleme }),
             // Ancien champ, lu par l'écran actuel en attendant le résumé : les conflits à l'arrivée (toujours 0),
             // et non plus le score interne du solveur, qui affichait « −142 »
             regles_dures_enfreintes: 0,
@@ -103,7 +105,7 @@ const executer = async (session, { id_periode, id_filieres, dureeSecondes, user 
             nb_non_placees: nonPlaces.length + exclus.length,
             nb_conflits: 0,
             duration_ms: Date.now() - debut,
-            config: { ...(session.config || {}), rapport },
+            config: { ...(session.config || {}), calcul, rapport },
         });
     } catch (error) {
         // Un refus du contrôle de place garde tous ses manques dans le rapport, pour l'écran
@@ -121,7 +123,7 @@ export const lancerGeneration = async ({ id_periode, id_filieres = [], dureeSeco
     const periode = await Periode.findByPk(id_periode);
     if (!periode) throw new ErreurMetier("Période introuvable", 404);
     const session = await GenerationSession.create({
-        label: `Génération Timefold ${periode.code}`,
+        label: `Génération automatique ${periode.code}`,
         date_debut: periode.date_debut,
         date_fin: periode.date_fin,
         status: "running",
