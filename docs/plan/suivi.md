@@ -6,6 +6,12 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 5 décembre 2026, 6 h 50 (coordinateur de nuit)
+
+**Fusionnées** : **#343** QUA-13 lot a (6 h 43) ; **#342** correctif de l'import des enseignants (6 h 47). CI verte avant chaque fusion ; CI de `main` à `685f02cf` en cours.
+
+**Fusionnées cette nuit par le coordinateur, en tout** : #337, #338, #326, #325, #319, #339, #327, #340, #341, #343, #342. **Attendent le chef** : #331 (plan R14, Q52 et Q53) ; #322 (coordination du 30 nov., contenue dans `main`, à fermer) ; la PR de cette coordination.
+
 ## État au 5 décembre 2026, 6 h 15 (coordinateur de nuit)
 
 **Fusionnée** : **#341** ADM-11 (5 h 01) ; CI de `main` entièrement verte à `d443c6fb`, publications comprises.
@@ -472,7 +478,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [QUA-05](modules/QUA-qualite-docs.md) | Supprimer les branches et les dossiers de travail morts, après vérification de leur… | libre | S | à faire |  |
 | [QUA-06](modules/QUA-qualite-docs.md) | `docs/users.xlsx` | 0 | S | fait (personnes fictives, rien à réécrire) |  |
 | [QUA-07](modules/QUA-qualite-docs.md) | Protéger `main` | 0 | S | fait : les 6 contrôles de la CI sont exigés (contournable seulement par `gh pr merge --admin`) |  |
-| [QUA-13](modules/QUA-qualite-docs.md) | Profils de recette automatiques : chaque rôle joue son parcours complet sur une base neuve (du premier compte administrateur à l'usage de chaque entité), rapport avec captures | libre, demande du chef du 28 nov. | L | en cours : plan visé (#325, 30 nov.) ; **lot a** (administration) PR #343 (5 déc.) ; lots b à d et flux de CI à venir | #325, #343 |
+| [QUA-13](modules/QUA-qualite-docs.md) | Profils de recette automatiques : chaque rôle joue son parcours complet sur une base neuve (du premier compte administrateur à l'usage de chaque entité), rapport avec captures | libre, demande du chef du 28 nov. | L | en cours : plan visé (#325, 30 nov.) ; **lot a** (administration) fait : #343 fusionnée le 5 déc. (6 h 43) ; lots b à d et flux de CI à venir | #325, #343 |
 | [VSC-09](modules/VSC-vie-scolaire.md) | Activités et clubs | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [VSC-11](modules/VSC-vie-scolaire.md) | Mémoires et projets de fin d'études (sans VSC-02 depuis le 26 nov.) | 3 | M | à faire ; parité, placée le 26 nov. |  |
 | [VSC-12](modules/VSC-vie-scolaire.md) | Choix des options et matières facultatives | 5 | M | à faire ; parité, placée le 26 nov. |  |

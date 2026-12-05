@@ -7,6 +7,17 @@
 | Dossier de travail | `..\travaux-planner\coordination-2026-12-05` |
 | Suite de | `PROMPT-REPRISE-2026-12-05-nuit.md` (`b3adb005`, puis `5c8a2096`) |
 
+## Message au chef (réveil)
+
+1. **Fusionnées cette nuit** : #337, #338, #326, #325, #319, #339 (noyau dans `solver/`), #327, #340 (QUA-14), #341 (ADM-11, migration 0098), #343 (QUA-13 lot a : recette automatique de l'administration, base neuve → mois publié), #342 (correctif de l'import des enseignants, trouvé par la recette). CI de `main` verte.
+2. **Q1 · R14 (#331)** : viser Q52 (O1 + O2 sur la règle R, sans O3) et Q53 (plafonds) ? Proposition : oui (5/5 graines à 40 paquets, 115 et 307 paires, contre 0/5) ; objection : à 307 paires, 0,95 expulsion par coup demeure (Q58).
+3. **Q2 · Sceau** : un `grep` de comptage de Claude n° 1 a lu les fichiers des graines 301 à 303. Le sceau tient-il ? Proposition : oui (un nombre d'épinglées, ni solution ni score) ; objection : le principe est rompu, tirer d'autres graines.
+4. **Q3 · Import** : une adresse qui appartient à un compte d'un autre rôle (administrateur compris) le fait passer enseignant. Proposition : refuser la ligne ; objection : une école peut vouloir un rôle cumulé.
+5. **Q4 · Enseignant à l'unité** (manque trouvé par la recette, aucune fonction) : créer une fonction ADM (fiche et compte dans un formulaire) ? Objection : ADM-03 et ADM-04 pourraient suffire.
+6. **Q5 à Q8** : l'ajout de 2 h 05 (serveur, chantiers), reçu par relais, n'a pas servi : confirmez-vous ? `gh pr update-branch` est refusé à ma session : ajouter une règle de permission ? Fermer #322 (contenue dans `main`) ? `personnes.spec.cjs` instable sur `main` : une fonction QUA ?
+7. **Agents** : Claude n° 1 finit la passe de documentation du noyau (branche du banc) ; Cursor et Codex libres ; le sous-agent de QUA-13 a fini.
+8. **Décisions prises en votre absence, à confirmer** : #327 fusionnée après vérification locale (sans `update-branch`) ; ADM-11 confiée à Cursor ; R14 contestée avant le plan ; QUA-13 lot a confié à un sous-agent ; correctif de l'import validé par moi (S). Détail : `decisions.md`, 5 déc.
+
 ## Fait
 
 | Objet | Où |
@@ -104,5 +115,16 @@ Reste à faire : rapport du sous-agent de QUA-13, relecture, PR ; documentation 
 | Question au chef : un import qui reprend l'adresse d'un compte d'un autre rôle le fait passer enseignant (`decisions.md`, 5 h 55) | — |
 
 Reste à faire : CI de #342 et #343, puis fusion ; documentation de Claude n° 1 ; message au chef au réveil.
+
+## Suite (6 h 15 à 6 h 50)
+
+| Objet | Où |
+|---|---|
+| **#343 fusionnée** (6 h 43, `f159ab70`) et **#342 fusionnée** (6 h 47, `685f02cf`) : CI verte avant chaque fusion, aucun fichier commun (la recette importe des lignes complètes) | GitHub |
+| Message au chef écrit en tête de cette fiche | — |
+
+Reste à faire : CI de `main` à `685f02cf` ; documentation de Claude n° 1 (relire, pousser) ; la PR de cette coordination, à ouvrir pour le chef.
+
+**Prompt de reprise (à jour)** : lis `PROMPT-REPRISE-2026-12-05-nuit.md` puis cette fiche ; tour d'état (`boites\envoyer.ps1 -Etat`, `sortie\` de codex, cursor et claude-1, `gh pr list`) ; puis le dernier « Reste à faire ». Bases locales : `planner_mysql_nuit` (3341) et `planner_mysql_qua13` (3351), jetables ; Claude n° 1 garde `planner_mysql_marge` (3331).
 
 Reste à faire (4 h 15, pour mémoire) : CI de #340 puis fusion ; ADM-11, corrections de Cursor puis parcours rejoués, PR, fusion ; R14 (relecture du rapport de Claude n° 1, plan au chef) ; bascule du banc sur `solver/` après E2 (à confier : `etude/mot-14-banc-solveur` est la branche où écrit Claude n° 1) ; QUA-13 lot a (à proposer à Claude n° 1 après R14).

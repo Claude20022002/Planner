@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | ouverte |
+| État | **terminée** : PR #342 fusionnée le 5 déc. (6 h 47, `685f02cf`), CI verte ; régression prouvée par le coordinateur (3 rouges sur `main`, 18/18 avec le correctif) |
 | Agent | agent de Cursor (sans éditeur) |
 | Modèle recommandé | le plus fort de Cursor, effort moyen : transaction et tests d'intégration |
 | Attribuée le | 2026-12-05 (nuit), par le coordinateur ; défaut trouvé par la recette QUA-13 lot a |
