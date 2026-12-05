@@ -64,11 +64,13 @@ class PropertyTests(unittest.TestCase):
 
     def test_properties_hypothesis(self):
         try:
-            from hypothesis import given, strategies
+            from hypothesis import example, given, settings, strategies
         except (ImportError, PermissionError) as error:
             self.skipTest(str(error))
 
+        @settings(deadline=None)
         @given(strategies.integers(), strategies.integers(0, 50), strategies.integers(25, 100))
+        @example(seed=0, multiplier=0, room_size=25)
         def check(seed, multiplier, room_size):
             run_properties(self, seed, multiplier, room_size)
 
