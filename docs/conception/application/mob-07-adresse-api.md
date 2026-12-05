@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) · chantier MOB ouvert par le chef le 2026-12-05 |
 | Issue | #379 |
 | Branche | `feat/mob-07-adresse-api` |
-| Rédigé par | Whissy (`WhissyMt`), avec Claude Code, le 2026-12-05 |
+| Rédigé par | Whissy (`WhissyMt`), avec Claude Code, le 2026-12-05 ; complété le 2026-12-06 (règles d'interface, questions 3, 12 et 13) |
 | **Validé** | en attente : **le chef** (question de produit n° 1, et sécurité : où partent les identifiants) |
 | Source mesurée | `origin/main` `0d06663a` |
 
@@ -42,7 +42,7 @@ Mots du plan : une **installation** est un serveur Planner, c'est-à-dire une or
 |---|---|---|---|---|
 | 1 | **(produit, chef)** Comment l'utilisateur donne-t-il l'adresse de son installation ? | **Un champ d'adresse** au premier lancement, et **un lien** `iplanner://installation?adresse=…` que l'école peut envoyer ou afficher en QR code (l'appareil photo du téléphone l'ouvre) ; le lien ne fait que **préremplir** le champ. Dans les deux cas, un écran de **confirmation**. Pas de code d'école : il demande un annuaire central (MOB-04, PLA-10) et un envoi vers lui (EP-13). Pas de QR code seul : il manque partout où l'école n'a rien à projeter (EP-18) | | **oui** |
 | 2 | Que devient l'adresse inscrite dans la construction ? | Elle devient **facultative** et sert d'**adresse proposée** : si elle existe, elle est prise **sans écran**, comme aujourd'hui, donc rien ne change pour les utilisateurs actuels ; « Changer d'installation » reste possible depuis la connexion. Sans adresse dans la construction, l'écran s'affiche au premier lancement. `eas.json` ne change pas | | oui |
-| 3 | Que montre la confirmation ? | Le **nom de domaine** en clair (`planner.exemple.org`), le **nom et le logo** de l'école lus sur `GET /api/etablissement`, et deux boutons : « C'est mon école » et « Modifier ». Une adresse qui ne répond pas comme une installation Planner (pas de JSON avec un `nom`) est refusée avec le message « Cette adresse n'est pas une installation Planner » | | oui |
+| 3 | Que montre la confirmation ? | Le **nom de domaine** en clair (`planner.exemple.org`), le **nom et le logo** de l'école lus sur `GET /api/etablissement`, et deux boutons-verbes (RI-07) : « Utiliser cette adresse » (action principale) et « Modifier l'adresse ». Une adresse qui ne répond pas comme une installation Planner (pas de JSON avec un `nom`) est refusée, la saisie gardée, avec un message qui dit quoi faire (RI-31) : « Cette adresse ne mène pas à Planner. Vérifiez-la auprès de votre école. » | | oui |
 | 4 | Quelles adresses sont acceptées ? | **HTTPS seul** hors développement (règle d'aujourd'hui). Saisie tolérante : `planner.exemple.org` devient `https://planner.exemple.org`. On garde l'**origine seule** (schéma, hôte, port) ; le chemin, la requête, le fragment et tout `nom@` sont retirés ; `http://` est refusé avec un message. Le certificat est contrôlé par le téléphone, sans exception | | oui |
 | 5 | Quand peut-on changer d'installation, et qu'est-ce qui est effacé ? | **Seulement déconnecté**, par « Changer d'installation » sur l'écran de connexion. Sont effacés le cache, l'identité de l'école et l'identifiant d'appareil (voir 6). Les jetons et l'inscription aux notifications le sont déjà à la déconnexion | | oui |
 | 6 | Un identifiant d'appareil par installation ? | **Oui** : un identifiant nouveau à chaque changement d'installation, pour que deux installations ne puissent pas reconnaître le même téléphone (même principe que l'invariant « une école n'apprend jamais qu'une personne a un compte dans une autre école », `docs/archives/plans/planner-multi-etablissements/10-verification.md`) | | non |
@@ -51,7 +51,8 @@ Mots du plan : une **installation** est un serveur Planner, c'est-à-dire une or
 | 9 | Une installation, ou plusieurs mémorisées ? | **Une seule à la fois**. Plusieurs écoles pour un même compte, c'est PLA-11, et la liste des écoles, MOB-04 | | non |
 | 10 | Où l'école trouve-t-elle son lien et son QR code ? | **Hors de MOB-07** : le format du lien est écrit ici (§ 4). L'afficher dans le site de l'école (page « Application mobile ») ou dans le courriel d'invitation est une petite fonction web, à inscrire par le coordinateur | | non |
 | 11 | Comment prouver « deux installations » sans serveur HTTPS de test ? | Sur l'émulateur, en développement (HTTP permis) : **deux serveurs locaux** (le serveur de développement, port 5000, et un second sur un autre port, avec une autre base de démonstration). L'essai en HTTPS se fait sur la préproduction, par le chef | | non |
-| 12 | Ordre avec MOB-11 (#366), qui modifie `connexion.jsx` et `i18n.js` | Coder **après la fusion de #366** si elle vient d'abord, sinon rebaser. Dans `connexion.jsx`, une seule ligne ajoutée (installation courante et « Changer ») | | non |
+| 12 | Ordre avec MOB-11 (#366), qui modifie `connexion.jsx`, `AuthContext.jsx` et `i18n.js` | Le coordinateur permet de partir de `feat/mob-11-ecrans` (#379). Proposition : le plan reste sur `origin/main` ; au « validé », si #366 est fusionnée, le code part de `main`, sinon la branche est **rebasée sur `feat/mob-11-ecrans`** avant le premier commit de code, et la PR le dit. Dans `connexion.jsx`, une seule ligne ajoutée (adresse courante et « Changer ») | | non |
+| 13 | Le mot montré à l'utilisateur | « Installation » est un mot du plan, pas de l'école (RI-28). À l'écran : **« adresse de l'école »** (« Adresse de l'école : planner.exemple.org · Changer »), même quand l'installation sert plusieurs écoles | | non |
 
 ## 4. Solution
 
@@ -64,7 +65,7 @@ Mots du plan : une **installation** est un serveur Planner, c'est-à-dire une or
 4. **Écran `app/installation.jsx`** : un champ (clavier d'adresse, sans correction automatique), puis « Continuer », la vérification, et la confirmation (question 3). Une fois confirmé : le cache, l'identité de l'école et l'identifiant d'appareil sont effacés, l'origine est enregistrée, puis on passe à `/connexion`.
 5. **Lien** `iplanner://installation?adresse=<origine>` : la route `installation` lit le paramètre et préremplit le champ. La vérification et la confirmation restent obligatoires (questions 1 et 8).
 6. **`auth/stockage.js`** : les jetons sont enregistrés avec leur origine (question 7), et l'identifiant d'appareil est tiré à nouveau à chaque changement (question 6).
-7. **`connexion.jsx`** : la ligne « Installation : planner.exemple.org · Changer ».
+7. **`connexion.jsx`** : la ligne « Adresse de l'école : planner.exemple.org · Changer » (question 13).
 8. **`i18n.js`** : les textes de l'écran, dans les langues que le fichier tient déjà.
 
 ## 5. Fichiers créés ou modifiés
@@ -103,6 +104,27 @@ Public servi d'abord : toutes les écoles. La fonction est neutre, sans pays ni 
 | **A. Élève sans téléphone** | Sans objet : il n'utilise pas l'application ; rien ne change pour lui | |
 | **B. Connexion lente ou coupée** | Une seule requête (`/api/etablissement`, quelques Ko, logo à part), délai de 10 s puis message « Installation injoignable, réessayez » ; le choix demande le réseau une fois, ensuite tout reste comme aujourd'hui | test du délai ; poids mesuré dans la PR |
 | **C. Ce qu'a l'école** | C1 : le lien peut être projeté en QR code ; C2 : l'adresse, courte, s'écrit au tableau ou sur papier | |
+
+## 7 quater. Règles d'interface (grille du § 9 de `regles-interface.md`)
+
+Les règles sont sur `origin/doc/etude-planificateurs` jusqu'à la fusion de #345 (relues le 6 déc.). Ce que prévoit l'écran `installation.jsx` ; la grille remplie va dans la PR.
+
+| N° | Point | Prévu |
+|---|---|---|
+| 1 | Une action principale | « Continuer », puis « Utiliser cette adresse » |
+| 2 | Clavier, focus | Champ puis boutons dans l'ordre ; « Continuer » sur la touche Entrée du clavier |
+| 3 | axe-core | Sans objet (application native) ; libellés vérifiés par les tests du point 4 |
+| 4 | Nom accessible, sans la couleur | Logo avec le nom de l'école en `accessibilityLabel` ; erreurs écrites, pas seulement en rouge |
+| 5 | Cibles | 48 px (`CIBLE_TACTILE`) |
+| 6 | Glisser | Aucun glisser |
+| 7 | Annuler, confirmer | Le choix de l'adresse est confirmé (il décide où partent les identifiants) ; « Modifier l'adresse » revient au champ, saisie gardée |
+| 8 | Quatre états | Vérification en cours, échec (injoignable, pas Planner, HTTP), confirmation ; « vide » : bouton désactivé tant que le champ est vide |
+| 9 | Messages | Chacun dit quoi faire et garde la saisie (questions 3 et 4) |
+| 10 | Mots | Question 13 ; textes dans `i18n.js` |
+| 11 | Attente | Indicateur dès 1 s ; à 10 s la vérification s'arrête avec « Réessayer », et « Arrêter » reste visible pendant l'attente |
+| 12 | Petit écran, grands caractères | Défilement ; essai à la taille de texte la plus grande de l'émulateur |
+| 13 | Droite à gauche | Styles `start` et `end`, pas `left` et `right` |
+| 14 | Mesures | Temps de la vérification et poids de `/api/etablissement`, dans la PR |
 
 ## 8. Tests
 
