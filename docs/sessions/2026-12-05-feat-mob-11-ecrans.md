@@ -51,35 +51,54 @@ Coder MOB-11 : un étudiant fait son premier accès (mot de passe provisoire) et
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOB-11 → codé, PR à ouvrir (`feat/mob-11-ecrans`)
-- Connexion (#364) : rien à pousser ; attend la réponse du chef sur ce qu'elle doit changer.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOB-11 → PR ouverte (#366), CI verte sur `3899ccfa`, fusion recommandée par le coordinateur après l'essai sur téléphone
+- Connexion (#364) : rien à pousser ; le coordinateur demande au chef ce qu'elle doit changer ; aucun code sur `feat/pla-connexion` avant sa réponse.
 
 ## Reste à faire, dans l'ordre
 
-1. Essai sur téléphone des quatre parcours (a), (b), (c), (e) ; corriger ce qu'il montre.
-2. Pousser la branche et ouvrir la PR (commandes ci-dessous), avec les écarts ci-dessus dans sa description.
-3. Après la réponse du chef dans #364 : la connexion, sur `feat/pla-connexion`.
+1. Essai sur téléphone (Expo Go) des quatre parcours : (a) premier accès, (b) oubli avec e-mail, (c) oubli sans e-mail, (e) double authentification. Écrire le résultat dans la PR #366 (ligne « Essai sur téléphone ») ; corriger ce qu'il montre.
+2. Le chef fusionne #366.
+3. Connexion (#364) : après la réponse du chef, questions puis plan sur `feat/pla-connexion`.
 
 ## Commandes
 
+Branche poussée, PR **#366** ouverte. Après une correction : `git push origin feat/mob-11-ecrans`.
+
+Essai sur téléphone (même Wi-Fi ; adresse du PC donnée par `ipconfig`), dans deux terminaux :
+
 ```powershell
-cd C:\Users\Z_THINKBOOK\planner
-git push -u origin feat/mob-11-ecrans
-gh pr create --base main --head feat/mob-11-ecrans --title "MOB-11 : premier accès, mot de passe oublié et code depuis le téléphone" --body-file <description>
+cd C:\Users\Z_THINKBOOK\planner\backend; npm run dev
+```
+
+```powershell
+cd C:\Users\Z_THINKBOOK\planner\mobile; $env:EXPO_PUBLIC_API_URL = "http://<ip-du-pc>:5000"; npx expo start
 ```
 
 ## Prompt de reprise
 
 ```text
-Tu reprends MOB-11 (premier accès et mot de passe oublié depuis le téléphone) pour Whissy
-(WhissyMt), sur la branche feat/mob-11-ecrans, dans C:\Users\Z_THINKBOOK\planner.
+Tu travailles pour Whissy (GitHub WhissyMt), collaboratrice de Planner (chef : Claude20022002),
+dans C:\Users\Z_THINKBOOK\planner. Whissy pousse et fusionne ses propres branches ; seul le
+chef fusionne sur main. gh est dans C:\Users\Z_THINKBOOK\tools\gh\bin (connecté en WhissyMt).
 Lis d'abord AGENTS.md, docs/plan/README.md, la conception
 docs/conception/application/mob-11-acces-mobile.md et cette fiche
 (docs/sessions/2026-12-05-feat-mob-11-ecrans.md).
-Fait : serveur (défi de double authentification pour l'application, e9aad721) et
-application (écrans, AuthContext, textes, tests, 77f6eadc) ; tests verts.
-Reste : essai sur téléphone, push et PR (Whissy pousse sa branche ; le chef fusionne sur main).
-Questions en attente : #364, ce que la connexion doit changer.
-Règles : pas de code hors du plan validé ; écarts expliqués dans la PR ; jamais git add . ;
-suivi.md non modifié ; rien de réel dans le dépôt.
+
+État :
+- MOB-11 (#365) : codé sur feat/mob-11-ecrans, PR #366 ouverte, CI entièrement verte sur
+  3899ccfa. Relecture du coordinateur : fusion recommandée au chef, après l'essai sur
+  téléphone des quatre parcours (premier accès, oubli avec e-mail, oubli sans e-mail,
+  double authentification). En-têtes de rôle et note du code consommé : faits.
+- Connexion (#364) : le travail de l'autre poste n'a jamais été poussé. Le coordinateur
+  demande au chef ce qu'elle doit changer ; AUCUN code sur feat/pla-connexion avant sa réponse.
+
+Pour commencer : lire les nouveaux commentaires de #364, #365, #366 et les issues
+« pour:whissy » (gh issue list --label pour:whissy). Puis aider Whissy à faire l'essai sur
+téléphone (backend : npm run dev ; mobile : EXPO_PUBLIC_API_URL=http://<ip-du-pc>:5000,
+npx expo start, Expo Go) et écrire le résultat dans la PR #366.
+Docker Desktop doit être ouvert (conteneurs planner_mysql:3306, planner_mysql_test:3307).
+
+Règles : plan validé avant le code ; questions numérotées avec proposition avant toute
+supposition ; jamais git add . ; rien de réel dans le dépôt (public) ; fiche de session
+à jour en fin de session ; suivi.md non modifié ; tout écart avec le plan expliqué dans la PR.
 ```
