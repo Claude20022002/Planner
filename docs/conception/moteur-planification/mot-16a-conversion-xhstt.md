@@ -16,7 +16,7 @@ Convertir chaque instance XHSTT-2014 **mesurable** vers `instance.v1`, puis reli
 
 Terminé quand :
 
-1. `python -m bench.public.xhstt <archive> --convertir <dossier hors dépôt>` écrit une instance par instance mesurable, accepte par `bench.verifier` (code 0 sur une solution vide : entrée valide) ;
+1. `python -m bench.public.xhstt <archive> --convertir <dossier hors dépôt>` écrit une instance par instance mesurable, lue par `bench.verifier` sans erreur d'entrée (aucun code 2 ; une solution vide rend 1, non faisable), et une solution construite à la main relue sur l'instance fictive ;
 2. le rapport de couverture et la conversion appliquent **les mêmes règles** (une seule table) ;
 3. une solution du banc revient en `<SolutionGroup>` XHSTT valide, avec un sous-événement par leçon ;
 4. tests sur une instance fictive : découpe, ressources, pauses, contraintes déclarées, aller-retour.
@@ -64,10 +64,10 @@ Principe : **une seule table de règles**, lue par le rapport de couverture et p
 | Événement de durée 1 ou 2 non coupable | leçon `longueur` 1 ou 2 | exact |
 | Événement découpé (E3-5) | une leçon par morceau, `enseignementId` commun | approché (découpe fixée) |
 | `AvoidClashes` obligatoire | `h01` à `h03` | exact (plus strict pour une ressource non visée) |
-| `AvoidUnavailableTimes` obligatoire | vœu `INDISPONIBLE` de l'enseignant ; pour une classe, d'un enseignant fictif propre à la classe | exact |
+| `AvoidUnavailableTimes` obligatoire | vœu `INDISPONIBLE` de l'enseignant ; pour une classe, un élève ou une salle fixée (instance sans salle à choisir), d'un enseignant fictif propre à la ressource ; salle quand des salles sont à choisir : `d_plage DUR` sur les salles | exact |
 | `AvoidUnavailableTimes` souple | `d_plage SOUPLE` × poids sur les leçons de la ressource | exact si linéaire |
-| `PreferTimes` obligatoire, sans durée | vœux `INDISPONIBLE` d'un enseignant fictif propre à la contrainte, sur les créneaux hors liste | exact en longueur 1, approché en longueur 2 (E3-9) |
-| `PreferTimes` obligatoire, durée 2, partout la même | `suivantId` nul (E3-6) | exact |
+| `PreferTimes` obligatoire, autres cas | vœux `INDISPONIBLE` d'un enseignant fictif propre à la contrainte **et à l'événement** (aucun conflit inventé entre classes), sur les créneaux hors liste | exact en longueur 1, approché en longueur 2 (E3-9) |
+| `PreferTimes` obligatoire qui vise **toutes les leçons doubles et rien d'autre** (attribut `Duration` 2, ou événements visés tous doubles, ex. FI-MP-06) | `suivantId` nul aux créneaux hors liste (E3-6) ; aucune contrainte déclarée | exact (moins strict que l'enseignant fictif, qui interdirait aussi de finir une double sur un créneau exclu) |
 | `PreferTimes` souple | `d_plage SOUPLE` sur les créneaux hors liste | idem E3-9 |
 | `SpreadEvents`, groupes de temps = jours, côté maximum | `d_plafond SEANCES`, seuil = maximum, `DUR` ou `SOUPLE` × poids | exact si linéaire et minimum nul ; sinon approché |
 | `LinkEvents` | `d_ensemble EN_MEME_TEMPS` par couple (premier événement, chacun des autres) | exact en longueur 1 |
