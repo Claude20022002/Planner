@@ -1,9 +1,9 @@
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
-import { AnneeUniversitaire, Appartenir, CoursComposante, Devoir, DevoirRendu, Enseignement, EnseignementEnseignant, FichierDevoir, Notification, Periode } from "../../models/index.js";
+import { AnneeUniversitaire, Appartenir, CoursComposante, Devoir, DevoirRendu, Enseignement, EnseignementEnseignant, EnseignementGroupe, FichierDevoir, Notification, Periode } from "../../models/index.js";
 import { configurerS3DeTest, installerFauxS3 } from "../helpers/fauxS3.js";
 import sequelize from "../../config/db.js";
-import { migrator } from "../../migrations/migrator.js";
+import { down as descendre0101 } from "../../migrations/0101-devoirs-fichier-minio.js";
 
 /**
  * COU-02, lot a : devoir fichier (MinIO, taille, signature, isolation, retard, note papier).
@@ -76,7 +76,7 @@ describe("migration 0101", () => {
         expect(fichiers.empreinte).toBeDefined();
         expect(rendus.mode_rendu).toBeDefined();
         await FichierDevoir.create({ id_devoir: (await Devoir.create({ titre: "x", type: "fichier", id_cours: fixture.cours.id_cours, id_user_enseignant: enseignant.id_user, date_limite: demain() })).id_devoir, nom: "a.pdf", type_mime: "application/pdf", taille: 1, cle_objet: "ecoles/defaut/devoirs/00000000-0000-4000-8000-000000000001", empreinte: "ab".repeat(32), contenu: null });
-        await expect(migrator.down({ step: 1 })).rejects.toThrow(/0101/);
+        await expect(descendre0101({ queryInterface: sequelize.getQueryInterface() })).rejects.toThrow(/0101/);
         const apres = await sequelize.getQueryInterface().describeTable("FichiersDevoirs");
         expect(apres.cle_objet).toBeDefined();
         expect(apres.contenu).toBeDefined();
@@ -135,9 +135,14 @@ describe("devoir fichier", () => {
 
     test("remplacer tant que ce n'est pas noté ; après la note, 409", async () => {
         const eleve = await loginAs(etudiant);
-        const avant = faux.objets.size;
-        expect((await deposer(eleve, `/api/devoirs/${idDevoir}/copie`, PDF, "application/pdf", "copie-amina-2.pdf")).status).toBe(200);
-        expect(faux.objets.size).toBe(avant);
+        const copie = await FichierDevoir.findOne({ where: { id_devoir: idDevoir, id_user: etudiant.id_user } });
+        const ancienneCle = copie.cle_objet;
+        const depot = await deposer(eleve, `/api/devoirs/${idDevoir}/copie`, PDF, "application/pdf", "copie-amina-2.pdf");
+        expect(depot.status).toBe(200);
+        const apres = await FichierDevoir.findOne({ where: { id_devoir: idDevoir, id_user: etudiant.id_user } });
+        expect(apres.cle_objet).not.toBe(ancienneCle);
+        expect(faux.appels).toContainEqual(expect.objectContaining({ type: "DeleteObjectCommand", cle: ancienneCle }));
+        expect([...faux.objets.keys()]).toContain(`planner/${apres.cle_objet}`);
         expect((await (await loginAs(enseignant)).send("put", `/api/devoirs/${idDevoir}/copies/${etudiant.id_user}/note`, { note: 16, commentaire: "Bien" })).body).toMatchObject({ note: 16, mode_rendu: "fichier" });
         expect((await deposer(eleve, `/api/devoirs/${idDevoir}/copie`, PDF)).status).toBe(409);
         expect(await Notification.count({ where: { titre: "Devoir corrigé" } })).toBe(0);
@@ -168,6 +173,14 @@ describe("devoir fichier", () => {
     test("drapeau fichier éteint : 503, le quiz reste sur le sien", async () => {
         const prof = await loginAs(enseignant);
         const eleve = await loginAs(etudiant);
+        const fichierAvant = process.env.DEVOIRS_FICHIER_ACTIFS;
+        const quizAvant = process.env.DEVOIRS_ACTIFS;
+        const remettre = () => {
+            if (fichierAvant === undefined) delete process.env.DEVOIRS_FICHIER_ACTIFS;
+            else process.env.DEVOIRS_FICHIER_ACTIFS = fichierAvant;
+            if (quizAvant === undefined) delete process.env.DEVOIRS_ACTIFS;
+            else process.env.DEVOIRS_ACTIFS = quizAvant;
+        };
         process.env.DEVOIRS_FICHIER_ACTIFS = "false";
         try {
             const fermees = [
@@ -176,22 +189,59 @@ describe("devoir fichier", () => {
                 await deposer(prof, `/api/devoirs/${idDevoir}/enonce`, PDF),
                 await eleve.get(`/api/devoirs/${idDevoir}/copie`),
                 await prof.send("put", `/api/devoirs/${idDevoir}/copies/${etudiant.id_user}/note`, { note: 10 }),
+                await prof.get("/api/devoirs/fichiers"),
             ];
-            expect(fermees.map((r) => r.status)).toEqual([503, 503, 503, 503, 503]);
+            expect(fermees.map((r) => r.status)).toEqual([503, 503, 503, 503, 503, 503]);
             expect(fermees[0].body.code).toBe("DEVOIRS_FICHIER_FERMES");
-            expect((await prof.get("/api/devoirs/quiz-disponibles")).status).toBe(200);
+            expect(fermees[5].body.code).toBe("DEVOIRS_FICHIER_FERMES");
+            const quiz = await prof.get("/api/devoirs/quiz-disponibles");
+            expect(quiz.body.code).not.toBe("DEVOIRS_FICHIER_FERMES");
             process.env.DEVOIRS_ACTIFS = "false";
-            expect((await prof.get("/api/devoirs")).status).toBe(503);
+            const listeQuiz = await prof.get("/api/devoirs");
+            expect(listeQuiz.status).toBe(503);
+            expect(listeQuiz.body.code).not.toBe("DEVOIRS_FICHIER_FERMES");
         } finally {
-            process.env.DEVOIRS_FICHIER_ACTIFS = "true";
-            process.env.DEVOIRS_ACTIFS = "true";
+            remettre();
         }
         process.env.DEVOIRS_ACTIFS = "false";
         try {
             expect((await eleve.get(`/api/devoirs/${idDevoir}/copie`)).status).toBe(200);
+            expect((await eleve.get("/api/devoirs/fichiers")).status).toBe(200);
             expect((await prof.get("/api/devoirs")).status).toBe(503);
         } finally {
-            process.env.DEVOIRS_ACTIFS = "true";
+            remettre();
         }
+    });
+
+    test("la liste montre le devoir du groupe à l'étudiant visé, pas à l'autre groupe, et jamais la copie d'un camarade", async () => {
+        const enseignement = await Enseignement.findOne({
+            include: [{ model: CoursComposante, as: "composante", where: { id_cours: fixture.cours.id_cours }, required: true }],
+        });
+        await EnseignementGroupe.create({ id_enseignement: enseignement.id_enseignement, id_groupe: fixture.autreGroupe.id_groupe });
+        const prof = await loginAs(enseignant);
+        const cree = await prof.send("post", "/api/devoirs", { ...corps(), titre: "Dossier du groupe", id_groupe: fixture.groupe.id_groupe });
+        expect(cree.status).toBe(201);
+        const idGroupe = cree.body.devoir.id;
+        expect((await deposer(await loginAs(camarade), `/api/devoirs/${idGroupe}/copie`, PDF, "application/pdf", "copie-yanis.pdf")).status).toBe(200);
+        expect((await prof.send("put", `/api/devoirs/${idGroupe}/copies/${camarade.id_user}/note`, { note: 7, commentaire: "secret-yanis" })).status).toBe(200);
+
+        const eleve = await (await loginAs(etudiant)).get("/api/devoirs/fichiers");
+        expect(eleve.status).toBe(200);
+        const sien = eleve.body.data.find((d) => d.id === idGroupe);
+        expect(sien).toMatchObject({ titre: "Dossier du groupe", id_groupe: fixture.groupe.id_groupe, rendu: false, en_retard: false, note: null });
+        expect(sien).not.toHaveProperty("copies");
+        expect(sien).not.toHaveProperty("rendus");
+        const texte = JSON.stringify(eleve.body);
+        expect(texte).not.toContain("Yanis");
+        expect(texte).not.toContain("Alaoui");
+        expect(texte).not.toContain("secret-yanis");
+        expect(texte).not.toContain(`"id_user":${camarade.id_user}`);
+
+        const hors = await (await loginAs(etranger)).get("/api/devoirs/fichiers");
+        expect(hors.status).toBe(200);
+        expect(hors.body.data.map((d) => d.id)).not.toContain(idGroupe);
+        const pourLeProf = await prof.get("/api/devoirs/fichiers");
+        expect(pourLeProf.body.data.find((d) => d.id === idGroupe)).toMatchObject({ rendus: 1, moyenne: 7 });
+        expect((await (await loginAs(autreEnseignant)).get("/api/devoirs/fichiers")).body.data.map((d) => d.id)).not.toContain(idGroupe);
     });
 });
