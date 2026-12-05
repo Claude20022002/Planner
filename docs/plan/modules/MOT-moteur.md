@@ -1,5 +1,7 @@
 # MOT · Moteur de planification
 
+**Partie du module [Planification](EDT-emploi-du-temps.md) (code EDT) depuis le 4 déc.** (décision du chef : le solveur appartient à Planification). Ce fichier reste à part ; les fonctions MOT-xx gardent leur numéro, et une fonction nouvelle du moteur prend `EDT-`.
+
 **Objet** : un **moteur central, configurable par profil pédagogique** (primaire, collège, lycée, formation, université). Ce n'est jamais un générateur par type d'école (décision du 3 novembre). Le module couvre :
 - le solveur ;
 - le catalogue des paramètres et les profils ;
@@ -7,7 +9,7 @@
 - la validation avant le calcul ;
 - les performances.
 
-**Hors module** : l'affichage et la gestion des séances, la publication, les examens saisis (EDT).
+**Hors de ce fichier** : l'affichage et la gestion des séances, la publication, les examens saisis, les Enseignements ([EDT](EDT-emploi-du-temps.md)) ; les salles, campus et trajets que le calcul lit ([RES](RES-ressources.md)).
 
 **Tables possédées** : `ParametrePlanning`, `VersionParametres`, `ValeurParametre`, `ContrainteDeclaree` (MOT-13, migration 0080), `GenerationSession`, `PlanningSnapshot`.
 
