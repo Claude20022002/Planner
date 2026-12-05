@@ -1,0 +1,42 @@
+---
+// FAQ du site. Les questions et réponses alimentent les détails natifs et le JSON-LD.
+import Section from './Section.astro';
+import Titre from './Titre.astro';
+
+interface Props {
+  id?: string;
+  titre: string;
+  questions: { question: string; reponse: string }[];
+}
+
+const { id = 'faq', titre, questions } = Astro.props;
+const etiquette = `${id}-titre`;
+const schema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: questions.map((entree) => ({
+    '@type': 'Question',
+    name: entree.question,
+    acceptedAnswer: { '@type': 'Answer', text: entree.reponse },
+  })),
+}).replaceAll('<', '\\u003c');
+---
+<Section id={id} ton="gris" etiquette={etiquette}>
+  <Titre id={etiquette} taille="moyen">{titre}</Titre>
+  <div class="liste">
+    {questions.map((entree) => (
+      <details>
+        <summary>{entree.question}</summary>
+        <p>{entree.reponse}</p>
+      </details>
+    ))}
+  </div>
+</Section>
+<script type="application/ld+json" set:html={schema} />
+
+<style>
+  .liste { display: grid; gap: var(--espace-2); inline-size: 100%; text-align: start; }
+  details { padding: var(--espace-2) var(--espace-3); border-radius: var(--rayon-petit); background: var(--blanc); }
+  summary { font-weight: 650; cursor: pointer; }
+  p { margin: var(--espace-2) 0 0; color: var(--gris-texte); }
+</style>
