@@ -1,3 +1,4 @@
+/** Registre des établissements servis par cette instance et résolution du contexte HTTP. */
 import { dansEtablissement, etablissementParDefaut } from "../contexte/etablissement.js";
 
 /**
@@ -9,6 +10,9 @@ const parHote = new Map();
 
 export const enregistrerEtablissement = (hote, contexte) => parHote.set(hote, contexte);
 export const oublierEtablissements = () => parHote.clear();
+
+/** Une école peut répondre sous plusieurs hôtes et n'est traitée qu'une fois par passage. */
+export const etablissementsServis = () => [...new Set([etablissementParDefaut(), ...parHote.values()].filter(Boolean))];
 
 export const choisirEtablissement = (req, res, next) => {
     const contexte = parHote.get(req.hostname) ?? (process.env.CONTEXTE_STRICT === "true" ? null : etablissementParDefaut());
