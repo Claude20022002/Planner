@@ -83,4 +83,16 @@ Observation : la descente des migrations suit l'ordre des noms (Umzug), pas l'or
 
 Reste à faire : CI de #341 puis fusion ; rapport du sous-agent de QUA-13 lot a, relecture, PR ; R14 (réponse de Claude n° 1) ; manques trouvés par la recette, à ranger en fonctions ; message au chef au réveil.
 
+## Suite (4 h 55 à 5 h 40)
+
+| Objet | Où |
+|---|---|
+| **R14 révisée** relue (documentation seule, plan au modèle) et poussée ; **#331 laissée ouverte** : plan au visa du chef (Q52, Q53) ; fichiers scellés 301 à 303 lus par un `grep` de comptage : remonte au chef (`decisions.md`, 5 h 10) | `etude/mot-14-recherche` (`8f66fc48`) |
+| **#341 ADM-11 fusionnée** (5 h 01, `d443c6fb`) : CI verte, tête vérifiée ; **CI de `main` entièrement verte**, « Publier solver » compris (le 429 de Maven Central était passager) | GitHub, run `47481635401` |
+| **Bascule du banc sur `solver/`** (Claude n° 1, correctif de Codex) : relue (correctif identique, 44 fichiers sous `bench/kernel/`), empreintes 4 × 63 identiques, audits octet pour octet, banc 852/852 ; poussée | `etude/mot-14-banc-solveur` (`98e38a53`) |
+| Claude n° 1 : passe de documentation (le noyau vit dans `solver/`), sur sa branche | `boites\claude-1\entree\2026-12-05-0525-doc-noyau.md` |
+| QUA-13 lot a : sous-agent en cours | `test/qua-13-recette-automatique` |
+
+Reste à faire : rapport du sous-agent de QUA-13, relecture, PR ; documentation de Claude n° 1, relecture, poussée ; manques de la recette à ranger en fonctions ; message au chef au réveil.
+
 Reste à faire (4 h 15, pour mémoire) : CI de #340 puis fusion ; ADM-11, corrections de Cursor puis parcours rejoués, PR, fusion ; R14 (relecture du rapport de Claude n° 1, plan au chef) ; bascule du banc sur `solver/` après E2 (à confier : `etude/mot-14-banc-solveur` est la branche où écrit Claude n° 1) ; QUA-13 lot a (à proposer à Claude n° 1 après R14).
