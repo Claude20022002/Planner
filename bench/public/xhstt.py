@@ -161,7 +161,7 @@ def couverture(instance) -> dict:
              + [f"{fixes} événements à heure fixée d'avance"] * bool(fixes)
              + [f"{sans_salle} événements sans salle dans XHSTT : distanciel (E3-4)"] * bool(sans_salle)
              + [f"salles multiples : {ombres} leçons d'ombre ({plusieurs} événements) (E3-11)"] * bool(plusieurs)
-             + [f"{lue.roles_facultatifs()} rôles de salle sans AssignResource obligatoire : salle exigée quand même (h07), plus strict"] * bool(lue.roles_facultatifs()))
+             + [f"{lue.roles_facultatifs()} rôles de salle sans AssignResource obligatoire : salle exigée quand même (h07) : plus stricte que l'original, coût jamais comparé à la meilleure solution connue"] * bool(lue.roles_facultatifs()))
     if duree_creneau(lue) != 60:
         notes.append(f"créneaux de {duree_creneau(lue)} min : règles en heures approchées (E3-6)")
     return rapport(f"xhstt-{lue.id}", "xhstt", lignes, structure, notes)

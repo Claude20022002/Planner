@@ -52,7 +52,7 @@ def test_plusieurs_salles_restent_mesurables_e3_11():
 
 def test_role_de_salle_facultatif_note_comme_plus_strict():
     r = couverture(instance([("E1", 1, ["C1"], [SALLE])], [TOUT_PLACER]))
-    assert r["notes"] == ["1 rôles de salle sans AssignResource obligatoire : salle exigée quand même (h07), plus strict"]
+    assert r["notes"] == ["1 rôles de salle sans AssignResource obligatoire : salle exigée quand même (h07) : plus stricte que l'original, coût jamais comparé à la meilleure solution connue"]
 
 
 def test_plus_de_six_jours_rend_non_prise_en_charge():
