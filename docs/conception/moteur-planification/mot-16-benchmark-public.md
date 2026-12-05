@@ -6,7 +6,7 @@
 | Branche | `etude/mot-16-benchmark-public` (ce plan) ; le code viendra sur une branche à part (question 15) |
 | Rédigé par | Claude Code (Opus 5.5), Claude n° 2, le 2026-12-05 |
 | Plan d'ensemble | [mot-15-solveur-vendu.md](mot-15-solveur-vendu.md), § 5 et § 7, **validé** par le chef le 5 déc. avec ses dix propositions |
-| **Validé** | en attente |
+| **Validé** | **chef, 5 déc., vers 15 h 30** (message à Claude n° 2 : « je valide le plan MOT-16a ») ; ses dix questions (2, 3, 4, 6, 7, 9, 10, 11, 12, 18) n'ont pas encore de réponse : ce qu'elles bloquent attend (colonne « Bloque ») |
 
 Aucune ligne de code et aucune mesure avant la ligne « Validé ». Les sources sont listées à la fin, avec leur date de lecture.
 
