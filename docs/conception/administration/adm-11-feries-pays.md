@@ -38,3 +38,7 @@ Pour le Maroc, vérifier les fêtes fixes sur le [portail national](https://maro
 - Parcours d'administration de la configuration au Calendrier, français et anglais, avec et sans pays, puis vérification du bilan et des événements à confirmer. Rejouer les tests actuels du référentiel et le contrôle de neutralité.
 
 Le raccordement du réglage au modèle et la migration attendent la réservation du numéro par le coordinateur.
+
+## Écarts constatés au code (5 décembre 2026)
+
+La migration **0098** a été réservée et le raccordement est écrit. Un écart reste hors du périmètre de ce lot : le parcours `frontend/tests/parcours/calendrier.spec.cjs` demande encore « Ajouter les fériés du Maroc » sur l'année 2025-2026. Cette année sort de la couverture 2026-2028, et le bouton ne nomme un pays que lorsque l'école l'a choisi. Le parcours n'était pas dans les fichiers autorisés ; un parcours ADM-11 nouveau le complète. L'ancien échouera tant qu'il n'est pas adapté.

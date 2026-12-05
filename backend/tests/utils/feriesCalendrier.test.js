@@ -1,5 +1,5 @@
 // Vérifie la sélection des pays et le refus des plages incomplètes.
-import { evenementsCalendrierPays, paysFeriesPrisEnCharge } from "../../utils/feriesCalendrier.js";
+import { codePaysFeries, evenementsCalendrierPays, paysFeriesPrisEnCharge } from "../../utils/feriesCalendrier.js";
 
 describe("sélection du calendrier des jours fériés", () => {
     test.each(["DE", "fr", "", null])("refuse le pays non pris en charge %s", (pays) => {
@@ -27,6 +27,18 @@ describe("sélection du calendrier des jours fériés", () => {
 
     test.each(["FR", "MA"])("refuse une plage incomplète pour %s", (pays) => {
         expect(() => evenementsCalendrierPays(pays, "2028-09-01", "2029-07-01")).toThrow(RangeError);
+    });
+
+    test.each([null, undefined, ""])("accepte l'absence de pays (%s)", (valeur) => {
+        expect(codePaysFeries(valeur)).toBeNull();
+    });
+
+    test.each(["FR", "MA"])("accepte le code %s", (pays) => {
+        expect(codePaysFeries(pays)).toBe(pays);
+    });
+
+    test.each(["fr", "DE", "MAR", " "])("refuse le code %s", (pays) => {
+        expect(() => codePaysFeries(pays)).toThrow("Pays des jours fériés non pris en charge.");
     });
 
     test("inclut les bornes de la couverture marocaine", () => {

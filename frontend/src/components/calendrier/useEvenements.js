@@ -4,6 +4,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { calendrierAPI, evenementAPI } from '../../services/api';
+import { etablissementAPI } from '../../services/etablissement';
 import { creerControleLecture } from '../gestion/controleLecture';
 import { EVENEMENT_VIDE } from './constantes';
 import { datesAConfirmer, donneesEvenement, formulaireEvenement } from './calendrier';
@@ -19,6 +20,7 @@ export default function useEvenements({ annee, t, toast, executer }) {
   const [aConfirmerSeulement, setAConfirmerSeulement] = useState(false);
   const [evenementDialog, setEvenementDialog] = useState(FERME);
   const [confirmation, setConfirmation] = useState(SANS_CONFIRMATION);
+  const [paysFeries, setPaysFeries] = useState(undefined);
 
   const debut = annee?.date_debut;
   const fin = annee?.date_fin;
@@ -49,14 +51,33 @@ export default function useEvenements({ annee, t, toast, executer }) {
     return () => lecture.invalider();
   }, [chargerEvenements, lecture]);
 
+  useEffect(() => {
+    let actif = true;
+    etablissementAPI
+      .lireConfiguration()
+      .then((config) => {
+        if (actif) setPaysFeries(config.pays_feries || null);
+      })
+      .catch(() => {
+        if (actif) setPaysFeries(null);
+      });
+    return () => {
+      actif = false;
+    };
+  }, []);
+
   const relireEvenements = () => chargerEvenements({ discret: true });
 
-  const ajouterFeries = () =>
-    executer(
-      () => calendrierAPI.genererFeries(annee.id_annee),
-      (resultat) => toast.success(t('ref.calendar.holidaysAdded', { count: resultat.crees, toConfirm: resultat.a_confirmer })),
-      relireEvenements,
-    );
+  const ajouterFeries = async () => {
+    try {
+      const resultat = await calendrierAPI.genererFeries(annee.id_annee);
+      toast.success(t('ref.calendar.holidaysAdded', { count: resultat.crees, toConfirm: resultat.a_confirmer }));
+      await relireEvenements();
+    } catch (error) {
+      const cle = { PAYS_FERIES_ABSENT: 'ref.calendar.noCountry', FERIES_HORS_COUVERTURE: 'ref.calendar.outOfCoverage' }[error.response?.data?.code];
+      toast.error(cle ? t(cle) : error.message);
+    }
+  };
 
   const ouvrirEvenement = (item = null) => setEvenementDialog({ open: true, editing: item, form: formulaireEvenement(item, annee) });
   const enregistrerEvenement = (event) => {
@@ -100,6 +121,7 @@ export default function useEvenements({ annee, t, toast, executer }) {
     chargerEvenements,
     relireEvenements,
     ajouterFeries,
+    paysFeries,
     evenementDialog,
     setEvenementDialog,
     ouvrirEvenement,
