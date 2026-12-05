@@ -124,8 +124,8 @@ public class ContraintesEmploiDuTemps implements ConstraintProvider {
 
     Constraint capaciteSalle(ConstraintFactory factory) {
         return factory.forEach(Lecon.class)
-                .filter(l -> l.getSalle() != null && l.getEffectif() > l.getSalle().getCapacite())
-                .penalize(HardMediumSoftScore.ONE_HARD, l -> 1 + (l.getEffectif() - l.getSalle().getCapacite()) / 10)
+                .filter(l -> l.getSalle() != null && l.getEffectif() > l.getSalle().getLimite())
+                .penalize(HardMediumSoftScore.ONE_HARD, l -> 1 + (l.getEffectif() - l.getSalle().getLimite()) / 10)
                 .asConstraint("Capacité de la salle");
     }
 
@@ -213,7 +213,7 @@ public class ContraintesEmploiDuTemps implements ConstraintProvider {
     }
 
     static int trajetsTropCourts(List<Lecon> lecons, Parametres p) {
-        List<Lecon> journee = lecons.stream().sorted(Comparator.comparingInt(Lecon::getDebut)).toList();
+        List<Lecon> journee = lecons.stream().sorted(Lecon.ORDRE_DE_LA_JOURNEE).toList();
         int manques = 0;
         for (int i = 1; i < journee.size(); i++) {
             Lecon a = journee.get(i - 1);

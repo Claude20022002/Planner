@@ -9,15 +9,15 @@ test('le préfixe ne porte pas le nom de l\'école pilote', () => {
   expect(source).not.toMatch(/hestim\.cache/);
 });
 
-test('le nom affiché et les permissions ne portent pas le nom de l\'école ; les identifiants restent', () => {
+test('le nom affiché et les permissions ne portent pas le nom de l\'école ; les identifiants sont neutres', () => {
   const application = JSON.parse(lire('app.json')).expo;
   expect(application.name).toBe('Planner');
   expect(application.name).not.toMatch(/HESTIM/);
   const permissions = application.plugins.flatMap((plugin) => (Array.isArray(plugin) ? [plugin[1].photosPermission, plugin[1].cameraPermission] : []));
   for (const texte of permissions.filter(Boolean)) expect(texte.startsWith('Planner ')).toBe(true);
   for (const texte of permissions.filter(Boolean)) expect(texte).not.toMatch(/HESTIM/);
-  expect(application.slug).toBe('hestim-planner');
-  expect(application.scheme).toBe('hestim');
-  expect(application.android.package).toBe('com.hestim.planner');
-  expect(application.ios.bundleIdentifier).toBe('com.hestim.planner');
+  expect(application.slug).toBe('iplanner');
+  expect(application.scheme).toBe('iplanner');
+  expect(application.android.package).toBe('fr.iplanner.app');
+  expect(application.ios.bundleIdentifier).toBe('fr.iplanner.app');
 });

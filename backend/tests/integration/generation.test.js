@@ -182,6 +182,23 @@ describe("Problème envoyé au solveur", () => {
         const { probleme } = await construireProbleme({ id_periode: ref.periode.id_periode, id_filieres: [ref.filiere.id_filiere] });
         expect(probleme.lecons.every((l) => !("campusPrefere" in l))).toBe(true);
     });
+
+    test("comptages (MOT-14) : salle trop petite, groupe et enseignant surchargés, avec leurs noms", async () => {
+        const labo = await Salle.findOne({ where: { nom_salle: "N-GENLAB" } });
+        const cm = await CoursComposante.findByPk(ref.ensCm.id_composante);
+        const seances = cm.seances_par_semaine;
+        await labo.update({ capacite: 10 });
+        await cm.update({ seances_par_semaine: 6 });
+        try {
+            const { avertissements } = await construireProbleme({ id_periode: ref.periode.id_periode, id_filieres: [ref.filiere.id_filiere] });
+            expect(avertissements).toContainEqual(expect.objectContaining({ type: "aucune_salle", module: "Machine Learning", type_seance: "TP", type_salle: "Labo informatique", effectif: 20 }));
+            expect(avertissements).toContainEqual(expect.objectContaining({ type: "groupe_surcharge", groupe: "GEN-4A" }));
+            expect(avertissements).toContainEqual(expect.objectContaining({ type: "enseignant_surcharge", id_user: prof.id_user, enseignant: expect.stringMatching(/\S/) }));
+        } finally {
+            await labo.update({ capacite: 25 });
+            await cm.update({ seances_par_semaine: seances });
+        }
+    });
 });
 
 describe("Validation en série avec cache (déploiement)", () => {

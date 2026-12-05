@@ -1,5 +1,7 @@
 # MOT · Moteur de planification
 
+**Partie du module [Planification](EDT-emploi-du-temps.md) (code EDT) depuis le 4 déc.** (décision du chef : le solveur appartient à Planification). Ce fichier reste à part ; les fonctions MOT-xx gardent leur numéro, et une fonction nouvelle du moteur prend `EDT-`.
+
 **Objet** : un **moteur central, configurable par profil pédagogique** (primaire, collège, lycée, formation, université). Ce n'est jamais un générateur par type d'école (décision du 3 novembre). Le module couvre :
 - le solveur ;
 - le catalogue des paramètres et les profils ;
@@ -7,7 +9,7 @@
 - la validation avant le calcul ;
 - les performances.
 
-**Hors module** : l'affichage et la gestion des séances, la publication, les examens saisis (EDT).
+**Hors de ce fichier** : l'affichage et la gestion des séances, la publication, les examens saisis, les Enseignements ([EDT](EDT-emploi-du-temps.md)) ; les salles, campus et trajets que le calcul lit ([RES](RES-ressources.md)).
 
 **Tables possédées** : `ParametrePlanning`, `VersionParametres`, `ValeurParametre`, `ContrainteDeclaree` (MOT-13, migration 0080), `GenerationSession`, `PlanningSnapshot`.
 
@@ -34,6 +36,9 @@
   - F-7 : une séance ne mobilise que des enseignants et une salle ;
   - F-8 : les examens sont hors du calcul.
 
+- **Comptages avant la génération, MOT-14** (`feat/mot-14-comptages`, 3 décembre) : `generation/timefold/comptages.js` ajoute au rapport, **sans bloquer**, ce que la semaine type ne peut pas contenir à coup sûr (séance sans salle ou sans créneau, famille de salles, enseignant, groupe surchargés) ; [plan](../../conception/moteur-planification/mot-14-comptages.md). OR-Tools reste hors du produit (chef, 3 déc.).
+  Extension (`feat/mot-14-comptages-fins`) : `comptagesFins.js` (salles aux heures des enseignants, plafond de la journée, séances doubles) ; [plan](../../conception/moteur-planification/mot-14-comptages-fins.md). Trajets et conflits croisés : non vus.
+- **Marge de capacité des salles, MOT-14** (`feat/mot-14-marge-deploiement`, étape 3, 4 décembre) : migration additive 0100, barèmes MP-1 par type de salle et contrôle commun côté Node. Une séance créée dans la marge est signalée dans le rapport avec le nombre de places de trop et le pourcentage. La marge est inactive dans le produit. La transmission à Timefold et les comptages relèvent de l'étape 4, l'activation de l'étape 5. [Plan](../../conception/moteur-planification/mot-14-marge-deploiement.md).
 - **MOT-02** (branche `etude/mot-02-mesure-solveur`, 15 novembre) : [banc local](../../../scripts/mesures/mot-02/README.md), jeu supérieur simplifié versionné de 20 000 étudiants (4 800 leçons), témoin faisable séparé, contrôles de complétude et compteurs cgroup. Plan validé par le coordinateur, 18 tests verts. Six passages avant/après MOT-12 de 600 s : tous incomplets. Le [complément du 21 novembre](../../conception/moteur-planification/mot-02-mesure-solveur.md#supérieur-21-novembre) a été validé et mesuré sur deux tailles. Les douze passages sont faisables. À 960 étudiants, la médiane souple passe de +5 à 0. [Mesures et limites](../../conception/moteur-planification/mesures.md).
 
 ## Fonctions

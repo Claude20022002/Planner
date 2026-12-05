@@ -830,7 +830,7 @@ const en = {
 };
 
 // Clé figée : la renommer ferait oublier la langue choisie sur les téléphones déjà installés
-const CLE_LANGUE = 'hestim.langue';
+const CLE_LANGUE = 'iplanner.langue';
 
 i18n.use(initReactI18next).init({
   resources: { fr: { translation: { ...fr, simulations: simulationsFr } }, en: { translation: { ...en, simulations: simulationsEn } } },
