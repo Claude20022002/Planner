@@ -10,7 +10,7 @@ import { adresseLogo, etablissementAPI, memoriserIdentite } from '../../services
 import { verifierCouleur } from '../../../../shared/couleurs.js';
 import { useToast } from '../../contexts/ToastContext';
 
-// Modèle de l'EDT du mois (EDT-04) : « planner » neutre ou « hestim » au format de l'école d'origine
+// Modèle de l'EDT du mois (EDT-04) : « planner » neutre ou « hestim » au format du supérieur
 const CHAMPS = ['nom', 'nom_court', 'couleur_principale', 'couleur_accent', 'expediteur_nom', 'adresse_reponse', 'modele_edt'];
 const saisieDe = (config) => ({
   ...Object.fromEntries(CHAMPS.map((champ) => [champ, config[champ] ?? ''])),

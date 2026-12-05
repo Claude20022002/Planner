@@ -44,6 +44,12 @@ par l'école**, alors que le réglage existe.
 | Q-33 | Périmètre de la publication | **Inchangé : par filière** | `envoiEdt.js` et ses routes ne bougent pas |
 | Q-34 | Langue des courriels de publication | **Hors lot** : UIX-05 (ton des messages) et UIX-07 (anglais) | les courriels restent en français ; le lot garantit seulement qu'aucun mot du supérieur n'y est écrit — c'est déjà le cas |
 
+**Correction du 25 novembre** (chef) : dans le panneau, l'option s'affiche **« Format du
+supérieur »** — et l'aide nomme ce que ce format écrit : filière, cycle et semestre (« 4A | IIIA
+(S7) ») —, jamais « Format de l'école d'origine ». L'école qui règle le modèle n'est pas celle dont
+le document a été copié : le libellé ne doit pas le laisser croire. Le terme technique en base ne
+change pas (`hestim`).
+
 ## 3. Le document « planner » (neutre)
 
 | Zone | `hestim` (inchangé) | `planner` (nouveau) |
@@ -73,7 +79,7 @@ pas de document.
 | `frontend/src/components/edt/DocumentEdtMois.jsx` | lit `edt.entete.modele`, emploie les libellés du module pur, ne dessine la ligne de code que si `code_classe` existe |
 | `frontend/src/pages/EdtMensuel.jsx` | aide à l'impression selon le modèle |
 | `frontend/src/pages/gestion/IdentiteEcole.jsx` | `modele_edt` ajouté à `CHAMPS`, sélecteur « Modèle de l'EDT du mois » (deux options), commentaire de la ligne 13 retiré |
-| `frontend/src/i18n/fr.js` et `en.js` | `monthly.anneeScolaire`, `monthly.aideNeutre`, et les quatre libellés du sélecteur (dans `etablissement.fr.js` et `.en.js`) |
+| `frontend/src/i18n/fr.js` et `en.js` | `monthly.anneeScolaire`, `monthly.aideNeutre`, et les quatre libellés du sélecteur (dans `etablissement.fr.js` et `.en.js`) : « Format neutre » et **« Format du supérieur »**, avec une aide qui nomme filière, cycle et semestre |
 
 L'API n'a rien à apprendre : `PUT /etablissement` valide déjà `modele_edt` contre `MODELES_EDT`
 (`planner` ou `hestim`) et `GET /etablissement` le renvoie déjà. Le panneau se contente de l'offrir.
