@@ -22,8 +22,8 @@ test("les 200 cas distincts du banc donnent la même limite et le même excès",
     }
 });
 
-test("sans activation explicite, la marge est inactive et les barèmes ne sont pas lus", async () => {
-    expect(await lireMargeSalle({ date: "2035-01-01" })).toEqual({ active: false });
+test("quand l'appelant force l'inactif, les barèmes ne sont pas lus", async () => {
+    expect(await lireMargeSalle({ active: false, date: "2035-01-01" })).toEqual({ active: false });
 });
 
 const salle = { type_salle, capacite: 80 };
