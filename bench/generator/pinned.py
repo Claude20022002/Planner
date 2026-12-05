@@ -1,7 +1,20 @@
 """Greffe des occupations épinglées et compte leurs fautes par construction."""
 
+from random import Random
+
 from .specs import GenerationError
 from .variants_hard import _ajouter_ressources, _creneaux_de_trajet, _jour_surcharge
+
+
+def epingler_temoins(probleme, affectations, part, graine):
+    """Fige une part des séances plantées en conservant leurs créneaux et salles."""
+    nombre = max(1, len(affectations) * part // 100)
+    choix = {a["lesson_id"]: a for a in Random(graine).sample(affectations, nombre)}
+    for lecon in probleme["lecons"]:
+        if lecon["id"] in choix:
+            affectation = choix[lecon["id"]]
+            lecon.update(epinglee=True, creneau={"id": affectation["slot_id"]},
+                         salle={"id": affectation["room_id"]} if affectation["room_id"] is not None else None)
 
 
 def greffer_epinglees(probleme, affectations, variante):

@@ -9,7 +9,7 @@ from re import fullmatch
 from . import GenerationError, generate
 from .calendar import FAMILIES
 from .instance import canonical
-from .specs import VARIANTS, normalize
+from .specs import PROFILS_REGLES, VARIANTS, normalize
 
 
 def main(argv=None):
@@ -17,6 +17,8 @@ def main(argv=None):
     parser.add_argument("--spec", required=True, help="Scénario nommé ou fichier JSON contenant la spécification.")
     parser.add_argument("--seed", type=int)
     parser.add_argument("--profile", type=Path, help="Profil préparé du supérieur privé.")
+    parser.add_argument("--rule-profile", choices=PROFILS_REGLES, help="Profil de règles des scénarios synthétiques S1 à S6.")
+    parser.add_argument("--pinned-share", type=int, help="Pourcentage des séances plantées à épingler.")
     parser.add_argument("--variant", choices=VARIANTS)
     parser.add_argument("--margin", type=json.loads, help="Objet JSON : tolerance et/ou hard_cap, hors laboratoires.")
     parser.add_argument("--calendar", choices=FAMILIES, help="Famille de calendrier (options dans la spécification JSON).")
@@ -37,6 +39,10 @@ def main(argv=None):
             spec = normalize(raw)
         if args.variant:
             spec["variant"] = args.variant
+        if args.rule_profile is not None:
+            spec["rule_profile"] = args.rule_profile
+        if args.pinned_share is not None:
+            spec["pinned_share"] = args.pinned_share
         if args.margin is not None:
             spec["margin"] = args.margin
         if args.calendar is not None:

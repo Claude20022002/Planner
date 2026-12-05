@@ -16,7 +16,7 @@ import urllib.request
 
 IMAGE = os.environ.get("BENCH_IMAGE", "planner-solver:mot-14")
 LABEL = "planner.bench=mot-14"
-LIMITS = {"vps": ("1.5", "640m"), "free": ("4", "2g")}
+LIMITS = {"vps": ("1.5", "640m"), "free": ("4", "2g"), "e6": ("2", "1g")}
 
 
 class ServiceError(RuntimeError):
@@ -110,15 +110,28 @@ class SolverService:
         return _docker("inspect", self.name, "--format", "{{.State.OOMKilled}}", check=False) == "true"
 
     # ── Calcul ──────────────────────────────────────────────────────────────
-    def solve(self, problem: dict, seconds: int, poll: float = 0.25, guard: float = 30.0, on_state=None) -> dict:
+    def solve(self, problem: dict, seconds: int, poll: float = 0.25, guard: float = 30.0, on_state=None,
+              *, borner_http: bool = False) -> dict:
         """Lance, observe et rend {post, first_state, total, requested, state, trajectory, killed}."""
         payload = json.dumps({**problem, "dureeSecondes": seconds}, separators=(",", ":")).encode()
         t0 = time.perf_counter()
-        accepted = self.call("POST", "/timetables", payload)
+        limite = t0 + seconds + guard
+        accepted = self.call("POST", "/timetables", payload, timeout=seconds + guard if borner_http else 120)
         posted = time.perf_counter() - t0
         trajectory, last, killed = [], None, False
+        state = None
         while True:
-            state = self.call("GET", f"/timetables/{accepted['id']}")
+            delai = limite - time.perf_counter()
+            if borner_http and delai <= 0:
+                killed = True
+                break
+            try:
+                state = self.call("GET", f"/timetables/{accepted['id']}", timeout=delai if borner_http else 120)
+            except OSError as erreur:
+                if not borner_http or not isinstance(getattr(erreur, "reason", erreur), TimeoutError):
+                    raise
+                killed = True
+                break
             now = time.perf_counter() - t0
             placed = sum(1 for lesson in state["lecons"] if lesson.get("creneauId") is not None)
             key = (state.get("dur"), state.get("moyen"), state.get("souple"), placed)
@@ -132,8 +145,14 @@ class SolverService:
             if now > seconds + guard:
                 killed = True
                 break
-            time.sleep(poll)
-        return {"post": posted, "total": time.perf_counter() - t0, "requested": accepted["dureeSecondes"], "id": accepted["id"],
+            time.sleep(min(poll, max(0, limite - time.perf_counter())) if borner_http else poll)
+        total = time.perf_counter() - t0
+        if killed and borner_http:
+            try:
+                self.call("DELETE", f"/timetables/{accepted['id']}", timeout=1)
+            except (ServiceError, OSError):
+                pass  # La sortie du contexte retire le conteneur même sans accusé d'arrêt.
+        return {"post": posted, "total": total, "requested": accepted["dureeSecondes"], "id": accepted["id"],
                 "payload_bytes": len(payload), "state": state, "trajectory": trajectory, "killed": killed}
 
 

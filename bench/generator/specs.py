@@ -17,6 +17,7 @@ WEIGHTS = (
     "Salle à la taille du groupe",
     "Même salle pour deux cours qui se suivent",
 )
+PROFILS_REGLES = ("core", "full")
 HARD_VARIANTS = ("clique", "half_day", "travel", "daily_cap", "windows")
 PINNED_VARIANTS = (
     "pinned_healthy", "pinned_room_clash", "pinned_alternating", "pinned_unavailable",
@@ -86,6 +87,14 @@ def normalize(spec):
         raise GenerationError("Poids de règle inconnus ou hors limites.")
     if config["variant"] is not None and config["variant"] not in VARIANTS:
         raise GenerationError(f"Variante inconnue : {config['variant']}")
+    if "rule_profile" in config and config["rule_profile"] not in PROFILS_REGLES:
+        raise GenerationError("rule_profile doit valoir core ou full.")
+    if "pinned_share" in config:
+        part = config["pinned_share"]
+        if type(part) is not int or not 0 <= part <= 100:
+            raise GenerationError("pinned_share doit être un pourcentage entier entre 0 et 100.")
+        if part and config["variant"] not in (None, "margin_only", *PINNED_VARIANTS):
+            raise GenerationError("pinned_share exige une variante avec témoin planté.")
     if "margin" in config:
         config["margin"] = normalize_margin(config["margin"])
     return config
