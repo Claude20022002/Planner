@@ -1,0 +1,1249 @@
+{
+ "schema_version": "manifeste-public.v1",
+ "role": "Jeux publics du benchmark (MOT-16a) : adresses officielles et empreintes. Aucune donnée d'instance ici ; les fichiers restent hors du dépôt.",
+ "lu_le": "2026-12-05",
+ "acces": {
+  "libre": "téléchargeable sans compte",
+  "compte": "après inscription au site (question 3 du plan) ; adresse absente",
+  "scellee": "juge de la note sur 10 de MOT-14 : ni téléchargée ni ouverte avant son verdict (question 5)"
+ },
+ "jeux": {
+  "itc2007": {
+   "titre": "ITC 2007, piste 3 (CB-CTT), formulation UD2",
+   "format": "ectt",
+   "citer": "Ceschia, Di Gaspero, Schaerf, EJOR, 2022, DOI 10.1016/j.ejor.2022.07.011",
+   "conditions": "rien d'écrit sur OptHub ; site de QUB injoignable le 5 déc."
+  },
+  "xhstt": {
+   "titre": "XHSTT-2014 (format de l'ITC 2011)",
+   "format": "xml",
+   "citer": "Post et al., Annals of OR 194(1), 2012, DOI 10.1007/s10479-010-0699-9 ; 218(1), 2014, DOI 10.1007/s10479-011-1012-2",
+   "conditions": "clause de copyright de l'université de Twente : pas de copie sans permission"
+  },
+  "itc2019": {
+   "titre": "ITC 2019",
+   "format": "xml",
+   "citer": "Müller, Rudová, Müllerová, Journal of Scheduling 28(2), 2025, DOI 10.1007/s10951-023-00801-w",
+   "conditions": "rien d'écrit ; instances après inscription",
+   "meilleures_connues": "tableau chargé par le site au navigateur : à lire dans un navigateur avant le gel"
+  }
+ },
+ "fichiers": [
+  {
+   "id": "itc2007-comp01",
+   "jeu": "itc2007",
+   "nature": "instance",
+   "nom": "comp01",
+   "adresse": "https://opthubstorage.blob.core.windows.net/opthub-data/timetabling/edutt/ctt/cb-ctt-ud2/instances/ectt/comp01.ectt",
+   "page": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp01",
+   "chemin": "itc2007/comp01.ectt",
+   "sha256": "fb5101c01bf3d2b0de3ac634cab9c087bd23f43f39f0c543aea94840ba144868",
+   "acces": "libre"
+  },
+  {
+   "id": "itc2007-comp02",
+   "jeu": "itc2007",
+   "nature": "instance",
+   "nom": "comp02",
+   "adresse": "https://opthubstorage.blob.core.windows.net/opthub-data/timetabling/edutt/ctt/cb-ctt-ud2/instances/ectt/comp02.ectt",
+   "page": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp02",
+   "chemin": "itc2007/comp02.ectt",
+   "sha256": null,
+   "acces": "scellee"
+  },
+  {
+   "id": "itc2007-comp03",
+   "jeu": "itc2007",
+   "nature": "instance",
+   "nom": "comp03",
+   "adresse": "https://opthubstorage.blob.core.windows.net/opthub-data/timetabling/edutt/ctt/cb-ctt-ud2/instances/ectt/comp03.ectt",
+   "page": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp03",
+   "chemin": "itc2007/comp03.ectt",
+   "sha256": "77fe1ab4795865ef392a9898f1c265fd9885ad4370072f789b4050182f2df9ce",
+   "acces": "libre"
+  },
+  {
+   "id": "itc2007-comp04",
+   "jeu": "itc2007",
+   "nature": "instance",
+   "nom": "comp04",
+   "adresse": "https://opthubstorage.blob.core.windows.net/opthub-data/timetabling/edutt/ctt/cb-ctt-ud2/instances/ectt/comp04.ectt",
+   "page": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp04",
+   "chemin": "itc2007/comp04.ectt",
+   "sha256": null,
+   "acces": "scellee"
+  },
+  {
+   "id": "itc2007-comp05",
+   "jeu": "itc2007",
+   "nature": "instance",
+   "nom": "comp05",
+   "adresse": "https://opthubstorage.blob.core.windows.net/opthub-data/timetabling/edutt/ctt/cb-ctt-ud2/instances/ectt/comp05.ectt",
+   "page": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp05",
+   "chemin": "itc2007/comp05.ectt",
+   "sha256": "85de4e8e3e52c210e1163f7d66c8fdc22dc6106120c2835e1f3b218f0262b0eb",
+   "acces": "libre"
+  },
+  {
+   "id": "itc2007-comp06",
+   "jeu": "itc2007",
+   "nature": "instance",
+   "nom": "comp06",
+   "adresse": "https://opthubstorage.blob.core.windows.net/opthub-data/timetabling/edutt/ctt/cb-ctt-ud2/instances/ectt/comp06.ectt",
+   "page": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp06",
+   "chemin": "itc2007/comp06.ectt",
+   "sha256": null,
+   "acces": "scellee"
+  },
+  {
+   "id": "itc2007-comp07",
+   "jeu": "itc2007",
+   "nature": "instance",
+   "nom": "comp07",
+   "adresse": "https://opthubstorage.blob.core.windows.net/opthub-data/timetabling/edutt/ctt/cb-ctt-ud2/instances/ectt/comp07.ectt",
+   "page": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp07",
+   "chemin": "itc2007/comp07.ectt",
+   "sha256": "5d18ef1fede21c259c811d621e972b53ca00aa069b0428b7334dc92b7e8f8894",
+   "acces": "libre"
+  },
+  {
+   "id": "itc2007-comp08",
+   "jeu": "itc2007",
+   "nature": "instance",
+   "nom": "comp08",
+   "adresse": "https://opthubstorage.blob.core.windows.net/opthub-data/timetabling/edutt/ctt/cb-ctt-ud2/instances/ectt/comp08.ectt",
+   "page": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp08",
+   "chemin": "itc2007/comp08.ectt",
+   "sha256": null,
+   "acces": "scellee"
+  },
+  {
+   "id": "itc2007-comp09",
+   "jeu": "itc2007",
+   "nature": "instance",
+   "nom": "comp09",
+   "adresse": "https://opthubstorage.blob.core.windows.net/opthub-data/timetabling/edutt/ctt/cb-ctt-ud2/instances/ectt/comp09.ectt",
+   "page": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp09",
+   "chemin": "itc2007/comp09.ectt",
+   "sha256": "d8c82ae2b2fb88b9832f070ede9c69c07ddeaec93e861a1cc50e1c20cf32ff00",
+   "acces": "libre"
+  },
+  {
+   "id": "itc2007-comp10",
+   "jeu": "itc2007",
+   "nature": "instance",
+   "nom": "comp10",
+   "adresse": "https://opthubstorage.blob.core.windows.net/opthub-data/timetabling/edutt/ctt/cb-ctt-ud2/instances/ectt/comp10.ectt",
+   "page": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp10",
+   "chemin": "itc2007/comp10.ectt",
+   "sha256": null,
+   "acces": "scellee"
+  },
+  {
+   "id": "itc2007-comp11",
+   "jeu": "itc2007",
+   "nature": "instance",
+   "nom": "comp11",
+   "adresse": "https://opthubstorage.blob.core.windows.net/opthub-data/timetabling/edutt/ctt/cb-ctt-ud2/instances/ectt/comp11.ectt",
+   "page": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp11",
+   "chemin": "itc2007/comp11.ectt",
+   "sha256": "b356ab38b43c6003cd1eb1fa3a26ce5ab50a7e518b7d0f60c0ab92ea98a4639a",
+   "acces": "libre"
+  },
+  {
+   "id": "itc2007-comp12",
+   "jeu": "itc2007",
+   "nature": "instance",
+   "nom": "comp12",
+   "adresse": "https://opthubstorage.blob.core.windows.net/opthub-data/timetabling/edutt/ctt/cb-ctt-ud2/instances/ectt/comp12.ectt",
+   "page": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp12",
+   "chemin": "itc2007/comp12.ectt",
+   "sha256": null,
+   "acces": "scellee"
+  },
+  {
+   "id": "itc2007-comp13",
+   "jeu": "itc2007",
+   "nature": "instance",
+   "nom": "comp13",
+   "adresse": "https://opthubstorage.blob.core.windows.net/opthub-data/timetabling/edutt/ctt/cb-ctt-ud2/instances/ectt/comp13.ectt",
+   "page": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp13",
+   "chemin": "itc2007/comp13.ectt",
+   "sha256": "02d4db89f312690707dc6b76ed867f321a84990d9b344349a641e199f2d8088a",
+   "acces": "libre"
+  },
+  {
+   "id": "itc2007-comp14",
+   "jeu": "itc2007",
+   "nature": "instance",
+   "nom": "comp14",
+   "adresse": "https://opthubstorage.blob.core.windows.net/opthub-data/timetabling/edutt/ctt/cb-ctt-ud2/instances/ectt/comp14.ectt",
+   "page": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp14",
+   "chemin": "itc2007/comp14.ectt",
+   "sha256": null,
+   "acces": "scellee"
+  },
+  {
+   "id": "itc2007-comp15",
+   "jeu": "itc2007",
+   "nature": "instance",
+   "nom": "comp15",
+   "adresse": "https://opthubstorage.blob.core.windows.net/opthub-data/timetabling/edutt/ctt/cb-ctt-ud2/instances/ectt/comp15.ectt",
+   "page": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp15",
+   "chemin": "itc2007/comp15.ectt",
+   "sha256": "74b6b4fdb86ef69f6536c8a681f2c0cfa5612d5c4d2ecb745365669abdea3573",
+   "acces": "libre"
+  },
+  {
+   "id": "itc2007-comp16",
+   "jeu": "itc2007",
+   "nature": "instance",
+   "nom": "comp16",
+   "adresse": "https://opthubstorage.blob.core.windows.net/opthub-data/timetabling/edutt/ctt/cb-ctt-ud2/instances/ectt/comp16.ectt",
+   "page": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp16",
+   "chemin": "itc2007/comp16.ectt",
+   "sha256": null,
+   "acces": "scellee"
+  },
+  {
+   "id": "itc2007-comp17",
+   "jeu": "itc2007",
+   "nature": "instance",
+   "nom": "comp17",
+   "adresse": "https://opthubstorage.blob.core.windows.net/opthub-data/timetabling/edutt/ctt/cb-ctt-ud2/instances/ectt/comp17.ectt",
+   "page": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp17",
+   "chemin": "itc2007/comp17.ectt",
+   "sha256": "233ec542114116723e8fefc96ad0ed82562472303e16055cf0263ce1603a7074",
+   "acces": "libre"
+  },
+  {
+   "id": "itc2007-comp18",
+   "jeu": "itc2007",
+   "nature": "instance",
+   "nom": "comp18",
+   "adresse": "https://opthubstorage.blob.core.windows.net/opthub-data/timetabling/edutt/ctt/cb-ctt-ud2/instances/ectt/comp18.ectt",
+   "page": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp18",
+   "chemin": "itc2007/comp18.ectt",
+   "sha256": null,
+   "acces": "scellee"
+  },
+  {
+   "id": "itc2007-comp19",
+   "jeu": "itc2007",
+   "nature": "instance",
+   "nom": "comp19",
+   "adresse": "https://opthubstorage.blob.core.windows.net/opthub-data/timetabling/edutt/ctt/cb-ctt-ud2/instances/ectt/comp19.ectt",
+   "page": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp19",
+   "chemin": "itc2007/comp19.ectt",
+   "sha256": "298497da23ae206dfe5ad6ba9590c89683caedcba8893676339cb0f1b0b0c1cf",
+   "acces": "libre"
+  },
+  {
+   "id": "itc2007-comp20",
+   "jeu": "itc2007",
+   "nature": "instance",
+   "nom": "comp20",
+   "adresse": "https://opthubstorage.blob.core.windows.net/opthub-data/timetabling/edutt/ctt/cb-ctt-ud2/instances/ectt/comp20.ectt",
+   "page": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp20",
+   "chemin": "itc2007/comp20.ectt",
+   "sha256": null,
+   "acces": "scellee"
+  },
+  {
+   "id": "itc2007-comp21",
+   "jeu": "itc2007",
+   "nature": "instance",
+   "nom": "comp21",
+   "adresse": "https://opthubstorage.blob.core.windows.net/opthub-data/timetabling/edutt/ctt/cb-ctt-ud2/instances/ectt/comp21.ectt",
+   "page": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp21",
+   "chemin": "itc2007/comp21.ectt",
+   "sha256": "c20e56f4c9bff7c735f31ffb23dc516851594e7a99365d0628d330cbaaf28e8b",
+   "acces": "libre"
+  },
+  {
+   "id": "xhstt-2014",
+   "jeu": "xhstt",
+   "nature": "archive",
+   "nom": "XHSTT-2014.zip",
+   "adresse": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/XHSTT-2014.zip",
+   "page": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/",
+   "chemin": "xhstt/XHSTT-2014.zip",
+   "sha256": "b8ab5d4fcea17be528a90cfaa41132e07f94710e50933e0f491d3f7e987db2ed",
+   "acces": "libre",
+   "contient": [
+    "AU-BG-98",
+    "AU-SA-96",
+    "AU-TE-99",
+    "BR-SA-00",
+    "BR-SM-00",
+    "BR-SN-00",
+    "DK-FG-12",
+    "DK-HG-12",
+    "DK-VG-09",
+    "ES-SS-08",
+    "FI-MP-06",
+    "FI-PB-98",
+    "FI-WP-06",
+    "GR-H1-97",
+    "GR-P3-10",
+    "GR-PA-08",
+    "IT-I4-96",
+    "KS-PR-11",
+    "NL-KP-03",
+    "NL-KP-05",
+    "NL-KP-09",
+    "UK-SP-06",
+    "US-WS-09",
+    "ZA-LW-09",
+    "ZA-WD-09"
+   ]
+  },
+  {
+   "id": "itc2019-wbg-fal10",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "test",
+   "nom": "wbg-fal10",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/wbg-fal10.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-lums-sum17",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "test",
+   "nom": "lums-sum17",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/lums-sum17.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-bet-sum18",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "test",
+   "nom": "bet-sum18",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/bet-sum18.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-pu-cs-fal07",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "test",
+   "nom": "pu-cs-fal07",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/pu-cs-fal07.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-pu-llr-spr07",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "test",
+   "nom": "pu-llr-spr07",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/pu-llr-spr07.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-pu-c8-spr07",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "test",
+   "nom": "pu-c8-spr07",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/pu-c8-spr07.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-agh-fis-spr17",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "early",
+   "nom": "agh-fis-spr17",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/agh-fis-spr17.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-agh-ggis-spr17",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "early",
+   "nom": "agh-ggis-spr17",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/agh-ggis-spr17.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-bet-fal17",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "early",
+   "nom": "bet-fal17",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/bet-fal17.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-iku-fal17",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "early",
+   "nom": "iku-fal17",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/iku-fal17.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-mary-spr17",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "early",
+   "nom": "mary-spr17",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/mary-spr17.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-muni-fi-spr16",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "early",
+   "nom": "muni-fi-spr16",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/muni-fi-spr16.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-muni-fsps-spr17",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "early",
+   "nom": "muni-fsps-spr17",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/muni-fsps-spr17.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-muni-pdf-spr16c",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "early",
+   "nom": "muni-pdf-spr16c",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/muni-pdf-spr16c.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-pu-llr-spr17",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "early",
+   "nom": "pu-llr-spr17",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/pu-llr-spr17.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-tg-fal17",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "early",
+   "nom": "tg-fal17",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/tg-fal17.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-agh-ggos-spr17",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "middle",
+   "nom": "agh-ggos-spr17",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/agh-ggos-spr17.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-agh-h-spr17",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "middle",
+   "nom": "agh-h-spr17",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/agh-h-spr17.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-lums-spr18",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "middle",
+   "nom": "lums-spr18",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/lums-spr18.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-muni-fi-spr17",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "middle",
+   "nom": "muni-fi-spr17",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/muni-fi-spr17.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-muni-fsps-spr17c",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "middle",
+   "nom": "muni-fsps-spr17c",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/muni-fsps-spr17c.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-muni-pdf-spr16",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "middle",
+   "nom": "muni-pdf-spr16",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/muni-pdf-spr16.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-nbi-spr18",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "middle",
+   "nom": "nbi-spr18",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/nbi-spr18.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-pu-d5-spr17",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "middle",
+   "nom": "pu-d5-spr17",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/pu-d5-spr17.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-pu-proj-fal19",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "middle",
+   "nom": "pu-proj-fal19",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/pu-proj-fal19.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-yach-fal17",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "middle",
+   "nom": "yach-fal17",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/yach-fal17.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-agh-fal17",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "late",
+   "nom": "agh-fal17",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/agh-fal17.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-bet-spr18",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "late",
+   "nom": "bet-spr18",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/bet-spr18.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-iku-spr18",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "late",
+   "nom": "iku-spr18",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/iku-spr18.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-lums-fal17",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "late",
+   "nom": "lums-fal17",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/lums-fal17.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-mary-fal18",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "late",
+   "nom": "mary-fal18",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/mary-fal18.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-muni-fi-fal17",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "late",
+   "nom": "muni-fi-fal17",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/muni-fi-fal17.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-muni-fspsx-fal17",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "late",
+   "nom": "muni-fspsx-fal17",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/muni-fspsx-fal17.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-muni-pdfx-fal17",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "late",
+   "nom": "muni-pdfx-fal17",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/muni-pdfx-fal17.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-pu-d9-fal19",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "late",
+   "nom": "pu-d9-fal19",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/pu-d9-fal19.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "itc2019-tg-spr18",
+   "jeu": "itc2019",
+   "nature": "instance",
+   "groupe": "late",
+   "nom": "tg-spr18",
+   "adresse": null,
+   "page": "https://www.itc2019.org/",
+   "chemin": "itc2019/tg-spr18.xml",
+   "sha256": null,
+   "acces": "compte"
+  },
+  {
+   "id": "validateur-cbctt",
+   "jeu": "itc2007",
+   "nature": "validateur",
+   "nom": "validator.cc (Schaerf, Di Gaspero, v1.0, 13 mars 2008)",
+   "adresse": "https://raw.githubusercontent.com/potassco/teaspoon/bf332c166b7019ea923559071928dc321e1559f4/bin/validator.cc",
+   "page": "https://github.com/potassco/teaspoon",
+   "chemin": "validateurs/validator.cc",
+   "sha256": "6dd906a4f2f1d1e6e8d4e74b76676daa46d8f05c001ff02f54fd570331dc5452",
+   "acces": "libre",
+   "note": "copie du dépôt potassco/teaspoon ; l'original de QUB est injoignable (5 déc.) : comparer les deux fichiers s'il revient (question 17). Lit le format .ectt ; UD2 ne compte pas ROOM_CONSTRAINTS"
+  },
+  {
+   "id": "validateur-khe",
+   "jeu": "xhstt",
+   "nature": "validateur",
+   "nom": "KHE 2.15 (15 nov. 2026, GPL-3.0)",
+   "adresse": "http://jeffreykingston.id.au/khe/khe-2026_11_15.tar.gz",
+   "page": "http://jeffreykingston.id.au/khe/",
+   "chemin": "validateurs/khe-2026_11_15.tar.gz",
+   "sha256": "f37d117b2a24c2067bda1158234b007f1db8f685ab147287ca38824483330963",
+   "acces": "libre",
+   "note": "exécuté chez nous, jamais redistribué"
+  }
+ ],
+ "meilleures_connues": [
+  {
+   "instance": "itc2007-comp01",
+   "valeur": 5,
+   "borne_inferieure": 5,
+   "source": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp01",
+   "date_de_la_solution": "2021-12-07",
+   "lue_le": "2026-12-05",
+   "note": "solution importée de l'ancien site d'Udine ou déposée, non validée par OptHub ; borne : Ceschia et al. 2022, tableau 13"
+  },
+  {
+   "instance": "itc2007-comp02",
+   "valeur": 24,
+   "borne_inferieure": 24,
+   "source": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp02",
+   "date_de_la_solution": "2021-12-07",
+   "lue_le": "2026-12-05",
+   "note": "solution importée de l'ancien site d'Udine ou déposée, non validée par OptHub ; borne : Ceschia et al. 2022, tableau 13"
+  },
+  {
+   "instance": "itc2007-comp03",
+   "valeur": 64,
+   "borne_inferieure": 58,
+   "source": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp03",
+   "date_de_la_solution": "2021-12-07",
+   "lue_le": "2026-12-05",
+   "note": "solution importée de l'ancien site d'Udine ou déposée, non validée par OptHub ; borne : Ceschia et al. 2022, tableau 13"
+  },
+  {
+   "instance": "itc2007-comp04",
+   "valeur": 35,
+   "borne_inferieure": 35,
+   "source": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp04",
+   "date_de_la_solution": "2021-12-07",
+   "lue_le": "2026-12-05",
+   "note": "solution importée de l'ancien site d'Udine ou déposée, non validée par OptHub ; borne : Ceschia et al. 2022, tableau 13"
+  },
+  {
+   "instance": "itc2007-comp05",
+   "valeur": 283,
+   "borne_inferieure": 247,
+   "source": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp05",
+   "date_de_la_solution": "2022-07-19",
+   "lue_le": "2026-12-05",
+   "note": "solution importée de l'ancien site d'Udine ou déposée, non validée par OptHub ; borne : Ceschia et al. 2022, tableau 13"
+  },
+  {
+   "instance": "itc2007-comp06",
+   "valeur": 27,
+   "borne_inferieure": 27,
+   "source": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp06",
+   "date_de_la_solution": "2021-12-07",
+   "lue_le": "2026-12-05",
+   "note": "solution importée de l'ancien site d'Udine ou déposée, non validée par OptHub ; borne : Ceschia et al. 2022, tableau 13"
+  },
+  {
+   "instance": "itc2007-comp07",
+   "valeur": 6,
+   "borne_inferieure": 6,
+   "source": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp07",
+   "date_de_la_solution": "2021-12-07",
+   "lue_le": "2026-12-05",
+   "note": "solution importée de l'ancien site d'Udine ou déposée, non validée par OptHub ; borne : Ceschia et al. 2022, tableau 13"
+  },
+  {
+   "instance": "itc2007-comp08",
+   "valeur": 37,
+   "borne_inferieure": 37,
+   "source": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp08",
+   "date_de_la_solution": "2021-12-07",
+   "lue_le": "2026-12-05",
+   "note": "solution importée de l'ancien site d'Udine ou déposée, non validée par OptHub ; borne : Ceschia et al. 2022, tableau 13"
+  },
+  {
+   "instance": "itc2007-comp09",
+   "valeur": 96,
+   "borne_inferieure": 96,
+   "source": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp09",
+   "date_de_la_solution": "2021-12-07",
+   "lue_le": "2026-12-05",
+   "note": "solution importée de l'ancien site d'Udine ou déposée, non validée par OptHub ; borne : Ceschia et al. 2022, tableau 13"
+  },
+  {
+   "instance": "itc2007-comp10",
+   "valeur": 4,
+   "borne_inferieure": 4,
+   "source": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp10",
+   "date_de_la_solution": "2021-12-07",
+   "lue_le": "2026-12-05",
+   "note": "solution importée de l'ancien site d'Udine ou déposée, non validée par OptHub ; borne : Ceschia et al. 2022, tableau 13"
+  },
+  {
+   "instance": "itc2007-comp11",
+   "valeur": 0,
+   "borne_inferieure": 0,
+   "source": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp11",
+   "date_de_la_solution": "2021-12-07",
+   "lue_le": "2026-12-05",
+   "note": "solution importée de l'ancien site d'Udine ou déposée, non validée par OptHub ; borne : Ceschia et al. 2022, tableau 13"
+  },
+  {
+   "instance": "itc2007-comp12",
+   "valeur": 289,
+   "borne_inferieure": 248,
+   "source": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp12",
+   "date_de_la_solution": "2026-02-20",
+   "lue_le": "2026-12-05",
+   "note": "solution importée de l'ancien site d'Udine ou déposée, non validée par OptHub ; borne : Ceschia et al. 2022, tableau 13"
+  },
+  {
+   "instance": "itc2007-comp13",
+   "valeur": 59,
+   "borne_inferieure": 59,
+   "source": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp13",
+   "date_de_la_solution": "2021-12-07",
+   "lue_le": "2026-12-05",
+   "note": "solution importée de l'ancien site d'Udine ou déposée, non validée par OptHub ; borne : Ceschia et al. 2022, tableau 13"
+  },
+  {
+   "instance": "itc2007-comp14",
+   "valeur": 51,
+   "borne_inferieure": 51,
+   "source": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp14",
+   "date_de_la_solution": "2021-12-07",
+   "lue_le": "2026-12-05",
+   "note": "solution importée de l'ancien site d'Udine ou déposée, non validée par OptHub ; borne : Ceschia et al. 2022, tableau 13"
+  },
+  {
+   "instance": "itc2007-comp15",
+   "valeur": 62,
+   "borne_inferieure": 58,
+   "source": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp15",
+   "date_de_la_solution": "2021-12-07",
+   "lue_le": "2026-12-05",
+   "note": "solution importée de l'ancien site d'Udine ou déposée, non validée par OptHub ; borne : Ceschia et al. 2022, tableau 13"
+  },
+  {
+   "instance": "itc2007-comp16",
+   "valeur": 18,
+   "borne_inferieure": 18,
+   "source": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp16",
+   "date_de_la_solution": "2021-12-07",
+   "lue_le": "2026-12-05",
+   "note": "solution importée de l'ancien site d'Udine ou déposée, non validée par OptHub ; borne : Ceschia et al. 2022, tableau 13"
+  },
+  {
+   "instance": "itc2007-comp17",
+   "valeur": 56,
+   "borne_inferieure": 56,
+   "source": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp17",
+   "date_de_la_solution": "2021-12-07",
+   "lue_le": "2026-12-05",
+   "note": "solution importée de l'ancien site d'Udine ou déposée, non validée par OptHub ; borne : Ceschia et al. 2022, tableau 13"
+  },
+  {
+   "instance": "itc2007-comp18",
+   "valeur": 61,
+   "borne_inferieure": 61,
+   "source": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp18",
+   "date_de_la_solution": "2021-12-07",
+   "lue_le": "2026-12-05",
+   "note": "solution importée de l'ancien site d'Udine ou déposée, non validée par OptHub ; borne : Ceschia et al. 2022, tableau 13"
+  },
+  {
+   "instance": "itc2007-comp19",
+   "valeur": 57,
+   "borne_inferieure": 57,
+   "source": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp19",
+   "date_de_la_solution": "2021-12-07",
+   "lue_le": "2026-12-05",
+   "note": "solution importée de l'ancien site d'Udine ou déposée, non validée par OptHub ; borne : Ceschia et al. 2022, tableau 13"
+  },
+  {
+   "instance": "itc2007-comp20",
+   "valeur": 4,
+   "borne_inferieure": 4,
+   "source": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp20",
+   "date_de_la_solution": "2021-12-07",
+   "lue_le": "2026-12-05",
+   "note": "solution importée de l'ancien site d'Udine ou déposée, non validée par OptHub ; borne : Ceschia et al. 2022, tableau 13"
+  },
+  {
+   "instance": "itc2007-comp21",
+   "valeur": 74,
+   "borne_inferieure": 74,
+   "source": "https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2/instances/comp21",
+   "date_de_la_solution": "2021-12-07",
+   "lue_le": "2026-12-05",
+   "note": "solution importée de l'ancien site d'Udine ou déposée, non validée par OptHub ; borne : Ceschia et al. 2022, tableau 13"
+  },
+  {
+   "instance": "xhstt-AU-BG-98",
+   "publie": "126",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 126
+   },
+   "borne_inferieure": "0.0",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "April 17, 2017",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-AU-SA-96",
+   "publie": "0",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 0
+   },
+   "borne_inferieure": "0",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "Mar 2, 2016",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-AU-TE-99",
+   "publie": "20",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 20
+   },
+   "borne_inferieure": "20",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "Mar 8, 2016",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-BR-SA-00",
+   "publie": "5",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 5
+   },
+   "borne_inferieure": "5",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "July 7, 2012",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-BR-SM-00",
+   "publie": "51",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 51
+   },
+   "borne_inferieure": "51",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "Dec 18, 2013",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-BR-SN-00",
+   "publie": "35",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 35
+   },
+   "borne_inferieure": "35",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "Aug 22, 2014",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-DK-FG-12",
+   "publie": "1020",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 1020
+   },
+   "borne_inferieure": "412",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "October 28, 2026",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-DK-HG-12",
+   "publie": "12.2330",
+   "valeur": {
+    "infaisabilite": 12,
+    "objectif": 2330
+   },
+   "borne_inferieure": "7.0",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "April 17, 2017",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-DK-VG-09",
+   "publie": "2.2323",
+   "valeur": {
+    "infaisabilite": 2,
+    "objectif": 2323
+   },
+   "borne_inferieure": "2.0",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "April 17, 2017",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-ES-SS-08",
+   "publie": "335",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 335
+   },
+   "borne_inferieure": "335",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "Jan 4, 2016",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-FI-MP-06",
+   "publie": "77",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 77
+   },
+   "borne_inferieure": "77",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "Feb 23, 2015",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-FI-PB-98",
+   "publie": "0",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 0
+   },
+   "borne_inferieure": "0",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "June 27, 2011",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-FI-WP-06",
+   "publie": "0",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 0
+   },
+   "borne_inferieure": "0",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "Jan 29, 2016",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-GR-H1-97",
+   "publie": "0",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 0
+   },
+   "borne_inferieure": "0",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "Dec 3, 2010",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-GR-P3-10",
+   "publie": "0",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 0
+   },
+   "borne_inferieure": "0",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "Mar 21, 2011",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-GR-PA-08",
+   "publie": "3",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 3
+   },
+   "borne_inferieure": "3",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "Feb 23, 2015",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-IT-I4-96",
+   "publie": "27",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 27
+   },
+   "borne_inferieure": "27",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "Jul 20, 2015",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-KS-PR-11",
+   "publie": "0",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 0
+   },
+   "borne_inferieure": "0",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "Feb 20, 2015",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-NL-KP-03",
+   "publie": "102",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 102
+   },
+   "borne_inferieure": "0",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "October 28, 2026",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-NL-KP-05",
+   "publie": "399",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 399
+   },
+   "borne_inferieure": "89",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "October 28, 2026",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-NL-KP-09",
+   "publie": "665",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 665
+   },
+   "borne_inferieure": "180",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "October 28, 2026",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-UK-SP-06",
+   "publie": "2.802",
+   "valeur": {
+    "infaisabilite": 2,
+    "objectif": 802
+   },
+   "borne_inferieure": "0.0",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "October 6, 2026",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-US-WS-09",
+   "publie": "101",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 101
+   },
+   "borne_inferieure": "101",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "September 13, 2017",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-ZA-LW-09",
+   "publie": "0",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 0
+   },
+   "borne_inferieure": "0",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "April 14, 2012",
+   "lue_le": "2026-12-05"
+  },
+  {
+   "instance": "xhstt-ZA-WD-09",
+   "publie": "0",
+   "valeur": {
+    "infaisabilite": 0,
+    "objectif": 0
+   },
+   "borne_inferieure": "0",
+   "source": "https://www.utwente.nl/en/eemcs/dmmp/hstt/archives/XHSTT-2014/overview.html",
+   "date_de_la_solution": "Aug 28, 2014",
+   "lue_le": "2026-12-05"
+  }
+ ]
+}
