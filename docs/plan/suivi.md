@@ -6,6 +6,50 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 5 décembre 2026, 11 h (coordinateur de nuit, clôture)
+
+**CI de `main` à `685f02cf`** : entièrement verte, publications comprises. **Poussée sans PR** : `etude/mot-14-banc-solveur` à `25c8ed42`. Les documents vivants du noyau (`MODELE_MATHEMATIQUE.md`, `MATRICE_ECARTS.md`, `PARAMETER_CATALOG.md`) citent maintenant `solver/…/noyau/`. **Agents** : tous libres. **La PR de cette coordination (#344)** est fusionnée en dernier.
+
+## État au 5 décembre 2026, 6 h 50 (coordinateur de nuit)
+
+**Fusionnées** : **#343** QUA-13 lot a (6 h 43) ; **#342** correctif de l'import des enseignants (6 h 47). CI verte avant chaque fusion ; CI de `main` à `685f02cf` en cours.
+
+**Fusionnées cette nuit par le coordinateur, en tout** : #337, #338, #326, #325, #319, #339, #327, #340, #341, #343, #342. **Attendent le chef** : #331 (plan R14, Q52 et Q53) ; #322 (coordination du 30 nov., contenue dans `main`, à fermer) ; la PR de cette coordination.
+
+## État au 5 décembre 2026, 6 h 15 (coordinateur de nuit)
+
+**Fusionnée** : **#341** ADM-11 (5 h 01) ; CI de `main` entièrement verte à `d443c6fb`, publications comprises.
+
+**PR ouvertes** : **#343** QUA-13 lot a (recette automatique du profil administration : base neuve → premier mois publié, 27 étapes réussies, 4 attendues ; faute injectée prouvée) ; **#342** correctif de l'import des enseignants (trouvé par la recette : compte orphelin quand le département manque ; régression rouge sur `main`, verte avec le correctif). CI en cours pour les deux. #331 (R14) attend le visa du chef.
+
+**Poussées sans PR** : `etude/mot-14-banc-solveur` (le banc compile le noyau de `solver/`, `98e38a53`).
+
+**Manques trouvés par la recette** (étapes « attendues ») : amorçage depuis l'écran (PLA-05), assistant (ADM-04), **création d'un enseignant à l'unité** (aucune fonction : question au chef), import global (ADM-03).
+
+## État au 5 décembre 2026, 4 h 55 (coordinateur de nuit)
+
+**Fusionnée** : **#340** QUA-14 (4 h 28, CI verte). CI de `main` après #327 : tous les tests verts ; seul le job « Publier solver » échoue (Maven Central a répondu 429 pendant la construction de l'image), non relancé.
+
+**PR ouverte** : **#341** ADM-11 (migration **0098**, plan et migration visés par le chef le 2 déc.) : recette complète du coordinateur, parcours ADM-11 et Calendrier 3/3 après les corrections de l'agent de Cursor (`d14cb04d`), puis 2/2 sur l'arbre réuni avec #340 ; CI en cours.
+
+**En cours** : **QUA-13 lot a** (profil administration, de la base neuve au premier emploi du temps publié) : sous-agent du coordinateur, `test/qua-13-recette-automatique` remise sur `main` (`a3562d3c`), base jetable sur le port 3351 ; R14 (Claude n° 1, pas encore commencée à 4 h 50). **Bloquées** : ADM-01 et ADM-03 attendent VSC-01 (conception à geler, #215).
+
+## État au 5 décembre 2026, 4 h 15 (coordinateur de nuit)
+
+**Fusionnées depuis 3 h 10** : **#339** E2, le noyau dans `solver/` (3 h 24) ; **#327** UIX-11 accueil de l'administration (3 h 57, vérifiée en local sur l'arbre fusionné avec `main`, parcours 16/16).
+
+**PR ouverte** : **#340** QUA-14 (preuve complète par Claude n° 1, fiche 17 ; `main` fusionnée, conflit de `QUA-qualite-docs.md` résolu ; CI en cours).
+
+**En cours** : ADM-11 (agent de Cursor) : recette du coordinateur faite côté serveur et migration ; les parcours ont trouvé un défaut d'affichage (« Aucun pays » invisible) et un libellé d'année deviné : corrections en cours ; R14 (Claude n° 1, révision et prototype hors dépôt).
+
+## État au 5 décembre 2026, 3 h 10 (coordinateur de nuit)
+
+**Fusionnées cette nuit par le coordinateur** (exception du chef pour la nuit) : #337 (marge, étape 5, 2 h 41 : la marge est entière sur `main`), #338 (coordination, 2 h 42), #326 (plan MOB-11), #325 (plan QUA-13), #319 (plan DOC-02), à 2 h 43 (plans visés par le chef le 30 nov., documentation seule).
+
+**PR ouvertes** : **#339** E2 (CX-25, le noyau entre dans `solver/`, branché à rien ; recette complète du coordinateur ; CI en cours) ; #327 UIX-11 accueil admin (vérifiée en local sur l'arbre fusionné avec `main` : site vert ; serveur en cours) ; #322 (coordination du 30 nov.) entièrement contenue dans `main` : à fermer par le chef.
+
+**En cours** : ADM-11 (agent de Cursor, migration 0098 au plan visé par le chef ; recette du coordinateur en cours) ; QUA-14 (preuve par Claude n° 1, puis PR par le coordinateur) ; R14 (révision après contestation, confiée à Claude n° 1 après QUA-14).
+
 ## État au 5 décembre 2026, 2 h 30 (coordinateur de nuit)
 
 **Fusionnées le 5 déc. à 1 h 05 par le chef** : #329 (coordination des 2 et 3 déc.), #333 (marge, étape 3, migration 0100), #334 (marge, étape 4), #332 (T5, parcours et applications). **À fusionner** : #337 (marge, étape 5 ; `update-branch` fait à 2 h 10, tête `39996a15`, CI en cours), puis #338 (cette coordination).
@@ -240,7 +284,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0095 | INS-01, lot a : sessions de candidature, candidatures, pièces attendues et pièces ; réservée par le coordinateur le 30 nov. au visa du chef (les lots b et c demanderont un numéro s'il le faut) ; code à l'ouverture du chantier INS | réservée |
 | 0096 | DOC-02 : statut `revoque`, type `diplome`, colonnes d'archive, `ModeleDocument.champs_publics` ; réservée par le coordinateur le 30 nov. au visa du chef ; code après DOC-01, à l'ouverture du chantier DOC | réservée |
 | 0097 | INS-03 : catalogue `EtatAccreditation` et table `AccreditationFiliere` (`Filiere` inchangée) ; réservée par le coordinateur le 30 nov. au visa du chef ; code après INS-01, à l'ouverture du chantier INS | réservée |
-| 0098 | ADM-11 : pays facultatif des jours fériés dans `ConfigurationEtablissement` ; réservée par le coordinateur le 2 déc. ; réponses 2 à 6 du plan confirmées par le chef le 2 déc. | réservée |
+| 0098 | ADM-11 : pays facultatif des jours fériés dans `ConfigurationEtablissement` ; réservée par le coordinateur le 2 déc. ; réponses 2 à 6 du plan confirmées par le chef le 2 déc. ; écrite (`0098-pays-feries.js`), fusionnée (#341, 5 déc.) | utilisée |
 | 0099 | MOT-14 calendrier du supérieur : `GroupesPeriodes`, dates sur `EnseignementGroupes` ; réservée par le coordinateur le 3 déc. au visa du chef | réservée |
 | 0100 | MOT-14 marge de capacité : `Salles.marge_places`, `Salles.capacite_max` ; réservée par le coordinateur le 3 déc. au visa du chef | réservée |
 | 0101 et plus | libres | — |
@@ -298,7 +342,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [ADM-07](modules/ADM-administration.md) | Enseignants partagés entre écoles | 7 | M | à faire |  |
 | [ADM-08](modules/ADM-administration.md) | Annuaire de l'école | — | M | reporté |  |
 | [ADM-09](modules/ADM-administration.md) | Échanges OneRoster | — | M | reporté |  |
-| [ADM-11](modules/ADM-administration.md) | Fériés selon le pays choisi par l'école, ou aucun (EP-5) | 3 | M | à faire : créée le 21 nov. (chef), après ADM-02 |  |
+| [ADM-11](modules/ADM-administration.md) | Fériés selon le pays choisi par l'école, ou aucun (EP-5) | 3 | M | fait : #341 fusionnée le 5 déc. (5 h 01) | #341 |
 | [VSC-01](modules/VSC-vie-scolaire.md) | Modèle de données du scolaire (conception seule, avec diagrammes) | 1 | L | en cours : plan validé (chef, 18 nov.), conception écrite et corrigée, N7 ajouté (#215, poussée le 21 nov.) ; à relire par les groupes A et B, puis gelée sans code | #215 |
 | [VSC-02](modules/VSC-vie-scolaire.md) | Élèves et familles | 6 | L | à faire |  |
 | [VSC-03](modules/VSC-vie-scolaire.md) | Absences prévenues aux parents, justificatifs, saisie déléguée (EP-6) | 6 | M | à faire |  |
@@ -438,7 +482,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [QUA-05](modules/QUA-qualite-docs.md) | Supprimer les branches et les dossiers de travail morts, après vérification de leur… | libre | S | à faire |  |
 | [QUA-06](modules/QUA-qualite-docs.md) | `docs/users.xlsx` | 0 | S | fait (personnes fictives, rien à réécrire) |  |
 | [QUA-07](modules/QUA-qualite-docs.md) | Protéger `main` | 0 | S | fait : les 6 contrôles de la CI sont exigés (contournable seulement par `gh pr merge --admin`) |  |
-| [QUA-13](modules/QUA-qualite-docs.md) | Profils de recette automatiques : chaque rôle joue son parcours complet sur une base neuve (du premier compte administrateur à l'usage de chaque entité), rapport avec captures | libre, demande du chef du 28 nov. | L | à faire : après l'étude des parcours par rôle et la construction de ses manques bloquants ; plan au chef | |
+| [QUA-13](modules/QUA-qualite-docs.md) | Profils de recette automatiques : chaque rôle joue son parcours complet sur une base neuve (du premier compte administrateur à l'usage de chaque entité), rapport avec captures | libre, demande du chef du 28 nov. | L | en cours : plan visé (#325, 30 nov.) ; **lot a** (administration) fait : #343 fusionnée le 5 déc. (6 h 43) ; lots b à d et flux de CI à venir | #325, #343 |
 | [VSC-09](modules/VSC-vie-scolaire.md) | Activités et clubs | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [VSC-11](modules/VSC-vie-scolaire.md) | Mémoires et projets de fin d'études (sans VSC-02 depuis le 26 nov.) | 3 | M | à faire ; parité, placée le 26 nov. |  |
 | [VSC-12](modules/VSC-vie-scolaire.md) | Choix des options et matières facultatives | 5 | M | à faire ; parité, placée le 26 nov. |  |
@@ -464,7 +508,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [RES-02](modules/RES-ressources.md) | Salles de travail (réservation par les étudiants) | — | à estimer | à concevoir (T5, réponse 20) |  |
 | [SUI-01](modules/SUI-suivi.md) | Alertes d'assiduité | — | à estimer | à concevoir (T5, réponse 20) |  |
 | [IAG-01](modules/IAG-ia.md) | Clé d'API de l'enseignant : chiffrée, jamais lue par l'école ni par Planner, hors quota gratuit | — | à estimer | à concevoir (T5, réponse 17) ; enjeu de sécurité : plan validé par le chef |  |
-| [QUA-14](modules/QUA-qualite-docs.md) | Parcours de démonstration indépendants du passage de minuit | libre | S | en cours : plan visé le 5 déc. ([mission](missions/qua-14.md)) | `fix/qua-14-parcours-minuit` |
+| [QUA-14](modules/QUA-qualite-docs.md) | Parcours de démonstration indépendants du passage de minuit | libre | S | fait : #340 fusionnée le 5 déc. (4 h 28) | #340 |
 
 ## Conception UIX-06a proposée le 15 novembre
 
