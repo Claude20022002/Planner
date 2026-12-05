@@ -8,10 +8,12 @@ import { mesClasses, peutViserClasse } from "../planning/mesClasses.js";
 import { butEtNotion } from "../activites/but.js";
 import { DUREE_LIEN_SECONDES, deposerObjet, lienSigne, supprimerObjet } from "../bibliotheque/stockage.js";
 import { verifierFichierDevoir } from "./fichiers.js";
+import { notifierDevoirCorrige, notifierNouveauDevoirFichier } from "./notificationsFichier.js";
 
 /**
- * Devoirs avec rendu de fichier (COU-02, lot a) : création, énoncé, copie et note.
- * Le fichier est dans MinIO (domaine `devoirs`). Pas de notification : c'est le lot c.
+ * Devoirs avec rendu de fichier (COU-02) : création, énoncé, copie et note.
+ * Le fichier est dans MinIO (domaine `devoirs`).
+ * « Nouveau devoir » à la création, « Devoir corrigé » à la première note (lot c).
  * Un étudiant hors de la classe, ou la copie d'un autre, répond 404.
  */
 
@@ -113,7 +115,7 @@ const ranger = async (devoir, idUser, fichier) => {
     }
 };
 
-/** Créer un devoir fichier dans l'une de ses classes. Pas de notification (lot c). */
+/** Créer un devoir fichier dans l'une de ses classes. Une notification par étudiant visé. */
 export const creerDevoirFichier = async (user, donnees = {}) => {
     const { titre, consignes = null, id_cours: idCours, id_groupe: idGroupe = null, date_limite: dateLimite } = donnees;
     if (user.role !== "enseignant") throw new ErreurMetier("Réservé aux enseignants", 403);
@@ -152,7 +154,8 @@ export const creerDevoirFichier = async (user, donnees = {}) => {
         id_user_enseignant: user.id_user,
         date_limite: limite,
     });
-    return { devoir: enTete(devoir) };
+    const notifies = await notifierNouveauDevoirFichier(devoir, await etudiantsVises(devoir));
+    return { devoir: enTete(devoir), notifies };
 };
 
 /** Détail visible par l'enseignant de la classe ou un étudiant visé. */
@@ -248,7 +251,7 @@ export const lireCopie = async (user, id, idCible) => {
     return { ...(await lienDe(copie)), en_retard: Boolean(rendu?.en_retard) };
 };
 
-/** Noter sur 20, avec ou sans fichier déposé (rendu papier, EP-18). Pas de notification (lot c). */
+/** Noter sur 20, avec ou sans fichier déposé (rendu papier, EP-18). Une notification à la première note. */
 export const noterCopie = async (user, id, idUser, donnees = {}) => {
     const devoir = await devoirFichierOuErreur(id);
     if (!(await peutGerer(user, devoir))) throw new ErreurMetier(user.role === "enseignant" ? "Ce devoir n'est pas dans vos classes" : "Devoir introuvable", user.role === "enseignant" ? 403 : 404);
@@ -265,6 +268,8 @@ export const noterCopie = async (user, id, idUser, donnees = {}) => {
         where: { id_devoir: devoir.id_devoir, id_user: idCible },
         defaults: { reponses: null, note: noteRonde, commentaire, note_le: new Date(), en_retard: false, rendu_le: new Date(), mode_rendu: mode },
     });
+    const premiereNote = cree || rendu.note === null;
     if (!cree) await rendu.update({ note: noteRonde, commentaire, note_le: new Date(), mode_rendu: mode });
+    if (premiereNote) await notifierDevoirCorrige(devoir, idCible, noteRonde);
     return { id_user: idCible, note: noteRonde, commentaire, mode_rendu: mode, en_retard: Boolean(rendu.en_retard) };
 };

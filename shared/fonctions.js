@@ -10,8 +10,8 @@ export const DEVOIRS_ACTIFS = false;
 
 /**
  * Devoirs avec rendu de fichier (COU-02). Éteint : les écrans du lot b restent dans le code
- * mais ne s'affichent pas. Le serveur a son propre drapeau ; le lot c allumera les deux ensemble.
- * Passer à true pour montrer les écrans.
+ * mais ne s'affichent pas. Le serveur a son propre drapeau. Les allumer est un commit
+ * à part, à la mise en service. Passer à true pour montrer les écrans.
  */
 export const DEVOIRS_FICHIER_ACTIFS = false;
 
