@@ -179,7 +179,7 @@ Au plus **3 chantiers ouverts** en même temps, bloqués compris. On ne prend un
 | [MOB](modules/MOB-application.md) | 5 déc. 2026 (chef) | MOB-07, MOB-09, MOB-06, puis MOB-01, MOB-03, MOB-02, MOB-05 ; MOB-08 (branche poussée, migration 0089) et MOB-11 (#366) en cours | 8 | ouvert ; Whissy : MOB-07 puis MOB-09 (sa connexion est abandonnée, décision du chef) |
 | [VIT](modules/VIT-site-vitrine.md) | 5 déc. 2026 (chef) | VIT-29 (#368, #370, #374) à fusionner, puis VIT-28 (rubrique « Solveur ») | 2 | ouvert ; agent de Cursor : plan de VIT-28 d'après l'étude 17 (#376) et MOT-15 § 6 |
 | [EDT](modules/EDT-emploi-du-temps.md) | 5 déc. 2026 (chef) | EDT-04 (Alexis, #265), EDT-03, EDT-01, EDT-02 ; EDT-09 (RLufwa, conception) | 4 | ouvert ; Codex : plan d'EDT-03 |
-| [COU](modules/COU-espace-de-cours.md) | 5 déc. 2026 (chef) | COU-12 et COU-02 (plans écrits par l'agent de Cursor, **au chef** : branches poussées le 5 déc.), COU-05, COU-04, puis COU-03 et COU-06 (après COU-02) | 6 | ouvert ; agent de Cursor : plans de COU-05 puis COU-04, après VIT-28 |
+| [COU](modules/COU-espace-de-cours.md) | 5 déc. 2026 (chef) | COU-12 et COU-02 (**plans visés par le chef le 5 déc. à 18 h 05**), COU-05, COU-04, puis COU-03 et COU-06 (après COU-02) | 6 | ouvert ; agent de Cursor : code de COU-12 après le plan de VIT-28 ; COU-02 (L, migration 0101) en trois lots, après BIB-05 sur `main` |
 
 ### Fermés
 
@@ -309,7 +309,8 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0098 | ADM-11 : pays facultatif des jours fériés dans `ConfigurationEtablissement` ; réservée par le coordinateur le 2 déc. ; réponses 2 à 6 du plan confirmées par le chef le 2 déc. ; écrite (`0098-pays-feries.js`), fusionnée (#341, 5 déc.) | utilisée |
 | 0099 | MOT-14 calendrier du supérieur : `GroupesPeriodes`, dates sur `EnseignementGroupes` ; réservée par le coordinateur le 3 déc. au visa du chef | réservée |
 | 0100 | MOT-14 marge de capacité : `Salles.marge_places`, `Salles.capacite_max` ; réservée par le coordinateur le 3 déc. au visa du chef | réservée |
-| 0101 et plus | libres | — |
+| 0101 | COU-02 : `FichiersDevoirs` sans BLOB `contenu` (colonne retirée, migration arrêtée si elle contient des données), clé d'objet MinIO et empreinte ; réservée par le coordinateur le 5 déc. au visa du chef ; **avant la production, le chef compte les anciens fichiers** (commande du plan, Q8) | réservée |
+| 0102 et plus | libres | — |
 
 ## Fonctions
 
