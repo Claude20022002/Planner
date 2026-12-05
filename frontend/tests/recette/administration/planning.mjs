@@ -54,7 +54,8 @@ export const verifierSeances = async (contexte) => {
     expect(s.salle?.nom_salle, `salle de la séance du ${s.date_seance}`).toBe(SALLE.nom);
     expect(String(s.creneau?.heure_debut ?? "").slice(0, 5), `créneau de la séance du ${s.date_seance}`).toBe(CRENEAU.debut);
     expect(cal.lundis, `séance du ${s.date_seance} un lundi de la période`).toContain(s.date_seance);
-    expect(s.date_seance, "aucune séance le jour férié").not.toBe(cal.ferie.date);
+    // Le férié saisi en ADM-A10, et ceux du pays qu'ADM-A11 aurait fait entrer dans la période
+    for (const date of memo.feriesPeriode ?? [cal.ferie.date]) expect(s.date_seance, `aucune séance le jour férié du ${date}`).not.toBe(date);
   }
   memo.seances = seances.map((s) => s.id_affectation);
 
