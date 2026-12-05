@@ -7,7 +7,7 @@
 | Plan parent | `mot-16-benchmark-public.md` (branche `etude/mot-16-benchmark-public`), **visé par le chef** le 5 déc. ; ce texte en précise le § 4.2.3 et le corrige sur trois lignes (§ 6) |
 | Rédigé par | Claude Code (Opus 5.5), Claude n° 2, le 2026-12-05 |
 | Accords du chef | question 3 : **oui**, le chef crée le compte (5 déc., soir) ; E2-1 : extension du noyau **après le verdict** de MOT-14 ; E4-6 : **non**, la règle du plan tient |
-| **Validé** | — |
+| **Validé** | **par le coordinateur, le 5 déc. à 19 h 45**, avec une correction sur E4-8 (trajets non triangulaires et `SameAttendees` obligatoire → non prise en charge) ; E4-1 à E4-5, E4-7, E4-9 à E4-11 retenues telles quelles |
 
 Aucune ligne de code avant la ligne « Validé ». Rien de copié : ce qui suit vient du texte du site, lu le 5 déc. dans son script (`bundle.js`, pages *Format*, *Instances*, FAQ), hors du dépôt. Aucune instance n'est encore lue : leurs comptes viendront du rapport.
 
@@ -42,20 +42,20 @@ Une limite du contrat pèse sur tout le reste : **`contraintesDeclarees` est ref
 | N° | Question | Proposition | Décide |
 |---|---|---|---|
 | E4-1 | Le site ne sert les instances qu'après connexion. Comment les fait-on entrer dans le banc ? | le chef télécharge les 36 et les dépose dans `..\instances-publiques\itc2019\<nom>.xml` (chemins déjà au manifeste) ; si le site sert des archives, je règle les entrées du manifeste sur elles avant de noter les empreintes. `telecharger.py`, pour un accès « compte » : fichier présent → empreinte vérifiée, ou notée avec `--noter` ; absent → état « compte » ; jamais de réseau | chef (dépôt) ; coordinateur (code) |
-| E4-2 | Le plan parent dit « temps et salles permis par classe, avec pénalité : non pris en charge ». Or le domaine de temps se dit exactement : un régime par durée (`h08`) et un enseignant fictif propre à la classe, indisponible sur les créneaux de son régime hors de ses options (`h10`, compatible avec le calendrier). | oui : domaine de temps exact ; les **pénalités** d'options (souples) sont ignorées et notées. Si une classe a des options de durées différentes, régime nul et vœux sur tous les créneaux hors domaine. Correction du § 4.2.3 après validation | coordinateur |
+| E4-2 | Le plan parent dit « temps et salles permis par classe, avec pénalité : non pris en charge ». Or le domaine de temps se dit exactement : un régime par durée (`h08`) et un enseignant fictif propre à la classe, indisponible sur les créneaux de son régime hors de ses options (`h10`, compatible avec le calendrier). | oui : domaine de temps exact ; les **pénalités** d'options (souples) sont ignorées et notées. Si une classe a des options de durées différentes, régime nul et vœux sur tous les créneaux hors domaine. Correction du § 4.2.3 après validation. Le coût obtenu diffère donc de celui d'ITC : le rapport le dit, et seul le validateur officiel donne le coût ITC | coordinateur : **retenue** |
 | E4-3 | Domaine de salle ? | un jeton d'équipement par ensemble de salles distinct (même règle qu'E3-7) ; `room="false"` → `distanciel`, poids de `s07` à 0 ; `effectif` 1, la capacité étant déjà filtrée par le jeu ; pénalités de salle ignorées et notées | coordinateur |
 | E4-4 | Salle indisponible ? Le plan parent la dit « non prise en charge ». | une **leçon fictive épinglée** par bloc et par jour : salle fixée, créneau du bloc, semaines du bloc, sans enseignant ni groupe : `h01` occupe la salle, semaines comprises. Exact ; ses créneaux comptent dans la borne. Correction du § 4.2.3 | coordinateur |
 | E4-5 | Semaines ? | options d'une même classe aux semaines différentes → le solveur choisirait les semaines : **non prise en charge** (« semaines à choisir »). Sinon `lecons[].semaines` ; `calendrier` (W = `nrWeeks`) seulement si deux classes ou blocs n'ont pas les mêmes semaines | coordinateur |
 | E4-6 | Une classe qui a **une** option à plusieurs jours, ou au 7ᵉ jour, rend l'instance « non prise en charge » (règle du plan). Pourrait-on plutôt **retirer** ces options, si chaque classe en garde une ? Le problème devient plus contraint ; une solution reste valide pour le validateur, mais ce n'est plus tout à fait l'instance publiée. | non : la règle du plan tient. Le rapport ajoute une note par instance (« mesurable si l'on retirait ces options : oui ou non ») pour une décision ultérieure | chef : **non, règle du plan** (5 déc., soir) |
 | E4-7 | Étudiants ? | un cours demandé qui admet **plus d'une** combinaison de classes → « répartition des étudiants » : **non prise en charge** (plan). Une seule combinaison partout : le critère étudiants (souple) n'est pas modélisé, c'est noté, et le retour écrit l'inscription imposée. Autre voie, écartée : une feuille par combinaison (`h03`), plus stricte qu'ITC | coordinateur |
-| E4-8 | Trajets ? | `campusId` = la salle, `trajets` = valeur × 5 min par paire, `trajetDefautMinutes` 0 : la matrice est reprise telle quelle. `h12` ne juge que les voisines : `SameAttendees` obligatoire est **exacte si l'inégalité triangulaire tient** sur les trajets (le lecteur la vérifie), approchée sinon (listée, le validateur tranche). `NotOverlap` par ressource fictive : exacte sans trajet, plus stricte sinon (`h12` s'y applique aussi) | coordinateur |
+| E4-8 | Trajets ? | `campusId` = la salle, `trajets` = valeur × 5 min par paire, `trajetDefautMinutes` 0 : la matrice est reprise telle quelle. `h12` ne juge que les voisines : `SameAttendees` obligatoire est **exacte si l'inégalité triangulaire tient** sur les trajets (le lecteur la vérifie). **Sinon, l'instance est non prise en charge** (« trajets non triangulaires avec `SameAttendees` obligatoire ») : ne contrôler que les voisines serait moins strict qu'ITC, et la règle d'E4-9 vaut ici aussi. `NotOverlap` par ressource fictive : exacte sans trajet, plus stricte sinon (`h12` s'y applique aussi), notée | coordinateur : **corrigée** (5 déc., 19 h 45) |
 | E4-9 | Quelles distributions traduit-on ? | **seulement** l'exact et le plus strict (§ 4) ; toutes les autres sont ignorées : obligatoire → non prise en charge, souple → poids non modélisé. Le rapport compte, par type, les instances qu'il bloque, pour que le propriétaire du contrat juge une extension, sans rien demander d'ici là | coordinateur |
 | E4-10 | Que fait-on si aucune instance n'est mesurable ? | l'étape 4 s'arrête au rapport (« 0 sur 36 », raisons publiées) ; pas de conversion ni de retour sans instance à convertir. Sinon, étape 4b par un ajout à ce plan, validé avant le code ; validation en ligne **sans dépôt**, comptes du chef seulement | coordinateur ; chef pour les envois au site |
 | E4-11 | Part du poids souple non modélisé ? Dans ITC, les pénalités de temps, de salle et les conflits d'étudiants ne sont pas des poids par contrainte. | la part se calcule sur les **distributions souples** (pénalité × poids `distribution`) ; les trois autres critères sont notés « non modélisés », avec leur poids d'`optimization` | coordinateur |
 
 ## 4. Solution
 
-Principe : **une table de règles**, lue par le rapport et, en 4b, par la conversion. Ordre de préférence : règle native exacte, contrainte déclarée exacte, plus stricte, approchée, ignorée.
+Principe : **une table de règles**, lue par le rapport et, en 4b, par la conversion. Ordre de préférence : règle native exacte, contrainte déclarée exacte, plus stricte, ignorée. Une traduction moins stricte qu'ITC n'est jamais retenue pour une règle obligatoire (E4-8, E4-9).
 
 | ITC 2019 | Contrat | Statut |
 |---|---|---|
@@ -67,8 +67,8 @@ Principe : **une table de règles**, lue par le rapport et, en 4b, par la conver
 | Liste des salles ; `room="false"` | jeton du domaine ; `distanciel` | exact (E4-3) |
 | Salle indisponible | leçon fictive épinglée | exact (E4-4) |
 | Trajets | campus par salle, `trajets` par paire | voir E4-8 |
-| `SameAttendees` | enseignant fictif propre à la contrainte (`h02`, `h12`) | obligatoire : exact ou approché (E4-8) ; souple : ignorée |
-| `NotOverlap` | idem, sans trajet | obligatoire : exact ou plus strict ; souple : ignorée |
+| `SameAttendees` | enseignant fictif propre à la contrainte (`h02`, `h12`) | obligatoire : exact si les trajets sont triangulaires, sinon **non prise en charge** (E4-8) ; souple : ignorée |
+| `NotOverlap` | idem, sans trajet | obligatoire : exact ou plus strict (noté) ; souple : ignorée |
 | `SameStart`, `SameTime` (sans calendrier) | `d_ensemble EN_MEME_TEMPS` (premier, chacun des autres) | plus strict (même jour exigé) ; avec calendrier : ignorée |
 | `DifferentDays` (sans calendrier) | `d_ensemble JAMAIS_LE_MEME_JOUR` sur toutes les classes | obligatoire : exact ; souple : ignorée (couples comptés deux fois) |
 | Les 14 autres types | — | ignorée |
@@ -92,14 +92,14 @@ Le plan parent prévoyait `itc2019.py` et `itc2019_retour.py` de 250 lignes : de
 
 ## 6. Corrections du plan parent (après validation, commit seul)
 
-§ 4.2.3 : « Temps et salles permis par classe » → domaine exact, pénalités ignorées (E4-2, E4-3) ; « Salle indisponible » → leçon fictive épinglée, exact (E4-4) ; « Trajets entre salles » → campus par salle, exact si l'inégalité triangulaire tient (E4-8). § 5 : les fichiers ci-dessus.
+§ 4.2.3 : « Temps et salles permis par classe » → domaine exact, pénalités ignorées (E4-2, E4-3) ; « Salle indisponible » → leçon fictive épinglée, exact (E4-4) ; « Trajets entre salles » → campus par salle, exact si l'inégalité triangulaire tient ; sinon, avec un `SameAttendees` obligatoire, non pris en charge (E4-8). § 5 : les fichiers ci-dessus.
 
 ## 7. Tests
 
 - Structure : une option à deux jours, une au 7ᵉ jour, des semaines différentes dans une classe → non prise en charge, chacune avec sa raison ; une instance au-delà d'une borne → « hors des bornes du service ».
 - Domaines : options d'une classe → vœux du fictif sur les seuls créneaux de son régime hors options ; ensemble de salles → un jeton ; bloc d'indisponibilité → une leçon épinglée par jour.
 - Étudiants : deux classes dans une sous-partie d'un cours demandé → non prise en charge ; combinaison unique → note.
-- Distributions : `SameAttendees` obligatoire sur des trajets triangulaires → exacte, non triangulaires → approchée ; `DifferentDays` obligatoire avec calendrier → non prise en charge ; un type sans équivalent, obligatoire → non prise en charge, souple → part du poids comptée.
+- Distributions : `SameAttendees` obligatoire sur des trajets triangulaires → exacte, non triangulaires → non prise en charge, avec sa raison ; trajets non triangulaires sans `SameAttendees` obligatoire → mesurable ; `DifferentDays` obligatoire avec calendrier → non prise en charge ; un type sans équivalent, obligatoire → non prise en charge, souple → part du poids comptée.
 - `telecharger.py` : fichier « compte » présent et juste → « present » ; empreinte fausse → arrêt ; absent → « compte » ; aucune lecture du réseau.
 - Existant : `pytest bench/public bench/field bench/verifier` vert ; aucune instance publique suivie par git ; `node scripts/verifier-neutre.mjs`.
 
