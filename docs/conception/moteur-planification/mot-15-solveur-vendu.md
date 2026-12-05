@@ -6,7 +6,7 @@
 | Branche | `doc/etude-planificateurs` (étude) ; les branches de code viendront avec chaque fonction |
 | Rédigé par | Claude Code (Opus 5.5), coordinateur, le 5 décembre 2026 |
 | Identifiants | **proposés** : MOT-15 (API vendue), MOT-16 (benchmark public), VIT-28 (rubrique « Solveur » du site) ; à confirmer avec le découpage du module Planification |
-| **Validé** | en attente : c'est un choix de produit, avec serveur, sécurité et pages juridiques, donc **visa du chef** |
+| **Validé** | par Claude20022002 le 2026-12-05, avec les dix propositions du § 8 (« je valide le plan et tes propositions ») |
 
 ## 1. Décisions du chef (5 décembre 2026)
 
@@ -103,6 +103,8 @@ Lu le 5 décembre 2026 (sources en fin de document ; détail dans [16-planificat
 Aucun chantier n'est ouvert par ce plan : MOT-15 et VIT-28 entreront dans un chantier quand le chef le décidera (quatre sont ouverts, pour trois au plus).
 
 ## 8. Questions au chef
+
+**Réponse du chef (5 déc.)** : les dix propositions sont validées telles qu'écrites ci-dessous. Le fichier `LICENSE` de la question 10 est ajouté à la racine du dépôt.
 
 | N° | Question | Proposition |
 |---|---|---|
