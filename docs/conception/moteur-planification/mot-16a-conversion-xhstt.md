@@ -35,7 +35,7 @@ Terminé quand :
 | 27 à 31 créneaux par jour (trois grilles parallèles, par niveau) | ZA-LW-09 | 31 × 60 min dépasse une journée |
 | **Les adaptateurs CP-SAT et MILP refusent toute contrainte déclarée** (`bench/adapters/cpsat/model.py:179`, `bench/adapters/milp_model.py:166`, `bench/adapters/common.py:99`) ; le noyau et le service Timefold les prennent | — | sans extension, CP-SAT refuse **les 15** instances XHSTT mesurables : 14 par `SpreadEvents`, ZA-LW-09 par ses `LinkEvents` et `PreferTimes` souples (question 14 du plan : publié « refusé ») |
 
-Avec la règle du plan appliquée, XHSTT-2014 compte **15 instances mesurables** et 10 non prises en charge (au lieu de 19 et 6).
+Avec la règle du plan appliquée, XHSTT-2014 compte **15 instances mesurables** et 10 non prises en charge (au lieu de 19 et 6). Après E3-10 (relecture de chaque contrainte obligatoire, étape 3a) : **13 mesurables** et 12 non prises en charge.
 
 ## 3. Questions
 
@@ -49,6 +49,8 @@ Avec la règle du plan appliquée, XHSTT-2014 compte **15 instances mesurables**
 | E3-7 | Ressources ? | `Teacher` → `enseignants` ; `Class` et `Student` → feuilles sans hiérarchie (`groupes` = `groupesDirects` = `feuilles`) ; salle fixée → jeton propre à la salle ; salle à choisir → jeton propre à son domaine (`PreferResources` obligatoire), aucun jeton sans domaine ; `capacite` et `effectif` à 1 (XHSTT ne dit pas de capacité) | coordinateur | conversion |
 | E3-8 | Poids des contraintes souples, propres à chaque contrainte dans XHSTT ? | une contrainte déclarée `SOUPLE` par contrainte XHSTT, avec son poids (0 à 1 000) ; `poidsDesRegles` met toutes les règles de Planner à 0, sauf `s04` au poids de `LimitIdleTimes` des classes (le plus grand s'il y en a plusieurs, approchée) ; coût quadratique ou en marche → linéaire, approchée | coordinateur | conversion |
 | E3-9 | Le § 4.2.2 du plan dit `PreferTimes` → `d_plage` « exact si coût linéaire ». Or `d_plage` compte les créneaux **occupés**, XHSTT juge le **début** : exact pour une leçon de 1 créneau, approché pour une double (sauf le cas des pauses, E3-6). Corriger le plan ? | oui : correction du tableau du § 4.2.2 sur `etude/mot-16-benchmark-public`, commitée seule après cette validation ; le rapport de couverture compte la contrainte « approchée » quand elle vise une double | coordinateur | rapport de couverture |
+| E3-10 | GR-PA-08 et KS-PR-11 ont une `LimitBusyTimes` **obligatoire** à minimum non nul sur un groupe de temps qui n'est pas un jour (« classes occupées aux premières heures ») ; aucune règle du contrat ne dit « être occupé ». Appliquer la règle « obligatoire ignorée → non prise en charge » ? | oui : 15 → 13 mesurables, raison publiée, jamais retirées du tableau ; test sur une instance fictive | chef | **oui** (chef, 5 déc., 18 h 30) |
+| E3-11 | Un événement demande plusieurs salles (NL-KP-09 : 32 ; ES-SS-08 : 19) ; une leçon n'a qu'une salle | une **leçon d'ombre** par salle en plus, même longueur, sans enseignant ni groupe, effectif 1, jeton de sa salle ou de son domaine, liée à la leçon principale par `d_ensemble EN_MEME_TEMPS DUR` : exact | chef | **oui** (chef, 5 déc., 18 h 30) |
 
 Questions toujours ouvertes et utiles ici : **E1-1** (chef : compiler et exécuter KHE et `validator.cc` sur le poste ; sans elle, l'aller-retour est vérifié par nos tests seulement) ; **E1-3** (chef : envoi des brouillons).
 
@@ -69,9 +71,10 @@ Principe : **une seule table de règles**, lue par le rapport de couverture et p
 | `PreferTimes` souple | `d_plage SOUPLE` sur les créneaux hors liste | idem E3-9 |
 | `SpreadEvents`, groupes de temps = jours, côté maximum | `d_plafond SEANCES`, seuil = maximum, `DUR` ou `SOUPLE` × poids | exact si linéaire et minimum nul ; sinon approché |
 | `LinkEvents` | `d_ensemble EN_MEME_TEMPS` par couple (premier événement, chacun des autres) | exact en longueur 1 |
-| `LimitBusyTimes`, côté maximum, par jour | `d_plafond HEURES` (créneaux de 60 min) | approché (minimum ignoré, quadratique) |
+| `LimitBusyTimes`, côté maximum, par jour | `d_plafond HEURES` (créneaux de 60 min) | approché (minimum ignoré, quadratique) ; minimum seul ou groupe de temps hors jour : ignoré (E3-10) |
 | `LimitIdleTimes` des classes | `s04` | approché |
 | `AssignResource` / `PreferResources` d'une salle | jeton du domaine (E3-7) | exact si obligatoire ; approché (rendu dur) si souple |
+| Événement à plusieurs salles | leçon d'ombre par salle en plus, `d_ensemble EN_MEME_TEMPS DUR` (E3-11) | exact |
 | `ClusterBusyTimes`, `OrderEvents`, `AvoidSplitAssignments`, trous des enseignants | rien | ignoré (inchangé) |
 
 ```mermaid
@@ -98,7 +101,8 @@ sequenceDiagram
 
 | Fichier | Créé / modifié | Rôle | Taille |
 |---|---|---|---|
-| `bench/public/xhstt.py` | modifié | lecture, table de règles, couverture (E3-2, E3-9) | 200 au plus |
+| `bench/public/xhstt_lecture.py` | créé (étape 3a) | lecture de l'instance et découpe (E3-5), sorties de `xhstt.py` pour qu'il reste sous 200 lignes | 140 |
+| `bench/public/xhstt.py` | modifié | table de règles, couverture (E3-2, E3-9), option `--convertir` | 200 au plus |
 | `bench/public/xhstt_conversion.py` | créé | instance XHSTT → `instance.v1` (le plan prévoyait 250 lignes dans `xhstt.py` : deux fichiers pour rester sous 200) | 200 |
 | `bench/public/xhstt_retour.py` | créé | `solution.v1` → `SolutionGroup` XHSTT | 120 |
 | `bench/public/tests/test_xhstt*.py` | créés ou modifiés | instance fictive, aucune donnée publique | — |
