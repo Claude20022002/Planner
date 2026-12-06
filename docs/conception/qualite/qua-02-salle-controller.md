@@ -7,7 +7,7 @@
 | Module | [QUA](../../plan/modules/QUA-qualite-docs.md) · mission [qua-02](../../plan/missions/qua-02.md) |
 | Branche | `refactor/qua-02-salle-controller`, depuis `origin/main` (`0d06663a`) |
 | Rédigé par | Alexis et son agent, le 2026-12-05 |
-| **Validé** | à valider par le coordinateur |
+| **Validé** | par le coordinateur, le 2026-12-05 (commentaire sur la PR #369) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -50,12 +50,16 @@ Les tests qui couvrent déjà ces routes, sans avoir à les toucher :
 
 | N° | Question | Proposition | Réponse du coordinateur |
 |---|---|---|---|
-| 1 | Mesure de la longueur | viser les deux comptes : **≤ 200 lignes brutes** (233 aujourd'hui) et **≤ 200 hors vides et commentaires** (179 aujourd'hui) | à valider |
-| 2 | Fichier d'accueil | `backend/services/planning/salles.js`, à côté de `capaciteSalle.js` et `controleChampsSalle.js` | à valider |
-| 3 | Ligne d'exemption ESLint | retirer `"controllers/salleController.js"` de `CONNEXION_DEJA_IMPORTEE` (une ligne) : la liste « ne fait que raccourcir », et le contrôleur n'importe plus la connexion | à valider |
-| 4 | Réponses de l'import | le service rend un résultat discriminé (`refus` / `erreurs` / `crees` + `misesAJour`), le contrôleur garde les messages **mot pour mot** | à valider |
-| 5 | Étendue du découpage | seuls `importSalles`, `capaciteExamenParDefaut` et `nomDejaPris` bougent ; le reste du CRUD ne change pas d'un caractère | à valider |
-| 6 | PR | plan commité seul, poussé, et **PR en brouillon** ouverte pour la relecture ; le code n'arrive qu'après l'accord | à valider |
+| 1 | Mesure de la longueur | viser les deux comptes : **≤ 200 lignes brutes** (233 aujourd'hui) et **≤ 200 hors vides et commentaires** (179 aujourd'hui) | **oui**, les deux comptes |
+| 2 | Fichier d'accueil | `backend/services/planning/salles.js`, à côté de `capaciteSalle.js` et `controleChampsSalle.js` | **oui** |
+| 3 | Ligne d'exemption ESLint | retirer `"controllers/salleController.js"` de `CONNEXION_DEJA_IMPORTEE` (une ligne) : la liste « ne fait que raccourcir », et le contrôleur n'importe plus la connexion | **oui** |
+| 4 | Réponses de l'import | le service rend un résultat discriminé (`refus` / `erreurs` / `crees` + `misesAJour`), le contrôleur garde les messages **mot pour mot** | **oui** |
+| 5 | Étendue du découpage | seuls `importSalles`, `capaciteExamenParDefaut` et `nomDejaPris` bougent ; le reste du CRUD ne change pas d'un caractère | **oui** |
+| 6 | PR | plan commité seul, poussé, et **PR en brouillon** ouverte pour la relecture ; le code n'arrive qu'après l'accord | **oui** : le plan seul, puis le code sur la même PR |
+
+Validation du 2026-12-05 : fonction S, sans migration ni enjeu de sécurité ; les six réponses sont « oui, ta proposition ». Vérifié de son côté sur `origin/main` : 233 lignes, `enTransaction` dans `models/acces.js` (l. 15), l'exemption dans `CONNEXION_DEJA_IMPORTEE`, et `capaciteSalle.js` et `controleChampsSalle.js` bien présents dans `services/planning/`.
+
+Une demande s'ajoute à la livraison : **montrer que les tests d'import mordent après le déplacement** (§ 8).
 
 ## 4. Solution
 
@@ -129,6 +133,16 @@ npm test
 Puis, à la racine : `node scripts/verifier-neutre.mjs`.
 
 Attendu : mêmes résultats qu'avant le découpage (747 tests backend, 59 suites, au relevé du 5 décembre).
+
+### Preuve que les tests mordent (demandée par le coordinateur)
+
+Aucun test n'étant modifié, la seule preuve que le service déplacé est bien celui qu'ils couvrent est une mutation volontaire, faite puis défaite, et jamais commitée :
+
+1. retirer du service le contrôle des doublons du fichier (`nomsVus`) ;
+2. relancer `tests/integration/referentiel.test.js` : il doit échouer sur « import tout ou rien : une ligne invalide annule tout et chaque erreur est listée », la ligne 4 (salle en double) n'étant plus signalée ;
+3. remettre le contrôle, relancer : vert.
+
+Les deux sorties sont recopiées dans la PR.
 
 ## 9. Étapes de livraison
 
