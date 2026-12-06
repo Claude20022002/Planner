@@ -6,7 +6,7 @@
 | Agent | session Claude neuve (VS Code) |
 | Modèle recommandé | le plus capable disponible (Claude Fable 5.2, sinon Opus 5.5) : droits d'accès, migration de `Users`, sécurité |
 | Module et chantier | [ADM](../modules/ADM-administration.md) · chantier ouvert le 21 nov. |
-| Fonction | ADM-01 : les huit rôles métier, un rôle par compte, une application par rôle ; et la portée d'un droit (filière, niveau, cycle, école) · taille **L**, à découper en lots dans le plan |
+| Fonction | ADM-01 : les huit rôles métier, cumulables (RBAC), une application par rôle ; et la portée d'un droit (filière, niveau, cycle, école) · taille **L**, à découper en lots dans le plan |
 | Dépend de | VSC-01 (niveaux et cycles : conception #215, plan validé le 18 nov.) pour la portée ; ADM-05 et VSC-02 pour le compte parent |
 | Branche | `feat/adm-01-habilitations`, depuis `origin/main` |
 | Dossier de travail | `..\travaux-planner\adm-01-habilitations` |
@@ -27,14 +27,18 @@ Elles sont dans `docs/plan/decisions.md`. Planner a **huit rôles**, et **chaque
 | 7 | Comptabilité | frais de scolarité, paiements, facturation |
 | 8 | Étudiant et parent | consultation des informations et des documents par le portail |
 
-Les réponses du chef :
+Les réponses du chef, dans l'ordre où il les a données :
 
-- **un seul rôle par compte**, sans cumul : une personne qui fait deux métiers a deux comptes ;
-- les comptes `admin` existants deviennent **administrateur système seul** ;
-- étudiant et parent : **deux sortes de comptes, un même portail** ;
-- la conception s'écrit maintenant et le chef la vise avant tout code.
+- **cumul permis** (contrôle d'accès par rôles, RBAC) : un compte porte un ou plusieurs rôles, et il voit la réunion de leurs applications. Cette réponse de fin de matinée **remplace** « un seul rôle par compte », donnée plus tôt.
+- **L'administrateur système est technique seul** : configuration, comptes et rôles, sécurité, journal. Il n'a ni les notes, ni la finance, ni les dossiers des élèves, sauf s'il reçoit aussi le rôle métier (moindre privilège).
+- Les comptes `admin` existants deviennent **administrateur système seul**. Cette réponse a été donnée avant les deux précédentes. Avec un administrateur technique seul, ces comptes perdraient la planification et le reste le jour du changement. **Question à reposer au chef**, avec la proposition du coordinateur : maintenant que le cumul est permis, leur donner tous les rôles du personnel.
+- Étudiant et parent : **deux sortes de comptes, un même portail**.
+- **Les matrices du document de référence sont la base du plan** : droits CRUD par rôle et par domaine, et quatre niveaux (consultation, opérationnel, validation, administration). Le plan les adapte aux applications de Planner et soumet chaque écart au chef. L'architecture « Odoo plus Moodle » de ce document ne s'applique pas : Planner reste une seule plateforme, à pile inchangée.
+- La conception s'écrit maintenant, et le chef la vise avant tout code.
 
-**En référence**, le chef a joint les sept rôles standards de Moodle :
+Le document de référence, collé par le chef le 6 déc., est dans [adm-01-reference-roles.md](adm-01-reference-roles.md).
+
+**En référence aussi**, le chef a joint les sept rôles standards de Moodle :
 
 1. administrateur ;
 2. manager ;
@@ -59,7 +63,7 @@ Les réponses du chef :
 
 ## Critère de « terminé »
 
-1. Chaque compte a exactement un des huit rôles.
+1. Chaque compte a au moins un des huit rôles, et il peut en cumuler plusieurs. Ses droits sont la réunion de ceux de ses rôles.
 2. Chaque route du serveur dit quel rôle elle admet. Un compte d'un autre rôle reçoit **403 ou 404**, comme le plan le fixe. Le serveur ne croit pas le client. Il faut un test par route touchée.
 3. La grille montre à chaque rôle **ses** applications, et chaque application a un seul rôle propriétaire.
 4. La portée : un responsable pédagogique de niveau ne voit ni ne modifie rien hors de son niveau.
@@ -107,9 +111,9 @@ Jamais `docs/plan/suivi.md` ni `decisions.md`.
 
 ```text
 Tu travailles sur Planner. Ta mission : ADM-01, élargie le 6 déc. : les huit rôles métier du chef
-(un rôle par compte, une application par rôle) et les habilitations à portée (filière, niveau, cycle).
+(cumulables, une application par rôle, administrateur système technique seul) et les habilitations à portée (filière, niveau, cycle).
 Chantier ADM. Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, docs/plan/regles-interface.md,
-puis sur origin/doc/etude-planificateurs ta fiche docs/plan/missions/adm-01.md (décisions du chef, constat,
+puis sur origin/doc/etude-planificateurs ta fiche docs/plan/missions/adm-01.md (décisions du chef, constat, document de référence adm-01-reference-roles.md,
 contenu attendu du plan) et la fin de docs/plan/decisions.md ; puis le module docs/plan/modules/ADM-administration.md,
 docs/plan/parcours-et-applications.md (§ 5), la conception de VSC-01 (origin/etude/vsc-01-modele-scolaire),
 backend/models/Users.js, ResponsableFiliere, les intergiciels d'accès du serveur et
