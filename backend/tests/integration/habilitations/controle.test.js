@@ -2,10 +2,10 @@
 // rôles relus en base à chaque requête (jamais le jeton). Petite application de test montée sur
 // les vrais authenticateToken, exigerDroit et exigerPortee : aucune route de Planner ne les
 // emploie avant les lots c.
-import cookieParser from "cookie-parser";
 import express from "express";
 import request from "supertest";
 import { authenticateToken } from "../../../middleware/authMiddleware.js";
+import { parseCookies } from "../../../middleware/cookieMiddleware.js";
 import { exigerDroit, exigerPortee } from "../../../middleware/habilitationMiddleware.js";
 import { Filiere, Groupe } from "../../../models/index.js";
 import { remplacerRoles } from "../../../services/habilitations/attribution.js";
@@ -13,7 +13,7 @@ import { couplesDuGroupe } from "../../../services/habilitations/portee.js";
 import { closeDatabase, createUser, loginAs, resetDatabase } from "../helpers/testApp.js";
 
 const essai = express();
-essai.use(cookieParser());
+essai.use(parseCookies);
 essai.put(
     "/groupes/:id",
     authenticateToken,

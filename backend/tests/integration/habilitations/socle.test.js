@@ -7,7 +7,8 @@ import { avecRoles } from "../../../services/habilitations/roles.js";
 import { etatMfa, mfaObligatoire } from "../../../services/mfa.js";
 import { closeDatabase, createUser, loginAs, resetDatabase } from "../helpers/testApp.js";
 
-const roles = async (idUser) => (await RoleCompte.findAll({ where: { id_user: idUser }, order: [["role", "ASC"]] })).map((r) => r.role);
+// Tri en JavaScript : ORDER BY sur un ENUM suit l'ordre de l'énumération, pas l'alphabet
+const roles = async (idUser) => (await RoleCompte.findAll({ where: { id_user: idUser } })).map((r) => r.role).sort();
 const recharge = async (user) => avecRoles(await Users.findByPk(user.id_user));
 
 let admin;

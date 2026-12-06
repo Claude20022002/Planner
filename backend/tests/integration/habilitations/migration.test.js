@@ -27,7 +27,8 @@ const compteAncien = async (role, { actif = true, mfa = false } = {}) => {
 };
 
 const lignes = async (sql, replacements = {}) => (await sequelize.query(sql, { replacements }))[0];
-const rolesDe = async (idUser) => (await lignes("SELECT role FROM RolesComptes WHERE id_user = :idUser ORDER BY role", { idUser })).map((l) => l.role);
+// Tri en JavaScript : ORDER BY sur un ENUM suit l'ordre de l'énumération, pas l'alphabet
+const rolesDe = async (idUser) => (await lignes("SELECT role FROM RolesComptes WHERE id_user = :idUser", { idUser })).map((l) => l.role).sort();
 const porteesDe = async (idUser) => lignes("SELECT type, id_filiere FROM PorteesRoles WHERE id_user = :idUser ORDER BY type, id_filiere", { idUser });
 const tableExiste = async (nom) => (await lignes("SELECT COUNT(*) AS n FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :nom", { nom }))[0].n > 0;
 
@@ -71,7 +72,8 @@ test("montée : rôles et portées repris, journal, avis V1, aucun compte actif 
     expect((await Users.findByPk(resp1.id_user)).role).toBe("enseignant");
     expect((await Users.findByPk(admin.id_user)).role).toBe("admin");
 
-    const [journal] = await lignes("SELECT details FROM JournalSecurite WHERE evenement = 'roles_repris'");
+    // Le dernier : resetDatabase a déjà écrit le sien, sur une base vide
+    const [journal] = await lignes("SELECT details FROM JournalSecurite WHERE evenement = 'roles_repris' ORDER BY id_evenement DESC LIMIT 1");
     const details = typeof journal.details === "string" ? JSON.parse(journal.details) : journal.details;
     expect(details.comptes_par_role).toMatchObject({ admin_systeme: 2, enseignant: 4, etudiant: 1, resp_pedagogique: 4 });
     expect(details.administrateur_systeme_exige).toBe(true);
@@ -88,7 +90,7 @@ test("une base sans admin actif : la montée réussit sans administrateur systè
     await compteAncien("admin", { actif: false });
     await compteAncien("enseignant");
     await monter();
-    const [journal] = await lignes("SELECT details FROM JournalSecurite WHERE evenement = 'roles_repris'");
+    const [journal] = await lignes("SELECT details FROM JournalSecurite WHERE evenement = 'roles_repris' ORDER BY id_evenement DESC LIMIT 1");
     const details = typeof journal.details === "string" ? JSON.parse(journal.details) : journal.details;
     expect(details.administrateur_systeme_exige).toBe(false);
 });
