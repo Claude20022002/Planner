@@ -62,6 +62,9 @@ import etablissementRoutes from "./routes/etablissementRoutes.js";
 import studioQuizRoutes from "./routes/studioQuizRoutes.js";
 import passationRoutes from "./routes/passationRoutes.js";
 import supervisionRoutes from "./routes/supervisionRoutes.js";
+// Avis de stage et idées de projet (STA-03, docs/conception/stages/sta-03-avis-idees.md)
+import avisStageRoutes from "./routes/avisStageRoutes.js";
+import ideeProjetRoutes from "./routes/ideeProjetRoutes.js";
 import { mesurerRequetes } from "./middleware/mesureMiddleware.js";
 import { MONTAGE as OIDC_MONTAGE } from "./services/oidc/provider.js";
 
@@ -218,6 +221,8 @@ app.use("/api", etablissementRoutes);
 // Studio quiz : moteur de quiz natif (docs/archives/plans/studio-quiz.md)
 app.use("/api/studio-quiz", studioQuizRoutes);
 app.use("/api/passations", passationRoutes);
+app.use("/api/avis-stage", avisStageRoutes);
+app.use("/api/idees-projet", ideeProjetRoutes);
 
 app.get("/", (req, res) => {
     res.json({

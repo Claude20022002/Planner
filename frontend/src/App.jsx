@@ -40,6 +40,9 @@ const Annonces = lazy(() => import('./pages/Annonces'));
 // Offres de stage (STA-01) : la liste et le formulaire, puis la fiche partagée sans compte
 const OffresStage = lazy(() => import('./pages/offres-stage/OffresStage'));
 const OffreStagePublique = lazy(() => import('./pages/OffreStagePublique'));
+// Espace Carrière (STA-03), écrit après les offres de STA-01 : deux écrans autonomes
+const AvisStage = lazy(() => import('./pages/avis-stage/AvisStage'));
+const IdeesProjet = lazy(() => import('./pages/avis-stage/IdeesProjet'));
 const Appel = lazy(() => import('./pages/Appel'));
 const Presence = lazy(() => import('./pages/Presence'));
 
@@ -296,6 +299,16 @@ export default function App() {
           <Route path="/offres-stage" element={
             <PrivateRoute>
               <AppPage><OffresStage /></AppPage>
+            </PrivateRoute>
+          } />
+          <Route path="/avis-stage" element={
+            <PrivateRoute>
+              <AppPage><AvisStage /></AppPage>
+            </PrivateRoute>
+          } />
+          <Route path="/idees-projet" element={
+            <PrivateRoute>
+              <AppPage><IdeesProjet /></AppPage>
             </PrivateRoute>
           } />
           <Route path="/parametres" element={

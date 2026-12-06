@@ -1204,6 +1204,9 @@ const en = {
     announcements: 'Announcements',
     offerStages: 'Internship offers',
     games: 'Activities',
+    career: 'Careers',
+    reviews: 'Internship reviews',
+    projectIdeas: 'Project ideas',
   },
   mesQuiz: {
     dansPlanner: 'In My quizzes (code and QR code)',

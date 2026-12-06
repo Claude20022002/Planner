@@ -29,6 +29,8 @@ import {
   Notifications,
   People,
   PersonOutline,
+  Lightbulb,
+  RateReview,
   School,
   SportsEsports,
   ViewWeek,
@@ -157,6 +159,14 @@ export const navigationFor = (user) => {
         // Pas d'« Activités » pour l'étudiant : quiz et jeux se rejoignent par leur code, dans « Quiz »
       ],
     },
+    {
+      // Espace Carrière : avis de stage et idées de projet (STA-03), avant les offres de STA-01
+      section: 'nav.career',
+      items: [
+        { key: 'nav.reviews', icon: <RateReview />, path: '/avis-stage' },
+        { key: 'nav.projectIdeas', icon: <Lightbulb />, path: '/idees-projet' },
+      ],
+    },
   ];
 };
 
@@ -208,6 +218,8 @@ const TITLE_KEYS = {
   '/presence': 'nav.presence',
   '/annonces': 'nav.announcements',
   '/offres-stage': 'nav.offerStages',
+  '/avis-stage': 'nav.reviews',
+  '/idees-projet': 'nav.projectIdeas',
   '/parametres': 'nav.settings',
   '/mes-affectations': 'nav.mySessions',
   '/mes-classes': 'nav.myClasses',
