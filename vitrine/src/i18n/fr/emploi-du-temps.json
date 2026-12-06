@@ -29,6 +29,35 @@
       }
     ]
   },
+  "cas": {
+    "surtitre": "Pour le supérieur",
+    "titre": "Les cas du supérieur, pris en compte.",
+    "onglets": [
+      {
+        "nom": "CM, TD et TP",
+        "textes": [
+          "Un cours magistral occupe sa promotion et tous ses groupes de TD et de TP : aucun d'eux n'a autre chose au même moment.",
+          "Deux TD de la même promotion peuvent, eux, avoir lieu en même temps."
+        ]
+      },
+      {
+        "nom": "Plusieurs campus",
+        "textes": [
+          "Quand un enseignant ou un groupe change de campus dans la journée, le temps de trajet est laissé entre ses deux séances : c'est une règle stricte.",
+          "Garder chaque groupe sur un seul campus dans la journée est une préférence, tenue autant que possible."
+        ],
+        "alt": "La liste des campus, avec leurs salles et les temps de trajet entre eux."
+      },
+      {
+        "nom": "Vacataires",
+        "textes": [
+          "Chaque vacataire marque ses créneaux dans Planner, et aucune séance n'est placée sur un créneau indisponible : c'est une règle stricte.",
+          "Les créneaux préférés et ceux à éviter sont des préférences, tenues autant que possible."
+        ],
+        "alt": "Les disponibilités d'un vacataire : créneaux préférés, à éviter et indisponibles."
+      }
+    ]
+  },
   "calcul": {
     "surtitre": "Le calcul",
     "titre": "Toutes vos règles, tenues ensemble.",

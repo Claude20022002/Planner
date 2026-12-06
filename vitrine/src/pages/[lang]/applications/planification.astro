@@ -1,8 +1,8 @@
 ---
 // Page du module « Planification » (VIT-30 ; « Emploi du temps » jusque-là), dans l'ordre du plan
 // docs/conception/vitrine/vit-30-page-planification.md, § 4.1 : la promesse en titre, le problème, la démonstration
-// (fiche de séance, puis les quatre gestes avec les étapes du guide), les règles tenues, les refus expliqués et ce qui suit
-// le calcul, comment le calcul fonctionne, les questions, puis les blocs communs du gabarit.
+// (fiche de séance, puis les quatre gestes avec les étapes du guide), les cas du supérieur en onglets, les règles tenues,
+// les refus expliqués et ce qui suit le calcul, comment le calcul fonctionne, les questions, puis les blocs communs du gabarit.
 import { History, Send, CalendarClock, FileDown, CalendarSync, Mail, CalendarX2, RefreshCw, CircleHelp, ListChecks, Scale, Route, MessageSquareText } from 'lucide-react';
 import PageModule from '../../../components/applications/PageModule.astro';
 import SectionActions from '../../../components/presentation/SectionActions.astro';
@@ -12,6 +12,7 @@ import Presentation from '../../../components/fonctions/Presentation.astro';
 import CarteAvis from '../../../components/fonctions/CarteAvis.astro';
 import GrilleCartes from '../../../components/fonctions/GrilleCartes.astro';
 import CaptureEcran from '../../../components/accueil/CaptureEcran.astro';
+import OngletsCas from '../../../components/presentation/OngletsCas.astro';
 import Report from '../../../components/accueil/Report.astro';
 import { traductions } from '../../../i18n/index.js';
 import { cheminsLangues, chemin } from '../../../i18n/langues.js';
@@ -31,6 +32,9 @@ const actions = Object.entries(presentation('actions')).map(([id, textes]) => ({
 }));
 // P1 : chaque difficulté mène à la section de la page qui y répond
 const probleme = t('probleme.cartes').map(({ titre, texte, ancre }) => ({ titre, texte, href: `#${ancre}` }));
+// P6 : le premier onglet reprend la capture de la semaine d'un groupe, déjà sur la page ; les deux autres sont chargées à l'ouverture
+const ecrans = ['semaine-groupe', 'campus-trajets', 'disponibilites-vacataire'];
+const onglets = t('cas.onglets').map(({ nom, textes, alt }, i) => ({ nom, textes, ecran: ecrans[i], alt: alt ?? tAccueil('ouverture.capture') }));
 const faq = presentation('faq');
 const questions = faq.questions.map(({ lien, ...entree }) => (lien ? { ...entree, lien: { texte: lien.texte, href: chemin(lang, lien.page) } } : entree));
 ---
@@ -41,6 +45,7 @@ const questions = faq.questions.map(({ lien, ...entree }) => (lien ? { ...entree
       icones={[CalendarX2, RefreshCw, CircleHelp]} />
     <DemonstrationModule cle="emploiDuTemps" langue={lang} />
     <SectionActions titre={presentation('titre')} actions={actions} lire={commandes('lire')} pause={commandes('pause')} />
+    <OngletsCas id="cas" surtitre={t('cas.surtitre')} titre={t('cas.titre')} onglets={onglets} langue={lang} />
     <Presentation id="calcul" ton="gris" surtitre={t('calcul.surtitre')} titre={t('calcul.titre')} texte={t('calcul.texte')} points={t('calcul.points')}>
       <CaptureEcran ecran="semaine-groupe" langue={lang} alt={tAccueil('ouverture.capture')} />
     </Presentation>

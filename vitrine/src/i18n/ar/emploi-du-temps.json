@@ -29,6 +29,35 @@
       }
     ]
   },
+  "cas": {
+    "surtitre": "",
+    "titre": "",
+    "onglets": [
+      {
+        "nom": "",
+        "textes": [
+          "",
+          ""
+        ]
+      },
+      {
+        "nom": "",
+        "textes": [
+          "",
+          ""
+        ],
+        "alt": ""
+      },
+      {
+        "nom": "",
+        "textes": [
+          "",
+          ""
+        ],
+        "alt": ""
+      }
+    ]
+  },
   "calcul": {
     "surtitre": "",
     "titre": "",

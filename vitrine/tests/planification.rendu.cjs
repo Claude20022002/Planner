@@ -1,5 +1,5 @@
 // Page du module Planification (VIT-30) sur le site construit : nom, adresse et renvois, ordre des sections (plan, § 4.1),
-// liens du problème et des questions, gabarit inchangé pour les autres modules, puis le test des liens internes de tout le
+// liens du problème et des questions, onglets de P6 (captures 2 et 3 hors du HTML), gabarit inchangé pour les autres modules, puis le test des liens internes de tout le
 // site (chaque href et src interne mène à un fichier construit). Lancer après npm run build.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -12,8 +12,8 @@ const NOMS = { fr: 'Planification', en: 'Scheduling' };
 const PROMESSES = { fr: 'Votre semestre, calculé.', en: 'Your semester, worked out.' };
 const sections = (html) => [...html.matchAll(/<section[^>]*\sid="([^"]+)"/g)].map((m) => m[1]);
 const section = (html, id) => html.match(new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?</section>`))[0];
-// L'ordre du § 4.1 ; « report » attend la réponse du coordinateur (#396), les onglets de P6 viennent à l'étape 4
-const ORDRE = ['probleme', 'demonstration-module', 'actions-emploi', 'calcul', 'refus', 'suite', 'report', 'fonctionnement', 'faq',
+// L'ordre du § 4.1 ; « report » attend la réponse du coordinateur (#396)
+const ORDRE = ['probleme', 'demonstration-module', 'actions-emploi', 'cas', 'calcul', 'refus', 'suite', 'report', 'fonctionnement', 'faq',
   'fonctionnalites', 'equipement', 'pour-qui', 'autres-applications'];
 
 test('le site est construit', () => assert.ok(existsSync(DIST), 'lancer npm run build'));
@@ -47,6 +47,23 @@ for (const [langue, nom] of Object.entries(NOMS)) {
     const faq = section(html, 'faq');
     assert.equal((faq.match(/<details[ >]/g) || []).length, 4);
     assert.ok(faq.includes(`href="/${langue}/securite/"`));
+  });
+
+  test(`${langue} · les onglets : le premier a sa capture, les deux autres ne sont pas dans le HTML mais dans data-srcset`, () => {
+    const html = lire(`${langue}/applications/planification`);
+    const cas = section(html, 'cas');
+    assert.match(cas, /role="tablist"[^>]*hidden/, 'les onglets ne paraissent qu\'avec le script');
+    assert.equal((cas.match(/role="tab"/g) || []).length, 3);
+    assert.equal((cas.match(/<h3[ >]/g) || []).length, 3, 'sans script, les trois cas se lisent l\'un sous l\'autre');
+    assert.ok(cas.includes(`srcset="/captures/semaine-groupe/${langue}-720.webp 720w`), 'premier onglet');
+    for (const ecran of ['campus-trajets', 'disponibilites-vacataire']) {
+      assert.equal(html.includes(` srcset="/captures/${ecran}/`), false, `${ecran} : pas de srcset`);
+      assert.equal(html.includes(` src="/captures/${ecran}/`), false, `${ecran} : pas de src`);
+      assert.ok(cas.includes(`data-srcset="/captures/${ecran}/${langue}-720.webp 720w, /captures/${ecran}/${langue}-1440.webp 1440w"`), ecran);
+      assert.ok(cas.includes(`data-src="/captures/${ecran}/${langue}-720.webp"`), ecran);
+    }
+    assert.equal((cas.match(/data-alt="[^"]+"/g) || []).length, 2);
+    assert.match(html, /<script type="module" src="\/_astro\/OngletsCas\.astro[^"]*\.js">/, 'le script des onglets est un fichier servi');
   });
 
   test(`${langue} · le gabarit ne change rien aux autres pages de module`, () => {

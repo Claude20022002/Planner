@@ -1,0 +1,131 @@
+---
+// Les cas du supérieur en onglets (VIT-30, P6 ; plan vit-30-page-planification.md, § 4.4), sur le modèle de ComparatifInteractif :
+// le balisage est rendu au build, un script servi par le site (aucun script en ligne) fait les onglets, avec les flèches, Début
+// et Fin, et un fondu de Motion coupé si le mouvement réduit est demandé. Sans JavaScript (et à l'impression), les panneaux
+// se suivent et seul le premier a sa capture. Les captures des onglets suivants ne sont pas dans le HTML : leurs adresses
+// sont dans data-src et data-srcset du panneau (EP-19 ne compte que les img et les source), et le script les insère à la
+// première ouverture, en copiant le cadre de la première capture (aucune image en data:, sous la CSP de nginx/generer-csp.py).
+import CaptureEcran from '../accueil/CaptureEcran.astro';
+import Section from '../socle/Section.astro';
+import Titre from '../socle/Titre.astro';
+
+interface Onglet {
+  nom: string;
+  textes: string[];
+  ecran: string;
+  alt: string;
+}
+
+interface Props {
+  id: string;
+  surtitre: string;
+  titre: string;
+  onglets: Onglet[];
+  langue: string;
+}
+
+const { id, surtitre, titre, onglets, langue } = Astro.props;
+const code = langue === 'en' ? 'en' : 'fr';
+const adresses = (ecran: string) => {
+  const base = `/captures/${ecran}/${code}`;
+  return { src: `${base}-720.webp`, srcset: `${base}-720.webp 720w, ${base}-1440.webp 1440w` };
+};
+---
+<Section id={id} large etiquette={`${id}-titre`}>
+  <Titre id={`${id}-titre`} taille="moyen" surtitre={surtitre}>{titre}</Titre>
+  <div class="onglets-cas" data-onglets-cas>
+    <div class="liste" role="tablist" aria-labelledby={`${id}-titre`} hidden>
+      {onglets.map(({ nom }, i) => (
+        <button type="button" role="tab" id={`${id}-onglet-${i}`} aria-controls={`${id}-panneau-${i}`}
+          aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{nom}</button>
+      ))}
+    </div>
+    {onglets.map(({ nom, textes, ecran, alt }, i) => (
+      <div class="panneau" id={`${id}-panneau-${i}`} aria-labelledby={`${id}-cas-${i}`}
+        {...(i > 0 ? { 'data-src': adresses(ecran).src, 'data-srcset': adresses(ecran).srcset, 'data-alt': alt } : {})}>
+        <div class="texte">
+          <h3 id={`${id}-cas-${i}`}>{nom}</h3>
+          {textes.map((texte) => <p>{texte}</p>)}
+        </div>
+        <div class="visuel" data-visuel>
+          {i === 0 && <CaptureEcran ecran={ecran as 'semaine-groupe'} langue={langue} alt={alt} />}
+        </div>
+      </div>
+    ))}
+  </div>
+</Section>
+
+<style>
+  .onglets-cas { display: grid; gap: var(--espace-3); inline-size: 100%; text-align: start; }
+  .onglets-cas [hidden] { display: none !important; }
+  .liste { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--espace-1); }
+  [role='tab'] { min-block-size: 2.75rem; padding: 0.5rem 1.1rem; border: 0; border-block-end: 3px solid transparent;
+    background: none; color: var(--gris-texte); font: inherit; font-weight: 600; cursor: pointer; }
+  [role='tab'][aria-selected='true'] { border-block-end-color: var(--bleu); color: var(--bleu-nuit); }
+  [role='tab']:hover:not([aria-selected='true']) { color: var(--encre); border-block-end-color: var(--gris-trait); }
+  .panneau { display: grid; gap: var(--espace-3); align-items: center; }
+  .texte { display: grid; gap: var(--espace-2); }
+  h3 { font-size: 1.25rem; font-weight: 650; line-height: 1.25; color: var(--bleu-nuit); }
+  p { color: var(--gris-texte); }
+  .visuel:empty { display: none; }
+  @media (min-width: 64rem) {
+    .panneau { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  }
+  @media print {
+    .liste { display: none !important; }
+    .panneau[hidden] { display: grid !important; }
+  }
+</style>
+
+<script>
+  import { animate } from 'motion';
+
+  for (const racine of document.querySelectorAll<HTMLElement>('[data-onglets-cas]')) {
+    const liste = racine.querySelector<HTMLElement>('[role="tablist"]')!;
+    const onglets = Array.from(liste.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panneau = (onglet: HTMLElement) => racine.querySelector<HTMLElement>('#' + onglet.getAttribute('aria-controls'))!;
+    const modele = racine.querySelector<HTMLElement>('.cadre-ordinateur');
+    const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Première ouverture d'un onglet différé : une copie du cadre de la première capture, avec les adresses du panneau
+    const charger = (zone: HTMLElement) => {
+      const { src, srcset, alt } = zone.dataset;
+      if (!modele || !src || !srcset || zone.dataset.charge) return;
+      const cadre = modele.cloneNode(true) as HTMLElement;
+      cadre.querySelector('source')?.setAttribute('srcset', srcset);
+      const image = cadre.querySelector('img')!;
+      image.setAttribute('src', src);
+      image.setAttribute('alt', alt ?? '');
+      zone.querySelector('[data-visuel]')!.append(cadre);
+      zone.dataset.charge = 'oui';
+    };
+    const choisir = (cible: HTMLButtonElement, focus = false) => {
+      for (const o of onglets) {
+        const ici = o === cible;
+        o.setAttribute('aria-selected', String(ici));
+        o.tabIndex = ici ? 0 : -1;
+        panneau(o).hidden = !ici;
+      }
+      const zone = panneau(cible);
+      charger(zone);
+      if (focus) cible.focus();
+      if (!reduit) animate(zone, { opacity: [0, 1] }, { duration: 0.25 });
+    };
+    onglets.forEach((onglet, rang) => {
+      const zone = panneau(onglet);
+      zone.setAttribute('role', 'tabpanel');
+      zone.setAttribute('aria-labelledby', onglet.id);
+      zone.tabIndex = 0;
+      zone.hidden = rang !== 0;
+      onglet.addEventListener('click', () => choisir(onglet));
+      onglet.addEventListener('keydown', (e) => {
+        const n = onglets.length;
+        const cibles: Record<string, number> = { ArrowRight: (rang + 1) % n, ArrowLeft: (rang + n - 1) % n, Home: 0, End: n - 1 };
+        if (!(e.key in cibles)) return;
+        e.preventDefault();
+        choisir(onglets[cibles[e.key]], true);
+      });
+    });
+    liste.hidden = false;
+  }
+</script>

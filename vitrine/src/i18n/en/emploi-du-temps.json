@@ -29,6 +29,35 @@
       }
     ]
   },
+  "cas": {
+    "surtitre": "For higher education",
+    "titre": "Higher education cases, built in.",
+    "onglets": [
+      {
+        "nom": "Lectures, tutorials and labs",
+        "textes": [
+          "A lecture takes up its whole cohort and all its tutorial and lab groups: none of them has anything else at the same time.",
+          "Two tutorials of the same cohort can still run at the same time."
+        ]
+      },
+      {
+        "nom": "Several campuses",
+        "textes": [
+          "When a teacher or a group changes campus during the day, the travel time is left between their two sessions: it is a hard rule.",
+          "Keeping each group on one campus per day is a preference, kept as far as possible."
+        ],
+        "alt": "The list of campuses, with their rooms and the travel times between them."
+      },
+      {
+        "nom": "Visiting lecturers",
+        "textes": [
+          "Each visiting lecturer marks their slots in Planner, and no session is placed in an unavailable slot: it is a hard rule.",
+          "Preferred slots and slots to avoid are preferences, kept as far as possible."
+        ],
+        "alt": "A visiting lecturer's availability: preferred slots, slots to avoid and unavailable slots."
+      }
+    ]
+  },
   "calcul": {
     "surtitre": "The calculation",
     "titre": "All your rules, kept together.",
