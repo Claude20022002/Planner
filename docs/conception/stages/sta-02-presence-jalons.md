@@ -3,6 +3,11 @@
 **Auteur** : session Planner, 6 décembre 2026.
 **Cadre** : module [STA](../../plan/modules/STA-stages-alternance.md), fonction STA-02. Le lot 1 (convention et tuteur, [plan](sta-02-conventions.md)) est livré : PR #400, migration 0105. Ce document livre la seconde moitié du critère de « terminé » du module : « la présence en entreprise alimente l'assiduité de l'apprenant sans ressaisie ». Il répond aussi, en § 11, à la question qui tenait ce lot en attente : faut-il une séance de formation pour exister.
 
+| | |
+|---|---|
+| **Validé** | par le chef de projet, le 6 décembre 2026, sur les quatre questions du § 12 : présence **autonome** ; référent **posé par l'administration à la signature** ; saisie de **la semaine en cours** ; **note de stage hors STA**. Le code suit ce plan tel qu'il est écrit. |
+| Migration | 0106 |
+
 ## 1. Objet et critère de « terminé »
 
 Une présence en entreprise est un fait simple : untel était là, le 3 mars, le matin. Le tuteur le constate en fin de semaine ; le référent enseignant le saisit d'après le carnet quand le tuteur n'a pas le lien sous la main.
@@ -100,12 +105,12 @@ Alors ce que STA demanderait à FOR-01, et rien de plus :
 
 Le coût est réel : chaque jour en entreprise devient une ligne d'emploi du temps à planifier, l'école doit la créer avant que le tuteur puisse déclarer quoi que ce soit, et le tuteur dépend d'un compte. C'est ce qui a fait reporter ce lot depuis le 21 novembre ; la présence autonome supprime les trois.
 
-## 12. Questions au chef
+## 12. Questions au chef — répondues le 6 décembre 2026
 
-1. **Présence autonome (recommandé) ou rattachée à une séance de formation ?** La première tient le critère du module sans attendre FOR-01 ; la seconde garde un seul objet de présence mais fait dépendre STA d'un chantier de taille L.
-2. **Le référent est-il choisi à la signature par l'administration**, comme proposé, ou par l'apprenant au dépôt ? Le premier garantit qu'il existe quelqu'un ; le second responsabilise l'étudiant.
-3. **Le tuteur saisit-il la semaine en cours seulement**, ou une grille de plusieurs semaines ? La grille du mois est plus rapide pour un stage long, mais la page publique grossit.
-4. **La note de stage reste-t-elle hors de STA** (bulletin) ? Je recommande oui : une seconde saisie de note sans filiation au bulletin serait une seconde vérité.
+1. **Présence autonome** (recommandé) plutôt que rattachée à une séance de formation. FOR-01 n'est plus une porte pour ce lot.
+2. **Le référent est choisi à la signature par l'administration** : `referent_id_user` est posé au moment où la convention devient `signee`, et l'administration peut le corriger ensuite.
+3. **Le tuteur saisit la semaine en cours**, sept jours, deux demi-journées par jour. Pas de grille de plusieurs semaines ; une semaine oubliée se corrige par le référent ou l'administration.
+4. **La note de stage reste hors de STA** : elle relève du bulletin (VSC, EDT), et ce lot ne crée aucune seconde saisie de note.
 
 ## 13. Risques et retour arrière
 
