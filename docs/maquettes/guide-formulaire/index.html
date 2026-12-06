@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype : guide animé dans un formulaire</title>
+<!-- Prototype de l'étude 19 (docs/etude-marche/19-guide-anime-formulaires.md) : les figurines de Planner (VIT-26),
+     rendues dans Blender et jouées image par image depuis des planches WebP. Données fictives, rien n'est envoyé. -->
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="commun/formulaire.css">
+<style>
+  .figurine { height: var(--hauteur-guide); background-repeat: no-repeat; background-size: 700% 600%; }
+</style>
+</head>
+<body>
+<script>
+// Chaque planche : une ligne par clip, une colonne par image ; l'image 0 de chaque clip est la pose de repos.
+(function () {
+  const CLIPS = ["salut", "salut-boucle", "montrer", "reflechir", "oups", "bravo"];
+  const IMAGES = { "salut": 7, "salut-boucle": 4, "montrer": 7, "reflechir": 7, "oups": 7, "bravo": 7 };
+  // Les guides sont nommés par leur rôle, sans prénom (décision du chef, 6 déc. 2026).
+  const GUIDES = {
+    administration: { role: "L'accueil", largeur: 173 },
+    enseignant: { role: "Un enseignant", largeur: 176 },
+    eleve: { role: "Un élève", largeur: 177 },
+  };
+  const HAUTEUR = 420, DELAI = 55;
+  const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const attendre = ms => new Promise(r => setTimeout(r, ms));
+  let figurine, etat = { clip: null, i: 0 }, jeton = { annule: false };
+
+  function dessiner(clip, i) {
+    const ligne = clip ? CLIPS.indexOf(clip) : 0;
+    figurine.style.backgroundPosition = `${(clip ? i : 0) / 6 * 100}% ${ligne / 5 * 100}%`;
+  }
+  async function lire(clip, de, a, j) {
+    const pas = de <= a ? 1 : -1;
+    for (let i = de; ; i += pas) {
+      if (j.annule) throw "annulé";
+      etat = { clip, i };
+      dessiner(clip, i);
+      if (i === a) break;
+      if (!calme) await attendre(DELAI);
+    }
+  }
+  async function versRepos(j) {
+    if (etat.clip === "salut-boucle") { await lire("salut-boucle", etat.i, 0, j); etat = { clip: "salut", i: 6 }; }
+    if (etat.clip) await lire(etat.clip, etat.i, 0, j);
+    etat = { clip: null, i: 0 };
+  }
+
+  window.guide = {
+    titre: "Prototype · Guide animé",
+    mention: "Personnages de Planner (VIT-26) · aucune bibliothèque · aucun envoi",
+    actuel: "administration",
+    etat: null,
+    variantes: Object.entries(GUIDES).map(([cle, g]) => ({ cle, role: g.role,
+      vignette: `background-image:url(personnages/${cle}.webp);background-size:700% 600%;background-position:0 0${g.miroir ? ";transform:scaleX(-1)" : ""}` })),
+    async preparer(scene) {
+      await Promise.all(Object.keys(GUIDES).map(c => new Promise(r => { const im = new Image();
+        im.onload = im.onerror = r; im.src = `personnages/${c}.webp`; })));
+      scene.insertAdjacentHTML("beforeend", '<div class="respire"><div class="figurine" role="img" aria-label="Guide animé"></div></div>');
+      figurine = scene.querySelector(".figurine");
+      this.choisir(this.actuel);
+    },
+    async choisir(cle) {
+      this.actuel = cle;
+      const g = GUIDES[cle];
+      figurine.style.backgroundImage = `url(personnages/${cle}.webp)`;
+      figurine.style.aspectRatio = `${g.largeur} / ${HAUTEUR}`;
+      figurine.style.transform = g.miroir ? "scaleX(-1)" : "";
+      jeton.annule = true;
+      etat = { clip: null, i: 0 };
+      dessiner(null, 0);
+    },
+    // Retour en douceur à la pose de repos, puis le nouveau geste ; « agiter » : allers-retours de la main.
+    async jouer(nom, { agiter = 0 } = {}) {
+      this.etat = nom;
+      const clip = nom === "discret" ? "reflechir" : nom;
+      jeton.annule = true;
+      const j = jeton = { annule: false };
+      try {
+        if (etat.clip !== clip) { await versRepos(j); await lire(clip, 0, IMAGES[clip] - 1, j); }
+        for (let n = 0; n < agiter; n++) { await lire("salut-boucle", 0, 3, j); await lire("salut-boucle", 3, 0, j); }
+        if (agiter) etat = { clip: "salut", i: 6 };
+      } catch (e) { /* un autre geste a pris la main */ }
+    },
+  };
+})();
+</script>
+<script src="commun/formulaire.js"></script>
+</body>
+</html>
