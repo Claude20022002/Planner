@@ -1,0 +1,65 @@
+{
+ "bilan": {
+  "cas": 150,
+  "plantes": 30,
+  "plantes_non_faisables": 0,
+  "cas_en_ecart": 94,
+  "ecart:h12_travel": 90,
+  "ecart:s09_room_change": 50,
+  "ecart:souple_total": 50,
+  "ecart:dur_total": 90
+ },
+ "regles_exercees": {
+  "s02_distinct_days": 149,
+  "s03_cm_first": 150,
+  "s04_gaps": 150,
+  "s05_avoid": 147,
+  "s06_preferred": 148,
+  "s08_room_size": 147,
+  "h01_room_clash": 117,
+  "h02_teacher_clash": 118,
+  "h03_group_clash": 120,
+  "h04_capacity": 120,
+  "h05_room_type": 120,
+  "h06_equipment": 120,
+  "h07_room_required": 115,
+  "h08_regime": 120,
+  "h10_unavailable": 120,
+  "h11_daily_minutes": 113,
+  "h12_travel": 120,
+  "s01_one_campus": 120,
+  "s07_remote_room": 119,
+  "s09_room_change": 78,
+  "h09_two_slots": 96
+ },
+ "exemples": {
+  "h12_travel": {
+   "case": 1,
+   "attendu_trouve": [
+    29,
+    31
+   ]
+  },
+  "s09_room_change": {
+   "case": 1,
+   "attendu_trouve": [
+    12,
+    14
+   ]
+  },
+  "souple_total": {
+   "case": 1,
+   "attendu_trouve": [
+    -1695,
+    -1697
+   ]
+  },
+  "dur_total": {
+   "case": 1,
+   "attendu_trouve": [
+    379,
+    381
+   ]
+  }
+ }
+}

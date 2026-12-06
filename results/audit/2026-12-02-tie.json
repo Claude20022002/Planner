@@ -1,0 +1,76 @@
+{
+ "ordre": {
+  "cas": 20,
+  "score_change_selon_l_ordre": 20,
+  "regles": {
+   "Même salle pour deux cours qui se suivent": 13,
+   "Temps de trajet entre campus": 20
+  },
+  "exemple": {
+   "seed": 1,
+   "valeurs": {
+    "Même salle pour deux cours qui se suivent": [
+     [
+      0,
+      -4
+     ],
+     [
+      0,
+      -8
+     ],
+     [
+      0,
+      -6
+     ],
+     [
+      0,
+      -4
+     ]
+    ],
+    "Temps de trajet entre campus": [
+     [
+      -40,
+      0
+     ],
+     [
+      -41,
+      0
+     ],
+     [
+      -38,
+      0
+     ],
+     [
+      -39,
+      0
+     ]
+    ]
+   }
+  }
+ },
+ "calculs": {
+  "issues": {
+   "NOT_SOLVING": 6,
+   "ECHEC": 6
+  },
+  "erreurs": [
+   {
+    "seed": 2,
+    "erreur": "Solver corruption was detected. Solutions provided by this solver can not be trusted.\nCorruptions typically arise from a bug in either your constraints or your variable listeners,\nbut they may also be caused by a rare solver bug.\nRun your solver with EnvironmentMode FULL_ASSERT to find out more information about the error and if you are convinced that the problem is not in your code, please report a bug to Timefold.\nAt your own risk, you may run your solver with NO_ASSERT or NON_REPRODUCIBLE instead to ignore this error."
+   },
+   {
+    "seed": 4,
+    "erreur": "Solver corruption was detected. Solutions provided by this solver can not be trusted.\nCorruptions typically arise from a bug in either your constraints or your variable listeners,\nbut they may also be caused by a rare solver bug.\nRun your solver with EnvironmentMode FULL_ASSERT to find out more information about the error and if you are convinced that the problem is not in your code, please report a bug to Timefold.\nAt your own risk, you may run your solver with NO_ASSERT or NON_REPRODUCIBLE instead to ignore this error."
+   },
+   {
+    "seed": 8,
+    "erreur": "Solver corruption was detected. Solutions provided by this solver can not be trusted.\nCorruptions typically arise from a bug in either your constraints or your variable listeners,\nbut they may also be caused by a rare solver bug.\nRun your solver with EnvironmentMode FULL_ASSERT to find out more information about the error and if you are convinced that the problem is not in your code, please report a bug to Timefold.\nAt your own risk, you may run your solver with NO_ASSERT or NON_REPRODUCIBLE instead to ignore this error."
+   },
+   {
+    "seed": 10,
+    "erreur": "Solver corruption was detected. Solutions provided by this solver can not be trusted.\nCorruptions typically arise from a bug in either your constraints or your variable listeners,\nbut they may also be caused by a rare solver bug.\nRun your solver with EnvironmentMode FULL_ASSERT to find out more information about the error and if you are convinced that the problem is not in your code, please report a bug to Timefold.\nAt your own risk, you may run your solver with NO_ASSERT or NON_REPRODUCIBLE instead to ignore this error."
+   }
+  ],
+  "nombre_d_erreurs": 6
+ }
+}

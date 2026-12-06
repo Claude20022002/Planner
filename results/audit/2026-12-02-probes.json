@@ -1,0 +1,725 @@
+{
+ "floor": {
+  "resultat": [
+   {
+    "total_s": 5.35,
+    "statut": "NOT_SOLVING",
+    "score": "0hard/0medium/0soft",
+    "erreur": null,
+    "placees": 2,
+    "lecons": 2,
+    "premier": [
+     0.337,
+     0,
+     0,
+     0,
+     2
+    ],
+    "dernier": [
+     0.337,
+     0,
+     0,
+     0,
+     2
+    ],
+    "violations": []
+   },
+   {
+    "total_s": 10.27,
+    "statut": "NOT_SOLVING",
+    "score": "0hard/0medium/0soft",
+    "erreur": null,
+    "placees": 2,
+    "lecons": 2,
+    "premier": [
+     0.414,
+     0,
+     0,
+     0,
+     2
+    ],
+    "dernier": [
+     0.414,
+     0,
+     0,
+     0,
+     2
+    ],
+    "violations": []
+   },
+   {
+    "total_s": 20.47,
+    "statut": "NOT_SOLVING",
+    "score": "0hard/0medium/0soft",
+    "erreur": null,
+    "placees": 2,
+    "lecons": 2,
+    "premier": [
+     0.031,
+     0,
+     0,
+     0,
+     2
+    ],
+    "dernier": [
+     0.031,
+     0,
+     0,
+     0,
+     2
+    ],
+    "violations": []
+   }
+  ],
+  "pic_mio": 150.7,
+  "oom": false
+ },
+ "infeasible": {
+  "resultat": {
+   "total_s": 5.92,
+   "statut": "NOT_SOLVING",
+   "score": "-3hard/0medium/0soft",
+   "erreur": null,
+   "placees": 9,
+   "lecons": 9,
+   "premier": [
+    2.301,
+    -3,
+    0,
+    0,
+    9
+   ],
+   "dernier": [
+    2.301,
+    -3,
+    0,
+    0,
+    9
+   ],
+   "violations": [
+    [
+     "Heures maximales par jour",
+     -2,
+     0
+    ],
+    [
+     "Enseignant déjà pris",
+     -1,
+     0
+    ]
+   ]
+  },
+  "pic_mio": 153.7,
+  "oom": false
+ },
+ "mixed_leaves": {
+  "resultat": {
+   "sans_feuilles": {
+    "total_s": 0.98,
+    "statut": "NOT_SOLVING",
+    "score": "0hard/0medium/0soft",
+    "erreur": null,
+    "placees": 2,
+    "lecons": 2,
+    "premier": [
+     0.982,
+     0,
+     0,
+     0,
+     2
+    ],
+    "dernier": [
+     0.982,
+     0,
+     0,
+     0,
+     2
+    ],
+    "violations": []
+   },
+   "avec_feuilles": {
+    "total_s": 0.3,
+    "statut": "NOT_SOLVING",
+    "score": "-1hard/0medium/0soft",
+    "erreur": null,
+    "placees": 2,
+    "lecons": 2,
+    "premier": [
+     0.304,
+     -1,
+     0,
+     0,
+     2
+    ],
+    "dernier": [
+     0.304,
+     -1,
+     0,
+     0,
+     2
+    ],
+    "violations": [
+     [
+      "Groupe déjà pris",
+      -1,
+      0
+     ]
+    ]
+   }
+  },
+  "pic_mio": 151.9,
+  "oom": false
+ },
+ "inputs": {
+  "resultat": {
+   "salle_en_double": {
+    "http": 500,
+    "corps": "{\"timestamp\":\"2026-12-02T23:26:19.130Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/timetables\"}"
+   },
+   "creneau_en_double": {
+    "http": 500,
+    "corps": "{\"timestamp\":\"2026-12-02T23:26:19.180Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/timetables\"}"
+   },
+   "lecon_en_double": {
+    "total_s": 0.59,
+    "statut": "ECHEC",
+    "score": null,
+    "erreur": "The workingObjects (l1@null/null, l1@null/null) have the same planningId (Pair[key=class ma.hestim.solver.domain.Lecon, value=l1]). Working objects must be unique.",
+    "placees": 0,
+    "lecons": 2,
+    "premier": [
+     0.053,
+     null,
+     null,
+     null,
+     0
+    ],
+    "dernier": [
+     0.053,
+     null,
+     null,
+     null,
+     0
+    ],
+    "violations": []
+   },
+   "aucun_creneau": {
+    "total_s": 0.3,
+    "statut": "ECHEC",
+    "score": null,
+    "erreur": "Local Search phase (1) needs to start from an initialized solution, but there are (2) uninitialized entities.\nMaybe there is no Construction Heuristic configured before this phase to initialize the solution.\nOr maybe the getter/setters of your planning variables in your domain classes aren't implemented correctly.",
+    "placees": 0,
+    "lecons": 2,
+    "premier": [
+     0.036,
+     null,
+     null,
+     null,
+     0
+    ],
+    "dernier": [
+     0.036,
+     null,
+     null,
+     null,
+     0
+    ],
+    "violations": []
+   },
+   "aucune_salle": {
+    "total_s": 5.26,
+    "statut": "NOT_SOLVING",
+    "score": "-2hard/0medium/0soft",
+    "erreur": null,
+    "placees": 2,
+    "lecons": 2,
+    "premier": [
+     0.334,
+     -2,
+     0,
+     0,
+     2
+    ],
+    "dernier": [
+     0.334,
+     -2,
+     0,
+     0,
+     2
+    ],
+    "violations": [
+     [
+      "Salle requise en présentiel",
+      -2,
+      0
+     ]
+    ]
+   },
+   "aucune_lecon": {
+    "total_s": 0.3,
+    "statut": "NOT_SOLVING",
+    "score": "0hard/0medium/0soft",
+    "erreur": null,
+    "placees": 0,
+    "lecons": 0,
+    "premier": [
+     0.301,
+     0,
+     0,
+     0,
+     0
+    ],
+    "dernier": [
+     0.301,
+     0,
+     0,
+     0,
+     0
+    ],
+    "violations": []
+   },
+   "champ_inconnu": {
+    "total_s": 5.21,
+    "statut": "NOT_SOLVING",
+    "score": "0hard/0medium/0soft",
+    "erreur": null,
+    "placees": 2,
+    "lecons": 2,
+    "premier": [
+     0.293,
+     0,
+     0,
+     0,
+     2
+    ],
+    "dernier": [
+     0.293,
+     0,
+     0,
+     0,
+     2
+    ],
+    "violations": []
+   },
+   "regle_inconnue": {
+    "http": 400,
+    "corps": "{\"erreur\":\"Poids d'une règle inconnue : « x »\"}"
+   },
+   "poids_negatif": {
+    "http": 400,
+    "corps": "{\"erreur\":\"Poids hors de 0-1000 pour la règle « Un seul campus par jour pour un groupe »\"}"
+   },
+   "regime_inconnu": {
+    "total_s": 5.11,
+    "statut": "NOT_SOLVING",
+    "score": "-1hard/0medium/0soft",
+    "erreur": null,
+    "placees": 2,
+    "lecons": 2,
+    "premier": [
+     0.32,
+     -1,
+     0,
+     0,
+     2
+    ],
+    "dernier": [
+     0.32,
+     -1,
+     0,
+     0,
+     2
+    ],
+    "violations": [
+     [
+      "Grille du régime",
+      -1,
+      0
+     ]
+    ]
+   },
+   "effectif_negatif": {
+    "total_s": 5.09,
+    "statut": "NOT_SOLVING",
+    "score": "0hard/0medium/-3soft",
+    "erreur": null,
+    "placees": 2,
+    "lecons": 2,
+    "premier": [
+     0.314,
+     0,
+     0,
+     -3,
+     2
+    ],
+    "dernier": [
+     0.314,
+     0,
+     0,
+     -3,
+     2
+    ],
+    "violations": [
+     [
+      "Salle à la taille du groupe",
+      0,
+      -3
+     ]
+    ]
+   },
+   "epinglee_creneau_inconnu": {
+    "total_s": 5.28,
+    "statut": "NOT_SOLVING",
+    "score": "0hard/0medium/0soft",
+    "erreur": null,
+    "placees": 2,
+    "lecons": 2,
+    "premier": [
+     0.292,
+     0,
+     0,
+     0,
+     2
+    ],
+    "dernier": [
+     0.292,
+     0,
+     0,
+     0,
+     2
+    ],
+    "violations": []
+   },
+   "epinglee_salle_inconnue": {
+    "total_s": 5.26,
+    "statut": "NOT_SOLVING",
+    "score": "-1hard/0medium/0soft",
+    "erreur": null,
+    "placees": 2,
+    "lecons": 2,
+    "premier": [
+     0.283,
+     -1,
+     0,
+     0,
+     2
+    ],
+    "dernier": [
+     0.283,
+     -1,
+     0,
+     0,
+     2
+    ],
+    "violations": [
+     [
+      "Salle requise en présentiel",
+      -1,
+      0
+     ]
+    ]
+   },
+   "suivant_inconnu": {
+    "total_s": 5.09,
+    "statut": "NOT_SOLVING",
+    "score": "0hard/0medium/0soft",
+    "erreur": null,
+    "placees": 2,
+    "lecons": 2,
+    "premier": [
+     0.294,
+     0,
+     0,
+     0,
+     2
+    ],
+    "dernier": [
+     0.294,
+     0,
+     0,
+     0,
+     2
+    ],
+    "violations": []
+   },
+   "creneau_fin_avant_debut": {
+    "http": 500,
+    "corps": "{\"timestamp\":\"2026-12-02T23:26:56.739Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/timetables\"}"
+   },
+   "voeu_type_inconnu": {
+    "http": 400,
+    "corps": "{\"timestamp\":\"2026-12-02T23:26:56.755Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/timetables\"}"
+   },
+   "voeux_null": {
+    "total_s": 0.02,
+    "statut": "ECHEC",
+    "score": null,
+    "erreur": "The solutionClass (class ma.hestim.solver.domain.EmploiDuTemps)'s factCollectionProperty (field private java.util.List ma.hestim.solver.domain.EmploiDuTemps.voeux) should never return null.\nMaybe that property (voeux) was set with null instead of an empty collection/array when the class (EmploiDuTemps) instance was created.",
+    "placees": 0,
+    "lecons": 2,
+    "premier": [
+     0.022,
+     null,
+     null,
+     null,
+     0
+    ],
+    "dernier": [
+     0.022,
+     null,
+     null,
+     null,
+     0
+    ],
+    "violations": []
+   },
+   "enseignants_vides": {
+    "total_s": 5.17,
+    "statut": "NOT_SOLVING",
+    "score": "0hard/0medium/0soft",
+    "erreur": null,
+    "placees": 2,
+    "lecons": 2,
+    "premier": [
+     0.295,
+     0,
+     0,
+     0,
+     2
+    ],
+    "dernier": [
+     0.295,
+     0,
+     0,
+     0,
+     2
+    ],
+    "violations": []
+   },
+   "salle_null_dans_liste": {
+    "http": 500,
+    "corps": "{\"timestamp\":\"2026-12-02T23:27:01.966Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/timetables\"}"
+   },
+   "duree_negative": {
+    "total_s": 5.29,
+    "statut": "NOT_SOLVING",
+    "score": "0hard/0medium/0soft",
+    "erreur": null,
+    "placees": 2,
+    "lecons": 2,
+    "premier": [
+     0.048,
+     0,
+     0,
+     0,
+     2
+    ],
+    "dernier": [
+     0.048,
+     0,
+     0,
+     0,
+     2
+    ],
+    "violations": []
+   }
+  },
+  "pic_mio": 154.5,
+  "oom": false
+ },
+ "capacity": {
+  "resultat": {
+   "calcul_3": {
+    "http": 429,
+    "corps": "{\"erreur\":\"Trop de calculs en cours : réessayez dans quelques minutes\"}"
+   },
+   "arret_s": 0.11,
+   "lectures_apres_calcul_s": [
+    0.019,
+    0.059,
+    0.02
+   ],
+   "jeton_faux": 401
+  },
+  "pic_mio": 159.1,
+  "oom": false
+ },
+ "partial": {
+  "resultat": {
+   "total_s": 32.32,
+   "statut": "NOT_SOLVING",
+   "score": "0hard/0medium/0soft",
+   "erreur": null,
+   "placees": 149,
+   "lecons": 4800,
+   "premier": [
+    32.022,
+    0,
+    0,
+    0,
+    149
+   ],
+   "dernier": [
+    32.022,
+    0,
+    0,
+    0,
+    149
+   ],
+   "violations": []
+  },
+  "pic_mio": 182.8,
+  "oom": false
+ },
+ "determinism": {
+  "resultat": {
+   "identiques": [
+    "0hard/0medium/-88soft",
+    "0hard/0medium/-72soft",
+    "0hard/0medium/-72soft"
+   ],
+   "permutees": [
+    "0hard/0medium/-309soft",
+    "0hard/0medium/-112soft",
+    "0hard/0medium/-125soft"
+   ],
+   "poids_x10": [
+    "0hard/0medium/-720soft"
+   ]
+  },
+  "pic_mio": 166.2,
+  "oom": false
+ },
+ "warm_start": {
+  "resultat": {
+   "froid": {
+    "total_s": 31.19,
+    "statut": "NOT_SOLVING",
+    "score": "0hard/0medium/-103soft",
+    "erreur": null,
+    "placees": 84,
+    "lecons": 84,
+    "premier": [
+     7.016,
+     0,
+     0,
+     -201,
+     84
+    ],
+    "dernier": [
+     29.547,
+     0,
+     0,
+     -103,
+     84
+    ],
+    "violations": [
+     [
+      "CM avant TD et TP du même module",
+      0,
+      -55
+     ],
+     [
+      "Journées sans trous",
+      0,
+      -50
+     ]
+    ]
+   },
+   "chaud": {
+    "total_s": 30.33,
+    "statut": "NOT_SOLVING",
+    "score": "0hard/0medium/-18soft",
+    "erreur": null,
+    "placees": 84,
+    "lecons": 84,
+    "premier": [
+     0.397,
+     0,
+     0,
+     -103,
+     84
+    ],
+    "dernier": [
+     28.494,
+     0,
+     0,
+     -18,
+     84
+    ],
+    "violations": [
+     [
+      "CM avant TD et TP du même module",
+      0,
+      -10
+     ],
+     [
+      "Journées sans trous",
+      0,
+      -10
+     ]
+    ]
+   },
+   "affectations_modifiees": 74,
+   "lecons": 84
+  },
+  "pic_mio": 162.4,
+  "oom": false
+ },
+ "ablation": {
+  "resultat": {
+   "Un seul campus par jour pour un groupe": [
+    6329,
+    1830,
+    5592
+   ],
+   "Vœu : créneau à éviter": [
+    4180,
+    3445,
+    18723
+   ],
+   "Même salle pour deux cours qui se suivent": [
+    2410,
+    5208,
+    2339
+   ],
+   "Pas de salle en distanciel": [
+    2376,
+    4384,
+    2529
+   ],
+   "Salle à la taille du groupe": [
+    3744,
+    3572,
+    1854
+   ],
+   "référence": [
+    4734,
+    5403,
+    6212
+   ],
+   "CM avant TD et TP du même module": [
+    2732,
+    1877,
+    1879
+   ],
+   "Séances d'un enseignement sur des jours différents": [
+    4450,
+    20705,
+    4659
+   ],
+   "Vœu : créneau préféré": [
+    4452,
+    2185,
+    1770
+   ],
+   "Journées sans trous": [
+    2353,
+    2596,
+    6416
+   ]
+  },
+  "pic_mio": 175.2,
+  "oom": false
+ }
+}
