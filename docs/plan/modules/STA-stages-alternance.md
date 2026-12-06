@@ -21,7 +21,7 @@ C'est un besoin réel des lycées professionnels, des CFA et de la formation pro
 
 Tout le module visible sur le site est livré et fusionné dans `main` le 6 décembre 2026 : offres de stage (#230), conventions et tuteur (#400), avis de stage et idées de projet (#373), annuaire des anciens (#399).
 
-- **Absent** : la présence en entreprise et les jalons de l'apprentissage (lot 2 de STA-02, après FOR-01) ; le PDF signé (DOC) ; la part mobile des avis, des idées et de l'annuaire (après BIB-10).
+- **Absent** : la présence en entreprise et les jalons de l'apprentissage (lot 2 de STA-02, après FOR-01) ; le PDF signé (DOC) ; la part mobile de l'annuaire des anciens (STA-04, après BIB-10).
 
 ## Actions par rôle
 
@@ -39,7 +39,7 @@ Recopié du [parcours et applications](../parcours-et-applications.md), § 5, va
 |---|---|---|---|---|---|---|
 | STA-01 | Offres de stage (espace Carrière) : reprendre ou fermer `b/offres-stage` | COU-07, S-1 | 3 | M | — | livrée : PR #230, fusionnée le 6 décembre (`69a6f158`) |
 | STA-02 | Conventions de stage, tuteur, présence en entreprise, jalons de l'apprentissage | — | 7 | M | STA-01, FOR-01 | lot 1 livré : conventions et tuteur, [plan](../../conception/stages/sta-02-conventions.md), PR #400 fusionnée le 6 décembre (`7b9b0d4f`, migration 0105) ; lot 2 (présence et jalons) à faire, dès que FOR-01 existe |
-| STA-03 | Avis de stage (entreprise, poste, note, photo, consentement) et idées de projet (dont trois proposées par le service d'IA de Planner), venus de StudyLib | — | 3 | M | STA-01, EDT-04 | livrée sur le site : [plan](../../conception/stages/sta-03-avis-idees.md), PR #373 fusionnée le 6 décembre (`f3269747`) ; la part mobile attend BIB-10 |
+| STA-03 | Avis de stage (entreprise, poste, note, photo, consentement) et idées de projet (dont trois proposées par le service d'IA de Planner), venus de StudyLib | — | 3 | M | STA-01, EDT-04 | livrée sur le site : [plan](../../conception/stages/sta-03-avis-idees.md), PR #373 fusionnée le 6 décembre (`f3269747`) ; part mobile prête sur `feat/mob-sta-03-donnees-internes` (avis et idées lus sur l'API interne, photo comprise), en attente de relecture |
 | STA-04 | Anciens élèves : annuaire des diplômés qui l'acceptent, sans aucune coordonnée | — | 7 | M | aucune : l'annuaire ne dépend ni de STA-01 (offres d'emploi) ni de DOC-02 (pastille « diplôme vérifié »), tous deux hors de cette livraison | livrée : [plan](../../conception/stages/sta-04-anciens-eleves.md), PR #399 fusionnée le 6 décembre (`0bed7340`) ; la part mobile attend BIB-10 |
 
 ## Critères de « terminé »
