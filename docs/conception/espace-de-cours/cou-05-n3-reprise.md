@@ -128,7 +128,7 @@ Dans les deux cas, la mémoire ne garde jamais plus d'un morceau. Cite aussi la 
 
 ## 4 ter. Serveur
 
-Propositions du 6 décembre. **Validé** : le chef, 6 déc., vers 1 h (volet serveur et sécurité : `HEAD` puis un seul `GET` d'un octet, origine exacte, sans redirection, 1 s de budget, adresse signée jamais écrite) ; le coordinateur (rattrapage à la création puis à l'ouverture, aucun appel à la lecture de l'espace, poids d'un ancien support visible après sa première ouverture). La relecture de l'étape 3 du « Vu » est faite (#390). Les deux ouvertures existantes restent les seuls points d'entrée pour obtenir un lien de document.
+Propositions du 6 décembre. **Validé** : le chef, 6 déc., vers 10 h (volet serveur et sécurité : `HEAD` puis un seul `GET` d'un octet, origine exacte, sans redirection, 1 s de budget, adresse signée jamais écrite) ; le coordinateur (rattrapage à la création puis à l'ouverture, aucun appel à la lecture de l'espace, poids d'un ancien support visible après sa première ouverture). La relecture de l'étape 3 du « Vu » est faite (#390). Les deux ouvertures existantes restent les seuls points d'entrée pour obtenir un lien de document.
 
 ### 1. Quand rattraper le poids ?
 
