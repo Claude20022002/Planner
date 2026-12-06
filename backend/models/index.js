@@ -1,6 +1,7 @@
 import sequelize from "../config/db.js";
 import * as definitions from "./definitions.js";
 import * as appelHorsLigne from "./AppelHorsLigne.js";
+import * as lecturesSupports from "./LectureSupportCours.js";
 import { definirParDefaut } from "../contexte/etablissement.js";
 import { resolveur } from "../contexte/resolveur.js";
 
@@ -13,7 +14,7 @@ import { resolveur } from "../contexte/resolveur.js";
  * L'établissement par défaut est celui de config/db.js, avec les modèles de definitions.js : c'est
  * l'école d'aujourd'hui, utilisée hors contexte tant que le mode strict est éteint.
  */
-definirParDefaut({ nom: "defaut", sequelize, modeles: { ...definitions, ...appelHorsLigne } });
+definirParDefaut({ nom: "defaut", sequelize, modeles: { ...definitions, ...appelHorsLigne, ...lecturesSupports } });
 
 export const Users = resolveur("Users");
 export const User = resolveur("User");
@@ -84,6 +85,7 @@ export const Sondage = resolveur("Sondage");
 export const SondageChoix = resolveur("SondageChoix");
 export const SondageParticipation = resolveur("SondageParticipation");
 export const SupportCours = resolveur("SupportCours");
+export const LectureSupportCours = resolveur("LectureSupportCours");
 export const MfaCodeSecours = resolveur("MfaCodeSecours");
 export const JournalSecurite = resolveur("JournalSecurite");
 export const GenerationQuiz = resolveur("GenerationQuiz");
