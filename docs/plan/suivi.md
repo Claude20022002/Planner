@@ -25,16 +25,11 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 | 3. Le supérieur jusqu'au bout | 50 | 6 | 3 | 10 | 31 | 21 % |
 | **Total** | **72** | **8** | **8** | **15** | **41** | **23 %** |
 
-Le chemin critique est l'étape 2 (PLA) : aucune fonction faite, alors que le travail récent est surtout à l'étape 3 et hors chantier (COU, DOC, BIB, STA).
+Ce tableau suit encore la ligne d'arrivée du 21 nov. ; l'étape 2 (plusieurs écoles, aucune fonction faite) en était le chemin critique. La décision du 7 déc., ci-dessous, la remplace pour le pilote.
 
-**Proposition du coordinateur : priorités du pilote, à valider par le chef** (choix de produit). Rien ne change dans les étapes avant son visa.
+**Décisions du chef du 7 déc.** ([decisions.md](decisions.md)) : le cœur de Planner pour le pilote est la planification avec son studio, l'appel, les devoirs et les supports de cours. **Une seule école du supérieur**, sur sa propre installation (D-01), et non plusieurs écoles d'un coup. Les chantiers deviennent des **blocs courts** : A (héberger une école seule), B (l'école se configure seule) et C (la planification et son studio) s'ouvrent ; D (l'appel), puis E (les devoirs et les supports) suivront. VSC est fermé ; PLA est en pause, sauf PLA-03 ; la préparation de l'école pilote est dégelée (Q-09, VEN-06). Les PR déjà codées hors des blocs se finissent une à une ; aucune fonction neuve hors des blocs.
 
-1. **Socle, sans lequel aucune deuxième école n'entre** : EXP-02, EXP-03, EXP-04 (sauvegardes), EXP-05 (supervision), EXP-08 (test d'intrusion) ; PLA-05, PLA-01, PLA-03, PLA-04 (isolation), PLA-07 (sauvegarde par école), PLA-02 ; ADM-01, ADM-03 (import), ADM-04 (assistant du supérieur). Ce sont exactement les chantiers EXP, PLA et ADM.
-2. **Le cœur du produit, l'emploi du temps** : MOT-05, MOT-04, MOT-14 (moteur v2), EDT-01, EDT-02, EDT-03 (chaque refus s'explique), EDT-04, EDT-06 (convocations aux examens), RHP-01 (vacataires), MOB-08 (appel hors ligne), VSC-08 (évaluations, crédits et jurys).
-3. **Le semestre complet** : COU-02 à COU-06, DOC-01, DOC-02, INS-01 à INS-03, BIB-03, BIB-04, QJE-02, QJE-07, QJE-10, QJE-16, MOB-01, MOB-02, MOB-06, MOB-07, UIX-03, UIX-05, UIX-10, VSC-11, VIT-04, VIT-19.
-4. **Après les entretiens de VEN-02** (décision du 13 nov.) : FIN-01, FIN-02, FIN-04.
-
-Ce qui en découle, à trancher par le chef : fermer VSC (VSC-01 finit en document de conception, puis se gèle : décision du 21 nov.) pour revenir à trois chantiers, tous du socle ; ne plus ouvrir de fonction des niveaux 3 et 4 tant que le socle n'avance pas, en finissant les PR déjà ouvertes ; dégeler Q-09 et VEN-06 (école pilote et son hébergement, gelés avec la vente le 5 nov.) si le pilote a une date.
+**Les blocs, mesurés au 7 déc.** : A, 6 fonctions, aucune faite, 4 commencées ; B, 3 fonctions, une conception en PR ; C, 8 fonctions, aucune faite, 5 commencées ; D, 4 fonctions, MOB-07 en PR (#393) ; E, 7 fonctions, 5 en PR (COU-02, COU-04, COU-05, COU-12, BIB-06). **Pilote, 28 fonctions : aucune finie, 16 commencées, environ 19 % en pondéré.**
 
 ## État au 5 décembre 2026, 11 h (coordinateur de nuit, clôture)
 
@@ -198,14 +193,21 @@ Ce que contient ce tableau, en une vue. Le détail est dans « Missions en cours
 
 Au plus **3 chantiers ouverts** en même temps, bloqués compris. On ne prend une fonction que dans un chantier ouvert. Un chantier ouvert se termine avant d'en ouvrir un autre à sa place ([organisation.md](organisation.md), § 3).
 
-### Ouverts (4, dont VSC par exception) · **ADM s'est ouvert le 21 nov. à la place de MOT**, à la fusion de #239 (décision du chef) ; **VSC ouvert par exception le 25 nov.**, décision maintenue le 26 nov. en connaissance de cause (quatre chantiers, sans date de retour à trois)
+### Ouverts (3 blocs du pilote du supérieur, décision du chef du 7 déc.)
 
-| Module | Ouvert le | Fonctions du chantier, dans l'ordre | Reste | État |
+Depuis le 7 déc., un chantier est un **bloc du pilote** : court, fermé avant qu'un autre s'ouvre à sa place ([decisions.md](decisions.md), 7 déc.). Une seule école du supérieur, sur sa propre installation (D-01). Ensuite : **D. L'appel** (MOB-08, MOB-02, MOB-07, MOB-01), puis **E. Les devoirs et les supports de cours** (COU-02 à COU-06, COU-12, BIB-06).
+
+| Bloc | Ouvert le | Fonctions, dans l'ordre | Reste | État |
 |---|---|---|---|---|
-| [EXP](modules/EXP-exploitation.md) | avant le 9 nov. (EXP-01 en cours) | EXP-01, EXP-02, EXP-03, EXP-04, EXP-05 | 4 | ouvert ; EXP-01 faite (#172) ; EXP-02a fusionnée (#179, 15 nov.) |
-| [PLA](modules/PLA-plateforme.md) | 9 nov. 2026 | PLA-06, PLA-03, PLA-05, PLA-01, PLA-02, PLA-04, PLA-07 | 7 | ouvert ; ordre validé le 10 nov. PLA-01 attend EXP-02 (QUA-03 levée le 13 nov. : pile confirmée), PLA-07 attend EXP-04 |
-| [ADM](modules/ADM-administration.md) | 21 nov. 2026 (fusion de #239, à la place de MOT ; décision du chef) | ADM-02 et MOT-13c, ADM-01, ADM-03, ADM-04 (modèle du supérieur) | 5 | ouvert ; **ADM-02** : fiche écrite, une session Claude neuve à ouvrir par le chef (choix du chef, 21 nov.), plan au chef (L ; Q-04, R-1 à R-4 de la relecture de MP-1, à trancher dans le plan) ; ADM-01 et ADM-03 lisent la conception de VSC-01 (#215) ; ADM-03 attend aussi VSC-07 |
-| [VSC](modules/VSC-vie-scolaire.md) | 25 nov. 2026, par exception (décision du chef) | VSC-01, VSC-02, VSC-03 | 3 | ouvert ; VSC-01 : référence #215 (décision du chef du 25 nov.), enrichie de #268 (fermée le 26 nov.) ; #269 (VSC-02) à corriger (élève sans compte dans sa classe, dépendance PLA-01) ; #270 (lot Q-20, pas VSC-03) à renommer, en dernier ; **relecture de sécurité faite le 26 nov.** ; relevé de 9 h 40 (`7178ff70`) : **CI verte**, parcours sur « Identifiant », PR renommée Q-20 ; ****les trois conditions du chef sont traitées** (`fb2b105b`, 26 nov. 10 h 24 : collision identifiant et adresse refusée en 409, Q-2 et Q-8 dans les imports, import passé dans `services/comptes.js` ; `userController.js` à 251 lignes contre 299 sur `main`), CI verte sur `fe990f82` ; **relue à fond le 27 nov. : prête** ; le chef la fait passer **avant #215 et #269** ; 0064 confirmée |
+| **A. Héberger une école seule** (reprend le chantier EXP) | 7 déc. 2026 | EXP-02, EXP-03, EXP-04, EXP-05, PLA-03, EXP-08 | 6 | EXP-02a fusionnée (#179), EXP-02b à faire ; EXP-03 et EXP-05 : code fait, mise en service à faire ; PLA-03a fusionnée (#173), PLA-03b plan à valider ; EXP-04 et EXP-08 à faire |
+| **B. L'école se configure seule** (reprend le chantier ADM) | 7 déc. 2026 | ADM-01, ADM-03, ADM-04 (modèle du supérieur) | 3 | ADM-02 faite (#281, #294, #303) ; ADM-01 : conception en PR (#395, en conflit), plan au chef ; ADM-03 attendait VSC-07 : sa dépendance est à revoir pour le supérieur |
+| **C. La planification et son studio** | 7 déc. 2026 | EDT-09, MOT-05, MOT-14, EDT-01, EDT-02, EDT-03, EDT-04, EDT-06 | 8 | EDT-09 : conception en brouillon (#381) ; MOT-05 conçue (#415) ; MOT-14 en PR (#367, #371, #375) ; EDT-02a en PR, CI rouge (#391) ; EDT-04 en PR (#265) ; EDT-09 et MOT-14 sont à inscrire dans leur module |
+
+### En pause jusqu'après le pilote
+
+| Module | Ouvert le | En pause depuis | Ce qui attend |
+|---|---|---|---|
+| [PLA](modules/PLA-plateforme.md) | 9 nov. 2026 | 7 déc. 2026 (décision du chef) | PLA-01, PLA-02, PLA-04, PLA-05, PLA-07, et PLA-06 (#164, mesure de D-01) ; PLA-03 passe dans le bloc A |
 
 ### Fermés
 
@@ -214,6 +216,9 @@ Au plus **3 chantiers ouverts** en même temps, bloqués compris. On ne prend un
 | [QUA](modules/QUA-qualite-docs.md) | 10 nov. 2026 | 15 nov. 2026 (fusion de #171) | QUA-03 |
 | [JEU (ex-QJE)](modules/JEU-jeux-pedagogiques.md) | 10 nov. 2026, par exception | 18 nov. 2026 (fusion de #196, décision du chef) | QJE-04 |
 | [MOT](modules/MOT-moteur.md) | 15 nov. 2026 | 21 nov. 2026 (fusion de #239, décision du chef) | MOT-12, MOT-03, MOT-13a, MOT-13b et le refus de l'activation fine (#238), MOT-02 pour le supérieur (#239) ; **MOT-13c passe à ADM** avec ADM-02 ; **MOT-04 attend la réouverture de MOT**, avec l'alerte de qualité souple à 960 étudiants |
+| [EXP](modules/EXP-exploitation.md) | avant le 9 nov. | 7 déc. 2026 (décision du chef : devient le bloc A) | EXP-01 (#172) et EXP-06 (#304) faites ; EXP-02 à EXP-05 et EXP-08 passent au bloc A ; EXP-07 et EXP-09 gardent leur étape |
+| [ADM](modules/ADM-administration.md) | 21 nov. 2026 | 7 déc. 2026 (décision du chef : devient le bloc B) | ADM-02 et ADM-11 faites ; ADM-01, ADM-03 et ADM-04 passent au bloc B ; MOT-13c reste à faire, avec l'écran des contraintes |
+| [VSC](modules/VSC-vie-scolaire.md) | 25 nov. 2026, par exception | 7 déc. 2026 (décision du chef) | VSC-01 (#215) finit en document de conception, puis se gèle ; VSC-02 (#269) attend l'étape 6 |
 
 ### Travaux en cours hors chantier, d'avant la règle
 
@@ -456,7 +461,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [VEN-03](modules/VEN-vente-modules.md) | Abonnements et factures | — | L | gelé |  |
 | [VEN-04](modules/VEN-vente-modules.md) | Essai gratuit avec filigrane, effacé après 60 jours | — | M | gelé |  |
 | [VEN-05](modules/VEN-vente-modules.md) | Contrats (sous-traitance, conditions générales) | — | M | gelé |  |
-| [VEN-06](modules/VEN-vente-modules.md) | Installation d'une école pilote | — | L | gelé |  |
+| [VEN-06](modules/VEN-vente-modules.md) | Installation d'une école pilote | — | L | à faire : préparation dégelée le 7 déc. (pilote du supérieur, une seule école), sans signature ni tarif avant VEN-02 |  |
 | [VEN-07](modules/VEN-vente-modules.md) | Démonstration aux directeurs | — | M | gelé |  |
 | [VEN-08](modules/VEN-vente-modules.md) | Offre d'IA payante (les plafonds techniques restent, dans QJE-07) | — | M | gelé |  |
 | [VEN-09](modules/VEN-vente-modules.md) | Vidéos par lien dans le Studio quiz | — | M | gelé |  |
