@@ -4,6 +4,7 @@
  *  - L'étudiant propose une idée : titre, texte et durée ; l'origine « étudiante » reste écrite.
  *  - La recherche porte sur le titre et vide les autres idées.
  *  - Son retrait la fait disparaître, et « Annuler » la remet en ligne.
+ *  - Le panneau de l'IA dit ce qui part — la filière, le niveau, les centres d'intérêt — et rien d'autre.
  *
  * L'idée reste publiée en fin de parcours ; la base est recréée à chaque passage (serveur.mjs).
  */
@@ -55,4 +56,13 @@ test("une idée proposée se retrouve dans la liste, et son retrait s'annule", a
   await page.getByRole("button", { name: "Annuler", exact: true }).click();
   await expect(page.getByText("Idée remise en ligne.")).toBeVisible();
   await expect(page.getByRole("button", { name: `Idée : ${titre}` })).toBeVisible();
+
+  // 5. L'IA reste secondaire, et son panneau écrit ce qui part : rien d'identifiant
+  await page.getByRole("button", { name: "Trois idées par l’IA", exact: true }).click();
+  const ia = page.getByRole("dialog");
+  await expect(
+    ia.getByText("Rien d’identifiant ne part : la filière, le niveau et vos centres d’intérêt, et rien d’autre."),
+  ).toBeVisible();
+  await expect(ia.getByText("3 demandes restantes aujourd’hui", { exact: true })).toBeVisible();
+  await ia.getByRole("button", { name: "Fermer", exact: true }).click();
 });
