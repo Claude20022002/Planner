@@ -165,6 +165,26 @@ describe("idées par l'IA", () => {
         expect(await DemandeIdeeProjet.count({ where: { id_user_demandeur: auteur.id_user } })).toBe(3);
     });
 
+    test("deux demandes parties ensemble avec deux générations faites : un 201, un 429", async () => {
+        configurerIa();
+        definirClientIa(async () => ({ texte: JSON.stringify(IDEES_IA), tronque: false, jetons: { entree: 0, sortie: 0 } }));
+        const auteur = await createUser("etudiant");
+        const session = await loginAs(auteur);
+        // Deux générations déjà faites aujourd'hui : il n'en reste qu'une seule
+        await DemandeIdeeProjet.bulkCreate([
+            { id_user_demandeur: auteur.id_user, niveau: "2A", demandee_le: new Date(), idees_recues: 0 },
+            { id_user_demandeur: auteur.id_user, niveau: "2A", demandee_le: new Date(), idees_recues: 0 },
+        ]);
+
+        // Les deux partent ensemble : le verrou de la ligne du demandeur n'en laisse passer qu'une
+        const [premiere, seconde] = await Promise.all([
+            session.send("post", ROUTE_IA, { id_filiere: filiere.id_filiere, niveau: "2A" }),
+            session.send("post", ROUTE_IA, { id_filiere: filiere.id_filiere, niveau: "2A" }),
+        ]);
+        expect([premiere.status, seconde.status].sort()).toEqual([201, 429]);
+        expect(await DemandeIdeeProjet.count({ where: { id_user_demandeur: auteur.id_user } })).toBe(3);
+    });
+
     test("aucune idée valide reçue : 502, la trace garde le motif", async () => {
         configurerIa();
         definirClientIa(async () => ({ texte: JSON.stringify({ idees: [{ titre: "Aba", description: "Trop court", semaines: 80 }] }), tronque: false, jetons: { entree: 0, sortie: 0 } }));

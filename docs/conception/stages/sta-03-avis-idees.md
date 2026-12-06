@@ -197,14 +197,22 @@ await genererJson({
 - **Ce qui part** : le code et le nom de la filière, le niveau, le texte des centres d'intérêt (500
   caractères au plus, saisis par l'étudiant). **Rien d'autre** : ni nom, ni adresse, ni identifiant, ni
   nom d'école. Le test d'intégration le prouve en capturant ce que reçoit le faux client (§ 9).
+- **L'invite** : une constante du code, relue en PR. Elle rappelle les bornes que le service applique,
+  jusqu'aux trois valeurs acceptées de la difficulté (« facile », « moyen », « difficile ») : une
+  sortie du modèle n'est pas écartée sur une simple variante d'orthographe (correction du
+  2026-12-06, point 1).
 - **Ce qui revient** : un JSON `{ idees: [{ titre, description, semaines, difficulte }] }`, au plus
   trois entrées, chacune validée (bornes de § 6.1) ; celles qui ne passent pas sont écartées, pas
   devinées. Zéro idée reçue = 502 avec un message clair, et `motif_echec` renseigné.
 - **Ce qui est gardé** : les idées reçues sont écrites en `IdeeProjet` avec `origine = "ia"` et sont
   visibles de l'école, comme celles des étudiants : une idée utile ne reste pas dans un téléphone.
 - **Le débit** : trois générations par étudiant et par jour, comptées sur `DemandeIdeeProjet` (index
-  sur `id_user_demandeur` et `demandee_le`) ; au-delà, 429 avec le nombre d'heures restantes. C'est la
-  protection de la clé de l'exploitant, et la réponse de `GET /credits`.
+  sur `id_user_demandeur` et `demandee_le`) ; au-delà, 429 avec le nombre d'heures restantes. Le
+  compte, la trace et le verrou de la ligne du demandeur (`SELECT … FOR UPDATE` sur `Users`) vivent
+  dans la même transaction ; l'appel à l'IA reste hors de celle-ci. Deux demandes parties ensemble ne
+  passent donc pas toutes les deux au-delà du quota : le test les lance en parallèle et attend un 201
+  et un 429 (correction du 2026-12-06, point 2). C'est la protection de la clé de l'exploitant, et la
+  réponse de `GET /credits`.
 - **Sans réglage** : `estConfigure()` faux, 503, **aucun envoi**. Le bouton de l'écran l'affiche avant
   le clic.
 
@@ -231,7 +239,9 @@ await genererJson({
   `lireObjet` dans BIB-05 : hors de ce lot, et à demander par le coordinateur.
 - Un avis sans photo est complet : le champ est facultatif, et `has_photo` le dit à l'affichage.
 - Suppression d'un avis : hors de ce lot (le retrait ne supprime rien). La photo d'un avis retiré
-  n'est plus signée, donc plus lisible.
+  n'est plus signée, donc plus lisible : le lien est refusé par le filtre `retire_le`, pas par
+  l'absence de clé. Le test d'intégration dépose la photo **avant** le retrait, pour que le 404 qui
+  suit vienne bien du retrait (correction du 2026-12-06, point 3).
 
 ### 6.6 Les écrans
 
@@ -244,6 +254,12 @@ await genererJson({
 
 La charte vient de `components` existants ; aucune couleur en dur. `services/api.js` reçoit les
 appels (ajouts seulement).
+
+L'arabe est une langue écrite (`i18n/langues.js`) : `dir` sur `<html>` et `direction` du thème MUI
+suivent la langue, si bien qu'un écran arabe se lit de droite à gauche sans réglage écran par écran.
+Les pluriels portent les six formes d'`Intl.PluralRules` (`_zero`, `_one`, `_two`, `_few`, `_many`,
+`_other`) : sans elles, un total ou une durée retomberait en français (corrections du 2026-12-06,
+point 5).
 
 ### 6.7 La grille des règles d'interface, écran par écran
 
@@ -264,7 +280,7 @@ cochée dans la description de la PR, et chaque point se lit ici pour les deux �
 | 10. Textes (RI-24, RI-26, RI-28) | trois dictionnaires, aucun code HTTP, aucune capitale forcée | idem |
 | 11. Attentes (RI-35) | indicateur au-delà d'une seconde sur la liste | progression et « Arrêter » au-delà de 10 s sur l'appel d'IA, dont le délai de mandataire est de 60 s |
 | 12. 700 px, 200 % (RI-23, RI-38, RI-39) | une colonne ; la photo s'ouvre au clic, jamais au survol seul | une colonne ; les cartes gardent leurs actions |
-| 13. Droite à gauche (RI-41, RI-42) | propriétés logiques (`marginInlineStart`, `paddingInlineEnd`, `textAlign: "start"`) ; le texte de l'avis est isolé par `dir="auto"` | idem |
+| 13. Droite à gauche (RI-41, RI-42) | propriétés logiques (`marginInlineStart`, `paddingInlineEnd`, `textAlign: "start"`) ; le texte de l'avis est isolé par `dir="auto"` ; `dir` sur `<html>` et `direction: "rtl"` du thème suivent la langue | idem ; pluriels arabes à six formes ; `ecransArabe.test.js` et deux captures jointes à la PR |
 | 14. Mesures (RI-37) | le poids d'une liste de 12 avis sans photo est écrit dans la PR | le temps de l'appel d'IA et le poids d'une page de 12 idées aussi |
 
 ## 7. Fichiers créés ou modifiés
@@ -282,11 +298,15 @@ cochée dans la description de la PR, et chaque point se lit ici pour les deux �
 | `backend/app.js` | ajouts | deux imports, deux montages |
 | `shared/avisStage.js` | créé | bornes et `verifierAvis`, partagés serveur, site et mobile, comme `shared/offresStage.js` pour STA-01 |
 | `frontend/src/pages/avis-stage/*` | créés | les deux écrans, leurs cartes, le formulaire |
-| `frontend/src/i18n/avisStage.{fr,en,ar}.js` | créés | trois langues |
+| `frontend/src/i18n/avisStage.{fr,en,ar}.js` | créés | trois langues ; l'arabe porte les six formes plurielles d'`Intl.PluralRules` |
+| `frontend/src/i18n/langues.js` | créé | `LANGUES_ECRITES` et `directionDe` : la langue écrite et son sens de lecture |
+| `frontend/src/i18n/index.js`, `design-system/themeCharte.js` | ajouts | `dir` sur `<html>` et `direction` du thème MUI suivent la langue (§ 6.6) |
+| `frontend/src/pages/avis-stage/ecransArabe.test.js` | créé | les deux écrans en arabe : clés, pluriels, sens de lecture, aucune propriété physique |
 | `frontend/src/App.jsx`, `navigation.jsx`, `services/api.js` | ajouts | deux routes, une entrée, les appels |
 | `backend/tests/utils/avisStage.test.js` | créé | la vérification partagée |
 | `backend/tests/integration/avisStage.test.js`, `ideesProjet.test.js` | créés | § 9 |
 | `docs/envois-sortants.md` | modifié | la ligne « Idées de projet par l'IA » (§ 8) |
+| `docs/sessions/captures/sta-03-{avis,idees}-ar.png` | créées | une capture de chaque écran en arabe, jointes à la PR (§ 6.7, point 13) |
 | `docs/conception/stages/sta-03-avis-idees.md` | créé | ce plan |
 
 Aucun autre fichier. En particulier : dans `backend/services/bibliotheque/`, **une seule valeur**
@@ -348,11 +368,15 @@ rien dans `mobile/src/` avant BIB-10.
 | IA, sortie | trois idées valides écrites avec `origine = "ia"` ; une idée hors bornes écartée ; zéro idée reçue : 502 et `motif_echec` |
 | IA, sans réglage | `IA_CLE` vide : 503, aucune demande écrite, **aucun appel réseau** |
 | Quota | quatrième demande du même jour : 429 ; `GET /credits` dit 0 |
+| Quota, deux demandes simultanées | deux demandes parties ensemble avec deux générations déjà faites : une 201, une 429, et trois traces — le verrou du demandeur tient le compte |
+| Photo d'un avis retiré | photo déposée puis avis retiré : `GET /photo` répond 404 alors que `cle_photo` demeure — le refus vient du retrait |
+| Écrans en arabe | `ecransArabe.test.js` : les clés des trois dictionnaires, les six formes plurielles, aucun texte recopié du français, aucune propriété physique, `dir="auto"` sur les textes libres, `directionDe` câblé ; plus une capture de chaque écran en arabe dans la PR |
 | Droits | sans session : 401 sur les deux routers |
 | Interface (§ 6.7) | la grille est cochée dans la PR, point par point ; le parcours de démonstration ouvre les deux écrans (axe-core), et les mesures de temps et de poids y sont écrites (RI-37) |
 
-Aucun test existant n'est modifié. Les tests d'intégration suivent `offresStage.test.js` et
-`bibliothequeDeuxEcoles.test.js`.
+Aucun comportement n'est modifié hors de STA-03. Les tests d'intégration suivent `offresStage.test.js` et
+`bibliothequeDeuxEcoles.test.js` ; les corrections du 2026-12-06 y ajoutent deux cas et remplacent
+les noms d'entreprises d'exemple par des noms fictifs (point 4).
 
 ## 11. Étapes de livraison
 
@@ -364,8 +388,11 @@ Aucun test existant n'est modifié. Les tests d'intégration suivent `offresStag
 5. Les deux écrans et les trois dictionnaires, la grille § 6.7 cochée dans la PR ; la CI doit rester
    verte.
 6. La ligne STA-03 du module STA et la fiche de session dans la même PR ; **PR après la fusion de
-   #230**, avec `main` recoupée dessus.
-7. Après BIB-10 seulement : la part mobile (les cartes existantes, l'appel vers Planner).
+   #230**, avec `main` recoupée dessus. La PR #373 est écrite sans `OffreStage` : la fusion de #230
+   (STA-01) n'est donc plus un préalable à sa relecture.
+7. Les corrections du coordinateur du 2026-12-06 (invite, quota atomique, photo d'un avis retiré,
+   noms fictifs, arabe) : même PR, mêmes documents, tests relancés.
+8. Après BIB-10 seulement : la part mobile (les cartes existantes, l'appel vers Planner).
 
 ## 12. Risques et retour arrière
 

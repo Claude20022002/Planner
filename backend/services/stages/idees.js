@@ -1,5 +1,6 @@
 import { Op } from "sequelize";
-import { DemandeIdeeProjet, Filiere, IdeeProjet } from "../../models/index.js";
+import { enTransaction } from "../../models/acces.js";
+import { DemandeIdeeProjet, Filiere, IdeeProjet, Users } from "../../models/index.js";
 import { createPaginationResponse } from "../../utils/paginationHelper.js";
 import { estConfigure, genererJson } from "../ia/client.js";
 import { ErreurMetier } from "../planning/enseignements.js";
@@ -14,7 +15,9 @@ import { champsInconnus, verifierDemandeIdees, verifierIdee } from "../../../sha
  * visibles de l'école : une idée utile ne reste pas dans un téléphone.
  *
  * Le quota (trois générations par étudiant et par jour) se compte sur DemandeIdeeProjet, qui garde
- * aussi la trace de l'envoi (EP-13). Sans réglage d'IA : 503, aucune ligne écrite, aucun appel.
+ * aussi la trace de l'envoi (EP-13). Le compte et la trace s'écrivent dans une même transaction,
+ * après verrou de la ligne du demandeur : deux demandes simultanées ne lisent pas le même compte.
+ * Sans réglage d'IA : 503, aucune ligne écrite, aucun appel.
  */
 
 const IDEES_PAR_PAGE = 12;
@@ -42,7 +45,7 @@ const PROMPT = [
     "Tu proposes des idées de projet technique à des étudiants d'une école d'ingénieurs.",
     "Réponds uniquement en JSON, sous la forme { \"idees\": [ { \"titre\", \"description\", \"semaines\", \"difficulte\" } ] },",
     "avec trois idées au plus. Chaque titre fait 5 à 150 caractères, chaque description 30 à 2 000 caractères,",
-    "chaque durée un nombre entier de semaines entre 2 et 52, chaque difficulté l'une des valeurs faciles, moyen, difficile.",
+    "chaque durée un nombre entier de semaines entre 2 et 52, chaque difficulté l'une des valeurs facile, moyen, difficile.",
     "Aucune donnée personnelle, aucun nom d'école, aucune adresse dans les idées.",
 ].join(" ");
 
@@ -56,8 +59,8 @@ const debutDuJour = () => {
     return debut;
 };
 
-const quotaDuJour = async (idUser) => {
-    const utilisees = await DemandeIdeeProjet.count({ where: { id_user_demandeur: idUser, demandee_le: { [Op.gte]: debutDuJour() } } });
+const quotaDuJour = async (idUser, transaction = null) => {
+    const utilisees = await DemandeIdeeProjet.count({ where: { id_user_demandeur: idUser, demandee_le: { [Op.gte]: debutDuJour() } }, transaction });
     return { maximum: QUOTA_JOUR, utilisees, restantes: Math.max(0, QUOTA_JOUR - utilisees) };
 };
 
@@ -168,8 +171,12 @@ const garderIdees = (donnees, { niveau }) => {
 };
 
 /**
- * Trois idées par étudiant et par jour, comptées sur la trace de la demande. La ligne est écrite
- * avant l'appel — c'est la trace de ce qui part (EP-13) — et garde le motif d'un échec.
+ * Trois idées par étudiant et par jour, comptées sur la trace de la demande. Le compte et l'écriture
+ * de la trace se font dans une même transaction, après verrou de la ligne du demandeur
+ * (`SELECT … FOR UPDATE`) : deux demandes parties ensemble ne peuvent pas lire le même compte, et
+ * une seule des deux écrit sa trace. L'appel au modèle, lui, reste hors de la transaction — il dure
+ * des secondes et n'écrit rien en base. La ligne est écrite avant l'appel — c'est la trace de ce qui
+ * part (EP-13) — et garde le motif d'un échec.
  */
 export const demanderIdees = async (user, corps = {}) => {
     if (champsInconnus(corps, CHAMPS_DEMANDE).length) throw new ErreurMetier(MESSAGES.champ, 400, "DEMANDE_INVALIDE");
@@ -179,17 +186,28 @@ export const demanderIdees = async (user, corps = {}) => {
     // Sans réglage, rien ne part et aucune ligne n'est écrite
     if (!estConfigure()) throw new ErreurMetier("Les idées par IA ne sont pas configurées sur ce serveur", 503);
 
-    const quota = await quotaDuJour(user.id_user);
-    if (quota.utilisees >= QUOTA_JOUR) throw new ErreurMetier("Trois générations d'idées par jour : revenez demain", 429, "QUOTA_IDEES");
-
     const filiere = await filiereLue(corps.id_filiere);
-    const trace = await DemandeIdeeProjet.create({
-        id_user_demandeur: user.id_user,
-        id_filiere: filiere?.id_filiere ?? null,
-        niveau: demande.niveau,
-        centres_interet: demande.centres_interet,
-        demandee_le: new Date(),
-        idees_recues: 0,
+
+    let trace;
+    let utilisees;
+    await enTransaction(async (transaction) => {
+        // Verrou de la ligne du demandeur : les demandes d'un même étudiant passent une par une
+        const demandeur = await Users.findByPk(user.id_user, { attributes: ["id_user"], transaction, lock: transaction.LOCK.UPDATE });
+        if (!demandeur) throw new ErreurMetier("Compte introuvable", 404);
+        const quota = await quotaDuJour(user.id_user, transaction);
+        if (quota.utilisees >= QUOTA_JOUR) throw new ErreurMetier("Trois générations d'idées par jour : revenez demain", 429, "QUOTA_IDEES");
+        trace = await DemandeIdeeProjet.create(
+            {
+                id_user_demandeur: user.id_user,
+                id_filiere: filiere?.id_filiere ?? null,
+                niveau: demande.niveau,
+                centres_interet: demande.centres_interet,
+                demandee_le: new Date(),
+                idees_recues: 0,
+            },
+            { transaction }
+        );
+        utilisees = quota.utilisees;
     });
 
     let reponse;
@@ -219,7 +237,7 @@ export const demanderIdees = async (user, corps = {}) => {
     );
     await trace.update({ idees_recues: creees.length, modele: reponse.modele });
 
-    const restantes = Math.max(0, QUOTA_JOUR - quota.utilisees - 1);
+    const restantes = Math.max(0, QUOTA_JOUR - utilisees - 1);
     const relues = await IdeeProjet.findAll({ where: { id_idee_projet: creees.map((idee) => idee.id_idee_projet) }, include: AVEC });
     return { idees: relues.map((idee) => presenter(idee, user)), restantes };
 };

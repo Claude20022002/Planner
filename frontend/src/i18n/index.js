@@ -21,6 +21,7 @@ import personnesEn from './personnes.en.js';
 import avisStageFr from './avisStage.fr.js';
 import avisStageEn from './avisStage.en.js';
 import avisStageAr from './avisStage.ar.js';
+import { LANGUES_ECRITES, directionDe } from './langues.js';
 /**
  * Internationalisation FR / EN.
  * Le français est la langue par défaut (langue d'enseignement des écoles visées) ;
@@ -55,7 +56,8 @@ const STORAGE_KEY = 'hp.lang';
 const readStoredLanguage = () => {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored && LANGUAGES.some((l) => l.code === stored)) return stored;
+    // Une langue écrite peut être forcée (relecture RTL de l'arabe) sans figurer dans le sélecteur
+    if (stored && LANGUES_ECRITES.includes(stored)) return stored;
   } catch {
     // Stockage indisponible (navigation privée) : on garde la langue par défaut
   }
@@ -119,7 +121,8 @@ i18n.use(initReactI18next).init({
     },
     // L'arabe n'est pas encore proposé au choix (LANGUAGES) : les deux écrans de STA-03 sont écrits
     // pour lui (propriétés logiques, dir="auto"), et les autres écrans restent en français par le
-    // repli de i18next. Le jour où l'interface entière est traduite, il suffit de l'ajouter à LANGUAGES.
+    // repli de i18next. Il se force par `hp.lang` pour la relecture RTL ; le jour où l'interface
+    // entière est traduite, il suffit de l'ajouter à LANGUAGES.
     ar: {
         translation: {
             avisStage: avisStageAr,
@@ -132,7 +135,11 @@ i18n.use(initReactI18next).init({
 });
 
 const applyHtmlLang = (lng) => {
-  if (typeof document !== 'undefined') document.documentElement.lang = lng;
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = lng;
+    // L'arabe passe la page entière en droite à gauche : la mise en page suit `dir` (RI-42)
+    document.documentElement.dir = directionDe(lng);
+  }
 };
 applyHtmlLang(i18n.language);
 

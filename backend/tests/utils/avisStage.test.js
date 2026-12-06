@@ -9,7 +9,7 @@ import { cleObjet, estDeLEcole } from "../../services/bibliotheque/stockage.js";
  */
 
 const AVIS = {
-    company_name: "Itochu",
+    company_name: "Société Exemple",
     company_city: "Casablanca",
     position: "Stagiaire data",
     description: "Une équipe accueillante et des projets concrets pendant deux mois.",
@@ -26,7 +26,7 @@ describe("avis de stage", () => {
     test("un avis complet passe et prend les noms des colonnes", () => {
         expect(valide()).toEqual({
             avis: {
-                entreprise: "Itochu",
+                entreprise: "Société Exemple",
                 ville: "Casablanca",
                 poste: "Stagiaire data",
                 description: "Une équipe accueillante et des projets concrets pendant deux mois.",

@@ -20,7 +20,7 @@ const ROUTE = "/api/avis-stage";
 const BASES = "hestim_test_sta_b";
 
 const AVIS = {
-    company_name: "Itochu",
+    company_name: "Société Exemple",
     company_city: "Casablanca",
     position: "Stagiaire data",
     description: "Une équipe accueillante et des projets concrets pendant deux mois.",
@@ -76,7 +76,7 @@ describe("publication", () => {
         const res = await (await loginAs(auteur)).send("post", ROUTE, AVIS);
         expect(res.status).toBe(201);
         expect(res.body.modifie).toBe(false);
-        expect(res.body.avis).toMatchObject({ company: "Itochu", rating: 4, has_photo: false, author: null, mine: true });
+        expect(res.body.avis).toMatchObject({ company: "Société Exemple", rating: 4, has_photo: false, author: null, mine: true });
 
         const ligne = await AvisStage.findByPk(res.body.avis.id);
         expect(ligne.consentement_le).toBeInstanceOf(Date);
@@ -125,16 +125,22 @@ describe("publication", () => {
 });
 
 describe("retrait", () => {
-    test("l'auteur retire : absent de la liste, 404 par identifiant", async () => {
+    test("l'auteur retire : absent de la liste, 404 par identifiant et pour la photo", async () => {
         const auteur = await createUser("etudiant");
         const session = await loginAs(auteur);
         const avis = (await session.send("post", ROUTE, AVIS)).body.avis;
+        // La photo est posée avant le retrait : le 404 qui suit vient du retrait, pas de l'absence de photo
+        expect((await poserPhoto(session, avis.id, JPEG)).status).toBe(200);
+        expect((await session.get(`${ROUTE}/${avis.id}/photo`)).status).toBe(200);
+
         expect((await session.send("post", `${ROUTE}/${avis.id}/retrait`)).status).toBe(200);
 
         const liste = await session.get(ROUTE);
         expect(liste.body.data.map((a) => a.id)).not.toContain(avis.id);
         expect((await session.get(`${ROUTE}/${avis.id}`)).status).toBe(404);
         expect((await session.get(`${ROUTE}/${avis.id}/photo`)).status).toBe(404);
+        // La clé demeure : le refus vient de `retire_le`, que `lienPhoto` filtre explicitement
+        expect((await AvisStage.findByPk(avis.id)).cle_photo).toBeTruthy();
     });
 
     test("un autre étudiant ne retire pas (404) ; l'administration le peut", async () => {
@@ -226,13 +232,13 @@ describe("deux écoles (PLA-04)", () => {
         const etudiantB = await dansEtablissement(ecoleB, () => createUser("etudiant"));
         const filiereB = await dansEtablissement(ecoleB, () => Filiere.create({ code_filiere: "STA-B", nom_filiere: "Filière B" }));
         expect(filiereB.id_filiere).toBeGreaterThan(0);
-        await dansEtablissement(ecoleB, () => deposerAvis(etudiantB, { ...AVIS, company_name: "Maroc Telecom", position: "Stagiaire réseau" }));
+        await dansEtablissement(ecoleB, () => deposerAvis(etudiantB, { ...AVIS, company_name: "Atelier Démo", position: "Stagiaire réseau" }));
 
         const listeB = await dansEtablissement(ecoleB, () => avisPublies(etudiantB, {}));
-        expect(listeB.data.map((avis) => avis.company)).toEqual(["Maroc Telecom"]);
+        expect(listeB.data.map((avis) => avis.company)).toEqual(["Atelier Démo"]);
 
         const listeA = await dansEtablissement(ecoleA, () => avisPublies(etudiantB, {}));
-        expect(listeA.data.map((avis) => avis.company)).toContain("Itochu");
+        expect(listeA.data.map((avis) => avis.company)).toContain("Société Exemple");
 
         expect(await statutDe(dansEtablissement(ecoleB, () => lienPhoto(avisA.avis.id)))).toBe(404);
     });
