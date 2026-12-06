@@ -28,6 +28,14 @@ export default defineConfig({
   integrations: [react()],
   devToolbar: { enabled: false },
   // Les logos des modules sont lus dans ../shared/icones/modules (VIT-09a) ; le serveur de développement doit pouvoir les servir.
-  vite: { server: { fs: { allow: ['..'] } } },
+  // img-src 'self' interdit les images en data:. Le reste garde le seuil Vite de 4 Ko.
+  vite: {
+    server: { fs: { allow: ['..'] } },
+    build: {
+      assetsInlineLimit: (fichier) => (
+        /\.(svg|png|jpe?g|webp|gif|avif)$/i.test(fichier) ? false : undefined
+      ),
+    },
+  },
   build: { format: 'directory', inlineStylesheets: 'auto' },
 });

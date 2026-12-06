@@ -5,7 +5,7 @@ import Gabarit from '../socle/Gabarit.astro';
 import EnTetePage from './EnTetePage.astro';
 import GrilleCartes from './GrilleCartes.astro';
 import Passage from './Passage.astro';
-import FaqRole from './FaqRole.astro';
+import Faq from '../socle/Faq.astro';
 import FinDePage from './FinDePage.astro';
 import BoutonPrincipal from '../socle/BoutonPrincipal.astro';
 import { IMAGE_DE_PAGE } from '../socle/illustrations.js';
@@ -36,6 +36,6 @@ const cartes = t('cartes').map((carte) => ({ ...carte, href: chemin(lang, carte.
   </EnTetePage>
   <GrilleCartes id="aujourdhui" ton="gris" titre={t('aujourdhui')} cartes={cartes} icones={icones} />
   <Passage titre={t('passage.titre')} avant={t('passage.avant')} avec={t('passage.avec')} lignes={t('passage.lignes')} />
-  <FaqRole titre={t('faq.titre')} questions={t('faq.questions')} />
+  <Faq titre={t('faq.titre')} questions={t('faq.questions')} />
   <FinDePage langue={lang} />
 </Gabarit>

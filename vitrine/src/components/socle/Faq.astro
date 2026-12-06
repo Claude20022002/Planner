@@ -1,31 +1,33 @@
 ---
-// FAQ d'une page par rôle : un accordéon lisible sans JavaScript, et le même texte en JSON-LD.
-import Section from '../socle/Section.astro';
-import Titre from '../socle/Titre.astro';
+// FAQ du site. Les questions et réponses alimentent les détails natifs et le JSON-LD.
+import Section from './Section.astro';
+import Titre from './Titre.astro';
 
 interface Props {
+  id?: string;
   titre: string;
   questions: { question: string; reponse: string }[];
 }
 
-const { titre, questions } = Astro.props;
+const { id = 'faq', titre, questions } = Astro.props;
+const etiquette = `${id}-titre`;
 const schema = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: questions.map((question) => ({
+  mainEntity: questions.map((entree) => ({
     '@type': 'Question',
-    name: question.question,
-    acceptedAnswer: { '@type': 'Answer', text: question.reponse },
+    name: entree.question,
+    acceptedAnswer: { '@type': 'Answer', text: entree.reponse },
   })),
 }).replaceAll('<', '\\u003c');
 ---
-<Section id="faq" ton="gris" etiquette="faq-titre">
-  <Titre id="faq-titre" taille="moyen">{titre}</Titre>
+<Section id={id} ton="gris" etiquette={etiquette}>
+  <Titre id={etiquette} taille="moyen">{titre}</Titre>
   <div class="liste">
-    {questions.map((question) => (
+    {questions.map((entree) => (
       <details>
-        <summary>{question.question}</summary>
-        <p>{question.reponse}</p>
+        <summary>{entree.question}</summary>
+        <p>{entree.reponse}</p>
       </details>
     ))}
   </div>

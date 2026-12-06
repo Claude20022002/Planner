@@ -38,12 +38,14 @@ for (const langue of ['fr', 'en']) {
   });
 }
 
-test('accueil : les textes C2 visés le 19 nov. sont repris tels quels', () => {
+test('accueil : le titre parle du supérieur, l\'accroche et les rôles du 19 nov. restent', () => {
   const fr = charger('fr', 'accueil').ouverture;
   const en = charger('en', 'accueil').ouverture;
   assert.equal(fr.surtitre, 'Planner');
-  assert.equal(fr.titre, "L'emploi du temps calculé selon vos règles. Puis toute la classe.");
-  assert.equal(en.titre, 'A timetable built from your rules. Then the whole classroom.');
+  assert.equal(fr.titre, "Planner calcule l'emploi du temps des établissements du supérieur.");
+  assert.equal(fr.relief, 'établissements du supérieur');
+  assert.equal(en.titre, 'Planner calculates the timetable for higher education.');
+  assert.equal(en.relief, 'higher education');
   assert.deepEqual(Object.values(fr.roles), ['Vous êtes :', 'Direction', 'Scolarité', 'Enseignant', 'Étudiant']);
   assert.deepEqual(Object.values(en.roles), ['You are:', 'Leadership', 'Registrar', 'Teacher', 'Student']);
 });

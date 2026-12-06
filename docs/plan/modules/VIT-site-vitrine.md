@@ -6,6 +6,8 @@
 
 ## Ce qui existe
 
+- **VIT-29b, captures du supérieur** (branche `feat/vit-29b-captures`). Quatre écrans fictifs en WebP, 1 440 px et 720 px. L'accueil, Emploi du temps et Présences les montrent dans le cadre d'ordinateur. Une page ne charge qu'une capture de 1 440 px. Le contrôle EP-19 compte le candidat le plus lourd de chaque srcset. La page Quiz et jeux est en texte. Les dessins IllustrationAppel et IllustrationQuiz sont retirés.
+
 - **VIT-25 · Premières vidéos de démonstration** (branche feat/vit-25-integration-boucles) : Présences montre l’appel à la main et Emploi du temps l’ouverture d’une fiche de séance. Les boucles muettes et leurs images d’attente sont disponibles en français et en anglais. [Plan du lot](../../conception/vitrine/vit-25-integration-boucles.md)
 
 - **VIT-24 · Finitions du catalogue et des modules** (branche locale `feat/vit-24-finitions-modules`) : tuiles « Bientôt » teintées et statiques, badges alignés, rubrique « Notes et évaluations », cinq pages aux couleurs de leurs modules avec au moins trois fonctions existantes chacune. Le bloc « Pour qui » mène aux types d’établissement dans Solutions et la fin de page propose les quatre autres applications disponibles. Les emplacements `actions`, `guide` et `faq` et le bouton facultatif du guide préparent VIT-25. [Conception validée](../../conception/vitrine/vit-24-finitions-modules.md)

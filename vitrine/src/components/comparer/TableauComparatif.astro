@@ -3,7 +3,6 @@
 // quatre approches en colonnes (<th scope="col">). « court » ne montre que le mot de chaque case (accueil) ;
 // sinon le mot puis le texte. Caché sous le seuil, où CartesComparatif prend le relais (sans JavaScript).
 import { traductions } from '../../i18n/index.js';
-import Personnage from '../personnages/Personnage.astro';
 
 interface Props {
   langue: string;
@@ -19,10 +18,7 @@ const approches: string[] = t('approches');
   <caption class:list={{ masquee: court }}>{t('accueil.texte')}</caption>
   <thead>
     <tr>
-      <th scope="col" class:list={['critere', { 'avec-personnage': !court }]}>
-        {t('tableau.critere')}
-        {!court && <Personnage pose="administration-montrer" />}
-      </th>
+      <th scope="col" class="critere">{t('tableau.critere')}</th>
       {approches.map((nom, i) => <th scope="col" class:list={{ planner: i === 0 }}>{nom}</th>)}
     </tr>
   </thead>
@@ -52,8 +48,6 @@ const approches: string[] = t('approches');
   thead th { font-size: var(--texte-petit); font-weight: 650; color: var(--bleu-nuit); }
   th.critere { inline-size: 18%; font-weight: 650; color: var(--encre); }
   thead th.critere { color: var(--gris-texte); font-weight: 500; }
-  .avec-personnage { --hauteur-personnage: 6rem; position: relative; block-size: 5.8rem; padding-inline-end: 7rem; vertical-align: middle; }
-  .avec-personnage :global(.personnage) { inset-inline-end: 0.9rem; inset-block-end: -0.1rem; scale: -1 1; }
   .planner { background: color-mix(in srgb, var(--bleu-clair) 28%, var(--blanc)); }
   thead .planner { border-start-start-radius: var(--rayon-petit); border-start-end-radius: var(--rayon-petit); font-size: var(--texte); font-weight: 700; }
   tbody tr:last-child .planner { border-end-start-radius: var(--rayon-petit); border-end-end-radius: var(--rayon-petit); }
