@@ -10,6 +10,7 @@
  * Descente : refusée dès qu'un rôle a été attribué hors de la migration.
  */
 import { DataTypes } from "sequelize";
+import { accorder } from "../../shared/accords.js";
 
 // Valeurs figées à la date de la migration (services/habilitations/codes.js, config/referentiel.js) :
 // une migration ne change pas quand le code évolue
@@ -69,7 +70,7 @@ const reprendre = async (sequelize, transaction) => {
 
     // Vérifications avant de valider
     const [[{ sansRole }]] = await q("SELECT COUNT(*) AS sansRole FROM Users u WHERE u.actif = 1 AND NOT EXISTS (SELECT 1 FROM RolesComptes rc WHERE rc.id_user = u.id_user)");
-    if (Number(sansRole) > 0) throw new Error(`0108 : ${sansRole} compte(s) actif(s) sans rôle après la reprise`);
+    if (Number(sansRole) > 0) throw new Error(`0108 : ${accorder(sansRole, "compte actif sans rôle", "comptes actifs sans rôle")} après la reprise`);
     const [[{ adminsActifs }]] = await q("SELECT COUNT(*) AS adminsActifs FROM Users WHERE role = 'admin' AND actif = 1");
     const [[{ systemesActifs }]] = await q(
         "SELECT COUNT(*) AS systemesActifs FROM RolesComptes rc JOIN Users u ON u.id_user = rc.id_user WHERE rc.role = 'admin_systeme' AND u.actif = 1"
@@ -125,7 +126,8 @@ export const down = async ({ queryInterface, sequelize }) => {
     const personnel = await compter("SELECT COUNT(*) AS total FROM Users WHERE role = 'personnel'");
     if (attribues > 0 || personnel > 0) {
         throw new Error(
-            `0108 (descente) : ${attribues} rôle(s) attribué(s) hors de la migration, ${personnel} compte(s) « personnel ». ` +
+            `0108 (descente) : ${accorder(attribues, "rôle attribué", "rôles attribués")} hors de la migration, ` +
+                `${accorder(personnel, "compte", "comptes")} « personnel ». ` +
                 "L'ancien code donnerait à ces comptes des droits qu'ils n'ont pas : corriger en avant (plan, § 10)."
         );
     }

@@ -120,7 +120,7 @@ test("descente refusée après une attribution hors migration : message, rien n'
     await remplacerRoles(admin, comptable.id_user, { roles: ["comptabilite"] });
     expect((await Users.findByPk(comptable.id_user)).role).toBe("personnel");
 
-    await expect(descendre()).rejects.toThrow(/attribué\(s\) hors de la migration/);
+    await expect(descendre()).rejects.toThrow(/attribués? hors de la migration/);
     expect(await tableExiste("RolesComptes")).toBe(true);
     expect(await rolesDe(comptable.id_user)).toEqual(["comptabilite"]);
 });
