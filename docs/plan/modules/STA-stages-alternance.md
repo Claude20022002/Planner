@@ -36,15 +36,16 @@ Recopié du [parcours et applications](../parcours-et-applications.md), § 5, va
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
 |---|---|---|---|---|---|---|
-| STA-01 | Offres de stage (espace Carrière) : reprendre ou fermer `b/offres-stage` | COU-07, S-1 | 3 | M | — | à décider |
+| STA-01 | Offres de stage (espace Carrière) : reprendre ou fermer `b/offres-stage` | COU-07, S-1 | 3 | M | — | prête à fusionner : PR #230 (`feat/sta-01-offres-stage`), en attente de la CI complète (Parcours de démonstration) |
 | STA-02 | Conventions de stage, tuteur, présence en entreprise, jalons de l'apprentissage | — | 7 | M | STA-01, FOR-01 | reporté (étape 7, feuille de route du 21 nov. ; la parité du 17 nov. la reprenait) |
 | STA-03 | Avis de stage (entreprise, poste, note, photo, consentement) et idées de projet (dont trois proposées par le service d'IA de Planner), venus de StudyLib | — | 3 | M | STA-01, EDT-04 | en revue : [plan](../../conception/stages/sta-03-avis-idees.md), PR #373 (`feat/sta-03-avis-idees`) ; écrite sans `OffreStage`, la fusion de #230 (STA-01) n'attend pas pour la relecture |
-| STA-04 | Anciens élèves : annuaire des diplômés qui l'acceptent, nouvelles, offres d'emploi (avec STA-01), événements | — | 7 | M | STA-01, DOC-02 | à faire |
+| STA-04 | Anciens élèves : annuaire des diplômés qui l'acceptent, sans aucune coordonnée | — | 7 | M | aucune : l'annuaire ne dépend ni de STA-01 (offres d'emploi) ni de DOC-02 (pastille « diplôme vérifié »), tous deux hors de cette livraison | en revue : [plan](../../conception/stages/sta-04-anciens-eleves.md), issue #398 (`feat/sta-04-anciens-eleves`) |
 
 ## Critères de « terminé »
 
 - **STA-02** : une convention signée ne se modifie plus ; la présence en entreprise alimente l'assiduité de l'apprenant sans ressaisie.
 - **STA-03** : un avis ne paraît qu'avec le consentement daté de son auteur ; rien d'identifiant ne part à l'IA, et aucun nom d'école n'est dans le prompt ; 404 hors de l'école, avec un test à deux écoles.
+- **STA-04** : une fiche ne paraît qu'avec le consentement daté de son auteur ; la vue ne porte ni coordonnée ni identifiant de compte ; retrait et anonymisation invisibles, avec un test à deux écoles.
 
 ## Références
 
