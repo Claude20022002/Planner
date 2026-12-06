@@ -1203,6 +1203,9 @@ const fr = {
     library: 'Bibliothèque',
     announcements: 'Annonces',
     games: 'Activités',
+    career: 'Carrière',
+    reviews: 'Avis de stage',
+    projectIdeas: 'Idées de projet',
   },
   mesQuiz: {
     dansPlanner: 'Dans Mes quiz (code et QR code)',

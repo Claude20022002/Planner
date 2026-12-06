@@ -78,6 +78,9 @@ export async function request(endpoint, options = {}) {
         },
     };
 
+    // Appel que l'écran peut arrêter (STA-03 : « Arrêter » sur une demande d'idées à l'IA)
+    if (options.signal) config.signal = options.signal;
+
     // Ajouter le body si présent
     if (options.body) {
         // Fichier envoyé tel quel (pièce jointe) ; son type est donné par options.headers
@@ -808,4 +811,36 @@ export const journalSecuriteAPI = {
         return request(`/journal-securite?${new URLSearchParams(params).toString()}`);
     },
     evenements: () => request('/journal-securite/evenements'),
+};
+
+// ==================== AVIS DE STAGE ET IDÉES DE PROJET (STA-03) ====================
+// Les champs sont ceux du mobile (company, rating, is_paid, year_done, title, estimated_weeks…) :
+// le serveur les traduit vers ses colonnes, et BIB-10 n'aura qu'à changer d'adresse.
+export const avisStageAPI = {
+    // { data: [{ id, company, city, position, description, rating, is_paid, year_done, filiere,
+    //   has_photo, author, mine, published_at }], pagination: { page, limit, total, totalPages… } }
+    lister: (page = 1) => request(avecQuery('/avis-stage', { page })),
+    // { avis, modifie } : un second dépôt modifie l'avis existant
+    publier: (donnees) => request('/avis-stage', { method: 'POST', body: donnees }),
+    detail: (id) => request(`/avis-stage/${encodeURIComponent(id)}`),
+    // { url, expire_secondes } : lien signé de 5 minutes
+    lienPhoto: (id) => request(`/avis-stage/${encodeURIComponent(id)}/photo`),
+    deposerPhoto: (id, fichier) =>
+        request(avecQuery(`/avis-stage/${encodeURIComponent(id)}/photo`, { nom: fichier.name }), {
+            method: 'PUT',
+            body: fichier,
+            headers: { 'Content-Type': fichier.type },
+        }),
+    retirer: (id) => request(`/avis-stage/${encodeURIComponent(id)}/retrait`, { method: 'POST' }),
+};
+
+export const ideeProjetAPI = {
+    // { data: [{ id, title, description, level, estimated_weeks, difficulty, origin, filiere, mine }], pagination }
+    lister: ({ q = '', page = 1 } = {}) => request(avecQuery('/idees-projet', { q, page })),
+    proposer: (donnees) => request('/idees-projet', { method: 'POST', body: donnees }),
+    // { idees, restantes } ; `signal` permet le bouton « Arrêter » au-delà de 10 s
+    demanderIa: (donnees, signal) => request('/idees-projet/ia', { method: 'POST', body: donnees, signal }),
+    // { maximum, utilisees, restantes, reinitialisation }
+    credits: () => request('/idees-projet/credits'),
+    retirer: (id) => request(`/idees-projet/${encodeURIComponent(id)}/retrait`, { method: 'POST' }),
 };

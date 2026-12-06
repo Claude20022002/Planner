@@ -12,8 +12,8 @@ import { ErreurMetier } from "../planning/enseignements.js";
  * l'école (D-01). Sans configuration, le stockage répond 503 sans rien tenter (échec fermé).
  */
 
-/** Domaines rangés dans le stockage ; BIB-03 et COU-02 en ajouteront. */
-export const DOMAINES = ["bibliotheque"];
+/** Domaines rangés dans le stockage ; BIB-03 et COU-02 en ajouteront. « stages » : photos d'avis (STA-03). */
+export const DOMAINES = ["bibliotheque", "stages"];
 export const DUREE_LIEN_SECONDES = 300;
 const FORME_ECOLE = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const FORME_RESTE = new RegExp(`^(${DOMAINES.join("|")})/(${FORME_UID.source.slice(1, -1)})$`);

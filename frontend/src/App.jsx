@@ -37,6 +37,9 @@ const Connexion = lazy(() => import('./pages/Connexion'));
 // Mot de passe oublié, réinitialisation, changement : routes/motDePasse.jsx
 const Accueil = lazy(() => import('./pages/Accueil'));
 const Annonces = lazy(() => import('./pages/Annonces'));
+// Espace Carrière (STA-03), écrit avant les offres de STA-01 : deux écrans autonomes
+const AvisStage = lazy(() => import('./pages/avis-stage/AvisStage'));
+const IdeesProjet = lazy(() => import('./pages/avis-stage/IdeesProjet'));
 const Appel = lazy(() => import('./pages/Appel'));
 const Presence = lazy(() => import('./pages/Presence'));
 
@@ -283,6 +286,16 @@ export default function App() {
           <Route path="/annonces/:id" element={
             <PrivateRoute>
               <AppPage><Annonces /></AppPage>
+            </PrivateRoute>
+          } />
+          <Route path="/avis-stage" element={
+            <PrivateRoute>
+              <AppPage><AvisStage /></AppPage>
+            </PrivateRoute>
+          } />
+          <Route path="/idees-projet" element={
+            <PrivateRoute>
+              <AppPage><IdeesProjet /></AppPage>
             </PrivateRoute>
           } />
           <Route path="/parametres" element={
