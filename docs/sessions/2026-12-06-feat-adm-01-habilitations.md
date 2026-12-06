@@ -31,12 +31,12 @@
 | N° | Question | Réponse | État |
 |---|---|---|---|
 | 1 à 16, 6a à 6d | voir le § 3 du plan | réponses du chef du 6 déc. | répondues |
-| V1 à V7 | points proposés sans question à part (double authentification des anciens responsables, revendication `role` des jetons, lecture du référentiel, écarts à la matrice, bibliothèque, surveillants, avis aux administrateurs) | au visa | en attente |
+| V1 à V8 | points proposés sans question à part (double authentification des anciens responsables, revendication `role` des jetons, lecture du référentiel, écarts à la matrice, bibliothèque, surveillants, avis aux administrateurs) | au visa | en attente |
 | — | numéro de migration du lot a | à demander au coordinateur **après** le visa | en attente |
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : ADM-01 → **plan écrit, à relire par le coordinateur, puis au visa du chef** ; taille L, découpée en lots a à f.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : ADM-01 → **plan relu par le coordinateur (au chef), corrigé, au visa du chef** ; taille L, découpée en lots a à f.
 - Chantier ADM : ADM-01 en conception ; ADM-11 code écrit, à relire.
 
 ## Demandes du chef pendant la session, pour le coordinateur
@@ -60,15 +60,20 @@ Un seul propriétaire par fichier. `services/habilitations/matrice.js` est écri
 | c3 | changements, salles, présences, annonces, espace de cours, avis, surveillants | Codex ou agent de Cursor | a | routeurs `demandes-report`, `imprevus`, `disponibilites`, `salles`, `campus`, `reservations`, `presences`, `annonces`, `notifications`, `espace de cours`, `sondages`, `devoirs`, et `services/{presences,annonces,cours}/*`, `notificationHelper.js` |
 | d | site : navigation par application, catalogue par rôle, garde par droit | agent de Cursor | b | `components/layouts/navigation/`, `catalogue.js`, `PrivateRoute.jsx`, `utils/droits.js` |
 | e | revendication `roles`, seed, démo, `premier-admin`, parcours | Codex | c3 | `seed.js`, `demo/`, `premierAdmin.js`, `frontend/tests/parcours/` (aide de connexion) |
-| EDT (validation) | valider puis publier (réponse 6b) | à décider | c2 | à son plan |
+| EDT-10 | valider puis publier (réponse 6b) | à décider | c2 | à son plan |
+| UIX-14 | écrans de chaque rôle | à décider | visa (conception), d (code) | à son plan |
 | f | contraction | plus tard | une mise en production stable | migration à part |
 
-Lots c1, c2 et c3 en parallèle après a ; d après b ; rendez-vous d'intégration à la fin de c3 (le test `routes.declarees` devient bloquant).
+Lots c1, c2 et c3 en parallèle après a ; d après b ; rendez-vous d'intégration à la fin de c3 (le test `routes.declarees` devient bloquant). **c2 attend la fusion de #391 (EDT-02) et de #392 (COU-04), et s'ordonne avec le code d'EDT-03 ; c3 attend #380, #390, #392 et #394** (tableau du § 9 du plan).
+
+## Relecture du coordinateur (6 déc., #395)
+
+Verdict « au chef ». Corrections reportées dans le plan (commit suivant) : V1 précisé (sort de l'ancien responsable sans double authentification, notifications créées par la migration, avis du chef à l'école pilote) ; V2 remplacé par la proposition du coordinateur (`admin` seulement pour `admin_systeme` ou les six rôles repris, sinon `enseignant` ou `personnel` ; descente refusée après une attribution hors migration) ; V8 ajouté (`premier-admin`) ; dépendances des lots c2 et c3 avec #380, #390, #391, #392, #394 et EDT-03 ; numéros EDT-10 et UIX-14. Lien avec `decisions.md` écrit au § 3 : le coordinateur écrit la ligne qui remplace « un seul rôle par compte » et « admin → administrateur système seul ».
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture du plan par le coordinateur ; corrections s'il en demande.
-2. Visa du chef (points V1 à V7 compris).
+1. Le coordinateur écrit la ligne de `decisions.md` qui remplace la première ligne « Rôles de Planner ».
+2. Visa du chef (points V1 à V8 compris).
 3. Numéro de migration demandé au coordinateur ; il écrit les fiches de mission des lots.
 4. Lot a, sur cette branche.
 
@@ -91,7 +96,7 @@ et cette fiche (docs/sessions/2026-12-06-feat-adm-01-habilitations.md).
 Fait : plan et annexe commités (9bcb7727), seize questions et quatre précisions répondues par le chef.
 Reste : relecture du coordinateur, visa du chef (V1 à V7), numéro de migration, puis le lot a
 (socle serveur, migration étendre puis contracter, aucun changement de comportement).
-Questions en attente : V1 à V7 du § 3 du plan.
+Questions en attente : V1 à V8 du § 3 du plan.
 Règles : pas de code avant le visa ; 403 hors rôle, 404 hors portée ; le serveur ne croit pas
 le client ; fichiers sous 300 lignes (200 pour un contrôleur) ; fiche de session à jour ;
 suivi.md jamais ; jamais de git push ; aucune ligne de co-auteur dans les commits.

@@ -7,7 +7,7 @@
 | Mission | `docs/plan/missions/adm-01.md` (branche `doc/etude-planificateurs`), élargie le 6 déc. ; document de référence `adm-01-reference-roles.md` |
 | Rédigé par | Claude Code (Opus 5.5), le 2026-12-06 |
 | Annexe | [adm-01-routes.md](adm-01-routes.md) : les 399 routes, ce qu'elles vérifient aujourd'hui, ce qu'elles admettront |
-| **Validé** | en attente : relecture du coordinateur, puis **visa du chef** (sécurité, migration, schéma partagé) |
+| **Validé** | en attente du **visa du chef** (sécurité, migration, schéma partagé) ; relu par le coordinateur le 6 déc. (verdict « au chef », #395), corrections reportées |
 
 ## 1. Objet et critère de « terminé »
 
@@ -77,6 +77,8 @@ Environ cent vingt lignes de contrôleurs et de services comparent `user.role` �
 
 Posées au chef le 6 décembre par l'outil de questions, en quatre séries et une série de précisions. Toutes les réponses sont celles proposées, sauf la 6, à laquelle le chef a répondu par le tableau des acteurs ci-dessous.
 
+**Lien avec `decisions.md`** : la ligne « Rôles de Planner » (`09005cd6`) disait « un seul rôle par compte » et « admin → administrateur système seul ». La ligne « Rôles de Planner, suite » (`1471582f`) l'a remplacée sur le premier point (cumul permis) et demandait de reposer le second. Les réponses 1 et 3 de cette session (6 déc., après midi, série 1) tranchent : cumul, sauf l'étudiant ; les comptes `admin` reçoivent les six rôles du personnel. Le coordinateur écrit la ligne qui remplace la première ; ce plan la citera.
+
 | N° | Question | Réponse du chef | Bloque |
 |---|---|---|---|
 | 1 | Rôles des comptes `admin` existants le jour de la migration | **les six rôles du personnel** (administrateur système, direction, secrétariat et scolarité, responsable pédagogique, responsable des salles, comptabilité) ; l'administrateur système retire ensuite les rôles en trop | lot a |
@@ -86,7 +88,7 @@ Posées au chef le 6 décembre par l'outil de questions, en quatre séries et un
 | 5 | Ce que lit la direction | **tout** (étudiants, enseignants, emploi du temps, salles, notes, finance, statistiques), sans écriture ; configuration technique et journal restent à l'administrateur système | lot c |
 | 6 | Validations de la direction | tableau des acteurs (ci-dessous) : **la direction valide les emplois du temps et fixe les contraintes générales** | — |
 | 6a | Ranger les six acteurs du tableau | **dans les rôles 3 et 4** : responsable de la scolarité et secrétariat pédagogique → secrétariat et scolarité ; coordinateur pédagogique et responsable des emplois du temps → responsable pédagogique | lot a |
-| 6b | Valider puis publier | le responsable demande la validation, la direction valide ou renvoie avec un motif, le responsable publie ensuite, jamais avant ; **l'étape est une fonction EDT à part** (numéro par le coordinateur) ; ADM-01 crée le droit « valider » | hors ADM-01 |
+| 6b | Valider puis publier | le responsable demande la validation, la direction valide ou renvoie avec un motif, le responsable publie ensuite, jamais avant ; **l'étape est une fonction EDT à part, EDT-10** (numéro donné par le coordinateur) ; ADM-01 crée le droit « valider » | hors ADM-01 |
 | 6c | Qui modifie la page Configuration | **la direction** applique les réglages et les contraintes de l'école ; le responsable pédagogique les lit et vérifie à blanc | lot c |
 | 6d | Ce qu'écrit le secrétariat | **données et changements** : étudiants et leurs groupes, saisie des cours et des groupes, traitement des reports et des imprévus ; construction, génération et publication restent au responsable pédagogique | lot c |
 | 7 | Portée « niveau » dans le supérieur | **école, filière, filière et niveau** (le champ `niveau` des groupes et des cours), **cycle** (le cycle des filières) ; niveau et cycle du scolaire avec le lot 1 de VSC-01 | lot a |
@@ -113,17 +115,18 @@ Posées au chef le 6 décembre par l'outil de questions, en quatre séries et un
 
 **Conseil collé par le chef pendant la session** (réponse d'un autre assistant sur le processus de planification) : il confirme le cumul des rôles, l'étape de validation et le journal de qui modifie et valide. Il donne au gestionnaire des salles les indisponibilités des salles : c'est repris dans le rôle 6. Il fait publier l'emploi du temps par la direction : **écart non repris**, la réponse 6b du chef fait foi (la direction valide, le responsable publie).
 
-**Points soumis au visa**, proposés par ce plan sans question à part (le chef les tranche en visant) :
+**Points soumis au visa**, proposés par ce plan sans question à part (le chef les tranche en visant ; V2 suit la proposition du coordinateur après sa relecture du 6 déc., #395) :
 
 | N° | Point | Proposition |
 |---|---|---|
-| V1 | Double authentification des anciens responsables de filière | la réponse 8 la rend obligatoire pour eux (rôle 4). À leur première connexion après le lot a, ils sont conduits à la page « Sécurité », comme un admin aujourd'hui. Le lot a ne passe en production qu'après un avis à ces comptes (liste fournie par la migration) |
-| V2 | Revendication `role` des jetons (StudyLib, ClassQuiz) | une **valeur de compatibilité** calculée (§ 4.7), qui rend la même valeur qu'aujourd'hui pour tout compte repris ; une revendication `roles` (liste) s'ajoute |
+| V1 | Double authentification des anciens responsables de filière | la réponse 8 la rend obligatoire pour eux (rôle 4). **Sort** : tant qu'il ne l'a pas configurée, un ancien responsable ne passe que les routes de session et de configuration de la double authentification (403 `MFA_SETUP_REQUIRED` partout ailleurs, y compris ses routes d'enseignant), exactement comme un admin aujourd'hui ; le site le conduit à « Sécurité » ; aucun délai de grâce, et la double authentification n'est jamais désactivable pour lui. **Avis** : la migration crée une notification pour chacun de ces comptes et une notification récapitulative pour chaque administrateur système de l'école ; avant le déploiement, le chef prévient l'école pilote (liste au journal de la migration, événement `roles_repris`). Le lot a ne passe en production qu'après cet avis |
+| V2 | Revendication `role` des jetons (StudyLib, ClassQuiz) et `Users.role` | une **valeur de compatibilité** (§ 4.7), proposée par le coordinateur après sa relecture : `admin` **seulement** pour un compte qui a `admin_systeme` ou les six rôles repris ; un comptable, un responsable des salles ou une direction seuls ne deviennent jamais `admin`, ni dans StudyLib et ClassQuiz, ni dans l'image précédente. La descente de la migration est refusée dès qu'un rôle a été attribué hors de la migration (§ 6) ; une revendication `roles` (liste) s'ajoute |
 | V3 | Lecture du référentiel commun | les noms des filières, groupes, cours, salles, créneaux et du calendrier restent lisibles par tout compte connecté, comme aujourd'hui (les écrans des étudiants et des enseignants en ont besoin). La portée filtre les **écrans de gestion** et toute écriture |
 | V4 | Écarts à la matrice de référence | listés au § 4.2 : chacun suit une réponse du chef ou le moindre privilège |
 | V5 | Bibliothèque (modération, BIB-06) | propriétaire : responsable pédagogique ; dépôt sans modération pour le personnel et l'enseignant, comme aujourd'hui pour `admin` et `enseignant` |
 | V6 | Surveillants d'examen | « personnel » = un compte qui a au moins un des six rôles du personnel, comme les comptes `admin` aujourd'hui |
 | V7 | Avis « aux administrateurs » | chaque sujet a ses destinataires (§ 4.7) au lieu de tous les `admin` |
+| V8 | Commande `premier-admin` (école neuve) | le premier compte reçoit les **six rôles du personnel**, comme un admin repris (réponse 1) : sans cela, un administrateur système seul ne pourrait rien faire d'autre, et il ne peut pas se donner un rôle à lui-même. Il répartit ensuite les rôles en créant d'autres comptes |
 
 ## 4. Solution
 
@@ -165,7 +168,7 @@ La matrice du document de référence est la base (décision du 6 déc.), avec s
 | Étudiants et leurs groupes | — | C | O | C limité (portée) | ses classes | — | — | soi |
 | Calendrier, créneaux, événements | — | C | C | O (portée école) | C | C | — | C |
 | Construire, générer, publier l'emploi du temps | — | C | C | O (génération et publication : portée école) | C, le sien | C | — | C, le sien |
-| Valider l'emploi du temps (fonction EDT à part) | — | **V** | — | — | — | — | — | — |
+| Valider l'emploi du temps (EDT-10) | — | **V** | — | — | — | — | — | — |
 | Changements : reports, imprévus | — | C | O | O (portée école) | ses demandes | — | — | — |
 | Salles, campus, équipements, indisponibilités, réservations | — | C | C | C | réserver (selon la salle) | **O, V** | — | — |
 | Examens et surveillances | — | C | C | O (portée école) | ses surveillances | C | — | ses examens |
@@ -237,7 +240,7 @@ Chaque application a **un seul rôle propriétaire**. D'autres rôles peuvent y 
 | Application | Propriétaire | Rubriques (menu d'aujourd'hui) | Aussi |
 |---|---|---|---|
 | Administration système | SYS | Utilisateurs (comptes, rôles, portées), Journal de sécurité, Identité de l'école | — |
-| Direction | DIR | Tableau de bord, Statistiques, Configuration (règles de génération, réglages), Validation des emplois du temps (fonction EDT à part) | SYS (usage), SAL et PED (leur part des statistiques), PED (Configuration en lecture) |
+| Direction | DIR | Tableau de bord, Statistiques, Configuration (règles de génération, réglages), Validation des emplois du temps (EDT-10) | SYS (usage), SAL et PED (leur part des statistiques), PED (Configuration en lecture) |
 | Scolarité | SCO | Étudiants, Signalements de présence, Demandes de report, Imprévus, Annonces (rédaction à l'école) | PED-é (reports, imprévus), DIR (lecture) |
 | Pédagogie | PED | Filières, Groupes, Cours, Enseignements, Enseignants, Préparation | SCO (groupes, cours), DIR (lecture) |
 | Planification | PED | Emplois du temps (grille, liste, mois), Génération, Conflits, Examens, Suivi, Calendrier, Créneaux, Emploi du temps mensuel | DIR, SCO, SAL (lecture) ; CPT (export des vacataires) |
@@ -300,14 +303,14 @@ Communs à tout compte, hors grille : Notifications, Paramètres, Sécurité (do
 |---|---|
 | Serveur, chaque requête | `attachUserFromToken` charge en une lecture le compte, ses rôles et ses portées (`include`) ; `req.user.roles`, `req.user.portees`. Rien n'est lu dans le jeton pour décider |
 | `/api/auth/me` | renvoie `roles`, `portees` et `droits` (la liste des droits nommés du compte, pour l'affichage) ; garde `role` (compatibilité) et `responsabilites` jusqu'au lot f |
-| Valeur de compatibilité `role` (V2) | `etudiant` si le compte est étudiant ; sinon `admin` s'il a un rôle du personnel à portée école (rôles 1, 2, 3, 6, 7, ou 4 à portée `ecole`) ; sinon `enseignant`. Chaque compte repris garde exactement sa valeur d'aujourd'hui (un ancien responsable de filière reste `enseignant`). Écrite dans `Users.role` à chaque changement de rôles, jusqu'au lot f |
-| Jeton d'accès | revendication `role` = la valeur de compatibilité (StudyLib et ClassQuiz inchangés) ; revendication `roles` ajoutée (liste), pour qu'ils puissent l'adopter plus tard |
-| ClassQuiz (OIDC) | `ROLES_AUTORISES` lit la valeur de compatibilité : même résultat qu'aujourd'hui |
+| Valeur de compatibilité `role` (V2) | `etudiant` si le compte est étudiant ; sinon `admin` s'il a `admin_systeme` ou les six rôles du personnel ; sinon `enseignant` s'il a le rôle enseignant ; sinon `personnel`, une valeur nouvelle qui n'ouvre rien dans l'ancien code, StudyLib ni ClassQuiz. Chaque compte repris garde sa valeur d'aujourd'hui (un admin repris a les six rôles ; un ancien responsable de filière reste `enseignant`). Écrite dans `Users.role` à chaque changement de rôles, jusqu'au lot f ; la migration ajoute `personnel` à l'énumération |
+| Jeton d'accès | revendication `role` = la valeur de compatibilité ; revendication `roles` ajoutée (liste), pour que StudyLib et ClassQuiz puissent l'adopter plus tard |
+| ClassQuiz (OIDC) | `ROLES_AUTORISES` lit la valeur de compatibilité (`enseignant`, `admin`) : même résultat qu'aujourd'hui pour les comptes repris ; un compte `personnel` n'y entre pas |
 | Application mobile | inchangée : l'étudiant ne se cumulant pas, `role === "etudiant"` reste exact. Le parent viendra avec ADM-05 et MOB-05 |
 | Avis « aux administrateurs » (V7) | `notifierAdministrateurs` reçoit un sujet : demandes de report et imprévus → SCO ; conflits, envoi de l'emploi du temps mensuel, services refusés → PED à portée école ; réservations → SAL ; désactivations → SYS |
 | Surveillants (V6) | `examens.js` : « personnel » = un compte qui a un des six rôles du personnel |
 | Seed et démo | une école de démonstration avec un compte par rôle, un compte cumulant (enseignant et responsable pédagogique à portée filière et niveau), et le compte `admin` d'aujourd'hui repris avec six rôles |
-| `premier-admin` | crée le premier compte avec les six rôles du personnel (une école neuve doit pouvoir tout faire avant de répartir) ; la règle « un seul premier admin » compte les administrateurs système |
+| `premier-admin` | (V8) crée le premier compte avec les six rôles du personnel (une école neuve doit pouvoir tout faire avant de répartir) ; la règle « un seul premier admin » compte les administrateurs système |
 | Parcours | une aide `connecterEn(role)` ; les parcours d'administration se connectent avec le compte qui a le rôle utile ; `entreRoles.spec` et `applications.spec` rejoués pour chaque rôle |
 | Plans en cours | COU-04 (modération par le « responsable de filière ») et COU-12 (portées des annonces) : rôle 4 à sa portée. EDT-01, EDT-02, EDT-03 (`requireAdmin`) : droits de l'annexe, à reprendre par la branche qui fusionne la dernière ; le coordinateur les prévient |
 
@@ -395,7 +398,8 @@ sequenceDiagram
    - vérifie avant de valider : tout compte actif a au moins un rôle ; si la base avait un admin actif, elle a au moins un administrateur système actif ; sinon la transaction s'annule ;
    - écrit au journal un événement `roles_repris` (nombre de comptes par rôle, liste des anciens responsables de filière qui devront configurer la double authentification, V1).
    `Users.role` et `ResponsablesFilieres` **restent** et restent écrits (compatibilité), donc l'image d'avant fonctionne encore.
-2. **Descente** : supprime les deux tables. Rien n'est perdu : `Users.role` et `ResponsablesFilieres` sont tenus à jour pendant toute la phase d'extension (un rôle 4 à portée `filiere` ajouté par l'API s'y écrit aussi).
+   La montée ajoute aussi la valeur `personnel` à l'énumération de `Users.role` (V2).
+2. **Descente** : permise **seulement tant qu'aucun rôle n'a été attribué hors de la migration** (aucune ligne de `RolesComptes` avec `attribue_par` renseigné, aucune portée changée, aucun `Users.role` à `personnel`). Elle supprime alors les deux tables et retire `personnel` ; `Users.role` et `ResponsablesFilieres` ont été tenus à jour (un rôle 4 à portée `filiere` ajouté par l'API s'y écrit aussi). Sinon elle s'arrête avec un message qui dit pourquoi : l'ancien code donnerait à ces comptes des droits qu'ils n'ont pas (une direction seule, devenue `admin`, verrait les comptes et la configuration). Le retour se fait alors par un correctif en avant (§ 10).
 3. **Lot f, migration à part, plus tard** (contraction, après au moins une mise en production stable) : supprime `ResponsablesFilieres` ; `Users.role` devient une colonne calculée de compatibilité, ou disparaît si StudyLib et ClassQuiz lisent `roles`. Ce numéro se demande à son tour.
 
 **Base neuve** : aucune donnée d'école ; `premier-admin` crée le premier compte avec les six rôles du personnel. **Base existante** : aucune session n'est coupée, parce que la session et le jeton ne changent pas ; seuls les droits, relus à chaque requête, passent par les nouvelles tables.
@@ -440,7 +444,7 @@ Aucun pays supposé : les rôles et les portées sont les mêmes partout ; les l
 
 - `matrice.test.js` : chaque droit nommé a au moins un rôle ; chaque rôle de la matrice existe ; l'administrateur système n'a aucun droit sur `etudiants.*`, `notes.*`, `finance.*` ; la direction n'a aucun droit d'écriture hors `moteur.appliquer` et `planning.valider`.
 - `portee.test.js` : école, filière, filière et niveau, cycle, plusieurs portées ; un objet à deux filières dont une hors portée est refusé ; un rôle 4 sans portée n'ouvre rien.
-- `roles.test.js` : cumul, étudiant seul, parent refusé, valeur de compatibilité pour chaque compte repris (admin → `admin`, responsable de filière → `enseignant`).
+- `roles.test.js` : cumul, étudiant seul, parent refusé, valeur de compatibilité (admin repris → `admin`, administrateur système seul → `admin`, responsable de filière → `enseignant`, comptabilité, responsable des salles ou direction seuls → `personnel`, jamais `admin`).
 
 ### 8.2. Une route, un test
 
@@ -452,7 +456,9 @@ Aucun pays supposé : les rôles et les portées sont les mêmes partout ; les l
 
 - montée sur une base avec un admin, un admin sans double authentification, deux responsables de filière (dont un de deux filières), un enseignant, un étudiant, un compte inactif : rôles et portées attendus, aucun compte actif sans rôle, au moins un administrateur système ;
 - une base sans admin actif : la montée réussit (aucun administrateur système exigé) et le dit au journal ;
-- descente puis remontée : même résultat ; `Users.role` et `ResponsablesFilieres` inchangés ;
+- descente puis remontée, sans attribution entre les deux : même résultat ; `Users.role` et `ResponsablesFilieres` inchangés ;
+- descente après une attribution hors migration (un rôle donné par l'API) : refusée, avec son message, et rien n'est supprimé ;
+- notifications V1 créées pour chaque ancien responsable sans double authentification et pour chaque administrateur système ;
 - une session ouverte avant la montée reste valide après.
 
 ### 8.4. Attribution et parcours
@@ -470,7 +476,20 @@ Chaque lot est une PR. La reprise des comptes précède tout changement de route
 4. **Lot c, routes du serveur**, par familles, chacune avec ses cas de l'annexe : c1 comptes, identité, configuration, statistiques (M) ; c2 référentiel, préparation, enseignants, étudiants, planification, portée en 404 (L) ; c3 changements, salles, présences, annonces, espace de cours, avis par sujet, surveillants (M). Le test `routes.declarees` devient bloquant à la fin de c3.
 5. **Lot d, site** (M) : navigation découpée par application, catalogue par rôle propriétaire, garde par droit, mesure du premier chargement.
 6. **Lot e, autres systèmes** (S) : revendication `roles`, seed, démo, `premier-admin`, parcours par rôle, fichier du module, § 5 de `parcours-et-applications.md` (par le coordinateur).
-7. **Fonction EDT de validation** (à numéroter par le coordinateur) : après le lot c2, qui fournit le droit `planning.valider`.
+7. **EDT-10, validation par la direction** (numéro donné par le coordinateur le 6 déc.) : après le lot c2, qui fournit le droit `planning.valider`.
+8. **UIX-14, écrans de chaque rôle** (numéro donné par le coordinateur le 6 déc.) : sa conception part du § 4.5 après le visa ; son code vient après le lot d.
+
+**Dépendances avec les travaux en cours** (relecture du coordinateur, 6 déc.) : les lots a, b, c1 ne touchent aucun fichier des PR ouvertes. Les lots c2 et c3, eux, en touchent :
+
+| Lot | PR ou branche | Fichiers en commun | Règle |
+|---|---|---|---|
+| c2 | #391 EDT-02 (horaires saisonniers) | `routes/evenementRoutes.js`, `controllers/evenementController.js`, `services/planning/{seances,assistant,reportPlusTard}.js` | c2 commence après la fusion de #391 |
+| c2 | EDT-03 (`feat/edt-03-explication-conflits`, plan seul aujourd'hui) | `routes/conflitRoutes.js` et `services/planning/*` quand son code arrivera | celui qui fusionne le second reprend les droits de l'annexe ; le coordinateur fixe l'ordre |
+| c2 | #392 COU-04 | `controllers/calendrierController.js` | c2 commence après la fusion de #392 |
+| c3 | #390 COU-05, #394 COU-05 N3, #392 COU-04 | `routes/espaceCoursRoutes.js`, `services/cours/{droits,sections,supports,lecturesSupports}.js` (et `routes/questionsClasseRoutes.js`, `services/cours/questions/*`, nouveaux avec #392, à ajouter à l'annexe) | c3 commence après la fusion des trois |
+| c3 | #380 COU-12 | `services/annonces/annonces.js` | c3 commence après la fusion de #380 |
+
+Une route ajoutée par ces PR entre dans l'annexe au début du lot qui la touche, et le test `routes.declarees` la rattrape sinon.
 8. **Lot f, contraction** (S), plus tard, migration à part : `ResponsablesFilieres` supprimée, `Users.role` calculée ou retirée, adaptateurs retirés.
 
 Taille : L au départ ; ce découpage donne environ deux L, quatre M et deux S.
@@ -481,16 +500,17 @@ Taille : L au départ ; ce découpage donne environ deux L, quatre M et deux S.
 |---|---|
 | Une route oubliée garde l'ancien contrôle | le test `routes.declarees` ; l'annexe comme liste de contrôle à la relecture de chaque lot c |
 | Un ancien responsable de filière bloqué par la double authentification (V1) | liste dans le journal de la migration ; avis avant la mise en production ; la page « Sécurité » le guide |
-| StudyLib donne « Admin » à un compte qui n'avait que la comptabilité | la valeur de compatibilité ne change rien pour les comptes repris ; un compte créé après avec un rôle du personnel à portée école reçoit `admin` côté StudyLib, comme un admin aujourd'hui ; à corriger quand StudyLib lira `roles` |
+| Un compte du personnel devient « admin » dans StudyLib, ClassQuiz ou l'image précédente | la valeur de compatibilité ne vaut `admin` que pour `admin_systeme` ou les six rôles repris (V2) ; un comptable, un responsable des salles ou une direction seuls valent `personnel`, qui n'ouvre rien ; la descente est refusée dès la première attribution hors migration |
 | Conflits avec les branches en cours qui ajoutent des `requireAdmin` (COU-04, COU-05, EDT-01, EDT-02, EDT-03) | les adaptateurs du lot a gardent `requireAdmin` valide ; la branche qui fusionne après le lot c reprend le droit de l'annexe ; le coordinateur ordonne les fusions |
 | Lecture en plus à chaque requête | les rôles et portées viennent dans la même requête que la session (`include`) ; mesurée dans la PR du lot a |
-| Retour arrière | lots a à e : image précédente et descente de la migration ; `Users.role` et `ResponsablesFilieres` sont restés écrits, donc l'ancien code retrouve ses droits. Lot f : correctif en avant seulement |
+| Retour arrière | avant toute attribution hors migration : image précédente et descente ; `Users.role` et `ResponsablesFilieres` sont restés écrits, donc l'ancien code retrouve ses droits. Après une attribution : image précédente **sans** descente (les nouvelles tables restent, l'ancien code ne les lit pas ; les comptes `personnel` n'ont aucun accès), ou correctif en avant. Lot f : correctif en avant seulement |
 
 ## 11. Hors périmètre
 
 - le compte parent et ses droits par enfant (ADM-05, VSC-02, MOB-05) ;
 - les portées du scolaire sur les référentiels de niveau et de cycle (lot 1 de VSC-01) ;
-- l'étape de validation de l'emploi du temps (fonction EDT à part, réponse 6b) ;
+- l'étape de validation de l'emploi du temps (EDT-10, réponse 6b) ;
+- la conception des écrans de chaque rôle (UIX-14) ;
 - les droits détaillés des notes, des jurys, des documents signés et de la finance (VSC-08, DOC, FIN appliqueront la matrice du § 4.2) ;
 - une portée pour un autre rôle que le responsable pédagogique ;
 - l'équipe Planner et la console des écoles (PLA-05, PLA-08) ;
