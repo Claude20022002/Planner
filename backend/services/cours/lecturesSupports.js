@@ -9,6 +9,8 @@ import { etudiantsDuReleve, peutVoirLecteurs } from "./droits.js";
 
 const CONSERVATION_MS = 90 * 24 * 60 * 60 * 1000;
 const limite = (instant) => new Date(instant.getTime() - CONSERVATION_MS);
+// Les remplacements SQL de Sequelize tronquent les objets Date à la seconde.
+const dateSqlUtc = (instant) => instant.toISOString().slice(0, -1).replace("T", " ");
 const introuvable = () => new ErreurMetier("Support introuvable", 404);
 
 /** L'indication de suivi à présenter avant une ouverture, ou le droit d'ouvrir le relevé. */
@@ -23,12 +25,13 @@ export const permissionsLectures = async (user, idCours, idGroupe) => {
 export const enregistrerOuverture = async (user, support, maintenant = new Date()) => {
     if (user.role !== "etudiant" || !(await lecturesSupportsActives())) return;
     if (!(await etudiantsDuReleve(support.section.id_groupe, user.id_user)).length) return;
+    const ouvertLe = dateSqlUtc(maintenant);
     // La clé primaire composite arbitre la concurrence. Une trace expirée peut être renouvelée.
     await requete(
         `INSERT INTO LecturesSupportsCours (id_support, id_user_etudiant, ouvert_le)
          SELECT ?, ?, ? FROM ConfigurationEtablissement WHERE id = 1 AND lectures_supports_actives = TRUE
          ON DUPLICATE KEY UPDATE ouvert_le = IF(LecturesSupportsCours.ouvert_le <= ?, ?, LecturesSupportsCours.ouvert_le)`,
-        { replacements: [support.id_support, user.id_user, maintenant, limite(maintenant), maintenant], logging: false }
+        { replacements: [support.id_support, user.id_user, ouvertLe, dateSqlUtc(limite(maintenant)), ouvertLe], logging: false }
     );
 };
 

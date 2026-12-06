@@ -168,9 +168,13 @@ test("l'adresse historique reste disponible sans écriture et le réglage est re
     await expect(dansEtablissement(b, () => ouvrirSupport(etudiant, 40, { suivre: true }))).resolves.toBe(supportDe().url);
     expect(b.sequelize.query).not.toHaveBeenCalled();
     expect(a.sequelize.query).not.toHaveBeenCalled();
+});
+
+test("l'écriture transmet à MySQL l'instant et la limite en UTC à la milliseconde", async () => {
     await dansA(() => enregistrerOuverture(etudiant, supportDe(), maintenant));
     expect(a.sequelize.query).toHaveBeenCalledWith(expect.stringContaining("ON DUPLICATE KEY UPDATE"), {
-        replacements: [40, 2, maintenant, echeance, maintenant], logging: false,
+        replacements: [40, 2, "2027-03-05 13:14:15.123", "2026-12-05 13:14:15.123", "2027-03-05 13:14:15.123"],
+        logging: false,
     });
 });
 

@@ -93,7 +93,6 @@ beforeEach(async () => {
     await section.update({ visible: true, visible_du: null, visible_jusqu_au: null });
     await support.update({ visible: true, visible_du: null, visible_jusqu_au: null });
 });
-
 afterEach(() => {
     definirClientStudyLib();
     jest.restoreAllMocks();
@@ -245,13 +244,25 @@ test("déposé ou épinglé, un document compte seulement lorsque la signature e
     }
 });
 
-test("une trace expirée sort du relevé avant la purge et reprend au prochain accès", async () => {
+test("deux ouvertures distinctes dans la période gardent la première date", async () => {
+    const premiereDate = new Date("2027-03-05T13:14:15.000Z");
+    const avecSection = { id_support: support.id_support, section };
+    await enregistrerOuverture(etudiant, avecSection, premiereDate);
+    await enregistrerOuverture(etudiant, avecSection, new Date(premiereDate.getTime() + jour));
+    expect((await LectureSupportCours.findOne({ raw: true })).ouvert_le).toEqual(premiereDate);
+});
+
+test("une trace expirée sort du relevé avant la purge", async () => {
+    await LectureSupportCours.create({ id_support: support.id_support, id_user_etudiant: etudiant.id_user, ouvert_le: echeance });
+    const releve = await lecteursDuSupport(principal, support.id_support, maintenant);
+    expect(releve).toContainEqual(expect.objectContaining({ id_user: etudiant.id_user, ouvert_le: null }));
+});
+
+test("une trace à échéance exacte est renouvelée dès la prochaine ouverture", async () => {
     const ancienAcces = { id_support: support.id_support, id_user_etudiant: etudiant.id_user, ouvert_le: echeance };
     await LectureSupportCours.create(ancienAcces);
-    expect((await lecteursDuSupport(principal, support.id_support, maintenant)).find((e) => e.id_user === etudiant.id_user).ouvert_le).toBeNull();
-    const avecSection = { id_support: support.id_support, section };
-    await enregistrerOuverture(etudiant, avecSection, maintenant);
-    await enregistrerOuverture(etudiant, avecSection, new Date(maintenant.getTime() + jour));
+    await enregistrerOuverture(etudiant, { id_support: support.id_support, section }, maintenant);
+    expect(await LectureSupportCours.findOne({ raw: true })).toEqual({ ...ancienAcces, ouvert_le: maintenant });
     await LectureSupportCours.create({ ...ancienAcces, id_support: supportTd.id_support });
     expect(await purgerLecturesSupports(maintenant)).toBe(1);
     expect(await purgerLecturesSupports(maintenant)).toBe(0);
