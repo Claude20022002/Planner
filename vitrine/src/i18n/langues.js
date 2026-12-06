@@ -17,6 +17,7 @@ export const PAGES = {
   accueil: '',
   fonctionnalites: 'fonctionnalites',
   faq: 'faq',
+  contact: 'contact',
   solutions: 'solutions',
   bibliothequeJeux: 'bibliotheque-des-jeux',
   securite: 'securite',
@@ -38,8 +39,8 @@ export const PREFIXE_MODULE = 'module.';
 /** Clé de page d'un module, à passer à `chemin` et au gabarit */
 export const pageModule = (cle) => `${PREFIXE_MODULE}${cle}`;
 
-/** Page et ancre du contact et du bouton « Demander une démonstration » : la page Contact (VIT-16) les changera ici seulement */
-export const CONTACT = { page: 'accueil', ancre: 'contact' };
+/** Page et ancre du contact et du bouton « Demander une démonstration » : la page Contact (VIT-16) */
+export const CONTACT = { page: 'contact', ancre: '' };
 
 /** Pages par rôle, dans l'ordre du menu « Établissements » */
 export const ROLES = ['direction', 'scolarite', 'enseignants', 'etudiants'];
@@ -65,5 +66,5 @@ export const chemin = (langue, page = 'accueil', ancre = '') => {
   return `/${langue}/${segment ? `${segment}/` : ''}${ancre ? `#${ancre}` : ''}`;
 };
 
-/** Chemin du contact et du bouton de démonstration : cheminContact('fr') → /fr/#contact */
+/** Chemin du contact et du bouton de démonstration : cheminContact('fr') → /fr/contact/ */
 export const cheminContact = (langue) => chemin(langue, CONTACT.page, CONTACT.ancre);

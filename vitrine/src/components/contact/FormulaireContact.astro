@@ -1,0 +1,129 @@
+---
+// Formulaire de contact (VIT-02, lot 1) : nom, e-mail, sujet, message, consentement. Le site ne poste rien (CSP
+// « form-action 'none' ») : le script arrête l'envoi et ouvre la messagerie du visiteur avec un e-mail déjà rempli
+// (courriel.js). Le sujet « faille » ne prépare aucun e-mail : il montre le signalement privé de GitHub (SECURITY.md).
+import { ShieldAlert } from 'lucide-react';
+import { LONGUEUR_MAX } from './courriel.js';
+
+interface Props {
+  t: (cle: string) => any;
+  email: string;
+  confidentialite: string;
+  signalement: string;
+}
+
+const { t, email, confidentialite, signalement } = Astro.props;
+const motifs = t('formulaire.motifs') as { valeur: string; texte: string; objet: string }[];
+const [avantLien, apresLien] = t('formulaire.consentement').split('{confidentialite}');
+const reglages = {
+  email,
+  objets: Object.fromEntries(motifs.filter((m) => m.objet).map((m) => [m.valeur, m.objet])),
+  corps: t('formulaire.corps'),
+  compteur: t('formulaire.compteur'),
+};
+---
+<form class="formulaire" id="formulaire-contact" data-reglages={JSON.stringify(reglages)}>
+  <div class="champ">
+    <label for="contact-nom">{t('formulaire.nom')}</label>
+    <input id="contact-nom" name="nom" type="text" autocomplete="name" required maxlength="120" />
+  </div>
+  <div class="champ">
+    <label for="contact-email">{t('formulaire.email')}</label>
+    <input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="200" />
+  </div>
+  <div class="champ">
+    <label for="contact-motif">{t('formulaire.motif')}</label>
+    <select id="contact-motif" name="motif" required>
+      <option value="">{t('formulaire.motifChoisir')}</option>
+      {motifs.map((m) => <option value={m.valeur}>{m.texte}</option>)}
+    </select>
+  </div>
+  <div class="faille" id="contact-faille" role="status" hidden>
+    <ShieldAlert aria-hidden="true" size={26} strokeWidth={1.5} />
+    <div>
+      <p class="faille-titre">{t('formulaire.faille.titre')}</p>
+      <p>{t('formulaire.faille.texte')}</p>
+      <a href={signalement}>{t('formulaire.faille.lien')}</a>
+    </div>
+  </div>
+  <div class="champ" id="contact-bloc-message">
+    <label for="contact-message">{t('formulaire.message')}</label>
+    <textarea id="contact-message" name="message" rows="6" required maxlength={LONGUEUR_MAX} aria-describedby="contact-aide contact-compteur"></textarea>
+    <div class="aide">
+      <span id="contact-aide">{t('formulaire.messageAide')}</span>
+      <span id="contact-compteur">{t('formulaire.compteur').replace('{n}', '0')}</span>
+    </div>
+  </div>
+  <label class="case">
+    <input name="consentement" type="checkbox" required />
+    <span>{avantLien}<a href={confidentialite}>{t('formulaire.confidentialite')}</a>{apresLien}</span>
+  </label>
+  <button type="submit" id="contact-envoyer">{t('formulaire.envoyer')}</button>
+  <p class="note">{t('formulaire.note')}</p>
+</form>
+
+<script>
+  import { composerMailto, MOTIF_FAILLE } from './courriel.js';
+
+  const formulaire = document.getElementById('formulaire-contact') as HTMLFormElement | null;
+  if (formulaire) {
+    const reglages = JSON.parse(formulaire.dataset.reglages || '{}');
+    const motif = formulaire.elements.namedItem('motif') as HTMLSelectElement;
+    const message = formulaire.elements.namedItem('message') as HTMLTextAreaElement;
+    const faille = document.getElementById('contact-faille')!;
+    const blocMessage = document.getElementById('contact-bloc-message')!;
+    const envoyer = document.getElementById('contact-envoyer') as HTMLButtonElement;
+    const compteur = document.getElementById('contact-compteur')!;
+
+    motif.addEventListener('change', () => {
+      const estFaille = motif.value === MOTIF_FAILLE;
+      faille.hidden = !estFaille;
+      blocMessage.hidden = estFaille;
+      message.required = !estFaille;
+      envoyer.disabled = estFaille;
+    });
+    message.addEventListener('input', () => {
+      compteur.textContent = reglages.compteur.replace('{n}', String(message.value.length));
+    });
+    formulaire.addEventListener('submit', (evenement) => {
+      evenement.preventDefault();
+      if (!formulaire.reportValidity()) return;
+      const donnees = new FormData(formulaire);
+      const adresse = composerMailto(reglages, {
+        motif: motif.value, nom: donnees.get('nom'), email: donnees.get('email'), message: donnees.get('message'),
+      });
+      if (adresse) window.location.href = adresse;
+    });
+  }
+</script>
+
+<style>
+  .formulaire { display: grid; gap: var(--espace-3); padding: var(--espace-4); border-radius: var(--rayon-grand); background: var(--blanc); box-shadow: var(--ombre-carte); text-align: start; }
+  .champ { display: grid; gap: 0.4rem; }
+  .champ[hidden], .faille[hidden] { display: none; }
+  label { font-weight: 600; color: var(--encre); }
+  input[type='text'], input[type='email'], select, textarea {
+    inline-size: 100%; box-sizing: border-box; padding: 0.75rem 0.9rem; border: 1px solid var(--gris-trait); border-radius: var(--rayon-petit);
+    background: var(--blanc); color: var(--encre); font: inherit; transition: border-color var(--duree) var(--courbe), box-shadow var(--duree) var(--courbe);
+  }
+  textarea { resize: vertical; min-block-size: 9rem; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-color: var(--bleu); box-shadow: 0 0 0 3px rgb(42 103 159 / 25%); }
+  /* Bord d'un champ invalide : rouge sans jeton dans la charte, environ 6:1 sur blanc (bordure, pas du texte) */
+  input:user-invalid, select:user-invalid, textarea:user-invalid { border-color: #B3261E; }
+  .aide { display: flex; justify-content: space-between; gap: var(--espace-2); font-size: var(--texte-petit); color: var(--gris-texte); }
+  #contact-compteur { white-space: nowrap; }
+  .case { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 0.75rem; font-weight: 400; color: var(--gris-texte); font-size: 0.95rem; }
+  .case input { inline-size: 1.25rem; block-size: 1.25rem; margin: 0.15rem 0 0; accent-color: var(--bleu); }
+  a { color: var(--bleu); text-decoration: underline; text-underline-offset: 0.15em; }
+  button {
+    justify-self: start; min-block-size: 2.75rem; padding: 0.625rem 1.5rem; border: 0; border-radius: var(--rayon-pilule);
+    background: var(--bleu); color: var(--blanc); font: inherit; font-weight: 600; cursor: pointer; transition: background-color var(--duree) var(--courbe);
+  }
+  button:hover { background: var(--bleu-profond); }
+  button:disabled { background: var(--gris-trait); color: var(--gris-texte); cursor: not-allowed; }
+  .note { font-size: var(--texte-petit); color: var(--gris-texte); }
+  .faille { display: grid; grid-template-columns: auto 1fr; gap: var(--espace-2); padding: var(--espace-3); border-radius: var(--rayon); background: var(--gris-fond); color: var(--bleu-nuit); }
+  .faille p { margin: 0 0 0.4rem; }
+  .faille-titre { font-weight: 650; }
+  @media (max-width: 40rem) { .formulaire { padding: var(--espace-3); } button { justify-self: stretch; } }
+</style>
