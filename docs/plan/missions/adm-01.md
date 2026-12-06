@@ -6,7 +6,7 @@
 | Agent | session Claude neuve (VS Code) |
 | Modèle recommandé | le plus capable disponible (Claude Fable 5.2, sinon Opus 5.5) : droits d'accès, migration de `Users`, sécurité |
 | Module et chantier | [ADM](../modules/ADM-administration.md) · chantier ouvert le 21 nov. |
-| Fonction | ADM-01 : les huit rôles métier, cumulables (RBAC), une application par rôle ; et la portée d'un droit (filière, niveau, cycle, école) · taille **L**, à découper en lots dans le plan |
+| Fonction | ADM-01 : les douze rôles métier, cumulables (RBAC), une application par rôle ; et la portée d'un droit (filière, niveau, cycle, école) · taille **L**, à découper en lots dans le plan |
 | Dépend de | VSC-01 (niveaux et cycles : conception #215, plan validé le 18 nov.) pour la portée ; ADM-05 et VSC-02 pour le compte parent |
 | Branche | `feat/adm-01-habilitations`, depuis `origin/main` |
 | Dossier de travail | `..\travaux-planner\adm-01-habilitations` |
@@ -14,18 +14,26 @@
 
 ## Décisions du chef (6 déc.)
 
-Elles sont dans `docs/plan/decisions.md`. Planner a **huit rôles**, et **chaque application appartient à un rôle** :
+Elles sont dans `docs/plan/decisions.md`. Planner a **douze rôles**, et **chaque application appartient à un rôle**. Les huit premiers sont la liste du chef ; les quatre derniers ont été ajoutés le même jour, après la lecture des recommandations de ChatGPT et de Moodle :
 
 | N° | Rôle | Responsabilités |
 |---|---|---|
 | 1 | Administrateur système | configuration, utilisateurs, sécurité |
 | 2 | Direction | supervision globale, statistiques, validation |
 | 3 | Secrétariat et scolarité | inscriptions, dossiers étudiants, certificats |
-| 4 | Responsable pédagogique | programmes, classes, matières, planification |
+| 4 | Responsable pédagogique | programmes, classes, matières, volumes et affectations (la planification passe au rôle 9) |
 | 5 | Enseignant | cours, notes, absences, évaluations |
 | 6 | Responsable des salles | disponibilités, réservations, équipements |
 | 7 | Comptabilité | frais de scolarité, paiements, facturation |
 | 8 | Étudiant et parent | consultation des informations et des documents par le portail |
+| 9 | Responsable de planification | recueil des contraintes, génération et modification de l'emploi du temps |
+| 10 | Intervenant | « enseignant non éditeur » de Moodle (vacataire, co-enseignant, correcteur) : voit le cours, fait l'appel, saisit les notes, sans modifier le cours |
+| 11 | Observateur | « invité » de Moodle : lecture seule, limitée et datée (inspecteur, jury externe, audit d'accréditation) |
+| 12 | Vie scolaire | discipline, incidents, absences prévenues (CPE, surveillant général ; module VSC) |
+
+Le tuteur de stage (STA) et le formateur (FOR) viendront plus tard, avec leurs modules. L'équipe Planner (PLA), qui gère toutes les écoles, n'est pas un rôle d'école.
+
+**Circuit de validation à concevoir** : aujourd'hui, la publication d'un mois (`POST /api/agenda/edt-mensuel/publier`) se fait en une étape, sans validation préalable. Le plan propose au chef le niveau 3 « validation » des matrices : le responsable de planification propose, la direction valide, puis l'emploi du temps est publié.
 
 Les réponses du chef, dans l'ordre où il les a données :
 
@@ -50,7 +58,7 @@ Le document de référence, collé par le chef le 6 déc., est dans [adm-01-refe
 
 ## Ce qui existe (constat du coordinateur, 6 déc., sur `main` à #344)
 
-- `Users.role` est une énumération à trois valeurs : `admin`, `enseignant`, `etudiant` (`backend/models/Users.js`). Six des huit métiers sont donc fondus dans `admin`, qui voit tout, avec la double authentification obligatoire.
+- `Users.role` est une énumération à trois valeurs : `admin`, `enseignant`, `etudiant` (`backend/models/Users.js`). Six des huit métiers de la liste du chef sont donc fondus dans `admin`, qui voit tout, avec la double authentification obligatoire.
 - Un « responsable » est un enseignant inscrit dans `ResponsableFiliere`, avec des droits sur ses filières.
 - La grille des applications (`frontend/src/components/applications/catalogue.js`) range les rubriques du menu **par thème**, sans rôle :
   - « Personnes » mêle les comptes et le journal de sécurité avec les fiches des étudiants et des enseignants ;
@@ -63,7 +71,7 @@ Le document de référence, collé par le chef le 6 déc., est dans [adm-01-refe
 
 ## Critère de « terminé »
 
-1. Chaque compte a au moins un des huit rôles, et il peut en cumuler plusieurs. Ses droits sont la réunion de ceux de ses rôles.
+1. Chaque compte a au moins un des douze rôles, et il peut en cumuler plusieurs. Ses droits sont la réunion de ceux de ses rôles.
 2. Chaque route du serveur dit quel rôle elle admet. Un compte d'un autre rôle reçoit **403 ou 404**, comme le plan le fixe. Le serveur ne croit pas le client. Il faut un test par route touchée.
 3. La grille montre à chaque rôle **ses** applications, et chaque application a un seul rôle propriétaire.
 4. La portée : un responsable pédagogique de niveau ne voit ni ne modifie rien hors de son niveau.
@@ -133,7 +141,7 @@ Le prompt de chaque lot est remis à son agent au moment où le lot commence. Il
 ## Prompt à donner à l'agent
 
 ```text
-Tu travailles sur Planner. Ta mission : ADM-01, élargie le 6 déc. : les huit rôles métier du chef
+Tu travailles sur Planner. Ta mission : ADM-01, élargie le 6 déc. : les douze rôles métier décidés par le chef
 (cumulables, une application par rôle, administrateur système technique seul) et les habilitations à portée (filière, niveau, cycle).
 Chantier ADM. Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, docs/plan/regles-interface.md,
 puis sur origin/doc/etude-planificateurs ta fiche docs/plan/missions/adm-01.md (décisions du chef, constat, document de référence adm-01-reference-roles.md,
@@ -158,5 +166,5 @@ Quand le plan est commité, dis-le : le coordinateur le relit avant le visa du c
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-05 18 h | fiche écrite par le coordinateur ; session neuve à ouvrir par le chef | — |
-| 2026-12-06 | mission élargie aux huit rôles du chef (décisions du 6 déc.) ; aucune session n'avait commencé | — |
+| 2026-12-06 | mission élargie aux huit rôles du chef, puis à douze (planification, intervenant, observateur, vie scolaire) ; aucune session n'avait commencé | — |
 | 2026-12-06 après midi | plan relu (au chef, #395), corrigé (`dc9f236e`), **visé par le chef** (`832c8e72`) ; 0106 réservée ; lots répartis ; lot a remis à la session d'ADM-01 | validé |
