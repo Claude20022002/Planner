@@ -7,7 +7,7 @@ import Ecran, { Message } from '../../board/Ecran';
 import { chargerDocument, lienSupport, lienTelechargement } from '../../api/donnees';
 import { Couverture } from '../../bibliotheque/Etagere';
 import Lecteur from '../../documents/Lecteur';
-import { dejaTelecharge, formatDe, formatTaille, ouvrirAvec, SEUIL_CONFIRMATION_OCTETS, surDonneesMobiles, telecharger } from '../../documents/fichiers';
+import { dejaTelecharge, formatDe, formatTaille, octetsGardes, ouvrirAvec, SEUIL_CONFIRMATION_OCTETS, surDonneesMobiles, telecharger } from '../../documents/fichiers';
 import { CIBLE_TACTILE, creerStyles, espace, lineColor, useTheme } from '../../theme';
 
 const ID = /^[0-9a-f-]{36}$/i;
@@ -15,8 +15,8 @@ const ID = /^[0-9a-f-]{36}$/i;
 /**
  * Un document de la bibliothèque, comme un livre : sa fiche (format, taille, année), puis la
  * lecture dans l'application. La taille est visible avant tout téléchargement ; au-delà de 10 Mo
- * sur les données mobiles, l'étudiant confirme. Une fois téléchargé, le document reste sur le
- * téléphone et se relit sans connexion.
+ * sur les données mobiles, l'étudiant confirme. Une coupure garde le morceau déjà reçu ;
+ * « Annuler » l'efface. Une fois complet, le document se relit sans connexion.
  */
 export default function Document() {
   const { couleurs } = useTheme();
@@ -40,9 +40,10 @@ export default function Document() {
   const [lecture, setLecture] = useState(false);
   const [erreur, setErreur] = useState(!idValide);
   const annulation = useRef(null);
+  const coupure = useRef(null);
 
   useEffect(() => {
-    if (!idValide || idSupport) return () => annulation.current?.();
+    if (!idValide || idSupport) return () => coupure.current?.();
     let actif = true;
     chargerDocument(id).then(
       (d) => {
@@ -54,7 +55,7 @@ export default function Document() {
     );
     return () => {
       actif = false;
-      annulation.current?.();
+      coupure.current?.();
     };
   }, [id, idValide, idSupport]);
 
@@ -76,12 +77,17 @@ export default function Document() {
 
   const lancerTelechargement = async () => {
     setErreur(false);
-    setProgression(0);
+    const connus = Number(doc.file_size) || 0;
+    setProgression(connus > 0 ? Math.min(1, octetsGardes(doc) / connus) : 0);
     try {
-      const url = idSupport ? await lienSupport(idSupport) : await lienTelechargement(doc.id);
-      if (typeof url !== 'string' || !url.startsWith('https://')) throw new Error('lien');
-      const { promesse, annuler } = telecharger(doc, url, setProgression);
+      const obtenirUrl = async () => {
+        const url = idSupport ? await lienSupport(idSupport) : await lienTelechargement(doc.id);
+        if (typeof url !== 'string' || !url.startsWith('https://')) throw new Error('lien');
+        return url;
+      };
+      const { promesse, annuler, interrompre } = telecharger(doc, obtenirUrl, setProgression);
       annulation.current = annuler;
+      coupure.current = interrompre;
       const local = await promesse;
       setFichier(local);
       afficher(local);
@@ -89,6 +95,7 @@ export default function Document() {
       setErreur(true);
     } finally {
       annulation.current = null;
+      coupure.current = null;
       setProgression(null);
     }
   };
