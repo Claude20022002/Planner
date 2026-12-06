@@ -73,6 +73,8 @@ import ancienRoutes from "./routes/ancienRoutes.js";
 import conventionStageRoutes from "./routes/conventionStageRoutes.js";
 // Documents vérifiables (DOC-01, docs/conception/documents/doc-01-certificats.md)
 import documentRoutes, { documentsPubliques } from "./routes/documentRoutes.js";
+// Bibliothèque : l'API des documents (BIB-06, docs/api/bibliotheque.md)
+import bibliothequeRoutes from "./routes/bibliothequeRoutes.js";
 import { mesurerRequetes } from "./middleware/mesureMiddleware.js";
 import { MONTAGE as OIDC_MONTAGE } from "./services/oidc/provider.js";
 
@@ -243,6 +245,8 @@ app.use("/api/conventions-stage", conventionStageRoutes);
 app.use("/api/documents", documentRoutes);
 // Suivi de la convention : chemins à deux segments après l'identifiant, ils ne recouvrent pas /:id
 app.use("/api/conventions-stage", suiviStageRoutes);
+// Bibliothèque : l'API des documents (BIB-06, docs/api/bibliotheque.md)
+app.use("/api/bibliotheque", bibliothequeRoutes);
 
 app.get("/", (req, res) => {
     res.json({
