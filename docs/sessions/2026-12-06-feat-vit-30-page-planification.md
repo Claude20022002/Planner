@@ -44,17 +44,17 @@ Elles ont leurs propres fiches, sur leurs branches.
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
-| 1 à 12 | Les douze questions du § 3 du plan. Les plus importantes : le nom anglais (« Scheduling »), le chiffre de P1 (aucun), les captures des onglets chargées à l'ouverture (EP-19), les deux captures nouvelles hors du périmètre (`vitrine/scripts/captures/`) | | en attente du coordinateur (#396) |
+| 1 à 12 | Les douze questions du § 3 du plan. Les plus importantes : le nom anglais (« Scheduling »), le chiffre de P1 (aucun), les captures des onglets chargées à l'ouverture (EP-19), les deux captures nouvelles hors du périmètre (`vitrine/scripts/captures/`) | coordinateur, 6 déc. (#396) : selon les propositions, sauf la 5 (aucun chiffre, nulle part) ; la 6 demande le poids des deux captures et le contrôle de la CSP ; la 7 étend le périmètre à `vitrine/scripts/captures/` pour les deux écrans ; la 9 supprime les images du guide | réglées |
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : VIT-30 → en conception, plan en attente du « validé ».
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : VIT-30 → plan validé par le coordinateur le 6 déc. (réponses reportées au § 3 du plan), code pas commencé.
 - La branche dépend de #368, #370 et #374 (VIT-29), pas encore fusionnées. Elle passera sur `main` après la fusion de #374.
 - `vitrine/dist/` a été construit en local pour la mesure. Il n'est pas versionné.
 
 ## Reste à faire, dans l'ordre
 
-1. Lire la réponse du coordinateur dans #396. Reporter les réponses dans la colonne « Réponse » du § 3 et dans la ligne « Validé », puis commiter le plan seul.
+1. Fait : réponses du coordinateur reportées dans le plan (§ 3, ligne « Validé »), plan commité seul. Le coordinateur place COU-05 N3 mobile avant ou après VIT-30, au choix : COU-05 passe d'abord, dans une autre session.
 2. Étape 2 du plan : nom et adresse (segment `planification`, renvois, textes du nom, tests des liens).
 3. Étape 3 : l'ordre (gabarit, guide fusionné, « Report » retiré, P1, P4, P8).
 4. Étape 4 : les onglets P6, et les captures si la question 7 est acceptée.
@@ -79,11 +79,10 @@ Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la fiche de mission docs/plan/missions/vit-30.md (branche doc/etude-planificateurs),
 la conception docs/conception/vitrine/vit-30-page-planification.md
 et cette fiche (docs/sessions/2026-12-06-feat-vit-30-page-planification.md).
-Fait : plan court (ee6b4cda), poussé ; 12 questions posées dans l'issue #396.
-Reste : lire la réponse du coordinateur dans #396, la reporter dans le plan
-(colonne Réponse, ligne Validé), commiter le plan seul, puis les étapes 2 à 5 du § 9.
-Questions en attente : les 12 du § 3 du plan (coordinateur).
-Règles : pas de code avant le « validé » ; questions avant toute supposition ;
+Fait : plan court validé par le coordinateur le 6 déc. (#396), réponses reportées au § 3.
+Reste : les étapes 2 à 5 du § 9 du plan (nom et adresse, ordre, onglets et captures, livraison).
+Questions en attente : aucune.
+Règles : suivre le plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md et decisions.md non modifiés ;
 Whissy pousse ses propres branches, jamais main.
 ```
