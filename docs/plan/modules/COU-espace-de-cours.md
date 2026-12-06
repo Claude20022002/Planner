@@ -25,6 +25,7 @@ Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : suppo
 ## Ce qui existe
 
 - **Fichiers** : `espaceCoursRoutes`, `services/cours/*` ; écrans `EspaceClasse`, `MesCours` et `MesClasses` sur le site ; `cours/[classe]` et `document/[id]` dans l'application.
+- **Reprise d'un téléchargement sur le téléphone** (correctif N3 de COU-05, code écrit, pas encore vu sur un appareil) : le morceau déjà reçu est gardé à part de la copie lisible ; « Annuler » l'efface, une coupure le garde. N3 n'est pas coché tant qu'un vrai `206` n'a pas été vu sur téléphone, pour un support déposé et un support épinglé. Le site ne reprend pas le transfert du navigateur.
 - **Livré par l'espace de cours (E-0 à E-10)** :
   - migrations 0042 et 0043 ;
   - dates d'ouverture (EC-1, migration 0056) ;
