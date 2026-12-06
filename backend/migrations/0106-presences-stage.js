@@ -54,11 +54,20 @@ export const up = async ({ queryInterface }) => {
     // Un jalon de chaque type par convention : « le bilan » ne se valide pas deux fois
     await queryInterface.addIndex("JalonsStage", ["id_convention", "type"], { name: "jalon_stage_unique", unique: true });
 
-    // Le référent est posé à la signature par l'administration (décision du 6 décembre 2026)
+    // Le référent est posé à la signature par l'administration (décision du 6 décembre 2026).
+    // La clé étrangère porte un nom explicite : le retour arrière doit la retirer avant son index,
+    // sinon MySQL refuse (`Cannot drop index ... needed in a foreign key constraint`).
     await queryInterface.addColumn("ConventionsStage", "referent_id_user", {
         type: DataTypes.INTEGER,
         allowNull: true,
-        ...lien("Users", "id_user", "SET NULL"),
+    });
+    await queryInterface.addConstraint("ConventionsStage", {
+        fields: ["referent_id_user"],
+        type: "foreign key",
+        name: "convention_referent_fk",
+        references: { table: "Users", field: "id_user" },
+        onDelete: "SET NULL",
+        onUpdate: "CASCADE",
     });
     // Jeton de suivi du tuteur : 128 bits en hexadécimal, révocable, une seule convention
     await queryInterface.addColumn("ConventionsStage", "jeton_suivi", { type: DataTypes.CHAR(32), allowNull: true });
@@ -67,8 +76,13 @@ export const up = async ({ queryInterface }) => {
     await queryInterface.addIndex("ConventionsStage", ["jeton_suivi"], { name: "convention_jeton_suivi", unique: true });
 };
 
-/** Retire les trois colonnes, puis les jalons, puis les présences. */
+/**
+ * Retire les trois colonnes, puis les jalons, puis les présences.
+ * Ordre imposé par MySQL : la clé étrangère du référent d'abord, puis son index — un index
+ * encore réclamé par une clé étrangère ne peut pas être supprimé.
+ */
 export const down = async ({ queryInterface }) => {
+    await queryInterface.removeConstraint("ConventionsStage", "convention_referent_fk");
     await queryInterface.removeIndex("ConventionsStage", "convention_jeton_suivi");
     await queryInterface.removeIndex("ConventionsStage", "convention_referent");
     await queryInterface.removeColumn("ConventionsStage", "jeton_revoque_le");
