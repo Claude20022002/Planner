@@ -72,7 +72,7 @@ test('lecture protégée, lecture à la demande et pause durable', async (t) => 
     try {
       await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { effectiveType: '4g' } }));
       await page.route('**/*', servir);
-      await page.goto(origine + '/en/applications/emploi-du-temps/');
+      await page.goto(origine + '/en/applications/planification/');
       const figure = page.locator('#demonstration-module [data-boucle]');
       await figure.locator('video').scrollIntoViewIfNeeded();
       await videoChargee(page);
@@ -96,7 +96,7 @@ test('lecture protégée, lecture à la demande et pause durable', async (t) => 
       const requetes = [];
       page.on('request', (r) => { if (r.url().endsWith('.mp4')) requetes.push(r.url()); });
       await page.route('**/*', servir);
-      await page.goto(origine + '/en/applications/emploi-du-temps/');
+      await page.goto(origine + '/en/applications/planification/');
       await page.getByRole('link', { name: 'View the guide', exact: true }).click();
       assert.equal(new URL(page.url()).hash, '#guide');
       const liste = page.locator('#guide ol');

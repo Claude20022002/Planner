@@ -15,7 +15,7 @@ const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
 };
-const MODULES = ['emploi-du-temps', 'presences', 'espace-de-cours', 'quiz-et-jeux', 'annonces-et-messages'];
+const MODULES = ['planification', 'presences', 'espace-de-cours', 'quiz-et-jeux', 'annonces-et-messages'];
 const AUTRES = ['', 'applications/', 'socle/', 'faq/', 'solutions/', 'comparer/', 'securite/', 'bientot/', 'fonctionnalites/', 'direction/',
   'scolarite/', 'enseignants/', 'etudiants/', 'bibliotheque-des-jeux/'];
 const PAGES = ['fr', 'en'].flatMap((l) => [...AUTRES, ...MODULES.map((m) => `applications/${m}/`)].map((p) => `/${l}/${p}`));

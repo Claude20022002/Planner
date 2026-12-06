@@ -1,10 +1,10 @@
 {
   "meta": {
-    "titre": "Emploi du temps · Planner",
+    "titre": "Planification · Planner",
     "description": "Planner calcule l'emploi du temps de votre établissement sous contraintes, dit pourquoi une séance ne trouve pas sa place, garde chaque version et l'exporte en PDF ou dans l'agenda de chacun."
   },
   "entete": {
-    "surtitre": "Emploi du temps",
+    "surtitre": "Planification",
     "titre": "Votre semestre, calculé.",
     "accroche": "Vous décrivez vos salles, vos enseignants, vos groupes et vos règles. Planner place les séances, et vous dit pourquoi quand il ne le peut pas."
   },

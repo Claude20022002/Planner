@@ -50,13 +50,14 @@ test('une entrée d\'un module « Bientôt » porte le badge, et mène à « Tou
 
 test('chaque ancienne adresse redirige vers la bonne page, dans chaque langue publiée', () => {
   const attendu = {
-    'emploi-du-temps': 'applications/emploi-du-temps/', 'en-classe': 'applications/presences/', 'cours-et-annonces': 'applications/espace-de-cours/',
+    'emploi-du-temps': 'applications/planification/', 'applications/emploi-du-temps': 'applications/planification/',
+    'en-classe': 'applications/presences/', 'cours-et-annonces': 'applications/espace-de-cours/',
     'quiz-et-jeux': 'applications/quiz-et-jeux/', etablissement: 'socle/', application: 'socle/', bibliotheque: 'applications/',
   };
   for (const langue of LANGUES_PUBLIEES) {
     for (const [ancien, nouveau] of Object.entries(attendu)) assert.equal(config.redirects[`/${langue}/${ancien}/`], `/${langue}/${nouveau}`, ancien);
   }
-  assert.equal(Object.keys(config.redirects).length, 7 * LANGUES_PUBLIEES.length);
+  assert.equal(Object.keys(config.redirects).length, 8 * LANGUES_PUBLIEES.length);
 });
 
 test('les pages par type et par rôle mènent à des pages qui existent', () => {

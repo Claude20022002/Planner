@@ -40,7 +40,7 @@ test('l\'accueil assemble les sept sections dans l\'ordre du plan (§ 4.3)', () 
 
 test('les sections retirées de l\'accueil ne servent plus : leurs fichiers sont supprimés, sauf Report (page Emploi du temps)', () => {
   for (const fichier of ['QuizJeux', 'Bientot']) assert.equal(fs.existsSync(path.join(VITRINE, `src/components/accueil/${fichier}.astro`)), false, fichier);
-  assert.match(lire('src/pages/[lang]/applications/emploi-du-temps.astro'), /<Report /);
+  assert.match(lire('src/pages/[lang]/applications/planification.astro'), /<Report /);
 });
 
 test('le comparatif est un composant Astro avec un script du navigateur : ni React, ni client:visible, le repli est dans la page', () => {

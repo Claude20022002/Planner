@@ -20,7 +20,7 @@
     }
   },
   "emploi": {
-    "surtitre": "Emploi du temps",
+    "surtitre": "Planification",
     "titre": "Planner place les cours, les TD et les TP du semestre.",
     "texte": "Salles, enseignants, groupes, disponibilités, trajets entre campus : Planner place chaque séance en respectant vos règles strictes et souples. Cours, TD et TP suivent leurs groupes.",
     "refus": "Quand une séance ne trouve pas sa place, Planner dit ce qui la bloque, et où le corriger.",

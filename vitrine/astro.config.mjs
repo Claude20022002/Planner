@@ -6,8 +6,10 @@ import { LANGUES_PUBLIEES } from './src/i18n/langues.js';
 
 // Anciennes pages de fonction → nouvelle page (plan VIT-20, § 4.6). Astro écrit une page de renvoi sans script (CSP de VIT-06).
 // La Bibliothèque est « Bientôt » : son ancienne adresse mène à « Toutes les applications ».
+// VIT-30 : la page « Emploi du temps » devient « Planification » ; ses deux anciennes adresses y mènent directement.
 const RENVOIS = {
-  'emploi-du-temps': 'applications/emploi-du-temps',
+  'emploi-du-temps': 'applications/planification',
+  'applications/emploi-du-temps': 'applications/planification',
   'en-classe': 'applications/presences',
   'cours-et-annonces': 'applications/espace-de-cours',
   'quiz-et-jeux': 'applications/quiz-et-jeux',

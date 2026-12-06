@@ -1,10 +1,10 @@
 {
   "meta": {
-    "titre": "Timetable · Planner",
+    "titre": "Scheduling · Planner",
     "description": "Planner builds your school's timetable under constraints, tells you why a session cannot be placed, keeps every version, and exports it as a PDF or into everyone's calendar."
   },
   "entete": {
-    "surtitre": "Timetable",
+    "surtitre": "Scheduling",
     "titre": "Your semester, worked out.",
     "accroche": "You describe your rooms, teachers, groups and rules. Planner places the sessions, and tells you why when it cannot."
   },

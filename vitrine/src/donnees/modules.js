@@ -12,7 +12,9 @@ export const CATEGORIES = ['organiser', 'enseigner', 'gerer', 'communiquer'];
  * `logo` : nom du SVG officiel dans shared/icones/modules.
  */
 export const MODULES = [
-  { cle: 'emploiDuTemps', numero: 1, categorie: 'organiser', etat: 'disponible', segment: 'emploi-du-temps', logo: 'planning' },
+  // « Planification » depuis VIT-30 : la clé `emploiDuTemps` reste, car les boucles, leur empreinte, les captures et le
+  // comparatif la lisent ; seuls le nom affiché (modules.json) et le segment changent.
+  { cle: 'emploiDuTemps', numero: 1, categorie: 'organiser', etat: 'disponible', segment: 'planification', logo: 'planning' },
   { cle: 'presences', numero: 2, categorie: 'organiser', etat: 'disponible', segment: 'presences', logo: 'presences' },
   { cle: 'espaceDeCours', numero: 3, categorie: 'enseigner', etat: 'disponible', segment: 'espace-de-cours', logo: 'cours' },
   { cle: 'quizEtJeux', numero: 4, categorie: 'enseigner', etat: 'disponible', segment: 'quiz-et-jeux', logo: 'activites' },

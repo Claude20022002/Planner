@@ -9,7 +9,7 @@ const registre = require('../src/donnees/fonctionnalites.json');
 
 const DIST = resolve(__dirname, '../dist');
 const page = (adresse) => readFileSync(resolve(DIST, '.' + adresse, 'index.html'), 'utf8');
-const MODULES = { 'emploi-du-temps': 'emploiDuTemps', presences: 'presences', 'espace-de-cours': 'espaceDeCours', 'quiz-et-jeux': 'quizEtJeux',
+const MODULES = { planification: 'emploiDuTemps', presences: 'presences', 'espace-de-cours': 'espaceDeCours', 'quiz-et-jeux': 'quizEtJeux',
   'annonces-et-messages': 'annoncesEtMessages' };
 const compter = (html, motif) => (html.match(motif) || []).length;
 const logoAffiche = (html) => html.match(/<span class="logo"[^>]*>\s*(<svg\b[\s\S]*?<\/svg>)/)?.[1].replaceAll('\r\n', '\n');
@@ -35,14 +35,14 @@ for (const langue of ['fr', 'en']) {
       const attendu = registre.filter((entree) => entree.module === cle).length;
       const cartes = html.match(/<section id="fonctionnalites"[^>]*>[\s\S]*?<\/section>/)?.[0];
       assert.equal(compter(cartes, /<li[ >]/g), attendu);
-      assert.equal(attendu, segment === 'emploi-du-temps' ? 4 : 3);
+      assert.equal(attendu, segment === 'planification' ? 4 : 3);
       const autres = html.match(/<section id="autres-applications"[^>]*>[\s\S]*?<\/section>/)?.[0];
       const liens = [...autres.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]);
       assert.deepEqual(liens, [
         ...Object.keys(MODULES).filter((nom) => nom !== segment).map((nom) => '/' + langue + '/applications/' + nom + '/'),
         '/' + langue + '/applications/',
       ]);
-      if (segment === 'emploi-du-temps') {
+      if (segment === 'planification') {
         assert.match(html, /href="#guide"/);
         assert.match(html, /<section id="guide"/);
         assert.ok(html.indexOf('id="guide"') < html.indexOf('id="equipement"'));
@@ -181,8 +181,8 @@ for (const langue of ['fr', 'en']) {
     assert.equal((html.match(/\/captures\/[^"]+-1440\.webp/g) || []).length, 1);
   });
 
-  test(`${langue} · Emploi du temps ne charge qu'une capture de 1 440 px`, () => {
-    const html = page(`/${langue}/applications/emploi-du-temps/`);
+  test(`${langue} · Planification ne charge qu'une capture de 1 440 px`, () => {
+    const html = page(`/${langue}/applications/planification/`);
     assert.ok(html.includes(`/captures/semaine-groupe/${langue}-1440.webp`));
     assert.equal(html.includes(`/captures/report-valide/${langue}-1440.webp`), false);
     assert.ok(html.includes(`/captures/report-valide/${langue}-720.webp`));

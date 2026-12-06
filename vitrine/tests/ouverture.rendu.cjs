@@ -17,7 +17,7 @@ const ouverture = (html) => {
 // Adresse → image attendue (plan § 4.3), ou null pour une page seulement resserrée
 const ATTENDU = {
   '': 'planning',
-  'applications/emploi-du-temps/': 'planning',
+  'applications/planification/': 'planning',
   'applications/presences/': 'presences',
   'applications/espace-de-cours/': 'cours',
   'applications/quiz-et-jeux/': 'activites',

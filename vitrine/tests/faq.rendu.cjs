@@ -10,7 +10,7 @@ const pages = {
   scolarite: 'scolarite',
   enseignants: 'enseignants',
   etudiants: 'etudiants',
-  'applications/emploi-du-temps': 'presentation-emploi-du-temps',
+  'applications/planification': 'presentation-emploi-du-temps',
 };
 
 const echapper = (texte) => texte
