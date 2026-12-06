@@ -1,10 +1,14 @@
 /** L'année affichée : choix, état actif, dates, modification, suppression et ajout groupé des fériés. */
 import { Box, Button, IconButton, MenuItem, TextField, Typography } from '@mui/material';
 import { Delete, Edit, Flag } from '@mui/icons-material';
+import { Link as RouterLink } from 'react-router-dom';
 import StateChip from '../../design-system/components/StateChip';
+
+const PAYS_CONNUS = ['FR', 'MA'];
 
 export default function BarreAnnee({ modele: m }) {
   const { t, annee } = m;
+  const paysConnu = PAYS_CONNUS.includes(m.paysFeries);
   return (
     <Box sx={{ border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', borderRadius: 1, p: 2 }}>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5 }}>
@@ -38,9 +42,15 @@ export default function BarreAnnee({ modele: m }) {
               >
                 <Delete fontSize="small" />
               </IconButton>
-              <Button variant="outlined" startIcon={<Flag />} onClick={m.ajouterFeries}>
-                {t('ref.calendar.addHolidays')}
-              </Button>
+              {paysConnu ? (
+                <Button variant="outlined" startIcon={<Flag />} onClick={m.ajouterFeries}>
+                  {t('ref.calendar.addHolidays', { pays: t(`ref.calendar.countries.${m.paysFeries}`) })}
+                </Button>
+              ) : m.paysFeries !== undefined ? (
+                <Button variant="outlined" component={RouterLink} to="/gestion/identite">
+                  {t('ref.calendar.chooseCountry')}
+                </Button>
+              ) : null}
             </Box>
           </>
         )}

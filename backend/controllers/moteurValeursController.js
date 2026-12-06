@@ -73,7 +73,8 @@ export const getVersionMoteur = asyncHandler(async (req, res) => {
 export const postVersionMoteur = avecRefus(async (req, res) => {
     const { libelle, date_effet, lignes, regles, contraintes, retirer, base } = req.body;
     const appliquer = req.body.appliquer === true;
-    const version = await creerVersion({ libelle, date_effet, lignes, regles, contraintes, retirer, appliquer, base, id_auteur: req.user.id_user, auteur: AUTEUR });
+    const confirmation = req.body.confirmation_marge === true;
+    const version = await creerVersion({ libelle, date_effet, lignes, regles, contraintes, retirer, appliquer, base, confirmation, id_auteur: req.user.id_user, auteur: AUTEUR });
     if (appliquer) await noter(req, "parametres_version_appliquee", version.id_version);
     res.status(201).json(version);
 });
@@ -85,7 +86,7 @@ export const postApercuVersionMoteur = avecRefus(async (req, res) => {
 
 // ✅ Appliquer un brouillon
 export const appliquerVersionMoteur = avecRefus(async (req, res) => {
-    const version = await appliquerVersion(req.params.id, { auteur: AUTEUR });
+    const version = await appliquerVersion(req.params.id, { auteur: AUTEUR, confirmation: req.body?.confirmation_marge === true });
     await noter(req, "parametres_version_appliquee", version.id_version);
     res.json(version);
 });

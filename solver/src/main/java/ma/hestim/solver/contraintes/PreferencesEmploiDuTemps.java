@@ -40,6 +40,9 @@ public final class PreferencesEmploiDuTemps {
     public static final String TAILLE_SALLE = "Salle à la taille du groupe";
     public static final String CHANGEMENT_SALLE = "Même salle pour deux cours qui se suivent";
 
+    /** Dépassement de capacité admis par la marge de la salle : coût fixé par la salle, aucun poids réglable (MOT-14). */
+    public static final String DEPASSEMENT = "Places en trop, dans la marge de la salle";
+
     /** Nom de chaque règle souple → son poids par défaut. Seules ces règles acceptent un poids venu de Planner. */
     public static final Map<String, Integer> POIDS_PAR_DEFAUT;
 
@@ -72,6 +75,7 @@ public final class PreferencesEmploiDuTemps {
                 salleInutileEnDistanciel(factory),
                 salleSurdimensionnee(factory),
                 changementDeSalle(factory),
+                placesEnTrop(factory),
         };
     }
 
@@ -150,6 +154,13 @@ public final class PreferencesEmploiDuTemps {
                 .filter(l -> l.getSalle() != null && UsageDesSalles.placesPerdues(l) > 0)
                 .penalize(poids(TAILLE_SALLE), UsageDesSalles::placesPerdues)
                 .asConstraint(TAILLE_SALLE);
+    }
+
+    static Constraint placesEnTrop(ConstraintFactory factory) {
+        return factory.forEach(Lecon.class)
+                .filter(l -> l.getSalle() != null && l.getSalle().coutDepassement(l.getEffectif()) > 0)
+                .penalize(HardMediumSoftScore.ONE_SOFT, l -> l.getSalle().coutDepassement(l.getEffectif()))
+                .asConstraint(DEPASSEMENT);
     }
 
     static Constraint changementDeSalle(ConstraintFactory factory) {

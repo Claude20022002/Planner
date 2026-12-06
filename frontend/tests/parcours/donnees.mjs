@@ -113,7 +113,7 @@ export const preparerDonnees = async (racine) => {
     enseignante: compte(enseignante),
     etudiants: etudiants.map(compte),
     changementTelephone: { etudiante: compte(changeDeTelephone), ...TELEPHONES },
-    seance: { id: seance.id_affectation, cours: fixture.cours.nom_cours, groupe: fixture.groupe.nom_groupe },
+    seance: { id: seance.id_affectation, date: aujourdhui, cours: fixture.cours.nom_cours, groupe: fixture.groupe.nom_groupe },
     seanceADistance: { id: seanceADistance.id_affectation, date: String(seanceADistance.date_seance).slice(0, 10) },
     seanceHier: { id: seanceHier.id_affectation, date: String(seanceHier.date_seance).slice(0, 10) },
     // Séance déjà planifiée lundi 4 janvier 2027 à 9 h (createPlanningFixture) : le parcours des séances la percute

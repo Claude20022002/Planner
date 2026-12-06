@@ -1,3 +1,4 @@
+/** Déploiement transactionnel de la semaine type sur le semestre. */
 import { FUSEAU_ECOLE } from "../../../config/fuseau.js";
 import { Op } from "sequelize";
 import sequelize from "../../../config/db.js";
@@ -124,9 +125,11 @@ export const deployerSemaineType = async ({ periode, placements, index, user, se
                     }));
                     // Les deux créneaux d'une demi-journée passent ensemble, ou pas du tout
                     const refus = [];
+                    let depassement;
                     for (const s of seances) {
                         const { violations } = await validerAffectation(s, { transaction, cache });
                         refus.push(...violations.filter((v) => v.bloquant));
+                        depassement ??= violations.find((v) => v.code === "marge_capacite");
                     }
                     if (refus.length) {
                         ligne.sautees.push({ date, raisons: [...new Set(refus.map((v) => v.code))], message: refus[0].message });
@@ -135,6 +138,10 @@ export const deployerSemaineType = async ({ periode, placements, index, user, se
                     for (const s of seances) {
                         await retenirDansCache(cache, s);
                         aEcrire.push({ ...s, statut: "planifie", id_user_admin: user.id_user, id_snapshot: snapshot.id_snapshot, id_generation_session: session?.id_generation_session ?? null, is_generated: true });
+                    }
+                    if (depassement) {
+                        const { id_salle, nom_salle, exces, exces_pct } = depassement;
+                        (ligne.depassements ??= []).push({ date, id_salle, nom_salle, creneaux: aPlacer.map((c) => c.id_creneau), exces, exces_pct });
                     }
                     creees += seances.length;
                     heures += heuresDe(aPlacer);

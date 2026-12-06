@@ -4,13 +4,13 @@
 
 | Mesure | Nombre |
 |---|---|
-| Paramètres | 498 |
+| Paramètres | 501 |
 | Règles | 134 |
 | dont strictes | 48 |
 | dont souples | 86 |
 | dont tenues par le solveur aujourd'hui | 21 |
 | Données | 267 |
-| Pilotage du moteur | 19 |
+| Pilotage du moteur | 22 |
 | Indicateurs | 30 |
 | Gestion après publication | 16 |
 | Contexte (hors calcul) | 32 |
@@ -22,7 +22,7 @@
 | [GRP](GRP.md) | Classes, groupes et apprenants | 38 | 5 | 21 |
 | [MAT](MAT.md) | Matières et enseignements | 64 | 16 | 38 |
 | [ENS](ENS.md) | Enseignants et intervenants | 49 | 17 | 30 |
-| [SAL](SAL.md) | Salles et infrastructures | 44 | 10 | 25 |
+| [SAL](SAL.md) | Salles et infrastructures | 47 | 10 | 25 |
 | [HOR](HOR.md) | Horaires et créneaux | 39 | 16 | 28 |
 | [PED](PED.md) | Pédagogie | 35 | 29 | 33 |
 | [HUM](HUM.md) | Contraintes humaines | 11 | 7 | 10 |

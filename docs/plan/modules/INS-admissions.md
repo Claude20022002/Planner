@@ -24,6 +24,16 @@ L'inventaire n'a trouvé aucun outil qui suive les prospects dans les écoles ma
 - **Règle** (décision du 8 novembre) : un élève a un compte, créé par son établissement, jamais par une inscription libre. Un candidat n'est donc pas un compte : c'est une fiche.
 - **Absent** : aucun formulaire public, aucun suivi de candidat (plan INS-01 **validé**, migration 0095 lot a, code après ouverture du chantier).
 
+## Actions par rôle
+
+Recopié du [parcours et applications](../parcours-et-applications.md), § 5, validé par le chef le 4 déc. Ce que le module apporte à l'administration est vendu ; les actions des rôles sont gratuites pour la personne. ★ : l'action existe aussi sans le module, sous sa forme simple (§ 4 du document).
+
+- **Vendu** : oui.
+- **Scolarité, administration** : prospects, candidatures, dossiers, décisions, réinscription.
+- **Enseignant** : —
+- **Étudiant** : se réinscrire.
+- **Parent** : inscrire son enfant, suivre le dossier.
+
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |

@@ -3,6 +3,7 @@ import { Sequelize } from "sequelize";
 import sequelize from "../../config/db.js";
 import { resetDatabase, closeDatabase } from "./helpers/testApp.js";
 import { migrateurPour } from "../../migrations/migrator.js";
+import { up as ajouterMarge, down as retirerMarge } from "../../migrations/0100-marge-capacite-salles.js";
 import { installerEcolePilote } from "../../demo/ecolePilote.js";
 import { identite, identitePublique, oublierIdentite } from "../../services/etablissement/identite.js";
 
@@ -137,6 +138,26 @@ describe("Base d'origine (des comptes avant la migration 0003)", () => {
         expect(identite).toMatchObject({ nom_court: "HESTIM", couleur_principale: "#001861", modele_edt: "hestim", logo_type: "image/png" });
         expect(Number(identite.a_un_logo)).toBe(1);
         expect(Number(identite.classquiz_actif)).toBe(1);
+    });
+
+    test("la migration 0100 ajoute des entiers nuls sur l'existant et se rejoue sans écraser une valeur", async () => {
+        const queryInterface = base.getQueryInterface();
+        const colonnes = await queryInterface.describeTable("Salles");
+        for (const colonne of ["marge_places", "capacite_max"]) {
+            expect(colonnes[colonne]).toMatchObject({ type: expect.stringMatching(/^INT/i), allowNull: true });
+        }
+        const lireSalles = () => lignes(base, "SELECT capacite, marge_places, capacite_max FROM Salles ORDER BY nom_salle");
+        expect(await lireSalles()).toEqual(Array.from({ length: 3 }, () => ({ capacite: 30, marge_places: null, capacite_max: null })));
+        await base.query("UPDATE Salles SET marge_places = 0, capacite_max = 29 WHERE nom_salle = 'S01'");
+        await ajouterMarge({ queryInterface });
+        expect((await lireSalles())[0]).toEqual({ capacite: 30, marge_places: 0, capacite_max: 29 });
+        // La descente garde les valeurs saisies, et se rejoue avec la montée une fois les colonnes vides
+        await expect(retirerMarge({ queryInterface })).rejects.toThrow("0100 (descente)");
+        await base.query("UPDATE Salles SET marge_places = NULL, capacite_max = NULL");
+        await retirerMarge({ queryInterface });
+        expect(Object.keys(await queryInterface.describeTable("Salles"))).not.toEqual(expect.arrayContaining(["marge_places"]));
+        await ajouterMarge({ queryInterface });
+        expect(await lireSalles()).toHaveLength(3);
     });
 });
 

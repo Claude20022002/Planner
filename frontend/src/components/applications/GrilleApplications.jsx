@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
 import TuileApplication from './TuileApplication';
 
-export default function GrilleApplications({ applications, enRecherche }) {
+export default function GrilleApplications({ applications, enRecherche, compacte = false }) {
   const { t } = useTranslation();
   const mouvementReduit = useMediaQuery('(prefers-reduced-motion: reduce)');
   const entreeAnimee = !mouvementReduit && !enRecherche;
@@ -16,12 +16,11 @@ export default function GrilleApplications({ applications, enRecherche }) {
         component="ul"
         sx={{
           display: 'grid',
-          gridTemplateColumns: {
-            xs: 'repeat(auto-fill, minmax(min(100%, 96px), 1fr))',
-            md: 'repeat(auto-fill, minmax(120px, 1fr))',
-          },
+          gridTemplateColumns: compacte
+            ? { xs: 'repeat(auto-fill, minmax(min(100%, 112px), 1fr))', md: 'repeat(auto-fill, minmax(120px, 1fr))' }
+            : { xs: 'repeat(auto-fill, minmax(min(100%, 96px), 1fr))', md: 'repeat(auto-fill, minmax(120px, 1fr))' },
           alignItems: 'start',
-          gap: { xs: '24px 12px', md: '28px 24px' },
+          gap: compacte ? { xs: '20px 12px', md: 2 } : { xs: '24px 12px', md: '28px 24px' },
           padding: 0,
           margin: 0,
           listStyle: 'none',
@@ -40,6 +39,7 @@ export default function GrilleApplications({ applications, enRecherche }) {
               application={app}
               chemin={enRecherche ? app.rubriques[0].path : app.chemin}
               mouvementReduit={mouvementReduit}
+              compacte={compacte}
             />
             {enRecherche && <Raccourcis application={app} />}
           </Box>

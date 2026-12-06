@@ -49,6 +49,10 @@ public final class ProblemeRecu {
         if (p.getLecons().stream().anyMatch(l -> l.getId() == null || l.getLongueur() < 1 || l.getLongueur() > 2)) {
             return "Leçon invalide (identifiant manquant ou longueur hors de 1-2)";
         }
+        if (p.getSalles().stream().anyMatch(s -> s.getTolerance() != null && !s.getTolerance().valide()
+                || s.getPlafondDur() != null && s.getPlafondDur() < 0)) {
+            return "Salle invalide (tolérance de 0 à 100 %, places et plafond positifs)";
+        }
         String refus = verifierPoids(p.getPoidsDesRegles());
         return refus != null ? refus : verifierContraintes(p);
     }

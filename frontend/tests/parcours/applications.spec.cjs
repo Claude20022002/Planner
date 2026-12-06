@@ -82,3 +82,21 @@ test('enseignant : grille à 390 px avec mouvement réduit et sans gestion des p
   await expect(planning.locator('[data-tuile-application]')).toHaveCSS('transform', 'none');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
+
+test("administration à 390 px : Applications et Tableau de bord sont accessibles dans les deux sens", async ({ page }) => {
+  const { admin, motDePasse } = lireDonnees();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/connexion");
+  await page.getByRole("textbox", { name: "Identifiant" }).fill(admin.email);
+  await page.getByRole("textbox", { name: "Mot de passe", exact: true }).fill(motDePasse);
+  await page.getByRole("button", { name: "Connexion", exact: true }).click();
+  await expect(page).toHaveURL(/\/applications$/);
+  const nav = page.getByRole("navigation", { name: "Navigation de l’administration" });
+  await expect(nav.getByRole("link", { name: "Applications", exact: true })).toHaveAttribute("aria-current", "page");
+  await nav.getByRole("link", { name: "Tableau de bord" }).click();
+  await expect(page).toHaveURL(/\/dashboard\/admin$/);
+  await expect(nav.getByRole("link", { name: "Tableau de bord" })).toHaveAttribute("aria-current", "page");
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await nav.getByRole("link", { name: "Applications", exact: true }).click();
+  await expect(page).toHaveURL(/\/applications$/);
+});

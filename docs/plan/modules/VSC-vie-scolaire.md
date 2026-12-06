@@ -9,21 +9,38 @@
 - Massar.
 
 **Hors module** :
-- l'appel lui-même : il existe déjà, son module propriétaire est EDT pour la séance ; VSC-03 s'appuie dessus ;
+- l'appel lui-même : il existe déjà ; son module propriétaire est [SUI · Suivi](SUI-suivi.md) depuis le 4 déc. (avant : EDT) ; VSC-03 et VSC-06 s'appuient dessus ;
 - les frais : FIN ;
 - l'espace parents dans l'application : MOB-05.
 
-**Tables possédées** (après VSC-01) : `Etudiant`, `Appartenir`, et les tables nouvelles du scolaire (responsable légal, inscription, évaluation, note, période de notes, bulletin). La présence (`AppelSeance`, `Presence`, `SignalementPresence`) reste à EDT.
+**Tables possédées** (après VSC-01) : `Etudiant`, `Appartenir`, et les tables nouvelles du scolaire (responsable légal, inscription, évaluation, note, période de notes, bulletin). La présence (`AppelSeance`, `Presence`, `SignalementPresence`) est à [SUI](SUI-suivi.md) depuis le 4 déc.
 
 ## Ce qui existe
 
-- **Appel** :
-  - par QR code et à trois statuts (présent, en retard, absent) ;
-  - signalements, téléphone de l'étudiant, projection ;
-  - fichiers : `presenceRoutes`, `services/presences/*` ; écrans `Appel`, `AppelProjection`, `Presence` ; dans l'application mobile, `scan` et `scanner`.
+- **Appel** (QR code, trois statuts, signalements, téléphone de l'étudiant, projection) : décrit dans [SUI](SUI-suivi.md) depuis le 4 déc.
 - **`Etudiant` dépend de `Users`** : la clé est `id_user`, et `Users.email` et `password_hash` sont obligatoires. **Un élève ne peut donc pas exister sans compte.** Décision du 8 novembre : un élève a un compte, créé par son établissement ; reste à savoir avec quoi se connecte un enfant sans adresse (Q-20).
 - **Champs obligatoires propres au supérieur** : `Cours.semestre`, `Cours.volume_horaire`, `Cours.type_cours`, `Groupe.id_filiere`.
 - **Conception C-5** : le plan du document et 14 questions, dans [conception-c5](../../conception/vie-scolaire/conception-c5-modele-donnees-scolaire.md). Le plan attend la validation du chef de projet avant d'être rempli.
+
+## Actions par rôle
+
+Recopié du [parcours et applications](../parcours-et-applications.md), § 5, validé par le chef le 4 déc. Ce que le module apporte à l'administration est vendu ; les actions des rôles sont gratuites pour la personne. ★ : l'action existe aussi sans le module, sous sa forme simple (§ 4 du document).
+
+**Évaluations**
+
+- **Vendu** : oui.
+- **Scolarité, administration** : maquettes, crédits, jurys, bulletins, relevés, mémoires.
+- **Enseignant** : ★ saisir les notes de sa classe (question 2) ; siéger en jury.
+- **Étudiant** : voir ses notes et relevés ; réclamer sur une note.
+- **Parent** : voir les bulletins.
+
+**Vie scolaire et familles**
+
+- **Vendu** : oui.
+- **Scolarité, administration** : dossier de l'élève, responsables, discipline, activités, absences prévenues.
+- **Enseignant** : noter un incident ; écrire aux familles.
+- **Étudiant** : voir ses sanctions et activités.
+- **Parent** : compte famille ; prévenir une absence ; écrire à l'école.
 
 ## Fonctions
 
@@ -42,6 +59,8 @@
 | VSC-12 | Choix des options et matières facultatives par l'élève ou sa famille, avec quotas et date limite ; les choix forment les groupes du moteur (groupes de langue de MOT-06) | — | 5 | M | VSC-02, MOT-06 | à faire |
 | VSC-13 | Discipline : incidents, sanctions graduées, conseil de discipline, famille prévenue par COM ; durée de conservation fixée par l'école, puis effacement (parité OpenEduCat ; numéro VSC-07 de [parite-openeducat.md](../parite-openeducat.md) déplacé : VSC-07 pris par l'affectation des groupes de langue sur `main`) | — | 6 | M | VSC-02, COM-01 | à faire |
 | VSC-14 | Infirmerie, **module facultatif éteint par défaut** : allergies et traitements utiles à l'école, passages, contacts d'urgence ; lu par l'infirmier et la direction seulement ; ouvert après le dossier CNDP de l'école | — | à placer | M | VSC-02, ADM-01 | conditionnel (dossier CNDP) |
+
+VSC-14 correspond au module candidat **Santé**, inscrit dans [SER](SER-services-annexes.md) le 4 déc. (attend un avis juridique).
 
 Décisions du 13 novembre : VSC-05 (Massar) est devenue **ETA-02** ([ETA](ETA-echanges-etat.md)) ; le plafond de cumul de VSC-06 (F-22) est passé dans **RHP-02** ([RHP](RHP-personnel-paie.md)). Le numéro VSC-05 ne resservira pas.
 

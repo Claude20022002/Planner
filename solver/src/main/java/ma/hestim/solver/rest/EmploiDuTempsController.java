@@ -50,6 +50,8 @@ public class EmploiDuTempsController {
     static final class Travail {
         volatile EmploiDuTemps meilleure;
         volatile String erreur;
+        /** Dernière solution passée par MargeFinale : une seule fois par solution. */
+        EmploiDuTemps finalisee;
         final Instant debut = Instant.now();
     }
 
@@ -106,6 +108,14 @@ public class EmploiDuTempsController {
         }
         SolverStatus statut = solverManager.getSolverStatus(id);
         EmploiDuTemps solution = travail.meilleure;
+        if (statut == SolverStatus.NOT_SOLVING && travail.erreur == null) {
+            synchronized (travail) {
+                if (travail.finalisee != solution) {
+                    MargeFinale.retirerEvitables(solutionManager, solution);
+                    travail.finalisee = solution;
+                }
+            }
+        }
         Map<String, Object> reponse = new java.util.LinkedHashMap<>();
         reponse.put("id", id);
         reponse.put("statut", travail.erreur != null ? "ECHEC" : statut.name());
@@ -129,6 +139,7 @@ public class EmploiDuTempsController {
                     return ligne;
                 })
                 .collect(Collectors.toList()));
+        reponse.put("depassements", MargeFinale.liste(solution));
         // Analyse des règles enfreintes, une fois le calcul terminé (coûteuse)
         if (statut == SolverStatus.NOT_SOLVING && score != null) {
             AnalyseDesRegles.analyser(solutionManager, solution, reponse);

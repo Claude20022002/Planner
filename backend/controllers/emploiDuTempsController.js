@@ -1,3 +1,4 @@
+/** Lecture des emplois du temps et recherche de salles pour les suggestions. */
 import {
     Affectation,
     Cours,
@@ -12,6 +13,7 @@ import {
 import { Op } from "sequelize";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { appliquerRamadan } from "../services/planning/ramadan.js";
+import { evaluerCapaciteSalle, lireMargeSalle } from "../services/planning/capaciteSalle.js";
 
 /**
  * Formate les affectations en emploi du temps organisé par jour
@@ -406,9 +408,7 @@ export const getEmploiDuTempsSalle = asyncHandler(async (req, res) => {
 
 /**
  * POST /api/emplois-du-temps/generer
- * Génération automatique d'emploi du temps (algorithme basique)
- * Note: Cette fonction est une version simplifiée. Une version complète nécessiterait
- * un algorithme d'optimisation plus sophistiqué (algorithme génétique, recuit simulé, etc.)
+ * Suggestions de salles et de créneaux libres pour un groupe.
  */
 export const genererEmploiDuTemps = asyncHandler(async (req, res) => {
     const { id_groupe, id_cours, date_debut, date_fin } = req.body;
@@ -437,13 +437,9 @@ export const genererEmploiDuTemps = asyncHandler(async (req, res) => {
         order: [["jour_semaine", "ASC"], ["heure_debut", "ASC"]],
     });
 
-    // Récupérer les salles disponibles pour ce type de cours
-    const sallesDisponibles = await Salle.findAll({
-        where: {
-            disponible: true,
-            capacite: { [Op.gte]: groupe.effectif },
-        },
-    });
+    const marge = await lireMargeSalle();
+    const sallesDisponibles = groupe.effectif === null ? [] : (await Salle.findAll({ where: { disponible: true } }))
+        .filter((salle) => evaluerCapaciteSalle(salle, groupe.effectif, marge).admis);
 
     // Récupérer les enseignants disponibles (simplifié - on prend le premier disponible)
     // Dans une vraie implémentation, il faudrait vérifier les disponibilités

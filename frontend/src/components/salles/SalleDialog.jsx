@@ -41,6 +41,16 @@ export default function SalleDialog({ modele: m }) {
               <TextField fullWidth type="number" label={t('ref.rooms.fields.floor')} value={form.etage} onChange={champ('etage')}
                 helperText={t('ref.rooms.fields.floorHelp')} />
             </Stack>
+            <Stack {...ligne}>
+              <TextField fullWidth type="number" label={t('ref.rooms.fields.extraSeats')} value={form.marge_places} onChange={champ('marge_places')}
+                error={Boolean(erreurs.marge_places)}
+                helperText={erreurs.marge_places || t('ref.rooms.fields.extraSeatsHelp')}
+                slotProps={{ htmlInput: { min: 0 } }} />
+              <TextField fullWidth type="number" label={t('ref.rooms.fields.ceiling')} value={form.capacite_max} onChange={champ('capacite_max')}
+                error={Boolean(erreurs.capacite_max)}
+                helperText={erreurs.capacite_max || t('ref.rooms.fields.ceilingHelp')}
+                slotProps={{ htmlInput: { min: 1 } }} />
+            </Stack>
             <Autocomplete
               multiple
               freeSolo

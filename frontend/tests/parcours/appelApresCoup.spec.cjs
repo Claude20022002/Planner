@@ -4,19 +4,26 @@
  * sans QR code, l'appel fait sur papier s'y saisit et se termine ; l'onglet le montre alors fait.
  * Données : la séance d'hier de donnees.mjs, à distance, sur le créneau existant. Le créneau du jour
  * (#210) n'est pas touché, et la retardataire d'appelClasse n'est pas cochée ici.
+ * Après minuit, la séance du jour de la préparation est elle aussi « à saisir » : on vise celle dont
+ * la date est la veille de l'école au moment du test, pas le décompte de toute la liste.
  */
 const { test, expect } = require("@playwright/test");
-const { lireDonnees, seConnecter, ouvrirClasse } = require("./outils.cjs");
+const { lireDonnees, seConnecter, ouvrirClasse, hierEcole } = require("./outils.cjs");
+
+const enToutesLettres = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 
 test("appel fait sur papier : la liste s'imprime, la séance d'hier se saisit après coup", async ({ page }) => {
   test.setTimeout(240_000);
   const { enseignante, motDePasse, seance, seanceHier, etudiants } = lireDonnees();
+  const hier = await hierEcole();
+  const cible = [seance, seanceHier].find((s) => s.date === hier);
+  if (!cible) throw new Error(`Aucune séance dont la date est ${hier}, veille de l'école.`);
   await seConnecter(page, { email: enseignante.email, motDePasse, role: "enseignant" });
   const { idCours, idGroupe } = await ouvrirClasse(page, seance);
   await page.getByRole("tab", { name: "Appel" }).click();
 
-  // La séance d'hier : à saisir après coup ; sa liste d'appel s'imprime dans une fenêtre à part
-  const ligneHier = page.getByRole("listitem").filter({ hasText: /Appel à saisir après coup/ });
+  // La séance de cette veille : à saisir après coup ; sa liste d'appel s'imprime dans une fenêtre à part
+  const ligneHier = page.getByRole("listitem").filter({ hasText: enToutesLettres(hier) }).filter({ hasText: /Appel à saisir après coup/ });
   await expect(ligneHier).toHaveCount(1, { timeout: 20_000 });
   const [feuille] = await Promise.all([page.waitForEvent("popup"), ligneHier.getByRole("button", { name: "Imprimer la liste d’appel" }).click()]);
   await expect(feuille.getByRole("heading", { name: "Liste d’appel" })).toBeVisible();
@@ -25,7 +32,7 @@ test("appel fait sur papier : la liste s'imprime, la séance d'hier se saisit ap
 
   // Sa page s'ouvre sans QR code : on coche d'après la feuille, puis on termine
   await ligneHier.getByRole("button", { name: /Appel à saisir après coup/ }).click();
-  await expect(page).toHaveURL(new RegExp(`/appel/${seanceHier.id}$`));
+  await expect(page).toHaveURL(new RegExp(`/appel/${cible.id}$`));
   await expect(page.getByText(/appel fait sur papier/)).toBeVisible();
   await expect(page.getByRole("img", { name: /QR code/ })).toHaveCount(0);
   const statut = page.getByRole("group", { name: `Statut de ${etudiants[0].prenom} ${etudiants[0].nom}` });
@@ -37,6 +44,6 @@ test("appel fait sur papier : la liste s'imprime, la séance d'hier se saisit ap
 
   // L'onglet montre l'appel fait, avec son bilan
   await page.goto(`/mes-classes/${idCours}/${idGroupe}?onglet=appel`);
-  await expect(page.getByRole("listitem").filter({ hasText: /Appel à saisir après coup/ })).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.getByRole("listitem").filter({ hasText: enToutesLettres(hier) }).filter({ hasText: /Appel à saisir après coup/ })).toHaveCount(0, { timeout: 20_000 });
   await expect(page.getByRole("button", { name: /1 présents/ }).first()).toBeVisible();
 });

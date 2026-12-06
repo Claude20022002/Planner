@@ -86,7 +86,9 @@ export const validerReservation = async (resa, { transaction, verrouiller = fals
     if (salle) {
         if (salle.disponible === false) signaler("salle_indisponible", `La salle ${salle.nom_salle} est hors service`);
         const places = resa.type === "examen" ? salle.capacite_examen ?? Math.floor(salle.capacite * (await lireParametre("ratio_capacite_examen"))) : salle.capacite;
-        if (effectif > places) signaler("capacite", `${effectif} personnes pour ${places} places en ${salle.nom_salle}${resa.type === "examen" ? " (capacité d'examen)" : ""}`);
+        const plafond = salle.capacite_max;
+        if (plafond != null && effectif > plafond) signaler("capacite", `${effectif} personnes pour ${plafond} places au maximum en ${salle.nom_salle}`, { forceable: false });
+        else if (effectif > places) signaler("capacite", `${effectif} personnes pour ${places} places en ${salle.nom_salle}${resa.type === "examen" ? " (capacité d'examen)" : ""}`);
     }
     if (resa.type === "soutenance" && participants.filter((p) => ["jury", "president"].includes(p.role)).length < 2) {
         signaler("jury_incomplet", "Un jury de soutenance compte d'ordinaire au moins deux enseignants", {}, false);
@@ -136,7 +138,7 @@ export const validerReservation = async (resa, { transaction, verrouiller = fals
 
 const echouerSiBloquant = (violations, { user, forcer, justification }) => {
     if (!violations.some((v) => v.bloquant)) return false;
-    if (!forcer || user.role !== "admin") throw new ViolationsBloquantes(violations);
+    if (violations.some((v) => v.forceable === false) || !forcer || user.role !== "admin") throw new ViolationsBloquantes(violations);
     if (!String(justification || "").trim()) throw new ErreurMetier("Indiquez pourquoi la réservation est enregistrée malgré les règles", 400);
     return true;
 };

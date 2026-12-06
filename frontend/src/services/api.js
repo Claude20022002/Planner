@@ -78,6 +78,9 @@ export async function request(endpoint, options = {}) {
         },
     };
 
+    // Appel que l'écran peut arrêter (STA-03 : « Arrêter » sur une demande d'idées à l'IA)
+    if (options.signal) config.signal = options.signal;
+
     // Ajouter le body si présent
     if (options.body) {
         // Fichier envoyé tel quel (pièce jointe) ; son type est donné par options.headers
@@ -762,6 +765,28 @@ export const annonceAPI = {
     supprimer: (id) => request(`/annonces/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 };
 
+// ==================== OFFRES DE STAGE (STA-01) ====================
+export const offreStageAPI = {
+    // { data: [{ id, titre, entreprise, ville, description, id_filiere, filiere, niveau, debut, fin,
+    //           gratification, devise, lien_candidature, contact_email, statut, jeton_partage,
+    //           publiee_le, auteur, creee_le, modifiee_le }] }
+    lister: (filtres = {}) => {
+        const params = Object.fromEntries(Object.entries(filtres).filter(([, v]) => v !== '' && v !== null && v !== undefined));
+        const query = new URLSearchParams(params).toString();
+        return request(query ? `/offres-stage?${query}` : '/offres-stage');
+    },
+    get: (id) => request(`/offres-stage/${encodeURIComponent(id)}`),
+    // { titre, entreprise, ville, description, id_filiere, niveau, debut, fin, gratification, devise,
+    //   lien_candidature, contact_email } : le brouillon est créé par le serveur
+    creer: (offre) => request('/offres-stage', { method: 'POST', body: offre }),
+    modifier: (id, offre) => request(`/offres-stage/${encodeURIComponent(id)}`, { method: 'PUT', body: offre }),
+    // statut : « publiee » ou « close » (ouvre ou ferme, sans changer le reste)
+    changerStatut: (id, statut) => request(`/offres-stage/${encodeURIComponent(id)}/publication`, { method: 'POST', body: { statut } }),
+    supprimer: (id) => request(`/offres-stage/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    // Fiche partagée d'une offre publiée : lue sans compte, par son jeton (pas son identifiant)
+    publique: (jeton) => request(`/offres-stage/publiques/${encodeURIComponent(jeton)}`),
+};
+
 // ==================== AGENDA ET ENVOI DE L'EMPLOI DU TEMPS (R4) ====================
 export const agendaAPI = {
     // { chemin: '/api/agenda/<jeton>.ics', cree_le }
@@ -808,4 +833,69 @@ export const journalSecuriteAPI = {
         return request(`/journal-securite?${new URLSearchParams(params).toString()}`);
     },
     evenements: () => request('/journal-securite/evenements'),
+};
+
+// ==================== AVIS DE STAGE ET IDÉES DE PROJET (STA-03) ====================
+// Les champs sont ceux du mobile (company, rating, is_paid, year_done, title, estimated_weeks…) :
+// le serveur les traduit vers ses colonnes, et BIB-10 n'aura qu'à changer d'adresse.
+export const avisStageAPI = {
+    // { data: [{ id, company, city, position, description, rating, is_paid, year_done, filiere,
+    //   has_photo, author, mine, published_at }], pagination: { page, limit, total, totalPages… } }
+    lister: (page = 1) => request(avecQuery('/avis-stage', { page })),
+    // { avis, modifie } : un second dépôt modifie l'avis existant
+    publier: (donnees) => request('/avis-stage', { method: 'POST', body: donnees }),
+    detail: (id) => request(`/avis-stage/${encodeURIComponent(id)}`),
+    // { url, expire_secondes } : lien signé de 5 minutes
+    lienPhoto: (id) => request(`/avis-stage/${encodeURIComponent(id)}/photo`),
+    deposerPhoto: (id, fichier) =>
+        request(avecQuery(`/avis-stage/${encodeURIComponent(id)}/photo`, { nom: fichier.name }), {
+            method: 'PUT',
+            body: fichier,
+            headers: { 'Content-Type': fichier.type },
+        }),
+    retirer: (id) => request(`/avis-stage/${encodeURIComponent(id)}/retrait`, { method: 'POST' }),
+};
+
+export const ideeProjetAPI = {
+    // { data: [{ id, title, description, level, estimated_weeks, difficulty, origin, filiere, mine }], pagination }
+    lister: ({ q = '', page = 1 } = {}) => request(avecQuery('/idees-projet', { q, page })),
+    proposer: (donnees) => request('/idees-projet', { method: 'POST', body: donnees }),
+    // { idees, restantes } ; `signal` permet le bouton « Arrêter » au-delà de 10 s
+    demanderIa: (donnees, signal) => request('/idees-projet/ia', { method: 'POST', body: donnees, signal }),
+    // { maximum, utilisees, restantes, reinitialisation }
+    credits: () => request('/idees-projet/credits'),
+    retirer: (id) => request(`/idees-projet/${encodeURIComponent(id)}/retrait`, { method: 'POST' }),
+};
+
+export const annuaireAPI = {
+    // { data: [{ nom, promotion, id_filiere, filiere, niveau_atteint, situation, entreprise, ville,
+    //   secteur, presentation, lien_externe, depuis, modifiee_le }], pagination }
+    lister: ({ recherche = '', promotion = '', filiere = '', secteur = '', page = 1 } = {}) =>
+        request(avecQuery('/anciens', { recherche, promotion, filiere, secteur, page })),
+    // { fiche, retire, nom_complet } : sa fiche, même retirée, pour pouvoir la reprendre
+    maFiche: () => request('/anciens/moi'),
+    // { fiche, reactivation, cree } : le consentement est exigé à chaque envoi
+    enregistrer: (donnees) => request('/anciens/moi', { method: 'PUT', body: donnees }),
+    retirer: () => request('/anciens/moi', { method: 'DELETE' }),
+};
+
+// ==================== CONVENTIONS DE STAGE (STA-02) ====================
+// { data: [{ id, entreprise, ville, poste, missions, date_debut, date_fin, statut, motif_refus,
+//           id_filiere, filiere, id_offre_stage, tuteur: { nom, fonction, email, telephone },
+//           etudiant, id_user_etudiant, deposee_le, signee_le, refusee_le, creee_le, modifiee_le }] }
+// Celle d'un autre étudiant répond 404, jamais 403 (règle du module STA).
+export const conventionStageAPI = {
+    lister: (filtres = {}) => request(avecQuery('/conventions-stage', filtres)),
+    detail: (id) => request(`/conventions-stage/${encodeURIComponent(id)}`),
+    // { entreprise, ville, poste, missions, date_debut, date_fin, tuteur, id_offre_stage? } :
+    // le brouillon et la filière sont posés par le serveur
+    creer: (convention) => request('/conventions-stage', { method: 'POST', body: convention }),
+    modifier: (id, convention) => request(`/conventions-stage/${encodeURIComponent(id)}`, { method: 'PUT', body: convention }),
+    // brouillon → déposée ; la date de dépôt est posée par le serveur
+    deposer: (id) => request(`/conventions-stage/${encodeURIComponent(id)}/depot`, { method: 'POST' }),
+    // déposée → signée ; une convention signée ne se modifie plus ensuite (409)
+    signer: (id) => request(`/conventions-stage/${encodeURIComponent(id)}/signature`, { method: 'POST' }),
+    // déposée → refusée, motif obligatoire (5 à 300 caractères)
+    refuser: (id, motif) => request(`/conventions-stage/${encodeURIComponent(id)}/refus`, { method: 'POST', body: { motif } }),
+    supprimer: (id) => request(`/conventions-stage/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 };

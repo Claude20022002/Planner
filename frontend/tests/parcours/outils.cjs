@@ -5,6 +5,7 @@
  */
 const fs = require("node:fs");
 const path = require("node:path");
+const { pathToFileURL } = require("node:url");
 const { expect } = require("@playwright/test");
 
 const API = `http://127.0.0.1:${process.env.PARCOURS_PORT_API || "5001"}/api`;
@@ -86,4 +87,32 @@ const ouvrirClasse = async (page, seance) => {
   return { idCours, idGroupe };
 };
 
-module.exports = { lireDonnees, seConnecter, scannerCommeMobile, publierMois, supprimerModule, enTeteCsrf, ouvrirClasse };
+/**
+ * Décale une date civile (AAAA-MM-JJ) de n jours, à midi UTC. Même calendrier que `plusJours`
+ * (backend/services/presences/apresCoup.js) : pas un instant moins 24 h, qui change de jour au
+ * mauvais endroit quand la journée n'a pas 24 heures.
+ */
+const plusJours = (date, n) => {
+  const d = new Date(`${String(date).slice(0, 10)}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+
+/**
+ * Jour de l'école à l'instant de l'appel : GET /api/etablissement, puis `configurerHorloge` et
+ * `aujourdhui` de shared/dates.js, chargés par import() (ce fichier est en CommonJS, dates.js en
+ * module ES). Le calcul n'est pas recopié.
+ */
+const jourEcole = async () => {
+  const reponse = await fetch(`${API}/etablissement`);
+  if (!reponse.ok) throw new Error(`Horloge de l'école illisible (${reponse.status}).`);
+  const { horloge } = await reponse.json();
+  const { configurerHorloge, aujourdhui } = await import(pathToFileURL(path.join(__dirname, "../../../shared/dates.js")).href);
+  if (!configurerHorloge(horloge)) throw new Error("Horloge de l'école illisible.");
+  return aujourdhui();
+};
+
+/** Veille civile du jour de l'école, au moment de l'appel. */
+const hierEcole = async () => plusJours(await jourEcole(), -1);
+
+module.exports = { lireDonnees, seConnecter, scannerCommeMobile, publierMois, supprimerModule, enTeteCsrf, ouvrirClasse, jourEcole, hierEcole };

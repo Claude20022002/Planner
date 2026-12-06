@@ -8,6 +8,7 @@ import { chargerAvisStage, chargerIdeesProjet, chargerMesCours, chargerSeances, 
 import Etagere, { Couverture, useLargeurCouverture } from '../../bibliotheque/Etagere';
 import CarteStage from '../../bibliotheque/CarteStage';
 import CarteIdee from '../../bibliotheque/CarteIdee';
+import CarteOffresStage from '../../bibliotheque/CarteOffresStage';
 import { formatDe, formatTaille } from '../../documents/fichiers';
 import { CIBLE_TACTILE, creerStyles, espace, lineColor, useTheme } from '../../theme';
 import { useMargeOnglets } from '../../verre/Verre';
@@ -234,6 +235,8 @@ export default function Bibliotheque() {
             ) : null}
           </View>
         ) : null}
+        {/* Offres de stage publiées par l'école (STA-01) : carte à part, la publication reste sur le site */}
+        {!enRecherche ? <CarteOffresStage /> : null}
         {!enRecherche && !etat.chargement && !etat.indisponible && stages.length === 0 ? <Message discret>{t('app.bibliotheque.aucunStage')}</Message> : null}
         {stagesAffiches.map((a) => (
           <CarteStage key={a.id} avis={a} />

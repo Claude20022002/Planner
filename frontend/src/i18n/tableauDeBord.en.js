@@ -1,5 +1,13 @@
 /** Texts of the administration dashboard (UIX-11): blocks, figures, side panels and periods. */
 export default {
+  navigationAdmin: "Administration navigation",
+  filtres: {
+    mois: "Reporting month",
+    campus: "Campus for upcoming sessions",
+    tousCampus: "All campuses",
+    reinitialiser: "Reset filters",
+    erreurCampus: "Could not load the campus list.",
+  },
   erreurBloc: 'This block could not load. The others are still up to date.',
   erreurVolet: 'The rows could not load.',
   aucuneLigne: 'No rows for this period.',
@@ -17,9 +25,7 @@ export default {
     seances: {
       titre: 'Next departures · campus',
       periode: 'Today and the next 2 days',
-      vide: 'No sessions on campus today.',
-      tousBatiments: 'All buildings',
-      filtrerBatiment: 'Filter by building',
+      vide: "No upcoming sessions in this period.",
       emplois: 'Timetables',
     },
     aTraiter: {

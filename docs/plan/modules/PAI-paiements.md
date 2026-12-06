@@ -22,6 +22,16 @@ L'inventaire le dit : le vrai problème est d'**imputer chaque paiement au bon �
 
 **Rien.** Planner n'encaisse rien aujourd'hui. FIN-01 (reçus numérotés sans trou, annulation par écriture inverse) est prévu, mais pas codé.
 
+## Actions par rôle
+
+Recopié du [parcours et applications](../parcours-et-applications.md), § 5, validé par le chef le 4 déc. Ce que le module apporte à l'administration est vendu ; les actions des rôles sont gratuites pour la personne. ★ : l'action existe aussi sans le module, sous sa forme simple (§ 4 du document).
+
+- **Vendu** : avec Frais et caisse.
+- **Scolarité, administration** : rapprochement des paiements.
+- **Enseignant** : —
+- **Étudiant** : payer en ligne.
+- **Parent** : payer en ligne.
+
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |

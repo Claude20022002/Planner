@@ -27,7 +27,7 @@ const seanceDeplacee = (affectation, { date, id_creneau, id_salle }) => ({
 export const verifierPlace = async (affectation, place, { forcer = false, justification = null } = {}) => {
     const { violations } = await verifierSeance(seanceDeplacee(affectation, place));
     if (!violations.some((v) => v.bloquant)) return;
-    if (!forcer) throw new ViolationsBloquantes(violations);
+    if (violations.some((v) => v.forceable === false) || !forcer) throw new ViolationsBloquantes(violations);
     if (!String(justification || "").trim()) throw new ErreurMetier("Indiquez pourquoi le report est validé malgré les règles", 400);
 };
 

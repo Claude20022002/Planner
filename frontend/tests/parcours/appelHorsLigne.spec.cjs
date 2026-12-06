@@ -1,6 +1,6 @@
 /** Recette MOB-08. Coupure avant la première coche et après le commit précédent le reçu. */
 const { test, expect } = require("@playwright/test");
-const { lireDonnees, seConnecter } = require("./outils.cjs");
+const { lireDonnees, seConnecter, jourEcole } = require("./outils.cjs");
 
 const mesurer = async (reponse) => {
   const requete = reponse.request();
@@ -15,7 +15,11 @@ const mesurer = async (reponse) => {
 test("un brouillon chiffré reprend après rechargement et renvoie le même lot si le reçu est perdu", async ({ page, context }, info) => {
   test.setTimeout(90_000);
   const { appelHorsLigne, motDePasse } = lireDonnees();
-  const { id, email, etudiant } = appelHorsLigne;
+  const jour = await jourEcole();
+  const seance = (appelHorsLigne.seances ?? []).find((s) => s.date === jour);
+  if (!seance) throw new Error(`Aucune séance hors ligne le ${jour}, jour de l'école.`);
+  const { id } = seance;
+  const { email, etudiant } = appelHorsLigne;
   const lent = process.env.PARCOURS_APPEL_SLOW_3G === "1";
   const reseau = lent ? await context.newCDPSession(page) : null;
   const reconnecter = async () => {

@@ -58,6 +58,7 @@ import PasserelleWeb from "./PasserelleWeb.js";
 import Annonce from "./Annonce.js";
 import AnnonceDestinataire from "./AnnonceDestinataire.js";
 import AnnoncePieceJointe from "./AnnoncePieceJointe.js";
+import OffreStage from "./OffreStage.js";
 // Cycle volontaire : services/push.js n'utilise les modèles qu'à l'appel, jamais au chargement
 import { planifierPush } from "../services/push.js";
 import AuthSession from "./AuthSession.js";
@@ -81,6 +82,7 @@ import { MediaQuiz, Questionnaire, QuestionQuiz, SessionQuiz, TentativeQuiz, Usa
 import { ParticipationJeu, PropositionJeu, SessionJeu, relierSessionsJeu } from "./sessionsJeu.js";
 import { JoueurDirect, ReponseDirect, relierQuizDirect } from "./quizDirect.js";
 import { DocumentBibliotheque, NoteDocument, TelechargementDocument, relierBibliotheque } from "./bibliotheque.js";
+import { AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve, TuteurStage, ConventionStage, relierStages } from "./stages.js";
 
 // ==================== RELATIONS USER ====================
 
@@ -609,6 +611,10 @@ Annonce.hasOne(AnnoncePieceJointe, { foreignKey: "id_annonce", as: "pieceJointe"
 AnnonceDestinataire.belongsTo(Annonce, { foreignKey: "id_annonce", as: "annonce" });
 AnnonceDestinataire.belongsTo(Users, { foreignKey: "id_user", as: "user", targetKey: "id_user" });
 
+// Offres de stage (STA-01) : une filière facultative, un auteur obligatoire
+OffreStage.belongsTo(Filiere, { foreignKey: "id_filiere", as: "filiere", targetKey: "id_filiere" });
+OffreStage.belongsTo(Users, { foreignKey: "id_user_auteur", as: "auteur", targetKey: "id_user" });
+
 // Réglages du moteur de planification : une version et ses valeurs (lot MP-1)
 VersionParametres.hasMany(ValeurParametre, { foreignKey: "id_version", as: "valeurs", onDelete: "CASCADE" });
 ValeurParametre.belongsTo(VersionParametres, { foreignKey: "id_version", as: "version" });
@@ -634,6 +640,7 @@ relierSessionsJeu({ Users, Cours });
 // Quiz en direct du Studio (migration 0046)
 relierQuizDirect({ Users, SessionQuiz });
 relierBibliotheque({ Users, Cours }); // Bibliothèque reconstruite (migration 0087, BIB-05)
+relierStages({ Users, Filiere, OffreStage }); // Avis de stage, idées de projet (0103, STA-03), anciens élèves (0104, STA-04), conventions (0105, STA-02)
 
 // Export de tous les modèles
 export {
@@ -715,6 +722,7 @@ export {
     Annonce,
     AnnonceDestinataire,
     AnnoncePieceJointe,
+    OffreStage,
     Questionnaire,
     QuestionQuiz,
     MediaQuiz,
@@ -727,4 +735,6 @@ export {
     JoueurDirect,
     ReponseDirect,
     DocumentBibliotheque, NoteDocument, TelechargementDocument,
+    AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve,
+    TuteurStage, ConventionStage,
 };

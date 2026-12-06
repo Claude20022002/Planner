@@ -15,6 +15,7 @@ export default function useBrouillon() {
             enleverContrainte: (cle) => envoyer({ type: 'enleverContrainte', cle }),
             retirerEnVigueur: (id) => envoyer({ type: 'retirerEnVigueur', id }),
             garderEnVigueur: (id) => envoyer({ type: 'garderEnVigueur', id }),
+            confirmerMarge: (confirmation) => envoyer({ type: 'confirmerMarge', confirmation }),
         }),
         []
     );

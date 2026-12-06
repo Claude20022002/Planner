@@ -26,6 +26,16 @@ Dans ces structures, **la preuve conditionne le paiement** : une feuille de pré
   - la session n'existe pas : tout est rangé par année et par période ;
   - ni convention, ni émargement signé, ni attestation, ni financeur.
 
+## Actions par rôle
+
+Recopié du [parcours et applications](../parcours-et-applications.md), § 5, validé par le chef le 4 déc. Ce que le module apporte à l'administration est vendu ; les actions des rôles sont gratuites pour la personne. ★ : l'action existe aussi sans le module, sous sa forme simple (§ 4 du document).
+
+- **Vendu** : oui.
+- **Scolarité, administration** : sessions de formation continue, financeurs, feuilles d'émargement.
+- **Enseignant** : animer une session.
+- **Étudiant** : suivre une session, signer sa présence.
+- **Parent** : —
+
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |

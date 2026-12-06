@@ -1,6 +1,6 @@
 import { resetDatabase, closeDatabase, createUser, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
-import { Creneau, Disponibilite, Enseignant, Notification } from "../../models/index.js";
+import { Creneau, Disponibilite, Enseignant, Notification, PasswordResetToken, Users } from "../../models/index.js";
 
 let admin;
 let permanent;
@@ -232,5 +232,56 @@ describe("Responsable de filière : préparation limitée à sa filière", () =>
     test("seule l'administration nomme les responsables", async () => {
         const response = await clients.responsable.send("post", `/api/filieres/${filiereG.filiere.id_filiere}/responsables`, { id_user: responsable.id_user });
         expect(response.status).toBe(403);
+    });
+});
+
+const ligneEnseignant = (email, champs = {}) => ({
+    email, nom: "Martin", prenom: "Alice", specialite: "Mathématiques", departement: "Sciences", ...champs,
+});
+
+// Les Notification de ce fichier suivent les services, pas les invitations.
+// Une invitation laisse un jeton ; une ligne refusée ne doit pas en ajouter.
+describe("Import des enseignants : champs obligatoires avant toute écriture", () => {
+    const importer = (enseignants) => clients.admin.send("post", "/api/enseignants/import", { enseignants });
+
+    test("une ligne sans département ne crée aucun compte et n'invite pas", async () => {
+        const email = "sans.departement@hestim.test";
+        const jetons = await PasswordResetToken.count();
+        const reponse = await importer([ligneEnseignant(email, { departement: "  " })]);
+        expect(reponse.status).toBe(201);
+        expect(reponse.body).toMatchObject({ errorCount: 1, successCount: 0 });
+        expect(reponse.body.errors[0].error).toContain("département");
+        expect(await Users.findOne({ where: { email } })).toBeNull();
+        expect(await PasswordResetToken.count()).toBe(jetons);
+    });
+
+    test("une ligne sans spécialité ne crée aucun compte et n'invite pas", async () => {
+        const email = "sans.specialite@hestim.test";
+        const jetons = await PasswordResetToken.count();
+        const reponse = await importer([ligneEnseignant(email, { specialite: "" })]);
+        expect(reponse.status).toBe(201);
+        expect(reponse.body).toMatchObject({ errorCount: 1, successCount: 0 });
+        expect(reponse.body.errors[0].error).toContain("spécialité");
+        expect(await Users.findOne({ where: { email } })).toBeNull();
+        expect(await PasswordResetToken.count()).toBe(jetons);
+    });
+
+    test("un fichier mixte crée la ligne valide et refuse celle sans département", async () => {
+        const valide = "valide.import@hestim.test";
+        const refuse = "mixte.sans.departement@hestim.test";
+        const jetons = await PasswordResetToken.count();
+        const reponse = await importer([
+            ligneEnseignant(valide),
+            ligneEnseignant(refuse, { departement: "" }),
+        ]);
+        expect(reponse.status).toBe(201);
+        expect(reponse.body).toMatchObject({ successCount: 1, errorCount: 1 });
+        expect(reponse.body.errors[0].error).toContain("département");
+        const compte = await Users.findOne({ where: { email: valide } });
+        expect(compte).not.toBeNull();
+        expect(await Enseignant.findByPk(compte.id_user)).toMatchObject({ specialite: "Mathématiques", departement: "Sciences" });
+        expect(await Users.findOne({ where: { email: refuse } })).toBeNull();
+        expect(await PasswordResetToken.count({ where: { id_user: compte.id_user } })).toBe(1);
+        expect(await PasswordResetToken.count()).toBe(jetons + 1);
     });
 });

@@ -6,6 +6,8 @@
 - la préparation des quiz par l'IA, quand elle est activée ;
 - la sortie de ClassQuiz.
 
+**Gratuit, dans l'espace enseignant** ([parcours et applications](../parcours-et-applications.md), § 4, réponse 16 du chef, 4 déc.) : créer un quiz, y compris à partir de ses ressources, le lancer en direct en classe, faire un sondage. Ce module n'est pas vendu ; la génération par l'IA suit le quota d'[IAG](IAG-ia.md).
+
 Module né le 27 nov. de la séparation des quiz et des jeux (QJE-17, [conception](../../conception/jeux/qje-17-separer-quiz-jeux.md)). Les jeux sont dans [JEU](JEU-jeux-pedagogiques.md), l'IA dans [IAG](IAG-ia.md). **Les fonctions QJE-xx gardent leur numéro** ; une fonction nouvelle prend le code `QUI-` (table de correspondance : [README](../README.md), § 1).
 
 **Hors module** :

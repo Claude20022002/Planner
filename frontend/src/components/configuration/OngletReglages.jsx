@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Box, Button, Paper } from '@mui/material';
 import { TableSkeleton } from '../../design-system/components/PremiumSkeleton';
 import LigneReglage from './LigneReglage';
+import SectionMarge from './SectionMarge';
 
 export default function OngletReglages({ configuration, brouillon, refusParCle }) {
     const { t } = useTranslation();
@@ -30,21 +31,24 @@ export default function OngletReglages({ configuration, brouillon, refusParCle }
             </Box>
         );
     }
-    const { reglages } = configuration.donnees;
+    const { reglages, marge } = configuration.donnees;
     const { brouillon: b } = brouillon;
     return (
-        <Paper sx={{ border: '1px solid', borderColor: 'divider', '& > :first-of-type': { borderTop: 0 } }}>
-            {reglages.map((r) => (
-                <LigneReglage
-                    key={`${r.id}:${r.valeur}:${b.tour}`}
-                    reglage={r}
-                    entree={b.reglages[r.id]}
-                    refusServeur={refusParCle.get(r.id)}
-                    onPoser={brouillon.poser}
-                    onRevenir={brouillon.revenir}
-                    onRetirer={brouillon.retirer}
-                />
-            ))}
-        </Paper>
+        <>
+            <Paper sx={{ border: '1px solid', borderColor: 'divider', '& > :first-of-type': { borderTop: 0 } }}>
+                {reglages.map((r) => (
+                    <LigneReglage
+                        key={`${r.id}:${r.valeur}:${b.tour}`}
+                        reglage={r}
+                        entree={b.reglages[r.id]}
+                        refusServeur={refusParCle.get(r.id)}
+                        onPoser={brouillon.poser}
+                        onRevenir={brouillon.revenir}
+                        onRetirer={brouillon.retirer}
+                    />
+                ))}
+            </Paper>
+            <SectionMarge marge={marge} brouillon={brouillon} refusParCle={refusParCle} />
+        </>
     );
 }

@@ -21,6 +21,7 @@ import { TableSkeleton } from '../../design-system/components/PremiumSkeleton';
 import ListeSeances from '../../components/affectations/ListeSeances';
 import SeanceDialog from '../../components/affectations/SeanceDialog';
 import { valeursVides, validationSchema } from '../../components/affectations/formulaire';
+import { succesSeance } from '../../components/configuration/margeAffichage';
 import OngletsEmploisDuTemps from '../../components/gestion/OngletsEmploisDuTemps';
 
 export default function Affectations() {
@@ -130,9 +131,8 @@ export default function Affectations() {
                 const envoyer = (extra = {}) =>
                     editing ? affectationAPI.update(editing.id_affectation, { ...dataToSend, ...extra }) : affectationAPI.create({ ...dataToSend, ...extra });
                 const apresEnregistrement = async (reponse) => {
-                    const avertissements = (reponse.violations || []).filter((v) => !v.bloquant).length;
                     const base = reponse.force ? t('rules.forced') : editing ? 'Séance modifiée avec succès' : 'Séance planifiée avec succès';
-                    setSuccess(avertissements ? `${base} · ${t('rules.warningsCount', { count: avertissements })}` : base);
+                    setSuccess(succesSeance(base, reponse.violations));
                     setViolations(null);
                     formik.resetForm();
                     setOpen(false);

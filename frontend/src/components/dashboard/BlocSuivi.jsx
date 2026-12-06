@@ -6,15 +6,14 @@ import Bloc from './Bloc';
 import { ListeChiffres } from './Chiffre';
 import useBloc from './useBloc';
 import { VOLETS } from './lignesDuVolet';
-import { moisEnCours, nomMois, nomPeriode, periodeEnCours } from './periodes';
+import { nomMois, nomPeriode, periodeEnCours } from './periodes';
 
 /** Les données du bloc : la période en cours (règle de la page Suivi), ses enseignements, les heures du mois. */
-const charger = async () => {
-  const mois = moisEnCours();
+const charger = async (mois) => {
   const [annees, enseignants] = await Promise.all([calendrierAPI.getAnnees(), suiviAPI.enseignants(mois)]);
   const periode = periodeEnCours(annees);
   const modules = periode ? await suiviAPI.modules({ id_periode: periode.id_periode }) : null;
-  return { mois, periode, modules, enseignants };
+  return { periode, modules, enseignants };
 };
 
 const arrondi = (n) => Math.round(n * 10) / 10;
@@ -24,11 +23,10 @@ const arrondi = (n) => Math.round(n * 10) / 10;
  * heures réalisées du mois par les enseignants (vacataires compris, pour la paie). Les deux chiffres
  * comptent les lignes de leur volet (lignesDuVolet).
  */
-export default function BlocSuivi({ ouvrir }) {
+export default function BlocSuivi({ ouvrir, mois, moisCourant }) {
   const { t, i18n } = useTranslation();
-  const { donnees, chargement, erreur, recharger } = useBloc(useCallback(charger, []));
+  const { donnees, chargement, erreur, recharger } = useBloc(useCallback(() => charger(mois), [mois]));
   const periode = donnees?.periode;
-  const mois = donnees?.mois ?? moisEnCours();
   const nom = nomPeriode(periode);
 
   const chiffres = [
@@ -47,7 +45,7 @@ export default function BlocSuivi({ ouvrir }) {
       valeur: donnees ? arrondi(VOLETS.heuresMois.lignes(donnees.enseignants).reduce((s, l) => s + (l.heures_realisees || 0), 0)) : null,
       unite: 'h',
       libelle: t('tableauDeBord.blocs.suivi.heures'),
-      periode: t('tableauDeBord.ceMois'),
+      periode: mois === moisCourant ? t('tableauDeBord.ceMois') : nomMois(mois, i18n.language),
       parametres: { mois },
       periodeTexte: nomMois(mois, i18n.language),
     },

@@ -19,6 +19,16 @@ Un tableau de bord ne vaut que ce que vaut la saisie : PIL ne montre que des chi
 - **Statistiques de l'emploi du temps** : écran « Statistiques » (occupation des salles, charge des enseignants) ; `services/statistiques/usage.js`.
 - **Absent** : trésorerie, présence des enseignants, avancement des notes.
 
+## Actions par rôle
+
+Recopié du [parcours et applications](../parcours-et-applications.md), § 5, validé par le chef le 4 déc. Ce que le module apporte à l'administration est vendu ; les actions des rôles sont gratuites pour la personne. ★ : l'action existe aussi sans le module, sous sa forme simple (§ 4 du document).
+
+- **Vendu** : avec un autre module.
+- **Scolarité, administration** : tableaux de bord ; campagnes d'avis sur les enseignants (question 3).
+- **Enseignant** : voir les résultats qui le concernent.
+- **Étudiant** : répondre aux campagnes.
+- **Parent** : —
+
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |

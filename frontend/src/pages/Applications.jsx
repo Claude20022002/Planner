@@ -16,6 +16,7 @@ export default function Applications() {
   const [recherche, setRecherche] = useState('');
   const catalogue = construireApplications(navigationFor(user));
   const applications = filtrerApplications(catalogue, recherche, t);
+  const compacte = user?.role === 'admin';
 
   return (
     <DashboardLayout>
@@ -30,7 +31,7 @@ export default function Applications() {
           slotProps={{
             input: { startAdornment: <InputAdornment position="start"><Search aria-hidden size={18} /></InputAdornment> },
           }}
-          sx={{ maxInlineSize: 540, '& .MuiInputBase-root': { borderRadius: 2, minBlockSize: 52 } }}
+          sx={{ maxInlineSize: 540, '& .MuiInputBase-root': { borderRadius: 2, minBlockSize: compacte ? 44 : 52 } }}
         />
         <Typography
           role="status"
@@ -42,7 +43,7 @@ export default function Applications() {
           {t('applications.resultats', { count: applications.length })}
         </Typography>
         {applications.length ? (
-          <GrilleApplications applications={applications} enRecherche={Boolean(recherche.trim())} />
+          <GrilleApplications applications={applications} enRecherche={Boolean(recherche.trim())} compacte={compacte} />
         ) : (
           <Box sx={{ paddingBlock: 3, borderBlockStart: '1px solid', borderColor: 'divider' }}>
             <Typography sx={{ marginBlockEnd: 1 }}>{t('applications.vide')}</Typography>

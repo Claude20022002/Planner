@@ -29,6 +29,13 @@
         { "code": "COMPATIBILITE", "nom": "Compatibilité salle et matière", "desc": "Liste directe, quand le type et les équipements ne suffisent pas.", "type": "liste_references", "src": "6.60" },
         { "code": "RESERVE_DEPARTEMENT", "nom": "Réservable par", "desc": "Qui peut réserver la salle.", "type": "enum", "valeurs": ["admin", "enseignants"], "etat": "base", "ref": "Salle.reservable_par" }
       ] },
+    { "code": "CAPACITE", "nom": "Marge de capacité des cours",
+      "defauts": { "role": "pilotage", "type": "structure", "niveaux": "G", "modifiable": "non", "defaut": {}, "etat": "parametre" },
+      "parametres": [
+        { "code": "MARGE_ACTIVE", "nom": "Marge de capacité activée", "desc": "Tant qu'elle est absente ou fausse, les barèmes par type ne sont pas lus.", "type": "booleen", "defaut": false, "modifiable": "etablissement" },
+        { "code": "MARGE_PCT", "nom": "Marge en pourcentage par type de salle", "desc": "Pourcentage de la capacité nominale. Un type absent vaut 0.", "modifiable": "etablissement" },
+        { "code": "MARGE_PLACES", "nom": "Marge en places par type de salle", "desc": "Plafond de places supplémentaires. Un type absent vaut 0 et une valeur nulle laisse agir le pourcentage seul.", "modifiable": "etablissement" }
+      ] },
     { "code": "DISPO", "nom": "Disponibilité",
       "defauts": { "role": "donnee", "niveaux": "I", "cible": "salle", "priorite": 2, "validite": "datee", "etat": "absent" },
       "parametres": [

@@ -34,6 +34,8 @@ module.exports = defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: [["list"], ["html", { outputFolder: "playwright-report-parcours", open: "never" }]],
   globalTeardown: "./tests/parcours/arret.cjs",
+  // QUA-14 : l'attente de minuit n'existe que pour la preuve. La CI ne pose pas la variable.
+  ...(process.env.PARCOURS_PREUVE_MINUIT === "1" ? { globalSetup: "./tests/parcours/attenteMinuit.mjs" } : {}),
   use: {
     baseURL: `http://localhost:${portSite}`,
     locale: "fr-FR",
