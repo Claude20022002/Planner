@@ -13,8 +13,9 @@ Le critère du module reste : « une convention signée ne se modifie plus ; la 
 
 - STA-01 livrée (PR #230, fusionnée) : offres de stage, filières, droits « administration ou responsable de filière ».
 - STA-03 livrée : avis et idées, avec la même règle de filière figée au dépôt.
-- STA-04 en revue : annuaire des anciens.
-- **Absent** : convention, tuteur, présence en entreprise, jalons.
+- STA-04 livrée (PR #399, fusionnée) : annuaire des anciens.
+- **Livré par ce plan** (PR #400, fusionnée le 6 décembre, `7b9b0d4f`) : la convention, son tuteur et sa revue.
+- **Absent** : la présence en entreprise et les jalons, au lot suivant (§ 12).
 
 ## 3. Décisions
 
