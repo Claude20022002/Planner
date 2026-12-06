@@ -787,6 +787,27 @@ export const offreStageAPI = {
     publique: (jeton) => request(`/offres-stage/publiques/${encodeURIComponent(jeton)}`),
 };
 
+// ==================== DOCUMENTS VÉRIFIABLES (DOC-01) ====================
+export const documentsAPI = {
+    // Modèles de l'école (administration) : { data: [{ id, type, titre, corps, demandable, validite_jours, actif, cree_le, modifie_le }] }
+    modeles: () => request('/documents/modeles'),
+    // { code_type, titre, corps_modele, validite_jours?, demandable?, actif? }
+    creerModele: (modele) => request('/documents/modeles', { method: 'POST', body: modele }),
+    modifierModele: (id, modele) => request(`/documents/modeles/${encodeURIComponent(id)}`, { method: 'PUT', body: modele }),
+    // Registre : { data: [{ id, id_modele, type, titre, ecole, personne, texte, code, delivre_le, expire_le, statut }] }
+    // (administration : tout ; étudiant : ses documents). Filtres : id_user, statut, type, code
+    lister: (filtres = {}) => {
+        const params = Object.fromEntries(Object.entries(filtres).filter(([, v]) => v !== '' && v !== null && v !== undefined));
+        const query = new URLSearchParams(params).toString();
+        return request(query ? `/documents?${query}` : '/documents');
+    },
+    detail: (id) => request(`/documents/${encodeURIComponent(id)}`),
+    // { id_modele, id_user, filiere?, mention? } : le contenu est figé et scellé par le serveur
+    delivrer: (donnees) => request('/documents', { method: 'POST', body: donnees }),
+    // Vérification sans compte, par le code imprimé : { statut, champs? }
+    verifier: (code) => request(`/documents/verification/${encodeURIComponent(code)}`),
+};
+
 // ==================== AGENDA ET ENVOI DE L'EMPLOI DU TEMPS (R4) ====================
 export const agendaAPI = {
     // { chemin: '/api/agenda/<jeton>.ics', cree_le }

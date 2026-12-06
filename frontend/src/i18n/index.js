@@ -51,6 +51,8 @@ import tableauDeBordFr from './tableauDeBord.fr.js';
 import tableauDeBordEn from './tableauDeBord.en.js';
 import offresStageFr from './offresStage.fr.js';
 import offresStageEn from './offresStage.en.js';
+import documentsFr from './documents.fr.js';
+import documentsEn from './documents.en.js';
 import { fr as appelHorsLigneFr, en as appelHorsLigneEn } from './appelHorsLigne.js';
 import { fr as simulationsFr, en as simulationsEn } from '../../../shared/simulations/i18n.js';
 
@@ -102,6 +104,7 @@ i18n.use(initReactI18next).init({
             avisStage: avisStageFr,
             annuaire: annuaireFr,
             conventions: conventionsFr,
+            documents: documentsFr,
         },
     },
     en: {
@@ -131,6 +134,7 @@ i18n.use(initReactI18next).init({
             avisStage: avisStageEn,
             annuaire: annuaireEn,
             conventions: conventionsEn,
+            documents: documentsEn,
         },
     },
     // L'arabe n'est pas encore proposé au choix (LANGUAGES) : les écrans de STA-03 et de STA-02 sont

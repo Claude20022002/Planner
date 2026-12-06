@@ -1,0 +1,57 @@
+import { DataTypes } from "sequelize";
+import sequelize from "../config/db.js";
+import { STATUTS_DOCUMENT, TYPES_DOCUMENT } from "../../shared/documents.js";
+
+/**
+ * Documents vérifiables (migration 0094, DOC-01 ; docs/conception/documents/doc-01-certificats.md, § 4.3).
+ * Réunis ici, comme les tables de la Bibliothèque, pour ne pas allonger models/definitions.js, qui les
+ * réexporte avec leurs relations.
+ *
+ * Un document délivré est un registre : son contenu est figé à la délivrance et scellé (empreinte
+ * HMAC, services/documents/empreinte.js). On ne le modifie pas ; une correction passe par un nouveau
+ * document qui remplace l'ancien. Le code de vérification est le seul identifiant public.
+ */
+
+const options = (tableName, extra = {}) => ({ tableName, freezeTableName: true, ...extra });
+
+/** Le texte qu'une école délivre : un titre, un corps à variables, une validité facultative. */
+export const ModeleDocument = sequelize.define(
+    "ModeleDocument",
+    {
+        id_modele: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
+        code_type: { type: DataTypes.STRING(30), allowNull: false, validate: { isIn: [TYPES_DOCUMENT] } },
+        titre: { type: DataTypes.STRING(150), allowNull: false, validate: { notEmpty: true, len: [3, 150] } },
+        corps_modele: { type: DataTypes.TEXT, allowNull: false, validate: { notEmpty: true } },
+        demandable: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+        validite_jours: { type: DataTypes.SMALLINT.UNSIGNED, allowNull: true, validate: { min: 1, max: 3650 } },
+        actif: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+    },
+    options("ModelesDocuments")
+);
+
+/** Le registre des documents délivrés. */
+export const DocumentDelivre = sequelize.define(
+    "DocumentDelivre",
+    {
+        id_document: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
+        id_modele: { type: DataTypes.INTEGER, allowNull: false },
+        // Nul si le compte a été supprimé : le contenu figé porte le nom, plus la jointure (plan, Q14)
+        id_user: { type: DataTypes.INTEGER, allowNull: true },
+        code_verification: { type: DataTypes.CHAR(14), allowNull: false, unique: true },
+        contenu_fige: { type: DataTypes.JSON, allowNull: false },
+        empreinte: { type: DataTypes.STRING(80), allowNull: false },
+        delivre_le: { type: DataTypes.DATE, allowNull: false },
+        delivre_par: { type: DataTypes.INTEGER, allowNull: true },
+        statut: { type: DataTypes.STRING(12), allowNull: false, defaultValue: "delivre", validate: { isIn: [STATUTS_DOCUMENT] } },
+        id_remplace: { type: DataTypes.INTEGER, allowNull: true },
+        expire_le: { type: DataTypes.DATEONLY, allowNull: true },
+    },
+    options("DocumentsDelivres")
+);
+
+/** Relations des documents, appelées par models/definitions.js. */
+export const relierDocuments = ({ Users }) => {
+    DocumentDelivre.belongsTo(ModeleDocument, { foreignKey: "id_modele", as: "modele", targetKey: "id_modele" });
+    DocumentDelivre.belongsTo(Users, { foreignKey: "id_user", as: "personne", targetKey: "id_user" });
+    DocumentDelivre.belongsTo(Users, { foreignKey: "delivre_par", as: "auteur", targetKey: "id_user" });
+};

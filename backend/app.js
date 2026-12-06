@@ -69,6 +69,8 @@ import ideeProjetRoutes from "./routes/ideeProjetRoutes.js";
 import ancienRoutes from "./routes/ancienRoutes.js";
 // Conventions de stage et tuteur (STA-02, docs/conception/stages/sta-02-conventions.md)
 import conventionStageRoutes from "./routes/conventionStageRoutes.js";
+// Documents vérifiables (DOC-01, docs/conception/documents/doc-01-certificats.md)
+import documentRoutes, { documentsPubliques } from "./routes/documentRoutes.js";
 import { mesurerRequetes } from "./middleware/mesureMiddleware.js";
 import { MONTAGE as OIDC_MONTAGE } from "./services/oidc/provider.js";
 
@@ -153,6 +155,10 @@ app.use(logger);
 // gardes de session ; le routeur pose son propre limiteur, no-store et noindex
 app.use("/api/offres-stage/publiques", offreStagePubliques);
 
+// Vérification publique d'un document (DOC-01) : lecture seule par le code, sans compte donc avant
+// CSRF et les gardes de session ; le routeur pose son propre limiteur, no-store et noindex
+app.use("/api/documents/verification", documentsPubliques);
+
 // ==================== ROUTES ====================
 
 // Protection CSRF (cookie-to-header) sur toutes les méthodes modifiantes ;
@@ -229,6 +235,7 @@ app.use("/api/avis-stage", avisStageRoutes);
 app.use("/api/idees-projet", ideeProjetRoutes);
 app.use("/api/anciens", ancienRoutes);
 app.use("/api/conventions-stage", conventionStageRoutes);
+app.use("/api/documents", documentRoutes);
 
 app.get("/", (req, res) => {
     res.json({

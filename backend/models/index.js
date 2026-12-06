@@ -117,3 +117,5 @@ export const DemandeIdeeProjet = resolveur("DemandeIdeeProjet");
 export const AncienEleve = resolveur("AncienEleve");
 export const TuteurStage = resolveur("TuteurStage");
 export const ConventionStage = resolveur("ConventionStage");
+export const ModeleDocument = resolveur("ModeleDocument");
+export const DocumentDelivre = resolveur("DocumentDelivre");
