@@ -3,16 +3,23 @@ import { authenticateToken } from "../middleware/authMiddleware.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { creerModele, detailDocument, emettreDocument, listeDocuments, listeModeles, modifierModele } from "../services/documents/delivrance.js";
+import { revoquerDocument } from "../services/documents/revocation.js";
+import { archiverDocument, lireArchiveDocument } from "../services/documents/archive.js";
 import { verifierParCode } from "../services/documents/verification.js";
+import { contexteDe } from "../services/journalSecurite.js";
 
 /**
- * Documents vérifiables (DOC-01, docs/conception/documents/doc-01-certificats.md) :
+ * Documents vérifiables (DOC-01, docs/conception/documents/doc-01-certificats.md ; DOC-02,
+ * docs/conception/documents/doc-02-diplomes.md) :
  *  - GET  /api/documents/modeles        les modèles de l'école (administration)
- *  - POST /api/documents/modeles        { code_type, titre, corps_modele, validite_jours? }
+ *  - POST /api/documents/modeles        { code_type, titre, corps_modele, validite_jours?, champs_publics? }
  *  - PUT  /api/documents/modeles/:id    modification d'un modèle
  *  - GET  /api/documents                le registre (administration : tout ; étudiant : le sien)
  *  - POST /api/documents                { id_modele, id_user, filiere?, mention? } délivre
  *  - GET  /api/documents/:id            un document (administration, ou la personne concernée)
+ *  - POST /api/documents/:id/revocation { motif } révoque (administration, définitif)
+ *  - POST /api/documents/:id/archive    dépose ou redépose l'archive HTML (administration)
+ *  - GET  /api/documents/:id/archive    relit l'archive HTML (administration, pièce jointe)
  *
  * Le routeur public de vérification est plus bas : monté avant CSRF et les gardes de session.
  */
@@ -47,6 +54,31 @@ router.post("/", planification(async (req, res) => {
 
 router.get("/:id", planification(async (req, res) => {
     res.json(await detailDocument(req.user, idDe(req)));
+}));
+
+// Révocation (DOC-02, Q4) : l'administration seule, avec un motif qui va au journal de sécurité
+router.post("/:id/revocation", planification(async (req, res) => {
+    res.json(await revoquerDocument(req.user, idDe(req), req.body ?? {}, contexteDe(req)));
+}));
+
+// « Archiver à nouveau » (DOC-02, Q8) : même rendu, même clé ; l'échec du stockage se voit ici
+router.post("/:id/archive", planification(async (req, res) => {
+    res.json(await archiverDocument(req.user, idDe(req)));
+}));
+
+/**
+ * Relecture de l'archive HTML : servie en pièce jointe, jamais rendue dans l'origine du site — le
+ * HTML est échappé à la génération, et ces en-têtes ferment la porte à tout ce qui ne serait pas
+ * du document (plan DOC-02, § 7).
+ */
+router.get("/:id/archive", planification(async (req, res) => {
+    const html = await lireArchiveDocument(req.user, idDe(req));
+    res.set("Content-Type", "text/html; charset=utf-8");
+    res.set("Content-Disposition", `attachment; filename="document-${idDe(req)}.html"`);
+    res.set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'");
+    res.set("X-Content-Type-Options", "nosniff");
+    res.set("Cache-Control", "no-store");
+    res.send(html);
 }));
 
 export default router;

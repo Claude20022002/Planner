@@ -28,6 +28,8 @@ const dateLongue = (date, langue) => {
  * Vérification publique d'un document (DOC-01, /verifier-document) : le tiers saisit le code
  * imprimé sous le QR. Sans compte, aucune donnée au-delà de ce que le papier porte (le serveur
  * filtre, la page ne fait qu'afficher) ; un code inconnu ou illisible répond « invalide ».
+ * DOC-02 : le serveur peut répondre « revoque » avec sa date, et publie les champs pour tout
+ * document authentique — valide, révoqué, remplacé ou expiré —, jamais pour un contenu altéré.
  */
 export default function DocumentsVerifier() {
   const { t, i18n } = useTranslation();
@@ -137,9 +139,14 @@ export default function DocumentsVerifier() {
               <Alert severity={SEVERITE[statut] ?? 'error'}>
                 <Typography sx={{ fontWeight: 700 }}>{t(`documents.verification.${cle}`)}</Typography>
                 <Typography variant="body2">{t(`documents.verification.${cle}Aide`)}</Typography>
+                {reponse.revoque_le && (
+                  <Typography variant="body2" sx={{ mt: 0.5 }}>
+                    {t('documents.verification.revoqueLe', { date: dateLongue(reponse.revoque_le, i18n.language) })}
+                  </Typography>
+                )}
               </Alert>
 
-              {statut === 'valide' && Object.keys(champs).length > 0 && (
+              {Object.keys(champs).length > 0 && (
                 <Box>
                   <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1, textTransform: 'uppercase', letterSpacing: 0.6 }}>
                     {t('documents.verification.champs')}
@@ -169,7 +176,7 @@ export default function DocumentsVerifier() {
                 </Box>
               )}
 
-              {statut === 'valide' && champs.texte && (
+              {champs.texte && (
                 <Box>
                   <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1, textTransform: 'uppercase', letterSpacing: 0.6 }}>
                     {t('documents.verification.texte')}

@@ -1,6 +1,8 @@
 import {
     ALPHABET_CODE,
     CODE_CARACTERES,
+    STATUTS_DOCUMENT,
+    TYPES_DOCUMENT,
     anneeScolaire,
     champsImprimes,
     champsPublies,
@@ -9,14 +11,15 @@ import {
     rendre,
     serialiserCanonique,
     statutDeVerification,
+    verifierChampsPublics,
     verifierModele,
 } from "../../../shared/documents.js";
 import { tirerCode, tirerCodeLibre } from "../../services/documents/numerotation.js";
 
 /**
- * Règles pures des documents vérifiables (DOC-01, plan § 8) : format et unicité du code de
- * vérification, champs publiés, état de la vérification. Aucune base ici : ce qui se règle sans
- * elle se teste sans elle.
+ * Règles pures des documents vérifiables (DOC-01, plan § 8 ; DOC-02, plan § 8) : format et unicité
+ * du code de vérification, champs publiés et liste blanche, état de la vérification. Aucune base
+ * ici : ce qui se règle sans elle se teste sans elle.
  */
 
 describe("code de vérification", () => {
@@ -136,9 +139,51 @@ describe("texte et sérialisation", () => {
     test("un modèle est validé avant écriture, champ par champ", () => {
         const bon = { code_type: "attestation", titre: "Attestation d'assiduité", corps_modele: "Atteste que {{prenom}} {{nom}} a suivi l'année.", validite_jours: null };
         expect(verifierModele(bon)).toBeNull();
-        expect(verifierModele({ ...bon, code_type: "diplome" })).toBe("type");
+        expect(verifierModele({ ...bon, code_type: "doctorat" })).toBe("type");
         expect(verifierModele({ ...bon, titre: "  " })).toBe("titre");
         expect(verifierModele({ ...bon, corps_modele: "trop court" })).toBe("corps");
         expect(verifierModele({ ...bon, validite_jours: 4000 })).toBe("validite");
+    });
+});
+
+describe("diplôme, révocation et liste blanche (DOC-02)", () => {
+    const diplome = { code_type: "diplome", titre: "Diplôme de fin de cycle", corps_modele: "L'établissement {{ecole}} certifie que {{prenom}} {{nom}} a accompli le parcours.", validite_jours: null };
+
+    test("le diplôme est un type, la révocation un statut", () => {
+        expect(TYPES_DOCUMENT).toContain("diplome");
+        expect(STATUTS_DOCUMENT).toContain("revoque");
+        expect(verifierModele(diplome)).toBeNull();
+        expect(verifierModele({ ...diplome, validite_jours: 365 })).toBeNull();
+    });
+
+    test("une liste blanche ne retient que des clés connues, sans doublon", () => {
+        expect(verifierModele({ ...diplome, champs_publics: null })).toBeNull();
+        expect(verifierModele({ ...diplome, champs_publics: [] })).toBeNull();
+        expect(verifierModele({ ...diplome, champs_publics: ["titre", "personne.nom", "delivre_le"] })).toBeNull();
+        expect(verifierChampsPublics(["titre", "titre"])).toBe("champs");
+        expect(verifierChampsPublics(["id_document"])).toBe("champs");
+        expect(verifierChampsPublics(["titre", 3])).toBe("champs");
+        expect(verifierChampsPublics("titre")).toBe("champs");
+        // Une clé de la liste absente du papier : refusée à l'écriture du modèle, jamais à l'affichage
+        expect(verifierModele({ ...diplome, champs_publics: ["empreinte"] })).toBe("champs");
+    });
+
+    test("la liste blanche retire un champ du papier sans l'inventer", () => {
+        const contenu = {
+            type: "diplome",
+            ecole: { nom: "École Exemple" },
+            personne: { nom: "El Amrani", prenom: "Karim" },
+            titre: "Diplôme de fin de cycle",
+            mention: "Bien",
+            texte: "L'établissement École Exemple certifie…",
+            delivre_le: "2099-06-20",
+            code: "XY98-WK21-LM04",
+            champs: champsImprimes({ corps: "{{titre}} {{prenom}} {{nom}} {{mention}}" }),
+        };
+        const sansMention = champsPublies(contenu, ["type", "titre", "personne.nom", "delivre_le", "code"]);
+        expect(sansMention).toEqual({ type: "diplome", titre: "Diplôme de fin de cycle", "personne.nom": "El Amrani", delivre_le: "2099-06-20", code: "XY98-WK21-LM04" });
+        expect(champsPublies(contenu, ["mention"])).toEqual({ mention: "Bien" });
+        // Sans liste blanche, le papier fait foi
+        expect(champsPublies(contenu).mention).toBe("Bien");
     });
 });

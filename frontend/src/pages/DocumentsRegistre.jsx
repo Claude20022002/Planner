@@ -1,19 +1,23 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Alert, Box, Button, Chip, MenuItem, Stack, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField,
+  Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Skeleton, Stack, Table, TableBody, TableCell,
+  TableContainer, TableHead, TableRow, TextField, Typography,
 } from '@mui/material';
-import { PrintOutlined, Refresh } from '@mui/icons-material';
+import { ArchiveOutlined, BlockOutlined, PrintOutlined, Refresh } from '@mui/icons-material';
 import { useToast } from '../contexts/ToastContext';
 import { documentsAPI } from '../services/api';
 import { ds } from '../design-system/tokens';
-import { TYPES_DOCUMENT } from '../../../shared/documents.js';
+import { LIMITES_DOCUMENT, TYPES_DOCUMENT } from '../../../shared/documents.js';
 import { imprimerDocument } from './DocumentsPdf';
 
 /**
  * Registre des documents délivrés (DOC-01) : l'administration voit tout, l'étudiant ses documents.
  * Chaque ligne porte le contenu figé et son code, donc la réimpression ne redemande rien au serveur
  * et rend le même papier, avec le même code (plan, § 8.2).
+ *
+ * DOC-02 : l'administration révoque un document (un motif obligatoire, irréversible — le motif ne
+ * sort jamais vers le public) et l'archive ; l'archive HTML se télécharge par la route authentifiée.
  */
 const COULEUR_STATUT = { delivre: 'success', remplace: 'warning', revoque: 'error' };
 
@@ -34,6 +38,10 @@ export default function DocumentsRegistre({ admin = false }) {
   const [statut, setStatut] = useState('');
   const [idUser, setIdUser] = useState('');
   const [impression, setImpression] = useState(null);
+  const [revocation, setRevocation] = useState(null);
+  const [motif, setMotif] = useState('');
+  const [envoi, setEnvoi] = useState(false);
+  const [archivage, setArchivage] = useState(null);
 
   const charger = useCallback(() => {
     setErreur(false);
@@ -49,6 +57,48 @@ export default function DocumentsRegistre({ admin = false }) {
   useEffect(() => {
     charger();
   }, [charger]);
+
+  const ouvrirRevocation = (document) => {
+    setRevocation(document);
+    setMotif('');
+  };
+
+  const fermerRevocation = () => {
+    setRevocation(null);
+    setMotif('');
+  };
+
+  const revoquer = async (evenement) => {
+    evenement.preventDefault();
+    const propre = motif.trim();
+    if (propre.length < LIMITES_DOCUMENT.motifMin || propre.length > LIMITES_DOCUMENT.motifMax) return;
+    setEnvoi(true);
+    try {
+      await documentsAPI.revoquer(revocation.id, propre);
+      toast.success(t('documents.registre.revoquee'));
+      fermerRevocation();
+      charger();
+    } catch (echec) {
+      const code = echec?.response?.data?.code;
+      toast.error(t(`documents.registre.erreurs.${code}`, t('documents.registre.erreurs.defaut')));
+    } finally {
+      setEnvoi(false);
+    }
+  };
+
+  const archiver = async (document) => {
+    setArchivage(document.id);
+    try {
+      await documentsAPI.archiver(document.id);
+      toast.success(t('documents.registre.archivee'));
+      charger();
+    } catch (echec) {
+      const code = echec?.response?.data?.code;
+      toast.error(t(`documents.registre.erreurs.${code}`, t('documents.registre.erreurs.defaut')));
+    } finally {
+      setArchivage(null);
+    }
+  };
 
   const reimprimer = async (document) => {
     setImpression(document.id);
@@ -147,14 +197,43 @@ export default function DocumentsRegistre({ admin = false }) {
                     />
                   </TableCell>
                   <TableCell align="right">
-                    <Button
-                      size="small"
-                      startIcon={<PrintOutlined />}
-                      onClick={() => reimprimer(document)}
-                      disabled={impression === document.id}
-                    >
-                      {t('documents.registre.reimprimer')}
-                    </Button>
+                    <Stack direction="row" spacing={0.5} sx={{ justifyContent: 'flex-end' }}>
+                      <Button
+                        size="small"
+                        startIcon={<PrintOutlined />}
+                        onClick={() => reimprimer(document)}
+                        disabled={impression === document.id}
+                      >
+                        {t('documents.registre.reimprimer')}
+                      </Button>
+                      {admin && document.cle_archive && (
+                        <Button
+                          size="small"
+                          component="a"
+                          href={documentsAPI.archiveUrl(document.id)}
+                          target="_blank"
+                          rel="noopener"
+                          startIcon={<ArchiveOutlined />}
+                        >
+                          {t('documents.registre.archive')}
+                        </Button>
+                      )}
+                      {admin && !document.cle_archive && (
+                        <Button
+                          size="small"
+                          startIcon={<ArchiveOutlined />}
+                          onClick={() => archiver(document)}
+                          disabled={archivage === document.id}
+                        >
+                          {t('documents.registre.archiver')}
+                        </Button>
+                      )}
+                      {admin && document.statut === 'delivre' && (
+                        <Button size="small" color="error" startIcon={<BlockOutlined />} onClick={() => ouvrirRevocation(document)}>
+                          {t('documents.registre.revoquer')}
+                        </Button>
+                      )}
+                    </Stack>
                   </TableCell>
                 </TableRow>
               ))}
@@ -162,6 +241,36 @@ export default function DocumentsRegistre({ admin = false }) {
           </Table>
         </TableContainer>
       )}
+
+      <Dialog open={revocation !== null} onClose={fermerRevocation} fullWidth maxWidth="sm">
+        <Box component="form" onSubmit={revoquer}>
+          <DialogTitle>{t('documents.registre.revoquerTitre')}</DialogTitle>
+          <DialogContent>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              {t('documents.registre.revoquerAide', { code: revocation?.code ?? '' })}
+            </Typography>
+            <TextField
+              label={t('documents.registre.motif')}
+              value={motif}
+              onChange={(evenement) => setMotif(evenement.target.value)}
+              helperText={t('documents.registre.motifAide', { min: LIMITES_DOCUMENT.motifMin, max: LIMITES_DOCUMENT.motifMax })}
+              multiline
+              minRows={3}
+              fullWidth
+              autoFocus
+              slotProps={{ htmlInput: { maxLength: LIMITES_DOCUMENT.motifMax } }}
+            />
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={fermerRevocation} disabled={envoi}>
+              {t('documents.registre.annuler')}
+            </Button>
+            <Button type="submit" color="error" variant="contained" disabled={envoi || motif.trim().length < LIMITES_DOCUMENT.motifMin}>
+              {t('documents.registre.confirmerRevocation')}
+            </Button>
+          </DialogActions>
+        </Box>
+      </Dialog>
     </Box>
   );
 }

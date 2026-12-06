@@ -6,13 +6,15 @@ import { creerEtablissement } from "./helpers/fabriqueEtablissement.js";
 import { migrateurPour } from "../../migrations/migrator.js";
 import { dansEtablissement, etablissementParDefaut } from "../../contexte/etablissement.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
-import { DocumentDelivre, ModeleDocument, Users } from "../../models/index.js";
+import { DocumentDelivre, JournalSecurite, ModeleDocument, Users } from "../../models/index.js";
 import { emettreDocument } from "../../services/documents/delivrance.js";
 import { verifierParCode } from "../../services/documents/verification.js";
+import { definirEnvoiArchiveS3 } from "../../services/documents/stockageArchive.js";
 
 /**
- * Documents vérifiables, DOC-01 (plan § 8) : délivrance par l'administration, droits, vérification
- * publique par le code (valide, invalide, altéré), anonymisation, puis deux écoles dans deux bases
+ * Documents vérifiables (plan DOC-01 § 8 ; DOC-02 § 8) : délivrance par l'administration, droits,
+ * vérification publique par le code (valide, invalide, altéré), anonymisation, diplôme et liste
+ * blanche des champs, révocation et son journal, archive HTML, puis deux écoles dans deux bases
  * (D-01) : un code de l'une ne vaut rien dans l'autre.
  */
 
@@ -27,6 +29,39 @@ const modeles = { A: null, B: null };
 
 const dansA = (fn) => dansEtablissement(ecoleA, fn);
 const dansB = (fn) => dansEtablissement(ecoleB, fn);
+
+// Faux MinIO des archives (même esprit que tests/helpers/fauxS3.js, limité au domaine DOC) : il
+// reçoit les commandes de stockageArchive.js et garde les objets par « seau/clé »
+const fauxArchives = { objets: new Map(), appels: [], enPanne: false };
+const CONFIGURATION_S3 = {
+    S3_ENDPOINT: "http://minio.test:9000",
+    S3_ADRESSE_PUBLIQUE: "https://fichiers.planner.test",
+    S3_REGION: "us-east-1",
+    S3_SEAU: "planner",
+    S3_CLE_ACCES: "cle-de-test",
+    S3_CLE_SECRETE: "secret-de-test-0123456789",
+};
+
+const installerFauxArchives = () => {
+    Object.assign(process.env, CONFIGURATION_S3);
+    definirEnvoiArchiveS3(async (commande) => {
+        const { Bucket, Key } = commande.input;
+        fauxArchives.appels.push({ type: commande.constructor.name, seau: Bucket, cle: Key });
+        if (fauxArchives.enPanne) throw new Error("faux MinIO en panne");
+        if (commande.constructor.name === "PutObjectCommand") {
+            fauxArchives.objets.set(`${Bucket}/${Key}`, Buffer.from(commande.input.Body).toString("utf8"));
+            return {};
+        }
+        if (commande.constructor.name === "GetObjectCommand") {
+            const contenu = fauxArchives.objets.get(`${Bucket}/${Key}`);
+            if (contenu === undefined) throw new Error("NoSuchKey");
+            return { Body: { transformToByteArray: async () => new TextEncoder().encode(contenu) } };
+        }
+        throw new Error(`Commande inattendue : ${commande.constructor.name}`);
+    });
+};
+
+const cleAttendue = (nomEcole, idDocument) => `ecoles/${nomEcole}/documents-delivres/${idDocument}/document.html`;
 
 const statutDe = async (promesse) => {
     try {
@@ -58,9 +93,13 @@ beforeAll(async () => {
         };
         modeles[nom] = await modeleDe(dans);
     }
+    // L'archive (DOC-02, Q8) : faux MinIO configuré dès le départ, la délivrance archive comme en
+    // production ; le test de panne éteint le faux le temps d'une délivrance
+    installerFauxArchives();
 });
 
 afterAll(async () => {
+    definirEnvoiArchiveS3(null);
     await sequelize.query(`DROP DATABASE IF EXISTS \`${BASE_B}\``);
     await connexionB?.close();
     await closeDatabase();
@@ -68,6 +107,8 @@ afterAll(async () => {
 
 beforeEach(async () => {
     for (const dans of [dansA, dansB]) await dans(() => DocumentDelivre.destroy({ where: {} }));
+    fauxArchives.enPanne = false;
+    fauxArchives.appels.length = 0;
     resetRateLimiters();
 });
 
@@ -161,7 +202,9 @@ describe("registre et droits", () => {
         const admin = await loginAs(comptes.A.admin);
         const modeles = await admin.get("/api/documents/modeles");
         expect(modeles.status).toBe(200);
-        expect(modeles.body.data.map((modele) => modele.type).sort()).toEqual(["attestation", "certificat_scolarite", "releve"]);
+        expect(modeles.body.data.map((modele) => modele.type).sort()).toEqual(["attestation", "certificat_scolarite", "diplome", "releve"]);
+        // La liste blanche par défaut est ce que le papier imprime (DOC-02, Q6)
+        expect(modeles.body.data.every((modele) => Array.isArray(modele.champs_publics))).toBe(true);
 
         const modele = modeles.body.data.find((m) => m.type === "attestation");
         const modifie = await admin.send("put", `/api/documents/modeles/${modele.id}`, { validite_jours: 90 });
@@ -243,14 +286,207 @@ describe("deux écoles (D-01)", () => {
     });
 });
 
-describe("migration 0094", () => {
-    test("down puis up sur la base de B : les deux tables partent et reviennent avec leurs modèles", async () => {
+describe("migration 0094 puis 0096", () => {
+    test("down puis up sur la base de B : les tables, les colonnes de DOC-02 et les quatre modèles reviennent", async () => {
         const tables = async () => (await connexionB.query("SELECT TABLE_NAME AS t FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('ModelesDocuments', 'DocumentsDelivres')"))[0].map((ligne) => ligne.t).sort();
+        const colonnes = async () => (await connexionB.query("SELECT COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'DocumentsDelivres' AND COLUMN_NAME IN ('revoque_le', 'revoque_par', 'motif_revocation', 'cle_archive', 'empreinte_archive')"))[0].map((ligne) => ligne.c).sort();
+        const listeBlanche = async () => (await connexionB.query("SELECT COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ModelesDocuments' AND COLUMN_NAME = 'champs_publics'"))[0].length;
+
         expect(await tables()).toEqual(["DocumentsDelivres", "ModelesDocuments"]);
+        expect(await colonnes()).toEqual(["cle_archive", "empreinte_archive", "motif_revocation", "revoque_le", "revoque_par"]);
+        expect(await listeBlanche()).toBe(1);
+
         await migrateurPour(connexionB).down({ to: "0094-documents-delivres.js" });
         expect(await tables()).toEqual([]);
+
         await migrateurPour(connexionB).up();
         expect(await tables()).toEqual(["DocumentsDelivres", "ModelesDocuments"]);
-        expect(await dansB(() => ModeleDocument.count())).toBe(3);
+        expect(await colonnes()).toHaveLength(5);
+        expect(await dansB(() => ModeleDocument.count())).toBe(4);
+        expect(await dansB(() => ModeleDocument.count({ where: { code_type: "diplome" } }))).toBe(1);
+    });
+});
+
+describe("diplôme et liste blanche (DOC-02)", () => {
+    const creerModele = (client, corps) => client.send("post", "/api/documents/modeles", { code_type: "diplome", validite_jours: null, ...corps });
+
+    test("un diplôme se délivre et se vérifie comme un certificat", async () => {
+        const admin = await loginAs(comptes.A.admin);
+        const modele = await dansA(() => ModeleDocument.findOne({ where: { code_type: "diplome" } }));
+        const reponse = await delivrer(admin, { id_modele: modele.id_modele, id_user: comptes.A.etudiant.id_user, filiere: "Gestion des organisations" });
+        expect(reponse.status).toBe(201);
+        expect(reponse.body).toMatchObject({ type: "diplome", statut: "delivre", titre: "Diplôme de fin de cycle" });
+        expect(reponse.body.texte).toContain(comptes.A.etudiant.nom);
+        expect(reponse.body.expire_le).toBeNull();
+
+        const publique = await anonymous().get(`/api/documents/verification/${reponse.body.code}`);
+        expect(publique.body.statut).toBe("valide");
+        expect(publique.body.champs["personne.nom"]).toBe(comptes.A.etudiant.nom);
+        expect(publique.body.champs.titre).toBe("Diplôme de fin de cycle");
+    });
+
+    test("une validité de modèle donne une date d'expiration au format du registre", async () => {
+        const admin = await loginAs(comptes.A.admin);
+        const modele = await creerModele(admin, { titre: "Diplôme valable un mois", corps_modele: "L'établissement {{ecole}} décerne ce diplôme à {{prenom}} {{nom}}.", validite_jours: 30 });
+        const document = await delivrer(admin, { id_modele: modele.body.id, id_user: comptes.A.etudiant.id_user });
+        const ligne = await dansA(() => DocumentDelivre.findByPk(document.body.id));
+        expect(document.body.expire_le).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(String(ligne.expire_le)).toBe(document.body.expire_le);
+    });
+
+    test("un champ retiré de la liste blanche disparaît du public et reste en administration", async () => {
+        const admin = await loginAs(comptes.A.admin);
+        const modele = await creerModele(admin, {
+            titre: "Diplôme avec mention",
+            corps_modele: "L'établissement {{ecole}} décerne à {{prenom}} {{nom}} ce diplôme avec la mention {{mention}} au titre de {{annee}}.",
+            champs_publics: ["titre", "personne.nom"],
+        });
+        expect(modele.status).toBe(201);
+        expect(modele.body.champs_publics).toEqual(["titre", "personne.nom"]);
+
+        const document = await delivrer(admin, { id_modele: modele.body.id, id_user: comptes.A.etudiant.id_user, mention: "Bien" });
+        expect(document.status).toBe(201);
+        const publique = await anonymous().get(`/api/documents/verification/${document.body.code}`);
+        expect(publique.body.champs).toEqual({ titre: "Diplôme avec mention", "personne.nom": comptes.A.etudiant.nom });
+
+        const administration = await admin.get(`/api/documents/${document.body.id}`);
+        expect(administration.body.mention).toBe("Bien");
+        expect(administration.body.champs).toContain("mention");
+    });
+
+    test("une clé autorisée mais absente du papier n'est jamais publiée", async () => {
+        const admin = await loginAs(comptes.A.admin);
+        const modele = await creerModele(admin, {
+            titre: "Diplôme sans filière",
+            corps_modele: "L'établissement {{ecole}} décerne ce diplôme à {{prenom}} {{nom}} au titre de {{annee}}.",
+            champs_publics: ["personne.nom", "filiere", "mention"],
+        });
+        const document = await delivrer(admin, { id_modele: modele.body.id, id_user: comptes.A.etudiant.id_user, filiere: "Gestion des organisations", mention: "Bien" });
+        const publique = await anonymous().get(`/api/documents/verification/${document.body.code}`);
+        expect(publique.body.champs).toEqual({ "personne.nom": comptes.A.etudiant.nom });
+    });
+
+    test("une liste blanche de clés inconnues est refusée à l'écriture", async () => {
+        const admin = await loginAs(comptes.A.admin);
+        const reponse = await creerModele(admin, { titre: "Diplôme truqué", corps_modele: "L'établissement {{ecole}} décerne ce diplôme à {{prenom}} {{nom}}.", champs_publics: ["id_document"] });
+        expect(reponse.status).toBe(400);
+        expect(reponse.body.code).toBe("MODELE_INVALIDE");
+    });
+});
+
+describe("révocation (DOC-02, Q4)", () => {
+    test("révoquer : statut, date publique, motif interne, journal et sceau inchangé", async () => {
+        const admin = await loginAs(comptes.A.admin);
+        const document = await delivrer(admin, { id_user: comptes.A.etudiant.id_user });
+        const avant = await dansA(() => DocumentDelivre.findByPk(document.body.id));
+
+        const revoque = await admin.send("post", `/api/documents/${document.body.id}/revocation`, { motif: "Délivré au mauvais étudiant, à retirer" });
+        expect(revoque.status).toBe(200);
+        expect(revoque.body.statut).toBe("revoque");
+        expect(revoque.body.revoque_le).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(revoque.body.motif_revocation).toBe("Délivré au mauvais étudiant, à retirer");
+
+        const publique = await anonymous().get(`/api/documents/verification/${document.body.code}`);
+        expect(publique.body.statut).toBe("revoque");
+        expect(publique.body.revoque_le).toBe(revoque.body.revoque_le);
+        expect(publique.body.motif_revocation).toBeUndefined();
+        expect(JSON.stringify(publique.body)).not.toContain("mauvais étudiant");
+
+        const apres = await dansA(() => DocumentDelivre.findByPk(document.body.id));
+        expect(apres.empreinte).toBe(avant.empreinte);
+        expect(apres.contenu_fige).toEqual(avant.contenu_fige);
+        expect(apres.revoque_par).toBe(comptes.A.admin.id_user);
+
+        const journaux = await dansA(() => JournalSecurite.findAll({ where: { evenement: "document_revoque" }, order: [["id_evenement", "DESC"]] }));
+        expect(journaux).toHaveLength(1);
+        expect(journaux[0].details).toMatchObject({ id_document: document.body.id, code: document.body.code });
+        expect(journaux[0].id_acteur).toBe(comptes.A.admin.id_user);
+        expect(journaux[0].id_user).toBe(comptes.A.etudiant.id_user);
+    });
+
+    test("un motif absent ou trop court est refusé ; la révocation ne se rejoue pas", async () => {
+        const admin = await loginAs(comptes.A.admin);
+        const document = await delivrer(admin, { id_user: comptes.A.etudiant.id_user });
+        expect((await admin.send("post", `/api/documents/${document.body.id}/revocation`, {})).status).toBe(400);
+        expect((await admin.send("post", `/api/documents/${document.body.id}/revocation`, { motif: "non" })).status).toBe(400);
+        expect((await admin.send("post", `/api/documents/${document.body.id}/revocation`, { motif: "Retrait pour erreur de saisie" })).status).toBe(200);
+        const encore = await admin.send("post", `/api/documents/${document.body.id}/revocation`, { motif: "Deuxième fois, refusée" });
+        expect(encore.status).toBe(409);
+        expect(encore.body.code).toBe("DOCUMENT_DEJA_REVOQUE");
+    });
+
+    test("un étudiant, un enseignant ou un anonyme ne révoquent pas", async () => {
+        const admin = await loginAs(comptes.A.admin);
+        const document = await delivrer(admin, { id_user: comptes.A.etudiant.id_user });
+        const etudiant = await loginAs(comptes.A.etudiant);
+        expect((await etudiant.send("post", `/api/documents/${document.body.id}/revocation`, { motif: "Je veux le retirer" })).status).toBe(403);
+        const enseignant = await loginAs(comptes.A.enseignant);
+        expect((await enseignant.send("post", `/api/documents/${document.body.id}/revocation`, { motif: "Je veux le retirer" })).status).toBe(403);
+        expect([401, 403]).toContain((await anonymous().post(`/api/documents/${document.body.id}/revocation`).send({ motif: "Anonyme, refusé" })).status);
+        expect((await dansA(() => DocumentDelivre.findByPk(document.body.id))).statut).toBe("delivre");
+    });
+
+    test("un certificat DOC-01 se révoque aussi (Q5)", async () => {
+        const admin = await loginAs(comptes.A.admin);
+        const document = await delivrer(admin, { id_user: comptes.A.etudiant.id_user });
+        const revoque = await admin.send("post", `/api/documents/${document.body.id}/revocation`, { motif: "Certificat retiré après contrôle" });
+        expect(revoque.body.statut).toBe("revoque");
+        expect((await anonymous().get(`/api/documents/verification/${document.body.code}`)).body.statut).toBe("revoque");
+    });
+});
+
+describe("archive HTML (DOC-02, Q8)", () => {
+    test("la délivrance dépose l'archive sous le préfixe de l'école ; l'administration la relit", async () => {
+        const admin = await loginAs(comptes.A.admin);
+        const document = await delivrer(admin, { id_user: comptes.A.etudiant.id_user });
+        const ligne = await dansA(() => DocumentDelivre.findByPk(document.body.id));
+        expect(ligne.cle_archive).toBe(cleAttendue("defaut", ligne.id_document));
+        expect(ligne.empreinte_archive).toMatch(/^[0-9a-f]{64}$/);
+        expect(fauxArchives.objets.get(`planner/${ligne.cle_archive}`)).toContain(comptes.A.etudiant.nom);
+
+        const archive = await admin.get(`/api/documents/${ligne.id_document}/archive`);
+        expect(archive.status).toBe(200);
+        expect(archive.headers["content-disposition"]).toContain("attachment");
+        expect(archive.headers["x-content-type-options"]).toBe("nosniff");
+        expect(archive.text).toContain(document.body.code);
+        expect(archive.text).toContain("<!DOCTYPE html>");
+
+        // Ni l'étudiant concerné, ni un anonyme ne lisent l'archive
+        const etudiant = await loginAs(comptes.A.etudiant);
+        expect((await etudiant.get(`/api/documents/${ligne.id_document}/archive`)).status).toBe(403);
+        expect([401, 403]).toContain((await anonymous().get(`/api/documents/${ligne.id_document}/archive`)).status);
+    });
+
+    test("stockage muet : le document existe sans archive, puis « archiver à nouveau » le fait", async () => {
+        const admin = await loginAs(comptes.A.admin);
+        fauxArchives.enPanne = true;
+        const document = await delivrer(admin, { id_user: comptes.A.etudiant.id_user });
+        expect(document.status).toBe(201);
+        expect(document.body.code).toMatch(/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+
+        const sansArchive = await dansA(() => DocumentDelivre.findByPk(document.body.id));
+        expect(sansArchive.cle_archive).toBeNull();
+        expect((await admin.get(`/api/documents/${sansArchive.id_document}/archive`)).status).toBe(404);
+        // La vérification publique ne dépend pas de l'archive
+        expect((await anonymous().get(`/api/documents/verification/${document.body.code}`)).body.statut).toBe("valide");
+
+        fauxArchives.enPanne = false;
+        const reprise = await admin.send("post", `/api/documents/${sansArchive.id_document}/archive`);
+        expect(reprise.status).toBe(200);
+        expect(reprise.body.cle_archive).toBe(cleAttendue("defaut", sansArchive.id_document));
+        const avecArchive = await dansA(() => DocumentDelivre.findByPk(document.body.id));
+        expect(avecArchive.cle_archive).toBe(cleAttendue("defaut", sansArchive.id_document));
+    });
+
+    test("l'archive reste lisible après l'anonymisation du compte (nom figé)", async () => {
+        const etudiant = await dansA(() => createUser("etudiant"));
+        const admin = await loginAs(comptes.A.admin);
+        const document = await delivrer(admin, { id_user: etudiant.id_user });
+        await dansA(() => Users.update({ anonymise_le: new Date(), nom: "Anonyme", prenom: "Compte" }, { where: { id_user: etudiant.id_user } }));
+
+        const archive = await admin.get(`/api/documents/${document.body.id}/archive`);
+        expect(archive.status).toBe(200);
+        expect(archive.text).toContain(etudiant.nom);
+        expect(archive.text).not.toContain("Anonyme");
     });
 });

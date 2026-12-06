@@ -1,5 +1,6 @@
 /**
- * Règles pures des documents vérifiables (DOC-01, docs/conception/documents/doc-01-certificats.md, § 4).
+ * Règles pures des documents vérifiables (DOC-01, docs/conception/documents/doc-01-certificats.md, § 4 ;
+ * DOC-02, docs/conception/documents/doc-02-diplomes.md, § 4.4).
  * Importées par les trois étages — serveur, site, application — pour qu'un code de vérification, un
  * type ou un statut soient reconnus au même endroit, et que le contenu figé d'un document soit lu
  * exactement de la même façon partout.
@@ -8,11 +9,15 @@
  * (services/documents/numerotation.js) et le sceau du contenu par services/documents/empreinte.js.
  */
 
-/** Les types de DOC-01. Le diplôme arrive avec DOC-02 (type `diplome`). */
-export const TYPES_DOCUMENT = ["certificat_scolarite", "attestation", "releve"];
+/** Les types délivrés : certificats de DOC-01, puis le diplôme (DOC-02, Q2). */
+export const TYPES_DOCUMENT = ["certificat_scolarite", "attestation", "releve", "diplome"];
 
-/** États d'un document délivré. `remplace` : un document corrigé a pris sa suite ; l'ancien reste. */
-export const STATUTS_DOCUMENT = ["delivre", "remplace"];
+/**
+ * États d'un document délivré. `remplace` : un document corrigé a pris sa suite ; l'ancien reste.
+ * `revoque` : l'école l'a retiré (DOC-02, Q4) ; irréversible, la correction passe par un remplacement.
+ * Le statut ne fait pas partie du sceau : il change après la délivrance (DOC-02, Q18).
+ */
+export const STATUTS_DOCUMENT = ["delivre", "remplace", "revoque"];
 
 /** Réponses de la vérification, dans l'ordre où le serveur les évalue (plan § 4.4, DOC-02 Q7). */
 export const STATUTS_VERIFICATION = ["invalide", "altéré", "revoque", "remplace", "expire", "valide"];
@@ -153,8 +158,25 @@ export const champsPublies = (contenu, autorisees = null) => {
     return champs;
 };
 
+/**
+ * Liste blanche des champs publics d'un modèle (DOC-02, Q6) : tableau de clés connues, sans doublon,
+ * dans l'ordre où l'école veut les montrer. Absente (null), le modèle retombe sur ses clés imprimées ;
+ * vide ([]), l'école ne publie aucun champ et la page ne montre que le statut.
+ * Rend la clé du premier défaut, ou null.
+ */
+export const verifierChampsPublics = (valeur) => {
+    if (valeur === null || valeur === undefined) return null;
+    if (!Array.isArray(valeur) || valeur.length > CLES_PUBLIQUES.length) return "champs";
+    const vues = new Set();
+    for (const cle of valeur) {
+        if (typeof cle !== "string" || !CLES_PUBLIQUES.includes(cle) || vues.has(cle)) return "champs";
+        vues.add(cle);
+    }
+    return null;
+};
+
 /** Valide un modèle avant écriture ; rend la clé du premier manque, ou null. */
-export const verifierModele = ({ code_type: codeType, titre, corps_modele: corps, validite_jours: validite } = {}) => {
+export const verifierModele = ({ code_type: codeType, titre, corps_modele: corps, validite_jours: validite, champs_publics: champsPublics } = {}) => {
     const titrePropre = String(titre ?? "").trim();
     const corpsPropre = String(corps ?? "").trim();
     if (!TYPES_DOCUMENT.includes(codeType)) return "type";
@@ -164,5 +186,5 @@ export const verifierModele = ({ code_type: codeType, titre, corps_modele: corps
         const jours = Number(validite);
         if (!Number.isInteger(jours) || jours < 1 || jours > LIMITES_DOCUMENT.validiteJoursMax) return "validite";
     }
-    return null;
+    return verifierChampsPublics(champsPublics);
 };

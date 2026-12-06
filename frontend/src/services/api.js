@@ -804,8 +804,14 @@ export const documentsAPI = {
     detail: (id) => request(`/documents/${encodeURIComponent(id)}`),
     // { id_modele, id_user, filiere?, mention? } : le contenu est figé et scellé par le serveur
     delivrer: (donnees) => request('/documents', { method: 'POST', body: donnees }),
-    // Vérification sans compte, par le code imprimé : { statut, champs? }
+    // Vérification sans compte, par le code imprimé : { statut, champs?, revoque_le? }
     verifier: (code) => request(`/documents/verification/${encodeURIComponent(code)}`),
+    // DOC-02 : la révocation est irréversible et demande un motif (5 à 500 caractères)
+    revoquer: (id, motif) => request(`/documents/${encodeURIComponent(id)}/revocation`, { method: 'POST', body: { motif } }),
+    // Archive HTML autonome du document figé (DOC-02) : déposée à la délivrance, refaite si absente
+    archiver: (id) => request(`/documents/${encodeURIComponent(id)}/archive`, { method: 'POST' }),
+    // Le téléchargement passe par le navigateur : la route répond en pièce jointe, même origine
+    archiveUrl: (id) => `${API_BASE_URL}/documents/${encodeURIComponent(id)}/archive`,
 };
 
 // ==================== AGENDA ET ENVOI DE L'EMPLOI DU TEMPS (R4) ====================

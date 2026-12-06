@@ -3,13 +3,15 @@ import sequelize from "../config/db.js";
 import { STATUTS_DOCUMENT, TYPES_DOCUMENT } from "../../shared/documents.js";
 
 /**
- * Documents vérifiables (migration 0094, DOC-01 ; docs/conception/documents/doc-01-certificats.md, § 4.3).
+ * Documents vérifiables (migration 0094, DOC-01 ; docs/conception/documents/doc-01-certificats.md, § 4.3 ;
+ * étendus par la migration 0096, DOC-02, § 4.3).
  * Réunis ici, comme les tables de la Bibliothèque, pour ne pas allonger models/definitions.js, qui les
  * réexporte avec leurs relations.
  *
  * Un document délivré est un registre : son contenu est figé à la délivrance et scellé (empreinte
  * HMAC, services/documents/empreinte.js). On ne le modifie pas ; une correction passe par un nouveau
- * document qui remplace l'ancien. Le code de vérification est le seul identifiant public.
+ * document qui remplace l'ancien, ou par sa révocation. Le code de vérification est le seul
+ * identifiant public.
  */
 
 const options = (tableName, extra = {}) => ({ tableName, freezeTableName: true, ...extra });
@@ -24,6 +26,8 @@ export const ModeleDocument = sequelize.define(
         corps_modele: { type: DataTypes.TEXT, allowNull: false, validate: { notEmpty: true } },
         demandable: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
         validite_jours: { type: DataTypes.SMALLINT.UNSIGNED, allowNull: true, validate: { min: 1, max: 3650 } },
+        // Liste blanche des champs de la page publique (DOC-02, Q6) ; absente : les clés imprimées
+        champs_publics: { type: DataTypes.JSON, allowNull: true },
         actif: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
     },
     options("ModelesDocuments")
@@ -45,6 +49,13 @@ export const DocumentDelivre = sequelize.define(
         statut: { type: DataTypes.STRING(12), allowNull: false, defaultValue: "delivre", validate: { isIn: [STATUTS_DOCUMENT] } },
         id_remplace: { type: DataTypes.INTEGER, allowNull: true },
         expire_le: { type: DataTypes.DATEONLY, allowNull: true },
+        // Révocation (DOC-02, Q4) : hors du sceau (Q18), le motif reste interne à l'école
+        revoque_le: { type: DataTypes.DATE, allowNull: true },
+        revoque_par: { type: DataTypes.INTEGER, allowNull: true },
+        motif_revocation: { type: DataTypes.STRING(500), allowNull: true, validate: { len: [5, 500] } },
+        // Archive du papier figé dans MinIO (DOC-02, Q8) ; vide tant qu'aucune archive n'a été déposée
+        cle_archive: { type: DataTypes.STRING(255), allowNull: true },
+        empreinte_archive: { type: DataTypes.STRING(80), allowNull: true },
     },
     options("DocumentsDelivres")
 );
