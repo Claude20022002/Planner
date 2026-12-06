@@ -40,6 +40,9 @@ const Annonces = lazy(() => import('./pages/Annonces'));
 // Espace Carrière (STA-03), écrit avant les offres de STA-01 : deux écrans autonomes
 const AvisStage = lazy(() => import('./pages/avis-stage/AvisStage'));
 const IdeesProjet = lazy(() => import('./pages/avis-stage/IdeesProjet'));
+// Annuaire des anciens (STA-04), même espace
+const Annuaire = lazy(() => import('./pages/anciens/Annuaire'));
+const MaFicheAncien = lazy(() => import('./pages/anciens/MaFiche'));
 const Appel = lazy(() => import('./pages/Appel'));
 const Presence = lazy(() => import('./pages/Presence'));
 
@@ -296,6 +299,16 @@ export default function App() {
           <Route path="/idees-projet" element={
             <PrivateRoute>
               <AppPage><IdeesProjet /></AppPage>
+            </PrivateRoute>
+          } />
+          <Route path="/anciens" element={
+            <PrivateRoute>
+              <AppPage><Annuaire /></AppPage>
+            </PrivateRoute>
+          } />
+          <Route path="/anciens/ma-fiche" element={
+            <PrivateRoute>
+              <AppPage><MaFicheAncien /></AppPage>
             </PrivateRoute>
           } />
           <Route path="/parametres" element={

@@ -1206,6 +1206,7 @@ const en = {
     career: 'Careers',
     reviews: 'Internship reviews',
     projectIdeas: 'Project ideas',
+    alumni: 'Alumni',
   },
   mesQuiz: {
     dansPlanner: 'In My quizzes (code and QR code)',

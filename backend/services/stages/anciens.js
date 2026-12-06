@@ -100,11 +100,14 @@ export const annuaire = async ({ page, filiere, promotion, secteur, recherche } 
     return createPaginationResponse(rows.map(presenter), count, demandee, ANCIENS_PAR_PAGE);
 };
 
-/** Sa fiche, y compris retirée : la personne doit pouvoir la reprendre. */
+/**
+ * Sa fiche, y compris retirée : la personne doit pouvoir la reprendre. `nom_complet` ne sort que
+ * par cette route — c'est un réglage personnel, pas une donnée de l'annuaire.
+ */
 export const maFiche = async (user) => {
     const fiche = await AncienEleve.findByPk(user.id_user, { include: AVEC });
-    if (!fiche) return { fiche: null };
-    return { fiche: presenter(fiche), retire: Boolean(fiche.retire_le) };
+    if (!fiche) return { fiche: null, retire: false, nom_complet: false };
+    return { fiche: presenter(fiche), retire: Boolean(fiche.retire_le), nom_complet: Boolean(fiche.nom_complet) };
 };
 
 /** Nombre de fiches vivantes, par promotion et par filière (administration). */

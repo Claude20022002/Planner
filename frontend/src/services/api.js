@@ -844,3 +844,15 @@ export const ideeProjetAPI = {
     credits: () => request('/idees-projet/credits'),
     retirer: (id) => request(`/idees-projet/${encodeURIComponent(id)}/retrait`, { method: 'POST' }),
 };
+
+export const annuaireAPI = {
+    // { data: [{ nom, promotion, id_filiere, filiere, niveau_atteint, situation, entreprise, ville,
+    //   secteur, presentation, lien_externe, depuis, modifiee_le }], pagination }
+    lister: ({ recherche = '', promotion = '', filiere = '', secteur = '', page = 1 } = {}) =>
+        request(avecQuery('/anciens', { recherche, promotion, filiere, secteur, page })),
+    // { fiche, retire, nom_complet } : sa fiche, même retirée, pour pouvoir la reprendre
+    maFiche: () => request('/anciens/moi'),
+    // { fiche, reactivation, cree } : le consentement est exigé à chaque envoi
+    enregistrer: (donnees) => request('/anciens/moi', { method: 'PUT', body: donnees }),
+    retirer: () => request('/anciens/moi', { method: 'DELETE' }),
+};
