@@ -1,6 +1,7 @@
 import { AbonnementCalendrier, AppareilEtudiant, Desactivation, Enseignant, Etudiant, MfaCodeSecours, Users } from "../../models/index.js";
-import sequelize from "../../config/db.js";
+import { enTransaction } from "../../models/acces.js";
 import { ErreurMetier } from "../planning/enseignements.js";
+import { effacerContributionsQuestions } from "../cours/questions/purge.js";
 import { empreinteInutilisable } from "../comptes.js";
 import { journaliser } from "../journalSecurite.js";
 import { compteOuErreur } from "./regles.js";
@@ -17,7 +18,8 @@ export const anonymiser = async (acteur, idUser, contexte = null) => {
     if (user.actif) throw new ErreurMetier("Désactivez le compte avant de l'anonymiser", 409, "COMPTE_ACTIF");
     if (user.anonymise_le) throw new ErreurMetier("Ce compte est déjà anonymisé", 409, "ANONYMISE");
     const empreinte = await empreinteInutilisable();
-    await sequelize.transaction(async (transaction) => {
+    await enTransaction(async (transaction) => {
+        await effacerContributionsQuestions(idUser, { transaction });
         await Users.update(
             {
                 nom: "Ancien compte",

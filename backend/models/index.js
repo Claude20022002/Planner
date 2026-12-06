@@ -2,8 +2,13 @@ import sequelize from "../config/db.js";
 import * as definitions from "./definitions.js";
 import * as appelHorsLigne from "./AppelHorsLigne.js";
 import * as lecturesSupports from "./LectureSupportCours.js";
+import * as questionsClasse from "./QuestionsClasse.js";
 import { definirParDefaut } from "../contexte/etablissement.js";
 import { resolveur } from "../contexte/resolveur.js";
+
+const { QuestionClasse: Question, ReponseQuestionClasse: Reponse, SignalementQuestionClasse: Signalement } = questionsClasse;
+Question.hasOne(Reponse, { as: "reponse", foreignKey: "id_question", constraints: false });
+Signalement.belongsTo(Question, { as: "fil", foreignKey: "id_question", constraints: false });
 
 /**
  * Modèles de l'application (essai réduit de ME-3a, D-03). Les définitions et les relations sont dans
@@ -14,7 +19,7 @@ import { resolveur } from "../contexte/resolveur.js";
  * L'établissement par défaut est celui de config/db.js, avec les modèles de definitions.js : c'est
  * l'école d'aujourd'hui, utilisée hors contexte tant que le mode strict est éteint.
  */
-definirParDefaut({ nom: "defaut", sequelize, modeles: { ...definitions, ...appelHorsLigne, ...lecturesSupports } });
+definirParDefaut({ nom: "defaut", sequelize, modeles: { ...definitions, ...appelHorsLigne, ...lecturesSupports, ...questionsClasse } });
 
 export const Users = resolveur("Users");
 export const User = resolveur("User");
@@ -86,6 +91,9 @@ export const SondageChoix = resolveur("SondageChoix");
 export const SondageParticipation = resolveur("SondageParticipation");
 export const SupportCours = resolveur("SupportCours");
 export const LectureSupportCours = resolveur("LectureSupportCours");
+export const QuestionClasse = resolveur("QuestionClasse");
+export const ReponseQuestionClasse = resolveur("ReponseQuestionClasse");
+export const SignalementQuestionClasse = resolveur("SignalementQuestionClasse");
 export const MfaCodeSecours = resolveur("MfaCodeSecours");
 export const JournalSecurite = resolveur("JournalSecurite");
 export const GenerationQuiz = resolveur("GenerationQuiz");

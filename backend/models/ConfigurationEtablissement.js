@@ -23,6 +23,7 @@ const ConfigurationEtablissement = sequelize.define(
         classquiz_actif: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
         // Sondages des enseignants à leurs classes (lot EC-9, migration 0059) : éteints par défaut
         sondages_actifs: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+        questions_classe_actives: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
         // COU-05 : activation par école après confirmation de son éligibilité (migration 0102).
         lectures_supports_actives: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
         // Pays des jours fériés (ADM-11, migration 0098) : vide tant que l'administration n'a pas choisi

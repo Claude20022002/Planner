@@ -10,6 +10,7 @@ dotenv.config();
  */
 export const urlMasquee = (url = "") =>
     String(url)
+        .replace(/^\/api\/questions-classe(?:[/?].*)?$/i, "/api/questions-classe")
         .replace(/(\/api\/agenda\/)[^/?#]+(\.ics)/i, "$1***$2")
         .replace(/([?&](?:code|token|jeton|c)=)[^&#]*/gi, "$1***");
 

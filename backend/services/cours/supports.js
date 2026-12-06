@@ -6,6 +6,7 @@ import { chargerClasse, classeAutorisee, groupesVisiblesPar } from "./droits.js"
 import { ordreSuivant, sectionGeree, sectionGenerale, sectionsPubliees } from "./sections.js";
 import { changementsOuverture, estOuvert } from "./ouverture.js";
 import { enregistrerOuverture } from "./lecturesSupports.js";
+import { classesQuestions } from "./questions/droits.js";
 import { chercherDocuments, lienDocument, lireDocument, publierDocument, supprimerDocument, transmettreDepot } from "./studylib.js";
 
 /**
@@ -145,14 +146,16 @@ export const ouvrirSupport = async (user, idSupport, { suivre = false } = {}) =>
     return url;
 };
 
-/** « Mes cours » d'un étudiant : ses classes qui ont au moins un support publié. */
+/** « Mes cours » : classes avec un support publié ou ouvertes aux questions. */
 export const mesCours = async (user) => {
     if (user?.role !== "etudiant") throw new ErreurMetier("Réservé aux étudiants", 403);
     const sections = await sectionsPubliees(await groupesVisiblesPar(user));
-    const cles = [...new Map(sections.map((s) => [`${s.id_cours}:${s.id_groupe}`, s])).values()];
-    const classes = await Promise.all(cles.map((s) => chargerClasse(s.id_cours, s.id_groupe)));
+    const questions = await classesQuestions(user);
+    const cles = [...new Map([...sections, ...questions].map((s) => [`${s.id_cours}:${s.id_groupe}`, s])).values()];
+    const classes = await Promise.all(cles.map(async (s) => ({ ...await chargerClasse(s.id_cours, s.id_groupe), questions_actives: s.questions_actives })));
     return classes
-        .map(({ cours, groupe }) => ({ id_cours: cours.id_cours, code_cours: cours.code_cours, nom_cours: cours.nom_cours, id_groupe: groupe.id_groupe, nom_groupe: groupe.nom_groupe }))
+        .map(({ cours, groupe, questions_actives }) => ({ id_cours: cours.id_cours, code_cours: cours.code_cours, nom_cours: cours.nom_cours, id_groupe: groupe.id_groupe, nom_groupe: groupe.nom_groupe,
+            ...(questions_actives === true && { questions_actives }),
+        }))
         .sort((a, b) => a.nom_cours.localeCompare(b.nom_cours, "fr"));
 };
-
