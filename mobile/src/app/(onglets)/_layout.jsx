@@ -29,6 +29,8 @@ export default function Onglets() {
   const marges = useSafeAreaInsets();
   const router = useRouter();
   if (etat === 'chargement') return <View style={{ flex: 1, backgroundColor: couleurs.fond }} />;
+  // Mot de passe provisoire : rien d'autre tant qu'il n'est pas changé (MOB-11)
+  if (etat === 'motDePasseAChanger') return <Redirect href="/changer-mot-de-passe" />;
   if (etat !== 'connecte') return <Redirect href="/connexion" />;
 
   const options = (nom, titre) => ({

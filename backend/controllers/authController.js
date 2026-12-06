@@ -206,12 +206,10 @@ export const login = asyncHandler(async (req, res) => {
         });
     }
 
-    // Double authentification : pas encore de session, un défi attend le code (POST /mfa/verifier)
+    // Double authentification : pas encore de session, un défi attend le code (POST /mfa/verifier).
+    // Le défi retient le client qui l'a demandé : celui de l'application ne se résout que par elle (MOB-11).
     if (user.mfa_active) {
-        if (modeMobile(req)) {
-            return res.status(403).json({ message: "Double authentification : connectez-vous sur le site web", code: "MFA_SITE_WEB" });
-        }
-        return res.json({ message: "Code de double authentification requis", mfa_requis: true, defi: await creerDefi(user) });
+        return res.json({ message: "Code de double authentification requis", mfa_requis: true, defi: await creerDefi(user, { mobile: modeMobile(req) }) });
     }
 
     // Récupérer les informations complémentaires selon le rôle
@@ -231,6 +229,8 @@ export const login = asyncHandler(async (req, res) => {
  * l'application d'authentification ou code de secours) ; ouvre la session.
  */
 export const verifierMfa = asyncHandler(async (req, res) => {
+    if (refuserMobileDepuisNavigateur(req, res)) return;
+    const mobile = modeMobile(req);
     let resultat;
     try {
         resultat = await resoudreDefi(req.body?.defi, req.body?.code, contexteDe(req));
@@ -238,11 +238,16 @@ export const verifierMfa = asyncHandler(async (req, res) => {
         if (erreur instanceof ErreurMetier) return res.status(erreur.status).json({ message: erreur.message, error: erreur.message, code: "MFA_INVALIDE" });
         throw erreur;
     }
+    // Un défi du site ne donne pas de jetons à l'application, ni l'inverse (MOB-11)
+    if (resultat.mobile !== mobile) {
+        const message = "Connexion expirée : recommencez";
+        return res.status(401).json({ message, error: message, code: "MFA_INVALIDE" });
+    }
     const { user } = resultat;
     const additionalInfo = await getAdditionalInfo(user);
-    await createAuthSession(req, res, user);
-    await journaliser(contexteDe(req), { evenement: "connexion_reussie", user, details: { mobile: false, mfa: true } });
-    res.json({ message: "Connexion réussie", user: sanitizeUser(user, additionalInfo) });
+    const session = await createAuthSession(req, res, user);
+    await journaliser(contexteDe(req), { evenement: "connexion_reussie", user, details: { mobile, mfa: true } });
+    res.json({ message: "Connexion réussie", user: sanitizeUser(user, additionalInfo), ...(mobile ? jetonsMobile(session) : {}) });
 });
 
 // ── Passerelle de l'application mobile vers les sites web ──────────────────

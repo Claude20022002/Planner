@@ -1,133 +1,145 @@
+// Rôle : écran de connexion de l'application (identifiant, mot de passe, puis code de double authentification).
 import { useState } from 'react';
-import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
-import { Redirect } from 'expo-router';
+import { Image, Text, View } from 'react-native';
+import { Redirect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
 import { ErreurConnexion, useAuth } from '../auth/AuthContext';
-import { CIBLE_TACTILE, creerStyles, espace, useTheme } from '../theme';
+import { Bouton, Champ, ChampMotDePasse, EcranAcces, Lien, Message } from '../auth/Formulaire';
+import { creerStyles, espace } from '../theme';
 import { adresseLogo, identiteEcole } from '../ecole';
 
-/** Panneau de connexion : logo de l'école, email, mot de passe. Les comptes viennent de l'administration. */
+/**
+ * Panneau de connexion : logo de l'école, identifiant, mot de passe ; puis le code si le compte a
+ * la double authentification (MOB-11). Les comptes viennent de l'administration.
+ */
 export default function Connexion() {
-  const { couleurs, sombre } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
-  const { etat, connexion } = useAuth();
-  const marges = useSafeAreaInsets();
-  const [email, setEmail] = useState('');
+  const router = useRouter();
+  const { etat, connexion, verifierCode } = useAuth();
+  const [identifiant, setIdentifiant] = useState('');
   const [motDePasse, setMotDePasse] = useState('');
-  const [visible, setVisible] = useState(false);
+  const [defi, setDefi] = useState(null);
+  const [code, setCode] = useState('');
   const [erreur, setErreur] = useState('');
   const [envoi, setEnvoi] = useState(false);
   const ecole = identiteEcole();
   const logo = adresseLogo(ecole);
 
   if (etat === 'connecte') return <Redirect href="/" />;
+  if (etat === 'motDePasseAChanger') return <Redirect href="/changer-mot-de-passe" />;
 
-  const valider = async () => {
-    if (!email.trim() || !motDePasse) return;
+  const tenter = async (action) => {
     setErreur('');
     setEnvoi(true);
     try {
-      await connexion(email.trim(), motDePasse);
+      await action();
     } catch (e) {
+      if (e instanceof ErreurConnexion && e.cle === 'app.code.expire') setDefi(null);
       setErreur(t(e instanceof ErreurConnexion ? e.cle : 'app.connexion.erreurReseau'));
-      setMotDePasse('');
     } finally {
       setEnvoi(false);
     }
   };
 
-  return (
-    <KeyboardAvoidingView style={[styles.ecran, { paddingTop: marges.top + 32 }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      {/* Pas de barre de titre ici : la barre d'état se lit sur le sol */}
-      <StatusBar style={sombre ? 'light' : 'dark'} />
-      <View style={styles.entete}>
-        {/* Logo servi par l'école (cadre blanc, comme sur le site) ; sans logo, le nom seul */}
-        {logo ? (
-          <View style={styles.cadreLogo}>
-            <Image source={{ uri: logo }} style={styles.logo} resizeMode="contain" accessibilityIgnoresInvertColors accessibilityLabel={ecole.nom} />
-          </View>
-        ) : null}
-        <Text style={styles.nom} accessibilityRole="header">
-          {t('app.nom')}
-        </Text>
-      </View>
+  const valider = () => {
+    if (!identifiant.trim() || !motDePasse) return undefined;
+    return tenter(async () => {
+      try {
+        const { defi: nouveau } = await connexion(identifiant.trim(), motDePasse);
+        if (nouveau) {
+          setDefi(nouveau);
+          setCode('');
+        }
+      } finally {
+        setMotDePasse('');
+      }
+    });
+  };
 
-      <View style={styles.formulaire}>
-        <Text style={styles.libelle}>{t('app.connexion.identifiant')}</Text>
-        <TextInput
-          style={styles.champ}
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          autoComplete="username"
-          textContentType="username"
-          placeholderTextColor={couleurs.lettreAttenuee}
-          placeholder={t('app.connexion.identifiantAide')}
-          accessibilityLabel={t('app.connexion.identifiant')}
-          returnKeyType="next"
-        />
-        <Text style={styles.libelle}>{t('app.connexion.motDePasse')}</Text>
-        <View style={styles.ligneMdp}>
-          <TextInput
-            style={[styles.champ, styles.champMdp]}
-            value={motDePasse}
-            onChangeText={setMotDePasse}
-            secureTextEntry={!visible}
-            autoComplete="current-password"
-            textContentType="password"
-            accessibilityLabel={t('app.connexion.motDePasse')}
-            returnKeyType="go"
-            onSubmitEditing={valider}
-          />
-          <Pressable onPress={() => setVisible((v) => !v)} style={styles.oeil} accessibilityRole="button" accessibilityLabel={t(visible ? 'app.connexion.masquer' : 'app.connexion.afficher')}>
-            <Text style={styles.oeilTexte}>{visible ? '◉' : '○'}</Text>
-          </Pressable>
+  const validerCode = () => {
+    if (!code.trim()) return undefined;
+    return tenter(async () => {
+      try {
+        await verifierCode(defi, code.trim());
+      } finally {
+        setCode('');
+      }
+    });
+  };
+
+  const entete = (
+    <View style={styles.entete}>
+      {/* Logo servi par l'école (cadre blanc, comme sur le site) ; sans logo, le nom seul */}
+      {logo ? (
+        <View style={styles.cadreLogo}>
+          <Image source={{ uri: logo }} style={styles.logo} resizeMode="contain" accessibilityIgnoresInvertColors accessibilityLabel={ecole.nom} />
         </View>
+      ) : null}
+      <Text style={styles.nom} accessibilityRole="header">
+        {t('app.nom')}
+      </Text>
+    </View>
+  );
 
-        {erreur ? (
-          <Text style={styles.erreur} accessibilityLiveRegion="polite">
-            {erreur}
-          </Text>
-        ) : null}
+  if (defi) {
+    return (
+      <EcranAcces entete={entete}>
+        <Text style={styles.etape}>{t('app.code.aide')}</Text>
+        <Champ
+          libelle={t('app.code.libelle')}
+          aide={t('app.code.secours')}
+          value={code}
+          onChangeText={setCode}
+          autoFocus
+          autoCapitalize="characters"
+          autoComplete="one-time-code"
+          textContentType="oneTimeCode"
+          maxLength={12}
+          returnKeyType="go"
+          onSubmitEditing={validerCode}
+        />
+        <Message texte={erreur} erreur />
+        <Bouton titre={t('app.code.valider')} onPress={validerCode} envoi={envoi} />
+        <Lien titre={t('app.code.retour')} onPress={() => { setDefi(null); setErreur(''); }} />
+      </EcranAcces>
+    );
+  }
 
-        <Pressable onPress={valider} disabled={envoi} style={({ pressed }) => [styles.bouton, (pressed || envoi) && styles.boutonPresse]} accessibilityRole="button">
-          {envoi ? <ActivityIndicator color={couleurs.surAccent} /> : <Text style={styles.boutonTexte}>{t('app.connexion.valider')}</Text>}
-        </Pressable>
-        <Text style={styles.aide}>{t('app.connexion.aide')}</Text>
-      </View>
-    </KeyboardAvoidingView>
+  return (
+    <EcranAcces entete={entete}>
+      <Champ
+        libelle={t('app.connexion.identifiant')}
+        value={identifiant}
+        onChangeText={setIdentifiant}
+        autoCapitalize="none"
+        autoComplete="username"
+        textContentType="username"
+        placeholder={t('app.connexion.identifiantAide')}
+        returnKeyType="next"
+      />
+      <ChampMotDePasse
+        libelle={t('app.connexion.motDePasse')}
+        value={motDePasse}
+        onChangeText={setMotDePasse}
+        autoComplete="current-password"
+        textContentType="password"
+        returnKeyType="go"
+        onSubmitEditing={valider}
+      />
+      <Message texte={erreur} erreur />
+      <Bouton titre={t('app.connexion.valider')} onPress={valider} envoi={envoi} />
+      <Lien titre={t('app.connexion.oublie')} onPress={() => router.push('/mot-de-passe-oublie')} />
+      <Text style={styles.aide}>{t('app.connexion.aide')}</Text>
+    </EcranAcces>
   );
 }
 
 const useStyles = creerStyles((t) => ({
-  ecran: { flex: 1, backgroundColor: t.couleurs.fond, paddingHorizontal: 24 },
-  entete: { alignItems: 'center', gap: 12, marginBottom: 40 },
+  entete: { alignItems: 'center', gap: 12, marginBottom: 32 },
   cadreLogo: { backgroundColor: '#FFFFFF', borderRadius: t.rayons.md, paddingHorizontal: 14, paddingVertical: 10 },
   logo: { width: 200, height: 44 },
   nom: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 28, textTransform: t.capitales, letterSpacing: espace(t, 1.5) },
-  formulaire: { gap: 8 },
-  libelle: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneau, fontSize: 14, textTransform: t.capitales, letterSpacing: espace(t, 1), marginTop: 8 },
-  champ: {
-    minHeight: CIBLE_TACTILE,
-    backgroundColor: t.couleurs.cellule,
-    borderRadius: t.rayons.sm,
-    borderWidth: t.sombre ? 0 : 1,
-    borderColor: t.couleurs.bord,
-    color: t.couleurs.lettre,
-    fontFamily: t.polices.texte,
-    fontSize: 16,
-    paddingHorizontal: 14,
-  },
-  ligneMdp: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  champMdp: { flex: 1 },
-  oeil: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center', backgroundColor: t.couleurs.cellule, borderRadius: t.rayons.sm, borderWidth: t.sombre ? 0 : 1, borderColor: t.couleurs.bord },
-  oeilTexte: { color: t.couleurs.lettre, fontSize: 18 },
-  erreur: { color: t.couleurs.annule, fontFamily: t.polices.texte, fontSize: 14, marginTop: 8 },
-  bouton: { marginTop: 20, minHeight: CIBLE_TACTILE + 4, backgroundColor: t.couleurs.accent, borderRadius: t.rayons.sm, alignItems: 'center', justifyContent: 'center' },
-  boutonPresse: { opacity: 0.8 },
-  boutonTexte: { color: t.couleurs.surAccent, fontFamily: t.polices.panneauGras, fontSize: 18, textTransform: t.capitales, letterSpacing: espace(t, 1.2) },
+  etape: { color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 15, lineHeight: 21 },
   aide: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13, marginTop: 16, lineHeight: 19 },
 }));
