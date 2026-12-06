@@ -51,6 +51,8 @@ const Conventions = lazy(() => import('./pages/conventions-stage/Conventions'));
 // Documents vérifiables (DOC-01) : l'émission et le registre, puis la vérification par code, sans compte
 const Documents = lazy(() => import('./pages/Documents'));
 const DocumentsVerifier = lazy(() => import('./pages/DocumentsVerifier'));
+// Suivi du stage (STA-02, lot 2) : page du tuteur, sans compte, par le jeton de la convention
+const SuiviStagePublique = lazy(() => import('./pages/SuiviStagePublique'));
 const Appel = lazy(() => import('./pages/Appel'));
 const Presence = lazy(() => import('./pages/Presence'));
 
@@ -171,6 +173,11 @@ export default function App() {
           {/* Vérification d'un document délivré, par le code imprimé : sans compte (DOC-01) */}
           <Route path="/verifier-document" element={
             <PublicPage><DocumentsVerifier /></PublicPage>
+          } />
+
+          {/* Suivi d'un stage : le tuteur saisit la semaine en cours, sans compte (STA-02, lot 2) */}
+          <Route path="/suivi-stage/p/:jeton" element={
+            <PublicPage><SuiviStagePublique /></PublicPage>
           } />
 
           {routesApplications()}

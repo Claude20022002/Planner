@@ -27,6 +27,9 @@ import annuaireAr from './annuaire.ar.js';
 import conventionsFr from './conventions.fr.js';
 import conventionsEn from './conventions.en.js';
 import conventionsAr from './conventions.ar.js';
+import suiviStageFr from './suiviStage.fr.js';
+import suiviStageEn from './suiviStage.en.js';
+import suiviStageAr from './suiviStage.ar.js';
 import { LANGUES_ECRITES, directionDe } from './langues.js';
 /**
  * Internationalisation FR / EN.
@@ -105,6 +108,7 @@ i18n.use(initReactI18next).init({
             annuaire: annuaireFr,
             conventions: conventionsFr,
             documents: documentsFr,
+            suiviStage: suiviStageFr,
         },
     },
     en: {
@@ -135,6 +139,7 @@ i18n.use(initReactI18next).init({
             annuaire: annuaireEn,
             conventions: conventionsEn,
             documents: documentsEn,
+            suiviStage: suiviStageEn,
         },
     },
     // L'arabe n'est pas encore proposé au choix (LANGUAGES) : les écrans de STA-03 et de STA-02 sont
@@ -146,6 +151,7 @@ i18n.use(initReactI18next).init({
             avisStage: avisStageAr,
             annuaire: annuaireAr,
             conventions: conventionsAr,
+            suiviStage: suiviStageAr,
         },
     },
   },

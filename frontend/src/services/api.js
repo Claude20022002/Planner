@@ -925,4 +925,44 @@ export const conventionStageAPI = {
     // déposée → refusée, motif obligatoire (5 à 300 caractères)
     refuser: (id, motif) => request(`/conventions-stage/${encodeURIComponent(id)}/refus`, { method: 'POST', body: { motif } }),
     supprimer: (id) => request(`/conventions-stage/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    // ── Suivi du stage (STA-02, lot 2) : présence en entreprise et jalons, sans séance ──
+    // { convention, presences, jalons, taux, lien } ; le lien ne sort que pour qui peut le tirer
+    suivi: (id) => request(`/conventions-stage/${encodeURIComponent(id)}/suivi`),
+    // { date, demi_journee, statut, motif? } : la seconde déclaration corrige la première
+    declarerPresence: (id, presence) =>
+        request(`/conventions-stage/${encodeURIComponent(id)}/presences`, { method: 'POST', body: presence }),
+    retirerPresence: (id, idPresence) =>
+        request(`/conventions-stage/${encodeURIComponent(id)}/presences/${encodeURIComponent(idPresence)}`, { method: 'DELETE' }),
+    // type : demarrage, mi_parcours ou bilan ; { prevu_le?, commentaire? }
+    validerJalon: (id, type, jalon = {}) =>
+        request(`/conventions-stage/${encodeURIComponent(id)}/jalons/${encodeURIComponent(type)}`, { method: 'POST', body: jalon }),
+    // Référent enseignant, posé par l'administration ; null le retire
+    poserReferent: (id, referentIdUser) =>
+        request(`/conventions-stage/${encodeURIComponent(id)}/referent`, { method: 'POST', body: { referent_id_user: referentIdUser } }),
+    // Tirer un lien périme le précédent ; le révoquer ferme la page du tuteur
+    tirerLien: (id) => request(`/conventions-stage/${encodeURIComponent(id)}/lien-suivi`, { method: 'POST' }),
+    revoquerLien: (id) => request(`/conventions-stage/${encodeURIComponent(id)}/lien-suivi`, { method: 'DELETE' }),
+};
+
+/**
+ * Page du tuteur (STA-02, lot 2) : sans compte, par le jeton de la convention. La route publique est
+ * montée avant la protection CSRF, il n'y a donc ni session ni cookie à présenter pour écrire.
+ */
+export const suiviStageAPI = {
+    publique: (jeton) => request(`/suivi-stage/p/${encodeURIComponent(jeton)}`),
+    declarer: (jeton, presence) =>
+        fetch(`${API_BASE_URL}/suivi-stage/p/${encodeURIComponent(jeton)}/presences`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(presence),
+        }).then(async (response) => {
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                const error = new Error(messageDe(data, `Erreur ${response.status}`));
+                error.status = response.status;
+                error.code = data.code;
+                throw error;
+            }
+            return data;
+        }),
 };

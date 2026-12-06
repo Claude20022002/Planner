@@ -26,7 +26,7 @@ const contient = (terme, ...champs) => champs.some((c) => normaliser(c).includes
 
 /**
  * Mes cours (supports publiés par mes enseignants pour ma classe), modules des six prochaines
- * semaines et leurs supports, retours de stage et premières idées.
+ * semaines et leurs supports, avis de stage et premières idées (Planner).
  */
 const lireBibliotheque = async () => {
   const { seances } = await chargerSeances(new Date(), new Date(Date.now() + JOURS_MODULES * 864e5));
@@ -37,17 +37,19 @@ const lireBibliotheque = async () => {
     chargerMesCours().catch(() => []),
     // StudyLib injoignable : les modules restent affichés sans leurs documents, et Mes cours (Planner) aussi
     chargerSupports(liste.map((m) => m.code)).catch(() => null),
+    // Avis et idées viennent de Planner : une panne de StudyLib ne les concerne pas
     chargerAvisStage().catch(() => []),
     chargerIdeesProjet().catch(() => ({ idees: [], suite: false })),
   ]);
+  // `sansStudyLib` ne concerne plus que les documents de cours : BIB-10 le reprend
   return { cours, liste, supports: supports ?? {}, avis, idees, sansStudyLib: supports === null };
 };
 
 /**
  * Bibliothèque : une recherche en tête (cours, modules, documents, stages, idées), mes cours (les
- * supports de mes classes, déposés dans Planner), puis la Bibliothèque de l'école (StudyLib) : les modules
- * suivis rangés comme des livres sur une étagère, les retours de stage des anciens (avec photo) et
- * les idées de projets, chargées par pages.
+ * supports de mes classes, déposés dans Planner), les modules suivis rangés comme des livres sur une
+ * étagère avec leurs documents (StudyLib), les avis de stage des anciens (avec photo) et les idées de
+ * projets de Planner, chargées par pages.
  */
 export default function Bibliotheque() {
   const { couleurs } = useTheme();
@@ -237,7 +239,7 @@ export default function Bibliotheque() {
         ) : null}
         {/* Offres de stage publiées par l'école (STA-01) : carte à part, la publication reste sur le site */}
         {!enRecherche ? <CarteOffresStage /> : null}
-        {!enRecherche && !etat.chargement && !etat.indisponible && stages.length === 0 ? <Message discret>{t('app.bibliotheque.aucunStage')}</Message> : null}
+        {!enRecherche && !etat.chargement && stages.length === 0 ? <Message discret>{t('app.bibliotheque.aucunStage')}</Message> : null}
         {stagesAffiches.map((a) => (
           <CarteStage key={a.id} avis={a} />
         ))}

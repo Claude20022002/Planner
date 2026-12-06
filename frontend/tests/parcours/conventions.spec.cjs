@@ -68,10 +68,12 @@ test("une convention écrite par l'étudiante est déposée, signée, et ne se m
   await expect(adm.getByText("Convention signée.")).toBeVisible();
   await expect(carte(adm).getByText("Signée", { exact: true })).toBeVisible();
 
-  // 4. De retour chez l'étudiante : la signature est là, et plus aucune action ne s'offre
+  // 4. De retour chez l'étudiante : la signature est là, et la seule action qui reste est le suivi
+  // (STA-02, lot 2) — corriger, redéposer ou supprimer une signée n'est plus offert
   await etu.reload();
   await expect(carte(etu).getByText("Signée", { exact: true })).toBeVisible();
-  await expect(carte(etu).getByRole("button")).toHaveCount(0);
+  await expect(carte(etu).getByRole("button", { name: "Suivi du stage", exact: true })).toHaveCount(1);
+  await expect(carte(etu).getByRole("button")).toHaveCount(1);
 
   // Le serveur tient la même règle : corriger une signée répond 409, jamais un succès silencieux
   const liste = await etu.request.get("/api/conventions-stage");
