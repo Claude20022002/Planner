@@ -10,8 +10,8 @@ import { CIBLE_TACTILE, creerStyles, espace, useTheme } from '../../theme';
 
 /**
  * « Partager mon stage » : un avis publié par l'étudiant lui-même, avec son accord explicite
- * (aucune collecte automatique de profils). Mêmes champs que le formulaire web de StudyLib, plus
- * une photo facultative, réduite sur le téléphone avant l'envoi.
+ * (aucune collecte automatique de profils). Mêmes champs que le formulaire web, plus une photo
+ * facultative, réduite sur le téléphone avant l'envoi (STA-03, API de Planner).
  */
 export default function PartagerStage() {
   const { couleurs } = useTheme();
