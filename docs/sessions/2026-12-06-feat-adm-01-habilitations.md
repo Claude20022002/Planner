@@ -31,12 +31,12 @@
 | N° | Question | Réponse | État |
 |---|---|---|---|
 | 1 à 16, 6a à 6d | voir le § 3 du plan | réponses du chef du 6 déc. | répondues |
-| V1 à V8 | points proposés sans question à part (double authentification des anciens responsables, revendication `role` des jetons, lecture du référentiel, écarts à la matrice, bibliothèque, surveillants, avis aux administrateurs) | au visa | en attente |
-| — | numéro de migration du lot a | à demander au coordinateur **après** le visa | en attente |
+| V1 à V8 | points proposés sans question à part (double authentification des anciens responsables, revendication `role` des jetons, lecture du référentiel, écarts à la matrice, bibliothèque, surveillants, avis aux administrateurs, `premier-admin`) | validés par le chef le 6 déc., tels que proposés | répondues |
+| — | numéro de migration du lot a | demandé au coordinateur le 6 déc., après le visa | en attente |
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : ADM-01 → **plan relu par le coordinateur (au chef), corrigé, au visa du chef** ; taille L, découpée en lots a à f.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : ADM-01 → **plan validé par le chef le 6 déc.** (V1 à V8 compris) ; numéro de migration à réserver ; taille L, découpée en lots a à f.
 - Chantier ADM : ADM-01 en conception ; ADM-11 code écrit, à relire.
 
 ## Demandes du chef pendant la session, pour le coordinateur
@@ -73,7 +73,7 @@ Verdict « au chef ». Corrections reportées dans le plan (commit suivant) : V1
 ## Reste à faire, dans l'ordre
 
 1. Le coordinateur écrit la ligne de `decisions.md` qui remplace la première ligne « Rôles de Planner ».
-2. Visa du chef (points V1 à V8 compris).
+2. ~~Visa du chef~~ : **validé le 6 déc.** (« je valide notre plan actuel et modifications »), V1 à V8 compris.
 3. Numéro de migration demandé au coordinateur ; il écrit les fiches de mission des lots.
 4. Lot a, sur cette branche.
 
@@ -94,10 +94,10 @@ Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, docs/plan/regles
 docs/conception/administration/adm-01-roles-habilitations.md, son annexe adm-01-routes.md
 et cette fiche (docs/sessions/2026-12-06-feat-adm-01-habilitations.md).
 Fait : plan et annexe commités (9bcb7727), seize questions et quatre précisions répondues par le chef.
-Reste : relecture du coordinateur, visa du chef (V1 à V7), numéro de migration, puis le lot a
+Reste : plan validé le 6 déc. ; numéro de migration et fiche de mission du coordinateur, puis le lot a
 (socle serveur, migration étendre puis contracter, aucun changement de comportement).
-Questions en attente : V1 à V8 du § 3 du plan.
-Règles : pas de code avant le visa ; 403 hors rôle, 404 hors portée ; le serveur ne croit pas
+Questions en attente : aucune (numéro de migration chez le coordinateur).
+Règles : pas de code hors du plan validé ; 403 hors rôle, 404 hors portée ; le serveur ne croit pas
 le client ; fichiers sous 300 lignes (200 pour un contrôleur) ; fiche de session à jour ;
 suivi.md jamais ; jamais de git push ; aucune ligne de co-auteur dans les commits.
 ```

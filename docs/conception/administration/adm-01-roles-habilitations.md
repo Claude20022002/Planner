@@ -7,7 +7,7 @@
 | Mission | `docs/plan/missions/adm-01.md` (branche `doc/etude-planificateurs`), élargie le 6 déc. ; document de référence `adm-01-reference-roles.md` |
 | Rédigé par | Claude Code (Opus 5.5), le 2026-12-06 |
 | Annexe | [adm-01-routes.md](adm-01-routes.md) : les 399 routes, ce qu'elles vérifient aujourd'hui, ce qu'elles admettront |
-| **Validé** | en attente du **visa du chef** (sécurité, migration, schéma partagé) ; relu par le coordinateur le 6 déc. (verdict « au chef », #395), corrections reportées |
+| **Validé** | **par Claude20022002 le 2026-12-06**, plan et corrections de la relecture du coordinateur (`dc9f236e`) compris, avec les points V1 à V8 tels que proposés ; relu par le coordinateur le 6 déc. (#395) |
 
 ## 1. Objet et critère de « terminé »
 
