@@ -1,5 +1,5 @@
 /**
- * Client du service de génération Timefold (`solver/`), joignable seulement par Planner.
+ * Client du service de calcul (`solver/`), joignable seulement par Planner.
  * SOLVER_URL : http://solver:8080 dans docker-compose, http://localhost:8080 en local.
  * SOLVER_TOKEN : jeton partagé (32 caractères au moins), envoyé dans X-Solver-Token ; le
  * service refuse tout appel sans lui.
