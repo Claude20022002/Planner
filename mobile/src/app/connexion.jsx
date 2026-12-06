@@ -7,10 +7,13 @@ import { ErreurConnexion, useAuth } from '../auth/AuthContext';
 import { Bouton, Champ, ChampMotDePasse, EcranAcces, Lien, Message } from '../auth/Formulaire';
 import { creerStyles, espace } from '../theme';
 import { adresseLogo, identiteEcole } from '../ecole';
+import { origine } from '../config';
+import { domaineDe } from '../installation';
 
 /**
  * Panneau de connexion : logo de l'école, identifiant, mot de passe ; puis le code si le compte a
- * la double authentification (MOB-11). Les comptes viennent de l'administration.
+ * la double authentification (MOB-11). Les comptes viennent de l'administration. Sans adresse
+ * d'école, l'écran de l'adresse d'abord ; l'adresse courante se change ici, déconnecté (MOB-07).
  */
 export default function Connexion() {
   const styles = useStyles();
@@ -28,6 +31,7 @@ export default function Connexion() {
 
   if (etat === 'connecte') return <Redirect href="/" />;
   if (etat === 'motDePasseAChanger') return <Redirect href="/changer-mot-de-passe" />;
+  if (!origine()) return <Redirect href="/installation" />;
 
   const tenter = async (action) => {
     setErreur('');
@@ -131,6 +135,7 @@ export default function Connexion() {
       <Bouton titre={t('app.connexion.valider')} onPress={valider} envoi={envoi} />
       <Lien titre={t('app.connexion.oublie')} onPress={() => router.push('/mot-de-passe-oublie')} />
       <Text style={styles.aide}>{t('app.connexion.aide')}</Text>
+      <Lien titre={t('app.installation.ligne', { domaine: domaineDe(origine()) })} onPress={() => router.push('/installation')} />
     </EcranAcces>
   );
 }

@@ -63,6 +63,19 @@ export const oublierIdentite = async () => {
   await AsyncStorage.removeItem(CLE).catch(() => {});
 };
 
+/**
+ * Installation confirmée (MOB-07) : l'identité lue à la vérification devient celle de l'application
+ * et sa copie, sans relire le serveur. Les couleurs suivent au lancement suivant (feuilles de styles
+ * créées une fois par thème).
+ */
+export const adopterIdentite = async (identite) => {
+  // Le nom court manque à une réponse ancienne : le nom le remplace (la copie l'exige)
+  courante = { ...IDENTITE_PLANNER, nom_court: identite.nom, ...identite };
+  configurerHorloge(courante.horloge);
+  await AsyncStorage.setItem(CLE, JSON.stringify(courante)).catch(() => {});
+  return courante;
+};
+
 /** Identité chargée au lancement. */
 export const identiteEcole = () => courante;
 

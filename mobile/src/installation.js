@@ -101,6 +101,19 @@ export const choisirInstallation = async (adresse) => {
   return choisie;
 };
 
+/** Domaine montré à l'écran : l'origine sans https:// (http://, en développement, reste visible). */
+export const domaineDe = (adresse) => (adresse ? adresse.replace(/^https:\/\//, '') : '');
+
+/**
+ * Écran de l'adresse ouvert avec une session (lien iplanner://installation, question 8) : 'retour'
+ * si le lien ne demande rien de nouveau (même installation, aucune adresse, adresse invalide),
+ * 'refus' s'il désigne une autre installation. Jamais de bascule.
+ */
+export const issueEnSession = (lien, courante) => {
+  const demandee = normaliserAdresse(lien).origine;
+  return !demandee || demandee === courante ? 'retour' : 'refus';
+};
+
 /** Oublie l'installation choisie : plus aucune origine jusqu'au prochain choix. */
 export const oublierInstallation = async () => {
   exigerDeconnexion();
