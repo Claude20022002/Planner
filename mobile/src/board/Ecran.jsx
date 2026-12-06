@@ -7,6 +7,7 @@ import { creerStyles, espace } from '../theme';
  * Écran : barre de titre sur la surface du thème (charte, UIX-10d), puis le
  * sol. Le bouton des espaces (Planner, Bibliothèque, Jeux, Quiz, sites web) ouvre tous les
  * espaces en deux gestes ; les écrans de détail le remplacent par leur bouton retour.
+ * Étude du style (§ 5.3) : titre en grand et en gras, comme les titres du site.
  */
 export default function Ecran({ titre, droite, espaces = true, children }) {
   const marges = useSafeAreaInsets();
@@ -37,13 +38,13 @@ const useStyles = creerStyles((t) => ({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: t.couleurs.cadre,
-    paddingLeft: 16,
-    paddingRight: 4,
-    paddingBottom: 8,
+    paddingLeft: t.espaces.base,
+    paddingRight: t.espaces.mini,
+    paddingBottom: t.espaces.petit,
     borderBottomWidth: 1,
     borderBottomColor: t.couleurs.bordCadre,
   },
-  titre: { flex: 1, color: t.couleurs.surCadre, fontFamily: t.polices.panneauGras, fontSize: 22, textTransform: t.capitales, letterSpacing: espace(t, 1.2) },
-  message: { color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 15, padding: 16, lineHeight: 22 },
-  discret: { color: t.couleurs.lettreAttenuee, fontSize: 13, paddingVertical: 8 },
+  titre: { flex: 1, color: t.couleurs.surCadre, fontFamily: t.polices.panneauGras, fontSize: t.texte.titreEcran, textTransform: t.capitales, letterSpacing: espace(t, 1.2) },
+  message: { color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: t.texte.texte, padding: t.espaces.base, lineHeight: 24 },
+  discret: { color: t.couleurs.lettreAttenuee, fontSize: t.texte.petit, paddingVertical: t.espaces.petit },
 }));

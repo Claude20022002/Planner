@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { Redirect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,8 +7,13 @@ import { StatusBar } from 'expo-status-bar';
 import { ErreurConnexion, useAuth } from '../auth/AuthContext';
 import { CIBLE_TACTILE, creerStyles, espace, useTheme } from '../theme';
 import { adresseLogo, identiteEcole } from '../ecole';
+import Bouton from '../ui/Bouton';
+import Icone from '../ui/Icone';
 
-/** Panneau de connexion : logo de l'école, email, mot de passe. Les comptes viennent de l'administration. */
+/**
+ * Panneau de connexion : logo de l'école, email, mot de passe. Les comptes viennent de l'administration.
+ * Étude du style (§ 5.3) : bouton principal en pilule, œil Lucide pour afficher le mot de passe.
+ */
 export default function Connexion() {
   const { couleurs, sombre } = useTheme();
   const styles = useStyles();
@@ -83,7 +88,7 @@ export default function Connexion() {
             onSubmitEditing={valider}
           />
           <Pressable onPress={() => setVisible((v) => !v)} style={styles.oeil} accessibilityRole="button" accessibilityLabel={t(visible ? 'app.connexion.masquer' : 'app.connexion.afficher')}>
-            <Text style={styles.oeilTexte}>{visible ? '◉' : '○'}</Text>
+            <Icone nom={visible ? 'oeilBarre' : 'oeil'} taille={22} couleur={couleurs.lettreAttenuee} />
           </Pressable>
         </View>
 
@@ -93,9 +98,7 @@ export default function Connexion() {
           </Text>
         ) : null}
 
-        <Pressable onPress={valider} disabled={envoi} style={({ pressed }) => [styles.bouton, (pressed || envoi) && styles.boutonPresse]} accessibilityRole="button">
-          {envoi ? <ActivityIndicator color={couleurs.surAccent} /> : <Text style={styles.boutonTexte}>{t('app.connexion.valider')}</Text>}
-        </Pressable>
+        <Bouton titre={t('app.connexion.valider')} onPress={valider} chargement={envoi} style={styles.bouton} />
         <Text style={styles.aide}>{t('app.connexion.aide')}</Text>
       </View>
     </KeyboardAvoidingView>
@@ -104,30 +107,27 @@ export default function Connexion() {
 
 const useStyles = creerStyles((t) => ({
   ecran: { flex: 1, backgroundColor: t.couleurs.fond, paddingHorizontal: 24 },
-  entete: { alignItems: 'center', gap: 12, marginBottom: 40 },
+  entete: { alignItems: 'center', gap: t.espaces.moyen, marginBottom: t.espaces.ample },
   cadreLogo: { backgroundColor: '#FFFFFF', borderRadius: t.rayons.md, paddingHorizontal: 14, paddingVertical: 10 },
   logo: { width: 200, height: 44 },
-  nom: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 28, textTransform: t.capitales, letterSpacing: espace(t, 1.5) },
-  formulaire: { gap: 8 },
-  libelle: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneau, fontSize: 14, textTransform: t.capitales, letterSpacing: espace(t, 1), marginTop: 8 },
+  nom: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: t.texte.titreEcran, textTransform: t.capitales, letterSpacing: espace(t, 1.5) },
+  formulaire: { gap: t.espaces.petit },
+  libelle: { color: t.couleurs.lettre, fontFamily: t.polices.panneau, fontSize: t.texte.petit, textTransform: t.capitales, letterSpacing: espace(t, 1), marginTop: t.espaces.petit },
   champ: {
     minHeight: CIBLE_TACTILE,
     backgroundColor: t.couleurs.cellule,
-    borderRadius: t.rayons.sm,
+    borderRadius: t.rayons.md,
     borderWidth: t.sombre ? 0 : 1,
     borderColor: t.couleurs.bord,
     color: t.couleurs.lettre,
     fontFamily: t.polices.texte,
-    fontSize: 16,
-    paddingHorizontal: 14,
+    fontSize: t.texte.texte,
+    paddingHorizontal: t.espaces.base,
   },
   ligneMdp: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   champMdp: { flex: 1 },
-  oeil: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center', backgroundColor: t.couleurs.cellule, borderRadius: t.rayons.sm, borderWidth: t.sombre ? 0 : 1, borderColor: t.couleurs.bord },
-  oeilTexte: { color: t.couleurs.lettre, fontSize: 18 },
-  erreur: { color: t.couleurs.annule, fontFamily: t.polices.texte, fontSize: 14, marginTop: 8 },
-  bouton: { marginTop: 20, minHeight: CIBLE_TACTILE + 4, backgroundColor: t.couleurs.accent, borderRadius: t.rayons.sm, alignItems: 'center', justifyContent: 'center' },
-  boutonPresse: { opacity: 0.8 },
-  boutonTexte: { color: t.couleurs.surAccent, fontFamily: t.polices.panneauGras, fontSize: 18, textTransform: t.capitales, letterSpacing: espace(t, 1.2) },
-  aide: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13, marginTop: 16, lineHeight: 19 },
+  oeil: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center', backgroundColor: t.couleurs.cellule, borderRadius: t.rayons.md, borderWidth: t.sombre ? 0 : 1, borderColor: t.couleurs.bord },
+  erreur: { color: t.couleurs.annule, fontFamily: t.polices.texte, fontSize: t.texte.petit, marginTop: t.espaces.petit },
+  bouton: { marginTop: t.espaces.large },
+  aide: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: t.texte.petit, marginTop: t.espaces.base, lineHeight: 20 },
 }));

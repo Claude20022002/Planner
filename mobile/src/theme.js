@@ -1,7 +1,7 @@
 import { createContext, createElement, useCallback, useContext, useMemo, useState } from 'react';
 import { StyleSheet, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { couleurs as c, sombre as s, statuts as st, panneau as pn, rayons as r } from '../../shared/charte/index.js';
+import { couleurs as c, sombre as s, statuts as st, panneau as pn, rayons as r, ombres as om, mouvement as mv } from '../../shared/charte/index.js';
 import { lineColor } from '../../shared/tokens.js';
 import { contraste, melanger, nuancesMarque } from '../../shared/couleurs.js';
 
@@ -23,7 +23,18 @@ const POLICES = {
 
 const px = (rem) => Math.round(parseFloat(rem) * 16);
 // Proposition 5 : 8 px pour les commandes, 12 px pour les cartes, 20 px pour les feuilles
-const RAYONS = { xs: px(r['rayon-commande']), sm: px(r['rayon-commande']), md: px(r['rayon-petit']), lg: px(r.rayon) };
+const RAYONS = { xs: px(r['rayon-commande']), sm: px(r['rayon-commande']), md: px(r['rayon-petit']), lg: px(r.rayon), pilule: 999 };
+
+// Étude du style (etude/mob-style-application, § 5.1) : échelle du texte, espaces, ombre et mouvement
+/** Six tailles : les tailles du site ramenées au téléphone */
+export const TEXTE = { titreEcran: 28, titre: 22, intertitre: 17, texte: 16, petit: 14, legende: 12 };
+/** Espaces de la charte (8, 16, 24, 40) complétés d'un pas de 4 et de 12 */
+export const ESPACES = { mini: 4, petit: 8, moyen: 12, base: 16, large: 24, ample: 40 };
+const ms = (duree) => parseFloat(duree);
+/** Durées de la charte en millisecondes ; la courbe est un tableau pour Easing.bezier */
+export const MOUVEMENT = { rapide: ms(mv['duree-rapide']), duree: ms(mv.duree), lente: ms(mv['duree-lente']), courbe: mv['courbe-tableau'] };
+// « rgb(23 57 92 / 6%) » de la charte → « rgba(23, 57, 92, 0.06) », que React Native lit
+const ombreRN = (css) => css.replace(/rgb\((\d+) (\d+) (\d+) \/ (\d+)%\)/g, (_, rr, g, b, a) => `rgba(${rr}, ${g}, ${b}, ${Number(a) / 100})`);
 
 const rgb = (hexa) => [1, 3, 5].map((i) => parseInt(hexa.slice(i, i + 2), 16)).join(', ');
 const filetSombre = melanger(s['surface-sombre'], s['texte-sombre'], 0.16);
@@ -42,7 +53,10 @@ export const sceneDe = (principale) => {
 
 // Fond « ecran » (plan, § 4.2) : plus sombre que la carte du sombre, les volets s'en détachent dans les deux modes
 const VOLET = { fond: c.ecran, lettre: s['texte-sombre'], charniere: pn['panneau-charniere'] };
-const commun = { polices: POLICES, capitales: 'none', capitalesVolet: 'uppercase', espacement: 0, rayons: RAYONS };
+const commun = { polices: POLICES, capitales: 'none', capitalesVolet: 'uppercase', espacement: 0, rayons: RAYONS, texte: TEXTE, espaces: ESPACES, mouvement: MOUVEMENT };
+// Fond des pastilles d'état en sombre : la couleur du statut à peine fondue dans la surface (8 % :
+// au-delà, l'orange du retard passe sous 4,5:1 ; styleEtude.test.js le vérifie)
+const fondSombre = (couleur) => melanger(s['surface-sombre'], couleur, 0.08);
 
 export const THEMES = {
   clair: {
@@ -62,6 +76,13 @@ export const THEMES = {
       planifie: st['statut-planifie'], confirme: st['statut-confirme'], reporte: st['statut-reporte'],
       a_reprogrammer: st['statut-reporte'], annule: st['statut-annule'], realise: st['statut-realise'],
     },
+    // Fond des pastilles d'état (charte : statut-<clé>-fond)
+    fondsStatuts: {
+      planifie: st['statut-planifie-fond'], confirme: st['statut-confirme-fond'], reporte: st['statut-reporte-fond'],
+      a_reprogrammer: st['statut-reporte-fond'], annule: st['statut-annule-fond'], realise: st['statut-realise-fond'],
+    },
+    // Ombre des cartes (ombre-carte), comme sur le site
+    ombre: { boxShadow: ombreRN(om['ombre-carte']) },
     // Verre dépoli (barre d'onglets, feuilles) : teinte du flou, couleur du voile, liseré
     verre: { teinte: 'light', rgb: rgb(c.blanc), bord: `rgba(${rgb(c.encre)}, 0.10)` },
     scene: sceneDe(c['bleu-nuit']),
@@ -83,6 +104,12 @@ export const THEMES = {
       planifie: s['texte-sombre'], confirme: pn['lampe-en-cours'], reporte: pn['lampe-retard'],
       a_reprogrammer: pn['lampe-retard'], annule: pn['lampe-annule'], realise: s['texte-sombre-second'],
     },
+    fondsStatuts: {
+      planifie: fondSombre(s['texte-sombre']), confirme: fondSombre(pn['lampe-en-cours']), reporte: fondSombre(pn['lampe-retard']),
+      a_reprogrammer: fondSombre(pn['lampe-retard']), annule: fondSombre(pn['lampe-annule']), realise: fondSombre(s['texte-sombre-second']),
+    },
+    // Pas d'ombre sur le sombre : la carte se détache par sa surface et un filet
+    ombre: { borderWidth: 1, borderColor: filetSombre },
     verre: { teinte: 'dark', rgb: rgb(c.ecran), bord: 'rgba(255, 255, 255, 0.10)' },
     scene: sceneDe(c['bleu-nuit']),
   },
@@ -129,7 +156,10 @@ export function ThemeProvider({ preferenceInitiale = PREFERENCE_DEFAUT, children
   return createElement(ThemeContext.Provider, { value: valeur }, children);
 }
 
-/** Thème courant : { couleurs, polices, capitales, capitalesVolet, espacement, rayons, volet, statuts, scene, verre, sombre, barreStatut } */
+/**
+ * Thème courant : { couleurs, polices, capitales, capitalesVolet, espacement, rayons, volet, statuts,
+ * fondsStatuts, ombre, texte, espaces, mouvement, scene, verre, sombre, barreStatut }
+ */
 export const useTheme = () => useContext(ThemeContext).theme;
 
 /** Préférence de mode et de quoi la changer (écran Compte) */

@@ -19,5 +19,10 @@ module.exports = {
     extensionsToTreatAsEsm: [],
     resolver: '<rootDir>/jest.resolver.js',
     setupFiles: ['<rootDir>/jest.esm-fix.js', ...(expo.setupFiles || [])],
+    // Icônes Lucide (étude du style) : le résolveur de React Native prend la version ESM ; Jest lit la CommonJS
+    moduleNameMapper: {
+        ...expo.moduleNameMapper,
+        '^lucide-react-native/icons/(.*)$': '<rootDir>/node_modules/lucide-react-native/dist/cjs/icons/$1.js',
+    },
     transform,
 };
