@@ -24,6 +24,7 @@ import { peutPreparer } from '../../utils/droits';
 import { STATUTS_CONVENTION, estModifiable, filtrerConventions } from '../../../../shared/conventionsStage.js';
 import CarteConvention from './CarteConvention';
 import DialogueRefus from './DialogueRefus';
+import DialogueSuivi from './DialogueSuivi';
 import FormulaireConvention from './FormulaireConvention';
 
 /**
@@ -47,6 +48,7 @@ export default function Conventions() {
   const [formulaire, setFormulaire] = useState(null);
   const [aSupprimer, setASupprimer] = useState(null);
   const [aRefuser, setARefuser] = useState(null);
+  const [avecSuivi, setAvecSuivi] = useState(null);
 
   const charger = useCallback(async () => {
     setChargement(true);
@@ -132,6 +134,11 @@ export default function Conventions() {
 
   /** Les actions d'une carte viennent du rôle et du statut ; le serveur tranche de toute façon. */
   const actionsDe = (convention) => {
+    // Le suivi ne s'ouvre que sur une convention signée : avant, il n'y a rien à constater
+    const suivre =
+      convention.statut === 'signee'
+        ? [{ label: t('suiviStage.titre'), onClick: (une) => setAvecSuivi(une) }]
+        : [];
     if (estEtudiant && convention.id_user_etudiant === user?.id_user) {
       const actions = [];
       if (estModifiable(convention.statut)) {
@@ -143,7 +150,7 @@ export default function Conventions() {
       if (convention.statut === 'brouillon' || convention.statut === 'refusee') {
         actions.push({ label: t('conventions.actions.supprimer'), color: 'error', onClick: (une) => setASupprimer(une) });
       }
-      return actions;
+      return [...actions, ...suivre];
     }
     if (personnel && convention.statut === 'deposee') {
       return [
@@ -151,7 +158,7 @@ export default function Conventions() {
         { label: t('conventions.actions.refuser'), color: 'error', onClick: (une) => setARefuser(une) },
       ];
     }
-    return [];
+    return suivre;
   };
 
   return (
@@ -275,6 +282,7 @@ export default function Conventions() {
       )}
 
       {aRefuser && <DialogueRefus convention={aRefuser} onFermer={() => setARefuser(null)} onRefuser={refuser} />}
+      {avecSuivi && <DialogueSuivi convention={avecSuivi} estAdmin={user?.role === 'admin'} onFermer={() => setAvecSuivi(null)} />}
     </DashboardLayout>
   );
 }

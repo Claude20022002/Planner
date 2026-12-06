@@ -40,6 +40,8 @@ import reservationRoutes from "./routes/reservationRoutes.js";
 import examenRoutes from "./routes/examenRoutes.js";
 import imprevuRoutes from "./routes/imprevuRoutes.js";
 import suiviRoutes from "./routes/suiviRoutes.js";
+// Suivi d'un stage (STA-02, lot 2) : présence en entreprise et jalons, plus la page du tuteur
+import suiviStageRoutes, { suiviStagePubliques } from "./routes/suiviStageRoutes.js";
 import preparationRoutes from "./routes/preparationRoutes.js";
 import integrationRoutes from "./routes/integrationRoutes.js";
 import pushTokenRoutes from "./routes/pushTokenRoutes.js";
@@ -153,6 +155,10 @@ app.use(logger);
 // gardes de session ; le routeur pose son propre limiteur, no-store et noindex
 app.use("/api/offres-stage/publiques", offreStagePubliques);
 
+// Page du tuteur (STA-02, lot 2) : lecture et écriture par le jeton seul, sans compte donc avant CSRF ;
+// le routeur pose son propre limiteur, no-store et noindex
+app.use("/api/suivi-stage/p", suiviStagePubliques);
+
 // ==================== ROUTES ====================
 
 // Protection CSRF (cookie-to-header) sur toutes les méthodes modifiantes ;
@@ -229,6 +235,8 @@ app.use("/api/avis-stage", avisStageRoutes);
 app.use("/api/idees-projet", ideeProjetRoutes);
 app.use("/api/anciens", ancienRoutes);
 app.use("/api/conventions-stage", conventionStageRoutes);
+// Suivi de la convention : chemins à deux segments après l'identifiant, ils ne recouvrent pas /:id
+app.use("/api/conventions-stage", suiviStageRoutes);
 
 app.get("/", (req, res) => {
     res.json({
