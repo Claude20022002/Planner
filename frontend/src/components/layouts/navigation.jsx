@@ -6,6 +6,7 @@ import {
   AssignmentInd,
   BookOnline,
   BusinessCenter,
+  Description,
   FactCheck,
   Healing,
   Print,
@@ -57,6 +58,8 @@ export const navigationFor = (user) => {
           { key: 'nav.dashboard', icon: <BoardIcon />, path: '/dashboard/admin' },
           { key: 'nav.announcements', icon: <Campaign />, path: '/annonces' },
           { key: 'nav.offerStages', icon: <BusinessCenter />, path: '/offres-stage' },
+          // Conventions de stage : l'administration les reçoit toutes et les signe (STA-02)
+          { key: 'nav.conventions', icon: <Description />, path: '/conventions-stage' },
         ],
       },
       {
@@ -116,8 +119,13 @@ export const navigationFor = (user) => {
           // Annonces aux classes : pas d'entrée tant que l'envoi est fermé (lot EC-5), sauf pour le
           // responsable de filière, qui écrit à sa filière même envoi fermé (relecture de A)
           ...(ANNONCES_ENSEIGNANTS_ACTIVES || estResponsable(user) ? [{ key: 'nav.announcements', icon: <Campaign />, path: '/annonces' }] : []),
-          // Offres de stage : les responsables de filière publient pour la leur (STA-01)
-          ...(estResponsable(user) ? [{ key: 'nav.offerStages', icon: <BusinessCenter />, path: '/offres-stage' }] : []),
+          // Offres de stage et conventions : les responsables de filière publient et signent (STA-01, STA-02)
+          ...(estResponsable(user)
+            ? [
+                { key: 'nav.offerStages', icon: <BusinessCenter />, path: '/offres-stage' },
+                { key: 'nav.conventions', icon: <Description />, path: '/conventions-stage' },
+              ]
+            : []),
           { key: 'nav.timetable', icon: <ViewWeek />, path: '/emploi-du-temps/enseignant' },
           { key: 'nav.myClasses', icon: <Groups />, path: '/mes-classes' },
           { key: 'nav.myQuizzes', icon: <QuizIcon />, path: '/studio-quiz' },
@@ -161,9 +169,11 @@ export const navigationFor = (user) => {
       ],
     },
     {
-      // Espace Carrière : avis de stage, idées de projet (STA-03) et annuaire des anciens (STA-04)
+      // Espace Carrière : ses conventions (STA-02), les avis de stage, les idées de projet (STA-03)
+      // et l'annuaire des anciens (STA-04)
       section: 'nav.career',
       items: [
+        { key: 'nav.conventions', icon: <Description />, path: '/conventions-stage' },
         { key: 'nav.reviews', icon: <RateReview />, path: '/avis-stage' },
         { key: 'nav.projectIdeas', icon: <Lightbulb />, path: '/idees-projet' },
         { key: 'nav.alumni', icon: <Diversity3 />, path: '/anciens', aussi: ['/anciens/ma-fiche'] },
@@ -220,6 +230,7 @@ const TITLE_KEYS = {
   '/presence': 'nav.presence',
   '/annonces': 'nav.announcements',
   '/offres-stage': 'nav.offerStages',
+  '/conventions-stage': 'nav.conventions',
   '/avis-stage': 'nav.reviews',
   '/idees-projet': 'nav.projectIdeas',
   '/anciens': 'nav.alumni',

@@ -24,6 +24,9 @@ import avisStageAr from './avisStage.ar.js';
 import annuaireFr from './annuaire.fr.js';
 import annuaireEn from './annuaire.en.js';
 import annuaireAr from './annuaire.ar.js';
+import conventionsFr from './conventions.fr.js';
+import conventionsEn from './conventions.en.js';
+import conventionsAr from './conventions.ar.js';
 import { LANGUES_ECRITES, directionDe } from './langues.js';
 /**
  * Internationalisation FR / EN.
@@ -98,6 +101,7 @@ i18n.use(initReactI18next).init({
             simulations: simulationsFr,
             avisStage: avisStageFr,
             annuaire: annuaireFr,
+            conventions: conventionsFr,
         },
     },
     en: {
@@ -126,16 +130,18 @@ i18n.use(initReactI18next).init({
             simulations: simulationsEn,
             avisStage: avisStageEn,
             annuaire: annuaireEn,
+            conventions: conventionsEn,
         },
     },
-    // L'arabe n'est pas encore proposé au choix (LANGUAGES) : les deux écrans de STA-03 sont écrits
-    // pour lui (propriétés logiques, dir="auto"), et les autres écrans restent en français par le
-    // repli de i18next. Il se force par `hp.lang` pour la relecture RTL ; le jour où l'interface
+    // L'arabe n'est pas encore proposé au choix (LANGUAGES) : les écrans de STA-03 et de STA-02 sont
+    // écrits pour lui (propriétés logiques, dir="auto"), et les autres écrans restent en français par
+    // le repli de i18next. Il se force par `hp.lang` pour la relecture RTL ; le jour où l'interface
     // entière est traduite, il suffit de l'ajouter à LANGUAGES.
     ar: {
         translation: {
             avisStage: avisStageAr,
             annuaire: annuaireAr,
+            conventions: conventionsAr,
         },
     },
   },

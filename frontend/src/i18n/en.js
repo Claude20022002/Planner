@@ -1208,6 +1208,7 @@ const en = {
     reviews: 'Internship reviews',
     projectIdeas: 'Project ideas',
     alumni: 'Alumni',
+    conventions: 'Internship agreements',
   },
   mesQuiz: {
     dansPlanner: 'In My quizzes (code and QR code)',

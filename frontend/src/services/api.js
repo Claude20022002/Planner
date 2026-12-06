@@ -878,3 +878,24 @@ export const annuaireAPI = {
     enregistrer: (donnees) => request('/anciens/moi', { method: 'PUT', body: donnees }),
     retirer: () => request('/anciens/moi', { method: 'DELETE' }),
 };
+
+// ==================== CONVENTIONS DE STAGE (STA-02) ====================
+// { data: [{ id, entreprise, ville, poste, missions, date_debut, date_fin, statut, motif_refus,
+//           id_filiere, filiere, id_offre_stage, tuteur: { nom, fonction, email, telephone },
+//           etudiant, id_user_etudiant, deposee_le, signee_le, refusee_le, creee_le, modifiee_le }] }
+// Celle d'un autre étudiant répond 404, jamais 403 (règle du module STA).
+export const conventionStageAPI = {
+    lister: (filtres = {}) => request(avecQuery('/conventions-stage', filtres)),
+    detail: (id) => request(`/conventions-stage/${encodeURIComponent(id)}`),
+    // { entreprise, ville, poste, missions, date_debut, date_fin, tuteur, id_offre_stage? } :
+    // le brouillon et la filière sont posés par le serveur
+    creer: (convention) => request('/conventions-stage', { method: 'POST', body: convention }),
+    modifier: (id, convention) => request(`/conventions-stage/${encodeURIComponent(id)}`, { method: 'PUT', body: convention }),
+    // brouillon → déposée ; la date de dépôt est posée par le serveur
+    deposer: (id) => request(`/conventions-stage/${encodeURIComponent(id)}/depot`, { method: 'POST' }),
+    // déposée → signée ; une convention signée ne se modifie plus ensuite (409)
+    signer: (id) => request(`/conventions-stage/${encodeURIComponent(id)}/signature`, { method: 'POST' }),
+    // déposée → refusée, motif obligatoire (5 à 300 caractères)
+    refuser: (id, motif) => request(`/conventions-stage/${encodeURIComponent(id)}/refus`, { method: 'POST', body: { motif } }),
+    supprimer: (id) => request(`/conventions-stage/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+};
