@@ -1,6 +1,7 @@
-# API des documents vérifiables (DOC-01)
+# API des documents vérifiables (DOC-01 et DOC-02)
 
-Conception : [doc-01-certificats.md](../conception/documents/doc-01-certificats.md) (visa du 30 novembre 2026).
+Conception : [doc-01-certificats.md](../conception/documents/doc-01-certificats.md) et
+[doc-02-diplomes.md](../conception/documents/doc-02-diplomes.md) (visa du 30 novembre 2026).
 Règles partagées par le serveur, le site et l'application : `shared/documents.js`.
 Format des erreurs : [ERREURS.md](ERREURS.md) — un écran réagit au `code`, jamais au texte du `message`.
 
@@ -15,6 +16,9 @@ Base : `/api/documents`. Toutes les routes ci-dessous exigent une session **sauf
 | `/api/documents` | GET | administration, étudiant | le registre (tout, ou ses documents) |
 | `/api/documents` | POST | administration | délivrer un document |
 | `/api/documents/:id` | GET | administration, ou la personne concernée | un document du registre |
+| `/api/documents/:id/revocation` | POST | administration | révoquer un document (DOC-02) |
+| `/api/documents/:id/archive` | POST | administration | (re)déposer l'archive HTML (DOC-02) |
+| `/api/documents/:id/archive` | GET | administration | relire l'archive HTML (DOC-02) |
 
 Droits : l'**administration seule** écrit les modèles et délivre (plan, Q4). L'**étudiant** lit ses
 propres documents ; un document qui n'est pas le sien répond **404**, jamais 403 : la réponse ne dit
@@ -62,11 +66,16 @@ Les états possibles, dans l'ordre où le serveur les évalue :
 | `expire` | la validité du modèle est passée |
 | `valide` | le registre porte ce document à l'identique |
 
-`champs` n'est présent que pour un document au sceau intact (pas pour `invalide` ni `altéré`), et
-**ne contient jamais** ce que le papier ne montre pas : ni identifiant interne, ni statut, ni
+`champs` n'est présent que pour un document au sceau intact (pas pour `invalide` ni `altéré`),
+**y compris révoqué, remplacé ou expiré** : le tiers voit toujours ce que le papier porte, avec le
+statut qui dit quoi en faire. `revoque_le` (date, `AAAA-MM-JJ`) accompagne le statut `revoque` ; le
+motif de révocation, lui, ne sort jamais vers le public.
+
+`champs` **ne contient jamais** ce que le papier ne montre pas : ni identifiant interne, ni statut, ni
 empreinte, ni motif de révocation. Les clés publiées sont l'intersection de la liste autorisée par le
-modèle et des variables réellement imprimées (`champsImprimes`, `champsPublies` dans
-`shared/documents.js`).
+modèle (`champs_publics`, DOC-02) et des variables réellement imprimées (`champsImprimes`,
+`champsPublies` dans `shared/documents.js`). Une liste vide ne publie aucun champ : la page ne montre
+alors que le statut.
 
 ## Modèles
 
@@ -79,6 +88,7 @@ GET /api/documents/modeles
   { "id": 1, "type": "certificat_scolarite", "titre": "Certificat de scolarité",
     "corps": "L'établissement {{ecole}} atteste que {{prenom}} {{nom}}…",
     "demandable": false, "validite_jours": null, "actif": true,
+    "champs_publics": ["type", "titre", "ecole.nom", "personne.nom", "personne.prenom", "delivre_le", "code", "texte"],
     "cree_le": "2026-12-06T09:00:00.000Z", "modifie_le": "2026-12-06T09:00:00.000Z" }
 ] }
 ```
@@ -88,14 +98,19 @@ POST /api/documents/modeles
 PUT  /api/documents/modeles/:id
 ```
 
-Corps : `{ code_type, titre, corps_modele, validite_jours?, demandable?, actif? }`. En `PUT`, seuls
-les champs fournis changent, et le résultat est revalidé. `validite_jours` vide ou `null` : le
-document n'expire pas.
+Corps : `{ code_type, titre, corps_modele, validite_jours?, demandable?, actif?, champs_publics? }`. En
+`PUT`, seuls les champs fournis changent, et le résultat est revalidé. `validite_jours` vide ou
+`null` : le document n'expire pas.
 
-- `code_type` : `certificat_scolarite`, `attestation` ou `releve` (`diplome` avec DOC-02) ;
+- `code_type` : `certificat_scolarite`, `attestation`, `releve` ou `diplome` ;
 - `titre` : 3 à 150 caractères ; `corps_modele` : 20 à 8 000 caractères ; `validite_jours` : 1 à 3 650 ;
 - variables du corps : `nom`, `prenom`, `numero_etudiant`, `niveau`, `filiere`, `mention`, `annee`,
   `date_delivrance`, `ecole`, `titre`. Une variable inconnue ou vide ne laisse rien sur le papier.
+- `champs_publics` (DOC-02) : liste ordonnée de clés que la page publique a le droit de montrer,
+  prises parmi `type`, `titre`, `ecole.nom`, `personne.nom`, `personne.prenom`,
+  `personne.numero_etudiant`, `personne.niveau`, `filiere`, `mention`, `annee`, `delivre_le`, `code`,
+  `texte`. Absente à la création : les clés que le papier imprime. Absente en `PUT` : la liste de
+  l'école ne change pas. Vide : plus aucun champ publié.
 
 Erreurs : `400 MODELE_INVALIDE` (le message nomme le premier manque), `404` modèle introuvable,
 `403` réservé à l'administration.
@@ -119,7 +134,8 @@ documents, du plus récent au plus ancien.
     "texte": "L'établissement École Exemple atteste que…",
     "delivre_le": "2099-03-15", "code": "AB12-CD34-EF56",
     "champs": ["type", "titre", "ecole.nom", "personne.nom", "personne.prenom", "delivre_le", "code", "texte"],
-    "id": 7, "id_modele": 1, "statut": "delivre", "expire_le": null, "cree_le": "2099-03-15T10:00:00.000Z" }
+    "id": 7, "id_modele": 1, "statut": "delivre", "expire_le": null, "revoque_le": null,
+    "cree_le": "2099-03-15T10:00:00.000Z" }
 ] }
 ```
 
@@ -151,9 +167,56 @@ Erreurs :
 | 409 | `COMPTE_ANONYMISE` | le compte a été anonymisé : rien ne lui est plus délivré |
 | 503 | `CODE_INDISPONIBLE` | aucun code libre n'a pu être attribué (course entre deux guichets) |
 
+## Révocation (DOC-02)
+
+```
+POST /api/documents/7/revocation
+{ "motif": "Erreur sur la date de délivrance" }
+```
+
+Administration seule. Réponse **200** : l'objet du registre, avec `statut` `revoque`,
+`revoque_le` et, pour l'administration, `motif_revocation`. **Irréversible** : on ne « dé-révoque »
+jamais, on délivre un nouveau document. La révocation ne touche ni le contenu figé, ni l'empreinte
+HMAC (le statut ne fait pas partie du sceau, plan Q18) ; elle inscrit une ligne `document_revoque`
+dans le journal de sécurité.
+
+| Statut | `code` | Quand |
+|---|---|---|
+| 400 | `MOTIF_INVALIDE` | motif absent ou hors des bornes (5 à 500 caractères) |
+| 403 | — | appelant qui n'est pas de l'administration |
+| 404 | — | document inconnu |
+| 409 | `DOCUMENT_DEJA_REVOQUE` | le document est déjà révoqué |
+| 409 | `DOCUMENT_REMPLACE` | le document a été remplacé : il n'y a plus rien à révoquer |
+
+## Archive (DOC-02)
+
+```
+POST /api/documents/7/archive
+GET  /api/documents/7/archive
+```
+
+Administration seule. À la délivrance, le serveur rend le document figé en **HTML autonome** (styles
+en ligne, aucune ressource externe) et le dépose dans le stockage objet, sous
+`ecoles/<école>/documents-delivres/<id>/document.html` ; la ligne garde `cle_archive` et
+`empreinte_archive` (SHA-256 du HTML). Le dépôt est **best-effort** : si le stockage ne répond pas, le
+document reste délivré et vérifiable, `cle_archive` est vide, et `POST …/archive` (« archiver à
+nouveau ») refait le même rendu — même clé, idempotent.
+
+`GET …/archive` rend le HTML en pièce jointe (`Content-Disposition: attachment`), avec
+`Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'`, `X-Content-Type-Options:
+nosniff` et `Cache-Control: no-store`.
+
+| Statut | `code` | Quand |
+|---|---|---|
+| 404 | — | document inconnu |
+| 404 | `ARCHIVE_ABSENTE` | le document n'a pas encore d'archive |
+| 502 | — | le stockage objet n'a pas répondu (dépôt) |
+| 403 | — | appelant qui n'est pas de l'administration |
+
 ## Ce que cette API ne fait pas encore
 
 - pas de demande par l'étudiant (`DemandeDocument`, plan Q5, non bloquant) ;
-- pas de révocation, pas de diplôme, pas de champs publics réglables par modèle, pas d'archivage :
-  DOC-02 ;
+- pas de remplacement automatique d'un document révoqué : `statut` `remplace` existe mais aucune
+  route ne le pose aujourd'hui ;
+- pas de partage de l'archive avec l'étudiant (route réservée à l'administration) ;
 - le relevé porte une enveloppe, pas de notes : le détail viendra de VSC-08.
