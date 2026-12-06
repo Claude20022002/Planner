@@ -1,8 +1,9 @@
-import { Appartenir, Cours, Filiere, Groupe } from "../../models/index.js";
+/** Droits sur les classes, les supports et leur relevé d'ouvertures. */
+import { Appartenir, Cours, Filiere, Groupe, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
-import { avecDescendants } from "../planning/groupes.js";
-import { peutViserClasse } from "../planning/mesClasses.js";
-import { groupesDeLAnnee } from "../annees/annees.js";
+import { avecAncetres, avecDescendants } from "../planning/groupes.js";
+import { mesClasses, peutViserClasse } from "../planning/mesClasses.js";
+import { anneeCourante, filtrerParAnnee, groupesDeLAnnee } from "../annees/annees.js";
 
 /**
  * Droits sur l'espace de cours d'une classe (module, groupe). Deux questions seulement, testées à
@@ -49,3 +50,33 @@ export const classeAutorisee = async (user, idCours, idGroupe, { gerer = false }
  * (promotion d'un TD, TD d'un TP). Règle unique : services/annees/annees.js (lot ME-18).
  */
 export const groupesVisiblesPar = (user, options = {}) => groupesDeLAnnee(user.id_user, options);
+
+/** Seuls les enseignants réellement affectés à ce cours et à ce groupe ou à un de ses parents. */
+export const peutVoirLecteurs = async (user, idCours, idGroupe) => {
+    if (user?.role !== "enseignant") return false;
+    const affectations = await mesClasses(user);
+    const groupes = await avecAncetres([idGroupe]);
+    return affectations.some((classe) => classe.id_cours === idCours && groupes.includes(classe.id_groupe));
+};
+
+/** Effectif actuel et actif de la classe, ou le seul compte demandé pour l'écriture. */
+export const etudiantsDuReleve = async (idGroupe, idEtudiant) => {
+    const annee = await anneeCourante();
+    if (!annee) return [];
+    const descendants = await avecDescendants([idGroupe]);
+    const groupes = await filtrerParAnnee(await Groupe.findAll({
+        where: { id_groupe: descendants }, attributes: ["id_groupe", "id_annee"], raw: true,
+    }), { annee: annee.id_annee });
+    if (!groupes.some((groupe) => groupe.id_groupe === idGroupe)) return [];
+    const inscriptions = await Appartenir.findAll({
+        where: { id_groupe: groupes.map((groupe) => groupe.id_groupe), ...(idEtudiant ? { id_user_etudiant: idEtudiant } : {}) },
+        attributes: ["id_user_etudiant"], raw: true,
+    });
+    const ids = [...new Set(inscriptions.map((ligne) => ligne.id_user_etudiant))];
+    if (!ids.length) return [];
+    return Users.findAll({
+        where: { id_user: ids, actif: true, role: "etudiant" },
+        attributes: ["id_user", "nom", "prenom"], order: [["nom", "ASC"], ["prenom", "ASC"], ["id_user", "ASC"]],
+        raw: true,
+    });
+};
