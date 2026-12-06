@@ -1,0 +1,57 @@
+import express from "express";
+import { authenticateToken } from "../middleware/authMiddleware.js";
+import { planification } from "../utils/erreursPlanning.js";
+import { avisPublies, deposerAvis, detailAvis, retirerAvis } from "../services/stages/avis.js";
+import { TAILLE_MAX_PHOTO, TYPES_PHOTO, deposerPhoto, lienPhoto } from "../services/stages/photos.js";
+
+/**
+ * Avis de stage (STA-03, espace Carrière) :
+ *  - GET    /api/avis-stage                      les avis publiés de l'école, 12 par page
+ *  - POST   /api/avis-stage                      { company_name, company_city, position, description,
+ *                                                  rating, is_paid, year_done, auteur_nomme, consent }
+ *  - GET    /api/avis-stage/:id                  un avis publié (retiré : 404)
+ *  - PUT    /api/avis-stage/:id/photo            corps brut : png, jpeg ou webp, 2 Mo au plus
+ *  - GET    /api/avis-stage/:id/photo            lien signé de 5 minutes, ou 404
+ *  - POST   /api/avis-stage/:id/retrait          l'auteur, ou l'administration
+ */
+const router = express.Router();
+
+router.use(authenticateToken);
+
+const idAvis = (req) => {
+    const id = Number(req.params.id);
+    return Number.isInteger(id) && id > 0 ? id : -1;
+};
+
+router.get("/", planification(async (req, res) => {
+    res.json(await avisPublies(req.user, req.query));
+}));
+
+router.post("/", planification(async (req, res) => {
+    res.status(201).json(await deposerAvis(req.user, req.body ?? {}));
+}));
+
+router.get("/:id", planification(async (req, res) => {
+    res.json(await detailAvis(req.user, idAvis(req)));
+}));
+
+// Corps brut limité à 2 Mo (+ marge) ; au-delà, 413 avant toute lecture en base
+const corpsBrut = express.raw({ type: TYPES_PHOTO, limit: TAILLE_MAX_PHOTO + 1024 });
+router.put(
+    "/:id/photo",
+    (req, res, next) => corpsBrut(req, res, (err) => (err ? res.status(err.status === 413 ? 413 : 400).json({ message: err.status === 413 ? "Photo : 2 Mo au plus" : "Fichier illisible" }) : next())),
+    planification(async (req, res) => {
+        const contenu = Buffer.isBuffer(req.body) ? req.body : null;
+        res.json(await deposerPhoto(req.user, idAvis(req), { contenu, type: req.get("Content-Type"), nom: req.query.nom }));
+    })
+);
+
+router.get("/:id/photo", planification(async (req, res) => {
+    res.json(await lienPhoto(idAvis(req)));
+}));
+
+router.post("/:id/retrait", planification(async (req, res) => {
+    res.json(await retirerAvis(req.user, idAvis(req)));
+}));
+
+export default router;
