@@ -1,4 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
+import { renouvelerIdentifiantInstallation, sessionOuverte } from './api/client';
 import { viderCache } from './cache';
 import { ADRESSE_PROPOSEE, definirOrigine, origine } from './config';
 import { oublierIdentite } from './ecole';
@@ -8,7 +9,8 @@ import { oublierIdentite } from './ecole';
  * HTTPS (https://planner.exemple.org). L'adresse saisie est réduite à son origine, puis vérifiée
  * sur GET /api/etablissement (public : rien d'autre ne part, ni jeton ni identifiant) avant que
  * l'utilisateur la confirme. L'origine choisie est gardée dans le trousseau ; sans elle, c'est
- * l'adresse proposée par la construction qui sert (config.js).
+ * l'adresse proposée par la construction qui sert (config.js). On ne change d'installation que
+ * déconnecté (question 5 du plan).
  */
 
 const CLE = 'iplanner.origine';
@@ -80,14 +82,20 @@ export const lireInstallation = async () => {
   return courante;
 };
 
+const exigerDeconnexion = () => {
+  if (sessionOuverte()) throw new Error("Session ouverte : déconnectez-vous avant de changer d'installation");
+};
+
 /**
- * Enregistre l'installation confirmée par l'utilisateur. Si elle change, le cache et l'identité de
- * l'ancienne école sont effacés avant que la nouvelle origine serve.
+ * Enregistre l'installation confirmée par l'utilisateur, déconnecté. Si elle change, le cache,
+ * l'identité de l'ancienne école et l'identifiant d'appareil sont effacés avant que la nouvelle
+ * origine serve.
  */
 export const choisirInstallation = async (adresse) => {
+  exigerDeconnexion();
   const { origine: choisie, erreur } = normaliserAdresse(adresse);
   if (erreur) throw new Error(`Adresse refusée : ${erreur}`);
-  if (choisie !== origine()) await Promise.all([viderCache(), oublierIdentite()]);
+  if (choisie !== origine()) await Promise.all([viderCache(), oublierIdentite(), renouvelerIdentifiantInstallation()]);
   await SecureStore.setItemAsync(CLE, choisie, OPTIONS);
   definirOrigine(choisie);
   return choisie;
@@ -95,6 +103,7 @@ export const choisirInstallation = async (adresse) => {
 
 /** Oublie l'installation choisie : plus aucune origine jusqu'au prochain choix. */
 export const oublierInstallation = async () => {
+  exigerDeconnexion();
   await SecureStore.deleteItemAsync(CLE, OPTIONS);
   definirOrigine(null);
 };
