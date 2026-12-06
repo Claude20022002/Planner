@@ -21,9 +21,9 @@ import { filieresDuResponsable } from "../planning/droits.js";
 import { ancetres } from "../planning/groupes.js";
 import { groupesAuCampus } from "../planning/campusDesSeances.js";
 import { aujourdhui } from "../planning/affectationRules.js";
-import { sendEmail } from "../../utils/sendEmail.js";
 import { TYPES_IMAGES_PDF, verifierFichier } from "../../utils/fichiers.js";
 import { MESSAGE_CLASSES_FERMEES, annoncesEnseignantsActives } from "./interrupteur.js";
+import { envoyerCourriels, refuserSiQuotaEmail } from "./quotaEmail.js";
 
 /**
  * Annonces ciblées (phase R1, remplace les e-mails d'information de l'école).
@@ -176,22 +176,6 @@ const libellesCibles = async (annonces) => {
 
 const apercu = (texte) => (texte.length > 200 ? `${texte.slice(0, 197)}…` : texte);
 
-/** E-mails après validation, un par un, sans jamais bloquer ni faire échouer l'envoi. */
-const envoyerEmails = (destinataires, annonce, auteur) => {
-    const sujet = `[{{ecole}}] ${annonce.titre}`;
-    const texte = `${annonce.corps}\n\n${auteur.prenom} ${auteur.nom}\nÀ retrouver dans {{produit}}, rubrique Annonces.`;
-    (async () => {
-        for (const d of destinataires) {
-            if (!d.email) continue;
-            try {
-                await sendEmail({ to: d.email, subject: sujet, text: texte });
-            } catch (error) {
-                console.error("E-mail d'annonce impossible :", error.message);
-            }
-        }
-    })();
-};
-
 /** Cibles proposées dans le formulaire, selon les droits de l'utilisateur. */
 export const ciblesPossibles = async (user) => {
     const droits = await droitsDe(user);
@@ -235,9 +219,11 @@ export const publierAnnonce = async (user, donnees) => {
     const cible = await verifierCible(user, { ...donnees, public: donnees.public ?? "etudiants" });
     const destinataires = await destinatairesDe(cible, user.id_user);
     if (!destinataires.length) throw new ErreurMetier("Personne n'est concerné par cette cible", 422);
+    const avecEmail = donnees.envoyer_email === true;
 
     const annonce = await sequelize.transaction(async (transaction) => {
-        const creee = await Annonce.create({ titre, corps, ...cible, envoyer_email: donnees.envoyer_email === true, id_user_auteur: user.id_user }, { transaction });
+        await refuserSiQuotaEmail(user, avecEmail, transaction);
+        const creee = await Annonce.create({ titre, corps, ...cible, envoyer_email: avecEmail, id_user_auteur: user.id_user }, { transaction });
         await AnnonceDestinataire.bulkCreate(destinataires.map((d) => ({ id_annonce: creee.id_annonce, id_user: d.id_user })), { transaction });
         await Notification.bulkCreate(
             destinataires.map((d) => ({ id_user: d.id_user, titre: `Annonce : ${titre}`, message: apercu(corps), type_notification: "info", lue: false, lien: lienAnnonce(creee.id_annonce) })),
@@ -245,7 +231,7 @@ export const publierAnnonce = async (user, donnees) => {
         );
         return creee;
     });
-    if (annonce.envoyer_email) envoyerEmails(destinataires, annonce, user);
+    if (annonce.envoyer_email) envoyerCourriels(destinataires, annonce, user);
     return { id: annonce.id_annonce, destinataires: destinataires.length };
 };
 

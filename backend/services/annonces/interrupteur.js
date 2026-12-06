@@ -1,11 +1,10 @@
 /**
- * Interrupteur des annonces écrites par les enseignants à leurs classes (plan multi-établissements,
- * fichier 14, lot EC-5 ; décision du 20 octobre 2026 : pas d'annonces d'enseignant pour le moment).
- * Le code d'envoi existait déjà : il reste, fermé par défaut. L'administration et les responsables
- * de filière (qui écrivent à leur filière, leurs niveaux et leurs groupes) ne sont pas concernés ;
- * tout le monde continue de lire les annonces reçues. Le site a son propre interrupteur
- * (shared/fonctions.js, ANNONCES_ENSEIGNANTS_ACTIVES) : les deux se rallument ensemble. Il sera
- * remplacé par la fonctionnalité de chaque établissement (D-04) quand elle existera.
+ * Interrupteur serveur des annonces qu'un enseignant écrit à ses groupes de cours (COU-12).
+ * Seule la valeur « true » ouvre l'envoi. Une variable absente le laisse fermé.
+ * À la mise en service, cette variable et ANNONCES_ENSEIGNANTS_ACTIVES dans shared/fonctions.js
+ * sont vraies ensemble, puis le site est reconstruit. L'administration et les responsables de
+ * filière ne passent pas par cet interrupteur. Tout le monde lit les annonces reçues.
+ * Un interrupteur par école viendra avec D-04.
  */
 
 /** Message rendu à un enseignant qui écrit à une classe alors que l'envoi est fermé. */
