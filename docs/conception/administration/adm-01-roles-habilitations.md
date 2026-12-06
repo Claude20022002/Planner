@@ -77,7 +77,7 @@ Environ cent vingt lignes de contrôleurs et de services comparent `user.role` �
 
 Posées au chef le 6 décembre par l'outil de questions, en quatre séries et une série de précisions. Toutes les réponses sont celles proposées, sauf la 6, à laquelle le chef a répondu par le tableau des acteurs ci-dessous.
 
-**Lien avec `decisions.md`** : la ligne « Rôles de Planner » (`09005cd6`) disait « un seul rôle par compte » et « admin → administrateur système seul ». La ligne « Rôles de Planner, suite » (`1471582f`) l'a remplacée sur le premier point (cumul permis) et demandait de reposer le second. Les réponses 1 et 3 de cette session (6 déc., après midi, série 1) tranchent : cumul, sauf l'étudiant ; les comptes `admin` reçoivent les six rôles du personnel. Le coordinateur écrit la ligne qui remplace la première ; ce plan la citera.
+**Lien avec `decisions.md`** : la ligne « Rôles de Planner » (`09005cd6`) disait « un seul rôle par compte » et « admin → administrateur système seul ». La ligne « Rôles de Planner, suite » (`1471582f`) l'a remplacée sur le premier point (cumul permis) et demandait de reposer le second. Les réponses 1 et 3 de cette session (6 déc., après midi, série 1) tranchent : cumul, sauf l'étudiant ; les comptes `admin` reçoivent les six rôles du personnel. Le coordinateur a écrit les lignes « Rôles de Planner, reprise des comptes `admin` » (cumul sauf l'étudiant ; `admin` → six rôles du personnel, remplace la ligne du matin) et le visa du chef (migration 0106, répartition des lots) dans `decisions.md` (`6b9baee2`, `721d55b8`, branche `doc/etude-planificateurs`).
 
 | N° | Question | Réponse du chef | Bloque |
 |---|---|---|---|
@@ -361,7 +361,7 @@ sequenceDiagram
 | Fichier | Créé / modifié | Rôle | Taille visée |
 |---|---|---|---|
 | `backend/models/RoleCompte.js`, `backend/models/PorteeRole.js` | créés | les deux tables | < 60 |
-| `backend/migrations/0XXX-roles-habilitations.js` | créé | numéro à demander au coordinateur après le visa | < 200 |
+| `backend/migrations/0106-roles-habilitations.js` | créé | numéro réservé par le coordinateur le 6 déc. | < 200 |
 | `backend/services/habilitations/roles.js` | créé | liste des rôles, règles de cumul, valeur de compatibilité | < 120 |
 | `backend/services/habilitations/matrice.js` | créé | droits nommés → rôles (§ 4.2), seule source | < 250 |
 | `backend/services/habilitations/portee.js` | créé | portée d'un compte, résolution d'un objet, filtre des listes | < 250 |
@@ -490,7 +490,7 @@ Chaque lot est une PR. La reprise des comptes précède tout changement de route
 | c3 | #380 COU-12 | `services/annonces/annonces.js` | c3 commence après la fusion de #380 |
 
 Une route ajoutée par ces PR entre dans l'annexe au début du lot qui la touche, et le test `routes.declarees` la rattrape sinon.
-8. **Lot f, contraction** (S), plus tard, migration à part : `ResponsablesFilieres` supprimée, `Users.role` calculée ou retirée, adaptateurs retirés.
+9. **Lot f, contraction** (S), plus tard, migration à part : `ResponsablesFilieres` supprimée, `Users.role` calculée ou retirée, adaptateurs retirés.
 
 Taille : L au départ ; ce découpage donne environ deux L, quatre M et deux S.
 
