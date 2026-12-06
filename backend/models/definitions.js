@@ -82,7 +82,7 @@ import { MediaQuiz, Questionnaire, QuestionQuiz, SessionQuiz, TentativeQuiz, Usa
 import { ParticipationJeu, PropositionJeu, SessionJeu, relierSessionsJeu } from "./sessionsJeu.js";
 import { JoueurDirect, ReponseDirect, relierQuizDirect } from "./quizDirect.js";
 import { DocumentBibliotheque, NoteDocument, TelechargementDocument, relierBibliotheque } from "./bibliotheque.js";
-import { AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve, relierStages } from "./stages.js";
+import { AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve, TuteurStage, ConventionStage, relierStages } from "./stages.js";
 
 // ==================== RELATIONS USER ====================
 
@@ -640,7 +640,7 @@ relierSessionsJeu({ Users, Cours });
 // Quiz en direct du Studio (migration 0046)
 relierQuizDirect({ Users, SessionQuiz });
 relierBibliotheque({ Users, Cours }); // Bibliothèque reconstruite (migration 0087, BIB-05)
-relierStages({ Users, Filiere }); // Avis de stage et idées de projet (0103, STA-03), anciens élèves (0104, STA-04)
+relierStages({ Users, Filiere, OffreStage }); // Avis de stage, idées de projet (0103, STA-03), anciens élèves (0104, STA-04), conventions (0105, STA-02)
 
 // Export de tous les modèles
 export {
@@ -736,4 +736,5 @@ export {
     ReponseDirect,
     DocumentBibliotheque, NoteDocument, TelechargementDocument,
     AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve,
+    TuteurStage, ConventionStage,
 };

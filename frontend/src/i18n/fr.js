@@ -1208,6 +1208,7 @@ const fr = {
     reviews: 'Avis de stage',
     projectIdeas: 'Idées de projet',
     alumni: 'Anciens élèves',
+    conventions: 'Conventions de stage',
   },
   mesQuiz: {
     dansPlanner: 'Dans Mes quiz (code et QR code)',

@@ -1,6 +1,7 @@
 import { DataTypes } from "sequelize";
 import sequelize from "../config/db.js";
 import { SITUATIONS } from "../../shared/anciens.js";
+import { STATUTS_CONVENTION } from "../../shared/conventionsStage.js";
 
 /**
  * Modèles des avis de stage et des idées de projet (migration 0103, STA-03 ;
@@ -85,6 +86,7 @@ export const IdeeProjet = sequelize.define(
 );
 
 /**
+/**
  * La fiche d'un ancien élève (STA-04) : ce qu'il assume de dire de sa situation, avec la date du
  * consentement posée par le serveur. Aucune coordonnée n'y figure, par construction. Le retrait
  * pose `retire_le` et la ligne reste, pour l'audit.
@@ -109,8 +111,52 @@ export const AncienEleve = sequelize.define(
     options("AnciensEleves")
 );
 
-/** Relations des avis de stage et des idées de projet, appelées par models/definitions.js. */
-export const relierStages = ({ Users, Filiere }) => {
+/**
+ * Le tuteur d'entreprise d'une convention (STA-02) : une personne de l'entreprise, jamais un compte
+ * Planner. Ses coordonnées sont facultatives et ne sortent que par la convention.
+ */
+export const TuteurStage = sequelize.define(
+    "TuteurStage",
+    {
+        id_tuteur: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
+        nom: { type: DataTypes.STRING(100), allowNull: false, validate: { notEmpty: true, len: [2, 100] } },
+        fonction: { type: DataTypes.STRING(100), allowNull: true },
+        email: { type: DataTypes.STRING(190), allowNull: true },
+        telephone: { type: DataTypes.STRING(30), allowNull: true },
+    },
+    options("TuteursStage")
+);
+
+/**
+ * Une convention de stage (STA-02) : le contrat tripartite, ses dates, ses missions et son état.
+ * Une fois `signee`, le service refuse toute écriture ; les dates de dépôt, de signature et de refus
+ * sont posées par le serveur. La filière est figée à la création.
+ */
+export const ConventionStage = sequelize.define(
+    "ConventionStage",
+    {
+        id_convention: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
+        id_user_etudiant: { type: DataTypes.INTEGER, allowNull: false },
+        id_filiere: { type: DataTypes.INTEGER, allowNull: true },
+        id_offre_stage: { type: DataTypes.INTEGER, allowNull: true },
+        id_tuteur: { type: DataTypes.INTEGER, allowNull: false },
+        entreprise: { type: DataTypes.STRING(150), allowNull: false, validate: { notEmpty: true, len: [2, 150] } },
+        ville: { type: DataTypes.STRING(100), allowNull: false, validate: { notEmpty: true, len: [2, 100] } },
+        poste: { type: DataTypes.STRING(150), allowNull: false, validate: { notEmpty: true, len: [2, 150] } },
+        missions: { type: DataTypes.TEXT, allowNull: false, validate: { notEmpty: true, len: [20, 2000] } },
+        date_debut: { type: DataTypes.DATEONLY, allowNull: false },
+        date_fin: { type: DataTypes.DATEONLY, allowNull: false },
+        statut: { type: DataTypes.ENUM(...STATUTS_CONVENTION), allowNull: false, defaultValue: "brouillon" },
+        motif_refus: { type: DataTypes.STRING(300), allowNull: true },
+        deposee_le: { type: DataTypes.DATE, allowNull: true },
+        signee_le: { type: DataTypes.DATE, allowNull: true },
+        refusee_le: { type: DataTypes.DATE, allowNull: true },
+    },
+    options("ConventionsStage")
+);
+
+/** Relations des avis de stage, des idées de projet, des anciens élèves et des conventions. */
+export const relierStages = ({ Users, Filiere, OffreStage }) => {
     AvisStage.belongsTo(Users, { foreignKey: "id_user_auteur", as: "auteur", targetKey: "id_user" });
     AvisStage.belongsTo(Filiere, { foreignKey: "id_filiere", as: "filiere", targetKey: "id_filiere" });
     IdeeProjet.belongsTo(Users, { foreignKey: "id_user_auteur", as: "auteur", targetKey: "id_user" });
@@ -121,4 +167,9 @@ export const relierStages = ({ Users, Filiere }) => {
     DemandeIdeeProjet.hasMany(IdeeProjet, { foreignKey: "id_demande", as: "idees", onDelete: "SET NULL" });
     AncienEleve.belongsTo(Users, { foreignKey: "id_user", as: "compte", targetKey: "id_user" });
     AncienEleve.belongsTo(Filiere, { foreignKey: "id_filiere", as: "filiere", targetKey: "id_filiere" });
+    ConventionStage.belongsTo(Users, { foreignKey: "id_user_etudiant", as: "etudiant", targetKey: "id_user" });
+    ConventionStage.belongsTo(Filiere, { foreignKey: "id_filiere", as: "filiere", targetKey: "id_filiere" });
+    ConventionStage.belongsTo(TuteurStage, { foreignKey: "id_tuteur", as: "tuteur" });
+    ConventionStage.belongsTo(OffreStage, { foreignKey: "id_offre_stage", as: "offre" });
+    TuteurStage.hasOne(ConventionStage, { foreignKey: "id_tuteur", as: "convention" });
 };

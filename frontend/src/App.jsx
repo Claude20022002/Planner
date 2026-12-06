@@ -46,6 +46,8 @@ const IdeesProjet = lazy(() => import('./pages/avis-stage/IdeesProjet'));
 // Annuaire des anciens (STA-04), même espace
 const Annuaire = lazy(() => import('./pages/anciens/Annuaire'));
 const MaFicheAncien = lazy(() => import('./pages/anciens/MaFiche'));
+// Conventions de stage (STA-02, lot 1) : le contrat, son tuteur et sa revue
+const Conventions = lazy(() => import('./pages/conventions-stage/Conventions'));
 const Appel = lazy(() => import('./pages/Appel'));
 const Presence = lazy(() => import('./pages/Presence'));
 
@@ -322,6 +324,11 @@ export default function App() {
           <Route path="/anciens/ma-fiche" element={
             <PrivateRoute>
               <AppPage><MaFicheAncien /></AppPage>
+            </PrivateRoute>
+          } />
+          <Route path="/conventions-stage" element={
+            <PrivateRoute>
+              <AppPage><Conventions /></AppPage>
             </PrivateRoute>
           } />
           <Route path="/parametres" element={
