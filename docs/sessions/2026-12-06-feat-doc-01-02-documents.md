@@ -5,7 +5,7 @@
 | Fait par | agent Qoder |
 | Chantier | DOC (documents vérifiables) |
 | Dossier de travail | `.travaux/doc-documents` (worktree du dépôt) |
-| Dernier commit | `a522846a` |
+| Dernier commit | `1bfdfe2b` |
 
 ## Objectif de la session
 
@@ -31,13 +31,22 @@ serveur et site.
   registre et dans les modèles, date de révocation sur la page publique, tests).
 - Documentation : `docs/api/documents.md` à jour (routes de révocation et d'archive, `champs_publics`,
   `revoque_le`) ; ligne d'avancement du module DOC (« livré en branche »).
+- `1bfdfe2b` — **correction après la CI** : les migrations ne sèment plus les modèles de départ (le
+  test d'invariant `baseNeuve` voyait `ModelesDocuments` en trop). Le jeu de départ vit dans
+  `backend/services/documents/modelesDeDepart.js` et s'installe à la première lecture de
+  l'administration, sous verrou et une seule fois — l'option « créés à la première ouverture admin »
+  du plan DOC-01 § 6. `listeModeles` l'assure ; le test à deux écoles vérifie la table vide après
+  `up()`, l'arrivée du jeu puis son idempotence.
 
 ## Vérifié
 
 - `backend/tests/utils/documents.test.js` : **16/16** verts.
 - `backend/tests/integration/documentsDeuxEcoles.test.js` (DB_PORT=3309) : **29/29** verts — deux
   écoles dans deux bases, faux MinIO des archives (dépôt, relecture, panne puis « archiver à
-  nouveau »), révocation et journal, liste blanche.
+  nouveau »), révocation et journal, liste blanche, modèles de départ.
+- `backend/tests/integration/baseNeuve.test.js` (DB_PORT=3309) : **10/10** verts — une base neuve ne
+  contient que `SequelizeMeta` et `ConfigurationEtablissement` (vérifié après la correction des
+  migrations).
 - `npx eslint` sur les fichiers touchés : 0 erreur (2 avertissements `max-lines` : `api.js`, déjà
   long avant ce chantier, et le test d'intégration à deux écoles).
 - `npx vite build` : construit.

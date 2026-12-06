@@ -98,6 +98,11 @@ POST /api/documents/modeles
 PUT  /api/documents/modeles/:id
 ```
 
+Une école neuve n'a aucun modèle en base : le premier `GET` de l'administration pose le jeu de
+départ (certificat de scolarité, attestation d'assiduité, relevé d'inscription, diplôme de fin de
+cycle — textes neutres, `demandable: false`, désactivables). L'opération est idempotente : une
+seconde lecture ne double rien, et des modèles déjà écrits par l'école ne sont jamais remplacés.
+
 Corps : `{ code_type, titre, corps_modele, validite_jours?, demandable?, actif?, champs_publics? }`. En
 `PUT`, seuls les champs fournis changent, et le résultat est revalidé. `validite_jours` vide ou
 `null` : le document n'expire pas.

@@ -20,7 +20,7 @@ L'inventaire relève de faux résultats et des diplômes non reconnus dans plusi
 ## Ce qui existe
 
 - **PDF de l'emploi du temps** au logo de l'école : export du site (`TimetableExportMenu`).
-- **DOC-01 livré en branche** (`feat/doc-01-02-documents`) : migration 0094 (`ModelesDocuments`, `DocumentsDelivres`), règles partagées `shared/documents.js`, service `backend/services/documents/`, page `/documents` (émission, registre, modèles) et vérification publique `/verifier-document` ; contrat [docs/api/documents.md](../../api/documents.md).
+- **DOC-01 livré en branche** (`feat/doc-01-02-documents`) : migration 0094 (`ModelesDocuments`, `DocumentsDelivres`), règles partagées `shared/documents.js`, service `backend/services/documents/`, page `/documents` (émission, registre, modèles) et vérification publique `/verifier-document` ; contrat [docs/api/documents.md](../../api/documents.md). Les **modèles de départ** ne sont pas semés par la migration : ils s'installent à la première lecture de l'administration (`services/documents/modelesDeDepart.js`), une base neuve reste vide.
 - **DOC-02 livré en branche** (même branche) : migration 0096 (statut `revoque`, type `diplome`, colonnes d'archive, `champs_publics` des modèles), révocation avec motif et journal, archive HTML dans le stockage objet, liste blanche des champs publics, page de vérification enrichie ; contrat [docs/api/documents.md](../../api/documents.md).
 
 ## Actions par rôle
