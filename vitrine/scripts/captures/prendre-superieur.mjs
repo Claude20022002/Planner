@@ -28,6 +28,9 @@ const PARCOURS = [
   { ecran: 'occupation-salles', adresse: '/statistiques', preuve: 'occupation', preparer: preparerOccupation, preparerDabord: true },
   { ecran: 'supports-publies', adresse: '/mes-cours/1/1', preuve: 'supports', role: 'etudiant' },
   { ecran: 'liste-annonces', adresse: '/annonces', preuve: 'annonces', role: 'etudiant' },
+  // VIT-30, onglets de la page Planification : plusieurs campus, vacataires
+  { ecran: 'campus-trajets', adresse: '/gestion/campus', preuve: 'campus' },
+  { ecran: 'disponibilites-vacataire', adresse: '/disponibilites', preuve: 'disponibilites', role: 'enseignant' },
 ];
 
 const INTERDIT = /@(gmail|hotmail|outlook|yahoo|hec|edu)\b|\b(?:\d{1,3}\.){3}\d{1,3}\b|hestim/i;
