@@ -20,7 +20,7 @@ Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : suppo
 - les quiz et les jeux : QJE ;
 - les notes officielles : VSC-04.
 
-**Tables possédées** : `SectionCours`, `SupportCours`, `Sondage`, `SondageChoix`, `SondageParticipation`, `Devoir`, `DevoirRendu`, `FichierDevoir`, `RetourSeance*`, `Annonce*`.
+**Tables possédées** : `SectionCours`, `SupportCours`, `Sondage`, `SondageChoix`, `SondageParticipation`, `Devoir`, `DevoirRendu`, `FichierDevoir`, `RetourSeance*`, `Annonce*`, `QuestionsClasse`, `ReponsesQuestionClasse`, `SignalementsQuestionClasse`.
 
 ## Ce qui existe
 
@@ -31,6 +31,7 @@ Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : suppo
   - annonces des enseignants (EC-5, **éteintes** par `ANNONCES_ENSEIGNANTS_ACTIVES`) ;
   - lien de visio (EC-11, migration 0058).
 - **Sondage de l'enseignant à sa classe** (EC-9, migration 0059, fusionné le 7 novembre) : anonyme, derrière l'interrupteur de l'école. Dépouillement papier (EP-18, migration 0091) : l'enseignant saisit les voix papier ; le seuil d'anonymat porte sur les réponses en ligne seulement (décision du chef du 29 nov.), le papier reste toujours visible.
+- **Questions partagées de la classe (COU-04)**. La migration 0104 ajoute les fils, une réponse par fil et les signalements. L'école et chaque groupe sont fermés par défaut. L'étape 2 ajoute le catalogue des classes éligibles, les routes privées, la modération par filière et la purge par école. [Conception visée](../../conception/espace-de-cours/cou-04-questions-classe.md)
 - **Devoirs** : le code existe (`devoirRoutes`) mais est **éteint** (`DEVOIRS_ACTIFS=false`). Le retour des devoirs avec rendu de fichier est décidé depuis le 25 octobre.
 
 ## Fonctions
@@ -40,7 +41,7 @@ Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : suppo
 | COU-01 | Sondage de l'enseignant à sa classe | EC-9 | libre | S | — | fait (#148) |
 | COU-02 | Devoirs avec rendu de fichier, après une revue de sécurité (taille, type, antivirus, stockage S3 de BIB-05 ; StudyLib n'est plus redéployé, voie B du 21 nov.) | EC-2 | 3 | L | BIB-05 (BIB-01 absorbée) | à faire |
 | COU-03 | Commentaires sur un support ou un devoir | EC-6 | 3 | M | COU-02 | à faire |
-| COU-04 | Questions partagées de la classe | EC-7 | 3 | M | — | à faire |
+| COU-04 | Questions partagées de la classe | EC-7 (renvoi historique) | 3 | M | — | socle serveur livré localement, recette MySQL et écrans à venir |
 | COU-05 | « Vu » : l'enseignant sait qui a ouvert un support ou une annonce | EC-8 | 3 | M | — | à faire |
 | COU-06 | Export des notes d'un devoir | R-13 | 3 | S | COU-02 | à faire |
 | COU-08 | Messagerie, si les règles de modération sont tranchées (Q-17) | EC-10 | 5 | L | Q-17 | conditionnel |
@@ -57,6 +58,7 @@ Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : suppo
   - un étudiant ne voit que son rendu ;
   - le rendu tardif est marqué ;
   - un parcours complet le prouve.
+- **COU-04**. Un étudiant autorisé pose une question, un enseignant affecté répond et la classe retrouve le fil sur téléphone. Le responsable de filière traite le signalement en privé. Les tests couvrent aussi un groupe frère, une autre école et la reprise après une coupure. Le partage de questions de quiz entre enseignants relève de QUI.
 - **COU-05** : le « vu » ne s'affiche qu'à l'enseignant de la classe, jamais aux autres élèves.
 - **Toute fonction qui fait télécharger un support ou un document** : le poids est affiché avant le téléchargement, et le téléchargement reprend après une coupure (N3, décision du chef du 21 nov. ; R10 de la [synthèse des concurrents](../../etude-marche/14-reprendre-et-depasser.md)).
 - **COU-10** : un élève reprend un cours là où il l'a laissé, sur le téléphone comme sur le site ; l'enseignant voit l'avancement de sa classe.
