@@ -1202,6 +1202,7 @@ const fr = {
     myExams: 'Mes examens',
     library: 'Bibliothèque',
     announcements: 'Annonces',
+    offerStages: 'Offres de stage',
     games: 'Activités',
     career: 'Carrière',
     reviews: 'Avis de stage',

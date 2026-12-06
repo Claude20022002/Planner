@@ -1202,6 +1202,7 @@ const en = {
     myExams: 'My exams',
     library: 'Library',
     announcements: 'Announcements',
+    offerStages: 'Internship offers',
     games: 'Activities',
     career: 'Careers',
     reviews: 'Internship reviews',
