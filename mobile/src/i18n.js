@@ -117,7 +117,7 @@ const fr = {
       plusIdees: 'Voir plus d’idées',
       semaines_one: '{{count}} semaine',
       semaines_other: '{{count}} semaines',
-      difficultes: { beginner: 'Débutant', intermediate: 'Intermédiaire', advanced: 'Avancé' },
+      difficultes: { facile: 'Facile', moyen: 'Moyen', difficile: 'Difficile' },
     },
     document: {
       telecharger: 'Télécharger · {{taille}}',
@@ -541,7 +541,7 @@ const en = {
       plusIdees: 'More ideas',
       semaines_one: '{{count}} week',
       semaines_other: '{{count}} weeks',
-      difficultes: { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' },
+      difficultes: { facile: 'Easy', moyen: 'Medium', difficile: 'Hard' },
     },
     document: {
       telecharger: 'Download · {{taille}}',
