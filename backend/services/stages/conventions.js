@@ -1,4 +1,4 @@
-import sequelize from "../../config/db.js";
+import { enTransaction } from "../../models/acces.js";
 import { Appartenir, ConventionStage, Filiere, Groupe, OffreStage, TuteurStage, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { filieresDuResponsable } from "../planning/droits.js";
@@ -172,7 +172,7 @@ export const creerConvention = async (user, corps = {}) => {
     const idOffre = await offreRapprochee(corps.id_offre_stage);
     const idFiliere = await filiereDeLEtudiant(user);
 
-    const creee = await sequelize.transaction(async (transaction) => {
+    const creee = await enTransaction(async (transaction) => {
         const ligneTuteur = await TuteurStage.create(tuteur, { transaction });
         return ConventionStage.create(
             { ...convention, id_filiere: idFiliere, id_offre_stage: idOffre, id_tuteur: ligneTuteur.id_tuteur, id_user_etudiant: user.id_user, statut: "brouillon" },
@@ -199,7 +199,7 @@ export const modifierConvention = async (user, id, corps = {}) => {
     const { convention: contenu, tuteur } = controles(corps);
     const idOffre = corps.id_offre_stage === undefined ? convention.id_offre_stage : await offreRapprochee(corps.id_offre_stage);
 
-    await sequelize.transaction(async (transaction) => {
+    await enTransaction(async (transaction) => {
         await convention.tuteur.update(tuteur, { transaction });
         await convention.update({ ...contenu, id_offre_stage: idOffre, statut: "brouillon", motif_refus: null, refusee_le: null }, { transaction });
     });
@@ -248,7 +248,7 @@ export const supprimerConvention = async (user, id) => {
     if (!convention || convention.id_user_etudiant !== user.id_user) throw introuvable();
     if (convention.statut === "signee") throw new ErreurMetier("Une convention signée ne se supprime pas", 409, "CONVENTION_SIGNEE");
     if (convention.statut === "deposee") throw new ErreurMetier("Une convention déposée ne se supprime pas ; elle se refuse", 409, "CONVENTION_DEPOSEE");
-    await sequelize.transaction(async (transaction) => {
+    await enTransaction(async (transaction) => {
         const idTuteur = convention.id_tuteur;
         await convention.destroy({ transaction });
         // Le tuteur appartient à la convention : il part avec elle, sans laisser d'orphelin
