@@ -58,12 +58,12 @@ Leçon : la base de STA-03 se monte en plus de 30 s sur ce poste. Lancer Jest av
 
 ## À suivre
 
-1. Le rapport de Codex sur EDT-03 étape 2 : import du bundle `refs/codex/edt-03-etape-2`, intégration MySQL et contre-épreuves.
+1. **EDT-03 étape 2** : Codex est bloqué jusqu'au 10 déc. (limite d'usage) ; mission passée à Claude n° 2, après EDT-02 (`boites\claude-2\2026-12-06-1500-…`). Relire sa branche `feat/edt-03-explication-conflits`, intégration MySQL et contre-épreuves.
 2. Les corrections de Claude n° 2 (EDT-02 étape 4) : relancer les suites plusieurs fois, un échec intermittent a été signalé.
 3. Les corrections d'Alexis (#372, #373), puis la relecture de sécurité de BIB-11 et la migration 0103 au chef.
-4. Relancer l'agent de Cursor vers 23 h (N3 mobile, message `entree\2026-12-06-0034-cou-05-n3-reprise.md`).
+4. Relancer l'agent de Cursor **après 0 h 40 le 7 déc.** (limite hebdomadaire) (N3 mobile, message `entree\2026-12-06-0034-cou-05-n3-reprise.md`).
 5. **ADM-01 (#395)** : **visé par le chef** (`832c8e72`). Migration 0106, lots répartis (`missions/adm-01.md`), lot a remis à la session d'ADM-01. À suivre : c1 à Codex après EDT-03 étape 2 et le lot a ; d à l'agent de Cursor après b ; c2 et c3 attendent leurs fusions. UIX-14 et EDT-10 sont inscrites.
-6. **Vitrine** : comparaison faite (`docs/conception/vitrine/comparaison-vitrine-planification.md`). Captures de notre page Emploi du temps, de l'accueil et de Comparer prises depuis la version construite de VIT-29c (dossier temporaire, non versionnées). Neuf écarts pour la page Planification et trois pour la rubrique Solveur, **soumis au chef** : rien n'est confié avant sa réponse.
+6. **Vitrine** : comparaison faite, réponses du chef reçues : **VIT-30** (P1, P2, P4, P6, P8 ; page renommée « Planification ») remise à Whissy par issue (`missions/vit-30.md`) ; plan court à valider par le coordinateur. VIT-28 reçoit une section « le problème » (à dire à l'agent de Cursor quand il reprend VIT-28).
 7. **EDT-09** (#381, RLufwa) : complément posté le 6 déc. (droits d'ADM-01 et portée, EDT-10, raisons d'EDT-03, nom `studio` déjà pris, collisions). La relecture du 5 déc. tient toujours ; attendre le plan corrigé, puis le relire avant le visa du chef (taille L).
 8. RLufwa (#381, #382) est silencieux depuis le 5 déc. à 20 h 47 : relancer. Whissy : #389 à renuméroter (19) et nettoyer.
 
