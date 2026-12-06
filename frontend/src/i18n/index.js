@@ -21,6 +21,9 @@ import personnesEn from './personnes.en.js';
 import avisStageFr from './avisStage.fr.js';
 import avisStageEn from './avisStage.en.js';
 import avisStageAr from './avisStage.ar.js';
+import annuaireFr from './annuaire.fr.js';
+import annuaireEn from './annuaire.en.js';
+import annuaireAr from './annuaire.ar.js';
 import { LANGUES_ECRITES, directionDe } from './langues.js';
 /**
  * Internationalisation FR / EN.
@@ -94,6 +97,7 @@ i18n.use(initReactI18next).init({
             offresStage: offresStageFr,
             simulations: simulationsFr,
             avisStage: avisStageFr,
+            annuaire: annuaireFr,
         },
     },
     en: {
@@ -121,6 +125,7 @@ i18n.use(initReactI18next).init({
             offresStage: offresStageEn,
             simulations: simulationsEn,
             avisStage: avisStageEn,
+            annuaire: annuaireEn,
         },
     },
     // L'arabe n'est pas encore proposé au choix (LANGUAGES) : les deux écrans de STA-03 sont écrits
@@ -130,6 +135,7 @@ i18n.use(initReactI18next).init({
     ar: {
         translation: {
             avisStage: avisStageAr,
+            annuaire: annuaireAr,
         },
     },
   },

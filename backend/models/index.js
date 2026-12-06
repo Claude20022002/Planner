@@ -114,3 +114,4 @@ export const TelechargementDocument = resolveur("TelechargementDocument");
 export const AvisStage = resolveur("AvisStage");
 export const IdeeProjet = resolveur("IdeeProjet");
 export const DemandeIdeeProjet = resolveur("DemandeIdeeProjet");
+export const AncienEleve = resolveur("AncienEleve");

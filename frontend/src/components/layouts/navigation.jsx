@@ -36,6 +36,7 @@ import {
   ViewWeek,
   WarningAmber,
   DepartureBoard as BoardIcon,
+  Diversity3,
   Quiz as QuizIcon,
 } from '@mui/icons-material';
 import { estResponsable } from '../../utils/droits';
@@ -160,11 +161,12 @@ export const navigationFor = (user) => {
       ],
     },
     {
-      // Espace Carrière : avis de stage et idées de projet (STA-03), avant les offres de STA-01
+      // Espace Carrière : avis de stage, idées de projet (STA-03) et annuaire des anciens (STA-04)
       section: 'nav.career',
       items: [
         { key: 'nav.reviews', icon: <RateReview />, path: '/avis-stage' },
         { key: 'nav.projectIdeas', icon: <Lightbulb />, path: '/idees-projet' },
+        { key: 'nav.alumni', icon: <Diversity3 />, path: '/anciens', aussi: ['/anciens/ma-fiche'] },
       ],
     },
   ];
@@ -220,6 +222,8 @@ const TITLE_KEYS = {
   '/offres-stage': 'nav.offerStages',
   '/avis-stage': 'nav.reviews',
   '/idees-projet': 'nav.projectIdeas',
+  '/anciens': 'nav.alumni',
+  '/anciens/ma-fiche': 'nav.alumni',
   '/parametres': 'nav.settings',
   '/mes-affectations': 'nav.mySessions',
   '/mes-classes': 'nav.myClasses',
