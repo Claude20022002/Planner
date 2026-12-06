@@ -21,6 +21,19 @@ import personnesEn from './personnes.en.js';
 import questionsClasseFr from './questionsClasse.fr.js';
 import questionsClasseEn from './questionsClasse.en.js';
 import questionsClasseAr from './questionsClasse.ar.js';
+import avisStageFr from './avisStage.fr.js';
+import avisStageEn from './avisStage.en.js';
+import avisStageAr from './avisStage.ar.js';
+import annuaireFr from './annuaire.fr.js';
+import annuaireEn from './annuaire.en.js';
+import annuaireAr from './annuaire.ar.js';
+import conventionsFr from './conventions.fr.js';
+import conventionsEn from './conventions.en.js';
+import conventionsAr from './conventions.ar.js';
+import suiviStageFr from './suiviStage.fr.js';
+import suiviStageEn from './suiviStage.en.js';
+import suiviStageAr from './suiviStage.ar.js';
+import { LANGUES_ECRITES, directionDe } from './langues.js';
 /**
  * Internationalisation FR / EN.
  * Le français est la langue par défaut (langue d'enseignement des écoles visées) ;
@@ -42,6 +55,8 @@ import etablissementFr from './etablissement.fr.js';
 import etablissementEn from './etablissement.en.js';
 import tableauDeBordFr from './tableauDeBord.fr.js';
 import tableauDeBordEn from './tableauDeBord.en.js';
+import offresStageFr from './offresStage.fr.js';
+import offresStageEn from './offresStage.en.js';
 import { fr as appelHorsLigneFr, en as appelHorsLigneEn } from './appelHorsLigne.js';
 import { fr as simulationsFr, en as simulationsEn } from '../../../shared/simulations/i18n.js';
 
@@ -56,7 +71,8 @@ const STORAGE_KEY = 'hp.lang';
 const readStoredLanguage = () => {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored && LANGUAGES.some((l) => l.code === stored)) return stored;
+    // Une langue écrite peut être forcée (relecture RTL de l'arabe) sans figurer dans le sélecteur
+    if (stored && LANGUES_ECRITES.includes(stored)) return stored;
   } catch {
     // Stockage indisponible (navigation privée) : on garde la langue par défaut
   }
@@ -88,8 +104,13 @@ i18n.use(initReactI18next).init({
             etablissement: etablissementFr,
             tableauDeBord: tableauDeBordFr,
             appelHorsLigne: appelHorsLigneFr,
+            offresStage: offresStageFr,
             simulations: simulationsFr,
             questionsClasse: questionsClasseFr,
+            avisStage: avisStageFr,
+            annuaire: annuaireFr,
+            conventions: conventionsFr,
+            suiviStage: suiviStageFr,
         },
     },
     en: {
@@ -114,11 +135,28 @@ i18n.use(initReactI18next).init({
             etablissement: etablissementEn,
             tableauDeBord: tableauDeBordEn,
             appelHorsLigne: appelHorsLigneEn,
+            offresStage: offresStageEn,
             simulations: simulationsEn,
             questionsClasse: questionsClasseEn,
+            avisStage: avisStageEn,
+            annuaire: annuaireEn,
+            conventions: conventionsEn,
+            suiviStage: suiviStageEn,
         },
     },
-    ar: { translation: { questionsClasse: questionsClasseAr } },
+    // L'arabe n'est pas encore proposé au choix (LANGUAGES) : les écrans de STA-03 et de STA-02 sont
+    // écrits pour lui (propriétés logiques, dir="auto"), et les autres écrans restent en français par
+    // le repli de i18next. Il se force par `hp.lang` pour la relecture RTL ; le jour où l'interface
+    // entière est traduite, il suffit de l'ajouter à LANGUAGES.
+    ar: {
+        translation: {
+            questionsClasse: questionsClasseAr,
+            avisStage: avisStageAr,
+            annuaire: annuaireAr,
+            conventions: conventionsAr,
+            suiviStage: suiviStageAr,
+        },
+    },
   },
   lng: readStoredLanguage(),
   fallbackLng: 'fr',
@@ -126,7 +164,11 @@ i18n.use(initReactI18next).init({
 });
 
 const applyHtmlLang = (lng) => {
-  if (typeof document !== 'undefined') document.documentElement.lang = lng;
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = lng;
+    // L'arabe passe la page entière en droite à gauche : la mise en page suit `dir` (RI-42)
+    document.documentElement.dir = directionDe(lng);
+  }
 };
 applyHtmlLang(i18n.language);
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -6,25 +6,41 @@ import { sourcePhotoStage } from '../api/donnees';
 import { creerStyles, espace, useTheme } from '../theme';
 
 /**
- * Retour de stage d'un ancien : photo d'illustration si elle existe (servie par l'API, gardée en
- * cache par le téléphone), entreprise, poste, année, note et aperçu du texte (déplié au toucher).
+ * Retour de stage d'un ancien : photo d'illustration si elle existe (Planner en signe un lien de
+ * 5 minutes, gardé en cache par le téléphone), entreprise, poste, année, note et aperçu du texte
+ * (déplié au toucher).
  */
 export default function CarteStage({ avis }) {
   const { couleurs } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
   const [deplie, setDeplie] = useState(false);
-  const [photoVisible, setPhotoVisible] = useState(Boolean(avis.has_photo));
+  const [photo, setPhoto] = useState(null);
+
+  // Le lien de la photo est signé à la demande : il ne se lit qu'à l'affichage de la carte
+  useEffect(() => {
+    if (!avis.has_photo) return undefined;
+    let actif = true;
+    sourcePhotoStage(avis.id).then(
+      (source) => {
+        if (actif) setPhoto(source);
+      },
+      () => {}
+    );
+    return () => {
+      actif = false;
+    };
+  }, [avis.id, avis.has_photo]);
   const meta = [avis.year_done ? t('app.bibliotheque.stageAnnee', { annee: avis.year_done }) : null, avis.filiere, avis.city, t(avis.is_paid ? 'app.bibliotheque.remunere' : 'app.bibliotheque.nonRemunere')].filter(Boolean);
 
   return (
     <Pressable onPress={() => setDeplie((d) => !d)} style={styles.carte} accessibilityRole="button" accessibilityState={{ expanded: deplie }}>
-      {photoVisible ? (
+      {photo ? (
         <Image
-          source={sourcePhotoStage(avis.id)}
+          source={photo}
           style={styles.photo}
           resizeMode="cover"
-          onError={() => setPhotoVisible(false)}
+          onError={() => setPhoto(null)}
           accessibilityLabel={t('app.bibliotheque.photoStage', { entreprise: avis.company })}
         />
       ) : null}
