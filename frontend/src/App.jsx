@@ -48,6 +48,8 @@ const Annuaire = lazy(() => import('./pages/anciens/Annuaire'));
 const MaFicheAncien = lazy(() => import('./pages/anciens/MaFiche'));
 // Conventions de stage (STA-02, lot 1) : le contrat, son tuteur et sa revue
 const Conventions = lazy(() => import('./pages/conventions-stage/Conventions'));
+// Suivi du stage (STA-02, lot 2) : page du tuteur, sans compte, par le jeton de la convention
+const SuiviStagePublique = lazy(() => import('./pages/SuiviStagePublique'));
 const Appel = lazy(() => import('./pages/Appel'));
 const Presence = lazy(() => import('./pages/Presence'));
 
@@ -163,6 +165,11 @@ export default function App() {
           {/* Fiche partagée d'une offre de stage : sans compte, par son jeton (STA-01) */}
           <Route path="/offres-stage/p/:jeton" element={
             <PublicPage><OffreStagePublique /></PublicPage>
+          } />
+
+          {/* Suivi d'un stage : le tuteur saisit la semaine en cours, sans compte (STA-02, lot 2) */}
+          <Route path="/suivi-stage/p/:jeton" element={
+            <PublicPage><SuiviStagePublique /></PublicPage>
           } />
 
           {routesApplications()}
