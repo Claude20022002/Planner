@@ -126,6 +126,73 @@ Le `fetch` de React Native rend souvent le corps **en une fois**, à la fin. Dan
 
 Dans les deux cas, la mémoire ne garde jamais plus d'un morceau. Cite aussi la ligne du paquet qui prouve l'écriture en ajout (`File.write` avec ajout, ou `FileHandle` avec décalage). Le test de la décision couvre le `403` en cours de route.
 
+## 4 ter. Serveur
+
+Propositions du 6 décembre, à viser avant l'étape 2. La relecture de l'étape 3 du « Vu » est faite (#390). Les deux ouvertures existantes restent les seuls points d'entrée pour obtenir un lien de document.
+
+### 1. Quand rattraper le poids ?
+
+**Proposition.** Renseigner le poids dès le dépôt ou l'épinglage. Reprendre le `file_size` fourni par le dépôt ou par `lireDocument` lors de l'épinglage. Si le dépôt ne fournit pas un poids utilisable, relire la fiche une fois avec le jeton de l'enseignant, après le contrôle du module. Si la fiche ne fournit toujours rien, demander un lien et tenter la mesure décrite ci-dessous. Pour un épinglage, la fiche a déjà été lue. Après le contrôle `visibility === "school"`, demander directement le lien si le poids manque.
+
+Pour un support déjà en base avec `taille = null`, tenter la mesure lors d'une ouverture autorisée, après les contrôles de classe et de publication. Réutiliser le lien que cette ouverture a obtenu. Le jeton de lecture de la fiche n'est pas passé à `ouvrirSupport`, et un étudiant peut ouvrir un dépôt dont il n'est pas propriétaire. Cette ouverture s'appuie donc sur le lien du service, sans étendre ses droits. Le poids d'un support ancien reste absent avant sa première ouverture réussie et apparaît à la lecture suivante de l'espace.
+
+| Requête | Appels supplémentaires à l'API StudyLib | Appels au stockage pour le poids |
+|---|---|---|
+| Lecture de l'espace (`lireEspace`) | 0 | 0 |
+| Dépôt | 2 au plus (fiche, puis lien) | 2 au plus (`HEAD`, puis éventuellement un `GET` borné) |
+| Épinglage | 1 au plus (lien, après la fiche requise pour épingler) | 2 au plus |
+| Ouverture | 0 (réutilise le lien de la requête) | 2 au plus, uniquement pour un document sans poids |
+
+Proposer un budget réseau total de **1 000 ms par requête** pour les appels supplémentaires, délai partagé depuis le premier appel jusqu'aux derniers en-têtes ou à la fin de la lecture de la fiche. Chaque appel reprend le temps restant, sans nouvel essai automatique. Le délai normal du dépôt et de la signature d'ouverture reste celui de l'API existante. L'échec du rattrapage laisse le dépôt, l'épinglage ou l'ouverture continuer. La lecture de l'espace se limite à la base. Aucun balayage ni tâche de fond à planifier.
+
+### 2. Que faire si `HEAD` ne donne pas le poids ?
+
+**Proposition.** Sur le seul lien rendu par StudyLib, exiger HTTPS et l'origine exacte de `S3_ADRESSE_PUBLIQUE`, déjà configurée sur la même origine que `MINIO_TEMPORARY_URL` dans Compose. Refuser les identifiants intégrés à l'URL et les redirections. Transmettre la chaîne signée telle qu'elle a été reçue. Ne joindre ni cookie ni jeton Planner. Une origine absente ou un lien hors de cette origine laisse la taille inconnue.
+
+Accepter `Content-Length` sur un `HEAD` `200` avec une représentation non compressée et sans `Content-Range`. La valeur doit être un unique entier décimal strictement positif, au plus **2 147 483 647 octets**, limite du `INTEGER` signé existant. Écarter notamment un en-tête vide, multiple, nul, négatif, fractionnaire, hors borne ou associé à une réponse partielle. Demander `Accept-Encoding: identity`.
+
+Caddy autorise déjà `HEAD`, mais une signature de `GET` peut être refusée pour `HEAD`. Si `HEAD` renvoie `403`, `405`, `501` ou un `200` dont le poids est inexploitable, proposer un seul `GET` avec `Range: bytes=0-0` dans le budget restant. Lire seulement les en-têtes et fermer le corps aussitôt. Accepter le total uniquement sur un `206` non compressé, avec `Content-Range: bytes 0-0/<total>` et un total dans les mêmes bornes. Si un `Content-Length` accompagne ce `206`, il doit valoir `1`. Sur un `200` qui ignore la plage, fermer le corps dès les en-têtes. Après une redirection, un autre statut, une expiration du délai ou des en-têtes incohérents, garder `taille = null` si aucune mesure valide n'a été obtenue.
+
+Le lien signé vit dans la requête qui le détient. Aucun log ni trace Planner ne doit recevoir l'URL, les en-têtes de requête, le corps d'erreur ou l'exception réseau brute. Si un diagnostic est utile, il se limite à l'étape et à une catégorie d'échec fixe. Avant la recette, vérifier avec le chef que le proxy et le stockage ne journalisent pas la chaîne de requête signée. La vérification couvre le chemin réellement déployé.
+
+### 3. Qu'écrire pour les deux types de support ?
+
+**Proposition.** Appliquer la même validation du poids au `file_size` et au total mesuré. Au dépôt et à l'épinglage, écrire la valeur dans `SupportsCours.taille` lors de la création si elle est connue. Sur un support ancien, compléter uniquement `taille` par une mise à jour conditionnée au support, au même `id_document`, au type `document` et à `taille IS NULL`, dans l'établissement de la requête, sans tenir de transaction pendant le réseau. Une réponse tardive ne doit ni écraser un poids déjà rempli ni recréer un support supprimé. Un poids connu ne déclenche aucun appel de mesure. Pour un lien ordinaire, `url` garde son usage actuel.
+
+Le support déposé conserve sa référence au document de classe. Le support épinglé conserve sa référence au document de Bibliothèque, sans copie et sans modification dans StudyLib. Pour ces deux documents, l'URL signée, l'`ETag`, les en-têtes et les octets du fichier ne vont ni en base ni dans un cache Planner. `lireEspace` expose la colonne déjà prévue. La mesure ne déclenche aucune ouverture « Vu » supplémentaire. La proposition utilise la colonne et les routes existantes, sans migration.
+
+### 4. Comment le chef prouve-t-il les plages sur le serveur ?
+
+**Proposition.** Prévoir `scripts/recette-plages-cou-05.mjs`. Le chef l'exécute sur le serveur avec un compte de recette autorisé, un support déposé et un support épinglé d'au moins deux octets. Invocation prévue, une fois le script écrit (`17` et `23` sont des exemples à remplacer) :
+
+```bash
+node scripts/recette-plages-cou-05.mjs --planner https://planner.example --depose 17 --epingle 23
+```
+
+Le script demande le jeton du compte sans écho, appelle `GET /api/supports-cours/:id/ouvrir` et ne transmet le jeton qu'à Planner. Il garde les liens signés en mémoire et ne suit aucune redirection. Il réalise les mêmes trois mesures pour chaque support :
+
+1. Sur le lien neuf, relever le statut du `HEAD` puis envoyer `GET` avec `Range: bytes=0-0`. Vérifier `206`, `Content-Range: bytes 0-0/<total>` avec un total d'au moins 2, et lire un seul octet.
+2. Sur ce même lien, attendre l'échéance de la signature puis une marge de 5 s. Lire l'échéance depuis `X-Amz-Date` et `X-Amz-Expires` en mémoire. Sans échéance vérifiable, la preuve d'expiration reste indéterminée. Envoyer `GET` avec `Range: bytes=1-1`. Attendre un refus `401` ou `403` et fermer la réponse sans lire le corps.
+3. Redemander un lien puis envoyer `GET` avec `Range: bytes=1-1`. Vérifier `206`, `Content-Range: bytes 1-1/<même total>`, puis lire un seul octet. Relever `Accept-Ranges` et `ETag` sur les deux `206`, y compris si ces en-têtes manquent. Si un `ETag` était présent au premier essai, il doit être identique au second pour cette fixture stable.
+
+Le script n'ouvre le corps que pour une plage d'un octet validée. Il ferme la réponse dès cet octet lu ou dès les en-têtes en cas de réponse inattendue, notamment `200`. Cela donne au plus deux octets lus par support. Il affiche uniquement le type de support, l'essai, le statut, le nombre d'octets lus et les en-têtes sous forme contrôlée : plages `bytes`, `none`, absentes ou inattendues, bornes et total numériques, `ETag` présent ou absent et résultat de la comparaison. Ni adresse signée, ni jeton, ni corps d'erreur, ni fichier de sortie. La recette établit le comportement de StudyLib, du proxy et du stockage. L'activation attend toujours la preuve du vrai `206` sur téléphone exigée par la réponse 6.
+
+### 5. Quels tests et quelles contre-épreuves ?
+
+**Proposition.** Les tests unitaires injectent un faux StudyLib et un faux stockage. Ils couvrent le `file_size` valide, la fiche du dépôt relue une seule fois, le `HEAD` valide, les longueurs rejetées, le repli `206`, le `200` qui ignore la plage, les redirections et l'origine refusée, le délai total partagé et l'absence d'adresse dans les diagnostics. Le faux stockage compte les appels et vérifie que les corps sont fermés. Les délais se testent sur une horloge contrôlée.
+
+Le test d'intégration à écrire pour le coordinateur reprend les fixtures de `backend/tests/integration/espaceCours.test.js` sur MySQL jetable. Il crée un dépôt et un épinglage sans poids, vérifie leur rattrapage à la création ou à une ouverture autorisée, puis relit l'espace et les lignes MySQL. Il vérifie aussi qu'une liste de documents sans poids ne cause aucun appel réseau, qu'un support fermé ou hors classe ne déclenche aucun appel, qu'un poids déjà connu reste stable, et que deux ouvertures avec mesures terminant dans l'ordre inverse ne s'écrasent pas. Rejouer le cas de deux établissements avec des identifiants locaux identiques et vérifier la base de chacun. Rejouer les suites des ouvertures « Vu » pour vérifier leur conservation.
+
+| Contre-épreuve sur une copie | Test qui doit échouer |
+|---|---|
+| Appeler StudyLib depuis la lecture de l'espace | L'espace d'une classe contenant plusieurs tailles nulles fait zéro appel |
+| Renouveler le délai à chaque appel ou suivre une redirection | Le budget cumulé coupe le dernier appel, et aucun second hôte n'est contacté |
+| Accepter un `200` après `Range` ou un faux total | Le poids reste nul et le corps est fermé sans lecture |
+| Lancer la mesure avant les droits ou retirer `taille IS NULL` | L'ouverture interdite ne touche pas StudyLib, et la mesure tardive n'écrase pas la première |
+| Journaliser l'exception brute ou écrire le lien dans le support | L'adresse factice marquée n'apparaît dans aucun diagnostic ni champ persistant |
+
+Périmètre de l'étape 2 après visa : `backend/services/cours/{supports,sections,studylib}.js`, leurs tests, et le script de recette. Le code, l'intégration MySQL et la preuve serveur restent à faire.
+
 ## 5. Fichiers créés ou modifiés
 
 Ce commit ne contient que le présent document. Après validation, et pas avant :
