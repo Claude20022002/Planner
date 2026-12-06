@@ -1,5 +1,5 @@
 // Panneau du cours, du filtre de la liste au fil ou au brouillon.
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import FilQuestion from './FilQuestion';
@@ -14,15 +14,21 @@ export default function QuestionsClasse({ api, groupe, capacites, idFil, definir
   const declencheur = useRef(null);
   const referenceListe = useRef(null);
   const titre = useRef(null);
+  const focusRetour = useRef(false);
+
+  useEffect(() => {
+    if (idFil || composer || !focusRetour.current) return;
+    focusRetour.current = false;
+    const cible = declencheur.current?.isConnected ? declencheur.current : (referenceListe.current ?? titre.current);
+    cible?.focus();
+  }, [idFil, composer]);
+
   const changer = () => setRevision((n) => n + 1);
   const retour = (message = null) => {
+    focusRetour.current = true;
     annoncer(message);
     setComposer(false);
     definirFil(null);
-    requestAnimationFrame(() => {
-      const cible = declencheur.current?.isConnected ? declencheur.current : (referenceListe.current ?? titre.current);
-      cible?.focus();
-    });
   };
 
   return (
