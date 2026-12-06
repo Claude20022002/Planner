@@ -1,19 +1,22 @@
 /**
- * Décision de reprise d'un téléchargement : ajouter, remplacer ou recommencer.
- * Aucune entrée-sortie : le test tourne dans Node, sans Expo.
+ * Décision de reprise d'un téléchargement (COU-05 N3) : ajouter, remplacer, recommencer ou s'arrêter.
+ * Aucune entrée-sortie : `fichiers.js` fait les requêtes et écrit le `.part` ; ce module juge.
  */
 
-/** Plafond d'une requête Range, en octets (1 Mio). */
+/** Plafond d'une requête Range, en octets (1 Mio) : la mémoire ne garde jamais plus d'un morceau. */
 export const TAILLE_MORCEAU = 1048576;
+
+/** Adresses redemandées ou fichiers recommencés de suite, sans octet gagné, avant d'abandonner. */
+export const RELANCES_MAX = 3;
 
 const PLAGE = /^bytes\s+(\d+)-(\d+)\/(\d+|\*)$/i;
 
 const tailleConnue = (valeur) => {
   const n = Number(valeur);
-  return Number.isInteger(n) && n > 0 ? n : null;
+  return valeur != null && Number.isInteger(n) && n > 0 ? n : null;
 };
 
-/** `bytes debut-fin/total`, ou null si l'en-tête n'est pas une plage simple. */
+/** `bytes debut-fin/total` lu, ou null si l'en-tête n'est pas une plage simple et cohérente. */
 export const lirePlage = (entete) => {
   const trouve = PLAGE.exec(String(entete ?? '').trim());
   if (!trouve) return null;
@@ -30,11 +33,16 @@ export const plageDemandee = (octets) => {
   return `bytes=${debut}-${debut + TAILLE_MORCEAU - 1}`;
 };
 
-const arret = (action) => ({ action, etag: null, octets: 0, total: null, terminer: false });
-
 /**
- * Juge une réponse. `tailleCorps` manquant : les en-têtes seuls (avant d'écrire).
- * Actions : ajouter, remplacer, effacer (reprendre sans Range), redemander (403, garder), erreur.
+ * Juge une réponse. Sans `tailleCorps` : les en-têtes seuls, avant d'écrire ; avec : après le corps.
+ * Actions :
+ * - ajouter : le corps suit l'octet gardé ;
+ * - remplacer : `200`, le corps est le fichier entier, écrit depuis zéro ;
+ * - recommencer : effacer le `.part`, redemander sans Range (mauvaise plage, `416`, autre `ETag`) ;
+ * - redemander : `403`, adresse expirée, garder le `.part` et redemander `ouvrir` ;
+ * - echec : autre statut, garder le `.part` pour l'essai suivant ;
+ * - erreur : la taille contredit `file_size`, effacer, rien de lisible.
+ * `octets` est la longueur du `.part` après le corps, `terminer` dit que le fichier est complet.
  */
 export const decider = ({
   octetsGardes = 0,
@@ -47,79 +55,52 @@ export const decider = ({
 }) => {
   const annoncee = tailleConnue(tailleAnnoncee);
   const gardes = Math.max(0, Number(octetsGardes) || 0);
+  const arret = (action) => ({ action, etag: etagGarde, octets: gardes, total: annoncee, terminer: false });
 
-  if (statut === 403) {
-    return { action: 'redemander', etag: etagGarde, octets: gardes, total: annoncee, terminer: false };
-  }
+  if (statut === 403) return arret('redemander');
+  if (statut === 416) return arret('recommencer');
 
   if (statut === 200) {
-    if (tailleCorps == null) return { action: 'remplacer', etag: etag ?? null, octets: 0, total: annoncee, terminer: false };
-    if (annoncee != null && tailleCorps !== annoncee) return arret('erreur');
-    return { action: 'remplacer', etag: etag ?? null, octets: tailleCorps, total: annoncee ?? tailleCorps, terminer: true };
+    const suite = { action: 'remplacer', etag: etag ?? null, octets: 0, total: annoncee, terminer: false };
+    if (tailleCorps == null) return suite;
+    if (tailleCorps === 0 || (annoncee != null && tailleCorps !== annoncee)) return arret('erreur');
+    return { ...suite, octets: tailleCorps, total: tailleCorps, terminer: true };
   }
 
-  if (statut !== 206) return arret('effacer');
+  if (statut !== 206) return arret('echec');
 
   const plage = lirePlage(contentRange);
-  if (!plage || plage.debut !== gardes) return arret('effacer');
-  if (etagGarde && etag !== etagGarde) return arret('effacer');
-  if (plage.total == null) return arret('effacer');
+  if (!plage || plage.total == null || plage.debut !== gardes) return arret('recommencer');
+  if (etagGarde && etag !== etagGarde) return arret('recommencer');
   if (annoncee != null && plage.total !== annoncee) return arret('erreur');
 
-  const longueur = plage.fin - plage.debut + 1;
-  if (tailleCorps == null) {
-    return { action: 'ajouter', etag: etagGarde || etag || null, octets: gardes, total: plage.total, terminer: false };
-  }
-  if (tailleCorps !== longueur) return arret('effacer');
+  const suite = { action: 'ajouter', etag: etagGarde || etag || null, octets: gardes, total: plage.total, terminer: false };
+  if (tailleCorps == null) return suite;
+  // Un corps plus long que sa plage n'est pas ce qu'annonce l'en-tête : on ne le garde pas
+  if (tailleCorps > plage.fin - plage.debut + 1) return arret('recommencer');
   const octets = gardes + tailleCorps;
   if (octets > plage.total) return arret('erreur');
-  return {
-    action: 'ajouter',
-    etag: etagGarde || etag || null,
-    octets,
-    total: plage.total,
-    terminer: octets === plage.total,
-  };
+  return { ...suite, octets, terminer: octets === plage.total };
 };
 
-const joindre = (debut, suite) => {
-  const octets = new Uint8Array(debut.length + suite.length);
-  octets.set(debut, 0);
-  octets.set(suite, debut.length);
-  return octets;
-};
-
-/** Applique la décision à un morceau en mémoire. La copie lisible n'existe qu'une fois terminée. */
-export const appliquer = (morceau, corps, decision) => {
-  if (decision.action === 'ajouter') {
-    const octets = joindre(morceau, corps);
-    return { octets, lisible: decision.terminer ? octets : null };
-  }
-  if (decision.action === 'remplacer') {
-    return { octets: corps, lisible: decision.terminer ? corps : null };
-  }
-  if (decision.action === 'redemander') return { octets: morceau, lisible: null };
-  return { octets: new Uint8Array(0), lisible: null };
-};
-
-/** « Annuler » efface. Une coupure ou une erreur réseau garde le morceau. */
-export const effetAnnulation = (annule) => (annule ? 'effacer' : 'garder');
-
-export const estMorceau = (nom) => /\.part$/.test(String(nom)) || /\.reprise\.json$/.test(String(nom));
+/** Fiche locale du `.part` : octets, ETag, taille annoncée. Jamais l'adresse signée. */
+export const ficheReprise = ({ octets, etag }, tailleAnnoncee) => ({
+  octets,
+  etag: etag ?? null,
+  taille: tailleConnue(tailleAnnoncee),
+});
 
 /**
- * Ce que `dejaTelecharge` retient : la copie lisible, jamais le `.part`, même non vide.
- * `retenu` est l'objet lisible, ou null.
+ * Ce qu'on peut reprendre d'un `.part` de `tailleMorceau` octets, d'après sa fiche : `{ octets, etag }`,
+ * ou null s'il faut l'effacer (pas de fiche, fiche illisible, document remplacé, morceau trop court ou trop long).
+ * Les octets au-delà de la fiche sont gardés : ils ont été écrits après une plage déjà contrôlée.
  */
-export const copieRetenue = (lisible, morceau) => {
-  if (morceau?.existe && morceau.taille > 0 && estMorceau(morceau.nom) && lisible?.nom === morceau.nom) return null;
-  if (lisible?.existe && lisible.taille > 0 && !estMorceau(lisible.nom)) return lisible;
-  return null;
+export const repriseValide = (fiche, tailleMorceau, tailleAnnoncee) => {
+  if (!fiche || typeof fiche !== 'object' || !(tailleMorceau > 0)) return null;
+  const notes = Number(fiche.octets);
+  if (!Number.isInteger(notes) || notes < 0 || notes > tailleMorceau) return null;
+  const annoncee = tailleConnue(tailleAnnoncee);
+  if (tailleConnue(fiche.taille) !== annoncee) return null;
+  if (annoncee != null && tailleMorceau > annoncee) return null;
+  return { octets: tailleMorceau, etag: typeof fiche.etag === 'string' ? fiche.etag : null };
 };
-
-/** Fiche locale : octets, ETag, taille annoncée. Jamais l'adresse signée. */
-export const ficheReprise = (etat, taille) => ({
-  octets: etat.octets,
-  etag: etat.etag ?? null,
-  taille: tailleConnue(taille),
-});
