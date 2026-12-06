@@ -55,3 +55,4 @@ La page Planification se lit dans l'ordre du § « Ce qu'il faut faire », en fr
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-06 après midi | fiche écrite après les réponses du chef ; issue ouverte pour Whissy | — |
+| 2026-12-06 vers 16 h | plan court (`ee6b4cda`) relu : **validé par le coordinateur**, avec les réponses aux 12 questions (#396) | validé |
