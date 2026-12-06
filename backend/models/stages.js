@@ -1,5 +1,6 @@
 import { DataTypes } from "sequelize";
 import sequelize from "../config/db.js";
+import { SITUATIONS } from "../../shared/anciens.js";
 
 /**
  * Modèles des avis de stage et des idées de projet (migration 0103, STA-03 ;
@@ -83,6 +84,31 @@ export const IdeeProjet = sequelize.define(
     options("IdeeProjet")
 );
 
+/**
+ * La fiche d'un ancien élève (STA-04) : ce qu'il assume de dire de sa situation, avec la date du
+ * consentement posée par le serveur. Aucune coordonnée n'y figure, par construction. Le retrait
+ * pose `retire_le` et la ligne reste, pour l'audit.
+ */
+export const AncienEleve = sequelize.define(
+    "AncienEleve",
+    {
+        id_user: { type: DataTypes.INTEGER, primaryKey: true },
+        promotion: { type: DataTypes.SMALLINT.UNSIGNED, allowNull: false, validate: { isInt: true, min: 2000, max: 2100 } },
+        id_filiere: { type: DataTypes.INTEGER, allowNull: true },
+        niveau_atteint: { type: DataTypes.STRING(50), allowNull: true },
+        situation: { type: DataTypes.ENUM(...SITUATIONS), allowNull: false },
+        entreprise: { type: DataTypes.STRING(150), allowNull: true },
+        ville: { type: DataTypes.STRING(100), allowNull: true },
+        secteur: { type: DataTypes.STRING(100), allowNull: true },
+        presentation: { type: DataTypes.TEXT, allowNull: true, validate: { len: [20, 1000] } },
+        lien_externe: { type: DataTypes.STRING(500), allowNull: true },
+        nom_complet: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+        consentement_le: { type: DataTypes.DATE, allowNull: false },
+        retire_le: { type: DataTypes.DATE, allowNull: true },
+    },
+    options("AnciensEleves")
+);
+
 /** Relations des avis de stage et des idées de projet, appelées par models/definitions.js. */
 export const relierStages = ({ Users, Filiere }) => {
     AvisStage.belongsTo(Users, { foreignKey: "id_user_auteur", as: "auteur", targetKey: "id_user" });
@@ -93,4 +119,6 @@ export const relierStages = ({ Users, Filiere }) => {
     DemandeIdeeProjet.belongsTo(Users, { foreignKey: "id_user_demandeur", as: "demandeur", targetKey: "id_user" });
     DemandeIdeeProjet.belongsTo(Filiere, { foreignKey: "id_filiere", as: "filiere", targetKey: "id_filiere" });
     DemandeIdeeProjet.hasMany(IdeeProjet, { foreignKey: "id_demande", as: "idees", onDelete: "SET NULL" });
+    AncienEleve.belongsTo(Users, { foreignKey: "id_user", as: "compte", targetKey: "id_user" });
+    AncienEleve.belongsTo(Filiere, { foreignKey: "id_filiere", as: "filiere", targetKey: "id_filiere" });
 };
