@@ -19,8 +19,9 @@ C'est un besoin réel des lycées professionnels, des CFA et de la formation pro
 
 ## Ce qui existe
 
-- **Branche `b/offres-stage`**, jamais fusionnée (dernier commit `2efd772` : « onglet Offres et partage d'une offre par son lien »). Il reste à décider de la reprendre ou de la fermer : c'est STA-01, ancienne COU-07.
-- **Absent** : conventions, tuteurs, présence en entreprise.
+Tout le module visible sur le site est livré et fusionné dans `main` le 6 décembre 2026 : offres de stage (#230), conventions et tuteur (#400), avis de stage et idées de projet (#373), annuaire des anciens (#399).
+
+- **Absent** : la présence en entreprise et les jalons de l'apprentissage (lot 2 de STA-02, après FOR-01) ; le PDF signé (DOC) ; la part mobile des avis, des idées et de l'annuaire (après BIB-10).
 
 ## Actions par rôle
 
@@ -36,14 +37,14 @@ Recopié du [parcours et applications](../parcours-et-applications.md), § 5, va
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
 |---|---|---|---|---|---|---|
-| STA-01 | Offres de stage (espace Carrière) : reprendre ou fermer `b/offres-stage` | COU-07, S-1 | 3 | M | — | prête à fusionner : PR #230 (`feat/sta-01-offres-stage`), en attente de la CI complète (Parcours de démonstration) |
-| STA-02 | Conventions de stage, tuteur, présence en entreprise, jalons de l'apprentissage | — | 7 | M | STA-01, FOR-01 | reporté (étape 7, feuille de route du 21 nov. ; la parité du 17 nov. la reprenait) |
-| STA-03 | Avis de stage (entreprise, poste, note, photo, consentement) et idées de projet (dont trois proposées par le service d'IA de Planner), venus de StudyLib | — | 3 | M | STA-01, EDT-04 | en revue : [plan](../../conception/stages/sta-03-avis-idees.md), PR #373 (`feat/sta-03-avis-idees`) ; écrite sans `OffreStage`, la fusion de #230 (STA-01) n'attend pas pour la relecture |
-| STA-04 | Anciens élèves : annuaire des diplômés qui l'acceptent, sans aucune coordonnée | — | 7 | M | aucune : l'annuaire ne dépend ni de STA-01 (offres d'emploi) ni de DOC-02 (pastille « diplôme vérifié »), tous deux hors de cette livraison | en revue : [plan](../../conception/stages/sta-04-anciens-eleves.md), issue #398 (`feat/sta-04-anciens-eleves`) |
+| STA-01 | Offres de stage (espace Carrière) : reprendre ou fermer `b/offres-stage` | COU-07, S-1 | 3 | M | — | livrée : PR #230, fusionnée le 6 décembre (`69a6f158`) |
+| STA-02 | Conventions de stage, tuteur, présence en entreprise, jalons de l'apprentissage | — | 7 | M | STA-01, FOR-01 | lot 1 livré : conventions et tuteur, [plan](../../conception/stages/sta-02-conventions.md), PR #400 fusionnée le 6 décembre (`7b9b0d4f`, migration 0105) ; lot 2 (présence et jalons) à faire, dès que FOR-01 existe |
+| STA-03 | Avis de stage (entreprise, poste, note, photo, consentement) et idées de projet (dont trois proposées par le service d'IA de Planner), venus de StudyLib | — | 3 | M | STA-01, EDT-04 | livrée sur le site : [plan](../../conception/stages/sta-03-avis-idees.md), PR #373 fusionnée le 6 décembre (`f3269747`) ; la part mobile attend BIB-10 |
+| STA-04 | Anciens élèves : annuaire des diplômés qui l'acceptent, sans aucune coordonnée | — | 7 | M | aucune : l'annuaire ne dépend ni de STA-01 (offres d'emploi) ni de DOC-02 (pastille « diplôme vérifié »), tous deux hors de cette livraison | livrée : [plan](../../conception/stages/sta-04-anciens-eleves.md), PR #399 fusionnée le 6 décembre (`0bed7340`) ; la part mobile attend BIB-10 |
 
 ## Critères de « terminé »
 
-- **STA-02** : une convention signée ne se modifie plus ; la présence en entreprise alimente l'assiduité de l'apprenant sans ressaisie.
+- **STA-02** : une convention signée ne se modifie plus ; la présence en entreprise alimente l'assiduité de l'apprenant sans ressaisie. *Première moitié tenue par le lot 1 : une convention signée ne se modifie plus (409 `CONVENTION_SIGNEE`, testé). La seconde attend le lot 2 et FOR-01.*
 - **STA-03** : un avis ne paraît qu'avec le consentement daté de son auteur ; rien d'identifiant ne part à l'IA, et aucun nom d'école n'est dans le prompt ; 404 hors de l'école, avec un test à deux écoles.
 - **STA-04** : une fiche ne paraît qu'avec le consentement daté de son auteur ; la vue ne porte ni coordonnée ni identifiant de compte ; retrait et anonymisation invisibles, avec un test à deux écoles.
 
