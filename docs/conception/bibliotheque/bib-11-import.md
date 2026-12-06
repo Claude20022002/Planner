@@ -171,8 +171,11 @@ tous les dépôts serait un changement de BIB-05, hors de ce lot (§ 13).
 décompresse l'entrée entière avant tout contrôle — une seule entrée peut donc occuper des Go avant que
 la borne ne joue. Chaque entrée est donc lue par `nodeStream`, **octet par octet comptés**, et le flux
 est détruit dès que le compteur dépasse 20 Mo : l'entrée est refusée avec son motif, et l'import
-continue avec les autres. La mémoire d'un import ne dépasse jamais l'archive (20 Mo) plus une entrée
-(20 Mo), les fichiers étant traités l'un après l'autre.
+continue avec les autres. **Chaque entrée est ensuite rangée et déposée avant que la suivante ne soit
+lue** : `parcourirArchive` ne rend pas la liste des contenus, elle appelle le dépôt au fil de la
+lecture, et le tampon de l'entrée est relâché. La mémoire d'un import ne dépasse donc jamais l'archive
+(20 Mo) plus une entrée (20 Mo), jamais la somme des entrées — les 500 Mo cumulés ne sont plus qu'une
+borne de travail et de durée.
 
 **Délai du mandataire** : `DEPLOIEMENT.md` ne fixe aucun délai ; le saut qui proxifie `/api/` est le
 nginx du site (`frontend/nginx.conf`), sans `proxy_read_timeout`, donc au **défaut de nginx, 60 s** —
@@ -187,14 +190,16 @@ tâches serait la bonne réponse au-delà ; elle n'est pas de ce lot (§ 13).
 ```text
 route (raw, 20 Mo, admin)
   └─ importerArchive(archive, { type, annee }, user)
-       ├─ lireArchive : JSZip, entrées filtrées ; chacune lue en flux,
-       │    arrêt à 20 Mo par entrée, 500 Mo cumulés (§ 6.4)
-       ├─ pour chaque fichier, en série :
-       │    ├─ chemin → { filiere, cours, type }      (§ 6.2)
-       │    ├─ déjà là ? (origine = sha256)           → « déjà présent »
-       │    ├─ enregistrerDocument({ id_user: null, role: "admin" }, fichier,
-       │    │      { id_cours, type, titre, annee_concernee, origine })
-       │    └─ échec de ce fichier → un refus de plus, on continue
+       ├─ parcourirArchive : JSZip, entrées filtrées ; contrôles en bloc (vide, illisible,
+       │    20 Mo, 300 entrées) avant la première lecture (§ 6.4)
+       └─ pour chaque entrée, en série, l'une après l'autre :
+            ├─ lue en flux, arrêt à 20 Mo ; 500 Mo cumulés → import refusé (§ 6.4)
+            ├─ chemin → { filiere, cours, type }      (§ 6.2)
+            ├─ déjà là ? (origine = sha256)           → « déjà présent »
+            ├─ enregistrerDocument({ id_user: null, role: "admin" }, fichier,
+            │      { id_cours, type, titre, annee_concernee, origine })
+            ├─ échec de ce fichier → un refus de plus, on continue
+            └─ tampon relâché : la suivante n'est lue qu'après ce dépôt
        └─ { crees, deja_presents, refus[] }
 ```
 
@@ -229,12 +234,13 @@ sequenceDiagram
 | Fichier | État | Contenu |
 |---|---|---|
 | `backend/services/bibliotheque/import/chemin.js` | créé | le chemin → `{ filiere, cours, type }`, les refus, les entrées ignorées |
-| `backend/services/bibliotheque/import/archive.js` | créé | lecture JSZip entrée par entrée **en flux** (`nodeStream`), octets comptés, bornes, `Buffer` par entrée |
+| `backend/services/bibliotheque/import/archive.js` | créé | parcours JSZip entrée par entrée : `parcourirArchive` confie chaque entrée au dépôt **avant** de lire la suivante, lecture en flux (`nodeStream`), octets comptés, bornes |
 | `backend/services/bibliotheque/import/importer.js` | créé | l'orchestration, l'idempotence, le compte des refus |
 | `backend/routes/importBibliothequeRoutes.js` | créé | `POST /`, corps brut, 413, `authenticateToken`, rôle admin |
 | `backend/controllers/importBibliothequeController.js` | créé | la réponse et ses messages, rien de plus |
 | `backend/app.js` | modifié, **ajouts seulement** | une ligne d'import, une ligne de montage |
 | `backend/tests/utils/importChemin.test.js` | créé | la règle de rangement, cas par cas |
+| `backend/tests/utils/importArchive.test.js` | créé | la mémoire : lecture et dépôt observés, l'alternance entrée par entrée |
 | `backend/tests/helpers/zipMenteur.js` | créé | une archive dont une entrée **annonce 1 Ko et en contient 25 Mo** (tailles de l'en-tête falsifiées), pour la preuve des bornes |
 | `backend/tests/integration/importBibliotheque.test.js` | créé | les huit cas de § 10 |
 | cette page | créé | le plan |
@@ -285,6 +291,7 @@ nouvelle, aucun index nouveau, aucun réglage.
 | Erreurs volontaires | archive mêlant un `.txt`, un `.pdf` au contenu faux, un module inconnu, un fichier de 21 Mo et deux fichiers valides : deux créés, quatre refus nommés, rien d'autre écrit |
 | Bornes | archive de plus de 20 Mo → 413 sans lecture ; 301 entrées → 400 avec le motif |
 | **Bombe ZIP** | une entrée dont l'en-tête annonce 1 Ko et qui en contient 25 Mo (helper `zipMenteur.js`) : refusée en cours de lecture, motif « Fichier trop volumineux », l'import continue avec les autres entrées et la mémoire ne dépasse pas une entrée |
+| **Mémoire** | trois entrées, lecture et dépôt observés (`tests/utils/importArchive.test.js`) : la deuxième entrée n'est lue qu'après le dépôt de la première, et au dépôt de chaque entrée le total lu ne couvre que les entrées déjà déposées |
 | **Durée** | un import de 300 petits fichiers sur le faux S3, chronométré : la durée est écrite dans la PR et comparée aux 60 s du mandataire (§ 6.4) ; si elle s'en approche, la borne d'entrées baisse |
 | Droits | sans session → 401 ; étudiant ou enseignant → 403 ; stockage non configuré → 503 sans ligne écrite |
 
