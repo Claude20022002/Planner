@@ -33,6 +33,8 @@ Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : suppo
 - **Sondage de l'enseignant à sa classe** (EC-9, migration 0059, fusionné le 7 novembre) : anonyme, derrière l'interrupteur de l'école. Dépouillement papier (EP-18, migration 0091) : l'enseignant saisit les voix papier ; le seuil d'anonymat porte sur les réponses en ligne seulement (décision du chef du 29 nov.), le papier reste toujours visible.
 - **Devoirs** : le code existe (`devoirRoutes`) mais est **éteint** (`DEVOIRS_ACTIFS=false`). Le retour des devoirs avec rendu de fichier est décidé depuis le 25 octobre.
 
+- **COU-05 N3, poids des documents** (branche `fix/cou-05-n3-serveur`, recette en attente) : le serveur renseigne le poids au dépôt ou à l'épinglage et complète les documents anciens à leur première ouverture autorisée. L'espace affiche le poids enregistré, dès sa lecture suivante. [Conception et recette](../../conception/espace-de-cours/cou-05-n3-reprise.md#4-ter-serveur).
+
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
