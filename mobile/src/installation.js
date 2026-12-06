@@ -44,12 +44,16 @@ export const normaliserAdresse = (texte, { developpement = __DEV__ } = {}) => {
 /**
  * Vérifie qu'une origine est une installation Planner : { nom, logo, identite }, ou
  * { erreur: 'pas-planner' | 'injoignable' }. Aucun jeton, aucun cookie, aucun identifiant d'appareil.
+ * Une réponse venue d'une autre origine (redirection) est refusée : l'écran de confirmation
+ * montrerait le nom d'une école alors que c'est l'origine saisie qui serait enregistrée.
  */
 export const verifierInstallation = async (origineSaisie, lire = fetch, delaiMs = DELAI_VERIFICATION_MS) => {
   const controle = new AbortController();
   const minuterie = setTimeout(() => controle.abort(), delaiMs);
   try {
     const reponse = await lire(`${origineSaisie}/api/etablissement`, { headers: { Accept: 'application/json' }, credentials: 'omit', signal: controle.signal });
+    // URL finale : origine comparée par normaliserAdresse (URL.origin manque dans React Native)
+    if (reponse.url && normaliserAdresse(reponse.url, { developpement: true }).origine !== origineSaisie) return { erreur: 'pas-planner' };
     if (reponse.status >= 500) return { erreur: 'injoignable' };
     let identite = null;
     try {

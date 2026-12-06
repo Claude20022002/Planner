@@ -97,6 +97,15 @@ describe('verifierInstallation', () => {
     await expect(installation.verifierInstallation('https://p.test', pasJson)).resolves.toEqual({ erreur: 'pas-planner' });
   });
 
+  test("une réponse redirigée vers une autre origine est refusée : pas le nom d'une autre école", async () => {
+    const venueDe = (url) => jest.fn(async () => ({ url, status: 200, ok: true, json: async () => ({ nom: 'École B', logo: { version: 1 } }) }));
+    await expect(installation.verifierInstallation('https://a.test', venueDe('https://b.test/api/etablissement'))).resolves.toEqual({ erreur: 'pas-planner' });
+    await expect(installation.verifierInstallation('https://a.test', venueDe('https://a.test:8443/api/etablissement'))).resolves.toEqual({ erreur: 'pas-planner' });
+    await expect(installation.verifierInstallation('https://a.test', venueDe('http://a.test/api/etablissement'))).resolves.toEqual({ erreur: 'pas-planner' });
+    // Même origine (port par défaut écrit, chemin redirigé) : acceptée
+    await expect(installation.verifierInstallation('https://a.test', venueDe('https://a.test:443/api/etablissement/'))).resolves.toMatchObject({ nom: 'École B' });
+  });
+
   test('erreur réseau ou serveur en panne : injoignable', async () => {
     await expect(installation.verifierInstallation('https://p.test', jest.fn(async () => { throw new TypeError('Network request failed'); }))).resolves.toEqual({ erreur: 'injoignable' });
     await expect(installation.verifierInstallation('https://p.test', repondre(502, null))).resolves.toEqual({ erreur: 'injoignable' });

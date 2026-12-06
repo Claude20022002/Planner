@@ -103,7 +103,7 @@ export default function Installation() {
             </View>
           ) : null}
           <Text style={styles.nom}>{verifiee.nom}</Text>
-          <Text style={styles.domaine} selectable>
+          <Text style={styles.domaine}>
             {t('app.installation.domaine', { domaine: domaineDe(verifiee.origine) })}
           </Text>
         </View>
