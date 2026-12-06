@@ -57,6 +57,12 @@ export const chargerIdentite = async (lire = fetch) => {
   return courante;
 };
 
+/** Changement d'installation (MOB-07) : la copie de l'ancienne école est effacée. */
+export const oublierIdentite = async () => {
+  courante = IDENTITE_PLANNER;
+  await AsyncStorage.removeItem(CLE).catch(() => {});
+};
+
 /** Identité chargée au lancement. */
 export const identiteEcole = () => courante;
 
