@@ -77,13 +77,13 @@ export const down = async ({ queryInterface, sequelize }) => {
     for (const [table, champ] of reglages) {
         if (!(await queryInterface.describeTable(table))[champ]) continue;
         const [actifs] = await sequelize.query(`SELECT 1 FROM ${table} WHERE ${champ} = TRUE LIMIT 1`);
-        if (actifs.length) throw new Error("0104 : fermez les questions pour les écoles et les groupes avant de retirer le schéma");
+        if (actifs.length) throw new Error("0107 : fermez les questions pour les écoles et les groupes avant de retirer le schéma");
         colonnes.push([table, champ]);
     }
     for (const [table] of tables) {
         if (!(await queryInterface.tableExists(table))) continue;
         const [donnees] = await sequelize.query(`SELECT 1 FROM ${table} LIMIT 1`);
-        if (donnees.length) throw new Error("0104 : des échanges ou des signalements sont encore conservés");
+        if (donnees.length) throw new Error("0107 : des échanges ou des signalements sont encore conservés");
         presentes.push(table);
     }
     for (const table of presentes.reverse()) await queryInterface.dropTable(table);

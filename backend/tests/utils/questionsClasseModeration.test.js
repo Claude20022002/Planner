@@ -8,7 +8,7 @@ import { lireSignalement, listerSignalements, moderer } from "../../services/cou
 import { effacerContributionsQuestions, purgerQuestionsClasse, synchroniserEcheanceQuestions } from "../../services/cours/questions/purge.js";
 import { delaiSignalements } from "../../services/cours/questions/regles.js";
 import { QuestionClasse, ReponseQuestionClasse, SignalementQuestionClasse } from "../../models/index.js";
-import { up, down } from "../../migrations/0104-questions-classe.js";
+import { up, down } from "../../migrations/0107-questions-classe.js";
 
 let banc;
 const agir = (action, version = banc.fil.version_moderation) =>
@@ -104,7 +104,7 @@ const migration = (visibles, donnees) => ({
 
 test.each([[[1], []], [[], [1]]])("la descente entière est protégée (réglage %j, données %j)", async (visibles, donnees) => {
     const contexte = migration(visibles, donnees);
-    await expect(down(contexte)).rejects.toThrow("0104");
+    await expect(down(contexte)).rejects.toThrow("0107");
     expect(contexte.queryInterface.dropTable).not.toHaveBeenCalled();
     expect(contexte.queryInterface.removeColumn).not.toHaveBeenCalled();
 });

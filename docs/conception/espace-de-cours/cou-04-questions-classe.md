@@ -5,7 +5,7 @@
 | Module | [COU](../../plan/modules/COU-espace-de-cours.md) · chantier ouvert par le chef le 5 décembre 2026, d'après `origin/doc/etude-planificateurs` (`4fdb5262`) |
 | Branche | `feat/cou-04-questions-classe` |
 | Rédigé par | Codex, le 5 décembre 2026 |
-| **Validé** | **Par le chef le 5 déc. 2026** (réponse « Viser tel quel », par l’outil de questions) · Q1 à Q12 retenues telles que proposées · migration **0104** réservée |
+| **Validé** | **Par le chef le 5 déc. 2026** (réponse « Viser tel quel », par l’outil de questions) · Q1 à Q12 retenues telles que proposées · migration **0104** réservée, renumérotée **0107** le 7 déc. |
 | Références lues | Base `origin/main` à `0d06663a` · COU-12 #380 à `36c70d3b` · plan COU-05 visé à `5b6261dc` · règles RI et étude 18 à `4fdb5262` |
 
 ## 1. Objet et critère de « terminé »
@@ -109,7 +109,7 @@ Cibles de réalisation à confirmer après le visa. Le lot arabe utilise le socl
 
 | Fichier ou point d'intégration | Action | Rôle | Taille visée |
 |---|---|---|---|
-| `backend/migrations/0104-questions-classe.js`, modèles de question, réponse et signalement | Créer | Schéma et associations COU, configuration d'activation | Fichiers sous 300 lignes |
+| `backend/migrations/0107-questions-classe.js`, modèles de question, réponse et signalement | Créer | Schéma et associations COU, configuration d'activation | Fichiers sous 300 lignes |
 | Registre de modèles, configuration d'école et montage des routes | Modifier | Brancher les nouveaux modèles, droits et routes | Modifications localisées |
 | `backend/routes/questionsClasseRoutes.js`, `backend/services/cours/questions/` | Créer | Garde, lecture, écriture, modération et purge | Services courts, routes minces |
 | `backend/services/cours/supports.js`, point d'entrée de purge existant | Modifier | Découverte des classes éligibles et purge en contexte de l'école | Changements ciblés |
@@ -119,7 +119,7 @@ Cibles de réalisation à confirmer après le visa. Le lot arabe utilise le socl
 
 ## 6. Données et migration
 
-**0104**, réservée par le coordinateur le 5 déc. après le visa du chef. Migration additive par base d'école. COU possède les nouvelles tables. La configuration suit le modèle de `sondages_actifs` pour l'école et une éligibilité explicite sur le groupe. L'éligibilité d'un parent doit couvrir tous les descendants qui recevront ses fils. Un périmètre dont l'école ne peut garantir l'éligibilité reste fermé. Avant un changement d'effectif qui rend le public incertain, l'école ferme l'accès et revérifie l'éligibilité de la classe et de sa portée. Voir [0059-sondages.js, l. 4–15](../../../backend/migrations/0059-sondages.js#L4).
+**0107** (réservée 0104 le 5 déc. après le visa du chef ; renumérotée le 7 déc. par le coordinateur, sur demande du chef, car 0104 a été prise sur `main` par STA-04). Migration additive par base d'école. COU possède les nouvelles tables. La configuration suit le modèle de `sondages_actifs` pour l'école et une éligibilité explicite sur le groupe. L'éligibilité d'un parent doit couvrir tous les descendants qui recevront ses fils. Un périmètre dont l'école ne peut garantir l'éligibilité reste fermé. Avant un changement d'effectif qui rend le public incertain, l'école ferme l'accès et revérifie l'éligibilité de la classe et de sa portée. Voir [0059-sondages.js, l. 4–15](../../../backend/migrations/0059-sondages.js#L4).
 
 | Donnée proposée | Champs, contraintes et durée |
 |---|---|
