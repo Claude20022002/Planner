@@ -9,6 +9,26 @@ import { fileURLToPath } from 'node:url';
 const VITRINE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const lire = (fichier) => fs.readFileSync(path.join(VITRINE, fichier), 'utf8');
 
+test('l\'accueil place la phrase, les captures et les illustrations, sans personnage', () => {
+  const emploi = lire('src/components/accueil/EmploiDuTemps.astro');
+  const appel = lire('src/components/accueil/Appel.astro');
+  const ouverture = lire('src/components/accueil/Ouverture.astro');
+  const pourquoi = lire('src/components/accueil/Pourquoi.astro');
+  const contact = lire('src/components/accueil/Contact.astro');
+  assert.match(emploi, /PhraseDefilement/);
+  assert.match(emploi, /seance-non-placee/);
+  assert.match(emploi, /pleine=\{false\}/);
+  assert.match(appel, /appel-seance/);
+  assert.match(appel, /pleine=\{false\}/);
+  assert.match(ouverture, /semaine-groupe/);
+  assert.equal(ouverture.includes('pleine={false}'), false);
+  assert.match(ouverture, /chargement="eager"/);
+  assert.match(pourquoi, /composer-la-semaine\.svg/);
+  assert.match(contact, /faire-le-point\.svg/);
+  for (const source of [emploi, appel, ouverture, pourquoi, contact]) assert.equal(source.includes('Personnage'), false);
+  assert.equal(lire('src/components/accueil/Pourquoi.astro').includes('se-croiser'), false);
+});
+
 test('l\'accueil assemble les sept sections dans l\'ordre du plan (§ 4.3)', () => {
   const page = lire('src/pages/[lang]/index.astro');
   const ordre = ['<Ouverture', '<Applications', '<Video', '<EmploiDuTemps', '<Appel', '<Donnees', '<Pourquoi', '<ParType', '<Contact'];

@@ -1,0 +1,47 @@
+---
+// Cadre de portable dessiné pour Planner. Les deux WebP ont le même cadrage.
+// Passer chargement="eager" pour la capture d'ouverture et adapter tailles à la colonne.
+interface Capture {
+  src: string;
+  largeur: number;
+}
+
+interface Props {
+  petite: Capture;
+  grande: Capture & { hauteur: number };
+  alt: string;
+  tailles?: string;
+  chargement?: 'eager' | 'lazy';
+}
+
+const { petite, grande, alt, tailles = '(min-width: 56rem) 52rem, 88vw', chargement = 'lazy' } = Astro.props;
+const sources = `${petite.src} ${petite.largeur}w, ${grande.src} ${grande.largeur}w`;
+---
+<figure class="cadre-ordinateur">
+  <picture class="ecran">
+    <source type="image/webp" srcset={sources} sizes={tailles} />
+    <img src={petite.src} alt={alt} width={grande.largeur} height={grande.hauteur}
+      loading={chargement} decoding="async" />
+  </picture>
+  <svg class="socle" viewBox="0 0 640 22" aria-hidden="true" focusable="false">
+    <path class="tranche" d="M0 0h640v5c0 9-19 17-42 17H42C19 22 0 14 0 5Z" />
+    <path class="encoche" d="M280 0h80l-5 7h-70Z" />
+  </svg>
+</figure>
+
+<style>
+  .cadre-ordinateur { inline-size: min(100%, 56rem); margin-inline: auto; }
+  .ecran {
+    display: block;
+    overflow: hidden;
+    inline-size: 92%;
+    margin-inline: auto;
+    border: clamp(0.25rem, 1vw, 0.65rem) solid var(--ecran);
+    border-radius: var(--rayon-petit) var(--rayon-petit) 0 0;
+    background: var(--gris-fond);
+  }
+  img { inline-size: 100%; block-size: auto; }
+  .socle { inline-size: 100%; block-size: auto; }
+  .tranche { fill: var(--bleu-nuit); }
+  .encoche { fill: var(--gris-trait); }
+</style>
