@@ -1,46 +1,134 @@
-# Mission · ADM-01 · habilitations à portée
+# Mission · ADM-01 · rôles métier et habilitations à portée
 
 | | |
 |---|---|
-| État | **ouverte le 5 déc. 2026** : session Claude neuve, ouverte par le chef (sa réponse de 17 h 55) |
+| État | ouverte le 5 déc. 2026, **élargie le 6 déc.** aux huit rôles du chef ; pas encore commencée ; session Claude neuve, ouverte par le chef |
 | Agent | session Claude neuve (VS Code) |
-| Modèle recommandé | le plus capable disponible (Claude Fable 5.2, sinon Opus 5.5) : droits d'accès, donc sécurité ; plan validé par le chef |
-| Module et chantier | [ADM](../modules/ADM-administration.md) · chantier ouvert le 21 nov. ; ADM-02 est close (29 nov. : #281, #294, #303) |
-| Fonction | ADM-01 : un droit vaut pour une filière, un niveau, un cycle ou toute l'école (ME-12) · taille M |
-| Dépend de | VSC-01, la conception du modèle de données du scolaire (#215, plan validé par le chef le 18 nov., référence décidée le 25 nov.) |
+| Modèle recommandé | le plus capable disponible (Claude Fable 5.2, sinon Opus 5.5) : droits d'accès, migration de `Users`, sécurité |
+| Module et chantier | [ADM](../modules/ADM-administration.md) · chantier ouvert le 21 nov. |
+| Fonction | ADM-01 : les huit rôles métier, un rôle par compte, une application par rôle ; et la portée d'un droit (filière, niveau, cycle, école) · taille **L**, à découper en lots dans le plan |
+| Dépend de | VSC-01 (niveaux et cycles : conception #215, plan validé le 18 nov.) pour la portée ; ADM-05 et VSC-02 pour le compte parent |
 | Branche | `feat/adm-01-habilitations`, depuis `origin/main` |
 | Dossier de travail | `..\travaux-planner\adm-01-habilitations` |
-| Plan de conception | à écrire : `docs/conception/administration/adm-01-habilitations.md` · validé par **le chef** (sécurité) |
+| Plan de conception | à écrire : `docs/conception/administration/adm-01-roles-habilitations.md` · validé par **le chef** (sécurité, migration, schéma partagé) |
+
+## Décisions du chef (6 déc.)
+
+Elles sont dans `docs/plan/decisions.md`. Planner a **huit rôles**, et **chaque application appartient à un rôle** :
+
+| N° | Rôle | Responsabilités |
+|---|---|---|
+| 1 | Administrateur système | configuration, utilisateurs, sécurité |
+| 2 | Direction | supervision globale, statistiques, validation |
+| 3 | Secrétariat et scolarité | inscriptions, dossiers étudiants, certificats |
+| 4 | Responsable pédagogique | programmes, classes, matières, planification |
+| 5 | Enseignant | cours, notes, absences, évaluations |
+| 6 | Responsable des salles | disponibilités, réservations, équipements |
+| 7 | Comptabilité | frais de scolarité, paiements, facturation |
+| 8 | Étudiant et parent | consultation des informations et des documents par le portail |
+
+Les réponses du chef :
+
+- **un seul rôle par compte**, sans cumul : une personne qui fait deux métiers a deux comptes ;
+- les comptes `admin` existants deviennent **administrateur système seul** ;
+- étudiant et parent : **deux sortes de comptes, un même portail** ;
+- la conception s'écrit maintenant et le chef la vise avant tout code.
+
+**En référence**, le chef a joint les sept rôles standards de Moodle :
+
+1. administrateur ;
+2. manager ;
+3. créateur de cours ;
+4. enseignant ;
+5. enseignant non éditeur (suivi et notation sans modifier le cours) ;
+6. étudiant ;
+7. invité (consultation limitée).
+
+## Ce qui existe (constat du coordinateur, 6 déc., sur `main` à #344)
+
+- `Users.role` est une énumération à trois valeurs : `admin`, `enseignant`, `etudiant` (`backend/models/Users.js`). Six des huit métiers sont donc fondus dans `admin`, qui voit tout, avec la double authentification obligatoire.
+- Un « responsable » est un enseignant inscrit dans `ResponsableFiliere`, avec des droits sur ses filières.
+- La grille des applications (`frontend/src/components/applications/catalogue.js`) range les rubriques du menu **par thème**, sans rôle :
+  - « Personnes » mêle les comptes et le journal de sécurité avec les fiches des étudiants et des enseignants ;
+  - « Établissement » mêle l'identité et la configuration avec les salles, les campus, le calendrier et les créneaux.
+- Le § 5 de `docs/plan/parcours-et-applications.md` (validé le 4 déc.) n'a qu'une colonne « Scolarité, administration ». Elle est à scinder.
+- Plusieurs systèmes lisent le rôle :
+  - l'application mobile refuse tout rôle autre qu'étudiant ;
+  - Planner donne l'identité à ClassQuiz (OIDC) et à StudyLib (JWKS) ;
+  - les parcours de test se connectent en `admin`.
 
 ## Critère de « terminé »
 
-Un responsable de niveau ne voit ni ne modifie rien hors de son niveau ; un test par route touchée (module ADM). Aujourd'hui, un responsable est un enseignant inscrit dans `ResponsableFiliere`, avec des droits sur ses filières ; le scolaire demande la même chose par niveau ou par cycle.
+1. Chaque compte a exactement un des huit rôles.
+2. Chaque route du serveur dit quel rôle elle admet. Un compte d'un autre rôle reçoit **403 ou 404**, comme le plan le fixe. Le serveur ne croit pas le client. Il faut un test par route touchée.
+3. La grille montre à chaque rôle **ses** applications, et chaque application a un seul rôle propriétaire.
+4. La portée : un responsable pédagogique de niveau ne voit ni ne modifie rien hors de son niveau.
+5. Les comptes `admin` d'une base existante deviennent administrateur système, sans perte de connexion.
+
+## Ce que le plan doit contenir
+
+- **La table « application ou rubrique → rôle »**, pour chaque rubrique du menu d'aujourd'hui et chaque module du § 5. Les cas ambigus vont au chef avec une proposition : enseignants, annonces, configuration du moteur, calendrier, publication de l'emploi du temps, statistiques.
+- **La table « route → rôles admis »**, tirée du relevé des intergiciels d'accès.
+- **Ce que voit la direction** : la supervision veut-elle dire une lecture de tout ? Quelles validations lui reviennent ? Questions au chef.
+- **Le modèle de données et la migration** :
+  - l'énumération étendue, ou une table des rôles ;
+  - la reprise `admin` → administrateur système ;
+  - le parent ;
+  - le sort de `ResponsableFiliere` à côté du responsable pédagogique.
+
+  Le numéro de migration se réserve auprès du coordinateur après le visa.
+
+- **La double authentification** : pour quels rôles ?
+- **Qui crée les comptes de chaque rôle**, et comment l'administrateur système change le rôle d'un compte. Le passage d'un compte d'un autre rôle au rôle enseignant est déjà une question posée au chef.
+- **Les effets sur les autres systèmes** :
+  - le mobile ;
+  - les jetons donnés à ClassQuiz et StudyLib ;
+  - les parcours ;
+  - le seed ;
+  - la commande `premier-admin` ;
+  - les plans en cours qui disent « l'administration » ou « le responsable de filière » (COU-04, COU-05, EDT-02).
+- **Moodle** : pour chacun de ses sept rôles, l'équivalent dans Planner ou son absence. « Enseignant non éditeur » et « invité » vont au chef avec une proposition, sans les supposer.
+- **Le découpage en lots**, dans l'ordre de livraison. La reprise des comptes ne doit jamais laisser une école sans administrateur système.
 
 ## Périmètre d'écriture
 
-Le plan, puis (après le visa) : les intergiciels et services d'habilitation du serveur, les routes qu'ils protègent, leurs tests, le fichier du module ADM, la fiche de session. Une migration se réserve auprès du coordinateur avant d'être écrite. Pas `docs/plan/suivi.md` ni `decisions.md`.
+D'abord, **le plan seul**, et la fiche de session. Ensuite, après le visa du chef, ce que le plan liste :
+
+- les intergiciels et services d'habilitation ;
+- les routes protégées ;
+- le catalogue des applications ;
+- les tests ;
+- la migration réservée ;
+- le fichier du module ADM.
+
+Jamais `docs/plan/suivi.md` ni `decisions.md`.
 
 ## Prompt à donner à l'agent
 
 ```text
-Tu travailles sur Planner. Ta mission : ADM-01 (habilitations à portée : un droit vaut pour une filière,
-un niveau, un cycle ou toute l'école), chantier ADM. Lis d'abord AGENTS.md, docs/plan/README.md,
-docs/plan/suivi.md, ta fiche docs/plan/missions/adm-01.md, le module docs/plan/modules/ADM-administration.md,
-puis la conception de VSC-01 (PR #215, branche origin/etude/vsc-01-modele-scolaire : niveaux, cycles,
-classes) et ce qui existe pour les responsables (ResponsableFiliere, les intergiciels d'accès du serveur).
-Branche : feat/adm-01-habilitations, depuis origin/main, dossier ..\travaux-planner\adm-01-habilitations.
-Aucun code : relève ce qui existe (chaque route qui vérifie un droit de responsable), pose tes questions au
-chef par l'outil de questions, écris le plan dans docs/conception/administration/adm-01-habilitations.md
-(modèle docs/plan/modeles/conception.md, section « Ce que disent les études » comprise), avec le critère
-de « terminé » de la fiche et un test par route touchée, et fais-le valider par le chef (sécurité).
-Commite le plan seul avant le code. Règles : 404 hors de sa portée (le serveur ne croit pas le client) ;
-aucune migration sans numéro réservé par le coordinateur ; fichiers sous 300 lignes (200 pour un contrôleur) ;
-fiche de session à jour ; suivi.md jamais ; jamais de git push. Quand une étape est finie, dis-le : le
-coordinateur relit ta branche avant la PR.
+Tu travailles sur Planner. Ta mission : ADM-01, élargie le 6 déc. : les huit rôles métier du chef
+(un rôle par compte, une application par rôle) et les habilitations à portée (filière, niveau, cycle).
+Chantier ADM. Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, docs/plan/regles-interface.md,
+puis sur origin/doc/etude-planificateurs ta fiche docs/plan/missions/adm-01.md (décisions du chef, constat,
+contenu attendu du plan) et la fin de docs/plan/decisions.md ; puis le module docs/plan/modules/ADM-administration.md,
+docs/plan/parcours-et-applications.md (§ 5), la conception de VSC-01 (origin/etude/vsc-01-modele-scolaire),
+backend/models/Users.js, ResponsableFiliere, les intergiciels d'accès du serveur et
+frontend/src/components/applications/catalogue.js.
+Branche : feat/adm-01-habilitations, dossier ..\travaux-planner\adm-01-habilitations (à origin/main).
+Aucun code. Relève chaque route qui vérifie un rôle ou un droit de responsable, et chaque rubrique du menu.
+Pose tes questions au chef par l'outil de questions, chacune avec ta proposition, sans rien supposer.
+Écris le plan dans docs/conception/administration/adm-01-roles-habilitations.md
+(modèle docs/plan/modeles/conception.md), avec les tables application → rôle et route → rôles,
+la migration (numéro à demander au coordinateur après le visa), les lots, le critère de « terminé » de la fiche
+et un test par route touchée. Fais-le viser par le chef (sécurité, migration). Commite le plan seul avant le code.
+Règles : 403 ou 404 hors de son rôle ou de sa portée, le serveur ne croit pas le client ; fichiers sous 300 lignes
+(200 pour un contrôleur) ; fiche de session à jour ; suivi.md jamais ; jamais de git push.
+Quand le plan est commité, dis-le : le coordinateur le relit avant le visa du chef.
 ```
 
 ## Suivi
 
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
-| 2026-12-05 18 h | fiche écrite par le coordinateur ; session neuve ouverte par le chef | — |
+| 2026-12-05 18 h | fiche écrite par le coordinateur ; session neuve à ouvrir par le chef | — |
+| 2026-12-06 | mission élargie aux huit rôles du chef (décisions du 6 déc.) ; aucune session n'avait commencé | — |
