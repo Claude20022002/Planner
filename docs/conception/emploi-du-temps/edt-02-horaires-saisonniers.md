@@ -151,7 +151,7 @@ EDT-02a seulement. 02b aura son plan court.
 | `backend/services/planning/assistant.js` | modifié | option `transaction` et heures effectives des créneaux candidats (question 13) | ≤ 230 |
 | `backend/services/planning/apercuHoraire.js` | créé | aperçu et confirmation dans une transaction : séances changées, sans correspondance, conflits ; proposition pour une séance, à la demande | 200 |
 | `backend/services/planning/conflitsHoraire.js` | créé | balayage des occupations d'un jour par enseignant, groupe, salle et trajet ; seuls les conflits créés | 150 |
-| `backend/services/planning/avisHoraire.js` | créé | personnes dont une séance change ; une notification chacune (`creerNotificationsMultiples`) : confirmation, dates changées, suppression, lot « à reprogrammer » | 100 |
+| `backend/services/planning/avisHoraire.js` | créé | personnes dont une séance change ; une notification chacune, en lots (§ 10) : confirmation, dates changées, suppression, lot « à reprogrammer » | 100 |
 | `backend/services/planning/traitementHoraire.js` | créé | après la confirmation : « à reprogrammer » par lot (demande motif « Horaire saisonnier », `reporterPlusTard` sans avis par séance) et « garder » par forçage (questions 8, 16 à 18) | 120 |
 | `backend/services/planning/reportPlusTard.js` | modifié | option `avis` : sans avis par séance, la ligne publiée est gardée (condition 1 de la question 8) | ≤ 105 |
 | `backend/services/planning/seances.js` | modifié | option `revalider` d'`enregistrerSeance` : vérifie une séance même si aucun champ ne change (question 18) | ≤ 215 |
@@ -161,12 +161,17 @@ EDT-02a seulement. 02b aura son plan court.
 | `backend/tests/integration/horairesSaisonniers.test.js` | créé | une règle, un test (§ 8) : tests 1 à 6 et 9 à 12 | 280 |
 | `backend/tests/integration/horairesSaisonniersTraitement.test.js` | créé | tests 7, 8, 13 et 14 (avis et traitement), sur un jeu à part | 280 |
 | `backend/tests/utils/conflitsHoraire.test.js` | créé | balayage sur des occupations écrites à la main | 150 |
-| `frontend/src/components/calendrier/ApercuHoraireDialog.jsx` | créé | aperçu : chiffres, séances par jour, conflits (règle, séances, « Proposer une place », choix), confirmer | 200 |
-| `frontend/src/hooks/useApercuHoraire.js` | créé | charge l'aperçu, applique un choix, confirme | 80 |
-| `frontend/src/components/calendrier/EvenementDialog.jsx` | modifié | un type saisonnier est créé « à confirmer », puis l'aperçu s'ouvre | ≤ 160 |
-| `frontend/src/components/calendrier/SectionEvenements.jsx` | modifié | « Voir l'aperçu et confirmer » sur une période à confirmer | ≤ 140 |
-| `frontend/src/i18n/fr.js`, `en.js` (ou un fichier `horaires.*.js`, comme `etablissement.*.js`) | modifié | textes de l'aperçu et de l'avis (EP-16) | — |
+| `frontend/src/components/calendrier/ApercuHoraireDialog.jsx` | créé | aperçu : état, chiffres, séances par jour, confirmer (question qui nomme la conséquence, RI-07) | 200 |
+| `frontend/src/components/calendrier/ConflitsHoraire.jsx` | créé (étape 4, découpage) | conflits regroupés par séance à déplacer : règles, « Proposer une place » ; après la confirmation, « Appliquer », case « À reprogrammer », « Garder » avec justification, marque « gardé » | 160 |
+| `frontend/src/components/calendrier/horaires.js`, `horaires.test.js` | créés (étape 4) | regroupements sans affichage (par séance à déplacer, par jour) et leur test | 20 |
+| `frontend/src/hooks/useApercuHoraire.js` | créé | charge l'aperçu, demande une place, applique un choix, confirme ; appels par `request`, sans grossir `api.js` (811 l.) | 110 |
+| `frontend/src/components/calendrier/EvenementDialog.jsx` | modifié | un type saisonnier : ni portée ni case « bloquant », une phrase qui le dit ; période confirmée : changer les dates la remet « à confirmer » | ≤ 160 |
+| `frontend/src/components/calendrier/useEvenements.js`, `DialogsCalendrier.jsx`, `constantes.js` | modifiés (étape 4) | l'aperçu s'ouvre après la création d'une période ; la fenêtre est montée avec les autres ; la suppression d'une période confirmée dit que les personnes sont prévenues ; `estSaisonnier` | — |
+| `frontend/src/components/common/ConfirmDialog.jsx` | modifié (étape 4) | option `cancelLabel` (défaut « Annuler », inchangé pour les autres écrans) : la question de l'aperçu passe « Annuler » traduit | +3 |
+| `frontend/src/components/calendrier/SectionEvenements.jsx` | modifié | « Voir l'aperçu des horaires » sur une période saisonnière, confirmée ou non (le mot « Confirmer » reste aux dates de fêtes : `calendrier.spec` confirme la première ligne qui le porte) | ≤ 140 |
+| `frontend/src/i18n/ressources/horaires.fr.js`, `horaires.en.js`, `i18n/index.js` | créés, modifié | textes de l'écran, sous `gestion.horaires` (EP-16) ; l'avis est écrit par le serveur (question 19) | — |
 | `frontend/tests/parcours/horaires-saisonniers.spec.cjs` | créé | le parcours du critère | 150 |
+| `frontend/tests/parcours/donneesHoraires.mjs`, `donnees.mjs` | créé, modifié (étape 4) | données du parcours : une filière du régime « continue », que n'utilise aucun autre parcours, sa grille de ramadan, un enseignant et ses séances de juillet 2027 | 60 |
 | `docs/plan/modules/EDT-emploi-du-temps.md` | modifié | ce qui existe, état d'EDT-02a | — |
 
 Rien dans `solver/`, ni dans `affectationRules.js` ou `emploiDuTempsController.js`.
@@ -258,7 +263,7 @@ Unitaires (`conflitsHoraire.test.js`) : chevauchement par enseignant, groupe et 
 | Une école attend que le Ramadan estimé s'applique tout seul | horaires normaux jusqu'à la confirmation | la carte du calendrier dit « à confirmer » ; l'avertissement des 14 jours le rappelle ; c'est le comportement voulu (réponse 4) |
 | Une génération lancée après la confirmation ne connaît pas les variantes (solveur sur la grille normale) | conflits créés par la variante non vus par la génération | l'aperçu d'une période confirmée se rouvre à tout moment et les montre ; à signaler à MOT pour plus tard, sans toucher `solver/` |
 | Aperçu lent sur une grande école | attente à l'écran | propositions à la demande (réponse 12) : ~7 s mesurées à 5 000 séances ; mesure dans la PR |
-| Beaucoup d'étudiants à prévenir | beaucoup de notifications d'un coup | `creerNotificationsMultiples` en un lot par confirmation, un avis par personne |
+| Beaucoup d'étudiants à prévenir | beaucoup de notifications d'un coup | un avis par personne, écrit en lots de 1 000 (`Notification.bulkCreate`) : mesuré le 6 déc., 3 000 étudiants, 28 s un par un (`creerNotificationsMultiples`), 2 s en lots |
 
 Retour arrière : retirer la porte de `ramadan.js` rend le comportement d'avant (périodes à confirmer appliquées). Les nouveaux fichiers se retirent sans toucher aux données. Pas de migration en 02a.
 

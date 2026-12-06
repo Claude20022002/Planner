@@ -7,6 +7,7 @@ import sallesFr from './ressources/salles.fr.js';
 import campusFr from './ressources/campus.fr.js';
 import creneauxFr from './ressources/creneaux.fr.js';
 import calendrierFr from './ressources/calendrier.fr.js';
+import horairesFr from './ressources/horaires.fr.js';
 import gestionEn from './referentiel.en.js';
 import filieresEn from './referentiel/filieres.en.js';
 import groupesEn from './referentiel/groupes.en.js';
@@ -16,6 +17,7 @@ import sallesEn from './ressources/salles.en.js';
 import campusEn from './ressources/campus.en.js';
 import creneauxEn from './ressources/creneaux.en.js';
 import calendrierEn from './ressources/calendrier.en.js';
+import horairesEn from './ressources/horaires.en.js';
 import personnesFr from './personnes.fr.js';
 import personnesEn from './personnes.en.js';
 /**
@@ -75,6 +77,7 @@ i18n.use(initReactI18next).init({
                 campus: campusFr,
                 creneaux: creneauxFr,
                 calendrier: calendrierFr,
+                horaires: horairesFr,
             },
             personnes: personnesFr,
             applications: applicationsFr,
@@ -100,6 +103,7 @@ i18n.use(initReactI18next).init({
                 campus: campusEn,
                 creneaux: creneauxEn,
                 calendrier: calendrierEn,
+                horaires: horairesEn,
             },
             personnes: personnesEn,
             applications: applicationsEn,

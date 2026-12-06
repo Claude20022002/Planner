@@ -1,5 +1,5 @@
-import { Appartenir } from "../../models/index.js";
-import { creerNotification, creerNotificationsMultiples } from "../../utils/notificationHelper.js";
+import { Appartenir, Notification } from "../../models/index.js";
+import { creerNotification } from "../../utils/notificationHelper.js";
 import { dateLisible } from "./reports.js";
 import { avecDescendants } from "./groupes.js";
 
@@ -8,13 +8,24 @@ import { avecDescendants } from "./groupes.js";
  * (confirmation, dates changées, suppression, lot « à reprogrammer »), jamais un par séance (EP-7).
  * Les personnes : l'enseignant de chaque séance concernée et les étudiants de son groupe, sous-groupes
  * compris, comme notifierChangementSeance. Textes en français, comme toutes les notifications
- * (question 19 du chef). Un avis qui échoue ne défait jamais ce qui est enregistré.
+ * (question 19 du chef). Un avis qui échoue ne défait jamais ce qui est enregistré. Le même avis à tous
+ * s'écrit en lots (mesure du 6 déc. : 3 000 étudiants, 28 s un par un, ce qui bloquait la confirmation).
  */
 
 const LIEN_ENSEIGNANT = "/mes-affectations";
 const LIEN_ETUDIANT = "/emploi-du-temps/etudiant";
 // Libellé de l'horaire de chaque type de période ; « hiver » et « été » viendront avec EDT-02b
 const HORAIRES = { ramadan: "l'horaire de ramadan" };
+
+// Avis écrits par requête : un lot reste sous la taille d'une requête MySQL
+const TAILLE_LOT = 1000;
+
+/** Le même avis à chaque personne de `ids`, en lots. */
+const envoyerALaFois = async (ids, contenu) => {
+    for (let i = 0; i < ids.length; i += TAILLE_LOT) {
+        await Notification.bulkCreate(ids.slice(i, i + TAILLE_LOT).map((id_user) => ({ id_user, ...contenu, type_notification: "warning", lue: false })));
+    }
+};
 
 const horaire = (evenement) => HORAIRES[evenement.type_evenement] ?? "l'horaire saisonnier";
 const periode = (evenement) => `du ${dateLisible(evenement.date_debut)} au ${dateLisible(evenement.date_fin)}`;
@@ -43,8 +54,8 @@ const avisCommun = async (seances, { titre, message }) => {
     if (!seances.length) return 0;
     try {
         const { enseignants, etudiants } = await personnesTouchees(seances);
-        await creerNotificationsMultiples({ id_users: enseignants, titre, message, type_notification: "warning", lien: LIEN_ENSEIGNANT });
-        await creerNotificationsMultiples({ id_users: etudiants, titre, message, type_notification: "warning", lien: LIEN_ETUDIANT });
+        await envoyerALaFois(enseignants, { titre, message, lien: LIEN_ENSEIGNANT });
+        await envoyerALaFois(etudiants, { titre, message, lien: LIEN_ETUDIANT });
         return enseignants.length + etudiants.length;
     } catch (error) {
         console.error("Avis des horaires saisonniers impossible :", error.message);
@@ -56,7 +67,7 @@ const avisCommun = async (seances, { titre, message }) => {
 export const avisConfirmation = (evenement, changees) =>
     avisCommun(changees, {
         titre: "Horaires de la période",
-        message: `${periode(evenement)}, ${horaire(evenement)} s'applique : les heures de vos séances changent. Consultez votre emploi du temps.`,
+        message: `D${periode(evenement).slice(1)}, ${horaire(evenement)} s'applique : les heures de vos séances changent. Consultez votre emploi du temps.`,
     });
 
 /** Dates changées (la période repasse « à confirmer ») ou suppression : retour aux heures normales. */

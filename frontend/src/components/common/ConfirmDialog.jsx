@@ -11,6 +11,7 @@ import { WarningAmber } from '@mui/icons-material';
  *   onCancel     fn
  *   confirmLabel string  (défaut : "Supprimer")
  *   confirmColor string  (défaut : "error")
+ *   cancelLabel  string  (défaut : "Annuler" ; à passer traduit)
  */
 export default function ConfirmDialog({
     open,
@@ -20,6 +21,7 @@ export default function ConfirmDialog({
     onCancel,
     confirmLabel = 'Supprimer',
     confirmColor = 'error',
+    cancelLabel = 'Annuler',
 }) {
     return (
         <Dialog open={open} onClose={onCancel} maxWidth="xs" fullWidth>
@@ -34,7 +36,7 @@ export default function ConfirmDialog({
             </DialogContent>
             <DialogActions sx={{ px: 3, pb: 2 }}>
                 <Button onClick={onCancel} variant="outlined">
-                    Annuler
+                    {cancelLabel}
                 </Button>
                 <Button onClick={onConfirm} color={confirmColor} variant="contained" autoFocus>
                     {confirmLabel}
