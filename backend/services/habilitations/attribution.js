@@ -1,0 +1,78 @@
+import { Op } from "sequelize";
+import { Filiere, PorteeRole, ResponsableFiliere, RoleCompte, Users } from "../../models/index.js";
+import { enTransaction } from "../../models/acces.js";
+import { ErreurMetier } from "../planning/enseignements.js";
+import { journaliser } from "../journalSecurite.js";
+import { avecRoles, codesRoles, valeurCompatibilite, verifierRoles } from "./roles.js";
+import { normaliserPortee } from "./portee.js";
+
+/**
+ * Donner et retirer des rôles (ADM-01, § 4.1 et § 4.6 du plan). Seul un administrateur système
+ * attribue, jamais sur son propre compte ; l'école garde au moins un administrateur système actif.
+ * La liste complète des rôles et des portées d'un compte est remplacée d'un bloc, en transaction :
+ * chaque ligne écrite porte attribue_par (la descente de la migration 0106 le lit), la valeur de
+ * compatibilité Users.role et ResponsablesFilieres sont tenues à jour (lot f : retirées).
+ * L'API et l'écran viennent avec le lot b ; ce service est leur seul chemin d'écriture.
+ */
+
+/** Refuse de laisser l'école sans administrateur système actif (409 dernier_admin_systeme). */
+export const verifierDernierAdminSysteme = async (idUser, { transaction } = {}) => {
+    const autres = await RoleCompte.count({
+        where: { role: "admin_systeme", id_user: { [Op.ne]: idUser } },
+        include: [{ model: Users, as: "user", where: { actif: true }, attributes: [] }],
+        transaction,
+    });
+    if (autres === 0) throw new ErreurMetier("L'école doit garder au moins un administrateur système actif", 409, "dernier_admin_systeme");
+};
+
+const cle = (p) => [p.role, p.type, p.id_filiere ?? "", p.niveau ?? "", p.cycle ?? ""].join("|");
+
+/** Remplace d'un bloc les rôles et les portées d'un compte ; renvoie ses nouveaux rôles. */
+export const remplacerRoles = async (acteur, idCible, { roles = [], portees = [] } = {}, { contexte = null } = {}) => {
+    await avecRoles(acteur);
+    if (!codesRoles(acteur).includes("admin_systeme")) throw new ErreurMetier("Réservé à l'administrateur système", 403, "droit_requis");
+    if (Number(idCible) === acteur.id_user) throw new ErreurMetier("Vous ne pouvez pas changer vos propres rôles", 403, "soi_meme");
+    const nouvellesPortees = [...new Map(portees.map(normaliserPortee).map((p) => [cle(p), p])).values()];
+    const nouveauxRoles = verifierRoles(roles, nouvellesPortees);
+
+    return enTransaction(async (transaction) => {
+        const cible = await Users.findByPk(Number(idCible) || 0, { transaction, lock: transaction.LOCK.UPDATE });
+        if (!cible) throw new ErreurMetier("Utilisateur non trouvé", 404);
+        const idsFilieres = [...new Set(nouvellesPortees.map((p) => p.id_filiere).filter(Boolean))];
+        if (idsFilieres.length && (await Filiere.count({ where: { id_filiere: idsFilieres }, transaction })) !== idsFilieres.length) {
+            throw new ErreurMetier("Portée : filière introuvable", 400, "portee_invalide");
+        }
+        await avecRoles(cible, { transaction });
+        const anciensRoles = codesRoles(cible);
+        const anciennesPortees = cible.porteesRoles.map((p) => cle(p));
+        if (anciensRoles.includes("admin_systeme") && !nouveauxRoles.includes("admin_systeme") && cible.actif) {
+            await verifierDernierAdminSysteme(cible.id_user, { transaction });
+        }
+
+        const geree = { transaction, habilitationsGerees: true };
+        await PorteeRole.destroy({ where: { id_user: cible.id_user }, ...geree });
+        await RoleCompte.destroy({ where: { id_user: cible.id_user }, ...geree });
+        const maintenant = new Date();
+        await RoleCompte.bulkCreate(nouveauxRoles.map((role) => ({ id_user: cible.id_user, role, attribue_par: acteur.id_user, attribue_le: maintenant })), geree);
+        if (nouvellesPortees.length) await PorteeRole.bulkCreate(nouvellesPortees.map((p) => ({ id_user: cible.id_user, ...p })), geree);
+
+        // Compatibilité : Users.role et les responsables de filière (portées « filière » du rôle 4)
+        await cible.update({ role: valeurCompatibilite(nouveauxRoles) }, geree);
+        const filieres = nouvellesPortees.filter((p) => p.type === "filiere").map((p) => p.id_filiere);
+        await ResponsableFiliere.destroy({ where: { id_user: cible.id_user, ...(filieres.length ? { id_filiere: { [Op.notIn]: filieres } } : {}) }, ...geree });
+        for (const id_filiere of filieres) await ResponsableFiliere.findOrCreate({ where: { id_user: cible.id_user, id_filiere }, ...geree });
+
+        // Journal : un événement par rôle donné ou retiré, un pour un changement de portée
+        for (const role of nouveauxRoles.filter((r) => !anciensRoles.includes(r))) {
+            await journaliser(contexte, { evenement: "role_attribue", user: cible, acteur, details: { role } }, { transaction });
+        }
+        for (const role of anciensRoles.filter((r) => !nouveauxRoles.includes(r))) {
+            await journaliser(contexte, { evenement: "role_retire", user: cible, acteur, details: { role } }, { transaction });
+        }
+        const nouvellesCles = nouvellesPortees.map(cle);
+        if (nouvellesCles.length !== anciennesPortees.length || nouvellesCles.some((c) => !anciennesPortees.includes(c))) {
+            await journaliser(contexte, { evenement: "portee_modifiee", user: cible, acteur, details: { portees: nouvellesPortees } }, { transaction });
+        }
+        return { roles: nouveauxRoles, portees: nouvellesPortees, role: valeurCompatibilite(nouveauxRoles) };
+    });
+};

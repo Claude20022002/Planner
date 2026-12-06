@@ -1,0 +1,147 @@
+// ADM-01, lot a (plan, § 4.6 à § 4.8 et § 8.4) : /auth/me, miroir de l'ancien chemin, attribution,
+// dernier administrateur système, double authentification.
+import { Filiere, JournalSecurite, PorteeRole, RoleCompte, Users } from "../../../models/index.js";
+import { remplacerRoles, verifierDernierAdminSysteme } from "../../../services/habilitations/attribution.js";
+import { verifierCible } from "../../../services/desactivation/regles.js";
+import { avecRoles } from "../../../services/habilitations/roles.js";
+import { etatMfa, mfaObligatoire } from "../../../services/mfa.js";
+import { closeDatabase, createUser, loginAs, resetDatabase } from "../helpers/testApp.js";
+
+const roles = async (idUser) => (await RoleCompte.findAll({ where: { id_user: idUser }, order: [["role", "ASC"]] })).map((r) => r.role);
+const recharge = async (user) => avecRoles(await Users.findByPk(user.id_user));
+
+let admin;
+let filiere;
+
+beforeEach(async () => {
+    await resetDatabase();
+    admin = await createUser("admin");
+    filiere = await Filiere.create({ code_filiere: "SOC", nom_filiere: "Socle" });
+});
+
+afterAll(async () => {
+    await closeDatabase();
+});
+
+describe("/api/auth/me", () => {
+    test("un admin repris : six rôles, portée école, droits ; role reste « admin »", async () => {
+        const res = await (await loginAs(admin)).get("/api/auth/me");
+        expect(res.status).toBe(200);
+        expect(res.body.user.role).toBe("admin");
+        expect(res.body.user.roles.sort()).toEqual(["admin_systeme", "comptabilite", "direction", "resp_pedagogique", "resp_salles", "scolarite"]);
+        expect(res.body.user.portees).toEqual([{ type: "ecole", id_filiere: null, niveau: null, cycle: null }]);
+        expect(res.body.user.droits).toEqual(expect.arrayContaining(["comptes.roles", "planning.generer", "planning.valider"]));
+        expect(res.body.user).not.toHaveProperty("rolesComptes");
+    });
+
+    test("un étudiant : son seul rôle, aucun droit d'écriture du personnel", async () => {
+        const etudiant = await createUser("etudiant");
+        const res = await (await loginAs(etudiant)).get("/api/auth/me");
+        expect(res.body.user.roles).toEqual(["etudiant"]);
+        expect(res.body.user.droits).not.toContain("etudiants.lire");
+    });
+});
+
+describe("miroir de l'ancien chemin d'écriture", () => {
+    test("nommer puis retirer un responsable de filière donne puis retire le rôle 4 à portée filière", async () => {
+        const enseignant = await createUser("enseignant");
+        const client = await loginAs(admin);
+        expect((await client.send("post", `/api/filieres/${filiere.id_filiere}/responsables`, { id_user: enseignant.id_user })).status).toBe(201);
+        expect(await roles(enseignant.id_user)).toEqual(["enseignant", "resp_pedagogique"]);
+        expect((await PorteeRole.findAll({ where: { id_user: enseignant.id_user } })).map((p) => [p.type, p.id_filiere])).toEqual([["filiere", filiere.id_filiere]]);
+        expect((await client.get("/api/auth/me")).status).toBe(200);
+
+        expect((await client.send("delete", `/api/filieres/${filiere.id_filiere}/responsables/${enseignant.id_user}`)).status).toBe(200);
+        expect(await roles(enseignant.id_user)).toEqual(["enseignant"]);
+        expect(await PorteeRole.count({ where: { id_user: enseignant.id_user } })).toBe(0);
+    });
+
+    test("un changement de Users.role par l'ancien chemin recalcule les rôles", async () => {
+        const compte = await createUser("enseignant");
+        await compte.update({ role: "admin" });
+        expect((await roles(compte.id_user)).length).toBe(6);
+        await Users.update({ role: "enseignant" }, { where: { id_user: compte.id_user } });
+        expect(await roles(compte.id_user)).toEqual(["enseignant"]);
+    });
+});
+
+describe("attribution", () => {
+    test("donner des rôles : compatibilité, miroir des responsables, journal", async () => {
+        const compte = await createUser("enseignant");
+        const resultat = await remplacerRoles(admin, compte.id_user, {
+            roles: ["enseignant", "resp_pedagogique"],
+            portees: [{ role: "resp_pedagogique", type: "filiere", id_filiere: filiere.id_filiere }, { role: "resp_pedagogique", type: "filiere_niveau", id_filiere: filiere.id_filiere, niveau: "L3" }],
+        });
+        expect(resultat.role).toBe("enseignant");
+        expect(await roles(compte.id_user)).toEqual(["enseignant", "resp_pedagogique"]);
+        expect(await RoleCompte.count({ where: { id_user: compte.id_user, attribue_par: admin.id_user } })).toBe(2);
+        const evenements = (await JournalSecurite.findAll({ where: { id_user: compte.id_user } })).map((e) => e.evenement).sort();
+        expect(evenements).toEqual(["portee_modifiee", "role_attribue"]);
+
+        // Retrait du rôle 4 : sa portée et la ligne de responsable partent avec lui
+        await remplacerRoles(admin, compte.id_user, { roles: ["resp_salles"] });
+        expect((await Users.findByPk(compte.id_user)).role).toBe("personnel");
+        expect(await PorteeRole.count({ where: { id_user: compte.id_user } })).toBe(0);
+    });
+
+    test("refus : soi-même, sans être administrateur système, étudiant cumulé, parent, filière inconnue", async () => {
+        const autre = await createUser("enseignant");
+        const etudiant = await createUser("etudiant");
+        await expect(remplacerRoles(admin, admin.id_user, { roles: ["direction"] })).rejects.toMatchObject({ status: 403, code: "soi_meme" });
+        await expect(remplacerRoles(autre, etudiant.id_user, { roles: ["etudiant"] })).rejects.toMatchObject({ status: 403, code: "droit_requis" });
+        await expect(remplacerRoles(admin, etudiant.id_user, { roles: ["etudiant", "enseignant"] })).rejects.toMatchObject({ status: 409, code: "etudiant_seul" });
+        await expect(remplacerRoles(admin, autre.id_user, { roles: ["parent"] })).rejects.toMatchObject({ status: 409, code: "role_non_attribuable" });
+        await expect(remplacerRoles(admin, autre.id_user, { roles: ["resp_pedagogique"], portees: [{ type: "filiere", id_filiere: 99999 }] })).rejects.toMatchObject({ code: "portee_invalide" });
+        expect(await roles(autre.id_user)).toEqual(["enseignant"]);
+    });
+
+    test("le dernier administrateur système actif est gardé (409 dernier_admin_systeme)", async () => {
+        // Un administrateur système actif qui agit sur un autre compte compte lui-même : la règle
+        // protège la désactivation programmée (sans acteur) et les lots de comptes
+        await expect(verifierDernierAdminSysteme(admin.id_user)).rejects.toMatchObject({ status: 409, code: "dernier_admin_systeme" });
+        await expect(verifierCible(null, admin)).rejects.toMatchObject({ status: 409 });
+        const second = await createUser("admin");
+        await expect(verifierDernierAdminSysteme(admin.id_user)).resolves.toBeUndefined();
+        // Retirer le rôle à l'autre : permis tant qu'il en reste un actif
+        await remplacerRoles(admin, second.id_user, { roles: ["direction"] });
+        await expect(verifierDernierAdminSysteme(admin.id_user)).rejects.toMatchObject({ code: "dernier_admin_systeme" });
+        // Un administrateur système inactif ne compte pas
+        await remplacerRoles(admin, second.id_user, { roles: ["admin_systeme"] });
+        await Users.update({ actif: false }, { where: { id_user: second.id_user } });
+        await expect(verifierDernierAdminSysteme(admin.id_user)).rejects.toMatchObject({ code: "dernier_admin_systeme" });
+    });
+});
+
+describe("double authentification (§ 4.8)", () => {
+    const avant = process.env.MFA_ADMINS_OBLIGATOIRE;
+    beforeEach(() => {
+        process.env.MFA_ADMINS_OBLIGATOIRE = "true";
+    });
+    afterEach(() => {
+        process.env.MFA_ADMINS_OBLIGATOIRE = avant;
+    });
+
+    test("obligatoire pour un rôle du personnel, y compris l'ancien responsable ; possible pour l'enseignant ; fermée à l'étudiant", async () => {
+        const responsable = await createUser("enseignant");
+        const enseignant = await createUser("enseignant");
+        const comptable = await createUser("enseignant");
+        const etudiant = await createUser("etudiant");
+        await remplacerRoles(admin, responsable.id_user, { roles: ["enseignant", "resp_pedagogique"], portees: [{ type: "filiere", id_filiere: filiere.id_filiere }] });
+        await remplacerRoles(admin, comptable.id_user, { roles: ["comptabilite"] });
+
+        expect(mfaObligatoire(await recharge(admin))).toBe(true);
+        expect(mfaObligatoire(await recharge(responsable))).toBe(true);
+        expect(mfaObligatoire(await recharge(comptable))).toBe(true);
+        expect(mfaObligatoire(await recharge(enseignant))).toBe(false);
+        expect((await etatMfa(await recharge(enseignant))).possible).toBe(true);
+        expect((await etatMfa(await recharge(etudiant))).possible).toBe(false);
+    });
+
+    test("le compte « personnel » qui se connecte doit configurer la double authentification", async () => {
+        const comptable = await createUser("enseignant");
+        await remplacerRoles(admin, comptable.id_user, { roles: ["comptabilite"] });
+        const res = await (await loginAs(comptable)).get("/api/auth/me");
+        expect(res.body.user.mfa_a_configurer).toBe(true);
+        expect(res.body.user.role).toBe("personnel");
+    });
+});

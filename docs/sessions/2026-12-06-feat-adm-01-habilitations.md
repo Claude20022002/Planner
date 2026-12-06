@@ -5,7 +5,7 @@
 | Fait par | Claude Code (Opus 5.5), session ouverte par le chef |
 | Chantier | ADM |
 | Dossier de travail | `..\travaux-planner\adm-01-habilitations` |
-| Dernier commit | `9bcb7727` (le plan), puis cette fiche |
+| Dernier commit | `832c8e72` (visa), puis le lot a et cette fiche |
 
 ## Objectif de la session
 
@@ -70,34 +70,72 @@ Lots c1, c2 et c3 en parallèle après a ; d après b ; rendez-vous d'intégrati
 
 Verdict « au chef ». Corrections reportées dans le plan (commit suivant) : V1 précisé (sort de l'ancien responsable sans double authentification, notifications créées par la migration, avis du chef à l'école pilote) ; V2 remplacé par la proposition du coordinateur (`admin` seulement pour `admin_systeme` ou les six rôles repris, sinon `enseignant` ou `personnel` ; descente refusée après une attribution hors migration) ; V8 ajouté (`premier-admin`) ; dépendances des lots c2 et c3 avec #380, #390, #391, #392, #394 et EDT-03 ; numéros EDT-10 et UIX-14. Lien avec `decisions.md` écrit au § 3 : le coordinateur écrit la ligne qui remplace « un seul rôle par compte » et « admin → administrateur système seul ».
 
+## Lot a, socle serveur (6 déc., après le visa)
+
+Migration **0106** réservée par le coordinateur, lot a remis à cette session. Fait, sur cette branche, partie de `origin/main` (`0d06663a`) :
+
+- `migrations/0106-roles-habilitations.js` : tables `RolesComptes`, `PorteesRoles` (clé étrangère composée vers `RolesComptes`, unicité des portées), reprise, valeur `personnel` ajoutée à `Users.role`, vérifications avant validation (structure défaite à la main si elles échouent : MySQL ne l'annule pas avec la transaction), `roles_repris` au journal, avis V1. Descente refusée dès qu'un rôle a été attribué hors de la migration ou qu'un compte vaut `personnel`. Les listes de rôles y sont figées (pas d'import du code).
+- `models/RoleCompte.js`, `models/PorteeRole.js`, enregistrés dans `definitions.js` et `index.js`.
+- `services/habilitations/` : `codes.js`, `roles.js`, `matrice.js`, `portee.js`, `attribution.js`, `synchro.js` ; `middleware/habilitationMiddleware.js`.
+- `authMiddleware.js` : rôles et portées dans la même lecture que la session. `authController.js` : `roles`, `portees`, `droits` dans `/me` et dans la réponse de connexion (dans `getAdditionalInfo`, hors des lignes que #366 modifie). `mfa.js` : obligatoire pour les six rôles du personnel, possible pour l'enseignant. `desactivation/regles.js` : dernier administrateur système. `journalSecurite.js` : quatre événements.
+- Le plan : lot f numéroté 9 au § 9 ; § 3 cite les lignes de `decisions.md` ; § 5 nomme la migration 0106. Fichier du module ADM à jour.
+
+**Choix faits dans le lot a, à relire par le coordinateur** (réversibles, dans le module) :
+
+1. **Miroir de l'ancien chemin** (`synchro.js`, idée hors du plan) : tant que l'ancien code écrit `Users.role` (création, imports) et `ResponsablesFilieres` (responsables de filière), des crochets en tirent les rôles et les portées, sinon un compte créé après la migration n'aurait aucun rôle. Un compte dont un rôle a été attribué (`attribue_par` renseigné) n'est plus recalculé : le lot b fera passer ces écritures par `attribution.js`.
+2. **Matrice complète dès le lot a** : 71 droits nommés, d'après le § 4.2 et l'annexe. `PED_ECOLE` marque les droits qui exigent la portée école. Le test du § 8.1 « la direction n'écrit que `moteur.appliquer` et `planning.valider` » est élargi à ce que le § 4.2 lui donne aussi : `parametres.modifier` et les annonces (`annonces.ecole`, `annonces.toutes`).
+3. **Rôle 4 attribué avec au moins une portée** (`portee_requise`, 400) : un rôle 4 sans portée n'ouvrirait rien, l'API le refuse.
+4. **`PorteesRoles.role`** a la même énumération que `RolesComptes.role` (clé étrangère composée) ; seul le rôle 4 y est écrit.
+5. **Revendication `roles` du jeton** (`jetons.js`, `oidc/provider.js`) : laissée au lot e, comme la répartition le prévoit. Le lot a ne change pas le jeton.
+6. Les intergiciels d'avant (`roleMiddleware.js`, `accessMiddleware.js`, `planning/droits.js`) ne changent pas : ils lisent `Users.role`, qui reste la valeur de compatibilité. Aucun droit ne change avant les lots c, sauf la double authentification des anciens responsables (V1, voulue).
+
+**PR** : le lot a part dans une PR à part, après #395 (le plan) : elle se remet sur `main` après la fusion de #366 et de #393, comme le coordinateur l'a demandé.
+
+**Vérifié** (base jetable `hestim_mysql_test_adm01`, port 3365, image mysql 8.4.13) :
+
+- unitaires `tests/habilitations/` (matrice, portée, rôles) : **17/17** ;
+- `accessControl.test.js` et `mfa.test.js` avec le code du lot a : **33/33** (crochets de recopie et chargement des rôles à la connexion compris) ;
+- `node scripts/verifier-neutre.mjs` : propre ; ESLint sur les fichiers touchés : aucune erreur (l'avertissement `max-lines` d'`authController.js` existait avant, 582 lignes, + 11).
+
+**Non vérifié, à faire en premier par la session suivante** :
+
+- les trois fichiers d'intégration écrits pour le lot a (`tests/integration/habilitations/migration.test.js`, `socle.test.js`, `controle.test.js`) n'ont **pas encore tourné** ;
+- la suite d'intégration complète a été arrêtée en cours (le chef a demandé une nouvelle session). Un seul fichier était tombé, `contraintesDeclarees.test.js`, sur un dépassement de 30 s dans `resetDatabase` (crochet `beforeAll`) et non sur une assertion. Le poste n'avait que 0,6 Go de mémoire libre : à rejouer seul avant de conclure.
+- Le conteneur `hestim_mysql_test_adm01` est **arrêté**, pas supprimé (`docker start hestim_mysql_test_adm01`, puis `DB_PORT=3365`). La jonction `backend/node_modules` pointe vers `plan_B_projet_PACTEackend
+ode_modules` (à retirer avant toute suppression du dossier).
+
 ## Reste à faire, dans l'ordre
 
-1. Le coordinateur écrit la ligne de `decisions.md` qui remplace la première ligne « Rôles de Planner ».
-2. ~~Visa du chef~~ : **validé le 6 déc.** (« je valide notre plan actuel et modifications »), V1 à V8 compris.
-3. Numéro de migration demandé au coordinateur ; il écrit les fiches de mission des lots.
-4. Lot a, sur cette branche.
+1. ~~Visa du chef~~ : **validé le 6 déc.** ; ~~numéro de migration~~ : **0106** ; ~~lignes de `decisions.md`~~ : écrites par le coordinateur (`6b9baee2`, `721d55b8`).
+2. **Lot a, à finir dans une session neuve** (demande du chef, 6 déc.) : faire tourner les trois tests d'intégration d'ADM-01 et les corriger ; rejouer la suite complète, un fichier tombé à la fois ; mesurer la lecture en plus de chaque requête (§ 10 du plan) ; commiter ; prévenir le coordinateur pour la relecture.
+3. Après la fusion de #366 et de #393 : se remettre sur `main`, puis la PR du lot a.
+4. Lot b sur `feat/adm-01b-roles-comptes`, depuis le lot a.
 
 ## Commandes pour le chef de projet
 
-```powershell
-git -C "..\travaux-planner\adm-01-habilitations" push -u origin feat/adm-01-habilitations
-gh pr create --base main --head feat/adm-01-habilitations --title "ADM-01 : conception des rôles et des habilitations (plan à viser)" --fill
-```
+Rien à pousser pour le lot a avant que ses tests d'intégration passent. Le plan et ses corrections (`832c8e72`) sont déjà poussés ; le commit du lot a est local.
 
 ## Prompt de reprise
 
 ```text
-Tu reprends ADM-01 (rôles métier et habilitations à portée) du chantier ADM, sur la branche
-feat/adm-01-habilitations, dans le dossier ..\travaux-planner\adm-01-habilitations.
-Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, docs/plan/regles-interface.md
-(sur origin/doc/etude-planificateurs s'il n'est pas sur main), la conception
-docs/conception/administration/adm-01-roles-habilitations.md, son annexe adm-01-routes.md
-et cette fiche (docs/sessions/2026-12-06-feat-adm-01-habilitations.md).
-Fait : plan et annexe commités (9bcb7727), seize questions et quatre précisions répondues par le chef.
-Reste : plan validé le 6 déc. ; numéro de migration et fiche de mission du coordinateur, puis le lot a
-(socle serveur, migration étendre puis contracter, aucun changement de comportement).
-Questions en attente : aucune (numéro de migration chez le coordinateur).
-Règles : pas de code hors du plan validé ; 403 hors rôle, 404 hors portée ; le serveur ne croit pas
-le client ; fichiers sous 300 lignes (200 pour un contrôleur) ; fiche de session à jour ;
-suivi.md jamais ; jamais de git push ; aucune ligne de co-auteur dans les commits.
+Tu reprends ADM-01, lot a (socle serveur des rôles et habilitations), du chantier ADM, sur la branche
+feat/adm-01-habilitations, dans le dossier ..	ravaux-plannerdm-01-habilitations.
+Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, la mission docs/plan/missions/adm-01.md
+(sur origin/doc/etude-planificateurs), la conception docs/conception/administration/adm-01-roles-habilitations.md
+(validée par le chef le 6 déc., § 6 migration, § 8 tests, § 9 lots), son annexe adm-01-routes.md
+et cette fiche (docs/sessions/2026-12-06-feat-adm-01-habilitations.md, section « Lot a »).
+Fait : le code du lot a est commité en local (migration 0106, services/habilitations/*,
+middleware/habilitationMiddleware.js, authMiddleware, /me, double authentification, dernier
+administrateur système, miroir de l'ancien chemin) ; unitaires 17/17 ; accessControl et mfa 33/33.
+Reste : 1) docker start hestim_mysql_test_adm01, puis lancer, avec DB_PORT=3365,
+tests/integration/habilitations/ (migration, socle, controle) et les corriger ; 2) rejouer la suite
+d'intégration complète, un seul job à la fois (peu de mémoire libre ; contraintesDeclarees était
+tombé sur un délai de resetDatabase) ; 3) mesurer la lecture en plus par requête (§ 10) ;
+4) commiter, mettre la fiche à jour, prévenir le coordinateur (relecture, puis c1 au premier agent libre) ;
+5) après la fusion de #366 et #393, se remettre sur main avant la PR du lot a.
+Les six choix faits dans le lot a (miroir, matrice de 71 droits, portée requise, énumération des
+portées, jeton laissé au lot e, adaptateurs inchangés) sont listés dans la fiche pour le coordinateur.
+Règles : 403 hors rôle, 404 hors portée ; le serveur ne croit pas le client ; fichiers sous 300 lignes
+(200 pour un contrôleur) ; fiche de session à jour ; suivi.md jamais ; jamais de git push ;
+aucune ligne de co-auteur dans les commits ; git add <fichiers>, jamais git add .
 ```

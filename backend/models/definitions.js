@@ -77,6 +77,9 @@ import EnseignementGroupe from "./EnseignementGroupe.js";
 import CompetenceEnseignant from "./CompetenceEnseignant.js";
 import EnseignementEnseignant from "./EnseignementEnseignant.js";
 import ResponsableFiliere from "./ResponsableFiliere.js";
+import RoleCompte from "./RoleCompte.js";
+import PorteeRole from "./PorteeRole.js";
+import { relierHabilitations } from "../services/habilitations/synchro.js";
 import { MediaQuiz, Questionnaire, QuestionQuiz, SessionQuiz, TentativeQuiz, UsageIaQuiz, relierStudio } from "./studio.js";
 import { ParticipationJeu, PropositionJeu, SessionJeu, relierSessionsJeu } from "./sessionsJeu.js";
 import { JoueurDirect, ReponseDirect, relierQuizDirect } from "./quizDirect.js";
@@ -634,6 +637,7 @@ relierSessionsJeu({ Users, Cours });
 // Quiz en direct du Studio (migration 0046)
 relierQuizDirect({ Users, SessionQuiz });
 relierBibliotheque({ Users, Cours }); // Bibliothèque reconstruite (migration 0087, BIB-05)
+relierHabilitations({ Users, ResponsableFiliere, RoleCompte, PorteeRole, Filiere }); // Rôles et portées (migration 0106, ADM-01)
 
 // Export de tous les modèles
 export {
@@ -673,6 +677,8 @@ export {
     CompetenceEnseignant,
     EnseignementEnseignant,
     ResponsableFiliere,
+    RoleCompte,
+    PorteeRole,
     Reservation,
     ReservationParticipant,
     SessionExamen,

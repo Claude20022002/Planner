@@ -10,6 +10,8 @@ import { creerDefi, mfaAConfigurer, resoudreDefi } from "../services/mfa.js";
 import { contexteDe, journaliser } from "../services/journalSecurite.js";
 import { ErreurMetier } from "../services/planning/enseignements.js";
 import { filtrerParAnnee } from "../services/annees/annees.js";
+import { avecRoles, codesRoles, porteesDe } from "../services/habilitations/roles.js";
+import { droitsDe } from "../services/habilitations/matrice.js";
 import {
     ACCESS_TOKEN_TTL_SECONDS,
     clearAuthCookies,
@@ -90,7 +92,16 @@ const sanitizeUser = (user, additionalInfo = {}) => {
     };
 };
 
+/**
+ * Rôles, portées et droits du compte (ADM-01), relus en base : pour l'affichage du site seulement,
+ * le serveur revérifie à chaque requête. « role » et « responsabilites » restent jusqu'au lot f.
+ */
 const getAdditionalInfo = async (user) => {
+    await avecRoles(user);
+    return { roles: codesRoles(user), portees: porteesDe(user), droits: droitsDe(user), ...(await infosDuProfil(user)) };
+};
+
+const infosDuProfil = async (user) => {
     if (user.role === "enseignant") {
         const enseignant = await Enseignant.findByPk(user.id_user);
         if (enseignant) {

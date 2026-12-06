@@ -7,12 +7,14 @@ import {
     JeuProgression,
     Presence,
     Questionnaire,
+    RoleCompte,
     SupportCours,
     TentativeQuiz,
     Users,
 } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { aujourdhui, STATUTS_ACTIFS } from "../planning/affectationRules.js";
+import { verifierDernierAdminSysteme } from "../habilitations/attribution.js";
 
 /**
  * Règles communes à la désactivation des comptes (plan multi-établissements, fichier 11, § 11.2) :
@@ -52,9 +54,14 @@ export const compteOuErreur = async (idUser, options = {}) => {
  */
 export const verifierCible = async (acteur, user, { transaction } = {}) => {
     if (acteur && acteur.id_user === user.id_user) throw new ErreurMetier("Vous ne pouvez pas désactiver votre propre compte", 409, "SOI_MEME");
-    if (user.role !== "admin") return;
-    const autres = await Users.count({ where: { role: "admin", actif: true, id_user: { [Op.ne]: user.id_user } }, transaction });
-    if (autres === 0) throw new ErreurMetier("Il doit rester au moins un administrateur actif", 409, "DERNIER_ADMIN");
+    if (user.role === "admin") {
+        const autres = await Users.count({ where: { role: "admin", actif: true, id_user: { [Op.ne]: user.id_user } }, transaction });
+        if (autres === 0) throw new ErreurMetier("Il doit rester au moins un administrateur actif", 409, "DERNIER_ADMIN");
+    }
+    // ADM-01 : l'école garde aussi au moins un administrateur système actif (409 dernier_admin_systeme)
+    if (await RoleCompte.count({ where: { id_user: user.id_user, role: "admin_systeme" }, transaction })) {
+        await verifierDernierAdminSysteme(user.id_user, { transaction });
+    }
 };
 
 /** Séances encore à faire d'un enseignant à partir d'une date (incluse). */

@@ -1,0 +1,89 @@
+import { Op } from "sequelize";
+import { CYCLES } from "../../config/referentiel.js";
+import { Cours, Filiere, Groupe } from "../../models/index.js";
+import { ErreurMetier } from "../planning/enseignements.js";
+import { porteesDe } from "./roles.js";
+
+/**
+ * Portée du responsable pédagogique (ADM-01, § 4.3 du plan). Un objet se ramène à des couples
+ * (filière, niveau) ; il est dans la portée si **chacun** de ses couples est couvert par une des
+ * portées du compte. Refus par défaut : sans portée, ou sans couple pour un objet, seule la portée
+ * école couvre. Une portée est lue dans la base de l'école courante : jamais celle d'une autre.
+ */
+
+/** Vérifie et réduit une portée saisie à ses seuls champs utiles. */
+export const normaliserPortee = ({ role = "resp_pedagogique", type, id_filiere = null, niveau = null, cycle = null } = {}) => {
+    const invalide = (message) => new ErreurMetier(message, 400, "portee_invalide");
+    const idFiliere = id_filiere == null ? null : Number(id_filiere);
+    switch (type) {
+        case "ecole":
+            return { role, type, id_filiere: null, niveau: null, cycle: null };
+        case "filiere":
+            if (!Number.isInteger(idFiliere) || idFiliere <= 0) throw invalide("Portée « filière » sans filière");
+            return { role, type, id_filiere: idFiliere, niveau: null, cycle: null };
+        case "filiere_niveau":
+            if (!Number.isInteger(idFiliere) || idFiliere <= 0 || !String(niveau ?? "").trim()) throw invalide("Portée « filière et niveau » incomplète");
+            return { role, type, id_filiere: idFiliere, niveau: String(niveau).trim(), cycle: null };
+        case "cycle":
+            if (!CYCLES.includes(cycle)) throw invalide("Portée « cycle » : cycle inconnu");
+            return { role, type, id_filiere: null, niveau: null, cycle };
+        default:
+            throw invalide("Type de portée inconnu");
+    }
+};
+
+/** Une portée couvre-t-elle un couple { id_filiere, niveau, cycle } ? */
+export const couvre = (portee, couple) => {
+    switch (portee.type) {
+        case "ecole":
+            return true;
+        case "filiere":
+            return couple.id_filiere != null && Number(portee.id_filiere) === Number(couple.id_filiere);
+        case "filiere_niveau":
+            return couple.id_filiere != null && Number(portee.id_filiere) === Number(couple.id_filiere) && String(portee.niveau) === String(couple.niveau ?? "");
+        case "cycle":
+            return couple.cycle != null && portee.cycle === couple.cycle;
+        default:
+            return false;
+    }
+};
+
+/** Tous les couples de l'objet sont dans la portée du compte (un objet sans couple : portée école seule). */
+export const couplesDansPortee = (portees, couples) => {
+    if (portees.some((p) => p.type === "ecole")) return true;
+    if (!couples || couples.length === 0) return false;
+    return couples.every((c) => portees.some((p) => couvre(p, c)));
+};
+
+export const objetDansPortee = (user, couples) => couplesDansPortee(porteesDe(user), couples);
+
+const coupleDe = (objet) => ({ id_filiere: objet.id_filiere ?? null, niveau: objet.niveau ?? null, cycle: objet.filiere?.cycle ?? null });
+const avecFiliere = [{ model: Filiere, as: "filiere", attributes: ["id_filiere", "cycle"], required: false }];
+
+/** Couples d'un groupe, ou null s'il n'existe pas. */
+export const couplesDuGroupe = async (idGroupe, { transaction } = {}) => {
+    const groupe = await Groupe.findByPk(Number(idGroupe) || 0, { attributes: ["id_groupe", "id_filiere", "niveau"], include: avecFiliere, transaction });
+    return groupe ? [coupleDe(groupe)] : null;
+};
+
+/** Couples d'un cours, ou null s'il n'existe pas. */
+export const couplesDuCours = async (idCours, { transaction } = {}) => {
+    const cours = await Cours.findByPk(Number(idCours) || 0, { attributes: ["id_cours", "id_filiere", "niveau"], include: avecFiliere, transaction });
+    return cours ? [coupleDe(cours)] : null;
+};
+
+/**
+ * Condition Sequelize qui limite une liste à la portée du compte : null pour la portée école (pas
+ * de filtre) ; une condition qui ne retient rien pour un compte sans portée.
+ */
+export const conditionPortee = async (user, { champFiliere = "id_filiere", champNiveau = "niveau" } = {}) => {
+    const portees = porteesDe(user);
+    if (portees.some((p) => p.type === "ecole")) return null;
+    const cycles = [...new Set(portees.filter((p) => p.type === "cycle").map((p) => p.cycle))];
+    const filieresDeCycle = cycles.length ? (await Filiere.findAll({ where: { cycle: cycles }, attributes: ["id_filiere"] })).map((f) => f.id_filiere) : [];
+    const filieres = [...new Set([...portees.filter((p) => p.type === "filiere").map((p) => p.id_filiere), ...filieresDeCycle])];
+    const ou = portees.filter((p) => p.type === "filiere_niveau").map((p) => ({ [champFiliere]: p.id_filiere, [champNiveau]: p.niveau }));
+    if (filieres.length) ou.push({ [champFiliere]: filieres });
+    // IN () vide : ne retient aucune ligne (refus par défaut)
+    return ou.length ? { [Op.or]: ou } : { [champFiliere]: [] };
+};

@@ -1,6 +1,7 @@
 import { AuthSession, Users } from "../models/index.js";
 import { ACCESS_COOKIE } from "../config/authCookies.js";
 import { verifierJetonAcces } from "../utils/jetons.js";
+import { inclureHabilitations } from "../services/habilitations/roles.js";
 
 // Les jetons d'accès sont signés en RS256 (utils/jetons.js) ; le seul secret partagé restant
 // signe les jetons CSRF. Sans lui, en production, un défaut devinable serait utilisé : arrêt.
@@ -36,15 +37,16 @@ const attachUserFromToken = async (req, decoded) => {
         return { status: 401, message: "Token invalide", error: "Session absente du token", code: "SESSION_INVALID" };
     }
 
-    // Session et utilisateur en une lecture (chaque requête authentifiée passe ici) ; la portée
-    // par défaut de Users s'applique aussi dans l'include (ni mot de passe ni secret TOTP)
+    // Session, utilisateur, rôles et portées en une lecture (chaque requête authentifiée passe ici) ;
+    // la portée par défaut de Users s'applique aussi dans l'include (ni mot de passe ni secret TOTP).
+    // Les droits se décident sur ces rôles, relus à chaque requête, jamais sur le jeton (ADM-01)
     const session = await AuthSession.findOne({
         where: {
             session_id: decoded.sid,
             id_user: Number(userId),
             revoked_at: null,
         },
-        include: [{ model: Users, as: "user", required: false }],
+        include: [{ model: Users, as: "user", required: false, include: inclureHabilitations() }],
     });
 
     if (!session || new Date(session.expires_at) <= new Date()) {
