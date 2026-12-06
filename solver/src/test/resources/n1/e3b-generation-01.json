@@ -1,0 +1,34 @@
+{
+  "dureeSecondes": 60,
+  "creneaux": [
+    {"id": 1, "jour": 1, "debut": 540, "fin": 645, "rang": 1, "regime": "initiale", "suivantId": 2, "finAvecSuivant": 750},
+    {"id": 2, "jour": 1, "debut": 660, "fin": 750, "rang": 2, "regime": "initiale", "suivantId": null, "finAvecSuivant": null},
+    {"id": 3, "jour": 1, "debut": 810, "fin": 915, "rang": 3, "regime": "initiale", "suivantId": 4, "finAvecSuivant": 1020},
+    {"id": 4, "jour": 1, "debut": 930, "fin": 1020, "rang": 4, "regime": "initiale", "suivantId": null, "finAvecSuivant": null},
+    {"id": 5, "jour": 2, "debut": 540, "fin": 645, "rang": 1, "regime": "initiale", "suivantId": 6, "finAvecSuivant": 750},
+    {"id": 6, "jour": 2, "debut": 660, "fin": 750, "rang": 2, "regime": "initiale", "suivantId": null, "finAvecSuivant": null}
+  ],
+  "salles": [
+    {"id": 1, "nom": "N-GEN1", "capacite": 50, "tolerance": null, "hard_cap": null, "type": "Salle de cours", "equipements": [], "campusId": 1},
+    {"id": 2, "nom": "N-GENLAB", "capacite": 25, "tolerance": null, "hard_cap": null, "type": "Labo informatique", "equipements": [], "campusId": 1}
+  ],
+  "voeux": [
+    {"enseignantId": 4, "creneauId": 1, "type": "INDISPONIBLE"},
+    {"enseignantId": 4, "creneauId": 2, "type": "INDISPONIBLE"},
+    {"enseignantId": 4, "creneauId": 3, "type": "INDISPONIBLE"},
+    {"enseignantId": 4, "creneauId": 4, "type": "INDISPONIBLE"}
+  ],
+  "ressources": [
+    {"nature": "GROUPE", "id": 1},
+    {"nature": "GROUPE", "id": 2},
+    {"nature": "ENSEIGNANT", "id": 2},
+    {"nature": "ENSEIGNANT", "id": 4},
+    {"nature": "ENSEIGNANT", "id": 3}
+  ],
+  "parametres": {"maxMinutesJourGroupe": 480, "maxMinutesJourEnseignant": 480, "trajetDefautMinutes": 30, "trajets": {}},
+  "lecons": [
+    {"id": "e1-1", "enseignementId": 1, "coursId": 1, "type": "CM", "regime": "initiale", "longueur": 2, "enseignants": [2], "groupes": [1, 2], "groupesDirects": [1], "feuilles": [2], "effectif": 40, "typeSalleRequis": null, "equipementsRequis": [], "distanciel": false, "epinglee": false},
+    {"id": "e2-1", "enseignementId": 2, "coursId": 1, "type": "TP", "regime": "initiale", "longueur": 2, "enseignants": [4], "groupes": [2, 1], "groupesDirects": [2], "feuilles": [2], "effectif": 20, "typeSalleRequis": "Labo informatique", "equipementsRequis": [], "distanciel": false, "epinglee": false},
+    {"id": "occ-2", "enseignementId": -2, "coursId": 3, "type": "occupation", "regime": "initiale", "longueur": 1, "enseignants": [3], "groupes": [1, 2], "groupesDirects": [1], "feuilles": [2], "effectif": 0, "distanciel": true, "epinglee": true, "creneau": {"id": 3}, "salle": null}
+  ]
+}
