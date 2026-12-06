@@ -2,9 +2,12 @@
  * Ce que la génération dit à l'administration (recette du 20 octobre, M-3 ; retours du 21 octobre, R-4) :
  * un résumé court, puis la liste de ce qu'il faut corriger, chaque point avec l'écran qui le corrige.
  * Le score interne du solveur (négatif, « −142 règles dures ») n'est plus montré : les séances
- * créées ont toutes passé les règles de planification, il n'y a donc aucun conflit à l'arrivée.
- * Fonctions pures : elles ne lisent que le problème et le résultat du déploiement.
+ * créées passent les règles de planification. Les conflits des séances existantes sont signalés à part.
+ * Les fonctions ne lisent que le problème et les résultats du calcul et du déploiement.
  */
+import { accorder } from "../../../../shared/accords.js";
+import { JOURS } from "../../moteur/contraintes/gabarits.js";
+import { heureLisible } from "../../moteur/contraintes/phrases.js";
 
 /** Durée du calcul choisie d'après la taille du problème (R-4 : l'administration ne la règle plus). */
 export const DUREE_CALCUL = { min: 30, max: 240, parLecon: 0.5 };
@@ -28,6 +31,72 @@ const raisonLisible = (code) => RAISONS[code] ?? "une règle de planification";
 
 const nomModule = (e) => `${e.module}${e.type ? ` (${e.type})` : ""}`;
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+
+/** Provenance de la réponse, y compris avec un service antérieur à E4. */
+export const origineCalcul = (etat) => etat.moteur ?? { demande: "timefold", utilise: "timefold" };
+
+const NOMS_MOTEURS = { noyau: "Noyau Planner", timefold: "Timefold" };
+const RAISONS_HERITEES = {
+    "Salle déjà occupée": RAISONS.conflit_salle,
+    "Enseignant déjà pris": RAISONS.conflit_enseignant,
+    "Groupe déjà pris": RAISONS.conflit_groupe,
+    "Enseignant indisponible": RAISONS.enseignant_indisponible,
+    "Capacité de la salle": RAISONS.capacite,
+    "Temps de trajet entre campus": RAISONS.trajet_campus,
+};
+
+const fautesHeritees = (bilan, probleme) => {
+    const groupes = new Map(probleme.groupes.map(({ id, nom }) => [String(id), nom]));
+    const enseignants = new Map(probleme.enseignants.map(({ id, nom }) => [String(id), nom]));
+    const creneaux = new Map(probleme.creneaux.map((c) => [c.id, c]));
+    const ids = new Set(bilan.leconsEnConflit);
+    const occupations = probleme.lecons.filter((l) => l.epinglee && ids.has(l.id)).map((l) => {
+        const nomsGroupes = l.groupesDirects.map((id) => groupes.get(String(id))).filter(Boolean).join(", ");
+        const nomsEnseignants = l.enseignants.map((id) => enseignants.get(String(id))).filter(Boolean).join(", ");
+        const creneau = creneaux.get(l.creneau?.id);
+        const horaire = creneau && heureLisible(`${Math.floor(creneau.debut / 60)}:${creneau.debut % 60}`);
+        return [nomsGroupes, nomsEnseignants, horaire && `${JOURS[creneau.jour - 1]} à ${horaire}`].filter(Boolean).join(", ");
+    }).filter(Boolean);
+    const points = bilan.violations.map(({ contrainte, nombre }) => ({
+        texte: `${RAISONS_HERITEES[contrainte] ?? contrainte}${nombre > 0 ? ` (${nombre} cas)` : ""}.`,
+        lien: "/emploi-du-temps/mensuel",
+    }));
+    if (occupations.length) points.push({ texte: `Séances concernées. ${occupations.join(" · ")}.`, lien: "/emploi-du-temps/mensuel" });
+    return { titre: "Conflits déjà présents dans le planning", points };
+};
+
+const semainePartielle = (ids, index) => {
+    const manques = new Map();
+    for (const id of new Set(ids)) {
+        const info = index[id];
+        if (!info) continue;
+        const enseignement = info.id_enseignement;
+        const ligne = manques.get(enseignement) ?? { info, nombre: 0 };
+        ligne.nombre += 1;
+        manques.set(enseignement, ligne);
+    }
+    return {
+        titre: "Semaine type partielle",
+        points: [...manques.values()].map(({ info, nombre }) => ({
+            texte: `${nomModule(info)} : ${accorder(nombre, "séance non placée", "séances non placées")}.`,
+            lien: `/gestion/enseignements?enseignement=${info.id_enseignement}`,
+        })),
+    };
+};
+
+/** Provenance du résultat et détails des conflits existants ou de la semaine type partielle. */
+export const bilanCalcul = ({ calcul, etat, index, probleme }) => {
+    const moteur = NOMS_MOTEURS[calcul.utilise] ?? calcul.utilise;
+    const raison = calcul.raisonRelais?.trim().replace(/[.!?]+$/, "");
+    const message_calcul = raison
+        ? `Le calcul a été repris par le moteur de secours (${moteur}). ${raison}.`
+        : `Le moteur ${moteur} a calculé la semaine type.`;
+    return {
+        message_calcul,
+        ...(etat.fautesHeritees?.dur < 0 && { fautes_heritees: fautesHeritees(etat.fautesHeritees, probleme) }),
+        ...(etat.partiel && { semaine_partielle: semainePartielle(etat.leconsNonPlacees, index) }),
+    };
+};
 
 const nombre = (n) => String(n).replace(".", ",");
 const charge = (a) => `${pluriel(a.seances, "séance")}, ${nombre(a.heures_besoin)} h par semaine pour ${nombre(a.heures_offertes)} h`;

@@ -1,3 +1,4 @@
+/** Affiche le résultat d’une génération et les actions possibles avant publication. */
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
@@ -43,9 +44,11 @@ export default function RapportGeneration({ rapport }) {
     const [detail, setDetail] = useState(false);
     const resume = resumeDe(rapport);
     const incomplets = rapport.enseignements.filter((e) => !e.complet);
+    const bilans = [rapport.fautes_heritees, rapport.semaine_partielle].filter(Boolean);
 
     return (
         <Stack spacing={2.5}>
+            {rapport.message_calcul && <Typography variant="body2">{rapport.message_calcul}</Typography>}
             <Stack direction="row" spacing={3} flexWrap="wrap" useFlexGap>
                 <Chiffre libelle={t('gen.report.created')} valeur={resume.seances_creees} />
                 <Chiffre libelle={t('gen.report.complete')} valeur={resume.enseignements_complets} />
@@ -67,7 +70,22 @@ export default function RapportGeneration({ rapport }) {
                 </Alert>
             )}
 
-            {rapport.a_corriger ? (
+            {bilans.map(({ titre, points }) => (
+                <Box key={titre} component="section" aria-label={titre}>
+                    <Typography component="h2" variant="subtitle1" sx={{ fontWeight: 600 }}>{titre}</Typography>
+                    {points.length > 0 && (
+                        <List dense disablePadding>
+                            {points.map(({ texte, lien }) => (
+                                <ListItem key={`${lien}-${texte}`} disableGutters>
+                                    <Typography component={RouterLink} to={lien} variant="body2">{texte}</Typography>
+                                </ListItem>
+                            ))}
+                        </List>
+                    )}
+                </Box>
+            ))}
+
+            {rapport.a_corriger && (rapport.a_corriger.length > 0 || bilans.length === 0) && (
                 <Box component="section" aria-labelledby="titre-a-corriger">
                     <Typography id="titre-a-corriger" component="h2" variant="subtitle1" sx={{ fontWeight: 600, mb: 0.5 }}>
                         {t('gen.report.toFix')}
@@ -89,7 +107,8 @@ export default function RapportGeneration({ rapport }) {
                         </List>
                     )}
                 </Box>
-            ) : (
+            )}
+            {!rapport.a_corriger && (
                 // Rapport d'une génération d'avant M-3 : ses avertissements, sans liens
                 <AvertissementsGeneration avertissements={rapport.avertissements ?? []} nombre={nombre} />
             )}

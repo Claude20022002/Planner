@@ -1,4 +1,6 @@
-import http from "http";
+/** Vérifie le problème, le calcul et le déploiement de la génération automatique. */
+import { creerRecetteSolveur } from "./helpers/recetteSolveur.js";
+import { placementGeneration } from "./helpers/placementGeneration.js";
 import { resetDatabase, closeDatabase, createUser, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import {
@@ -12,6 +14,7 @@ import {
     Enseignant,
     Enseignement,
     EnseignementEnseignant,
+    EnvoiEdt,
     Evenement,
     Filiere,
     Groupe,
@@ -25,79 +28,26 @@ import { construireProbleme } from "../../services/generation/timefold/probleme.
 import { attendreGeneration } from "../../services/generation/timefold/generation.js";
 import { retenirDansCache, validerAffectation } from "../../services/planning/affectationRules.js";
 
-/**
- * Phase E — génération par Timefold, côté Planner. Un faux solveur HTTP (glouton) remplace le
- * service Java : il vérifie la forme du problème envoyé et renvoie un placement plausible.
- */
-
 let admin;
 let prof;
 let prof2;
 let vacataire;
 let clients;
 let ref;
-let solveur;
-let problemes;
+const recette = creerRecetteSolveur(placementGeneration);
+const { moteur, problemes } = recette;
 
-const JETON = "jeton-de-test-0123456789abcdef-0123";
-
-/** Faux service `solver/` : place chaque leçon sur le premier créneau et la première salle libres. */
-const demarrerFauxSolveur = () =>
-    new Promise((resolve) => {
-        problemes = [];
-        const resultats = new Map();
-        solveur = http.createServer((req, res) => {
-            let corps = "";
-            req.on("data", (c) => (corps += c));
-            req.on("end", () => {
-                const repondre = (code, data) => {
-                    res.writeHead(code, { "Content-Type": "application/json" });
-                    res.end(JSON.stringify(data));
-                };
-                // Comme le vrai service : jeton partagé obligatoire
-                if (req.headers["x-solver-token"] !== JETON) return repondre(401, { erreur: "Jeton du service invalide" });
-                if (req.method === "POST" && req.url === "/timetables") {
-                    const probleme = JSON.parse(corps);
-                    problemes.push(probleme);
-                    const places = probleme.lecons.filter((l) => l.epinglee).map((l) => ({ ...l, creneauId: l.creneau.id, salleId: l.salle?.id ?? null }));
-                    const creneau = (id) => probleme.creneaux.find((c) => c.id === id);
-                    const plage = (l) => ({ jour: creneau(l.creneauId).jour, debut: creneau(l.creneauId).debut, fin: l.longueur === 2 ? creneau(l.creneauId).finAvecSuivant : creneau(l.creneauId).fin });
-                    const chevauche = (a, b) => a.jour === b.jour && a.debut < b.fin && b.debut < a.fin;
-                    const indispo = new Set(probleme.voeux.filter((v) => v.type === "INDISPONIBLE").map((v) => `${v.enseignantId}|${v.creneauId}`));
-                    for (const l of probleme.lecons.filter((x) => !x.epinglee)) {
-                        let choisi = null;
-                        for (const c of probleme.creneaux.filter((x) => x.regime === l.regime && (l.longueur === 1 || x.suivantId))) {
-                            if (l.enseignants.some((e) => indispo.has(`${e}|${c.id}`) || (l.longueur === 2 && indispo.has(`${e}|${c.suivantId}`)))) continue;
-                            const p = { jour: c.jour, debut: c.debut, fin: l.longueur === 2 ? c.finAvecSuivant : c.fin };
-                            const occupes = places.filter((x) => chevauche(plage(x), p));
-                            if (occupes.some((x) => x.enseignants.some((e) => l.enseignants.includes(e)) || x.groupesDirects.some((g) => l.groupes.includes(g)) || l.groupesDirects.some((g) => x.groupes.includes(g)))) continue;
-                            const salle = l.distanciel ? null : probleme.salles.find((s) => s.capacite >= l.effectif && (!l.typeSalleRequis || s.type === l.typeSalleRequis) && !occupes.some((x) => x.salleId === s.id));
-                            if (!l.distanciel && !salle) continue;
-                            choisi = { creneauId: c.id, salleId: salle?.id ?? null };
-                            break;
-                        }
-                        if (choisi) places.push({ ...l, ...choisi });
-                    }
-                    const id = `calcul-${problemes.length}`;
-                    resultats.set(id, places.filter((p) => !p.epinglee).map((p) => ({ id: p.id, creneauId: p.creneauId, salleId: p.salleId })));
-                    return repondre(202, { id, dureeSecondes: probleme.dureeSecondes });
-                }
-                const m = req.url.match(/^\/timetables\/(.+)$/);
-                if (m && req.method === "GET") return repondre(200, { id: m[1], statut: "NOT_SOLVING", secondes: 1, score: "0hard/-3soft", dur: 0, souple: -3, lecons: resultats.get(m[1]) ?? [], violations: [], leconsEnConflit: [] });
-                if (m && req.method === "DELETE") return repondre(200, { id: m[1] });
-                return repondre(404, {});
-            });
-        });
-        solveur.listen(0, "127.0.0.1", () => {
-            process.env.SOLVER_URL = `http://127.0.0.1:${solveur.address().port}`;
-            process.env.SOLVER_TOKEN = JETON;
-            resolve();
-        });
-    });
+const generer = async () => {
+    const reponse = await clients.admin.send("post", "/api/generation-automatique/generer", { id_periode: ref.periode.id_periode, id_filieres: [ref.filiere.id_filiere], duree_secondes: 10 });
+    expect(reponse.status).toBe(202);
+    const id = reponse.body.session.id_generation_session;
+    await attendreGeneration(id);
+    return (await clients.admin.get(`/api/generation-automatique/sessions/${id}`)).body;
+};
 
 beforeAll(async () => {
     await resetDatabase();
-    await demarrerFauxSolveur();
+    await recette.demarrer();
     admin = await createUser("admin");
     prof = await createUser("enseignant");
     prof2 = await createUser("enseignant");
@@ -145,7 +95,7 @@ beforeAll(async () => {
     ref = { filiere, promo, td1, periode, ensCm, ensTp, ensSans, lun, mar, cours };
 });
 afterAll(async () => {
-    await new Promise((r) => solveur.close(r));
+    await recette.fermer();
     await closeDatabase();
 });
 beforeEach(resetRateLimiters);
@@ -221,17 +171,15 @@ describe("Validation en série avec cache (déploiement)", () => {
 });
 
 describe("Génération complète", () => {
-    let premiereSession;
-
     test("calcul puis déploiement : volume atteint, férié sauté, rapport et version", async () => {
-        const reponse = await clients.admin.send("post", "/api/generation-automatique/generer", { id_periode: ref.periode.id_periode, id_filieres: [ref.filiere.id_filiere], duree_secondes: 10 });
-        expect(reponse.status).toBe(202);
-        premiereSession = reponse.body.session.id_generation_session;
-        await attendreGeneration(premiereSession);
-
-        const session = (await clients.admin.get(`/api/generation-automatique/sessions/${premiereSession}`)).body;
+        const session = await generer();
         expect(session.status).toBe("completed");
         const rapport = session.config.rapport;
+        const attendu = moteur ?? "timefold";
+        expect(session.config.moteur).toBe("timefold");
+        expect(session.config.calcul).toEqual({ demande: attendu, utilise: attendu });
+        expect(rapport.message_calcul).toContain(attendu === "timefold" ? "Timefold" : "Noyau Planner");
+        expect(await EnvoiEdt.count()).toBe(0);
         expect(rapport.exclus.map((e) => e.raison)).toEqual(["sans_enseignant"]);
         // Le vacataire a déclaré assez de créneaux pour son TP : rien à signaler
         expect(rapport.avertissements).toEqual([]);
@@ -271,8 +219,7 @@ describe("Génération complète", () => {
 
     test("régénérer annule les séances générées précédemment ; réactiver l'ancienne version les rétablit", async () => {
         const avant = await Affectation.findAll({ where: { id_enseignement: ref.ensCm.id_enseignement, statut: "planifie" } });
-        const reponse = await clients.admin.send("post", "/api/generation-automatique/generer", { id_periode: ref.periode.id_periode, id_filieres: [ref.filiere.id_filiere], duree_secondes: 10 });
-        await attendreGeneration(reponse.body.session.id_generation_session);
+        expect((await generer()).status).toBe("completed");
         const anciennes = await Affectation.findAll({ where: { id_affectation: avant.map((a) => a.id_affectation) } });
         expect(anciennes.every((a) => a.statut === "annule")).toBe(true);
         expect(await Affectation.count({ where: { id_enseignement: ref.ensCm.id_enseignement, statut: "planifie" } })).toBe(13);
@@ -291,9 +238,7 @@ describe("Génération complète", () => {
             { id_version: version.id_version, cle: "PRF.ENS.APRES_MIDI", portee: "enseignant", id_portee: String(prof.id_user), valeur: true },
         ]);
         try {
-            const reponse = await clients.admin.send("post", "/api/generation-automatique/generer", { id_periode: ref.periode.id_periode, id_filieres: [ref.filiere.id_filiere], duree_secondes: 10 });
-            await attendreGeneration(reponse.body.session.id_generation_session);
-            const session = (await clients.admin.get(`/api/generation-automatique/sessions/${reponse.body.session.id_generation_session}`)).body;
+            const session = await generer();
             expect(session.status).toBe("failed");
             expect(session.last_message).toContain(`Pour l'enseignant ${prof.prenom} ${prof.nom}`);
             expect(session.last_message).toMatch(/Préférence pour le matin/);
@@ -309,10 +254,7 @@ describe("Génération complète", () => {
     test("solveur injoignable : la génération échoue proprement avec un message clair", async () => {
         const url = process.env.SOLVER_URL;
         process.env.SOLVER_URL = "http://127.0.0.1:9";
-        const reponse = await clients.admin.send("post", "/api/generation-automatique/generer", { id_periode: ref.periode.id_periode, id_filieres: [ref.filiere.id_filiere] });
-        await attendreGeneration(reponse.body.session.id_generation_session);
-        process.env.SOLVER_URL = url;
-        const session = (await clients.admin.get(`/api/generation-automatique/sessions/${reponse.body.session.id_generation_session}`)).body;
+        const session = await generer().finally(() => { process.env.SOLVER_URL = url; });
         expect(session.status).toBe("failed");
         expect(session.last_message).toMatch(/injoignable/);
         // L'adresse interne du service n'est pas divulguée
@@ -320,14 +262,33 @@ describe("Génération complète", () => {
     });
 
     test("mauvais jeton : refusé par le service, message de configuration", async () => {
+        const jeton = process.env.SOLVER_TOKEN;
         process.env.SOLVER_TOKEN = "mauvais";
-        const reponse = await clients.admin.send("post", "/api/generation-automatique/generer", { id_periode: ref.periode.id_periode, id_filieres: [ref.filiere.id_filiere] });
-        await attendreGeneration(reponse.body.session.id_generation_session);
-        process.env.SOLVER_TOKEN = JETON;
-        const session = (await clients.admin.get(`/api/generation-automatique/sessions/${reponse.body.session.id_generation_session}`)).body;
+        const session = await generer().finally(() => { process.env.SOLVER_TOKEN = jeton; });
         expect(session.status).toBe("failed");
         expect(session.last_message).toMatch(/SOLVER_TOKEN/);
     });
+
+    if (moteur === "noyau") {
+        test("semaine type partielle : le CM est déployé en brouillon et le TP est signalé", async () => {
+            const labo = await Salle.findOne({ where: { nom_salle: "N-GENLAB" } });
+            await labo.update({ capacite: 10 });
+            try {
+                const session = await generer();
+                const id = session.id_generation_session;
+                expect(session.status).toBe("completed");
+                expect(session.config.calcul).toEqual({ demande: "noyau", utilise: "noyau" });
+                expect(session.config.rapport.semaine_partielle.points).toEqual([
+                    { texte: "Machine Learning (TP) : 1 séance non placée.", lien: `/gestion/enseignements?enseignement=${ref.ensTp.id_enseignement}` },
+                ]);
+                expect(await Affectation.count({ where: { id_generation_session: id, id_enseignement: ref.ensCm.id_enseignement } })).toBeGreaterThan(0);
+                expect(await Affectation.count({ where: { id_generation_session: id, id_enseignement: ref.ensTp.id_enseignement } })).toBe(0);
+                expect(await EnvoiEdt.count()).toBe(0);
+            } finally {
+                await labo.update({ capacite: 25 });
+            }
+        });
+    }
 
     test("réservé à l'administration ; période requise", async () => {
         expect((await clients.prof.send("post", "/api/generation-automatique/generer", { id_periode: ref.periode.id_periode })).status).toBe(403);

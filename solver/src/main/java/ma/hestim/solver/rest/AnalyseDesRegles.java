@@ -7,6 +7,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import ai.timefold.solver.core.api.score.analysis.ConstraintAnalysis;
@@ -31,12 +32,16 @@ final class AnalyseDesRegles {
     /** Ajoute {@code violations} et {@code leconsEnConflit} à la réponse. */
     static void analyser(SolutionManager<EmploiDuTemps, HardMediumSoftScore> solutionManager, EmploiDuTemps solution,
             Map<String, Object> reponse) {
-        ScoreAnalysis<HardMediumSoftScore> analyse = solutionManager.analyze(solution);
+        analyser(solutionManager.analyze(solution), reponse, score -> true);
+    }
+
+    static void analyser(ScoreAnalysis<HardMediumSoftScore> analyse, Map<String, Object> reponse,
+            Predicate<HardMediumSoftScore> retenir) {
         List<Map<String, Object>> violations = new ArrayList<>();
         Set<String> leconsEnConflit = new LinkedHashSet<>();
         for (ConstraintAnalysis<HardMediumSoftScore> contrainte : analyse.constraintMap().values()) {
             HardMediumSoftScore s = contrainte.score();
-            if (s.hardScore() == 0 && s.mediumScore() == 0 && s.softScore() >= 0) {
+            if (!retenir.test(s) || s.hardScore() == 0 && s.mediumScore() == 0 && s.softScore() >= 0) {
                 continue;
             }
             int nombre = contrainte.matches() == null ? 0 : contrainte.matches().size();
