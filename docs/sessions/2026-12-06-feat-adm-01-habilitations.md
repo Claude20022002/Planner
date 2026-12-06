@@ -5,7 +5,7 @@
 | Fait par | Claude Code (Opus 5.5), session ouverte par le chef |
 | Chantier | ADM |
 | Dossier de travail | `..\travaux-planner\adm-01-habilitations` |
-| Dernier commit | `832c8e72` (visa), puis le lot a et cette fiche |
+| Dernier commit | `832c8e72` (visa), puis le lot a (`f4bb9cf7`, `e56d21e0`), l'avenant des douze rôles (`ea515ba0`) et cette fiche |
 
 ## Objectif de la session
 
@@ -36,7 +36,7 @@
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : ADM-01 → **plan validé par le chef le 6 déc.** (V1 à V8 compris) ; numéro de migration à réserver ; taille L, découpée en lots a à f.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : ADM-01 → **plan validé par le chef le 6 déc.** (V1 à V8 compris) ; **avenant des douze rôles commité (`ea515ba0`), à relire puis à viser** ; migration 0106 ; lot a codé en local à huit rôles, à reprendre après le visa ; taille L, découpée en lots a à f.
 - Chantier ADM : ADM-01 en conception ; ADM-11 code écrit, à relire.
 
 ## Demandes du chef pendant la session, pour le coordinateur
@@ -101,37 +101,88 @@ Migration **0106** réservée par le coordinateur, lot a remis à cette session.
 
 - les trois fichiers d'intégration écrits pour le lot a (`tests/integration/habilitations/migration.test.js`, `socle.test.js`, `controle.test.js`) n'ont **pas encore tourné** ;
 - la suite d'intégration complète a été arrêtée en cours (le chef a demandé une nouvelle session). Un seul fichier était tombé, `contraintesDeclarees.test.js`, sur un dépassement de 30 s dans `resetDatabase` (crochet `beforeAll`) et non sur une assertion. Le poste n'avait que 0,6 Go de mémoire libre : à rejouer seul avant de conclure.
-- Le conteneur `hestim_mysql_test_adm01` est **arrêté**, pas supprimé (`docker start hestim_mysql_test_adm01`, puis `DB_PORT=3365`). La jonction `backend/node_modules` pointe vers `plan_B_projet_PACTEackend
-ode_modules` (à retirer avant toute suppression du dossier).
+- Le conteneur `hestim_mysql_test_adm01` est **arrêté**, pas supprimé (`docker start hestim_mysql_test_adm01`, puis `DB_PORT=3365`). La jonction `backend/node_modules` pointe vers `plan_B_projet_PACTE\backend\node_modules` (à retirer avant toute suppression du dossier).
+
+## Avenant des douze rôles (6 déc., fin d'après-midi, session neuve)
+
+Le chef a ajouté quatre rôles à 14 h 45 (`f7017a7c` sur `doc/etude-planificateurs`) : responsable de planification (9), intervenant (10), observateur (11), vie scolaire (12). Il a aussi demandé le circuit « proposé, validé par la direction, publié ». Le plan visé et le code local du lot a ne connaissent que huit rôles.
+
+**Fait** :
+
+- Quinze questions au chef, en quatre séries (outil de questions), A1 à A15. Toutes ont reçu la réponse proposée, sauf **A6** : l'intervenant garde le Studio quiz, les quiz en direct et les jeux. Les réponses sont au § 3 bis du plan.
+- Onze points soumis au visa sans question (V9 à V19) :
+  - codes et sigles ;
+  - **0106 modifiée sur place** (V10, à confirmer par le coordinateur) ;
+  - reports et imprévus au rôle 9 ; configuration lue par le rôle 9 ; ce que lit le rôle 4 ;
+  - détails de l'intervenant, de l'observateur et de la vie scolaire ;
+  - grille des applications ; « personnel » à huit rôles ; EDT-09 et EDT-10 au rôle 9.
+- `ea515ba0` : le plan (§§ 1, 3, 3 bis, 4.1 à 4.10, 5 à 11) et l'annexe. Un script à règles explicites a réécrit 223 lignes de l'annexe, que j'ai relues : 84 pour le rôle 9, 119 pour l'intervenant, 20 pour l'observateur, 19 pour la vie scolaire. Plan seul, aucun code.
+- Les réponses du plan visé que l'avenant remplace ou précise sont marquées au § 3 : 1, 2, 6a, 6b, 8, 14 (les signalements passent à la vie scolaire), 15, V6, V8.
+- Fiche : deux chemins Windows corrompus par la session précédente (caractères de contrôle à la place de `\b`, `\t`, `\a`) sont réparés.
+
+**Vérifié** :
+
+- `node scripts/verifier-neutre.mjs` : propre.
+- Aucun test lancé : rien n'est codé dans cette session.
+- Le message du commit `e56d21e0` (session précédente) dit que les trois tests d'intégration d'ADM-01 passent (21/21). Je ne les ai pas rejoués. La suite complète et la mesure du § 10 restent à faire.
+
+**Effet sur le lot a** : son code local suit le plan à huit rôles. Après le visa de l'avenant, il se reprend selon la liste du § 9 (étape 2) du plan : 0106, `codes.js`, `roles.js`, `matrice.js`, `portee.js`, `attribution.js`, `authMiddleware.js`, `mfa.js`, `provider.js`, `synchro.js` et leurs tests.
+
+**Pour le coordinateur** :
+
+1. relire `ea515ba0` avant le visa du chef ;
+2. confirmer V10 (0106 reste le numéro) ;
+3. dire si les 119 lignes de l'intervenant restent dans c3 ou forment un lot c4 ;
+4. prévenir EDT-09 (#381) et EDT-10 que le studio et la proposition reviennent au rôle 9 (V19) ;
+5. mettre à jour le § 5 de `parcours-et-applications.md` avec le tableau du § 4.5 (rôles 9 et 12).
 
 ## Reste à faire, dans l'ordre
 
 1. ~~Visa du chef~~ : **validé le 6 déc.** ; ~~numéro de migration~~ : **0106** ; ~~lignes de `decisions.md`~~ : écrites par le coordinateur (`6b9baee2`, `721d55b8`).
-2. **Lot a, à finir dans une session neuve** (demande du chef, 6 déc.) : faire tourner les trois tests d'intégration d'ADM-01 et les corriger ; rejouer la suite complète, un fichier tombé à la fois ; mesurer la lecture en plus de chaque requête (§ 10 du plan) ; commiter ; prévenir le coordinateur pour la relecture.
-3. Après la fusion de #366 et de #393 : se remettre sur `main`, puis la PR du lot a.
-4. Lot b sur `feat/adm-01b-roles-comptes`, depuis le lot a.
+2. **Avenant des douze rôles** (`ea515ba0`) : relecture du coordinateur, puis **visa du chef** (sécurité, migration). Aucun code avant.
+3. **Lot a, à reprendre après ce visa** :
+   - adapter le code local à l'avenant (§ 9, étape 2) ;
+   - rejouer les tests d'ADM-01 ;
+   - rejouer la suite d'intégration complète, un fichier tombé à la fois ;
+   - mesurer la lecture en plus de chaque requête (§ 10 du plan) ;
+   - commiter, puis prévenir le coordinateur pour la relecture.
+4. Après la fusion de #366 et de #393 : se remettre sur `main`, puis la PR du lot a.
+5. Lot b sur `feat/adm-01b-roles-comptes`, depuis le lot a.
 
 ## Commandes pour le chef de projet
 
-Rien à pousser pour le lot a avant que ses tests d'intégration passent. Le plan et ses corrections (`832c8e72`) sont déjà poussés ; le commit du lot a est local.
+Pour que le coordinateur relise l'avenant depuis GitHub, pousser la branche. Elle porte aussi le code local du lot a, pas encore relu ; sa PR viendra plus tard, comme prévu :
+
+```powershell
+cd "..\travaux-planner\adm-01-habilitations"
+git push origin feat/adm-01-habilitations
+```
+
+Sinon, le coordinateur lit `ea515ba0` dans ce dossier de travail, sans rien pousser.
 
 ## Prompt de reprise
 
 ```text
 Tu reprends ADM-01, lot a (socle serveur des rôles et habilitations), du chantier ADM, sur la branche
-feat/adm-01-habilitations, dans le dossier ..	ravaux-plannerdm-01-habilitations.
+feat/adm-01-habilitations, dans le dossier ..\travaux-planner\adm-01-habilitations.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, la mission docs/plan/missions/adm-01.md
 (sur origin/doc/etude-planificateurs), la conception docs/conception/administration/adm-01-roles-habilitations.md
-(validée par le chef le 6 déc., § 6 migration, § 8 tests, § 9 lots), son annexe adm-01-routes.md
-et cette fiche (docs/sessions/2026-12-06-feat-adm-01-habilitations.md, section « Lot a »).
-Fait : le code du lot a est commité en local (migration 0106, services/habilitations/*,
+(plan à huit rôles validé le 6 déc. ; avenant des douze rôles au § 3 bis, ea515ba0 ; § 6 migration,
+§ 8 tests, § 9 lots), son annexe adm-01-routes.md et cette fiche
+(docs/sessions/2026-12-06-feat-adm-01-habilitations.md, sections « Lot a » et « Avenant »).
+D'abord : vérifie que l'avenant a été relu par le coordinateur et visé par le chef, et que V10
+(0106 modifiée sur place) est confirmé ; sinon, ne code rien et demande-le.
+Fait : le code du lot a est commité en local, à huit rôles (migration 0106, services/habilitations/*,
 middleware/habilitationMiddleware.js, authMiddleware, /me, double authentification, dernier
-administrateur système, miroir de l'ancien chemin) ; unitaires 17/17 ; accessControl et mfa 33/33.
-Reste : 1) docker start hestim_mysql_test_adm01, puis lancer, avec DB_PORT=3365,
-tests/integration/habilitations/ (migration, socle, controle) et les corriger ; 2) rejouer la suite
-d'intégration complète, un seul job à la fois (peu de mémoire libre ; contraintesDeclarees était
-tombé sur un délai de resetDatabase) ; 3) mesurer la lecture en plus par requête (§ 10) ;
-4) commiter, mettre la fiche à jour, prévenir le coordinateur (relecture, puis c1 au premier agent libre) ;
+administrateur système, miroir de l'ancien chemin) ; unitaires 17/17 ; accessControl et mfa 33/33 ;
+intégration d'ADM-01 21/21 (message de e56d21e0).
+Reste : 1) adapter ce code à l'avenant (liste au § 9, étape 2, du plan : treize codes, fin_le, portées
+des rôles 9 et 11, reprise à huit rôles, rôles 4 et 9 pour les anciens responsables, rôles seuls,
+intervenant sans enseignant, rôles échus en 401 role_echu, matrice des douze rôles, provider.js) et
+ses tests ; 2) docker start hestim_mysql_test_adm01, puis avec DB_PORT=3365 rejouer
+tests/integration/habilitations/ et la suite d'intégration complète, un seul job à la fois
+(contraintesDeclarees était tombé sur un délai de resetDatabase) ; 3) mesurer la lecture en plus par
+requête (§ 10) ; 4) commiter, mettre la fiche à jour, prévenir le coordinateur ;
 5) après la fusion de #366 et #393, se remettre sur main avant la PR du lot a.
 Les six choix faits dans le lot a (miroir, matrice de 71 droits, portée requise, énumération des
 portées, jeton laissé au lot e, adaptateurs inchangés) sont listés dans la fiche pour le coordinateur.
