@@ -11,6 +11,7 @@ import { AuthProvider } from '../auth/AuthContext';
 import { restaurerTheme, ThemeProvider, useTheme } from '../theme';
 import IntroLogo, { aUneIntro } from '../intro/IntroLogo';
 import { chargerIdentite, identiteEcole } from '../ecole';
+import { lireInstallation } from '../installation';
 import { appliquerMarque } from '../marque';
 import { ecranDeLien } from '../alertes/liens';
 
@@ -32,8 +33,11 @@ export default function Racine() {
   useEffect(() => {
     restaurerLangue().finally(() => setLangueChargee(true));
     restaurerTheme().then(setPreferenceTheme);
-    // L'école avant le premier écran : nom dans les textes, couleurs sur les thèmes
-    chargerIdentite()
+    // L'installation, puis l'école, avant le premier écran : nom dans les textes, couleurs sur les
+    // thèmes. AuthProvider n'est monté qu'ensuite : la session est lue pour la bonne installation (MOB-07)
+    lireInstallation()
+      .catch(() => null)
+      .then(() => chargerIdentite())
       .then((identite) => {
         nommerEcole(identite);
         appliquerMarque(identite);

@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { configurerHorloge } from '../../shared/dates.js';
-import { API_PLANNER } from './config';
+import { apiPlanner, origine } from './config';
 
 /**
  * Identité de l'école (D-21, lots ME-1 et ME-11) : nom, nom court, nom du produit, couleurs,
@@ -28,10 +28,11 @@ const lireCopie = async () => {
 };
 
 const lireServeur = async (lire = fetch) => {
+  if (!origine()) return null;
   const controle = new AbortController();
   const minuterie = setTimeout(() => controle.abort(), ATTENTE_MAX_MS);
   try {
-    const reponse = await lire(`${API_PLANNER}/etablissement`, { signal: controle.signal });
+    const reponse = await lire(`${apiPlanner()}/etablissement`, { signal: controle.signal });
     return reponse.ok ? await reponse.json() : null;
   } catch {
     return null;
@@ -56,8 +57,27 @@ export const chargerIdentite = async (lire = fetch) => {
   return courante;
 };
 
+/** Changement d'installation (MOB-07) : la copie de l'ancienne école est effacée. */
+export const oublierIdentite = async () => {
+  courante = IDENTITE_PLANNER;
+  await AsyncStorage.removeItem(CLE).catch(() => {});
+};
+
+/**
+ * Installation confirmée (MOB-07) : l'identité lue à la vérification devient celle de l'application
+ * et sa copie, sans relire le serveur. Les couleurs suivent au lancement suivant (feuilles de styles
+ * créées une fois par thème).
+ */
+export const adopterIdentite = async (identite) => {
+  // Le nom court manque à une réponse ancienne : le nom le remplace (la copie l'exige)
+  courante = { ...IDENTITE_PLANNER, nom_court: identite.nom, ...identite };
+  configurerHorloge(courante.horloge);
+  await AsyncStorage.setItem(CLE, JSON.stringify(courante)).catch(() => {});
+  return courante;
+};
+
 /** Identité chargée au lancement. */
 export const identiteEcole = () => courante;
 
 /** Adresse du logo de l'école, ou null (l'application affiche alors le nom seul). */
-export const adresseLogo = (identite = courante) => (identite.logo ? `${API_PLANNER}/etablissement/logo?v=${identite.logo.version}` : null);
+export const adresseLogo = (identite = courante) => (identite.logo ? `${apiPlanner()}/etablissement/logo?v=${identite.logo.version}` : null);
