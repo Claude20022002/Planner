@@ -63,6 +63,7 @@ Recopié du [parcours et applications](../parcours-et-applications.md), § 5, va
 | EDT-05 | Paramètres datés complets : un réglage change à une date, sans toucher le passé | ME-2b complet | 7 | L | MOT-01 | reporté |
 | EDT-06 | Convocations aux examens : salle, place et heure par élève, liste d'émargement, PDF en français, anglais et arabe | — | 3 | S | les étudiants du modèle actuel (VSC-02 retirée le 26 nov., décision du chef) | à faire |
 | EDT-08 | Modèles d'emploi du temps proposés aux établissements : chaque école choisit son rythme (au mois, au semestre, à l'année) ; préparation, publication, vue, PDF et envoi suivent ce rythme. Le modèle au mois d'aujourd'hui reste celui par défaut (demande du chef du 29 nov.) | — | libre | L | EDT-04 ; le réglage de l'école dans ADM ; les périodes du moteur (MOT) | à faire : plan au chef (choix de produit) ; ensuite, le site (VIT-25) cesse de ne montrer que le mois |
+| EDT-10 | Validation de l'emploi du temps par la direction avant publication : le responsable pédagogique demande la validation, la direction valide ou renvoie avec un motif, le responsable publie ensuite, jamais avant ; journal de qui demande, valide et publie (ADM-01, réponse 6b ; chef, 6 déc. ; numéro par le coordinateur) | — | libre | M | ADM-01, lot c2 (droit « valider ») ; EDT-04 (publication) | à faire, après le lot c2 d'ADM-01 |
 
 EDT-07 (équipements et matériel) est passée dans [RES](RES-ressources.md) le 4 déc., avec son numéro.
 

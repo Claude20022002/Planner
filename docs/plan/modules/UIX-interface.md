@@ -43,6 +43,7 @@
 | UIX-11 | Tableau de bord de l'administration refait à la charte et complété des chiffres que la base contient déjà, chaque chiffre avec sa période et un volet de ses lignes ([plan court](../../conception/interface/uix-11-tableau-de-bord.md)) | — | 2 (hors chantier, chef, 18 nov.) | M | UIX-10b | **fait** (#240, puis le correctif #247 : volet, réponse 10, `?onglet=` ; fusionnées le 21 nov.) ; [suite accueil admin](../../conception/interface/uix-11-accueil-admin.md) réalisée localement : grille compacte, accès réciproques, mois pour les heures et usage, campus pour les prochaines séances |
 | UIX-12 | DESIGN.md réduit à un renvoi vers la charte (`shared/charte/`) et les [règles d'interface](../regles-interface.md), sans nom ni photo d'école (décision du chef du 5 déc. ; constat de l'étude 18, § 12) | — | libre | S | — | à faire |
 | UIX-13 | Guide animé dans les formulaires : composant de Planner (figurines de VIT-26 en planches d'images, sans dépendance), nommé par son rôle, masquable ; d'abord sur les candidatures (INS-01), puis le sondage EC-9 (étude 19, #389 ; chef, 6 déc. : inscrite, **pas ouverte**) | — | libre | S ou M | — | à faire, non ouverte |
+| UIX-14 | Écrans de chaque rôle : accueil, grille et rubriques des huit rôles d'ADM-01 (plan ADM-01, § 4.5), selon les règles d'interface (RI-01 à RI-59) et la charte, maquettes dans le dépôt (chef, 6 déc. ; numéro par le coordinateur) | — | libre | M ou L | le visa d'ADM-01 ; le lot d d'ADM-01 (navigation par application) | à faire, après le visa d'ADM-01 |
 
 ## Critères de « terminé »
 
