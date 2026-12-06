@@ -41,7 +41,7 @@
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
 |---|---|---|---|---|---|---|
 | QUA-01 | `README.md` et `PRODUCT.md` à jour : produit pour toute école, modules, tests, installation | R-4, I-1 de la revue | libre | M | — | à faire |
-| QUA-02 | Découper les contrôleurs trop longs, sans changer leur comportement, chacun couvert par ses tests | A-6 | libre | M par contrôleur | — | à faire |
+| QUA-02 | Découper les contrôleurs trop longs, sans changer leur comportement, chacun couvert par ses tests | A-6 | libre | M par contrôleur | — | en cours : `salleController.js` découpé le 6 déc. (233 → 125 lignes brutes, règles dans `services/planning/salles.js`, exemption ESLint retirée ; [fiche de session](../../sessions/2026-12-06-refactor-qua-02-salle-controller.md), PR #369) ; huit contrôleurs restants, une branche chacun |
 | QUA-03 | Clore l'étude de la pile : une page de critères, la décision du 4 novembre (rien ne change) confirmée ou rouverte | A-4 de la revue | 1 | S | — | en cours : étude faite le 13 nov. ([pile.md](../../conception/qualite/pile.md)), à fusionner |
 | QUA-04 | Reste des dates : plus aucun `toISOString().slice(0,10)` (dans `exportEmploiDuTemps.js`) | B-2 | libre | S | — | en cours : code fait |
 | QUA-05 | Supprimer les branches et les dossiers de travail morts, après vérification de leur contenu ; fermer #40 | C-1, P-57 | libre | S | — | à faire |
