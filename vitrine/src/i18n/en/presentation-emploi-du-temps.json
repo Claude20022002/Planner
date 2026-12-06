@@ -4,17 +4,29 @@
     "calcul": {
       "titre": "Generate a timetable",
       "description": "Choose a period and the programmes to include, then start the calculation.",
-      "image": "Timetable generation form with the period and programmes selected."
+      "image": "Timetable generation form with the period and programmes selected.",
+      "etapes": [
+        "On the generation tab, choose the period and the programmes to include.",
+        "Start the calculation and wait for the generation report."
+      ]
     },
     "rapport": {
       "titre": "Read the generation report",
       "description": "See which sessions were created and what needs fixing. The report links to the relevant settings.",
-      "image": "Generation summary and a list of items to fix."
+      "image": "Generation summary and a list of items to fix.",
+      "etapes": [
+        "Review the sessions created and open the items that need fixing."
+      ]
     },
     "publication": {
       "titre": "Publish the month’s changes",
       "description": "In the monthly timetable, check the affected classes and confirm publication for the programme.",
-      "image": "Monthly timetable showing the classes with changes awaiting publication."
+      "image": "Monthly timetable showing the classes with changes awaiting publication.",
+      "etapes": [
+        "Open the generated timetables and check a class schedule.",
+        "In the monthly timetable, select a class from the programme and publish.",
+        "Download the timetable as a PDF or Excel file, or subscribe to the calendar in Settings."
+      ]
     },
     "report": {
       "titre": "Request a session reschedule",
@@ -23,18 +35,7 @@
     }
   },
   "guide": {
-    "lien": "View the guide",
-    "titre": "How to generate and publish a timetable",
-    "etapes": [
-      "On the generation tab, choose the period and the programmes to include.",
-      "Start the calculation and wait for the generation report.",
-      "Review the sessions created and open the items that need fixing.",
-      "Open the generated timetables and check a class schedule.",
-      "In the monthly timetable, select a class from the programme and publish.",
-      "Download the timetable as a PDF or Excel file, or subscribe to the calendar in Settings."
-    ],
-    "grille": "Generated timetable grid for one class.",
-    "mois": "Print / PDF"
+    "lien": "View the guide"
   },
   "faq": {
     "titre": "Timetable questions",
@@ -44,12 +45,20 @@
         "reponse": "Students see the published monthly timetable. The administration or programme lead publishes new sessions after reviewing them."
       },
       {
-        "question": "What happens if some courses are only partially scheduled?",
-        "reponse": "The report shows partially scheduled courses and items that need fixing. Its links open the relevant screens."
+        "question": "Will every session be placed?",
+        "reponse": "Not always. The report shows partially scheduled courses and items that need fixing. Its links open the relevant screens."
       },
       {
-        "question": "Can a teacher reschedule a session?",
-        "reponse": "The teacher proposes an available time slot. The administration reviews the request."
+        "question": "Can we make changes after the calculation?",
+        "reponse": "Yes. Every calculation is kept as a version, and you can go back to an earlier one whenever you want. To move a session, the teacher proposes an available time slot, and the administration reviews the request. After you change a setting, you run the calculation again."
+      },
+      {
+        "question": "Is the data protected?",
+        "reponse": "Everyone opens only what their role allows. Two-factor authentication protects sign-in, and it is required for the administration. Sign-ins are recorded in a log the administration can review.",
+        "lien": {
+          "texte": "Security and data",
+          "page": "securite"
+        }
       }
     ]
   }

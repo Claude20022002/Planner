@@ -8,6 +8,27 @@
     "titre": "",
     "accroche": ""
   },
+  "probleme": {
+    "surtitre": "",
+    "titre": "",
+    "cartes": [
+      {
+        "titre": "",
+        "texte": "",
+        "ancre": ""
+      },
+      {
+        "titre": "",
+        "texte": "",
+        "ancre": ""
+      },
+      {
+        "titre": "",
+        "texte": "",
+        "ancre": ""
+      }
+    ]
+  },
   "calcul": {
     "surtitre": "",
     "titre": "",
@@ -42,6 +63,28 @@
         "titre": "",
         "texte": ""
       },
+      {
+        "titre": "",
+        "texte": ""
+      },
+      {
+        "titre": "",
+        "texte": ""
+      },
+      {
+        "titre": "",
+        "texte": ""
+      },
+      {
+        "titre": "",
+        "texte": ""
+      }
+    ]
+  },
+  "fonctionnement": {
+    "surtitre": "",
+    "titre": "",
+    "cartes": [
       {
         "titre": "",
         "texte": ""

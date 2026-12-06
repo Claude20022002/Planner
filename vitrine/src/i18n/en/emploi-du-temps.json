@@ -8,6 +8,27 @@
     "titre": "Your semester, worked out.",
     "accroche": "You describe your rooms, teachers, groups and rules. Planner places the sessions, and tells you why when it cannot."
   },
+  "probleme": {
+    "surtitre": "The problem",
+    "titre": "By hand, a timetable is never finished.",
+    "cartes": [
+      {
+        "titre": "Clashes found too late",
+        "texte": "A room, a teacher or a group booked twice at the same time: you find out when term starts.",
+        "ancre": "calcul"
+      },
+      {
+        "titre": "Everything to redo",
+        "texte": "One availability changes, and the whole week has to be reworked.",
+        "ancre": "actions-emploi"
+      },
+      {
+        "titre": "Refusals without a reason",
+        "texte": "A session finds no slot, and nothing says why.",
+        "ancre": "refus"
+      }
+    ]
+  },
   "calcul": {
     "surtitre": "The calculation",
     "titre": "All your rules, kept together.",
@@ -57,6 +78,28 @@
       {
         "titre": "By email",
         "texte": "The timetable can also be sent by email."
+      }
+    ]
+  },
+  "fonctionnement": {
+    "surtitre": "How the calculation works",
+    "titre": "What the calculation does.",
+    "cartes": [
+      {
+        "titre": "Checked before calculating",
+        "texte": "Planner checks your settings and the space available. An impossible combination is refused, and the message names the rule."
+      },
+      {
+        "titre": "Hard rules, then preferences",
+        "texte": "Hard rules are always kept. Among preferences, the ones that weigh most win."
+      },
+      {
+        "titre": "Groups and campuses",
+        "texte": "A lecture also takes up its tutorial and lab groups, and travel time between two campuses is counted."
+      },
+      {
+        "titre": "A reason for every refusal",
+        "texte": "Each session that found no slot is listed with its reason."
       }
     ]
   },

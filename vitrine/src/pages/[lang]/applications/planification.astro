@@ -1,10 +1,11 @@
 ---
-// Page du module « Planification » (VIT-30 ; « Emploi du temps » jusque-là) : le calcul, les refus expliqués, ce qui suit le calcul,
-// puis le report suivi de bout en bout (section de l'accueil). Textes de emploi-du-temps.json et accueil.json, déplacés tels quels.
-import { History, Send, CalendarClock, FileDown, CalendarSync, Mail } from 'lucide-react';
+// Page du module « Planification » (VIT-30 ; « Emploi du temps » jusque-là), dans l'ordre du plan
+// docs/conception/vitrine/vit-30-page-planification.md, § 4.1 : la promesse en titre, le problème, la démonstration
+// (fiche de séance, puis les quatre gestes avec les étapes du guide), les règles tenues, les refus expliqués et ce qui suit
+// le calcul, comment le calcul fonctionne, les questions, puis les blocs communs du gabarit.
+import { History, Send, CalendarClock, FileDown, CalendarSync, Mail, CalendarX2, RefreshCw, CircleHelp, ListChecks, Scale, Route, MessageSquareText } from 'lucide-react';
 import PageModule from '../../../components/applications/PageModule.astro';
 import SectionActions from '../../../components/presentation/SectionActions.astro';
-import GuideEtapes from '../../../components/presentation/GuideEtapes.astro';
 import Faq from '../../../components/socle/Faq.astro';
 import DemonstrationModule from '../../../components/presentation/DemonstrationModule.astro';
 import Presentation from '../../../components/fonctions/Presentation.astro';
@@ -13,7 +14,7 @@ import GrilleCartes from '../../../components/fonctions/GrilleCartes.astro';
 import CaptureEcran from '../../../components/accueil/CaptureEcran.astro';
 import Report from '../../../components/accueil/Report.astro';
 import { traductions } from '../../../i18n/index.js';
-import { cheminsLangues } from '../../../i18n/langues.js';
+import { cheminsLangues, chemin } from '../../../i18n/langues.js';
 
 export const getStaticPaths = cheminsLangues;
 
@@ -28,20 +29,16 @@ const actions = Object.entries(presentation('actions')).map(([id, textes]) => ({
   ...textes,
   media: `/videos/boucles/emploi-du-temps/${id}-${langueMedia}`,
 }));
-const affiche = (id) => {
-  const action = actions.find((a) => a.id === id);
-  return { src: action.media + '.webp', alt: action.image, largeur: 800, hauteur: 500 };
-};
-const capture = (id) => ({
-  src: `/captures/emploi-du-temps/guide-${id}-${langueMedia}.webp`,
-  alt: presentation(`guide.${id}`), largeur: 640, hauteur: 400,
-});
-const images = [affiche('calcul'), affiche('calcul'), affiche('rapport'), capture('grille'), affiche('publication'), capture('mois')];
-const etapes = presentation('guide.etapes').map((texte, i) => ({ texte, image: images[i] }));
+// P1 : chaque difficulté mène à la section de la page qui y répond
+const probleme = t('probleme.cartes').map(({ titre, texte, ancre }) => ({ titre, texte, href: `#${ancre}` }));
 const faq = presentation('faq');
+const questions = faq.questions.map(({ lien, ...entree }) => (lien ? { ...entree, lien: { texte: lien.texte, href: chemin(lang, lien.page) } } : entree));
 ---
-<PageModule langue={lang} cle="emploiDuTemps" titre={t('meta.titre')} description={t('meta.description')} accroche={t('entete.accroche')} guide={presentation('guide.lien')}>
+<PageModule langue={lang} cle="emploiDuTemps" titre={t('meta.titre')} description={t('meta.description')} promesse={t('entete.titre')}
+  accroche={t('entete.accroche')} guide={{ texte: presentation('guide.lien'), ancre: 'actions-emploi' }}>
   <Fragment slot="actions">
+    <GrilleCartes id="probleme" surtitre={t('probleme.surtitre')} titre={t('probleme.titre')} cartes={probleme}
+      icones={[CalendarX2, RefreshCw, CircleHelp]} />
     <DemonstrationModule cle="emploiDuTemps" langue={lang} />
     <SectionActions titre={presentation('titre')} actions={actions} lire={commandes('lire')} pause={commandes('pause')} />
     <Presentation id="calcul" ton="gris" surtitre={t('calcul.surtitre')} titre={t('calcul.titre')} texte={t('calcul.texte')} points={t('calcul.points')}>
@@ -53,7 +50,8 @@ const faq = presentation('faq');
     <GrilleCartes id="suite" surtitre={t('suite.surtitre')} titre={t('suite.titre')} cartes={t('suite.cartes')}
       icones={[History, Send, CalendarClock, FileDown, CalendarSync, Mail]} />
     <Report t={tAccueil} langue={lang} />
+    <GrilleCartes id="fonctionnement" ton="gris" surtitre={t('fonctionnement.surtitre')} titre={t('fonctionnement.titre')}
+      cartes={t('fonctionnement.cartes')} icones={[ListChecks, Scale, Route, MessageSquareText]} />
   </Fragment>
-  <GuideEtapes slot="guide" titre={presentation('guide.titre')} etapes={etapes} />
-  <Faq slot="faq" titre={faq.titre} questions={faq.questions} />
+  <Faq slot="faq" titre={faq.titre} questions={questions} />
 </PageModule>

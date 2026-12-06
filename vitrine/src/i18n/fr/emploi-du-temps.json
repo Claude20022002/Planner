@@ -8,6 +8,27 @@
     "titre": "Votre semestre, calculé.",
     "accroche": "Vous décrivez vos salles, vos enseignants, vos groupes et vos règles. Planner place les séances, et vous dit pourquoi quand il ne le peut pas."
   },
+  "probleme": {
+    "surtitre": "Le problème",
+    "titre": "À la main, un emploi du temps n'est jamais fini.",
+    "cartes": [
+      {
+        "titre": "Des conflits vus trop tard",
+        "texte": "Une salle, un enseignant ou un groupe pris deux fois à la même heure : on le découvre à la rentrée.",
+        "ancre": "calcul"
+      },
+      {
+        "titre": "Tout à refaire",
+        "texte": "Une seule disponibilité change, et la semaine entière est à reprendre.",
+        "ancre": "actions-emploi"
+      },
+      {
+        "titre": "Des refus sans raison",
+        "texte": "Une séance ne trouve pas de place, et rien ne dit pourquoi.",
+        "ancre": "refus"
+      }
+    ]
+  },
   "calcul": {
     "surtitre": "Le calcul",
     "titre": "Toutes vos règles, tenues ensemble.",
@@ -57,6 +78,28 @@
       {
         "titre": "Par courriel",
         "texte": "L'emploi du temps peut aussi être envoyé par courriel."
+      }
+    ]
+  },
+  "fonctionnement": {
+    "surtitre": "Comment le calcul fonctionne",
+    "titre": "Ce que fait le calcul.",
+    "cartes": [
+      {
+        "titre": "Vérifié avant le calcul",
+        "texte": "Planner vérifie vos réglages et la place disponible. Une combinaison impossible est refusée, et le message nomme la règle."
+      },
+      {
+        "titre": "Règles strictes, puis préférences",
+        "texte": "Les règles strictes sont toujours tenues. Entre les préférences, celles qui pèsent le plus l'emportent."
+      },
+      {
+        "titre": "Groupes et campus",
+        "texte": "Un cours magistral occupe aussi ses groupes de TD et de TP, et le temps de trajet entre deux campus est compté."
+      },
+      {
+        "titre": "Une raison par refus",
+        "texte": "Chaque séance qui n'a pas trouvé de place est listée avec sa raison."
       }
     ]
   },
