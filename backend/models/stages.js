@@ -2,6 +2,7 @@ import { DataTypes } from "sequelize";
 import sequelize from "../config/db.js";
 import { SITUATIONS } from "../../shared/anciens.js";
 import { STATUTS_CONVENTION } from "../../shared/conventionsStage.js";
+import { DEMI_JOURNEES, JALONS_STAGE, SOURCES_PRESENCE_STAGE, STATUTS_PRESENCE_STAGE } from "../../shared/presenceStage.js";
 
 /**
  * Modèles des avis de stage et des idées de projet (migration 0103, STA-03 ;
@@ -151,8 +152,51 @@ export const ConventionStage = sequelize.define(
         deposee_le: { type: DataTypes.DATE, allowNull: true },
         signee_le: { type: DataTypes.DATE, allowNull: true },
         refusee_le: { type: DataTypes.DATE, allowNull: true },
+        // STA-02 lot 2 : le référent enseignant, posé à la signature par l'administration
+        referent_id_user: { type: DataTypes.INTEGER, allowNull: true },
+        // Le lien du tuteur : 128 bits en hexadécimal, révocable, une seule convention
+        jeton_suivi: { type: DataTypes.CHAR(32), allowNull: true },
+        jeton_revoque_le: { type: DataTypes.DATE, allowNull: true },
     },
     options("ConventionsStage")
+);
+
+/**
+ * Une demi-journée déclarée en entreprise (STA-02, lot 2) : matin ou après-midi, présent, absent ou
+ * justifié. Elle n'est accrochée à aucune séance — c'est la décision du 6 décembre 2026 — et
+ * l'unicité (convention, date, demi-journée) est portée par la migration 0106.
+ */
+export const PresenceStage = sequelize.define(
+    "PresenceStage",
+    {
+        id_presence_stage: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
+        id_convention: { type: DataTypes.INTEGER, allowNull: false },
+        date: { type: DataTypes.DATEONLY, allowNull: false },
+        demi_journee: { type: DataTypes.ENUM(...DEMI_JOURNEES), allowNull: false },
+        statut: { type: DataTypes.ENUM(...STATUTS_PRESENCE_STAGE), allowNull: false },
+        motif: { type: DataTypes.STRING(200), allowNull: true },
+        source: { type: DataTypes.ENUM(...SOURCES_PRESENCE_STAGE), allowNull: false, defaultValue: "tuteur" },
+        saisi_par: { type: DataTypes.INTEGER, allowNull: true },
+    },
+    options("PresencesStage")
+);
+
+/**
+ * Un jalon du stage (STA-02, lot 2) : démarrage, mi-parcours ou bilan, un de chaque par convention.
+ * Il s'affiche en retard, il ne bloque rien : c'est une information pour la visite de mi-parcours.
+ */
+export const JalonStage = sequelize.define(
+    "JalonStage",
+    {
+        id_jalon: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
+        id_convention: { type: DataTypes.INTEGER, allowNull: false },
+        type: { type: DataTypes.ENUM(...JALONS_STAGE), allowNull: false },
+        prevu_le: { type: DataTypes.DATEONLY, allowNull: true },
+        fait_le: { type: DataTypes.DATE, allowNull: true },
+        commentaire: { type: DataTypes.STRING(500), allowNull: true },
+        valide_par: { type: DataTypes.INTEGER, allowNull: true },
+    },
+    options("JalonsStage")
 );
 
 /** Relations des avis de stage, des idées de projet, des anciens élèves et des conventions. */
@@ -172,4 +216,10 @@ export const relierStages = ({ Users, Filiere, OffreStage }) => {
     ConventionStage.belongsTo(TuteurStage, { foreignKey: "id_tuteur", as: "tuteur" });
     ConventionStage.belongsTo(OffreStage, { foreignKey: "id_offre_stage", as: "offre" });
     TuteurStage.hasOne(ConventionStage, { foreignKey: "id_tuteur", as: "convention" });
+    // STA-02 lot 2 : le référent, la présence en entreprise et les jalons vivent sur la convention
+    ConventionStage.belongsTo(Users, { foreignKey: "referent_id_user", as: "referent", targetKey: "id_user" });
+    PresenceStage.belongsTo(ConventionStage, { foreignKey: "id_convention", as: "convention" });
+    ConventionStage.hasMany(PresenceStage, { foreignKey: "id_convention", as: "presences" });
+    JalonStage.belongsTo(ConventionStage, { foreignKey: "id_convention", as: "convention" });
+    ConventionStage.hasMany(JalonStage, { foreignKey: "id_convention", as: "jalons" });
 };
