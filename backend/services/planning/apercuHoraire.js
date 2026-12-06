@@ -1,6 +1,6 @@
 import { Op } from "sequelize";
 import { enTransaction } from "../../models/acces.js";
-import { Affectation, Cours, Creneau, Evenement, Groupe, Users } from "../../models/index.js";
+import { Affectation, Cours, Creneau, Evenement, Groupe, HistoriqueAffectation, Users } from "../../models/index.js";
 import { aujourdhui } from "./affectationRules.js";
 import { proposerCreneauxSeance } from "./assistant.js";
 import { conflitsCrees, conflitsDuJour, preparerContexte } from "./conflitsHoraire.js";
@@ -15,6 +15,7 @@ import { appliquerRamadan, horairesSurPlage } from "./ramadan.js";
  * confirmation la valide. Rien n'est gardé : l'aperçu se recalcule à chaque ouverture.
  * La proposition de l'assistant se demande séance par séance (réponse 12 du chef : ~80 ms par
  * conflit, près d'une minute pour 560 conflits si l'aperçu les calculait toutes).
+ * Un conflit dont la séance a un forçage tracé depuis la confirmation est marqué « gardé » (question 18).
  */
 
 // Réponse 3 du chef (5 déc.) : avertissement si la période commence dans moins de 14 jours
@@ -37,8 +38,8 @@ const INCLUDE_SEANCE = [
     { model: Users, as: "enseignant", attributes: ["id_user", "nom", "prenom"] },
 ];
 
-/** Séances de la période et occupations de chaque jour, la période confirmée ou non dans `transaction`. */
-const lireEtat = async (evenement, confirmee, { jours, horsPeriode, transaction }) => {
+/** Séances actives de la période, avec leurs heures, la période confirmée ou non dans `transaction`. */
+const lireSeances = async (evenement, confirmee, transaction) => {
     await evenement.update({ date_confirmee: confirmee }, { transaction });
     const seances = await Affectation.findAll({
         where: { date_seance: { [Op.between]: [evenement.date_debut, evenement.date_fin] }, statut: STATUTS_SEANCE_ACTIFS },
@@ -47,6 +48,12 @@ const lireEtat = async (evenement, confirmee, { jours, horsPeriode, transaction 
         transaction,
     });
     await appliquerRamadan(seances, { transaction });
+    return seances;
+};
+
+/** Séances de la période et occupations de chaque jour, la période confirmée ou non dans `transaction`. */
+const lireEtat = async (evenement, confirmee, { jours, horsPeriode, transaction }) => {
+    const seances = await lireSeances(evenement, confirmee, transaction);
     const occupations = new Map();
     for (const jour of jours) occupations.set(jour, await occupationsDuJour(jour, { transaction }));
     const dates = horsPeriode.map((s) => s.date_seance).sort();
@@ -72,9 +79,34 @@ const aDeplacer = (conflit, sansCorrespondance, changees) => {
     return seances.find((id) => sansCorrespondance.has(id)) ?? seances.find((id) => changees.has(id)) ?? seances[0] ?? null;
 };
 
+/** Séances dont l'horaire change avec la période, et séances sans correspondance (heures normales gardées). */
+const comparer = (sans, avec) => {
+    const changees = [];
+    const sansCorrespondance = [];
+    for (const [id, s] of avec) {
+        const avant = sans.get(id);
+        if (hhmm(avant.creneau.heure_debut) !== hhmm(s.creneau.heure_debut) || hhmm(avant.creneau.heure_fin) !== hhmm(s.creneau.heure_fin)) changees.push(decrire(s, avant));
+        else if (s.creneau.variante === "normale" && !s.creneau.get("variante_appliquee")) sansCorrespondance.push(decrire(s));
+    }
+    return { changees, sansCorrespondance };
+};
+
+/** Séances à déplacer gardées par un forçage tracé depuis `depuis` : id → justification. */
+const gardees = async (ids, depuis, transaction) => {
+    if (!ids.length) return new Map();
+    const traces = await HistoriqueAffectation.findAll({
+        where: { id_affectation: ids, force: true, date_action: { [Op.gte]: depuis } },
+        order: [["date_action", "ASC"]],
+        transaction,
+    });
+    return new Map(traces.map((h) => [h.id_affectation, String(h.commentaire ?? "").replace(/^Forcé : /, "")]));
+};
+
 /** Compare la période sans elle et avec elle ; laisse la période confirmée dans `transaction`. */
 const analyser = async (evenement, transaction) => {
     const etaitConfirmee = evenement.date_confirmee;
+    // Date de la confirmation, lue avant que l'analyse ne touche la période
+    const confirmeeLe = evenement.updatedAt;
     const jours = joursEntre(evenement.date_debut, evenement.date_fin);
     const horsPeriode = await Affectation.findAll({
         where: { statut: STATUTS_SEANCE_ACTIFS, [Op.or]: [{ date_seance: { [Op.lt]: evenement.date_debut } }, { date_seance: { [Op.gt]: evenement.date_fin } }] },
@@ -86,13 +118,7 @@ const analyser = async (evenement, transaction) => {
     const sans = await lireEtat(evenement, false, options);
     const avec = await lireEtat(evenement, true, options);
 
-    const changees = [];
-    const sansCorrespondance = [];
-    for (const [id, s] of avec.seances) {
-        const avant = sans.seances.get(id);
-        if (hhmm(avant.creneau.heure_debut) !== hhmm(s.creneau.heure_debut) || hhmm(avant.creneau.heure_fin) !== hhmm(s.creneau.heure_fin)) changees.push(decrire(s, avant));
-        else if (s.creneau.variante === "normale" && !s.creneau.get("variante_appliquee")) sansCorrespondance.push(decrire(s));
-    }
+    const { changees, sansCorrespondance } = comparer(sans.seances, avec.seances);
     const memeHeures = (a, b) => a === b || (a && b && hhmm(a.heure_debut) === hhmm(b.heure_debut) && hhmm(a.heure_fin) === hhmm(b.heure_fin));
     const horsChangees = horsPeriode.filter((s) => !memeHeures(sans.horaires(s.creneau, s.date_seance), avec.horaires(s.creneau, s.date_seance))).length;
 
@@ -118,6 +144,8 @@ const analyser = async (evenement, transaction) => {
     }
     const noms = new Map((await Users.findAll({ where: { id_user: [...new Set(conflits.map((c) => c.id_user).filter(Boolean))] }, attributes: ["id_user", "nom", "prenom"], transaction })).map((u) => [u.id_user, nom(u)]));
     conflits.forEach((c) => c.id_user && (c.enseignant = noms.get(c.id_user) ?? null));
+    const garde = etaitConfirmee ? await gardees([...new Set(conflits.map((c) => c.a_deplacer).filter(Boolean))], confirmeeLe, transaction) : new Map();
+    conflits.forEach((c) => garde.has(c.a_deplacer) && (c.garde = { justification: garde.get(c.a_deplacer) }));
 
     const debutDans = ecartJours(aujourdhui(), evenement.date_debut);
     return {
@@ -168,6 +196,24 @@ export const propositionHoraire = async (idEvenement, idAffectation) => {
         await transaction.rollback();
     }
 };
+
+/**
+ * Retrait d'une période confirmée (dates changées ou suppression) : dans une transaction, les séances
+ * dont l'horaire change sont lues, puis `appliquer(evenement, transaction)` modifie ou supprime la
+ * période. Rend { evenement, changees } ; une période à confirmer ne change rien (changees vide).
+ */
+export const retirerHoraire = (idEvenement, appliquer) =>
+    enTransaction(async (transaction) => {
+        const evenement = await Evenement.findByPk(idEvenement, { transaction, lock: transaction.LOCK.UPDATE });
+        let changees = [];
+        if (evenement.date_confirmee) {
+            const sans = await lireSeances(evenement, false, transaction);
+            const avec = await lireSeances(evenement, true, transaction);
+            ({ changees } = comparer(new Map(sans.map((x) => [x.id_affectation, x])), new Map(avec.map((x) => [x.id_affectation, x]))));
+        }
+        await appliquer(evenement, transaction);
+        return { evenement, changees };
+    });
 
 /** Confirmation : le même calcul, puis la période reste confirmée. */
 export const confirmerHoraire = (idEvenement) =>

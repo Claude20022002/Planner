@@ -2,7 +2,7 @@ import { Op } from "sequelize";
 import { Evenement, Campus, Filiere, Groupe } from "../models/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { pick } from "../utils/validationHelper.js";
-import { preparerPeriode } from "../services/planning/periodesSaisonnieres.js";
+import { preparerPeriode, quitteSonHoraire, retirerPeriode } from "../services/planning/periodesSaisonnieres.js";
 
 /**
  * Événements du calendrier : vacances, fériés, examens, Ramadan, stages, réunions…
@@ -93,6 +93,11 @@ export const updateEvenement = asyncHandler(async (req, res) => {
     const probleme = (await verifierEvenement(data)) ?? (await preparerPeriode(data, evenement));
     if (probleme) return res.status(400).json({ message: "Erreur de validation", error: probleme });
 
+    // Période confirmée dont les dates ou le type changent : ceux dont une séance change sont prévenus (EDT-02)
+    if (quitteSonHoraire(evenement, data)) {
+        const { evenement: modifiee, avis } = await retirerPeriode(evenement, pick(data, EVENEMENT_FIELDS));
+        return res.json({ message: "Événement mis à jour", evenement: modifiee, avis });
+    }
     await evenement.update(pick(data, EVENEMENT_FIELDS));
     res.json({ message: "Événement mis à jour", evenement });
 });

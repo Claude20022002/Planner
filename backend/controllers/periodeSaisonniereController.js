@@ -1,12 +1,16 @@
 import { Evenement } from "../models/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { apercuHoraire, confirmerHoraire, propositionHoraire } from "../services/planning/apercuHoraire.js";
-import { estSaisonnier } from "../services/planning/periodesSaisonnieres.js";
+import { avisConfirmation } from "../services/planning/avisHoraire.js";
+import { estSaisonnier, retirerPeriode } from "../services/planning/periodesSaisonnieres.js";
+import { garderSeance, mettreAReprogrammer } from "../services/planning/traitementHoraire.js";
+import { planification } from "../utils/erreursPlanning.js";
 
 /**
  * Périodes saisonnières du calendrier (EDT-02) : aperçu des effets d'une période, confirmation
- * (seule une période confirmée change les heures) et suppression. Réservé à l'administration
- * (routes). Les autres événements gardent leur contrôleur (evenementController.js).
+ * (seule une période confirmée change les heures) et suppression, chacune avec son avis ; après la
+ * confirmation, traitement des conflits (« à reprogrammer » par lot, « garder »). Réservé à
+ * l'administration (routes). Les autres événements gardent leur contrôleur (evenementController.js).
  */
 
 const introuvable = (res, id) => res.status(404).json({ message: "Événement non trouvé", error: `Aucun événement avec l'ID ${id}` });
@@ -60,11 +64,24 @@ export const confirmerPeriode = async (req, res) => {
         return res.status(409).json({ message: "Période déjà confirmée", error: "Cette période est déjà confirmée : son aperçu reste consultable." });
     }
     const resultat = await confirmerHoraire(evenement.id_evenement);
-    res.json({ message: "Période confirmée", decale: false, ...resultat });
+    const avis = await avisConfirmation(resultat.evenement, resultat.apercu.seances_changees);
+    res.json({ message: "Période confirmée", decale: false, ...resultat, avis });
 };
 
-// 🗑️ Supprimer une période : les séances reprennent leurs heures normales
+// 🗑️ Supprimer une période : les séances reprennent leurs heures normales (avis si elle était confirmée)
 export const supprimerPeriode = async (req, res) => {
-    await req.evenement.destroy();
-    res.json({ message: "Événement supprimé" });
+    const { avis } = await retirerPeriode(req.evenement);
+    res.json({ message: "Événement supprimé", avis });
 };
+
+// 📌 Mettre des séances de la période confirmée « à reprogrammer » : un avis par personne pour le lot
+export const aReprogrammerPeriode = planification(async (req, res) => {
+    const evenement = await periodeDeLaRoute(req, res);
+    if (evenement) res.json(await mettreAReprogrammer(evenement, req.body?.ids_affectation, req.user));
+});
+
+// 🔒 Garder une séance en conflit, par un forçage justifié et tracé
+export const garderPeriode = planification(async (req, res) => {
+    const evenement = await periodeDeLaRoute(req, res);
+    if (evenement) res.json(await garderSeance(evenement, req.body?.id_affectation, req.body?.justification, req.user));
+});

@@ -1,5 +1,7 @@
 import { Op } from "sequelize";
 import { Evenement } from "../../models/index.js";
+import { retirerHoraire } from "./apercuHoraire.js";
+import { avisRetour } from "./avisHoraire.js";
 
 /**
  * Périodes saisonnières (EDT-02) : un événement du calendrier dont le type porte une variante
@@ -9,7 +11,8 @@ import { Evenement } from "../../models/index.js";
  * - toujours non bloquante : une période change les heures, elle n'interdit pas les séances (réponse 14) ;
  * - une seule période saisonnière par date (réponse 6) ;
  * - créée « à confirmer » ; des dates changées la remettent « à confirmer » (réponses 4 et 7).
- * Seule la confirmation, après l'aperçu (apercuHoraire.js), applique ses heures.
+ * Seule la confirmation, après l'aperçu (apercuHoraire.js), applique ses heures. Retirer une période
+ * confirmée (dates ou type changés, suppression) prévient ceux dont une séance reprend ses heures normales.
  */
 
 export const TYPES_SAISONNIERS = ["ramadan"];
@@ -45,4 +48,21 @@ export const preparerPeriode = async (data, existant = null, { transaction } = {
     const inchangee = existant && estSaisonnier(existant.type_evenement) && memesDates(existant, data);
     data.date_confirmee = inchangee ? existant.date_confirmee : false;
     return null;
+};
+
+/** Vrai si la modification `data` retire ses heures à une période confirmée (dates ou type changés). */
+export const quitteSonHoraire = (existant, data) =>
+    estSaisonnier(existant.type_evenement) && existant.date_confirmee && !(estSaisonnier(data.type_evenement) && data.date_confirmee);
+
+/**
+ * Modifie (`champs`) ou supprime (`champs` absent) une période saisonnière. Si elle était confirmée,
+ * un avis va à ceux dont une séance reprend ses heures normales (réponse 7). Rend { evenement, avis }.
+ */
+export const retirerPeriode = async (evenement, champs = null) => {
+    const { evenement: apres, changees } = await retirerHoraire(evenement.id_evenement, (ev, transaction) =>
+        champs ? ev.update(champs, { transaction }) : ev.destroy({ transaction })
+    );
+    // L'avis cite les dates d'avant la modification
+    const avis = await avisRetour(evenement, changees, { supprimee: !champs });
+    return { evenement: apres, avis };
 };
