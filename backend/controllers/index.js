@@ -60,6 +60,7 @@ export * from "./generationAutomatiqueController.js";
 export * from "./campusController.js";
 export * from "./calendrierController.js";
 export * from "./evenementController.js";
+export * from "./periodeSaisonniereController.js";
 export * from "./parametrePlanningController.js";
 export * from "./moteurValeursController.js";
 

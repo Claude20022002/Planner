@@ -2,10 +2,13 @@ import { Op } from "sequelize";
 import { Evenement, Campus, Filiere, Groupe } from "../models/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { pick } from "../utils/validationHelper.js";
+import { preparerPeriode, quitteSonHoraire, retirerPeriode } from "../services/planning/periodesSaisonnieres.js";
 
 /**
  * Événements du calendrier : vacances, fériés, examens, Ramadan, stages, réunions…
  * Un événement « bloquant » interdit les séances de sa portée sur ses dates.
+ * Une période saisonnière (Ramadan) suit en plus les règles de periodesSaisonnieres.js ; son
+ * aperçu, sa confirmation et sa suppression passent par periodeSaisonniereController.js.
  */
 
 const EVENEMENT_FIELDS = [
@@ -75,7 +78,7 @@ export const getEvenementById = asyncHandler(async (req, res) => {
 
 export const createEvenement = asyncHandler(async (req, res) => {
     const data = pick(req.body, EVENEMENT_FIELDS);
-    const probleme = await verifierEvenement(data);
+    const probleme = (await verifierEvenement(data)) ?? (await preparerPeriode(data));
     if (probleme) return res.status(400).json({ message: "Erreur de validation", error: probleme });
 
     const evenement = await Evenement.create({ ...data, id_user_createur: req.user.id_user });
@@ -87,16 +90,21 @@ export const updateEvenement = asyncHandler(async (req, res) => {
     if (!evenement) return introuvable(res, req.params.id);
 
     const data = { ...evenement.toJSON(), ...pick(req.body, EVENEMENT_FIELDS) };
-    const probleme = await verifierEvenement(data);
+    const probleme = (await verifierEvenement(data)) ?? (await preparerPeriode(data, evenement));
     if (probleme) return res.status(400).json({ message: "Erreur de validation", error: probleme });
 
+    // Période confirmée dont les dates ou le type changent : ceux dont une séance change sont prévenus (EDT-02)
+    if (quitteSonHoraire(evenement, data)) {
+        const { evenement: modifiee, avis } = await retirerPeriode(evenement, pick(data, EVENEMENT_FIELDS));
+        return res.json({ message: "Événement mis à jour", evenement: modifiee, avis });
+    }
     await evenement.update(pick(data, EVENEMENT_FIELDS));
     res.json({ message: "Événement mis à jour", evenement });
 });
 
 /**
  * ✔️ Confirmer une date (fête religieuse annoncée officiellement), éventuellement décalée.
- * Les séances touchées par un décalage seront replanifiées en phase P6.
+ * Une période saisonnière se confirme par son aperçu (periodeSaisonniereController.js).
  */
 export const confirmerEvenement = asyncHandler(async (req, res) => {
     const evenement = await Evenement.findByPk(req.params.id);
