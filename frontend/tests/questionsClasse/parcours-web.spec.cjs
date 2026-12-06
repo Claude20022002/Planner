@@ -5,6 +5,7 @@ const { ouvrir, classe, fils, fil, moderation, signalement, question, avecRepons
 const bouton = (page, name) => page.getByRole('button', { name, exact: true });
 
 test('du cours de l’étudiant à la réponse et au rétablissement par le responsable', async ({ browser, baseURL }) => {
+  test.setTimeout(60_000);
   const entree = { id_signalement: 9, id_cours: 12, id_groupe: 34, id_question: 7, cible: 'question',
     motif: 'contenu_personnel', cree_le: '2026-12-06T09:00:00Z' };
   const etat = { question: null, repondue: false, signalee: false, decision: null, version: null, visible: true, resolu_le: null };

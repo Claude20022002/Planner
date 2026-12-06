@@ -13,9 +13,5 @@ module.exports = defineConfig({
     channel: process.env.COU_04_NAVIGATEUR,
     viewport: { width: 390, height: 844 },
   },
-  webServer: {
-    command: `node node_modules/vite/bin/vite.js preview --config tests/questionsClasse/vite.config.mjs --configLoader native --host 127.0.0.1 --port ${port} --strictPort`,
-    cwd: require('node:path').resolve(__dirname, '../..'),
-    url: `http://127.0.0.1:${port}`,
-  },
+  globalSetup: './apercu.cjs',
 });

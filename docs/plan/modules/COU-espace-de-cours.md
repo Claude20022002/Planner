@@ -31,7 +31,7 @@ Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : suppo
   - annonces des enseignants (EC-5, **éteintes** par `ANNONCES_ENSEIGNANTS_ACTIVES`) ;
   - lien de visio (EC-11, migration 0058).
 - **Sondage de l'enseignant à sa classe** (EC-9, migration 0059, fusionné le 7 novembre) : anonyme, derrière l'interrupteur de l'école. Dépouillement papier (EP-18, migration 0091) : l'enseignant saisit les voix papier ; le seuil d'anonymat porte sur les réponses en ligne seulement (décision du chef du 29 nov.), le papier reste toujours visible.
-- **Questions partagées de la classe (COU-04)**. La migration 0104 ajoute les fils, une réponse par fil et les signalements. L'école et chaque groupe sont fermés par défaut. L'étape 2 ajoute le catalogue des classes éligibles, les routes privées, la modération par filière et la purge par école. [Conception visée](../../conception/espace-de-cours/cou-04-questions-classe.md)
+- **Questions partagées de la classe (COU-04)**. La migration 0104 ajoute les fils, une réponse par fil et les signalements. L'école et chaque groupe sont fermés par défaut. L'étape 2 ajoute le catalogue des classes éligibles, les routes privées, la modération par filière et la purge par école. La partie web de l’étape 3 ajoute, dans le cours, les fils paginés, la relecture, la reprise par reçu, les signalements et la file de modération en français, anglais et arabe. [Conception visée](../../conception/espace-de-cours/cou-04-questions-classe.md)
 - **Devoirs** : le code existe (`devoirRoutes`) mais est **éteint** (`DEVOIRS_ACTIFS=false`). Le retour des devoirs avec rendu de fichier est décidé depuis le 25 octobre.
 
 ## Fonctions
@@ -41,7 +41,7 @@ Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : suppo
 | COU-01 | Sondage de l'enseignant à sa classe | EC-9 | libre | S | — | fait (#148) |
 | COU-02 | Devoirs avec rendu de fichier, après une revue de sécurité (taille, type, antivirus, stockage S3 de BIB-05 ; StudyLib n'est plus redéployé, voie B du 21 nov.) | EC-2 | 3 | L | BIB-05 (BIB-01 absorbée) | à faire |
 | COU-03 | Commentaires sur un support ou un devoir | EC-6 | 3 | M | COU-02 | à faire |
-| COU-04 | Questions partagées de la classe | EC-7 (renvoi historique) | 3 | M | — | socle serveur livré localement, recette MySQL et écrans à venir |
+| COU-04 | Questions partagées de la classe | EC-7 (renvoi historique) | 3 | M | — | socle serveur vérifié (#392), écrans web livrés pour relecture, entrée mobile et recette du pilote à venir |
 | COU-05 | « Vu » : l'enseignant sait qui a ouvert un support ou une annonce | EC-8 | 3 | M | — | à faire |
 | COU-06 | Export des notes d'un devoir | R-13 | 3 | S | COU-02 | à faire |
 | COU-08 | Messagerie, si les règles de modération sont tranchées (Q-17) | EC-10 | 5 | L | Q-17 | conditionnel |
