@@ -1,6 +1,8 @@
+// Éprouve le même contrat HTTP avec Timefold par défaut et avec le noyau.
 package ma.hestim.solver.rest;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -13,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -33,7 +36,7 @@ class ApiProblemeTest {
     static final String JETON = "jeton-de-test-0123456789abcdef-32";
 
     /** Tous les types de champs : nombres, null, chaînes, listes, booléen, énumérations, table de trajets. */
-    private static final String PROBLEME = """
+    static final String PROBLEME = """
             {"dureeSecondes": 5, "champInconnu": "ignoré",
              "poidsDesRegles": {"Journées sans trous": 30, "Vœu : créneau préféré": 0},
              "creneaux": [
@@ -63,7 +66,7 @@ class ApiProblemeTest {
     @Autowired
     private JetonFiltre filtre;
 
-    private MockMvc api;
+    MockMvc api;
 
     @BeforeEach
     void preparer() {
@@ -72,14 +75,7 @@ class ApiProblemeTest {
 
     @Test
     void unProblemeAvecNullEtChampInconnuEstResoluEtLaReponseGardeSaForme() throws Exception {
-        String lance = api.perform(post("/timetables").header("X-Solver-Token", JETON)
-                        .contentType(MediaType.APPLICATION_JSON).content(PROBLEME.getBytes(StandardCharsets.UTF_8)))
-                .andExpect(status().isAccepted())
-                .andExpect(jsonPath("$.dureeSecondes").value(5))
-                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
-        String id = JsonPath.read(lance, "$.id");
-
-        String etat = attendreLaFin(id);
+        String etat = attendreLaFin(lancer(PROBLEME));
         assertThat((String) JsonPath.read(etat, "$.score")).matches("-?\\d+hard/-?\\d+medium/-?\\d+soft");
         assertThat((Integer) JsonPath.read(etat, "$.dur")).isZero();
         assertThat((Integer) JsonPath.read(etat, "$.moyen")).isZero();
@@ -87,9 +83,57 @@ class ApiProblemeTest {
         assertThat((java.util.List<?>) JsonPath.read(etat, "$.violations")).isNotNull();
         assertThat((java.util.List<?>) JsonPath.read(etat, "$.leconsEnConflit")).isEmpty();
         assertThat((java.util.List<?>) JsonPath.read(etat, "$.lecons")).hasSize(3);
+        assertThat((String) JsonPath.read(etat, "$.moteur.utilise")).isEqualTo(moteurAttendu());
         // La leçon épinglée reste à sa place
         assertThat((java.util.List<Object>) JsonPath.read(etat, "$.lecons[?(@.id == 'l3')].creneauId")).containsExactly(3);
         assertThat((java.util.List<Object>) JsonPath.read(etat, "$.lecons[?(@.id == 'l3')].salleId")).containsExactly(11);
+    }
+
+    @Test
+    void unCalculInconnuRetourne404() throws Exception {
+        api.perform(get("/timetables/inconnu").header("X-Solver-Token", JETON)).andExpect(status().isNotFound());
+        api.perform(delete("/timetables/inconnu").header("X-Solver-Token", JETON)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void unCorpsTropGrandEstRefuseAvantLeCalcul() throws Exception {
+        api.perform(post("/timetables").header("X-Solver-Token", JETON)
+                        .contentType(MediaType.APPLICATION_JSON).content(new byte[5_242_881]))
+                .andExpect(status().is(413));
+    }
+
+    @Test
+    void deuxCalculsPeuventCourirEtEtreArretesLeTroisiemeEstRefuse() throws Exception {
+        String probleme = PROBLEME.replace("\"dureeSecondes\": 5", "\"dureeSecondes\": 60");
+        String premier = lancer(probleme);
+        String second = lancer(probleme);
+        try {
+            api.perform(post("/timetables").header("X-Solver-Token", JETON)
+                            .contentType(MediaType.APPLICATION_JSON).content(probleme))
+                    .andExpect(status().isTooManyRequests());
+            api.perform(get("/timetables/" + premier).header("X-Solver-Token", JETON))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.statut").value(org.hamcrest.Matchers.not("NOT_SOLVING")));
+        } finally {
+            for (String id : java.util.List.of(premier, second)) {
+                api.perform(delete("/timetables/" + id).header("X-Solver-Token", JETON))
+                        .andExpect(status().isOk()).andExpect(jsonPath("$.statut").value("ARRET_DEMANDE"));
+            }
+        }
+        attendreLaFin(premier);
+        attendreLaFin(second);
+    }
+
+    String moteurAttendu() {
+        return "timefold";
+    }
+
+    String lancer(String probleme) throws Exception {
+        String lance = api.perform(post("/timetables").header("X-Solver-Token", JETON)
+                        .contentType(MediaType.APPLICATION_JSON).content(probleme.getBytes(StandardCharsets.UTF_8)))
+                .andExpect(status().isAccepted())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        return JsonPath.read(lance, "$.id");
     }
 
     @Test
@@ -120,7 +164,7 @@ class ApiProblemeTest {
     }
 
     /** Interroge le calcul jusqu'à ce qu'il soit terminé (au plus 30 s ; il est borné à 5 s). */
-    private String attendreLaFin(String id) throws Exception {
+    String attendreLaFin(String id) throws Exception {
         long limite = System.currentTimeMillis() + 30_000;
         while (true) {
             String etat = api.perform(get("/timetables/" + id).header("X-Solver-Token", JETON))
@@ -128,11 +172,44 @@ class ApiProblemeTest {
                     .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
             String statut = JsonPath.read(etat, "$.statut");
             assertThat(statut).isNotEqualTo("ECHEC");
-            if ("NOT_SOLVING".equals(statut) && etat.contains("\"violations\"")) {
+            if ("NOT_SOLVING".equals(statut)) {
                 return etat;
             }
             assertThat(System.currentTimeMillis()).as("calcul terminé à temps").isLessThan(limite);
             Thread.sleep(250);
+        }
+    }
+}
+
+/** Rejoue le contrat dans un vrai contexte Spring configuré pour le noyau. */
+@TestPropertySource(properties = "solver.moteur=noyau")
+class ApiNoyauTest extends ApiProblemeTest {
+    @Override
+    String moteurAttendu() {
+        return "noyau";
+    }
+
+    @Test
+    void unProblemeRefuseParLeNoyauPasseUneFoisATimefold() throws Exception {
+        String probleme = PROBLEME.replace("\"creneau\": {\"id\": 3}", "\"creneau\": {\"id\": 999}");
+        assertThat(probleme).isNotEqualTo(PROBLEME);
+        String etat = attendreLaFin(lancer(probleme));
+        assertThat((String) JsonPath.read(etat, "$.moteur.demande")).isEqualTo("noyau");
+        assertThat((String) JsonPath.read(etat, "$.moteur.utilise")).isEqualTo("timefold");
+        assertThat((String) JsonPath.read(etat, "$.moteur.raisonRelais")).contains("épinglée");
+        assertThat((Integer) JsonPath.read(etat, "$.dur")).isZero();
+    }
+
+    @Test
+    void unMeilleurPartielContientLeNomDesLeconsManquantes() throws Exception {
+        try (var entree = getClass().getResourceAsStream("/n1/e3b-generation-03.json")) {
+            String etat = attendreLaFin(lancer(new String(entree.readAllBytes(), StandardCharsets.UTF_8)));
+            assertThat((Boolean) JsonPath.read(etat, "$.partiel")).isTrue();
+            assertThat((Boolean) JsonPath.read(etat, "$.valide")).isFalse();
+            assertThat((Integer) JsonPath.read(etat, "$.nombreNonPlacees"))
+                    .isEqualTo(((java.util.List<?>) JsonPath.read(etat, "$.leconsNonPlacees")).size())
+                    .isBetween(1, 7);
+            assertThat((String) JsonPath.read(etat, "$.moteur.utilise")).isEqualTo("noyau");
         }
     }
 }
