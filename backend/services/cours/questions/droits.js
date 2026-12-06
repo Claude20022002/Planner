@@ -19,8 +19,10 @@ const compteActif = async (user, transaction) => {
 };
 
 const portee = (groupe, groupes) => [groupe, ...descendants(groupe, groupes)];
+// MySQL renvoie le booléen du groupe sous forme de 0 ou 1 dans les lignes brutes.
 const porteeEligible = (groupe, groupes) => Boolean(groupe?.id_annee) &&
-    portee(groupe, groupes).every((g) => g.questions_classe_eligibles === true && g.id_annee === groupe.id_annee);
+    portee(groupe, groupes).every((g) =>
+        (g.questions_classe_eligibles === true || g.questions_classe_eligibles === 1) && g.id_annee === groupe.id_annee);
 const anneeOuverte = (annee, jour) => annee && annee.date_debut <= jour && jour <= annee.date_fin;
 
 const dirige = (idUser, transaction, idFiliere) => ResponsableFiliere.findAll({

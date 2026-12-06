@@ -31,6 +31,7 @@ Livrer le socle et les règles des questions de classe demandés par le coordina
 
 ## Vérifié
 
+- Reprise du 6 décembre après la recette MySQL 8.4.13. L’éligibilité des groupes accepte `1` et `true` et ferme la portée dès qu’un descendant vaut `0`. Le nouveau test échoue sur l’ancien garde, puis les 59 tests COU-04 passent. Les réponses de `lecture.js` sont des instances Sequelize dont `visible` est un booléen. Le bundle `2026-12-06-cou-04-booleens.bundle` prolonge `2586e6c1` pour la recette des 16 cas MySQL et de leurs contre-épreuves par le coordinateur.
 - **794 tests unitaires réussis dans 62 suites**, dont **58 tests COU-04** dans trois suites. ESLint sur les 31 fichiers serveur, syntaxe des deux suites MySQL, DDL et jointures formées par Sequelize sans connexion et `git diff --check` conformes. Les 58 tests ciblés passent aussi avec `APP_TIMEZONE=Pacific/Auckland` et `TZ=America/Los_Angeles`.
 - **16 intégrations MySQL écrites et collectées**, dont **3 à deux écoles**. Le coordinateur les exécutera. **46 contre-épreuves unitaires sur 46 détectées** dans une copie locale. À chaque modification temporaire, Jest a signalé un échec d’assertion dans le cas ciblé, puis la ligne a été restaurée.
 - Le travail d’interface, l’avis de publication, FR/EN/AR, l’accessibilité, la coupure vue depuis les écrans et la procédure d’ouverture du pilote sont à l’étape 3. La recette MySQL doit encore confirmer les écritures sous verrou, les contraintes réelles et la reprise de purge d’une école à l’autre.

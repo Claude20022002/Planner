@@ -77,6 +77,17 @@ test.each([false, null, undefined])("un TD sans éligibilité explicite (%s) res
     await expect(proteger()).rejects.toMatchObject({ status: 404 });
 });
 
+test("le résultat brut MySQL ouvre les groupes à 1 et ferme la portée d'un groupe à 0", async () => {
+    banc.modeles.Groupe.findAll.mockResolvedValue(banc.groupes.map((g) => ({
+        ...g, questions_classe_eligibles: g.id_groupe === 3 ? 0 : 1,
+    })));
+
+    const classes = await banc.executer(() => classesQuestions(auteur, instant));
+    expect(classes.map((c) => c.id_groupe)).toEqual([4, 2]);
+    await expect(proteger()).resolves.toMatchObject({ id_groupe: 2 });
+    await expect(proteger(auteur, { ...classe, idGroupe: 1 })).rejects.toMatchObject({ status: 404 });
+});
+
 test("un seul descendant fermé ferme le parent et laisse le groupe frère ouvert à ses membres", async () => {
     banc.groupes[3].questions_classe_eligibles = false;
     await expect(proteger(auteur, { ...classe, idGroupe: 1 })).rejects.toMatchObject({ status: 404 });
