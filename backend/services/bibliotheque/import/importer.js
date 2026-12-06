@@ -3,7 +3,7 @@ import { TYPES_DOCUMENT } from "../../../models/bibliotheque.js";
 import { ErreurMetier } from "../../planning/enseignements.js";
 import { enregistrerDocument } from "../documents.js";
 import { empreinte } from "../fichiers.js";
-import { lireArchive } from "./archive.js";
+import { parcourirArchive } from "./archive.js";
 import { analyserChemin } from "./chemin.js";
 
 /**
@@ -67,7 +67,8 @@ const deposer = async (fichier, { id_cours, rangement, origine, annee }) => {
 };
 
 /**
- * Importe une archive.
+ * Importe une archive, **entrée par entrée** : chaque fichier est lu, rangé, déposé, puis son tampon
+ * est relâché avant que le suivant ne soit lu (plan § 6.4 : 20 Mo d'archive plus une entrée au plus).
  * @param {Buffer} archive corps brut de la requête
  * @param {{ type?: string, annee?: string|number }} options type de repli (`?type=`) et année (`?annee=`)
  * @param {{ id_user: number, role: string }} utilisateur compte qui lance l'import (la trace seulement :
@@ -76,39 +77,36 @@ const deposer = async (fichier, { id_cours, rangement, origine, annee }) => {
  */
 export const importerArchive = async (archive, { type, annee } = {}, utilisateur) => {
     const anneeValide = anneeConcernee(annee);
-    const lu = await lireArchive(archive);
-    const refus = [...lu.refus];
 
-    const analyses = lu.fichiers.map((fichier) => ({
-        fichier,
-        analyse: analyserChemin(fichier.chemin, { typeParDefaut: type, typesAcceptes: TYPES_DOCUMENT }),
-    }));
-
-    const aRanger = analyses.filter(({ analyse }) => analyse.rangement);
-    for (const { fichier, analyse } of analyses) {
-        if (analyse.refus) refus.push({ chemin: fichier.chemin, motif: analyse.refus });
-    }
-
-    const referentiel = aRanger.length ? await lireReferentiel() : null;
+    // Le référentiel n'est lu qu'à la première entrée rangeable : une archive faite uniquement de
+    // refus ne touche pas aux tables.
+    let referentiel = null;
     let crees = 0;
     let dejaPresents = 0;
-    for (const { fichier, analyse } of aRanger) {
+
+    /** Range et dépose une entrée ; rend le motif d'un refus, ou rien si elle est acceptée. */
+    const traiter = async ({ chemin, contenu }) => {
+        const analyse = analyserChemin(chemin, { typeParDefaut: type, typesAcceptes: TYPES_DOCUMENT });
+        if (analyse.refus) return analyse.refus;
+
         const { rangement } = analyse;
+        referentiel ??= await lireReferentiel();
         const cours = resoudreCours(rangement, referentiel);
-        if (cours.motif) {
-            refus.push({ chemin: fichier.chemin, motif: cours.motif });
-            continue;
-        }
-        const origine = `import:${empreinte(fichier.contenu)}`;
+        if (cours.motif) return cours.motif;
+
+        const origine = `import:${empreinte(contenu)}`;
         if (await dejaImporte(origine)) {
             dejaPresents += 1;
-            continue;
+            return null;
         }
-        const resultat = await deposer(fichier, { id_cours: cours.id_cours, rangement, origine, annee: anneeValide });
+        const resultat = await deposer({ contenu }, { id_cours: cours.id_cours, rangement, origine, annee: anneeValide });
         if (resultat.etat === "cree") crees += 1;
         else if (resultat.etat === "deja_present") dejaPresents += 1;
-        else refus.push({ chemin: fichier.chemin, motif: resultat.motif });
-    }
+        else return resultat.motif;
+        return null;
+    };
+
+    const { refus } = await parcourirArchive(archive, traiter);
 
     // La trace est le journal du serveur : le compte, les nombres, l'horodatage — jamais les noms de fichiers
     console.log(`--> [import-bibliotheque] compte=${utilisateur?.id_user ?? "?"} crees=${crees} deja_presents=${dejaPresents} refuses=${refus.length} le=${new Date().toISOString()}`);
