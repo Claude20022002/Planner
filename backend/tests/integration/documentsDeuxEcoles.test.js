@@ -10,6 +10,7 @@ import { DocumentDelivre, JournalSecurite, ModeleDocument, Users } from "../../m
 import { emettreDocument } from "../../services/documents/delivrance.js";
 import { verifierParCode } from "../../services/documents/verification.js";
 import { definirEnvoiArchiveS3 } from "../../services/documents/stockageArchive.js";
+import { assurerModelesDeDepart } from "../../services/documents/modelesDeDepart.js";
 
 /**
  * Documents vérifiables (plan DOC-01 § 8 ; DOC-02 § 8) : délivrance par l'administration, droits,
@@ -72,7 +73,13 @@ const statutDe = async (promesse) => {
     throw new Error("aucune erreur levée");
 };
 
-const modeleDe = (dans) => dans(() => ModeleDocument.findOne({ where: { code_type: "certificat_scolarite" } }));
+// Les modèles de départ ne sont pas semés par les migrations : ils s'installent à la première
+// lecture de l'administration (services/documents/modelesDeDepart.js, plan DOC-01 § 6).
+const modeleDe = (dans) =>
+    dans(async () => {
+        await assurerModelesDeDepart();
+        return ModeleDocument.findOne({ where: { code_type: "certificat_scolarite" } });
+    });
 
 beforeAll(async () => {
     await resetDatabase();
@@ -302,8 +309,18 @@ describe("migration 0094 puis 0096", () => {
         await migrateurPour(connexionB).up();
         expect(await tables()).toEqual(["DocumentsDelivres", "ModelesDocuments"]);
         expect(await colonnes()).toHaveLength(5);
+        // Une base neuve reste vide : la migration ne sème aucune ligne (invariant de baseNeuve)
+        expect(await dansB(() => ModeleDocument.count())).toBe(0);
+
+        // Le jeu de départ arrive à la première lecture de l'administration, et une seule fois
+        await dansB(() => assurerModelesDeDepart());
         expect(await dansB(() => ModeleDocument.count())).toBe(4);
         expect(await dansB(() => ModeleDocument.count({ where: { code_type: "diplome" } }))).toBe(1);
+        await dansB(() => assurerModelesDeDepart());
+        expect(await dansB(() => ModeleDocument.count())).toBe(4);
+
+        // La base de B a été recréée : ses modèles repartent du jeu de départ
+        modeles.B = await modeleDe(dansB);
     });
 });
 

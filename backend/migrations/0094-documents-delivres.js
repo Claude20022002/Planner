@@ -7,23 +7,13 @@
  *
  * Le statut et le type sont des chaînes contrôlées par les règles partagées (shared/documents.js),
  * comme DocumentsBibliotheque (BIB-05) : DOC-02 ajoute `revoque` et le type `diplome` sans altérer
- * un ENUM. Trois modèles de départ, fictifs et désactivables, sont posés ici : une installation
- * neuve peut délivrer sans qu'on ait écrit de modèle.
+ * un ENUM. Aucune ligne n'est écrite ici : une base neuve reste vide de données, et le jeu de modèles
+ * de départ s'installe à la première lecture de l'administration
+ * (services/documents/modelesDeDepart.js, plan DOC-01 § 6).
  *
  * Retour arrière : les deux tables sont retirées, dans l'ordre inverse de leurs liens.
  */
 
-const MODELE_CERTIFICAT = `L'établissement {{ecole}} atteste que {{prenom}} {{nom}}, numéro {{numero_etudiant}}, est inscrit au niveau {{niveau}} pour l'année {{annee}}.
-
-Le présent certificat est délivré à la demande de l'intéressé pour servir et valoir ce que de droit.`;
-
-const MODELE_ASSIDUITÉ = `L'établissement {{ecole}} atteste que {{prenom}} {{nom}}, numéro {{numero_etudiant}}, inscrit au niveau {{niveau}}, a suivi avec assiduité l'enseignement de l'année {{annee}}.
-
-Attestation délivrée le {{date_delivrance}}.`;
-
-const MODELE_RELEVE = `Relevé de l'année {{annee}} — {{prenom}} {{nom}}, numéro {{numero_etudiant}}, niveau {{niveau}}, établissement {{ecole}}.
-
-Ce relevé ne porte pas le détail des notes ; il atteste la période couverte et l'inscription.`;
 
 export const up = async ({ queryInterface }) => {
     const { DataTypes } = await import("sequelize");
@@ -70,12 +60,6 @@ export const up = async ({ queryInterface }) => {
     await queryInterface.addIndex("DocumentsDelivres", ["id_user"], { name: "document_personne" });
     await queryInterface.addIndex("DocumentsDelivres", ["statut"], { name: "document_statut" });
     await queryInterface.addIndex("DocumentsDelivres", ["id_modele"], { name: "document_modele" });
-
-    await queryInterface.bulkInsert("ModelesDocuments", [
-        { code_type: "certificat_scolarite", titre: "Certificat de scolarité", corps_modele: MODELE_CERTIFICAT, demandable: false, validite_jours: null, actif: true, createdAt: new Date(), updatedAt: new Date() },
-        { code_type: "attestation", titre: "Attestation d'assiduité", corps_modele: MODELE_ASSIDUITÉ, demandable: false, validite_jours: null, actif: true, createdAt: new Date(), updatedAt: new Date() },
-        { code_type: "releve", titre: "Relevé d'inscription", corps_modele: MODELE_RELEVE, demandable: false, validite_jours: null, actif: true, createdAt: new Date(), updatedAt: new Date() },
-    ]);
 };
 
 /** Retire les deux tables, dans l'ordre inverse de leurs liens. */

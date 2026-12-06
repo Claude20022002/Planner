@@ -11,18 +11,14 @@ import { champsImprimes } from "../../shared/documents.js";
  *    vides tant qu'aucun dépôt n'a réussi (« archiver à nouveau »).
  *
  * Le statut et le type restent des chaînes contrôlées par shared/documents.js : `revoque` et
- * `diplome` n'altèrent aucun ENUM. Un modèle de diplôme neutre est posé, fictif et désactivable ;
- * il ne porte aucun libellé d'État, de ministère ni d'accréditation (plan, Q10 et Q16).
+ * `diplome` n'altèrent aucun ENUM. Le modèle de diplôme neutre (fictif, désactivable, sans libellé
+ * d'État ni d'accréditation — plan Q10 et Q16) fait partie du jeu de départ créé à la première
+ * lecture de l'administration : cette migration ne sème aucune ligne
+ * (services/documents/modelesDeDepart.js, plan DOC-01 § 6).
  *
- * Retour arrière : colonnes retirées, modèle de départ effacé ; les documents déjà délivrés gardent
- * leur contenu figé, seule la révocation et l'archive disparaissent.
+ * Retour arrière : colonnes retirées ; les documents déjà délivrés gardent leur contenu figé, seule
+ * la révocation et l'archive disparaissent.
  */
-
-const MODELE_DIPLOME = `L'établissement {{ecole}} certifie que {{prenom}} {{nom}}, numéro {{numero_etudiant}}, a accompli le parcours « {{titre}} » au titre de l'année {{annee}}.
-
-Le présent diplôme est délivré le {{date_delivrance}}. Son authenticité se vérifie par le code imprimé ci-dessous.`;
-
-const TITRE_DIPLOME = "Diplôme de fin de cycle";
 
 const COLONNES = [
     ["revoque_le", "DATE", {}],
@@ -48,25 +44,9 @@ export const up = async ({ queryInterface }) => {
             replacements: [JSON.stringify(champsImprimes({ corps: modele.corps_modele })), modele.id_modele],
         });
     }
-
-    await queryInterface.bulkInsert("ModelesDocuments", [
-        {
-            code_type: "diplome",
-            titre: TITRE_DIPLOME,
-            corps_modele: MODELE_DIPLOME,
-            demandable: false,
-            // Pas d'expiration métier pour un diplôme (plan, Q7)
-            validite_jours: null,
-            actif: true,
-            champs_publics: JSON.stringify(champsImprimes({ corps: MODELE_DIPLOME })),
-            createdAt: new Date(),
-            updatedAt: new Date(),
-        },
-    ]);
 };
 
 export const down = async ({ queryInterface }) => {
-    await queryInterface.bulkDelete("ModelesDocuments", { code_type: "diplome", titre: TITRE_DIPLOME });
     for (const [nom] of [...COLONNES].reverse()) {
         await queryInterface.removeColumn("DocumentsDelivres", nom);
     }

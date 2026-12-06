@@ -6,6 +6,7 @@ import { sceller } from "./empreinte.js";
 import { tirerCodeLibre } from "./numerotation.js";
 import { documentIntrouvable, enDate, exigerAdmin, presenterDocument } from "./commun.js";
 import { archiverSansBloquer } from "./archive.js";
+import { assurerModelesDeDepart } from "./modelesDeDepart.js";
 
 /**
  * Délivrance et registre des documents (DOC-01, docs/conception/documents/doc-01-certificats.md ;
@@ -65,9 +66,13 @@ const listeBlanche = (valeur, corps) => (Array.isArray(valeur) ? valeur.map(Stri
 
 // ── Modèles ──────────────────────────────────────────────────────────────
 
-/** Les modèles de l'école ; l'administration seule les lit (elle seule délivre). */
+/**
+ * Les modèles de l'école ; l'administration seule les lit (elle seule délivre). La première lecture
+ * pose le jeu de départ (plan DOC-01 § 6 : « seedés ou créés à la première ouverture admin »).
+ */
 export const listeModeles = async (user) => {
     exigerAdmin(user);
+    await assurerModelesDeDepart();
     const modeles = await ModeleDocument.findAll({ order: [["code_type", "ASC"], ["titre", "ASC"]] });
     return modeles.map(presenterModele);
 };
