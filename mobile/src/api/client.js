@@ -1,4 +1,4 @@
-import { API_BIBLIO, API_PLANNER, configurationSure } from '../config';
+import { apiBiblio, apiPlanner, configurationSure } from '../config';
 import { effacerJetons, enregistrerJetons, lireIdentifiantInstallation, lireJetons } from '../auth/stockage';
 
 /**
@@ -49,8 +49,8 @@ export const jetonsCourants = () => jetons;
 export const entetesAuthentifies = () => ({ 'X-Client': 'mobile', ...(jetons?.acces ? { Authorization: `Bearer ${jetons.acces}` } : {}) });
 
 const appeler = async (url, { method = 'GET', body, auth = true } = {}) => {
-  if (!configurationSure) throw new ErreurApi(0, 'Configuration non sécurisée', 'CONFIG_HTTP');
-  const appareil = url.startsWith(API_PLANNER) ? await identifiantInstallation() : null;
+  if (!configurationSure()) throw new ErreurApi(0, 'Configuration non sécurisée', 'CONFIG_HTTP');
+  const appareil = url.startsWith(`${apiPlanner()}/`) ? await identifiantInstallation() : null;
   const controleur = new AbortController();
   const minuterie = setTimeout(() => controleur.abort(), DELAI_MS);
   try {
@@ -86,7 +86,7 @@ const renouveler = () => {
   renouvellementEnCours ??= (async () => {
     try {
       if (!jetons?.renouvellement) throw new Error('aucun jeton');
-      const { reponse, donnees } = await appeler(`${API_PLANNER}/auth/refresh`, { method: 'POST', body: { refresh_token: jetons.renouvellement }, auth: false });
+      const { reponse, donnees } = await appeler(`${apiPlanner()}/auth/refresh`, { method: 'POST', body: { refresh_token: jetons.renouvellement }, auth: false });
       if (!reponse.ok || !donnees?.access_token) throw new Error('refus');
       await definirJetons({ acces: donnees.access_token, renouvellement: donnees.refresh_token });
       return true;
@@ -106,7 +106,7 @@ const renouveler = () => {
 export const requete = async (base, chemin, options = {}) => {
   let { reponse, donnees } = await appeler(`${base}${chemin}`, options);
   // StudyLib répond 401 sans code : même traitement que Planner pour un jeton expiré
-  const aRenouveler = reponse.status === 401 && options.auth !== false && (base === API_BIBLIO || CODES_RENOUVELLEMENT.has(donnees?.code));
+  const aRenouveler = reponse.status === 401 && options.auth !== false && (base === apiBiblio() || CODES_RENOUVELLEMENT.has(donnees?.code));
   if (aRenouveler && (await renouveler())) {
     ({ reponse, donnees } = await appeler(`${base}${chemin}`, options));
   }
@@ -114,5 +114,5 @@ export const requete = async (base, chemin, options = {}) => {
   return donnees;
 };
 
-export const planner = (chemin, options) => requete(API_PLANNER, chemin, options);
-export const biblio = (chemin, options) => requete(API_BIBLIO, chemin, options);
+export const planner = (chemin, options) => requete(apiPlanner(), chemin, options);
+export const biblio = (chemin, options) => requete(apiBiblio(), chemin, options);

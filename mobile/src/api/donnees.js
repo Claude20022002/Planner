@@ -1,5 +1,5 @@
 import { byStart, toBoardSession, toLocalISODate } from '../../../shared/session.js';
-import { API_BIBLIO, API_PLANNER } from '../config';
+import { apiBiblio, apiPlanner } from '../config';
 import { biblio, entetesAuthentifies, planner } from './client';
 
 /**
@@ -95,7 +95,7 @@ export const repondreSondage = (id, idChoix) => planner(`/sondages/${encodeURICo
 export const chargerAvisStage = async () => (await biblio('/internship-reviews/recent'))?.data ?? [];
 
 /** Photo d'un retour de stage : servie par l'API, avec le jeton (jamais par un lien public) */
-export const sourcePhotoStage = (id) => ({ uri: `${API_BIBLIO}/internship-reviews/${encodeURIComponent(id)}/photo`, headers: entetesAuthentifies() });
+export const sourcePhotoStage = (id) => ({ uri: `${apiBiblio()}/internship-reviews/${encodeURIComponent(id)}/photo`, headers: entetesAuthentifies() });
 
 /** Idées de projets (12 par page), avec recherche facultative : { idees, suite } */
 export const chargerIdeesProjet = async (q = '', page = 1) => {
@@ -200,7 +200,7 @@ export const repondreDirect = (id, index, reponse) => planner(`/quiz-direct/${en
 
 /** Image d'une question du direct : source du composant Image, avec le jeton (l'adresse est protégée) */
 export const sourceMediaDirect = (id, idMedia) => ({
-  uri: `${API_PLANNER}/quiz-direct/${encodeURIComponent(id)}/medias/${encodeURIComponent(idMedia)}`,
+  uri: `${apiPlanner()}/quiz-direct/${encodeURIComponent(id)}/medias/${encodeURIComponent(idMedia)}`,
   headers: entetesAuthentifies(),
 });
 
