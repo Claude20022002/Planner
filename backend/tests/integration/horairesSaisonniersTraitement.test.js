@@ -1,6 +1,7 @@
+import { jest } from "@jest/globals";
 import { resetDatabase, closeDatabase, createUser, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
-import { Affectation, Appartenir, Campus, Cours, Creneau, DemandeReport, Filiere, Groupe, HistoriqueAffectation, Notification, Salle } from "../../models/index.js";
+import { Affectation, Appartenir, Campus, Cours, Creneau, DemandeReport, EnvoiEdt, Filiere, Groupe, HistoriqueAffectation, Notification, Salle } from "../../models/index.js";
 
 /**
  * EDT-02 : avis et traitement des conflits d'une période saisonnière (plan § 8, tests 7, 8, 13 et 14).
@@ -110,6 +111,8 @@ describe("« À reprogrammer » par lot (test 13)", () => {
     });
 
     test("trois séances d'une personne : un seul avis ; aucun avis par séance ; le circuit R-1 suit", async () => {
+        // Mai déjà publié pour le TD1 : la ligne de A1 doit suivre sans avis par séance
+        const envoi = await EnvoiEdt.create({ id_groupe: s.a1.id_groupe, mois: "2027-05", seances: [{ id: s.a1.id_affectation, date: MARDI, statut: "planifie" }], envoye_le: new Date(), nb_destinataires: 1 });
         const avant = await compter();
         const ids = [s.a1, s.a2, s.a3, s.lundi].map((x) => x.id_affectation);
         const { status, body } = await clients.admin.send("post", url("a-reprogrammer"), { ids_affectation: ids });
@@ -128,6 +131,9 @@ describe("« À reprogrammer » par lot (test 13)", () => {
             expect(d).toMatchObject({ motif: "Horaire saisonnier", statut_demande: "a_reprogrammer", id_user_enseignant: u.profA.id_user, id_user_decision: u.admin.id_user, nouvelle_date: seance.date_seance, date_seance_origine: seance.date_seance });
         }
         expect((await Affectation.findAll({ where: { id_affectation: ids.slice(0, 3) } })).every((a) => a.statut === "a_reprogrammer")).toBe(true);
+        const publiee = (await envoi.reload()).seances.find((l) => l.id === s.a1.id_affectation);
+        expect(publiee).toMatchObject({ statut: "a_reprogrammer", date: MARDI });
+        await envoi.destroy();
 
         // La date se fixe ensuite par la route existante : la demande passe « à confirmer »
         const fixe = await clients.admin.send("patch", `/api/demandes-report/${demandes[0].id_demande}/reprogrammer`, { date: LUNDI_SUIVANT });
@@ -144,6 +150,22 @@ describe("« À reprogrammer » par lot (test 13)", () => {
         expect(body.refus.map((r) => r.raison)).toEqual([expect.stringMatching(/plus active/), expect.stringMatching(/déjà en cours/)]);
         expect(await DemandeReport.count()).toBe(avant);
         expect((await Affectation.findByPk(s.b2.id_affectation)).statut).toBe("planifie");
+    });
+
+    test("le report refuse la séance après la création de sa demande : la demande est retirée, la raison rendue", async () => {
+        // Une autre décision passe entre la création et le report : la demande n'est plus « en attente »
+        const creation = DemandeReport.create.bind(DemandeReport);
+        const espion = jest.spyOn(DemandeReport, "create").mockImplementationOnce((donnees) => creation({ ...donnees, statut_demande: "approuve" }));
+        try {
+            const { status, body } = await clients.admin.send("post", url("a-reprogrammer"), { ids_affectation: [s.b1.id_affectation] });
+            expect(status).toBe(200);
+            expect(body.reprogrammees).toEqual([]);
+            expect(body.refus).toEqual([{ id_affectation: s.b1.id_affectation, raison: expect.stringMatching(/n'attend plus de décision/) }]);
+        } finally {
+            espion.mockRestore();
+        }
+        expect(await DemandeReport.count({ where: { id_affectation: s.b1.id_affectation, motif: "Horaire saisonnier" } })).toBe(0);
+        expect((await Affectation.findByPk(s.b1.id_affectation)).statut).toBe("planifie");
     });
 
     test("les séances mises à reprogrammer sortent de l'aperçu", async () => {
