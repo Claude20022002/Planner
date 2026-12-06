@@ -6,16 +6,17 @@
 |---|---|
 | Demande | Whissy (WhissyMt), 6 décembre 2026 : « la même chose que Visme Forms », avec nos avatars, et chercher des alternatives qui **ne récupèrent aucune donnée** |
 | Rédigé par | Claude Code (Opus 5.5), avec Whissy, le 6 décembre 2026 |
-| Pour qui | le chef, qui tranche les questions du § 7 |
-| Nature | étude sans code dans le dépôt. Le prototype dont parle le § 4 est hors du dépôt, sur le poste de Whissy |
-| État | **à valider par le chef** |
+| Pour qui | le chef, qui a tranché les questions du § 7 |
+| Nature | étude, sans code de produit. Le prototype du § 4 est versé dans `docs/maquettes/guide-formulaire/` (question 8) |
+| État | **tranchée** : le chef le 6 déc. vers 0 h 45 (questions 1 à 5), le coordinateur (questions 6 à 9). Réponses au § 7 |
 
 ## 0. En bref
 
 - **Visme Forms** guide la personne qui remplit un formulaire avec un personnage 3D animé : il salue, montre la question et réagit. L'idée est bonne, mais **les réponses sont stockées chez Visme**. Ses personnages se composent à partir de ses propres éléments : nous n'avons trouvé aucune source qui permette d'importer les nôtres. C'est contraire à EP-13 (« Aucun envoi caché ») dès qu'un élève ou un parent répond.
 - **Aucun autre outil de formulaire ne propose de personnage animé.** C'est ce que montre notre recherche du 6 décembre. Les moteurs libres qu'on héberge soi-même (LimeSurvey, HeyForm, OpnForm, Formbricks) gardent les données chez nous, mais n'ont pas de guide. Ils ajouteraient aussi un service de plus, alors que Planner a déjà ses sondages (EC-9).
 - **Notre prototype fait la même chose que Visme**, avec les figurines Blender de VIT-26, sans aucun envoi, sans dépendance et sans abonnement.
-- **Recommandation** : écarter Visme et les moteurs externes, et faire du guide animé un **composant de Planner**, ajouté aux formulaires qui existent déjà. Les questions sont au § 7.
+- **Recommandation** : écarter Visme et les moteurs externes, et faire du guide animé un **composant de Planner**, ajouté aux formulaires qui existent déjà.
+- **Décision** : le chef a suivi la recommandation. La fonction est inscrite sous le nom `UIX-13`, mais elle n'est pas ouverte (§ 7).
 
 ## 1. Ce que fait Visme Forms
 
@@ -69,7 +70,7 @@ Tous ajoutent **un service et une base à exploiter**, ce qui relève de la pile
 
 ## 4. Le prototype
 
-Fait le 6 décembre 2026, **hors du dépôt**, dans `C:\Users\Z_THINKBOOK\prototypes\guide-formulaire` sur le poste de Whissy. Il comprend une page HTML sans dépendance, trois planches WebP et les deux scripts qui les produisent.
+Fait le 6 décembre 2026, hors du dépôt, sur le poste de Whissy. Il comprend une page HTML sans dépendance, trois planches WebP et les deux scripts qui les produisent. Sa version planches est versée dans [`docs/maquettes/guide-formulaire/`](../maquettes/guide-formulaire/) (question 8), avec les guides nommés par leur rôle (question 5).
 
 - **Les personnages** sont les figurines de VIT-26 (administration, enseignant, élève). Un script appelle les modules de `vitrine/outils/personnages`, sans les modifier, et rend six états avec les poses et les expressions qui existent déjà :
 
@@ -108,19 +109,21 @@ Fait le 6 décembre 2026, **hors du dépôt**, dans `C:\Users\Z_THINKBOOK\protot
 2. **Ne pas ajouter de moteur de formulaires externe** : Planner a déjà les siens.
 3. **Faire du guide animé un composant de Planner**, sur le web puis sur mobile, branché sur les formulaires existants. Le prototype montre que nos figurines et le poste de l'équipe suffisent.
 
-## 7. Questions pour le chef
+## 7. Questions et réponses
 
-| N° | Question | Proposition |
-|---|---|---|
-| 1 | Écarte-t-on Visme Forms pour tout formulaire rempli par des élèves, des parents ou des personnels ? | Oui (§ 2). |
-| 2 | Écarte-t-on les moteurs de formulaires externes (LimeSurvey, HeyForm, OpnForm, Formbricks, Typebot) ? | Oui : ils n'ont pas de guide, et Planner a ses propres formulaires. |
-| 3 | Ouvre-t-on une fonction « guide animé » ? Sous quel identifiant et dans quel chantier ? | Oui, une fonction S ou M, sans migration. Identifiant attribué par le chef ou le coordinateur. |
-| 4 | Sur quel formulaire commencer ? | Les candidatures (INS-01) : c'est un public extérieur, là où un guide aide le plus à aller au bout. Puis le sondage EC-9. |
-| 5 | Les guides portent-ils un prénom ? Le prototype les appelle Sarah, Karim et Léo. | Non : on les nomme par leur rôle (« l'accueil », « un enseignant », « un élève »), comme sur la vitrine. |
-| 6 | Le poids : environ 320 Ko par planche. | Ne charger que le guide affiché, viser moins de 150 Ko par planche (hauteur réduite, WebP plus compressé), et mesurer sur la page. |
-| 7 | La personne peut-elle masquer le guide ? | Oui, avec un bouton « Masquer le guide » qui garde le texte de la bulle. Le mouvement réduit est déjà respecté. |
-| 8 | Ajoute-t-on le prototype au dépôt pour l'essayer ? | Oui, dans `docs/maquettes/guide-formulaire/` (environ 1 Mo, données fictives), sur cette branche. |
-| 9 | Plus fluide (Rive) ou planches d'images ? | Les planches d'abord : aucune dépendance, aucun coût. Rive seulement si la fluidité gêne en recette, car il faut une offre payante pour retirer l'écran de démarrage. |
+Le chef a répondu aux questions 1 à 5 le 6 décembre 2026 vers 0 h 45, et le coordinateur aux questions 6 à 9. Les réponses sont sur la PR #389 et tracées dans `docs/plan/decisions.md`, sur la branche `doc/etude-planificateurs`.
+
+| N° | Question | Proposition | Réponse |
+|---|---|---|---|
+| 1 | Écarte-t-on Visme Forms pour tout formulaire rempli par des élèves, des parents ou des personnels ? | Oui (§ 2). | **Chef : oui.** |
+| 2 | Écarte-t-on les moteurs de formulaires externes (LimeSurvey, HeyForm, OpnForm, Formbricks, Typebot) ? | Oui : ils n'ont pas de guide, et Planner a ses propres formulaires. | **Chef : oui.** Planner garde ses formulaires. |
+| 3 | Ouvre-t-on une fonction « guide animé » ? Sous quel identifiant et dans quel chantier ? | Oui, une fonction S ou M, sans migration. Identifiant attribué par le chef ou le coordinateur. | **Chef : inscrite sous le nom `UIX-13`, mais pas ouverte maintenant**, car trois chantiers sont déjà ouverts. Aucun code de `UIX-13` avant son ouverture. |
+| 4 | Sur quel formulaire commencer ? | Les candidatures (INS-01) : c'est un public extérieur, là où un guide aide le plus à aller au bout. Puis le sondage EC-9. | **Chef : selon la proposition.** |
+| 5 | Les guides portent-ils un prénom ? Le prototype les appelait Sarah, Karim et Léo. | Non : on les nomme par leur rôle (« l'accueil », « un enseignant », « un élève »), comme sur la vitrine. | **Chef : selon la proposition.** Le prototype versé au dépôt est corrigé. |
+| 6 | Le poids : environ 320 Ko par planche. | Ne charger que le guide affiché, viser moins de 150 Ko par planche (hauteur réduite, WebP plus compressé), et mesurer sur la page. | **Coordinateur : selon la proposition.** |
+| 7 | La personne peut-elle masquer le guide ? | Oui, avec un bouton « Masquer le guide » qui garde le texte de la bulle. Le mouvement réduit est déjà respecté. | **Coordinateur : selon la proposition.** |
+| 8 | Ajoute-t-on le prototype au dépôt pour l'essayer ? | Oui, dans `docs/maquettes/guide-formulaire/` (environ 1 Mo, données fictives), sur cette branche. | **Coordinateur : oui**, en données fictives, sans chemin du poste, et `verifier-neutre` doit passer. Fait sur cette branche. |
+| 9 | Plus fluide (Rive) ou planches d'images ? | Les planches d'abord : aucune dépendance, aucun coût. Rive seulement si la fluidité gêne en recette, car il faut une offre payante pour retirer l'écran de démarrage. | **Coordinateur : les planches d'abord.** Rive ne reviendrait qu'en recette, sur décision du chef (dépendance, offre payante). |
 
 ## Sources
 
