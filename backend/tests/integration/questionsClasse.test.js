@@ -6,7 +6,7 @@ import {
     Appartenir, ConfigurationEtablissement, EnseignementEnseignant, Groupe, Notification,
     QuestionClasse, ReponseQuestionClasse, SignalementQuestionClasse,
 } from "../../models/index.js";
-import { down, up } from "../../migrations/0107-questions-classe.js";
+import { down, up } from "../../migrations/0109-questions-classe.js";
 import { purgerQuestionsClasse, effacerContributionsQuestions } from "../../services/cours/questions/purge.js";
 import { expirationFil } from "../../services/cours/questions/regles.js";
 import { lireSignalement } from "../../services/cours/questions/moderation.js";
