@@ -18,6 +18,9 @@ import creneauxEn from './ressources/creneaux.en.js';
 import calendrierEn from './ressources/calendrier.en.js';
 import personnesFr from './personnes.fr.js';
 import personnesEn from './personnes.en.js';
+import avisStageFr from './avisStage.fr.js';
+import avisStageEn from './avisStage.en.js';
+import avisStageAr from './avisStage.ar.js';
 /**
  * Internationalisation FR / EN.
  * Le français est la langue par défaut (langue d'enseignement des écoles visées) ;
@@ -85,6 +88,7 @@ i18n.use(initReactI18next).init({
             tableauDeBord: tableauDeBordFr,
             appelHorsLigne: appelHorsLigneFr,
             simulations: simulationsFr,
+            avisStage: avisStageFr,
         },
     },
     en: {
@@ -110,6 +114,15 @@ i18n.use(initReactI18next).init({
             tableauDeBord: tableauDeBordEn,
             appelHorsLigne: appelHorsLigneEn,
             simulations: simulationsEn,
+            avisStage: avisStageEn,
+        },
+    },
+    // L'arabe n'est pas encore proposé au choix (LANGUAGES) : les deux écrans de STA-03 sont écrits
+    // pour lui (propriétés logiques, dir="auto"), et les autres écrans restent en français par le
+    // repli de i18next. Le jour où l'interface entière est traduite, il suffit de l'ajouter à LANGUAGES.
+    ar: {
+        translation: {
+            avisStage: avisStageAr,
         },
     },
   },

@@ -1203,6 +1203,9 @@ const en = {
     library: 'Library',
     announcements: 'Announcements',
     games: 'Activities',
+    career: 'Careers',
+    reviews: 'Internship reviews',
+    projectIdeas: 'Project ideas',
   },
   mesQuiz: {
     dansPlanner: 'In My quizzes (code and QR code)',
