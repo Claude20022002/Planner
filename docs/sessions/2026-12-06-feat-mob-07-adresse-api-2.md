@@ -24,6 +24,7 @@ Coder MOB-07 après le « validé » : la même construction de l'application se
 - `2e82fa8a` étape 3 : jetons gardés avec leur origine, jamais envoyés ailleurs ; sessions d'avant MOB-07 rattachées à l'adresse de la construction ; identifiant d'appareil nouveau à chaque changement ; changement refusé connecté ; installation lue avant l'identité au démarrage.
 - `d843a686` étape 4 : écran `app/installation.jsx`, lien `iplanner://installation?adresse=…`, ligne « Adresse de l'école : … · Changer » sur la connexion, textes FR et EN.
 - `96acb858` étape 5 : captures de l'essai, fichier du module, `mobile/README.md`.
+- Après la relecture du coordinateur sur #393 (`56b4460f`, point recommandé) : `verifierInstallation` refuse (`pas-planner`) une réponse dont l'URL finale a une autre origine que l'adresse saisie, après une redirection. Sinon, l'écran de confirmation montrerait le nom et le logo d'une autre école que celle enregistrée. L'origine est comparée par `normaliserAdresse`, car `URL.origin` manque dans React Native. Un test est ajouté. `selectable` est retiré de « Adresse de l'école : … » (question 14).
 
 ## Écarts avec le plan (à dire dans la PR)
 
@@ -41,6 +42,7 @@ Coder MOB-07 après le « validé » : la même construction de l'application se
 - `expo lint` : 0 erreur, les 3 avertissements déjà présents (`i18n.js`).
 - `expo export --platform android` : le paquet se construit.
 - Émulateur Android 15, Expo Go, construction **sans** adresse : premier lancement sur l'écran de l'adresse ; installation A (`http://10.0.2.2:5000`, « École Exemple ») confirmée, connexion d'un étudiant, puis un lien vers B ouvert pendant la session ne change rien ; déconnexion, « Changer », installation B (`:5001`, « École Démo B ») confirmée, connexion ; relance : toujours sur B, session gardée, couleurs de B ; messages « ne mène pas à Planner » (site 4321) et « ne répond pas » (port vide).
+- Après le correctif de la redirection : 138 tests réussis sur 138 ; sans la ligne du contrôle, le nouveau test échoue ; `expo lint` inchangé (0 erreur, 3 avertissements de `i18n.js`). Pas de nouvel essai sur l'émulateur : la redirection n'y est pas reproduite.
 - `/api/etablissement` : 463 octets, environ 1 ms en local (A et B).
 - **Non vérifié** : HTTPS sur la préproduction (chef, question 11), une construction de développement ou de production, un vrai lien ouvert par l'appareil photo, iOS, la plus grande taille de texte.
 
@@ -49,7 +51,7 @@ Coder MOB-07 après le « validé » : la même construction de l'application se
 | N° | Question | Réponse | État |
 |---|---|---|---|
 | 1 à 13 | Questions du plan | chef et coordinateur, 5 déc. (#379) | réglées |
-| 14 | Le fond gris derrière « Adresse : … » sur la confirmation (texte sélectionnable sous Android) : le garder ? Proposition : retirer `selectable` | | en attente (relecture) |
+| 14 | Le fond gris derrière « Adresse : … » sur la confirmation (texte sélectionnable sous Android) : le garder ? Proposition : retirer `selectable` | retirer (coordinateur, 6 déc., #393) | fait |
 
 ## État laissé
 
@@ -61,8 +63,8 @@ Coder MOB-07 après le « validé » : la même construction de l'application se
 
 ## Reste à faire, dans l'ordre
 
-1. Pousser la branche (rebasée : `--force-with-lease`) et ouvrir la PR vers `main` (base `feat/mob-11-ecrans` tant que #366 n'est pas fusionnée), avec la grille des règles d'interface, les captures et les mesures.
-2. Relecture du chef ; essai HTTPS sur la préproduction.
+1. Fait : PR #393 ouverte (base `feat/mob-11-ecrans`), relue « prête » par le coordinateur ; point recommandé traité.
+2. Après la fusion de #366 : passer la base de #393 à `main`, pour que la CI tourne. Puis relecture du chef (sécurité) et essai HTTPS sur la préproduction.
 3. Supprimer `planner_essai_b`, remettre l'étudiant 101, arrêter les serveurs 5001 et 8082.
 
 ## Commandes
