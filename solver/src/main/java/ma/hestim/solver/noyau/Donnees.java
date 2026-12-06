@@ -1,11 +1,12 @@
 // Compile les domaines et les coûts unitaires du contrat MOT-14.
 package ma.hestim.solver.noyau;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.BitSet;
 
-final class Donnees {
+public final class Donnees {
     /** {@code limite} : effectif admis, marge comprise ; a et b : fins des deux premiers tiers de la marge (contrat, § 3.6). */
     record Salle(int capacite, int limite, int a, int b, int type, int campus, BitSet equipements) {
         long surplus(int effectif) {
@@ -107,15 +108,12 @@ final class Donnees {
         boolean horaireValide(Grille.Creneau c) {
             return (regime < 0 || regime == c.regime()) && (longueur == 0 || c.suivant() >= 0);
         }
-
         boolean accepteSalle(int s) {
             return fixe ? s == fixeS : s < 0 ? distance : salles.get(s);
         }
-
         long tailleDomaine() {
             return (long)choixC.length * choixS.length;
         }
-
         long presence(int u, int jour) {
             return presence.ressource(Arrays.binarySearch(ressources, u), jour);
         }
@@ -136,6 +134,13 @@ final class Donnees {
 
     static Donnees lire(Path chemin) throws IOException {
         try (Lecture source = new Lecture(chemin)) {
+            return new Donnees(source);
+        }
+    }
+
+    /** Compile les données N1 et ferme le flux fourni. */
+    public static Donnees lire(InputStream flux) throws IOException {
+        try (Lecture source = new Lecture(flux)) {
             return new Donnees(source);
         }
     }
@@ -210,11 +215,9 @@ final class Donnees {
     boolean conflit(int a, int b) {
         return (conflits[a * mots + (b >>> 6)] & (1L << b)) != 0;
     }
-
     boolean conflit(int a, int b, int jour) {
         return conflit(a, b) && (calendrier == null || partagent(lecons[a], lecons[b], jour));
     }
-
     boolean memeSalle(int a, int b, int jour) {
         return calendrier == null || (lecons[a].presence.jours[jour] & lecons[b].presence.jours[jour]) != 0;
     }
