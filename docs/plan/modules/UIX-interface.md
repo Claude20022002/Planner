@@ -16,7 +16,7 @@
 
 - **UIX-01a (PR #184 fusionnée, CI verte)** : accueil des applications après connexion, recherche FR/EN et navigation contextuelle par rôle ; conception validée par le chef le 15 novembre. Ce lot ne réalise pas la migration du socle neutre.
 
-- **Site** : React 19, Vite 7, MUI. Le système visuel « panneau à volets » est décrit dans [DESIGN.md](../../../DESIGN.md).
+- **Site** : React 19, Vite 7, MUI. Les jetons sont dans [la charte](../../../shared/charte/README.md) ; les règles sont dans [regles-interface.md](../regles-interface.md). [DESIGN.md](../../../DESIGN.md) ne fait que renvoyer vers les deux.
 - **Textes** : `frontend/src/i18n/fr.js` compte 2 575 lignes ; il existe un `en.js` ; il n'y a pas d'arabe. 133 styles dépendent du sens de lecture, dans 81 fichiers.
 - **Identité de l'école** : migration 0055 et `shared/couleurs.js`. Aucun nom d'école n'est écrit en dur (contrôle CI `scripts/verifier-neutre.mjs`).
 - **Socle neutre** : la conception est fusionnée ([conception-socle-neutre](../../conception/interface/conception-socle-neutre.md)), **aucun code n'est écrit**. La migration 0060 est réservée.
@@ -41,9 +41,11 @@
 | UIX-09 | Grille d'applications façon iCloud : tuiles aux coins arrondis, icônes Lucide animées, apparition des tuiles, recherche ; catalogue et droits inchangés ([plan](../../conception/interface/uix-09-grille-applications.md)) | EP-2, EP-11, EP-16, EP-17 | libre | M | UIX-01a | implémentée, relecture et CI attendues |
 | UIX-10 | Charte commune à toutes les plateformes (web et Studio quiz, mobile, jeux), d'après le site vitrine : une source de jetons (`shared/charte/`), un générateur, puis une fonction par plateforme, UIX-10a à UIX-10e (UIX-10g, ClassQuiz, retirée le 18 nov. ; **UIX-10f, StudyLib, sans objet le 22 nov.** : la Bibliothèque est reconstruite dans Planner, voie B, et ses écrans naissent à la charte avec BIB-09 et BIB-10) ([plan](../../conception/interface/uix-10-charte-commune.md)) | — | 3 | L | — | plan validé (chef, 18 nov.) ; UIX-10a faite (#207, fusionnée le 18 nov.) ; UIX-10b faite (#235, fusionnée le 21 nov., [plan court](../../conception/interface/uix-10b-web-charte.md)) : un seul thème tiré de la charte pour toutes les pages, Studio quiz compris ; Barlow et le choix de famille retirés ; panneau des départs en Inter ; le mobile ne bouge pas (10d). UIX-10d faite (#251, fusionnée le 22 nov., [plan court](../../conception/interface/uix-10d-mobile-charte.md)) : deux thèmes (clair, sombre) tirés de la charte, Inter seule, `shared/design-tokens.json` retiré. Ensuite 10c, 10e |
 | UIX-11 | Tableau de bord de l'administration refait à la charte et complété des chiffres que la base contient déjà, chaque chiffre avec sa période et un volet de ses lignes ([plan court](../../conception/interface/uix-11-tableau-de-bord.md)) | — | 2 (hors chantier, chef, 18 nov.) | M | UIX-10b | **fait** (#240, puis le correctif #247 : volet, réponse 10, `?onglet=` ; fusionnées le 21 nov.) ; [suite accueil admin](../../conception/interface/uix-11-accueil-admin.md) réalisée localement : grille compacte, accès réciproques, mois pour les heures et usage, campus pour les prochaines séances |
+| UIX-12 | DESIGN.md réduit à un renvoi vers la charte (`shared/charte/`) et les [règles d'interface](../regles-interface.md), sans nom ni photo d'école (décision du chef du 5 déc. ; constat de l'étude 18, § 12) | — | libre | S | — | renvoi écrit sur `feat/uix-12-design` |
 
 ## Critères de « terminé »
 
+- **UIX-12** : `DESIGN.md` ne nomme aucune école, ne recopie aucune couleur, et ne fait que renvoyer à la charte et aux règles d'interface.
 - **UIX-01** :
   - une installation neuve n'affiche ni nom, ni couleur, ni photo d'HESTIM ;
   - le passage en `dir="rtl"` ne casse aucune page des parcours.
