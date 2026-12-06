@@ -56,6 +56,7 @@ import devoirRoutes from "./routes/devoirRoutes.js";
 import journalSecuriteRoutes from "./routes/journalSecuriteRoutes.js";
 import quizIaRoutes from "./routes/quizIaRoutes.js";
 import espaceCoursRoutes from "./routes/espaceCoursRoutes.js";
+import questionsClasseRoutes, { CHEMIN_QUESTIONS_CLASSE, erreurPriveeQuestions, sansCacheQuestions } from "./routes/questionsClasseRoutes.js";
 import sondageRoutes from "./routes/sondageRoutes.js";
 import etablissementRoutes from "./routes/etablissementRoutes.js";
 import studioQuizRoutes from "./routes/studioQuizRoutes.js";
@@ -117,6 +118,7 @@ app.use(
 );
 
 // Établissement de la requête (D-03, essai de ME-3a) : avant tout accès à la base
+app.use(CHEMIN_QUESTIONS_CLASSE, sansCacheQuestions);
 app.use(choisirEtablissement);
 
 // Fournisseur OpenID Connect (ClassQuiz) : avant les lecteurs de corps, qu'oidc-provider gère
@@ -207,6 +209,7 @@ app.use("/api/journal-securite", journalSecuriteRoutes);
 app.use("/api/quiz-ia", quizIaRoutes);
 // Espace de cours des classes (docs/archives/plans/espace-de-cours.md) : /classes, /sections-cours, /supports-cours
 app.use("/api", espaceCoursRoutes);
+app.use(CHEMIN_QUESTIONS_CLASSE, questionsClasseRoutes);
 app.use("/api", sondageRoutes);
 app.use("/api", etablissementRoutes);
 // Studio quiz : moteur de quiz natif (docs/archives/plans/studio-quiz.md)
@@ -238,6 +241,7 @@ app.get("/health", (req, res) => {
 app.use(notFound);
 
 // Logger d'erreurs
+app.use(CHEMIN_QUESTIONS_CLASSE, erreurPriveeQuestions);
 app.use(errorLogger);
 
 // Gestionnaire d'erreurs global

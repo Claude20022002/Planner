@@ -1,6 +1,9 @@
+/** Années, semestres et événements du calendrier de l'école. */
 import { Op } from "sequelize";
 import sequelize from "../config/db.js";
 import { AnneeUniversitaire, Periode, Evenement, ConfigurationEtablissement } from "../models/index.js";
+import { enTransaction } from "../models/acces.js";
+import { synchroniserEcheanceQuestions } from "../services/cours/questions/purge.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { pick } from "../utils/validationHelper.js";
 import { evenementsCalendrierPays, paysFeriesPrisEnCharge } from "../utils/feriesCalendrier.js";
@@ -56,8 +59,9 @@ export const updateAnnee = asyncHandler(async (req, res) => {
         return invalide(res, "Les semestres de l'année doivent rester compris dans ses dates");
     }
 
-    await sequelize.transaction(async (transaction) => {
+    await enTransaction(async (transaction) => {
         await annee.update(data, { transaction });
+        if (data.date_fin !== undefined) await synchroniserEcheanceQuestions(annee.id_annee, annee.date_fin, transaction);
         if (annee.active) await activerSeulement(annee.id_annee, transaction);
     });
     res.json({ message: "Année universitaire mise à jour", annee });

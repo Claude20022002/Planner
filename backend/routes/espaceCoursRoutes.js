@@ -1,3 +1,4 @@
+/** Routes authentifiées des supports et de l'espace de cours. */
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";
@@ -6,6 +7,7 @@ import { contexteDe } from "../services/journalSecurite.js";
 import { creerSection, lireEspace, modifierSection, ordonnerSections, supprimerSection } from "../services/cours/sections.js";
 import { ajouterLien, chercherBibliotheque, deposerFichier, epinglerDocument, mesCours, modifierSupport, ouvrirSupport, publierSupport, retirerSupport } from "../services/cours/supports.js";
 import { jetonDe } from "../services/cours/studylib.js";
+import { lecteursDuSupport } from "../services/cours/lecturesSupports.js";
 import { appelsDeLaClasse, elevesDeLaClasse, exporterPresences } from "../services/presences/historique.js";
 
 /**
@@ -100,10 +102,16 @@ router.post("/supports-cours/:id/publier", authenticateToken, planification(asyn
 router.get("/supports-cours/:id/ouvrir", authenticateToken, planification(async (req, res) => {
     res.set("Cache-Control", "no-store").json({ url: await ouvrirSupport(req.user, req.params.id) });
 }));
+router.post("/supports-cours/:id/ouvrir", authenticateToken, planification(async (req, res) => {
+    res.set("Cache-Control", "no-store").json({ url: await ouvrirSupport(req.user, req.params.id, { suivre: true }) });
+}));
+router.get("/supports-cours/:id/lecteurs", authenticateToken, planification(async (req, res) => {
+    res.set("Cache-Control", "no-store").json(await lecteursDuSupport(req.user, req.params.id));
+}));
 
 // ── Étudiant ───────────────────────────────────────────────────────────
 router.get("/etudiant/cours", authenticateToken, planification(async (req, res) => {
-    res.json(await mesCours(req.user));
+    res.set("Cache-Control", "no-store").json(await mesCours(req.user));
 }));
 
 export default router;

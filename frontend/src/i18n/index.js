@@ -18,6 +18,9 @@ import creneauxEn from './ressources/creneaux.en.js';
 import calendrierEn from './ressources/calendrier.en.js';
 import personnesFr from './personnes.fr.js';
 import personnesEn from './personnes.en.js';
+import questionsClasseFr from './questionsClasse.fr.js';
+import questionsClasseEn from './questionsClasse.en.js';
+import questionsClasseAr from './questionsClasse.ar.js';
 /**
  * Internationalisation FR / EN.
  * Le français est la langue par défaut (langue d'enseignement des écoles visées) ;
@@ -45,6 +48,7 @@ import { fr as simulationsFr, en as simulationsEn } from '../../../shared/simula
 export const LANGUAGES = [
   { code: 'fr', label: 'Français', short: 'FR' },
   { code: 'en', label: 'English', short: 'EN' },
+  { code: 'ar', label: 'العربية', short: 'AR' },
 ];
 
 const STORAGE_KEY = 'hp.lang';
@@ -85,6 +89,7 @@ i18n.use(initReactI18next).init({
             tableauDeBord: tableauDeBordFr,
             appelHorsLigne: appelHorsLigneFr,
             simulations: simulationsFr,
+            questionsClasse: questionsClasseFr,
         },
     },
     en: {
@@ -110,8 +115,10 @@ i18n.use(initReactI18next).init({
             tableauDeBord: tableauDeBordEn,
             appelHorsLigne: appelHorsLigneEn,
             simulations: simulationsEn,
+            questionsClasse: questionsClasseEn,
         },
     },
+    ar: { translation: { questionsClasse: questionsClasseAr } },
   },
   lng: readStoredLanguage(),
   fallbackLng: 'fr',
