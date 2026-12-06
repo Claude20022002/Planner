@@ -184,3 +184,53 @@ flowchart LR
 1. Ce plan, commité seul.
 2. Le chef valide le plan et chaque texte, et donne `[RÉSEAU]` ; le coordinateur répond aux deux questions du § 6.
 3. Après la fusion de VIT-12 : rebase sur `origin/main`, code et tests, ligne du module, fiche de session.
+
+## 10. Reprise du 3 décembre 2026
+
+Reprise par une session Claude Code (Opus 5.5), à la demande d'un membre de l'équipe, sur `feat/vit-16-contact-a-propos` mise à jour avec
+`origin/main` (`dd5401c8`, fusion sans conflit). Le formulaire suit dans une fonction à part, **VIT-02** (plan à écrire, au chef).
+
+### 10.1 Ce qui a changé depuis le 18 novembre
+
+| Point du plan | État sur `dd5401c8` | Effet sur le plan |
+|---|---|---|
+| Adresse e-mail `[E-MAIL]` | donnée par le chef le 22 nov. pour VIT-12 : `commun.json` → `contact.email` | le champ à compléter disparaît ; la page lit cette clé, comme prévu |
+| VIT-12 (pages légales) | fusionnée : `mentions-legales.astro`, `confidentialite.astro`, `textes/PageDeTexte.astro` | le code n'attend plus |
+| En-tête | refait par VIT-20 : menu Ressources avec « Nous contacter », bouton « Demander une démonstration » | les deux passent par `cheminContact()` |
+| Tous les liens de contact | `langues.js`, ligne 42 : `CONTACT = { page: 'accueil', ancre: 'contact' }`, lu par `cheminContact()` dans l'en-tête, le pied de page, `FinDePage`, `PageRole`, `EnTeteModule`, `Ouverture` et la section Contact de l'accueil | **une ligne** change tous les liens : `CONTACT = { page: 'contact' }` et `contact`, `aPropos` dans `PAGES`. La question 1 du § 6 (`FinDePage`) est réglée sans toucher au fichier |
+| Vidéo de l'accueil (VIT-08) | fusionnée ; titre « Tout Planner, en une minute et demie. » | le bloc § 4.3 est construit, avec « en une minute et demie » au lieu de « en deux minutes » |
+| FAQ (VIT-11) | fusionnée : `/faq/` | la ligne sous les parcours renvoie aussi aux questions fréquentes |
+| `SECURITY.md` (QUA-08) | présent à la racine du dépôt | la carte « Signaler une faille » renvoie aussi à la procédure |
+
+### 10.2 Questions qui restent au chef
+
+| N° | Question | Proposition | Réponse du chef | Bloque |
+|---|---|---|---|---|
+| R1 | Les corrections de votre « validé avec corrections » du 18 nov. ne sont pas arrivées. Lesquelles ? | les redonner ici ; sinon, valider le plan tel qu'il est, avec ce § 10 | | oui |
+| R2 | `[RÉSEAU]` : quel réseau, et quelle adresse de page ? | si aucune page n'existe encore, **retirer la carte réseau** : la page part avec l'e-mail seul, la carte revient quand la page existe | | oui |
+| R3 | D1 (18 nov.) promet « réponse sous deux jours ouvrés » ; votre réponse du même jour dit « aucun chiffre ». Laquelle garder ? | **aucun chiffre** : « nous lisons chaque message et répondons par le canal que vous avez utilisé » | | oui |
+| R4 | La page À propos reste-t-elle dans VIT-16 ? | oui, comme prévu au § 5 | | non |
+| R5 | La carte « Signaler une faille » mène à l'adresse commune : le message n'est donc pas réservé au chef (critère de VIT-02). D'ici VIT-02, on garde ce lien ? | oui, en ajoutant un lien vers `SECURITY.md`, qui garde aussi le signalement privé de GitHub (décision du 16 nov.) | | non |
+
+### 10.3 Ce qui change dans les fichiers (§ 7)
+
+- `langues.js` : `CONTACT` passe à la page Contact ; `contact` et `aPropos` dans `PAGES`. `FinDePage.astro` n'est plus modifié.
+- Le test du § 8 garde « pas de formulaire » : VIT-02 le lèvera dans sa propre branche.
+
+### 10.4 Code du 3 décembre, avant le « validé » du chef
+
+Sur demande d'un membre de l'équipe, le code est écrit **dans la branche locale, avant le « validé » du chef** : **il ne se pousse pas
+sans lui**. Les propositions du § 10.2 sont prises, comme dans la maquette montrée (hors du dépôt) :
+
+- R1 : aucune correction reçue ; R2 : **pas de carte réseau** ; R3 : **aucun délai chiffré** ;
+- R4 : **la page À propos est reportée** à une étape à part (VIT-16b), ses textes au chef avant le code ;
+- R5 : le parcours « Signaler une faille » renvoie au **signalement privé de GitHub**, à l'adresse de `SECURITY.md`. Phrase nouvelle :
+  « Écrivez-nous sans la publier, par le signalement privé de GitHub. » / "Write to us without publishing it, through GitHub's private reporting."
+
+Écarts au plan, repris de la maquette ou des tests :
+
+- les parcours sont une liste sans `mailto:` ; l'adresse e-mail est le seul canal, dans une carte en tête ;
+- `FinDePage.astro` n'est pas modifié (§ 10.3) ;
+- le test « pas de formulaire » ne regarde que `<form>` : le catalogue a déjà un champ de recherche ;
+- `modules.test.js` attend `/fr/contact/` ; axe-core couvre `/contact/` (`axe.parcours.cjs`) ;
+- un `<aside>` de la maquette, signalé par axe-core (`landmark-complementary-is-top-level`), devient un `<div>`.
