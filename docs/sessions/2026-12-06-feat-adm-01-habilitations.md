@@ -36,7 +36,7 @@
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : ADM-01 → **plan validé par le chef le 6 déc.** (V1 à V8 compris) ; **avenant des douze rôles commité (`ea515ba0`), à relire puis à viser** ; migration 0106 ; lot a codé en local à huit rôles, à reprendre après le visa ; taille L, découpée en lots a à f.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : ADM-01 → **plan validé par le chef le 6 déc.** (V1 à V8 compris) ; **avenant des douze rôles commité (`ea515ba0`), à relire puis à viser** ; migration 0108 ; lot a codé en local à huit rôles, à reprendre après le visa ; taille L, découpée en lots a à f.
 - Chantier ADM : ADM-01 en conception ; ADM-11 code écrit, à relire.
 
 ## Demandes du chef pendant la session, pour le coordinateur
@@ -72,13 +72,13 @@ Verdict « au chef ». Corrections reportées dans le plan (commit suivant) : V1
 
 ## Lot a, socle serveur (6 déc., après le visa)
 
-Migration **0106** réservée par le coordinateur, lot a remis à cette session. Fait, sur cette branche, partie de `origin/main` (`0d06663a`) :
+Migration **0108** (la réserve 0106 est portée à 0108 par décision du chef du 6 décembre), lot a remis à cette session. Fait, sur cette branche, partie de `origin/main` (`0d06663a`) :
 
-- `migrations/0106-roles-habilitations.js` : tables `RolesComptes`, `PorteesRoles` (clé étrangère composée vers `RolesComptes`, unicité des portées), reprise, valeur `personnel` ajoutée à `Users.role`, vérifications avant validation (structure défaite à la main si elles échouent : MySQL ne l'annule pas avec la transaction), `roles_repris` au journal, avis V1. Descente refusée dès qu'un rôle a été attribué hors de la migration ou qu'un compte vaut `personnel`. Les listes de rôles y sont figées (pas d'import du code).
+- `migrations/0108-roles-habilitations.js` : tables `RolesComptes`, `PorteesRoles` (clé étrangère composée vers `RolesComptes`, unicité des portées), reprise, valeur `personnel` ajoutée à `Users.role`, vérifications avant validation (structure défaite à la main si elles échouent : MySQL ne l'annule pas avec la transaction), `roles_repris` au journal, avis V1. Descente refusée dès qu'un rôle a été attribué hors de la migration ou qu'un compte vaut `personnel`. Les listes de rôles y sont figées (pas d'import du code).
 - `models/RoleCompte.js`, `models/PorteeRole.js`, enregistrés dans `definitions.js` et `index.js`.
 - `services/habilitations/` : `codes.js`, `roles.js`, `matrice.js`, `portee.js`, `attribution.js`, `synchro.js` ; `middleware/habilitationMiddleware.js`.
 - `authMiddleware.js` : rôles et portées dans la même lecture que la session. `authController.js` : `roles`, `portees`, `droits` dans `/me` et dans la réponse de connexion (dans `getAdditionalInfo`, hors des lignes que #366 modifie). `mfa.js` : obligatoire pour les six rôles du personnel, possible pour l'enseignant. `desactivation/regles.js` : dernier administrateur système. `journalSecurite.js` : quatre événements.
-- Le plan : lot f numéroté 9 au § 9 ; § 3 cite les lignes de `decisions.md` ; § 5 nomme la migration 0106. Fichier du module ADM à jour.
+- Le plan : lot f numéroté 9 au § 9 ; § 3 cite les lignes de `decisions.md` ; § 5 nomme la migration 0108. Fichier du module ADM à jour.
 
 **Choix faits dans le lot a, à relire par le coordinateur** (réversibles, dans le module) :
 
@@ -112,7 +112,7 @@ Le chef a ajouté quatre rôles à 14 h 45 (`f7017a7c` sur `doc/etude-planificat
 - Quinze questions au chef, en quatre séries (outil de questions), A1 à A15. Toutes ont reçu la réponse proposée, sauf **A6** : l'intervenant garde le Studio quiz, les quiz en direct et les jeux. Les réponses sont au § 3 bis du plan.
 - Onze points soumis au visa sans question (V9 à V19) :
   - codes et sigles ;
-  - **0106 modifiée sur place** (V10, à confirmer par le coordinateur) ;
+  - **0106 modifiée sur place**, puis **portée à 0108** par décision du chef du 6 décembre (0106 revient à STA-02 lot 2) ;
   - reports et imprévus au rôle 9 ; configuration lue par le rôle 9 ; ce que lit le rôle 4 ;
   - détails de l'intervenant, de l'observateur et de la vie scolaire ;
   - grille des applications ; « personnel » à huit rôles ; EDT-09 et EDT-10 au rôle 9.
@@ -126,19 +126,19 @@ Le chef a ajouté quatre rôles à 14 h 45 (`f7017a7c` sur `doc/etude-planificat
 - Aucun test lancé : rien n'est codé dans cette session.
 - Le message du commit `e56d21e0` (session précédente) dit que les trois tests d'intégration d'ADM-01 passent (21/21). Je ne les ai pas rejoués. La suite complète et la mesure du § 10 restent à faire.
 
-**Effet sur le lot a** : son code local suit le plan à huit rôles. Après le visa de l'avenant, il se reprend selon la liste du § 9 (étape 2) du plan : 0106, `codes.js`, `roles.js`, `matrice.js`, `portee.js`, `attribution.js`, `authMiddleware.js`, `mfa.js`, `provider.js`, `synchro.js` et leurs tests.
+**Effet sur le lot a** : son code local suit le plan à huit rôles. Après le visa de l'avenant, il se reprend selon la liste du § 9 (étape 2) du plan : 0108, `codes.js`, `roles.js`, `matrice.js`, `portee.js`, `attribution.js`, `authMiddleware.js`, `mfa.js`, `provider.js`, `synchro.js` et leurs tests.
 
 **Pour le coordinateur** :
 
 1. relire `ea515ba0` avant le visa du chef ;
-2. confirmer V10 (0106 reste le numéro) ;
+2. ~~confirmer V10~~ : tranché le 6 décembre, le numéro est **0108** ;
 3. dire si les 119 lignes de l'intervenant restent dans c3 ou forment un lot c4 ;
 4. prévenir EDT-09 (#381) et EDT-10 que le studio et la proposition reviennent au rôle 9 (V19) ;
 5. mettre à jour le § 5 de `parcours-et-applications.md` avec le tableau du § 4.5 (rôles 9 et 12).
 
 ## Reste à faire, dans l'ordre
 
-1. ~~Visa du chef~~ : **validé le 6 déc.** ; ~~numéro de migration~~ : **0106** ; ~~lignes de `decisions.md`~~ : écrites par le coordinateur (`6b9baee2`, `721d55b8`).
+1. ~~Visa du chef~~ : **validé le 6 déc.** ; ~~numéro de migration~~ : **0108** ; ~~lignes de `decisions.md`~~ : écrites par le coordinateur (`6b9baee2`, `721d55b8`).
 2. **Avenant des douze rôles** (`ea515ba0`) : relecture du coordinateur, puis **visa du chef** (sécurité, migration). Aucun code avant.
 3. **Lot a, à reprendre après ce visa** :
    - adapter le code local à l'avenant (§ 9, étape 2) ;
@@ -171,8 +171,8 @@ Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, la mission docs/
 § 8 tests, § 9 lots), son annexe adm-01-routes.md et cette fiche
 (docs/sessions/2026-12-06-feat-adm-01-habilitations.md, sections « Lot a » et « Avenant »).
 D'abord : vérifie que l'avenant a été relu par le coordinateur et visé par le chef, et que V10
-(0106 modifiée sur place) est confirmé ; sinon, ne code rien et demande-le.
-Fait : le code du lot a est commité en local, à huit rôles (migration 0106, services/habilitations/*,
+(portée à 0108, modifiée sur place) est confirmé ; sinon, ne code rien et demande-le.
+Fait : le code du lot a est commité en local, à huit rôles (migration 0108, services/habilitations/*,
 middleware/habilitationMiddleware.js, authMiddleware, /me, double authentification, dernier
 administrateur système, miroir de l'ancien chemin) ; unitaires 17/17 ; accessControl et mfa 33/33 ;
 intégration d'ADM-01 21/21 (message de e56d21e0).

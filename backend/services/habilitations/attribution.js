@@ -10,7 +10,7 @@ import { normaliserPortee } from "./portee.js";
  * Donner et retirer des rôles (ADM-01, § 4.1 et § 4.6 du plan). Seul un administrateur système
  * attribue, jamais sur son propre compte ; l'école garde au moins un administrateur système actif.
  * La liste complète des rôles et des portées d'un compte est remplacée d'un bloc, en transaction :
- * chaque ligne écrite porte attribue_par (la descente de la migration 0106 le lit), la valeur de
+ * chaque ligne écrite porte attribue_par (la descente de la migration 0108 le lit), la valeur de
  * compatibilité Users.role et ResponsablesFilieres sont tenues à jour (lot f : retirées).
  * L'API et l'écran viennent avec le lot b ; ce service est leur seul chemin d'écriture.
  */

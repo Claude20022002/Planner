@@ -7,7 +7,7 @@ import { CODES_ROLES, TYPES_PORTEE } from "../services/habilitations/codes.js";
  * Portée d'un rôle (ADM-01) : le responsable pédagogique n'agit que dans la réunion de ses
  * portées. Toujours écrite : « toute l'école » est une ligne de type « ecole », jamais l'absence
  * de ligne (un rôle 4 sans portée n'ouvre rien). Clé étrangère (id_user, role) vers RolesComptes,
- * posée par la migration 0106 : retirer le rôle retire ses portées.
+ * posée par la migration 0108 : retirer le rôle retire ses portées.
  */
 const PorteeRole = sequelize.define(
     "PorteeRole",

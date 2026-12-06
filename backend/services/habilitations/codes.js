@@ -1,6 +1,6 @@
 /**
  * Codes des rôles et des types de portée (ADM-01, § 4.1 et § 4.3 du plan) : seule liste, lue par
- * les modèles, la migration 0106 et les services. Aucune dépendance : les modèles l'importent.
+ * les modèles, la migration 0108 et les services. Aucune dépendance : les modèles l'importent.
  */
 
 /** Les six rôles du personnel : un compte `admin` d'avant ADM-01 les reçoit tous (réponse 1). */

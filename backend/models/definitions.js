@@ -637,7 +637,7 @@ relierSessionsJeu({ Users, Cours });
 // Quiz en direct du Studio (migration 0046)
 relierQuizDirect({ Users, SessionQuiz });
 relierBibliotheque({ Users, Cours }); // Bibliothèque reconstruite (migration 0087, BIB-05)
-relierHabilitations({ Users, ResponsableFiliere, RoleCompte, PorteeRole, Filiere }); // Rôles et portées (migration 0106, ADM-01)
+relierHabilitations({ Users, ResponsableFiliere, RoleCompte, PorteeRole, Filiere }); // Rôles et portées (migration 0108, ADM-01)
 
 // Export de tous les modèles
 export {

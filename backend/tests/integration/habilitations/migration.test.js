@@ -1,4 +1,4 @@
-// ADM-01, lot a (plan, § 8.3) : montée, descente et reprise de la migration 0106.
+// ADM-01, lot a (plan, § 8.3) : montée, descente et reprise de la migration 0108.
 import sequelize from "../../../config/db.js";
 import { migrator } from "../../../migrations/migrator.js";
 import { Enseignant, Etudiant, Filiere, ResponsableFiliere, Users } from "../../../models/index.js";
@@ -7,7 +7,7 @@ import { ROLES_PERSONNEL } from "../../../services/habilitations/codes.js";
 import { hashPassword } from "../../../utils/passwordHelper.js";
 import { closeDatabase, createUser, loginAs, PASSWORD, resetDatabase } from "../helpers/testApp.js";
 
-const MIGRATION = "0106-roles-habilitations.js";
+const MIGRATION = "0108-roles-habilitations.js";
 const sansMiroir = { habilitationsGerees: true }; // tables absentes : pas de recopie par les crochets
 let numero = 0;
 

@@ -156,7 +156,7 @@ Le chef a ajouté quatre rôles le 6 déc. à 14 h 45, après le visa du plan à
 | N° | Point | Proposition |
 |---|---|---|
 | V9 | Codes et sigles | `resp_planification` (PLN), `intervenant` (INT), `observateur` (OBS), `vie_scolaire` (VIE). PLN plutôt que PLA, qui désigne déjà le module de l'équipe Planner |
-| V10 | Migration | la migration **0106** est **modifiée sur place** au lieu d'en ajouter une autre : elle n'existe que sur cette branche, en local (jamais poussée, jamais appliquée hors des bases de test jetables). Le coordinateur confirme que le numéro reste 0106 |
+| V10 | Migration | la migration (aujourd'hui **0108**) est **modifiée sur place** au lieu d'en ajouter une autre : elle n'existe que sur cette branche, en local (jamais poussée, jamais appliquée hors des bases de test jetables). Le numéro est passé de 0106 à 0108 par décision du chef du 6 décembre : 0106 revient à STA-02 lot 2, fusionné le 6 décembre, et 0107 à FOR-01 |
 | V11 | Reports et imprévus | la part « responsable des emplois du temps » passe du rôle 4 (PED-é) au rôle 9 (PLN-é), puisqu'ils déplacent des séances ; le secrétariat garde la sienne (réponse 6d) |
 | V12 | Contraintes générales (page Configuration) | la direction les applique (réponse 6c, inchangée) ; le rôle 9 à portée école les lit et les vérifie à blanc, à la place du rôle 4 |
 | V13 | Ce que le rôle 4 lit de la planification | il lit les séances de sa portée (`planning.lire`) et les disponibilités des enseignants (R113), pour répartir les cours ; il n'écrit plus de séance |
@@ -446,7 +446,7 @@ sequenceDiagram
 | Fichier | Créé / modifié | Rôle | Taille visée |
 |---|---|---|---|
 | `backend/models/RoleCompte.js`, `backend/models/PorteeRole.js` | créés | les deux tables | < 60 |
-| `backend/migrations/0106-roles-habilitations.js` | créé, **modifié par l'avenant** (V10) | numéro réservé par le coordinateur le 6 déc. | < 200 |
+| `backend/migrations/0108-roles-habilitations.js` | créé, **modifié par l'avenant** (V10) | numéro 0108 attribué par le chef le 6 déc. (0106 pris par STA-02 lot 2) | < 200 |
 | `backend/services/habilitations/codes.js` | créé au lot a, modifié par l'avenant | les treize codes, les huit rôles du personnel, les rôles à portée, les rôles seuls | < 60 |
 | `backend/services/habilitations/roles.js` | créé | rôles en cours, règles de cumul, date de fin, valeur de compatibilité | < 150 |
 | `backend/services/habilitations/matrice.js` | créé | droits nommés → rôles (§ 4.2), seule source ; entrées « portée école » des rôles 4, 9, 11 ; marque `sansNominatif` | < 250 |
@@ -476,7 +476,7 @@ sequenceDiagram
 
 **Étendre puis contracter** (EP-9) :
 
-1. **Lot a, migration 0106** (montée ; modifiée sur place par l'avenant, V10, puisqu'elle n'a jamais quitté cette branche) :
+1. **Lot a, migration 0108** (montée ; modifiée sur place par l'avenant, V10, puisqu'elle n'a jamais quitté cette branche) :
    - crée les deux tables ;
    - chaque compte `etudiant` reçoit `etudiant` ; chaque `enseignant`, `enseignant` ;
    - chaque `admin` reçoit les **huit** rôles du personnel (réponse 1, A15), les rôles 4 et 9 avec une portée `ecole` ;
@@ -560,8 +560,8 @@ Aucun pays supposé : les rôles et les portées sont les mêmes partout ; les l
 
 Chaque lot est une PR. La reprise des comptes précède tout changement de route : **aucune école ne reste sans administrateur système**, et un lot livré seul ne retire de droit à personne.
 
-1. **Conception** (ce document et l'annexe) : commit seul ; relecture du coordinateur ; visa du chef ; numéro de migration demandé au coordinateur. **Avenant des douze rôles** : même chemin (commit seul, relecture, visa) ; le numéro reste 0106 si le coordinateur confirme V10.
-2. **Lot a, socle serveur** (L) : tables, migration, `services/habilitations/`, rôles chargés à chaque requête, `/auth/me`, valeur de compatibilité, double authentification, dernier administrateur système. Les intergiciels d'aujourd'hui deviennent des adaptateurs (« admin » = valeur de compatibilité `admin`) : **aucun comportement ne change**, sauf la double authentification des anciens responsables (V1), tous les tests existants restent verts. **Reprise après l'avenant** (code commité en local, 21/21, jamais poussé) : 0106 (treize codes, `fin_le`, portées des rôles 9 et 11, reprise à huit rôles et rôles 4 et 9 pour les responsables), `codes.js`, `roles.js` (rôles en cours, rôles seuls, intervenant et enseignant), `matrice.js` (rôles 9 à 12, `planning.proposer`, `sansNominatif`), `portee.js` (portée par rôle), `attribution.js` (date de fin), `authMiddleware.js` (rôles échus, 401 `role_echu`), `mfa.js` (huit rôles et observateur), `provider.js` (droit `quiz.creer`), `synchro.js` (responsable → rôles 4 et 9), et leurs tests.
+1. **Conception** (ce document et l'annexe) : commit seul ; relecture du coordinateur ; visa du chef ; numéro de migration demandé au coordinateur. **Avenant des douze rôles** : même chemin (commit seul, relecture, visa) ; le numéro **0108** est attribué par le chef le 6 décembre.
+2. **Lot a, socle serveur** (L) : tables, migration, `services/habilitations/`, rôles chargés à chaque requête, `/auth/me`, valeur de compatibilité, double authentification, dernier administrateur système. Les intergiciels d'aujourd'hui deviennent des adaptateurs (« admin » = valeur de compatibilité `admin`) : **aucun comportement ne change**, sauf la double authentification des anciens responsables (V1), tous les tests existants restent verts. **Reprise après l'avenant** (code commité en local, 21/21, jamais poussé) : 0108 (treize codes, `fin_le`, portées des rôles 9 et 11, reprise à huit rôles et rôles 4 et 9 pour les responsables), `codes.js`, `roles.js` (rôles en cours, rôles seuls, intervenant et enseignant), `matrice.js` (rôles 9 à 12, `planning.proposer`, `sansNominatif`), `portee.js` (portée par rôle), `attribution.js` (date de fin), `authMiddleware.js` (rôles échus, 401 `role_echu`), `mfa.js` (huit rôles et observateur), `provider.js` (droit `quiz.creer`), `synchro.js` (responsable → rôles 4 et 9), et leurs tests.
 3. **Lot b, comptes et rôles** (M) : API d'attribution, panneau « Rôles » (portées des rôles 4, 9, 11 ; date de fin de l'observateur), journal, routes des responsables de filière (rôles 4 et 9), créations limitées (étudiants, enseignants).
 4. **Lot c, routes du serveur**, par familles, chacune avec ses cas de l'annexe : c1 comptes, identité, configuration (PLN-é), statistiques (OBS-é) (M) ; c2 référentiel, préparation, enseignants, étudiants, planification (rôle 9), portée en 404 pour PED, PLN et OBS (L) ; c3 changements, salles, présences (vie scolaire), annonces, espace de cours, avis par sujet, surveillants, **et les routes de l'intervenant** (Studio quiz, quiz, quiz en direct, jeux, passations, son service : 119 lignes de l'annexe, dont beaucoup « inchangées » dans le plan à huit rôles) (M, peut-être L : le coordinateur dit s'il en fait un lot c4). Le test `routes.declarees` devient bloquant à la fin de c3.
 5. **Lot d, site** (M) : navigation découpée par application, catalogue par rôle propriétaire, garde par droit, mesure du premier chargement.

@@ -3,7 +3,7 @@ import sequelize from "../config/db.js";
 import { CODES_ROLES } from "../services/habilitations/codes.js";
 
 /**
- * Rôle métier porté par un compte (ADM-01, migration 0106). Un compte en a un ou plusieurs ; les
+ * Rôle métier porté par un compte (ADM-01, migration 0108). Un compte en a un ou plusieurs ; les
  * droits sont la réunion de ceux de ses rôles (services/habilitations/matrice.js).
  * attribue_par : l'administrateur système qui l'a donné ; nul pour la reprise (migration) et pour
  * l'ancien chemin d'écriture (Users.role, ResponsablesFilieres), tenu en miroir jusqu'au lot f.

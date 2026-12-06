@@ -69,12 +69,12 @@ const reprendre = async (sequelize, transaction) => {
 
     // Vérifications avant de valider
     const [[{ sansRole }]] = await q("SELECT COUNT(*) AS sansRole FROM Users u WHERE u.actif = 1 AND NOT EXISTS (SELECT 1 FROM RolesComptes rc WHERE rc.id_user = u.id_user)");
-    if (Number(sansRole) > 0) throw new Error(`0106 : ${sansRole} compte(s) actif(s) sans rôle après la reprise`);
+    if (Number(sansRole) > 0) throw new Error(`0108 : ${sansRole} compte(s) actif(s) sans rôle après la reprise`);
     const [[{ adminsActifs }]] = await q("SELECT COUNT(*) AS adminsActifs FROM Users WHERE role = 'admin' AND actif = 1");
     const [[{ systemesActifs }]] = await q(
         "SELECT COUNT(*) AS systemesActifs FROM RolesComptes rc JOIN Users u ON u.id_user = rc.id_user WHERE rc.role = 'admin_systeme' AND u.actif = 1"
     );
-    if (Number(adminsActifs) > 0 && Number(systemesActifs) === 0) throw new Error("0106 : aucun administrateur système actif après la reprise");
+    if (Number(adminsActifs) > 0 && Number(systemesActifs) === 0) throw new Error("0108 : aucun administrateur système actif après la reprise");
 
     // Journal : comptes par rôle, anciens responsables qui devront configurer la double authentification (V1)
     const [parRole] = await q("SELECT role, COUNT(*) AS total FROM RolesComptes GROUP BY role");
@@ -125,7 +125,7 @@ export const down = async ({ queryInterface, sequelize }) => {
     const personnel = await compter("SELECT COUNT(*) AS total FROM Users WHERE role = 'personnel'");
     if (attribues > 0 || personnel > 0) {
         throw new Error(
-            `0106 (descente) : ${attribues} rôle(s) attribué(s) hors de la migration, ${personnel} compte(s) « personnel ». ` +
+            `0108 (descente) : ${attribues} rôle(s) attribué(s) hors de la migration, ${personnel} compte(s) « personnel ». ` +
                 "L'ancien code donnerait à ces comptes des droits qu'ils n'ont pas : corriger en avant (plan, § 10)."
         );
     }
