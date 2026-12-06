@@ -35,6 +35,7 @@ Et : la fiche de mission (`docs/plan/missions/<identifiant>.md`), le plan de con
 | 10 | **Sécurité** : le serveur ne croit pas le client, 404 hors de ses classes, pas de donnée d'élève envoyée à l'IA | lire les routes et contrôleurs touchés ; tout doute remonte au chef |
 | 11 | **Fichiers d'état** : fichier du module, fiche de session avec l'état de la fonction, prompt de reprise et commandes pour le chef ; **`suivi.md` non modifié** par la branche (depuis le 18 nov.) | présents et vrais |
 | 12 | **Rien de non commité** dans le dossier de travail | `git status -s` vide |
+| 13 | **Règles d'interface**, si la branche touche un écran (site, mobile, vitrine, jeux) : la grille de `docs/plan/regles-interface.md` (§ 9) est remplie dans la PR, chaque « non » expliqué ; aucune règle [B] enfreinte | lire la grille, puis vérifier soi-même les règles [B] sur le diff : `window.confirm`, propriétés gauche ou droite, `letterSpacing`, couleurs d'état, boutons-icônes sans nom, textes en dur ; axe-core dans les parcours de la CI |
 
 Ne lancez pas les parcours du site en même temps que la suite du serveur : ils tournent dans la CI de la PR.
 
@@ -44,7 +45,7 @@ Lisez le diff vous-même. Une fiche de session qui dit « tests verts » est une
 
 Un seul des trois, en première ligne :
 
-- **Prête pour la PR** : les douze contrôles passent. Vous donnez au chef les commandes de push et de PR.
+- **Prête pour la PR** : les treize contrôles passent. Vous donnez au chef les commandes de push et de PR.
 - **À corriger** : la liste numérotée de ce qui manque, chaque point avec le fichier et la ligne, et ce qui est attendu. Elle part à l'agent (message direct pour une session Claude, texte à coller pour Codex ou l'agent de Cursor).
 - **Au chef** : la branche contient une décision qui lui revient (produit, migration, sécurité, schéma partagé, sortie du périmètre non demandée). Vous lui présentez la question avec votre recommandation.
 
