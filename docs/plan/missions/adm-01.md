@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | ouverte le 5 déc. 2026, **élargie le 6 déc.** aux huit rôles du chef ; pas encore commencée ; session Claude neuve, ouverte par le chef |
+| État | **plan validé par le chef le 6 déc.** (V1 à V8, `832c8e72`, #395) ; migration **0106** réservée pour le lot a ; lots répartis (ci-dessous) ; lot a remis le 6 déc. |
 | Agent | session Claude neuve (VS Code) |
 | Modèle recommandé | le plus capable disponible (Claude Fable 5.2, sinon Opus 5.5) : droits d'accès, migration de `Users`, sécurité |
 | Module et chantier | [ADM](../modules/ADM-administration.md) · chantier ouvert le 21 nov. |
@@ -10,7 +10,7 @@
 | Dépend de | VSC-01 (niveaux et cycles : conception #215, plan validé le 18 nov.) pour la portée ; ADM-05 et VSC-02 pour le compte parent |
 | Branche | `feat/adm-01-habilitations`, depuis `origin/main` |
 | Dossier de travail | `..\travaux-planner\adm-01-habilitations` |
-| Plan de conception | à écrire : `docs/conception/administration/adm-01-roles-habilitations.md` · validé par **le chef** (sécurité, migration, schéma partagé) |
+| Plan de conception | `docs/conception/administration/adm-01-roles-habilitations.md` et son annexe `adm-01-routes.md` · **validé par le chef le 6 déc.** |
 
 ## Décisions du chef (6 déc.)
 
@@ -31,7 +31,7 @@ Les réponses du chef, dans l'ordre où il les a données :
 
 - **cumul permis** (contrôle d'accès par rôles, RBAC) : un compte porte un ou plusieurs rôles, et il voit la réunion de leurs applications. Cette réponse de fin de matinée **remplace** « un seul rôle par compte », donnée plus tôt.
 - **L'administrateur système est technique seul** : configuration, comptes et rôles, sécurité, journal. Il n'a ni les notes, ni la finance, ni les dossiers des élèves, sauf s'il reçoit aussi le rôle métier (moindre privilège).
-- Les comptes `admin` existants deviennent **administrateur système seul**. Cette réponse a été donnée avant les deux précédentes. Avec un administrateur technique seul, ces comptes perdraient la planification et le reste le jour du changement. **Question à reposer au chef**, avec la proposition du coordinateur : maintenant que le cumul est permis, leur donner tous les rôles du personnel.
+- Les comptes `admin` existants deviennent **administrateur système seul**. Cette réponse a été donnée avant les deux précédentes. Avec un administrateur technique seul, ces comptes perdraient la planification et le reste le jour du changement. **Reposée et tranchée** (6 déc., après midi, session d'ADM-01) : les comptes `admin` reçoivent **les six rôles du personnel**, et l'étudiant ne se cumule pas (ligne « Rôles de Planner, reprise des comptes `admin` » de `decisions.md`).
 - Étudiant et parent : **deux sortes de comptes, un même portail**.
 - **Les matrices du document de référence sont la base du plan** : droits CRUD par rôle et par domaine, et quatre niveaux (consultation, opérationnel, validation, administration). Le plan les adapte aux applications de Planner et soumet chaque écart au chef. L'architecture « Odoo plus Moodle » de ce document ne s'applique pas : Planner reste une seule plateforme, à pile inchangée.
 - La conception s'écrit maintenant, et le chef la vise avant tout code.
@@ -107,6 +107,29 @@ D'abord, **le plan seul**, et la fiche de session. Ensuite, après le visa du ch
 
 Jamais `docs/plan/suivi.md` ni `decisions.md`.
 
+## Répartition des lots (coordinateur, 6 déc., après le visa)
+
+Un seul propriétaire par fichier, comme le propose la fiche de session de la branche. `services/habilitations/matrice.js` est écrit en entier par le lot a ; les lots c s'en servent sans le modifier. Chaque lot est une PR. Le modèle de chaque lot : le plus capable disponible (droits d'accès, sécurité).
+
+| Lot | Contenu | Agent | Branche | Commence | Fichiers à lui |
+|---|---|---|---|---|---|
+| a | socle serveur, migration **0106** (`RolesComptes`, `PorteesRoles`, reprise des comptes, valeur `personnel` de `Users.role`, notifications V1), double authentification, valeur de compatibilité, adaptateurs | session Claude d'ADM-01 | `feat/adm-01-habilitations` | **maintenant** | `models/RoleCompte.js`, `models/PorteeRole.js`, `migrations/0106-*.js`, `services/habilitations/*`, `middleware/habilitationMiddleware.js`, `authMiddleware.js`, `mfa.js`, `authController.js`, `jetons.js`, `oidc/provider.js` |
+| b | comptes et rôles : API, panneau « Rôles », journal | session Claude d'ADM-01 | `feat/adm-01b-roles-comptes`, depuis le lot a | après a | `userRoutes.js`, `userController.js`, `filiereController.js` (responsables), `pages/gestion/utilisateurs/RolesCompte.jsx`, `i18n/ressources/roles.*` |
+| c1 | comptes, identité, configuration, statistiques | Codex | `feat/adm-01c1-routes-systeme`, depuis le lot a | après a, et après l'étape 2 d'EDT-03 | routeurs `users` (hors rôles), `etablissement`, `moteur*`, `parametres-planning`, `statistiques`, `journal-securite` et leurs tests |
+| c2 | référentiel, préparation, enseignants, étudiants, planification, portée en 404 | session Claude d'ADM-01 | `feat/adm-01c2-routes-planification` | après b, **après la fusion de #391 et de #392, et du code d'EDT-03** (EDT-03 fusionne avant c2, et c2 reprend ses routes) | routeurs du § 9 (lot c2) et `services/planning/*` |
+| c3 | changements, salles, présences, annonces, espace de cours, avis par sujet, surveillants | Codex, ou l'agent de Cursor s'il est libre le premier | `feat/adm-01c3-routes-vie-scolaire` | après a, **après la fusion de #380, #390, #392 et #394** | routeurs du § 9 (lot c3), `services/{presences,annonces,cours}/*`, `notificationHelper.js` |
+| d | site : navigation par application, catalogue par rôle, garde par droit | agent de Cursor | `feat/adm-01d-site` | après b | `components/layouts/navigation/`, `catalogue.js`, `PrivateRoute.jsx`, `utils/droits.js` |
+| e | revendication `roles`, seed, démo, `premier-admin` (V8), parcours par rôle | Codex | `feat/adm-01e-autres-systemes` | après c3 | `seed.js`, `demo/`, `premierAdmin.js`, aide de connexion des parcours |
+| f | contraction | plus tard | migration à part, numéro à demander | après une mise en production stable | — |
+
+Collisions connues avec des PR ouvertes :
+- le lot a modifie `authController.js`, que modifient aussi #366 (MOB-11) et #393 (MOB-07). Les deux sont prêtes : le lot a part de `origin/main`, puis se remet sur `main` après leur fusion, avant d'ouvrir sa PR ;
+- le lot d modifie `catalogue.js`, comme #269 (VSC-02). Le coordinateur fixera l'ordre au début du lot d.
+
+Rendez-vous d'intégration à la fin de c3 : le test `routes.declarees` devient bloquant. Suivent EDT-10 (validation par la direction, après c2) et UIX-14 (écrans de chaque rôle : conception après le visa, code après le lot d).
+
+Le prompt de chaque lot est remis à son agent au moment où le lot commence. Il cite cette table, le plan validé et le § 9.
+
 ## Prompt à donner à l'agent
 
 ```text
@@ -136,3 +159,4 @@ Quand le plan est commité, dis-le : le coordinateur le relit avant le visa du c
 |---|---|---|
 | 2026-12-05 18 h | fiche écrite par le coordinateur ; session neuve à ouvrir par le chef | — |
 | 2026-12-06 | mission élargie aux huit rôles du chef (décisions du 6 déc.) ; aucune session n'avait commencé | — |
+| 2026-12-06 après midi | plan relu (au chef, #395), corrigé (`dc9f236e`), **visé par le chef** (`832c8e72`) ; 0106 réservée ; lots répartis ; lot a remis à la session d'ADM-01 | validé |
