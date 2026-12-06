@@ -2,10 +2,12 @@
 
 | | |
 |---|---|
-| Statut | plan, **pour le chef** (données, consentement, IA) ; aucun code avant sa validation |
+| Statut | **validé** le 2026-12-05 : le chef a retenu les cinq propositions (commentaire du coordinateur, PR #373) ; le domaine de la photo et le numéro de migration sont tranchés par le coordinateur |
 | Fiche | [sta-avis-idees](../../plan/missions/sta-avis-idees.md) · suite de STA-01 (#230) |
-| Branche | `feat/sta-03-avis-idees`, partie de `origin/main` (`0d06663a`) ; `main` recoupée dessus après la fusion de #230, avant le code |
+| Branche | `feat/sta-03-avis-idees`, partie de `origin/main` (`0d06663a`) ; `main` recoupée dessus après la fusion de #230 |
+| Migration | **0103**, réservée pour STA-03 dans `suivi.md` : 0101 est celle de COU-02, 0102 celle de COU-05 |
 | Taille | M : deux tables, une troisième pour la trace de l'IA, une migration, deux écrans, un appel d'IA |
+| Interface | la grille des règles d'interface (§ 6.7), obligatoire pour toute PR qui touche un écran depuis le 2026-12-05 au soir (`docs/plan/regles-interface.md`, § 9) |
 | Écrit le | 5 décembre 2026 |
 
 ## 1. Objet et critère de « terminé »
@@ -18,8 +20,8 @@ dans le prompt ni dans le code (EP-5). `docs/envois-sortants.md` est mis à jour
 (EP-13). La photo d'un avis va dans le stockage de BIB-05, rangée par école. 404 hors de l'école, test
 à deux écoles. La part mobile vient après BIB-10.
 
-Trois questions restent au chef (§ 5) : la reprise des avis de l'école pilote, qui voit un avis, et
-l'auteur nommé ou non.
+Les cinq questions sont tranchées (§ 5) : quatre par le chef, la cinquième et la migration par le
+coordinateur. Le domaine de la photo est **`stages`**, et la migration s'écrit **0103**.
 
 ## 2. Ce qui existe
 
@@ -29,7 +31,7 @@ l'auteur nommé ou non.
 | Migration de STA-01 | `backend/migrations/0083-offres-stage.js` | le style des migrations ; la dernière écrite est `0100-marge-capacite-salles.js` |
 | Service d'IA | `backend/services/ia/client.js` | `estConfigure()`, `genererJson({ systeme, utilisateur, temperature, maxJetons })`, `definirClientIa` pour les tests, erreurs 502/503/504, **aucun envoi implicite** |
 | Fichiers | `backend/utils/fichiers.js` | `verifierFichier` (type + signature + taille), `SIGNATURES` (png, jpeg, webp), `nomSur` |
-| Stockage | `backend/services/bibliotheque/stockage.js` | `deposerObjet(domaine, uid, { contenu, type_mime, empreinte })`, `lienSigne`, préfixe de l'école. **Lu, jamais modifié** |
+| Stockage | `backend/services/bibliotheque/stockage.js` | `deposerObjet(domaine, uid, { contenu, type_mime, empreinte })`, `lienSigne`, préfixe de l'école. **Une seule valeur ajoutée** : `"stages"` dans `DOMAINES` (§ 6.5) |
 | Faux S3 | `backend/tests/helpers/fauxS3.js` | `configurerS3DeTest`, `installerFauxS3` |
 | Deux écoles | `backend/tests/integration/bibliothequeDeuxEcoles.test.js` | `creerEtablissement`, `dansEtablissement` : le motif de PLA-04 |
 | Application mobile | `mobile/src/api/donnees.js`, `mobile/src/bibliotheque/CarteStage.jsx`, `CarteIdee.jsx` | les onze appels d'aujourd'hui vers StudyLib, et **les noms de champs déjà affichés** : `company`, `position`, `rating`, `is_paid`, `year_done`, `city`, `filiere`, `has_photo`, `title`, `level`, `estimated_weeks`, `difficulty` |
@@ -64,22 +66,25 @@ tout.
 - **Aucun pays supposé** : ni nom d'école, ni devise, ni outil d'État dans ces écrans.
 - **Une langue à la fois** : tous les textes passent par `i18n` (EP-16), comme STA-01.
 
-## 5. Questions, et réponses proposées
+## 5. Questions, et réponses
 
-| N° | Question | Proposition de ce plan |
+| N° | Question | Réponse retenue, le 2026-12-05 |
 |---|---|---|
-| 1 | Reprendre les avis de l'école pilote | **Oui, seulement ceux qui portent un consentement daté** ; le script est **celui de BIB-08**, lancé par le chef, après BIB-08. Les avis sans consentement ne sont pas importés et sont comptés dans le rapport du script. Hors de ce lot |
-| 2 | Qui voit un avis : l'école entière, ou la filière de l'auteur | **L'école entière**, étudiants et personnel. La filière seule rendrait l'auteur devinable dans une petite promotion, alors que l'avis est anonyme par défaut |
-| 3 | L'auteur d'un avis est-il nommé | **Anonyme par défaut** ; l'auteur choisit en cochant « afficher mon nom », et l'affichage est alors « prénom + initiale » (`Amina B.`), jamais le nom complet : l'avis se lit, la personne ne se retrouve pas |
-| 4 | La photo, dans le stockage de BIB-05 | **Domaine `bibliotheque`**, uid = UUID, aucune modification de BIB-05. Un domaine `stages` serait plus propre : c'est une ligne dans `DOMAINES`, tenue par la session « BIB ». Question posée au coordinateur, sans bloquer le lot |
-| 5 | Qui modère un avis | Personne au dépôt : il est publié directement, comme dans StudyLib. L'auteur peut le retirer à tout moment, **l'administration aussi** (un avis injurieux ne doit pas attendre son auteur) |
+| 1 | Reprendre les avis de l'école pilote | **Seulement ceux qui portent un consentement daté**, par le script de BIB-08, lancé par le chef après BIB-08. Les avis sans consentement sont comptés dans le rapport du script, jamais repris. Hors de ce lot |
+| 2 | Qui voit un avis : l'école entière, ou la filière de l'auteur | **L'école entière**, étudiants et personnel : restreindre à la filière rendrait l'auteur devinable dans une petite promotion, alors que l'avis est anonyme par défaut |
+| 3 | L'auteur d'un avis est-il nommé | **Anonyme par défaut** ; l'auteur peut cocher « afficher mon nom », et l'écran montre alors « prénom + initiale » (`Amina B.`), jamais le nom complet |
+| 4 | La photo, dans le stockage de BIB-05 | **Domaine `stages`**, tranché par le coordinateur : la photo d'un avis n'est pas un document de cours, et une purge peut viser `ecoles/<école>/stages/` sans toucher à la Bibliothèque. `"stages"` s'ajoute à `DOMAINES` (`services/bibliotheque/stockage.js`), avec un test de clé comme COU-02 ; la valeur `"devoirs"` de COU-02 reste si elle est déjà là |
+| 5 | Qui modère un avis | **Publication directe**, sans file d'attente ; l'auteur retire son avis quand il veut, l'administration aussi |
+
+Plus aucune question n'attend de réponse. Le chef a retenu les cinq propositions et renvoie la
+relecture de la section 9 au coordinateur, comme pour BIB-11.
 
 ## 6. Solution
 
 ### 6.1 Le modèle de données (une migration, trois tables)
 
-Numéro **proposé : 0101** (la dernière écrite est `0100`), **à réserver auprès du coordinateur** avant
-de l'écrire. Aucune table existante n'est modifiée.
+Numéro **0103**, réservé pour STA-03 dans `suivi.md` par le coordinateur : 0101 est celle de COU-02,
+0102 celle de COU-05. Aucune table existante n'est modifiée.
 
 **`AvisStage`**
 
@@ -97,7 +102,7 @@ de l'écrire. Aucune table existante n'est modifiée.
 | `id_filiere` | INTEGER, FK `Filiere`, `SET NULL` | **figée au dépôt** : un avis garde la filière de l'époque du stage |
 | `consentement_le` | DATE, non nul | l'horodatage du consentement, posé par le serveur ; un avis sans consentement ne peut pas exister |
 | `auteur_nomme` | BOOLEAN, non nul, faux | le choix de l'auteur (§ 5, question 3) |
-| `cle_photo` | STRING(191), nul | la clé de BIB-05, `ecoles/<école>/bibliotheque/<uid>` |
+| `cle_photo` | STRING(191), nul | la clé du dépôt, `ecoles/<école>/stages/<uid>` (§ 6.5) |
 | `photo_type_mime`, `photo_taille` | STRING(100), INTEGER UNSIGNED, nuls | servent le lien signé |
 | `publie_le` | DATE, non nul | |
 | `retire_le` | DATE, nul | retiré : absent des listes, 404 par identifiant, jamais effacé (la photo reste tant que la ligne existe) |
@@ -210,9 +215,16 @@ await genererJson({
   le limiteur de taille est propre au fichier.
 - Vérifiée par `verifierFichier` de `utils/fichiers.js` avec les types `image/png`, `image/jpeg`,
   `image/webp`, **2 Mo** (la limite du téléphone, `PHOTO_MAX_OCTETS`), signature du contenu comprise.
-- Déposée par `deposerObjet("bibliotheque", uuid, { contenu, type_mime, empreinte })` : la clé est
-  `ecoles/<école>/bibliotheque/<uuid>`, construite par BIB-05 depuis le contexte. `empreinte` est le
-  SHA-256 du contenu, calculé par le service (quatre lignes), comme BIB-05 le fait.
+- Déposée par `deposerObjet("stages", uuid, { contenu, type_mime, empreinte })` : la clé est
+  `ecoles/<école>/stages/<uuid>`, construite par BIB-05 depuis le contexte. `"stages"` rejoint
+  `DOMAINES` dans `services/bibliotheque/stockage.js` : c'est le seul changement hors des fichiers
+  créés, et il est couvert par un test de clé, comme COU-02 pour `"devoirs"`. `empreinte` est le
+  SHA-256 du contenu, calculé par le service, comme BIB-05 le fait.
+- Ce que le domaine change : le retrait d'un avis ne supprime toujours rien (§ 6.3) et laisse le
+  fichier en place ; mais une purge ultérieure peut viser `ecoles/<école>/stages/` — retrait d'un
+  avis, suppression de son auteur — sans jamais toucher à la Bibliothèque. Cette purge n'est pas
+  dans ce lot, et la ligne `AvisStage` est supprimée en cascade avec l'auteur sans ses objets : le
+  fichier orphelin reste, comme dans BIB-05 aujourd'hui.
 - Servie par `lienSigne(cle, { nom, type_mime })` : **5 minutes**, jamais d'adresse publique. BIB-05
   pose `Content-Disposition: attachment` ; un navigateur l'ignore pour une balise `img`, mais un
   accès direct télécharge l'image. Si le chef veut une route qui sert l'image en ligne, il faut un
@@ -233,16 +245,39 @@ await genererJson({
 La charte vient de `components` existants ; aucune couleur en dur. `services/api.js` reçoit les
 appels (ajouts seulement).
 
+### 6.7 La grille des règles d'interface, écran par écran
+
+Obligatoire depuis le 2026-12-05 au soir (`docs/plan/regles-interface.md`, § 9) : la grille est
+cochée dans la description de la PR, et chaque point se lit ici pour les deux écrans.
+
+| Point de la grille | `AvisStage.jsx` | `IdeesProjet.jsx` |
+|---|---|---|
+| 1. Une action principale (RI-01, RI-04) | « Donner mon avis » ouvre le panneau ; dans le panneau, un seul bouton plein, « Publier mon avis » | « Proposer une idée » ; « Trois idées par l'IA » reste secondaire et porte le quota restant |
+| 2. Clavier et focus (RI-16, RI-17) | le panneau prend le focus à l'ouverture, Échap le ferme et rend le focus au bouton ; la liste est un seul arrêt de tabulation, parcourue aux flèches | idem ; la recherche est un `input type="search"` avec un bouton d'effacement nommé |
+| 3. axe-core (RI-14) | un parcours de démonstration ouvre l'écran (UIX-03), aucune carte cliquable en `div` | idem, plus le formulaire de dépôt |
+| 4. Icônes et couleur (RI-05, RI-20) | la note est lue « 4 sur 5 » (`aria-label`), les étoiles ne portent jamais seules l'information ; aucune icône sans nom | la difficulté s'écrit en toutes lettres, avec sa puce |
+| 5. Cibles (RI-18) | 24 px au moins ; « Publier », « Retirer », « Annuler » à 44 px | idem pour « Proposer » et « Trois idées par l'IA » |
+| 6. Glisser (RI-19, RI-40) | aucun glisser-déposer dans ces écrans | aucun |
+| 7. Annuler plutôt que confirmer (RI-07) | le retrait s'annonce (« Avis retiré ») et propose « Annuler » ; aucun `window.confirm` | le retrait d'une idée suit la même règle |
+| 8. Quatre états (RI-27) | chargement (squelette de cartes), échec (message et « Réessayer »), liste vide (« Aucun avis pour l'instant. Donnez le premier. »), aucun filtre sur cet écran | chargement, échec, liste vide, et recherche sans résultat (« Aucune idée ne porte ce mot. Effacez la recherche. ») |
+| 9. Erreurs (RI-31, RI-32, RI-34) | message du serveur traduit, posé près du champ, saisie gardée ; « Votre avis doit faire 20 caractères au moins » | mêmes règles ; le 429 de l'IA dit l'heure de la prochaine demande possible |
+| 10. Textes (RI-24, RI-26, RI-28) | trois dictionnaires, aucun code HTTP, aucune capitale forcée | idem |
+| 11. Attentes (RI-35) | indicateur au-delà d'une seconde sur la liste | progression et « Arrêter » au-delà de 10 s sur l'appel d'IA, dont le délai de mandataire est de 60 s |
+| 12. 700 px, 200 % (RI-23, RI-38, RI-39) | une colonne ; la photo s'ouvre au clic, jamais au survol seul | une colonne ; les cartes gardent leurs actions |
+| 13. Droite à gauche (RI-41, RI-42) | propriétés logiques (`marginInlineStart`, `paddingInlineEnd`, `textAlign: "start"`) ; le texte de l'avis est isolé par `dir="auto"` | idem |
+| 14. Mesures (RI-37) | le poids d'une liste de 12 avis sans photo est écrit dans la PR | le temps de l'appel d'IA et le poids d'une page de 12 idées aussi |
+
 ## 7. Fichiers créés ou modifiés
 
 | Fichier | État | Contenu |
 |---|---|---|
-| `backend/migrations/0101-avis-idees.js` | créé | les trois tables, index compris (numéro **à réserver**) |
+| `backend/migrations/0103-avis-idees.js` | créé | les trois tables, index compris (numéro **0103**, réservé) |
 | `backend/models/stages.js` | créé | `AvisStage`, `IdeeProjet`, `DemandeIdeeProjet`, `relierStages(...)` ; les modèles ne vont pas dans `definitions.js`, qui fait 727 lignes (règle de BIB-05) |
 | `backend/models/definitions.js`, `models/index.js` | ajouts | un import, un appel, trois relations, trois résolveurs |
 | `backend/services/stages/avis.js` | créé | dépôt, liste, détail, retrait, consentement |
 | `backend/services/stages/idees.js` | créé | dépôt, liste, recherche, appel d'IA, quota |
 | `backend/services/stages/photos.js` | créé | vérification, dépôt, lien signé |
+| `backend/services/bibliotheque/stockage.js` | modifié | une valeur, `"stages"`, dans `DOMAINES` (et `"devoirs"` de COU-02 s'il est déjà là) |
 | `backend/routes/avisStageRoutes.js`, `routes/ideeProjetRoutes.js` | créés | les routes de § 6.2, corps brut pour la photo |
 | `backend/app.js` | ajouts | deux imports, deux montages |
 | `shared/avisStage.js` | créé | bornes et `verifierAvis`, partagés serveur, site et mobile, comme `shared/offresStage.js` pour STA-01 |
@@ -254,8 +289,9 @@ appels (ajouts seulement).
 | `docs/envois-sortants.md` | modifié | la ligne « Idées de projet par l'IA » (§ 8) |
 | `docs/conception/stages/sta-03-avis-idees.md` | créé | ce plan |
 
-Aucun autre fichier. En particulier : **rien** dans `backend/services/bibliotheque/` (lu seulement),
-rien dans `backend/services/ia/` (appelé seulement), rien dans `mobile/src/` avant BIB-10.
+Aucun autre fichier. En particulier : dans `backend/services/bibliotheque/`, **une seule valeur**
+ajoutée à `DOMAINES` (§ 6.5) et rien d'autre ; rien dans `backend/services/ia/` (appelé seulement) ;
+rien dans `mobile/src/` avant BIB-10.
 
 ## 8. Données, migration, envois sortants
 
@@ -291,7 +327,8 @@ rien dans `backend/services/ia/` (appelé seulement), rien dans `mobile/src/` av
 - **Données d'élèves** : un avis contient un texte libre écrit par un étudiant. Rien n'en sort
   (EP-13), rien n'est envoyé à l'IA, et l'affichage est anonyme par défaut. La note et le texte sont
   rendus en texte brut, jamais interprétés en HTML.
-- **Photo** : type et signature vérifiés, 2 Mo, clé construite par le serveur, lien de 5 minutes.
+- **Photo** : type et signature vérifiés, 2 Mo, clé construite par le serveur sous `stages` (§ 6.5),
+  lien de 5 minutes.
 - **EP-5** : aucun nom d'école dans le code, le prompt ou les clés. Le préfixe de stockage vient du
   contexte.
 - **EP-16** : tout texte passe par `i18n`, messages du serveur compris (ils sont traduits côté écran).
@@ -305,24 +342,27 @@ rien dans `backend/services/ia/` (appelé seulement), rien dans `mobile/src/` av
 | Retrait | l'auteur retire : absent de la liste, 404 par identifiant, la photo n'est plus signée ; un autre étudiant ne peut pas retirer (404) ; l'administration peut |
 | Second dépôt | le même auteur republie : l'avis est modifié, pas dupliqué |
 | **Deux écoles** | un avis de A n'apparaît pas dans la liste de B ; `GET /photo` de A depuis B : 404 |
-| Photo | un JPEG à la bonne signature : déposé sous `ecoles/<A>/bibliotheque/`, lien signé rendu ; un `.pdf` déguisé en `.jpg` : 415 ; 3 Mo : 413 |
+| Photo | un JPEG à la bonne signature : déposé sous `ecoles/<A>/stages/`, lien signé rendu ; un `.pdf` déguisé en `.jpg` : 415 ; 3 Mo : 413 |
+| Domaine `stages` | `deposerObjet("stages", …)` compose `ecoles/<école>/stages/<uid>` et le préfixe suit l'école ; `"devoirs"` de COU-02 reste accepté si la branche est fusionnée |
 | **IA, rien d'identifiant** | avec `definirClientIa`, le faux client capture sa charge : la filière et le niveau y sont, **le nom, l'adresse, l'identifiant de l'étudiant et le nom de l'école n'y sont pas** |
 | IA, sortie | trois idées valides écrites avec `origine = "ia"` ; une idée hors bornes écartée ; zéro idée reçue : 502 et `motif_echec` |
 | IA, sans réglage | `IA_CLE` vide : 503, aucune demande écrite, **aucun appel réseau** |
 | Quota | quatrième demande du même jour : 429 ; `GET /credits` dit 0 |
 | Droits | sans session : 401 sur les deux routers |
+| Interface (§ 6.7) | la grille est cochée dans la PR, point par point ; le parcours de démonstration ouvre les deux écrans (axe-core), et les mesures de temps et de poids y sont écrites (RI-37) |
 
 Aucun test existant n'est modifié. Les tests d'intégration suivent `offresStage.test.js` et
 `bibliothequeDeuxEcoles.test.js`.
 
 ## 11. Étapes de livraison
 
-1. **Ce plan**, commité seul, au chef ; les cinq questions de § 5 avec lui.
-2. Après sa validation : numéro de migration réservé auprès du coordinateur, puis la migration et les
-   modèles, avec `shared/avisStage.js` et ses tests.
+1. **Ce plan**, commité seul, avec les réponses du chef et du coordinateur du 2026-12-05.
+2. La migration **0103** et les modèles, `"stages"` dans `DOMAINES` avec son test de clé, puis
+   `shared/avisStage.js` et ses tests.
 3. `services/stages/avis.js` et `photos.js`, route, puis les tests d'avis et de photo (deux écoles).
 4. `services/stages/idees.js` avec l'IA et le quota, route, tests, `docs/envois-sortants.md`.
-5. Les deux écrans et les trois dictionnaires ; la CI doit rester verte.
+5. Les deux écrans et les trois dictionnaires, la grille § 6.7 cochée dans la PR ; la CI doit rester
+   verte.
 6. La ligne STA-03 du module STA et la fiche de session dans la même PR ; **PR après la fusion de
    #230**, avec `main` recoupée dessus.
 7. Après BIB-10 seulement : la part mobile (les cartes existantes, l'appel vers Planner).
