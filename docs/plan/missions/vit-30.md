@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | ouverte le 6 déc. 2026 par le coordinateur, après les réponses du chef ; remise à Whissy (issue GitHub) |
+| État | ouverte le 6 déc. 2026 par le coordinateur, après les réponses du chef ; remise à Whissy par l'issue #396 |
 | Agent | Whissy et son agent |
 | Modèle recommandé | un modèle moyen suffit (textes, gabarit Astro) ; le plus capable si le gabarit commun change |
 | Module et chantier | [VIT](../modules/VIT-site-vitrine.md) · chantier ouvert le 5 déc. |
