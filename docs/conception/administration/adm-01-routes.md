@@ -18,32 +18,38 @@ Annexe de [la conception d'ADM-01](adm-01-roles-habilitations.md) (§ 4.4). Rele
 | CPT | 7 · comptabilité |
 | ENS | 5 · enseignant (ses séances, ses classes, comme aujourd'hui) |
 | ETU | 8 · étudiant |
-| personnel | DIR, SCO, PED, SAL |
-| connecté | tout compte connecté, comme aujourd'hui |
+| PLN, PLN*, PLN-é | 9 · responsable de planification ; mêmes règles de portée que PED, PED*, PED-é (réponse A2) |
+| INT | 10 · intervenant : ses séances et leurs classes, comme ENS, sans écrire le cours (réponses A5 à A8) |
+| OBS*, OBS-é | 11 · observateur, en **lecture seule**, dans sa portée (OBS*) ou à portée école seulement (OBS-é) ; jamais une donnée nominative d'étudiant (réponses A9 à A12) |
+| VIE | 12 · vie scolaire, toute l'école (réponses A13, A14) |
+| personnel | DIR, SCO, PED, PLN, SAL, VIE (lecture de l'emploi du temps et des appartenances, comme l'admin aujourd'hui) |
+| connecté | tout compte connecté, comme aujourd'hui, observateur compris (V15) |
 
-Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou de ses classes, **404** (réponses du chef, série 1). Un compte qui cumule des rôles est admis dès qu'un de ses rôles l'est.
+Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou de ses classes, **404** (réponses du chef, série 1). Un compte qui cumule des rôles est admis dès qu'un de ses rôles l'est. Un rôle dont la date de fin est passée (observateur) ne compte plus (§ 4.1 de la conception).
 
-**Test** : chaque ligne R*n* a son cas dans le test de la matrice (`tests/integration/habilitations/routes.*.test.js`, conception § 8) : un rôle admis passe, un rôle non admis reçoit 403, et pour PED* un objet hors portée reçoit 404. Le cas porte le numéro de la ligne.
+**Avenant du 6 déc. (douze rôles)** : 223 lignes réécrites d'après les réponses A1 à A15 et les points V9 à V19 de la conception (§ 3 bis). 84 lignes admettent le rôle 9, 119 l'intervenant, 20 l'observateur, 19 la vie scolaire ; 171 lignes appliquent une portée (PED, PLN ou OBS).
+
+**Test** : chaque ligne R*n* a son cas dans le test de la matrice (`tests/integration/habilitations/routes.*.test.js`, conception § 8) : un rôle admis passe, un rôle non admis reçoit 403, et pour PED*, PLN* et OBS* un objet hors portée reçoit 404. Pour chaque ligne admise à OBS, le cas vérifie aussi que la réponse ne contient aucun nom d'étudiant. Le cas porte le numéro de la ligne.
 
 ### activite
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R1 | `GET /api/activites` | connecté (contrôle dans le service) | ENS, ETU | personnel : liste vide, comme l'admin aujourd'hui |
+| R1 | `GET /api/activites` | connecté (contrôle dans le service) | ENS, INT, ETU | personnel : liste vide, comme l'admin aujourd'hui |
 
 ### affectation
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R2 | `GET /api/affectations` | admin | PED*, DIR, SCO, SAL | PED : filtrée à la portée |
-| R3 | `GET /api/affectations/enseignant/:id_enseignant` | soi ou admin | soi, PED*, DIR, SCO |  |
-| R4 | `GET /api/affectations/groupe/:id_groupe` | son groupe (étudiant) ou personnel | étudiant du groupe, personnel, ENS | inchangé pour l'étudiant |
-| R5 | `POST /api/affectations/verifier` | admin | PED* | 404 hors portée ; forcer une règle : PED-é |
+| R2 | `GET /api/affectations` | admin | PLN*, PED*, DIR, SCO, SAL, OBS* | PLN, PED, OBS : filtrée à la portée |
+| R3 | `GET /api/affectations/enseignant/:id_enseignant` | soi ou admin | soi, PLN*, PED*, DIR, SCO |  |
+| R4 | `GET /api/affectations/groupe/:id_groupe` | son groupe (étudiant) ou personnel | étudiant du groupe, personnel, ENS, INT | inchangé pour l'étudiant |
+| R5 | `POST /api/affectations/verifier` | admin | PLN* | 404 hors portée ; forcer une règle : PLN-é |
 | R6 | `GET /api/affectations/:id` | connecté (contrôle dans le service) | connecté (contrôle du contrôleur) | étudiant : son groupe ; ENS : ses séances ; personnel |
-| R7 | `POST /api/affectations` | admin | PED* | 404 hors portée ; forcer une règle : PED-é |
-| R8 | `PUT /api/affectations/:id` | admin | PED* | 404 hors portée ; forcer une règle : PED-é |
-| R9 | `PUT /api/affectations/:id/lien-visio` | enseignant, admin | ENS (ses séances), PED* |  |
-| R10 | `DELETE /api/affectations/:id` | admin | PED* | 404 hors portée ; forcer une règle : PED-é |
+| R7 | `POST /api/affectations` | admin | PLN* | 404 hors portée ; forcer une règle : PLN-é |
+| R8 | `PUT /api/affectations/:id` | admin | PLN* | 404 hors portée ; forcer une règle : PLN-é |
+| R9 | `PUT /api/affectations/:id/lien-visio` | enseignant, admin | ENS, INT (ses séances), PLN* |  |
+| R10 | `DELETE /api/affectations/:id` | admin | PLN* | 404 hors portée ; forcer une règle : PLN-é |
 
 ### agenda
 
@@ -51,8 +57,8 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 |---|---|---|---|---|
 | R11 | `GET /api/agenda/abonnement` | connecté (contrôle dans le service) | connecté | contenu selon les rôles (ics.js) |
 | R12 | `POST /api/agenda/abonnement/renouveler` | connecté (contrôle dans le service) | connecté | contenu selon les rôles (ics.js) |
-| R13 | `POST /api/agenda/edt-mensuel/publier` | connecté (contrôle dans le service) | PED* | aujourd'hui admin ou responsable de filière |
-| R14 | `GET /api/agenda/edt-mensuel/etat` | connecté (contrôle dans le service) | PED*, DIR |  |
+| R13 | `POST /api/agenda/edt-mensuel/publier` | connecté (contrôle dans le service) | PLN* | aujourd'hui admin ou responsable de filière ; envoie l'emploi du temps déjà publié, sans validation en plus (A4) |
+| R14 | `GET /api/agenda/edt-mensuel/etat` | connecté (contrôle dans le service) | PLN*, DIR |  |
 | R15 | `GET /api/agenda/:fichier` | aucune (public ou lien signé) | lien signé | inchangé |
 
 ### annonce
@@ -75,33 +81,33 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R27 | `GET /api/appartenances` | admin | SCO, DIR, PED* |  |
+| R27 | `GET /api/appartenances` | admin | SCO, DIR, PED*, VIE |  |
 | R28 | `POST /api/appartenances` | admin | SCO |  |
 | R29 | `DELETE /api/appartenances/etudiant/:id_etudiant/groupe/:id_groupe` | admin | SCO |  |
-| R30 | `GET /api/appartenances/etudiant/:id_etudiant` | soi ou personnel | soi, personnel, ENS | personnel = DIR, SCO, PED, SAL |
-| R31 | `GET /api/appartenances/groupe/:id_groupe` | admin | SCO, DIR, PED* |  |
+| R30 | `GET /api/appartenances/etudiant/:id_etudiant` | soi ou personnel | soi, personnel, ENS, INT | personnel = DIR, SCO, PED, PLN, SAL, VIE |
+| R31 | `GET /api/appartenances/groupe/:id_groupe` | admin | SCO, DIR, PED*, VIE |  |
 
 ### appelHorsLigne
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R32 | `GET /api/presences/seances/:id/hors-ligne/disponible` | connecté (contrôle dans le service) | ENS (sa séance) | inchangé (MOB-08) |
-| R33 | `POST /api/presences/seances/:id/hors-ligne/preparer` | connecté (contrôle dans le service) | ENS (sa séance) | inchangé (MOB-08) |
-| R34 | `POST /api/presences/seances/:id/hors-ligne/deverrouiller` | connecté (contrôle dans le service) | ENS (sa séance) | inchangé (MOB-08) |
-| R35 | `POST /api/presences/seances/:id/hors-ligne/envoyer` | connecté (contrôle dans le service) | ENS (sa séance) | inchangé (MOB-08) |
+| R32 | `GET /api/presences/seances/:id/hors-ligne/disponible` | connecté (contrôle dans le service) | ENS, INT (sa séance) | inchangé (MOB-08) |
+| R33 | `POST /api/presences/seances/:id/hors-ligne/preparer` | connecté (contrôle dans le service) | ENS, INT (sa séance) | inchangé (MOB-08) |
+| R34 | `POST /api/presences/seances/:id/hors-ligne/deverrouiller` | connecté (contrôle dans le service) | ENS, INT (sa séance) | inchangé (MOB-08) |
+| R35 | `POST /api/presences/seances/:id/hors-ligne/envoyer` | connecté (contrôle dans le service) | ENS, INT (sa séance) | inchangé (MOB-08) |
 
 ### calendrier
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
 | R36 | `GET /api/calendrier/annees` | connecté (contrôle dans le service) | connecté | inchangé |
-| R37 | `POST /api/calendrier/annees` | admin | PED-é |  |
-| R38 | `PUT /api/calendrier/annees/:id` | admin | PED-é |  |
-| R39 | `DELETE /api/calendrier/annees/:id` | admin | PED-é |  |
-| R40 | `POST /api/calendrier/annees/:id/feries` | admin | PED-é |  |
-| R41 | `POST /api/calendrier/annees/:idAnnee/periodes` | admin | PED-é |  |
-| R42 | `PUT /api/calendrier/periodes/:id` | admin | PED-é |  |
-| R43 | `DELETE /api/calendrier/periodes/:id` | admin | PED-é |  |
+| R37 | `POST /api/calendrier/annees` | admin | PLN-é |  |
+| R38 | `PUT /api/calendrier/annees/:id` | admin | PLN-é |  |
+| R39 | `DELETE /api/calendrier/annees/:id` | admin | PLN-é |  |
+| R40 | `POST /api/calendrier/annees/:id/feries` | admin | PLN-é |  |
+| R41 | `POST /api/calendrier/annees/:idAnnee/periodes` | admin | PLN-é |  |
+| R42 | `PUT /api/calendrier/periodes/:id` | admin | PLN-é |  |
+| R43 | `DELETE /api/calendrier/periodes/:id` | admin | PLN-é |  |
 
 ### campus
 
@@ -125,14 +131,14 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R52 | `GET /api/conflits` | admin | PED-é, DIR |  |
-| R53 | `GET /api/conflits/non-resolus/liste` | admin | PED-é, DIR |  |
-| R54 | `GET /api/conflits/:id` | admin | PED-é, DIR |  |
-| R55 | `POST /api/conflits` | admin | PED-é |  |
-| R56 | `PUT /api/conflits/:id` | admin | PED-é |  |
-| R57 | `DELETE /api/conflits/:id` | admin | PED-é |  |
-| R58 | `POST /api/conflits/:id_conflit/affectation/:id_affectation` | admin | PED-é |  |
-| R59 | `DELETE /api/conflits/:id_conflit/affectation/:id_affectation` | admin | PED-é |  |
+| R52 | `GET /api/conflits` | admin | PLN-é, DIR |  |
+| R53 | `GET /api/conflits/non-resolus/liste` | admin | PLN-é, DIR |  |
+| R54 | `GET /api/conflits/:id` | admin | PLN-é, DIR |  |
+| R55 | `POST /api/conflits` | admin | PLN-é |  |
+| R56 | `PUT /api/conflits/:id` | admin | PLN-é |  |
+| R57 | `DELETE /api/conflits/:id` | admin | PLN-é |  |
+| R58 | `POST /api/conflits/:id_conflit/affectation/:id_affectation` | admin | PLN-é |  |
+| R59 | `DELETE /api/conflits/:id_conflit/affectation/:id_affectation` | admin | PLN-é |  |
 
 ### cours
 
@@ -152,27 +158,27 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 |---|---|---|---|---|
 | R67 | `GET /api/creneaux` | connecté (contrôle dans le service) | connecté | inchangé |
 | R68 | `GET /api/creneaux/:id` | connecté (contrôle dans le service) | connecté | inchangé |
-| R69 | `POST /api/creneaux` | admin | PED-é |  |
-| R70 | `PUT /api/creneaux/:id` | admin | PED-é |  |
-| R71 | `DELETE /api/creneaux/:id` | admin | PED-é |  |
+| R69 | `POST /api/creneaux` | admin | PLN-é |  |
+| R70 | `PUT /api/creneaux/:id` | admin | PLN-é |  |
+| R71 | `DELETE /api/creneaux/:id` | admin | PLN-é |  |
 
 ### demandeReport
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R72 | `GET /api/demandes-report` | admin | SCO, PED-é |  |
-| R73 | `GET /api/demandes-report/enseignant/:id_enseignant` | soi ou admin | soi, SCO, PED-é |  |
-| R74 | `GET /api/demandes-report/statut/:statut` | admin | SCO, PED-é |  |
-| R75 | `POST /api/demandes-report/propositions` | enseignant, admin | ENS (ses séances), SCO |  |
-| R76 | `GET /api/demandes-report/:id/propositions` | admin | SCO, PED-é |  |
-| R77 | `GET /api/demandes-report/:id` | connecté (contrôle dans le service) | auteur, SCO, PED-é | 404 sinon |
-| R78 | `POST /api/demandes-report` | enseignant, admin | ENS (ses séances), SCO |  |
-| R79 | `PUT /api/demandes-report/:id` | enseignant, admin | ENS (ses séances), SCO |  |
-| R80 | `DELETE /api/demandes-report/:id` | enseignant, admin | ENS (ses séances), SCO |  |
-| R81 | `PATCH /api/demandes-report/:id/traiter` | admin | SCO, PED-é |  |
-| R82 | `PATCH /api/demandes-report/:id/confirmer` | enseignant, admin | ENS (ses séances), SCO |  |
-| R83 | `PATCH /api/demandes-report/:id/plus-tard` | admin | SCO, PED-é |  |
-| R84 | `PATCH /api/demandes-report/:id/reprogrammer` | admin | SCO, PED-é |  |
+| R72 | `GET /api/demandes-report` | admin | SCO, PLN-é |  |
+| R73 | `GET /api/demandes-report/enseignant/:id_enseignant` | soi ou admin | soi, SCO, PLN-é |  |
+| R74 | `GET /api/demandes-report/statut/:statut` | admin | SCO, PLN-é |  |
+| R75 | `POST /api/demandes-report/propositions` | enseignant, admin | ENS, INT (ses séances), SCO |  |
+| R76 | `GET /api/demandes-report/:id/propositions` | admin | SCO, PLN-é |  |
+| R77 | `GET /api/demandes-report/:id` | connecté (contrôle dans le service) | auteur, SCO, PLN-é | 404 sinon |
+| R78 | `POST /api/demandes-report` | enseignant, admin | ENS, INT (ses séances), SCO |  |
+| R79 | `PUT /api/demandes-report/:id` | enseignant, admin | ENS, INT (ses séances), SCO |  |
+| R80 | `DELETE /api/demandes-report/:id` | enseignant, admin | ENS, INT (ses séances), SCO |  |
+| R81 | `PATCH /api/demandes-report/:id/traiter` | admin | SCO, PLN-é |  |
+| R82 | `PATCH /api/demandes-report/:id/confirmer` | enseignant, admin | ENS, INT (ses séances), SCO |  |
+| R83 | `PATCH /api/demandes-report/:id/plus-tard` | admin | SCO, PLN-é |  |
+| R84 | `PATCH /api/demandes-report/:id/reprogrammer` | admin | SCO, PLN-é |  |
 
 ### devoir
 
@@ -190,38 +196,38 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R92 | `GET /api/disponibilites` | admin | PED-é |  |
-| R93 | `GET /api/disponibilites/enseignant/:id_enseignant` | enseignant, admin | ENS (soi), PED-é |  |
-| R94 | `GET /api/disponibilites/enseignant/:id_enseignant/indisponibilites` | enseignant, admin | ENS (soi), PED-é |  |
-| R95 | `GET /api/disponibilites/:id` | enseignant, admin | ENS (soi), PED-é |  |
-| R96 | `POST /api/disponibilites` | enseignant, admin | ENS (soi), PED-é |  |
-| R97 | `PUT /api/disponibilites/:id` | enseignant, admin | ENS (soi), PED-é |  |
-| R98 | `DELETE /api/disponibilites/:id` | enseignant, admin | ENS (soi), PED-é |  |
+| R92 | `GET /api/disponibilites` | admin | PLN-é |  |
+| R93 | `GET /api/disponibilites/enseignant/:id_enseignant` | enseignant, admin | ENS, INT (soi), PLN-é |  |
+| R94 | `GET /api/disponibilites/enseignant/:id_enseignant/indisponibilites` | enseignant, admin | ENS, INT (soi), PLN-é |  |
+| R95 | `GET /api/disponibilites/:id` | enseignant, admin | ENS, INT (soi), PLN-é |  |
+| R96 | `POST /api/disponibilites` | enseignant, admin | ENS, INT (soi), PLN-é |  |
+| R97 | `PUT /api/disponibilites/:id` | enseignant, admin | ENS, INT (soi), PLN-é |  |
+| R98 | `DELETE /api/disponibilites/:id` | enseignant, admin | ENS, INT (soi), PLN-é |  |
 
 ### emploiDuTemps
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R99 | `GET /api/emplois-du-temps/enseignant/:id` | soi ou admin | soi, personnel |  |
-| R100 | `GET /api/emplois-du-temps/groupe/:id` | son groupe (étudiant) ou personnel | étudiant du groupe, personnel, ENS | inchangé pour l'étudiant |
+| R99 | `GET /api/emplois-du-temps/enseignant/:id` | soi ou admin | soi, personnel, OBS* |  |
+| R100 | `GET /api/emplois-du-temps/groupe/:id` | son groupe (étudiant) ou personnel | étudiant du groupe, personnel, ENS, INT, OBS* | inchangé pour l'étudiant ; OBS dans sa portée |
 | R101 | `GET /api/emplois-du-temps/moi` | etudiant | ETU | inchangé |
-| R102 | `GET /api/emplois-du-temps/groupe/:id/mensuel` | son groupe (étudiant) ou personnel | étudiant du groupe, personnel, ENS | inchangé pour l'étudiant |
-| R103 | `GET /api/emplois-du-temps/etudiant/:id` | soi ou personnel | soi, personnel, ENS |  |
+| R102 | `GET /api/emplois-du-temps/groupe/:id/mensuel` | son groupe (étudiant) ou personnel | étudiant du groupe, personnel, ENS, INT, OBS* | inchangé pour l'étudiant ; OBS dans sa portée |
+| R103 | `GET /api/emplois-du-temps/etudiant/:id` | soi ou personnel | soi, personnel, ENS, INT |  |
 | R104 | `GET /api/emplois-du-temps/salle/:id` | connecté (contrôle dans le service) | connecté | inchangé |
-| R105 | `POST /api/emplois-du-temps/generer` | admin | PED-é |  |
+| R105 | `POST /api/emplois-du-temps/generer` | admin | PLN-é |  |
 
 ### enseignant
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R106 | `GET /api/enseignants` | enseignant, admin | ENS, DIR, SCO, PED, SAL |  |
+| R106 | `GET /api/enseignants` | enseignant, admin | ENS, INT, DIR, SCO, PED, PLN, SAL |  |
 | R107 | `GET /api/enseignants/charges` | admin ou resp. filière | PED*, DIR | filtrée à la portée |
-| R108 | `GET /api/enseignants/mes-classes` | enseignant | ENS | inchangé |
+| R108 | `GET /api/enseignants/mes-classes` | enseignant | ENS, INT | inchangé |
 | R109 | `GET /api/enseignants/:id` | soi ou admin | soi, DIR, SCO, PED |  |
 | R110 | `GET /api/enseignants/:id/charge` | soi ou admin | soi, DIR, SCO, PED |  |
 | R111 | `GET /api/enseignants/:id/competences` | enseignant, admin | ENS, DIR, PED |  |
 | R112 | `PUT /api/enseignants/:id/competences` | admin | PED-é | fiche ; le compte et ses rôles restent à SYS |
-| R113 | `GET /api/enseignants/:id/disponibilite` | admin ou resp. filière | PED* |  |
+| R113 | `GET /api/enseignants/:id/disponibilite` | admin ou resp. filière | PLN*, PED* |  |
 | R114 | `POST /api/enseignants` | admin | PED-é | crée des comptes « enseignant » seulement |
 | R115 | `PUT /api/enseignants/:id` | admin | PED-é | fiche ; le compte et ses rôles restent à SYS |
 | R116 | `DELETE /api/enseignants/:id` | admin | PED-é | fiche ; le compte et ses rôles restent à SYS |
@@ -231,7 +237,7 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R118 | `GET /api/enseignements` | admin ou resp. filière | PED*, DIR | liste filtrée à la portée |
+| R118 | `GET /api/enseignements` | admin ou resp. filière | PED*, DIR, OBS* | OBS : lecture, dans sa portée |
 | R119 | `POST /api/enseignements/generer` | admin ou resp. filière ; + sa filière | PED* | 404 hors portée |
 | R120 | `POST /api/enseignements/fusionner` | admin ou resp. filière ; + sa filière | PED* | 404 hors portée |
 | R121 | `POST /api/enseignements/:id/scinder` | admin ou resp. filière ; + sa filière | PED* | 404 hors portée |
@@ -246,16 +252,16 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R128 | `GET /api/classes/:idCours/:idGroupe/supports` | connecté (contrôle dans le service) | ENS affecté, PED*, DIR ; ETU de la classe | DIR en lecture ; 404 hors classe |
+| R128 | `GET /api/classes/:idCours/:idGroupe/supports` | connecté (contrôle dans le service) | ENS, INT affectés, PED*, DIR, OBS* ; ETU de la classe | OBS : lecture, dans sa portée |
 | R129 | `POST /api/classes/:idCours/:idGroupe/sections` | connecté (contrôle dans le service) | ENS affecté (auteur), PED* | modération par PED dans sa portée ; 404 hors classe |
 | R130 | `PUT /api/classes/:idCours/:idGroupe/sections/ordre` | connecté (contrôle dans le service) | ENS affecté (auteur), PED* | modération par PED dans sa portée ; 404 hors classe |
 | R131 | `POST /api/classes/:idCours/:idGroupe/fichiers` | connecté (contrôle dans le service) | ENS affecté (auteur), PED* | modération par PED dans sa portée ; 404 hors classe |
 | R132 | `POST /api/classes/:idCours/:idGroupe/liens` | connecté (contrôle dans le service) | ENS affecté (auteur), PED* | modération par PED dans sa portée ; 404 hors classe |
-| R133 | `GET /api/classes/:idCours/:idGroupe/bibliotheque` | connecté (contrôle dans le service) | ENS affecté, PED*, DIR ; ETU de la classe | DIR en lecture ; 404 hors classe |
+| R133 | `GET /api/classes/:idCours/:idGroupe/bibliotheque` | connecté (contrôle dans le service) | ENS, INT affectés, PED*, DIR, OBS* ; ETU de la classe | OBS : lecture, dans sa portée |
 | R134 | `POST /api/classes/:idCours/:idGroupe/bibliotheque` | connecté (contrôle dans le service) | ENS affecté (auteur), PED* | modération par PED dans sa portée ; 404 hors classe |
-| R135 | `GET /api/classes/:idCours/:idGroupe/appels` | connecté (contrôle dans le service) | ENS affecté, PED*, DIR | 404 hors classe |
-| R136 | `GET /api/classes/:idCours/:idGroupe/eleves` | connecté (contrôle dans le service) | ENS affecté, PED*, DIR | 404 hors classe |
-| R137 | `GET /api/classes/:idCours/:idGroupe/presences.csv` | connecté (contrôle dans le service) | ENS affecté, PED*, DIR | 404 hors classe |
+| R135 | `GET /api/classes/:idCours/:idGroupe/appels` | connecté (contrôle dans le service) | ENS, INT affectés, PED*, DIR, VIE | assiduité de la classe : VIE en lecture (A14) |
+| R136 | `GET /api/classes/:idCours/:idGroupe/eleves` | connecté (contrôle dans le service) | ENS, INT affectés, PED*, DIR, VIE | 404 hors classe |
+| R137 | `GET /api/classes/:idCours/:idGroupe/presences.csv` | connecté (contrôle dans le service) | ENS, INT affectés, PED*, DIR, VIE | assiduité de la classe : VIE en lecture (A14) |
 | R138 | `PUT /api/sections-cours/:id` | connecté (contrôle dans le service) | ENS affecté (auteur), PED* | modération par PED dans sa portée ; 404 hors classe |
 | R139 | `DELETE /api/sections-cours/:id` | connecté (contrôle dans le service) | ENS affecté (auteur), PED* | modération par PED dans sa portée ; 404 hors classe |
 | R140 | `POST /api/sections-cours/:id/fichiers` | connecté (contrôle dans le service) | ENS affecté (auteur), PED* | modération par PED dans sa portée ; 404 hors classe |
@@ -264,7 +270,7 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 | R143 | `PUT /api/supports-cours/:id` | connecté (contrôle dans le service) | ENS affecté (auteur), PED* | modération par PED dans sa portée ; 404 hors classe |
 | R144 | `DELETE /api/supports-cours/:id` | connecté (contrôle dans le service) | ENS affecté (auteur), PED* | modération par PED dans sa portée ; 404 hors classe |
 | R145 | `POST /api/supports-cours/:id/publier` | connecté (contrôle dans le service) | ENS affecté (auteur), PED* | modération par PED dans sa portée ; 404 hors classe |
-| R146 | `GET /api/supports-cours/:id/ouvrir` | connecté (contrôle dans le service) | ENS affecté, PED*, DIR ; ETU de la classe | DIR en lecture ; 404 hors classe |
+| R146 | `GET /api/supports-cours/:id/ouvrir` | connecté (contrôle dans le service) | ENS, INT affectés, PED*, DIR, OBS* ; ETU de la classe | OBS : lecture, dans sa portée |
 | R147 | `GET /api/etudiant/cours` | connecté (contrôle dans le service) | ETU | inchangé |
 
 ### etablissement
@@ -282,8 +288,8 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R154 | `GET /api/etudiants` | admin | SCO, DIR, PED* | PED : filtrée à la portée |
-| R155 | `GET /api/etudiants/:id` | soi ou admin | soi, SCO, DIR, PED* | PED : 404 hors portée |
+| R154 | `GET /api/etudiants` | admin | SCO, DIR, PED*, VIE | PED : filtrée à la portée |
+| R155 | `GET /api/etudiants/:id` | soi ou admin | soi, SCO, DIR, PED*, VIE | PED : 404 hors portée |
 | R156 | `POST /api/etudiants` | admin | SCO | crée des comptes « étudiant » seulement |
 | R157 | `PUT /api/etudiants/:id` | admin | SCO | crée des comptes « étudiant » seulement |
 | R158 | `DELETE /api/etudiants/:id` | admin | SCO | crée des comptes « étudiant » seulement |
@@ -296,10 +302,10 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 |---|---|---|---|---|
 | R161 | `GET /api/evenements` | connecté (contrôle dans le service) | connecté | inchangé |
 | R162 | `GET /api/evenements/:id` | connecté (contrôle dans le service) | connecté | inchangé |
-| R163 | `POST /api/evenements` | admin | PED-é |  |
-| R164 | `PUT /api/evenements/:id` | admin | PED-é |  |
-| R165 | `PATCH /api/evenements/:id/confirmer` | admin | PED-é |  |
-| R166 | `DELETE /api/evenements/:id` | admin | PED-é |  |
+| R163 | `POST /api/evenements` | admin | PLN-é |  |
+| R164 | `PUT /api/evenements/:id` | admin | PLN-é |  |
+| R165 | `PATCH /api/evenements/:id/confirmer` | admin | PLN-é |  |
+| R166 | `DELETE /api/evenements/:id` | admin | PLN-é |  |
 
 ### examen
 
@@ -307,16 +313,16 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 |---|---|---|---|---|
 | R167 | `GET /api/examens/mes-surveillances` | admin | personnel désigné surveillant | aujourd'hui « admin » |
 | R168 | `GET /api/examens/mes-examens` | etudiant | ETU | inchangé |
-| R169 | `GET /api/examens/surveillances/charge` | admin | PED-é, DIR, SCO |  |
-| R170 | `GET /api/examens` | admin | PED-é, DIR, SCO |  |
-| R171 | `POST /api/examens/verifier` | admin | PED-é |  |
-| R172 | `POST /api/examens` | admin | PED-é |  |
-| R173 | `GET /api/examens/:id` | admin | PED-é, DIR, SCO |  |
-| R174 | `PUT /api/examens/:id` | admin | PED-é |  |
-| R175 | `DELETE /api/examens/:id` | admin | PED-é |  |
-| R176 | `POST /api/examens/:id/surveillants/auto` | admin | PED-é |  |
-| R177 | `PUT /api/examens/:id/surveillants` | admin | PED-é |  |
-| R178 | `PATCH /api/examens/:id/publier` | admin | PED-é |  |
+| R169 | `GET /api/examens/surveillances/charge` | admin | PLN-é, DIR, SCO |  |
+| R170 | `GET /api/examens` | admin | PLN-é, DIR, SCO |  |
+| R171 | `POST /api/examens/verifier` | admin | PLN-é |  |
+| R172 | `POST /api/examens` | admin | PLN-é |  |
+| R173 | `GET /api/examens/:id` | admin | PLN-é, DIR, SCO |  |
+| R174 | `PUT /api/examens/:id` | admin | PLN-é |  |
+| R175 | `DELETE /api/examens/:id` | admin | PLN-é |  |
+| R176 | `POST /api/examens/:id/surveillants/auto` | admin | PLN-é |  |
+| R177 | `PUT /api/examens/:id/surveillants` | admin | PLN-é |  |
+| R178 | `PATCH /api/examens/:id/publier` | admin | PLN-é |  |
 
 ### filiere
 
@@ -335,14 +341,14 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R187 | `POST /api/generation-automatique/generer` | admin | PED-é |  |
-| R188 | `GET /api/generation-automatique/sessions` | admin | PED-é, DIR |  |
-| R189 | `GET /api/generation-automatique/sessions/:id` | admin | PED-é, DIR |  |
-| R190 | `POST /api/generation-automatique/sessions/:id/arreter` | admin | PED-é |  |
-| R191 | `GET /api/generation-automatique/snapshots` | admin | PED-é, DIR |  |
-| R192 | `GET /api/generation-automatique/snapshots/:id` | admin | PED-é, DIR |  |
-| R193 | `POST /api/generation-automatique/snapshots/:id/activate` | admin | PED-é | publier : après la validation de la direction (fonction EDT à part) |
-| R194 | `POST /api/generation-automatique/snapshots/:id/rollback` | admin | PED-é |  |
+| R187 | `POST /api/generation-automatique/generer` | admin | PLN-é |  |
+| R188 | `GET /api/generation-automatique/sessions` | admin | PLN-é, DIR |  |
+| R189 | `GET /api/generation-automatique/sessions/:id` | admin | PLN-é, DIR |  |
+| R190 | `POST /api/generation-automatique/sessions/:id/arreter` | admin | PLN-é |  |
+| R191 | `GET /api/generation-automatique/snapshots` | admin | PLN-é, DIR |  |
+| R192 | `GET /api/generation-automatique/snapshots/:id` | admin | PLN-é, DIR |  |
+| R193 | `POST /api/generation-automatique/snapshots/:id/activate` | admin | PLN-é | publier (`planning.publier`) : seulement une version validée par la direction (EDT-10, A4) |
+| R194 | `POST /api/generation-automatique/snapshots/:id/rollback` | admin | PLN-é |  |
 
 ### groupe
 
@@ -359,30 +365,30 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R201 | `POST /api/imprevus/assistant/seances` | enseignant, admin | ENS (soi), SCO, PED-é |  |
+| R201 | `POST /api/imprevus/assistant/seances` | enseignant, admin | ENS, INT (soi), SCO, PLN-é |  |
 | R202 | `POST /api/imprevus/assistant/reservations` | admin | SCO, SAL |  |
-| R203 | `POST /api/imprevus/absences` | enseignant, admin | ENS (soi), SCO, PED-é |  |
-| R204 | `GET /api/imprevus/seances/:id/remplacants` | admin | SCO, PED-é |  |
-| R205 | `POST /api/imprevus/seances/:id/remplacer` | admin | SCO, PED-é |  |
-| R206 | `POST /api/imprevus/salles/:id/reloger` | admin | SCO, PED-é |  |
-| R207 | `GET /api/imprevus/jour/:date` | admin | SCO, PED-é |  |
-| R208 | `POST /api/imprevus/jour/:date/annuler` | admin | SCO, PED-é |  |
+| R203 | `POST /api/imprevus/absences` | enseignant, admin | ENS, INT (soi), SCO, PLN-é |  |
+| R204 | `GET /api/imprevus/seances/:id/remplacants` | admin | SCO, PLN-é |  |
+| R205 | `POST /api/imprevus/seances/:id/remplacer` | admin | SCO, PLN-é |  |
+| R206 | `POST /api/imprevus/salles/:id/reloger` | admin | SCO, PLN-é |  |
+| R207 | `GET /api/imprevus/jour/:date` | admin | SCO, PLN-é |  |
+| R208 | `POST /api/imprevus/jour/:date/annuler` | admin | SCO, PLN-é |  |
 
 ### jeux
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R209 | `GET /api/jeux` | étudiant ou enseignant | ENS, ETU | inchangé |
-| R210 | `GET /api/jeux/historique` | étudiant ou enseignant ; enseignant | ENS, ETU | inchangé |
-| R211 | `PUT /api/jeux/profil` | étudiant ou enseignant | ENS, ETU | inchangé |
-| R212 | `GET /api/jeux/:code/progression` | étudiant ou enseignant | ENS, ETU | inchangé |
-| R213 | `POST /api/jeux/:code/defis/:idDefi/reussite` | étudiant ou enseignant | ENS, ETU | inchangé |
-| R214 | `POST /api/jeux/:code/defis/:idDefi/essais` | étudiant ou enseignant | ENS, ETU | inchangé |
-| R215 | `POST /api/jeux/:code/defis/:idDefi/solution` | étudiant ou enseignant | ENS, ETU | inchangé |
-| R216 | `GET /api/jeux/:code/modules` | étudiant ou enseignant ; enseignant | ENS, ETU | inchangé |
-| R217 | `POST /api/jeux/:code/modules` | étudiant ou enseignant ; enseignant | ENS, ETU | inchangé |
-| R218 | `DELETE /api/jeux/:code/modules/:idCours` | étudiant ou enseignant ; enseignant | ENS, ETU | inchangé |
-| R219 | `GET /api/jeux/:code/modules/:idCours/suivi` | étudiant ou enseignant ; enseignant | ENS, ETU | inchangé |
+| R209 | `GET /api/jeux` | étudiant ou enseignant | ENS, INT, ETU | inchangé |
+| R210 | `GET /api/jeux/historique` | étudiant ou enseignant ; enseignant | ENS, INT, ETU | inchangé |
+| R211 | `PUT /api/jeux/profil` | étudiant ou enseignant | ENS, INT, ETU | inchangé |
+| R212 | `GET /api/jeux/:code/progression` | étudiant ou enseignant | ENS, INT, ETU | inchangé |
+| R213 | `POST /api/jeux/:code/defis/:idDefi/reussite` | étudiant ou enseignant | ENS, INT, ETU | inchangé |
+| R214 | `POST /api/jeux/:code/defis/:idDefi/essais` | étudiant ou enseignant | ENS, INT, ETU | inchangé |
+| R215 | `POST /api/jeux/:code/defis/:idDefi/solution` | étudiant ou enseignant | ENS, INT, ETU | inchangé |
+| R216 | `GET /api/jeux/:code/modules` | étudiant ou enseignant ; enseignant | ENS, INT, ETU | inchangé |
+| R217 | `POST /api/jeux/:code/modules` | étudiant ou enseignant ; enseignant | ENS, INT, ETU | inchangé |
+| R218 | `DELETE /api/jeux/:code/modules/:idCours` | étudiant ou enseignant ; enseignant | ENS, INT, ETU | inchangé |
+| R219 | `GET /api/jeux/:code/modules/:idCours/suivi` | étudiant ou enseignant ; enseignant | ENS, INT, ETU | inchangé |
 
 ### journalSecurite
 
@@ -395,21 +401,21 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R222 | `GET /api/moteur/gabarits` | admin | DIR, PED-é | lecture et vérification à blanc |
-| R223 | `GET /api/moteur/contraintes` | admin | DIR, PED-é | lecture et vérification à blanc |
-| R224 | `GET /api/moteur/contraintes/profil` | admin | DIR, PED-é | lecture et vérification à blanc |
-| R225 | `POST /api/moteur/contraintes/verifier` | admin | DIR, PED-é | lecture et vérification à blanc |
+| R222 | `GET /api/moteur/gabarits` | admin | DIR, PLN-é | lecture et vérification à blanc |
+| R223 | `GET /api/moteur/contraintes` | admin | DIR, PLN-é | lecture et vérification à blanc |
+| R224 | `GET /api/moteur/contraintes/profil` | admin | DIR, PLN-é | lecture et vérification à blanc |
+| R225 | `POST /api/moteur/contraintes/verifier` | admin | DIR, PLN-é | lecture et vérification à blanc |
 
 ### moteurValeurs
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R226 | `GET /api/moteur/valeurs` | admin | DIR, PED-é | lecture |
-| R227 | `GET /api/moteur/reglages` | admin | DIR, PED-é | lecture |
-| R228 | `GET /api/moteur/versions` | admin | DIR, PED-é | lecture |
-| R229 | `GET /api/moteur/versions/:id` | admin | DIR, PED-é | lecture |
+| R226 | `GET /api/moteur/valeurs` | admin | DIR, PLN-é | lecture |
+| R227 | `GET /api/moteur/reglages` | admin | DIR, PLN-é | lecture |
+| R228 | `GET /api/moteur/versions` | admin | DIR, PLN-é | lecture |
+| R229 | `GET /api/moteur/versions/:id` | admin | DIR, PLN-é | lecture |
 | R230 | `POST /api/moteur/versions` | admin | DIR | appliquer, abandonner, annuler |
-| R231 | `POST /api/moteur/versions/apercu` | admin | DIR, PED-é | à blanc |
+| R231 | `POST /api/moteur/versions/apercu` | admin | DIR, PLN-é | à blanc |
 | R232 | `POST /api/moteur/versions/:id/appliquer` | admin | DIR | appliquer, abandonner, annuler |
 | R233 | `POST /api/moteur/versions/:id/abandonner` | admin | DIR | appliquer, abandonner, annuler |
 | R234 | `POST /api/moteur/versions/:id/annuler` | admin | DIR | appliquer, abandonner, annuler |
@@ -429,7 +435,7 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R241 | `GET /api/parametres-planning` | admin | DIR, PED-é | ancienne route (lecture) |
+| R241 | `GET /api/parametres-planning` | admin | DIR, PLN-é | ancienne route (lecture) |
 | R242 | `PUT /api/parametres-planning/:cle` | admin | DIR | ancienne route d'écriture (déjà refusée par ADM-02) |
 | R243 | `DELETE /api/parametres-planning/:cle` | admin | DIR | ancienne route d'écriture (déjà refusée par ADM-02) |
 
@@ -437,19 +443,19 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R244 | `POST /api/passations/rejoindre` | connecté (contrôle dans le service) | ETU (ENS : relecture) | inchangé |
-| R245 | `GET /api/passations/mes-tentatives` | connecté (contrôle dans le service) | ETU (ENS : relecture) | inchangé |
-| R246 | `POST /api/passations/sessions/:id/tentatives` | connecté (contrôle dans le service) | ETU (ENS : relecture) | inchangé |
-| R247 | `GET /api/passations/tentatives/:id` | connecté (contrôle dans le service) | ETU (ENS : relecture) | inchangé |
-| R248 | `PUT /api/passations/tentatives/:id/reponses/:idq` | connecté (contrôle dans le service) | ETU (ENS : relecture) | inchangé |
-| R249 | `POST /api/passations/tentatives/:id/rendre` | connecté (contrôle dans le service) | ETU (ENS : relecture) | inchangé |
-| R250 | `GET /api/passations/tentatives/:id/medias/:idMedia` | connecté (contrôle dans le service) | ETU (ENS : relecture) | inchangé |
+| R244 | `POST /api/passations/rejoindre` | connecté (contrôle dans le service) | ETU (ENS, INT : relecture) | inchangé |
+| R245 | `GET /api/passations/mes-tentatives` | connecté (contrôle dans le service) | ETU (ENS, INT : relecture) | inchangé |
+| R246 | `POST /api/passations/sessions/:id/tentatives` | connecté (contrôle dans le service) | ETU (ENS, INT : relecture) | inchangé |
+| R247 | `GET /api/passations/tentatives/:id` | connecté (contrôle dans le service) | ETU (ENS, INT : relecture) | inchangé |
+| R248 | `PUT /api/passations/tentatives/:id/reponses/:idq` | connecté (contrôle dans le service) | ETU (ENS, INT : relecture) | inchangé |
+| R249 | `POST /api/passations/tentatives/:id/rendre` | connecté (contrôle dans le service) | ETU (ENS, INT : relecture) | inchangé |
+| R250 | `GET /api/passations/tentatives/:id/medias/:idMedia` | connecté (contrôle dans le service) | ETU (ENS, INT : relecture) | inchangé |
 
 ### preparation
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R251 | `GET /api/preparation` | admin ou resp. filière | PED*, DIR | filtrée à la portée |
+| R251 | `GET /api/preparation` | admin ou resp. filière | PED*, DIR, OBS* | OBS : lecture, dans sa portée |
 | R252 | `POST /api/preparation/relancer` | admin ou resp. filière ; + sa filière | PED* | 404 hors portée |
 
 ### presence
@@ -458,23 +464,23 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 |---|---|---|---|---|
 | R253 | `POST /api/presences/scanner` | connecté (contrôle dans le service) | ETU | inchangé |
 | R254 | `GET /api/presences/miennes` | connecté (contrôle dans le service) | ETU | inchangé |
-| R255 | `POST /api/presences/seances/:id/ouvrir` | connecté (contrôle dans le service) | ENS (sa séance) | aujourd'hui aussi admin |
-| R256 | `GET /api/presences/seances/:id/code` | connecté (contrôle dans le service) | ENS (sa séance) | aujourd'hui aussi admin |
-| R257 | `GET /api/presences/seances/:id` | connecté (contrôle dans le service) | ENS (sa séance), SCO, PED* | corrections : admin d'aujourd'hui → SCO, et PED dans sa portée |
-| R258 | `PUT /api/presences/seances/:id/etudiants/:idUser` | connecté (contrôle dans le service) | ENS (sa séance), SCO, PED* | corrections : admin d'aujourd'hui → SCO, et PED dans sa portée |
-| R259 | `POST /api/presences/seances/:id/fermer` | connecté (contrôle dans le service) | ENS (sa séance) | aujourd'hui aussi admin |
-| R260 | `GET /api/presences/seances/:id/apres-coup` | connecté (contrôle dans le service) | ENS (sa séance), SCO, PED* | corrections : admin d'aujourd'hui → SCO, et PED dans sa portée |
-| R261 | `POST /api/presences/seances/:id/apres-coup` | connecté (contrôle dans le service) | ENS (sa séance), SCO, PED* | corrections : admin d'aujourd'hui → SCO, et PED dans sa portée |
-| R262 | `POST /api/presences/seances/:id/verification` | connecté (contrôle dans le service) | ENS (sa séance), SCO, PED* | corrections : admin d'aujourd'hui → SCO, et PED dans sa portée |
-| R263 | `PUT /api/presences/seances/:id/verification/:idUser` | connecté (contrôle dans le service) | ENS (sa séance), SCO, PED* | corrections : admin d'aujourd'hui → SCO, et PED dans sa portée |
-| R264 | `GET /api/presences/signalements` | connecté (contrôle dans le service) | SCO | aujourd'hui « admin » |
-| R265 | `GET /api/presences/etudiants/:idUser/telephone` | connecté (contrôle dans le service) | SCO | aujourd'hui « admin » |
-| R266 | `DELETE /api/presences/etudiants/:idUser/telephone` | connecté (contrôle dans le service) | SCO | aujourd'hui « admin » |
+| R255 | `POST /api/presences/seances/:id/ouvrir` | connecté (contrôle dans le service) | ENS, INT (sa séance) | aujourd'hui aussi admin |
+| R256 | `GET /api/presences/seances/:id/code` | connecté (contrôle dans le service) | ENS, INT (sa séance) | aujourd'hui aussi admin |
+| R257 | `GET /api/presences/seances/:id` | connecté (contrôle dans le service) | ENS, INT (sa séance), VIE, PED* | corrections : admin d'aujourd'hui → VIE, et PED dans sa portée (A13) |
+| R258 | `PUT /api/presences/seances/:id/etudiants/:idUser` | connecté (contrôle dans le service) | ENS, INT (sa séance), VIE, PED* | corrections : admin d'aujourd'hui → VIE, et PED dans sa portée (A13) |
+| R259 | `POST /api/presences/seances/:id/fermer` | connecté (contrôle dans le service) | ENS, INT (sa séance) | aujourd'hui aussi admin |
+| R260 | `GET /api/presences/seances/:id/apres-coup` | connecté (contrôle dans le service) | ENS, INT (sa séance), VIE, PED* | corrections : admin d'aujourd'hui → VIE, et PED dans sa portée (A13) |
+| R261 | `POST /api/presences/seances/:id/apres-coup` | connecté (contrôle dans le service) | ENS, INT (sa séance), VIE, PED* | corrections : admin d'aujourd'hui → VIE, et PED dans sa portée (A13) |
+| R262 | `POST /api/presences/seances/:id/verification` | connecté (contrôle dans le service) | ENS, INT (sa séance), VIE, PED* | corrections : admin d'aujourd'hui → VIE, et PED dans sa portée (A13) |
+| R263 | `PUT /api/presences/seances/:id/verification/:idUser` | connecté (contrôle dans le service) | ENS, INT (sa séance), VIE, PED* | corrections : admin d'aujourd'hui → VIE, et PED dans sa portée (A13) |
+| R264 | `GET /api/presences/signalements` | connecté (contrôle dans le service) | VIE | aujourd'hui « admin » ; SCO dans le plan visé, VIE depuis A13 |
+| R265 | `GET /api/presences/etudiants/:idUser/telephone` | connecté (contrôle dans le service) | VIE | aujourd'hui « admin » ; SCO dans le plan visé, VIE depuis A13 |
+| R266 | `DELETE /api/presences/etudiants/:idUser/telephone` | connecté (contrôle dans le service) | VIE | aujourd'hui « admin » ; SCO dans le plan visé, VIE depuis A13 |
 | R267 | `POST /api/presences/telephone/demande` | connecté (contrôle dans le service) | ETU | inchangé |
 | R268 | `GET /api/presences/telephone/demande` | connecté (contrôle dans le service) | ETU | inchangé |
-| R269 | `GET /api/presences/demandes-telephone` | connecté (contrôle dans le service) | SCO | aujourd'hui « admin » |
-| R270 | `POST /api/presences/demandes-telephone/:id/accepter` | connecté (contrôle dans le service) | SCO | aujourd'hui « admin » |
-| R271 | `POST /api/presences/demandes-telephone/:id/refuser` | connecté (contrôle dans le service) | SCO | aujourd'hui « admin » |
+| R269 | `GET /api/presences/demandes-telephone` | connecté (contrôle dans le service) | VIE | aujourd'hui « admin » ; SCO dans le plan visé, VIE depuis A13 |
+| R270 | `POST /api/presences/demandes-telephone/:id/accepter` | connecté (contrôle dans le service) | VIE | aujourd'hui « admin » ; SCO dans le plan visé, VIE depuis A13 |
+| R271 | `POST /api/presences/demandes-telephone/:id/refuser` | connecté (contrôle dans le service) | VIE | aujourd'hui « admin » ; SCO dans le plan visé, VIE depuis A13 |
 
 ### pushToken
 
@@ -487,13 +493,13 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R274 | `POST /api/quiz-direct` | connecté (contrôle dans le service) | ENS, ETU | inchangé |
-| R275 | `GET /api/quiz-direct/:id` | connecté (contrôle dans le service) | ENS, ETU | inchangé |
-| R276 | `POST /api/quiz-direct/:id/${action}` | connecté (contrôle dans le service) | ENS, ETU | inchangé |
-| R277 | `POST /api/quiz-direct/:id/rejoindre` | connecté (contrôle dans le service) | ENS, ETU | inchangé |
-| R278 | `GET /api/quiz-direct/:id/joueur` | connecté (contrôle dans le service) | ENS, ETU | inchangé |
-| R279 | `POST /api/quiz-direct/:id/reponses` | connecté (contrôle dans le service) | ENS, ETU | inchangé |
-| R280 | `GET /api/quiz-direct/:id/medias/:idMedia` | connecté (contrôle dans le service) | ENS, ETU | inchangé |
+| R274 | `POST /api/quiz-direct` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé |
+| R275 | `GET /api/quiz-direct/:id` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé |
+| R276 | `POST /api/quiz-direct/:id/${action}` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé |
+| R277 | `POST /api/quiz-direct/:id/rejoindre` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé |
+| R278 | `GET /api/quiz-direct/:id/joueur` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé |
+| R279 | `POST /api/quiz-direct/:id/reponses` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé |
+| R280 | `GET /api/quiz-direct/:id/medias/:idMedia` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé |
 
 ### quizIa
 
@@ -511,13 +517,13 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R288 | `GET /api/quiz/config` | connecté (contrôle dans le service) | ENS, ETU | inchangé (sortie de ClassQuiz) |
-| R289 | `POST /api/quiz/parties` | connecté (contrôle dans le service) | ENS, ETU | inchangé (sortie de ClassQuiz) |
-| R290 | `GET /api/quiz/parties/en-cours` | connecté (contrôle dans le service) | ENS, ETU | inchangé (sortie de ClassQuiz) |
-| R291 | `GET /api/quiz/parties/historique` | connecté (contrôle dans le service) | ENS, ETU | inchangé (sortie de ClassQuiz) |
-| R292 | `GET /api/quiz/parties/:id/resultats` | connecté (contrôle dans le service) | ENS, ETU | inchangé (sortie de ClassQuiz) |
-| R293 | `GET /api/quiz/mes-quiz/:id` | connecté (contrôle dans le service) | ENS, ETU | inchangé (sortie de ClassQuiz) |
-| R294 | `PUT /api/quiz/mes-quiz/:id` | connecté (contrôle dans le service) | ENS, ETU | inchangé (sortie de ClassQuiz) |
+| R288 | `GET /api/quiz/config` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé (sortie de ClassQuiz) |
+| R289 | `POST /api/quiz/parties` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé (sortie de ClassQuiz) |
+| R290 | `GET /api/quiz/parties/en-cours` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé (sortie de ClassQuiz) |
+| R291 | `GET /api/quiz/parties/historique` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé (sortie de ClassQuiz) |
+| R292 | `GET /api/quiz/parties/:id/resultats` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé (sortie de ClassQuiz) |
+| R293 | `GET /api/quiz/mes-quiz/:id` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé (sortie de ClassQuiz) |
+| R294 | `PUT /api/quiz/mes-quiz/:id` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé (sortie de ClassQuiz) |
 
 ### reservation
 
@@ -548,24 +554,24 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R310 | `GET /api/services/mes-services` | enseignant | ENS | inchangé |
-| R311 | `PATCH /api/services/:id/reponse` | enseignant | ENS | inchangé |
+| R310 | `GET /api/services/mes-services` | enseignant | ENS, INT | son service : le voir et y répondre (V14) |
+| R311 | `PATCH /api/services/:id/reponse` | enseignant | ENS, INT | son service : le voir et y répondre (V14) |
 
 ### sessionJeu
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R312 | `POST /api/sessions-jeu` | connecté (contrôle dans le service) | ENS, ETU | inchangé |
-| R313 | `GET /api/sessions-jeu` | connecté (contrôle dans le service) | ENS, ETU | inchangé |
-| R314 | `POST /api/sessions-jeu/rejoindre` | connecté (contrôle dans le service) | ENS, ETU | inchangé |
-| R315 | `GET /api/sessions-jeu/:id` | connecté (contrôle dans le service) | ENS, ETU | inchangé |
-| R316 | `POST /api/sessions-jeu/:id/terminer` | connecté (contrôle dans le service) | ENS, ETU | inchangé |
-| R317 | `PUT /api/sessions-jeu/:id/defi` | connecté (contrôle dans le service) | ENS, ETU | inchangé |
-| R318 | `POST /api/sessions-jeu/:id/commandes` | connecté (contrôle dans le service) | ENS, ETU | inchangé |
-| R319 | `POST /api/sessions-jeu/:id/programme` | connecté (contrôle dans le service) | ENS, ETU | inchangé |
-| R320 | `DELETE /api/sessions-jeu/:id/propositions/:idp` | connecté (contrôle dans le service) | ENS, ETU | inchangé |
-| R321 | `GET /api/sessions-jeu/:id/tableau` | connecté (contrôle dans le service) | ENS, ETU | inchangé |
-| R322 | `POST /api/sessions-jeu/:id/propositions` | connecté (contrôle dans le service) | ENS, ETU | inchangé |
+| R312 | `POST /api/sessions-jeu` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé |
+| R313 | `GET /api/sessions-jeu` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé |
+| R314 | `POST /api/sessions-jeu/rejoindre` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé |
+| R315 | `GET /api/sessions-jeu/:id` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé |
+| R316 | `POST /api/sessions-jeu/:id/terminer` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé |
+| R317 | `PUT /api/sessions-jeu/:id/defi` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé |
+| R318 | `POST /api/sessions-jeu/:id/commandes` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé |
+| R319 | `POST /api/sessions-jeu/:id/programme` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé |
+| R320 | `DELETE /api/sessions-jeu/:id/propositions/:idp` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé |
+| R321 | `GET /api/sessions-jeu/:id/tableau` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé |
+| R322 | `POST /api/sessions-jeu/:id/propositions` | connecté (contrôle dans le service) | ENS, INT, ETU | inchangé |
 
 ### sondage
 
@@ -582,15 +588,15 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R329 | `GET /api/statistiques/salles/occupation` | admin | DIR, SAL |  |
-| R330 | `GET /api/statistiques/salles/:id/occupation` | admin | DIR, SAL |  |
-| R331 | `GET /api/statistiques/salles/frequence` | admin | DIR, SAL |  |
-| R332 | `GET /api/statistiques/activite/heures-creuses` | admin | DIR |  |
-| R333 | `GET /api/statistiques/activite/pics` | admin | DIR |  |
-| R334 | `GET /api/statistiques/enseignants/charge` | admin | DIR, PED* | PED : filtré à sa portée |
-| R335 | `GET /api/statistiques/groupes/occupation` | admin | DIR |  |
-| R336 | `GET /api/statistiques/dashboard` | admin | DIR |  |
-| R337 | `GET /api/statistiques/kpis` | admin | DIR |  |
+| R329 | `GET /api/statistiques/salles/occupation` | admin | DIR, SAL, OBS-é | OBS : portée école seulement, statistique non filtrable (V15) |
+| R330 | `GET /api/statistiques/salles/:id/occupation` | admin | DIR, SAL, OBS-é | OBS : portée école seulement, statistique non filtrable (V15) |
+| R331 | `GET /api/statistiques/salles/frequence` | admin | DIR, SAL, OBS-é | OBS : portée école seulement, statistique non filtrable (V15) |
+| R332 | `GET /api/statistiques/activite/heures-creuses` | admin | DIR, OBS-é | OBS : portée école seulement ; une réponse qui nomme un étudiant lui est fermée (V15, vérifié au lot c1) |
+| R333 | `GET /api/statistiques/activite/pics` | admin | DIR, OBS-é | OBS : portée école seulement ; une réponse qui nomme un étudiant lui est fermée (V15, vérifié au lot c1) |
+| R334 | `GET /api/statistiques/enseignants/charge` | admin | DIR, PED*, OBS-é | OBS : portée école seulement (V15) |
+| R335 | `GET /api/statistiques/groupes/occupation` | admin | DIR, OBS-é | OBS : portée école seulement ; une réponse qui nomme un étudiant lui est fermée (V15, vérifié au lot c1) |
+| R336 | `GET /api/statistiques/dashboard` | admin | DIR, OBS-é | OBS : portée école seulement ; une réponse qui nomme un étudiant lui est fermée (V15, vérifié au lot c1) |
+| R337 | `GET /api/statistiques/kpis` | admin | DIR, OBS-é | OBS : portée école seulement ; une réponse qui nomme un étudiant lui est fermée (V15, vérifié au lot c1) |
 | R338 | `GET /api/statistiques/usage` | admin | DIR, SYS | usage technique |
 | R339 | `GET /api/statistiques/usage.csv` | admin | DIR, SYS | usage technique |
 
@@ -598,53 +604,53 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
-| R340 | `GET /api/studio-quiz/questionnaires` | enseignant | ENS | inchangé |
-| R341 | `POST /api/studio-quiz/questionnaires` | enseignant | ENS | inchangé |
-| R342 | `POST /api/studio-quiz/import` | enseignant | ENS | inchangé |
-| R343 | `GET /api/studio-quiz/questionnaires/:id` | enseignant | ENS | inchangé |
-| R344 | `PUT /api/studio-quiz/questionnaires/:id` | enseignant | ENS | inchangé |
-| R345 | `DELETE /api/studio-quiz/questionnaires/:id` | enseignant | ENS | inchangé |
-| R346 | `POST /api/studio-quiz/questionnaires/:id/dupliquer` | enseignant | ENS | inchangé |
-| R347 | `GET /api/studio-quiz/questionnaires/:id/export` | enseignant | ENS | inchangé |
-| R348 | `GET /api/studio-quiz/classquiz` | enseignant | ENS | inchangé |
-| R349 | `POST /api/studio-quiz/classquiz/importer` | enseignant | ENS | inchangé |
-| R350 | `POST /api/studio-quiz/questionnaires/:id/questions` | enseignant | ENS | inchangé |
-| R351 | `PUT /api/studio-quiz/questionnaires/:id/ordre` | enseignant | ENS | inchangé |
-| R352 | `PUT /api/studio-quiz/questions/:id` | enseignant | ENS | inchangé |
-| R353 | `DELETE /api/studio-quiz/questions/:id` | enseignant | ENS | inchangé |
-| R354 | `POST /api/studio-quiz/questions/:id/relue` | enseignant | ENS | inchangé |
-| R355 | `POST /api/studio-quiz/questions/:id/dupliquer` | enseignant | ENS | inchangé |
-| R356 | `GET /api/studio-quiz/medias` | enseignant | ENS | inchangé |
-| R357 | `POST /api/studio-quiz/medias/voix` | enseignant | ENS | inchangé |
-| R358 | `POST /api/studio-quiz/medias` | enseignant | ENS | inchangé |
-| R359 | `GET /api/studio-quiz/medias/:id` | enseignant | ENS | inchangé |
-| R360 | `PUT /api/studio-quiz/medias/:id` | enseignant | ENS | inchangé |
-| R361 | `DELETE /api/studio-quiz/medias/:id` | enseignant | ENS | inchangé |
-| R362 | `GET /api/studio-quiz/medias/:id/contenu` | enseignant | ENS | inchangé |
-| R363 | `POST /api/studio-quiz/medias/:id/transcrire` | enseignant | ENS | inchangé |
-| R364 | `GET /api/studio-quiz/ia` | enseignant | ENS | inchangé |
-| R365 | `POST /api/studio-quiz/ia/generations` | enseignant | ENS | inchangé |
-| R366 | `POST /api/studio-quiz/questions/:id/regenerer` | enseignant | ENS | inchangé |
-| R367 | `POST /api/studio-quiz/questions/:id/illustrer` | enseignant | ENS | inchangé |
-| R368 | `GET /api/studio-quiz/sessions` | enseignant | ENS | inchangé |
-| R369 | `POST /api/studio-quiz/questionnaires/:id/sessions` | enseignant | ENS | inchangé |
-| R370 | `PUT /api/studio-quiz/sessions/:id` | enseignant | ENS | inchangé |
-| R371 | `DELETE /api/studio-quiz/sessions/:id` | enseignant | ENS | inchangé |
-| R372 | `GET /api/studio-quiz/sessions/:id/resultats` | enseignant | ENS | inchangé |
-| R373 | `GET /api/studio-quiz/sessions/:id/resultats.csv` | enseignant | ENS | inchangé |
-| R374 | `GET /api/studio-quiz/copies/:id` | enseignant | ENS | inchangé |
-| R375 | `PUT /api/studio-quiz/copies/:id/questions/:idq/note` | enseignant | ENS | inchangé |
-| R376 | `GET /api/studio-quiz/sessions/:id/eleves` | enseignant | ENS | inchangé |
-| R377 | `POST /api/studio-quiz/sessions/:id/copies-saisies` | enseignant | ENS | inchangé |
-| R378 | `PUT /api/studio-quiz/copies/:id/saisie` | enseignant | ENS | inchangé |
+| R340 | `GET /api/studio-quiz/questionnaires` | enseignant | ENS, INT | inchangé |
+| R341 | `POST /api/studio-quiz/questionnaires` | enseignant | ENS, INT | inchangé |
+| R342 | `POST /api/studio-quiz/import` | enseignant | ENS, INT | inchangé |
+| R343 | `GET /api/studio-quiz/questionnaires/:id` | enseignant | ENS, INT | inchangé |
+| R344 | `PUT /api/studio-quiz/questionnaires/:id` | enseignant | ENS, INT | inchangé |
+| R345 | `DELETE /api/studio-quiz/questionnaires/:id` | enseignant | ENS, INT | inchangé |
+| R346 | `POST /api/studio-quiz/questionnaires/:id/dupliquer` | enseignant | ENS, INT | inchangé |
+| R347 | `GET /api/studio-quiz/questionnaires/:id/export` | enseignant | ENS, INT | inchangé |
+| R348 | `GET /api/studio-quiz/classquiz` | enseignant | ENS, INT | inchangé |
+| R349 | `POST /api/studio-quiz/classquiz/importer` | enseignant | ENS, INT | inchangé |
+| R350 | `POST /api/studio-quiz/questionnaires/:id/questions` | enseignant | ENS, INT | inchangé |
+| R351 | `PUT /api/studio-quiz/questionnaires/:id/ordre` | enseignant | ENS, INT | inchangé |
+| R352 | `PUT /api/studio-quiz/questions/:id` | enseignant | ENS, INT | inchangé |
+| R353 | `DELETE /api/studio-quiz/questions/:id` | enseignant | ENS, INT | inchangé |
+| R354 | `POST /api/studio-quiz/questions/:id/relue` | enseignant | ENS, INT | inchangé |
+| R355 | `POST /api/studio-quiz/questions/:id/dupliquer` | enseignant | ENS, INT | inchangé |
+| R356 | `GET /api/studio-quiz/medias` | enseignant | ENS, INT | inchangé |
+| R357 | `POST /api/studio-quiz/medias/voix` | enseignant | ENS | service à quota (IA, voix, transcription) : pas pour l'intervenant (V14) |
+| R358 | `POST /api/studio-quiz/medias` | enseignant | ENS, INT | inchangé |
+| R359 | `GET /api/studio-quiz/medias/:id` | enseignant | ENS, INT | inchangé |
+| R360 | `PUT /api/studio-quiz/medias/:id` | enseignant | ENS, INT | inchangé |
+| R361 | `DELETE /api/studio-quiz/medias/:id` | enseignant | ENS, INT | inchangé |
+| R362 | `GET /api/studio-quiz/medias/:id/contenu` | enseignant | ENS, INT | inchangé |
+| R363 | `POST /api/studio-quiz/medias/:id/transcrire` | enseignant | ENS | service à quota (IA, voix, transcription) : pas pour l'intervenant (V14) |
+| R364 | `GET /api/studio-quiz/ia` | enseignant | ENS | service à quota (IA, voix, transcription) : pas pour l'intervenant (V14) |
+| R365 | `POST /api/studio-quiz/ia/generations` | enseignant | ENS | service à quota (IA, voix, transcription) : pas pour l'intervenant (V14) |
+| R366 | `POST /api/studio-quiz/questions/:id/regenerer` | enseignant | ENS | service à quota (IA, voix, transcription) : pas pour l'intervenant (V14) |
+| R367 | `POST /api/studio-quiz/questions/:id/illustrer` | enseignant | ENS | service à quota (IA, voix, transcription) : pas pour l'intervenant (V14) |
+| R368 | `GET /api/studio-quiz/sessions` | enseignant | ENS, INT | inchangé |
+| R369 | `POST /api/studio-quiz/questionnaires/:id/sessions` | enseignant | ENS, INT | inchangé |
+| R370 | `PUT /api/studio-quiz/sessions/:id` | enseignant | ENS, INT | inchangé |
+| R371 | `DELETE /api/studio-quiz/sessions/:id` | enseignant | ENS, INT | inchangé |
+| R372 | `GET /api/studio-quiz/sessions/:id/resultats` | enseignant | ENS, INT | inchangé |
+| R373 | `GET /api/studio-quiz/sessions/:id/resultats.csv` | enseignant | ENS, INT | inchangé |
+| R374 | `GET /api/studio-quiz/copies/:id` | enseignant | ENS, INT | inchangé |
+| R375 | `PUT /api/studio-quiz/copies/:id/questions/:idq/note` | enseignant | ENS, INT | inchangé |
+| R376 | `GET /api/studio-quiz/sessions/:id/eleves` | enseignant | ENS, INT | inchangé |
+| R377 | `POST /api/studio-quiz/sessions/:id/copies-saisies` | enseignant | ENS, INT | inchangé |
+| R378 | `PUT /api/studio-quiz/copies/:id/saisie` | enseignant | ENS, INT | inchangé |
 
 ### suivi
 
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
 | R379 | `POST /api/suivi/actualiser` | admin | PED* | filtré ou 404 hors portée |
-| R380 | `GET /api/suivi/modules` | admin ou resp. filière | PED* | filtré ou 404 hors portée |
-| R381 | `GET /api/suivi/enseignants` | admin | PED* | filtré ou 404 hors portée |
+| R380 | `GET /api/suivi/modules` | admin ou resp. filière | PED*, OBS* | OBS : heures réalisées, en lecture, dans sa portée |
+| R381 | `GET /api/suivi/enseignants` | admin | PED*, OBS* | OBS : heures réalisées, en lecture, dans sa portée |
 | R382 | `GET /api/suivi/vacataires.csv` | admin | CPT, PED-é |  |
 | R383 | `GET /api/suivi/seances-a-verifier` | admin | PED* | filtré ou 404 hors portée |
 | R384 | `PUT /api/suivi/seances/:id/visa` | admin | PED* | filtré ou 404 hors portée |
