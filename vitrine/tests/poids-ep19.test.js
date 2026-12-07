@@ -54,6 +54,28 @@ test('une petite page passe ; une page gonflée est refusée', async () => {
   }
 });
 
+test('le srcset compte le candidat le plus lourd, pas le premier', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vit-29b-srcset-'));
+  try {
+    // Le premier candidat est léger. L'ancien calcul le choisissait et laissait passer la page.
+    fs.writeFileSync(path.join(tmp, 'leger.webp'), Buffer.alloc(2_000));
+    fs.writeFileSync(path.join(tmp, 'lourd.webp'), Buffer.alloc(SEUIL_OCTETS + 4_096));
+    fs.writeFileSync(
+      path.join(tmp, 'index.html'),
+      '<!doctype html><picture>'
+        + '<source type="image/webp" srcset="/leger.webp 720w, /lourd.webp 1440w" sizes="100vw">'
+        + '<img src="/leger.webp" alt="">'
+        + '</picture><title>srcset</title>',
+    );
+    const r = mesurerPage(tmp, path.join(tmp, 'index.html'));
+    assert.equal(r.ok, false);
+    assert.ok(r.details.some((d) => d.fichier === 'lourd.webp'));
+    assert.equal(r.details.some((d) => d.fichier === 'leger.webp'), false);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test('les .mp4 sous videos/ sont exclus ; une image sous videos/ compte', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vit-19-videos-'));
   try {

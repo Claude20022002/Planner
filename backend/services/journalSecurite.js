@@ -48,6 +48,13 @@ export const EVENEMENTS = [
     "presence_corrigee",
     "appel_saisi_apres_coup",
     "presences_exportees",
+    // Documents vérifiables (DOC-02) : révocation d'un document délivré
+    "document_revoque",
+    // Rôles et portées (ADM-01)
+    "roles_repris",
+    "role_attribue",
+    "role_retire",
+    "portee_modifiee",
 ];
 
 const borne = (texte, max) => (texte == null ? null : String(texte).slice(0, max));

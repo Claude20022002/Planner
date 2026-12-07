@@ -58,7 +58,9 @@ test("séance du jour déplacée dans une autre salle : l'étudiante et l'enseig
     await etu.goto("/notifications");
     await expect(etu.getByText("Séance modifiée").first()).toBeVisible();
     await expect(etu.getByText(nouvelle.nom_salle).first()).toBeVisible();
-    await etu.goto("/emploi-du-temps/etudiant");
+    // La semaine de la séance, pas la semaine en cours : préparée un dimanche avant minuit, la « séance
+    // du jour » est la veille du lundi où le test tourne, donc dans la semaine précédente (CI du 6 déc.)
+    await etu.goto(`/emploi-du-temps/etudiant?date=${seance.date}`);
     await expect(etu.getByText(nouvelle.nom_salle).first()).toBeVisible({ timeout: 15_000 });
 
     // L'enseignante : même chose
@@ -66,7 +68,7 @@ test("séance du jour déplacée dans une autre salle : l'étudiante et l'enseig
     await seConnecter(prof, { email: enseignante.email, motDePasse, role: "enseignant" });
     await prof.goto("/notifications");
     await expect(prof.getByText("Séance modifiée").first()).toBeVisible();
-    await prof.goto("/emploi-du-temps/enseignant");
+    await prof.goto(`/emploi-du-temps/enseignant?date=${seance.date}`);
     await expect(prof.getByText(nouvelle.nom_salle).first()).toBeVisible({ timeout: 15_000 });
   } finally {
     const retour = await deplacer(affectation.id_salle);
