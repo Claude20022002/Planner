@@ -51,6 +51,17 @@ Questions 1 à 28 du plan ; 21 à 28 sont nouvelles. Celles qui décident : 3 et
 1. Le chef répond aux questions de la vision (§ 6.3) et à celles d'IAG-02.
 2. Si le format de carte d'EDT-09 change, répercuter ici (une seule définition).
 
+## Commandes pour le chef de projet
+
+```bash
+git fetch origin
+git switch etude/iag-02-assistant-planification
+git log --oneline -3
+git push origin etude/iag-02-assistant-planification   # met à jour la PR #382
+```
+
+Enjeu de sécurité et de données personnelles : le chef seul valide ; aucune activation sans QJE-07 et QJE-16.
+
 ## Prompt de reprise
 
 ```text
