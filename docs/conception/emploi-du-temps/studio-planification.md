@@ -6,10 +6,11 @@
 | Branche | `etude/edt-09-studio-planification` |
 | Rédigé par | la session Claude Code de RLufwa, le 7 décembre 2026 |
 | Mission | décision du chef du 7 déc. : RLufwa conçoit **tout** le studio. Conception seule, aucune ligne de code. **Le chef valide ; personne d'autre** |
-| État | **à valider par le chef**. Les plans B (EDT-09), C (MOT-13c) et D (IAG-02) s'écrivent après son visa |
+| État | **à valider par le chef**. Les plans B (EDT-09, #381), C (MOT-13c, #436) et D (IAG-02, #382) sont écrits ; ils sont **retouchés après son visa** sur cette vision |
+| Relue | le 7 déc., après la relecture du coordinateur (huit points). **Décision du chef du 7 déc. appliquée** : tant qu'un changement n'est pas publié, **l'enseignant voit la version publiée**, comme les étudiants ; la publication le prévient aussi, une seule fois, avec la liste de ses changements |
 | Ce que ce document ne refait pas | EDT-03 (explication des conflits, visée) ; le solveur (MOT-14) ; les demandes de cours des élèves (après le pilote) |
 
-**Aucune migration n'est prévue par cette vision, sauf une : le verrou d'une séance (question 9).** Le reste tient sur les tables existantes.
+**Une seule migration est prévue par cette vision : le verrou d'une séance (question 9).** Le reste tient sur les tables existantes, **sauf si le chef répond à la question 20 en demandant d'enregistrer les séances non placées par une génération** (voir § 3.7).
 
 Légende des preuves : **[F]** fait lu dans le code ou un document (fichier et ligne) ; **[H]** hypothèse ; **[R]** recommandation. L'application n'a pas été lancée : l'audit porte sur le code d'`origin/main` (les trois fichiers de documentation mis à part, identique à la branche).
 
@@ -64,6 +65,13 @@ Trois idées tiennent le tout :
 | S10 | Temps mesurés : génération complète 86 à 99 s (480 étudiants), 156 à 227 s (960). **Aucune mesure de verdict ni de réoptimisation locale** | [F] `docs/conception/moteur-planification/mesures.md:8-13` |
 | S11 | Les droits d'ADM-01 existent en code (`planning.lire`, `ecrire`, `forcer`, `generer`, `publier`, `valider`) mais **aucune route de planning ne les utilise** : tout reste `requireAdmin` | [F] `backend/services/habilitations/matrice.js` ; `habilitationMiddleware.js` |
 | S12 | Aucun événement de planification dans le journal de sécurité ; l'historique des séances est dans `HistoriqueAffectation`, dont la route de lecture est désactivée | [F] `backend/services/journalSecurite.js` ; `backend/app.js:23`, `:176` |
+| S14 | **L'écran de l'enseignant lit les séances de travail**, pas la version publiée ; l'enseignant n'a **aucune version publiée** | [F] `frontend/src/pages/emploi-du-temps/EmploiDuTempsEnseignant.jsx:22` (`affectationAPI.getByEnseignant`) ; `backend/controllers/affectationController.js:200` (`getAffectationsByEnseignant`) |
+| S15 | **La publication ne prévient que les étudiants** : `envoyerClasse` crée une notification (et un push) par étudiant de la classe, puis un courriel, et enregistre `EnvoiEdt` **par classe et par mois** (les lignes publiées, avec `id_user_enseignant`) ; `publierEdtDuMois` publie **les classes d'une filière pour un mois** | [F] `backend/services/calendrier/envoiEdt.js:60-115` ; `backend/services/calendrier/versionPubliee.js:34-47` |
+| S16 | L'étudiant lit la version publiée (`lignesDesClasses`, `appliquerVersionPubliee`), son agenda exporté aussi ; **l'agenda exporté de l'enseignant lit les séances de travail** | [F] `backend/services/planning/monEmploiDuTemps.js:131-132` ; `backend/services/calendrier/ics.js:174-175` (étudiant), `:211-228` (enseignant) |
+| S17 | **L'appel** se fait sur la séance de travail : refus si la séance est annulée ou si sa date de travail n'est pas aujourd'hui | [F] `backend/services/presences/appel.js:109-110` |
+| S18 | Le mobile lit déjà l'emploi du temps **de l'étudiant** publié ; il n'existe pas d'écran d'enseignant (MOB-02, bloc D) | [F] `mobile/src/api/donnees.js:34` ; `backend/services/planning/monEmploiDuTemps.js:1-17` |
+| S19 | Le statut **`a_reprogrammer`** existe : une séance « reportée à une date inconnue » **garde sa date et son créneau d'origine** (colonnes obligatoires), n'occupe aucune ressource (`STATUTS_ACTIFS` ne le contient pas) et se publie « reportée · date à venir » | [F] `backend/models/Affectation.js:17-19` ; `backend/services/planning/reportPlusTard.js:24-37` ; `backend/services/planning/affectationRules.js:41` |
+| S20 | **Une séance non placée par la génération n'est pas une ligne** : le rapport compte des enseignements incomplets (heures restantes) | [F] `backend/services/generation/timefold/rapport.js` ; `docs/conception/emploi-du-temps/edt-03-explication-conflits.md` § 2 (branche `feat/edt-03-explication-conflits`, pas sur `main`) |
 | S13 | Un seul calcul de génération à la fois par processus (409 sinon) | [F] `backend/services/generation/timefold/generation.js:124` |
 
 ### 1.2 Problèmes prioritaires
@@ -73,7 +81,7 @@ Classés par ce qu'ils coûtent au planificateur, puis par ce qu'ils bloquent.
 | Rang | Problème | Faits | Pourquoi ce rang |
 |---|---|---|---|
 | P1 | **Déplacer une séance coûte cinq écrans et un refus à l'aveugle** | F1, F4, F5 | C'est la tâche la plus fréquente de la semaine [H : à vérifier par les cinq planificateurs du § 3.12] |
-| P2 | **Un déplacement publie et notifie tout de suite** ; le lot n'existe pas | S2, S3, F6 | Un glisser-déposer enverrait une notification par geste |
+| P2 | **Un déplacement publie et notifie tout de suite** ; le lot n'existe pas ; **l'enseignant lit le travail et n'est pas prévenu à la publication** | S2, S3, S14, S15, F6 | Un glisser-déposer enverrait une notification par geste ; le chef veut que l'enseignant voie le publié et soit prévenu une fois |
 | P3 | **On ne comprend pas pourquoi un placement échoue** | S8, F5 | EP-4 : un refus nomme la règle et propose une solution |
 | P4 | **Aucun retour arrière** sur un geste, et aucun verrou | S3, S4 | Sans annuler ni verrouiller, personne n'ose toucher à un emploi du temps publié |
 | P5 | **Les règles de génération ne se corrigent pas** | F7, F8, F9, S6, S7 | Quatre manques dits par le chef le 7 déc. |
@@ -132,26 +140,53 @@ Les écrans actuels ne disparaissent pas d'un coup. La liste des séances reste 
 
 Ils se combinent par **le lot** : on génère, on déplace trois séances à la main, on demande à l'assistant de décaler un enseignant, on lit le lot, on applique. Les séances verrouillées restent en place dans les trois modes.
 
-**Le lot** est une liste de changements, chacun avec son avant/après, sa source (main, génération, assistant), son verdict et sa raison. Un format unique, partagé avec IAG-02 (la « carte de changement » de l'actuel brouillon d'EDT-09, § 4).
+**Le lot** est une liste de changements, chacun avec son avant/après, sa source (main, génération, assistant), son verdict et sa raison. Un format unique, partagé avec IAG-02 (la « carte de changement » d'EDT-09, § 4).
 
-### 3.3 Où vit le brouillon [R]
+**Deux natures de proposition, un seul format [R].** Le lot ne contient que des **séances**. Les propositions de l'assistant sur une **disponibilité d'enseignant** ou sur l'**effectif d'un groupe** ne sont pas des séances : elles ne passent ni par `validerAffectation` ni par le lot, et elles s'appliquent à « Confirmer » par leur service. Pour que le studio et IAG-02 gardent **une seule enveloppe**, la carte gagne un champ `objet` : `seance` (cinq types : `deplacer`, `changer_salle`, `changer_enseignant`, `placer`, `annuler`), `disponibilite` ou `effectif`. Même enveloppe pour tous (`id`, `version`, `origine`, `avant`, `apres`, `verdict`, `violations`) ; **le lot n'accepte que `objet = seance`**. Les plans d'EDT-09 (§ 4) et d'IAG-02 reprennent cette définition après le visa.
+
+### 3.3 Où vit le brouillon, et qui voit quoi [R]
+
+**Décision du chef (7 déc.).** Tant qu'un changement n'est pas publié, **l'enseignant voit la version publiée**, comme les étudiants. La publication **prévient aussi l'enseignant, une seule fois, avec la liste de ses changements**. Aujourd'hui l'écran de l'enseignant lit les séances de travail (S14) et la publication ne prévient que les étudiants (S15) : les deux changent.
 
 Les faits (S3) donnent une conception sans nouvelle table :
 
 - **Le lot en cours** vit dans le navigateur de la personne (par session de studio). Un lot que l'on n'a pas appliqué n'existe pas pour les autres.
-- **« Appliquer »** écrit les changements dans les séances vivantes, en **une transaction** (tout ou rien) et **sans publier ni notifier**. Le studio appelle `enregistrerSeance` sans appeler `notifierChangementSeance` (S2) ; la route du lot gère la transaction et laisse la publication au bouton « Publier ».
-- **Le brouillon visible** est l'écart entre les séances vivantes et la dernière version publiée. Le mécanisme existe déjà : `PublicationMois.jsx` montre « changements non publiés par classe ».
-- **« Publier »** montre le résumé (séances changées, personnes prévenues, conflits restants), puis publie et envoie **une seule notification par personne**.
+- **« Appliquer »** écrit les changements dans les séances de travail, en **une transaction** (tout ou rien) et **sans publier ni notifier**. Le studio appelle `enregistrerSeance` sans appeler `notifierChangementSeance` (S2) ; la route du lot gère la transaction et laisse la publication au bouton « Publier ».
+- **Le brouillon visible** est l'écart entre les séances de travail et la dernière version publiée. Le mécanisme existe déjà : `PublicationMois.jsx` montre « changements non publiés par classe ».
+- **« Publier »** montre le résumé (séances changées, **étudiants et enseignants** prévenus, conflits restants), publie, puis envoie **une seule notification par personne**.
 
-Conséquence : avant la première publication, rien n'est visible des étudiants, donc « Appliquer » est de la construction pure. Après la première publication, appliquer modifie un emploi du temps dont les étudiants voient la version publiée ; ce qu'ils voient ne change qu'à la publication suivante.
+**Ce que chacun voit entre « Appliquer » et « Publier »** :
 
-**Annuler après avoir appliqué** : `HistoriqueAffectation` garde les anciennes données (S12). Le studio propose « Annuler ce lot », qui construit le lot inverse, le montre et attend « Appliquer » (RI-54). Tant que rien n'est publié, aucune personne n'est touchée.
+| Qui, quoi | Aujourd'hui | Avec la décision |
+|---|---|---|
+| Étudiant : écran, agenda exporté, mobile | version publiée (S16, S18) | inchangé |
+| **Enseignant : écran** | séances de travail (S14) | **version publiée** : une nouvelle lecture, sœur de `seancesDeLEtudiant`, qui rassemble les lignes publiées dont `id_user_enseignant` est le sien ; le co-enseignement se lit sur le service de l'enseignement [H : à confirmer, la ligne publiée ne porte pas l'enseignement] |
+| **Enseignant : agenda exporté** | séances de travail (S16, `ics.js:211-228`) | **version publiée**, par la même lecture |
+| **Enseignant : mobile** | écran d'enseignant non construit (S18) | **MOB-02 lira la même lecture** : le contrat est posé ici, rien à changer dans le mobile existant |
+| **Appel** | séance de travail, date de travail du jour (S17) | **question 18** : l'appel suit la version publiée (proposition ci-dessous) |
+| Planificateur (rôle 9), direction | séances de travail | séances de travail, avec le signe « modifiée, non publiée » ; la direction valide ce qu'elle voit (EDT-10) |
+| Observateur, intervenant | séances de travail ou publiées selon le cas | **publiées**, comme l'enseignant et l'étudiant (proposition) |
+
+**Proposition pour l'appel (question 18).** Une séance se tient **à sa date et à son heure publiées**. Tant qu'un déplacement n'est pas publié, l'enseignant ne le voit pas, les étudiants non plus : l'appel s'ouvre donc selon la **ligne publiée** (sa date du jour), et la présence s'enregistre sur la séance par son identifiant, comme aujourd'hui. Conséquence : une séance déplacée et non publiée **ne peut pas être ouverte à sa nouvelle date** tant qu'on n'a pas publié ; le studio le dit au planificateur à l'application (« 3 séances modifiées pour aujourd'hui ne sont pas publiées »). Si le chef préfère l'inverse (l'appel suit le travail), l'enseignant verrait la séance dans l'appel sans la voir dans son emploi du temps : à écarter.
+
+**Avant la première publication**, ni les étudiants ni les enseignants ne voient rien (question 19 : l'écran dit « Cet emploi du temps n'est pas encore publié », un état distinct de « aucune séance »). « Appliquer » est de la construction pure. **Après la première publication**, ce que les étudiants et les enseignants voient ne change qu'à la publication suivante.
+
+**Comment un lot se rattache à la publication.** La publication existe **par classe et par mois** (S15) ; un lot ne suit pas ce découpage : ses séances tombent dans plusieurs mois et plusieurs classes (une séance suit sa classe, ses ancêtres et ses mutualisations). Le rattachement est donc **calculé, jamais stocké** [R, question 21] :
+
+1. chaque séance de travail a sa date (donc son **mois**) et ses **classes** ; l'écart avec les lignes publiées (`EnvoiEdt.seances`) donne les **couples (classe, mois) à publier** ;
+2. l'écran « Publier » liste ces couples **par filière et par mois**, avec le nombre de séances changées ; il propose d'abord **tout ce qui est modifié**, et chaque couple se décoche ; le **numéro du lot** (`studio:lot-<id>` dans `HistoriqueAffectation`) dit d'où vient chaque changement ;
+3. « Publier » appelle `publierEdtDuMois` pour chaque filière et chaque mois choisis (le point unique d'EDT-04 et d'EDT-10) ;
+4. un mois **jamais publié** y apparaît « première publication » : il notifie toute la classe, pas seulement les changements.
+
+**Une seule notification par enseignant et par action « Publier »** [R] : après avoir publié tous les couples choisis, le serveur compare, **séance par séance**, la ligne publiée avant et après, **toutes classes confondues** (une séance commune à plusieurs classes compte une fois, par son identifiant), puis regroupe les changements **par enseignant** : l'enseignant de la nouvelle ligne et **celui de l'ancienne** si ce n'est plus le même (celui qui perd une séance doit le savoir). Chaque enseignant reçoit, par les mêmes voies que les étudiants (notification, push, courriel), **un message** : la liste de **ses** changements (au plus douze lignes, puis « et N autres », comme `CHANGEMENTS_MAX_MESSAGE`) et le lien vers son emploi du temps publié. Un enseignant sans changement ne reçoit rien.
+
+**Annuler après avoir appliqué** : `HistoriqueAffectation` garde les anciennes données (S12). Le studio propose « Annuler ce lot », qui construit le lot inverse, le montre et attend « Appliquer » (RI-54). Tant que rien n'est publié, aucune personne n'est touchée, enseignants compris.
 
 ### 3.4 Données et contraintes
 
 - **Données du studio** : une route de lecture rend, pour la semaine et le périmètre demandés, les séances de toutes les ressources, les salles (capacité, type, équipement, campus), les disponibilités, les plages déclarées et les événements du calendrier. C'est le jeu de données du verdict dans le navigateur. Il porte un numéro de version pour détecter qu'il est périmé (question 11).
 - **Contraintes** : le studio **lit** les contraintes en vigueur (celles de `validerAffectation` : plages interdites bloquantes, plages à éviter en avertissement) ; il ne les écrit pas. L'écriture reste à l'onglet « Règles de génération », dans la zone **Préparer**.
-- **Règles de l'école et droits** : les services vont dans `backend/services/planning/studio/`, les routes sous `/api/studio-planification/*` (décision du coordinateur, 6 déc.) ; les droits sont ceux d'ADM-01 (`planning.ecrire`, `planning.forcer`, `planning.generer`, `planning.proposer`, `planning.publier`, `planning.valider`), au rôle 9 (responsable de planification), portée de la séance (hors portée : 404).
+- **Règles de l'école et droits** : les services vont dans `backend/services/planning/studio/`, les routes sous `/api/studio-planification/*` (décision du coordinateur, 6 déc.) ; les droits sont ceux d'ADM-01 (`planning.ecrire`, `planning.forcer`, `planning.generer`, `planning.proposer`, `planning.publier`, `planning.valider`), au rôle 9 (responsable de planification), portée de la séance (hors portée : 404). **Une seule réponse pour le droit de réarranger (question 8)** : le **réarrangement local** et la demande à l'**assistant** exigent `planning.ecrire` (ils proposent des changements de séances que la personne a le droit d'écrire ; ils n'écrivent rien) ; **`planning.generer`** ne sert qu'à la **génération** complète, à portée école.
 
 ### 3.5 Prévisualiser
 
@@ -167,6 +202,8 @@ Les codes de violation de `validerAffectation` se rangent ainsi : un code **bloq
 
 Le calcul se fait dans le navigateur sur le jeu de données chargé, en moins de 400 ms (décision du chef). Au-delà, un indicateur « vérification… » (RI-51). Le serveur **revalide à « Appliquer »** et garde le dernier mot.
 
+**Un seul évaluateur, pas deux [R, choix justifié].** Deux options : (a) **un module pur partagé** (`shared/planning/verdict/`), que `validerAffectation` appelle lui aussi après avoir chargé ses données : **le même code des deux côtés** ; (b) un **second module** écrit à côté de `validerAffectation`, relié par un test de parité. **Je retiens (a).** En (b), les deux copies divergent tôt ou tard, et un test de parité ne couvre que les cas qu'il contient ; en (a) une règle corrigée l'est partout, l'assistant d'IAG-02 s'en sert pour son « et si » (même évaluateur), et le test de parité se réduit à vérifier le chargement des données. **Le coût** : refaire `validerAffectation` (`affectationRules.js`, environ 400 lignes, appelée par `seances.js`, l'assistant de créneaux, le déploiement et les reports). **La parade** : l'étape 1 écrit d'abord des **tests de caractérisation** de `validerAffectation`, un par code, sur le comportement actuel ; la refonte ne se fait qu'une fois ces tests verts, et ils restent verts après. **Repli** : si ces tests montrent que la refonte dépasse une étape de taille M, on retombe sur (b) avec un test de parité, et le plan l'écrit. Les tests existants qui citent `validerAffectation` (`tests/integration/margeCapacite.test.js`, `generation.test.js`, `plagesReprises.test.js` et trois autres) sont un filet partiel, pas une couverture code par code.
+
 Un CM déplacé propose de déplacer ses TD et TP placés au même créneau : le lot montre **une carte par séance**, jamais un déplacement groupé silencieux.
 
 ### 3.6 Comprendre
@@ -178,7 +215,10 @@ Le résultat d'une génération se lit de la même façon : chaque séance non p
 ### 3.7 Corriger
 
 - **Déplacer** : glisser (ordinateur, tablette) ; « toucher, puis toucher » (téléphone) ; au clavier : sélection, flèches avec le verdict à chaque pas, Entrée pour poser, Échap pour renoncer ; ou « Déplacer vers… » qui liste jour, heure et salle, **créneaux possibles en tête** (RI-50).
-- **Placer** : la liste **« À placer (n) »**, visible tant que n > 0 (RI-57), alimentée par les séances non placées d'une génération ou d'un changement de structure. On y tire une séance vers la grille, ou on choisit « Placer… ».
+- **Placer** : la liste **« À placer (n) »**, visible tant que n > 0 (RI-57). On y tire une séance vers la grille, ou on choisit « Placer… ». **Une séance exige une date et un créneau** (`Affectation.js`) : il n'existe donc pas de séance « sans place » en base. La liste a **deux provenances**, gardées **différemment** [R, question 20] :
+  1. **Des séances qui existent déjà au statut `a_reprogrammer`** (S19) : celles qu'un report « plus tard » a mises là, et celles que le planificateur **retire de la grille** par un geste du studio (même statut). Elles gardent leur date et leur créneau d'origine, n'occupent aucune ressource et se publient « reportée · date à venir ». **Rien de nouveau à enregistrer** : placer une telle séance, c'est lui donner une date, un créneau et une salle (statut `planifie`) par `enregistrerSeance`, avec le verdict.
+  2. **Des séances que la génération n'a pas pu placer** : elles **ne sont pas des lignes** (S20). Elles se **déduisent** du volume de chaque enseignement (heures prévues moins séances existantes), par une fonction de lecture ; la raison vient du catalogue d'EDT-03. Placer l'une d'elles **crée** une séance (carte de type `placer`). **Elles ne sont gardées nulle part** : on les recalcule à chaque ouverture, donc elles ne se périment pas.
+  **Migrations** : **aucune pour « À placer »** ; la seule migration de la vision reste le verrou (question 9). Si le chef veut que les séances non placées soient **enregistrées** (par exemple pour les verrouiller, les commenter ou garder leur raison), il faut une table ou une date facultative : **une migration de plus**, à réserver auprès du coordinateur (question 20).
 - **Verrouiller** : une séance verrouillée montre un cadenas, ne bouge ni à la main sans raison affichée, ni par la génération ni par l'assistant (RI-58). Nécessite un champ (question 9).
 - **Réarranger autour** : à partir d'un déplacement refusé, le studio propose le **plus petit enchaînement** de déplacements qui le rend possible, **avant et après**, puis attend « Appliquer » ou « Garder tel quel » (RI-54). Première version sans solveur (chaîne de profondeur 2 au plus, sur `validerAffectation`) ; ensuite, le noyau de MOT-14 derrière le même contrat.
 - **Forcer** : conservé tel qu'aujourd'hui (S2) : droit `planning.forcer`, justification obligatoire, jamais pour un réarrangement proposé.
@@ -188,7 +228,7 @@ Le résultat d'une génération se lit de la même façon : chaque séance non p
 Le lot se confirme en **deux temps distincts** :
 
 1. **Appliquer le lot** : réversible tant que rien n'est publié. Bouton « Appliquer 4 changements ». Pas de fenêtre « Êtes-vous sûr ? » (RI-07). Message de fin : « 4 séances déplacées. Annuler ce lot. » en `role="status"`.
-2. **Publier** : irréversible pour les personnes prévenues. La fenêtre nomme l'objet et la conséquence (« Publier l'emploi du temps de la filière X : 12 séances changées, 9 enseignants et 214 étudiants prévenus, 0 conflit »), boutons « Publier » et « Garder en brouillon ».
+2. **Publier** : irréversible pour les personnes prévenues. La fenêtre nomme l'objet et la conséquence (« Publier l'emploi du temps de la filière X, mars et avril : 12 séances changées, 9 enseignants et 214 étudiants prévenus, 0 conflit »), boutons « Publier » et « Garder en brouillon ». Enseignants et étudiants se comptent **séparément**.
 
 Avec EDT-10, **Publier** devient, pour une **nouvelle version** (génération complète), « Demander la validation » ; la direction valide ou renvoie avec un motif ; ensuite seulement « Publier ».
 
@@ -319,7 +359,7 @@ Chaque critère se vérifie par un test ou un essai chronométré. Les seuils de
 2. Pendant un glisser, chaque créneau affiche l'un des trois états avec icône et texte ; **au 95e centile** le verdict arrive en moins de 400 ms sur le profil lent d'EP-18 ; la mesure est écrite dans la PR.
 3. Pour **chacun des codes bloquants** de `validerAffectation`, un créneau impossible affiche la raison du catalogue d'EDT-03, la ressource et une solution ; un test par code.
 4. Déplacer 4 séances, puis appuyer sur Ctrl+Z trois fois : la grille montre 1 changement ; Ctrl+Maj+Z en rend un.
-5. « Appliquer » écrit **sans notifier** : après l'application, aucune notification n'existe ; après « Publier », **une seule** par personne touchée.
+5. « Appliquer » écrit **sans notifier** : après l'application, aucune notification n'existe et **l'écran, l'agenda exporté et l'appel de l'enseignant montrent encore la version publiée** ; après « Publier », **une seule** notification par personne touchée, **enseignants compris**, avec la liste de **ses** changements (celui qui perd une séance est prévenu).
 6. Un lot dont une séance est devenue impossible entre-temps est **refusé en bloc** (409), les autres séances restent inchangées, le lot est gardé.
 7. Un réarrangement proposé n'est **jamais appliqué sans « Appliquer »** : refuser l'aperçu laisse toutes les séances en place.
 8. Une séance verrouillée refuse un geste avec sa raison, et **une génération la laisse en place**.
@@ -340,7 +380,7 @@ Chaque critère se vérifie par un test ou un essai chronométré. Les seuils de
 
 | N° | Risque | Parade proposée |
 |---|---|---|
-| R1 | Le verdict du navigateur et `validerAffectation` **divergent** : le studio dit « libre », le serveur refuse | un module d'évaluation pur **partagé** (le même fichier des deux côtés) ; un test de parité sur un jeu de séances, code par code ; le serveur garde le dernier mot et le studio sait afficher « le serveur a refusé : raison » |
+| R1 | Le verdict du navigateur et `validerAffectation` **divergent** : le studio dit « libre », le serveur refuse | **un seul évaluateur** : un module pur partagé que `validerAffectation` appelle aussi (§ 3.5, option (a)) ; tests de caractérisation de `validerAffectation` **avant** la refonte ; repli sur un second module avec test de parité si la refonte dépasse une étape M ; le serveur garde le dernier mot et le studio sait afficher « le serveur a refusé : raison » |
 | R2 | Le jeu de données de la semaine est trop gros pour la connexion lente d'EP-18 | mesurer à l'étape 1 ; ne charger que ce que le verdict lit ; au besoin, charger par vue |
 | R3 | l'écriture d'une séance est suivie d'une publication et d'une notification immédiates (S2) : changer ce comportement touche les écrans actuels | le studio n'appelle pas `notifierChangementSeance` ; le contrôleur actuel garde son comportement jusqu'à la question 6 |
 | R4 | Deux générations ou une génération et un lot en même temps (S13) | le lot passe par le serveur sans la file de génération ; une génération en cours bloque « Appliquer » sur son périmètre |
@@ -368,7 +408,7 @@ Chacune avec ma proposition. Aucun chiffre n'est supposé : les seuils de temps 
 
 | N° | Question | Proposition | Réponse du chef |
 |---|---|---|---|
-| 1 | **Un lot sur un emploi du temps pas encore validé (EDT-10), ou déjà publié** : que fait-il ? | **Pas encore publié** : « Appliquer » écrit sans condition dans l'emploi du temps de travail, aucune validation (personne n'est touché). **Déjà publié** : « Appliquer » écrit encore dans le travail ; la version publiée ne change qu'à « Publier ». **Publier un lot sur un emploi du temps déjà publié** exige `planning.publier` ; il **n'exige pas** la validation de la direction, car l'avenant d'ADM-01 (A4) fait porter la validation sur **une version**. Une **nouvelle version** (génération complète) passe par la validation. Si le chef veut que tout changement d'un publié passe par la direction, EDT-10 doit le dire et le studio ajoute « Demander la validation » à chaque lot | |
+| 1 | **Un lot sur un emploi du temps pas encore validé (EDT-10), ou déjà publié** : que fait-il ? | **Pas encore publié** : « Appliquer » écrit sans condition dans l'emploi du temps de travail, aucune validation (**personne n'est touché, ni étudiant, ni enseignant**). **Déjà publié** : « Appliquer » écrit encore dans le travail ; **étudiants et enseignants continuent de voir la version publiée** (décision du chef, 7 déc.), qui ne change qu'à « Publier ». **Publier un lot sur un emploi du temps déjà publié** exige `planning.publier` ; il **n'exige pas** la validation de la direction, car l'avenant d'ADM-01 (A4) fait porter la validation sur **une version**. Une **nouvelle version** (génération complète) passe par la validation. Si le chef veut que tout changement d'un publié passe par la direction, EDT-10 doit le dire et le studio ajoute « Demander la validation » à chaque lot | |
 | 2 | **Appliquer un lot : construction (portée du rôle 9, `planning.ecrire`) ou publication (portée école, `planning.publier`) ?** | **Construction** : appliquer demande `planning.ecrire` à la portée de **chaque séance du lot** (un compte à portée « filière » applique sur sa filière). **Publier** reste une action à portée école (A2). C'est cohérent avec § 3.3 : appliquer ne notifie personne | |
 
 **B. Comportements**
@@ -405,10 +445,14 @@ Chacune avec ma proposition. Aucun chiffre n'est supposé : les seuils de temps 
 | 15 | **Où est le studio dans le menu ?** | une entrée « Planification » avec Préparer, Construire, Publier ; la liste des séances et la page Conflits restent, avec un lien vers le studio | |
 | 16 | **Qui recrute les cinq planificateurs du test, et sur quelles tâches ?** | le chef, parmi les écoles contactées, sur données fictives (étude 18, question 11) ; tâches : déplacer, trouver une salle, remplacer un enseignant absent, placer ce qui reste, publier | |
 | 17 | **Chiffres en arabe** (étude 18, question 10, restée ouverte) | chiffres occidentaux (0-9) ; à confirmer | |
+| 18 | **Appel, agenda exporté, mobile : que montrent-ils entre « Appliquer » et « Publier » ?** (décision du 7 déc. : l'enseignant voit le publié) | **tous suivent la version publiée** : l'écran et l'agenda exporté de l'enseignant par une même lecture publiée ; le mobile d'enseignant (MOB-02) lira cette lecture ; **l'appel s'ouvre selon la ligne publiée** (§ 3.3). Un déplacement non publié pour aujourd'hui n'est pas ouvrable : le studio le signale à l'application. Si le chef préfère que l'appel suive le travail, l'enseignant verrait dans l'appel une séance absente de son emploi du temps | |
+| 19 | **Enseignant avant la première publication** | il ne voit rien et lit « Cet emploi du temps n'est pas encore publié » (état distinct de « aucune séance ») ; le planificateur et la direction voient le travail. À dire au pilote : tant qu'on n'a pas publié, personne ne voit son emploi du temps | |
+| 20 | **Séances non placées par une génération : déduites ou enregistrées ?** (voir § 3.7) | **déduites** du volume de chaque enseignement, sans table ni migration, raison d'EDT-03 ; les séances `a_reprogrammer` existent déjà. Enregistrer les non-placées demanderait une migration de plus | |
+| 21 | **Comment un lot se rattache à une publication par classe et par mois** | **calculé, jamais stocké** : l'écart avec les lignes publiées donne les couples (classe, mois) ; « Publier » les liste par filière et par mois, tout coché ; une seule notification par enseignant et par action (§ 3.3) | |
 
 ### 6.4 Ce que la vision ne tranche pas
 
-Le **moteur** (MOT-14) : le contrat attendu est décrit au plan d'EDT-09 (B) ; la mesure de latence et le choix du noyau pour le réarrangement ne sont pas faits. **Les demandes de cours** et l'affectation aux options (VSC-12, VSC-07, MOT-06) restent après le pilote. **EDT-03** : le studio lit son catalogue ; s'il change, le studio suit.
+Le **moteur** (MOT-14) : le contrat attendu est décrit au plan d'EDT-09 (B) ; la mesure de latence et le choix du noyau pour le réarrangement ne sont pas faits. **Les demandes de cours** et l'affectation aux options (VSC-12, VSC-07, MOT-06) restent après le pilote. **EDT-03** : le studio lit son catalogue ; s'il change, le studio suit. **La publication** (EDT-04, EDT-10) garde son découpage par classe et par mois ; la vision ne le change pas, elle ajoute à son résumé les enseignants prévenus.
 
 ## 7. Découpage en plans et en étapes
 
@@ -418,19 +462,23 @@ Le **moteur** (MOT-14) : le contrat attendu est décrit au plan d'EDT-09 (B) ; l
 |---|---|---|---|
 | **EDT-09** (B, repris) | le studio : grille, verdict, lot, annuler, À placer, verrou, réarrangement | E1 mesure et contrat des données ; E2 verdict à trois états et raisons ; E3 glisser, lot, « Appliquer » sans publication ; E4 clavier, « Déplacer vers… », toucher ; E5 « À placer » et verrou ; E6 historique, annulation d'un lot ; E7 réarrangement local sans solveur ; E8 noyau (MOT-14 E4) | ADM-01 c2, EDT-03, #391 |
 | **MOT-13c** (C) | modifier, voir les futures, voir les effets, nouveaux modèles | c1 modifier et « À venir » (écran, une lecture serveur) ; c2 effets chiffrés ; c3 nouveaux modèles (après la question 12) | aucune route nouvelle pour c1 [H] |
-| **Génération vue de l'utilisateur** (nouveau, numéro à donner) | contrôle « Prêt à générer ? », résultat en lot, écart au publié, ouverture dans le studio | G1 contrôle avant calcul ; G2 résultat avec raisons et écart au meilleur possible ; G3 résultat en lot et écart au publié | EDT-03 ; EDT-09 E3 pour G3 |
+| **Génération vue de l'utilisateur** (nouveau, numéro à donner) | contrôle « Prêt à générer ? », résultat en lot, écart au publié, ouverture dans le studio | G1 contrôle avant calcul ; G2 résultat avec raisons et écart au meilleur possible ; G3 résultat en lot et écart au publié | EDT-03 ; EDT-09 E3 pour G3. **Plan non écrit : il attend le visa de cette vision** (voir plus bas) |
 | **EDT-10** (existant) | demande, validation, renvoi, publication, journal | inchangé ; le studio appelle son point « publier » | ADM-01 c2 |
 | **IAG-02** (D, complété) | panneau d'assistant ; cartes du même format | selon son plan | EDT-09 E3 ; QJE-07 et QJE-16 pour l'activation |
 
 ### Ordre
 
-1. **Avant tout code** : le chef valide cette vision ; ADM-01 c2, #391 et EDT-03 fusionnent (décision du 6 déc.).
+1. **Avant tout code** : le chef valide cette vision ; je retouche B, C et D, puis j'écris le plan de la génération ; ADM-01 c2, #391 et EDT-03 fusionnent (décision du 6 déc.).
 2. **E1 d'EDT-09** : mesurer le verdict, écrire le contrat des données du navigateur, fixer les seuils. Aucun chiffre avant cette mesure.
 3. **MOT-13c c1** en parallèle : il ne touche ni le studio ni le moteur.
 4. **E2 à E4** d'EDT-09, puis **G1 et G2**.
 5. **E5 et E6**, **G3**, **EDT-10**.
 6. **IAG-02** une fois E3 faite ; **E7** ensuite ; **E8** quand MOT-14 E4 est fusionné.
 
+### Pourquoi le plan de la génération attend le visa
+
+La génération vue de l'utilisateur fait partie de la mission, et sa conception tient au § 3.10 de cette vision. **Je ne l'écris pas en plan avant le visa**, pour trois raisons : (1) elle dépend de réponses du chef qui n'existent pas encore : la **question 3** (le résultat d'une génération sur un emploi du temps publié arrive-t-il en lot ?), les **questions 1, 18 et 21** (ce qu'enseignants et étudiants voient, et comment on publie) et la **question 20** (les séances non placées sont-elles enregistrées ?) ; (2) son code d'écran de résultat s'appuie sur EDT-03, **qui n'est pas sur `main`** ; (3) un plan écrit avant ces réponses serait à refaire, et le chef a demandé de corriger la vision d'abord. Il s'écrit **juste après le visa**, avec ses étapes G1 à G3, au modèle `conception.md`.
+
 ### Prochaine étape
 
-Le chef répond aux questions 1 à 17 (les deux premières bloquent les plans B et D) ; je reprends alors **B (EDT-09)**, **C (MOT-13c)** et **D (IAG-02)**.
+Le chef répond aux questions 1 à 21 (les deux premières, puis 18 à 21, bloquent les plans B et D). Je retouche alors **B (EDT-09)**, **C (MOT-13c)** et **D (IAG-02)** pour y appliquer cette vision (enseignants et version publiée ; liste « À placer » ; droit de réarranger ; évaluateur unique ; carte à `objet` ; lien mort vers EDT-03), puis j'écris le **plan de la génération**.

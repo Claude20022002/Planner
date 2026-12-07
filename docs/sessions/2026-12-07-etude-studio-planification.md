@@ -51,6 +51,17 @@ Les 17 questions sont au § 6.3 du plan. Les deux qui bloquent : 1 (lot sur empl
 3. C : plan de MOT-13c sur `etude/mot-13c-contraintes`, au modèle `conception.md`.
 4. D : compléter IAG-02 sur `etude/iag-02-assistant-planification` (grille d'interface, appel au modèle hors de la transaction d'essai, même carte).
 
+## Commandes pour le chef de projet
+
+```bash
+git fetch origin
+git switch etude/edt-09-studio-planification
+git log --oneline -3
+git push origin etude/edt-09-studio-planification   # met à jour la PR #381
+```
+
+La PR #381 est la seule touchée. Le visa se donne sur la vision : `docs/conception/emploi-du-temps/studio-planification.md` (§ 3.3, 3.5, 3.7, questions 18 à 21).
+
 ## Prompt de reprise
 
 ```text
