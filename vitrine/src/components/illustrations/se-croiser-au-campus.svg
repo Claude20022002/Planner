@@ -1,0 +1,53 @@
+<!-- Deux personnes traversent la cour d'un établissement du supérieur. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <path fill="#F2F5F9" d="M75 295c-39-63-8-142 55-184 62-42 130-80 222-73 68 5 107 27 159 71 71 59 100 178 38 225-54 42-165 37-258 37-97 0-173-5-216-76Z"/>
+  <circle cx="449" cy="83" r="27" fill="#C9DBEF"/>
+  <path fill="#C9DBEF" d="M91 334h455a5 5 0 0 1 0 10H91a5 5 0 0 1 0-10Z"/>
+  <path fill="#A6CAEE" d="M220 339h127l73 34H159Z"/>
+  <path fill="#D9E0E8" d="M144 196h370v139H144Z"/>
+  <path fill="#A6CAEE" d="M144 196h370v20H144Z"/>
+  <path fill="#17395C" d="M135 189h389a8 8 0 0 1 0 16H135a8 8 0 0 1 0-16Z"/>
+  <path fill="#C9DBEF" d="M218 142h222v193H218Z"/>
+  <path fill="#2A679F" d="m205 144 113-63a22 22 0 0 1 22 0l113 63a7 7 0 0 1-4 13H209a7 7 0 0 1-4-13Z"/>
+  <circle cx="329" cy="126" r="15" fill="#A6CAEE"/>
+  <path fill="none" stroke="#17395C" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M329 118v8l6 4"/>
+  <path fill="#21507C" d="M294 278a35 35 0 0 1 70 0v57h-70Z"/>
+  <path fill="#A6CAEE" d="M329 248a30 30 0 0 1 30 30v57h-60v-57a30 30 0 0 1 30-30Z"/>
+  <path stroke="#21507C" stroke-width="3" d="M329 249v86"/>
+  <path fill="#D9E0E8" d="M287 330h84v8h-84Z"/>
+  <rect x="277" y="337" width="104" height="9" rx="4" fill="#C9DBEF"/>
+  <g fill="#FFFFFF">
+    <rect x="154" y="226" width="24" height="43" rx="6"/>
+    <rect x="184" y="226" width="24" height="43" rx="6"/>
+    <rect x="239" y="181" width="35" height="46" rx="8"/>
+    <rect x="287" y="181" width="35" height="46" rx="8"/>
+    <rect x="335" y="181" width="35" height="46" rx="8"/>
+    <rect x="383" y="181" width="35" height="46" rx="8"/>
+    <rect x="450" y="226" width="24" height="43" rx="6"/>
+    <rect x="480" y="226" width="24" height="43" rx="6"/>
+  </g>
+  <path fill="#077952" d="M107 317c-19 0-25-17-21-34 2-12 11-27 22-39 11 11 20 26 22 39 4 17-4 34-23 34Zm434 0c-20 0-26-16-23-32 3-13 12-28 24-39 11 11 20 26 22 39 4 16-4 32-23 32Z"/>
+  <path fill="none" stroke="#21507C" stroke-linecap="round" stroke-width="4" d="M108 289v45m433-45v45"/>
+
+  <path fill="#17395C" d="m226 314 16-2 14 20 20 13-7 11-26-12-13-15-16 27-13-5 16-31Z"/>
+  <path fill="#0F1A2B" d="m201 347 13 7-3 11-20-7a3 3 0 0 1 0-6Zm67 7 8-10 11 1a3 3 0 0 1 2 5l-12 13Z"/>
+  <path fill="#775EBA" d="M208 285c0-13 10-22 23-22 12 0 21 9 21 20l-4 35h-37Z"/>
+  <path fill="#AE532D" d="M224 252h12v16h-12Z"/>
+  <path fill="#AE532D" d="M219 235c6-9 19-10 26-3s4 21-4 26c-9 6-22 0-24-9-1-6 0-11 2-14Z"/>
+  <path fill="#17395C" d="M218 251c-6-5-9-13-5-20 5-10 18-12 27-8 5 2 8 6 8 11-8 2-14 1-20-3-2 9-5 15-10 20Z"/>
+  <path fill="#3F3687" d="M215 271c-13-2-20 5-21 17v23h17Z"/>
+  <path fill="none" stroke="#775EBA" stroke-linecap="round" stroke-width="10" d="m243 281 14 15"/>
+  <path fill="#AE532D" d="m254 293 10 7a4 4 0 1 1-4 7l-11-7Z"/>
+  <path fill="#2A679F" d="m262 292 17 6-7 19-17-6Z"/>
+
+  <path fill="#17395C" d="m406 315 20 1 15 29-11 8-17-23-10 16-19 10-7-10 19-12Z"/>
+  <path fill="#0F1A2B" d="m431 347 10-4 12 10a3 3 0 0 1-2 6l-19-3Zm-54-3 7 11-13 8a3 3 0 0 1-5-3l4-11Z"/>
+  <path fill="#0B66D6" d="M395 282c1-12 9-19 21-19s21 9 21 21l-3 35h-37Z"/>
+  <path fill="#75592F" d="M408 251h13v17h-13Z"/>
+  <path fill="#75592F" d="M400 235c4-10 15-13 25-8 9 5 11 17 4 25-7 9-19 10-26 2-5-5-6-13-3-19Z"/>
+  <path fill="#1D1D1F" d="M400 248c-5-4-9-12-5-20 5-10 19-13 29-8 6 3 9 8 9 14-10 0-17-3-23-8 0 10-4 17-10 22Z"/>
+  <path fill="none" stroke="#0B66D6" stroke-linecap="round" stroke-width="10" d="m402 282-15 13-11-3"/>
+  <path fill="#75592F" d="m378 288-10-4a4 4 0 0 0-3 8l10 4Z"/>
+  <path fill="#FFFFFF" d="m365 276 15 6-8 20-16-6Z"/>
+  <path fill="none" stroke="#2A679F" stroke-linecap="round" stroke-width="2" d="m367 283 8 3m-10 1 8 3"/>
+</svg>

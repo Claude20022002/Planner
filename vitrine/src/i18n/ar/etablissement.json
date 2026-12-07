@@ -16,25 +16,7 @@
       "",
       ""
     ],
-    "illustration": {
-      "label": "",
-      "titreSalles": "",
-      "titreEnseignants": "",
-      "salles": [
-        "",
-        "",
-        "",
-        "",
-        ""
-      ],
-      "enseignants": [
-        "",
-        "",
-        "",
-        "",
-        ""
-      ]
-    }
+    "capture": ""
   },
   "quotidien": {
     "surtitre": "",

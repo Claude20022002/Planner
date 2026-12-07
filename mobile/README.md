@@ -24,7 +24,9 @@ La logique des séances, les couleurs et une partie des traductions viennent de 
 
 ```bash
 npm install
-# Adresse de la plateforme vue depuis le téléphone (même réseau Wi-Fi que le PC)
+# Adresse proposée de la plateforme, vue depuis le téléphone (même réseau Wi-Fi que le PC).
+# Facultative : sans elle, l'application demande l'adresse de l'école au premier lancement
+# (émulateur Android : http://10.0.2.2:5000 ; http:// n'est accepté qu'en développement).
 EXPO_PUBLIC_API_URL=http://192.168.1.10 npx expo start
 npm test            # Jest (jest-expo) : logique partagée, client HTTP, normalisation
 npx expo lint
@@ -42,12 +44,14 @@ de développement (`npx eas-cli@latest build --profile development`).
 2. Démonstration (APK installable) : `npx eas-cli@latest build --platform android --profile preview`.
 3. Play Store (AAB) : `npx eas-cli@latest build --platform android --profile production`.
 
-L'adresse de production (`EXPO_PUBLIC_API_URL`) est fixée dans `eas.json`.
+L'adresse proposée en production (`EXPO_PUBLIC_API_URL`) est fixée dans `eas.json` : elle sert sans écran
+tant que l'utilisateur n'en choisit pas une autre (« Adresse de l'école : … · Changer », sur la connexion).
 
 ## Sécurité
 
 - Jetons dans le trousseau sécurisé (`expo-secure-store`, déverrouillage requis, cet appareil seulement).
 - HTTPS obligatoire hors développement ; jeton de renouvellement envoyé dans le corps, jamais dans l'URL.
+- **Adresse de l'école (MOB-07)** : vérifiée puis confirmée avant toute connexion ; les jetons ne partent que vers l'installation qui les a émis ; un lien `iplanner://installation` ne fait que préremplir le champ, et ne change rien pendant une session.
 - Un jeton expiré est renouvelé une seule fois ; un renouvellement refusé (vol présumé détecté
   par Planner) ferme la session et efface le cache.
 - Déconnexion : désinscription des notifications, révocation de la session Planner, cache effacé.

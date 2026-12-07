@@ -3,6 +3,7 @@ package ma.hestim.solver.noyau;
 import java.io.BufferedInputStream;
 import java.io.Closeable;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -10,7 +11,11 @@ final class Lecture implements Closeable {
     private final BufferedInputStream entree;
 
     Lecture(Path chemin) throws IOException {
-        entree = new BufferedInputStream(Files.newInputStream(chemin), 65536);
+        this(Files.newInputStream(chemin));
+    }
+
+    Lecture(InputStream flux) {
+        entree = new BufferedInputStream(flux, 65536);
     }
 
     private int debut() throws IOException {

@@ -16,6 +16,23 @@ for (const langue of ['fr', 'en']) {
     assert.ok(places.every((p) => p > 0), ids.filter((id, i) => places[i] < 0).join(', '));
     assert.deepEqual([...places].sort((a, b) => a - b), places);
     for (const retire of ['id="quiz"', 'id="report"', 'id="bientot"']) assert.equal(html.includes(retire), false, retire);
+    const phrase = langue === 'fr'
+      ? 'Planner calcule l\'emploi du temps de votre établissement. Pour chaque séance qu\'il ne peut pas placer, il dit pourquoi.'
+      : 'Planner builds your school\'s timetable. For each session it cannot place, it says why.';
+    assert.ok(html.includes(phrase.replaceAll("'", '&#39;')), phrase);
+    assert.ok(html.includes(`/captures/semaine-groupe/${langue}-1440.webp`));
+    assert.ok(html.includes(`/captures/semaine-groupe/${langue}-720.webp`));
+    for (const ecran of ['seance-non-placee', 'appel-seance']) {
+      assert.ok(html.includes(`/captures/${ecran}/${langue}-720.webp`), ecran);
+      assert.equal(html.includes(`/captures/${ecran}/${langue}-1440.webp`), false, ecran);
+    }
+    assert.equal(html.includes('data-personnage'), false);
+    const alts = langue === 'fr'
+      ? ['Deux personnes placent des séances sur un planning mural.', "Deux personnes discutent de part et d'autre d'une table."]
+      : ['Two people arrange classes on a wall schedule.', 'Two people talk across a table.'];
+    for (const alt of alts) assert.ok(html.includes(alt), alt);
+    assert.equal(html.includes('se-croiser'), false);
+    assert.equal(html.includes('Deux personnes se croisent') || html.includes('Two people pass each other'), false);
   });
 
   test(`${langue} · la grille de l'accueil : 17 tuiles, 5 liens, 12 grisées`, () => {
