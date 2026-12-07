@@ -2,13 +2,16 @@ import { Op } from "sequelize";
 import { CYCLES } from "../../config/referentiel.js";
 import { Cours, Filiere, Groupe } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
-import { porteesDe } from "./roles.js";
+import { porteesDuDroit } from "./matrice.js";
+import { porteesToutes } from "./roles.js";
 
 /**
- * Portée du responsable pédagogique (ADM-01, § 4.3 du plan). Un objet se ramène à des couples
- * (filière, niveau) ; il est dans la portée si **chacun** de ses couples est couvert par une des
- * portées du compte. Refus par défaut : sans portée, ou sans couple pour un objet, seule la portée
- * école couvre. Une portée est lue dans la base de l'école courante : jamais celle d'une autre.
+ * Portée des rôles 4, 9 et 11 (ADM-01, § 4.3 du plan). Un objet se ramène à des couples (filière,
+ * niveau) ; il est dans la portée si **chacun** de ses couples est couvert par une des portées du
+ * rôle qui donne le droit : chaque rôle a ses propres portées, le rôle 4 d'une filière ne prête pas
+ * la sienne au rôle 9 d'une autre. Refus par défaut : sans portée, ou sans couple pour un objet,
+ * seule la portée école couvre. Une portée est lue dans la base de l'école courante : jamais celle
+ * d'une autre.
  */
 
 /** Vérifie et réduit une portée saisie à ses seuls champs utiles. */
@@ -55,7 +58,15 @@ export const couplesDansPortee = (portees, couples) => {
     return couples.every((c) => portees.some((p) => couvre(p, c)));
 };
 
-export const objetDansPortee = (user, couples) => couplesDansPortee(porteesDe(user), couples);
+/**
+ * L'objet est-il dans la portée qui compte pour ce droit ? Seules comptent les portées des rôles
+ * qui donnent le droit (§ 4.3). Le droit est obligatoire : sans lui, la portée serait l'union des
+ * rôles du compte, et le rôle 4 prêterait sa portée au rôle 9.
+ */
+export const objetDansPortee = (user, couples, droit) => {
+    if (!droit) throw new Error("objetDansPortee exige le droit : chaque rôle n'agit que dans ses propres portées (§ 4.3)");
+    return couplesDansPortee(porteesDuDroit(user, droit), couples);
+};
 
 const coupleDe = (objet) => ({ id_filiere: objet.id_filiere ?? null, niveau: objet.niveau ?? null, cycle: objet.filiere?.cycle ?? null });
 const avecFiliere = [{ model: Filiere, as: "filiere", attributes: ["id_filiere", "cycle"], required: false }];
@@ -73,11 +84,12 @@ export const couplesDuCours = async (idCours, { transaction } = {}) => {
 };
 
 /**
- * Condition Sequelize qui limite une liste à la portée du compte : null pour la portée école (pas
- * de filtre) ; une condition qui ne retient rien pour un compte sans portée.
+ * Condition Sequelize qui limite une liste à la portée du compte pour ce droit (§ 4.3) : null pour
+ * la portée école (pas de filtre) ; une condition qui ne retient rien pour un compte sans portée.
+ * Sans droit, la portée retenue est celle de tous les rôles du compte.
  */
-export const conditionPortee = async (user, { champFiliere = "id_filiere", champNiveau = "niveau" } = {}) => {
-    const portees = porteesDe(user);
+export const conditionPortee = async (user, { droit = null, champFiliere = "id_filiere", champNiveau = "niveau" } = {}) => {
+    const portees = droit ? porteesDuDroit(user, droit) : porteesToutes(user);
     if (portees.some((p) => p.type === "ecole")) return null;
     const cycles = [...new Set(portees.filter((p) => p.type === "cycle").map((p) => p.cycle))];
     const filieresDeCycle = cycles.length ? (await Filiere.findAll({ where: { cycle: cycles }, attributes: ["id_filiere"] })).map((f) => f.id_filiere) : [];

@@ -21,18 +21,18 @@ export const exigerDroit = (droit) => (req, res, next) => {
 };
 
 /**
- * Exige que l'objet de la requête soit dans la portée du compte, pour ce droit. resoudre(req)
- * renvoie les couples (filière, niveau) de l'objet (services/habilitations/portee.js), ou null
- * s'il n'existe pas. Un compte qui a le droit sans limite de portée (secrétariat, direction,
- * responsable à portée école) passe sans lecture ; l'objet introuvable reste au contrôleur.
- * À placer après exigerDroit(droit).
+ * Exige que l'objet de la requête soit dans la portée du compte, pour ce droit (§ 4.3 : chaque
+ * rôle a ses propres portées). resoudre(req) renvoie les couples (filière, niveau) de l'objet
+ * (services/habilitations/portee.js), ou null s'il n'existe pas. Un compte qui a le droit sans
+ * limite de portée (secrétariat, direction, responsable à portée école) passe sans lecture ; l'objet
+ * introuvable reste au contrôleur. À placer après exigerDroit(droit).
  */
 export const exigerPortee = (droit, resoudre) => async (req, res, next) => {
     try {
         if (!req.user) return nonConnecte(res);
         if (droitSansPortee(req.user, droit)) return next();
         const couples = await resoudre(req);
-        if (!couples || !objetDansPortee(req.user, couples)) return introuvable(res);
+        if (!couples || !objetDansPortee(req.user, couples, droit)) return introuvable(res);
         return next();
     } catch (erreur) {
         return next(erreur);
