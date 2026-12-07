@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import partageFr from '../../shared/i18n/fr.js';
 import partageEn from '../../shared/i18n/en.js';
 import { fr as simulationsFr, en as simulationsEn } from '../../shared/simulations/i18n.js';
+import { fr as accesFr, en as accesEn } from './auth/textes.js';
 
 /**
  * Traductions : espaces communs avec le web (status, board : shared/i18n) et espace « app »
@@ -28,9 +29,9 @@ const fr = {
       erreurReseau: '{{produit}} ne répond pas. Vérifiez votre connexion Internet, puis réessayez.',
       erreurRole: 'Cette application est faite pour les étudiants. Avec votre compte, passez par le site web.',
       erreurConfiguration: 'L’application ne peut pas se connecter en toute sécurité. Prévenez l’administration de l’école.',
-      erreurMotDePasse: 'Choisissez d’abord votre propre mot de passe sur le site web, puis revenez ici.',
       erreurTrop: 'Trop d’essais d’affilée. Patientez quelques minutes avant de réessayer.',
-      aide: 'Votre compte est créé par l’école. Mot de passe oublié ? Vous pouvez en choisir un nouveau sur le site web.',
+      oublie: 'Mot de passe oublié ?',
+      aide: 'Votre compte est créé par l’école.',
     },
     tableau: {
       alertes: 'Alertes',
@@ -452,9 +453,9 @@ const en = {
       erreurReseau: '{{produit}} isn’t responding. Check your Internet connection and try again.',
       erreurRole: 'This app is for students. Please use the website.',
       erreurConfiguration: 'The app can’t connect securely. Please let the school administration know.',
-      erreurMotDePasse: 'Change your temporary password on the website, then come back.',
       erreurTrop: 'Too many attempts. Please wait a few minutes.',
-      aide: 'Accounts are created by the school. Forgot your password? Use the website.',
+      oublie: 'Forgot your password?',
+      aide: 'Accounts are created by the school.',
     },
     tableau: {
       alertes: 'Alerts',
@@ -867,7 +868,10 @@ const en = {
 const CLE_LANGUE = 'iplanner.langue';
 
 i18n.use(initReactI18next).init({
-  resources: { fr: { translation: { ...fr, simulations: simulationsFr } }, en: { translation: { ...en, simulations: simulationsEn } } },
+  resources: {
+    fr: { translation: { ...fr, app: { ...fr.app, ...accesFr }, simulations: simulationsFr } },
+    en: { translation: { ...en, app: { ...en.app, ...accesEn }, simulations: simulationsEn } },
+  },
   lng: 'fr',
   fallbackLng: 'fr',
   interpolation: { escapeValue: false },

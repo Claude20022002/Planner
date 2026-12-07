@@ -79,6 +79,8 @@ Les douze derniers modules (COM à STK) viennent de l'inventaire du 11 novembre 
 
 **Décision du 21 novembre : le supérieur jusqu'au bout, puis on descend** (elle remplace l'ordre du 7 novembre, « plusieurs écoles d'abord, puis le scolaire »). On **conçoit pour tous et on construit pour le supérieur** : le modèle de données et le moteur restent « par profil », le modèle du scolaire est conçu (VSC-01) mais pas codé, et le code écrit est sûr pour plusieurs écoles dès sa création. Ensuite : la formation professionnelle, puis le lycée, puis le collège, puis le primaire et la maternelle. La cible des écoles privées de la maternelle au lycée vient après ([decisions.md](decisions.md), 21 nov.).
 
+**Décision du 7 décembre : le pilote du supérieur, bloc par bloc** ([decisions.md](decisions.md), 7 déc.). Pour le pilote, **une seule école du supérieur**, sur sa propre installation (D-01) : plusieurs écoles sur une installation (étape 2, PLA) attendent la fin du pilote, sauf PLA-03. Le cœur du pilote est la planification avec son studio, l'appel, les devoirs et les supports de cours. Il avance en **blocs courts**, qui tiennent lieu de chantiers : A. héberger une école seule ; B. l'école se configure seule ; C. la planification et son studio ; D. l'appel ; E. les devoirs et les supports de cours. Le détail des blocs est dans [suivi.md](suivi.md), « Chantiers ». Le tableau ci-dessous reste la carte des étapes ; **pour l'ordre du travail, les blocs font foi**.
+
 | Étape | Jalon | Fonctions |
 |---|---|---|
 | **0** | Tout ce qui était commencé est fusionné ; ce plan est sur `main` ; le nouveau serveur est prêt | fusions du 7 novembre, EXP-01, QUA-06, QUA-07 |

@@ -52,8 +52,12 @@ import etablissementFr from './etablissement.fr.js';
 import etablissementEn from './etablissement.en.js';
 import tableauDeBordFr from './tableauDeBord.fr.js';
 import tableauDeBordEn from './tableauDeBord.en.js';
+import devoirsFichierFr from './devoirsFichier.fr.js';
+import devoirsFichierEn from './devoirsFichier.en.js';
 import offresStageFr from './offresStage.fr.js';
 import offresStageEn from './offresStage.en.js';
+import documentsFr from './documents.fr.js';
+import documentsEn from './documents.en.js';
 import { fr as appelHorsLigneFr, en as appelHorsLigneEn } from './appelHorsLigne.js';
 import { fr as simulationsFr, en as simulationsEn } from '../../../shared/simulations/i18n.js';
 
@@ -99,12 +103,14 @@ i18n.use(initReactI18next).init({
             direct: directFr,
             etablissement: etablissementFr,
             tableauDeBord: tableauDeBordFr,
+            devoirsFichier: devoirsFichierFr,
             appelHorsLigne: appelHorsLigneFr,
             offresStage: offresStageFr,
             simulations: simulationsFr,
             avisStage: avisStageFr,
             annuaire: annuaireFr,
             conventions: conventionsFr,
+            documents: documentsFr,
             suiviStage: suiviStageFr,
         },
     },
@@ -129,12 +135,14 @@ i18n.use(initReactI18next).init({
             direct: directEn,
             etablissement: etablissementEn,
             tableauDeBord: tableauDeBordEn,
+            devoirsFichier: devoirsFichierEn,
             appelHorsLigne: appelHorsLigneEn,
             offresStage: offresStageEn,
             simulations: simulationsEn,
             avisStage: avisStageEn,
             annuaire: annuaireEn,
             conventions: conventionsEn,
+            documents: documentsEn,
             suiviStage: suiviStageEn,
         },
     },

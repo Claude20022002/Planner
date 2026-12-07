@@ -78,11 +78,16 @@ import EnseignementGroupe from "./EnseignementGroupe.js";
 import CompetenceEnseignant from "./CompetenceEnseignant.js";
 import EnseignementEnseignant from "./EnseignementEnseignant.js";
 import ResponsableFiliere from "./ResponsableFiliere.js";
+import RoleCompte from "./RoleCompte.js";
+import PorteeRole from "./PorteeRole.js";
+import { relierHabilitations } from "../services/habilitations/synchro.js";
 import { MediaQuiz, Questionnaire, QuestionQuiz, SessionQuiz, TentativeQuiz, UsageIaQuiz, relierStudio } from "./studio.js";
 import { ParticipationJeu, PropositionJeu, SessionJeu, relierSessionsJeu } from "./sessionsJeu.js";
 import { JoueurDirect, ReponseDirect, relierQuizDirect } from "./quizDirect.js";
 import { DocumentBibliotheque, NoteDocument, TelechargementDocument, relierBibliotheque } from "./bibliotheque.js";
 import { AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve, TuteurStage, ConventionStage, PresenceStage, JalonStage, relierStages } from "./stages.js";
+// Documents vérifiables (migration 0094, DOC-01)
+import { ModeleDocument, DocumentDelivre, relierDocuments } from "./documents.js";
 
 // ==================== RELATIONS USER ====================
 
@@ -640,7 +645,14 @@ relierSessionsJeu({ Users, Cours });
 // Quiz en direct du Studio (migration 0046)
 relierQuizDirect({ Users, SessionQuiz });
 relierBibliotheque({ Users, Cours }); // Bibliothèque reconstruite (migration 0087, BIB-05)
-relierStages({ Users, Filiere, OffreStage }); // Avis de stage, idées de projet (0103, STA-03), anciens élèves (0104, STA-04), conventions (0105, STA-02), présences et jalons (0106, STA-02)
+// Avis de stage, idées de projet (0103, STA-03), anciens élèves (0104, STA-04), conventions (0105, STA-02), présences et jalons (0106, STA-02)
+relierStages({ Users, Filiere, OffreStage });
+
+// Modèles et registre des documents délivrés (0094, DOC-01)
+relierDocuments({ Users });
+
+// Rôles et portées (migration 0108, ADM-01)
+relierHabilitations({ Users, ResponsableFiliere, RoleCompte, PorteeRole, Filiere });
 
 // Export de tous les modèles
 export {
@@ -680,6 +692,8 @@ export {
     CompetenceEnseignant,
     EnseignementEnseignant,
     ResponsableFiliere,
+    RoleCompte,
+    PorteeRole,
     Reservation,
     ReservationParticipant,
     SessionExamen,
@@ -737,4 +751,5 @@ export {
     DocumentBibliotheque, NoteDocument, TelechargementDocument,
     AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve,
     TuteurStage, ConventionStage, PresenceStage, JalonStage,
+    ModeleDocument, DocumentDelivre,
 };
