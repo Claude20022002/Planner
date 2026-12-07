@@ -5,7 +5,7 @@
 | Fait par | agent (Qoder) |
 | Chantier | DOC |
 | Dossier de travail | `.travaux/fix-doc-02` |
-| Dernier commit | `<sha court à compléter>` |
+| Dernier commit | `7817f03f` (correctif), puis cette fiche |
 
 ## Objectif de la session
 
