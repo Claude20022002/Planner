@@ -37,6 +37,7 @@ Calendrier de l'année : `Evenement` (fériés, vacances, événements qui bloqu
 - **Site** : `pages/gestion/*`, `pages/emploi-du-temps/*`, `EdtMensuel`, `MesAffectations`, `DemandesReport`, `Disponibilites`, `MesExamens`.
 - **PDF** : produit dans le navigateur (`utils/exportEmploiDuTemps.js`). La grille suit les créneaux de l'école (ME-1, #149).
 - **Appel, liste d'appel imprimable, appel après coup, visa de MOB-08** : décrits dans [SUI](SUI-suivi.md) depuis le 4 déc.
+- **Structure figée après génération** (EDT-01, `services/planning/structurePlanifiee.js`) : dès qu'une séance générée touche un groupe, un enseignement ou une composante, leurs champs de structure (effectif, type, parent, volume, période, groupes, paramètres de planification), leur suppression, une fusion ou un découpage sont refusés en 409 `STRUCTURE_DEJA_PLANIFIEE`, avec la règle et quoi faire. Le nom d'un groupe, le libellé d'un enseignement et la mention d'une composante restent libres. Ces écritures et la génération prennent un verrou MySQL nommé par école : pendant un calcul, l'écriture reçoit 409 `PLANNING_EN_COURS` après 5 s d'attente.
 - **Décisions en vigueur** :
   - publication par l'administration ;
   - report proposé par le système puis validé (21 octobre) ;
@@ -56,7 +57,7 @@ Recopié du [parcours et applications](../parcours-et-applications.md), § 5, va
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
 |---|---|---|---|---|---|---|
-| EDT-01 | Changement structurel refusé une fois les séances générées (groupes, volumes), avec un message qui dit quoi faire | ME-2b réduit | 3 | S | MOT-01 | à faire |
+| EDT-01 | Changement structurel refusé une fois les séances générées (groupes, volumes), avec un message qui dit quoi faire | ME-2b réduit | 3 | S | MOT-01 | codée, PR à relire (`feat/edt-01-changement-structurel`) |
 | EDT-02 | Horaires saisonniers (ramadan, hiver, été) appliqués sans tout regénérer | F-11 | 3 | M | MOT-01 | à faire |
 | EDT-03 | Écran d'explication des conflits et des refus : la règle, le groupe, la solution proposée (EP-4) | — | 3 | M | MOT-03 | à faire |
 | EDT-04 | Publication, PDF et courriels selon l'école : marque, langue, vocabulaire du profil, sans mot propre au supérieur pour une école scolaire | — | 3 | M | UIX-02 | à faire |

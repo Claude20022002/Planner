@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { enseignementAPI } from '../../services/api';
 import { useToast } from '../../contexts/ToastContext';
+import { messageErreurReferentiel } from '../../utils/erreurReferentiel';
 
 export default function useActionsEnseignements({ t, idPeriode, filiere, selection, relire }) {
   const toast = useToast();
@@ -9,8 +10,7 @@ export default function useActionsEnseignements({ t, idPeriode, filiere, selecti
   const [edition, setEdition] = useState(null);
   const [aSupprimer, setASupprimer] = useState(null);
 
-  const erreur = (error) =>
-    toast.error(error.response?.data?.error || error.response?.data?.errors?.[0]?.message || error.message);
+  const erreur = (error) => toast.error(messageErreurReferentiel(error, t));
 
   const generer = async () => {
     try {
