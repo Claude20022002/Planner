@@ -109,6 +109,8 @@ export const DROITS = Object.freeze({
     "changements.traiter": ecrire(SCO, PLN_ECOLE),
     "changements.demander": ecrire(ENS, INT),
     "imprevus.salles": ecrire(SCO, SAL),
+    // V13 : le responsable pédagogique lit les disponibilités pour répartir les cours, le rôle 9 les gère
+    "disponibilites.lire": lire(PED, PLN_ECOLE),
     "disponibilites.gerer": ecrire(PLN_ECOLE),
     "disponibilites.saisir": ecrire(ENS, INT),
 
@@ -184,18 +186,18 @@ export const droitSansPortee = (user, droit) =>
 
 /**
  * Portées qui comptent pour ce droit (§ 4.3 : « chaque rôle a ses propres portées ») : celles des
- * rôles en cours du compte qui donnent le droit par leur entrée nue. Un compte responsable
- * pédagogique d'une filière et responsable de planification d'une autre n'agit sur les séances que
- * de la seconde, alors que la lecture réunit les portées des deux.
+ * rôles en cours du compte qui donnent le droit, que l'entrée soit nue (`resp_planification`) ou
+ * réservée à la portée école (`resp_planification:ecole`). Un compte responsable pédagogique d'une
+ * filière et responsable de planification d'une autre n'agit sur les séances que de la seconde,
+ * alors que la lecture réunit les portées des deux.
  */
 export const porteesDuDroit = (user, droit) => {
     const roles = codesRoles(user);
-    const portants = definition(droit).roles.filter((entree) => ROLES_A_PORTEE.includes(entree) && roles.includes(entree));
+    const portants = definition(droit).roles
+        .map((entree) => roleDeLEntree(entree))
+        .filter((role, position, liste) => ROLES_A_PORTEE.includes(role) && roles.includes(role) && liste.indexOf(role) === position);
     return portants.flatMap((role) => porteesDe(user, role));
 };
-
-/** Un droit qui admet l'observateur ne doit rendre aucun nom d'étudiant (A9, test § 8.1). */
-export const sansNominatif = (droit) => definition(droit).roles.some((entree) => roleDeLEntree(entree) === OBS);
 
 /** Liste des droits du compte (pour /api/auth/me : affichage seul, le serveur revérifie). */
 export const droitsDe = (user) => Object.keys(DROITS).filter((droit) => aDroit(user, droit));
