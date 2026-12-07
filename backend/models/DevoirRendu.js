@@ -17,6 +17,8 @@ const DevoirRendu = sequelize.define(
         note_le: { type: DataTypes.DATE, allowNull: true },
         en_retard: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
         rendu_le: { type: DataTypes.DATE, allowNull: false },
+        // fichier : copie déposée ; papier : noté sans fichier (EP-18). Nul pour un quiz.
+        mode_rendu: { type: DataTypes.STRING(16), allowNull: true },
     },
     { tableName: "DevoirsRendus", freezeTableName: true }
 );

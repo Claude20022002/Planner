@@ -1,10 +1,11 @@
 import { byStart, toBoardSession, toLocalISODate } from '../../../shared/session.js';
-import { API_BIBLIO, API_PLANNER } from '../config';
-import { biblio, entetesAuthentifies, planner } from './client';
+import { apiPlanner } from '../config';
+import { ErreurApi, biblio, entetesAuthentifies, planner } from './client';
 
 /**
- * Données de l'application : emploi du temps et alertes (Planner), bibliothèque (StudyLib).
- * Les séances passent par la même normalisation que le web (shared/session.js).
+ * Données de l'application : emploi du temps, alertes, avis de stage et idées de projet (Planner),
+ * documents de cours (StudyLib jusqu'à BIB-10). Les séances passent par la même normalisation que
+ * le web (shared/session.js).
  */
 
 const ajouterJours = (date, n) => {
@@ -56,7 +57,15 @@ export const chargerAnnonce = async (id) => planner(`/annonces/${encodeURICompon
 /** Accusé de lecture ; la notification de l'annonce passe aussi en lue */
 export const marquerAnnonceLue = async (id) => planner(`/annonces/${encodeURIComponent(id)}/lue`, { method: 'POST' });
 
-// ── Bibliothèque (StudyLib) ──────────────────────────────────────────────
+// ── Offres de stage (STA-01, espace Carrière) ─────────────────────────────
+
+/** Offres publiées de l'école (l'étudiant ne reçoit que celles-là) */
+export const chargerOffresStage = async () => (await planner('/offres-stage'))?.data ?? [];
+
+/** Une offre : { titre, entreprise, ville, description, filiere, niveau, debut, fin, gratification, devise, lien_candidature, contact_email } */
+export const chargerOffreStage = (id) => planner(`/offres-stage/${encodeURIComponent(id)}`);
+
+// ── Documents de cours (StudyLib ; BIB-10 les fera passer à Planner) ────
 
 /** { CODE: { module_id, documents, url } } pour les codes de modules demandés (50 au plus) */
 export const chargerSupports = async (codes) => {
@@ -70,6 +79,9 @@ export const chargerSupports = async (codes) => {
 export const chargerDocument = async (id) => (await biblio(`/documents/${encodeURIComponent(id)}`))?.data;
 
 export const chargerDocuments = async (moduleId) => (await biblio(`/documents?module_id=${encodeURIComponent(moduleId)}`)).data || [];
+
+/** Documents publiés dont le titre ou le module contient le texte (2 caractères au moins) */
+export const rechercherDocuments = async (q) => (await biblio(`/documents/search?q=${encodeURIComponent(q)}`))?.data ?? [];
 
 /** URL signée de 5 minutes, ouverte dans le navigateur du téléphone */
 export const lienTelechargement = async (idDocument) => (await biblio(`/documents/${encodeURIComponent(idDocument)}/download`, { method: 'POST' })).url;
@@ -91,31 +103,57 @@ export const chargerSondages = async (idCours, idGroupe) => planner(`/classes/${
 /** Réponse anonyme et définitive à un sondage */
 export const repondreSondage = (id, idChoix) => planner(`/sondages/${encodeURIComponent(id)}/reponse`, { method: 'POST', body: { id_choix: idChoix } });
 
-/** Derniers retours de stage publiés (liste légère : entreprise, poste, note, photo ou non) */
-export const chargerAvisStage = async () => (await biblio('/internship-reviews/recent'))?.data ?? [];
+// ── Avis de stage et idées de projet (STA-03, espace Carrière : Planner) ──
 
-/** Photo d'un retour de stage : servie par l'API, avec le jeton (jamais par un lien public) */
-export const sourcePhotoStage = (id) => ({ uri: `${API_BIBLIO}/internship-reviews/${encodeURIComponent(id)}/photo`, headers: entetesAuthentifies() });
+/** Derniers avis publiés par l'école (12 par page : entreprise, poste, note, photo ou non) */
+export const chargerAvisStage = async () => (await planner('/avis-stage'))?.data ?? [];
 
-/** Idées de projets (12 par page), avec recherche facultative : { idees, suite } */
-export const chargerIdeesProjet = async (q = '', page = 1) => {
-  const reponse = await biblio(`/project-ideas/mobile?q=${encodeURIComponent(q)}&page=${page}`);
-  return { idees: reponse?.data ?? [], suite: Boolean(reponse?.has_more) };
+/**
+ * Photo d'un avis de stage : le serveur signe un lien de 5 minutes, le fichier n'est jamais public.
+ * Rend la source du composant Image, ou null quand l'avis n'a pas de photo lisible.
+ */
+export const sourcePhotoStage = async (id) => {
+  const { url } = await planner(`/avis-stage/${encodeURIComponent(id)}/photo`);
+  return url ? { uri: url } : null;
 };
 
-/** Documents publiés dont le titre ou le module contient le texte (2 caractères au moins) */
-export const rechercherDocuments = async (q) => (await biblio(`/documents/search?q=${encodeURIComponent(q)}`))?.data ?? [];
+/** Idées de projet (12 par page), avec recherche facultative : { idees, suite } */
+export const chargerIdeesProjet = async (q = '', page = 1) => {
+  const reponse = await planner(`/idees-projet?q=${encodeURIComponent(q)}&page=${page}`);
+  return { idees: reponse?.data ?? [], suite: Boolean(reponse?.pagination?.hasNext) };
+};
 
-/** Publie un retour de stage ; avec une photo (déjà réduite), l'envoi passe en formulaire multipart */
-export const partagerStage = (avis, photo = null) => {
-  if (!photo) return biblio('/internship-reviews', { method: 'POST', body: avis });
-  const formulaire = new FormData();
-  Object.entries(avis).forEach(([cle, valeur]) => {
-    if (valeur === null || valeur === undefined || valeur === '') return;
-    formulaire.append(cle, typeof valeur === 'boolean' ? (valeur ? '1' : '0') : String(valeur));
-  });
-  formulaire.append('photo', { uri: photo.uri, name: 'stage.jpg', type: 'image/jpeg' });
-  return biblio('/internship-reviews', { method: 'POST', body: formulaire });
+/** Délai d'envoi d'une photo : une image réduite part en quelques secondes, un réseau faible prend plus */
+const DELAI_PHOTO_MS = 60_000;
+
+/**
+ * Photo d'un avis, envoyée à part du JSON et en corps brut (2 Mo au plus) : le serveur ne reçoit que
+ * l'image elle-même et vérifie que sa signature correspond au type annoncé. Le client partagé
+ * n'envoie que du JSON ou un formulaire ; cet envoi-ci passe donc par fetch, mêmes en-têtes de session.
+ */
+const envoyerPhotoStage = async (id, { uri }) => {
+  // Le téléphone réduit toujours la photo en JPEG avant l'envoi (stage/photo.js)
+  const contenu = await (await fetch(uri)).blob();
+  const controleur = new AbortController();
+  const minuterie = setTimeout(() => controleur.abort(), DELAI_PHOTO_MS);
+  try {
+    const reponse = await fetch(`${apiPlanner()}/avis-stage/${encodeURIComponent(id)}/photo?nom=stage.jpg`, {
+      method: 'PUT',
+      headers: { ...entetesAuthentifies(), 'Content-Type': 'image/jpeg' },
+      body: contenu,
+      signal: controleur.signal,
+    });
+    if (!reponse.ok) throw new ErreurApi(reponse.status, 'Photo refusée');
+  } finally {
+    clearTimeout(minuterie);
+  }
+};
+
+/** Publie un avis de stage ; un second dépôt corrige le premier. La photo facultative le suit. */
+export const partagerStage = async (avis, photo = null) => {
+  const { avis: depose } = await planner('/avis-stage', { method: 'POST', body: avis });
+  if (photo) await envoyerPhotoStage(depose.id, photo);
+  return depose;
 };
 
 /** Parties ClassQuiz en cours dans les séances de l'étudiant (lien de jeu https uniquement) */
@@ -200,7 +238,7 @@ export const repondreDirect = (id, index, reponse) => planner(`/quiz-direct/${en
 
 /** Image d'une question du direct : source du composant Image, avec le jeton (l'adresse est protégée) */
 export const sourceMediaDirect = (id, idMedia) => ({
-  uri: `${API_PLANNER}/quiz-direct/${encodeURIComponent(id)}/medias/${encodeURIComponent(idMedia)}`,
+  uri: `${apiPlanner()}/quiz-direct/${encodeURIComponent(id)}/medias/${encodeURIComponent(idMedia)}`,
   headers: entetesAuthentifies(),
 });
 

@@ -29,8 +29,10 @@ const Users = sequelize.define(
             unique: true,
             allowNull: true,
         },
+        // Valeur de compatibilité (ADM-01, V2) : les droits viennent de RolesComptes ; « personnel »
+        // (un rôle du personnel sans administrateur système ni enseignant) n'ouvre rien dans l'ancien code
         role: {
-            type: DataTypes.ENUM("admin", "enseignant", "etudiant"),
+            type: DataTypes.ENUM("admin", "enseignant", "etudiant", "personnel"),
             defaultValue: "etudiant",
         },
         telephone: DataTypes.STRING,
