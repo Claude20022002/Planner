@@ -16,6 +16,8 @@ import { demarrerRappelsAppel } from "./services/presences/rappelAppel.js";
 import { passage } from "./services/taches/periodiques.js";
 import { passerDesactivations } from "./services/desactivation/programmation.js";
 import { resumerEnvois } from "./services/envois/resumeEnvois.js";
+// En production, sans clé de sceau dédiée, aucun diplôme ne se signe : le serveur refuse de démarrer
+import { verifierCleSceau } from "./services/documents/empreinte.js";
 import { accorder } from "../shared/accords.js";
 
 dotenv.config();
@@ -44,6 +46,7 @@ const seedIfRequested = async () => {
 
 (async () => {
     try {
+        verifierCleSceau();
         const connected = await testConnection();
         if (!connected) {
             throw new Error("Connexion à la base de données impossible");
