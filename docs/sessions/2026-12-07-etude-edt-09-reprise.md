@@ -57,3 +57,4 @@ Questions 1 à 17 de la vision, plus 18 à 24 du plan (§ 3). Bloquantes : 1 et 
 Tu reprends la mission de RLufwa. Lis AGENTS.md, docs/plan/missions/rlufwa.md, la vision
 docs/conception/emploi-du-temps/studio-planification.md et le plan edt-09-studio-planification.md,
 puis les réponses du chef. Écris C (MOT-13c) puis D (IAG-02), commits en local, pas de push, pas de suivi.md.
+```
