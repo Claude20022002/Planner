@@ -493,7 +493,7 @@ Le **moteur** (MOT-14) : le contrat attendu est décrit au plan d'EDT-09 (B) ; l
 |---|---|---|---|
 | **EDT-09** (B, repris) | le studio : grille, verdict, lot, annuler, À placer, verrou, réarrangement | E1 mesure et contrat des données ; E2 verdict à trois états et raisons ; E3 glisser, lot, « Appliquer » sans publication ; E4 clavier, « Déplacer vers… », toucher ; E5 « À placer » et verrou ; E6 historique, annulation d'un lot ; E7 réarrangement local sans solveur ; E8 noyau (MOT-14 E4) | ADM-01 c2, EDT-03, #391 |
 | **MOT-13c** (C) | modifier, voir les futures, voir les effets, nouveaux modèles | c1 modifier et « À venir » (écran, une lecture serveur) ; c2 effets chiffrés ; c3 nouveaux modèles (après la question 12) | aucune route nouvelle pour c1 [H] |
-| **Génération vue de l'utilisateur** (nouveau, numéro à donner) | contrôle « Prêt à générer ? », résultat en lot, écart au publié, ouverture dans le studio | G1 contrôle avant calcul ; G2 résultat avec raisons et écart au meilleur possible ; G3 résultat en lot et écart au publié | EDT-03 ; EDT-09 E3 pour G3. **Plan non écrit : il attend le visa de cette vision** (voir plus bas) |
+| **Génération vue de l'utilisateur** (nouveau, numéro à donner) | contrôle « Prêt à générer ? », résultat en lot, écart au publié, ouverture dans le studio | G1 contrôle avant calcul ; G2 résultat avec raisons et écart au meilleur possible ; G3 résultat en lot et écart au publié | EDT-03 ; EDT-09 E3 pour G3. **Plan écrit après le visa : [generation-vue-utilisateur.md](generation-vue-utilisateur.md)**, à valider par le chef |
 | **EDT-10** (existant) | demande, validation, renvoi, publication, journal | inchangé ; le studio appelle son point « publier » | ADM-01 c2 |
 | **IAG-02** (D, complété) | panneau d'assistant ; cartes du même format | selon son plan | EDT-09 E3 ; QJE-07 et QJE-16 pour l'activation |
 
@@ -506,9 +506,9 @@ Le **moteur** (MOT-14) : le contrat attendu est décrit au plan d'EDT-09 (B) ; l
 5. **E5 et E6**, **G3**, **EDT-10**.
 6. **IAG-02** une fois E3 faite ; **E7** ensuite ; **E8** quand MOT-14 E4 est fusionné.
 
-### Pourquoi le plan de la génération attend le visa
+### Le plan de la génération
 
-La génération vue de l'utilisateur fait partie de la mission, et sa conception tient au § 3.10 de cette vision. **Je ne l'écris pas en plan avant le visa**, pour trois raisons : (1) elle dépend de réponses du chef qui n'existent pas encore : la **question 3** (le résultat d'une génération sur un emploi du temps publié arrive-t-il en lot ?), les **questions 1, 18 et 21** (ce qu'enseignants et étudiants voient, et comment on publie) et la **question 20** (les séances non placées sont-elles enregistrées ?) ; (2) son code d'écran de résultat s'appuie sur EDT-03, **qui n'est pas sur `main`** ; (3) un plan écrit avant ces réponses serait à refaire, et le chef a demandé de corriger la vision d'abord. Il s'écrit **juste après le visa**, avec ses étapes G1 à G3, au modèle `conception.md`.
+Écrit le 7 déc., après le visa : [generation-vue-utilisateur.md](generation-vue-utilisateur.md) (trois étapes G1 à G3). Il dépend d'EDT-03, **qui n'est pas sur `main`**, et d'EDT-09 E3 et E5.
 
 ### Prochaine étape
 
