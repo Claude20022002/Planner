@@ -13,7 +13,7 @@ const PROMESSES = { fr: 'Votre semestre, calculé.', en: 'Your semester, worked 
 const sections = (html) => [...html.matchAll(/<section[^>]*\sid="([^"]+)"/g)].map((m) => m[1]);
 const section = (html, id) => html.match(new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?</section>`))[0];
 // L'ordre du § 4.1 ; « report » attend la réponse du coordinateur (#396)
-const ORDRE = ['probleme', 'demonstration-module', 'actions-emploi', 'cas', 'calcul', 'refus', 'suite', 'report', 'fonctionnement', 'faq',
+const ORDRE = ['probleme', 'demonstration-module', 'actions-emploi', 'cas', 'calcul', 'refus', 'suite', 'fonctionnement', 'faq',
   'fonctionnalites', 'equipement', 'pour-qui', 'autres-applications'];
 
 test('le site est construit', () => assert.ok(existsSync(DIST), 'lancer npm run build'));

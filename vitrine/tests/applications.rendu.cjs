@@ -181,8 +181,9 @@ for (const langue of ['fr', 'en']) {
   test(`${langue} · Planification ne charge qu'une capture de 1 440 px`, () => {
     const html = page(`/${langue}/applications/planification/`);
     assert.ok(html.includes(`/captures/semaine-groupe/${langue}-1440.webp`));
-    assert.equal(html.includes(`/captures/report-valide/${langue}-1440.webp`), false);
-    assert.ok(html.includes(`/captures/report-valide/${langue}-720.webp`));
+    // « Report » est retiré de la page (VIT-30) : la boucle « report » montre le même geste
+    assert.equal(html.includes('/captures/report-valide/'), false);
+    assert.equal(html.includes('id="report"'), false);
   });
 }
 

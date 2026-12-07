@@ -38,9 +38,10 @@ test('l\'accueil assemble les sept sections dans l\'ordre du plan (§ 4.3)', () 
   for (const retiree of ['QuizJeux', 'Report', 'Bientot']) assert.equal(page.includes(`<${retiree}`), false, retiree);
 });
 
-test('les sections retirées de l\'accueil ne servent plus : leurs fichiers sont supprimés, sauf Report (page Emploi du temps)', () => {
-  for (const fichier of ['QuizJeux', 'Bientot']) assert.equal(fs.existsSync(path.join(VITRINE, `src/components/accueil/${fichier}.astro`)), false, fichier);
-  assert.match(lire('src/pages/[lang]/applications/planification.astro'), /<Report /);
+test('les sections retirées de l\'accueil ne servent plus : leurs fichiers sont supprimés, Report compris (VIT-30)', () => {
+  for (const fichier of ['QuizJeux', 'Bientot', 'Report']) assert.equal(fs.existsSync(path.join(VITRINE, `src/components/accueil/${fichier}.astro`)), false, fichier);
+  // Les étapes du report restent dans accueil.json : la vidéo de l'accueil les affiche (CLES_VIDEO)
+  assert.equal(/<Report /.test(lire('src/pages/[lang]/applications/planification.astro')), false);
 });
 
 test('le comparatif est un composant Astro avec un script du navigateur : ni React, ni client:visible, le repli est dans la page', () => {

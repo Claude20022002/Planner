@@ -13,7 +13,6 @@ import CarteAvis from '../../../components/fonctions/CarteAvis.astro';
 import GrilleCartes from '../../../components/fonctions/GrilleCartes.astro';
 import CaptureEcran from '../../../components/accueil/CaptureEcran.astro';
 import OngletsCas from '../../../components/presentation/OngletsCas.astro';
-import Report from '../../../components/accueil/Report.astro';
 import { traductions } from '../../../i18n/index.js';
 import { cheminsLangues, chemin } from '../../../i18n/langues.js';
 
@@ -54,7 +53,6 @@ const questions = faq.questions.map(({ lien, ...entree }) => (lien ? { ...entree
     </Presentation>
     <GrilleCartes id="suite" surtitre={t('suite.surtitre')} titre={t('suite.titre')} cartes={t('suite.cartes')}
       icones={[History, Send, CalendarClock, FileDown, CalendarSync, Mail]} />
-    <Report t={tAccueil} langue={lang} />
     <GrilleCartes id="fonctionnement" ton="gris" surtitre={t('fonctionnement.surtitre')} titre={t('fonctionnement.titre')}
       cartes={t('fonctionnement.cartes')} icones={[ListChecks, Scale, Route, MessageSquareText]} />
   </Fragment>
