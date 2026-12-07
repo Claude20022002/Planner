@@ -50,6 +50,17 @@ Relecture seule des références de code. **Non fait** : rien n'a été exécut�
 1. Visa du chef ; réponse à la question 5 pour c3.
 2. D : IAG-02 complété sur `etude/iag-02-assistant-planification`.
 
+## Commandes pour le chef de projet
+
+```bash
+git fetch origin
+git switch etude/mot-13c-contraintes
+git log --oneline -3
+git push origin etude/mot-13c-contraintes   # met à jour la PR #436 (brouillon)
+```
+
+`gh pr ready 436` quand le chef veut la sortir du brouillon. La question 12 de la vision (modèles de contraintes) reste ouverte : c3 attend sa réponse.
+
 ## Prompt de reprise
 
 ```text

@@ -6,7 +6,7 @@
 | Branche | `etude/mot-13c-contraintes` |
 | Rédigé par | la session Claude Code de RLufwa, le 2026-12-07 |
 | Taille | M + M + L (trois étapes : c1 M, c2 M, c3 par modèle) |
-| **Validé** | en attente. Écrit avant le visa du chef sur la [vision du studio](../emploi-du-temps/studio-planification.md) ; il s'appuie sur ses § 3.11 et 6.3 |
+| **Validé** | en attente, **à valider par le chef**. La [vision du studio](../emploi-du-temps/studio-planification.md) est **visée sous réserve (7 déc.)** ; ce plan en reprend les § 3.11 et 6.3. **Question 12 (modèles de contraintes) : restée ouverte par le chef** ; la question 13 (modifier une contrainte à venir) est acceptée |
 
 ## 1. Objet et critère de « terminé »
 
@@ -57,10 +57,10 @@ Aucun chiffre ni aucun modèle n'est supposé.
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
 | 1 | **Modifier = retirer + ajouter, montré comme un seul changement.** L'historique d'une version affichera « 1 retrait · 1 contrainte ajoutée » (`compteDe`), pas « 1 modification ». Est-ce acceptable ? | **oui** : pas de migration ; le lien entre les deux lignes n'existe qu'à l'écran (clé locale `remplace`, jamais envoyée). Une colonne `remplace_id` sur `ContrainteDeclaree` donnerait « modifiée » à l'historique, au prix d'une migration | | c1 |
-| 2 | **Modifier une contrainte à venir** (vision, question 13) | **oui** : on la retire et on en ajoute une autre dans une version dont la date d'effet est **au moins sa date de début** (le serveur n'accepte un retrait que d'une contrainte en vigueur à cette date, `versionsContraintes.js:37-41`). La date d'effet proposée est celle de début de la contrainte | | c1 |
+| 2 | **Modifier une contrainte à venir** (vision, question 13, **acceptée le 7 déc.**) | **oui** : on la retire et on en ajoute une autre dans une version dont la date d'effet est **au moins sa date de début** (le serveur n'accepte un retrait que d'une contrainte en vigueur à cette date, `versionsContraintes.js:37-41`). La date d'effet proposée est celle de début de la contrainte | | c1 |
 | 3 | **Date de fin.** Une contrainte n'en a pas. Le chef demande « celles qui commencent plus tard », pas celles qui finissent | **ne pas créer de date de fin** ; montrer « Retirée à partir du… » quand une version future retire une contrainte (le retrait est déjà daté) | | c1 |
 | 4 | **Où chercher les contraintes à venir** | une **lecture serveur** : `GET /api/moteur/contraintes/a-venir`, qui rend les contraintes appliquées dont la date d'effet dépasse celle du jour, avec leur date de début et, si une version future les retire, leur date de fin. Un seul appel, sans migration | | c1 |
-| 5 | **« D'autres modèles » : lesquels ?** (vision, question 12) | **trois au plus** pour la première série. Voir le tableau du § 4.4 : pour chaque candidat, ce que le catalogue en dit. Le chef choisit et ajoute les siens | | c3 |
+| 5 | **« D'autres modèles » : lesquels ?** (vision, question 12, **restée ouverte par le chef le 7 déc.** : la proposition ci-dessous n'est pas arrêtée ; c3 ne commence pas avant sa réponse) | **trois au plus** pour la première série. Voir le tableau du § 4.4 : pour chaque candidat, ce que le catalogue en dit. Le chef choisit et ajoute les siens | | c3 |
 | 6 | **Effet sur le planning actuel : quel périmètre ?** | les séances **non annulées de la période choisie** (celle du contrôle de place) ; le nombre et cinq exemples ; calculé **à la demande** (bouton « Voir l'effet »), pas à chaque affichage | | c2 |
 | 7 | **Le bilan après génération s'affiche-t-il dans le rapport ?** | **oui, seulement les contraintes de l'école** (pas les règles du solveur) : une section repliée « Vos contraintes » avec l'état et les exemples ; le choix actuel de cacher le score interne reste | | c2 |
 | 8 | **Arabe** : les textes de `configuration.*` n'ont pas d'arabe, RI-28 (bloquante) le demande pour tout texte ajouté | **écrire les textes ajoutés par ce plan en français, anglais et arabe** ; l'arabe est branché avec UIX-04. Les textes existants restent fr et en (reprise : UIX-04) | | c1 |
@@ -155,7 +155,7 @@ Pour la première série, **à confirmer par le chef** : choisir au plus trois d
 
 ## 7. Sécurité, isolation et exigences produit
 
-- **Droits** : les nouvelles routes sont des **lectures** et un calcul à blanc ; elles suivent les droits de l'onglet. Aujourd'hui `requireAdmin` ; avec ADM-01 : lecture pour le rôle 9, la direction et l'observateur, application pour la direction (ADM-01, réponse 6c, V12). 404 hors portée.
+- **Droits** : les nouvelles routes sont des **lectures** et un calcul à blanc ; elles suivent les droits de l'onglet. Aujourd'hui `requireAdmin` ; avec ADM-01 : lecture pour le rôle 9, la direction et l'observateur, application pour la direction (ADM-01, réponse 6c, V12). 404 hors portée. **Ces droits ne se confondent pas** avec ceux du studio : modifier une contrainte n'est ni `planning.ecrire` (réarranger) ni `planning.generer` (lancer une génération) ; elle ne touche **aucune séance**, donc **rien n'est vu ni notifié** aux enseignants et aux étudiants. Ses effets arrivent à la **prochaine génération**, qui rend un lot sur un mois publié (plan de la génération, `generation-vue-utilisateur.md`).
 - **Pas de contournement** : « Modifier » ne contourne ni la vérification, ni l'aperçu, ni le contrôle de place ; le serveur refait tous les contrôles à l'application (`preparerContraintes`).
 - **Isolation (EP-12)** : base par école ; `effetSurLePlanning` ne lit que les séances de l'école de la requête.
 - **Charge** : « Voir l'effet » est un calcul à la demande ; borné à la période choisie ; mesuré en c2 sur les deux campus de `mesures.md` ; limiteur de débit comme les autres routes du moteur.
