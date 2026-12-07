@@ -44,6 +44,23 @@ const poserContrainte = (sequelize) =>
         `ALTER TABLE PorteesRoles ADD CONSTRAINT ${CONTRAINTE} FOREIGN KEY (id_user, role) REFERENCES RolesComptes (id_user, role) ON DELETE CASCADE ON UPDATE CASCADE`
     );
 
+/** MySQL valide chaque ordre de structure : le `up` doit pouvoir se rejouer après une coupure. */
+const existeColonne = async (sequelize, table, colonne) => {
+    const [lignes] = await sequelize.query(
+        "SELECT COUNT(*) AS total FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table AND COLUMN_NAME = :colonne",
+        { replacements: { table, colonne } }
+    );
+    return Number(lignes[0].total) > 0;
+};
+
+const existeIndex = async (sequelize, table, nom) => {
+    const [lignes] = await sequelize.query(
+        "SELECT COUNT(*) AS total FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table AND INDEX_NAME = :nom",
+        { replacements: { table, nom } }
+    );
+    return Number(lignes[0].total) > 0;
+};
+
 /** Comptes que la reprise peut toucher : ceux dont aucun rôle n'a été attribué par un administrateur. */
 const SANS_ATTRIBUTION = "AND NOT EXISTS (SELECT 1 FROM RolesComptes x WHERE x.id_user = u.id_user AND x.attribue_par IS NOT NULL)";
 const COMPTES_ADMIN_REPRIS = `FROM Users u WHERE u.role = 'admin' ${SANS_ATTRIBUTION}`;
@@ -84,15 +101,23 @@ export const up = async ({ queryInterface, sequelize }) => {
     await sequelize.query(modifierRole("RolesComptes", CODES_NOUVEAUX));
     await sequelize.query(modifierRole("PorteesRoles", CODES_NOUVEAUX));
     if (contrainte) await poserContrainte(sequelize);
-    await queryInterface.addColumn("RolesComptes", "fin_le", { type: DataTypes.DATE, allowNull: true });
-    await queryInterface.addIndex("RolesComptes", ["fin_le"], { name: "roles_comptes_fin_le" });
+    if (!(await existeColonne(sequelize, "RolesComptes", "fin_le"))) {
+        await queryInterface.addColumn("RolesComptes", "fin_le", { type: DataTypes.DATE, allowNull: true });
+    }
+    if (!(await existeIndex(sequelize, "RolesComptes", "roles_comptes_fin_le"))) {
+        await queryInterface.addIndex("RolesComptes", ["fin_le"], { name: "roles_comptes_fin_le" });
+    }
 
     try {
         await sequelize.transaction((transaction) => reprendre(sequelize, transaction));
     } catch (erreur) {
         // Le schéma ne se défait pas avec la transaction (MySQL valide chaque ordre de structure)
-        await queryInterface.removeIndex("RolesComptes", "roles_comptes_fin_le");
-        await queryInterface.removeColumn("RolesComptes", "fin_le");
+        if (await existeIndex(sequelize, "RolesComptes", "roles_comptes_fin_le")) {
+            await queryInterface.removeIndex("RolesComptes", "roles_comptes_fin_le");
+        }
+        if (await existeColonne(sequelize, "RolesComptes", "fin_le")) {
+            await queryInterface.removeColumn("RolesComptes", "fin_le");
+        }
         if (contrainte) await retirerContrainte(sequelize);
         await sequelize.query(modifierRole("PorteesRoles", CODES_ANCIENS));
         await sequelize.query(modifierRole("RolesComptes", CODES_ANCIENS));
@@ -105,7 +130,9 @@ export const down = async ({ queryInterface, sequelize }) => {
     const compter = async (sql) => Number((await sequelize.query(sql))[0][0].total);
     const liste = CODES_AVENANT.map((c) => `'${c}'`).join(",");
     const attribues = await compter(`SELECT COUNT(*) AS total FROM RolesComptes WHERE attribue_par IS NOT NULL AND role IN (${liste})`);
-    const dates = await compter("SELECT COUNT(*) AS total FROM RolesComptes WHERE fin_le IS NOT NULL");
+    const dates = (await existeColonne(sequelize, "RolesComptes", "fin_le"))
+        ? await compter("SELECT COUNT(*) AS total FROM RolesComptes WHERE fin_le IS NOT NULL")
+        : 0;
     if (attribues > 0 || dates > 0) {
         throw new Error(
             `0112 (descente) : ${accorder(attribues, "rôle d'avenant attribué", "rôles d'avenant attribués")} hors de la migration, ` +
@@ -115,8 +142,12 @@ export const down = async ({ queryInterface, sequelize }) => {
     }
     // Les portées des lignes retirées partent avec elles (clé étrangère en cascade)
     await sequelize.query(`DELETE FROM RolesComptes WHERE role IN (${liste})`);
-    await queryInterface.removeIndex("RolesComptes", "roles_comptes_fin_le");
-    await queryInterface.removeColumn("RolesComptes", "fin_le");
+    if (await existeIndex(sequelize, "RolesComptes", "roles_comptes_fin_le")) {
+        await queryInterface.removeIndex("RolesComptes", "roles_comptes_fin_le");
+    }
+    if (await existeColonne(sequelize, "RolesComptes", "fin_le")) {
+        await queryInterface.removeColumn("RolesComptes", "fin_le");
+    }
 
     const contrainte = await retirerContrainte(sequelize);
     await sequelize.query(modifierRole("PorteesRoles", CODES_ANCIENS));
