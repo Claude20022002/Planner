@@ -24,7 +24,7 @@
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
 |---|---|---|---|---|---|---|
 | MOB-01 | Essai sur un vrai téléphone (Android d'entrée de gamme), noté dans la recette | ME-11 | 3 | S | — | à faire |
-| MOB-02 | Rôle enseignant : emploi du temps, appel, classes ; reprendre ou fermer `b/v4-application` | M-1 à M-3 | 3 | L | — | à faire |
+| MOB-02 | Rôle enseignant : emploi du temps, appel, classes ; `b/v4-application` abandonnée le 7 déc. (ses commits sont V-1 à V-4, rien du rôle enseignant) : MOB-02 part de `main` | M-1 à M-3 | 3 | L | — | à faire |
 | MOB-03 | Thème neutre et thème de l'école ; **choisir le téléphone de référence** et mesurer l'ouverture (moins de 2 s, EP-3) | SN-1 (application) | 2 | M | UIX-01 | à faire |
 | MOB-04 | Trouver son école : par adresse ou par code | ME-8 réduit | 5 | M | PLA-10, MOB-07 | reporté |
 | MOB-05 | Espace parents : enfants, emploi du temps, absences, notes, frais ; notifications par plages et résumés, envoyées par COM (EP-7) | F-15 | 6 | L | ADM-05, VSC-03, VSC-04, FIN-01, COM-01 | à faire |

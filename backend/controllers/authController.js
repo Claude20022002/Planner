@@ -10,6 +10,8 @@ import { creerDefi, mfaAConfigurer, resoudreDefi } from "../services/mfa.js";
 import { contexteDe, journaliser } from "../services/journalSecurite.js";
 import { ErreurMetier } from "../services/planning/enseignements.js";
 import { filtrerParAnnee } from "../services/annees/annees.js";
+import { avecRoles, codesRoles, inclureHabilitations, porteesDe } from "../services/habilitations/roles.js";
+import { droitsDe } from "../services/habilitations/matrice.js";
 import {
     ACCESS_TOKEN_TTL_SECONDS,
     clearAuthCookies,
@@ -82,6 +84,10 @@ const escapeHtml = (value = "") =>
 const sanitizeUser = (user, additionalInfo = {}) => {
     const userResponse = user.toJSON();
     delete userResponse.password_hash;
+    // Rôles et portées chargés pour décider des droits (include ou avecRoles) : la réponse n'en
+    // donne que la forme publique (roles, portees, droits), jamais les lignes brutes
+    delete userResponse.rolesComptes;
+    delete userResponse.porteesRoles;
     return {
         ...userResponse,
         ...additionalInfo,
@@ -90,7 +96,16 @@ const sanitizeUser = (user, additionalInfo = {}) => {
     };
 };
 
+/**
+ * Rôles, portées et droits du compte (ADM-01), relus en base : pour l'affichage du site seulement,
+ * le serveur revérifie à chaque requête. « role » et « responsabilites » restent jusqu'au lot f.
+ */
 const getAdditionalInfo = async (user) => {
+    await avecRoles(user);
+    return { roles: codesRoles(user), portees: porteesDe(user), droits: droitsDe(user), ...(await infosDuProfil(user)) };
+};
+
+const infosDuProfil = async (user) => {
     if (user.role === "enseignant") {
         const enseignant = await Enseignant.findByPk(user.id_user);
         if (enseignant) {
@@ -350,9 +365,11 @@ export const changePassword = asyncHandler(async (req, res) => {
  * Récupérer le profil de l'utilisateur connecté
  */
 export const getMe = asyncHandler(async (req, res) => {
-    // Recharger l'utilisateur depuis la base de données pour avoir les données à jour
+    // Recharger l'utilisateur depuis la base de données pour avoir les données à jour,
+    // rôles et portées compris (sinon getAdditionalInfo les relit : deux requêtes de plus)
     const user = await Users.findByPk(req.user.id_user, {
         attributes: { exclude: ["password_hash"] },
+        include: inclureHabilitations(),
     });
 
     if (!user) {

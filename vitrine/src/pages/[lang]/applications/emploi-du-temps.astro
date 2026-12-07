@@ -5,14 +5,12 @@ import { History, Send, CalendarClock, FileDown, CalendarSync, Mail } from 'luci
 import PageModule from '../../../components/applications/PageModule.astro';
 import SectionActions from '../../../components/presentation/SectionActions.astro';
 import GuideEtapes from '../../../components/presentation/GuideEtapes.astro';
-import FaqRole from '../../../components/fonctions/FaqRole.astro';
+import Faq from '../../../components/socle/Faq.astro';
 import DemonstrationModule from '../../../components/presentation/DemonstrationModule.astro';
-import CadreAppareil from '../../../components/socle/CadreAppareil.astro';
 import Presentation from '../../../components/fonctions/Presentation.astro';
 import CarteAvis from '../../../components/fonctions/CarteAvis.astro';
 import GrilleCartes from '../../../components/fonctions/GrilleCartes.astro';
-import IllustrationSemaine from '../../../components/accueil/IllustrationSemaine.astro';
-import Personnage from '../../../components/personnages/Personnage.astro';
+import CaptureEcran from '../../../components/accueil/CaptureEcran.astro';
 import Report from '../../../components/accueil/Report.astro';
 import { traductions } from '../../../i18n/index.js';
 import { cheminsLangues } from '../../../i18n/langues.js';
@@ -47,35 +45,15 @@ const faq = presentation('faq');
     <DemonstrationModule cle="emploiDuTemps" langue={lang} />
     <SectionActions titre={presentation('titre')} actions={actions} lire={commandes('lire')} pause={commandes('pause')} />
     <Presentation id="calcul" ton="gris" surtitre={t('calcul.surtitre')} titre={t('calcul.titre')} texte={t('calcul.texte')} points={t('calcul.points')}>
-      <div class="planning">
-        <CadreAppareil type="ordinateur" label={t('illustration.label')}>
-          <IllustrationSemaine t={tAccueil} />
-        </CadreAppareil>
-        <Personnage pose="enseignant-montrer" />
-      </div>
+      <CaptureEcran ecran="semaine-groupe" langue={lang} alt={tAccueil('ouverture.capture')} />
     </Presentation>
     <Presentation id="refus" ton="sombre" inverse surtitre={t('refus.surtitre')} titre={t('refus.titre')} texte={t('refus.texte')}>
       <CarteAvis label={t('refus.avis.label')} titre={t('refus.avis.titre')} texte={t('refus.avis.texte')} />
     </Presentation>
     <GrilleCartes id="suite" surtitre={t('suite.surtitre')} titre={t('suite.titre')} cartes={t('suite.cartes')}
       icones={[History, Send, CalendarClock, FileDown, CalendarSync, Mail]} />
-    <Report t={tAccueil} />
+    <Report t={tAccueil} langue={lang} />
   </Fragment>
   <GuideEtapes slot="guide" titre={presentation('guide.titre')} etapes={etapes} />
-  <FaqRole slot="faq" titre={faq.titre} questions={faq.questions} />
+  <Faq slot="faq" titre={faq.titre} questions={faq.questions} />
 </PageModule>
-
-<style>
-  .planning {
-    --hauteur-personnage: 9.2rem;
-    position: relative;
-    inline-size: 100%;
-    padding-block-end: 1.75rem;
-  }
-  .planning :global(.personnage) { inset-block-end: 0; inset-inline-end: -1.4rem; }
-
-  @media (max-width: 47.99rem) {
-    .planning { --hauteur-personnage: 6.35rem; }
-    .planning :global(.personnage) { inset-inline-end: -0.35rem; }
-  }
-</style>

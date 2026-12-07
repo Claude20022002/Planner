@@ -37,6 +37,7 @@ Calendrier de l'année : `Evenement` (fériés, vacances, événements qui bloqu
 - **Site** : `pages/gestion/*`, `pages/emploi-du-temps/*`, `EdtMensuel`, `MesAffectations`, `DemandesReport`, `Disponibilites`, `MesExamens`.
 - **PDF** : produit dans le navigateur (`utils/exportEmploiDuTemps.js`). La grille suit les créneaux de l'école (ME-1, #149).
 - **Appel, liste d'appel imprimable, appel après coup, visa de MOB-08** : décrits dans [SUI](SUI-suivi.md) depuis le 4 déc.
+- **Structure figée après génération** (EDT-01, `services/planning/structurePlanifiee.js`) : dès qu'une séance générée touche un groupe, un enseignement ou une composante, leurs champs de structure (effectif, type, parent, volume, période, groupes, paramètres de planification), leur suppression, une fusion ou un découpage sont refusés en 409 `STRUCTURE_DEJA_PLANIFIEE`, avec la règle et quoi faire. Le nom d'un groupe, le libellé d'un enseignement et la mention d'une composante restent libres. Ces écritures et la génération prennent un verrou MySQL nommé par école : pendant un calcul, l'écriture reçoit 409 `PLANNING_EN_COURS` après 5 s d'attente.
 - **Décisions en vigueur** :
   - publication par l'administration ;
   - report proposé par le système puis validé (21 octobre) ;
@@ -56,13 +57,14 @@ Recopié du [parcours et applications](../parcours-et-applications.md), § 5, va
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
 |---|---|---|---|---|---|---|
-| EDT-01 | Changement structurel refusé une fois les séances générées (groupes, volumes), avec un message qui dit quoi faire | ME-2b réduit | 3 | S | MOT-01 | à faire |
+| EDT-01 | Changement structurel refusé une fois les séances générées (groupes, volumes), avec un message qui dit quoi faire | ME-2b réduit | 3 | S | MOT-01 | codée, PR à relire (`feat/edt-01-changement-structurel`) |
 | EDT-02 | Horaires saisonniers (ramadan, hiver, été) appliqués sans tout regénérer | F-11 | 3 | M | MOT-01 | à faire |
 | EDT-03 | Écran d'explication des conflits et des refus : la règle, le groupe, la solution proposée (EP-4) | — | 3 | M | MOT-03 | à faire |
 | EDT-04 | Publication, PDF et courriels selon l'école : marque, langue, vocabulaire du profil, sans mot propre au supérieur pour une école scolaire | — | 3 | M | UIX-02 | à faire |
 | EDT-05 | Paramètres datés complets : un réglage change à une date, sans toucher le passé | ME-2b complet | 7 | L | MOT-01 | reporté |
 | EDT-06 | Convocations aux examens : salle, place et heure par élève, liste d'émargement, PDF en français, anglais et arabe | — | 3 | S | les étudiants du modèle actuel (VSC-02 retirée le 26 nov., décision du chef) | à faire |
 | EDT-08 | Modèles d'emploi du temps proposés aux établissements : chaque école choisit son rythme (au mois, au semestre, à l'année) ; préparation, publication, vue, PDF et envoi suivent ce rythme. Le modèle au mois d'aujourd'hui reste celui par défaut (demande du chef du 29 nov.) | — | libre | L | EDT-04 ; le réglage de l'école dans ADM ; les périodes du moteur (MOT) | à faire : plan au chef (choix de produit) ; ensuite, le site (VIT-25) cesse de ne montrer que le mois |
+| EDT-10 | Validation de l'emploi du temps par la direction avant publication : le responsable pédagogique demande la validation, la direction valide ou renvoie avec un motif, le responsable publie ensuite, jamais avant ; journal de qui demande, valide et publie (ADM-01, réponse 6b ; chef, 6 déc. ; numéro par le coordinateur) | — | libre | M | ADM-01, lot c2 (droit « valider ») ; EDT-04 (publication) | à faire, après le lot c2 d'ADM-01 |
 
 EDT-07 (équipements et matériel) est passée dans [RES](RES-ressources.md) le 4 déc., avec son numéro.
 

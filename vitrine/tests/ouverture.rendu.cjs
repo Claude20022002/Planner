@@ -39,12 +39,23 @@ test('le site est construit', () => assert.ok(existsSync(DIST), 'lancer npm run 
 
 for (const langue of ['fr', 'en']) {
   for (const [adresse, image] of Object.entries(ATTENDU)) {
-    test(`${langue} · /${adresse} : un h1 dans l'ouverture, ${image ? `l'image ${image}` : 'sans image'}`, () => {
+    const libelle = adresse === '' ? 'la capture de la semaine' : image ? `l'image ${image}` : 'sans image';
+    test(`${langue} · /${adresse} : un h1 dans l'ouverture, ${libelle}`, () => {
       const html = page(`/${langue}/${adresse}`);
       assert.equal((html.match(/<h1[\s>]/g) || []).length, 1);
       const section = ouverture(html);
       assert.match(section, /<h1[\s>]/);
       const imgs = section.match(/<img\b[^>]*>/g) || [];
+      if (adresse === '') {
+        assert.equal(imgs.length, 1);
+        const capture = imgs[0];
+        assert.match(capture, new RegExp(`src="/captures/semaine-groupe/${langue}-720\\.webp"`));
+        assert.match(capture, /width="1440"/);
+        assert.match(capture, /height="900"/);
+        assert.match(capture, /loading="eager"/);
+        assert.equal(capture.includes('alt=""'), false);
+        return;
+      }
       if (!image) return assert.equal(imgs.length, 0);
       assert.equal(imgs.length, 1);
       const img = imgs[0];
