@@ -50,7 +50,7 @@ L'écran existe : règles du profil, six modèles, ajout et retrait, vérificati
 |---|---|---|---|
 | Modifier une contrainte | on l'ajoute ou on la retire | un bouton « Modifier » qui rouvre l'assistant | le brouillon permet déjà retrait et ajout dans une même version |
 | Voir les futures | une contrainte datée du futur n'est que dans l'historique | les lister, avec leur date de début | limite connue, notée au module ADM |
-| Voir les effets | contrôle de place avant le calcul ; le serveur rend après le calcul un bilan par contrainte | montrer ce bilan à l'écran, et les contraintes qui bloquent | je n'ai trouvé aucun écran de génération qui affiche ce bilan (recherche dans le code, à confirmer à l'écran) |
+| Voir les effets | contrôle de place avant le calcul ; le serveur rend après le calcul un bilan par contrainte | montrer ce bilan à l'écran, et les contraintes qui bloquent | le rapport à l'écran n'affiche plus les contraintes du solveur (choix noté en tête de `RapportGeneration.jsx`) ; remettre un bilan lisible est à décider |
 | Autres modèles | six modèles | à préciser : **quelles règles l'école ne peut-elle pas dire ?** | les examens dans le calcul et le matériel sont MOT-11, étape 7 |
 
 Les trois premiers touchent l'écran et un peu le serveur, sans migration prévisible ; à confirmer dans un plan. Le quatrième touche le moteur.
