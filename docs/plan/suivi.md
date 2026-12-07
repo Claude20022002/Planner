@@ -200,8 +200,8 @@ Depuis le 7 déc., un chantier est un **bloc du pilote** : court, fermé avant q
 | Bloc | Ouvert le | Fonctions, dans l'ordre | Reste | État |
 |---|---|---|---|---|
 | **A. Héberger une école seule** (reprend le chantier EXP) | 7 déc. 2026 | EXP-02, EXP-03, EXP-04, EXP-05, PLA-03, EXP-08 | 6 | EXP-02a fusionnée (#179), EXP-02b à faire ; EXP-03 et EXP-05 : code fait, mise en service à faire ; PLA-03a fusionnée (#173), PLA-03b plan à valider ; EXP-04 et EXP-08 à faire |
-| **B. L'école se configure seule** (reprend le chantier ADM) | 7 déc. 2026 | ADM-01, ADM-03, ADM-04 (modèle du supérieur) | 3 | ADM-02 faite (#281, #294, #303) ; ADM-01 : plan validé par le chef le 6 déc. ; lot a en PR (#395), migration renumérotée 0108 ; l'avenant des douze rôles attend le visa du chef ; ADM-03 attendait VSC-07 : sa dépendance est à revoir pour le supérieur |
-| **C. La planification et son studio** | 7 déc. 2026 | EDT-09, MOT-05, MOT-14, EDT-01, EDT-02, EDT-03, EDT-04, EDT-06 | 6 | EDT-09 : conception en brouillon (#381) ; MOT-05 conçue (#415) ; MOT-14 E3 à E5 fusionnées le 7 déc. (#367, #371, #375) ; EDT-04 fusionnée le 7 déc. (#265) ; EDT-01 fusionnée le 7 déc. (#425) ; EDT-06 : conception chez l'agent de Whissy ; EDT-02a en PR, CI rouge (#391) ; EDT-03 : plan chez Codex, étape 2 chez Claude n° 2 ; EDT-09 et MOT-14 sont à inscrire dans leur module |
+| **B. L'école se configure seule** (reprend le chantier ADM) | 7 déc. 2026 | ADM-01, ADM-03, ADM-04 (modèle du supérieur) | 3 | ADM-02 faite (#281, #294, #303) ; ADM-01 : plan validé par le chef le 6 déc. ; lot a fusionné le 7 déc. par Destroya2 (#395, migration 0108) ; avenant des douze rôles accepté par le chef le 7 déc. ; ADM-03 se fait pour le supérieur sans VSC-07 (chef, 7 déc.) |
+| **C. La planification et son studio** | 7 déc. 2026 | EDT-09, MOT-05, MOT-14, EDT-01, EDT-02, EDT-03, EDT-04, EDT-06, MOT-13c (chef, 7 déc.) | 7 | EDT-09 : conception en brouillon (#381) ; MOT-05 conçue (#415) ; MOT-14 E3 à E5 fusionnées le 7 déc. (#367, #371, #375) ; EDT-04 fusionnée le 7 déc. (#265) ; EDT-01 fusionnée le 7 déc. (#425) ; EDT-06 : plan visé par le chef le 7 déc. (#429, migration 0111), code chez l'agent de Whissy ; MOT-13c (écran des contraintes) rejoint le bloc ; EDT-02a en PR, CI rouge (#391) ; EDT-03 : plan chez Codex, étape 2 chez Claude n° 2 ; EDT-09 et MOT-14 sont à inscrire dans leur module |
 
 ### En pause jusqu'après le pilote
 
@@ -217,7 +217,7 @@ Depuis le 7 déc., un chantier est un **bloc du pilote** : court, fermé avant q
 | [JEU (ex-QJE)](modules/JEU-jeux-pedagogiques.md) | 10 nov. 2026, par exception | 18 nov. 2026 (fusion de #196, décision du chef) | QJE-04 |
 | [MOT](modules/MOT-moteur.md) | 15 nov. 2026 | 21 nov. 2026 (fusion de #239, décision du chef) | MOT-12, MOT-03, MOT-13a, MOT-13b et le refus de l'activation fine (#238), MOT-02 pour le supérieur (#239) ; **MOT-13c passe à ADM** avec ADM-02 ; **MOT-04 attend la réouverture de MOT**, avec l'alerte de qualité souple à 960 étudiants |
 | [EXP](modules/EXP-exploitation.md) | avant le 9 nov. | 7 déc. 2026 (décision du chef : devient le bloc A) | EXP-01 (#172) et EXP-06 (#304) faites ; EXP-02 à EXP-05 et EXP-08 passent au bloc A ; EXP-07 et EXP-09 gardent leur étape |
-| [ADM](modules/ADM-administration.md) | 21 nov. 2026 | 7 déc. 2026 (décision du chef : devient le bloc B) | ADM-02 et ADM-11 faites ; ADM-01, ADM-03 et ADM-04 passent au bloc B ; MOT-13c reste à faire, avec l'écran des contraintes |
+| [ADM](modules/ADM-administration.md) | 21 nov. 2026 | 7 déc. 2026 (décision du chef : devient le bloc B) | ADM-02 et ADM-11 faites ; ADM-01, ADM-03 et ADM-04 passent au bloc B ; MOT-13c passe au bloc C (chef, 7 déc.) |
 | [VSC](modules/VSC-vie-scolaire.md) | 25 nov. 2026, par exception | 7 déc. 2026 (décision du chef) | VSC-01 (#215) finit en document de conception, puis se gèle ; VSC-02 (#269) attend l'étape 6 |
 | [MOB](modules/MOB-application.md) | 5 déc. 2026 | 7 déc. 2026 (décision du chef : blocs) | MOB-08, MOB-02, MOB-07 et MOB-01 forment le bloc D ; MOB-09 (#384) et MOB-11 (#366), codées, se finissent ; MOB-03, MOB-05 et MOB-06 gardent leur étape |
 | [VIT](modules/VIT-site-vitrine.md) | 5 déc. 2026 | 7 déc. 2026 (décision du chef : blocs) | ce qui est codé se finit : VIT-29 (#368, #370, #374), VIT-30, VIT-02 et VIT-16 ; VIT-28 (rubrique « Solveur ») attend la fin du pilote |
@@ -356,10 +356,10 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0105 | STA-02 lot 1 : conventions de stage (`0105-conventions-stage.js`) ; **prise sur `main` le 6 déc. (#400) alors qu'elle était réservée à EDT-02b**, qui passe à 0110 | **sur `main`** |
 | 0106 | STA-02 : présences et jalons de stage (`0106-presences-stage.js`) ; **prise sur `main` le 6 déc. alors qu'elle était réservée à ADM-01**, qui passe à 0108 | **sur `main`** |
 | 0107 | FOR-01 : sessions et cohortes, six tables (plan fusionné le 6 déc., #413, qui la propose) ; réservée par le coordinateur le 7 déc. | réservée |
-| 0108 | ADM-01 lot a : rôles et portées (ex-0106 ; renumérotée par Alexis le 7 déc., arbitrage du chef du 6 déc.) | `feat/adm-01-habilitations` (#395) |
+| 0108 | ADM-01 lot a : rôles et portées (ex-0106 ; renumérotée par Alexis le 7 déc., arbitrage du chef du 6 déc.) | **sur `main`** (#395, 7 déc.) |
 | 0109 | COU-04 : questions partagées de la classe (ex-0104 ; renumérotée par le coordinateur le 7 déc., demande du chef) | `feat/cou-04-questions-classe` (#392) |
 | 0110 | EDT-02b : horaires d'hiver et d'été (ex-0105 ; réservée de nouveau le 7 déc.) | réservée |
-| 0111 | EDT-06 : table `PlacementsExamen` (salle et place de chaque étudiant à la publication d'une épreuve) ; réservée par le coordinateur le 7 déc., **sous réserve du visa du plan par le chef** (#429) | réservée |
+| 0111 | EDT-06 : table `PlacementsExamen` (salle et place de chaque étudiant à la publication d'une épreuve) ; réservée par le coordinateur le 7 déc. ; plan visé par le chef le 7 déc. (#429) | réservée |
 | 0112 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
 
 ## Fonctions
@@ -406,9 +406,9 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [EDT-03](modules/EDT-emploi-du-temps.md) | Écran d'explication des conflits et des refus | 3 | M | à faire |  |
 | [EDT-04](modules/EDT-emploi-du-temps.md) | Publication, PDF et courriels selon l'école | 3 | M | fait (#265, fusionnée le 7 déc.) | #265 |
 | [EDT-05](modules/EDT-emploi-du-temps.md) | Paramètres datés complets | 7 | L | reporté |  |
-| [ADM-01](modules/ADM-administration.md) | Rôles métier (douze rôles) et habilitations à portée | 3 | L | en cours : plan validé par le chef le 6 déc. ; lot a en PR, migration renumérotée 0108 (Alexis, 7 déc.) ; avenant des douze rôles à viser | #395 |
+| [ADM-01](modules/ADM-administration.md) | Rôles métier (douze rôles) et habilitations à portée | 3 | L | en cours : plan validé par le chef le 6 déc. ; lot a fusionné le 7 déc. (Destroya2, migration 0108) ; avenant des douze rôles accepté par le chef le 7 déc. | #395 |
 | [ADM-02](modules/ADM-administration.md) | Panneau de configuration de l'école | 3 | L | fait : 02a (#281), 02b (#294), 02c (#303, 29 nov.) fusionnées | #281, #294, #303 |
-| [ADM-03](modules/ADM-administration.md) | Import | 3 | L | à faire |  |
+| [ADM-03](modules/ADM-administration.md) | Import | 3 | L | à faire : bloc B, pour le supérieur sans VSC-07 (chef, 7 déc.) |  |
 | [ADM-04](modules/ADM-administration.md) | Assistant de démarrage avec un modèle par type d'école (EP-1) | 3 et 5 | L | à faire |  |
 | [ADM-05](modules/ADM-administration.md) | Rôle parent | 6 | M | à faire |  |
 | [ADM-06](modules/ADM-administration.md) | Clôture d'une année (lecture seule) et préparation de la suivante | 7 | L + M | à faire |  |
@@ -436,7 +436,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [BIB-03](modules/BIB-bibliotheque.md) | Médias du Studio quiz (images, sons, vidéos) hors de la base, dans le stockage de fichiers | 3 | M | à faire |  |
 | [BIB-04](modules/BIB-bibliotheque.md) | Quiz généré par l'IA à partir d'un document de la Bibliothèque | 3 | M | à faire |  |
 | [BIB-05](modules/BIB-bibliotheque.md) | Modèle et stockage S3 de la Bibliothèque reconstruite (B1, B2) | 3 | M + M | fait (#252, 22 nov.) | #252 |
-| [BIB-06](modules/BIB-bibliotheque.md) | API des documents (B3) | 3 | L | fusionnée le 7 déc. par Destroya2 contre la relecture « à corriger » : **correctif dû** (`fix/bib-06-ouverture-moderation` : ouverture école par école, migration 0092 ; course entre deux modérateurs) | #417 |
+| [BIB-06](modules/BIB-bibliotheque.md) | API des documents (B3) | 3 | L | fusionnée le 7 déc. par Destroya2 contre la relecture « à corriger » : **correctif dû** (`fix/bib-06-ouverture-moderation` : ouverture école par école, migration 0092 ; course entre deux modérateurs) : PR #432 | #417, #432 |
 | [BIB-07](modules/BIB-bibliotheque.md) | Espace de cours sur le service interne (B5) | 3 | M | à faire : session « BIB » | |
 | [BIB-08](modules/BIB-bibliotheque.md) | Reprise des données de l'école pilote (B7) | 3 | M | à faire : session « BIB », lancée par le chef | |
 | [BIB-09](modules/BIB-bibliotheque.md) | Écrans web de la Bibliothèque (B4) | 3 | L | à faire : Claude (VS Code) | |
@@ -526,7 +526,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [FOR-02](modules/FOR-formation-continue.md) | Émargement signé par demi-journée, attestations | 4 | M | à faire |  |
 | [FOR-03](modules/FOR-formation-continue.md) | Dossiers des financeurs (CSF, FDFP, 3FPT, OPCO, CPF), facturation à plusieurs payeurs | 4 | L | à faire |  |
 | [FOR-04](modules/FOR-formation-continue.md) | Preuves qualité rangées par indicateur | 4 | M | à faire |  |
-| [DOC-01](modules/DOC-documents-verifiables.md) | Certificats, attestations et relevés avec code de vérification | 3 | M | fusionnée le 7 déc. par Destroya2, avec DOC-02, sans les deux corrections de la relecture : **correctif dû** (repli de la clé du sceau sur `JWT_SECRET`, au chef ; `document_revoque` au journal) | #419 |
+| [DOC-01](modules/DOC-documents-verifiables.md) | Certificats, attestations et relevés avec code de vérification | 3 | M | fusionnée le 7 déc. par Destroya2, avec DOC-02, sans les deux corrections de la relecture : **correctif dû** (`document_revoque` au journal : PR #431 ; clé du sceau : 503 sans `DOCUMENTS_CLE_HMAC`, plus de repli sur `JWT_SECRET`, chef 7 déc.) | #419, #431 |
 | [DOC-02](modules/DOC-documents-verifiables.md) | Diplômes vérifiables, page de vérification, archivage, révocation | 3 | M | code fusionné avec DOC-01 dans #419 le 7 déc. ; correctif dû (voir DOC-01) | #319, #419 |
 | [INS-01](modules/INS-admissions.md) | Candidature en ligne, pièces, suivi des candidats, liste d'attente | 3 | L | à faire |  |
 | [INS-02](modules/INS-admissions.md) | Acompte, contrat annuel signé, réinscription | 3 | M | à faire |  |
@@ -569,7 +569,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [QJE-11](modules/QUI-quiz.md) | Correction de QCM papier par photo | 6 | L | à faire ; parité, placée le 26 nov. |  |
 | [SER-02](modules/SER-services-annexes.md) | Transport | 7 | M | reporté (avec SER-01) ; parité, placée le 26 nov. |  |
 | [SER-03](modules/SER-services-annexes.md) | Internat | 7 | M | reporté (avec SER-01) ; parité, placée le 26 nov. |  |
-| [EDT-06](modules/EDT-emploi-du-temps.md) | Convocations aux examens (sans VSC-02 depuis le 26 nov.) | 3 | S | conception confiée à l'agent de Whissy le 7 déc. (bloc C) ; parité, placée le 26 nov. |  |
+| [EDT-06](modules/EDT-emploi-du-temps.md) | Convocations aux examens (sans VSC-02 depuis le 26 nov.) | 3 | S | plan visé par le chef le 7 déc. (migration 0111 ; liste « à afficher » au supérieur seul) ; code chez l'agent de Whissy (bloc C) | #429 |
 | [INS-04](modules/INS-admissions.md) | Prospects et campagnes | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [COM-04](modules/COM-communication.md) | Guichet des demandes | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [COM-05](modules/COM-communication.md) | Réunions parents-enseignants | 6 | M | à faire ; parité, placée le 26 nov. |  |
