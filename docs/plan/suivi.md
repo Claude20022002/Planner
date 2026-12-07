@@ -349,15 +349,15 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0098 | ADM-11 : pays facultatif des jours fériés dans `ConfigurationEtablissement` ; réservée par le coordinateur le 2 déc. ; réponses 2 à 6 du plan confirmées par le chef le 2 déc. ; écrite (`0098-pays-feries.js`), fusionnée (#341, 5 déc.) | utilisée |
 | 0099 | MOT-14 calendrier du supérieur : `GroupesPeriodes`, dates sur `EnseignementGroupes` ; réservée par le coordinateur le 3 déc. au visa du chef | réservée |
 | 0100 | MOT-14 marge de capacité : `Salles.marge_places`, `Salles.capacite_max` ; réservée par le coordinateur le 3 déc. au visa du chef | réservée |
-| 0101 | COU-02 : `FichiersDevoirs` sans BLOB `contenu` (colonne retirée, migration arrêtée si elle contient des données), clé d'objet MinIO et empreinte ; réservée par le coordinateur le 5 déc. au visa du chef ; **avant la production, le chef compte les anciens fichiers** (commande du plan, Q8) | réservée |
-| 0102 | COU-05 : première ouverture d'un support par un étudiant (support, compte, instant), conservée 90 jours ; réservée par le coordinateur le 5 déc., après le visa du chef | `feat/cou-05-vu` |
+| 0101 | COU-02 : `FichiersDevoirs` sans BLOB `contenu` (colonne retirée, migration arrêtée si elle contient des données), clé d'objet MinIO et empreinte ; réservée par le coordinateur le 5 déc. au visa du chef ; **avant la production, le chef compte les anciens fichiers** (commande du plan, Q8) | **sur `main`** (#385, 7 déc., feu vert du chef) |
+| 0102 | COU-05 : première ouverture d'un support par un étudiant (support, compte, instant), conservée 90 jours ; réservée par le coordinateur le 5 déc., après le visa du chef | **sur `main`** (#390, 7 déc., feu vert du chef) |
 | 0103 | STA-03 : avis de stage et idées de projet (modèle du plan, #373) ; réservée par le coordinateur le 5 déc., après les réponses du chef | **sur `main`** (#373, 6 déc.) |
 | 0104 | STA-04 : anciens élèves (`0104-anciens-eleves.js`) ; **prise sur `main` le 6 déc. (#399) alors qu'elle était réservée à COU-04**, qui passe à 0109 | **sur `main`** |
 | 0105 | STA-02 lot 1 : conventions de stage (`0105-conventions-stage.js`) ; **prise sur `main` le 6 déc. (#400) alors qu'elle était réservée à EDT-02b**, qui passe à 0110 | **sur `main`** |
 | 0106 | STA-02 : présences et jalons de stage (`0106-presences-stage.js`) ; **prise sur `main` le 6 déc. alors qu'elle était réservée à ADM-01**, qui passe à 0108 | **sur `main`** |
 | 0107 | FOR-01 : sessions et cohortes, six tables (plan fusionné le 6 déc., #413, qui la propose) ; réservée par le coordinateur le 7 déc. | réservée |
 | 0108 | ADM-01 lot a : rôles et portées (ex-0106 ; renumérotée par Alexis le 7 déc., arbitrage du chef du 6 déc.) | **sur `main`** (#395, 7 déc.) |
-| 0109 | COU-04 : questions partagées de la classe (ex-0104 ; renumérotée par le coordinateur le 7 déc., demande du chef) | `feat/cou-04-questions-classe` (#392) |
+| 0109 | COU-04 : questions partagées de la classe (ex-0104 ; renumérotée par le coordinateur le 7 déc., demande du chef) | **sur `main`** (#392, 7 déc., feu vert du chef) |
 | 0110 | EDT-02b : horaires d'hiver et d'été (ex-0105 ; réservée de nouveau le 7 déc.) | réservée |
 | 0111 | EDT-06 : table `PlacementsExamen` (salle et place de chaque étudiant à la publication d'une épreuve) ; réservée par le coordinateur le 7 déc. ; plan visé par le chef le 7 déc. (#429) | réservée |
 | 0112 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
@@ -424,10 +424,10 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [VSC-07](modules/VSC-vie-scolaire.md) | Affectation des élèves aux groupes de langue et d'option | 5 | M | à faire |  |
 | [VSC-08](modules/VSC-vie-scolaire.md) | Évaluations, crédits et jurys du supérieur (modèle commun avec VSC-04) | 3 | L | à faire : fonction créée par le chef le 21 nov. | |
 | [COU-01](modules/COU-espace-de-cours.md) | Sondage de l'enseignant à sa classe | libre | S | fait (#148) | #148 |
-| [COU-02](modules/COU-espace-de-cours.md) | Devoirs avec rendu de fichier, après une revue de sécurité (taille, type, antivirus,… | 3 | L | PR ouverte : lots a (serveur, migration 0101), b (écrans), c (notifications), drapeaux éteints ; en conflit avec `main` | #385, #386, #387 |
+| [COU-02](modules/COU-espace-de-cours.md) | Devoirs avec rendu de fichier, après une revue de sécurité (taille, type, antivirus,… | 3 | L | fusionnée le 7 déc. : lots a (serveur, migration 0101), b (écrans) et c (notifications), drapeaux éteints ; mise en service : parcours axe-core drapeaux allumés, comptage des anciens BLOB (chef) | #385, #386, #387 |
 | [COU-03](modules/COU-espace-de-cours.md) | Commentaires sur un support ou un devoir | 3 | M | à faire |  |
-| [COU-04](modules/COU-espace-de-cours.md) | Questions partagées de la classe | 3 | M | PR ouverte : socle serveur (migration 0104), après #390 ; en conflit avec `main` | #392 |
-| [COU-05](modules/COU-espace-de-cours.md) | « Vu » | 3 | M | PR ouverte : « Vu » côté serveur (migration 0102, éteint), puis N3 serveur et N3 mobile | #390, #394, #397 |
+| [COU-04](modules/COU-espace-de-cours.md) | Questions partagées de la classe | 3 | M | socle serveur et écrans web fusionnés le 7 déc. (migration 0109, éteint) ; restent l'entrée mobile, « Mes classes » et le contact de recours (chef) | #392 |
+| [COU-05](modules/COU-espace-de-cours.md) | « Vu » | 3 | M | fusionnée le 7 déc. : « Vu » côté serveur (migration 0102, éteint), N3 serveur (#394) et N3 mobile (#397) ; avant l'activation : recette des plages et essai `206` sur téléphone (chef) | #390, #394, #397 |
 | [COU-06](modules/COU-espace-de-cours.md) | Export des notes d'un devoir | 3 | S | à faire |  |
 | [COU-08](modules/COU-espace-de-cours.md) | Messagerie, si les règles de modération sont tranchées (Q-17) | 5 | L | conditionnel |  |
 | [COU-09](modules/COU-espace-de-cours.md) | LTI | — | L | reporté |  |
@@ -461,7 +461,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [MOB-04](modules/MOB-application.md) | Trouver son école | 5 | M | reporté |  |
 | [MOB-05](modules/MOB-application.md) | Espace parents | 6 | L | à faire |  |
 | [MOB-06](modules/MOB-application.md) | Emploi du temps lisible hors ligne (EP-3) | 3 | M | à faire |  |
-| [MOB-07](modules/MOB-application.md) | Adresse de l'API qui n'est plus figée à la construction (une application pour toutes… | 3 | M | PR ouverte : adresse de l'école choisie dans l'application ; CI non lancée | #393 |
+| [MOB-07](modules/MOB-application.md) | Adresse de l'API qui n'est plus figée à la construction (une application pour toutes… | 3 | M | fusionnée le 7 déc. (#393, après #366) ; première fonction du bloc D | #393 |
 | [MOB-08](modules/MOB-application.md) | Appel à la main sans réseau, envoyé au retour du réseau avec l'heure de la saisie (N2) | 3 | M | à faire : fonction créée par le chef le 21 nov. (N2) ; plan avec l'étude EP-18 | |
 | [MOB-09](modules/MOB-application.md) | pdf.js servi par l'application, plus aucun envoi vers cdnjs à la lecture d'un PDF (EP-13) ; numérotée MOB-08 le 16 nov., renumérotée le 21 nov. (coordinateur) | libre | S | PR ouverte : pdf.js servi par l'application ; CI verte | #384 |
 | [UIX-01](modules/UIX-interface.md) | Socle neutre | 2 | L | conçu, à coder ; UIX-01a (navigation, #184) fusionnée le 15 nov. ; UIX-06a (interface unifiée, #185) fusionnée le 16 nov. |  |
@@ -580,7 +580,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [RHP-04](modules/RHP-personnel-paie.md) | Congés et absences du personnel | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [STA-04](modules/STA-stages-alternance.md) | Anciens élèves | 7 | M | fait : #399 fusionnée le 6 déc. (opt-in, sans coordonnées), avant son étape 7 | #399 |
 | [MOB-10](modules/MOB-application.md) | Rôle de la scolarité et de la direction sur le téléphone | 6 | M | à faire ; parité, placée le 26 nov. |  |
-| [MOB-11](modules/MOB-application.md) | Premier accès et mot de passe oublié depuis le téléphone seul | 3 | M | PR ouverte : plan fusionné le 5 déc. (#326) ; code dans #366, CI verte | #326, #366 |
+| [MOB-11](modules/MOB-application.md) | Premier accès et mot de passe oublié depuis le téléphone seul | 3 | M | fusionnée le 7 déc. (#366) ; essai sur émulateur Android 15 par l'agent de Whissy, essai sur téléphone physique à faire | #326, #366 |
 | [RES-01](modules/RES-ressources.md) | Tickets et maintenance des salles et du matériel | — | à estimer | à concevoir (T5, réponse 20, chef, 4 déc.) |  |
 | [RES-02](modules/RES-ressources.md) | Salles de travail (réservation par les étudiants) | — | à estimer | à concevoir (T5, réponse 20) |  |
 | [SUI-01](modules/SUI-suivi.md) | Alertes d'assiduité | — | à estimer | à concevoir (T5, réponse 20) |  |
