@@ -5,7 +5,8 @@
 | Fait par | agent Qoder |
 | Chantier | ADM-01 (avenant des douze rôles), lot P7 — cours et travail à faire |
 | Dossier de travail | `.travaux\adm-01c3b-cours-devoirs` |
-| Dernier commit | `e58c7794` |
+| Dernier commit de code | `8279d2b8` |
+| PR | #440, base `feat/adm-01b-roles-comptes` |
 
 ## Objectif de la session
 
@@ -115,8 +116,8 @@ La branche est poussée et la PR ouverte (dispatch, règle commune 4 : « l'agen
 Reste la relecture et la fusion, réservées au chef :
 
 ```powershell
-gh pr list --base feat/adm-01b-roles-comptes --head feat/adm-01c3b-cours-devoirs
-gh pr merge <numéro> --merge --delete-branch=false
+gh pr view 440 --web
+gh pr merge 440 --merge --delete-branch=false
 ```
 
 ## Prompt de reprise
