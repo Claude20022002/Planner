@@ -25,6 +25,7 @@ Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : suppo
 ## Ce qui existe
 
 - **Fichiers** : `espaceCoursRoutes`, `services/cours/*` ; écrans `EspaceClasse`, `MesCours` et `MesClasses` sur le site ; `cours/[classe]` et `document/[id]` dans l'application.
+- **Reprise d'un téléchargement sur le téléphone** (correctif N3 de COU-05, `fix/cou-05-n3-reprise` : codé et testé le 6 déc., recette sur téléphone pas encore jouée) : requêtes `Range` d'au plus 1 Mio lues en flux, le morceau déjà reçu gardé à part de la copie lisible (`documents/reprise.js`, `documents/fichiers.js`) ; « Annuler » l'efface, une coupure le garde, une adresse expirée (`403`) fait redemander « ouvrir ». N3 n'est pas coché tant qu'un vrai `206` n'a pas été vu sur téléphone, pour un support déposé et un support épinglé. Le site ne reprend pas le transfert du navigateur.
 - **Livré par l'espace de cours (E-0 à E-10)** :
   - migrations 0042 et 0043 ;
   - dates d'ouverture (EC-1, migration 0056) ;
