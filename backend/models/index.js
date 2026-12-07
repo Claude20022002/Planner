@@ -2,6 +2,7 @@ import sequelize from "../config/db.js";
 import * as definitions from "./definitions.js";
 import * as appelHorsLigne from "./AppelHorsLigne.js";
 import * as lecturesSupports from "./LectureSupportCours.js";
+import * as placementsExamen from "./PlacementExamen.js";
 import { definirParDefaut } from "../contexte/etablissement.js";
 import { resolveur } from "../contexte/resolveur.js";
 
@@ -14,7 +15,7 @@ import { resolveur } from "../contexte/resolveur.js";
  * L'établissement par défaut est celui de config/db.js, avec les modèles de definitions.js : c'est
  * l'école d'aujourd'hui, utilisée hors contexte tant que le mode strict est éteint.
  */
-definirParDefaut({ nom: "defaut", sequelize, modeles: { ...definitions, ...appelHorsLigne, ...lecturesSupports } });
+definirParDefaut({ nom: "defaut", sequelize, modeles: { ...definitions, ...appelHorsLigne, ...lecturesSupports, ...placementsExamen } });
 
 export const Users = resolveur("Users");
 export const User = resolveur("User");
@@ -60,6 +61,7 @@ export const SessionExamen = resolveur("SessionExamen");
 export const SessionExamenGroupe = resolveur("SessionExamenGroupe");
 export const SessionExamenSalle = resolveur("SessionExamenSalle");
 export const Surveillance = resolveur("Surveillance");
+export const PlacementExamen = resolveur("PlacementExamen");
 export const RetourSeance = resolveur("RetourSeance");
 export const RetourSeanceParticipation = resolveur("RetourSeanceParticipation");
 export const VisaSeance = resolveur("VisaSeance");
