@@ -21,16 +21,17 @@ forçage).
 - **`middleware/habilitationMiddleware.js`** (+43 l.) — trois gardes :
   - `exigerDroitParmi(...droits)` : deux populations, deux droits distincts (enseignant
     `changements.demander`, secrétariat `changements.traiter`) ;
-  - `exigerSoiOuDroit(idParam, droit)` : le compte agit sur lui-même, ou porte le droit
+  - `exigerDroitOuSoi(droit, idParam)` : le compte agit sur lui-même, ou porte le droit
     (remplace `requireOwnResourceOrAdmin` sur `GET /api/demandes-report/enseignant/:id_enseignant`,
-    R73 ; l'identifiant est lu uniquement dans l'URL) ;
+    R73 ; l'identifiant est lu uniquement dans l'URL, et le passage par « soi » pose
+    `req.estSoi` que `exigerPortee` honore) ;
   - `exigerPersonnel()` : les huit rôles du personnel (A15), pour « mes surveillances » (R167) —
     aucun droit de la matrice ne nomme une désignation qu'on reçoit.
 - **Les sept routeurs** :
   | Routeur | Lignes | Droits |
   |---|---|---|
   | `conflitRoutes` | R52-R54 lecture, R55-R59 écriture | `conflits.lire`, `conflits.gerer` |
-  | `demandeReportRoutes` | R72-R84 | `changements.traiter`, `changements.demander`, `exigerSoiOuDroit` |
+  | `demandeReportRoutes` | R72-R84 | `changements.traiter`, `changements.demander`, `exigerDroitOuSoi` |
   | `evenementRoutes` | R161-R162 lecture, R163-R166 écriture | connecté, `calendrier.ecrire` |
   | `examenRoutes` | R167-R178 | `exigerPersonnel`, `requireRole("etudiant")`, `examens.lire`, `examens.gerer` |
   | `imprevuRoutes` | R201-R208 | `changements.demander`/`traiter`, `imprevus.salles` |
@@ -76,6 +77,8 @@ Aucun `exigerPortee` n'a été nécessaire : pour les droits `:ecole` (`conflits
 |---|---|
 | Unitaires backend (`npm test`) | **899/899**, 72 suites |
 | `routes.seances-salles.test.js` (nouveau) | **157/157** |
+| Même suite après la fusion de `1c17095b` et la garde unique (base `adm01c3a_test`, port 3309) | **157/157**, 48 s |
+| Unitaires `tests/habilitations tests/journalSecurite` après la consolidation | **30/30**, 3 suites |
 | Famille d'intégration après correctif (réservations + habilitations) | **173/173**, 2 suites |
 | Échec trouvé et corrigé | `reservations.test.js:267` attendait 403 pour un enseignant sur `/mes-surveillances` ; la route avait été ouverte à tout compte connecté. Corrigé par `exigerPersonnel()` (R167), suite rejouée verte. |
 | ESLint backend (`npx eslint .`) | 0 erreur, 16 avertissements préexistants |
@@ -94,6 +97,13 @@ fusion attendu sur la zone d'insertion, trivial : la résolution garde les quatr
 (`exigerSoi`, `exigerDroitParmi`, `exigerSoiOuDroit`, `exigerPersonnel`). Rien d'autre n'est commun
 aux deux périmètres.
 
+Résolu à la reprise du 2026-12-07 : les deux lots écrivaient la même règle « soi, ou un droit » sous
+deux noms et deux ordres d'arguments. La fusion de `1c17095b` (lot b) n'a rien signalé, mais deux
+gardes jumelles auraient fait diverger c1a et c3a. Une seule API reste, celle du lot P1 :
+`exigerSoi(idParam)` (soi seul) et `exigerDroitOuSoi(droit, idParam)`, qui pose `req.estSoi` —
+`exigerPortee` court-circuite alors la résolution de portée, une ressource obtenue par « soi » n'en
+ayant pas. `exigerDroitParmi` et `exigerPersonnel` ne bougent pas.
+
 ## Commits
 
 | Sha | Objet |
@@ -102,6 +112,7 @@ aux deux périmètres.
 | `542cfd48` | droits nommés sur les sept routeurs |
 | `0cad5d74` | contrôleurs et services traduits en droits nommés |
 | `b7bc06d0` | test d'intégration des 62 lignes de l'annexe |
+| `ca332ea8` | une seule garde « soi ou droit » pour les deux lots (après fusion de `1c17095b`) |
 
 ## Questions
 
