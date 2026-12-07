@@ -39,14 +39,20 @@ export const exigerDroitParmi = (...droits) => (req, res, next) => {
  * Le compte agit sur lui-même (identifiant d'URL égal au sien), ou bien il porte le droit donné :
  * 403 sinon. Aucun droit de la matrice ne dit « soi-même » ; `compte.soi` et `notifications.soi`
  * l'expriment par la portée de la route, pas par un rôle. L'identifiant est lu UNIQUEMENT dans
- * l'URL : le corps est contrôlé par le client.
+ * l'URL : le corps est contrôlé par le client. Pose `req.estSoi`, que exigerPortee honore : la
+ * ressource de soi-même n'a pas de portée.
  */
-export const exigerSoiOuDroit = (idParam, droit) => (req, res, next) => {
+export const exigerDroitOuSoi = (droit, idParam = "id") => (req, res, next) => {
     if (!req.user) return nonConnecte(res);
     const idDemande = Number.parseInt(req.params[idParam], 10);
-    if (Number.isInteger(idDemande) && idDemande === req.user.id_user) return next();
-    if (aDroit(req.user, droit)) return next();
-    return res.status(403).json({ message: "Accès refusé", error: "Votre rôle ne permet pas cette action", code: "DROIT_REQUIS" });
+    if (Number.isInteger(idDemande) && idDemande === req.user.id_user) {
+        req.estSoi = true;
+        return next();
+    }
+    if (!aDroit(req.user, droit)) {
+        return res.status(403).json({ message: "Accès refusé", error: "Votre rôle ne permet pas cette action", code: "DROIT_REQUIS" });
+    }
+    return next();
 };
 
 /**
@@ -68,12 +74,13 @@ export const exigerPersonnel = () => (req, res, next) => {
  * rôle a ses propres portées). resoudre(req) renvoie les couples (filière, niveau) de l'objet
  * (services/habilitations/portee.js), ou null s'il n'existe pas. Un compte qui a le droit sans
  * limite de portée (secrétariat, direction, responsable à portée école) passe sans lecture ; l'objet
- * introuvable reste au contrôleur. À placer après exigerDroit(droit).
+ * introuvable reste au contrôleur. Une ressource obtenue par « soi » (exigerDroitOuSoi) n'a pas
+ * de portée à résoudre. À placer après exigerDroit(droit).
  */
 export const exigerPortee = (droit, resoudre) => async (req, res, next) => {
     try {
         if (!req.user) return nonConnecte(res);
-        if (droitSansPortee(req.user, droit)) return next();
+        if (req.estSoi || droitSansPortee(req.user, droit)) return next();
         const couples = await resoudre(req);
         if (!couples || !objetDansPortee(req.user, couples, droit)) return introuvable(res);
         return next();

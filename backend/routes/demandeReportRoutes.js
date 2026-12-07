@@ -15,7 +15,7 @@ import {
 import { confirmerReport } from "../controllers/reportConfirmationController.js";
 import { accepterPlusTard, fixerDate } from "../controllers/reportPlusTardController.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
-import { exigerDroit, exigerDroitParmi, exigerSoiOuDroit } from "../middleware/habilitationMiddleware.js";
+import { exigerDroit, exigerDroitOuSoi, exigerDroitParmi } from "../middleware/habilitationMiddleware.js";
 
 const router = express.Router();
 
@@ -34,7 +34,7 @@ router.get("/", TRAITER, asyncHandler(getAllDemandesReport));
 // 🔍 Récupérer les demandes de report par enseignant (l'enseignant concerné, ou traitement)
 router.get(
     "/enseignant/:id_enseignant",
-    exigerSoiOuDroit("id_enseignant", "changements.traiter"),
+    exigerDroitOuSoi("changements.traiter", "id_enseignant"),
     asyncHandler(getDemandesReportByEnseignant)
 );
 
