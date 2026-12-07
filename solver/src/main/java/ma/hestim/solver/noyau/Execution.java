@@ -5,6 +5,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.SplittableRandom;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 final class Execution {
     record Point(double temps, long cout) {}
@@ -18,6 +20,8 @@ final class Execution {
     private final Controle controle;
     private final long intervalle, maximum, echeance, depart, delaiSansProgres;
     private final Path fichierArret;
+    private final BooleanSupplier arretMemoire;
+    private final Consumer<Execution> surProgres;
     private long dernierProgres, derniereLectureArret;
     private boolean arretParFichier;
     long coups, evaluations, coupsRecuit, acceptations, moyen = Long.MAX_VALUE, cout = Long.MAX_VALUE;
@@ -31,6 +35,13 @@ final class Execution {
 
     Execution(Etat etat, long graine, long maximum, long intervalle, double secondes, long lancement,
               boolean statistiques, Path fichierArret, double secondesSansProgres) {
+        this(etat, graine, maximum, intervalle, secondes, lancement, statistiques, fichierArret,
+                secondesSansProgres, null, null);
+    }
+
+    Execution(Etat etat, long graine, long maximum, long intervalle, double secondes, long lancement,
+              boolean statistiques, Path fichierArret, double secondesSansProgres,
+              BooleanSupplier arretMemoire, Consumer<Execution> surProgres) {
         this.etat = etat;
         this.statistiques = statistiques;
         hasard = new SplittableRandom(graine);
@@ -41,12 +52,14 @@ final class Execution {
         dernierProgres = depart;
         derniereLectureArret = depart - INTERVALLE_ARRET_NS;
         this.fichierArret = fichierArret;
+        this.arretMemoire = arretMemoire;
+        this.surProgres = surProgres;
         delaiSansProgres = (long)(secondesSansProgres * 1e9);
         echeance = Double.isFinite(secondes) ? lancement + (long)(secondes * 1e9) : Long.MAX_VALUE;
     }
 
     boolean continuer() {
-        if (coups >= maximum) return false;
+        if (coups >= maximum || arretMemoire != null && arretMemoire.getAsBoolean()) return false;
         long maintenant = System.nanoTime();
         if (maintenant >= echeance || sansProgres(maintenant)) return false;
         if (fichierArret == null) return true;
@@ -60,9 +73,11 @@ final class Execution {
 
     void noterProgres() {
         if (suitProgres()) dernierProgres = System.nanoTime();
+        if (surProgres != null) surProgres.accept(this);
     }
 
     boolean arretDemande() {
+        if (arretMemoire != null && arretMemoire.getAsBoolean()) return true;
         if (fichierArret == null && !suitProgres()) return false;
         long maintenant = System.nanoTime();
         return fichierArret != null && lireFichierArret(maintenant) || sansProgres(maintenant);
