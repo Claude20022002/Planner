@@ -89,14 +89,15 @@ poser les droits nommés de l'avenant sur les huit routeurs du référentiel, sa
 ## État laissé
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : ADM-01, lot c2a
-  (référentiel) → fait, preuves vertes, PR à ouvrir et à relire ; C2a ne couvre ni la recherche
-  d'étudiants, ni les salles installées, ni le calendrier (autres lots).
+  (référentiel) → fait, preuves vertes, **PR #444** ouverte sur `feat/adm-01b-roles-comptes` et à
+  relire ; C2a ne couvre ni la recherche d'étudiants, ni les salles installées, ni le calendrier
+  (autres lots).
 - Chantier ADM-01 : les lots P1 à P12 du dispatch avancent en parallèle sur des périmètres
   disjoints ; c2a n'a touché aucun fichier partagé (`app.js`, barrels, i18n, `testApp.js`).
 
 ## Reste à faire, dans l'ordre
 
-1. Ouvrir la PR du lot (base `feat/adm-01b-roles-comptes`), la faire relire.
+1. Faire relire la PR #444 (base `feat/adm-01b-roles-comptes`) — branche poussée le 2026-12-07.
 2. Trancher la question 1 (matrice contre annexe pour R118) avant la fusion.
 3. Rebaser si `feat/adm-01b-roles-comptes` avance : fait, `1c17095b` fusionné le 2026-12-07 sans
    conflit.
