@@ -71,6 +71,8 @@ import ideeProjetRoutes from "./routes/ideeProjetRoutes.js";
 import ancienRoutes from "./routes/ancienRoutes.js";
 // Conventions de stage et tuteur (STA-02, docs/conception/stages/sta-02-conventions.md)
 import conventionStageRoutes from "./routes/conventionStageRoutes.js";
+// Bibliothèque : l'API des documents (BIB-06, docs/api/bibliotheque.md)
+import bibliothequeRoutes from "./routes/bibliothequeRoutes.js";
 import { mesurerRequetes } from "./middleware/mesureMiddleware.js";
 import { MONTAGE as OIDC_MONTAGE } from "./services/oidc/provider.js";
 
@@ -237,6 +239,8 @@ app.use("/api/anciens", ancienRoutes);
 app.use("/api/conventions-stage", conventionStageRoutes);
 // Suivi de la convention : chemins à deux segments après l'identifiant, ils ne recouvrent pas /:id
 app.use("/api/conventions-stage", suiviStageRoutes);
+// Bibliothèque : l'API des documents (BIB-06, docs/api/bibliotheque.md)
+app.use("/api/bibliotheque", bibliothequeRoutes);
 
 app.get("/", (req, res) => {
     res.json({
