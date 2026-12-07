@@ -131,6 +131,45 @@ DevoirRendu
 - Étudiant : consigne, dépôt, statut retard, note/commentaire.
 - Masquage tant que `DEVOIRS_FICHIER_ACTIFS` off ; quiz inchangé derrière `DEVOIRS_ACTIFS`.
 
+### 4.6 Lot b : écrans
+
+Le drapeau du site `DEVOIRS_FICHIER_ACTIFS` reste `false` (lot c l'allume). Tant qu'il est éteint, aucun de ces écrans n'est dans la page. `ZoneQuizEtDevoirs` et `PanneauDevoirs` ne changent pas : le quiz reste derrière `DEVOIRS_ACTIFS`.
+
+Le poids est écrit avant un dépôt et avant un téléchargement (N3). Un fichier de plus de 20 Mo n'est pas envoyé. Pendant l'envoi, une barre avance et « Arrêter » coupe l'envoi (RI-35 : un dépôt de 20 Mo peut dépasser 10 s).
+
+#### Esquisses
+
+**Liste.** Titre « Devoirs à rendre ». Un champ « Filtrer par le titre ». Enseignant : une seule action principale, « Donner un devoir ». Chaque ligne : titre, module, groupe, date limite en toutes lettres, et soit le nombre de copies, soit « À rendre », « En retard » ou la note. « En retard » est un mot, pas une couleur seule.
+
+**Donner un devoir (enseignant).** Fenêtre : titre, consignes, classe (les siennes, la classe venue de Mes classes déjà choisie), date limite. « Donner le devoir » et « Annuler ». Une erreur est sous le champ qui la porte. La saisie reste après un refus.
+
+**Devoir, enseignant.** Consignes. Énoncé : poids, puis « Déposer l'énoncé ». S'il y en a déjà un, « Remplacer l'énoncé » ouvre une fenêtre dont l'autre bouton est « Annuler ». Liste des étudiants, filtre par le nom. Chaque ligne : nom, « Aucun fichier » ou le nom du fichier et son poids, « En retard » s'il y a lieu, note. « Noter » vaut aussi sans fichier. « Télécharger » montre le poids avant le clic.
+
+**Devoir, étudiant.** Consignes, date limite, énoncé avec son poids. Dépôt : le poids du fichier choisi est affiché avant l'envoi. Remplacer sa copie propose « Annuler ». Après la date limite, le mot « En retard ». La note et le commentaire, quand ils existent.
+
+#### Où ils se branchent
+
+- `Jeux.jsx`, juste après `ZoneQuizEtDevoirs` : la liste de l'enseignant. Activités (`/jeux`) est sa page ; l'étudiant n'y reste pas (`AccueilJeux` l'envoie vers `/quiz`).
+- `Quiz.jsx` (`/quiz`) : la même liste pour l'étudiant. C'est sa porte d'entrée déjà en menu. La liste quiz de `PanneauDevoirs` ne lui est pas montrée aujourd'hui, pour la même raison.
+- `MesClasses.jsx` et `SeanceEnCours.jsx` : un second bouton, seulement si le drapeau fichier est allumé. Il ouvre Activités avec la classe déjà choisie (`donnerDevoirFichier`), sur le modèle du bouton quiz (`donnerDevoir`, qui reste derrière `DEVOIRS_ACTIFS`).
+- Routes `/jeux/devoirs-fichier` et `/jeux/devoirs-fichier/:id`, déclarées avant `/jeux/:code`. Les deux rôles. Le drapeau éteint : la page ne montre rien de ces écrans.
+
+#### Grille (règles d'interface, § 9)
+
+L'application n'a pas l'arabe : `LANGUAGES` ne contient que le français et l'anglais. RI-28 est tenue pour ces deux langues. L'arabe n'est pas ajouté ici ; il attend le chantier qui l'ouvrira dans l'application. C'est le même écart sur les quatre écrans.
+
+Les boutons portent un verbe et un nom, jamais une icône seule (RI-05). Aucun `window.confirm` (RI-07). Tout est un champ, un bouton ou une fenêtre : clavier et Échap, cibles d'au moins 24 px, 44 px pour l'action principale (le thème des boutons est déjà à 44 px) (RI-17, RI-18). Le retard, l'absence de fichier et la note sont des mots (RI-20). 413, 415 et 409 deviennent des phrases traduites ; aucun code HTTP à l'écran (RI-24). Chargement, échec avec « Réessayer », liste vide avec son action, filtre sans résultat : quatre états distincts (RI-27). Erreur sous le champ, saisie gardée (RI-31, RI-32). Propriétés logiques seulement : pas de `marginLeft`, `paddingRight`, `left` ni `textAlign: 'left'` (RI-41).
+
+| Écran | RI-27 : les quatre états | Action de la liste vide | Remplacement |
+|---|---|---|---|
+| Liste enseignant | squelette ; échec et « Réessayer » ; « Aucun devoir » et « Donner un devoir » ; filtre sans résultat et « Effacer le filtre » | Donner un devoir | — |
+| Liste étudiant | les mêmes, sans création | « Voir mes cours » | — |
+| Donner un devoir | squelette des classes ; échec et « Réessayer » ; « Aucune classe » ; filtre de classes sans résultat | — | — |
+| Devoir enseignant | les quatre états sur la liste des copies | « Aucun étudiant dans cette classe » | Remplacer l'énoncé : « Annuler » |
+| Devoir étudiant | les quatre états au chargement de la page (échec, vide si le devoir n'a pas de contenu à montrer, filtre sans objet : le champ de filtre n'est pas affiché quand il n'y a qu'un devoir) | — | Remplacer la copie : « Annuler » |
+
+Le filtre « sans objet » de l'écran étudiant : la page montre un seul devoir. Les quatre états sont ceux du chargement de cette page (chargement, échec, devoir introuvable traité comme échec, et l'état vide si l'enseignant n'a encore rien écrit). Il n'y a pas de filtre qui viderait une liste d'un seul élément : le dire ici plutôt que d'inventer un filtre.
+
 ## 5. Fichiers créés ou modifiés
 
 | Fichier | Créé / modifié | Rôle | Taille visée |
