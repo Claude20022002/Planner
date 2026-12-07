@@ -38,3 +38,15 @@ Connexion : n'importe quel identifiant et mot de passe (le serveur de démonstra
 
 - `http://` n'est accepté qu'en développement (`mobile/src/config.js:127`) : un APK de démonstration exige une adresse HTTPS.
 - Le chargement n'a pas été essayé sur un téléphone dans cette session ; le serveur est testé par `node --test scripts/tests/contrat-odoo.test.mjs`.
+
+## 5. Brancher sur l'Odoo de l'école (découverte, lecture seule)
+
+Prérequis : un compte Odoo **en lecture seule** et sa clé d'API (Préférences → Sécurité du compte), fournis par l'école. Ne jamais les écrire dans un fichier ni les commiter.
+
+```bash
+export ODOO_URL=https://… ODOO_DB=… ODOO_LOGIN=… ODOO_CLE_API=…     # PowerShell : $env:ODOO_URL="…"
+node scripts/odoo-decouvrir.mjs --sortie decouverte.json                  # version, modules, modèles candidats
+node scripts/odoo-decouvrir.mjs --modele op.session --modele calendar.event --sortie champs.json
+```
+
+Le script ne peut appeler que `version`, `authenticate`, `search_read`, `fields_get` et `search_count`. Le rapport ne contient que des noms de modules, de modèles et de champs, sans enregistrement (sauf avec `--echantillon N`, affiché à l'écran). Il sert à remplir `odoo-mapping.md` avec les vrais modèles ; l'adaptateur Odoo → contrat s'écrit ensuite.
