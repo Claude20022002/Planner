@@ -88,6 +88,7 @@ Migration **0108** (la réserve 0106 est portée à 0108 par décision du chef d
 4. **`PorteesRoles.role`** a la même énumération que `RolesComptes.role` (clé étrangère composée) ; seul le rôle 4 y est écrit.
 5. **Revendication `roles` du jeton** (`jetons.js`, `oidc/provider.js`) : laissée au lot e, comme la répartition le prévoit. Le lot a ne change pas le jeton.
 6. Les intergiciels d'avant (`roleMiddleware.js`, `accessMiddleware.js`, `planning/droits.js`) ne changent pas : ils lisent `Users.role`, qui reste la valeur de compatibilité. Aucun droit ne change avant les lots c, sauf la double authentification des anciens responsables (V1, voulue).
+7. **Contrat du jeton SSO** (`shared/contrat-jeton-sso.json`) : l'énumération `Users.role` gagne `personnel` (V2), et `sso.test.js` exige que le contrat annonce chaque valeur de l'énumération. Le contrat le déclare à `null` — aucun rôle StudyLib, comme le § 4.7 l'écrit (« `personnel` n'ouvre rien »). **À reporter dans la copie StudyLib** le même jour (`tests/Fixtures/contrat-jeton-sso.json`, dépôt voisin) : c'est la seule évolution de contrat de ce lot, et le jeton lui-même ne change pas.
 
 **PR** : le lot a part dans une PR à part, après #395 (le plan) : elle se remet sur `main` après la fusion de #366 et de #393, comme le coordinateur l'a demandé.
 

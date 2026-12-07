@@ -77,17 +77,21 @@ const reprendre = async (sequelize, transaction) => {
     );
     if (Number(adminsActifs) > 0 && Number(systemesActifs) === 0) throw new Error("0108 : aucun administrateur système actif après la reprise");
 
-    // Journal : comptes par rôle, anciens responsables qui devront configurer la double authentification (V1)
+    // Journal : comptes par rôle, anciens responsables qui devront configurer la double authentification (V1).
+    // Une base neuve n'a rien à reprendre : elle reste sans ligne au journal, comme toute base neuve du
+    // dépôt (tests/integration/baseNeuve.test.js).
     const [parRole] = await q("SELECT role, COUNT(*) AS total FROM RolesComptes GROUP BY role");
     const [aConfigurer] = await q(
         `SELECT DISTINCT u.id_user, u.nom, u.prenom ${conditionResponsable} AND u.actif = 1 AND u.role <> 'admin' AND (u.mfa_active IS NULL OR u.mfa_active = 0)`
     );
-    const details = {
-        comptes_par_role: Object.fromEntries(parRole.map((l) => [l.role, Number(l.total)])),
-        administrateur_systeme_exige: Number(adminsActifs) > 0,
-        double_authentification_a_configurer: aConfigurer.map((u) => u.id_user),
-    };
-    await q("INSERT INTO JournalSecurite (evenement, details, createdAt) VALUES ('roles_repris', :details, :maintenant)", { details: JSON.stringify(details), maintenant });
+    if (parRole.length > 0) {
+        const details = {
+            comptes_par_role: Object.fromEntries(parRole.map((l) => [l.role, Number(l.total)])),
+            administrateur_systeme_exige: Number(adminsActifs) > 0,
+            double_authentification_a_configurer: aConfigurer.map((u) => u.id_user),
+        };
+        await q("INSERT INTO JournalSecurite (evenement, details, createdAt) VALUES ('roles_repris', :details, :maintenant)", { details: JSON.stringify(details), maintenant });
+    }
 
     // Avis V1 : chaque ancien responsable, puis un résumé pour chaque administrateur système
     const avis = (idUser, titre, message) =>
