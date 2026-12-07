@@ -5,7 +5,7 @@
 | Fait par | Qoder (agent du coordinateur) |
 | Chantier | PLA |
 | Dossier de travail | `.travaux\pla-03b-schema-depart` (dépôt `plan_B_projet_PACTE`) |
-| Dernier commit | `<sha court>` |
+| Dernier commit | `201d6037` |
 
 ## Objectif de la session
 
