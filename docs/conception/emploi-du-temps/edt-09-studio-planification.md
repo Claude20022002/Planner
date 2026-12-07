@@ -6,11 +6,11 @@
 | Branche | `etude/edt-09-studio-planification` |
 | Rédigé par | la session Claude Code de RLufwa, le 2026-12-05 ; **repris le 2026-12-07** sur la [vision d'ensemble](studio-planification.md) |
 | Taille | L (huit étapes, aucune au-dessus de M) |
-| **Validé** | en attente. **Ce plan suppose les propositions de la vision (questions 1 à 17, § 6.3) tant que le chef n'a pas répondu** ; chaque réponse différente le fait changer |
+| **Validé** | en attente. **La vision est visée sous réserve (7 déc.)** ; ce plan en reprend les réponses (questions 1 à 23, hors 12 et 16 restées ouvertes). Il reste **à valider par le chef** |
 
-Ce plan reprend le brouillon du 5 décembre. Il corrige trois points arrêtés depuis : **le verdict se calcule dans le navigateur** (le brouillon le calculait au serveur) ; **les droits sont ceux d'ADM-01** (rôle 9, au lieu de `requireAdmin`) ; **les raisons de refus sont celles d'EDT-03** (pas de table `raisons.js`). Il ajoute la liste « À placer » et la séance verrouillée (RI-57, RI-58), et sépare **appliquer** de **publier**.
+Ce plan reprend le brouillon du 5 décembre. Il corrige trois points arrêtés depuis : **le verdict se calcule dans le navigateur**, avec **un seul évaluateur** partagé avec le serveur ; **les droits sont ceux d'ADM-01** (rôle 9, au lieu de `requireAdmin`) ; **les raisons de refus sont celles d'EDT-03** (pas de table `raisons.js`). Il ajoute la liste « À placer » et la séance verrouillée (RI-57, RI-58), sépare **appliquer** de **publier**, et applique la **règle du chef du 7 déc.** : sur un mois publié, l'enseignant voit le publié et l'appel le suit ; sur un mois jamais publié, rien ne change (§ 4, « Ce que voient l'enseignant et l'appel »).
 
-Sources de cadrage : la vision d'ensemble ; [`regles-interface.md`](../../plan/regles-interface.md) (RI-01 à RI-59) ; [EDT-03](edt-03-explication-conflits.md) (plan visé, branche `feat/edt-03-explication-conflits`) ; [ADM-01](../administration/adm-01-roles-habilitations.md) (avenant des douze rôles) ; `docs/plan/decisions.md` (5 déc., « Studio de planification, entrées du plan d'EDT-09 » ; 6 déc., ligne EDT-09 du coordinateur).
+Sources de cadrage : la [vision d'ensemble](studio-planification.md) ; [`regles-interface.md`](../../plan/regles-interface.md) (RI-01 à RI-59) ; **EDT-03** (plan d'explication des conflits, `docs/conception/emploi-du-temps/edt-03-explication-conflits.md`, **sur la branche `feat/edt-03-explication-conflits`, pas encore sur `main`** : le plan l'attend avant tout code) ; [ADM-01](../administration/adm-01-roles-habilitations.md) (avenant des douze rôles) ; `docs/plan/decisions.md` (5 déc., « Studio de planification, entrées du plan d'EDT-09 » ; 6 déc., ligne EDT-09 du coordinateur).
 
 ## 1. Objet et critère de « terminé »
 
@@ -25,7 +25,8 @@ Sources de cadrage : la vision d'ensemble ; [`regles-interface.md`](../../plan/r
 5. « À placer (n) » reste visible tant que n > 0 ; une séance verrouillée refuse un geste avec sa raison (RI-57, RI-58) ;
 6. un réarrangement local montre les séances qui bougeraient, avant et après, et attend « Appliquer » (RI-54) ;
 7. le studio dit combien de séances le lot change **par rapport au planning publié** ;
-8. les temps sont mesurés par un banc rejouable et écrits dans la PR de chaque étape.
+8. **sur un mois publié**, l'enseignant et son appel lisent la **version publiée**, et la publication le **prévient une seule fois** avec la liste de ses changements ; **sur un mois jamais publié**, il lit le travail comme aujourd'hui ; chaque lecture de séance par un enseignant a son test ;
+9. les temps sont mesurés par un banc rejouable et écrits dans la PR de chaque étape.
 
 ## 2. Ce qui existe
 
@@ -75,20 +76,24 @@ Lu dans le code de `main` le 7 décembre 2026 (chemins relatifs à la racine du 
 
 ## 3. Questions et réponses
 
-Les **questions 1 à 17 de la [vision](studio-planification.md#63-questions-au-chef)** sont les questions de ce plan : leurs propositions s'appliquent ici. Les deux premières bloquent ce plan et IAG-02. Celles qui suivent (18 à 24) sont propres à ce plan.
+Les **questions 1 à 23 de la [vision](studio-planification.md#63-questions-au-chef)** sont les questions de ce plan : leurs propositions, **visées le 7 déc.**, s'appliquent ici. Celles qui suivent (18 à 28) sont propres à ce plan.
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| V1 | Lot sur un emploi du temps pas encore validé ou publié (vision, question 1) | appliquer écrit dans le travail sans validation ; publier un lot exige `planning.publier` ; une nouvelle version passe par la validation | | E3, E6 |
-| V2 | Appliquer = construction ou publication (vision, question 2) | **construction** : `planning.ecrire` à la portée de chaque séance du lot | | E3 |
-| V3 à V17 | Voir la vision, § 6.3, questions 3 à 17 (génération en lot, publication du studio, série ou date, CM et descendants, forçage, droit de l'assistant, verrou, historique, concurrence, contraintes, menu, test, chiffres arabes) | les propositions de la vision | | selon la ligne |
-| 18 | **Un module d'évaluation partagé** entre le navigateur et le serveur : où vit-il ? | `shared/planning/verdict/` (le dépôt a déjà `shared/`) : un module pur, sans accès à la base, qui lit un **jeu de données** et rend les violations avec les mêmes codes que `validerAffectation`. À l'application, `validerAffectation` décide ; le module partagé sert au verdict de survol. Un test de parité les compare, code par code | | E1, E2 |
+| V1 | Lot sur un emploi du temps pas encore validé ou publié (vision, question 1) | appliquer écrit dans le travail sans validation ; republier des corrections **ne demande pas** la direction, une **nouvelle version** oui (ADM-01, A4) | **Acceptée (7 déc.)** | E3, E6 |
+| V2 | Appliquer = construction ou publication (vision, question 2) | **construction** : `planning.ecrire` à la portée de chaque séance du lot | **Acceptée (7 déc.)** | E3 |
+| V3 à V17 | Voir la vision, § 6.3, questions 3 à 17 (génération en lot, publication du studio, série ou date, CM et descendants, forçage, droit de l'assistant, verrou, historique, concurrence, contraintes, menu, test, chiffres arabes) | les propositions de la vision | **Acceptées (7 déc.)**, sauf **12** (modèles de contraintes) et **16** (planificateurs testeurs), ouvertes | selon la ligne |
+| 18 | **Un seul évaluateur**, partagé entre le navigateur et le serveur : où vit-il, et comment refondre `validerAffectation` sans la casser ? (vision, § 3.5) | `shared/planning/verdict/` (le dépôt a déjà `shared/`) : un module pur, sans accès à la base, qui lit un **jeu de données** et rend les violations avec les mêmes codes que `validerAffectation`, **que celle-ci appelle elle-même** après avoir chargé ses données. **Étape 1 : tests de caractérisation de `validerAffectation`, un par code, sur le comportement actuel ; la refonte n'a lieu qu'une fois ces tests verts.** Repli : si la refonte dépasse une étape M, second module et test de parité (le plan le réécrit alors) | | E1, E2 |
 | 19 | **Combien de données charger pour une semaine ?** | seulement ce que le verdict lit : séances de la semaine et de la ressource, salles, indisponibilités, plages, événements, effectifs ; **sans coordonnées ni données de contact**. Le poids est mesuré en E1 et écrit dans la PR ; au-delà d'un seuil fixé après mesure, chargement par vue | | E1 |
 | 20 | **Garder FullCalendar pour la grille, sous la contrainte d'un seul arrêt de tabulation (RI-17) ?** | oui pour le rendu et le glisser (`interaction`, sans dépendance nouvelle) ; une **couche clavier** de Planner : un seul `tabindex` dans la grille, flèches entre séances, mode déplacement. Les créneaux se montrent en **événements d'arrière-plan**. Si E4 montre que la couche ne tient pas, la question revient avec une grille propre en CSS | | E4 |
 | 21 | **Valeur des 5 commandes visibles** | celles du § 3.15 de la vision ; vérifiées par le test de cinq planificateurs avant le code d'E4 | | E4 |
 | 22 | **Arabe** : RI-28 (bloquante) demande l'arabe pour tout texte ajouté ; l'application n'a pas d'arabe (UIX-04) | **les textes du studio sont écrits en français, anglais et arabe** dans leurs fichiers dès E2 ; l'affichage de droite à gauche et la police arabe viennent avec UIX-04, mais le studio n'utilise que des propriétés logiques et règle `direction` de FullCalendar | | E2 |
 | 23 | **Rôle qui voit le studio en lecture** | direction et observateur en lecture (`planning.lire`), sans « Appliquer » ni « Publier » ; secrétariat selon la matrice d'ADM-01 | | E2 |
 | 24 | **Examens et réservations** : le studio les déplace-t-il ? | non au départ ; ils comptent comme occupations dans le verdict | | — |
+| 25 | **Règle de l'enseignant et de l'appel** (vision, questions 18 et 19) | **mois publié** : version publiée, appel compris ; **mois jamais publié** : travail. Un seul module décide (`seancesDeLEnseignant.js`) | **Décidée (7 déc.)** | E9 |
+| 26 | **Créer une séance sur un mois publié : l'enseignant est-il prévenu ?** (vision, question 22 ; `createAffectation`) | **non** : la publication le prévient avec la liste de ses changements ; sur un mois jamais publié, comportement actuel | | E9 |
+| 27 | **Les sept lectures de séance à faire changer** (vision, question 23) | écran, agenda exporté, « Mes classes » (séance en cours), appel, appel hors ligne, rappel d'appel, quiz et lien visio ; les outils du planificateur gardent le travail | | E9 |
+| 28 | **Retirer de la grille** : quelle carte ? | `annuler` avec le motif « à reprogrammer » : le geste appelle le report « plus tard » existant (`reportPlusTard.js`), pas une carte nouvelle | | E5 |
 
 ## 4. Solution
 
@@ -129,7 +134,8 @@ flowchart LR
     LS --> VA[validerAffectation]
     LS --> ES[enregistrerSeance<br/>sans notifierChangementSeance]
     ES --> HIST[HistoriqueAffectation<br/>studio:lot-id]
-    EV -. parité testée .- VA
+    VA -->|appelle| EV
+    SE[planning/seancesDeLEnseignant.js<br/>publié si mois publié, sinon travail] --> LEC[écran, agenda, appel, quiz…]
     CAT[Catalogue d'EDT-03<br/>raisons, solutions] --> EV
     LOC[studio/local.js<br/>chaîne profondeur 2] --> EV
     LOC -. E8 .-> NOY[Deplacements du noyau]
@@ -144,7 +150,8 @@ flowchart LR
 | Appliquer un lot | `planning.ecrire` | rôle 9 | **chaque séance** du lot ; une séance hors portée refuse le lot en bloc |
 | Forcer une violation forçable | `planning.forcer` | rôle 9 | séance |
 | Verrouiller, déverrouiller | `planning.ecrire` | rôle 9 | séance |
-| Réarrangement local, génération | `planning.generer` | rôle 9 | école |
+| Réarrangement local, demande à l'assistant | `planning.ecrire` | rôle 9 | séance (ils proposent, n'écrivent rien) |
+| Génération complète | `planning.generer` | rôle 9 | école |
 | Publier, demander la validation | `planning.publier`, `planning.proposer` | rôle 9 | école |
 | Valider (EDT-10) | `planning.valider` | direction | école |
 
@@ -161,15 +168,18 @@ Les services vivent dans `backend/services/planning/studio/`, les routes sous `/
 | `POST /api/studio-planification/lots/:id/annuler` | construit le **lot inverse** à partir de l'historique (il n'applique rien : il le renvoie, RI-54) |
 | `POST /api/studio-planification/reorganisation` | réarrangement local autour d'un déplacement : rend des cartes, n'écrit rien |
 | `PUT /api/studio-planification/seances/:id/verrou` | pose ou retire le verrou |
+| `GET /api/studio-planification/a-placer?portee=` | séances à placer : `a_reprogrammer` et séances déduites du volume (vision, § 3.7) |
+| `POST /api/studio-planification/publication/resume` | (filière, mois) à publier d'après l'écart avec les lignes publiées, séances changées, **enseignants et étudiants prévenus** comptés séparément |
 
 ### Format de la carte de changement (partagé avec IAG-02)
 
-Une carte est un objet JSON sans effet par lui-même :
+Une carte est un objet JSON sans effet par lui-même. **Une seule enveloppe** pour les propositions du studio et celles d'IAG-02 : le champ **`objet`** dit sur quoi elle porte. **`seance`** : un changement de séance, avec les cinq types ci-dessous ; **`disponibilite`** et **`effectif`** : propositions de l'assistant (disponibilité d'enseignant, effectif de groupe), qui ne passent **ni par `validerAffectation` ni par le lot** et s'appliquent par leur service à « Confirmer » (IAG-02). **Le lot n'accepte que `objet = seance`.** Pour une carte `disponibilite` ou `effectif`, `type`, `seance` et `apres` portent la même forme réduite à leur objet (définie dans IAG-02).
 
 ```json
 {
   "id": "…", "version": 1,
   "origine": "main" | "generation" | "reorganisation" | "assistant",
+  "objet": "seance" | "disponibilite" | "effectif",
   "type": "deplacer" | "changer_salle" | "changer_enseignant" | "placer" | "annuler",
   "seance": { "id": 0, "avant": { "creneau": "…", "salle": "…", "enseignant": "…", "date": "…" } },
   "apres": { "creneau": "…", "salle": "…", "enseignant": "…", "date": "…" },
@@ -203,14 +213,31 @@ Un code **bloquant** de `validerAffectation` donne « Impossible » ; un code no
 
 ### « À placer » et le verrou (RI-57, RI-58)
 
-- **« À placer (n) »** est un panneau avec son compte, visible tant que n > 0. Il liste les séances sans créneau : celles qu'une génération n'a pas placées (avec leur raison), celles qu'un changement de structure a libérées, celles qu'on a retirées de la grille. On tire une séance vers la grille, ou « Placer… » ouvre « Déplacer vers… ».
+- **« À placer (n) »** est un panneau avec son compte, visible tant que n > 0 (vision, § 3.7). Une séance exige une date et un créneau : il n'existe pas de séance « sans place » en base. La liste a **deux provenances** : (1) des séances **déjà au statut `a_reprogrammer`** : report « plus tard » ou geste « Retirer de la grille » (question 28), qui gardent leur date et leur créneau d'origine, n'occupent aucune ressource et se publient « reportée · date à venir » ; **rien de nouveau à enregistrer**, placer une telle séance lui donne date, créneau et salle (`planifie`) par `enregistrerSeance`, avec le verdict ; (2) des séances **que la génération n'a pas pu placer** : elles **ne sont pas des lignes**, elles se **déduisent** du volume de chaque enseignement (heures prévues moins séances existantes) par une fonction de lecture, avec la raison d'EDT-03 ; placer l'une d'elles **crée** une séance (carte `placer`). Elles sont recalculées à chaque ouverture, donc ne se périment pas. **Aucune migration** pour la liste. On tire une séance vers la grille, ou « Placer… » ouvre « Déplacer vers… ».
 - **Le verrou** est un champ sur `Affectations` : verrouillée oui ou non, par qui, quand (**migration**, question 9 de la vision). Une séance verrouillée montre un cadenas ; un geste sur elle est refusé avec sa raison ; **la génération et l'assistant la laissent en place**. Le verrou remplace l'épinglage recalculé de `probleme.js:174-186`.
 
 ### Appliquer, annuler, publier
 
 1. **Appliquer le lot** : `lots` revalide chaque séance dans une transaction, écrit **sans appeler `notifierChangementSeance`** et journalise `studio:lot-<id>`. Message : « 4 séances déplacées. Annuler ce lot. »
 2. **Annuler ce lot** : `lots/:id/annuler` lit `HistoriqueAffectation`, **renvoie le lot inverse**, que la personne voit puis applique.
-3. **Publier** : point unique, appelé par le studio ; EDT-04 y publie, EDT-10 y ajoute la demande de validation. Le résumé compte séances changées, personnes prévenues, conflits restants (RI-55). **Une seule notification par personne.**
+3. **Publier** : point unique, appelé par le studio ; EDT-04 y publie, EDT-10 y ajoute la demande de validation. L'écran liste les **(filière, mois)** à publier d'après l'écart avec les lignes publiées, **sans case par classe** (`publierEdtDuMois` publie toutes les classes d'une filière pour un mois) ; tout est coché, chaque ligne se décoche ; un mois jamais publié y apparaît « première publication ». Le résumé compte séances changées, **enseignants et étudiants prévenus** (séparément), conflits restants (RI-55). **Une seule notification par personne** : après toutes les publications choisies, le serveur compare les lignes publiées avant et après, **séance par séance, toutes classes confondues**, regroupe par enseignant (celui de la nouvelle ligne et celui de l'ancienne s'il a changé) et envoie **un message par enseignant** : la liste de **ses** changements (douze lignes au plus, puis « et N autres », comme `CHANGEMENTS_MAX_MESSAGE`).
+
+### Ce que voient l'enseignant et l'appel (règle du chef, 7 déc.)
+
+Le module `backend/services/planning/seancesDeLEnseignant.js` (sœur de `seancesDeLEtudiant`) est **le seul** à décider. Pour une séance, il regarde son **mois** : si au moins une de ses classes a une version publiée de ce mois, il rend la **ligne publiée** (source `publie`) ; sinon la **séance de travail** (source `travail`). Une séance nouvelle, créée sur un mois publié, **n'existe donc pas** pour l'enseignant avant la publication. Les écrans ne recalculent rien.
+
+| Lecture | Fichier | Avec la règle |
+|---|---|---|
+| Écran de l'enseignant | `EmploiDuTempsEnseignant.jsx:22`, `affectationController.js:200` | module |
+| Agenda exporté | `calendrier/ics.js:211-228` | module |
+| « Mes classes » : séance en cours, prochaine, état de l'appel | `planning/mesClasses.js` | module ; **les classes** restent déduites des services et des séances de travail |
+| Appel et appel hors ligne | `presences/appel.js:109-110`, `presences/horsLigne.js:48` | module |
+| Rappel d'appel | `presences/rappelAppel.js:31,45` | module |
+| Quiz depuis une séance | `quiz/lancement.js:31`, `studio/sessions.js:48-52`, `quiz/parties.js:75` | module : sur un mois publié, seule une séance publiée porte un quiz (404 sinon) |
+| Lien visio | `planning/lienVisio.js:32-36` | module |
+| Statistiques, suivi, imprévus, report, occupations | `statistiquesController.js`, `suivi.js`, `imprevus.js`, `occupations.js` | **inchangés** : outils du planificateur, ils lisent le travail |
+
+**Créer une séance sur un mois publié.** `createAffectation` prévient aujourd'hui l'enseignant à la création (`notifierNouvelleAffectation`). **Sur un mois publié, il ne le fait plus** : la séance est un changement non publié, la publication prévient. Sur un mois jamais publié, comportement inchangé (question 26). Les modifications (`notifierChangementSeance`) suivent la même règle à l'étape 9. La régression est testée : `createAffectation` sur un mois jamais publié garde sa notification.
 
 ### Réarrangement local (E7)
 
@@ -224,15 +251,20 @@ Le noyau garde son contrat actuel pour la génération. Pour la réorganisation,
 
 | Fichier | Créé / modifié | Rôle | Taille visée |
 |---|---|---|---|
-| `shared/planning/verdict/` (module pur) | créé | évaluation d'un déplacement sur un jeu de données, mêmes codes que `validerAffectation` | ≤ 250 par fichier |
+| `shared/planning/verdict/` (module pur) | créé | évaluation d'un déplacement sur un jeu de données, mêmes codes que `validerAffectation`, **appelé par elle** | ≤ 250 par fichier |
 | `backend/services/planning/studio/semaine.js` | créé | jeu de données d'une semaine, numéro de version, sans coordonnées | ≤ 200 |
 | `backend/services/planning/studio/lots.js` | créé | transaction : droits et portée, concurrence, revalidation, journal, lot inverse | ≤ 250 |
 | `backend/services/planning/studio/verrou.js` | créé | pose et retrait du verrou, refus d'un geste sur une séance verrouillée | ≤ 120 |
 | `backend/services/planning/studio/local.js` | créé | réarrangement local, profondeur 2 (E7), contrat réutilisable par le noyau (E8) | ≤ 250 |
 | `backend/controllers/studioPlanificationController.js`, `backend/routes/studioPlanificationRoutes.js` | créés | les cinq routes, `exigerDroit` et `exigerPortee`, limiteur de débit | ≤ 200, ≤ 50 |
-| `backend/services/planning/seances.js` | modifié | accepter une transaction extérieure ; un lot n'appelle pas `notifierChangementSeance` | +30 |
+| `backend/services/planning/seances.js` | modifié | accepter une transaction extérieure ; un lot n'appelle pas `notifierChangementSeance` ; `validerAffectation` (`affectationRules.js`) est refondue pour appeler le module partagé (étape 1) | +30 |
+| `backend/services/planning/seancesDeLEnseignant.js` | créé | publié si mois publié, travail sinon ; source rendue ; décide pour l'écran, l'agenda, l'appel et le quiz | ≤ 200 |
+| `backend/services/planning/studio/publication.js` | créé | (filière, mois) à publier, résumé, **notification unique par enseignant** | ≤ 200 |
+| `backend/services/planning/studio/aPlacer.js` | créé | `a_reprogrammer` et séances déduites du volume | ≤ 150 |
+| lectures de l'enseignant (écran, `ics.js`, `mesClasses.js`, `appel.js`, `horsLigne.js`, `rappelAppel.js`, `lancement.js`, `sessions.js`, `parties.js`, `lienVisio.js`) | modifiées | appellent le module, un test par lecture | +10 à +30 chacune |
+| `backend/controllers/affectationController.js` | modifié | `createAffectation` ne notifie plus sur un mois publié | +15 |
 | `backend/migrations/<numéro à réserver>` et `backend/models/Affectation.js` | créé / modifié | colonnes `verrouillee`, `verrouillee_par`, `verrouillee_le` (nullables) | — |
-| `backend/tests/studio-planification/*.test.js` | créés | parité des verdicts, lots, verrou, portée, isolation | — |
+| `backend/tests/studio-planification/*.test.js` | créés | caractérisation de `validerAffectation`, lots, verrou, portée, isolation, lectures de l'enseignant, notification unique | — |
 | `frontend/src/pages/emploi-du-temps/StudioPlanification.jsx` | créé | page du studio | ≤ 250 |
 | `frontend/src/components/studio-planification/` | créé | grille, couche clavier, carte de séance accessible, panneau « À placer », lot, cartes, « Déplacer vers… », annonceur | ≤ 200 chacun |
 | `frontend/src/services/api.js`, `frontend/src/i18n/studioPlanification.{fr,en,ar}.js` | modifiés / créés | appels et textes | — |
@@ -242,14 +274,14 @@ Le noyau garde son contrat actuel pour la génération. Pour la réorganisation,
 
 ## 6. Données et migration
 
-- **Une migration, à l'étape E5** : trois colonnes nullables sur `Affectations` pour le verrou (`verrouillee`, `verrouillee_par`, `verrouillee_le`). **Numéro à demander au coordinateur** (schéma partagé avec EDT, décision du chef du 18 nov.). Étendre puis contracter : colonnes nullables, aucune contrainte nouvelle, une base qui a déjà des données n'est pas modifiée (toutes les séances restent non verrouillées).
-- **Aucune migration dans les autres étapes** : le lot vit dans le navigateur ; l'historique réutilise `HistoriqueAffectation` (action `modification`, `commentaire` = `studio:lot-<id>`) ; le brouillon visible est l'écart entre les séances vivantes et la dernière publication.
+- **Une migration, à l'étape E5** : trois colonnes nullables sur `Affectations` pour le verrou (`verrouillee`, `verrouillee_par`, `verrouillee_le`). **Numéro à demander au coordinateur, pas avant le code** (schéma partagé avec EDT, décision du chef du 18 nov.). Étendre puis contracter : colonnes nullables, aucune contrainte nouvelle, une base qui a déjà des données n'est pas modifiée (toutes les séances restent non verrouillées).
+- **Aucune migration dans les autres étapes** : le lot vit dans le navigateur ; l'historique réutilise `HistoriqueAffectation` (action `modification`, `commentaire` = `studio:lot-<id>`) ; le brouillon visible est l'écart entre les séances vivantes et la dernière publication ; **la liste « À placer » n'en demande aucune** (séances `a_reprogrammer` existantes, autres déduites). Si le chef demande d'enregistrer les séances non placées (vision, question 20, réponse contraire), une migration de plus sera à réserver.
 - Le **jeu de données** n'est pas stocké : il est calculé à chaque lecture.
 
 ## 7. Sécurité, isolation et exigences produit
 
 - **Droits** : tableau du § 4, tous d'ADM-01 ; 403 hors rôle, 404 hors portée (réponse 4) ; le serveur relit rôles et portée en base à chaque requête. Le rôle 9 exige la double authentification (A3).
-- **Dernier mot du serveur (EP-14)** : le verdict du navigateur **n'écrit rien**. `lots` revalide chaque séance avec `validerAffectation`, y compris le verrou et la concurrence (`updatedAt`, version du jeu de données). Le test de parité empêche que les deux divergent sans qu'on le voie (risque R1 de la vision).
+- **Dernier mot du serveur (EP-14)** : le verdict du navigateur **n'écrit rien**. `lots` revalide chaque séance avec `validerAffectation`, y compris le verrou et la concurrence (`updatedAt`, version du jeu de données). L'évaluateur étant **le même code** des deux côtés, il n'y a pas de parité à tester : les **tests de caractérisation** de `validerAffectation` (étape 1) garantissent qu'il se comporte comme avant.
 - **Données personnelles (loi 09-08)** : le jeu de données ne contient que noms, disponibilités et affectations utiles au verdict, **jamais coordonnées**. Il passe dans le navigateur de la personne autorisée seulement, sous les mêmes droits que la grille actuelle. **À soumettre à un avis juridique** : la durée de garde du journal des lots et son niveau de détail.
 - **Isolation (EP-12)** : base par école choisie par le nom d'hôte ; un test vérifie qu'une séance d'une autre école est introuvable (404).
 - **Journal** : qui a appliqué un lot, qui a verrouillé, qui a forcé, avec le numéro du lot. Le journal de sécurité actuel ne couvre aucun événement de planification : le plan ajoute ces événements à la **liste fermée** de `backend/services/journalSecurite.js` ou les écrit dans `HistoriqueAffectation` (à trancher en E3).
@@ -303,10 +335,13 @@ Aucun pays supposé : jours, créneaux, régimes, fériés et campus viennent de
 
 ## 8. Tests
 
-- **Parité des verdicts** : pour un jeu de séances couvrant **chaque code** de `validerAffectation`, le module partagé et le serveur rendent les mêmes codes. Un test échoue si l'un des deux change seul.
+- **Caractérisation** : pour un jeu de séances couvrant **chaque code** de `validerAffectation`, le comportement **avant** la refonte est figé par un test ; il reste vert après. Le module partagé et le serveur sont **le même code** ; un test vérifie en plus que le navigateur et le serveur chargent les mêmes données pour la même séance.
 - **Un test par raison** (RI-52) : chaque code bloquant affiche sa raison, sa ressource et sa solution.
 - **Lots** : tout ou rien (une séance refusée n'écrit aucune autre) ; 409 si une séance a changé ou si la version du jeu est périmée ; aucune notification à l'application, une seule par personne à la publication ; forçage sans justification refusé ; séance hors portée refuse le lot ; lot inverse exact.
 - **Droits** : un compte hors du rôle 9 reçoit 403 ; un objet hors portée, 404 ; direction en lecture sans « Appliquer ».
+- **Lectures de l'enseignant** : un test par lecture du § 4 ; sur un mois **publié**, une séance déplacée non publiée est vue à son ancienne place et l'appel ne l'ouvre pas à la nouvelle date ; une séance nouvelle non publiée est absente de l'écran, de l'agenda, de l'appel et du quiz ; sur un mois **jamais publié**, tout est lu dans le travail ; « Mes classes » garde ses classes.
+- **Notification** : « Appliquer » ne notifie personne ; « Publier » envoie **un message par enseignant**, avec **ses** changements seulement ; l'ancien enseignant d'une séance reprise est prévenu ; un enseignant sans changement ne reçoit rien ; `createAffectation` sur un mois publié ne notifie pas, sur un mois jamais publié notifie.
+- **« À placer »** : une séance `a_reprogrammer` s'y trouve et se place ; une séance non placée par la génération se déduit du volume et disparaît une fois placée.
 - **Verrou** : un geste, une génération et une carte de l'assistant respectent une séance verrouillée.
 - **Régression** : `PUT /affectations/:id` garde son comportement (409, forçage, notification) ; `enregistrerSeance` sans transaction extérieure est inchangé.
 - **Parcours Playwright** : glisser à la souris ; au doigt (tablette) ; au clavier ; clic puis clic ; toucher puis toucher (390 px) ; annuler trois gestes ; réseau coupé ; arabe en `dir="rtl"`.
@@ -317,18 +352,21 @@ Aucun pays supposé : jours, créneaux, régimes, fériés et campus viennent de
 
 Chaque étape est une PR de taille M au plus, avec sa fiche de session et **la grille de relecture d'écran** (`regles-interface.md`, § 9) dans sa description. **Aucun code avant : le visa du chef sur la vision et sur ce plan ; le lot c2 d'ADM-01 ; #391 ; EDT-03 fusionnée.**
 
-1. **Mesure et contrat** (M) : module partagé (squelette), `semaine.js`, banc `bench/studio/`, test de parité ; mesure du verdict et du jeu de données ; **les seuils autres que 400 ms et le poids maximal sont écrits ici**.
+1. **Caractérisation, mesure et contrat** (M) : **tests de caractérisation de `validerAffectation`**, puis module partagé (squelette) et refonte de `validerAffectation` pour l'appeler, `semaine.js`, banc `bench/studio/` ; mesure du verdict et du jeu de données ; **les seuils autres que 400 ms et le poids maximal sont écrits ici**. Si les tests montrent que la refonte dépasse une étape M, repli sur un second module avec test de parité.
 2. **Verdict et raisons** (M) : page du studio en lecture, trois états sur la grille, raisons d'EDT-03, textes en trois langues, propriétés logiques.
 3. **Glisser, lot, « Appliquer »** (M) : `interaction` en import dynamique, lot, annuler et refaire, `lots.js`, sans publication.
 4. **Clavier, « Déplacer vers… », tactile** (M) : couche clavier, `role="status"`, clic puis clic, toucher puis toucher, palette, axe-core.
-5. **« À placer » et verrou** (M, **migration**) : colonnes, `verrou.js`, panneau, cadenas, génération qui respecte le verrou.
+5. **« À placer » et verrou** (M, **migration du verrou seule**) : colonnes, `verrou.js`, `aPlacer.js`, panneau, cadenas, génération qui respecte le verrou.
 6. **Historique, annulation d'un lot, écart au publié, résumé de publication** (M) : lot inverse, journal des lots, point « publier ».
 7. **Réarrangement local** (M) : `local.js`, cartes avant et après.
 8. **Noyau** (M, après MOT-14 E4) : même contrat branché sur `Deplacements`, mesuré.
+9. **Lectures de l'enseignant et notification à la publication** (M) : `seancesDeLEnseignant.js`, les dix lectures du § 4, `createAffectation` sans notification sur un mois publié, `publication.js` (une notification par enseignant). **À faire avant l'étape 6**, numérotée 9 pour garder les références des autres plans.
 
 ## 10. Risques et retour arrière
 
-- **Les deux verdicts divergent** : le test de parité les compare code par code ; le serveur garde le dernier mot et le studio sait afficher « le serveur a refusé » avec la raison.
+- **La refonte de `validerAffectation` casse un comportement** : tests de caractérisation d'abord, un par code ; repli sur un second module avec test de parité.
+- **Une lecture de séance échappe à la règle** : la revue du § 4 porte sur les fichiers qui nomment `id_user_enseignant` et n'est pas exhaustive ; chaque lecture a son test, et la liste se complète au code (vision, question 23).
+- **Séance commune à deux filières** dont une seule est publiée : l'enseignant voit la ligne publiée ou le travail selon le mois de **ses** classes ; le studio le signale à la publication.
 - **Le jeu de données est trop lourd** : mesuré en E1 ; chargement par vue au besoin.
 - **FullCalendar ne tient pas le clavier à un seul arrêt** : question 20 ; repli sur une grille propre.
 - **EDT-10 n'est pas là** : le studio appelle un point « publier » unique, qu'EDT-10 complète.
@@ -340,7 +378,7 @@ Chaque étape est une PR de taille M au plus, avec sa fiche de session et **la g
 
 - Scénarios côte à côte (P-96).
 - Le solveur et le noyau eux-mêmes (MOT-14) ; l'exposition du noyau en REST.
-- La génération vue de l'utilisateur et le contrôle « Prêt à générer ? » : plan à part (vision, § 7).
+- La génération vue de l'utilisateur et le contrôle « Prêt à générer ? » : [plan à part](generation-vue-utilisateur.md).
 - Les contraintes de génération (MOT-13c) et l'assistant en langage naturel (IAG-02).
 - L'arabe affiché de droite à gauche et la police arabe (UIX-04).
 - La lecture libre de l'historique (route désactivée) ; le déplacement d'examens et de réservations (question 24).
