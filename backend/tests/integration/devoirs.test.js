@@ -138,7 +138,8 @@ describe("Faire le devoir", () => {
         expect(body.rendus).toBe(2);
         expect(body.etudiants.map((e) => [e.prenom, e.note])).toEqual([["Mintsa", 20], ["Yanis", 8]]);
         expect((await (await loginAs(etudiant)).get(`/api/devoirs/${idDevoir}/resultats`)).status).toBe(403);
-        expect((await (await loginAs(autreEnseignant)).get(`/api/devoirs/${idDevoir}/resultats`)).status).toBe(403);
+        // ADM-01 : hors de ses devoirs, la reponse est 404, comme un devoir qui n'existe pas
+        expect((await (await loginAs(autreEnseignant)).get(`/api/devoirs/${idDevoir}/resultats`)).status).toBe(404);
         const donnes = (await (await loginAs(enseignant)).get("/api/devoirs")).body.data;
         expect(donnes).toEqual([expect.objectContaining({ id: idDevoir, rendus: 2, moyenne: 14 })]);
     });
@@ -189,7 +190,8 @@ describe("Faire le devoir", () => {
     });
 
     test("suppression réservée aux enseignants du module", async () => {
-        expect((await (await loginAs(autreEnseignant)).send("delete", `/api/devoirs/${idDevoir}`)).status).toBe(403);
+        // ADM-01 : hors de ses devoirs, la réponse est 404, comme un devoir qui n'existe pas
+        expect((await (await loginAs(autreEnseignant)).send("delete", `/api/devoirs/${idDevoir}`)).status).toBe(404);
         expect((await (await loginAs(enseignant)).send("delete", `/api/devoirs/${idDevoir}`)).body).toEqual({ supprime: true });
         expect(await Devoir.count()).toBe(0);
     });
