@@ -21,16 +21,36 @@ export const exigerDroit = (droit) => (req, res, next) => {
 };
 
 /**
+ * Le compte a le droit sur cet objet, ou la ressource est la sienne (annexe : « soi, DIR, SCO,
+ * PED ») : le titulaire garde l'accès à sa fiche sans qu'aucun rôle du personnel ne soit requis.
+ * L'identifiant vient du paramètre d'URL seul, jamais du corps. Pose req.estSoi, que exigerPortee
+ * honore : la fiche de soi-même n'a pas de portée. À placer après authenticateToken.
+ */
+export const exigerDroitOuSoi = (droit, idParam = "id") => (req, res, next) => {
+    if (!req.user) return nonConnecte(res);
+    const id = Number.parseInt(req.params[idParam], 10);
+    if (Number.isInteger(id) && id === req.user.id_user) {
+        req.estSoi = true;
+        return next();
+    }
+    if (!aDroit(req.user, droit)) {
+        return res.status(403).json({ message: "Accès refusé", error: "Votre rôle ne permet pas cette action", code: "DROIT_REQUIS" });
+    }
+    return next();
+};
+
+/**
  * Exige que l'objet de la requête soit dans la portée du compte, pour ce droit (§ 4.3 : chaque
  * rôle a ses propres portées). resoudre(req) renvoie les couples (filière, niveau) de l'objet
  * (services/habilitations/portee.js), ou null s'il n'existe pas. Un compte qui a le droit sans
  * limite de portée (secrétariat, direction, responsable à portée école) passe sans lecture ; l'objet
- * introuvable reste au contrôleur. À placer après exigerDroit(droit).
+ * introuvable reste au contrôleur. La fiche de soi-même (exigerDroitOuSoi) n'a pas de portée. À
+ * placer après exigerDroit(droit).
  */
 export const exigerPortee = (droit, resoudre) => async (req, res, next) => {
     try {
         if (!req.user) return nonConnecte(res);
-        if (droitSansPortee(req.user, droit)) return next();
+        if (req.estSoi || droitSansPortee(req.user, droit)) return next();
         const couples = await resoudre(req);
         if (!couples || !objetDansPortee(req.user, couples, droit)) return introuvable(res);
         return next();
