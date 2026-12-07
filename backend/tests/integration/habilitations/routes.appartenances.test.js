@@ -80,10 +80,20 @@ test("R28 et R29 : l'écriture des appartenances est réservée à la scolarité
     expect((await appel("vie", "delete", `/api/appartenances/etudiant/${COMPTES.etu2.id_user}/groupe/${groupeB.id_groupe}`)).status).toBe(403);
 });
 
-test("R30 : l'étudiant lit la sienne, jamais celle d'un autre ; le personnel lit", async () => {
+test("R30 : l'étudiant lit la sienne, jamais celle d'un autre ; le personnel lit, le rôle 4 dans sa portée", async () => {
     expect((await appel("etu", "get", `/api/appartenances/etudiant/${COMPTES.etu.id_user}`)).status).toBe(200);
     expect((await appel("etu", "get", `/api/appartenances/etudiant/${COMPTES.etu2.id_user}`)).status).toBe(403);
     expect((await appel("sco", "get", `/api/appartenances/etudiant/${COMPTES.etu2.id_user}`)).status).toBe(200);
+    // L'annexe admet aussi l'enseignant et l'intervenant (ils suivent les élèves par l'espace de cours)
+    expect((await appel("ens", "get", `/api/appartenances/etudiant/${COMPTES.etu2.id_user}`)).status).toBe(200);
+    // Le rôle 4 est marqué PED* : il ne lit que les étudiants dont un groupe est dans sa portée
+    expect((await appel("pedF1", "get", `/api/appartenances/etudiant/${COMPTES.etu.id_user}`)).status).toBe(200);
+    const dehors = await appel("pedF1", "get", `/api/appartenances/etudiant/${COMPTES.etu2.id_user}`);
+    const absent = await appel("pedF1", "get", "/api/appartenances/etudiant/999999");
+    expect(dehors.status).toBe(404);
+    expect(dehors.body).toEqual(absent.body);
+    // Un compte hors de la ligne R30 (comptabilité) est refusé avant toute lecture
+    expect((await appel("cpt", "get", `/api/appartenances/etudiant/${COMPTES.etu.id_user}`)).status).toBe(403);
 });
 
 test("R31 : les étudiants d'un groupe — lecture du personnel, 404 hors portée du rôle 4", async () => {

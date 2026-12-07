@@ -3,10 +3,10 @@ import { Appartenir, Etudiant, Groupe, Users } from "../models/index.js";
 import { authenticateToken } from "../middleware/index.js";
 import { exigerDroit, exigerPortee } from "../middleware/habilitationMiddleware.js";
 import { detailErreur } from "../middleware/errorHandler.js";
+import { exigerSuiviEleve } from "../middleware/porteeReferentiel.js";
 import { pick } from "../utils/validationHelper.js";
 import { droitSansPortee } from "../services/habilitations/matrice.js";
 import { conditionPortee, couplesDuGroupe } from "../services/habilitations/portee.js";
-import { codesRoles } from "../services/habilitations/roles.js";
 
 const router = express.Router();
 
@@ -16,14 +16,9 @@ const router = express.Router();
 router.use(authenticateToken);
 
 // R30 : soi-même, ou le personnel qui suit les élèves (direction, scolarité, rôles 4, 9 et 11,
-// enseignants et intervenants). La garde lit les rôles du compte, jamais Users.role, qui vaut
-// « personnel » pour la scolarité et fermerait la route à ceux qui la tiennent.
-const SUIT_LES_ELEVES = ["admin_systeme", "direction", "scolarite", "resp_pedagogique", "resp_planification", "resp_salles", "vie_scolaire", "enseignant", "intervenant"];
-const soiOuPersonnel = (req, res, next) => {
-    if (!req.user) return res.status(401).json({ message: "Authentification requise" });
-    if (Number(req.params.id_etudiant) === req.user.id_user || codesRoles(req.user).some((code) => SUIT_LES_ELEVES.includes(code))) return next();
-    return res.status(403).json({ message: "Accès refusé", error: "Votre rôle ne permet pas cette action", code: "DROIT_REQUIS" });
-};
+// enseignants et intervenants), le rôle 4 dans sa portée seulement. La garde est dans le
+// middleware du lot (exigerSuiviEleve) : elle lit les rôles du compte, jamais Users.role, qui
+// vaut « personnel » pour la scolarité et fermerait la route à ceux qui la tiennent.
 
 // Identité de l'étudiant, sans téléphone ni avatar
 const UTILISATEUR = { model: Users, as: "user", attributes: ["id_user", "nom", "prenom", "email", "actif"] };
@@ -103,7 +98,7 @@ router.delete("/etudiant/:id_etudiant/groupe/:id_groupe", exigerDroit("appartena
 });
 
 // 🔍 Récupérer le groupe d'un étudiant
-router.get("/etudiant/:id_etudiant", soiOuPersonnel, async (req, res) => {
+router.get("/etudiant/:id_etudiant", exigerSuiviEleve(), async (req, res) => {
     try {
         const appartenance = await Appartenir.findOne({
             where: { id_user_etudiant: req.params.id_etudiant },
