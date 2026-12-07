@@ -1,10 +1,10 @@
 ---
-// Accueil, section 1 : ouverture (C2 de l'expertise, textes visés le 19 nov. ; mise en page de VIT-23). Le logo à l'horloge (ses
-// aiguilles tournent au chargement et au survol), « Planner » en surtitre, la promesse en h1, l'accroche, « Demander une démonstration »
-// et « Voir les applications », la ligne des rôles, et l'illustration de l'emploi du temps à côté (choix A du chef, 26 nov.).
+// Accueil, section 1 : ouverture. Le logo à l'horloge, le titre, l'accroche, les deux boutons, la ligne des rôles,
+// et la semaine capturée dans le cadre d'ordinateur (chargée tout de suite).
 import OuverturePage from '../socle/OuverturePage.astro';
 import BoutonPrincipal from '../socle/BoutonPrincipal.astro';
 import Logo from '../socle/Logo.astro';
+import CaptureEcran from './CaptureEcran.astro';
 import { traductions } from '../../i18n/index.js';
 import { chemin, cheminContact } from '../../i18n/langues.js';
 
@@ -18,7 +18,9 @@ const commun = traductions(langue, 'commun');
 const roles = ['direction', 'scolarite', 'enseignants', 'etudiants'];
 ---
 <OuverturePage id="ouverture-titre" surtitre={t('ouverture.surtitre')} titre={t('ouverture.titre')} relief={t('ouverture.relief')}
-  accroche={t('ouverture.accroche')} accrocheForte image="planning">
+  accroche={t('ouverture.accroche')} accrocheForte>
+  <CaptureEcran slot="visuel" ecran="semaine-groupe" langue={langue} alt={t('ouverture.capture')} chargement="eager"
+    tailles="(min-width: 60rem) 26rem, 90vw" />
   <Logo anime class="ouverture-logo" slot="marque" />
   <BoutonPrincipal slot="actions" href={cheminContact(langue)}>{commun('navigation.demonstration')}</BoutonPrincipal>
   <BoutonPrincipal slot="actions" href="#applications" variante="contour">{commun('navigation.voirLesApplications')}</BoutonPrincipal>
