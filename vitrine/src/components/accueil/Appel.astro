@@ -1,13 +1,8 @@
 ---
-// Accueil, section 3 : l'appel par QR code. Section sombre ; texte d'un côté, téléphone de l'autre.
-import Section from '../socle/Section.astro';
-import Titre from '../socle/Titre.astro';
-import Accroche from '../socle/Accroche.astro';
+// Accueil : l'appel d'une séance, avec la capture à la place du téléphone dessiné.
+import SectionDeuxColonnes from '../socle/SectionDeuxColonnes.astro';
 import BoutonPrincipal from '../socle/BoutonPrincipal.astro';
-import Apparition from '../socle/Apparition.astro';
-import CadreAppareil from '../socle/CadreAppareil.astro';
-import Duo from '../socle/Duo.astro';
-import IllustrationAppel from './IllustrationAppel.astro';
+import CaptureEcran from './CaptureEcran.astro';
 import { chemin, pageModule } from '../../i18n/langues.js';
 
 interface Props {
@@ -17,26 +12,15 @@ interface Props {
 
 const { t, langue } = Astro.props;
 ---
-<Section id="appel" ton="sombre" large etiquette="appel-titre">
-  <Duo>
-    <Apparition slot="texte">
-      <div class="texte">
-        <Titre id="appel-titre" surtitre={t('appel.surtitre')}>{t('appel.titre')}</Titre>
-        <Accroche>{t('appel.texte')}</Accroche>
-        <BoutonPrincipal href={chemin(langue, pageModule('presences'))} variante="lien">{t('appel.lien')}</BoutonPrincipal>
-      </div>
-    </Apparition>
-    <Apparition delai={0.15}>
-      <div class="telephone">
-        <CadreAppareil type="telephone" label={t('appel.illustration.label')}>
-          <IllustrationAppel t={t} />
-        </CadreAppareil>
-      </div>
-    </Apparition>
-  </Duo>
-</Section>
+<SectionDeuxColonnes id="appel" ton="sombre" titre={t('appel.titre')}>
+  <div class="texte">
+    <p>{t('appel.texte')}</p>
+    <BoutonPrincipal href={chemin(langue, pageModule('presences'))} variante="lien">{t('appel.lien')}</BoutonPrincipal>
+  </div>
+  <CaptureEcran ecran="appel-seance" langue={langue} alt={t('appel.capture')} pleine={false} />
+</SectionDeuxColonnes>
 
 <style>
-  .texte { display: grid; gap: var(--espace-3); justify-items: inherit; }
-  .telephone { display: grid; justify-items: center; }
+  .texte { display: grid; gap: var(--espace-3); justify-items: start; }
+  p { line-height: 1.5; }
 </style>

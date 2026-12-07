@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { urlsImages } from './poids-srcset.mjs';
 
 export const SEUIL_OCTETS = 200 * 1024; // 204 800
 export const GZIP_MIN = 1024;
@@ -112,28 +113,16 @@ function resoudreUrl(racine, depuisFichier, urlBrute) {
   return absolu;
 }
 
-function premierSrcset(srcset) {
-  const premier = srcset.split(',')[0]?.trim();
-  if (!premier) return null;
-  return premier.split(/\s+/)[0];
-}
-
-function urlsDepuisHtml(html) {
-  const urls = [];
+function urlsDepuisHtml(html, poidsDe) {
+  const urls = urlsImages(html, poidsDe);
   const attrs = [
     /<link\b[^>]*\brel=["'](?:stylesheet|preload|modulepreload)["'][^>]*\bhref=["']([^"']+)["']/gi,
     /<link\b[^>]*\bhref=["']([^"']+)["'][^>]*\brel=["'](?:stylesheet|preload|modulepreload)["']/gi,
     /<script\b[^>]*\bsrc=["']([^"']+)["']/gi,
-    /<img\b[^>]*\bsrc=["']([^"']+)["']/gi,
-    /<source\b[^>]*\bsrcset=["']([^"']+)["']/gi,
-    /<source\b[^>]*\bsrc=["']([^"']+)["']/gi,
   ];
   for (const re of attrs) {
     let m;
-    while ((m = re.exec(html))) {
-      const brut = re.source.includes('srcset') ? premierSrcset(m[1]) : m[1];
-      if (brut) urls.push(brut);
-    }
+    while ((m = re.exec(html))) urls.push(m[1]);
   }
   return urls;
 }
@@ -212,7 +201,11 @@ export function mesurerPage(racine, pageHtml) {
   enrichir(racineAbs, pageAbs, vus, langue);
 
   const html = fs.readFileSync(pageAbs, 'utf8');
-  for (const url of urlsDepuisHtml(html)) {
+  const poidsDe = (url) => {
+    const cible = resoudreUrl(racineAbs, pageAbs, url);
+    return cible ? tailleTransferee(cible) : 0;
+  };
+  for (const url of urlsDepuisHtml(html, poidsDe)) {
     const cible = resoudreUrl(racineAbs, pageAbs, url);
     if (cible) enrichir(racineAbs, cible, vus, langue);
   }

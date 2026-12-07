@@ -1,0 +1,27 @@
+---
+// Capture du supérieur dans le cadre d'ordinateur. Les deux WebP ont le même cadrage, 1440×900 et 720×450.
+// pleine ajoute le fichier de 1 440 px. Une page n'en charge qu'un : EP-19 compte le plus lourd de chaque srcset.
+// 40 rem correspond à la colonne. L'ouverture passe une largeur plus étroite. L'arabe n'est pas publié : le français sert de repli.
+import CadreOrdinateur from '../socle/CadreOrdinateur.astro';
+
+interface Props {
+  ecran: 'semaine-groupe' | 'seance-non-placee' | 'report-valide' | 'appel-seance';
+  langue: string;
+  alt: string;
+  chargement?: 'eager' | 'lazy';
+  tailles?: string;
+  pleine?: boolean;
+}
+
+const { ecran, langue, alt, chargement = 'lazy', tailles = '(min-width: 900px) 40rem, 90vw', pleine = true } = Astro.props;
+const code = langue === 'en' ? 'en' : 'fr';
+const base = `/captures/${ecran}/${code}`;
+const srcGrande = pleine ? `${base}-1440.webp` : `${base}-720.webp`;
+---
+<CadreOrdinateur
+  petite={{ src: `${base}-720.webp`, largeur: 720 }}
+  grande={{ src: srcGrande, largeur: pleine ? 1440 : 720, hauteur: pleine ? 900 : 450 }}
+  alt={alt}
+  chargement={chargement}
+  tailles={tailles}
+/>

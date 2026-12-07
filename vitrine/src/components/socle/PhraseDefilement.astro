@@ -1,0 +1,35 @@
+---
+// Paragraphe complet, avec une coloration CSS liée à son passage dans la fenêtre.
+interface Props {
+  texte: string;
+}
+
+const { texte } = Astro.props;
+---
+<p class="phrase-defilement">{texte}</p>
+
+<style>
+  .phrase-defilement {
+    max-inline-size: 42ch;
+    color: var(--bleu-profond);
+    font-size: var(--titre-moyen);
+    font-weight: 650;
+    line-height: 1.25;
+    text-wrap: pretty;
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (forced-colors: none) {
+    @supports (animation-timeline: view()) and (animation-range: entry 0% cover 50%) {
+      .phrase-defilement {
+        animation: coloration 1s linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 50%;
+      }
+    }
+  }
+
+  @keyframes coloration {
+    from { color: var(--gris-texte); }
+    to { color: var(--bleu-profond); }
+  }
+</style>
