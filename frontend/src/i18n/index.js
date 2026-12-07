@@ -21,6 +21,9 @@ import personnesEn from './personnes.en.js';
 import avisStageFr from './avisStage.fr.js';
 import avisStageEn from './avisStage.en.js';
 import avisStageAr from './avisStage.ar.js';
+import convocationsFr from './convocations.fr.js';
+import convocationsEn from './convocations.en.js';
+import convocationsAr from './convocations.ar.js';
 import annuaireFr from './annuaire.fr.js';
 import annuaireEn from './annuaire.en.js';
 import annuaireAr from './annuaire.ar.js';
@@ -108,6 +111,7 @@ i18n.use(initReactI18next).init({
             offresStage: offresStageFr,
             simulations: simulationsFr,
             avisStage: avisStageFr,
+            convocations: convocationsFr,
             annuaire: annuaireFr,
             conventions: conventionsFr,
             documents: documentsFr,
@@ -140,6 +144,7 @@ i18n.use(initReactI18next).init({
             offresStage: offresStageEn,
             simulations: simulationsEn,
             avisStage: avisStageEn,
+            convocations: convocationsEn,
             annuaire: annuaireEn,
             conventions: conventionsEn,
             documents: documentsEn,
@@ -153,6 +158,7 @@ i18n.use(initReactI18next).init({
     ar: {
         translation: {
             avisStage: avisStageAr,
+            convocations: convocationsAr,
             annuaire: annuaireAr,
             conventions: conventionsAr,
             suiviStage: suiviStageAr,

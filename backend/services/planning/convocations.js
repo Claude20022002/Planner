@@ -101,12 +101,22 @@ export const convocationsDeLEpreuve = async (examen) => {
     };
 };
 
+/**
+ * La liste « à afficher » (sans signature, collée à la porte) n'est proposée qu'au supérieur (profil
+ * `universite`) : décision du chef du 7 déc. (question 9), à reposer avant toute école qui compte des mineurs.
+ */
+const varianteAffichage = async () => {
+    const { lireALEcole } = await import("../moteur/valeurs/valeursDeLEcole.js");
+    return (await lireALEcole([])).profil === "universite";
+};
+
 /** Listes d'émargement d'une épreuve, salle par salle (ou d'une seule salle), rangées par place. */
 export const listesEmargement = async (examen, idSalle = null) => {
     const salles = examen.salles.filter((s) => idSalle === null || s.id_salle === idSalle);
     const lignes = await avecIdentites(await PlacementExamen.findAll({ where: { id_session: examen.id_session, id_salle: salles.map((s) => s.id_salle) } }));
     return {
         examen: await entete(examen),
+        variante_affichage: await varianteAffichage(),
         dernier_placement: dernierPlacement(lignes),
         salles: salles.map((s) => ({
             id_salle: s.id_salle,

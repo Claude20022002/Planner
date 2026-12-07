@@ -1,4 +1,5 @@
 import { resetDatabase, closeDatabase, createUser, loginAs } from "./helpers/testApp.js";
+import { poserReglages, retirerReglages } from "./helpers/reglagesMoteur.js";
 import { Appartenir, Campus, Cours, Filiere, Groupe, Notification, PlacementExamen, Salle } from "../../models/index.js";
 
 /**
@@ -130,6 +131,14 @@ describe("EDT-06 : places à la publication", () => {
         const uneSalle = await clients.admin.get(`/api/examens/${examen.id_session}/emargement?salle=${ref.salles.b.id_salle}`);
         expect(uneSalle.body.salles.map((s) => s.salle)).toEqual(["N-CVC-B"]);
         expect((await clients.admin.get(`/api/examens/${examen.id_session}/emargement?salle=${ref.salles.c.id_salle}`)).status).toBe(404);
+    });
+
+    test("la liste « à afficher » n'est proposée qu'au supérieur (question 9, chef, 7 déc.)", async () => {
+        for (const [profil, proposee] of [["universite", true], ["college", false]]) {
+            const version = await poserReglages([{ cle: "ETA.ID.PROFIL", valeur: profil }]);
+            expect((await clients.admin.get(`/api/examens/${examen.id_session}/emargement`)).body.variante_affichage).toBe(proposee);
+            await retirerReglages(version);
+        }
     });
 
     test("toutes les convocations, rangées par nom, pour l'administration seule", async () => {
