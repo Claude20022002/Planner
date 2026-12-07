@@ -1,5 +1,7 @@
-// Données fictives des quatre écrans du supérieur. Aucun nom d'école réelle, aucune personne réelle.
+// Données fictives des écrans du supérieur. Aucun nom d'école réelle, aucune personne réelle.
 // La carte de la semaine n'affiche pas type_cours : le nom de la séance porte CM, TD ou TP.
+
+import { preuvesPages, reponsePage } from './donnees-pages.mjs';
 
 export const DATE = '2027-01-04T10:00:00Z';
 export const HORLOGE = '2027-01-04T07:00:00Z';
@@ -89,6 +91,10 @@ export function creerDemo(langue) {
   const admin = {
     id_user: 1, prenom: 'Sami', nom: 'Solan', email: 'administration@example.test', role: 'admin',
   };
+  const etudiant = {
+    id_user: 11, prenom: 'Inès', nom: 'Morel', email: 'etudiant@example.test', role: 'etudiant',
+  };
+  const profil = { role: 'admin' };
   const rapport = {
     id_snapshot: 3,
     seances_creees: 42,
@@ -148,14 +154,16 @@ export function creerDemo(langue) {
     raison: t.raison,
     report: langue === 'ar' ? 'مقبولة' : langue === 'en' ? 'Approved' : 'Approuvée',
     appel: ['Inès', langue === 'ar' ? 'المناداة' : langue === 'en' ? 'Roll call' : 'Appel'],
+    ...preuvesPages(langue),
   };
   return {
     preuves,
+    profil,
     repondre(chemin) {
       if (chemin === '/api/etablissement') {
         return { nom: t.ecole, nom_court: 'Planner', produit: 'Planner', logo: null, modele_edt: 'planner' };
       }
-      if (chemin === '/api/auth/me') return { user: admin };
+      if (chemin === '/api/auth/me') return { user: profil.role === 'etudiant' ? etudiant : admin };
       if (chemin === '/api/auth/csrf-token') return { csrfToken: 'demonstration' };
       if (chemin === '/api/calendrier/annees') return annees;
       if (chemin.startsWith('/api/filieres')) return pageDe([filiere]);
@@ -169,6 +177,8 @@ export function creerDemo(langue) {
       if (chemin.startsWith('/api/notifications/')) return [];
       if (chemin.startsWith('/api/presences/seances/')) return appel;
       if (chemin === '/api/quiz/config') return { actif: false };
+      const page = reponsePage(chemin, langue);
+      if (page !== null) return page;
       return null;
     },
   };

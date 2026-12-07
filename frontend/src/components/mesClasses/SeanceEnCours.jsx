@@ -9,7 +9,7 @@ import { libelleSeance, nomClasse } from './classe';
  * ils ne sont pas attachés à une classe (retours du 21 octobre).
  * `options` : { devoirs } dit si les devoirs sont proposés.
  */
-export default function SeanceEnCours({ classe, locale, options, onAppel, onDevoir, onSupports }) {
+export default function SeanceEnCours({ classe, locale, options, onAppel, onDevoir, onDevoirFichier, onSupports }) {
   const { t } = useTranslation();
   const seance = classe.prochaine_seance;
   const appelPrincipal = seance?.appel && seance.appel !== 'ferme';
@@ -39,6 +39,11 @@ export default function SeanceEnCours({ classe, locale, options, onAppel, onDevo
           {options.devoirs && (
             <Button variant="outlined" startIcon={<Quiz />} onClick={() => onDevoir(classe)}>
               {t('classes.page.devoir')}
+            </Button>
+          )}
+          {onDevoirFichier && (
+            <Button variant="outlined" onClick={() => onDevoirFichier(classe)}>
+              {t('devoirsFichier.donnerClasse')}
             </Button>
           )}
           <Button variant="outlined" startIcon={<LocalLibrary />} onClick={() => onSupports(classe)}>

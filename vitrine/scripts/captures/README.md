@@ -21,11 +21,13 @@ Relancer le script Remotion avec `--images-seules` pour refaire les images d’a
 
 ## Écrans du supérieur (VIT-29b)
 
-Le script `prendre-superieur.mjs` lance le frontend (Vite, port 5196) et répond aux appels `/api` avec des données fictives. Il écrit quatre écrans, en français et en anglais, chacun en 1440 px et en 720 px. L'arabe s'ajoute avec l'option `--arabe`.
+Le script `prendre-superieur.mjs` lance le frontend (Vite, port 5196) et répond aux appels `/api` avec des données fictives. Il écrit sept écrans, en français et en anglais, chacun en 1440 px et en 720 px. L'arabe s'ajoute avec l'option `--arabe`.
 
 `vitrine/public/captures/<écran>/<langue>-<largeur>.webp`
 
-Les écrans sont la semaine d'un groupe (CM, TD, TP), une séance non placée avec sa raison, une demande de report approuvée, et l'appel d'une séance. Le script s'arrête si un de ces fichiers manque, ou si le texte visible contient une adresse de messagerie publique, une adresse IP, ou le nom HESTIM.
+Les écrans sont la semaine d'un groupe (CM, TD, TP), une séance non placée avec sa raison, une demande de report approuvée, l'appel d'une séance, l'occupation des salles, les liens publiés d'un cours, et la liste des annonces reçues. Le script s'arrête si un de ces fichiers manque, ou si le texte visible contient une adresse de messagerie publique, une adresse IP, ou le nom HESTIM.
+
+L'occupation des salles est l'écran retenu pour la page Socle. À 720 px, les barres et les noms de salles se lisent sur toute la largeur. La charge des enseignants est un tableau dans une demi-colonne. Les noms et les heures deviennent trop petits.
 
 L'arabe est désactivé par défaut. Ces captures ajoutaient des libellés après le chargement, alors que l'application n'a pas de catalogue arabe. Les jours restaient en anglais et les dates en français. Les publier montrerait une traduction qui n'existe pas. Le site public construit le français et l'anglais. Le script garde l'arabe dans `textes-arabe.mjs` et pose `dir="rtl"` seulement avec `--arabe`, quand l'application aura un catalogue arabe.
 

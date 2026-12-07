@@ -89,3 +89,17 @@ test('bibliothèque : un 401 sans code déclenche aussi le renouvellement', asyn
   await expect(client.biblio('/modules/supports?codes[]=X')).resolves.toEqual({ supports: {} });
   expect(fetch.mock.calls[0][0]).toBe('https://planner.test/biblio/api/modules/supports?codes[]=X');
 });
+
+test("les appels suivent l'installation courante, lue à chaque appel", async () => {
+  fetch.mockResolvedValue(reponse(200, { ok: true }));
+  require('../src/config').definirOrigine('https://autre.test');
+  await client.planner('/auth/me');
+  await client.biblio('/documents');
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual(['https://autre.test/api/auth/me', 'https://autre.test/biblio/api/documents']);
+});
+
+test('sans installation, aucun appel ne part', async () => {
+  require('../src/config').definirOrigine(null);
+  await expect(client.planner('/auth/me')).rejects.toMatchObject({ code: 'CONFIG_HTTP' });
+  expect(fetch).not.toHaveBeenCalled();
+});
