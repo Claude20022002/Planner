@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth } from '../../auth/AuthContext';
+import { origine } from '../../config';
 import PropositionAlertes from '../../alertes/PropositionAlertes';
 import { espace, useTheme } from '../../theme';
 import { HAUTEUR_ONGLETS, Verre } from '../../verre/Verre';
@@ -29,7 +30,10 @@ export default function Onglets() {
   const marges = useSafeAreaInsets();
   const router = useRouter();
   if (etat === 'chargement') return <View style={{ flex: 1, backgroundColor: couleurs.fond }} />;
-  if (etat !== 'connecte') return <Redirect href="/connexion" />;
+  // Mot de passe provisoire : rien d'autre tant qu'il n'est pas changé (MOB-11)
+  if (etat === 'motDePasseAChanger') return <Redirect href="/changer-mot-de-passe" />;
+  // Sans adresse d'école, son écran d'abord (MOB-07)
+  if (etat !== 'connecte') return <Redirect href={origine() ? '/connexion' : '/installation'} />;
 
   const options = (nom, titre) => ({
     title: titre,

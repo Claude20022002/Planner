@@ -37,6 +37,22 @@ export const fileDeModeration = async (user, filtres = {}) => {
 };
 
 /**
+ * Écrit la décision, à condition que le dépôt attende encore (garde SQL sur `statut`). Deux
+ * modérateurs peuvent ouvrir la même file : sans cette condition, les deux lectures verraient
+ * « en attente » et la seconde décision écraserait la première sans bruit. Le second reçoit donc
+ * un 409, et la ligne garde la décision du premier.
+ */
+export const appliquerDecision = async (document, { statut, user, motif }) => {
+    const [lignes] = await DocumentBibliotheque.update(
+        { statut, id_user_moderateur: user.id_user, modere_le: new Date(), motif_refus: statut === "refuse" ? motif : null },
+        { where: { id_document: document.id_document, statut: "en_attente" } }
+    );
+    if (!lignes) throw new ErreurMetier("Ce document a été modéré entre-temps : la file affichée n'était plus à jour", 409, "DEJA_MODERE");
+    await document.reload();
+    return vueDe(document, user);
+};
+
+/**
  * Décision sur un dépôt : `publier` ou `refuser` (le refus exige un motif, que l'auteur lira).
  * Un document qui n'attend plus de décision répond 409 : la file a pu être traitée entre-temps.
  */
@@ -53,6 +69,5 @@ export const modererDocument = async (user, uid, { decision, motif } = {}) => {
     if (!document || document.portee !== "ecole") throw introuvable();
     if (document.statut !== "en_attente") throw new ErreurMetier("Ce document n'attend pas de décision", 409);
 
-    await document.update({ statut, id_user_moderateur: user.id_user, modere_le: new Date(), motif_refus: decision === "refuser" ? motifSur : null });
-    return vueDe(document, user);
+    return appliquerDecision(document, { statut, user, motif: motifSur });
 };

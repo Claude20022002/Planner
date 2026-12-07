@@ -1,6 +1,7 @@
-import { DocumentDelivre, JournalSecurite } from "../../models/index.js";
+import { DocumentDelivre } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { LIMITES_DOCUMENT } from "../../../shared/documents.js";
+import { journaliser } from "../journalSecurite.js";
 import { documentIntrouvable, exigerAdmin, presenterDocument } from "./commun.js";
 
 /**
@@ -12,28 +13,18 @@ import { documentIntrouvable, exigerAdmin, presenterDocument } from "./commun.js
  * publique annonce la révocation et sa date ; le motif reste interne à l'école.
  */
 
-const borner = (texte, max) => (texte == null ? null : String(texte).slice(0, max));
-
 /**
- * Trace de la révocation. Le service de journal (services/journalSecurite.js) tient une liste
- * fermée d'événements, hors du périmètre de ce chantier : l'écriture passe donc par le modèle, avec
- * les mêmes bornes. Un journal muet ne bloque jamais l'action journalisée.
- * À reprendre dans EVENEMENTS (« document_revoque ») quand ce fichier entre dans un périmètre.
+ * Trace de la révocation par le journal de sécurité, dont la liste d'événements est fermée :
+ * « document_revoque » y est déclaré (services/journalSecurite.js). Le service ne lève jamais :
+ * un journal muet ne bloque pas l'action journalisée.
  */
-const journaliserRevocation = async (document, { acteur, motif, contexte }) => {
-    try {
-        await JournalSecurite.create({
-            evenement: "document_revoque",
-            id_user: document.id_user,
-            id_acteur: acteur?.id_user ?? null,
-            ip: borner(contexte?.ip, 45),
-            user_agent: borner(contexte?.user_agent, 255),
-            details: { id_document: document.id_document, code: document.code_verification, motif },
-        });
-    } catch (erreur) {
-        console.error("Journal de sécurité :", erreur.message);
-    }
-};
+const journaliserRevocation = (document, { acteur, motif, contexte }) =>
+    journaliser(contexte, {
+        evenement: "document_revoque",
+        id_user: document.id_user,
+        acteur,
+        details: { id_document: document.id_document, code: document.code_verification, motif },
+    });
 
 /**
  * Révoque un document ; rend la vue d'administration (motif compris). Un document déjà révoqué ou

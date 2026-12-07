@@ -1,12 +1,13 @@
-import { API_BIBLIO, API_PLANNER, configurationSure } from '../config';
-import { effacerJetons, enregistrerJetons, lireIdentifiantInstallation, lireJetons } from '../auth/stockage';
+import { ADRESSE_PROPOSEE, apiBiblio, apiPlanner, configurationSure, origine } from '../config';
+import { effacerJetons, enregistrerJetons, lireIdentifiantInstallation, lireJetons, oublierIdentifiantInstallation } from '../auth/stockage';
 
 /**
  * Client HTTP de l'application : jeton d'accès de Planner en Bearer, en-tête X-Client: mobile
  * (Planner renvoie alors ses jetons dans le corps), et X-Appareil, l'identifiant de l'installation
  * (appel par QR). Un jeton expiré est renouvelé une seule fois (une seule requête de renouvellement
  * même si plusieurs appels échouent en même temps) ; si le renouvellement échoue, la session est
- * perdue et l'application revient à la connexion.
+ * perdue et l'application revient à la connexion. Les jetons ne partent que vers l'installation qui
+ * les a émis (MOB-07) : venus d'une autre, ils sont effacés sans être envoyés.
  */
 
 export class ErreurApi extends Error {
@@ -28,29 +29,47 @@ let installation = null;
 // Lu une fois ; sans trousseau disponible, l'en-tête est simplement absent
 const identifiantInstallation = () => (installation ??= lireIdentifiantInstallation().catch(() => null));
 
+/** Changement d'installation : l'identifiant suivant est tiré à nouveau (MOB-07, question 6). */
+export const renouvelerIdentifiantInstallation = async () => {
+  installation = null;
+  await oublierIdentifiantInstallation();
+};
+
+// Les jetons, seulement s'ils viennent de l'installation courante
+const jetonsSurs = () => (jetons && jetons.origine === origine() ? jetons : null);
+
 export const definirSurSessionPerdue = (rappel) => {
   surSessionPerdue = rappel;
 };
 
-export const chargerJetons = async () => {
-  jetons = await lireJetons();
-  return jetons;
-};
-
 export const definirJetons = async (nouveaux) => {
-  jetons = nouveaux;
-  if (nouveaux) await enregistrerJetons(nouveaux);
+  jetons = nouveaux ? { ...nouveaux, origine: nouveaux.origine ?? origine() } : null;
+  if (jetons) await enregistrerJetons(jetons);
   else await effacerJetons();
 };
 
-export const jetonsCourants = () => jetons;
+export const chargerJetons = async () => {
+  const lus = await lireJetons();
+  // Session ouverte avant MOB-07 (jetons sans origine) : rattachée à l'adresse de la construction
+  if (lus && !lus.origine && ADRESSE_PROPOSEE && origine() === ADRESSE_PROPOSEE) await definirJetons({ ...lus, origine: ADRESSE_PROPOSEE });
+  // Jetons d'une autre installation : effacés sans être envoyés
+  else if (lus && lus.origine !== origine()) await definirJetons(null);
+  else jetons = lus;
+  return jetons;
+};
+
+export const jetonsCourants = () => jetonsSurs();
+
+/** Une session est-elle gardée sur le téléphone, quelle que soit son installation ? */
+export const sessionOuverte = () => Boolean(jetons);
 
 /** En-têtes d'une image ou d'un fichier lu hors de fetch (composant Image, téléchargement) */
-export const entetesAuthentifies = () => ({ 'X-Client': 'mobile', ...(jetons?.acces ? { Authorization: `Bearer ${jetons.acces}` } : {}) });
+export const entetesAuthentifies = () => ({ 'X-Client': 'mobile', ...(jetonsSurs()?.acces ? { Authorization: `Bearer ${jetonsSurs().acces}` } : {}) });
 
 const appeler = async (url, { method = 'GET', body, auth = true } = {}) => {
-  if (!configurationSure) throw new ErreurApi(0, 'Configuration non sécurisée', 'CONFIG_HTTP');
-  const appareil = url.startsWith(API_PLANNER) ? await identifiantInstallation() : null;
+  if (!configurationSure()) throw new ErreurApi(0, 'Configuration non sécurisée', 'CONFIG_HTTP');
+  const surs = jetonsSurs();
+  const appareil = url.startsWith(`${apiPlanner()}/`) ? await identifiantInstallation() : null;
   const controleur = new AbortController();
   const minuterie = setTimeout(() => controleur.abort(), DELAI_MS);
   try {
@@ -62,7 +81,7 @@ const appeler = async (url, { method = 'GET', body, auth = true } = {}) => {
         ...(appareil ? { 'X-Appareil': appareil } : {}),
         // Formulaire avec fichier (photo) : le type multipart et sa limite sont posés par fetch
         ...(body !== undefined && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
-        ...(auth && jetons?.acces ? { Authorization: `Bearer ${jetons.acces}` } : {}),
+        ...(auth && surs?.acces ? { Authorization: `Bearer ${surs.acces}` } : {}),
       },
       body: body instanceof FormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
       signal: controleur.signal,
@@ -85,8 +104,9 @@ const appeler = async (url, { method = 'GET', body, auth = true } = {}) => {
 const renouveler = () => {
   renouvellementEnCours ??= (async () => {
     try {
-      if (!jetons?.renouvellement) throw new Error('aucun jeton');
-      const { reponse, donnees } = await appeler(`${API_PLANNER}/auth/refresh`, { method: 'POST', body: { refresh_token: jetons.renouvellement }, auth: false });
+      const surs = jetonsSurs();
+      if (!surs?.renouvellement) throw new Error('aucun jeton');
+      const { reponse, donnees } = await appeler(`${apiPlanner()}/auth/refresh`, { method: 'POST', body: { refresh_token: surs.renouvellement }, auth: false });
       if (!reponse.ok || !donnees?.access_token) throw new Error('refus');
       await definirJetons({ acces: donnees.access_token, renouvellement: donnees.refresh_token });
       return true;
@@ -106,7 +126,7 @@ const renouveler = () => {
 export const requete = async (base, chemin, options = {}) => {
   let { reponse, donnees } = await appeler(`${base}${chemin}`, options);
   // StudyLib répond 401 sans code : même traitement que Planner pour un jeton expiré
-  const aRenouveler = reponse.status === 401 && options.auth !== false && (base === API_BIBLIO || CODES_RENOUVELLEMENT.has(donnees?.code));
+  const aRenouveler = reponse.status === 401 && options.auth !== false && (base === apiBiblio() || CODES_RENOUVELLEMENT.has(donnees?.code));
   if (aRenouveler && (await renouveler())) {
     ({ reponse, donnees } = await appeler(`${base}${chemin}`, options));
   }
@@ -114,5 +134,5 @@ export const requete = async (base, chemin, options = {}) => {
   return donnees;
 };
 
-export const planner = (chemin, options) => requete(API_PLANNER, chemin, options);
-export const biblio = (chemin, options) => requete(API_BIBLIO, chemin, options);
+export const planner = (chemin, options) => requete(apiPlanner(), chemin, options);
+export const biblio = (chemin, options) => requete(apiBiblio(), chemin, options);
