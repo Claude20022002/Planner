@@ -5,7 +5,7 @@
 | Fait par | agent Qoder |
 | Chantier | ADM-01 (avenant des douze rôles), lot P7 — cours et travail à faire |
 | Dossier de travail | `.travaux\adm-01c3b-cours-devoirs` |
-| Dernier commit | `ca1b5c78` |
+| Dernier commit | `e58c7794` |
 
 ## Objectif de la session
 
@@ -48,6 +48,13 @@ ADM-01 § 4.10 : « introuvable », et non 403 qui révélerait son existence).
   mis à jour : résultats d'un devoir d'autrui (403 → 404) et lecture de la Bibliothèque par
   l'étudiant de la classe (404 → 200, R133).
 
+- `e58c7794` — ADM-01 : lot P7, fusion du lot b corrigé (matrice et migration rejouable).
+  L'amont avait bougé pendant le lot : `feat/adm-01b-roles-comptes` est passé de `9243da5f` à
+  `1c17095b` (correctif du lot a). La fusion est propre — aucun fichier commun. Vérifié après
+  fusion : la définition des quatre droits utilisés (`espace_cours.lire`, `espace_cours.ecrire`,
+  `devoirs.lire`, `devoirs.rendre`) est identique dans la nouvelle matrice ; seules une entrée
+  ajoutée (`disponibilites.lire`) et la résolution des portées changent, sans effet sur ce lot.
+
 Écarts assumés, à trancher par le chef :
 
 1. La matrice admet VIE sur `espace_cours.lire` (donc sur R128, R133 et R146) alors que l'annexe ne
@@ -68,12 +75,14 @@ ADM-01 § 4.10 : « introuvable », et non 403 qui révélerait son existence).
 - `npx eslint .` : 0 erreur, 16 avertissements, tous préexistants (dont `max-lines` sur
   `services/quiz/devoirs.js`, 323 lignes à HEAD 308 — seuil local de 300 dépassé avant le lot).
 - `npm test` (unitaires backend) : 899 tests, 72 suites, vert — deux passes (avant et après les
-  corrections de tests d'intégration).
+  corrections de tests d'intégration) ; 900 tests après fusion de l'amont (le lot a ajouté ses cas).
 - Intégration, famille du lot : `espaceCours`, `devoirs`, `devoirsFichier`, `ouvertureCours`,
   `appelClasse`, `presences`, `mesClasses`, `jeux`, `accessControl`, `bibliothequeApi` → 133/135 au
   premier passage, les deux échecs étant des attentes anciennes corrigées ; 24/24 aux deux suites
   relancées après correction.
 - `backend/tests/integration/habilitations/routes.cours.test.js` : 31/31 (121 s).
+- Après fusion de l'amont, les trois suites qui portent le lot (`routes.cours`, `espaceCours`,
+  `devoirs`) relancées ensemble : 55/55.
 - Dossier `habilitations/` (attribution, controle, socle, migration) : 31/31.
 - `node scripts/verifier-neutre.mjs` : vert.
 - Base de test dédiée : `adm01p7_test` sur `127.0.0.1:3309` (conteneur `hestim_mysql_test2`).
