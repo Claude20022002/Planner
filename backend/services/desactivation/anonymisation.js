@@ -1,6 +1,7 @@
 import { AbonnementCalendrier, AppareilEtudiant, Desactivation, Enseignant, Etudiant, MfaCodeSecours, Users } from "../../models/index.js";
-import sequelize from "../../config/db.js";
+import { enTransaction } from "../../models/acces.js";
 import { ErreurMetier } from "../planning/enseignements.js";
+import { effacerContributionsQuestions } from "../cours/questions/purge.js";
 import { empreinteInutilisable } from "../comptes.js";
 import { journaliser } from "../journalSecurite.js";
 import { effacerCopiesDe } from "../devoirs/purgerFichiers.js";
@@ -20,7 +21,8 @@ export const anonymiser = async (acteur, idUser, contexte = null) => {
     // Copies de cette personne d'abord : si MinIO échoue, le compte n'est pas anonymisé.
     await effacerCopiesDe(user.id_user);
     const empreinte = await empreinteInutilisable();
-    await sequelize.transaction(async (transaction) => {
+    await enTransaction(async (transaction) => {
+        await effacerContributionsQuestions(idUser, { transaction });
         await Users.update(
             {
                 nom: "Ancien compte",
