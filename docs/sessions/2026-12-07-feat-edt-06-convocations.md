@@ -13,7 +13,7 @@ EDT-06, convocations aux examens : **la conception seule.** Le plan, les questio
 
 ## Plan
 
-[docs/conception/emploi-du-temps/edt-06-convocations.md](../conception/emploi-du-temps/edt-06-convocations.md), **en attente de visa**. Il propose une migration (une table `PlacementsExamen`) : il va donc au chef.
+[docs/conception/emploi-du-temps/edt-06-convocations.md](../conception/emploi-du-temps/edt-06-convocations.md), **visé par le chef le 7 déc.** (réponse transmise par le coordinateur dans #422). Il porte une migration (**0111**, table `PlacementsExamen`).
 
 ## Fait
 
@@ -50,15 +50,23 @@ Les 14 questions sont au § 3 du plan.
 
 Les réponses sont reportées au § 3 et au § 6 du plan.
 
+**Visa du chef, 7 déc. (transmis par le coordinateur dans [#422](https://github.com/Claude20022002/Planner/issues/422), écrit dans `decisions.md`, `ebaf4260`) :**
+- migration **0111** (`PlacementsExamen`) ;
+- questions 1 à 6, 8 et 11 à 13 : les propositions du plan ;
+- questions 7, 10 et 14 : comme le coordinateur les a tranchées ;
+- question 9 : la liste d'émargement du plan, avec la variante « à afficher » **pour le supérieur seulement** ; la question sera reposée avant toute école qui compte des mineurs.
+
+Le visa est reporté dans la ligne « Validé », au § 3, au § 6 et au § 7 du plan.
+
 ## État laissé
 
-- Pour `suivi.md` (le coordinateur le reporte) : EDT-06 → plan écrit, **en attente de visa du chef** (migration), PR du plan ouverte.
+- Pour `suivi.md` (le coordinateur le reporte) : EDT-06 → **plan visé par le chef le 7 déc.** (migration 0111), PR du plan (#429) à fusionner.
 - Aucun code.
 
 ## Reste à faire, dans l'ordre
 
-1. Attendre le visa du chef et ses réponses aux questions 1 à 6, 8, 9, 11 à 13 ; les reporter au § 3, puis commiter.
-2. Puis, avec la migration 0111, les étapes 2 à 5 du § 9 du plan.
+1. Le coordinateur fusionne #429.
+2. Le code, sur une nouvelle branche `feat/edt-06-convocations-code`, partie de `main` après #429 : les étapes 2 à 5 du § 9 du plan, avec la migration 0111.
 
 ## Commandes
 
@@ -74,9 +82,10 @@ feat/edt-06-convocations, dans le dossier ..\travaux-planner\edt-06-convocations
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/emploi-du-temps/edt-06-convocations.md
 et cette fiche (docs/sessions/2026-12-07-feat-edt-06-convocations.md).
-Fait : plan écrit (bdcc4768), 14 questions au § 3, PR du plan ouverte.
-Reste : visa et réponses du chef (7, 10, 14 déjà retenues par le coordinateur ; migration 0111 réservée),
-puis les étapes 2 à 5 du § 9.
+Fait : plan écrit (bdcc4768), visé par le chef le 7 déc. (migration 0111 ; question 9 : variante
+« à afficher » pour le supérieur seulement), PR du plan #429.
+Reste : après la fusion de #429, coder les étapes 2 à 5 du § 9 sur feat/edt-06-convocations-code,
+partie de main.
 Règles : aucun code avant le visa ; questions avant toute supposition ;
 fiche à jour ; suivi.md non modifié ; Whissy pousse ses propres branches, jamais main.
 ```
