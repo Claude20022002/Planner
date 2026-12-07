@@ -21,6 +21,21 @@ export const exigerDroit = (droit) => (req, res, next) => {
 };
 
 /**
+ * Exige que l'identifiant de la route soit celui du compte : son profil, ses notifications, ses
+ * appareils (annexe, lignes R236 à R240, R386 et R388). Un droit de repli, facultatif, ouvre en
+ * plus les identifiants des autres comptes (`comptes.lire` pour la fiche d'un compte, SYS). Le
+ * refus est un 403 `DROIT_REQUIS`, comme un droit manquant : la réponse ne dit pas si l'objet
+ * existe. À placer après exigerDroit("compte.soi") ou exigerDroit("notifications.soi").
+ */
+export const exigerSoi = (idParam = "id", droitDeRepli = null) => (req, res, next) => {
+    if (!req.user) return nonConnecte(res);
+    const id = Number.parseInt(req.params[idParam], 10);
+    if (Number.isInteger(id) && id === req.user.id_user) return next();
+    if (droitDeRepli && aDroit(req.user, droitDeRepli)) return next();
+    return res.status(403).json({ message: "Accès refusé", error: "Vous ne pouvez accéder qu'à vos propres ressources", code: "DROIT_REQUIS" });
+};
+
+/**
  * Exige que l'objet de la requête soit dans la portée du compte, pour ce droit (§ 4.3 : chaque
  * rôle a ses propres portées). resoudre(req) renvoie les couples (filière, niveau) de l'objet
  * (services/habilitations/portee.js), ou null s'il n'existe pas. Un compte qui a le droit sans
