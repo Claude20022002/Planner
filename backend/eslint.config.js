@@ -24,7 +24,6 @@ const CONNEXION_DEJA_IMPORTEE = [
     "controllers/creneauController.js",
     "controllers/enseignantController.js",
     "controllers/enseignementController.js",
-    "controllers/salleController.js",
     "controllers/statistiquesController.js",
     "controllers/userController.js",
     "services/annonces/annonces.js",

@@ -40,6 +40,8 @@ import reservationRoutes from "./routes/reservationRoutes.js";
 import examenRoutes from "./routes/examenRoutes.js";
 import imprevuRoutes from "./routes/imprevuRoutes.js";
 import suiviRoutes from "./routes/suiviRoutes.js";
+// Suivi d'un stage (STA-02, lot 2) : présence en entreprise et jalons, plus la page du tuteur
+import suiviStageRoutes, { suiviStagePubliques } from "./routes/suiviStageRoutes.js";
 import preparationRoutes from "./routes/preparationRoutes.js";
 import integrationRoutes from "./routes/integrationRoutes.js";
 import pushTokenRoutes from "./routes/pushTokenRoutes.js";
@@ -50,6 +52,7 @@ import sessionJeuRoutes from "./routes/sessionJeuRoutes.js";
 import quizDirectRoutes from "./routes/quizDirectRoutes.js";
 import activiteRoutes from "./routes/activiteRoutes.js";
 import annonceRoutes from "./routes/annonceRoutes.js";
+import offreStageRoutes, { offreStagePubliques } from "./routes/offreStageRoutes.js";
 import agendaRoutes from "./routes/agendaRoutes.js";
 import presenceRoutes from "./routes/presenceRoutes.js";
 import devoirRoutes from "./routes/devoirRoutes.js";
@@ -61,6 +64,15 @@ import etablissementRoutes from "./routes/etablissementRoutes.js";
 import studioQuizRoutes from "./routes/studioQuizRoutes.js";
 import passationRoutes from "./routes/passationRoutes.js";
 import supervisionRoutes from "./routes/supervisionRoutes.js";
+// Avis de stage et idées de projet (STA-03, docs/conception/stages/sta-03-avis-idees.md)
+import avisStageRoutes from "./routes/avisStageRoutes.js";
+import ideeProjetRoutes from "./routes/ideeProjetRoutes.js";
+// Anciens élèves (STA-04, docs/conception/stages/sta-04-anciens-eleves.md)
+import ancienRoutes from "./routes/ancienRoutes.js";
+// Conventions de stage et tuteur (STA-02, docs/conception/stages/sta-02-conventions.md)
+import conventionStageRoutes from "./routes/conventionStageRoutes.js";
+// Bibliothèque : l'API des documents (BIB-06, docs/api/bibliotheque.md)
+import bibliothequeRoutes from "./routes/bibliothequeRoutes.js";
 import { mesurerRequetes } from "./middleware/mesureMiddleware.js";
 import { MONTAGE as OIDC_MONTAGE } from "./services/oidc/provider.js";
 
@@ -141,6 +153,14 @@ app.use((req, res, next) => (RELUS_EN_CLASSE.some((p) => req.path.startsWith(p))
 // Logging
 app.use(logger);
 
+// Fiche partagée d'une offre de stage (STA-01) : lecture seule, sans compte donc avant CSRF et les
+// gardes de session ; le routeur pose son propre limiteur, no-store et noindex
+app.use("/api/offres-stage/publiques", offreStagePubliques);
+
+// Page du tuteur (STA-02, lot 2) : lecture et écriture par le jeton seul, sans compte donc avant CSRF ;
+// le routeur pose son propre limiteur, no-store et noindex
+app.use("/api/suivi-stage/p", suiviStagePubliques);
+
 // ==================== ROUTES ====================
 
 // Protection CSRF (cookie-to-header) sur toutes les méthodes modifiantes ;
@@ -200,6 +220,7 @@ app.use("/api/sessions-jeu", sessionJeuRoutes);
 app.use("/api/quiz-direct", quizDirectRoutes);
 app.use("/api/activites", activiteRoutes);
 app.use("/api/annonces", annonceRoutes);
+app.use("/api/offres-stage", offreStageRoutes);
 app.use("/api/agenda", agendaRoutes);
 app.use("/api/presences", presenceRoutes);
 app.use("/api/devoirs", devoirRoutes);
@@ -212,6 +233,14 @@ app.use("/api", etablissementRoutes);
 // Studio quiz : moteur de quiz natif (docs/archives/plans/studio-quiz.md)
 app.use("/api/studio-quiz", studioQuizRoutes);
 app.use("/api/passations", passationRoutes);
+app.use("/api/avis-stage", avisStageRoutes);
+app.use("/api/idees-projet", ideeProjetRoutes);
+app.use("/api/anciens", ancienRoutes);
+app.use("/api/conventions-stage", conventionStageRoutes);
+// Suivi de la convention : chemins à deux segments après l'identifiant, ils ne recouvrent pas /:id
+app.use("/api/conventions-stage", suiviStageRoutes);
+// Bibliothèque : l'API des documents (BIB-06, docs/api/bibliotheque.md)
+app.use("/api/bibliotheque", bibliothequeRoutes);
 
 app.get("/", (req, res) => {
     res.json({
