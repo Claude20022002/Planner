@@ -20,13 +20,16 @@ propres** notifications, appareils et profil. Aucun droit nouveau n'est créé :
 
 ## Ce qui est fait
 
-- **`middleware/habilitationMiddleware.js`** : `exigerSoi(idParam, droitDeRepli)`. L'identifiant de
-  la route doit être celui du compte (403 `DROIT_REQUIS` sinon) ; un droit de repli facultatif ouvre
-  les identifiants des autres comptes (`comptes.lire`, SYS). Le refus ne dit pas si l'objet existe,
-  ce qui couvre R236 à R240, R386 et R388.
+- **`middleware/habilitationMiddleware.js`** : deux intermédiaires voisins.
+  `exigerSoi(idParam)` exige que l'identifiant de la route soit celui du compte (403
+  `DROIT_REQUIS` sinon) et ne dit pas si l'objet existe : il ferme R236 à R240 et R273.
+  `exigerDroitOuSoi(droit, idParam)` fait la même chose **ou** ouvre l'identifiant d'un autre compte
+  à qui porte le droit (`comptes.lire`) : c'est R386 et R388, « soi, ou administrateur système ».
+  Il pose `req.estSoi`, que `exigerPortee` honore : la fiche de soi-même n'a pas de portée à
+  résoudre. L'identifiant est lu uniquement dans l'URL, jamais dans le corps.
 - **`routes/userRoutes.js`** : `comptes.lire` sur la liste et la fiche des rôles, `comptes.ecrire` sur
   la création, la suppression, l'import et la remise à zéro de la double authentification,
-  `comptes.roles` inchangé ; `GET|PUT /:id` sous `compte.soi` + `exigerSoi("id", "comptes.lire")`.
+  `comptes.roles` inchangé ; `GET|PUT /:id` sous `compte.soi` + `exigerDroitOuSoi("comptes.lire")`.
   Les huit routes de désactivation (R390 à R399) passent en deux listes, `sysLecture` et
   `sysEcriture`. `requireAdmin` et `requireOwnResourceOrAdmin` quittent ce fichier (le second reste
   utilisé par `affectationRoutes`, lot P4).
@@ -61,6 +64,7 @@ propres** notifications, appareils et profil. Aucun droit nouveau n'est créé :
 |---|---|
 | Unitaires backend (`npm test`) | **900/900**, 72 suites |
 | Intégration du lot (`habilitations/routes.*`) | **44/44**, 2 suites |
+| Reprise finale de `habilitationMiddleware` (lot + accessControl + users) | **85/85**, 4 suites |
 | Intégration non-régression (16 suites : accessControl, users, desactivation, notifications, push, journalSecurite, identiteEcole, configurationEcole, valeursMoteur, contraintesDeclarees, generationContraintes, feriesPays, referentiel, mfa, premierAdminParcours, identifiant) | **213/213** |
 | ESLint backend (`npx eslint .`) | 0 erreur, 16 avertissements `max-lines` antérieurs |
 | `node scripts/verifier-neutre.mjs` | vert, 7 exceptions justifiées |
@@ -73,9 +77,10 @@ lot. Lancer l'intégration avec `--testTimeout=300000` et sur une base `adm01c1a
 
 ## Choix à relire
 
-1. **`exigerSoi` plutôt qu'un contrôle dans chaque contrôleur** : une seule règle, écrite une fois,
-   appliquée après `exigerDroit("compte.soi")` ou `exigerDroit("notifications.soi")`. Le droit de
-   repli (`comptes.lire`) reproduit exactement l'ancien `requireOwnResourceOrAdmin`.
+1. **Deux intermédiaires plutôt qu'un paramètre facultatif** : `exigerSoi` pour les ressources
+   strictement personnelles (notifications, appareils), `exigerDroitOuSoi` pour celles que l'annexe
+   ouvre aussi à un droit (fiche d'un compte). Chacun a son argumentation dans le commentaire de
+   rôle ; le comportement reproduit exactement l'ancien `requireOwnResourceOrAdmin` pour R386/R388.
 2. **Notification d'autrui : 404, pas 403** : la notification existe mais n'est pas la sienne ; le 404
    ne révèle pas son existence (comportement du contrôleur, désormais sans exception pour l'admin).
 3. **`exigerSoi` reste ordonné après `exigerDroit`** : un compte sans `compte.soi` reçoit le refus du
@@ -98,7 +103,12 @@ lot. Lancer l'intégration avec `--testTimeout=300000` et sur une base `adm01c1a
 
 ## État laissé
 
-- Trois commits de code et de tests, plus cette fiche ; `git status --short` vide côté suivi.
+- Quatre commits de code et de tests, plus cette fiche ; `git status --short` vide côté suivi.
+- **Reprise externe à consigner** : pendant la session, `habilitationMiddleware.js` et
+  `userRoutes.js` ont été modifiés dans ce worktree (14 h 29) pour remplacer le paramètre de repli
+  d'`exigerSoi` par l'intermédiaire `exigerDroitOuSoi` et `req.estSoi`. Le lot a relu, relancé le
+  lot et les suites `accessControl` et `users` (85/85), puis intégré la reprise dans un commit
+  séparé. Le chef doit savoir qui a écrit ces deux fichiers dans ce dossier de travail.
 - Rien de `main`, rien dans `docs/plan/suivi.md` ni `docs/plan/decisions.md`, rien hors du périmètre
   du brief (`services/habilitations/*` et `filiereRoutes` intacts).
 - Prochaine étape : lots P2, P4, P6 à P12, sur une branche par lot.
