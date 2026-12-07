@@ -1,0 +1,436 @@
+# Le studio de planification · vision d'ensemble
+
+| | |
+|---|---|
+| Module | [Planification (EDT)](../../plan/modules/EDT-emploi-du-temps.md), bloc C du pilote du supérieur |
+| Branche | `etude/edt-09-studio-planification` |
+| Rédigé par | la session Claude Code de RLufwa, le 7 décembre 2026 |
+| Mission | décision du chef du 7 déc. : RLufwa conçoit **tout** le studio. Conception seule, aucune ligne de code. **Le chef valide ; personne d'autre** |
+| État | **à valider par le chef**. Les plans B (EDT-09), C (MOT-13c) et D (IAG-02) s'écrivent après son visa |
+| Ce que ce document ne refait pas | EDT-03 (explication des conflits, visée) ; le solveur (MOT-14) ; les demandes de cours des élèves (après le pilote) |
+
+**Aucune migration n'est prévue par cette vision, sauf une : le verrou d'une séance (question 9).** Le reste tient sur les tables existantes.
+
+Légende des preuves : **[F]** fait lu dans le code ou un document (fichier et ligne) ; **[H]** hypothèse ; **[R]** recommandation. L'application n'a pas été lancée : l'audit porte sur le code d'`origin/main` (les trois fichiers de documentation mis à part, identique à la branche).
+
+## 0. En bref
+
+Aujourd'hui, pour changer un emploi du temps, le planificateur passe par **cinq écrans** : la grille (qu'il ne peut que regarder), la liste des séances (où l'on crée, modifie, supprime), un assistant de créneaux (pour déplacer), la page Conflits et l'emploi du temps du mois (pour publier). Un conflit n'apparaît qu'**après** l'envoi. Une séance déplacée est publiée et notifiée aussitôt. On ne peut ni annuler, ni verrouiller une séance, ni modifier une contrainte.
+
+Le studio réunit ces gestes sur **une seule page**, autour d'un seul objet : **le lot de changements**. Les trois façons de travailler (à la main, par génération, par l'assistant) produisent chacune un lot. Le lot se lit, se confirme, s'annule, puis se publie. Rien d'important ne change sans que la personne l'ait vu.
+
+Trois idées tiennent le tout :
+
+1. **Un lot, trois sources.** Un déplacement à la main, un résultat de génération et une carte de l'assistant arrivent dans le même panneau, avec la même carte avant/après.
+2. **Appliquer n'est pas publier.** Appliquer écrit dans l'emploi du temps de travail ; publier prévient les personnes. La publication a son résumé et, après EDT-10, la validation de la direction.
+3. **Le verdict avant le geste.** Chaque créneau dit s'il est possible, possible avec une préférence non tenue, ou impossible, avec la raison tirée du catalogue d'EDT-03.
+
+## 1. Synthèse de l'audit et problèmes prioritaires
+
+### 1.1 Faits relevés
+
+**Interface**
+
+| N° | Fait | Preuve |
+|---|---|---|
+| F1 | La grille est FullCalendar, plugin `timegrid` seul, vue semaine fixe, 8 h 30 à 18 h 30 en dur, **lecture seule** : ni création, ni glisser, ni clavier de déplacement, ni annulation, ni aperçu de conflit, ni verrou, ni légende | [F] `frontend/src/components/emploi-du-temps/EnhancedTimetable.jsx:205-206`, `:214-215`, `:223` |
+| F2 | `@fullcalendar/interaction` est déjà dans les dépendances et n'est importé nulle part | [F] `frontend/package.json:23-27` |
+| F3 | Filtres de la grille : groupe, enseignant ou tout le campus. Aucun filtre par salle ni par campus, aucune combinaison | [F] `pages/emploi-du-temps/EmploiDuTempsAdmin.jsx:82-118` |
+| F4 | Création, modification, suppression : sur la **liste paginée** des séances, avec une boîte de dialogue ; déplacer = assistant de créneaux | [F] `pages/gestion/Affectations.jsx:187`, `:227`, `:278`, `:315-331` |
+| F5 | Un conflit se lit **après** l'envoi : réponse 409 puis `ViolationsDialog`, avec forçage justifié. `POST /affectations/verifier` existe côté serveur, **aucun écran ne l'appelle** | [F] `Affectations.jsx:313`, `components/planning/ViolationsDialog.jsx` ; `backend/routes/affectationRoutes.js:43` ; `frontend/src/services/api.js:422-440` |
+| F6 | La publication se fait par mois et par filière, jamais par séance ni par lot | [F] `components/edt/PublicationMois.jsx`, `pages/EdtMensuel.jsx:100` |
+| F7 | L'onglet « Règles de génération » crée et retire une contrainte (brouillon, aperçu, appliquer). **Il ne la modifie pas** : une ligne n'a que « Retirer » ou « Garder » | [F] `components/configuration/ListeContraintes.jsx:72-73`, `AssistantContrainte.jsx`, `BarreBrouillon.jsx` |
+| F8 | Les contraintes dont la date de début est dans le futur **ne sont pas dans l'onglet** (l'historique les montre sous « prévue ») | [F] `ListeContraintes.jsx:4` ; `configurationApi.js:30-31` |
+| F9 | L'effet d'une contrainte se lit par des pastilles et des avertissements (« sans effet »), **sans nombre de séances touchées** | [F] `ListeContraintes.jsx:15-16`, `:60` ; `i18n/ressources/configuration.regles.fr.js:147` |
+| F10 | Six modèles de contrainte : plage interdite, plage à éviter, moment de la journée, plafond par jour, répartition dans la semaine, ensemble ou séparé | [F] `configuration.regles.fr.js:94-101` ; `backend/services/moteur/contraintes/gabarits.js` |
+| F11 | Génération : choix de la période et des filières, puis suivi (sonde toutes les 2 s, trois étapes, « Arrêter » garde la meilleure solution), puis rapport. **Aucun écart avec le planning publié, aucune étape « appliquer »** : la génération écrit des séances vivantes | [F] `components/generation/LancementGeneration.jsx:36-76`, `useSuiviGeneration.js:34`, `RapportGeneration.jsx:60-70` ; `backend/services/generation/timefold/deploiement.js:140` |
+| F12 | Arabe absent de tous ces écrans ; propriétés gauche/droite en dur ; FullCalendar sans `direction` ; textes français en dur dans `Affectations.jsx`, `SeanceDialog.jsx`, `ListeSeances.jsx` | [F] `frontend/src/i18n/index.js:23-29` ; `EnhancedTimetable.jsx:141`, `:145`, `:208-209` |
+| F13 | Cibles : boutons d'action en `size="small"`, aucune taille de 44 px imposée. Pas de squelette de chargement sur la grille | [F] `components/affectations/ListeSeances.jsx:46-48` ; `EmploiDuTempsAdmin.jsx:127-131` |
+| F14 | Tests : axe-core couvre la configuration. **Aucun test ni axe sur la grille, l'écran Générer, ni la liste des séances** ; un seul test pour la génération et un pour les affectations | [F] `frontend/tests/parcours/configurationRegles.spec.cjs`, `generation.spec.cjs`, `affectations.spec.cjs` |
+
+**Serveur et moteur**
+
+| N° | Fait | Preuve |
+|---|---|---|
+| S1 | `validerAffectation` vérifie un placement **sans rien écrire** et rend des violations `{code, bloquant, message, forceable}` ; elle ne lit pas le navigateur : chaque appel relit la base si l'on ne passe pas de `cache` | [F] `backend/services/planning/affectationRules.js:172`, `:83-94`, `:233-391` |
+| S2 | `enregistrerSeance` : transaction, verrou, revalidation, 409 si bloquant, forçage réservé à l'administration avec justification, historique, conflits ouverts. **Elle publie et notifie aussitôt** (décision du 21 oct.) | [F] `backend/services/planning/seances.js:51-95`, `:192-196` |
+| S3 | **Il n'y a pas de brouillon de séances** : les séances vivantes sont l'emploi du temps de travail ; la version vue par les étudiants est celle de la dernière publication (`EnvoiEdt`, `versionPubliee.js`). Le seul retour arrière est le snapshot d'une génération | [F] `backend/services/calendrier/versionPubliee.js` ; `SnapshotService.js` ; `generationAutomatiqueRoutes.js` |
+| S4 | **Aucun champ de verrou sur une séance.** `epinglee` n'existe que dans le solveur et se reconstruit à chaque génération (séances qui reviennent deux fois) | [F] `solver/src/main/java/ma/hestim/solver/domain/Lecon.java:46-47` ; `backend/services/generation/timefold/probleme.js:174-186` |
+| S5 | Aucun état « demandé », « validé » ou « publié » pour un emploi du temps. EDT-04 et EDT-10 sont « à faire » | [F] `docs/plan/modules/EDT-emploi-du-temps.md:63`, `:68` |
+| S6 | Une contrainte est **immuable** : modifier = retirer + ajouter dans une nouvelle version de paramètres (`POST /api/moteur/versions` puis `/appliquer`). Elle n'a ni date de début propre, ni colonne « actif » : la date est celle de la version | [F] `backend/migrations/0080` ; `moteurValeursRoutes.js` ; `docs/conception/moteur-planification/mot-13-contraintes-declarees.md` § 6 |
+| S7 | Six modèles de contrainte couvrent **22 des 134 règles** du catalogue du moteur (48 strictes, 86 souples) | [F] `docs/plan/modules/MOT-moteur.md` ; `docs/conception/moteur-planification/catalogue/` |
+| S8 | Le solveur ne rend **aucune raison par séance non placée** ; le rapport donne trois motifs de préparation et un bilan par contrainte. EDT-03 (visée) ajoute un catalogue de 38 codes avec solution | [F] `backend/services/generation/timefold/probleme.js:104-112` ; `docs/conception/emploi-du-temps/edt-03-explication-conflits.md` § 4 |
+| S9 | Le noyau de MOT-14 est sur `main` comme moteur de génération complète (`SOLVER_MOTEUR=noyau`) ; sa classe `Deplacements` (grille des positions d'une séance, test d'une pose) **n'a aucune route** | [F] `solver/.../noyau/Deplacements.java` ; `solver/.../rest/EmploiDuTempsController.java` |
+| S10 | Temps mesurés : génération complète 86 à 99 s (480 étudiants), 156 à 227 s (960). **Aucune mesure de verdict ni de réoptimisation locale** | [F] `docs/conception/moteur-planification/mesures.md:8-13` |
+| S11 | Les droits d'ADM-01 existent en code (`planning.lire`, `ecrire`, `forcer`, `generer`, `publier`, `valider`) mais **aucune route de planning ne les utilise** : tout reste `requireAdmin` | [F] `backend/services/habilitations/matrice.js` ; `habilitationMiddleware.js` |
+| S12 | Aucun événement de planification dans le journal de sécurité ; l'historique des séances est dans `HistoriqueAffectation`, dont la route de lecture est désactivée | [F] `backend/services/securite/journalSecurite.js` ; `backend/app.js:23`, `:176` |
+| S13 | Un seul calcul de génération à la fois par processus (409 sinon) | [F] `backend/services/generation/timefold/generation.js:130` |
+
+### 1.2 Problèmes prioritaires
+
+Classés par ce qu'ils coûtent au planificateur, puis par ce qu'ils bloquent.
+
+| Rang | Problème | Faits | Pourquoi ce rang |
+|---|---|---|---|
+| P1 | **Déplacer une séance coûte cinq écrans et un refus à l'aveugle** | F1, F4, F5 | C'est la tâche la plus fréquente de la semaine [H : à vérifier par les cinq planificateurs du § 3.12] |
+| P2 | **Un déplacement publie et notifie tout de suite** ; le lot n'existe pas | S2, S3, F6 | Un glisser-déposer enverrait une notification par geste |
+| P3 | **On ne comprend pas pourquoi un placement échoue** | S8, F5 | EP-4 : un refus nomme la règle et propose une solution |
+| P4 | **Aucun retour arrière** sur un geste, et aucun verrou | S3, S4 | Sans annuler ni verrouiller, personne n'ose toucher à un emploi du temps publié |
+| P5 | **Les règles de génération ne se corrigent pas** | F7, F8, F9, S6, S7 | Quatre manques dits par le chef le 7 déc. |
+| P6 | **Une génération n'offre ni écart au publié, ni étape d'application** | F11, S3 | Le résultat remplace l'emploi du temps vivant sans qu'on l'ait comparé |
+| P7 | **Pas de validation ni de journal avant publication** | S5, S11, S12 | EDT-10 ; ADM-01 non branché |
+| P8 | **Pas d'arabe, pas de droite à gauche, peu de tests d'accessibilité** | F12, F13, F14 | RI-14 à RI-19, RI-41, RI-59 bloquent une PR d'interface dès maintenant |
+
+### 1.3 Hypothèses à vérifier
+
+- **H1** La tâche la plus fréquente est de déplacer une séance. Aucun entretien n'a été fait ; l'étude 18 (§ 11) propose de vérifier par cinq planificateurs sur données fictives.
+- **H2** Le verdict calculé dans le navigateur tient 400 ms sur la connexion lente d'EP-18. Rien ne le mesure aujourd'hui (S10).
+- **H3** Un seul module partagé entre navigateur et serveur peut évaluer les règles sans diverger de `validerAffectation` (voir le risque R1).
+
+## 2. Benchmark
+
+Point de départ : les études 16, 17 et 18, lues le 5 décembre 2026. **Aucune source nouvelle n'a été consultée pour ce document** : les liens et les dates sont ceux de ces études. Rien n'est copié ; chaque ligne dit ce que le studio retient.
+
+| Outil | Motif retenu | Où c'est dit | Ce que le studio en tire |
+|---|---|---|---|
+| Untis | créneaux favorables pendant le glisser ; verrou ; piles comptées | étude 18, § 9.4, 9.8, 9.9 (aide Untis, lue le 5 déc.) | trois états de verdict avec raison ; « À placer » avec son compte |
+| aSc TimeTables | carte posée même interdite, marquée ; panneau des cartes non placées | étude 18, § 9.4, 9.9 | on peut **poser** une séance en conflit dans le lot, marquée, **sans l'appliquer** |
+| Index Education EDT | diagnostic de ce qui empêche un placement | étude 18, § 9.5 (guide pratique 2022, non lu en entier) | la raison au focus du créneau, sans fenêtre à part |
+| Prime Timetable | annuler, rétablir, historique ; régénérer en gardant les cartes épinglées ; déplacements entre bâtiments | étude 16, § 2 | annuler pas à pas ; la génération respecte les séances verrouillées |
+| QB365 | résumé de validation avant publication ; proposition de remplaçant | étude 16, § 3 | résumé avant publication (RI-55) |
+| nOS | douze raisons ; écart au meilleur possible ; cartes de l'IA à confirmer ; scénarios | étude 16, § 1, 6 | catalogue d'EDT-03 ; P-91 ; carte commune avec IAG-02 ; scénarios **différés** (P-96) |
+| Google Agenda, Linear | grille connue ; « z » annule ; palette Ctrl+K ; « ? » | étude 18, § 9.12 | mêmes conventions, jamais seules (RI-11) |
+
+**Ce que les sources ne disent pas, et que le studio traite** : aucune aide lue ne décrit une voie sans glisser (étude 18, § 10, point 1) ; aucun des outils lus n'est en arabe de droite à gauche natif ; aucun ne gère les groupes emboîtés CM, TD, TP du supérieur avec le déplacement en bloc d'un CM et de ses TD.
+
+**Ce qui manque au benchmark** et que je ne comble pas ici : les écrans de génération et de gestion des contraintes de ces outils (Prime liste une trentaine d'exigences, étude 16 § 2). Pour MOT-13c, la question 12 demande au chef des exemples de règles de son école plutôt que de recopier une liste de concurrent.
+
+## 3. Conception
+
+### 3.1 Architecture de l'information
+
+Une entrée de menu **« Planification »**, trois zones, un seul état d'avancement visible.
+
+```text
+Planification
+├─ Préparer     données, règles de génération (MOT-13c), contrôle avant calcul
+├─ Construire   le studio : grille, À placer, lot, assistant, génération
+└─ Publier      résumé, demande de validation (EDT-10), publication
+```
+
+L'état de l'emploi du temps s'affiche en permanence en tête de page (RI-09) : **En construction**, **Validation demandée**, **Renvoyé** (avec le motif), **Validé**, **Publié**. Avant EDT-10, seuls « En construction » et « Publié » existent.
+
+Les écrans actuels ne disparaissent pas d'un coup. La liste des séances reste l'écran de la saisie en série, de la recherche et de l'export. Le studio la remplace pour **déplacer**, pas pour tout le reste.
+
+### 3.2 Les trois modes et leur articulation
+
+| Mode | On part de | On obtient | Où |
+|---|---|---|---|
+| **À la main** | une séance choisie, déplacée sur la grille ou par « Déplacer vers… » | un changement dans le lot | grille |
+| **Par génération** | des règles et des données préparées | un lot (séances placées, déplacées ou non placées) ou, pour un premier semestre, l'emploi du temps de travail complet | bouton « Générer… » du studio |
+| **Avec l'assistant** | une phrase en langage naturel (IAG-02) | des cartes de changement, jamais appliquées seules (P-93) | panneau latéral |
+
+Ils se combinent par **le lot** : on génère, on déplace trois séances à la main, on demande à l'assistant de décaler un enseignant, on lit le lot, on applique. Les séances verrouillées restent en place dans les trois modes.
+
+**Le lot** est une liste de changements, chacun avec son avant/après, sa source (main, génération, assistant), son verdict et sa raison. Un format unique, partagé avec IAG-02 (la « carte de changement » de l'actuel brouillon d'EDT-09, § 4).
+
+### 3.3 Où vit le brouillon [R]
+
+Les faits (S3) donnent une conception sans nouvelle table :
+
+- **Le lot en cours** vit dans le navigateur de la personne (par session de studio). Un lot que l'on n'a pas appliqué n'existe pas pour les autres.
+- **« Appliquer »** écrit les changements dans les séances vivantes, en **une transaction** (tout ou rien) et **sans publier ni notifier**. Cela demande une option sur `enregistrerSeance` qui coupe `publierSeance` et `notifierChangementSeance` (S2).
+- **Le brouillon visible** est l'écart entre les séances vivantes et la dernière version publiée. Le mécanisme existe déjà : `PublicationMois.jsx` montre « changements non publiés par classe ».
+- **« Publier »** montre le résumé (séances changées, personnes prévenues, conflits restants), puis publie et envoie **une seule notification par personne**.
+
+Conséquence : avant la première publication, rien n'est visible des étudiants, donc « Appliquer » est de la construction pure. Après la première publication, appliquer modifie un emploi du temps dont les étudiants voient la version publiée ; ce qu'ils voient ne change qu'à la publication suivante.
+
+**Annuler après avoir appliqué** : `HistoriqueAffectation` garde les anciennes données (S12). Le studio propose « Annuler ce lot », qui construit le lot inverse, le montre et attend « Appliquer » (RI-54). Tant que rien n'est publié, aucune personne n'est touchée.
+
+### 3.4 Données et contraintes
+
+- **Données du studio** : une route de lecture rend, pour la semaine et le périmètre demandés, les séances de toutes les ressources, les salles (capacité, type, équipement, campus), les disponibilités, les plages déclarées et les événements du calendrier. C'est le jeu de données du verdict dans le navigateur. Il porte un numéro de version pour détecter qu'il est périmé (question 11).
+- **Contraintes** : le studio **lit** les contraintes en vigueur (celles de `validerAffectation` : plages interdites bloquantes, plages à éviter en avertissement) ; il ne les écrit pas. L'écriture reste à l'onglet « Règles de génération », dans la zone **Préparer**.
+- **Règles de l'école et droits** : les services vont dans `backend/services/planning/studio/`, les routes sous `/api/studio-planification/*` (décision du coordinateur, 6 déc.) ; les droits sont ceux d'ADM-01 (`planning.ecrire`, `planning.forcer`, `planning.generer`, `planning.proposer`, `planning.publier`, `planning.valider`), au rôle 9 (responsable de planification), portée de la séance (hors portée : 404).
+
+### 3.5 Prévisualiser
+
+Pendant le geste, **chaque créneau de la grille** montre l'un de trois états, chacun avec une icône **et** un mot :
+
+| État | Signe | Texte |
+|---|---|---|
+| Possible | coche | « Libre » |
+| Possible, préférence non tenue | point d'exclamation | « Possible, mais… » + la préférence (vœu d'enseignant, marge de capacité, salle à distance) |
+| Impossible | croix | la raison courte (« Salle B12 : 30 places, groupe de 42 ») |
+
+Les codes de violation de `validerAffectation` se rangent ainsi : un code **bloquant** donne « Impossible » ; un code non bloquant (`marge_capacite`, `salle_distanciel`, `voeu_eviter`, `hors_equipe`, S1) donne « Possible, mais… ». Le texte vient du catalogue d'EDT-03 : **pas de seconde table de raisons**.
+
+Le calcul se fait dans le navigateur sur le jeu de données chargé, en moins de 400 ms (décision du chef). Au-delà, un indicateur « vérification… » (RI-51). Le serveur **revalide à « Appliquer »** et garde le dernier mot.
+
+Un CM déplacé propose de déplacer ses TD et TP placés au même créneau : le lot montre **une carte par séance**, jamais un déplacement groupé silencieux.
+
+### 3.6 Comprendre
+
+Au focus ou au survol d'un créneau impossible, et après tout refus : la raison (catalogue d'EDT-03), la ressource en cause, **une solution** (« la salle B14 est libre à 10 h 15 ») et un lien « Voir les créneaux possibles ». La raison est annoncée en `role="status"` (RI-52). Un créneau impossible peut être **posé quand même dans le lot** : la séance y est marquée en conflit ; « Appliquer » reste refusé tant qu'un bloquant demeure, sauf forçage (§ 3.8).
+
+Le résultat d'une génération se lit de la même façon : chaque séance non placée porte sa raison (EDT-03), et le rapport donne l'écart au meilleur possible (P-91, marge de capacité de MOT-14) et l'écart au planning publié.
+
+### 3.7 Corriger
+
+- **Déplacer** : glisser (ordinateur, tablette) ; « toucher, puis toucher » (téléphone) ; au clavier : sélection, flèches avec le verdict à chaque pas, Entrée pour poser, Échap pour renoncer ; ou « Déplacer vers… » qui liste jour, heure et salle, **créneaux possibles en tête** (RI-50).
+- **Placer** : la liste **« À placer (n) »**, visible tant que n > 0 (RI-57), alimentée par les séances non placées d'une génération ou d'un changement de structure. On y tire une séance vers la grille, ou on choisit « Placer… ».
+- **Verrouiller** : une séance verrouillée montre un cadenas, ne bouge ni à la main sans raison affichée, ni par la génération ni par l'assistant (RI-58). Nécessite un champ (question 9).
+- **Réarranger autour** : à partir d'un déplacement refusé, le studio propose le **plus petit enchaînement** de déplacements qui le rend possible, **avant et après**, puis attend « Appliquer » ou « Garder tel quel » (RI-54). Première version sans solveur (chaîne de profondeur 2 au plus, sur `validerAffectation`) ; ensuite, le noyau de MOT-14 derrière le même contrat.
+- **Forcer** : conservé tel qu'aujourd'hui (S2) : droit `planning.forcer`, justification obligatoire, jamais pour un réarrangement proposé.
+
+### 3.8 Confirmer
+
+Le lot se confirme en **deux temps distincts** :
+
+1. **Appliquer le lot** : réversible tant que rien n'est publié. Bouton « Appliquer 4 changements ». Pas de fenêtre « Êtes-vous sûr ? » (RI-07). Message de fin : « 4 séances déplacées. Annuler ce lot. » en `role="status"`.
+2. **Publier** : irréversible pour les personnes prévenues. La fenêtre nomme l'objet et la conséquence (« Publier l'emploi du temps de la filière X : 12 séances changées, 9 enseignants et 214 étudiants prévenus, 0 conflit »), boutons « Publier » et « Garder en brouillon ».
+
+Avec EDT-10, **Publier** devient, pour une **nouvelle version** (génération complète), « Demander la validation » ; la direction valide ou renvoie avec un motif ; ensuite seulement « Publier ».
+
+### 3.9 Annuler
+
+- **Dans la session** : Ctrl+Z, Ctrl+Maj+Z et deux boutons visibles, pas à pas, pour tout ce qui est dans le lot (RI-53). L'historique de la session se lit.
+- **Après « Appliquer »** : « Annuler ce lot » (§ 3.3), avant publication.
+- **Après publication** : on ne défait pas une publication ; on construit un nouveau lot et on publie. Pour une génération entière : « Restaurer » une version, qui existe (`VersionsGeneration.jsx`) mais n'a pas de chemin vers la publication contrôlée.
+
+### 3.10 Générer, vu de l'utilisateur
+
+Quatre temps dans la zone **Préparer** puis **Construire** :
+
+| Temps | Ce que l'on voit | Existe |
+|---|---|---|
+| **Préparer** | une liste « Prêt à générer ? » : réglages cohérents (MOT-03), plages qui laissent assez de place (contrôle de place), surcharges par enseignant, groupe et salle (comptages), chaque ligne avec son lien de correction | Les contrôles existent côté serveur (`refus_valeurs`, `refus_place`, comptages) ; **aucun écran ne les montre avant le lancement** [F : `LancementGeneration.jsx` n'a que période et filières] |
+| **Lancer** | période, filières, « garder les séances verrouillées » (coché), durée proposée selon la taille ; rien d'autre au premier niveau | partiel |
+| **Suivre** | progression en trois étapes, durée écoulée, « Arrêter » (garde la meilleure solution) ; au-delà de 10 s, progression et « Arrêter » (RI-35) | existe (`AttenteGeneration.jsx`) |
+| **Lire** | séances placées, non placées **avec raison**, écart au meilleur possible, **écart au publié**, bilan par contrainte ; bouton « Ouvrir dans le studio » qui charge le résultat comme lot et remplit « À placer » | à créer |
+
+**Premier semestre** (rien de publié) : le résultat écrit l'emploi du temps de travail comme aujourd'hui, avec son snapshot ; aucune notification. **Emploi du temps déjà publié** : le résultat arrive sous forme de **lot**, avec son écart au publié, appliqué ou refusé (question 2).
+
+### 3.11 Contraintes : les quatre manques de l'onglet « Règles de génération » (MOT-13c)
+
+| Manque dit par le chef | Conception | Dépend de |
+|---|---|---|
+| **Modifier une contrainte** | un bouton « Modifier » sur chaque ligne rouvre l'assistant **déjà rempli** ; en interne, un retrait et un ajout dans le **même brouillon**, montrés comme un seul changement « avant → après » (S6 : la contrainte reste immuable) | aucune route nouvelle [H : à confirmer au plan de MOT-13c] |
+| **Voir celles qui commencent plus tard** | une section « À venir » sous la liste, triée par date de début (« À partir du 12 janvier »), avec « Modifier » et « Retirer » ; la route lit les versions appliquées dont la date d'effet est postérieure | une lecture serveur ; sans migration |
+| **Voir leurs effets** | par contrainte : « touche N séances du planning actuel », liste des séances touchées, et pour la contrainte en cours de saisie un **aperçu avant d'ajouter** (le contrôle de place existant, plus le nombre de séances qui sortiraient de la règle) ; après un calcul, le bilan « respectée / non respectée N fois » | `bilanDesContraintes` est pure mais lit un problème de génération, pas des séances datées (S6, `bilan.js:141`) : une adaptation est à prévoir |
+| **D'autres modèles** | **question 12** : à préciser avec le chef, avec des exemples | MOT-13c, moteur |
+
+### 3.12 États
+
+| État | Studio (grille) | Génération |
+|---|---|---|
+| **Première utilisation** | une phrase qui dit à quoi sert la page, trois exemples de gestes (déplacer, placer, générer), et « Choisir une vue » ; pas de visite guidée | « Préparez d'abord vos règles » avec lien vers Préparer si rien n'est prêt |
+| **Chargement** | squelette de grille, `role="status"` ; au-delà de 1 s (RI-35) | progression et « Arrêter » |
+| **Vide** | « Aucune séance cette semaine pour ce groupe » + action « Placer une séance » ou « Générer » | « Rien à générer : toutes les séances de la période sont placées » |
+| **Erreur** | message qui dit quoi faire, « Réessayer », **le lot est gardé** (RI-32) | refus avec la raison du catalogue et le lien de correction |
+| **Conflit** | marque d'alerte sur la carte, raison au focus ; le lot ne peut pas être appliqué tant qu'un bloquant reste, sauf forçage justifié | les conflits restants au résumé |
+| **Planification impossible** | message nommé : « Aucun créneau compatible pour TP Java (groupe TP2, salles de type atelier). » + les trois solutions les plus utiles ; jamais « Aucune solution » | résumé d'écart au meilleur possible : « Au plus N séances sur M avec les salles actuelles » (N et M viennent du calcul) |
+| **Données périmées** | « La semaine a changé depuis votre ouverture : 2 séances modifiées par une autre personne. Recharger. » ; le lot est rejoué contre les données fraîches | un seul calcul à la fois (S13) : « Une génération est en cours (lancée par X) » |
+
+### 3.13 Libellés [R, à valider avec RI-24 à RI-26]
+
+Verbes et objets, casse normale, mots de l'école :
+
+| Où | Libellé |
+|---|---|
+| Barre | « Annuler » · « Refaire » · « Appliquer 4 changements » · « Publier » · « Plus » |
+| Séance | « Déplacer vers… » · « Verrouiller » · « Changer de salle » · « Réarranger autour » · « Historique de la séance » |
+| Liste | « À placer (3) » |
+| État | « En construction » · « Validation demandée » · « Renvoyé » · « Validé » · « Publié » |
+
+Le mot **brouillon** n'est jamais utilisé seul : on dit « changements non publiés ». Pas de « contrainte dure », pas de code (RI-24). Les textes passent par la traduction, **français, anglais et arabe** (RI-28).
+
+### 3.14 Écrans étroits
+
+Sous 700 px (RI-39) : **une colonne**. La grille devient une vue **jour** avec défilement entre les jours ; la liste « À placer » et le lot passent dans un tiroir ; « toucher, puis toucher » remplace le glisser (RI-40). Les cibles font 44 px. L'assistant s'ouvre en plein écran. À 200 % de zoom et à 320 px, rien ne se perd, sauf la grille de données, qui défile horizontalement (RI-23).
+
+### 3.15 Commandes visibles : le plafond de 5 [R]
+
+Classement par fréquence et importance, **à vérifier par cinq planificateurs** (étude 18, § 11). Un test chronométré le confirmera ; rien ici n'est mesuré.
+
+| Commande | Fréquence [H] | Importance [H] | Place |
+|---|---|---|---|
+| Changer de vue (groupe, enseignant, salle) | chaque jour | sans elle, le travail s'arrête | **visible** (1) |
+| Semaine précédente et suivante | chaque jour | idem | **visible** (navigation, ne compte pas dans le plafond : flèches) |
+| Annuler / Refaire | chaque jour | filet de sécurité | **visible** (2) |
+| Appliquer les changements | chaque jour | l'action principale (RI-01) | **visible** (3) |
+| Publier | chaque semaine | termine la tâche | **visible** (4) |
+| « À placer (n) » | tant que n > 0 | | **visible** (5), il s'efface quand n = 0 |
+| Générer… | chaque semestre | | **Plus** et zone Préparer |
+| Verrouiller, Réarranger autour, Échanger deux séances, Changer de salle, Historique, Imprimer et exporter, Comparer au publié | à la semaine ou plus rare | confort | **Plus**, clic droit, palette (Ctrl+K) |
+| Assistant | chaque semaine [H] | confort | bouton de panneau, hors barre |
+
+**Écarté ou caché par défaut** (justification) : **scénarios côte à côte** (P-96, aucune demande du chef, ajouterait un niveau) ; **réglage de densité** (étude 18, § 13 : une densité fixe par surface) ; **raccourcis d'une lettre** sans focus (WCAG 2.1.4) ; **couleurs réglables par l'utilisateur** (Untis les permet ; la charte fixe les couleurs) ; **suivi chiffré de l'usage des commandes** (étude 18, question 8 : non au départ) ; **vue « tous les campus » par défaut** (trop dense).
+
+### 3.16 Grille de relecture d'écran (regles-interface.md, § 9), écran par écran
+
+Chaque « non » s'explique ; les « à faire » sont des critères d'acceptation du § 5.
+
+| Question de la grille | Studio (grille et lot) | Préparer et règles | Générer et résultat | Publier |
+|---|---|---|---|---|
+| 1. Une action principale | oui : « Appliquer » | oui : « Ajouter » ou « Enregistrer » | oui : « Générer » | oui : « Publier » |
+| 2. Tout au clavier, focus visible | à faire (RI-17, RI-50) ; **un seul arrêt de tabulation** dans la grille | oui aujourd'hui (onglets) | oui | oui |
+| 3. axe-core sans violation | à faire : aucun test sur la grille aujourd'hui (F14) | oui (existant) | à faire | à faire |
+| 4. Nom accessible, pas la couleur seule | à faire : icône **et** mot pour les trois états | oui | à faire | oui |
+| 5. Cibles | à faire : 44 px actions, 24 px cellules denses (F13) | à faire (« Retirer » en `small`) | à faire | oui |
+| 6. Tout glisser a une autre voie | oui par conception (§ 3.7) | sans objet | sans objet | sans objet |
+| 7. Annuler plutôt que confirmer | oui (§ 3.8, 3.9) ; seule la publication est confirmée | oui (brouillon + aperçu) | « Arrêter » garde la meilleure solution | oui : fenêtre qui nomme l'objet |
+| 8. Quatre états | oui (§ 3.12) | existant | à créer | à créer |
+| 9. Refus utile, saisie gardée | oui : raison, solution, lot gardé | existant | raison par séance non placée | résumé des conflits restants |
+| 10. Mots de l'école, traduits | à faire : arabe absent (F12) | idem | idem | idem |
+| 11. Attente > 1 s, > 10 s | oui | oui | oui (existant) | oui |
+| 12. Marche sous 700 px, 200 % | oui (§ 3.14) | à vérifier | à vérifier | à vérifier |
+| 13. Logique gauche/droite, `dir="rtl"` | à faire : `direction` de FullCalendar, RI-59 | à faire | à faire | à faire |
+| 14. Mesures écrites dans la PR | verdict à 400 ms au 95e centile (RI-51) | — | durée de génération | — |
+
+### 3.17 Accessibilité et droit
+
+| Sujet | Critère | Nature |
+|---|---|---|
+| Déplacer sans glisser | WCAG 2.2, critère 2.5.7 (AA) | obligation sourcée (étude 18, § 3, RI-19) |
+| Taille des cibles | 2.5.8 (24 px, AA) ; 44 px en bonne pratique (2.5.5 AAA, Apple, Android) | obligation à 24 px ; **bonne pratique** à 44 px, retenue par le chef |
+| Raccourcis d'une touche | 2.1.4 | obligation sourcée (RI-11) |
+| Messages d'état sans prendre le focus | 4.1.3 | obligation sourcée (RI-21) |
+| Focus jamais masqué par un en-tête collant | 2.4.11 (AA, WCAG 2.2) | obligation sourcée (RI-16) |
+| La couleur ne porte pas seule l'information | 1.4.1 | obligation sourcée (RI-20) |
+| Redimensionnement et reflow | 1.4.4, 1.4.10 | obligation sourcée (RI-23) |
+| Ne pas redemander une donnée déjà saisie | 3.3.7 | obligation sourcée (étude 18) |
+| Données personnelles : noms et disponibilités des enseignants dans le jeu de données du navigateur et dans le journal | loi 09-08 (CNDP) | **bonne pratique** de minimisation proposée (le jeu de données ne contient que ce que le verdict utilise, sans coordonnées) ; **à soumettre à un avis juridique** : le niveau de détail du journal des changements et sa durée |
+| Transfert vers un fournisseur d'IA (mode assistant) | loi 09-08 | traité dans IAG-02 ; **avis juridique requis** avant activation, comme l'indique ce plan |
+
+## 4. Priorités
+
+| Niveau | Contenu | Pourquoi |
+|---|---|---|
+| **Essentiel** (le pilote en a besoin) | verdict à trois états avec raison (EDT-03) ; déplacer à la souris, au clavier, au toucher ; lot et « Appliquer » sans publication ; annuler pas à pas ; « À placer » ; résumé avant publication ; modifier une contrainte et voir les futures (MOT-13c) ; arabe et droite à gauche ; tests d'accessibilité | P1 à P5, P8 |
+| **Ensuite** | verrou de séance (migration) ; écart au publié et résultat de génération en lot ; contrôle « Prêt à générer ? » ; effets chiffrés des contraintes ; validation de la direction (EDT-10) ; assistant (IAG-02) ; réarrangement local sans solveur | P4, P6, P7 |
+| **Différé** | réarrangement local par le noyau de MOT-14 ; scénarios côte à côte ; déplacement par un responsable de filière à portée restreinte au-delà du rôle 9 ; mesure d'usage des commandes ; autres modèles de contraintes (après la réponse à la question 12) | dépend de MOT-14 E4, ou n'est pas demandé |
+
+## 5. Critères d'acceptation observables
+
+Chaque critère se vérifie par un test ou un essai chronométré. Les seuils de temps sont ceux du chef (400 ms) ; les autres chiffres seront **fixés après la mesure** de l'étape 1.
+
+1. Un planificateur déplace une séance **sans glisser** (clavier, puis un clic-puis-clic) et obtient le même lot qu'au glisser.
+2. Pendant un glisser, chaque créneau affiche l'un des trois états avec icône et texte ; **au 95e centile** le verdict arrive en moins de 400 ms sur le profil lent d'EP-18 ; la mesure est écrite dans la PR.
+3. Pour **chacun des codes bloquants** de `validerAffectation`, un créneau impossible affiche la raison du catalogue d'EDT-03, la ressource et une solution ; un test par code.
+4. Déplacer 4 séances, puis appuyer sur Ctrl+Z trois fois : la grille montre 1 changement ; Ctrl+Maj+Z en rend un.
+5. « Appliquer » écrit **sans notifier** : après l'application, aucune notification n'existe ; après « Publier », **une seule** par personne touchée.
+6. Un lot dont une séance est devenue impossible entre-temps est **refusé en bloc** (409), les autres séances restent inchangées, le lot est gardé.
+7. Un réarrangement proposé n'est **jamais appliqué sans « Appliquer »** : refuser l'aperçu laisse toutes les séances en place.
+8. Une séance verrouillée refuse un geste avec sa raison, et **une génération la laisse en place**.
+9. Une carte de l'assistant et un déplacement à la main produisent la **même carte** (même format, même aperçu avant/après).
+10. « Modifier » sur une contrainte rouvre l'assistant rempli ; l'aperçu montre un seul changement « avant → après » ; une contrainte datée du futur apparaît dans « À venir » avec sa date.
+11. Pour une contrainte, l'écran affiche **le nombre de séances du planning actuel qu'elle touche** et la liste ; le nombre est celui d'un calcul rejouable en test.
+12. Le résultat d'une génération donne, pour **chaque séance non placée, une raison du catalogue**, l'écart au meilleur possible et l'écart au publié.
+13. En `dir="rtl"`, la semaine commence à droite et les flèches s'inversent ; capture en arabe, français et anglais sur la même grille.
+14. axe-core ne trouve aucune violation sur le studio, l'écran Générer et les Règles, à 1 280 px et à 390 px.
+15. Le studio tient à 320 px et à 200 % de zoom sans perte de contenu.
+16. Chaque action a un nom accessible ; aucun `window.confirm` ; aucun texte en dur hors traduction dans le diff.
+17. Un compte hors du rôle 9 reçoit **403** ; un objet hors portée, **404** ; les droits se lisent dans `matrice.js`, pas dans `requireAdmin`.
+18. Le journal garde qui a appliqué un lot, qui a publié et qui a forcé, avec le numéro du lot.
+
+## 6. Risques, dépendances, questions ouvertes
+
+### 6.1 Risques
+
+| N° | Risque | Parade proposée |
+|---|---|---|
+| R1 | Le verdict du navigateur et `validerAffectation` **divergent** : le studio dit « libre », le serveur refuse | un module d'évaluation pur **partagé** (le même fichier des deux côtés) ; un test de parité sur un jeu de séances, code par code ; le serveur garde le dernier mot et le studio sait afficher « le serveur a refusé : raison » |
+| R2 | Le jeu de données de la semaine est trop gros pour la connexion lente d'EP-18 | mesurer à l'étape 1 ; ne charger que ce que le verdict lit ; au besoin, charger par vue |
+| R3 | `enregistrerSeance` publie à chaque écriture (S2) : changer ce comportement touche les écrans actuels | une option explicite « sans publication » réservée au studio ; l'ancien chemin garde son comportement jusqu'à la question 6 |
+| R4 | Deux générations ou une génération et un lot en même temps (S13) | le lot passe par le serveur sans la file de génération ; une génération en cours bloque « Appliquer » sur son périmètre |
+| R5 | EDT-10 absente au moment du premier code du studio | le studio appelle un point unique « publier » ; EDT-10 y ajoute la demande et la validation sans changer l'écran |
+| R6 | ADM-01 non branché (S11) : le studio naît avec les droits d'hier | le plan d'EDT-09 commence après le lot c2 d'ADM-01 (déjà décidé) |
+| R7 | Aucune mesure de réoptimisation (S10) : le temps d'un réarrangement est inconnu | chaîne de profondeur 2 d'abord, mesurée ; le noyau ensuite |
+| R8 | Plusieurs personnes du rôle 9 sur la même semaine | `updatedAt` par séance, refus 409 (même patron que `moteur/valeurs/concurrence.js`) |
+
+### 6.2 Dépendances
+
+| De | Sur | Nature |
+|---|---|---|
+| EDT-09 code | **lot c2 d'ADM-01** (droits branchés), **#391** (EDT-02a), **EDT-03** (catalogue de raisons) | décidé par le coordinateur, 6 déc. |
+| Publication contrôlée | **EDT-10**, EDT-04 | le studio appelle un point « publier » |
+| Réarrangement par le noyau | **MOT-14 E4** | différé |
+| Raisons de refus par séance non placée | EDT-03, code des motifs de génération | EDT-03 d'abord |
+| Assistant | **QJE-07**, **QJE-16**, IAG-02 | activation seulement |
+| Arabe | **UIX-04** | le studio pose les propriétés logiques dès le départ |
+
+### 6.3 Questions au chef
+
+Chacune avec ma proposition. Aucun chiffre n'est supposé : les seuils de temps autres que 400 ms attendent la mesure.
+
+**A. Les deux questions déjà posées par la mission**
+
+| N° | Question | Proposition | Réponse du chef |
+|---|---|---|---|
+| 1 | **Un lot sur un emploi du temps pas encore validé (EDT-10), ou déjà publié** : que fait-il ? | **Pas encore publié** : « Appliquer » écrit sans condition dans l'emploi du temps de travail, aucune validation (personne n'est touché). **Déjà publié** : « Appliquer » écrit encore dans le travail ; la version publiée ne change qu'à « Publier ». **Publier un lot sur un emploi du temps déjà publié** exige `planning.publier` ; il **n'exige pas** la validation de la direction, car l'avenant d'ADM-01 (A4) fait porter la validation sur **une version**. Une **nouvelle version** (génération complète) passe par la validation. Si le chef veut que tout changement d'un publié passe par la direction, EDT-10 doit le dire et le studio ajoute « Demander la validation » à chaque lot | |
+| 2 | **Appliquer un lot : construction (portée du rôle 9, `planning.ecrire`) ou publication (portée école, `planning.publier`) ?** | **Construction** : appliquer demande `planning.ecrire` à la portée de **chaque séance du lot** (un compte à portée « filière » applique sur sa filière). **Publier** reste une action à portée école (A2). C'est cohérent avec § 3.3 : appliquer ne notifie personne | |
+
+**B. Comportements**
+
+| N° | Question | Proposition | Réponse du chef |
+|---|---|---|---|
+| 3 | **Génération sur un emploi du temps déjà publié** : le résultat remplace-t-il le travail comme aujourd'hui, ou arrive-t-il en lot ? | **En lot, avec l'écart au publié**, appliqué ou refusé. Pour un premier semestre (rien de publié), comme aujourd'hui | |
+| 4 | **Le studio publie-t-il au passage d'une séance (décision du 21 oct.) ?** | **Non dans le studio** (décision du chef du 5 déc. : brouillon publié d'un coup). L'ancienne boîte de dialogue de la liste des séances **garde** son comportement jusqu'à nouvel ordre ; le chef dira s'il faut l'aligner | |
+| 5 | **Déplacer « cette séance » ou aussi « les suivantes de même motif » ?** | cette séance seulement au départ ; « et les suivantes » ensuite (la semaine type est recopiée, il n'y a pas d'entité « série » ; [F] `backend/models/Affectation.js:28`) | |
+| 6 | **Un CM déplacé : ses TD et TP suivent-ils ?** | le lot propose une carte par séance des descendants placées au même créneau, jamais en silence | |
+| 7 | **Forçage dans le studio** | conservé : `planning.forcer`, justification obligatoire, jamais sur un réarrangement proposé | |
+| 8 | **Quel droit pour demander un réarrangement local ou l'assistant ?** | `planning.ecrire` (comme appliquer) ; l'assistant exige en plus l'activation par l'école (QJE-16) | |
+
+**C. Données et schéma**
+
+| N° | Question | Proposition | Réponse du chef |
+|---|---|---|---|
+| 9 | **Verrou d'une séance** : un champ sur la séance (migration), ou un verrou déduit | **un champ booléen sur `Affectations` avec qui l'a posé et quand** (migration à réserver auprès du coordinateur) : un verrou déduit des séances qui reviennent deux fois (S4) change à chaque génération, ce qui est l'inverse d'un verrou. C'est **le seul changement de schéma** de la vision | |
+| 10 | **Historique** : l'action `HistoriqueAffectation` ne distingue pas « lot du studio » | **sans migration** : le `commentaire` porte `studio:lot-<identifiant>` ; la route de lecture reste désactivée | |
+| 11 | **Concurrence** : jeu de données périmé et séance changée par une autre personne | numéro de version du jeu de données ; `updatedAt` par séance ; 409 en bloc à l'application | |
+
+**D. Contraintes (MOT-13c)**
+
+| N° | Question | Proposition | Réponse du chef |
+|---|---|---|---|
+| 12 | **« D'autres modèles » : quelles règles votre école ne peut-elle pas dire aujourd'hui ?** Six modèles couvrent 22 des 134 règles du catalogue (S7). Des candidats, **à confirmer ou écarter** (ce sont des exemples, pas des demandes connues) : (a) un enseignant a au plus **N jours de cours** par semaine ; (b) une **pause de midi d'au moins une heure** pour un groupe ; (c) **pas de trou** de plus de N heures dans la journée d'un groupe ; (d) un TP vient **après** le CM du même cours dans la semaine ; (e) un cours a toujours **la même salle** ; (f) un enseignant vacataire est **regroupé sur deux jours** ; (g) deux enseignants ne sont **jamais absents le même jour** ; (h) **un type de salle réservé** à une matière | dire lesquels comptent pour le pilote, et **en retenir trois au plus** pour une première série. Les examens et le matériel sont déjà MOT-11, étape 7 | |
+| 13 | **Une contrainte « à venir » se modifie-t-elle librement ?** | oui : tant que la version n'est pas appliquée, modifier = changer le brouillon ; après application, nouvelle version à nouvelle date d'effet | |
+| 14 | **Effet d'une contrainte : jusqu'où ?** | le nombre et la liste de séances **du planning actuel** qu'elle touche, calculés sans le solveur. Le **bilan après calcul** vient du moteur et attend MOT-04 | |
+
+**E. Interface**
+
+| N° | Question | Proposition | Réponse du chef |
+|---|---|---|---|
+| 15 | **Où est le studio dans le menu ?** | une entrée « Planification » avec Préparer, Construire, Publier ; la liste des séances et la page Conflits restent, avec un lien vers le studio | |
+| 16 | **Qui recrute les cinq planificateurs du test, et sur quelles tâches ?** | le chef, parmi les écoles contactées, sur données fictives (étude 18, question 11) ; tâches : déplacer, trouver une salle, remplacer un enseignant absent, placer ce qui reste, publier | |
+| 17 | **Chiffres en arabe** (étude 18, question 10, restée ouverte) | chiffres occidentaux (0-9) ; à confirmer | |
+
+### 6.4 Ce que la vision ne tranche pas
+
+Le **moteur** (MOT-14) : le contrat attendu est décrit au plan d'EDT-09 (B) ; la mesure de latence et le choix du noyau pour le réarrangement ne sont pas faits. **Les demandes de cours** et l'affectation aux options (VSC-12, VSC-07, MOT-06) restent après le pilote. **EDT-03** : le studio lit son catalogue ; s'il change, le studio suit.
+
+## 7. Découpage en plans et en étapes
+
+**Chaque plan a un propriétaire de fichiers.** Les numéros des fonctions nouvelles sont donnés par le coordinateur. Les étapes sont de taille M au plus.
+
+| Plan | Contenu | Étapes | Dépend de |
+|---|---|---|---|
+| **EDT-09** (B, repris) | le studio : grille, verdict, lot, annuler, À placer, verrou, réarrangement | E1 mesure et contrat des données ; E2 verdict à trois états et raisons ; E3 glisser, lot, « Appliquer » sans publication ; E4 clavier, « Déplacer vers… », toucher ; E5 « À placer » et verrou ; E6 historique, annulation d'un lot ; E7 réarrangement local sans solveur ; E8 noyau (MOT-14 E4) | ADM-01 c2, EDT-03, #391 |
+| **MOT-13c** (C) | modifier, voir les futures, voir les effets, nouveaux modèles | c1 modifier et « À venir » (écran, une lecture serveur) ; c2 effets chiffrés ; c3 nouveaux modèles (après la question 12) | aucune route nouvelle pour c1 [H] |
+| **Génération vue de l'utilisateur** (nouveau, numéro à donner) | contrôle « Prêt à générer ? », résultat en lot, écart au publié, ouverture dans le studio | G1 contrôle avant calcul ; G2 résultat avec raisons et écart au meilleur possible ; G3 résultat en lot et écart au publié | EDT-03 ; EDT-09 E3 pour G3 |
+| **EDT-10** (existant) | demande, validation, renvoi, publication, journal | inchangé ; le studio appelle son point « publier » | ADM-01 c2 |
+| **IAG-02** (D, complété) | panneau d'assistant ; cartes du même format | selon son plan | EDT-09 E3 ; QJE-07 et QJE-16 pour l'activation |
+
+### Ordre
+
+1. **Avant tout code** : le chef valide cette vision ; ADM-01 c2, #391 et EDT-03 fusionnent (décision du 6 déc.).
+2. **E1 d'EDT-09** : mesurer le verdict, écrire le contrat des données du navigateur, fixer les seuils. Aucun chiffre avant cette mesure.
+3. **MOT-13c c1** en parallèle : il ne touche ni le studio ni le moteur.
+4. **E2 à E4** d'EDT-09, puis **G1 et G2**.
+5. **E5 et E6**, **G3**, **EDT-10**.
+6. **IAG-02** une fois E3 faite ; **E7** ensuite ; **E8** quand MOT-14 E4 est fusionné.
+
+### Prochaine étape
+
+Le chef répond aux questions 1 à 17 (les deux premières bloquent les plans B et D) ; je reprends alors **B (EDT-09)**, **C (MOT-13c)** et **D (IAG-02)**.
