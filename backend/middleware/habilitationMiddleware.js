@@ -1,5 +1,6 @@
 import { aDroit, droitSansPortee } from "../services/habilitations/matrice.js";
 import { objetDansPortee } from "../services/habilitations/portee.js";
+import { aUnRoleDuPersonnel } from "../services/habilitations/roles.js";
 
 /**
  * Contrôle d'une requête par droit nommé et par portée (ADM-01, § 4.10 du plan). Les rôles et les
@@ -16,6 +17,48 @@ export const exigerDroit = (droit) => (req, res, next) => {
     if (!req.user) return nonConnecte(res);
     if (!aDroit(req.user, droit)) {
         return res.status(403).json({ message: "Accès refusé", error: "Votre rôle ne permet pas cette action", code: "DROIT_REQUIS" });
+    }
+    return next();
+};
+
+/**
+ * Exige qu'au moins un des droits nommés soit porté par le compte : 403 sinon. Sert aux routes
+ * dont l'annexe admet deux populations distinctes qui n'ont pas le même droit (par exemple
+ * `changements.demander` pour l'enseignant et `changements.traiter` pour le secrétariat). Le
+ * contrôle « ses séances, soi » reste dans le contrôleur : un droit n'y dit jamais quel objet.
+ */
+export const exigerDroitParmi = (...droits) => (req, res, next) => {
+    if (!req.user) return nonConnecte(res);
+    if (!droits.some((droit) => aDroit(req.user, droit))) {
+        return res.status(403).json({ message: "Accès refusé", error: "Votre rôle ne permet pas cette action", code: "DROIT_REQUIS" });
+    }
+    return next();
+};
+
+/**
+ * Le compte agit sur lui-même (identifiant d'URL égal au sien), ou bien il porte le droit donné :
+ * 403 sinon. Aucun droit de la matrice ne dit « soi-même » ; `compte.soi` et `notifications.soi`
+ * l'expriment par la portée de la route, pas par un rôle. L'identifiant est lu UNIQUEMENT dans
+ * l'URL : le corps est contrôlé par le client.
+ */
+export const exigerSoiOuDroit = (idParam, droit) => (req, res, next) => {
+    if (!req.user) return nonConnecte(res);
+    const idDemande = Number.parseInt(req.params[idParam], 10);
+    if (Number.isInteger(idDemande) && idDemande === req.user.id_user) return next();
+    if (aDroit(req.user, droit)) return next();
+    return res.status(403).json({ message: "Accès refusé", error: "Votre rôle ne permet pas cette action", code: "DROIT_REQUIS" });
+};
+
+/**
+ * Exige un compte du personnel (les huit rôles du personnel, A15) : 403 sinon. Pour les routes
+ * qu'aucun droit de la matrice ne nomme mais que l'annexe réserve au personnel — « mes
+ * surveillances » (R167) : ce n'est pas un droit qu'on a, c'est une désignation qu'on reçoit.
+ * Le service ne rend que les surveillances du compte, jamais celles des autres.
+ */
+export const exigerPersonnel = () => (req, res, next) => {
+    if (!req.user) return nonConnecte(res);
+    if (!aUnRoleDuPersonnel(req.user)) {
+        return res.status(403).json({ message: "Accès refusé", error: "Réservé au personnel de l'administration", code: "DROIT_REQUIS" });
     }
     return next();
 };
