@@ -51,6 +51,17 @@ Questions 1 à 17 de la vision, plus 18 à 24 du plan (§ 3). Bloquantes : 1 et 
 2. C : MOT-13c sur `etude/mot-13c-contraintes`.
 3. D : IAG-02 complété sur `etude/iag-02-assistant-planification`, avec le même format de carte.
 
+## Commandes pour le chef de projet
+
+```bash
+git fetch origin
+git switch etude/edt-09-studio-planification
+git log --oneline -3
+git push origin etude/edt-09-studio-planification   # met à jour la PR #381
+```
+
+Le plan se valide dans `docs/conception/emploi-du-temps/edt-09-studio-planification.md` ; la migration du verrou demande un numéro au coordinateur, pas avant le code.
+
 ## Prompt de reprise
 
 ```text
