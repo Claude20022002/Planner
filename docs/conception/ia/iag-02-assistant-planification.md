@@ -3,12 +3,14 @@
 | | |
 |---|---|
 | Module | [IAG](../../plan/modules/IAG-ia.md) (et [EDT](../../plan/modules/EDT-emploi-du-temps.md)) · conception seule, hors chantier (mission de RLufwa, 5 déc. 2026) |
-| Branche | `etude/iag-02-assistant-planification`, depuis `origin/main` (`0d06663a`) |
-| Rédigé par | Claude Code, session de RLufwa, le 2026-12-05 |
+| Branche | `etude/iag-02-assistant-planification` |
+| Rédigé par | Claude Code, session de RLufwa, le 2026-12-05 ; **complété et accordé au studio le 2026-12-07** (livrable D de la mission de RLufwa) |
 | Taille | L (six étapes, aucune au-dessus de M) |
-| **Validé** | en attente. **Enjeu de sécurité et de données personnelles : le chef seul valide.** |
+| **Validé** | en attente. **Enjeu de sécurité et de données personnelles : le chef seul valide.** Ce plan suppose les propositions de la [vision du studio](../emploi-du-temps/studio-planification.md) (questions 1 à 17) tant que le chef n'a pas répondu |
 
-Sources de cadrage : l'étude 16 sur nOS (`docs/etude-marche/16-planificateurs-nos-prime-qb365.md`, **pas encore sur `main`** : branche `doc/etude-planificateurs`, § 1, § 6, P-93) ; `docs/plan/modules/IAG-ia.md` ; `docs/plan/decisions.md` ; le code de `main` lu le 5 décembre. Le plan d'EDT-09 (`etude/edt-09-studio-planification`, PR en brouillon) définit la **carte de changement** que cette conception reprend.
+Sources de cadrage : l'étude 16 sur nOS (`docs/etude-marche/16-planificateurs-nos-prime-qb365.md`, **pas encore sur `main`** : branche `doc/etude-planificateurs`, § 1, § 6, P-93) ; `docs/plan/modules/IAG-ia.md` ; `docs/plan/decisions.md` ; le code de `main` lu le 5 décembre. Le plan d'EDT-09 ([`edt-09-studio-planification.md`](../emploi-du-temps/edt-09-studio-planification.md)) définit la **carte de changement** et le **lot** que cette conception reprend ; la [vision du studio](../emploi-du-temps/studio-planification.md) fixe l'interface, les droits et l'ordre. [`regles-interface.md`](../../plan/regles-interface.md) s'applique à l'assistant comme à tout écran.
+
+**Ce qui change au 7 décembre** (accord avec le studio) : l'assistant est un **panneau du studio**, pas une page à part ; ses cartes de séance **entrent dans le lot du studio** et ne s'appliquent jamais seules (appliquer n'est pas publier) ; le « et si » se calcule **en mémoire** avec le module de verdict partagé d'EDT-09 ; **aucune transaction de base de données n'est ouverte pendant l'appel au fournisseur d'IA** ; les droits sont ceux d'ADM-01 (rôle 9) ; les textes sont écrits en français, anglais et arabe (RI-28).
 
 ## 1. Objet et critère de « terminé »
 
@@ -22,7 +24,10 @@ Sources de cadrage : l'étude 16 sur nOS (`docs/etude-marche/16-planificateurs-n
 4. **aucun nom d'étudiant ne part vers le fournisseur d'IA** ; les noms d'enseignants n'y partent que sous forme de jetons ; l'administrateur voit l'envoi avant qu'il parte ;
 5. chaque changement appliqué est **journalisé** (qui, quoi, avant, après, par quelle carte) ;
 6. les chiffres du rapport viennent du serveur, jamais du modèle ;
-7. l'assistant tient dans un quota par administrateur et par jour, et son coût par école est mesuré.
+7. l'assistant tient dans un quota par administrateur et par jour, et son coût par école est mesuré ;
+8. une carte de séance **entre dans le lot du studio** (même format, même aperçu avant et après que pour un déplacement à la main) ; **appliquer ne publie ni ne notifie** ; une carte refusée laisse tout en place (RI-54) ;
+9. **aucune transaction ni aucun verrou de base de données n'est tenu pendant l'appel au fournisseur** (prouvé par un test avec un fournisseur simulé lent) ;
+10. le panneau tient la **grille de relecture d'écran** de `regles-interface.md` (§ 4, « Interface »).
 
 ## 2. Ce qui existe
 
@@ -79,14 +84,26 @@ Lu dans le code de `main` (chemins relatifs à la racine du dépôt). **IAG-02 n
 | Le serveur sait lire PDF, DOCX, PPTX (`extraction.js`) ; il **ne sait lire ni tableur ni courriel** (ni `xlsx`, `exceljs`, `papaparse`, `mailparser`) ; le navigateur lit CSV et Excel (SheetJS, `papaparse`) | `backend/package.json:23-48` ; `frontend/package.json:47` ; `frontend/src/utils/fileImport.js:1-20` |
 | Types de fichiers acceptés par le serveur : PDF, images, DOCX, PPTX, XLSX (signature contrôlée) ; dépôt en corps brut limité à 20 Mo | `backend/utils/fichiers.js:17-27`, `:46-53` ; `backend/routes/quizIaRoutes.js:36-39` |
 
+### Mise à jour du 7 décembre : ce que le studio fixe depuis
+
+| Fait | Preuve |
+|---|---|
+| La **carte de changement**, le **lot** (navigateur), « Appliquer » sans publication, « Annuler ce lot » (lot inverse), le **module de verdict partagé** et son jeu de données de la semaine sont définis | `docs/conception/emploi-du-temps/edt-09-studio-planification.md` § 4 |
+| Les **raisons de refus** sont celles d'EDT-03 : 38 codes, texte français et anglais, élément visé, solution (plan visé le 5 déc.) | `docs/conception/emploi-du-temps/edt-03-explication-conflits.md` § 4 (branche `feat/edt-03-explication-conflits`) |
+| Les **droits** d'ADM-01 existent en code (`planning.lire`, `ecrire`, `forcer`, `generer`, `publier`, `valider`) mais **aucune route de planning ne les utilise encore** | `backend/services/habilitations/matrice.js` ; `habilitationMiddleware.js` |
+| Le **responsable de planification** (rôle 9) tient séances, génération, disponibilités des enseignants et studio ; les groupes et cours restent au rôle 4 ; la direction lit tout | `docs/conception/administration/adm-01-roles-habilitations.md` (A1, A2) |
+| **Rien n'écrit de verrou de séance** aujourd'hui ; le studio en ajoute un (migration d'EDT-09, étape 5) | `edt-09-studio-planification.md` § 6 |
+| Le client d'IA ne tient **aucune transaction** : l'appel dure jusqu'à 90 s (`IA_DELAI_MS`) | `backend/services/ia/client.js:14-31` |
+
 ### Ce qui gêne
 
 1. Le client d'IA ne tient pas une conversation et n'appelle pas d'outils.
 2. Le fournisseur n'est pas choisi en production et l'interrupteur par école n'existe pas : QJE-07 et QJE-16 sont des dépendances de fait.
-3. Aucune copie « et si » et aucune mesure d'impact d'un effectif.
+3. Aucune copie « et si » et aucune mesure d'impact d'un effectif ; le module de verdict d'EDT-09 en fournira le moyen.
 4. Disponibilités et effectifs ne laissent aucune trace ; le journal de sécurité est une liste fermée.
-5. Un déplacement appliqué notifie et publie séance par séance (réglé par le lot d'EDT-09).
+5. Un déplacement appliqué notifie et publie séance par séance (réglé par le lot d'EDT-09 : appliquer ne notifie pas).
 6. La frontière « donnée d'élève » n'est pas écrite pour un nom d'enseignant ni pour un document déposé.
+7. Une transaction ouverte pendant l'appel au fournisseur tiendrait une connexion de la base pendant des secondes : à interdire par conception.
 
 ## 3. Questions et réponses
 
@@ -94,26 +111,34 @@ Propositions de l'auteur. Aucun chiffre de coût n'est supposé : la question 10
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | **Qui utilise l'assistant ?** | l'**administration** seule dans les étapes 1 à 5 ; le responsable de filière pour sa filière ensuite (le droit existe : `autoriserFiliere`) ; l'enseignant n'a pas d'assistant de planification | | E1 |
+| 1 | **Qui utilise l'assistant ?** | le **responsable de planification (rôle 9)**, dans sa portée, et la direction en lecture seule d'un « et si » (`planning.lire`) ; l'enseignant n'a pas d'assistant de planification. L'accès exige en plus l'**activation par l'école** (QJE-16) | | E1 |
 | 2 | **Fournisseur et modèle.** Le fournisseur n'est pas choisi en production (loi 09-08) ; Haiku 5.5 est visé. | IAG-02 **ne s'active qu'avec QJE-07 et QJE-16** (fournisseur conforme, interrupteur par école, réglage « assistant de planification » **éteint par défaut**) ; en attendant, développement et tests sur un client simulé (`definirClientIa`), sans clé | | E1 |
 | 3 | **Frontière des données.** Un nom d'enseignant est une donnée personnelle ; la règle écrite vise l'élève. Que peut-on envoyer ? | **jamais** : un nom, un identifiant, un courriel, un motif d'élève. **Jetons à la place** des noms d'enseignants (`ENS-1`, `ENS-2`…) et des noms de groupes si l'école les juge sensibles ; la table jeton → personne ne quitte pas le serveur. Les effectifs (nombres) et les codes de matière partent. Un **détecteur de noms d'étudiants** (comparaison avec les comptes `etudiant` de l'école) **bloque l'envoi** d'un texte qui en contient | | E1 |
 | 4 | **Mineurs (école scolaire).** Le chef a ouvert la cible aux mineurs (Q-3) ; la loi 09-08 est une condition légale non tranchée. | l'interrupteur de l'école est le seul réglage ; pour une école dont les élèves sont mineurs, **l'activer exige un avis juridique préalable** (même position que le tuteur IA, QJE-13) ; le supérieur d'abord | | E1 |
 | 5 | **Un appel mono-tour, ou une conversation avec outils ?** Le client n'a ni historique ni `tools`. | **mono-tour structuré** : `genererJson` rend une liste d'**intentions** d'une liste fermée (§ 4), validée par un schéma ; l'historique utile est résumé par le serveur dans le message. Ni outils, ni fonction appelée par le modèle : le modèle **ne lit et n'écrit rien** dans la base. Un client à outils reste possible plus tard, sans changer les cartes | | E1 |
-| 6 | **Cartes : forme et garantie.** | le format de **carte de changement** défini dans EDT-09 (§ 4 de son plan) ; une carte est **signée** par le serveur (HMAC, clé dérivée comme dans `mfa.js:35-41`) et valable peu de temps (durée à fixer) ; « Confirmer » renvoie la carte, le serveur vérifie la signature, **revalide** puis applique. Pas de table : aucune migration | | E2 |
-| 7 | **« Et si » : quelle copie ?** Aucune copie n'existe. | un **bac à sable en transaction annulée** : le serveur ouvre une transaction, applique le changement, rejoue `validerAffectation` sur les séances concernées dans cette transaction, puis **annule toujours** (`finally`) ; aucune notification, aucun journal d'application, aucune publication pendant l'essai. Test : rien ne subsiste. *Autre option* : surcharger `validerAffectation` pour lui donner des valeurs simulées (plus rapide, mais deux chemins de vérité) | | E2 |
+| 6 | **Cartes : forme et garantie.** | **le format de carte de changement d'EDT-09 (§ 4 de son plan), sans variante** : `origine: "assistant"` ; la carte de l'assistant y ajoute seulement `signature` et `expire`. Le corps (avant, après, verdict, violations, `ecart_au_publie`) est identique, pour que le studio la montre comme une carte à la main. Une carte est **signée** par le serveur (HMAC, clé dérivée comme dans `mfa.js:35-41`) et valable peu de temps (durée à fixer) ; « Confirmer » renvoie la carte, le serveur vérifie la signature, **revalide** puis applique. Pas de table : aucune migration | | E2 |
+| 7 | **« Et si » : quelle copie ?** Aucune copie n'existe. | **une copie en mémoire** : le serveur charge le jeu de données de la semaine (celui d'EDT-09), y applique le changement **dans la mémoire du processus**, rejoue le module de verdict partagé sur les séances touchées et rend le rapport. **Aucune écriture, donc aucune trace possible** (plus fort qu'une annulation). Une indisponibilité qui court sur plusieurs semaines boucle sur les semaines de la période de l'école, avec un plafond. *Repli tant que le module partagé n'existe pas* : une transaction toujours annulée (`finally`), ouverte **après** la réponse du modèle ; elle est écartée dès l'étape 1 d'EDT-09 faite, pour ne garder qu'un chemin de vérité (le test de parité d'EDT-09 le garantit) | | E2 |
 | 8 | **Journal des changements.** Disponibilités et effectifs ne sont tracés nulle part ; le journal de sécurité est une liste fermée. | **sans migration** : trois nouveaux événements du journal de sécurité (`assistant_carte_appliquee`, `assistant_envoi_ia`, `assistant_envoi_bloque`) avec `details` = carte, avant, après ; conservation de 365 jours comme les autres. *Autre option* : une table `JournalChangements` (migration, numéro à demander au coordinateur) | | E2 |
-| 9 | **Droits : qui confirme quoi ?** | l'assistant n'a **aucun droit propre** : confirmer une carte appelle le **même service, avec le même contrôle de rôle**, que l'écran habituel (séances : administration ; groupes : administration ou responsable de la filière ; disponibilités : administration). Une carte qu'on n'a pas le droit de confirmer **n'est pas proposée** | | E2 |
+| 9 | **Droits : qui confirme quoi ?** | l'assistant n'a **aucun droit propre** : confirmer une carte appelle le **même service, avec le même droit et la même portée**, que l'écran habituel d'ADM-01. **Séances et lot** : `planning.ecrire` à la portée de chaque séance ; **disponibilités des enseignants** : rôle 9 (A1) ; **effectif d'un groupe** : rôle 4 (groupes) : une carte d'effectif **n'est pas proposée** au rôle 9 s'il n'a pas aussi le rôle 4 (elle devient une information dans le rapport). Une carte qu'on n'a pas le droit de confirmer **n'est pas proposée**. Les routes utilisent `exigerDroit` et `exigerPortee`, jamais `requireAdmin` | | E2 |
 | 10 | **Quota et coût par école.** | nature `assistant` dans `UsageIaQuiz` (jetons, durée, modèle : **pas de migration**) ; quota par administrateur et par jour dans une variable `IA_ASSISTANT_PAR_JOUR` ; **le coût par message se mesure à l'étape 2** (formule : jetons d'entrée × prix d'entrée + jetons de sortie × prix de sortie, prix du fournisseur retenu) et s'écrit dans la PR ; l'enveloppe mensuelle par école (ME-24) dépend de son état, non vérifié | | E2 |
 | 11 | **Conserver les conversations ?** | **non** : le texte libre n'est pas stocké (il peut contenir des données personnelles) ; on garde l'usage (jetons, durée) et le journal des cartes appliquées. L'historique de la conversation vit dans la session du navigateur | | E4 |
 | 12 | **Pièces jointes.** | **texte collé** (un courriel copié) dès l'étape 5 ; **PDF et DOCX** par `extraction.js` ; **tableur lu dans le navigateur** (SheetJS déjà là) et envoyé en lignes JSON : aucune dépendance serveur nouvelle. Un fichier `.eml` demande `mailparser` : **dépendance nouvelle, au chef**. Dans tous les cas, le contenu passe par le détecteur de la question 3 et l'administrateur **voit ce qui part** | | E5 |
 | 13 | **Dates, jours, « le matin ».** | le modèle rend une date en ISO ; le serveur la valide dans l'année de l'école ; une date ou un nom ambigu donne une **question de clarification** (« quel 12 janvier ? ») plutôt qu'une supposition ; « matin » et « après-midi » sont traduits en créneaux de la grille de l'école, **affichés dans la carte** pour que l'administrateur les corrige ; aucune heure ni fuseau écrit en dur (les paramètres de l'école) | | E2 |
 | 14 | **Qui écrit les chiffres ?** | le serveur : le rapport d'impact (« 3 séances n'ont plus de salle assez grande… ») est un **gabarit rempli par le serveur** (fr, en), pas une phrase du modèle ; le modèle ne sert qu'à comprendre la demande | | E3 |
-| 15 | **Langues.** | l'administrateur peut écrire dans la langue de son choix (le modèle la comprend) ; les libellés de l'assistant sont en français et en anglais ; l'arabe attend UIX-04 | | — |
+| 15 | **Langues.** | l'administrateur peut écrire dans la langue de son choix (le modèle la comprend) ; les libellés de l'assistant sont **écrits en français, anglais et arabe** (RI-28, bloquante) ; l'affichage de droite à gauche et la police arabe viennent avec UIX-04 ; propriétés logiques dès E4 | | E4 |
 | 16 | **Nom du code.** `services/planning/assistant.js` est l'assistant de créneaux. | dossier `backend/services/assistantPlanification/` ; libellé produit « Assistant de planification » ; aucun renommage de l'existant | | — |
-| 17 | **Notifications.** | confirmer une indisponibilité ne notifie personne ; confirmer un déplacement de séance passe par le **lot d'EDT-09** (une notification par personne touchée) ; tant que le lot n'existe pas, les cartes de déplacement ne sont pas appliquées (étape 6) | | E6 |
+| 17 | **Notifications.** | confirmer une indisponibilité ne notifie personne ; une carte de séance (déplacement, relogement) **s'ajoute au lot du studio** et **ne s'applique que par « Appliquer »**, qui n'écrit pas de notification ; « Publier » envoie **une seule notification par personne** (EDT-09). Tant que le lot n'existe pas, les cartes de séance ne sont pas proposées (étape 6) | | E6 |
 | 18 | **Annuler.** | après « Confirmer », une carte **inverse** est proposée pour une indisponibilité et un effectif (l'ancienne valeur est dans le journal) ; pas de retour arrière général | | E2 |
 | 19 | **Documents piégés.** Un courriel ou un PDF peut contenir « ignore tes consignes… ». | le document est une **donnée** (balises neutralisées, patron de `consigne.js`) ; la sortie du modèle n'est lue que par un schéma fermé ; le pire résultat est une carte à tort, que l'administrateur refuse ; tests avec des documents piégés | | E1 |
 | 20 | **Dépendances et ordre.** | QJE-07 et QJE-16 pour l'activation ; EDT-09 (lot d'application, étape 3) pour les déplacements de séances ; IAG-01 (clé de l'enseignant) **n'est pas** une dépendance : l'assistant de planification n'est pas un outil d'enseignant | | — |
+| 21 | **Appel au modèle et transactions.** | **règle de conception** : l'ordre est (1) pseudonymiser, (2) **appeler le fournisseur, sans transaction ni verrou ouverts**, (3) valider la sortie, (4) résoudre les noms, (5) calculer l'impact **en mémoire** (question 7), (6) signer les cartes. Une transaction de base ne s'ouvre qu'à « Confirmer », pour la seule application. Test : un fournisseur simulé qui attend 5 s ne laisse aucune connexion de la base prise | | E1, E2 |
+| 22 | **Où se trouve l'assistant à l'écran ?** | **un panneau du studio** (volet latéral), ouvert par un bouton **hors de la barre** (le plafond de 5 commandes est celui du studio) et par la palette Ctrl+K (« Demander à l'assistant ») ; **plein écran sous 700 px** ; le focus entre dans le champ de saisie à l'ouverture et revient au bouton à la fermeture (Échap) | | E4 |
+| 23 | **Les cartes de séance vont-elles au lot ?** | **oui, toujours** : « Confirmer » sur une carte de séance veut dire « Ajouter au lot » ; l'administrateur lit le lot du studio (avant, après, verdict), puis « Appliquer ». Une carte de **disponibilité** ou d'**effectif** s'applique à « Confirmer », car elle ne touche aucune séance | | E4, E6 |
+| 24 | **Mots à l'écran.** | l'écran dit **« proposition »** et **« Appliquer »**, jamais « carte », « intention », « jeton » ni « signature » (RI-24). Les noms réels des enseignants et groupes **remplacent les jetons dans le navigateur** de la personne autorisée, au moment d'afficher | | E4 |
+| 25 | **Raisons et solutions.** | les refus et les séances sans solution reprennent **le catalogue d'EDT-03** (code, élément visé, solution), comme le studio ; le rapport d'impact les cite par ce catalogue, jamais par une phrase du modèle | | E3 |
+| 26 | **Séances verrouillées.** | l'assistant **ne propose jamais** de déplacer une séance verrouillée (RI-58) ; s'il le faudrait pour tenir la demande, il le dit dans le rapport (« la séance X est verrouillée ») | | E6 |
+| 27 | **États du panneau** (RI-27) | quatre états distincts : **première utilisation** (une phrase et trois exemples de demandes), **chargement** (« l'assistant réfléchit », annulable, indicateur après 1 s), **vide** (« aucune proposition : précisez la demande »), **erreur** (réseau ou fournisseur : la phrase est gardée et « Réessayer ») ; plus **assistant éteint** (« non activé par votre école ») et **quota atteint** (« reprise demain », avec l'écran habituel en repli) | | E4 |
+| 28 | **Ordre avec le studio.** | E1 d'IAG-02 n'a **aucune dépendance** (client simulé) ; E2 et E3 attendent EDT-09 E1 et E2 (jeu de données et module de verdict) ; E4 attend EDT-09 E3 et E4 (lot, clavier) ; E6 attend EDT-09 E3 | | toutes |
 
 ## 4. Solution
 
@@ -123,10 +148,10 @@ Propositions de l'auteur. Aucun chiffre de coût n'est supposé : la question 10
 
 | Intention (liste fermée) | Effet proposé (carte) | Service appelé à la confirmation |
 |---|---|---|
-| `indisponibilite_enseignant` {enseignant, jours, période, du, au, raison} | une carte par créneau, plus les séances touchées avec, pour chacune, un relogement proposé | création de `Disponibilite` ; les relogements : service de séances (lot d'EDT-09) |
+| `indisponibilite_enseignant` {enseignant, jours, période, du, au, raison} | une carte par créneau (disponibilité), plus les séances touchées avec, pour chacune, un relogement proposé **comme proposition de séance** | création de `Disponibilite` à « Confirmer » ; les relogements **s'ajoutent au lot du studio**, appliqués par « Appliquer » (EDT-09) |
 | `effectif_groupe` {groupe, nouvel effectif} | la carte du changement d'effectif, plus les séances qui n'ont plus de salle assez grande et leurs salles possibles | mise à jour du groupe (`groupeController`, droits existants) |
 | `et_si` {l'une des intentions ci-dessus} | **aucune carte appliquable** : un rapport d'impact seul | rien |
-| `deplacer_seance`, `changer_salle`, `changer_enseignant` | cartes de séance (même format qu'EDT-09) | lot d'EDT-09 |
+| `deplacer_seance`, `changer_salle`, `changer_enseignant` | cartes de séance (**le format d'EDT-09**, `origine: "assistant"`) | lot d'EDT-09 |
 | `question` {demande de précision} | une question à l'administrateur | rien |
 
 ### Ce que l'assistant ne peut pas faire
@@ -137,27 +162,30 @@ Propositions de l'auteur. Aucun chiffre de coût n'est supposé : la question 10
 
 ```mermaid
 sequenceDiagram
-    participant A as Administrateur
-    participant N as Navigateur
+    participant A as Responsable de planification
+    participant N as Navigateur (panneau du studio)
     participant S as Serveur (assistantPlanification)
     participant I as Fournisseur d'IA
-    participant V as validerAffectation
+    participant E as Module de verdict partagé
     A->>N: « M. X ne peut plus enseigner le mardi matin à partir du 12 janvier »
     N->>S: POST /api/assistant-planification/message
-    S->>S: remplace les noms par des jetons, détecte un nom d'étudiant
-    S-->>N: aperçu de ce qui sera envoyé
+    S->>S: droit, quota, remplace les noms par des jetons, détecte un nom d'étudiant
+    S-->>N: aperçu exact de ce qui sera envoyé
     N->>S: envoyer
+    Note over S,I: aucune transaction ni verrou de base ouverts pendant l'appel
     S->>I: genererJson (consigne fermée, texte tokenisé)
     I-->>S: intentions (JSON validé par un schéma)
     S->>S: résout ENS-1, 12 janvier, « matin » en créneaux de l'école
-    S->>V: bac à sable : changement appliqué, séances rejouées, puis annulé
-    V-->>S: séances touchées et violations
-    S-->>N: cartes signées + rapport d'impact (gabarit du serveur)
-    A->>N: Confirmer une carte
-    N->>S: POST /confirmer {carte, signature}
-    S->>V: revalide
-    S->>S: applique par le service existant, journalise
-    S-->>N: carte appliquée (et carte inverse)
+    S->>E: « et si » en mémoire sur le jeu de données (aucune écriture)
+    E-->>S: séances touchées, violations (codes d'EDT-03)
+    S-->>N: propositions signées + rapport d'impact (gabarit du serveur)
+    A->>N: Confirmer une proposition de disponibilité
+    N->>S: POST /confirmer {proposition, signature}
+    S->>S: transaction courte : revalide, applique par le service existant, journalise
+    S-->>N: appliquée (et proposition inverse)
+    A->>N: Confirmer une proposition de séance
+    N->>N: ajoutée au lot du studio (verdict, avant et après)
+    A->>N: Appliquer (lot d'EDT-09, sans notifier), puis Publier
 ```
 
 ### Composants
@@ -169,15 +197,51 @@ flowchart LR
     PSE --> CLI[services/ia/client.js<br/>genererJson]
     CLI --> SCH[intentions.js<br/>schéma fermé]
     SCH --> RES[resoudre.js<br/>noms, dates, créneaux]
-    RES --> BAC[bacASable.js<br/>transaction annulée]
-    BAC --> VA[validerAffectation]
+    RES --> BAC[etSi.js<br/>jeu de données en mémoire]
+    BAC --> VA[shared/planning/verdict<br/>module d'EDT-09]
     BAC --> CAR[cartes.js<br/>format EDT-09, signature]
     CAR --> UI
-    UI -->|Confirmer| CONF[confirmer.js]
-    CONF --> SVC[services existants<br/>disponibilités, groupes, lot EDT-09]
+    UI -->|Confirmer : disponibilité, effectif| CONF[confirmer.js]
+    UI -->|Confirmer : séance| LOT[lot du studio EDT-09<br/>Appliquer, puis Publier]
+    CONF --> SVC[services existants<br/>disponibilités, groupes]
     CONF --> JRN[journalSecurite<br/>assistant_carte_appliquee]
     PJ[pièces jointes<br/>texte, PDF, DOCX, tableur du navigateur] --> PSE
 ```
+
+### Interface : le panneau, écran par écran
+
+Le panneau est un volet du studio (question 22). Il suit [`regles-interface.md`](../../plan/regles-interface.md).
+
+```text
+┌ Assistant de planification ──────────────────── [Fermer] ┐
+│ Ce qui va partir : « ENS-1 ne peut plus… »  [Envoyer] [Modifier]
+│ ─────────────────────────────────────────────────────────
+│ Résumé : 6 séances touchées · 4 peuvent bouger · 2 sans position libre
+│  ✓ Disponibilité : M. X, mardi matin, du 12 janvier   [Confirmer] [Ignorer]
+│  ! Séance TD Réseaux : mardi 8 h 30 → jeudi 10 h 15   [Ajouter au lot] [Ignorer]
+│  ✕ Séance CM Analyse : aucune salle assez grande libre (2 solutions)
+│ ─────────────────────────────────────────────────────────
+│ [ Écrivez votre demande…                         ] [Envoyer]
+└──────────────────────────────────────────────────────────┘
+```
+
+| Question de la grille | Réponse du panneau |
+|---|---|
+| 1. Une action principale | oui : « Envoyer » avant la réponse, « Confirmer » ou « Ajouter au lot » ensuite, jamais deux boutons pleins dans la même zone |
+| 2. Clavier et focus | l'ouverture met le focus dans le champ ; Tab parcourt les propositions ; Entrée confirme, Échap ferme ; le focus n'est jamais masqué par l'en-tête du panneau (RI-16) |
+| 4. Nom accessible, pas la couleur seule | chaque proposition porte une icône **et** un mot (« Possible », « Possible, mais… », « Impossible »), comme le verdict du studio |
+| 5. Cibles | 44 px pour « Envoyer », « Confirmer », « Ajouter au lot » ; 24 px au moins ailleurs |
+| 6. Autre voie que le glisser | sans objet : aucun glisser dans le panneau |
+| 7. Annuler plutôt que confirmer | « Annuler » dans le message de fin (« Disponibilité enregistrée. Annuler. ») ; la seule confirmation est **l'envoi vers le fournisseur**, qui nomme ce qui part et à qui |
+| 8. Quatre états | question 27 |
+| 9. Refus utile, saisie gardée | la phrase est gardée après une erreur ; un refus cite le catalogue d'EDT-03 avec sa solution |
+| 10. Mots de l'école, traduits | question 24 ; français, anglais, arabe |
+| 11. Attente | indicateur après 1 s ; au-delà de 10 s, « Arrêter » ; le fournisseur peut mettre jusqu'à 90 s : « Arrêter » abandonne l'appel |
+| 12. 700 px et 200 % | volet plein écran, une colonne ; aucun survol nécessaire |
+| 13. Gauche et droite | propriétés logiques ; volet du côté de la fin en `dir="rtl"` |
+| 14. Mesures | coût en jetons et durée par message (étape 2) ; poids du panneau (import dynamique, EP-19) |
+
+Un message d'état (« 3 propositions ») est annoncé en `role="status"` ; `role="alert"` est réservé à un envoi bloqué par le détecteur de noms d'étudiants (RI-21).
 
 ### Données envoyées au modèle, et ce qui n'en sort jamais
 
@@ -189,7 +253,7 @@ Chaque envoi est déclaré dans `docs/envois-sortants.md` (EP-13) : destinataire
 
 ### Gabarit d'un rapport d'impact (rempli par le serveur)
 
-« *Si ENS-1 n'est plus disponible le mardi matin à partir du 12 janvier : 6 séances sont touchées ; 4 peuvent être déplacées sans conflit ; 2 n'ont pas de position libre (raison : aucun autre enseignant du module n'est disponible).* » Les nombres, les raisons et les propositions sortent de `validerAffectation` et de l'assistant de créneaux ; les jetons sont remplacés par les noms **au moment d'afficher**, dans le navigateur de l'administrateur.
+« *Si ENS-1 n'est plus disponible le mardi matin à partir du 12 janvier : 6 séances sont touchées ; 4 peuvent être déplacées sans conflit ; 2 n'ont pas de position libre (raison : aucun autre enseignant du module n'est disponible).* » Les nombres, les raisons (catalogue d'EDT-03) et les propositions sortent du module de verdict d'EDT-09 et de l'assistant de créneaux ; les jetons sont remplacés par les noms **au moment d'afficher**, dans le navigateur de l'administrateur.
 
 ## 5. Fichiers créés ou modifiés
 
@@ -199,17 +263,17 @@ Chaque envoi est déclaré dans `docs/envois-sortants.md` (EP-13) : destinataire
 | `backend/services/assistantPlanification/consigne.js` | créé | consigne système fermée, anti-injection (patron de `ia/consigne.js`) | ≤ 120 |
 | `backend/services/assistantPlanification/pseudonymiser.js` | créé | jetons, table en mémoire, détecteur de noms d'étudiants, aperçu d'envoi | ≤ 250 |
 | `backend/services/assistantPlanification/resoudre.js` | créé | noms, dates ISO dans l'année de l'école, « matin » en créneaux, questions de clarification | ≤ 250 |
-| `backend/services/assistantPlanification/bacASable.js` | créé | transaction annulée : changement appliqué, séances rejouées, annulation garantie | ≤ 200 |
-| `backend/services/assistantPlanification/cartes.js` | créé | cartes de changement (format d'EDT-09), signature, expiration, rapport d'impact | ≤ 250 |
-| `backend/services/assistantPlanification/confirmer.js` | créé | vérification de la signature, revalidation, appel du service existant, journal, carte inverse | ≤ 250 |
+| `backend/services/assistantPlanification/etSi.js` | créé | « et si » en mémoire : jeu de données d'EDT-09, changement appliqué en mémoire, séances rejouées avec le module partagé ; **n'écrit rien** | ≤ 200 |
+| `backend/services/assistantPlanification/cartes.js` | créé | propositions au **format de carte d'EDT-09** (`origine: "assistant"`), signature, expiration, rapport d'impact | ≤ 250 |
+| `backend/services/assistantPlanification/confirmer.js` | créé | signature, revalidation, application d'une disponibilité ou d'un effectif par le service existant (transaction courte), journal, proposition inverse ; les cartes de séance vont au lot du studio, pas ici | ≤ 250 |
 | `backend/services/assistantPlanification/index.js` | créé | tour de conversation, quota, usage (`UsageIaQuiz`, nature `assistant`) | ≤ 200 |
-| `backend/controllers/assistantPlanificationController.js`, `backend/routes/assistantPlanificationRoutes.js` | créés | `POST /message`, `/confirmer`, `/ignorer` ; rôle, double authentification, limiteur de débit, `express.raw` pour les pièces jointes | ≤ 200, ≤ 40 |
+| `backend/controllers/assistantPlanificationController.js`, `backend/routes/assistantPlanificationRoutes.js` | créés | `POST /api/assistant-planification/message`, `/confirmer`, `/ignorer` ; `exigerDroit` et `exigerPortee`, limiteur de débit, `express.raw` pour les pièces jointes | ≤ 200, ≤ 40 |
 | `backend/services/journalSecurite.js` | modifié | trois événements `assistant_*` | +3 |
 | `backend/services/envois/resumeEnvois.js`, `docs/envois-sortants.md` | modifiés | l'envoi vers le fournisseur d'IA, déclaré (EP-13) | +20, +30 |
 | `backend/.env.example` | modifié | `IA_ASSISTANT_PAR_JOUR`, interrupteur de l'école | +6 |
 | `backend/tests/assistantPlanification/*.test.js` | créés | voir § 8 | — |
-| `frontend/src/components/assistant-planification/` | créé | panneau, cartes, aperçu d'envoi, rapport d'impact, annonceur `aria-live` | ≤ 200 chacun |
-| `frontend/src/services/api.js`, `frontend/src/i18n/assistantPlanification.{fr,en}.js` | modifiés / créés | appels et textes | — |
+| `frontend/src/components/assistant-planification/` | créé | volet du studio, propositions, aperçu d'envoi, rapport d'impact, annonceur `role="status"`, états (question 27) | ≤ 200 chacun |
+| `frontend/src/services/api.js`, `frontend/src/i18n/assistantPlanification.{fr,en,ar}.js` | modifiés / créés | appels et textes | — |
 | `frontend/tests/parcours/assistantPlanification.spec.cjs` | créé | voir § 8 | — |
 | `docs/plan/modules/IAG-ia.md` | modifié | ligne IAG-02 | — |
 
@@ -223,10 +287,11 @@ Chaque envoi est déclaré dans `docs/envois-sortants.md` (EP-13) : destinataire
 - **Aucun envoi caché (EP-13)** : l'envoi vers le fournisseur est déclaré, réglable et éteint par défaut ; chaque envoi est précédé d'un aperçu ; `resumeEnvois.js` le montre au démarrage.
 - **Données personnelles et loi 09-08** : pseudonymisation des noms d'enseignants, **aucun** nom d'étudiant, aucun motif de personne, aucune conservation du texte libre ; mineurs : avis juridique avant activation (question 4). La condition « fournisseur conforme » reste celle de QJE-07 ; ce plan ne la tranche pas.
 - **Injection** : documents et phrases sont des données ; sortie du modèle lue par un schéma fermé ; aucune action n'est déclenchée par le modèle ; le pire cas est une carte refusée.
-- **Droits** : l'assistant n'a pas de droit propre (question 9) ; l'administrateur a déjà la double authentification ; aucune ressaisie supplémentaire n'est ajoutée (à discuter si le chef veut une ressaisie pour les cartes de masse).
+- **Droits** : l'assistant n'a pas de droit propre (question 9) : droits et portée d'ADM-01, 403 hors rôle, 404 hors portée ; le rôle 9 exige la double authentification ; aucune ressaisie supplémentaire n'est ajoutée (à discuter si le chef veut une ressaisie pour les propositions de masse).
+- **Pas de transaction pendant l'appel** (question 21) : la base ne tient pas une connexion pendant que le fournisseur répond.
 - **Abus et coût** : limiteur de débit par administrateur et quota par jour ; taille des pièces jointes limitée (celles d'`extraction.js`) ; une carte n'est applicable qu'une fois.
 - **EP-4** : chaque séance sans solution affiche sa raison ; **P-93** : appliqué à la lettre.
-- **EP-11** : libellés en français et en anglais ; arabe à UIX-04. **EP-19** : le panneau se charge à la demande (import dynamique) ; son poids de premier chargement est mesuré et écrit dans la PR.
+- **EP-11** : libellés en français, anglais et arabe (RI-28) ; affichage de droite à gauche avec UIX-04. **EP-19** : le panneau se charge à la demande (import dynamique) ; son poids de premier chargement est mesuré et écrit dans la PR.
 - **EP-5** : aucune devise, aucun fuseau, aucun férié écrit en dur ; les créneaux et l'année viennent de l'école.
 
 ## 7 bis. Ce que disent les études
@@ -238,7 +303,7 @@ Public d'abord : **le supérieur** (D4) ; la fonction ne teste pas le type d'ét
 | P-93 | 16, § 6 | **appliquée** | carte à confirmer, rien d'appliqué seul, « et si » sur une copie (question 7) |
 | nOS : assistant IA, cartes à confirmer, lecture d'un courriel, d'un PDF, d'un tableur | 16, § 1 | **reprise de la forme** | questions 5, 12 ; ni illimité ni compris dans un prix (aucun prix, VEN-08 gelée) |
 | nOS : sous-traitant Anthropic listé | 16, § 1 | **appliquée** | envoi déclaré dans `envois-sortants.md` ; fournisseur réglable |
-| P-90 | 16, § 6 | **appliquée** | les raisons du rapport viennent de la table d'EDT-09 |
+| P-90 | 16, § 6 | **appliquée** | les raisons du rapport viennent du catalogue d'EDT-03 |
 | R16 | 14, § 2 | **appliquée** | interrupteur par école (QJE-16), éteint par défaut |
 | M5, M6 | 14, § 3 | **appliquées** | isolation testée ; envoi déclaré et précédé d'un aperçu (EP-12, EP-13) |
 | M3 | 14, § 3 | **appliquée** | `confirmer` revalide ; aucun forçage |
@@ -258,31 +323,36 @@ Aucun pays supposé : dates, créneaux, fuseau, jours ouvrés viennent de la con
 ## 8. Tests
 
 - **Données (le test exigé par IAG-ia, § « terminé »)** : un test **prouve qu'aucun nom d'étudiant, identifiant ou courriel ne part** vers le fournisseur : le client simulé (`definirClientIa`) enregistre chaque message ; une base de test avec étudiants et enseignants ; des phrases et des documents qui contiennent des noms d'étudiants (envoi bloqué, événement `assistant_envoi_bloque`), des noms d'enseignants (jetons seulement), des courriels et des téléphones (retirés) ; la clé n'apparaît jamais dans un envoi ni dans un journal.
-- **Bac à sable** : après chaque « et si », comptage identique des lignes de `Disponibilite`, `Groupe.effectif`, `Affectation`, `HistoriqueAffectation`, `Notification`, `JournalSecurite` (hors événement d'envoi) ; l'annulation a lieu même si une erreur survient au milieu.
+- **« Et si » sans écriture** : après chaque « et si », comptage identique des lignes de `Disponibilite`, `Groupe.effectif`, `Affectation`, `HistoriqueAffectation`, `Notification`, `JournalSecurite` (hors événement d'envoi) ; le calcul se fait sur un jeu de données en mémoire ; un test de parité avec le verdict d'EDT-09 sur les mêmes séances.
+- **Appel sans transaction** : un fournisseur simulé qui attend 5 s ; pendant l'attente, aucune transaction ni aucun verrou n'est ouvert sur la base.
+- **Cohérence avec le studio** : une proposition de séance de l'assistant et le même déplacement fait à la main donnent la **même carte** (mêmes champs, même verdict) ; la carte entre dans le lot et « Appliquer » n'écrit aucune notification.
+- **Interface** : les quatre états du panneau, assistant éteint, quota atteint ; focus à l'ouverture et à la fermeture ; aucun « jeton », « carte » ni « signature » à l'écran ; français, anglais, arabe.
 - **Cartes** : signature (altérée, expirée, rejouée, autre école : refus), revalidation à la confirmation (une séance changée entre-temps donne un refus avec raison), droits (une carte non autorisée n'est pas proposée ; confirmation par un rôle insuffisant : 403), carte inverse.
 - **Intentions** : schéma fermé (une intention inconnue est ignorée avec une question), dates ambiguës, nom inconnu ou ambigu (question), « matin » traduit en créneaux affichés.
 - **Documents piégés** : « ignore tes consignes », balises de consigne, texte énorme, PDF et DOCX limites d'`extraction.js`.
 - **Quota et usage** : le 21ᵉ message du jour est refusé, l'usage est écrit avec ses jetons.
 - **Parcours Playwright** : phrase, aperçu d'envoi, cartes, confirmer, ignorer, carte inverse ; réseau coupé ; clavier seul ; axe-core sur le panneau ouvert.
-- **Mesure** : coût en jetons et durée par message sur un jeu de cinquante phrases fictives, écrits dans la PR de l'étape 2.
+- **Mesure** : coût en jetons et durée par message sur un jeu de cinquante phrases fictives, écrits dans la PR de l'étape 2 ; le poids du panneau est écrit dans la PR de l'étape 4.
 
 ## 9. Étapes de livraison
 
-Chaque étape est une PR de taille M au plus, avec fiche de session. Aucune ne s'active sans QJE-07 et QJE-16.
-
-1. **Contrat des données** (M) : `intentions.js`, `consigne.js`, `pseudonymiser.js` (jetons, détecteur, aperçu), envois déclarés, événements de journal, test « aucun nom d'étudiant ne part », documents piégés.
-2. **Indisponibilité d'un enseignant** (M) : `resoudre.js`, `bacASable.js`, `cartes.js`, `confirmer.js`, quota et usage ; mesure du coût par message.
-3. **Effectif d'un groupe et « et si »** (M) : mesure d'impact d'un effectif (nouvelle fonction de capacité), rapport d'impact par gabarit.
-4. **Panneau de chat** (M) : interface, cartes, aperçu de l'envoi, clavier, fr et en, parcours et axe-core.
+1. **Contrat des données** (M, **sans dépendance**) : `intentions.js`, `consigne.js`, `pseudonymiser.js` (jetons, détecteur, aperçu), règle « aucune transaction pendant l'appel » et son test, envois déclarés, événements de journal, test « aucun nom d'étudiant ne part », documents piégés. Client simulé seulement.
+2. **Indisponibilité d'un enseignant** (M, **après EDT-09 E1 et E2**) : `resoudre.js`, `etSi.js` sur le jeu de données et le module de verdict partagés, `cartes.js` au format d'EDT-09, `confirmer.js` pour les disponibilités, quota et usage ; mesure du coût par message.
+3. **Effectif d'un groupe et rapport d'impact** (M, après l'étape 2) : mesure d'impact d'un effectif (nouvelle fonction de capacité), rapport d'impact par gabarit, raisons d'EDT-03.
+4. **Panneau du studio** (M, **après EDT-09 E3 et E4**) : volet, propositions, aperçu de l'envoi, états, clavier, français, anglais et arabe, parcours et axe-core, mesure du poids.
 5. **Pièces jointes** (M) : texte collé, PDF, DOCX, tableur lu dans le navigateur ; détecteur appliqué ; `.eml` seulement si le chef accepte la dépendance.
-6. **Déplacements de séances** (S) : cartes de séance appliquées par le lot d'EDT-09 (une notification par personne), quand son étape 3 existe.
+6. **Séances par le lot** (S, après EDT-09 E3) : les propositions de séance entrent dans le lot du studio ; une séance verrouillée n'est jamais proposée (EDT-09 E5).
+
+Chaque étape est une PR de taille M au plus, avec fiche de session et la grille de relecture d'écran dans sa description. Aucune ne s'active sans QJE-07 et QJE-16. Le code commence après le visa du chef sur ce plan **et** sur la vision du studio.
 
 ## 10. Risques et retour arrière
 
 - **Le modèle comprend mal** : il pose une question ou propose une carte à tort ; rien ne s'applique sans « Confirmer » et la confirmation revalide.
 - **Le détecteur laisse passer un nom** (faute d'orthographe, surnom) : le texte part. Atténuation : l'aperçu montre l'envoi ; le détecteur compare aussi des formes tronquées ; **le risque résiduel est écrit pour le chef** (question 3) ; on peut resserrer en refusant tout texte libre long.
 - **Dérive du coût** : quota par jour et mesure à l'étape 2 ; aucun prix n'est supposé.
-- **Fournisseur indisponible** : l'assistant le dit, l'écran habituel reste.
+- **Fournisseur indisponible ou lent** : l'assistant le dit, « Arrêter » abandonne l'appel, l'écran habituel reste ; aucune connexion de base n'est tenue (question 21).
+- **Le studio change son format de carte** : l'assistant le suit (une seule définition, celle d'EDT-09) ; un test de cohérence échoue sinon.
+- **EDT-09 en retard** : les étapes 1 et 5 avancent sans lui ; les étapes 2 à 4 et 6 attendent, et le plan ne prévoit pas de lot propre à l'assistant.
 - **Retour arrière** : l'assistant est un module à part (services, deux routes, un panneau) ; l'interrupteur de l'école l'éteint sans toucher aux données ; aucune migration à défaire.
 
 ## 11. Hors périmètre
@@ -292,4 +362,4 @@ Chaque étape est une PR de taille M au plus, avec fiche de session. Aucune ne s
 - Les scénarios copiés et comparés côte à côte (P-96) : le « et si » de ce plan est un rapport, pas une version conservée.
 - Le choix du fournisseur et la conformité légale (QJE-07), l'interrupteur par école (QJE-16), l'enveloppe mensuelle (ME-24).
 - L'envoi de courriels ou de messages par l'assistant : il ne notifie personne.
-- L'arabe (UIX-04).
+- L'affichage de l'arabe de droite à gauche et sa police (UIX-04) ; les textes arabes sont écrits (question 15).
