@@ -359,7 +359,8 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0108 | ADM-01 lot a : rôles et portées (ex-0106 ; renumérotée par Alexis le 7 déc., arbitrage du chef du 6 déc.) | `feat/adm-01-habilitations` (#395) |
 | 0109 | COU-04 : questions partagées de la classe (ex-0104 ; renumérotée par le coordinateur le 7 déc., demande du chef) | `feat/cou-04-questions-classe` (#392) |
 | 0110 | EDT-02b : horaires d'hiver et d'été (ex-0105 ; réservée de nouveau le 7 déc.) | réservée |
-| 0111 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
+| 0111 | EDT-06 : table `PlacementsExamen` (salle et place de chaque étudiant à la publication d'une épreuve) ; réservée par le coordinateur le 7 déc., **sous réserve du visa du plan par le chef** (#429) | réservée |
+| 0112 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
 
 ## Fonctions
 
