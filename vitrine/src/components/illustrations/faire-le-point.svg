@@ -1,0 +1,38 @@
+<!-- Deux personnes échangent autour d'une table. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <path fill="#F2F5F9" d="M91 297c-35-64-18-135 25-181 42-44 111-41 170-50 69-11 164-50 231 3 69 54 79 169 23 236-45 55-136 58-232 58-84 0-180-1-217-66Z"/>
+  <path fill="#D9E0E8" d="M119 359h405a4 4 0 0 1 0 8H119a4 4 0 0 1 0-8Z"/>
+  <path fill="#A6CAEE" d="M228 74h100a21 21 0 0 1 21 21v22a21 21 0 0 1-21 21h-65l-24 16v-16h-11a21 21 0 0 1-21-21V95a21 21 0 0 1 21-21Z"/>
+  <path fill="none" stroke="#17395C" stroke-linecap="round" stroke-width="5" d="M230 100h94m-94 14h55"/>
+  <path fill="#775EBA" d="M390 111h74a18 18 0 0 1 18 18v19a18 18 0 0 1-18 18h-7v17l-25-17h-42a18 18 0 0 1-18-18v-19a18 18 0 0 1 18-18Z"/>
+  <circle cx="407" cy="139" r="4" fill="#FFFFFF"/>
+  <circle cx="427" cy="139" r="4" fill="#FFFFFF"/>
+  <circle cx="447" cy="139" r="4" fill="#FFFFFF"/>
+
+  <path fill="none" stroke="#2A679F" stroke-linecap="round" stroke-linejoin="round" stroke-width="9" d="m138 262 10 50h83m-72 0-6 49m64-49 8 49m279-99-11 50h-83m72 0 7 49m-65-49-7 49"/>
+  <path fill="#17395C" d="M168 272h42l43 25c7 4 10 10 7 18l-13 40h-17l7-42-50-14c-13-3-21-12-19-27Z"/>
+  <path fill="#0F1A2B" d="M229 350h18l13 6a4 4 0 0 1-2 8h-29Z"/>
+  <path fill="#2A679F" d="M158 228c2-20 12-31 29-31 19 0 32 14 32 33v46h-54Z"/>
+  <path fill="#AE532D" d="M181 181h17v23h-17Z"/>
+  <path fill="#AE532D" d="M177 164c6-11 16-15 28-10 9 4 13 14 11 25-2 7-6 15-14 17-9 2-20-4-25-13-4-6-3-13 0-19Z"/>
+  <path fill="#17395C" d="M179 184c-10-9-14-22-7-33 6-10 22-15 34-9 10 4 14 13 12 20-10-1-18-4-25-10-2 14-7 25-14 32Z"/>
+  <circle cx="171" cy="153" r="12" fill="#17395C"/>
+  <path fill="none" stroke="#2A679F" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" d="m203 227 28 15 34-14"/>
+  <path fill="#AE532D" d="m261 222 15-7a6 6 0 0 1 6 10l-17 9Z"/>
+
+  <path fill="#17395C" d="M473 272h-42l-43 25c-7 4-10 10-7 18l13 40h17l-7-42 50-14c13-3 21-12 19-27Z"/>
+  <path fill="#0F1A2B" d="M412 350h-18l-13 6a4 4 0 0 0 2 8h29Z"/>
+  <path fill="#007B80" d="M481 227c-3-19-13-30-30-30-18 0-30 13-30 32v47h55Z"/>
+  <path fill="#75592F" d="M442 181h17v23h-17Z"/>
+  <path fill="#75592F" d="M457 157c12 7 13 18 6 29-5 9-16 13-25 8-12-5-17-19-11-29 6-11 19-14 30-8Z"/>
+  <path fill="#1D1D1F" d="M426 168c-4-13 5-26 18-28 14-3 27 8 27 21 0 8-4 16-10 19-1-10-9-17-16-20-8 6-13 8-19 8Z"/>
+  <path fill="none" stroke="#007B80" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" d="m436 226-26 18-33-7"/>
+  <path fill="#75592F" d="m382 231-15-5a6 6 0 1 0-4 11l17 6Z"/>
+
+  <path fill="#2A679F" d="M269 267h10l-8 97h-11Zm93 0h10l9 97h-11Z"/>
+  <rect x="219" y="250" width="202" height="19" rx="9.5" fill="#17395C"/>
+  <path fill="#C9DBEF" d="M297 243h56l-10 7h-56Z"/>
+  <path fill="#2A679F" d="M299 207h49a4 4 0 0 1 4 4v32h-57v-32a4 4 0 0 1 4-4Z"/>
+  <path fill="#A6CAEE" d="M300 212h47v26h-47Z"/>
+  <path fill="none" stroke="#A6CAEE" stroke-linecap="round" stroke-width="3" d="M144 135h19m-9-10v20m369 62h20m-10-10v20"/>
+</svg>

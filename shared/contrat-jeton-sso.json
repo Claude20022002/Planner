@@ -1,5 +1,5 @@
 {
-    "_": "Contrat du jeton d'accès entre HESTIM Planner (qui le signe) et StudyLib (qui le vérifie). Le même fichier existe dans les deux dépôts (StudyLib : tests/Fixtures/contrat-jeton-sso.json) ; les tests de chaque côté s'y réfèrent et comparent les deux copies quand les dépôts sont voisins. Toute évolution se fait dans les deux à la fois.",
+    "_": "Contrat du jeton d'accès entre HESTIM Planner (qui le signe) et StudyLib (qui le vérifie). Le même fichier existe dans les deux dépôts (StudyLib : tests/Fixtures/contrat-jeton-sso.json) ; les tests de chaque côté s'y réfèrent et comparent les deux copies quand les dépôts sont voisins. Toute évolution se fait dans les deux à la fois. « personnel » (valeur de compatibilité d'ADM-01, plan § 4.7) vaut null : aucun rôle StudyLib, comme toute valeur absente de cette table.",
     "algorithme": "RS256",
     "emetteur": "hestim-planner",
     "audience": "studylib",
@@ -13,6 +13,7 @@
     "roles": {
         "etudiant": "student",
         "enseignant": "teacher",
-        "admin": "admin"
+        "admin": "admin",
+        "personnel": null
     }
 }
