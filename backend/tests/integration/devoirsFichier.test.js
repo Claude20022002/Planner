@@ -93,7 +93,9 @@ describe("devoir fichier", () => {
         expect(res.status).toBe(201);
         expect(res.body.devoir).toMatchObject({ titre: "Dossier 2099", type: "fichier", id_cours: fixture.cours.id_cours });
         idDevoir = res.body.devoir.id;
-        expect(await Notification.count({ where: { titre: "Nouveau devoir" } })).toBe(0);
+        const notifs = await Notification.findAll({ where: { titre: "Nouveau devoir", lien: `/jeux/devoirs-fichier/${idDevoir}` } });
+        expect(notifs.map((n) => n.id_user).sort((a, b) => a - b)).toEqual([etudiant.id_user, camarade.id_user].sort((a, b) => a - b));
+        expect(notifs.map((n) => n.id_user)).not.toContain(etranger.id_user);
     });
 
     test("un exécutable renommé et un fichier trop gros sont refusés", async () => {
@@ -145,7 +147,9 @@ describe("devoir fichier", () => {
         expect([...faux.objets.keys()]).toContain(`planner/${apres.cle_objet}`);
         expect((await (await loginAs(enseignant)).send("put", `/api/devoirs/${idDevoir}/copies/${etudiant.id_user}/note`, { note: 16, commentaire: "Bien" })).body).toMatchObject({ note: 16, mode_rendu: "fichier" });
         expect((await deposer(eleve, `/api/devoirs/${idDevoir}/copie`, PDF)).status).toBe(409);
-        expect(await Notification.count({ where: { titre: "Devoir corrigé" } })).toBe(0);
+        expect(await Notification.count({ where: { titre: "Devoir corrigé", id_user: etudiant.id_user } })).toBe(1);
+        expect((await (await loginAs(enseignant)).send("put", `/api/devoirs/${idDevoir}/copies/${etudiant.id_user}/note`, { note: 15 })).status).toBe(200);
+        expect(await Notification.count({ where: { titre: "Devoir corrigé", id_user: etudiant.id_user } })).toBe(1);
     });
 
     test("un dépôt après la date limite est accepté et marqué en retard", async () => {
@@ -182,6 +186,8 @@ describe("devoir fichier", () => {
             else process.env.DEVOIRS_ACTIFS = quizAvant;
         };
         process.env.DEVOIRS_FICHIER_ACTIFS = "false";
+        const avantNouveau = await Notification.count({ where: { titre: "Nouveau devoir" } });
+        const avantCorrige = await Notification.count({ where: { titre: "Devoir corrigé" } });
         try {
             const fermees = [
                 await prof.send("post", "/api/devoirs", corps()),
@@ -200,6 +206,8 @@ describe("devoir fichier", () => {
             const listeQuiz = await prof.get("/api/devoirs");
             expect(listeQuiz.status).toBe(503);
             expect(listeQuiz.body.code).not.toBe("DEVOIRS_FICHIER_FERMES");
+            expect(await Notification.count({ where: { titre: "Nouveau devoir" } })).toBe(avantNouveau);
+            expect(await Notification.count({ where: { titre: "Devoir corrigé" } })).toBe(avantCorrige);
         } finally {
             remettre();
         }

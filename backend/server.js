@@ -12,6 +12,7 @@ import { purgerGenerations } from "./services/ia/quiz.js";
 import { purgerStudio } from "./services/studio/iaGeneration.js";
 import { demarrerRenvoiQuotidien } from "./services/calendrier/envoiEdt.js";
 import { purgerAppelsHorsLigne } from "./services/presences/horsLigne.js";
+import { purgerFichiersDevoirs } from "./services/devoirs/purgerFichiers.js";
 import { demarrerRappelsAppel } from "./services/presences/rappelAppel.js";
 import { passage } from "./services/taches/periodiques.js";
 import { passerDesactivations } from "./services/desactivation/programmation.js";
@@ -84,6 +85,8 @@ const seedIfRequested = async () => {
             // Quiz par IA : générations interrompues, brouillons et supports de plus de 30 jours
             passage("purge-quiz-ia", purgerGenerations);
             passage("purge-studio-quiz", purgerStudio);
+            // Devoirs fichier : énoncé et copies, deux ans après la date limite (COU-02, Q18)
+            passage("purge-devoirs-fichier", purgerFichiersDevoirs, (n) => n && `${accorder(n, "fichier de devoir ancien supprimé", "fichiers de devoir anciens supprimés")}`);
         };
         purgerSecurite();
         setInterval(purgerSecurite, 24 * 60 * 60 * 1000).unref();
