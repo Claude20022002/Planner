@@ -1,7 +1,9 @@
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
+import { exigerBibliotheque } from "../services/etablissement/fonctionnalites.js";
 import { TAILLE_MAX_DOCUMENT, TYPES_FICHIER_DOCUMENT } from "../services/bibliotheque/fichiers.js";
 import { deposerDocument } from "../services/bibliotheque/depot.js";
 import { detailDocument, lienDeTelechargement, listerDocuments, mesDepots, retirerDocument } from "../services/bibliotheque/consultation.js";
@@ -23,6 +25,14 @@ import { noterDocument } from "../services/bibliotheque/notes.js";
 const router = express.Router();
 
 router.use(authenticateToken);
+
+// La Bibliothèque s'ouvre école par école (décision du chef du 29 nov., migration 0092) : fermée,
+// toutes ses routes répondent 503, comme ClassQuiz éteint. Aucune route ne l'ouvre : c'est un
+// geste d'exploitation (DEPLOIEMENT.md).
+router.use(asyncHandler(async (req, res, next) => {
+    await exigerBibliotheque();
+    next();
+}));
 
 // 30 dépôts par heure et par compte, comme l'espace de cours
 const limiteDepots = createRateLimiter({
