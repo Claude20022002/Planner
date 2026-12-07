@@ -175,6 +175,19 @@ echo UPDATE ConfigurationEtablissement SET classquiz_actif=1 WHERE id=1 | docker
 docker restart hestim_backend
 ```
 
+### Ouvrir ou fermer la Bibliothèque pour l'école (BIB-06)
+
+La Bibliothèque est une fonctionnalité de l'établissement (`ConfigurationEtablissement.bibliotheque_active`, migration 0092), comme ClassQuiz : **fermée par défaut**, y compris pour une base qui a déjà des comptes. Tant qu'elle est fermée, toutes les routes `/api/bibliotheque` répondent `503` (« La bibliothèque n'est pas ouverte pour cet établissement ») et n'écrivent rien. Aucune page ne l'ouvre : c'est un geste d'exploitation, à faire école par école.
+
+Sur le serveur (`1` pour ouvrir, `0` pour fermer), puis redémarrer le serveur de Planner, qui garde la ligne de l'école en mémoire :
+
+```bash
+echo UPDATE ConfigurationEtablissement SET bibliotheque_active=1 WHERE id=1 | docker exec -i hestim_mysql sh -c 'MYSQL_PWD=$MYSQL_ROOT_PASSWORD mysql -uroot $MYSQL_DATABASE'
+docker restart hestim_backend
+```
+
+Vérifier ensuite qu'un compte de l'école reçoit `200` sur `GET /api/bibliotheque/documents` ; un `503` signifie que la colonne n'a pas changé (ou que le serveur n'a pas été redémarré).
+
 ### Quand les dépendances changent
 
 La superposition ne met pas à jour les modules npm du backend. Si `backend/package-lock.json` demande un module absent de l'image, `preparer-maj.sh` puis `appliquer-maj.sh` **s'arrêtent avec la liste des modules en cause**, avant d'avoir rien modifié. Il faut alors une nouvelle image.

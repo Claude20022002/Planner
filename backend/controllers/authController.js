@@ -10,6 +10,8 @@ import { creerDefi, mfaAConfigurer, resoudreDefi } from "../services/mfa.js";
 import { contexteDe, journaliser } from "../services/journalSecurite.js";
 import { ErreurMetier } from "../services/planning/enseignements.js";
 import { filtrerParAnnee } from "../services/annees/annees.js";
+import { avecRoles, codesRoles, inclureHabilitations, porteesDe } from "../services/habilitations/roles.js";
+import { droitsDe } from "../services/habilitations/matrice.js";
 import {
     ACCESS_TOKEN_TTL_SECONDS,
     clearAuthCookies,
@@ -82,6 +84,10 @@ const escapeHtml = (value = "") =>
 const sanitizeUser = (user, additionalInfo = {}) => {
     const userResponse = user.toJSON();
     delete userResponse.password_hash;
+    // Rôles et portées chargés pour décider des droits (include ou avecRoles) : la réponse n'en
+    // donne que la forme publique (roles, portees, droits), jamais les lignes brutes
+    delete userResponse.rolesComptes;
+    delete userResponse.porteesRoles;
     return {
         ...userResponse,
         ...additionalInfo,
@@ -90,7 +96,16 @@ const sanitizeUser = (user, additionalInfo = {}) => {
     };
 };
 
+/**
+ * Rôles, portées et droits du compte (ADM-01), relus en base : pour l'affichage du site seulement,
+ * le serveur revérifie à chaque requête. « role » et « responsabilites » restent jusqu'au lot f.
+ */
 const getAdditionalInfo = async (user) => {
+    await avecRoles(user);
+    return { roles: codesRoles(user), portees: porteesDe(user), droits: droitsDe(user), ...(await infosDuProfil(user)) };
+};
+
+const infosDuProfil = async (user) => {
     if (user.role === "enseignant") {
         const enseignant = await Enseignant.findByPk(user.id_user);
         if (enseignant) {
@@ -206,12 +221,10 @@ export const login = asyncHandler(async (req, res) => {
         });
     }
 
-    // Double authentification : pas encore de session, un défi attend le code (POST /mfa/verifier)
+    // Double authentification : pas encore de session, un défi attend le code (POST /mfa/verifier).
+    // Le défi retient le client qui l'a demandé : celui de l'application ne se résout que par elle (MOB-11).
     if (user.mfa_active) {
-        if (modeMobile(req)) {
-            return res.status(403).json({ message: "Double authentification : connectez-vous sur le site web", code: "MFA_SITE_WEB" });
-        }
-        return res.json({ message: "Code de double authentification requis", mfa_requis: true, defi: await creerDefi(user) });
+        return res.json({ message: "Code de double authentification requis", mfa_requis: true, defi: await creerDefi(user, { mobile: modeMobile(req) }) });
     }
 
     // Récupérer les informations complémentaires selon le rôle
@@ -231,6 +244,8 @@ export const login = asyncHandler(async (req, res) => {
  * l'application d'authentification ou code de secours) ; ouvre la session.
  */
 export const verifierMfa = asyncHandler(async (req, res) => {
+    if (refuserMobileDepuisNavigateur(req, res)) return;
+    const mobile = modeMobile(req);
     let resultat;
     try {
         resultat = await resoudreDefi(req.body?.defi, req.body?.code, contexteDe(req));
@@ -238,11 +253,16 @@ export const verifierMfa = asyncHandler(async (req, res) => {
         if (erreur instanceof ErreurMetier) return res.status(erreur.status).json({ message: erreur.message, error: erreur.message, code: "MFA_INVALIDE" });
         throw erreur;
     }
+    // Un défi du site ne donne pas de jetons à l'application, ni l'inverse (MOB-11)
+    if (resultat.mobile !== mobile) {
+        const message = "Connexion expirée : recommencez";
+        return res.status(401).json({ message, error: message, code: "MFA_INVALIDE" });
+    }
     const { user } = resultat;
     const additionalInfo = await getAdditionalInfo(user);
-    await createAuthSession(req, res, user);
-    await journaliser(contexteDe(req), { evenement: "connexion_reussie", user, details: { mobile: false, mfa: true } });
-    res.json({ message: "Connexion réussie", user: sanitizeUser(user, additionalInfo) });
+    const session = await createAuthSession(req, res, user);
+    await journaliser(contexteDe(req), { evenement: "connexion_reussie", user, details: { mobile, mfa: true } });
+    res.json({ message: "Connexion réussie", user: sanitizeUser(user, additionalInfo), ...(mobile ? jetonsMobile(session) : {}) });
 });
 
 // ── Passerelle de l'application mobile vers les sites web ──────────────────
@@ -345,9 +365,11 @@ export const changePassword = asyncHandler(async (req, res) => {
  * Récupérer le profil de l'utilisateur connecté
  */
 export const getMe = asyncHandler(async (req, res) => {
-    // Recharger l'utilisateur depuis la base de données pour avoir les données à jour
+    // Recharger l'utilisateur depuis la base de données pour avoir les données à jour,
+    // rôles et portées compris (sinon getAdditionalInfo les relit : deux requêtes de plus)
     const user = await Users.findByPk(req.user.id_user, {
         attributes: { exclude: ["password_hash"] },
+        include: inclureHabilitations(),
     });
 
     if (!user) {

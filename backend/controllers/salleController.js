@@ -1,10 +1,9 @@
-import sequelize from "../config/db.js";
 import { Campus, Salle } from "../models/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { getPaginationParams, createPaginationResponse } from "../utils/paginationHelper.js";
-import { TYPES_SALLE, RESERVABLE_PAR, normaliserTypeSalle } from "../config/referentiel.js";
-import { lireParametre } from "../services/planning/referentiel.js";
-import { normaliserEquipements, preparerCorpsSalle, problemesMarge } from "../services/planning/controleChampsSalle.js";
+import { TYPES_SALLE, RESERVABLE_PAR } from "../config/referentiel.js";
+import { preparerCorpsSalle } from "../services/planning/controleChampsSalle.js";
+import { capaciteExamenParDefaut, importerSalles, nomDejaPris } from "../services/planning/salles.js";
 
 /**
  * Contrôleur pour les salles (rattachées à un campus : Gandhi, Stendhal…)
@@ -13,10 +12,6 @@ import { normaliserEquipements, preparerCorpsSalle, problemesMarge } from "../se
 const salleIntrouvable = (res, id) =>
     res.status(404).json({ message: "Salle non trouvée", error: `Aucune salle trouvée avec l'ID ${id}` });
 
-/** Capacité d'examen par défaut : part réglable de la capacité. */
-const capaciteExamenParDefaut = async (capacite) =>
-    Math.floor(Number(capacite) * (await lireParametre("ratio_capacite_examen")));
-
 const preparerSalle = (body, res) => {
     const pret = preparerCorpsSalle(body);
     if (pret.erreur) {
@@ -24,11 +19,6 @@ const preparerSalle = (body, res) => {
         return null;
     }
     return pret.data;
-};
-
-const nomDejaPris = async (nom, idSalleExclue = null) => {
-    const existante = await Salle.unscoped().findOne({ where: { nom_salle: nom } });
-    return existante && existante.id_salle !== idSalleExclue;
 };
 
 // 🔍 Récupérer toutes les salles (avec pagination)
@@ -145,89 +135,17 @@ export const getSallesDisponibles = asyncHandler(async (req, res) => {
 
 /**
  * 📥 Import de l'inventaire des salles (lignes déjà lues du CSV par le frontend).
- * Colonnes : nom_salle, type_salle, capacite, campus (code G/ST ou nom), etage,
- * equipements (« a, b »), capacite_examen, reservable_par.
- * Tout ou rien : la moindre ligne invalide annule l'import et toutes les erreurs sont listées.
- * Une salle déjà connue (même nom) est mise à jour, les autres sont créées.
+ * Les contrôles ligne à ligne et la transaction tout ou rien vivent dans
+ * `services/planning/salles.js` (QUA-02) ; le contrôleur ne fait que répondre.
  */
 export const importSalles = asyncHandler(async (req, res) => {
-    const lignes = Array.isArray(req.body?.salles) ? req.body.salles : null;
-    if (!lignes || lignes.length === 0) {
-        return res.status(400).json({ message: "Erreur de validation", error: "Aucune ligne à importer (champ salles)" });
+    const resultat = await importerSalles(req.body?.salles);
+    if (resultat.refus) {
+        return res.status(400).json({ message: "Erreur de validation", error: resultat.refus });
     }
-    if (lignes.length > 1000) {
-        return res.status(400).json({ message: "Erreur de validation", error: "1000 salles au maximum par import" });
-    }
-
-    const campus = await Campus.findAll();
-    const trouverCampus = (valeur) => {
-        const cle = String(valeur ?? "").trim().toLowerCase();
-        return campus.find((c) => c.code.toLowerCase() === cle || c.nom.toLowerCase() === cle);
-    };
-    const ratio = await lireParametre("ratio_capacite_examen");
-
-    const erreurs = [];
-    const nomsVus = new Set();
-    const preparees = lignes.map((ligne, index) => {
-        const numero = index + 2; // ligne 1 = en-têtes du CSV
-        const problemes = [];
-        const nom = String(ligne.nom_salle ?? "").trim();
-        const type = normaliserTypeSalle(ligne.type_salle);
-        const capacite = Number(ligne.capacite);
-        const campusLigne = trouverCampus(ligne.campus ?? ligne.code_campus ?? ligne.batiment);
-        const etage = ligne.etage === undefined || ligne.etage === "" ? null : Number(ligne.etage);
-        const capaciteExamen =
-            ligne.capacite_examen === undefined || ligne.capacite_examen === "" ? null : Number(ligne.capacite_examen);
-        const reservablePar = ligne.reservable_par ? String(ligne.reservable_par).trim() : "admin";
-
-        if (!nom) problemes.push("nom_salle manquant");
-        else if (nomsVus.has(nom.toLowerCase())) problemes.push(`salle « ${nom} » en double dans le fichier`);
-        nomsVus.add(nom.toLowerCase());
-        if (!TYPES_SALLE.includes(type)) problemes.push(`type_salle « ${ligne.type_salle ?? ""} » inconnu`);
-        if (!Number.isInteger(capacite) || capacite < 1) problemes.push("capacite doit être un entier positif");
-        if (!campusLigne) problemes.push(`campus « ${ligne.campus ?? ligne.batiment ?? ""} » inconnu`);
-        if (etage !== null && !Number.isInteger(etage)) problemes.push("etage doit être un entier");
-        if (capaciteExamen !== null && (!Number.isInteger(capaciteExamen) || capaciteExamen < 0 || capaciteExamen > capacite)) {
-            problemes.push("capacite_examen doit être un entier entre 0 et la capacité");
-        }
-        if (!RESERVABLE_PAR.includes(reservablePar)) problemes.push("reservable_par doit valoir admin ou enseignants");
-        const marge = problemesMarge(ligne);
-        problemes.push(...marge.problemes);
-
-        if (problemes.length) erreurs.push({ ligne: numero, nom_salle: nom || null, erreurs: problemes });
-
-        return {
-            nom_salle: nom,
-            type_salle: type,
-            capacite,
-            id_campus: campusLigne?.id_campus,
-            etage,
-            equipements: normaliserEquipements(ligne.equipements) ?? [],
-            capacite_examen: capaciteExamen ?? Math.floor(capacite * ratio),
-            reservable_par: reservablePar,
-            disponible: ligne.disponible === undefined ? true : !["false", "0", "non", false, 0].includes(ligne.disponible),
-            ...marge.data,
-        };
-    });
-
-    if (erreurs.length) {
-        return res.status(400).json({ message: "Import refusé : corrigez les lignes signalées", erreurs });
+    if (resultat.erreurs) {
+        return res.status(400).json({ message: "Import refusé : corrigez les lignes signalées", erreurs: resultat.erreurs });
     }
 
-    let crees = 0;
-    let misesAJour = 0;
-    await sequelize.transaction(async (transaction) => {
-        for (const data of preparees) {
-            const existante = await Salle.unscoped().findOne({ where: { nom_salle: data.nom_salle }, transaction });
-            if (existante) {
-                await existante.update(data, { transaction });
-                misesAJour += 1;
-            } else {
-                await Salle.create(data, { transaction });
-                crees += 1;
-            }
-        }
-    });
-
-    res.json({ message: "Import terminé", crees, mises_a_jour: misesAJour });
+    res.json({ message: "Import terminé", crees: resultat.crees, mises_a_jour: resultat.misesAJour });
 });
