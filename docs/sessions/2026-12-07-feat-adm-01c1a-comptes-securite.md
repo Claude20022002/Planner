@@ -8,7 +8,7 @@
   R273, R385 à R399
 - **Nature** : S (gardes de routes et contre-épreuves, aucun changement de schéma, de service ni de
   modèle)
-- **Fusion** : réservée au chef, PR de base `feat/adm-01b-roles-comptes`
+- **Fusion** : réservée au chef, PR **#441** de base `feat/adm-01b-roles-comptes`
 
 ## Objectif
 
@@ -103,7 +103,8 @@ lot. Lancer l'intégration avec `--testTimeout=300000` et sur une base `adm01c1a
 
 ## État laissé
 
-- Quatre commits de code et de tests, plus cette fiche ; `git status --short` vide côté suivi.
+- Quatre commits de code et de tests, plus cette fiche ; `git status --short` vide côté suivi, branche
+  poussée, PR **#441** ouverte sur la base du lot b.
 - **Reprise externe à consigner** : pendant la session, `habilitationMiddleware.js` et
   `userRoutes.js` ont été modifiés dans ce worktree (14 h 29) pour remplacer le paramètre de repli
   d'`exigerSoi` par l'intermédiaire `exigerDroitOuSoi` et `req.estSoi`. Le lot a relu, relancé le
