@@ -86,6 +86,8 @@ import { ParticipationJeu, PropositionJeu, SessionJeu, relierSessionsJeu } from 
 import { JoueurDirect, ReponseDirect, relierQuizDirect } from "./quizDirect.js";
 import { DocumentBibliotheque, NoteDocument, TelechargementDocument, relierBibliotheque } from "./bibliotheque.js";
 import { AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve, TuteurStage, ConventionStage, PresenceStage, JalonStage, relierStages } from "./stages.js";
+// Documents vérifiables (migration 0094, DOC-01)
+import { ModeleDocument, DocumentDelivre, relierDocuments } from "./documents.js";
 
 // ==================== RELATIONS USER ====================
 
@@ -646,6 +648,9 @@ relierBibliotheque({ Users, Cours }); // Bibliothèque reconstruite (migration 0
 // Avis de stage, idées de projet (0103, STA-03), anciens élèves (0104, STA-04), conventions (0105, STA-02), présences et jalons (0106, STA-02)
 relierStages({ Users, Filiere, OffreStage });
 
+// Modèles et registre des documents délivrés (0094, DOC-01)
+relierDocuments({ Users });
+
 // Rôles et portées (migration 0108, ADM-01)
 relierHabilitations({ Users, ResponsableFiliere, RoleCompte, PorteeRole, Filiere });
 
@@ -746,4 +751,5 @@ export {
     DocumentBibliotheque, NoteDocument, TelechargementDocument,
     AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve,
     TuteurStage, ConventionStage, PresenceStage, JalonStage,
+    ModeleDocument, DocumentDelivre,
 };

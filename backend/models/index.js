@@ -121,3 +121,5 @@ export const TuteurStage = resolveur("TuteurStage");
 export const ConventionStage = resolveur("ConventionStage");
 export const PresenceStage = resolveur("PresenceStage");
 export const JalonStage = resolveur("JalonStage");
+export const ModeleDocument = resolveur("ModeleDocument");
+export const DocumentDelivre = resolveur("DocumentDelivre");
