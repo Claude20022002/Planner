@@ -40,7 +40,15 @@ EDT-06, convocations aux examens : **la conception seule.** Le plan, les questio
 
 ## Questions
 
-Les 14 questions sont au § 3 du plan. Le numéro de migration est demandé au coordinateur dans #422.
+Les 14 questions sont au § 3 du plan.
+
+**Réponse du coordinateur, 7 déc. ([#429](https://github.com/Claude20022002/Planner/pull/429)) :**
+- il porte le plan au chef, en recommandant les propositions ;
+- **migration 0111** réservée, sous réserve du visa ;
+- **questions 7, 10 et 14 retenues** (découpage) : la trace d'envoi, la saisie des présences et l'application mobile sortent d'EDT-06 ;
+- question 9 : il proposera au chef la variante « à afficher » pour le supérieur seul.
+
+Les réponses sont reportées au § 3 et au § 6 du plan.
 
 ## État laissé
 
@@ -49,9 +57,8 @@ Les 14 questions sont au § 3 du plan. Le numéro de migration est demandé au c
 
 ## Reste à faire, dans l'ordre
 
-1. Attendre les réponses aux 14 questions et le visa ; reporter les réponses au § 3, puis commiter.
-2. Obtenir le numéro de migration du coordinateur.
-3. Puis les étapes 2 à 5 du § 9 du plan.
+1. Attendre le visa du chef et ses réponses aux questions 1 à 6, 8, 9, 11 à 13 ; les reporter au § 3, puis commiter.
+2. Puis, avec la migration 0111, les étapes 2 à 5 du § 9 du plan.
 
 ## Commandes
 
@@ -68,7 +75,7 @@ Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/emploi-du-temps/edt-06-convocations.md
 et cette fiche (docs/sessions/2026-12-07-feat-edt-06-convocations.md).
 Fait : plan écrit (bdcc4768), 14 questions au § 3, PR du plan ouverte.
-Reste : réponses et visa du chef (migration), numéro de migration par le coordinateur,
+Reste : visa et réponses du chef (7, 10, 14 déjà retenues par le coordinateur ; migration 0111 réservée),
 puis les étapes 2 à 5 du § 9.
 Règles : aucun code avant le visa ; questions avant toute supposition ;
 fiche à jour ; suivi.md non modifié ; Whissy pousse ses propres branches, jamais main.

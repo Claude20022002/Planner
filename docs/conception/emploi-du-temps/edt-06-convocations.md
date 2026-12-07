@@ -6,7 +6,7 @@
 | Branche | `feat/edt-06-convocations`, depuis `origin/main` (`f9e6178b`) |
 | Rédigé par | Claude Code (Claude Opus 5.5) pour Whissy (`WhissyMt`), le 2026-12-07, sur consigne du coordinateur (#422) |
 | Taille | S au module ; **M** d'après ce plan (une table, deux routes, deux impressions) |
-| **Validé** | en attente. Le plan propose une **migration** (question 1) : il va au chef, pas au coordinateur seul |
+| **Validé** | en attente du chef. Le coordinateur l'a lu le 7 déc. (#429) et le porte au chef en recommandant les propositions : migration (question 1), choix de produit, noms de mineurs (question 9) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -60,14 +60,14 @@ Une question est notée « Bloque » quand le code ne peut pas commencer sans sa
 | 4 | **Quelle heure de convocation ?** | Un réglage de l'école : le nombre de minutes avant le début de l'épreuve. **Vide par défaut** : sans réglage, la convocation donne l'heure de début. Aucun chiffre n'est écrit dans le code | | oui |
 | 5 | **Les contrôles (`nature = controle`) ont-ils des convocations ?** | **Non** : seulement les examens. Un contrôle reste comme aujourd'hui, surveillé par l'enseignant, sans place. Autre choix : les deux | | non |
 | 6 | **Que se passe-t-il après la publication ?** | À chaque nouvelle publication : un étudiant ajouté reçoit la première place libre ; un étudiant retiré perd la sienne ; les autres **gardent** leur place. Si la salle, la date ou l'heure change, chaque étudiant concerné reçoit la notification « Convocation modifiée ». Si l'épreuve est annulée, ses places restent pour l'historique ; « Mes examens » ne les montre plus | | oui |
-| 7 | **Faut-il une trace de chaque remise ou envoi, comme FOR-01 ?** | **Non, pas dans EDT-06.** La convocation se lit en ligne et s'imprime ; son contenu vient de l'épreuve et du placement. La date de chaque placement est gardée (`attribue_le`). La trace d'envoi viendra avec COM-01, si le chef la veut pour les examens | | non |
+| 7 | **Faut-il une trace de chaque remise ou envoi, comme FOR-01 ?** | **Non, pas dans EDT-06.** La convocation se lit en ligne et s'imprime ; son contenu vient de l'épreuve et du placement. La date de chaque placement est gardée (`attribue_le`). La trace d'envoi viendra avec COM-01, si le chef la veut pour les examens | coordinateur, 7 déc. (#429) : retenue telle quelle (découpage) | non |
 | 8 | **Qui imprime quoi ?** | L'**étudiant** imprime sa convocation. L'**administration** imprime toutes les convocations d'une épreuve (une par page A4) et la liste d'émargement de chaque salle. Un **surveillant** imprime la liste de sa salle seulement | | oui |
-| 9 | **Que contient la liste d'émargement ?** | En tête : l'école (logo et nom, EDT-04), l'épreuve, la date, les heures, la salle, les surveillants. Colonnes : place, nom, prénom, numéro d'étudiant, signature. En pied, à remplir à la main : inscrits, présents, absents, signatures des surveillants. Une variante **« à afficher »**, sans la colonne de signature, se colle à la porte de la salle | | non |
-| 10 | **Les présences à l'examen se saisissent-elles dans Planner ?** | **Non, pas dans EDT-06** : la feuille papier suffit. Une saisie après coup, comme l'appel (M-1), serait une autre fonction | | non |
+| 9 | **Que contient la liste d'émargement ?** | En tête : l'école (logo et nom, EDT-04), l'épreuve, la date, les heures, la salle, les surveillants. Colonnes : place, nom, prénom, numéro d'étudiant, signature. En pied, à remplir à la main : inscrits, présents, absents, signatures des surveillants. Une variante **« à afficher »**, sans la colonne de signature, se colle à la porte de la salle | pour le chef ; le coordinateur proposera la variante « à afficher » au supérieur seul (le pilote est une école du supérieur, décision du 7 déc.), et de reposer la question avant toute école avec des mineurs | non |
+| 10 | **Les présences à l'examen se saisissent-elles dans Planner ?** | **Non, pas dans EDT-06** : la feuille papier suffit. Une saisie après coup, comme l'appel (M-1), serait une autre fonction | coordinateur, 7 déc. (#429) : retenue telle quelle (découpage) | non |
 | 11 | **Dans quelle langue s'imprime-t-on ?** | La langue de l'interface par défaut, et un choix fr, en ou ar dans le menu d'impression. L'arabe s'imprime de droite à gauche. Les nombres (places, heures, numéros) restent en chiffres latins (`ar-u-nu-latn`). Les noms s'impriment comme ils sont écrits, sans translittération | | oui |
 | 12 | **Quel mot pour la personne convoquée ?** | En attendant UIX-02 (vocabulaire selon le profil) : « Convocation », suivie du nom. La liste dit « Nom », « Prénom », « N° ». Ni « étudiant » ni « élève » dans le document : il sert au collège comme au supérieur (EDT-04) | | non |
 | 13 | **Faut-il un courriel en plus de la notification ?** | **Non.** La notification existante devient **individuelle** : « Examen planifié : salle B204, place 12, à 8 h 45 », au lieu de la liste des salles. Le courriel reste celui que l'école reçoit déjà par les notifications | | non |
-| 14 | **L'application mobile ?** | **Hors d'EDT-06.** L'application lit les examens dans la semaine (`mobile/src/api/donnees.js`). La salle et la place y viendront dans une fonction MOB à nommer | | non |
+| 14 | **L'application mobile ?** | **Hors d'EDT-06.** L'application lit les examens dans la semaine (`mobile/src/api/donnees.js`). La salle et la place y viendront dans une fonction MOB à nommer | coordinateur, 7 déc. (#429) : retenue telle quelle (découpage) | non |
 
 ## 4. Solution
 
@@ -133,7 +133,7 @@ erDiagram
   - clé primaire `(id_session, id_user_etudiant)` ;
   - unique `(id_session, id_salle, place)` ;
   - clés étrangères vers `SessionsExamen` (suppression en cascade), `Users` et `Salles`.
-- **Numéro de migration** : à réserver par le coordinateur. Je le demande dans #422 avant toute ligne.
+- **Numéro de migration** : **0111**, réservé par le coordinateur le 7 déc. (#429), sous réserve du visa.
 - **Étendre puis contracter** : la table est nouvelle ; aucune colonne existante ne change.
 - **Base qui a déjà des épreuves publiées** : aucun placement n'est créé par la migration. Une épreuve publiée avant EDT-06 reçoit ses places à sa prochaine publication ; sans elle, « Mes examens » montre les salles comme aujourd'hui.
 - **Retour arrière** : la table se supprime, et le code d'avant ne la lit pas.
