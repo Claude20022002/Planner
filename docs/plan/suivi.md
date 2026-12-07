@@ -201,7 +201,7 @@ Depuis le 7 déc., un chantier est un **bloc du pilote** : court, fermé avant q
 |---|---|---|---|---|
 | **A. Héberger une école seule** (reprend le chantier EXP) | 7 déc. 2026 | EXP-02, EXP-03, EXP-04, EXP-05, PLA-03, EXP-08 | 6 | EXP-02a fusionnée (#179), EXP-02b à faire ; EXP-03 et EXP-05 : code fait, mise en service à faire ; PLA-03a fusionnée (#173), PLA-03b plan à valider ; EXP-04 et EXP-08 à faire |
 | **B. L'école se configure seule** (reprend le chantier ADM) | 7 déc. 2026 | ADM-01, ADM-03, ADM-04 (modèle du supérieur) | 3 | ADM-02 faite (#281, #294, #303) ; ADM-01 : plan validé par le chef le 6 déc. ; lot a en PR (#395), migration renumérotée 0108 ; l'avenant des douze rôles attend le visa du chef ; ADM-03 attendait VSC-07 : sa dépendance est à revoir pour le supérieur |
-| **C. La planification et son studio** | 7 déc. 2026 | EDT-09, MOT-05, MOT-14, EDT-01, EDT-02, EDT-03, EDT-04, EDT-06 | 8 | EDT-09 : conception en brouillon (#381) ; MOT-05 conçue (#415) ; MOT-14 E3 à E5 fusionnées le 7 déc. (#367, #371, #375) ; EDT-04 fusionnée le 7 déc. (#265) ; EDT-02a en PR, CI rouge (#391) ; EDT-03 : plan chez Codex, étape 2 chez Claude n° 2 ; EDT-09 et MOT-14 sont à inscrire dans leur module |
+| **C. La planification et son studio** | 7 déc. 2026 | EDT-09, MOT-05, MOT-14, EDT-01, EDT-02, EDT-03, EDT-04, EDT-06 | 6 | EDT-09 : conception en brouillon (#381) ; MOT-05 conçue (#415) ; MOT-14 E3 à E5 fusionnées le 7 déc. (#367, #371, #375) ; EDT-04 fusionnée le 7 déc. (#265) ; EDT-01 fusionnée le 7 déc. (#425) ; EDT-06 : conception chez l'agent de Whissy ; EDT-02a en PR, CI rouge (#391) ; EDT-03 : plan chez Codex, étape 2 chez Claude n° 2 ; EDT-09 et MOT-14 sont à inscrire dans leur module |
 
 ### En pause jusqu'après le pilote
 
@@ -400,10 +400,10 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [MOT-11](modules/MOT-moteur.md) | Règles nouvelles, famille par famille (examens dans le calcul F-8, ressources F-7,… | 7 | M par famille | à faire |  |
 | [MOT-12](modules/MOT-moteur.md) | Montée du solveur : Spring Boot 3.3.5 vers 4.1, Timefold 1.15 vers 1.35 (cœur, sans le starter), Java 21 inchangé | 1 | M | fait (15 nov.) | #181 |
 | [MOT-13](modules/MOT-moteur.md) | Contraintes déclarées par l'école (six modèles, liste « Déjà pris en compte », contrôle de place), en trois étapes 13a, 13b, 13c | 3 | M + L + M | 13a (#178) et 13b (#182) fusionnées le 15 nov. ; refus de l'activation fine (réponses 23 à 25) fusionné (#238, 21 nov.) ; **13c dans le chantier ADM, avec ADM-02** (chef, 21 nov.) | #238 |
-| [EDT-01](modules/EDT-emploi-du-temps.md) | Changement structurel refusé une fois les séances générées (groupes, volumes), avec un… | 3 | S | à faire |  |
+| [EDT-01](modules/EDT-emploi-du-temps.md) | Changement structurel refusé une fois les séances générées (groupes, volumes), avec un… | 3 | S | fait : structure figée après génération, verrou de planification par école (#425, fusionnée le 7 déc.) | #425 |
 | [EDT-02](modules/EDT-emploi-du-temps.md) | Horaires saisonniers (ramadan, hiver, été) appliqués sans tout regénérer | 3 | M | PR ouverte : EDT-02a, horaires saisonniers ; **CI rouge** | #391 |
 | [EDT-03](modules/EDT-emploi-du-temps.md) | Écran d'explication des conflits et des refus | 3 | M | à faire |  |
-| [EDT-04](modules/EDT-emploi-du-temps.md) | Publication, PDF et courriels selon l'école | 3 | M | PR ouverte : libellé « Format du supérieur » à corriger (décision du chef du 25 nov.) ; CI verte | #265 |
+| [EDT-04](modules/EDT-emploi-du-temps.md) | Publication, PDF et courriels selon l'école | 3 | M | fait (#265, fusionnée le 7 déc.) | #265 |
 | [EDT-05](modules/EDT-emploi-du-temps.md) | Paramètres datés complets | 7 | L | reporté |  |
 | [ADM-01](modules/ADM-administration.md) | Rôles métier (douze rôles) et habilitations à portée | 3 | L | en cours : plan validé par le chef le 6 déc. ; lot a en PR, migration renumérotée 0108 (Alexis, 7 déc.) ; avenant des douze rôles à viser | #395 |
 | [ADM-02](modules/ADM-administration.md) | Panneau de configuration de l'école | 3 | L | fait : 02a (#281), 02b (#294), 02c (#303, 29 nov.) fusionnées | #281, #294, #303 |
@@ -568,7 +568,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [QJE-11](modules/QUI-quiz.md) | Correction de QCM papier par photo | 6 | L | à faire ; parité, placée le 26 nov. |  |
 | [SER-02](modules/SER-services-annexes.md) | Transport | 7 | M | reporté (avec SER-01) ; parité, placée le 26 nov. |  |
 | [SER-03](modules/SER-services-annexes.md) | Internat | 7 | M | reporté (avec SER-01) ; parité, placée le 26 nov. |  |
-| [EDT-06](modules/EDT-emploi-du-temps.md) | Convocations aux examens (sans VSC-02 depuis le 26 nov.) | 3 | S | à faire ; parité, placée le 26 nov. |  |
+| [EDT-06](modules/EDT-emploi-du-temps.md) | Convocations aux examens (sans VSC-02 depuis le 26 nov.) | 3 | S | conception confiée à l'agent de Whissy le 7 déc. (bloc C) ; parité, placée le 26 nov. |  |
 | [INS-04](modules/INS-admissions.md) | Prospects et campagnes | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [COM-04](modules/COM-communication.md) | Guichet des demandes | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [COM-05](modules/COM-communication.md) | Réunions parents-enseignants | 6 | M | à faire ; parité, placée le 26 nov. |  |
