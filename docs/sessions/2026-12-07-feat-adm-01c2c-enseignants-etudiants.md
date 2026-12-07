@@ -81,13 +81,16 @@ télécharge un jest étranger qui ne charge pas les modules ESM du projet).
 ## État laissé
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : ADM-01 lot c2c
-  (enseignants et étudiants) → code et tests écrits, preuves locales vertes, en attente de relecture.
+  (enseignants et étudiants) → code et tests écrits, preuves locales vertes, **PR #445** ouverte sur
+  `feat/adm-01b-roles-comptes`, en attente de relecture.
 - Chantier ADM-01 ouvert : il reste les lots P1 à P4 et P6 à P12 du dispatch.
 
 ## Reste à faire, dans l'ordre
 
 1. Le chef tranche la question 1 (elle conditionne le corps de la PR, pas le code).
-2. Le chef pousse la branche et ouvre la PR sur `feat/adm-01b-roles-comptes`.
+2. Branche poussée et PR #445 ouverte sur `feat/adm-01b-roles-comptes` le 2026-12-07 (fait) ;
+   `1c17095b` fusionné sans conflit, suites `routes.enseignants` et `routes.etudiants` rejouées
+   vertes (43/43).
 3. Après fusion de #435 et #437 sur `main`, rebaser cette branche sur `main` (verrou CI du 7 décembre :
    une PR dont la base est une branche de lot ne reçoit aucun contrôle).
 4. P4 corrige la question 2 quand il prend `services/planning/mesClasses.js`.
