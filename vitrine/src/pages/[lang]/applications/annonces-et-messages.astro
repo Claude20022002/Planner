@@ -1,9 +1,9 @@
 ---
 // Page du module « Annonces et messages » : les annonces (section de la page « Cours et annonces »).
 // L'accroche est le titre de la section ; aucune phrase nouvelle.
-import { Mail } from 'lucide-react';
 import PageModule from '../../../components/applications/PageModule.astro';
-import GrilleCartes from '../../../components/fonctions/GrilleCartes.astro';
+import Presentation from '../../../components/fonctions/Presentation.astro';
+import CadreOrdinateur from '../../../components/socle/CadreOrdinateur.astro';
 import { traductions } from '../../../i18n/index.js';
 import { cheminsLangues } from '../../../i18n/langues.js';
 
@@ -12,8 +12,17 @@ export const getStaticPaths = cheminsLangues;
 const { lang } = Astro.params;
 const t = traductions(lang, 'cours-et-annonces');
 const nom = traductions(lang, 'modules')('noms.annoncesEtMessages');
+const langueCapture = lang === 'en' ? 'en' : 'fr';
+const annonces = `/captures/liste-annonces/${langueCapture}`;
+const carte = t('annonces.cartes')[0];
 ---
 <PageModule langue={lang} cle="annoncesEtMessages" titre={`${nom} · Planner`} description={t('annonces.titre')} accroche={t('annonces.titre')}>
-  <GrilleCartes id="annonces" ton="gris" surtitre={t('annonces.surtitre')} titre={t('annonces.titre')} cartes={t('annonces.cartes')}
-    icones={[Mail]} />
+  <Presentation id="annonces" ton="gris" surtitre={t('annonces.surtitre')} titre={t('annonces.titre')} texte={carte.texte}>
+    <CadreOrdinateur
+      petite={{ src: `${annonces}-720.webp`, largeur: 720 }}
+      grande={{ src: `${annonces}-1440.webp`, largeur: 1440, hauteur: 900 }}
+      alt={t('annonces.capture')}
+      tailles="(min-width: 900px) 40rem, 90vw"
+    />
+  </Presentation>
 </PageModule>

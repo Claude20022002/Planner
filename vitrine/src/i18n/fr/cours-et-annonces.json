@@ -12,6 +12,7 @@
     "surtitre": "Cours",
     "titre": "Les liens publiés.",
     "texte": "L'étudiant voit les liens publiés de ses cours.",
+    "capture": "Les liens publiés du cours d'analyse de données, pour le groupe A.",
     "cartes": [
       {
         "titre": "Sondages",
@@ -22,6 +23,7 @@
   "annonces": {
     "surtitre": "Annonces",
     "titre": "Les nouvelles de l'école.",
+    "capture": "La liste des annonces reçues. L'atelier de la filière n'est pas lu.",
     "cartes": [
       {
         "titre": "Une annonce",

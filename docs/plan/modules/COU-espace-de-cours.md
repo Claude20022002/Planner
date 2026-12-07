@@ -32,14 +32,14 @@ Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : suppo
   - lien de visio (EC-11, migration 0058).
 - **Sondage de l'enseignant à sa classe** (EC-9, migration 0059, fusionné le 7 novembre) : anonyme, derrière l'interrupteur de l'école. Dépouillement papier (EP-18, migration 0091) : l'enseignant saisit les voix papier ; le seuil d'anonymat porte sur les réponses en ligne seulement (décision du chef du 29 nov.), le papier reste toujours visible.
 - **Questions partagées de la classe (COU-04)**. La migration 0109 (ex-0104) ajoute les fils, une réponse par fil et les signalements. L'école et chaque groupe sont fermés par défaut. L'étape 2 ajoute le catalogue des classes éligibles, les routes privées, la modération par filière et la purge par école. La partie web de l’étape 3 ajoute, dans le cours, les fils paginés, la relecture, la reprise par reçu, les signalements et la file de modération en français, anglais et arabe. [Conception visée](../../conception/espace-de-cours/cou-04-questions-classe.md)
-- **Devoirs** : le code existe (`devoirRoutes`) mais est **éteint** (`DEVOIRS_ACTIFS=false`). Le retour des devoirs avec rendu de fichier est décidé depuis le 25 octobre.
+- **Devoirs** : le quiz existe (`devoirRoutes`) mais est **éteint** (`DEVOIRS_ACTIFS=false`). Le devoir fichier (COU-02, lot a, migration 0101) dépose l'énoncé et la copie dans MinIO (domaine `devoirs`) ; le BLOB historique reste. `GET /api/devoirs/fichiers` liste, pour l'enseignant, les devoirs qu'il a donnés (50 au plus) et, pour l'étudiant, ceux de ses classes avec l'état de son seul rendu. La note papier sans fichier est prévue. Le lot b ajoute les écrans (liste, création, énoncé, copies, note, dépôt étudiant), éteints par `DEVOIRS_FICHIER_ACTIFS = false` dans `shared/fonctions.js`. Le lot c ajoute « Nouveau devoir » et « Devoir corrigé », la purge des fichiers deux ans après la date limite (tâche quotidienne déjà en place ; le devoir et les notes restent) et le retrait des copies à l'anonymisation (l'énoncé reste). Les deux drapeaux restent éteints.
 
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
 |---|---|---|---|---|---|---|
 | COU-01 | Sondage de l'enseignant à sa classe | EC-9 | libre | S | — | fait (#148) |
-| COU-02 | Devoirs avec rendu de fichier, après une revue de sécurité (taille, type, antivirus, stockage S3 de BIB-05 ; StudyLib n'est plus redéployé, voie B du 21 nov.) | EC-2 | 3 | L | BIB-05 (BIB-01 absorbée) | à faire |
+| COU-02 | Devoirs avec rendu de fichier, après une revue de sécurité (taille, type, signature — sans antivirus produit pour l'instant —, stockage MinIO BIB-05 ; StudyLib n'est plus redéployé, voie B du 21 nov.) | EC-2 | 3 | L | BIB-05 (BIB-01 absorbée) | plan visé le 5 déc. ; lot a sur `feat/cou-02-devoirs` (migration 0101) ; lot b écrit (`feat/cou-02-ecrans`, écrans éteints) ; lot c à faire |
 | COU-03 | Commentaires sur un support ou un devoir | EC-6 | 3 | M | COU-02 | à faire |
 | COU-04 | Questions partagées de la classe | EC-7 (renvoi historique) | 3 | M | — | socle serveur vérifié (#392), écrans web livrés pour relecture, entrée mobile et recette du pilote à venir |
 | COU-05 | « Vu » : l'enseignant sait qui a ouvert un support ou une annonce | EC-8 | 3 | M | — | à faire |
