@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "seance.schema.json",
+  "title": "Séance (une ligne de l'emploi du temps de l'étudiant)",
+  "description": "Constaté : backend/services/planning/monEmploiDuTemps.js:141-160, lu par shared/session.js:40-81 et mobile/src/api/donnees.js:17-24.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id_affectation", "date_seance", "statut", "cours", "groupe", "creneau"],
+  "properties": {
+    "id_affectation": { "type": "integer", "description": "Identifiant stable de la séance (clé de liste de l'app)" },
+    "date_seance": { "type": "string", "format": "date", "description": "AAAA-MM-JJ, jour local de l'école" },
+    "date_seance_initiale": { "type": ["string", "null"], "format": "date", "description": "Renseignée si la séance a été reportée (shared/session.js:44)" },
+    "statut": { "enum": ["planifie", "confirme", "annule", "reporte", "realise", "a_reprogrammer"] },
+    "id_user_enseignant": { "type": ["integer", "null"] },
+    "cours": {
+      "type": "object", "additionalProperties": false, "required": ["code_cours", "nom_cours"],
+      "properties": {
+        "code_cours": { "type": "string", "minLength": 1 },
+        "nom_cours": { "type": "string", "minLength": 1 },
+        "type_cours": { "type": ["string", "null"], "description": "Texte libre côté serveur (CM, TD, TP…) ; remplacé par enseignement.composante.type s'il existe (donnees.js:21)" },
+        "id_filiere": { "type": ["integer", "null"] }
+      }
+    },
+    "groupe": {
+      "type": "object", "additionalProperties": false, "required": ["nom_groupe"],
+      "properties": { "nom_groupe": { "type": "string", "minLength": 1 }, "id_filiere": { "type": ["integer", "null"] } }
+    },
+    "enseignant": {
+      "type": ["object", "null"], "additionalProperties": false, "required": ["id_user", "nom", "prenom"],
+      "properties": { "id_user": { "type": "integer" }, "nom": { "type": "string" }, "prenom": { "type": "string" } }
+    },
+    "salle": {
+      "type": ["object", "null"], "additionalProperties": false, "required": ["id_salle", "nom_salle"],
+      "description": "null = séance sans salle, donc affichée « à distance » (shared/session.js:77)",
+      "properties": {
+        "id_salle": { "type": "integer" },
+        "nom_salle": { "type": "string", "minLength": 1 },
+        "etage": { "type": ["integer", "string", "null"] },
+        "type_salle": { "type": ["string", "null"], "description": "Liste fermée côté Planner (backend/config/referentiel.js:6-15) ; l'app ne la teste pas" },
+        "batiment": { "type": ["string", "null"] },
+        "campus": { "type": ["object", "null"], "additionalProperties": false, "properties": { "code": { "type": "string" }, "nom": { "type": "string" } } }
+      }
+    },
+    "creneau": {
+      "type": "object", "additionalProperties": false, "required": ["heure_debut", "heure_fin"],
+      "description": "Heures locales de l'école, sans fuseau ni décalage (shared/session.js:25-30)",
+      "properties": {
+        "heure_debut": { "type": "string", "format": "heure" },
+        "heure_fin": { "type": "string", "format": "heure" }
+      }
+    },
+    "creneauInitial": {
+      "type": ["object", "null"], "additionalProperties": false,
+      "properties": { "heure_debut": { "type": "string", "format": "heure" }, "heure_fin": { "type": "string", "format": "heure" } }
+    },
+    "enseignement": {
+      "type": ["object", "null"], "additionalProperties": false,
+      "properties": {
+        "composante": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "type": { "enum": ["CM", "TD", "TP", "Projet"] },
+            "modalite": { "enum": ["presentiel", "distanciel", "hybride"] },
+            "mention": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "lien_visio": { "type": ["string", "null"], "description": "Adresse https d'une séance à distance" }
+  }
+}

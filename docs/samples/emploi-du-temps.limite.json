@@ -1,0 +1,137 @@
+{
+  "du": "2026-12-31",
+  "au": "2027-01-02",
+  "groupes": [
+    {
+      "id_groupe": 11,
+      "nom_groupe": "Promo 3 - Groupe A"
+    },
+    {
+      "id_groupe": 12,
+      "nom_groupe": "TD 2 — Éléments (é/ç/œ) très très longs pour tester l'affichage"
+    }
+  ],
+  "seances": [
+    {
+      "id_affectation": 9008,
+      "date_seance": "2026-12-31",
+      "date_seance_initiale": null,
+      "statut": "annule",
+      "id_user_enseignant": null,
+      "cours": {
+        "code_cours": "INF3XX",
+        "nom_cours": "Introduction à la conception et à l'architecture des systèmes d'information distribués (cours à intitulé très long)",
+        "type_cours": null,
+        "id_filiere": null
+      },
+      "groupe": {
+        "nom_groupe": "Promo 3 - Groupe A",
+        "id_filiere": 1
+      },
+      "enseignant": null,
+      "salle": {
+        "id_salle": 4,
+        "nom_salle": "B204",
+        "etage": null,
+        "type_salle": "Salle TD",
+        "batiment": null,
+        "campus": {
+          "code": "C1",
+          "nom": "Campus principal"
+        }
+      },
+      "creneau": {
+        "heure_debut": "08:00",
+        "heure_fin": "09:00"
+      },
+      "creneauInitial": null,
+      "enseignement": null,
+      "lien_visio": null
+    },
+    {
+      "id_affectation": 9009,
+      "date_seance": "2027-01-01",
+      "date_seance_initiale": null,
+      "statut": "a_reprogrammer",
+      "id_user_enseignant": 203,
+      "cours": {
+        "code_cours": "MAT302",
+        "nom_cours": "Probabilités et statistiques",
+        "type_cours": "CM",
+        "id_filiere": 1
+      },
+      "groupe": {
+        "nom_groupe": "Promo 3 - Groupe A",
+        "id_filiere": 1
+      },
+      "enseignant": {
+        "id_user": 203,
+        "nom": "Fictif",
+        "prenom": "Omar"
+      },
+      "salle": {
+        "id_salle": 1,
+        "nom_salle": "A101",
+        "etage": 1,
+        "type_salle": "Salle de cours",
+        "batiment": "Bâtiment A",
+        "campus": {
+          "code": "C1",
+          "nom": "Campus principal"
+        }
+      },
+      "creneau": {
+        "heure_debut": "23:00:00",
+        "heure_fin": "23:59:00"
+      },
+      "creneauInitial": null,
+      "enseignement": {
+        "composante": {
+          "type": "CM",
+          "modalite": "presentiel",
+          "mention": null
+        }
+      },
+      "lien_visio": null
+    },
+    {
+      "id_affectation": 9010,
+      "date_seance": "2027-01-02",
+      "date_seance_initiale": null,
+      "statut": "realise",
+      "id_user_enseignant": null,
+      "cours": {
+        "code_cours": "LAN301",
+        "nom_cours": "Anglais professionnel",
+        "type_cours": "TD",
+        "id_filiere": 1
+      },
+      "groupe": {
+        "nom_groupe": "Promo 3 - Groupe A",
+        "id_filiere": 1
+      },
+      "enseignant": null,
+      "salle": null,
+      "creneau": {
+        "heure_debut": "08:30:00",
+        "heure_fin": "10:30:00"
+      },
+      "creneauInitial": null,
+      "enseignement": null,
+      "lien_visio": null
+    }
+  ],
+  "evenements": [
+    {
+      "id": 503,
+      "titre": "Férié",
+      "type": "ferie",
+      "date_debut": "2027-01-01",
+      "date_fin": "2027-01-01",
+      "heure_debut": "00:00:00",
+      "heure_fin": "23:59:00",
+      "date_confirmee": null
+    }
+  ],
+  "examens": []
+}

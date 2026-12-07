@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "alertes.schema.json",
+  "title": "Réponse de GET /api/notifications/user/:id[/non-lues] (tableau d'alertes)",
+  "description": "Constaté : backend/controllers/notificationController.js:52-66 (tableau direct, tri date_envoi décroissant), lu par mobile/src/api/donnees.js:46-49 et mobile/src/app/alertes.jsx:80-99. L'app accepte aussi { data: [...] } (donnees.js:48).",
+  "type": "array",
+  "items": {
+    "type": "object", "additionalProperties": true,
+    "required": ["id_notification", "titre", "message", "lue"],
+    "properties": {
+      "id_notification": { "type": "integer" },
+      "titre": { "type": "string" },
+      "message": { "type": "string" },
+      "type_notification": { "enum": ["info", "warning", "error", "success"] },
+      "lue": { "type": "boolean" },
+      "lien": { "type": ["string", "null"], "description": "Chemin interne seulement (README mobile, § Sécurité)" },
+      "date_envoi": { "type": "string", "format": "date-time", "description": "ISO 8601. L'app lit createdAt ou date_creation (alertes.jsx:90) : à confirmer" },
+      "createdAt": { "type": "string", "format": "date-time" },
+      "id_user": { "type": "integer" }
+    }
+  }
+}

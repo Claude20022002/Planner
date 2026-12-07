@@ -42,6 +42,7 @@ Terminé quand :
 | 5 | Le chargement des JSON est un **nouveau script serveur** (pas de route, pas de migration), réservé à une base locale de démonstration, refusé si `NODE_ENV=production` : accepté ? Il touche `backend/` (code de production) sans changer son comportement | Oui : `scripts/charger-demo-ecole.mjs`, réutilise les modèles, publie l'EDT comme le fait « Publier et envoyer » | | étape 3 |
 | 6 | Les champs obligatoires du serveur absents d'Odoo (`Cours.niveau`, `semestre`, `volume_horaire`, `Groupe.type_groupe`, `Creneau.regime`) : accepter des **valeurs par défaut écrites dans le contrat** (« à confirmer avec l'école ») ? | Oui, listées dans `data-contract.md`, jamais devinées en silence | | étape 1 |
 | 7 | Le courriel nomme l'école : OK. Le fichier du courriel est-il versionné ? | Non : courriel dans la fiche de session seulement (dépôt public) | | livraison |
+| 9 | **Changement du 7 déc. (chef)** : pour le test, les données viennent d'Odoo (API ou export), pas de la base de Planner. Conséquence : le contrat décrit **ce que l'application reçoit** (réponses de l'API), une couche d'adaptation Odoo → contrat sert l'application ; le chargeur `charger-demo-ecole.mjs` (question 5) est **remplacé** par `scripts/serveur-demo-odoo.mjs`, qui sert les JSON conformes et ne touche ni `backend/` ni `mobile/` | Appliqué ; l'adaptateur de conversion se précise à réception de l'export | | étapes 1 et 3 |
 | 8 | Mesure d'identité : les comptes étudiants sont créés avec mot de passe par l'école (`Users.password_hash` obligatoire). Pour la démo : comptes fictifs, mot de passe jetable généré, jamais versionné ? | Oui | | étape 3 |
 
 ## 4. Solution
@@ -67,7 +68,8 @@ Recommandation à confirmer par l'étape 4 : **export JSON ponctuel pour la dém
 | `docs/schemas/*.schema.json` | créés | un schéma par entité (JSON Schema 2020-12) | < 120 lignes chacun |
 | `docs/samples/*.json` | créés | nominal, limite, vide, fictifs | |
 | `scripts/validate-json.mjs` | créé | valide un fichier ou un dossier contre ses schémas ; code de sortie ≠ 0 si non conforme | < 120 lignes |
-| `scripts/charger-demo-ecole.mjs` | créé (étape 3, après validation) | charge les JSON dans une base locale et publie l'EDT | < 250 lignes |
+| `scripts/serveur-demo-odoo.mjs` | créé (remplace le chargeur, question 9) | sert à l'application les JSON conformes ; refuse un fichier non conforme | < 150 lignes |
+| `docs/demo-ecole.md` | créé | lancer l'application avec les données de l'école | < 60 lignes |
 | `docs/odoo-mapping.md` | créé | hypothèse de correspondance, questions, comparaison, recommandation | < 300 lignes |
 | `backend/tests/…` | créé | un test par script (validation refusée, chargement refusé en production) | |
 | `docs/sessions/2026-12-07-etude-mob-odoo-hestim.md` | créé | fiche, courriel, prompt de reprise | |

@@ -1,0 +1,19 @@
+{
+  "non_lues": 1,
+  "annonces": [
+    {
+      "id": 31,
+      "titre": "Rentrée du semestre 2",
+      "corps": "Les emplois du temps du semestre 2 seront publiés la semaine du 4 janvier.",
+      "cible": "Promo 3",
+      "auteur": {
+        "prenom": "Salma",
+        "nom": "Modèle",
+        "role": "personnel"
+      },
+      "date": "2026-12-04T10:00:00+01:00",
+      "lu_le": null,
+      "piece_jointe": null
+    }
+  ]
+}

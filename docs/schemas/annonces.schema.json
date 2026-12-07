@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "annonces.schema.json",
+  "title": "Réponse de GET /api/annonces?limite=30",
+  "description": "Constaté : backend/services/annonces/annonces.js:262-276 ; lue par mobile/src/api/donnees.js:52-56 (jusqu'à 200 par appel côté serveur, 30 demandées).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["non_lues", "annonces"],
+  "properties": {
+    "non_lues": { "type": "integer", "minimum": 0 },
+    "annonces": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "titre", "corps", "date"],
+        "properties": {
+          "id": { "type": "integer" },
+          "titre": { "type": "string", "minLength": 1 },
+          "corps": { "type": "string" },
+          "cible": { "type": "string", "description": "Libellé du public (ex. nom d'une promotion), calculé par le serveur" },
+          "auteur": {
+            "type": ["object", "null"], "additionalProperties": false,
+            "properties": { "prenom": { "type": "string" }, "nom": { "type": "string" }, "role": { "type": "string" } }
+          },
+          "date": { "type": "string", "format": "date-time" },
+          "lu_le": { "type": ["string", "null"], "format": "date-time" },
+          "piece_jointe": { "type": ["object", "null"], "description": "Forme exacte à confirmer (pieceVue) ; non demandée pour la démo" }
+        }
+      }
+    }
+  }
+}

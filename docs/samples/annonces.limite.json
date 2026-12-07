@@ -1,0 +1,14 @@
+{
+  "non_lues": 0,
+  "annonces": [
+    {
+      "id": 32,
+      "titre": "Annonce sans auteur ni cible",
+      "corps": "",
+      "date": "2026-12-01T00:00:00Z",
+      "lu_le": "2026-12-01T08:00:00Z",
+      "auteur": null,
+      "piece_jointe": null
+    }
+  ]
+}

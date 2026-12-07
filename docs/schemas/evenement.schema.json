@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "evenement.schema.json",
+  "title": "Événement du calendrier (vacances, férié, stage…)",
+  "description": "Constaté : backend/services/planning/monEmploiDuTemps.js:60-69 ; types limités à ceux de TYPES_EVENEMENT_ETUDIANT (:34). Lu par l'agenda (mobile/src/semaine/VueMois.jsx).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "titre", "type", "date_debut", "date_fin"],
+  "properties": {
+    "id": { "type": "integer" },
+    "titre": { "type": "string", "minLength": 1 },
+    "type": { "enum": ["vacances", "examen", "ferie", "ramadan", "stage", "autre"] },
+    "date_debut": { "type": "string", "format": "date" },
+    "date_fin": { "type": "string", "format": "date" },
+    "heure_debut": { "type": ["string", "null"], "format": "heure" },
+    "heure_fin": { "type": ["string", "null"], "format": "heure" },
+    "date_confirmee": { "type": ["boolean", "null"], "description": "À confirmer : sens exact dans l'app" }
+  }
+}

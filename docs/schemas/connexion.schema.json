@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "connexion.schema.json",
+  "title": "Réponse de POST /api/auth/login (client mobile, en-tête X-Client: mobile)",
+  "description": "Constaté : mobile/src/auth/AuthContext.jsx:84-85 (access_token, refresh_token, user) ; backend/controllers/authController.js:265. Le cas de la double authentification (AuthContext.jsx:111) est hors périmètre : à confirmer.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["access_token", "refresh_token", "user"],
+  "properties": {
+    "access_token": { "type": "string", "minLength": 1 },
+    "refresh_token": { "type": "string", "minLength": 1 },
+    "user": { "$ref": "utilisateur.schema.json" }
+  }
+}

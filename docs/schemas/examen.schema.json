@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "examen.schema.json",
+  "title": "Examen publié de l'étudiant",
+  "description": "Constaté : backend/services/planning/monEmploiDuTemps.js:84-92.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "titre", "date", "heure_debut", "heure_fin", "salles"],
+  "properties": {
+    "id": { "type": "integer" },
+    "titre": { "type": "string", "minLength": 1 },
+    "date": { "type": "string", "format": "date" },
+    "heure_debut": { "type": "string", "format": "heure" },
+    "heure_fin": { "type": "string", "format": "heure" },
+    "cours": {
+      "type": ["object", "null"], "additionalProperties": false, "required": ["code", "nom"],
+      "properties": { "code": { "type": "string" }, "nom": { "type": "string" } }
+    },
+    "salles": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "emploi-du-temps.schema.json",
+  "title": "Réponse de GET /api/emplois-du-temps/moi?du=&au=",
+  "description": "Constaté : backend/services/planning/monEmploiDuTemps.js:135-160 ; lue par mobile/src/api/donnees.js:31-41. Période de 62 jours au plus (:22) ; séances triées par date puis heure (:131).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["du", "au", "groupes", "seances", "evenements", "examens"],
+  "properties": {
+    "du": { "type": "string", "format": "date" },
+    "au": { "type": "string", "format": "date" },
+    "groupes": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id_groupe", "nom_groupe"],
+        "properties": { "id_groupe": { "type": "integer" }, "nom_groupe": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "seances": { "type": "array", "items": { "$ref": "seance.schema.json" } },
+    "evenements": { "type": "array", "items": { "$ref": "evenement.schema.json" } },
+    "examens": { "type": "array", "items": { "$ref": "examen.schema.json" } }
+  }
+}

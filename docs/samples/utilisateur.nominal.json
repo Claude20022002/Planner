@@ -1,0 +1,10 @@
+{
+  "id_user": 101,
+  "nom": "Demo",
+  "prenom": "Yasmine",
+  "identifiant": "yasmine.demo",
+  "email": null,
+  "role": "etudiant",
+  "must_change_password": false,
+  "niveau": "3e année"
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "id_notification": 3,
+    "titre": "É",
+    "message": "Message avec accents, œ, ç et un émoji 📅",
+    "type_notification": "success",
+    "lue": false,
+    "lien": "/alertes",
+    "date_envoi": "2026-12-31T23:59:59Z",
+    "id_user": 101
+  }
+]

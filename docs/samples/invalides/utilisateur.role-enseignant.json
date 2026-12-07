@@ -1,0 +1,8 @@
+{
+  "id_user": 1,
+  "nom": "A",
+  "prenom": "B",
+  "identifiant": "ab",
+  "role": "enseignant",
+  "must_change_password": false
+}

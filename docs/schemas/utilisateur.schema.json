@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "utilisateur.schema.json",
+  "title": "Profil de l'étudiant (champ user de /auth/login, et de /auth/me)",
+  "description": "Constaté : mobile/src/auth/regles.js:11-13 (role, must_change_password), mobile/src/app/(onglets)/compte.jsx:50-52 (prenom, nom, identifiant, email, niveau), mobile/src/app/alertes.jsx:29 (id_user). Le serveur renvoie beaucoup d'autres champs (authController.js:84-97) que l'app ignore : non repris.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["id_user", "nom", "prenom", "identifiant", "role", "must_change_password"],
+  "properties": {
+    "id_user": { "type": "integer" },
+    "nom": { "type": "string", "minLength": 1 },
+    "prenom": { "type": "string", "minLength": 1 },
+    "identifiant": { "type": "string", "minLength": 1 },
+    "email": { "type": ["string", "null"] },
+    "role": { "const": "etudiant", "description": "L'app refuse tout autre rôle (regles.js:12)" },
+    "must_change_password": { "type": "boolean" },
+    "niveau": { "type": ["string", "null"], "description": "Affiché sous le nom ; origine côté serveur à confirmer (infosDuProfil)" }
+  }
+}

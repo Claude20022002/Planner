@@ -1,0 +1,22 @@
+[
+  {
+    "id_notification": 1,
+    "titre": "Séance reportée",
+    "message": "Bases de données : le cours du 9 décembre est reporté au 10 décembre, 10:45, salle A101.",
+    "type_notification": "warning",
+    "lue": false,
+    "lien": null,
+    "date_envoi": "2026-12-06T18:30:00+01:00",
+    "id_user": 101
+  },
+  {
+    "id_notification": 2,
+    "titre": "Examen publié",
+    "message": "Contrôle de Bases de données le 18 décembre à 09:00.",
+    "type_notification": "info",
+    "lue": true,
+    "lien": null,
+    "date_envoi": "2026-12-05T09:00:00+01:00",
+    "id_user": 101
+  }
+]

@@ -1,0 +1,366 @@
+{
+  "du": "2026-12-07",
+  "au": "2026-12-20",
+  "groupes": [
+    {
+      "id_groupe": 11,
+      "nom_groupe": "Promo 3 - Groupe A"
+    }
+  ],
+  "seances": [
+    {
+      "id_affectation": 9001,
+      "date_seance": "2026-12-07",
+      "date_seance_initiale": null,
+      "statut": "confirmee",
+      "id_user_enseignant": 201,
+      "cours": {
+        "code_cours": "INF301",
+        "nom_cours": "Bases de données",
+        "type_cours": "CM",
+        "id_filiere": 1
+      },
+      "groupe": {
+        "nom_groupe": "Promo 3 - Groupe A",
+        "id_filiere": 1
+      },
+      "enseignant": {
+        "id_user": 201,
+        "nom": "Exemple",
+        "prenom": "Karim"
+      },
+      "salle": {
+        "id_salle": 2,
+        "nom_salle": "Amphi 1",
+        "etage": 0,
+        "type_salle": "Amphithéâtre",
+        "batiment": "Bâtiment A",
+        "campus": {
+          "code": "C1",
+          "nom": "Campus principal"
+        }
+      },
+      "creneau": {
+        "heure_debut": "08:30:00",
+        "heure_fin": "10:30:00"
+      },
+      "creneauInitial": null,
+      "enseignement": {
+        "composante": {
+          "type": "CM",
+          "modalite": "presentiel",
+          "mention": null
+        }
+      },
+      "lien_visio": null
+    },
+    {
+      "id_affectation": 9002,
+      "date_seance": "2026-12-07",
+      "date_seance_initiale": null,
+      "statut": "planifie",
+      "id_user_enseignant": 202,
+      "cours": {
+        "code_cours": "INF305",
+        "nom_cours": "Réseaux",
+        "type_cours": "TD",
+        "id_filiere": 1
+      },
+      "groupe": {
+        "nom_groupe": "Promo 3 - Groupe A",
+        "id_filiere": 1
+      },
+      "enseignant": {
+        "id_user": 202,
+        "nom": "Modèle",
+        "prenom": "Salma"
+      },
+      "salle": {
+        "id_salle": 3,
+        "nom_salle": "Lab Info 2",
+        "etage": 2,
+        "type_salle": "Labo informatique",
+        "batiment": "Bâtiment B",
+        "campus": {
+          "code": "C1",
+          "nom": "Campus principal"
+        }
+      },
+      "creneau": {
+        "heure_debut": "10:45:00",
+        "heure_fin": "12:45:00"
+      },
+      "creneauInitial": null,
+      "enseignement": {
+        "composante": {
+          "type": "TD",
+          "modalite": "presentiel",
+          "mention": null
+        }
+      },
+      "lien_visio": null
+    },
+    {
+      "id_affectation": 9003,
+      "date_seance": "2026-12-08",
+      "date_seance_initiale": null,
+      "statut": "planifie",
+      "id_user_enseignant": 203,
+      "cours": {
+        "code_cours": "MAT302",
+        "nom_cours": "Probabilités et statistiques",
+        "type_cours": "CM",
+        "id_filiere": 1
+      },
+      "groupe": {
+        "nom_groupe": "Promo 3 - Groupe A",
+        "id_filiere": 1
+      },
+      "enseignant": {
+        "id_user": 203,
+        "nom": "Fictif",
+        "prenom": "Omar"
+      },
+      "salle": {
+        "id_salle": 1,
+        "nom_salle": "A101",
+        "etage": 1,
+        "type_salle": "Salle de cours",
+        "batiment": "Bâtiment A",
+        "campus": {
+          "code": "C1",
+          "nom": "Campus principal"
+        }
+      },
+      "creneau": {
+        "heure_debut": "09:00:00",
+        "heure_fin": "11:00:00"
+      },
+      "creneauInitial": null,
+      "enseignement": {
+        "composante": {
+          "type": "CM",
+          "modalite": "presentiel",
+          "mention": null
+        }
+      },
+      "lien_visio": null
+    },
+    {
+      "id_affectation": 9004,
+      "date_seance": "2026-12-09",
+      "date_seance_initiale": null,
+      "statut": "planifie",
+      "id_user_enseignant": 202,
+      "cours": {
+        "code_cours": "LAN301",
+        "nom_cours": "Anglais professionnel",
+        "type_cours": "TD",
+        "id_filiere": 1
+      },
+      "groupe": {
+        "nom_groupe": "Promo 3 - Groupe A",
+        "id_filiere": 1
+      },
+      "enseignant": {
+        "id_user": 202,
+        "nom": "Modèle",
+        "prenom": "Salma"
+      },
+      "salle": null,
+      "creneau": {
+        "heure_debut": "14:00:00",
+        "heure_fin": "16:00:00"
+      },
+      "creneauInitial": null,
+      "enseignement": {
+        "composante": {
+          "type": "TD",
+          "modalite": "distanciel",
+          "mention": null
+        }
+      },
+      "lien_visio": "https://visio.example.org/salle-demo-1"
+    },
+    {
+      "id_affectation": 9005,
+      "date_seance": "2026-12-10",
+      "date_seance_initiale": "2026-12-09",
+      "statut": "reporte",
+      "id_user_enseignant": 201,
+      "cours": {
+        "code_cours": "INF301",
+        "nom_cours": "Bases de données",
+        "type_cours": "CM",
+        "id_filiere": 1
+      },
+      "groupe": {
+        "nom_groupe": "Promo 3 - Groupe A",
+        "id_filiere": 1
+      },
+      "enseignant": {
+        "id_user": 201,
+        "nom": "Exemple",
+        "prenom": "Karim"
+      },
+      "salle": {
+        "id_salle": 1,
+        "nom_salle": "A101",
+        "etage": 1,
+        "type_salle": "Salle de cours",
+        "batiment": "Bâtiment A",
+        "campus": {
+          "code": "C1",
+          "nom": "Campus principal"
+        }
+      },
+      "creneau": {
+        "heure_debut": "10:45:00",
+        "heure_fin": "12:45:00"
+      },
+      "creneauInitial": {
+        "heure_debut": "08:30:00",
+        "heure_fin": "10:30:00"
+      },
+      "enseignement": {
+        "composante": {
+          "type": "CM",
+          "modalite": "presentiel",
+          "mention": null
+        }
+      },
+      "lien_visio": null
+    },
+    {
+      "id_affectation": 9006,
+      "date_seance": "2026-12-14",
+      "date_seance_initiale": null,
+      "statut": "confirme",
+      "id_user_enseignant": 202,
+      "cours": {
+        "code_cours": "INF305",
+        "nom_cours": "Réseaux",
+        "type_cours": "TD",
+        "id_filiere": 1
+      },
+      "groupe": {
+        "nom_groupe": "Promo 3 - Groupe A",
+        "id_filiere": 1
+      },
+      "enseignant": {
+        "id_user": 202,
+        "nom": "Modèle",
+        "prenom": "Salma"
+      },
+      "salle": {
+        "id_salle": 3,
+        "nom_salle": "Lab Info 2",
+        "etage": 2,
+        "type_salle": "Labo informatique",
+        "batiment": "Bâtiment B",
+        "campus": {
+          "code": "C1",
+          "nom": "Campus principal"
+        }
+      },
+      "creneau": {
+        "heure_debut": "08:30:00",
+        "heure_fin": "10:30:00"
+      },
+      "creneauInitial": null,
+      "enseignement": {
+        "composante": {
+          "type": "TD",
+          "modalite": "presentiel",
+          "mention": null
+        }
+      },
+      "lien_visio": null
+    },
+    {
+      "id_affectation": 9007,
+      "date_seance": "2026-12-16",
+      "date_seance_initiale": null,
+      "statut": "planifie",
+      "id_user_enseignant": 203,
+      "cours": {
+        "code_cours": "MAT302",
+        "nom_cours": "Probabilités et statistiques",
+        "type_cours": "CM",
+        "id_filiere": 1
+      },
+      "groupe": {
+        "nom_groupe": "Promo 3 - Groupe A",
+        "id_filiere": 1
+      },
+      "enseignant": {
+        "id_user": 203,
+        "nom": "Fictif",
+        "prenom": "Omar"
+      },
+      "salle": {
+        "id_salle": 2,
+        "nom_salle": "Amphi 1",
+        "etage": 0,
+        "type_salle": "Amphithéâtre",
+        "batiment": "Bâtiment A",
+        "campus": {
+          "code": "C1",
+          "nom": "Campus principal"
+        }
+      },
+      "creneau": {
+        "heure_debut": "14:00:00",
+        "heure_fin": "16:00:00"
+      },
+      "creneauInitial": null,
+      "enseignement": {
+        "composante": {
+          "type": "CM",
+          "modalite": "presentiel",
+          "mention": null
+        }
+      },
+      "lien_visio": null
+    }
+  ],
+  "evenements": [
+    {
+      "id": 501,
+      "titre": "Journée portes ouvertes (cours maintenus)",
+      "type": "autre",
+      "date_debut": "2026-12-12",
+      "date_fin": "2026-12-12",
+      "heure_debut": null,
+      "heure_fin": null,
+      "date_confirmee": true
+    },
+    {
+      "id": 502,
+      "titre": "Vacances de fin d'année",
+      "type": "vacances",
+      "date_debut": "2026-12-20",
+      "date_fin": "2027-01-03",
+      "heure_debut": null,
+      "heure_fin": null,
+      "date_confirmee": false
+    }
+  ],
+  "examens": [
+    {
+      "id": 601,
+      "titre": "Contrôle - Bases de données",
+      "date": "2026-12-18",
+      "heure_debut": "09:00:00",
+      "heure_fin": "11:00:00",
+      "cours": {
+        "code": "INF301",
+        "nom": "Bases de données"
+      },
+      "salles": [
+        "Amphi 1",
+        "A101"
+      ]
+    }
+  ]
+}
