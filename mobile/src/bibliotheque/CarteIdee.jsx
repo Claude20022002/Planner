@@ -8,8 +8,10 @@ export default function CarteIdee({ idee }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const [deplie, setDeplie] = useState(false);
+  // Planner rend la filière par son nom (texte) ; un code, quand la source le donne
+  const filiere = typeof idee.filiere === 'string' ? idee.filiere : idee.filiere?.code;
   const meta = [
-    idee.filiere?.code,
+    filiere,
     idee.level ? String(idee.level).toUpperCase() : null,
     idee.estimated_weeks ? t('app.bibliotheque.semaines', { count: idee.estimated_weeks }) : null,
     idee.difficulty ? t(`app.bibliotheque.difficultes.${idee.difficulty}`, { defaultValue: '' }) : null,
