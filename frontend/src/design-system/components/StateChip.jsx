@@ -4,7 +4,7 @@ import { ds } from '../tokens';
 /**
  * Pastille d'état du bureau (hors statuts de séance, qui passent par StatusFlap) :
  * petit volet clair, angles de 2 px, capitales condensées. Les teintes viennent des
- * valeurs « bureau » des états (DESIGN.md, The Two Grounds Rule).
+ * états du thème (`ds`), lus dans la charte.
  *   neutral : état ordinaire · success : confirmé / disponible · warning : à confirmer / modifié
  *   danger : bloquant / indisponible · info : information (marine voilé)
  */

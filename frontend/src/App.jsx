@@ -48,6 +48,9 @@ const Annuaire = lazy(() => import('./pages/anciens/Annuaire'));
 const MaFicheAncien = lazy(() => import('./pages/anciens/MaFiche'));
 // Conventions de stage (STA-02, lot 1) : le contrat, son tuteur et sa revue
 const Conventions = lazy(() => import('./pages/conventions-stage/Conventions'));
+// Documents vérifiables (DOC-01) : l'émission et le registre, puis la vérification par code, sans compte
+const Documents = lazy(() => import('./pages/Documents'));
+const DocumentsVerifier = lazy(() => import('./pages/DocumentsVerifier'));
 // Suivi du stage (STA-02, lot 2) : page du tuteur, sans compte, par le jeton de la convention
 const SuiviStagePublique = lazy(() => import('./pages/SuiviStagePublique'));
 const Appel = lazy(() => import('./pages/Appel'));
@@ -165,6 +168,11 @@ export default function App() {
           {/* Fiche partagée d'une offre de stage : sans compte, par son jeton (STA-01) */}
           <Route path="/offres-stage/p/:jeton" element={
             <PublicPage><OffreStagePublique /></PublicPage>
+          } />
+
+          {/* Vérification d'un document délivré, par le code imprimé : sans compte (DOC-01) */}
+          <Route path="/verifier-document" element={
+            <PublicPage><DocumentsVerifier /></PublicPage>
           } />
 
           {/* Suivi d'un stage : le tuteur saisit la semaine en cours, sans compte (STA-02, lot 2) */}
@@ -336,6 +344,12 @@ export default function App() {
           <Route path="/conventions-stage" element={
             <PrivateRoute>
               <AppPage><Conventions /></AppPage>
+            </PrivateRoute>
+          } />
+          {/* Documents vérifiables (DOC-01) : l'administration délivre, l'étudiant relit ses documents */}
+          <Route path="/documents" element={
+            <PrivateRoute requiredRole={['admin', 'etudiant']}>
+              <AppPage><Documents /></AppPage>
             </PrivateRoute>
           } />
           <Route path="/parametres" element={

@@ -5,9 +5,10 @@
   },
   "ouverture": {
     "surtitre": "Planner",
-    "titre": "A timetable built from your rules. Then the whole classroom.",
-    "relief": "from your rules",
+    "titre": "Planner calculates the timetable for higher education.",
+    "relief": "higher education",
     "accroche": "For higher education and vocational training, Planner builds the timetable and supports every session. Lower and upper secondary schools are coming soon.",
+    "capture": "The week of a group shows a lecture, a tutorial and a lab.",
     "decouvrir": "Discover",
     "contact": "Contact us",
     "roles": {
@@ -20,10 +21,12 @@
   },
   "emploi": {
     "surtitre": "Timetable",
-    "titre": "Your semester, worked out.",
+    "titre": "Planner places the lectures, tutorials and labs of the semester.",
     "texte": "Rooms, teachers, groups, availability, travel between campuses: Planner places every session while respecting your hard and soft rules. Lectures, tutorials and labs follow their groups.",
     "refus": "When a session cannot be placed, Planner says what is in the way, and where to fix it.",
     "lien": "Learn more about timetables",
+    "phrase": "Planner builds your school's timetable. For each session it cannot place, it says why.",
+    "capture": "A session is not placed, and Planner shows the reason.",
     "illustration": {
       "label": "Example week built by Planner, with one unplaced session and its reason",
       "jours": [
@@ -81,9 +84,10 @@
   },
   "appel": {
     "surtitre": "In class",
-    "titre": "Attendance in one gesture.",
+    "titre": "The teacher takes attendance at the start of the session.",
     "texte": "The teacher marks each student: present, late or absent. If they wish, they display a QR code that students scan with the Planner app. The code changes every 30 seconds.",
     "lien": "Learn more about the classroom",
+    "capture": "Attendance for a session shows its QR code.",
     "illustration": {
       "label": "QR code attendance screen on a phone",
       "cours": "Physics tutorial",
@@ -115,6 +119,7 @@
     "surtitre": "Session changes",
     "titre": "A change, tracked from start to finish.",
     "texte": "Every step is visible to the people it concerns. Students learn about the change before they travel.",
+    "capture": "The registrar has approved a request to move a session.",
     "etapes": [
       {
         "titre": "Request",
