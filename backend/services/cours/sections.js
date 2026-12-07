@@ -1,7 +1,9 @@
+/** Sections de cours et composition de la vue de classe. */
 import { Op } from "sequelize";
 import { SectionCours, SupportCours, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { classeAutorisee } from "./droits.js";
+import { permissionsLectures } from "./lecturesSupports.js";
 import { changementsOuverture, conditionOuverte } from "./ouverture.js";
 
 /**
@@ -49,6 +51,7 @@ export const lireEspace = async (user, idCours, idGroupe) => {
     return {
         classe: { id_cours: cours.id_cours, code_cours: cours.code_cours, nom_cours: cours.nom_cours, id_groupe: groupe.id_groupe, nom_groupe: groupe.nom_groupe },
         gere,
+        ...(await permissionsLectures(user, cours.id_cours, groupe.id_groupe)),
         sections: sections
             // L'étudiant ne voit pas une section vide
             .filter((s) => gere || s.supports.length > 0)

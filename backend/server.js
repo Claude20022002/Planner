@@ -1,3 +1,4 @@
+/** Démarrage de l'API, migrations et minuteries du serveur. */
 import dotenv from "dotenv";
 // En premier : sans fuseau de l'école, le serveur de production refuse de démarrer (M-10)
 import { FUSEAU_ECOLE } from "./config/fuseau.js";
@@ -14,7 +15,7 @@ import { demarrerRenvoiQuotidien } from "./services/calendrier/envoiEdt.js";
 import { purgerAppelsHorsLigne } from "./services/presences/horsLigne.js";
 import { purgerFichiersDevoirs } from "./services/devoirs/purgerFichiers.js";
 import { demarrerRappelsAppel } from "./services/presences/rappelAppel.js";
-import { passage } from "./services/taches/periodiques.js";
+import { passage, purgerOuverturesDesEcoles } from "./services/taches/periodiques.js";
 import { passerDesactivations } from "./services/desactivation/programmation.js";
 import { resumerEnvois } from "./services/envois/resumeEnvois.js";
 import { accorder } from "../shared/accords.js";
@@ -82,6 +83,7 @@ const seedIfRequested = async () => {
             passage("purge-journal", purgerJournal, (n) => n && `${accorder(n, "événement ancien supprimé", "événements anciens supprimés")} du journal de sécurité`);
             passage("purge-limiteurs", purgerCompteursDebit);
             passage("purge-appels-hors-ligne", purgerAppelsHorsLigne);
+            void purgerOuverturesDesEcoles();
             // Quiz par IA : générations interrompues, brouillons et supports de plus de 30 jours
             passage("purge-quiz-ia", purgerGenerations);
             passage("purge-studio-quiz", purgerStudio);
