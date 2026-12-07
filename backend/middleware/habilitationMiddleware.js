@@ -22,17 +22,36 @@ export const exigerDroit = (droit) => (req, res, next) => {
 
 /**
  * Exige que l'identifiant de la route soit celui du compte : son profil, ses notifications, ses
- * appareils (annexe, lignes R236 à R240, R386 et R388). Un droit de repli, facultatif, ouvre en
- * plus les identifiants des autres comptes (`comptes.lire` pour la fiche d'un compte, SYS). Le
- * refus est un 403 `DROIT_REQUIS`, comme un droit manquant : la réponse ne dit pas si l'objet
- * existe. À placer après exigerDroit("compte.soi") ou exigerDroit("notifications.soi").
+ * appareils (annexe, lignes R236 à R240, R386 et R388). Le refus est un 403 `DROIT_REQUIS`, comme
+ * un droit manquant : la réponse ne dit pas si l'objet existe. Aucun droit ne l'exprime —
+ * `compte.soi` vaut pour tout le monde et ouvrirait la route à tous les comptes. À placer après
+ * exigerDroit("compte.soi") ou exigerDroit("notifications.soi").
  */
-export const exigerSoi = (idParam = "id", droitDeRepli = null) => (req, res, next) => {
+export const exigerSoi = (idParam = "id") => (req, res, next) => {
     if (!req.user) return nonConnecte(res);
     const id = Number.parseInt(req.params[idParam], 10);
     if (Number.isInteger(id) && id === req.user.id_user) return next();
-    if (droitDeRepli && aDroit(req.user, droitDeRepli)) return next();
     return res.status(403).json({ message: "Accès refusé", error: "Vous ne pouvez accéder qu'à vos propres ressources", code: "DROIT_REQUIS" });
+};
+
+/**
+ * Le compte agit sur lui-même (identifiant d'URL égal au sien), ou bien il porte le droit donné :
+ * 403 sinon. Pour les routes dont l'annexe dit « soi, ou <droit> » (fiche d'un compte ouverte par
+ * `comptes.lire`, demandes d'un enseignant ouvertes par `changements.traiter`). L'identifiant est
+ * lu UNIQUEMENT dans l'URL : le corps est contrôlé par le client. Pose `req.estSoi`, que
+ * exigerPortee honore : la fiche de soi-même n'a pas de portée.
+ */
+export const exigerDroitOuSoi = (droit, idParam = "id") => (req, res, next) => {
+    if (!req.user) return nonConnecte(res);
+    const id = Number.parseInt(req.params[idParam], 10);
+    if (Number.isInteger(id) && id === req.user.id_user) {
+        req.estSoi = true;
+        return next();
+    }
+    if (!aDroit(req.user, droit)) {
+        return res.status(403).json({ message: "Accès refusé", error: "Votre rôle ne permet pas cette action", code: "DROIT_REQUIS" });
+    }
+    return next();
 };
 
 /**
@@ -40,12 +59,13 @@ export const exigerSoi = (idParam = "id", droitDeRepli = null) => (req, res, nex
  * rôle a ses propres portées). resoudre(req) renvoie les couples (filière, niveau) de l'objet
  * (services/habilitations/portee.js), ou null s'il n'existe pas. Un compte qui a le droit sans
  * limite de portée (secrétariat, direction, responsable à portée école) passe sans lecture ; l'objet
- * introuvable reste au contrôleur. À placer après exigerDroit(droit).
+ * introuvable reste au contrôleur. Une ressource obtenue par « soi » (exigerDroitOuSoi) n'a pas
+ * de portée à résoudre. À placer après exigerDroit(droit).
  */
 export const exigerPortee = (droit, resoudre) => async (req, res, next) => {
     try {
         if (!req.user) return nonConnecte(res);
-        if (droitSansPortee(req.user, droit)) return next();
+        if (req.estSoi || droitSansPortee(req.user, droit)) return next();
         const couples = await resoudre(req);
         if (!couples || !objetDansPortee(req.user, couples, droit)) return introuvable(res);
         return next();

@@ -23,7 +23,7 @@ import {
     validateUserUpdate,
     handleValidationErrors,
 } from "../middleware/index.js";
-import { exigerDroit, exigerSoi } from "../middleware/habilitationMiddleware.js";
+import { exigerDroit, exigerDroitOuSoi } from "../middleware/habilitationMiddleware.js";
 
 const router = express.Router();
 
@@ -39,7 +39,7 @@ router.get(
     "/:id",
     authenticateToken,
     exigerDroit("compte.soi"),
-    exigerSoi("id", "comptes.lire"),
+    exigerDroitOuSoi("comptes.lire", "id"),
     asyncHandler(getUserById)
 );
 
@@ -63,7 +63,7 @@ router.put(
     "/:id",
     authenticateToken,
     exigerDroit("compte.soi"),
-    exigerSoi("id", "comptes.lire"),
+    exigerDroitOuSoi("comptes.lire", "id"),
     validateUserUpdate,
     handleValidationErrors,
     asyncHandler(updateUser)
