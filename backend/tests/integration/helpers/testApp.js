@@ -55,6 +55,9 @@ export const resetDatabase = async ({ neuve = false } = {}) => {
     // Base vide : la migration 0057 éteint ClassQuiz (installation neuve, lot ME-0c). Les tests
     // l'allument pour que son code reste vérifié ; classQuizEteint.test.js vérifie l'inverse
     await sequelize.query("UPDATE ConfigurationEtablissement SET classquiz_actif = 1 WHERE id = 1");
+    // Idem pour la Bibliothèque (migration 0092) : fermée par défaut, ouverte école par école ;
+    // bibliothequeEteinte.test.js vérifie la fermeture
+    await sequelize.query("UPDATE ConfigurationEtablissement SET bibliotheque_active = 1 WHERE id = 1");
     oublierIdentite();
     resetRateLimiters();
 };
