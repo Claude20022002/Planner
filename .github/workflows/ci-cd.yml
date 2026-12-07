@@ -130,6 +130,9 @@ jobs:
         run: npm run test:integration
         env:
           APP_TIMEZONE: UTC
+          # Un seul processus joue toutes les suites d'intégration : la mémoire par défaut (2 Go environ)
+          # ne suffit plus depuis les derniers lots (arrêt 134, « heap out of memory », 7 déc.)
+          NODE_OPTIONS: --max-old-space-size=4096
           DB_HOST: 127.0.0.1
           DB_PORT: 3306
           DB_NAME: hestim_test
