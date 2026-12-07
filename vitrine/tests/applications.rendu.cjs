@@ -144,6 +144,28 @@ for (const langue of ['fr', 'en']) {
   });
 }
 
+for (const langue of ['fr', 'en']) {
+  test(`${langue} · Présences montre la capture de l'appel, sans le dessin du téléphone`, () => {
+    const html = page(`/${langue}/applications/presences/`);
+    assert.ok(html.includes(`/captures/appel-seance/${langue}-1440.webp`));
+    assert.ok(html.includes(`/captures/appel-seance/${langue}-720.webp`));
+    assert.equal(html.includes('ecran-appel'), false);
+  });
+
+  test(`${langue} · Quiz et jeux reste en texte, sans le dessin du quiz`, () => {
+    const html = page(`/${langue}/applications/quiz-et-jeux/`);
+    assert.equal(html.includes('ecran-quiz'), false);
+    assert.equal(html.includes('/captures/'), false);
+  });
+
+  test(`${langue} · Emploi du temps ne charge qu'une capture de 1 440 px`, () => {
+    const html = page(`/${langue}/applications/emploi-du-temps/`);
+    assert.ok(html.includes(`/captures/semaine-groupe/${langue}-1440.webp`));
+    assert.equal(html.includes(`/captures/report-valide/${langue}-1440.webp`), false);
+    assert.ok(html.includes(`/captures/report-valide/${langue}-720.webp`));
+  });
+}
+
 test('la page Bibliothèque des jeux reste, avec son onglet sur Quiz et jeux', () => {
   assert.ok(existsSync(resolve(DIST, 'fr/bibliotheque-des-jeux/index.html')));
   assert.ok(page('/fr/applications/quiz-et-jeux/').includes('href="/fr/bibliotheque-des-jeux/"'));
