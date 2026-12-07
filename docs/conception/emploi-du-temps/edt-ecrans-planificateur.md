@@ -90,9 +90,9 @@ Hors bloc : prévenir l'enseignant remplacé (correctif court) ; le choix des op
 
 ## 5. Questions au chef
 
-| N° | Question | Proposition |
-|---|---|---|
-| 1 | Que reste-t-il à faire sous MOT-13c, et l'écran des contraintes actuel répond-il à « Constraints » ? | faire essayer l'onglet « Règles de génération » par le chef ; s'il suffit, fermer MOT-13c |
-| 2 | L'école pilote a-t-elle des modules au choix ? | le demander à l'école ; sans réponse positive, options après le pilote |
-| 3 | Prévenir l'enseignant remplacé maintenant, alors qu'aucune fonction neuve n'est permise hors des blocs ? | oui, en correctif avec son test de régression |
-| 4 | La liste du chef est « non exhaustive » : quels autres écrans attend-il ? | les ajouter à cette étude avant de toucher au plan |
+| N° | Question | Proposition | Réponse du chef (7 déc.) |
+|---|---|---|---|
+| 1 | L'onglet « Règles de génération » répond-il à « Constraints » ? | le faire essayer ; s'il suffit, fermer MOT-13c | **il manque des choses** : à préciser, puis à ajouter au § 3.2 |
+| 2 | L'école pilote a-t-elle des modules au choix ? | le demander à l'école | **à demander** ; sans réponse positive, options après le pilote |
+| 3 | Prévenir l'enseignant remplacé maintenant ? | oui, en correctif avec son test | **oui**, en correctif, plan court à valider |
+| 4 | La liste est « non exhaustive » : quels autres écrans ? | les ajouter ici avant de toucher au plan | en attente |
