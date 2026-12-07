@@ -21,7 +21,7 @@ Quatre écrans sur six existent, au moins en partie, et leurs manques ont déjà
 | Écran | Aujourd'hui | Ce qui manque | Fonction et état |
 |---|---|---|---|
 | Schedule Builder (construire et voir) | vues par groupe, enseignant et campus ; génération ; PDF | déplacer une séance dans la grille | EDT-09 : conception en brouillon (#381), à reprendre |
-| Constraints (contraintes) | onglet « Règles de génération » : règles du profil, six modèles, vérification, contrôle de place | à préciser (§ 3.2) | ADM-02c fusionnée (#303) |
+| Constraints (contraintes) | onglet « Règles de génération » : règles du profil, six modèles, vérification, contrôle de place | modifier, voir les futures et les effets, autres modèles (§ 3.2) | ADM-02c fusionnée (#303) ; MOT-13c dans le bloc C |
 | Conflict Analysis (conflits) | page Conflits : salle, enseignant, groupe ; marquer « résolu » | la règle, la cible et la solution | EDT-03 : plan visé le 5 décembre, code à faire |
 | Schedule Management (ajuster) | préparation, publication, reports, imprévus, remplaçants, suivi | horaires saisonniers ; prévenir l'enseignant remplacé | EDT-02a en PR (#391, CI rouge) ; EDT-02b à faire |
 | Course Requests (demandes) | rien | tout | VSC-12, étape 5 |
@@ -44,9 +44,16 @@ Ses quinze questions au chef n'ont pas de réponse.
 
 ### 3.2 Contraintes
 
-L'écran existe. Une limite connue : une contrainte datée du futur n'apparaît que dans l'historique. Le suivi du 7 décembre place pourtant **MOT-13c (« écran des contraintes »)** dans le bloc C, alors qu'ADM-02c est fusionnée. Soit il reste quelque chose à faire, qui n'est écrit nulle part dans ce que j'ai lu, soit la ligne est à corriger (question 1).
+L'écran existe : règles du profil, six modèles, ajout et retrait, vérification, contrôle de place. Le chef y trouve **quatre manques** (7 décembre). Ils donnent un contenu à **MOT-13c**, placée dans le bloc C par le suivi du 7 décembre.
 
-Les règles nouvelles (examens dans le calcul, matériel) sont MOT-11, étape 7.
+| Manque | Aujourd'hui | Ce qu'il faudrait | À savoir |
+|---|---|---|---|
+| Modifier une contrainte | on l'ajoute ou on la retire | un bouton « Modifier » qui rouvre l'assistant | le brouillon permet déjà retrait et ajout dans une même version |
+| Voir les futures | une contrainte datée du futur n'est que dans l'historique | les lister, avec leur date de début | limite connue, notée au module ADM |
+| Voir les effets | contrôle de place avant le calcul ; le serveur rend après le calcul un bilan par contrainte | montrer ce bilan à l'écran, et les contraintes qui bloquent | je n'ai trouvé aucun écran de génération qui affiche ce bilan (recherche dans le code, à confirmer à l'écran) |
+| Autres modèles | six modèles | à préciser : **quelles règles l'école ne peut-elle pas dire ?** | les examens dans le calcul et le matériel sont MOT-11, étape 7 |
+
+Les trois premiers touchent l'écran et un peu le serveur, sans migration prévisible ; à confirmer dans un plan. Le quatrième touche le moteur.
 
 ### 3.3 Conflits
 
@@ -83,16 +90,16 @@ Rien ici n'ouvre un chantier. Dans le bloc C :
 
 1. finir **EDT-02a** (CI rouge) ;
 2. coder **EDT-03** ;
-3. reprendre le plan d'**EDT-09**, avec RI-57, RI-58 et le catalogue d'EDT-03, puis le faire viser ;
+3. écrire le plan de **MOT-13c** avec les trois manques d'écran, et reprendre le plan d'**EDT-09**, avec RI-57, RI-58 et le catalogue d'EDT-03, puis le faire viser ;
 4. coder EDT-09 après le lot c2 d'ADM-01, comme le demande la coordination.
 
-Hors bloc : prévenir l'enseignant remplacé (correctif court) ; le choix des options après le pilote.
+Hors bloc : prévenir l'enseignant remplacé (correctif court, branche `fix/edt-remplace-prevenu`) ; le choix des options après le pilote.
 
 ## 5. Questions au chef
 
 | N° | Question | Proposition | Réponse du chef (7 déc.) |
 |---|---|---|---|
-| 1 | L'onglet « Règles de génération » répond-il à « Constraints » ? | le faire essayer ; s'il suffit, fermer MOT-13c | **il manque des choses** : à préciser, puis à ajouter au § 3.2 |
+| 1 | L'onglet « Règles de génération » répond-il à « Constraints » ? | le faire essayer ; s'il suffit, fermer MOT-13c | **il manque** : modifier, voir les futures, voir les effets, d'autres modèles (§ 3.2) ; les modèles restent à préciser |
 | 2 | L'école pilote a-t-elle des modules au choix ? | le demander à l'école | **à demander** ; sans réponse positive, options après le pilote |
 | 3 | Prévenir l'enseignant remplacé maintenant ? | oui, en correctif avec son test | **oui**, en correctif, plan court à valider |
 | 4 | La liste est « non exhaustive » : quels autres écrans ? | les ajouter ici avant de toucher au plan | en attente |

@@ -31,9 +31,9 @@ Aucun test (aucun code). L'application n'a pas été lancée. Lecture d'`origin/
 | a | Que faire de la liste ? | étude d'écart | fait |
 | b | Jusqu'où va le choix des cours ? | options seulement | noté |
 | c | Quels manques comptent ? | les quatre | noté |
-| 1 | Contraintes : l'écran suffit-il ? | il manque des choses | à préciser |
+| 1 | Contraintes : que manque-t-il ? | modifier, voir les futures, voir les effets, autres modèles | modèles à préciser |
 | 2 | Modules au choix au pilote ? | à demander à l'école | à demander |
-| 3 | Prévenir l'enseignant remplacé ? | oui, en correctif | plan court à valider |
+| 3 | Prévenir l'enseignant remplacé ? | oui, en correctif, plan validé | branche `fix/edt-remplace-prevenu` |
 | 4 | Autres écrans ? | | en attente |
 
 ## État laissé
@@ -42,7 +42,7 @@ Aucun test (aucun code). L'application n'a pas été lancée. Lecture d'`origin/
 
 ## Reste à faire, dans l'ordre
 
-1. Le chef dit ce qui manque à l'écran des contraintes, et demande à l'école pilote pour les modules au choix.
+1. Le chef dit quels modèles de contrainte manquent, et demande à l'école pilote pour les modules au choix.
 2. Reporter les réponses dans le plan (coordinateur).
 
 ## Commandes pour le chef de projet
@@ -59,6 +59,6 @@ Tu reprends l'étude des écrans du planificateur, branche etude/edt-ecrans-plan
 dossier ..\travaux-planner\etude-edt-ecrans.
 Lis AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 docs/conception/emploi-du-temps/edt-ecrans-planificateur.md et cette fiche.
-Fait : l'étude. Reste : ce qui manque à l'écran des contraintes, la réponse de l'école pilote, les autres écrans, puis le report au plan.
+Fait : l'étude. Reste : les modèles de contrainte à ajouter, la réponse de l'école pilote, les autres écrans, puis le report au plan.
 Règles : pas de code sans plan validé ; questions avant toute supposition ; jamais de git push.
 ```
