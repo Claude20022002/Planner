@@ -11,6 +11,7 @@ import {
     validerDemande,
     validerReservation,
 } from "../services/planning/reservations.js";
+import { aDroit } from "../services/habilitations/matrice.js";
 
 /**
  * Réservations de salles hors cours (phase P5) : les enseignants demandent, l'administration
@@ -62,7 +63,7 @@ export const verifierReservation = asyncHandler(async (req, res) => {
 // ➕ Réserver (administration)
 export const createReservation = asyncHandler(async (req, res) => {
     const donnees = lire(req.body);
-    if (donnees.type === "examen" && req.user.role !== "admin") {
+    if (donnees.type === "examen" && !aDroit(req.user, "reservations.gerer")) {
         return res.status(403).json({ message: "Accès interdit", error: "Les examens sont planifiés par l'administration" });
     }
     try {

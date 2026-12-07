@@ -19,6 +19,7 @@ import { lireParametre } from "./referentiel.js";
 import { occupationsDuJour } from "./occupations.js";
 import { ViolationsBloquantes, notifierChangementSeance } from "./seances.js";
 import { creerNotificationsMultiples } from "../../utils/notificationHelper.js";
+import { aDroit } from "../habilitations/matrice.js";
 
 /**
  * Réservations de salles hors cours (phase P5). Une demande ne bloque rien tant qu'elle n'est
@@ -138,7 +139,7 @@ export const validerReservation = async (resa, { transaction, verrouiller = fals
 
 const echouerSiBloquant = (violations, { user, forcer, justification }) => {
     if (!violations.some((v) => v.bloquant)) return false;
-    if (violations.some((v) => v.forceable === false) || !forcer || user.role !== "admin") throw new ViolationsBloquantes(violations);
+    if (violations.some((v) => v.forceable === false) || !forcer || !aDroit(user, "reservations.gerer")) throw new ViolationsBloquantes(violations);
     if (!String(justification || "").trim()) throw new ErreurMetier("Indiquez pourquoi la réservation est enregistrée malgré les règles", 400);
     return true;
 };
@@ -175,7 +176,7 @@ export const creerReservation = async ({ donnees, participants = [], user, force
         if (donnees.type === "rattrapage") {
             const origine = donnees.id_affectation_origine ? await Affectation.findByPk(donnees.id_affectation_origine, { transaction }) : null;
             if (!origine) throw new ErreurMetier("Un rattrapage précise la séance à rattraper", 400);
-            if (user.role !== "admin" && origine.id_user_enseignant !== user.id_user) throw new ErreurMetier("Vous ne pouvez rattraper que vos propres séances", 403);
+            if (!aDroit(user, "reservations.gerer") && origine.id_user_enseignant !== user.id_user) throw new ErreurMetier("Vous ne pouvez rattraper que vos propres séances", 403);
             if (!liste.some((p) => Number(p.id_groupe) === origine.id_groupe)) liste.push({ id_groupe: origine.id_groupe, role: "etudiant" });
             if (!liste.some((p) => Number(p.id_user) === origine.id_user_enseignant)) liste.push({ id_user: origine.id_user_enseignant, role: "intervenant" });
         }
@@ -186,7 +187,7 @@ export const creerReservation = async ({ donnees, participants = [], user, force
         const force = echouerSiBloquant(violations, { user, forcer, justification });
 
         const salle = donnees.id_salle ? await Salle.findByPk(donnees.id_salle, { transaction }) : null;
-        const valideeDOffice = user.role === "admin" || (donnees.type === "reunion" && (!salle || salle.reservable_par === "enseignants"));
+        const valideeDOffice = aDroit(user, "reservations.gerer") || (donnees.type === "reunion" && (!salle || salle.reservable_par === "enseignants"));
         const reservation = await Reservation.create(
             {
                 ...donnees,
@@ -255,7 +256,7 @@ export const refuserDemande = async ({ id, user, motif }) => {
 export const annulerReservation = async ({ id, user }) => {
     const reservation = await charger(id);
     if (!reservation) throw new ErreurMetier("Réservation non trouvée", 404);
-    if (user.role !== "admin") throw new ErreurMetier("Seule l'administration peut annuler une réservation", 403);
+    if (!aDroit(user, "reservations.gerer")) throw new ErreurMetier("Seule l'administration peut annuler une réservation", 403);
     if (["annulee", "refusee"].includes(reservation.statut)) throw new ErreurMetier(`Cette réservation est déjà ${reservation.statut}`, 400);
     const etaitValidee = reservation.statut === "validee";
     await reservation.update({ statut: "annulee" });
