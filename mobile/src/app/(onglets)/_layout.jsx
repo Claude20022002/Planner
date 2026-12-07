@@ -2,11 +2,12 @@ import { Redirect, Tabs, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth } from '../../auth/AuthContext';
 import PropositionAlertes from '../../alertes/PropositionAlertes';
+import { melanger } from '../../../../shared/couleurs.js';
 import { espace, useTheme } from '../../theme';
-import { HAUTEUR_ONGLETS, Verre } from '../../verre/Verre';
+import { HAUTEUR_ONGLETS } from '../../verre/Verre';
+import IconeVivante from '../../ui/IconeVivante';
 
 /**
  * Cinq onglets : Tableau · Semaine · Scanner · Bibliothèque · Compte. Le scan est au milieu, sous
@@ -14,11 +15,11 @@ import { HAUTEUR_ONGLETS, Verre } from '../../verre/Verre';
  * (décision du 11 octobre 2026). L'onglet pose l'écran /scanner par-dessus les onglets.
  * Pas d'onglet Activités (décision du 21 octobre 2026, R-10) : un quiz ou un jeu se rejoint par le
  * scanner. La page jeux.jsx reste joignable par une notification de quiz.
- * Une icône par onglet ; onglet actif en couleur d'action (école ou charte), avec une barre de 2 px,
- * les autres atténués. La barre est en verre dépoli : le contenu défile dessous (chaque onglet garde
- * une marge, useMargeOnglets).
+ * Étude du style (§ 5.3) : une icône Lucide par onglet ; l'onglet actif en couleur d'action (école ou
+ * charte), sur une pilule pâle, avec un petit rebond quand on le choisit ; les autres atténués. Fond
+ * plein, sans verre (question 5 de l'étude) ; chaque onglet garde sa marge (useMargeOnglets).
  */
-const ICONES = { index: 'view-dashboard-outline', semaine: 'calendar-week', scan: 'qrcode-scan', bibliotheque: 'bookshelf', compte: 'account-circle-outline' };
+const ICONES = { index: 'tableau', semaine: 'semaine', scan: 'scanner', bibliotheque: 'bibliotheque', compte: 'compte' };
 
 export default function Onglets() {
   const { t } = useTranslation();
@@ -26,6 +27,7 @@ export default function Onglets() {
   const theme = useTheme();
   const { couleurs, polices } = theme;
   const actif = couleurs.accent;
+  const pilule = melanger(couleurs.cadre, actif, theme.sombre ? 0.22 : 0.12);
   const marges = useSafeAreaInsets();
   const router = useRouter();
   if (etat === 'chargement') return <View style={{ flex: 1, backgroundColor: couleurs.fond }} />;
@@ -34,10 +36,8 @@ export default function Onglets() {
   const options = (nom, titre) => ({
     title: titre,
     tabBarIcon: ({ color, focused }) => (
-      <View style={{ alignItems: 'center' }}>
-        {/* Barre de 2 px au-dessus de l'onglet actif */}
-        <View style={{ width: 28, height: 2, marginBottom: 4, borderRadius: 1, backgroundColor: focused ? actif : 'transparent' }} />
-        <MaterialCommunityIcons name={ICONES[nom]} size={24} color={color} />
+      <View style={{ width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? pilule : 'transparent' }}>
+        <IconeVivante nom={ICONES[nom]} animation="rebond" declencheur={focused} taille={22} couleur={color} epaisseur={focused ? 2.25 : 2} />
       </View>
     ),
     tabBarAccessibilityLabel: titre,
@@ -52,15 +52,15 @@ export default function Onglets() {
           tabBarInactiveTintColor: couleurs.lettreAttenuee,
           tabBarStyle: {
             position: 'absolute',
-            backgroundColor: 'transparent',
-            borderTopColor: theme.verre.bord,
+            backgroundColor: couleurs.cadre,
+            borderTopColor: couleurs.bordCadre,
             borderTopWidth: StyleSheet.hairlineWidth,
             elevation: 0,
             height: HAUTEUR_ONGLETS + marges.bottom,
             paddingBottom: marges.bottom,
           },
-          tabBarBackground: () => <Verre style={StyleSheet.absoluteFill} opacite={0.62} />,
-          tabBarLabelStyle: { fontFamily: polices.panneau, fontSize: 11, textTransform: theme.capitales, letterSpacing: espace(theme, 0.8) },
+          // 11 px, sous l'échelle : « Bibliothèque » tient en entier sur un téléphone de 412 dp
+          tabBarLabelStyle: { fontFamily: polices.panneau, fontSize: 11, marginTop: 2, textTransform: theme.capitales, letterSpacing: espace(theme, 0.8) },
           tabBarItemStyle: { minHeight: 48 },
         }}
       >

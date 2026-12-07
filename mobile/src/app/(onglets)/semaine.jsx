@@ -3,7 +3,6 @@ import { Pressable, RefreshControl, ScrollView, SectionList, Text, View } from '
 import { useTranslation } from 'react-i18next';
 import { useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { formatDayLabel, groupByDay, toLocalISODate } from '../../../../shared/session.js';
 import { maintenantEcole } from '../../../../shared/dates.js';
 import Ecran, { Message } from '../../board/Ecran';
@@ -16,9 +15,12 @@ import GrilleSemaine from '../../semaine/GrilleSemaine';
 import VueMois, { debutGrilleMois } from '../../semaine/VueMois';
 import { CIBLE_TACTILE, creerStyles, espace, useTheme } from '../../theme';
 import { useMargeOnglets } from '../../verre/Verre';
+import Bouton from '../../ui/Bouton';
+import Choix from '../../ui/Choix';
+import EtatVide from '../../ui/EtatVide';
+import Icone from '../../ui/Icone';
 
 const VUES = ['liste', 'grille', 'mois'];
-const ICONES_VUES = { liste: 'format-list-bulleted', grille: 'view-week-outline', mois: 'calendar-month-outline' };
 const CLE_VUE = 'iplanner.semaine.vue';
 
 const lundiDe = (date) => {
@@ -59,6 +61,7 @@ const majuscule = (texte) => texte.charAt(0).toUpperCase() + texte.slice(1);
  * Semaine, à la manière d'un agenda d'étudiant : la liste des séances par jour, la grille horaire
  * de la semaine, ou le mois en calendrier. Toucher une séance ouvre son détail (report : date et
  * heure d'origine puis les nouvelles). Vue choisie retenue sur l'appareil.
+ * Étude du style (§ 5.3) : vues en pilule, flèches Lucide, état vide illustré.
  */
 export default function Semaine() {
   const { couleurs } = useTheme();
@@ -142,22 +145,12 @@ export default function Semaine() {
   };
 
   const rafraichissement = <RefreshControl refreshing={rafraichit} onRefresh={() => { setRafraichit(true); charger(); }} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />;
-  const vide = aJour ? <Message>{t(resultat.erreur ? 'app.tableau.erreur' : 'app.semaine.vide')}</Message> : null;
+  const vide = aJour ? (resultat.erreur ? <Message>{t('app.tableau.erreur')}</Message> : <EtatVide titre={t('app.semaine.vide')} />) : null;
 
   return (
     <Ecran titre={t('app.onglets.semaine')}>
       {/* Vue : liste, semaine en grille, mois */}
-      <View style={styles.vues} accessibilityRole="tablist">
-        {VUES.map((v) => {
-          const actif = v === vue;
-          return (
-            <Pressable key={v} onPress={() => choisirVue(v)} style={[styles.vue, actif && styles.vueActive]} accessibilityRole="tab" accessibilityState={{ selected: actif }}>
-              <MaterialCommunityIcons name={ICONES_VUES[v]} size={18} color={actif ? couleurs.surAccent : couleurs.lettreAttenuee} />
-              <Text style={[styles.vueTexte, actif && styles.vueTexteActif]}>{t(`app.semaine.vues.${v}`)}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <Choix role="tab" style={styles.vues} valeur={vue} changer={choisirVue} options={VUES.map((v) => ({ valeur: v, libelle: t(`app.semaine.vues.${v}`), icone: v }))} />
 
       {aJour && resultat.horsLigne ? (
         <Text style={styles.horsLigne}>{t('app.semaine.horsLigne', { heure: new Date(resultat.horsLigne).toLocaleString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}</Text>
@@ -165,16 +158,14 @@ export default function Semaine() {
 
       <View style={styles.navigation}>
         <Pressable onPress={() => avancer(-1)} style={styles.fleche} accessibilityRole="button" accessibilityLabel={t(parMois ? 'app.semaine.moisPrecedent' : 'app.semaine.precedente')}>
-          <MaterialCommunityIcons name="chevron-left" size={28} color={couleurs.lettre} />
+          <Icone nom="precedent" taille={26} />
         </Pressable>
-        <Text style={styles.libelleTexte} accessibilityRole="header">{libelle}</Text>
+        <Text style={styles.libelleTexte} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{libelle}</Text>
         {!actuel ? (
-          <Pressable onPress={revenir} style={styles.retour} accessibilityRole="button">
-            <Text style={styles.retourTexte}>{t('app.semaine.aujourdhui')}</Text>
-          </Pressable>
+          <Bouton titre={t('app.semaine.aujourdhui')} onPress={revenir} variante="secondaire" compact />
         ) : null}
         <Pressable onPress={() => avancer(1)} style={styles.fleche} accessibilityRole="button" accessibilityLabel={t(parMois ? 'app.semaine.moisSuivant' : 'app.semaine.suivante')}>
-          <MaterialCommunityIcons name="chevron-right" size={28} color={couleurs.lettre} />
+          <Icone nom="suivant" taille={26} />
         </Pressable>
       </View>
 
@@ -208,16 +199,10 @@ export default function Semaine() {
 }
 
 const useStyles = creerStyles((t) => ({
-  horsLigne: { marginHorizontal: 16, marginTop: 10, paddingVertical: 8, paddingHorizontal: 12, borderRadius: t.rayons.sm, backgroundColor: t.couleurs.cellule, color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13 },
-  vues: { flexDirection: 'row', gap: 6, marginHorizontal: 16, marginTop: 12, padding: 3, borderRadius: t.rayons.md, backgroundColor: t.couleurs.cellule },
-  vue: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 40, borderRadius: t.rayons.sm },
-  vueActive: { backgroundColor: t.couleurs.accent },
-  vueTexte: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneau, fontSize: 14, textTransform: t.capitales, letterSpacing: espace(t, 0.6) },
-  vueTexteActif: { color: t.couleurs.surAccent },
-  navigation: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: t.couleurs.filet },
+  horsLigne: { marginHorizontal: t.espaces.base, marginTop: t.espaces.moyen, paddingVertical: t.espaces.petit, paddingHorizontal: t.espaces.moyen, borderRadius: t.rayons.md, backgroundColor: t.couleurs.cellule, color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: t.texte.petit },
+  vues: { marginHorizontal: t.espaces.base, marginTop: t.espaces.moyen },
+  navigation: { flexDirection: 'row', alignItems: 'center', gap: t.espaces.mini, marginTop: t.espaces.mini },
   fleche: { width: CIBLE_TACTILE + 4, height: CIBLE_TACTILE + 4, alignItems: 'center', justifyContent: 'center' },
-  libelleTexte: { flex: 1, textAlign: 'center', color: t.couleurs.lettre, fontFamily: t.polices.panneau, fontSize: 17, letterSpacing: espace(t, 0.8) },
-  retour: { minHeight: 32, paddingHorizontal: 10, justifyContent: 'center', borderRadius: t.rayons.sm, borderWidth: 1, borderColor: t.couleurs.filet },
-  retourTexte: { color: t.couleurs.lettre, fontFamily: t.polices.panneau, fontSize: 13, textTransform: t.capitales },
-  jour: { backgroundColor: t.couleurs.fond, color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneau, fontSize: 14, textTransform: t.capitales, letterSpacing: espace(t, 1.2), paddingHorizontal: 16, paddingTop: 16, paddingBottom: 6 },
+  libelleTexte: { flex: 1, textAlign: 'center', color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: t.texte.intertitre, letterSpacing: espace(t, 0.8) },
+  jour: { backgroundColor: t.couleurs.fond, color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: t.texte.intertitre, textTransform: t.capitales, letterSpacing: espace(t, 1.2), paddingHorizontal: t.espaces.base, paddingTop: t.espaces.large, paddingBottom: t.espaces.petit },
 }));
