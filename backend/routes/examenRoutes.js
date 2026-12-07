@@ -4,6 +4,8 @@ import {
     createExamen,
     deleteExamen,
     getChargeSurveillances,
+    getConvocations,
+    getEmargement,
     getExamen,
     getExamens,
     getMesExamens,
@@ -34,5 +36,8 @@ router.delete("/:id", requireAdmin, asyncHandler(deleteExamen));
 router.post("/:id/surveillants/auto", requireAdmin, asyncHandler(autoSurveillants));
 router.put("/:id/surveillants", requireAdmin, asyncHandler(setSurveillants));
 router.patch("/:id/publier", requireAdmin, asyncHandler(publier));
+// Impressions d'EDT-06 : convocations et listes d'émargement
+router.get("/:id/convocations", requireAdmin, asyncHandler(getConvocations));
+router.get("/:id/emargement", requireAdmin, asyncHandler(getEmargement));
 
 export default router;
