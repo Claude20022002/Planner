@@ -1,6 +1,6 @@
 /** Liste des comptes : tri et sélection conservés, commandes nommées pour chaque personne. */
 import { Checkbox, Chip, IconButton, TableSortLabel } from '@mui/material';
-import { Edit, Delete, PhonelinkErase } from '@mui/icons-material';
+import { Edit, Delete, PhonelinkErase, ManageAccounts } from '@mui/icons-material';
 import StatutCompte from './StatutCompte';
 import BoutonsCompte from './BoutonsCompte';
 import ListePersonnes from '../personnes/ListePersonnes';
@@ -30,6 +30,7 @@ export default function ListeComptes({ modele: m }) {
         const nom = u.prenom + ' ' + u.nom;
         return <>
           <IconButton onClick={() => m.ouvrirFormulaire(u)} aria-label={t('utilisateurs.modifierNom', { nom })}><Edit /></IconButton>
+          <IconButton onClick={() => m.setRolesDe(u)} aria-label={t('roles.panneau.ouvrir', { nom })} title={t('roles.panneau.titre')}><ManageAccounts /></IconButton>
           {u.mfa_active && <IconButton onClick={() => m.setMfaAReinitialiser(u)} aria-label={t('utilisateurs.mfaNom', { nom })} title={t('utilisateurs.mfaTitre')}><PhonelinkErase /></IconButton>}
           <BoutonsCompte compte={u} actions={actions} estMoi={u.id_user === m.moi?.id_user} />
           <IconButton color="error" onClick={() => m.setConfirmDialog({ open: true, id: u.id_user })} aria-label={t('utilisateurs.supprimerNom', { nom })}><Delete /></IconButton>

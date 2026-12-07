@@ -13,6 +13,8 @@ import {
     updateUser,
     deleteUser,
     importUsers,
+    getRolesCompte,
+    putRolesCompte,
 } from "../controllers/index.js";
 import {
     authenticateToken,
@@ -23,6 +25,7 @@ import {
     validateUserUpdate,
     handleValidationErrors,
 } from "../middleware/index.js";
+import { exigerDroit } from "../middleware/habilitationMiddleware.js";
 
 const router = express.Router();
 
@@ -36,6 +39,11 @@ router.get(
     requireOwnResourceOrAdmin("id"),
     asyncHandler(getUserById)
 );
+
+// 🧩 Rôles et portées d'un compte (ADM-01, § 4.6) : lecture et remplacement d'un bloc, réservés à
+// l'administrateur système ; un compte ne change jamais ses propres rôles (attribution.js)
+router.get("/:id/roles", authenticateToken, exigerDroit("comptes.lire"), planification(getRolesCompte));
+router.put("/:id/roles", authenticateToken, exigerDroit("comptes.roles"), planification(putRolesCompte));
 
 // ➕ Créer un utilisateur (Admin seulement)
 router.post(
