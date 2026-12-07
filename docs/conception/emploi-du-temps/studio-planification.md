@@ -53,8 +53,8 @@ Trois idées tiennent le tout :
 | N° | Fait | Preuve |
 |---|---|---|
 | S1 | `validerAffectation` vérifie un placement **sans rien écrire** et rend des violations `{code, bloquant, message, forceable}` ; elle ne lit pas le navigateur : chaque appel relit la base si l'on ne passe pas de `cache` | [F] `backend/services/planning/affectationRules.js:172`, `:83-94`, `:233-391` |
-| S2 | `enregistrerSeance` : transaction, verrou, revalidation, 409 si bloquant, forçage réservé à l'administration avec justification, historique, conflits ouverts. **Elle publie et notifie aussitôt** (décision du 21 oct.) | [F] `backend/services/planning/seances.js:51-95`, `:192-196` |
-| S3 | **Il n'y a pas de brouillon de séances** : les séances vivantes sont l'emploi du temps de travail ; la version vue par les étudiants est celle de la dernière publication (`EnvoiEdt`, `versionPubliee.js`). Le seul retour arrière est le snapshot d'une génération | [F] `backend/services/calendrier/versionPubliee.js` ; `SnapshotService.js` ; `generationAutomatiqueRoutes.js` |
+| S2 | `enregistrerSeance` : transaction, verrou, revalidation, 409 si bloquant, forçage réservé à l'administration avec justification, historique, conflits ouverts. **La publication et la notification sont à part** : `notifierChangementSeance`, appelée après l'écriture, publie la séance et prévient les personnes aussitôt (décision du 21 oct.) | [F] `backend/services/planning/seances.js:51-95`, `:195-196` ; `backend/controllers/affectationController.js` |
+| S3 | **Il n'y a pas de brouillon de séances** : les séances vivantes sont l'emploi du temps de travail ; la version vue par les étudiants est celle de la dernière publication (`EnvoiEdt`, `versionPubliee.js`). Le seul retour arrière est le snapshot d'une génération | [F] `backend/services/calendrier/versionPubliee.js` ; `backend/services/generation/SnapshotService.js` ; `generationAutomatiqueRoutes.js` |
 | S4 | **Aucun champ de verrou sur une séance.** `epinglee` n'existe que dans le solveur et se reconstruit à chaque génération (séances qui reviennent deux fois) | [F] `solver/src/main/java/ma/hestim/solver/domain/Lecon.java:46-47` ; `backend/services/generation/timefold/probleme.js:174-186` |
 | S5 | Aucun état « demandé », « validé » ou « publié » pour un emploi du temps. EDT-04 et EDT-10 sont « à faire » | [F] `docs/plan/modules/EDT-emploi-du-temps.md:63`, `:68` |
 | S6 | Une contrainte est **immuable** : modifier = retirer + ajouter dans une nouvelle version de paramètres (`POST /api/moteur/versions` puis `/appliquer`). Elle n'a ni date de début propre, ni colonne « actif » : la date est celle de la version | [F] `backend/migrations/0080` ; `moteurValeursRoutes.js` ; `docs/conception/moteur-planification/mot-13-contraintes-declarees.md` § 6 |
@@ -63,8 +63,8 @@ Trois idées tiennent le tout :
 | S9 | Le noyau de MOT-14 est sur `main` comme moteur de génération complète (`SOLVER_MOTEUR=noyau`) ; sa classe `Deplacements` (grille des positions d'une séance, test d'une pose) **n'a aucune route** | [F] `solver/.../noyau/Deplacements.java` ; `solver/.../rest/EmploiDuTempsController.java` |
 | S10 | Temps mesurés : génération complète 86 à 99 s (480 étudiants), 156 à 227 s (960). **Aucune mesure de verdict ni de réoptimisation locale** | [F] `docs/conception/moteur-planification/mesures.md:8-13` |
 | S11 | Les droits d'ADM-01 existent en code (`planning.lire`, `ecrire`, `forcer`, `generer`, `publier`, `valider`) mais **aucune route de planning ne les utilise** : tout reste `requireAdmin` | [F] `backend/services/habilitations/matrice.js` ; `habilitationMiddleware.js` |
-| S12 | Aucun événement de planification dans le journal de sécurité ; l'historique des séances est dans `HistoriqueAffectation`, dont la route de lecture est désactivée | [F] `backend/services/securite/journalSecurite.js` ; `backend/app.js:23`, `:176` |
-| S13 | Un seul calcul de génération à la fois par processus (409 sinon) | [F] `backend/services/generation/timefold/generation.js:130` |
+| S12 | Aucun événement de planification dans le journal de sécurité ; l'historique des séances est dans `HistoriqueAffectation`, dont la route de lecture est désactivée | [F] `backend/services/journalSecurite.js` ; `backend/app.js:23`, `:176` |
+| S13 | Un seul calcul de génération à la fois par processus (409 sinon) | [F] `backend/services/generation/timefold/generation.js:124` |
 
 ### 1.2 Problèmes prioritaires
 
@@ -139,7 +139,7 @@ Ils se combinent par **le lot** : on génère, on déplace trois séances à la 
 Les faits (S3) donnent une conception sans nouvelle table :
 
 - **Le lot en cours** vit dans le navigateur de la personne (par session de studio). Un lot que l'on n'a pas appliqué n'existe pas pour les autres.
-- **« Appliquer »** écrit les changements dans les séances vivantes, en **une transaction** (tout ou rien) et **sans publier ni notifier**. Cela demande une option sur `enregistrerSeance` qui coupe `publierSeance` et `notifierChangementSeance` (S2).
+- **« Appliquer »** écrit les changements dans les séances vivantes, en **une transaction** (tout ou rien) et **sans publier ni notifier**. Le studio appelle `enregistrerSeance` sans appeler `notifierChangementSeance` (S2) ; la route du lot gère la transaction et laisse la publication au bouton « Publier ».
 - **Le brouillon visible** est l'écart entre les séances vivantes et la dernière version publiée. Le mécanisme existe déjà : `PublicationMois.jsx` montre « changements non publiés par classe ».
 - **« Publier »** montre le résumé (séances changées, personnes prévenues, conflits restants), puis publie et envoie **une seule notification par personne**.
 
@@ -342,7 +342,7 @@ Chaque critère se vérifie par un test ou un essai chronométré. Les seuils de
 |---|---|---|
 | R1 | Le verdict du navigateur et `validerAffectation` **divergent** : le studio dit « libre », le serveur refuse | un module d'évaluation pur **partagé** (le même fichier des deux côtés) ; un test de parité sur un jeu de séances, code par code ; le serveur garde le dernier mot et le studio sait afficher « le serveur a refusé : raison » |
 | R2 | Le jeu de données de la semaine est trop gros pour la connexion lente d'EP-18 | mesurer à l'étape 1 ; ne charger que ce que le verdict lit ; au besoin, charger par vue |
-| R3 | `enregistrerSeance` publie à chaque écriture (S2) : changer ce comportement touche les écrans actuels | une option explicite « sans publication » réservée au studio ; l'ancien chemin garde son comportement jusqu'à la question 6 |
+| R3 | l'écriture d'une séance est suivie d'une publication et d'une notification immédiates (S2) : changer ce comportement touche les écrans actuels | le studio n'appelle pas `notifierChangementSeance` ; le contrôleur actuel garde son comportement jusqu'à la question 6 |
 | R4 | Deux générations ou une génération et un lot en même temps (S13) | le lot passe par le serveur sans la file de génération ; une génération en cours bloque « Appliquer » sur son périmètre |
 | R5 | EDT-10 absente au moment du premier code du studio | le studio appelle un point unique « publier » ; EDT-10 y ajoute la demande et la validation sans changer l'écran |
 | R6 | ADM-01 non branché (S11) : le studio naît avec les droits d'hier | le plan d'EDT-09 commence après le lot c2 d'ADM-01 (déjà décidé) |
