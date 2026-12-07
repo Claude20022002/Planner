@@ -135,4 +135,25 @@ Questions en attente : numéro 0112 ; lecture R113 des disponibilités par le r�
 de l'intervenant en c3 ou c4 ; DOC-01 (sceau) ; clôture de #164.
 Règles : 403 hors rôle, 404 hors portée ; portée du seul rôle qui donne le droit ; fichiers sous 300
 lignes ; fiche de session à jour ; suivi.md et decisions.md jamais modifiés ; seul le chef fusionne.
+
+## Correctif du 7 décembre (revue de substitution de la PR #435)
+
+La revue L3 est indisponible sur le poste ; une revue de substitution a rendu 3 constats importants et
+2 mineurs, tous traités avant fusion :
+
+1. `porteesDuDroit` comparait l'entrée de matrice (`resp_planification:ecole`) aux codes de rôle :
+   aucune portée n'était rendue pour les droits réservés à la portée école. Corrigé par
+   `roleDeLEntree`, avec deux cas de test (`resp_planification:ecole`, `observateur:ecole`). C'est le
+   défaut qui aurait contamine les neuf lots c.
+2. `disponibilites.gerer` retirait au rôle 4 la lecture des disponibilités (V13, annexe R113) :
+   `disponibilites.lire` ajouté (`lire(PED, PLN_ECOLE)`), test dédié.
+3. Le test « toute lecture de l'observateur est sansNominatif » comparait la fonction à elle-même :
+   supprimé avec la fonction, qui n'avait aucun appelant ; l'absence de nominatif reste prouvée route
+   par route au lot c (§ 8.2).
+4. `roles_avenant`, écrit par la 0112, manquait dans `EVENEMENTS` du journal de sécurité : déclaré.
+5. La 0112 rejouait ses ordres de structure sans garde ; `existeColonne`/`existeIndex` la rendent
+   rejouable après coupure, et la descente tolère une colonne déjà absente.
+
+Vérifié : unitaires habilitations 30/30 ; intégration habilitations 24/24 (base `adm01a_fix_test`,
+montée et descente de la 0112 comprises) ; ESLint 0 erreur.
 ```
