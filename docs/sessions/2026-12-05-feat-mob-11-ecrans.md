@@ -5,7 +5,7 @@
 | Fait par | Whissy (`WhissyMt`), avec Claude Code (Claude Opus 5.5) |
 | Chantier | MOB (hors chantier : accord du chef du 5 déc., issue #365) |
 | Dossier de travail | dépôt principal, branche `feat/mob-11-ecrans` (partie de `main` à `0d06663a`) |
-| Dernier commit | `3899ccfa` (relecture du coordinateur), puis cette fiche |
+| Dernier commit | `3899ccfa` (relecture du coordinateur), puis cette fiche (essai de l'application ajouté) |
 
 ## Objectif de la session
 
@@ -40,38 +40,43 @@ Coder MOB-11 : un étudiant fait son premier accès (mot de passe provisoire) et
 - Application, unitaires : 100 réussis sur 100 (23 fichiers, dont `regles.test.js`).
 - Application, `expo lint` : 0 erreur, 3 avertissements déjà présents (`i18n.js`).
 - Application, `expo export --platform android` : le paquet se construit.
-- **Pas vérifié** : les écrans sur un vrai téléphone (Expo Go ou build de développement). À faire avant la fusion : (a) provisoire → écran de choix → Tableau ; (b) oubli avec e-mail → collage du lien → nouveau mot de passe ; (c) oubli sans e-mail → message vers l'administration ; (e) compte à double authentification → code → Tableau.
+- **Essai de l'application (5 déc., sur `64734699`)** : émulateur Android 15 (API 35) avec Expo Go (SDK 57), et non un téléphone physique ; serveur de développement local, base de démonstration, courriel écrit dans le journal. **Les cinq parcours passent** : (a) provisoire → écran de choix sans onglets → Tableau, autre session fermée, reconnexion directe ; (b) oubli avec adresse → lien tronqué refusé → lien entier → nouveau mot de passe → connexion, toutes les sessions fermées, lien rejoué refusé ; (c) oubli sans adresse → même message, aucun courriel ; (e1) enseignant à double authentification → code faux refusé → bon code → « application faite pour les étudiants », session fermée ; (e2) étudiant à double authentification forcée dans la base locale → code → Tableau. Le lien a été saisi dans le champ par `adb` (presse-papiers non essayé). Compte rendu : commentaire de #366 du 5 déc.
 
 ## Questions
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
-| 1 | La connexion (#364) : le travail de l'autre poste n'a jamais été poussé ; que doit-elle changer ? | le coordinateur la pose au chef à son retour ; aucun code sur `feat/pla-connexion` avant (#364, 5 déc.) | en attente |
-| 2 | Relecture de #366 par le coordinateur (5 déc.) | au chef (sécurité) ; avant la fusion : essai sur téléphone, parcours de la CI ; en-têtes de rôle ajoutés | essai sur téléphone en attente |
+| 1 | La connexion (#364) : le travail de l'autre poste n'a jamais été poussé ; que doit-elle changer ? | **abandonnée** par le chef (5 déc., 17 h 45) : MOB-11 couvre le premier accès et l'oubli ; #364 fermée | réglée |
+| 2 | Relecture de #366 par le coordinateur (5 déc.) | au chef (sécurité) ; avant la fusion : essai sur téléphone, parcours de la CI ; en-têtes de rôle ajoutés | essai fait (émulateur), CI verte |
+| 3 | Lien déjà utilisé : l'écran affiche « Token invalide » (`message` du serveur), après la saisie du nouveau mot de passe. Le site fait de même. Corriger ? | proposition : afficher un texte de l'application pour ce cas (plan § 10 : « message d'erreur clair ») ; dans cette PR ou à part | en attente (Whissy, puis relecture) |
+| 4 | Parcours (e) : la double authentification n'existe que pour l'administration et les enseignants, que l'application refuse. Un enseignant saisit son code pour rien. | point écrit au chef dans #366 ; hors MOB-11 | en attente (chef) |
+
+Remarque non bloquante, notée dans #366 : après un premier envoi, Android garde l'étiquette d'accessibilité « busy » sur le bouton (`Formulaire.jsx`, même procédé que `telephone.jsx`).
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOB-11 → PR ouverte (#366), CI verte sur `3899ccfa`, fusion recommandée par le coordinateur après l'essai sur téléphone
-- Connexion (#364) : rien à pousser ; le coordinateur demande au chef ce qu'elle doit changer ; aucun code sur `feat/pla-connexion` avant sa réponse.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOB-11 → PR ouverte (#366), CI verte sur `3899ccfa`, essai de l'application fait (5 parcours passent), fusion recommandée par le coordinateur ; question 3 en attente
+- Connexion (#364) : abandonnée par le chef.
+- Environnement d'essai sur ce PC : SDK Android dans `C:\Users\Z_THINKBOOK\tools\android-sdk` (outils 13114758 : la version 17093898 ne démarre pas ici), appareil virtuel `essai_planner` ; dossier de travail `C:\Users\Z_THINKBOOK\travaux-planner\mob-11-ecrans` (le dossier principal est sur `feat/mob-09-pdfjs-local`).
 
 ## Reste à faire, dans l'ordre
 
-1. Essai sur téléphone (Expo Go) des quatre parcours : (a) premier accès, (b) oubli avec e-mail, (c) oubli sans e-mail, (e) double authentification. Écrire le résultat dans la PR #366 (ligne « Essai sur téléphone ») ; corriger ce qu'il montre.
+1. Question 3 : corriger ou non le message du lien déjà utilisé.
 2. Le chef fusionne #366.
-3. Connexion (#364) : après la réponse du chef, questions puis plan sur `feat/pla-connexion`.
+3. MOB-09 (#378), puis MOB-07 (#379) : chantier MOB ouvert le 5 déc. ; consigne dans la boîte de Whissy.
 
 ## Commandes
 
 Branche poussée, PR **#366** ouverte. Après une correction : `git push origin feat/mob-11-ecrans`.
 
-Essai sur téléphone (même Wi-Fi ; adresse du PC donnée par `ipconfig`), dans deux terminaux :
+Essai sur téléphone (même Wi-Fi ; adresse du PC donnée par `ipconfig`), dans deux terminaux. Pour lire le lien de réinitialisation dans le journal, lancer le serveur avec `SMTP_USER` vide. Sur l'émulateur : `emulator -avd essai_planner`, puis `npx expo start --android`, avec `ANDROID_HOME` réglé.
 
 ```powershell
-cd C:\Users\Z_THINKBOOK\planner\backend; npm run dev
+cd C:\Users\Z_THINKBOOK\travaux-planner\mob-11-ecrans\backend; npm run dev
 ```
 
 ```powershell
-cd C:\Users\Z_THINKBOOK\planner\mobile; $env:EXPO_PUBLIC_API_URL = "http://<ip-du-pc>:5000"; npx expo start
+cd C:\Users\Z_THINKBOOK\travaux-planner\mob-11-ecrans\mobile; $env:EXPO_PUBLIC_API_URL = "http://<ip-du-pc>:5000"; npx expo start
 ```
 
 ## Prompt de reprise
@@ -86,16 +91,16 @@ docs/conception/application/mob-11-acces-mobile.md et cette fiche
 
 État :
 - MOB-11 (#365) : codé sur feat/mob-11-ecrans, PR #366 ouverte, CI entièrement verte sur
-  3899ccfa. Relecture du coordinateur : fusion recommandée au chef, après l'essai sur
-  téléphone des quatre parcours (premier accès, oubli avec e-mail, oubli sans e-mail,
-  double authentification). En-têtes de rôle et note du code consommé : faits.
-- Connexion (#364) : le travail de l'autre poste n'a jamais été poussé. Le coordinateur
-  demande au chef ce qu'elle doit changer ; AUCUN code sur feat/pla-connexion avant sa réponse.
+  3899ccfa. Essai de l'application fait le 5 déc. sur émulateur Android (Expo Go) : les cinq
+  parcours passent (compte rendu dans #366). En attente : question 3 de la fiche (message
+  « Token invalide » du lien déjà utilisé : corriger ou non) et point (e) au chef.
+  Le dossier principal est sur feat/mob-09-pdfjs-local : MOB-11 se travaille dans
+  C:\Users\Z_THINKBOOK\travaux-planner\mob-11-ecrans.
+- Connexion (#364) : abandonnée par le chef (5 déc.).
+- Suite : MOB-09 (#378), puis MOB-07 (#379) ; consigne dans la boîte de Whissy.
 
-Pour commencer : lire les nouveaux commentaires de #364, #365, #366 et les issues
-« pour:whissy » (gh issue list --label pour:whissy). Puis aider Whissy à faire l'essai sur
-téléphone (backend : npm run dev ; mobile : EXPO_PUBLIC_API_URL=http://<ip-du-pc>:5000,
-npx expo start, Expo Go) et écrire le résultat dans la PR #366.
+Pour commencer : lire les nouveaux commentaires de #366 et les issues « pour:whissy »
+(gh issue list --label pour:whissy). Puis régler la question 3 avec Whissy.
 Docker Desktop doit être ouvert (conteneurs planner_mysql:3306, planner_mysql_test:3307).
 
 Règles : plan validé avant le code ; questions numérotées avec proposition avant toute
