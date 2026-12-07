@@ -10,7 +10,7 @@ import { creerDefi, mfaAConfigurer, resoudreDefi } from "../services/mfa.js";
 import { contexteDe, journaliser } from "../services/journalSecurite.js";
 import { ErreurMetier } from "../services/planning/enseignements.js";
 import { filtrerParAnnee } from "../services/annees/annees.js";
-import { avecRoles, codesRoles, porteesDe } from "../services/habilitations/roles.js";
+import { avecRoles, codesRoles, inclureHabilitations, porteesDe } from "../services/habilitations/roles.js";
 import { droitsDe } from "../services/habilitations/matrice.js";
 import {
     ACCESS_TOKEN_TTL_SECONDS,
@@ -84,6 +84,10 @@ const escapeHtml = (value = "") =>
 const sanitizeUser = (user, additionalInfo = {}) => {
     const userResponse = user.toJSON();
     delete userResponse.password_hash;
+    // Rôles et portées chargés pour décider des droits (include ou avecRoles) : la réponse n'en
+    // donne que la forme publique (roles, portees, droits), jamais les lignes brutes
+    delete userResponse.rolesComptes;
+    delete userResponse.porteesRoles;
     return {
         ...userResponse,
         ...additionalInfo,
@@ -356,9 +360,11 @@ export const changePassword = asyncHandler(async (req, res) => {
  * Récupérer le profil de l'utilisateur connecté
  */
 export const getMe = asyncHandler(async (req, res) => {
-    // Recharger l'utilisateur depuis la base de données pour avoir les données à jour
+    // Recharger l'utilisateur depuis la base de données pour avoir les données à jour,
+    // rôles et portées compris (sinon getAdditionalInfo les relit : deux requêtes de plus)
     const user = await Users.findByPk(req.user.id_user, {
         attributes: { exclude: ["password_hash"] },
+        include: inclureHabilitations(),
     });
 
     if (!user) {
