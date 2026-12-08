@@ -118,7 +118,7 @@ test('QJE-15 : l\'ordre français du tableau, sans le terminal, les trois langue
 });
 
 // VIT-18 : les phrases validées par le chef le 19 nov. (plan docs/conception/vitrine/vit-18-textes-exacts.md, § 3).
-// VIT-31 remplace la phrase d'ouverture ; elle reste provisoire jusqu'au chef (§ 4.2).
+// VIT-31 remplace la phrase d'ouverture ; validée par le chef le 8 déc.
 const PHRASES_EXACTES = [
   ['accueil', 'Pour le supérieur et la formation professionnelle, Planner place les cours, les TD et les TP selon les règles de l\'établissement ; le collège et le lycée arrivent bientôt.'],
   ['accueil', 'Quand une séance ne trouve pas sa place, Planner dit ce qui la bloque, et où le corriger.'],

@@ -5,26 +5,28 @@
 | Fait par | agent de Cursor |
 | Chantier | VIT |
 | Dossier de travail | `..\travaux-planner\vit-31-ouverture-accueil` |
-| Dernier commit | `e99b628f` (le commit de cette fiche suit) |
+| Dernier commit | `c77e222c` (le commit de cette retouche suit) |
 
 ## Objectif de la session
 
-Après le « validé » du coordinateur, coder l'ouverture de l'accueil : titre court, une phrase, deux boutons, capture en grand, ligne des rôles dans la section suivante. Les phrases du § 4.2 restent provisoires, au chef.
+Après le « validé » du coordinateur, coder l'ouverture de l'accueil : titre court, une phrase, deux boutons, capture en grand, ligne des rôles dans la section suivante. Le chef a validé les phrases du § 4.2 telles quelles le 8 déc. : la PR n'attend plus ces phrases.
 
 ## Plan
 
-[docs/conception/vitrine/vit-31-ouverture-accueil.md](../conception/vitrine/vit-31-ouverture-accueil.md). Ligne « Validé » : coordinateur, 8 déc. 2026 ; phrases du § 4.2 au chef. Commit de cette ligne seul : `0c0e2fb5`.
+[docs/conception/vitrine/vit-31-ouverture-accueil.md](../conception/vitrine/vit-31-ouverture-accueil.md). Ligne « Validé » : coordinateur, 8 déc. 2026 ; phrases du § 4.2 au chef ; phrases du § 4.2 validées par le chef le 8 déc. Commit de la première ligne, seul : `0c0e2fb5`.
 
 ## Fait
 
 - `f4c146f7` — plan, avant tout code.
 - `06d81178` — fiche du plan.
 - `0c0e2fb5` — ligne « Validé », seule, avant le code.
-- `e99b628f` — ouverture empilée, section Rôles, textes provisoires, tests. Les autres pages ne reçoivent pas `empilee`.
+- `e99b628f` — ouverture empilée, section Rôles, textes du § 4.2, tests. Les autres pages ne reçoivent pas `empilee`.
+- `c77e222c` — fiche de session du code.
+- Ce commit — le chef a validé les phrases du § 4.2 telles quelles. Commentaire du test, ligne « Validé », fiche. Aucun autre changement.
 
 ## Vérifié
 
-- `npm run test:unit` (vitrine) : 180 réussis, 1 sauté (preuves StudyLib, clone externe), 0 échec.
+- `npm run test:unit` (vitrine) : 180 réussis, 1 sauté (preuves StudyLib, clone externe), 0 échec. Relancé après la validation des phrases : même chiffre, 180 réussis, 1 sauté, 0 échec.
 - `npm run build` : 43 pages.
 - `node --test tests/*.rendu.cjs` : 112 réussis, 0 échec. La classe `empilee` est dans le HTML de `/fr/` et de `/en/`, absente de `/fr/applications/emploi-du-temps/` et de `/en/applications/emploi-du-temps/`. Le `srcset` de la semaine ne contient que 720w et 1440w.
 - `npm run test:poids` : page la plus lourde, `fr/applications/emploi-du-temps/index.html`, 202 006 octets. Seuil 204 800.
@@ -44,7 +46,7 @@ Après le « validé » du coordinateur, coder l'ouverture de l'accueil : titre 
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
-| 1 | Phrases du § 4.2 | on code avec ces phrases, provisoires | au chef |
+| 1 | Phrases du § 4.2 | validées telles quelles par le chef le 8 déc. (titre, relief, phrase FR et EN, « Voir la démonstration ») | réglée |
 | 2 | Second lien vers la page du module | oui | tranché, 8 déc. |
 | 3 | Aucun chiffre de transition | oui | tranché, 8 déc. |
 | 4 | Le logo quitte cette section | oui | tranché, 8 déc. |
@@ -52,14 +54,13 @@ Après le « validé » du coordinateur, coder l'ouverture de l'accueil : titre 
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : VIT-31 → code fait sur `feat/vit-31-ouverture-accueil` ; plan validé par le coordinateur ; phrases du § 4.2 en attente du chef ; PR à ouvrir, pas à fusionner avant la réponse du chef
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : VIT-31 → code fait sur `feat/vit-31-ouverture-accueil` ; plan validé par le coordinateur ; phrases du § 4.2 validées par le chef le 8 déc. ; PR à ouvrir, elle n'attend plus les phrases
 - Chantier VIT : rouvert par le chef le 8 déc. pour cette seule fonction
 
 ## Reste à faire, dans l'ordre
 
-1. Le chef répond sur les phrases du § 4.2. S'il les change, seuls les JSON bougent.
-2. Le chef pousse la branche et ouvre la PR. La grille du § 9 va dans la description. La PR ne se fusionne pas avant sa réponse sur les phrases.
-3. Si VIT-30 (#426) est fusionnée avant cette PR, le coordinateur fusionne `origin/main` dans la branche, puis vérifie que le second lien mène à la page renommée et que `accueil.test.js` tient.
+1. Le chef pousse la branche et ouvre la PR. Le texte à coller est plus bas, grille du § 9 comprise. La PR n'attend plus les phrases.
+2. Si VIT-30 (#426) est fusionnée avant cette PR, le coordinateur fusionne `origin/main` dans la branche, puis vérifie que le second lien mène à la page renommée et que `accueil.test.js` tient.
 
 ## Grille pour la PR (§ 9 de `docs/plan/regles-interface.md`)
 
@@ -72,7 +73,7 @@ Après le « validé » du coordinateur, coder l'ouverture de l'accueil : titre 
 7. Sans objet. Rien à annuler, rien à confirmer.
 8. Sans objet. La page est statique : pas de chargement, d'échec, de vide ni de recherche.
 9. Sans objet. Aucune saisie.
-10. Oui, avec réserve. Français et anglais, sans superlatif du garde. Les phrases du § 4.2 sont provisoires : elles attendent le chef. L'arabe n'est pas publié ; la clé nouvelle est vide.
+10. Oui. Français et anglais, sans superlatif du garde. Les phrases du § 4.2 sont validées par le chef le 8 déc., telles quelles. L'arabe n'est pas publié ; la clé nouvelle est vide.
 11. Sans objet. Rien n'attend plus d'une seconde.
 12. Oui. À 390, 700 et 1 440 px, la largeur de défilement égale la fenêtre. Rien ne dépend du survol.
 13. Oui. Le diff nouveau n'a pas de propriété gauche ou droite. En `dir="rtl"`, le chevron se retourne (`scaleX(-1)`), et la page ne déborde pas à 1 440 px.
@@ -80,14 +81,47 @@ Après le « validé » du coordinateur, coder l'ouverture de l'accueil : titre 
 
 ## Commandes pour le chef de projet
 
-La fonction est prête à relire. Les phrases du § 4.2 sont dites « à valider par le chef » : la PR ne se fusionne pas avant sa réponse.
+La fonction est prête à relire. Les phrases du § 4.2 sont validées par le chef le 8 déc. : la PR n'attend plus ces phrases.
 
 ```powershell
 git -C "..\travaux-planner\vit-31-ouverture-accueil" push -u origin feat/vit-31-ouverture-accueil
-gh pr create --base main --head feat/vit-31-ouverture-accueil --title "VIT-31 : ouverture de l'accueil" --fill
+gh pr create --base main --head feat/vit-31-ouverture-accueil --title "VIT-31 : ouverture de l'accueil" --body "<coller le texte ci-dessous>"
 ```
 
-Ajouter à la description la grille ci-dessus, et rappeler que les phrases du § 4.2 sont provisoires.
+Texte de la PR, à coller tel quel (grille du § 9 comprise) :
+
+```markdown
+## Résumé
+
+La première section de l'accueil se lit dans cet ordre, en français et en anglais : surtitre, titre court, une phrase, « Demander une démonstration », « Voir la démonstration », la semaine d'un groupe en grand. La ligne « Vous êtes » est dans la section suivante. Les autres pages ne reçoivent pas la mise en page empilée.
+
+Le chef a validé les phrases du § 4.2 telles quelles le 8 déc. : titre, relief, phrase (FR et EN), « Voir la démonstration ».
+
+## Grille du § 9
+
+1. Oui. L'action principale est « Demander une démonstration ». Le titre et la phrase disent ce que fait Planner et pour qui.
+2. Oui. Les deux appels et les quatre liens sont des liens. Le focus visible est celui du site. Rien n'est caché en attendant une animation : pas d'`Apparition` sur ce premier écran.
+3. Oui. axe-core, 77 réussis, aucune violation, à 390 et 1 440 px, sur l'accueil et les autres pages du parcours.
+4. Oui. La capture a son texte de remplacement (celui d'aujourd'hui). Le chevron est `aria-hidden`. Le relief est aussi le texte, pas seulement une couleur.
+5. Oui pour le plancher de 24 px et pour les deux appels (44 px : 46 px à 1 440 px, 44 px pour le second lien à 390 px). Les quatre liens de rôle, qui restent une phrase, font 35 px de haut.
+6. Oui. Aucun glisser.
+7. Sans objet. Rien à annuler, rien à confirmer.
+8. Sans objet. La page est statique : pas de chargement, d'échec, de vide ni de recherche.
+9. Sans objet. Aucune saisie.
+10. Oui. Français et anglais, sans superlatif du garde. Les phrases du § 4.2 sont validées par le chef le 8 déc., telles quelles. L'arabe n'est pas publié ; la clé nouvelle est vide.
+11. Sans objet. Rien n'attend plus d'une seconde.
+12. Oui. À 390, 700 et 1 440 px, la largeur de défilement égale la fenêtre. Rien ne dépend du survol.
+13. Oui. Le diff nouveau n'a pas de propriété gauche ou droite. En `dir="rtl"`, le chevron se retourne (`scaleX(-1)`), et la page ne déborde pas à 1 440 px.
+14. Accueil français 194 685 octets, anglais 188 508 octets, seuil 204 800. Page la plus lourde du site : Emploi du temps, 202 006 octets. Le candidat de 1 440 px (30 606 octets en français) reste le plus lourd du `srcset`. Aucune attente chronométrée : la page est statique.
+
+## Vérifié
+
+- `npm run test:unit` : 180 réussis, 1 sauté, 0 échec.
+- `npm run build` : 43 pages. `node --test tests/*.rendu.cjs` : 112 réussis.
+- `npm run test:poids` : page la plus lourde 202 006 octets, seuil 204 800.
+- `node scripts/verifier-neutre.mjs` : aucun nom d'école écrit en dur.
+- `node --test tests/axe.parcours.cjs` : 77 réussis, aucune violation.
+```
 
 ## Prompt de reprise
 
@@ -97,9 +131,10 @@ dans le dossier ..\travaux-planner\vit-31-ouverture-accueil.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/vitrine/vit-31-ouverture-accueil.md et cette fiche
 (docs/sessions/2026-12-08-feat-vit-31-ouverture-accueil.md).
-Fait : plan validé (0c0e2fb5), code (e99b628f). L'accueil est empilé ; les autres pages ne le sont pas.
-Phrases du § 4.2 provisoires, au chef. Accueil français 194 685 octets, sous 204 800.
-Reste : le chef répond sur les phrases, pousse et ouvre la PR (grille du § 9 dans la fiche).
+Fait : plan validé (0c0e2fb5), code (e99b628f), fiche (c77e222c). L'accueil est empilé ; les autres pages ne le sont pas.
+Phrases du § 4.2 validées par le chef le 8 déc., telles quelles. La PR n'attend plus ces phrases.
+Accueil français 194 685 octets, sous 204 800.
+Reste : le chef pousse et ouvre la PR (texte et grille du § 9 dans cette fiche).
 Ne pas fusionner main tant que le coordinateur ne le demande pas (VIT-30, #426).
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
