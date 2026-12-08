@@ -3,7 +3,6 @@ import { CYCLES } from "../../config/referentiel.js";
 import { Cours, Filiere, Groupe } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { porteesDuDroit } from "./matrice.js";
-import { porteesToutes } from "./roles.js";
 
 /**
  * Portée des rôles 4, 9 et 11 (ADM-01, § 4.3 du plan). Un objet se ramène à des couples (filière,
@@ -86,10 +85,12 @@ export const couplesDuCours = async (idCours, { transaction } = {}) => {
 /**
  * Condition Sequelize qui limite une liste à la portée du compte pour ce droit (§ 4.3) : null pour
  * la portée école (pas de filtre) ; une condition qui ne retient rien pour un compte sans portée.
- * Sans droit, la portée retenue est celle de tous les rôles du compte.
+ * Le droit est obligatoire, comme dans `objetDansPortee` : sans lui, la portée serait l'union des
+ * rôles du compte, et le rôle 4 prêterait sa portée au rôle 9.
  */
 export const conditionPortee = async (user, { droit = null, champFiliere = "id_filiere", champNiveau = "niveau" } = {}) => {
-    const portees = droit ? porteesDuDroit(user, droit) : porteesToutes(user);
+    if (!droit) throw new Error("conditionPortee exige le droit : chaque rôle n'agit que dans ses propres portées (§ 4.3)");
+    const portees = porteesDuDroit(user, droit);
     if (portees.some((p) => p.type === "ecole")) return null;
     const cycles = [...new Set(portees.filter((p) => p.type === "cycle").map((p) => p.cycle))];
     const filieresDeCycle = cycles.length ? (await Filiere.findAll({ where: { cycle: cycles }, attributes: ["id_filiere"] })).map((f) => f.id_filiere) : [];
