@@ -18,11 +18,19 @@ export const heureDeConvocation = (heureDebut, delaiMinutes) => {
     return hhmm(Number.isInteger(delaiMinutes) && delaiMinutes > 0 ? Math.max(0, debut - delaiMinutes) : debut);
 };
 
+const DELAI = "EXA.EPREUVE.DELAI_CONVOCATION";
+
 /**
- * Délai de convocation de l'école, en minutes ; null sans réglage. Vide par défaut (question 4) :
- * sa source (catalogue du moteur, panneau de configuration) attend la réponse à la question 15 (#422).
+ * Délai de convocation de l'école, en minutes, en vigueur à la date de l'épreuve ; null sans réglage.
+ * Ligne du catalogue `EXA.EPREUVE.DELAI_CONVOCATION`, sans défaut, niveau de l'école (questions 4 et 15) :
+ * l'école la règle par l'API des valeurs ; le panneau de configuration ne la montre pas.
  */
-export const lireDelaiConvocation = async () => null;
+export const lireDelaiConvocation = async (date) => {
+    const { lireALEcole } = await import("../moteur/valeurs/valeursDeLEcole.js");
+    const { resultats } = await lireALEcole([DELAI], date ? { date: String(date).slice(0, 10) } : {});
+    const valeur = resultats.get(DELAI)?.valeur;
+    return Number.isInteger(valeur) && valeur > 0 ? valeur : null;
+};
 
 const horaire = (examen) => ({
     date: String(examen.date).slice(0, 10),
@@ -36,8 +44,8 @@ const horaire = (examen) => ({
  * ou l'heure a pu changer). Une notification qui échoue n'empêche pas la publication.
  */
 export const notifierConvocations = async (examen, placement, republication) => {
-    const delai = await lireDelaiConvocation();
     const { date, heure_debut, heure_fin } = horaire(examen);
+    const delai = await lireDelaiConvocation(date);
     const salles = new Map(examen.salles.map((s) => [s.id_salle, s.salle?.nom_salle]));
     const avaientUnePlace = new Set([...placement.gardes.map((p) => p.id_user_etudiant), ...placement.retires]);
     for (const p of [...placement.gardes, ...placement.nouveaux]) {
@@ -72,7 +80,7 @@ const entete = async (examen) => ({
     titre: examen.titre,
     cours: examen.cours ? { code: examen.cours.code_cours, nom: examen.cours.nom_cours } : null,
     ...horaire(examen),
-    heure_convocation: heureDeConvocation(examen.heure_debut, await lireDelaiConvocation()),
+    heure_convocation: heureDeConvocation(examen.heure_debut, await lireDelaiConvocation(examen.date)),
 });
 
 /** Convocations d'un étudiant aux épreuves données : sa salle, sa place et son heure, par épreuve. */
@@ -81,12 +89,13 @@ export const convocationsDe = async (idUser, examens) => {
     if (!avecPlaces.length) return new Map();
     const placements = await PlacementExamen.findAll({ where: { id_session: avecPlaces.map((e) => e.id_session), id_user_etudiant: idUser } });
     const [moi] = await avecIdentites(placements.slice(0, 1));
-    const delai = await lireDelaiConvocation();
+    const dates = [...new Set(avecPlaces.map((e) => String(e.date).slice(0, 10)))];
+    const delais = new Map(await Promise.all(dates.map(async (d) => [d, await lireDelaiConvocation(d)])));
     const parId = new Map(avecPlaces.map((e) => [e.id_session, e]));
     return new Map(placements.map((p) => {
         const examen = parId.get(p.id_session);
         const salle = examen.salles.find((s) => s.id_salle === p.id_salle)?.salle;
-        return [p.id_session, { salle: salle?.nom_salle ?? null, place: p.place, heure_convocation: heureDeConvocation(examen.heure_debut, delai), nom: moi?.nom, prenom: moi?.prenom, numero: moi?.numero ?? null }];
+        return [p.id_session, { salle: salle?.nom_salle ?? null, place: p.place, heure_convocation: heureDeConvocation(examen.heure_debut, delais.get(String(examen.date).slice(0, 10))), nom: moi?.nom, prenom: moi?.prenom, numero: moi?.numero ?? null }];
     }));
 };
 

@@ -23,7 +23,8 @@
         { "code": "REPARTITION", "nom": "Répartition des candidats", "desc": "Un groupe peut occuper plusieurs salles.", "type": "structure", "etat": "base", "ref": "SessionExamenSalle", "src": "10.13" },
         { "code": "MATERIEL", "nom": "Matériel spécialisé", "desc": "Matériel exigé par l'épreuve.", "type": "liste_references", "src": "10.19" },
         { "code": "CORRECTION", "nom": "Temps de correction", "desc": "Temps qui rend un enseignant moins disponible après l'épreuve.", "type": "duree_min", "priorite": 4, "src": "10.20" },
-        { "code": "ENSEIGNANTS_SURVEILLENT", "nom": "Les enseignants surveillent", "desc": "Sinon, la surveillance revient à l'administration.", "type": "booleen", "defaut": false, "niveaux": "G", "etat": "plan", "ref": "fichier 06, § 6.1" }
+        { "code": "ENSEIGNANTS_SURVEILLENT", "nom": "Les enseignants surveillent", "desc": "Sinon, la surveillance revient à l'administration.", "type": "booleen", "defaut": false, "niveaux": "G", "etat": "plan", "ref": "fichier 06, § 6.1" },
+        { "code": "DELAI_CONVOCATION", "nom": "Délai de convocation", "desc": "Minutes entre l'heure de convocation et le début de l'épreuve. Sans valeur, la convocation donne l'heure de début.", "type": "duree_min", "niveaux": "G", "etat": "parametre", "ref": "services/planning/convocations.js (EDT-06)" }
       ] },
     { "code": "REGLE", "nom": "Règles des examens",
       "defauts": { "role": "regle", "niveaux": "GP", "force": "strict", "force_reglable": true, "priorite": 2, "validite": "periode", "etat": "absent", "type": "booleen", "defaut": true },

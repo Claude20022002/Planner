@@ -97,6 +97,15 @@ describe("EDT-06 : places à la publication", () => {
         for (const autre of ["Aubert", "Bernard"]) expect(texte).not.toContain(autre);
     });
 
+    test("le délai de convocation de l'école avance l'heure ; sans délai, l'heure de début (questions 4 et 15)", async () => {
+        const version = await poserReglages([{ cle: "EXA.EPREUVE.DELAI_CONVOCATION", valeur: 15 }]);
+        expect((await clients.colin.get("/api/examens/mes-examens")).body[0].convocation.heure_convocation).toBe("08:45");
+        expect((await clients.admin.get(`/api/examens/${examen.id_session}/convocations`)).body.examen.heure_convocation).toBe("08:45");
+        expect((await clients.admin.get(`/api/examens/${examen.id_session}/emargement`)).body.examen.heure_convocation).toBe("08:45");
+        await retirerReglages(version);
+        expect((await clients.colin.get("/api/examens/mes-examens")).body[0].convocation.heure_convocation).toBe("09:00");
+    });
+
     test("une nouvelle publication garde les places ; l'étudiant ajouté prend la première place libre", async () => {
         await Appartenir.create({ id_user_etudiant: etudiants.dumas.id_user, id_groupe: ref.td.id_groupe });
         const avant = await placesDe(examen.id_session);
