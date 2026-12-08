@@ -82,6 +82,14 @@
     "envoyer": "Prepare my email",
     "note": "Your email app opens with your message already written. It is sent when you send it: this site keeps nothing.",
     "corps": "Name: {nom}\nEmail: {email}\n\n{message}",
+    "erreurs": {
+      "nom": "Enter your name, so we know who to reply to.",
+      "emailVide": "Enter your email address: this is where we will reply.",
+      "emailFaux": "This email address is incomplete: check the at sign and the end of the address, such as “.com”.",
+      "motif": "Choose a subject from the list; if none fits, choose “Other”.",
+      "message": "Write your message: a few lines are enough.",
+      "consentement": "Tick the box so we can use this information to reply to you."
+    },
     "faille": {
       "titre": "Vulnerabilities are reported privately",
       "texte": "So that only the team reads it, use GitHub's private reporting. We acknowledge within 7 days.",

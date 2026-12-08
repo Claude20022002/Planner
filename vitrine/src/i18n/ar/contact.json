@@ -82,6 +82,14 @@
     "envoyer": "",
     "note": "",
     "corps": "",
+    "erreurs": {
+      "nom": "",
+      "emailVide": "",
+      "emailFaux": "",
+      "motif": "",
+      "message": "",
+      "consentement": ""
+    },
     "faille": {
       "titre": "",
       "texte": "",

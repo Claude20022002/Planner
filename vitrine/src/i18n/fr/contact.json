@@ -82,6 +82,14 @@
     "envoyer": "Préparer mon e-mail",
     "note": "Votre messagerie s'ouvre avec votre message déjà écrit. Il part quand vous l'envoyez : ce site ne garde rien.",
     "corps": "Nom : {nom}\nE-mail : {email}\n\n{message}",
+    "erreurs": {
+      "nom": "Écrivez votre nom, pour que nous sachions à qui répondre.",
+      "emailVide": "Écrivez votre adresse e-mail : c'est à elle que nous répondrons.",
+      "emailFaux": "Cette adresse e-mail est incomplète : vérifiez l'arobase et la fin de l'adresse, par exemple « .fr » ou « .com ».",
+      "motif": "Choisissez un sujet dans la liste ; si aucun ne convient, prenez « Autre ».",
+      "message": "Écrivez votre message : quelques lignes suffisent.",
+      "consentement": "Cochez la case pour que nous puissions utiliser ces informations et vous répondre."
+    },
     "faille": {
       "titre": "Une faille se signale en privé",
       "texte": "Pour qu'elle ne soit lue que par l'équipe, passez par le signalement privé de GitHub. Nous accusons réception sous 7 jours.",

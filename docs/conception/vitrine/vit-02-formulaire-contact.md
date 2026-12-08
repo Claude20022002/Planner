@@ -147,5 +147,22 @@ change pas ; Q5 2 000 caractères ; Q6 les cinq sujets, « Autre » en dernier.
 - le lien du signalement reste écrit une seule fois, dans `contact.astro`, et passe au composant ;
 - l'encadré « faille » reprend le délai de `SECURITY.md` (« accusé de réception sous 7 jours ») ;
 - le compteur de caractères n'est pas annoncé à chaque frappe (pas d'`aria-live`) : il est lié au champ par `aria-describedby` ;
-- le bord rouge d'un champ invalide (`#B3261E`, environ 6:1 sur blanc) n'a pas de jeton dans la charte : il reste dans le composant ;
+- ~~le bord rouge d'un champ invalide (`#B3261E`) reste dans le composant~~ : retiré le 8 déc. (§ 10.1) ;
 - `contact-a-propos.test.js` admet un `<form>` sur la seule page Contact.
+
+### 10.1 Corrections du 8 décembre (grille RI § 9 de la PR #448)
+
+La grille de `regles-interface.md` (§ 9), remplie pour la PR, a trouvé trois règles [B] non tenues. Corrigées, à la demande d'un
+membre de l'équipe, toujours avant le « validé » du chef :
+
+- **RI-16 (focus)** : le composant retirait le contour de la charte (`outline: none`, halo à 25 %, environ 1,4:1). Le contour de
+  `base.css` s'applique de nouveau aux champs et à la case ; le bord passe en plus au bleu.
+- **RI-20 et RI-15 (couleur)** : un champ faux n'était signalé que par un bord rouge hors charte. Le rouge est retiré, **sans
+  nouveau jeton dans la charte** ; le champ en erreur a un bord foncé épaissi (`--encre`), toujours avec une icône et un texte dessous.
+- **RI-31 (messages)** : **écart au § 1** (« contrôlés par le navigateur ») : les bulles du navigateur (une à la fois, éphémères,
+  dans la langue du navigateur) sont remplacées par un message traduit sous chaque champ (`formulaire.erreurs`, six textes en FR et
+  EN, clés vides en arabe), relié par `aria-describedby` et `aria-invalid`. Il apparaît à la sortie d'un champ déjà rempli ou à
+  l'envoi, jamais sur un champ juste ouvert, et s'efface dès la correction (RI-30) ; à l'envoi, le focus va au premier champ en
+  erreur. Le script met `noValidate` : sans script, le navigateur garde son contrôle. La règle de chaque erreur est dans
+  `components/contact/verification.js` (fonctions pures).
+- Tests : `tests/formulaire-erreurs.test.js` (cinq tests de régression).
