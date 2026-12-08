@@ -22,7 +22,9 @@ test("séances : un conflit refusé et expliqué, la séance corrigée, confirm�
   // La table est paginée côté serveur, 10 lignes par page : les données de démonstration la dépassent
   // (séances de la génération, d'IIIA et des horaires saisonniers), et la séance créée plus bas, datée
   // de janvier, tomberait en deuxième page. On demande 50 lignes avant de chercher.
-  await page.locator(".MuiTablePagination-select").click();
+  // Le combobox nommé, et non la classe `.MuiTablePagination-select` : MUI la pose sur le conteneur et
+  // sur le div interne, d'où deux éléments et le refus du mode strict (run 48086260655).
+  await page.getByRole("combobox", { name: /par page/i }).click();
   await page.getByRole("option", { name: "50" }).click();
 
   await page.getByRole("button", { name: "Planifier une séance" }).click();

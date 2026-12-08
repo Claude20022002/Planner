@@ -116,8 +116,12 @@ test('en arabe (dir="rtl") : l’aperçu de la période confirmée tient, les he
   try {
     await page.goto('/gestion/calendrier');
     expect(await page.evaluate(() => document.documentElement.dir)).toBe('rtl');
-    await expect(page.getByRole('status', { name: 'Chargement des données' })).toHaveCount(0);
-    const fiche = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: horaires.titre }) });
+    // L'attente porte sur la ligne elle-même : « Chargement des données » est traduit par l'i18n, donc une
+    // requête sur ce libellé ne correspond à rien en arabe et laisserait passer le chargement. À 1280 px la
+    // liste est un tableau (`role=row`) : la fiche `listitem` n'existe qu'à la largeur d'un téléphone (run
+    // 48086260655, où le clic attendait une fiche absente jusqu'au délai du test).
+    const fiche = page.getByRole('row').filter({ hasText: horaires.titre });
+    await expect(fiche).toBeVisible({ timeout: 30_000 });
     await fiche.getByRole('button', { name: 'Voir l’aperçu des horaires' }).click();
     const apercu = page.getByRole('dialog', { name: `Horaires de « ${horaires.titre} »` });
     await expect(apercu.getByText('5 séances changent d’horaire')).toBeVisible({ timeout: 30_000 });
@@ -129,7 +133,9 @@ test('en arabe (dir="rtl") : l’aperçu de la période confirmée tient, les he
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await test.info().attach('apercu-horaires-arabe', { body: await page.screenshot(), contentType: 'image/png' });
   } finally {
-    await page.evaluate(() => localStorage.setItem('hp.lang', 'fr'));
+    // Le contexte est propre à chaque test : la remise en français est un confort, elle ne doit pas
+    // remplacer l'erreur d'origine quand le test échoue (page déjà fermée après un dépassement de délai).
+    await page.evaluate(() => localStorage.setItem('hp.lang', 'fr')).catch(() => {});
   }
 });
 
@@ -140,8 +146,9 @@ test('au téléphone, en anglais : l’aperçu de la période confirmée est acc
   await page.evaluate(() => localStorage.setItem('hp.lang', 'en'));
   try {
     await page.goto('/gestion/calendrier');
-    await expect(page.getByRole('status', { name: 'Loading data' })).toHaveCount(0);
+    // Même raison qu'en arabe : on attend la fiche de la période, pas un libellé de chargement traduit.
     const fiche = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: horaires.titre }) });
+    await expect(fiche).toBeVisible({ timeout: 30_000 });
     await fiche.getByRole('button', { name: 'View the timetable preview' }).click();
     const apercu = page.getByRole('dialog', { name: `Timetable for “${horaires.titre}”` });
     await expect(apercu.getByText('5 sessions change time')).toBeVisible({ timeout: 30_000 });

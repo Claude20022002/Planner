@@ -69,6 +69,15 @@ Une nuance de mesure, à ne pas oublier dans la PR : la mesure du 6 déc. (28 s 
 
 Vérifié le 8 déc. : ESLint sur les cinq fichiers touchés (0 erreur), unitaires serveur **1 042 sur 1 042**, `verifier-neutre` et `verifier-ton` verts. Les tests d'intégration et les parcours n'ont pas pu être rejoués en local (Docker arrêté) : ils tournent en CI sur cette branche. La capture RTL sera produite par la CI, pour la même raison.
 
+### Deuxième passage en CI (run 48086260655) : les deux parcours rouges, cause trouvée et corrigée
+
+Le parcours de démonstration restait rouge sur deux tests. Les deux sont corrigés et **rejoués en local** (conteneur MySQL de test sur le port 3308, serveur et site de `playwright.parcours.config.cjs`) :
+
+- **`affectations.spec.cjs`** — `strict mode violation: locator('.MuiTablePagination-select') resolved to 2 elements`. MUI pose cette classe sur le conteneur `MuiInputBase-root` (sans rôle) **et** sur le `div` interne `role="combobox"`. Le parcours vise désormais le combobox nommé (`getByRole("combobox", { name: /par page/i })`), motif déjà employé dans `desactivation.spec.cjs`. **Preuve locale** : 1 sur 1, 58,7 s.
+- **`horaires-saisonniers.spec.cjs`, test arabe** — le clic attendait `getByRole('listitem')` jusqu'au délai de 120 s du test, et le `finally` remplaçait l'erreur par « Target page, context or browser has been closed ». La cause n'est pas la langue : à 1 280 px, `ListeGestion` rend un **tableau** (`TableRow`), la fiche `listitem` n'existant qu'à la largeur d'un téléphone. L'attente qui précédait (`Chargement des données`) ne protégeait rien : ce libellé est traduit, donc la requête ne correspond à rien en arabe et rend `0` aussitôt. Le test attend maintenant la ligne elle-même (`getByRole('row')` filtrée sur le titre de la période, 30 s) avant de cliquer ; le test anglais du téléphone, qui n'avait jamais tourné (mode `serial`), gagne la même attente. Le `finally` remet la langue en français sans masquer l'erreur d'origine (`.catch(() => {})`). **Preuve locale** : 4 sur 4, 2 min 23 (arabe 19,8 s, téléphone 20,5 s).
+
+Le correctif ne touche que deux specs : ni le serveur, ni l'écran.
+
 ## Mesures (RI-37)
 
 | Mesure | Valeur |
