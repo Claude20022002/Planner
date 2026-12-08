@@ -359,14 +359,9 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0108 | ADM-01 lot a : rôles et portées (ex-0106 ; renumérotée par Alexis le 7 déc., arbitrage du chef du 6 déc.) | **sur `main`** (#395, 7 déc.) |
 | 0109 | COU-04 : questions partagées de la classe (ex-0104 ; renumérotée par le coordinateur le 7 déc., demande du chef) | **sur `main`** (#392, 7 déc., feu vert du chef) |
 | 0110 | EDT-02b : horaires d'hiver et d'été (ex-0105 ; réservée de nouveau le 7 déc.) | réservée |
-<<<<<<< HEAD
-| 0111 | EDT-06 : table `PlacementsExamen` (salle et place de chaque étudiant à la publication d'une épreuve) ; réservée par le coordinateur le 7 déc., **sous réserve du visa du plan par le chef** (#429) | réservée |
+| 0111 | EDT-06 : table `PlacementsExamen` (salle et place de chaque étudiant à la publication d'une épreuve) ; réservée par le coordinateur le 7 déc. ; plan visé par le chef le 7 déc. (#429) | réservée |
 | 0112 | ADM-01, avenant des douze rôles : quatre rôles de plus, colonne `fin_le`, reprise des comptes ; **prise par Alexis sans réservation le 7 déc.**, inscrite après coup par le coordinateur ; feu vert de la migration au chef | `feat/adm-01-avenant-douze-roles` (#435) |
 | 0113 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
-=======
-| 0111 | EDT-06 : table `PlacementsExamen` (salle et place de chaque étudiant à la publication d'une épreuve) ; réservée par le coordinateur le 7 déc. ; plan visé par le chef le 7 déc. (#429) | réservée |
-| 0112 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
->>>>>>> origin/main
 
 ## Fonctions
 
