@@ -22,6 +22,12 @@ Le chef a fourni une archive de cinq skills (« Skills UX-UI (TikTok) ») et dem
   Le tout est ramené à Expo et React Native (Reanimated, `useReducedMotion`, `Pressable`), à la charte (120, 200 et 320 ms, une seule courbe), aux règles d'interface (RI-18, 19, 22, 27, 35, 36, 38, 40, 43), à EP-18 et aux décisions D4 à D8 du bloc D.
 - `.claude/skills/audit-vitrine/SKILL.md` regroupe `premium-site-audit` et `seo-geo-audit` pour le site vitrine. Il tient compte d'EP-19, de la CSP, d'EP-13 et d'EP-16, et reprend la règle « on reprend l'ordre, jamais le contenu » d'un site modèle.
 - `.claude/skills/SOURCES.md` dit d'où vient chaque skill et ce qui a été écarté, avec la raison.
+- **Deuxième demande du chef** (« les meilleurs skills pour l'app mobile ») : sept skills officiels relus et copiés.
+  - D'Expo : `expo-animation` (écrit par Emil Kowalski, l'auteur que citait `ui-motion-mobile`), `expo-router`, `expo-data-fetching`, `expo-design-system`, `expo-dev-client` et `expo-upgrade` (`expo/skills`, commit `aa82c0c`, MIT).
+  - De Callstack : `react-native-best-practices` (commit `59e9d17`, MIT), sans ses images.
+  - Chacun porte en tête une note de Planner : ce qui prime, aucune dépendance nouvelle sans le chef, et les écarts propres au skill (durées de la charte, UIX-10h, builds locaux de D8, client hors ligne de Planner).
+  - `conception-mobile`, § 7, renvoie vers eux.
+  - Les skills non copiés, et pourquoi, sont dans `SOURCES.md` : `expo-ui`, `expo-native-ui`, `expo-overview`, les `eas-*`, `react-native-testing`.
 
 ## Vérifié
 
@@ -33,17 +39,18 @@ Le chef a fourni une archive de cinq skills (« Skills UX-UI (TikTok) ») et dem
   - `hreflang` dans `EnTete.astro` et `Gabarit.astro` ;
   - l'absence de `robots.txt` et de plan du site dans `vitrine/public/`.
 - `node scripts/verifier-neutre.mjs` : conforme.
-- Non vérifié : aucun agent n'a encore employé ces skills sur un écran réel.
+- Skills d'Expo et de Callstack : clonés dans un dossier temporaire, hors du dépôt, et lus sans rien exécuter. Pour chacun, j'ai cherché les installations de paquets, EAS, `@expo/ui`, les durées et les règles absolues. Vérifié aussi dans `mobile/package.json` : `expo-router` et `jest-expo` sont présents ; `@expo/ui`, React Query, `expo-haptics` et React Native Testing Library sont absents.
+- Non vérifié : aucun agent n'a encore employé ces skills sur un écran réel. Le seul script des dépôts (`expo-ui/scripts/list-components.js`, qui lit `node_modules` en local) n'est pas copié.
 
 ## Questions
 
 | N° | Question | Proposition | État |
 |---|---|---|---|
-| 1 | Faut-il installer aussi le skill d'origine de l'auteur cité par `ui-motion-mobile` ? | non : la règle de la charte suffit, et un dépôt tiers serait à relire | au chef |
+| 1 | Faut-il installer aussi le skill d'origine de l'auteur cité par `ui-motion-mobile` ? | c'est `expo-animation`, copié avec la note de Planner | réglée (chef : « relis-les et ajoute-les ») |
 
 ## Reste à faire
 
-1. Le chef pousse la branche et ouvre la PR ; le coordinateur fusionne quand la CI est verte.
+1. PR #451 ouverte : le chef pousse le second commit (skills d'Expo et de Callstack) ; le coordinateur fusionne quand la CI est verte.
 2. Citer `conception-mobile` dans les fiches de mission du bloc D (MOB-02, MOB-01) et d'UIX-10h, et `audit-vitrine` dans celles du site.
 
 ## Commandes pour le chef de projet

@@ -36,3 +36,24 @@ Mise à jour : `npx skills add coreyhaines31/marketingskills` et `npx skills add
 | `seo-geo-audit` | `audit-vitrine`, § 3 et 4 | appels à des outils payants ou à un connecteur Search Console ; `llms.txt` et accès des robots d'IA laissés au chef |
 
 L'archive d'origine n'est pas copiée dans le dépôt.
+
+## Skills techniques de l'application mobile (8 déc. 2026)
+
+Copiés à la demande du chef, après relecture, pour compléter `conception-mobile` du côté du code. Chacun porte en tête une **note de Planner** (règles d'interface, charte, décisions du chef, aucune dépendance nouvelle sans lui) ; le reste du texte est celui de l'éditeur.
+
+| Dossier | Source | Version copiée | Licence |
+|---|---|---|---|
+| `expo-animation`, `expo-router`, `expo-data-fetching`, `expo-design-system`, `expo-dev-client`, `expo-upgrade` | [expo/skills](https://github.com/expo/skills), skills officiels d'Expo (`expo-animation` écrit par Emil Kowalski) | commit `aa82c0c` | MIT (650 Industries ; Emil Kowalski pour `expo-animation`) |
+| `react-native-best-practices` | [callstackincubator/agent-skills](https://github.com/callstackincubator/agent-skills) | commit `59e9d17` | MIT (Callstack Incubator) |
+
+**Non copiés, et pourquoi** :
+
+- `expo-overview` : il envoie d'abord vers `@expo/ui` et vers les services EAS ;
+- `expo-ui` et `expo-native-ui` : `@expo/ui` serait une dépendance nouvelle ; les SF Symbols et les couleurs système contredisent la charte et UIX-10h (icônes Lucide, composants maison) ;
+- `expo-project-structure` : il ne sert qu'à un projet neuf ;
+- les skills `eas-*` : EAS est un service en ligne à compte, et D8 a retenu la recette locale ;
+- les autres skills d'Expo : sans usage ici ;
+- chez Callstack, `react-native-testing` : l'application teste avec `react-test-renderer`, pas avec React Native Testing Library ; `react-navigation` : l'application utilise Expo Router ;
+- les fichiers `agents/openai.yaml` et les images de `react-native-best-practices/references/images/` (6 Mo) ne sont pas copiés ; les liens vers ces images ne mènent nulle part.
+
+Mise à jour : relire ce qui a changé dans les deux dépôts, recopier, puis remettre la note de Planner en tête de chaque `SKILL.md`.

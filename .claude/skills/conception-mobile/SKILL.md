@@ -81,7 +81,21 @@ Noter chaque axe de 0 à 3, avec les corrections concrètes (fichier et ligne) :
 
 Puis la **grille de relecture d'un écran** (`regles-interface.md`, § 9, 14 questions), à coller dans la PR, et un essai sur téléphone (D8 : Android et `adb` sur le poste de recette, données fictives).
 
-## 7. Ce qui est écarté des méthodes d'origine
+## 7. Les skills techniques, pour écrire le code
+
+Ce skill dit **quoi** faire ; ces skills officiels disent **comment** l'écrire avec la version installée. Chacun porte en tête une note de Planner qui dit ce qui prime.
+
+| Besoin | Skill | Éditeur |
+|---|---|---|
+| animation, geste, feuille du bas, retour d'appui | `expo-animation` | Expo (écrit par Emil Kowalski) |
+| écrans, piles, onglets, fenêtres, en-têtes | `expo-router` | Expo |
+| appels à l'API, cache, hors ligne, états de chargement | `expo-data-fetching` | Expo |
+| jetons, thème, audit des valeurs en dur, défauts d'écran générés | `expo-design-system` | Expo |
+| build de développement local (SQLCipher, modules natifs) | `expo-dev-client` | Expo |
+| montée de version d'Expo | `expo-upgrade` | Expo |
+| performance : démarrage, listes, mémoire, poids, saccades | `react-native-best-practices` | Callstack |
+
+## 8. Ce qui est écarté des méthodes d'origine
 
 - Le mode sombre, la barre de progression de lecture, les suivis UTM et autres mesures envoyées à un tiers : hors des décisions de Planner (EP-13 : aucun envoi sortant sans décision du chef).
 - Le resserrement des titres par `letter-spacing` : contraire à RI-43.
