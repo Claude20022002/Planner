@@ -41,11 +41,11 @@ Le test `accueil.test.js` fige l'ordre Ouverture, Applications, Vidéo, … Il s
 
 | N° | Question | Proposition | Réponse | Bloque |
 |---|---|---|---|---|
-| 1 | Phrases, au chef | Celles du § 4.2 | | oui |
-| 2 | Second lien | La page du module (`pageModule('emploiDuTemps')`), pas `#presentation` : les boucles montrent Planner ; la vidéo d'accueil est un film sans écran du produit. Le helper suit le segment, donc l'adresse de VIT-30 le jour où elle est sur `main` | | oui, avec le plan |
-| 3 | Chiffre de transition | Aucun. La seule durée publiée est la série du § 2, déjà écartée par VIT-30. Aucun autre chiffre mesuré n'est une phrase publique | | oui, avec le plan |
-| 4 | Logo à l'horloge dans cette section | Il quitte la section. L'en-tête le garde. Le surtitre « Planner » reste | | non |
-| 5 | Où va la ligne des rôles | Section neuve `Roles.astro`, juste après l'ouverture, avant la grille des modules. « Pour qui » des pages de module liste des types d'établissement, pas ces quatre rôles | | non |
+| 1 | Phrases, au chef | Celles du § 4.2 | au chef : on code avec le § 4.2, phrases provisoires | oui |
+| 2 | Second lien | La page du module (`pageModule('emploiDuTemps')`), pas `#presentation` : les boucles montrent Planner ; la vidéo d'accueil est un film sans écran du produit. Le helper suit le segment, donc l'adresse de VIT-30 le jour où elle est sur `main` | oui, 8 déc. | oui, avec le plan |
+| 3 | Chiffre de transition | Aucun. La seule durée publiée est la série du § 2, déjà écartée par VIT-30. Aucun autre chiffre mesuré n'est une phrase publique | oui, aucun chiffre, 8 déc. | oui, avec le plan |
+| 4 | Logo à l'horloge dans cette section | Il quitte la section. L'en-tête le garde. Le surtitre « Planner » reste | oui, 8 déc. | non |
+| 5 | Où va la ligne des rôles | Section neuve `Roles.astro`, juste après l'ouverture, avant la grille des modules. « Pour qui » des pages de module liste des types d'établissement, pas ces quatre rôles | oui, 8 déc. | non |
 
 ## 4. Solution
 
