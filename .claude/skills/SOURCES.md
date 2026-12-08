@@ -22,3 +22,17 @@ Mise à jour : `npx skills add coreyhaines31/marketingskills` et `npx skills add
 | `multi-agent-orchestration` | [davidchicano/presuntamente](https://github.com/davidchicano/presuntamente/blob/main/.agents/skills/multi-agent-orchestration/SKILL.md) | AGPL-3.0 (code), CC BY-SA 4.0 (contenu) | chaque session déclare les fichiers qu'elle écrira | version 0 ; demande d'ajouter un hook aux réglages ; licence |
 | `codex-handoff` | [PaulRBerg/agent-skills](https://claudeskills.info/skills/paulrberg/agent-skills/codex-handoff/), lu sur un annuaire | MIT, d'après l'annuaire | comparer les fichiers modifiés au périmètre | lance Codex sans bac à sable ni approbation ; commite sans demander |
 | `multi-agent-coordination` | [culpritchaos/interlock](https://skills.sh/culpritchaos/interlock/multi-agent-coordination), lu en partie | MIT | un tableau des agents actifs | écrit pour une autre équipe |
+
+## Skills d'interface, adaptés à Planner (8 déc. 2026)
+
+`conception-mobile` et `audit-vitrine` sont écrits ici le 8 décembre 2026, à la demande du chef, à partir de cinq skills d'une archive qu'il a fournie (« Skills UX-UI (TikTok) », auteur et licence non indiqués). Ils ont été relus et réécrits pour Planner ; les règles d'interface (`docs/plan/regles-interface.md`), la charte et les décisions du chef priment sur eux.
+
+| Skill d'origine | Repris dans | Ce qui est écarté, et pourquoi |
+|---|---|---|
+| `ui-motion-mobile` | `conception-mobile`, § 3 et 4 | recettes CSS (sans objet dans React Native) ; durées libres (RI-22 : celles de la charte) ; indicateur dès 300 ms (RI-35 : 1 s) ; renvoi vers l'installation d'un dépôt tiers |
+| `ux-psychology` | `conception-mobile`, § 5 | rareté et urgence commerciales (application scolaire) ; tests A/B (aucune mesure sans décision du chef) |
+| `design-inspiration-brief` | `conception-mobile`, § 2 ; `audit-vitrine`, § 5 | liens non vérifiés de la vidéo d'origine ; on reprend une idée, jamais un écran (règle du chef du 6 déc.) |
+| `premium-site-audit` | `audit-vitrine`, § 1 et 2 ; `conception-mobile`, § 6 | `letter-spacing` négatif des titres (RI-43) ; témoins, UTM, mode sombre, bouton de discussion d'un tiers (EP-13, CSP, sans décision du chef) |
+| `seo-geo-audit` | `audit-vitrine`, § 3 et 4 | appels à des outils payants ou à un connecteur Search Console ; `llms.txt` et accès des robots d'IA laissés au chef |
+
+L'archive d'origine n'est pas copiée dans le dépôt.
