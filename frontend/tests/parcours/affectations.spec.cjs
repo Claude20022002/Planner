@@ -19,6 +19,11 @@ test("séances : un conflit refusé et expliqué, la séance corrigée, confirm�
   const { admin, enseignante, motDePasse, seanceFixe } = lireDonnees();
   await seConnecter(page, { email: admin.email, motDePasse, role: "admin" });
   await page.goto("/gestion/affectations");
+  // La table est paginée côté serveur, 10 lignes par page : les données de démonstration la dépassent
+  // (séances de la génération, d'IIIA et des horaires saisonniers), et la séance créée plus bas, datée
+  // de janvier, tomberait en deuxième page. On demande 50 lignes avant de chercher.
+  await page.locator(".MuiTablePagination-select").click();
+  await page.getByRole("option", { name: "50" }).click();
 
   await page.getByRole("button", { name: "Planifier une séance" }).click();
   const formulaire = page.getByRole("dialog", { name: "Nouvelle affectation" });
