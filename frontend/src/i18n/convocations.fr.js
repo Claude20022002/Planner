@@ -8,6 +8,8 @@ export default {
     imprimerMa: 'Imprimer ma convocation',
     imprimer: 'Imprimer',
     menu: 'Impressions de l’épreuve',
+    republier: 'Publier de nouveau',
+    republierAide: 'Places gardées ; les personnes ajoutées sont placées.',
     toutes: 'Toutes les convocations',
     emargement: 'Listes d’émargement',
     affichage: 'Listes à afficher à la porte',

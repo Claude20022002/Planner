@@ -8,6 +8,8 @@ export default {
     imprimerMa: 'طباعة استدعائي',
     imprimer: 'طباعة',
     menu: 'مطبوعات الامتحان',
+    republier: 'النشر من جديد',
+    republierAide: 'تبقى المقاعد كما هي، ويحصل كل شخص مضاف على مقعد.',
     toutes: 'كل الاستدعاءات',
     emargement: 'لوائح التوقيع',
     affichage: 'لوائح للتعليق على الباب',

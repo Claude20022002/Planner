@@ -213,7 +213,7 @@ export default function Examens() {
                                                             <Publish fontSize="small" />
                                                         </IconButton>
                                                     )}
-                                                    <ImpressionsEpreuve examen={e} />
+                                                    <ImpressionsEpreuve examen={e} onPublier={() => action(() => examenAPI.publier(e.id_session), t('exams.published'))} />
                                                     <IconButton size="small" onClick={() => ouvrir(e)} aria-label={t('ref.common.editItem', { name: e.titre })}>
                                                         <Edit fontSize="small" />
                                                     </IconButton>

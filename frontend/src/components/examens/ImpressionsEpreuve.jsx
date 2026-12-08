@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Divider, IconButton, ListSubheader, Menu, MenuItem, ToggleButton, ToggleButtonGroup } from '@mui/material';
-import { Print } from '@mui/icons-material';
+import { Divider, IconButton, ListItemIcon, ListItemText, ListSubheader, Menu, MenuItem, ToggleButton, ToggleButtonGroup } from '@mui/material';
+import { Print, Publish } from '@mui/icons-material';
 import { convocationsAPI } from '../../services/convocations';
 import { useToast } from '../../contexts/ToastContext';
 import { LANGUES_IMPRESSION, langueImpression, pageConvocations, pageEmargement } from '../../utils/imprimerConvocations';
@@ -12,8 +12,10 @@ import { ouvrirImpression } from './impression';
  * Menu d'impression d'une épreuve publiée (EDT-06, question 8), pour l'administration, surveillants
  * compris : toutes les convocations, les listes d'émargement, et les listes à afficher à la porte quand le
  * serveur les propose (supérieur seulement, question 9). La langue du document se choisit ici (question 11).
+ * Avec `onPublier` (écran des examens), « Publier de nouveau » vient en tête : même route que « Publier »,
+ * places gardées (question 6 ; question 16, coordinateur, 7 déc.).
  */
-export default function ImpressionsEpreuve({ examen }) {
+export default function ImpressionsEpreuve({ examen, onPublier }) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
   const [ancre, setAncre] = useState(null);
@@ -50,6 +52,13 @@ export default function ImpressionsEpreuve({ examen }) {
         <Print fontSize="small" />
       </IconButton>
       <Menu anchorEl={ancre} open={Boolean(ancre)} onClose={() => setAncre(null)}>
+        {onPublier && (
+          <MenuItem onClick={() => { setAncre(null); onPublier(); }}>
+            <ListItemIcon><Publish fontSize="small" /></ListItemIcon>
+            <ListItemText primary={t('convocations.ecran.republier')} secondary={t('convocations.ecran.republierAide')} />
+          </MenuItem>
+        )}
+        {onPublier && <Divider />}
         <ListSubheader>{t('convocations.ecran.langue')}</ListSubheader>
         <MenuItem disableRipple sx={{ '&:hover': { bgcolor: 'transparent' } }}>
           <ToggleButtonGroup size="small" exclusive value={langue} onChange={(_, v) => v && setLangue(v)} aria-label={t('convocations.ecran.langue')}>

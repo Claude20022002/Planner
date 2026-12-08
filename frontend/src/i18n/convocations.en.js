@@ -8,6 +8,8 @@ export default {
     imprimerMa: 'Print my exam notice',
     imprimer: 'Print',
     menu: 'Exam printouts',
+    republier: 'Publish again',
+    republierAide: 'Seats are kept; people added are given a seat.',
     toutes: 'All exam notices',
     emargement: 'Attendance sheets',
     affichage: 'Door lists',
