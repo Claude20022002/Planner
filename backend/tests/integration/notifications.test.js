@@ -62,11 +62,18 @@ describe("Devoirs fermés : leurs notifications sont masquées (lot D-2)", () =>
         const nonLues = `${toutes}/non-lues`;
 
         process.env.DEVOIRS_ACTIFS = "false";
+        const fichierAvant = process.env.DEVOIRS_FICHIER_ACTIFS;
         try {
+            delete process.env.DEVOIRS_FICHIER_ACTIFS;
             expect(await titres(toutes)).toEqual(["Quiz en cours"]);
             expect(await titres(nonLues)).toEqual(["Quiz en cours"]);
+            // Le fichier ouvert rend ces titres lisibles, même si le quiz reste fermé.
+            process.env.DEVOIRS_FICHIER_ACTIFS = "true";
+            expect(await titres(nonLues)).toEqual(["Devoir corrigé", "Nouveau devoir", "Quiz en cours"]);
         } finally {
             process.env.DEVOIRS_ACTIFS = "true";
+            if (fichierAvant === undefined) delete process.env.DEVOIRS_FICHIER_ACTIFS;
+            else process.env.DEVOIRS_FICHIER_ACTIFS = fichierAvant;
         }
         // Rien n'a été supprimé
         expect(await titres(nonLues)).toEqual(["Devoir corrigé", "Nouveau devoir", "Quiz en cours"]);

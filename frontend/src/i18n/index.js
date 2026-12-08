@@ -20,6 +20,9 @@ import calendrierEn from './ressources/calendrier.en.js';
 import horairesEn from './ressources/horaires.en.js';
 import personnesFr from './personnes.fr.js';
 import personnesEn from './personnes.en.js';
+import questionsClasseFr from './questionsClasse.fr.js';
+import questionsClasseEn from './questionsClasse.en.js';
+import questionsClasseAr from './questionsClasse.ar.js';
 import avisStageFr from './avisStage.fr.js';
 import avisStageEn from './avisStage.en.js';
 import avisStageAr from './avisStage.ar.js';
@@ -54,14 +57,19 @@ import etablissementFr from './etablissement.fr.js';
 import etablissementEn from './etablissement.en.js';
 import tableauDeBordFr from './tableauDeBord.fr.js';
 import tableauDeBordEn from './tableauDeBord.en.js';
+import devoirsFichierFr from './devoirsFichier.fr.js';
+import devoirsFichierEn from './devoirsFichier.en.js';
 import offresStageFr from './offresStage.fr.js';
 import offresStageEn from './offresStage.en.js';
+import documentsFr from './documents.fr.js';
+import documentsEn from './documents.en.js';
 import { fr as appelHorsLigneFr, en as appelHorsLigneEn } from './appelHorsLigne.js';
 import { fr as simulationsFr, en as simulationsEn } from '../../../shared/simulations/i18n.js';
 
 export const LANGUAGES = [
   { code: 'fr', label: 'Français', short: 'FR' },
   { code: 'en', label: 'English', short: 'EN' },
+  { code: 'ar', label: 'العربية', short: 'AR' },
 ];
 
 const STORAGE_KEY = 'hp.lang';
@@ -102,12 +110,15 @@ i18n.use(initReactI18next).init({
             direct: directFr,
             etablissement: etablissementFr,
             tableauDeBord: tableauDeBordFr,
+            devoirsFichier: devoirsFichierFr,
             appelHorsLigne: appelHorsLigneFr,
             offresStage: offresStageFr,
             simulations: simulationsFr,
+            questionsClasse: questionsClasseFr,
             avisStage: avisStageFr,
             annuaire: annuaireFr,
             conventions: conventionsFr,
+            documents: documentsFr,
             suiviStage: suiviStageFr,
         },
     },
@@ -133,12 +144,15 @@ i18n.use(initReactI18next).init({
             direct: directEn,
             etablissement: etablissementEn,
             tableauDeBord: tableauDeBordEn,
+            devoirsFichier: devoirsFichierEn,
             appelHorsLigne: appelHorsLigneEn,
             offresStage: offresStageEn,
             simulations: simulationsEn,
+            questionsClasse: questionsClasseEn,
             avisStage: avisStageEn,
             annuaire: annuaireEn,
             conventions: conventionsEn,
+            documents: documentsEn,
             suiviStage: suiviStageEn,
         },
     },
@@ -148,6 +162,7 @@ i18n.use(initReactI18next).init({
     // entière est traduite, il suffit de l'ajouter à LANGUAGES.
     ar: {
         translation: {
+            questionsClasse: questionsClasseAr,
             avisStage: avisStageAr,
             annuaire: annuaireAr,
             conventions: conventionsAr,

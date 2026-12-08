@@ -57,17 +57,17 @@ export const magasinBase = (nom) => {
     const cleDe = (cle) => `${nom}:${crypto.createHash("sha256").update(String(cle)).digest("hex")}`;
     return {
         vider: () => requete("DELETE FROM CompteursDebit WHERE cle LIKE ?", { replacements: [`${nom}:%`] }),
-        compter: async (cle, fenetreMs, maintenant) => {
+        compter: async (cle, fenetreMs, maintenant, transaction) => {
             const k = cleDe(cle);
             await requete(
                 `INSERT INTO CompteursDebit (cle, compteur, expire_ms) VALUES (?, 1, ?)
                  ON DUPLICATE KEY UPDATE compteur = IF(expire_ms <= ?, 1, compteur + 1), expire_ms = IF(expire_ms <= ?, ?, expire_ms)`,
-                { replacements: [k, maintenant + fenetreMs, maintenant, maintenant, maintenant + fenetreMs] }
+                { replacements: [k, maintenant + fenetreMs, maintenant, maintenant, maintenant + fenetreMs], transaction }
             );
-            const [[ligne]] = await requete("SELECT compteur, expire_ms FROM CompteursDebit WHERE cle = ?", { replacements: [k] });
+            const [[ligne]] = await requete("SELECT compteur, expire_ms FROM CompteursDebit WHERE cle = ?", { replacements: [k], transaction });
             return { count: Number(ligne.compteur), reset: Number(ligne.expire_ms) };
         },
-        retirer: (cle) => requete("UPDATE CompteursDebit SET compteur = GREATEST(compteur - 1, 0) WHERE cle = ?", { replacements: [cleDe(cle)] }),
+        retirer: (cle, transaction) => requete("UPDATE CompteursDebit SET compteur = GREATEST(compteur - 1, 0) WHERE cle = ?", { replacements: [cleDe(cle)], transaction }),
     };
 };
 
