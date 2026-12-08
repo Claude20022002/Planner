@@ -51,10 +51,10 @@ Le modèle est celui d'Odoo : après la connexion, **une grille d'applications**
 | 6 | Qui voit quoi : administrateur système = tout ce que l'école possède ; autre rôle = ce qui lui est donné | oui | **oui (8 déc.)** |
 | 7 | Aucune tuile « bientôt » dans l'application ; seul le site la montre (UIX-09) | oui | reprise de UIX-09 |
 | 8 | Captures du studio : pas dans le dépôt public | oui | **oui (8 déc.)** |
-| 9 | Captures de l'agent de Whissy | le chef les fait **télécharger par Whissy** ; chemin à donner à l'agent du studio | **en cours (chef)** |
-| 10 | **Nouvelle.** Où vit « Mes classes et groupes » de l'enseignant : sur **la grille** elle-même (bandeau au-dessus des tuiles), ou dans le tableau de bord de son application « Espace de cours » ? | dans le tableau de bord de l'application, pour que la grille reste une grille | à trancher |
-| 11 | **Nouvelle.** Où vont filières, groupes, cours, enseignements, campus, salles, utilisateurs : dans le **socle** (« Établissement », « Personnes ») ou dans une application ? | § 4.3 : le socle, tuiles toujours présentes pour qui a le droit | à trancher |
-| 12 | **Nouvelle.** Le tableau de ADM-01 (§ 4.5) est à réécrire en « rôle → applications autorisées » : c'est le plan du lot d, validé par le chef ; **le coordinateur doit le reprendre**, je ne le modifie pas | transmettre au coordinateur | à transmettre |
+| 9 | Captures et vidéo de Whissy | Whissy les a mises sur sa branche `etude/analyse-ux-nos` (PR #447) : **une analyse écrite** de la démo vidéo (`docs/etude-marche/20-analyse-ux-nos.md`, faite d'après les miniatures de YouTube, sans la transcription), **aucun fichier vidéo ni capture** dans le dépôt. Les 52 captures du chef restent dans leur archive locale | **fait (chef, 8 déc.)** : à lire par l'agent du studio (§ 4.6) |
+| 10 | Où vit « Mes classes et groupes » de l'enseignant : sur la grille, ou dans la première page de son application « Espace de cours » ? | dans la première page de l'application | **oui, comme proposé (chef, 8 déc.)** |
+| 11 | Où vont filières, groupes, cours, enseignements, campus, salles, utilisateurs ? | dans le socle (« Établissement », « Personnes ») | **dans « Établissement » (chef, 8 déc.)**, avec une **étude de chaque terme important** : § 4.2 bis |
+| 12 | Le tableau de ADM-01 (§ 4.5) est à réécrire en « rôle → applications autorisées » : plan du lot d, validé par le chef ; **le coordinateur le reprend**, je ne le modifie pas | transmettre au coordinateur | **transmettre (chef, 8 déc.)** : message prêt, § 12 |
 
 ## 4. Solution
 
@@ -91,16 +91,36 @@ La grille reprend **les noms du site vitrine** : une seule source (`i18n/<langue
 | Bibliothèque | externe (StudyLib) | tous les rôles qui s'en servent (réponse 3) |
 | Vacataires et heures, Notes et évaluations, Inscriptions, Documents vérifiables, Stages, Frais et caisse, Formation et financeurs, Vie scolaire et familles, Paiements en ligne, Échanges avec l'État, Pilotage | bientôt | **rien n'est affiché** tant qu'ils n'existent pas (réponse 7) ; ils apparaissent dès qu'ils sont livrés **et** que l'école les possède |
 
+### 4.2 bis. Étude des termes importants (demande du chef, 8 déc. ; à valider)
+
+Un mot de l'interface est un engagement : il doit désigner **une chose**, partout, dans les deux langues. Voici ce que j'ai relevé dans le code (`i18n/fr.js`, `en.js`), le site (`vitrine/src/i18n`) et ADM-01.
+
+| Terme | Ce que j'ai trouvé | Recommandation |
+|---|---|---|
+| **Établissement** (tuile du socle) | Même mot sur le site (`commun.json:74`) et dans le menu actuel (`fr.js:1184`). **En anglais, l'application dit « School »**, ce qui évoque le secondaire alors que le pilote est le supérieur | garder « Établissement » ; en anglais, **« Institution »** plutôt que « School » (à confirmer par le chef ; le site anglais est à relire) |
+| **Personnes** | Idem site et application ; en anglais « People » | garder |
+| **Scolarité** | **Deux sens.** Le menu actuel l'emploie pour filières, groupes, cours (`nav.academic`) ; ADM-01 en fait un **rôle** (inscriptions, étudiants) | le **réserver** au rôle et à l'application des inscriptions ; le groupe filières, groupes, cours devient **« Enseignements »**, mot déjà employé par le site (`fonctionnalites.json:10`), dans la tuile Établissement |
+| **Emploi du temps / Planning / Planification** | **Trois mots** pour une même chose : « Emploi du temps » (site), « Planning » (menu), « Planification » (ADM-01, EDT) | **tuile et titre : « Emploi du temps »** ; « Planification » nomme le métier dans les textes d'aide ; **« Planning » disparaît** des intitulés au fil des écrans touchés |
+| **Vue d'ensemble** (première page) | Remplace « Tableau de bord » et « Accueil ». Pour l'enseignant et l'étudiant, le menu dit déjà « Tableau » (`nav.board`) | **« Vue d'ensemble »** pour toutes les applications ; « Tableau de bord » reste le nom de Pilotage, quand il existera |
+| **Studio** | **Collision** : « Studio quiz » existe déjà dans le produit | toujours **« Studio de planification »** en entier dans le menu ; « Studio » seul n'est permis qu'à l'intérieur de l'application, jamais comme titre de tuile. En anglais : « Scheduling studio » |
+| **Préparer, Générer, Ajuster, Suivre** (thèmes du menu) | Les rubriques s'appellent déjà « Préparation », « Génération », « Suivi » : le thème et la rubrique se répéteraient | thèmes en **verbes** (ce que fait la personne), rubriques en noms ; on ne garde pas deux entrées de même nom l'une sous l'autre : une rubrique égale à son thème prend le nom du thème et disparaît |
+| **Application / Module** | « Applications » dans le site (menu) et l'interface ; « modules » dans les documents de vente et le registre | **« Application »** pour tout ce que voit l'utilisateur ; « module » réservé à la vente et aux documents internes |
+| **Espace de cours** | Même nom pour l'enseignant et l'étudiant sur le site ; j'avais écrit « Espace enseignant » | **« Espace de cours »** pour les deux (« Espace enseignant » est abandonné) |
+| **Classes / Groupes** | Le code dit « groupes » (`nav.groups`) et « Mes classes » (`nav.myClasses`) ; le chef dit « classes et groupes » | **à trancher** : un seul mot pour l'enseignant. Ma proposition : « **Mes groupes** », car « classe » ne désigne pas une cohorte de l'enseignement supérieur |
+| **Disponibilités**, **Service** | « Mon service » (`nav.myService`) et « Disponibilités » existent | garder |
+
+Règle de mise en œuvre : chaque terme du tableau est une clé de traduction **unique**, et un test échoue si deux clés de la grille ou du menu ont le même texte.
+
 ### 4.3. Le socle : « Établissement », « Personnes »
 
 Le site vitrine annonce un socle inclus dans tout abonnement : établissement, personnes, web et mobile, sécurité. Les écrans qui n'appartiennent à aucun module vendu y vont, pour qu'aucune rubrique d'aujourd'hui ne se perde :
 
 | Tuile du socle | Rubriques d'aujourd'hui | Qui la voit |
 |---|---|---|
-| **Établissement** | identité de l'école, campus, salles, calendrier de l'année, créneaux, configuration, filières, groupes, cours, enseignements | administrateur système ; planification et pédagogie pour leur part |
+| **Établissement** (choix du chef, 8 déc.) | identité de l'école, campus, salles, calendrier de l'année, créneaux, configuration ; groupe **Enseignements** : filières, groupes, cours, enseignements | administrateur système ; planification et pédagogie pour leur part |
 | **Personnes** | utilisateurs, enseignants, étudiants, rôles et portées, journal de sécurité | administrateur système ; scolarité pour les étudiants |
 
-Question 11 : si le chef préfère ranger filières, groupes et cours **dans l'emploi du temps** (c'est là qu'on prépare les volumes), le catalogue le permet sans autre changement.
+Le chef a choisi **Établissement** (réponse 11) : filières, groupes, cours et enseignements y forment le groupe « Enseignements » (§ 4.2 bis).
 
 ### 4.4. Un petit tableau de bord par application
 
@@ -135,7 +155,9 @@ Ce lot fournit **l'espace et le menu** de l'application Emploi du temps, avec un
 - **« Repartir de l'an dernier »** : ce qui est reporté, ce qui repart à zéro, sélection de ce qui a bien marché ;
 - **des réglages en fenêtre** à menu latéral et interrupteurs expliqués.
 
-**Les images ne vont pas dans le dépôt public** (réponse 8). L'agent du studio les lit en local ; le chef donne le chemin, et celui des captures que Whissy fait télécharger (réponse 9). Cette demande **élargit EDT-09** : le coordinateur la transmet ; je ne modifie ni son plan ni `suivi.md`.
+Whissy a ajouté sur `etude/analyse-ux-nos` (PR #447) une **analyse de la démo vidéo** du même produit : à lire avec les captures. Elle en tire des idées utiles à l'application Emploi du temps : l'accueil en **quelques grandes tuiles dans l'ordre du travail** (demandes, construction, résultats, retouches) ; un **contrôle avant génération** dont le titre dit le nombre de problèmes bloquants (« Corriger 2 problèmes avant de générer »), avec l'action sur la ligne ; **chaque chiffre expliqué** (pourquoi 41 demandes n'ont pas trouvé de place) ; une IA qui **propose sans décider**. Ses limites sont dites dans l'étude (miniatures seulement, textes illisibles) et ses propres réserves à reprendre : l'accueil ne montre pas l'avancement, un conflit signalé par la seule couleur rouge exclut les daltoniens (RI-20).
+
+**Les images ne vont pas dans le dépôt public** (réponse 8). L'agent du studio lit en local l'archive du chef (`C:\Users\clusa\Desktop\Github Project\plan_B_projet_PACTE\docs\studio schedule example.zip`) et l'analyse de Whissy. Cette demande **élargit EDT-09** : le coordinateur la transmet ; je ne modifie ni son plan ni `suivi.md`.
 
 ## 5. Fichiers créés ou modifiés (chemins sous `frontend/src/`)
 
@@ -179,7 +201,7 @@ Unitaires : chaque rubrique d'aujourd'hui atteignable **une fois** ; une tuile n
 
 ## 9. Étapes de livraison
 
-1. Ce plan, commité seul ; validation du chef (réponses 10, 11 ; transmission 12).
+1. Ce plan, commité seul ; validation du chef du plan complet, **dont l'étude des termes du § 4.2 bis** (réponses 10 et 11 reçues le 8 déc. ; message du § 12 à transmettre).
 2. Les quatre renvois et leurs tests (sans attendre ADM-01).
 3. Après le lot d d'ADM-01 : catalogue = modules du site + socle, filtre par rôle, traductions.
 4. Gabarit de première page ; ancien tableau de bord devenu « Vue d'ensemble » de l'emploi du temps.
@@ -197,3 +219,10 @@ Unitaires : chaque rubrique d'aujourd'hui atteignable **une fois** ; une tuile n
 ## 11. Hors périmètre
 
 Le studio de planification (EDT-09), les écrans métier, la vente et le registre des modules (VEN-01), les modules « bientôt », l'application mobile, l'arabe complet.
+
+## 12. Message au coordinateur (demandé par le chef le 8 déc., réponse 12)
+
+> **Objet : UIX-14, le modèle « grille d'applications » contredit ADM-01, § 4.5.**
+> Le chef a précisé le 8 déc. que Administration système, Direction, Scolarité, etc. sont des **rôles**, pas des applications. Les tuiles sont les **applications du site vitrine** (`vitrine/src/donnees/modules.js`, 17 modules, cinq disponibles) plus un socle (Établissement, Personnes). Le rôle décide seulement ce que chacun voit : l'administrateur système voit toutes les applications que l'école possède ; un autre rôle voit celles qui lui sont données. Chaque application a son petit tableau de bord en première page.
+> **À faire de votre côté** : (1) reprendre le § 4.5 d'ADM-01 (`adm-01-roles-habilitations.md:317-336`) en table **rôle → applications autorisées** avant le lot d, sinon le catalogue et le filtre seront écrits deux fois ; (2) transmettre à l'agent d'EDT-09 que le chef veut le studio de planification **avec les mêmes fonctions et la même présentation** que les captures (`studio schedule example.zip`) et l'analyse de Whissy (`etude/analyse-ux-nos`, PR #447), voir § 4.6 ; (3) confirmer que UIX-06c et UIX-11 sont closes avant l'étape 2 ; (4) reporter dans `suivi.md` la fonction UIX-14 (plan en attente de validation, branche `feat/uix-14-modules-applications`).
+> Le plan : `docs/conception/interface/uix-14-modules-applications.md`. Je n'ai modifié ni ADM-01, ni EDT-09, ni `suivi.md`. Ce message est une demande de travail, pas une décision.
