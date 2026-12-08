@@ -6,10 +6,18 @@ import { lireMargeSalle } from "../../services/planning/capaciteSalle.js";
 import { enregistrerSeance } from "../../services/planning/seances.js";
 import { validerAffectation } from "../../services/planning/affectationRules.js";
 import { appliquerVersion, creerVersion } from "../../services/moteur/valeurs/versions.js";
+import { aujourdhui } from "../../services/moteur/valeurs/lecture.js";
 import { CLE_ACTIVE, CLE_PCT, CLE_PLACES } from "../../services/moteur/valeurs/controleMarge.js";
 
-const LUNDI = "2026-12-07";
-const PLUS_TARD = "2027-03-02";
+// Dates relatives au jour du test : une date d'effet passée est refusée (DATE_EFFET_PASSEE), et le
+// lundi écrit en dur (2026-12-07) a fait échouer la suite dès le lendemain. LUNDI est le prochain
+// lundi strictement après aujourd'hui (fuseau de l'école), sauf celui de la séance du jeu d'essai
+// (2027-01-04, helpers/testApp.js), qui serait un conflit ; PLUS_TARD vient douze semaines après.
+const decaler = (date, jours) => new Date(Date.parse(`${date}T00:00:00Z`) + jours * 86400000).toISOString().slice(0, 10);
+const jourSemaine = (date) => new Date(`${date}T00:00:00Z`).getUTCDay();
+const PROCHAIN_LUNDI = decaler(aujourdhui(), ((8 - jourSemaine(aujourdhui())) % 7) || 7);
+const LUNDI = PROCHAIN_LUNDI === "2027-01-04" ? decaler(PROCHAIN_LUNDI, 7) : PROCHAIN_LUNDI;
+const PLUS_TARD = decaler(LUNDI, 85);
 const PCT = { "Salle de cours": 10, "Salle TD": 10, Amphithéâtre: 10 };
 const PLACES = { "Salle de cours": 5, "Salle TD": 5, Amphithéâtre: null };
 
