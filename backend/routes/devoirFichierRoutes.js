@@ -1,4 +1,5 @@
 import express from "express";
+import { exigerDroit } from "../middleware/habilitationMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { exigerDevoirsFichierActifs } from "../services/devoirs/fichierActif.js";
 import { TAILLE_MAX_DEVOIR } from "../services/devoirs/fichiers.js";
@@ -40,9 +41,9 @@ router.get("/fichiers", garde, planification(async (req, res) => {
 
 router.post("/", (req, res, next) => {
     if ((req.body ?? {}).type !== "fichier") return next();
-    return garde(req, res, () => planification(async (req2, res2) => {
+    return exigerDroit("devoirs.ecrire")(req, res, () => garde(req, res, () => planification(async (req2, res2) => {
         res2.status(201).json(await creerDevoirFichier(req2.user, req2.body ?? {}));
-    })(req, res, next));
+    })(req, res, next)));
 });
 
 router.get("/:id/fichier", garde, planification(async (req, res) => {
