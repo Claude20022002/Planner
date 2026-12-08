@@ -67,9 +67,15 @@ test("convocations : l'administration publie, l'étudiante lit sa place, la list
   // Fin du fondu d'ouverture : axe mesure le contraste avec l'opacité du moment
   await expect(adm.locator(".MuiMenu-paper")).toHaveCSS("opacity", "1");
   await verifierAccessibilite(adm, '[role="menu"]');
+  // Publier notifie : la confirmation nomme l'épreuve et la conséquence (RI-07)
+  await adm.getByRole("menuitem", { name: /Publier de nouveau/ }).click();
+  const confirmation = adm.getByRole("dialog", { name: `Publier de nouveau « ${titre} »` });
+  await expect(confirmation.getByText(/garde sa place/)).toBeVisible();
+  await expect(adm.locator(".MuiDialog-container")).toHaveCSS("opacity", "1");
+  await verifierAccessibilite(adm, '[role="dialog"]');
   const [republiee] = await Promise.all([
     adm.waitForResponse((r) => r.url().endsWith("/publier") && r.request().method() === "PATCH"),
-    adm.getByRole("menuitem", { name: /Publier de nouveau/ }).click(),
+    confirmation.getByRole("button", { name: "Publier de nouveau" }).click(),
   ]);
   expect(republiee.status()).toBe(200);
   await etu.reload();

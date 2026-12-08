@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Divider, IconButton, ListItemIcon, ListItemText, Menu, MenuItem } from '@mui/material';
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Divider, IconButton, ListItemIcon, ListItemText, Menu, MenuItem } from '@mui/material';
 import { Check, Print, Publish } from '@mui/icons-material';
 import { convocationsAPI } from '../../services/convocations';
 import { useToast } from '../../contexts/ToastContext';
@@ -14,7 +14,8 @@ import { ouvrirImpression } from './impression';
  * serveur les propose (supérieur seulement, question 9). La langue du document se choisit ici (question 11),
  * par trois choix radio du menu : les flèches et Entrée suffisent (Tab ferme un menu).
  * Avec `onPublier` (écran des examens), « Publier de nouveau » vient en tête : même route que « Publier »,
- * places gardées (question 6 ; question 16, coordinateur, 7 déc.).
+ * places gardées (question 6 ; question 16, coordinateur, 7 déc.). Publier notifie : une confirmation nomme
+ * l'épreuve et la conséquence (RI-07).
  */
 // Nom de chaque langue dans sa propre langue : « français », « English », « العربية »
 const nomDeLangue = (l) => new Intl.DisplayNames([l], { type: 'language' }).of(l);
@@ -25,6 +26,7 @@ export default function ImpressionsEpreuve({ examen, onPublier }) {
   const [ancre, setAncre] = useState(null);
   const [langue, setLangue] = useState(() => langueImpression(i18n.language));
   const [listes, setListes] = useState(null);
+  const [confirmer, setConfirmer] = useState(false);
 
   if (examen.statut !== 'publiee' || examen.nature === 'controle') return null;
 
@@ -57,7 +59,7 @@ export default function ImpressionsEpreuve({ examen, onPublier }) {
       </IconButton>
       <Menu anchorEl={ancre} open={Boolean(ancre)} onClose={() => setAncre(null)}>
         {onPublier && (
-          <MenuItem onClick={() => { setAncre(null); onPublier(); }}>
+          <MenuItem onClick={() => { setAncre(null); setConfirmer(true); }}>
             <ListItemIcon><Publish fontSize="small" /></ListItemIcon>
             <ListItemText primary={t('convocations.ecran.republier')} secondary={t('convocations.ecran.republierAide')} />
           </MenuItem>
@@ -67,7 +69,7 @@ export default function ImpressionsEpreuve({ examen, onPublier }) {
           {t('convocations.ecran.langue')}
         </Box>
         {LANGUES_IMPRESSION.map((l) => (
-          <MenuItem key={l} role="menuitemradio" aria-checked={langue === l} onClick={() => setLangue(l)} dense>
+          <MenuItem key={l} role="menuitemradio" aria-checked={langue === l} onClick={() => setLangue(l)}>
             <ListItemIcon>{langue === l && <Check fontSize="small" />}</ListItemIcon>
             <ListItemText primary={nomDeLangue(l)} lang={l} sx={{ textTransform: 'capitalize' }} />
           </MenuItem>
@@ -86,6 +88,18 @@ export default function ImpressionsEpreuve({ examen, onPublier }) {
           </MenuItem>
         )}
       </Menu>
+      {onPublier && (
+        <Dialog open={confirmer} onClose={() => setConfirmer(false)} maxWidth="xs" fullWidth>
+          <DialogTitle>{t('convocations.ecran.republierTitre', { titre: examen.titre })}</DialogTitle>
+          <DialogContent>
+            <DialogContentText>{t('convocations.ecran.republierConsequence')}</DialogContentText>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setConfirmer(false)}>{t('convocations.ecran.garder')}</Button>
+            <Button variant="contained" onClick={() => { setConfirmer(false); onPublier(); }}>{t('convocations.ecran.republier')}</Button>
+          </DialogActions>
+        </Dialog>
+      )}
     </>
   );
 }

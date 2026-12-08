@@ -87,7 +87,7 @@ export default function MesExamens() {
                                             <Typography variant="body2" sx={{ fontFamily: ds.font.board, fontWeight: 600 }}>
                                                 {t('convocations.ecran.maConvocation', { salle: e.convocation.salle, place: e.convocation.place, heure: e.convocation.heure_convocation })}
                                             </Typography>
-                                            <Button size="small" variant="outlined" startIcon={<Print fontSize="small" />} onClick={() => imprimerMa(e)}>
+                                            <Button size="small" variant="outlined" startIcon={<Print fontSize="small" />} onClick={() => imprimerMa(e)} sx={{ minHeight: 44 }}>
                                                 {t('convocations.ecran.imprimerMa')}
                                             </Button>
                                         </Stack>
