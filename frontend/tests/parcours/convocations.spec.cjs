@@ -2,12 +2,24 @@
  * Parcours EDT-06 (convocations aux examens, plan docs/conception/emploi-du-temps/edt-06-convocations.md, § 8) :
  * l'administration publie un examen depuis l'écran des examens ; l'étudiante lit sa salle, sa place et son
  * heure dans « Mes examens » ; la liste d'émargement s'ouvre dans une fenêtre d'impression.
+ * axe-core (WCAG A/AA) sur « Mes examens » et sur le menu d'impression ouvert (RI-14).
  * L'épreuve est posée par l'API, sur le groupe, le module et une salle de la séance du jeu de données.
  */
 const { test, expect } = require("@playwright/test");
 const { enTeteCsrf, lireDonnees, seConnecter } = require("./outils.cjs");
 
 test.setTimeout(120_000);
+
+const REGLES = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+
+async function verifierAccessibilite(page, selecteur = "main") {
+  await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+  const violations = await page.evaluate(async ({ selecteur, regles }) => {
+    const { violations } = await window.axe.run(selecteur, { runOnly: { type: "tag", values: regles } });
+    return violations.map(({ id, nodes }) => ({ id, cibles: nodes.map(({ target }) => target) }));
+  }, { selecteur, regles: REGLES });
+  expect(violations, `Violations WCAG A/AA (${selecteur})`).toEqual([]);
+}
 
 test("convocations : l'administration publie, l'étudiante lit sa place, la liste d'émargement s'imprime", async ({ browser }) => {
   const { admin, etudiants, motDePasse, seance } = lireDonnees();
@@ -47,9 +59,14 @@ test("convocations : l'administration publie, l'étudiante lit sa place, la list
   await etu.goto("/mes-examens");
   await expect(etu.getByText(new RegExp(`Salle ${salle.nom_salle} · place \\d+ · convocation à 14:00`))).toBeVisible();
   await expect(etu.getByRole("button", { name: "Imprimer ma convocation" })).toBeVisible();
+  await verifierAccessibilite(etu);
 
   // L'administration publie de nouveau depuis le menu (question 16) : même route, places gardées
   await menu.click();
+  await expect(adm.getByRole("menuitem", { name: /Publier de nouveau/ })).toBeVisible();
+  // Fin du fondu d'ouverture : axe mesure le contraste avec l'opacité du moment
+  await expect(adm.locator(".MuiMenu-paper")).toHaveCSS("opacity", "1");
+  await verifierAccessibilite(adm, '[role="menu"]');
   const [republiee] = await Promise.all([
     adm.waitForResponse((r) => r.url().endsWith("/publier") && r.request().method() === "PATCH"),
     adm.getByRole("menuitem", { name: /Publier de nouveau/ }).click(),

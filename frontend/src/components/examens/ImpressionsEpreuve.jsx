@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Divider, IconButton, ListItemIcon, ListItemText, ListSubheader, Menu, MenuItem, ToggleButton, ToggleButtonGroup } from '@mui/material';
-import { Print, Publish } from '@mui/icons-material';
+import { Box, Divider, IconButton, ListItemIcon, ListItemText, Menu, MenuItem } from '@mui/material';
+import { Check, Print, Publish } from '@mui/icons-material';
 import { convocationsAPI } from '../../services/convocations';
 import { useToast } from '../../contexts/ToastContext';
 import { LANGUES_IMPRESSION, langueImpression, pageConvocations, pageEmargement } from '../../utils/imprimerConvocations';
@@ -11,10 +11,14 @@ import { ouvrirImpression } from './impression';
 /**
  * Menu d'impression d'une épreuve publiée (EDT-06, question 8), pour l'administration, surveillants
  * compris : toutes les convocations, les listes d'émargement, et les listes à afficher à la porte quand le
- * serveur les propose (supérieur seulement, question 9). La langue du document se choisit ici (question 11).
+ * serveur les propose (supérieur seulement, question 9). La langue du document se choisit ici (question 11),
+ * par trois choix radio du menu : les flèches et Entrée suffisent (Tab ferme un menu).
  * Avec `onPublier` (écran des examens), « Publier de nouveau » vient en tête : même route que « Publier »,
  * places gardées (question 6 ; question 16, coordinateur, 7 déc.).
  */
+// Nom de chaque langue dans sa propre langue : « français », « English », « العربية »
+const nomDeLangue = (l) => new Intl.DisplayNames([l], { type: 'language' }).of(l);
+
 export default function ImpressionsEpreuve({ examen, onPublier }) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
@@ -59,26 +63,28 @@ export default function ImpressionsEpreuve({ examen, onPublier }) {
           </MenuItem>
         )}
         {onPublier && <Divider />}
-        <ListSubheader>{t('convocations.ecran.langue')}</ListSubheader>
-        <MenuItem disableRipple sx={{ '&:hover': { bgcolor: 'transparent' } }}>
-          <ToggleButtonGroup size="small" exclusive value={langue} onChange={(_, v) => v && setLangue(v)} aria-label={t('convocations.ecran.langue')}>
-            {LANGUES_IMPRESSION.map((l) => <ToggleButton key={l} value={l} lang={l}>{l.toUpperCase()}</ToggleButton>)}
-          </ToggleButtonGroup>
-        </MenuItem>
+        <Box component="li" role="presentation" sx={{ px: 2, pt: 1, pb: 0.5, typography: 'caption', color: 'text.secondary' }}>
+          {t('convocations.ecran.langue')}
+        </Box>
+        {LANGUES_IMPRESSION.map((l) => (
+          <MenuItem key={l} role="menuitemradio" aria-checked={langue === l} onClick={() => setLangue(l)} dense>
+            <ListItemIcon>{langue === l && <Check fontSize="small" />}</ListItemIcon>
+            <ListItemText primary={nomDeLangue(l)} lang={l} sx={{ textTransform: 'capitalize' }} />
+          </MenuItem>
+        ))}
         <Divider />
         {aucune && <MenuItem disabled>{t('convocations.ecran.aucunePlace')}</MenuItem>}
         <MenuItem disabled={aucune} onClick={() => imprimer(() => convocationsAPI.getConvocations(examen.id_session), (d, id) => pageConvocations({ ...d, ...id, langue }))}>
           {t('convocations.ecran.toutes')}
         </MenuItem>
         <MenuItem disabled={aucune} onClick={() => imprimer(async () => listes ?? convocationsAPI.getEmargement(examen.id_session), (d, id) => pageEmargement({ ...d, ...id, langue }))}>
-          {t('convocations.ecran.emargement')}
+          <ListItemText primary={t('convocations.ecran.emargement')} secondary={date && t('convocations.ecran.dernierPlacement', { date })} />
         </MenuItem>
         {listes?.variante_affichage && (
           <MenuItem disabled={aucune} onClick={() => imprimer(async () => listes, (d, id) => pageEmargement({ ...d, ...id, langue, affichage: true }))}>
             {t('convocations.ecran.affichage')}
           </MenuItem>
         )}
-        {date && <ListSubheader sx={{ lineHeight: 2 }}>{t('convocations.ecran.dernierPlacement', { date })}</ListSubheader>}
       </Menu>
     </>
   );
