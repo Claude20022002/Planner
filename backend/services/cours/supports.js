@@ -6,6 +6,8 @@ import { chargerClasse, classeAutorisee, groupesVisiblesPar } from "./droits.js"
 import { ordreSuivant, sectionGeree, sectionGenerale, sectionsPubliees } from "./sections.js";
 import { changementsOuverture, estOuvert } from "./ouverture.js";
 import { enregistrerOuverture } from "./lecturesSupports.js";
+import { classesQuestions } from "./questions/droits.js";
+import { mesurerPoidsSupport, poidsNouveauSupport, signalerPoids } from "./poidsSupport.js";
 import { chercherDocuments, lienDocument, lireDocument, publierDocument, supprimerDocument, transmettreDepot } from "./studylib.js";
 
 /**
@@ -43,7 +45,7 @@ export const deposerFichier = async (req, cible) => {
         titre: titreOuDefaut(document.title, "Document"),
         id_document: document.id,
         type_mime: document.mime_type ?? null,
-        taille: Number.isInteger(document.file_size) ? document.file_size : null,
+        taille: await poidsNouveauSupport(document, req.user.id_user, (signal) => lireDocument(cible.jeton, document.id, signal)),
     });
 };
 
@@ -81,7 +83,7 @@ export const epinglerDocument = async (user, cible, { id_document, titre } = {})
         titre: titreOuDefaut(titre, document.title),
         id_document: document.id,
         type_mime: document.mime_type ?? null,
-        taille: Number.isInteger(document.file_size) ? document.file_size : null,
+        taille: await poidsNouveauSupport(document, user.id_user),
         dans_bibliotheque: true,
     });
 };
@@ -137,6 +139,15 @@ export const ouvrirSupport = async (user, idSupport, { suivre = false } = {}) =>
     // Un support fermé ou pas encore ouvert est introuvable pour l'étudiant, même avec son adresse (lot EC-1)
     if (!gere && !(estOuvert(support) && estOuvert(support.section))) throw new ErreurMetier("Support introuvable", 404);
     const url = support.type === "lien" ? support.url : await lienDocument(support.id_document, user.id_user);
+    if (support.type === "document" && support.taille === null) {
+        const taille = await mesurerPoidsSupport(url);
+        if (taille !== null) {
+            // Le résolveur garde l'établissement de la requête, y compris après la mesure réseau.
+            await SupportCours.update({ taille }, {
+                where: { id_support: support.id_support, type: "document", id_document: support.id_document, taille: null },
+            }).catch(() => signalerPoids("base", "ecriture"));
+        }
+    }
     if (suivre && url) {
         await enregistrerOuverture(user, support).catch(() => {
             console.error("COU-05 : échec de l'enregistrement d'une ouverture");
@@ -145,14 +156,16 @@ export const ouvrirSupport = async (user, idSupport, { suivre = false } = {}) =>
     return url;
 };
 
-/** « Mes cours » d'un étudiant : ses classes qui ont au moins un support publié. */
+/** « Mes cours » : classes avec un support publié ou ouvertes aux questions. */
 export const mesCours = async (user) => {
     if (user?.role !== "etudiant") throw new ErreurMetier("Réservé aux étudiants", 403);
     const sections = await sectionsPubliees(await groupesVisiblesPar(user));
-    const cles = [...new Map(sections.map((s) => [`${s.id_cours}:${s.id_groupe}`, s])).values()];
-    const classes = await Promise.all(cles.map((s) => chargerClasse(s.id_cours, s.id_groupe)));
+    const questions = await classesQuestions(user);
+    const cles = [...new Map([...sections, ...questions].map((s) => [`${s.id_cours}:${s.id_groupe}`, s])).values()];
+    const classes = await Promise.all(cles.map(async (s) => ({ ...await chargerClasse(s.id_cours, s.id_groupe), questions_actives: s.questions_actives })));
     return classes
-        .map(({ cours, groupe }) => ({ id_cours: cours.id_cours, code_cours: cours.code_cours, nom_cours: cours.nom_cours, id_groupe: groupe.id_groupe, nom_groupe: groupe.nom_groupe }))
+        .map(({ cours, groupe, questions_actives }) => ({ id_cours: cours.id_cours, code_cours: cours.code_cours, nom_cours: cours.nom_cours, id_groupe: groupe.id_groupe, nom_groupe: groupe.nom_groupe,
+            ...(questions_actives === true && { questions_actives }),
+        }))
         .sort((a, b) => a.nom_cours.localeCompare(b.nom_cours, "fr"));
 };
-

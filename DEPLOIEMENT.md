@@ -541,6 +541,11 @@ DB_DIALECT=mysql
 JWT_SECRET=VOTRE_SECRET_FORT_ICI
 JWT_EXPIRES_IN=7d
 
+# Sceau des documents vérifiables (DOC-01) — obligatoire en production.
+# Une autre valeur que JWT_SECRET : elle signe les certificats et les diplômes.
+# Format : version:64 caractères hexadécimaux (node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
+DOCUMENTS_CLE_HMAC=v1:COLLER_64_CARACTERES_HEXADECIMAUX
+
 # CORS — sera l'URL Vercel (ajouter après le deploy frontend)
 ALLOWED_ORIGINS=https://votre-app.vercel.app
 
@@ -715,6 +720,7 @@ cd frontend && vercel --prod
 ## Checklist avant le premier déploiement
 
 - [ ] `JWT_SECRET` généré (64+ caractères aléatoires)
+- [ ] `DOCUMENTS_CLE_HMAC` généré, différent de `JWT_SECRET` (sans lui, le serveur refuse de démarrer)
 - [ ] `SMTP_PASSWORD` configuré (Google App Password)
 - [ ] Plugin MySQL ajouté sur Railway
 - [ ] `ALLOWED_ORIGINS` contient l'URL Vercel exacte
