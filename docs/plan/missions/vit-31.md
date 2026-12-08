@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | ouverte le 8 déc. 2026 par le coordinateur, sur la demande du chef ; remise à l'agent de Cursor (sans éditeur, par sa boîte) |
+| État | ouverte le 8 déc. 2026 par le coordinateur, sur la demande du chef ; remise à l'agent de Cursor (sans éditeur, par sa boîte) ; plan validé le 8 déc., code en cours |
 | Agent | agent de Cursor (choix du chef, 8 déc.) |
 | Modèle recommandé | un modèle moyen suffit (gabarit Astro, textes) ; le plus fort si `OuverturePage` change pour d'autres pages |
 | Module et chantier | [VIT](../modules/VIT-site-vitrine.md), fermé le 7 déc. ; **ouverture par le chef le 8 déc.** pour cette seule fonction |
@@ -64,3 +64,4 @@ La première section de l'accueil se lit dans l'ordre : titre, phrase, deux bout
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-08 | fiche écrite après les réponses du chef ; remise à l'agent de Cursor par sa boîte | — |
+| 2026-12-08 | plan `f4c146f7` relu : ordre, second lien vers la page du module, aucun chiffre, prop `empilee` facultatif, aucune apparition de 0,9 s, aucun octet de plus ; logo hors de la section, ligne des rôles dans `Roles.astro` ; test de `dist/` demandé au lieu de la seule lecture de la source ; phrases au chef, provisoires dans le code | **validé** (coordinateur) |
