@@ -200,8 +200,8 @@ Depuis le 7 déc., un chantier est un **bloc du pilote** : court, fermé avant q
 | Bloc | Ouvert le | Fonctions, dans l'ordre | Reste | État |
 |---|---|---|---|---|
 | **A. Héberger une école seule** (reprend le chantier EXP) | 7 déc. 2026 | EXP-02, EXP-03, EXP-04, EXP-05, PLA-03, EXP-08 | 6 | EXP-02a fusionnée (#179), EXP-02b à faire ; EXP-03 et EXP-05 : code fait, mise en service à faire ; PLA-03a fusionnée (#173), PLA-03b plan à valider ; EXP-04 et EXP-08 à faire |
-| **B. L'école se configure seule** (reprend le chantier ADM) | 7 déc. 2026 | ADM-01, ADM-03, ADM-04 (modèle du supérieur) | 3 | ADM-02 faite (#281, #294, #303) ; ADM-01 : plan validé par le chef le 6 déc. ; lot a en PR (#395), migration renumérotée 0108 ; l'avenant des douze rôles attend le visa du chef ; ADM-03 attendait VSC-07 : sa dépendance est à revoir pour le supérieur |
-| **C. La planification et son studio** | 7 déc. 2026 | EDT-09, MOT-05, MOT-14, EDT-01, EDT-02, EDT-03, EDT-04, EDT-06 | 6 | EDT-09 : conception en brouillon (#381) ; MOT-05 conçue (#415) ; MOT-14 E3 à E5 fusionnées le 7 déc. (#367, #371, #375) ; EDT-04 fusionnée le 7 déc. (#265) ; EDT-01 fusionnée le 7 déc. (#425) ; EDT-06 : conception chez l'agent de Whissy ; EDT-02a en PR, CI rouge (#391) ; EDT-03 : plan chez Codex, étape 2 chez Claude n° 2 ; EDT-09 et MOT-14 sont à inscrire dans leur module |
+| **B. L'école se configure seule** (reprend le chantier ADM) | 7 déc. 2026 | ADM-01, ADM-03, ADM-04 (modèle du supérieur) | 3 | ADM-02 faite (#281, #294, #303) ; ADM-01 : plan validé par le chef le 6 déc. ; lot a fusionné le 7 déc. par Destroya2 (#395, migration 0108) ; avenant des douze rôles accepté par le chef le 7 déc. ; ADM-03 se fait pour le supérieur sans VSC-07 (chef, 7 déc.) |
+| **C. La planification et son studio** | 7 déc. 2026 | EDT-09, MOT-05, MOT-14, EDT-01, EDT-02, EDT-03, EDT-04, EDT-06, MOT-13c (chef, 7 déc.) | 7 | EDT-09 : conception en brouillon (#381) ; MOT-05 conçue (#415) ; MOT-14 E3 à E5 fusionnées le 7 déc. (#367, #371, #375) ; EDT-04 fusionnée le 7 déc. (#265) ; EDT-01 fusionnée le 7 déc. (#425) ; EDT-06 : plan visé par le chef le 7 déc. (#429, migration 0111), code chez l'agent de Whissy ; MOT-13c (écran des contraintes) rejoint le bloc ; EDT-02a en PR, CI rouge (#391) ; EDT-03 : plan chez Codex, étape 2 chez Claude n° 2 ; EDT-09 et MOT-14 sont à inscrire dans leur module |
 
 ### En pause jusqu'après le pilote
 
@@ -217,7 +217,7 @@ Depuis le 7 déc., un chantier est un **bloc du pilote** : court, fermé avant q
 | [JEU (ex-QJE)](modules/JEU-jeux-pedagogiques.md) | 10 nov. 2026, par exception | 18 nov. 2026 (fusion de #196, décision du chef) | QJE-04 |
 | [MOT](modules/MOT-moteur.md) | 15 nov. 2026 | 21 nov. 2026 (fusion de #239, décision du chef) | MOT-12, MOT-03, MOT-13a, MOT-13b et le refus de l'activation fine (#238), MOT-02 pour le supérieur (#239) ; **MOT-13c passe à ADM** avec ADM-02 ; **MOT-04 attend la réouverture de MOT**, avec l'alerte de qualité souple à 960 étudiants |
 | [EXP](modules/EXP-exploitation.md) | avant le 9 nov. | 7 déc. 2026 (décision du chef : devient le bloc A) | EXP-01 (#172) et EXP-06 (#304) faites ; EXP-02 à EXP-05 et EXP-08 passent au bloc A ; EXP-07 et EXP-09 gardent leur étape |
-| [ADM](modules/ADM-administration.md) | 21 nov. 2026 | 7 déc. 2026 (décision du chef : devient le bloc B) | ADM-02 et ADM-11 faites ; ADM-01, ADM-03 et ADM-04 passent au bloc B ; MOT-13c reste à faire, avec l'écran des contraintes |
+| [ADM](modules/ADM-administration.md) | 21 nov. 2026 | 7 déc. 2026 (décision du chef : devient le bloc B) | ADM-02 et ADM-11 faites ; ADM-01, ADM-03 et ADM-04 passent au bloc B ; MOT-13c passe au bloc C (chef, 7 déc.) |
 | [VSC](modules/VSC-vie-scolaire.md) | 25 nov. 2026, par exception | 7 déc. 2026 (décision du chef) | VSC-01 (#215) finit en document de conception, puis se gèle ; VSC-02 (#269) attend l'étape 6 |
 | [MOB](modules/MOB-application.md) | 5 déc. 2026 | 7 déc. 2026 (décision du chef : blocs) | MOB-08, MOB-02, MOB-07 et MOB-01 forment le bloc D ; MOB-09 (#384) et MOB-11 (#366), codées, se finissent ; MOB-03, MOB-05 et MOB-06 gardent leur étape |
 | [VIT](modules/VIT-site-vitrine.md) | 5 déc. 2026 | 7 déc. 2026 (décision du chef : blocs) | ce qui est codé se finit : VIT-29 (#368, #370, #374), VIT-30, VIT-02 et VIT-16 ; VIT-28 (rubrique « Solveur ») attend la fin du pilote |
@@ -349,19 +349,24 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0098 | ADM-11 : pays facultatif des jours fériés dans `ConfigurationEtablissement` ; réservée par le coordinateur le 2 déc. ; réponses 2 à 6 du plan confirmées par le chef le 2 déc. ; écrite (`0098-pays-feries.js`), fusionnée (#341, 5 déc.) | utilisée |
 | 0099 | MOT-14 calendrier du supérieur : `GroupesPeriodes`, dates sur `EnseignementGroupes` ; réservée par le coordinateur le 3 déc. au visa du chef | réservée |
 | 0100 | MOT-14 marge de capacité : `Salles.marge_places`, `Salles.capacite_max` ; réservée par le coordinateur le 3 déc. au visa du chef | réservée |
-| 0101 | COU-02 : `FichiersDevoirs` sans BLOB `contenu` (colonne retirée, migration arrêtée si elle contient des données), clé d'objet MinIO et empreinte ; réservée par le coordinateur le 5 déc. au visa du chef ; **avant la production, le chef compte les anciens fichiers** (commande du plan, Q8) | réservée |
-| 0102 | COU-05 : première ouverture d'un support par un étudiant (support, compte, instant), conservée 90 jours ; réservée par le coordinateur le 5 déc., après le visa du chef | `feat/cou-05-vu` |
+| 0101 | COU-02 : `FichiersDevoirs` sans BLOB `contenu` (colonne retirée, migration arrêtée si elle contient des données), clé d'objet MinIO et empreinte ; réservée par le coordinateur le 5 déc. au visa du chef ; **avant la production, le chef compte les anciens fichiers** (commande du plan, Q8) | **sur `main`** (#385, 7 déc., feu vert du chef) |
+| 0102 | COU-05 : première ouverture d'un support par un étudiant (support, compte, instant), conservée 90 jours ; réservée par le coordinateur le 5 déc., après le visa du chef | **sur `main`** (#390, 7 déc., feu vert du chef) |
 | 0103 | STA-03 : avis de stage et idées de projet (modèle du plan, #373) ; réservée par le coordinateur le 5 déc., après les réponses du chef | **sur `main`** (#373, 6 déc.) |
 | 0104 | STA-04 : anciens élèves (`0104-anciens-eleves.js`) ; **prise sur `main` le 6 déc. (#399) alors qu'elle était réservée à COU-04**, qui passe à 0109 | **sur `main`** |
 | 0105 | STA-02 lot 1 : conventions de stage (`0105-conventions-stage.js`) ; **prise sur `main` le 6 déc. (#400) alors qu'elle était réservée à EDT-02b**, qui passe à 0110 | **sur `main`** |
 | 0106 | STA-02 : présences et jalons de stage (`0106-presences-stage.js`) ; **prise sur `main` le 6 déc. alors qu'elle était réservée à ADM-01**, qui passe à 0108 | **sur `main`** |
 | 0107 | FOR-01 : sessions et cohortes, six tables (plan fusionné le 6 déc., #413, qui la propose) ; réservée par le coordinateur le 7 déc. | réservée |
-| 0108 | ADM-01 lot a : rôles et portées (ex-0106 ; renumérotée par Alexis le 7 déc., arbitrage du chef du 6 déc.) | `feat/adm-01-habilitations` (#395) |
-| 0109 | COU-04 : questions partagées de la classe (ex-0104 ; renumérotée par le coordinateur le 7 déc., demande du chef) | `feat/cou-04-questions-classe` (#392) |
+| 0108 | ADM-01 lot a : rôles et portées (ex-0106 ; renumérotée par Alexis le 7 déc., arbitrage du chef du 6 déc.) | **sur `main`** (#395, 7 déc.) |
+| 0109 | COU-04 : questions partagées de la classe (ex-0104 ; renumérotée par le coordinateur le 7 déc., demande du chef) | **sur `main`** (#392, 7 déc., feu vert du chef) |
 | 0110 | EDT-02b : horaires d'hiver et d'été (ex-0105 ; réservée de nouveau le 7 déc.) | réservée |
+<<<<<<< HEAD
 | 0111 | EDT-06 : table `PlacementsExamen` (salle et place de chaque étudiant à la publication d'une épreuve) ; réservée par le coordinateur le 7 déc., **sous réserve du visa du plan par le chef** (#429) | réservée |
 | 0112 | ADM-01, avenant des douze rôles : quatre rôles de plus, colonne `fin_le`, reprise des comptes ; **prise par Alexis sans réservation le 7 déc.**, inscrite après coup par le coordinateur ; feu vert de la migration au chef | `feat/adm-01-avenant-douze-roles` (#435) |
 | 0113 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
+=======
+| 0111 | EDT-06 : table `PlacementsExamen` (salle et place de chaque étudiant à la publication d'une épreuve) ; réservée par le coordinateur le 7 déc. ; plan visé par le chef le 7 déc. (#429) | réservée |
+| 0112 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
+>>>>>>> origin/main
 
 ## Fonctions
 
@@ -407,9 +412,9 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [EDT-03](modules/EDT-emploi-du-temps.md) | Écran d'explication des conflits et des refus | 3 | M | à faire |  |
 | [EDT-04](modules/EDT-emploi-du-temps.md) | Publication, PDF et courriels selon l'école | 3 | M | fait (#265, fusionnée le 7 déc.) | #265 |
 | [EDT-05](modules/EDT-emploi-du-temps.md) | Paramètres datés complets | 7 | L | reporté |  |
-| [ADM-01](modules/ADM-administration.md) | Rôles métier (douze rôles) et habilitations à portée | 3 | L | en cours : plan validé par le chef le 6 déc. ; lot a en PR, migration renumérotée 0108 (Alexis, 7 déc.) ; avenant des douze rôles à viser | #395 |
+| [ADM-01](modules/ADM-administration.md) | Rôles métier (douze rôles) et habilitations à portée | 3 | L | en cours : plan validé par le chef le 6 déc. ; lot a fusionné le 7 déc. (Destroya2, migration 0108) ; avenant des douze rôles accepté par le chef le 7 déc. | #395 |
 | [ADM-02](modules/ADM-administration.md) | Panneau de configuration de l'école | 3 | L | fait : 02a (#281), 02b (#294), 02c (#303, 29 nov.) fusionnées | #281, #294, #303 |
-| [ADM-03](modules/ADM-administration.md) | Import | 3 | L | à faire |  |
+| [ADM-03](modules/ADM-administration.md) | Import | 3 | L | à faire : bloc B, pour le supérieur sans VSC-07 (chef, 7 déc.) |  |
 | [ADM-04](modules/ADM-administration.md) | Assistant de démarrage avec un modèle par type d'école (EP-1) | 3 et 5 | L | à faire |  |
 | [ADM-05](modules/ADM-administration.md) | Rôle parent | 6 | M | à faire |  |
 | [ADM-06](modules/ADM-administration.md) | Clôture d'une année (lecture seule) et préparation de la suivante | 7 | L + M | à faire |  |
@@ -425,10 +430,10 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [VSC-07](modules/VSC-vie-scolaire.md) | Affectation des élèves aux groupes de langue et d'option | 5 | M | à faire |  |
 | [VSC-08](modules/VSC-vie-scolaire.md) | Évaluations, crédits et jurys du supérieur (modèle commun avec VSC-04) | 3 | L | à faire : fonction créée par le chef le 21 nov. | |
 | [COU-01](modules/COU-espace-de-cours.md) | Sondage de l'enseignant à sa classe | libre | S | fait (#148) | #148 |
-| [COU-02](modules/COU-espace-de-cours.md) | Devoirs avec rendu de fichier, après une revue de sécurité (taille, type, antivirus,… | 3 | L | PR ouverte : lots a (serveur, migration 0101), b (écrans), c (notifications), drapeaux éteints ; en conflit avec `main` | #385, #386, #387 |
+| [COU-02](modules/COU-espace-de-cours.md) | Devoirs avec rendu de fichier, après une revue de sécurité (taille, type, antivirus,… | 3 | L | fusionnée le 7 déc. : lots a (serveur, migration 0101), b (écrans) et c (notifications), drapeaux éteints ; mise en service : parcours axe-core drapeaux allumés, comptage des anciens BLOB (chef) | #385, #386, #387 |
 | [COU-03](modules/COU-espace-de-cours.md) | Commentaires sur un support ou un devoir | 3 | M | à faire |  |
-| [COU-04](modules/COU-espace-de-cours.md) | Questions partagées de la classe | 3 | M | PR ouverte : socle serveur (migration 0104), après #390 ; en conflit avec `main` | #392 |
-| [COU-05](modules/COU-espace-de-cours.md) | « Vu » | 3 | M | PR ouverte : « Vu » côté serveur (migration 0102, éteint), puis N3 serveur et N3 mobile | #390, #394, #397 |
+| [COU-04](modules/COU-espace-de-cours.md) | Questions partagées de la classe | 3 | M | socle serveur et écrans web fusionnés le 7 déc. (migration 0109, éteint) ; restent l'entrée mobile, « Mes classes » et le contact de recours (chef) | #392 |
+| [COU-05](modules/COU-espace-de-cours.md) | « Vu » | 3 | M | fusionnée le 7 déc. : « Vu » côté serveur (migration 0102, éteint), N3 serveur (#394) et N3 mobile (#397) ; avant l'activation : recette des plages et essai `206` sur téléphone (chef) | #390, #394, #397 |
 | [COU-06](modules/COU-espace-de-cours.md) | Export des notes d'un devoir | 3 | S | à faire |  |
 | [COU-08](modules/COU-espace-de-cours.md) | Messagerie, si les règles de modération sont tranchées (Q-17) | 5 | L | conditionnel |  |
 | [COU-09](modules/COU-espace-de-cours.md) | LTI | — | L | reporté |  |
@@ -437,7 +442,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [BIB-03](modules/BIB-bibliotheque.md) | Médias du Studio quiz (images, sons, vidéos) hors de la base, dans le stockage de fichiers | 3 | M | à faire |  |
 | [BIB-04](modules/BIB-bibliotheque.md) | Quiz généré par l'IA à partir d'un document de la Bibliothèque | 3 | M | à faire |  |
 | [BIB-05](modules/BIB-bibliotheque.md) | Modèle et stockage S3 de la Bibliothèque reconstruite (B1, B2) | 3 | M + M | fait (#252, 22 nov.) | #252 |
-| [BIB-06](modules/BIB-bibliotheque.md) | API des documents (B3) | 3 | L | fusionnée le 7 déc. par Destroya2 contre la relecture « à corriger » : **correctif dû** (`fix/bib-06-ouverture-moderation` : ouverture école par école, migration 0092 ; course entre deux modérateurs) | #417 |
+| [BIB-06](modules/BIB-bibliotheque.md) | API des documents (B3) | 3 | L | fusionnée le 7 déc. par Destroya2 contre la relecture « à corriger » : **correctif dû** (`fix/bib-06-ouverture-moderation` : ouverture école par école, migration 0092 ; course entre deux modérateurs) : PR #432 | #417, #432 |
 | [BIB-07](modules/BIB-bibliotheque.md) | Espace de cours sur le service interne (B5) | 3 | M | à faire : session « BIB » | |
 | [BIB-08](modules/BIB-bibliotheque.md) | Reprise des données de l'école pilote (B7) | 3 | M | à faire : session « BIB », lancée par le chef | |
 | [BIB-09](modules/BIB-bibliotheque.md) | Écrans web de la Bibliothèque (B4) | 3 | L | à faire : Claude (VS Code) | |
@@ -462,7 +467,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [MOB-04](modules/MOB-application.md) | Trouver son école | 5 | M | reporté |  |
 | [MOB-05](modules/MOB-application.md) | Espace parents | 6 | L | à faire |  |
 | [MOB-06](modules/MOB-application.md) | Emploi du temps lisible hors ligne (EP-3) | 3 | M | à faire |  |
-| [MOB-07](modules/MOB-application.md) | Adresse de l'API qui n'est plus figée à la construction (une application pour toutes… | 3 | M | PR ouverte : adresse de l'école choisie dans l'application ; CI non lancée | #393 |
+| [MOB-07](modules/MOB-application.md) | Adresse de l'API qui n'est plus figée à la construction (une application pour toutes… | 3 | M | fusionnée le 7 déc. (#393, après #366) ; première fonction du bloc D | #393 |
 | [MOB-08](modules/MOB-application.md) | Appel à la main sans réseau, envoyé au retour du réseau avec l'heure de la saisie (N2) | 3 | M | à faire : fonction créée par le chef le 21 nov. (N2) ; plan avec l'étude EP-18 | |
 | [MOB-09](modules/MOB-application.md) | pdf.js servi par l'application, plus aucun envoi vers cdnjs à la lecture d'un PDF (EP-13) ; numérotée MOB-08 le 16 nov., renumérotée le 21 nov. (coordinateur) | libre | S | PR ouverte : pdf.js servi par l'application ; CI verte | #384 |
 | [UIX-01](modules/UIX-interface.md) | Socle neutre | 2 | L | conçu, à coder ; UIX-01a (navigation, #184) fusionnée le 15 nov. ; UIX-06a (interface unifiée, #185) fusionnée le 16 nov. |  |
@@ -527,7 +532,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [FOR-02](modules/FOR-formation-continue.md) | Émargement signé par demi-journée, attestations | 4 | M | à faire |  |
 | [FOR-03](modules/FOR-formation-continue.md) | Dossiers des financeurs (CSF, FDFP, 3FPT, OPCO, CPF), facturation à plusieurs payeurs | 4 | L | à faire |  |
 | [FOR-04](modules/FOR-formation-continue.md) | Preuves qualité rangées par indicateur | 4 | M | à faire |  |
-| [DOC-01](modules/DOC-documents-verifiables.md) | Certificats, attestations et relevés avec code de vérification | 3 | M | fusionnée le 7 déc. par Destroya2, avec DOC-02, sans les deux corrections de la relecture : **correctif dû** (repli de la clé du sceau sur `JWT_SECRET`, au chef ; `document_revoque` au journal) | #419 |
+| [DOC-01](modules/DOC-documents-verifiables.md) | Certificats, attestations et relevés avec code de vérification | 3 | M | fusionnée le 7 déc. par Destroya2, avec DOC-02, sans les deux corrections de la relecture : **correctif dû** (`document_revoque` au journal : PR #431 ; clé du sceau : 503 sans `DOCUMENTS_CLE_HMAC`, plus de repli sur `JWT_SECRET`, chef 7 déc.) | #419, #431 |
 | [DOC-02](modules/DOC-documents-verifiables.md) | Diplômes vérifiables, page de vérification, archivage, révocation | 3 | M | code fusionné avec DOC-01 dans #419 le 7 déc. ; correctif dû (voir DOC-01) | #319, #419 |
 | [INS-01](modules/INS-admissions.md) | Candidature en ligne, pièces, suivi des candidats, liste d'attente | 3 | L | à faire |  |
 | [INS-02](modules/INS-admissions.md) | Acompte, contrat annuel signé, réinscription | 3 | M | à faire |  |
@@ -570,7 +575,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [QJE-11](modules/QUI-quiz.md) | Correction de QCM papier par photo | 6 | L | à faire ; parité, placée le 26 nov. |  |
 | [SER-02](modules/SER-services-annexes.md) | Transport | 7 | M | reporté (avec SER-01) ; parité, placée le 26 nov. |  |
 | [SER-03](modules/SER-services-annexes.md) | Internat | 7 | M | reporté (avec SER-01) ; parité, placée le 26 nov. |  |
-| [EDT-06](modules/EDT-emploi-du-temps.md) | Convocations aux examens (sans VSC-02 depuis le 26 nov.) | 3 | S | conception confiée à l'agent de Whissy le 7 déc. (bloc C) ; parité, placée le 26 nov. |  |
+| [EDT-06](modules/EDT-emploi-du-temps.md) | Convocations aux examens (sans VSC-02 depuis le 26 nov.) | 3 | S | plan visé par le chef le 7 déc. (migration 0111 ; liste « à afficher » au supérieur seul) ; code chez l'agent de Whissy (bloc C) | #429 |
 | [INS-04](modules/INS-admissions.md) | Prospects et campagnes | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [COM-04](modules/COM-communication.md) | Guichet des demandes | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [COM-05](modules/COM-communication.md) | Réunions parents-enseignants | 6 | M | à faire ; parité, placée le 26 nov. |  |
@@ -581,7 +586,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [RHP-04](modules/RHP-personnel-paie.md) | Congés et absences du personnel | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [STA-04](modules/STA-stages-alternance.md) | Anciens élèves | 7 | M | fait : #399 fusionnée le 6 déc. (opt-in, sans coordonnées), avant son étape 7 | #399 |
 | [MOB-10](modules/MOB-application.md) | Rôle de la scolarité et de la direction sur le téléphone | 6 | M | à faire ; parité, placée le 26 nov. |  |
-| [MOB-11](modules/MOB-application.md) | Premier accès et mot de passe oublié depuis le téléphone seul | 3 | M | PR ouverte : plan fusionné le 5 déc. (#326) ; code dans #366, CI verte | #326, #366 |
+| [MOB-11](modules/MOB-application.md) | Premier accès et mot de passe oublié depuis le téléphone seul | 3 | M | fusionnée le 7 déc. (#366) ; essai sur émulateur Android 15 par l'agent de Whissy, essai sur téléphone physique à faire | #326, #366 |
 | [RES-01](modules/RES-ressources.md) | Tickets et maintenance des salles et du matériel | — | à estimer | à concevoir (T5, réponse 20, chef, 4 déc.) |  |
 | [RES-02](modules/RES-ressources.md) | Salles de travail (réservation par les étudiants) | — | à estimer | à concevoir (T5, réponse 20) |  |
 | [SUI-01](modules/SUI-suivi.md) | Alertes d'assiduité | — | à estimer | à concevoir (T5, réponse 20) |  |
