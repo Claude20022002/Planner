@@ -5,7 +5,8 @@
  * déplacer) ; elle confirme. Une séance de la semaine prend l'horaire de ramadan dans l'emploi du temps du
  * groupe, celle de la semaine suivante garde le sien ; les séances hors de la période sont identiques avant
  * et après (date, créneau, salle, enseignant, statut). L'enseignant voit l'avis. Puis l'aperçu de la période
- * confirmée, au téléphone et en anglais, passe axe-core. Données : donneesHoraires.mjs.
+ * confirmée est relu en arabe (`dir="rtl"`, contrôle n° 13 des règles d'interface, capture jointe au rapport),
+ * et au téléphone en anglais, où il passe axe-core. Données : donneesHoraires.mjs.
  */
 const { test, expect } = require('@playwright/test');
 const { lireDonnees, seConnecter, enTeteCsrf } = require('./outils.cjs');
@@ -103,6 +104,33 @@ test('l’enseignant voit l’avis de la période', async ({ page }) => {
   await page.goto('/notifications');
   await expect(page.getByText('Horaires de la période').first()).toBeVisible();
   await expect(page.getByText(/l'horaire de ramadan s'applique/).first()).toBeVisible();
+});
+
+test('en arabe (dir="rtl") : l’aperçu de la période confirmée tient, les heures gardent leur sens', async ({ page }) => {
+  const { admin, motDePasse, horaires } = lireDonnees();
+  await seConnecter(page, { email: admin.email, motDePasse, role: 'admin' });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  // L'arabe n'est pas encore au sélecteur de langue : la préférence le force pour la relecture RTL
+  // (i18n/index.js) ; les textes d'EDT-02 restent en français, seule la direction change.
+  await page.evaluate(() => localStorage.setItem('hp.lang', 'ar'));
+  try {
+    await page.goto('/gestion/calendrier');
+    expect(await page.evaluate(() => document.documentElement.dir)).toBe('rtl');
+    await expect(page.getByRole('status', { name: 'Chargement des données' })).toHaveCount(0);
+    const fiche = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: horaires.titre }) });
+    await fiche.getByRole('button', { name: 'Voir l’aperçu des horaires' }).click();
+    const apercu = page.getByRole('dialog', { name: `Horaires de « ${horaires.titre} »` });
+    await expect(apercu.getByText('5 séances changent d’horaire')).toBeVisible({ timeout: 30_000 });
+    // La fenêtre suit le sens de la page ; un horaire, lui, ne s'inverse pas (§ 8.4)
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('[role="dialog"]')).direction)).toBe('rtl');
+    await apercu.getByRole('button', { name: /Séances dont l’horaire change/ }).click();
+    await expect(apercu.getByText('09:00–10:30 → 10:00–11:30').first()).toBeVisible();
+    await verifierAccessibilite(page, '[role="dialog"]');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await test.info().attach('apercu-horaires-arabe', { body: await page.screenshot(), contentType: 'image/png' });
+  } finally {
+    await page.evaluate(() => localStorage.setItem('hp.lang', 'fr'));
+  }
 });
 
 test('au téléphone, en anglais : l’aperçu de la période confirmée est accessible, sans défilement horizontal', async ({ page }) => {
