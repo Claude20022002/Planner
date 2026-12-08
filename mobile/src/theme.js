@@ -1,7 +1,7 @@
 import { createContext, createElement, useCallback, useContext, useMemo, useState } from 'react';
 import { StyleSheet, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { couleurs as c, sombre as s, statuts as st, panneau as pn, rayons as r } from '../../shared/charte/index.js';
+import { couleurs as c, mouvement as mv, sombre as s, statuts as st, panneau as pn, rayons as r } from '../../shared/charte/index.js';
 import { lineColor } from '../../shared/tokens.js';
 import { contraste, melanger, nuancesMarque } from '../../shared/couleurs.js';
 
@@ -154,6 +154,15 @@ export const couleurStatut = (theme, statut) => theme.statuts[statut] ?? theme.c
 export { lineColor };
 
 export const DECALAGE_VOLET_MS = parseFloat(pn['pas-volet']);
+
+/** Durée d'un appui, de la charte (`duree-rapide`, 120 ms) : la seule admise pour un retour d'appui */
+export const DUREE_RAPIDE = parseFloat(mv['duree-rapide']);
+
+/** Transition normale de la charte (`duree`, 200 ms) */
+export const DUREE = parseFloat(mv.duree);
+
+/** Courbe unique de la charte (`courbe-tableau`), pour Reanimated */
+export const COURBE = mv['courbe-tableau'];
 
 /** Zone tactile minimale (accessibilité) */
 export const CIBLE_TACTILE = 48;

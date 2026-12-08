@@ -7,11 +7,13 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { formatDayLabel, groupByDay, toLocalISODate } from '../../../../shared/session.js';
 import { maintenantEcole } from '../../../../shared/dates.js';
 import Ecran, { Message } from '../../board/Ecran';
+import SqueletteListe from '../../board/Squelette';
 import { useAuth } from '../../auth/AuthContext';
 import { roleDe } from '../../auth/regles';
 import { chargerSeances } from '../../api/donnees';
 import { ecrireCache, lireCache } from '../../cache';
 import useRafraichissement from '../../hooks/useRafraichissement';
+import useAttente from '../../hooks/useAttente';
 import CarteSeance from '../../semaine/CarteSeance';
 import FicheSeance from '../../semaine/FicheSeance';
 import GrilleSemaine from '../../semaine/GrilleSemaine';
@@ -107,6 +109,8 @@ export default function Semaine() {
   const au = parMois ? decaler(du, 41) : decaler(lundi, 5);
   const cle = parMois ? `mois.${toLocalISODate(mois)}` : `semaine.${toLocalISODate(lundi)}`;
   const aJour = resultat.cle === cle;
+  // Squelette de la forme de la liste quand le chargement dépasse 1 s (RI-35)
+  const attente = useAttente(!aJour);
   // Tableau vide stable entre deux rendus (dépendance des mémos ci-dessous)
   const seances = aJour ? resultat.seances : AUCUNE;
 
@@ -193,7 +197,7 @@ export default function Semaine() {
           contentContainerStyle={{ paddingBottom: margeBas }}
           scrollIndicatorInsets={{ bottom: margeBas }}
           refreshControl={rafraichissement}
-          ListEmptyComponent={vide}
+          ListEmptyComponent={attente ? <SqueletteListe lignes={4} /> : vide}
         />
       ) : null}
       {vue === 'grille' ? <GrilleSemaine lundi={lundi} seances={seances} onSeance={setFiche} /> : null}

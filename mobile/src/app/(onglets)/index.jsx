@@ -6,6 +6,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { findSpotlight, formatDayLabel, groupByDay, toLocalISODate } from '../../../../shared/session.js';
 import { maintenantEcole } from '../../../../shared/dates.js';
 import Ecran, { Message } from '../../board/Ecran';
+import SqueletteListe from '../../board/Squelette';
 import Spotlight from '../../board/Spotlight';
 import DepartureRow from '../../board/DepartureRow';
 import FicheSeance from '../../semaine/FicheSeance';
@@ -15,6 +16,7 @@ import { chargerAlertes, chargerSupports, chargerTableau } from '../../api/donne
 import { ErreurApi } from '../../api/client';
 import { ecrireCache, lireCache } from '../../cache';
 import useRafraichissement from '../../hooks/useRafraichissement';
+import useAttente from '../../hooks/useAttente';
 import { HORIZON_TABLEAU_JOURS } from '../../config';
 import { CIBLE_TACTILE, creerStyles, espace, useTheme } from '../../theme';
 import { useMargeOnglets } from '../../verre/Verre';
@@ -63,6 +65,8 @@ export default function Tableau() {
   const [etat, setEtat] = useState({ chargement: true, erreur: false, horsLigne: false, le: null, rafraichit: false });
   const [maintenant, setMaintenant] = useState(() => maintenantEcole());
   const [fiche, setFiche] = useState(null);
+  // Squelette de la forme du tableau quand le chargement dépasse 1 s (RI-35)
+  const attente = useAttente(etat.chargement);
 
   const charger = useCallback(
     ({ silencieux = false } = {}) =>
@@ -115,6 +119,7 @@ export default function Tableau() {
     <Ecran titre={t('board.title')} droite={cloche}>
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas }} scrollIndicatorInsets={{ bottom: margeBas }} refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={() => { setEtat((e) => ({ ...e, rafraichit: true })); charger(); }} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}>
         {etat.le ? <Message discret>{t(etat.horsLigne ? 'app.tableau.horsLigne' : 'app.tableau.misAJour', { heure: heure(etat.le) })}</Message> : null}
+        {attente ? <SqueletteListe lignes={3} /> : null}
         {etat.erreur ? (
           <View>
             <Message>{t('app.tableau.erreur')}</Message>

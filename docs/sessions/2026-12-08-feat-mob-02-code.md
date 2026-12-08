@@ -87,6 +87,57 @@ aujourdhui })` rend la **même forme** que `/emplois-du-temps/moi` (`du`, `au`, 
     pas introduit ici, et la configuration n'a pas été touchée.
 - `node scripts/verifier-neutre.mjs` : conforme. `node scripts/verifier-ton.mjs` : rien à signaler.
 
+## Audit contre le skill `conception-mobile` (8 déc., après la fusion de #451)
+
+Le coordinateur demande, dans #450, que le plan cite le skill **`conception-mobile`** fusionné après
+son écriture (quatre points : mouvement, chargement, style, sortie). Le code de la PR A a donc été
+relu contre ce skill, et les défauts qui touchent déjà l'enseignant ont été corrigés ici, pour que
+l'étape B n'ait pas à les rattraper.
+
+### Constat
+
+La PR A **n'ajoute aucun écran ni aucune animation** : elle ouvre à l'enseignant les écrans de
+l'étudiant (Tableau, Semaine) et masque deux onglets. Les règles du skill portent donc sur l'existant
+que l'enseignant emprunte, et deux d'entre elles n'étaient pas tenues :
+
+- **Retour d'appui** (§ 3, RI-22) : une ligne de séance ne s'atténuait qu'en opacité, sans réduction
+  et sans la durée de la charte.
+- **Chargement** (§ 4, RI-35) : un écran qui attendait plus d'une seconde ne montrait **rien** — ni
+  indicateur, ni squelette. C'est le premier écran de l'enseignant.
+
+### Corrections apportées
+
+- **`mobile/src/theme.js`** : `DUREE_RAPIDE` (120 ms), `DUREE` (200 ms) et `COURBE`
+  (`courbe-tableau`) sont lus dans la charte (`shared/charte`, famille `mouvement`), comme
+  `DECALAGE_VOLET_MS` l'était déjà. Aucune durée en dur, aucune autre valeur que celles de la
+  charte.
+- **`mobile/src/board/DepartureRow.jsx`** : appui à **97 %** et opacité, sur `DUREE_RAPIDE`, par
+  `useAnimatedStyle` ; `useReducedMotion()` rend la ligne immobile quand le mouvement est réduit.
+  C'est la ligne que réutilisera la liste d'appel de l'étape B.
+- **`mobile/src/board/attente.js`**, **`mobile/src/hooks/useAttente.js`**,
+  **`mobile/src/board/Squelette.jsx`** : rien avant 1 s, puis un **squelette** de la forme finale
+  (mêmes hauteurs qu'une ligne, rien ne saute à l'arrivée). Branché sur le **Tableau** (3 lignes) et
+  sur la **liste de la Semaine** (4 lignes). Purement statique : aucune durée hors charte n'est
+  introduite, et le minuteur repart de zéro à chaque nouvelle période.
+- **`mobile/__tests__/squelette.test.js`** : les deux seuils (1 s, 10 s) et le prédicat
+  `doitMontrerSquelette`.
+
+### Écarts qui restent (chantiers, hors de la PR A)
+
+- **Style** : l'étude #383 et UIX-10h ne sont pas encore arrêtées ; l'écran suit le style actuel.
+- **Sortie** : les captures à 320 px et en droite à gauche, et la grille du § 9 de
+  `regles-interface.md` cochée, reviennent à la PR de l'étape B (elles n'ont de sens qu'avec l'écran
+  d'appel).
+- **Plus de 10 s** : la progression et « Arrêter » (§ 4). Aucun écran du mobile ne dépasse
+  aujourd'hui ce délai ; à traiter avec l'appel hors ligne (MOB-08).
+
+### Vérifié après les corrections
+
+- Application : **174 sur 174**, 31 suites.
+- ESLint : **0** sur les sept fichiers touchés (les deux règles du compilateur React —
+  `react-hooks/immutability` et `react-hooks/set-state-in-effect` — ont dicté la forme du code).
+- `node scripts/verifier-neutre.mjs` : conforme. `node scripts/verifier-ton.mjs` : rien à signaler.
+
 ## Ce qui n'est pas fait
 
 - **PR B (l'appel)** : `appel/statuts.js`, `LigneEtudiant.jsx`, `app/appel/[id].jsx`, les appels
