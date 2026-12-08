@@ -11,6 +11,7 @@
 | Branche | `feat/vit-30-page-planification`, depuis `origin/feat/vit-29c-captures-pages` (`c9706ac0`), qui contient les composants et les captures de VIT-29. Elle passera sur `main` après la fusion de #374 |
 | Dossier de travail | `..\travaux-planner\vit-30-page-planification` |
 | Plan | à écrire : `docs/conception/vitrine/vit-30-page-planification.md`, plan court (modèle `docs/plan/modeles/conception.md`) |
+| Skill | `.claude/skills/audit-vitrine` (§ 1, 3 et 5 ; sortie collée dans la PR avant la fusion). Il complète `docs/plan/regles-interface.md`, EP-19 et les décisions du chef, qui priment (ajouté par le coordinateur le 8 déc.) |
 
 ## Ce que le chef a décidé (6 déc., outil de questions)
 
