@@ -249,6 +249,26 @@ export const sourceMediaDirect = (id, idMedia) => ({
   headers: entetesAuthentifies(),
 });
 
+// ── Appel d'une séance par l'enseignant (MOB-02, PR B) : en ligne seulement, et aucun nom d'étudiant
+// ne s'écrit sur le téléphone (rien ne passe par le cache) ─────────────────────────────────────
+
+/**
+ * Liste d'appel : { seance, appel: { ouvert, ouvert_le, ferme_le } | null, presents, retards,
+ * etudiants: [{ id_user, nom, prenom, present, statut, motif, source, marque_le, verifie }] }.
+ * Le serveur décide (403 si la séance n'est pas la sienne).
+ */
+export const chargerAppel = (id) => planner(`/presences/seances/${encodeURIComponent(id)}`);
+
+/** Ouvre (ou rouvre) l'appel : le serveur refuse un autre jour que celui de la séance (409). */
+export const ouvrirAppel = (id) => planner(`/presences/seances/${encodeURIComponent(id)}/ouvrir`, { method: 'POST' });
+
+/** Statut d'un étudiant attendu : { statut, present } ; un statut se retouche (rien n'est définitif). */
+export const marquerEtudiant = (id, idUser, statut) =>
+  planner(`/presences/seances/${encodeURIComponent(id)}/etudiants/${encodeURIComponent(idUser)}`, { method: 'PUT', body: { statut } });
+
+/** Ferme l'appel : { presents, statut }, la séance passant à « réalisée ». */
+export const fermerAppel = (id) => planner(`/presences/seances/${encodeURIComponent(id)}/fermer`, { method: 'POST' });
+
 /** Dernière demande de changement de téléphone (R-10) : { id, statut, motif, demandee_le, decidee_le }, ou null. */
 export const chargerDemandeTelephone = async () => (await planner('/presences/telephone/demande'))?.data ?? null;
 

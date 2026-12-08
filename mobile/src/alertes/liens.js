@@ -12,6 +12,8 @@
 
 const ECRANS_AUTORISES = new Set(['/', '/semaine', '/alertes', '/jeux']);
 const ANNONCE = /^\/annonces\/(\d+)$/;
+// Rappel de l'appel envoyé à l'enseignant (MOB-02) : la séance à appeler
+const APPEL = /^\/appel\/(\d{1,10})$/;
 const QUIZ = /^\/jeux\?(partie|resultats)=(\d+)$/;
 const SEMAINE = /^\/emploi-du-temps(?:\/\w+)?\?date=(\d{4}-\d{2}-\d{2})$/;
 const COURS = /^\/mes-cours\/(\d{1,10})\/(\d{1,10})$/;
@@ -25,6 +27,8 @@ export const ecranDeLien = (lien) => {
   if (lien.startsWith('/emploi-du-temps')) return '/semaine';
   const annonce = ANNONCE.exec(lien);
   if (annonce) return `/annonce/${annonce[1]}`;
+  const appel = APPEL.exec(lien);
+  if (appel) return `/appel/${appel[1]}`;
   const cours = COURS.exec(lien);
   if (cours) return `/cours/${cours[1]}-${cours[2]}`;
   const quiz = QUIZ.exec(lien);

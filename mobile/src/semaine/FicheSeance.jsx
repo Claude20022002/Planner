@@ -5,6 +5,9 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { estChangee } from '../../../shared/session.js';
 import { domaineDuLien, lienVisioValide } from '../../../shared/lienVisio.js';
 import { CIBLE_TACTILE, couleurStatut, creerStyles, espace, lineColor, useTheme } from '../theme';
+import { useAuth } from '../auth/AuthContext';
+import { roleDe } from '../auth/regles';
+import { peutFaireLAppel } from '../appel/statuts';
 import Feuille from '../verre/Feuille';
 
 // Ce que dit le bandeau d'une séance qui ne se tient pas comme prévu
@@ -28,12 +31,17 @@ function Ligne({ icone, children, barre = false }) {
  * Détail d'une séance (toucher une séance dans le tableau, la semaine ou le mois) : date, heures,
  * salle, enseignant, groupe ; pour un report, la date et l'heure d'origine barrées puis les
  * nouvelles ; pour une annulation, la mention claire. Lien vers les supports du cours.
+ *
+ * Pour un enseignant (MOB-02), la ligne d'enseignant n'a pas lieu d'être et la séance du jour porte le
+ * bouton « Faire l'appel », quand le serveur en a donné le droit (`peut_appeler`).
  */
 export default function FicheSeance({ seance: s, fermer }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const styles = useStyles();
+  const { utilisateur } = useAuth();
+  const enseignant = roleDe(utilisateur) === 'enseignant';
   if (!s) return null;
 
   const statut = estChangee(s.status) ? s.status : null;
@@ -78,7 +86,7 @@ export default function FicheSeance({ seance: s, fermer }) {
           <Ligne icone="calendar-month-outline">{dateLongue(s.date, i18n.language)}</Ligne>
           <Ligne icone="clock-outline">{`${s.startLabel}–${s.endLabel}`}</Ligne>
           {salle ? <Ligne icone={s.distanciel ? 'laptop' : 'door'}>{salle}</Ligne> : null}
-          {s.teacher ? <Ligne icone="account-tie-outline">{s.teacher}</Ligne> : null}
+          {s.teacher && !enseignant ? <Ligne icone="account-tie-outline">{s.teacher}</Ligne> : null}
           {s.group ? <Ligne icone="account-group-outline">{s.group}</Ligne> : null}
           {s.aDistance && !s.lienVisio && statut !== 'annule' ? <Ligne icone="video-off-outline">{t('app.fiche.visioPasEncore')}</Ligne> : null}
         </View>
@@ -88,6 +96,21 @@ export default function FicheSeance({ seance: s, fermer }) {
           <Pressable onPress={() => Linking.openURL(s.lienVisio)} style={styles.bouton} accessibilityRole="link">
             <MaterialCommunityIcons name="video-outline" size={20} color={theme.couleurs.surAccent} />
             <Text style={styles.boutonTexte}>{t('app.fiche.rejoindre', { domaine: domaineDuLien(s.lienVisio) })}</Text>
+          </Pressable>
+        ) : null}
+
+        {/* Appel de la séance du jour (MOB-02) : le droit vient du serveur, jamais d'une règle locale */}
+        {peutFaireLAppel(s) ? (
+          <Pressable
+            onPress={() => {
+              fermer();
+              router.push(`/appel/${s.id}`);
+            }}
+            style={styles.bouton}
+            accessibilityRole="button"
+          >
+            <MaterialCommunityIcons name="account-check-outline" size={20} color={theme.couleurs.surAccent} />
+            <Text style={styles.boutonTexte}>{t('app.enseignant.appel.faire')}</Text>
           </Pressable>
         ) : null}
 
