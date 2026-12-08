@@ -5,7 +5,7 @@
 | Module | [VIT](../../plan/modules/VIT-site-vitrine.md) · chantier rouvert par le chef le 8 déc. 2026, pour cette seule fonction |
 | Branche | `feat/vit-31-ouverture-accueil`, depuis `origin/main` (`df0c69d9`) |
 | Rédigé par | agent de Cursor, le 2026-12-08 |
-| **Validé** | en attente du coordinateur ; les phrases du § 3 attendent le chef |
+| **Validé** | coordinateur, 8 déc. 2026 ; phrases du § 4.2 au chef |
 
 Plan court. Aucun code avant la ligne « Validé ». Taille S : une section, un prop, pas de migration, pas de sécurité.
 
