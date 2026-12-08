@@ -17,6 +17,11 @@ export const classQuizActif = async () => (await identite()).classquiz_actif ===
 export const lecturesSupportsActives = async () =>
     (await ConfigurationEtablissement.findByPk(1, { attributes: ["lectures_supports_actives"] }))?.lectures_supports_actives === true;
 
+/** COU-04 : aucune mise en cache, et verrou partagé lors d'une écriture. */
+export const questionsClasseActives = async (transaction) => (await ConfigurationEtablissement.findByPk(1, {
+    attributes: ["questions_classe_actives"], transaction, lock: transaction?.LOCK.SHARE,
+}))?.questions_classe_actives === true;
+
 export const MESSAGE_CLASSQUIZ_FERME = "ClassQuiz n'est pas ouvert pour cet établissement";
 
 /** Lève une erreur 503 si ClassQuiz est éteint pour cette école. */

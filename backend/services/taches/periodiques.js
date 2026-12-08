@@ -10,6 +10,7 @@ import sequelize from "../../config/db.js";
 import { dansEtablissement } from "../../contexte/etablissement.js";
 import { etablissementsServis } from "../../middleware/etablissementMiddleware.js";
 import { purgerLecturesSupports } from "../cours/lecturesSupports.js";
+import { purgerQuestionsClasse } from "../cours/questions/purge.js";
 
 // Un verrou MySQL vaut pour tout le serveur de bases : le nom de la base évite qu'une base de test
 // et la production, sur le même serveur, se bloquent l'une l'autre (64 caractères au plus)
@@ -76,5 +77,14 @@ export const purgerOuverturesDesEcoles = async (maintenant = new Date()) => {
         await passage("purge-ouvertures-supports", () => dansEtablissement(ecole, () =>
             purgerLecturesSupports(maintenant).catch(() => { throw new Error("purge des ouvertures indisponible"); })
         ), (n) => n ? `ouvertures expirées supprimées (${n})` : null, ecole.sequelize);
+    }
+};
+
+/** COU-04 : les délais continuent à s'appliquer après fermeture de la fonction. */
+export const purgerQuestionsDesEcoles = async (maintenant = new Date()) => {
+    for (const ecole of etablissementsServis()) {
+        await passage("purge-questions-classe", () => dansEtablissement(ecole, () =>
+            purgerQuestionsClasse(maintenant).catch(() => { throw new Error("purge des questions indisponible"); })
+        ), ({ fils, signalements }) => fils || signalements ? `fils expirés : ${fils}, signalements expirés : ${signalements}` : null, ecole.sequelize);
     }
 };
