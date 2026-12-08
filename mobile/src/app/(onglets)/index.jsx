@@ -100,12 +100,14 @@ export default function Tableau() {
   const duJour = jours.find((j) => j.date === aujourdhui)?.items ?? [];
   const prochainJour = jours.find((j) => j.date > aujourdhui);
   const codeVedette = vedette?.session.courseCode;
+  // MOB-02 : le tableau d'un enseignant n'a pas de bloc « supports » (bibliothèque, bloc E)
+  const enseignant = roleDe(utilisateur) === 'enseignant';
 
   // Supports du cours en vedette (bibliothèque) : discret si StudyLib est indisponible
   useEffect(() => {
-    if (!codeVedette) return;
+    if (!codeVedette || enseignant) return;
     chargerSupports([codeVedette]).then(setSupports).catch(() => setSupports({}));
-  }, [codeVedette]);
+  }, [codeVedette, enseignant]);
 
   // Le scan a son onglet, au milieu de la barre du bas : la barre de titre ne garde que les alertes
   const cloche = (
