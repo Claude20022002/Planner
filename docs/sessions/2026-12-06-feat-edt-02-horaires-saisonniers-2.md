@@ -55,6 +55,20 @@ L'étape 4 du plan, le site : la fenêtre d'aperçu, le calendrier, les textes, 
 - ESLint passe sur les fichiers touchés. `verifier-neutre` passe. Le diff du site n'a ni `left`/`right` ni texte en dur.
 - Tous les tests ont tourné sur ma base (conteneur `hestim_mysql_test_edt02`, port 3317) et sur mes ports de parcours (5061, 5164).
 
+## Correctif du 8 décembre (relecture du coordinateur sur #391)
+
+Le coordinateur a relu la PR d'EDT-02a le 6 déc. Trois points, tous corrigés ici.
+
+- **Les avis ne partaient pas sur les téléphones.** `notification.afterCreate` planifie la poussée ; `Notification.bulkCreate` ne déclenche pas ce crochet. `envoyerALaFois` (`services/planning/avisHoraire.js`) passe désormais `{ individualHooks: true }`, comme les quatre autres appels du dépôt (`rappelAppel.js`, `envoiEdt.js`, `annonces.js` deux fois). Le lot reste une seule requête. **Preuve** : `horairesSaisonniers.test.js`, « Avis poussés sur les téléphones » — un faux client Expo et deux jetons (enseignant, étudiant) ; `avisConfirmation` doit produire deux poussées, avec les bons liens. Revenir au `bulkCreate` nu fait échouer ce test.
+- **Deux parcours rouges en CI, dus aux données d'EDT-02a et non au serveur.**
+  - `affectations.spec.cjs` : la table des séances est paginée côté serveur (10 lignes), et les 7 séances de juillet 2027 de la filière HOR passent devant la séance de janvier que le parcours crée (`1–10 sur 18`). Le parcours demande 50 lignes (`"MuiTablePagination-select"`) avant d'ouvrir le formulaire.
+  - `entreRoles.spec.cjs` : deux classes portent le nom « Algorithmique » (IIA-3A et IIA-3B). Le titre attendu est un titre de niveau 2 (`PageHeader` de l'espace de classe), les cartes de « Mes classes » sont des titres de niveau 3 : l'attente se résolvait sur deux éléments et échouait en mode strict. Le test passait auparavant par hasard, avec une seule carte visible. Ajout de `level: 2`.
+- **Essai en `dir="rtl"` (contrôle n° 13).** Nouveau test dans `horaires-saisonniers.spec.cjs`, avant celui du téléphone (qui supprime la période) : `localStorage.hp.lang = 'ar'` (l'arabe n'est pas au sélecteur, mais `i18n/index.js` applique la direction), la page est bien `rtl`, la fenêtre d'aperçu aussi, les heures gardent leur sens (`09:00–10:30 → 10:00–11:30`), axe-core passe, pas de défilement horizontal, et une capture est jointe au rapport CI (`apercu-horaires-arabe`).
+
+Une nuance de mesure, à ne pas oublier dans la PR : la mesure du 6 déc. (28 s un par un, 2 s en lots de 1 000) a été prise sans les crochets. Avec `individualHooks`, Sequelize écrit une ligne par avis (`Promise.all` de `instance.save()`), donc le lot n'est plus une seule requête. Les deux chiffres sont à refaire sur la base de test avant d'être cités ; entre les deux options que le coordinateur laissait (« `individualHooks` ou un envoi explicite »), j'ai gardé `individualHooks`, comme les quatre autres avis du dépôt.
+
+Vérifié le 8 déc. : ESLint sur les cinq fichiers touchés (0 erreur), unitaires serveur **1 042 sur 1 042**, `verifier-neutre` et `verifier-ton` verts. Les tests d'intégration et les parcours n'ont pas pu être rejoués en local (Docker arrêté) : ils tournent en CI sur cette branche. La capture RTL sera produite par la CI, pour la même raison.
+
 ## Mesures (RI-37)
 
 | Mesure | Valeur |
@@ -81,7 +95,7 @@ L'étape 4 du plan, le site : la fenêtre d'aperçu, le calendrier, les textes, 
 10. **Non, en partie.** Les textes sont traduits en fr et en en, dans les mots de l'école. **Pas d'arabe** : le site n'a que fr et en (RI-28 demande aussi ar). **Les avis sont écrits en français par le serveur** (question 19, écart à EP-16, accepté par le chef).
 11. **Oui.** L'aperçu (8 à 9 s à 5 000 séances) montre un indicateur. Il reste sous 10 s, donc sans progression ni « Arrêter ». La confirmation ajoute environ 2 s d'avis à 3 000 étudiants.
 12. **Oui.** Sous 700 px, la fenêtre passe en plein écran ; elle est testée à 390 px. Rien ne dépend du survol. Le zoom à 200 % n'est pas testé à part : il revient à une largeur de 640 px, donc au plein écran.
-13. **Oui pour le diff, non testé en `dir="rtl"`.** Marges en `paddingInlineStart`, aucune propriété gauche ou droite. Pas d'essai en RTL, faute d'arabe.
+13. **Oui, avec un essai en `dir="rtl"`.** Marges en `paddingInlineStart`, aucune propriété gauche ou droite. Depuis le 8 déc., un test force la direction (`localStorage.hp.lang = 'ar'`) : la fenêtre suit le sens de la page, les horaires ne s'inversent pas, axe-core passe, pas de défilement horizontal, capture jointe au rapport. L'arabe reste absent des textes (point 10).
 14. **Oui.** Voir les mesures ci-dessus.
 
 ## Écarts avec le plan
