@@ -69,6 +69,15 @@ test("les cumuls refusés portent leur code (§ 4.1)", async () => {
     expect([filiereInconnue.status, filiereInconnue.body.code]).toEqual([400, "portee_invalide"]);
 });
 
+test("une liste qui n'en est pas une est refusée en 400, jamais une panne", async () => {
+    const client = await connecte(admin);
+    const cible = await createUser("enseignant");
+    const rolesTexte = await client.send("put", `/api/users/${cible.id_user}/roles`, { roles: "direction" });
+    expect([rolesTexte.status, rolesTexte.body.code]).toEqual([400, "roles_invalides"]);
+    const porteesTexte = await client.send("put", `/api/users/${cible.id_user}/roles`, { roles: ["enseignant"], portees: "ecole" });
+    expect([porteesTexte.status, porteesTexte.body.code]).toEqual([400, "portees_invalides"]);
+});
+
 test("un rôle à portée s'écrit avec sa portée, au journal et dans les responsables de filière", async () => {
     const client = await connecte(admin);
     const cible = await createUser("enseignant");

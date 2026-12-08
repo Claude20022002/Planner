@@ -28,11 +28,18 @@ export const verifierDernierAdminSysteme = async (idUser, { transaction } = {}) 
 
 const cle = (p) => [p.role, p.type, p.id_filiere ?? "", p.niveau ?? "", p.cycle ?? ""].join("|");
 
+/** Une liste saisie est un tableau ; sinon 400, jamais un TypeError pris pour une panne (500). */
+const exigerTableau = (valeur, champ, code) => {
+    if (!Array.isArray(valeur)) throw new ErreurMetier(`Le champ « ${champ} » doit être une liste`, 400, code);
+};
+
 /** Remplace d'un bloc les rôles et les portées d'un compte ; renvoie ses nouveaux rôles. */
 export const remplacerRoles = async (acteur, idCible, { roles = [], portees = [], fin_le = null } = {}, { contexte = null } = {}) => {
     await avecRoles(acteur);
     if (!codesRoles(acteur).includes("admin_systeme")) throw new ErreurMetier("Réservé à l'administrateur système", 403, "droit_requis");
     if (Number(idCible) === acteur.id_user) throw new ErreurMetier("Vous ne pouvez pas changer vos propres rôles", 403, "soi_meme");
+    exigerTableau(roles, "roles", "roles_invalides");
+    exigerTableau(portees, "portees", "portees_invalides");
     const nouvellesPortees = [...new Map(portees.map(normaliserPortee).map((p) => [cle(p), p])).values()];
     const nouveauxRoles = verifierRoles(roles, nouvellesPortees, { finLe: fin_le });
 

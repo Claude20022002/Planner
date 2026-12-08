@@ -89,3 +89,18 @@ suite passe. Lancer l'intégration avec `--testTimeout=240000` sur cette machine
 - Rien de `main`, rien dans `docs/plan/suivi.md` ni `docs/plan/decisions.md`.
 - Prochaine étape : **lot c1** (comptes, identité, configuration, statistiques) puis **c2**
   (référentiel, préparation, enseignants, étudiants, planification), sur une branche par lot.
+
+## Correctif du 8 décembre (relecture du coordinateur, point 3 de #435)
+
+Le coordinateur signale que `remplacerRoles` répond **500** quand `roles` ou `portees` ne sont pas des
+tableaux : `portees.map` et `[...new Set(roles)]` lèvent un `TypeError` que le gestionnaire d'erreurs
+prend pour une panne, alors que c'est une saisie fautive.
+
+- `services/habilitations/attribution.js` : `exigerTableau` vérifie les deux listes après les
+  contrôles d'autorisation (403 hors rôle, 403 `soi_meme`), avant tout appel à `.map` ; code
+  `roles_invalides` / `portees_invalides`, statut 400.
+- `tests/integration/habilitations/attribution.test.js` : un cas qui envoie `"direction"` à la place
+  d'une liste de rôles et `"ecole"` à la place d'une liste de portées, et attend 400 + code.
+
+Vérifié : ESLint 0 erreur ; unitaires backend **901/901**. Le cas ajouté est un test d'intégration :
+Docker est arrêté sur le poste, il sera joué par la CI (suite `habilitations`).
