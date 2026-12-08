@@ -135,3 +135,29 @@ droit d'écriture de R87).
 Règles : pas de code hors du plan ; questions avant toute supposition ; fiche de session à jour ;
 suivi.md et decisions.md non modifiés ; jamais main.
 ```
+
+## Correctif du 8 décembre (relecture du coordinateur, point 2 de #435)
+
+Le coordinateur signale que #440 garde la création et la suppression d'un devoir par `devoirs.lire`,
+un droit de **lecture** que le rôle 4 possède : le responsable pédagogique pouvait donc donner et
+supprimer un devoir, alors que l'annexe (R87, R91) réserve ces deux gestes à l'enseignant. Le
+contrôle interne des services s'appuyait en outre sur `Users.role`, simple image de compatibilité, et
+non sur les rôles du compte.
+
+- `services/habilitations/matrice.js` : nouveau droit `devoirs.ecrire` = `ecrire(ENS)` ; `devoirs.lire`
+  (ENS, PED) reste la lecture, `devoirs.rendre` (ETU) le rendu.
+- `routes/devoirRoutes.js` : `POST /` (R87) et `DELETE /:id` (R91) passent à
+  `exigerDroit("devoirs.ecrire")` ; l'en-tête dit désormais les trois droits.
+- `routes/devoirFichierRoutes.js` : la création d'un devoir fichier (même route, `type: "fichier"`)
+  est gardée par le même droit.
+- `services/quiz/devoirs.js` (`creerDevoir`) et `services/devoirs/rendusFichier.js`
+  (`creerDevoirFichier`) : le contrôle passe de `user.role !== "enseignant"` à `aDroit(user,
+  "devoirs.ecrire")`, avec le code `droit_requis`.
+- Tests : `tests/habilitations/matrice.test.js` (ENS écrit, PED lit sans écrire, ETU rend sans écrire ;
+  INT sans aucun des trois), `tests/integration/devoirs.test.js` (le rôle 4 lit, ne donne ni ne
+  supprime) et `tests/integration/devoirsFichier.test.js` (le rôle 4 ne crée pas un devoir fichier).
+
+Vérifié : unitaires backend **901/901** ; ESLint 0 erreur (l'avertissement `max-lines` de
+`services/quiz/devoirs.js` existait avant) ; `verifier-ton.mjs` et `verifier-neutre.mjs` verts. Les
+deux cas d'intégration ajoutés seront joués par la CI : Docker est arrêté sur le poste, donc pas de
+MySQL jetable dans cette session.

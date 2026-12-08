@@ -29,9 +29,10 @@ import devoirFichierRoutes from "./devoirFichierRoutes.js";
  * Devoirs fermés (DEVOIRS_ACTIFS éteinte, lot D-2) : toutes répondent 503, sauf la première.
  *
  * ADM-01 (annexe adm-01-routes.md, R85 à R91) : `devoirs.lire` pour l'enseignant et le responsable
- * pédagogique (la liste, le sujet, les résultats, la suppression) ; `devoirs.rendre` pour l'étudiant
- * (la liste de ses devoirs, le sujet, le rendu). Les deux se cumulent pour lire un devoir, le
- * service tranchant ensuite (404 hors de ses devoirs).
+ * pédagogique (la liste, le sujet, les résultats) ; **`devoirs.ecrire` pour l'enseignant seul** (R87
+ * donner un devoir, R91 le supprimer) ; `devoirs.rendre` pour l'étudiant (la liste de ses devoirs, le
+ * sujet, le rendu). Les deux droits de lecture se cumulent pour lire un devoir, le service tranchant
+ * ensuite (404 hors de ses devoirs).
  */
 const router = express.Router();
 router.use(authenticateToken);
@@ -60,7 +61,7 @@ router.get("/", unDesDroits("devoirs.lire", "devoirs.rendre"), planification(asy
     res.json({ data: await devoirsDe(req.user) });
 }));
 
-router.post("/", exigerDroit("devoirs.lire"), planification(async (req, res) => {
+router.post("/", exigerDroit("devoirs.ecrire"), planification(async (req, res) => {
     res.status(201).json(await creerDevoir(req.user, req.body ?? {}));
 }));
 
@@ -76,7 +77,7 @@ router.get("/:id/resultats", exigerDroit("devoirs.lire"), planification(async (r
     res.json(await resultatsDuDevoir(req.user, req.params.id));
 }));
 
-router.delete("/:id", exigerDroit("devoirs.lire"), planification(async (req, res) => {
+router.delete("/:id", exigerDroit("devoirs.ecrire"), planification(async (req, res) => {
     res.json(await supprimerDevoir(req.user, req.params.id));
 }));
 

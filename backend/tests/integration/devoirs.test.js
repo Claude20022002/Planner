@@ -4,6 +4,7 @@ import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginA
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { AnneeUniversitaire, Appartenir, CoursComposante, Devoir, Enseignement, EnseignementEnseignant, Groupe, Notification, Periode } from "../../models/index.js";
 import { definirClientClassQuiz } from "../../services/quiz/devoirs.js";
+import { remplacerRoles } from "../../services/habilitations/attribution.js";
 
 /**
  * Devoirs notés : un enseignant donne l'un de ses quiz ClassQuiz en devoir dans son module ;
@@ -187,6 +188,18 @@ describe("Faire le devoir", () => {
             process.env.DEVOIRS_ACTIFS = "true";
         }
         expect((await eleve.get("/api/devoirs")).status).toBe(200);
+    });
+
+    test("le rôle 4 lit les devoirs de sa portée, sans en donner ni en supprimer (R86, R87, R91)", async () => {
+        const admin = await createUser("admin");
+        const ped = await createUser("enseignant");
+        await remplacerRoles(admin, ped.id_user, { roles: ["resp_pedagogique"], portees: [{ role: "resp_pedagogique", type: "ecole" }] });
+        const client = await loginAs(ped);
+        expect((await client.get("/api/devoirs")).status).toBe(200);
+        const corps = { quiz_id: QUIZ_ID, id_cours: fixture.cours.id_cours, date_limite: demain() };
+        expect((await client.send("post", "/api/devoirs", corps)).status).toBe(403);
+        expect((await client.send("delete", `/api/devoirs/${idDevoir}`)).status).toBe(403);
+        expect(await Devoir.count()).toBe(1);
     });
 
     test("suppression réservée aux enseignants du module", async () => {

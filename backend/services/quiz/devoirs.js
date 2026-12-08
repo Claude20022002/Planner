@@ -9,7 +9,7 @@ import { groupesDeLEtudiant, inscritsDuModule, modulesDuJoueur, peutProposerDans
 import { creerNotificationsMultiples } from "../../utils/notificationHelper.js";
 import { mesClasses, peutViserClasse } from "../planning/mesClasses.js";
 import { coupleDuModule, dansSaPortee } from "../cours/droits.js";
-import { porteesDuDroit } from "../habilitations/matrice.js";
+import { aDroit, porteesDuDroit } from "../habilitations/matrice.js";
 import { conditionPortee } from "../habilitations/portee.js";
 import { idCompte } from "../oidc/provider.js";
 import { appelerClassQuiz, cheminSigne, definirClientClassQuiz, signatureClassQuiz } from "./clientClassQuiz.js";
@@ -207,7 +207,9 @@ const enTete = (d) => ({
  */
 export const creerDevoir = async (user, donnees = {}) => {
     const { quiz_id: quizId, id_cours: idCours, id_groupe: idGroupe = null, date_limite: dateLimite, type = "quiz" } = donnees;
-    if (user.role !== "enseignant") throw new ErreurMetier("Réservé aux enseignants", 403);
+    // ADM-01 (R87) : le droit nommé d'abord, les rôles du compte relus à chaque requête ; Users.role
+    // n'est qu'une image de compatibilité, et le rôle 4 lit sans donner
+    if (!aDroit(user, "devoirs.ecrire")) throw new ErreurMetier("Réservé aux enseignants", 403, "droit_requis");
     const cours = await coursOuErreur(idCours);
     // Module de ses services, ou dont il a une classe à son emploi du temps (remplacement)
     const classes = await mesClasses(user);
