@@ -30,7 +30,7 @@ au § 1 sur les messages d'erreur). **Le plan n'est toujours pas validé par le 
 ## Vérifié
 
 - `npm run build`, `npm run test:unit` : 198 tests, 197 passent, 1 sauté (déjà avant), 0 échec.
-- `npm run test:poids` : page la plus lourde 184,2 Ko ; `/fr/contact/` 66,1 Ko avant le correctif (mesure EP-19).
+- `npm run test:poids` : page la plus lourde 184,2 Ko ; `/fr/contact/` 67,1 Ko après le correctif (66,1 avant, mesure EP-19).
 - `node scripts/verifier-neutre.mjs` (racine) : vert. `nginx/generer-csp.py dist` : `form-action 'none'` reste sur `/fr/contact/`.
 - Edge piloté par Playwright (le Chromium de Playwright n'est pas installé sur ce poste) : axe-core sans violation en FR et EN, à
   390 et 1440 px, avec les erreurs affichées ; contour 3 px sur les cinq champs ; aucune erreur sur un champ ouvert puis quitté ;
