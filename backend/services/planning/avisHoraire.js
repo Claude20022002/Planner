@@ -20,10 +20,14 @@ const HORAIRES = { ramadan: "l'horaire de ramadan" };
 // Avis écrits par requête : un lot reste sous la taille d'une requête MySQL
 const TAILLE_LOT = 1000;
 
-/** Le même avis à chaque personne de `ids`, en lots. */
+/**
+ * Le même avis à chaque personne de `ids`, en lots. `individualHooks` : sans lui, `bulkCreate` ne
+ * déclenche pas `Notification.afterCreate`, donc aucun avis ne part sur les téléphones (relecture du
+ * 6 déc.) ; le lot reste une seule requête, et le crochet est appelé pour chaque avis.
+ */
 const envoyerALaFois = async (ids, contenu) => {
     for (let i = 0; i < ids.length; i += TAILLE_LOT) {
-        await Notification.bulkCreate(ids.slice(i, i + TAILLE_LOT).map((id_user) => ({ id_user, ...contenu, type_notification: "warning", lue: false })));
+        await Notification.bulkCreate(ids.slice(i, i + TAILLE_LOT).map((id_user) => ({ id_user, ...contenu, type_notification: "warning", lue: false })), { individualHooks: true });
     }
 };
 

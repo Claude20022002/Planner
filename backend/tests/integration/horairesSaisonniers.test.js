@@ -2,7 +2,9 @@ import { resetDatabase, closeDatabase, createUser, loginAs } from "./helpers/tes
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { lignesDuMois } from "../../services/calendrier/envoiEdt.js";
 import { aujourdhui, validerAffectation } from "../../services/planning/affectationRules.js";
-import { Affectation, Appartenir, Campus, Cours, Creneau, EnvoiEdt, Evenement, Filiere, Groupe, Notification, Salle } from "../../models/index.js";
+import { avisConfirmation } from "../../services/planning/avisHoraire.js";
+import { attendreFilePush, definirClientPush } from "../../services/push.js";
+import { Affectation, Appartenir, Campus, Cours, Creneau, EnvoiEdt, Evenement, Filiere, Groupe, Notification, PushToken, Salle } from "../../models/index.js";
 
 /**
  * EDT-02 : horaires saisonniers (plan docs/conception/emploi-du-temps/edt-02-horaires-saisonniers.md, § 8).
@@ -86,7 +88,7 @@ beforeAll(async () => {
         j2: await seance(JEUDI, c.jeudiContinue, exe, profC, g2), // même enseignant, régime continue
         vendredi: await seance(VENDREDI, c.vendredi1, td1, profA, g1), // lendemain : ne change pas
     };
-    ref = { td1, seances };
+    ref = { td1, seances, etudiant };
     await publier(td1, "2027-05");
 
     const creation = await clients.admin.send("post", "/api/evenements", {
@@ -242,5 +244,35 @@ describe("Période confirmée", () => {
         expect(reponse.status).toBe(200);
         expect(reponse.body.evenement.date_confirmee).toBe(false);
         expect(await heuresGroupe(ref.td1.id_groupe, ref.seances.j1.id_affectation)).toBe("09:00-10:45");
+    });
+});
+
+describe("Avis poussés sur les téléphones (relecture du 6 déc.)", () => {
+    const jeton = (nom) => `ExponentPushToken[${nom}]`;
+    let appels;
+
+    // Le service Expo est remplacé par un faux client, comme dans push.test.js
+    beforeAll(async () => {
+        appels = [];
+        definirClientPush({
+            chunkPushNotifications: (messages) => [messages],
+            sendPushNotificationsAsync: async (lot) => {
+                appels.push(lot);
+                return lot.map(() => ({ status: "ok", id: "ticket" }));
+            },
+        });
+        await PushToken.bulkCreate([
+            { id_user: ref.seances.m1.id_user_enseignant, token: jeton("edt-prof"), plateforme: "android" },
+            { id_user: ref.etudiant.id_user, token: jeton("edt-etudiant"), plateforme: "android" },
+        ]);
+    });
+    afterAll(() => definirClientPush(null));
+
+    test("un avis par personne, chacun poussé : le lot déclenche le crochet de chaque avis", async () => {
+        const envoyes = await avisConfirmation(periode, [ref.seances.m1]);
+        await attendreFilePush();
+        expect(envoyes).toBe(2);
+        expect(appels.flat().map((m) => m.to).sort()).toEqual([jeton("edt-etudiant"), jeton("edt-prof")].sort());
+        expect(appels.flat().map((m) => m.data.lien).sort()).toEqual(["/emploi-du-temps/etudiant", "/mes-affectations"]);
     });
 });
