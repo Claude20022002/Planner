@@ -1,15 +1,23 @@
 /**
- * Règles de l'accès à l'application (MOB-11), sans React pour être testées seules :
- * où va un compte après la connexion, et lecture du lien de réinitialisation collé.
+ * Règles de l'accès à l'application (MOB-11, MOB-02), sans React pour être testées seules :
+ * qui entre et où va un compte après la connexion, et lecture du lien de réinitialisation collé.
  */
 
+// Liste fermée : MOB-02 ouvre l'application aux enseignants (permanent ou vacataire), et à eux seuls
+// avec les étudiants ; `admin` et `personnel` restent refusés, même avec le rôle « enseignant » dans
+// la matrice d'ADM‑01 (question 2 du plan MOB-02).
+const ROLES = ['etudiant', 'enseignant'];
+
+/** Rôle de l'application pour un compte (`etudiant` ou `enseignant`), ou null s'il est refusé. */
+export const roleDe = (user) => (ROLES.includes(user?.role) ? user.role : null);
+
 /**
- * Après une connexion ou au démarrage : l'application est réservée aux étudiants ; un mot de
- * passe provisoire doit être changé avant tout le reste (le serveur bloque déjà les autres routes).
+ * Après une connexion ou au démarrage : un mot de passe provisoire doit être changé avant tout le
+ * reste (le serveur bloque déjà les autres routes).
  * @returns {'role' | 'motDePasseAChanger' | 'connecte'}
  */
 export const etatApresConnexion = (user) => {
-  if (user?.role !== 'etudiant') return 'role';
+  if (!roleDe(user)) return 'role';
   return user.must_change_password ? 'motDePasseAChanger' : 'connecte';
 };
 

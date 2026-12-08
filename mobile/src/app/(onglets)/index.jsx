@@ -10,6 +10,7 @@ import Spotlight from '../../board/Spotlight';
 import DepartureRow from '../../board/DepartureRow';
 import FicheSeance from '../../semaine/FicheSeance';
 import { useAuth } from '../../auth/AuthContext';
+import { roleDe } from '../../auth/regles';
 import { chargerAlertes, chargerSupports, chargerTableau } from '../../api/donnees';
 import { ErreurApi } from '../../api/client';
 import { ecrireCache, lireCache } from '../../cache';
@@ -28,7 +29,11 @@ const reviver = (s) => ({ ...s, start: s.start ? new Date(s.start) : null, end: 
  */
 const lireTableau = async (utilisateur, silencieux) => {
   try {
-    const [{ seances }, alertes] = await Promise.all([chargerTableau(HORIZON_TABLEAU_JOURS), utilisateur ? chargerAlertes(utilisateur.id_user).catch(() => []) : []]);
+    const [{ seances }, alertes] = await Promise.all([
+      // MOB-02 : l'enseignant lit sa route, de la même forme
+      chargerTableau(HORIZON_TABLEAU_JOURS, { role: roleDe(utilisateur) }),
+      utilisateur ? chargerAlertes(utilisateur.id_user).catch(() => []) : [],
+    ]);
     const le = new Date();
     ecrireCache('tableau', { seances, alertes }, le);
     return { seances, alertes, le, etat: { chargement: false, erreur: false, horsLigne: false, le: le.toISOString(), rafraichit: false } };

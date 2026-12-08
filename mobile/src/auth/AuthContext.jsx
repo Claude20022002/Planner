@@ -5,8 +5,9 @@ import { viderCache } from '../cache';
 import { etatApresConnexion } from './regles';
 
 /**
- * Session de l'étudiant : jetons dans le trousseau sécurisé, profil relu au démarrage (/auth/me).
- * L'application V1 est réservée aux étudiants ; un autre rôle est refusé et sa session fermée.
+ * Session de l'étudiant ou de l'enseignant : jetons dans le trousseau sécurisé, profil relu au
+ * démarrage (/auth/me). MOB-02 ouvre l'application aux comptes `enseignant` ; tout autre rôle est
+ * refusé et sa session fermée.
  * MOB-11 : un mot de passe provisoire garde la session (état « motDePasseAChanger ») jusqu'à son
  * changement dans l'application ; un compte à double authentification saisit son code ici.
  * États : chargement · deconnecte · motDePasseAChanger · connecte.

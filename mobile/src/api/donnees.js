@@ -23,12 +23,18 @@ export const versSeance = (a) => {
     courseType: composante?.type || seance.courseType,
     distanciel: composante?.modalite === 'distanciel',
     mention: composante?.mention || null,
+    // MOB-02 : le serveur calcule le droit d'appel de l'enseignant ; l'application le lit tel quel
+    peutAppeler: a.peut_appeler === true,
   };
 };
 
-/** Séances de l'étudiant connecté entre deux dates (annulées comprises) */
-export const chargerSeances = async (du, au) => {
-  const reponse = await planner(`/emplois-du-temps/moi?du=${toLocalISODate(du)}&au=${toLocalISODate(au)}`);
+/**
+ * Séances du compte connecté entre deux dates (annulées comprises). MOB-02 : l'enseignant a sa propre
+ * route, de la même forme ; `/moi` reste réservé aux étudiants côté serveur.
+ */
+export const chargerSeances = async (du, au, role = 'etudiant') => {
+  const chemin = role === 'enseignant' ? '/emplois-du-temps/enseignant/moi' : '/emplois-du-temps/moi';
+  const reponse = await planner(`${chemin}?du=${toLocalISODate(du)}&au=${toLocalISODate(au)}`);
   return {
     groupes: reponse.groupes,
     seances: (reponse.seances || []).map(versSeance).sort(byStart),
@@ -38,7 +44,8 @@ export const chargerSeances = async (du, au) => {
   };
 };
 
-export const chargerTableau = async (horizonJours, maintenant = new Date()) => chargerSeances(maintenant, ajouterJours(maintenant, horizonJours));
+export const chargerTableau = async (horizonJours, { maintenant = new Date(), role = 'etudiant' } = {}) =>
+  chargerSeances(maintenant, ajouterJours(maintenant, horizonJours), role);
 
 /** Alertes non lues (reports, annulations, changements) */
 export const chargerAlertes = async (idUser, { nonLues = true } = {}) => {

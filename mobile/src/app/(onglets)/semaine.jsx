@@ -7,6 +7,8 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { formatDayLabel, groupByDay, toLocalISODate } from '../../../../shared/session.js';
 import { maintenantEcole } from '../../../../shared/dates.js';
 import Ecran, { Message } from '../../board/Ecran';
+import { useAuth } from '../../auth/AuthContext';
+import { roleDe } from '../../auth/regles';
 import { chargerSeances } from '../../api/donnees';
 import { ecrireCache, lireCache } from '../../cache';
 import useRafraichissement from '../../hooks/useRafraichissement';
@@ -38,9 +40,9 @@ const reviver = (s) => ({ ...s, start: s.start ? new Date(s.start) : null, end: 
  * Séances, événements et examens d'une période ; sans réseau, la dernière copie enregistrée sur
  * le téléphone (horsLigne, avec son heure), ou une erreur s'il n'y en a pas.
  */
-const lirePeriode = async (du, au, cle) => {
+const lirePeriode = async (du, au, cle, role) => {
   try {
-    const { seances, evenements, examens } = await chargerSeances(du, au);
+    const { seances, evenements, examens } = await chargerSeances(du, au, role);
     ecrireCache(cle, { seances, evenements, examens });
     return { cle, seances, evenements, examens, erreur: false, horsLigne: null };
   } catch {
@@ -66,6 +68,9 @@ export default function Semaine() {
   const margeBas = useMargeOnglets();
   const { t, i18n } = useTranslation();
   const { date: dateDuLien } = useLocalSearchParams();
+  // MOB-02 : l'enseignant lit sa route, de la même forme que celle de l'étudiant
+  const { utilisateur } = useAuth();
+  const role = roleDe(utilisateur);
   const dateDemandee = /^\d{4}-\d{2}-\d{2}$/.test(String(dateDuLien ?? '')) ? new Date(`${dateDuLien}T12:00:00`) : null;
   const [vue, setVue] = useState('liste');
   const [lundi, setLundi] = useState(() => lundiDe(dateDemandee ?? maintenantEcole()));
@@ -107,13 +112,13 @@ export default function Semaine() {
 
   const charger = useCallback(
     () =>
-      lirePeriode(du, au, cle).then((lu) => {
+      lirePeriode(du, au, cle, role).then((lu) => {
         setResultat(lu);
         setRafraichit(false);
       }),
     // du et au découlent de la clé
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [cle]
+    [cle, role]
   );
   useEffect(() => {
     charger();
