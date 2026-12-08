@@ -7,7 +7,7 @@ import { domaineDuLien, lienVisioValide } from '../../../shared/lienVisio.js';
 import { CIBLE_TACTILE, couleurStatut, creerStyles, espace, lineColor, useTheme } from '../theme';
 import { useAuth } from '../auth/AuthContext';
 import { roleDe } from '../auth/regles';
-import { peutFaireLAppel } from '../appel/statuts';
+import { peutFaireLAppel, peutPreparerHorsLigne } from '../appel/statuts';
 import Feuille from '../verre/Feuille';
 
 // Ce que dit le bandeau d'une séance qui ne se tient pas comme prévu
@@ -114,6 +114,22 @@ export default function FicheSeance({ seance: s, fermer }) {
           </Pressable>
         ) : null}
 
+        {/* Hors ligne (MOB-08) : préparer la séance pendant qu'il y a du réseau */}
+        {peutPreparerHorsLigne(s) ? (
+          <Pressable
+            onPress={() => {
+              fermer();
+              router.push(`/appel/horsLigne/${s.id}`);
+            }}
+            style={[styles.bouton, styles.boutonSecondaire]}
+            accessibilityRole="button"
+            accessibilityHint={t('app.enseignant.horsLigne.entreeAide')}
+          >
+            <MaterialCommunityIcons name="cloud-download-outline" size={20} color={theme.couleurs.lettre} />
+            <Text style={[styles.boutonTexte, styles.boutonTexteSecondaire]}>{t('app.enseignant.horsLigne.preparer')}</Text>
+          </Pressable>
+        ) : null}
+
         {s.courseCode ? (
           <Pressable
             onPress={() => {
@@ -149,4 +165,6 @@ const useStyles = creerStyles((t) => ({
   barre: { textDecorationLine: 'line-through', color: t.couleurs.lettreAttenuee },
   bouton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, margin: 16, marginTop: 22, minHeight: CIBLE_TACTILE, borderRadius: t.rayons.sm, backgroundColor: t.couleurs.accent },
   boutonTexte: { color: t.couleurs.surAccent, fontFamily: t.polices.panneauGras, fontSize: 16, textTransform: t.capitales, letterSpacing: espace(t, 1) },
+  boutonSecondaire: { backgroundColor: 'transparent', borderWidth: 1, borderColor: t.couleurs.bord },
+  boutonTexteSecondaire: { color: t.couleurs.lettre },
 }));

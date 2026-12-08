@@ -135,6 +135,20 @@ export default function Tableau() {
           </View>
         ) : null}
 
+        {/* Entrée enseignant (MOB-08) : les séances préparées sur cet appareil, lisibles sans réseau */}
+        {enseignant ? (
+          <Pressable onPress={() => router.push('/appel/horsLigne')} style={styles.horsLigne} accessibilityRole="button" accessibilityHint={t('app.enseignant.horsLigne.entreeAide')}>
+            <MaterialCommunityIcons name="cloud-off-outline" size={22} color={couleurs.lettre} />
+            <View style={styles.horsLigneTexte}>
+              <Text style={styles.horsLigneTitre}>{t('app.enseignant.horsLigne.entree')}</Text>
+              <Text style={styles.horsLigneAide} numberOfLines={2}>
+                {t('app.enseignant.horsLigne.entreeAide')}
+              </Text>
+            </View>
+            <MaterialCommunityIcons name="chevron-right" size={22} color={couleurs.lettreAttenuee} />
+          </Pressable>
+        ) : null}
+
         {duJour.length > 0 ? (
           <View>
             <Text style={styles.section}>{t('app.tableau.aujourdhui')}</Text>
@@ -180,6 +194,10 @@ const useStyles = creerStyles((t) => ({
   reessayer: { marginHorizontal: 16, minHeight: CIBLE_TACTILE, justifyContent: 'center' },
   reessayerTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15, textDecorationLine: 'underline' },
   changements: { paddingBottom: 24 },
+  horsLigne: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, marginTop: 16, padding: 14, borderRadius: t.rayons.sm, backgroundColor: t.couleurs.cellule, borderWidth: 1, borderColor: t.couleurs.filet },
+  horsLigneTexte: { flex: 1, gap: 2 },
+  horsLigneTitre: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15 },
+  horsLigneAide: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13 },
   alerte: { paddingHorizontal: 16, paddingVertical: 10, minHeight: CIBLE_TACTILE, borderBottomWidth: 1, borderBottomColor: t.couleurs.filet },
   alerteTitre: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15 },
   alerteTexte: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 14, marginTop: 2 },

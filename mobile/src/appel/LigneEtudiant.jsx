@@ -6,21 +6,24 @@ import { CIBLE_TACTILE, creerStyles, espace, useTheme } from '../theme';
 import { STATUTS_APPEL, statutDe } from './statuts';
 
 // L'icône ne fait que renforcer l'état, toujours écrit à côté (RI-05)
-const ICONE = { present: 'check-circle-outline', retard: 'clock-outline', absent: 'close-circle-outline' };
+const ICONE = { present: 'check-circle-outline', retard: 'clock-outline', absent: 'close-circle-outline', vide: 'checkbox-blank-circle-outline' };
 
 /**
  * Une ligne d'appel (MOB-02, PR B) : le nom, l'état écrit, puis trois choix au toucher (RI-40, aucun
  * glisser). La ligne entière est une cible ; un statut se retouche, donc rien n'est définitif.
+ *
+ * Hors ligne (MOB-08), l'écran passe le statut lui-même : `null` veut dire « pas encore renseigné »,
+ * ce qui n'est pas une absence (seule une absence touchée en est une).
  */
-export default function LigneEtudiant({ etudiant, changer, desactive = false, enAttente = false }) {
+export default function LigneEtudiant({ etudiant, changer, statut: statutDonne, desactive = false, enAttente = false }) {
   const { t } = useTranslation();
   const { couleurs } = useTheme();
   const styles = useStyles();
   const [ouvert, setOuvert] = useState(false);
-  const statut = statutDe(etudiant);
-  const couleur = statut === 'present' ? couleurs.enCours : statut === 'retard' ? couleurs.reporte : couleurs.annule;
+  const statut = statutDonne === undefined ? statutDe(etudiant) : statutDonne;
+  const couleur = statut === 'present' ? couleurs.enCours : statut === 'retard' ? couleurs.reporte : statut === 'absent' ? couleurs.annule : couleurs.lettreAttenuee;
   const nom = `${etudiant.prenom ?? ''} ${etudiant.nom ?? ''}`.trim();
-  const etat = t(`app.enseignant.appel.statuts.${statut}`);
+  const etat = statut ? t(`app.enseignant.appel.statuts.${statut}`) : t('app.enseignant.appel.aRenseigner');
 
   return (
     <View style={styles.bloc}>
@@ -32,7 +35,7 @@ export default function LigneEtudiant({ etudiant, changer, desactive = false, en
         accessibilityLabel={`${nom}, ${etat}`}
         accessibilityHint={t('app.enseignant.appel.ligneAide')}
       >
-        <MaterialCommunityIcons name={ICONE[statut]} size={22} color={couleur} />
+        <MaterialCommunityIcons name={ICONE[statut] ?? ICONE.vide} size={22} color={couleur} />
         <Text style={styles.nom} numberOfLines={1}>
           {nom}
         </Text>

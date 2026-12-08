@@ -1,5 +1,5 @@
 /** MOB-02 (PR B) : règles de l'appel d'une séance — statut d'une ligne, compteur, droit d'appel, refus. */
-import { compter, peutFaireLAppel, raisonDuRefus, statutDe, statutSuivant } from '../src/appel/statuts';
+import { compter, peutFaireLAppel, peutPreparerHorsLigne, raisonDuRefus, statutDe, statutSuivant } from '../src/appel/statuts';
 import { alerteOuvrable, ecranDeLien } from '../src/alertes/liens';
 
 // Séance du 8 décembre 2026 à 09:00, telle que la construit shared/session.js (heure murale)
@@ -53,6 +53,26 @@ describe('peutFaireLAppel', () => {
     expect(peutFaireLAppel(seance({ status: 'annule' }), leJour)).toBe(false);
     expect(peutFaireLAppel(seance({ start: null }), leJour)).toBe(false);
     expect(peutFaireLAppel(null, leJour)).toBe(false);
+  });
+});
+
+describe('peutPreparerHorsLigne', () => {
+  test('la séance du jour ou d’ici sept jours se prépare', () => {
+    expect(peutPreparerHorsLigne(seance(), leJour)).toBe(true);
+    expect(peutPreparerHorsLigne(seance({ start: new Date(2026, 11, 15, 9, 0) }), leJour)).toBe(true);
+  });
+  test('une fiche de séance donne sa date en texte', () => {
+    expect(peutPreparerHorsLigne({ id: 3, date: '2026-12-11', peutAppeler: true }, leJour)).toBe(true);
+  });
+  test('au-delà de sept jours, ou un jour passé, on ne prépare pas', () => {
+    expect(peutPreparerHorsLigne(seance({ start: new Date(2026, 11, 16, 9, 0) }), leJour)).toBe(false);
+    expect(peutPreparerHorsLigne(seance({ start: new Date(2026, 11, 7, 9, 0) }), leJour)).toBe(false);
+  });
+  test('sans droit du serveur, annulée ou sans date, pas de préparation', () => {
+    expect(peutPreparerHorsLigne(seance({ peutAppeler: false }), leJour)).toBe(false);
+    expect(peutPreparerHorsLigne(seance({ status: 'annule' }), leJour)).toBe(false);
+    expect(peutPreparerHorsLigne(seance({ start: null }), leJour)).toBe(false);
+    expect(peutPreparerHorsLigne(null, leJour)).toBe(false);
   });
 });
 
