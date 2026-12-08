@@ -7,6 +7,7 @@
 | Rédigé par | la session Claude Code de RLufwa, le 2026-12-07 |
 | Taille | M + M + L (trois étapes : c1 M, c2 M, c3 par modèle) |
 | **Validé** | en attente, **à valider par le chef**. La [vision du studio](../emploi-du-temps/studio-planification.md) est **visée sous réserve (7 déc.)** ; ce plan en reprend les § 3.11 et 6.3. **Question 12 (modèles de contraintes) : restée ouverte par le chef** ; la question 13 (modifier une contrainte à venir) est acceptée |
+| **Relecture du coordinateur (8 déc.)** | **au chef** (taille M + M + L, questions 1, 5 et 7 = choix de produit). Les trois remarques sont intégrées : une seule date d'effet par version (§ 4.1), droits nommés d'ADM-01 (§ 3 q.9, § 7), `main` fusionné dans la branche avant la fusion. Le fond des § 2 et des corrections est vérifié exact. |
 
 ## 1. Objet et critère de « terminé »
 
@@ -57,14 +58,14 @@ Aucun chiffre ni aucun modèle n'est supposé.
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
 | 1 | **Modifier = retirer + ajouter, montré comme un seul changement.** L'historique d'une version affichera « 1 retrait · 1 contrainte ajoutée » (`compteDe`), pas « 1 modification ». Est-ce acceptable ? | **oui** : pas de migration ; le lien entre les deux lignes n'existe qu'à l'écran (clé locale `remplace`, jamais envoyée). Une colonne `remplace_id` sur `ContrainteDeclaree` donnerait « modifiée » à l'historique, au prix d'une migration | | c1 |
-| 2 | **Modifier une contrainte à venir** (vision, question 13, **acceptée le 7 déc.**) | **oui** : on la retire et on en ajoute une autre dans une version dont la date d'effet est **au moins sa date de début** (le serveur n'accepte un retrait que d'une contrainte en vigueur à cette date, `versionsContraintes.js:37-41`). La date d'effet proposée est celle de début de la contrainte | | c1 |
+| 2 | **Modifier une contrainte à venir** (vision, question 13, **acceptée le 7 déc.**) | **oui** : on la retire et on en ajoute une autre dans une version dont la date d'effet est **au moins sa date de début** (le serveur n'accepte un retrait que d'une contrainte en vigueur à cette date, `versionsContraintes.js:37-41`). La date d'effet proposée est celle de début de la contrainte. **Une seule date d'effet par version** (§ 4.1) : si le brouillon porte déjà un autre changement daté plus tôt, la modification est refusée et l'écran dit d'appliquer les autres changements d'abord | | c1 |
 | 3 | **Date de fin.** Une contrainte n'en a pas. Le chef demande « celles qui commencent plus tard », pas celles qui finissent | **ne pas créer de date de fin** ; montrer « Retirée à partir du… » quand une version future retire une contrainte (le retrait est déjà daté) | | c1 |
 | 4 | **Où chercher les contraintes à venir** | une **lecture serveur** : `GET /api/moteur/contraintes/a-venir`, qui rend les contraintes appliquées dont la date d'effet dépasse celle du jour, avec leur date de début et, si une version future les retire, leur date de fin. Un seul appel, sans migration | | c1 |
 | 5 | **« D'autres modèles » : lesquels ?** (vision, question 12, **restée ouverte par le chef le 7 déc.** : la proposition ci-dessous n'est pas arrêtée ; c3 ne commence pas avant sa réponse) | **trois au plus** pour la première série. Voir le tableau du § 4.4 : pour chaque candidat, ce que le catalogue en dit. Le chef choisit et ajoute les siens | | c3 |
 | 6 | **Effet sur le planning actuel : quel périmètre ?** | les séances **non annulées de la période choisie** (celle du contrôle de place) ; le nombre et cinq exemples ; calculé **à la demande** (bouton « Voir l'effet »), pas à chaque affichage | | c2 |
 | 7 | **Le bilan après génération s'affiche-t-il dans le rapport ?** | **oui, seulement les contraintes de l'école** (pas les règles du solveur) : une section repliée « Vos contraintes » avec l'état et les exemples ; le choix actuel de cacher le score interne reste | | c2 |
 | 8 | **Arabe** : les textes de `configuration.*` n'ont pas d'arabe, RI-28 (bloquante) le demande pour tout texte ajouté | **écrire les textes ajoutés par ce plan en français, anglais et arabe** ; l'arabe est branché avec UIX-04. Les textes existants restent fr et en (reprise : UIX-04) | | c1 |
-| 9 | **Qui voit et modifie les règles** (ADM-01) | direction applique ; responsable de planification (rôle 9) lit et vérifie à blanc (V12, réponse 6c) : « Modifier » existe pour la **direction**, et le rôle 9 voit « Modifier » en **brouillon qu'il ne peut appliquer** | | c1 |
+| 9 | **Qui voit et modifie les règles** (ADM-01) | **les droits nommés d'ADM-01**, pas `requireAdmin` : `moteur.lire` (directeur, responsable de la planification et pédagogue d'école), `moteur.verifier` pour la vérification à blanc et « Voir l'effet », `moteur.appliquer` (directeur) pour enregistrer une version — les trois existent déjà dans `backend/services/habilitations/matrice.js`. Les routes nouvelles les reprennent **même si c1 d'ADM-01 arrive après celui-ci** : aucun nouveau droit n'est inventé, et « Modifier » reste offert au rôle 9 en brouillon qu'il ne peut appliquer | | c1 |
 | 10 | **Règles du profil réglables** : « Éviter les trous » est déjà active ; l'école peut la **régler en quatre choix** | avant d'ajouter un modèle « pas de trou », vérifier que le choix « Beaucoup » ne suffit pas (question 5, ligne c) | | c3 |
 
 ## 4. Solution
@@ -77,6 +78,7 @@ Aucun chiffre ni aucun modèle n'est supposé.
 - `useAssistant.ouvrir(contrainte?)` : avec une contrainte, l'assistant s'ouvre **rempli** ; le bouton « Ajouter au brouillon » devient « Enregistrer la modification » ; la **vérification à blanc reste obligatoire** (question 5 d'ADM-02c).
 - `brouillon.modifierEnVigueur(idAncienne, nouvelle)` : fait en un seul pas `retirerEnVigueur(idAncienne)` et `ajouterContrainte({ ...nouvelle, remplace: idAncienne })`. `corpsDe` retire `remplace` avant l'envoi, comme il retire `cle`.
 - **Une ligne « avant → après »** dans la liste et dans `FenetreApercu` : la ligne retirée et la ligne ajoutée liées par `remplace` se montrent ensemble, avec les deux phrases. « Annuler la modification » enlève les deux d'un geste.
+- **Une seule date d'effet par version** (relecture du 8 déc.). Le brouillon porte **une** date d'effet, et le serveur exige qu'un retrait vise une contrainte en vigueur à cette date. Modifier une contrainte à venir oblige donc à choisir une date au moins égale à sa date de début. Si le brouillon contient déjà un autre changement daté plus tôt, les deux ne peuvent pas tenir dans la même version : **la modification est refusée**, et l'écran le dit — « Appliquez d'abord vos autres changements, puis revenez modifier cette contrainte ». Il ne propose pas deux versions : c'est au chef de décider d'un enchaînement, pas à l'écran de le deviner. Le refus est local (le brouillon n'est pas vidé) et se teste sans serveur.
 
 ```mermaid
 sequenceDiagram
@@ -155,7 +157,7 @@ Pour la première série, **à confirmer par le chef** : choisir au plus trois d
 
 ## 7. Sécurité, isolation et exigences produit
 
-- **Droits** : les nouvelles routes sont des **lectures** et un calcul à blanc ; elles suivent les droits de l'onglet. Aujourd'hui `requireAdmin` ; avec ADM-01 : lecture pour le rôle 9, la direction et l'observateur, application pour la direction (ADM-01, réponse 6c, V12). 404 hors portée. **Ces droits ne se confondent pas** avec ceux du studio : modifier une contrainte n'est ni `planning.ecrire` (réarranger) ni `planning.generer` (lancer une génération) ; elle ne touche **aucune séance**, donc **rien n'est vu ni notifié** aux enseignants et aux étudiants. Ses effets arrivent à la **prochaine génération**, qui rend un lot sur un mois publié (plan de la génération, `generation-vue-utilisateur.md`).
+- **Droits** : les routes nouvelles prennent les **droits nommés d'ADM-01** (§ 3 q.9) — `moteur.lire` pour les lectures et la liste « À venir », `moteur.verifier` pour la vérification à blanc et « Voir l'effet », `moteur.appliquer` pour enregistrer une version (route existante, gardée par `requireAdmin` jusqu'à ADM-01). Un compte sans le droit reçoit 403 ; hors portée, 404. **Ces droits ne se confondent pas** avec ceux du studio : modifier une contrainte n'est ni `planning.ecrire` (réarranger) ni `planning.generer` (lancer une génération) ; elle ne touche **aucune séance**, donc **rien n'est vu ni notifié** aux enseignants et aux étudiants. Ses effets arrivent à la **prochaine génération**, qui rend un lot sur un mois publié (plan de la génération, `generation-vue-utilisateur.md`).
 - **Pas de contournement** : « Modifier » ne contourne ni la vérification, ni l'aperçu, ni le contrôle de place ; le serveur refait tous les contrôles à l'application (`preparerContraintes`).
 - **Isolation (EP-12)** : base par école ; `effetSurLePlanning` ne lit que les séances de l'école de la requête.
 - **Charge** : « Voir l'effet » est un calcul à la demande ; borné à la période choisie ; mesuré en c2 sur les deux campus de `mesures.md` ; limiteur de débit comme les autres routes du moteur.
@@ -201,17 +203,17 @@ Public d'abord : **le supérieur** (étape 3) ; les contraintes sont des donnée
 
 ## 8. Tests
 
-- **Unitaires frontend (`node:test`)** : `depuisLeServeur` inverse `pourLeServeur` pour les six modèles ; `modifierEnVigueur` produit un retrait et un ajout liés ; `corpsDe` n'envoie ni `cle` ni `remplace` ; annuler une modification enlève les deux ; la ligne « avant → après » est composée dans les trois langues.
+- **Unitaires frontend (`node:test`)** : `depuisLeServeur` inverse `pourLeServeur` pour les six modèles ; `modifierEnVigueur` produit un retrait et un ajout liés ; `corpsDe` n'envoie ni `cle` ni `remplace` ; annuler une modification enlève les deux ; la ligne « avant → après » est composée dans les trois langues ; **une modification datée plus tard que le brouillon est refusée, avec le message « Appliquez d'abord vos autres changements »** (aucun appel serveur).
 - **Unitaires serveur** : `contraintesAVenir` (date future, retrait futur, retirée avant d'entrer en vigueur, plusieurs versions) ; `effetSurLePlanning` (nombre et exemples sur un jeu connu ; séance hors grille comptée et dite ; jeu de données fictif).
 - **Concordance** : le nombre « touche N séances » de `effetSurLePlanning` égale celui de `bilanDesContraintes` sur un problème où les deux s'appliquent (même fichier de cas).
-- **Intégration** : `GET /contraintes/a-venir` rend les contraintes d'une version future ; hors rôle, 403 ; autre école, aucun résultat ; modifier une contrainte à venir avec une date d'effet antérieure à son début est **refusé avec sa raison**.
+- **Intégration** : `GET /contraintes/a-venir` rend les contraintes d'une version future ; sans `moteur.lire`, 403 ; hors portée, aucun résultat ; modifier une contrainte à venir avec une date d'effet antérieure à son début est **refusé avec sa raison** ; un brouillon qui mélange deux dates d'effet est **refusé** (serveur), et l'écran donne le même refus avant l'envoi.
 - **Parcours Playwright + axe-core** : modifier une contrainte (vérifier, enregistrer, aperçu, appliquer) ; voir une contrainte à venir et la modifier ; « Voir l'effet » ; à 1 280 px et 390 px, en français et anglais ; arabe quand UIX-04 est là.
 
 ## 9. Étapes de livraison
 
 Chaque étape est une PR de taille M au plus, avec fiche de session et grille de relecture dans sa description. **Aucun code avant le visa du chef.**
 
-1. **c1 : modifier et à venir** (M) : `depuisLeServeur`, `modifierEnVigueur`, assistant rempli, ligne « avant → après », `contraintesAVenir`, route, section « À venir », textes en trois langues, tests. Aucune migration.
+1. **c1 : modifier et à venir** (M) : `depuisLeServeur`, `modifierEnVigueur`, assistant rempli, ligne « avant → après », refus du mélange de dates (§ 4.1), `contraintesAVenir`, route gardée par `moteur.lire`, section « À venir », textes en trois langues, tests. Aucune migration.
 2. **c2 : effets** (M) : **d'abord la vérification de l'hypothèse** (les séances datées se rangent sur la grille) ; `effetSurLePlanning`, route, « Voir l'effet », section « Vos contraintes » du rapport. Mesure du calcul sur les deux campus.
 3. **c3 : nouveaux modèles** (par modèle, M ou L) : après la réponse à la question 5 ; chaque modèle a son plan court (champs, nature, cibles, règle du catalogue, calcul Java, bilan, concordance) et passe par le coordinateur pour la partie solveur.
 
@@ -219,6 +221,8 @@ Chaque étape est une PR de taille M au plus, avec fiche de session et grille de
 
 - **Les séances datées ne se rangent pas sur la grille** (c2) : l'écart est compté et dit ; si trop de séances échappent, l'effet est affiché comme **partiel** (« calculé sur N séances sur M »). Pas d'invention de créneau.
 - **Un retrait d'une contrainte à venir est refusé** par le serveur si la date d'effet est trop tôt : l'écran propose la date de début comme date d'effet et le dit.
+- **Deux changements à deux dates dans un brouillon** (relecture du 8 déc.) : refusé, avec le message qui dit d'appliquer les autres changements d'abord (§ 4.1). Si le chef préfère deux versions automatiques, c'est une réponse à ajouter ici et à l'étape c1.
+- **CI** : le rouge constaté le 8 déc. venait de l'arrêt par manque de mémoire d'avant #434 (code 134), pas du plan ; `main` a été fusionné dans la branche, et la CI sera relue sur la fusion de `main` avant celle de la PR.
 - **La ligne « avant → après » ne se retrouve plus dans l'historique** : il montre « 1 retrait · 1 ajout » (question 1).
 - **Retour arrière** : c1 et c2 n'ajoutent ni table ni colonne ; retirer les fichiers et la route suffit. Les contraintes appliquées restent valides.
 
