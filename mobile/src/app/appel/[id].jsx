@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, FlatList, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Pressable, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ecran, { Message } from '../../board/Ecran';
+import SqueletteListe from '../../board/Squelette';
+import useAttente from '../../hooks/useAttente';
 import LigneEtudiant from '../../appel/LigneEtudiant';
 import { compter, raisonDuRefus } from '../../appel/statuts';
 import { chargerAppel, fermerAppel, marquerEtudiant, ouvrirAppel } from '../../api/donnees';
@@ -33,6 +35,8 @@ export default function AppelSeance() {
   const [refus, setRefus] = useState(null);
   const [action, setAction] = useState(false);
   const [enAttente, setEnAttente] = useState(null);
+  // Squelette de la forme des lignes d'appel quand le chargement dépasse 1 s (RI-35)
+  const attente = useAttente(chargement);
 
   const charger = useCallback(
     () =>
@@ -162,7 +166,7 @@ export default function AppelSeance() {
   return (
     <Ecran titre={t('app.enseignant.appel.titre')} droite={retour} espaces={false}>
       {!idValide ? <Message>{t('app.enseignant.appel.refus.introuvable')}</Message> : null}
-      {idValide && chargement ? <Message discret>{t('app.commun.chargement')}</Message> : null}
+      {idValide && attente ? <SqueletteListe lignes={6} forme="eleve" /> : null}
       {idValide && !chargement && erreur ? (
         <View>
           <Message>{t(`app.enseignant.appel.refus.${erreur}`)}</Message>
@@ -184,8 +188,21 @@ export default function AppelSeance() {
       ) : null}
       {donnees && donnees.etudiants?.length ? (
         <View style={[styles.pied, { paddingBottom: margeBas + 12 }]}>
-          <Pressable onPress={ouvert ? fermer : ouvrir} disabled={action} style={[styles.bouton, action && styles.boutonOccupe]} accessibilityRole="button">
-            <MaterialCommunityIcons name={ouvert ? 'lock-outline' : 'account-check-outline'} size={22} color={couleurs.surAccent} />
+          <Pressable
+            onPress={ouvert ? fermer : ouvrir}
+            disabled={action}
+            style={[styles.bouton, action && styles.boutonOccupe]}
+            accessibilityRole="button"
+            accessibilityState={{ busy: action, disabled: action }}
+          >
+            {/* L'attente se dit dans le bouton, dans la place fixe de l'icône : le libellé ne bouge pas */}
+            <View style={styles.iconeBouton}>
+              {action ? (
+                <ActivityIndicator size="small" color={couleurs.surAccent} />
+              ) : (
+                <MaterialCommunityIcons name={ouvert ? 'lock-outline' : 'account-check-outline'} size={22} color={couleurs.surAccent} />
+              )}
+            </View>
             <Text style={styles.boutonTexte}>{t(ouvert ? 'app.enseignant.appel.fermer' : 'app.enseignant.appel.ouvrir')}</Text>
           </Pressable>
         </View>
@@ -208,6 +225,7 @@ const useStyles = creerStyles((t) => ({
   reessayerTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15, textDecorationLine: 'underline' },
   pied: { paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: t.couleurs.filet, backgroundColor: t.couleurs.fond },
   bouton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: CIBLE_TACTILE + 4, borderRadius: t.rayons.sm, backgroundColor: t.couleurs.accent },
-  boutonOccupe: { opacity: 0.6 },
+  iconeBouton: { width: 22, alignItems: 'center', justifyContent: 'center' },
+  boutonOccupe: { opacity: 0.7 },
   boutonTexte: { color: t.couleurs.surAccent, fontFamily: t.polices.panneauGras, fontSize: 16, textTransform: t.capitales, letterSpacing: espace(t, 1) },
 }));

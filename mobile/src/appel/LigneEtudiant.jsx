@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import Appui from '../board/Appui';
 import { CIBLE_TACTILE, creerStyles, espace, useTheme } from '../theme';
 import { STATUTS_APPEL, statutDe } from './statuts';
 
@@ -10,7 +11,8 @@ const ICONE = { present: 'check-circle-outline', retard: 'clock-outline', absent
 
 /**
  * Une ligne d'appel (MOB-02, PR B) : le nom, l'état écrit, puis trois choix au toucher (RI-40, aucun
- * glisser). La ligne entière est une cible ; un statut se retouche, donc rien n'est définitif.
+ * glisser). La ligne entière est une cible ; un statut se retouche, donc rien n'est définitif. Chaque
+ * cible rend le retour d'appui commun (97 %, 120 ms).
  */
 export default function LigneEtudiant({ etudiant, changer, desactive = false, enAttente = false }) {
   const { t } = useTranslation();
@@ -24,7 +26,7 @@ export default function LigneEtudiant({ etudiant, changer, desactive = false, en
 
   return (
     <View style={styles.bloc}>
-      <Pressable
+      <Appui
         onPress={() => setOuvert((o) => !o)}
         style={styles.ligne}
         accessibilityRole="button"
@@ -38,12 +40,13 @@ export default function LigneEtudiant({ etudiant, changer, desactive = false, en
         </Text>
         <Text style={[styles.etat, { color: couleur }]}>{etat}</Text>
         <MaterialCommunityIcons name={ouvert ? 'chevron-up' : 'chevron-down'} size={20} color={couleurs.lettreAttenuee} />
-      </Pressable>
+      </Appui>
       {ouvert ? (
         <View style={styles.choix} accessibilityRole="radiogroup">
           {STATUTS_APPEL.map((choix) => (
-            <Pressable
+            <Appui
               key={choix}
+              conteneur={styles.optionBoite}
               onPress={() => {
                 setOuvert(false);
                 if (choix !== statut) changer(choix);
@@ -55,7 +58,7 @@ export default function LigneEtudiant({ etudiant, changer, desactive = false, en
               accessibilityLabel={t('app.enseignant.appel.marquer', { statut: t(`app.enseignant.appel.statuts.${choix}`) })}
             >
               <Text style={[styles.optionTexte, choix === statut && styles.optionTexteActive]}>{t(`app.enseignant.appel.statuts.${choix}`)}</Text>
-            </Pressable>
+            </Appui>
           ))}
         </View>
       ) : null}
@@ -69,6 +72,7 @@ const useStyles = creerStyles((t) => ({
   nom: { flex: 1, color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 16 },
   etat: { fontFamily: t.polices.panneauGras, fontSize: 12, textTransform: t.capitales, letterSpacing: espace(t, 0.8) },
   choix: { flexDirection: 'row', gap: 8, paddingLeft: 16, paddingRight: 12, paddingBottom: 12 },
+  optionBoite: { flex: 1 },
   option: { flex: 1, minHeight: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center', borderRadius: t.rayons.sm, borderWidth: 1, borderColor: t.couleurs.filet },
   optionActive: { backgroundColor: t.couleurs.accent, borderColor: t.couleurs.accent },
   optionTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 14 },

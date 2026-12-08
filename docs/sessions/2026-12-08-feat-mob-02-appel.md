@@ -106,3 +106,35 @@ de la PR B) et § 8 points 9 (tests de l'application).
    aujourd'hui (le serveur l'accepte) ; le plan décrit la suite ouvrir puis cocher.
 2. La liste d'appel charge les `signalements` que renvoie le serveur et ne les affiche pas encore :
    les montrer demanderait une ligne de plus par étudiant signalé (hors du tableau de la PR B).
+
+## Audit contre le skill `conception-mobile` (8 déc., étape B)
+
+Le skill a été fusionné (#451) après l'écriture de l'étape B. Relecture de l'écran d'appel contre ses
+§ 3 (mouvement) et § 4 (chargement) :
+
+- **Déjà juste** : trois des quatre états de RI-27 (chargement, échec avec « Réessayer », aucun
+  étudiant) — le quatrième, « aucun résultat de filtre », est sans objet ici, l'appel n'ayant pas de
+  filtre ; affichage immédiat d'une marque puis confirmation, refus qui la défait avec sa raison
+  (RI-34, RI-36) ; état toujours écrit à côté de l'icône (RI-05) ; cibles de 48 px ; aucune couleur en
+  dur ; rôles et libellés d'accessibilité complets.
+- **Manquait** : le chargement s'annonçait par un texte immédiat, sans squelette (RI-35) ;
+  l'ouverture et la fermeture ne disaient leur attente que par une opacité, sans indicateur dans le
+  bouton ; aucune cible ne rendait de retour d'appui (§ 3).
+
+Corrections livrées :
+
+1. `board/Squelette.jsx` gagne une `forme` `eleve` (puce, nom, état, chevron) à côté de la forme
+   `seance` : rien ne saute à l'arrivée des lignes.
+2. `hooks/useAttente.js` et `board/attente.js` (étape A) réutilisés : rien avant 1 s, puis un squelette
+   de six lignes d'appel.
+3. `board/Appui.jsx` : retour d'appui commun, 97 % en 120 ms sur `transform`, `useReducedMotion()`
+   respecté. La ligne d'appel et les trois choix l'utilisent.
+4. Le bouton d'ouverture et de fermeture porte son indicateur **dans** une place de 22 px fixe : le
+   libellé ne bouge pas, `accessibilityState` annonce `busy`.
+
+Vérifications : ESLint 0 sur les quatre fichiers, Jest 186/186 (32 suites), `verifier-neutre` et
+`verifier-ton` sans remarque.
+
+Dette assumée : `board/DepartureRow.jsx` (étape A, déjà poussée) garde son retour d'appui écrit sur
+place ; il passera à `Appui` quand une branche pourra retoucher l'étape A sans réécrire un commit
+poussé.
