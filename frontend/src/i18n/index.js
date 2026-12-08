@@ -18,6 +18,9 @@ import creneauxEn from './ressources/creneaux.en.js';
 import calendrierEn from './ressources/calendrier.en.js';
 import personnesFr from './personnes.fr.js';
 import personnesEn from './personnes.en.js';
+import questionsClasseFr from './questionsClasse.fr.js';
+import questionsClasseEn from './questionsClasse.en.js';
+import questionsClasseAr from './questionsClasse.ar.js';
 import avisStageFr from './avisStage.fr.js';
 import avisStageEn from './avisStage.en.js';
 import avisStageAr from './avisStage.ar.js';
@@ -67,6 +70,7 @@ import { fr as simulationsFr, en as simulationsEn } from '../../../shared/simula
 export const LANGUAGES = [
   { code: 'fr', label: 'Français', short: 'FR' },
   { code: 'en', label: 'English', short: 'EN' },
+  { code: 'ar', label: 'العربية', short: 'AR' },
 ];
 
 const STORAGE_KEY = 'hp.lang';
@@ -110,6 +114,7 @@ i18n.use(initReactI18next).init({
             appelHorsLigne: appelHorsLigneFr,
             offresStage: offresStageFr,
             simulations: simulationsFr,
+            questionsClasse: questionsClasseFr,
             avisStage: avisStageFr,
             convocations: convocationsFr,
             annuaire: annuaireFr,
@@ -143,6 +148,7 @@ i18n.use(initReactI18next).init({
             appelHorsLigne: appelHorsLigneEn,
             offresStage: offresStageEn,
             simulations: simulationsEn,
+            questionsClasse: questionsClasseEn,
             avisStage: avisStageEn,
             convocations: convocationsEn,
             annuaire: annuaireEn,
@@ -157,6 +163,7 @@ i18n.use(initReactI18next).init({
     // entière est traduite, il suffit de l'ajouter à LANGUAGES.
     ar: {
         translation: {
+            questionsClasse: questionsClasseAr,
             avisStage: avisStageAr,
             convocations: convocationsAr,
             annuaire: annuaireAr,

@@ -111,7 +111,7 @@ router.get("/supports-cours/:id/lecteurs", authenticateToken, planification(asyn
 
 // ── Étudiant ───────────────────────────────────────────────────────────
 router.get("/etudiant/cours", authenticateToken, planification(async (req, res) => {
-    res.json(await mesCours(req.user));
+    res.set("Cache-Control", "no-store").json(await mesCours(req.user));
 }));
 
 export default router;
