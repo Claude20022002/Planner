@@ -1,58 +1,60 @@
-# UIX-14 · Une application par métier, façon Odoo : grille de tuiles et espace par application — conception
+# UIX-14 · Une grille d'applications façon Odoo, un petit tableau de bord par application — conception
 
 | | |
 |---|---|
 | Module | [UIX](../../plan/modules/UIX-interface.md) (fonction UIX-14, « écrans de chaque rôle », numéro donné par le coordinateur le 6 déc.) |
 | Branche | `feat/uix-14-modules-applications`, depuis `origin/main` (`e3a27aa0`) |
 | Dossier | `..\travaux-planner\uix-14-modules-applications` |
-| Rédigé par | Claude Code (Sonnet 5.5), le 8 décembre 2026, à la demande du chef |
-| Taille | L (interface de quatre rôles, un module de plus à repenser : Planification) |
-| **Validé** | en attente. **Plan touchant un choix de produit : il remonte au chef, le coordinateur ne peut pas le valider seul** |
-| Dépend de | ADM-01 lot d (navigation par application, plan validé le 6 déc.) : **aucun code avant lui** |
+| Rédigé par | Claude Code (Sonnet 5.5), le 8 décembre 2026, **refait le même jour après correction du chef** (les tuiles sont des applications, pas des rôles) |
+| Taille | L |
+| **Validé** | **partiellement** : l'étude des noms (§ 4.2) et l'avis sur le tableau de bord sont **validés par le chef le 8 déc.** Le plan refait **reste à valider** : choix de produit, il remonte au chef |
+| Dépend de | ADM-01 lot d (rôles et navigation) et, pour « ce que l'école possède », VEN-01 (registre des modules). **Aucun code avant eux**, sauf les quatre renvois (§ 4.5, étape 2) |
 
 ## 1. Ce que veut le chef (8 déc.)
 
-Aujourd'hui, l'administrateur arrive sur un tableau de bord où tout est empilé. Il veut la même organisation qu'Odoo : après la connexion, **une grille de tuiles**, une par domaine de gestion ; un clic ouvre **un espace qui ne contient que ce domaine**, avec son propre menu, comme un « studio » par tâche. Les autres rôles ont aussi leurs tuiles.
+Le modèle est celui d'Odoo : après la connexion, **une grille d'applications** ; un clic ouvre **l'espace de cette application seule**, avec son menu et **son propre petit tableau de bord**, qui ne concerne qu'elle.
 
-Décisions du chef, 8 déc. :
-- Les modules vendus aux établissements (Frais et paiements n'est qu'un exemple) sont des applications de la grille, à mesure qu'ils existent.
-- **Quiz et jeux** : pas de tuile ; ce sont des **actions** dans l'application de l'enseignant.
-- **Bibliothèque** : une tuile, pour les utilisateurs qui s'en servent.
-- **Planification** (« Planner ») : l'application qui génère et gère les emplois du temps. Son **studio** prend l'apparence et les fonctions des captures fournies (§ 4.5).
-- Le **tableau de bord** devient une **vue de Planification** (voir l'avis, § 4.3).
-- Nom des tuiles : le chef demande une étude (§ 4.2).
+- **Les tuiles sont les applications (modules) de l'école**, celles que le [site vitrine](../../../vitrine/src/donnees/modules.js) a déjà conçues. Les **rôles** (administration système, direction, scolarité…) ne sont **pas** des applications : ils décident **qui voit quoi**.
+- **Administrateur système** : voit **toutes** les applications que l'école possède.
+- **Tout autre rôle** (enseignant, planification…) : voit seulement celles **mises à sa disposition** et avec lesquelles il travaille. Exemple de l'enseignant : un accueil avec ses classes et groupes (ceux où il donne cours), une tuile pour ses disponibilités, un espace pour saisir les notes, etc.
+- **Quiz et jeux** : des **actions** dans l'application de l'enseignant, pas une tuile pour lui. **Bibliothèque** : une tuile pour ceux qui s'en servent.
+- **Emploi du temps** (« Planner ») : l'application qui génère et gère les emplois du temps ; son **studio** prend l'apparence et les fonctions des captures du chef (§ 4.6).
 
-**Terminé** quand : (1) après la connexion, chaque rôle voit la grille de **ses** applications, jamais le tableau de bord ; (2) une application ouvre un espace qui ne montre que ses rubriques, avec retour à la grille en un geste ; (3) aucun renvoi du site ne ramène un utilisateur connecté au tableau de bord seul ; (4) droits inchangés (le filtre du menu est ergonomique, le serveur reste l'autorité) ; (5) RI-01 à RI-59 respectées, axe-core sans violation, 390 et 1440 px, clair et sombre, français et anglais.
+**Terminé** quand : (1) après la connexion, chaque compte voit la grille de **ses** applications, jamais un tableau de bord seul ; (2) l'administrateur système voit toutes les applications de l'école, les autres rôles celles qui leur sont données ; (3) une application ouvre un espace qui ne montre que ses rubriques, d'abord son petit tableau de bord, avec retour à la grille en un geste ; (4) aucun renvoi ne ramène un utilisateur connecté au tableau de bord ; (5) droits inchangés : le filtre est ergonomique, le serveur reste l'autorité ; (6) RI-01 à RI-59 respectées, axe-core sans violation, 390 et 1440 px, clair et sombre, français et anglais.
 
 ## 2. Ce qui existe
 
-**La grille existe déjà** (UIX-01a, UIX-09, UIX-11-accueil-admin) : `pages/Applications.jsx`, `components/applications/` (catalogue, tuiles, icônes, menu d'application), `Connexion.jsx:52` envoie à `/applications`. Ce qui ne va pas :
+**La grille existe déjà** (UIX-01a, UIX-09, UIX-11-accueil-admin) : `pages/Applications.jsx`, `components/applications/`, et `Connexion.jsx:52` envoie à `/applications`. Ce qui ne va pas :
 
 | Constat | Preuve |
 |---|---|
-| Quatre renvois ramènent au tableau de bord : premier changement de mot de passe, page Sécurité, sélecteur d'espaces « Planner », rôle refusé | `ChangerMotDePasse.jsx:25,42` ; `Securite.jsx:132` ; `SelecteurEspaces.jsx:38` ; `PrivateRoute.jsx:50` |
-| Le catalogue ne compte que 7 groupes, bâtis en rangeant les entrées du menu ; « Planning » seul en porte 12 | `components/applications/catalogue.js:2-10` |
-| Le tableau de bord est une entrée du menu, au même rang que les autres, et un bouton à part dans la barre | `navigation.jsx:53` ; `DashboardLayout.jsx:152` |
-| Le visa du 1er déc. (UIX-11-accueil-admin) garde **deux liens** « Applications » et « Tableau de bord » dans la barre : le présent plan le **remplace** pour le tableau (§ 4.3) | `uix-11-accueil-admin.md` |
-| **Le découpage en applications est déjà tranché par le chef** : ADM-01, § 4.5, douze applications, un rôle propriétaire chacune (Administration système, Direction, Scolarité, Pédagogie, Planification, Salles, Comptabilité, Espace enseignant, Bibliothèque, Portail étudiant, Vie scolaire, Observation) | `adm-01-roles-habilitations.md:317-336` |
-| Le studio de planification est conçu (EDT-09) mais pas validé ni codé ; les écrans du planificateur ont leur étude d'écart | branches `etude/edt-09-studio-planification`, `etude/edt-ecrans-planificateur` |
-| Les 17 modules vendables ont un nom, un état et un logo (« disponible » ou « bientôt ») | `vitrine/src/donnees/modules.js` ; `shared/icones/modules` |
+| Quatre renvois ramènent au tableau de bord : premier mot de passe, page Sécurité, sélecteur d'espaces « Planner », rôle refusé | `ChangerMotDePasse.jsx:25,42` ; `Securite.jsx:132` ; `SelecteurEspaces.jsx:38` ; `PrivateRoute.jsx:50` |
+| Les 7 tuiles actuelles **ne sont pas** les applications du site : elles rangent les entrées du menu par thème (« Planning » en porte 12) | `components/applications/catalogue.js:2-10` |
+| Le tableau de bord est une entrée du menu et un bouton de la barre, au lieu d'être la première page d'une application | `navigation.jsx:53` ; `DashboardLayout.jsx:152` |
+| Le visa du 1er déc. garde deux liens permanents « Applications » et « Tableau de bord » : **remplacé** par ce plan | `uix-11-accueil-admin.md` |
+| Le site vitrine a **17 modules vendables** (nom, catégorie, état « disponible » ou « bientôt », logo) et un socle inclus partout : établissement, personnes, web et mobile, sécurité | `vitrine/src/donnees/modules.js` ; `shared/icones/modules` |
+| Cinq modules sont « disponibles » : emploi du temps, présences, espace de cours, quiz et jeux, annonces et messages. Les douze autres (frais et caisse, notes et évaluations…) sont « bientôt » | idem |
+| ADM-01, § 4.5, a découpé des « applications » **par rôle** (Administration système, Direction, Scolarité…). **Le chef dit que ce sont des rôles.** Ce tableau est à reprendre comme **table des rôles → applications autorisées** ; il ne définit plus les tuiles | `adm-01-roles-habilitations.md:317-336` |
+| Le studio de planification est conçu (EDT-09), ni validé ni codé | branches `etude/edt-09-studio-planification`, `etude/edt-ecrans-planificateur` |
 
-**Correction à ma réponse précédente** : j'avais proposé neuf tuiles de mon cru. Elles sont **remplacées** par le § 4.5 d'ADM-01, que le chef a déjà validé ; je ne le refais pas.
+**Corrections à mes deux réponses précédentes** : mes neuf tuiles, puis les douze « applications » d'ADM-01 présentées comme tuiles, étaient fausses.
 
 ## 3. Questions et réponses
 
 | N° | Question | Proposition | Réponse du chef |
 |---|---|---|---|
-| 1 | Tuiles par application de rôle (ADM-01, § 4.5) ? | oui | proposé |
-| 2 | Quiz et jeux en actions chez l'enseignant, sans tuile | oui | **oui (8 déc.)** |
-| 3 | Bibliothèque : une tuile, lien externe, tous rôles | oui | **oui (8 déc.)** |
-| 4 | Tableau de bord = vue de Planification | oui, avec une porte pour Direction (§ 4.3) | « qu'en penses-tu » : avis donné, **à trancher** |
-| 5 | Nom des tuiles | § 4.2 | étude demandée, **à trancher** |
-| 6 | Un module vendu (Frais et caisse…) : une tuile, ou une rubrique d'une application de rôle (§ 4.5 range Frais, Paiements, Vacataires sous « Comptabilité ») ? | rubriques de l'application de rôle ; une tuile à part seulement si un module est assez gros ou a un autre propriétaire | **à trancher** |
-| 7 | Aucune tuile « bientôt » dans l'application (déjà décidé en UIX-09) ; seul le site vitrine les montre | oui | reprise de UIX-09 |
-| 8 | Captures du studio : les mettre dans le dépôt (public) ? | **non** : produit tiers, droits incertains ; référence par chemin local et par description (§ 4.5) | **à trancher** |
-| 9 | Les deux liens de YouTube envoyés sont **identiques** (`bpSBgownaoM`) ; je n'ai pas pu regarder de vidéo. Y en a-t-il une seconde ? Et quelle est la branche de l'agent de Whissy portant ses captures ? Je ne l'ai pas trouvée parmi les branches distantes (`vit-29b`, `vit-30` ne semblent pas la contenir) | donner le nom de la branche | **à donner** |
+| 1 | Les tuiles sont les applications du site vitrine ; les rôles filtrent | oui | **oui (8 déc.)** |
+| 2 | Quiz et jeux : actions dans l'application de l'enseignant, sans tuile pour lui | oui | **oui (8 déc.)** |
+| 3 | Bibliothèque : une tuile, tous rôles qui s'en servent | oui | **oui (8 déc.)** |
+| 4 | Tableau de bord : petit tableau **par application** ; l'ancien devient celui de l'emploi du temps | oui | **avis validé (8 déc.)** |
+| 5 | Noms des tuiles : ceux du site vitrine | § 4.2 | **étude validée (8 déc.)** |
+| 6 | Qui voit quoi : administrateur système = tout ce que l'école possède ; autre rôle = ce qui lui est donné | oui | **oui (8 déc.)** |
+| 7 | Aucune tuile « bientôt » dans l'application ; seul le site la montre (UIX-09) | oui | reprise de UIX-09 |
+| 8 | Captures du studio : pas dans le dépôt public | oui | **oui (8 déc.)** |
+| 9 | Captures de l'agent de Whissy | le chef les fait **télécharger par Whissy** ; chemin à donner à l'agent du studio | **en cours (chef)** |
+| 10 | **Nouvelle.** Où vit « Mes classes et groupes » de l'enseignant : sur **la grille** elle-même (bandeau au-dessus des tuiles), ou dans le tableau de bord de son application « Espace de cours » ? | dans le tableau de bord de l'application, pour que la grille reste une grille | à trancher |
+| 11 | **Nouvelle.** Où vont filières, groupes, cours, enseignements, campus, salles, utilisateurs : dans le **socle** (« Établissement », « Personnes ») ou dans une application ? | § 4.3 : le socle, tuiles toujours présentes pour qui a le droit | à trancher |
+| 12 | **Nouvelle.** Le tableau de ADM-01 (§ 4.5) est à réécrire en « rôle → applications autorisées » : c'est le plan du lot d, validé par le chef ; **le coordinateur doit le reprendre**, je ne le modifie pas | transmettre au coordinateur | à transmettre |
 
 ## 4. Solution
 
@@ -60,114 +62,138 @@ Décisions du chef, 8 déc. :
 
 ```mermaid
 flowchart LR
-    C[Connexion] --> G[Grille : mes applications]
-    G -->|clic sur une tuile| E[Espace de l'application]
-    E -->|menu à gauche| R[Rubrique]
-    E -->|barre du haut : Applications| G
-    R --> E
+    C[Connexion] --> G[Grille : applications de l'école permises à mon rôle]
+    G -->|clic sur une tuile| T[Petit tableau de bord de l'application]
+    T --> R[Rubrique de l'application]
+    R -->|menu à gauche| R
+    T -->|Applications| G
+    R -->|Applications| G
 ```
 
-Un espace d'application montre : le nom de l'application, son menu (rubriques regroupées par thème, deux niveaux au plus, RI-12), son contenu. Aucune autre rubrique. Le retour à la grille est un lien nommé, jamais une icône seule (RI-05). Une application sans rôle propriétaire de l'utilisateur n'apparaît pas.
+Un espace d'application montre : son nom, son menu (rubriques regroupées par thème, deux niveaux au plus, RI-12), **son petit tableau de bord en première page**, son contenu. Aucune rubrique d'une autre application. Le retour à la grille est un lien nommé, jamais une icône seule (RI-05).
 
-### 4.2. Étude des noms de tuiles
+### 4.2. Étude des noms (validée par le chef le 8 déc.)
 
-**Deux vocabulaires existent déjà** : les 17 modules vendables du site (« Emploi du temps », « Présences », « Frais et caisse »…) et les 12 applications de rôle d'ADM-01 (« Planification », « Salles », « Comptabilité »…). Une tuile de la grille est une **application de rôle** (ce que le compte gère) ; un module vendu est ce que l'école achète. Les deux doivent se recouper sans se contredire.
+La grille reprend **les noms du site vitrine** : une seule source (`i18n/<langue>/modules.json`), donc une seule orthographe pour la vente et pour l'application. Elle écarte les deux autres sources que j'avais proposées.
 
-| Proposition de tuile | Nom du site vitrine | Remarque |
+- **« Écoles » : écarté.** Un compte est dans une seule école ; le mot ferait croire qu'on en choisit une, et il se confond avec le sélecteur d'espaces.
+- **« Planner » : écarté** comme nom de tuile : c'est le nom du produit, déjà dans la barre.
+- **Les noms de rôle** (Administration système, Direction, Scolarité…) ne sont **jamais** des noms de tuile.
+- **« Planification »** reste le mot du métier (générer, vérifier, ajuster, publier), utilisé dans le menu de l'application ; la **tuile** s'appelle **Emploi du temps**, comme sur le site.
+
+| Tuile (nom du site) | État | Qui la voit (proposition, à confirmer au lot d d'ADM-01) |
 |---|---|---|
-| **Planification** | Emploi du temps | « Planification » (ADM-01, A1) dit « calculer, vérifier, ajuster, publier » ; « Emploi du temps » est ce que l'étudiant lit. **Recommandation : Planification** pour l'espace de gestion, « Emploi du temps » pour la lecture (étudiant, enseignant) |
-| **Pédagogie** | — | garder (ADM-01) : filières, groupes, cours, enseignements |
-| **Salles** | — | plus précis que « Établissement » : campus, salles, réservations |
-| **Scolarité** | Inscriptions (plus tard) | garder |
-| **Vie scolaire** | Vie scolaire et familles | garder ; le site ajoute « familles », qui viendra avec l'accès des parents |
-| **Comptabilité** | Frais et caisse, Paiements en ligne, Vacataires et heures | l'exemple du chef : ces modules y entrent (question 6) |
-| **Direction** | Pilotage | garder « Direction » (le rôle) ; « Pilotage » reste le nom du module vendu |
-| **Administration système** | — | garder ; le chef l'appelle « admin système » |
-| **Espace enseignant** | Espace de cours (+ Quiz et jeux) | recommandation : tuile « Espace enseignant » chez l'enseignant, « Espace de cours » chez l'étudiant (« Mes cours ») |
-| **Bibliothèque** | Bibliothèque | identique |
+| Emploi du temps | disponible | administrateur système, planification, direction, scolarité (reports), enseignant et étudiant (leur emploi du temps) |
+| Présences | disponible | enseignant (l'appel), vie scolaire, administrateur système |
+| Espace de cours | disponible | enseignant, étudiant, administrateur système ; **les actions Quiz et jeux sont ici** |
+| Quiz et jeux | disponible | administrateur système seulement ; pour l'enseignant, ce sont des actions de l'Espace de cours (réponse 2) |
+| Annonces et messages | disponible | tous les rôles qui écrivent ou lisent |
+| Bibliothèque | externe (StudyLib) | tous les rôles qui s'en servent (réponse 3) |
+| Vacataires et heures, Notes et évaluations, Inscriptions, Documents vérifiables, Stages, Frais et caisse, Formation et financeurs, Vie scolaire et familles, Paiements en ligne, Échanges avec l'État, Pilotage | bientôt | **rien n'est affiché** tant qu'ils n'existent pas (réponse 7) ; ils apparaissent dès qu'ils sont livrés **et** que l'école les possède |
 
-**À écarter : « Écoles »** pour une tuile. Un compte est dans **une** école ; le mot prête à croire qu'on en choisit une, et il se confond avec le sélecteur d'espaces. « Établissement » reste le mot du socle (identité, campus) : il vit dans **Administration système** (Identité de l'école) et **Salles** (Campus). **À écarter aussi : « Planner »** comme nom de tuile : c'est le nom du produit entier, partout dans la barre.
+### 4.3. Le socle : « Établissement », « Personnes »
 
-Règle : le nom d'une tuile vient d'**une seule source de traduction** (clés `applications.<id>.titre`), et le site vitrine garde les siens ; un test vérifie qu'aucune tuile n'a deux noms.
+Le site vitrine annonce un socle inclus dans tout abonnement : établissement, personnes, web et mobile, sécurité. Les écrans qui n'appartiennent à aucun module vendu y vont, pour qu'aucune rubrique d'aujourd'hui ne se perde :
 
-### 4.3. Le tableau de bord, vue de Planification : mon avis
+| Tuile du socle | Rubriques d'aujourd'hui | Qui la voit |
+|---|---|---|
+| **Établissement** | identité de l'école, campus, salles, calendrier de l'année, créneaux, configuration, filières, groupes, cours, enseignements | administrateur système ; planification et pédagogie pour leur part |
+| **Personnes** | utilisateurs, enseignants, étudiants, rôles et portées, journal de sécurité | administrateur système ; scolarité pour les étudiants |
 
-**D'accord**, avec une précision. Le contenu actuel (À traiter, séances de la semaine, suivi, à venir, usage) sert d'abord la personne qui planifie : c'est son point de départ du matin. Il devient donc **la première rubrique de Planification**, nommée « Vue d'ensemble ». Mais ADM-01, § 4.5, place « Tableau de bord » dans **Direction**. Je propose **un seul composant, deux portes** : « Vue d'ensemble » dans Planification, « Tableau de bord » dans Direction (mêmes six blocs, droits de chacun). Le visa du 1er déc. (deux liens permanents) tombe pour le tableau : la barre garde « Applications » seulement.
+Question 11 : si le chef préfère ranger filières, groupes et cours **dans l'emploi du temps** (c'est là qu'on prépare les volumes), le catalogue le permet sans autre changement.
 
-### 4.4. Ce qui change dans le code
+### 4.4. Un petit tableau de bord par application
 
-1. **Les quatre renvois** (§ 2) vont à `/applications`, sauf destination explicite.
-2. **Le catalogue** est rebâti sur le § 4.5 d'ADM-01 : une application = un identifiant, un rôle propriétaire, des rubriques et des « aussi », au lieu d'un rangement des entrées du menu. L'icône vient de `shared/icones` (les mêmes logos que le site).
-3. **Le menu de l'espace** regroupe les rubriques par thème. Pour Planification : *Vue d'ensemble* ; *Préparer* (préparation, calendrier, créneaux) ; *Générer* (génération, conflits, règles) ; *Ajuster* (emplois du temps, reports, imprévus, examens) ; *Suivre* (suivi, statistiques, présences signalées) ; *Studio* (EDT-09).
-4. **Les tuiles des autres rôles** : même mécanisme ; l'enseignant a **Espace enseignant** (tableau, emploi du temps, mes classes, **actions Quiz et jeux**, mon service), **Bibliothèque**, **Annonces** ; l'étudiant a **Portail étudiant** et **Bibliothèque**.
+Chaque application a une première page, **courte et propre à elle** (RI-01 : une action principale) : deux ou trois chiffres, ce qui attend une décision, un accès direct à ses rubriques principales.
 
-### 4.5. Le studio de planification : ce que ce plan fait et ne fait pas
+| Application | Première page (proposition) |
+|---|---|
+| Emploi du temps | **l'ancien tableau de bord** (À traiter, séances de la semaine, à venir, suivi, usage), sous le nom « Vue d'ensemble » ; pour l'enseignant, son emploi du temps de la semaine, ses disponibilités à renseigner, ses demandes de report |
+| Espace de cours | pour l'enseignant, **ses classes et groupes** (ceux où il donne cours) et les actions Quiz et jeux ; pour l'étudiant, ses cours |
+| Présences | séances à appeler, signalements à traiter |
+| Annonces et messages | brouillons, dernières annonces envoyées ou reçues |
+| Établissement, Personnes | ce qui reste à configurer, comptes à valider |
+| Applications « bientôt » | leur première page naît avec elles ; l'agent qui livre le module écrit la sienne |
 
-Ce lot fournit **l'espace et le menu** de Planification, avec une entrée « Studio ». Il **ne construit pas le studio** : EDT-09 le conçoit déjà (un seul écran, un lot de changements, « appliquer n'est pas publier »). Les captures du chef (52 images, dossier `studio schedule example.zip`) montrent le studio d'un autre produit ; j'en retiens, pour que l'agent d'EDT-09 les reprenne :
+L'ancien `AdminDashboard` est **déplacé** comme page d'accueil de l'application Emploi du temps, pas réécrit ; il n'y a plus de « Tableau de bord » ailleurs dans le menu. Pilotage (module « bientôt ») pourra reprendre ces blocs plus tard.
 
-- **un seul écran de travail** à onglets (Problèmes, Faire des changements, Tableau), avec le taux de remplissage en tête ;
-- **un panneau « Changements »** : chaque changement avec son avant/après, cases à cocher, « Tout annuler » et « Appliquer N changements » ;
-- **une fenêtre « Générer »** : ce qui va être placé, ce que le fichier dit de l'école, **priorités au choix** (cartes), une seule action principale ;
+### 4.5. Ce qui change dans le code
+
+1. **Étape 2, possible tout de suite : les quatre renvois** (§ 2) vont à `/applications`, sauf destination explicite.
+2. **Le catalogue** (`catalogue.js`) est rebâti sur les modules du site : une application = un identifiant (celui de `modules.js`), son état, ses rubriques et ses rôles autorisés. Il lit le registre de ce que l'école possède (VEN-01) ; **en attendant VEN-01, l'école possède tous les modules « disponibles »**. Les logos viennent de `shared/icones`.
+3. **Le filtre par rôle** : l'administrateur système voit toutes les applications possédées ; un autre rôle voit celles de sa liste (ADM-01, lot d). Le serveur reste l'autorité.
+4. **Le menu de l'espace** regroupe les rubriques par thème. Pour l'Emploi du temps : *Vue d'ensemble* ; *Préparer* (préparation, volumes) ; *Générer* (génération, conflits, règles) ; *Ajuster* (emplois du temps, reports, imprévus, examens) ; *Suivre* (suivi, statistiques) ; *Studio* (EDT-09).
+5. **Tuile de l'enseignant** : Emploi du temps (avec ses disponibilités et son service), Espace de cours (ses classes, l'appel, Quiz et jeux), Annonces, Bibliothèque ; plus tard, Notes et évaluations (saisie) dès que le module existe.
+
+### 4.6. Le studio de planification : ce que ce plan fait et ne fait pas
+
+Ce lot fournit **l'espace et le menu** de l'application Emploi du temps, avec une entrée « Studio ». Il **ne construit pas le studio** : EDT-09 le conçoit déjà. Les captures du chef (52 images, `studio schedule example.zip`) montrent le studio d'un autre produit ; l'agent d'EDT-09 doit en reprendre :
+
+- **un seul écran de travail** à onglets (Problèmes, Faire des changements, Tableau), taux de remplissage en tête ;
+- **un panneau « Changements »** : avant/après de chaque changement, cases à cocher, « Tout annuler », « Appliquer N changements » ;
+- **une fenêtre « Générer »** : ce qui va être placé, ce que le fichier dit de l'école, priorités en cartes, une seule action principale ;
 - **« Repartir de l'an dernier »** : ce qui est reporté, ce qui repart à zéro, sélection de ce qui a bien marché ;
-- **des réglages en fenêtre** à menu latéral (École, Équipe, Intégrations, Profil, Sécurité…) et interrupteurs expliqués.
+- **des réglages en fenêtre** à menu latéral et interrupteurs expliqués.
 
-Reste à décider (question 8) : ces images ne vont pas dans le dépôt public ; l'agent d'EDT-09 les lit en local. Cette demande **élargit EDT-09** (mêmes fonctions et présentation) : le coordinateur doit la lui transmettre ; je ne modifie ni son plan ni `suivi.md`.
+**Les images ne vont pas dans le dépôt public** (réponse 8). L'agent du studio les lit en local ; le chef donne le chemin, et celui des captures que Whissy fait télécharger (réponse 9). Cette demande **élargit EDT-09** : le coordinateur la transmet ; je ne modifie ni son plan ni `suivi.md`.
 
 ## 5. Fichiers créés ou modifiés (chemins sous `frontend/src/`)
 
 | Fichier | Créé / modifié | Rôle | Taille visée |
 |---|---|---|---|
-| `components/applications/catalogue.js` | modifié | applications d'ADM-01 § 4.5, par rôle | 120 lignes |
-| `components/applications/catalogue.test.js` | modifié | chaque rubrique atteignable, un nom par tuile, droits | — |
-| `components/applications/MenuApplication.jsx` | modifié | rubriques groupées par thème | 120 lignes |
-| `components/layouts/navigation.jsx` | modifié | « Tableau de bord » devient « Vue d'ensemble » ; retire l'entrée du menu plat | — |
+| `components/applications/catalogue.js` | modifié | applications = modules du site + socle, filtrées par possession et par rôle | 150 lignes |
+| `components/applications/catalogue.test.js` | modifié | chaque rubrique atteignable, un nom par tuile, droits, possession | — |
+| `components/applications/MenuApplication.jsx` | modifié | rubriques groupées par thème, tableau de bord en tête | 120 lignes |
+| `components/applications/PremierePage.jsx` | créé | gabarit commun de la première page d'une application | 100 lignes |
+| `components/layouts/navigation.jsx` | modifié | « Tableau de bord » devient « Vue d'ensemble » de l'emploi du temps | — |
 | `components/layouts/DashboardLayout.jsx` | modifié | retire le bouton du tableau ; barre : « Applications » | — |
 | `pages/ChangerMotDePasse.jsx`, `pages/Securite.jsx`, `components/espaces/SelecteurEspaces.jsx`, `components/common/PrivateRoute.jsx` | modifiés | renvois vers la grille | — |
-| `i18n/applications.fr.js`, `.en.js` | modifiés | noms, thèmes, résumés | — |
+| `i18n/applications.fr.js`, `.en.js` | modifiés | noms (ceux du site), thèmes, résumés | — |
 | `tests/parcours/applications.spec.cjs` | modifié | un parcours par rôle, 390 et 1440 px, clair et sombre | — |
 
-Les écrans métier (planning, salles…) **ne bougent pas** : seul le chemin pour y arriver change.
+Les écrans métier ne bougent pas : seul le chemin pour y arriver change.
 
 ## 6. Données et migration
 
-Aucune table, migration ni route nouvelle. Les rôles viennent d'ADM-01 (migration 0108, déjà sur `main`). Les droits restent ceux du serveur.
+Aucune table, migration ni route nouvelle **dans ce lot**. Il lit les rôles d'ADM-01 (migration 0108, sur `main`) et, plus tard, le registre des modules de l'école (VEN-01, hors de ce lot). Droits : ceux du serveur.
 
 ## 7. Sécurité, isolation et exigences produit
 
-Le filtre de la grille est ergonomique : une route reste protégée par `PrivateRoute` et le serveur. Aucune donnée d'école lue en plus. EP-2 (interface sobre, menu limité), EP-3 (chargement paresseux), EP-11 (contraste, droite à gauche par propriétés logiques), EP-16 (aucun texte en dur), EP-17 (temps d'ouverture d'une application, mesuré avant et après).
+Le filtre de la grille est ergonomique : une route reste protégée par `PrivateRoute` et le serveur. Aucune donnée d'école lue en plus. EP-2 (interface sobre, menu limité aux modules actifs), EP-3, EP-11 (contraste, droite à gauche par propriétés logiques), EP-16 (aucun texte en dur), EP-17 (temps d'ouverture d'une application, mesuré avant et après).
 
 ## 7 bis. Ce que disent les études
 
-**Je n'ai pas relu le registre `docs/etude-marche/14-reprendre-et-depasser.md` pour ce brouillon** : un plan sans cette section n'est pas validé (règle du modèle). L'agent qui reprend ce plan la remplit avant la validation. Les sources que j'ai lues : ADM-01 § 4.5 (appliqué, § 2), UIX-09 et UIX-11-accueil-admin (appliqués, avec la réserve du § 2 sur les deux liens), EDT-09 et l'étude d'écart des écrans du planificateur (renvoi, § 4.5), `modules.js` du site (nommage, § 4.2). Public d'abord servi : le supérieur (étape 3) ; rien de propre à un pays.
+**Je n'ai pas relu le registre `docs/etude-marche/14-reprendre-et-depasser.md`** : un plan sans cette section n'est pas validé (règle du modèle). L'agent qui reprend ce plan la remplit avant la validation. Sources lues : le site vitrine (`modules.js`, noms et état des 17 modules) ; ADM-01, § 4.5 (à reprendre, § 2) ; UIX-09 et UIX-11-accueil-admin (appliqués, sauf les deux liens) ; EDT-09 et l'étude d'écart des écrans du planificateur (renvoi, § 4.6). Public d'abord servi : le supérieur (étape 3) ; rien de propre à un pays.
 
 ## 7 ter. EP-18 : tous les contextes
 
 | Contexte | Ce que fait la fonction |
 |---|---|
-| A. Élève sans appareil | sans objet : écran de gestion ; l'accès de l'élève se limite à ses applications |
-| B. Connexion lente ou coupée | la grille est statique (aucune requête propre) ; le poids de l'écran d'accueil est mesuré avant et après et écrit dans la PR (EP-19) |
+| A. Élève sans appareil | sans objet : navigation de l'interface ; l'élève ne voit que ses applications |
+| B. Connexion lente ou coupée | la grille et les premières pages n'ajoutent aucune requête propre au catalogue ; poids de l'accueil mesuré avant et après et écrit dans la PR (EP-19) |
 | C. Ce qu'a l'école | sans objet |
 
 ## 8. Tests
 
-Unitaires : chaque rubrique d'ADM-01 § 4.5 atteignable une fois ; une tuile n'a qu'un nom ; aucune tuile « bientôt » ; recherche accentuée. **Un test de régression par renvoi corrigé** (quatre). Parcours par rôle (administrateur système, direction, planificateur, enseignant, étudiant) : connexion → grille → application → retour ; clavier ; 390 et 1440 px ; clair et sombre ; axe-core. `npm run lint`, `test:unit`, `build`, neutralité.
+Unitaires : chaque rubrique d'aujourd'hui atteignable **une fois** ; une tuile n'a qu'un nom (celui du site) ; aucune tuile « bientôt » ; l'administrateur système voit toutes les applications possédées, un autre rôle seulement les siennes ; recherche accentuée. **Un test de régression par renvoi corrigé** (quatre). Parcours par rôle (administrateur système, planification, enseignant, étudiant) : connexion, grille, application, première page, retour ; clavier ; 390 et 1440 px ; clair et sombre ; axe-core. `npm run lint`, `test:unit`, `build`, neutralité.
 
 ## 9. Étapes de livraison
 
-1. Ce plan, commité seul ; validation du chef (questions 1, 4, 5, 6, 8).
-2. Après le lot d d'ADM-01 : les quatre renvois et leurs tests.
-3. Catalogue d'après § 4.5, menu par thème, traductions.
-4. Vue d'ensemble dans Planification (et porte de Direction), retrait du bouton du tableau.
-5. Tuiles de l'enseignant (avec Quiz et jeux en actions) et de l'étudiant.
+1. Ce plan, commité seul ; validation du chef (réponses 10, 11 ; transmission 12).
+2. Les quatre renvois et leurs tests (sans attendre ADM-01).
+3. Après le lot d d'ADM-01 : catalogue = modules du site + socle, filtre par rôle, traductions.
+4. Gabarit de première page ; ancien tableau de bord devenu « Vue d'ensemble » de l'emploi du temps.
+5. Premières pages de l'Espace de cours (classes et groupes de l'enseignant), des Présences, des Annonces.
 6. Parcours, mesure du poids, documentation, fiche de session.
 
 ## 10. Risques et retour arrière
 
+- **ADM-01, § 4.5** contredit ce modèle (applications par rôle) : le coordinateur le reprend avant le lot d, sinon le catalogue et le filtre seront bâtis deux fois (réponse 12).
+- **Possession** : tant que VEN-01 n'existe pas, tous les modules « disponibles » sont réputés possédés ; un module non acheté serait donc visible. Acceptable aujourd'hui (aucune vente), à corriger avec VEN-01.
 - **Collisions de fichiers** : `DashboardLayout.jsx` et les pages du tableau ont été tenus par UIX-06c et UIX-11 ; le coordinateur confirme qu'elles sont closes avant l'étape 2 (réponse D du chef : oui).
-- **Rubrique mal rangée** : le test de conservation la détecte ; le repli « planning » disparaît, une rubrique non classée fait échouer le test plutôt que de se perdre.
-- **Deux sources de noms** (site et application) : couvert par la règle du § 4.2.
+- **Rubrique non classée** : le test de conservation échoue plutôt que de la perdre ; le repli « planning » disparaît.
 - Retour arrière : réversion des commits du lot, sans migration.
 
 ## 11. Hors périmètre
 
-Le studio de planification lui-même (EDT-09), les écrans métier, la vente et l'activation par école (VEN-01), les nouveaux modules (Frais, Paiements…), l'application mobile, l'arabe complet.
+Le studio de planification (EDT-09), les écrans métier, la vente et le registre des modules (VEN-01), les modules « bientôt », l'application mobile, l'arabe complet.
