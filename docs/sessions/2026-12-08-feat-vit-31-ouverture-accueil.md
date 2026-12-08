@@ -5,55 +5,89 @@
 | Fait par | agent de Cursor |
 | Chantier | VIT |
 | Dossier de travail | `..\travaux-planner\vit-31-ouverture-accueil` |
-| Dernier commit | `f4c146f7` (le commit de cette fiche suit) |
+| Dernier commit | `e99b628f` (le commit de cette fiche suit) |
 
 ## Objectif de la session
 
-Écrire le plan court de VIT-31 et s'arrêter. Le coordinateur le valide. Les phrases vont au chef. Aucun code.
+Après le « validé » du coordinateur, coder l'ouverture de l'accueil : titre court, une phrase, deux boutons, capture en grand, ligne des rôles dans la section suivante. Les phrases du § 4.2 restent provisoires, au chef.
 
 ## Plan
 
-[docs/conception/vitrine/vit-31-ouverture-accueil.md](../conception/vitrine/vit-31-ouverture-accueil.md), commit `f4c146f7`.
-
-Ordre proposé : surtitre, titre court, une phrase, « Demander une démonstration », « Voir la démonstration » vers la page du module (`pageModule('emploiDuTemps')`), capture `semaine-groupe` en grand dans le cadre. La ligne des rôles passe dans une section juste après. Pas de chiffre. Le prop `empilee` de `OuverturePage` reste faux pour les autres pages.
+[docs/conception/vitrine/vit-31-ouverture-accueil.md](../conception/vitrine/vit-31-ouverture-accueil.md). Ligne « Validé » : coordinateur, 8 déc. 2026 ; phrases du § 4.2 au chef. Commit de cette ligne seul : `0c0e2fb5`.
 
 ## Fait
 
-- `f4c146f7` — VIT-31 : plan de l'ouverture de l'accueil, avant tout code.
-- La fiche et la ligne VIT-31 du fichier du module suivent dans le commit d'après.
+- `f4c146f7` — plan, avant tout code.
+- `06d81178` — fiche du plan.
+- `0c0e2fb5` — ligne « Validé », seule, avant le code.
+- `e99b628f` — ouverture empilée, section Rôles, textes provisoires, tests. Les autres pages ne reçoivent pas `empilee`.
 
 ## Vérifié
 
-Aucun test du site : l'étape 1 interdit le code. `node scripts/verifier-neutre.mjs` : aucun nom d'école écrit en dur, 7 exceptions déjà justifiées. `docs/plan/suivi.md` et `docs/plan/decisions.md` non modifiés. Pas de push.
+- `npm run test:unit` (vitrine) : 180 réussis, 1 sauté (preuves StudyLib, clone externe), 0 échec.
+- `npm run build` : 43 pages.
+- `node --test tests/*.rendu.cjs` : 112 réussis, 0 échec. La classe `empilee` est dans le HTML de `/fr/` et de `/en/`, absente de `/fr/applications/emploi-du-temps/` et de `/en/applications/emploi-du-temps/`. Le `srcset` de la semaine ne contient que 720w et 1440w.
+- `npm run test:poids` : page la plus lourde, `fr/applications/emploi-du-temps/index.html`, 202 006 octets. Seuil 204 800.
+- Accueil français : 194 685 octets. Accueil anglais : 188 508 octets. Marge de l'accueil français : 10 115 octets. Le WebP de 1 440 px (`captures/semaine-groupe/fr-1440.webp`, 30 606 octets) reste le plus lourd du `srcset`. Aucun fichier plus large.
+- `node scripts/verifier-neutre.mjs` : aucun nom d'école écrit en dur, 7 exceptions déjà justifiées.
+- `node --test tests/axe.parcours.cjs` : 77 réussis, 0 échec, aucune violation à 390 et 1 440 px. La largeur de défilement égale la fenêtre.
+- À l'œil, page française entière : titre en deux lignes à 1 440 px (« L'emploi du temps, » puis « selon vos règles. »). À 390 et à 700 px, pas de défilement horizontal. Le second lien mène à `/fr/applications/emploi-du-temps/`. En `dir="rtl"`, le chevron se retourne. Les deux appels font au moins 44 px de haut ; les quatre liens de rôle, 35 px de haut et 64 à 91 px de large.
+- `docs/plan/suivi.md` et `docs/plan/decisions.md` non modifiés. Pas de push. `main` n'a pas été fusionné (VIT-30, #426, n'est pas sur cette base).
+
+## Écarts avec le plan
+
+- Trois tests hors de la liste du § 5 ont dû bouger, sinon la CI échoue : `ouverture.test.js` figeait le titre du 19 nov. ; `contenu.test.js` figeait l'ancienne phrase d'ouverture ; `ouverture.rendu.cjs` cherchait les rôles dans la première section. Le contrôle du HTML construit (`empilee` présent sur l'accueil, absent de la page du module, `srcset` borné à 1 440 px) est dans `ouverture.rendu.cjs`, lancé après `npm run build`. Les unitaires, eux, tournent avant la construction.
+- Les deux appels ont un `min-block-size` de 2,75 rem, et les liens de rôle de 1,5 rem, pour la règle RI-18. Le plan ne donnait pas ces hauteurs.
+- L'ouverture empilée est dans un `div` sans animation, pour n'écrire les emplacements qu'une fois. Ce n'est pas le composant `Apparition`.
 
 ## Questions
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
-| 1 | Phrases du § 4.2 | | au chef |
-| 2 | Second lien vers la page du module | | au coordinateur, avec le plan |
-| 3 | Aucun chiffre de transition | | au coordinateur, avec le plan |
-| 4 | Le logo quitte cette section | | au coordinateur, non bloquant |
-| 5 | Ligne des rôles dans une section neuve, avant Applications | | au coordinateur, non bloquant |
+| 1 | Phrases du § 4.2 | on code avec ces phrases, provisoires | au chef |
+| 2 | Second lien vers la page du module | oui | tranché, 8 déc. |
+| 3 | Aucun chiffre de transition | oui | tranché, 8 déc. |
+| 4 | Le logo quitte cette section | oui | tranché, 8 déc. |
+| 5 | Ligne des rôles dans `Roles.astro`, avant Applications | oui | tranché, 8 déc. |
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : VIT-31 → plan écrit, en attente du coordinateur ; phrases en attente du chef ; pas de code
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : VIT-31 → code fait sur `feat/vit-31-ouverture-accueil` ; plan validé par le coordinateur ; phrases du § 4.2 en attente du chef ; PR à ouvrir, pas à fusionner avant la réponse du chef
 - Chantier VIT : rouvert par le chef le 8 déc. pour cette seule fonction
 
 ## Reste à faire, dans l'ordre
 
-1. Validation du plan par le coordinateur, et des phrases par le chef.
-2. Le code du § 5, les tests du § 8, les captures de la page entière à 1 440 px et 390 px, la fiche mise à jour.
+1. Le chef répond sur les phrases du § 4.2. S'il les change, seuls les JSON bougent.
+2. Le chef pousse la branche et ouvre la PR. La grille du § 9 va dans la description. La PR ne se fusionne pas avant sa réponse sur les phrases.
+3. Si VIT-30 (#426) est fusionnée avant cette PR, le coordinateur fusionne `origin/main` dans la branche, puis vérifie que le second lien mène à la page renommée et que `accueil.test.js` tient.
+
+## Grille pour la PR (§ 9 de `docs/plan/regles-interface.md`)
+
+1. Oui. L'action principale est « Demander une démonstration ». Le titre et la phrase disent ce que fait Planner et pour qui.
+2. Oui. Les deux appels et les quatre liens sont des liens. Le focus visible est celui du site. Rien n'est caché en attendant une animation : pas d'`Apparition` sur ce premier écran.
+3. Oui. axe-core, 77 réussis, aucune violation, à 390 et 1 440 px, sur l'accueil et les autres pages du parcours.
+4. Oui. La capture a son texte de remplacement (celui d'aujourd'hui). Le chevron est `aria-hidden`. Le relief est aussi le texte, pas seulement une couleur.
+5. Oui pour le plancher de 24 px et pour les deux appels (44 px : 46 px à 1 440 px, 44 px pour le second lien à 390 px). Les quatre liens de rôle, qui restent une phrase, font 35 px de haut.
+6. Oui. Aucun glisser.
+7. Sans objet. Rien à annuler, rien à confirmer.
+8. Sans objet. La page est statique : pas de chargement, d'échec, de vide ni de recherche.
+9. Sans objet. Aucune saisie.
+10. Oui, avec réserve. Français et anglais, sans superlatif du garde. Les phrases du § 4.2 sont provisoires : elles attendent le chef. L'arabe n'est pas publié ; la clé nouvelle est vide.
+11. Sans objet. Rien n'attend plus d'une seconde.
+12. Oui. À 390, 700 et 1 440 px, la largeur de défilement égale la fenêtre. Rien ne dépend du survol.
+13. Oui. Le diff nouveau n'a pas de propriété gauche ou droite. En `dir="rtl"`, le chevron se retourne (`scaleX(-1)`), et la page ne déborde pas à 1 440 px.
+14. Accueil français 194 685 octets, anglais 188 508 octets, seuil 204 800. Page la plus lourde du site : Emploi du temps, 202 006 octets. Le candidat de 1 440 px (30 606 octets en français) reste le plus lourd du `srcset`. Aucune attente chronométrée : la page est statique.
 
 ## Commandes pour le chef de projet
 
-À lancer quand le plan est validé et le code fait. Pas avant : la fonction n'est pas prête à relire.
+La fonction est prête à relire. Les phrases du § 4.2 sont dites « à valider par le chef » : la PR ne se fusionne pas avant sa réponse.
 
 ```powershell
 git -C "..\travaux-planner\vit-31-ouverture-accueil" push -u origin feat/vit-31-ouverture-accueil
 gh pr create --base main --head feat/vit-31-ouverture-accueil --title "VIT-31 : ouverture de l'accueil" --fill
 ```
+
+Ajouter à la description la grille ci-dessus, et rappeler que les phrases du § 4.2 sont provisoires.
 
 ## Prompt de reprise
 
@@ -63,10 +97,10 @@ dans le dossier ..\travaux-planner\vit-31-ouverture-accueil.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/vitrine/vit-31-ouverture-accueil.md et cette fiche
 (docs/sessions/2026-12-08-feat-vit-31-ouverture-accueil.md).
-Fait : plan court commité (f4c146f7). Aucun code.
-Reste : attendre le « validé » du coordinateur et les phrases du chef, puis le code du § 5,
-les tests du § 8, les deux captures de la page entière.
-Questions en attente : phrases (chef) ; second lien, absence de chiffre, logo, place des rôles (coordinateur).
+Fait : plan validé (0c0e2fb5), code (e99b628f). L'accueil est empilé ; les autres pages ne le sont pas.
+Phrases du § 4.2 provisoires, au chef. Accueil français 194 685 octets, sous 204 800.
+Reste : le chef répond sur les phrases, pousse et ouvre la PR (grille du § 9 dans la fiche).
+Ne pas fusionner main tant que le coordinateur ne le demande pas (VIT-30, #426).
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
 ```
