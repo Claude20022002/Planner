@@ -1,0 +1,90 @@
+/**
+ * Logique pure des questions de classe (COU-04) : bornes du serveur (120 caractères pour le titre,
+ * 2 000 pour le texte), validation du brouillon, libellés d'état et d'auteur, erreurs, fusion des
+ * pages. Sans écran : testée par Jest. Les règles viennent de backend/services/cours/questions.
+ */
+
+export const FILTRES = ['toutes', 'sans_reponse', 'avec_reponse'];
+export const MOTIFS = ['contenu_personnel', 'comportement', 'autre'];
+export const LIMITE_TITRE = 120;
+export const LIMITE_TEXTE = 2000;
+export const ETATS = ['a_repondre', 'sans_reponse', 'avec_reponse', 'votre_question_a_recu_une_reponse'];
+
+const CLASSE = /^(\d{1,10})-(\d{1,10})$/;
+const ENTIER = /^\d{1,10}$/;
+const CONTROLE = /\p{Cc}/u;
+const REFERENCE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Remplace `{{cle}}` dans un modèle de texte. */
+export const remplir = (modele, vars = {}) =>
+  String(modele ?? '').replace(/\{\{(\w+)\}\}/g, (_, cle) => (vars[cle] != null ? String(vars[cle]) : ''));
+
+/** Paramètre `classe` de la route : « idCours-idGroupe ». Null si la forme n'est pas bonne. */
+export const lireClasse = (valeur) => {
+  const [, idCours, idGroupe] = (typeof valeur === 'string' && CLASSE.exec(valeur)) || [];
+  return idCours ? { idCours, idGroupe } : null;
+};
+
+export const idValide = (valeur) => ENTIER.test(String(valeur ?? ''));
+
+/** Le filtre « Toutes » n'envoie aucun paramètre. */
+export const filtreServeur = (filtre) => (filtre === 'toutes' ? undefined : filtre);
+
+/** Longueur en caractères (points de code), comme le serveur. */
+export const longueur = (texte) => Array.from(String(texte ?? '')).length;
+
+/** Le serveur refuse les caractères de contrôle, sauf tabulation et retour à la ligne. */
+const controle = (valeur) => CONTROLE.test(String(valeur).replace(/[\t\n\r]/g, ''));
+
+/**
+ * Brouillon d'une question : { ok, erreurs: { titre?, texte? } }, chaque erreur valant
+ * 'vide' | 'trop_long' | 'controle'.
+ */
+export const valideBrouillon = ({ titre = '', texte = '' } = {}) => {
+  const erreurs = {};
+  const verifier = (champ, valeur, max) => {
+    const nettoye = String(valeur).trim();
+    if (!nettoye) erreurs[champ] = 'vide';
+    else if (longueur(nettoye) > max) erreurs[champ] = 'trop_long';
+    else if (controle(valeur)) erreurs[champ] = 'controle';
+  };
+  verifier('titre', titre, LIMITE_TITRE);
+  verifier('texte', texte, LIMITE_TEXTE);
+  return { ok: Object.keys(erreurs).length === 0, erreurs };
+};
+
+/** Libellé de l'état d'un fil (texte de `tx.etats`). Un état inconnu se lit « Sans réponse ». */
+export const libelleEtat = (etat, tx) => tx.etats[ETATS.includes(etat) ? etat : 'sans_reponse'];
+
+/**
+ * Qui a écrit. « Vous » pour son propre message ; le nom seulement pour un enseignant (lecture.js
+ * ne nomme jamais l'étudiant : on écrit « Un étudiant »).
+ */
+export const libelleAuteur = (auteur, tx) => {
+  if (!auteur) return '';
+  if (auteur.est_moi) return tx.auteurs.vous;
+  if (auteur.role === 'enseignant') return auteur.nom || tx.auteurs.enseignant;
+  return tx.auteurs.etudiant;
+};
+
+/** Le serveur n'autorise le retrait qu'à l'auteur : l'action n'est proposée que pour sa question. */
+export const peutRetirer = (fil) => fil?.auteur?.est_moi === true;
+
+/** Erreur d'API → clé de message : hors ligne, plafond, indisponible, invalide ou erreur générique. */
+export const cleErreur = (erreur) => {
+  if (erreur?.code === 'RESEAU') return 'hors_ligne';
+  if (erreur?.code === 'PLAFOND_QUESTIONS' || erreur?.statut === 429) return 'plafond';
+  if (erreur?.statut === 404) return 'indisponible';
+  if (erreur?.statut === 400) return 'invalide';
+  return 'erreur';
+};
+
+export const cleCacheFils = (idCours, idGroupe, filtre) => `questions.${idCours}.${idGroupe}.${filtre}`;
+
+/** Ajoute la page suivante sans doublon (une question peut changer de page entre deux appels). */
+export const fusionnerFils = (deja = [], suite = []) => {
+  const vus = new Set(deja.map((f) => f.id_question));
+  return [...deja, ...suite.filter((f) => !vus.has(f.id_question))];
+};
+
+export const referenceValide = (valeur) => REFERENCE.test(String(valeur ?? ''));

@@ -1,0 +1,158 @@
+/**
+ * Questions de classe : bornes du serveur, validation du brouillon, libellés, erreurs, fusion des pages.
+ */
+import {
+  cleErreur,
+  cleCacheFils,
+  filtreServeur,
+  fusionnerFils,
+  idValide,
+  libelleAuteur,
+  libelleEtat,
+  lireClasse,
+  longueur,
+  peutRetirer,
+  referenceValide,
+  remplir,
+  valideBrouillon,
+  LIMITE_TEXTE,
+  LIMITE_TITRE,
+} from '../src/questions/logique';
+import { en, fr, textesQuestions } from '../src/questions/textes';
+
+const tx = fr.questions;
+
+describe('lireClasse', () => {
+  it('lit « idCours-idGroupe »', () => {
+    expect(lireClasse('12-34')).toEqual({ idCours: '12', idGroupe: '34' });
+  });
+  it('refuse une forme inconnue', () => {
+    expect(lireClasse('12')).toBeNull();
+    expect(lireClasse('12-34-56')).toBeNull();
+    expect(lireClasse('a-b')).toBeNull();
+    expect(lireClasse(undefined)).toBeNull();
+    expect(lireClasse(['12-34'])).toBeNull();
+  });
+  it('idValide : entier de 1 à 10 chiffres', () => {
+    expect(idValide('42')).toBe(true);
+    expect(idValide('4x')).toBe(false);
+    expect(idValide('12345678901')).toBe(false);
+  });
+});
+
+describe('filtreServeur', () => {
+  it('« Toutes » n’envoie rien ; les deux autres passent telles quelles', () => {
+    expect(filtreServeur('toutes')).toBeUndefined();
+    expect(filtreServeur('sans_reponse')).toBe('sans_reponse');
+    expect(filtreServeur('avec_reponse')).toBe('avec_reponse');
+  });
+});
+
+describe('valideBrouillon : bornes du serveur', () => {
+  it('accepte un titre et un texte dans les bornes', () => {
+    expect(valideBrouillon({ titre: 'Sujet', texte: 'Ma question' })).toEqual({ ok: true, erreurs: {} });
+  });
+  it('refuse un champ vide ou ne contenant que des espaces', () => {
+    const r = valideBrouillon({ titre: '   ', texte: '' });
+    expect(r.ok).toBe(false);
+    expect(r.erreurs).toEqual({ titre: 'vide', texte: 'vide' });
+  });
+  it('compte les caractères (points de code), pas les unités de code', () => {
+    const titreLimite = 'é'.repeat(LIMITE_TITRE);
+    expect(valideBrouillon({ titre: titreLimite, texte: 'x' }).ok).toBe(true);
+    expect(valideBrouillon({ titre: titreLimite + 'é', texte: 'x' }).erreurs).toEqual({ titre: 'trop_long' });
+    expect(longueur('😀😀')).toBe(2);
+  });
+  it('texte : 2 000 caractères au plus', () => {
+    expect(valideBrouillon({ titre: 'a', texte: 'b'.repeat(LIMITE_TEXTE) }).ok).toBe(true);
+    expect(valideBrouillon({ titre: 'a', texte: 'b'.repeat(LIMITE_TEXTE + 1) }).erreurs).toEqual({ texte: 'trop_long' });
+  });
+  it('refuse les caractères de contrôle, mais garde tabulation et retour à la ligne', () => {
+    expect(valideBrouillon({ titre: 'a\u0007b', texte: 'x' }).erreurs).toEqual({ titre: 'controle' });
+    expect(valideBrouillon({ titre: 'a', texte: 'ligne 1\n\tligne 2\r\n' }).ok).toBe(true);
+  });
+});
+
+describe('libellés', () => {
+  it('libelleEtat suit les cinq états du serveur ; un état inconnu se lit « Sans réponse »', () => {
+    expect(libelleEtat('a_repondre', tx)).toBe('À répondre');
+    expect(libelleEtat('votre_question_a_recu_une_reponse', tx)).toBe('Réponse reçue');
+    expect(libelleEtat('avec_reponse', tx)).toBe('Avec réponse');
+    expect(libelleEtat('inconnu', tx)).toBe('Sans réponse');
+  });
+
+  it('auteur : « Vous » pour soi ; le nom seulement pour un enseignant ; un étudiant n’est jamais nommé', () => {
+    expect(libelleAuteur({ role: 'etudiant', est_moi: true, nom: null }, tx)).toBe('Vous');
+    expect(libelleAuteur({ role: 'etudiant', est_moi: false, nom: null }, tx)).toBe('Un étudiant');
+    expect(libelleAuteur({ role: 'enseignant', est_moi: false, nom: 'Claire Martin' }, tx)).toBe('Claire Martin');
+    expect(libelleAuteur({ role: 'enseignant', est_moi: false, nom: null }, tx)).toBe('Enseignant');
+    expect(libelleAuteur(null, tx)).toBe('');
+  });
+
+  it('retrait proposé seulement pour sa propre question', () => {
+    expect(peutRetirer({ auteur: { est_moi: true } })).toBe(true);
+    expect(peutRetirer({ auteur: { est_moi: false } })).toBe(false);
+    expect(peutRetirer({})).toBe(false);
+  });
+
+  it('remplir remplace les {{variables}}', () => {
+    expect(remplir('Dernière mise à jour : {{heure}}.', { heure: '09:30' })).toBe('Dernière mise à jour : 09:30.');
+    expect(remplir('{{n}} / {{max}}', { n: 3 })).toBe('3 / ');
+  });
+});
+
+describe('cleErreur', () => {
+  it('réseau → hors ligne ; 429 ou PLAFOND_QUESTIONS → plafond', () => {
+    expect(cleErreur({ code: 'RESEAU' })).toBe('hors_ligne');
+    expect(cleErreur({ statut: 429 })).toBe('plafond');
+    expect(cleErreur({ code: 'PLAFOND_QUESTIONS', statut: 429 })).toBe('plafond');
+  });
+  it('404 → indisponible ; 400 → invalide ; le reste → erreur', () => {
+    expect(cleErreur({ statut: 404 })).toBe('indisponible');
+    expect(cleErreur({ statut: 400 })).toBe('invalide');
+    expect(cleErreur({ statut: 500 })).toBe('erreur');
+    expect(cleErreur(undefined)).toBe('erreur');
+  });
+});
+
+describe('fusionnerFils : pas de doublon entre deux pages', () => {
+  it('ajoute la page suivante sans répéter une question déjà affichée', () => {
+    const deja = [{ id_question: 1 }, { id_question: 2 }];
+    const suite = [{ id_question: 2 }, { id_question: 3 }];
+    expect(fusionnerFils(deja, suite).map((f) => f.id_question)).toEqual([1, 2, 3]);
+  });
+  it('accepte une liste vide ou absente', () => {
+    expect(fusionnerFils(undefined, [{ id_question: 9 }])).toEqual([{ id_question: 9 }]);
+    expect(fusionnerFils([{ id_question: 1 }])).toEqual([{ id_question: 1 }]);
+  });
+});
+
+describe('divers', () => {
+  it('clé de cache par cours, groupe et filtre', () => {
+    expect(cleCacheFils('12', '34', 'toutes')).toBe('questions.12.34.toutes');
+  });
+  it('référence d’envoi : UUID', () => {
+    expect(referenceValide('3f2504e0-4f89-41d3-9a0c-0305e82c3301')).toBe(true);
+    expect(referenceValide('pas-un-uuid')).toBe(false);
+  });
+});
+
+describe('textes FR et EN : même structure de clés', () => {
+  const cles = (objet, prefixe = '') =>
+    Object.entries(objet).flatMap(([k, v]) => (v && typeof v === 'object' ? cles(v, `${prefixe}${k}.`) : [`${prefixe}${k}`]));
+
+  it('chaque clé française existe en anglais, et inversement', () => {
+    expect(cles(en.questions).sort()).toEqual(cles(fr.questions).sort());
+  });
+
+  it('la langue choisit le paquet ; le français est le repli', () => {
+    expect(textesQuestions('en-GB')).toBe(en);
+    expect(textesQuestions('fr')).toBe(fr);
+    expect(textesQuestions(undefined)).toBe(fr);
+  });
+
+  it('la confidentialité suit le serveur : l’étudiant n’est pas nommé, le signalement va aux responsables', () => {
+    expect(fr.questions.auteurs.etudiant).toBe('Un étudiant');
+    expect(fr.questions.fil.signalement.aide).toContain('responsables de filière');
+  });
+});
