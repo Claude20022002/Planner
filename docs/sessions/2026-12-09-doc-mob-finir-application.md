@@ -58,6 +58,8 @@ Les 20 questions du § 3, **répondues par le chef le 9 déc. au soir**, presque
 - **16** : l'accueil façon Odoo est pour le **site**, pour qui gère plusieurs applications ou modules. Sur le téléphone, l'accueil conçu le 9 déc. après-midi est gardé, avec des ajustements ; l'étude des rôles se réduit (§ 4.4).
 - **20** (nouvelle) : la **scolarité** vérifie les justificatifs.
 
+**Plan validé par le chef le 9 déc. au soir**, avec l'**avenant 1** (§ 12) : pendant le pilote, les données, l'affichage et les notifications suivent Odoo **en continu**, jamais statiques. Les choix : moins d'une minute de délai, Odoo seul source (Planner en lecture pour ces données), et chaque changement est publié et notifié aussitôt. Ils remplacent la réponse à la question 10 ; les questions A1 à A6 vont au plan du lot 6.
+
 ## État laissé
 
 - Pour `suivi.md`, que le coordinateur reporte :
@@ -68,7 +70,7 @@ Les 20 questions du § 3, **répondues par le chef le 9 déc. au soir**, presque
 
 ## Reste à faire, dans l'ordre
 
-1. Visa du chef sur le plan (questions répondues).
+1. Plan validé (9 déc.) ; le coordinateur lui donne un identifiant et attribue les lots 1b et 6.
 2. Lot 0 : Alexis corrige #450 selon le § 4.6 ; protocole étendu à T4 et T5.
 3. Lots 1, 1b, 2, 5 et 6 en parallèle (§ 4.2) ; le coordinateur attribue 1b et 6.
 
@@ -90,7 +92,7 @@ la conception docs/conception/application/mob-finir-application.md et cette fich
 Fait : plan (lots 0 à 7 et 1b), 20 questions répondues par le chef le 9 déc. ; relecture de #450 au § 4.6, verdict « à corriger ».
 Reste : visa du chef ; lot 0 (correction de #450 par Alexis, protocole T4 et T5 ; lettres gardées : A = Whissy,
 B = Alexis, C = chef) ; puis lots 1, 1b, 2, 5 et 6.
-Questions en attente : aucune ; visa du plan.
+Questions en attente : A1 à A6 (§ 12), pour le plan du lot 6.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push ;
 aucun co-auteur Claude ni mention d'IA dans les commits.

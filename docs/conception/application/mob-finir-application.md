@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) · bloc D du pilote, et ce qui le suit · demande du chef du 9 déc. 2026 (« l'objectif avant de poursuivre est de finir totalement l'app mobile ») |
 | Branche | `doc/mob-finir-application` ; identifiant à donner par le coordinateur |
 | Rédigé par | Claude (session Claude Code du chef), le 2026-12-09 |
-| **Validé** | en attente du visa ; questions 1 à 20 répondues par le chef le 9 déc. au soir (outil de questions) |
+| **Validé** | **validé par le chef le 9 déc. 2026** (questions 1 à 20 répondues le même soir) ; **avenant 1** (synchronisation continue avec Odoo, § 12) décidé le même soir |
 
 Ce plan est une **feuille de route** : il fixe ce que veut dire « l'application est finie », l'ordre des lots, qui fait quoi et ce qui reste à trancher. Chaque lot qui écrit du code garde son propre plan, ou un avenant, à faire valider avant le code (AGENTS.md, point 6).
 
@@ -99,7 +99,7 @@ Le plan de MOB-02 (#450) n'est pas visé ; le code existe donc **avant le visa**
 | 7 | **« Étudiant complet »** | ce que fait déjà l'application, plus MOB-06, MOB-03 et MOB-09, plus les écrans P1 de `mob-ab-c-ecrans-manquants.md` (validé). Les quatre lots de `mob-ab-c-demandes-9-dec.md` (offres, frise du calendrier, absences en diagrammes, Bibliothèque en archives) : au chef, un par un ; proposition : après le pilote, sauf ce que les étudiants réclament pendant | selon la proposition, **plus** les absences : l'étudiant dépose un justificatif, envoyé à l'école, vérifié ; accepté, l'absence est annulée (justifiée) (9 déc.) ; voir la question 20 et le lot 1b | lot 1 |
 | 8 | **Ce que lit l'enseignant** : #450 et son code lisent l'**état réel**, alors que la question 25 d'EDT-09 (décidée le 7 déc.) dit « mois publié : version publiée, appel compris », avec un seul module, `seancesDeLEnseignant.js` | MOB-02 lit l'état réel, **comme le site aujourd'hui** (décision A : hors studio, rien ne change). Sa fonction est renommée (`edtEnseignantMobile`) pour laisser le nom `seancesDeLEnseignant` à l'étape 9 d'EDT-09, qui basculera le site **et** l'application ensemble | état réel, bascule plus tard (9 déc.) | lot 2 |
 | 9 | **`expo-sqlite` avec SQLCipher**, déjà ajoutée sur `feat/mob-08-socle` sans visa (D5 : « dépendance au chef ») | le chef tranche sur un avenant de MOB-08 natif écrit par Alexis, avec la taille de l'APK avant et après et la preuve du chiffrement sur l'appareil (`PRAGMA cipher_version`). Rien n'est fusionné avant | avenant de MOB-08 puis visa (9 déc.) | lot 3 |
-| 10 | **Comment les données d'Odoo arrivent** | un **export JSON** de l'école, validé contre les schémas de `etude/mob-odoo-hestim`, puis chargé par l'**import d'ADM-03** sur l'installation de l'école, et **publié** pour que les étudiants le voient. Rechargé chaque semaine, et à chaque changement de l'école. La synchronisation par l'API d'Odoo vient après le pilote | export JSON + ADM-03 (9 déc.) | lot 6 |
+| 10 | **Comment les données d'Odoo arrivent** | un **export JSON** de l'école, validé contre les schémas de `etude/mob-odoo-hestim`, puis chargé par l'**import d'ADM-03** sur l'installation de l'école, et **publié** pour que les étudiants le voient. Rechargé chaque semaine, et à chaque changement de l'école. La synchronisation par l'API d'Odoo vient après le pilote | export JSON + ADM-03 (9 déc.) ; **remplacée le même soir par l'avenant 1** : pendant le pilote, les données, l'affichage et les notifications suivent Odoo en continu, jamais statiques (§ 12) | lot 6 |
 | 11 | **Condition avant toute donnée réelle** (données personnelles d'étudiants, cadre légal du pays de l'école) | aucune donnée réelle avant l'accord écrit du chef, et avant la convention avec l'école sur les données. Jusque-là, données fictives. Ce plan ne donne aucun avis juridique | accord écrit du chef + convention avec l'école (9 déc.) | lot 6 |
 | 12 | **Où tourne l'installation de l'école** | une installation à elle (D-01), déployée par le chef. Le chef dit sur quel serveur avant toute commande | installation dédiée, sur le serveur Debian (9 déc.) | lot 6 |
 | 13 | **Distribution aux étudiants** | Android d'abord : test interne de Google Play, ou un APK signé distribué par l'école. La clé de signature reste hors du dépôt. iOS : à trancher (compte Apple, TestFlight). Les fiches « confidentialité » sont relues avant tout envoi (décision du 15 nov.) | test interne de Google Play, Android d'abord (9 déc.) | lot 7 |
@@ -152,7 +152,7 @@ flowchart TB
 | **3** | appel sans réseau sur le téléphone (MOB-08 natif) | Alexis | lot 2, question 9 | avenant de MOB-08 |
 | **4** | versions A, B et C sur le socle ; tour A/B/C, puis tour A/B ; fusion de la version retenue | Whissy (A), Alexis (B), session du chef (C) | lots 1 et 2 (le lot 3 entre dans le tour A/B) | un plan court par version (écrans et style seulement) |
 | **5** | étude des rôles | session du chef | — (en parallèle) | `etude-roles-mobile.md` |
-| **6** | données de l'école : schémas, export, import ADM-03, publication, sur l'installation de l'école | à attribuer (question 18) | questions 10 à 12 | ADM-03, `mob-odoo-hestim` |
+| **6** | données de l'école : **synchronisation continue depuis Odoo** (moins d'une minute), Odoo seule source, publication et notification aussitôt, sur l'installation de l'école (avenant 1, § 12) | à attribuer (question 18) | questions 11 et 12 ; questions A1 à A6 du § 12 | plan du lot 6, **au chef** (accès entrant, clé d'API, migration probable) ; s'appuie sur ADM-03 et `mob-odoo-hestim` |
 | **7** | pilote : distribution, usage, bugs, correctifs | équipe ; le chef distribue | lots 4 et 6 | fiche de pilote dans `docs/recette/` |
 
 Les lots 1, 1b, 2, 5 et 6 avancent ensemble. Le lot 4 attend le socle ; le lot 7 attend la version retenue et les données.
@@ -182,7 +182,7 @@ Sources : `docs/recette/parcours-par-role.md` et la matrice d'ADM-01. Seuls l'é
 ### 4.5 Le pilote
 
 1. Le chef donne l'accord de la question 11, puis déploie l'installation de l'école (question 12).
-2. L'école fournit un export d'Odoo. Il est validé contre les schémas, importé (ADM-03), contrôlé par sondage (trois étudiants, deux enseignants : leur semaine sur le site est la même que dans l'application), puis publié.
+2. La synchronisation avec Odoo est branchée (avenant 1, § 12) : première lecture complète, vérifiée contre les schémas, puis suivie en continu. Contrôle par sondage avant l'ouverture aux étudiants : trois étudiants et deux enseignants, dont la semaine est la même dans Odoo, sur le site et dans l'application.
 3. Les comptes sont créés par l'école. Le mot de passe provisoire est changé dans l'application (MOB-11) ; la double authentification des enseignants suit la question 19.
 4. Distribution (question 13). Chaque semaine : relevé des bugs, tri en bloquant ou non bloquant, correctifs avec leur test, nouvelle version distribuée, note dans la fiche de pilote.
 5. Fin selon la question 15, puis bilan au chef. Ensuite, les autres pièces de Planner entrent à leur tour.
@@ -247,6 +247,7 @@ Aucune migration par ce plan. Un import ADM-03 qui en demanderait une la réserv
 - **Double authentification** : obligatoire pour les rôles du personnel (`mfa.js:34`), seulement **possible** pour l'enseignant (`mfa.js:22`) ; question 19. Aucun secret n'est écrit sur le téléphone.
 - **Noms d'étudiants sur le téléphone** : jamais en clair. Ils n'existent qu'en mémoire d'écran (MOB-02), ou dans le coffre chiffré de MOB-08 natif, avec le verrouillage d'écran (D6).
 - **Clés de signature** de l'application : hors du dépôt, gardées par le chef.
+- **Accès à Odoo** (avenant 1) : un compte Odoo en lecture seule, dédié à Planner ; sa clé vit dans l'environnement du serveur, jamais dans le dépôt. L'appel d'Odoo vers Planner passe en HTTPS et porte une signature vérifiée (secret partagé) ; tout appel non signé est refusé et tracé.
 - **EP-3** (ouverture en moins de 2 s), **EP-13** (aucun envoi vers un tiers, d'où MOB-09), **EP-18** et **EP-19** (poids) : mesurés à chaque tour.
 
 ## 7 bis. Ce que disent les études
@@ -300,6 +301,8 @@ Public servi d'abord : le **supérieur**, une seule école (D-01). Rien n'est é
 | Le travail de Whissy fusionné dans C brouille la comparaison A/C | question 2 : sa version A a sa branche ; la fiche du tour dit ce qui vient de qui |
 | Le code d'Alexis est écrit avant le visa, et sa règle de lecture contredit EDT-09 | relecture du § 4.6 ; renommage ; bascule commune avec l'étape 9 |
 | L'import ADM-03 n'est pas prêt à temps (bloc B, Codex absent) | question 18 : attribution par le coordinateur ; en attendant, le tour A/B se fait sur données fictives |
+| Odoo ou le réseau de l'école ne répond plus, ou un avis de changement se perd | relecture complète régulière en filet (A3) ; l'application garde son cache et dit « mis à jour à HH:MM » ; une alerte prévient l'équipe si la synchronisation est arrêtée depuis plus de 15 min |
+| Une rafale de changements dans Odoo envoie une avalanche de notifications | notifications groupées par personne sur une courte fenêtre (A5) |
 | Des données réelles fuient dans le dépôt public (capture, issue, exemple) | aucune donnée réelle avant la question 11 ; formulaire de bugs hors du dépôt ; `verifier-neutre` |
 | Un bug bloquant en cours de pilote | redistribution rapide ; le site reste la voie de secours de chaque geste (EP-18, contexte A) |
 | Le lot 4 s'étire | dates de tours fixées par le chef (question 5) ; une version non prête à la date est mesurée en l'état |
@@ -311,5 +314,42 @@ Public servi d'abord : le **supérieur**, une seule école (D-01). Rien n'est é
 - **L'assistant de planification** (IAG-02) et l'IA par rôle : après le mobile. Codex concevra d'abord.
 - **Le studio de planification refait sur le modèle de nOS** : plus tard. Les médias de nOS appartiennent à leurs ayants droit, ce ne sont que des sources d'inspiration.
 - Les **autres rôles** sur le téléphone (parents MOB-05, scolarité MOB-10, …) : après l'étude des rôles, une fonction chacun.
-- **MOB-04** (trouver son école), la publication dans les magasins publics, la synchronisation par l'API d'Odoo.
+- **MOB-04** (trouver son école), la publication dans les magasins publics, l'écriture de Planner vers Odoo (sens inverse de la synchronisation).
 - Les **autres pièces de Planner** dans le fonctionnement de l'école : après le pilote du mobile.
+
+## 12. Avenant 1 : synchronisation continue avec Odoo (chef, 9 déc. au soir)
+
+**Décision du chef** : « pour la phase pilote, les données affichées, les notifications, etc. de l'application devront toujours être à jour vis-à-vis des données d'Odoo, et pas statiques ». Elle remplace la réponse à la question 10 (export ponctuel, puis hebdomadaire). Trois choix faits le même soir, à l'outil de questions :
+
+| Choix | Réponse du chef |
+|---|---|
+| Délai entre un changement dans Odoo et l'application | **quasi immédiat, moins d'une minute** |
+| Source de vérité pendant le pilote | **Odoo seul** : les données venues d'Odoo ne se modifient pas dans Planner. L'appel et les justificatifs restent à Planner, sans conflit possible |
+| Un changement de séance venu d'Odoo | **publié et notifié aussitôt**, à chaque étudiant et à l'enseignant concernés (une notification par personne) |
+
+**Ce que cela change**
+
+- **Odoo prévient Planner** à chaque changement : une action automatisée côté Odoo appelle une adresse de Planner, si la version d'Odoo de l'école le permet. Planner relit alors **seulement ce qui a changé** (date de modification d'Odoo). Une **relecture régulière** sert de filet si un avis se perd.
+- **Publication automatique.** Une séance venue d'Odoo, nouvelle ou changée, est publiée aussitôt, sans le geste « Publier et envoyer » : l'étudiant ne voit que la version publiée (`monEmploiDuTemps.js:15-17`). C'est la même logique que la décision B du studio.
+- **Notifications** : par le service existant (`services/push.js`) ; une par personne, groupées si plusieurs changements arrivent ensemble.
+- **Lecture seule dans Planner** : chaque donnée venue d'Odoo garde son identifiant d'Odoo et son origine. Les écrans de Planner refusent de la modifier pendant le pilote, avec un message qui renvoie à Odoo. Cela demande probablement une **migration** (identifiant externe, origine), à réserver auprès du coordinateur, avec le visa du chef.
+- L'étude `mob-odoo-hestim` (serveur de démonstration servant des JSON) et l'export ponctuel ne servent plus que de point de départ : schémas, correspondance des champs, première lecture complète.
+
+**Questions pour le plan du lot 6** (à l'équipe informatique de l'école, ou au chef)
+
+| N° | Question | Proposition |
+|---|---|---|
+| A1 | Version d'Odoo de l'école, et modules qui portent l'emploi du temps (module standard, OpenEduCat, module maison) | à demander à l'école ; elle décide de la faisabilité du point suivant |
+| A2 | Odoo peut-il appeler Planner à chaque changement (action automatisée, webhook), et le serveur de Planner est-il joignable depuis Odoo ? | oui si la version le permet ; sinon, interrogation de Planner vers Odoo toutes les 30 s, en ne lisant que ce qui a changé |
+| A3 | Fréquence de la relecture de filet | toutes les 15 min pour ce qui a changé, une relecture complète la nuit |
+| A4 | Compte d'accès | un compte Odoo dédié, en lecture seule, limité aux modèles utiles ; clé créée par l'école, remise au chef hors du dépôt |
+| A5 | Fenêtre de regroupement des notifications | 2 min : plusieurs changements de la même séance ou de la même personne donnent une seule notification |
+| A6 | Qu'est-ce qui suit Odoo ? | séances, groupes, cours, salles, étudiants et enseignants (inscriptions comprises) ; les comptes de Planner sont créés à la première apparition dans Odoo, avec un mot de passe provisoire (MOB-11) |
+
+**Tests attendus du lot 6**
+
+- un changement d'Odoo apparaît dans l'application en moins d'une minute, mesuré sur l'installation de l'école ;
+- un avis non signé est refusé ;
+- un avis perdu est rattrapé par la relecture ;
+- une donnée venue d'Odoo ne se modifie pas dans Planner ;
+- une rafale de changements ne donne qu'une notification par personne.
