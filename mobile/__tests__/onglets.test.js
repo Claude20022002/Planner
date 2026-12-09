@@ -37,9 +37,9 @@ test("Ressources ne propose pas les jeux : un quiz ou un jeu s'ouvre par le scan
 
 test('cinq onglets visibles, dans l\'ordre de fréquence ; compte, bibliothèque et jeux hors de la barre', () => {
   const source = fs.readFileSync(path.join(app, '(onglets)', '_layout.jsx'), 'utf8');
-  const visibles = [...source.matchAll(/<Tabs\.Screen\s+name="(\w+)"(?![^>]*href: null)/g)].map((m) => m[1]);
+  const visibles = [...source.matchAll(/<Tabs\.Screen\s+name="(\w+)"/g)].map((m) => m[1]);
   expect(visibles).toEqual(['index', 'semaine', 'scan', 'etudes', 'ressources']);
-  for (const cache of ['bibliotheque', 'jeux', 'compte']) expect(source).toMatch(new RegExp(`name="${cache}" options=\{\{ href: null \}\}`));
+  expect(source).not.toMatch(/href:\s*null/);
 });
 
 test('aucun mouvement au changement d\'onglet (avenant 2, § 5)', () => {

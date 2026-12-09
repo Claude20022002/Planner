@@ -3,20 +3,22 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Search from 'lucide-react-native/icons/search';
 import X from 'lucide-react-native/icons/x';
-import Ecran, { Message } from '../../board/Ecran';
-import { chargerAvisStage, chargerIdeesProjet, chargerMesCours, chargerSeances, chargerSupports, rechercherDocuments } from '../../api/donnees';
-import Etagere, { Couverture } from '../../bibliotheque/Etagere';
-import CarteStage from '../../bibliotheque/CarteStage';
-import CarteIdee from '../../bibliotheque/CarteIdee';
-import CarteOffresStage from '../../bibliotheque/CarteOffresStage';
-import { formatDe, formatTaille } from '../../documents/fichiers';
-import { lineColor, useTheme } from '../../theme';
-import { useMargeOnglets } from '../../verre/Verre';
-import Appui from '../../ui/Appui';
-import Icone from '../../ui/Icone';
-import { Squelette, SqueletteListe } from '../../ui/Squelette';
+import Ecran, { Message } from '../board/Ecran';
+import { chargerAvisStage, chargerIdeesProjet, chargerMesCours, chargerSeances, chargerSupports, rechercherDocuments } from '../api/donnees';
+import Etagere, { Couverture } from '../bibliotheque/Etagere';
+import CarteStage from '../bibliotheque/CarteStage';
+import CarteIdee from '../bibliotheque/CarteIdee';
+import CarteOffresStage from '../bibliotheque/CarteOffresStage';
+import { formatDe, formatTaille } from '../documents/fichiers';
+import { lineColor, useTheme } from '../theme';
+import { useMargeOnglets } from '../verre/Verre';
+import Appui from '../ui/Appui';
+import BoutonEntete from '../ui/BoutonEntete';
+import Icone from '../ui/Icone';
+import { Squelette, SqueletteListe } from '../ui/Squelette';
 
 const JOURS_MODULES = 42;
 const DELAI_RECHERCHE_MS = 350;
@@ -163,7 +165,7 @@ export default function Bibliotheque() {
   ) : null;
 
   return (
-    <Ecran titre={t('app.onglets.bibliotheque')}>
+    <Ecran titre={t('app.onglets.bibliotheque')} espaces={false} retour={<BoutonEntete icone={ChevronLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: margeBas + 24 }}
         scrollIndicatorInsets={{ bottom: margeBas }}

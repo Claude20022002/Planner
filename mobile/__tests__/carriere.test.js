@@ -168,7 +168,7 @@ test('le groupe Carrière n’ajoute pas les offres de stage, déjà dans Ressou
   const fs = require('fs');
   const path = require('path');
   const groupe = fs.readFileSync(path.join(__dirname, '..', 'src', 'compte', 'GroupeCarriere.jsx'), 'utf8');
-  const compte = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', '(onglets)', 'compte.jsx'), 'utf8');
+  const compte = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'compte.jsx'), 'utf8');
   expect(compte).toMatch(/GroupeCarriere/);
   expect(groupe).not.toMatch(/Offres de stage|\/stage/);
   expect(textesCompte('fr').ajouterCv).toBe('Ajouter mon CV (PDF)');

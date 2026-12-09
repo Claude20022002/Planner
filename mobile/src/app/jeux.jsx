@@ -3,24 +3,26 @@ import { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Pencil from 'lucide-react-native/icons/pencil';
-import Ecran, { Message } from '../../board/Ecran';
-import { useAuth } from '../../auth/AuthContext';
-import { chargerActivites, chargerHistoriqueQuiz, choisirAvatar } from '../../api/donnees';
-import ChoixPersonnage from '../../jeux/ChoixPersonnage';
-import Personnage from '../../jeux/Personnage';
-import Scene from '../../jeux/Scene';
-import { ouvrirPartie } from '../../quiz/ouvrir';
-import useClassQuiz from '../../hooks/useClassQuiz';
-import { SIMULATIONS } from '../../../../shared/simulations/catalogue.js';
-import GroupeJeux from '../../jeux/GroupeJeux';
-import { DEVOIRS_ACTIFS } from '../../../../shared/fonctions.js';
-import { useTheme } from '../../theme';
-import { useMargeOnglets } from '../../verre/Verre';
-import Appui from '../../ui/Appui';
-import Icone from '../../ui/Icone';
-import { SqueletteListe } from '../../ui/Squelette';
+import Ecran, { Message } from '../board/Ecran';
+import { useAuth } from '../auth/AuthContext';
+import { chargerActivites, chargerHistoriqueQuiz, choisirAvatar } from '../api/donnees';
+import ChoixPersonnage from '../jeux/ChoixPersonnage';
+import Personnage from '../jeux/Personnage';
+import Scene from '../jeux/Scene';
+import { ouvrirPartie } from '../quiz/ouvrir';
+import useClassQuiz from '../hooks/useClassQuiz';
+import { SIMULATIONS } from '../../../shared/simulations/catalogue.js';
+import GroupeJeux from '../jeux/GroupeJeux';
+import { DEVOIRS_ACTIFS } from '../../../shared/fonctions.js';
+import { useTheme } from '../theme';
+import { useMargeOnglets } from '../verre/Verre';
+import Appui from '../ui/Appui';
+import BoutonEntete from '../ui/BoutonEntete';
+import Icone from '../ui/Icone';
+import { SqueletteListe } from '../ui/Squelette';
 
 const RAFRAICHISSEMENT_QUIZ_MS = 20000;
 const ECRAN_JEU = { 'terminal-linux': '/terminal', ...Object.fromEntries(SIMULATIONS.map((jeu) => [jeu.code, { pathname: '/simulation', params: { code: jeu.code } }])) };
@@ -77,7 +79,7 @@ export default function Jeux() {
   };
 
   return (
-    <Ecran titre={t('app.activites.titre')}>
+    <Ecran titre={t('app.activites.titre')} espaces={false} retour={<BoutonEntete icone={ChevronLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }} scrollIndicatorInsets={{ bottom: margeBas }} refreshControl={<RefreshControl refreshing={rafraichit} onRefresh={() => { setRafraichit(true); charger(); }} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}>
         <Scene>
           <View className="flex-1 flex-row items-end gap-3 px-4 pb-4">

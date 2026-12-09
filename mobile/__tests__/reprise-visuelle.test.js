@@ -13,9 +13,9 @@ const lire = (...p) => fs.readFileSync(path.join(src, ...p), 'utf8');
 
 const ECRANS = [
   ['app', '(onglets)', 'ressources.jsx'],
-  ['app', '(onglets)', 'compte.jsx'],
-  ['app', '(onglets)', 'bibliotheque.jsx'],
-  ['app', '(onglets)', 'jeux.jsx'],
+  ['app', 'compte.jsx'],
+  ['app', 'bibliotheque.jsx'],
+  ['app', 'jeux.jsx'],
   ['app', 'module', '[code].jsx'],
   ['app', 'document', '[id].jsx'],
   ['app', 'scanner.jsx'],
@@ -65,7 +65,7 @@ test('le scanner et le lecteur de documents annoncent leur rôle en tête', () =
 });
 
 test('le Compte, ouvert depuis l\'avatar, a un bouton retour', () => {
-  const compte = lire('app', '(onglets)', 'compte.jsx');
+  const compte = lire('app', 'compte.jsx');
   expect(compte).toMatch(/espaces=\{false\}/);
   expect(compte).toMatch(/BoutonEntete/);
   expect(compte).toMatch(/ChevronLeft/);
@@ -73,7 +73,7 @@ test('le Compte, ouvert depuis l\'avatar, a un bouton retour', () => {
 });
 
 test('le Compte groupe les réglages et met la déconnexion en couleur annule', () => {
-  const compte = lire('app', '(onglets)', 'compte.jsx');
+  const compte = lire('app', 'compte.jsx');
   expect(compte).toMatch(/text-annule/);
   expect(compte).toMatch(/bg-cellule/);
   expect(compte).toMatch(/\/changer-mot-de-passe/);
@@ -83,7 +83,7 @@ test('le Compte groupe les réglages et met la déconnexion en couleur annule', 
 });
 
 test('le Compte ouvre Planner et la Bibliothèque sur le web, déjà connecté', () => {
-  const compte = lire('app', '(onglets)', 'compte.jsx');
+  const compte = lire('app', 'compte.jsx');
   const groupe = lire('compte', 'GroupeSurLeWeb.jsx');
   expect(compte).toMatch(/GroupeSurLeWeb/);
   expect(groupe).toMatch(/ouvrirSurLeWeb\(adresseEspace/);
@@ -122,7 +122,7 @@ test('la photo de profil est un rond local, avec une phrase si l’accès est re
 
 test('Ressources et le Compte jouent la cascade une seule fois par écran', () => {
   const ressources = lire('app', '(onglets)', 'ressources.jsx');
-  const compte = lire('app', '(onglets)', 'compte.jsx');
+  const compte = lire('app', 'compte.jsx');
   expect(ressources.match(/useCascade\(/g)).toHaveLength(1);
   expect(ressources).toMatch(/useCascade\(CASCADE, !vide\)/);
   expect(ressources).toMatch(/<Apparition /);
@@ -141,7 +141,7 @@ test('Ressources garde les lignes de menu et dit quand la liste est vide', () =>
 });
 
 test('la bibliothèque et le module montrent un squelette pendant le chargement', () => {
-  expect(lire('app', '(onglets)', 'bibliotheque.jsx')).toMatch(/SqueletteListe/);
+  expect(lire('app', 'bibliotheque.jsx')).toMatch(/SqueletteListe/);
   expect(lire('app', 'module', '[code].jsx')).toMatch(/SqueletteListe/);
   expect(lire('bibliotheque', 'Etagere.jsx')).toMatch(/rounded-petit/);
   expect(lire('bibliotheque', 'Etagere.jsx')).toMatch(/bg-cellule/);

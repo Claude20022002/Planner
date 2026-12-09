@@ -1,4 +1,4 @@
-// Rôle : onglet Compte : photo locale, réglages, sites web, carrière (CV et LinkedIn), mot de passe, déconnexion.
+// Rôle : page Compte, poussée par-dessus les onglets : photo locale, réglages, sites web, carrière (CV et LinkedIn), mot de passe, déconnexion.
 import { useEffect, useState } from 'react';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -7,22 +7,22 @@ import Constants from 'expo-constants';
 import Check from 'lucide-react-native/icons/check';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import Ecran from '../../board/Ecran';
-import { useAuth } from '../../auth/AuthContext';
-import GroupeCarriere from '../../compte/GroupeCarriere';
-import GroupeSurLeWeb from '../../compte/GroupeSurLeWeb';
-import PhotoProfil from '../../compte/PhotoProfil';
-import { textesCompte } from '../../compte/textes';
-import { changerLangue } from '../../i18n';
-import { desinscrireDesNotifications, inscrireAuxNotifications, notificationsActives } from '../../push';
-import { MODES, usePreferenceTheme, useTheme } from '../../theme';
-import { useMargeOnglets } from '../../verre/Verre';
-import { ajouterAuCalendrier } from '../../agenda';
-import Apparition, { useCascade } from '../../ui/Apparition';
-import Appui from '../../ui/Appui';
-import BoutonEntete from '../../ui/BoutonEntete';
-import Icone from '../../ui/Icone';
-import { changerHaptique, haptiqueActif } from '../../ui/haptique';
+import Ecran from '../board/Ecran';
+import { useAuth } from '../auth/AuthContext';
+import GroupeCarriere from '../compte/GroupeCarriere';
+import GroupeSurLeWeb from '../compte/GroupeSurLeWeb';
+import PhotoProfil from '../compte/PhotoProfil';
+import { textesCompte } from '../compte/textes';
+import { changerLangue } from '../i18n';
+import { desinscrireDesNotifications, inscrireAuxNotifications, notificationsActives } from '../push';
+import { MODES, usePreferenceTheme, useTheme } from '../theme';
+import { useMargeOnglets } from '../verre/Verre';
+import { ajouterAuCalendrier } from '../agenda';
+import Apparition, { useCascade } from '../ui/Apparition';
+import Appui from '../ui/Appui';
+import BoutonEntete from '../ui/BoutonEntete';
+import Icone from '../ui/Icone';
+import { changerHaptique, haptiqueActif } from '../ui/haptique';
 
 const CASCADE = 'compte';
 
