@@ -7,7 +7,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) · chantier déjà ouvert |
 | Branche | `feat/mob-ab-c` |
 | Rédigé par | agent Cursor, le 2026-12-09 |
-| **Validé** | en attente |
+| **Validé** | par le chef, le 2026-12-09 à 20 h 55 : tel quel, les 16 propositions retenues. Ordre : offres, frise, absences ; les archives attendent leur migration. |
 
 Quatre lots, après les écrans P1 (idée, trajet, Mon stage, anciens). Un tableau de questions par lot. Les choix de produit restent au chef.
 
@@ -75,37 +75,37 @@ Lu sur `feat/mob-ab-c` le 9 déc. 2026.
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Quels filtres fait le serveur, et lesquels restent sur le téléphone ? | Le serveur fait déjà `id_filiere` et `niveau` : la liste les lui envoie. La recherche (titre, entreprise, ville), la ville, la période et la gratification se filtrent sur le téléphone, sur la liste publiée déjà renvoyée en entier. Pas de pagination dans ce lot. | | oui |
-| 2 | Quel tri ? | Trois tris sur le téléphone : publication la plus récente (défaut, déjà l’ordre du serveur), entreprise (A à Z), début de stage le plus proche. | | non |
-| 3 | « Postuler » si l’offre a un lien et un courriel ? | Le lien https d’abord (`lien_candidature`). Sinon le courriel (`contact_email`). Un lien qui n’est pas en https n’est pas proposé. Les deux adresses restent lisibles sur la fiche. | | oui |
-| 4 | Garder une offre pour plus tard ? | Pas dans ce lot. Aucune table ni route ne le permet. Un lot serveur à part, si le chef le veut. | | non |
-| 5 | La liste étudiante reçoit l’auteur, son identifiant, le statut et le jeton. Que montre l’écran ? | Rien de cela. La carte montre titre, entreprise, ville, dates, gratification et devise. La fiche ajoute la description, la filière, le niveau et le contact. Un lot serveur pourra un jour ne plus envoyer ces champs à l’étudiant. | | oui |
+| 1 | Quels filtres fait le serveur, et lesquels restent sur le téléphone ? | Le serveur fait déjà `id_filiere` et `niveau` : la liste les lui envoie. La recherche (titre, entreprise, ville), la ville, la période et la gratification se filtrent sur le téléphone, sur la liste publiée déjà renvoyée en entier. Pas de pagination dans ce lot. | retenue | oui |
+| 2 | Quel tri ? | Trois tris sur le téléphone : publication la plus récente (défaut, déjà l’ordre du serveur), entreprise (A à Z), début de stage le plus proche. | retenue | non |
+| 3 | « Postuler » si l’offre a un lien et un courriel ? | Le lien https d’abord (`lien_candidature`). Sinon le courriel (`contact_email`). Un lien qui n’est pas en https n’est pas proposé. Les deux adresses restent lisibles sur la fiche. | retenue | oui |
+| 4 | Garder une offre pour plus tard ? | Pas dans ce lot. Aucune table ni route ne le permet. Un lot serveur à part, si le chef le veut. | retenue | non |
+| 5 | La liste étudiante reçoit l’auteur, son identifiant, le statut et le jeton. Que montre l’écran ? | Rien de cela. La carte montre titre, entreprise, ville, dates, gratification et devise. La fiche ajoute la description, la filière, le niveau et le contact. Un lot serveur pourra un jour ne plus envoyer ces champs à l’étudiant. | retenue | oui |
 
 ### Lot 2 — Calendrier en frise
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 6 | Un semestre n’est pas un événement. Qu’ouvre le toucher ? | Un événement (vacances, examens, férié, journée) ouvre `/evenement/:id`, y compris un férié. Un semestre ouvre un panneau sur la frise : nom et dates. On ne lui donne pas l’écran événement, car `id_periode` n’est pas un `id_evenement`. | | oui |
-| 7 | Comment la frise reste lisible à 320 dp et à 200 % ? | Le dessin défile à l’horizontale. Chaque bande et chaque jalon est un bouton, nommé (titre et dates), dans l’ordre des dates : la lecture d’écran suit cette liste. À 200 %, les libellés passent sous le dessin, un bouton par élément. Le dessin ne bouge pas (mouvement réduit : aucun trajet animé). | | oui |
-| 8 | Où sera l’affiche, et quel champ ? | Sur `evenement/[id].jsx`, sous le texte, comme l’affiche d’une annonce. Champ attendu, quand une autre branche l’aura ajouté : `affiche: { type_mime, taille, url }`, ou `null`. Une image est montrée en entier. Un PDF affiche son poids avant l’ouverture. Tant que la route n’existe pas, l’écran n’a pas d’emplacement vide ni d’image de remplacement. | | non |
-| 9 | Le repère « aujourd’hui » s’ouvre-t-il ? | Non. C’est un repère, pas un élément du calendrier. Il a un nom lu par l’écran (« Aujourd’hui »). | | non |
+| 6 | Un semestre n’est pas un événement. Qu’ouvre le toucher ? | Un événement (vacances, examens, férié, journée) ouvre `/evenement/:id`, y compris un férié. Un semestre ouvre un panneau sur la frise : nom et dates. On ne lui donne pas l’écran événement, car `id_periode` n’est pas un `id_evenement`. | retenue | oui |
+| 7 | Comment la frise reste lisible à 320 dp et à 200 % ? | Le dessin défile à l’horizontale. Chaque bande et chaque jalon est un bouton, nommé (titre et dates), dans l’ordre des dates : la lecture d’écran suit cette liste. À 200 %, les libellés passent sous le dessin, un bouton par élément. Le dessin ne bouge pas (mouvement réduit : aucun trajet animé). | retenue | oui |
+| 8 | Où sera l’affiche, et quel champ ? | Sur `evenement/[id].jsx`, sous le texte, comme l’affiche d’une annonce. Champ attendu, quand une autre branche l’aura ajouté : `affiche: { type_mime, taille, url }`, ou `null`. Une image est montrée en entier. Un PDF affiche son poids avant l’ouverture. Tant que la route n’existe pas, l’écran n’a pas d’emplacement vide ni d’image de remplacement. | retenue | non |
+| 9 | Le repère « aujourd’hui » s’ouvre-t-il ? | Non. C’est un repère, pas un élément du calendrier. Il a un nom lu par l’écran (« Aujourd’hui »). | retenue | non |
 
 ### Lot 3 — Absences en diagrammes
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 10 | Quels diagrammes avec `GET /api/presences/miennes` seul ? | Trois : le taux de présence (présents / séances terminées connues), les absences par matière (le nom vient de la séance, pas de la présence), l’évolution par semaine (la date de la séance, regroupée sur le téléphone). Chacun a le même chiffre en texte. Le quatrième, justifiées et non justifiées, manque : la route ne rend ni statut ni motif. Il attend un lot serveur. | | oui |
-| 11 | Quelles couleurs ? | Barres et parts dans la couleur d’accent et la couleur de lettre de la charte. Le rouge, l’orange et le vert restent aux statuts déjà nommés. Pas de feu tricolore sur le taux. | | oui |
-| 12 | Que dit l’écran quand la liste de présences atteint 100 lignes ? | La phrase déjà prévue : la fenêtre fiable commence au lendemain de la plus ancienne présence. Les séances plus anciennes ne comptent ni au taux ni dans les diagrammes. | | non |
+| 10 | Quels diagrammes avec `GET /api/presences/miennes` seul ? | Trois : le taux de présence (présents / séances terminées connues), les absences par matière (le nom vient de la séance, pas de la présence), l’évolution par semaine (la date de la séance, regroupée sur le téléphone). Chacun a le même chiffre en texte. Le quatrième, justifiées et non justifiées, manque : la route ne rend ni statut ni motif. Il attend un lot serveur. | retenue | oui |
+| 11 | Quelles couleurs ? | Barres et parts dans la couleur d’accent et la couleur de lettre de la charte. Le rouge, l’orange et le vert restent aux statuts déjà nommés. Pas de feu tricolore sur le taux. | retenue | oui |
+| 12 | Que dit l’écran quand la liste de présences atteint 100 lignes ? | La phrase déjà prévue : la fenêtre fiable commence au lendemain de la plus ancienne présence. Les séances plus anciennes ne comptent ni au taux ni dans les diagrammes. | retenue | non |
 
 ### Lot 4 — Bibliothèque, archives de l’école
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 13 | Que deviennent « Mes cours », les modules, les avis de stage et les idées ? | « Mes cours », « Mes modules » et les types cours, TD, TP, examen et exercice quittent l’écran quand l’espace de Whissy est en place (conception validée, Q2 et Q11). Pas avant. Les articles restent. Les avis de stage et les idées restent deux étagères, sous les archives : ce sont des textes d’étudiants, pas des supports de cours. | | oui |
-| 14 | Quels champs et quels filtres pour une archive, sur la branche de migration ? | Types `pfe`, `pfa`, `memoire`. Champs : titre, année, filière, entreprise, encadrant, couverture (image), fichier (nom, type, poids). `id_cours` ne peut plus être obligatoire pour ces types. Filtres : type, année, filière, texte sur l’entreprise. Cette migration n’est pas dans ce lot. | | non |
-| 15 | Que montre une carte avant cette migration ? | Rien de nouveau. L’écran actuel reste. Aucun type inventé, aucune couverture dessinée dans le dépôt. | | oui |
-| 16 | Qui retire « Mes cours » le moment venu ? | Cursor, dans `app/bibliotheque.jsx`, dans une PR après l’espace de Whissy. `app/cours/[classe].jsx`, `cours/` et l’entrée « Mes supports » restent à Whissy. `navigation/` reste à l’intégrateur. | | non |
+| 13 | Que deviennent « Mes cours », les modules, les avis de stage et les idées ? | « Mes cours », « Mes modules » et les types cours, TD, TP, examen et exercice quittent l’écran quand l’espace de Whissy est en place (conception validée, Q2 et Q11). Pas avant. Les articles restent. Les avis de stage et les idées restent deux étagères, sous les archives : ce sont des textes d’étudiants, pas des supports de cours. | retenue | oui |
+| 14 | Quels champs et quels filtres pour une archive, sur la branche de migration ? | Types `pfe`, `pfa`, `memoire`. Champs : titre, année, filière, entreprise, encadrant, couverture (image), fichier (nom, type, poids). `id_cours` ne peut plus être obligatoire pour ces types. Filtres : type, année, filière, texte sur l’entreprise. Cette migration n’est pas dans ce lot. | retenue | non |
+| 15 | Que montre une carte avant cette migration ? | Rien de nouveau. L’écran actuel reste. Aucun type inventé, aucune couverture dessinée dans le dépôt. | retenue | oui |
+| 16 | Qui retire « Mes cours » le moment venu ? | Cursor, dans `app/bibliotheque.jsx`, dans une PR après l’espace de Whissy. `app/cours/[classe].jsx`, `cours/` et l’entrée « Mes supports » restent à Whissy. `navigation/` reste à l’intégrateur. | retenue | non |
 
 ## 4. Solution
 
