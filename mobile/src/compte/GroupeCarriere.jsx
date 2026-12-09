@@ -1,6 +1,7 @@
 // Rôle : groupe Carrière du Compte. CV en PDF et profil LinkedIn, les deux sur le téléphone.
 import { useEffect, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import {
@@ -40,6 +41,7 @@ function Actions({ gauche, droite, surGauche, surDroite, danger = false }) {
 /** Le groupe s'arrête au CV et au profil LinkedIn. */
 export default function GroupeCarriere({ idUser, textes, langue }) {
   const { couleurs } = useTheme();
+  const router = useRouter();
   const [cv, setCv] = useState(null);
   const [linkedin, setLinkedin] = useState(null);
   const [saisie, setSaisie] = useState(false);
@@ -93,6 +95,14 @@ export default function GroupeCarriere({ idUser, textes, langue }) {
   return (
     <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
       <Text className="px-4 pt-3 font-texte text-sm text-lettre-attenuee">{textes.carriere}</Text>
+      <Appui onPress={() => router.push('/stage/moi')} accessibilityRole="button" accessibilityLabel={textes.monStage} className="min-h-12 justify-center px-4 py-3">
+        <Text className="font-texte text-base text-lettre">{textes.monStage}</Text>
+      </Appui>
+      <Filet />
+      <Appui onPress={() => router.push('/stage/anciens')} accessibilityRole="button" accessibilityLabel={textes.anciens} className="min-h-12 justify-center px-4 py-3">
+        <Text className="font-texte text-base text-lettre">{textes.anciens}</Text>
+      </Appui>
+      <Filet />
       {cv ? (
         <View>
           <Appui onPress={() => ouvrirCv(cv)} accessibilityRole="button" accessibilityLabel={cv.nom} className="min-h-12 px-4 py-3">

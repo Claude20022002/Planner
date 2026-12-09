@@ -9,6 +9,7 @@ import Download from 'lucide-react-native/icons/download';
 import X from 'lucide-react-native/icons/x';
 import Ecran, { Message } from '../../board/Ecran';
 import { chargerDocument, lienSupport, lienTelechargement } from '../../api/donnees';
+import { chargerDocumentBibliotheque, lienBibliotheque, uidBibliotheque } from '../../documents/bibliothequePlanner';
 import Lecteur from '../../documents/Lecteur';
 import { dejaTelecharge, formatDe, formatTaille, octetsGardes, ouvrirAvec, SEUIL_CONFIRMATION_OCTETS, surDonneesMobiles, telecharger } from '../../documents/fichiers';
 import { lineColor, useTheme } from '../../theme';
@@ -22,9 +23,10 @@ export default function Document() {
   const { couleurs } = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
-  const { id, titre, ligne, support, mime, taille: tailleParam } = useLocalSearchParams();
-  const idSupport = typeof support === 'string' && /^\d{1,10}$/.test(support) ? support : null;
-  const idValide = Boolean(idSupport) || (typeof id === 'string' && ID.test(id));
+  const { id, titre, ligne, support, mime, taille: tailleParam, bibliotheque } = useLocalSearchParams();
+  const uidBiblio = uidBibliotheque(bibliotheque);
+  const idSupport = !uidBiblio && typeof support === 'string' && /^\d{1,10}$/.test(support) ? support : null;
+  const idValide = Boolean(uidBiblio) || Boolean(idSupport) || (typeof id === 'string' && ID.test(id));
   const docSupport = useMemo(
     () => (idSupport ? { id: `classe-${idSupport}`, title: typeof titre === 'string' ? titre : '', mime_type: typeof mime === 'string' ? mime : null, file_size: Number(tailleParam) || null } : null),
     [idSupport, titre, mime, tailleParam]
@@ -41,7 +43,8 @@ export default function Document() {
   useEffect(() => {
     if (!idValide || idSupport) return () => coupure.current?.();
     let actif = true;
-    chargerDocument(id).then(
+    const demande = uidBiblio ? chargerDocumentBibliotheque(uidBiblio) : chargerDocument(id);
+    demande.then(
       (d) => {
         if (!actif || !d) return;
         setDocBiblio(d);
@@ -53,7 +56,7 @@ export default function Document() {
       actif = false;
       coupure.current?.();
     };
-  }, [id, idValide, idSupport]);
+  }, [id, idValide, idSupport, uidBiblio]);
 
   const format = formatDe(doc?.mime_type);
   const taille = formatTaille(doc?.file_size);
@@ -77,7 +80,11 @@ export default function Document() {
     setProgression(connus > 0 ? Math.min(1, octetsGardes(doc) / connus) : 0);
     try {
       const obtenirUrl = async () => {
-        const url = idSupport ? await lienSupport(idSupport) : await lienTelechargement(doc.id);
+        const url = uidBiblio
+          ? await lienBibliotheque(uidBiblio)
+          : idSupport
+            ? await lienSupport(idSupport)
+            : await lienTelechargement(doc.id);
         if (typeof url !== 'string' || !url.startsWith('https://')) throw new Error('lien');
         return url;
       };

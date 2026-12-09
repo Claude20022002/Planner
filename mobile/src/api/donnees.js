@@ -38,6 +38,12 @@ export const chargerSeances = async (du, au) => {
   };
 };
 
+/** Temps entre campus : { defaut_minutes, trajets: [{ minutes, campus_a, campus_b }] } */
+export const chargerTrajets = async () => {
+  const reponse = await planner('/campus/trajets');
+  return { defaut_minutes: reponse?.defaut_minutes, trajets: reponse?.trajets ?? [] };
+};
+
 export const chargerTableau = async (horizonJours, maintenant = new Date()) => chargerSeances(maintenant, ajouterJours(maintenant, horizonJours));
 
 /** Alertes non lues (reports, annulations, changements) */
@@ -152,6 +158,48 @@ export const chargerFilieres = async () => {
   }
   return liste.map((filiere) => ({ id: filiere.id_filiere, code: filiere.code_filiere, nom: filiere.nom_filiere }));
 };
+
+/** Conventions de stage de l'étudiant. */
+export const chargerConventions = async () => (await planner('/conventions-stage'))?.data ?? [];
+
+/** Une convention, avec son tuteur. */
+export const chargerConvention = (id) => planner(`/conventions-stage/${encodeURIComponent(id)}`);
+
+/** Crée un brouillon. Le corps est déjà passé par le contrôle partagé. */
+export const creerConvention = (corps) => planner('/conventions-stage', { method: 'POST', body: corps });
+
+/** Corrige un brouillon ou une convention refusée. */
+export const modifierConvention = (id, corps) => planner(`/conventions-stage/${encodeURIComponent(id)}`, { method: 'PUT', body: corps });
+
+/** Dépose un brouillon. Il devient en lecture seule. */
+export const deposerConvention = (id) => planner(`/conventions-stage/${encodeURIComponent(id)}/depot`, { method: 'POST' });
+
+/** Supprime un brouillon ou une convention refusée. */
+export const supprimerConvention = (id) => planner(`/conventions-stage/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+/** Suivi en lecture seule : taux, jalons, demi-journées. Le lien du tuteur n'est pas dans cette réponse pour l'étudiant. */
+export const chargerSuiviStage = (id) => planner(`/conventions-stage/${encodeURIComponent(id)}/suivi`);
+
+/** Annuaire des anciens, 20 par page. */
+export const chargerAnciens = async ({ recherche = '', filiere = '', promotion = '', secteur = '', page = 1 } = {}) => {
+  const params = new URLSearchParams();
+  if (recherche) params.set('recherche', recherche);
+  if (filiere) params.set('filiere', String(filiere));
+  if (promotion) params.set('promotion', String(promotion));
+  if (secteur) params.set('secteur', secteur);
+  params.set('page', String(page));
+  const reponse = await planner(`/anciens?${params}`);
+  return { fiches: reponse?.data ?? [], suite: Boolean(reponse?.pagination?.hasNext) };
+};
+
+/** Sa fiche, même retirée : { fiche, retire, nom_complet }. */
+export const chargerMaFiche = () => planner('/anciens/moi');
+
+/** Publie ou reprend sa fiche. Le consentement est dans le corps. */
+export const enregistrerMaFiche = (corps) => planner('/anciens/moi', { method: 'PUT', body: corps });
+
+/** Retire sa fiche de l'annuaire. La ligne reste. */
+export const retirerMaFiche = () => planner('/anciens/moi', { method: 'DELETE' });
 
 /** Délai d'envoi d'une photo : une image réduite part en quelques secondes, un réseau faible prend plus */
 const DELAI_PHOTO_MS = 60_000;
