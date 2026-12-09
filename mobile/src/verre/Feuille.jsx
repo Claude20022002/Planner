@@ -1,3 +1,4 @@
+// Rôle : feuille glissée du bas, en verre, sur un fond flouté qui la ferme au toucher.
 import { useEffect } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
@@ -5,6 +6,10 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { creerStyles } from '../theme';
 import { FondFlou, Verre } from './Verre';
+
+// Animated.View passe par NativeWind (cssInterop, ui/FournisseurUi.jsx), qui perd le style fixe mêlé au style
+// animé (barre d'onglets, essai du 9 déc.) : la feuille et son fond utilisent un composant animé propre au fichier.
+const Bloc = Animated.createAnimatedComponent(View);
 
 /**
  * Feuille glissée du bas, commune aux fenêtres de l'application (Espaces, détail d'une séance,
@@ -33,16 +38,16 @@ export default function Feuille({ visible = true, fermer, style, children }) {
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={fermer} statusBarTranslucent navigationBarTranslucent>
       <View style={styles.cadre}>
-        <Animated.View style={[StyleSheet.absoluteFill, styleFond]}>
+        <Bloc style={[StyleSheet.absoluteFill, styleFond]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={fermer} accessibilityRole="button" accessibilityLabel={t('app.commun.fermer')}>
             <FondFlou style={StyleSheet.absoluteFill} />
           </Pressable>
-        </Animated.View>
-        <Animated.View style={[styles.feuille, { paddingBottom: marges.bottom + 16 }, style, styleFeuille]}>
+        </Bloc>
+        <Bloc style={[styles.feuille, { paddingBottom: marges.bottom + 16 }, style, styleFeuille]}>
           <Verre style={StyleSheet.absoluteFill} opacite={0.82} />
           <View style={styles.poignee} />
           {children}
-        </Animated.View>
+        </Bloc>
       </View>
     </Modal>
   );
