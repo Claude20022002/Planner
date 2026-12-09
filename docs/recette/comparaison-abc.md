@@ -1,6 +1,6 @@
 # Comparaison A / B / C — application mobile (pilote supérieur)
 
-Protocole commun pour les trois versions du test demandé le 9 décembre 2026. Même téléphone de référence, mêmes données fictives, même ordre des tâches. Plan : [mob-ab-c-version-c.md](../conception/application/mob-ab-c-version-c.md).
+Protocole commun pour les trois versions du test demandé le 9 décembre 2026. Mêmes deux appareils, mêmes données fictives, même ordre des tâches. Plan : [mob-ab-c-version-c.md](../conception/application/mob-ab-c-version-c.md).
 
 | | |
 |---|---|
@@ -41,61 +41,81 @@ Le chef lance l'application actuelle sur son téléphone : serveur de test avec 
 
 ### Journal des parcours (médianes)
 
-| Version | T1 s | T1 touches | T2 s | T2 touches | T3 s | T3 touches | T3 réussi | Heure maj. visible |
-|---|---|---|---|---|---|---|---|---|
-| A | | | | | | | | |
-| B | | | | | | | | |
-| C | | | | | | | | |
+Un tableau par appareil. On compare les versions sur le même appareil.
+
+| Appareil | Version | T1 s | T1 touches | T2 s | T2 touches | T3 s | T3 touches | T3 réussi | Heure maj. visible |
+|---|---|---|---|---|---|---|---|---|---|
+| iPhone 12 Pro | A | | | | | | | | |
+| iPhone 12 Pro | B | | | | | | | | |
+| iPhone 12 Pro | C | | | | | | | | |
+| émulateur Android | A | | | | | | | | |
+| émulateur Android | B | | | | | | | | |
+| émulateur Android | C | | | | | | | | |
 
 *(Cinq essais bruts : les noter en annexe ou dans la fiche de session de chaque version.)*
 
 ## 3. Ouverture à froid et poids
 
-Cible EP-3 : ouverture à froid **moins de 2 s**. Poids (EP-19, M12) : taille de l’APK (profil preview) **et** octets du premier chargement du Tableau (trace serveur de test).
+Cible EP-3 : ouverture à froid **moins de 2 s**. Les trois mesures d'une version se comparent à celles des autres versions **sur le même appareil**. Le chiffre final EP-3 attend un vrai Android d'entrée de gamme ; ni l'iPhone 12 Pro ni l'émulateur ne le remplacent. Poids (EP-19, M12), proposition de la question 15 encore ouverte : taille de l'APK (profil preview) **et** octets du premier chargement du Tableau (trace du serveur de test). L'APK est le même fichier pour les deux appareils.
 
 ### Journal — ouverture à froid (trois mesures)
 
-| Version | Contexte | Mesure 1 (s) | Mesure 2 (s) | Mesure 3 (s) | Médiane (s) |
-|---|---|---|---|---|---|
-| main (réf.) | avant tout correctif C | | | | |
-| A | | | | | |
-| B | | | | | |
-| C | après MOB-06 / MOB-03 si fait | | | | |
+| Appareil | Version | Contexte | Mesure 1 (s) | Mesure 2 (s) | Mesure 3 (s) | Médiane (s) |
+|---|---|---|---|---|---|---|
+| iPhone 12 Pro | main | avant tout correctif C | | | | |
+| iPhone 12 Pro | A | | | | | |
+| iPhone 12 Pro | B | | | | | |
+| iPhone 12 Pro | C | après MOB-06, et MOB-03 si la mesure l'exige | | | | |
+| émulateur Android | main | avant tout correctif C | | | | |
+| émulateur Android | A | | | | | |
+| émulateur Android | B | | | | | |
+| émulateur Android | C | après MOB-06, et MOB-03 si la mesure l'exige | | | | |
 
 ### Journal — poids
 
-| Version | APK (Mo) | Octets 1er chargement Tableau | Notes |
-|---|---|---|---|
-| main (réf.) | | | |
-| A | | | |
-| B | | | |
-| C | | | |
+| Appareil | Version | APK (Mo) | Octets 1er chargement Tableau | Notes |
+|---|---|---|---|---|
+| iPhone 12 Pro | main | | | |
+| iPhone 12 Pro | A | | | |
+| iPhone 12 Pro | B | | | |
+| iPhone 12 Pro | C | | | |
+| émulateur Android | main | | | |
+| émulateur Android | A | | | |
+| émulateur Android | B | | | |
+| émulateur Android | C | | | |
 
 ## 4. Tableau de comparaison A / B / C
 
-À remplir après les mesures et les avis. Le chef tranche.
+À remplir après les mesures et les avis, **une fois par appareil**. Le chef tranche.
 
-| Critère | A | B | C | Commentaire |
-|---|---|---|---|---|
-| Ouverture à froid (médiane, s) | | | | cible < 2 s |
-| Poids APK (Mo) | | | | |
-| Octets 1er Tableau | | | | |
-| Hors ligne : semaine jamais ouverte lisible | | | | T3 + critère MOB-06 |
-| T1 médiane (s / touches) | | | | |
-| T2 médiane (s / touches) | | | | |
-| T3 médiane (s / touches) | | | | |
-| Avis testeurs (synthèse) | | | | sans nom |
-| Choix du chef | | | | |
+| Appareil | Critère | A | B | C | Commentaire |
+|---|---|---|---|---|---|
+| iPhone 12 Pro | Ouverture à froid (médiane, s) | | | | cible < 2 s, en relatif sur cet appareil |
+| iPhone 12 Pro | Poids APK (Mo) | | | | même fichier que l'autre appareil |
+| iPhone 12 Pro | Octets 1er Tableau | | | | |
+| iPhone 12 Pro | Hors ligne : semaine jamais ouverte lisible | | | | T3 et critère MOB-06 |
+| iPhone 12 Pro | T1 médiane (s et touches) | | | | |
+| iPhone 12 Pro | T2 médiane (s et touches) | | | | |
+| iPhone 12 Pro | T3 médiane (s et touches) | | | | |
+| iPhone 12 Pro | Avis testeurs (synthèse) | | | | sans nom |
+| émulateur Android | Ouverture à froid (médiane, s) | | | | en relatif sur cet appareil |
+| émulateur Android | Poids APK (Mo) | | | | même fichier que l'autre appareil |
+| émulateur Android | Octets 1er Tableau | | | | |
+| émulateur Android | Hors ligne : semaine jamais ouverte lisible | | | | T3 et critère MOB-06 |
+| émulateur Android | T1 médiane (s et touches) | | | | |
+| émulateur Android | T2 médiane (s et touches) | | | | |
+| émulateur Android | T3 médiane (s et touches) | | | | |
+| émulateur Android | Avis testeurs (synthèse) | | | | sans nom |
 
 ## 5. Gabarit d’avis de testeurs (sans nom)
 
-Cinq personnes **majeures**, volontaires, comptes fictifs (question 10 du plan). Aucun nom, aucun courriel, aucune donnée réelle dans le dépôt.
+Cinq personnes **majeures**, volontaires, comptes fictifs (réponse du chef à la question 10, 9 déc.). Aucun nom, aucun courriel, aucune donnée réelle dans le dépôt.
 
 | | |
 |---|---|
 | Version essayée | A · B · C *(cocher)* |
 | Date | |
-| Code testeur | T1 · T2 · T3 · T4 · T5 *(pas un nom)* |
+| Code testeur | P1 · P2 · P3 · P4 · P5 *(pas un nom ; distinct des tâches T1, T2 et T3)* |
 
 Questions (une note de 1 à 5, puis une phrase libre optionnelle) :
 
@@ -107,11 +127,11 @@ Questions (une note de 1 à 5, puis une phrase libre optionnelle) :
 
 | Code | Q1 | Q2 | Q3 | Q4 | Q5 | Phrase libre (sans nom) |
 |---|---|---|---|---|---|---|
-| T1 | | | | | | |
-| T2 | | | | | | |
-| T3 | | | | | | |
-| T4 | | | | | | |
-| T5 | | | | | | |
+| P1 | | | | | | |
+| P2 | | | | | | |
+| P3 | | | | | | |
+| P4 | | | | | | |
+| P5 | | | | | | |
 
 ## 6. Hors protocole
 
