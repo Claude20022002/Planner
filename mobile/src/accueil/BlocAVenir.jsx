@@ -1,9 +1,17 @@
-// Rôle : blocs « À venir » (examens, jours sans cours, vacances) et « Annonces » sous la journée, sur l'accueil (démo du 9 déc.).
+// Rôle : blocs « À venir » (examens, événements, jours sans cours, vacances), une couleur et une icône par type, et « Annonces » sous la journée, sur l'accueil (démo du 9 déc.).
 import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import Briefcase from 'lucide-react-native/icons/briefcase';
+import CalendarOff from 'lucide-react-native/icons/calendar-off';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import Flag from 'lucide-react-native/icons/flag';
 import Megaphone from 'lucide-react-native/icons/megaphone';
+import Moon from 'lucide-react-native/icons/moon';
+import PartyPopper from 'lucide-react-native/icons/party-popper';
+import School from 'lucide-react-native/icons/school';
+import TreePalm from 'lucide-react-native/icons/tree-palm';
+import { couleurType } from './aVenir';
 import { ouvrirSeance } from '../seance/ouvrir';
 import { useTheme } from '../theme';
 import Apparition from '../ui/Apparition';
@@ -17,13 +25,15 @@ const enDate = (iso) => {
   return new Date(a, m - 1, j);
 };
 
-/** Tuile de date : le jour en grand, le mois abrégé dessous */
-function TuileDate({ iso, langue, accent }) {
+const ICONE_TYPE = { examen: School, evenement: PartyPopper, ferie: Flag, vacances: TreePalm, stage: Briefcase, ramadan: Moon, autre: CalendarOff };
+
+/** Tuile de date pleine, dans la couleur du type : le jour en grand, le mois abrégé dessous, en blanc */
+function TuileDate({ iso, langue, couleur }) {
   const date = enDate(iso);
   return (
-    <View className={accent ? 'h-14 w-14 items-center justify-center rounded-petit bg-accent' : 'h-14 w-14 items-center justify-center rounded-petit bg-fond'}>
-      <Text className={accent ? 'font-gras text-xl text-sur-accent' : 'font-gras text-xl text-lettre'}>{date.getDate()}</Text>
-      <Text className={accent ? 'font-moyen text-xs uppercase text-sur-accent' : 'font-moyen text-xs uppercase text-lettre-attenuee'}>
+    <View className="h-14 w-14 items-center justify-center rounded-petit" style={{ backgroundColor: couleur }}>
+      <Text className="font-gras text-xl text-white">{date.getDate()}</Text>
+      <Text className="font-demi text-xs uppercase text-white">
         {date.toLocaleDateString(locale(langue), { month: 'short' }).replace('.', '')}
       </Text>
     </View>
@@ -66,10 +76,13 @@ export default function BlocAVenir({ elements, annonces, cascade, rang = 0 }) {
           {elements.map((l, i) => (
             <Apparition key={l.cle} cle={cascade} rang={rang + i}>
               <Appui onPress={() => ouvrir(l)} accessibilityRole="button" accessibilityLabel={`${l.titre}. ${detail(l)}`} className="mx-4 mb-2 min-h-[72px] flex-row items-center gap-3 rounded-petit bg-cellule p-3">
-                <TuileDate iso={l.date} langue={langue} accent={l.type === 'examen'} />
+                <TuileDate iso={l.date} langue={langue} couleur={couleurType(l.type)} />
                 <View className="flex-1">
                   <Text className="font-demi text-base text-lettre" numberOfLines={2}>{l.titre}</Text>
-                  <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee" numberOfLines={2}>{detail(l)}</Text>
+                  <View className="mt-0.5 flex-row items-center gap-1.5">
+                    <Icone de={ICONE_TYPE[l.type] ?? CalendarOff} taille={15} couleur={couleurType(l.type)} />
+                    <Text className="flex-1 font-texte text-sm text-lettre-attenuee" numberOfLines={2}>{detail(l)}</Text>
+                  </View>
                 </View>
                 <Icone de={ChevronRight} taille={18} couleur={couleurs.lettreAttenuee} />
               </Appui>

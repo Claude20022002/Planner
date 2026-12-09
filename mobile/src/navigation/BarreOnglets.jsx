@@ -1,7 +1,7 @@
-// Rôle : barre d'onglets flottante en pilule (avenant 2, § 10) : cinq colonnes égales, icône et libellé toujours visibles, pastille qui glisse vers l'onglet choisi.
+// Rôle : barre d'onglets flottante en pilule (avenant 2, § 10) : cinq colonnes égales, icône et libellé toujours visibles, pastille qui glisse vers l'onglet choisi, icône qui rebondit (à la Facebook).
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Compass from 'lucide-react-native/icons/compass';
 import GraduationCap from 'lucide-react-native/icons/graduation-cap';
@@ -11,8 +11,8 @@ import { useTheme } from '../theme';
 import { Verre } from '../verre/Verre';
 import Icone from '../ui/Icone';
 import {
-  HAUT_PASTILLE, MARGE_COTE, PAD_PILULE, PASTILLE, PILULE_H, RESSORT_PASTILLE, RETRECISSEMENT_MIN, TAILLE_ICONE, TAILLE_LIBELLE, ecartBas,
-  routesVisibles, styleOnglet, xPastille,
+  HAUT_PASTILLE, MARGE_COTE, PAD_PILULE, PASTILLE, PILULE_H, REBOND, RESSORT_PASTILLE, RETRECISSEMENT_MIN, TAILLE_ICONE, TAILLE_LIBELLE, ecartBas,
+  routesVisibles, styleOnglet, tailleRebond, xPastille,
 } from './barre';
 
 const ICONES = { index: Sun, semaine: CalendarDays, scan: ScanLine, etudes: GraduationCap, ressources: Compass };
@@ -91,8 +91,34 @@ export default function BarreOnglets({ state, descriptors, emitter, navigateToTa
   );
 }
 
+/**
+ * Rebond de l'icône (barre.js, REBOND) : enfoncée sous le doigt, elle remonte en ressort ; quand
+ * l'onglet devient actif, elle passe par un sommet puis se repose. Pas de rebond au premier affichage.
+ */
+function useRebond(actif) {
+  const reduire = useReducedMotion();
+  const echelle = useSharedValue(1);
+  const vu = useRef(false);
+  useEffect(() => {
+    if (vu.current && actif && !reduire) {
+      echelle.set(withSequence(withTiming(tailleRebond('sommet', reduire), { duration: REBOND.dureeMontee }), withSpring(1, REBOND.ressort)));
+    }
+    vu.current = true;
+  }, [actif, reduire, echelle]);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: echelle.value }] }));
+  return {
+    style,
+    enfoncer: () => {
+      echelle.set(withTiming(tailleRebond('appui', reduire), { duration: REBOND.dureeEnfonce }));
+    },
+    relacher: () => {
+      echelle.set(reduire ? 1 : withSpring(1, REBOND.ressort));
+    },
+  };
+}
+
 function Onglet({ nom, titre, actif, appuyer, appuyerLong, couleurs }) {
-  const [appuye, setAppuye] = useState(false);
+  const rebond = useRebond(actif);
   // La place de l'onglet est portée par une vue simple, en style fixe : le style en fonction d'un
   // Pressable n'était pas appliqué sur téléphone (essai du 9 déc. : onglets tassés à gauche)
   return (
@@ -100,16 +126,16 @@ function Onglet({ nom, titre, actif, appuyer, appuyerLong, couleurs }) {
       <Pressable
         onPress={appuyer}
         onLongPress={appuyerLong}
-        onPressIn={() => setAppuye(true)}
-        onPressOut={() => setAppuye(false)}
+        onPressIn={rebond.enfoncer}
+        onPressOut={rebond.relacher}
         accessibilityRole="tab"
         accessibilityState={{ selected: actif }}
         accessibilityLabel={titre}
-        style={{ flex: 1, alignItems: 'center', paddingTop: HAUT_PASTILLE, gap: 2, opacity: appuye ? 0.7 : 1 }}
+        style={{ flex: 1, alignItems: 'center', paddingTop: HAUT_PASTILLE, gap: 2 }}
       >
-        <View className="items-center justify-center" style={{ width: PASTILLE.largeur, height: PASTILLE.hauteur }}>
+        <Animated.View style={[{ width: PASTILLE.largeur, height: PASTILLE.hauteur, alignItems: 'center', justifyContent: 'center' }, rebond.style]}>
           <Icone de={ICONES[nom]} taille={TAILLE_ICONE} couleur={actif ? couleurs.surAccent : couleurs.lettre} epaisseur={actif ? 2.25 : 2} />
-        </View>
+        </Animated.View>
         <Text
           numberOfLines={1}
           adjustsFontSizeToFit

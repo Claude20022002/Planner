@@ -27,6 +27,27 @@ export const HAUT_PASTILLE = 6;
  */
 export const RESSORT_PASTILLE = { damping: 22, stiffness: 260, mass: 0.7 };
 
+/*
+ * Rebond de l'icône, à la manière de la barre de Facebook (chef, 9 déc.) : l'icône s'enfonce sous le
+ * doigt, puis, quand l'onglet devient actif, monte un peu au-dessus de sa taille et s'y repose avec un
+ * léger rebond. Moins de 400 ms en tout ; rien si le téléphone demande moins de mouvement.
+ */
+export const REBOND = {
+  enfonce: 0.86, // taille sous le doigt
+  sommet: 1.18, // taille au plus haut du rebond
+  dureeEnfonce: 90,
+  dureeMontee: 110,
+  ressort: { damping: 9, stiffness: 320, mass: 0.6 }, // retour à 1 : un petit dépassement visible
+};
+
+/** Taille de l'icône à chaque temps du geste ; 1 partout si le téléphone demande moins de mouvement */
+export const tailleRebond = (temps, reduire) => {
+  if (reduire) return 1;
+  if (temps === 'appui') return REBOND.enfonce;
+  if (temps === 'sommet') return REBOND.sommet;
+  return 1;
+};
+
 /** Position horizontale de la pastille sous l'onglet `index`, dans une rangée de `largeur` px */
 export const xPastille = (index, largeur, nombre = ONGLETS_VISIBLES.length) => {
   const colonne = (largeur - 2 * PAD_PILULE) / nombre;
