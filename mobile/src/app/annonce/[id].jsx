@@ -1,6 +1,6 @@
-// Rôle : une annonce, texte complet et pièce jointe. L'accusé de lecture part à l'ouverture.
+// Rôle : une annonce, texte complet, affiche (image jointe) montrée en entier ou pièce jointe PDF. L'accusé de lecture part à l'ouverture.
 import { useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Image, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,12 +8,39 @@ import Paperclip from 'lucide-react-native/icons/paperclip';
 import X from 'lucide-react-native/icons/x';
 import Ecran, { Message } from '../../board/Ecran';
 import { chargerAnnonce, marquerAnnonceLue } from '../../api/donnees';
+import { entetesAuthentifies } from '../../api/client';
+import { apiPlanner } from '../../config';
 import { ouvrirSurLeWeb } from '../../espaces/ouvrir';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import Icone from '../../ui/Icone';
 import { SqueletteListe } from '../../ui/Squelette';
+
+/** Une image jointe est l'affiche de l'annonce : montrée en entier sous le texte, sans passer par le site */
+const estAffiche = (piece) => typeof piece?.type === 'string' && piece.type.startsWith('image/');
+
+function Affiche({ id, nom }) {
+  const [ratio, setRatio] = useState(3 / 4);
+  const [echec, setEchec] = useState(false);
+  if (echec) return null;
+  return (
+    <Image
+      source={{ uri: `${apiPlanner()}/annonces/${encodeURIComponent(id)}/piece-jointe`, headers: entetesAuthentifies() }}
+      onLoad={(e) => {
+        const { width, height } = e.nativeEvent.source ?? {};
+        if (width && height) setRatio(width / height);
+      }}
+      onError={() => setEchec(true)}
+      resizeMode="contain"
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={nom}
+      className="mt-2 w-full rounded-petit bg-cellule"
+      style={{ aspectRatio: ratio }}
+    />
+  );
+}
 
 export default function Annonce() {
   const { id } = useLocalSearchParams();
@@ -54,7 +81,8 @@ export default function Annonce() {
             {meta.map((ligne) => <Text key={ligne} className="font-texte text-sm text-lettre-attenuee">{ligne}</Text>)}
             <Text className="font-demi text-xl leading-7 text-lettre" accessibilityRole="header">{annonce.titre}</Text>
             <Text className="font-texte text-base leading-6 text-lettre" selectable>{annonce.corps}</Text>
-            {annonce.piece_jointe ? (
+            {estAffiche(annonce.piece_jointe) ? <Affiche id={annonce.id} nom={annonce.piece_jointe.nom} /> : null}
+            {annonce.piece_jointe && !estAffiche(annonce.piece_jointe) ? (
               <View className="mt-2 gap-1.5">
                 <Appui
                   onPress={() => ouvrirSurLeWeb(`/annonces/${annonce.id}`, couleurs)}
