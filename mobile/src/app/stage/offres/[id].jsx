@@ -1,4 +1,4 @@
-// Rôle : détail d'une offre de stage, candidature ou courriel, puis les retours d'anciens stagiaires de la même entreprise. Une offre fermée se lit comme absente.
+// Rôle : détail d'une offre. Postuler ouvre le lien https, sinon le courriel. Les deux adresses restent lisibles. Une offre fermée se lit comme absente.
 import { useEffect, useState } from 'react';
 import { Linking, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -8,11 +8,13 @@ import ExternalLink from 'lucide-react-native/icons/external-link';
 import Mail from 'lucide-react-native/icons/mail';
 import X from 'lucide-react-native/icons/x';
 import Ecran, { Message } from '../../../board/Ecran';
+import { ErreurApi } from '../../../api/client';
 import { chargerAvisStage, chargerOffreStage } from '../../../api/donnees';
+import { lireCache } from '../../../cache';
 import CarteStage from '../../../bibliotheque/CarteStage';
 import { avisDeLEntreprise } from '../../../stage/avisEntreprise';
 import { ouvrirAdresse } from '../../../espaces/ouvrir';
-import { lienCandidature, periodeOffre, prixOffre } from '../../../stage/offres';
+import { cleCacheOffres, lienCandidature, periodeOffre, postuler, prixOffre } from '../../../stage/offres';
 import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
 import BoutonEntete from '../../../ui/BoutonEntete';
@@ -21,17 +23,37 @@ import { SqueletteListe } from '../../../ui/Squelette';
 
 export default function OffreDeStage() {
   const { id } = useLocalSearchParams();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const { couleurs } = useTheme();
   const margeBas = useSafeAreaInsets().bottom;
   const [offre, setOffre] = useState(null);
   const [erreur, setErreur] = useState(false);
+  const [horsLigne, setHorsLigne] = useState(null);
   const [retours, setRetours] = useState([]);
 
   useEffect(() => {
     let actif = true;
-    chargerOffreStage(id).then((lue) => actif && setOffre(lue)).catch(() => actif && setErreur(true));
+    chargerOffreStage(id)
+      .then((lue) => {
+        if (!actif) return;
+        setOffre(lue);
+        setHorsLigne(null);
+      })
+      .catch(async (erreurRecue) => {
+        if (!actif) return;
+        if (erreurRecue instanceof ErreurApi && erreurRecue.code === 'RESEAU') {
+          const stock = await lireCache(cleCacheOffres());
+          const trouvee = (stock?.donnees ?? []).find((ligne) => String(ligne.id) === String(id));
+          if (!actif) return;
+          if (trouvee) {
+            setOffre(trouvee);
+            setHorsLigne(stock.le ?? true);
+            return;
+          }
+        }
+        if (actif) setErreur(true);
+      });
     // Les retours de la même entreprise, s'il y en a ; sans réseau, la section ne s'affiche pas
     chargerAvisStage().then((avis) => actif && setRetours(avis)).catch(() => {});
     return () => {
@@ -52,7 +74,11 @@ export default function OffreDeStage() {
         : null;
   const prix = offre ? prixOffre(offre) : null;
   const lien = offre ? lienCandidature(offre) : null;
+  const action = offre ? postuler(offre) : null;
   const retoursOffre = offre ? avisDeLEntreprise(retours, offre.entreprise) : [];
+  const heureCache = typeof horsLigne === 'string'
+    ? new Date(horsLigne).toLocaleTimeString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' })
+    : null;
   const lignes = offre ? [offre.entreprise, offre.ville, offre.filiere, offre.niveau, textePeriode].filter(Boolean) : [];
 
   return (
@@ -61,24 +87,26 @@ export default function OffreDeStage() {
       {!offre && !erreur ? <View className="px-4 pt-4"><SqueletteListe nombre={2} libelle={t('app.commun.chargement')} /></View> : null}
       {offre ? (
         <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }}>
+          {horsLigne ? (
+            <Message>
+              {t(typeof horsLigne === 'string' ? 'app.stages.horsLigne' : 'app.stages.horsLigneSansHeure', { heure: heureCache ?? '' })}
+            </Message>
+          ) : null}
           <View className="gap-2 px-4 pt-4">
             <Text className="font-demi text-2xl leading-8 text-lettre" accessibilityRole="header">{offre.titre}</Text>
             {lignes.map((ligne) => <Text key={ligne} className="font-texte text-sm text-lettre-attenuee">{ligne}</Text>)}
             {prix ? <Text className="font-demi text-xl text-lettre">{t('app.stages.parMois', { montant: prix })}</Text> : null}
             <Text className="mt-1 font-texte text-base leading-6 text-lettre" selectable>{offre.description}</Text>
-            {lien ? (
-              <Appui onPress={() => ouvrirAdresse(lien, couleurs)} accessibilityRole="link" className="mt-2 min-h-12 flex-row items-center justify-center gap-2 rounded-pilule bg-accent px-4">
-                <Icone de={ExternalLink} taille={20} couleur={couleurs.surAccent} />
+            {lien ? <Text className="font-texte text-base text-lettre" selectable>{lien}</Text> : null}
+            {offre.contact_email ? <Text className="font-texte text-base text-lettre" selectable>{offre.contact_email}</Text> : null}
+            {action ? (
+              <Appui
+                onPress={() => (action.type === 'lien' ? ouvrirAdresse(action.valeur, couleurs) : Linking.openURL(`mailto:${action.valeur}`).catch(() => {}))}
+                accessibilityRole="link"
+                className="mt-2 min-h-12 flex-row items-center justify-center gap-2 rounded-pilule bg-accent px-4"
+              >
+                <Icone de={action.type === 'lien' ? ExternalLink : Mail} taille={20} couleur={couleurs.surAccent} />
                 <Text className="font-demi text-base text-sur-accent">{t('app.stages.postuler')}</Text>
-              </Appui>
-            ) : null}
-            {offre.contact_email ? (
-              <Appui onPress={() => Linking.openURL(`mailto:${offre.contact_email}`).catch(() => {})} accessibilityRole="link" className="min-h-12 flex-row items-center gap-3 rounded-petit border border-filet bg-cellule px-4 py-3">
-                <Icone de={Mail} taille={20} />
-                <View className="flex-1">
-                  <Text className="font-demi text-base text-lettre">{t('app.stages.ecrireA')}</Text>
-                  <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee" numberOfLines={1}>{offre.contact_email}</Text>
-                </View>
               </Appui>
             ) : null}
           </View>
