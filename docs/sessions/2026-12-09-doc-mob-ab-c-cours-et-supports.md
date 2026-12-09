@@ -71,7 +71,7 @@ Lis d'abord AGENTS.md, CLAUDE.md, la conception docs/conception/application/mob-
 cette fiche (docs/sessions/2026-12-09-doc-mob-ab-c-cours-et-supports.md), les commentaires de la PR et de #459.
 Fait : conception écrite ; Q1 à Q16 répondues (Q10 : carte sans code ni groupe ; Q13 : une carte par cours ; Q14 à Q16 comme proposé).
 Reste : attendre le « validé » du chef ; le reporter
-et à la ligne « Validé » ; puis, et seulement puis, le code sur feat/mob-ab-c-cours-et-supports (lot 1, § 9 étape 3).
+à la ligne « Validé » ; puis, et seulement puis, le code sur feat/mob-ab-c-cours-et-supports (lot 1, § 9 étape 3).
 Fichiers à moi : app/cours/, cours/, l'entrée « Mes supports » d'Études. À Cursor : app/bibliotheque.jsx, document/[id].jsx.
 À l'intégrateur : navigation/ et verre/.
 Règles : pas de code avant le « validé » ; suivi.md non modifié ; git add <fichiers> ; jamais de git push ;
