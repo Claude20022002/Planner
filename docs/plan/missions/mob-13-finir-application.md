@@ -74,6 +74,7 @@ Le § 3 du plan (questions 1 à 20, réponses du chef du 9 déc.) et l'avenant 1
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-09 | plan validé par le chef ; identifiants donnés ; lots 1b et 6 attribués (chef) ; relecture de #450 déposée pour Alexis | ouverte |
+| 2026-12-09, 23 h 20 | **relecture de #470** (MOB-06, `fe2cc9a6`) : prête ; écart de l'heure sur la fiche accepté (`decisions.md`) ; ordre #472, puis #470 | **prête** |
 | 2026-12-09, 23 h 05 | **relecture de #472** (SDK 58, `3cb3bb1a`) : diff conforme à la question 22 de l'avenant 3 (commit `7e7910c6` de C sans NativeWind ni Lucide ; `File.write` attendu partout ; `jeux` en page de la pile, chemin `/jeux` inchangé pour `liens.js`, `partie`, `QuizFerme`, `simulation`) ; test de régression qui mord ; CI mobile verte. Manque l'essai sur émulateur ou téléphone (point 1 de sa fiche) | **à corriger** (un essai) |
 | 2026-12-09, 22 h 50 | #472 (SDK 58) et #470 (MOB-06, socle) ouvertes ; **plan de la version A validé** (#471) ; Whissy gère sa branche et ses plans, la coordination ne vérifie que l'entrée sur `main` (chef) | ouverte |
 | 2026-12-09, 22 h 35 | le coordinateur ne coordonne plus que le mobile (chef) ; avenant 3 de C repris ; PR SDK 58 à la session de la version C ; ordre du socle fixé | ouverte |
