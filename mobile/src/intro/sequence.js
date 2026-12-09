@@ -48,3 +48,18 @@ export const doitJouer = ({ dejaJouee, reduire }) => !dejaJouee && !reduire;
  * seul (premier lancement sans réseau, ou sans école connue).
  */
 export const planFinal = ({ logoPret, nom = null }) => (logoPret || nom ? 'ecole' : 'planner');
+
+/** Plan de l'école : marge de chaque côté de l'écran, et cadre blanc autour du logo (px) */
+export const MARGE_ECOLE = 32;
+export const CADRE_LOGO = { cote: 22, haut: 18 };
+const LOGO_MAX = { largeur: 256, hauteur: 104 };
+
+/**
+ * Taille du logo de l'école : 256 × 104 au plus, et jamais plus large que l'écran moins ses marges
+ * et son cadre (essai du 9 déc. : le plan de l'école débordait). Proportions gardées.
+ */
+export const tailleLogoEcole = (largeurEcran) => {
+  const place = Math.max(0, largeurEcran - 2 * MARGE_ECOLE - 2 * CADRE_LOGO.cote);
+  const largeur = Math.min(LOGO_MAX.largeur, place);
+  return { width: largeur, height: Math.round((largeur * LOGO_MAX.hauteur) / LOGO_MAX.largeur) };
+};

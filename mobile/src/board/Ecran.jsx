@@ -1,12 +1,13 @@
+// Rôle : en-tête commun du nouveau style (avenant 2, § 10) : titre sur le fond, badge de l'école sur les écrans racine, bouton retour à gauche des pages de détail.
 import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import BoutonEspaces from '../espaces/BoutonEspaces';
 import BadgeEcole from '../ui/BadgeEcole';
 
 /**
  * Écran du nouveau style (avenant 2, § 10) : un titre net sur le fond, sans bandeau, puis le contenu.
- * Écran racine (onglet) : le badge de l'école (logo et nom court) au-dessus du titre, et à droite les
- * boutons de l'écran, puis celui des espaces (Planner, Bibliothèque, site web).
+ * Écran racine (onglet, `espaces` par défaut) : le badge de l'école (logo et nom court) au-dessus du
+ * titre, et à droite les boutons de l'écran. Plus de bouton des espaces (essai du 9 déc.) : Planner
+ * et la Bibliothèque sont déjà dans la barre et dans Ressources ; les sites web sont dans le Compte.
  * Écran de détail (`espaces={false}`) : pas de badge, et le bouton passé en `droite` (retour ou fermer)
  * se place à gauche du titre, là où le pouce et l'habitude l'attendent. `retour` force cette place, `droite`
  * garde la sienne, `ecole` force ou retire le badge.
@@ -34,10 +35,7 @@ export default function Ecran({ titre, droite, retour, espaces = true, ecole = e
           >
             {titre}
           </Text>
-          <View className="-mr-3 flex-row items-center">
-            {aDroite}
-            {espaces ? <BoutonEspaces /> : null}
-          </View>
+          {aDroite ? <View className="-mr-3 flex-row items-center">{aDroite}</View> : null}
         </View>
       </View>
       {children}

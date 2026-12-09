@@ -2,7 +2,7 @@
 import fs from 'fs';
 import path from 'path';
 import {
-  LARGEUR_MIN_ONGLET, ONGLETS_VISIBLES, PILULE_H, ecartBas, hauteurOnglets, largeurLibelleEstimee, largeurLibelleMax, routesVisibles,
+  LARGEUR_MIN_ONGLET, ONGLETS_VISIBLES, PASTILLE, PILULE_H, RETRECISSEMENT_MIN, TAILLE_LIBELLE, ecartBas, hauteurOnglets, largeurColonne, largeurLibelleEstimee, routesVisibles,
 } from '../src/navigation/barre';
 import { IDENTITE_PLANNER, badgeEcole, nomOuverture } from '../src/ecole';
 
@@ -29,19 +29,21 @@ describe('la pilule d\'onglets', () => {
     expect(routesVisibles([{ name: 'index', key: 'a' }]).map((r) => r.name)).toEqual(['index']);
   });
 
-  test.each(['fr', 'en'])('à 320 px, le libellé de l\'onglet actif le plus long tient en %s (estimation, à vérifier sur téléphone)', (langue) => {
+  test.each(['fr', 'en'])('à 320 px, chaque libellé tient dans sa colonne en %s, au besoin rétréci (estimation, à vérifier sur téléphone)', (langue) => {
     const libelles = ONGLETS_VISIBLES.filter((nom) => nom !== 'scan').map((nom) => i18n.t(`app.onglets.${{ index: 'aujourdhui', semaine: 'planning' }[nom] ?? nom}`, { lng: langue }));
-    for (const libelle of libelles) expect(largeurLibelleEstimee(libelle)).toBeLessThanOrEqual(largeurLibelleMax(320));
+    for (const libelle of libelles) expect(largeurLibelleEstimee(libelle, TAILLE_LIBELLE * RETRECISSEMENT_MIN)).toBeLessThanOrEqual(largeurColonne(320));
   });
 
-  test('la place du libellé grandit avec l\'écran et reste positive à 320 px', () => {
-    expect(largeurLibelleMax(320)).toBeGreaterThan(0);
-    expect(largeurLibelleMax(390)).toBeGreaterThan(largeurLibelleMax(320));
-  });
-
-  test('un onglet au repos est assez large pour le doigt de côté', () => {
-    expect(LARGEUR_MIN_ONGLET).toBeGreaterThanOrEqual(40);
+  test('une colonne est assez large pour le doigt, et la pastille y tient dès 320 px', () => {
+    expect(largeurColonne(320)).toBeGreaterThanOrEqual(LARGEUR_MIN_ONGLET);
+    expect(PASTILLE.largeur).toBeLessThanOrEqual(largeurColonne(320));
     expect(PILULE_H).toBeGreaterThanOrEqual(56);
+  });
+
+  test('chaque onglet montre son libellé, actif ou non (chef, 9 déc. : comme WhatsApp)', () => {
+    const barre = lire('navigation', 'BarreOnglets.jsx');
+    expect(barre).not.toMatch(/\{actif \? \(\s*<Text/);
+    expect(barre).toMatch(/adjustsFontSizeToFit/);
   });
 
   test('l\'écart sous la pilule suit la zone sûre sans descendre sous 12 px ; le contenu laisse cette place', () => {
@@ -99,10 +101,32 @@ describe('l\'en-tête commun', () => {
     expect(ecran).not.toMatch(/textTransform|letterSpacing|panneau|creerStyles|cadre/);
   });
 
-  test('plus d\'icônes Material dans l\'en-tête et la feuille des espaces', () => {
-    for (const f of [['board', 'Ecran.jsx'], ['espaces', 'BoutonEspaces.jsx'], ['navigation', 'BarreOnglets.jsx']]) {
+  test('plus d\'icônes Material dans l\'en-tête et la barre', () => {
+    for (const f of [['board', 'Ecran.jsx'], ['navigation', 'BarreOnglets.jsx']]) {
       expect(lire(...f)).not.toMatch(/MaterialCommunityIcons/);
     }
+  });
+
+  test('régression (essai du 9 déc.) : plus de bouton ni de feuille des espaces, qui répétaient la barre et Ressources', () => {
+    expect(ecran).not.toMatch(/BoutonEspaces/);
+    expect(fs.existsSync(path.join(src, 'espaces', 'BoutonEspaces.jsx'))).toBe(false);
+  });
+});
+
+describe('régression (essai du 9 déc.) : onglets tassés à gauche', () => {
+  // eslint-disable-next-line global-require
+  const { styleOnglet } = require('../src/navigation/barre');
+
+  test('chaque onglet prend une part égale de la rangée', () => {
+    expect(styleOnglet()).toMatchObject({ flexGrow: 1, flexBasis: 0, minWidth: LARGEUR_MIN_ONGLET });
+  });
+
+  test.each([['navigation', 'BarreOnglets.jsx'], ['semaine', 'GrilleSemaine.jsx']])('%s/%s : la mise en page ne passe pas par un style-fonction de Pressable', (...chemin) => {
+    expect(lire(...chemin)).not.toMatch(/style=\{\(\{\s*pressed/);
+  });
+
+  test('la barre pose la place de chaque onglet par styleOnglet', () => {
+    expect(lire('navigation', 'BarreOnglets.jsx')).toMatch(/style=\{styleOnglet\(\)\}/);
   });
 });
 

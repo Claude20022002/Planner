@@ -11,7 +11,8 @@ jest.mock('react-native-reanimated', () => {
     default: { View },
     Easing: { bezier: () => (x) => x },
     useReducedMotion: () => false,
-    useSharedValue: (valeur) => ({ value: valeur }),
+    // Stable d'un rendu à l'autre, comme la vraie (sinon tout nouveau rendu relancerait la séquence)
+    useSharedValue: (valeur) => require('react').useRef({ value: valeur }).current,
     useAnimatedStyle: (fabrique) => fabrique(),
     withDelay: (_retard, valeur) => valeur,
     withTiming: (valeur) => valeur,
@@ -51,5 +52,33 @@ test('un appui sur l\'écran rend la main tout de suite', () => {
   const onFin = jest.fn();
   const rendu = monter({ onFin, logo: 'https://ecole.test/logo?v=1' });
   act(() => { rendu.root.findAll((n) => typeof n.props.onPress === 'function')[0].props.onPress(); });
+  expect(onFin).toHaveBeenCalledTimes(1);
+});
+
+describe('régression (essai du 9 déc.) : le plan de l\'école ne déborde plus', () => {
+  // eslint-disable-next-line global-require
+  const { CADRE_LOGO, MARGE_ECOLE, tailleLogoEcole } = require('../src/intro/sequence');
+
+  test.each([320, 360, 390, 430])('à %i px, le logo et son cadre tiennent dans l\'écran, marges comprises', (largeur) => {
+    const { width, height } = tailleLogoEcole(largeur);
+    expect(width + 2 * CADRE_LOGO.cote + 2 * MARGE_ECOLE).toBeLessThanOrEqual(largeur);
+    expect(width).toBeLessThanOrEqual(256);
+    expect(height / width).toBeCloseTo(104 / 256, 1);
+  });
+
+  test('le plan de l\'école n\'est plus dans la boîte du logo Planner', () => {
+    // eslint-disable-next-line global-require
+    const source = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'intro', 'IntroPlanner.jsx'), 'utf8');
+    expect(source).toMatch(/tailleLogoEcole\(largeurEcran\)/);
+    expect(source).not.toMatch(/logo: \{ width: 256/);
+  });
+});
+
+test('régression (essai du 9 déc.) : le nom de l\'école reçu en cours d\'animation ne la relance pas', () => {
+  const onFin = jest.fn();
+  const rendu = monter({ onFin, nom: null });
+  act(() => { jest.advanceTimersByTime(1000); });
+  act(() => { rendu.update(<IntroPlanner logo={null} produit="Planner" police={null} nom="École d'essai" onFin={onFin} />); });
+  act(() => { jest.advanceTimersByTime(TEMPS.total - 1000); });
   expect(onFin).toHaveBeenCalledTimes(1);
 });

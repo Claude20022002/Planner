@@ -33,14 +33,22 @@ const lireTableau = async (utilisateur, silencieux) => {
   }
 };
 
-/** Ce que montre l'accueil à cet instant : la vedette, le reste d'aujourd'hui (sans la vedette), le prochain jour de cours */
+/**
+ * Ce que montre l'accueil à cet instant : la vedette, le reste d'aujourd'hui, le prochain jour de cours.
+ * La vedette n'est jamais répétée : ni dans aujourd'hui, ni dans le prochain jour quand elle en est
+ * (essai sur téléphone du 9 déc. : la séance de demain apparaissait deux fois). Un prochain jour
+ * vidé par ce retrait n'est pas montré : la suite de la semaine est dans le Planning.
+ */
 export const decouperJournee = (seances, maintenant) => {
   const aVenir = seances.filter((s) => !s.end || s.end > maintenant);
   const vedette = findSpotlight(aVenir, maintenant);
   const aujourdhui = toLocalISODate(maintenant);
   const jours = groupByDay(aVenir);
-  const duJour = (jours.find((j) => j.date === aujourdhui)?.items ?? []).filter((s) => s.id !== vedette?.session.id);
-  return { vedette, duJour, prochainJour: jours.find((j) => j.date > aujourdhui) ?? null };
+  const sansVedette = (items) => items.filter((s) => s.id !== vedette?.session.id);
+  const duJour = sansVedette(jours.find((j) => j.date === aujourdhui)?.items ?? []);
+  const suivant = jours.find((j) => j.date > aujourdhui);
+  const restants = suivant ? sansVedette(suivant.items) : [];
+  return { vedette, duJour, prochainJour: restants.length ? { ...suivant, items: restants } : null };
 };
 
 export default function useAccueil(utilisateur) {

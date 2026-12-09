@@ -32,6 +32,14 @@ describe('journée de l\'accueil', () => {
     expect(decouperJournee([], maintenant)).toEqual({ vedette: null, duJour: [], prochainJour: null });
   });
 
+  test('régression (essai du 9 déc.) : la vedette de demain n\'est pas répétée dans la liste de demain', () => {
+    const seul = decouperJournee([seance(1, '2026-12-10', 9, 11)], maintenant);
+    expect(seul.vedette.session.id).toBe(1);
+    expect(seul.prochainJour).toBeNull();
+    const deux = decouperJournee([seance(1, '2026-12-10', 9, 11), seance(2, '2026-12-10', 14, 16)], maintenant);
+    expect(deux.prochainJour.items.map((s) => s.id)).toEqual([2]);
+  });
+
   test('une séance annulée n\'est jamais la vedette', () => {
     const { vedette } = decouperJournee([seance(1, '2026-12-09', 10, 12, { status: 'annule' }), seance(2, '2026-12-09', 14, 15)], maintenant);
     expect(vedette.session.id).toBe(2);

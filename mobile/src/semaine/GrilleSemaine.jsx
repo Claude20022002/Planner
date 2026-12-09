@@ -85,7 +85,8 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
                     <Pressable
                       key={s.id}
                       onPress={() => onSeance(s)}
-                      style={({ pressed }) => ({
+                      // Style fixe : le style-fonction d'un Pressable n'était pas appliqué sur téléphone (9 déc.)
+                      style={{
                         position: 'absolute',
                         overflow: 'hidden',
                         paddingHorizontal: 4,
@@ -98,8 +99,8 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
                         borderLeftWidth: 3,
                         borderLeftColor: couleur,
                         borderRadius: 6,
-                        opacity: statut === 'annule' ? 0.55 : pressed ? 0.7 : 1,
-                      })}
+                        opacity: statut === 'annule' ? 0.55 : 1,
+                      }}
                       accessibilityRole="button"
                       accessibilityLabel={`${s.startLabel}–${s.endLabel}, ${s.course}${s.room ? `, ${s.room}` : ''}`}
                     >
