@@ -48,7 +48,7 @@ Avenant 2 du plan de la version C, § 15 de [mob-ab-c-version-c.md](../conceptio
 ## Reprise du 9 déc. (après 13 h 19)
 
 - **Rappel de règle du coordinateur** : #463 a été codée avant la validation de son plan, et le plan n'a pas été posté dans l'issue #459. Pour la suite : plan court posté dans #459, puis code après le « validé » du coordinateur.
-- `f9d7ca41` : détail du point 4 (§ 15.1) ; `5d334532` : § 15 mis à jour (validé sans le point 4, point 4 reporté, deux fichiers retirés de la liste). Le § 15.1 reste dans #463 avec l'état « à valider » : la PR du point 4 le mettra à jour.
+- `f9d7ca41` : détail du point 4 (§ 15.1) ; `5d334532` : § 15 mis à jour (validé sans le point 4, point 4 reporté, deux fichiers retirés de la liste). Le § 15.1 a ensuite été retiré de #463 à la demande de Whissy : le plan du point 4 est dans #459, et sa PR l'écrira dans le plan de conception.
 - Plan court du point 4 posté dans #459 (https://github.com/Claude20022002/Planner/issues/459#issuecomment-7552387468), avec la note sur `verre/Feuille.jsx` : lignes 36 et 41, styles fixes mêlés au style animé sur l'`Animated.View` de Reanimated, que `ui/FournisseurUi.jsx` fait passer par NativeWind (`cssInterop`) ; utilisée par `alertes/PropositionAlertes.jsx` et `jeux/ChoixPersonnage.jsx`. Lu dans le code seulement, pas vu sur l'émulateur.
 - Aucun code dans cette reprise.
 
@@ -77,14 +77,14 @@ git -C "..\travaux-planner\mob-ab-c-acces" worktree add "..\mob-ab-c-cours-class
 
 ```text
 Tu reprends MOB-ab-c, point 4 de l'avenant 2 : restyle du « Cours d'une classe ».
-Lis AGENTS.md, CLAUDE.md, cette fiche (docs/sessions/2026-12-09-feat-mob-ab-c-acces.md), le § 15 et le § 15.1
+Lis AGENTS.md, CLAUDE.md, cette fiche (docs/sessions/2026-12-09-feat-mob-ab-c-acces.md), le § 15
 de docs/conception/application/mob-ab-c-version-c.md, et ton plan court dans l'issue #459
 (gh issue view 459 --comments).
 Ne commence le code que si le coordinateur a répondu « validé » dans #459 ET que #463 est fusionnée.
 Alors : branche feat/mob-ab-c-cours-classe depuis origin/feat/mob-ab-c à jour, dossier
 ..\travaux-planner\mob-ab-c-cours-classe, PR vers feat/mob-ab-c.
 Lot : app/cours/[classe].jsx et cours/SondagesOuverts.jsx au style UIX-10h (bg-cellule rounded-carte, font-gras,
-rounded-pilule, Lucide, ui/Appui), logique et appels au serveur inchangés ; mettre l'état du § 15.1 à jour ;
+rounded-pilule, Lucide, ui/Appui), logique et appels au serveur inchangés ; écrire le plan validé (#459) en § 15.1 du plan de conception ;
 un test de source et un test de rendu ; npx jest, npx eslint src, node scripts/verifier-neutre.mjs ; émulateur
 à 320 dp, clair et sombre, texte à 200 % (sondage ouvert sur la base locale seulement).
 Pièges : Animated.View perd le style fixe mêlé au style animé (NativeWind) ; absoluteFillObject n'existe plus (RN 0.86) ;

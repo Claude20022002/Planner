@@ -257,36 +257,3 @@ Pendant l'essai, `mobile/` est passé de la SDK 57 à la **SDK 58** (Expo Go du 
 **Tests** : un test de régression par défaut corrigé : calques du logo superposés à la taille du logo ; aucun `<Animated.View` dans l'ouverture ; aucun `absoluteFillObject` dans `mobile/src` ; « En cours » une seule fois sur la carte du moment ; le lien « Changer d'école » mène à l'écran d'adresse ; parcours d'accès sans `letterSpacing` ni capitales forcées. Vérification sur l'émulateur à 320, 390 et 411 dp, texte à 200 %. Jest, ESLint et `verifier-neutre.mjs` verts.
 
 **Hors périmètre** : barre d'onglets ; logique d'authentification ; `docs/plan/suivi.md`.
-
-### 15.1 Détail du point 4 : restyle du « Cours d'une classe »
-
-| | |
-|---|---|
-| **Validé** | **à valider** avec l'avenant 2 (aucun code avant) |
-| Taille | S : deux fichiers, aucun texte nouveau, aucune migration, aucun appel au serveur changé |
-
-**Ce qui ne change pas** : chargement de l'espace de cours et des sondages, `repondreSondage`, ouverture d'un support (`ouvrirSupport`), messages d'erreur et de chargement, ordre de l'écran (titre, sondages, sections), étiquettes lues par le lecteur d'écran, rôles (`header`, `radiogroup`, `radio`, `button`). `Ecran`, `Etagere` et `Couverture` ne sont pas touchés : ils servent aussi à Bibliothèque et à l'écran d'un module.
-
-**`mobile/src/app/cours/[classe].jsx`**
-
-- Nom du cours : `font-gras text-lg text-lettre`, sans `textTransform` ni `letterSpacing` ; même marge (`px-4 pt-4 pb-1`).
-- Titre de section : les classes du titre de section de l'onglet Bibliothèque (`px-4 pb-2 pt-5 font-demi text-base text-lettre`), comme le dit déjà le commentaire du fichier ; plus de capitales forcées ni d'espacement de lettres.
-- Retour : icône Lucide `arrow-left` au lieu de `MaterialCommunityIcons` ; cible de 48 dp inchangée ; couleur prise dans le thème.
-- `creerStyles` et `espace` sont retirés s'ils ne servent plus.
-
-**`mobile/src/cours/SondagesOuverts.jsx`**
-
-- Carte : `mx-4 mt-4 gap-2 rounded-carte bg-cellule p-4`. **Le liseré gauche de 4 px est retiré** (il disait « gauche », contraire à RI-41) ; la pastille ci-dessous le remplace.
-- En-tête : une pastille `rounded-pilule` (fond accent léger, texte `font-demi text-xs text-accent`) avec l'icône Lucide `vote` et le mot « Sondage », en minuscules, sans `letterSpacing`.
-- Question : `font-gras text-base text-lettre`.
-- Choix : une ligne `rounded-carte border` par choix, `min-h-[48px]`, bord `border-filet`, ou `border-accent` quand le choix est coché ; icône Lucide `circle` ou `circle-dot` (accent si coché). Style fixe sur `Pressable` (pas de style-fonction).
-- « Répondre » : pilule `rounded-pilule bg-accent`, `min-h-[48px]`, texte `font-gras text-sur-accent` ; inactif à opacité 0,45 comme aujourd'hui.
-- Aide, merci et erreur : `font-texte text-xs text-lettre-attenuee`, `font-gras text-en-cours`, `font-texte text-sm text-annule`.
-- Aucune couleur en dur, aucun `left` ni `right` (propriétés `start` et `end` si besoin), aucun `textTransform`.
-
-**Tests**
-
-1. Test de source sur les deux fichiers : ni `textTransform`, ni `uppercase`, ni `letterSpacing`, ni `borderLeft`, ni `Left`/`Right` en propriété de style, ni `MaterialCommunityIcons`, ni couleur écrite en dur (`#…`, `rgb(`).
-2. Test de rendu de `SondagesOuverts` : un sondage ouvert affiche sa question, ses choix (rôle `radio`) et « Répondre » inactif tant que rien n'est coché ; un sondage déjà répondu affiche le merci et aucun choix.
-
-**Vérification** : émulateur, écran d'un cours du compte fictif du seed, à 320 et 411 dp, en clair et en sombre, texte à 200 % ; Jest, ESLint et `verifier-neutre.mjs` verts. Le seed ne crée aucun sondage : pour voir la carte, un sondage est ouvert sur la **base locale seulement**, par le compte enseignant fictif du seed (rien dans le dépôt) ; à défaut, le test de rendu couvre la carte, et la fiche de session le dit.
