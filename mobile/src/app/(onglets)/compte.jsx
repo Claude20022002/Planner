@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import Check from 'lucide-react-native/icons/check';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Ecran from '../../board/Ecran';
 import { useAuth } from '../../auth/AuthContext';
@@ -15,6 +16,7 @@ import { MODES, usePreferenceTheme, useTheme } from '../../theme';
 import { useMargeOnglets } from '../../verre/Verre';
 import { ajouterAuCalendrier } from '../../agenda';
 import Appui from '../../ui/Appui';
+import BoutonEntete from '../../ui/BoutonEntete';
 import Icone from '../../ui/Icone';
 import { changerHaptique, haptiqueActif } from '../../ui/haptique';
 
@@ -81,7 +83,11 @@ export default function Compte() {
   };
 
   return (
-    <Ecran titre={t('app.onglets.compte')}>
+    <Ecran
+      titre={t('app.onglets.compte')}
+      espaces={false}
+      retour={<BoutonEntete icone={ChevronLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}
+    >
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas }} scrollIndicatorInsets={{ bottom: margeBas }}>
         <Text className="px-4 pb-1.5 pt-4 font-texte text-sm text-lettre-attenuee">{t('app.compte.profil')}</Text>
         <View className="mx-4 rounded-petit bg-cellule px-4 py-3">

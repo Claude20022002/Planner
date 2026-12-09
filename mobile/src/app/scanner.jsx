@@ -1,3 +1,4 @@
+// Rôle : scan du QR affiché par l'enseignant (appel, quiz, jeu) ; seule porte de l'étudiant vers ces activités.
 import { useEffect, useRef, useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';

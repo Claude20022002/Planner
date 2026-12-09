@@ -58,6 +58,19 @@ test('les écrans repris n\'utilisent plus l\'ancien kit ni un point médian', (
   }
 });
 
+test('le scanner et le lecteur de documents annoncent leur rôle en tête', () => {
+  expect(lire('app', 'scanner.jsx').startsWith('// Rôle :')).toBe(true);
+  expect(lire('documents', 'Lecteur.jsx').startsWith('// Rôle :')).toBe(true);
+});
+
+test('le Compte, ouvert depuis l\'avatar, a un bouton retour', () => {
+  const compte = lire('app', '(onglets)', 'compte.jsx');
+  expect(compte).toMatch(/espaces=\{false\}/);
+  expect(compte).toMatch(/BoutonEntete/);
+  expect(compte).toMatch(/ChevronLeft/);
+  expect(compte).toMatch(/router\.back\(\)/);
+});
+
 test('le Compte groupe les réglages et met la déconnexion en couleur annule', () => {
   const compte = lire('app', '(onglets)', 'compte.jsx');
   expect(compte).toMatch(/text-annule/);

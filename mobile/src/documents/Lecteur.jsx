@@ -1,3 +1,4 @@
+// Rôle : affichage d'un document déjà téléchargé (PDF natif sur iPhone, pdf.js sur Android, image zoomable).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { WebView } from 'react-native-webview';
