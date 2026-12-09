@@ -1,14 +1,12 @@
+// Rôle : idée de projet, en carte : filière, durée et difficulté sur des lignes, texte déplié au toucher.
 import { useState } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { creerStyles, espace } from '../theme';
+import Appui from '../ui/Appui';
 
-/** Idée de projet : filière, niveau, durée et difficulté, description dépliée au toucher. */
 export default function CarteIdee({ idee }) {
-  const styles = useStyles();
   const { t } = useTranslation();
   const [deplie, setDeplie] = useState(false);
-  // Planner rend la filière par son nom (texte) ; un code, quand la source le donne
   const filiere = typeof idee.filiere === 'string' ? idee.filiere : idee.filiere?.code;
   const meta = [
     filiere,
@@ -18,21 +16,14 @@ export default function CarteIdee({ idee }) {
   ].filter(Boolean);
 
   return (
-    <Pressable onPress={() => setDeplie((d) => !d)} style={styles.carte} accessibilityRole="button" accessibilityState={{ expanded: deplie }}>
-      <Text style={styles.titre}>{idee.title}</Text>
-      {meta.length ? <Text style={styles.meta}>{meta.join('  ·  ')}</Text> : null}
+    <Appui onPress={() => setDeplie((d) => !d)} accessibilityRole="button" accessibilityState={{ expanded: deplie }} className="mx-4 mb-3 gap-1.5 rounded-petit bg-cellule p-4">
+      <Text className="font-demi text-base leading-6 text-lettre">{idee.title}</Text>
+      {meta.map((ligne) => (
+        <Text key={ligne} className="font-texte text-sm text-lettre-attenuee">{ligne}</Text>
+      ))}
       {idee.description ? (
-        <Text style={styles.texte} numberOfLines={deplie ? undefined : 3}>
-          {idee.description}
-        </Text>
+        <Text className="font-texte text-sm leading-5 text-lettre-attenuee" numberOfLines={deplie ? undefined : 3}>{idee.description}</Text>
       ) : null}
-    </Pressable>
+    </Appui>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  carte: { marginHorizontal: 16, marginBottom: 10, padding: 14, gap: 6, backgroundColor: t.couleurs.cellule, borderRadius: t.rayons.sm, borderWidth: t.sombre ? 0 : 1, borderColor: t.couleurs.filet },
-  titre: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15, lineHeight: 21 },
-  meta: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneauMoyen, fontSize: 12, textTransform: t.capitales, letterSpacing: espace(t, 0.4) },
-  texte: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 14, lineHeight: 20 },
-}));

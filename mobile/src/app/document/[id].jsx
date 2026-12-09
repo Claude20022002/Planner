@@ -1,34 +1,30 @@
+// Rôle : fiche d'un document (format, taille, année), puis lecture dans l'application ou ouverture externe.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import BookOpen from 'lucide-react-native/icons/book-open';
+import Download from 'lucide-react-native/icons/download';
+import X from 'lucide-react-native/icons/x';
 import Ecran, { Message } from '../../board/Ecran';
 import { chargerDocument, lienSupport, lienTelechargement } from '../../api/donnees';
-import { Couverture } from '../../bibliotheque/Etagere';
 import Lecteur from '../../documents/Lecteur';
 import { dejaTelecharge, formatDe, formatTaille, octetsGardes, ouvrirAvec, SEUIL_CONFIRMATION_OCTETS, surDonneesMobiles, telecharger } from '../../documents/fichiers';
-import { CIBLE_TACTILE, creerStyles, espace, lineColor, useTheme } from '../../theme';
+import { lineColor, useTheme } from '../../theme';
+import Appui from '../../ui/Appui';
+import BoutonEntete from '../../ui/BoutonEntete';
+import Icone from '../../ui/Icone';
 
 const ID = /^[0-9a-f-]{36}$/i;
 
-/**
- * Un document de la bibliothèque, comme un livre : sa fiche (format, taille, année), puis la
- * lecture dans l'application. La taille est visible avant tout téléchargement ; au-delà de 10 Mo
- * sur les données mobiles, l'étudiant confirme. Une coupure garde le morceau déjà reçu ;
- * « Annuler » l'efface. Une fois complet, le document se relit sans connexion.
- */
 export default function Document() {
   const { couleurs } = useTheme();
-  const styles = useStyles();
   const { t } = useTranslation();
   const router = useRouter();
   const { id, titre, ligne, support, mime, taille: tailleParam } = useLocalSearchParams();
-  // Support d'une classe (Mes cours) : décrit par l'écran de la classe, ouvert par Planner qui
-  // vérifie que l'étudiant en est ; un document de la Bibliothèque se lit dans StudyLib
   const idSupport = typeof support === 'string' && /^\d{1,10}$/.test(support) ? support : null;
   const idValide = Boolean(idSupport) || (typeof id === 'string' && ID.test(id));
-  // Un support se décrit par les paramètres reçus ; un document de la Bibliothèque se charge
   const docSupport = useMemo(
     () => (idSupport ? { id: `classe-${idSupport}`, title: typeof titre === 'string' ? titre : '', mime_type: typeof mime === 'string' ? mime : null, file_size: Number(tailleParam) || null } : null),
     [idSupport, titre, mime, tailleParam]
@@ -36,7 +32,7 @@ export default function Document() {
   const [docBiblio, setDocBiblio] = useState(null);
   const doc = docSupport ?? docBiblio;
   const [fichier, setFichier] = useState(() => (docSupport ? dejaTelecharge(docSupport) : null));
-  const [progression, setProgression] = useState(null); // null, ou 0 à 1 pendant le téléchargement
+  const [progression, setProgression] = useState(null);
   const [lecture, setLecture] = useState(false);
   const [erreur, setErreur] = useState(!idValide);
   const annulation = useRef(null);
@@ -113,27 +109,19 @@ export default function Document() {
   };
 
   const retour = (
-    <Pressable
+    <BoutonEntete
+      icone={lecture ? X : ArrowLeft}
+      libelle={lecture ? t('app.document.fermerLecture') : t('app.commun.retour')}
       onPress={() => (lecture ? setLecture(false) : router.canGoBack() ? router.back() : router.replace('/'))}
-      style={styles.icone}
-      accessibilityRole="button"
-      accessibilityLabel={lecture ? t('app.document.fermerLecture') : t('app.commun.retour')}
-    >
-      <MaterialCommunityIcons name={lecture ? 'close' : 'arrow-left'} size={24} color={couleurs.surCadre} />
-    </Pressable>
+    />
   );
 
   const nomAffiche = doc?.title ?? (typeof titre === 'string' ? titre : '');
 
   if (lecture && fichier) {
     return (
-      <Ecran titre={nomAffiche} droite={retour} espaces={false}>
-        <Lecteur
-          fichier={fichier}
-          mime={doc.mime_type}
-          lecture={format.lecture}
-          surErreur={erreurLecture}
-        />
+      <Ecran titre={nomAffiche} retour={retour} espaces={false}>
+        <Lecteur fichier={fichier} mime={doc.mime_type} lecture={format.lecture} surErreur={erreurLecture} />
       </Ecran>
     );
   }
@@ -148,73 +136,52 @@ export default function Document() {
   ].filter(([, valeur]) => valeur);
 
   return (
-    <Ecran titre={doc?.module?.code ?? ''} droite={retour} espaces={false}>
-      <ScrollView contentContainerStyle={styles.contenu}>
-        <View style={styles.entete}>
-          <Couverture titre={nomAffiche} etiquette={format.format} pied={taille} couleur={lineColor(typeof ligne === 'string' ? ligne : undefined)} largeur={118} disabled={!doc || enCours} onPress={ouvrir} accessibilityLabel={nomAffiche} />
-          <View style={styles.fiche}>
-            <Text style={styles.titre}>{nomAffiche}</Text>
-            {details.map(([libelle, valeur]) => (
-              <View key={libelle} style={styles.detail}>
-                <Text style={styles.libelle}>{libelle}</Text>
-                <Text style={styles.valeur}>{valeur}</Text>
-              </View>
-            ))}
+    <Ecran titre={doc?.module?.code ?? ''} retour={retour} espaces={false}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
+        <View className="gap-3 px-4 pb-8 pt-4">
+        <View className="gap-2 rounded-petit bg-cellule p-4">
+          <View className="flex-row items-start gap-3">
+            <View className="mt-1 h-10 w-2 rounded-pilule" style={{ backgroundColor: lineColor(typeof ligne === 'string' ? ligne : undefined) }} />
+            <Text className="flex-1 font-demi text-lg leading-6 text-lettre">{nomAffiche}</Text>
           </View>
+          {details.map(([libelle, valeur]) => (
+            <View key={libelle} className="flex-row items-center justify-between gap-3 border-b border-filet py-2">
+              <Text className="font-texte text-sm text-lettre-attenuee">{libelle}</Text>
+              <Text className="font-moyen text-sm text-lettre">{valeur}</Text>
+            </View>
+          ))}
         </View>
 
-        {doc?.description ? <Text style={styles.description}>{doc.description}</Text> : null}
+        {doc?.description ? <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{doc.description}</Text> : null}
         {erreur ? <Message>{t('app.document.erreur')}</Message> : null}
 
         {enCours ? (
-          <View style={styles.progression} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(progression * 100) }}>
-            <View style={styles.piste}>
-              <View style={[styles.barre, { width: `${Math.round(progression * 100)}%` }]} />
+          <View className="gap-2" accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(progression * 100) }}>
+            <View className="h-2 overflow-hidden rounded-pilule bg-filet">
+              <View className="h-2 bg-accent" style={{ width: `${Math.round(progression * 100)}%` }} />
             </View>
-            <View style={styles.ligne}>
-              <Text style={[styles.aide, { flex: 1 }]}>{t('app.document.telechargement', { pourcent: Math.round(progression * 100) })}</Text>
-              <Pressable onPress={() => annulation.current?.()} style={styles.lien} accessibilityRole="button">
-                <Text style={styles.lienTexte}>{t('app.commun.annuler')}</Text>
-              </Pressable>
+            <View className="flex-row items-center">
+              <Text className="flex-1 font-texte text-sm text-lettre-attenuee">{t('app.document.telechargement', { pourcent: Math.round(progression * 100) })}</Text>
+              <Appui onPress={() => annulation.current?.()} accessibilityRole="button" className="min-h-12 justify-center px-2">
+                <Text className="font-demi text-sm text-lettre">{t('app.commun.annuler')}</Text>
+              </Appui>
             </View>
           </View>
         ) : (
-          <Pressable onPress={ouvrir} disabled={!doc} style={[styles.bouton, !doc && styles.inactif]} accessibilityRole="button">
-            <MaterialCommunityIcons name={fichier ? 'book-open-page-variant' : 'download'} size={20} color={couleurs.surAccent} />
-            <Text style={styles.boutonTexte}>{libelleAction}</Text>
-          </Pressable>
+          <Appui onPress={ouvrir} disabled={!doc} accessibilityRole="button" className={`min-h-12 flex-row items-center justify-center gap-2 rounded-pilule bg-accent px-4 ${!doc ? 'opacity-40' : ''}`}>
+            <Icone de={fichier ? BookOpen : Download} taille={20} couleur={couleurs.surAccent} />
+            <Text className="font-demi text-base text-sur-accent">{libelleAction}</Text>
+          </Appui>
         )}
 
         {fichier && !enCours ? (
-          <Pressable onPress={() => ouvrirAvec(fichier, doc?.mime_type).catch(() => setErreur(true))} style={styles.secondaire} accessibilityRole="button">
-            <Text style={styles.lienTexte}>{t('app.document.ouvrirAvec')}</Text>
-          </Pressable>
+          <Appui onPress={() => ouvrirAvec(fichier, doc?.mime_type).catch(() => setErreur(true))} accessibilityRole="button" className="min-h-12 items-center justify-center">
+            <Text className="font-demi text-sm text-accent">{t('app.document.ouvrirAvec')}</Text>
+          </Appui>
         ) : null}
-        <Text style={styles.aide}>{fichier ? t('app.document.horsLigne') : format.lecture === 'externe' ? t('app.document.externe') : ''}</Text>
+        <Text className="text-center font-texte text-sm leading-5 text-lettre-attenuee">{fichier ? t('app.document.horsLigne') : format.lecture === 'externe' ? t('app.document.externe') : ''}</Text>
+        </View>
       </ScrollView>
     </Ecran>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  icone: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
-  contenu: { padding: 16, gap: 14, paddingBottom: 48 },
-  entete: { flexDirection: 'row', gap: 16, alignItems: 'flex-start' },
-  fiche: { flex: 1, gap: 8 },
-  titre: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 18, lineHeight: 24 },
-  detail: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, borderBottomWidth: 1, borderBottomColor: t.couleurs.filet, paddingBottom: 4 },
-  libelle: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneau, fontSize: 12, textTransform: t.capitales, letterSpacing: espace(t, 0.8) },
-  valeur: { color: t.couleurs.lettre, fontFamily: t.polices.panneauMoyen, fontSize: 13 },
-  description: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 14, lineHeight: 20 },
-  bouton: { flexDirection: 'row', gap: 10, minHeight: CIBLE_TACTILE + 4, backgroundColor: t.couleurs.accent, borderRadius: t.rayons.sm, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
-  boutonTexte: { color: t.couleurs.surAccent, fontFamily: t.polices.panneauGras, fontSize: 16, textTransform: t.capitales, letterSpacing: espace(t, 1) },
-  inactif: { opacity: 0.4 },
-  secondaire: { minHeight: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
-  lien: { minHeight: CIBLE_TACTILE, justifyContent: 'center', paddingHorizontal: 6 },
-  lienTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 14, textDecorationLine: 'underline' },
-  progression: { gap: 4 },
-  piste: { height: 8, borderRadius: 4, backgroundColor: t.couleurs.filet, overflow: 'hidden' },
-  barre: { height: 8, backgroundColor: t.couleurs.accent },
-  ligne: { flexDirection: 'row', alignItems: 'center' },
-  aide: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13, lineHeight: 18, textAlign: 'center' },
-}));

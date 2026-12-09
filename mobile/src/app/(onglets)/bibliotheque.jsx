@@ -1,17 +1,22 @@
+// Rôle : bibliothèque (cours, modules, documents, stages, idées), en cartes, avec une recherche en tête.
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import Search from 'lucide-react-native/icons/search';
+import X from 'lucide-react-native/icons/x';
 import Ecran, { Message } from '../../board/Ecran';
 import { chargerAvisStage, chargerIdeesProjet, chargerMesCours, chargerSeances, chargerSupports, rechercherDocuments } from '../../api/donnees';
-import Etagere, { Couverture, useLargeurCouverture } from '../../bibliotheque/Etagere';
+import Etagere, { Couverture } from '../../bibliotheque/Etagere';
 import CarteStage from '../../bibliotheque/CarteStage';
 import CarteIdee from '../../bibliotheque/CarteIdee';
 import CarteOffresStage from '../../bibliotheque/CarteOffresStage';
 import { formatDe, formatTaille } from '../../documents/fichiers';
-import { CIBLE_TACTILE, creerStyles, espace, lineColor, useTheme } from '../../theme';
+import { lineColor, useTheme } from '../../theme';
 import { useMargeOnglets } from '../../verre/Verre';
+import Appui from '../../ui/Appui';
+import Icone from '../../ui/Icone';
+import { Squelette, SqueletteListe } from '../../ui/Squelette';
 
 const JOURS_MODULES = 42;
 const DELAI_RECHERCHE_MS = 350;
@@ -24,10 +29,6 @@ const normaliser = (texte) =>
     .toLowerCase();
 const contient = (terme, ...champs) => champs.some((c) => normaliser(c).includes(terme));
 
-/**
- * Mes cours (supports publiés par mes enseignants pour ma classe), modules des six prochaines
- * semaines et leurs supports, avis de stage et premières idées (Planner).
- */
 const lireBibliotheque = async () => {
   const { seances } = await chargerSeances(new Date(), new Date(Date.now() + JOURS_MODULES * 864e5));
   const parCode = new Map();
@@ -35,29 +36,26 @@ const lireBibliotheque = async () => {
   const liste = [...parCode.values()].sort((a, b) => a.nom.localeCompare(b.nom));
   const [cours, supports, avis, idees] = await Promise.all([
     chargerMesCours().catch(() => []),
-    // StudyLib injoignable : les modules restent affichés sans leurs documents, et Mes cours (Planner) aussi
     chargerSupports(liste.map((m) => m.code)).catch(() => null),
-    // Avis et idées viennent de Planner : une panne de StudyLib ne les concerne pas
     chargerAvisStage().catch(() => []),
     chargerIdeesProjet().catch(() => ({ idees: [], suite: false })),
   ]);
-  // `sansStudyLib` ne concerne plus que les documents de cours : BIB-10 le reprend
   return { cours, liste, supports: supports ?? {}, avis, idees, sansStudyLib: supports === null };
 };
 
+function Titre({ children }) {
+  return <Text className="px-4 pb-2 pt-5 font-demi text-base text-lettre" accessibilityRole="header">{children}</Text>;
+}
+
 /**
- * Bibliothèque : une recherche en tête (cours, modules, documents, stages, idées), mes cours (les
- * supports de mes classes, déposés dans Planner), les modules suivis rangés comme des livres sur une
- * étagère avec leurs documents (StudyLib), les avis de stage des anciens (avec photo) et les idées de
- * projets de Planner, chargées par pages.
+ * Bibliothèque : recherche en tête, mes cours, les modules suivis, les avis de stage et les idées
+ * de projets. Une panne de StudyLib laisse les modules, les avis et les idées.
  */
 export default function Bibliotheque() {
   const { couleurs } = useTheme();
-  const styles = useStyles();
   const margeBas = useMargeOnglets();
   const { t } = useTranslation();
   const router = useRouter();
-  const largeur = useLargeurCouverture();
   const [cours, setCours] = useState([]);
   const [modules, setModules] = useState([]);
   const [supports, setSupports] = useState({});
@@ -88,7 +86,6 @@ export default function Bibliotheque() {
     charger();
   }, [charger]);
 
-  // La recherche part après une courte pause de frappe, à partir de deux caractères
   useEffect(() => {
     const minuterie = setTimeout(() => setTerme(saisie.trim().length >= 2 ? saisie.trim() : ''), DELAI_RECHERCHE_MS);
     return () => clearTimeout(minuterie);
@@ -127,9 +124,8 @@ export default function Bibliotheque() {
   const stagesAffiches = useMemo(() => (enRecherche ? stages.filter((a) => contient(cle, a.company, a.position, a.description, a.city)) : stages.slice(0, 5)), [enRecherche, stages, cle]);
   const ideesAffichees = enRecherche ? resultats.idees : idees.liste;
   const rien = enRecherche && !resultats.chargement && !coursAffiches.length && !modulesAffiches.length && !resultats.documents.length && !stagesAffiches.length && !ideesAffichees.length;
-
-  // Mes cours : la couleur de la ligne du module quand il est à l'emploi du temps
   const ligneDe = (code) => modules.find((m) => m.code === code)?.ligne ?? code;
+
   const etagereCours = coursAffiches.length ? (
     <Etagere accessibilityLabel={t('app.bibliotheque.mesCours')}>
       {coursAffiches.map((c) => (
@@ -139,7 +135,6 @@ export default function Bibliotheque() {
           etiquette={c.code_cours}
           pied={c.nom_groupe}
           couleur={lineColor(ligneDe(c.code_cours))}
-          largeur={largeur}
           onPress={() => router.push({ pathname: '/cours/[classe]', params: { classe: `${c.id_cours}-${c.id_groupe}`, nom: c.nom_cours, ligne: ligneDe(c.code_cours) ?? '' } })}
           accessibilityLabel={`${c.nom_cours}, ${c.nom_groupe}`}
         />
@@ -158,7 +153,6 @@ export default function Bibliotheque() {
             etiquette={m.code}
             pied={t('app.bibliotheque.documents', { count: n })}
             couleur={lineColor(m.ligne)}
-            largeur={largeur}
             onPress={() => router.push({ pathname: '/module/[code]', params: { code: m.code, ligne: m.ligne ?? '', nom: m.nom } })}
             disabled={!supports[m.code]}
             accessibilityLabel={`${m.nom}, ${t('app.bibliotheque.documents', { count: n })}`}
@@ -171,54 +165,54 @@ export default function Bibliotheque() {
   return (
     <Ecran titre={t('app.onglets.bibliotheque')}>
       <ScrollView
-        contentContainerStyle={{ paddingBottom: margeBas }}
+        contentContainerStyle={{ paddingBottom: margeBas + 24 }}
         scrollIndicatorInsets={{ bottom: margeBas }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={() => { setEtat((e) => ({ ...e, rafraichit: true })); charger(); }} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}
       >
-        <View style={styles.recherche}>
-          <MaterialCommunityIcons name="magnify" size={20} color={couleurs.lettreAttenuee} />
+        <View className="mx-4 mt-3 min-h-12 flex-row items-center gap-2 rounded-commande bg-cellule px-3">
+          <Icone de={Search} taille={20} couleur={couleurs.lettreAttenuee} />
           <TextInput
             value={saisie}
             onChangeText={changerSaisie}
             placeholder={t('app.bibliotheque.rechercher')}
             placeholderTextColor={couleurs.lettreAttenuee}
-            style={styles.champ}
+            className="min-h-12 flex-1 font-texte text-base text-lettre"
             returnKeyType="search"
             autoCorrect={false}
             accessibilityLabel={t('app.bibliotheque.rechercher')}
           />
-          {resultats.chargement && saisie.trim().length >= 2 ? <ActivityIndicator size="small" color={couleurs.lettreAttenuee} /> : null}
+          {resultats.chargement && saisie.trim().length >= 2 ? <Squelette className="h-4 w-4" rond /> : null}
           {saisie ? (
-            <Pressable onPress={() => { setSaisie(''); setTerme(''); }} style={styles.effacer} accessibilityRole="button" accessibilityLabel={t('app.bibliotheque.effacer')}>
-              <MaterialCommunityIcons name="close-circle" size={18} color={couleurs.lettreAttenuee} />
-            </Pressable>
+            <Appui onPress={() => { setSaisie(''); setTerme(''); }} accessibilityRole="button" accessibilityLabel={t('app.bibliotheque.effacer')} className="h-12 w-12 items-center justify-center">
+              <Icone de={X} taille={18} couleur={couleurs.lettreAttenuee} />
+            </Appui>
           ) : null}
         </View>
 
+        {etat.chargement ? <View className="px-4 pt-4"><SqueletteListe nombre={4} libelle={t('app.commun.chargement')} /></View> : null}
         {etat.indisponible ? <Message>{t('app.bibliotheque.indisponible')}</Message> : null}
         {rien ? <Message discret>{t('app.bibliotheque.aucunResultat', { terme })}</Message> : null}
 
-        {coursAffiches.length ? <Text style={styles.section}>{t('app.bibliotheque.mesCours')}</Text> : null}
+        {coursAffiches.length ? <Titre>{t('app.bibliotheque.mesCours')}</Titre> : null}
         {etagereCours}
 
-        {!enRecherche || modulesAffiches.length ? <Text style={styles.section}>{t('app.bibliotheque.mesModules')}</Text> : null}
+        {!enRecherche || modulesAffiches.length ? <Titre>{t('app.bibliotheque.mesModules')}</Titre> : null}
         {!enRecherche && !etat.chargement && modules.length === 0 ? <Message discret>{t('app.bibliotheque.aucunModule')}</Message> : null}
         {etagereModules}
 
         {enRecherche && resultats.documents.length ? (
           <>
-            <Text style={styles.section}>{t('app.bibliotheque.resultatsDocuments')}</Text>
+            <Titre>{t('app.bibliotheque.resultatsDocuments')}</Titre>
             <Etagere>
               {resultats.documents.map((d) => (
                 <Couverture
                   key={d.id}
                   titre={d.title}
-                  etiquette={[formatDe(d.mime_type).format, d.module?.code].filter(Boolean).join(' · ')}
-                  pied={[d.year_concern, formatTaille(d.file_size)].filter(Boolean).join(' · ')}
+                  etiquette={[formatDe(d.mime_type).format, d.module?.code].filter(Boolean).join(', ')}
+                  pied={[d.year_concern, formatTaille(d.file_size)].filter(Boolean).join(', ')}
                   couleur={lineColor(d.module?.code)}
-                  largeur={largeur}
                   onPress={() => router.push({ pathname: '/document/[id]', params: { id: d.id, titre: d.title, ligne: '' } })}
                   accessibilityLabel={[d.title, d.module?.name, formatTaille(d.file_size)].filter(Boolean).join(', ')}
                 />
@@ -228,45 +222,27 @@ export default function Bibliotheque() {
         ) : null}
 
         {!enRecherche || stagesAffiches.length ? (
-          <View style={styles.entete}>
-            <Text style={[styles.section, styles.sectionLigne]}>{t('app.bibliotheque.stages')}</Text>
+          <View className="flex-row items-end">
+            <Text className="flex-1 px-4 pb-2 pt-5 font-demi text-base text-lettre" accessibilityRole="header">{t('app.bibliotheque.stages')}</Text>
             {!enRecherche ? (
-              <Pressable onPress={() => router.push('/stage/partager')} style={styles.action} accessibilityRole="button">
-                <Text style={styles.actionTexte}>{t('app.bibliotheque.partagerStage')}</Text>
-              </Pressable>
+              <Appui onPress={() => router.push('/stage/partager')} accessibilityRole="button" className="min-h-12 justify-end px-4 pb-2">
+                <Text className="font-demi text-sm text-accent">{t('app.bibliotheque.partagerStage')}</Text>
+              </Appui>
             ) : null}
           </View>
         ) : null}
-        {/* Offres de stage publiées par l'école (STA-01) : carte à part, la publication reste sur le site */}
         {!enRecherche ? <CarteOffresStage /> : null}
         {!enRecherche && !etat.chargement && stages.length === 0 ? <Message discret>{t('app.bibliotheque.aucunStage')}</Message> : null}
-        {stagesAffiches.map((a) => (
-          <CarteStage key={a.id} avis={a} />
-        ))}
+        {stagesAffiches.map((a) => <CarteStage key={a.id} avis={a} />)}
 
-        {ideesAffichees.length ? <Text style={styles.section}>{t('app.bibliotheque.projets')}</Text> : null}
-        {ideesAffichees.map((idee) => (
-          <CarteIdee key={idee.id} idee={idee} />
-        ))}
+        {ideesAffichees.length ? <Titre>{t('app.bibliotheque.projets')}</Titre> : null}
+        {ideesAffichees.map((idee) => <CarteIdee key={idee.id} idee={idee} />)}
         {!enRecherche && idees.suite ? (
-          <Pressable onPress={ideesSuivantes} disabled={idees.chargement} style={styles.plus} accessibilityRole="button">
-            {idees.chargement ? <ActivityIndicator size="small" color={couleurs.lettre} /> : <Text style={styles.actionTexte}>{t('app.bibliotheque.plusIdees')}</Text>}
-          </Pressable>
+          <Appui onPress={ideesSuivantes} disabled={idees.chargement} accessibilityRole="button" className="min-h-12 items-center justify-center">
+            {idees.chargement ? <Squelette className="h-4 w-24" /> : <Text className="font-demi text-sm text-accent">{t('app.bibliotheque.plusIdees')}</Text>}
+          </Appui>
         ) : null}
-        <View style={{ height: 24 }} />
       </ScrollView>
     </Ecran>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  recherche: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginTop: 12, paddingHorizontal: 12, minHeight: CIBLE_TACTILE, backgroundColor: t.couleurs.cellule, borderRadius: t.rayons.sm, borderWidth: t.sombre ? 0 : 1, borderColor: t.couleurs.filet },
-  champ: { flex: 1, minHeight: CIBLE_TACTILE, color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 16 },
-  effacer: { width: CIBLE_TACTILE - 8, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
-  section: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneau, fontSize: 14, textTransform: t.capitales, letterSpacing: espace(t, 1.2), paddingHorizontal: 16, paddingTop: 20, paddingBottom: 6 },
-  sectionLigne: { flex: 1 },
-  entete: { flexDirection: 'row', alignItems: 'flex-end' },
-  action: { minHeight: CIBLE_TACTILE, justifyContent: 'flex-end', paddingHorizontal: 16, paddingBottom: 6 },
-  actionTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 14, textDecorationLine: 'underline' },
-  plus: { minHeight: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
-}));
