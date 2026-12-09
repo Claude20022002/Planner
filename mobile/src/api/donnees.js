@@ -173,6 +173,27 @@ export const supprimerConvention = (id) => planner(`/conventions-stage/${encodeU
 /** Suivi en lecture seule : taux, jalons, demi-journées. Le lien du tuteur n'est pas dans cette réponse pour l'étudiant. */
 export const chargerSuiviStage = (id) => planner(`/conventions-stage/${encodeURIComponent(id)}/suivi`);
 
+/** Annuaire des anciens, 20 par page. */
+export const chargerAnciens = async ({ recherche = '', filiere = '', promotion = '', secteur = '', page = 1 } = {}) => {
+  const params = new URLSearchParams();
+  if (recherche) params.set('recherche', recherche);
+  if (filiere) params.set('filiere', String(filiere));
+  if (promotion) params.set('promotion', String(promotion));
+  if (secteur) params.set('secteur', secteur);
+  params.set('page', String(page));
+  const reponse = await planner(`/anciens?${params}`);
+  return { fiches: reponse?.data ?? [], suite: Boolean(reponse?.pagination?.hasNext) };
+};
+
+/** Sa fiche, même retirée : { fiche, retire, nom_complet }. */
+export const chargerMaFiche = () => planner('/anciens/moi');
+
+/** Publie ou reprend sa fiche. Le consentement est dans le corps. */
+export const enregistrerMaFiche = (corps) => planner('/anciens/moi', { method: 'PUT', body: corps });
+
+/** Retire sa fiche de l'annuaire. La ligne reste. */
+export const retirerMaFiche = () => planner('/anciens/moi', { method: 'DELETE' });
+
 /** Délai d'envoi d'une photo : une image réduite part en quelques secondes, un réseau faible prend plus */
 const DELAI_PHOTO_MS = 60_000;
 

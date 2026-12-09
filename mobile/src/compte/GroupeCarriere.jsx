@@ -99,6 +99,10 @@ export default function GroupeCarriere({ idUser, textes, langue }) {
         <Text className="font-texte text-base text-lettre">{textes.monStage}</Text>
       </Appui>
       <Filet />
+      <Appui onPress={() => router.push('/stage/anciens')} accessibilityRole="button" accessibilityLabel={textes.anciens} className="min-h-12 justify-center px-4 py-3">
+        <Text className="font-texte text-base text-lettre">{textes.anciens}</Text>
+      </Appui>
+      <Filet />
       {cv ? (
         <View>
           <Appui onPress={() => ouvrirCv(cv)} accessibilityRole="button" accessibilityLabel={cv.nom} className="min-h-12 px-4 py-3">
