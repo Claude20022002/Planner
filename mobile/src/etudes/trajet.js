@@ -1,4 +1,8 @@
 // Rôle : minutes jusqu'au campus de la séance suivante. Rien si le campus est le même ou inconnu.
+// TRAJET_ACTIF faux : la ligne reste dans le code, mais elle ne s'affiche pas et n'appelle rien.
+
+/** Éteint pour la démo : le temps entre campus ne concerne pas l'école montrée. */
+export const TRAJET_ACTIF = false;
 
 const aLieu = (seance) => seance && !['annule', 'a_reprogrammer'].includes(seance.status);
 

@@ -1,7 +1,7 @@
 // Rôle : le temps jusqu'au campus suivant. Rien si le campus est le même, inconnu, ou si l'appel ne part pas.
 import fs from 'fs';
 import path from 'path';
-import { minutesEntreCampus, minutesJusquAuSuivant, seanceSuivante } from '../src/etudes/trajet';
+import { minutesEntreCampus, minutesJusquAuSuivant, seanceSuivante, TRAJET_ACTIF } from '../src/etudes/trajet';
 
 const src = path.join(__dirname, '..', 'src');
 const lire = (...morceaux) => fs.readFileSync(path.join(src, ...morceaux), 'utf8');
@@ -46,6 +46,17 @@ test('deux campus : la paire du serveur, dans les deux sens, sinon le défaut', 
   expect(minutesEntreCampus('N', 'O', { trajets: [] })).toBeNull();
   const ici = seance(1, '10:00', 'N');
   expect(minutesJusquAuSuivant(ici, [seance(2, '12:00', 'S')], REFERENTIEL)).toBe(20);
+});
+
+test('trajet masqué : pas de ligne et pas d’appel', () => {
+  expect(TRAJET_ACTIF).toBe(false);
+  const ligne = lire('etudes', 'LigneTrajet.jsx');
+  const garde = ligne.indexOf('if (!TRAJET_ACTIF) return undefined');
+  expect(garde).toBeGreaterThan(ligne.indexOf('useEffect'));
+  expect(garde).toBeLessThan(ligne.indexOf('getNetworkStateAsync()'));
+  expect(garde).toBeLessThan(ligne.indexOf('chargerSeances('));
+  expect(garde).toBeLessThan(ligne.indexOf('chargerTrajets()'));
+  expect(ligne).toMatch(/if \(!TRAJET_ACTIF \|\| minutes == null\) return null/);
 });
 
 test('hors connexion la ligne ne part pas, et elle est sous la salle', () => {
