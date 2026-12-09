@@ -6,6 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { espacesPourLeWeb } from '../src/compte/surLeWeb';
 import { textesCompte } from '../src/compte/textes';
+import { textesEtudes } from '../src/etudes/textes';
 import { textesRessources } from '../src/ressources/textes';
 
 const src = path.join(__dirname, '..', 'src');
@@ -138,6 +139,16 @@ test('Ressources garde les lignes de menu et dit quand la liste est vide', () =>
   expect(ressources).toMatch(/textesRessources/);
   expect(textesRessources('fr').vide.length).toBeGreaterThan(0);
   expect(textesRessources('en').vide).not.toBe(textesRessources('fr').vide);
+});
+
+test('Études joue la cascade une seule fois et dit quand la liste est vide', () => {
+  const etudes = lire('app', '(onglets)', 'etudes.jsx');
+  expect(etudes.match(/useCascade\(/g)).toHaveLength(1);
+  expect(etudes).toMatch(/useCascade\(CASCADE, !vide\)/);
+  expect(etudes).toMatch(/<Apparition /);
+  expect(etudes).toMatch(/LigneMenu/);
+  expect(textesEtudes('fr').vide.length).toBeGreaterThan(0);
+  expect(textesEtudes('en').vide).not.toBe(textesEtudes('fr').vide);
 });
 
 test('la bibliothèque et le module montrent un squelette pendant le chargement', () => {

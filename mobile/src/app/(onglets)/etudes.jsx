@@ -6,26 +6,35 @@ import BookOpen from 'lucide-react-native/icons/book-open';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import ClipboardCheck from 'lucide-react-native/icons/clipboard-check';
 import UserX from 'lucide-react-native/icons/user-x';
+import Ecran, { Message } from '../../board/Ecran';
+import { textesEtudes } from '../../etudes/textes';
 import { RUBRIQUES_ETUDES } from '../../navigation/rubriques';
-import Ecran from '../../board/Ecran';
+import Apparition, { useCascade } from '../../ui/Apparition';
 import BoutonCompte from '../../ui/BoutonCompte';
 import LigneMenu from '../../ui/LigneMenu';
 import { useMargeOnglets } from '../../verre/Verre';
 
 const ICONES = { cours: BookOpen, absences: UserX, examens: ClipboardCheck, calendrier: CalendarDays };
+const CASCADE = 'etudes';
 
 export default function Etudes() {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const margeBas = useMargeOnglets();
+  const vide = RUBRIQUES_ETUDES.length === 0;
+  useCascade(CASCADE, !vide);
   return (
     <Ecran titre={t('app.onglets.etudes')} droite={<BoutonCompte />}>
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas }}>
-        <View className="gap-3 px-4 pt-4">
-          {RUBRIQUES_ETUDES.map((r) => (
-            <LigneMenu key={r.cle} icone={ICONES[r.cle]} titre={t(`app.rubriques.${r.cle}.titre`)} aide={t(`app.rubriques.${r.cle}.aide`)} onPress={() => router.push(r.chemin)} />
-          ))}
-        </View>
+        {vide ? <Message>{textesEtudes(i18n.language).vide}</Message> : (
+          <View className="gap-3 px-4 pt-4">
+            {RUBRIQUES_ETUDES.map((r, index) => (
+              <Apparition key={r.cle} cle={CASCADE} rang={index}>
+                <LigneMenu icone={ICONES[r.cle]} titre={t(`app.rubriques.${r.cle}.titre`)} aide={t(`app.rubriques.${r.cle}.aide`)} onPress={() => router.push(r.chemin)} />
+              </Apparition>
+            ))}
+          </View>
+        )}
       </ScrollView>
     </Ecran>
   );

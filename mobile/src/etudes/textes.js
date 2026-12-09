@@ -10,6 +10,7 @@ export const remplir = (modele, vars = {}) =>
 export const fr = {
   etudes: {
     titre: 'Études',
+    vide: 'Rien à ouvrir pour le moment.',
     absences: {
       titre: 'Absences',
       vide: 'Aucune absence sur la période.',
@@ -65,6 +66,7 @@ export const fr = {
 export const en = {
   etudes: {
     titre: 'Studies',
+    vide: 'Nothing to open right now.',
     absences: {
       titre: 'Absences',
       vide: 'No absences in this period.',
