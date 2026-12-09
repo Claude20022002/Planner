@@ -7,6 +7,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { formatDayLabel, groupByDay, toLocalISODate } from '../../../../shared/session.js';
 import { maintenantEcole } from '../../../../shared/dates.js';
 import Ecran, { Message } from '../../board/Ecran';
+import BoutonCompte from '../../ui/BoutonCompte';
 import { chargerSeances } from '../../api/donnees';
 import { ecrireCache, lireCache } from '../../cache';
 import useRafraichissement from '../../hooks/useRafraichissement';
@@ -145,7 +146,7 @@ export default function Semaine() {
   const vide = aJour ? <Message>{t(resultat.erreur ? 'app.tableau.erreur' : 'app.semaine.vide')}</Message> : null;
 
   return (
-    <Ecran titre={t('app.onglets.semaine')}>
+    <Ecran titre={t('app.onglets.planning')} droite={<BoutonCompte />}>
       {/* Vue : liste, semaine en grille, mois */}
       <View style={styles.vues} accessibilityRole="tablist">
         {VUES.map((v) => {

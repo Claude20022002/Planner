@@ -16,7 +16,15 @@ const fr = {
   app: {
     nom: '{{produit}}',
     intro: { avec: 'avec {{produit}}' },
-    onglets: { tableau: 'Tableau', semaine: 'Semaine', scanner: 'Scanner', jeux: 'Activités', bibliotheque: 'Bibliothèque', compte: 'Compte' },
+    onglets: { tableau: 'Tableau', semaine: 'Semaine', scanner: 'Scanner', jeux: 'Activités', bibliotheque: 'Bibliothèque', compte: 'Compte', aujourdhui: 'Aujourd’hui', planning: 'Planning', etudes: 'Études', ressources: 'Ressources' },
+    // Rubriques des onglets Études et Ressources (avenant 2, § 3)
+    rubriques: {
+      cours: { titre: 'Mes cours et supports', aide: 'Vos cours de la semaine et leurs documents' },
+      stages: { titre: 'Offres de stage', aide: 'Les offres transmises par l’école' },
+      partager: { titre: 'Partager mon stage', aide: 'Votre retour d’expérience, pour les suivants' },
+      bibliotheque: { titre: 'Bibliothèque', aide: 'Supports, avis de stage et idées de projets' },
+      jeux: { titre: 'Jeux et activités', aide: 'Les quiz et jeux de vos enseignants' },
+    },
     connexion: {
       titre: 'Connexion',
       email: 'Adresse e-mail de l’école',
@@ -168,6 +176,8 @@ const fr = {
       langue: 'Langue',
       notifications: 'Notifications',
       notificationsAide: 'Soyez prévenu quand un cours est déplacé, annulé ou change de salle.',
+      vibrations: 'Vibrations',
+      vibrationsAide: 'Une légère vibration quand vous validez une action ou qu’une présence est enregistrée.',
       agenda: 'Mon agenda',
       agendaAide: 'Ajoutez votre emploi du temps au calendrier du téléphone : il se met à jour tout seul (reports, annulations, examens, vacances).',
       agendaAjouter: 'Ajouter à mon calendrier',
@@ -442,7 +452,14 @@ const en = {
   app: {
     nom: '{{produit}}',
     intro: { avec: 'with {{produit}}' },
-    onglets: { tableau: 'Board', semaine: 'Week', scanner: 'Scan', jeux: 'Activities', bibliotheque: 'Library', compte: 'Account' },
+    onglets: { tableau: 'Board', semaine: 'Week', scanner: 'Scan', jeux: 'Activities', bibliotheque: 'Library', compte: 'Account', aujourdhui: 'Today', planning: 'Schedule', etudes: 'Studies', ressources: 'Resources' },
+    rubriques: {
+      cours: { titre: 'My courses and materials', aide: 'This week’s courses and their documents' },
+      stages: { titre: 'Internship offers', aide: 'Offers shared by the school' },
+      partager: { titre: 'Share my internship', aide: 'Your experience, for those who come next' },
+      bibliotheque: { titre: 'Library', aide: 'Materials, internship reviews and project ideas' },
+      jeux: { titre: 'Games and activities', aide: 'Your teachers’ quizzes and games' },
+    },
     connexion: {
       titre: 'Sign in',
       email: 'School email address',
@@ -594,6 +611,8 @@ const en = {
       langue: 'Language',
       notifications: 'Notifications',
       notificationsAide: 'Postponements, cancellations and room changes.',
+      vibrations: 'Vibrations',
+      vibrationsAide: 'A light vibration when you confirm an action or your attendance is recorded.',
       agenda: 'My calendar',
       agendaAide: 'Add your timetable to your phone’s calendar: it updates by itself (postponements, cancellations, exams, holidays).',
       agendaAjouter: 'Add to my calendar',

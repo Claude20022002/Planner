@@ -17,6 +17,7 @@ import useRafraichissement from '../../hooks/useRafraichissement';
 import { HORIZON_TABLEAU_JOURS } from '../../config';
 import { CIBLE_TACTILE, creerStyles, espace, useTheme } from '../../theme';
 import { useMargeOnglets } from '../../verre/Verre';
+import BoutonCompte from '../../ui/BoutonCompte';
 
 const heure = (iso) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 // Les dates reviennent du cache en texte : on refait des objets Date
@@ -107,7 +108,7 @@ export default function Tableau() {
   );
 
   return (
-    <Ecran titre={t('board.title')} droite={cloche}>
+    <Ecran titre={t('app.onglets.aujourdhui')} droite={<View style={styles.droite}>{cloche}<BoutonCompte /></View>}>
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas }} scrollIndicatorInsets={{ bottom: margeBas }} refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={() => { setEtat((e) => ({ ...e, rafraichit: true })); charger(); }} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}>
         {etat.le ? <Message discret>{t(etat.horsLigne ? 'app.tableau.horsLigne' : 'app.tableau.misAJour', { heure: heure(etat.le) })}</Message> : null}
         {etat.erreur ? (
@@ -166,6 +167,7 @@ export default function Tableau() {
 }
 
 const useStyles = creerStyles((t) => ({
+  droite: { flexDirection: 'row', alignItems: 'center' },
   cloche: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
   pastille: { position: 'absolute', top: 10, right: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: t.couleurs.reporte },
   section: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneau, fontSize: 14, textTransform: t.capitales, letterSpacing: espace(t, 1.2), paddingHorizontal: 16, paddingTop: 20, paddingBottom: 6 },

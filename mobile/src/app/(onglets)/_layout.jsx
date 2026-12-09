@@ -1,9 +1,13 @@
-import { useEffect } from 'react';
+import { createElement, useEffect } from 'react';
 import { Redirect, Tabs, useRouter } from 'expo-router';
 import { AppState, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import CalendarDays from 'lucide-react-native/icons/calendar-days';
+import Compass from 'lucide-react-native/icons/compass';
+import GraduationCap from 'lucide-react-native/icons/graduation-cap';
+import ScanLine from 'lucide-react-native/icons/scan-line';
+import Sun from 'lucide-react-native/icons/sun';
 import { useAuth } from '../../auth/AuthContext';
 import { origine } from '../../config';
 import PropositionAlertes from '../../alertes/PropositionAlertes';
@@ -12,16 +16,16 @@ import { HAUTEUR_ONGLETS, Verre } from '../../verre/Verre';
 import { prechargerSemaines } from '../../semaine/prechargement';
 
 /**
- * Cinq onglets : Tableau · Semaine · Scanner · Bibliothèque · Compte. Le scan est au milieu, sous
- * le pouce : c'est par lui que l'étudiant pointe et qu'il rejoint un quiz, comme sur Wooclap
- * (décision du 11 octobre 2026). L'onglet pose l'écran /scanner par-dessus les onglets.
- * Pas d'onglet Activités (décision du 21 octobre 2026, R-10) : un quiz ou un jeu se rejoint par le
- * scanner. La page jeux.jsx reste joignable par une notification de quiz.
- * Une icône par onglet ; onglet actif en couleur d'action (école ou charte), avec une barre de 2 px,
- * les autres atténués. La barre est en verre dépoli : le contenu défile dessous (chaque onglet garde
- * une marge, useMargeOnglets).
+ * Cinq onglets, rangés par fréquence d'usage (avenant 2, § 3, validé le 9 déc.) :
+ * Aujourd'hui · Planning · Scanner · Études · Ressources. Le scan reste au milieu, sous le pouce :
+ * il pointe la présence et rejoint un quiz ou un jeu (décisions du 11 et du 21 octobre 2026).
+ * L'onglet pose l'écran /scanner par-dessus les onglets. Le compte quitte la barre pour l'avatar
+ * en haut de chaque onglet ; la bibliothèque et les jeux passent dans Ressources (href nul : leurs
+ * pages restent joignables par un lien ou une notification).
+ * Icônes Lucide (UIX-10h) ; onglet actif en couleur d'action avec une barre de 2 px. Aucun mouvement
+ * au changement d'onglet (geste répété : avenant 2, § 5). Barre en verre dépoli, contenu dessous.
  */
-const ICONES = { index: 'view-dashboard-outline', semaine: 'calendar-week', scan: 'qrcode-scan', bibliotheque: 'bookshelf', compte: 'account-circle-outline' };
+const ICONES = { index: Sun, semaine: CalendarDays, scan: ScanLine, etudes: GraduationCap, ressources: Compass };
 
 export default function Onglets() {
   const { t } = useTranslation();
@@ -54,7 +58,7 @@ export default function Onglets() {
       <View style={{ alignItems: 'center' }}>
         {/* Barre de 2 px au-dessus de l'onglet actif */}
         <View style={{ width: 28, height: 2, marginBottom: 4, borderRadius: 1, backgroundColor: focused ? actif : 'transparent' }} />
-        <MaterialCommunityIcons name={ICONES[nom]} size={24} color={color} />
+        {createElement(ICONES[nom], { size: 24, color, strokeWidth: focused ? 2.25 : 2 })}
       </View>
     ),
     tabBarAccessibilityLabel: titre,
@@ -81,8 +85,8 @@ export default function Onglets() {
           tabBarItemStyle: { minHeight: 48 },
         }}
       >
-        <Tabs.Screen name="index" options={options('index', t('app.onglets.tableau'))} />
-        <Tabs.Screen name="semaine" options={options('semaine', t('app.onglets.semaine'))} />
+        <Tabs.Screen name="index" options={options('index', t('app.onglets.aujourdhui'))} />
+        <Tabs.Screen name="semaine" options={options('semaine', t('app.onglets.planning'))} />
         {/* L'onglet n'affiche pas d'écran à lui : le toucher pose le scanner par-dessus les onglets, sans
             changer d'onglet. Le bouton Fermer et le retour d'Android ramènent ainsi à l'onglet d'où l'on vient. */}
         <Tabs.Screen
@@ -95,10 +99,12 @@ export default function Onglets() {
             },
           }}
         />
-        {/* Sans onglet (href nul) : la page reste joignable par une notification de quiz */}
+        <Tabs.Screen name="etudes" options={options('etudes', t('app.onglets.etudes'))} />
+        <Tabs.Screen name="ressources" options={options('ressources', t('app.onglets.ressources'))} />
+        {/* Sans onglet (href nul) : joignables depuis Ressources, l'avatar ou une notification */}
+        <Tabs.Screen name="bibliotheque" options={{ href: null }} />
         <Tabs.Screen name="jeux" options={{ href: null }} />
-        <Tabs.Screen name="bibliotheque" options={options('bibliotheque', t('app.onglets.bibliotheque'))} />
-        <Tabs.Screen name="compte" options={options('compte', t('app.onglets.compte'))} />
+        <Tabs.Screen name="compte" options={{ href: null }} />
       </Tabs>
       {/* Premier lancement : proposer les alertes des changements (R-11) */}
       <PropositionAlertes />

@@ -10,6 +10,7 @@ import { desinscrireDesNotifications, inscrireAuxNotifications, notificationsAct
 import { CIBLE_TACTILE, creerStyles, espace, MODES, usePreferenceTheme, useTheme } from '../../theme';
 import { useMargeOnglets } from '../../verre/Verre';
 import { ajouterAuCalendrier } from '../../agenda';
+import { changerHaptique, haptiqueActif } from '../../ui/haptique';
 
 /** Compte : profil, apparence (automatique, clair ou sombre), langue, notifications, téléphone de l'appel, déconnexion. */
 export default function Compte() {
@@ -21,6 +22,7 @@ export default function Compte() {
   const router = useRouter();
   const [erreurAgenda, setErreurAgenda] = useState(false);
   const [alertes, setAlertes] = useState(false);
+  const [vibrations, setVibrations] = useState(haptiqueActif());
   const [occupe, setOccupe] = useState(false);
 
   useEffect(() => {
@@ -70,6 +72,12 @@ export default function Compte() {
         <View style={[styles.bloc, styles.ligne]}>
           <Text style={[styles.detail, { flex: 1 }]}>{t('app.compte.notificationsAide')}</Text>
           <Switch value={alertes} disabled={occupe} onValueChange={basculerAlertes} trackColor={{ true: couleurs.enCours, false: couleurs.bord }} accessibilityLabel={t('app.compte.notifications')} />
+        </View>
+
+        <Text style={styles.section}>{t('app.compte.vibrations')}</Text>
+        <View style={[styles.bloc, styles.ligne]}>
+          <Text style={[styles.detail, { flex: 1 }]}>{t('app.compte.vibrationsAide')}</Text>
+          <Switch value={vibrations} onValueChange={(oui) => { setVibrations(oui); changerHaptique(oui); }} trackColor={{ true: couleurs.enCours, false: couleurs.bord }} accessibilityLabel={t('app.compte.vibrations')} />
         </View>
 
         <Text style={styles.section}>{t('app.compte.agenda')}</Text>
