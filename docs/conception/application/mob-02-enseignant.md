@@ -188,6 +188,23 @@ Grille de `docs/plan/regles-interface.md` § 9, appliquée à l'écran d'appel, 
 
 Les autres écrans sont réutilisés sans changement de dessin : le tableau et la semaine sont ceux de l'étudiant, et la fiche de séance ne gagne qu'un bouton. **Un seul mot par action (RI-25)** : « Faire l'appel » sur la fiche, « Ouvrir l'appel » puis « Fermer l'appel » sur l'écran ; le mot « Confirmer » n'apparaît nulle part.
 
+### 4.3 Le skill `conception-mobile` (complément demandé le 8 déc.)
+
+Le skill `.claude/skills/conception-mobile/SKILL.md` a été fusionné par #451, **après** l'écriture de ce plan ; le coordinateur demande de le citer avant le visa. Il ne change aucune décision : les Règles d'interface et la charte priment, et il dit comment tenir le mouvement, l'attente et la sortie sur l'écran d'appel, seul écran nouveau et seul écran qui écrit.
+
+| Ce que le skill demande | Ce que fait l'écran d'appel |
+|---|---|
+| **Mouvement** (§ 3) : `duree-rapide` 120 ms à l'appui, `duree` 200 ms pour une transition, `duree-lente` 320 ms à l'ouverture d'un panneau, **aucune autre durée** (RI-22), une seule courbe `[0.22, 1, 0.36, 1]` ; chaque animation lit `useReducedMotion()` et passe à l'état final sans transition ; seules la position, l'échelle et l'opacité s'animent (`transform`, `opacity`), jamais une mise en page | `mobile/src/theme.js` exporte déjà `DUREE_RAPIDE`, `DUREE` et `COURBE`. La ligne d'appel et ses trois statuts partagent un même retour d'appui : réduction à **0,97** et opacité, à 120 ms, sans délai. L'apparition de la liste est un décalage de 8 à 16 px avec fondu, en cascade de 40 ms, une seule fois, et la durée totale reste dans les 320 ms |
+| **Chargement** (§ 4) : rien avant 1 s ; entre 1 et 10 s, un **squelette de la forme finale**, de mêmes dimensions, pour que rien ne saute ; au-delà de 10 s, une progression et « Arrêter » ; pour un envoi de bouton, l'indicateur **dans** le bouton, à largeur fixe | la liste montre un squelette aux dimensions des lignes réelles (puce ronde, nom, statut, chevron) après 1 s ; « Ouvrir l'appel » et « Fermer l'appel » portent leur indicateur dans une place de **22 px**, donc le bouton ne change pas de largeur. L'appel d'une classe répond en moins de 10 s : la progression et « Arrêter » ne s'appliquent pas ici, et restent réservées à MOB-08, qui peut attendre un envoi hors ligne |
+| **Style** : celui de l'étude du style mobile (#383) et d'UIX-10h **s'il est arrêté avant l'étape B** (jetons de la charte, icônes Lucide, boutons en pilule, champs à 8 px, barre d'onglets à fond plein, composants maison, sans Lottie) ; sinon, suivre le style actuel | **#383 et UIX-10h ne sont pas arbitrées** : le chef, le 8 déc., demande de mettre l'étude à jour, puis de la fermer en étude ou d'en faire UIX-10h. L'écran d'appel suit donc **le style actuel** : `shared/charte/jetons.json` lu par `mobile/src/theme.js`, composants maison, aucune valeur en dur. Si UIX-10h est arrêtée avant l'étape B, la PR B reprend ses jetons sans que ce plan change |
+| **Sortie attendue** (§ 6 et « Sortie attendue ») : grille du § 9 de `regles-interface.md` cochée, mesures (EP-3 : application ouverte en moins de 2 s, RI-37) et captures à **320 px** et en **droite à gauche** | la grille est cochée au § 4.2 ; les captures à 320 px et en droite à gauche, le poids de la liste d'une classe de 60 étudiants et la durée d'ouverture entrent dans la **PR B** (étape 3 du § 9), avec l'essai sur téléphone de D8 |
+
+Trois conséquences pour l'écriture, appliquées à l'étape B (branche `feat/mob-02-appel`, `3ba2aaec`) :
+
+- le retour d'appui vit dans un composant commun, `mobile/src/board/Appui.jsx`, et non dans chaque écran, pour que la ligne et les trois statuts ne divergent pas ;
+- le squelette accepte la forme de ce qu'il remplace (`SqueletteListe` avec `forme="eleve"`), et non une barre générique ;
+- l'indicateur d'envoi occupe une place fixe dans le bouton, ce qui évite le saut de largeur que le skill interdit.
+
 ## 5. Fichiers créés ou modifiés
 
 Deux PR, chacune de taille M au plus : (A) le serveur et l'accès, (B) l'appel.
@@ -307,7 +324,7 @@ Aucun pays supposé : aucune devise, aucun fuseau, aucun férié, aucun format d
 
 1. **Conception** (ce document) : PR de plan sur `doc/mob-02-enseignant`, visa du chef. `suivi.md` passe à « en cours » par le coordinateur, pas par l'agent.
 2. **PR A — serveur et accès.** `edtEnseignant.js`, la route, le test d'intégration ; puis `regles.js`, les onglets et les tests de l'application. Résultat : un enseignant entre et voit son emploi du temps ; l'appel n'est pas encore là.
-3. **PR B — l'appel.** `appel/*`, `app/appel/[id].jsx`, les appels d'API, le bouton de la fiche, `liens.js`, les traductions, les mesures de poids.
+3. **PR B — l'appel.** `appel/*`, `app/appel/[id].jsx`, les appels d'API, le bouton de la fiche, `liens.js`, les traductions, les mesures de poids, l'indicateur dans le bouton, le squelette de la liste, les captures à 320 px et en droite à gauche (skill `conception-mobile`, § 4.3).
 4. **Recette** (D8) : un permanent et un vacataire fictifs, double authentification, appel ouvert, coché, fermé, vérifié sur le site ; captures dans `docs/recette/` et fiche de session.
 5. **Fiche de session** dans `docs/sessions/`, avec les questions restées ouvertes du § 3.
 
