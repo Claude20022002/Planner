@@ -1,0 +1,183 @@
+# MOB-ab-c · Version C de l'application mobile pour le test A/B/C — conception
+
+| | |
+|---|---|
+| Module | [MOB](../../plan/modules/MOB-application.md) · bloc D du pilote (MOB-06 et MOB-03) · test A/B/C demandé par le chef le 9 déc. |
+| Branche | `feat/mob-ab-c` (nom donné par le chef) ; identifiant de fonction à donner par le coordinateur (proposition : MOB-12) |
+| Rédigé par | Claude (session Claude Code), le 2026-12-09 |
+| **Validé** | en attente (le chef : choix de produit, test de trois versions) |
+
+## 1. Objet et critère de « terminé »
+
+**Objet.** Le chef compare trois versions de l'application mobile pour le pilote du supérieur : **A** (Whissy, style, étude #383 puis UIX-10h), **B** (Alexis, rôle enseignant, MOB-02 et MOB-08) et **C** (cette session). La version C part de `main`, garde le style et la charte actuels, et soigne le **parcours de l'étudiant du pilote** : une semaine lisible sans réseau, une ouverture rapide, un parcours court. Elle réunit MOB-06 et MOB-03.
+
+**Terminé** quand, sur le téléphone de référence (question 6), avec les mêmes données fictives que les deux autres versions :
+
+1. **Ouverture à froid** : trois mesures avant et trois après, notées dans la fiche ; cible EP-3 : moins de 2 s.
+2. **Poids** : taille de l'APK de la version C et octets transférés au premier chargement du Tableau, notés (EP-19, M12).
+3. **Hors ligne** : en mode avion, **la semaine en cours et la suivante sont lisibles sans avoir été ouvertes avant**, avec l'heure de la dernière mise à jour (critère de MOB-06).
+4. **Parcours chronométré** : trois tâches du protocole (§ 8), cinq essais chacune, temps et nombre de touches notés.
+5. **Avis** : cinq personnes (question 10) ont essayé la version, leurs réponses sont notées sans nom.
+6. Le tableau de comparaison de A, B et C est rempli pour la version C ; le chef choisit.
+
+**Non compris** : le rôle enseignant, l'appel et l'appel hors ligne (B), le style nouveau (A), l'import des données d'Odoo (ADM-03, côté serveur), les absences et les notes.
+
+## 2. Ce qui existe
+
+Lu sur `origin/main` `cdbc7b3c` (9 déc.).
+
+- **Rôle** : l'application refuse tout compte qui n'est pas étudiant (`mobile/src/auth/regles.js:12`). Un enseignant du pilote n'y entre pas tant que MOB-02 n'est pas fusionnée.
+- **Emploi du temps** : `chargerSeances(du, au)` (`mobile/src/api/donnees.js:30`) appelle `GET /api/emplois-du-temps/moi`, qui borne la période à 62 jours (`backend/services/planning/monEmploiDuTemps.js:22`). Le Tableau charge 14 jours (`mobile/src/config.js:29`).
+- **Hors ligne, déjà là** : `mobile/src/cache.js` garde le Tableau (`index.jsx:33`) et chaque semaine ou mois **déjà consulté** (`semaine.jsx:44`), avec « mis à jour à HH:MM » (`semaine.jsx:162`, `i18n.js:40` et `:59`). Le cache est effacé à la déconnexion.
+- **Ce qui manque à MOB-06** : une semaine jamais ouverte avec réseau est vide en mode avion (`semaine.jsx:48`, branche « erreur »). Rien ne précharge.
+- **Ouverture** : aucune mesure de l'ouverture à froid n'existe dans le dépôt (MOB-03 : « choisir le téléphone de référence et mesurer »). La feuille d'essai de MOB-01 (`feat/mob-01-essai-telephone`, 8 déc., non fusionnée) prévoit la colonne « ouverture à froid » ; son journal est vide.
+- **Les deux autres versions** : `feat/mob-02-appel` et `feat/mob-08-ecrans` (Destroya2, 8 déc., sans PR) touchent `semaine.jsx`, `index.jsx`, `donnees.js`, `i18n.js` et `AuthContext.jsx`. Le plan de MOB-02 (#450) n'est pas visé. Conséquence : mes modifications des mêmes fichiers entreront en conflit si les deux versions sont fusionnées ; elles ne le sont pas ensemble (test A/B/C), mais MOB-06 devra se rebaser (§ 10).
+- **Données du pilote** : l'import de Planner couvre étudiants, enseignants et salles ; filières, groupes, cours et séances n'ont **aucun import** (ADM-03, à faire). Le format d'échange demandé à l'école est le JSON de `etude/mob-odoo-hestim` (non fusionnée), limité à l'emploi du temps d'un étudiant.
+
+## 3. Questions et réponses
+
+| N° | Question | Proposition | Réponse du chef | Bloque |
+|---|---|---|---|---|
+| 1 | Où se fait l'import Odoo → Planner ? | ADM-03, côté serveur | ADM-03 côté serveur (9 déc.) | tranchée |
+| 2 | Format de l'export de l'école | JSON du contrat de `etude/mob-odoo-hestim` | « J'ai eu à demander les fichiers au format json » : courriel et format d'échange dans `..\travaux-planner\mob-odoo-hestim` (9 déc.) | tranchée |
+| 3 | Données réelles ? | fictives jusqu'à la condition légale | fictives jusqu'à la condition légale (9 déc.) | tranchée |
+| 4 | Périmètre de la version C | parcours étudiant du pilote ; style actuel, avec retouches possibles plus tard | « ta recommandation » (9 déc.) | tranchée |
+| 5 | Où vit-elle ? | branche `feat/mob-ab-c`, dossier `mobile/` | oui (9 déc.) | tranchée |
+| 6 | Sur quoi compare-t-on ? | ouverture à froid et poids, lisibilité hors ligne, parcours chronométré, avis | les quatre (9 déc.) | tranchée |
+| 7 | **Téléphone de référence** : quel modèle ? | Android d'entrée de gamme, 2 à 3 Go de mémoire, Android 10 ou plus ; le chef le nomme. À défaut, l'émulateur Android 15 de MOB-11 pour les mesures relatives, et un vrai téléphone pour le chiffre final | | étape 1 |
+| 8 | **Identifiant** de la fonction | MOB-12, donné par le coordinateur (je ne modifie pas `suivi.md`) | | étape 1 |
+| 9 | **Si C n'est pas retenue**, ses correctifs de lecture hors ligne et de mesure sont-ils repris ? | oui : MOB-06 et MOB-03 sont des fonctions du plan ; je les extrais en PR séparées sur `main`, quelle que soit la version choisie | | fin |
+| 10 | **Avis de testeurs** : combien, qui ? | cinq étudiants **majeurs**, volontaires, comptes fictifs, cinq questions, aucun nom noté ; la condition légale sur les données de mineurs reste tenue | | étape 4 |
+| 11 | **Protocole commun** à A, B et C | un seul fichier `docs/recette/comparaison-abc.md` (§ 8), écrit par moi, que Whissy et Alexis suivent ; le coordinateur le valide | | étape 1 |
+| 12 | **Fenêtre de préchargement** | semaine en cours et deux suivantes, plus la précédente : une seule requête de 28 jours, bornée par les 62 jours du serveur | | étape 2 |
+| 13 | **Quand précharger** | à l'ouverture avec réseau, au retour au premier plan après 15 minutes ; jamais en tâche de fond (batterie, téléphone d'entrée de gamme) | | étape 2 |
+| 14 | **Chiffrer le cache** de l'emploi du temps ? | non : il reste en clair comme aujourd'hui (emploi du temps du compte, effacé à la déconnexion) ; le coffre chiffré est celui de MOB-08. **Sécurité : à confirmer par le chef** | | étape 2 |
+| 15 | **Mesure du poids** | deux chiffres : taille de l'APK du profil `preview` ; octets transférés au premier chargement du Tableau (trace du serveur de test) | | étape 1 |
+| 16 | **Organisation des skills** (demande du chef) | un index d'une page, `docs/plan/skills-mobile.md`, qui dit quel skill pour quelle étape (§ 9) ; aucun skill n'est modifié | | étape 1 |
+
+## 4. Solution
+
+Le principe : **aucun écran nouveau**. La version C ajoute un préchargement des semaines à venir, derrière les écrans existants, et mesure ce qui existe avant de l'optimiser.
+
+```mermaid
+sequenceDiagram
+    participant U as Étudiant
+    participant App as Application (C)
+    participant Cache as cache.js
+    participant API as /emplois-du-temps/moi
+    U->>App: ouvre l'application (réseau)
+    App->>API: Tableau, 14 jours (existant)
+    App->>API: préchargement, 28 jours en une requête
+    API-->>App: séances, événements, examens
+    App->>Cache: une clé par semaine (existante : semaine.AAAA-MM-JJ)
+    U->>App: plus tard, sans réseau, ouvre la semaine suivante
+    App->>Cache: lit semaine.AAAA-MM-JJ
+    Cache-->>App: copie et heure de mise à jour
+    App-->>U: semaine lisible, « Gardé sur ce téléphone, mis à jour à HH:MM »
+```
+
+1. **Préchargement** : un module `semaine/prechargement.js` demande 28 jours (question 12) et découpe la réponse en semaines avec les clés déjà lues par `semaine.jsx`. L'écran de la semaine ne change pas : il lit le cache quand le réseau manque. Un échec du préchargement est silencieux, sans message (le Tableau garde la main).
+2. **Heure de mise à jour** : la phrase « mis à jour à » existe pour le Tableau et la Semaine ; la version C l'affiche aussi sur la fiche d'une séance lue hors ligne.
+3. **Mesure d'abord** : étape 1, sans code : on mesure `main` (ouverture, poids). Si `main` tient déjà moins de 2 s sur le téléphone de référence, MOB-03 se limite à la mesure notée ; sinon, étape 3 : on corrige la cause mesurée (jamais à l'aveugle).
+4. **Style** : celui de la charte et d'UIX-10h. Une retouche de style passe par un brief `conception-mobile` ajouté à ce plan en avenant, pas directement dans le code.
+
+## 5. Fichiers créés ou modifiés
+
+| Fichier | Créé / modifié | Rôle | Taille visée |
+|---|---|---|---|
+| `docs/conception/application/mob-ab-c-version-c.md` | créé | ce plan | — |
+| `docs/recette/comparaison-abc.md` | créé (étape 1) | protocole commun, tableau A/B/C, journal des mesures de C | < 200 lignes |
+| `docs/plan/skills-mobile.md` | créé (étape 1) | index des skills par étape (§ 9) | < 80 lignes |
+| `mobile/src/semaine/prechargement.js` | créé (étape 2) | demande 28 jours, découpe en semaines, écrit dans le cache | < 80 lignes |
+| `mobile/__tests__/prechargement.test.js` | créé (étape 2) | tests du préchargement et de la lecture hors ligne | < 150 lignes |
+| `mobile/src/app/(onglets)/_layout.jsx` | modifié (étape 2) | appelle le préchargement à l'ouverture et au retour au premier plan | quelques lignes |
+| `mobile/src/semaine/FicheSeance.jsx` | modifié (étape 2) | heure de mise à jour d'une séance lue hors ligne | quelques lignes |
+| `mobile/src/i18n.js` | modifié (étape 2) | une phrase, en français et en anglais | 2 lignes |
+| `mobile/src/…` | modifié (étape 3, seulement si la mesure l'exige) | correction de la cause mesurée de l'ouverture lente | fixé par la mesure |
+
+`semaine.jsx` n'est **pas** touché (223 lignes, près du repère de 300 : le préchargement vit à part). Aucune dépendance nouvelle.
+
+## 6. Données et migration
+
+Aucune migration, aucune table, aucune route nouvelle. Données de test : jeu fictif de `backend/seed.js` avec l'emploi du temps **publié** (l'étudiant ne voit que la version publiée, `monEmploiDuTemps.js:15-17`), identique pour A, B et C. Rien de réel dans le dépôt ; les fichiers d'export de l'école restent hors du dépôt.
+
+## 7. Sécurité, isolation et exigences produit
+
+- **Sécurité** : le cache de l'emploi du temps reste en clair dans le stockage de l'application, comme aujourd'hui, et s'efface à la déconnexion (`README.md` du mobile, § Sécurité) ; le préchargement s'arrête si la session est fermée. Le serveur décide de ce qu'un étudiant voit : aucun contrôle nouveau côté client. Question 14 au chef.
+- **Droits** : étudiant seulement ; le refus des autres rôles (`regles.js:12`) ne change pas.
+- **EP-3** (ouverture en moins de 2 s, semaine lisible hors ligne), **EP-18** (§ 7 ter), **EP-19** (poids mesuré, écrit dans la PR), **EP-11** (français et anglais ; l'arabe n'est pas dans ce lot), **EP-16** (le texte nouveau passe par `i18n.js`).
+- **Condition légale** : aucune donnée réelle de mineur ; testeurs majeurs (question 10).
+
+## 7 bis. Ce que disent les études
+
+Public d'abord : le supérieur, étape 3 (étudiants du pilote). Rien n'est écrit pour un pays ou une école.
+
+| Ligne | Étude | Appliquée ou écartée | Comment, ou pourquoi |
+|---|---|---|---|
+| M11 | Application mobile lente ou qui plante (EduPage, Fedena) | Appliquée | ouverture à froid mesurée avant et après, cible 2 s |
+| M12, EP-19 | Poids malgré la promesse « 2G » (Go4School) | Appliquée | deux chiffres de poids notés (question 15) |
+| R9, N2 | L'appel sans réseau | **Écartée ici** | c'est MOB-08, déjà codé sur une autre branche ; MOB-06 « n'est que la lecture de l'emploi du temps » |
+| EP-5 | Saisie unique | Appliquée | l'étudiant ne ressaisit rien ; les données viennent de l'import (ADM-03) |
+
+## 7 ter. EP-18 : tous les contextes
+
+| Contexte | Ce que fait la fonction | Preuve ou test |
+|---|---|---|
+| **A. Élève sans téléphone** | Sans objet : l'application est un confort de lecture ; l'emploi du temps reste affiché et imprimé par l'école (site) | — |
+| **B. Connexion lente ou coupée** | Quatre semaines lisibles sans réseau, avec l'heure de mise à jour ; un préchargement de 28 jours en **une** requête (poids mesuré, question 15) ; aucun envoi, donc rien à renvoyer au retour du réseau | test Jest du cache ; essai en mode avion sur le téléphone de référence |
+| **C. Ce qu'a l'école** | Sans objet : aucun écran projeté ni papier dans ce lot | — |
+
+Aucun fuseau ni pays écrit en dur : les heures sont celles de l'école, telles que le serveur les rend.
+
+## 8. Tests et protocole de comparaison
+
+**Tests (Jest, `mobile/`)**
+
+- le préchargement écrit une clé par semaine, avec les clés lues par `semaine.jsx` ;
+- **régression** : une semaine jamais ouverte est lisible hors ligne après un préchargement (le cas qui échoue sur `main`, `semaine.jsx:48`) ;
+- un préchargement qui échoue ne casse ni le Tableau ni la Semaine ;
+- la déconnexion efface les semaines préchargées ;
+- le préchargement ne part pas si la session est fermée.
+
+**Protocole commun** (`docs/recette/comparaison-abc.md`, même téléphone, mêmes données, même ordre pour A, B et C)
+
+| Tâche | Départ | Arrivée | Mesure |
+|---|---|---|---|
+| T1 | application fermée | la prochaine séance du jour est lue | secondes, touches |
+| T2 | application ouverte, réseau | la séance de mercredi de la semaine suivante est lue | secondes, touches |
+| T3 | mode avion, application fermée | la séance de demain est lue, avec l'heure de mise à jour | secondes, touches, réussi ou non |
+
+Cinq essais par tâche, médiane notée. Ouverture à froid : trois mesures après redémarrage du téléphone ou arrêt forcé. Avis : cinq questions, réponses sans nom.
+
+## 9. Organisation des skills (question 16)
+
+Index proposé dans `docs/plan/skills-mobile.md` ; aucun skill n'est modifié. Les skills existent dans `.claude/skills/` ; leur usage ici, d'après leurs descriptions, à relire en début de session :
+
+| Étape | Skill | Pour |
+|---|---|---|
+| Plan et brief d'un écran | `conception-mobile` | brief de design, mouvement, attente, états (RI-22, RI-27, RI-35) |
+| Préchargement, cache, coupure | `expo-data-fetching` (référence « offline and cancellation ») | lecture hors ligne et annulation de requête |
+| Ouverture et poids | `react-native-best-practices` | démarrage, rendu, taille |
+| Style et audit visuel | `expo-design-system` | audit, éviter les rendus génériques |
+| Routes et onglets | `expo-router` | structure des écrans |
+| Construire sur Android, version d'Expo | `expo-dev-client`, `expo-upgrade` | build d'essai, version du SDK |
+| Fin de session | `fin-de-session`, `relecture-branche` | fiche, relecture contre ce plan |
+
+## 10. Étapes de livraison
+
+1. **Plan** (ce document), commité seul, puis validation par le chef.
+2. **Étape 1, sans code de l'application** : protocole `comparaison-abc.md`, index des skills, **mesure de `main`** sur le téléphone de référence (ouverture, poids).
+3. **Étape 2** : préchargement et ses tests (MOB-06). PR séparée possible (question 9).
+4. **Étape 3** : correction de l'ouverture seulement si la mesure l'exige (MOB-03).
+5. **Étape 4** : parcours chronométré, avis, tableau A/B/C rempli ; fiche de session et commandes du chef.
+
+## 11. Risques et retour arrière
+
+- **Conflits avec B** : B modifie les mêmes fichiers. La version C n'est pas fusionnée avec elle ; si le chef retient B, MOB-06 est rebasé sur la tête de B (un module à part, peu de lignes partagées).
+- **Pas de téléphone physique** : sans lui, les chiffres de l'étape 1 et du critère 1 restent relatifs (émulateur) et sont notés comme tels ; MOB-01 reste la recette qui les confirme.
+- **Gabarit de l'école** : l'export JSON de l'école ne dit pas encore comment les étudiants se rattachent à leurs groupes ; sans cela, l'import (ADM-03) ne crée pas de comptes. Hors de ce plan, signalé au coordinateur.
+- **Retour arrière** : supprimer la branche ; aucune donnée ni migration.
+
+## 12. Hors périmètre
+
+Rôle enseignant, appel et appel hors ligne, style nouveau de l'interface, arabe, notifications nouvelles, import des données d'Odoo, absences, notes, publication dans un magasin.
