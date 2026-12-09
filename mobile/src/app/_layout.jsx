@@ -15,8 +15,9 @@ import { nommerEcole, restaurerLangue } from '../i18n';
 import { AuthProvider } from '../auth/AuthContext';
 import { restaurerTheme, ThemeProvider, useTheme } from '../theme';
 import IntroPlanner from '../intro/IntroPlanner';
-import { adresseLogo, chargerIdentite, identiteEcole } from '../ecole';
+import { adresseLogo, chargerIdentite, identiteEcole, nomOuverture } from '../ecole';
 import { lireInstallation } from '../installation';
+import { ECRANS_EN_FONDU, OPTIONS_FONDU, OPTIONS_PILE } from '../navigation/transitions';
 import { appliquerMarque } from '../marque';
 import { ecranDeLien } from '../alertes/liens';
 
@@ -96,11 +97,13 @@ function Pile() {
   return (
     <>
       <StatusBar style={intro ? 'light' : barreStatut} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: couleurs.fond }, animation: 'fade' }}>
-        {/* Détail d'un cours : la poussée native de la plateforme et le retour au glissé (avenant 2, § 9) */}
-        <Stack.Screen name="seance/[id]" options={{ animation: 'default', gestureEnabled: true }} />
+      <Stack screenOptions={{ ...OPTIONS_PILE, contentStyle: { backgroundColor: couleurs.fond } }}>
+        {/* Poussée native pour toute page de détail ; fondu pour les onglets, le scanner et les parcours de connexion (avenant 2, § 10) */}
+        {ECRANS_EN_FONDU.map((nom) => (
+          <Stack.Screen key={nom} name={nom} options={OPTIONS_FONDU} />
+        ))}
       </Stack>
-      {intro ? <IntroPlanner logo={adresseLogo(ecole)} produit={ecole.produit} police={polices.panneauGras} onFin={finIntro} /> : null}
+      {intro ? <IntroPlanner logo={adresseLogo(ecole)} nom={nomOuverture(ecole)} produit={ecole.produit} police={polices.panneauGras} onFin={finIntro} /> : null}
     </>
   );
 }

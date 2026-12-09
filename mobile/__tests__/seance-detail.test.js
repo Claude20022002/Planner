@@ -103,6 +103,8 @@ test('toucher une séance ouvre l\'écran du détail ; la feuille du bas a dispa
   for (const ecran of [['app', '(onglets)', 'index.jsx'], ['app', '(onglets)', 'semaine.jsx']]) {
     expect(lire(...ecran)).toMatch(/ouvrirSeance\(router, /);
   }
-  // Poussée native et retour au glissé, pas le fondu des autres écrans
-  expect(lire('app', '_layout.jsx')).toMatch(/name="seance\/\[id\]" options=\{\{ animation: 'default'/);
+  // Poussée native et retour au glissé par défaut ; la séance n'est pas dans la liste des fondus (navigation/transitions.js)
+  const { ECRANS_EN_FONDU, OPTIONS_PILE } = require('../src/navigation/transitions');
+  expect(OPTIONS_PILE).toMatchObject({ animation: 'default', gestureEnabled: true });
+  expect(ECRANS_EN_FONDU).not.toContain('seance/[id]');
 });

@@ -91,5 +91,14 @@ export const badgeEcole = (identite = courante) => {
   return { nom, logo };
 };
 
+/**
+ * Nom que montre l'ouverture au lancement : le nom complet que le serveur donne, ou son nom court ; rien
+ * tant qu'aucune école n'est connue (Planner seul).
+ */
+export const nomOuverture = (identite = courante) => {
+  if (identite === IDENTITE_PLANNER) return null;
+  return String(identite?.nom || identite?.nom_court || '').trim() || null;
+};
+
 /** Adresse du logo de l'école, ou null (l'application affiche alors le nom seul). */
 export const adresseLogo = (identite = courante) => (identite.logo ? `${apiPlanner()}/etablissement/logo?v=${identite.logo.version}` : null);

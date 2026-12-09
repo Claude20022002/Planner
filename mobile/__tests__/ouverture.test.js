@@ -19,8 +19,8 @@ const ressort = ({ damping, stiffness, mass }, ms) => {
 };
 
 describe('minutage de l\'ouverture', () => {
-  test('dure 1,8 s au plus (exception à RI-22, 9 déc.)', () => {
-    expect(TEMPS.total).toBeLessThanOrEqual(1840);
+  test('dure 2,4 s au plus (exception à RI-22, 9 déc. : 1,8 s, portée à 2,4 s après l\'essai sur téléphone)', () => {
+    expect(TEMPS.total).toBeLessThanOrEqual(2400);
     expect(TEMPS.sortie + TEMPS.dureeSortie).toBeLessThanOrEqual(TEMPS.total);
   });
 
@@ -60,9 +60,16 @@ describe('règles de lecture', () => {
     expect(doitJouer({ dejaJouee: false, reduire: true })).toBe(false);
   });
 
-  test('le logo de l\'école seulement s\'il est chargé à temps, sinon Planner seul', () => {
+  test('l\'école si son logo est chargé à temps ou si son nom est connu, sinon Planner seul', () => {
     expect(planFinal({ logoPret: true })).toBe('ecole');
     expect(planFinal({ logoPret: false })).toBe('planner');
+    expect(planFinal({ logoPret: false, nom: 'École d\'essai' })).toBe('ecole');
+  });
+
+  test('l\'école garde plus de temps à l\'écran que Planner (essai du 9 déc. : « l\'école n\'apparaît pas assez »)', () => {
+    const planner = TEMPS.fondu;
+    const ecole = TEMPS.total - TEMPS.fondu;
+    expect(ecole).toBeGreaterThan(planner);
   });
 });
 

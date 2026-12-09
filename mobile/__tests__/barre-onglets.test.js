@@ -4,7 +4,7 @@ import path from 'path';
 import {
   LARGEUR_MIN_ONGLET, ONGLETS_VISIBLES, PILULE_H, ecartBas, hauteurOnglets, largeurLibelleEstimee, largeurLibelleMax, routesVisibles,
 } from '../src/navigation/barre';
-import { IDENTITE_PLANNER, badgeEcole } from '../src/ecole';
+import { IDENTITE_PLANNER, badgeEcole, nomOuverture } from '../src/ecole';
 
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 
@@ -73,6 +73,13 @@ describe('le badge de l\'école', () => {
     expect(badgeEcole({ nom: 'École d\'essai', nom_court: '  ', logo: null })).toBeNull();
   });
 
+  test("l'ouverture montre le nom complet de l'école, sinon son nom court, sinon rien (Planner seul)", () => {
+    expect(nomOuverture(IDENTITE_PLANNER)).toBeNull();
+    expect(nomOuverture({ nom: "École d'essai", nom_court: 'Essai' })).toBe("École d'essai");
+    expect(nomOuverture({ nom: '', nom_court: 'Essai' })).toBe('Essai');
+    expect(nomOuverture({ nom: ' ', nom_court: ' ' })).toBeNull();
+  });
+
   test('le composant ne lit que l\'identité du serveur : aucun nom ni logo écrit dans le fichier', () => {
     const composant = lire('ui', 'BadgeEcole.jsx');
     expect(composant).toMatch(/badgeEcole\(\)/);
@@ -96,5 +103,32 @@ describe('l\'en-tête commun', () => {
     for (const f of [['board', 'Ecran.jsx'], ['espaces', 'BoutonEspaces.jsx'], ['navigation', 'BarreOnglets.jsx']]) {
       expect(lire(...f)).not.toMatch(/MaterialCommunityIcons/);
     }
+  });
+});
+
+describe('transitions de la pile', () => {
+  // eslint-disable-next-line global-require
+  const { ECRANS_EN_FONDU, OPTIONS_PILE, OPTIONS_FONDU } = require('../src/navigation/transitions');
+  const existe = (nom) => {
+    const base = path.join(src, 'app', nom);
+    return fs.existsSync(`${base}.jsx`) || fs.existsSync(base);
+  };
+
+  test('chaque écran en fondu est une vraie route', () => {
+    for (const nom of ECRANS_EN_FONDU) expect(existe(nom)).toBe(true);
+  });
+
+  test('poussée native par défaut, fondu seulement pour les onglets, le scanner et la connexion', () => {
+    expect(OPTIONS_PILE.animation).toBe('default');
+    expect(OPTIONS_FONDU.animation).toBe('fade');
+    expect(ECRANS_EN_FONDU).toEqual(expect.arrayContaining(['(onglets)', 'scanner', 'connexion']));
+    expect(ECRANS_EN_FONDU).not.toContain('seance/[id]');
+    expect(ECRANS_EN_FONDU).not.toContain('cours/[classe]');
+  });
+
+  test('la pile racine lit ce tableau au lieu de poser un fondu partout', () => {
+    const racine = lire('app', '_layout.jsx');
+    expect(racine).toMatch(/ECRANS_EN_FONDU\.map/);
+    expect(racine).not.toMatch(/animation: 'fade'/);
   });
 });

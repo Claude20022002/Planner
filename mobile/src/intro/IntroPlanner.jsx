@@ -1,4 +1,4 @@
-// Rôle : ouverture animée : le logo Planner (pages, aiguilles) puis le logo de l'école ; 1,8 s au plus, passable d'un appui.
+// Rôle : ouverture animée : le logo Planner (pages, aiguilles) puis l'école (logo et nom) ; 2,4 s au plus, passable d'un appui.
 import { useEffect, useRef } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
@@ -10,10 +10,10 @@ import { AMPLEURS, RESSORTS, TEMPS, TOURS, planFinal } from './sequence';
 
 /**
  * Trois temps (sequence.js) : les pages se soulèvent et se tournent, les aiguilles font deux tours
- * et se posent en ressort, le logo fait un « pop », puis fondu enchaîné vers le logo de l'école,
- * « avec Planner » dessous. L'application se charge dessous ; un appui rend la main tout de suite.
+ * et se posent en ressort, le logo fait un « pop », puis fondu enchaîné vers l'école : son logo, plus
+ * grand que celui de Planner, et son nom dessous, puis « avec Planner » en petit. L'application se charge dessous ; un appui rend la main tout de suite.
  * Mouvement réduit : rien (RI-22). Le logo de l'école est celui du serveur (adresse donnée par
- * ecole.js) : aucun logo ni nom d'école n'est écrit ici ; sans logo ou sans réseau, Planner seul.
+ * ecole.js) : aucun logo ni nom d'école n'est écrit ici ; sans logo ni nom (pas d'école connue), Planner seul.
  */
 
 const COURBE = Easing.bezier(...mouvement['courbe-tableau']);
@@ -78,8 +78,8 @@ function CadranApparent() {
   );
 }
 
-/** `logo` : adresse du logo de l'école, ou null (Planner reste alors seul) */
-export default function IntroPlanner({ logo, produit, police, onFin }) {
+/** `logo` : adresse du logo de l'école ; `nom` : son nom, tel que le serveur le donne ; sans l'un ni l'autre, Planner reste seul */
+export default function IntroPlanner({ logo, nom = null, produit, police, onFin }) {
   const reduire = useReducedMotion();
   const { t } = useTranslation();
   const logoPret = useRef(false);
@@ -95,7 +95,7 @@ export default function IntroPlanner({ logo, produit, police, onFin }) {
     }
     pop.value = withDelay(TEMPS.pop, withSequence(withTiming(AMPLEURS.pop, { duration: TEMPS.dureePop, easing: COURBE }), withSpring(1, RESSORTS.pop)));
     const fondu = setTimeout(() => {
-      if (planFinal({ logoPret: logoPret.current }) !== 'ecole') return;
+      if (planFinal({ logoPret: logoPret.current, nom }) !== 'ecole') return;
       planner.value = withTiming(0, { duration: TEMPS.dureeFondu, easing: COURBE });
       ecole.value = withSpring(1, RESSORTS.ecole);
     }, TEMPS.fondu);
@@ -105,7 +105,7 @@ export default function IntroPlanner({ logo, produit, police, onFin }) {
       clearTimeout(fondu);
       clearTimeout(fin);
     };
-  }, [reduire, onFin, pop, planner, ecole, sortie]);
+  }, [reduire, onFin, nom, pop, planner, ecole, sortie]);
 
   const styleEcran = useAnimatedStyle(() => ({ opacity: 1 - sortie.value }));
   const stylePlanner = useAnimatedStyle(() => ({
@@ -137,6 +137,7 @@ export default function IntroPlanner({ logo, produit, police, onFin }) {
               <Image source={{ uri: logo }} style={styles.logo} resizeMode="contain" onLoad={() => { logoPret.current = true; }} accessibilityIgnoresInvertColors />
             </View>
           ) : null}
+          {nom ? <Text style={[logo ? styles.nomEcole : styles.nomSeul, police ? { fontFamily: police } : null]} numberOfLines={3}>{nom}</Text> : null}
           <Animated.View style={[styles.avec, styleAvec]}>
             <LogoPlanner largeur={34} />
             <Text style={[styles.avecTexte, police ? { fontFamily: police } : null]}>{t('app.intro.avec', { produit })}</Text>
@@ -150,9 +151,11 @@ export default function IntroPlanner({ logo, produit, police, onFin }) {
 const styles = StyleSheet.create({
   ecran: { backgroundColor: couleurs.ecran, alignItems: 'center', justifyContent: 'center', zIndex: 10 },
   centre: { width: D.largeur + 48, alignItems: 'center', justifyContent: 'center' },
-  ecole: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', gap: 20 },
-  cadreLogo: { backgroundColor: couleurs.blanc, borderRadius: 12, paddingHorizontal: 18, paddingVertical: 14 },
-  logo: { width: 220, height: 80 },
+  ecole: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', gap: 18 },
+  cadreLogo: { backgroundColor: couleurs.blanc, borderRadius: 14, paddingHorizontal: 22, paddingVertical: 18 },
+  logo: { width: 256, height: 104 },
+  nomEcole: { color: couleurs.blanc, fontSize: 22, lineHeight: 28, textAlign: 'center' },
+  nomSeul: { color: couleurs.blanc, fontSize: 32, lineHeight: 38, textAlign: 'center' },
   avec: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  avecTexte: { color: couleurs['bleu-clair'], fontSize: 15 },
+  avecTexte: { color: couleurs['bleu-clair'], fontSize: 14 },
 });
