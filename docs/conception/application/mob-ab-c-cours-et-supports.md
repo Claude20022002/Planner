@@ -18,7 +18,7 @@
 3. L'espace d'un cours ouvre sur Flux. Des pastilles en tête mènent aux trois autres parties. Une partie que l'école a éteinte (sondages, devoirs, questions) n'apparaît pas.
 4. Supports montre les sections de l'enseignant, puis le bloc « De la Bibliothèque » rangé par type. Un document déjà épinglé n'y figure pas deux fois. Chaque fichier affiche son poids avant le téléchargement, qui reprend après une coupure (N3).
 5. Sans réseau, la liste des cours et le contenu du dernier état de chaque cours ouvert se lisent, avec « mis à jour à HH:MM ». Les fichiers déjà téléchargés s'ouvrent. Les questions de la classe ne sont pas gardées.
-6. Les règles d'interface sont tenues : la grille du § 9 de [regles-interface.md](../../plan/regles-interface.md) est remplie dans la PR, et aucune règle [B] n'est manquée. Lisible à 320 dp avec le texte à 200 %, en clair et en sombre ; mouvement réduit respecté ; français, anglais, arabe.
+6. Les règles d'interface sont tenues : la grille du § 9 de [regles-interface.md](../../plan/regles-interface.md) est remplie dans la PR, et aucune règle [B] n'est manquée. Lisible à 320 dp avec le texte à 200 %, en clair et en sombre ; mouvement réduit respecté ; français et anglais, les deux langues de l’application (§ 12).
 
 **Vérification** : tests du § 8 ; essai sur émulateur à 320 dp et sur téléphone, avec les comptes fictifs du seed ; poids des appels mesuré et écrit dans la PR (EP-19).
 
@@ -82,7 +82,7 @@ Q1 à Q12 ont été posées le 9 déc. par l'outil de questions, dans la session
 | 13 | Sans groupe sur la carte, que faire d'un cours que je suis dans deux groupes (cours magistral et TD) ? `mesCours` rend une ligne par classe (cours et groupe). | **Une carte par cours.** L'espace réunit les classes du cours : dans Supports, les sections sont rangées par classe, avec le nom du groupe en sous-titre **seulement** quand il y en a plus d'une ; les sondages des classes sont réunis ; Questions propose une entrée par classe. | Retenue | oui |
 | 14 | Qui fait lire un document de la Bibliothèque de Planner à la fiche `document/[id].jsx` (fichier de Cursor) ? | Cursor, dans la PR qui retire les étagères (Q11) : la fiche accepte un paramètre `bibliotheque=<uid>`, lit le poids dans la vue du document et demande le lien à `GET /api/bibliotheque/documents/:uid/telechargement`, avec la reprise de N3. C'est une part de BIB-10. Tant que ce n'est pas fusionné, le bloc « De la Bibliothèque » reste caché par une constante. | Retenue | oui pour le bloc |
 | 15 | Qui change le chemin de l'entrée dans `navigation/rubriques.js` (fichier de l'intégrateur) ? | L'intégrateur, une ligne (`/bibliotheque` → `/cours`), dans la même fusion que l'écran. | Retenue | oui |
-| 16 | Les clés de texte nouvelles vont dans `mobile/src/i18n.js`, partagé. Et l'aide de l'entrée, « Vos cours de la semaine et leurs documents », ne dit plus vrai. | J'ajoute un bloc `app.cours.*` (français, anglais, arabe) sans toucher aux autres blocs, et je change l'aide en « Vos cours, leurs travaux et leurs documents ». | Retenue | non |
+| 16 | Les clés de texte nouvelles vont dans `mobile/src/i18n.js`, partagé. Et l'aide de l'entrée, « Vos cours de la semaine et leurs documents », ne dit plus vrai. | J'ajoute un bloc `app.cours.*` (français, anglais, arabe) sans toucher aux autres blocs, et je change l'aide en « Vos cours, leurs travaux et leurs documents ». | Retenue ; **corrigée au codage** (§ 12) : textes dans `cours/textes.js`, français et anglais | non |
 
 ## 4. Solution
 
@@ -151,7 +151,7 @@ sequenceDiagram
 
 - NativeWind et icônes Lucide ; `ui/Appui` pour tout ce qui se touche, aucun `Pressable` à style-fonction ; cibles de 48 dp.
 - Les pastilles : `ScrollView` horizontale, `accessibilityRole="tablist"`, chaque pastille `accessibilityRole="tab"` avec `accessibilityState={{ selected }}`. La pastille choisie : fond `bg-accent`, texte `text-sur-accent` **et** trait sous le texte (RI-20).
-- Propriétés logiques seulement (RI-41) ; l'arabe retourne la rangée.
+- Propriétés logiques seulement (RI-41) ; une langue écrite de droite à gauche retournera la rangée sans retouche.
 - Mouvement : une apparition en fondu de la partie choisie, coupée quand le mouvement réduit est demandé. **Aucun `<Animated.View style={[fixe, animé]}>`** : les styles fixes vont sur une `View` simple, l'`Animated.View` ne porte que le style animé (défaut corrigé dans `5d1872b1`).
 - Quatre états distincts par partie (RI-27) : chargement (`SqueletteListe`), échec avec « Réessayer », vide avec l'action utile, et « sans réseau, mis à jour à HH:MM ».
 - Un fichier de section qui ne s'ouvre pas (StudyLib arrêté, avant BIB-07) : « Ce document n'est pas encore disponible dans l'application. Demandez-le à votre enseignant ou ouvrez-le sur le site. » (RI-34), jamais un code d'erreur (RI-24).
@@ -173,7 +173,8 @@ sequenceDiagram
 | `mobile/src/cours/PartieFlux.jsx`, `PartieTravaux.jsx`, `PartieSupports.jsx`, `PartieQuestions.jsx` | créés | Une partie chacun | 150 au plus chacun |
 | `mobile/src/cours/ouvrirSupport.js` | modifié | Ouvrir aussi un document de la Bibliothèque (fiche avec `bibliotheque=<uid>`) | 40 |
 | `mobile/src/api/donnees.js` | modifié | Ajout de `chargerDocumentsCours(idCours, page)` et `chargerDevoirFichier(id)` ; rien d'autre ne change | +15 lignes |
-| `mobile/src/i18n.js` | modifié | Bloc `app.cours.*` en trois langues ; aide de l'entrée (Q16) | ajout |
+| `mobile/src/i18n.js` | modifié | Aide de l’entrée « Mes cours et supports » seulement (Q16), français et anglais | 2 lignes |
+| `mobile/src/cours/textes.js` | créé | Textes de la liste et de l’espace, français et anglais, comme `etudes/textes.js` et `questions/textes.js` (§ 12) | 160 |
 | `mobile/__tests__/donnees-cours.test.js`, `cours-liste.test.js`, `cours-espace.test.js`, `cours-style.test.js` | créés | § 8 | 300 au plus chacun |
 
 **Hors de mon périmètre**, à coordonner :
@@ -207,7 +208,7 @@ Aucune table. Le cache du téléphone garde, par cours, les titres, formats, poi
 - **Isolation** : le cache est sur le téléphone, effacé à la déconnexion (téléphone prêté) ; aucune adresse signée n'est gardée (COU-05 N3) ; aucune question de classe n'est gardée (COU-04, I-11).
 - **« Vu » (COU-05)** : quand l'espace rend `suivi_ouvertures`, la mention de COU-05 (Q7) est montrée avant l'ouverture d'un support de section, et l'ouverture passe par le `POST`. Un document du bloc Bibliothèque n'est pas un support de classe : il ne compte pas, et la mention ne s'y affiche pas.
 - **Aucune donnée de mineur** : public du supérieur. Aucun envoi à un tiers.
-- **EP-16** (trois langues) ; **EP-18** et **EP-19** au § 7 ter ; **RI** : § 4.3.
+- **EP-16** (français et anglais, § 12) ; **EP-18** et **EP-19** au § 7 ter ; **RI** : § 4.3.
 
 ## 7 bis. Ce que disent les études
 
@@ -245,7 +246,7 @@ Aucun pays supposé : dates par `Intl` et la langue de l'application, fuseau de 
 3. **`cours-espace.test.js`** (rendu) : ouvre sur Flux ; `?partie=supports` ; partie Travaux absente quand les deux interrupteurs sont éteints ; Questions absente sans `questions_actives` ; Bibliothèque en 503 → bloc caché, sections affichées ; poids affiché sur chaque fichier ; lien de notification `idCours-idGroupe` → cours entier.
 4. **`cours-style.test.js`** (source) : ni `Pressable` à style-fonction, ni `textTransform`, ni `letterSpacing`, ni `Left`/`Right`, ni couleur en dur, ni `MaterialCommunityIcons`, ni `Animated.View` à style mêlé, dans `app/cours/` et `cours/`.
 5. Les tests existants (`sondages-ouverts`, `cours-classe-style`) restent verts.
-6. **Contrôles** : `npx jest`, `npx eslint src`, `node scripts/verifier-neutre.mjs` ; émulateur à 320 dp, texte à 200 %, clair et sombre, arabe ; mode avion ; mouvement réduit.
+6. **Contrôles** : `npx jest`, `npx eslint src`, `node scripts/verifier-neutre.mjs` ; émulateur à 320 dp, texte à 200 %, clair et sombre, français et anglais ; mode avion ; mouvement réduit.
 
 ## 9. Étapes de livraison
 
@@ -272,3 +273,12 @@ Aucun pays supposé : dates par `Intl` et la langue de l'application, fuseau de 
 ## 11. Hors périmètre
 
 Rendu d'un devoir fichier par le téléphone (Q6) ; annonces dans le Flux et leur lien à un cours (Q4, S4) ; le rôle enseignant (Q9, MOB-02) ; la Bibliothèque des archives (Cursor) ; BIB-07 et le reste de BIB-10 ; les notes (VSC-08) ; une messagerie de classe ; toute route ou migration du serveur.
+
+## 12. Écart trouvé au codage (9 déc.), à valider par le coordinateur
+
+Au début du lot 1, la lecture de `mobile/src/i18n.js` montre que **l'application n'a que le français et l'anglais** : pas d'arabe, ni dans `i18n.js` (1 044 lignes), ni dans les textes des modules récents (`etudes/textes.js`, `questions/textes.js`). Trois langues pour ce seul écran ne seraient pas choisissables.
+
+- Les textes de la liste et de l'espace vont dans **`cours/textes.js`**, en français et en anglais, sur le modèle d'`etudes/textes.js`, avec un test d'alignement des clés. `i18n.js` ne change que pour l'aide de l'entrée (Q16).
+- L'arabe (RI-28, EP-16) viendra avec l'arabe de toute l'application : c'est un autre lot. La mise en page en propriétés logiques (RI-41) le prépare.
+
+Rien d'autre ne change : c'est la place des textes dans le code, réversible à l'intérieur du module.
