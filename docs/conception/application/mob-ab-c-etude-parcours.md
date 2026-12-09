@@ -1,0 +1,119 @@
+# MOB-ab-c · Avenant 2 · Parcours complet de l'étudiant, composants et mouvement — étude
+
+| | |
+|---|---|
+| Plan parent | [mob-ab-c-version-c.md](mob-ab-c-version-c.md) (validé le 9 déc. ; avenant 1 validé) |
+| Origine | demande du chef le 9 déc. : bibliothèque de composants fluide, icônes animées, pas d'animation sur les actions répétées, et une liste de fonctions de l'étudiant à placer « selon une étude du pourquoi » |
+| Rédigé par | Claude (session Claude Code), le 2026-12-09 |
+| **Validé** | **en attente du chef** (questions 22 à 33, § 6). Aucun code avant ce « validé ». |
+
+## 1. Ce que demande le chef
+
+Scolarité et pédagogie : planning du jour, de la semaine, du mois ; détail de chaque cours ; notes par semestre ; absences ; projets ; devoirs (dépôt d'un rapport ou d'un devoir, TP, TD, supports) avec le nom, le prénom et l'adresse électronique de l'enseignant ; demande de document ; une discussion de classe (« chat pour la chasse » : lu comme **classe**, à confirmer, question 29) ; ressources : offres de stage de l'école, retours d'expérience, recommandations de projets, de vidéos ou de formations assistées par l'IA ; le scan pour la présence et pour rejoindre un jeu ou un quiz ; et ce qui existe déjà.
+
+## 2. Ce qui existe, fonction par fonction (lu sur la branche, SDK 58)
+
+| Fonction | Application | Serveur | Manque |
+|---|---|---|---|
+| Planning jour, semaine, mois | Tableau (aujourd'hui, prochain jour), Semaine, Mois (`semaine.jsx`) | `GET /api/emplois-du-temps/moi`, 62 jours | vue « jour » propre ; préchargement (MOB-06, lot de Cursor en cours) |
+| Détail d'un cours | `FicheSeance.jsx`, `cours/[classe].jsx` (espace de cours) | séance, salle, **nom de l'enseignant seulement** : « ni email ni téléphone » (`monEmploiDuTemps.js:123`, choix écrit) | l'adresse de l'enseignant : décision de confidentialité (question 25) |
+| Notes par semestre | rien | rien : VSC-08 (évaluations, crédits, jurys du supérieur) est « à faire » | tout le serveur (VSC-08) |
+| Absences | rien | `GET /api/presences/miennes` (ses présences) | l'écran ; « absence » = séance sans présence : règle à écrire (question 30) |
+| Devoirs, dépôts, supports | `devoir/[id].jsx`, bibliothèque, `module/[code]` | devoirs, dépôt de fichier (COU-02, drapeau `DEVOIRS_FICHIER_ACTIFS`), supports | le dépôt sur le téléphone suit le drapeau de COU-02 |
+| Projets | idées de projets (bibliothèque) | `idees-projets` dont `POST /ia` avec crédits ; PFE (VSC-11) à faire | suivi de projet (VSC-11) |
+| Demande de document | rien | certificats et attestations : DOC-01 « livré en branche » ; guichet des demandes : COM-04 à faire | circuit de demande (DOC-01 + COM-04) |
+| Discussion de classe | rien | questions de classe (COU-04, visé, migration 0104 : l'étudiant pose, l'enseignant répond, modéré, rien vers une IA) ; messagerie libre : COU-08 **conditionnelle** (modération, Q-17) | écran des questions de classe ; la messagerie libre attend Q-17 |
+| Offres de stage | `stage/offres/` | `offres-stage` | — |
+| Retours d'expérience | `stage/partager.jsx` | `avis-stage` (STA-03 : anonyme par défaut, visible de toute l'école) | lecture des avis dans l'application à vérifier |
+| Recommandations par l'IA (projets, vidéos, formations) | rien | idées de projets par IA (`/ia`) seulement | tout le reste ; EP-13 (aucun envoi vers un tiers sans décision du chef), données de l'étudiant vers une IA, vidéos YouTube (traceurs d'un tiers) : question 31 |
+| Scan : présence, jeu, quiz | onglet Scanner (`scan.jsx`), quiz direct, sessions de jeu | `presences/scanner`, quiz direct, sessions de jeu | — |
+| Déjà là | alertes, annonces, cours, supports, jeux, compte, langue, thème | — | — |
+
+**Conséquence.** La version C est une **application** : elle montre ce que le serveur fournit. Les notes, la demande de document, la messagerie libre et les recommandations par l'IA demandent d'abord une fonction du serveur, dans un autre module, avec sa propre conception (et, pour les notes et l'IA, une migration ou une décision légale). Je ne les invente pas côté téléphone (question 24).
+
+## 3. Où placer chaque fonction, et pourquoi
+
+**Règles de placement** (RI-01, skill `expo-animation`, `conception-mobile` § 1) :
+
+1. **Fréquence** : ce qui sert plusieurs fois par jour est à un geste ; une fois par semaine, à deux ; une fois par mois, à trois, dans une rubrique.
+2. **Lieu** : en salle, on scanne d'une main, pouce en bas au centre ; dans le couloir, on cherche « où et quand », debout, vite.
+3. **Cinq onglets au plus** (au-delà, la barre se lit mal à 320 px) ; une tâche par écran.
+4. Le compte et les réglages ne sont pas une tâche : ils vont derrière l'avatar, en haut.
+
+**Barre d'onglets proposée** (question 26) :
+
+| Onglet | Contenu | Fréquence | Pourquoi ici |
+|---|---|---|---|
+| **Aujourd'hui** | prochaine séance (salle, heure, enseignant), séances du jour, changements, devoirs à rendre sous 48 h, annonces nouvelles | plusieurs fois par jour | la première question d'un étudiant est « où et quand maintenant » ; un coup d'œil suffit |
+| **Planning** | jour, semaine, mois (sélecteur en haut) ; une séance ouvre le **détail du cours** : salle, horaire, enseignant, supports, devoirs du cours, questions de classe | plusieurs fois par jour à par semaine | un seul endroit pour le temps ; le détail du cours rassemble ce qui dépend du cours (devoirs, supports, discussion) plutôt que de les éparpiller |
+| **Scanner** (au centre) | présence, jeu, quiz : un seul geste, le type se lit dans le code | une à plusieurs fois par jour, en salle | action principale en classe, au pouce ; un seul scanner pour trois usages évite de choisir avant de viser |
+| **Études** | devoirs et dépôts, absences, notes par semestre (quand VSC-08 existera), projets, mes cours, demandes de documents | une fois par semaine | le suivi de sa scolarité ; ce n'est pas l'urgence du jour |
+| **Ressources** | offres de stage, retours d'expérience, idées de projets, bibliothèque, jeux et activités, recommandations (quand elles existeront) | une fois par mois | l'avenir et l'apprentissage hors cours : important, pas pressé |
+
+En haut de chaque onglet : la cloche des alertes et l'avatar (compte, langue, thème, mots de passe, déconnexion). Les **jeux et activités** quittent la barre (aujourd'hui, un onglet à eux) pour Ressources : on y entre surtout par le scan du code de l'enseignant.
+
+## 4. Composants : bibliothèque ou kit maison (question 22)
+
+Décisions déjà prises : style UIX-10h (5 déc.) : icônes **Lucide**, boutons en pilule, champs à 8 px, barre d'onglets à fond plein, **composants maison, sans Tailwind, pas de Lottie** (coordinateur, 5 déc., 21 h). Le skill `expo-design-system` demande un petit jeu de composants tirés des jetons ; le skill `expo-animation` demande d'utiliser **d'abord les composants natifs** d'Expo Router (vraie barre d'onglets native, feuilles du bas natives, menus natifs) plutôt que de les refaire.
+
+| Option | Ce qu'elle donne | Ce qu'elle coûte |
+|---|---|---|
+| **A. Kit maison sur composants natifs** (proposition) | barre d'onglets native (`NativeTabs`), feuilles natives (`formSheet`), menus natifs ; une dizaine de composants maison tirés de la charte (bouton, champ, carte, ligne de liste, puce, sélecteur jour-semaine-mois, état vide, squelette, bandeau hors ligne) ; retours d'appui en transitions CSS de Reanimated (déjà installé) | aucune refonte ; `expo-haptics`, `react-native-gesture-handler` et `lucide-react-native` à ajouter (décidé pour Lucide) |
+| B. React Native Paper (Material 3) | beaucoup de composants prêts, thème | rendu Material sur iPhone ; à habiller pour la charte ; contraire à « composants maison » |
+| C. Tamagui | thèmes, compilateur, rapide | lourd à mettre en place ; contraire à « composants maison » |
+| D. Bibliothèque Tailwind (gluestack, HeroUI Native, React Native Reusables) | composants modernes copiés dans le projet | revient sur « sans Tailwind » (NativeWind ou équivalent) |
+
+Avant toute dépendance : compatibilité avec la SDK 58 lue dans la documentation de la version, poids mesuré (EP-19), licence notée.
+
+## 5. Icônes animées et mouvement
+
+**Icônes** (question 23). `lucide-animated`, retenu pour le site, est fait pour le web (Motion) : il ne tourne pas dans React Native.
+
+- **Proposition** : Lucide partout, et **six icônes animées au plus**, dessinées avec Reanimated aux seuls moments rares : présence validée (coche qui se trace), quiz rejoint, devoir déposé, cloche qui sonne à une alerte nouvelle, scan qui cherche, actualisation réussie.
+- Autre voie : Lottie et un jeu d'icônes animées existant (Lordicon, par exemple) : revient sur « pas de Lottie », ajoute du poids et une licence à lire.
+
+**Mouvement : rien sur ce qui se répète** (demande du chef, skill `expo-animation`, RI-22) :
+
+| Fréquence | Exemples | Mouvement |
+|---|---|---|
+| plus de 100 fois par jour | changer d'onglet, défiler, ouvrir le clavier, passer jour/semaine/mois | **aucun** (les onglets ne glissent jamais) |
+| des dizaines de fois | appui sur un bouton ou une ligne, ouvrir une séance | presque rien : réduction à 97 % en 120 ms, retour haptique léger |
+| de temps en temps | feuille du bas, message, filtre | animation native de la plateforme |
+| rare | présence validée, devoir déposé, ouverture de l'application | ressorts et icônes animées : le « plaisir » est réservé ici |
+
+## 6. Questions au chef
+
+| N° | Question | Proposition | Réponse du chef | Bloque |
+|---|---|---|---|---|
+| 22 | Bibliothèque de composants | A : kit maison sur composants natifs (§ 4) ; ajout de `expo-haptics`, `react-native-gesture-handler`, `lucide-react-native` | | tout |
+| 23 | Icônes animées | Lucide et six icônes animées maison aux moments rares ; pas de Lottie | | icônes |
+| 24 | Périmètre de la version C | C couvre ce que le serveur fournit (planning, détail du cours, scan, devoirs, absences, stages, retours, idées de projets) ; notes, demande de document, messagerie libre et IA deviennent des fonctions du serveur à part, données au coordinateur | | tout |
+| 25 | Adresse de l'enseignant visible de l'étudiant | non pour l'instant (choix écrit du serveur) ; le contact passe par les questions de classe (COU-04) ; si oui : adresse de l'école seulement, décision de confidentialité et changement du serveur dans EDT | | détail du cours |
+| 26 | Barre d'onglets | Aujourd'hui, Planning, Scanner, Études, Ressources ; compte derrière l'avatar (§ 3) | | navigation |
+| 27 | Notes par semestre | écran prévu dans Études, montré seulement quand VSC-08 existe | | Études |
+| 28 | Demande de document | écran prévu, branché sur DOC-01 (certificats) quand il est fusionné, et sur COM-04 (guichet) ensuite | | Études |
+| 29 | « Chat pour la chasse » | c'est la **classe** : les questions de classe de COU-04 dans le détail du cours ; la messagerie libre attend COU-08 (modération) | | détail du cours |
+| 30 | Absence | une séance publiée de ses groupes, passée, sans présence enregistrée ; justificatif plus tard | | Études |
+| 31 | Recommandations par l'IA | plus tard, plan IAG à part : traitement sur le serveur de l'école, sans données personnelles vers un tiers, liens vers les vidéos sans lecteur YouTube intégré ; décision du chef (EP-13, CNDP) | | Ressources |
+| 32 | Retour haptique | oui, léger, à l'appui des actions principales et aux moments rares ; désactivable dans Compte | | composants |
+| 33 | Fonctions oubliées (§ 7) | les reprendre une à une avec le chef | | — |
+
+## 7. Fonctions oubliées, proposées
+
+| Fonction | Pourquoi | Serveur |
+|---|---|---|
+| **Mes examens et convocations** | la date, la salle et la place d'un examen sont ce qu'un étudiant vérifie le plus en période d'examens | examens publiés déjà lus par l'emploi du temps ; convocations (EDT-06, #452) |
+| **Calendrier de l'année** : vacances, fériés, périodes d'examens | prévoir ses semaines | fériés selon le pays (ADM-11), événements |
+| **Ajouter à mon agenda** (iPhone, Google) | un seul agenda pour tout | `mobile/src/agenda.js` existe |
+| **Salle : où est-elle ?** (bâtiment, étage) | nouveaux étudiants, grands campus | campus et salles existent |
+| **Recherche** dans ses cours, supports et annonces | retrouver sans fouiller | à faire |
+| **Widget** « prochaine séance » sur l'écran d'accueil du téléphone | zéro ouverture d'application | build natif nécessaire, pas Expo Go |
+
+## 8. Étapes, si validé
+
+1. Composants du kit et icônes (option retenue), sans changer les écrans : tests et grille d'interface.
+2. Barre d'onglets et Aujourd'hui ; Planning (jour, semaine, mois) et détail du cours.
+3. Études : devoirs, absences ; Ressources : stages, retours, idées de projets, jeux.
+4. Mesures (ouverture, poids) et comparaison A/B/C, comme au plan.
+
+Chaque étape : fichiers de moins de 300 lignes, français et anglais dans `i18n.js`, captures à 320 px, texte à 200 %, mouvement réduit, mode avion. MOB-06 (préchargement) reste le lot de Cursor, relu avant d'être commité.
