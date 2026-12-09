@@ -40,33 +40,56 @@ Avenant 2 du plan de la version C, § 15 de [mob-ab-c-version-c.md](../conceptio
 
 | N° | Question | Proposition | État |
 |---|---|---|---|
-| 1 | Valider l'avenant 2 (§ 15) | oui, tel qu'écrit | en attente du chef |
+| 1 | Valider l'avenant 2 (§ 15) | oui, tel qu'écrit | **validé par le chef** le 9 déc. vers 13 h 19, **sans le point 4** (reporté à une PR à part) |
 | 2 | `connexion.jsx` et `Formulaire.jsx` sont aussi ceux de la version A | le coordinateur arbitre l'ordre des fusions | à signaler |
+| 3 | Plan court du point 4 (cours d'une classe), posté dans #459 | « validé » du coordinateur | en attente du coordinateur |
+| 4 | `verre/Feuille.jsx` : même mélange de styles que l'ancienne ouverture | correctif sur une PR à part | signalé dans #459, non corrigé |
+
+## Reprise du 9 déc. (après 13 h 19)
+
+- **Rappel de règle du coordinateur** : #463 a été codée avant la validation de son plan, et le plan n'a pas été posté dans l'issue #459. Pour la suite : plan court posté dans #459, puis code après le « validé » du coordinateur.
+- `f9d7ca41` : détail du point 4 (§ 15.1) ; `5d334532` : § 15 mis à jour (validé sans le point 4, point 4 reporté, deux fichiers retirés de la liste). Le § 15.1 reste dans #463 avec l'état « à valider » : la PR du point 4 le mettra à jour.
+- Plan court du point 4 posté dans #459 (https://github.com/Claude20022002/Planner/issues/459#issuecomment-7552387468), avec la note sur `verre/Feuille.jsx` : lignes 36 et 41, styles fixes mêlés au style animé sur l'`Animated.View` de Reanimated, que `ui/FournisseurUi.jsx` fait passer par NativeWind (`cssInterop`) ; utilisée par `alertes/PropositionAlertes.jsx` et `jeux/ChoixPersonnage.jsx`. Lu dans le code seulement, pas vu sur l'émulateur.
+- Aucun code dans cette reprise.
 
 ## État laissé
 
-- Branche prête à pousser ; PR vers `feat/mob-ab-c`. Elle contient le correctif du bouton (`ed69b787`) : fusionner d'abord `fix/mob-ab-c-bouton-acces`, ou seulement celle-ci.
-- Reste du lot : **restyle du cours d'une classe** (`app/cours/[classe].jsx`, `cours/SondagesOuverts.jsx`), logique inchangée.
-- Reprise du 9 déc. (après-midi) : **arrêtée sans code**. L'avenant 2 n'est pas validé : aucun commentaire sur #462 ni #463, et rien dans `decisions.md`. Whissy a confirmé qu'il n'est pas encore validé. Le message de demande de validation au chef a été rédigé ; il propose aussi un correctif à part pour le Compte. Le restyle attend la réponse du chef.
+- PR #463 vers `feat/mob-ab-c`, à pousser (`5d334532` et cette fiche). Le chef la fusionne seule après un essai de la connexion sur son téléphone, et ferme #462, qu'elle contient.
+- Point 4 (restyle du cours d'une classe) : **hors de #463**. Après le « validé » du coordinateur dans #459 **et** la fusion de #463 : branche `feat/mob-ab-c-cours-classe` depuis `feat/mob-ab-c` à jour, PR vers `feat/mob-ab-c`.
+- Plus tôt dans l'après-midi, une reprise s'était arrêtée sans code : l'avenant 2 n'était pas encore validé.
+- Ne pas toucher (d'autres agents) : `mobile/src/navigation/`, `(onglets)/_layout.jsx`, `compte.jsx`, `bibliotheque.jsx`, `jeux.jsx`, écrans Études et Ressources, bloc salle de la séance.
 - Services encore lancés sur le PC : Metro (depuis ce dossier), serveur local (`backend`), émulateur `essai_planner`, Docker `planner_mysql`.
 
 ## Commandes
 
 ```powershell
-git -C "..\travaux-planner\mob-ab-c-acces" push -u origin feat/mob-ab-c-acces
-gh pr create --repo Claude20022002/Planner --base feat/mob-ab-c --head feat/mob-ab-c-acces --title "MOB-ab-c : parcours d'accès en carte sobre, ouverture cadrée, « En cours » une fois" --body-file <fichier de description>
+git -C "..\travaux-planner\mob-ab-c-acces" push origin feat/mob-ab-c-acces
+```
+
+Après le « validé » dans #459 et la fusion de #463 (par la session de reprise, en local) :
+
+```powershell
+git -C "..\travaux-planner\mob-ab-c-acces" fetch origin
+git -C "..\travaux-planner\mob-ab-c-acces" worktree add "..\mob-ab-c-cours-classe" -b feat/mob-ab-c-cours-classe origin/feat/mob-ab-c
 ```
 
 ## Prompt de reprise
 
 ```text
-Tu reprends feat/mob-ab-c-acces (MOB-ab-c), dans ..\travaux-planner\mob-ab-c-acces. La PR vise feat/mob-ab-c.
-Lis AGENTS.md, le § 15 (avenant 2) de docs/conception/application/mob-ab-c-version-c.md et cette fiche
-(docs/sessions/2026-12-09-feat-mob-ab-c-acces.md).
-Fait : ouverture cadrée, « En cours » une fois, parcours d'accès en carte sobre avec « Changer d'école » ; 424 tests verts.
-Reste : restyle de app/cours/[classe].jsx et cours/SondagesOuverts.jsx (style UIX-10h, classes NativeWind, logique
-inchangée), un test, vérification sur l'émulateur, puis fiche et commandes.
+Tu reprends MOB-ab-c, point 4 de l'avenant 2 : restyle du « Cours d'une classe ».
+Lis AGENTS.md, CLAUDE.md, cette fiche (docs/sessions/2026-12-09-feat-mob-ab-c-acces.md), le § 15 et le § 15.1
+de docs/conception/application/mob-ab-c-version-c.md, et ton plan court dans l'issue #459
+(gh issue view 459 --comments).
+Ne commence le code que si le coordinateur a répondu « validé » dans #459 ET que #463 est fusionnée.
+Alors : branche feat/mob-ab-c-cours-classe depuis origin/feat/mob-ab-c à jour, dossier
+..\travaux-planner\mob-ab-c-cours-classe, PR vers feat/mob-ab-c.
+Lot : app/cours/[classe].jsx et cours/SondagesOuverts.jsx au style UIX-10h (bg-cellule rounded-carte, font-gras,
+rounded-pilule, Lucide, ui/Appui), logique et appels au serveur inchangés ; mettre l'état du § 15.1 à jour ;
+un test de source et un test de rendu ; npx jest, npx eslint src, node scripts/verifier-neutre.mjs ; émulateur
+à 320 dp, clair et sombre, texte à 200 % (sondage ouvert sur la base locale seulement).
 Pièges : Animated.View perd le style fixe mêlé au style animé (NativeWind) ; absoluteFillObject n'existe plus (RN 0.86) ;
-pas de style-fonction de Pressable. Signalé hors lot : le Compte (onglet caché) ne s'ouvre pas.
-Règles : avenant 2 à faire valider par le chef ; suivi.md non modifié ; jamais de git push.
+pas de style-fonction de Pressable. Signalé, non corrigé : verre/Feuille.jsx (même mélange de styles).
+Ne pas toucher : mobile/src/navigation/, (onglets)/_layout.jsx, compte.jsx, bibliotheque.jsx, jeux.jsx, écrans Études
+et Ressources, bloc salle de la séance.
+Règles : suivi.md non modifié ; git add <fichiers> ; jamais de git push.
 ```
