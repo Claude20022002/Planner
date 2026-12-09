@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, SectionList, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { formatDayLabel, groupByDay, toLocalISODate } from '../../../../shared/session.js';
@@ -13,7 +13,7 @@ import { chargerSeances } from '../../api/donnees';
 import { ecrireCache, lireCache } from '../../cache';
 import useRafraichissement from '../../hooks/useRafraichissement';
 import CarteSeance from '../../semaine/CarteSeance';
-import FicheSeance from '../../semaine/FicheSeance';
+import { ouvrirSeance } from '../../seance/ouvrir';
 import GrilleSemaine from '../../semaine/GrilleSemaine';
 import VueJour from '../../semaine/VueJour';
 import VueMois, { debutGrilleMois } from '../../semaine/VueMois';
@@ -88,7 +88,8 @@ export default function Semaine() {
       setJourChoisi(String(dateDuLien));
     }
   }
-  const [fiche, setFiche] = useState(null);
+  const router = useRouter();
+  const ouvrir = (s) => ouvrirSeance(router, s);
   const [resultat, setResultat] = useState({ cle: null, seances: [], evenements: [], examens: [], erreur: false, horsLigne: null });
   const [rafraichit, setRafraichit] = useState(false);
 
@@ -201,7 +202,7 @@ export default function Semaine() {
         <SectionList
           sections={sections}
           keyExtractor={(s) => String(s.id)}
-          renderItem={({ item }) => <CarteSeance seance={item} onPress={() => setFiche(item)} />}
+          renderItem={({ item }) => <CarteSeance seance={item} onPress={() => ouvrir(item)} />}
           renderSectionHeader={({ section }) => <Text style={styles.jour}>{section.title}</Text>}
           stickySectionHeadersEnabled
           contentContainerStyle={{ paddingBottom: margeBas }}
@@ -215,22 +216,21 @@ export default function Semaine() {
           {aJour && resultat.erreur ? (
             vide
           ) : (
-            <VueJour lundi={lundi} jourChoisi={jourChoisi} choisir={setJourChoisi} seances={seances} evenements={aJour ? resultat.evenements : AUCUNE} examens={aJour ? resultat.examens : AUCUNE} onSeance={setFiche} />
+            <VueJour lundi={lundi} jourChoisi={jourChoisi} choisir={setJourChoisi} seances={seances} evenements={aJour ? resultat.evenements : AUCUNE} examens={aJour ? resultat.examens : AUCUNE} onSeance={ouvrir} />
           )}
         </ScrollView>
       ) : null}
-      {vue === 'grille' ? <GrilleSemaine lundi={lundi} seances={seances} onSeance={setFiche} /> : null}
+      {vue === 'grille' ? <GrilleSemaine lundi={lundi} seances={seances} onSeance={ouvrir} /> : null}
       {vue === 'mois' ? (
         <ScrollView refreshControl={rafraichissement} contentContainerStyle={{ paddingBottom: margeBas }} scrollIndicatorInsets={{ bottom: margeBas }}>
           {aJour && resultat.erreur ? (
             vide
           ) : (
-            <VueMois mois={mois} chargement={!aJour} seances={seances} evenements={aJour ? resultat.evenements : AUCUNE} examens={aJour ? resultat.examens : AUCUNE} jourChoisi={jourChoisi} choisir={setJourChoisi} onSeance={setFiche} />
+            <VueMois mois={mois} chargement={!aJour} seances={seances} evenements={aJour ? resultat.evenements : AUCUNE} examens={aJour ? resultat.examens : AUCUNE} jourChoisi={jourChoisi} choisir={setJourChoisi} onSeance={ouvrir} />
           )}
         </ScrollView>
       ) : null}
 
-      <FicheSeance seance={fiche} fermer={() => setFiche(null)} />
     </Ecran>
   );
 }

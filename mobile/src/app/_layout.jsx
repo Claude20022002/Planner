@@ -96,7 +96,10 @@ function Pile() {
   return (
     <>
       <StatusBar style={intro ? 'light' : barreStatut} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: couleurs.fond }, animation: 'fade' }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: couleurs.fond }, animation: 'fade' }}>
+        {/* Détail d'un cours : la poussée native de la plateforme et le retour au glissé (avenant 2, § 9) */}
+        <Stack.Screen name="seance/[id]" options={{ animation: 'default', gestureEnabled: true }} />
+      </Stack>
       {intro ? <IntroPlanner logo={adresseLogo(ecole)} produit={ecole.produit} police={polices.panneauGras} onFin={finIntro} /> : null}
     </>
   );

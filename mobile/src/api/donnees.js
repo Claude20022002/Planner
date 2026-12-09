@@ -183,6 +183,9 @@ export const chargerHistoriqueQuiz = async () => (await planner('/quiz/parties/h
 /** Mes devoirs : [{ id, titre, module, date_limite, ouvert, rendu: { note } | null }] */
 export const chargerDevoirs = async () => (await planner('/devoirs')).data || [];
 
+/** Devoirs « fichier » de l'étudiant (COU-02, derrière DEVOIRS_FICHIER_ACTIFS) */
+export const chargerDevoirsFichier = async () => (await planner('/devoirs/fichiers')).data || [];
+
 /** Sujet sans les réponses ; correction après la date limite : { devoir, questions, rendu } */
 export const chargerDevoir = (id) => planner(`/devoirs/${encodeURIComponent(id)}`);
 
@@ -250,3 +253,11 @@ export const chargerDemandeTelephone = async () => (await planner('/presences/te
  * part dans l'en-tête X-Appareil, comme pour le scan. Rend la demande enregistrée.
  */
 export const demanderChangementTelephone = (motif) => planner('/presences/telephone/demande', { method: 'POST', body: motif ? { motif } : {} });
+
+/** Questions de classe d'un cours et d'un groupe (COU-04) : { fils, curseur } ; filtre `sans_reponse` ou `avec_reponse` */
+export const chargerFilsQuestions = (idCours, idGroupe, { filtre, curseur } = {}) => {
+  // Écrit à la main : URLSearchParams de React Native ne sait pas tout faire
+  const recherche = Object.entries({ filtre, curseur }).filter(([, v]) => v != null).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+  const suite = recherche ? `?${recherche}` : '';
+  return planner(`/questions-classe/classes/${encodeURIComponent(idCours)}/${encodeURIComponent(idGroupe)}/fils${suite}`);
+};

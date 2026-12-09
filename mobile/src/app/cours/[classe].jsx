@@ -1,11 +1,12 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
-import { Linking, Pressable, ScrollView, Text } from 'react-native';
+import { Pressable, ScrollView, Text } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ecran, { Message } from '../../board/Ecran';
-import { chargerEspaceCours, chargerSondages, lienSupport } from '../../api/donnees';
+import { chargerEspaceCours, chargerSondages } from '../../api/donnees';
+import { ouvrirSupport } from '../../cours/ouvrirSupport';
 import SondagesOuverts from '../../cours/SondagesOuverts';
 import Etagere, { Couverture, useLargeurCouverture } from '../../bibliotheque/Etagere';
 import { dejaTelecharge, formatDe, formatTaille } from '../../documents/fichiers';
@@ -46,21 +47,7 @@ export default function CoursDeLaClasse() {
   }, [idCours, idGroupe]);
   useEffect(chargerLesSondages, [chargerLesSondages]);
 
-  const ouvrir = async (s) => {
-    if (s.type === 'lien') {
-      try {
-        const url = await lienSupport(s.id_support);
-        if (/^https?:\/\//.test(url)) await Linking.openURL(url);
-      } catch {
-        setErreur(true);
-      }
-      return;
-    }
-    router.push({
-      pathname: '/document/[id]',
-      params: { id: `classe-${s.id_support}`, support: String(s.id_support), titre: s.titre, mime: s.type_mime ?? '', taille: String(s.taille ?? ''), ligne: typeof ligne === 'string' ? ligne : '' },
-    });
-  };
+  const ouvrir = (s) => ouvrirSupport(router, s, ligne).catch(() => setErreur(true));
 
   const fermer = (
     <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={styles.fermer} accessibilityRole="button" accessibilityLabel={t('app.commun.retour')}>
