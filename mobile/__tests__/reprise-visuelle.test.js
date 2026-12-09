@@ -102,6 +102,24 @@ test('le Compte ouvre Planner et la Bibliothèque sur le web, déjà connecté',
   expect(`${fr.surLeWeb} ${fr.surLeWebAide} ${en.surLeWeb} ${en.surLeWebAide}`).not.toMatch(/ · /);
 });
 
+test('la photo de profil est un rond local, avec une phrase si l’accès est refusé', () => {
+  const photo = lire('compte', 'PhotoProfil.jsx');
+  const logique = lire('compte', 'photo.js');
+  expect(photo).toMatch(/h-\[72px\] w-\[72px\]/);
+  expect(photo).toMatch(/bg-accent/);
+  expect(photo).toMatch(/text-sur-accent/);
+  expect(photo).toMatch(/textes\.photoLabel/);
+  expect(photo).toMatch(/textes\.retirerPhoto/);
+  expect(photo).toMatch(/textes\.photoRefusee/);
+  expect(logique).toMatch(/compte\.photo\./);
+  expect(logique).toMatch(/launchImageLibraryAsync/);
+  expect(logique).not.toMatch(/launchCameraAsync/);
+  expect(logique).not.toMatch(/planner\(/);
+  expect(textesCompte('fr').photoLabel).toBe('Photo de profil, toucher pour la changer');
+  expect(textesCompte('en').photoLabel).not.toBe(textesCompte('fr').photoLabel);
+  expect(textesCompte('fr').photoRefusee).not.toMatch(/ · /);
+});
+
 test('Ressources garde les lignes de menu et dit quand la liste est vide', () => {
   const ressources = lire('app', '(onglets)', 'ressources.jsx');
   expect(ressources).toMatch(/LigneMenu/);

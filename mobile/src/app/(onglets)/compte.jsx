@@ -1,4 +1,4 @@
-// Rôle : onglet Compte, en lignes groupées (Réglages) : alertes, téléphone, langue, thème, vibrations, mot de passe, déconnexion.
+// Rôle : onglet Compte : photo locale, réglages groupés, sites web, mot de passe, déconnexion.
 import { useEffect, useState } from 'react';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,7 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Ecran from '../../board/Ecran';
 import { useAuth } from '../../auth/AuthContext';
 import GroupeSurLeWeb from '../../compte/GroupeSurLeWeb';
+import PhotoProfil from '../../compte/PhotoProfil';
 import { textesCompte } from '../../compte/textes';
 import { changerLangue } from '../../i18n';
 import { desinscrireDesNotifications, inscrireAuxNotifications, notificationsActives } from '../../push';
@@ -61,8 +62,6 @@ export default function Compte() {
   const [alertes, setAlertes] = useState(false);
   const [vibrations, setVibrations] = useState(haptiqueActif());
   const [occupe, setOccupe] = useState(false);
-  const nom = [utilisateur?.prenom, utilisateur?.nom].filter(Boolean).join(' ');
-  const identifiant = utilisateur?.identifiant || utilisateur?.email;
 
   useEffect(() => {
     notificationsActives().then(setAlertes);
@@ -90,12 +89,7 @@ export default function Compte() {
       retour={<BoutonEntete icone={ChevronLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}
     >
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas }} scrollIndicatorInsets={{ bottom: margeBas }}>
-        <Text className="px-4 pb-1.5 pt-4 font-texte text-sm text-lettre-attenuee">{t('app.compte.profil')}</Text>
-        <View className="mx-4 rounded-petit bg-cellule px-4 py-3">
-          {nom ? <Text className="font-demi text-base text-lettre">{nom}</Text> : null}
-          {identifiant ? <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{identifiant}</Text> : null}
-          {utilisateur?.niveau ? <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{utilisateur.niveau}</Text> : null}
-        </View>
+        <PhotoProfil utilisateur={utilisateur} textes={textes} />
 
         <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
           <View className="min-h-12 flex-row items-center gap-3 px-4 py-3">
