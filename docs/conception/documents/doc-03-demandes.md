@@ -127,7 +127,7 @@ Couleurs des états : celles des statuts de la charte (`bloquee` en orange comme
 
 ## 6. Données et migration
 
-Migration **0113** ( 113-demandes-documents.js) : libre sur `main` et sur toutes les branches au 9 déc. ; à inscrire dans `suivi.md` par le coordinateur. Le module propriétaire est DOC.
+Migration **0113** (`0113-demandes-documents.js`) : libre sur `main` et sur toutes les branches au 9 déc. ; à inscrire dans `suivi.md` par le coordinateur. Le module propriétaire est DOC.
 
 ```text
 DemandesDocuments
