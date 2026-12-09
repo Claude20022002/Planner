@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| État | **proposée** le 2026-12-08 par le coordinateur ; agent et accord du chef à venir |
-| Agent | à choisir par le chef. Proposition : **Codex** dès son retour (10 déc.), ou une session Claude neuve |
+| État | **remise** le 2026-12-09 : déposée dans la boîte de Codex ; lancement le 10 déc. (fin de sa limite d'usage) |
+| Agent | **Codex** sans éditeur (choix du chef, 9 déc.) |
 | Modèle recommandé | le plus capable (Fable 5.2, sinon Opus 5.5 ; dans Codex, effort élevé) : la fuite de mémoire demande de mesurer avant de corriger |
-| Attribuée le | — ; accord du chef : en attente |
+| Attribuée le | 2026-12-09 ; accord du chef le 9 déc. (outil de questions) |
 | Module et chantier | [QUA](../modules/QUA-qualite-docs.md) · hors bloc : santé de la CI de `main` (dette notée le 7 et le 8 déc. dans `decisions.md`) |
 | Fonction | QUA-15 : (a) plus aucune date de test écrite en dur qui expire ; (b) la mémoire ne s'accumule plus d'une suite d'intégration à l'autre · taille M |
 | Branche | `fix/qua-15-tests-dates-memoire`, depuis `origin/main` |
@@ -48,7 +48,7 @@ L'agent ne touche pas :
 
 | N° | Question | Proposition | À qui |
 |---|---|---|---|
-| 1 | Qui prend la mission ? | Codex le 10 déc. ; avant, si le chef veut, une session Claude neuve | chef |
+| 1 | Qui prend la mission ? | **tranché** (chef, 9 déc.) : Codex, lancé le 10 déc. | chef |
 | 2 | Si la fuite vient du code de l'application | l'agent la décrit ; le coordinateur ouvre un correctif à part | coordinateur |
 
 ## Prompt à donner à l'agent
@@ -71,3 +71,4 @@ Quand tu as fini, dis-le : le coordinateur relit ta branche avant la PR.
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-08 | fiche proposée par le coordinateur | agent au chef |
+| 2026-12-09 | le chef choisit Codex ; dossier `qua-15-tests-dates-memoire` créé depuis `origin/main` (`a7e9bd84`), message déposé sans lancement | remise |
