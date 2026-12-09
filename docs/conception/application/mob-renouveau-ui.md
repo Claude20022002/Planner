@@ -6,7 +6,7 @@
 | Branche | `etude/mob-renouveau-ui`, créée depuis `origin/feat/mob-ab-c` (`cc450674`) |
 | Nature | **proposition de design indépendante** : une quatrième piste à comparer aux versions A et C du test A/B/C. Elle vit **à côté** de l'existant : aucun fichier existant n'est modifié, aucun écran n'est écrasé |
 | Rédigé par | Qoder (agent), le 2026-12-09 |
-| **Validé** | en attente |
+| **Validé** | **validé par le chef le 9 décembre 2026** (« j'approuve », en conversation). Les dix questions du § 16 sont tranchées : les propositions sont retenues |
 
 ## 1. Objet et critère de « terminé »
 
@@ -333,15 +333,23 @@ Logique métier, appels d'API, architecture de données, configuration serveur, 
 
 ## 16. Questions au chef
 
-| N° | Question | Proposition | Coût si refusé | Bloque |
-|---|---|---|---|---|
-| 1 | Lecture de la consigne : « une nouvelle route, et garder uniquement les couleurs ». Est-ce bien **de nouvelles routes sous `/renouveau`** et **la palette de la charte conservée**, tout le reste redéfini ? | oui | — | tout le plan |
-| 2 | Nom de branche | `etude/mob-renouveau-ui` (convention du dépôt). `design/renouveau-ui-mobile` se renomme en une commande locale | — | non |
-| 3 | Durées de mouvement | garder 120, 200 et 320 ms de la charte, pour rester dans RI-22 | d'autres durées exigent une exception à RI-22, à accorder | non |
-| 4 | Police | Inter, déjà installée | une autre police est une dépendance majeure et alourdit le paquet (EP-19) | non |
-| 5 | Icônes | Lucide, déjà installée | un jeu d'icônes propre en SVG est un travail et un poids supplémentaires | non |
-| 6 | Textes | namespace `renouveau` séparé (français, anglais, arabe), sans toucher `i18n.js` | ajouter des clés dans `i18n.js` modifie un fichier existant | non |
-| 7 | Galerie de données fictives | oui | sans elle, pas de comparaison ni de captures hors serveur | étapes 3 à 7 |
-| 8 | Boutons rectangulaires à rayon 10, plutôt que les pilules de A et C | oui | — | la direction |
-| 9 | Identifiant de fonction | demander **MOB-13** au coordinateur | — | non |
-| 10 | Qui valide ce plan ? | le chef | — | tout le code |
+Toutes tranchées le 9 décembre 2026, en conversation, avec le visa du plan.
+
+| N° | Question | Proposition | Coût si refusé | Bloque | Réponse du chef |
+|---|---|---|---|---|---|
+| 1 | Lecture de la consigne : « une nouvelle route, et garder uniquement les couleurs ». Est-ce bien **de nouvelles routes sous `/renouveau`** et **la palette de la charte conservée**, tout le reste redéfini ? | oui | — | tout le plan | **oui** |
+| 2 | Nom de branche | `etude/mob-renouveau-ui` (convention du dépôt). `design/renouveau-ui-mobile` se renomme en une commande locale | — | non | **`etude/mob-renouveau-ui`** |
+| 3 | Durées de mouvement | garder 120, 200 et 320 ms de la charte, pour rester dans RI-22 | d'autres durées exigent une exception à RI-22, à accorder | non | **garder celles de la charte** |
+| 4 | Police | Inter, déjà installée | une autre police est une dépendance majeure et alourdit le paquet (EP-19) | non | **Inter** |
+| 5 | Icônes | Lucide, déjà installée | un jeu d'icônes propre en SVG est un travail et un poids supplémentaires | non | **Lucide** |
+| 6 | Textes | namespace `renouveau` séparé (français, anglais, arabe), sans toucher `i18n.js` | ajouter des clés dans `i18n.js` modifie un fichier existant | non | **namespace séparé** |
+| 7 | Galerie de données fictives | oui | sans elle, pas de comparaison ni de captures hors serveur | étapes 3 à 7 | **oui** |
+| 8 | Boutons rectangulaires à rayon 10, plutôt que les pilules de A et C | oui | — | la direction | **oui** |
+| 9 | Identifiant de fonction | demander **MOB-13** au coordinateur | — | non | **à demander au coordinateur** |
+| 10 | Qui valide ce plan ? | le chef | — | tout le code | **le chef, visa donné le 9 déc.** |
+
+## 17. Ce que le visa change
+
+- La direction « la fiche » (§ 3) est retenue : boutons rectangulaires, aucune ombre, aucun flou, rayons courts.
+- Le code peut commencer. L'ordre des étapes du § 13 est suivi, écran par écran.
+- Aucune des dix questions ne reste ouverte : les écarts éventuels seront signalés au fil des étapes, pas supposé.
