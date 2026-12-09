@@ -12,6 +12,7 @@ import {
   organiserCalendrier,
   choisirAnneeActive,
   chargerCalendrierAnnee,
+  fenetreMoi,
 } from '../src/etudes/calendrierAnnee';
 
 beforeEach(() => planner.mockReset());
@@ -61,11 +62,34 @@ test('chargerCalendrierAnnee appelle annees puis evenements', async () => {
       { id_annee: 2, libelle: '2026-2027', active: true, date_debut: '2026-09-01', date_fin: '2027-07-15', periodes: [] },
     ])
     .mockResolvedValueOnce([
-      { id_evenement: 5, titre: 'Aïd', type_evenement: 'ferie', date_debut: '2027-03-20', date_fin: '2027-03-20' },
-    ]);
+      { id_evenement: 5, titre: 'Aïd', type_evenement: 'ferie', portee: 'etablissement', date_debut: '2027-03-20', date_fin: '2027-03-20' },
+    ])
+    .mockResolvedValueOnce({ evenements: [] });
   const cal = await chargerCalendrierAnnee();
   expect(planner).toHaveBeenNthCalledWith(1, '/calendrier/annees');
   expect(planner.mock.calls[1][0]).toMatch(/\/evenements\?date_from=2026-09-01&date_to=2027-07-15/);
+  expect(planner.mock.calls[2][0]).toMatch(/\/emplois-du-temps\/moi\?du=\d{4}-\d{2}-\d{2}&au=\d{4}-\d{2}-\d{2}/);
   expect(cal.chemin).toBe('calendrier/annees+evenements');
   expect(cal.feries).toHaveLength(1);
+});
+
+test("la journée d'une autre classe n'apparaît pas ; un férié de l'établissement apparaît", async () => {
+  const { du, au } = fenetreMoi('2026-12-09');
+  const ecart = (new Date(au) - new Date(du)) / 864e5;
+  expect(ecart).toBe(62);
+  expect(du < '2026-12-09' && au > '2026-12-09').toBe(true);
+
+  planner
+    .mockResolvedValueOnce([
+      { id_annee: 2, libelle: '2026-2027', active: true, date_debut: '2026-09-01', date_fin: '2027-07-15', periodes: [] },
+    ])
+    .mockResolvedValueOnce([
+      { id_evenement: 30, titre: 'Journée autre classe', type_evenement: 'autre', portee: 'groupe', date_debut: '2026-11-12', date_fin: '2026-11-12' },
+      { id_evenement: 4, titre: 'Fête', type_evenement: 'ferie', portee: 'etablissement', date_debut: '2026-11-18', date_fin: '2026-11-18' },
+      { id_evenement: 19, titre: 'Découverte', type_evenement: 'autre', portee: 'groupe', date_debut: '2026-12-02', date_fin: '2026-12-02' },
+    ])
+    .mockResolvedValueOnce({ evenements: [{ id: 19, titre: 'Découverte' }] });
+  const cal = await chargerCalendrierAnnee();
+  expect(cal.autres.map((e) => e.id)).toEqual([19]);
+  expect(cal.feries.map((e) => e.id)).toEqual([4]);
 });

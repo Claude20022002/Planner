@@ -7,14 +7,19 @@
  *    fériés, examens, ramadan, stage, et les journées « autre » (invitation ou jour
  *    sans cours). Tous les authentifiés, evenementRoutes.js.
  *
- * Les `evenements` de `/emplois-du-temps/moi` sont filtrés par groupes et bornés à
- * 62 jours : insuffisants pour l'année. `GET /api/evenements` n'est pas limité aux
- * groupes de l'étudiant : réunions et formations sont écartées. Une invitation
- * passée (le 2 déc.) n'est plus dans « À venir » : elle reste dans ce calendrier.
- * Aucune modification backend.
+ * `GET /api/evenements` n'est pas limité aux groupes : on ne garde un événement
+ * d'une autre portée que si son identifiant est dans `/emplois-du-temps/moi`,
+ * sur 62 jours autour d'aujourd'hui (la limite du serveur). Un événement de
+ * portée « etablissement » reste, même hors de cette fenêtre. Réunions et
+ * formations sont écartées. En attendant un filtre côté serveur.
  */
 import { aujourdhui } from '../../../shared/dates.js';
+import { toLocalISODate } from '../../../shared/session.js';
+import { evenementsDeLEtudiant } from '../accueil/aVenir';
 import { planner } from '../api/client';
+
+/** Écart le plus large accepté par `/emplois-du-temps/moi` (strictement plus de 62 est refusé). */
+const JOURS_MOI = 62;
 
 /** Types utiles à l'étudiant pour le calendrier annuel. « autre » : invitation ou jour sans cours. */
 export const TYPES_CALENDRIER = new Set(['vacances', 'ferie', 'examen', 'ramadan', 'stage', 'autre']);
@@ -29,6 +34,17 @@ export const normaliserEvenement = (e) => ({
   heure_fin: e.heure_fin ? String(e.heure_fin).slice(0, 5) : null,
   date_confirmee: e.date_confirmee !== false,
 });
+
+const ajouterJours = (iso, jours) => {
+  const [a, m, j] = iso.split('-').map(Number);
+  return toLocalISODate(new Date(a, m - 1, j + jours));
+};
+
+/** Du et au : 31 jours de chaque côté, soit 62 jours d'écart, autour d'un jour AAAA-MM-JJ. */
+export const fenetreMoi = (iso) => {
+  const moitie = JOURS_MOI / 2;
+  return { du: ajouterJours(iso, -moitie), au: ajouterJours(iso, moitie) };
+};
 
 export const filtrerEvenementsCalendrier = (evenements) =>
   (evenements || [])
@@ -86,10 +102,16 @@ export const chargerCalendrierAnnee = async () => {
   }
   const debut = String(annee.date_debut).slice(0, 10);
   const fin = String(annee.date_fin).slice(0, 10);
-  const bruts = await planner('/evenements?date_from=' + encodeURIComponent(debut) + '&date_to=' + encodeURIComponent(fin));
+  const { du, au } = fenetreMoi(aujourdhui());
+  const [bruts, moi] = await Promise.all([
+    planner('/evenements?date_from=' + encodeURIComponent(debut) + '&date_to=' + encodeURIComponent(fin)),
+    planner(`/emplois-du-temps/moi?du=${encodeURIComponent(du)}&au=${encodeURIComponent(au)}`).catch(() => null),
+  ]);
   const liste = Array.isArray(bruts) ? bruts : bruts?.data ?? [];
+  const siens = moi && Array.isArray(moi.evenements) ? moi.evenements : null;
+  const retenus = evenementsDeLEtudiant(liste, siens) ?? liste.filter((e) => e.portee === 'etablissement');
   return {
-    ...organiserCalendrier(annee, liste),
+    ...organiserCalendrier(annee, retenus),
     chemin: 'calendrier/annees+evenements',
     aujourdhui: aujourdhui(),
     misAJour: new Date().toISOString(),
