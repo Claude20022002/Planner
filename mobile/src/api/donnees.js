@@ -106,6 +106,13 @@ export const chargerSondages = async (idCours, idGroupe) => planner(`/classes/${
 /** Réponse anonyme et définitive à un sondage */
 export const repondreSondage = (id, idChoix) => planner(`/sondages/${encodeURIComponent(id)}/reponse`, { method: 'POST', body: { id_choix: idChoix } });
 
+/**
+ * Documents publiés de la Bibliothèque de Planner pour un module (BIB-06, docs/api/bibliotheque.md, § 5) :
+ * { data: [vue], pagination: { page, totalPages, hasNext } } ; 503 tant que l'école n'a pas ouvert la Bibliothèque.
+ */
+export const chargerDocumentsCours = (idCours, page = 1) =>
+  planner(`/bibliotheque/documents?id_cours=${encodeURIComponent(idCours)}&limit=50&page=${encodeURIComponent(page)}`);
+
 // ── Avis de stage et idées de projet (STA-03, espace Carrière : Planner) ──
 
 /** Derniers avis publiés par l'école (12 par page : entreprise, poste, note, photo ou non) */
