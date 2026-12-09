@@ -1,8 +1,9 @@
+// Rôle : écran « Cours d'une classe » : sondages ouverts, puis les supports publiés, section par section (style UIX-10h, avenant 2, § 15.1).
 import { Fragment, useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text } from 'react-native';
+import { ScrollView, Text } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ecran, { Message } from '../../board/Ecran';
 import { chargerEspaceCours, chargerSondages } from '../../api/donnees';
@@ -10,7 +11,8 @@ import { ouvrirSupport } from '../../cours/ouvrirSupport';
 import SondagesOuverts from '../../cours/SondagesOuverts';
 import Etagere, { Couverture, useLargeurCouverture } from '../../bibliotheque/Etagere';
 import { dejaTelecharge, formatDe, formatTaille } from '../../documents/fichiers';
-import { CIBLE_TACTILE, creerStyles, espace, lineColor, useTheme } from '../../theme';
+import { lineColor } from '../../theme';
+import BoutonEntete from '../../ui/BoutonEntete';
 
 // « idCours-idGroupe » (l'écran se rouvre depuis une notification ou un lien)
 const CLASSE = /^(\d{1,10})-(\d{1,10})$/;
@@ -22,8 +24,6 @@ const CLASSE = /^(\d{1,10})-(\d{1,10})$/;
  * navigateur du téléphone. Les sondages ouverts de l'enseignant (lot EC-9) passent en tête.
  */
 export default function CoursDeLaClasse() {
-  const { couleurs } = useTheme();
-  const styles = useStyles();
   const { t } = useTranslation();
   const router = useRouter();
   const largeur = useLargeurCouverture();
@@ -49,24 +49,23 @@ export default function CoursDeLaClasse() {
 
   const ouvrir = (s) => ouvrirSupport(router, s, ligne).catch(() => setErreur(true));
 
-  const fermer = (
-    <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={styles.fermer} accessibilityRole="button" accessibilityLabel={t('app.commun.retour')}>
-      <MaterialCommunityIcons name="arrow-left" size={24} color={couleurs.surCadre} />
-    </Pressable>
+  const retour = (
+    <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
   );
   const titre = espaceCours?.classe.nom_cours ?? (typeof nom === 'string' ? nom : '');
 
   return (
-    <Ecran titre={espaceCours?.classe.code_cours ?? t('app.bibliotheque.mesCours')} droite={fermer} espaces={false}>
+    <Ecran titre={espaceCours?.classe.code_cours ?? t('app.bibliotheque.mesCours')} retour={retour} espaces={false}>
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }}>
-        {titre ? <Text style={styles.nom}>{titre}</Text> : null}
+        {titre ? <Text className="px-4 pb-1 pt-4 font-gras text-lg text-lettre">{titre}</Text> : null}
         <SondagesOuverts sondages={sondages} onRecharger={chargerLesSondages} />
         {erreur ? <Message>{t('app.bibliotheque.coursIndisponible')}</Message> : null}
         {!espaceCours && !erreur ? <Message discret>{t('app.commun.chargement')}</Message> : null}
         {espaceCours?.sections.length === 0 ? <Message>{t('app.bibliotheque.aucunSupport')}</Message> : null}
         {espaceCours?.sections.map((section) => (
           <Fragment key={section.id_section}>
-            <Text style={styles.section} accessibilityRole="header">{section.titre}</Text>
+            {/* Même titre de section que l'onglet Bibliothèque */}
+            <Text className="px-4 pb-2 pt-5 font-demi text-base text-lettre" accessibilityRole="header">{section.titre}</Text>
             <Etagere accessibilityLabel={section.titre}>
             {section.supports.map((s) => {
               const lien = s.type === 'lien';
@@ -92,10 +91,3 @@ export default function CoursDeLaClasse() {
     </Ecran>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  fermer: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
-  nom: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 18, textTransform: t.capitales, letterSpacing: espace(t, 1), paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4 },
-  // Même titre de section que l'onglet Bibliothèque
-  section: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneau, fontSize: 14, textTransform: t.capitales, letterSpacing: espace(t, 1.2), paddingHorizontal: 16, paddingTop: 20, paddingBottom: 6 },
-}));
