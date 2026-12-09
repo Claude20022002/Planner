@@ -101,7 +101,7 @@ Q1 à Q12 ont été posées le 9 déc. par l'outil de questions, dans la session
 
 **Le bloc « De la Bibliothèque ».** Un appel `GET /api/bibliotheque/documents?id_cours=<id>&limit=50`, page après page tant qu'il en reste. Le téléphone garde les types `cours`, `td`, `tp`, `examen` et `exercice`, et écarte un document dont l'`uid` est déjà l'`id_document` d'un support de section (les `uid` repris de StudyLib sont gardés tels quels, BIB-05). Une réponse 503 (Bibliothèque fermée par l'école) cache le bloc sans message d'erreur.
 
-**La carte d'un cours.** Nom du cours (`nom_cours`), liseré de la couleur de sa ligne (`lineColor(code_cours)`, comme aujourd'hui), « 2 travaux à rendre » et « Prochaine échéance : jeudi 12 » s'il y en a, pastille « Nouveau » en texte et en couleur (RI-20). « Nouveau » : un support, un document ou un sondage dont la date est postérieure à ma dernière ouverture de ce cours, gardée sur le téléphone (`cache.js`, effacée à la déconnexion). Rien n'est envoyé au serveur. La liste charge `mesCours` et les deux listes de devoirs une seule fois pour toutes les cartes. Elle ne charge pas l'espace de chaque cours. La pastille ne paraît donc qu'après une première visite, à partir du cache.
+**La carte d'un cours.** Nom du cours (`nom_cours`), liseré de la couleur de sa ligne (`lineColor(code_cours)`, comme aujourd'hui), « 2 travaux à rendre » et « Prochaine échéance : jeudi 12 » s'il y en a, pastille « Nouveau » en texte et en couleur (RI-20). « Nouveau » : un support, un document ou un sondage dont la date est postérieure à ma dernière ouverture de ce cours, gardée sur le téléphone (`cache.js`, effacée à la déconnexion). Rien n'est envoyé au serveur. La liste charge `mesCours` et les deux listes de devoirs une seule fois pour toutes les cartes. Puis, en arrière-plan et trois cours à la fois, elle relit l'espace et les sondages de chaque classe pour allumer les pastilles ; cette lecture remplit aussi la copie hors ligne de chaque cours (§ 12). Le premier passage sur la liste sert de repère : aucune carte n'est « Nouveau » à l'installation.
 
 ### 4.2 Diagrammes
 
@@ -152,7 +152,7 @@ sequenceDiagram
 - NativeWind et icônes Lucide ; `ui/Appui` pour tout ce qui se touche, aucun `Pressable` à style-fonction ; cibles de 48 dp.
 - Les pastilles : `ScrollView` horizontale, `accessibilityRole="tablist"`, chaque pastille `accessibilityRole="tab"` avec `accessibilityState={{ selected }}`. La pastille choisie : fond `bg-accent`, texte `text-sur-accent` **et** trait sous le texte (RI-20).
 - Propriétés logiques seulement (RI-41) ; une langue écrite de droite à gauche retournera la rangée sans retouche.
-- Mouvement : une apparition en fondu de la partie choisie, coupée quand le mouvement réduit est demandé. **Aucun `<Animated.View style={[fixe, animé]}>`** : les styles fixes vont sur une `View` simple, l'`Animated.View` ne porte que le style animé (défaut corrigé dans `5d1872b1`).
+- Mouvement : aucun au changement de partie, geste répété (avenant 2, § 5 ; § 12). Seul `ui/Appui` réduit la pastille touchée, et respecte le mouvement réduit. **Aucun `<Animated.View style={[fixe, animé]}>`** : les styles fixes vont sur une `View` simple, l'`Animated.View` ne porte que le style animé (défaut corrigé dans `5d1872b1`).
 - Quatre états distincts par partie (RI-27) : chargement (`SqueletteListe`), échec avec « Réessayer », vide avec l'action utile, et « sans réseau, mis à jour à HH:MM ».
 - Un fichier de section qui ne s'ouvre pas (StudyLib arrêté, avant BIB-07) : « Ce document n'est pas encore disponible dans l'application. Demandez-le à votre enseignant ou ouvrez-le sur le site. » (RI-34), jamais un code d'erreur (RI-24).
 - Noms des types (« TD », « TP », « Annales ») par la traduction. Ce sont les mots du supérieur ; un autre public les recevra du profil de vocabulaire de l'école (UIX-02).
@@ -168,6 +168,7 @@ sequenceDiagram
 | `mobile/src/app/cours/travail/[id].jsx` | créé | Devoir fichier en lecture seule : consignes, échéance, état, note, énoncé avec son poids | 150 |
 | `mobile/src/cours/donneesCours.js` | créé | Fonctions pures : réunir les classes d'un cours, filtrer les devoirs, retirer les doublons, ranger par type, construire le Flux, calculer « Nouveau » | 200 |
 | `mobile/src/cours/chargerCours.js` | créé | Appels et cache (liste, espace), sans rendu | 120 |
+| `mobile/src/cours/useCours.js` | créé | État des deux écrans (liste, espace, cours désigné par l'adresse), sorti des écrans pour les garder courts (§ 12) | 130 |
 | `mobile/src/cours/CarteCours.jsx` | créé | Carte de la liste | 90 |
 | `mobile/src/cours/Parties.jsx` | créé | Rangée de pastilles | 80 |
 | `mobile/src/cours/PartieFlux.jsx`, `PartieTravaux.jsx`, `PartieSupports.jsx`, `PartieQuestions.jsx` | créés | Une partie chacun | 150 au plus chacun |
@@ -201,6 +202,7 @@ Aucune table. Le cache du téléphone garde, par cours, les titres, formats, poi
 | S3 | `/api/bibliotheque/documents` ne prend qu'un `type` | Accepter une liste (`type=cours,td,tp`) | non | non : le téléphone filtre lui-même |
 | S4 | Une annonce ne vise pas un cours | `id_cours` facultatif sur l'annonce, choisi par l'enseignant (COU-12) | **oui** | non (Q4 : plus tard) |
 | S5 | Fichiers des sections sur StudyLib | BIB-07, déjà prévu | non | non (Q8) |
+| S6 | La vue d'un support (`versSupport`, `services/cours/sections.js`, l. 25) ne rend pas `id_document` : l'application ne peut pas écarter du bloc de la Bibliothèque un document déjà épinglé (Q1) | Rendre `id_document` pour un support `dans_bibliotheque` (document déjà public dans l'école) | non | le bloc « De la Bibliothèque », avec Q14 |
 
 ## 7. Sécurité, isolation et exigences produit
 
@@ -282,3 +284,12 @@ Au début du lot 1, la lecture de `mobile/src/i18n.js` montre que **l'applicatio
 - L'arabe (RI-28, EP-16) viendra avec l'arabe de toute l'application : c'est un autre lot. La mise en page en propriétés logiques (RI-41) le prépare.
 
 Rien d'autre ne change : c'est la place des textes dans le code, réversible à l'intérieur du module.
+
+Autres écarts du lot 1, tous réversibles à l'intérieur du module :
+
+- **S6, manque côté serveur trouvé au codage** : la vue d'un support ne rend pas `id_document` (§ 6.2). Le bloc « De la Bibliothèque » attend donc Q14 **et** S6 ; la constante `BIBLIOTHEQUE_DANS_COURS` reste à `false`.
+- **Pastille « Nouveau »** : la liste relit en arrière-plan l'espace et les sondages de chaque classe (trois cours à la fois), sinon la pastille ne s'allumerait jamais (§ 4.1 corrigé). Pour 8 cours de deux classes : 32 petites réponses JSON, mesurées dans la PR.
+- **Aucune animation au changement de partie** (§ 4.3 corrigé) : c'est un geste répété, que l'avenant 2 laisse sans animation.
+- **COU-05 (« vu »)** : la mention et la variante `POST` de l'ouverture ne sont pas dans le lot 1. L'application garde le `GET`, qui ne collecte rien. Elles se feront avec la fiche du document (Cursor), quand une école allumera COU-05.
+- **Lien « Tous les supports » d'une séance** (`seance/BlocSupports.jsx`, hors de mon périmètre) : il ouvre l'espace sur Flux. Il devrait passer `partie: 'supports'` ; à confier à l'agent de la séance.
+- **`cours/useCours.js`** : les crochets d'état des écrans, sortis des écrans pour qu'ils restent sous 100 lignes (§ 5).
