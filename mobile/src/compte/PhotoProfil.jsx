@@ -14,7 +14,6 @@ export default function PhotoProfil({ utilisateur, textes }) {
 
   useEffect(() => {
     let vivant = true;
-    setMessage('');
     lirePhoto(id).then((chemin) => {
       if (vivant) setUri(chemin);
     });

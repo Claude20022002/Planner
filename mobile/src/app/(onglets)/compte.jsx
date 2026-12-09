@@ -1,4 +1,4 @@
-// Rôle : onglet Compte : photo locale, réglages groupés, sites web, mot de passe, déconnexion.
+// Rôle : onglet Compte : photo locale, réglages, sites web, carrière (CV et LinkedIn), mot de passe, déconnexion.
 import { useEffect, useState } from 'react';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +9,7 @@ import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Ecran from '../../board/Ecran';
 import { useAuth } from '../../auth/AuthContext';
+import GroupeCarriere from '../../compte/GroupeCarriere';
 import GroupeSurLeWeb from '../../compte/GroupeSurLeWeb';
 import PhotoProfil from '../../compte/PhotoProfil';
 import { textesCompte } from '../../compte/textes';
@@ -89,7 +90,7 @@ export default function Compte() {
       retour={<BoutonEntete icone={ChevronLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}
     >
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas }} scrollIndicatorInsets={{ bottom: margeBas }}>
-        <PhotoProfil utilisateur={utilisateur} textes={textes} />
+        <PhotoProfil key={utilisateur?.id_user ?? 'aucun'} utilisateur={utilisateur} textes={textes} />
 
         <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
           <View className="min-h-12 flex-row items-center gap-3 px-4 py-3">
@@ -139,6 +140,7 @@ export default function Compte() {
         </View>
 
         <GroupeSurLeWeb role={utilisateur?.role} textes={textes} langue={i18n.language} />
+        <GroupeCarriere key={utilisateur?.id_user ?? 'aucun'} idUser={utilisateur?.id_user} textes={textes} langue={i18n.language} />
 
         <View className="mx-4 mt-6 rounded-petit bg-cellule px-4 py-3">
           <Text className="font-demi text-base text-lettre">{t('app.compte.agenda')}</Text>
