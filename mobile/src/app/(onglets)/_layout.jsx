@@ -14,7 +14,8 @@ import { HAUTEUR_ONGLETS, Verre } from '../../verre/Verre';
  * le pouce : c'est par lui que l'étudiant pointe et qu'il rejoint un quiz, comme sur Wooclap
  * (décision du 11 octobre 2026). L'onglet pose l'écran /scanner par-dessus les onglets.
  * Pas d'onglet Activités (décision du 21 octobre 2026, R-10) : un quiz ou un jeu se rejoint par le
- * scanner. La page jeux.jsx reste joignable par une notification de quiz.
+ * scanner. La page des activités (app/jeux.jsx) est une page de la pile, joignable par une
+ * notification de quiz : depuis la SDK 58, un onglet caché (href nul) n'est plus joignable.
  * Une icône par onglet ; onglet actif en couleur d'action (école ou charte), avec une barre de 2 px,
  * les autres atténués. La barre est en verre dépoli : le contenu défile dessous (chaque onglet garde
  * une marge, useMargeOnglets).
@@ -82,8 +83,6 @@ export default function Onglets() {
             },
           }}
         />
-        {/* Sans onglet (href nul) : la page reste joignable par une notification de quiz */}
-        <Tabs.Screen name="jeux" options={{ href: null }} />
         <Tabs.Screen name="bibliotheque" options={options('bibliotheque', t('app.onglets.bibliotheque'))} />
         <Tabs.Screen name="compte" options={options('compte', t('app.onglets.compte'))} />
       </Tabs>
