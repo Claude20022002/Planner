@@ -5,7 +5,7 @@
 | Plan parent | [mob-ab-c-version-c.md](mob-ab-c-version-c.md) (validé le 9 déc. ; avenant 1 validé) |
 | Origine | demande du chef le 9 déc. : bibliothèque de composants fluide, icônes animées, pas d'animation sur les actions répétées, et une liste de fonctions de l'étudiant à placer « selon une étude du pourquoi » |
 | Rédigé par | Claude (session Claude Code), le 2026-12-09 |
-| **Validé** | **en attente du chef** (questions 22 à 33, § 6). Aucun code avant ce « validé ». |
+| **Validé** | validé par le chef le 9 déc. 2026 (questions 22 à 33 tranchées ; 25, 27, 28, 31 hors de C par la réponse 24) |
 
 ## 1. Ce que demande le chef
 
@@ -100,10 +100,10 @@ Avant toute dépendance : compatibilité avec la SDK 58 lue dans la documentatio
 | 27 | Notes par semestre | écran prévu dans Études, montré seulement quand VSC-08 existe | conséquence de la réponse 24 : écran fait quand VSC-08 existe | Études |
 | 28 | Demande de document | écran prévu, branché sur DOC-01 (certificats) quand il est fusionné, et sur COM-04 (guichet) ensuite | conséquence de la réponse 24 : écran fait quand DOC-01 est fusionné | Études |
 | 29 | « Chat pour la chasse » | c'est la **classe** : les questions de classe de COU-04 dans le détail du cours ; la messagerie libre attend COU-08 (modération) | questions de classe (COU-04) dans le détail du cours si le serveur les fournit ; messagerie libre hors de C (réponse 24) ; lecture « classe » à confirmer | détail du cours |
-| 30 | Absence | une séance publiée de ses groupes, passée, sans présence enregistrée ; justificatif plus tard | | Études |
+| 30 | Absence | une séance publiée de ses groupes, passée, sans présence enregistrée ; justificatif plus tard | séance passée sans présence (9 déc.) | Études |
 | 31 | Recommandations par l'IA | plus tard, plan IAG à part : traitement sur le serveur de l'école, sans données personnelles vers un tiers, liens vers les vidéos sans lecteur YouTube intégré ; décision du chef (EP-13, CNDP) | conséquence de la réponse 24 : hors de C, plan IAG à part | Ressources |
-| 32 | Retour haptique | oui, léger, à l'appui des actions principales et aux moments rares ; désactivable dans Compte | | composants |
-| 33 | Fonctions oubliées (§ 7) | les reprendre une à une avec le chef | | — |
+| 32 | Retour haptique | oui, léger, à l'appui des actions principales et aux moments rares ; désactivable dans Compte | oui, léger, comme proposé (9 déc.) ; **en plus** : squelettes pour les chargements, et effet élastique quand le défilement arrive en bout (rebond natif d'iOS, étirement natif d'Android 12 et plus ; rien de refait à la main) | composants |
+| 33 | Fonctions oubliées (§ 7) | les reprendre une à une avec le chef | Mes examens, Calendrier de l'année, Où est la salle ? (9 déc.) ; « Ajouter à mon agenda », recherche et widget : non | — |
 
 ## 7. Fonctions oubliées, proposées
 
