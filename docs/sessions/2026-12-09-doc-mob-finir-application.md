@@ -41,6 +41,13 @@ Premier usage réel : l'application seule dans le fonctionnement de l'école pil
   - relecture de #450 et décisions du chef déposées pour Alexis dans `boites\alexis\entree\2026-12-09-2207-mob-02-relecture-et-lot-0.md`, hors du dépôt ; le chef la lui transmet ;
   - protocole commun étendu sur `feat/mob-ab-c`, `ebbd2185` (`docs/recette/comparaison-abc.md`) : même périmètre pour A, B et C, deux tours, tâches T4 (appel en ligne) et T5 (appel sans réseau, tour 2 seulement), avis de deux enseignants.
 
+- **Avenant 3 au plan C**, visé par le chef le 9 déc. au soir (`feat/mob-ab-c`, `3a9b6873`, `1631e4b9`). Il donne à C le périmètre des trois versions et confirme que la logique vient du socle. Décisions du chef :
+  - `main` passe en SDK 58 par une PR à part, avant le socle ;
+  - l'application de l'enseignant vient après l'étudiant ;
+  - C attend la fusion du socle enseignant ;
+  - la validation des quatre demandes (20 h 55) tient.
+- **Correction de ce plan** : le § 2 disait à tort les quatre demandes du 9 déc. non validées ; la réponse à la question 7 est corrigée en conséquence.
+
 ## Vérifié
 
 - Faits du plan relus sur `origin/main` `cdbc7b3c` :
@@ -75,7 +82,8 @@ Les 20 questions du § 3, **répondues par le chef le 9 déc. au soir**, presque
 ## Reste à faire, dans l'ordre
 
 1. Plan validé (9 déc.) ; le coordinateur lui donne un identifiant et attribue les lots 1b et 6.
-1 bis. Lot 0, reste : Alexis corrige #450 et écrit l'avenant de MOB-08 natif ; le chef vise. Avenant au plan C (`mob-ab-c-version-c.md`) : son « Non compris » exclut encore le rôle enseignant, alors que les trois versions ont maintenant le même périmètre (question 4).
+1 bis. Lot 0, reste : Alexis corrige #450 et écrit l'avenant de MOB-08 natif ; le chef vise. (Avenant au plan C : fait et visé.)
+1 ter. PR à part : `main` en SDK 58, tirée du commit du § 14 du plan C, avant les PR du socle.
 2. Lot 0 : Alexis corrige #450 selon le § 4.6 ; protocole étendu à T4 et T5.
 3. Lots 1, 1b, 2, 5 et 6 en parallèle (§ 4.2) ; le coordinateur attribue 1b et 6.
 
