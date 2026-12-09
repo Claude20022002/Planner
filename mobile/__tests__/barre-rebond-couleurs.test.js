@@ -26,6 +26,12 @@ describe("rebond de l'icône", () => {
     expect(barre).toMatch(/onPressOut=\{rebond\.relacher\}/);
     expect(barre).not.toMatch(/style=\{\s*\(\s*\{\s*pressed/);
   });
+
+  test("la pastille et l'icône ne passent pas par Animated.View : NativeWind perdait leur style fixe (icône active invisible, essai du 9 déc.)", () => {
+    const barre = lire('navigation', 'BarreOnglets.jsx');
+    expect(barre).not.toMatch(/<Animated\.View/);
+    expect(barre).toMatch(/Animated\.createAnimatedComponent\(View\)/);
+  });
 });
 
 describe('carte de séance du Planning', () => {

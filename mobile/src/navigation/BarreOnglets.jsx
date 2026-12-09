@@ -15,6 +15,11 @@ import {
   routesVisibles, styleOnglet, tailleRebond, xPastille,
 } from './barre';
 
+// Animated.View passe par NativeWind (cssInterop, ui/FournisseurUi.jsx), qui perd le style fixe mêlé au style
+// animé : sur téléphone, la pastille n'était plus dessinée et l'icône active, blanche, disparaissait (9 déc.).
+// Même remède que l'ouverture (intro/IntroPlanner.jsx) : un composant animé propre au fichier.
+const Bloc = Animated.createAnimatedComponent(View);
+
 const ICONES = { index: Sun, semaine: CalendarDays, scan: ScanLine, etudes: GraduationCap, ressources: Compass };
 
 // Ombre légère sous la pilule : iOS seulement (sur Android, l'élévation d'un verre translucide se voit mal)
@@ -37,7 +42,7 @@ function PastilleMobile({ index, largeur, nombre, couleur }) {
   const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   if (!largeur || index < 0) return null;
   return (
-    <Animated.View
+    <Bloc
       pointerEvents="none"
       style={[{ position: 'absolute', left: 0, top: PAD_PILULE + HAUT_PASTILLE, width: PASTILLE.largeur, height: PASTILLE.hauteur, borderRadius: PASTILLE.hauteur / 2, backgroundColor: couleur }, style]}
     />
@@ -133,9 +138,9 @@ function Onglet({ nom, titre, actif, appuyer, appuyerLong, couleurs }) {
         accessibilityLabel={titre}
         style={{ flex: 1, alignItems: 'center', paddingTop: HAUT_PASTILLE, gap: 2 }}
       >
-        <Animated.View style={[{ width: PASTILLE.largeur, height: PASTILLE.hauteur, alignItems: 'center', justifyContent: 'center' }, rebond.style]}>
+        <Bloc style={[{ width: PASTILLE.largeur, height: PASTILLE.hauteur, alignItems: 'center', justifyContent: 'center' }, rebond.style]}>
           <Icone de={ICONES[nom]} taille={TAILLE_ICONE} couleur={actif ? couleurs.surAccent : couleurs.lettre} epaisseur={actif ? 2.25 : 2} />
-        </Animated.View>
+        </Bloc>
         <Text
           numberOfLines={1}
           adjustsFontSizeToFit
