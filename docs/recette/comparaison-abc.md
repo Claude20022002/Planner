@@ -6,7 +6,7 @@ Protocole commun pour les trois versions du test demandé le 9 décembre 2026. M
 |---|---|
 | Versions | **A** Whissy (style) · **B** Alexis (enseignant, appel hors ligne) · **C** feat/mob-ab-c (parcours étudiant, MOB-06 puis MOB-03 si besoin) |
 | Données | jeu fictif de backend/seed.js, emploi du temps **publié** ; rien de réel dans le dépôt |
-| Téléphone | iPhone 12 Pro (réponse du chef, 9 déc.) pour les parcours et le hors ligne ; émulateur Android pour captures et poids de l'APK. Ouverture à froid : comparaison relative A/B/C seulement, un iPhone récent n'étant pas un Android d'entrée de gamme *(question 7 du plan)* |
+| Appareils | iPhone 12 Pro (Expo Go) **et** émulateur Android, mêmes tâches sur les deux (réponse du chef, 9 déc.). Un tableau de mesures par appareil ; ouverture à froid comparée d'une version à l'autre sur le même appareil, pas entre appareils ; chiffre EP-3 final sur un vrai Android, plus tard *(question 7 du plan)* |
 | Identifiant C | *(question 8 — proposition MOB-12, coordinateur)* |
 
 ## 1. Conditions communes
