@@ -1,67 +1,74 @@
-import { Pressable, Text, View } from 'react-native';
+// Rôle : la séance en vedette de l'accueil (en cours ou prochaine), en carte du nouveau style : quand, cours, salle en grand, lieu, enseignant, supports (avenant 2, § 10).
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import BookOpen from 'lucide-react-native/icons/book-open';
+import MapPin from 'lucide-react-native/icons/map-pin';
+import UserRound from 'lucide-react-native/icons/user-round';
 import { relativeTo } from '../../../shared/session.js';
-import FlapTiles from './FlapTiles';
-import { CIBLE_TACTILE, couleurStatut, creerStyles, espace, useTheme } from '../theme';
+import { couleurStatut, lineColor, useTheme } from '../theme';
+import Appui from '../ui/Appui';
+import Icone from '../ui/Icone';
 
 /**
- * La séance en vedette (en cours ou prochaine) : l'heure sur les volets, la salle en très grand
- * comme un numéro de quai, puis quand, où, avec qui, et les supports du cours s'il y en a.
+ * La salle se lit d'un coup d'œil, comme un numéro de quai. Reportée ou annulée, la pastille prend la
+ * couleur de son statut ; sinon, la couleur d'action. Rien ne bouge : l'heure est déjà dite en texte.
  */
-export default function Spotlight({ seance: s, phase, maintenant, supports, onSupports }) {
+export default function Spotlight({ seance: s, phase, maintenant, supports, onSupports, onPress }) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
-  const styles = useStyles();
+  const { couleurs } = theme;
   const enCours = phase === 'live';
   const quand = enCours ? t('board.startedAgo') : t('board.startsIn', { duration: relativeTo(s.start, i18n.language, maintenant) });
-  const couleur = s.status === 'reporte' || s.status === 'annule' ? couleurStatut(theme, s.status) : theme.couleurs.enCours;
-
+  const changee = s.status === 'reporte' || s.status === 'annule';
+  const couleur = changee ? couleurStatut(theme, s.status) : couleurs.accent;
+  const lieu = [s.building, s.floor !== null && s.floor !== undefined ? t('board.floor', { floor: s.floor }) : null].filter(Boolean).join(', ');
+  const salle = s.distanciel ? t('app.distanciel') : s.room || '–';
   return (
-    <View style={styles.cadre}>
-      <View style={styles.entete}>
-        <View style={[styles.lampe, { backgroundColor: couleur }]} />
-        <Text style={[styles.phase, { color: couleur }]}>{t(`status.${enCours ? 'live' : 'next'}`)}</Text>
-        <Text style={styles.quand}>{quand}</Text>
+    <Appui
+      onPress={onPress}
+      disabled={!onPress}
+      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityLabel={`${t(`status.${enCours ? 'live' : 'next'}`)}, ${quand}. ${s.course}${s.courseType ? `, ${s.courseType}` : ''}, ${s.startLabel}–${s.endLabel}, ${s.distanciel ? t('app.distanciel') : `${t('board.room')} ${s.room || '?'}`}`}
+      className="mx-4 mt-2 gap-3 rounded-carte bg-cellule p-5"
+    >
+      <View className="flex-row items-center gap-3">
+        <View className="rounded-pilule px-3 py-1" style={{ backgroundColor: `${couleur}22` }}>
+          <Text className="font-demi text-xs" style={{ color: couleur }} maxFontSizeMultiplier={1.3}>{t(`status.${enCours ? 'live' : 'next'}`)}</Text>
+        </View>
+        <Text className="flex-1 text-right font-texte text-sm text-lettre-attenuee" maxFontSizeMultiplier={1.3}>{quand}</Text>
       </View>
-      <FlapTiles valeur={s.startLabel} taille={44} accessibilityLabel={`${t('board.time')} ${s.startLabel}`} />
-      <Text style={styles.cours} numberOfLines={2} maxFontSizeMultiplier={1.4}>
-        {s.course}
-        {s.courseType ? `  ${s.courseType}` : ''}
-      </Text>
-      <Text style={styles.salle} maxFontSizeMultiplier={1.4} accessibilityLabel={s.distanciel ? t('app.distanciel') : `${t('board.room')} ${s.room}`}>
-        {s.distanciel ? t('app.distanciel').toUpperCase() : s.room || '-'}
-      </Text>
-      <Text style={styles.details} maxFontSizeMultiplier={1.4}>
-        {[s.building, s.floor !== null && s.floor !== undefined ? t('board.floor', { floor: s.floor }) : null, `${s.startLabel}–${s.endLabel}`, s.teacher].filter(Boolean).join('  ·  ')}
-      </Text>
-      {s.previousLabel ? <Text style={styles.avant}>{t('board.previously', { value: s.previousLabel })}</Text> : null}
+      <View className="flex-row gap-3">
+        <View className="w-1 self-stretch rounded-pilule" style={{ backgroundColor: lineColor(s.courseCode) }} />
+        <View className="flex-1 gap-0.5">
+          <Text className="font-gras text-xl text-lettre" numberOfLines={3} maxFontSizeMultiplier={1.4}>{s.course}</Text>
+          {s.courseType ? <Text className="font-texte text-base text-lettre-attenuee">{s.courseType}</Text> : null}
+          <Text className="mt-1 font-demi text-base text-lettre" style={{ fontVariant: ['tabular-nums'] }}>{`${s.startLabel}–${s.endLabel}`}</Text>
+        </View>
+      </View>
+      <View>
+        {s.distanciel ? null : <Text className="font-texte text-xs text-lettre-attenuee">{t('board.room')}</Text>}
+        <Text className={s.distanciel ? 'font-gras text-2xl text-lettre' : 'font-gras text-5xl text-lettre'} style={{ fontVariant: ['tabular-nums'] }} maxFontSizeMultiplier={1.3} accessibilityLabel={s.distanciel ? t('app.distanciel') : `${t('board.room')} ${s.room}`}>
+          {salle}
+        </Text>
+      </View>
+      {lieu ? <Ligne icone={MapPin} texte={lieu} couleur={couleurs.lettreAttenuee} /> : null}
+      {s.teacher ? <Ligne icone={UserRound} texte={s.teacher} couleur={couleurs.lettreAttenuee} /> : null}
+      {s.previousLabel ? <Text className="font-texte text-sm text-lettre-attenuee line-through">{t('board.previously', { value: s.previousLabel })}</Text> : null}
       {supports?.documents ? (
-        <Pressable onPress={onSupports} style={styles.supports} accessibilityRole="button" hitSlop={8}>
-          <Text style={styles.supportsTexte}>{t('board.supports', { count: supports.documents })}</Text>
-        </Pressable>
+        <Appui onPress={onSupports} accessibilityRole="button" className="min-h-[48px] flex-row items-center gap-2 self-start">
+          <Icone de={BookOpen} taille={18} couleur={couleurs.accent} />
+          <Text className="font-demi text-base text-accent">{t('board.supports', { count: supports.documents })}</Text>
+        </Appui>
       ) : null}
-    </View>
+    </Appui>
   );
 }
 
-const useStyles = creerStyles((t) => ({
-  cadre: {
-    margin: 16,
-    padding: 16,
-    backgroundColor: t.couleurs.cellule,
-    borderRadius: t.rayons.md,
-    gap: 10,
-    // Clair : la carte se détache du sol par un filet
-    ...(t.sombre ? null : { borderWidth: 1, borderColor: t.couleurs.filet }),
-  },
-  entete: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  lampe: { width: 8, height: 8, borderRadius: 4 },
-  phase: { fontFamily: t.polices.panneau, fontSize: 14, textTransform: t.capitalesVolet, letterSpacing: espace(t, 1) },
-  quand: { marginLeft: 'auto', color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13 },
-  cours: { color: t.couleurs.lettre, fontFamily: t.polices.panneau, fontSize: 19, textTransform: t.capitalesVolet, letterSpacing: espace(t, 0.4) },
-  salle: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 44, lineHeight: 50, letterSpacing: espace(t, 1), textTransform: t.capitalesVolet, fontVariant: ['tabular-nums'] },
-  details: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 14 },
-  avant: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13, textDecorationLine: 'line-through' },
-  supports: { minHeight: CIBLE_TACTILE, justifyContent: 'center' },
-  supportsTexte: { color: t.couleurs.accent, fontFamily: t.polices.texteGras, fontSize: 15, textDecorationLine: 'none' },
-}));
+function Ligne({ icone, texte, couleur }) {
+  return (
+    <View className="flex-row items-center gap-2">
+      <Icone de={icone} taille={16} couleur={couleur} />
+      <Text className="flex-1 font-texte text-sm text-lettre-attenuee" maxFontSizeMultiplier={1.4}>{texte}</Text>
+    </View>
+  );
+}

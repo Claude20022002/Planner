@@ -1,0 +1,52 @@
+// Rôle : l'accueil (Aujourd'hui) refait (avenant 2, § 10) : la vedette n'est pas répétée dans la liste du jour ; style unique ; pas de point médian.
+import fs from 'fs';
+import path from 'path';
+import { decouperJournee } from '../src/accueil/useAccueil';
+
+jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+
+const lire = (...m) => fs.readFileSync(path.join(__dirname, '..', 'src', ...m), 'utf8');
+const seance = (id, jour, h1, h2, extra = {}) => ({ id, date: jour, start: new Date(2026, 11, Number(jour.slice(-2)), h1), end: new Date(2026, 11, Number(jour.slice(-2)), h2), status: 'planifie', ...extra });
+
+describe('journée de l\'accueil', () => {
+  const maintenant = new Date(2026, 11, 9, 9, 0);
+
+  test('la prochaine séance est en vedette et n\'est plus répétée dans la liste du jour', () => {
+    const seances = [seance(1, '2026-12-09', 10, 12), seance(2, '2026-12-09', 14, 16), seance(3, '2026-12-10', 8, 10)];
+    const { vedette, duJour, prochainJour } = decouperJournee(seances, maintenant);
+    expect(vedette.session.id).toBe(1);
+    expect(vedette.phase).toBe('next');
+    expect(duJour.map((s) => s.id)).toEqual([2]);
+    expect(prochainJour.date).toBe('2026-12-10');
+  });
+
+  test('une séance en cours est la vedette ; les séances finies n\'apparaissent plus', () => {
+    const seances = [seance(1, '2026-12-09', 7, 8), seance(2, '2026-12-09', 8, 10), seance(3, '2026-12-09', 11, 12)];
+    const { vedette, duJour } = decouperJournee(seances, maintenant);
+    expect(vedette).toMatchObject({ phase: 'live', session: { id: 2 } });
+    expect(duJour.map((s) => s.id)).toEqual([3]);
+  });
+
+  test('sans séance à venir : ni vedette, ni liste, ni prochain jour', () => {
+    expect(decouperJournee([seance(1, '2026-12-09', 7, 8)], maintenant)).toEqual({ vedette: null, duJour: [], prochainJour: null });
+    expect(decouperJournee([], maintenant)).toEqual({ vedette: null, duJour: [], prochainJour: null });
+  });
+
+  test('une séance annulée n\'est jamais la vedette', () => {
+    const { vedette } = decouperJournee([seance(1, '2026-12-09', 10, 12, { status: 'annule' }), seance(2, '2026-12-09', 14, 15)], maintenant);
+    expect(vedette.session.id).toBe(2);
+  });
+});
+
+describe('accueil au nouveau style', () => {
+  test.each([['accueil', 'BlocChangements.jsx'], ['board', 'Spotlight.jsx'], ['app', '(onglets)/index.jsx']])('%s/%s : ni feuille de style maison, ni icônes Material, ni capitales espacées, ni point médian', (...chemin) => {
+    const source = lire(...chemin.flatMap((c) => c.split('/')));
+    expect(source).not.toMatch(/creerStyles|StyleSheet|MaterialCommunityIcons|letterSpacing|polices\.panneau|FlapTiles|DepartureRow/);
+    expect(source.replace(/^\s*(\/\/|\*|\/\*).*$/gm, '')).not.toMatch(/ · | {2}· /);
+  });
+
+  test('le panneau à volets et ses lignes de départ ne sont plus dans l\'application', () => {
+    expect(fs.existsSync(path.join(__dirname, '..', 'src', 'board', 'FlapTiles.jsx'))).toBe(false);
+    expect(fs.existsSync(path.join(__dirname, '..', 'src', 'board', 'DepartureRow.jsx'))).toBe(false);
+  });
+});

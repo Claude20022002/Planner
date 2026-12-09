@@ -1,0 +1,92 @@
+// Rôle : données de l'accueil (Aujourd'hui) : séances et alertes du tableau, copie hors ligne, séance en vedette, reste de la journée, supports du cours.
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { findSpotlight, groupByDay, toLocalISODate } from '../../../shared/session.js';
+import { maintenantEcole } from '../../../shared/dates.js';
+import { chargerAlertes, chargerSupports, chargerTableau } from '../api/donnees';
+import { ErreurApi } from '../api/client';
+import { ecrireCache, lireCache } from '../cache';
+import { HORIZON_TABLEAU_JOURS } from '../config';
+import useRafraichissement from '../hooks/useRafraichissement';
+
+// Les dates reviennent du cache en texte : on refait des objets Date
+const reviver = (s) => ({ ...s, start: s.start ? new Date(s.start) : null, end: s.end ? new Date(s.end) : null });
+
+/**
+ * Séances et alertes du tableau ; en cas d'échec, la dernière copie en cache (lecture seule).
+ * Retourne de quoi mettre l'écran à jour en une fois.
+ */
+const lireTableau = async (utilisateur, silencieux) => {
+  try {
+    const [{ seances }, alertes] = await Promise.all([chargerTableau(HORIZON_TABLEAU_JOURS), utilisateur ? chargerAlertes(utilisateur.id_user).catch(() => []) : []]);
+    const le = new Date();
+    ecrireCache('tableau', { seances, alertes }, le);
+    return { seances, alertes, le, etat: { chargement: false, erreur: false, horsLigne: false, le: le.toISOString(), rafraichit: false } };
+  } catch (erreur) {
+    const cache = await lireCache('tableau');
+    const horsLigne = erreur instanceof ErreurApi && erreur.code === 'RESEAU';
+    return {
+      seances: cache ? cache.donnees.seances.map(reviver) : null,
+      alertes: cache ? cache.donnees.alertes || [] : null,
+      le: new Date(),
+      etat: { chargement: false, erreur: !cache && !silencieux, horsLigne: Boolean(cache) && horsLigne, le: cache?.le ?? null, rafraichit: false },
+    };
+  }
+};
+
+/** Ce que montre l'accueil à cet instant : la vedette, le reste d'aujourd'hui (sans la vedette), le prochain jour de cours */
+export const decouperJournee = (seances, maintenant) => {
+  const aVenir = seances.filter((s) => !s.end || s.end > maintenant);
+  const vedette = findSpotlight(aVenir, maintenant);
+  const aujourdhui = toLocalISODate(maintenant);
+  const jours = groupByDay(aVenir);
+  const duJour = (jours.find((j) => j.date === aujourdhui)?.items ?? []).filter((s) => s.id !== vedette?.session.id);
+  return { vedette, duJour, prochainJour: jours.find((j) => j.date > aujourdhui) ?? null };
+};
+
+export default function useAccueil(utilisateur) {
+  const [seances, setSeances] = useState([]);
+  const [alertes, setAlertes] = useState([]);
+  const [supports, setSupports] = useState({});
+  const [etat, setEtat] = useState({ chargement: true, erreur: false, horsLigne: false, le: null, rafraichit: false });
+  const [maintenant, setMaintenant] = useState(() => maintenantEcole());
+
+  const charger = useCallback(
+    ({ silencieux = false } = {}) =>
+      lireTableau(utilisateur, silencieux).then((lu) => {
+        if (lu.seances) setSeances(lu.seances);
+        if (lu.alertes) setAlertes(lu.alertes);
+        // Maintenant à l'heure de l'école, dans le modèle des séances (M-10)
+        setMaintenant(maintenantEcole(lu.le));
+        setEtat(lu.etat);
+      }),
+    [utilisateur]
+  );
+
+  useEffect(() => {
+    // Le cache s'affiche tout de suite, la mise à jour arrive ensuite
+    lireCache('tableau').then((cache) => {
+      if (cache) {
+        setSeances(cache.donnees.seances.map(reviver));
+        setAlertes(cache.donnees.alertes || []);
+        setEtat((e) => ({ ...e, chargement: false, le: cache.le }));
+      }
+    });
+    charger();
+  }, [charger]);
+  useRafraichissement(charger);
+
+  const journee = useMemo(() => decouperJournee(seances, maintenant), [seances, maintenant]);
+  const codeVedette = journee.vedette?.session.courseCode;
+
+  // Supports du cours en vedette (bibliothèque) : discret si StudyLib est indisponible
+  useEffect(() => {
+    if (!codeVedette) return;
+    chargerSupports([codeVedette]).then(setSupports).catch(() => setSupports({}));
+  }, [codeVedette]);
+
+  const rafraichir = () => {
+    setEtat((e) => ({ ...e, rafraichit: true }));
+    charger();
+  };
+  return { ...journee, alertes, supports, etat, maintenant, codeVedette, charger, rafraichir };
+}
