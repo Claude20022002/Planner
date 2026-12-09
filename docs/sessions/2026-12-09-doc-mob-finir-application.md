@@ -37,6 +37,10 @@ Premier usage réel : l'application seule dans le fonctionnement de l'école pil
   4. points mineurs : la route `/hors-ligne` est ignorée, et la double authentification n'est que **possible** pour un enseignant (`mfa.js:22`), pas obligatoire.
 - **Alexis a codé** avant le visa (`feat/mob-02-code`, `feat/mob-02-appel`, `feat/mob-08-socle`, `feat/mob-08-ecrans`, `feat/mob-01-essai-telephone`). La proposition (question 17) : garder son code, corriger le plan, rebaser, et ne pas recoder.
 
+- **Lot 0 lancé** (chef, 9 déc. vers 22 h) :
+  - relecture de #450 et décisions du chef déposées pour Alexis dans `boiteslexis\entree6-12-09-2207-mob-02-relecture-et-lot-0.md`, hors du dépôt ; le chef la lui transmet ;
+  - protocole commun étendu sur `feat/mob-ab-c`, `ebbd2185` (`docs/recette/comparaison-abc.md`) : même périmètre pour A, B et C, deux tours, tâches T4 (appel en ligne) et T5 (appel sans réseau, tour 2 seulement), avis de deux enseignants.
+
 ## Vérifié
 
 - Faits du plan relus sur `origin/main` `cdbc7b3c` :
@@ -71,6 +75,7 @@ Les 20 questions du § 3, **répondues par le chef le 9 déc. au soir**, presque
 ## Reste à faire, dans l'ordre
 
 1. Plan validé (9 déc.) ; le coordinateur lui donne un identifiant et attribue les lots 1b et 6.
+1 bis. Lot 0, reste : Alexis corrige #450 et écrit l'avenant de MOB-08 natif ; le chef vise. Avenant au plan C (`mob-ab-c-version-c.md`) : son « Non compris » exclut encore le rôle enseignant, alors que les trois versions ont maintenant le même périmètre (question 4).
 2. Lot 0 : Alexis corrige #450 selon le § 4.6 ; protocole étendu à T4 et T5.
 3. Lots 1, 1b, 2, 5 et 6 en parallèle (§ 4.2) ; le coordinateur attribue 1b et 6.
 
