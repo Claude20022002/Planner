@@ -57,3 +57,11 @@ Copiés à la demande du chef, après relecture, pour compléter `conception-mob
 - les fichiers `agents/openai.yaml` et les images de `react-native-best-practices/references/images/` (6 Mo) ne sont pas copiés ; les liens vers ces images ne mènent nulle part.
 
 Mise à jour : relire ce qui a changé dans les deux dépôts, recopier, puis remettre la note de Planner en tête de chaque `SKILL.md`.
+
+## Skill d'écriture des textes de l'application (9 déc. 2026)
+
+| Dossier | Source | Version copiée | Licence |
+|---|---|---|---|
+| `humanizer` | [blader/humanizer](https://github.com/blader/humanizer), `SKILL.md` seul (consignes sans script ; `scripts/`, `agents/` et les greffons non copiés) | commit `a32f244`, version 4.0.0 | MIT (Siqi Chen, 2025) |
+
+Écrit pour l'anglais, relu avant copie : une note de Planner en tête adapte son usage au français de l'application. Mise à jour : relire ce qui a changé dans le dépôt, recopier, puis remettre la note.
