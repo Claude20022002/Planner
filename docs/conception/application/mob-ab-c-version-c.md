@@ -295,7 +295,7 @@ Pendant l'essai, `mobile/` est passé de la SDK 57 à la **SDK 58** (Expo Go du 
 | | |
 |---|---|
 | Origine | plan [« Finir l'application mobile »](mob-finir-application.md) (#469), **validé par le chef le 9 déc. au soir**, questions 2, 3, 4, 6, 7, 17 et 18 ; protocole commun étendu le même soir (`ebbd2185`) |
-| **Validé** | en attente du visa du chef (questions 22 à 25) |
+| **Validé** | **par le chef, le 9 déc. 2026 au soir** (questions 22 à 25 tranchées à l'outil de questions) |
 | Effet sur le plan | lève, pour C, les mots « le rôle enseignant, l'appel et l'appel hors ligne (B) » du § 1 (« Non compris ») et « Rôle enseignant, appel et appel hors ligne » du § 12 ; le reste de ces deux lignes tient, sauf ce que le point 6 ci-dessous change pour les absences |
 
 **Ce qui change**
@@ -309,7 +309,7 @@ Pendant l'essai, `mobile/` est passé de la SDK 57 à la **SDK 58** (Expo Go du 
    - **La logique de l'enseignant n'est pas écrite dans C.** Elle vient du socle d'Alexis, une fois fusionné sur `main` (lot 2 : PR A, route et rôle ; PR B, `appel/statuts.js`, accès aux données et écran d'appel de référence). C la reçoit en rebasant sur `main`, puis n'écrit que ses écrans.
 4. **Les écrans d'enseignant de C** (brief `conception-mobile`, style de C : UIX-10h, cartes, pilules, Lucide, `ui/Appui`) :
    - **Contexte** : enseignant en salle, debout, une main, réseau incertain. Tâche : faire l'appel de sa séance. Une action principale par écran (RI-01).
-   - **Onglets** (question 23) :
+   - **Onglets** (question 23 : **l'application de l'enseignant vient après**, l'étudiant d'abord ; les onglets ci-dessous restent une proposition, à trancher à ce moment-là) :
      - enseignant : Aujourd'hui · Planning · Compte ;
      - Scanner, Études et Ressources restent à l'étudiant ;
      - le rôle vient du socle (`roleDe`), les onglets sont à C.
@@ -359,7 +359,7 @@ Vérification sur l'émulateur à 320 dp, en clair et en sombre, texte à 200 %,
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 22 | **SDK Expo** : C est en SDK 58 (§ 14), `main` en 57 (`mobile/package.json` : `~57.0.27`). Avec un socle commun, les trois versions doivent partir du même SDK | passer `main` en SDK 58 par une PR à part, tirée du commit du § 14, **avant** les PR du socle ; A et B rebasent ensuite | | socle, tour 1 |
-| 23 | **Onglets de l'enseignant dans C** | Aujourd'hui · Planning · Compte ; l'appel s'ouvre depuis la séance, pas depuis un onglet | | écrans d'enseignant |
-| 24 | **Ordre** : C attend-elle la fusion du socle enseignant pour écrire ses écrans d'enseignant ? | oui (règle du socle commun) ; en attendant, l'étudiant ; mesure en l'état si le socle manque au tour 1 | | écrans d'enseignant |
-| 25 | **Les quatre lots du 9 déc.** (point 7) | la décision de 20 h 55 tient :<br>– Offres et Frise restent dans C (faits) ;<br>– Absences en diagrammes continue, à côté des justificatifs (lot 1b) ;<br>– les archives attendent leur migration.<br>La réponse à la question 7 du plan « Finir » est corrigée dans ce sens | | lots du 9 déc. |
+| 22 | **SDK Expo** : C est en SDK 58 (§ 14), `main` en 57 (`mobile/package.json` : `~57.0.27`). Avec un socle commun, les trois versions doivent partir du même SDK | passer `main` en SDK 58 par une PR à part, tirée du commit du § 14, **avant** les PR du socle ; A et B rebasent ensuite | main en SDK 58 d'abord, par une PR à part (9 déc.) | socle, tour 1 |
+| 23 | **Onglets de l'enseignant dans C** | Aujourd'hui · Planning · Compte ; l'appel s'ouvre depuis la séance, pas depuis un onglet | « App mobile de l'enseignant après » (9 déc.) : l'étudiant d'abord ; les onglets de l'enseignant se décident quand son tour vient | écrans d'enseignant |
+| 24 | **Ordre** : C attend-elle la fusion du socle enseignant pour écrire ses écrans d'enseignant ? | oui (règle du socle commun) ; en attendant, l'étudiant ; mesure en l'état si le socle manque au tour 1 | oui ; avenant visé (9 déc.) | écrans d'enseignant |
+| 25 | **Les quatre lots du 9 déc.** (point 7) | la décision de 20 h 55 tient :<br>– Offres et Frise restent dans C (faits) ;<br>– Absences en diagrammes continue, à côté des justificatifs (lot 1b) ;<br>– les archives attendent leur migration.<br>La réponse à la question 7 du plan « Finir » est corrigée dans ce sens | la décision de 20 h 55 tient (9 déc.) | lots du 9 déc. |
