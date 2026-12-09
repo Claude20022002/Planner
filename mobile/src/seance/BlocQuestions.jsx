@@ -13,10 +13,10 @@ import Bloc, { LigneBloc, VideBloc, useBloc } from './Bloc';
 import { estRepondue } from './donnees';
 
 /**
- * L'écran des questions (liste, fil, poser, signaler) est le lot de Cursor (réponse 37) :
- * tant qu'il n'est pas commité, le bloc se lit sans mener nulle part.
+ * L'écran des questions (liste, fil, poser, signaler) est le lot de Cursor (réponse 37), relu et commité
+ * le 9 déc. : le bloc y mène. Le drapeau permet de refermer les liens sans toucher au reste.
  */
-export const ECRAN_QUESTIONS = false;
+export const ECRAN_QUESTIONS = true;
 
 export default function BlocQuestions({ classe, nomCours, code }) {
   const { t } = useTranslation();

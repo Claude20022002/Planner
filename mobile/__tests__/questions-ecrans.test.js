@@ -1,6 +1,6 @@
 /**
  * Contrats des écrans de questions : la liste vient de donnees.js, l'envoi réessaie
- * avec la même référence, le drapeau du détail du cours n'est pas ouvert ici.
+ * avec la même référence, le détail du cours mène aux trois routes.
  */
 import fs from 'fs';
 import path from 'path';
@@ -31,6 +31,8 @@ test('les trois écrans disent la phrase de confidentialité, sans en-tête sur 
   expect(questions).not.toMatch(/X-Reference-Demande/);
 });
 
-test('le drapeau du détail du cours reste fermé', () => {
-  expect(lire('seance', 'BlocQuestions.jsx')).toMatch(/export const ECRAN_QUESTIONS = false/);
+test('le détail du cours mène aux trois routes des questions, qui existent', () => {
+  const bloc = lire('seance', 'BlocQuestions.jsx');
+  expect(bloc).toMatch(/export const ECRAN_QUESTIONS = true/);
+  for (const route of ['/questions/[classe]', '/questions/[classe]/[fil]', '/questions/[classe]/poser']) expect(bloc).toContain(`'${route}'`);
 });
