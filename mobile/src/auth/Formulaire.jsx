@@ -80,8 +80,8 @@ export function ChampMotDePasse({ libelle, aide, ...props }) {
       <Libelle texte={libelle} />
       <View className={`${CHAMP} flex-row items-center`}>
         <TextInput
-          className="flex-1 pl-4 font-texte text-base text-lettre"
-          style={{ minHeight: CIBLE_TACTILE + 4 }}
+          className="flex-1 font-texte text-base text-lettre"
+          style={{ minHeight: CIBLE_TACTILE + 4, paddingStart: 16 }}
           placeholderTextColor={couleurs.lettreAttenuee}
           secureTextEntry={!visible}
           autoCapitalize="none"

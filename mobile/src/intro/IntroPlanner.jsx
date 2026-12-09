@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   ecran: { backgroundColor: couleurs.ecran, alignItems: 'center', justifyContent: 'center', zIndex: 10 },
   centre: { width: D.largeur + 48, alignItems: 'center', justifyContent: 'center' },
   // chaque calque du logo est posé sur les autres, à la taille exacte du logo
-  calque: { position: 'absolute', top: 0, left: 0, width: D.largeur, height: D.hauteur },
+  calque: { position: 'absolute', top: 0, start: 0, width: D.largeur, height: D.hauteur },
   // absoluteFillObject n'existe plus en React Native 0.86 : son étalement ne donnait rien, et l'école tombait sous le logo
   ecole: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: 18, paddingHorizontal: MARGE_ECOLE },
   cadreLogo: { backgroundColor: couleurs.blanc, borderRadius: 14, paddingHorizontal: CADRE_LOGO.cote, paddingVertical: CADRE_LOGO.haut },

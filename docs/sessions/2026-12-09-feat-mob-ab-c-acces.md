@@ -5,7 +5,7 @@
 | Fait par | Claude Code (Opus 5.5), pour WhissyMt |
 | Chantier | MOB |
 | Dossier de travail | `..\travaux-planner\mob-ab-c-acces` (branche issue de `fix/mob-ab-c-bouton-acces`, `5276a975`) |
-| Dernier commit | `05df6df3`, puis cette fiche |
+| Dernier commit | `05df6df3`, cette fiche, puis les propriétés logiques (RI-41) |
 
 ## Objectif de la session
 
