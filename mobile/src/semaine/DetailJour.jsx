@@ -1,4 +1,4 @@
-// Rôle : détail d'un jour (événements, examens, séances), commun aux vues Jour et Mois du Planning ; cartes du nouveau style (avenant 2, § 10).
+// Rôle : détail d'un jour (événements, examens, séances), sous le calendrier de la vue Mois du Planning ; cartes du nouveau style (avenant 2, § 10).
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Briefcase from 'lucide-react-native/icons/briefcase';
@@ -16,7 +16,7 @@ import { evenementsDuJour, examensDuJour, seancesDuJour } from './jour';
 export const ICONE_EVENEMENT = { vacances: TreePalm, ferie: Flag, examen: School, ramadan: Moon, stage: Briefcase, autre: CalendarHeart };
 const heureCourte = (h) => (typeof h === 'string' ? h.slice(0, 5) : '');
 
-/** `titre` : faux pour la vue Jour, dont la date est déjà dans la barre de navigation ; `cascade` : la clé de l'écran, pour l'apparition des cartes */
+/** `titre` : faux si la date est déjà affichée au-dessus ; `cascade` : la clé de l'écran, pour l'apparition des cartes */
 export default function DetailJour({ jour, seances, evenements = [], examens = [], onSeance, titre = true, cascade = null }) {
   const { t, i18n } = useTranslation();
   const { couleurs } = useTheme();

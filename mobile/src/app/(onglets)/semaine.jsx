@@ -1,4 +1,4 @@
-// Rôle : onglet Planning : Jour (à l'ouverture), Liste, Semaine en grille et Mois, avec lecture hors ligne (avenant 2, § 10).
+// Rôle : onglet Planning : Semaine en grille (à l'ouverture), Mois et Liste, avec lecture hors ligne (avenant 2, § 10).
 import { useMemo } from 'react';
 import { RefreshControl, ScrollView, SectionList, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -14,7 +14,6 @@ import { ouvrirSeance } from '../../seance/ouvrir';
 import BarreVues from '../../semaine/BarreVues';
 import CarteSeance from '../../semaine/CarteSeance';
 import GrilleSemaine from '../../semaine/GrilleSemaine';
-import VueJour from '../../semaine/VueJour';
 import VueMois from '../../semaine/VueMois';
 import usePlanning, { AUCUNE } from '../../semaine/usePlanning';
 
@@ -23,9 +22,10 @@ const majuscule = (texte) => texte.charAt(0).toUpperCase() + texte.slice(1);
 const CASCADE = 'planning';
 
 /**
- * Planning, à la manière d'un agenda d'étudiant : le jour, la liste des séances par jour, la grille
- * horaire de la semaine, ou le mois en calendrier. Toucher une séance ouvre son détail. La vue
- * choisie est retenue sur l'appareil ; la première fois, c'est le jour.
+ * Planning, à la manière d'un agenda d'étudiant : la grille horaire de la semaine, le mois en
+ * calendrier, ou la liste des séances par jour. Pas de vue Jour : la journée est dans l'onglet
+ * Aujourd'hui (chef, 9 déc.). Toucher une séance ouvre son détail. La vue choisie est retenue sur
+ * l'appareil ; la première fois, c'est la semaine.
  */
 export default function Semaine() {
   const { couleurs } = useTheme();
@@ -45,9 +45,7 @@ export default function Semaine() {
   const sections = useMemo(() => groupByDay(seances).map(({ date, items }) => ({ title: formatDayLabel(date, i18n.language), data: items })), [seances, i18n.language]);
   const langue = i18n.language === 'en' ? 'en-GB' : 'fr-FR';
   // Casse normale : seule la première lettre en majuscule (« Novembre 2026 », « Semaine du 16 novembre »)
-  const libelle = majuscule(p.parJour
-    ? new Date(`${p.jourChoisi}T12:00:00`).toLocaleDateString(langue, { weekday: 'long', day: 'numeric', month: 'long' })
-    : p.parMois
+  const libelle = majuscule(p.parMois
     ? p.mois.toLocaleDateString(langue, { month: 'long', year: 'numeric' })
     : t('board.weekTitle', { date: formatDayLabel(toLocalISODate(p.lundi), i18n.language, { weekday: undefined }) }));
 
@@ -77,11 +75,6 @@ export default function Semaine() {
           {...defiler}
           ListEmptyComponent={vide}
         />
-      ) : null}
-      {aJour && vue === 'jour' ? (
-        <ScrollView {...defiler}>
-          {resultat.erreur ? vide : <VueJour lundi={p.lundi} jourChoisi={p.jourChoisi} choisir={p.setJourChoisi} seances={seances} evenements={evenements} examens={examens} onSeance={ouvrir} cascade={CASCADE} />}
-        </ScrollView>
       ) : null}
       {aJour && vue === 'grille' ? <GrilleSemaine lundi={p.lundi} seances={seances} onSeance={ouvrir} /> : null}
       {aJour && vue === 'mois' ? (

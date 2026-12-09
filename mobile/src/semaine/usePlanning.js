@@ -1,4 +1,4 @@
-// Rôle : état et lecture des données de l'onglet Planning : vue retenue (Jour par défaut), période affichée, copie hors ligne, navigation.
+// Rôle : état et lecture des données de l'onglet Planning : vue retenue (Semaine par défaut), période affichée, copie hors ligne, navigation.
 import { useCallback, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { toLocalISODate } from '../../../shared/session.js';
@@ -6,12 +6,12 @@ import { maintenantEcole } from '../../../shared/dates.js';
 import { chargerSeances } from '../api/donnees';
 import { ecrireCache, lireCache } from '../cache';
 import useRafraichissement from '../hooks/useRafraichissement';
-import { decalerJour, jourDansLaSemaine, lundiDuJour } from './jour';
 import { debutGrilleMois } from './mois';
 
-export const VUES = ['jour', 'liste', 'grille', 'mois'];
-/** Vue à l'ouverture quand aucune n'a été choisie (§ 10, question 43) ; ensuite, la dernière vue choisie est gardée */
-export const VUE_PAR_DEFAUT = 'jour';
+/** Plus de vue Jour (chef, 9 déc., 11 h 25) : la journée est déjà dans l'onglet Aujourd'hui */
+export const VUES = ['liste', 'grille', 'mois'];
+/** Vue à l'ouverture quand aucune n'a été choisie (chef, 9 déc.) ; ensuite, la dernière vue choisie est gardée */
+export const VUE_PAR_DEFAUT = 'grille';
 export const CLE_VUE = 'iplanner.semaine.vue';
 export const AUCUNE = [];
 
@@ -28,7 +28,7 @@ const decaler = (date, jours) => {
 const premierDuMois = (date) => new Date(date.getFullYear(), date.getMonth(), 1);
 const reviver = (s) => ({ ...s, start: s.start ? new Date(s.start) : null, end: s.end ? new Date(s.end) : null });
 
-/** La vue à montrer : la vue gardée si elle existe encore, sinon la vue par défaut */
+/** La vue à montrer : la vue gardée si elle existe encore, sinon la vue par défaut (« jour », gardé avant le 9 déc., retombe sur Semaine) */
 export const vueRetenue = (gardee) => (VUES.includes(gardee) ? gardee : VUE_PAR_DEFAUT);
 
 /**
@@ -77,19 +77,12 @@ export default function usePlanning(dateDuLien) {
       .then((gardee) => setVue(vueRetenue(gardee)));
   }, []);
   const choisirVue = (v) => {
-    if (v === 'jour') {
-      // Depuis le mois, la semaine suit le jour touché ; sinon le jour reste dans la semaine affichée
-      const base = vue === 'mois' ? lundiDuJour(jourChoisi) : lundi;
-      setLundi(base);
-      setJourChoisi(jourDansLaSemaine(jourChoisi, base, toLocalISODate(maintenantEcole())));
-    }
     setVue(v);
     AsyncStorage.setItem(CLE_VUE, v).catch(() => {});
   };
 
-  // Période lue : la semaine (jour, liste, grille) ou les six semaines affichées du mois
+  // Période lue : la semaine (liste, grille) ou les six semaines affichées du mois
   const parMois = vue === 'mois';
-  const parJour = vue === 'jour';
   const du = parMois ? debutGrilleMois(mois) : lundi;
   const au = parMois ? decaler(du, 41) : decaler(lundi, 5);
   const cle = parMois ? `mois.${toLocalISODate(mois)}` : `semaine.${toLocalISODate(lundi)}`;
@@ -109,11 +102,7 @@ export default function usePlanning(dateDuLien) {
   useRafraichissement(charger);
 
   const avancer = (sens) => {
-    if (parJour) {
-      const jour = decalerJour(jourChoisi, sens);
-      setJourChoisi(jour);
-      setLundi(lundiDuJour(jour));
-    } else if (parMois) {
+    if (parMois) {
       const suivant = new Date(mois.getFullYear(), mois.getMonth() + sens, 1);
       setMois(suivant);
       setJourChoisi(toLocalISODate(suivant));
@@ -125,9 +114,7 @@ export default function usePlanning(dateDuLien) {
     setMois(premierDuMois(ici));
     setJourChoisi(toLocalISODate(ici));
   };
-  const actuel = parJour
-    ? jourChoisi === toLocalISODate(maintenantEcole())
-    : parMois
+  const actuel = parMois
     ? mois.getMonth() === maintenantEcole().getMonth() && mois.getFullYear() === maintenantEcole().getFullYear()
     : toLocalISODate(lundi) === toLocalISODate(lundiDe(maintenantEcole()));
   const rafraichir = () => {
@@ -135,5 +122,5 @@ export default function usePlanning(dateDuLien) {
     charger();
   };
 
-  return { vue, parJour, parMois, choisirVue, lundi, mois, jourChoisi, setJourChoisi, resultat, aJour, rafraichit, rafraichir, avancer, revenir, actuel };
+  return { vue, parMois, choisirVue, lundi, mois, jourChoisi, setJourChoisi, resultat, aJour, rafraichit, rafraichir, avancer, revenir, actuel };
 }

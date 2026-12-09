@@ -1,4 +1,4 @@
-// Rôle : logique du Planning refait (avenant 2, § 10) : vue Jour par défaut, lieu et séance en cours, points du mois, disposition de la grille, cascade ; pas de point médian entre deux mots.
+// Rôle : logique du Planning refait (avenant 2, § 10) : Semaine par défaut et plus de vue Jour, marge sous le mois, lieu et séance en cours, points du mois, disposition de la grille, cascade ; pas de point médian entre deux mots.
 import fs from 'fs';
 import path from 'path';
 import { estEnCours, lieuSeance } from '../src/semaine/lieu';
@@ -15,19 +15,25 @@ const t = (cle) => (cle === 'app.distanciel' ? 'À distance' : cle);
 const lire = (...m) => fs.readFileSync(path.join(__dirname, '..', 'src', ...m), 'utf8');
 
 describe('vue à l\'ouverture', () => {
-  test('le Planning s\'ouvre sur Jour quand rien n\'est gardé (réponse 43)', () => {
-    expect(VUE_PAR_DEFAUT).toBe('jour');
-    expect(vueRetenue(null)).toBe('jour');
-    expect(vueRetenue(undefined)).toBe('jour');
+  test('le Planning s\'ouvre sur Semaine quand rien n\'est gardé (chef, 9 déc.)', () => {
+    expect(VUE_PAR_DEFAUT).toBe('grille');
+    expect(vueRetenue(null)).toBe('grille');
+    expect(vueRetenue(undefined)).toBe('grille');
   });
 
-  test('la dernière vue choisie est gardée ; une valeur inconnue retombe sur Jour', () => {
+  test('la dernière vue choisie est gardée ; une valeur inconnue retombe sur Semaine', () => {
     for (const v of VUES) expect(vueRetenue(v)).toBe(v);
-    expect(vueRetenue('agenda')).toBe('jour');
+    expect(vueRetenue('agenda')).toBe('grille');
   });
 
-  test('les quatre vues sont celles du chef : Jour, Liste, Semaine, Mois', () => {
-    expect(VUES).toEqual(['jour', 'liste', 'grille', 'mois']);
+  test('« jour », gardé sur le téléphone avant le retrait de la vue Jour, retombe sur Semaine', () => {
+    expect(vueRetenue('jour')).toBe('grille');
+  });
+
+  test('trois vues : Liste, Semaine, Mois ; plus de vue Jour (chef, 9 déc., 11 h 25)', () => {
+    expect(VUES).toEqual(['liste', 'grille', 'mois']);
+    expect(fs.existsSync(path.join(__dirname, '..', 'src', 'semaine', 'VueJour.jsx'))).toBe(false);
+    expect(lire('app', '(onglets)', 'semaine.jsx')).not.toMatch(/VueJour|parJour|vue === 'jour'/);
   });
 });
 
@@ -76,6 +82,13 @@ describe('vue Mois', () => {
     expect(pointsDuJour(liste, 1)).toMatchObject({ examen: true, reste: 3 });
     expect(pointsDuJour(liste, 1).cours).toHaveLength(2);
     expect(pointsDuJour([], 0)).toEqual({ cours: [], examen: false, reste: 0 });
+  });
+
+  test('le mois et ses trois cartes défilent jusqu\'au-dessus de la barre d\'onglets flottante', () => {
+    const ecran = lire('app', '(onglets)', 'semaine.jsx');
+    expect(ecran).toMatch(/useMargeOnglets\(\)/);
+    expect(ecran).toMatch(/contentContainerStyle: \{ paddingBottom: margeBas \}/);
+    expect(ecran).toMatch(/vue === 'mois' \? \(\s*<ScrollView \{\.\.\.defiler\}>/);
   });
 
   test('bilan : les jours du mois seulement, sans les séances annulées ou à reprogrammer', () => {
@@ -140,7 +153,7 @@ describe('cascade d\'apparition', () => {
 });
 
 describe('Planning au nouveau style', () => {
-  const fichiers = ['CarteSeance.jsx', 'DetailJour.jsx', 'VueJour.jsx', 'VueMois.jsx', 'GrilleSemaine.jsx', 'BarreVues.jsx', 'lieu.js', 'mois.js'];
+  const fichiers = ['CarteSeance.jsx', 'DetailJour.jsx', 'VueMois.jsx', 'GrilleSemaine.jsx', 'BarreVues.jsx', 'lieu.js', 'mois.js'];
 
   test.each(fichiers)('%s : ni feuille de style maison, ni icônes Material, ni capitales espacées, ni point médian entre deux mots', (f) => {
     const source = lire('semaine', f);
