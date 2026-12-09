@@ -15,7 +15,7 @@ Règles communes à tous les écrans (§ 10) : NativeWind et Lucide, `ui/Appui`,
 | Écran | Fichier | Contenu attendu | État | Propriétaire | Priorité |
 |---|---|---|---|---|---|
 | Aujourd'hui | `(onglets)/index.jsx` | prochaine séance, changements, reste du jour, prochain jour de cours, **À venir** (examens, événements, vacances), **Annonces** | fait (`45e116d9`) | Claude | P0 |
-| Planning | `(onglets)/semaine.jsx`, `src/semaine/*` | Semaine (à l'ouverture), Mois avec ses trois cartes, Liste (gardée, chef, 9 déc.) ; vue Jour retirée | fait (PR #460) | Whissy | P0 |
+| Planning | `(onglets)/semaine.jsx`, `src/semaine/*` | Semaine (à l'ouverture), Mois avec ses trois cartes (un événement du jour ouvre son écran), Liste (gardée, chef, 9 déc.) ; vue Jour retirée | fait (PR #460) | Whissy | P0 |
 | Scanner | `(onglets)/scan.jsx`, `scanner.jsx` | présence, rejoindre un quiz ou un jeu diffusé | fait (Cursor) | Cursor | — |
 | Études | `(onglets)/etudes.jsx` | cours et supports, absences, examens, calendrier | fait | Cursor | P1 : cascade |
 | Ressources | `(onglets)/ressources.jsx` | offres de stage, partager mon stage, bibliothèque | fait | Cursor | P1 : cascade |
@@ -33,7 +33,7 @@ Règles communes à tous les écrans (§ 10) : NativeWind et Lucide, `ui/Appui`,
 | Partager mon stage | `stage/partager.jsx` | retour d'expérience, note, photo | Cursor | — |
 | Bibliothèque, module, document | `(onglets)/bibliotheque.jsx`, `module/[code].jsx`, `document/[id].jsx` | supports, avis de stage, idées de projets | Cursor | — |
 | Cours d'une classe, questions | `cours/[classe].jsx`, `questions/[classe]/*` | supports du cours, questions de classe | Cursor | — |
-| Absences, examens, calendrier | `etudes/*.jsx` | taux d'absence, convocations, année | Cursor | P1 |
+| Absences, examens, calendrier | `etudes/*.jsx` | taux d'absence, convocations, année ; toucher un événement ouvre son écran | Cursor | P1 |
 | Quiz, jeux, résultats | `quiz.jsx`, `quiz-direct/[id].jsx`, `jeu-direct/[id].jsx`, `partie/[id].jsx`, `resultats/[id].jsx`, `simulation.jsx`, `terminal.jsx`, `(onglets)/jeux.jsx` | ouverts par le scan seulement | Cursor | — |
 | Devoir | `devoir/[id].jsx` | caché (`DEVOIRS_ACTIFS`) | Cursor | — |
 | Téléphone | `telephone.jsx` | appareil de présence | Cursor | — |
