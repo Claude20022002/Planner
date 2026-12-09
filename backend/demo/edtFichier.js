@@ -3,6 +3,8 @@
 const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
 const HEURE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const STATUTS = ["planifie", "reporte", "a_reprogrammer", "annule"];
+const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
 /** Jour de la semaine d'une date « AAAA-MM-JJ », au sens du calendrier (sans fuseau) */
 export const jourDe = (date) => {
@@ -47,6 +49,7 @@ export const erreursFichier = (donnees) => {
         if (!s?.enseignant) erreurs.push(`${ou} : « enseignant » manque`);
         if (!s?.salle && !s?.distanciel) erreurs.push(`${ou} : une « salle », ou « distanciel » à true`);
         if (DATE.test(s?.date ?? "") && jourDe(s.date) === "dimanche") erreurs.push(`${ou} : un dimanche`);
+        if (s?.statut && !STATUTS.includes(s.statut)) erreurs.push(`${ou} : statut parmi ${STATUTS.join(", ")}`);
     });
     (donnees.evenements ?? []).forEach((e, i) => {
         if (!e?.titre || !DATE.test(e?.date ?? "")) erreurs.push(`événement ${i + 1} : « titre » et « date » attendus`);
@@ -58,4 +61,25 @@ export const erreursFichier = (donnees) => {
 export const periode = (seances) => {
     const dates = seances.map((s) => s.date).sort();
     return { du: dates[0], au: dates[dates.length - 1] };
+};
+
+/**
+ * Une alerte par cours reporté ou annulé (deux créneaux du même cours le même jour n'en font qu'une),
+ * sur le modèle du courriel de la planification : cours, jour, enseignant, motif.
+ */
+export const messageReport = (seances) => {
+    const vus = new Map();
+    for (const s of seances) {
+        const cle = `${s.date}|${s.cours}`;
+        if (!vus.has(cle)) vus.set(cle, s);
+    }
+    return [...vus.values()].map((s) => {
+        const [, m, j] = s.date.split("-").map(Number);
+        const annule = s.statut === "annule";
+        const quand = `${jourDe(s.date)} ${j} ${MOIS[m - 1]}, ${s.debut.replace(":", " h ")}`;
+        return {
+            titre: `${annule ? "Séance annulée" : "Séance reportée"} : ${s.cours}`,
+            message: `La séance du ${quand} avec ${s.enseignant} est ${annule ? "annulée" : "reportée à une date ultérieure"}${s.motif ? ` (${s.motif})` : ""}.`,
+        };
+    });
 };

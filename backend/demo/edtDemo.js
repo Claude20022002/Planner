@@ -5,8 +5,9 @@ import { pathToFileURL } from "node:url";
 import { Op } from "sequelize";
 import sequelize, { testConnection } from "../config/db.js";
 import { Affectation, Appartenir, Campus, Cours, Creneau, Enseignant, Evenement, Groupe, Salle, Users } from "../models/index.js";
+import { creerNotification } from "../utils/notificationHelper.js";
 import { hashPassword } from "../utils/passwordHelper.js";
-import { codeCours, dureeMinutes, erreursFichier, jourDe, periode } from "./edtFichier.js";
+import { codeCours, dureeMinutes, erreursFichier, jourDe, messageReport, periode } from "./edtFichier.js";
 
 /**
  * Lancement : node demo/edtDemo.js <fichier.json> [--remplacer]
@@ -57,6 +58,7 @@ export const chargerEdtDemo = async (donnees, { remplacer = false } = {}) => {
             bilan.retirees = await Affectation.destroy({ where: { id_groupe: { [Op.in]: groupes }, date_seance: { [Op.between]: [du, au] } } });
         }
         const enseignants = new Map();
+        const reports = [];
         for (const s of donnees.seances) {
             const [cours, coursCree] = await Cours.findOrCreate({
                 where: { nom_cours: s.cours, id_filiere: groupe.id_filiere },
@@ -73,9 +75,10 @@ export const chargerEdtDemo = async (donnees, { remplacer = false } = {}) => {
             const enseignant = await enseignantPour(s.enseignant, enseignants);
             const [, cree] = await Affectation.findOrCreate({
                 where: { date_seance: s.date, id_creneau: creneau.id_creneau, id_groupe: groupe.id_groupe },
-                defaults: { id_cours: cours.id_cours, id_user_enseignant: enseignant.id_user, id_salle: salle?.id_salle ?? null, id_user_admin: admin.id_user, statut: "planifie", commentaire: s.commentaire ?? (s.distanciel ? "En distanciel" : null) },
+                defaults: { id_cours: cours.id_cours, id_user_enseignant: enseignant.id_user, id_salle: salle?.id_salle ?? null, id_user_admin: admin.id_user, statut: s.statut || "planifie", commentaire: s.motif ?? s.commentaire ?? (s.distanciel ? "En distanciel" : null) },
             });
             if (cree) bilan.seances += 1;
+            if (cree && s.notifier) reports.push(s);
         }
         for (const e of donnees.evenements ?? []) {
             const [, cree] = await Evenement.findOrCreate({
@@ -87,6 +90,11 @@ export const chargerEdtDemo = async (donnees, { remplacer = false } = {}) => {
         if (donnees.etudiant) {
             const etudiant = await Users.findOne({ where: { [Op.or]: [{ email: donnees.etudiant }, { identifiant: donnees.etudiant }] } });
             if (etudiant) await Appartenir.findOrCreate({ where: { id_user_etudiant: etudiant.id_user, id_groupe: groupe.id_groupe } });
+            // Une séance reportée prévient l'étudiant, comme le courriel de la planification, mais dans l'application
+            for (const message of etudiant ? messageReport(reports) : []) {
+                await creerNotification({ id_user: etudiant.id_user, ...message, type_notification: "warning" });
+                bilan.alertes = (bilan.alertes ?? 0) + 1;
+            }
         }
         return bilan;
     });
@@ -101,7 +109,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     try {
         await testConnection();
         const bilan = await chargerEdtDemo(JSON.parse(fs.readFileSync(fichier, "utf8")), { remplacer: process.argv.includes("--remplacer") });
-        console.log(`Emploi du temps de démo : ${bilan.seances} séance(s) ajoutée(s), ${bilan.cours} cours créé(s), ${bilan.evenements} jour(s) sans cours, ${bilan.retirees} ancienne(s) séance(s) retirée(s).`);
+        console.log(`Emploi du temps de démo : ${bilan.seances} séance(s) ajoutée(s), ${bilan.cours} cours créé(s), ${bilan.evenements} jour(s) sans cours, ${bilan.retirees} ancienne(s) séance(s) retirée(s), ${bilan.alertes ?? 0} alerte(s) envoyée(s).`);
     } finally {
         await sequelize.close();
     }
