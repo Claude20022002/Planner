@@ -1,4 +1,4 @@
-// Rôle : onglet Aujourd'hui : la prochaine séance en tête, puis ce qui demande attention (changements), puis le reste de la journée (avenant 2, § 10).
+// Rôle : onglet Aujourd'hui : la prochaine séance en tête, les changements, le reste de la journée, le prochain jour de cours, puis ce qui arrive (examens, jours sans cours) et les annonces.
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,9 @@ import { ouvrirSeance } from '../../seance/ouvrir';
 import { useAuth } from '../../auth/AuthContext';
 import useAccueil from '../../accueil/useAccueil';
 import BlocChangements, { ALERTES_AFFICHEES } from '../../accueil/BlocChangements';
+import BlocAVenir from '../../accueil/BlocAVenir';
+import { annoncesRecentes, elementsAVenir } from '../../accueil/aVenir';
+import useAVenir from '../../accueil/useAVenir';
 import CarteSeance from '../../semaine/CarteSeance';
 import { CIBLE_TACTILE, useTheme } from '../../theme';
 import Apparition, { useCascade } from '../../ui/Apparition';
@@ -30,6 +33,9 @@ export default function Accueil() {
   const { utilisateur } = useAuth();
   const a = useAccueil(utilisateur);
   const { etat, vedette, duJour, prochainJour, alertes } = a;
+  const av = useAVenir();
+  const aVenir = elementsAVenir({ seances: a.seances, evenements: av.evenements, examens: av.examens, maintenant: a.maintenant });
+  const annonces = annoncesRecentes(av.annonces);
   useCascade(CASCADE, !etat.chargement);
   const langue = i18n.language === 'en' ? 'en-GB' : 'fr-FR';
   const ouvrir = (s) => ouvrirSeance(router, s);
@@ -50,7 +56,7 @@ export default function Accueil() {
       <ScrollView
         contentContainerStyle={{ paddingBottom: margeBas }}
         scrollIndicatorInsets={{ bottom: margeBas }}
-        refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={a.rafraichir} tintColor={couleurs.lettre} colors={[couleurs.accent]} />}
+        refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={() => { a.rafraichir(); av.charger(); }} tintColor={couleurs.lettre} colors={[couleurs.accent]} />}
       >
         {etat.le ? <Message discret>{t(etat.horsLigne ? 'app.tableau.horsLigne' : 'app.tableau.misAJour', { heure: new Date(etat.le).toLocaleTimeString(langue, { hour: '2-digit', minute: '2-digit' }) })}</Message> : null}
         {etat.erreur ? (
@@ -100,6 +106,8 @@ export default function Accueil() {
             ))}
           </View>
         ) : null}
+
+        <BlocAVenir elements={aVenir} annonces={annonces} cascade={CASCADE} rang={rangSeances + duJour.length + (prochainJour?.items.length ?? 0)} />
       </ScrollView>
     </Ecran>
   );

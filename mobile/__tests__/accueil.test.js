@@ -40,6 +40,12 @@ describe('journée de l\'accueil', () => {
     expect(deux.prochainJour.items.map((s) => s.id)).toEqual([2]);
   });
 
+  test('le bas ne reste pas vide : un jour vidé par la vedette laisse place au jour de cours suivant', () => {
+    const { prochainJour } = decouperJournee([seance(1, '2026-12-10', 9, 11), seance(2, '2026-12-11', 14, 16)], maintenant);
+    expect(prochainJour.date).toBe('2026-12-11');
+    expect(prochainJour.items.map((s) => s.id)).toEqual([2]);
+  });
+
   test('une séance annulée n\'est jamais la vedette', () => {
     const { vedette } = decouperJournee([seance(1, '2026-12-09', 10, 12, { status: 'annule' }), seance(2, '2026-12-09', 14, 15)], maintenant);
     expect(vedette.session.id).toBe(2);
