@@ -120,6 +120,17 @@ test('la photo de profil est un rond local, avec une phrase si l’accès est re
   expect(textesCompte('fr').photoRefusee).not.toMatch(/ · /);
 });
 
+test('Ressources et le Compte jouent la cascade une seule fois par écran', () => {
+  const ressources = lire('app', '(onglets)', 'ressources.jsx');
+  const compte = lire('app', '(onglets)', 'compte.jsx');
+  expect(ressources.match(/useCascade\(/g)).toHaveLength(1);
+  expect(ressources).toMatch(/useCascade\(CASCADE, !vide\)/);
+  expect(ressources).toMatch(/<Apparition /);
+  expect(compte.match(/useCascade\(/g)).toHaveLength(1);
+  expect(compte).toMatch(/useCascade\(CASCADE, true\)/);
+  expect(compte).toMatch(/<Apparition /);
+});
+
 test('Ressources garde les lignes de menu et dit quand la liste est vide', () => {
   const ressources = lire('app', '(onglets)', 'ressources.jsx');
   expect(ressources).toMatch(/LigneMenu/);

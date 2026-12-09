@@ -18,10 +18,17 @@ import { desinscrireDesNotifications, inscrireAuxNotifications, notificationsAct
 import { MODES, usePreferenceTheme, useTheme } from '../../theme';
 import { useMargeOnglets } from '../../verre/Verre';
 import { ajouterAuCalendrier } from '../../agenda';
+import Apparition, { useCascade } from '../../ui/Apparition';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import Icone from '../../ui/Icone';
 import { changerHaptique, haptiqueActif } from '../../ui/haptique';
+
+const CASCADE = 'compte';
+
+function Bloc({ rang, children }) {
+  return <Apparition cle={CASCADE} rang={rang}>{children}</Apparition>;
+}
 
 function Filet() {
   return <View className="ml-4 h-px bg-filet" />;
@@ -50,7 +57,7 @@ function LigneLien({ titre, aide, onPress }) {
   );
 }
 
-/** Compte : identité, réglages groupés, déconnexion. L'école est déjà dans le badge de l'en-tête. */
+/** Compte ouvert depuis l'avatar : un retour en haut, les groupes apparaissent une fois. */
 export default function Compte() {
   const { couleurs } = useTheme();
   const margeBas = useMargeOnglets();
@@ -63,6 +70,7 @@ export default function Compte() {
   const [alertes, setAlertes] = useState(false);
   const [vibrations, setVibrations] = useState(haptiqueActif());
   const [occupe, setOccupe] = useState(false);
+  useCascade(CASCADE, true);
 
   useEffect(() => {
     notificationsActives().then(setAlertes);
@@ -90,8 +98,11 @@ export default function Compte() {
       retour={<BoutonEntete icone={ChevronLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}
     >
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas }} scrollIndicatorInsets={{ bottom: margeBas }}>
-        <PhotoProfil key={utilisateur?.id_user ?? 'aucun'} utilisateur={utilisateur} textes={textes} />
+        <Bloc rang={0}>
+          <PhotoProfil key={utilisateur?.id_user ?? 'aucun'} utilisateur={utilisateur} textes={textes} />
+        </Bloc>
 
+        <Bloc rang={1}>
         <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
           <View className="min-h-12 flex-row items-center gap-3 px-4 py-3">
             <View className="flex-1">
@@ -103,7 +114,9 @@ export default function Compte() {
           <Filet />
           <LigneLien titre={t('app.compte.telephone')} aide={t('app.compte.telephoneAide')} onPress={() => router.push('/telephone')} />
         </View>
+        </Bloc>
 
+        <Bloc rang={2}>
         <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
           <Text className="px-4 pt-3 font-texte text-sm text-lettre-attenuee">{t('app.compte.langue')}</Text>
           <View accessibilityRole="radiogroup" accessibilityLabel={t('app.compte.langue')}>
@@ -138,10 +151,16 @@ export default function Compte() {
             />
           </View>
         </View>
+        </Bloc>
 
-        <GroupeSurLeWeb role={utilisateur?.role} textes={textes} langue={i18n.language} />
-        <GroupeCarriere key={utilisateur?.id_user ?? 'aucun'} idUser={utilisateur?.id_user} textes={textes} langue={i18n.language} />
+        <Bloc rang={3}>
+          <GroupeSurLeWeb role={utilisateur?.role} textes={textes} langue={i18n.language} />
+        </Bloc>
+        <Bloc rang={4}>
+          <GroupeCarriere key={utilisateur?.id_user ?? 'aucun'} idUser={utilisateur?.id_user} textes={textes} langue={i18n.language} />
+        </Bloc>
 
+        <Bloc rang={5}>
         <View className="mx-4 mt-6 rounded-petit bg-cellule px-4 py-3">
           <Text className="font-demi text-base text-lettre">{t('app.compte.agenda')}</Text>
           <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{t('app.compte.agendaAide')}</Text>
@@ -154,16 +173,21 @@ export default function Compte() {
           </Appui>
           {erreurAgenda ? <Text className="mt-2 font-texte text-sm text-lettre-attenuee">{t('app.compte.agendaErreur')}</Text> : null}
         </View>
+        </Bloc>
 
-        <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
-          <LigneLien titre={t('app.connexion.motDePasse')} aide={textes.motDePasseAide} onPress={() => router.push('/changer-mot-de-passe')} />
-        </View>
+        <Bloc rang={6}>
+          <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
+            <LigneLien titre={t('app.connexion.motDePasse')} aide={textes.motDePasseAide} onPress={() => router.push('/changer-mot-de-passe')} />
+          </View>
+        </Bloc>
 
-        <View className="mx-4 mt-8 overflow-hidden rounded-petit bg-cellule">
-          <Appui onPress={deconnexion} accessibilityRole="button" accessibilityLabel={t('app.compte.deconnexion')} className="min-h-12 items-center justify-center px-4 py-3">
-            <Text className="font-demi text-base text-annule">{t('app.compte.deconnexion')}</Text>
-          </Appui>
-        </View>
+        <Bloc rang={7}>
+          <View className="mx-4 mt-8 overflow-hidden rounded-petit bg-cellule">
+            <Appui onPress={deconnexion} accessibilityRole="button" accessibilityLabel={t('app.compte.deconnexion')} className="min-h-12 items-center justify-center px-4 py-3">
+              <Text className="font-demi text-base text-annule">{t('app.compte.deconnexion')}</Text>
+            </Appui>
+          </View>
+        </Bloc>
         <Text className="mb-2 mt-4 text-center font-texte text-sm text-lettre-attenuee">{t('app.compte.version', { version: Constants.expoConfig?.version ?? '1.0.0' })}</Text>
       </ScrollView>
     </Ecran>
