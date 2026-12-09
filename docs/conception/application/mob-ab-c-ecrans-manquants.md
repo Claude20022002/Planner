@@ -5,7 +5,7 @@
 | Module | MOB-ab-c · version C de l'application mobile |
 | Branche | `feat/mob-ab-c` |
 | Rédigé par | agent Cursor, le 2026-12-09 |
-| **Validé** | en attente |
+| **Validé** | **par le chef, le 9 déc. 2026 vers 13 h 19** (« oui » aux huit propositions des Questions ; ordre du code : idée, trajet, Mon stage, anciens ; les écrans P2 ne sont pas codés tant que leur route manque) |
 
 Comparaison du 9 décembre : routes de `backend/app.js` ouvertes à un étudiant authentifié, et écrans de `mobile/src/app/`. Public d'abord : le supérieur. Aucune migration dans ce plan. Toute route à ouvrir remonte au chef.
 
