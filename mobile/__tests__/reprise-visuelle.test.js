@@ -4,6 +4,7 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { espacesPourLeWeb } from '../src/compte/surLeWeb';
 import { textesCompte } from '../src/compte/textes';
 import { textesRessources } from '../src/ressources/textes';
 
@@ -79,6 +80,26 @@ test('le Compte groupe les réglages et met la déconnexion en couleur annule', 
   expect(compte).not.toMatch(/etablissement|nom_ecole|nomEcole/);
   expect(textesCompte('fr').motDePasseAide.length).toBeGreaterThan(0);
   expect(textesCompte('en').motDePasseAide).not.toBe(textesCompte('fr').motDePasseAide);
+});
+
+test('le Compte ouvre Planner et la Bibliothèque sur le web, déjà connecté', () => {
+  const compte = lire('app', '(onglets)', 'compte.jsx');
+  const groupe = lire('compte', 'GroupeSurLeWeb.jsx');
+  expect(compte).toMatch(/GroupeSurLeWeb/);
+  expect(groupe).toMatch(/ouvrirSurLeWeb\(adresseEspace/);
+  expect(groupe).toMatch(/accessibilityRole="link"/);
+  expect(groupe).toMatch(/ExternalLink/);
+  expect(groupe).not.toMatch(/apresFermeture/);
+  expect(espacesPourLeWeb('etudiant').map((e) => e.code)).toEqual(['planner', 'bibliotheque']);
+  expect(espacesPourLeWeb('etudiant').every((e) => e.adresse)).toBe(true);
+  expect(espacesPourLeWeb('enseignant').map((e) => e.code)).not.toContain('quiz');
+  const fr = textesCompte('fr');
+  const en = textesCompte('en');
+  expect(fr.surLeWeb).toBe('Sur le web');
+  expect(fr.surLeWebAide).toBe('Ouvre le site complet, sans vous reconnecter.');
+  expect(en.surLeWeb).not.toBe(fr.surLeWeb);
+  expect(en.surLeWebAide).not.toBe(fr.surLeWebAide);
+  expect(`${fr.surLeWeb} ${fr.surLeWebAide} ${en.surLeWeb} ${en.surLeWebAide}`).not.toMatch(/ · /);
 });
 
 test('Ressources garde les lignes de menu et dit quand la liste est vide', () => {

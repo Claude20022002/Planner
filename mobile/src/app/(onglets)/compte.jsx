@@ -9,6 +9,7 @@ import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Ecran from '../../board/Ecran';
 import { useAuth } from '../../auth/AuthContext';
+import GroupeSurLeWeb from '../../compte/GroupeSurLeWeb';
 import { textesCompte } from '../../compte/textes';
 import { changerLangue } from '../../i18n';
 import { desinscrireDesNotifications, inscrireAuxNotifications, notificationsActives } from '../../push';
@@ -142,6 +143,8 @@ export default function Compte() {
             />
           </View>
         </View>
+
+        <GroupeSurLeWeb role={utilisateur?.role} textes={textes} langue={i18n.language} />
 
         <View className="mx-4 mt-6 rounded-petit bg-cellule px-4 py-3">
           <Text className="font-demi text-base text-lettre">{t('app.compte.agenda')}</Text>
