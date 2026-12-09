@@ -15,6 +15,7 @@ Le chef lance l'application actuelle sur son téléphone : serveur de test avec 
 
 | Constat | Ce que voit le chef |
 |---|---|
+| Connexion (premier écran, constaté par le chef le 9 déc.) | Écran de connexion **à refaire, plus moderne** ; le **logo de l'école** n'apparaît pas ; aucune animation de lancement du logo Planner. Cause probable, à vérifier : le serveur de test n'a pas de logo téléversé, et l'animation actuelle ne joue que pour une école nommée « HESTIM ». Suite : avenant 1 du plan (§ 13) |
 | Tableau (prochaine séance, aujourd'hui) | |
 | Semaine en cours | |
 | Semaine suivante, avec réseau | |

@@ -181,3 +181,45 @@ Index proposé dans `docs/plan/skills-mobile.md` ; aucun skill n'est modifié. L
 ## 12. Hors périmètre
 
 Rôle enseignant, appel et appel hors ligne, style nouveau de l'interface, arabe, notifications nouvelles, import des données d'Odoo, absences, notes, publication dans un magasin.
+
+## 13. Avenant 1 · Écran de connexion et ouverture animée (brief `conception-mobile`)
+
+| | |
+|---|---|
+| Origine | demande du chef le 9 déc., à l'écran de connexion de `main` : refaire l'écran, voir le logo de l'école, animer le lancement, respecter la charte de Planner |
+| **Validé** | **en attente du chef** (choix de produit ; questions 17 à 21 ci-dessous). Aucun code avant ce « validé ». |
+| Effet sur le plan | lève, pour ces deux écrans seulement, la ligne « style nouveau » du § 12 |
+
+**Constat sur `main`** (lu dans le code)
+
+- La connexion (`mobile/src/app/connexion.jsx`) affiche déjà le logo de l'école, servi par le serveur (`ecole.js:83`), dans un cadre blanc de 200 × 44, puis « Planner » en capitales. Si l'administration n'a téléversé aucun logo, **rien ne s'affiche** : c'est le cas du serveur de test (le seed n'en pose pas).
+- L'animation de lancement (`mobile/src/intro/IntroLogo.jsx`, 2,15 s) dessine les douze triangles du logo d'**une** école, écrite en dur (`ECOLE_DU_LOGO`). Elle ne joue pour aucune autre école, ni pour Planner.
+- `connexion.jsx:147` met un espacement de lettres sur le nom : contraire à RI-43 (texte pouvant être arabe). À corriger dans la refonte.
+- L'écran de démarrage natif est `#0B0B0D`, hors charte (`ecran` = `#0F1A2B`).
+
+**Brief**
+
+- **Contexte et objectif** : étudiant du pilote, premier lancement ou lancement à froid, une main, réseau possible ou non. Tâche : se connecter. Une action principale : « Se connecter » (RI-01).
+- **Ambiance** : calme, net, scolaire.
+- **Références** : le chef n'en a pas encore donné (question 21). Deux contraintes de plateforme : Android 12 et plus limite l'icône animée du démarrage à environ 1 s ; les consignes d'Apple demandent un écran de lancement discret. L'animation vit donc **dans l'application**, par-dessus l'écran d'ouverture, pas dans l'écran natif.
+- **Charte** : couleurs, polices, rayons de `shared/charte/jetons.json` ; style UIX-10h (boutons en pilule, champs à 8 px). Logo Planner : tracés du SVG officiel `shared/charte/logos-officiels/planner-variante-1-horloge.svg`, redessinés avec `react-native-svg` (déjà installé). Aucune valeur de couleur en dur, aucun `letterSpacing`.
+- **Connexion** : le logo de l'école en tête, grand, sur son cadre blanc ; le nom de l'école dessous s'il n'y a pas de logo ; « Planner » petit avec son logo en pied (« avec Planner »), jamais au même rang que l'école. Champs et bouton : états repos, appui, focus, erreur, envoi. Lisible à 320 px, texte à 200 %, droite à gauche.
+- **Ouverture animée** (effets nommés), une fois par lancement à froid, jamais au retour au premier plan :
+  1. **Feuilletage** : les pages bleu clair du logo se tournent l'une après l'autre (rotation autour du dos du livre, cascade de 80 ms) jusqu'à la page de l'horloge ;
+  2. **Aiguilles** : deux tours, puis retour à la position du logo (même geste que sur le site) ;
+  3. **Fondu enchaîné** vers le logo de l'école, « Planner » petit dessous ; puis fondu de sortie vers l'application.
+  Total visé : 1,8 s au plus ; un appui passe l'animation ; mouvement réduit : état final sans mouvement (RI-22) ; l'application se charge **sous** l'animation, qui ne retarde jamais l'écran utilisable (EP-3).
+- **Hors ligne** : le logo de l'école vient de la copie gardée (version dans l'adresse). Sans copie ni réseau : étape 3 sautée, Planner seul.
+- **Ce qu'on ne veut pas** : triangles ou nom d'école écrits dans le code ; animation qui bloque ; Lottie ; second écran de chargement.
+
+**Fichiers prévus** : `mobile/src/intro/IntroPlanner.jsx` et `mobile/src/intro/horloge.js` (créés, remplacent `IntroLogo.jsx`), `mobile/src/app/connexion.jsx`, `mobile/src/auth/Formulaire.jsx`, `mobile/src/app/_layout.jsx`, `mobile/src/i18n.js` (français et anglais), `mobile/app.json` (fond du démarrage), tests Jest. Chaque fichier sous 300 lignes. `connexion.jsx` et `Formulaire.jsx` sont aussi ceux de la version A.
+
+**Tests** : l'animation ne joue qu'une fois par lancement ; mouvement réduit : elle se termine sans animer ; sans logo : Planner seul ; la fin d'animation est appelée même si le logo ne charge pas ; aucune chaîne de nom d'école dans `mobile/src` (`verifier-neutre.mjs`). Mesure : ouverture à froid **avec** et **sans** l'animation, notées toutes deux dans [comparaison-abc.md](../../recette/comparaison-abc.md).
+
+| N° | Question | Proposition | Réponse du chef | Bloque |
+|---|---|---|---|---|
+| 17 | **Périmètre** : le style est la version A (Whissy). C prend-elle la connexion et l'ouverture animée ? | oui, tenues à part dans cet avenant, mesurées avec et sans animation, pour que la comparaison A/C reste lisible ; à signaler au coordinateur (conflit avec A sur `connexion.jsx`) | | tout l'avenant |
+| 18 | **Durée** : l'animation sort des durées de la charte (RI-22) et dépasse l'ouverture visée de 2 s. Exception ? | oui : 1,8 s au plus, passable d'un appui, jouée par-dessus le chargement, une fois par lancement à froid. **Décision du chef** (exception à RI-22) | | code |
+| 19 | **Logo de l'école** | toujours celui du serveur (téléversé dans l'administration, fichier hors dépôt), mis en cache ; `IntroLogo.jsx` et son nom en dur disparaissent. Pour l'essai, le chef téléverse le logo de l'école pilote sur le serveur de test | | code |
+| 20 | **Lecture de l'animation** : pages qui se tournent, page de l'horloge, aiguilles, fondu vers le logo de l'école (« avec Planner » dessous) : est-ce bien cela ? | oui, sinon le chef redit l'ordre | | code |
+| 21 | **Références et démarrage natif** | le chef donne 3 à 5 applications dont il aime l'ouverture, avec ce qu'on en reprend ; fond du démarrage natif aligné sur `ecran` (`#0F1A2B`), visible après une nouvelle version de l'application, pas dans Expo Go | | brief, `app.json` |
