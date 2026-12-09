@@ -1,11 +1,10 @@
-// Rôle : écran de connexion de l'application (identifiant, mot de passe, puis code de double authentification).
+// Rôle : écran de connexion de l'application en carte sobre (identifiant, mot de passe, puis code de double authentification).
 import { useState } from 'react';
 import { Image, Text, View } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ErreurConnexion, useAuth } from '../auth/AuthContext';
 import { Bouton, Champ, ChampMotDePasse, EcranAcces, Lien, Message } from '../auth/Formulaire';
-import { creerStyles } from '../theme';
 import { adresseLogo, identiteEcole } from '../ecole';
 import LogoPlanner from '../intro/LogoPlanner';
 import { couleurs } from '../../../shared/charte/index.js';
@@ -16,9 +15,10 @@ import { domaineDe } from '../installation';
  * Panneau de connexion : logo de l'école, identifiant, mot de passe ; puis le code si le compte a
  * la double authentification (MOB-11). Les comptes viennent de l'administration. Sans adresse
  * d'école, l'écran de l'adresse d'abord ; l'adresse courante se change ici, déconnecté (MOB-07).
+ * Carte sobre (avenant 2, § 15) : l'école en grand en tête, le formulaire dans une carte, puis le
+ * domaine de l'école et « Changer d'école » sous la carte, « avec Planner » en bas.
  */
 export default function Connexion() {
-  const styles = useStyles();
   const { t } = useTranslation();
   const router = useRouter();
   const { etat, connexion, verifierCode } = useAuth();
@@ -75,36 +75,46 @@ export default function Connexion() {
   };
 
   // Logo de l'école en tête (cadre blanc, comme sur le site) ; sans logo, son nom ; Planner seul
-  // sans école. « avec Planner » en pied : jamais au même rang que l'école.
+  // sans école. « avec Planner » en bas : jamais au même rang que l'école.
   const plannerSeul = !logo && ecole.nom === ecole.produit;
   const entete = (
-    <View style={styles.entete}>
+    <View className="items-center gap-4 pt-4">
       {logo ? (
-        <View style={styles.cadreLogo} accessible accessibilityRole="header" accessibilityLabel={ecole.nom}>
-          <Image source={{ uri: logo }} style={styles.logo} resizeMode="contain" accessibilityIgnoresInvertColors />
+        <View className="self-center rounded-carte px-5 py-3.5" style={{ backgroundColor: couleurs.blanc }} accessible accessibilityRole="header" accessibilityLabel={ecole.nom}>
+          <Image source={{ uri: logo }} style={{ width: 240, height: 88 }} resizeMode="contain" accessibilityIgnoresInvertColors />
         </View>
       ) : (
         <>
-          {plannerSeul ? <LogoPlanner largeur={160} /> : null}
-          <Text style={styles.nom} accessibilityRole="header">
+          {plannerSeul ? <LogoPlanner largeur={120} /> : null}
+          <Text className="text-center font-gras text-3xl text-lettre" accessibilityRole="header">
             {plannerSeul ? ecole.produit : ecole.nom}
           </Text>
         </>
       )}
-      <Text style={styles.titre}>{t('app.connexion.titre')}</Text>
     </View>
   );
-  const pied = plannerSeul ? null : (
-    <View style={styles.pied}>
-      <LogoPlanner largeur={30} />
-      <Text style={styles.piedTexte}>{t('app.intro.avec', { produit: ecole.produit })}</Text>
+  const titreCarte = (texte) => <Text className="mb-1 font-gras text-xl text-lettre">{texte}</Text>;
+  const pied = (
+    <View className="flex-1 items-center">
+      <Text className="mt-5 text-center font-texte text-sm leading-5 text-lettre-attenuee">{t('app.connexion.aide')}</Text>
+      <View className="mt-4 items-center">
+        <Text className="font-moyen text-sm text-lettre-attenuee" numberOfLines={1}>{domaineDe(origine())}</Text>
+        <Lien titre={t('app.installation.changerEcole')} onPress={() => router.push('/installation')} />
+      </View>
+      {plannerSeul ? null : (
+        <View className="mt-auto flex-row items-center justify-center gap-2 pt-8">
+          <LogoPlanner largeur={28} />
+          <Text className="font-moyen text-sm text-lettre-attenuee">{t('app.intro.avec', { produit: ecole.produit })}</Text>
+        </View>
+      )}
     </View>
   );
 
   if (defi) {
     return (
       <EcranAcces entete={entete} pied={pied}>
-        <Text style={styles.etape}>{t('app.code.aide')}</Text>
+        {titreCarte(t('app.connexion.titre'))}
+        <Text className="font-texte text-base leading-6 text-lettre">{t('app.code.aide')}</Text>
         <Champ
           libelle={t('app.code.libelle')}
           aide={t('app.code.secours')}
@@ -127,6 +137,7 @@ export default function Connexion() {
 
   return (
     <EcranAcces entete={entete} pied={pied}>
+      {titreCarte(t('app.connexion.titre'))}
       <Champ
         libelle={t('app.connexion.identifiant')}
         value={identifiant}
@@ -149,20 +160,6 @@ export default function Connexion() {
       <Message texte={erreur} erreur />
       <Bouton titre={t('app.connexion.valider')} onPress={valider} envoi={envoi} />
       <Lien titre={t('app.connexion.oublie')} onPress={() => router.push('/mot-de-passe-oublie')} />
-      <Text style={styles.aide}>{t('app.connexion.aide')}</Text>
-      <Lien titre={t('app.installation.ligne', { domaine: domaineDe(origine()) })} onPress={() => router.push('/installation')} />
     </EcranAcces>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  entete: { alignItems: 'center', gap: 16, marginBottom: 28 },
-  cadreLogo: { backgroundColor: couleurs.blanc, borderRadius: t.rayons.md, paddingHorizontal: 20, paddingVertical: 14, alignSelf: 'center' },
-  logo: { width: 240, height: 88 },
-  nom: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 28 },
-  titre: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 22, alignSelf: 'flex-start', marginTop: 8 },
-  etape: { color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 15, lineHeight: 21 },
-  aide: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13, marginTop: 16, lineHeight: 19 },
-  pied: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 32 },
-  piedTexte: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneau, fontSize: 14 },
-}));
