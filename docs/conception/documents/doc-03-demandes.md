@@ -5,7 +5,7 @@
 | Module | [DOC](../../plan/modules/DOC-documents-verifiables.md) · chantier à ouvrir par le chef (demande du 9 déc. : « un écran de suivi de la demande ») |
 | Branche | `doc/doc-03-demandes` (plan seul), puis `feat/doc-03-demandes` |
 | Rédigé par | Claude (session de la version C mobile), le 2026-12-09 |
-| **Validé** | en attente (migration : visa du chef obligatoire) |
+| **Validé** | par Claude20022002 le 2026-12-09 (« oui pour tout » : les douze propositions du § 3, migration 0113) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -34,18 +34,18 @@ DOC-03 : l'étudiant **demande** un document (certificat de scolarité, attestat
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Les états | `envoyee` → `en_cours` → `prete`. À tout moment avant `prete` : `bloquee` (motif et action attendue), puis retour à `en_cours` ; `refusee` (motif) ; `retiree` (par l'étudiant, tant qu'elle n'est pas prête) | | oui |
-| 2 | Qui traite ? | L'administration (`admin`), comme la délivrance de DOC-01 ; un rôle « scolarité » plus fin viendra avec les habilitations (ADM-01) | | oui |
-| 3 | Ce que l'étudiant écrit | Le modèle choisi, plus un **usage** facultatif en texte court (300 caractères au plus : « stage », « banque », « visa »…), pour que la scolarité choisisse la bonne formulation | | non |
-| 4 | Exemplaires papier ? | Non dans DOC-03 : le document est délivré sous forme numérique (code de vérification) ; un nombre d'exemplaires viendra si une école le demande | | non |
-| 5 | Doublons et limite | Une seule demande ouverte par étudiant et par modèle ; 5 demandes ouvertes au plus par étudiant | | non |
-| 6 | Blocage financier automatique (FIN-01, FIN-02) ? | **Non** dans DOC-03 : la scolarité bloque à la main, avec un motif choisi dans une courte liste (situation administrative, situation financière, pièce manquante, autre) et un texte libre. Le lien avec le solde de FIN viendra après FIN-02 | | oui |
-| 7 | Ce que voit l'étudiant du motif | Le motif choisi et le texte écrit par la scolarité, **jamais un montant** ni une donnée de FIN | | oui |
-| 8 | Délai annoncé (étude R1) | Un délai indicatif par modèle (`delai_jours`, facultatif), affiché à la demande : « en général sous 3 jours ouvrés ». Rien d'affiché sans valeur | | non |
-| 9 | Guichet (contexte A, sans téléphone) | La scolarité peut créer une demande **pour** un étudiant, au guichet. Elle suit le même chemin, et l'étudiant la voit s'il se connecte | | non |
-| 10 | Parents | Hors DOC-03 (le module prévoit « demander un certificat » pour un parent : fonction à part, avec les comptes parents) | | non |
-| 11 | Courriel | Aucun courriel envoyé par DOC-03 : alerte et push seulement, comme les annonces sans courriel. À ouvrir plus tard derrière le quota de courriels existant | | non |
-| 12 | Site, côté étudiant | Une page « Mes demandes » sur le site, avec les mêmes états. Proposition : le lot 3, après l'application | | non |
+| 1 | Les états | `envoyee` → `en_cours` → `prete`. À tout moment avant `prete` : `bloquee` (motif et action attendue), puis retour à `en_cours` ; `refusee` (motif) ; `retiree` (par l'étudiant, tant qu'elle n'est pas prête) | selon la proposition | oui |
+| 2 | Qui traite ? | L'administration (`admin`), comme la délivrance de DOC-01 ; un rôle « scolarité » plus fin viendra avec les habilitations (ADM-01) | selon la proposition | oui |
+| 3 | Ce que l'étudiant écrit | Le modèle choisi, plus un **usage** facultatif en texte court (300 caractères au plus : « stage », « banque », « visa »…), pour que la scolarité choisisse la bonne formulation | selon la proposition | non |
+| 4 | Exemplaires papier ? | Non dans DOC-03 : le document est délivré sous forme numérique (code de vérification) ; un nombre d'exemplaires viendra si une école le demande | selon la proposition | non |
+| 5 | Doublons et limite | Une seule demande ouverte par étudiant et par modèle ; 5 demandes ouvertes au plus par étudiant | selon la proposition | non |
+| 6 | Blocage financier automatique (FIN-01, FIN-02) ? | **Non** dans DOC-03 : la scolarité bloque à la main, avec un motif choisi dans une courte liste (situation administrative, situation financière, pièce manquante, autre) et un texte libre. Le lien avec le solde de FIN viendra après FIN-02 | selon la proposition | oui |
+| 7 | Ce que voit l'étudiant du motif | Le motif choisi et le texte écrit par la scolarité, **jamais un montant** ni une donnée de FIN | selon la proposition | oui |
+| 8 | Délai annoncé (étude R1) | Un délai indicatif par modèle (`delai_jours`, facultatif), affiché à la demande : « en général sous 3 jours ouvrés ». Rien d'affiché sans valeur | selon la proposition | non |
+| 9 | Guichet (contexte A, sans téléphone) | La scolarité peut créer une demande **pour** un étudiant, au guichet. Elle suit le même chemin, et l'étudiant la voit s'il se connecte | selon la proposition | non |
+| 10 | Parents | Hors DOC-03 (le module prévoit « demander un certificat » pour un parent : fonction à part, avec les comptes parents) | selon la proposition | non |
+| 11 | Courriel | Aucun courriel envoyé par DOC-03 : alerte et push seulement, comme les annonces sans courriel. À ouvrir plus tard derrière le quota de courriels existant | selon la proposition | non |
+| 12 | Site, côté étudiant | Une page « Mes demandes » sur le site, avec les mêmes états. Proposition : le lot 3, après l'application | selon la proposition | non |
 
 ## 4. Solution
 
@@ -127,7 +127,7 @@ Couleurs des états : celles des statuts de la charte (`bloquee` en orange comme
 
 ## 6. Données et migration
 
-Numéro **à réserver auprès du coordinateur** (règle du 18 nov.). Proposition : le prochain libre après 0111. Le module propriétaire est DOC.
+Migration **0113** ( 113-demandes-documents.js) : libre sur `main` et sur toutes les branches au 9 déc. ; à inscrire dans `suivi.md` par le coordinateur. Le module propriétaire est DOC.
 
 ```text
 DemandesDocuments
