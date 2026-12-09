@@ -14,6 +14,7 @@ import {
   estAbsence,
   fenetresEdt,
   resumerAbsences,
+  resumeAffichable,
   chargerAbsences,
   JOURS_MAX_EDT,
 } from '../src/etudes/absences';
@@ -91,7 +92,7 @@ test('chargerAbsences croise API présences et séances', async () => {
   expect(resume.absences[0].id).toBe(11);
 });
 
-test('100 présences : une séance antérieure à la plus ancienne n’est pas une absence', () => {
+test('100 présences : une séance antérieure, ou du jour de la plus ancienne sans présence connue, est inconnue', () => {
   const plusVieille = new Date(2026, 11, 1, 12, 0, 0);
   const presences = Array.from({ length: 100 }, (_, i) => ({
     id_affectation: 1000 + i,
@@ -99,16 +100,28 @@ test('100 présences : une séance antérieure à la plus ancienne n’est pas u
   }));
   const ancienne = seance(1, { date: '2026-11-10' });
   const duJour = seance(8, { date: '2026-12-01' });
+  const presente = seance(1000, { date: '2026-12-01' });
   const recente = seance(2, { date: '2026-12-02' });
   expect(estAbsence(ancienne, presences, maintenant)).toBe(false);
-  expect(estAbsence(duJour, presences, maintenant)).toBe(true);
+  expect(estAbsence(duJour, presences, maintenant)).toBe(false);
+  expect(estAbsence(presente, presences, maintenant)).toBe(false);
   expect(estAbsence(recente, presences, maintenant)).toBe(true);
-  const resume = resumerAbsences([ancienne, duJour, recente], presences, maintenant);
+  const resume = resumerAbsences([ancienne, duJour, presente, recente], presences, maintenant);
   expect(resume.depuis).toBe('2026-12-01');
-  expect(resume.absences.map((s) => s.id)).toEqual([8, 2]);
+  expect(resume.absences.map((s) => s.id)).toEqual([2]);
+  expect(resume.presents.map((s) => s.id)).toEqual([1000]);
   expect(resume.totalTerminees).toBe(2);
-  expect(resume.inconnues.map((s) => s.id)).toEqual([1]);
-  expect(resume.taux).toBe(1);
+  expect(resume.inconnues.map((s) => s.id)).toEqual([1, 8]);
+  expect(resume.taux).toBe(0.5);
+});
+
+test('cache : le résumé gardé ne contient ni séance ni présence, seulement des nombres et libellés', () => {
+  const resume = resumerAbsences([seance(2, { date: '2026-12-02' })], [], maintenant);
+  const gardé = resumeAffichable(resume);
+  expect(Object.keys(gardé).sort()).toEqual(['depuis', 'parCours', 'parMois', 'taux', 'totalAbsences', 'totalTerminees']);
+  expect(gardé.parCours).toEqual([{ code: 'ALG', nom: 'Algo', nombre: 1 }]);
+  expect(gardé.parMois).toEqual([{ mois: '2026-12', nombre: 1 }]);
+  expect(JSON.stringify(gardé)).not.toContain('"id"');
 });
 
 test('99 présences : la séance ancienne sans présence reste une absence', () => {

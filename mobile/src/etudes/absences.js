@@ -4,8 +4,8 @@
  * (Q30). Une séance annulée, à reprogrammer ou à venir n'est jamais une absence.
  * Le serveur ne renvoie que les 100 présences les plus récentes, sans filtre de date.
  * Si la liste en a 100, la fenêtre fiable commence à la date de la plus ancienne
- * (`marque_le`, heure de l'école). Une séance antérieure n'est ni présente ni absente :
- * elle est inconnue et hors du taux. Le serveur n'est pas modifié.
+ * (`marque_le`, heure de l'école). Une séance de cette date ou antérieure, sans présence
+ * connue, n'est ni présente ni absente : elle est inconnue et hors du taux. Le serveur n'est pas modifié.
  */
 import { maintenantEcole } from '../../../shared/dates.js';
 import { toLocalISODate } from '../../../shared/session.js';
@@ -27,7 +27,7 @@ const dateEcoleDe = (instant) => {
 
 /**
  * Début de la fenêtre fiable, ou null si la liste n'atteint pas le plafond.
- * Les séances antérieures sont inconnues.
+ * Les séances de cette date ou antérieures, sans présence connue, sont inconnues.
  */
 export const bornePresences = (presences) => {
   const liste = Array.isArray(presences) ? presences : [];
@@ -84,13 +84,21 @@ export const chargerSeancesSurPeriode = async (du, au) => {
 export const estAbsence = (seance, presences, maintenant = maintenantEcole()) => {
   if (!seance || STATUTS_SANS_ABSENCE.has(seance.status)) return false;
   if (!seance.end || seance.end > maintenant) return false;
-  const depuis = bornePresences(presences);
-  if (depuis && seance.date && String(seance.date) < depuis) return false;
-  const ids = presences instanceof Set
-    ? presences
-    : new Set((presences || []).map((p) => (typeof p === 'object' ? p.id_affectation : p)));
+  const ids = idsDe(presences);
+  if (horsFenetre(seance, bornePresences(presences), ids)) return false;
   return !ids.has(seance.id);
 };
+
+/** Identifiants d'affectation présents : depuis un Set, une liste d'id ou une liste d'objets. */
+const idsDe = (presences) => (presences instanceof Set
+  ? presences
+  : new Set((presences || []).map((p) => (typeof p === 'object' ? p?.id_affectation : p))));
+
+/**
+ * Séance à la date de la plus ancienne présence (ou avant) sans présence connue : la limite a pu
+ * couper sa présence le même jour, donc elle est inconnue (ni absence ni présence).
+ */
+const horsFenetre = (seance, depuis, ids) => Boolean(depuis && seance?.date && String(seance.date) <= depuis && !ids.has(seance.id));
 
 const cleMois = (seance) => String(seance.date || '').slice(0, 7);
 
@@ -102,12 +110,10 @@ const cleCours = (seance) => seance.courseCode || seance.course || String(seance
 export const resumerAbsences = (seances, presences, maintenant = maintenantEcole()) => {
   const liste = Array.isArray(presences) ? presences : [];
   const depuis = bornePresences(liste);
-  const ids = new Set(liste.map((p) => (typeof p === 'object' ? p.id_affectation : p)));
-  const horsPlafond = (s) => Boolean(depuis && s?.date && String(s.date) < depuis);
-  const inconnues = (seances || []).filter(horsPlafond);
-  const terminees = (seances || []).filter(
-    (s) => s?.end && s.end <= maintenant && !STATUTS_SANS_ABSENCE.has(s.status) && !horsPlafond(s)
-  );
+  const ids = idsDe(liste);
+  const passees = (seances || []).filter((s) => s?.end && s.end <= maintenant && !STATUTS_SANS_ABSENCE.has(s.status));
+  const inconnues = passees.filter((s) => horsFenetre(s, depuis, ids));
+  const terminees = passees.filter((s) => !horsFenetre(s, depuis, ids));
   const absences = terminees.filter((s) => !ids.has(s.id));
   const presents = terminees.filter((s) => ids.has(s.id));
 
@@ -147,6 +153,19 @@ export const resumerAbsences = (seances, presences, maintenant = maintenantEcole
     inconnues,
   };
 };
+
+/**
+ * Ce qui est gardé hors ligne : les totaux, le taux et les regroupements en nombres.
+ * Ni séance, ni présence, ni nom d'enseignant (le cache est effacé à la déconnexion).
+ */
+export const resumeAffichable = (r) => ({
+  taux: r.taux,
+  depuis: r.depuis,
+  totalAbsences: r.totalAbsences,
+  totalTerminees: r.totalTerminees,
+  parCours: (r.parCours || []).map(({ code, nom, nombre }) => ({ code, nom, nombre })),
+  parMois: (r.parMois || []).map(({ mois, nombre }) => ({ mois, nombre })),
+});
 
 const jourMural = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
