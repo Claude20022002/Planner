@@ -74,6 +74,18 @@ Les 20 questions du § 3, **répondues par le chef le 9 déc. au soir**, presque
 2. Lot 0 : Alexis corrige #450 selon le § 4.6 ; protocole étendu à T4 et T5.
 3. Lots 1, 1b, 2, 5 et 6 en parallèle (§ 4.2) ; le coordinateur attribue 1b et 6.
 
+## Pour le coordinateur (non transmis : aucune session de coordination ouverte le 9 déc. au soir)
+
+Le plan est poussé, PR #469. Le message envoyé le 9 déc. a atteint une session qui n'était pas la coordination ; elle n'a rien fait. À reprendre :
+
+1. Donner un identifiant au plan.
+2. Inscrire dans `decisions.md` et dans `suivi.md` :
+   - les réponses aux questions 1 à 20 (§ 3 du plan) ;
+   - l'avenant 1 (§ 12).
+3. Transmettre à Alexis la relecture de #450 (§ 4.6 : trois points à corriger, deux mineurs) ; c'est le lot 0.
+4. Attribuer le lot 1b (justificatifs d'absence) et le lot 6 (synchronisation continue avec Odoo). Codex est absent.
+5. Réserver la migration du lot 6 le moment venu (identifiant externe et origine des données d'Odoo), avec le visa du chef.
+
 ## Commandes pour le chef de projet
 
 ```powershell
