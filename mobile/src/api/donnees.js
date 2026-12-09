@@ -46,6 +46,9 @@ export const chargerAlertes = async (idUser, { nonLues = true } = {}) => {
   return reponse?.data || reponse || [];
 };
 
+/** Toutes les alertes de l'utilisateur passent en lues (ouverture de l'écran Alertes) */
+export const marquerAlertesLues = async (idUser) => planner(`/notifications/user/${idUser}/tout-lire`, { method: 'PATCH' });
+
 /** Annonces reçues (R1) : { annonces: [{ id, titre, corps, cible, auteur, date, lu_le, piece_jointe }], non_lues } */
 export const chargerAnnonces = async () => {
   const reponse = await planner('/annonces?limite=30');

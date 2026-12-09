@@ -95,6 +95,8 @@ export const messageReport = (seances) => {
         return {
             titre: `${annule ? "Séance annulée" : "Séance reportée"} : ${s.cours}`,
             message: `La séance du ${quand} avec ${s.enseignant} est ${annule ? "annulée" : "reportée à une date ultérieure"}${s.motif ? ` (${s.motif})` : ""}.`,
+            // Toucher l'alerte ouvre la semaine de la séance (alertes/liens.js de l'application)
+            lien: `/emploi-du-temps?date=${s.date}`,
         };
     });
 };
