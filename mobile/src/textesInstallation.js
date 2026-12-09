@@ -18,6 +18,7 @@ export const fr = {
     utiliser: 'Utiliser cette adresse',
     modifier: 'Modifier l’adresse',
     ligne: 'Adresse de l’école : {{domaine}} (changer)',
+    changerEcole: 'Changer d’école',
     session: 'Vous êtes connecté. Déconnectez-vous d’abord pour changer l’adresse de l’école.',
     retour: 'Revenir à l’application',
     erreurs: {
@@ -46,6 +47,7 @@ export const en = {
     utiliser: 'Use this address',
     modifier: 'Edit the address',
     ligne: 'School address: {{domaine}} (change)',
+    changerEcole: 'Change school',
     session: 'You are signed in. Sign out first to change the school address.',
     retour: 'Back to the app',
     erreurs: {
