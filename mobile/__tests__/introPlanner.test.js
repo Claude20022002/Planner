@@ -8,7 +8,7 @@ jest.mock('react-native-reanimated', () => {
   const { View } = require('react-native');
   return {
     __esModule: true,
-    default: { View },
+    default: { View, createAnimatedComponent: (Composant) => Composant },
     Easing: { bezier: () => (x) => x },
     useReducedMotion: () => false,
     // Stable d'un rendu à l'autre, comme la vraie (sinon tout nouveau rendu relancerait la séquence)
@@ -81,4 +81,43 @@ test('régression (essai du 9 déc.) : le nom de l\'école reçu en cours d\'ani
   act(() => { rendu.update(<IntroPlanner logo={null} produit="Planner" police={null} nom="École d'essai" onFin={onFin} />); });
   act(() => { jest.advanceTimersByTime(TEMPS.total - 1000); });
   expect(onFin).toHaveBeenCalledTimes(1);
+});
+
+describe("régression (essai du 9 déc.) : l'ouverture était mal cadrée", () => {
+  /* eslint-disable global-require */
+  const fs = require('fs');
+  const path = require('path');
+  const { StyleSheet } = require('react-native');
+  const { PAGES, dimensions } = require('../src/intro/horloge');
+  /* eslint-enable global-require */
+
+  test("chaque calque du logo est posé sur les autres, à la taille du logo, au lieu de s'empiler en colonne", () => {
+    const D = dimensions(232);
+    const rendu = monter({ onFin: jest.fn() });
+    const calques = rendu.root.findAll((n) => {
+      const s = StyleSheet.flatten(n.props.style) || {};
+      return typeof n.type === 'string' && s.position === 'absolute' && s.width === D.largeur && s.height === D.hauteur;
+    });
+    // les pages, le cadran et les deux aiguilles
+    expect(calques).toHaveLength(PAGES.length + 3);
+  });
+
+  test("aucun style fixe ne passe par Animated.View dans l'ouverture (NativeWind le perd)", () => {
+    const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'intro', 'IntroPlanner.jsx'), 'utf8');
+    expect(source).not.toMatch(/<Animated\.View/);
+  });
+
+  test("absoluteFillObject n'est plus employé : il n'existe plus en React Native 0.86 (l'école tombait sous le logo)", () => {
+    const fichiers = [];
+    const parcourir = (dossier) => {
+      for (const e of fs.readdirSync(dossier, { withFileTypes: true })) {
+        const chemin = path.join(dossier, e.name);
+        if (e.isDirectory()) parcourir(chemin);
+        else if (/\.(js|jsx)$/.test(e.name)) fichiers.push(chemin);
+      }
+    };
+    parcourir(path.join(__dirname, '..', 'src'));
+    const fautifs = fichiers.filter((f) => /absoluteFillObject/.test(fs.readFileSync(f, 'utf8').replace(/\/\/.*$/gm, '')));
+    expect(fautifs).toEqual([]);
+  });
 });
