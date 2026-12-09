@@ -98,8 +98,9 @@ export const octetsGardes = (doc) => {
   }
 };
 
-const ecrireFiche = (doc, etat) => {
-  fichierFiche(doc).write(JSON.stringify(ficheReprise(etat, doc.file_size)));
+const ecrireFiche = async (doc, etat) => {
+  // SDK 58 : File.write est async (writeSync pour l'ancien comportement).
+  await fichierFiche(doc).write(JSON.stringify(ficheReprise(etat, doc.file_size)));
 };
 
 const annoncer = (surProgression, octets, total) => {
@@ -120,7 +121,7 @@ const ecrireCorps = async (fichier, corps, ajout, surRecu) => {
       const { done, value } = await lecteur.read();
       if (done) return recu;
       if (!value?.byteLength) continue;
-      fichier.write(bloc(value), { append: suite });
+      await fichier.write(bloc(value), { append: suite });
       suite = true;
       recu += value.byteLength;
       surRecu(recu);
@@ -198,7 +199,7 @@ const transferer = async (doc, obtenirUrl, surProgression, controle) => {
     const ajout = avant.action === 'ajouter';
     if (!ajout) effacerMorceau(doc);
     const depart = ajout ? etat.octets : 0;
-    ecrireFiche(doc, { octets: depart, etag: avant.etag });
+    await ecrireFiche(doc, { octets: depart, etag: avant.etag });
     const recu = await ecrireCorps(fichierMorceau(doc), reponse.body, depart > 0, (n) => annoncer(surProgression, depart + n, avant.total || total()));
     if (controle.annule) break;
 
@@ -217,7 +218,7 @@ const transferer = async (doc, obtenirUrl, surProgression, controle) => {
     if (apres.terminer) return publier(doc, apres.total);
     relances = apres.octets > depart ? 0 : relances + 1;
     etat = { octets: apres.octets, etag: apres.etag };
-    ecrireFiche(doc, etat);
+    await ecrireFiche(doc, etat);
     sansPlage = false;
   }
   throw new Error('annulé');
