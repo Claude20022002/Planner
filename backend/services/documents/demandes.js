@@ -5,6 +5,7 @@ import { creerNotification } from "../../utils/notificationHelper.js";
 import { ETATS_DEMANDE, ETATS_DEMANDE_OUVERTS, LIMITES_DEMANDE, MOTIFS_BLOCAGE, limiteDemande, transitionPermise } from "../../../shared/documents.js";
 import { documentIntrouvable, exigerAdmin } from "./commun.js";
 import { emettreDocument } from "./delivrance.js";
+import { identite } from "../etablissement/identite.js";
 import { LIBELLES_ETAT, PARTICIPES_GESTE, alerteDe, lienDemande, presenterDemande, presenterModeleDemandable } from "./demandesVues.js";
 
 /**
@@ -160,7 +161,8 @@ export const creerDemande = async (user, donnees = {}) => {
 /**
  * Fait passer une demande d'un état à un autre, ajoute l'étape et prévient l'étudiant. `avant`
  * s'exécute sous le verrou, une fois la transition contrôlée (la délivrance de DOC-01) ; il rend des
- * champs à écrire en plus. `depuis` restreint encore l'état de départ : « prendre » et « débloquer »
+ * champs à écrire en plus ; il reçoit la transaction, et doit tout y faire : une seconde connexion
+ * prise sous le verrou épuiserait le pool dès quelques délivrances simultanées. `depuis` restreint encore l'état de départ : « prendre » et « débloquer »
  * mènent tous deux à `en_cours`, mais l'un depuis `envoyee`, l'autre depuis `bloquee`. Un geste
  * impossible dans l'état courant répond 409.
  */
@@ -172,7 +174,7 @@ const changerEtat = async (user, id, geste, vers, { motif = null, avant = null, 
         if (!transitionPermise(trouvee.etat, vers) || (depuis && !depuis.includes(trouvee.etat))) {
             throw new ErreurMetier(`Cette demande est ${LIBELLES_ETAT[trouvee.etat]} : elle ne peut pas être ${PARTICIPES_GESTE[geste]}`, 409, "ETAT_INCOMPATIBLE");
         }
-        const enPlus = avant ? await avant(trouvee) : {};
+        const enPlus = avant ? await avant(trouvee, transaction) : {};
         await trouvee.update({ etat: vers, ...(motif ?? {}), ...enPlus }, { transaction });
         await EtapeDemandeDocument.create(
             { id_demande: trouvee.id_demande, etat: vers, motif_code: motif?.motif_code ?? null, motif_texte: motif?.motif_texte ?? null, par: user.id_user, le: new Date() },
@@ -213,13 +215,18 @@ export const refuserDemande = async (user, id, donnees = {}) => {
 
 /**
  * Délivre la demande par le service de DOC-01 (même contrôle du modèle et du compte, même sceau),
- * puis lie le document créé. `filiere` et `mention` facultatives, comme à la délivrance directe.
+ * dans la transaction de la demande, puis lie le document créé : les deux sont validés ensemble.
+ * `filiere` et `mention` facultatives, comme à la délivrance directe.
  */
 export const delivrerDemande = async (user, id, donnees = {}) => {
     exigerAdmin(user);
+    // L'identité de l'école est lue (et gardée en mémoire) avant le verrou : emettreDocument la relit
+    // sans prendre de seconde connexion
+    await identite();
     return changerEtat(user, id, "delivrer", "prete", {
-        avant: async (demande) => {
-            const document = await emettreDocument(user, { id_modele: demande.id_modele, id_user: demande.id_user, filiere: donnees.filiere, mention: donnees.mention });
+        avant: async (demande, transaction) => {
+            const corps = { id_modele: demande.id_modele, id_user: demande.id_user, filiere: donnees.filiere, mention: donnees.mention };
+            const document = await emettreDocument(user, corps, { transaction });
             return { id_document: document.id };
         },
     });

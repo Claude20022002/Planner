@@ -225,6 +225,28 @@ describe("la scolarité traite", () => {
         expect(await DocumentDelivre.count()).toBe(1);
     });
 
+    // Régression (relecture du 9 déc.) : la délivrance prenait une seconde connexion sous le verrou de
+    // la demande. Plus de délivrances simultanées que le pool n'a de connexions (5) l'épuisaient
+    test("huit délivrances simultanées de huit demandes : toutes passent, chacune avec son document", async () => {
+        const admin = await loginAs(comptes.admin);
+        const ids = [];
+        const parEtudiant = [
+            [comptes.etudiant, [modeles.certificat, ...modeles.autres.slice(0, 4)]],
+            [comptes.autre, modeles.autres.slice(0, 3)],
+        ];
+        for (const [compte, demandables] of parEtudiant) {
+            const client = await loginAs(compte);
+            for (const modele of demandables) ids.push((await demander(client, { id_modele: modele.id_modele })).body.id);
+        }
+        for (const id of ids) await geste(admin, id, "prendre");
+
+        const reponses = await Promise.all(ids.map((id) => geste(admin, id, "delivrer")));
+        expect(reponses.map((reponse) => reponse.status)).toEqual(ids.map(() => 200));
+        const documents = new Set(reponses.map((reponse) => reponse.body.id_document));
+        expect(documents.size).toBe(8);
+        expect(await DocumentDelivre.count()).toBe(8);
+    });
+
     test("la file de l'administration, des plus anciennes aux plus récentes, filtrée par état", async () => {
         const admin = await loginAs(comptes.admin);
         const premiere = (await demander(await loginAs(comptes.etudiant))).body;

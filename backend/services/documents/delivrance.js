@@ -64,10 +64,10 @@ const presenterModele = (modele) => ({
     modifie_le: modele.updatedAt,
 });
 
-/** Liste blanche retenue à l'écriture : celle du formulaire, sinon les clés imprimées par le papier. */
 /** Un nombre de jours facultatif : vide, null ou absent donnent null. */
 const joursOuNull = (valeur) => (valeur === null || valeur === undefined || valeur === "" ? null : Number(valeur));
 
+/** Liste blanche retenue à l'écriture : celle du formulaire, sinon les clés imprimées par le papier. */
 const listeBlanche = (valeur, corps) => (Array.isArray(valeur) ? valeur.map(String) : champsImprimes({ corps }));
 
 // ── Modèles ──────────────────────────────────────────────────────────────
@@ -170,13 +170,19 @@ export const detailDocument = async (user, id) => {
 /**
  * Délivre un document à un étudiant depuis un modèle actif. Le contenu est figé (identité, école,
  * texte rendu, date, code), scellé, puis écrit ; le code est unique dans la base de l'école.
+ *
+ * `transaction` (facultative, DOC-03) : la délivrance d'une demande passe la sienne. Toutes les
+ * lectures et l'écriture s'y font, sur sa seule connexion : le document et son lien à la demande
+ * sont validés ensemble ou pas du tout. L'archive attend alors la validation (MinIO ne retient ni la
+ * demande verrouillée ni la connexion). Sans transaction, rien ne change.
  */
-export const emettreDocument = async (user, donnees = {}) => {
+export const emettreDocument = async (user, donnees = {}, { transaction = null } = {}) => {
     exigerAdmin(user);
-    const modele = await ModeleDocument.findByPk(Number(donnees.id_modele));
+    const dans = transaction ? { transaction } : {};
+    const modele = await ModeleDocument.findByPk(Number(donnees.id_modele), dans);
     if (!modele || !modele.actif) throw new ErreurMetier("Modèle introuvable ou désactivé", 404);
 
-    const personne = await Users.findByPk(Number(donnees.id_user), { include: [{ model: Etudiant, as: "etudiant" }] });
+    const personne = await Users.findByPk(Number(donnees.id_user), { include: [{ model: Etudiant, as: "etudiant" }], ...dans });
     if (!personne) throw new ErreurMetier("Étudiant introuvable", 404);
     if (personne.role !== "etudiant") throw new ErreurMetier("Un document se délivre à un étudiant", 400, "DOCUMENT_INVALIDE");
     // Compte anonymisé (plan, Q14) : le nom n'existe plus, rien ne se délivre à nouveau
@@ -203,7 +209,7 @@ export const emettreDocument = async (user, donnees = {}) => {
     });
 
     const code = await tirerCodeLibre({
-        existe: async (essai) => Boolean(await DocumentDelivre.findOne({ where: { code_verification: essai }, attributes: ["id_document"] })),
+        existe: async (essai) => Boolean(await DocumentDelivre.findOne({ where: { code_verification: essai }, attributes: ["id_document"], ...dans })),
     });
     if (!code) throw new ErreurMetier("Aucun code de vérification n'a pu être attribué, réessayez", 503, "CODE_INDISPONIBLE");
 
@@ -238,10 +244,11 @@ export const emettreDocument = async (user, donnees = {}) => {
             delivre_par: user.id_user,
             statut: "delivre",
             expire_le: modele.validite_jours ? dansNJours(delivreLe, modele.validite_jours) : null,
-        });
+        }, dans);
         // Archive HTML figée du papier (DOC-02, Q8) : un stockage muet ne défait pas un document
         // déjà scellé ; l'administration le réarchive quand MinIO répond.
-        await archiverSansBloquer(document);
+        if (transaction) transaction.afterCommit(() => archiverSansBloquer(document));
+        else await archiverSansBloquer(document);
         return presenterDocument(document, { admin: true });
     } catch (erreur) {
         // Course avec un autre guichet sur le même code : la contrainte UNIQUE tranche
