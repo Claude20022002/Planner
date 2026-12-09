@@ -27,6 +27,7 @@ const MESSAGES_MODELE = {
     titre: `Le titre : ${LIMITES_DOCUMENT.titreMin} à ${LIMITES_DOCUMENT.titreMax} caractères`,
     corps: `Le corps du modèle : ${LIMITES_DOCUMENT.corpsMin} à ${LIMITES_DOCUMENT.corpsMax} caractères`,
     validite: `La validité : un nombre de jours entre 1 et ${LIMITES_DOCUMENT.validiteJoursMax}, ou vide`,
+    delai: `Le délai indicatif : un nombre de jours entre 1 et ${LIMITES_DOCUMENT.delaiJoursMax}, ou vide`,
     champs: "Les champs publics : des clés connues, sans doublon",
 };
 
@@ -54,6 +55,8 @@ const presenterModele = (modele) => ({
     corps: modele.corps_modele,
     demandable: modele.demandable,
     validite_jours: modele.validite_jours,
+    // Délai indicatif affiché à l'étudiant qui demande (DOC-03, Q8)
+    delai_jours: modele.delai_jours ?? null,
     // Liste blanche de la page publique ; absente en base : ce que le papier imprime (DOC-02, Q6)
     champs_publics: Array.isArray(modele.champs_publics) ? modele.champs_publics : champsImprimes({ corps: modele.corps_modele }),
     actif: modele.actif,
@@ -62,6 +65,9 @@ const presenterModele = (modele) => ({
 });
 
 /** Liste blanche retenue à l'écriture : celle du formulaire, sinon les clés imprimées par le papier. */
+/** Un nombre de jours facultatif : vide, null ou absent donnent null. */
+const joursOuNull = (valeur) => (valeur === null || valeur === undefined || valeur === "" ? null : Number(valeur));
+
 const listeBlanche = (valeur, corps) => (Array.isArray(valeur) ? valeur.map(String) : champsImprimes({ corps }));
 
 // ── Modèles ──────────────────────────────────────────────────────────────
@@ -87,7 +93,8 @@ export const creerModele = async (user, donnees = {}) => {
         titre: String(donnees.titre).trim(),
         corps_modele: String(donnees.corps_modele).trim(),
         demandable: donnees.demandable === true,
-        validite_jours: donnees.validite_jours === null || donnees.validite_jours === undefined || donnees.validite_jours === "" ? null : Number(donnees.validite_jours),
+        validite_jours: joursOuNull(donnees.validite_jours),
+        delai_jours: joursOuNull(donnees.delai_jours),
         // Liste blanche de la page publique ; absente du formulaire : les clés que le papier imprime
         champs_publics: listeBlanche(donnees.champs_publics, String(donnees.corps_modele).trim()),
         actif: donnees.actif !== false,
@@ -101,11 +108,12 @@ export const modifierModele = async (user, id, donnees = {}) => {
     const modele = await ModeleDocument.findByPk(id);
     if (!modele) throw new ErreurMetier("Modèle introuvable", 404);
     const champs = {};
-    for (const cle of ["code_type", "titre", "corps_modele", "validite_jours", "demandable", "actif", "champs_publics"]) {
+    for (const cle of ["code_type", "titre", "corps_modele", "validite_jours", "delai_jours", "demandable", "actif", "champs_publics"]) {
         if (cle in donnees) champs[cle] = donnees[cle];
     }
     // Validité vidée : plus d'expiration (plan, Q13)
     if (champs.validite_jours === "") champs.validite_jours = null;
+    if (champs.delai_jours === "") champs.delai_jours = null;
     // Liste blanche remise à vide : l'école ne publie aucun champ, la page ne montre que le statut.
     // Une liste absente du formulaire retombe, elle, sur les clés que le papier imprime ; une liste
     // qui n'est pas touchée reste celle de l'école, même si le corps change — l'intersection avec le
@@ -118,7 +126,8 @@ export const modifierModele = async (user, id, donnees = {}) => {
     const fusion = { ...modele.get({ plain: true }), ...champs };
     const verdict = verifierModele(fusion);
     if (verdict) throw new ErreurMetier(MESSAGES_MODELE[verdict], 400, "MODELE_INVALIDE");
-    if ("validite_jours" in champs) champs.validite_jours = champs.validite_jours === null ? null : Number(champs.validite_jours);
+    if ("validite_jours" in champs) champs.validite_jours = joursOuNull(champs.validite_jours);
+    if ("delai_jours" in champs) champs.delai_jours = joursOuNull(champs.delai_jours);
     if (champs.titre !== undefined) champs.titre = String(champs.titre).trim();
     if (champs.corps_modele !== undefined) champs.corps_modele = String(champs.corps_modele).trim();
     if (!Object.keys(champs).length) throw new ErreurMetier("Rien à modifier", 400);
