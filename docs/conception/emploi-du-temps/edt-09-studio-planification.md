@@ -79,7 +79,7 @@ Lu dans le code de `main` le 7 décembre 2026 (chemins relatifs à la racine du 
 
 ## 3. Questions et réponses
 
-Les **questions 1 à 23 de la [vision](studio-planification.md#63-questions-au-chef)** sont les questions de ce plan : leurs propositions, **visées le 7 déc.**, s'appliquent ici. Celles qui suivent (18 à 29) sont propres à ce plan.
+Les **questions 1 à 23 de la [vision](studio-planification.md#63-questions-au-chef)** sont les questions de ce plan : leurs propositions, **visées le 7 déc.**, s'appliquent ici. Celles qui suivent (18 à 30) sont propres à ce plan.
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
@@ -98,6 +98,7 @@ Les **questions 1 à 23 de la [vision](studio-planification.md#63-questions-au-c
 | 27 | **Les sept lectures de séance à faire changer** (vision, question 23) | écran, agenda exporté, « Mes classes » (séance en cours), appel, appel hors ligne, rappel d'appel, quiz et lien visio ; les outils du planificateur gardent le travail | | E9 |
 | 28 | **Retirer de la grille, et placer une séance « à reprogrammer » : quels gestes ?** (revu le 9 déc. : le report « plus tard » ne peut pas servir) | `reporterPlusTard(demande, user)` exige une **demande de report en attente** et **notifie et publie aussitôt** : il ne peut pas servir dans un lot. **Retirer** : une carte **`retirer`** (sixième type) ; à « Appliquer », `lots.js` écrit le statut `a_reprogrammer`, date et créneau d'origine gardés, **sans demande ni notification** ; refusé si une demande de report est en cours sur la séance. **Placer** : une séance « à reprogrammer » **sans demande** (retirée par le studio) se place par une carte `placer` du lot ; une séance « à reprogrammer » **avec demande** (report « plus tard ») se place par **`reprogrammer`**, hors lot : la demande passe « à confirmer », l'enseignant confirme, la séance ne bouge qu'alors. Écrire cette dernière par `enregistrerSeance` sauterait sa confirmation et laisserait la demande bloquée | | E5 |
 | 29 | **Une séance déplacée dans le studio d'un mois publié vers un mois jamais publié (ou l'inverse) : quel mois décide ?** (vision, question 29) | **tant qu'elle a une ligne publiée, l'enseignant lit cette ligne**, où qu'elle soit allée ; sans ligne, le mois actuel décide ; le studio prévient à l'application quand une séance passe d'un mois non publié à un mois publié ; le résumé de publication lie les deux mois d'un déplacement | | E9, E6 |
+| 30 | **Un geste depuis un écran actuel (liste des séances, report, imprévu) sur une séance qui porte un changement du studio appliqué mais non publié : que fait-il ?** `publierSeance` écrit la séance telle qu'elle est en travail : le geste publierait en passant le changement du studio. Aucune décision ne couvre ce cas (vision, question 30) | **refuser le geste**, avec la raison : « Cette séance a un changement du studio non publié : publiez-le ou modifiez-la dans le studio » et un lien vers le studio. Autre choix : **publier l'état de travail** (changement du studio compris), le message disant l'état complet. Un troisième (publier seulement le geste, sur la ligne publiée) est écarté : il faudrait recomposer une ligne qui n'a jamais existé en travail | | E9 |
 
 ## 4. Solution
 
@@ -381,7 +382,7 @@ Chaque étape est une PR de taille M au plus, avec sa fiche de session et **la g
 - **Une lecture de séance échappe à la règle** : la revue du § 4 porte sur les fichiers qui nomment `id_user_enseignant` et n'est pas exhaustive ; chaque lecture a son test, et la liste se complète au code (vision, question 23).
 - **Séance commune à deux filières** dont une seule est publiée : l'enseignant voit la ligne publiée ou le travail selon le mois de **ses** classes ; le studio le signale à la publication.
 - **Séance qui change de mois** : règle de la ligne publiée (question 29) ; le cas « jamais publié vers publié » cache la séance à l'enseignant jusqu'à la publication, d'où l'avertissement à l'application et la notification « nouvelle séance » à la publication.
-- **Un écran actuel touche une séance qui porte un changement du studio non publié** : `publierSeance` écrit la séance telle qu'elle est maintenant, changement du studio compris ; le message dit l'état complet. Accepté (décision A), un test le garde.
+- **Un écran actuel touche une séance qui porte un changement du studio non publié** : `publierSeance` écrirait la séance telle qu'elle est maintenant, changement du studio compris. **Question 30 au chef** ; un test garde la réponse retenue.
 - **Écran actuel et studio sur la même séance** : « À placer » ne propose jamais une séance avec demande de report en cours autrement que par `reprogrammer` (question 28).
 - **Le jeu de données est trop lourd** : mesuré en E1 ; chargement par vue au besoin.
 - **FullCalendar ne tient pas le clavier à un seul arrêt** : question 20 ; repli sur une grille propre.

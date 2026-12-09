@@ -53,6 +53,7 @@ Les corrections de la relecture, point par point. Les plans restent **à valider
 | Vision 29 / EDT-09 29 | Séance qui change de mois : ligne publiée d'abord (proposition du chef) | règle en trois lignes, § 3.3 de la vision | à valider |
 | EDT-09 28 | Deux gestes de « À placer » | `retirer` et `reprogrammer` | à valider |
 | G6, G7, G8 | Appariement, période mixte, lot non appliqué | voir le plan de la génération | à valider ; **durée de garde d'un lot non appliqué : au chef** |
+| Vision 30 / EDT-09 30 | Geste d'un écran actuel sur une séance changée dans le studio, non publiée (relecture du coordinateur, 9 déc.) | proposition : refuser le geste ; autre choix : publier l'état de travail | au chef |
 | Vision 12, 16, 23 | Toujours ouvertes | | ouvertes |
 
 ## État laissé
