@@ -9,6 +9,20 @@ Protocole commun pour les trois versions du test demandé le 9 décembre 2026. M
 | Appareils | iPhone 12 Pro (Expo Go) **et** émulateur Android, mêmes tâches sur les deux (réponse du chef, 9 déc.). Un tableau de mesures par appareil ; ouverture à froid comparée d'une version à l'autre sur le même appareil, pas entre appareils ; chiffre EP-3 final sur un vrai Android, plus tard *(question 7 du plan)* |
 | Identifiant C | *(question 8 — proposition MOB-12, coordinateur)* |
 
+## 0. État de départ de `main` (constaté par le chef, avant tout code)
+
+Le chef lance l'application actuelle sur son téléphone : serveur de test avec `backend/seed.js` et emploi du temps **publié**, Expo Go SDK 57, compte étudiant fictif. Ce qu'il constate est noté ici **avant** de toucher au code de l'application ; aucune retouche n'est faite tant que cette section est vide.
+
+| Constat | Ce que voit le chef |
+|---|---|
+| Tableau (prochaine séance, aujourd'hui) | |
+| Semaine en cours | |
+| Semaine suivante, avec réseau | |
+| Mode avion, après avoir ouvert le Tableau seulement | |
+| Mode avion, semaine jamais ouverte | |
+| Ouverture à froid (ressenti, ou chronomètre) | |
+| Autre | |
+
 ## 1. Conditions communes
 
 1. Redémarrer le téléphone ou forcer l’arrêt de l’application avant chaque mesure d’ouverture à froid.
