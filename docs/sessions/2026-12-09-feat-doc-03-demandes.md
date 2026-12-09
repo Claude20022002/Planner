@@ -5,7 +5,7 @@
 | Fait par | Claude (Opus 5.5), session principale |
 | Chantier | DOC |
 | Dossier de travail | `..\travaux-planner\doc-03-demandes` |
-| Dernier commit | `6e95dd40` (code du lot 1), puis cette fiche |
+| Dernier commit | `72eb68d2` (correction après relecture), puis cette fiche |
 
 ## Objectif de la session
 
@@ -31,11 +31,16 @@ Lot 1 de DOC-03, côté serveur : migration 0113, modèles, règles partagées, 
   - **DOC-01 retouché** (absent du § 5 du plan) : `delivrance.js` écrit et rend `delai_jours`, sans quoi la colonne ne pouvait pas être remplie.
   - **Routes** `routes/demandeDocumentRoutes.js`, montées sur `/api/demandes-documents` dans `app.js`.
   - **Contrat** dans `docs/api/documents.md`, section « Demandes de documents (DOC-03) ». **Fichier du module** DOC mis à jour : ce qui existe, une ligne DOC-03, un critère de « terminé ».
+- `72eb68d2` : correction après la relecture demandée par le chef (verdict « à corriger », relecture faite par l'auteur, donc non indépendante).
+  - **Défaut** : « délivrer » gardait la connexion de la transaction de la demande et en prenait une seconde pour `emettreDocument`. Avec le pool par défaut de Sequelize (5 connexions, 60 s d'attente), plus de 5 délivrances simultanées l'épuisaient. Le dépôt dans MinIO se faisait aussi sous le verrou, et un échec après la délivrance pouvait laisser un document sans demande.
+  - **Correction** : `emettreDocument(user, donnees, { transaction })`, option facultative. Les lectures et l'écriture se font dans la transaction de la demande, et l'archive attend la validation (`afterCommit`, appelé une fois la connexion rendue). L'identité de l'école est lue avant le verrou. Sans transaction, la délivrance directe de DOC-01 ne change pas.
+  - Le commentaire de `listeBlanche` (`delivrance.js`), que j'avais déplacé par erreur, est remis à sa place.
+  - **Test de régression** : huit délivrances simultanées de huit demandes. Avec l'ancien code, toutes échouent (`ConnectionAcquireTimeoutError`) ; avec la correction, toutes passent.
 
 ## Vérifié
 
 - **Unitaires** : `tests/utils/documentsDemandes.test.js`, 49 tests (les 36 couples d'états, les limites, le délai, les vues, les alertes). Suite unitaire complète : **82 suites, 1 095 tests, tous verts**.
-- **Intégration** : `tests/integration/documentsDemandes.test.js`, **14 tests verts** :
+- **Intégration** : `tests/integration/documentsDemandes.test.js`, **15 tests verts** (relancés après la correction) :
   - création, liste et lecture par l'étudiant ; 404 sur la demande d'un autre, et sur une demande inexistante, avec le même message ;
   - modèle non demandable, désactivé ou inconnu : 400 ;
   - doublon et limite de 5 : 409 ; un retrait libère la place ;
@@ -43,10 +48,12 @@ Lot 1 de DOC-03, côté serveur : migration 0113, modèles, règles partagées, 
   - délivrer une demande retirée : 409, et aucun document créé ;
   - chaque geste refusé hors de son état ; motifs invalides : 400 ; gestes de la scolarité refusés à l'étudiant : 403 ;
   - **deux délivrances simultanées : une réussit (200), l'autre reçoit 409, un seul document** ;
+  - **huit délivrances simultanées de huit demandes : toutes passent** (régression du pool, échoue sur l'ancien code) ;
   - file de l'administration triée et filtrée par état ; guichet, avec son alerte et les mêmes limites.
-- **Pas de régression** : `documentsDeuxEcoles.test.js` (DOC-01 et DOC-02, deux bases) : 29 tests verts.
+- **Pas de régression** : `documentsDeuxEcoles.test.js` (DOC-01 et DOC-02, deux bases) : 29 tests verts, relancés après la correction. Suite unitaire relancée aussi : 1 095 tests verts.
 - **Migration** : descendue puis remontée deux fois sur la base de test : les tables, la colonne et les index reviennent, et rejouer la migration ne change rien.
 - **Lint** : `eslint` propre sur les fichiers touchés.
+- **Incident pendant l'essai sur l'ancien code** : la liste des remises de Git (`git stash`) est commune à tous les dossiers de travail. Pendant le test, la session `feat/mob-ab-c` a fait une remise, et mon `git stash pop` a appliqué la sienne ici, avec un conflit. Comme Git garde l'entrée quand il y a conflit, sa remise est restée dans la liste, et cette session l'a ensuite reprise de son côté. J'ai retiré ses deux fichiers de ce dossier (`mobile/src/ecole.js`, `mobile/src/ui/BadgeEcole.jsx`), après en avoir gardé une copie dans le dossier temporaire de la session, puis réappliqué ma remise par son identifiant. L'essai a été refait par simple copie de fichiers. **À retenir pour tous les agents : pas de `git stash` dans un dossier de travail partagé.**
 - **Environnement de test** : dépendances installées dans ce dossier (`npm ci`) ; conteneur MySQL `hestim_mysql_test_doc03` sur le port 3373 (127.0.0.1), **laissé allumé**. Pour relancer les tests : `$env:DB_PORT=3373; npm run test:integration -- tests/integration/documentsDemandes.test.js`.
 - Reste à la CI : la suite d'intégration complète, que je n'ai pas lancée en entier.
 
