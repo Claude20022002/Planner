@@ -6,6 +6,7 @@ jest.mock('../src/api/client', () => ({
  * Calendrier année : chemin annees + evenements ; filtre des types étudiants.
  */
 import { planner } from '../src/api/client';
+import { routeEvenement } from '../src/evenement/ouvrir';
 import {
   filtrerEvenementsCalendrier,
   organiserCalendrier,
@@ -37,6 +38,21 @@ test("choisit l'année active et organise", () => {
   expect(org.vacances).toHaveLength(1);
   expect(org.periodesExamens).toHaveLength(1);
   expect(org.periodes[0].code).toBe('S1');
+});
+
+test("toucher une invitation du calendrier mène à /evenement/<id>", () => {
+  const [invitation] = filtrerEvenementsCalendrier([
+    { id_evenement: 19, titre: 'Découverte', type_evenement: 'autre', date_debut: '2026-12-02', date_fin: '2026-12-02' },
+    { id_evenement: 2, titre: 'Réunion', type_evenement: 'reunion', date_debut: '2026-12-02', date_fin: '2026-12-02' },
+  ]);
+  expect(invitation).toMatchObject({ id: 19, type: 'autre' });
+  expect(routeEvenement(invitation.id)).toBe('/evenement/19');
+  expect(routeEvenement(null)).toBeNull();
+  expect(routeEvenement('')).toBeNull();
+  const org = organiserCalendrier(null, [
+    { id_evenement: 19, titre: 'Découverte', type_evenement: 'autre', date_debut: '2026-12-02', date_fin: '2026-12-02' },
+  ]);
+  expect(org.autres.map((e) => e.id)).toEqual([19]);
 });
 
 test('chargerCalendrierAnnee appelle annees puis evenements', async () => {

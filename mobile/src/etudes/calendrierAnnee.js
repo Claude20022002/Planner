@@ -4,18 +4,20 @@
  * Chemin retenu :
  * 1. `GET /api/calendrier/annees` — année active et semestres (periodes S1/S2…) ;
  * 2. `GET /api/evenements?date_from=&date_to=` sur les bornes de l'année — vacances,
- *    fériés, examens, ramadan, stage (tous les authentifiés, evenementRoutes.js).
+ *    fériés, examens, ramadan, stage, et les journées « autre » (invitation ou jour
+ *    sans cours). Tous les authentifiés, evenementRoutes.js.
  *
  * Les `evenements` de `/emplois-du-temps/moi` sont filtrés par groupes et bornés à
  * 62 jours : insuffisants pour l'année. `GET /api/evenements` n'est pas limité aux
- * groupes de l'étudiant : réunions et formations sont écartées, le reste est celui
- * que le serveur envoie. Aucune modification backend.
+ * groupes de l'étudiant : réunions et formations sont écartées. Une invitation
+ * passée (le 2 déc.) n'est plus dans « À venir » : elle reste dans ce calendrier.
+ * Aucune modification backend.
  */
 import { aujourdhui } from '../../../shared/dates.js';
 import { planner } from '../api/client';
 
-/** Types utiles à l'étudiant pour le calendrier annuel. */
-export const TYPES_CALENDRIER = new Set(['vacances', 'ferie', 'examen', 'ramadan', 'stage']);
+/** Types utiles à l'étudiant pour le calendrier annuel. « autre » : invitation ou jour sans cours. */
+export const TYPES_CALENDRIER = new Set(['vacances', 'ferie', 'examen', 'ramadan', 'stage', 'autre']);
 
 export const normaliserEvenement = (e) => ({
   id: e.id_evenement ?? e.id,

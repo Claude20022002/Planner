@@ -1,4 +1,4 @@
-// Rôle : calendrier de l'année — vacances, fériés, périodes d'examens et semestres.
+// Rôle : calendrier de l'année — vacances, fériés, périodes d'examens, semestres et invitations. Toucher un événement ouvre son écran.
 import { useCallback } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -11,6 +11,7 @@ import EtatsEcran from '../../etudes/EtatsEcran';
 import { dateCourte } from '../../etudes/format';
 import { textesEtudes } from '../../etudes/textes';
 import { useEcranEtudes } from '../../etudes/useEcranEtudes';
+import { routeEvenement } from '../../evenement/ouvrir';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import Icone from '../../ui/Icone';
@@ -26,18 +27,36 @@ const plage = (debut, fin, langue) => {
   return `${dateCourte(debut, langue)} – ${dateCourte(fin, langue)}`;
 };
 
-function Section({ titre, lignes, langue }) {
+function Ligne({ e, langue, onOuvrir }) {
+  const nom = e.titre || e.libelle || e.code;
+  const quand = plage(e.date_debut, e.date_fin, langue);
+  const route = e.type ? routeEvenement(e.id) : null;
+  const corps = (
+    <>
+      <Text className="text-lettre font-demi text-base">{nom}</Text>
+      <Text className="text-lettre-attenuee font-texte text-sm mt-0.5">{quand}</Text>
+    </>
+  );
+  if (!route) return <View className="bg-cellule rounded-petit px-4 py-3">{corps}</View>;
+  return (
+    <Appui
+      onPress={() => onOuvrir(route)}
+      accessibilityRole="button"
+      accessibilityLabel={`${nom}, ${quand}`}
+      className="bg-cellule rounded-petit px-4 py-3"
+    >
+      {corps}
+    </Appui>
+  );
+}
+
+function Section({ titre, lignes, langue, onOuvrir }) {
   if (!lignes?.length) return null;
   return (
     <View className="gap-2">
       <Text className="text-lettre font-demi text-base">{titre}</Text>
       {lignes.map((e) => (
-        <View key={e.id || `${e.code}-${e.date_debut}`} className="bg-cellule rounded-petit px-4 py-3">
-          <Text className="text-lettre font-demi text-base">{e.titre || e.libelle || e.code}</Text>
-          <Text className="text-lettre-attenuee font-texte text-sm mt-0.5">
-            {plage(e.date_debut, e.date_fin, langue)}
-          </Text>
-        </View>
+        <Ligne key={e.id || `${e.code}-${e.date_debut}`} e={e} langue={langue} onOuvrir={onOuvrir} />
       ))}
     </View>
   );
@@ -52,6 +71,7 @@ export default function EcranCalendrier() {
   const langue = i18n.language;
   const { donnees, etat, recharger } = useEcranEtudes({ cle: CLE, charger: chargerCalendrierAnnee, versCache: garderTout });
   const surTirer = useCallback(() => recharger({ silencieux: true }), [recharger]);
+  const ouvrir = useCallback((route) => router.push(route), [router]);
 
   const retour = (
     <Appui
@@ -88,11 +108,11 @@ export default function EcranCalendrier() {
               <Text className="text-lettre-attenuee font-texte text-sm">{donnees.annee.libelle}</Text>
             ) : null}
             {vide ? <Message>{tx.vide}</Message> : null}
-            <Section titre={tx.semestres} lignes={donnees.periodes} langue={langue} />
-            <Section titre={tx.vacances} lignes={donnees.vacances} langue={langue} />
-            <Section titre={tx.feries} lignes={donnees.feries} langue={langue} />
-            <Section titre={tx.examens} lignes={donnees.periodesExamens} langue={langue} />
-            <Section titre={tx.autres} lignes={donnees.autres} langue={langue} />
+            <Section titre={tx.semestres} lignes={donnees.periodes} langue={langue} onOuvrir={ouvrir} />
+            <Section titre={tx.vacances} lignes={donnees.vacances} langue={langue} onOuvrir={ouvrir} />
+            <Section titre={tx.feries} lignes={donnees.feries} langue={langue} onOuvrir={ouvrir} />
+            <Section titre={tx.examens} lignes={donnees.periodesExamens} langue={langue} onOuvrir={ouvrir} />
+            <Section titre={tx.autres} lignes={donnees.autres} langue={langue} onOuvrir={ouvrir} />
           </>
         ) : null}
       </ScrollView>
