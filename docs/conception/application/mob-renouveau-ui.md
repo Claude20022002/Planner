@@ -178,13 +178,16 @@ Mouvement réduit (`useReducedMotion`) : état final sans transition.
 | `Bouton.jsx` | action | repos, appui, focus, désactivé, envoi |
 | `Champ.jsx` | champ de saisie | repos, focus, rempli, erreur |
 | `EnTete.jsx` | en-tête d'écran : retour, titre, action | — |
+| `Appui.jsx` | zone touchable commune (boutons, fiches, onglets) : retour d'appui, vibration facultative | repos, appui |
 | `BarreOnglets.jsx` | barre d'onglets de cette proposition | — |
 | `TraitMaintenant.jsx` | trait « maintenant » | — |
 | `Squelette.jsx` | squelette de la forme finale | — |
 | `EtatVide.jsx` | vide, échec, aucun résultat | 3 variantes |
 | `mouvement.js` | les trois effets nommés | — |
+| `attente.js` | seuil d'une seconde avant le squelette (RI-35) : une fonction pure et un hook | — |
 | `icones.js` | table d'icônes Lucide | — |
-| `textes.js` | namespace `renouveau`, français, anglais, arabe | — |
+| `textes.js` | namespace `renouveau` : assemble les trois langues et les enregistre dans i18next | — |
+| `textesFr.js`, `textesEn.js`, `textesAr.js` | les textes, un fichier par langue (règle des 300 lignes) | — |
 | `apercu.js` | données fictives de la galerie | — |
 
 ## 6. Les cinq écrans
@@ -353,3 +356,16 @@ Toutes tranchées le 9 décembre 2026, en conversation, avec le visa du plan.
 - La direction « la fiche » (§ 3) est retenue : boutons rectangulaires, aucune ombre, aucun flou, rayons courts.
 - Le code peut commencer. L'ordre des étapes du § 13 est suivi, écran par écran.
 - Aucune des dix questions ne reste ouverte : les écarts éventuels seront signalés au fil des étapes, pas supposé.
+
+## 18. Écarts constatés à l'étape 2 (socle)
+
+Écrits après le visa, signalés et non supposés (§ 17).
+
+| Écart | Ce que j'ai fait | Ce qui reste à décider |
+|---|---|---|
+| **L'application ne propose pas l'arabe.** `mobile/src/i18n.js` ne connaît que le français et l'anglais (`restaurerLangue` refuse toute autre langue), alors que ce plan annonce trois langues | le namespace `renouveau` fournit quand même les trois langues ; l'arabe reste inerte tant qu'aucun sélecteur ne l'offre | ajouter l'arabe à l'application est un choix de produit, hors de ce lot : à trancher par le chef |
+| **Cinq fichiers de plus que la liste du § 5** : `Appui.jsx`, `attente.js`, et `textes.js` découpé en `textesFr.js`, `textesEn.js`, `textesAr.js` | `Appui` est la zone touchable commune aux boutons, aux fiches et aux onglets ; `attente.js` isole la règle du seuil d'une seconde (RI-35) ; le découpage des textes respecte la règle des 300 lignes | rien : tous sont dans `mobile/src/renouveau/` |
+| **Pluriel « many » du français** : cette catégorie existe (les nombres à partir du million) et i18next la cherche | les clés `nbSeances_many` et `nonLues_many` sont ajoutées en français, sinon i18next renverrait la clé brute | rien |
+| **Icônes Lucide et jest** : ce sont des modules ESM que jest ne transforme pas (`node_modules` est ignoré) ; aucun test existant ne les chargeait | le test du socle remplace chaque icône par un composant vide, et vérifie que chaque chemin existe dans le paquet installé | pour tester un jour le rendu des icônes, il faudrait une exception dans `jest.config.js`, fichier partagé : à demander |
+
+**Vérifications de l'étape 2** : `npm test` vert (72 suites, 509 tests, dont les 24 du socle) ; `npx expo lint` sans erreur (3 avertissements déjà présents dans `src/i18n.js`, aucun dans `src/renouveau/`) ; `node scripts/verifier-neutre.mjs` vert.
