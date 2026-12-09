@@ -1,6 +1,6 @@
 // Rôle : l'annuaire des anciens. Sa fiche en tête. Recherche, puis filière, promotion et secteur.
 import { useCallback, useEffect, useState } from 'react';
-import { Linking, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, Linking, ScrollView, Text, TextInput, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -82,16 +82,25 @@ export default function Anciens() {
     setFiltres(brouillon);
   };
 
-  const retirer = async () => {
-    setRetrait(true);
-    try {
-      await retirerMaFiche();
-      setMoi(await chargerMaFiche());
-    } catch (erreur) {
-      setCle(cleEchecAncien(erreur));
-    } finally {
-      setRetrait(false);
-    }
+  const retirer = () => {
+    Alert.alert(t('app.anciens.confirmerRetrait'), t('app.anciens.confirmerRetraitMessage'), [
+      { text: t('app.commun.annuler'), style: 'cancel' },
+      {
+        text: t('app.anciens.retirer'),
+        style: 'destructive',
+        onPress: async () => {
+          setRetrait(true);
+          try {
+            await retirerMaFiche();
+            setMoi(await chargerMaFiche());
+          } catch (erreur) {
+            setCle(cleEchecAncien(erreur));
+          } finally {
+            setRetrait(false);
+          }
+        },
+      },
+    ]);
   };
 
   const visible = moi?.fiche && !moi.retire;

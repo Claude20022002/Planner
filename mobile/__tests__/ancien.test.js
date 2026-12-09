@@ -30,6 +30,14 @@ test('en ligne, le corps reprend le consentement et aucun identifiant de compte'
   expect(lienOuvrable('https://exemple.test/a')).toBe('https://exemple.test/a');
 });
 
+test('retirer la fiche ne part pas sans confirmation, et l’action est destructive', () => {
+  const liste = lire('app', 'stage', 'anciens', 'index.jsx');
+  const bloc = liste.slice(liste.indexOf('const retirer ='), liste.indexOf('const visible ='));
+  expect(bloc).toMatch(/Alert\.alert/);
+  expect(bloc.indexOf('retirerMaFiche(')).toBeGreaterThan(bloc.indexOf("style: 'destructive'"));
+  expect(bloc).toMatch(/style: 'cancel'/);
+});
+
 test('le formulaire contrôle avant d’envoyer, et l’écran n’appelle pas l’administration', () => {
   const saisie = lire('app', 'stage', 'anciens', 'saisie.jsx');
   const liste = lire('app', 'stage', 'anciens', 'index.jsx');

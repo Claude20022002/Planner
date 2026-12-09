@@ -1,6 +1,6 @@
 // Rôle : une convention. Brouillon : modifier, déposer, supprimer. Signée : taux, jalons et demi-journées, en lecture.
 import { useCallback, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Alert, ScrollView, Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -53,28 +53,45 @@ export default function Convention() {
   }, [charger]));
 
   const actions = actionsConvention(convention?.statut);
-  const occupé = Boolean(action);
+  const occupe = Boolean(action);
 
-  const deposer = async () => {
-    setAction('depot');
-    try {
-      setConvention(await deposerConvention(id));
-      setAction('');
-    } catch (erreur) {
-      setAction('');
-      setCle(cleEchecConvention(erreur));
-    }
+  const deposer = () => {
+    Alert.alert(t('app.convention.confirmerDepot'), t('app.convention.confirmerDepotMessage'), [
+      { text: t('app.commun.annuler'), style: 'cancel' },
+      {
+        text: t('app.convention.deposer'),
+        onPress: async () => {
+          setAction('depot');
+          try {
+            setConvention(await deposerConvention(id));
+            setAction('');
+          } catch (erreur) {
+            setAction('');
+            setCle(cleEchecConvention(erreur));
+          }
+        },
+      },
+    ]);
   };
 
-  const supprimer = async () => {
-    setAction('suppression');
-    try {
-      await supprimerConvention(id);
-      router.back();
-    } catch (erreur) {
-      setAction('');
-      setCle(cleEchecConvention(erreur));
-    }
+  const supprimer = () => {
+    Alert.alert(t('app.convention.confirmerSuppression'), t('app.convention.confirmerSuppressionMessage'), [
+      { text: t('app.commun.annuler'), style: 'cancel' },
+      {
+        text: t('app.convention.supprimer'),
+        style: 'destructive',
+        onPress: async () => {
+          setAction('suppression');
+          try {
+            await supprimerConvention(id);
+            router.back();
+          } catch (erreur) {
+            setAction('');
+            setCle(cleEchecConvention(erreur));
+          }
+        },
+      },
+    ]);
   };
 
   const tuteur = convention?.tuteur;
@@ -130,17 +147,17 @@ export default function Convention() {
             ) : null}
             {cle && convention ? <Text accessibilityLiveRegion="polite" className="font-demi text-base leading-6 text-reporte">{t(`app.convention.${cle}`)}</Text> : null}
             {actions.modifier ? (
-              <Appui onPress={() => router.push({ pathname: '/stage/moi/saisie', params: { id: String(id) } })} disabled={occupé} accessibilityRole="button" className="min-h-12 items-center justify-center">
+              <Appui onPress={() => router.push({ pathname: '/stage/moi/saisie', params: { id: String(id) } })} disabled={occupe} accessibilityRole="button" className="min-h-12 items-center justify-center">
                 <Text className="font-demi text-base text-accent">{t('app.convention.modifier')}</Text>
               </Appui>
             ) : null}
             {actions.deposer ? (
-              <Appui onPress={deposer} disabled={occupé} accessibilityRole="button" accessibilityState={{ busy: action === 'depot' }} className="min-h-12 items-center justify-center rounded-pilule bg-accent px-5">
+              <Appui onPress={deposer} disabled={occupe} accessibilityRole="button" accessibilityState={{ busy: action === 'depot' }} className="min-h-12 items-center justify-center rounded-pilule bg-accent px-5">
                 {action === 'depot' ? <Squelette className="h-4 w-24" /> : <Text className="font-demi text-base text-sur-accent">{t('app.convention.deposer')}</Text>}
               </Appui>
             ) : null}
             {actions.supprimer ? (
-              <Appui onPress={supprimer} disabled={occupé} accessibilityRole="button" accessibilityState={{ busy: action === 'suppression' }} className="min-h-12 items-center justify-center">
+              <Appui onPress={supprimer} disabled={occupe} accessibilityRole="button" accessibilityState={{ busy: action === 'suppression' }} className="min-h-12 items-center justify-center">
                 <Text className="font-demi text-base text-annule">{t('app.convention.supprimer')}</Text>
               </Appui>
             ) : null}
