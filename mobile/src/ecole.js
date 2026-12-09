@@ -79,5 +79,17 @@ export const adopterIdentite = async (identite) => {
 /** Identité chargée au lancement. */
 export const identiteEcole = () => courante;
 
+/**
+ * Ce que montre le badge de l'école en haut des onglets (§ 10, question 44) : son nom court et son logo,
+ * tels que le serveur les donne. Sans identité reçue (Planner seul, serveur injoignable au premier
+ * lancement), rien : le badge ne devine pas une école. Retourne `{ nom, logo }` ou null.
+ */
+export const badgeEcole = (identite = courante) => {
+  const nom = String(identite?.nom_court ?? '').trim();
+  const logo = adresseLogo(identite);
+  if (!nom || (identite === IDENTITE_PLANNER && !logo)) return null;
+  return { nom, logo };
+};
+
 /** Adresse du logo de l'école, ou null (l'application affiche alors le nom seul). */
 export const adresseLogo = (identite = courante) => (identite.logo ? `${apiPlanner()}/etablissement/logo?v=${identite.logo.version}` : null);
