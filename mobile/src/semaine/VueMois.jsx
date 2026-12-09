@@ -4,7 +4,8 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { estChangee, toLocalISODate } from '../../../shared/session.js';
 import { maintenantEcole } from '../../../shared/dates.js';
 import { couleurStatut, creerStyles, lineColor, useTheme } from '../theme';
-import CarteSeance from './CarteSeance';
+import DetailJour, { ICONE_EVENEMENT } from './DetailJour';
+import { evenementsDuJour as evenementsDe, examensDuJour as examensDe } from './jour';
 
 const decaler = (date, jours) => {
   const d = new Date(date);
@@ -21,7 +22,6 @@ export const debutGrilleMois = (mois) => {
 const ETIQUETTES_MAX = 3;
 // Jours sans cours : la case est teintée
 const TYPES_LIBRES = new Set(['vacances', 'ferie']);
-const ICONE_EVENEMENT = { vacances: 'beach', ferie: 'flag-variant-outline', examen: 'school-outline', ramadan: 'moon-waning-crescent', stage: 'briefcase-outline', autre: 'calendar-star' };
 
 /** Nom court d'un cours pour une case du calendrier : CPI-1-ANA1 → ANA1 */
 const nomCourt = (s) => (s.courseCode ? s.courseCode.split('-').pop() : (s.course || '').slice(0, 4)).slice(0, 5);
@@ -36,8 +36,6 @@ const coursDuJour = (liste) => {
   }
   return [...parCours.values()];
 };
-
-const heureCourte = (h) => (typeof h === 'string' ? h.slice(0, 5) : '');
 
 /**
  * Mois en calendrier, à la manière d'un agenda : chaque jour montre ses cours (nom court à la
@@ -59,8 +57,8 @@ export default function VueMois({ mois, chargement = false, seances, evenements 
     const iso = toLocalISODate(s.start);
     parJour.set(iso, [...(parJour.get(iso) ?? []), s]);
   }
-  const examensDuJour = (iso) => examens.filter((x) => x.date === iso);
-  const evenementsDuJour = (iso) => evenements.filter((e) => e.date_debut <= iso && e.date_fin >= iso);
+  const examensDuJour = (iso) => examensDe(examens, iso);
+  const evenementsDuJour = (iso) => evenementsDe(evenements, iso);
 
   // Bilan du mois affiché (jours du mois seulement)
   const duMois = (iso) => iso.slice(0, 7) === toLocalISODate(mois).slice(0, 7);
@@ -68,7 +66,6 @@ export default function VueMois({ mois, chargement = false, seances, evenements 
   const nbExamens = examens.filter((x) => duMois(x.date)).length;
   const joursLibres = jours.filter((j) => duMois(toLocalISODate(j)) && evenementsDuJour(toLocalISODate(j)).some((e) => TYPES_LIBRES.has(e.type))).length;
 
-  const duJour = (parJour.get(jourChoisi) ?? []).sort((a, b) => a.start - b.start);
   const nomsJours = Array.from({ length: 7 }, (_, i) => decaler(debut, i).toLocaleDateString(langue, { weekday: 'narrow' }));
   const couleurSeance = (s) => (estChangee(s.status) ? couleurStatut(theme, s.status) : lineColor(s.courseCode));
 
@@ -139,33 +136,7 @@ export default function VueMois({ mois, chargement = false, seances, evenements 
         <Bilan icone="beach" valeur={chargement ? '–' : joursLibres} libelle={t('app.mois.joursLibres', { count: joursLibres })} />
       </View>
 
-      <Text style={styles.titreJour} accessibilityRole="header">
-        {new Date(`${jourChoisi}T12:00:00`).toLocaleDateString(langue, { weekday: 'long', day: 'numeric', month: 'long' })}
-      </Text>
-      {evenementsDuJour(jourChoisi).map((e) => (
-        <View key={`e${e.id}`} style={styles.evenement}>
-          <MaterialCommunityIcons name={ICONE_EVENEMENT[e.type] ?? 'calendar-star'} size={20} color={theme.couleurs.accent} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.evenementTitre}>{e.titre}</Text>
-            <Text style={styles.evenementDetail}>
-              {[t(`app.mois.types.${e.type}`, { defaultValue: '' }), e.heure_debut ? `${heureCourte(e.heure_debut)}–${heureCourte(e.heure_fin)}` : null, e.date_confirmee === false ? t('app.mois.aConfirmer') : null].filter(Boolean).join(' · ')}
-            </Text>
-          </View>
-        </View>
-      ))}
-      {examensDuJour(jourChoisi).map((x) => (
-        <View key={`x${x.id}`} style={[styles.evenement, styles.examen]}>
-          <MaterialCommunityIcons name="school-outline" size={20} color={theme.couleurs.lettre} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.evenementTitre}>{x.titre}</Text>
-            <Text style={styles.evenementDetail}>{[`${heureCourte(x.heure_debut)}–${heureCourte(x.heure_fin)}`, x.salles.join(', ')].filter(Boolean).join(' · ')}</Text>
-          </View>
-        </View>
-      ))}
-      {duJour.map((s) => (
-        <CarteSeance key={s.id} seance={s} onPress={() => onSeance(s)} />
-      ))}
-      {!duJour.length && !examensDuJour(jourChoisi).length && !evenementsDuJour(jourChoisi).length ? <Text style={styles.vide}>{t('app.semaine.rienCeJour')}</Text> : null}
+      <DetailJour jour={jourChoisi} seances={seances} evenements={evenements} examens={examens} onSeance={onSeance} />
     </View>
   );
 }
@@ -205,10 +176,4 @@ const useStyles = creerStyles((t) => ({
   bilanCase: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: t.rayons.md, backgroundColor: t.couleurs.cellule, borderWidth: 1, borderColor: t.couleurs.filet },
   bilanValeur: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 22, fontVariant: ['tabular-nums'], marginTop: 2 },
   bilanLibelle: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 12 },
-  titreJour: { paddingHorizontal: 16, paddingTop: 18, paddingBottom: 8, color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texteGras, fontSize: 14, textTransform: 'capitalize' },
-  evenement: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 12, marginBottom: 8, padding: 12, borderRadius: t.rayons.md, backgroundColor: `${t.couleurs.accent}${t.sombre ? '26' : '14'}` },
-  examen: { backgroundColor: t.couleurs.cellule, borderWidth: 1, borderColor: t.couleurs.lettre },
-  evenementTitre: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15 },
-  evenementDetail: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13, marginTop: 2 },
-  vide: { paddingHorizontal: 16, paddingVertical: 12, color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 15 },
 }));

@@ -1,3 +1,4 @@
+// Rôle : onglet Planning : jour, liste, grille de la semaine ou mois, avec lecture hors ligne.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, SectionList, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -14,13 +15,17 @@ import useRafraichissement from '../../hooks/useRafraichissement';
 import CarteSeance from '../../semaine/CarteSeance';
 import FicheSeance from '../../semaine/FicheSeance';
 import GrilleSemaine from '../../semaine/GrilleSemaine';
+import VueJour from '../../semaine/VueJour';
 import VueMois, { debutGrilleMois } from '../../semaine/VueMois';
+import { decalerJour, jourDansLaSemaine, lundiDuJour } from '../../semaine/jour';
 import { CIBLE_TACTILE, creerStyles, espace, useTheme } from '../../theme';
 import { useMargeOnglets } from '../../verre/Verre';
 
-const VUES = ['liste', 'grille', 'mois'];
-const ICONES_VUES = { liste: 'format-list-bulleted', grille: 'view-week-outline', mois: 'calendar-month-outline' };
+const VUES = ['jour', 'liste', 'grille', 'mois'];
+const ICONES_VUES = { jour: 'calendar-today', liste: 'format-list-bulleted', grille: 'view-week-outline', mois: 'calendar-month-outline' };
 const CLE_VUE = 'iplanner.semaine.vue';
+const SEMAINE = ['app.semaine.precedente', 'app.semaine.suivante'];
+const NAVIGATION = { jour: ['app.semaine.jourPrecedent', 'app.semaine.jourSuivant'], liste: SEMAINE, grille: SEMAINE, mois: ['app.semaine.moisPrecedent', 'app.semaine.moisSuivant'] };
 
 const lundiDe = (date) => {
   const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -57,8 +62,8 @@ const lirePeriode = async (du, au, cle) => {
 const majuscule = (texte) => texte.charAt(0).toUpperCase() + texte.slice(1);
 
 /**
- * Semaine, à la manière d'un agenda d'étudiant : la liste des séances par jour, la grille horaire
- * de la semaine, ou le mois en calendrier. Toucher une séance ouvre son détail (report : date et
+ * Planning, à la manière d'un agenda d'étudiant : le jour, la liste des séances par jour, la grille
+ * horaire de la semaine, ou le mois en calendrier. Toucher une séance ouvre son détail (report : date et
  * heure d'origine puis les nouvelles). Vue choisie retenue sur l'appareil.
  */
 export default function Semaine() {
@@ -93,12 +98,19 @@ export default function Semaine() {
       .catch(() => {});
   }, []);
   const choisirVue = (v) => {
+    if (v === 'jour') {
+      // Depuis le mois, la semaine suit le jour touché ; sinon le jour reste dans la semaine affichée
+      const base = vue === 'mois' ? lundiDuJour(jourChoisi) : lundi;
+      setLundi(base);
+      setJourChoisi(jourDansLaSemaine(jourChoisi, base, toLocalISODate(maintenantEcole())));
+    }
     setVue(v);
     AsyncStorage.setItem(CLE_VUE, v).catch(() => {});
   };
 
-  // Période lue : la semaine (liste, grille) ou les six semaines affichées du mois
+  // Période lue : la semaine (jour, liste, grille) ou les six semaines affichées du mois
   const parMois = vue === 'mois';
+  const parJour = vue === 'jour';
   const du = parMois ? debutGrilleMois(mois) : lundi;
   const au = parMois ? decaler(du, 41) : decaler(lundi, 5);
   const cle = parMois ? `mois.${toLocalISODate(mois)}` : `semaine.${toLocalISODate(lundi)}`;
@@ -124,13 +136,19 @@ export default function Semaine() {
   const sections = useMemo(() => groupByDay(seances).map(({ date, items }) => ({ title: formatDayLabel(date, i18n.language), data: items })), [seances, i18n.language]);
   const langue = i18n.language === 'en' ? 'en-GB' : 'fr-FR';
   // Casse normale (UIX-10d) : seule la première lettre en majuscule (« Novembre 2026 », « Semaine du 16 novembre »)
-  const libelle = majuscule(parMois
+  const libelle = majuscule(parJour
+    ? new Date(`${jourChoisi}T12:00:00`).toLocaleDateString(langue, { weekday: 'long', day: 'numeric', month: 'long' })
+    : parMois
     ? mois.toLocaleDateString(langue, { month: 'long', year: 'numeric' })
     : t('board.weekTitle', { date: formatDayLabel(toLocalISODate(lundi), i18n.language, { weekday: undefined }) }));
-  const actuel = parMois ? mois.getMonth() === maintenantEcole().getMonth() && mois.getFullYear() === maintenantEcole().getFullYear() : toLocalISODate(lundi) === toLocalISODate(lundiDe(maintenantEcole()));
+  const actuel = parJour ? jourChoisi === toLocalISODate(maintenantEcole()) : parMois ? mois.getMonth() === maintenantEcole().getMonth() && mois.getFullYear() === maintenantEcole().getFullYear() : toLocalISODate(lundi) === toLocalISODate(lundiDe(maintenantEcole()));
 
   const avancer = (sens) => {
-    if (parMois) {
+    if (parJour) {
+      const jour = decalerJour(jourChoisi, sens);
+      setJourChoisi(jour);
+      setLundi(lundiDuJour(jour));
+    } else if (parMois) {
       const suivant = new Date(mois.getFullYear(), mois.getMonth() + sens, 1);
       setMois(suivant);
       setJourChoisi(toLocalISODate(suivant));
@@ -147,14 +165,14 @@ export default function Semaine() {
 
   return (
     <Ecran titre={t('app.onglets.planning')} droite={<BoutonCompte />}>
-      {/* Vue : liste, semaine en grille, mois */}
+      {/* Vue : jour, liste, semaine en grille, mois */}
       <View style={styles.vues} accessibilityRole="tablist">
         {VUES.map((v) => {
           const actif = v === vue;
           return (
             <Pressable key={v} onPress={() => choisirVue(v)} style={[styles.vue, actif && styles.vueActive]} accessibilityRole="tab" accessibilityState={{ selected: actif }}>
               <MaterialCommunityIcons name={ICONES_VUES[v]} size={18} color={actif ? couleurs.surAccent : couleurs.lettreAttenuee} />
-              <Text style={[styles.vueTexte, actif && styles.vueTexteActif]}>{t(`app.semaine.vues.${v}`)}</Text>
+              <Text style={[styles.vueTexte, actif && styles.vueTexteActif]} numberOfLines={1}>{t(`app.semaine.vues.${v}`)}</Text>
             </Pressable>
           );
         })}
@@ -165,7 +183,7 @@ export default function Semaine() {
       ) : null}
 
       <View style={styles.navigation}>
-        <Pressable onPress={() => avancer(-1)} style={styles.fleche} accessibilityRole="button" accessibilityLabel={t(parMois ? 'app.semaine.moisPrecedent' : 'app.semaine.precedente')}>
+        <Pressable onPress={() => avancer(-1)} style={styles.fleche} accessibilityRole="button" accessibilityLabel={t(NAVIGATION[vue][0])}>
           <MaterialCommunityIcons name="chevron-left" size={28} color={couleurs.lettre} />
         </Pressable>
         <Text style={styles.libelleTexte} accessibilityRole="header">{libelle}</Text>
@@ -174,7 +192,7 @@ export default function Semaine() {
             <Text style={styles.retourTexte}>{t('app.semaine.aujourdhui')}</Text>
           </Pressable>
         ) : null}
-        <Pressable onPress={() => avancer(1)} style={styles.fleche} accessibilityRole="button" accessibilityLabel={t(parMois ? 'app.semaine.moisSuivant' : 'app.semaine.suivante')}>
+        <Pressable onPress={() => avancer(1)} style={styles.fleche} accessibilityRole="button" accessibilityLabel={t(NAVIGATION[vue][1])}>
           <MaterialCommunityIcons name="chevron-right" size={28} color={couleurs.lettre} />
         </Pressable>
       </View>
@@ -191,6 +209,15 @@ export default function Semaine() {
           refreshControl={rafraichissement}
           ListEmptyComponent={vide}
         />
+      ) : null}
+      {parJour ? (
+        <ScrollView refreshControl={rafraichissement} contentContainerStyle={{ paddingBottom: margeBas }} scrollIndicatorInsets={{ bottom: margeBas }}>
+          {aJour && resultat.erreur ? (
+            vide
+          ) : (
+            <VueJour lundi={lundi} jourChoisi={jourChoisi} choisir={setJourChoisi} seances={seances} evenements={aJour ? resultat.evenements : AUCUNE} examens={aJour ? resultat.examens : AUCUNE} onSeance={setFiche} />
+          )}
+        </ScrollView>
       ) : null}
       {vue === 'grille' ? <GrilleSemaine lundi={lundi} seances={seances} onSeance={setFiche} /> : null}
       {vue === 'mois' ? (
@@ -211,7 +238,7 @@ export default function Semaine() {
 const useStyles = creerStyles((t) => ({
   horsLigne: { marginHorizontal: 16, marginTop: 10, paddingVertical: 8, paddingHorizontal: 12, borderRadius: t.rayons.sm, backgroundColor: t.couleurs.cellule, color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13 },
   vues: { flexDirection: 'row', gap: 6, marginHorizontal: 16, marginTop: 12, padding: 3, borderRadius: t.rayons.md, backgroundColor: t.couleurs.cellule },
-  vue: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 40, borderRadius: t.rayons.sm },
+  vue: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 4, minHeight: 40, borderRadius: t.rayons.sm },
   vueActive: { backgroundColor: t.couleurs.accent },
   vueTexte: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneau, fontSize: 14, textTransform: t.capitales, letterSpacing: espace(t, 0.6) },
   vueTexteActif: { color: t.couleurs.surAccent },
