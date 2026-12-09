@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) · bloc D du pilote (MOB-06 et MOB-03) · test A/B/C demandé par le chef le 9 déc. |
 | Branche | `feat/mob-ab-c` (nom donné par le chef) ; identifiant de fonction à donner par le coordinateur (proposition : MOB-12) |
 | Rédigé par | Claude (session Claude Code), le 2026-12-09 |
-| **Validé** | en attente (le chef : choix de produit, test de trois versions) |
+| **Validé** | validé par le chef le 9 déc. 2026 (questions 7 à 16 encore ouvertes : à poser avant l'étape qui en dépend) |
 
 ## 1. Objet et critère de « terminé »
 
