@@ -3,13 +3,16 @@ import { ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import BookOpen from 'lucide-react-native/icons/book-open';
+import CalendarDays from 'lucide-react-native/icons/calendar-days';
+import ClipboardCheck from 'lucide-react-native/icons/clipboard-check';
+import UserX from 'lucide-react-native/icons/user-x';
 import { RUBRIQUES_ETUDES } from '../../navigation/rubriques';
 import Ecran from '../../board/Ecran';
 import BoutonCompte from '../../ui/BoutonCompte';
 import LigneMenu from '../../ui/LigneMenu';
 import { useMargeOnglets } from '../../verre/Verre';
 
-const ICONES = { cours: BookOpen };
+const ICONES = { cours: BookOpen, absences: UserX, examens: ClipboardCheck, calendrier: CalendarDays };
 
 export default function Etudes() {
   const router = useRouter();

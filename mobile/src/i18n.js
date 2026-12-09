@@ -20,10 +20,12 @@ const fr = {
     // Rubriques des onglets Études et Ressources (avenant 2, § 3)
     rubriques: {
       cours: { titre: 'Mes cours et supports', aide: 'Vos cours de la semaine et leurs documents' },
+      absences: { titre: 'Mes absences', aide: 'Votre taux d’absence, par cours et par mois' },
+      examens: { titre: 'Mes examens', aide: 'Dates, salles et places de vos épreuves' },
+      calendrier: { titre: 'Calendrier de l’année', aide: 'Semestres, vacances, jours fériés et périodes d’examens' },
       stages: { titre: 'Offres de stage', aide: 'Les offres transmises par l’école' },
       partager: { titre: 'Partager mon stage', aide: 'Votre retour d’expérience, pour les suivants' },
       bibliotheque: { titre: 'Bibliothèque', aide: 'Supports, avis de stage et idées de projets' },
-      jeux: { titre: 'Jeux et activités', aide: 'Les quiz et jeux de vos enseignants' },
     },
     connexion: {
       titre: 'Connexion',
@@ -482,10 +484,12 @@ const en = {
     onglets: { tableau: 'Board', semaine: 'Week', scanner: 'Scan', jeux: 'Activities', bibliotheque: 'Library', compte: 'Account', aujourdhui: 'Today', planning: 'Schedule', etudes: 'Studies', ressources: 'Resources' },
     rubriques: {
       cours: { titre: 'My courses and materials', aide: 'This week’s courses and their documents' },
+      absences: { titre: 'My absences', aide: 'Your absence rate, by course and by month' },
+      examens: { titre: 'My exams', aide: 'Dates, rooms and seats for your exams' },
+      calendrier: { titre: 'Academic calendar', aide: 'Semesters, holidays, public holidays and exam periods' },
       stages: { titre: 'Internship offers', aide: 'Offers shared by the school' },
       partager: { titre: 'Share my internship', aide: 'Your experience, for those who come next' },
       bibliotheque: { titre: 'Library', aide: 'Materials, internship reviews and project ideas' },
-      jeux: { titre: 'Games and activities', aide: 'Your teachers’ quizzes and games' },
     },
     connexion: {
       titre: 'Sign in',

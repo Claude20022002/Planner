@@ -30,6 +30,11 @@ test.each(['fr', 'en'])('chaque rubrique a un titre et une aide en %s', (langue)
   }
 });
 
+test("Ressources ne propose pas les jeux : un quiz ou un jeu s'ouvre par le scan (§ 10, réponse 40)", () => {
+  expect(RUBRIQUES_RESSOURCES.map((r) => r.cle)).not.toContain('jeux');
+  expect(toutes.map((r) => r.chemin)).not.toContain('/jeux');
+});
+
 test('cinq onglets visibles, dans l\'ordre de fréquence ; compte, bibliothèque et jeux hors de la barre', () => {
   const source = fs.readFileSync(path.join(app, '(onglets)', '_layout.jsx'), 'utf8');
   const visibles = [...source.matchAll(/<Tabs\.Screen\s+name="(\w+)"(?![^>]*href: null)/g)].map((m) => m[1]);
