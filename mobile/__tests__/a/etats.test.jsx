@@ -11,6 +11,7 @@ jest.mock('react-native-reanimated', () => ({ ...require('react-native-reanimate
 import React from 'react';
 import { Text } from 'react-native';
 import { act, create } from 'react-test-renderer';
+import { configurerHorloge, oublierHorloge } from '../../../shared/dates.js';
 import i18n from '../../src/i18n';
 import { en, fr } from '../../src/a/textes';
 import CarteMoment from '../../src/a/CarteMoment';
@@ -86,6 +87,10 @@ describe('Composants de la version A', () => {
     expect(fil).toEqual(expect.arrayContaining(['Cours 1', 'terminé', 'Cours 2', 'annulé']));
     expect(fil).not.toContain('Cours 3');
 
+    // Déplacée et passée : les deux mots, pas seulement « déplacé » (rendu du 10 déc.)
+    const deplacee = textes(rendre(<FilJour date="2026-12-10" seances={[seance(4, '2026-12-10', '09:00', '10:00', { status: 'reporte' })]} maintenant={maintenant} />));
+    expect(deplacee).toEqual(expect.arrayContaining(['déplacé', 'terminé']));
+
     const vide = rendre(<FilJour date="2026-12-12" seances={seances} maintenant={maintenant} onJourSuivant={() => {}} />);
     expect(textes(vide)).toEqual(expect.arrayContaining(['Aucun cours ce jour-là.', 'Voir le jour suivant']));
   });
@@ -105,5 +110,14 @@ describe('Composants de la version A', () => {
     expect(textes(echec)).toEqual(expect.arrayContaining(['Réessayer']));
     const copie = textes(rendre(<Fraicheur le="2026-12-10T08:02:00Z" horsLigne />))[0];
     expect(copie).toMatch(/^Gardé sur ce téléphone, mis à jour à \d\d:\d\d$/);
+  });
+
+  test('l’heure de mise à jour est celle de l’école, pas celle du téléphone (rendu du 10 déc.)', () => {
+    configurerHorloge({ fuseau: 'Ecole/Fictive', decalages: [{ depuis: '2000-01-01T00:00:00Z', minutes: -180 }] });
+    try {
+      expect(textes(rendre(<Fraicheur le="2026-12-10T08:02:00Z" />))[0]).toBe('Mis à jour à 05:02');
+    } finally {
+      oublierHorloge();
+    }
   });
 });

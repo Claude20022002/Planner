@@ -105,12 +105,15 @@ export default function Maintenant() {
           <Squelette />
         )}
       </ScrollView>
+      {/* Sous l'heure et les icônes du téléphone, le fond de l'écran : le contenu ne passe pas dessous */}
+      <View style={[styles.barreEtat, { height: marges.top, backgroundColor: palette.fond }]} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   ecran: { flex: 1 },
+  barreEtat: { position: 'absolute', top: 0, left: 0, right: 0 },
   contenu: { paddingHorizontal: ESPACE.m, gap: ESPACE.m },
   entete: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: ESPACE.s },
   titre: { flexShrink: 1 },

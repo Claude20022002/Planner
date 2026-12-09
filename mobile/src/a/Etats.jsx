@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { localeEcran } from '../../../shared/dates.js';
+import { heureEcole } from '../../../shared/dates.js';
 import './textes';
 import Pilule from './Pilule';
 import { ESPACE, RAYON, TAILLES, useStyleA } from './style';
@@ -10,7 +10,7 @@ import { ESPACE, RAYON, TAILLES, useStyleA } from './style';
  *  - Squelette : la forme des cartes à venir, aux mêmes dimensions, pour que rien ne saute ;
  *  - Echec : la phrase et « Réessayer » ;
  *  - Vide : la phrase et l'action utile ;
- *  - Fraicheur : « gardé sur ce téléphone, mis à jour à 8 h 02 » (copie du socle, sans réseau).
+ *  - Fraicheur : « gardé sur ce téléphone, mis à jour à 08:02 » (copie du socle, sans réseau), à l'heure de l'école.
  * Le squelette est immobile : aucune pulsation, rien à couper en mouvement réduit.
  */
 
@@ -50,11 +50,17 @@ export function Vide({ message, action, onAction }) {
   );
 }
 
+/** « 08:02 » : l'heure de l'école, comme les séances et le jour affiché (M-10), jamais celle du téléphone */
+const heureCourte = (instant) => {
+  const { heures, minutes } = heureEcole(new Date(instant));
+  return `${String(heures).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+};
+
 export function Fraicheur({ le, horsLigne = false }) {
   const { textes } = useStyleA();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   if (!le) return null;
-  const heure = new Date(le).toLocaleTimeString(localeEcran(i18n.language), { hour: '2-digit', minute: '2-digit' });
+  const heure = heureCourte(le);
   return <Text style={[textes.petit, styles.fraicheur]}>{t(horsLigne ? 'a.etats.horsLigne' : 'a.etats.misAJour', { heure })}</Text>;
 }
 

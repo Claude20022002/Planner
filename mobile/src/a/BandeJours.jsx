@@ -11,7 +11,8 @@ import { CIBLE, ESPACE, RAYON, useStyleA } from './style';
  * Bande des sept jours de Maintenant (question 6) : « Semaine précédente » et « Semaine suivante »
  * en boutons texte, puis les sept jours. Le jour affiché est sur fond d'accent ; aujourd'hui est
  * souligné et nommé pour le lecteur d'écran. À 320 dp ou à 200 %, la bande défile de côté plutôt
- * que de rétrécir les jours sous 48 dp.
+ * que de rétrécir les jours sous 48 dp ; elle déborde alors la marge de l'écran (`marge`) pour
+ * défiler jusqu'au bord, au lieu d'être coupée net.
  */
 
 const formatJour = (date, langue, options) => {
@@ -19,7 +20,7 @@ const formatJour = (date, langue, options) => {
   return new Intl.DateTimeFormat(localeEcran(langue), { timeZone: 'UTC', ...options }).format(new Date(Date.UTC(a, m - 1, j)));
 };
 
-export default function BandeJours({ choisi, aujourdhui, onChoisir, onSemaine }) {
+export default function BandeJours({ choisi, aujourdhui, onChoisir, onSemaine, marge = ESPACE.m }) {
   const { t, i18n } = useTranslation();
   const { textes, palette } = useStyleA();
   const jours = bandeJours(choisi, aujourdhui);
@@ -30,7 +31,7 @@ export default function BandeJours({ choisi, aujourdhui, onChoisir, onSemaine })
         <Pilule variante="texte" libelle={t('a.jours.precedente')} onPress={() => onSemaine(-1)} />
         <Pilule variante="texte" libelle={t('a.jours.suivante')} onPress={() => onSemaine(1)} />
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.jours}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -marge }} contentContainerStyle={[styles.jours, { paddingHorizontal: marge }]}>
         {jours.map((j) => {
           const couleur = j.choisi ? palette.surAccent : j.aujourdhui ? palette.accent : palette.texte;
           const lecture = [formatJour(j.date, i18n.language, { weekday: 'long', day: 'numeric', month: 'long' }), j.aujourdhui && t('a.jours.aujourdhui')].filter(Boolean).join(', ');
