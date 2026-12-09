@@ -48,6 +48,7 @@ export default function BlocAVenir({ elements, annonces, cascade, rang = 0 }) {
 
   const ouvrir = (l) => {
     if (l.seance) ouvrirSeance(router, l.seance);
+    else if (l.idEvenement) router.push(`/evenement/${l.idEvenement}`);
     else router.push(l.type === 'examen' ? '/etudes/examens' : '/etudes/calendrier');
   };
   const detail = (l) => [

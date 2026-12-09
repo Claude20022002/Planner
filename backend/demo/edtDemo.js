@@ -7,7 +7,7 @@ import sequelize, { testConnection } from "../config/db.js";
 import { Affectation, Appartenir, Campus, Cours, Creneau, Enseignant, Evenement, Groupe, Salle, Users } from "../models/index.js";
 import { creerNotification } from "../utils/notificationHelper.js";
 import { hashPassword } from "../utils/passwordHelper.js";
-import { codeCours, dureeMinutes, erreursFichier, jourDe, messageReport, periode } from "./edtFichier.js";
+import { champsEvenement, codeCours, dureeMinutes, erreursFichier, jourDe, messageReport, periode } from "./edtFichier.js";
 
 /**
  * Lancement : node demo/edtDemo.js <fichier.json> [--remplacer]
@@ -81,10 +81,13 @@ export const chargerEdtDemo = async (donnees, { remplacer = false } = {}) => {
             if (cree && s.notifier) reports.push(s);
         }
         for (const e of donnees.evenements ?? []) {
-            const [, cree] = await Evenement.findOrCreate({
+            const champs = champsEvenement(e);
+            const [evenement, cree] = await Evenement.findOrCreate({
                 where: { titre: e.titre, date_debut: e.date, portee: "groupe", id_cible: groupe.id_groupe },
-                defaults: { date_fin: e.date, type_evenement: e.type || "autre", bloque_affectations: true, id_user_createur: admin.id_user },
+                defaults: { ...champs, id_user_createur: admin.id_user },
             });
+            // Relancé, le fichier fait foi : horaires et description mis à jour
+            if (!cree) await evenement.update(champs);
             if (cree) bilan.evenements += 1;
         }
         if (donnees.etudiant) {
@@ -109,7 +112,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     try {
         await testConnection();
         const bilan = await chargerEdtDemo(JSON.parse(fs.readFileSync(fichier, "utf8")), { remplacer: process.argv.includes("--remplacer") });
-        console.log(`Emploi du temps de démo : ${bilan.seances} séance(s) ajoutée(s), ${bilan.cours} cours créé(s), ${bilan.evenements} jour(s) sans cours, ${bilan.retirees} ancienne(s) séance(s) retirée(s), ${bilan.alertes ?? 0} alerte(s) envoyée(s).`);
+        console.log(`Emploi du temps de démo : ${bilan.seances} séance(s) ajoutée(s), ${bilan.cours} cours créé(s), ${bilan.evenements} événement(s) ajouté(s), ${bilan.retirees} ancienne(s) séance(s) retirée(s), ${bilan.alertes ?? 0} alerte(s) envoyée(s).`);
+        // L'envoi push d'une alerte part après l'écriture : le laisser finir avant de fermer la connexion
+        if (bilan.alertes) await new Promise((fin) => setTimeout(fin, 3000));
     } finally {
         await sequelize.close();
     }

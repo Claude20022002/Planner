@@ -53,9 +53,24 @@ export const erreursFichier = (donnees) => {
     });
     (donnees.evenements ?? []).forEach((e, i) => {
         if (!e?.titre || !DATE.test(e?.date ?? "")) erreurs.push(`événement ${i + 1} : « titre » et « date » attendus`);
+        if ((e?.debut && !HEURE.test(e.debut)) || (e?.fin && !HEURE.test(e.fin))) erreurs.push(`événement ${i + 1} : heures « HH:MM » attendues`);
     });
     return erreurs;
 };
+
+/**
+ * Colonnes d'un événement du fichier : { titre, date, type?, debut?, fin?, description?, bloque? }.
+ * Une invitation (bloque à false) ne retire pas les cours du jour ; la description suit la convention
+ * lue par l'application (Lieu :, Programme :, Inscription :, Date limite :).
+ */
+export const champsEvenement = (e) => ({
+    date_fin: e.date_fin ?? e.date,
+    type_evenement: e.type || "autre",
+    bloque_affectations: e.bloque !== false,
+    description: Array.isArray(e.description) ? e.description.join("\n") : e.description ?? null,
+    heure_debut: e.debut ? `${e.debut}:00` : null,
+    heure_fin: e.fin ? `${e.fin}:00` : null,
+});
 
 /** Première et dernière date des séances, pour remplacer ce qui existait sur cette période */
 export const periode = (seances) => {

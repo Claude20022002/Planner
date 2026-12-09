@@ -1,9 +1,19 @@
 // Rôle : le fichier d'emploi du temps de démonstration est contrôlé avant toute écriture (dates, heures, salle ou distanciel, jour, code des cours).
-import { codeCours, dureeMinutes, erreursFichier, jourDe, periode } from "../../demo/edtFichier.js";
+import { champsEvenement, codeCours, dureeMinutes, erreursFichier, jourDe, periode } from "../../demo/edtFichier.js";
 
 const seance = (extra = {}) => ({ date: "2026-12-10", debut: "09:00", fin: "10:45", cours: "Cours d'essai", enseignant: "M. ESSAI", salle: "Salle 1", ...extra });
 
 describe("fichier d'emploi du temps de démonstration", () => {
+    test("événement : horaires, description et invitation qui ne retire pas les cours", () => {
+        expect(champsEvenement({ titre: "Atelier", date: "2026-12-02", debut: "14:00", fin: "17:00", bloque: false, description: ["Lieu : campus Nord", "Programme :", "- Ateliers"] })).toEqual({
+            date_fin: "2026-12-02", type_evenement: "autre", bloque_affectations: false,
+            description: "Lieu : campus Nord\nProgramme :\n- Ateliers", heure_debut: "14:00:00", heure_fin: "17:00:00",
+        });
+        // Un jour sans cours garde l'ancien comportement
+        expect(champsEvenement({ titre: "Férié", date: "2026-12-25", type: "ferie" })).toMatchObject({ bloque_affectations: true, description: null, heure_debut: null });
+        expect(erreursFichier({ groupe: "G", seances: [seance()], evenements: [{ titre: "X", date: "2026-12-02", debut: "14h" }] })).toEqual(["événement 1 : heures « HH:MM » attendues"]);
+    });
+
     test("jour de la semaine et durée", () => {
         expect(jourDe("2026-12-10")).toBe("jeudi");
         expect(jourDe("2026-11-30")).toBe("lundi");

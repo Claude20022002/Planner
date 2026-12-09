@@ -9,7 +9,7 @@ const fr = {
   toutVoir: 'Tout voir',
   nonLue: 'Non lue',
   jusquAu: 'Jusqu’au {{date}}',
-  types: { examen: 'Examen', ferie: 'Jour férié', vacances: 'Vacances', stage: 'Stage', ramadan: 'Ramadan', autre: 'Pas de cours ce jour-là' },
+  types: { evenement: 'Événement', examen: 'Examen', ferie: 'Jour férié', vacances: 'Vacances', stage: 'Stage', ramadan: 'Ramadan', autre: 'Pas de cours ce jour-là' },
   calendrier: 'Calendrier de l’année',
 };
 
@@ -20,6 +20,6 @@ const en = {
   toutVoir: 'See all',
   nonLue: 'Unread',
   jusquAu: 'Until {{date}}',
-  types: { examen: 'Exam', ferie: 'Public holiday', vacances: 'Holidays', stage: 'Internship', ramadan: 'Ramadan', autre: 'No classes that day' },
+  types: { evenement: 'Event', examen: 'Exam', ferie: 'Public holiday', vacances: 'Holidays', stage: 'Internship', ramadan: 'Ramadan', autre: 'No classes that day' },
   calendrier: 'Academic calendar',
 };

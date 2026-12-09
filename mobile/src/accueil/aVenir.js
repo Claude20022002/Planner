@@ -2,6 +2,7 @@
 import { toLocalISODate } from '../../../shared/session.js';
 import { estAVenir } from '../etudes/examens';
 import { normaliserEvenement } from '../etudes/calendrierAnnee';
+import { estInvitation } from '../evenement/lire';
 
 /** Fenêtre regardée et nombre de lignes montrées : l'accueil reste court, le détail est dans Études */
 export const JOURS_A_VENIR = 30;
@@ -44,8 +45,9 @@ export const elementsAVenir = ({ seances = [], evenements = [], examens = [], ma
       cle: `examen-${x.id}`, type: 'examen', titre: x.cours?.nom || x.titre, date: x.date, heure: x.heure_debut, lieu: x.salles?.[0] ?? null,
     })),
     ...seances.filter((s) => s.start && s.start > maintenant && estSeanceExamen(s)).map(depuisSeance),
-    ...evenements.map(normaliserEvenement).filter((e) => !TYPES_ECARTES.has(e.type) && e.date_fin >= aujourdhui).map((e) => ({
-      cle: `evenement-${e.id}`, type: e.type || 'autre', titre: e.titre, date: e.date_debut < aujourdhui ? aujourdhui : e.date_debut, fin: e.date_fin !== e.date_debut ? e.date_fin : null, heure: e.heure_debut,
+    ...evenements.map((brut) => ({ brut, e: normaliserEvenement(brut) })).filter(({ e }) => !TYPES_ECARTES.has(e.type) && e.date_fin >= aujourdhui).map(({ brut, e }) => ({
+      // Une invitation (forum, atelier) n'est pas un jour sans cours ; toucher la ligne ouvre l'écran Événement
+      cle: `evenement-${e.id}`, idEvenement: e.id, type: estInvitation(brut) ? 'evenement' : e.type || 'autre', titre: e.titre, date: e.date_debut < aujourdhui ? aujourdhui : e.date_debut, fin: e.date_fin !== e.date_debut ? e.date_fin : null, heure: e.heure_debut,
     })),
   ].filter((l) => l.titre && dansLaFenetre(l.date));
 
