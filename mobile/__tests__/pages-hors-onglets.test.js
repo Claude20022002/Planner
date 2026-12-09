@@ -10,5 +10,8 @@ test('aucun onglet caché, et Compte, Bibliothèque et Jeux sont hors du groupe 
   for (const nom of ['compte', 'bibliotheque', 'jeux']) {
     expect(fs.existsSync(path.join(app, `${nom}.jsx`))).toBe(true);
     expect(fs.existsSync(path.join(app, '(onglets)', `${nom}.jsx`))).toBe(false);
+    const source = fs.readFileSync(path.join(app, `${nom}.jsx`), 'utf8');
+    expect(source).not.toMatch(/useMargeOnglets/);
+    expect(source).toMatch(/useSafeAreaInsets\(\)\.bottom \+ 16/);
   }
 });

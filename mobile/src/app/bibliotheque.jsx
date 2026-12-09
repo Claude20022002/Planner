@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Search from 'lucide-react-native/icons/search';
 import X from 'lucide-react-native/icons/x';
@@ -14,7 +15,6 @@ import CarteIdee from '../bibliotheque/CarteIdee';
 import CarteOffresStage from '../bibliotheque/CarteOffresStage';
 import { formatDe, formatTaille } from '../documents/fichiers';
 import { lineColor, useTheme } from '../theme';
-import { useMargeOnglets } from '../verre/Verre';
 import Appui from '../ui/Appui';
 import BoutonEntete from '../ui/BoutonEntete';
 import Icone from '../ui/Icone';
@@ -55,7 +55,7 @@ function Titre({ children }) {
  */
 export default function Bibliotheque() {
   const { couleurs } = useTheme();
-  const margeBas = useMargeOnglets();
+  const margeBas = useSafeAreaInsets().bottom + 16;
   const { t } = useTranslation();
   const router = useRouter();
   const [cours, setCours] = useState([]);

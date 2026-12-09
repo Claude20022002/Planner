@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Pencil from 'lucide-react-native/icons/pencil';
@@ -18,7 +19,6 @@ import { SIMULATIONS } from '../../../shared/simulations/catalogue.js';
 import GroupeJeux from '../jeux/GroupeJeux';
 import { DEVOIRS_ACTIFS } from '../../../shared/fonctions.js';
 import { useTheme } from '../theme';
-import { useMargeOnglets } from '../verre/Verre';
 import Appui from '../ui/Appui';
 import BoutonEntete from '../ui/BoutonEntete';
 import Icone from '../ui/Icone';
@@ -35,7 +35,7 @@ const lireTout = (avecQuiz) =>
 
 export default function Jeux() {
   const { couleurs, scene } = useTheme();
-  const margeBas = useMargeOnglets();
+  const margeBas = useSafeAreaInsets().bottom + 16;
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { utilisateur } = useAuth();

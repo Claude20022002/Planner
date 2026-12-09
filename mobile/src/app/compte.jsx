@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import Check from 'lucide-react-native/icons/check';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
@@ -16,7 +17,6 @@ import { textesCompte } from '../compte/textes';
 import { changerLangue } from '../i18n';
 import { desinscrireDesNotifications, inscrireAuxNotifications, notificationsActives } from '../push';
 import { MODES, usePreferenceTheme, useTheme } from '../theme';
-import { useMargeOnglets } from '../verre/Verre';
 import { ajouterAuCalendrier } from '../agenda';
 import Apparition, { useCascade } from '../ui/Apparition';
 import Appui from '../ui/Appui';
@@ -60,7 +60,7 @@ function LigneLien({ titre, aide, onPress }) {
 /** Compte ouvert depuis l'avatar : un retour en haut, les groupes apparaissent une fois. */
 export default function Compte() {
   const { couleurs } = useTheme();
-  const margeBas = useMargeOnglets();
+  const margeBas = useSafeAreaInsets().bottom + 16;
   const { t, i18n } = useTranslation();
   const { utilisateur, deconnexion } = useAuth();
   const router = useRouter();
