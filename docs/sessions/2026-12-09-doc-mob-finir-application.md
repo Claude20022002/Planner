@@ -38,7 +38,7 @@ Premier usage réel : l'application seule dans le fonctionnement de l'école pil
 - **Alexis a codé** avant le visa (`feat/mob-02-code`, `feat/mob-02-appel`, `feat/mob-08-socle`, `feat/mob-08-ecrans`, `feat/mob-01-essai-telephone`). La proposition (question 17) : garder son code, corriger le plan, rebaser, et ne pas recoder.
 
 - **Lot 0 lancé** (chef, 9 déc. vers 22 h) :
-  - relecture de #450 et décisions du chef déposées pour Alexis dans `boiteslexis\entree6-12-09-2207-mob-02-relecture-et-lot-0.md`, hors du dépôt ; le chef la lui transmet ;
+  - relecture de #450 et décisions du chef déposées pour Alexis dans `boites\alexis\entree\2026-12-09-2207-mob-02-relecture-et-lot-0.md`, hors du dépôt ; le chef la lui transmet ;
   - protocole commun étendu sur `feat/mob-ab-c`, `ebbd2185` (`docs/recette/comparaison-abc.md`) : même périmètre pour A, B et C, deux tours, tâches T4 (appel en ligne) et T5 (appel sans réseau, tour 2 seulement), avis de deux enseignants.
 
 ## Vérifié
