@@ -20,6 +20,7 @@ Lot décidé par le chef le 9 déc. à 13 h 49 (consigne du coordinateur dans #4
 - Lu : la consigne de #459, la fiche précédente (`2026-12-09-feat-mob-ab-c-cours-classe.md`, sur `feat/mob-ab-c-cours-classe`), le modèle de conception, les six conceptions de `docs/conception/espace-de-cours/`, le code de l'application (`cours/`, `bibliotheque.jsx`, `document/[id].jsx`, `rubriques.js`, `donnees.js`) et du serveur (`espaceCoursRoutes.js`, `services/cours/`, `bibliothequeRoutes.js` et `filtres.js`, `models/bibliotheque.js`, devoirs, annonces, sondages, lectures).
 - Q1 à Q12 posées par l'outil de questions : toutes les propositions retenues, sauf Q10, retenue **sans le code ni le groupe** sur la carte.
 - `842598f9` : la conception, avec Q13 (une carte par cours quand l'étudiant suit deux groupes : au chef) et Q14 à Q16 (fichiers d'autres agents : au coordinateur).
+- Q13 répondue ensuite dans la session : une carte par cours, comme proposé ; reportée au § 3 de la conception.
 
 ## Vérifié
 
@@ -38,7 +39,7 @@ Lot décidé par le chef le 9 déc. à 13 h 49 (consigne du coordinateur dans #4
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
-| 13 | Une carte par cours, qui réunit les classes (CM et TD) ? | proposition : oui, groupe en sous-titre dans l'espace seulement | au chef |
+| 13 | Une carte par cours, qui réunit les classes (CM et TD) ? | proposition : oui, groupe en sous-titre dans l'espace seulement | retenue (9 déc.), reportée au § 3 de la conception |
 | 14 | Qui fait lire la Bibliothèque de Planner à `document/[id].jsx` ? | proposition : Cursor, avec le retrait des étagères | au coordinateur |
 | 15 | Qui change le chemin de l'entrée dans `navigation/rubriques.js` ? | proposition : l'intégrateur, une ligne | au coordinateur |
 | 16 | Bloc `app.cours.*` et nouvelle aide de l'entrée dans `i18n.js` ? | proposition : oui, sans toucher aux autres blocs | au coordinateur |
@@ -50,7 +51,7 @@ Lot décidé par le chef le 9 déc. à 13 h 49 (consigne du coordinateur dans #4
 
 ## Reste à faire, dans l'ordre
 
-1. Le chef valide la conception (et tranche Q13) ; le coordinateur tranche Q14 à Q16 et confie le lot serveur S1 (et S2).
+1. Le chef valide la conception ; le coordinateur tranche Q14 à Q16 et confie le lot serveur S1 (et S2).
 2. Après le « validé » : branche `feat/mob-ab-c-cours-et-supports` depuis `feat/mob-ab-c` à jour, lot 1 de l'application (§ 9, étape 3).
 
 ## Commandes pour le chef de projet
@@ -67,8 +68,8 @@ Tu reprends le lot « Mes cours et supports » de MOB-ab-c (version C de l'appli
 dans le dossier ..\travaux-planner\mob-ab-c-cours-et-supports (branche doc/mob-ab-c-cours-et-supports, PR vers feat/mob-ab-c).
 Lis d'abord AGENTS.md, CLAUDE.md, la conception docs/conception/application/mob-ab-c-cours-et-supports.md,
 cette fiche (docs/sessions/2026-12-09-doc-mob-ab-c-cours-et-supports.md), les commentaires de la PR et de #459.
-Fait : conception écrite ; Q1 à Q12 répondues (Q10 : carte sans code ni groupe).
-Reste : attendre le « validé » du chef et les réponses à Q13 (chef), Q14 à Q16 (coordinateur) ; les reporter au § 3
+Fait : conception écrite ; Q1 à Q13 répondues (Q10 : carte sans code ni groupe ; Q13 : une carte par cours).
+Reste : attendre le « validé » du chef et les réponses à Q14 à Q16 (coordinateur) ; les reporter au § 3
 et à la ligne « Validé » ; puis, et seulement puis, le code sur feat/mob-ab-c-cours-et-supports (lot 1, § 9 étape 3).
 Fichiers à moi : app/cours/, cours/, l'entrée « Mes supports » d'Études. À Cursor : app/bibliotheque.jsx, document/[id].jsx.
 À l'intégrateur : navigation/ et verre/.

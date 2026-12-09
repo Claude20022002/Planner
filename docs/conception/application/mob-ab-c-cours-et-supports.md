@@ -63,7 +63,7 @@ Lu sur `feat/mob-ab-c` (`0e2fceb8`).
 
 ## 3. Questions et réponses
 
-Q1 à Q12 ont été posées le 9 déc. par l'outil de questions, dans la session de WhissyMt, chacune présentée comme un choix du chef. Les réponses sont recopiées telles quelles. **Le chef les confirme, ou les change, en validant ce document.** Q13 à Q16 sont nouvelles : Q13 découle de la réponse à Q10 ; Q14 à Q16 relèvent du coordinateur (partage des fichiers).
+Q1 à Q12 ont été posées le 9 déc. par l'outil de questions, dans la session de WhissyMt, chacune présentée comme un choix du chef. Les réponses sont recopiées telles quelles. **Le chef les confirme, ou les change, en validant ce document.** Q13 découle de la réponse à Q10 : posée ensuite dans la même session, sa proposition est retenue. Q14 à Q16 relèvent du coordinateur (partage des fichiers).
 
 | N° | Question | Proposition | Réponse | Bloque |
 |---|---|---|---|---|
@@ -79,7 +79,7 @@ Q1 à Q12 ont été posées le 9 déc. par l'outil de questions, dans la session
 | 10 | Que montre la carte d'un cours ? | Nom, code, groupe, couleur de la ligne, travaux à rendre, prochaine échéance, pastille « Nouveau » calculée sur le téléphone. | **Retenue sans le code ni le groupe** : nom, couleur, à rendre, échéance, pastille | oui |
 | 11 | Que retire la Bibliothèque de l'application ? | Les étagères « Mes cours » et « Mes modules », et les types cours, TD, TP, annales et exercices de sa recherche. L'entrée Bibliothèque de Ressources reste. Le coordinateur le demande à Cursor. | Retenue | non (Cursor) |
 | 12 | Qui fait les changements côté serveur ? | Un lot serveur à part, confié par le coordinateur à un agent du serveur (§ 6.2). | Retenue | oui pour S1 |
-| 13 | Sans groupe sur la carte, que faire d'un cours que je suis dans deux groupes (cours magistral et TD) ? `mesCours` rend une ligne par classe (cours et groupe). | **Une carte par cours.** L'espace réunit les classes du cours : dans Supports, les sections sont rangées par classe, avec le nom du groupe en sous-titre **seulement** quand il y en a plus d'une ; les sondages des classes sont réunis ; Questions propose une entrée par classe. | à trancher (chef) | oui |
+| 13 | Sans groupe sur la carte, que faire d'un cours que je suis dans deux groupes (cours magistral et TD) ? `mesCours` rend une ligne par classe (cours et groupe). | **Une carte par cours.** L'espace réunit les classes du cours : dans Supports, les sections sont rangées par classe, avec le nom du groupe en sous-titre **seulement** quand il y en a plus d'une ; les sondages des classes sont réunis ; Questions propose une entrée par classe. | Retenue | oui |
 | 14 | Qui fait lire un document de la Bibliothèque de Planner à la fiche `document/[id].jsx` (fichier de Cursor) ? | Cursor, dans la PR qui retire les étagères (Q11) : la fiche accepte un paramètre `bibliotheque=<uid>`, lit le poids dans la vue du document et demande le lien à `GET /api/bibliotheque/documents/:uid/telechargement`, avec la reprise de N3. C'est une part de BIB-10. Tant que ce n'est pas fusionné, le bloc « De la Bibliothèque » reste caché par une constante. | à trancher (coordinateur) | oui pour le bloc |
 | 15 | Qui change le chemin de l'entrée dans `navigation/rubriques.js` (fichier de l'intégrateur) ? | L'intégrateur, une ligne (`/bibliotheque` → `/cours`), dans la même fusion que l'écran. | à trancher (coordinateur) | oui |
 | 16 | Les clés de texte nouvelles vont dans `mobile/src/i18n.js`, partagé. Et l'aide de l'entrée, « Vos cours de la semaine et leurs documents », ne dit plus vrai. | J'ajoute un bloc `app.cours.*` (français, anglais, arabe) sans toucher aux autres blocs, et je change l'aide en « Vos cours, leurs travaux et leurs documents ». | à trancher (coordinateur) | non |
@@ -96,7 +96,7 @@ Q1 à Q12 ont été posées le 9 déc. par l'outil de questions, dans la session
 |---|---|---|---|
 | **Flux** | Les sondages ouverts en tête (`SondagesOuverts`, inchangé). Puis, du plus récent au plus ancien : les supports publiés depuis 30 jours (`createdAt`), les documents de la Bibliothèque ajoutés depuis 30 jours (`depose_le`), les travaux dont l'échéance tombe dans les 7 jours. Une ligne en pied : « Les annonces de vos enseignants sont dans Alertes » (Q4). Vide : « Rien de nouveau dans ce cours » et le bouton « Voir les supports ». | espace, sondages, Bibliothèque, devoirs | jamais (au moins les supports) |
 | **Travaux** | D'abord « À rendre », par échéance ; puis « Rendus » et « Notés ». Une ligne : titre, échéance, état en texte et en icône (RI-20) : à rendre, rendu, en retard, noté (note sur 20). Un devoir-quiz ouvre `devoir/[id]` (existe). Un devoir fichier ouvre `cours/travail/[id]` (nouveau, lecture seule, Q6). | `/devoirs`, `/devoirs/fichiers`, filtrés par `id_cours` et mes groupes | les deux interrupteurs de devoirs éteints |
-| **Supports** | Les sections de l'enseignant, dans son ordre (par classe si Q13). Puis « De la Bibliothèque » : Cours, TD, TP, Annales et exercices, un sous-titre par type non vide. Chaque fichier : titre, format, **poids**, « ✓ » s'il est déjà sur le téléphone. | espace, Bibliothèque (`id_cours`) | jamais |
+| **Supports** | Les sections de l'enseignant, dans son ordre (rangées par classe quand le cours en a plusieurs, Q13). Puis « De la Bibliothèque » : Cours, TD, TP, Annales et exercices, un sous-titre par type non vide. Chaque fichier : titre, format, **poids**, « ✓ » s'il est déjà sur le téléphone. | espace, Bibliothèque (`id_cours`) | jamais |
 | **Questions** | Une carte « Questions de la classe » qui ouvre `questions/[classe]` (écrans existants, non modifiés), une par classe dont `questions_actives` est vrai. | `mesCours` | aucune classe du cours n'a `questions_actives` |
 
 **Le bloc « De la Bibliothèque ».** Un appel `GET /api/bibliotheque/documents?id_cours=<id>&limit=50`, page après page tant qu'il en reste. Le téléphone garde les types `cours`, `td`, `tp`, `examen` et `exercice`, et écarte un document dont l'`uid` est déjà l'`id_document` d'un support de section (les `uid` repris de StudyLib sont gardés tels quels, BIB-05). Une réponse 503 (Bibliothèque fermée par l'école) cache le bloc sans message d'erreur.
@@ -249,7 +249,7 @@ Aucun pays supposé : dates par `Intl` et la langue de l'application, fuseau de 
 
 ## 9. Étapes de livraison
 
-1. **Cette conception** (PR vers `feat/mob-ab-c`), validée par le chef ; Q13 tranchée par le chef, Q14 à Q16 par le coordinateur.
+1. **Cette conception** (PR vers `feat/mob-ab-c`), validée par le chef ; Q14 à Q16 tranchées par le coordinateur.
 2. **Lot serveur S1 (et S2 si le chef le veut)**, par l'agent que le coordinateur désigne, PR à part ; S, sans migration.
 3. **Application, lot 1** (`feat/mob-ab-c-cours-et-supports`) : liste, espace, Flux (sondages et supports), Supports, Questions, cache. Peut commencer avant S1 : la liste montre alors les cours qui ont du contenu. Le bloc Bibliothèque reste caché tant que Q14 n'est pas fusionnée.
 4. **Application, lot 2** : Travaux, échéances dans le Flux et sur les cartes, écran du devoir fichier.
