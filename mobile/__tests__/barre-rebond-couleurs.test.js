@@ -32,8 +32,10 @@ describe('carte de séance du Planning', () => {
   test("l'heure est à droite : écrite après le cours, le lieu et l'enseignant (chef, 9 déc.)", () => {
     const carte = lire('semaine', 'CarteSeance.jsx');
     const corps = carte.slice(carte.indexOf('return ('));
-    expect(corps.indexOf('{s.startLabel}')).toBeGreaterThan(corps.indexOf('{s.course}'));
-    expect(corps.indexOf('{s.startLabel}')).toBeGreaterThan(corps.indexOf('s.teacher ? <Ligne'));
+    // Le texte affiché (« >{s.startLabel}< »), pas l'étiquette d'accessibilité qui cite aussi l'heure
+    const heure = corps.indexOf('>{s.startLabel}<');
+    expect(heure).toBeGreaterThan(corps.indexOf('{s.course}'));
+    expect(heure).toBeGreaterThan(corps.indexOf('s.teacher ? <Ligne'));
   });
 });
 
