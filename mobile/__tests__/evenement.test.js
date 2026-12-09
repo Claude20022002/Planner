@@ -1,6 +1,20 @@
 // Rôle : lecture de la description d'un événement (lieu, programme, inscription, date limite) et lien depuis « À venir ».
 import { estInvitation, etatInscription, lienSur, lireDescription } from '../src/evenement/lire';
-import { elementsAVenir } from '../src/accueil/aVenir';
+import { elementsAVenir, evenementsDeLEtudiant } from '../src/accueil/aVenir';
+
+test("« À venir » ne montre pas la journée d'une autre classe", () => {
+  const tous = [
+    { id_evenement: 17, titre: 'Forum', portee: 'groupe', description: 'Lieu : campus' },
+    { id_evenement: 30, titre: 'Journée d’une autre classe', portee: 'groupe' },
+    { id_evenement: 4, titre: 'Nouvel An', portee: 'etablissement' },
+  ];
+  expect(evenementsDeLEtudiant(tous, [{ id: 17, titre: 'Forum' }]).map((e) => e.id_evenement)).toEqual([17, 4]);
+  // Tout l'établissement reste visible, même sans groupe (le serveur ne rend alors aucun événement)
+  expect(evenementsDeLEtudiant(tous, []).map((e) => e.id_evenement)).toEqual([4]);
+  // Une lecture en échec : rien n'est remplacé
+  expect(evenementsDeLEtudiant(tous, null)).toBeNull();
+  expect(evenementsDeLEtudiant(null, [])).toBeNull();
+});
 
 const DESCRIPTION = [
   'Rencontre autour des nouveaux outils.',

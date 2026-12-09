@@ -5,7 +5,7 @@ import { planner } from '../api/client';
 import { ecrireCache, lireCache } from '../cache';
 import { chargerExamens } from '../etudes/examens';
 import useRafraichissement from '../hooks/useRafraichissement';
-import { fenetreAVenir } from './aVenir';
+import { evenementsDeLEtudiant, fenetreAVenir } from './aVenir';
 
 const CLE = 'aVenir';
 const VIDE = { evenements: [], examens: [], annonces: [] };
@@ -13,12 +13,16 @@ const VIDE = { evenements: [], examens: [], annonces: [] };
 /** Chaque source répond seule : une source en panne n'efface pas les deux autres */
 const lire = async () => {
   const { du, au } = fenetreAVenir();
-  const [evenements, examens, annonces] = await Promise.all([
-    planner(`/evenements?date_from=${encodeURIComponent(du)}&date_to=${encodeURIComponent(au)}`).then((r) => (Array.isArray(r) ? r : r?.data ?? [])).catch(() => null),
+  const periode = `date_from=${encodeURIComponent(du)}&date_to=${encodeURIComponent(au)}`;
+  const [tous, siens, examens, annonces] = await Promise.all([
+    // Toute l'école, avec la description (invitation, lieu) ; filtrée ci-dessous
+    planner(`/evenements?${periode}`).then((r) => (Array.isArray(r) ? r : r?.data ?? [])).catch(() => null),
+    // Ceux que le serveur attribue à l'étudiant (établissement, son campus, sa filière, ses groupes)
+    planner(`/emplois-du-temps/moi?du=${encodeURIComponent(du)}&au=${encodeURIComponent(au)}`).then((r) => r?.evenements ?? []).catch(() => null),
     chargerExamens().then((r) => r.aVenir).catch(() => null),
     chargerAnnonces().then((r) => r.annonces).catch(() => null),
   ]);
-  return { evenements, examens, annonces };
+  return { evenements: evenementsDeLEtudiant(tous, siens), examens, annonces };
 };
 
 export default function useAVenir() {
