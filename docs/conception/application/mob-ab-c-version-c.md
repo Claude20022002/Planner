@@ -257,3 +257,34 @@ Pendant l'essai, `mobile/` est passé de la SDK 57 à la **SDK 58** (Expo Go du 
 **Tests** : un test de régression par défaut corrigé : calques du logo superposés à la taille du logo ; aucun `<Animated.View` dans l'ouverture ; aucun `absoluteFillObject` dans `mobile/src` ; « En cours » une seule fois sur la carte du moment ; le lien « Changer d'école » mène à l'écran d'adresse ; parcours d'accès sans `letterSpacing` ni capitales forcées. Vérification sur l'émulateur à 320, 390 et 411 dp, texte à 200 %. Jest, ESLint et `verifier-neutre.mjs` verts.
 
 **Hors périmètre** : barre d'onglets ; logique d'authentification ; `docs/plan/suivi.md`.
+
+### 15.1 Point 4 : restyle du « Cours d'une classe » (PR à part)
+
+| | |
+|---|---|
+| Origine | point 4 de l'avenant 2, reporté à une PR à part par le chef (9 déc., 13 h 19) |
+| **Validé** | **par le coordinateur de la version C, le 9 déc. 2026 à 13 h 25**, dans l'issue #459 (lot S, sans migration ni enjeu de sécurité), avec deux précisions reprises ci-dessous |
+| Branche | `feat/mob-ab-c-cours-classe`, depuis `feat/mob-ab-c` après la fusion de #463 ; PR vers `feat/mob-ab-c` |
+
+**Ne change pas** : chargement de l'espace de cours et des sondages, `repondreSondage`, `ouvrirSupport`, messages d'erreur et de chargement, ordre de l'écran, étiquettes et rôles d'accessibilité. `Ecran`, `Etagere` et `Couverture` ne sont pas touchés (partagés avec Bibliothèque et l'écran d'un module). Aucun texte nouveau.
+
+**`mobile/src/app/cours/[classe].jsx`**
+
+- Nom du cours : `font-gras text-lg text-lettre`, sans `textTransform` ni `letterSpacing`.
+- Titre de section : les classes du titre de section de Bibliothèque (`px-4 pb-2 pt-5 font-demi text-base text-lettre`).
+- Retour : **`ui/BoutonEntete`** (un `ui/Appui` avec l'icône Lucide `arrow-left`, 48 dp), passé à `Ecran` en `retour`, comme l'écran d'un devoir ; plus de `Pressable` ni de `MaterialCommunityIcons` (précision 1 du coordinateur).
+- `creerStyles` et `espace` retirés.
+
+**`mobile/src/cours/SondagesOuverts.jsx`**
+
+- Carte `mx-4 mt-4 gap-2 rounded-carte bg-cellule p-4` ; le liseré gauche de 4 px est retiré (contraire à RI-41).
+- En-tête : pastille `rounded-pilule bg-fond` avec l'icône Lucide `vote` et « Sondage » (`font-demi text-xs text-accent`), sans `letterSpacing`. **Le fond vient d'une couleur du thème, sans couleur ni opacité écrite en dur** (précision 2 du coordinateur).
+- Question : `font-gras text-base text-lettre`.
+- Choix : **`ui/Appui`** (rôle `radio`, état `checked` gardés), ligne `rounded-carte border min-h-12`, bord `border-filet`, ou `border-accent` si coché ; icônes Lucide `circle` et `circle-dot` (précision 1 du coordinateur).
+- « Répondre » : `ui/Appui`, pilule `rounded-pilule bg-accent min-h-12`, texte `font-gras text-sur-accent` ; inactif à opacité 0,45 comme avant.
+- Aide, merci, erreur : `text-lettre-attenuee`, `text-en-cours`, `text-annule`.
+- Aucun `Pressable` à style-fonction, aucune couleur en dur, aucun `left` ni `right`, aucun `textTransform`.
+
+**Tests** : (1) test de source sur les deux fichiers : ni `textTransform`, ni `uppercase`, ni `letterSpacing`, ni `borderLeft`, ni propriété `Left` ou `Right`, ni `MaterialCommunityIcons`, ni `Pressable`, ni couleur en dur ; (2) test de rendu de `SondagesOuverts` : un sondage ouvert affiche sa question, ses choix (rôle `radio`) et « Répondre » inactif tant que rien n'est coché ; un sondage déjà répondu affiche le merci et aucun choix.
+
+**Vérification** : `npx jest`, `npx eslint src`, `node scripts/verifier-neutre.mjs` ; émulateur à 320 dp, clair et sombre, texte à 200 %. Le seed ne crée aucun sondage : un sondage est ouvert sur la base locale seulement, par le compte enseignant fictif du seed ; à défaut, le test de rendu couvre la carte, et la PR le dit.
