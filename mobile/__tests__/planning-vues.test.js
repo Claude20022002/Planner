@@ -117,6 +117,18 @@ describe('grille de la semaine', () => {
     expect(plageHeures([s(7, 30, 19, 15)])).toEqual({ debut: 7, fin: 20 });
   });
 
+  test('texte agrandi : chaque texte de la grille est plafonné, les blocs gardent leur hauteur', () => {
+    const source = lire('semaine', 'GrilleSemaine.jsx');
+    const textes = source.match(/<Text\b[^>]*>/g);
+    expect(textes.length).toBeGreaterThan(0);
+    for (const balise of textes) expect(balise).toMatch(/maxFontSizeMultiplier/);
+  });
+
+  test('aucun Pressable du Planning n\'a de style-fonction (ignoré par NativeWind sur téléphone, 9 déc.)', () => {
+    for (const f of fs.readdirSync(path.join(__dirname, '..', 'src', 'semaine'))) expect(lire('semaine', f)).not.toMatch(/style=\{\s*\(\s*\{\s*pressed/);
+    expect(lire('app', '(onglets)', 'semaine.jsx')).not.toMatch(/style=\{\s*\(\s*\{\s*pressed/);
+  });
+
   test('position et hauteur d\'un bloc : une heure fait HEURE points, 22 au moins', () => {
     expect(hautDe(new Date(2026, 11, 9, 9, 30), 8)).toBe(1.5 * HEURE);
     expect(hauteurBloc(s(8, 0, 10, 0))).toBe(2 * HEURE - 2);

@@ -11,6 +11,8 @@ import { HEURE, disposer, hautDe, hauteurBloc, plageHeures } from './disposition
 
 const JOURS = 6; // du lundi au samedi
 const LARGEUR_HEURES = 40;
+/** Blocs de hauteur fixe (une heure = HEURE points) : le texte agrandi est plafonné, l'étiquette d'accessibilité reste complète */
+const TEXTE_MAX = 1.2;
 
 const decaler = (date, jours) => {
   const d = new Date(date);
@@ -65,7 +67,7 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
         <View className="flex-row" style={{ height: heures.length * HEURE }}>
           <View style={{ width: LARGEUR_HEURES }}>
             {heures.map((h) => (
-              <Text key={h} className="absolute right-1.5 font-texte text-[11px] text-lettre-attenuee" style={{ top: (h - debut) * HEURE - 7 }}>{`${h}h`}</Text>
+              <Text key={h} className="absolute right-1.5 font-texte text-[11px] text-lettre-attenuee" style={{ top: (h - debut) * HEURE - 7 }} maxFontSizeMultiplier={TEXTE_MAX}>{`${h}h`}</Text>
             ))}
           </View>
           {jours.map((j) => {
@@ -104,10 +106,10 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
                       accessibilityRole="button"
                       accessibilityLabel={`${s.startLabel}–${s.endLabel}, ${s.course}${s.room ? `, ${s.room}` : ''}`}
                     >
-                      <Text className={statut === 'annule' ? 'font-demi text-[11px] leading-[14px] text-lettre line-through' : 'font-demi text-[11px] leading-[14px] text-lettre'} numberOfLines={Math.max(1, Math.floor(hauteur / 15) - 1)}>
+                      <Text className={statut === 'annule' ? 'font-demi text-[11px] leading-[14px] text-lettre line-through' : 'font-demi text-[11px] leading-[14px] text-lettre'} numberOfLines={Math.max(1, Math.floor(hauteur / 15) - 1)} maxFontSizeMultiplier={TEXTE_MAX}>
                         {abregerCours(s.course)}
                       </Text>
-                      {hauteur > 44 ? <Text className="mt-px font-texte text-[10px] leading-[13px] text-lettre" numberOfLines={2}>{[s.courseType, s.distanciel ? null : s.room].filter(Boolean).join(', ')}</Text> : null}
+                      {hauteur > 44 ? <Text className="mt-px font-texte text-[10px] leading-[13px] text-lettre" numberOfLines={2} maxFontSizeMultiplier={TEXTE_MAX}>{[s.courseType, s.distanciel ? null : s.room].filter(Boolean).join(', ')}</Text> : null}
                     </Pressable>
                   );
                 })}
