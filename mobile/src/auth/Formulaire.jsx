@@ -4,7 +4,11 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import Eye from 'lucide-react-native/icons/eye';
+import EyeOff from 'lucide-react-native/icons/eye-off';
 import { CIBLE_TACTILE, creerStyles, espace, useTheme } from '../theme';
+import Appui from '../ui/Appui';
+import Icone from '../ui/Icone';
 
 /**
  * Pièces communes des écrans d'accès (connexion, code, mot de passe provisoire, mot de passe
@@ -56,7 +60,7 @@ export function ChampMotDePasse({ libelle, aide, ...props }) {
       <View style={styles.ligneMdp}>
         <TextInput style={[styles.champ, styles.champMdp]} secureTextEntry={!visible} autoCapitalize="none" autoCorrect={false} accessibilityLabel={libelle} {...props} />
         <Pressable onPress={() => setVisible((v) => !v)} style={styles.oeil} accessibilityRole="button" accessibilityLabel={t(visible ? 'app.connexion.masquer' : 'app.connexion.afficher')}>
-          <Text style={styles.oeilTexte}>{visible ? '◉' : '○'}</Text>
+          <Icone de={visible ? EyeOff : Eye} taille={22} />
         </Pressable>
       </View>
       {aide ? <Text style={styles.aideChamp}>{aide}</Text> : null}
@@ -64,14 +68,18 @@ export function ChampMotDePasse({ libelle, aide, ...props }) {
   );
 }
 
-/** Action principale ; `desactive` tant qu'il manque une saisie (MOB-07, champ vide). */
+/**
+ * Action principale ; `desactive` tant qu'il manque une saisie (MOB-07, champ vide). Style fixe et
+ * retour d'appui d'`Appui` : le style-fonction d'un Pressable était ignoré sur téléphone (NativeWind),
+ * et le bouton s'affichait en blanc sans fond, invisible (essai du 9 déc.).
+ */
 export function Bouton({ titre, onPress, envoi = false, desactive = false }) {
   const { couleurs } = useTheme();
   const styles = useStyles();
   return (
-    <Pressable onPress={onPress} disabled={envoi || desactive} style={({ pressed }) => [styles.bouton, (pressed || envoi) && styles.boutonPresse, desactive && styles.boutonDesactive]} accessibilityRole="button" accessibilityState={{ busy: envoi, disabled: desactive }}>
+    <Appui onPress={onPress} disabled={envoi || desactive} style={[styles.bouton, envoi && styles.boutonPresse, desactive && styles.boutonDesactive]} accessibilityRole="button" accessibilityState={{ busy: envoi, disabled: desactive }}>
       {envoi ? <ActivityIndicator color={couleurs.surAccent} accessibilityLabel={titre} /> : <Text style={styles.boutonTexte}>{titre}</Text>}
-    </Pressable>
+    </Appui>
   );
 }
 
@@ -121,7 +129,6 @@ const useStyles = creerStyles((t) => ({
   ligneMdp: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   champMdp: { flex: 1 },
   oeil: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center', backgroundColor: t.couleurs.cellule, borderRadius: t.rayons.sm, borderWidth: t.sombre ? 0 : 1, borderColor: t.couleurs.bord },
-  oeilTexte: { color: t.couleurs.lettre, fontSize: 18 },
   erreur: { color: t.couleurs.annule, fontFamily: t.polices.texte, fontSize: 14, marginTop: 8, lineHeight: 20 },
   info: { color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 14, marginTop: 8, lineHeight: 20 },
   bouton: { marginTop: 20, minHeight: CIBLE_TACTILE + 4, backgroundColor: t.couleurs.accent, borderRadius: PILULE, alignItems: 'center', justifyContent: 'center' },
