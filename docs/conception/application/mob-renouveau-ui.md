@@ -1,0 +1,347 @@
+# Renouveau de l'interface mobile · conception d'une proposition indépendante
+
+| | |
+|---|---|
+| Module | [MOB](../../plan/modules/MOB-application.md) · identifiant à attribuer par le coordinateur (proposition : **MOB-13**) |
+| Branche | `etude/mob-renouveau-ui`, créée depuis `origin/feat/mob-ab-c` (`cc450674`) |
+| Nature | **proposition de design indépendante** : une quatrième piste à comparer aux versions A et C du test A/B/C. Elle vit **à côté** de l'existant : aucun fichier existant n'est modifié, aucun écran n'est écrasé |
+| Rédigé par | Qoder (agent), le 2026-12-09 |
+| **Validé** | en attente |
+
+## 1. Objet et critère de « terminé »
+
+**Objet.** Proposer une direction d'interface complète pour l'application mobile Android, en repartant d'une feuille blanche, afin qu'une personne qui ouvre l'application sur un téléphone d'entrée de gamme ressente : « c'est moderne, c'est clair, c'est pro, et ça ressemble à une application scolaire sérieuse ».
+
+**Ce que le chef a décidé le 9 décembre** (réponses de cette session) :
+
+| Décision | Réponse |
+|---|---|
+| Position | proposition **indépendante**, qui ne reprend aucun choix visuel des versions A et C |
+| Base technique | `feat/mob-ab-c` (SDK 58, Lucide, Reanimated, expo-router) |
+| Charte | **seules les couleurs sont conservées** ; typographie, espacements, rayons, ombres, mouvement, icônes, mise en page et composants sont redéfinis |
+| Premier lot | connexion, tableau de bord, semaine, scan, alertes |
+
+**Terminé** quand :
+
+1. les cinq écrans existent sous `/renouveau`, à côté des écrans existants, **sans qu'aucun fichier existant ne soit modifié** ;
+2. une galerie `/renouveau/apercu` montre chaque écran et ses états avec des **données fictives**, sans serveur ni session ;
+3. chaque écran a ses quatre états (chargement, échec avec nouvelle tentative, vide avec action utile, aucun résultat) et son état hors ligne ;
+4. les règles d'interface bloquantes sont tenues et vérifiées par des tests (RI-03, 05, 15, 18, 19, 20, 24, 27, 28, 31, 32, 34, 38, 41) ;
+5. les contrastes sont vérifiés (charte et paires nouvelles), et `eslint`, Jest, `expo export --platform android`, `node scripts/verifier-neutre.mjs` sont verts ; le poids du paquet est mesuré avant et après ;
+6. un **résumé écran par écran** est écrit : structure, composants, interactions, états, choix de design.
+
+**Non compris.** Toute logique métier, tout appel d'API, toute architecture de données, toute configuration serveur, le site web et le backend. Les autres écrans de l'application. `docs/plan/suivi.md` et `docs/plan/decisions.md`.
+
+## 2. Ce qui existe (lu sur `origin/feat/mob-ab-c`, `cc450674`)
+
+### 2.1 Deux directions visuelles existent déjà
+
+| Piste | Branche | État | Ce qu'elle propose |
+|---|---|---|---|
+| **A** | `etude/mob-style-application` (PR #383, brouillon) | prototype du 5 déc. | thème complété, composants `mobile/src/ui/`, boutons en pilule, icônes Lucide, quatre écrans refaits |
+| **C** | `feat/mob-ab-c` (PR #457, brouillon) | validée par le chef le 9 déc. | SDK 58, NativeWind, connexion « carte sobre », ouverture animée, Semaine refaite |
+
+Cette proposition est la **piste D** : elle ne reprend ni les pilules de A et C, ni leur verre dépoli, ni leur mise en page.
+
+### 2.2 Ce que je réutilise sans le modifier (technique, pas visuel)
+
+`api/donnees.js`, `api/client.js`, `cache.js`, `auth/AuthContext.jsx`, `auth/regles.js`, `installation.js`, `ecole.js`, `config.js`, `i18n.js` (instance seulement), `shared/*` (charte, `session.js`, `dates.js`, `tokens.js`).
+
+### 2.3 Ce que je ne reprends pas (visuel)
+
+`mobile/src/ui/*`, `mobile/src/theme.js`, `mobile/src/navigation/*`, `mobile/src/board/*`, `mobile/src/semaine/*`, `mobile/src/verre/*`, `mobile/src/intro/*`, les feuilles de style de tous les écrans existants.
+
+### 2.4 Audit de l'existant (ce qui motive la refonte)
+
+| Écran | Constat | Règle |
+|---|---|---|
+| Connexion | l'adresse de l'école est sur un **écran séparé** (`installation.jsx`) ; « Planner » en capitales avec `letterSpacing` ; sans logo téléversé, aucune identité d'école n'apparaît | RI-26, RI-43, EP-18 |
+| Tableau | 20 tailles de police, 101 espacements hors grille, titres de section avec `letterSpacing`, pastille de cloche en `right:`, aucun squelette de chargement | RI-35, RI-41, RI-43 |
+| Alertes | titres de section en capitales et `letterSpacing` ; aucune distinction visuelle entre annonce non lue et alerte | RI-20, RI-26, RI-43 |
+| Scan | viseur et consigne en `#FFFFFF` écrit en dur, `left`/`right` en style ; la confirmation de présence est une icône de 72 px seule | RI-20, RI-41 |
+| Semaine | la grille et la liste ont deux gabarits de séance différents | RI-10 |
+
+## 3. Direction de design
+
+### 3.1 Ambiance
+
+**Net, calme, scolaire.** Trois adjectifs, comme le demande le skill `conception-mobile`.
+
+### 3.2 Le principe : la fiche
+
+L'application est une **pile de fiches de cours**. Une séance a un seul gabarit, partout : l'heure à gauche en chiffres tabulaires, la matière en gras, la salle en étiquette, l'état en pastille. Le temps est l'axe de lecture : une colonne d'heures, un trait « maintenant », des dates relatives (« dans 20 min », « demain »).
+
+### 3.3 Cinq principes
+
+1. **Le temps d'abord.** Chaque écran répond à « quand ? » avant « quoi ? ».
+2. **Une fiche, un gabarit.** Le même composant de séance sert au Tableau, à la Semaine et à la fiche détaillée.
+3. **Plat et net.** Aucune ombre, aucun flou, aucune transparence. Les séparations sont des filets et des surfaces. Lisible en plein soleil, et sans coût de rendu sur un téléphone d'entrée de gamme.
+4. **La couleur ne parle que d'état.** La palette sert aux états de séance et à l'action principale ; le reste est encre et gris. Une information ne repose jamais sur la couleur seule.
+5. **Le mouvement dit le changement.** Trois effets seulement, jamais un de plus.
+
+### 3.4 Ce qu'on ne veut pas
+
+- pas de boutons en pilule, pas de verre dépoli, pas d'ombres portées, pas de dégradés ;
+- pas de capitales, pas d'espacement des lettres ;
+- pas de carte flottante : tout est posé sur la surface ;
+- pas d'icône seule sans nom accessible ;
+- pas d'animation gratuite, pas de rebond, pas de Lottie.
+
+### 3.5 Références (on reprend une idée, jamais un écran)
+
+| Référence | Ce qu'on reprend |
+|---|---|
+| Material Design 3 (Android) | la structure : cibles de 48 dp, barre d'onglets de 3 à 5 entrées, états de surface. **Pas** le style Material, écarté par l'étude A |
+| Untis Mobile | la séance qui change se voit sans ouvrir sa fiche : pastille d'état et liseré |
+| Agendas des téléphones | le trait « maintenant » dans la liste du jour |
+| MyStudyLife | la prochaine séance en grand, avec le temps restant |
+
+Aucune capture, aucun texte, aucune mise en page reconnaissable (règle du chef du 6 déc.).
+
+## 4. Système
+
+### 4.1 Couleurs — conservées de la charte
+
+Source unique : `shared/charte/jetons.json`, lu par `shared/charte/index.js`. Aucune valeur en dur dans un composant.
+
+| Rôle | Jeton de la charte |
+|---|---|
+| fond | `gris-fond` (clair) · `ecran` (sombre) |
+| cellule | `blanc` · `surface-sombre` |
+| filet | `gris-trait` · filet calculé du sombre |
+| bord de champ | `trait-fort` |
+| lettre | `encre` · `texte-sombre` |
+| lettre atténuée | `gris-texte` · `texte-sombre-second` |
+| accent (action) | `bleu-nuit` · `bleu-clair` |
+| sur-accent | blanc · `ecran` |
+| focus | `bleu` · `focus-sombre` |
+| états de séance | `statut-planifie`, `statut-confirme`, `statut-reporte`, `statut-annule`, `statut-realise` |
+| en cours | `lampe-en-cours` (sombre) · `statut-confirme` (clair) |
+
+`jeu` (`#FFC83D`) reste réservé aux jeux et au Studio quiz, hors de ce lot.
+
+### 4.2 Typographie — redéfinie
+
+Inter, déjà installée : aucune dépendance nouvelle.
+
+| Rôle | Taille | Graisse | Usage |
+|---|---|---|---|
+| `titre-ecran` | 30 | 700 | date du jour, titre de l'écran |
+| `titre` | 22 | 700 | matière de la séance en vedette |
+| `intertitre` | 17 | 600 | titres de section |
+| `corps` | 16 | 400 | texte courant |
+| `secondaire` | 14 | 400 | détail d'une séance |
+| `legende` | 12 | 500 | étiquettes, heures |
+
+Chiffres tabulaires pour toutes les heures (`fontVariant: ['tabular-nums']`). Interligne 1,4 pour le corps, 1,15 pour les titres.
+
+### 4.3 Espacements — redéfinis
+
+Échelle de 4 : `4, 8, 12, 16, 24, 32, 48`. Marge latérale d'écran : 16.
+
+### 4.4 Rayons — redéfinis
+
+| Rôle | Rayon |
+|---|---|
+| étiquette | 6 |
+| champ, bouton | 10 |
+| fiche | 16 |
+
+Le bouton principal est **rectangulaire à rayon 10**, pleine largeur, hauteur minimale 48 : c'est le choix qui distingue cette piste des pilules de A et C.
+
+### 4.5 Ombres — supprimées
+
+Aucune ombre. L'élévation se fait par la surface : fond, cellule, filet.
+
+### 4.6 Mouvement — trois effets
+
+Durées et courbe de la charte (120, 200, 320 ms ; `[0.22, 1, 0.36, 1]`), pour rester dans RI-22 sans demander d'exception.
+
+| Effet nommé | Où | Durée |
+|---|---|---|
+| **Appui** : échelle 0,97 et opacité | tout ce qui se touche | 120 ms |
+| **Arrivée** : décalage de 12 px et fondu, cascade de 40 ms, une seule fois, total ≤ 320 ms | listes et fiches | 200 ms |
+| **Période** : glissement horizontal | semaine précédente / suivante | 200 ms |
+
+Mouvement réduit (`useReducedMotion`) : état final sans transition.
+
+## 5. Composants (`mobile/src/renouveau/`)
+
+| Fichier | Rôle | États |
+|---|---|---|
+| `jetons.js` | couleurs de la charte + échelles typographiques, d'espacement et de rayons | — |
+| `Theme.jsx` | fournisseur et hook ; **lit** la préférence de mode existante, ne l'écrit pas | clair, sombre |
+| `Texte.jsx` | les six styles de l'échelle | — |
+| `Fiche.jsx` | fiche de séance | repos, appui, en cours, reportée, annulée |
+| `Etiquette.jsx` | étiquette (salle, type de cours) | — |
+| `Pastille.jsx` | état de séance : pastille **et** texte | 5 statuts |
+| `Bouton.jsx` | action | repos, appui, focus, désactivé, envoi |
+| `Champ.jsx` | champ de saisie | repos, focus, rempli, erreur |
+| `EnTete.jsx` | en-tête d'écran : retour, titre, action | — |
+| `BarreOnglets.jsx` | barre d'onglets de cette proposition | — |
+| `TraitMaintenant.jsx` | trait « maintenant » | — |
+| `Squelette.jsx` | squelette de la forme finale | — |
+| `EtatVide.jsx` | vide, échec, aucun résultat | 3 variantes |
+| `mouvement.js` | les trois effets nommés | — |
+| `icones.js` | table d'icônes Lucide | — |
+| `textes.js` | namespace `renouveau`, français, anglais, arabe | — |
+| `apercu.js` | données fictives de la galerie | — |
+
+## 6. Les cinq écrans
+
+### 6.1 Connexion
+
+- **Contexte** : premier lancement, une main, réseau possible ou non. **Tâche** : se connecter.
+- **Structure** : un seul écran, trois temps visibles — l'école (adresse), le compte (identifiant, mot de passe), le code de double authentification s'il est demandé.
+- **Champs** : adresse de l'école (avec vérification et confirmation du nom de l'école, comme aujourd'hui), identifiant, mot de passe avec œil.
+- **Action principale** : « Se connecter », une seule par écran (RI-01).
+- **États** : adresse vide, adresse invalide, école injoignable, ce n'est pas Planner, identifiants refusés, code expiré, envoi en cours, hors ligne.
+- **Ce qu'on ne veut pas** : deux écrans pour une seule tâche ; « Planner » au même rang que l'école ; des capitales ; un logo d'école absent.
+
+### 6.2 Tableau de bord
+
+- **Contexte** : l'étudiant ouvre l'application dans le couloir. **Tâche** : savoir ce qu'il a maintenant et ensuite.
+- **Structure** : la date en titre d'écran ; la prochaine séance en fiche large (heure, matière, salle, état, temps restant) ; un trait « maintenant » ; le reste de la journée en fiches ; les changements récents en dernier.
+- **Cloche** : en-tête, avec le nombre d'alertes en texte, pas seulement une pastille (RI-20).
+- **États** : chargement (squelette de la forme finale), aucune séance aujourd'hui, échec avec « Réessayer », hors ligne avec l'heure de mise à jour.
+
+### 6.3 Semaine
+
+- **Structure** : bande de sept jours avec aujourd'hui marqué ; navigation semaine précédente / suivante par deux boutons (jamais le glisser seul, RI-19 et RI-40) ; liste par jour, avec le même gabarit de fiche que le Tableau ; trait « maintenant » dans le jour courant.
+- **Fiche détaillée** : feuille du bas, fermée par un bouton « Fermer » et par le glissé.
+- **États** : semaine sans séance, semaine jamais ouverte hors ligne, échec, chargement.
+
+### 6.4 Scan
+
+- **Structure** : viseur carré à coins, consigne en une phrase sous le viseur, bouton « Fermer » toujours visible.
+- **Confirmation** : après lecture, une fiche de résultat — présence enregistrée (matière, heure, salle) ou refus (avec la raison et « Scanner de nouveau »). L'état ne repose pas sur la couleur seule : icône **et** texte.
+- **États** : permission refusée (avec « Autoriser » ou « Réglages »), permission en attente, code inconnu, code expiré, compte lié à un autre téléphone.
+
+### 6.5 Alertes
+
+- **Structure** : les annonces de l'école en tête, puis les alertes de planning ; les non lues sont marquées par une pastille **et** un mot.
+- **Cloche** : le nombre d'alertes est lisible sans la couleur.
+- **États** : aucune alerte, chargement, échec, alerte non ouvrable.
+
+## 7. Navigation et comparaison
+
+| Route | Rôle |
+|---|---|
+| `/renouveau` | hub de comparaison : les cinq écrans, avec pour chacun un lien vers l'ancien et vers le nouveau |
+| `/renouveau/connexion`, `/renouveau/tableau`, `/renouveau/semaine`, `/renouveau/scan`, `/renouveau/alertes` | la proposition |
+| `/renouveau/apercu` | galerie des cinq écrans et de leurs états, données fictives, sans session ni serveur |
+
+Aucune route existante n'est touchée. La galerie est ce qui rend la comparaison possible hors serveur, et ce qui permet les captures.
+
+**Session.** Les routes de cette proposition sont hors du groupe des onglets : elles sont donc joignables sans session, ce qui est nécessaire à la galerie. Un écran de données ouvert sans session appelle les mêmes fonctions de chargement qu'aujourd'hui et affiche son état d'échec ; aucune règle d'authentification n'est modifiée.
+
+## 8. Fichiers créés — aucun fichier existant modifié
+
+| Fichier | Rôle |
+|---|---|
+| `docs/conception/application/mob-renouveau-ui.md` | ce plan |
+| `docs/conception/application/mob-renouveau-ui-ecrans.md` | résumé écran par écran (livrable) |
+| `docs/sessions/2026-12-09-etude-mob-renouveau-ui.md` | fiche de session |
+| `mobile/src/renouveau/*` | le système et ses composants (§ 5) |
+| `mobile/src/app/renouveau/_layout.jsx`, `index.jsx`, `connexion.jsx`, `tableau.jsx`, `semaine.jsx`, `scan.jsx`, `alertes.jsx`, `apercu.jsx` | les routes |
+| `mobile/__tests__/renouveau-*.test.js` | les tests |
+
+## 9. Ce que disent les études et les règles
+
+| Source | Appliqué ou écarté | Comment |
+|---|---|---|
+| RI-01 à RI-59 | appliqué | grille de relecture cochée écran par écran dans le résumé |
+| Charte `shared/charte` | appliqué **pour les couleurs seulement** | les autres familles sont redéfinies ici (§ 4) ; les paires nouvelles sont vérifiées |
+| EP-11 (accessible et trilingue) | appliqué | contrastes vérifiés, français, anglais et arabe |
+| EP-16 (aucun texte en dur) | appliqué | namespace `renouveau` dans i18next |
+| EP-18 (tous les contextes) | appliqué | § 10 |
+| EP-19 (poids) | appliqué | poids du paquet mesuré avant et après |
+| EP-3 (ouverture en moins de 2 s) | mesuré, pas garanti | aucun écran nouveau ne s'ajoute au démarrage ; la galerie est hors du parcours |
+| Étude A (PR #383) | écarté | pilules, verre dépoli, composants de `mobile/src/ui/` : non repris |
+| Version C (PR #457) | écarté | style UIX-10h, NativeWind, ouverture animée : non repris |
+
+## 10. EP-18 : tous les contextes
+
+| Contexte | Ce que fait la proposition |
+|---|---|
+| **A. Élève sans téléphone** | Sans objet : la proposition ne change que l'apparence de l'application |
+| **B. Connexion lente ou coupée** | Chaque écran a son état hors ligne, avec l'heure de la dernière mise à jour ; rien n'est chargé depuis Internet (aucune image, aucune police, aucune icône distante) |
+| **C. Ce qu'a l'école** | Sans objet dans ce lot |
+
+Aucun fuseau, aucun pays, aucun nom d'école écrit en dur.
+
+## 11. Accessibilité, langues, sécurité
+
+- **Contraste** : paires de la charte vérifiées par `node shared/charte/generer.mjs --verifier` ; paires nouvelles vérifiées par `shared/charte/contraste.mjs`.
+- **Cibles** : 48 dp pour toute action, 44 dp au minimum ailleurs (RI-18).
+- **Noms accessibles** : chaque bouton-icône a un nom ; les icônes décoratives sont masquées (RI-05).
+- **Couleur** : aucune information portée par la couleur seule (RI-20) — vérifié par un test de source.
+- **Droite à gauche** : propriétés logiques uniquement (`marginStart`, `paddingEnd`, `textAlign: 'start'`), aucun `letterSpacing` (RI-41, RI-43) — vérifié par un test de source. **Limite à dire** : la mise en page est prête pour l'arabe, mais son activation dépend du choix de langue de l'application, que je ne modifie pas ; je ne revendique donc pas de capture en arabe.
+- **Langues** : namespace `renouveau` en français, anglais et arabe, sans toucher `i18n.js`.
+- **Sécurité** : aucune donnée nouvelle, aucune route d'API nouvelle, aucun envoi sortant. Les données fictives de la galerie restent dans le code et ne contiennent aucun nom réel.
+- **Condition légale** : aucune donnée réelle de mineur.
+
+## 12. Tests et vérification
+
+**Tests Jest** (`mobile/__tests__/renouveau-*.test.js`) :
+
+- jetons : aucune couleur en dur hors de `jetons.js` ; toutes les couleurs viennent de la charte ;
+- source de tous les fichiers de `mobile/src/renouveau/` et des routes : ni `letterSpacing`, ni `textTransform`, ni `uppercase`, ni `marginLeft`/`paddingRight`/`left`/`right`, ni `MaterialCommunityIcons`, ni couleur hexadécimale ;
+- rendu : chaque écran affiche ses quatre états ; la galerie s'affiche sans réseau ;
+- composants : bouton (envoi, désactivé), champ (erreur), pastille (cinq statuts), fiche (cinq états) ;
+- accessibilité : rôle et nom accessible de chaque bouton-icône ; cibles ≥ 44 dp.
+
+**Vérification** :
+
+| Commande | Attendu |
+|---|---|
+| `npx eslint src` (dans `mobile/`) | 0 erreur |
+| `npx jest` | vert, sans casser les tests existants |
+| `node shared/charte/generer.mjs --verifier` | vert |
+| `node scripts/verifier-neutre.mjs` | vert |
+| `npx expo export --platform android` | le paquet se construit ; poids noté avant et après |
+
+**Captures** : pas d'`adb` ni d'émulateur sur ce poste. Repli assumé : export web de la galerie et captures dans un navigateur, qui montrent la mise en page et les états, **pas** le rendu Android réel (polices, barres système, zones sûres). À refaire sur un téléphone avec Expo Go 58.0.6.
+
+## 13. Étapes de livraison
+
+1. **Plan** (ce document), commité seul. → visa du chef.
+2. **Socle** : jetons, thème, composants, textes, tests du socle.
+3. **Galerie et connexion**.
+4. **Tableau de bord**.
+5. **Semaine**.
+6. **Scan**.
+7. **Alertes et barre d'onglets**.
+8. **Vérification complète**, résumé écran par écran, fiche de session, commandes à lancer par le chef.
+
+## 14. Risques et retour arrière
+
+- **Base non fusionnée** : la branche part de `feat/mob-ab-c`, une PR en brouillon. Si C bouge, un rebase est nécessaire. Le retour arrière est la suppression de la branche.
+- **Deux systèmes de style coexistent** : celui de C (NativeWind) et celui-ci (StyleSheet et jetons). C'est assumé et isolé dans `mobile/src/renouveau/` ; aucun fichier existant n'est modifié.
+- **Téléphone** : Expo Go doit être en 58.0.6 pour cette base. Un même téléphone ne sert pas les branches 57 et 58 sans réinstaller le client.
+- **Poids** : les composants s'ajoutent au paquet sans en retirer. Le poids est mesuré et écrit dans la PR.
+
+## 15. Hors périmètre
+
+Logique métier, appels d'API, architecture de données, configuration serveur, site web, backend, ouverture animée, préférence de mode écrite par l'utilisateur, activation de la droite à gauche, autres écrans de l'application, `docs/plan/suivi.md`, `docs/plan/decisions.md`.
+
+## 15 bis. Auto-critique du plan
+
+- **« Ne rien reprendre » contre base C** : j'hérite des fournisseurs de C à la racine (`ThemeProvider`, `FournisseurUi`). Je ne les modifie pas et mes écrans n'en lisent pas les valeurs : le système de cette proposition est autonome. C'est la seule façon de tenir les deux demandes à la fois.
+- **Poids** : les composants s'ajoutent au paquet sans rien retirer. Si le poids mesuré dépasse ce que la direction accepte, l'étape 8 dira quoi retirer — ce n'est pas décidé d'avance.
+- **Comparaison** : sans galerie, la comparaison ancien/nouveau exigerait un serveur et une session. La galerie est donc un livrable, pas un confort.
+
+## 16. Questions au chef
+
+| N° | Question | Proposition | Coût si refusé | Bloque |
+|---|---|---|---|---|
+| 1 | Lecture de la consigne : « une nouvelle route, et garder uniquement les couleurs ». Est-ce bien **de nouvelles routes sous `/renouveau`** et **la palette de la charte conservée**, tout le reste redéfini ? | oui | — | tout le plan |
+| 2 | Nom de branche | `etude/mob-renouveau-ui` (convention du dépôt). `design/renouveau-ui-mobile` se renomme en une commande locale | — | non |
+| 3 | Durées de mouvement | garder 120, 200 et 320 ms de la charte, pour rester dans RI-22 | d'autres durées exigent une exception à RI-22, à accorder | non |
+| 4 | Police | Inter, déjà installée | une autre police est une dépendance majeure et alourdit le paquet (EP-19) | non |
+| 5 | Icônes | Lucide, déjà installée | un jeu d'icônes propre en SVG est un travail et un poids supplémentaires | non |
+| 6 | Textes | namespace `renouveau` séparé (français, anglais, arabe), sans toucher `i18n.js` | ajouter des clés dans `i18n.js` modifie un fichier existant | non |
+| 7 | Galerie de données fictives | oui | sans elle, pas de comparaison ni de captures hors serveur | étapes 3 à 7 |
+| 8 | Boutons rectangulaires à rayon 10, plutôt que les pilules de A et C | oui | — | la direction |
+| 9 | Identifiant de fonction | demander **MOB-13** au coordinateur | — | non |
+| 10 | Qui valide ce plan ? | le chef | — | tout le code |
