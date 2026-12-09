@@ -13,7 +13,7 @@ Coder le lot Frise, le deuxième des quatre lots dont le chef a validé la conce
 
 ## Plan
 
-Conception validée par le chef le 9 déc. à 20 h 55, telle quelle : [docs/conception/application/mob-ab-c-demandes-9-dec.md](../conception/application/mob-ab-c-demandes-9-dec.md) (`d0f836d9`). Consigne du coordinateur du 9 déc. à 21 h 35, avec les points de celle de 20 h 56. Le lot Offres (`e7cd52f9`, fiche `9628af8b`) est accepté.
+Conception validée par le chef le 9 déc. à 20 h 55, telle quelle : [docs/conception/application/mob-ab-c-demandes-9-dec.md](../conception/application/mob-ab-c-demandes-9-dec.md) (`d0f836d9`). Consigne du coordinateur du 9 déc. à 21 h 35, avec les points de celle de 20 h 56. Le lot Offres (`e7cd52f9`, fiche `9628af8b`) est accepté, deux fois (consignes de 21 h 35 et de 21 h 45). Les deux lectures de la période et de la gratification sont retenues. Deux remarques, sans retouche maintenant : hors connexion, la fiche d'une offre ne cherche que dans la liste complète ; le cache garde encore le jeton et l'auteur.
 
 ## Fait
 
@@ -50,9 +50,10 @@ Conception validée par le chef le 9 déc. à 20 h 55, telle quelle : [docs/conc
 
 1. L'accord du coordinateur sur le lot Frise. S'il corrige la lecture des jalons, reprendre ce lot avant les absences.
 2. Les diagrammes d'absences. Un commit, un rapport, puis attendre l'accord.
-3. Les trois retouches de `app/idee.jsx`, dans le prochain commit qui touchera ce fichier.
-4. Q11, seulement quand le coordinateur dira que l'espace de Whissy est fusionné.
-5. Les archives attendent leur migration. Le défaut du trajet (même jour seulement) attend la fin de la démo.
+3. Si un prochain commit touche `app/stage/offres/[id].jsx` : hors connexion, rouvrir aussi une offre qui n'est que dans une liste filtrée. Pas avant. Le jeton et l'auteur dans le cache attendent le lot serveur.
+4. Les trois retouches de `app/idee.jsx`, dans le prochain commit qui touchera ce fichier.
+5. Q11, seulement quand le coordinateur dira que l'espace de Whissy est fusionné.
+6. Les archives attendent leur migration. Le défaut du trajet (même jour seulement) attend la fin de la démo.
 
 ## Commandes pour le chef de projet
 
@@ -83,10 +84,14 @@ ce lot.
 Question ouverte : ramadan, stage et « autre » sont des jalons au premier
 jour (les deux dates restent dans le nom). Les bandes sont les vacances
 et les périodes d'examens.
-Reste : les trois retouches de app/idee.jsx (erreur sous le champ,
-ActivityIndicator, pastilles radio), dans le prochain commit qui touchera
-ce fichier. Q11 seulement quand le coordinateur le dit. Ensuite, après
-l'accord : diagrammes d'absences. Les archives attendent leur migration.
+Reste : si un commit touche app/stage/offres/[id].jsx, la fiche hors
+connexion doit aussi chercher dans les listes filtrées (remarque du
+21 h 45, pas une retouche maintenant). Le jeton et l'auteur dans le cache
+attendent un lot serveur. Les trois retouches de app/idee.jsx (erreur sous
+le champ, ActivityIndicator, pastilles radio), dans le prochain commit qui
+touchera ce fichier. Q11 seulement quand le coordinateur le dit.
+Ensuite, après l'accord : diagrammes d'absences. Les archives attendent
+leur migration.
 « Mes cours » quitte la Bibliothèque seulement quand l'espace de Whissy
 existe. Le défaut du trajet (même jour seulement) attend la fin de la démo.
 Règle d'écran : pas de Animated.View dont le style mêle un style fixe et un
