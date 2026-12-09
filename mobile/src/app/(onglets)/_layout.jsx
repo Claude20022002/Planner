@@ -1,5 +1,6 @@
+import { useEffect } from 'react';
 import { Redirect, Tabs, useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -8,6 +9,7 @@ import { origine } from '../../config';
 import PropositionAlertes from '../../alertes/PropositionAlertes';
 import { espace, useTheme } from '../../theme';
 import { HAUTEUR_ONGLETS, Verre } from '../../verre/Verre';
+import { prechargerSemaines } from '../../semaine/prechargement';
 
 /**
  * Cinq onglets : Tableau · Semaine · Scanner · Bibliothèque · Compte. Le scan est au milieu, sous
@@ -29,6 +31,17 @@ export default function Onglets() {
   const actif = couleurs.accent;
   const marges = useSafeAreaInsets();
   const router = useRouter();
+
+  // MOB-06 : précharger les semaines à l'ouverture, puis au retour au premier plan
+  useEffect(() => {
+    if (etat !== 'connecte') return undefined;
+    prechargerSemaines({ forcer: true });
+    const abonnement = AppState.addEventListener('change', (prochain) => {
+      if (prochain === 'active') prechargerSemaines();
+    });
+    return () => abonnement.remove();
+  }, [etat]);
+
   if (etat === 'chargement') return <View style={{ flex: 1, backgroundColor: couleurs.fond }} />;
   // Mot de passe provisoire : rien d'autre tant qu'il n'est pas changé (MOB-11)
   if (etat === 'motDePasseAChanger') return <Redirect href="/changer-mot-de-passe" />;

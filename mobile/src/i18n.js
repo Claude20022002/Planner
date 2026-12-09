@@ -81,6 +81,7 @@ const fr = {
       supports: 'Supports du cours',
       rejoindre: 'Rejoindre sur {{domaine}}',
       visioPasEncore: 'Séance à distance : le lien de visio n’est pas encore donné.',
+      misAJour: 'Gardé sur ce téléphone, mis à jour à {{heure}}',
     },
     // Sondage de l’enseignant à sa classe (lot EC-9)
     sondages: {
@@ -506,6 +507,7 @@ const en = {
       supports: 'Course materials',
       rejoindre: 'Join on {{domaine}}',
       visioPasEncore: 'Remote session: the video link has not been given yet.',
+      misAJour: 'Kept on this phone, updated at {{heure}}',
     },
     // Teacher's poll to their class (EC-9)
     sondages: {
