@@ -1,4 +1,5 @@
 const { getDefaultConfig } = require('expo/metro-config');
+const { withNativeWind } = require('nativewind/metro');
 const path = require('path');
 
 /**
@@ -12,4 +13,5 @@ const config = getDefaultConfig(projectRoot);
 config.watchFolders = [path.resolve(projectRoot, '../shared')];
 config.resolver.nodeModulesPaths = [path.resolve(projectRoot, 'node_modules')];
 
-module.exports = config;
+// NativeWind lit les classes de global.css (avenant 2, réponse 22)
+module.exports = withNativeWind(config, { input: './global.css' });

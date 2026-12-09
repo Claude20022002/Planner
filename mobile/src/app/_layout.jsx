@@ -1,3 +1,5 @@
+// Classes de NativeWind (avenant 2, réponse 22)
+import '../../global.css';
 import { useCallback, useEffect, useState } from 'react';
 import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -5,6 +7,9 @@ import * as SplashScreen from 'expo-splash-screen';
 import { Notifications } from '../notifications';
 import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import FournisseurUi from '../ui/FournisseurUi';
+import { restaurerHaptique } from '../ui/haptique';
 // Initialise les traductions au chargement du module
 import { nommerEcole, restaurerLangue } from '../i18n';
 import { AuthProvider } from '../auth/AuthContext';
@@ -33,6 +38,7 @@ export default function Racine() {
   useEffect(() => {
     restaurerLangue().finally(() => setLangueChargee(true));
     restaurerTheme().then(setPreferenceTheme);
+    restaurerHaptique();
     // L'installation, puis l'école, avant le premier écran : nom dans les textes, couleurs sur les
     // thèmes. AuthProvider n'est monté qu'ensuite : la session est lue pour la bonne installation (MOB-07)
     lireInstallation()
@@ -61,13 +67,17 @@ export default function Racine() {
   if (!policesChargees || !langueChargee || !ecoleChargee || !preferenceTheme) return null;
 
   return (
-    <SafeAreaProvider>
-      <ThemeProvider preferenceInitiale={preferenceTheme}>
-        <AuthProvider>
-          <Pile />
-        </AuthProvider>
-      </ThemeProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ThemeProvider preferenceInitiale={preferenceTheme}>
+          <FournisseurUi>
+            <AuthProvider>
+              <Pile />
+            </AuthProvider>
+          </FournisseurUi>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
