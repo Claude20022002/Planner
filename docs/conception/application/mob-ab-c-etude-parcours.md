@@ -178,3 +178,67 @@ Chaque étape : fichiers de moins de 300 lignes, français et anglais dans `i18n
 | 35 | Questions de classe dans C | lire **et** poser depuis le téléphone (anonyme pour les camarades, modéré sur le serveur), plus signaler | lire, poser, signaler (9 déc.) |
 | 36 | Déposer un devoir « fichier » depuis le téléphone | plus tard, à l'étape Études : il faut une dépendance (`expo-document-picker`) ; ici, le devoir s'affiche et s'ouvre | plus tard, à l'étape Études (9 déc.) |
 | 37 | Répartition | moi : l'écran du détail ; Cursor : l'écran des questions de classe (liste, fil, poser, signaler) | moi le détail, Cursor l'écran des questions (9 déc.) |
+
+## 10. Reprise visuelle après l'essai sur téléphone : brief (skill `conception-mobile`)
+
+| | |
+|---|---|
+| **Validé** | validé par le chef le 9 déc. 2026 (questions 38 à 46 tranchées) |
+
+**Ce que dit le chef (9 déc., après avoir lancé l'application).** La barre de navigation est la même, seuls les titres ont changé. Beaucoup de pages restent à faire. Les éléments ne sont pas bien placés. Les animations sont à revoir. Les textes doivent être humanisés avec le skill `humanizer`, sans points entre les mots. L'affichage du planning (liste, semaine, mois) est à améliorer. On doit pouvoir identifier l'école à laquelle on est connecté. Les quiz et les jeux ne s'ouvrent que par le scan, sur diffusion de l'enseignant, comme la présence.
+
+**Ce que j'ai vérifié dans le code (constat, avant toute proposition).**
+
+- **Deux styles dans une même application.** Seuls la barre du bas, le détail du cours, les écrans Études et les questions de classe sont dans le style de l'avenant 2 (NativeWind, Lucide, `Appui`). Le Planning, Aujourd'hui, Ressources, le Compte, les quiz, les jeux, le scanner, les devoirs, les annonces et les stages sont restés dans l'ancien style : feuilles de style maison, icônes `MaterialCommunityIcons`, capitales espacées, police « panneau ». Le § 8 de ce document parlait du contenu des onglets, pas de leur peau : c'est mon écart, et c'est ce que vous voyez.
+- **La barre du bas** a gardé sa forme (pleine largeur, verre, trait de 2 px). Seuls ses libellés et ses icônes ont changé.
+- **43 points médians** (` · `) sortent du code, 25 dans `i18n.js`, pour coller des morceaux de phrase (« Sans réponse · Un étudiant · 9 déc. »).
+- **L'identité de l'école** est lue sur le serveur (`GET /api/etablissement`, `src/ecole.js`, avec copie sur le téléphone) et ne sert qu'à l'ouverture animée et à la connexion. Aucun écran ne la montre ensuite.
+- **Jeux** : la rubrique « Jeux et activités » de Ressources et l'onglet caché `jeux` mènent à une liste, alors que ces activités démarrent par le scan.
+
+**Ambiance.** Calme, net, léger. Un seul langage visuel sur tous les écrans.
+
+**Ce qu'on reprend d'ailleurs (idées seulement).**
+
+- Barre flottante des applications de transport et de banque : on reprend **la pilule détachée des bords, avec une pastille pleine sous l'onglet actif qui seul montre son libellé**.
+- Material 3, planificateur d'agenda : on reprend **la bande de jours en tête de la vue Jour et le curseur « maintenant » dans la grille de la semaine**.
+- Apple Calendrier, vue du mois : on reprend **les points de couleur sous le jour et la liste du jour sélectionné dessous**.
+- Réglages d'iOS : on reprend **le regroupement en lignes sur fond de cellule** pour le Compte.
+
+**Effets nommés, et ce qui reste immobile.**
+
+| Élément | Effet | Mouvement |
+|---|---|---|
+| Barre du bas | **barre flottante en pilule** (marges de 12 px, rayon en pilule, verre conservé, filet de la charte), **pastille d'onglet actif**, Scanner au centre légèrement plus grand | aucun au changement d'onglet (geste répété, § 5) |
+| Passage d'un écran à l'autre | poussée native de la pile pour toute page de détail (déjà le cas du détail du cours) ; fondu court seulement pour ce qui se pose par-dessus (scanner, feuilles) | 200 ms (charte), natif |
+| Listes et cartes | **cascade de 40 ms**, décalage de 12 px et fondu, **au premier affichage seulement**, durée totale sous 320 ms | `useReducedMotion` : état final directement |
+| Retour d'appui | réduction à 97 % en 120 ms (`Appui`), partout où il manque encore | 120 ms |
+| Ouverture au lancement | à préciser (question 45) | — |
+
+**Les quatre chantiers, dans cet ordre.**
+
+1. **Socle visuel.** Barre flottante ; en-tête commun `board/Ecran` au nouveau style ; **badge de l'école** (logo et nom court lus sur le serveur, jamais écrits dans le dépôt) ; règle « pas de point médian » appliquée aux composants communs. Le planning en dépend.
+2. **Planning (Jour, Semaine, Mois, Liste).** Une seule barre de vues en pilules ; flèches et libellé de période ; bouton « Aujourd'hui ». Carte de séance : pastille de la couleur du cours, heures à gauche, cours et salle sur deux lignes, état seulement s'il sort de l'ordinaire ; la séance en cours est repérée. Semaine : blocs arrondis aux couleurs des cours, curseur « maintenant ». Mois : points de couleur sous le jour, détail du jour dessous. Tout en NativeWind et Lucide.
+3. **Aujourd'hui, Ressources, Compte.** Aujourd'hui : prochaine séance en tête, puis ce qui demande une action. Ressources : stages, partager mon stage, bibliothèque ; **la rubrique « Jeux et activités » disparaît**. Compte : lignes groupées (alertes, téléphone, mot de passe, langue, déconnexion) et l'école connectée en haut.
+4. **Écrans d'action.** Scanner (présence, rejoindre un quiz ou un jeu sur diffusion), quiz, jeux, résultats, devoirs, annonces, stages, bibliothèque, au même style.
+
+**Les textes.** Le skill `humanizer` (installé le 9 déc., `.claude/skills/humanizer`) s'applique en français d'abord, puis l'anglais est recalé sur le même sens, en mode fichier et chaîne par chaîne. Le point médian entre deux mots disparaît : un détail devient une ligne à part, une pastille ou une virgule. Les phrases qui décrivent le serveur (confidentialité, signalement) gardent leur sens exact. Les textes d'Études et de questions restent dans leurs fichiers `textes.js` et sont joints à `i18n` par une fonction commune : `i18n.js` (déjà plus de 300 lignes) ne grossit plus.
+
+**Contraintes.** 320 px (la pilule : environ 59 px par onglet, 96 px pour l'actif avec son libellé : à mesurer), texte à 200 % (libellé coupé, étiquette d'accessibilité complète), droite à gauche, mouvement réduit, mode avion. Données fictives ; le nom et le logo de l'école ne viennent que du serveur.
+
+**Ce qu'on ne veut pas.** Un point médian entre deux mots ; un mélange d'anciens et de nouveaux écrans ; un mouvement au changement d'onglet ; une animation qui retarde un geste répété ; le nom de l'école écrit dans le dépôt.
+
+**Fichiers.** Barre : `mobile/src/app/(onglets)/_layout.jsx`, `mobile/src/verre/`. Planning : `mobile/src/semaine/*`, `mobile/src/app/(onglets)/semaine.jsx`. Badge : `mobile/src/ecole.js` (lecture) et un composant dans `mobile/src/ui/`. Textes : `mobile/src/i18n.js` et les `textes.js`. Chaque fichier ≤ 300 lignes ; tests de la logique, de la parité FR et EN et des routes.
+
+**Questions** :
+
+| N° | Question | Proposition | Réponse du chef |
+|---|---|---|---|
+| 38 | Forme de la barre | pilule flottante, pastille sous l'onglet actif | barre flottante en pilule (9 déc.) |
+| 39 | Pages à reprendre | Ressources, Compte, Aujourd'hui, écrans d'action | les quatre (9 déc.) |
+| 40 | Jeux et quiz | accessibles par le scan seulement : la rubrique « Jeux et activités » est retirée de Ressources | par le scan, sur diffusion de l'enseignant (9 déc.) |
+| 41 | Animations | écran à écran, listes et cartes, ouverture au lancement ; l'école visible | oui, et l'école identifiable (9 déc.) |
+| 42 | Textes | humanizer, français puis anglais, sans point médian | comme recommandé, sans points entre les mots (9 déc.) |
+| 43 | Vue du Planning à l'ouverture | Jour sur téléphone (la journée d'abord), et la dernière vue choisie est gardée ensuite | Jour (9 déc.) |
+| 44 | Où l'école se voit | badge (logo et nom court) en haut de chaque onglet, nom complet dans le Compte | badge en haut de chaque onglet seulement (9 déc.) ; le nom complet dans le Compte n'est pas retenu |
+| 45 | Ouverture au lancement | à dire : ce qui vous gêne dans la séquence actuelle | l'école n'apparaît pas assez : son nom et son logo prennent plus de place et de temps que Planner (9 déc.) ; durée totale toujours bornée, jamais d'attente du serveur au-delà de 2,5 s |
+| 46 | Répartition | moi : socle, planning, Aujourd'hui ; Cursor, après sa relecture : Ressources, Compte et écrans d'action, sur ses propres fichiers | moi : socle, planning, accueil ; Cursor : le reste (9 déc.) |
