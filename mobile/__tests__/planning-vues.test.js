@@ -3,7 +3,8 @@ import fs from 'fs';
 import path from 'path';
 import { estEnCours, lieuSeance } from '../src/semaine/lieu';
 import { POINTS_MAX, bilanMois, coursDuJour, debutGrilleMois, joursGrilleMois, pointsDuJour } from '../src/semaine/mois';
-import { HEURE, disposer, hautDe, hauteurBloc, plageHeures } from '../src/semaine/disposition';
+import { HEURE, disposer, hautDe, hauteurBloc, largeurJour, lettresParMot, lignesDetail, nombreJours, plageHeures, tailleTitre } from '../src/semaine/disposition';
+import { abregerCours, largeurMot } from '../src/semaine/abreger';
 import { VUES, VUE_PAR_DEFAUT, vueRetenue } from '../src/semaine/usePlanning';
 import { DUREE_APPARITION_MS, PAS_CASCADE_MS, RANG_MAX, dejaJoue, delaiCascade, dureeTotaleCascade, marquerJoue, oublierCascades } from '../src/ui/cascade';
 
@@ -117,11 +118,49 @@ describe('grille de la semaine', () => {
     expect(plageHeures([s(7, 30, 19, 15)])).toEqual({ debut: 7, fin: 20 });
   });
 
+  test('le samedi n\'est montré que s\'il a une séance (9 déc.)', () => {
+    expect(nombreJours([s(9, 0, 10, 0)])).toBe(5);
+    expect(nombreJours([])).toBe(5);
+    expect(nombreJours([s(9, 0, 10, 0), { id: 9, start: new Date(2026, 11, 12, 9), end: new Date(2026, 11, 12, 10) }])).toBe(6);
+  });
+
+  test('blocs lisibles à 320 px : cinq colonnes de plus de 56 points, titre en 12, sept lettres par mot', () => {
+    const colonne = largeurJour(320, 5);
+    expect(colonne).toBeGreaterThan(56);
+    expect(tailleTitre(colonne)).toBe(12);
+    expect(lettresParMot(colonne)).toBe(7);
+    // Samedi affiché : colonnes plus étroites, titre en 11, jamais moins de 4 lettres
+    expect(tailleTitre(largeurJour(320, 6))).toBe(11);
+    expect(lettresParMot(largeurJour(320, 6))).toBeGreaterThanOrEqual(6);
+    expect(lettresParMot(10)).toBe(4);
+    // 390 px et plus : plus de lettres, plafonné à 10
+    expect(lettresParMot(largeurJour(390, 5))).toBeGreaterThan(7);
+    expect(lettresParMot(400)).toBe(10);
+  });
+
+  test('abréviation : les lettres larges comptent plus, un mot qui tient reste entier', () => {
+    expect(largeurMot('commun.')).toBeCloseTo(7.8);
+    expect(abregerCours('Analyse 1', 7)).toBe('Analyse 1');
+    expect(abregerCours('Algèbre 1', 7)).toBe('Algèbre 1');
+    expect(abregerCours('Techniques d\'expression et de communication', 7)).toBe('Techn. d\'expr. comm.');
+    for (const mot of abregerCours('Communication mathématique Web', 7).split(' ')) expect(largeurMot(mot)).toBeLessThanOrEqual(7);
+  });
+
   test('texte agrandi : chaque texte de la grille est plafonné, les blocs gardent leur hauteur', () => {
     const source = lire('semaine', 'GrilleSemaine.jsx');
     const textes = source.match(/<Text\b[^>]*>/g);
     expect(textes.length).toBeGreaterThan(0);
-    for (const balise of textes) expect(balise).toMatch(/maxFontSizeMultiplier/);
+    for (const balise of textes) expect(balise).toMatch(/maxFontSizeMultiplier|allowFontScaling=\{false\}/);
+  });
+
+  test('texte agrandi (plafonné à 1,2) : moins de lettres par mot, et les lignes de titre passent avant les détails', () => {
+    const colonne = largeurJour(320, 5);
+    expect(lettresParMot(colonne, 1.2)).toBeLessThan(lettresParMot(colonne, 1));
+    expect(lettresParMot(colonne, 1.2)).toBeGreaterThanOrEqual(5);
+    const bloc = hauteurBloc(s(9, 0, 10, 45));
+    expect(lignesDetail(bloc, 15, 15)).toBe(2);
+    expect(lignesDetail(hauteurBloc(s(9, 0, 9, 30)), 15, 15)).toBe(0);
+    expect(lignesDetail(bloc, 18, 18)).toBeLessThanOrEqual(2);
   });
 
   test('aucun Pressable du Planning n\'a de style-fonction (ignoré par NativeWind sur téléphone, 9 déc.)', () => {
