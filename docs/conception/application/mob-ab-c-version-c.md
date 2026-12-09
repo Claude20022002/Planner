@@ -6,6 +6,7 @@
 | Branche | `feat/mob-ab-c` (nom donné par le chef) ; identifiant de fonction à donner par le coordinateur (proposition : MOB-12) |
 | Rédigé par | Claude (session Claude Code), le 2026-12-09 |
 | **Validé** | validé par le chef le 9 déc. 2026 (questions 7 à 16 encore ouvertes : à poser avant l'étape qui en dépend) |
+| **Avenant 3** | le périmètre de C devient celui des trois versions (étudiant **et** enseignant), sur le socle commun : § 16. Il remplace les lignes « Non compris » du § 1 et « Hors périmètre » du § 12 pour le rôle enseignant et l'appel |
 
 ## 1. Objet et critère de « terminé »
 
@@ -288,3 +289,77 @@ Pendant l'essai, `mobile/` est passé de la SDK 57 à la **SDK 58** (Expo Go du 
 **Tests** : (1) test de source sur les deux fichiers : ni `textTransform`, ni `uppercase`, ni `letterSpacing`, ni `borderLeft`, ni propriété `Left` ou `Right`, ni `MaterialCommunityIcons`, ni `Pressable`, ni couleur en dur ; (2) test de rendu de `SondagesOuverts` : un sondage ouvert affiche sa question, ses choix (rôle `radio`) et « Répondre » inactif tant que rien n'est coché ; un sondage déjà répondu affiche le merci et aucun choix.
 
 **Vérification** : `npx jest`, `npx eslint src`, `node scripts/verifier-neutre.mjs` ; émulateur à 320 dp, clair et sombre, texte à 200 %. Le seed ne crée aucun sondage : un sondage est ouvert sur la base locale seulement, par le compte enseignant fictif du seed ; à défaut, le test de rendu couvre la carte, et la PR le dit.
+
+## 16. Avenant 3 · Le périmètre de C devient celui des trois versions
+
+| | |
+|---|---|
+| Origine | plan [« Finir l'application mobile »](mob-finir-application.md) (#469), **validé par le chef le 9 déc. au soir**, questions 2, 3, 4, 6, 7, 17 et 18 ; protocole commun étendu le même soir (`ebbd2185`) |
+| **Validé** | en attente du visa du chef (questions 22 à 25) |
+| Effet sur le plan | lève, pour C, les mots « le rôle enseignant, l'appel et l'appel hors ligne (B) » du § 1 (« Non compris ») et « Rôle enseignant, appel et appel hors ligne » du § 12 ; le reste de ces deux lignes tient, sauf ce que le point 6 ci-dessous change pour les absences |
+
+**Ce qui change**
+
+1. **Lettres inchangées** : A = Whissy, B = Alexis, C = le chef (question 1 du plan « Finir », 9 déc.).
+2. **Même périmètre pour A, B et C** (question 4) : étudiant **et** enseignant. Les versions ne diffèrent que par leurs **écrans, leur style et leur navigation**. Les deux tâches d'enseignant du protocole s'appliquent à C :
+   - **T4** : l'appel en ligne, mesuré au tour 1 ;
+   - **T5** : l'appel sans réseau, mesuré au tour 2 seulement.
+3. **Le socle commun vit sur `main`** (question 3), pas dans C. Pour C, cela veut dire deux choses :
+   - **Le préchargement de MOB-06 part sur `main`** avant le tour 1, en PR séparée, pour que A et B l'aient aussi. La question 9 le prévoyait pour la fin ; il passe avant. Fichiers : `semaine/prechargement.js`, son appel au démarrage et ses tests. L'heure de mise à jour sur la fiche reste un écran de C.
+   - **La logique de l'enseignant n'est pas écrite dans C.** Elle vient du socle d'Alexis, une fois fusionné sur `main` (lot 2 : PR A, route et rôle ; PR B, `appel/statuts.js`, accès aux données et écran d'appel de référence). C la reçoit en rebasant sur `main`, puis n'écrit que ses écrans.
+4. **Les écrans d'enseignant de C** (brief `conception-mobile`, style de C : UIX-10h, cartes, pilules, Lucide, `ui/Appui`) :
+   - **Contexte** : enseignant en salle, debout, une main, réseau incertain. Tâche : faire l'appel de sa séance. Une action principale par écran (RI-01).
+   - **Onglets** (question 23) :
+     - enseignant : Aujourd'hui · Planning · Compte ;
+     - Scanner, Études et Ressources restent à l'étudiant ;
+     - le rôle vient du socle (`roleDe`), les onglets sont à C.
+   - **Aujourd'hui** :
+     - la carte du moment (`board/Spotlight.jsx`) sert aussi à l'enseignant ;
+     - sur la séance en cours ou la prochaine du jour, un bouton « Faire l'appel », seulement si `peut_appeler` est vrai et que la séance est du jour ;
+     - pas d'étagère de supports.
+   - **Planning** : la semaine et la frise de l'étudiant, avec les séances de l'enseignant. Ses séances annulées restent visibles et sont marquées comme telles (décision de #450, question 5).
+   - **Fiche d'une séance** : le bouton « Faire l'appel » aux mêmes conditions ; pas de ligne « enseignant » pour un enseignant.
+   - **Écran d'appel** : il part de l'écran de référence de la PR B du socle, mis au style de C. Sa logique et ses textes ne changent pas :
+     - une liste d'élèves ; une ligne de 56 dp au moins, avec son état écrit ;
+     - toucher une ligne ouvre trois choix : présent, retard, absent ;
+     - un compteur en tête ;
+     - « Ouvrir l'appel », puis « Fermer l'appel » ;
+     - quatre états : chargement en squelette, échec avec « Réessayer », séance sans élève, liste ;
+     - aucun nom d'élève dans le cache.
+   - **Sans réseau, au tour 2** : les écrans de l'appel hors ligne du socle de MOB-08, après le visa de son avenant (question 9 du plan « Finir »). Un bandeau dit que les marques partiront au retour du réseau ; l'heure de saisie est affichée.
+   - **Ce qu'on ne veut pas** : une règle de droits écrite dans l'écran ; un glisser obligatoire ; `window.confirm` ; une couleur en dur.
+5. **Ordre de travail de C** (question 24) :
+   - jusqu'à la fusion du socle enseignant, C continue l'étudiant : MOB-06 sur `main`, la mesure de MOB-03, les écrans P1 et les lots du 9 déc. ;
+   - ensuite, C rebase sur `main` et écrit ses écrans d'enseignant ;
+   - si le socle n'est pas fusionné à la date du tour 1, C est mesurée en l'état, et T4 est noté « non disponible » (plan « Finir », § 10).
+6. **Absences et justificatifs** : l'écran des absences de C (`app/etudes/absences.jsx`) existe déjà. Le dépôt d'un justificatif, que la scolarité accepte ou refuse, sera l'écran de C posé sur le socle du lot 1b du plan « Finir », après son plan, qui revient au chef. Rien n'est écrit avant.
+7. **Écart à trancher (question 25)** : le plan des quatre demandes du 9 déc. (`mob-ab-c-demandes-9-dec.md`) a été **validé par le chef à 20 h 55**, et les lots Offres et Frise sont déjà codés dans C. Pourtant, la réponse à la question 7 du plan « Finir », donnée vers 22 h, renvoie ces quatre lots « après le pilote ». Cette réponse partait d'une erreur du plan « Finir », qui disait ces lots « non validés ».
+
+**Fichiers de C** (après le rebase sur le socle, chaque fichier sous 300 lignes)
+
+| Fichier | Rôle |
+|---|---|
+| `mobile/src/app/(onglets)/_layout.jsx` | onglets selon le rôle |
+| `mobile/src/app/(onglets)/index.jsx`, `mobile/src/board/Spotlight.jsx` | « Faire l'appel » sur la carte du moment ; pas d'étagère pour l'enseignant |
+| `mobile/src/semaine/FicheSeance.jsx` | bouton « Faire l'appel » ; pas de ligne « enseignant » pour l'enseignant |
+| `mobile/src/app/appel/[id].jsx`, `mobile/src/appel/LigneEtudiant.jsx` | écran d'appel au style de C (fichiers du socle, restylés) |
+| `mobile/src/i18n.js` | aucun texte nouveau si le socle apporte les siens ; sinon français et anglais |
+| tests Jest | voir ci-dessous |
+
+**Tests** :
+- le bouton « Faire l'appel » n'apparaît que si `peut_appeler` est vrai et que la séance est du jour ;
+- un enseignant ne voit ni Scanner, ni Études, ni Ressources ;
+- l'écran d'appel montre ses quatre états ;
+- aucun nom d'élève n'est écrit dans le cache, test à l'appui ;
+- un test de source vérifie l'absence de `textTransform`, de `letterSpacing`, de couleur en dur, de `left` et de `right`.
+
+Vérification sur l'émulateur à 320 dp, en clair et en sombre, texte à 200 %, puis sur l'iPhone 12 Pro ; Jest, ESLint et `verifier-neutre.mjs` verts.
+
+**Questions**
+
+| N° | Question | Proposition | Réponse du chef | Bloque |
+|---|---|---|---|---|
+| 22 | **SDK Expo** : C est en SDK 58 (§ 14), `main` en 57 (`mobile/package.json` : `~57.0.27`). Avec un socle commun, les trois versions doivent partir du même SDK | passer `main` en SDK 58 par une PR à part, tirée du commit du § 14, **avant** les PR du socle ; A et B rebasent ensuite | | socle, tour 1 |
+| 23 | **Onglets de l'enseignant dans C** | Aujourd'hui · Planning · Compte ; l'appel s'ouvre depuis la séance, pas depuis un onglet | | écrans d'enseignant |
+| 24 | **Ordre** : C attend-elle la fusion du socle enseignant pour écrire ses écrans d'enseignant ? | oui (règle du socle commun) ; en attendant, l'étudiant ; mesure en l'état si le socle manque au tour 1 | | écrans d'enseignant |
+| 25 | **Les quatre lots du 9 déc.** (point 7) | la décision de 20 h 55 tient :<br>– Offres et Frise restent dans C (faits) ;<br>– Absences en diagrammes continue, à côté des justificatifs (lot 1b) ;<br>– les archives attendent leur migration.<br>La réponse à la question 7 du plan « Finir » est corrigée dans ce sens | | lots du 9 déc. |
