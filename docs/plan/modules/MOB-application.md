@@ -9,7 +9,7 @@
 - **Technique** : Expo `~57.0.27` avec Expo Router.
 - **Écrans** :
   - onglets `index`, `semaine`, `scan`, `jeux`, `bibliotheque`, `compte` ;
-  - écrans `connexion` (avec le code de double authentification), `changer-mot-de-passe`, `mot-de-passe-oublie`, `reinitialiser-mot-de-passe` (MOB-11), `alertes`, `annonce`, `cours`, `devoir`, `document`, `module`, `partie`, `quiz`, `quiz-direct`, `jeu-direct`, `resultats`, `scanner`, `telephone`, `terminal`, `stage/partager`.
+  - écrans `connexion` (avec le code de double authentification), `changer-mot-de-passe`, `mot-de-passe-oublie`, `reinitialiser-mot-de-passe` (MOB-11), `alertes`, `annonce`, `cours`, `devoir`, `document`, `idee`, `module`, `partie`, `quiz`, `quiz-direct`, `jeu-direct`, `resultats`, `scanner`, `telephone`, `terminal`, `stage/partager`.
 - **Fonctions** : notifications par Expo (`services/push.js` côté serveur) ; marque de l'école (`marque.js`, `ecole.js`).
 - **Accès (MOB-11)** : un mot de passe provisoire se change dans l'application ; un mot de passe oublié se réinitialise en collant dans l'application le lien reçu par e-mail ; le code de double authentification se saisit dans l'application (le défi retient s'il a été ouvert par l'application ou par le site).
 - **Rôles** : l'application **refuse tout rôle autre qu'étudiant** (`AuthContext.jsx`). La branche `b/v4-application` (enseignants) n'est pas fusionnée.

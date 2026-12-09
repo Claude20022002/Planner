@@ -32,6 +32,7 @@ const ECRANS = [
   ['app', 'devoir', '[id].jsx'],
   ['app', 'partie', '[id].jsx'],
   ['app', 'stage', 'partager.jsx'],
+  ['app', 'idee.jsx'],
   ['app', 'stage', 'offres', 'index.jsx'],
   ['app', 'stage', 'offres', '[id].jsx'],
   ['bibliotheque', 'Etagere.jsx'],

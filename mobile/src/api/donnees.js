@@ -126,6 +126,26 @@ export const chargerIdeesProjet = async (q = '', page = 1) => {
   return { idees: reponse?.data ?? [], suite: Boolean(reponse?.pagination?.hasNext) };
 };
 
+/** Dépôt d'une idée : le serveur la publie tout de suite. Rend la carte. */
+export const deposerIdee = async (corps) => (await planner('/idees-projet', { method: 'POST', body: corps }))?.idee;
+
+/** Retrait de sa propre idée. La ligne reste côté serveur, elle sort des listes. */
+export const retirerIdee = (id) => planner(`/idees-projet/${encodeURIComponent(id)}/retrait`, { method: 'POST' });
+
+/** Filières de l'école, toutes les pages (100 au plus par appel), sans les responsables. */
+export const chargerFilieres = async () => {
+  const liste = [];
+  let page = 1;
+  let suite = true;
+  while (suite && page <= 20) {
+    const reponse = await planner(`/filieres?page=${page}&limit=100`);
+    liste.push(...(reponse?.data ?? []));
+    suite = Boolean(reponse?.pagination?.hasNext);
+    page += 1;
+  }
+  return liste.map((filiere) => ({ id: filiere.id_filiere, code: filiere.code_filiere, nom: filiere.nom_filiere }));
+};
+
 /** Délai d'envoi d'une photo : une image réduite part en quelques secondes, un réseau faible prend plus */
 const DELAI_PHOTO_MS = 60_000;
 

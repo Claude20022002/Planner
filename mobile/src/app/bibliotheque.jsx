@@ -1,17 +1,19 @@
 // Rôle : bibliothèque (cours, modules, documents, stages, idées), en cartes, avec une recherche en tête.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as Network from 'expo-network';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Search from 'lucide-react-native/icons/search';
 import X from 'lucide-react-native/icons/x';
 import Ecran, { Message } from '../board/Ecran';
-import { chargerAvisStage, chargerIdeesProjet, chargerMesCours, chargerSeances, chargerSupports, rechercherDocuments } from '../api/donnees';
+import { chargerAvisStage, chargerIdeesProjet, chargerMesCours, chargerSeances, chargerSupports, rechercherDocuments, retirerIdee } from '../api/donnees';
 import Etagere, { Couverture } from '../bibliotheque/Etagere';
 import CarteStage from '../bibliotheque/CarteStage';
 import CarteIdee from '../bibliotheque/CarteIdee';
+import { cleEchecIdee, reseauCoupe } from '../bibliotheque/idee';
 import CarteOffresStage from '../bibliotheque/CarteOffresStage';
 import { formatDe, formatTaille } from '../documents/fichiers';
 import { lineColor, useTheme } from '../theme';
@@ -63,6 +65,7 @@ export default function Bibliotheque() {
   const [supports, setSupports] = useState({});
   const [stages, setStages] = useState([]);
   const [idees, setIdees] = useState({ liste: [], page: 1, suite: false, chargement: false });
+  const [retrait, setRetrait] = useState({ id: null, message: '' });
   const [etat, setEtat] = useState({ chargement: true, indisponible: false, rafraichit: false });
   const [saisie, setSaisie] = useState('');
   const [terme, setTerme] = useState('');
@@ -84,9 +87,9 @@ export default function Bibliotheque() {
     []
   );
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     charger();
-  }, [charger]);
+  }, [charger]));
 
   useEffect(() => {
     const minuterie = setTimeout(() => setTerme(saisie.trim().length >= 2 ? saisie.trim() : ''), DELAI_RECHERCHE_MS);
@@ -116,6 +119,24 @@ export default function Bibliotheque() {
       setIdees((i) => ({ liste: [...i.liste, ...suite.idees], page: i.page + 1, suite: suite.suite, chargement: false }));
     } catch {
       setIdees((i) => ({ ...i, chargement: false }));
+    }
+  };
+
+  const retirer = async (idee) => {
+    setRetrait({ id: idee.id, message: '' });
+    try {
+      const etat = await Network.getNetworkStateAsync();
+      if (reseauCoupe(etat)) {
+        setRetrait({ id: null, message: t('app.idee.retraitHorsLigne') });
+        return;
+      }
+      await retirerIdee(idee.id);
+      const sans = (liste) => liste.filter((item) => item.id !== idee.id);
+      setIdees((i) => ({ ...i, liste: sans(i.liste) }));
+      setResultats((r) => ({ ...r, idees: sans(r.idees) }));
+      setRetrait({ id: null, message: '' });
+    } catch (erreur) {
+      setRetrait({ id: null, message: t(`app.idee.${cleEchecIdee(erreur, 'retrait')}`) });
     }
   };
 
@@ -237,8 +258,18 @@ export default function Bibliotheque() {
         {!enRecherche && !etat.chargement && stages.length === 0 ? <Message discret>{t('app.bibliotheque.aucunStage')}</Message> : null}
         {stagesAffiches.map((a) => <CarteStage key={a.id} avis={a} />)}
 
-        {ideesAffichees.length ? <Titre>{t('app.bibliotheque.projets')}</Titre> : null}
-        {ideesAffichees.map((idee) => <CarteIdee key={idee.id} idee={idee} />)}
+        {!enRecherche || ideesAffichees.length ? (
+          <View className="flex-row items-end">
+            <Text className="flex-1 px-4 pb-2 pt-5 font-demi text-base text-lettre" accessibilityRole="header">{t('app.bibliotheque.projets')}</Text>
+            {!enRecherche ? (
+              <Appui onPress={() => router.push('/idee')} accessibilityRole="button" className="min-h-12 justify-end px-4 pb-2">
+                <Text className="font-demi text-sm text-accent">{t('app.bibliotheque.proposerIdee')}</Text>
+              </Appui>
+            ) : null}
+          </View>
+        ) : null}
+        {retrait.message ? <Text accessibilityLiveRegion="polite" className="px-4 font-demi text-base leading-6 text-reporte">{retrait.message}</Text> : null}
+        {ideesAffichees.map((idee) => <CarteIdee key={idee.id} idee={idee} onRetirer={retirer} retrait={retrait.id === idee.id} />)}
         {!enRecherche && idees.suite ? (
           <Appui onPress={ideesSuivantes} disabled={idees.chargement} accessibilityRole="button" className="min-h-12 items-center justify-center">
             {idees.chargement ? <Squelette className="h-4 w-24" /> : <Text className="font-demi text-sm text-accent">{t('app.bibliotheque.plusIdees')}</Text>}
