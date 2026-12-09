@@ -19,13 +19,15 @@ La consigne du chef dans l'issue #459, plus le § 10 de `docs/conception/applica
 
 - `f0f9e936` : plus de vue Jour. Vues Liste, Semaine, Mois ; Semaine par défaut ; « jour » gardé retombe sur Semaine. `VueJour.jsx` est supprimé et `jour.js` réduit au contenu d'un jour.
 - `5431fa5f` : texte de la grille de la semaine plafonné à 1,2 quand il est agrandi. Tests : le plafond, et aucun style-fonction de `Pressable` dans le Planning.
+- `7419e01d` : blocs de la semaine plus grands et lisibles à 320 px, après l'essai sur émulateur (les mots se coupaient au milieu). Samedi masqué s'il est vide (choix de Whissy), une heure fait 72 points, titre en 12 px, lettres par mot selon la largeur du bloc et le texte agrandi.
 
 ## Vérifié
 
-- `npx jest` : 370 tests sur 370, 52 suites (base 15a611ae : 372 ; 6 tests de la vue Jour retirés, 4 ajoutés).
+- `npx jest` : 374 tests sur 374, 52 suites (base 15a611ae : 372).
 - `npx eslint src` : 0 erreur, 3 avertissements anciens dans `i18n.js`.
 - `node scripts/verifier-neutre.mjs` : propre.
-- Rien n'a encore été vu sur téléphone (320 px, 390 px, texte agrandi, mode sombre, Mois sur iPhone).
+- Émulateur Android (Expo Go 58, serveur local de `main`, seed fictif) : 320, 390 et 411 px, mode sombre avec texte à 200 %, Mois au-dessus de la barre, toucher d'un bloc. Tout est bon. iPhone pas vu.
+- Remarques hors lot remontées dans la PR : barre d'onglets trop grande, écrans de connexion à améliorer, « En cours » affiché deux fois dans Aujourd'hui.
 
 ## Questions
 
