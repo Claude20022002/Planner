@@ -194,7 +194,7 @@ Rôle enseignant, appel et appel hors ligne, style nouveau de l'interface, arabe
 
 - La connexion (`mobile/src/app/connexion.jsx`) affiche déjà le logo de l'école, servi par le serveur (`ecole.js:83`), dans un cadre blanc de 200 × 44, puis « Planner » en capitales. Si l'administration n'a téléversé aucun logo, **rien ne s'affiche** : c'est le cas du serveur de test (le seed n'en pose pas).
 - L'animation de lancement (`mobile/src/intro/IntroLogo.jsx`, 2,15 s) dessine les douze triangles du logo d'**une** école, écrite en dur (`ECOLE_DU_LOGO`). Elle ne joue pour aucune autre école, ni pour Planner.
-- `connexion.jsx:147` met un espacement de lettres sur le nom : contraire à RI-43 (texte pouvant être arabe). À corriger dans la refonte.
+- `connexion.jsx:147` passe l'espacement des lettres par `espace()`, qui vaut 0 avec la charte actuelle (`theme.js:149`) : pas d'écart à RI-43, mais le nouveau code n'en met aucun.
 - L'écran de démarrage natif est `#0B0B0D`, hors charte (`ecran` = `#0F1A2B`).
 
 **Brief**
