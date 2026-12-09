@@ -234,7 +234,7 @@ Pendant l'essai, `mobile/` est passé de la SDK 57 à la **SDK 58** (Expo Go du 
 | | |
 |---|---|
 | Origine | relecture de la PR #460 (9 déc.) : écrans restés dans l'ancien style, essais sur l'émulateur (320, 390 et 411 dp) ; choix de Whissy le 9 déc. |
-| **Validé** | **à valider par le chef** (style d'écrans partagés avec la version A, et un texte nouveau en français et en anglais) |
+| **Validé** | **par le chef, le 9 déc. 2026 vers 13 h 19, sans le point 4** |
 | Branche | `feat/mob-ab-c-acces`, issue de `fix/mob-ab-c-bouton-acces` (le bouton invisible, PR à part) ; PR vers `feat/mob-ab-c` |
 
 **Constat (émulateur, 9 déc.)**
@@ -249,10 +249,10 @@ Pendant l'essai, `mobile/` est passé de la SDK 57 à la **SDK 58** (Expo Go du 
 1. **Ouverture** : un composant animé propre au fichier (`Animated.createAnimatedComponent(View)`), hors NativeWind ; chaque calque posé par une `View` simple à la taille exacte du logo ; `absoluteFill` au lieu d'`absoluteFillObject`. Séquence, durées et ressorts inchangés (avenant 1).
 2. **« En cours »** : la pastille reste seule ; le texte de droite n'apparaît que pour un cours à venir (« dans 20 min »). L'étiquette lue par le lecteur d'écran garde l'état une fois.
 3. **Accès en « carte sobre »** : logo de l'école (ou son nom) grand en tête ; champs groupés dans une carte `bg-cellule` ; bouton en pilule (déjà fait sur la branche du correctif) ; œil en icône Lucide ; lien discret ; sous la carte, le **domaine** de l'école et un lien « Changer d'école » qui ouvre l'écran d'adresse. Mêmes écrans, même logique, même ordre des étapes (double authentification comprise). Pas de capitales forcées, aucun `letterSpacing`, aucune couleur en dur.
-4. **Cours d'une classe** : restyle seul (cartes, titres, pastilles du style UIX-10h), logique et appels au serveur inchangés.
+4. **Cours d'une classe** : reporté à une PR à part.
 5. **Barre d'onglets** : inchangée (Whissy, 9 déc. : « c'est bon »).
 
-**Fichiers** : `mobile/src/intro/IntroPlanner.jsx`, `mobile/src/board/Spotlight.jsx`, `mobile/src/auth/Formulaire.jsx`, `mobile/src/app/connexion.jsx`, `mobile/src/app/installation.jsx`, `mobile/src/app/mot-de-passe-oublie.jsx`, `mobile/src/app/reinitialiser-mot-de-passe.jsx`, `mobile/src/app/changer-mot-de-passe.jsx`, `mobile/src/app/cours/[classe].jsx`, `mobile/src/cours/SondagesOuverts.jsx`, le fichier de textes (« Changer d'école », français puis anglais), tests Jest. Chaque fichier sous 300 lignes. `connexion.jsx` et `Formulaire.jsx` sont aussi ceux de la version A : à signaler au coordinateur.
+**Fichiers** : `mobile/src/intro/IntroPlanner.jsx`, `mobile/src/board/Spotlight.jsx`, `mobile/src/auth/Formulaire.jsx`, `mobile/src/app/connexion.jsx`, `mobile/src/app/installation.jsx`, `mobile/src/app/mot-de-passe-oublie.jsx`, `mobile/src/app/reinitialiser-mot-de-passe.jsx`, `mobile/src/app/changer-mot-de-passe.jsx`, le fichier de textes (« Changer d'école », français puis anglais), tests Jest. Chaque fichier sous 300 lignes. `connexion.jsx` et `Formulaire.jsx` sont aussi ceux de la version A : à signaler au coordinateur.
 
 **Tests** : un test de régression par défaut corrigé : calques du logo superposés à la taille du logo ; aucun `<Animated.View` dans l'ouverture ; aucun `absoluteFillObject` dans `mobile/src` ; « En cours » une seule fois sur la carte du moment ; le lien « Changer d'école » mène à l'écran d'adresse ; parcours d'accès sans `letterSpacing` ni capitales forcées. Vérification sur l'émulateur à 320, 390 et 411 dp, texte à 200 %. Jest, ESLint et `verifier-neutre.mjs` verts.
 
