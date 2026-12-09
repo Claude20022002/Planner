@@ -5,7 +5,7 @@
 | Fait par | Claude Code (Opus 5.5), pour WhissyMt |
 | Chantier | MOB |
 | Dossier de travail | `..\travaux-planner\mob-ab-c-cours-et-supports-lot1` (branche issue de `origin/feat/mob-ab-c`, `58b9cca8`) |
-| Dernier commit | `4ef436b4` (code), puis cette fiche |
+| Dernier commit | `4ef436b4` (code), `dff08507` (fusion de `origin/feat/mob-ab-c`, à la reprise), puis cette fiche |
 
 ## Objectif de la session
 
@@ -46,6 +46,14 @@ Lot 1 de la conception « Mes cours et supports » (§ 9, étape 3) : la liste d
 - **Pas mesuré** : le poids des appels de la liste (EP-19). Il faut des cours dans la base pour le mesurer ; à faire avec S1.
 - iPhone, mode avion, arabe (l'application n'en a pas) : pas vus.
 
+## Reprise du 9 déc. au soir (PR #468 poussée)
+
+- **Relecture de #468** : aucune, ni commentaire. #466 n'en a pas non plus. Dans #459, le dernier mot du coordinateur (14 h 32) valide la conception ; **rien ne valide le § 12** (ni #459, ni `decisions.md`, ni les fiches 17 et 18 de `feat/mob-ab-c`).
+- **#468 était en conflit** avec `feat/mob-ab-c`. Seul fichier en conflit : la ligne « Validé » de la conception, remplie des deux côtés. `dff08507` fusionne `origin/feat/mob-ab-c` (`9628af8b`) dans la branche. La formulation du coordinateur est gardée (14 h 25), avec la mention « § 12 en attente du coordinateur ».
+- La fusion apporte la fiche document de Cursor (Q14, `0d23df81`). Elle lit le paramètre `bibliotheque=<uid>`, celui qu'envoie `cours/ouvrirSupport.js`. Le bloc « De la Bibliothèque » reste caché : S6 n'est pas fait.
+- Après la fusion : `npx jest` **560 sur 560** (76 suites), `npx eslint src` 0 erreur (3 avertissements anciens), `verifier-neutre` propre. Émulateur non relancé : aucun fichier de mon périmètre n'a changé.
+- **Lot 2 non commencé** : il attend le « validé » du § 12.
+
 ## Questions
 
 | N° | Question | Proposition | État |
@@ -62,29 +70,37 @@ Lot 1 de la conception « Mes cours et supports » (§ 9, étape 3) : la liste d
 
 ## Reste à faire, dans l'ordre
 
-1. Fusion de #465 et #466, puis PR de ce lot.
-2. Le coordinateur valide le § 12 et confie Q15 (intégrateur), Q11 et Q14 (Cursor), S1 et S6 (serveur), le lien de la séance.
+1. ~~Fusion de #465 et #466, puis PR de ce lot~~ : fait, #468 ; conflit levé dans `dff08507`, à pousser.
+2. Le coordinateur valide le § 12 (demande à écrire dans #468, texte plus bas) et confie Q15 (intégrateur), Q11 et Q14 (Cursor), S1 et S6 (serveur), le lien de la séance.
 3. Lot 2 (§ 9, étape 4) : Travaux, échéances dans le Flux et sur les cartes, écran du devoir fichier.
 4. Après S1 : essai avec de vrais cours fictifs et mesure du poids des appels (EP-19).
 
 ## Commandes pour le chef de projet
 
 ```powershell
-git -C "..\travaux-planner\mob-ab-c-cours-et-supports" push
-git -C "..\travaux-planner\mob-ab-c-cours-et-supports-lot1" push -u origin feat/mob-ab-c-cours-et-supports
-gh pr create --repo Claude20022002/Planner --base feat/mob-ab-c --head feat/mob-ab-c-cours-et-supports --title "MOB-ab-c : Mes cours et supports, lot 1" --fill
+# Lot 1 : branche poussée et PR #468 ouverte plus tôt. À la reprise, conflit levé (dff08507) et fiche à jour :
+git -C "..\travaux-planner\mob-ab-c-cours-et-supports-lot1" push
 ```
+
+## Demande au coordinateur (à écrire dans #468)
+
+> Personne n'a encore relu #468. Le conflit avec `feat/mob-ab-c` est levé dans `dff08507` : seule la ligne « Validé » de la conception était en conflit. 560 tests sur 560 passent après la fusion. **Le lot 2 (Travaux, échéances, devoir fichier) attend ton « validé » du § 12 de la conception**, c'est-à-dire les six écarts listés dans la description de la PR. Rien n'est codé d'ici là.
 
 ## Prompt de reprise
 
 ```text
-Tu reprends « Mes cours et supports » de MOB-ab-c (version C de l'application), chantier MOB, lot 1 fait,
-dans ..\travaux-planner\mob-ab-c-cours-et-supports-lot1 (branche feat/mob-ab-c-cours-et-supports, PR vers feat/mob-ab-c).
+Tu reprends « Mes cours et supports » de MOB-ab-c (version C de l'application), chantier MOB.
+Le lot 1 est fait et poussé : PR #468 (feat/mob-ab-c-cours-et-supports → feat/mob-ab-c), conflit levé dans dff08507.
+Dossier : ..\travaux-planner\mob-ab-c-cours-et-supports-lot1.
 Lis d'abord AGENTS.md, CLAUDE.md, la conception docs/conception/application/mob-ab-c-cours-et-supports.md (§ 9 et § 12),
-cette fiche (docs/sessions/2026-12-09-feat-mob-ab-c-cours-et-supports.md), les commentaires de la PR, de #466 et de #459.
-Fait : liste des cours, espace d'un cours (Flux, Supports, Questions), copie hors ligne, 536 tests verts, émulateur à 320 dp.
-Reste : traiter la relecture ; puis le lot 2 (Travaux, échéances, devoir fichier en lecture seule) seulement après le
-« validé » du § 12 par le coordinateur.
+cette fiche (docs/sessions/2026-12-09-feat-mob-ab-c-cours-et-supports.md), la description et les commentaires de #468,
+puis les commentaires du ticket #459.
+Fait : liste des cours, espace d'un cours (Flux, Supports, Questions), copie hors ligne, bloc « De la Bibliothèque » caché ;
+560 tests verts après la fusion de feat/mob-ab-c ; émulateur vu à 320 dp, texte à 200 %, en sombre.
+Reste :
+1. Traiter la relecture de #468, s'il y en a une.
+2. Le lot 2 (Travaux, échéances dans le Flux et sur les cartes, devoir fichier en lecture seule) seulement après
+   le « validé » du § 12 par le coordinateur. Sinon, le demander et s'arrêter là.
 Fichiers à moi : app/cours/, cours/. À Cursor : app/bibliotheque.jsx, document/[id].jsx. À l'intégrateur : navigation/, verre/.
 Règles : suivi.md non modifié ; git add <fichiers> ; jamais de git push ; rien de réel dans le dépôt ni dans les captures.
 ```
