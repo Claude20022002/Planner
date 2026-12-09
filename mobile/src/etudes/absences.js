@@ -36,6 +36,19 @@ export const bornePresences = (presences) => {
   return dates[0] ?? null;
 };
 
+/**
+ * Lendemain calendaire d'une date AAAA-MM-JJ. Le libellé part de ce jour :
+ * les séances du jour `depuis` restent inconnues. `depuis` lui-même ne change pas.
+ */
+export const lendemainIso = (iso) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? ''));
+  if (!m) return null;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + 1);
+  const mois = String(d.getMonth() + 1).padStart(2, '0');
+  const jour = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mois}-${jour}`;
+};
+
 const STATUTS_SANS_ABSENCE = new Set(['annule', 'a_reprogrammer']);
 
 const ajouterJours = (date, n) => {

@@ -13,6 +13,8 @@ import {
   longueur,
   parametre,
   peutRetirer,
+  peutSignaler,
+  relirePremierePage,
   referenceValide,
   remplir,
   reseauCoupe,
@@ -98,6 +100,17 @@ describe('libellés', () => {
     expect(peutRetirer({})).toBe(false);
   });
 
+  it('signalement refusé sur son propre message', () => {
+    const mien = { auteur: { est_moi: true }, reponse: { auteur: { est_moi: true } } };
+    const autre = { auteur: { est_moi: false }, reponse: { auteur: { est_moi: false } } };
+    expect(peutSignaler(mien, 'question')).toBe(false);
+    expect(peutSignaler(autre, 'question')).toBe(true);
+    expect(peutSignaler(mien, 'reponse')).toBe(false);
+    expect(peutSignaler(autre, 'reponse')).toBe(true);
+    expect(peutSignaler({ auteur: { est_moi: false } }, 'reponse')).toBe(false);
+    expect(peutSignaler(autre, 'autre')).toBe(false);
+  });
+
   it('remplir remplace les {{variables}}', () => {
     expect(remplir('Dernière mise à jour : {{heure}}.', { heure: '09:30' })).toBe('Dernière mise à jour : 09:30.');
     expect(remplir('{{n}} / {{max}}', { n: 3 })).toBe('3 / ');
@@ -130,6 +143,14 @@ describe('réseau et paramètres de route', () => {
   it('parametre prend la première chaîne', () => {
     expect(parametre(['12-34', 'autre'])).toBe('12-34');
     expect(parametre(undefined)).toBe('');
+  });
+});
+
+describe('relirePremierePage : la première page se remplace, la suite reste', () => {
+  it('retire l’ancienne première page et garde les pages suivantes, sans doublon', () => {
+    const deja = [{ id_question: 1 }, { id_question: 2 }, { id_question: 3 }];
+    const page = [{ id_question: 4 }, { id_question: 2 }];
+    expect(relirePremierePage(deja, [1, 2], page).map((f) => f.id_question)).toEqual([4, 2, 3]);
   });
 });
 

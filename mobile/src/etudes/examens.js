@@ -80,5 +80,12 @@ export const chargerExamens = async ({ maintenant = maintenantEcole() } = {}) =>
   return { ...trierExamens(liste, maintenant), misAJour: new Date().toISOString() };
 };
 
-/** Ce qui est gardé hors ligne : les listes normalisées, rien d'autre. */
-export const resumeExamensAffichables = ({ aVenir = [], passes = [], tous = [] }) => ({ aVenir, passes, tous });
+/**
+ * Ce qui est gardé hors ligne : la liste complète seulement. « À venir » et « Passés »
+ * se recalculent à l'affichage (trierExamens), à l'heure de l'école du moment.
+ */
+export const resumeExamensAffichables = ({ tous = [] }) => ({ tous });
+
+/** Vingt passés les plus récents à l'écran. La liste complète reste dans les données. */
+export const LIMITE_PASSES_AFFICHES = 20;
+export const passesAffiches = (passes) => (passes || []).slice(0, LIMITE_PASSES_AFFICHES);

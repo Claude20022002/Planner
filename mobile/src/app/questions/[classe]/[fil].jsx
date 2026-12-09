@@ -5,9 +5,9 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
-import { localeEcran } from '../../../../../shared/dates.js';
+import { localeEcran, maintenantEcole } from '../../../../../shared/dates.js';
 import Ecran, { Message } from '../../../board/Ecran';
-import { cleErreur, idValide, lireClasse, libelleAuteur, libelleEtat, MOTIFS, peutRetirer } from '../../../questions/logique';
+import { cleErreur, idValide, lireClasse, libelleAuteur, libelleEtat, MOTIFS, peutRetirer, peutSignaler } from '../../../questions/logique';
 import { chargerFil, retirerQuestion, signalerQuestion } from '../../../questions/api';
 import { textesQuestions } from '../../../questions/textes';
 import { useTheme } from '../../../theme';
@@ -15,15 +15,18 @@ import Appui from '../../../ui/Appui';
 import Icone from '../../../ui/Icone';
 import { SqueletteCarte } from '../../../ui/Squelette';
 
-const dateLongue = (iso, langue) => (iso ? new Date(iso).toLocaleString(localeEcran(langue), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '');
+const dateLongue = (iso, langue) => (iso ? maintenantEcole(iso).toLocaleString(localeEcran(langue), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '');
 
-function Bouton({ libelle, onPress, principal = false, destructif = false }) {
+function Bouton({ libelle, onPress, principal = false, destructif = false, desactive = false, accessibilityState }) {
+  const inactif = desactive || accessibilityState?.disabled === true;
   return (
     <Appui
       onPress={onPress}
+      disabled={inactif}
       accessibilityRole="button"
       accessibilityLabel={libelle}
-      className={`min-h-[48px] items-center justify-center rounded-pilule px-5 border ${principal ? 'bg-accent border-accent' : 'border-bord'}`}
+      accessibilityState={accessibilityState ?? (desactive ? { disabled: true } : undefined)}
+      className={`min-h-[48px] items-center justify-center rounded-pilule px-5 border ${inactif ? 'opacity-50 ' : ''}${principal ? 'bg-accent border-accent' : 'border-bord'}`}
     >
       <Text className={`font-demi text-base ${principal ? 'text-sur-accent' : destructif ? 'text-annule' : 'text-lettre'}`}>{libelle}</Text>
     </Appui>
@@ -57,7 +60,7 @@ function PanneauSignalement({ tx, envoi, erreur, message, transmis, onEnvoyer, o
       </View>
       {erreur ? <Text className="text-annule font-texte text-sm">{message || ts.erreur}</Text> : null}
       <View className="flex-row flex-wrap gap-2">
-        <Bouton libelle={envoi ? tx.poser.envoi : ts.envoyer} principal onPress={() => motif && !envoi && onEnvoyer(motif)} />
+        <Bouton libelle={envoi ? tx.poser.envoi : ts.envoyer} principal accessibilityState={{ disabled: !motif || envoi }} onPress={() => motif && !envoi && onEnvoyer(motif)} />
         <Bouton libelle={tx.fil.annuler} onPress={onAnnuler} />
       </View>
     </View>
@@ -210,8 +213,10 @@ export default function FilDeQuestion() {
 
             {!signalement.ouvert && !signalement.transmis ? (
               <View className="flex-row flex-wrap gap-2">
-                <Bouton libelle={tx.fil.signaler} onPress={() => setSignalement((s) => ({ ...s, ouvert: true, cible: 'question', erreur: false, message: '', transmis: false }))} />
-                {fil.reponse ? (
+                {peutSignaler(fil, 'question') ? (
+                  <Bouton libelle={tx.fil.signaler} onPress={() => setSignalement((s) => ({ ...s, ouvert: true, cible: 'question', erreur: false, message: '', transmis: false }))} />
+                ) : null}
+                {peutSignaler(fil, 'reponse') ? (
                   <Bouton libelle={tx.fil.signalerReponse} onPress={() => setSignalement((s) => ({ ...s, ouvert: true, cible: 'reponse', erreur: false, message: '', transmis: false }))} />
                 ) : null}
                 {peutRetirer(fil) ? <Bouton libelle={tx.fil.retirer} destructif onPress={demanderRetrait} /> : null}

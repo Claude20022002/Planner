@@ -13,8 +13,10 @@
  */
 import { aujourdhui } from '../../../shared/dates.js';
 import { planner } from '../api/client';
+
 /** Types utiles à l'étudiant pour le calendrier annuel. */
 export const TYPES_CALENDRIER = new Set(['vacances', 'ferie', 'examen', 'ramadan', 'stage']);
+
 export const normaliserEvenement = (e) => ({
   id: e.id_evenement ?? e.id,
   titre: e.titre || '',
@@ -25,15 +27,18 @@ export const normaliserEvenement = (e) => ({
   heure_fin: e.heure_fin ? String(e.heure_fin).slice(0, 5) : null,
   date_confirmee: e.date_confirmee !== false,
 });
+
 export const filtrerEvenementsCalendrier = (evenements) =>
   (evenements || [])
     .map(normaliserEvenement)
     .filter((e) => TYPES_CALENDRIER.has(e.type))
     .sort((a, b) => a.date_debut.localeCompare(b.date_debut) || a.titre.localeCompare(b.titre));
+
 export const choisirAnneeActive = (annees) => {
   const liste = Array.isArray(annees) ? annees : [];
   return liste.find((a) => a.active) || liste[0] || null;
 };
+
 /**
  * Organise vacances / fériés / examens / autres + semestres de l'année.
  */
@@ -65,6 +70,7 @@ export const organiserCalendrier = (annee, evenements) => {
     evenements: filtres,
   };
 };
+
 /** Charge le calendrier de l'année active (ou la plus récente). */
 export const chargerCalendrierAnnee = async () => {
   const annees = await planner('/calendrier/annees');

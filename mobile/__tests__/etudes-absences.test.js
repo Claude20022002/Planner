@@ -13,11 +13,14 @@ import { chargerSeances } from '../src/api/donnees';
 import {
   estAbsence,
   fenetresEdt,
+  lendemainIso,
   resumerAbsences,
   resumeAffichable,
   chargerAbsences,
   JOURS_MAX_EDT,
 } from '../src/etudes/absences';
+import { dateCourte } from '../src/etudes/format';
+import { fr, remplir } from '../src/etudes/textes';
 
 const maintenant = new Date(2026, 11, 9, 12, 0, 0);
 
@@ -122,6 +125,17 @@ test('cache : le résumé gardé ne contient ni séance ni présence, seulement 
   expect(gardé.parCours).toEqual([{ code: 'ALG', nom: 'Algo', nombre: 1 }]);
   expect(gardé.parMois).toEqual([{ mois: '2026-12', nombre: 1 }]);
   expect(JSON.stringify(gardé)).not.toContain('"id"');
+});
+
+test('le libellé affiche le lendemain de depuis ; depuis reste la date des données', () => {
+  expect(lendemainIso('2026-12-01')).toBe('2026-12-02');
+  expect(lendemainIso('2026-12-31')).toBe('2027-01-01');
+  expect(lendemainIso('2024-02-29')).toBe('2024-03-01');
+  const date = dateCourte(lendemainIso('2026-12-01'), 'fr');
+  const libelle = remplir(fr.etudes.absences.depuis, { date });
+  expect(libelle).toBe(`Absences depuis le ${date}`);
+  expect(date.startsWith('2')).toBe(true);
+  expect(libelle).not.toContain(dateCourte('2026-12-01', 'fr'));
 });
 
 test('99 présences : la séance ancienne sans présence reste une absence', () => {

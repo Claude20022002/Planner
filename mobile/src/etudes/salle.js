@@ -3,6 +3,7 @@
  * nom, bâtiment (virtual = nom du campus), étage. Rien si l'information manque.
  */
 import { buildingOf } from '../../../shared/session.js';
+
 /**
  * Extrait les infos de lieu depuis une séance normalisée (toBoardSession) ou brute.
  * @returns {{ nom, batiment, etage, campus } | null}
@@ -22,6 +23,7 @@ export const infoSalle = (seance) => {
     campus: campus || '',
   };
 };
+
 /**
  * Libellé lisible. `textes` optionnel : { batiment, etage, etageN } (fr/en via textes.js).
  * Sans bâtiment ni étage : le nom seul, ou null si tout manque.

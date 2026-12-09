@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran, { Message } from '../../board/Ecran';
-import { chargerAbsences, resumeAffichable } from '../../etudes/absences';
+import { chargerAbsences, lendemainIso, resumeAffichable } from '../../etudes/absences';
 import EtatsEcran from '../../etudes/EtatsEcran';
 import { dateCourte, moisLibelle } from '../../etudes/format';
 import { remplir, textesEtudes } from '../../etudes/textes';
@@ -55,7 +55,7 @@ export default function EcranAbsences() {
           <>
             {donnees.depuis ? (
               <Text className="text-lettre-attenuee font-texte text-sm">
-                {remplir(tx.depuis, { date: dateCourte(donnees.depuis, langue) })}
+                {remplir(tx.depuis, { date: dateCourte(lendemainIso(donnees.depuis), langue) })}
               </Text>
             ) : null}
 

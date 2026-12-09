@@ -12,8 +12,10 @@ import {
   estAVenir,
   lignesConvocation,
   normaliserExamen,
+  passesAffiches,
   resumeExamensAffichables,
   trierExamens,
+  LIMITE_PASSES_AFFICHES,
 } from '../src/etudes/examens';
 
 const maintenant = new Date(2026, 11, 9, 12, 0, 0);
@@ -103,9 +105,34 @@ test('chargerExamens lit /examens/mes-examens (liste complète, une requête) et
   expect(lot).not.toHaveProperty('convocationsDisponibles');
 });
 
-test('cache : seules les listes normalisées sont gardées', async () => {
+test('cache : seule la liste complète est gardée, et le classement se refait à l’heure de l’école', async () => {
   planner.mockResolvedValue([{ id_session: 1, date: '2026-12-18', heure_debut: '08:00:00', convocation: { nom: 'Moi' } }]);
   const lot = await chargerExamens({ maintenant });
-  expect(Object.keys(resumeExamensAffichables(lot)).sort()).toEqual(['aVenir', 'passes', 'tous']);
-  expect(JSON.stringify(resumeExamensAffichables(lot))).not.toContain('Moi');
+  const cache = resumeExamensAffichables(lot);
+  expect(Object.keys(cache)).toEqual(['tous']);
+  expect(JSON.stringify(cache)).not.toContain('Moi');
+  const tous = [
+    { id: 1, date: '2026-12-10', heure_debut: '09:00', titre: 'demain' },
+    { id: 2, date: '2026-12-08', heure_debut: '09:00', titre: 'hier' },
+  ];
+  const garde = resumeExamensAffichables({ aVenir: [tous[0]], passes: [tous[1]], tous });
+  expect(garde).toEqual({ tous });
+  const lendemain = new Date(2026, 11, 10, 12, 0, 0);
+  const { aVenir, passes } = trierExamens(garde.tous, lendemain);
+  expect(aVenir).toHaveLength(0);
+  expect(passes.map((x) => x.id)).toEqual([1, 2]);
+});
+
+test('l’écran ne montre que les vingt passés les plus récents ; la liste reste complète', () => {
+  const examens = Array.from({ length: 25 }, (_, i) => {
+    const jour = new Date(2026, 9, 1 + i);
+    const date = `${jour.getFullYear()}-${String(jour.getMonth() + 1).padStart(2, '0')}-${String(jour.getDate()).padStart(2, '0')}`;
+    return { id: i + 1, date, heure_debut: '08:00' };
+  });
+  const { passes } = trierExamens(examens, maintenant);
+  expect(passes).toHaveLength(25);
+  expect(LIMITE_PASSES_AFFICHES).toBe(20);
+  expect(passesAffiches(passes)).toHaveLength(20);
+  expect(passesAffiches(passes).map((x) => x.id)).toEqual(passes.slice(0, 20).map((x) => x.id));
+  expect(passes[0].id).toBe(25);
 });

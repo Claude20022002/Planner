@@ -79,6 +79,16 @@ export const libelleAuteur = (auteur, tx) => {
 /** Le serveur n'autorise le retrait qu'à l'auteur : l'action n'est proposée que pour sa question. */
 export const peutRetirer = (fil) => fil?.auteur?.est_moi === true;
 
+/**
+ * On ne signale pas son propre message. « question » : pas si on l'a écrite.
+ * « reponse » : seulement s'il y en a une, et qu'on ne l'a pas écrite.
+ */
+export const peutSignaler = (fil, cible) => {
+  if (cible === 'question') return Boolean(fil) && fil.auteur?.est_moi !== true;
+  if (cible === 'reponse') return Boolean(fil?.reponse) && fil.reponse.auteur?.est_moi !== true;
+  return false;
+};
+
 /** Erreur d'API → clé de message : hors ligne, plafond, indisponible, invalide ou erreur générique. */
 export const cleErreur = (erreur) => {
   const statut = erreur?.statut ?? erreur?.status;
@@ -95,6 +105,17 @@ export const cleCacheFils = (idCours, idGroupe, filtre) => `questions.${idCours}
 export const fusionnerFils = (deja = [], suite = []) => {
   const vus = new Set(deja.map((f) => f.id_question));
   return [...deja, ...suite.filter((f) => !vus.has(f.id_question))];
+};
+
+/**
+ * Relecture de la première page : elle remplace l'ancienne, les pages déjà
+ * chargées ensuite restent, sans doublon.
+ */
+export const relirePremierePage = (deja = [], idsPremiere = [], page = []) => {
+  const premiere = new Set(idsPremiere);
+  const dansPage = new Set(page.map((f) => f.id_question));
+  const suite = deja.filter((f) => !premiere.has(f.id_question) && !dansPage.has(f.id_question));
+  return [...page, ...suite];
 };
 
 export const referenceValide = (valeur) => REFERENCE.test(String(valeur ?? ''));

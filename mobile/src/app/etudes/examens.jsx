@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran, { Message } from '../../board/Ecran';
 import EtatsEcran from '../../etudes/EtatsEcran';
-import { chargerExamens, lignesConvocation, resumeExamensAffichables } from '../../etudes/examens';
+import { chargerExamens, lignesConvocation, passesAffiches, resumeExamensAffichables, trierExamens } from '../../etudes/examens';
 import { dateLongue } from '../../etudes/format';
 import { useEcranEtudes } from '../../etudes/useEcranEtudes';
 import { remplir, textesEtudes } from '../../etudes/textes';
@@ -79,6 +79,7 @@ export default function EcranExamens() {
     </Appui>
   );
 
+  const classes = donnees ? trierExamens(donnees.tous || []) : null;
   const vide = Boolean(donnees && !donnees.tous?.length && !etat.chargement && !etat.erreur);
 
   return (
@@ -94,8 +95,8 @@ export default function EcranExamens() {
         {donnees && !etat.erreur ? (
           <>
             {vide ? <Message>{tx.vide}</Message> : null}
-            <Liste titre={tx.aVenir} examens={donnees.aVenir} tx={tx} langue={i18n.language} />
-            <Liste titre={tx.passes} examens={donnees.passes} tx={tx} langue={i18n.language} />
+            <Liste titre={tx.aVenir} examens={classes.aVenir} tx={tx} langue={i18n.language} />
+            <Liste titre={tx.passes} examens={passesAffiches(classes.passes)} tx={tx} langue={i18n.language} />
           </>
         ) : null}
       </ScrollView>

@@ -1,6 +1,7 @@
 jest.mock('../src/api/client', () => ({
   planner: jest.fn(),
 }));
+
 /**
  * Calendrier année : chemin annees + evenements ; filtre des types étudiants.
  */
@@ -11,7 +12,9 @@ import {
   choisirAnneeActive,
   chargerCalendrierAnnee,
 } from '../src/etudes/calendrierAnnee';
+
 beforeEach(() => planner.mockReset());
+
 test('filtre vacances, fériés, examens ; ignore réunion', () => {
   const liste = filtrerEvenementsCalendrier([
     { id_evenement: 1, titre: 'Noël', type_evenement: 'vacances', date_debut: '2026-12-20', date_fin: '2027-01-04' },
@@ -20,6 +23,7 @@ test('filtre vacances, fériés, examens ; ignore réunion', () => {
   ]);
   expect(liste.map((e) => e.type)).toEqual(['ferie', 'vacances']);
 });
+
 test("choisit l'année active et organise", () => {
   const annee = choisirAnneeActive([
     { id_annee: 1, libelle: '2025-2026', active: false, date_debut: '2025-09-01', date_fin: '2026-07-15', periodes: [] },
@@ -34,6 +38,7 @@ test("choisit l'année active et organise", () => {
   expect(org.periodesExamens).toHaveLength(1);
   expect(org.periodes[0].code).toBe('S1');
 });
+
 test('chargerCalendrierAnnee appelle annees puis evenements', async () => {
   planner
     .mockResolvedValueOnce([

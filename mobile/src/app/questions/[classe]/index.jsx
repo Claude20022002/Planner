@@ -7,11 +7,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import { localeEcran } from '../../../../../shared/dates.js';
+import { localeEcran, maintenantEcole } from '../../../../../shared/dates.js';
 import { chargerFilsQuestions } from '../../../api/donnees';
 import { ecrireCache, lireCache } from '../../../cache';
 import Ecran, { Message } from '../../../board/Ecran';
-import { cleCacheFils, cleErreur, filtreServeur, FILTRES, fusionnerFils, idValide, lireClasse, libelleAuteur, libelleEtat, remplir } from '../../../questions/logique';
+import { cleCacheFils, cleErreur, filtreServeur, FILTRES, fusionnerFils, idValide, lireClasse, libelleAuteur, libelleEtat, relirePremierePage, remplir } from '../../../questions/logique';
 import { textesQuestions } from '../../../questions/textes';
 import { lineColor, useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
@@ -20,8 +20,8 @@ import { SqueletteListe } from '../../../ui/Squelette';
 
 const Suivant = I18nManager.isRTL ? ChevronLeft : ChevronRight;
 
-const heureCourte = (iso, langue) => (iso ? new Date(iso).toLocaleTimeString(localeEcran(langue), { hour: '2-digit', minute: '2-digit' }) : '');
-const dateCourte = (iso, langue) => (iso ? new Date(iso).toLocaleDateString(localeEcran(langue), { day: 'numeric', month: 'short' }) : '');
+const heureCourte = (iso, langue) => (iso ? maintenantEcole(iso).toLocaleTimeString(localeEcran(langue), { hour: '2-digit', minute: '2-digit' }) : '');
+const dateCourte = (iso, langue) => (iso ? maintenantEcole(iso).toLocaleDateString(localeEcran(langue), { day: 'numeric', month: 'short' }) : '');
 
 function CarteFil({ fil, tx, langue, onPress }) {
   const { couleurs } = useTheme();
@@ -48,33 +48,50 @@ export default function QuestionsDeLaClasse() {
   const nom = typeof params.nom === 'string' ? params.nom : '';
   const ligne = typeof params.ligne === 'string' ? params.ligne : '';
   const [filtre, setFiltre] = useState('toutes');
-  const [liste, setListe] = useState({ fils: null, curseur: null, misAJour: null, chargement: true, suite: false, erreur: false, horsLigne: false, cle: null });
+  const [liste, setListe] = useState({ fils: null, idsPremiere: null, curseur: null, misAJour: null, chargement: true, suite: false, rafraichit: false, erreur: false, horsLigne: false, cle: null });
   const requete = useRef(0);
   const idCours = classe?.idCours;
   const idGroupe = classe?.idGroupe;
 
   // Une page ; `apres` = curseur de la page suivante. Une réponse périmée (autre filtre) est ignorée.
-  const charger = useCallback(async (apres = null) => {
+  const charger = useCallback(async (apres = null, { silencieux = false, tirer = false } = {}) => {
     if (!idCours || !idValide(idCours) || !idValide(idGroupe)) {
-      setListe((e) => ({ ...e, fils: null, chargement: false, erreur: true, horsLigne: false, cle: 'indisponible' }));
+      setListe((e) => ({ ...e, fils: null, chargement: false, rafraichit: false, erreur: true, horsLigne: false, cle: 'indisponible' }));
       return;
     }
     const n = ++requete.current;
     const cle = cleCacheFils(idCours, idGroupe, filtre);
-    setListe((e) => ({ ...e, chargement: !apres, suite: Boolean(apres), erreur: false, horsLigne: false }));
+    setListe((e) => {
+      const garde = silencieux && !apres && Array.isArray(e.fils);
+      return {
+        ...e,
+        chargement: !apres && !garde,
+        suite: Boolean(apres),
+        rafraichit: Boolean(tirer),
+        erreur: garde ? e.erreur : false,
+        horsLigne: garde ? e.horsLigne : false,
+      };
+    });
     try {
       const page = await chargerFilsQuestions(idCours, idGroupe, { filtre: filtreServeur(filtre), curseur: apres ?? undefined });
       if (n !== requete.current) return;
-      setListe((e) => ({
-        fils: apres ? fusionnerFils(e.fils, page.fils) : page.fils,
-        curseur: page.curseur,
-        misAJour: null,
-        chargement: false,
-        suite: false,
-        erreur: false,
-        horsLigne: false,
-        cle: null,
-      }));
+      setListe((e) => {
+        const recus = page.fils || [];
+        const relire = !apres && silencieux && e.fils?.length && e.idsPremiere?.length;
+        const aLaSuite = relire && e.fils.length > e.idsPremiere.length;
+        return {
+          fils: relire ? relirePremierePage(e.fils, e.idsPremiere, recus) : (apres ? fusionnerFils(e.fils, recus) : recus),
+          idsPremiere: apres ? e.idsPremiere : recus.map((f) => f.id_question),
+          curseur: aLaSuite ? e.curseur : page.curseur,
+          misAJour: null,
+          chargement: false,
+          suite: false,
+          rafraichit: false,
+          erreur: false,
+          horsLigne: false,
+          cle: null,
+        };
+      });
       if (!apres) ecrireCache(cle, { fils: page.fils, curseur: page.curseur });
     } catch (erreur) {
       if (n !== requete.current) return;
@@ -88,10 +105,12 @@ export default function QuestionsDeLaClasse() {
         const fils = e.fils ?? depuisCache?.fils ?? null;
         return {
           fils,
+          idsPremiere: e.idsPremiere?.length ? e.idsPremiere : (fils ? fils.map((f) => f.id_question) : null),
           curseur: e.fils ? e.curseur : (depuisCache?.curseur ?? null),
           misAJour: depuisCache && cache ? cache.le : null,
           chargement: false,
           suite: false,
+          rafraichit: false,
           erreur: !reseau && fils == null,
           horsLigne: reseau,
           cle: cleErr,
@@ -100,14 +119,14 @@ export default function QuestionsDeLaClasse() {
     }
   }, [idCours, idGroupe, filtre]);
 
-  // Au retour sur l'écran (après une question publiée ou un fil ouvert), la liste se relit
+  // Au retour : la première page se relit sans effacer les pages déjà chargées.
   useFocusEffect(useCallback(() => {
-    charger();
+    charger(null, { silencieux: true });
   }, [charger]));
 
   const changerFiltre = (f) => {
     setFiltre(f);
-    setListe((e) => ({ ...e, fils: null, curseur: null, misAJour: null, chargement: true, erreur: false, horsLigne: false, cle: null }));
+    setListe((e) => ({ ...e, fils: null, idsPremiere: null, curseur: null, misAJour: null, chargement: true, rafraichit: false, erreur: false, horsLigne: false, cle: null }));
   };
 
   const parametres = { classe: params.classe ?? '', nom, ligne };
@@ -125,7 +144,7 @@ export default function QuestionsDeLaClasse() {
       <ScrollView
         className="flex-1 bg-fond"
         contentContainerStyle={{ paddingBottom: margeBas + 128, paddingHorizontal: 16, paddingTop: 12, gap: 12 }}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={() => charger()} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}
+        refreshControl={<RefreshControl refreshing={liste.rafraichit} onRefresh={() => charger(null, { silencieux: true, tirer: true })} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}
       >
         {ligne ? (
           <View className="flex-row items-center gap-2">

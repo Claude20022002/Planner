@@ -3,6 +3,7 @@
  */
 import { infoSalle, libelleSalle } from '../src/etudes/salle';
 import { fr } from '../src/etudes/textes';
+
 test('info depuis séance normalisée', () => {
   const info = infoSalle({
     room: 'A101',
@@ -12,6 +13,7 @@ test('info depuis séance normalisée', () => {
   });
   expect(info).toEqual({ nom: 'A101', batiment: 'Campus Nord', etage: 2, campus: 'Campus Nord' });
 });
+
 test('libellé avec textes ; null si tout manque', () => {
   expect(libelleSalle({ room: '', building: '', floor: null })).toBeNull();
   expect(libelleSalle({ room: 'B12', building: 'Sud', floor: 0 }, fr.etudes.salle)).toBe(
@@ -19,6 +21,7 @@ test('libellé avec textes ; null si tout manque', () => {
   );
   expect(libelleSalle({ nom: 'C3', batiment: '', etage: null, campus: '' })).toBe('C3');
 });
+
 test("salle brute API sans campus : nom seul si pas d'étage", () => {
   const info = infoSalle({ salle: { nom_salle: 'Lab 1', etage: null, batiment: null } });
   expect(info).toEqual({ nom: 'Lab 1', batiment: '', etage: null, campus: '' });
