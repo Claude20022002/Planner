@@ -1,30 +1,27 @@
+// Rôle : ouvre la partie de quiz citée par une alerte, ou dit qu'elle est terminée.
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import X from 'lucide-react-native/icons/x';
 import Ecran, { Message } from '../../board/Ecran';
 import { chargerPartiesQuiz } from '../../api/donnees';
 import { ouvrirPartie } from '../../quiz/ouvrir';
 import QuizFerme from '../../quiz/QuizFerme';
 import useClassQuiz from '../../hooks/useClassQuiz';
 import { QUIZ_DANS_L_APPLICATION } from '../../../../shared/fonctions.js';
-import { CIBLE_TACTILE, creerStyles, useTheme } from '../../theme';
+import { useTheme } from '../../theme';
+import Appui from '../../ui/Appui';
+import BoutonEntete from '../../ui/BoutonEntete';
+import { Squelette } from '../../ui/Squelette';
 
-/**
- * Partie de quiz ouverte par une alerte « Quiz en cours » (lot R-14, lien /jeux?partie=<id>) :
- * l'étudiant arrive directement dans la partie, sans passer par la page Activités. Si elle est
- * terminée ou n'est pas pour lui, un message le dit et la page Activités est à un geste.
- */
 export default function PartieDepuisAlerte() {
   const { t } = useTranslation();
   const router = useRouter();
   const { couleurs } = useTheme();
-  const styles = useStyles();
   const { id } = useLocalSearchParams();
   const [introuvable, setIntrouvable] = useState(false);
   const ouverte = useRef(false);
-  // Service de quiz éteint pour l'école (lot ME-0c) : rien ne s'ouvre, un message le dit
   const { pret, actif } = useClassQuiz();
 
   useEffect(() => {
@@ -35,7 +32,6 @@ export default function PartieDepuisAlerte() {
         const partie = parties.find((p) => String(p.id) === String(id));
         if (!partie) return setIntrouvable(true);
         await ouvrirPartie({ router, partie, couleurs, remplacer: true });
-        // Vue navigateur : l'application reprend sur le Tableau quand l'étudiant la referme
         if (!QUIZ_DANS_L_APPLICATION) router.replace('/');
         return undefined;
       })
@@ -43,30 +39,25 @@ export default function PartieDepuisAlerte() {
   }, [id, router, couleurs, pret, actif]);
 
   const fermer = (
-    <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={styles.icone} accessibilityRole="button" accessibilityLabel={t('app.commun.fermer')}>
-      <MaterialCommunityIcons name="close" size={24} color={couleurs.surCadre} />
-    </Pressable>
+    <BoutonEntete icone={X} libelle={t('app.commun.fermer')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
   );
 
   return (
-    <Ecran titre={t('app.jeux.enCours')} droite={fermer} espaces={false}>
+    <Ecran titre={t('app.jeux.enCours')} retour={fermer} espaces={false}>
       {pret && !actif ? (
         <QuizFerme />
       ) : introuvable ? (
         <View>
           <Message>{t('app.jeux.partieTerminee')}</Message>
-          <Pressable onPress={() => router.replace('/jeux')} style={styles.bouton} accessibilityRole="button">
-            <Message>{t('app.activites.titre')}</Message>
-          </Pressable>
+          <Appui onPress={() => router.replace('/jeux')} accessibilityRole="button" className="min-h-12 items-center justify-center">
+            <Text className="font-demi text-base text-accent">{t('app.activites.titre')}</Text>
+          </Appui>
         </View>
       ) : (
-        <Message discret>{t('app.commun.chargement')}</Message>
+        <View className="px-4 pt-8" accessible accessibilityRole="progressbar" accessibilityLabel={t('app.commun.chargement')}>
+          <Squelette className="h-16 w-full" />
+        </View>
       )}
     </Ecran>
   );
 }
-
-const useStyles = creerStyles(() => ({
-  icone: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
-  bouton: { minHeight: CIBLE_TACTILE, alignSelf: 'center' },
-}));

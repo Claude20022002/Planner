@@ -1,27 +1,27 @@
+// Rôle : publier son retour de stage, avec accord explicite et photo facultative réduite sur le téléphone.
 import { useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import ImagePlus from 'lucide-react-native/icons/image-plus';
+import Star from 'lucide-react-native/icons/star';
 import Ecran, { Message } from '../../board/Ecran';
 import { partagerStage } from '../../api/donnees';
 import { choisirPhoto, formatTaille, PHOTO_MAX_OCTETS, PhotoTropLourde } from '../../stage/photo';
-import { CIBLE_TACTILE, creerStyles, espace, useTheme } from '../../theme';
+import { useTheme } from '../../theme';
+import Appui from '../../ui/Appui';
+import BoutonEntete from '../../ui/BoutonEntete';
+import Icone from '../../ui/Icone';
 
-/**
- * « Partager mon stage » : un avis publié par l'étudiant lui-même, avec son accord explicite
- * (aucune collecte automatique de profils). Mêmes champs que le formulaire web, plus une photo
- * facultative, réduite sur le téléphone avant l'envoi (STA-03, API de Planner).
- */
 export default function PartagerStage() {
   const { couleurs } = useTheme();
-  const styles = useStyles();
   const { t } = useTranslation();
   const router = useRouter();
   const [champs, setChamps] = useState({ company_name: '', company_city: '', position: '', description: '', rating: 0, is_paid: false });
   const [accord, setAccord] = useState(false);
   const [etat, setEtat] = useState({ envoi: false, message: '', ok: false });
-  const [photo, setPhoto] = useState(null); // { uri, largeur, hauteur, octets }
+  const [photo, setPhoto] = useState(null);
   const [photoMessage, setPhotoMessage] = useState('');
   const max = formatTaille(PHOTO_MAX_OCTETS);
 
@@ -50,96 +50,90 @@ export default function PartagerStage() {
   };
 
   const champ = (cle, libelle, options = {}) => (
-    <View style={styles.groupe}>
-      <Text style={styles.libelle}>{libelle}</Text>
-      <TextInput style={[styles.champ, options.multiline && styles.multi]} value={champs[cle]} onChangeText={maj(cle)} placeholderTextColor={couleurs.lettreAttenuee} accessibilityLabel={libelle} maxLength={options.max ?? 150} {...options} />
+    <View className="mb-1.5 gap-1.5">
+      <Text className="font-texte text-sm text-lettre-attenuee">{libelle}</Text>
+      <TextInput
+        className={`rounded-commande border border-filet bg-cellule px-3.5 font-texte text-base text-lettre ${options.multiline ? 'min-h-36 pt-3' : 'min-h-12'}`}
+        value={champs[cle]}
+        onChangeText={maj(cle)}
+        placeholderTextColor={couleurs.lettreAttenuee}
+        accessibilityLabel={libelle}
+        maxLength={options.max ?? 150}
+        multiline={Boolean(options.multiline)}
+        textAlignVertical={options.textAlignVertical}
+      />
     </View>
   );
 
   const retour = (
-    <Pressable onPress={() => router.back()} style={styles.icone} accessibilityRole="button" accessibilityLabel={t('app.commun.retour')}>
-      <MaterialCommunityIcons name="arrow-left" size={24} color={couleurs.surCadre} />
-    </Pressable>
+    <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />
   );
 
   return (
-    <Ecran titre={t('app.stage.titre')} droite={retour} espaces={false}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
-          {champ('company_name', t('app.stage.entreprise'))}
-          {champ('company_city', t('app.stage.ville'), { max: 100 })}
-          {champ('position', t('app.stage.poste'))}
-          {champ('description', t('app.stage.avis'), { multiline: true, max: 3000, textAlignVertical: 'top' })}
+    <Ecran titre={t('app.stage.titre')} retour={retour} espaces={false}>
+      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+          <View className="gap-1.5 px-4 pt-4">
+            {champ('company_name', t('app.stage.entreprise'))}
+            {champ('company_city', t('app.stage.ville'), { max: 100 })}
+            {champ('position', t('app.stage.poste'))}
+            {champ('description', t('app.stage.avis'), { multiline: true, max: 3000, textAlignVertical: 'top' })}
 
-          <Text style={styles.libelle}>{t('app.stage.photo')}</Text>
-          {photo ? (
-            <View style={styles.photoBloc}>
-              <Image source={{ uri: photo.uri }} style={[styles.photo, { aspectRatio: photo.largeur / photo.hauteur }]} resizeMode="cover" accessibilityLabel={t('app.stage.photoApercu')} />
-              <View style={styles.ligne}>
-                <Text style={[styles.aide, { flex: 1 }]}>{`${photo.largeur} × ${photo.hauteur} px · ${formatTaille(photo.octets)}`}</Text>
-                <Pressable onPress={ajouterPhoto} style={styles.lien} accessibilityRole="button">
-                  <Text style={styles.lienTexte}>{t('app.stage.photoRemplacer')}</Text>
-                </Pressable>
-                <Pressable onPress={() => setPhoto(null)} style={styles.lien} accessibilityRole="button">
-                  <Text style={styles.lienTexte}>{t('app.stage.photoRetirer')}</Text>
-                </Pressable>
+            <Text className="font-texte text-sm text-lettre-attenuee">{t('app.stage.photo')}</Text>
+            {photo ? (
+              <View className="gap-1">
+                <Image source={{ uri: photo.uri }} className="w-full max-h-80 rounded-petit bg-cellule" style={{ aspectRatio: photo.largeur / photo.hauteur }} resizeMode="cover" accessibilityLabel={t('app.stage.photoApercu')} />
+                <Text className="font-texte text-sm text-lettre-attenuee">{`${photo.largeur} × ${photo.hauteur} px`}</Text>
+                <Text className="font-texte text-sm text-lettre-attenuee">{formatTaille(photo.octets)}</Text>
+                <View className="flex-row items-center gap-3">
+                  <Appui onPress={ajouterPhoto} accessibilityRole="button" className="min-h-12 justify-center px-1">
+                    <Text className="font-demi text-sm text-accent">{t('app.stage.photoRemplacer')}</Text>
+                  </Appui>
+                  <Appui onPress={() => setPhoto(null)} accessibilityRole="button" className="min-h-12 justify-center px-1">
+                    <Text className="font-demi text-sm text-accent">{t('app.stage.photoRetirer')}</Text>
+                  </Appui>
+                </View>
               </View>
+            ) : (
+              <Appui onPress={ajouterPhoto} accessibilityRole="button" className="min-h-16 flex-row items-center justify-center gap-2 rounded-petit border border-dashed border-filet bg-cellule">
+                <Icone de={ImagePlus} taille={22} />
+                <Text className="font-texte text-sm text-lettre">{t('app.stage.photoAjouter')}</Text>
+              </Appui>
+            )}
+            <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{t('app.stage.photoAide', { max })}</Text>
+            {photoMessage ? <Message>{photoMessage}</Message> : null}
+
+            <Text className="mt-2 font-texte text-sm text-lettre-attenuee">{t('app.stage.note')}</Text>
+            <View className="flex-row gap-1" accessibilityRole="adjustable" accessibilityLabel={`${t('app.stage.note')} ${champs.rating}/5`}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <Appui key={n} onPress={() => maj('rating')(n)} accessibilityRole="button" accessibilityLabel={`${n}/5`} className="h-12 w-12 items-center justify-center">
+                  <Star size={30} color={couleurs.lettre} fill={n <= champs.rating ? couleurs.lettre : 'none'} strokeWidth={2} accessibilityElementsHidden />
+                </Appui>
+              ))}
             </View>
-          ) : (
-            <Pressable onPress={ajouterPhoto} style={styles.ajoutPhoto} accessibilityRole="button">
-              <MaterialCommunityIcons name="image-plus" size={22} color={couleurs.lettre} />
-              <Text style={styles.texte}>{t('app.stage.photoAjouter')}</Text>
-            </Pressable>
-          )}
-          <Text style={styles.aide}>{t('app.stage.photoAide', { max })}</Text>
-          {photoMessage ? <Message>{photoMessage}</Message> : null}
 
-          <Text style={[styles.libelle, { marginTop: 10 }]}>{t('app.stage.note')}</Text>
-          <View style={styles.etoiles} accessibilityRole="adjustable" accessibilityLabel={`${t('app.stage.note')} ${champs.rating}/5`}>
-            {[1, 2, 3, 4, 5].map((n) => (
-              <Pressable key={n} onPress={() => maj('rating')(n)} style={styles.etoile} accessibilityRole="button" accessibilityLabel={`${n}/5`}>
-                <MaterialCommunityIcons name={n <= champs.rating ? 'star' : 'star-outline'} size={30} color={couleurs.lettre} />
-              </Pressable>
-            ))}
-          </View>
+            <View className="mt-2 min-h-12 flex-row items-center gap-3">
+              <Text className="flex-1 font-texte text-sm leading-5 text-lettre">{t('app.stage.remunere')}</Text>
+              <Switch value={champs.is_paid} onValueChange={maj('is_paid')} trackColor={{ true: couleurs.enCours, false: couleurs.filet }} />
+            </View>
+            <View className="min-h-12 flex-row items-center gap-3">
+              <Text className="flex-1 font-texte text-sm leading-5 text-lettre">{t('app.stage.consentement')}</Text>
+              <Switch value={accord} onValueChange={setAccord} trackColor={{ true: couleurs.enCours, false: couleurs.filet }} accessibilityLabel={t('app.stage.consentement')} />
+            </View>
 
-          <View style={styles.ligne}>
-            <Text style={[styles.texte, { flex: 1 }]}>{t('app.stage.remunere')}</Text>
-            <Switch value={champs.is_paid} onValueChange={maj('is_paid')} trackColor={{ true: couleurs.enCours, false: couleurs.filet }} />
+            {etat.message ? <Message>{etat.message}</Message> : null}
+            <Appui
+              onPress={envoyer}
+              disabled={!valide || etat.envoi || etat.ok}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !valide }}
+              className={`mt-4 min-h-12 items-center justify-center rounded-pilule bg-accent ${!valide || etat.envoi ? 'opacity-40' : ''}`}
+            >
+              <Text className="font-demi text-base text-sur-accent">{t('app.stage.envoyer')}</Text>
+            </Appui>
           </View>
-          <View style={styles.ligne}>
-            <Text style={[styles.texte, { flex: 1 }]}>{t('app.stage.consentement')}</Text>
-            <Switch value={accord} onValueChange={setAccord} trackColor={{ true: couleurs.enCours, false: couleurs.filet }} accessibilityLabel={t('app.stage.consentement')} />
-          </View>
-
-          {etat.message ? <Message>{etat.message}</Message> : null}
-          <Pressable onPress={envoyer} disabled={!valide || etat.envoi || etat.ok} style={[styles.bouton, (!valide || etat.envoi) && styles.inactif]} accessibilityRole="button" accessibilityState={{ disabled: !valide }}>
-            <Text style={styles.boutonTexte}>{t('app.stage.envoyer')}</Text>
-          </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
     </Ecran>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  contenu: { padding: 16, gap: 6, paddingBottom: 40 },
-  icone: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
-  groupe: { gap: 6, marginBottom: 6 },
-  libelle: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneau, fontSize: 14, textTransform: t.capitales, letterSpacing: espace(t, 1) },
-  champ: { minHeight: CIBLE_TACTILE, backgroundColor: t.couleurs.cellule, borderRadius: t.rayons.sm, borderWidth: t.sombre ? 0 : 1, borderColor: t.couleurs.filet, color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 16, paddingHorizontal: 14 },
-  multi: { minHeight: 140, paddingTop: 12 },
-  etoiles: { flexDirection: 'row', gap: 4 },
-  etoile: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
-  ligne: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: CIBLE_TACTILE, marginTop: 8 },
-  texte: { color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 14, lineHeight: 20 },
-  bouton: { marginTop: 16, minHeight: CIBLE_TACTILE + 4, backgroundColor: t.couleurs.accent, borderRadius: t.rayons.sm, alignItems: 'center', justifyContent: 'center' },
-  inactif: { opacity: 0.4 },
-  photoBloc: { gap: 4 },
-  photo: { width: '100%', maxHeight: 320, borderRadius: t.rayons.sm, backgroundColor: t.couleurs.cellule },
-  ajoutPhoto: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: CIBLE_TACTILE + 16, borderRadius: t.rayons.sm, borderWidth: 1, borderStyle: 'dashed', borderColor: t.couleurs.filet, backgroundColor: t.couleurs.cellule },
-  aide: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13, lineHeight: 18 },
-  lien: { minHeight: CIBLE_TACTILE, justifyContent: 'center', paddingHorizontal: 6 },
-  lienTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 14, textDecorationLine: 'underline' },
-  boutonTexte: { color: t.couleurs.surAccent, fontFamily: t.polices.panneauGras, fontSize: 18, textTransform: t.capitales, letterSpacing: espace(t, 1.2) },
-}));

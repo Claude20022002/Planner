@@ -1,25 +1,26 @@
+// Rôle : une annonce, texte complet et pièce jointe. L'accusé de lecture part à l'ouverture.
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Paperclip from 'lucide-react-native/icons/paperclip';
+import X from 'lucide-react-native/icons/x';
 import Ecran, { Message } from '../../board/Ecran';
 import { chargerAnnonce, marquerAnnonceLue } from '../../api/donnees';
 import { ouvrirSurLeWeb } from '../../espaces/ouvrir';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CIBLE_TACTILE, creerStyles, useTheme } from '../../theme';
+import { useTheme } from '../../theme';
+import Appui from '../../ui/Appui';
+import BoutonEntete from '../../ui/BoutonEntete';
+import Icone from '../../ui/Icone';
+import { SqueletteListe } from '../../ui/Squelette';
 
-/**
- * Une annonce (R1), ouverte depuis les alertes ou en touchant sa notification : texte complet,
- * accusé de lecture à l'ouverture. La pièce jointe s'ouvre sur le site, déjà connecté.
- */
 export default function Annonce() {
   const { id } = useLocalSearchParams();
   const { couleurs } = useTheme();
-  const styles = useStyles();
   const { t, i18n } = useTranslation();
   const router = useRouter();
-  const margeBas = useSafeAreaInsets().bottom; // écran hors onglets : pas de barre d'onglets
+  const margeBas = useSafeAreaInsets().bottom;
   const [annonce, setAnnonce] = useState(null);
   const [erreur, setErreur] = useState(false);
 
@@ -37,66 +38,42 @@ export default function Annonce() {
     };
   }, [id]);
 
-  const fermer = (
-    <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/alertes'))} style={styles.fermer} accessibilityRole="button" accessibilityLabel={t('app.commun.fermer')}>
-      <MaterialCommunityIcons name="close" size={24} color={couleurs.surCadre} />
-    </Pressable>
+  const retour = (
+    <BoutonEntete icone={X} libelle={t('app.commun.fermer')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/alertes'))} />
   );
-
   const date = annonce ? new Date(annonce.date).toLocaleString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+  const meta = annonce ? [annonce.auteur ? `${annonce.auteur.prenom} ${annonce.auteur.nom}` : null, annonce.cible, date].filter(Boolean) : [];
 
   return (
-    <Ecran titre={t('app.annonces.titre')} droite={fermer} espaces={false}>
+    <Ecran titre={t('app.annonces.titre')} retour={retour} espaces={false}>
       {erreur ? <Message>{t('app.annonces.introuvable')}</Message> : null}
-      {!annonce && !erreur ? <Message discret>{t('app.commun.chargement')}</Message> : null}
+      {!annonce && !erreur ? <View className="px-4 pt-4"><SqueletteListe nombre={2} libelle={t('app.commun.chargement')} /></View> : null}
       {annonce ? (
-        <ScrollView contentContainerStyle={[styles.contenu, { paddingBottom: margeBas + 24 }]}>
-          <Text style={styles.meta}>{[annonce.auteur ? `${annonce.auteur.prenom} ${annonce.auteur.nom}` : null, annonce.cible, date].filter(Boolean).join(' · ')}</Text>
-          <Text style={styles.titre} accessibilityRole="header">{annonce.titre}</Text>
-          <Text style={styles.corps} selectable>{annonce.corps}</Text>
-          {annonce.piece_jointe ? (
-            <View style={styles.piece}>
-              <Pressable
-                onPress={() => ouvrirSurLeWeb(`/annonces/${annonce.id}`, couleurs)}
-                style={({ pressed }) => [styles.bouton, pressed && { opacity: 0.7 }]}
-                accessibilityRole="button"
-                accessibilityHint={t('app.annonces.pieceJointeAide')}
-              >
-                <MaterialCommunityIcons name="paperclip" size={20} color={couleurs.lettre} />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.boutonTexte}>{t('app.annonces.pieceJointe')}</Text>
-                  <Text style={styles.boutonDetail} numberOfLines={1}>{annonce.piece_jointe.nom}</Text>
-                </View>
-              </Pressable>
-              <Text style={styles.aide}>{t('app.annonces.pieceJointeAide')}</Text>
-            </View>
-          ) : null}
+        <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }}>
+          <View className="gap-3 px-4 pt-4">
+            {meta.map((ligne) => <Text key={ligne} className="font-texte text-sm text-lettre-attenuee">{ligne}</Text>)}
+            <Text className="font-demi text-xl leading-7 text-lettre" accessibilityRole="header">{annonce.titre}</Text>
+            <Text className="font-texte text-base leading-6 text-lettre" selectable>{annonce.corps}</Text>
+            {annonce.piece_jointe ? (
+              <View className="mt-2 gap-1.5">
+                <Appui
+                  onPress={() => ouvrirSurLeWeb(`/annonces/${annonce.id}`, couleurs)}
+                  accessibilityRole="button"
+                  accessibilityHint={t('app.annonces.pieceJointeAide')}
+                  className="min-h-12 flex-row items-center gap-3 rounded-petit border border-filet bg-cellule px-4 py-3"
+                >
+                  <Icone de={Paperclip} taille={20} />
+                  <View className="flex-1">
+                    <Text className="font-demi text-base text-lettre">{t('app.annonces.pieceJointe')}</Text>
+                    <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee" numberOfLines={1}>{annonce.piece_jointe.nom}</Text>
+                  </View>
+                </Appui>
+                <Text className="font-texte text-sm text-lettre-attenuee">{t('app.annonces.pieceJointeAide')}</Text>
+              </View>
+            ) : null}
+          </View>
         </ScrollView>
       ) : null}
     </Ecran>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  fermer: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
-  contenu: { paddingHorizontal: 16, paddingTop: 16, gap: 10 },
-  meta: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneauMoyen, fontSize: 13 },
-  titre: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 20, lineHeight: 26 },
-  corps: { color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 16, lineHeight: 24 },
-  piece: { marginTop: 8, gap: 6 },
-  bouton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    minHeight: CIBLE_TACTILE,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderWidth: 1,
-    borderColor: t.couleurs.filet,
-    borderRadius: 8,
-    backgroundColor: t.couleurs.cellule,
-  },
-  boutonTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15 },
-  boutonDetail: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13, marginTop: 2 },
-  aide: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 12 },
-}));

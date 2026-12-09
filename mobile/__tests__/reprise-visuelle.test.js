@@ -1,0 +1,85 @@
+/**
+ * Reprise visuelle (§ 10) : les écrans de Cursor passent au style NativeWind,
+ * sans ancien kit, sans point médian entre deux mots, avec les groupes du Compte.
+ */
+import fs from 'fs';
+import path from 'path';
+import { textesCompte } from '../src/compte/textes';
+import { textesRessources } from '../src/ressources/textes';
+
+const src = path.join(__dirname, '..', 'src');
+const lire = (...p) => fs.readFileSync(path.join(src, ...p), 'utf8');
+
+const ECRANS = [
+  ['app', '(onglets)', 'ressources.jsx'],
+  ['app', '(onglets)', 'compte.jsx'],
+  ['app', '(onglets)', 'bibliotheque.jsx'],
+  ['app', '(onglets)', 'jeux.jsx'],
+  ['app', 'module', '[code].jsx'],
+  ['app', 'document', '[id].jsx'],
+  ['app', 'scanner.jsx'],
+  ['app', 'alertes.jsx'],
+  ['app', 'telephone.jsx'],
+  ['app', 'annonce', '[id].jsx'],
+  ['app', 'simulation.jsx'],
+  ['app', 'quiz.jsx'],
+  ['app', 'quiz-direct', '[id].jsx'],
+  ['app', 'jeu-direct', '[id].jsx'],
+  ['app', 'resultats', '[id].jsx'],
+  ['app', 'terminal.jsx'],
+  ['app', 'devoir', '[id].jsx'],
+  ['app', 'partie', '[id].jsx'],
+  ['app', 'stage', 'partager.jsx'],
+  ['app', 'stage', 'offres', 'index.jsx'],
+  ['app', 'stage', 'offres', '[id].jsx'],
+  ['bibliotheque', 'Etagere.jsx'],
+  ['bibliotheque', 'CarteStage.jsx'],
+  ['bibliotheque', 'CarteIdee.jsx'],
+  ['bibliotheque', 'CarteOffresStage.jsx'],
+  ['quiz', 'QuizFerme.jsx'],
+  ['quiz', 'ReponseDirect.jsx'],
+  ['quiz', 'QuestionPartie.jsx'],
+  ['jeux', 'BandeTerminal.jsx'],
+  ['jeux', 'GroupeJeux.jsx'],
+  ['jeux', 'ChoixPersonnage.jsx'],
+  ['jeux', 'AtelierSimulation.jsx'],
+  ['jeux', 'SolutionSimulation.jsx'],
+  ['alertes', 'PropositionAlertes.jsx'],
+  ['documents', 'Lecteur.jsx'],
+];
+
+test('les écrans repris n\'utilisent plus l\'ancien kit ni un point médian', () => {
+  for (const morceaux of ECRANS) {
+    const texte = lire(...morceaux);
+    expect(texte).not.toMatch(/creerStyles/);
+    expect(texte).not.toMatch(/MaterialCommunityIcons/);
+    expect(texte).not.toMatch(/ · /);
+    expect(texte).not.toMatch(/from 'lucide-react-native';/);
+  }
+});
+
+test('le Compte groupe les réglages et met la déconnexion en couleur annule', () => {
+  const compte = lire('app', '(onglets)', 'compte.jsx');
+  expect(compte).toMatch(/text-annule/);
+  expect(compte).toMatch(/bg-cellule/);
+  expect(compte).toMatch(/\/changer-mot-de-passe/);
+  expect(compte).not.toMatch(/etablissement|nom_ecole|nomEcole/);
+  expect(textesCompte('fr').motDePasseAide.length).toBeGreaterThan(0);
+  expect(textesCompte('en').motDePasseAide).not.toBe(textesCompte('fr').motDePasseAide);
+});
+
+test('Ressources garde les lignes de menu et dit quand la liste est vide', () => {
+  const ressources = lire('app', '(onglets)', 'ressources.jsx');
+  expect(ressources).toMatch(/LigneMenu/);
+  expect(ressources).toMatch(/gap-3/);
+  expect(ressources).toMatch(/textesRessources/);
+  expect(textesRessources('fr').vide.length).toBeGreaterThan(0);
+  expect(textesRessources('en').vide).not.toBe(textesRessources('fr').vide);
+});
+
+test('la bibliothèque et le module montrent un squelette pendant le chargement', () => {
+  expect(lire('app', '(onglets)', 'bibliotheque.jsx')).toMatch(/SqueletteListe/);
+  expect(lire('app', 'module', '[code].jsx')).toMatch(/SqueletteListe/);
+  expect(lire('bibliotheque', 'Etagere.jsx')).toMatch(/rounded-petit/);
+  expect(lire('bibliotheque', 'Etagere.jsx')).toMatch(/bg-cellule/);
+});

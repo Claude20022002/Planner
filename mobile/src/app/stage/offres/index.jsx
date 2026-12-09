@@ -1,24 +1,26 @@
+// Rôle : offres de stage publiées par l'école, filtrées par filière. La publication reste sur le site.
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import Search from 'lucide-react-native/icons/search';
+import X from 'lucide-react-native/icons/x';
 import Ecran, { Message } from '../../../board/Ecran';
 import { chargerOffresStage } from '../../../api/donnees';
 import { filieresDesOffres, offresFiltrees, periodeOffre, prixOffre } from '../../../stage/offres';
-import { CIBLE_TACTILE, creerStyles, useTheme } from '../../../theme';
+import { useTheme } from '../../../theme';
+import Appui from '../../../ui/Appui';
+import BoutonEntete from '../../../ui/BoutonEntete';
+import Icone from '../../../ui/Icone';
+import { SqueletteListe } from '../../../ui/Squelette';
 
-/**
- * Offres de stage (STA-01, espace Carrière) : ce que l'école publie pour les étudiants, par filière.
- * La rédaction et la publication restent sur le site, comme les annonces ; l'application lit et
- * ouvre le lien de candidature ou le courriel de contact.
- */
 export default function OffresDeStage() {
   const { t } = useTranslation();
   const router = useRouter();
   const { couleurs } = useTheme();
-  const styles = useStyles();
   const margeBas = useSafeAreaInsets().bottom;
   const [offres, setOffres] = useState(null);
   const [erreur, setErreur] = useState(false);
@@ -44,7 +46,6 @@ export default function OffresDeStage() {
 
   const filieres = useMemo(() => filieresDesOffres(offres), [offres]);
   const visibles = useMemo(() => offresFiltrees(offres ?? [], { recherche, idFiliere }), [offres, recherche, idFiliere]);
-
   const periode = (offre) => {
     const p = periodeOffre(offre);
     if (p.type === 'periode') return t('app.stages.periode', { debut: p.debut, fin: p.fin });
@@ -52,154 +53,90 @@ export default function OffresDeStage() {
     if (p.type === 'fin') return t('app.stages.jusquAu', { fin: p.fin });
     return null;
   };
+  const retour = (
+    <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/ressources'))} />
+  );
 
   return (
-    <Ecran titre={t('app.stages.titre')}>
+    <Ecran titre={t('app.stages.titre')} retour={retour} espaces={false}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: margeBas + 24 }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        refreshControl={
-          <RefreshControl
-            refreshing={rafraichit}
-            onRefresh={() => {
-              setRafraichit(true);
-              charger();
-            }}
-            tintColor={couleurs.lettre}
-            colors={[couleurs.cadre]}
-          />
-        }
+        refreshControl={<RefreshControl refreshing={rafraichit} onRefresh={() => { setRafraichit(true); charger(); }} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}
       >
-        <View style={styles.recherche}>
-          <MaterialCommunityIcons name="magnify" size={20} color={couleurs.lettreAttenuee} />
+        <View className="mx-4 mt-3 min-h-12 flex-row items-center gap-2 rounded-commande bg-cellule px-3">
+          <Icone de={Search} taille={20} couleur={couleurs.lettreAttenuee} />
           <TextInput
             value={recherche}
             onChangeText={setRecherche}
             placeholder={t('app.stages.rechercher')}
             placeholderTextColor={couleurs.lettreAttenuee}
-            style={styles.champ}
+            className="min-h-12 flex-1 font-texte text-base text-lettre"
             returnKeyType="search"
             autoCorrect={false}
             accessibilityLabel={t('app.stages.rechercher')}
           />
           {recherche ? (
-            <Pressable onPress={() => setRecherche('')} style={styles.effacer} accessibilityRole="button" accessibilityLabel={t('app.commun.fermer')}>
-              <MaterialCommunityIcons name="close-circle" size={18} color={couleurs.lettreAttenuee} />
-            </Pressable>
+            <Appui onPress={() => setRecherche('')} accessibilityRole="button" accessibilityLabel={t('app.commun.fermer')} className="h-12 w-12 items-center justify-center">
+              <Icone de={X} taille={18} couleur={couleurs.lettreAttenuee} />
+            </Appui>
           ) : null}
         </View>
 
         {filieres.length > 0 ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtres}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 12 }}>
             {[{ id: null, nom: t('app.stages.toutesFilieres') }, ...filieres].map((filiere) => {
               const actif = idFiliere === filiere.id;
               return (
-                <Pressable
+                <Appui
                   key={filiere.id ?? 'toutes'}
                   onPress={() => setIdFiliere(filiere.id)}
-                  style={[styles.puce, actif && styles.puceActive]}
                   accessibilityRole="button"
                   accessibilityState={{ selected: actif }}
+                  className={`min-h-10 justify-center rounded-pilule px-3.5 ${actif ? 'bg-accent' : 'border border-filet'}`}
                 >
-                  <Text style={[styles.puceTexte, actif && styles.puceTexteActif]}>{filiere.nom}</Text>
-                </Pressable>
+                  <Text className={`font-demi text-sm ${actif ? 'text-sur-accent' : 'text-lettre'}`}>{filiere.nom}</Text>
+                </Appui>
               );
             })}
           </ScrollView>
         ) : null}
 
-        {!offres && !erreur ? (
-          <View style={styles.centre}>
-            <ActivityIndicator color={couleurs.lettre} />
-          </View>
-        ) : null}
-
+        {!offres && !erreur ? <View className="px-4 pt-4"><SqueletteListe libelle={t('app.commun.chargement')} /></View> : null}
         {erreur ? (
           <View>
             <Message>{t('app.stages.erreur')}</Message>
-            <Pressable onPress={charger} style={styles.reessayer} accessibilityRole="button">
-              <Text style={styles.reessayerTexte}>{t('app.tableau.reessayer')}</Text>
-            </Pressable>
+            <Appui onPress={charger} accessibilityRole="button" className="mx-4 min-h-12 justify-center">
+              <Text className="font-demi text-base text-accent">{t('app.tableau.reessayer')}</Text>
+            </Appui>
           </View>
         ) : null}
-
         {offres && visibles.length === 0 ? <Message>{offres.length === 0 ? t('app.stages.aucune') : t('app.stages.aucunFiltre')}</Message> : null}
 
         {visibles.map((offre) => {
           const prix = prixOffre(offre);
+          const lieu = [offre.entreprise, offre.ville].filter(Boolean);
+          const precis = [offre.filiere, offre.niveau, periode(offre)].filter(Boolean);
           return (
-            <Pressable
+            <Appui
               key={offre.id}
               onPress={() => router.push({ pathname: '/stage/offres/[id]', params: { id: offre.id } })}
-              style={({ pressed }) => [styles.carte, pressed && { opacity: 0.7 }]}
               accessibilityRole="button"
               accessibilityLabel={[offre.titre, offre.entreprise, prix].filter(Boolean).join(', ')}
+              className="mx-4 mb-3 flex-row items-center gap-3 rounded-petit bg-cellule p-4"
             >
-              <View style={styles.carteEntete}>
-                <Text style={styles.titre} numberOfLines={2}>
-                  {offre.titre}
-                </Text>
-                {prix ? <Text style={styles.prix}>{t('app.stages.parMois', { montant: prix })}</Text> : null}
+              <View className="flex-1 gap-0.5">
+                <Text className="font-demi text-base leading-6 text-lettre" numberOfLines={2}>{offre.titre}</Text>
+                {prix ? <Text className="font-texte text-sm text-lettre">{t('app.stages.parMois', { montant: prix })}</Text> : null}
+                {lieu.map((ligne) => <Text key={ligne} className="font-texte text-sm text-lettre-attenuee" numberOfLines={1}>{ligne}</Text>)}
+                {precis.map((ligne) => <Text key={ligne} className="font-texte text-sm text-lettre-attenuee" numberOfLines={1}>{ligne}</Text>)}
               </View>
-              <Text style={styles.meta} numberOfLines={1}>
-                {[offre.entreprise, offre.ville].filter(Boolean).join(' · ')}
-              </Text>
-              <Text style={styles.meta} numberOfLines={1}>
-                {[offre.filiere, offre.niveau, periode(offre)].filter(Boolean).join(' · ')}
-              </Text>
-              <MaterialCommunityIcons name="chevron-right" size={22} color={couleurs.lettreAttenuee} style={styles.chevron} />
-            </Pressable>
+              <Icone de={ChevronRight} taille={20} couleur={couleurs.lettreAttenuee} />
+            </Appui>
           );
         })}
       </ScrollView>
     </Ecran>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  recherche: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginHorizontal: 16,
-    marginTop: 12,
-    paddingHorizontal: 12,
-    minHeight: CIBLE_TACTILE,
-    backgroundColor: t.couleurs.cellule,
-    borderRadius: t.rayons.sm,
-    borderWidth: t.sombre ? 0 : 1,
-    borderColor: t.couleurs.filet,
-  },
-  champ: { flex: 1, minHeight: CIBLE_TACTILE, color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 16 },
-  effacer: { width: CIBLE_TACTILE - 8, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
-  filtres: { gap: 8, paddingHorizontal: 16, paddingVertical: 12 },
-  puce: {
-    minHeight: CIBLE_TACTILE - 8,
-    paddingHorizontal: 14,
-    justifyContent: 'center',
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: t.couleurs.filet,
-  },
-  puceActive: { backgroundColor: t.couleurs.accent, borderColor: t.couleurs.accent },
-  puceTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 14 },
-  puceTexteActif: { color: t.couleurs.surAccent },
-  centre: { paddingVertical: 32, alignItems: 'center' },
-  reessayer: { marginHorizontal: 16, minHeight: CIBLE_TACTILE, justifyContent: 'center' },
-  reessayerTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15, textDecorationLine: 'underline' },
-  carte: {
-    marginHorizontal: 16,
-    marginBottom: 10,
-    padding: 14,
-    borderRadius: t.rayons.sm,
-    backgroundColor: t.couleurs.cellule,
-    borderWidth: t.sombre ? 0 : 1,
-    borderColor: t.couleurs.filet,
-  },
-  carteEntete: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingRight: 20 },
-  titre: { flex: 1, color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 16, lineHeight: 21 },
-  prix: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 15 },
-  meta: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13, marginTop: 3 },
-  chevron: { position: 'absolute', right: 6, top: '50%', marginTop: -11 },
-}));
