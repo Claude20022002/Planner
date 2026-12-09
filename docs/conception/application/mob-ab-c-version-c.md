@@ -187,7 +187,7 @@ Rôle enseignant, appel et appel hors ligne, style nouveau de l'interface, arabe
 | | |
 |---|---|
 | Origine | demande du chef le 9 déc., à l'écran de connexion de `main` : refaire l'écran, voir le logo de l'école, animer le lancement, respecter la charte de Planner |
-| **Validé** | **en attente du chef** (choix de produit ; questions 17 à 21 ci-dessous). Aucun code avant ce « validé ». |
+| **Validé** | questions 17 à 20 tranchées par le chef le 9 déc. ; **« validé » du brief en attente** : question 21 (références, démarrage natif) encore ouverte. Aucun code avant ce « validé ». |
 | Effet sur le plan | lève, pour ces deux écrans seulement, la ligne « style nouveau » du § 12 |
 
 **Constat sur `main`** (lu dans le code)
@@ -218,8 +218,8 @@ Rôle enseignant, appel et appel hors ligne, style nouveau de l'interface, arabe
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 17 | **Périmètre** : le style est la version A (Whissy). C prend-elle la connexion et l'ouverture animée ? | oui, tenues à part dans cet avenant, mesurées avec et sans animation, pour que la comparaison A/C reste lisible ; à signaler au coordinateur (conflit avec A sur `connexion.jsx`) | | tout l'avenant |
-| 18 | **Durée** : l'animation sort des durées de la charte (RI-22) et dépasse l'ouverture visée de 2 s. Exception ? | oui : 1,8 s au plus, passable d'un appui, jouée par-dessus le chargement, une fois par lancement à froid. **Décision du chef** (exception à RI-22) | | code |
-| 19 | **Logo de l'école** | toujours celui du serveur (téléversé dans l'administration, fichier hors dépôt), mis en cache ; `IntroLogo.jsx` et son nom en dur disparaissent. Pour l'essai, le chef téléverse le logo de l'école pilote sur le serveur de test | | code |
-| 20 | **Lecture de l'animation** : pages qui se tournent, page de l'horloge, aiguilles, fondu vers le logo de l'école (« avec Planner » dessous) : est-ce bien cela ? | oui, sinon le chef redit l'ordre | | code |
+| 17 | **Périmètre** : le style est la version A (Whissy). C prend-elle la connexion et l'ouverture animée ? | oui, tenues à part dans cet avenant, mesurées avec et sans animation, pour que la comparaison A/C reste lisible ; à signaler au coordinateur (conflit avec A sur `connexion.jsx`) | oui, à part (9 déc.) | tout l'avenant |
+| 18 | **Durée** : l'animation sort des durées de la charte (RI-22) et dépasse l'ouverture visée de 2 s. Exception ? | oui : 1,8 s au plus, passable d'un appui, jouée par-dessus le chargement, une fois par lancement à froid. **Décision du chef** (exception à RI-22) | oui, 1,8 s au plus (9 déc.), exception à RI-22 accordée pour cette animation | code |
+| 19 | **Logo de l'école** | toujours celui du serveur (téléversé dans l'administration, fichier hors dépôt), mis en cache ; `IntroLogo.jsx` et son nom en dur disparaissent. Pour l'essai, le chef téléverse le logo de l'école pilote sur le serveur de test | toujours du serveur (9 déc.) | code |
+| 20 | **Lecture de l'animation** : pages qui se tournent, page de l'horloge, aiguilles, fondu vers le logo de l'école (« avec Planner » dessous) : est-ce bien cela ? | oui, sinon le chef redit l'ordre | oui, c'est ça (9 déc.) | code |
 | 21 | **Références et démarrage natif** | le chef donne 3 à 5 applications dont il aime l'ouverture, avec ce qu'on en reprend ; fond du démarrage natif aligné sur `ecran` (`#0F1A2B`), visible après une nouvelle version de l'application, pas dans Expo Go | | brief, `app.json` |
