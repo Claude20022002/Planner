@@ -212,7 +212,7 @@ Chaque étape : fichiers de moins de 300 lignes, français et anglais dans `i18n
 | Passage d'un écran à l'autre | poussée native de la pile pour toute page de détail (déjà le cas du détail du cours) ; fondu court seulement pour ce qui se pose par-dessus (scanner, feuilles) | 200 ms (charte), natif |
 | Listes et cartes | **cascade de 40 ms**, décalage de 12 px et fondu, **au premier affichage seulement**, durée totale sous 320 ms | `useReducedMotion` : état final directement |
 | Retour d'appui | réduction à 97 % en 120 ms (`Appui`), partout où il manque encore | 120 ms |
-| Ouverture au lancement | à préciser (question 45) | — |
+| Ouverture au lancement | Planner garde 1,1 s, l'école (logo plus grand, nom dessous) 1,3 s ; sans logo ni nom reçus du serveur, Planner seul | 2,4 s au plus, un appui la passe ; **écart : l'exception à RI-22 passe de 1,8 à 2,4 s** (décision de la session, à confirmer par le chef) ; mouvement réduit : rien |
 
 **Les quatre chantiers, dans cet ordre.**
 
@@ -240,5 +240,5 @@ Chaque étape : fichiers de moins de 300 lignes, français et anglais dans `i18n
 | 42 | Textes | humanizer, français puis anglais, sans point médian | comme recommandé, sans points entre les mots (9 déc.) |
 | 43 | Vue du Planning à l'ouverture | Jour sur téléphone (la journée d'abord), et la dernière vue choisie est gardée ensuite | Jour (9 déc.) |
 | 44 | Où l'école se voit | badge (logo et nom court) en haut de chaque onglet, nom complet dans le Compte | badge en haut de chaque onglet seulement (9 déc.) ; le nom complet dans le Compte n'est pas retenu |
-| 45 | Ouverture au lancement | à dire : ce qui vous gêne dans la séquence actuelle | l'école n'apparaît pas assez : son nom et son logo prennent plus de place et de temps que Planner (9 déc.) ; durée totale toujours bornée, jamais d'attente du serveur au-delà de 2,5 s |
+| 45 | Ouverture au lancement | à dire : ce qui vous gêne dans la séquence actuelle | l'école n'apparaît pas assez : son nom et son logo prennent plus de place et de temps que Planner (9 déc.) ; durée totale toujours bornée, jamais d'attente du serveur au-delà de 2,5 s. Réalisé : 2,4 s au total (voir le tableau des effets) |
 | 46 | Répartition | moi : socle, planning, Aujourd'hui ; Cursor, après sa relecture : Ressources, Compte et écrans d'action, sur ses propres fichiers | moi : socle, planning, accueil ; Cursor : le reste (9 déc.) |
