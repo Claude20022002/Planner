@@ -65,6 +65,13 @@ Décisions déjà prises : style UIX-10h (5 déc.) : icônes **Lucide**, boutons
 
 Avant toute dépendance : compatibilité avec la SDK 58 lue dans la documentation de la version, poids mesuré (EP-19), licence notée.
 
+## 4 bis. Paper et Tailwind ensemble : la règle (réponse 22)
+
+1. **Une seule source de valeurs** : `shared/charte/jetons.json`. Le thème de Paper (couleurs, rayons, polices) et la configuration de Tailwind en sont **générés** ; aucune couleur écrite à la main dans l'un ou l'autre.
+2. **Qui fait quoi** : Paper pour les composants complexes et accessibles (boîte de dialogue, menu, message en bas d'écran, sélecteur de date, liste avec actions) ; Tailwind (NativeWind) pour la mise en page, les espacements et les composants simples (carte, puce, bouton en pilule). Un composant n'est jamais stylé par les deux.
+3. **Les écrans existants** gardent leurs styles actuels ; ils passent au nouveau système écran par écran, pas en une fois.
+4. **Avant l'installation** : versions compatibles avec la SDK 58 lues dans la documentation de chaque projet, poids mesuré (EP-19), licences notées ; ce sont des dépendances majeures, accordées par le chef le 9 déc.
+
 ## 5. Icônes animées et mouvement
 
 **Icônes** (question 23). `lucide-animated`, retenu pour le site, est fait pour le web (Motion) : il ne tourne pas dans React Native.
@@ -85,16 +92,16 @@ Avant toute dépendance : compatibilité avec la SDK 58 lue dans la documentatio
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 22 | Bibliothèque de composants | A : kit maison sur composants natifs (§ 4) ; ajout de `expo-haptics`, `react-native-gesture-handler`, `lucide-react-native` | | tout |
-| 23 | Icônes animées | Lucide et six icônes animées maison aux moments rares ; pas de Lottie | | icônes |
-| 24 | Périmètre de la version C | C couvre ce que le serveur fournit (planning, détail du cours, scan, devoirs, absences, stages, retours, idées de projets) ; notes, demande de document, messagerie libre et IA deviennent des fonctions du serveur à part, données au coordinateur | | tout |
-| 25 | Adresse de l'enseignant visible de l'étudiant | non pour l'instant (choix écrit du serveur) ; le contact passe par les questions de classe (COU-04) ; si oui : adresse de l'école seulement, décision de confidentialité et changement du serveur dans EDT | | détail du cours |
-| 26 | Barre d'onglets | Aujourd'hui, Planning, Scanner, Études, Ressources ; compte derrière l'avatar (§ 3) | | navigation |
-| 27 | Notes par semestre | écran prévu dans Études, montré seulement quand VSC-08 existe | | Études |
-| 28 | Demande de document | écran prévu, branché sur DOC-01 (certificats) quand il est fusionné, et sur COM-04 (guichet) ensuite | | Études |
-| 29 | « Chat pour la chasse » | c'est la **classe** : les questions de classe de COU-04 dans le détail du cours ; la messagerie libre attend COU-08 (modération) | | détail du cours |
+| 22 | Bibliothèque de composants | A : kit maison sur composants natifs (§ 4) ; ajout de `expo-haptics`, `react-native-gesture-handler`, `lucide-react-native` | **les deux ensemble : React Native Paper et Tailwind (NativeWind)** (9 déc., contre ma recommandation ; revient sur « composants maison, sans Tailwind » du 5 déc.). Garde : § 4 bis | tout |
+| 23 | Icônes animées | Lucide et six icônes animées maison aux moments rares ; pas de Lottie | Lucide et six icônes animées maison (9 déc.) | icônes |
+| 24 | Périmètre de la version C | C couvre ce que le serveur fournit (planning, détail du cours, scan, devoirs, absences, stages, retours, idées de projets) ; notes, demande de document, messagerie libre et IA deviennent des fonctions du serveur à part, données au coordinateur | ce que le serveur fournit (9 déc.) ; notes, documents, messagerie libre, IA : fonctions du serveur à part, au coordinateur | tout |
+| 25 | Adresse de l'enseignant visible de l'étudiant | non pour l'instant (choix écrit du serveur) ; le contact passe par les questions de classe (COU-04) ; si oui : adresse de l'école seulement, décision de confidentialité et changement du serveur dans EDT | conséquence de la réponse 24 : le serveur n'envoie pas l'adresse, C ne l'affiche pas ; demande du chef transmise au coordinateur (changement du serveur dans EDT, décision de confidentialité) | détail du cours |
+| 26 | Barre d'onglets | Aujourd'hui, Planning, Scanner, Études, Ressources ; compte derrière l'avatar (§ 3) | oui, ces cinq onglets (9 déc.) | navigation |
+| 27 | Notes par semestre | écran prévu dans Études, montré seulement quand VSC-08 existe | conséquence de la réponse 24 : écran fait quand VSC-08 existe | Études |
+| 28 | Demande de document | écran prévu, branché sur DOC-01 (certificats) quand il est fusionné, et sur COM-04 (guichet) ensuite | conséquence de la réponse 24 : écran fait quand DOC-01 est fusionné | Études |
+| 29 | « Chat pour la chasse » | c'est la **classe** : les questions de classe de COU-04 dans le détail du cours ; la messagerie libre attend COU-08 (modération) | questions de classe (COU-04) dans le détail du cours si le serveur les fournit ; messagerie libre hors de C (réponse 24) ; lecture « classe » à confirmer | détail du cours |
 | 30 | Absence | une séance publiée de ses groupes, passée, sans présence enregistrée ; justificatif plus tard | | Études |
-| 31 | Recommandations par l'IA | plus tard, plan IAG à part : traitement sur le serveur de l'école, sans données personnelles vers un tiers, liens vers les vidéos sans lecteur YouTube intégré ; décision du chef (EP-13, CNDP) | | Ressources |
+| 31 | Recommandations par l'IA | plus tard, plan IAG à part : traitement sur le serveur de l'école, sans données personnelles vers un tiers, liens vers les vidéos sans lecteur YouTube intégré ; décision du chef (EP-13, CNDP) | conséquence de la réponse 24 : hors de C, plan IAG à part | Ressources |
 | 32 | Retour haptique | oui, léger, à l'appui des actions principales et aux moments rares ; désactivable dans Compte | | composants |
 | 33 | Fonctions oubliées (§ 7) | les reprendre une à une avec le chef | | — |
 
