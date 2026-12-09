@@ -1,0 +1,109 @@
+/**
+ * Rendu des composants de la version A (plan mob-version-a.md, § 8) : chaque cas de la carte du
+ * moment, le fil du jour et ses états (RI-27) s'affichent sans texte en dur ni clé manquante
+ * (RI-28) ; le français et l'anglais ont les mêmes clés.
+ */
+jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
+// Le module de test de Reanimated n'a pas useReducedMotion : mouvement normal
+jest.mock('react-native-reanimated', () => ({ ...require('react-native-reanimated/mock'), useReducedMotion: () => false }));
+
+import React from 'react';
+import { Text } from 'react-native';
+import { act, create } from 'react-test-renderer';
+import i18n from '../../src/i18n';
+import { en, fr } from '../../src/a/textes';
+import CarteMoment from '../../src/a/CarteMoment';
+import FilJour from '../../src/a/FilJour';
+import BandeJours from '../../src/a/BandeJours';
+import { Echec, Fraicheur, Squelette } from '../../src/a/Etats';
+import { ThemeProvider } from '../../src/theme';
+
+global.IS_REACT_ACT_ENVIRONMENT = true;
+
+const seance = (id, date, debut, fin, autres = {}) => {
+  const [a, m, j] = date.split('-').map(Number);
+  const heure = (h) => new Date(a, m - 1, j, ...h.split(':').map(Number));
+  return { id, date, start: heure(debut), end: heure(fin), startLabel: debut, endLabel: fin, status: 'planifie', course: `Cours ${id}`, room: 'B12', teacher: 'Enseignant fictif', ...autres };
+};
+
+const rendre = (element) => {
+  let racine;
+  act(() => {
+    racine = create(<ThemeProvider preferenceInitiale={{ mode: 'clair' }}>{element}</ThemeProvider>);
+  });
+  return racine;
+};
+
+// Tout le texte affiché, et les libellés lus par le lecteur d'écran
+const textes = (racine) => racine.root.findAllByType(Text).map((n) => [].concat(n.props.children).filter((x) => typeof x === 'string' || typeof x === 'number').join(''));
+const libelles = (racine) => racine.root.findAll((n) => typeof n.props.accessibilityLabel === 'string').map((n) => n.props.accessibilityLabel);
+
+const cles = (objet, prefixe = '') => Object.entries(objet).flatMap(([k, v]) => (typeof v === 'object' ? cles(v, `${prefixe}${k}.`) : [`${prefixe}${k}`])).sort();
+
+const ACTIONS = { scanner: jest.fn(), seance: jest.fn(), devoir: jest.fn(), nouveautes: jest.fn(), jour: jest.fn() };
+const COURS = seance(1, '2026-12-10', '11:00', '12:30');
+const MOMENTS = {
+  enCours: { type: 'enCours', seance: COURS },
+  prochainProche: { type: 'prochain', seance: COURS, minutes: 12, proche: true },
+  prochainLoin: { type: 'prochain', seance: COURS, minutes: 240, proche: false },
+  devoir: { type: 'devoir', devoir: { id: 7, titre: 'Rapport fictif' }, heures: 1 },
+  nouveautes: { type: 'nouveautes', nombre: 3, derniere: { titre: 'Annonce fictive' } },
+  prochainJour: { type: 'prochainJour', seance: COURS, date: '2026-12-11' },
+  rien: { type: 'rien' },
+};
+
+describe('Composants de la version A', () => {
+  afterEach(() => act(() => i18n.changeLanguage('fr')));
+
+  test('le français et l’anglais ont les mêmes clés', () => {
+    expect(cles(en)).toEqual(cles(fr));
+  });
+
+  test.each(['fr', 'en'])('chaque cas de la carte du moment s’affiche sans clé manquante (%s)', async (langue) => {
+    await act(() => i18n.changeLanguage(langue));
+    for (const moment of Object.values(MOMENTS)) {
+      const racine = rendre(<CarteMoment moment={moment} actions={ACTIONS} />);
+      const lus = [...textes(racine), ...libelles(racine)];
+      expect(lus.length).toBeGreaterThan(1);
+      expect(lus.filter((x) => /(^|\s)a\.[a-zA-Z]/.test(x))).toEqual([]);
+    }
+  });
+
+  test('un cours en cours propose « Scanner la présence » ; le grand chiffre se lit en phrase', () => {
+    const enCours = rendre(<CarteMoment moment={MOMENTS.enCours} actions={ACTIONS} />);
+    expect(libelles(enCours)).toContain('Scanner la présence');
+    const proche = rendre(<CarteMoment moment={MOMENTS.prochainProche} actions={ACTIONS} />);
+    expect(libelles(proche)).toContain('dans 12 minutes');
+    const devoir = rendre(<CarteMoment moment={MOMENTS.devoir} actions={ACTIONS} />);
+    expect(libelles(devoir)).toContain('dans 1 heure');
+  });
+
+  test('fil du jour : une séance changée porte son mot, une séance passée « terminé », un jour vide son action', () => {
+    const maintenant = new Date(2026, 11, 10, 12, 0);
+    const seances = [seance(1, '2026-12-10', '08:30', '10:00'), seance(2, '2026-12-10', '14:00', '15:00', { status: 'annule' }), seance(3, '2026-12-11', '09:00', '10:00')];
+    const fil = textes(rendre(<FilJour date="2026-12-10" seances={seances} maintenant={maintenant} />));
+    expect(fil).toEqual(expect.arrayContaining(['Cours 1', 'terminé', 'Cours 2', 'annulé']));
+    expect(fil).not.toContain('Cours 3');
+
+    const vide = rendre(<FilJour date="2026-12-12" seances={seances} maintenant={maintenant} onJourSuivant={() => {}} />);
+    expect(textes(vide)).toEqual(expect.arrayContaining(['Aucun cours ce jour-là.', 'Voir le jour suivant']));
+  });
+
+  test('bande des jours : sept jours, le jour affiché sélectionné, aujourd’hui nommé', () => {
+    const racine = rendre(<BandeJours choisi="2026-12-11" aujourdhui="2026-12-10" onChoisir={() => {}} onSemaine={() => {}} />);
+    const jours = racine.root.findAll((n) => n.props.accessibilityState && 'selected' in n.props.accessibilityState && typeof n.props.accessibilityLabel === 'string' && n.props.onPressIn);
+    expect(jours).toHaveLength(7);
+    expect(jours.filter((j) => j.props.accessibilityState.selected).map((j) => j.props.accessibilityLabel)).toEqual(['vendredi 11 décembre']);
+    expect(jours.map((j) => j.props.accessibilityLabel)).toContain('jeudi 10 décembre, aujourd’hui');
+  });
+
+  test('chargement, échec et fraîcheur sont distincts', () => {
+    const chargement = rendre(<Squelette />);
+    expect(libelles(chargement)).toContain('Chargement');
+    const echec = rendre(<Echec reessayer={() => {}} />);
+    expect(textes(echec)).toEqual(expect.arrayContaining(['Réessayer']));
+    const copie = textes(rendre(<Fraicheur le="2026-12-10T08:02:00Z" horsLigne />))[0];
+    expect(copie).toMatch(/^Gardé sur ce téléphone, mis à jour à \d\d:\d\d$/);
+  });
+});
