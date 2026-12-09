@@ -16,6 +16,7 @@
 | Identifiant | Ce que c'est |
 |---|---|
 | **MOB-12** | la version C et le test A/B/C (`feat/mob-ab-c`, #457) |
+| **MOB-12a**, **MOB-12b** | la version A (Whissy, `feat/mob-version-a`, #471) et la version B (Alexis) |
 | **MOB-13** | cette feuille de route |
 | **VSC-03a** | lot 1b : justificatifs d'absence, pour le supérieur, sans la part des parents (VSC-03 avancée) |
 | **ADM-03b** | lot 6 : données de l'école suivies depuis Odoo en continu pendant le pilote |
@@ -73,4 +74,5 @@ Le § 3 du plan (questions 1 à 20, réponses du chef du 9 déc.) et l'avenant 1
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-09 | plan validé par le chef ; identifiants donnés ; lots 1b et 6 attribués (chef) ; relecture de #450 déposée pour Alexis | ouverte |
+| 2026-12-09, 22 h 50 | #472 (SDK 58) et #470 (MOB-06, socle) ouvertes ; **plan de la version A validé** (#471) ; Whissy gère sa branche et ses plans, la coordination ne vérifie que l'entrée sur `main` (chef) | ouverte |
 | 2026-12-09, 22 h 35 | le coordinateur ne coordonne plus que le mobile (chef) ; avenant 3 de C repris ; PR SDK 58 à la session de la version C ; ordre du socle fixé | ouverte |
