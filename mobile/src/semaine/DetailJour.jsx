@@ -1,63 +1,63 @@
-// Rôle : détail d'un jour (événements, examens, séances), commun à la vue Mois et à la vue Jour du Planning.
+// Rôle : détail d'un jour (événements, examens, séances), commun aux vues Jour et Mois du Planning ; cartes du nouveau style (avenant 2, § 10).
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { creerStyles, useTheme } from '../theme';
+import Briefcase from 'lucide-react-native/icons/briefcase';
+import CalendarHeart from 'lucide-react-native/icons/calendar-heart';
+import Flag from 'lucide-react-native/icons/flag';
+import Moon from 'lucide-react-native/icons/moon';
+import School from 'lucide-react-native/icons/school';
+import TreePalm from 'lucide-react-native/icons/tree-palm';
+import { useTheme } from '../theme';
+import Apparition from '../ui/Apparition';
+import Icone from '../ui/Icone';
 import CarteSeance from './CarteSeance';
 import { evenementsDuJour, examensDuJour, seancesDuJour } from './jour';
 
-export const ICONE_EVENEMENT = { vacances: 'beach', ferie: 'flag-variant-outline', examen: 'school-outline', ramadan: 'moon-waning-crescent', stage: 'briefcase-outline', autre: 'calendar-star' };
+export const ICONE_EVENEMENT = { vacances: TreePalm, ferie: Flag, examen: School, ramadan: Moon, stage: Briefcase, autre: CalendarHeart };
 const heureCourte = (h) => (typeof h === 'string' ? h.slice(0, 5) : '');
 
-/** `titre` : faux pour la vue Jour, dont la date est déjà dans la barre de navigation */
-export default function DetailJour({ jour, seances, evenements = [], examens = [], onSeance, titre = true }) {
+/** `titre` : faux pour la vue Jour, dont la date est déjà dans la barre de navigation ; `cascade` : la clé de l'écran, pour l'apparition des cartes */
+export default function DetailJour({ jour, seances, evenements = [], examens = [], onSeance, titre = true, cascade = null }) {
   const { t, i18n } = useTranslation();
-  const theme = useTheme();
-  const styles = useStyles();
+  const { couleurs } = useTheme();
   const langue = i18n.language === 'en' ? 'en-GB' : 'fr-FR';
   const evts = evenementsDuJour(evenements, jour);
   const exams = examensDuJour(examens, jour);
   const duJour = seancesDuJour(seances, jour);
+  const apparait = (rang, contenu) => (cascade ? <Apparition key={`a${rang}`} cle={cascade} rang={rang}>{contenu}</Apparition> : contenu);
   return (
     <View>
       {titre ? (
-        <Text style={styles.titreJour} accessibilityRole="header">
+        <Text className="px-4 pb-2 pt-5 font-demi text-sm capitalize text-lettre-attenuee" accessibilityRole="header">
           {new Date(`${jour}T12:00:00`).toLocaleDateString(langue, { weekday: 'long', day: 'numeric', month: 'long' })}
         </Text>
       ) : null}
-      {evts.map((e) => (
-        <View key={`e${e.id}`} style={styles.evenement}>
-          <MaterialCommunityIcons name={ICONE_EVENEMENT[e.type] ?? 'calendar-star'} size={20} color={theme.couleurs.accent} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.evenementTitre}>{e.titre}</Text>
-            <Text style={styles.evenementDetail}>
-              {[t(`app.mois.types.${e.type}`, { defaultValue: '' }), e.heure_debut ? `${heureCourte(e.heure_debut)}–${heureCourte(e.heure_fin)}` : null, e.date_confirmee === false ? t('app.mois.aConfirmer') : null].filter(Boolean).join(' · ')}
-            </Text>
+      {evts.map((e, i) => apparait(i, (
+        <View key={`e${e.id}`} className="mx-4 mb-2 flex-row items-center gap-3 rounded-petit bg-accent/10 p-3">
+          <Icone de={ICONE_EVENEMENT[e.type] ?? CalendarHeart} taille={20} couleur={couleurs.accent} />
+          <View className="flex-1">
+            <Text className="font-demi text-base text-lettre">{e.titre}</Text>
+            <Detail texte={[t(`app.mois.types.${e.type}`, { defaultValue: '' }), e.heure_debut ? `${heureCourte(e.heure_debut)}–${heureCourte(e.heure_fin)}` : null, e.date_confirmee === false ? t('app.mois.aConfirmer') : null]} />
           </View>
         </View>
-      ))}
-      {exams.map((x) => (
-        <View key={`x${x.id}`} style={[styles.evenement, styles.examen]}>
-          <MaterialCommunityIcons name="school-outline" size={20} color={theme.couleurs.lettre} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.evenementTitre}>{x.titre}</Text>
-            <Text style={styles.evenementDetail}>{[`${heureCourte(x.heure_debut)}–${heureCourte(x.heure_fin)}`, (x.salles ?? []).join(', ')].filter(Boolean).join(' · ')}</Text>
+      )))}
+      {exams.map((x, i) => apparait(evts.length + i, (
+        <View key={`x${x.id}`} className="mx-4 mb-2 flex-row items-center gap-3 rounded-petit border border-lettre bg-cellule p-3">
+          <Icone de={School} taille={20} />
+          <View className="flex-1">
+            <Text className="font-demi text-base text-lettre">{x.titre}</Text>
+            <Detail texte={[`${heureCourte(x.heure_debut)}–${heureCourte(x.heure_fin)}`, (x.salles ?? []).join(', ')]} />
           </View>
         </View>
-      ))}
-      {duJour.map((s) => (
-        <CarteSeance key={s.id} seance={s} onPress={() => onSeance(s)} />
-      ))}
-      {!duJour.length && !exams.length && !evts.length ? <Text style={styles.vide}>{t('app.semaine.rienCeJour')}</Text> : null}
+      )))}
+      {duJour.map((s, i) => apparait(evts.length + exams.length + i, <CarteSeance key={s.id} seance={s} onPress={() => onSeance(s)} />))}
+      {!duJour.length && !exams.length && !evts.length ? <Text className="px-4 py-3 font-texte text-base text-lettre-attenuee">{t('app.semaine.rienCeJour')}</Text> : null}
     </View>
   );
 }
 
-const useStyles = creerStyles((t) => ({
-  titreJour: { paddingHorizontal: 16, paddingTop: 18, paddingBottom: 8, color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texteGras, fontSize: 14, textTransform: 'capitalize' },
-  evenement: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 12, marginBottom: 8, padding: 12, borderRadius: t.rayons.md, backgroundColor: `${t.couleurs.accent}${t.sombre ? '26' : '14'}` },
-  examen: { backgroundColor: t.couleurs.cellule, borderWidth: 1, borderColor: t.couleurs.lettre },
-  evenementTitre: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15 },
-  evenementDetail: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13, marginTop: 2 },
-  vide: { paddingHorizontal: 16, paddingVertical: 12, color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 15 },
-}));
+/** Détails d'une carte : une virgule entre eux, jamais un point médian */
+function Detail({ texte }) {
+  const ligne = texte.filter(Boolean).join(', ');
+  return ligne ? <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{ligne}</Text> : null;
+}

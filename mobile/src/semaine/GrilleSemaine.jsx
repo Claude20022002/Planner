@@ -1,59 +1,31 @@
+// Rôle : semaine en grille horaire du Planning (avenant 2, § 10) : une colonne par jour, blocs arrondis aux couleurs des cours, curseur « maintenant ».
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { estChangee, toLocalISODate } from '../../../shared/session.js';
 import { maintenantEcole } from '../../../shared/dates.js';
-import { couleurStatut, creerStyles, lineColor, useTheme } from '../theme';
+import { couleurStatut, lineColor, useTheme } from '../theme';
 import { useMargeOnglets } from '../verre/Verre';
 import { abregerCours } from './abreger';
+import { HEURE, disposer, hautDe, hauteurBloc, plageHeures } from './disposition';
 
-const HEURE = 60; // hauteur d'une heure (points)
 const JOURS = 6; // du lundi au samedi
 const LARGEUR_HEURES = 40;
 
-const minutesDe = (date) => date.getHours() * 60 + date.getMinutes();
 const decaler = (date, jours) => {
   const d = new Date(date);
   d.setDate(d.getDate() + jours);
   return d;
 };
 
-/** Séances d'un jour réparties en colonnes quand elles se chevauchent : { s, colonne, colonnes } */
-const disposer = (seances) => {
-  const triees = [...seances].sort((a, b) => a.start - b.start);
-  const resultat = [];
-  let groupe = [];
-  let finGroupe = 0;
-  const fermerGroupe = () => {
-    const fins = [];
-    const places = groupe.map((s) => {
-      let colonne = fins.findIndex((fin) => fin <= s.start);
-      if (colonne === -1) colonne = fins.length;
-      fins[colonne] = s.end;
-      return { s, colonne };
-    });
-    places.forEach((p) => resultat.push({ ...p, colonnes: fins.length }));
-    groupe = [];
-  };
-  for (const s of triees) {
-    if (groupe.length && s.start >= finGroupe) fermerGroupe();
-    groupe.push(s);
-    finGroupe = Math.max(finGroupe, s.end);
-  }
-  if (groupe.length) fermerGroupe();
-  return resultat;
-};
-
 /**
- * Semaine en grille horaire (à la manière d'un agenda d'étudiant) : une colonne par jour du
- * lundi au samedi, chaque séance en bloc à la couleur de son cours ; reportée ou annulée, elle
- * prend la couleur de son statut. Titres abrégés (abreger.js) : la colonne est trop étroite pour
- * un mot long. Trait de l'heure courante sur aujourd'hui.
+ * Titres abrégés (abreger.js) : la colonne est trop étroite pour un mot long. Reportée ou annulée,
+ * une séance prend la couleur de son statut. Le curseur « maintenant » (trait et point d'action) n'est
+ * posé que sur aujourd'hui ; il avance toutes les minutes. Aucun mouvement : lecture seule.
  */
 export default function GrilleSemaine({ lundi, seances, onSeance }) {
   const { i18n } = useTranslation();
   const theme = useTheme();
-  const styles = useStyles();
   const margeBas = useMargeOnglets();
   const [maintenant, setMaintenant] = useState(() => maintenantEcole());
   useEffect(() => {
@@ -64,24 +36,25 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
   const jours = Array.from({ length: JOURS }, (_, i) => decaler(lundi, i));
   const aujourdhui = toLocalISODate(maintenant);
   const valides = seances.filter((s) => s.start && s.end);
-  const debut = Math.min(8, ...valides.map((s) => s.start.getHours()));
-  const fin = Math.max(18, ...valides.map((s) => Math.ceil(minutesDe(s.end) / 60)));
+  const { debut, fin } = plageHeures(valides);
   const heures = Array.from({ length: fin - debut }, (_, i) => debut + i);
   const langue = i18n.language === 'en' ? 'en-GB' : 'fr-FR';
 
   return (
-    <View style={{ flex: 1 }}>
+    <View className="flex-1">
       {/* En-tête des jours */}
-      <View style={styles.entete}>
+      <View className="flex-row border-b border-filet pb-2">
         <View style={{ width: LARGEUR_HEURES }} />
         {jours.map((j) => {
           const iso = toLocalISODate(j);
-          const estAujourdhui = iso === aujourdhui;
+          const ceJour = iso === aujourdhui;
           return (
-            <View key={iso} style={styles.jour} accessible accessibilityLabel={j.toLocaleDateString(langue, { weekday: 'long', day: 'numeric', month: 'long' })}>
-              <Text style={[styles.jourNom, estAujourdhui && styles.jourNomActif]}>{j.toLocaleDateString(langue, { weekday: 'short' }).replace('.', '')}</Text>
-              <View style={[styles.jourNumero, estAujourdhui && styles.jourNumeroActif]}>
-                <Text style={[styles.jourNumeroTexte, estAujourdhui && styles.jourNumeroTexteActif]}>{j.getDate()}</Text>
+            <View key={iso} className="flex-1 items-center gap-1" accessible accessibilityLabel={j.toLocaleDateString(langue, { weekday: 'long', day: 'numeric', month: 'long' })}>
+              <Text className={ceJour ? 'font-demi text-xs capitalize text-lettre' : 'font-texte text-xs capitalize text-lettre-attenuee'} maxFontSizeMultiplier={1.2}>
+                {j.toLocaleDateString(langue, { weekday: 'short' }).replace('.', '')}
+              </Text>
+              <View className={ceJour ? 'h-8 w-8 items-center justify-center rounded-pilule bg-accent' : 'h-8 w-8 items-center justify-center rounded-pilule'}>
+                <Text className={ceJour ? 'font-gras text-base text-sur-accent' : 'font-gras text-base text-lettre'} maxFontSizeMultiplier={1.2}>{j.getDate()}</Text>
               </View>
             </View>
           );
@@ -89,56 +62,59 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
       </View>
 
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas }} scrollIndicatorInsets={{ bottom: margeBas }}>
-        <View style={{ flexDirection: 'row', height: heures.length * HEURE }}>
-          {/* Heures */}
+        <View className="flex-row" style={{ height: heures.length * HEURE }}>
           <View style={{ width: LARGEUR_HEURES }}>
             {heures.map((h) => (
-              <Text key={h} style={[styles.heure, { top: (h - debut) * HEURE - 7 }]}>{`${h}h`}</Text>
+              <Text key={h} className="absolute right-1.5 font-texte text-[11px] text-lettre-attenuee" style={{ top: (h - debut) * HEURE - 7 }}>{`${h}h`}</Text>
             ))}
           </View>
           {jours.map((j) => {
             const iso = toLocalISODate(j);
             const duJour = disposer(valides.filter((s) => toLocalISODate(s.start) === iso));
+            const maintenantIci = iso === aujourdhui && maintenant.getHours() >= debut && maintenant.getHours() < fin;
             return (
-              <View key={iso} style={styles.colonne}>
+              <View key={iso} className={iso === aujourdhui ? 'flex-1 border-l border-filet bg-accent/5' : 'flex-1 border-l border-filet'}>
                 {heures.map((h) => (
-                  <View key={h} style={[styles.trait, { top: (h - debut) * HEURE }]} />
+                  <View key={h} className="absolute left-0 right-0 h-px bg-filet" style={{ top: (h - debut) * HEURE }} />
                 ))}
                 {duJour.map(({ s, colonne, colonnes }) => {
                   const statut = estChangee(s.status) ? s.status : null;
                   const couleur = statut ? couleurStatut(theme, statut) : lineColor(s.courseCode);
-                  const haut = ((minutesDe(s.start) - debut * 60) / 60) * HEURE;
-                  const hauteur = Math.max(22, ((s.end - s.start) / 3_600_000) * HEURE - 2);
+                  const hauteur = hauteurBloc(s);
                   return (
                     <Pressable
                       key={s.id}
                       onPress={() => onSeance(s)}
-                      style={({ pressed }) => [
-                        styles.bloc,
-                        {
-                          top: haut + 1,
-                          height: hauteur,
-                          left: `${(100 * colonne) / colonnes}%`,
-                          width: `${100 / colonnes}%`,
-                          backgroundColor: `${couleur}${theme.sombre ? '40' : '24'}`,
-                          borderLeftColor: couleur,
-                        },
-                        statut === 'annule' && styles.annule,
-                        pressed && styles.presse,
-                      ]}
+                      style={({ pressed }) => ({
+                        position: 'absolute',
+                        overflow: 'hidden',
+                        paddingHorizontal: 4,
+                        paddingVertical: 2,
+                        top: hautDe(s.start, debut) + 1,
+                        height: hauteur,
+                        left: `${(100 * colonne) / colonnes}%`,
+                        width: `${100 / colonnes}%`,
+                        backgroundColor: `${couleur}${theme.sombre ? '40' : '24'}`,
+                        borderLeftWidth: 3,
+                        borderLeftColor: couleur,
+                        borderRadius: 6,
+                        opacity: statut === 'annule' ? 0.55 : pressed ? 0.7 : 1,
+                      })}
                       accessibilityRole="button"
-                      accessibilityLabel={`${s.startLabel}–${s.endLabel}, ${s.course}, ${s.room || ''}`}
+                      accessibilityLabel={`${s.startLabel}–${s.endLabel}, ${s.course}${s.room ? `, ${s.room}` : ''}`}
                     >
-                      <Text style={[styles.blocCours, statut === 'annule' && styles.barre]} numberOfLines={Math.max(1, Math.floor(hauteur / 15) - 1)}>
+                      <Text className={statut === 'annule' ? 'font-demi text-[11px] leading-[14px] text-lettre line-through' : 'font-demi text-[11px] leading-[14px] text-lettre'} numberOfLines={Math.max(1, Math.floor(hauteur / 15) - 1)}>
                         {abregerCours(s.course)}
                       </Text>
-                      {hauteur > 44 ? <Text style={styles.blocDetail} numberOfLines={2}>{[s.courseType, s.distanciel ? null : s.room].filter(Boolean).join(' · ')}</Text> : null}
+                      {hauteur > 44 ? <Text className="mt-px font-texte text-[10px] leading-[13px] text-lettre" numberOfLines={2}>{[s.courseType, s.distanciel ? null : s.room].filter(Boolean).join(', ')}</Text> : null}
                     </Pressable>
                   );
                 })}
-                {/* Heure courante */}
-                {iso === aujourdhui && maintenant.getHours() >= debut && maintenant.getHours() < fin ? (
-                  <View style={[styles.maintenant, { top: ((minutesDe(maintenant) - debut * 60) / 60) * HEURE }]} />
+                {maintenantIci ? (
+                  <View className="absolute -left-1 right-0 flex-row items-center" style={{ top: hautDe(maintenant, debut) - 4 }} pointerEvents="none">
+                    <View className="h-2 w-2 rounded-pilule bg-accent" />
+                    <View className="h-0.5 flex-1 bg-accent" />
+                  </View>
                 ) : null}
               </View>
             );
@@ -148,25 +124,3 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
     </View>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  entete: { flexDirection: 'row', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: t.couleurs.filet, backgroundColor: t.couleurs.fond },
-  jour: { flex: 1, alignItems: 'center', gap: 4 },
-  jourNom: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 12, textTransform: 'capitalize' },
-  jourNomActif: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras },
-  jourNumero: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  jourNumeroActif: { backgroundColor: t.couleurs.accent },
-  jourNumeroTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15 },
-  jourNumeroTexteActif: { color: t.couleurs.surAccent },
-  heure: { position: 'absolute', right: 6, color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 11 },
-  colonne: { flex: 1, borderLeftWidth: 1, borderLeftColor: t.couleurs.filet },
-  trait: { position: 'absolute', left: 0, right: 0, height: 1, backgroundColor: t.couleurs.filet },
-  bloc: { position: 'absolute', paddingHorizontal: 3, paddingVertical: 2, borderLeftWidth: 3, borderRadius: 3, overflow: 'hidden' },
-  annule: { opacity: 0.55 },
-  presse: { opacity: 0.6 },
-  blocCours: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 11, lineHeight: 14 },
-  blocDetail: { color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 10, lineHeight: 13, marginTop: 1 },
-  barre: { textDecorationLine: 'line-through' },
-  // Trait de l'heure courante : couleur d'action (le rouge est réservé aux annulations)
-  maintenant: { position: 'absolute', left: -1, right: 0, height: 2, backgroundColor: t.couleurs.accent },
-}));

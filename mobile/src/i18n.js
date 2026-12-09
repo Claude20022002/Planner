@@ -69,6 +69,7 @@ const fr = {
       nbSeances_one: '{{count}} séance',
       nbSeances_other: '{{count}} séances',
       rienCeJour: 'Rien de prévu ce jour-là.',
+      enCours: 'En cours',
       horsLigne: 'Hors connexion : voici la version enregistrée le {{heure}}.',
     },
     mois: {
@@ -533,6 +534,7 @@ const en = {
       nbSeances_one: '{{count}} session',
       nbSeances_other: '{{count}} sessions',
       rienCeJour: 'Nothing planned that day.',
+      enCours: 'Now',
       horsLigne: 'No connection to the server: copy saved on {{heure}}.',
     },
     mois: {

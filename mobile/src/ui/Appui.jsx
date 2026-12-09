@@ -7,8 +7,8 @@ import { toucher } from './haptique';
 
 const DUREE = parseFloat(mouvement['duree-rapide']);
 
-/** `haptique` : seulement pour une action principale ; `className` : la mise en page (NativeWind) */
-export default function Appui({ onPress, haptique = false, className, style, children, ...props }) {
+/** `haptique` : seulement pour une action principale ; `className` : la mise en page de la zone (NativeWind) ; `exterieur` : la place de la zone dans son parent (ex. `flex-1` dans une rangée) */
+export default function Appui({ onPress, haptique = false, className, exterieur, style, children, ...props }) {
   const [presse, setPresse] = useState(false);
   const reduire = useReducedMotion();
   const appuyer = (evenement) => {
@@ -16,7 +16,7 @@ export default function Appui({ onPress, haptique = false, className, style, chi
     onPress?.(evenement);
   };
   return (
-    <Pressable onPress={appuyer} onPressIn={() => setPresse(true)} onPressOut={() => setPresse(false)} {...props}>
+    <Pressable className={exterieur} onPress={appuyer} onPressIn={() => setPresse(true)} onPressOut={() => setPresse(false)} {...props}>
       <Animated.View
         className={className}
         style={[style, { transform: [{ scale: presse && !reduire ? 0.97 : 1 }], transitionProperty: 'transform', transitionDuration: reduire ? 0 : DUREE }]}

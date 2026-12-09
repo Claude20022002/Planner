@@ -1,72 +1,64 @@
-import { Pressable, Text, View } from 'react-native';
+// Rôle : carte d'une séance du Planning (avenant 2, § 10) : heures à gauche, pastille de la couleur du cours, cours, lieu et enseignant ; l'état seulement s'il sort de l'ordinaire.
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import MapPin from 'lucide-react-native/icons/map-pin';
+import UserRound from 'lucide-react-native/icons/user-round';
 import { estChangee } from '../../../shared/session.js';
-import { couleurStatut, creerStyles, lineColor, useTheme } from '../theme';
+import { maintenantEcole } from '../../../shared/dates.js';
+import { couleurStatut, lineColor, useTheme } from '../theme';
+import Appui from '../ui/Appui';
+import Icone from '../ui/Icone';
+import { estEnCours, lieuSeance } from './lieu';
 
 /**
- * Séance en carte d'agenda : barre de la couleur du cours à gauche, heures de début et de fin,
- * cours et type (sur deux lignes si besoin), salle et campus, puis enseignant en dessous pour ne pas
- * rogner le titre ; le statut n'apparaît à droite que s'il sort de l'ordinaire.
+ * La séance en cours est cernée de la couleur d'action et porte une pastille « En cours » ; une
+ * séance annulée est barrée et pâlie. Le texte de l'étiquette d'accessibilité dit tout, l'état compris.
  */
 export default function CarteSeance({ seance: s, onPress }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const styles = useStyles();
+  const { couleurs } = theme;
   const annule = s.status === 'annule';
   const special = estChangee(s.status);
-  const lieu = s.distanciel ? [t('app.distanciel'), s.mention].filter(Boolean).join(' · ') : [s.room, s.building].filter(Boolean).join(' · ');
+  const enCours = estEnCours(s, maintenantEcole());
+  const lieu = lieuSeance(s, t);
+  const etat = special ? t(`status.${s.status}`) : enCours ? t('app.semaine.enCours') : null;
   return (
-    <Pressable
+    <Appui
       onPress={onPress}
-      style={({ pressed }) => [styles.carte, pressed && styles.presse]}
       accessibilityRole="button"
-      accessibilityLabel={`${s.startLabel}–${s.endLabel}, ${s.course}${s.courseType ? ` ${s.courseType}` : ''}, ${lieu}${s.teacher ? `, ${s.teacher}` : ''}${special ? `, ${t(`status.${s.status}`)}` : ''}`}
+      accessibilityLabel={`${s.startLabel}–${s.endLabel}, ${s.course}${s.courseType ? `, ${s.courseType}` : ''}${lieu ? `, ${lieu}` : ''}${s.teacher ? `, ${s.teacher}` : ''}${etat ? `, ${etat}` : ''}`}
+      className={enCours ? 'mx-4 mb-2 min-h-[72px] flex-row items-center gap-3 rounded-petit border border-accent bg-cellule p-3' : 'mx-4 mb-2 min-h-[72px] flex-row items-center gap-3 rounded-petit border border-transparent bg-cellule p-3'}
     >
-      <View style={[styles.barre, { backgroundColor: lineColor(s.courseCode) }, annule && styles.attenue]} />
-      <View style={styles.heures}>
-        <Text style={[styles.debut, annule && styles.barreTexte]}>{s.startLabel}</Text>
-        <Text style={styles.fin}>{s.endLabel}</Text>
+      <View className="w-12">
+        <Text className={annule ? 'font-gras text-base text-lettre-attenuee line-through' : 'font-gras text-base text-lettre'} style={{ fontVariant: ['tabular-nums'] }}>{s.startLabel}</Text>
+        <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee" style={{ fontVariant: ['tabular-nums'] }}>{s.endLabel}</Text>
       </View>
-      <View style={styles.centre}>
-        <Text style={[styles.cours, annule && styles.barreTexte]} numberOfLines={2}>
+      <View className="w-1 self-stretch rounded-pilule" style={{ backgroundColor: lineColor(s.courseCode), opacity: annule ? 0.35 : 1 }} />
+      <View className="flex-1 gap-0.5">
+        <Text className={annule ? 'font-demi text-base text-lettre-attenuee line-through' : 'font-demi text-base text-lettre'} numberOfLines={2}>
           {s.course}
-          {s.courseType ? <Text style={styles.type}>  {s.courseType}</Text> : null}
         </Text>
-        <Text style={styles.lieu} numberOfLines={1}>{lieu}</Text>
-        {s.teacher ? <Text style={styles.enseignant} numberOfLines={1}>{s.teacher}</Text> : null}
+        {s.courseType ? <Text className="font-texte text-sm text-lettre-attenuee">{s.courseType}</Text> : null}
+        {lieu ? <Ligne icone={MapPin} texte={lieu} couleur={couleurs.lettreAttenuee} /> : null}
+        {s.teacher ? <Ligne icone={UserRound} texte={s.teacher} couleur={couleurs.lettreAttenuee} /> : null}
       </View>
-      {special ? (
-        <View style={styles.droite}>
-          <Text style={[styles.statut, { color: couleurStatut(theme, s.status) }]}>{t(`status.${s.status}`)}</Text>
+      {etat ? (
+        <View className={special ? 'self-start rounded-pilule px-2 py-0.5' : 'self-start rounded-pilule bg-accent px-2 py-0.5'} style={special ? { backgroundColor: `${couleurStatut(theme, s.status)}22` } : null}>
+          <Text className={special ? 'font-demi text-xs' : 'font-demi text-xs text-sur-accent'} style={special ? { color: couleurStatut(theme, s.status) } : null} maxFontSizeMultiplier={1.3}>
+            {etat}
+          </Text>
         </View>
       ) : null}
-    </Pressable>
+    </Appui>
   );
 }
 
-const useStyles = creerStyles((t) => ({
-  carte: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    minHeight: 64,
-    paddingRight: 14,
-    backgroundColor: t.couleurs.cellule,
-    borderBottomWidth: 1,
-    borderBottomColor: t.couleurs.filet,
-  },
-  presse: { opacity: 0.7 },
-  barre: { alignSelf: 'stretch', width: 5 },
-  attenue: { opacity: 0.35 },
-  heures: { width: 56, paddingVertical: 10 },
-  debut: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 14, fontVariant: ['tabular-nums'] },
-  fin: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13, fontVariant: ['tabular-nums'], marginTop: 2 },
-  centre: { flex: 1, paddingVertical: 10 },
-  cours: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 16 },
-  type: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13 },
-  lieu: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13, marginTop: 2 },
-  droite: { alignItems: 'flex-end' },
-  statut: { fontFamily: t.polices.texteGras, fontSize: 12 },
-  enseignant: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 12, marginTop: 2 },
-  barreTexte: { textDecorationLine: 'line-through', color: t.couleurs.lettreAttenuee },
-}));
+function Ligne({ icone, texte, couleur }) {
+  return (
+    <View className="flex-row items-center gap-1.5">
+      <Icone de={icone} taille={14} couleur={couleur} />
+      <Text className="flex-1 font-texte text-sm text-lettre-attenuee" numberOfLines={1}>{texte}</Text>
+    </View>
+  );
+}
