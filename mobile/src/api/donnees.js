@@ -152,6 +152,27 @@ export const chargerFilieres = async () => {
   return liste.map((filiere) => ({ id: filiere.id_filiere, code: filiere.code_filiere, nom: filiere.nom_filiere }));
 };
 
+/** Conventions de stage de l'étudiant. */
+export const chargerConventions = async () => (await planner('/conventions-stage'))?.data ?? [];
+
+/** Une convention, avec son tuteur. */
+export const chargerConvention = (id) => planner(`/conventions-stage/${encodeURIComponent(id)}`);
+
+/** Crée un brouillon. Le corps est déjà passé par le contrôle partagé. */
+export const creerConvention = (corps) => planner('/conventions-stage', { method: 'POST', body: corps });
+
+/** Corrige un brouillon ou une convention refusée. */
+export const modifierConvention = (id, corps) => planner(`/conventions-stage/${encodeURIComponent(id)}`, { method: 'PUT', body: corps });
+
+/** Dépose un brouillon. Il devient en lecture seule. */
+export const deposerConvention = (id) => planner(`/conventions-stage/${encodeURIComponent(id)}/depot`, { method: 'POST' });
+
+/** Supprime un brouillon ou une convention refusée. */
+export const supprimerConvention = (id) => planner(`/conventions-stage/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+/** Suivi en lecture seule : taux, jalons, demi-journées. Le lien du tuteur n'est pas dans cette réponse pour l'étudiant. */
+export const chargerSuiviStage = (id) => planner(`/conventions-stage/${encodeURIComponent(id)}/suivi`);
+
 /** Délai d'envoi d'une photo : une image réduite part en quelques secondes, un réseau faible prend plus */
 const DELAI_PHOTO_MS = 60_000;
 
