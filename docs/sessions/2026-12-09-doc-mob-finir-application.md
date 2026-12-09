@@ -11,7 +11,7 @@
 
 Le chef a demandé (9 déc. au soir) : « écris le plan pour finir le mobile ». Ses quatre réponses :
 
-1. Le test va de A/B/C à A/B, puis A ou B devient l'application. A = Alexis, B = Whissy, C = le chef. Les utilisateurs décident.
+1. Le test va de A/B/C à A/B, puis A ou B devient l'application ; Alexis et Whissy font chacun une version, C est celle du chef. Les utilisateurs décident.
 2. L'étudiant et l'enseignant doivent être complets.
 3. Une interface par rôle, avec une étude des écrans d'accueil.
 4. Relire correctement le plan MOB-02 (#450). Si Alexis ne code pas, on le code.
@@ -20,7 +20,7 @@ Premier usage réel : l'application seule dans le fonctionnement de l'école pil
 
 ## Plan
 
-[docs/conception/application/mob-finir-application.md](../conception/application/mob-finir-application.md) : une feuille de route en huit lots, 19 questions au chef. Non validé.
+[docs/conception/application/mob-finir-application.md](../conception/application/mob-finir-application.md) : une feuille de route en neuf lots (0 à 7, plus 1b). Les 20 questions ont reçu leur réponse du chef le 9 déc. au soir (outil de questions) ; visa du plan attendu.
 
 ## Fait
 
@@ -51,14 +51,12 @@ Premier usage réel : l'application seule dans le fonctionnement de l'école pil
 
 ## Questions
 
-Les 19 questions du § 3 du plan, toutes au chef. Les plus urgentes :
+Les 20 questions du § 3, **répondues par le chef le 9 déc. au soir**, presque toutes selon la proposition. Ce qui change :
 
-- 1 et 2 : les lettres, et le travail de Whissy déjà dans C ;
-- 3 : le socle commun ;
-- 8 : la lecture de l'enseignant ;
-- 9 : la dépendance SQLCipher ;
-- 11 : la condition avant toute donnée réelle ;
-- 17 : le code d'Alexis.
+- **1** : les lettres du plan C sont gardées, **A = Whissy, B = Alexis**, C = chef ; aucun avenant n'est à faire.
+- **7** : « étudiant complet » comprend les **justificatifs d'absence** : l'étudiant en dépose un, l'école le vérifie et, s'il est accepté, l'absence est justifiée. C'est le lot 1b, qui avance VSC-03 ; son plan revient au chef.
+- **16** : l'accueil façon Odoo est pour le **site**, pour qui gère plusieurs applications ou modules. Sur le téléphone, l'accueil conçu le 9 déc. après-midi est gardé, avec des ajustements ; l'étude des rôles se réduit (§ 4.4).
+- **20** (nouvelle) : la **scolarité** vérifie les justificatifs.
 
 ## État laissé
 
@@ -70,9 +68,9 @@ Les 19 questions du § 3 du plan, toutes au chef. Les plus urgentes :
 
 ## Reste à faire, dans l'ordre
 
-1. Visa du chef sur le plan (19 questions).
-2. Lot 0 : Alexis corrige #450 selon le § 4.6 ; avenant des lettres au plan C ; protocole étendu à T4 et T5.
-3. Lots 1, 2, 5 et 6 en parallèle (§ 4.2).
+1. Visa du chef sur le plan (questions répondues).
+2. Lot 0 : Alexis corrige #450 selon le § 4.6 ; protocole étendu à T4 et T5.
+3. Lots 1, 1b, 2, 5 et 6 en parallèle (§ 4.2) ; le coordinateur attribue 1b et 6.
 
 ## Commandes pour le chef de projet
 
@@ -89,10 +87,10 @@ dans le dossier ..\travaux-planner\mob-finir-application.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/application/mob-finir-application.md et cette fiche
 (docs/sessions/2026-12-09-doc-mob-finir-application.md).
-Fait : plan (8 lots, 19 questions) ; relecture de #450 au § 4.6, verdict « à corriger ».
-Reste : visa du chef ; lot 0 (correction de #450 par Alexis, avenant des lettres A = Alexis, B = Whissy,
-C = chef au plan C, protocole T4 et T5) ; puis lots 1, 2, 5 et 6.
-Questions en attente : les 19 du § 3.
+Fait : plan (lots 0 à 7 et 1b), 20 questions répondues par le chef le 9 déc. ; relecture de #450 au § 4.6, verdict « à corriger ».
+Reste : visa du chef ; lot 0 (correction de #450 par Alexis, protocole T4 et T5 ; lettres gardées : A = Whissy,
+B = Alexis, C = chef) ; puis lots 1, 1b, 2, 5 et 6.
+Questions en attente : aucune ; visa du plan.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push ;
 aucun co-auteur Claude ni mention d'IA dans les commits.

@@ -5,15 +5,15 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) · bloc D du pilote, et ce qui le suit · demande du chef du 9 déc. 2026 (« l'objectif avant de poursuivre est de finir totalement l'app mobile ») |
 | Branche | `doc/mob-finir-application` ; identifiant à donner par le coordinateur |
 | Rédigé par | Claude (session Claude Code du chef), le 2026-12-09 |
-| **Validé** | en attente |
+| **Validé** | en attente du visa ; questions 1 à 20 répondues par le chef le 9 déc. au soir (outil de questions) |
 
 Ce plan est une **feuille de route** : il fixe ce que veut dire « l'application est finie », l'ordre des lots, qui fait quoi et ce qui reste à trancher. Chaque lot qui écrit du code garde son propre plan, ou un avenant, à faire valider avant le code (AGENTS.md, point 6).
 
 Réponses du chef du 9 déc. (soir), qui fondent ce plan :
 
-1. **Trois versions, puis deux, puis une.** La version C est l'application actuelle, faite par le chef. **Alexis fait la version A, Whissy la version B.** Le test va de A/B/C à A/B, et A ou B devient l'application. Les utilisateurs décident.
+1. **Trois versions, puis deux, puis une.** La version C est l'application actuelle, faite par le chef. **Alexis et Whissy font chacun une version.** Lettres gardées du plan C validé (question 1) : **A = Whissy, B = Alexis**, C = le chef. Le test va de A/B/C à A/B, et A ou B devient l'application. Les utilisateurs décident.
 2. **« Fini »** : l'étudiant **et** l'enseignant, complets.
-3. **Une interface par rôle**, mais tous les rôles n'ont pas besoin d'un écran d'accueil : une **étude** le dira.
+3. **Une interface par rôle**, mais tous les rôles n'ont pas besoin d'un écran d'accueil. Précisé (question 16) : l'accueil façon Odoo est pour le **site**, pour qui gère plusieurs applications ; sur le téléphone, l'accueil conçu le 9 déc. après-midi est gardé, avec des ajustements.
 4. **Le plan MOB-02 d'Alexis (#450)** : le relire correctement ; s'il ne code pas, on le code.
 5. **Premier usage réel.** Dans une première phase, l'application mobile est **la seule pièce de Planner insérée dans le fonctionnement de l'école pilote**. Les données viennent d'Odoo, les étudiants utilisent l'application, et le but est de **trouver les bugs**.
 
@@ -23,10 +23,10 @@ Réponses du chef du 9 déc. (soir), qui fondent ce plan :
 
 **Terminé** quand :
 
-1. **Étudiant complet**, vérifié sur un vrai téléphone (MOB-01) : entrer (MOB-07, MOB-11), lire sa journée et sa semaine, même sans réseau (MOB-06), en moins de 2 s à l'ouverture (MOB-03, EP-3), scanner l'appel, recevoir une notification, lire ses annonces, ses cours et ses documents sans envoi vers un tiers (MOB-09), et passer ses quiz. Le périmètre exact suit la question 7.
+1. **Étudiant complet**, vérifié sur un vrai téléphone (MOB-01) : entrer (MOB-07, MOB-11), lire sa journée et sa semaine, même sans réseau (MOB-06), en moins de 2 s à l'ouverture (MOB-03, EP-3), scanner l'appel, recevoir une notification, lire ses annonces, ses cours et ses documents sans envoi vers un tiers (MOB-09), passer ses quiz, voir ses absences et **déposer un justificatif**, que la scolarité accepte ou refuse (questions 7 et 20).
 2. **Enseignant complet**, vérifié de même : entrer (avec la double authentification si elle est activée, question 19), lire sa journée et sa semaine, faire l'appel en ligne (MOB-02), puis sans réseau (MOB-08 natif). Le périmètre exact suit la question 6.
 3. **Test A/B/C mené** : les trois versions sont mesurées par le même protocole ; le chef garde deux versions, puis une ; la version retenue est fusionnée sur `main` ; les deux autres restent sur leurs branches, et leur suppression revient au chef.
-4. **Étude des rôles livrée** : pour chaque rôle métier d'ADM-01, ce qu'il fait sur un téléphone et s'il lui faut un écran d'accueil (§ 4.4). Seuls l'étudiant et l'enseignant sont construits ici.
+4. **Étude courte des rôles livrée** : quels rôles métier d'ADM-01 ont l'application mobile, et pour quoi (§ 4.4). Seuls l'étudiant et l'enseignant sont construits ici.
 5. **Pilote mené** : les données de l'école, tirées d'Odoo, sont chargées sur l'installation de l'école. Les étudiants s'en servent pendant la durée fixée (question 15). Chaque bug trouvé est noté, corrigé avec son test de régression, et l'application est redistribuée. Le pilote se termine selon le critère de la question 15.
 
 ## 2. Ce qui existe
@@ -47,7 +47,7 @@ Lu sur `origin/main` `cdbc7b3c` (9 déc.), et sur les branches nommées.
   - `mob-ab-c-ecrans-manquants.md`, validé le 9 déc. ;
   - `mob-ab-c-demandes-9-dec.md`, quatre lots, non validé.
 - Les PR de Whissy **#460, #462, #463, #465 et #466 y sont fusionnées** : son style est déjà dans C.
-- **Écart de lettres.** Ce plan nomme **A = Whissy** (style) et **B = Alexis** (enseignant). Le chef a dit l'inverse le 9 déc. au soir : **A = Alexis, B = Whissy** (question 1).
+- **Lettres** : ce plan nomme **A = Whissy** et **B = Alexis** ; elles sont gardées (question 1).
 
 **Alexis** : branches sans PR, base `7a2fece2`, le 8 déc.
 
@@ -90,25 +90,26 @@ Le plan de MOB-02 (#450) n'est pas visé ; le code existe donc **avant le visa**
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | **Lettres des versions** : A = Alexis, B = Whissy, C = chef (9 déc. au soir), soit l'inverse de `mob-ab-c-version-c.md` | renommer partout : un avenant de deux lignes au plan C, et le protocole `docs/recette/comparaison-abc.md` | | lot 0 |
-| 2 | **Le travail de Whissy déjà fusionné dans C** (#460 à #466) | il reste dans C : ce sont ses choix pour C (avenant 2). B est **sa** version, sur sa branche `feat/mob-version-b`, qui part du socle commun (question 3) ; il y reprend ce qu'il veut de son propre travail | | lot 4 |
-| 3 | **Ce qui est commun aux trois versions** | un **socle commun sur `main`** : le serveur (routes), les règles pures et l'accès aux données (`auth/regles.js`, `api/donnees.js`, `cache.js`, le préchargement de MOB-06, `appel/statuts.js`, le coffre de MOB-08) et les clés de traduction. Ce qui diffère d'une version à l'autre : les écrans, le style, la navigation, l'ouverture. Ainsi la version retenue remplace les écrans des autres sans refaire la logique, et les mesures comparent des interfaces, pas des fonctions | | lot 1 |
-| 4 | **Périmètre de chaque version** | le même pour les trois : étudiant et enseignant, sur le socle commun. Le protocole ajoute deux tâches d'enseignant à T1 à T3 : T4 (ouvrir l'appel, marquer, fermer) et T5 (l'appel en mode avion, puis l'envoi) | | lot 4 |
-| 5 | **Qui juge, sur quelles données, quand** | tour A/B/C : l'équipe et cinq personnes, données fictives, même téléphone. Tour A/B : des étudiants et deux enseignants volontaires de l'école pilote, toujours sur données fictives. Le pilote réel ne tourne qu'avec la version retenue, pour ne jamais exposer des données réelles à deux versions. Dates à fixer par le chef | | lot 4 |
-| 6 | **« Enseignant complet »** | D3 (entrer, journée et semaine, appel en ligne) + MOB-08 natif (appel sans réseau, avec D5, D6, D7). « Classes », annonces à la classe et devoirs (bloc E) viennent **pendant** le pilote, quand leurs routes existent | | lots 2 et 3 |
-| 7 | **« Étudiant complet »** | ce que fait déjà l'application, plus MOB-06, MOB-03 et MOB-09, plus les écrans P1 de `mob-ab-c-ecrans-manquants.md` (validé). Les quatre lots de `mob-ab-c-demandes-9-dec.md` (offres, frise du calendrier, absences en diagrammes, Bibliothèque en archives) : au chef, un par un ; proposition : après le pilote, sauf ce que les étudiants réclament pendant | | lot 1 |
-| 8 | **Ce que lit l'enseignant** : #450 et son code lisent l'**état réel**, alors que la question 25 d'EDT-09 (décidée le 7 déc.) dit « mois publié : version publiée, appel compris », avec un seul module, `seancesDeLEnseignant.js` | MOB-02 lit l'état réel, **comme le site aujourd'hui** (décision A : hors studio, rien ne change). Sa fonction est renommée (`edtEnseignantMobile`) pour laisser le nom `seancesDeLEnseignant` à l'étape 9 d'EDT-09, qui basculera le site **et** l'application ensemble | | lot 2 |
-| 9 | **`expo-sqlite` avec SQLCipher**, déjà ajoutée sur `feat/mob-08-socle` sans visa (D5 : « dépendance au chef ») | le chef tranche sur un avenant de MOB-08 natif écrit par Alexis, avec la taille de l'APK avant et après et la preuve du chiffrement sur l'appareil (`PRAGMA cipher_version`). Rien n'est fusionné avant | | lot 3 |
-| 10 | **Comment les données d'Odoo arrivent** | un **export JSON** de l'école, validé contre les schémas de `etude/mob-odoo-hestim`, puis chargé par l'**import d'ADM-03** sur l'installation de l'école, et **publié** pour que les étudiants le voient. Rechargé chaque semaine, et à chaque changement de l'école. La synchronisation par l'API d'Odoo vient après le pilote | | lot 6 |
-| 11 | **Condition avant toute donnée réelle** (données personnelles d'étudiants, cadre légal du pays de l'école) | aucune donnée réelle avant l'accord écrit du chef, et avant la convention avec l'école sur les données. Jusque-là, données fictives. Ce plan ne donne aucun avis juridique | | lot 6 |
-| 12 | **Où tourne l'installation de l'école** | une installation à elle (D-01), déployée par le chef. Le chef dit sur quel serveur avant toute commande | | lot 6 |
-| 13 | **Distribution aux étudiants** | Android d'abord : test interne de Google Play, ou un APK signé distribué par l'école. La clé de signature reste hors du dépôt. iOS : à trancher (compte Apple, TestFlight). Les fiches « confidentialité » sont relues avant tout envoi (décision du 15 nov.) | | lot 7 |
-| 14 | **Comment les bugs remontent** | un formulaire hors du dépôt public, puis un tri par l'équipe. Chaque bug devient une issue anonymisée (aucun nom, aucune donnée réelle) et un correctif avec son test de régression. Le bouton « Signaler un problème » dans l'application : plus tard, s'il manque | | lot 7 |
-| 15 | **Durée du pilote et critère de fin** | quatre semaines de cours. Le pilote se termine quand aucun bug bloquant n'est ouvert depuis sept jours ; la liste des bugs non bloquants va au chef | | lot 7 |
-| 16 | **L'étude des rôles** (quels rôles ont un écran d'accueil sur le téléphone) | un document `docs/conception/application/etude-roles-mobile.md`, sans code (§ 4.4) | | lot 5 |
-| 17 | **MOB-02 : Alexis a codé avant le visa** | son code est gardé. Alexis corrige le plan selon le § 4.6, le chef le vise, puis Alexis rebase sur `main` et ouvre deux PR (A, puis B). On ne recode pas à sa place. Si Alexis ne reprend pas d'ici la date que fixe le chef, la session du chef reprend ses branches, sans les réécrire | | lot 2 |
-| 18 | **Qui fait quoi, Codex étant absent** | Alexis : version A, socle enseignant (MOB-02, MOB-08). Whissy : version B, MOB-09, MOB-01 (téléphone, D8). Session du chef : version C, socle étudiant (MOB-06, MOB-03), étude des rôles. ADM-03 et l'export d'Odoo : à attribuer par le coordinateur (bloc B) | | lot 0 |
-| 19 | **Double authentification des enseignants du pilote** : elle est seulement possible pour l'enseignant (`mfa.js:22`), obligatoire pour le personnel (`mfa.js:34`) | l'activer pour les enseignants du pilote, qui verront des listes d'étudiants : par consigne de l'école d'abord, puis une option de l'installation si le chef le veut (à concevoir à part, enjeu de sécurité) | | lot 7 |
+| 1 | **Lettres des versions** : A = Alexis, B = Whissy, C = chef (9 déc. au soir), soit l'inverse de `mob-ab-c-version-c.md` | renommer partout : un avenant de deux lignes au plan C, et le protocole `docs/recette/comparaison-abc.md` | **garder les lettres du plan C** : A = Whissy, B = Alexis, C = chef ; aucun avenant (9 déc.) | lot 0 |
+| 2 | **Le travail de Whissy déjà fusionné dans C** (#460 à #466) | il reste dans C : ce sont ses choix pour C (avenant 2). A est **sa** version, sur sa branche `feat/mob-version-a`, qui part du socle commun (question 3) ; il y reprend ce qu'il veut de son propre travail | selon la proposition (9 déc.) | lot 4 |
+| 3 | **Ce qui est commun aux trois versions** | un **socle commun sur `main`** : le serveur (routes), les règles pures et l'accès aux données (`auth/regles.js`, `api/donnees.js`, `cache.js`, le préchargement de MOB-06, `appel/statuts.js`, le coffre de MOB-08) et les clés de traduction. Ce qui diffère d'une version à l'autre : les écrans, le style, la navigation, l'ouverture. Ainsi la version retenue remplace les écrans des autres sans refaire la logique, et les mesures comparent des interfaces, pas des fonctions | oui, socle commun (9 déc.) | lot 1 |
+| 4 | **Périmètre de chaque version** | le même pour les trois : étudiant et enseignant, sur le socle commun. Le protocole ajoute deux tâches d'enseignant à T1 à T3 : T4 (ouvrir l'appel, marquer, fermer) et T5 (l'appel en mode avion, puis l'envoi) | même périmètre, T1 à T5 (9 déc.) | lot 4 |
+| 5 | **Qui juge, sur quelles données, quand** | tour A/B/C : l'équipe et cinq personnes, données fictives, même téléphone. Tour A/B : des étudiants et deux enseignants volontaires de l'école pilote, toujours sur données fictives. Le pilote réel ne tourne qu'avec la version retenue, pour ne jamais exposer des données réelles à deux versions. Dates à fixer par le chef | selon la proposition ; dates fixées par le chef (9 déc.) | lot 4 |
+| 6 | **« Enseignant complet »** | D3 (entrer, journée et semaine, appel en ligne) + MOB-08 natif (appel sans réseau, avec D5, D6, D7). « Classes », annonces à la classe et devoirs (bloc E) viennent **pendant** le pilote, quand leurs routes existent | D3 + appel hors ligne (9 déc.) | lots 2 et 3 |
+| 7 | **« Étudiant complet »** | ce que fait déjà l'application, plus MOB-06, MOB-03 et MOB-09, plus les écrans P1 de `mob-ab-c-ecrans-manquants.md` (validé). Les quatre lots de `mob-ab-c-demandes-9-dec.md` (offres, frise du calendrier, absences en diagrammes, Bibliothèque en archives) : au chef, un par un ; proposition : après le pilote, sauf ce que les étudiants réclament pendant | selon la proposition, **plus** les absences : l'étudiant dépose un justificatif, envoyé à l'école, vérifié ; accepté, l'absence est annulée (justifiée) (9 déc.) ; voir la question 20 et le lot 1b | lot 1 |
+| 8 | **Ce que lit l'enseignant** : #450 et son code lisent l'**état réel**, alors que la question 25 d'EDT-09 (décidée le 7 déc.) dit « mois publié : version publiée, appel compris », avec un seul module, `seancesDeLEnseignant.js` | MOB-02 lit l'état réel, **comme le site aujourd'hui** (décision A : hors studio, rien ne change). Sa fonction est renommée (`edtEnseignantMobile`) pour laisser le nom `seancesDeLEnseignant` à l'étape 9 d'EDT-09, qui basculera le site **et** l'application ensemble | état réel, bascule plus tard (9 déc.) | lot 2 |
+| 9 | **`expo-sqlite` avec SQLCipher**, déjà ajoutée sur `feat/mob-08-socle` sans visa (D5 : « dépendance au chef ») | le chef tranche sur un avenant de MOB-08 natif écrit par Alexis, avec la taille de l'APK avant et après et la preuve du chiffrement sur l'appareil (`PRAGMA cipher_version`). Rien n'est fusionné avant | avenant de MOB-08 puis visa (9 déc.) | lot 3 |
+| 10 | **Comment les données d'Odoo arrivent** | un **export JSON** de l'école, validé contre les schémas de `etude/mob-odoo-hestim`, puis chargé par l'**import d'ADM-03** sur l'installation de l'école, et **publié** pour que les étudiants le voient. Rechargé chaque semaine, et à chaque changement de l'école. La synchronisation par l'API d'Odoo vient après le pilote | export JSON + ADM-03 (9 déc.) | lot 6 |
+| 11 | **Condition avant toute donnée réelle** (données personnelles d'étudiants, cadre légal du pays de l'école) | aucune donnée réelle avant l'accord écrit du chef, et avant la convention avec l'école sur les données. Jusque-là, données fictives. Ce plan ne donne aucun avis juridique | accord écrit du chef + convention avec l'école (9 déc.) | lot 6 |
+| 12 | **Où tourne l'installation de l'école** | une installation à elle (D-01), déployée par le chef. Le chef dit sur quel serveur avant toute commande | installation dédiée, sur le serveur Debian (9 déc.) | lot 6 |
+| 13 | **Distribution aux étudiants** | Android d'abord : test interne de Google Play, ou un APK signé distribué par l'école. La clé de signature reste hors du dépôt. iOS : à trancher (compte Apple, TestFlight). Les fiches « confidentialité » sont relues avant tout envoi (décision du 15 nov.) | test interne de Google Play, Android d'abord (9 déc.) | lot 7 |
+| 14 | **Comment les bugs remontent** | un formulaire hors du dépôt public, puis un tri par l'équipe. Chaque bug devient une issue anonymisée (aucun nom, aucune donnée réelle) et un correctif avec son test de régression. Le bouton « Signaler un problème » dans l'application : plus tard, s'il manque | formulaire hors du dépôt (9 déc.) | lot 7 |
+| 15 | **Durée du pilote et critère de fin** | quatre semaines de cours. Le pilote se termine quand aucun bug bloquant n'est ouvert depuis sept jours ; la liste des bugs non bloquants va au chef | quatre semaines, sept jours sans bloquant (9 déc.) | lot 7 |
+| 16 | **L'étude des rôles** (quels rôles ont un écran d'accueil sur le téléphone) | un document `docs/conception/application/etude-roles-mobile.md`, sans code : pour chaque rôle, tâches, fréquence, accueil, application façon Odoo, IA | **l'accueil façon Odoo est pour le site**, pour qui gère plusieurs applications ou modules ; sur le téléphone, l'accueil conçu le 9 déc. après-midi est gardé, avec des ajustements (9 déc.) ; l'étude se réduit (§ 4.4) | lot 5 |
+| 17 | **MOB-02 : Alexis a codé avant le visa** | son code est gardé. Alexis corrige le plan selon le § 4.6, le chef le vise, puis Alexis rebase sur `main` et ouvre deux PR (A, puis B). On ne recode pas à sa place. Si Alexis ne reprend pas d'ici la date que fixe le chef, la session du chef reprend ses branches, sans les réécrire | garder, corriger, rebaser (9 déc.) | lot 2 |
+| 18 | **Qui fait quoi, Codex étant absent** | Alexis : version B, socle enseignant (MOB-02, MOB-08). Whissy : version A, MOB-09, MOB-01 (téléphone, D8). Session du chef : version C, socle étudiant (MOB-06, MOB-03), étude des rôles. ADM-03 et l'export d'Odoo : à attribuer par le coordinateur (bloc B) | selon la proposition, lettres gardées (9 déc.) | lot 0 |
+| 20 | **Justificatifs d'absence : qui vérifie ?** (réponse à la question 7) | la **scolarité** (rôle d'ADM-01) accepte ou refuse avec un motif ; l'étudiant et l'enseignant sont prévenus | la scolarité (9 déc.) | lot 1b |
+| 19 | **Double authentification des enseignants du pilote** : elle est seulement possible pour l'enseignant (`mfa.js:22`), obligatoire pour le personnel (`mfa.js:34`) | l'activer pour les enseignants du pilote, qui verront des listes d'étudiants : par consigne de l'école d'abord, puis une option de l'installation si le chef le veut (à concevoir à part, enjeu de sécurité) | consigne de l'école, option de l'installation plus tard (9 déc.) | lot 7 |
 
 ## 4. Solution
 
@@ -122,8 +123,8 @@ flowchart TB
         TR["Clés de traduction"]
     end
     subgraph V["Versions, une branche chacune"]
-        A["A · Alexis"]
-        B["B · Whissy"]
+        A["A · Whissy"]
+        B["B · Alexis"]
         C["C · chef"]
     end
     subgraph P["Pilote, école pilote"]
@@ -144,16 +145,17 @@ flowchart TB
 
 | Lot | Contenu | Qui | Dépend de | Plan |
 |---|---|---|---|---|
-| **0** | ce plan ; correction du plan MOB-02 (#450) ; renommage A/B/C ; protocole commun étendu à T4 et T5 | session du chef, Alexis | — | ce document, #450, avenant au plan C |
+| **0** | ce plan ; correction du plan MOB-02 (#450) ; protocole commun étendu à T4 et T5 | session du chef, Alexis | — | ce document, #450, `comparaison-abc.md` |
 | **1** | socle étudiant : préchargement de MOB-06 extrait de C vers `main` ; mesure de MOB-03 ; fusion de MOB-09 (#384) | session du chef, Whissy | lot 0 | plan C (validé), #384 |
+| **1b** | justificatifs d'absence : l'étudiant voit ses absences et dépose un justificatif ; la scolarité accepte ou refuse avec un motif ; accepté, l'absence devient justifiée (VSC-03 avancée, sans la part des parents) | à attribuer par le coordinateur | lot 0 ; question 20 | plan à part, **au chef** (fichiers personnels, parfois médicaux ; migration probable) |
 | **2** | socle enseignant : MOB-02 PR A (route et rôle), PR B (logique et écran d'appel de référence) | Alexis | lot 0, question 8 | #450 corrigé |
 | **3** | appel sans réseau sur le téléphone (MOB-08 natif) | Alexis | lot 2, question 9 | avenant de MOB-08 |
-| **4** | versions A, B et C sur le socle ; tour A/B/C, puis tour A/B ; fusion de la version retenue | Alexis, Whissy, session du chef | lots 1 et 2 (le lot 3 entre dans le tour A/B) | un plan court par version (écrans et style seulement) |
+| **4** | versions A, B et C sur le socle ; tour A/B/C, puis tour A/B ; fusion de la version retenue | Whissy (A), Alexis (B), session du chef (C) | lots 1 et 2 (le lot 3 entre dans le tour A/B) | un plan court par version (écrans et style seulement) |
 | **5** | étude des rôles | session du chef | — (en parallèle) | `etude-roles-mobile.md` |
 | **6** | données de l'école : schémas, export, import ADM-03, publication, sur l'installation de l'école | à attribuer (question 18) | questions 10 à 12 | ADM-03, `mob-odoo-hestim` |
 | **7** | pilote : distribution, usage, bugs, correctifs | équipe ; le chef distribue | lots 4 et 6 | fiche de pilote dans `docs/recette/` |
 
-Les lots 1, 2, 5 et 6 avancent ensemble. Le lot 4 attend le socle ; le lot 7 attend la version retenue et les données.
+Les lots 1, 1b, 2, 5 et 6 avancent ensemble. Le lot 4 attend le socle ; le lot 7 attend la version retenue et les données.
 
 ### 4.3 Le test A/B/C
 
@@ -162,19 +164,20 @@ Les lots 1, 2, 5 et 6 avancent ensemble. Le lot 4 attend le socle ; le lot 7 att
 - **Tour 2 (A/B)** : avec des utilisateurs de l'école pilote, sur données fictives (question 5). La version retenue est rebasée sur `main` et fusionnée ; les écrans des autres ne sont pas fusionnés.
 - Les versions ne touchent **que** leurs écrans, leur style et leur navigation. Une règle ou une route qui manque passe par le socle, dans une PR à part, pour les trois versions.
 
-### 4.4 L'étude des rôles
+### 4.4 L'étude des rôles (courte)
 
-Sortie : un tableau, un rôle par ligne, pour chaque rôle métier d'ADM-01 (les huit du 6 déc., plus les quatre de l'avenant du 7 déc.).
+Précision du chef (question 16, 9 déc.) : **l'accueil façon Odoo est pour le site**, pour les utilisateurs qui gèrent plusieurs applications ou modules ; il relève d'UIX-14, pas de ce plan. Sur le téléphone, l'écran d'accueil conçu l'après-midi du 9 déc. est gardé ; il ne reçoit que des ajustements, dans chaque version.
+
+L'étude se réduit donc à un tableau, un rôle métier d'ADM-01 par ligne (les huit du 6 déc., plus les quatre de l'avenant du 7 déc.) :
 
 | Colonne | Contenu |
 |---|---|
-| Tâches sur téléphone | ce que le rôle fait vraiment hors d'un bureau, avec la preuve : parcours par rôle, entretien, matrice d'ADM-01 |
+| Application mobile | **oui** (tâches faites hors d'un bureau), **non** (le site suffit) |
+| Tâches sur téléphone | avec la preuve : parcours par rôle, matrice d'ADM-01 |
 | Fréquence | chaque jour, chaque semaine, rarement |
-| Écran d'accueil | **oui** (plusieurs tâches, à trier) ; **non**, l'application s'ouvre sur sa tâche unique (exemple : le responsable des salles ouvre directement les réservations du jour) ; **pas d'application** (le site suffit) |
-| Application façon Odoo | l'application du rôle et ses actions, d'après UIX-14 |
 | IA utile | oui ou non, et pour quoi : entrée pour IAG plus tard, rien de construit ici |
 
-Elle s'appuie sur `docs/recette/parcours-par-role.md`, sur la matrice d'ADM-01 et sur la branche UIX-14. Elle ne construit que l'étudiant et l'enseignant. Les autres rôles deviennent des fonctions du module, inscrites par le coordinateur.
+Sources : `docs/recette/parcours-par-role.md` et la matrice d'ADM-01. Seuls l'étudiant et l'enseignant sont construits ; un autre rôle retenu devient une fonction du module, inscrite par le coordinateur.
 
 ### 4.5 Le pilote
 
@@ -221,7 +224,8 @@ Par ce plan : ce document seul. Par les lots, chacun selon son plan :
 
 | Lot | Fichiers principaux |
 |---|---|
-| 0 | `docs/conception/application/mob-02-enseignant.md` (#450) ; `mob-ab-c-version-c.md` (avenant des lettres) ; `docs/recette/comparaison-abc.md` |
+| 0 | `docs/conception/application/mob-02-enseignant.md` (#450) ; `docs/recette/comparaison-abc.md` |
+| 1b | selon son plan : service et routes des justificatifs, écran de l'étudiant, file de la scolarité |
 | 1 | `mobile/src/cache.js`, module de préchargement de MOB-06 ; `mobile/src/documents/Lecteur.jsx` (#384) |
 | 2 | `backend/services/planning/edtEnseignant.js`, `backend/routes/emploiDuTempsRoutes.js`, `mobile/src/auth/regles.js`, `mobile/src/api/donnees.js`, `mobile/src/appel/*` |
 | 3 | `mobile/src/appel/horsLigne/*` ; `mobile/package.json` et `app.json` si le chef accepte la dépendance |
@@ -237,6 +241,7 @@ Aucune migration par ce plan. Un import ADM-03 qui en demanderait une la réserv
 ## 7. Sécurité, isolation et exigences produit
 
 - **Données réelles** (pilote) : seulement après la question 11. Elles vivent sur l'installation de l'école, jamais dans le dépôt, dans une issue ou dans une capture. Les rapports de bugs sont anonymisés.
+- **Justificatifs d'absence** (lot 1b) : fichiers personnels, parfois médicaux. Ils restent sur l'installation de l'école ; seuls l'étudiant et la scolarité les lisent ; la durée de conservation est fixée par le chef dans le plan du lot.
 - **Mineurs** : le pilote est au supérieur. Si un étudiant mineur y est inscrit, la question remonte au chef avant le chargement.
 - **Rôles** : liste fermée `etudiant`, `enseignant`. `admin` et `personnel` restent refusés, avec un test.
 - **Double authentification** : obligatoire pour les rôles du personnel (`mfa.js:34`), seulement **possible** pour l'enseignant (`mfa.js:22`) ; question 19. Aucun secret n'est écrit sur le téléphone.
@@ -279,9 +284,9 @@ Public servi d'abord : le **supérieur**, une seule école (D-01). Rien n'est é
 
 ## 9. Étapes de livraison
 
-1. **Ce plan**, commité seul, puis visé par le chef (questions 1 à 19).
-2. **Lot 0** : #450 corrigé et visé ; avenant des lettres ; protocole étendu.
-3. **Lots 1, 2, 5 et 6 en parallèle.** Chaque PR est relue par le coordinateur et fusionnée par le chef.
+1. **Ce plan**, commité seul ; questions 1 à 20 répondues le 9 déc. ; visa du chef.
+2. **Lot 0** : #450 corrigé et visé ; protocole étendu.
+3. **Lots 1, 1b, 2, 5 et 6 en parallèle.** Chaque PR est relue par le coordinateur et fusionnée par le chef.
 4. **Lot 3**, après le visa de la dépendance.
 5. **Lot 4** : les trois versions ; tour 1, choix du chef ; tour 2, choix des utilisateurs ; fusion de la version retenue.
 6. **Lot 7** : le pilote, puis le bilan au chef.
@@ -292,7 +297,7 @@ Public servi d'abord : le **supérieur**, une seule école (D-01). Rien n'est é
 | Risque | Réduction |
 |---|---|
 | Trois versions qui divergent sur la logique, et un choix final qui oblige à tout refaire | socle commun sur `main` (question 3) : les versions ne portent que des écrans |
-| Le travail de Whissy fusionné dans C brouille la comparaison B/C | question 2 : sa version B a sa branche ; la fiche du tour dit ce qui vient de qui |
+| Le travail de Whissy fusionné dans C brouille la comparaison A/C | question 2 : sa version A a sa branche ; la fiche du tour dit ce qui vient de qui |
 | Le code d'Alexis est écrit avant le visa, et sa règle de lecture contredit EDT-09 | relecture du § 4.6 ; renommage ; bascule commune avec l'étape 9 |
 | L'import ADM-03 n'est pas prêt à temps (bloc B, Codex absent) | question 18 : attribution par le coordinateur ; en attendant, le tour A/B se fait sur données fictives |
 | Des données réelles fuient dans le dépôt public (capture, issue, exemple) | aucune donnée réelle avant la question 11 ; formulaire de bugs hors du dépôt ; `verifier-neutre` |
