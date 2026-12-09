@@ -53,9 +53,26 @@ describe('la pilule d\'onglets', () => {
     expect(hauteurOnglets()).toBe(PILULE_H + 12);
   });
 
-  test('aucun mouvement au changement d\'onglet : la barre ne déclare ni animation ni ressort (avenant 2, § 5)', () => {
+  test('transition fluide au changement d\'onglet (chef, 9 déc.), rien quand le téléphone demande moins de mouvement', () => {
     const barre = lire('navigation', 'BarreOnglets.jsx');
-    expect(barre).not.toMatch(/reanimated|withSpring|withTiming|Animated|LayoutAnimation/);
+    expect(barre).toMatch(/useReducedMotion/);
+    expect(barre).toMatch(/withSpring\(cible, RESSORT_PASTILLE\)/);
+    // eslint-disable-next-line global-require
+    const { animationOnglets } = require('../src/navigation/barre');
+    expect(animationOnglets(false)).toBe('shift');
+    expect(animationOnglets(true)).toBe('none');
+    const layout = lire('app', '(onglets)', '_layout.jsx');
+    expect(layout).toMatch(/animation: animationOnglets\(reduire\)/);
+  });
+
+  test('la pastille se pose au centre de la colonne de l\'onglet actif, dans la rangée', () => {
+    // eslint-disable-next-line global-require
+    const { xPastille, PAD_PILULE: pad } = require('../src/navigation/barre');
+    const largeur = 366;
+    const colonne = (largeur - 2 * pad) / 5;
+    expect(xPastille(0, largeur)).toBeCloseTo(pad + (colonne - PASTILLE.largeur) / 2);
+    expect(xPastille(4, largeur) + PASTILLE.largeur).toBeLessThanOrEqual(largeur - pad);
+    expect(xPastille(2, largeur) + PASTILLE.largeur / 2).toBeCloseTo(largeur / 2);
   });
 });
 

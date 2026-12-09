@@ -17,6 +17,24 @@ export const TAILLE_LIBELLE = 11;
 /** Le libellé rétrécit jusqu'à cette part de sa taille avant d'être coupé (320 px, texte agrandi) */
 export const RETRECISSEMENT_MIN = 0.8;
 export const LARGEUR_MIN_ONGLET = 48;
+/** Écart entre le haut d'une colonne et la pastille : l'icône est posée là, la pastille mobile s'y aligne */
+export const HAUT_PASTILLE = 6;
+
+/**
+ * Mouvement au changement d'onglet (chef, 9 déc. : « une animation fluide pour la transition ») :
+ * la pastille glisse vers l'onglet choisi, l'écran se décale légèrement. Revient sur le § 10 qui
+ * n'en voulait aucun. Ressort court : posé en moins de 300 ms, sans rebond visible.
+ */
+export const RESSORT_PASTILLE = { damping: 22, stiffness: 260, mass: 0.7 };
+
+/** Position horizontale de la pastille sous l'onglet `index`, dans une rangée de `largeur` px */
+export const xPastille = (index, largeur, nombre = ONGLETS_VISIBLES.length) => {
+  const colonne = (largeur - 2 * PAD_PILULE) / nombre;
+  return PAD_PILULE + index * colonne + (colonne - PASTILLE.largeur) / 2;
+};
+
+/** Transition des écrans d'onglet : léger décalage, rien si le téléphone demande moins de mouvement */
+export const animationOnglets = (reduire) => (reduire ? 'none' : 'shift');
 
 /** Écart sous la pilule : proche de la zone sûre du bas sur iPhone, jamais moins de 12 px */
 export const ecartBas = (insetBas = 0) => Math.max(insetBas - 8, 12);
