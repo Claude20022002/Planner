@@ -38,6 +38,12 @@ export const chargerSeances = async (du, au) => {
   };
 };
 
+/** Temps entre campus : { defaut_minutes, trajets: [{ minutes, campus_a, campus_b }] } */
+export const chargerTrajets = async () => {
+  const reponse = await planner('/campus/trajets');
+  return { defaut_minutes: reponse?.defaut_minutes, trajets: reponse?.trajets ?? [] };
+};
+
 export const chargerTableau = async (horizonJours, maintenant = new Date()) => chargerSeances(maintenant, ajouterJours(maintenant, horizonJours));
 
 /** Alertes non lues (reports, annulations, changements) */

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import { useTheme } from '../theme';
 import Icone from '../ui/Icone';
+import LigneTrajet from './LigneTrajet';
 import { infoSalle, libelleSalle } from './salle';
 import { textesEtudes } from './textes';
 
@@ -19,13 +20,14 @@ export default function BlocSalle({ seance }) {
   if (!libelle) return null;
 
   return (
-    <View className="bg-cellule rounded-petit px-4 py-3 flex-row items-start gap-3" accessibilityRole="text" accessibilityLabel={`${tx.titre}. ${libelle}`}>
+    <View className="bg-cellule rounded-petit px-4 py-3 flex-row items-start gap-3">
       <View className="w-10 h-10 rounded-pilule bg-fond items-center justify-center">
         <Icone de={MapPin} couleur={couleurs.accent} />
       </View>
       <View className="flex-1">
-        <Text className="text-lettre font-demi text-base">{tx.titre}</Text>
+        <Text className="text-lettre font-demi text-base" accessibilityRole="header">{tx.titre}</Text>
         <Text className="text-lettre-attenuee font-texte text-sm mt-0.5">{libelle}</Text>
+        <LigneTrajet seance={seance} />
       </View>
     </View>
   );

@@ -122,6 +122,8 @@ const fr = {
       horsLigne: 'Hors connexion : à voir quand le réseau revient.',
       erreur: 'Cette partie n’a pas pu s’afficher.',
       introuvable: 'Cette séance n’est plus dans votre planning.',
+      trajet_one: '{{count}} minute jusqu’au campus suivant',
+      trajet_other: '{{count}} minutes jusqu’au campus suivant',
     },
     // Sondage de l’enseignant à sa classe (lot EC-9)
     sondages: {
@@ -616,6 +618,8 @@ const en = {
       horsLigne: 'No connection: available when you are back online.',
       erreur: 'This part could not be loaded.',
       introuvable: 'This session is no longer in your schedule.',
+      trajet_one: '{{count}} minute to the next campus',
+      trajet_other: '{{count}} minutes to the next campus',
     },
     // Teacher's poll to their class (EC-9)
     sondages: {
