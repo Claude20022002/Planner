@@ -1,7 +1,7 @@
 // Rôle : une question de classe et sa réponse ; signalement (3 motifs) ; retrait de sa propre question.
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, ScrollView, Text, View } from 'react-native';
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
@@ -78,38 +78,51 @@ export default function FilDeQuestion() {
   const [etat, setEtat] = useState({ fil: null, chargement: true, erreur: false, horsLigne: false, cle: null });
   const [signalement, setSignalement] = useState({ ouvert: false, envoi: false, erreur: false, message: '', transmis: false, cible: 'question' });
   const [retrait, setRetrait] = useState({ envoi: false, erreur: false });
-
-  const charger = useCallback(async () => {
-    if (!idCours || !idGroupe || !idValide(idQuestion)) {
-      setEtat({ fil: null, chargement: false, erreur: true, horsLigne: false, cle: 'indisponible' });
-      return;
-    }
-    setEtat((e) => ({ ...e, chargement: !e.fil, erreur: false, horsLigne: false }));
-    try {
-      const fil = await chargerFil(idCours, idGroupe, idQuestion);
-      setEtat({ fil, chargement: false, erreur: false, horsLigne: false, cle: null });
-    } catch (erreur) {
-      // Un fil déjà affiché reste à l'écran si seul le rafraîchissement échoue
-      const cle = cleErreur(erreur);
-      setEtat((e) => ({
-        fil: e.fil,
-        chargement: false,
-        erreur: cle !== 'hors_ligne' && !e.fil,
-        horsLigne: cle === 'hors_ligne',
-        cle,
-      }));
-    }
-  }, [idCours, idGroupe, idQuestion]);
-
-  useFocusEffect(useCallback(() => {
-    charger();
-  }, [charger]));
+  const [essai, setEssai] = useState(0);
+  // Changement de fil : on remet l'écran pendant le rendu, pas dans un effet (le lint l'interdit).
+  const cleFil = `${idCours ?? ''}-${idGroupe ?? ''}-${idQuestion}`;
+  const [cleVue, setCleVue] = useState(cleFil);
+  if (cleVue !== cleFil) {
+    setCleVue(cleFil);
+    setEtat({ fil: null, chargement: true, erreur: false, horsLigne: false, cle: null });
+    setSignalement({ ouvert: false, envoi: false, erreur: false, message: '', transmis: false, cible: 'question' });
+    setRetrait({ envoi: false, erreur: false });
+  }
+  const invalide = !idCours || !idGroupe || !idValide(idQuestion);
 
   useEffect(() => {
-    setSignalement({ ouvert: false, envoi: false, erreur: false, message: '', transmis: false, cible: 'question' });
-  }, [idQuestion]);
+    if (invalide) return undefined;
+    let fini = false;
+    (async () => {
+      try {
+        const fil = await chargerFil(idCours, idGroupe, idQuestion);
+        if (!fini) setEtat({ fil, chargement: false, erreur: false, horsLigne: false, cle: null });
+      } catch (erreur) {
+        if (fini) return;
+        const cle = cleErreur(erreur);
+        setEtat((e) => ({
+          fil: e.fil,
+          chargement: false,
+          erreur: cle !== 'hors_ligne' && !e.fil,
+          horsLigne: cle === 'hors_ligne',
+          cle,
+        }));
+      }
+    })();
+    return () => {
+      fini = true;
+    };
+  }, [idCours, idGroupe, idQuestion, invalide, essai]);
 
-  const { fil, chargement, erreur, horsLigne, cle } = etat;
+  const recharger = () => {
+    setEtat({ fil: null, chargement: true, erreur: false, horsLigne: false, cle: null });
+    setEssai((n) => n + 1);
+  };
+
+  const { fil, horsLigne } = etat;
+  const chargement = !invalide && etat.chargement;
+  const erreur = invalide || etat.erreur;
+  const cle = invalide ? 'indisponible' : etat.cle;
   const langue = i18n.language;
 
   const envoyerSignalement = async (motif) => {
@@ -163,7 +176,7 @@ export default function FilDeQuestion() {
         {(erreur || horsLigne) && !fil && !chargement ? (
           <View className="gap-3">
             <Message>{horsLigne ? tx.fil.horsLigne : (cle === 'indisponible' ? tx.liste.indisponible : tx.fil.echec)}</Message>
-            <Appui onPress={() => charger()} haptique accessibilityRole="button" accessibilityLabel={tx.fil.reessayer} className="self-start min-h-[48px] justify-center bg-accent rounded-pilule px-5 py-3">
+            <Appui onPress={recharger} haptique accessibilityRole="button" accessibilityLabel={tx.fil.reessayer} className="self-start min-h-[48px] justify-center bg-accent rounded-pilule px-5 py-3">
               <Text className="text-sur-accent font-demi text-base">{tx.fil.reessayer}</Text>
             </Appui>
           </View>
