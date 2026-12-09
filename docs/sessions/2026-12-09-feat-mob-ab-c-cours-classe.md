@@ -30,6 +30,7 @@ Plan court posté dans #459, **validé par le coordinateur le 9 déc. à 13 h 25
 - `node scripts/verifier-neutre.mjs` : propre.
 - Émulateur Android (Expo Go 58, serveur local, compte étudiant fictif du seed, classe CPI-1-ANA1 ouverte par lien) : à 411 dp en clair ; à **320 dp avec le texte à 200 %**, en **clair et en sombre** : carte, pastille, choix et bouton lisibles, la page défile ; cocher un choix (bord accent, `circle-dot`, bouton actif) ; envoyer (merci affiché) ; retour vers Aujourd'hui. iPhone pas vu.
 - **Base locale seulement** (rien dans le dépôt) : `sondages_actifs` passé à 1 et un sondage fictif (id 1, cours 1, groupe 2, trois choix) ajouté dans `planner_mysql` ; serveur local relancé depuis `planner\backend` pour vider le cache de l'identité de l'école. Aucune capture dans le dépôt ni dans la PR.
+- Après l'ouverture de #465, à la demande de Whissy : le sondage fictif (ses choix et la réponse d'essai) est retiré de la base locale, `sondages_actifs` est remis à 0, et le serveur local est relancé (l'API répond « sondages éteints » pour la classe).
 
 ## Trouvé, hors de ce lot
 
@@ -44,7 +45,8 @@ Plan court posté dans #459, **validé par le coordinateur le 9 déc. à 13 h 25
 
 ## État laissé
 
-- Branche prête à pousser ; PR vers `feat/mob-ab-c`.
+- PR #465 ouverte vers `feat/mob-ab-c`, sans relecture pour l'instant.
+- **Lot suivant** (coordinateur dans #459, 9 déc. à 13 h 50, décision du chef de 13 h 49) : conception « Mes cours et supports », à la Google Classroom, dans `docs/conception/application/mob-ab-c-cours-et-supports.md`, PR à part vers `feat/mob-ab-c`. Le chef valide ; aucun code avant son « validé ». À ouvrir dans une nouvelle session.
 - Le § 15 de `feat/mob-ab-c` dit encore « à valider » : la correction est dans les commits de `feat/mob-ab-c-acces` que l'intégrateur reprend. Ce lot n'y touche pas (il ajoute seulement le § 15.1 après le § 15).
 - Services lancés sur le PC : Metro (depuis ce dossier), serveur local (`planner\backend`), émulateur `essai_planner`, Docker `planner_mysql`. Le Metro de `mob-ab-c-acces` a été arrêté.
 
