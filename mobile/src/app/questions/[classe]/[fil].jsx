@@ -7,13 +7,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import { localeEcran } from '../../../../../shared/dates.js';
 import Ecran, { Message } from '../../../board/Ecran';
-import { idValide, lireClasse, libelleAuteur, libelleEtat, MOTIFS, peutRetirer } from '../../../questions/logique';
+import { cleErreur, idValide, lireClasse, libelleAuteur, libelleEtat, MOTIFS, peutRetirer } from '../../../questions/logique';
 import { chargerFil, retirerQuestion, signalerQuestion } from '../../../questions/api';
 import { textesQuestions } from '../../../questions/textes';
 import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
 import Icone from '../../../ui/Icone';
-import { reussir, toucher } from '../../../ui/haptique';
 import { SqueletteCarte } from '../../../ui/Squelette';
 
 const dateLongue = (iso, langue) => (iso ? new Date(iso).toLocaleString(localeEcran(langue), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '');
@@ -31,7 +30,7 @@ function Bouton({ libelle, onPress, principal = false, destructif = false }) {
   );
 }
 
-function PanneauSignalement({ tx, envoi, erreur, transmis, onEnvoyer, onAnnuler }) {
+function PanneauSignalement({ tx, envoi, erreur, message, transmis, onEnvoyer, onAnnuler }) {
   const [motif, setMotif] = useState(null);
   const ts = tx.fil.signalement;
   if (transmis) return <Message>{ts.envoye}</Message>;
@@ -56,7 +55,7 @@ function PanneauSignalement({ tx, envoi, erreur, transmis, onEnvoyer, onAnnuler 
           );
         })}
       </View>
-      {erreur ? <Text className="text-annule font-texte text-sm">{ts.erreur}</Text> : null}
+      {erreur ? <Text className="text-annule font-texte text-sm">{message || ts.erreur}</Text> : null}
       <View className="flex-row flex-wrap gap-2">
         <Bouton libelle={envoi ? tx.poser.envoi : ts.envoyer} principal onPress={() => motif && !envoi && onEnvoyer(motif)} />
         <Bouton libelle={tx.fil.annuler} onPress={onAnnuler} />
@@ -72,46 +71,61 @@ export default function FilDeQuestion() {
   const margeBas = useSafeAreaInsets().bottom;
   const params = useLocalSearchParams();
   const tx = textesQuestions(i18n.language).questions;
-  const classe = lireClasse(params.classe);
+  const classe = lireClasse(typeof params.classe === 'string' ? params.classe : '');
   const idQuestion = typeof params.fil === 'string' ? params.fil : '';
-  const [etat, setEtat] = useState({ fil: null, chargement: true, erreur: false });
-  const [signalement, setSignalement] = useState({ ouvert: false, envoi: false, erreur: false, transmis: false, cible: 'question' });
+  const idCours = classe?.idCours;
+  const idGroupe = classe?.idGroupe;
+  const [etat, setEtat] = useState({ fil: null, chargement: true, erreur: false, horsLigne: false, cle: null });
+  const [signalement, setSignalement] = useState({ ouvert: false, envoi: false, erreur: false, message: '', transmis: false, cible: 'question' });
   const [retrait, setRetrait] = useState({ envoi: false, erreur: false });
 
   const charger = useCallback(async () => {
-    if (!classe || !idValide(idQuestion)) {
-      setEtat({ fil: null, chargement: false, erreur: true });
+    if (!idCours || !idGroupe || !idValide(idQuestion)) {
+      setEtat({ fil: null, chargement: false, erreur: true, horsLigne: false, cle: 'indisponible' });
       return;
     }
-    setEtat((e) => ({ ...e, chargement: !e.fil, erreur: false }));
+    setEtat((e) => ({ ...e, chargement: !e.fil, erreur: false, horsLigne: false }));
     try {
-      const fil = await chargerFil(classe.idCours, classe.idGroupe, idQuestion);
-      setEtat({ fil, chargement: false, erreur: false });
-    } catch {
+      const fil = await chargerFil(idCours, idGroupe, idQuestion);
+      setEtat({ fil, chargement: false, erreur: false, horsLigne: false, cle: null });
+    } catch (erreur) {
       // Un fil déjà affiché reste à l'écran si seul le rafraîchissement échoue
-      setEtat((e) => ({ fil: e.fil, chargement: false, erreur: !e.fil }));
+      const cle = cleErreur(erreur);
+      setEtat((e) => ({
+        fil: e.fil,
+        chargement: false,
+        erreur: cle !== 'hors_ligne' && !e.fil,
+        horsLigne: cle === 'hors_ligne',
+        cle,
+      }));
     }
-  }, [classe?.idCours, classe?.idGroupe, idQuestion]);
+  }, [idCours, idGroupe, idQuestion]);
 
   useFocusEffect(useCallback(() => {
     charger();
   }, [charger]));
 
   useEffect(() => {
-    setSignalement({ ouvert: false, envoi: false, erreur: false, transmis: false, cible: 'question' });
+    setSignalement({ ouvert: false, envoi: false, erreur: false, message: '', transmis: false, cible: 'question' });
   }, [idQuestion]);
 
-  const { fil, chargement, erreur } = etat;
+  const { fil, chargement, erreur, horsLigne, cle } = etat;
   const langue = i18n.language;
 
   const envoyerSignalement = async (motif) => {
-    setSignalement((s) => ({ ...s, envoi: true, erreur: false }));
+    setSignalement((s) => ({ ...s, envoi: true, erreur: false, message: '' }));
     try {
-      await signalerQuestion(classe.idCours, classe.idGroupe, idQuestion, { cible: signalement.cible, motif });
-      reussir();
+      const recu = await signalerQuestion(idCours, idGroupe, idQuestion, { cible: signalement.cible, motif });
+      if (!recu?.transmis) throw new Error('transmis');
       setSignalement((s) => ({ ...s, envoi: false, transmis: true }));
-    } catch {
-      setSignalement((s) => ({ ...s, envoi: false, erreur: true }));
+    } catch (erreurEnvoi) {
+      const cleEnvoi = cleErreur(erreurEnvoi);
+      setSignalement((s) => ({
+        ...s,
+        envoi: false,
+        erreur: true,
+        message: cleEnvoi === 'hors_ligne' ? tx.poser.hors_ligne : tx.fil.signalement.erreur,
+      }));
     }
   };
 
@@ -141,11 +155,24 @@ export default function FilDeQuestion() {
   return (
     <Ecran titre={fil?.titre ? Array.from(fil.titre).slice(0, 40).join('') : tx.titre} droite={retour} espaces={false}>
       <ScrollView className="flex-1 bg-fond" contentContainerStyle={{ paddingBottom: margeBas + 24, paddingHorizontal: 16, paddingTop: 12, gap: 16 }}>
-        {chargement && !fil ? <SqueletteCarte /> : null}
-        {erreur && !fil ? <Message>{tx.fil.echec}</Message> : null}
+        {chargement && !fil ? (
+          <View accessible accessibilityRole="progressbar" accessibilityLabel={tx.fil.chargement}>
+            <SqueletteCarte />
+          </View>
+        ) : null}
+        {(erreur || horsLigne) && !fil && !chargement ? (
+          <View className="gap-3">
+            <Message>{horsLigne ? tx.fil.horsLigne : (cle === 'indisponible' ? tx.liste.indisponible : tx.fil.echec)}</Message>
+            <Appui onPress={() => charger()} haptique accessibilityRole="button" accessibilityLabel={tx.fil.reessayer} className="self-start min-h-[48px] justify-center bg-accent rounded-pilule px-5 py-3">
+              <Text className="text-sur-accent font-demi text-base">{tx.fil.reessayer}</Text>
+            </Appui>
+          </View>
+        ) : null}
 
         {fil ? (
           <>
+            <Text className="text-lettre-attenuee font-texte text-sm">{tx.confidentialite}</Text>
+            {horsLigne ? <Message discret>{tx.fil.horsLigne}</Message> : null}
             <View className="bg-cellule rounded-carte p-4 gap-2">
               <Text className="text-lettre-attenuee font-texte text-sm">
                 {[libelleEtat(fil.etat, tx), libelleAuteur(fil.auteur, tx), dateLongue(fil.cree_le, langue)].filter(Boolean).join(' · ')}
@@ -170,13 +197,11 @@ export default function FilDeQuestion() {
 
             {!signalement.ouvert && !signalement.transmis ? (
               <View className="flex-row flex-wrap gap-2">
-                {!fil.auteur?.est_moi ? (
-                  <Bouton libelle={tx.fil.signaler} onPress={() => setSignalement((s) => ({ ...s, ouvert: true, cible: 'question', erreur: false }))} />
+                <Bouton libelle={tx.fil.signaler} onPress={() => setSignalement((s) => ({ ...s, ouvert: true, cible: 'question', erreur: false, message: '', transmis: false }))} />
+                {fil.reponse ? (
+                  <Bouton libelle={tx.fil.signalerReponse} onPress={() => setSignalement((s) => ({ ...s, ouvert: true, cible: 'reponse', erreur: false, message: '', transmis: false }))} />
                 ) : null}
-                {fil.reponse && !fil.reponse.auteur?.est_moi ? (
-                  <Bouton libelle={tx.fil.signalerReponse} onPress={() => setSignalement((s) => ({ ...s, ouvert: true, cible: 'reponse', erreur: false }))} />
-                ) : null}
-                {peutRetirer(fil) ? <Bouton libelle={tx.fil.retirer} destructif onPress={() => { toucher(); demanderRetrait(); }} /> : null}
+                {peutRetirer(fil) ? <Bouton libelle={tx.fil.retirer} destructif onPress={demanderRetrait} /> : null}
               </View>
             ) : null}
             {retrait.erreur ? <Text className="text-annule font-texte text-sm">{tx.fil.retirerErreur}</Text> : null}
@@ -186,6 +211,7 @@ export default function FilDeQuestion() {
                 tx={tx}
                 envoi={signalement.envoi}
                 erreur={signalement.erreur}
+                message={signalement.message}
                 transmis={signalement.transmis}
                 onEnvoyer={envoyerSignalement}
                 onAnnuler={() => setSignalement((s) => ({ ...s, ouvert: false, erreur: false }))}

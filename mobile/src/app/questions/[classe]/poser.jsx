@@ -1,13 +1,14 @@
 // Rôle : poser une question de classe (titre ≤ 120, texte ≤ 2 000) ; le brouillon reste si l'envoi échoue.
 import { useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import * as Network from 'expo-network';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran, { Message } from '../../../board/Ecran';
 import { poserQuestion, nouvelleReference } from '../../../questions/api';
-import { cleErreur, LIMITE_TEXTE, LIMITE_TITRE, lireClasse, longueur, valideBrouillon } from '../../../questions/logique';
+import { cleErreur, LIMITE_TEXTE, LIMITE_TITRE, lireClasse, longueur, reseauCoupe, valideBrouillon } from '../../../questions/logique';
 import { textesQuestions } from '../../../questions/textes';
 import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
@@ -28,6 +29,7 @@ export default function PoserQuestion() {
   // Même référence pour tous les essais d'un même texte : le serveur renvoie la question déjà créée.
   // Un texte modifié reçoit une nouvelle référence, pour ne pas écraser une question déjà publiée.
   const reference = useRef({ valeur: null, titre: '', texte: '' });
+  const verrou = useRef(false);
 
   const verification = valideBrouillon(brouillon);
   const erreurs = montrer ? verification.erreurs : {};
@@ -41,14 +43,26 @@ export default function PoserQuestion() {
 
   const envoyer = async () => {
     setMontrer(true);
-    if (envoi.en_cours || !verification.ok || !classe) return;
+    if (verrou.current || !verification.ok || !classe) return;
     const titre = brouillon.titre.trim();
     const texte = brouillon.texte.trim();
+    // Même texte : même référence, y compris après un refus hors ligne.
     if (reference.current.valeur == null || reference.current.titre !== titre || reference.current.texte !== texte) {
       reference.current = { valeur: nouvelleReference(), titre, texte };
     }
-    setEnvoi({ en_cours: true, message: '', ok: false });
+    verrou.current = true;
     try {
+      let coupe = false;
+      try {
+        coupe = reseauCoupe(await Network.getNetworkStateAsync());
+      } catch {
+        coupe = false;
+      }
+      if (coupe) {
+        setEnvoi({ en_cours: false, message: tx.poser.hors_ligne, ok: false });
+        return;
+      }
+      setEnvoi({ en_cours: true, message: '', ok: false });
       await poserQuestion(classe.idCours, classe.idGroupe, { titre, texte, reference_demande: reference.current.valeur });
       reussir();
       setEnvoi({ en_cours: false, message: '', ok: true });
@@ -58,6 +72,8 @@ export default function PoserQuestion() {
       // Hors ligne, le message dit déjà que le texte est gardé
       const message = cle === 'hors_ligne' ? tx.poser.hors_ligne : `${tx.poser[cle] ?? tx.poser.erreur} ${tx.poser.gardee}`;
       setEnvoi({ en_cours: false, message, ok: false });
+    } finally {
+      verrou.current = false;
     }
   };
 
@@ -100,12 +116,14 @@ export default function PoserQuestion() {
     <Ecran titre={tx.poser.titre} droite={retour} espaces={false}>
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView className="flex-1 bg-fond" keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: margeBas + 24 }}>
-          {champ('titre', LIMITE_TITRE, tx.poser.champTitre, 1)}
-          {champ('texte', LIMITE_TEXTE, tx.poser.champTexte, 6)}
+          <Text className="text-lettre-attenuee font-texte text-sm">{tx.confidentialite}</Text>
+          {!classe ? <Message>{tx.poser.indisponible}</Message> : null}
+          {classe ? champ('titre', LIMITE_TITRE, tx.poser.champTitre, 1) : null}
+          {classe ? champ('texte', LIMITE_TEXTE, tx.poser.champTexte, 6) : null}
 
           {envoi.message ? <Message>{envoi.message}</Message> : null}
 
-          <Appui
+          {classe ? <Appui
             onPress={envoyer}
             haptique
             accessibilityRole="button"
@@ -115,7 +133,7 @@ export default function PoserQuestion() {
           >
             {envoi.en_cours ? <ActivityIndicator color={couleurs.surAccent} /> : null}
             <Text className="text-sur-accent font-demi text-base">{envoi.en_cours ? tx.poser.envoi : tx.poser.envoyer}</Text>
-          </Appui>
+          </Appui> : null}
         </ScrollView>
       </KeyboardAvoidingView>
     </Ecran>

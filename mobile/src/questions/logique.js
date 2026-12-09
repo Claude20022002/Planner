@@ -27,8 +27,17 @@ export const lireClasse = (valeur) => {
 
 export const idValide = (valeur) => ENTIER.test(String(valeur ?? ''));
 
-/** Le filtre « Toutes » n'envoie aucun paramètre. */
-export const filtreServeur = (filtre) => (filtre === 'toutes' ? undefined : filtre);
+/** Le filtre « Toutes » n'envoie aucun paramètre ; un filtre inconnu non plus. */
+export const filtreServeur = (filtre) => (filtre === 'sans_reponse' || filtre === 'avec_reponse' ? filtre : undefined);
+
+/** Premier texte d'un paramètre de route (Expo peut donner une chaîne ou une liste). */
+export const parametre = (valeur) => {
+  const brut = Array.isArray(valeur) ? valeur[0] : valeur;
+  return typeof brut === 'string' ? brut : '';
+};
+
+/** Réseau coupé ou injoignable. Inconnu (`null`) : on laisse l'appel partir. */
+export const reseauCoupe = (etat) => etat?.isConnected === false || etat?.isInternetReachable === false;
 
 /** Longueur en caractères (points de code), comme le serveur. */
 export const longueur = (texte) => Array.from(String(texte ?? '')).length;
@@ -72,10 +81,11 @@ export const peutRetirer = (fil) => fil?.auteur?.est_moi === true;
 
 /** Erreur d'API → clé de message : hors ligne, plafond, indisponible, invalide ou erreur générique. */
 export const cleErreur = (erreur) => {
-  if (erreur?.code === 'RESEAU') return 'hors_ligne';
-  if (erreur?.code === 'PLAFOND_QUESTIONS' || erreur?.statut === 429) return 'plafond';
-  if (erreur?.statut === 404) return 'indisponible';
-  if (erreur?.statut === 400) return 'invalide';
+  const statut = erreur?.statut ?? erreur?.status;
+  if (erreur?.code === 'RESEAU' || statut === 0) return 'hors_ligne';
+  if (erreur?.code === 'PLAFOND_QUESTIONS' || statut === 429) return 'plafond';
+  if (statut === 404 || statut === 403) return 'indisponible';
+  if (statut === 400) return 'invalide';
   return 'erreur';
 };
 

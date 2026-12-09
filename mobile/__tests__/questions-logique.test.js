@@ -11,9 +11,11 @@ import {
   libelleEtat,
   lireClasse,
   longueur,
+  parametre,
   peutRetirer,
   referenceValide,
   remplir,
+  reseauCoupe,
   valideBrouillon,
   LIMITE_TEXTE,
   LIMITE_TITRE,
@@ -45,6 +47,7 @@ describe('filtreServeur', () => {
     expect(filtreServeur('toutes')).toBeUndefined();
     expect(filtreServeur('sans_reponse')).toBe('sans_reponse');
     expect(filtreServeur('avec_reponse')).toBe('avec_reponse');
+    expect(filtreServeur('autre')).toBeUndefined();
   });
 });
 
@@ -110,8 +113,23 @@ describe('cleErreur', () => {
   it('404 → indisponible ; 400 → invalide ; le reste → erreur', () => {
     expect(cleErreur({ statut: 404 })).toBe('indisponible');
     expect(cleErreur({ statut: 400 })).toBe('invalide');
+    expect(cleErreur({ statut: 403 })).toBe('indisponible');
+    expect(cleErreur({ statut: 0, code: 'RESEAU' })).toBe('hors_ligne');
     expect(cleErreur({ statut: 500 })).toBe('erreur');
     expect(cleErreur(undefined)).toBe('erreur');
+  });
+});
+
+describe('réseau et paramètres de route', () => {
+  it('une coupure est un refus d’envoi ; un état inconnu laisse l’appel partir', () => {
+    expect(reseauCoupe({ isConnected: false })).toBe(true);
+    expect(reseauCoupe({ isConnected: true, isInternetReachable: false })).toBe(true);
+    expect(reseauCoupe({ isConnected: true, isInternetReachable: null })).toBe(false);
+    expect(reseauCoupe(null)).toBe(false);
+  });
+  it('parametre prend la première chaîne', () => {
+    expect(parametre(['12-34', 'autre'])).toBe('12-34');
+    expect(parametre(undefined)).toBe('');
   });
 });
 
@@ -154,5 +172,11 @@ describe('textes FR et EN : même structure de clés', () => {
   it('la confidentialité suit le serveur : l’étudiant n’est pas nommé, le signalement va aux responsables', () => {
     expect(fr.questions.auteurs.etudiant).toBe('Un étudiant');
     expect(fr.questions.fil.signalement.aide).toContain('responsables de filière');
+    expect(fr.questions.fil.signalement.envoye).toBe('Signalement transmis.');
+    const interdit = /anonyme|anonymous|modéré|modere|moderated/i;
+    expect(fr.questions.confidentialite).not.toMatch(interdit);
+    expect(en.questions.confidentialite).not.toMatch(interdit);
+    expect(fr.questions.confidentialite).toContain('n’est pas affiché');
+    expect(fr.questions.confidentialite).toContain('responsable de filière');
   });
 });

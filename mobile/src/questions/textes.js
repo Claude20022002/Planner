@@ -1,7 +1,10 @@
 /**
- * Textes de l'écran des questions de classe (COU-04), français et anglais. Les phrases sur la
- * confidentialité suivent le serveur : l'étudiant n'est pas nommé (lecture.js) ; un signalement va
- * à la file privée des responsables de filière (moderation.js).
+ * Textes de l'écran des questions de classe (COU-04), français et anglais.
+ * Confidentialité, d'après le serveur (rien de plus) :
+ * - lecture.js l. 37 : le nom n'est rempli que si l'auteur est enseignant ;
+ * - lecture.js l. 43 : la réponse visible nomme l'enseignant ;
+ * - moderation.js l. 1 et l. 69 : file privée, le responsable de filière reçoit le nom ;
+ * - ecriture.js l. 77 : un signalement répond { transmis: true }, sans décision.
  */
 export const fr = {
   questions: {
@@ -15,6 +18,7 @@ export const fr = {
       votre_question_a_recu_une_reponse: 'Réponse reçue',
     },
     auteurs: { vous: 'Vous', etudiant: 'Un étudiant', enseignant: 'Enseignant' },
+    confidentialite: 'Le nom d’un étudiant n’est pas affiché. Le nom de l’enseignant l’est. Un responsable de filière peut identifier l’auteur d’un contenu signalé.',
     liste: {
       chargement: 'Chargement des questions…',
       echec: 'Impossible de charger les questions.',
@@ -24,11 +28,14 @@ export const fr = {
       suivantes: 'Afficher les suivantes',
       poser: 'Poser une question',
       horsLigne: 'Hors ligne. Dernière mise à jour : {{heure}}.',
+      horsLigneVide: 'Hors ligne. Les questions se chargeront au retour du réseau.',
       indisponible: 'Les questions ne sont pas ouvertes pour cette classe.',
     },
     fil: {
       chargement: 'Chargement de la question…',
       echec: 'Impossible d’ouvrir cette question.',
+      reessayer: 'Réessayer',
+      horsLigne: 'Hors ligne. Cette question se chargera au retour du réseau.',
       reponse: 'Réponse de l’enseignant',
       sansReponse: 'Pas encore de réponse.',
       signaler: 'Signaler',
@@ -43,7 +50,7 @@ export const fr = {
         aide: 'Votre signalement est transmis aux responsables de filière.',
         motifs: { contenu_personnel: 'Contenu personnel', comportement: 'Comportement', autre: 'Autre' },
         envoyer: 'Envoyer le signalement',
-        envoye: 'Signalement transmis. Merci.',
+        envoye: 'Signalement transmis.',
         erreur: 'Le signalement n’a pas pu être envoyé. Réessayez.',
       },
     },
@@ -85,6 +92,7 @@ export const en = {
       votre_question_a_recu_une_reponse: 'Answer received',
     },
     auteurs: { vous: 'You', etudiant: 'A student', enseignant: 'Teacher' },
+    confidentialite: 'A student’s name is not shown. A teacher’s name is. A programme leader can identify the author of reported content.',
     liste: {
       chargement: 'Loading questions…',
       echec: 'Could not load questions.',
@@ -94,11 +102,14 @@ export const en = {
       suivantes: 'Show more',
       poser: 'Ask a question',
       horsLigne: 'Offline. Last updated: {{heure}}.',
+      horsLigneVide: 'Offline. Questions will load when the network returns.',
       indisponible: 'Questions are not open for this class.',
     },
     fil: {
       chargement: 'Loading the question…',
       echec: 'Could not open this question.',
+      reessayer: 'Try again',
+      horsLigne: 'Offline. This question will load when the network returns.',
       reponse: 'Teacher’s answer',
       sansReponse: 'No answer yet.',
       signaler: 'Report',
@@ -113,7 +124,7 @@ export const en = {
         aide: 'Your report is sent to the programme leaders.',
         motifs: { contenu_personnel: 'Personal content', comportement: 'Behaviour', autre: 'Other' },
         envoyer: 'Send the report',
-        envoye: 'Report sent. Thank you.',
+        envoye: 'Report sent.',
         erreur: 'The report could not be sent. Try again.',
       },
     },
