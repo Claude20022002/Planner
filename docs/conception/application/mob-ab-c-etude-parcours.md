@@ -124,3 +124,57 @@ Avant toute dépendance : compatibilité avec la SDK 58 lue dans la documentatio
 4. Mesures (ouverture, poids) et comparaison A/B/C, comme au plan.
 
 Chaque étape : fichiers de moins de 300 lignes, français et anglais dans `i18n.js`, captures à 320 px, texte à 200 %, mouvement réduit, mode avion. MOB-06 (préchargement) reste le lot de Cursor, relu avant d'être commité.
+
+## 9. Détail du cours : brief (skill `conception-mobile`)
+
+| | |
+|---|---|
+| **Validé** | |
+
+**Contexte et objectif.** Un étudiant touche une séance (Aujourd'hui, Planning). Souvent dans un couloir, d'une main, avec un réseau incertain. Sa tâche : **savoir où, quand et avec qui pour cette séance, puis ce qui dépend de ce cours** (à rendre, supports, questions). Aujourd'hui c'est une feuille du bas (`FicheSeance.jsx`) : date, heure, salle, enseignant, groupe, visio, et un bouton vers les supports du module.
+
+**Ce que le serveur fournit** (vérifié dans le code) :
+
+| Bloc | Source | Remarque |
+|---|---|---|
+| séance | `GET /api/emplois-du-temps/moi` : cours (`id_cours`), groupe (`id_groupe`), enseignant (nom seulement), salle, créneau, statut, visio | déjà en cache (MOB-06) : lisible hors ligne |
+| où est la salle | `BlocSalle` (Cursor) | campus et étage |
+| à rendre | `GET /api/devoirs` (quiz, drapeau `DEVOIRS_ACTIFS`) et `GET /api/devoirs/fichiers` (COU-02, drapeau `DEVOIRS_FICHIER_ACTIFS`), filtrés sur `id_cours` | drapeau coupé : le bloc n'apparaît pas |
+| supports | `GET /api/classes/:idCours/:idGroupe/supports` (espace de cours) | l'écran complet existe : `cours/[classe].jsx` |
+| questions de classe | `GET /api/questions-classe/classes/:idCours/:idGroupe/fils` (COU-04, monté dans `app.js`) ; poser : `POST …/fils` avec `X-Reference-Demande` | un étudiant n'est jamais nommé aux autres (seul l'enseignant l'est) ; modération sur le serveur |
+| adresse de l'enseignant | non servie (`monEmploiDuTemps.js`, « ni email ni téléphone ») | réponse 25 : transmis au coordinateur |
+
+**Ambiance** : calme, net, scolaire.
+
+**Références (on reprend une idée, jamais un écran)** :
+- Calendrier d'Apple, détail d'un événement : la couleur du calendrier en tête, puis des lignes groupées icône + texte. On reprend la **hiérarchie** : titre, puis groupes de lignes.
+- Google Classroom, travaux d'un cours : la date limite en puce à droite de chaque devoir. On reprend **la puce d'échéance** (« dans 2 j », « en retard »).
+- Material 3, listes et en-têtes de section : on reprend **les sections courtes avec « Tout voir »** plutôt qu'une liste complète.
+- Réglages d'iOS : groupes de lignes sur fond de cellule. On reprend **le regroupement**, avec les rayons de la charte.
+
+**Structure** : un **écran entier**, poussé dans la pile (retour par glissé natif et par le bouton retour, RI-19), route `seance/[id]` :
+
+1. **En-tête** : pastille à la couleur du cours, nom du cours (titre), type et code. Bandeau de statut si la séance est reportée ou annulée ; pour un report, l'ancienne date barrée puis la nouvelle.
+2. **Cette séance** : date, heures, enseignant, groupe ; `BlocSalle` ; **« Rejoindre la visio »** en bouton pilule : c'est la seule action principale de l'écran (RI-01), et seulement pour une séance à distance.
+3. **À rendre** : les devoirs non rendus de ce cours, du plus proche au plus lointain, avec la puce d'échéance ; toucher ouvre `devoir/[id]`. « Rien à rendre pour ce cours. » si vide.
+4. **Supports** : les trois derniers publiés pour la classe ; « Tous les supports » ouvre `cours/[classe]`.
+5. **Questions de classe** : les trois dernières (titre, « répondue » ou « sans réponse ») ; « Poser une question » et « Toutes les questions » ouvrent l'écran des questions.
+
+**États** : la séance s'affiche tout de suite (cache) ; chaque bloc 3 à 5 charge **seul**, avec son squelette (mêmes dimensions), son échec avec « Réessayer », son état vide ; hors ligne, une ligne « Hors connexion : à voir avec le réseau » à la place du bloc. Rien ne bloque l'écran entier.
+
+**Mouvement** : ouverture d'une séance = geste fréquent : la poussée native de la pile et rien d'autre ; appui à 97 % en 120 ms ; aucune animation de bloc ni de liste ; mouvement réduit respecté.
+
+**Contraintes** : 320 px, texte à 200 %, droite à gauche, mode avion.
+
+**Ce qu'on ne veut pas** : des onglets internes, un carrousel, un chargement qui bloque tout l'écran, l'adresse de l'enseignant (non servie), des espacements de lettres (RI-43).
+
+**Fichiers** (≤ 300 lignes chacun) : `mobile/src/app/seance/[id].jsx` ; `mobile/src/seance/` : `EnteteSeance.jsx`, `BlocAFaire.jsx`, `BlocSupports.jsx`, `BlocQuestions.jsx`, `donnees.js` (logique pure : devoirs du cours, échéances, séance retrouvée dans le cache par son identifiant) ; appels ajoutés à `mobile/src/api/donnees.js`. La séance passe à l'écran par son identifiant et sa date : retrouvée en mémoire, sinon dans le cache de sa semaine (lien d'une alerte, hors ligne). Tests Jest de la logique et des textes FR et EN.
+
+**Questions** :
+
+| N° | Question | Proposition | Réponse du chef |
+|---|---|---|---|
+| 34 | Forme du détail | écran entier poussé dans la pile, à la place de la feuille du bas (partout : Aujourd'hui, Planning) | |
+| 35 | Questions de classe dans C | lire **et** poser depuis le téléphone (anonyme pour les camarades, modéré sur le serveur), plus signaler | |
+| 36 | Déposer un devoir « fichier » depuis le téléphone | plus tard, à l'étape Études : il faut une dépendance (`expo-document-picker`) ; ici, le devoir s'affiche et s'ouvre | |
+| 37 | Répartition | moi : l'écran du détail ; Cursor : l'écran des questions de classe (liste, fil, poser, signaler) | |
