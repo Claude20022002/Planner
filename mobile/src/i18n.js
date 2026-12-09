@@ -293,6 +293,8 @@ const fr = {
       jusquAu: 'Jusqu’au {{fin}}',
       postuler: 'Postuler',
       ecrireA: 'Écrire par courriel',
+      retours: 'Ce qu’en disent les anciens stagiaires',
+      retoursAide: 'Leurs retours d’expérience chez {{entreprise}}.',
     },
     activites: {
       titre: 'Activités',
@@ -759,6 +761,8 @@ const en = {
       jusquAu: 'Until {{fin}}',
       postuler: 'Apply',
       ecrireA: 'Write by email',
+      retours: 'What former interns say',
+      retoursAide: 'Their feedback on interning at {{entreprise}}.',
     },
     activites: {
       titre: 'Activities',
