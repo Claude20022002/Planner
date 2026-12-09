@@ -9,8 +9,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { nommerEcole, restaurerLangue } from '../i18n';
 import { AuthProvider } from '../auth/AuthContext';
 import { restaurerTheme, ThemeProvider, useTheme } from '../theme';
-import IntroLogo, { aUneIntro } from '../intro/IntroLogo';
-import { chargerIdentite, identiteEcole } from '../ecole';
+import IntroPlanner from '../intro/IntroPlanner';
+import { adresseLogo, chargerIdentite, identiteEcole } from '../ecole';
 import { lireInstallation } from '../installation';
 import { appliquerMarque } from '../marque';
 import { ecranDeLien } from '../alertes/liens';
@@ -74,11 +74,11 @@ export default function Racine() {
 // L'animation du logo n'est jouée qu'au lancement de l'application
 let introJouee = false;
 
-/** Navigation de l'application, aux couleurs du thème choisi ; le logo de l'école pilote s'assemble par-dessus au lancement */
+/** Navigation de l'application, aux couleurs du thème choisi ; le logo Planner puis celui de l'école passent par-dessus au lancement */
 function Pile() {
   const { couleurs, barreStatut, polices } = useTheme();
   const ecole = identiteEcole();
-  const [intro, setIntro] = useState(!introJouee && aUneIntro(ecole.nom_court));
+  const [intro, setIntro] = useState(!introJouee);
   const finIntro = useCallback(() => {
     introJouee = true;
     setIntro(false);
@@ -87,7 +87,7 @@ function Pile() {
     <>
       <StatusBar style={intro ? 'light' : barreStatut} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: couleurs.fond }, animation: 'fade' }} />
-      {intro ? <IntroLogo titre={ecole.produit} police={polices.panneauGras} onFin={finIntro} /> : null}
+      {intro ? <IntroPlanner logo={adresseLogo(ecole)} produit={ecole.produit} police={polices.panneauGras} onFin={finIntro} /> : null}
     </>
   );
 }

@@ -15,6 +15,7 @@ const fr = {
   ...partageFr,
   app: {
     nom: '{{produit}}',
+    intro: { avec: 'avec {{produit}}' },
     onglets: { tableau: 'Tableau', semaine: 'Semaine', scanner: 'Scanner', jeux: 'Activités', bibliotheque: 'Bibliothèque', compte: 'Compte' },
     connexion: {
       titre: 'Connexion',
@@ -439,6 +440,7 @@ const en = {
   ...partageEn,
   app: {
     nom: '{{produit}}',
+    intro: { avec: 'with {{produit}}' },
     onglets: { tableau: 'Board', semaine: 'Week', scanner: 'Scan', jeux: 'Activities', bibliotheque: 'Library', compte: 'Account' },
     connexion: {
       titre: 'Sign in',

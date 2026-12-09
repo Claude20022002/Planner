@@ -12,7 +12,7 @@ import { CIBLE_TACTILE, creerStyles, espace, useTheme } from '../theme';
  */
 
 /** Écran défilant qui laisse la place au clavier ; `entete` remplace le titre (logo de la connexion). */
-export function EcranAcces({ titre, aide, entete, children }) {
+export function EcranAcces({ titre, aide, entete, pied, children }) {
   const { sombre } = useTheme();
   const styles = useStyles();
   const marges = useSafeAreaInsets();
@@ -27,6 +27,7 @@ export function EcranAcces({ titre, aide, entete, children }) {
         )}
         {aide ? <Text style={styles.aide}>{aide}</Text> : null}
         <View style={styles.formulaire}>{children}</View>
+        {pied}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -95,6 +96,9 @@ export function Message({ texte, erreur = false }) {
   );
 }
 
+// Boutons en pilule (style UIX-10h) ; les champs gardent le rayon de commande de la charte
+const PILULE = 999;
+
 const useStyles = creerStyles((t) => ({
   ecran: { flex: 1, backgroundColor: t.couleurs.fond },
   contenu: { paddingHorizontal: 24 },
@@ -120,7 +124,7 @@ const useStyles = creerStyles((t) => ({
   oeilTexte: { color: t.couleurs.lettre, fontSize: 18 },
   erreur: { color: t.couleurs.annule, fontFamily: t.polices.texte, fontSize: 14, marginTop: 8, lineHeight: 20 },
   info: { color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 14, marginTop: 8, lineHeight: 20 },
-  bouton: { marginTop: 20, minHeight: CIBLE_TACTILE + 4, backgroundColor: t.couleurs.accent, borderRadius: t.rayons.sm, alignItems: 'center', justifyContent: 'center' },
+  bouton: { marginTop: 20, minHeight: CIBLE_TACTILE + 4, backgroundColor: t.couleurs.accent, borderRadius: PILULE, alignItems: 'center', justifyContent: 'center' },
   boutonPresse: { opacity: 0.8 },
   boutonDesactive: { opacity: 0.45 },
   boutonTexte: { color: t.couleurs.surAccent, fontFamily: t.polices.panneauGras, fontSize: 18, textTransform: t.capitales, letterSpacing: espace(t, 1.2) },

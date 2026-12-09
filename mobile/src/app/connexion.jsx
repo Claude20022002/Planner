@@ -5,8 +5,10 @@ import { Redirect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ErreurConnexion, useAuth } from '../auth/AuthContext';
 import { Bouton, Champ, ChampMotDePasse, EcranAcces, Lien, Message } from '../auth/Formulaire';
-import { creerStyles, espace } from '../theme';
+import { creerStyles } from '../theme';
 import { adresseLogo, identiteEcole } from '../ecole';
+import LogoPlanner from '../intro/LogoPlanner';
+import { couleurs } from '../../../shared/charte/index.js';
 import { origine } from '../config';
 import { domaineDe } from '../installation';
 
@@ -72,23 +74,36 @@ export default function Connexion() {
     });
   };
 
+  // Logo de l'école en tête (cadre blanc, comme sur le site) ; sans logo, son nom ; Planner seul
+  // sans école. « avec Planner » en pied : jamais au même rang que l'école.
+  const plannerSeul = !logo && ecole.nom === ecole.produit;
   const entete = (
     <View style={styles.entete}>
-      {/* Logo servi par l'école (cadre blanc, comme sur le site) ; sans logo, le nom seul */}
       {logo ? (
-        <View style={styles.cadreLogo}>
-          <Image source={{ uri: logo }} style={styles.logo} resizeMode="contain" accessibilityIgnoresInvertColors accessibilityLabel={ecole.nom} />
+        <View style={styles.cadreLogo} accessible accessibilityRole="header" accessibilityLabel={ecole.nom}>
+          <Image source={{ uri: logo }} style={styles.logo} resizeMode="contain" accessibilityIgnoresInvertColors />
         </View>
-      ) : null}
-      <Text style={styles.nom} accessibilityRole="header">
-        {t('app.nom')}
-      </Text>
+      ) : (
+        <>
+          {plannerSeul ? <LogoPlanner largeur={160} /> : null}
+          <Text style={styles.nom} accessibilityRole="header">
+            {plannerSeul ? ecole.produit : ecole.nom}
+          </Text>
+        </>
+      )}
+      <Text style={styles.titre}>{t('app.connexion.titre')}</Text>
+    </View>
+  );
+  const pied = plannerSeul ? null : (
+    <View style={styles.pied}>
+      <LogoPlanner largeur={30} />
+      <Text style={styles.piedTexte}>{t('app.intro.avec', { produit: ecole.produit })}</Text>
     </View>
   );
 
   if (defi) {
     return (
-      <EcranAcces entete={entete}>
+      <EcranAcces entete={entete} pied={pied}>
         <Text style={styles.etape}>{t('app.code.aide')}</Text>
         <Champ
           libelle={t('app.code.libelle')}
@@ -111,7 +126,7 @@ export default function Connexion() {
   }
 
   return (
-    <EcranAcces entete={entete}>
+    <EcranAcces entete={entete} pied={pied}>
       <Champ
         libelle={t('app.connexion.identifiant')}
         value={identifiant}
@@ -141,10 +156,13 @@ export default function Connexion() {
 }
 
 const useStyles = creerStyles((t) => ({
-  entete: { alignItems: 'center', gap: 12, marginBottom: 32 },
-  cadreLogo: { backgroundColor: '#FFFFFF', borderRadius: t.rayons.md, paddingHorizontal: 14, paddingVertical: 10 },
-  logo: { width: 200, height: 44 },
-  nom: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 28, textTransform: t.capitales, letterSpacing: espace(t, 1.5) },
+  entete: { alignItems: 'center', gap: 16, marginBottom: 28 },
+  cadreLogo: { backgroundColor: couleurs.blanc, borderRadius: t.rayons.md, paddingHorizontal: 20, paddingVertical: 14, alignSelf: 'center' },
+  logo: { width: 240, height: 88 },
+  nom: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 28 },
+  titre: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 22, alignSelf: 'flex-start', marginTop: 8 },
   etape: { color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 15, lineHeight: 21 },
   aide: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13, marginTop: 16, lineHeight: 19 },
+  pied: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 32 },
+  piedTexte: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneau, fontSize: 14 },
 }));

@@ -209,6 +209,7 @@ Rôle enseignant, appel et appel hors ligne, style nouveau de l'interface, arabe
   2. **Aiguilles** : deux tours, puis retour à la position du logo (même geste que sur le site) ;
   3. **Fondu enchaîné** vers le logo de l'école, « Planner » petit dessous ; puis fondu de sortie vers l'application.
   Total visé : 1,8 s au plus ; un appui passe l'animation ; mouvement réduit : état final sans mouvement (RI-22) ; l'application se charge **sous** l'animation, qui ne retarde jamais l'écran utilisable (EP-3).
+- **Demande du chef pendant le code (9 déc.)** : l'animation doit être « naturelle, dynamique, ludique, agréable et mémorisable ». Réponse : des **ressorts** (Reanimated `withSpring`) au lieu de courbes fixes : la page se **soulève** de 10 px au milieu de son tour et **rebondit** à plat (dépassement d'environ 18°) ; les aiguilles **dépassent** l'heure du logo (environ 35°) puis **s'y posent**, comme une vraie montre ; le logo fait un **« pop »** (107 %, retour en ressort) quand elles arrivent ; le logo de l'école **entre en ressort** depuis 92 %, « avec Planner » **monte** de 8 px. Total inchangé : 1,84 s. Réglages et minutage au même endroit (`mobile/src/intro/sequence.js`), vérifiés par un test qui calcule les ressorts. À juger sur le téléphone du chef, puis à régler.
 - **Hors ligne** : le logo de l'école vient de la copie gardée (version dans l'adresse). Sans copie ni réseau : étape 3 sautée, Planner seul.
 - **Ce qu'on ne veut pas** : triangles ou nom d'école écrits dans le code ; animation qui bloque ; Lottie ; second écran de chargement.
 
