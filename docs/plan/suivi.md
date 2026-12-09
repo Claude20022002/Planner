@@ -8,7 +8,7 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 ## État au 9 décembre 2026 (coordinateur)
 
-**10 déc., 0 h** (coordinateur) : **#472** (SDK 58) **fusionnée** par le chef (`06dc43a1`) ; son essai sur émulateur ou téléphone se fait sur `main` par la session de la version C (chef). **#470** (MOB-06) vérifiée sur le nouveau `main` : prête, à fusionner. **MOB-14** ouverte : instance de démonstration du mobile sur le VPS, à part de la production (chef) ; plan par une session Claude neuve, au chef. #450 (Alexis) sans commit depuis le 9 déc., 8 h 49 : ses messages de 22 h 10 et 22 h 18 attendent d'être transmis.
+**10 déc., 0 h** (coordinateur) : **#472** (SDK 58) **fusionnée** par le chef (`06dc43a1`) ; son essai sur émulateur ou téléphone se fait sur `main` par la session de la version C (chef). **#470** (MOB-06) **fusionnée** (`5d6a4ad8`, 9 déc. 23 h 53). Le chef : **finir toute la version C** (données fictives et données du chef), chaque écran suivi sur l'émulateur et sur son téléphone. **MOB-14** ouverte : instance de démonstration du mobile sur le VPS, à part de la production (chef) ; plan par une session Claude neuve, au chef. #450 (Alexis) sans commit depuis le 9 déc., 8 h 49 : ses messages de 22 h 10 et 22 h 18 attendent d'être transmis.
 
 **9 déc., 22 h 50** (coordinateur) : **#472** (SDK 58) et **#470** (MOB-06, préchargement, socle) ouvertes par la session de la version C ; #469 : le chef la fusionne (le parcours de démonstration tournait encore à 22 h 45). **Version A (MOB-12a, #471) : plan validé** ; Whissy gère désormais elle-même sa branche et ses plans, la coordination ne vérifie que ce qui entre sur `main` (chef).
 

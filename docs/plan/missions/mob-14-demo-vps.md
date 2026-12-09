@@ -21,7 +21,7 @@ Le 9 déc., la démo de la version C a tourné sur le PC du chef (`backend/serve
 1. Un téléphone sur un réseau mobile (pas le Wi-Fi du PC) ouvre l'application de démonstration, se connecte avec un compte du jeu d'essai et lit l'emploi du temps, les annonces et les stages de démo.
 2. L'instance est **à part** : ses conteneurs, sa base, ses volumes et ses secrets sont séparés de tout ce qui servira la production (EXP-02b), et un nom de projet Compose qui lui est propre.
 3. **n8n est identique avant et après** (mêmes conteneurs, même réseau, Docker ni réinstallé ni mis à jour) ; aucun port public autre que ce que Traefik sert déjà.
-4. **Données fictives seulement** (jeu d'essai, `backend/demo/`), jamais le fichier privé `prive/demo-mobile/` ni une donnée réelle.
+4. **Données** : le jeu d'essai fictif (`backend/demo/`) ; les données apportées par le chef (`prive/demo-mobile/`, hors du dépôt) seulement s'il le décide au visa du plan (point 7). Rien de réel n'entre dans le dépôt.
 5. Une procédure écrite que le chef suit seul : installer, recharger les données, mettre à jour la version, arrêter et tout retirer (retour à l'état d'avant). Chaque commande du serveur est lancée **par le chef**.
 6. L'adresse se donne à l'application par `EXPO_PUBLIC_API_URL` (ou le choix d'installation de MOB-07), en HTTPS ; rien de l'adresse ni des accès du VPS n'est écrit dans le dépôt (il est public).
 
@@ -33,6 +33,7 @@ Le 9 déc., la démo de la version C a tourné sur le PC du chef (`backend/serve
 4. **Nom public** (sous-domaine) et certificat : au chef ; le DNS est EXP-02b.
 5. **Mémoire du VPS** : ce que l'instance coûte à côté de n8n, ClassQuiz et StudyLib ; ce qui peut être éteint (quiz, bibliothèque, solveur) pour la démo.
 6. **Application** : Expo Go et Metro sur le PC suffisent-ils pour les testeurs, ou faut-il une construction installable (APK de démonstration) ? Proposition attendue, sans lancer de construction.
+7. **Données du chef sur le VPS** : le 10 déc., le chef veut finir la version C avec des données fictives **et des données à lui** (`prive/demo-mobile/`). Sur le PC, elles restent hors du dépôt. Sur une adresse joignable d'Internet, proposition : le jeu fictif seul, ou ses données derrière des comptes de démo non publiés ; au chef.
 
 ## Périmètre d'écriture
 
@@ -52,7 +53,7 @@ L'agent ne touche pas :
 
 - Le chef veut la démo mobile sur le VPS, dans une instance à part (9 déc.).
 - Contraintes du nouveau serveur ([EXP](../modules/EXP-exploitation.md), « Contraintes du nouveau serveur ») : n8n jamais touché, branchement par Traefik, Caddy sans port public, scripts avec `sudo` (compte `debian`).
-- Données fictives jusqu'à la condition légale (plan C, test A/B/C).
+- Données fictives jusqu'à la condition légale (plan C, test A/B/C) ; le chef ajoute des données à lui pour la version C (10 déc.) : leur place sur le VPS est le point 7.
 - Hors développement, l'application n'accepte que HTTPS (`mobile/src/config.js`, `configurationSure`).
 - Aucune donnée réelle dans le dépôt ; aucune ligne de co-auteur ni « généré par » dans les commits et les PR.
 
