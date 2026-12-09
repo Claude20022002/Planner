@@ -3,7 +3,7 @@
  * Convocation individuelle (EDT-06) réservée à l'administration : non lue ici.
  * Borne serveur : 62 jours par requête.
  */
-import { maintenantEcole, aujourdhui } from '../../../shared/dates.js';
+import { maintenantEcole } from '../../../shared/dates.js';
 import { toLocalISODate } from '../../../shared/session.js';
 import { chargerSeances } from '../api/donnees';
 import { JOURS_MAX_EDT, fenetresEdt } from './absences.js';
@@ -81,7 +81,8 @@ export const chargerExamens = async ({
     ...classes,
     du: toLocalISODate(debut),
     au: toLocalISODate(fin),
-    aujourdhui: aujourdhui(maintenant),
+    // `maintenant` est déjà l'horloge murale : on lit ses chiffres, sans second décalage.
+    aujourdhui: toLocalISODate(maintenant),
     misAJour: new Date().toISOString(),
     // Rappel : convocations EDT-06 hors portée étudiant
     convocationsDisponibles: false,

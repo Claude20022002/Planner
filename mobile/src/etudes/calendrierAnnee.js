@@ -7,7 +7,9 @@
  *    fériés, examens, ramadan, stage (tous les authentifiés, evenementRoutes.js).
  *
  * Les `evenements` de `/emplois-du-temps/moi` sont filtrés par groupes et bornés à
- * 62 jours : insuffisants pour l'année. Aucune modification backend.
+ * 62 jours : insuffisants pour l'année. `GET /api/evenements` n'est pas limité aux
+ * groupes de l'étudiant : réunions et formations sont écartées, le reste est celui
+ * que le serveur envoie. Aucune modification backend.
  */
 import { aujourdhui } from '../../../shared/dates.js';
 import { planner } from '../api/client';

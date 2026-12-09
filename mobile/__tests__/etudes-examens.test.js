@@ -62,4 +62,12 @@ test("chargerExamens lit le champ examens de l'EDT", async () => {
   expect(lot.aVenir).toHaveLength(1);
   expect(lot.aVenir[0].id).toBe(7);
   expect(lot.convocationsDisponibles).toBe(false);
+  expect(lot.aujourdhui).toBe('2026-12-09');
+});
+
+test("la date du jour reste celle de l'horloge murale en fin de journée", async () => {
+  chargerSeances.mockResolvedValue({ seances: [], evenements: [], examens: [] });
+  const tard = new Date(2026, 11, 9, 23, 30, 0);
+  const lot = await chargerExamens({ du: tard, au: tard, maintenant: tard });
+  expect(lot.aujourdhui).toBe('2026-12-09');
 });
