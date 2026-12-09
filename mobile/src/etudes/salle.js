@@ -51,5 +51,5 @@ export const libelleSalle = (seanceOuInfo, textes = {}) => {
     else if (textes.etage) parties.push(textes.etage + ' ' + info.etage);
     else parties.push(String(info.etage));
   }
-  return parties.length ? parties.join(' · ') : null;
+  return parties.length ? parties.join(', ') : null;
 };

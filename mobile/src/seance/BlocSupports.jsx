@@ -27,7 +27,7 @@ export default function BlocSupports({ classe, nomCours, code }) {
       {!supports.length ? <VideBloc>{t('app.seance.aucunSupport')}</VideBloc> : null}
       {supports.map((s, i) => {
         const lien = s.type === 'lien';
-        const detail = lien ? t('app.bibliotheque.lien') : [formatDe(s.type_mime).format, formatTaille(s.taille)].filter(Boolean).join(' · ');
+        const detail = lien ? t('app.bibliotheque.lien') : [formatDe(s.type_mime).format, formatTaille(s.taille)].filter(Boolean).join(', ');
         return (
           <LigneBloc
             key={s.id_support}

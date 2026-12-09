@@ -41,7 +41,7 @@ export default function InfosSeance({ seance: s, misAJour }) {
       <View className="bg-cellule rounded-carte px-4 py-3 gap-1">
         <Ligne icone={Calendar} barre={annulee}>{dateLongue(s.date, i18n.language)}</Ligne>
         <Ligne icone={Clock} barre={annulee}>{`${s.startLabel}–${s.endLabel}`}</Ligne>
-        {s.distanciel ? <Ligne icone={Video}>{[t('app.distanciel'), s.mention].filter(Boolean).join(' · ')}</Ligne> : null}
+        {s.distanciel ? <Ligne icone={Video}>{[t('app.distanciel'), s.mention].filter(Boolean).join(', ')}</Ligne> : null}
         {s.teacher ? <Ligne icone={UserRound}>{s.teacher}</Ligne> : null}
         {s.group ? <Ligne icone={Users}>{s.group}</Ligne> : null}
         {s.aDistance && !s.lienVisio && !annulee ? <Ligne icone={VideoOff}>{t('app.fiche.visioPasEncore')}</Ligne> : null}

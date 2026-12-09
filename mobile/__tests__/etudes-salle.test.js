@@ -17,7 +17,7 @@ test('info depuis séance normalisée', () => {
 test('libellé avec textes ; null si tout manque', () => {
   expect(libelleSalle({ room: '', building: '', floor: null })).toBeNull();
   expect(libelleSalle({ room: 'B12', building: 'Sud', floor: 0 }, fr.etudes.salle)).toBe(
-    'B12 · Bâtiment Sud · Étage 0'
+    'B12, Bâtiment Sud, Étage 0'
   );
   expect(libelleSalle({ nom: 'C3', batiment: '', etage: null, campus: '' })).toBe('C3');
 });

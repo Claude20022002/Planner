@@ -26,11 +26,11 @@ function CarteExamen({ examen, tx, langue }) {
       <Text className="text-lettre font-demi text-base">{examen.titre || examen.cours?.nom}</Text>
       {examen.cours?.code || examen.cours?.nom ? (
         <Text className="text-lettre-attenuee font-texte text-sm">
-          {[examen.cours?.code, examen.cours?.nom].filter(Boolean).join(' · ')}
+          {[examen.cours?.code, examen.cours?.nom].filter(Boolean).join(', ')}
         </Text>
       ) : null}
       <Text className="text-lettre font-texte text-sm mt-1">
-        {[dateLongue(examen.date, langue), heures].filter(Boolean).join(' · ')}
+        {[dateLongue(examen.date, langue), heures].filter(Boolean).join(', ')}
       </Text>
       {convocation ? (
         <View className="mt-1 gap-0.5">

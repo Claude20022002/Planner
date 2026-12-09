@@ -17,7 +17,7 @@ export const fr = {
     confirmerAide: 'Votre identifiant et votre mot de passe seront envoyés à cette adresse, et à elle seule.',
     utiliser: 'Utiliser cette adresse',
     modifier: 'Modifier l’adresse',
-    ligne: 'Adresse de l’école : {{domaine}} · Changer',
+    ligne: 'Adresse de l’école : {{domaine}} (changer)',
     session: 'Vous êtes connecté. Déconnectez-vous d’abord pour changer l’adresse de l’école.',
     retour: 'Revenir à l’application',
     erreurs: {
@@ -45,7 +45,7 @@ export const en = {
     confirmerAide: 'Your username and password will be sent to this address, and to it alone.',
     utiliser: 'Use this address',
     modifier: 'Edit the address',
-    ligne: 'School address: {{domaine}} · Change',
+    ligne: 'School address: {{domaine}} (change)',
     session: 'You are signed in. Sign out first to change the school address.',
     retour: 'Back to the app',
     erreurs: {

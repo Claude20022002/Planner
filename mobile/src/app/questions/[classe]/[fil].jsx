@@ -191,7 +191,7 @@ export default function FilDeQuestion() {
             {horsLigne ? <Message discret>{tx.fil.horsLigne}</Message> : null}
             <View className="bg-cellule rounded-carte p-4 gap-2">
               <Text className="text-lettre-attenuee font-texte text-sm">
-                {[libelleEtat(fil.etat, tx), libelleAuteur(fil.auteur, tx), dateLongue(fil.cree_le, langue)].filter(Boolean).join(' · ')}
+                {[libelleEtat(fil.etat, tx), libelleAuteur(fil.auteur, tx), dateLongue(fil.cree_le, langue)].filter(Boolean).join(', ')}
               </Text>
               <Text className="text-lettre font-demi text-lg">{fil.titre}</Text>
               <Text className="text-lettre font-texte text-base leading-6">{fil.texte}</Text>
@@ -203,7 +203,7 @@ export default function FilDeQuestion() {
                 <>
                   <Text className="text-lettre font-texte text-base leading-6">{fil.reponse.texte}</Text>
                   <Text className="text-lettre-attenuee font-texte text-sm">
-                    {[libelleAuteur(fil.reponse.auteur, tx), dateLongue(fil.reponse.cree_le, langue)].filter(Boolean).join(' · ')}
+                    {[libelleAuteur(fil.reponse.auteur, tx), dateLongue(fil.reponse.cree_le, langue)].filter(Boolean).join(', ')}
                   </Text>
                 </>
               ) : (

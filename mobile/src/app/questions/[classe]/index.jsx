@@ -25,7 +25,7 @@ const dateCourte = (iso, langue) => (iso ? maintenantEcole(iso).toLocaleDateStri
 
 function CarteFil({ fil, tx, langue, onPress }) {
   const { couleurs } = useTheme();
-  const detail = [libelleEtat(fil.etat, tx), libelleAuteur(fil.auteur, tx), dateCourte(fil.cree_le, langue)].filter(Boolean).join(' · ');
+  const detail = [libelleEtat(fil.etat, tx), libelleAuteur(fil.auteur, tx), dateCourte(fil.cree_le, langue)].filter(Boolean).join(', ');
   return (
     <Appui onPress={onPress} accessibilityRole="button" accessibilityLabel={`${fil.titre}. ${detail}`} className="bg-cellule rounded-petit px-4 py-3 gap-1">
       <View className="flex-row items-center gap-3">
