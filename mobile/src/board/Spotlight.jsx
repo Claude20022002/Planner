@@ -18,7 +18,8 @@ export default function Spotlight({ seance: s, phase, maintenant, supports, onSu
   const theme = useTheme();
   const { couleurs } = theme;
   const enCours = phase === 'live';
-  const quand = enCours ? t('board.startedAgo') : t('board.startsIn', { duration: relativeTo(s.start, i18n.language, maintenant) });
+  // En cours, la pastille le dit déjà : pas de second « En cours » à droite (essai du 9 déc.)
+  const quand = enCours ? null : t('board.startsIn', { duration: relativeTo(s.start, i18n.language, maintenant) });
   const changee = s.status === 'reporte' || s.status === 'annule';
   const couleur = changee ? couleurStatut(theme, s.status) : couleurs.accent;
   const lieu = [s.building, s.floor !== null && s.floor !== undefined ? t('board.floor', { floor: s.floor }) : null].filter(Boolean).join(', ');
@@ -28,14 +29,14 @@ export default function Spotlight({ seance: s, phase, maintenant, supports, onSu
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityLabel={`${t(`status.${enCours ? 'live' : 'next'}`)}, ${quand}. ${s.course}${s.courseType ? `, ${s.courseType}` : ''}, ${s.startLabel}–${s.endLabel}, ${s.distanciel ? t('app.distanciel') : `${t('board.room')} ${s.room || '?'}`}`}
+      accessibilityLabel={`${t(`status.${enCours ? 'live' : 'next'}`)}${quand ? `, ${quand}` : ''}. ${s.course}${s.courseType ? `, ${s.courseType}` : ''}, ${s.startLabel}–${s.endLabel}, ${s.distanciel ? t('app.distanciel') : `${t('board.room')} ${s.room || '?'}`}`}
       className="mx-4 mt-2 gap-3 rounded-carte bg-cellule p-5"
     >
       <View className="flex-row items-center gap-3">
         <View className="rounded-pilule px-3 py-1" style={{ backgroundColor: `${couleur}22` }}>
           <Text className="font-demi text-xs" style={{ color: couleur }} maxFontSizeMultiplier={1.3}>{t(`status.${enCours ? 'live' : 'next'}`)}</Text>
         </View>
-        <Text className="flex-1 text-right font-texte text-sm text-lettre-attenuee" maxFontSizeMultiplier={1.3}>{quand}</Text>
+        {quand ? <Text className="flex-1 text-right font-texte text-sm text-lettre-attenuee" maxFontSizeMultiplier={1.3}>{quand}</Text> : null}
       </View>
       <View className="flex-row gap-3">
         <View className="w-1 self-stretch rounded-pilule" style={{ backgroundColor: lineColor(s.courseCode) }} />
