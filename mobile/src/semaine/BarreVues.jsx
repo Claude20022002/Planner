@@ -1,4 +1,4 @@
-// Rôle : barre de vues du Planning (Jour, Liste, Semaine, Mois) en pilules, puis la période affichée avec ses flèches et le retour à aujourd'hui (avenant 2, § 10).
+// Rôle : barre de vues du Planning (Liste, Semaine, Mois) en pilules, puis la période affichée avec ses flèches et le retour à aujourd'hui (avenant 2, § 10).
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
@@ -8,7 +8,7 @@ import Icone from '../ui/Icone';
 import { VUES } from './usePlanning';
 
 const SEMAINE = ['app.semaine.precedente', 'app.semaine.suivante'];
-const NAVIGATION = { jour: ['app.semaine.jourPrecedent', 'app.semaine.jourSuivant'], liste: SEMAINE, grille: SEMAINE, mois: ['app.semaine.moisPrecedent', 'app.semaine.moisSuivant'] };
+const NAVIGATION = { liste: SEMAINE, grille: SEMAINE, mois: ['app.semaine.moisPrecedent', 'app.semaine.moisSuivant'] };
 
 /** Changer de vue ou de période est un geste répété : aucun mouvement (avenant 2, § 5) */
 export default function BarreVues({ vue, choisirVue, libelle, actuel, avancer, revenir }) {

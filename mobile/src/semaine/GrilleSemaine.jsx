@@ -1,16 +1,16 @@
 // Rôle : semaine en grille horaire du Planning (avenant 2, § 10) : une colonne par jour, blocs arrondis aux couleurs des cours, curseur « maintenant ».
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { estChangee, toLocalISODate } from '../../../shared/session.js';
 import { maintenantEcole } from '../../../shared/dates.js';
 import { couleurStatut, lineColor, useTheme } from '../theme';
 import { useMargeOnglets } from '../verre/Verre';
 import { abregerCours } from './abreger';
-import { HEURE, disposer, hautDe, hauteurBloc, plageHeures } from './disposition';
+import { BORD_BLOC, HEURE, LARGEUR_HEURES, MARGE_BLOC, disposer, hautDe, hauteurBloc, largeurJour, lettresParMot, lignesDetail, nombreJours, plageHeures, tailleTitre } from './disposition';
 
-const JOURS = 6; // du lundi au samedi
-const LARGEUR_HEURES = 40;
+/** Blocs de hauteur fixe (une heure = HEURE points) : le texte agrandi est plafonné, l'étiquette d'accessibilité reste complète */
+const TEXTE_MAX = 1.2;
 
 const decaler = (date, jours) => {
   const d = new Date(date);
@@ -19,7 +19,8 @@ const decaler = (date, jours) => {
 };
 
 /**
- * Titres abrégés (abreger.js) : la colonne est trop étroite pour un mot long. Reportée ou annulée,
+ * Du lundi au vendredi, et le samedi s'il a une séance. Titres abrégés (abreger.js) selon la largeur
+ * du bloc, pour qu'aucun mot ne soit coupé au milieu. Reportée ou annulée,
  * une séance prend la couleur de son statut. Le curseur « maintenant » (trait et point d'action) n'est
  * posé que sur aujourd'hui ; il avance toutes les minutes. Aucun mouvement : lecture seule.
  */
@@ -27,15 +28,21 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
   const { i18n } = useTranslation();
   const theme = useTheme();
   const margeBas = useMargeOnglets();
+  const { width: largeurEcran, fontScale } = useWindowDimensions();
+  // Texte des blocs : agrandi comme le réglage du téléphone, jusqu'à 1,2 ; taille et interligne posées ici
+  // (avec maxFontSizeMultiplier, Android agrandissait l'interligne sans plafond, et les mots se recoupaient)
+  const echelle = Math.min(Math.max(fontScale || 1, 1), TEXTE_MAX);
   const [maintenant, setMaintenant] = useState(() => maintenantEcole());
   useEffect(() => {
     const id = setInterval(() => setMaintenant(maintenantEcole()), 60_000);
     return () => clearInterval(id);
   }, []);
 
-  const jours = Array.from({ length: JOURS }, (_, i) => decaler(lundi, i));
-  const aujourdhui = toLocalISODate(maintenant);
   const valides = seances.filter((s) => s.start && s.end);
+  const nbJours = nombreJours(valides);
+  const colonneJour = largeurJour(largeurEcran, nbJours);
+  const jours = Array.from({ length: nbJours }, (_, i) => decaler(lundi, i));
+  const aujourdhui = toLocalISODate(maintenant);
   const { debut, fin } = plageHeures(valides);
   const heures = Array.from({ length: fin - debut }, (_, i) => debut + i);
   const langue = i18n.language === 'en' ? 'en-GB' : 'fr-FR';
@@ -61,11 +68,12 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
         })}
       </View>
 
-      <ScrollView contentContainerStyle={{ paddingBottom: margeBas }} scrollIndicatorInsets={{ bottom: margeBas }}>
+      {/* Marge du haut : le libellé de la première heure (« 8h ») déborde de 7 points au-dessus de son trait */}
+      <ScrollView contentContainerStyle={{ paddingTop: 8, paddingBottom: margeBas }} scrollIndicatorInsets={{ bottom: margeBas }}>
         <View className="flex-row" style={{ height: heures.length * HEURE }}>
           <View style={{ width: LARGEUR_HEURES }}>
             {heures.map((h) => (
-              <Text key={h} className="absolute right-1.5 font-texte text-[11px] text-lettre-attenuee" style={{ top: (h - debut) * HEURE - 7 }}>{`${h}h`}</Text>
+              <Text key={h} className="absolute right-1.5 font-texte text-[11px] text-lettre-attenuee" style={{ top: (h - debut) * HEURE - 7 }} maxFontSizeMultiplier={TEXTE_MAX}>{`${h}h`}</Text>
             ))}
           </View>
           {jours.map((j) => {
@@ -81,6 +89,12 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
                   const statut = estChangee(s.status) ? s.status : null;
                   const couleur = statut ? couleurStatut(theme, statut) : lineColor(s.courseCode);
                   const hauteur = hauteurBloc(s);
+                  const largeurBloc = colonneJour / colonnes;
+                  const taille = tailleTitre(largeurBloc) * echelle;
+                  const ligneTitre = taille + 3 * echelle;
+                  const ligneDetail = 15 * echelle;
+                  // Le type et la salle chacun sur sa ligne : un « G-AMPHI2 » trop long finit par « … », sans être coupé en deux
+                  const details = [s.distanciel ? null : s.room, s.courseType].filter(Boolean).slice(0, lignesDetail(hauteur, ligneTitre, ligneDetail));
                   return (
                     <Pressable
                       key={s.id}
@@ -89,14 +103,14 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
                       style={{
                         position: 'absolute',
                         overflow: 'hidden',
-                        paddingHorizontal: 4,
+                        paddingHorizontal: MARGE_BLOC,
                         paddingVertical: 2,
                         top: hautDe(s.start, debut) + 1,
                         height: hauteur,
                         left: `${(100 * colonne) / colonnes}%`,
                         width: `${100 / colonnes}%`,
                         backgroundColor: `${couleur}${theme.sombre ? '40' : '24'}`,
-                        borderLeftWidth: 3,
+                        borderLeftWidth: BORD_BLOC,
                         borderLeftColor: couleur,
                         borderRadius: 6,
                         opacity: statut === 'annule' ? 0.55 : 1,
@@ -104,10 +118,18 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
                       accessibilityRole="button"
                       accessibilityLabel={`${s.startLabel}–${s.endLabel}, ${s.course}${s.room ? `, ${s.room}` : ''}`}
                     >
-                      <Text className={statut === 'annule' ? 'font-demi text-[11px] leading-[14px] text-lettre line-through' : 'font-demi text-[11px] leading-[14px] text-lettre'} numberOfLines={Math.max(1, Math.floor(hauteur / 15) - 1)}>
-                        {abregerCours(s.course)}
+                      <Text
+                        className={statut === 'annule' ? 'font-demi text-lettre line-through' : 'font-demi text-lettre'}
+                        style={{ fontSize: taille, lineHeight: ligneTitre }}
+                        numberOfLines={Math.max(1, Math.floor((hauteur - 4 - ligneDetail * details.length) / ligneTitre))}
+                        textBreakStrategy="simple"
+                        allowFontScaling={false}
+                      >
+                        {abregerCours(s.course, lettresParMot(largeurBloc, echelle))}
                       </Text>
-                      {hauteur > 44 ? <Text className="mt-px font-texte text-[10px] leading-[13px] text-lettre" numberOfLines={2}>{[s.courseType, s.distanciel ? null : s.room].filter(Boolean).join(', ')}</Text> : null}
+                      {details.map((d) => (
+                        <Text key={d} className="mt-px font-texte text-lettre" style={{ fontSize: 11 * echelle, lineHeight: 14 * echelle }} numberOfLines={1} allowFontScaling={false}>{d}</Text>
+                      ))}
                     </Pressable>
                   );
                 })}

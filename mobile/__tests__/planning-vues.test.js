@@ -1,9 +1,10 @@
-// Rôle : logique du Planning refait (avenant 2, § 10) : vue Jour par défaut, lieu et séance en cours, points du mois, disposition de la grille, cascade ; pas de point médian entre deux mots.
+// Rôle : logique du Planning refait (avenant 2, § 10) : Semaine par défaut et plus de vue Jour, marge sous le mois, lieu et séance en cours, points du mois, disposition de la grille, cascade ; pas de point médian entre deux mots.
 import fs from 'fs';
 import path from 'path';
 import { estEnCours, lieuSeance } from '../src/semaine/lieu';
 import { POINTS_MAX, bilanMois, coursDuJour, debutGrilleMois, joursGrilleMois, pointsDuJour } from '../src/semaine/mois';
-import { HEURE, disposer, hautDe, hauteurBloc, plageHeures } from '../src/semaine/disposition';
+import { HEURE, disposer, hautDe, hauteurBloc, largeurJour, lettresParMot, lignesDetail, nombreJours, plageHeures, tailleTitre } from '../src/semaine/disposition';
+import { abregerCours, largeurMot } from '../src/semaine/abreger';
 import { VUES, VUE_PAR_DEFAUT, vueRetenue } from '../src/semaine/usePlanning';
 import { DUREE_APPARITION_MS, PAS_CASCADE_MS, RANG_MAX, dejaJoue, delaiCascade, dureeTotaleCascade, marquerJoue, oublierCascades } from '../src/ui/cascade';
 
@@ -15,19 +16,25 @@ const t = (cle) => (cle === 'app.distanciel' ? 'À distance' : cle);
 const lire = (...m) => fs.readFileSync(path.join(__dirname, '..', 'src', ...m), 'utf8');
 
 describe('vue à l\'ouverture', () => {
-  test('le Planning s\'ouvre sur Jour quand rien n\'est gardé (réponse 43)', () => {
-    expect(VUE_PAR_DEFAUT).toBe('jour');
-    expect(vueRetenue(null)).toBe('jour');
-    expect(vueRetenue(undefined)).toBe('jour');
+  test('le Planning s\'ouvre sur Semaine quand rien n\'est gardé (chef, 9 déc.)', () => {
+    expect(VUE_PAR_DEFAUT).toBe('grille');
+    expect(vueRetenue(null)).toBe('grille');
+    expect(vueRetenue(undefined)).toBe('grille');
   });
 
-  test('la dernière vue choisie est gardée ; une valeur inconnue retombe sur Jour', () => {
+  test('la dernière vue choisie est gardée ; une valeur inconnue retombe sur Semaine', () => {
     for (const v of VUES) expect(vueRetenue(v)).toBe(v);
-    expect(vueRetenue('agenda')).toBe('jour');
+    expect(vueRetenue('agenda')).toBe('grille');
   });
 
-  test('les quatre vues sont celles du chef : Jour, Liste, Semaine, Mois', () => {
-    expect(VUES).toEqual(['jour', 'liste', 'grille', 'mois']);
+  test('« jour », gardé sur le téléphone avant le retrait de la vue Jour, retombe sur Semaine', () => {
+    expect(vueRetenue('jour')).toBe('grille');
+  });
+
+  test('trois vues : Liste, Semaine, Mois ; plus de vue Jour (chef, 9 déc., 11 h 25)', () => {
+    expect(VUES).toEqual(['liste', 'grille', 'mois']);
+    expect(fs.existsSync(path.join(__dirname, '..', 'src', 'semaine', 'VueJour.jsx'))).toBe(false);
+    expect(lire('app', '(onglets)', 'semaine.jsx')).not.toMatch(/VueJour|parJour|vue === 'jour'/);
   });
 });
 
@@ -78,6 +85,13 @@ describe('vue Mois', () => {
     expect(pointsDuJour([], 0)).toEqual({ cours: [], examen: false, reste: 0 });
   });
 
+  test('le mois et ses trois cartes défilent jusqu\'au-dessus de la barre d\'onglets flottante', () => {
+    const ecran = lire('app', '(onglets)', 'semaine.jsx');
+    expect(ecran).toMatch(/useMargeOnglets\(\)/);
+    expect(ecran).toMatch(/contentContainerStyle: \{ paddingBottom: margeBas \}/);
+    expect(ecran).toMatch(/vue === 'mois' \? \(\s*<ScrollView \{\.\.\.defiler\}>/);
+  });
+
   test('bilan : les jours du mois seulement, sans les séances annulées ou à reprogrammer', () => {
     const seances = [
       { start: new Date(2026, 11, 3, 8), status: 'confirme' },
@@ -102,6 +116,56 @@ describe('grille de la semaine', () => {
   test('heures affichées : 8 h à 18 h, plus large si une séance dépasse', () => {
     expect(plageHeures([s(9, 0, 10, 0)])).toEqual({ debut: 8, fin: 18 });
     expect(plageHeures([s(7, 30, 19, 15)])).toEqual({ debut: 7, fin: 20 });
+  });
+
+  test('le samedi n\'est montré que s\'il a une séance (9 déc.)', () => {
+    expect(nombreJours([s(9, 0, 10, 0)])).toBe(5);
+    expect(nombreJours([])).toBe(5);
+    expect(nombreJours([s(9, 0, 10, 0), { id: 9, start: new Date(2026, 11, 12, 9), end: new Date(2026, 11, 12, 10) }])).toBe(6);
+  });
+
+  test('blocs lisibles à 320 px : cinq colonnes de plus de 56 points, titre en 12, sept lettres par mot', () => {
+    const colonne = largeurJour(320, 5);
+    expect(colonne).toBeGreaterThan(56);
+    expect(tailleTitre(colonne)).toBe(12);
+    expect(lettresParMot(colonne)).toBe(7);
+    // Samedi affiché : colonnes plus étroites, titre en 11, jamais moins de 4 lettres
+    expect(tailleTitre(largeurJour(320, 6))).toBe(11);
+    expect(lettresParMot(largeurJour(320, 6))).toBeGreaterThanOrEqual(6);
+    expect(lettresParMot(10)).toBe(4);
+    // 390 px et plus : plus de lettres, plafonné à 10
+    expect(lettresParMot(largeurJour(390, 5))).toBeGreaterThan(7);
+    expect(lettresParMot(400)).toBe(10);
+  });
+
+  test('abréviation : les lettres larges comptent plus, un mot qui tient reste entier', () => {
+    expect(largeurMot('commun.')).toBeCloseTo(7.8);
+    expect(abregerCours('Analyse 1', 7)).toBe('Analyse 1');
+    expect(abregerCours('Algèbre 1', 7)).toBe('Algèbre 1');
+    expect(abregerCours('Techniques d\'expression et de communication', 7)).toBe('Techn. d\'expr. comm.');
+    for (const mot of abregerCours('Communication mathématique Web', 7).split(' ')) expect(largeurMot(mot)).toBeLessThanOrEqual(7);
+  });
+
+  test('texte agrandi : chaque texte de la grille est plafonné, les blocs gardent leur hauteur', () => {
+    const source = lire('semaine', 'GrilleSemaine.jsx');
+    const textes = source.match(/<Text\b[^>]*>/g);
+    expect(textes.length).toBeGreaterThan(0);
+    for (const balise of textes) expect(balise).toMatch(/maxFontSizeMultiplier|allowFontScaling=\{false\}/);
+  });
+
+  test('texte agrandi (plafonné à 1,2) : moins de lettres par mot, et les lignes de titre passent avant les détails', () => {
+    const colonne = largeurJour(320, 5);
+    expect(lettresParMot(colonne, 1.2)).toBeLessThan(lettresParMot(colonne, 1));
+    expect(lettresParMot(colonne, 1.2)).toBeGreaterThanOrEqual(5);
+    const bloc = hauteurBloc(s(9, 0, 10, 45));
+    expect(lignesDetail(bloc, 15, 15)).toBe(2);
+    expect(lignesDetail(hauteurBloc(s(9, 0, 9, 30)), 15, 15)).toBe(0);
+    expect(lignesDetail(bloc, 18, 18)).toBeLessThanOrEqual(2);
+  });
+
+  test('aucun Pressable du Planning n\'a de style-fonction (ignoré par NativeWind sur téléphone, 9 déc.)', () => {
+    for (const f of fs.readdirSync(path.join(__dirname, '..', 'src', 'semaine'))) expect(lire('semaine', f)).not.toMatch(/style=\{\s*\(\s*\{\s*pressed/);
+    expect(lire('app', '(onglets)', 'semaine.jsx')).not.toMatch(/style=\{\s*\(\s*\{\s*pressed/);
   });
 
   test('position et hauteur d\'un bloc : une heure fait HEURE points, 22 au moins', () => {
@@ -140,7 +204,7 @@ describe('cascade d\'apparition', () => {
 });
 
 describe('Planning au nouveau style', () => {
-  const fichiers = ['CarteSeance.jsx', 'DetailJour.jsx', 'VueJour.jsx', 'VueMois.jsx', 'GrilleSemaine.jsx', 'BarreVues.jsx', 'lieu.js', 'mois.js'];
+  const fichiers = ['CarteSeance.jsx', 'DetailJour.jsx', 'VueMois.jsx', 'GrilleSemaine.jsx', 'BarreVues.jsx', 'lieu.js', 'mois.js'];
 
   test.each(fichiers)('%s : ni feuille de style maison, ni icônes Material, ni capitales espacées, ni point médian entre deux mots', (f) => {
     const source = lire('semaine', f);

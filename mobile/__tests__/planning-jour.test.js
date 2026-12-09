@@ -1,36 +1,7 @@
-// Rôle : vue Jour du Planning (avenant 2) : jours de la semaine, passage d'un jour à l'autre, contenu d'un jour, textes FR et EN.
-import { decalerJour, evenementsDuJour, examensDuJour, joursDeCours, jourDansLaSemaine, lundiDuJour, seancesDuJour } from '../src/semaine/jour';
+// Rôle : contenu d'un jour du Planning (détail sous le Mois) : séances triées, examens et événements du jour.
+import { evenementsDuJour, examensDuJour, seancesDuJour } from '../src/semaine/jour';
 
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
-
-const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-describe('jours de la semaine', () => {
-  test('le lundi d\'un jour, dimanche compris (il appartient à la semaine qui finit)', () => {
-    expect(iso(lundiDuJour('2026-12-09'))).toBe('2026-12-07');
-    expect(iso(lundiDuJour('2026-12-07'))).toBe('2026-12-07');
-    expect(iso(lundiDuJour('2026-12-13'))).toBe('2026-12-07');
-  });
-
-  test('six jours de cours, du lundi au samedi, même à cheval sur deux mois', () => {
-    expect(joursDeCours(new Date(2026, 11, 28))).toEqual(['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']);
-  });
-
-  test('le jour suivant ou précédent saute le dimanche', () => {
-    expect(decalerJour('2026-12-09', 1)).toBe('2026-12-10');
-    expect(decalerJour('2026-12-12', 1)).toBe('2026-12-14');
-    expect(decalerJour('2026-12-14', -1)).toBe('2026-12-12');
-    expect(decalerJour('2026-12-13', 1)).toBe('2026-12-14');
-  });
-
-  test('passage à la vue Jour : jour retenu, sinon aujourd\'hui, sinon le lundi', () => {
-    const lundi = new Date(2026, 11, 7);
-    expect(jourDansLaSemaine('2026-12-10', lundi, '2026-12-09')).toBe('2026-12-10');
-    expect(jourDansLaSemaine('2026-11-20', lundi, '2026-12-09')).toBe('2026-12-09');
-    expect(jourDansLaSemaine('2026-11-20', lundi, '2026-11-20')).toBe('2026-12-07');
-    expect(jourDansLaSemaine('2026-12-13', lundi, '2026-12-13')).toBe('2026-12-07');
-  });
-});
 
 describe('contenu d\'un jour', () => {
   const seances = [
@@ -56,13 +27,4 @@ describe('contenu d\'un jour', () => {
     expect(evenementsDuJour(evenements, '2026-12-09').map((e) => e.id)).toEqual([2]);
     expect(evenementsDuJour(evenements, '2027-01-01').map((e) => e.id)).toEqual([1]);
   });
-});
-
-test('textes de la vue Jour en français et en anglais', () => {
-  const i18n = require('../src/i18n').default;
-  for (const langue of ['fr', 'en']) {
-    for (const cle of ['app.semaine.vues.jour', 'app.semaine.jourPrecedent', 'app.semaine.jourSuivant']) {
-      expect(i18n.getResource(langue, 'translation', cle)).toEqual(expect.any(String));
-    }
-  }
 });
