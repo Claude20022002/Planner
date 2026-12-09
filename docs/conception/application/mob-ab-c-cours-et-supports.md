@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md), version C de l'application (plan parent [mob-ab-c-version-c.md](mob-ab-c-version-c.md)) · lot décidé par le chef le 9 déc. 2026 à 13 h 49, consigne du coordinateur dans #459 (13 h 50) |
 | Branche | conception : `doc/mob-ab-c-cours-et-supports` ; code, après le « validé » : `feat/mob-ab-c-cours-et-supports`. PR vers `feat/mob-ab-c` |
 | Rédigé par | Claude Code (Opus 5.5), pour WhissyMt, le 2026-12-09 |
-| **Validé** | en attente (choix de produit : le chef) |
+| **Validé** | **par le chef, le 9 déc. 2026 vers 14 h 25** (« oui » : la conception telle quelle, réponses Q1 à Q16 confirmées) |
 
 ## 1. Objet et critère de « terminé »
 
