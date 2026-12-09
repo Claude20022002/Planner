@@ -129,7 +129,7 @@ Chaque étape : fichiers de moins de 300 lignes, français et anglais dans `i18n
 
 | | |
 |---|---|
-| **Validé** | |
+| **Validé** | validé par le chef le 9 déc. 2026 (questions 34 à 37 tranchées) |
 
 **Contexte et objectif.** Un étudiant touche une séance (Aujourd'hui, Planning). Souvent dans un couloir, d'une main, avec un réseau incertain. Sa tâche : **savoir où, quand et avec qui pour cette séance, puis ce qui dépend de ce cours** (à rendre, supports, questions). Aujourd'hui c'est une feuille du bas (`FicheSeance.jsx`) : date, heure, salle, enseignant, groupe, visio, et un bouton vers les supports du module.
 
@@ -174,7 +174,7 @@ Chaque étape : fichiers de moins de 300 lignes, français et anglais dans `i18n
 
 | N° | Question | Proposition | Réponse du chef |
 |---|---|---|---|
-| 34 | Forme du détail | écran entier poussé dans la pile, à la place de la feuille du bas (partout : Aujourd'hui, Planning) | |
-| 35 | Questions de classe dans C | lire **et** poser depuis le téléphone (anonyme pour les camarades, modéré sur le serveur), plus signaler | |
-| 36 | Déposer un devoir « fichier » depuis le téléphone | plus tard, à l'étape Études : il faut une dépendance (`expo-document-picker`) ; ici, le devoir s'affiche et s'ouvre | |
-| 37 | Répartition | moi : l'écran du détail ; Cursor : l'écran des questions de classe (liste, fil, poser, signaler) | |
+| 34 | Forme du détail | écran entier poussé dans la pile, à la place de la feuille du bas (partout : Aujourd'hui, Planning) | écran entier (9 déc.) |
+| 35 | Questions de classe dans C | lire **et** poser depuis le téléphone (anonyme pour les camarades, modéré sur le serveur), plus signaler | lire, poser, signaler (9 déc.) |
+| 36 | Déposer un devoir « fichier » depuis le téléphone | plus tard, à l'étape Études : il faut une dépendance (`expo-document-picker`) ; ici, le devoir s'affiche et s'ouvre | plus tard, à l'étape Études (9 déc.) |
+| 37 | Répartition | moi : l'écran du détail ; Cursor : l'écran des questions de classe (liste, fil, poser, signaler) | moi le détail, Cursor l'écran des questions (9 déc.) |
