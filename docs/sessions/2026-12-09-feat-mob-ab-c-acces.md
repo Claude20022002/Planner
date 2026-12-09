@@ -47,6 +47,7 @@ Avenant 2 du plan de la version C, § 15 de [mob-ab-c-version-c.md](../conceptio
 
 - Branche prête à pousser ; PR vers `feat/mob-ab-c`. Elle contient le correctif du bouton (`ed69b787`) : fusionner d'abord `fix/mob-ab-c-bouton-acces`, ou seulement celle-ci.
 - Reste du lot : **restyle du cours d'une classe** (`app/cours/[classe].jsx`, `cours/SondagesOuverts.jsx`), logique inchangée.
+- Reprise du 9 déc. (après-midi) : **arrêtée sans code**. L'avenant 2 n'est pas validé : aucun commentaire sur #462 ni #463, et rien dans `decisions.md`. Whissy a confirmé qu'il n'est pas encore validé. Le message de demande de validation au chef a été rédigé ; il propose aussi un correctif à part pour le Compte. Le restyle attend la réponse du chef.
 - Services encore lancés sur le PC : Metro (depuis ce dossier), serveur local (`backend`), émulateur `essai_planner`, Docker `planner_mysql`.
 
 ## Commandes
