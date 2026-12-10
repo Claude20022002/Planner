@@ -5,7 +5,7 @@
 | Fait par | Cursor |
 | Chantier | MOB |
 | Dossier de travail | `..\travaux-planner\mob-ab-c` |
-| Dernier commit | `5582d903` |
+| Dernier commit | `57a5a1b3` |
 
 ## Objectif de la session
 
@@ -42,7 +42,9 @@ Celles du plan, ouvertes. Les quatre premières bloquent le code de B.
 
 1. L'accord du coordinateur sur le plan, questions 1 à 4 et 6.
 2. Ensuite seulement, le code de B.
-3. Le crochet ajoute encore deux lignes `Co-authored-by`.
+3. Après ce visa : fusionner `origin/main` (jamais de rebase), puis ajouter M4 au même plan. Rien coder avant le visa (message de 20 h 08).
+4. M5 (justificatifs) attend que le coordinateur le dise (message de 20 h 27). Pas commencé.
+5. Le crochet ajoute encore deux lignes `Co-authored-by`.
 
 ## Commandes pour le chef de projet
 
@@ -64,6 +66,8 @@ Lis aussi la boîte cursor (entree), du plus ancien au plus récent.
 Fait : bd71039d (M8, rien à ajouter), 346eb95f (À venir, un seul examen),
 5582d903 (plan Bibliothèque et Stage, pas de code).
 Reste : coder B seulement après la validation du plan.
+Ensuite M4 (fusion de main, section du plan, pas de code avant le visa).
+M5 attend un message du coordinateur.
 Questions en attente : les six du plan, dont quatre bloquent.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
