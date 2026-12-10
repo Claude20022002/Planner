@@ -17,10 +17,15 @@ const px = (rem) => Math.round(parseFloat(rem) * 16);
 // Un jeton « clamp(3rem, …) » du site : sur le téléphone, sa plus petite valeur
 const minimum = (valeur) => px(String(valeur).match(/[\d.]+rem/)[0]);
 
-/** Échelle de texte de A : grand chiffre, titre d'écran, titre de carte, texte, petit texte */
+/**
+ * Échelle de texte de A : grand chiffre, titre d'écran, titre de carte, texte, petit texte.
+ * Décision de Whissy du 10 déc., après le premier rendu (texte trop grand) : grand chiffre à 40
+ * (plus petite valeur de « titre-grand ») et titre d'écran à 24, valeur qu'aucun jeton n'a
+ * (la charte saute de 22 à 28).
+ */
 export const TAILLES = {
-  grandChiffre: minimum(ty['titre-geant']),
-  titre: px(ty['titre-gestion-grand']),
+  grandChiffre: minimum(ty['titre-grand']),
+  titre: 24,
   titreCarte: px(ty['titre-gestion-petit']),
   texte: px(ty.texte),
   petit: px(ty['texte-petit']),

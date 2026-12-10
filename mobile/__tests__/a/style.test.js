@@ -45,7 +45,7 @@ describe('Style de la version A', () => {
   });
 
   test('tailles, espaces et durées tirés de la charte', () => {
-    expect(TAILLES).toEqual({ grandChiffre: 48, titre: 28, titreCarte: 18, texte: 17, petit: 14 });
+    expect(TAILLES).toEqual({ grandChiffre: 40, titre: 24, titreCarte: 18, texte: 17, petit: 14 });
     expect(ESPACE).toEqual({ xs: 4, s: 8, m: 16, l: 24, xl: 40 });
     expect(DUREE).toEqual({ rapide: 120, normale: 200, lente: 320 });
   });
