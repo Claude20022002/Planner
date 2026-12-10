@@ -6,9 +6,9 @@
 
 ## Ce qui existe
 
-- **Technique** : Expo `~57.0.27` avec Expo Router.
+- **Technique** : Expo SDK 58 (`^58.1.2`, décision du chef du 9 déc. 2026) avec Expo Router 58 et React Native 0.88.
 - **Écrans** :
-  - onglets `index`, `semaine`, `scan`, `jeux`, `bibliotheque`, `compte` ;
+  - onglets `index` (Aujourd’hui), `semaine` (Planning), `scan`, `etudes`, `ressources` ; `compte`, `bibliotheque` et les activités (`jeux`) sont des pages de la pile, la dernière joignable par une notification de quiz (un onglet caché n’est plus joignable en expo-router 58) ;
   - écrans `connexion` (avec le code de double authentification), `changer-mot-de-passe`, `mot-de-passe-oublie`, `reinitialiser-mot-de-passe` (MOB-11), `alertes`, `annonce`, `cours`, `devoir`, `document`, `idee`, `module`, `partie`, `quiz`, `quiz-direct`, `jeu-direct`, `resultats`, `scanner`, `telephone`, `terminal`, `stage/partager`, `stage/moi`, `stage/anciens`.
   - la fiche `document` lit aussi un document de la Bibliothèque de Planner quand l'adresse porte `bibliotheque=<uid>` : le poids vient de la vue, le lien de `…/telechargement`, puis la reprise déjà en place (N3).
   - le temps jusqu'au campus suivant est masqué (`TRAJET_ACTIF` faux dans `etudes/trajet.js`) : la ligne ne s'affiche pas et n'appelle pas le réseau.

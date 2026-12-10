@@ -99,7 +99,7 @@ export const octetsGardes = (doc) => {
 };
 
 const ecrireFiche = async (doc, etat) => {
-  // SDK 58 : File.write est async (writeSync pour l\'ancien comportement).
+  // SDK 58 : File.write est async (writeSync pour l'ancien comportement).
   await fichierFiche(doc).write(JSON.stringify(ficheReprise(etat, doc.file_size)));
 };
 

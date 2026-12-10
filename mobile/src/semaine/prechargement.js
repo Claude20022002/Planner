@@ -72,8 +72,8 @@ let dernierPrechargement = 0;
 let enCours = null;
 
 /**
- * Demande 28 jours, écrit une clé par semaine. Sans session ou en échec : ne lance rien
- * d'visible. `forcer` ignore le délai de reprise (premier affichage des onglets).
+ * Demande 28 jours, écrit une clé par semaine. Sans session ou en échec : n'affiche rien
+ * à l'écran. `forcer` ignore le délai de reprise (premier affichage des onglets).
  */
 export const prechargerSemaines = async ({ forcer = false, maintenant = maintenantEcole() } = {}) => {
   if (!sessionOuverte()) return { ok: false, raison: 'sans-session' };
