@@ -53,7 +53,7 @@ Lu sur `origin/main` `eb89b5ed` (10 déc.).
 
 ## 3. Questions et réponses
 
-Chaque question a ma proposition  ; **le chef a retenu toutes les propositions le 10 déc.**. Les questions 1 à 4 sont celles de la mission ; les suivantes viennent de la lecture du code.
+Chaque question a ma proposition ; **le chef a retenu toutes les propositions le 10 déc.**. Les questions 1 à 4 sont celles de la mission ; les suivantes viennent de la lecture du code.
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
