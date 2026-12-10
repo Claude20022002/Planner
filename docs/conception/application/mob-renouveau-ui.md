@@ -45,7 +45,7 @@ Cette proposition est la **piste D** : elle ne reprend ni les pilules de A et C,
 
 ### 2.2 Ce que je réutilise sans le modifier (technique, pas visuel)
 
-`api/donnees.js`, `api/client.js`, `cache.js`, `auth/AuthContext.jsx`, `auth/regles.js`, `installation.js`, `ecole.js`, `config.js`, `i18n.js` (instance seulement), `shared/*` (charte, `session.js`, `dates.js`, `tokens.js`).
+`api/donnees.js`, `api/client.js`, `cache.js`, `auth/AuthContext.jsx`, `auth/regles.js`, `installation.js`, `ecole.js`, `config.js`, `i18n.js` (instance seulement), `shared/*` (charte, `session.js`, `dates.js`, `tokens.js`), `seance/ouvrir.js` (ouvrir le détail existant), `evenement/ouvrir.js` (`routeEvenement`), `etudes/calendrierAnnee.js` (`normaliserEvenement`), `etudes/examens.js` (`normaliserExamen`), `hooks/useRafraichissement.js`.
 
 ### 2.3 Ce que je ne reprends pas (visuel)
 
@@ -196,6 +196,12 @@ Mouvement réduit (`useReducedMotion`) : état final sans transition.
 | `Journee.jsx` | contenu de la journée, sans lecture de données : l'écran lui donne celles du serveur, la galerie celles de l'essai | chargement, échec, vide, hors ligne |
 | `useTableau.js` | données du tableau de bord : séances et alertes du serveur, copie hors ligne, découpage de la journée | — |
 | `ChoixEcole.jsx` | premier temps de la connexion : adresse, vérification, confirmation | adresse vide, invalide, http, pas Planner, injoignable, enregistrement |
+| `agenda.js` | calcul pur de la semaine : lundi, six jours, clé de la copie hors ligne, répartition par jour | — |
+| `useSemaine.js` | données de la semaine : séances, événements et examens du serveur, copie hors ligne, relecture silencieuse | — |
+| `Semaine.jsx` | contenu présentatif de la semaine, partagé par l'écran et la galerie | chargement, échec, vide, hors ligne |
+| `BandeJours.jsx` | bande des six jours : un repère, aucun appui | — |
+| `Evenement.jsx` | ligne d'événement, même gabarit de fiche que la séance | repos, appui |
+| `Examen.jsx` | ligne d'examen, non touchable | — |
 
 ## 6. Les cinq écrans
 
@@ -217,8 +223,8 @@ Mouvement réduit (`useReducedMotion`) : état final sans transition.
 
 ### 6.3 Semaine
 
-- **Structure** : bande de sept jours avec aujourd'hui marqué ; navigation semaine précédente / suivante par deux boutons (jamais le glisser seul, RI-19 et RI-40) ; liste par jour, avec le même gabarit de fiche que le Tableau ; trait « maintenant » dans le jour courant.
-- **Fiche détaillée** : feuille du bas, fermée par un bouton « Fermer » et par le glissé.
+- **Structure** : bande de **six jours** (lundi → samedi), où aujourd'hui est marqué par le mot « Aujourd'hui » et par un trait, jamais par la couleur seule ; c'est un **repère, pas un bouton** ; navigation semaine précédente / suivante par deux boutons (jamais le glisser seul, RI-19 et RI-40), plus « Revenir à aujourd'hui » quand la semaine affichée n'est pas la semaine courante ; liste par jour — événements, examens, puis séances — avec le même gabarit de fiche que le Tableau ; trait « maintenant » dans le jour courant.
+- **Ce qui s'ouvre** (décisions du chef du 10 décembre) : une séance ouvre le détail existant (`/seance/[id]`), un événement ouvre l'écran existant (`/evenement/<id>`), un examen n'ouvre rien. Aucun de ces écrans n'est modifié.
 - **États** : semaine sans séance, semaine jamais ouverte hors ligne, échec, chargement.
 
 ### 6.4 Scan
@@ -401,7 +407,7 @@ Toutes tranchées le 9 décembre 2026, en conversation, avec le visa du plan.
 | Écart | Ce que j'ai fait | Ce qui reste à décider |
 |---|---|---|
 | **Quatre fichiers de plus que la liste du § 5** : `useTableau.js`, `Journee.jsx`, `Vedette.jsx`, `Changements.jsx` | `useTableau` est le hook de données de l'écran (choix du chef : un hook propre plutôt que `useAccueil`, qui demande aussi les supports de cours) ; `Journee` est le contenu présentatif de la journée, partagé par l'écran et la galerie ; `Vedette` est la fiche large de la prochaine séance, version longue du gabarit unique (RI-10) ; `Changements` isole les trois alertes récentes | rien : tous sont dans `mobile/src/renouveau/` |
-| **Le trait « maintenant » a deux poses** | `TraitMaintenant` accepte une `position` facultative : sans elle, il est posé dans le flux, entre la vedette et le reste du jour ; avec elle, il reste absolu, pour la semaine (étape 5) | rien |
+| **Le trait « maintenant » a deux poses** | `TraitMaintenant` accepte une `position` facultative : sans elle, il est posé dans le flux, entre la vedette et le reste du jour ; avec elle, il reste absolu, pour la semaine (étape 5) — **cette pose absolue a été retirée à l'étape 5, voir § 21** | rien |
 | **La cloche ouvre les alertes existantes** (`/alertes`) et une séance ouvre le détail existant (`/seance/[id]`) | choix du chef : aucune route existante n'est modifiée ; l'étape 7 remplacera `/alertes` par `/renouveau/alertes` | rien |
 | **Le nombre d'alertes de la cloche est un texte, et il est dans le nom accessible** | `Pastille` affiche le nombre (99+ au-delà) et le nom accessible dit « Alertes, 2 non lues » ; le test des routes résout désormais aussi les clés au pluriel avec un nombre | rien |
 | **La galerie ne montre le tableau de bord que dans son état chargé** | les quatre états de la journée sont rendus par `renouveau-tableau.test.js` ; la galerie montre l'état chargé, et ses sections « Chargement » et « État vide » montrent déjà le squelette et le vide du socle | si la galerie doit montrer les quatre états de chaque écran, ajouter trois sections à l'étape 8 |
@@ -411,3 +417,25 @@ Toutes tranchées le 9 décembre 2026, en conversation, avec le visa du plan.
 | **Pas de « prochain jour de cours »** | choix du chef : le tableau de bord s'arrête à la journée du jour ; les séances du lendemain n'y apparaissent pas | rien |
 
 **Vérifications de l'étape 4** : `npm test` vert (74 suites, 523 tests, dont les 9 du tableau de bord et les 5 des routes) ; `npx expo lint` sans erreur (3 avertissements déjà présents dans `src/i18n.js`) ; `node scripts/verifier-neutre.mjs` vert.
+
+## 21. Écarts constatés à l'étape 5 (semaine)
+
+Écrits après le visa, signalés et non supposés (§ 17).
+
+| Écart | Ce que j'ai fait | Ce qui reste à décider |
+|---|---|---|
+| **Six fichiers de plus que la liste du § 5** : `agenda.js`, `useSemaine.js`, `Semaine.jsx`, `BandeJours.jsx`, `Evenement.jsx`, `Examen.jsx` | `agenda` est le calcul pur de la semaine (il s'appelle `agenda` et non `semaine` pour ne jamais être confondu avec le dossier `semaine/` de l'existant, dont l'import est banni) ; `useSemaine` est le hook de données de l'écran ; `Semaine` est le contenu présentatif partagé par l'écran et la galerie ; `BandeJours`, `Evenement` et `Examen` sont les trois pièces propres à cet écran | rien : tous sont dans `mobile/src/renouveau/` |
+| **Le § 6.3 annonçait « sept jours » et une « feuille du bas » pour le détail** | remplacés par les décisions du chef du 10 décembre : **six jours** (lundi → samedi) et **détail existant** ; la bande est un repère sans appui. Le § 6.3 est réécrit en conséquence | rien |
+| **Trois modules réutilisés sans être annoncés au § 2.2** : `etudes/calendrierAnnee.js`, `etudes/examens.js`, `evenement/ouvrir.js` | ils normalisent les événements et les examens bruts du serveur et donnent la route de l'écran Événement ; ils sont ajoutés au § 2.2 | rien |
+| **La copie hors ligne est partagée avec la semaine existante** : même clé `semaine.AAAA-MM-JJ` | la proposition écrit la copie **brute**, au format du serveur, pour que la semaine existante et celle-ci la lisent toutes deux ; l'inverse aurait cassé l'existant | si les deux propositions doivent un jour être isolées, changer la clé : à décider |
+| **Le trait « maintenant » est posé dans le flux, plus en absolu** | la semaine est une liste, pas une grille : le trait se place devant la première séance qui commence après maintenant, et à la fin du jour si toutes ont commencé. La pose absolue annoncée au § 20 est retirée | rien |
+| **Aucun filtre de type d'événement** | comme la semaine existante : tous les événements sont montrés. Un type que cette proposition ne nomme pas (réunion, formation) est montré comme « autre » | si le chef veut des filtres, c'est une étape de plus |
+| **Les effets « Arrivée » et « Période » du § 4.6 ne sont pas écrits** | l'appui (`Appui`) est le seul effet en service ; l'arrivée des fiches et le glissement entre semaines restent à faire | à écrire à l'étape 8, ou à retirer du plan |
+| **Libellés courts sur les deux boutons de navigation** | « Précédente » et « Suivante » déborderaient à 320 px : le libellé visible est court, le nom accessible est complet | rien |
+| **Cinq icônes ajoutées** : `calendar-heart`, `flag`, `moon`, `tree-palm`, `briefcase` | une par type d'événement (vacances, jour férié, ramadan, stage, autre) ; chacune existe dans le paquet Lucide installé, le test du socle le vérifie | rien |
+| **Un appui sur un examen ne fait rien** | choix du chef : l'application existante n'a pas d'écran d'examen ; la ligne porte un nom accessible complet | rien |
+| **La galerie ne montre la semaine que dans son état chargé** | comme le tableau de bord (§ 20) : les quatre états sont rendus par `renouveau-semaine.test.js` | si la galerie doit montrer les quatre états de chaque écran, ajouter trois sections à l'étape 8 |
+| **`tableau.voirSemaine` reste inutilisé** | la route `/renouveau/semaine` existe désormais, mais l'état vide du tableau de bord n'y mène toujours pas : je n'ai pas touché l'étape 4 sans le demander | à décider : relier l'état vide à la semaine, ou retirer le texte |
+| **Le `Pressable` exporté par `react-native` ne se retrouve pas par son type dans les tests** | c'est un composant enveloppé (`React.memo`) que `react-test-renderer` n'expose pas comme type de nœud : `findAllByType(Pressable)` renvoie zéro. Le test de la semaine compte donc le composant `Appui` du renouveau, seul à créer une zone touchable, et tout nœud portant `onPress` pour la bande | si un autre test doit compter des zones touchables, il faut le faire de la même façon |
+
+**Vérifications de l'étape 5** : `npm test` vert (75 suites, 539 tests, dont les 16 de la semaine) ; `npx expo lint` sans erreur (3 avertissements déjà présents dans `src/i18n.js`) ; `node scripts/verifier-neutre.mjs` vert.
