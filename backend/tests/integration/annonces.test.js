@@ -34,7 +34,7 @@ beforeAll(async () => {
     etudiantTp = await createUser("etudiant");
     etranger = await createUser("etudiant");
     fixture = await createPlanningFixture({ admin, enseignant, etudiant });
-    tp = await Groupe.create({ nom_groupe: "TP1", niveau: "3A", effectif: 12, annee_scolaire: "2026-2027", id_filiere: fixture.filiere.id_filiere, id_groupe_parent: fixture.groupe.id_groupe, type_groupe: "tp" });
+    tp = await Groupe.create({ nom_groupe: "TP1", niveau: "3A", effectif: 12, annee_scolaire: fixture.groupe.annee_scolaire, id_filiere: fixture.filiere.id_filiere, id_groupe_parent: fixture.groupe.id_groupe, type_groupe: "tp" });
     await Appartenir.bulkCreate([
         { id_user_etudiant: etudiantTp.id_user, id_groupe: tp.id_groupe },
         { id_user_etudiant: etranger.id_user, id_groupe: fixture.autreGroupe.id_groupe },
@@ -101,7 +101,7 @@ describe("Publier", () => {
         expect((await (await loginAs(etudiant)).send("post", "/api/annonces", { titre: "x", corps: "y", portee: "etablissement" })).status).toBe(403);
         const adm = await loginAs(admin);
         expect((await adm.send("post", "/api/annonces", { titre: " ", corps: "y", portee: "etablissement" })).status).toBe(400);
-        const vide = await Groupe.create({ nom_groupe: "VIDE", niveau: "5A", effectif: 0, annee_scolaire: "2026-2027", id_filiere: fixture.filiere.id_filiere });
+        const vide = await Groupe.create({ nom_groupe: "VIDE", niveau: "5A", effectif: 0, annee_scolaire: fixture.groupe.annee_scolaire, id_filiere: fixture.filiere.id_filiere });
         expect((await adm.send("post", "/api/annonces", { titre: "x", corps: "y", portee: "groupe", id_cible: vide.id_groupe })).status).toBe(422);
     });
 

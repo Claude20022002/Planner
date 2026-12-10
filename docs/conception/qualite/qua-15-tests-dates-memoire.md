@@ -5,7 +5,7 @@
 | Module | [QUA](../../plan/modules/QUA-qualite-docs.md), santé de la CI |
 | Branche | `fix/qua-15-tests-dates-memoire` |
 | Rédigé par | Codex, le 2026-12-10 |
-| Validé | En attente du visa prévu par la mission |
+| Validé | par le coordinateur, le 2026-12-10 |
 
 ## Objet
 
@@ -13,7 +13,7 @@ La suite d’intégration du serveur doit passer sur une base de test en un seul
 
 ## Constat sur la branche
 
-- [Jeu d’essai commun](../../../backend/tests/integration/helpers/testApp.js#L131). Deux groupes utilisent l’année 2026-2027 et la séance est fixée au lundi 4 janvier 2027. Dix fichiers sous `backend/tests/integration` contiennent cette date, assistant de test compris.
+- [Jeu d’essai commun](../../../backend/tests/integration/helpers/testApp.js#L139). Deux groupes utilisent l’année 2026-2027 et la séance est fixée au lundi 4 janvier 2027. Dix fichiers sous `backend/tests/integration` contiennent cette date, assistant de test compris.
 - [Correctif #449](../../../backend/tests/integration/margeActivation.test.js#L9). Le prochain lundi est calculé à partir du jour de l’école. Le test décale encore d’une semaine lorsque ce lundi coïncide avec la séance du jeu d’essai.
 - [Configuration Jest](../../../backend/jest.integration.config.js#L5) et [job Test Backend](../../../.github/workflows/ci-cd.yml#L73). Une seule base est partagée par les suites. La configuration impose un worker et la CI lance trois processus successifs. Selon la décision du 7 décembre, un lancement sans lots a dépassé 4 Go. La cause reste à mesurer.
 
