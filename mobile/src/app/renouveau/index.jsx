@@ -16,7 +16,7 @@ import { useTheme } from '../../renouveau/Theme';
 /** Les écrans de la proposition, dans l'ordre du plan ; `route` : null tant que l'écran n'est pas écrit */
 const ENTREES = [
   { cle: 'connexion', route: '/renouveau/connexion' },
-  { cle: 'tableau', route: null },
+  { cle: 'tableau', route: '/renouveau/tableau' },
   { cle: 'semaine', route: null },
   { cle: 'scan', route: null },
   { cle: 'alertes', route: null },

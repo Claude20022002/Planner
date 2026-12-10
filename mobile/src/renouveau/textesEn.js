@@ -62,7 +62,9 @@ export const en = {
     prochaine: 'Next session',
     enCours: 'In progress',
     plusTard: 'Later today',
-    terminee: 'Finished',
+    changements: 'Recent changes',
+    commenceDans: 'Starts {{duree}}',
+    finitDans: 'Ends {{duree}}',
     aucune: 'No session today',
     aucuneTexte: 'Your day is free. Changes will appear here.',
     erreur: 'Your schedule could not be shown.',
@@ -115,6 +117,7 @@ export const en = {
     sousTitre: 'Sample data, no server and no session',
     sections: {
       typographie: 'Typography',
+      tableau: 'Dashboard',
       boutons: 'Buttons',
       champs: 'Fields',
       etiquettes: 'Session states',

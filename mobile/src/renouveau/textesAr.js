@@ -62,7 +62,9 @@ export const ar = {
     prochaine: 'الحصة القادمة',
     enCours: 'جارية الآن',
     plusTard: 'لاحقًا اليوم',
-    terminee: 'منتهية',
+    changements: 'تغييرات حديثة',
+    commenceDans: 'يبدأ {{duree}}',
+    finitDans: 'ينتهي {{duree}}',
     aucune: 'لا توجد حصة اليوم',
     aucuneTexte: 'يومك خالٍ. ستظهر التغييرات هنا.',
     erreur: 'تعذّر عرض جدولك الزمني.',
@@ -122,6 +124,7 @@ export const ar = {
     sousTitre: 'بيانات وهمية، دون خادم ودون جلسة',
     sections: {
       typographie: 'الطباعة',
+      tableau: 'لوحة اليوم',
       boutons: 'الأزرار',
       champs: 'الحقول',
       etiquettes: 'حالات الحصة',

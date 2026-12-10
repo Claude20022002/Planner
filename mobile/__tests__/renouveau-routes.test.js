@@ -3,7 +3,8 @@
 import fs from 'fs';
 import path from 'path';
 import { toLocalISODate } from '../../shared/session.js';
-import { SEANCES_FICTIVES } from '../src/renouveau/apercu';
+import { decouperJournee } from '../src/accueil/useAccueil';
+import { JOURNEE_FICTIVE, SEANCES_FICTIVES } from '../src/renouveau/apercu';
 import { STATUTS } from '../src/renouveau/jetons';
 import { ESPACE } from '../src/renouveau/textes';
 
@@ -13,7 +14,7 @@ const i18n = require('../src/i18n').default;
 
 const RACINE = path.join(__dirname, '..');
 const DOSSIERS = [path.join('src', 'renouveau'), path.join('src', 'app', 'renouveau')];
-const ROUTES = ['_layout.jsx', 'index.jsx', 'connexion.jsx', 'apercu.jsx'];
+const ROUTES = ['_layout.jsx', 'index.jsx', 'connexion.jsx', 'tableau.jsx', 'apercu.jsx'];
 const ENTREES = ['connexion', 'tableau', 'semaine', 'scan', 'alertes', 'apercu'];
 const VARIANTES = ['titreEcran', 'titre', 'intertitre', 'corps', 'secondaire', 'legende', 'heure', 'compte'];
 
@@ -31,7 +32,9 @@ const sansCommentaires = (source) =>
     .filter((ligne) => !/^\s*(\/\/|\/\*|\*)/.test(ligne))
     .join('\n');
 
-test('les quatre routes du renouveau existent', () => {
+const hhmm = (instant) => `${String(instant.getHours()).padStart(2, '0')}:${String(instant.getMinutes()).padStart(2, '0')}`;
+
+test('les routes du renouveau existent', () => {
   for (const nom of ROUTES) expect(fs.existsSync(path.join(RACINE, 'src', 'app', 'renouveau', nom))).toBe(true);
 });
 
@@ -46,7 +49,8 @@ test('chaque clé de texte demandée existe en français, en anglais et en arabe
   }
   expect(cles.size).toBeGreaterThan(0);
   for (const langue of ['fr', 'en', 'ar']) {
-    const manquantes = [...cles].filter((cle) => !i18n.exists(`${ESPACE}:${cle}`, { lng: langue }));
+    // Une clé au pluriel (la cloche) n'existe qu'avec un nombre : on la résout des deux façons
+    const manquantes = [...cles].filter((cle) => !i18n.exists(`${ESPACE}:${cle}`, { lng: langue }) && !i18n.exists(`${ESPACE}:${cle}`, { lng: langue, count: 2 }));
     expect({ langue, manquantes }).toEqual({ langue, manquantes: [] });
   }
 });
@@ -58,11 +62,17 @@ test('les six séances fictives couvrent les six états, à la date du jour', ()
     expect({ id: seance.id, date: seance.date, debut: seance.startLabel, fin: seance.endLabel }).toEqual({
       id: seance.id,
       date: aujourdhui,
-      debut: seance.start,
-      fin: seance.end,
+      debut: hhmm(seance.start),
+      fin: hhmm(seance.end),
     });
     expect({ id: seance.id, complete: Boolean(seance.course && seance.room && seance.courseType) }).toEqual({ id: seance.id, complete: true });
   }
+});
+
+test("la journée d'essai est celle que produit le découpage de l'application", () => {
+  const { vedette, duJour } = decouperJournee(SEANCES_FICTIVES, JOURNEE_FICTIVE.maintenant);
+  expect({ vedette, duJour }).toEqual({ vedette: JOURNEE_FICTIVE.vedette, duJour: [...JOURNEE_FICTIVE.duJour] });
+  expect(JOURNEE_FICTIVE.changements.every((alerte) => Boolean(alerte.id_notification && alerte.titre))).toBe(true);
 });
 
 test("les états de séance demandés par les fiches existent dans l'application", () => {

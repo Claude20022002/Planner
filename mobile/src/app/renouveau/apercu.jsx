@@ -11,10 +11,11 @@ import Ecran from '../../renouveau/Ecran';
 import EnTete from '../../renouveau/EnTete';
 import Etiquette from '../../renouveau/Etiquette';
 import EtatVide from '../../renouveau/EtatVide';
+import Journee from '../../renouveau/Journee';
 import Seance from '../../renouveau/Seance';
 import Squelette from '../../renouveau/Squelette';
 import Texte from '../../renouveau/Texte';
-import { SEANCES_FICTIVES } from '../../renouveau/apercu';
+import { ETAT_FICTIF, JOURNEE_FICTIVE, SEANCES_FICTIVES } from '../../renouveau/apercu';
 import { ICONES } from '../../renouveau/icones';
 import { ESPACES, STATUTS } from '../../renouveau/jetons';
 
@@ -55,6 +56,18 @@ export default function Galerie() {
           {t('renouveau:apercu.dernierAppui', { nom: appui })}
         </Texte>
       ) : null}
+
+      <Section titre={t('renouveau:apercu.sections.tableau')}>
+        <Journee
+          vedette={JOURNEE_FICTIVE.vedette}
+          duJour={JOURNEE_FICTIVE.duJour}
+          changements={JOURNEE_FICTIVE.changements}
+          etat={ETAT_FICTIF}
+          maintenant={JOURNEE_FICTIVE.maintenant}
+          surSeance={(seance) => setAppui(seance.course)}
+          surChangement={(alerte) => setAppui(alerte.titre)}
+        />
+      </Section>
 
       <Section titre={t('renouveau:apercu.sections.typographie')}>
         {VARIANTES.map((variante) => (

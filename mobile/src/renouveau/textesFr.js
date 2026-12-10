@@ -64,7 +64,9 @@ export const fr = {
     prochaine: 'Prochaine séance',
     enCours: 'En cours',
     plusTard: 'Plus tard dans la journée',
-    terminee: 'Terminée',
+    changements: 'Changements récents',
+    commenceDans: 'Commence {{duree}}',
+    finitDans: 'Se termine {{duree}}',
     aucune: 'Aucune séance aujourd’hui',
     aucuneTexte: 'Votre journée est libre. Les changements apparaîtront ici.',
     erreur: 'Votre emploi du temps n’a pas pu s’afficher.',
@@ -119,6 +121,7 @@ export const fr = {
     sousTitre: 'Données fictives, sans serveur ni session',
     sections: {
       typographie: 'Typographie',
+      tableau: 'Tableau de bord',
       boutons: 'Boutons',
       champs: 'Champs',
       etiquettes: 'États de séance',
