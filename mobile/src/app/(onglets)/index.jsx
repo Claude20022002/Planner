@@ -77,7 +77,10 @@ export default function Accueil() {
               maintenant={a.maintenant}
               supports={a.supports[a.codeVedette]}
               onPress={() => ouvrir(vedette.session)}
-              onSupports={() => router.push(`/module/${encodeURIComponent(a.codeVedette)}`)}
+              onSupports={() => {
+                const id = vedette.session.raw?.cours?.id_cours;
+                if (id) router.push({ pathname: '/cours/[classe]', params: { classe: String(id), nom: vedette.session.course ?? '', ligne: vedette.session.lineKey != null ? String(vedette.session.lineKey) : '' } });
+              }}
             />
           </Apparition>
         ) : !etat.chargement && !etat.erreur ? (

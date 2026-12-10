@@ -16,11 +16,19 @@ export const ouvrirSupport = async (router, s, ligne = '') => {
 };
 
 /**
- * Un document de la Bibliothèque de Planner (bloc du cours) : la fiche, avec son poids. La fiche
- * l'apprend avec Q14 (Cursor, BIB-10) : d'ici là, le bloc reste caché (BIBLIOTHEQUE_DANS_COURS).
+ * Un document de la Bibliothèque de Planner (bloc du cours) : l'aperçu commun, avec le poids.
+ * Sans poids connu, la taille part vide et l'aperçu ne lance pas le téléchargement.
  */
-export const ouvrirDocumentBibliotheque = (router, d, ligne = '') =>
-  router.push({
-    pathname: '/document/[id]',
-    params: { id: `bib-${d.uid}`, bibliotheque: d.uid, titre: d.titre, mime: d.fichier?.type_mime ?? '', taille: String(d.fichier?.taille ?? ''), ligne: typeof ligne === 'string' ? ligne : '' },
+export const ouvrirDocumentBibliotheque = (router, d) => {
+  const taille = d?.fichier?.taille;
+  return router.push({
+    pathname: '/apercu',
+    params: {
+      source: 'bibliotheque',
+      id: String(d.uid),
+      titre: d.titre ?? '',
+      mime: d.fichier?.type_mime ?? '',
+      taille: taille === undefined || taille === null || taille === '' ? '' : String(taille),
+    },
   });
+};

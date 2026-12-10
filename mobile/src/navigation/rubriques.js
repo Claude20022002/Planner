@@ -12,11 +12,11 @@ export const RUBRIQUES_ETUDES = [
 ];
 
 /**
- * De l'avenir vers l'apprentissage : stages de l'école, partager le sien, bibliothèque. Pas de jeux ici :
+ * Trois lignes : un seul Stage, les idées de projet, la Bibliothèque. Pas de jeux ici :
  * un quiz ou un jeu s'ouvre par le scan, sur diffusion de l'enseignant, comme la présence (§ 10, réponse 40).
  */
 export const RUBRIQUES_RESSOURCES = [
-  { cle: 'stages', chemin: '/stage/offres' },
-  { cle: 'partager', chemin: '/stage/partager' },
+  { cle: 'stage', chemin: '/stage' },
+  { cle: 'idees', chemin: '/idees' },
   { cle: 'bibliotheque', chemin: '/bibliotheque' },
 ];

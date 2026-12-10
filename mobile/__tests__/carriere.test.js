@@ -188,8 +188,9 @@ test('le groupe Carrière n’ajoute pas les offres de stage, déjà dans Ressou
   const groupe = fs.readFileSync(path.join(__dirname, '..', 'src', 'compte', 'GroupeCarriere.jsx'), 'utf8');
   const compte = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'compte.jsx'), 'utf8');
   expect(compte).toMatch(/GroupeCarriere/);
-  expect(groupe).not.toMatch(/Offres de stage|\/stage\/offres/);
-  expect(groupe).toMatch(/\/stage\/moi/);
+  expect(groupe).not.toMatch(/Offres de stage|\/stage\/offres|\/stage\/moi/);
+  const stage = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'stage', 'index.jsx'), 'utf8');
+  expect(stage).toMatch(/\/stage\/moi/);
   expect(textesCompte('fr').ajouterCv).toBe('Ajouter mon CV (PDF)');
   expect(textesCompte('fr').ajouterLinkedin).toBe('Ajouter mon profil LinkedIn');
   expect(textesCompte('en').ajouterCv).not.toBe(textesCompte('fr').ajouterCv);

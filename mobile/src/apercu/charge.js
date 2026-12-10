@@ -3,6 +3,8 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { entetesAuthentifies, planner } from '../api/client';
 import { apiPlanner } from '../config';
 import { lienSupport } from '../api/donnees';
+import { telechargerAutorise } from '../bibliotheque/lire';
+import { lienBibliotheque, chargerDocumentBibliotheque } from '../documents/bibliothequePlanner';
 import { dejaTelecharge, octetsGardes, telecharger } from '../documents/fichiers';
 
 const identifiant = (source, id) => (source === 'support' ? `classe-${id}` : `${source}-${id}`);
@@ -23,14 +25,27 @@ export const dejaGardes = (source, id, mime, taille) => octetsGardes(documentDe(
 export const decrireLien = async (source, id) => {
   if (source === 'devoir-enonce') return planner(`/devoirs/${encodeURIComponent(id)}/enonce`);
   if (source === 'devoir-copie') return planner(`/devoirs/${encodeURIComponent(id)}/copie`);
+  if (source === 'bibliotheque') {
+    const fiche = await chargerDocumentBibliotheque(id);
+    return { nom: fiche.title, type_mime: fiche.mime_type, taille: fiche.file_size };
+  }
   return null;
 };
 
 /** Téléchargement avec reprise (Range) pour un support ou un devoir. */
 export const lancerLien = (source, id, mime, taille) => {
+  if (!telechargerAutorise(source, taille)) {
+    const promesse = Promise.reject(new Error('poids'));
+    promesse.catch(() => {});
+    return { promesse, annuler() {}, interrompre() {} };
+  }
   const doc = documentDe(source, id, mime, taille);
   const obtenirUrl = async () => {
-    const url = source === 'support' ? await lienSupport(id) : (await decrireLien(source, id))?.url;
+    const url = source === 'bibliotheque'
+      ? await lienBibliotheque(id)
+      : source === 'support'
+        ? await lienSupport(id)
+        : (await decrireLien(source, id))?.url;
     if (typeof url !== 'string' || !url.startsWith('https://')) throw new Error('lien');
     return url;
   };

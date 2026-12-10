@@ -17,8 +17,10 @@ const ECRANS = [
   ['app', 'compte.jsx'],
   ['app', 'bibliotheque.jsx'],
   ['app', 'jeux.jsx'],
-  ['app', 'module', '[code].jsx'],
   ['app', 'document', '[id].jsx'],
+  ['app', 'stage', 'index.jsx'],
+  ['app', 'idees', 'index.jsx'],
+  ['bibliotheque', 'PanneauFiltres.jsx'],
   ['app', 'scanner.jsx'],
   ['app', 'alertes.jsx'],
   ['app', 'telephone.jsx'],
@@ -152,9 +154,9 @@ test('Études joue la cascade une seule fois et dit quand la liste est vide', ()
   expect(textesEtudes('en').vide).not.toBe(textesEtudes('fr').vide);
 });
 
-test('la bibliothèque et le module montrent un squelette pendant le chargement', () => {
+test('la bibliothèque et les idées montrent un squelette pendant le chargement', () => {
   expect(lire('app', 'bibliotheque.jsx')).toMatch(/SqueletteListe/);
-  expect(lire('app', 'module', '[code].jsx')).toMatch(/SqueletteListe/);
+  expect(lire('app', 'idees', 'index.jsx')).toMatch(/SqueletteListe/);
   expect(lire('bibliotheque', 'Etagere.jsx')).toMatch(/rounded-petit/);
   expect(lire('bibliotheque', 'Etagere.jsx')).toMatch(/bg-cellule/);
 });

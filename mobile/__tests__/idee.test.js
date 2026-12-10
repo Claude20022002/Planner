@@ -102,7 +102,7 @@ test('une erreur réseau après l’envoi se lit comme hors connexion', () => {
 
 test('l’écran n’envoie qu’après le contrôle, et la carte retire seulement une idée à soi', () => {
   const page = lire('app', 'idee.jsx');
-  const liste = lire('app', 'bibliotheque.jsx');
+  const liste = lire('app', 'idees', 'index.jsx');
   const carte = lire('bibliotheque', 'CarteIdee.jsx');
   expect(page.indexOf('preparerDepot')).toBeGreaterThan(-1);
   expect(page.indexOf('deposerIdee(')).toBeGreaterThan(page.indexOf('if (!prepare.envoi)'));

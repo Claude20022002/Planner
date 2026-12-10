@@ -81,21 +81,19 @@ test('hors ligne : erreur réseau, la session est gardée', async () => {
   expect(SecureStore.__coffre.get('iplanner.jeton_acces')).toBe('acces-1');
 });
 
-test('bibliothèque : un 401 sans code déclenche aussi le renouvellement', async () => {
-  fetch.mockImplementation(async (url, options) => {
-    if (url.endsWith('/auth/refresh')) return reponse(200, { access_token: 'acces-2', refresh_token: 'renouv-2' });
-    return options.headers.Authorization === 'Bearer acces-2' ? reponse(200, { supports: {} }) : reponse(401, { message: 'Unauthenticated.' });
-  });
-  await expect(client.biblio('/modules/supports?codes[]=X')).resolves.toEqual({ supports: {} });
-  expect(fetch.mock.calls[0][0]).toBe('https://planner.test/biblio/api/modules/supports?codes[]=X');
+test('un 401 sans code de renouvellement ne relance pas la session', async () => {
+  fetch.mockResolvedValue(reponse(401, { message: 'Unauthenticated.' }));
+  await expect(client.planner('/bibliotheque/documents')).rejects.toMatchObject({ statut: 401 });
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(fetch.mock.calls[0][0]).toBe('https://planner.test/api/bibliotheque/documents');
 });
 
 test("les appels suivent l'installation courante, lue à chaque appel", async () => {
   fetch.mockResolvedValue(reponse(200, { ok: true }));
   require('../src/config').definirOrigine('https://autre.test');
   await client.planner('/auth/me');
-  await client.biblio('/documents');
-  expect(fetch.mock.calls.map(([url]) => url)).toEqual(['https://autre.test/api/auth/me', 'https://autre.test/biblio/api/documents']);
+  await client.planner('/bibliotheque/documents');
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual(['https://autre.test/api/auth/me', 'https://autre.test/api/bibliotheque/documents']);
 });
 
 test('sans installation, aucun appel ne part', async () => {

@@ -73,6 +73,6 @@ test('le formulaire contrôle avant d’envoyer, et le suivi ne montre pas le li
   expect(saisie.indexOf('creerConvention(')).toBeGreaterThan(saisie.indexOf('if (!prepare.envoi)'));
   expect(saisie).not.toMatch(/Animated\.View/);
   expect(detail).not.toMatch(/lien|jeton/);
-  expect(groupe).toMatch(/\/stage\/moi/);
-  expect(groupe).not.toMatch(/\/stage\/offres/);
+  expect(groupe).not.toMatch(/\/stage\/moi|\/stage\/offres/);
+  expect(lire('app', 'stage', 'index.jsx')).toMatch(/\/stage\/moi/);
 });

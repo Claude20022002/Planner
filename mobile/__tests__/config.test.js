@@ -23,7 +23,8 @@ test("l'adresse de la construction est l'adresse proposée, sans barre finale", 
   expect(config.ADRESSE_PROPOSEE).toBe('https://planner.exemple.org');
   expect(config.origine()).toBe('https://planner.exemple.org');
   expect(config.apiPlanner()).toBe('https://planner.exemple.org/api');
-  expect(config.apiBiblio()).toBe('https://planner.exemple.org/biblio/api');
+  expect(config.apiBiblio).toBeUndefined();
+  expect(fs.readFileSync(path.join(__dirname, '..', 'src', 'config.js'), 'utf8')).not.toMatch(/\/biblio\/api/);
 });
 
 test('sans adresse dans la construction, aucune installation et aucun appel possible', () => {

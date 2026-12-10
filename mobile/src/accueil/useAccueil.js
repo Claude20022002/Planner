@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { findSpotlight, groupByDay, toLocalISODate } from '../../../shared/session.js';
 import { maintenantEcole } from '../../../shared/dates.js';
-import { chargerAlertes, chargerSupports, chargerTableau } from '../api/donnees';
+import { chargerAlertes, chargerTableau, compterDocumentsCours } from '../api/donnees';
 import { ErreurApi } from '../api/client';
 import { ecrireCache, lireCache } from '../cache';
 import { HORIZON_TABLEAU_JOURS } from '../config';
@@ -56,7 +56,7 @@ export const decouperJournee = (seances, maintenant) => {
 export default function useAccueil(utilisateur) {
   const [seances, setSeances] = useState([]);
   const [alertes, setAlertes] = useState([]);
-  const [supports, setSupports] = useState({});
+  const [supports, setSupports] = useState({ cle: '', documents: 0 });
   const [etat, setEtat] = useState({ chargement: true, erreur: false, horsLigne: false, le: null, rafraichit: false });
   const [maintenant, setMaintenant] = useState(() => maintenantEcole());
 
@@ -87,16 +87,25 @@ export default function useAccueil(utilisateur) {
 
   const journee = useMemo(() => decouperJournee(seances, maintenant), [seances, maintenant]);
   const codeVedette = journee.vedette?.session.courseCode;
+  const idCoursVedette = journee.vedette?.session.raw?.cours?.id_cours;
 
-  // Supports du cours en vedette (bibliothèque) : discret si StudyLib est indisponible
+  // Documents publiés du cours en vedette. Sans id_cours, la ligne de supports reste cachée.
   useEffect(() => {
-    if (!codeVedette) return;
-    chargerSupports([codeVedette]).then(setSupports).catch(() => setSupports({}));
-  }, [codeVedette]);
+    if (!codeVedette || !idCoursVedette) return undefined;
+    let actif = true;
+    const cle = String(idCoursVedette);
+    compterDocumentsCours(idCoursVedette).then(
+      (total) => { if (actif) setSupports({ cle, documents: total }); },
+      () => { if (actif) setSupports({ cle, documents: 0 }); }
+    );
+    return () => { actif = false; };
+  }, [codeVedette, idCoursVedette]);
+  const nombreSupports = supports.cle === String(idCoursVedette ?? '') ? supports.documents : 0;
+  const supportsVedette = codeVedette && nombreSupports > 0 ? { [codeVedette]: { documents: nombreSupports } } : {};
 
   const rafraichir = () => {
     setEtat((e) => ({ ...e, rafraichit: true }));
     charger();
   };
-  return { ...journee, seances, alertes, supports, etat, maintenant, codeVedette, charger, rafraichir };
+  return { ...journee, seances, alertes, supports: supportsVedette, etat, maintenant, codeVedette, charger, rafraichir };
 }

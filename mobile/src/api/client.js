@@ -1,4 +1,4 @@
-import { ADRESSE_PROPOSEE, apiBiblio, apiPlanner, configurationSure, origine } from '../config';
+import { ADRESSE_PROPOSEE, apiPlanner, configurationSure, origine } from '../config';
 import { effacerJetons, enregistrerJetons, lireIdentifiantInstallation, lireJetons, oublierIdentifiantInstallation } from '../auth/stockage';
 
 /**
@@ -125,8 +125,7 @@ const renouveler = () => {
 
 export const requete = async (base, chemin, options = {}) => {
   let { reponse, donnees } = await appeler(`${base}${chemin}`, options);
-  // StudyLib répond 401 sans code : même traitement que Planner pour un jeton expiré
-  const aRenouveler = reponse.status === 401 && options.auth !== false && (base === apiBiblio() || CODES_RENOUVELLEMENT.has(donnees?.code));
+  const aRenouveler = reponse.status === 401 && options.auth !== false && CODES_RENOUVELLEMENT.has(donnees?.code);
   if (aRenouveler && (await renouveler())) {
     ({ reponse, donnees } = await appeler(`${base}${chemin}`, options));
   }
@@ -135,4 +134,3 @@ export const requete = async (base, chemin, options = {}) => {
 };
 
 export const planner = (chemin, options) => requete(apiPlanner(), chemin, options);
-export const biblio = (chemin, options) => requete(apiBiblio(), chemin, options);

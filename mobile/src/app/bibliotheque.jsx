@@ -1,281 +1,229 @@
-// Rôle : bibliothèque (cours, modules, documents, stages, idées), en cartes, avec une recherche en tête.
-import { useCallback, useEffect, useMemo, useState } from 'react';
+// Rôle : Bibliothèque Planner. Recherche, filtres, liste, mes dépôts. Ni cours, ni stage, ni idées.
+import { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as Network from 'expo-network';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Search from 'lucide-react-native/icons/search';
+import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import X from 'lucide-react-native/icons/x';
 import Ecran, { Message } from '../board/Ecran';
-import { chargerAvisStage, chargerIdeesProjet, chargerMesCours, chargerSeances, chargerSupports, rechercherDocuments, retirerIdee } from '../api/donnees';
-import Etagere, { Couverture } from '../bibliotheque/Etagere';
-import CarteStage from '../bibliotheque/CarteStage';
-import CarteIdee from '../bibliotheque/CarteIdee';
-import { cleEchecIdee, reseauCoupe } from '../bibliotheque/idee';
-import CarteOffresStage from '../bibliotheque/CarteOffresStage';
-import { formatDe, formatTaille } from '../documents/fichiers';
-import { lineColor, useTheme } from '../theme';
+import { chargerFilieres, listerDocumentsBibliotheque, listerMesDepots, retirerDocumentBibliotheque } from '../api/donnees';
+import PanneauFiltres from '../bibliotheque/PanneauFiltres';
+import { aArchive, listeEnCache, poidsConnu } from '../bibliotheque/lire';
+import { ecrireCache, lireCache } from '../cache';
+import { formatTaille } from '../documents/fichiers';
+import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import BoutonEntete from '../ui/BoutonEntete';
 import Icone from '../ui/Icone';
-import { Squelette, SqueletteListe } from '../ui/Squelette';
+import { SqueletteListe } from '../ui/Squelette';
 
-const JOURS_MODULES = 42;
-const DELAI_RECHERCHE_MS = 350;
+const DELAI_MS = 350;
+const cleCache = (vue) => (vue === 'depots' ? 'bibliotheque-depots' : 'bibliotheque-documents');
 
-/** Comparaison sans casse ni accents (« memoire » trouve « Mémoire ») */
-const normaliser = (texte) =>
-  String(texte ?? '')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
-const contient = (terme, ...champs) => champs.some((c) => normaliser(c).includes(terme));
-
-const lireBibliotheque = async () => {
-  const { seances } = await chargerSeances(new Date(), new Date(Date.now() + JOURS_MODULES * 864e5));
-  const parCode = new Map();
-  seances.forEach((s) => s.courseCode && !parCode.has(s.courseCode) && parCode.set(s.courseCode, { code: s.courseCode, nom: s.course, ligne: s.lineKey }));
-  const liste = [...parCode.values()].sort((a, b) => a.nom.localeCompare(b.nom));
-  const [cours, supports, avis, idees] = await Promise.all([
-    chargerMesCours().catch(() => []),
-    chargerSupports(liste.map((m) => m.code)).catch(() => null),
-    chargerAvisStage().catch(() => []),
-    chargerIdeesProjet().catch(() => ({ idees: [], suite: false })),
-  ]);
-  return { cours, liste, supports: supports ?? {}, avis, idees, sansStudyLib: supports === null };
-};
-
-function Titre({ children }) {
-  return <Text className="px-4 pb-2 pt-5 font-demi text-base text-lettre" accessibilityRole="header">{children}</Text>;
+function Puce({ actif, libelle, onPress }) {
+  return (
+    <Appui onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: actif }} className={`min-h-12 justify-center rounded-pilule px-4 ${actif ? 'bg-accent' : 'border border-filet'}`}>
+      <Text className={`font-demi text-base ${actif ? 'text-sur-accent' : 'text-lettre'}`}>{libelle}</Text>
+    </Appui>
+  );
 }
 
-/**
- * Bibliothèque : recherche en tête, mes cours, les modules suivis, les avis de stage et les idées
- * de projets. Une panne de StudyLib laisse les modules, les avis et les idées.
- */
+function Carte({ document, onOuvrir, onRetirer, retrait, t }) {
+  const poids = poidsConnu(document.fichier?.taille) ? formatTaille(document.fichier.taille) : '';
+  const type = document.type ? t(`app.bibliotheque.types.${document.type}`, { defaultValue: document.type }) : '';
+  const statut = document.statut && document.statut !== 'publie' ? t(`app.bibliotheque.statuts.${document.statut}`, { defaultValue: '' }) : '';
+  const lignes = [type, document.cours?.code_cours, document.annee_concernee, poids, statut].filter(Boolean);
+  return (
+    <View className="mx-4 mb-3 gap-1 rounded-petit bg-cellule p-4">
+      <Appui onPress={onOuvrir} accessibilityRole="button" accessibilityLabel={[document.titre, ...lignes].filter(Boolean).join(', ')} className="min-h-12 gap-1">
+        <Text className="font-demi text-base leading-6 text-lettre">{document.titre}</Text>
+        {lignes.map((ligne, index) => <Text key={`${index}-${ligne}`} className="font-texte text-sm text-lettre-attenuee">{ligne}</Text>)}
+      </Appui>
+      {document.mine ? (
+        <Appui onPress={onRetirer} disabled={retrait} accessibilityRole="button" accessibilityLabel={t('app.bibliotheque.retirer')} className="min-h-12 justify-center">
+          <Text className="font-demi text-sm text-accent">{t('app.bibliotheque.retirer')}</Text>
+        </Appui>
+      ) : null}
+    </View>
+  );
+}
+
 export default function Bibliotheque() {
   const { couleurs } = useTheme();
   const margeBas = useSafeAreaInsets().bottom + 16;
   const { t } = useTranslation();
   const router = useRouter();
-  const [cours, setCours] = useState([]);
-  const [modules, setModules] = useState([]);
-  const [supports, setSupports] = useState({});
-  const [stages, setStages] = useState([]);
-  const [idees, setIdees] = useState({ liste: [], page: 1, suite: false, chargement: false });
-  const [retrait, setRetrait] = useState({ id: null, message: '' });
-  const [etat, setEtat] = useState({ chargement: true, indisponible: false, rafraichit: false });
+  const [vue, setVue] = useState('documents');
   const [saisie, setSaisie] = useState('');
   const [terme, setTerme] = useState('');
-  const [resultats, setResultats] = useState({ documents: [], idees: [], chargement: false });
-
-  const charger = useCallback(
-    () =>
-      lireBibliotheque().then(
-        ({ cours: mesCours, liste, supports: sup, avis, idees: premieres, sansStudyLib }) => {
-          setCours(mesCours);
-          setModules(liste);
-          setSupports(sup);
-          setStages(avis);
-          setIdees({ liste: premieres.idees, page: 1, suite: premieres.suite, chargement: false });
-          setEtat({ chargement: false, indisponible: sansStudyLib, rafraichit: false });
-        },
-        () => setEtat({ chargement: false, indisponible: true, rafraichit: false })
-      ),
-    []
-  );
-
-  useFocusEffect(useCallback(() => {
-    charger();
-  }, [charger]));
+  const [type, setType] = useState(null);
+  const [idFiliere, setIdFiliere] = useState(null);
+  const [panneau, setPanneau] = useState(false);
+  const [filieres, setFilieres] = useState([]);
+  const [lot, setLot] = useState({ liste: [], page: 1, suite: false, total: 0 });
+  const [etat, setEtat] = useState({ chargement: true, erreur: false, horsLigne: false, rafraichit: false });
+  const [retrait, setRetrait] = useState(null);
 
   useEffect(() => {
-    const minuterie = setTimeout(() => setTerme(saisie.trim().length >= 2 ? saisie.trim() : ''), DELAI_RECHERCHE_MS);
+    const minuterie = setTimeout(() => setTerme(saisie.trim().length >= 2 ? saisie.trim() : ''), DELAI_MS);
     return () => clearTimeout(minuterie);
   }, [saisie]);
 
   useEffect(() => {
-    if (!terme) return undefined;
-    let actif = true;
-    Promise.all([rechercherDocuments(terme).catch(() => []), chargerIdeesProjet(terme).catch(() => ({ idees: [] }))]).then(([documents, trouvees]) => {
-      if (actif) setResultats({ documents, idees: trouvees.idees, chargement: false });
-    });
-    return () => {
-      actif = false;
-    };
-  }, [terme]);
+    let vivant = true;
+    chargerFilieres().then((liste) => vivant && setFilieres(liste)).catch(() => vivant && setFilieres([]));
+    return () => { vivant = false; };
+  }, []);
 
-  const changerSaisie = (texte) => {
-    setSaisie(texte);
-    if (texte.trim().length >= 2) setResultats((r) => ({ ...r, chargement: true }));
-  };
-
-  const ideesSuivantes = async () => {
-    setIdees((i) => ({ ...i, chargement: true }));
+  const charger = useCallback(async (page, remplacer) => {
     try {
-      const suite = await chargerIdeesProjet('', idees.page + 1);
-      setIdees((i) => ({ liste: [...i.liste, ...suite.idees], page: i.page + 1, suite: suite.suite, chargement: false }));
+      const reponse = vue === 'depots'
+        ? await listerMesDepots(page)
+        : await listerDocumentsBibliotheque({ q: terme, type, idFiliere, page });
+      const data = reponse?.data ?? [];
+      const total = Number(reponse?.pagination?.total);
+      const suivant = {
+        liste: data,
+        page,
+        suite: Boolean(reponse?.pagination?.hasNext),
+        total: Number.isFinite(total) ? total : data.length,
+      };
+      setLot((actuel) => (remplacer ? suivant : { ...suivant, liste: [...actuel.liste, ...data] }));
+      if (remplacer) ecrireCache(cleCache(vue), { liste: data, total: suivant.total });
+      setEtat({ chargement: false, erreur: false, horsLigne: false, rafraichit: false });
     } catch {
-      setIdees((i) => ({ ...i, chargement: false }));
-    }
-  };
-
-  const retirer = async (idee) => {
-    setRetrait({ id: idee.id, message: '' });
-    try {
-      const etat = await Network.getNetworkStateAsync();
-      if (reseauCoupe(etat)) {
-        setRetrait({ id: null, message: t('app.idee.retraitHorsLigne') });
+      if (!remplacer) {
+        setEtat((e) => ({ ...e, chargement: false, rafraichit: false }));
         return;
       }
-      await retirerIdee(idee.id);
-      const sans = (liste) => liste.filter((item) => item.id !== idee.id);
-      setIdees((i) => ({ ...i, liste: sans(i.liste) }));
-      setResultats((r) => ({ ...r, idees: sans(r.idees) }));
-      setRetrait({ id: null, message: '' });
-    } catch (erreur) {
-      setRetrait({ id: null, message: t(`app.idee.${cleEchecIdee(erreur, 'retrait')}`) });
+      const cache = await lireCache(cleCache(vue));
+      const liste = listeEnCache(cache);
+      setLot({ liste, page: 1, suite: false, total: liste.length });
+      setEtat({ chargement: false, erreur: liste.length === 0, horsLigne: liste.length > 0, rafraichit: false });
+    }
+  }, [vue, terme, type, idFiliere]);
+
+  useEffect(() => {
+    let vivant = true;
+    const demande = vue === 'depots' ? listerMesDepots(1) : listerDocumentsBibliotheque({ q: terme, type, idFiliere, page: 1 });
+    demande.then(
+      (reponse) => {
+        if (!vivant) return;
+        const data = reponse?.data ?? [];
+        const total = Number(reponse?.pagination?.total);
+        const suivant = { liste: data, page: 1, suite: Boolean(reponse?.pagination?.hasNext), total: Number.isFinite(total) ? total : data.length };
+        setLot(suivant);
+        ecrireCache(cleCache(vue), { liste: data, total: suivant.total });
+        setEtat({ chargement: false, erreur: false, horsLigne: false, rafraichit: false });
+      },
+      async () => {
+        if (!vivant) return;
+        const cache = await lireCache(cleCache(vue));
+        if (!vivant) return;
+        const liste = listeEnCache(cache);
+        setLot({ liste, page: 1, suite: false, total: liste.length });
+        setEtat({ chargement: false, erreur: liste.length === 0, horsLigne: liste.length > 0, rafraichit: false });
+      }
+    );
+    return () => { vivant = false; };
+  }, [vue, terme, type, idFiliere]);
+
+  const ouvrir = (document) => router.push({
+    pathname: '/apercu',
+    params: {
+      source: 'bibliotheque',
+      id: String(document.uid),
+      titre: document.titre ?? '',
+      mime: document.fichier?.type_mime ?? '',
+      taille: poidsConnu(document.fichier?.taille) ? String(document.fichier.taille) : '',
+    },
+  });
+
+  const retirer = async (document) => {
+    if (!document.mine) return;
+    setRetrait(document.uid);
+    try {
+      await retirerDocumentBibliotheque(document.uid);
+      setLot((actuel) => ({ ...actuel, liste: actuel.liste.filter((item) => item.uid !== document.uid) }));
+    } catch {
+      setEtat((e) => ({ ...e, erreur: true }));
+    } finally {
+      setRetrait(null);
     }
   };
 
-  const enRecherche = Boolean(terme);
-  const cle = normaliser(terme);
-  const coursAffiches = useMemo(() => (enRecherche ? cours.filter((c) => contient(cle, c.nom_cours, c.code_cours)) : cours), [enRecherche, cours, cle]);
-  const modulesAffiches = useMemo(() => (enRecherche ? modules.filter((m) => contient(cle, m.nom, m.code)) : modules), [enRecherche, modules, cle]);
-  const stagesAffiches = useMemo(() => (enRecherche ? stages.filter((a) => contient(cle, a.company, a.position, a.description, a.city)) : stages.slice(0, 5)), [enRecherche, stages, cle]);
-  const ideesAffichees = enRecherche ? resultats.idees : idees.liste;
-  const rien = enRecherche && !resultats.chargement && !coursAffiches.length && !modulesAffiches.length && !resultats.documents.length && !stagesAffiches.length && !ideesAffichees.length;
-  const ligneDe = (code) => modules.find((m) => m.code === code)?.ligne ?? code;
-
-  const etagereCours = coursAffiches.length ? (
-    <Etagere accessibilityLabel={t('app.bibliotheque.mesCours')}>
-      {coursAffiches.map((c) => (
-        <Couverture
-          key={`${c.id_cours}-${c.id_groupe}`}
-          titre={c.nom_cours}
-          etiquette={c.code_cours}
-          pied={c.nom_groupe}
-          couleur={lineColor(ligneDe(c.code_cours))}
-          onPress={() => router.push({ pathname: '/cours/[classe]', params: { classe: `${c.id_cours}-${c.id_groupe}`, nom: c.nom_cours, ligne: ligneDe(c.code_cours) ?? '' } })}
-          accessibilityLabel={`${c.nom_cours}, ${c.nom_groupe}`}
-        />
-      ))}
-    </Etagere>
-  ) : null;
-
-  const etagereModules = modulesAffiches.length ? (
-    <Etagere accessibilityLabel={t('app.bibliotheque.etagere')}>
-      {modulesAffiches.map((m) => {
-        const n = supports[m.code]?.documents ?? 0;
-        return (
-          <Couverture
-            key={m.code}
-            titre={m.nom}
-            etiquette={m.code}
-            pied={t('app.bibliotheque.documents', { count: n })}
-            couleur={lineColor(m.ligne)}
-            onPress={() => router.push({ pathname: '/module/[code]', params: { code: m.code, ligne: m.ligne ?? '', nom: m.nom } })}
-            disabled={!supports[m.code]}
-            accessibilityLabel={`${m.nom}, ${t('app.bibliotheque.documents', { count: n })}`}
-          />
-        );
-      })}
-    </Etagere>
-  ) : null;
+  const archives = vue === 'documents' && aArchive(lot.liste) ? lot.liste.filter((document) => document.type === 'archive') : [];
+  const cartes = vue === 'documents' ? lot.liste.filter((document) => document.type !== 'archive') : lot.liste;
+  const filtresActifs = Boolean(type || idFiliere);
 
   return (
     <Ecran titre={t('app.onglets.bibliotheque')} espaces={false} retour={<BoutonEntete icone={ChevronLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
       <ScrollView
-        contentContainerStyle={{ paddingBottom: margeBas + 24 }}
-        scrollIndicatorInsets={{ bottom: margeBas }}
+        contentContainerStyle={{ paddingBottom: margeBas }}
         keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={() => { setEtat((e) => ({ ...e, rafraichit: true })); charger(); }} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}
+        refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={() => { setEtat((e) => ({ ...e, rafraichit: true })); charger(1, true); }} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}
       >
-        <View className="mx-4 mt-3 min-h-12 flex-row items-center gap-2 rounded-commande bg-cellule px-3">
-          <Icone de={Search} taille={20} couleur={couleurs.lettreAttenuee} />
-          <TextInput
-            value={saisie}
-            onChangeText={changerSaisie}
-            placeholder={t('app.bibliotheque.rechercher')}
-            placeholderTextColor={couleurs.lettreAttenuee}
-            className="min-h-12 flex-1 font-texte text-base text-lettre"
-            returnKeyType="search"
-            autoCorrect={false}
-            accessibilityLabel={t('app.bibliotheque.rechercher')}
-          />
-          {resultats.chargement && saisie.trim().length >= 2 ? <Squelette className="h-4 w-4" rond /> : null}
-          {saisie ? (
-            <Appui onPress={() => { setSaisie(''); setTerme(''); }} accessibilityRole="button" accessibilityLabel={t('app.bibliotheque.effacer')} className="h-12 w-12 items-center justify-center">
-              <Icone de={X} taille={18} couleur={couleurs.lettreAttenuee} />
-            </Appui>
-          ) : null}
+        <View className="mx-4 mt-3 flex-row gap-2">
+          <Puce actif={vue === 'documents'} libelle={t('app.bibliotheque.documents')} onPress={() => { setEtat((e) => ({ ...e, chargement: true, erreur: false })); setVue('documents'); }} />
+          <Puce actif={vue === 'depots'} libelle={t('app.bibliotheque.mesDepots')} onPress={() => { setEtat((e) => ({ ...e, chargement: true, erreur: false })); setVue('depots'); }} />
         </View>
-
-        {etat.chargement ? <View className="px-4 pt-4"><SqueletteListe nombre={4} libelle={t('app.commun.chargement')} /></View> : null}
-        {etat.indisponible ? <Message>{t('app.bibliotheque.indisponible')}</Message> : null}
-        {rien ? <Message discret>{t('app.bibliotheque.aucunResultat', { terme })}</Message> : null}
-
-        {coursAffiches.length ? <Titre>{t('app.bibliotheque.mesCours')}</Titre> : null}
-        {etagereCours}
-
-        {!enRecherche || modulesAffiches.length ? <Titre>{t('app.bibliotheque.mesModules')}</Titre> : null}
-        {!enRecherche && !etat.chargement && modules.length === 0 ? <Message discret>{t('app.bibliotheque.aucunModule')}</Message> : null}
-        {etagereModules}
-
-        {enRecherche && resultats.documents.length ? (
+        {vue === 'documents' ? (
           <>
-            <Titre>{t('app.bibliotheque.resultatsDocuments')}</Titre>
-            <Etagere>
-              {resultats.documents.map((d) => (
-                <Couverture
-                  key={d.id}
-                  titre={d.title}
-                  etiquette={[formatDe(d.mime_type).format, d.module?.code].filter(Boolean).join(', ')}
-                  pied={[d.year_concern, formatTaille(d.file_size)].filter(Boolean).join(', ')}
-                  couleur={lineColor(d.module?.code)}
-                  onPress={() => router.push({ pathname: '/document/[id]', params: { id: d.id, titre: d.title, ligne: '' } })}
-                  accessibilityLabel={[d.title, d.module?.name, formatTaille(d.file_size)].filter(Boolean).join(', ')}
-                />
-              ))}
-            </Etagere>
+            <View className="mx-4 mt-3 min-h-12 flex-row items-center gap-2 rounded-commande bg-cellule px-3">
+              <Icone de={Search} taille={20} couleur={couleurs.lettreAttenuee} />
+              <TextInput
+                value={saisie}
+                onChangeText={setSaisie}
+                placeholder={t('app.bibliotheque.rechercher')}
+                placeholderTextColor={couleurs.lettreAttenuee}
+                className="min-h-12 flex-1 font-texte text-base text-lettre"
+                returnKeyType="search"
+                autoCorrect={false}
+                accessibilityLabel={t('app.bibliotheque.rechercher')}
+              />
+              {saisie ? (
+                <Appui onPress={() => { setSaisie(''); setTerme(''); }} accessibilityRole="button" accessibilityLabel={t('app.bibliotheque.effacer')} className="h-12 w-12 items-center justify-center">
+                  <Icone de={X} taille={18} couleur={couleurs.lettreAttenuee} />
+                </Appui>
+              ) : null}
+            </View>
+            <Appui onPress={() => setPanneau(true)} accessibilityRole="button" accessibilityLabel={t('app.bibliotheque.filtres')} className="mx-4 mb-1 mt-3 min-h-12 flex-row items-center gap-2 self-start rounded-pilule border border-filet px-4">
+              <Icone de={SlidersHorizontal} taille={18} couleur={couleurs.lettre} />
+              <Text className="font-demi text-base text-lettre">{filtresActifs ? t('app.bibliotheque.filtresActifs') : t('app.bibliotheque.filtres')}</Text>
+            </Appui>
           </>
         ) : null}
-
-        {!enRecherche || stagesAffiches.length ? (
-          <View className="flex-row items-end">
-            <Text className="flex-1 px-4 pb-2 pt-5 font-demi text-base text-lettre" accessibilityRole="header">{t('app.bibliotheque.stages')}</Text>
-            {!enRecherche ? (
-              <Appui onPress={() => router.push('/stage/partager')} accessibilityRole="button" className="min-h-12 justify-end px-4 pb-2">
-                <Text className="font-demi text-sm text-accent">{t('app.bibliotheque.partagerStage')}</Text>
-              </Appui>
-            ) : null}
-          </View>
-        ) : null}
-        {!enRecherche ? <CarteOffresStage /> : null}
-        {!enRecherche && !etat.chargement && stages.length === 0 ? <Message discret>{t('app.bibliotheque.aucunStage')}</Message> : null}
-        {stagesAffiches.map((a) => <CarteStage key={a.id} avis={a} />)}
-
-        {!enRecherche || ideesAffichees.length ? (
-          <View className="flex-row items-end">
-            <Text className="flex-1 px-4 pb-2 pt-5 font-demi text-base text-lettre" accessibilityRole="header">{t('app.bibliotheque.projets')}</Text>
-            {!enRecherche ? (
-              <Appui onPress={() => router.push('/idee')} accessibilityRole="button" className="min-h-12 justify-end px-4 pb-2">
-                <Text className="font-demi text-sm text-accent">{t('app.bibliotheque.proposerIdee')}</Text>
-              </Appui>
-            ) : null}
-          </View>
-        ) : null}
-        {retrait.message ? <Text accessibilityLiveRegion="polite" className="px-4 font-demi text-base leading-6 text-reporte">{retrait.message}</Text> : null}
-        {ideesAffichees.map((idee) => <CarteIdee key={idee.id} idee={idee} onRetirer={retirer} retrait={retrait.id === idee.id} />)}
-        {!enRecherche && idees.suite ? (
-          <Appui onPress={ideesSuivantes} disabled={idees.chargement} accessibilityRole="button" className="min-h-12 items-center justify-center">
-            {idees.chargement ? <Squelette className="h-4 w-24" /> : <Text className="font-demi text-sm text-accent">{t('app.bibliotheque.plusIdees')}</Text>}
+        {etat.chargement ? <View className="px-4 pt-4"><SqueletteListe nombre={4} libelle={t('app.commun.chargement')} /></View> : null}
+        {etat.erreur ? <Message>{t('app.bibliotheque.indisponible')}</Message> : null}
+        {etat.horsLigne ? <Message>{t('app.bibliotheque.horsLigne')}</Message> : null}
+        {!etat.chargement && lot.liste.length === 0 ? <Message discret>{t('app.bibliotheque.vide')}</Message> : null}
+        {cartes.map((document) => (
+          <Carte key={document.uid} document={document} t={t} retrait={retrait === document.uid} onOuvrir={() => ouvrir(document)} onRetirer={() => retirer(document)} />
+        ))}
+        {archives.length ? <Text className="px-4 pb-2 pt-5 font-demi text-base text-lettre" accessibilityRole="header">{t('app.bibliotheque.archives')}</Text> : null}
+        {archives.map((document) => (
+          <Carte key={document.uid} document={document} t={t} retrait={retrait === document.uid} onOuvrir={() => ouvrir(document)} onRetirer={() => retirer(document)} />
+        ))}
+        {lot.suite ? (
+          <Appui onPress={() => charger(lot.page + 1, false)} accessibilityRole="button" className="min-h-12 items-center justify-center">
+            <Text className="font-demi text-sm text-accent">{t('app.bibliotheque.suite')}</Text>
           </Appui>
         ) : null}
       </ScrollView>
+      <PanneauFiltres
+        visible={panneau}
+        fermer={() => setPanneau(false)}
+        filieres={filieres}
+        type={type}
+        idFiliere={idFiliere}
+        onType={(valeur) => { setEtat((e) => ({ ...e, chargement: true, erreur: false })); setType(valeur); }}
+        onFiliere={(valeur) => { setEtat((e) => ({ ...e, chargement: true, erreur: false })); setIdFiliere(valeur); }}
+        onEffacer={() => { setEtat((e) => ({ ...e, chargement: true, erreur: false })); setType(null); setIdFiliere(null); }}
+        nombre={lot.total}
+      />
     </Ecran>
   );
 }

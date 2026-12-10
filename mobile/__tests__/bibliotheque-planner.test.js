@@ -40,10 +40,12 @@ test('le lien est demandé au téléchargement, puis la fiche reprend (N3)', () 
   const lien = source.slice(source.indexOf('export const lienBibliotheque'));
   expect(lien).toMatch(/planner\(cheminTelechargement\(uid\)\)/);
   expect(lien).not.toMatch(/method:\s*'POST'|\/download/);
-  const ecran = lire('app', 'document', '[id].jsx');
-  const lancer = ecran.slice(ecran.indexOf('const lancerTelechargement'), ecran.indexOf('const ouvrir'));
+  const charge = lire('apercu', 'charge.js');
+  const lancer = charge.slice(charge.indexOf('export const lancerLien'));
   expect(lancer.indexOf('lienBibliotheque(')).toBeGreaterThan(-1);
   expect(lancer.indexOf('telecharger(')).toBeGreaterThan(lancer.indexOf('lienBibliotheque('));
-  expect(ecran.indexOf('formatTaille(doc?.file_size)')).toBeLessThan(ecran.indexOf('const lancerTelechargement'));
-  expect(ecran).not.toMatch(/Animated\.View/);
+  expect(lancer.indexOf('telechargerAutorise')).toBeLessThan(lancer.indexOf('lienBibliotheque('));
+  const apercu = lire('app', 'apercu.jsx');
+  expect(apercu.indexOf('formaterPoids')).toBeLessThan(apercu.indexOf('telecharger()'));
+  expect(apercu).not.toMatch(/Animated\.View/);
 });

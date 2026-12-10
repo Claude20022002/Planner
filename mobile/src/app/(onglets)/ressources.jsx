@@ -1,10 +1,10 @@
-// Rôle : onglet Ressources (avenant 2, § 3) : stages, retours d'expérience, idées de projets, bibliothèque ; une fois par mois.
+// Rôle : onglet Ressources : Stage, idées de projet, Bibliothèque.
 import { ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import Briefcase from 'lucide-react-native/icons/briefcase';
 import Library from 'lucide-react-native/icons/library';
-import MessageSquareQuote from 'lucide-react-native/icons/message-square-quote';
+import Lightbulb from 'lucide-react-native/icons/lightbulb';
 import { RUBRIQUES_RESSOURCES } from '../../navigation/rubriques';
 import Ecran, { Message } from '../../board/Ecran';
 import { textesRessources } from '../../ressources/textes';
@@ -13,7 +13,7 @@ import BoutonCompte from '../../ui/BoutonCompte';
 import LigneMenu from '../../ui/LigneMenu';
 import { useMargeOnglets } from '../../verre/Verre';
 
-const ICONES = { stages: Briefcase, partager: MessageSquareQuote, bibliotheque: Library };
+const ICONES = { stage: Briefcase, idees: Lightbulb, bibliotheque: Library };
 const CASCADE = 'ressources';
 
 export default function Ressources() {

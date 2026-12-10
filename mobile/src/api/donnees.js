@@ -1,10 +1,11 @@
 import { byStart, toBoardSession, toLocalISODate } from '../../../shared/session.js';
 import { apiPlanner } from '../config';
-import { ErreurApi, biblio, entetesAuthentifies, planner } from './client';
+import { ErreurApi, entetesAuthentifies, planner } from './client';
+import { cheminDepots, cheminDocuments } from '../bibliotheque/lire';
 
 /**
  * Données de l'application : emploi du temps, alertes, avis de stage et idées de projet (Planner),
- * documents de cours (StudyLib jusqu'à BIB-10). Les séances passent par la même normalisation que
+ * documents de la Bibliothèque sur Planner. Les séances passent par la même normalisation que
  * le web (shared/session.js).
  */
 
@@ -74,26 +75,23 @@ export const chargerOffresStage = async () => (await planner('/offres-stage'))?.
 /** Une offre : { titre, entreprise, ville, description, filiere, niveau, debut, fin, gratification, devise, lien_candidature, contact_email } */
 export const chargerOffreStage = (id) => planner(`/offres-stage/${encodeURIComponent(id)}`);
 
-// ── Documents de cours (StudyLib ; BIB-10 les fera passer à Planner) ────
+// ── Bibliothèque Planner (BIB-10, docs/api/bibliotheque.md) ────
 
-/** { CODE: { module_id, documents, url } } pour les codes de modules demandés (50 au plus) */
-export const chargerSupports = async (codes) => {
-  const uniques = [...new Set(codes.filter(Boolean))].slice(0, 50);
-  if (!uniques.length) return {};
-  const requete = uniques.map((c) => `codes[]=${encodeURIComponent(c)}`).join('&');
-  return (await biblio(`/modules/supports?${requete}`)).supports || {};
+/** Liste publiée : recherche, type, filière. Le dépôt d'un document n'est pas ici. */
+export const listerDocumentsBibliotheque = (filtres) => planner(cheminDocuments(filtres));
+
+/** Dépôts du compte, tous statuts. */
+export const listerMesDepots = (page = 1) => planner(cheminDepots(page));
+
+/** Retrait définitif. L'écran ne le propose que si `mine` est vrai. */
+export const retirerDocumentBibliotheque = (uid) => planner(`/bibliotheque/documents/${encodeURIComponent(uid)}`, { method: 'DELETE' });
+
+/** Nombre de documents publiés d'un cours. Un seul élément est demandé, le total est dans la pagination. */
+export const compterDocumentsCours = async (idCours) => {
+  const reponse = await planner(cheminDocuments({ idCours, page: 1, limit: 1 }));
+  const total = Number(reponse?.pagination?.total);
+  return Number.isFinite(total) && total >= 0 ? total : 0;
 };
-
-/** Un document (titre, format, taille), pour ouvrir le lecteur sans passer par la liste */
-export const chargerDocument = async (id) => (await biblio(`/documents/${encodeURIComponent(id)}`))?.data;
-
-export const chargerDocuments = async (moduleId) => (await biblio(`/documents?module_id=${encodeURIComponent(moduleId)}`)).data || [];
-
-/** Documents publiés dont le titre ou le module contient le texte (2 caractères au moins) */
-export const rechercherDocuments = async (q) => (await biblio(`/documents/search?q=${encodeURIComponent(q)}`))?.data ?? [];
-
-/** URL signée de 5 minutes, ouverte dans le navigateur du téléphone */
-export const lienTelechargement = async (idDocument) => (await biblio(`/documents/${encodeURIComponent(idDocument)}/download`, { method: 'POST' })).url;
 
 // ── Mes cours : supports déposés par les enseignants pour ma classe (espace de cours) ─────────
 

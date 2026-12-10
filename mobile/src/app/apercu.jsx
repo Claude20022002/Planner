@@ -10,6 +10,7 @@ import Download from 'lucide-react-native/icons/download';
 import X from 'lucide-react-native/icons/x';
 import Ecran, { Message } from '../board/Ecran';
 import { dejaGardes, dejaLa, decrireLien, fichierAnnonce, lancerLien, telechargerAnnonce } from '../apercu/charge';
+import { poidsConnu } from '../bibliotheque/lire';
 import { formaterPoids, modeDuType } from '../apercu/signatures';
 import Lecteur from '../documents/Lecteur';
 import { ouvrirAvec } from '../documents/fichiers';
@@ -31,7 +32,7 @@ const copieExistante = (source, id, uri, mime, taille) => {
       const garde = fichierAnnonce(id);
       return garde.exists ? garde : null;
     }
-    if (source === 'support' || source === 'devoir-enonce' || source === 'devoir-copie') return dejaLa(source, id, mime, taille);
+    if (source === 'support' || source === 'devoir-enonce' || source === 'devoir-copie' || source === 'bibliotheque') return dejaLa(source, id, mime, taille);
   } catch {
     return null;
   }
@@ -64,7 +65,7 @@ export default function Apercu() {
 
   useEffect(() => {
     let actif = true;
-    if (source === 'devoir-enonce' || source === 'devoir-copie') {
+    if (source === 'devoir-enonce' || source === 'devoir-copie' || source === 'bibliotheque') {
       decrireLien(source, id).then(
         (lien) => {
           if (!actif || !lien) return;
@@ -121,9 +122,10 @@ export default function Apercu() {
     }
   };
 
+  const sansPoids = source === 'bibliotheque' && !fichier && !poidsConnu(meta.taille);
   const ouvrir = () => {
     if (fichier) montrer(fichier);
-    else telecharger();
+    else if (!sansPoids) telecharger();
   };
 
   const retour = (
@@ -172,7 +174,7 @@ export default function Apercu() {
               </View>
             </View>
           ) : (
-            <Appui onPress={ouvrir} accessibilityRole="button" className="min-h-12 flex-row items-center justify-center gap-2 rounded-pilule bg-accent px-4">
+            <Appui onPress={ouvrir} disabled={sansPoids} accessibilityRole="button" className={`min-h-12 flex-row items-center justify-center gap-2 rounded-pilule bg-accent px-4 ${sansPoids ? 'opacity-40' : ''}`}>
               <Icone de={fichier ? BookOpen : Download} taille={20} couleur={couleurs.surAccent} />
               <Text className="font-demi text-base text-sur-accent">{libelle}</Text>
             </Appui>

@@ -50,6 +50,10 @@ test('le formulaire contrôle avant d’envoyer, et l’écran n’appelle pas l
   expect(liste).not.toMatch(/Animated\.View|statistiques|idUser|id_user/);
   expect(bloc).toMatch(/\/anciens\/moi/);
   expect(bloc).not.toMatch(/statistiques/);
-  expect(groupe).toMatch(/\/stage\/anciens/);
-  expect(groupe).not.toMatch(/\/stage\/offres/);
+  expect(groupe).not.toMatch(/\/stage\/anciens|\/stage\/moi|monStage/);
+  const stage = lire('app', 'stage', 'index.jsx');
+  expect(stage).toMatch(/\/stage\/offres/);
+  expect(stage).toMatch(/\/stage\/moi/);
+  expect(stage).toMatch(/\/stage\/partager/);
+  expect(stage).toMatch(/\/stage\/anciens/);
 });
