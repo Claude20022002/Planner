@@ -139,3 +139,12 @@ Demande du chef, 10 déc. : « Lorsque l'on rend un devoir, met un fichier PDF, 
 | **D** (suite) | les devoirs de la démo reçoivent un énoncé, et les rendus une copie, en PDF fictifs, pour que l'aperçu ait quelque chose à montrer | Claude | M8 | non |
 
 Questions : 10. L'aperçu d'un document Word ou PowerPoint : proposition, « Ouvrir avec… » (l'application du téléphone), sans conversion sur le serveur. 11. Le CV : proposition, il reste sur le téléphone, contrôlé à l'ajout (PDF seulement) et visible dans l'aperçu.
+
+## 13. Ajout du 10 déc. : pas de bande de couleur, textes relus avec unslop
+
+Demande du chef, 10 déc., capture de la semaine à l'appui : « retire les bordures colorées » ; « utilise unslop ».
+
+| Lot | Contenu | Qui | Dépend de | Migration |
+|---|---|---|---|---|
+| **M9** | retirer toute bande de couleur sur un seul côté (`borderLeftWidth`, `borderRightWidth` de plus de 1 px, ou une vue étroite colorée au bord d'une carte) : semaine (`semaine/GrilleSemaine.jsx`), en-tête de séance (`seance/EnteteSeance.jsx`), feuilles (`verre/Feuille.jsx`) et tout autre écran ; la couleur du cours passe par une teinte de fond légère, ou disparaît ; règle du skill `impeccable` (« side-stripe borders ») ; un test qui échoue si une bande revient | Cursor | ce § | non |
+| **M10** | relire les textes de l'application (français et anglais : `*/textes.js`, `i18n.js`) avec le skill `unslop` (`C:\Users\clusa\.agents\skills\unslop`) : pas de tiret en guise de ponctuation, titres en minuscules sauf le premier mot, mots creux et formules toutes faites retirés, une idée par phrase ; les guillemets « » et l'apostrophe typographique du français restent (proposition, à confirmer par le chef) | Cursor | ce § | non |
