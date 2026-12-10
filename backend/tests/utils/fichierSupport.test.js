@@ -83,7 +83,20 @@ test("un identifiant qui n'a pas la forme d'un uid ne lit pas la base et passe p
     expect(modeles.DocumentBibliotheque.findOne).not.toHaveBeenCalled();
 });
 
-test("un document d'un autre cours répond 404, sans StudyLib", async () => {
+test("un document publié pour toute l'école s'ouvre aussi depuis un autre cours (épinglage E-9)", async () => {
+    Object.assign(document, { id_cours: 99, portee: "ecole", statut: "publie" });
+    const url = await ouvrir();
+    expect(url.startsWith(`https://fichiers.planner.test/planner/ecoles/test/bibliotheque/${UID}?`)).toBe(true);
+    expect(studylib).not.toHaveBeenCalled();
+});
+
+test("un document de l'école en attente de modération, d'un autre cours, répond 404", async () => {
+    Object.assign(document, { id_cours: 99, portee: "ecole", statut: "en_attente" });
+    await expect(ouvrir()).rejects.toMatchObject({ status: 404 });
+    expect(studylib).not.toHaveBeenCalled();
+});
+
+test("un document de classe d'un autre cours répond 404, sans StudyLib", async () => {
     document.id_cours = 99;
     await expect(ouvrir()).rejects.toMatchObject({ status: 404 });
     expect(studylib).not.toHaveBeenCalled();
