@@ -121,9 +121,10 @@ test('100 présences : une séance antérieure, ou du jour de la plus ancienne s
 test('cache : le résumé gardé ne contient ni séance ni présence, seulement des nombres et libellés', () => {
   const resume = resumerAbsences([seance(2, { date: '2026-12-02' })], [], maintenant);
   const gardé = resumeAffichable(resume);
-  expect(Object.keys(gardé).sort()).toEqual(['depuis', 'parCours', 'parMois', 'taux', 'totalAbsences', 'totalTerminees']);
+  expect(Object.keys(gardé).sort()).toEqual(['depuis', 'parCours', 'parMois', 'semaines', 'taux', 'totalAbsences', 'totalTerminees']);
   expect(gardé.parCours).toEqual([{ code: 'ALG', nom: 'Algo', nombre: 1 }]);
   expect(gardé.parMois).toEqual([{ mois: '2026-12', nombre: 1 }]);
+  expect(gardé.semaines).toEqual([{ debut: '2026-11-30', nombre: 1 }]);
   expect(JSON.stringify(gardé)).not.toContain('"id"');
 });
 

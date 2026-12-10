@@ -108,13 +108,30 @@ test('aucun diagramme justifié, même si la séance porte un motif', () => {
   });
 });
 
-test('le cache garde le taux et les cours, pas les semaines (pas de séance)', () => {
-  const seances = [seance(1, { date: '2026-12-02' }), seance(2, { date: '2026-12-08' })];
-  const resume = resumerAbsences(seances, [{ id_affectation: 2 }], maintenant);
+test('le cache d’un résumé redonne les mêmes semaines que le résumé complet', () => {
+  const seances = [
+    seance(1, { date: '2026-11-30', course: 'Algo', courseCode: 'ALG' }),
+    seance(2, { date: '2026-12-14', course: 'Bases', courseCode: 'BD' }),
+    seance(3, { date: null, course: 'Secret', courseCode: 'SEC' }),
+  ];
+  const resume = resumerAbsences(seances, [], maintenant);
   const complet = diagrammesDepuisResume(resume);
-  const garde = diagrammesDepuisResume(resumeAffichable(resume));
+  const cache = resumeAffichable(resume);
+  const garde = diagrammesDepuisResume(cache);
   expect(garde.taux).toBeCloseTo(complet.taux);
   expect(garde.matieres).toEqual(complet.matieres);
-  expect(garde.semaines).toEqual([]);
-  expect(complet.semaines.length).toBeGreaterThan(0);
+  expect(complet.semaines.map((s) => s.nombre)).toEqual([1, 0, 1, 1]);
+  expect(garde.semaines).toEqual(complet.semaines);
+  expect(cache.semaines.every((s) => Object.keys(s).sort().join() === 'debut,nombre')).toBe(true);
+  expect(JSON.stringify(cache.semaines)).not.toMatch(/Algo|Bases|Secret|SEC|"id"/);
+});
+
+test('un ancien cache sans semaines ne donne pas de diagramme des semaines', () => {
+  const resume = resumerAbsences([seance(1, { date: '2026-12-02' })], [], maintenant);
+  const { semaines, ...ancien } = resumeAffichable(resume);
+  expect(semaines.length).toBeGreaterThan(0);
+  const d = diagrammesDepuisResume(ancien);
+  expect(d.semaines).toEqual([]);
+  expect(d.taux).toBeCloseTo(diagrammesDepuisResume(resume).taux);
+  expect(d.matieres).toEqual(diagrammesDepuisResume(resume).matieres);
 });

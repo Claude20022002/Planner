@@ -11,6 +11,7 @@ import { maintenantEcole } from '../../../shared/dates.js';
 import { toLocalISODate } from '../../../shared/session.js';
 import { planner } from '../api/client';
 import { chargerSeances } from '../api/donnees';
+import { semainesDesAbsences } from './diagrammesAbsences';
 
 /** Borne du serveur pour `/emplois-du-temps/moi` (monEmploiDuTemps.js). */
 export const JOURS_MAX_EDT = 62;
@@ -168,8 +169,9 @@ export const resumerAbsences = (seances, presences, maintenant = maintenantEcole
 };
 
 /**
- * Ce qui est gardé hors ligne : les totaux, le taux et les regroupements en nombres.
- * Ni séance, ni présence, ni nom d'enseignant (le cache est effacé à la déconnexion).
+ * Ce qui est gardé hors ligne : les totaux, le taux, les cours et les semaines
+ * (début et nombre, sans séance). Ni séance, ni présence, ni nom d'enseignant
+ * (le cache est effacé à la déconnexion).
  */
 export const resumeAffichable = (r) => ({
   taux: r.taux,
@@ -178,6 +180,7 @@ export const resumeAffichable = (r) => ({
   totalTerminees: r.totalTerminees,
   parCours: (r.parCours || []).map(({ code, nom, nombre }) => ({ code, nom, nombre })),
   parMois: (r.parMois || []).map(({ mois, nombre }) => ({ mois, nombre })),
+  semaines: semainesDesAbsences(r.absences).map(({ debut, nombre }) => ({ debut, nombre })),
 });
 
 const jourMural = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());

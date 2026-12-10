@@ -89,18 +89,30 @@ export const tauxDePresence = (resume) => {
 /** Pourcentage entier affiché, ou null. La barre utilise ce même chiffre. */
 export const chiffreDuTaux = (taux) => (taux == null ? null : Math.round(taux * 100));
 
-/** Depuis un résumé complet ou le cache (totaux, sans les séances). */
+/**
+ * Semaines du résumé complet (liste `absences`) ou du cache (`semaines` :
+ * début et nombre). Un ancien cache sans ce champ n'en dessine pas.
+ */
+const semainesDuResume = (resume) => {
+  if (Array.isArray(resume?.absences)) return semainesDesAbsences(resume.absences);
+  if (!Array.isArray(resume?.semaines)) return [];
+  return resume.semaines.map((s) => ({
+    debut: s?.debut ?? null,
+    nombre: Number(s?.nombre) || 0,
+  }));
+};
+
+/** Depuis un résumé complet ou le cache (totaux, semaines, sans les séances). */
 export const diagrammesDepuisResume = (resume) => {
   const taux = tauxDePresence(resume);
   const chiffre = chiffreDuTaux(taux);
-  const semaines = Array.isArray(resume?.absences) ? semainesDesAbsences(resume.absences) : [];
   return {
     taux,
     chiffre,
     part: chiffre == null ? 0 : chiffre / 100,
     terminees: Number(resume?.totalTerminees) || 0,
     matieres: avecParts(matieresDe(resume)),
-    semaines: avecParts(semaines),
+    semaines: avecParts(semainesDuResume(resume)),
   };
 };
 
