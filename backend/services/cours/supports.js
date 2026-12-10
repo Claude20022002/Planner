@@ -8,11 +8,13 @@ import { changementsOuverture, estOuvert } from "./ouverture.js";
 import { enregistrerOuverture } from "./lecturesSupports.js";
 import { classesQuestions } from "./questions/droits.js";
 import { mesurerPoidsSupport, poidsNouveauSupport, signalerPoids } from "./poidsSupport.js";
-import { chercherDocuments, lienDocument, lireDocument, publierDocument, supprimerDocument, transmettreDepot } from "./studylib.js";
+import { lienFichierSupport } from "./fichierSupport.js";
+import { chercherDocuments, lireDocument, publierDocument, supprimerDocument, transmettreDepot } from "./studylib.js";
 
 /**
  * Supports d'une classe : documents de StudyLib (déposés depuis la classe ou épinglés depuis la
- * Bibliothèque) et liens. Planner range et donne les droits ; StudyLib garde les fichiers.
+ * Bibliothèque) et liens. Planner range et donne les droits ; StudyLib garde les fichiers. Un document
+ * déjà rangé dans la Bibliothèque de Planner s'ouvre par Planner (fichierSupport.js, tranche de BIB-07).
  */
 
 const TITRE_MAX = 200;
@@ -131,16 +133,16 @@ export const publierSupport = async (user, jeton, idSupport, contexte) => {
     return support;
 };
 
-/** Adresse à ouvrir : le lien, ou un lien signé de StudyLib de 5 minutes. */
+/** Adresse à ouvrir : le lien, ou un lien signé de 5 minutes (Planner ou StudyLib, fichierSupport.js). */
 export const ouvrirSupport = async (user, idSupport, { suivre = false } = {}) => {
     const support = await SupportCours.findByPk(Number(idSupport) || 0, { include: [{ model: SectionCours, as: "section" }] });
     if (!support) throw new ErreurMetier("Support introuvable", 404);
     const { gere } = await classeAutorisee(user, support.section.id_cours, support.section.id_groupe);
     // Un support fermé ou pas encore ouvert est introuvable pour l'étudiant, même avec son adresse (lot EC-1)
     if (!gere && !(estOuvert(support) && estOuvert(support.section))) throw new ErreurMetier("Support introuvable", 404);
-    const url = support.type === "lien" ? support.url : await lienDocument(support.id_document, user.id_user);
+    const { url, taille: tailleConnue } = support.type === "lien" ? { url: support.url, taille: null } : await lienFichierSupport(support, user);
     if (support.type === "document" && support.taille === null) {
-        const taille = await mesurerPoidsSupport(url);
+        const taille = tailleConnue ?? await mesurerPoidsSupport(url);
         if (taille !== null) {
             // Le résolveur garde l'établissement de la requête, y compris après la mesure réseau.
             await SupportCours.update({ taille }, {
