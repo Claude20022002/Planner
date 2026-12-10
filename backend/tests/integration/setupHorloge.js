@@ -12,6 +12,13 @@ if (jour !== undefined) {
     const decalage = aLHeureDeLEcole(jour, "12:00").getTime() - DateReelle.now();
     const maintenant = () => DateReelle.now() + decalage;
 
+    // Les commandes Node lancées par les tests doivent lire le même jour.
+    const prechargement = `--import=${import.meta.url}`;
+    const options = process.env.NODE_OPTIONS?.trim() ?? "";
+    if (!options.split(/\s+/).includes(prechargement)) {
+        process.env.NODE_OPTIONS = [options, prechargement].filter(Boolean).join(" ");
+    }
+
     globalThis.Date = new Proxy(DateReelle, {
         apply: () => new DateReelle(maintenant()).toString(),
         construct: (cible, argumentsDate, constructeur) =>

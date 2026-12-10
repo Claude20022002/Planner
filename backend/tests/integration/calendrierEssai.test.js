@@ -1,4 +1,5 @@
 /** Régressions des dates du jeu d’essai, indépendantes de MySQL. */
+import { execFileSync } from "node:child_process";
 import { anneeScolaire, DATE_SEANCE_ESSAI, jourDeLEcole, prochainLundi } from "./helpers/calendrierEssai.js";
 
 test("un mardi 5 janvier donne le lundi 11 janvier", () => {
@@ -22,4 +23,13 @@ test("le jour de l’école peut déjà être celui du lendemain en UTC", () => 
 test("l’année scolaire bascule en septembre", () => {
     expect(anneeScolaire("2027-08-30")).toBe("2026-2027");
     expect(anneeScolaire("2027-09-06")).toBe("2027-2028");
+});
+
+test("un sous-processus Node lit le jour simulé à son démarrage", () => {
+    if (!process.env.JOUR_TEST_INTEGRATION) return;
+    const iso = execFileSync(process.execPath, ["-p", "new Date().toISOString()"], {
+        encoding: "utf8",
+        env: process.env,
+    });
+    expect(jourDeLEcole(new Date(iso.trim()))).toBe(process.env.JOUR_TEST_INTEGRATION);
 });
