@@ -2,7 +2,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import sequelize, { testConnection } from "../config/db.js";
+import { contexteCourant } from "../contexte/etablissement.js";
+import { requete } from "../models/acces.js";
 import { Annonce, Groupe, Users } from "../models/index.js";
 import { deposerPieceJointe, publierAnnonce } from "../services/annonces/annonces.js";
 import { corpsDe, erreursAnnonces, typeDePiece } from "./annoncesFichier.js";
@@ -19,8 +20,8 @@ import { corpsDe, erreursAnnonces, typeDePiece } from "./annoncesFichier.js";
 const dater = async (id, date) => {
     if (!date) return;
     const quand = new Date(`${date}:00`);
-    await sequelize.query("UPDATE Annonces SET createdAt = ? WHERE id_annonce = ?", { replacements: [quand, id] });
-    await sequelize.query("UPDATE Notifications SET createdAt = ?, date_envoi = ? WHERE lien = ?", { replacements: [quand, quand, `/annonces/${id}`] });
+    await requete("UPDATE Annonces SET createdAt = ? WHERE id_annonce = ?", { replacements: [quand, id] });
+    await requete("UPDATE Notifications SET createdAt = ?, date_envoi = ? WHERE lien = ?", { replacements: [quand, quand, `/annonces/${id}`] });
 };
 
 export const chargerAnnoncesDemo = async (donnees, dossier) => {
@@ -60,12 +61,13 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
         process.exit(1);
     }
     try {
-        await testConnection();
+        // Connexion de l’établissement par défaut (models/index.js), comme le serveur
+        await contexteCourant().sequelize.authenticate();
         const bilan = await chargerAnnoncesDemo(JSON.parse(fs.readFileSync(fichier, "utf8")), path.dirname(path.resolve(fichier)));
         console.log(`Annonces de démo : ${bilan.publiees} publiée(s) (${bilan.destinataires} destinataire(s)), ${bilan.pieces} pièce(s) jointe(s), ${bilan.deja} déjà là.`);
         // Les envois push partent après l'écriture : les laisser finir avant de fermer la connexion
         if (bilan.publiees) await new Promise((fin) => setTimeout(fin, 3000));
     } finally {
-        await sequelize.close();
+        await contexteCourant().sequelize.close();
     }
 }
