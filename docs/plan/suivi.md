@@ -10,7 +10,7 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **Mandat élargi** (chef, 10 déc. au soir) : le coordinateur reprend tout le projet. **Ordre : D (mobile), puis B (ADM-01, rôles et droits, un portail par rôle). C en pause** ; ses PR déjà codées se finissent. **A : pas pour l'instant.** Fusion par le coordinateur d'une PR relue « prête », CI verte, sans conflit ; migration ou droits sans visa : au chef ([decisions.md](decisions.md), 10 déc.).
 
-**Fusionnée** : #456 (coordination du 9 déc.). **Remises à jour de `main` et poussées** (sans réécriture) : #435 (ADM-01, douze rôles, `323f6398`), #384 (MOB-09, `3139eab0`, `expo-asset` en SDK 58, mobile 182/182). **Ouverte** : #473 (QUA-15, poussée pour Codex, qui est sans réseau).
+**Fusionnées** : #456 (coordination du 9 déc.) ; **#435** (ADM-01, douze rôles, migration 0112 : `3fef053c`, CI verte). **Remises à jour de `main` et poussées** (sans réécriture) : #435 (ADM-01, douze rôles, `323f6398`), #384 (MOB-09, `3139eab0`, `expo-asset` en SDK 58, mobile 182/182). **Ouverte** : #473 (QUA-15, poussée pour Codex, qui est sans réseau).
 
 **Sécurité** : #435 tient seule. **#437 est bloquante** : trois défauts importants, dont un retrait de responsable de filière qui laisse les droits ; détail sur la PR. Nouveau skill `securite-droits`.
 
@@ -407,7 +407,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0109 | COU-04 : questions partagées de la classe (ex-0104 ; renumérotée par le coordinateur le 7 déc., demande du chef) | **sur `main`** (#392, 7 déc., feu vert du chef) |
 | 0110 | EDT-02b : horaires d'hiver et d'été (ex-0105 ; réservée de nouveau le 7 déc.) | réservée |
 | 0111 | EDT-06 : table `PlacementsExamen` (salle et place de chaque étudiant à la publication d'une épreuve) ; réservée par le coordinateur le 7 déc. ; plan visé par le chef le 7 déc. (#429) ; fusion accordée le 9 déc. | réservée (#452) |
-| 0112 | ADM-01, avenant des douze rôles : quatre rôles de plus, colonne `fin_le`, reprise des comptes ; **prise par Alexis sans réservation le 7 déc.**, inscrite après coup par le coordinateur ; feu vert de principe du chef le 9 déc. (pile ADM-01) | `feat/adm-01-avenant-douze-roles` (#435) |
+| 0112 | ADM-01, avenant des douze rôles : quatre rôles de plus, colonne `fin_le`, reprise des comptes ; **prise par Alexis sans réservation le 7 déc.**, inscrite après coup par le coordinateur ; feu vert de principe du chef le 9 déc. (pile ADM-01) | **sur `main`** (#435, fusionnée le 10 déc. au soir par le coordinateur, CI verte, accord du chef du 9 déc.) |
 | 0113 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
 
 ## Fonctions
