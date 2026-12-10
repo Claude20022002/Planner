@@ -10,7 +10,7 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **Mandat élargi** (chef, 10 déc. au soir) : le coordinateur reprend tout le projet. **Ordre : D (mobile), puis B (ADM-01, rôles et droits, un portail par rôle). C en pause** ; ses PR déjà codées se finissent. **A : pas pour l'instant.** Fusion par le coordinateur d'une PR relue « prête », CI verte, sans conflit ; migration ou droits sans visa : au chef ([decisions.md](decisions.md), 10 déc.).
 
-**Fusionnées** : #456 (coordination du 9 déc.) ; #461 (plan DOC-03, visé) ; **#464** (DOC-03 lot 1, 0113, `8377af33`, en un seul commit) ; **#435** (ADM-01, douze rôles, migration 0112 : `3fef053c`, CI verte). **Remises à jour de `main` et poussées** (sans réécriture) : #435 (ADM-01, douze rôles, `323f6398`), #384 (MOB-09, `3139eab0`, `expo-asset` en SDK 58, mobile 182/182). **Ouverte** : #473 (QUA-15, poussée pour Codex, qui est sans réseau).
+**Fusionnées** : #456 (coordination du 9 déc.) ; #461 (plan DOC-03, visé) ; **#464** (DOC-03 lot 1, 0113, `8377af33`, en un seul commit) ; **#475** (plan VSC-03a, `9ec11a4b`) ; **#384** (MOB-09, pdf.js dans l'application, `506cfe23`, en un seul commit, après l'essai en mode avion sur l'émulateur) ; **#435** (ADM-01, douze rôles, migration 0112 : `3fef053c`, CI verte). **Remises à jour de `main` et poussées** (sans réécriture) : #435 (ADM-01, douze rôles, `323f6398`), #384 (MOB-09, `3139eab0`, `expo-asset` en SDK 58, mobile 182/182). **Ouverte** : #473 (QUA-15, poussée pour Codex, qui est sans réseau).
 
 **Sécurité** : #435 tient seule. **#437 est bloquante** : trois défauts importants, dont un retrait de responsable de filière qui laisse les droits ; détail sur la PR. Nouveau skill `securite-droits`.
 
