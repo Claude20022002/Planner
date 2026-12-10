@@ -2,7 +2,7 @@
 
 ## Liens de l'école (S3)
 
-Toutes les opérations demandent une session de l'école. La consultation affiche les liens actifs de toute l'école et ceux des publics correspondant aux rôles métier actifs du compte. La Bibliothèque éteinte répond 503 aux comptes autorisés. Les réponses sont privées et ne sont pas mises en cache.
+Toutes les opérations demandent une session de l'école. La consultation affiche les liens actifs de toute l'école et ceux des publics correspondant aux rôles métier actifs du compte. Le public enseignants inclut les intervenants. La Bibliothèque éteinte répond 503 aux comptes autorisés. Les réponses sont privées et ne sont pas mises en cache.
 
 | Opération | Succès | Accès |
 |---|---|---|

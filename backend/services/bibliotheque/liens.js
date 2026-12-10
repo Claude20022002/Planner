@@ -66,7 +66,8 @@ const paginationDe = ({ page = "1", limit = "25" }) => {
 
 const publicsDe = (compte) => {
     const roles = codesRoles(compte);
-    return ["tous", ...(roles.includes("etudiant") ? ["etudiants"] : []), ...(roles.includes("enseignant") ? ["enseignants"] : [])];
+    const enseigne = roles.includes("enseignant") || roles.includes("intervenant");
+    return ["tous", ...(roles.includes("etudiant") ? ["etudiants"] : []), ...(enseigne ? ["enseignants"] : [])];
 };
 
 const vue = (lien, gestion = false) => ({

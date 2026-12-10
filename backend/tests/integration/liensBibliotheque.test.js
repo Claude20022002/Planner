@@ -141,3 +141,41 @@ test("la migration se rejoue avec les données et refuse leur suppression", asyn
     await expect(down({ queryInterface })).rejects.toThrow(/contient des liens/);
     expect(await dansA(() => LienBibliotheque.count())).toBe(avant);
 });
+
+test("cumule les publics des rôles actifs et retire le public du rôle étudiant échu", async () => {
+    await dansA(() => LienBibliotheque.destroy({ where: {} }));
+    const compte = await dansA(() => createUser("enseignant"));
+    // État de données fictif pour éprouver le filtrage, sans changer les règles d'attribution ADM-01.
+    const id_user = compte.id_user;
+    await dansA(() => RoleCompte.create({ id_user, role: "etudiant" }));
+    const mixte = await connecter(HOTE_A, compte);
+    for (const publicVise of ["tous", "etudiants", "enseignants"]) {
+        expect((await chef.ecrire("post", GESTION, donnee(publicVise, publicVise))).status).toBe(201);
+    }
+    const liste = await mixte.get(LECTURE);
+    expect(liste.status).toBe(200);
+    expect(liste.body.data.map((lien) => lien.public_vise).sort()).toEqual(["enseignants", "etudiants", "tous"]);
+    expect(liste.body.pagination.total).toBe(3);
+    expect((await mixte.get(LECTURE + "?limit=1")).body.pagination).toMatchObject({ limit: 1, total: 3 });
+
+    await dansA(() => RoleCompte.update({ fin_le: new Date(Date.now() - 60000) }, { where: { id_user, role: "etudiant" } }));
+    const apres = await mixte.get(LECTURE);
+    expect(apres.status).toBe(200);
+    expect(apres.body.data.map((lien) => lien.public_vise).sort()).toEqual(["enseignants", "tous"]);
+    expect(apres.body.pagination.total).toBe(2);
+});
+
+test("un intervenant voit le public enseignants et toute l'école", async () => {
+    await dansA(() => LienBibliotheque.destroy({ where: {} }));
+    const compte = await dansA(() => createUser("personnel"));
+    await dansA(() => RoleCompte.create({ id_user: compte.id_user, role: "intervenant" }));
+    const intervenant = await connecter(HOTE_A, compte);
+    for (const publicVise of ["tous", "etudiants", "enseignants"]) {
+        expect((await chef.ecrire("post", GESTION, donnee(publicVise, publicVise))).status).toBe(201);
+    }
+    const liste = await intervenant.get(LECTURE);
+    expect(liste.status).toBe(200);
+    expect(liste.body.data.map((lien) => lien.public_vise).sort()).toEqual(["enseignants", "tous"]);
+    expect(liste.body.pagination.total).toBe(2);
+    expect((await intervenant.get(GESTION)).status).toBe(403);
+});
