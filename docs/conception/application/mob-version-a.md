@@ -112,6 +112,80 @@ Brief (skill `conception-mobile`, § 2) :
 - **Contraintes** : 320 dp, texte à 200 %, clair et sombre, droite à gauche (propriétés logiques, aucun `letterSpacing`), hors ligne.
 - **Ce qu'on ne veut pas** : verre et flou, bordures, plusieurs couleurs vives, icônes seules hors des cas de RI-05, écrans de C repris.
 
+### 4.4 Améliorations vues du côté de l'étudiant (retenues par Whissy le 10 déc.)
+
+Proposées après le rendu de Maintenant sur l'émulateur (clair, sombre, 200 %, 320 dp). Whissy les retient **toutes**. Chacune garde les règles d'interface : 320 dp, 200 %, clair et sombre, droite à gauche, mouvement réduit, textes traduits. Taille : P petit, M moyen.
+
+**Carte du moment**
+
+| N° | Amélioration | Taille | Condition |
+|---|---|---|---|
+| A1 | Cours en cours : un trait de progression fin et « encore 18 min » | P | — |
+| A2 | Après le scan : « Présence enregistrée » avec une coche, au lieu de reproposer le scan | M | **socle** : aucune lecture de `/presences/miennes` dans l'application ; une fonction dans `api/donnees.js` par une PR à part (ou le lot 1) |
+| A3 | Fond de la carte plus franc (la teinte tire au gris avec un accent foncé) : teinte plus nette, ou accent plein avec texte clair, contraste vérifié | P | — |
+| A4 | Après le dernier cours : « Demain 09:00 · Algèbre 1 » | P | — |
+
+**Fil de la journée**
+
+| N° | Amélioration | Taille | Condition |
+|---|---|---|---|
+| A5 | Le cours en cours n'est pas répété en grand : une ligne marquée d'un trait d'accent dans le fil | P | — |
+| A6 | Repère « maintenant » entre les séances | P | — |
+| A7 | Pauses visibles (« pause 15 min », « pause déjeuner 1 h 30 ») | P | — |
+| A8 | Durée de la séance (« 1 h 45 ») | P | — |
+| A9 | Noms des enseignants en casse normale (RI-26) | P | — |
+| A10 | Bâtiment et étage avec la salle, quand ils existent (`building`, `floor` des séances) | P | — |
+
+**Jours et semaines**
+
+| N° | Amélioration | Taille | Condition |
+|---|---|---|---|
+| A11 | Un point sous les jours qui ont cours ; jours sans cours atténués (contraste gardé) | P | — |
+| A12 | Mois et dates de la semaine affichés (« 7 – 13 décembre ») | P | — |
+| A13 | Bouton « Aujourd'hui » dès qu'on regarde un autre jour | P | — |
+| A14 | Glissé d'un jour à l'autre sur le fil, les boutons restent (RI-40) | M | — |
+
+**En-tête**
+
+| N° | Amélioration | Taille | Condition |
+|---|---|---|---|
+| A15 | « Mis à jour il y a 2 min » au lieu d'une heure (l'heure de l'école et celle du téléphone peuvent différer) | P | — |
+| A16 | Nombre de nouveautés en pastille d'accent, lu en entier par le lecteur d'écran | P | — |
+| A17 | Titre avec le mois : « Jeudi 10 décembre » | P | — |
+
+**Couleurs, fond, forme**
+
+| N° | Amélioration | Taille | Condition |
+|---|---|---|---|
+| A18 | En clair, fond de l'écran plus distinct des cartes | P | jetons de la charte seulement |
+| A19 | En sombre, vérifier que l'accent de l'école tient avant le repli `bleu-clair` | P | — |
+| A20 | Rayons des cartes plus marqués | P | jetons de la charte seulement |
+| A21 | Une petite pastille de couleur par cours (couleur de la filière), toujours avec le nom du cours (RI-20) | P | **change la question 3** (une seule couleur d'accent) : décision de Whissy du 10 déc. ; jamais une couleur d'état (RI-03) |
+
+**Mouvement et retours**
+
+| N° | Amélioration | Taille | Condition |
+|---|---|---|---|
+| A22 | Petite vibration au scan réussi et au changement de jour | P | **dépendance** `expo-haptics` absente : accord du chef à demander par la coordination (la question 2 n'accepte que Lucide) |
+| A23 | Entrée du fil en cascade légère (30 à 60 ms, 320 ms au plus, rien en mouvement réduit) | P | **change le § 4.3** (« pas de cascade ») : décision de Whissy du 10 déc. |
+
+**Mes cours et Moi**
+
+| N° | Amélioration | Taille | Condition |
+|---|---|---|---|
+| A24 | Mes cours : initiales du cours dans un carré d'accent atténué | P | — |
+| A25 | Moi : initiales de l'étudiant dans un rond d'accent, avec nom et classe | P | — |
+| A26 | Mes cours : recherche au-delà de 8 cours, avec l'état « aucun résultat » (RI-27) | M | — |
+
+**Fonctions en plus**
+
+| N° | Amélioration | Taille | Condition |
+|---|---|---|---|
+| A27 | Rappel 10 min avant chaque cours, par une notification locale (`expo-notifications`, déjà installé), réglable dans Réglages, éteint par défaut | M | choix de produit de A, décision de Whissy du 10 déc. ; aucun envoi au serveur |
+| A28 | « Ajouter à mon calendrier » visible depuis Maintenant (fonction existante `agenda.js`) | P | — |
+
+**Ordre** : la barre à trois onglets et Moi d'abord, puisque A24 à A26 en dépendent. Puis A1, A3 à A20 et A23 sur Maintenant, un commit par groupe et un rendu par groupe. Puis A24 à A28, et A21. A2 attend le socle, A22 l'accord du chef.
+
 ## 5. Fichiers créés ou modifiés
 
 Tous dans `mobile/`, sur la branche A seulement. Chaque fichier sous 300 lignes, avec son commentaire de rôle.
