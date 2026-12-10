@@ -4,9 +4,22 @@
  * (RI-28) ; le français et l'anglais ont les mêmes clés.
  */
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
-jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
-// Le module de test de Reanimated n'a pas useReducedMotion : mouvement normal
-jest.mock('react-native-reanimated', () => ({ ...require('react-native-reanimated/mock'), useReducedMotion: () => false }));
+// Le module de test de Reanimated 4.7 (SDK 58) ne se charge plus sous Jest : on simule les seules
+// fonctions dont A se sert, sans mouvement (la valeur finale est posée tout de suite)
+jest.mock('react-native-reanimated', () => {
+  const { View, Text } = require('react-native');
+  const animer = (composant) => composant;
+  return {
+    __esModule: true,
+    default: { View, Text, createAnimatedComponent: animer },
+    Easing: { bezier: () => (t) => t },
+    FadeIn: { duration: () => undefined },
+    useReducedMotion: () => false,
+    useSharedValue: (valeur) => ({ value: valeur }),
+    useAnimatedStyle: (calcul) => calcul(),
+    withTiming: (valeur) => valeur,
+  };
+});
 
 import React from 'react';
 import { Text } from 'react-native';
