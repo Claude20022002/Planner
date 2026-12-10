@@ -1,6 +1,6 @@
 import { PorteeRole, RoleCompte } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
-import { CODES_ROLES, ROLES_A_PORTEE, ROLES_PERSONNEL } from "./codes.js";
+import { CODES_ROLES, ROLES_A_PORTEE, ROLES_EXCLUSIFS, ROLES_PERSONNEL, ROLES_SEULS, ROLE_A_DATE_FIN } from "./codes.js";
 
 export { rolesDepuisAncien } from "./codes.js";
 
@@ -18,18 +18,38 @@ export const inclureHabilitations = () => [
 
 const nonCharges = () => new Error("Rôles du compte non chargés : lire le compte avec inclureHabilitations() ou avecRoles()");
 
-/** Codes des rôles du compte. Refuse de deviner si les rôles n'ont pas été chargés. */
+/** Un rôle est en cours tant qu'il n'a pas de date de fin, ou qu'elle est à venir (A11). */
+const enCours = (role, maintenant = new Date()) => !role.fin_le || new Date(role.fin_le) > maintenant;
+
+/** Codes des rôles en cours du compte. Refuse de deviner si les rôles n'ont pas été chargés. */
 export const codesRoles = (user) => {
     if (!user) return [];
     if (!Array.isArray(user.rolesComptes)) throw nonCharges();
-    return [...new Set(user.rolesComptes.map((r) => r.role))];
+    return [...new Set(user.rolesComptes.filter((r) => enCours(r)).map((r) => r.role))];
 };
 
-/** Portées du compte pour un rôle (le responsable pédagogique aujourd'hui). */
+/** Codes des rôles échus (date de fin passée) : l'écran les montre, aucun droit ne s'y attache. */
+export const codesRolesEchus = (user) => {
+    if (!user) return [];
+    if (!Array.isArray(user.rolesComptes)) throw nonCharges();
+    return [...new Set(user.rolesComptes.filter((r) => !enCours(r)).map((r) => r.role))];
+};
+
+/** Portées du compte pour un rôle (responsable pédagogique, de planification ou observateur). */
 export const porteesDe = (user, role = "resp_pedagogique") => {
     if (!user) return [];
     if (!Array.isArray(user.porteesRoles)) throw nonCharges();
     return user.porteesRoles.filter((p) => p.role === role).map(({ type, id_filiere, niveau, cycle }) => ({ type, id_filiere, niveau, cycle }));
+};
+
+/** Réunion des portées des rôles en cours : un rôle échu n'en ouvre plus aucune (§ 4.3). */
+export const porteesToutes = (user) => {
+    if (!user) return [];
+    if (!Array.isArray(user.porteesRoles)) throw nonCharges();
+    const roles = codesRoles(user);
+    return user.porteesRoles
+        .filter((p) => roles.includes(p.role))
+        .map(({ role, type, id_filiere, niveau, cycle }) => ({ role, type, id_filiere, niveau, cycle }));
 };
 
 /** Charge rôles et portées sur un compte lu sans eux (connexion, défi de double authentification). */
@@ -62,20 +82,34 @@ export const valeurCompatibilite = (roles) => {
 
 /**
  * Règles de cumul (§ 4.1) : au moins un rôle, des codes connus, `parent` refusé avant ADM-05,
- * `etudiant` seul ; une portée seulement pour un rôle à portée, et le rôle 4 en a au moins une.
+ * `etudiant` et `observateur` seuls (409 `role_seul`), `intervenant` sans `enseignant` (A8),
+ * une portée seulement pour un rôle à portée et une portée au moins pour chacun, une date de fin
+ * à venir pour l'observateur (400 `date_fin_requise`).
  */
-export const verifierRoles = (roles, portees = []) => {
+export const verifierRoles = (roles, portees = [], { finLe = null } = {}) => {
     const liste = [...new Set(roles)];
     if (liste.length === 0) throw new ErreurMetier("Un compte actif a au moins un rôle", 400, "role_requis");
     const inconnu = liste.find((r) => !CODES_ROLES.includes(r));
     if (inconnu) throw new ErreurMetier(`Rôle inconnu : ${inconnu}`, 400, "role_inconnu");
     if (liste.includes("parent")) throw new ErreurMetier("Le rôle parent n'est pas encore attribuable", 409, "role_non_attribuable");
-    if (liste.includes("etudiant") && liste.length > 1) throw new ErreurMetier("Le rôle étudiant ne se cumule avec aucun autre", 409, "etudiant_seul");
+    const seul = liste.find((r) => ROLES_SEULS.includes(r));
+    if (seul && liste.length > 1) {
+        const nom = seul === "etudiant" ? "étudiant" : "observateur";
+        throw new ErreurMetier(`Le rôle ${nom} ne se cumule avec aucun autre`, 409, "role_seul");
+    }
+    const exclusif = ROLES_EXCLUSIFS.find((paire) => paire.every((r) => liste.includes(r)));
+    if (exclusif) {
+        const [a, b] = exclusif;
+        throw new ErreurMetier(`Le rôle ${b} ne se cumule pas avec ${a} : ${a} a déjà tout ce qu'il permet`, 409, "intervenant_enseignant");
+    }
     for (const p of portees) {
         if (!ROLES_A_PORTEE.includes(p.role) || !liste.includes(p.role)) throw new ErreurMetier("Portée sans le rôle qui la porte", 400, "portee_invalide");
     }
     for (const role of ROLES_A_PORTEE) {
-        if (liste.includes(role) && !portees.some((p) => p.role === role)) throw new ErreurMetier("Le responsable pédagogique a au moins une portée", 400, "portee_requise");
+        if (liste.includes(role) && !portees.some((p) => p.role === role)) throw new ErreurMetier("Un rôle à portée a au moins une portée", 400, "portee_requise");
+    }
+    if (liste.includes(ROLE_A_DATE_FIN) && !(finLe && new Date(finLe) > new Date())) {
+        throw new ErreurMetier("Le rôle observateur exige une date de fin à venir", 400, "date_fin_requise");
     }
     return liste;
 };
