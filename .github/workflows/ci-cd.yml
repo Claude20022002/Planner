@@ -134,6 +134,7 @@ jobs:
             npm run test:integration -- --shard=$lot/3
           done
         env:
+          JOUR_TEST_INTEGRATION: "2027-01-05"  # essai QUA-15, à ne pas fusionner
           APP_TIMEZONE: UTC
           DB_HOST: 127.0.0.1
           DB_PORT: 3306
