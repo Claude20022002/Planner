@@ -6,9 +6,9 @@
 
 ## Ce qui existe
 
-- **Technique** : Expo `~57.0.27` avec Expo Router.
+- **Technique** : Expo SDK 58 (`^58.1.2`, décision du chef du 9 déc. 2026) avec Expo Router 58 et React Native 0.88.
 - **Écrans** :
-  - onglets `index`, `semaine`, `scan`, `jeux`, `bibliotheque`, `compte` ;
+  - onglets `index`, `semaine`, `scan`, `bibliotheque`, `compte` ; les activités (`jeux`) sont une page de la pile, joignable par une notification de quiz (un onglet caché n'est plus joignable en expo-router 58) ;
   - écrans `connexion` (avec le code de double authentification), `changer-mot-de-passe`, `mot-de-passe-oublie`, `reinitialiser-mot-de-passe` (MOB-11), `alertes`, `annonce`, `cours`, `devoir`, `document`, `module`, `partie`, `quiz`, `quiz-direct`, `jeu-direct`, `resultats`, `scanner`, `telephone`, `terminal`, `stage/partager`.
 - **Fonctions** : notifications par Expo (`services/push.js` côté serveur) ; marque de l'école (`marque.js`, `ecole.js`).
 - **Accès (MOB-11)** : un mot de passe provisoire se change dans l'application ; un mot de passe oublié se réinitialise en collant dans l'application le lien reçu par e-mail ; le code de double authentification se saisit dans l'application (le défi retient s'il a été ouvert par l'application ou par le site).

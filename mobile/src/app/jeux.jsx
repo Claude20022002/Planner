@@ -3,19 +3,19 @@ import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import Ecran, { Message } from '../../board/Ecran';
-import { useAuth } from '../../auth/AuthContext';
-import { chargerActivites, chargerHistoriqueQuiz, choisirAvatar } from '../../api/donnees';
-import ChoixPersonnage from '../../jeux/ChoixPersonnage';
-import Personnage from '../../jeux/Personnage';
-import Scene from '../../jeux/Scene';
-import { ouvrirPartie } from '../../quiz/ouvrir';
-import useClassQuiz from '../../hooks/useClassQuiz';
-import { SIMULATIONS } from '../../../../shared/simulations/catalogue.js';
-import GroupeJeux from '../../jeux/GroupeJeux';
-import { DEVOIRS_ACTIFS } from '../../../../shared/fonctions.js';
-import { CIBLE_TACTILE, creerStyles, espace, useTheme } from '../../theme';
-import { useMargeOnglets } from '../../verre/Verre';
+import Ecran, { Message } from '../board/Ecran';
+import { useAuth } from '../auth/AuthContext';
+import { chargerActivites, chargerHistoriqueQuiz, choisirAvatar } from '../api/donnees';
+import ChoixPersonnage from '../jeux/ChoixPersonnage';
+import Personnage from '../jeux/Personnage';
+import Scene from '../jeux/Scene';
+import { ouvrirPartie } from '../quiz/ouvrir';
+import useClassQuiz from '../hooks/useClassQuiz';
+import { SIMULATIONS } from '../../../shared/simulations/catalogue.js';
+import GroupeJeux from '../jeux/GroupeJeux';
+import { DEVOIRS_ACTIFS } from '../../../shared/fonctions.js';
+import { CIBLE_TACTILE, creerStyles, espace, useTheme } from '../theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const RAFRAICHISSEMENT_QUIZ_MS = 20000;
 // Écran de chaque jeu intégré
@@ -39,7 +39,8 @@ const lireTout = (avecQuiz) =>
 export default function Jeux() {
   const { couleurs } = useTheme();
   const styles = useStyles();
-  const margeBas = useMargeOnglets();
+  // Page de la pile (SDK 58 : un onglet caché n'est plus joignable) : pas de barre d'onglets dessous
+  const margeBas = useSafeAreaInsets().bottom + 16;
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { utilisateur } = useAuth();
@@ -90,7 +91,14 @@ export default function Jeux() {
   };
 
   return (
-    <Ecran titre={t('app.activites.titre')}>
+    <Ecran
+      titre={t('app.activites.titre')}
+      droite={
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={{ width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' }} accessibilityRole="button" accessibilityLabel={t('app.commun.fermer')}>
+          <MaterialCommunityIcons name="close" size={24} color={couleurs.surCadre} />
+        </Pressable>
+      }
+    >
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas }} scrollIndicatorInsets={{ bottom: margeBas }} refreshControl={<RefreshControl refreshing={rafraichit} onRefresh={() => { setRafraichit(true); charger(); }} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}>
         {/* Le joueur dans sa scène */}
         <Scene>
