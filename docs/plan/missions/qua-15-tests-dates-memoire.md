@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | **remise** le 2026-12-09 : déposée dans la boîte de Codex ; lancement le 10 déc. (fin de sa limite d'usage) |
+| État | **plan validé** le 2026-12-10 par le coordinateur, avec réserves ([decisions.md](../decisions.md), 10 déc.) ; code à faire par Codex |
 | Agent | **Codex** sans éditeur (choix du chef, 9 déc.) |
 | Modèle recommandé | le plus capable (Fable 5.2, sinon Opus 5.5 ; dans Codex, effort élevé) : la fuite de mémoire demande de mesurer avant de corriger |
 | Attribuée le | 2026-12-09 ; accord du chef le 9 déc. (outil de questions) |
@@ -72,3 +72,4 @@ Quand tu as fini, dis-le : le coordinateur relit ta branche avant la PR.
 |---|---|---|
 | 2026-12-08 | fiche proposée par le coordinateur | agent au chef |
 | 2026-12-09 | le chef choisit Codex ; dossier `qua-15-tests-dates-memoire` créé depuis `origin/main` (`a7e9bd84`), message déposé sans lancement | remise |
+| 2026-12-10 | Codex lancé : plan court commité seul (`e3bb0106`), fiche de session (`bc4a1c21`), deux questions. Relu contre le code : faits justes. Q1 : `annee_scolaire` déduite de la date de la séance (septembre à décembre : A-(A+1)) ; Q2 : proposition retenue, plafond visé avant commit. Réserves : horloge de MySQL (28 appels dans l'application), ESM de Jest à mesurer d'abord, dates avant mémoire | **plan validé avec réserves** |
