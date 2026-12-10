@@ -38,7 +38,7 @@ export const periode = (choisi, aujourdhui) => {
   return { du, au: horizon > fin ? horizon : fin };
 };
 
-const lireNouveautes = async (utilisateur) => {
+export const lireNouveautes = async (utilisateur) => {
   const [annonces, alertes] = await Promise.all([
     chargerAnnonces().catch(() => null),
     utilisateur ? chargerAlertes(utilisateur.id_user).catch(() => null) : [],

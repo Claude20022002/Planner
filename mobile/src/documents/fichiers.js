@@ -50,6 +50,20 @@ export const fichierLocal = (doc) => new File(dossierCache(), `${doc.id}-${doc.f
 const fichierMorceau = (doc) => new File(dossierCache(), `${doc.id}.part`);
 const fichierFiche = (doc) => new File(dossierCache(), `${doc.id}.reprise.json`);
 
+// Une copie lisible : « <id>-<taille>.<extension> » (fichierLocal), jamais un morceau ni sa fiche
+const COPIE_LISIBLE = /^\d+-\d+\.\w+$/;
+
+/** Nombre de documents lisibles gardés sur le téléphone (Moi de la version A) ; null si le dossier ne se lit pas. */
+export const nombreDocumentsGardes = () => {
+  try {
+    return dossierCache()
+      .list()
+      .filter((e) => e instanceof File && COPIE_LISIBLE.test(e.name) && (e.size ?? 0) > 0).length;
+  } catch {
+    return null;
+  }
+};
+
 /** La copie lisible, si elle est là ; jamais le `.part`, même non vide. */
 export const dejaTelecharge = (doc) => {
   try {
