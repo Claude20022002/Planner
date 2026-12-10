@@ -2,19 +2,34 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { chargerJetons, definirJetons, definirSurSessionPerdue, ErreurApi, jetonsCourants, planner } from '../api/client';
 import { desinscrireDesNotifications, inscrireSiAutorise } from '../push';
 import { viderCache } from '../cache';
+import { etatApresConnexion } from './regles';
 
 /**
  * Session de l'étudiant : jetons dans le trousseau sécurisé, profil relu au démarrage (/auth/me).
  * L'application V1 est réservée aux étudiants ; un autre rôle est refusé et sa session fermée.
+ * MOB-11 : un mot de passe provisoire garde la session (état « motDePasseAChanger ») jusqu'à son
+ * changement dans l'application ; un compte à double authentification saisit son code ici.
+ * États : chargement · deconnecte · motDePasseAChanger · connecte.
  */
 const AuthContext = createContext(null);
 
+/** Erreur à afficher : une clé de traduction, ou le texte du serveur (règles du mot de passe). */
 export class ErreurConnexion extends Error {
-  constructor(cle) {
+  constructor(cle, texte = null) {
     super(cle);
     this.cle = cle;
+    this.texte = texte;
   }
 }
+
+const erreurDeConnexion = (erreur) => {
+  if (erreur.code === 'CONFIG_HTTP') return new ErreurConnexion('app.connexion.erreurConfiguration');
+  if (erreur.statut === 401 || erreur.statut === 403) return new ErreurConnexion('app.connexion.erreurIdentifiants');
+  if (erreur.statut === 429) return new ErreurConnexion('app.connexion.erreurTrop');
+  return new ErreurConnexion('app.connexion.erreurReseau');
+};
+
+const fermerSession = () => planner('/auth/logout', { method: 'POST', body: { refresh_token: jetonsCourants()?.renouvellement } }).catch(() => {});
 
 export function AuthProvider({ children }) {
   const [etat, setEtat] = useState('chargement');
@@ -27,6 +42,23 @@ export function AuthProvider({ children }) {
     setEtat('deconnecte');
   }, []);
 
+  /** Compte reçu du serveur : on l'accepte (avec ou sans mot de passe à changer) ou on ferme. */
+  const accueillir = useCallback(
+    async (user) => {
+      const suite = etatApresConnexion(user);
+      if (suite === 'role') {
+        await fermerSession();
+        await oublier();
+        throw new ErreurConnexion('app.connexion.erreurRole');
+      }
+      setUtilisateur(user);
+      setEtat(suite);
+      // Les alertes ne bloquent pas l'entrée ; la première demande vient de PropositionAlertes.jsx
+      if (suite === 'connecte') inscrireSiAutorise().catch(() => {});
+    },
+    [oublier]
+  );
+
   useEffect(() => {
     definirSurSessionPerdue(() => {
       viderCache();
@@ -38,54 +70,82 @@ export function AuthProvider({ children }) {
       if (!jetons) return setEtat('deconnecte');
       try {
         const { user } = await planner('/auth/me');
-        setUtilisateur(user);
-        setEtat('connecte');
+        await accueillir(user).catch(() => {});
       } catch (erreur) {
         // Hors ligne : on garde la session, le cache s'affichera
         if (erreur instanceof ErreurApi && erreur.code === 'RESEAU') setEtat('connecte');
         else await oublier();
       }
     })();
-  }, [oublier]);
+  }, [accueillir, oublier]);
 
+  const ouvrirSession = useCallback(
+    async (donnees) => {
+      await definirJetons({ acces: donnees.access_token, renouvellement: donnees.refresh_token });
+      await accueillir(donnees.user);
+    },
+    [accueillir]
+  );
+
+  /** Identifiant et mot de passe. Renvoie { defi } si le compte demande un code (double authentification). */
   const connexion = useCallback(
-    async (email, motDePasse) => {
+    async (identifiant, motDePasse) => {
       let donnees;
       try {
-        donnees = await planner('/auth/login', { method: 'POST', body: { email, password: motDePasse }, auth: false });
+        donnees = await planner('/auth/login', { method: 'POST', body: { email: identifiant, password: motDePasse }, auth: false });
       } catch (erreur) {
-        if (erreur.code === 'CONFIG_HTTP') throw new ErreurConnexion('app.connexion.erreurConfiguration');
-        if (erreur.statut === 401 || erreur.statut === 403) throw new ErreurConnexion('app.connexion.erreurIdentifiants');
-        if (erreur.statut === 429) throw new ErreurConnexion('app.connexion.erreurTrop');
-        throw new ErreurConnexion('app.connexion.erreurReseau');
+        throw erreurDeConnexion(erreur);
       }
-      await definirJetons({ acces: donnees.access_token, renouvellement: donnees.refresh_token });
-      if (donnees.user?.role !== 'etudiant') {
-        await planner('/auth/logout', { method: 'POST', body: { refresh_token: jetonsCourants()?.renouvellement } }).catch(() => {});
-        await oublier();
-        throw new ErreurConnexion('app.connexion.erreurRole');
-      }
-      if (donnees.user?.must_change_password) {
-        await planner('/auth/logout', { method: 'POST', body: { refresh_token: jetonsCourants()?.renouvellement } }).catch(() => {});
-        await oublier();
-        throw new ErreurConnexion('app.connexion.erreurMotDePasse');
-      }
-      setUtilisateur(donnees.user);
-      setEtat('connecte');
-      // Les alertes ne bloquent pas l'entrée dans l'application ; la première demande vient de
-      // la proposition du premier lancement (alertes/PropositionAlertes.jsx)
-      inscrireSiAutorise().catch(() => {});
+      if (donnees.mfa_requis) return { defi: donnees.defi };
+      await ouvrirSession(donnees);
+      return {};
     },
-    [oublier]
+    [ouvrirSession]
+  );
+
+  /** Second temps de la connexion : code de l'application d'authentification ou code de secours. */
+  const verifierCode = useCallback(
+    async (defi, code) => {
+      let donnees;
+      try {
+        donnees = await planner('/auth/mfa/verifier', { method: 'POST', body: { defi, code }, auth: false });
+      } catch (erreur) {
+        // Défi expiré ou trop d'essais : la connexion est à recommencer
+        if (erreur.statut === 401 && /recommencez/i.test(erreur.message)) throw new ErreurConnexion('app.code.expire');
+        if (erreur.statut === 401) throw new ErreurConnexion('app.code.incorrect');
+        throw erreurDeConnexion(erreur);
+      }
+      await ouvrirSession(donnees);
+    },
+    [ouvrirSession]
+  );
+
+  /** Premier accès : le mot de passe provisoire est remplacé ; les autres sessions sont fermées par le serveur. */
+  const choisirMotDePasse = useCallback(
+    async (actuel, nouveau) => {
+      try {
+        await planner('/auth/change-password', { method: 'POST', body: { current_password: actuel, password: nouveau } });
+        const { user } = await planner('/auth/me');
+        await accueillir(user);
+      } catch (erreur) {
+        if (erreur instanceof ErreurConnexion) throw erreur;
+        if (erreur.statut === 400) throw new ErreurConnexion('app.motDePasse.refuse', erreur.message);
+        throw erreurDeConnexion(erreur);
+      }
+    },
+    [accueillir]
   );
 
   const deconnexion = useCallback(async () => {
     await desinscrireDesNotifications();
-    await planner('/auth/logout', { method: 'POST', body: { refresh_token: jetonsCourants()?.renouvellement } }).catch(() => {});
+    await fermerSession();
     await oublier();
   }, [oublier]);
 
-  const valeur = useMemo(() => ({ etat, utilisateur, connexion, deconnexion }), [etat, utilisateur, connexion, deconnexion]);
+  const valeur = useMemo(
+    () => ({ etat, utilisateur, connexion, verifierCode, choisirMotDePasse, deconnexion }),
+    [etat, utilisateur, connexion, verifierCode, choisirMotDePasse, deconnexion]
+  );
   return <AuthContext.Provider value={valeur}>{children}</AuthContext.Provider>;
 }
 

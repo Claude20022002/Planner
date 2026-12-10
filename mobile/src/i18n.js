@@ -4,6 +4,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import partageFr from '../../shared/i18n/fr.js';
 import partageEn from '../../shared/i18n/en.js';
 import { fr as simulationsFr, en as simulationsEn } from '../../shared/simulations/i18n.js';
+import { fr as accesFr, en as accesEn } from './auth/textes.js';
+import { fr as installationFr, en as installationEn } from './textesInstallation.js';
 
 /**
  * Traductions : espaces communs avec le web (status, board : shared/i18n) et espace « app »
@@ -28,9 +30,9 @@ const fr = {
       erreurReseau: '{{produit}} ne répond pas. Vérifiez votre connexion Internet, puis réessayez.',
       erreurRole: 'Cette application est faite pour les étudiants. Avec votre compte, passez par le site web.',
       erreurConfiguration: 'L’application ne peut pas se connecter en toute sécurité. Prévenez l’administration de l’école.',
-      erreurMotDePasse: 'Choisissez d’abord votre propre mot de passe sur le site web, puis revenez ici.',
       erreurTrop: 'Trop d’essais d’affilée. Patientez quelques minutes avant de réessayer.',
-      aide: 'Votre compte est créé par l’école. Mot de passe oublié ? Vous pouvez en choisir un nouveau sur le site web.',
+      oublie: 'Mot de passe oublié ?',
+      aide: 'Votre compte est créé par l’école.',
     },
     tableau: {
       alertes: 'Alertes',
@@ -78,6 +80,7 @@ const fr = {
       supports: 'Supports du cours',
       rejoindre: 'Rejoindre sur {{domaine}}',
       visioPasEncore: 'Séance à distance : le lien de visio n’est pas encore donné.',
+      misAJour: 'Gardé sur ce téléphone, mis à jour à {{heure}}',
     },
     // Sondage de l’enseignant à sa classe (lot EC-9)
     sondages: {
@@ -98,6 +101,7 @@ const fr = {
       aucunModule: 'Vos modules apparaîtront avec votre emploi du temps.',
       stages: 'Avis de stage',
       partagerStage: 'Partager mon stage',
+      offresStage: 'Offres de stage',
       projets: 'Idées de projets',
       indisponible: 'La bibliothèque ne répond pas pour le moment. Réessayez un peu plus tard.',
       telecharger: 'Ouvrir',
@@ -116,7 +120,7 @@ const fr = {
       plusIdees: 'Voir plus d’idées',
       semaines_one: '{{count}} semaine',
       semaines_other: '{{count}} semaines',
-      difficultes: { beginner: 'Débutant', intermediate: 'Intermédiaire', advanced: 'Avancé' },
+      difficultes: { facile: 'Facile', moyen: 'Moyen', difficile: 'Difficile' },
     },
     document: {
       telecharger: 'Télécharger · {{taille}}',
@@ -230,6 +234,22 @@ const fr = {
       introuvable: 'Cette annonce n’existe plus.',
       pieceJointe: 'Ouvrir la pièce jointe',
       pieceJointeAide: 'Elle s’ouvre sur le site, déjà connecté.',
+    },
+    stages: {
+      titre: 'Offres de stage',
+      resume: 'Les stages et les alternances proposés aux étudiants, par filière.',
+      rechercher: 'Rechercher une entreprise, une ville',
+      toutesFilieres: 'Toutes',
+      aucune: 'Aucune offre de stage pour le moment.',
+      aucunFiltre: 'Aucune offre ne correspond à cette recherche.',
+      erreur: 'Les offres de stage ne répondent pas pour le moment. Réessayez un peu plus tard.',
+      introuvable: 'Cette offre n’existe pas ou n’est plus disponible.',
+      parMois: '{{montant}} / mois',
+      periode: 'Du {{debut}} au {{fin}}',
+      aPartirDu: 'À partir du {{debut}}',
+      jusquAu: 'Jusqu’au {{fin}}',
+      postuler: 'Postuler',
+      ecrireA: 'Écrire par courriel',
     },
     activites: {
       titre: 'Activités',
@@ -435,9 +455,9 @@ const en = {
       erreurReseau: '{{produit}} isn’t responding. Check your Internet connection and try again.',
       erreurRole: 'This app is for students. Please use the website.',
       erreurConfiguration: 'The app can’t connect securely. Please let the school administration know.',
-      erreurMotDePasse: 'Change your temporary password on the website, then come back.',
       erreurTrop: 'Too many attempts. Please wait a few minutes.',
-      aide: 'Accounts are created by the school. Forgot your password? Use the website.',
+      oublie: 'Forgot your password?',
+      aide: 'Accounts are created by the school.',
     },
     tableau: {
       alertes: 'Alerts',
@@ -485,6 +505,7 @@ const en = {
       supports: 'Course materials',
       rejoindre: 'Join on {{domaine}}',
       visioPasEncore: 'Remote session: the video link has not been given yet.',
+      misAJour: 'Kept on this phone, updated at {{heure}}',
     },
     // Teacher's poll to their class (EC-9)
     sondages: {
@@ -505,6 +526,7 @@ const en = {
       aucunModule: 'Your courses will appear with your timetable.',
       stages: 'Internship reviews',
       partagerStage: 'Share my internship',
+      offresStage: 'Internship offers',
       projets: 'Project ideas',
       indisponible: 'Library unavailable for now.',
       telecharger: 'Open',
@@ -523,7 +545,7 @@ const en = {
       plusIdees: 'More ideas',
       semaines_one: '{{count}} week',
       semaines_other: '{{count}} weeks',
-      difficultes: { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' },
+      difficultes: { facile: 'Easy', moyen: 'Medium', difficile: 'Hard' },
     },
     document: {
       telecharger: 'Download · {{taille}}',
@@ -637,6 +659,22 @@ const en = {
       introuvable: 'Announcement not found.',
       pieceJointe: 'Open the attachment',
       pieceJointeAide: 'It opens on the website, already signed in.',
+    },
+    stages: {
+      titre: 'Internship offers',
+      resume: 'Internships and work-study placements offered to students, by programme.',
+      rechercher: 'Search a company, a city',
+      toutesFilieres: 'All',
+      aucune: 'No internship offer yet.',
+      aucunFiltre: 'No offer matches this search.',
+      erreur: 'Internship offers are unavailable for now. Try again later.',
+      introuvable: 'This offer does not exist or is no longer available.',
+      parMois: '{{montant}} / month',
+      periode: 'From {{debut}} to {{fin}}',
+      aPartirDu: 'From {{debut}}',
+      jusquAu: 'Until {{fin}}',
+      postuler: 'Apply',
+      ecrireA: 'Write by email',
     },
     activites: {
       titre: 'Activities',
@@ -833,7 +871,10 @@ const en = {
 const CLE_LANGUE = 'iplanner.langue';
 
 i18n.use(initReactI18next).init({
-  resources: { fr: { translation: { ...fr, simulations: simulationsFr } }, en: { translation: { ...en, simulations: simulationsEn } } },
+  resources: {
+    fr: { translation: { ...fr, app: { ...fr.app, ...accesFr, ...installationFr }, simulations: simulationsFr } },
+    en: { translation: { ...en, app: { ...en.app, ...accesEn, ...installationEn }, simulations: simulationsEn } },
+  },
   lng: 'fr',
   fallbackLng: 'fr',
   interpolation: { escapeValue: false },

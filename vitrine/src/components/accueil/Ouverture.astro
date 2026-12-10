@@ -1,12 +1,11 @@
 ---
-// Accueil, section 1 : ouverture (C2 de l'expertise, textes visés le 19 nov. ; mise en page de VIT-23). Le logo à l'horloge (ses
-// aiguilles tournent au chargement et au survol), « Planner » en surtitre, la promesse en h1, l'accroche, « Demander une démonstration »
-// et « Voir les applications », la ligne des rôles, et l'illustration de l'emploi du temps à côté (choix A du chef, 26 nov.).
+// Accueil, section 1 (VIT-31) : surtitre, titre court, une phrase, deux boutons,
+// puis la semaine capturée en grand dans le cadre (chargée tout de suite).
 import OuverturePage from '../socle/OuverturePage.astro';
 import BoutonPrincipal from '../socle/BoutonPrincipal.astro';
-import Logo from '../socle/Logo.astro';
+import CaptureEcran from './CaptureEcran.astro';
 import { traductions } from '../../i18n/index.js';
-import { chemin, cheminContact } from '../../i18n/langues.js';
+import { chemin, cheminContact, pageModule } from '../../i18n/langues.js';
 
 interface Props {
   t: (cle: string) => any;
@@ -15,29 +14,16 @@ interface Props {
 
 const { t, langue } = Astro.props;
 const commun = traductions(langue, 'commun');
-const roles = ['direction', 'scolarite', 'enseignants', 'etudiants'];
 ---
-<OuverturePage id="ouverture-titre" surtitre={t('ouverture.surtitre')} titre={t('ouverture.titre')} relief={t('ouverture.relief')}
-  accroche={t('ouverture.accroche')} accrocheForte image="planning">
-  <Logo anime class="ouverture-logo" slot="marque" />
+<OuverturePage id="ouverture-titre" empilee surtitre={t('ouverture.surtitre')} titre={t('ouverture.titre')} relief={t('ouverture.relief')}
+  accroche={t('ouverture.accroche')} accrocheForte>
+  <CaptureEcran slot="visuel" ecran="semaine-groupe" langue={langue} alt={t('ouverture.capture')} chargement="eager"
+    tailles="(min-width: 56rem) 56rem, 92vw" />
   <BoutonPrincipal slot="actions" href={cheminContact(langue)}>{commun('navigation.demonstration')}</BoutonPrincipal>
-  <BoutonPrincipal slot="actions" href="#applications" variante="contour">{commun('navigation.voirLesApplications')}</BoutonPrincipal>
-  <nav class="roles" slot="apres" aria-label={t('ouverture.roles.intro')}>
-    <span>{t('ouverture.roles.intro')}</span>
-    <ul>
-      {roles.map((role) => <li><a href={chemin(langue, role)}>{t(`ouverture.roles.${role}`)}</a></li>)}
-    </ul>
-  </nav>
+  <BoutonPrincipal slot="actions" href={chemin(langue, pageModule('emploiDuTemps'))} variante="lien">{commun('navigation.voirLaDemonstration')}</BoutonPrincipal>
 </OuverturePage>
 
 <style>
-  :global(.ouverture-logo) { inline-size: clamp(5rem, 4rem + 4vw, 7rem); }
-  /* Une phrase qui coule : chaque rôle garde son point à sa suite, aucune ligne ne commence par « · » */
-  .roles { color: var(--gris-texte); line-height: 1.8; }
-  .roles ul { display: inline; margin: 0; padding: 0; }
-  .roles span { margin-inline-end: 0.4rem; white-space: nowrap; }
-  /* inline-block : la ligne peut se couper entre deux rôles (les <li> se suivent sans espace) */
-  .roles li { display: inline-block; white-space: nowrap; }
-  .roles li:not(:last-child)::after { content: '·' / ''; padding-inline: 0.5rem; }
-  .roles a { color: var(--bleu); font-weight: 500; }
+  /* Les deux appels restent des cibles de 44 px, y compris le lien, sur un écran étroit. */
+  :global(.empilee .actions a) { min-block-size: 2.75rem; }
 </style>

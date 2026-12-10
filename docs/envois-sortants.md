@@ -28,6 +28,20 @@ Liste relue le 16 novembre 2026. Les envois du serveur ont été revérifiés le
 | Pour l'éteindre | laisser `IA_CLE` vide |
 | Code | `backend/services/ia/client.js`, `backend/services/ia/quiz.js`, `backend/services/studio/iaGeneration.js` |
 
+### Idées de projet proposées par l'IA
+
+| | |
+|---|---|
+| Déclenché par | un étudiant qui demande trois idées de projet (écran « Idées de projet », STA-03) |
+| Actif | **seulement si** `IA_CLE`, `IA_MODELE` et `IA_URL` sont réglés ; sinon la fonction répond 503 et rien ne part |
+| Destinataire | `IA_URL` (ou `api.anthropic.com` si `IA_FOURNISSEUR=anthropic`) |
+| Données | le code et le nom de la filière, le niveau et les centres d'intérêt saisis par l'étudiant |
+| Ne part pas | nom, adresse, identifiant de compte, nom d'école, note, avis de stage |
+| Raison | proposer trois idées, que l'étudiant et l'école peuvent réutiliser |
+| Quota | trois demandes par étudiant et par jour, comptées sur `DemandeIdeeProjet` (la trace de l'envoi) |
+| Pour l'éteindre | laisser `IA_CLE` vide |
+| Code | `backend/services/ia/client.js`, `backend/services/stages/idees.js` |
+
 ### Images, voix et transcription par l'IA (Studio)
 
 | | |

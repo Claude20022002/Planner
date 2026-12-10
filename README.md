@@ -140,7 +140,7 @@ flowchart LR
 | API Planner | [`backend/`](backend) | Node.js 22, Express 4, Sequelize 6, MySQL 8.4, migrations Umzug, Jest 30 |
 | Site | [`frontend/`](frontend) | React 19, MUI 7, Vite 7, i18next (français, anglais), Playwright |
 | Solveur | [`solver/`](solver) | Java 21, Spring Boot 4.1, Timefold Solver 1.35 |
-| Application mobile | [`mobile/`](mobile) | Expo SDK 57, Expo Router, React Native 0.86 |
+| Application mobile | [`mobile/`](mobile) | Expo SDK 58, Expo Router, React Native 0.88 |
 | Code partagé | [`shared/`](shared) | Logique des séances, quiz, jeux, couleurs, interrupteurs de fonctions |
 | Déploiement | [`deploy/`](deploy), [`docker-compose.yml`](docker-compose.yml) | Docker Compose, Caddy, nginx, scripts de mise en ligne et de sauvegarde |
 | Bibliothèque | dépôt voisin `../StudyLib` | Laravel 13, Livewire 4 |
@@ -436,7 +436,7 @@ Le pas à pas, les secrets à préparer et le retour arrière sont dans [`DEPLOI
 | [docs/conception/](docs/conception/README.md) | Architecture multi-écoles, moteur et catalogue, déploiement, supervision, socle neutre, modèle du scolaire, contrat des jeux |
 | [docs/README.md](docs/README.md) | Index complet de la documentation |
 | [DEPLOIEMENT.md](DEPLOIEMENT.md) | Production : installation, mise à jour, sauvegardes, supervision, retour arrière |
-| [DESIGN.md](DESIGN.md) | Système visuel « panneau à volets » |
+| [DESIGN.md](DESIGN.md) | Charte et règles d'interface |
 | [PRODUCT.md](PRODUCT.md) | Utilisateurs, contexte, fonctions et principes du produit |
 | [docs/etude-marche/](docs/etude-marche/README.md) | Concurrents, problèmes des écoles, arguments |
 | [docs/recette/](docs/recette/scenarios-de-test.md) | Scénarios de recette, essais de restauration et de supervision |

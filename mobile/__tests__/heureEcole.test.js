@@ -8,7 +8,11 @@ jest.mock('@react-native-async-storage/async-storage', () => require('@react-nat
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { configurerHorloge, decalageA, maintenantEcole } from '../../shared/dates.js';
 import { toBoardSession, toLocalISODate } from '../../shared/session.js';
+import { definirOrigine } from '../src/config';
 import { chargerIdentite } from '../src/ecole';
+
+// Sans installation, l'identité n'est pas demandée au serveur (MOB-07)
+definirOrigine('https://planner.test');
 
 const UTC = { fuseau: 'UTC', decalages: [{ depuis: '1970-01-01T00:00:00.000Z', minutes: 0 }] };
 const UTC_PLUS_1 = { fuseau: 'Africa/Kinshasa', decalages: [{ depuis: '2025-10-18T00:00:00.000Z', minutes: 60 }] };

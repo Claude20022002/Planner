@@ -20,34 +20,38 @@ Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : suppo
 - les quiz et les jeux : QJE ;
 - les notes officielles : VSC-04.
 
-**Tables possédées** : `SectionCours`, `SupportCours`, `Sondage`, `SondageChoix`, `SondageParticipation`, `Devoir`, `DevoirRendu`, `FichierDevoir`, `RetourSeance*`, `Annonce*`.
+**Tables possédées** : `SectionCours`, `SupportCours`, `Sondage`, `SondageChoix`, `SondageParticipation`, `Devoir`, `DevoirRendu`, `FichierDevoir`, `RetourSeance*`, `Annonce*`, `QuestionsClasse`, `ReponsesQuestionClasse`, `SignalementsQuestionClasse`.
 
 ## Ce qui existe
 
 - **Fichiers** : `espaceCoursRoutes`, `services/cours/*` ; écrans `EspaceClasse`, `MesCours` et `MesClasses` sur le site ; `cours/[classe]` et `document/[id]` dans l'application.
+- **Reprise d'un téléchargement sur le téléphone** (correctif N3 de COU-05, `fix/cou-05-n3-reprise` : codé et testé le 6 déc., recette sur téléphone pas encore jouée) : requêtes `Range` d'au plus 1 Mio lues en flux, le morceau déjà reçu gardé à part de la copie lisible (`documents/reprise.js`, `documents/fichiers.js`) ; « Annuler » l'efface, une coupure le garde, une adresse expirée (`403`) fait redemander « ouvrir ». N3 n'est pas coché tant qu'un vrai `206` n'a pas été vu sur téléphone, pour un support déposé et un support épinglé. Le site ne reprend pas le transfert du navigateur.
 - **Livré par l'espace de cours (E-0 à E-10)** :
   - migrations 0042 et 0043 ;
   - dates d'ouverture (EC-1, migration 0056) ;
-  - annonces des enseignants (EC-5, **éteintes** par `ANNONCES_ENSEIGNANTS_ACTIVES`) ;
+  - annonces des enseignants (EC-5, **rallumées** par COU-12, interrupteur `ANNONCES_ENSEIGNANTS_ACTIVES`) ;
   - lien de visio (EC-11, migration 0058).
 - **Sondage de l'enseignant à sa classe** (EC-9, migration 0059, fusionné le 7 novembre) : anonyme, derrière l'interrupteur de l'école. Dépouillement papier (EP-18, migration 0091) : l'enseignant saisit les voix papier ; le seuil d'anonymat porte sur les réponses en ligne seulement (décision du chef du 29 nov.), le papier reste toujours visible.
-- **Devoirs** : le code existe (`devoirRoutes`) mais est **éteint** (`DEVOIRS_ACTIFS=false`). Le retour des devoirs avec rendu de fichier est décidé depuis le 25 octobre.
+- **Questions partagées de la classe (COU-04)**. La migration 0109 (ex-0104) ajoute les fils, une réponse par fil et les signalements. L'école et chaque groupe sont fermés par défaut. L'étape 2 ajoute le catalogue des classes éligibles, les routes privées, la modération par filière et la purge par école. La partie web de l’étape 3 ajoute, dans le cours, les fils paginés, la relecture, la reprise par reçu, les signalements et la file de modération en français, anglais et arabe. [Conception visée](../../conception/espace-de-cours/cou-04-questions-classe.md)
+- **Devoirs** : le quiz existe (`devoirRoutes`) mais est **éteint** (`DEVOIRS_ACTIFS=false`). Le devoir fichier (COU-02, lot a, migration 0101) dépose l'énoncé et la copie dans MinIO (domaine `devoirs`) ; le BLOB historique reste. `GET /api/devoirs/fichiers` liste, pour l'enseignant, les devoirs qu'il a donnés (50 au plus) et, pour l'étudiant, ceux de ses classes avec l'état de son seul rendu. La note papier sans fichier est prévue. Le lot b ajoute les écrans (liste, création, énoncé, copies, note, dépôt étudiant), éteints par `DEVOIRS_FICHIER_ACTIFS = false` dans `shared/fonctions.js`. Le lot c ajoute « Nouveau devoir » et « Devoir corrigé », la purge des fichiers deux ans après la date limite (tâche quotidienne déjà en place ; le devoir et les notes restent) et le retrait des copies à l'anonymisation (l'énoncé reste). Les deux drapeaux restent éteints.
+
+- **COU-05 N3, poids des documents** (branche `fix/cou-05-n3-serveur`, recette en attente) : le serveur renseigne le poids au dépôt ou à l'épinglage et complète les documents anciens à leur première ouverture autorisée. L'espace affiche le poids enregistré, dès sa lecture suivante. [Conception et recette](../../conception/espace-de-cours/cou-05-n3-reprise.md#4-ter-serveur).
 
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
 |---|---|---|---|---|---|---|
 | COU-01 | Sondage de l'enseignant à sa classe | EC-9 | libre | S | — | fait (#148) |
-| COU-02 | Devoirs avec rendu de fichier, après une revue de sécurité (taille, type, antivirus, stockage S3 de BIB-05 ; StudyLib n'est plus redéployé, voie B du 21 nov.) | EC-2 | 3 | L | BIB-05 (BIB-01 absorbée) | à faire |
+| COU-02 | Devoirs avec rendu de fichier, après une revue de sécurité (taille, type, signature — sans antivirus produit pour l'instant —, stockage MinIO BIB-05 ; StudyLib n'est plus redéployé, voie B du 21 nov.) | EC-2 | 3 | L | BIB-05 (BIB-01 absorbée) | plan visé le 5 déc. ; lot a sur `feat/cou-02-devoirs` (migration 0101) ; lot b écrit (`feat/cou-02-ecrans`, écrans éteints) ; lot c à faire |
 | COU-03 | Commentaires sur un support ou un devoir | EC-6 | 3 | M | COU-02 | à faire |
-| COU-04 | Questions partagées de la classe | EC-7 | 3 | M | — | à faire |
+| COU-04 | Questions partagées de la classe | EC-7 (renvoi historique) | 3 | M | — | socle serveur vérifié (#392), écrans web livrés pour relecture, entrée mobile et recette du pilote à venir |
 | COU-05 | « Vu » : l'enseignant sait qui a ouvert un support ou une annonce | EC-8 | 3 | M | — | à faire |
 | COU-06 | Export des notes d'un devoir | R-13 | 3 | S | COU-02 | à faire |
 | COU-08 | Messagerie, si les règles de modération sont tranchées (Q-17) | EC-10 | 5 | L | Q-17 | conditionnel |
 | COU-09 | LTI : ouvrir un outil extérieur dans l'espace de cours | EC-12 | — | L | — | reporté |
 | COU-10 | Cours en ligne : modules, leçons (texte, vidéo, document), conditions d'accès, progression et achèvement par élève, attestation d'achèvement par DOC-01 | — | 4 | XL | COU-02, BIB-01 | à faire |
 | COU-11 | Classe virtuelle : salle de visio créée avec la séance (outil libre hébergé, ou lien Meet, Zoom ou Teams), présence relevée, enregistrement seulement si l'école l'autorise | — | 4 | M | — | à faire |
-| COU-12 | Annonces de l'école et de la classe : rallumer les annonces éteintes après revue, ciblage par classe, niveau ou rôle, accusé de lecture avec COU-05 | — | libre | M | — | à faire |
+| COU-12 | Annonces de l'école et de la classe. Envoi enseignant rallumé après revue. Un enseignant vise ses groupes de cours. L'administration et le responsable visent la classe, le niveau ou le rôle. L'accusé de lecture des annonces est déjà livré. COU-05 reste les supports. | — | libre | M | — | codé sur feat/cou-12-annonces-enseignants, à relire |
 | COU-13 | Cahier de textes et progression : contenu de chaque séance, travail à faire, progression prévue et réalisée par matière, rempli depuis la séance de l'emploi du temps | — | libre | M | — | à faire |
 
 ## Critères de « terminé »
@@ -57,10 +61,12 @@ Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : suppo
   - un étudiant ne voit que son rendu ;
   - le rendu tardif est marqué ;
   - un parcours complet le prouve.
-- **COU-05** : le « vu » ne s'affiche qu'à l'enseignant de la classe, jamais aux autres élèves.
+- **COU-04**. Un étudiant autorisé pose une question, un enseignant affecté répond et la classe retrouve le fil sur téléphone. Le responsable de filière traite le signalement en privé. Les tests couvrent aussi un groupe frère, une autre école et la reprise après une coupure. Le partage de questions de quiz entre enseignants relève de QUI.
+- **COU-05** : le « vu » d'un support ne s'affiche qu'à l'enseignant de la classe, jamais aux autres élèves. L'accusé de lecture d'une annonce est déjà livré. La liste des lecteurs est réservée à l'auteur. COU-12 ne reprend pas COU-05.
 - **Toute fonction qui fait télécharger un support ou un document** : le poids est affiché avant le téléchargement, et le téléchargement reprend après une coupure (N3, décision du chef du 21 nov. ; R10 de la [synthèse des concurrents](../../etude-marche/14-reprendre-et-depasser.md)).
 - **COU-10** : un élève reprend un cours là où il l'a laissé, sur le téléphone comme sur le site ; l'enseignant voit l'avancement de sa classe.
 - **COU-13** : une séance reportée garde son contenu au cahier de textes ; l'élève absent voit le travail à faire.
+- **COU-12** : les deux interrupteurs sont allumés ensemble. Un enseignant publie une annonce aux étudiants d'un de ses groupes de cours. Un étudiant du groupe la reçoit et peut la marquer lue. La vingt-et-unième annonce avec courriel du même jour civil répond 429, code `ANNONCES_EMAIL_QUOTA`. Une annonce sans courriel passe. L'administration et un responsable de filière ne sont pas plafonnés.
 
 ## Exigences produit
 

@@ -1,3 +1,4 @@
+/** Démarrage de l'API, migrations et minuteries du serveur. */
 import dotenv from "dotenv";
 // En premier : sans fuseau de l'école, le serveur de production refuse de démarrer (M-10)
 import { FUSEAU_ECOLE } from "./config/fuseau.js";
@@ -12,10 +13,13 @@ import { purgerGenerations } from "./services/ia/quiz.js";
 import { purgerStudio } from "./services/studio/iaGeneration.js";
 import { demarrerRenvoiQuotidien } from "./services/calendrier/envoiEdt.js";
 import { purgerAppelsHorsLigne } from "./services/presences/horsLigne.js";
+import { purgerFichiersDevoirs } from "./services/devoirs/purgerFichiers.js";
 import { demarrerRappelsAppel } from "./services/presences/rappelAppel.js";
-import { passage } from "./services/taches/periodiques.js";
+import { passage, purgerOuverturesDesEcoles, purgerQuestionsDesEcoles } from "./services/taches/periodiques.js";
 import { passerDesactivations } from "./services/desactivation/programmation.js";
 import { resumerEnvois } from "./services/envois/resumeEnvois.js";
+// En production, sans clé de sceau dédiée, aucun diplôme ne se signe : le serveur refuse de démarrer
+import { verifierCleSceau } from "./services/documents/empreinte.js";
 import { accorder } from "../shared/accords.js";
 
 dotenv.config();
@@ -44,6 +48,7 @@ const seedIfRequested = async () => {
 
 (async () => {
     try {
+        verifierCleSceau();
         const connected = await testConnection();
         if (!connected) {
             throw new Error("Connexion à la base de données impossible");
@@ -81,9 +86,13 @@ const seedIfRequested = async () => {
             passage("purge-journal", purgerJournal, (n) => n && `${accorder(n, "événement ancien supprimé", "événements anciens supprimés")} du journal de sécurité`);
             passage("purge-limiteurs", purgerCompteursDebit);
             passage("purge-appels-hors-ligne", purgerAppelsHorsLigne);
+            void purgerOuverturesDesEcoles();
+            void purgerQuestionsDesEcoles();
             // Quiz par IA : générations interrompues, brouillons et supports de plus de 30 jours
             passage("purge-quiz-ia", purgerGenerations);
             passage("purge-studio-quiz", purgerStudio);
+            // Devoirs fichier : énoncé et copies, deux ans après la date limite (COU-02, Q18)
+            passage("purge-devoirs-fichier", purgerFichiersDevoirs, (n) => n && `${accorder(n, "fichier de devoir ancien supprimé", "fichiers de devoir anciens supprimés")}`);
         };
         purgerSecurite();
         setInterval(purgerSecurite, 24 * 60 * 60 * 1000).unref();

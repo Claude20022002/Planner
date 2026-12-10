@@ -16,25 +16,7 @@
       "L'occupation des salles",
       "La charge des enseignants"
     ],
-    "illustration": {
-      "label": "Exemple d'écran de statistiques : occupation des salles et charge des enseignants",
-      "titreSalles": "Occupation des salles",
-      "titreEnseignants": "Heures par semaine",
-      "salles": [
-        "Amphi A",
-        "Salle B12",
-        "Labo 2",
-        "Salle C04",
-        "Amphi B"
-      ],
-      "enseignants": [
-        "Ens. A",
-        "Ens. B",
-        "Ens. C",
-        "Ens. D",
-        "Ens. E"
-      ]
-    }
+    "capture": "L'occupation des salles. La barre de C12 dépasse 75 %."
   },
   "quotidien": {
     "surtitre": "Au quotidien",
