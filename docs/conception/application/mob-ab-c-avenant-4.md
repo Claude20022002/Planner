@@ -125,3 +125,17 @@ Chaque lot : Jest en entier, `eslint src`, `verifier-neutre`, un test qui échou
 ## 11. Hors périmètre
 
 Quiz et jeux (QR code de l'enseignant), écrans enseignant (lot 2 d'Alexis), la Debian.
+
+## 12. Ajout du 10 déc. (après la validation) : voir et contrôler les fichiers déposés
+
+Demande du chef, 10 déc. : « Lorsque l'on rend un devoir, met un fichier PDF, un CV, etc., il faut que l'on puisse le visualiser. Tout contenu déposé doit être contrôlé, et vérifié qu'il s'agit bien d'un fichier de nature correcte. »
+
+**Ce qui existe** : le serveur vérifie déjà la **signature du contenu** (pas seulement l'extension ni le type annoncé) à trois dépôts : Bibliothèque (`services/bibliotheque/fichiers.js`, `verifierDocument`), devoirs (`services/devoirs/fichiers.js`), pièces jointes des annonces (`utils/fichiers.js`, `verifierFichier`). Il sert à l'étudiant l'énoncé et sa propre copie (`GET /api/devoirs/:id/enonce`, `GET /api/devoirs/:id/copie`). L'application a `react-native-webview`, `expo-file-system` et `expo-sharing`, mais aucun écran d'aperçu commun ; le CV reste sur le téléphone (`compte/carriere.js`).
+
+| Lot | Contenu | Qui | Dépend de | Migration |
+|---|---|---|---|---|
+| **M8** | un écran d'aperçu commun (`app/apercu.jsx`) : PDF et images affichés dans l'application, poids affiché avant le téléchargement (N3), Word et PowerPoint par « Ouvrir avec… » ; branché sur l'énoncé et la copie d'un devoir, le CV, les supports de cours, les pièces jointes des annonces (puis des événements avec M7, et des justificatifs avec M5) ; avant tout envoi, l'application lit la signature du fichier choisi et refuse aussitôt un faux type, avec un message clair (le serveur revérifie toujours) | Cursor | ce § | non |
+| **S6** | inventaire de tous les points de dépôt du serveur (Bibliothèque, espace de cours, devoirs, annonces, avis de stage, logo, et les nouveaux S1 et S2) : chacun passe par une vérification de signature, une liste fermée de types et une taille maximale ; un test par point de dépôt prouve qu'un fichier renommé (un exécutable nommé `.pdf`, une image nommée `.docx`) est refusé | Claude, `fix/dep-controle-depots` | ce § | non |
+| **D** (suite) | les devoirs de la démo reçoivent un énoncé, et les rendus une copie, en PDF fictifs, pour que l'aperçu ait quelque chose à montrer | Claude | M8 | non |
+
+Questions : 10. L'aperçu d'un document Word ou PowerPoint : proposition, « Ouvrir avec… » (l'application du téléphone), sans conversion sur le serveur. 11. Le CV : proposition, il reste sur le téléphone, contrôlé à l'ajout (PDF seulement) et visible dans l'aperçu.
