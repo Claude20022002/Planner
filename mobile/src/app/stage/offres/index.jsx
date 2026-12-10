@@ -1,61 +1,33 @@
-// Rôle : offres de stage publiées. Filière et niveau partent au serveur ; le reste se filtre sur le téléphone.
+// Rôle : offres de stage. Recherche en tête, un bouton Filtres, puis les cartes. Le niveau part au serveur ; le reste se filtre sur le téléphone.
 import { useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
-import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Search from 'lucide-react-native/icons/search';
+import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import X from 'lucide-react-native/icons/x';
 import { toLocalISODate } from '../../../../../shared/session.js';
 import Ecran, { Message } from '../../../board/Ecran';
 import { ErreurApi, planner } from '../../../api/client';
 import { ecrireCache, lireCache } from '../../../cache';
+import CarteOffre from '../../../stage/CarteOffre';
 import {
-  FILTRES_GRATIFICATION,
-  FILTRES_PERIODE,
-  TRIS_OFFRES,
-  carteOffre,
   cheminOffres,
   cleCacheOffres,
-  filieresDesOffres,
   filtrerSurLeTelephone,
+  nombreFiltresActifs,
   offresDepuisCache,
-  periodeOffre,
   valeursDistinctes,
 } from '../../../stage/offres';
+import { filtrerGardees, useOffresGardees } from '../../../stage/offresGardees';
+import PanneauFiltres from '../../../stage/PanneauFiltres';
 import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
 import BoutonEntete from '../../../ui/BoutonEntete';
 import Icone from '../../../ui/Icone';
 import { SqueletteListe } from '../../../ui/Squelette';
-
-function Rangee({ etiquette, options, valeur, onChoisir }) {
-  if (options.length < 2) return null;
-  return (
-    <View>
-      <Text className="px-4 pt-3 font-texte text-sm text-lettre-attenuee">{etiquette}</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4 }}>
-        {options.map((option) => {
-          const actif = option.id === valeur;
-          return (
-            <Appui
-              key={String(option.id ?? 'toutes')}
-              onPress={() => onChoisir(option.id)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: actif }}
-              accessibilityLabel={option.nom}
-              className={`min-h-12 justify-center rounded-pilule px-3.5 py-2 ${actif ? 'bg-accent' : 'border border-filet'}`}
-            >
-              <Text className={`font-demi text-base ${actif ? 'text-sur-accent' : 'text-lettre'}`}>{option.nom}</Text>
-            </Appui>
-          );
-        })}
-      </ScrollView>
-    </View>
-  );
-}
 
 const heureDe = (iso, langue) =>
   new Date(iso).toLocaleTimeString(langue === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -65,25 +37,27 @@ export default function OffresDeStage() {
   const router = useRouter();
   const { couleurs } = useTheme();
   const margeBas = useSafeAreaInsets().bottom;
+  const { ids: gardees, basculer, estGardee } = useOffresGardees();
   const [offres, setOffres] = useState(null);
   const [catalogue, setCatalogue] = useState(null);
   const [erreur, setErreur] = useState(false);
   const [rafraichit, setRafraichit] = useState(false);
   const [horsLigne, setHorsLigne] = useState(null);
   const [recherche, setRecherche] = useState('');
-  const [idFiliere, setIdFiliere] = useState(null);
   const [niveau, setNiveau] = useState(null);
   const [ville, setVille] = useState(null);
   const [periode, setPeriode] = useState('toutes');
   const [gratification, setGratification] = useState('toutes');
   const [tri, setTri] = useState('recente');
+  const [seulementGardees, setSeulementGardees] = useState(false);
+  const [panneau, setPanneau] = useState(false);
   const [essai, setEssai] = useState(0);
   const quand = toLocalISODate();
 
   useEffect(() => {
     let actif = true;
-    const chemin = cheminOffres({ idFiliere, niveau });
-    const cle = cleCacheOffres({ idFiliere, niveau });
+    const chemin = cheminOffres({ niveau });
+    const cle = cleCacheOffres({ niveau });
     (async () => {
       try {
         const recues = (await planner(chemin))?.data ?? [];
@@ -92,21 +66,21 @@ export default function OffresDeStage() {
         setOffres(liste);
         setErreur(false);
         setHorsLigne(null);
-        if (!idFiliere && !niveau) setCatalogue(liste);
+        if (!niveau) setCatalogue(liste);
         ecrireCache(cle, liste);
       } catch (erreurRecue) {
         if (!actif) return;
         const reseau = erreurRecue instanceof ErreurApi && erreurRecue.code === 'RESEAU';
         if (reseau) {
           const stockFiltre = await lireCache(cle);
-          const stockComplet = idFiliere || niveau ? await lireCache(cleCacheOffres()) : null;
+          const stockComplet = niveau ? await lireCache(cleCacheOffres()) : null;
           if (!actif) return;
-          const reprise = offresDepuisCache(stockFiltre, stockComplet, { idFiliere, niveau });
+          const reprise = offresDepuisCache(stockFiltre, stockComplet, { niveau });
           if (reprise) {
             setOffres(reprise.offres);
             setErreur(false);
             setHorsLigne(reprise.le);
-            if (!idFiliere && !niveau) setCatalogue(reprise.offres);
+            if (!niveau) setCatalogue(reprise.offres);
             return;
           }
         }
@@ -119,27 +93,28 @@ export default function OffresDeStage() {
     return () => {
       actif = false;
     };
-  }, [idFiliere, niveau, essai]);
+  }, [niveau, essai]);
 
   const sourcePuces = useMemo(() => catalogue ?? offres ?? [], [catalogue, offres]);
-  const filieres = useMemo(() => filieresDesOffres(sourcePuces), [sourcePuces]);
   const niveaux = useMemo(() => valeursDistinctes(sourcePuces, 'niveau'), [sourcePuces]);
   const villes = useMemo(() => valeursDistinctes(sourcePuces, 'ville'), [sourcePuces]);
-  const visibles = useMemo(
-    () => filtrerSurLeTelephone(offres ?? [], { recherche, ville, periode, gratification, tri, quand }),
-    [offres, recherche, ville, periode, gratification, tri, quand]
-  );
-  const textePeriode = (offre) => {
-    const p = periodeOffre(offre);
-    if (p.type === 'periode') return t('app.stages.periode', { debut: p.debut, fin: p.fin });
-    if (p.type === 'debut') return t('app.stages.aPartirDu', { debut: p.debut });
-    if (p.type === 'fin') return t('app.stages.jusquAu', { fin: p.fin });
-    return null;
+  const visibles = useMemo(() => {
+    const filtre = filtrerSurLeTelephone(offres ?? [], { recherche, ville, periode, gratification, tri, quand });
+    return filtrerGardees(filtre, gardees, seulementGardees);
+  }, [offres, recherche, ville, periode, gratification, tri, quand, gardees, seulementGardees]);
+  const actifs = nombreFiltresActifs({ ville, niveau, periode, gratification, gardees: seulementGardees });
+  const libelleFiltres = actifs ? t('app.stages.filtresActifs', { count: actifs }) : t('app.stages.filtres');
+  const effacer = () => {
+    setVille(null);
+    setNiveau(null);
+    setPeriode('toutes');
+    setGratification('toutes');
+    setTri('recente');
+    setSeulementGardees(false);
   };
   const retour = (
     <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/ressources'))} />
   );
-  const puces = (ids, cleTexte) => ids.map((id) => ({ id, nom: t(`app.stages.${cleTexte}.${id}`) }));
 
   return (
     <Ecran titre={t('app.stages.titre')} retour={retour} espaces={false}>
@@ -168,23 +143,22 @@ export default function OffresDeStage() {
           ) : null}
         </View>
 
-        {(catalogue ?? offres)?.length > 0 ? (
-          <View>
-            <Rangee etiquette={t('app.stages.ville')} options={[{ id: null, nom: t('app.stages.toutesVilles') }, ...villes.map((nom) => ({ id: nom, nom }))]} valeur={ville} onChoisir={setVille} />
-            <Rangee etiquette={t('app.stages.filiere')} options={[{ id: null, nom: t('app.stages.toutesFilieres') }, ...filieres]} valeur={idFiliere} onChoisir={setIdFiliere} />
-            <Rangee etiquette={t('app.stages.niveau')} options={[{ id: null, nom: t('app.stages.tousNiveaux') }, ...niveaux.map((nom) => ({ id: nom, nom }))]} valeur={niveau} onChoisir={setNiveau} />
-            <Rangee etiquette={t('app.stages.periodeFiltre')} options={puces(FILTRES_PERIODE, 'periodes')} valeur={periode} onChoisir={setPeriode} />
-            <Rangee etiquette={t('app.stages.gratification')} options={puces(FILTRES_GRATIFICATION, 'gratifications')} valeur={gratification} onChoisir={setGratification} />
-            <Rangee etiquette={t('app.stages.tri')} options={puces(TRIS_OFFRES, 'tris')} valeur={tri} onChoisir={setTri} />
-          </View>
-        ) : null}
+        <Appui
+          onPress={() => setPanneau(true)}
+          accessibilityRole="button"
+          accessibilityLabel={libelleFiltres}
+          className="mx-4 mb-3 mt-3 min-h-12 flex-row items-center gap-2 self-start rounded-pilule border border-filet px-4"
+        >
+          <Icone de={SlidersHorizontal} taille={18} couleur={couleurs.lettre} />
+          <Text className="font-demi text-base text-lettre">{libelleFiltres}</Text>
+        </Appui>
 
         {horsLigne ? (
           <Message>
             {t(typeof horsLigne === 'string' ? 'app.stages.horsLigne' : 'app.stages.horsLigneSansHeure', { heure: typeof horsLigne === 'string' ? heureDe(horsLigne, i18n.language) : '' })}
           </Message>
         ) : null}
-        {!offres && !erreur ? <View className="px-4 pt-4"><SqueletteListe libelle={t('app.commun.chargement')} /></View> : null}
+        {!offres && !erreur ? <View className="px-4"><SqueletteListe libelle={t('app.commun.chargement')} /></View> : null}
         {erreur ? (
           <View>
             <Message>{t('app.stages.erreur')}</Message>
@@ -195,29 +169,37 @@ export default function OffresDeStage() {
         ) : null}
         {offres && visibles.length === 0 ? <Message>{(catalogue ?? offres).length === 0 ? t('app.stages.aucune') : t('app.stages.aucunFiltre')}</Message> : null}
 
-        {visibles.map((offre) => {
-          const carte = carteOffre(offre);
-          const dates = textePeriode(offre);
-          return (
-            <Appui
-              key={offre.id}
-              onPress={() => router.push({ pathname: '/stage/offres/[id]', params: { id: offre.id } })}
-              accessibilityRole="button"
-              accessibilityLabel={[carte.titre, carte.entreprise, carte.ville, dates, carte.prix].filter(Boolean).join(', ')}
-              className="mx-4 mb-3 flex-row items-center gap-3 rounded-petit bg-cellule p-4"
-            >
-              <View className="flex-1 gap-0.5">
-                <Text className="font-demi text-base leading-6 text-lettre">{carte.titre}</Text>
-                {carte.prix ? <Text className="font-texte text-sm text-lettre">{t('app.stages.parMois', { montant: carte.prix })}</Text> : null}
-                {carte.entreprise ? <Text className="font-texte text-sm text-lettre-attenuee">{carte.entreprise}</Text> : null}
-                {carte.ville ? <Text className="font-texte text-sm text-lettre-attenuee">{carte.ville}</Text> : null}
-                {dates ? <Text className="font-texte text-sm text-lettre-attenuee">{dates}</Text> : null}
-              </View>
-              <Icone de={ChevronRight} taille={20} couleur={couleurs.lettreAttenuee} />
-            </Appui>
-          );
-        })}
+        {visibles.map((offre) => (
+          <CarteOffre
+            key={offre.id}
+            offre={offre}
+            quand={quand}
+            gardee={estGardee(offre.id)}
+            onOuvrir={() => router.push({ pathname: '/stage/offres/[id]', params: { id: offre.id } })}
+            onGarder={() => basculer(offre.id)}
+          />
+        ))}
       </ScrollView>
+      <PanneauFiltres
+        visible={panneau}
+        fermer={() => setPanneau(false)}
+        villes={villes}
+        niveaux={niveaux}
+        ville={ville}
+        niveau={niveau}
+        periode={periode}
+        gratification={gratification}
+        tri={tri}
+        gardees={seulementGardees}
+        onVille={setVille}
+        onNiveau={setNiveau}
+        onPeriode={setPeriode}
+        onGratification={setGratification}
+        onTri={setTri}
+        onGardees={setSeulementGardees}
+        onEffacer={effacer}
+        nombre={visibles.length}
+      />
     </Ecran>
   );
 }

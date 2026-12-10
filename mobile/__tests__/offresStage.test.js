@@ -4,9 +4,12 @@ import {
   cleCacheOffres,
   dansLaPeriode,
   dateOffre,
+  estNouvelle,
+  etiquettesOffre,
   filieresDesOffres,
   filtrerSurLeTelephone,
   lienCandidature,
+  nombreFiltresActifs,
   offresDepuisCache,
   offresFiltrees,
   periodeOffre,
@@ -131,4 +134,25 @@ test('hors connexion, la liste en cache est relue, et la liste complète sert si
     le: '2026-12-09T18:00:00.000Z',
   });
   expect(offresDepuisCache(null, null, {})).toBeNull();
+});
+
+test('filtres combinés, et leur nombre (le tri n’en fait pas partie)', () => {
+  const autre = { ...OFFRE, id: 2, titre: 'Stage Marketing', entreprise: 'Media Plus', ville: 'Rabat', niveau: '2A', debut: '2027-02-01', fin: '2027-06-30', gratification: null };
+  const quand = '2026-12-09';
+  const vus = filtrerSurLeTelephone([OFFRE, autre], { ville: 'Casablanca', periode: 'enCours', gratification: 'avec', tri: 'entreprise', quand });
+  expect(vus.map((o) => o.id)).toEqual([1]);
+  expect(nombreFiltresActifs({ ville: 'Casablanca', niveau: '3A', periode: 'enCours', gratification: 'avec', gardees: true })).toBe(5);
+  expect(nombreFiltresActifs({ periode: 'toutes', gratification: 'toutes' })).toBe(0);
+  expect(nombreFiltresActifs({ ville: 'Rabat', periode: 'aVenir' })).toBe(2);
+});
+
+test('étiquette « nouvelle » : moins de 7 jours, pas 7', () => {
+  const quand = '2026-12-10';
+  expect(estNouvelle({ publiee_le: '2026-12-10T08:00:00.000Z' }, quand)).toBe(true);
+  expect(estNouvelle({ publiee_le: '2026-12-04' }, quand)).toBe(true);
+  expect(estNouvelle({ publiee_le: '2026-12-03' }, quand)).toBe(false);
+  expect(estNouvelle({ publiee_le: '2026-12-11' }, quand)).toBe(false);
+  expect(estNouvelle({}, quand)).toBe(false);
+  expect(etiquettesOffre({ ...OFFRE, publiee_le: '2026-12-09' }, quand).map((e) => e.cle)).toEqual(['gratification', 'niveau', 'nouvelle']);
+  expect(etiquettesOffre({ titre: 'Sans', publiee_le: '2026-12-01' }, quand)).toEqual([]);
 });

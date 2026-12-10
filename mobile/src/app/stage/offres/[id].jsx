@@ -15,6 +15,7 @@ import CarteStage from '../../../bibliotheque/CarteStage';
 import { avisDeLEntreprise } from '../../../stage/avisEntreprise';
 import { ouvrirAdresse } from '../../../espaces/ouvrir';
 import { cleCacheOffres, lienCandidature, periodeOffre, postuler, prixOffre } from '../../../stage/offres';
+import { useOffresGardees } from '../../../stage/offresGardees';
 import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
 import BoutonEntete from '../../../ui/BoutonEntete';
@@ -31,6 +32,7 @@ export default function OffreDeStage() {
   const [erreur, setErreur] = useState(false);
   const [horsLigne, setHorsLigne] = useState(null);
   const [retours, setRetours] = useState([]);
+  const { estGardee, basculer } = useOffresGardees();
 
   useEffect(() => {
     let actif = true;
@@ -94,6 +96,15 @@ export default function OffreDeStage() {
           ) : null}
           <View className="gap-2 px-4 pt-4">
             <Text className="font-demi text-2xl leading-8 text-lettre" accessibilityRole="header">{offre.titre}</Text>
+            <Appui
+              onPress={() => basculer(offre.id)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: estGardee(offre.id) }}
+              accessibilityLabel={estGardee(offre.id) ? t('app.stages.retirerGardee') : t('app.stages.garder')}
+              className="min-h-12 self-start justify-center"
+            >
+              <Text className="font-demi text-base text-accent">{estGardee(offre.id) ? t('app.stages.gardee') : t('app.stages.garder')}</Text>
+            </Appui>
             {lignes.map((ligne) => <Text key={ligne} className="font-texte text-sm text-lettre-attenuee">{ligne}</Text>)}
             {prix ? <Text className="font-demi text-xl text-lettre">{t('app.stages.parMois', { montant: prix })}</Text> : null}
             <Text className="mt-1 font-texte text-base leading-6 text-lettre" selectable>{offre.description}</Text>

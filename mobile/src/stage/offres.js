@@ -94,6 +94,17 @@ export const dansLaPeriode = (offre, periode, quand) => {
   return true;
 };
 
+const JOUR_MS = 86400000;
+
+/** Publiée depuis moins de 7 jours. Sans date de publication, l'offre n'est pas « nouvelle ». */
+export const estNouvelle = (offre, quand) => {
+  const publiee = jourIso(String(offre?.publiee_le ?? '').slice(0, 10));
+  const jour = jourIso(quand);
+  if (!publiee || !jour) return false;
+  const ecart = Math.round((Date.parse(`${jour}T00:00:00Z`) - Date.parse(`${publiee}T00:00:00Z`)) / JOUR_MS);
+  return ecart >= 0 && ecart < 7;
+};
+
 /** Avec un montant fini, ou sans. Pas de seuil. */
 export const selonGratification = (offre, filtre) => {
   if (!filtre || filtre === 'toutes') return true;
@@ -136,6 +147,24 @@ export const filtrerSurLeTelephone = (offres, { recherche = '', ville = null, pe
 };
 
 /**
+ * Filtres qui réduisent la liste. Le tri n'en fait pas partie : il ne retire aucune offre.
+ * La recherche reste dans la barre, hors de ce compte.
+ */
+export const nombreFiltresActifs = ({
+  ville = null,
+  niveau = null,
+  periode = 'toutes',
+  gratification = 'toutes',
+  gardees = false,
+} = {}) => [
+  Boolean(ville),
+  Boolean(niveau),
+  Boolean(periode && periode !== 'toutes'),
+  Boolean(gratification && gratification !== 'toutes'),
+  Boolean(gardees),
+].filter(Boolean).length;
+
+/**
  * Hors connexion : la lecture déjà en cache, sinon la liste complète filtrée sur le téléphone
  * avec la filière et le niveau demandés. Rien n'est envoyé.
  */
@@ -175,3 +204,14 @@ export const carteOffre = (offre) => ({
   dates: periodeOffre(offre),
   prix: prixOffre(offre),
 });
+
+/** Étiquettes de la carte : gratification (et son montant), niveau, « nouvelle » s'il y a lieu. */
+export const etiquettesOffre = (offre, quand) => {
+  const liste = [];
+  const prix = prixOffre(offre);
+  if (prix) liste.push({ cle: 'gratification', valeur: prix });
+  const niveau = typeof offre?.niveau === 'string' ? offre.niveau.trim() : '';
+  if (niveau) liste.push({ cle: 'niveau', valeur: niveau });
+  if (estNouvelle(offre, quand)) liste.push({ cle: 'nouvelle' });
+  return liste;
+};
