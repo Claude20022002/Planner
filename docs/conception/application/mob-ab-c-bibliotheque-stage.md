@@ -1,0 +1,195 @@
+# MOB-ab-c · Bibliothèque sur Planner, et un seul Stage : plan court
+
+| | |
+|---|---|
+| Module | [BIB](../../plan/modules/BIB-bibliotheque.md) (BIB-10, tranche mobile) et [MOB](../../plan/modules/MOB-application.md) (version C) |
+| Branche | `feat/mob-ab-c` |
+| Rédigé par | agent de Cursor, le 2026-12-10 |
+| **Validé** | en attente (coordinateur : fonction M, sans migration, sans donnée de mineur, sans choix de produit nouveau au-delà des réponses du chef du 10 déc. au soir) |
+
+Aucun code de ce lot avant la ligne « Validé ». Le correctif « À venir » (lot A de la consigne du 10 déc. 19 h 59) n'est pas ce document.
+
+## 1. Objet et critère de « terminé »
+
+La Bibliothèque de l'application lit `/api/bibliotheque` ([contrat](../../api/bibliotheque.md)). Le client `biblio` et l'adresse StudyLib ne servent plus. Chaque fonction a une seule entrée, sauf raccourci écrit ici : il n'y en a pas.
+
+C'est terminé quand :
+
+- une recherche, un filtre (type, filière) et « Mes dépôts » passent par Planner ;
+- le poids d'un document s'affiche avant le téléchargement, l'ouverture passe par l'aperçu commun (M8, `bd71039d`), et une coupure reprend ;
+- Ressources ouvre un seul « Stage » (Offres, Mon stage, Partager mon stage, Anciens) et une ligne « Idées de projet » ;
+- le Compte ne mène plus à Mon stage ni aux Anciens ;
+- la Bibliothèque n'affiche ni Mes cours, ni Mes modules, ni stage, ni idées ;
+- « Archives » et « Liens de l'école » ne montrent rien tant que le serveur ne les sert pas, et aucune adresse n'est écrite en dur.
+
+## 2. Ce qui existe
+
+Lu le 10 déc. au soir, branche `feat/mob-ab-c`, commit `bd71039d`, arbre propre (la retouche non commitée de `bibliotheque.jsx`, commencée pour Q11, est jetée : elle retirait des imports encore appelés).
+
+| Appel StudyLib | Fichier | Aujourd'hui |
+|---|---|---|
+| `biblio()` et le renouvellement sur `apiBiblio()` | `mobile/src/api/client.js` | client à part, base `/biblio/api` |
+| `chargerSupports`, `chargerDocument`, `chargerDocuments`, `rechercherDocuments`, `lienTelechargement` | `mobile/src/api/donnees.js` l. 77-96 | formes StudyLib (`/modules/supports`, `/documents/search`, `POST …/download`) |
+| compteur de supports de la séance en vedette | `mobile/src/accueil/useAccueil.js` l. 91-94 | `chargerSupports([code])` |
+| étagères Mes cours, Mes modules, avis, offres, partager, idées | `mobile/src/app/bibliotheque.jsx` | panne StudyLib : « ne répond pas », le reste reste |
+| fiche document | `mobile/src/app/document/[id].jsx` l. 46-50 | `chargerDocument` StudyLib si l'identifiant n'est pas un `uid` Planner |
+| écran module | `mobile/src/app/module/[code].jsx` | `chargerSupports` puis `chargerDocuments` |
+
+Déjà sur Planner, et réutilisé : `chargerDocumentsCours`, `chargerDocumentBibliotheque`, `lienBibliotheque` (`mobile/src/documents/bibliothequePlanner.js`), `chargerFilieres` (`donnees.js`), l'aperçu M8 (`app/apercu.jsx`, `apercu/charge.js`), le téléchargement avec `Range` (`documents/fichiers.js`). Les supports d'une classe passent par `chargerEspaceCours` et `ouvrirSupport` : ce lot n'y touche pas.
+
+Entrées d'aujourd'hui :
+
+| Entrée | Où elle s'ouvre |
+|---|---|
+| Mes cours | Bibliothèque, et Études › Mes cours (`/cours`) |
+| Mes modules | Bibliothèque, écran `/module/[code]` |
+| Offres de stage | Bibliothèque (`CarteOffresStage`) et Ressources (`/stage/offres`) |
+| Partager mon stage | Bibliothèque et Ressources (`/stage/partager`) |
+| Avis de stage | Bibliothèque, et la fiche d'offre (`/stage/offres/[id]`, `CarteStage`) |
+| Idées, Proposer une idée | Bibliothèque ; le dépôt est `/idee` |
+| Mon stage | Compte › Carrière (`/stage/moi`) |
+| Anciens | Compte › Carrière (`/stage/anciens`) |
+| CV, LinkedIn | Compte › Carrière |
+
+## 3. Questions et réponses
+
+| N° | Question | Proposition | Réponse | Bloque |
+|---|---|---|---|---|
+| 1 | Un document publié de type `cours`, `td`, `tp`, `examen` ou `exercice` reste-t-il dans la liste ? Q11 l'écartait de la recherche. Le chef, le 10 déc. au soir, garde « les documents de l'école ». | Oui, il reste. Q11 retire les étagères Mes cours et Mes modules, pas les documents publiés. Le filtre de type les cache seulement si la personne le choisit. Les articles restent. « Mes dépôts » montre tous les types, tous les statuts. | | oui |
+| 2 | Le profil LinkedIn reste-t-il dans Carrière ? La consigne retire Mon stage et Anciens, et dit que le CV reste. Elle dit aussi « ne garde que le CV ». | Il reste, à côté du CV. Ce n'est pas une seconde entrée de stage. | | oui |
+| 3 | Quel `type` fait apparaître « Archives » ? Le contrat n'a que `cours`, `td`, `tp`, `examen`, `exercice`, `article`. | La rubrique n'existe que si la liste contient un document `type = archive`. Tant que le serveur n'en envoie pas, rien ne s'affiche. | | oui |
+| 4 | Quel appel pour « Liens de l'école » ? Aucune route dans le contrat. Le lot serveur n'est pas sur cette branche. | Aucun appel, aucune adresse écrite en dur. La rubrique reste vide. Elle sera branchée quand le contrat nommera la route. | | oui |
+| 5 | Le dépôt d'un document (`POST /api/bibliotheque/documents`) entre-t-il dans ce lot ? | Non. « Mes dépôts » est une liste. Ouvrir et retirer (`DELETE`) oui. Déposer, plus tard. | | non |
+| 6 | Peut-on écrire hors de la liste fermée de la consigne, pour que le client `biblio` disparaisse vraiment ? | Oui, seulement les fichiers du § 5 marqués « demandé ». | | oui |
+
+## 4. Solution
+
+La Bibliothèque devient une liste de documents Planner : recherche (`q`), panneau de filtres (type, filière) sur le même geste que les offres, puis les cartes. « Mes dépôts » est une seconde liste, même carte, statuts compris. Toucher une carte ouvre `/apercu` avec `source=bibliotheque`. Le poids vient de `fichier.taille`, affiché avant `GET …/telechargement`. La reprise est celle de M8 (`Range` sur le lien signé).
+
+« Archives » et « Liens de l'école » sont des blocs conditionnels (§ 3, questions 3 et 4). Rien n'est inventé.
+
+Ressources a trois lignes : Stage, Idées de projet, Bibliothèque. Stage ouvre `app/stage/index.jsx`, quatre lignes, quatre écrans déjà là. Idées ouvre la liste aujourd'hui dans la Bibliothèque, déplacée, avec « Proposer une idée » vers `/idee`.
+
+```mermaid
+flowchart LR
+  ressources[Ressources]
+  ressources --> stage[Stage]
+  ressources --> idees[Idées]
+  ressources --> biblio[Bibliothèque]
+  stage --> offres[Offres]
+  stage --> moi[Mon stage]
+  stage --> partager[Partager]
+  stage --> anciens[Anciens]
+  biblio --> apercu[Aperçu M8]
+  offres --> avis[Avis sur l'offre]
+```
+
+### Carte des entrées
+
+Chaque ligne retirée a une seule place après le lot.
+
+| Retirée de | Place unique ensuite |
+|---|---|
+| Bibliothèque › Mes cours | Études › Mes cours, `/cours` |
+| Bibliothèque › Mes modules, et l'écran `/module/[code]` | Études › Mes cours, `/cours` |
+| Bibliothèque › Offres | Ressources › Stage › Offres, `/stage/offres` |
+| Ressources › Offres (raccourci direct) | la même fiche, seulement via Stage |
+| Bibliothèque › Partager mon stage | Ressources › Stage › Partager, `/stage/partager` |
+| Ressources › Partager (raccourci direct) | la même fiche, seulement via Stage |
+| Bibliothèque › avis de stage | la fiche de l'offre, `/stage/offres/[id]` |
+| Bibliothèque › idées | Ressources › Idées |
+| Compte › Mon stage | Ressources › Stage › Mon stage, `/stage/moi` |
+| Compte › Anciens | Ressources › Stage › Anciens, `/stage/anciens` |
+
+Le CV reste dans Carrière. Aucun raccourci ne double ces chemins.
+
+L'accueil : `useAccueil` n'appelle plus StudyLib. Si la séance en vedette a `raw.cours.id_cours`, le nombre affiché est `pagination.total` de `GET /api/bibliotheque/documents?id_cours=…&limit=1`. Sinon la ligne de supports reste cachée. Ouvrir le cours ne change pas.
+
+`document/[id].jsx` ne appelle plus StudyLib. Un `uid` Planner qui y arriverait encore ouvre l'aperçu. Les supports de classe restent sur `source=support`.
+
+États : liste vide, réseau coupé (le message déjà utilisé ailleurs ; la dernière liste lue avec `lireCache` / `ecrireCache`, sans modifier `cache.js`), largeur 320, texte à 200 % (pas de largeur fixe sous 320, le texte suit le réglage du téléphone).
+
+## 5. Fichiers créés ou modifiés
+
+| Fichier | Créé / modifié | Rôle | Taille visée |
+|---|---|---|---|
+| `mobile/src/api/client.js` | modifié | `biblio` et le cas StudyLib du renouvellement partent | court |
+| `mobile/src/api/donnees.js` | modifié | listes, recherche, dépôts, lien, sur `planner` | le bloc StudyLib remplacé |
+| `mobile/src/app/bibliotheque.jsx` | modifié | recherche, filtres, liste, dépôts, états | sous 300 |
+| `mobile/src/bibliotheque/PanneauFiltres.jsx` | créé | type et filière | court |
+| `mobile/src/bibliotheque/lire.js` | créé | requête, filtre, « mes dépôts », archive ou non | court |
+| `mobile/src/app/(onglets)/ressources.jsx` | modifié | trois lignes | déjà court |
+| `mobile/src/navigation/rubriques.js` | modifié | Stage, Idées, Bibliothèque | court |
+| `mobile/src/app/stage/index.jsx` | créé | quatre lignes | court |
+| `mobile/src/app/idees/index.jsx` | créé, demandé | liste et « Proposer une idée » | sous 300 |
+| `mobile/src/app/compte.jsx` | modifié | seulement si le groupe Carrière l'exige | |
+| `mobile/src/compte/GroupeCarriere.jsx` | modifié | sans Mon stage ni Anciens | |
+| `mobile/src/accueil/useAccueil.js` | modifié | plus de StudyLib | |
+| `mobile/src/app/cours/[classe].jsx` | modifié | le document de Bibliothèque ouvre l'aperçu | |
+| `mobile/src/cours/ouvrirSupport.js` | modifié, demandé | `ouvrirDocumentBibliotheque` vise `/apercu` | |
+| `mobile/src/app/document/[id].jsx` | modifié | plus d'appel StudyLib | |
+| `mobile/src/apercu/charge.js` | modifié, demandé | source `bibliotheque` : poids, lien, reprise | |
+| `mobile/src/app/apercu.jsx` | modifié, demandé | seulement si la source nouvelle l'exige | |
+| `mobile/src/app/module/[code].jsx` | retiré, demandé | plus aucune entrée, et il appelle StudyLib | |
+| `mobile/src/config.js` | modifié, demandé | `apiBiblio` part, plus d'adresse `/biblio/api` | |
+| `mobile/src/i18n.js`, `ressources/textes.js`, `compte/textes.js` | modifiés | libellés des lignes ; clés sans écran retirées | |
+| `mobile/__tests__/` | modifiés | § 8 | |
+
+Interdits, et non demandés : `backend/`, `mobile/src/appel/`, `mobile/src/auth/`, `mobile/src/cache.js`. `CarteStage.jsx` reste : les avis sont sur l'offre. `CarteIdee.jsx` sert la nouvelle liste.
+
+## 6. Données et migration
+
+Aucune. Lecture et retrait sur le contrat déjà en place. Pas de numéro de migration.
+
+## 7. Sécurité, isolation et exigences produit
+
+Le compte est celui de Planner. Un document d'une autre école n'existe pas (404 du contrat). Le lien signé ne sort qu'après l'affichage du poids. Le retrait n'est proposé que si `mine` est vrai. Rien de nouveau sur les canaux I-1 à I-16. N3 : poids avant, reprise après coupure, via M8.
+
+## 7 bis. Ce que disent les études
+
+Public d'abord : le supérieur (étape 3). Aucun nom d'école, aucun outil nommé en dur.
+
+| Ligne | Étude | Appliquée ou écartée | Comment, ou pourquoi |
+|---|---|---|---|
+| N3 | poids avant téléchargement, reprise après coupure | appliquée | `fichier.taille` puis aperçu M8 ; le lien signé répond `Range` |
+| R10 | même exigence, côté marché | appliquée | c'est N3 pour la Bibliothèque |
+| R9 | appel hors ligne | écartée | ce lot ne fait pas l'appel ; le hors ligne de lecture reste MOB-06 |
+| M18 | le supérieur (CM, TD, TP, groupes) | appliquée | les cours restent dans Études ; la Bibliothèque ne les redit pas en étagère |
+
+## 7 ter. EP-18 : tous les contextes
+
+| Contexte | Ce que fait la fonction | Preuve ou test |
+|---|---|---|
+| **A. Au moins un élève sans téléphone ni ordinateur** | la Bibliothèque et le Stage sont des écrans de téléphone. Sans appareil, les documents et les offres restent sur le site. Ce lot n'imprime rien. | sans objet pour un écran nouveau : le site n'est pas modifié |
+| **B. Connexion lente ou coupée** | le poids est affiché avant ; une coupure reprend ; sans réseau, la dernière liste lue reste, sinon un message. L'écran ne charge pas StudyLib. | test du poids passé à l'aperçu ; test d'une liste vide quand la lecture échoue et qu'aucune copie n'existe |
+| **C. Ordinateur et projecteur, ou salle sans rien** | rien à projeter de plus. Les mêmes documents sont déjà sur le site. | sans objet |
+
+Aucun pays supposé. Les filières viennent de `GET /filieres`. Les types viennent du contrat, pas d'une liste d'écoles.
+
+## 8. Tests
+
+Un test qui échoue sans le lot : la Bibliothèque ne contient plus les chemins `/stage/` ni `/idee`, et `rubriques.js` n'ouvre plus `/stage/offres` directement. La recherche construit `GET /bibliotheque/documents`, pas `/biblio/`.
+
+Autres :
+
+- `client.js` n'exporte plus `biblio` ;
+- une convocation de document sans `fichier.taille` ne lance pas le téléchargement (le poids manque) ;
+- `stage/index` mène aux quatre écrans, et à eux seuls ;
+- Carrière n'a plus `monStage` ni `anciens` ;
+- le type `archive` absent : pas de titre d'archives ; un document `archive` dans la liste : le titre est là ;
+- les tests qui citaient StudyLib (`client.test.js`, `jetonsOrigine.test.js`, `config.test.js`) suivent le client unique.
+
+`npm test` dans `mobile/`, `eslint src`, `node scripts/verifier-neutre.mjs`.
+
+## 9. Étapes de livraison
+
+1. Ce plan, commité seul.
+2. Après validation : le client et les lectures, puis les écrans, puis les tests. Un commit pour le lot, ou deux si le client et les écrans se séparent proprement. Pas de `suivi.md`. Pas de push.
+
+## 10. Risques et retour arrière
+
+StudyLib est déjà arrêté : retirer le client ne retire pas une voie qui marche. Le retour arrière est le commit inverse. Le risque est la question 1 : écarter les types de cours viderait la Bibliothèque de la démo. D'où le blocage.
+
+## 11. Hors périmètre
+
+Le dépôt d'un document, la modération, la note, les liens de l'école tant que le contrat ne les nomme pas, le serveur, l'appel, l'authentification, `cache.js`.
