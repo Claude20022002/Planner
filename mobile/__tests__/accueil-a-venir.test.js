@@ -33,6 +33,30 @@ describe('ce qui arrive bientôt', () => {
     expect(lignes.map((l) => [l.titre, l.date])).toEqual([['En cours', '2026-12-09']]);
   });
 
+  test('une convocation sans cours et sa séance « Examen écrit : X » ne comptent qu\'une fois', () => {
+    const titre = 'Fondamentaux de la Sécurité des Systèmes d\'Information';
+    const seanceEcrite = seance(10, `Examen écrit : ${titre}`, 14, 13);
+    const convocation = {
+      id: 1,
+      titre: `Examen écrit : ${titre}`,
+      date: '2026-12-14',
+      heure_debut: '13:00',
+      salles: ['Salle 1'],
+    };
+    const lignes = elementsAVenir({ maintenant, examens: [convocation], seances: [seanceEcrite] });
+    expect(lignes).toHaveLength(1);
+    expect(lignes[0].titre).toBe(titre);
+
+    const autreHeure = elementsAVenir({
+      maintenant,
+      examens: [convocation, { ...convocation, id: 2, heure_debut: '16:00', titre: `Examen oral ${titre}` }],
+      seances: [seanceEcrite],
+    });
+    expect(autreHeure).toHaveLength(2);
+    expect(autreHeure.map((l) => l.titre)).toEqual([titre, titre]);
+    expect(autreHeure.map((l) => l.heure)).toEqual(['13:00', '16:00']);
+  });
+
   test('quatre lignes au plus, et un même titre à la même date une seule fois', () => {
     const evenements = Array.from({ length: 6 }, (_, i) => evenement(i, `Événement ${i}`, `2026-12-${12 + i}`));
     expect(elementsAVenir({ maintenant, evenements })).toHaveLength(MAX_A_VENIR);

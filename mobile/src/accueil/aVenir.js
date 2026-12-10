@@ -12,7 +12,23 @@ export const MAX_ANNONCES = 2;
 
 // Réunions et formations concernent le personnel : jamais sur l'accueil d'un étudiant
 const TYPES_ECARTES = new Set(['reunion', 'formation']);
-const EXAMEN = /^\s*examen\s*(écrit|ecrit|oral)?\s*:?\s*/i;
+const PREFIXE_EXAMEN = /^\s*examen\s*(ecrit|oral)?\s*:?\s*/i;
+
+/** Casse et accents retirés, pour le préfixe et la clé. NFC d'abord : « é » et « e » + accent comptent pareil. */
+const plat = (texte) => String(texte ?? '').normalize('NFC').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+/**
+ * Un seul nettoyage, pour une séance et pour une convocation : « Examen », « Examen écrit »
+ * ou « Examen oral », avec ou sans deux-points. Le reste du titre garde ses accents.
+ */
+export const titreSansPrefixeExamen = (brut) => {
+  const texte = String(brut ?? '').normalize('NFC');
+  const correspondance = plat(texte).match(PREFIXE_EXAMEN);
+  if (!correspondance) return texte.trim();
+  return texte.slice(correspondance[0].length).trim() || texte.trim();
+};
+
+const cleTitre = (titre) => plat(titre).toLowerCase().replace(/\s+/g, ' ').trim();
 
 const ajouterJours = (iso, jours) => {
   const [a, m, j] = iso.split('-').map(Number);
@@ -23,18 +39,19 @@ const ajouterJours = (iso, jours) => {
 const depuisSeance = (s) => ({
   cle: `seance-${s.id}`,
   type: 'examen',
-  titre: String(s.course ?? '').replace(EXAMEN, '') || s.course,
+  titre: titreSansPrefixeExamen(s.course) || s.course,
   date: toLocalISODate(s.start),
   heure: s.startLabel ?? null,
   lieu: s.room ?? null,
   seance: s,
 });
 
-const estSeanceExamen = (s) => /examen/i.test(s?.courseType ?? '') || EXAMEN.test(s?.course ?? '');
+const estSeanceExamen = (s) => /examen/i.test(s?.courseType ?? '') || PREFIXE_EXAMEN.test(plat(s?.course ?? ''));
 
 /**
  * Examens (convocations et séances d'examen), jours sans cours, vacances et événements des 30 jours
- * à venir, dans l'ordre du calendrier ; au plus quatre. Un même titre à la même date ne compte qu'une fois.
+ * à venir, dans l'ordre du calendrier ; au plus quatre. Une même date, une même heure et un même
+ * titre nettoyé ne comptent qu'une fois.
  */
 export const elementsAVenir = ({ seances = [], evenements = [], examens = [], maintenant = new Date(), jours = JOURS_A_VENIR, max = MAX_A_VENIR } = {}) => {
   const aujourdhui = toLocalISODate(maintenant);
@@ -43,7 +60,7 @@ export const elementsAVenir = ({ seances = [], evenements = [], examens = [], ma
 
   const lignes = [
     ...examens.filter((x) => estAVenir(x, maintenant)).map((x) => ({
-      cle: `examen-${x.id}`, type: 'examen', titre: x.cours?.nom || x.titre, date: x.date, heure: x.heure_debut, lieu: x.salles?.[0] ?? null,
+      cle: `examen-${x.id}`, type: 'examen', titre: titreSansPrefixeExamen(x.cours?.nom || x.titre), date: x.date, heure: x.heure_debut, lieu: x.salles?.[0] ?? null,
     })),
     ...seances.filter((s) => s.start && s.start > maintenant && estSeanceExamen(s)).map(depuisSeance),
     ...evenements.map((brut) => ({ brut, e: normaliserEvenement(brut) })).filter(({ e }) => !TYPES_ECARTES.has(e.type) && e.date_fin >= aujourdhui).map(({ brut, e }) => ({
@@ -56,7 +73,7 @@ export const elementsAVenir = ({ seances = [], evenements = [], examens = [], ma
   return lignes
     .sort((a, b) => a.date.localeCompare(b.date) || String(a.heure ?? '').localeCompare(String(b.heure ?? '')))
     .filter((l) => {
-      const cle = `${l.date}|${l.titre.toLowerCase()}`;
+      const cle = `${l.date}|${l.heure ?? ''}|${cleTitre(l.titre)}`;
       if (vues.has(cle)) return false;
       vues.add(cle);
       return true;
