@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   // Passée à la ligne (320 dp, 200 %), « Semaine suivante » reste en fin de ligne, du côté de sa flèche
   suivante: { marginStart: 'auto' },
   jours: { gap: ESPACE.xs, paddingVertical: ESPACE.xs },
-  jour: { minWidth: CIBLE, borderRadius: RAYON.carte, alignItems: 'center', paddingVertical: ESPACE.s, paddingHorizontal: ESPACE.xs },
+  jour: { minWidth: CIBLE, borderRadius: RAYON.petit, alignItems: 'center', paddingVertical: ESPACE.s, paddingHorizontal: ESPACE.xs },
   numero: { fontVariant: ['tabular-nums'] },
   // Point des jours qui ont cours, trait sous aujourd'hui : côte à côte, à hauteur fixe (rien ne saute)
   marques: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 6, marginTop: ESPACE.xs },

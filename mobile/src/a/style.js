@@ -1,5 +1,5 @@
 import { StyleSheet, useWindowDimensions } from 'react-native';
-import { couleurs as c, espaces as e, mouvement as mv, rayons as r, typographie as ty } from '../../../shared/charte/index.js';
+import { couleurs as c, espaces as e, mouvement as mv, ombres as o, rayons as r, typographie as ty } from '../../../shared/charte/index.js';
 import { contraste, HEXA } from '../../../shared/couleurs.js';
 import { identiteEcole } from '../ecole';
 import { CIBLE_TACTILE, texteSurAction, useTheme } from '../theme';
@@ -37,8 +37,18 @@ const INTERLIGNE = parseFloat(ty['interligne-texte']);
 /** Espaces de la charte : xs est la moitié du premier pas */
 export const ESPACE = { xs: px(e['espace-1']) / 2, s: px(e['espace-1']), m: px(e['espace-2']), l: px(e['espace-3']), xl: px(e['espace-4']) };
 
-/** Rayons : commandes et champs à 8 px, cartes, pilules (UIX-10h) */
-export const RAYON = { commande: px(r['rayon-commande']), carte: px(r['rayon-petit']), feuille: px(r.rayon), pilule: 999 };
+/**
+ * Rayons : commandes et champs à 8 px, pilules (UIX-10h) ; cartes à `rayon` (20 px, A20 : plus
+ * marqués), petits éléments (jours de la bande, carré d'un cours) à `rayon-petit` (12 px).
+ */
+export const RAYON = { commande: px(r['rayon-commande']), petit: px(r['rayon-petit']), carte: px(r.rayon), feuille: px(r.rayon), pilule: 999 };
+
+/**
+ * Ombre des cartes en thème clair (A18) : le jeton `ombre-carte` de la charte, qui détache la carte
+ * blanche du fond gris clair. Le lecteur de couleurs de React Native ne lit pas « / 6% » : on écrit
+ * l'opacité en nombre. Rien en sombre : la surface s'y détache déjà du fond.
+ */
+export const OMBRE_CARTE = o['ombre-carte'].replace(/\/\s*([\d.]+)%/g, (_, p) => `/ ${Number(p) / 100}`);
 
 /** Durées de la charte en ms, et sa seule courbe (RI-22) */
 export const DUREE = { rapide: parseFloat(mv['duree-rapide']), normale: parseFloat(mv.duree), lente: parseFloat(mv['duree-lente']) };
@@ -68,7 +78,7 @@ export const accentA = (theme, principale = identiteEcole().couleur_principale) 
 export const paletteA = (theme, principale) => {
   const accent = accentA(theme, principale);
   const { fond, cellule, lettre, lettreAttenuee, filet } = theme.couleurs;
-  return { fond, surface: cellule, texte: lettre, texteAttenue: lettreAttenuee, filet, accent, surAccent: texteSurAction(accent), fondMoment: fondMoment(accent, theme.couleurs, theme.sombre) };
+  return { ombre: theme.sombre ? null : OMBRE_CARTE, fond, surface: cellule, texte: lettre, texteAttenue: lettreAttenuee, filet, accent, surAccent: texteSurAction(accent), fondMoment: fondMoment(accent, theme.couleurs, theme.sombre) };
 };
 
 const fabriquer = (theme) => {

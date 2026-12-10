@@ -35,7 +35,7 @@ export default function Initiales({ texte, forme = 'rond', base = TAILLES.titreC
     <View
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
-      style={[styles.pastille, { width: cote, height: cote, borderRadius: rond ? RAYON.pilule : RAYON.carte, backgroundColor: rond ? palette.accent : palette.fondMoment }]}
+      style={[styles.pastille, { width: cote, height: cote, borderRadius: rond ? RAYON.pilule : RAYON.petit, backgroundColor: rond ? palette.accent : palette.fondMoment }]}
     >
       <Text style={{ color: rond ? palette.surAccent : palette.accent, fontFamily: polices.texteGras, fontSize: base }} allowFontScaling maxFontSizeMultiplier={2}>
         {texte}

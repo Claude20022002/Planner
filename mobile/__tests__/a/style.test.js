@@ -3,7 +3,7 @@ jest.mock('@react-native-async-storage/async-storage', () => require('@react-nat
 import { contraste } from '../../../shared/couleurs.js';
 import { couleurs as charte } from '../../../shared/charte/index.js';
 import { THEMES } from '../../src/theme';
-import { accentA, DUREE, ESPACE, paletteA, TAILLES, tailleIcone } from '../../src/a/style';
+import { accentA, DUREE, ESPACE, OMBRE_CARTE, paletteA, RAYON, TAILLES, tailleIcone } from '../../src/a/style';
 
 /**
  * Style de la version A (plan mob-version-a.md, question 3 et § 4.3) : l'accent unique est la
@@ -38,6 +38,25 @@ describe('Style de la version A', () => {
       // Le grand chiffre, en accent, est un grand texte : 3:1
       expect(contraste(p.accent, p.fondMoment)).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  test('en sombre, l’accent de l’école est vérifié avant le repli bleu-clair (A19)', () => {
+    // Un bleu nuit d'école tient sur le clair ; sur le fond sombre (#0F1A2B), il tombe à 1,1:1 : repli
+    expect(accentA(THEMES.clair, '#001861')).toBe('#001861');
+    expect(contraste('#001861', THEMES.sombre.couleurs.fond)).toBeLessThan(4.5);
+    expect(accentA(THEMES.sombre, '#001861')).toBe(charte['bleu-clair']);
+    // Une couleur d'école claire qui tient sur le sombre est gardée
+    expect(accentA(THEMES.sombre, '#9FD3B5')).toBe('#9FD3B5');
+  });
+
+  test('cartes : ombre de la charte en clair seulement, lisible par React Native (A18) ; rayons de la charte (A20)', () => {
+    expect(paletteA(THEMES.clair, null).ombre).toBe(OMBRE_CARTE);
+    expect(paletteA(THEMES.sombre, null).ombre).toBeNull();
+    expect(OMBRE_CARTE).not.toMatch(/%/);
+    const normaliser = require('@react-native/normalize-colors');
+    for (const couleur of OMBRE_CARTE.match(/rgb\([^)]*\)/g)) expect(normaliser(couleur)).not.toBeNull();
+    expect(RAYON.carte).toBe(20);
+    expect(RAYON.petit).toBe(12);
   });
 
   test('la carte du moment est teintée d’accent quand la lisibilité le permet', () => {

@@ -25,7 +25,7 @@ export default function Ligne({ icone: Icone, libelle, detail, onPress, fin, acc
       {fin ?? (onPress ? <Chevron size={taille} color={palette.texteAttenue} /> : null)}
     </>
   );
-  const style = [styles.ligne, { backgroundColor: palette.surface }];
+  const style = [styles.ligne, { backgroundColor: palette.surface, boxShadow: palette.ombre ?? undefined }];
   if (!onPress) return <View style={style}>{corps}</View>;
   return (
     <Appui onPress={onPress} style={style} accessibilityLabel={accessibilityLabel ?? [libelle, detail].filter(Boolean).join(', ')} accessibilityHint={accessibilityHint}>
