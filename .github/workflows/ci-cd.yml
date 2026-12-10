@@ -127,7 +127,12 @@ jobs:
           APP_TIMEZONE: UTC
 
       - name: Tests d'intégration (API + MySQL)
-        run: npm run test:integration
+        # Trois lots, chacun dans son propre processus : un seul processus accumulait la mémoire
+        # d'une suite à l'autre jusqu'à l'arrêt 134 (« heap out of memory », 7 déc.), même à 4 Go
+        run: |
+          for lot in 1 2 3; do
+            npm run test:integration -- --shard=$lot/3
+          done
         env:
           APP_TIMEZONE: UTC
           DB_HOST: 127.0.0.1
