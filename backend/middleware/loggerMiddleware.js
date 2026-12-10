@@ -8,8 +8,10 @@ dotenv.config();
  * suffit à lire l'emploi du temps d'un compte), le code à usage unique de la passerelle web et
  * les jetons de réinitialisation ou de vérification passés en paramètre.
  */
+const CHEMIN_DEPOT = /^\/api\/(?:bibliotheque\/documents|devoirs\/[^/?]+\/(?:enonce|copie)|annonces\/[^/?]+\/piece-jointe|avis-stage\/[^/?]+\/photo|quiz-ia\/generations|studio-quiz\/(?:medias|ia\/generations))(?:\?|$)/i;
+
 export const urlMasquee = (url = "") =>
-    String(url)
+    (CHEMIN_DEPOT.test(url) ? String(url).replace(/([?&]nom=)[^&#]*/gi, "$1***") : String(url))
         .replace(/^\/api\/questions-classe(?:[/?].*)?$/i, "/api/questions-classe")
         .replace(/(\/api\/agenda\/)[^/?#]+(\.ics)/i, "$1***$2")
         .replace(/([?&](?:code|token|jeton|c)=)[^&#]*/gi, "$1***");

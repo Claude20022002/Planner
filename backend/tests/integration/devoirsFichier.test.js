@@ -1,3 +1,4 @@
+import { verifierRefusDepot } from "../helpers/fichiers.js";
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { AnneeUniversitaire, Appartenir, CoursComposante, Devoir, DevoirRendu, Enseignement, EnseignementEnseignant, EnseignementGroupe, FichierDevoir, Notification, Periode } from "../../models/index.js";
@@ -11,7 +12,6 @@ import { down as descendre0101 } from "../../migrations/0101-devoirs-fichier-min
  */
 
 const PDF = Buffer.from("%PDF-1.7\n%dossier-2099\n");
-const EXE = Buffer.from("MZ\x90\x00\x03\x00\x00\x00");
 const demain = () => new Date(Date.now() + 24 * 3600 * 1000).toISOString();
 
 let enseignant;
@@ -100,9 +100,10 @@ describe("devoir fichier", () => {
 
     test("un exécutable renommé et un fichier trop gros sont refusés", async () => {
         const prof = await loginAs(enseignant);
-        expect((await deposer(prof, `/api/devoirs/${idDevoir}/enonce`, EXE, "application/pdf", "piege.pdf")).status).toBe(415);
-        const trop = Buffer.concat([PDF, Buffer.alloc(20 * 1024 * 1024 - PDF.length + 1)]);
-        expect((await deposer(prof, `/api/devoirs/${idDevoir}/enonce`, trop)).status).toBe(413);
+        const eleve = await loginAs(etudiant);
+        const tailleMax = 20 * 1024 * 1024;
+        await verifierRefusDepot((contenu, type, nom) => deposer(prof, "/api/devoirs/" + idDevoir + "/enonce", contenu, type, nom), { tailleMax });
+        await verifierRefusDepot((contenu, type, nom) => deposer(eleve, "/api/devoirs/" + idDevoir + "/copie", contenu, type, nom), { tailleMax });
         expect(await FichierDevoir.count({ where: { id_devoir: idDevoir } })).toBe(0);
     });
 

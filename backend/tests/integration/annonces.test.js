@@ -1,3 +1,4 @@
+import { verifierRefusDepot } from "../helpers/fichiers.js";
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { Affectation, Annonce, AnneeUniversitaire, Appartenir, CoursComposante, Enseignement, EnseignementEnseignant, Groupe, Notification, Periode, ResponsableFiliere } from "../../models/index.js";
@@ -175,7 +176,8 @@ describe("Pièce jointe", () => {
     test("refus : autre type, contenu qui ne correspond pas, autre auteur", async () => {
         const prof = await loginAs(enseignant);
         expect((await deposer(prof, idAnnonceGroupe, Buffer.from("bonjour"), "text/plain")).status).toBe(415);
-        expect((await deposer(prof, idAnnonceGroupe, PDF, "image/png", "faux.png")).status).toBe(415);
+        expect((await deposer(prof, idAnnonceGroupe, PDF, "image/png", "faux.png")).status).toBe(400);
+        await verifierRefusDepot((contenu, type, nom) => deposer(prof, idAnnonceGroupe, contenu, type, nom), { tailleMax: 5 * 1024 * 1024 });
         expect((await deposer(await loginAs(autreEnseignant), idAnnonceGroupe, PDF, "application/pdf")).status).toBe(403);
     });
 });
