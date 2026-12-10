@@ -5,7 +5,7 @@
 | Module | [BIB](../../plan/modules/BIB-bibliotheque.md) (une tranche de BIB-07), pour [MOB](../../plan/modules/MOB-application.md) : version C (MOB-12) |
 | Branche | `feat/mob-ab-c` (dossier `..\travaux-planner\mob-ab-c`, partagé avec l'agent de Cursor) |
 | Rédigé par | Claude (session intégratrice de C), le 2026-12-10 |
-| **Validé** | à valider par le chef (le plan touche à l'accès aux fichiers) |
+| **Validé** | par Claude20022002 le 2026-12-10 (questions 1 et 2 selon les propositions) |
 
 ## 1. Le défaut
 
@@ -57,5 +57,5 @@ Avant le commit : la suite du serveur entière, et un essai sur l'iPhone avec le
 
 ## 6. Questions au chef
 
-1. La règle du § 3 (même cours, pas refusé) vous va-t-elle ? Proposition : oui.
-2. Une ouverture depuis un cours ne compte pas comme téléchargement de la Bibliothèque (§ 2, point 4). Proposition : oui, l'ouverture est déjà notée par COU-05.
+1. La règle du § 3 (même cours, pas refusé) vous va-t-elle ? Proposition : oui. **Réponse du chef : oui.**
+2. Une ouverture depuis un cours ne compte pas comme téléchargement de la Bibliothèque (§ 2, point 4). Proposition : oui, l'ouverture est déjà notée par COU-05. **Réponse du chef : oui.**
