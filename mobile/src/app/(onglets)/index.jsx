@@ -18,6 +18,7 @@ import { momentEtudiant } from '../../a/moment';
 import Pilule from '../../a/Pilule';
 import { ESPACE, useStyleA } from '../../a/style';
 import useMaintenant from '../../a/useMaintenant';
+import useGlisseJours from '../../a/glisse';
 
 /**
  * Maintenant, l'onglet d'ouverture de la version A (plan mob-version-a.md, § 4.2) : en tête le jour
@@ -58,6 +59,9 @@ export default function Maintenant() {
     () => (aJour ? new Set(donnees.seances.filter((s) => !['annule', 'a_reprogrammer'].includes(s.status)).map((s) => s.date)) : null),
     [aJour, donnees]
   );
+
+  // Glissé sur le fil : le jour suivant ou précédent (A14) ; les boutons restent (RI-40)
+  const glisse = useGlisseJours(setChoisi);
 
   const ouvrirSeance = (s) => {
     if (s.courseCode) router.push({ pathname: '/module/[code]', params: { code: s.courseCode, nom: s.course } });
@@ -106,7 +110,7 @@ export default function Maintenant() {
 
         {aJour ? (
           // Remonté à chaque jour affiché : le fil y entre en cascade (A23)
-          <View key={choisi}>
+          <View key={choisi} {...glisse.panHandlers}>
             <FilJour
               date={choisi}
               seances={donnees.seances}
