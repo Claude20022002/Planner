@@ -47,6 +47,11 @@ DOC-03 : l'étudiant **demande** un document (certificat de scolarité, attestat
 | 11 | Courriel | Aucun courriel envoyé par DOC-03 : alerte et push seulement, comme les annonces sans courriel. À ouvrir plus tard derrière le quota de courriels existant | selon la proposition | non |
 | 12 | Site, côté étudiant | Une page « Mes demandes » sur le site, avec les mêmes états. Proposition : le lot 3, après l'application | selon la proposition | non |
 
+**Précisions du chef, le 9 déc., au début du lot 1** (deux points que le plan laissait ouverts) :
+
+- **Retrait** : la question 1 disait « tant qu'elle n'est pas prête », le schéma et le § 4.1 « si `envoyee` ou `bloquee` ». Le chef retient **`envoyee` ou `bloquee`** : une demande que la scolarité a prise (`en_cours`) ne se retire plus, sauf si elle bloque.
+- **Guichet** : une demande créée au guichet pour un étudiant lui envoie **une alerte** (« Demande enregistrée au guichet »). Une demande que l'étudiant crée lui-même n'en envoie pas : il vient de la faire.
+
 ## 4. Solution
 
 Une table de demandes et une table d'étapes (la frise). Chaque geste de la scolarité ajoute une étape, change l'état de la demande et prévient l'étudiant. « Délivrer » appelle la délivrance de DOC-01, puis lie le document créé.
@@ -93,7 +98,7 @@ sequenceDiagram
 | `POST /api/demandes-documents` | étudiant ; admin avec `id_user` (guichet) | créer une demande |
 | `GET /api/demandes-documents` | étudiant : les siennes ; admin : la file, filtrée par état | liste |
 | `GET /api/demandes-documents/:id` | l'étudiant concerné (404 sinon), admin | détail et étapes |
-| `POST /api/demandes-documents/:id/retirer` | l'étudiant concerné | si `envoyee` ou `bloquee` |
+| `POST /api/demandes-documents/:id/retirer` | l'étudiant concerné | si `envoyee` ou `bloquee` (précision du chef, § 3) |
 | `POST /api/demandes-documents/:id/prendre`, `/bloquer`, `/debloquer`, `/refuser`, `/delivrer` | admin | gestes de la scolarité |
 
 Un geste impossible dans l'état courant (délivrer une demande retirée, par exemple) répond 409 avec un message clair.
