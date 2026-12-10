@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import Bell from 'lucide-react-native/icons/bell';
@@ -17,7 +16,7 @@ import FilJour from '../../a/FilJour';
 import { changerDeSemaine, decalerJours } from '../../a/jours';
 import { momentEtudiant } from '../../a/moment';
 import Pilule from '../../a/Pilule';
-import { DUREE, ESPACE, useStyleA } from '../../a/style';
+import { ESPACE, useStyleA } from '../../a/style';
 import useMaintenant from '../../a/useMaintenant';
 
 /**
@@ -37,7 +36,6 @@ export default function Maintenant() {
   const router = useRouter();
   const { utilisateur } = useAuth();
   const { palette, textes } = useStyleA();
-  const reduire = useReducedMotion();
   const marges = useSafeAreaInsets();
   const { date } = useLocalSearchParams();
   const [choisi, setChoisi] = useState(() => (JOUR_ISO.test(date ?? '') ? date : aujourdhuiEcole()));
@@ -107,7 +105,8 @@ export default function Maintenant() {
         <BandeJours choisi={choisi} aujourdhui={jour} joursAvecCours={joursAvecCours} onChoisir={setChoisi} onSemaine={(sens) => setChoisi(changerDeSemaine(choisi, sens, jour))} />
 
         {aJour ? (
-          <Animated.View key={choisi} entering={reduire ? undefined : FadeIn.duration(DUREE.normale)}>
+          // Remonté à chaque jour affiché : le fil y entre en cascade (A23)
+          <View key={choisi}>
             <FilJour
               date={choisi}
               seances={donnees.seances}
@@ -117,7 +116,7 @@ export default function Maintenant() {
               onSeance={ouvrirSeance}
               onJourSuivant={() => setChoisi(decalerJours(choisi, 1))}
             />
-          </Animated.View>
+          </View>
         ) : etat.erreur ? null : (
           <Squelette />
         )}
