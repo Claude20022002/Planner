@@ -7,7 +7,7 @@ import { maintenantEcole } from '../../../shared/dates.js';
 import { couleurStatut, lineColor, useTheme } from '../theme';
 import { useMargeOnglets } from '../verre/Verre';
 import { abregerCours } from './abreger';
-import { BORD_BLOC, HEURE, LARGEUR_HEURES, MARGE_BLOC, disposer, hautDe, hauteurBloc, largeurJour, lettresParMot, lignesDetail, nombreJours, plageHeures, tailleTitre } from './disposition';
+import { HEURE, LARGEUR_HEURES, MARGE_BLOC, disposer, hautDe, hauteurBloc, largeurJour, lettresParMot, lignesDetail, nombreJours, plageHeures, tailleTitre } from './disposition';
 
 /** Blocs de hauteur fixe (une heure = HEURE points) : le texte agrandi est plafonné, l'étiquette d'accessibilité reste complète */
 const TEXTE_MAX = 1.2;
@@ -110,8 +110,6 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
                         left: `${(100 * colonne) / colonnes}%`,
                         width: `${100 / colonnes}%`,
                         backgroundColor: `${couleur}${theme.sombre ? '40' : '24'}`,
-                        borderLeftWidth: BORD_BLOC,
-                        borderLeftColor: couleur,
                         borderRadius: 6,
                         opacity: statut === 'annule' ? 0.55 : 1,
                       }}

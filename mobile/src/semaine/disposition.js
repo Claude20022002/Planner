@@ -49,7 +49,6 @@ export const hauteurBloc = (s) => Math.max(22, ((s.end - s.start) / 3_600_000) *
  */
 export const LARGEUR_HEURES = 32;
 export const MARGE_BLOC = 3; // de chaque côté du texte
-export const BORD_BLOC = 3; // filet de couleur à gauche
 const LARGEUR_LETTRE = 0.56; // largeur moyenne d'une lettre grasse (Inter), en part de la taille du texte, mesurée sur émulateur
 
 /** Jours de la grille : du lundi au vendredi, et le samedi seulement s'il a une séance */
@@ -63,7 +62,7 @@ export const tailleTitre = (largeurBloc) => (largeurBloc < 56 ? 11 : 12);
 
 /** Lettres par mot dans un bloc de cette largeur (point d'abréviation compris), de 4 à 10 ; `echelle` : texte agrandi (1 à 1,2) */
 export const lettresParMot = (largeurBloc, echelle = 1) => {
-  const place = largeurBloc - 2 * MARGE_BLOC - BORD_BLOC;
+  const place = largeurBloc - 2 * MARGE_BLOC;
   return Math.min(10, Math.max(4, Math.floor(place / (tailleTitre(largeurBloc) * echelle * LARGEUR_LETTRE))));
 };
 

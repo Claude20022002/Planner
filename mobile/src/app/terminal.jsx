@@ -132,7 +132,7 @@ export default function Terminal() {
             {defi.boss ? <Text className="font-demi text-sm text-lettre">{t('app.terminal.boss')}</Text> : null}
             <Text className="font-gras text-xl text-lettre" accessibilityRole="header">{defi.titre}</Text>
             <Text className="font-texte text-base leading-6 text-lettre-attenuee">{defi.explication}</Text>
-            <Text className="border-l-2 border-accent pl-2.5 font-demi text-base leading-6 text-lettre">{defi.objectif}</Text>
+            <Text className="rounded-petit bg-accent/10 px-2.5 font-demi text-base leading-6 text-lettre">{defi.objectif}</Text>
             {defi.indices.slice(0, Math.min(indices, INDICES_MAX)).map((indice, i) => (
               <Text key={i} className="font-texte text-sm text-lettre-attenuee">{`${i + 1}. ${indice}`}</Text>
             ))}

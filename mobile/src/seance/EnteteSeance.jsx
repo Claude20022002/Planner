@@ -1,4 +1,4 @@
-// Rôle : en-tête du détail d'un cours : couleur du cours, nom, type et code ; bandeau d'une séance reportée ou annulée.
+// Rôle : en-tête du détail d'un cours : couleur du cours, nom, type et code ; une séance reportée ou annulée a une teinte de fond, sans bande latérale.
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import CalendarX from 'lucide-react-native/icons/calendar-x';
@@ -28,7 +28,7 @@ export default function EnteteSeance({ seance: s }) {
         </View>
       </View>
       {statut ? (
-        <View className="bg-cellule rounded-petit p-3 gap-1" style={{ borderLeftWidth: 4, borderLeftColor: couleur }}>
+        <View className="rounded-petit p-3 gap-1" style={{ backgroundColor: `${couleur}22` }}>
           <Text className="font-gras text-base" style={{ color: couleur }}>{t(`status.${statut}`)}</Text>
           <Text className="text-lettre font-texte text-sm">{t(TEXTE_STATUT[statut])}</Text>
           {initial ? (

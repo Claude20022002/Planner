@@ -1,4 +1,4 @@
-// Rôle : carte d'une séance du Planning (avenant 2, § 10) : filet de la couleur du cours, cours, lieu et enseignant, heures à droite ; l'état seulement s'il sort de l'ordinaire.
+// Rôle : carte d'une séance du Planning (avenant 2, § 10) : teinte légère de la couleur du cours, cours, lieu et enseignant, heures à droite ; l'état seulement s'il sort de l'ordinaire.
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import MapPin from 'lucide-react-native/icons/map-pin';
@@ -28,9 +28,9 @@ export default function CarteSeance({ seance: s, onPress }) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${s.startLabel}–${s.endLabel}, ${s.course}${s.courseType ? `, ${s.courseType}` : ''}${lieu ? `, ${lieu}` : ''}${s.teacher ? `, ${s.teacher}` : ''}${etat ? `, ${etat}` : ''}`}
-      className={enCours ? 'mx-4 mb-2 min-h-[72px] flex-row items-center gap-3 rounded-petit border border-accent bg-cellule p-3' : 'mx-4 mb-2 min-h-[72px] flex-row items-center gap-3 rounded-petit border border-transparent bg-cellule p-3'}
+      className={enCours ? 'mx-4 mb-2 min-h-[72px] flex-row items-center gap-3 rounded-petit border border-accent p-3' : 'mx-4 mb-2 min-h-[72px] flex-row items-center gap-3 rounded-petit border border-transparent p-3'}
+      style={{ backgroundColor: `${lineColor(s.courseCode)}${annule ? '14' : theme.sombre ? '33' : '18'}` }}
     >
-      <View className="w-1 self-stretch rounded-pilule" style={{ backgroundColor: lineColor(s.courseCode), opacity: annule ? 0.35 : 1 }} />
       <View className="flex-1 gap-0.5">
         <Text className={annule ? 'font-demi text-base text-lettre-attenuee line-through' : 'font-demi text-base text-lettre'} numberOfLines={2}>
           {s.course}

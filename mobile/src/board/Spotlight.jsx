@@ -5,7 +5,7 @@ import BookOpen from 'lucide-react-native/icons/book-open';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import UserRound from 'lucide-react-native/icons/user-round';
 import { relativeTo } from '../../../shared/session.js';
-import { couleurStatut, lineColor, useTheme } from '../theme';
+import { couleurStatut, useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
 
@@ -38,13 +38,10 @@ export default function Spotlight({ seance: s, phase, maintenant, supports, onSu
         </View>
         {quand ? <Text className="flex-1 text-right font-texte text-sm text-lettre-attenuee" maxFontSizeMultiplier={1.3}>{quand}</Text> : null}
       </View>
-      <View className="flex-row gap-3">
-        <View className="w-1 self-stretch rounded-pilule" style={{ backgroundColor: lineColor(s.courseCode) }} />
-        <View className="flex-1 gap-0.5">
-          <Text className="font-gras text-xl text-lettre" numberOfLines={3} maxFontSizeMultiplier={1.4}>{s.course}</Text>
-          {s.courseType ? <Text className="font-texte text-base text-lettre-attenuee">{s.courseType}</Text> : null}
-          <Text className="mt-1 font-demi text-base text-lettre" style={{ fontVariant: ['tabular-nums'] }}>{`${s.startLabel}–${s.endLabel}`}</Text>
-        </View>
+      <View className="gap-0.5">
+        <Text className="font-gras text-xl text-lettre" numberOfLines={3} maxFontSizeMultiplier={1.4}>{s.course}</Text>
+        {s.courseType ? <Text className="font-texte text-base text-lettre-attenuee">{s.courseType}</Text> : null}
+        <Text className="mt-1 font-demi text-base text-lettre" style={{ fontVariant: ['tabular-nums'] }}>{`${s.startLabel}–${s.endLabel}`}</Text>
       </View>
       <View>
         {s.distanciel ? null : <Text className="font-texte text-xs text-lettre-attenuee">{t('board.room')}</Text>}
