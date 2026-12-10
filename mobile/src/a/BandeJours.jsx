@@ -11,8 +11,9 @@ import { CIBLE, ESPACE, RAYON, useStyleA } from './style';
 
 /**
  * Bande des sept jours de Maintenant (question 6) : « Semaine précédente » et « Semaine suivante »
- * en boutons texte, chacun avec sa flèche (inversée de droite à gauche, RI-42), puis les sept jours. Le jour affiché est sur fond d'accent ; aujourd'hui est
- * souligné et nommé pour le lecteur d'écran. À 320 dp ou à 200 %, la bande défile de côté plutôt
+ * en boutons texte, en petit texte pour tenir sur une ligne (choix de Whissy du 10 déc.), chacun
+ * avec sa flèche (inversée de droite à gauche, RI-42) ; puis les sept jours. Le jour affiché est
+ * sur fond d'accent ; aujourd'hui est souligné et nommé pour le lecteur d'écran. À 320 dp ou à 200 %, la bande défile de côté plutôt
  * que de rétrécir les jours sous 48 dp ; elle déborde alors la marge de l'écran (`marge`) pour
  * défiler jusqu'au bord, au lieu d'être coupée net.
  */
@@ -31,8 +32,8 @@ export default function BandeJours({ choisi, aujourdhui, onChoisir, onSemaine, m
   return (
     <View style={styles.bande}>
       <View style={styles.semaines}>
-        <Pilule variante="texte" icone={Avant} libelle={t('a.jours.precedente')} onPress={() => onSemaine(-1)} />
-        <Pilule variante="texte" icone={Apres} iconeApres libelle={t('a.jours.suivante')} onPress={() => onSemaine(1)} />
+        <Pilule variante="texte" petite icone={Avant} libelle={t('a.jours.precedente')} onPress={() => onSemaine(-1)} />
+        <Pilule variante="texte" petite icone={Apres} iconeApres libelle={t('a.jours.suivante')} onPress={() => onSemaine(1)} style={styles.suivante} />
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -marge }} contentContainerStyle={[styles.jours, { paddingHorizontal: marge }]}>
         {jours.map((j) => {
@@ -60,6 +61,8 @@ export default function BandeJours({ choisi, aujourdhui, onChoisir, onSemaine, m
 const styles = StyleSheet.create({
   bande: { gap: ESPACE.xs },
   semaines: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  // Passée à la ligne (320 dp, 200 %), « Semaine suivante » reste en fin de ligne, du côté de sa flèche
+  suivante: { marginStart: 'auto' },
   jours: { gap: ESPACE.xs, paddingVertical: ESPACE.xs },
   jour: { minWidth: CIBLE, borderRadius: RAYON.carte, alignItems: 'center', paddingVertical: ESPACE.s, paddingHorizontal: ESPACE.xs },
   numero: { fontVariant: ['tabular-nums'] },

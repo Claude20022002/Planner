@@ -10,15 +10,18 @@ import { ESPACE, RAYON, TAILLES, useStyleA, useTailleIcone } from './style';
  *  - « texte » : sans fond, pour l'en-tête (« Scanner », « Nouveautés 3 ») : jamais une icône seule (RI-05).
  * `icone` : une icône Lucide (`lucide-react-native/icons/<nom>`) de la couleur du libellé, avant
  * lui, ou après avec `iconeApres` (« Semaine suivante › ») ; le lecteur d'écran lit le libellé seul.
+ * `petite` : libellé en petit texte, pour une commande secondaire qui doit tenir à côté d'une autre
+ * (« Semaine précédente », « Semaine suivante » : choix de Whissy du 10 déc.) ; la zone tactile ne change pas.
  * En attente, l'indicateur prend la place du libellé dans le bouton, qui garde sa largeur (RI-35).
  * Le libellé passe à la ligne plutôt que d'être coupé, à 200 % comme à 100 %.
  */
-export default function Pilule({ libelle, onPress, variante = 'principale', attente = false, desactive = false, icone: Icone, iconeApres = false, accessibilityLabel, accessibilityHint, style }) {
+export default function Pilule({ libelle, onPress, variante = 'principale', attente = false, desactive = false, icone: Icone, iconeApres = false, petite = false, accessibilityLabel, accessibilityHint, style }) {
   const { palette } = useStyleA();
   const { polices } = useTheme();
   const fond = { principale: palette.accent, secondaire: palette.surface, texte: 'transparent' }[variante];
   const couleur = variante === 'principale' ? palette.surAccent : palette.accent;
-  const taille = useTailleIcone();
+  const tailleTexte = petite ? TAILLES.petit : TAILLES.texte;
+  const taille = useTailleIcone(tailleTexte);
   const icone = Icone ? <Icone size={taille} color={couleur} style={attente ? styles.cache : undefined} /> : null;
 
   return (
@@ -31,7 +34,7 @@ export default function Pilule({ libelle, onPress, variante = 'principale', atte
       style={[styles.pilule, variante === 'texte' && styles.texte, { backgroundColor: fond }, desactive && styles.desactive, style]}
     >
       {iconeApres ? null : icone}
-      <Text style={[styles.libelle, { color: couleur, fontFamily: polices.texteGras }, attente && styles.cache]}>{libelle}</Text>
+      <Text style={[styles.libelle, { color: couleur, fontFamily: polices.texteGras, fontSize: tailleTexte }, attente && styles.cache]}>{libelle}</Text>
       {iconeApres ? icone : null}
       {attente ? <ActivityIndicator color={couleur} style={StyleSheet.absoluteFill} /> : null}
     </Appui>
@@ -49,8 +52,11 @@ const styles = StyleSheet.create({
     gap: ESPACE.s,
     alignSelf: 'flex-start',
   },
-  texte: { paddingHorizontal: ESPACE.s },
-  libelle: { fontSize: TAILLES.texte, textAlign: 'center', flexShrink: 1 },
+  // Sans fond, le bouton texte n'a pas besoin de marge pour se lire : deux tiennent côte à côte
+  // à 411 dp (rendu du 10 déc.) ; la zone tactile garde ses 48 × 48 (Appui)
+  texte: { paddingHorizontal: ESPACE.xs, gap: ESPACE.xs },
+  // Aligné au début (et donc à droite en arabe) : passé à la ligne, le libellé reste contre son icône
+  libelle: { flexShrink: 1 },
   // Le libellé garde sa place sous l'indicateur : le bouton ne change pas de taille
   cache: { opacity: 0 },
   desactive: { opacity: 0.5 },

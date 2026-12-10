@@ -22,7 +22,7 @@ jest.mock('react-native-reanimated', () => {
 });
 
 import React from 'react';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { act, create } from 'react-test-renderer';
 import { configurerHorloge, oublierHorloge } from '../../../shared/dates.js';
 import i18n from '../../src/i18n';
@@ -31,6 +31,7 @@ import CarteMoment from '../../src/a/CarteMoment';
 import FilJour from '../../src/a/FilJour';
 import BandeJours from '../../src/a/BandeJours';
 import { Echec, Fraicheur, Squelette } from '../../src/a/Etats';
+import { TAILLES } from '../../src/a/style';
 import { ThemeProvider } from '../../src/theme';
 
 global.IS_REACT_ACT_ENVIRONMENT = true;
@@ -129,6 +130,10 @@ describe('Composants de la version A', () => {
     const suivante = racine.root.find((n) => n.props.accessibilityLabel === 'Semaine suivante' && n.props.onPressIn);
     const ordre = suivante.findAll((n) => n.type === Text || n.type.displayName === 'ChevronRight').map((n) => (n.type === Text ? 'texte' : 'fleche'));
     expect(ordre).toEqual(['texte', 'fleche']);
+
+    // En petit texte, pour tenir sur une ligne à 411 dp (rendu du 10 déc., choix de Whissy)
+    const libelleSuivante = suivante.findByType(Text);
+    expect(StyleSheet.flatten(libelleSuivante.props.style).fontSize).toBe(TAILLES.petit);
   });
 
   test('chargement, échec et fraîcheur sont distincts', () => {
