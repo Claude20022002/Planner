@@ -7,7 +7,7 @@ export const fr = {
   cours: {
     titre: 'Mes cours',
     chargement: 'Chargement de vos cours…',
-    echec: 'Impossible de charger vos cours. Vérifiez votre connexion, puis réessayez.',
+    echec: 'Vos cours n’ont pas pu s’afficher. Vérifiez votre connexion, puis réessayez.',
     reessayer: 'Réessayer',
     horsLigne: 'Pas de connexion au serveur. Dernière mise à jour à {{heure}}.',
     vide: 'Aucun cours pour le moment. Un cours apparaît ici dès que votre enseignant y publie un support ou ouvre les questions de la classe.',
@@ -17,7 +17,7 @@ export const fr = {
     parties: { liste: 'Parties du cours', flux: 'Flux', supports: 'Supports', questions: 'Questions' },
     espace: {
       chargement: 'Chargement du cours…',
-      echec: 'Impossible de charger ce cours. Vérifiez votre connexion, puis réessayez.',
+      echec: 'Ce cours n’a pas pu s’afficher. Vérifiez votre connexion, puis réessayez.',
       introuvable: 'Ce cours n’est pas dans votre liste. Revenez à vos cours pour l’ouvrir.',
     },
     flux: {
@@ -39,7 +39,7 @@ export const fr = {
     },
     questions: {
       titre: 'Questions de la classe',
-      aide: 'Posez une question à vos enseignants, lisez les réponses',
+      aide: 'Posez une question à vos enseignants. Lisez les réponses.',
       aideGroupe: 'Groupe {{groupe}}',
     },
   },
@@ -81,7 +81,7 @@ export const en = {
     },
     questions: {
       titre: 'Class questions',
-      aide: 'Ask your teachers a question, read the answers',
+      aide: 'Ask your teachers a question. Read the answers.',
       aideGroupe: 'Group {{groupe}}',
     },
   },

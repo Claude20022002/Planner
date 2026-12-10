@@ -77,7 +77,7 @@ describe('Mes cours', () => {
     act(() => role(vide, 'button').find((b) => b.props.accessibilityLabel === 'Actualiser').props.onPress());
     expect(recharger).toHaveBeenCalled();
     useCours.useListeCours.mockReturnValue({ donnees: null, nouveaux: new Set(), etat: { ...ETAT, erreur: true }, recharger, tirer: jest.fn() });
-    expect(textes(monter(MesCours)).join(' ')).toMatch(/Impossible de charger vos cours/);
+    expect(textes(monter(MesCours)).join(' ')).toMatch(/Vos cours n’ont pas pu s’afficher/);
   });
 });
 

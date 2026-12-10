@@ -21,7 +21,7 @@ export const fr = {
     confidentialite: 'Le nom d’un étudiant n’est pas affiché. Le nom de l’enseignant l’est. Un responsable de filière peut identifier l’auteur d’un contenu signalé.',
     liste: {
       chargement: 'Chargement des questions…',
-      echec: 'Impossible de charger les questions.',
+      echec: 'Les questions n’ont pas pu s’afficher. Réessayez.',
       reessayer: 'Réessayer',
       vide: 'Aucune question pour ce cours pour le moment.',
       videFiltre: 'Aucune question dans ce filtre.',
@@ -33,7 +33,7 @@ export const fr = {
     },
     fil: {
       chargement: 'Chargement de la question…',
-      echec: 'Impossible d’ouvrir cette question.',
+      echec: 'Cette question n’a pas pu s’ouvrir. Réessayez.',
       reessayer: 'Réessayer',
       horsLigne: 'Hors ligne. Cette question se chargera au retour du réseau.',
       reponse: 'Réponse de l’enseignant',
@@ -75,7 +75,7 @@ export const fr = {
       plafond: 'Cinq questions au plus toutes les dix minutes. Réessayez plus tard.',
       invalide: 'Vérifiez le titre et le texte, puis réessayez.',
       indisponible: 'Les questions ne sont pas ouvertes pour cette classe.',
-      erreur: 'Envoi impossible. Réessayez.',
+      erreur: 'La question n’a pas pu être envoyée. Réessayez.',
     },
   },
 };
@@ -95,7 +95,7 @@ export const en = {
     confidentialite: 'A student’s name is not shown. A teacher’s name is. A programme leader can identify the author of reported content.',
     liste: {
       chargement: 'Loading questions…',
-      echec: 'Could not load questions.',
+      echec: 'Questions could not be shown. Try again.',
       reessayer: 'Try again',
       vide: 'No questions for this course yet.',
       videFiltre: 'No questions in this filter.',
@@ -107,7 +107,7 @@ export const en = {
     },
     fil: {
       chargement: 'Loading the question…',
-      echec: 'Could not open this question.',
+      echec: 'This question could not be opened. Try again.',
       reessayer: 'Try again',
       horsLigne: 'Offline. This question will load when the network returns.',
       reponse: 'Teacher’s answer',
@@ -149,7 +149,7 @@ export const en = {
       plafond: 'Five questions at most every ten minutes. Try again later.',
       invalide: 'Check the title and the text, then try again.',
       indisponible: 'Questions are not open for this class.',
-      erreur: 'Sending failed. Try again.',
+      erreur: 'The question could not be sent. Try again.',
     },
   },
 };
