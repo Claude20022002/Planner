@@ -1,4 +1,4 @@
-// Rôle : ouvrir un support de cours : un lien dans le navigateur, un fichier dans la fiche de document (téléchargement, lecture hors connexion).
+// Rôle : ouvrir un support de cours. Un lien part dans le navigateur. Un fichier s'ouvre dans l'aperçu (poids, lecture, reprise).
 import { Linking } from 'react-native';
 import { lienSupport } from '../api/donnees';
 
@@ -10,8 +10,8 @@ export const ouvrirSupport = async (router, s, ligne = '') => {
     return;
   }
   router.push({
-    pathname: '/document/[id]',
-    params: { id: `classe-${s.id_support}`, support: String(s.id_support), titre: s.titre, mime: s.type_mime ?? '', taille: String(s.taille ?? ''), ligne: typeof ligne === 'string' ? ligne : '' },
+    pathname: '/apercu',
+    params: { source: 'support', id: String(s.id_support), titre: s.titre ?? '', mime: s.type_mime ?? '', taille: String(s.taille ?? '') },
   });
 };
 

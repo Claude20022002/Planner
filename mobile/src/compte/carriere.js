@@ -4,6 +4,8 @@ import * as DocumentPicker from 'expo-document-picker';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Linking } from 'react-native';
+import { premiersOctets } from '../apercu/octets';
+import { controlerEnvoi, TYPES_CV } from '../apercu/signatures';
 
 /** Au-delà, le PDF n'est pas gardé. */
 export const TAILLE_MAX_CV = 5 * 1024 * 1024;
@@ -89,8 +91,14 @@ export const ajouterCv = async (idUser) => {
   }
   if (resultat?.canceled || !resultat?.assets?.[0]) return { ok: false, raison: 'annule' };
   const choisi = resultat.assets[0];
-  if (!estPdf(choisi)) return { ok: false, raison: 'pas-pdf' };
   if (depasseCinqMo(choisi.size)) return { ok: false, raison: 'trop-gros' };
+  let entete;
+  try {
+    entete = await premiersOctets(choisi.uri);
+  } catch {
+    return { ok: false, raison: 'echec' };
+  }
+  if (!controlerEnvoi(entete, TYPES_CV).ok) return { ok: false, raison: 'pas-pdf' };
   const destination = new File(dossierCompte(), `cv-${idUser}.pdf`);
   try {
     if (destination.exists) destination.delete();

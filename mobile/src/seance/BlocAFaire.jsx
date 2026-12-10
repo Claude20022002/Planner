@@ -54,15 +54,13 @@ export default function BlocAFaire({ idCours }) {
             premiere={i === 0}
             icone={<Icone de={fichier ? FileUp : ClipboardList} taille={20} couleur={couleurs.accent} />}
             titre={d.titre}
-            // Dépôt d'un fichier depuis le téléphone : plus tard (réponse 36) ; le quiz s'ouvre ici
-            detail={fichier ? t('app.seance.depotOrdinateur') : null}
             droite={
               <View className="flex-row items-center gap-1">
                 <Puce dateLimite={d.date_limite} />
-                {!fichier ? <Icone de={ChevronRight} taille={18} couleur={couleurs.lettreAttenuee} /> : null}
+                <Icone de={ChevronRight} taille={18} couleur={couleurs.lettreAttenuee} />
               </View>
             }
-            onPress={fichier ? undefined : () => router.push(`/devoir/${encodeURIComponent(d.id)}`)}
+            onPress={() => router.push({ pathname: '/devoir/[id]', params: { id: String(d.id), ...(fichier ? { type: 'fichier' } : {}) } })}
             accessibilityLabel={`${d.titre}, ${t(`app.seance.${e.cle}`, { count: e.jours })}`}
           />
         );

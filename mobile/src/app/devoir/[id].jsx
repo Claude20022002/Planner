@@ -21,7 +21,8 @@ import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import Icone from '../../ui/Icone';
 import { SqueletteListe } from '../../ui/Squelette';
-import { DEVOIRS_ACTIFS } from '../../../../shared/fonctions.js';
+import { DEVOIRS_ACTIFS, DEVOIRS_FICHIER_ACTIFS } from '../../../../shared/fonctions.js';
+import DevoirFichier from '../../devoir/DevoirFichier';
 
 const reponseInitiale = (q) => {
   if (q.type === 'CHECK') return [];
@@ -101,6 +102,8 @@ function Saisie({ question: q, valeur, changer, fige }) {
 
 /** Écran d'un devoir ; devoirs masqués : une ancienne alerte ramène à l'accueil. */
 export default function DevoirSiActif() {
+  const { type } = useLocalSearchParams();
+  if (String(type) === 'fichier') return DEVOIRS_FICHIER_ACTIFS ? <DevoirFichier /> : <Redirect href="/" />;
   return DEVOIRS_ACTIFS ? <Devoir /> : <Redirect href="/" />;
 }
 

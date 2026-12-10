@@ -1,0 +1,192 @@
+// Rôle : aperçu commun. PDF et images dans l'application, Word et PowerPoint par « Ouvrir avec… ». Le poids est montré avant le téléchargement (avenant 4, M8).
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { File } from 'expo-file-system';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import BookOpen from 'lucide-react-native/icons/book-open';
+import Download from 'lucide-react-native/icons/download';
+import X from 'lucide-react-native/icons/x';
+import Ecran, { Message } from '../board/Ecran';
+import { dejaGardes, dejaLa, decrireLien, fichierAnnonce, lancerLien, telechargerAnnonce } from '../apercu/charge';
+import { formaterPoids, modeDuType } from '../apercu/signatures';
+import Lecteur from '../documents/Lecteur';
+import { ouvrirAvec } from '../documents/fichiers';
+import { useTheme } from '../theme';
+import Appui from '../ui/Appui';
+import BoutonEntete from '../ui/BoutonEntete';
+import Icone from '../ui/Icone';
+
+const texte = (valeur) => (typeof valeur === 'string' ? valeur : '');
+
+/** Fichier déjà sur le téléphone, lu au premier rendu (pas dans un effet). */
+const copieExistante = (source, id, uri, mime, taille) => {
+  try {
+    if (source === 'local' && uri) {
+      const local = new File(uri);
+      return local.exists ? local : null;
+    }
+    if (source === 'annonce' && id) {
+      const garde = fichierAnnonce(id);
+      return garde.exists ? garde : null;
+    }
+    if (source === 'support' || source === 'devoir-enonce' || source === 'devoir-copie') return dejaLa(source, id, mime, taille);
+  } catch {
+    return null;
+  }
+  return null;
+};
+
+export default function Apercu() {
+  const { couleurs } = useTheme();
+  const { t } = useTranslation();
+  const router = useRouter();
+  const params = useLocalSearchParams();
+  const source = texte(params.source) || 'local';
+  const id = texte(params.id);
+  const uri = texte(params.uri);
+  const [meta, setMeta] = useState(() => {
+    const local = source === 'local' && uri ? copieExistante(source, id, uri, '', '') : null;
+    return {
+      titre: texte(params.titre) || texte(params.nom),
+      mime: texte(params.mime),
+      taille: texte(params.taille) || (local ? String(local.size ?? '') : ''),
+      nom: texte(params.nom),
+    };
+  });
+  const [fichier, setFichier] = useState(() => copieExistante(source, id, uri, texte(params.mime), texte(params.taille)));
+  const [progression, setProgression] = useState(null);
+  const [lecture, setLecture] = useState(false);
+  const [erreur, setErreur] = useState(false);
+  const annulation = useRef(null);
+  const coupure = useRef(null);
+
+  useEffect(() => {
+    let actif = true;
+    if (source === 'devoir-enonce' || source === 'devoir-copie') {
+      decrireLien(source, id).then(
+        (lien) => {
+          if (!actif || !lien) return;
+          const garde = dejaLa(source, id, lien.type_mime, lien.taille);
+          if (garde) setFichier(garde);
+          setMeta((m) => ({
+            titre: m.titre || lien.nom || '',
+            nom: lien.nom || m.nom,
+            mime: lien.type_mime || m.mime,
+            taille: lien.taille != null ? String(lien.taille) : m.taille,
+          }));
+        },
+        () => actif && setErreur(true)
+      );
+    }
+    return () => {
+      actif = false;
+      coupure.current?.();
+    };
+  }, [source, id]);
+
+  const mode = modeDuType(meta.mime);
+  const poids = formaterPoids(meta.taille);
+
+  const montrer = useCallback(
+    (local) => {
+      if (mode === 'externe') ouvrirAvec(local, meta.mime).catch(() => setErreur(true));
+      else setLecture(true);
+    },
+    [mode, meta.mime]
+  );
+
+  const telecharger = async () => {
+    setErreur(false);
+    const connus = Number(meta.taille) || 0;
+    setProgression(connus > 0 ? Math.min(1, dejaGardes(source, id, meta.mime, meta.taille) / connus) : 0);
+    try {
+      let local;
+      if (source === 'annonce') local = await telechargerAnnonce(id);
+      else {
+        const cours = lancerLien(source, id, meta.mime, meta.taille);
+        annulation.current = cours.annuler;
+        coupure.current = cours.interrompre;
+        local = await cours.promesse;
+      }
+      setFichier(local);
+      montrer(local);
+    } catch (e) {
+      if (e?.message !== 'annulé') setErreur(true);
+    } finally {
+      annulation.current = null;
+      coupure.current = null;
+      setProgression(null);
+    }
+  };
+
+  const ouvrir = () => {
+    if (fichier) montrer(fichier);
+    else telecharger();
+  };
+
+  const retour = (
+    <BoutonEntete
+      icone={lecture ? X : ArrowLeft}
+      libelle={lecture ? t('app.document.fermerLecture') : t('app.commun.retour')}
+      onPress={() => (lecture ? setLecture(false) : router.canGoBack() ? router.back() : router.replace('/'))}
+    />
+  );
+
+  if (lecture && fichier) {
+    return (
+      <Ecran titre={meta.titre} retour={retour} espaces={false}>
+        <Lecteur fichier={fichier} mime={meta.mime} lecture={mode} surErreur={() => { setLecture(false); setErreur(true); }} />
+      </Ecran>
+    );
+  }
+
+  const enCours = progression !== null;
+  const libelle = fichier
+    ? (mode === 'externe' ? t('app.document.ouvrirAvec') : t('app.document.lire'))
+    : t(mode === 'externe' ? 'app.document.telechargerOuvrir' : 'app.document.telecharger', { taille: poids });
+
+  return (
+    <Ecran titre={meta.titre} retour={retour} espaces={false}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
+        <View className="gap-3 px-4 pb-8 pt-4">
+          <Text className="font-demi text-lg leading-6 text-lettre">{meta.titre}</Text>
+          {poids ? (
+            <View className="flex-row items-center justify-between gap-3 border-b border-filet py-2">
+              <Text className="font-texte text-sm text-lettre-attenuee">{t('app.document.taille')}</Text>
+              <Text className="font-moyen text-sm text-lettre">{poids}</Text>
+            </View>
+          ) : null}
+          {erreur ? <Message>{t('app.document.erreur')}</Message> : null}
+          {enCours ? (
+            <View className="gap-2" accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(progression * 100) }}>
+              <View className="h-2 overflow-hidden rounded-pilule bg-filet">
+                <View className="h-2 bg-accent" style={{ width: `${Math.round(progression * 100)}%` }} />
+              </View>
+              <View className="flex-row items-center">
+                <Text className="flex-1 font-texte text-sm text-lettre-attenuee">{t('app.document.telechargement', { pourcent: Math.round(progression * 100) })}</Text>
+                <Appui onPress={() => annulation.current?.()} accessibilityRole="button" className="min-h-12 justify-center px-2">
+                  <Text className="font-demi text-sm text-lettre">{t('app.commun.annuler')}</Text>
+                </Appui>
+              </View>
+            </View>
+          ) : (
+            <Appui onPress={ouvrir} accessibilityRole="button" className="min-h-12 flex-row items-center justify-center gap-2 rounded-pilule bg-accent px-4">
+              <Icone de={fichier ? BookOpen : Download} taille={20} couleur={couleurs.surAccent} />
+              <Text className="font-demi text-base text-sur-accent">{libelle}</Text>
+            </Appui>
+          )}
+          {fichier && !enCours && mode !== 'externe' ? (
+            <Appui onPress={() => ouvrirAvec(fichier, meta.mime).catch(() => setErreur(true))} accessibilityRole="button" className="min-h-12 items-center justify-center">
+              <Text className="font-demi text-sm text-accent">{t('app.document.ouvrirAvec')}</Text>
+            </Appui>
+          ) : null}
+          <Text className="text-center font-texte text-sm leading-5 text-lettre-attenuee">
+            {fichier ? t('app.document.horsLigne') : mode === 'externe' ? t('app.document.externe') : ''}
+          </Text>
+        </View>
+      </ScrollView>
+    </Ecran>
+  );
+}

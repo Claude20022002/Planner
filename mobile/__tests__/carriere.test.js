@@ -36,7 +36,15 @@ jest.mock('expo-file-system', () => {
     get exists() { return fichiers.has(this.uri); }
     get size() { return fichiers.get(this.uri)?.size ?? 0; }
     delete() { fichiers.delete(this.uri); }
-    async copy(dest) { fichiers.set(dest.uri, { size: fichiers.get(this.uri)?.size ?? 1000 }); }
+    slice(debut, fin) {
+      const octets = fichiers.get(this.uri)?.octets ?? new Uint8Array();
+      const vue = octets.slice(debut ?? 0, fin ?? octets.length);
+      return { arrayBuffer: async () => vue.buffer };
+    }
+    async copy(dest) {
+      const source = fichiers.get(this.uri);
+      fichiers.set(dest.uri, { size: source?.size ?? 1000, octets: source?.octets });
+    }
   }
   return {
     Directory,
@@ -44,15 +52,19 @@ jest.mock('expo-file-system', () => {
     Paths: { document: { uri: 'file:///documents' } },
     __fichiers: fichiers,
     __dossiers: dossiers,
-    __poser: (uri, size) => fichiers.set(uri, { size }),
+    __poser: (uri, size, octets) => fichiers.set(uri, { size, octets: octets ?? new Uint8Array() }),
   };
 });
 
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
 jest.mock('expo-sharing', () => ({ shareAsync: jest.fn(async () => {}) }));
 
-const choisir = (asset) => {
+const ENTETE_PDF = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34]);
+
+const choisir = (asset, octets = ENTETE_PDF) => {
   DocumentPicker.getDocumentAsync.mockResolvedValue({ canceled: false, assets: [asset] });
+  const deja = FileSystem.__fichiers.get(asset.uri);
+  FileSystem.__poser(asset.uri, asset.size ?? deja?.size ?? 12000, octets);
 };
 
 const pdf = (extra = {}) => ({ uri: 'file:///cache/cv.pdf', name: 'cv-amira.pdf', mimeType: 'application/pdf', size: 12000, ...extra });
@@ -92,10 +104,16 @@ test('le CV est copié, avec son nom et sa date, pour cet étudiant seulement', 
 });
 
 test('un fichier qui n’est pas un PDF n’est pas gardé', async () => {
-  choisir({ uri: 'file:///cache/note.txt', name: 'note.txt', mimeType: 'text/plain', size: 20 });
+  choisir({ uri: 'file:///cache/note.txt', name: 'note.txt', mimeType: 'text/plain', size: 20 }, new Uint8Array([0x68, 0x69]));
   await expect(ajouterCv(7)).resolves.toEqual({ ok: false, raison: 'pas-pdf' });
   await expect(lireCv(7)).resolves.toBeNull();
-  expect(FileSystem.__fichiers.size).toBe(0);
+  expect(new FileSystem.File('file:///documents/compte/cv-7.pdf').exists).toBe(false);
+});
+
+test('un fichier nommé PDF dont les octets ne commencent pas par %PDF n’est pas gardé', async () => {
+  choisir(pdf({ name: 'piege.pdf', mimeType: 'application/pdf' }), new Uint8Array([0x4d, 0x5a, 0x90, 0x00]));
+  await expect(ajouterCv(7)).resolves.toEqual({ ok: false, raison: 'pas-pdf' });
+  await expect(lireCv(7)).resolves.toBeNull();
 });
 
 test('un PDF de plus de 5 Mo n’est pas gardé', async () => {
@@ -106,7 +124,7 @@ test('un PDF de plus de 5 Mo n’est pas gardé', async () => {
 });
 
 test('une taille inconnue se mesure après la copie, et un fichier trop lourd est effacé', async () => {
-  FileSystem.__poser('file:///cache/gros.pdf', TAILLE_MAX_CV + 50);
+  FileSystem.__poser('file:///cache/gros.pdf', TAILLE_MAX_CV + 50, ENTETE_PDF);
   choisir(pdf({ uri: 'file:///cache/gros.pdf', size: undefined }));
   await expect(ajouterCv(7)).resolves.toEqual({ ok: false, raison: 'trop-gros' });
   expect(new FileSystem.File('file:///documents/compte/cv-7.pdf').exists).toBe(false);

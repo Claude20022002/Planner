@@ -10,8 +10,6 @@ import Ecran, { Message } from '../../board/Ecran';
 import { chargerAnnonce, marquerAnnonceLue } from '../../api/donnees';
 import { entetesAuthentifies } from '../../api/client';
 import { apiPlanner } from '../../config';
-import { ouvrirSurLeWeb } from '../../espaces/ouvrir';
-import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import Icone from '../../ui/Icone';
@@ -44,7 +42,6 @@ function Affiche({ id, nom }) {
 
 export default function Annonce() {
   const { id } = useLocalSearchParams();
-  const { couleurs } = useTheme();
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const margeBas = useSafeAreaInsets().bottom;
@@ -85,7 +82,17 @@ export default function Annonce() {
             {annonce.piece_jointe && !estAffiche(annonce.piece_jointe) ? (
               <View className="mt-2 gap-1.5">
                 <Appui
-                  onPress={() => ouvrirSurLeWeb(`/annonces/${annonce.id}`, couleurs)}
+                  onPress={() => router.push({
+                    pathname: '/apercu',
+                    params: {
+                      source: 'annonce',
+                      id: String(annonce.id),
+                      titre: annonce.piece_jointe.nom,
+                      nom: annonce.piece_jointe.nom,
+                      mime: annonce.piece_jointe.type ?? '',
+                      taille: String(annonce.piece_jointe.taille ?? ''),
+                    },
+                  })}
                   accessibilityRole="button"
                   accessibilityHint={t('app.annonces.pieceJointeAide')}
                   className="min-h-12 flex-row items-center gap-3 rounded-petit border border-filet bg-cellule px-4 py-3"

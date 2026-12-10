@@ -9,7 +9,6 @@ import {
   enregistrerLinkedin,
   lireCv,
   lireLinkedin,
-  ouvrirCv,
   ouvrirLinkedin,
   retirerCv,
   retirerLinkedin,
@@ -105,7 +104,12 @@ export default function GroupeCarriere({ idUser, textes, langue }) {
       <Filet />
       {cv ? (
         <View>
-          <Appui onPress={() => ouvrirCv(cv)} accessibilityRole="button" accessibilityLabel={cv.nom} className="min-h-12 px-4 py-3">
+          <Appui
+            onPress={() => router.push({ pathname: '/apercu', params: { source: 'local', uri: cv.uri, titre: cv.nom, nom: cv.nom, mime: 'application/pdf' } })}
+            accessibilityRole="button"
+            accessibilityLabel={cv.nom}
+            className="min-h-12 px-4 py-3"
+          >
             <Text className="font-texte text-base text-lettre">{cv.nom}</Text>
             <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{textes.ajouteLe} {dateLisibe(cv.ajouteLe, langue)}</Text>
           </Appui>
