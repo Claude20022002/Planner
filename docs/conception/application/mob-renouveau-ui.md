@@ -189,6 +189,9 @@ Mouvement réduit (`useReducedMotion`) : état final sans transition.
 | `textes.js` | namespace `renouveau` : assemble les trois langues et les enregistre dans i18next | — |
 | `textesFr.js`, `textesEn.js`, `textesAr.js` | les textes, un fichier par langue (règle des 300 lignes) | — |
 | `apercu.js` | données fictives de la galerie | — |
+| `Ecran.jsx` | coque d'écran : surface, zones sûres, marge latérale, défilement | — |
+| `Seance.jsx` | gabarit unique de séance (RI-10), commun au tableau, à la semaine et à la galerie | — |
+| `ChoixEcole.jsx` | premier temps de la connexion : adresse, vérification, confirmation | adresse vide, invalide, http, pas Planner, injoignable, enregistrement |
 
 ## 6. Les cinq écrans
 
@@ -369,3 +372,20 @@ Toutes tranchées le 9 décembre 2026, en conversation, avec le visa du plan.
 | **Icônes Lucide et jest** : ce sont des modules ESM que jest ne transforme pas (`node_modules` est ignoré) ; aucun test existant ne les chargeait | le test du socle remplace chaque icône par un composant vide, et vérifie que chaque chemin existe dans le paquet installé | pour tester un jour le rendu des icônes, il faudrait une exception dans `jest.config.js`, fichier partagé : à demander |
 
 **Vérifications de l'étape 2** : `npm test` vert (72 suites, 509 tests, dont les 24 du socle) ; `npx expo lint` sans erreur (3 avertissements déjà présents dans `src/i18n.js`, aucun dans `src/renouveau/`) ; `node scripts/verifier-neutre.mjs` vert.
+
+## 19. Écarts constatés à l'étape 3 (galerie et connexion)
+
+Écrits après le visa, signalés et non supposés (§ 17).
+
+| Écart | Ce que j'ai fait | Ce qui reste à décider |
+|---|---|---|
+| **Trois fichiers de plus que la liste du § 5** : `Ecran.jsx`, `Seance.jsx`, `ChoixEcole.jsx` | `Ecran` est la coque commune (surface, zones sûres, marge latérale, défilement) ; `Seance` est le gabarit unique de séance, le même au tableau, à la semaine et à la galerie (RI-10) ; `ChoixEcole` isole le premier temps de la connexion, pour tenir la règle des 200 lignes d'un écran | rien : tous sont dans `mobile/src/renouveau/` |
+| **Le hub annonce quatre écrans « à venir »** : tableau, semaine, scan, alertes | leurs routes n'existent pas encore (étapes 4 à 7) ; aucune entrée ne pointe vers une route absente, et l'étiquette « À venir » le dit | rien : chaque étape remplace son entrée par un lien |
+| **`EnTete` a gagné un bouton de retour et perdu sa marge** | la marge latérale est celle de l'écran (`Ecran`), pour que l'en-tête et le contenu s'alignent ; le retour est un bouton de 48 dp avec un nom accessible, qui suit le sens de lecture | rien |
+| **Deux chevrons prêts à rendre** (`ChevronAvant`, `ChevronArriere` dans `icones.js`) | la règle du compilateur React interdit de créer un composant pendant un rendu ; le sens de lecture est donc relu à chaque rendu, pas au chargement du module | rien |
+| **Textes de l'adresse de l'école** | les messages d'erreur, la ligne du domaine et la phrase de confirmation viennent de `app.installation.*`, déjà écrits et validés, au lieu d'être recopiés ; `app.connexion.oublie` est lu de la même façon | rien : ces clés n'existent qu'en français et en anglais, comme l'arabe de l'application (§ 18) |
+| **Deux textes morts retirés** : `connexion.ecoleErreur` et `connexion.ecoleTrouvee` | ils ne servaient plus : les erreurs viennent de `app.installation.erreurs.*` et le nom de l'école s'affiche seul | rien |
+| **Données fictives en français** | les matières, les salles et les types de cours de `apercu.js` sont des données, pas des textes d'interface : elles ne passent pas par i18next, comme les données du serveur | si la galerie doit un jour être montrée en arabe, ces données devront être traduites |
+| **Comparaison ancien/nouveau** | le hub n'a qu'un bouton « Ouvrir l'application existante » ; les liens écran par écran viendront quand les cinq écrans existeront | rien |
+
+**Vérifications de l'étape 3** : `npm test` vert (73 suites, 513 tests, dont les 24 du socle et les 4 des routes) ; `npx expo lint` sans erreur (3 avertissements déjà présents dans `src/i18n.js`) ; `node scripts/verifier-neutre.mjs` vert.
