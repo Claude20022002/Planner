@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| État | **ouverte** le 2026-12-09 ; **remise le 10 déc. au soir à l'ami du chef** (choix du chef), sur son poste |
-| Agent | **l'ami du chef**, avec sa session Claude Code (chef, 10 déc.) ; à défaut, une session Claude neuve du chef |
+| État | **ouverte** le 2026-12-09 ; plan rendu par l'ami du chef et **validé par le chef le 10 déc.** (#475) ; **lot 1 (serveur) remis à l'ami du chef le 10 déc. au soir** |
+| Agent | **l'ami du chef** : plan, lot 1 (serveur) et lot 3 (site), avec le modèle le plus capable (Opus 5.5 ou Fable 5.2) ; **agent de Cursor** : lot 2 (écran M5 de la version C), après la Bibliothèque (choix du chef, 10 déc.) |
 | Modèle recommandé | le plus capable (Fable 5.2, sinon Opus 5.5) : pièces jointes parfois médicales, droits de la scolarité, migration probable |
 | Attribuée le | 2026-12-09, par le coordinateur ; accord du chef : oui, le 9 déc. (outil de questions) |
 | Module et chantier | [VSC](../modules/VSC-vie-scolaire.md) · lot 1b de [MOB-13](mob-13-finir-application.md), bloc D (priorité du chef : le mobile) |
@@ -105,9 +105,48 @@ sinon : git bundle create vsc-03a.bundle origin/main..doc/vsc-03a-justificatifs,
 Dis ensuite au chef : « plan VSC-03a prêt à relire », avec tes questions. Le chef valide le plan ; le coordinateur le relit.
 ```
 
+## Prompt du lot 1 pour l'ami du chef (serveur)
+
+```text
+Tu reprends Planner (https://github.com/Claude20022002/Planner) pour VSC-03a, LOT 1 : le serveur des justificatifs d'absence.
+Ton plan est VALIDÉ par le chef le 10 déc. (toutes les propositions ; migration 0115 réservée pour toi).
+Modèle : le plus capable que tu as (Opus 5.5 ou Fable 5.2), pas Sonnet : migration, droits et données de santé.
+
+Mise en place (dans ton clone) :
+  git fetch origin
+  git switch -c feat/vsc-03a-serveur origin/doc/vsc-03a-justificatifs
+  git merge origin/main        # merge, jamais de rebase ni de --force
+
+Lis : AGENTS.md ; ton plan docs/conception/vie-scolaire/vsc-03a-justificatifs-absence.md (§ 4 à 10) ; la fin de
+docs/plan/decisions.md (10 déc.) ; docs/api/ et backend/eslint.config.js (aucun import de config/db ni de models/definitions
+hors de models/) ; le skill .claude/skills/securite-droits/SKILL.md (grille de sécurité que le coordinateur appliquera).
+
+Code le lot 1 tel que le § 5 le liste (serveur seulement, rien dans mobile/ ni frontend/) :
+- migration backend/migrations/0115-justificatifs-absence.js, additive et rejouable (gardes tableExists, describeTable) ;
+- services absences/ (état, dépôt, décision sous verrou, fichier, conservation), routes /api/justificatifs, fonction éteinte
+  par défaut (JUSTIFICATIFS_ACTIFS), droits nommés justificatifs.deposer et justificatifs.traiter dans la matrice ADM-01 ;
+- fichier : type vérifié par la signature, 5 Mo au plus, marqueurs PDF actifs refusés, lu par le serveur en flux (no-store,
+  nosniff), jamais de lien signé ; aucun nom de fichier gardé ni écrit dans un journal ; aucune donnée de santé dans les journaux ;
+- purge quotidienne à 12 mois ; effacement à l'anonymisation ;
+- tests d'intégration (§ 8) : chaque route refuse l'étudiant d'à côté (404), l'enseignant et l'administration sans le rôle
+  scolarité (403) ; décision concurrente ; fichier renommé refusé ; purge.
+Si une route de dépôt partagée de S6 (contrôle des fichiers, Codex) est déjà sur main, réutilise son contrôle au lieu d'en écrire un.
+La matrice ADM-01 peut aussi être touchée par S3 (Codex) : en cas de conflit, garde les deux lignes.
+
+Vérifie : npm run lint et npm test dans backend/ ; les tests d'intégration passent en CI (MySQL 8.4).
+Fichiers courts (300 lignes, 200 pour un contrôleur), commentaire de rôle en tête, noms en français.
+git add fichier par fichier ; aucune ligne de co-auteur ni mention d'IA dans les commits ; ne touche ni suivi.md ni decisions.md.
+Fiche de session docs/sessions/2026-12-1X-feat-vsc-03a-serveur.md avec son prompt de reprise.
+
+Rendu : git push -u origin feat/vsc-03a-serveur, puis ouvre la PR « VSC-03a · lot 1 : serveur des justificatifs (migration 0115) »
+et dis au chef « lot 1 VSC-03a prêt à relire ». Le coordinateur la relit ; elle n'est fusionnée qu'avec sa CI verte.
+Le lot 3 (écran de la scolarité sur le site) viendra ensuite, avec un autre prompt.
+```
+
 ## Suivi
 
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-09 | fiche écrite ; agent choisi par le chef ; dossier créé depuis `f133aeb1` | ouverte |
 | 2026-12-10 | branche avancée sur `main` et poussée ; remise à l'ami du chef (choix du chef), prompt pour son poste | remise |
+| 2026-12-10 | plan rendu à 20 h 12 et validé par le chef (#475) ; lots répartis : ami du chef (1 et 3), Cursor (2) ; prompt du lot 1 écrit | lot 1 remis |
