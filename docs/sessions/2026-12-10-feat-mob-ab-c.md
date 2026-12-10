@@ -108,8 +108,8 @@ Sur `665dcefd`, dossier `mob-ab-c-fusion-main`, après un `npm ci` de `mobile` e
 
 ## État laissé
 
-- MOB-12 : en cours. Cursor code les absences dans le dossier partagé, sans commit à 0 h 30.
-- `chore/mob-ab-c-integrer-main` (`665dcefd`) : locale, non poussée. Elle est à joindre à `feat/mob-ab-c` **après** le commit des absences.
+- MOB-12 : en cours. Cursor a commité les absences pendant la clôture (`2a2372c5`, fiche `69db5433`). Le lot n'est pas relu par cette session.
+- `chore/mob-ab-c-integrer-main` (`665dcefd`) : locale, non poussée. Une fusion d'essai sur `342f87fb`, absences comprises, passe **sans conflit**, puis a été annulée.
 - Dossier `mob-ab-c-fusion-main` : gardé, avec les `node_modules` de `mobile` et de `backend`, pour rejouer les vérifications.
 - Émulateur : Expo Go 58.0.6.
 - Démo du PC : serveur sur le port 5000, Metro de C sur le port 8081, MySQL et MinIO allumés. Rien n'a été changé, à part le mot de passe du compte 763.
@@ -121,7 +121,7 @@ Sur `665dcefd`, dossier `mob-ab-c-fusion-main`, après un `npm ci` de `mobile` e
 > Tu reprends l'intégration de la version C (MOB-12), branche `feat/mob-ab-c`, dossier `..\travaux-planner\mob-ab-c`. Lis AGENTS.md, CLAUDE.md, `docs/sessions/2026-12-10-feat-mob-ab-c.md` et ta fiche 19.
 >
 > 1. Relève `..\boites\cursor\sortie\` et relis le lot des absences : Jest en entier, ESLint, `verifier-neutre`, fichiers interdits non touchés.
-> 2. Une fois les absences commitées, joins `chore/mob-ab-c-integrer-main` (`665dcefd`) à `feat/mob-ab-c`, par `git merge chore/mob-ab-c-integrer-main` dans le dossier partagé, sans réécriture. Elle contient la fusion de `main` (SDK 58 de #472, préchargement de #470) et le correctif de la CI de #457. Puis Jest, ESLint (mobile et backend), `verifier-neutre`, et donne au chef le push.
+> 2. Les absences sont commitées : joins `chore/mob-ab-c-integrer-main` (`665dcefd`) à `feat/mob-ab-c`, par `git merge chore/mob-ab-c-integrer-main` dans le dossier partagé, sans réécriture. Elle contient la fusion de `main` (SDK 58 de #472, préchargement de #470) et le correctif de la CI de #457. Puis Jest, ESLint (mobile et backend), `verifier-neutre`, et donne au chef le push.
 > 3. Relis #468 de Whissy, qui a bougé à 0 h 07.
 > 4. Suis les écrans de C un par un, d'après le tableau de la fiche du 10 déc. : capture sur l'émulateur (Expo Go 58 y est maintenant), puis le chef regarde sur son iPhone. Chaque défaut qu'il signale reçoit un test qui échoue sans le correctif. Le compte de démo est dans `..\travaux-planner\prive\demo-mobile\compte-demo.md`, hors du dépôt ; aucune capture commitée ne montre les données du chef.
 >
