@@ -13,6 +13,7 @@ import '../../a/textes';
 import CarteChiffre from '../../a/CarteChiffre';
 import Confirmation from '../../a/Confirmation';
 import { Echec, Fraicheur } from '../../a/Etats';
+import { casseNormale } from '../../a/fil';
 import Initiales, { initiales } from '../../a/Initiales';
 import Ligne, { Groupe } from '../../a/Ligne';
 import { ESPACE, useStyleA } from '../../a/style';
@@ -33,7 +34,8 @@ export default function Moi() {
   const { palette, textes } = useStyleA();
   const marges = useSafeAreaInsets();
   const { donnees, documents, etat, recharger, rafraichir } = useMoi(utilisateur);
-  const nom = [utilisateur?.prenom, utilisateur?.nom].filter(Boolean).join(' ');
+  // Casse normale (RI-26) : la base garde parfois le nom de famille en capitales
+  const nom = casseNormale([utilisateur?.prenom, utilisateur?.nom].filter(Boolean).join(' '));
   const nouveautes = donnees?.nouveautes;
   const notes = donnees?.notes.length;
 

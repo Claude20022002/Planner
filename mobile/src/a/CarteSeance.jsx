@@ -6,6 +6,7 @@ import CalendarX from 'lucide-react-native/icons/calendar-x';
 import { couleurStatut, useTheme } from '../theme';
 import './textes';
 import Carte from './Carte';
+import { casseNormale, duree, lieuSeance, texteDuree } from './fil';
 import { ESPACE, TAILLES, useStyleA, useTailleIcone } from './style';
 
 /**
@@ -16,6 +17,9 @@ import { ESPACE, TAILLES, useStyleA, useTailleIcone } from './style';
  * Une séance passée porte « terminé » et passe en tons atténués, qui gardent 4,5:1 (une opacité
  * réduite aurait fait tomber le contraste) ; déplacée et passée, elle porte les deux mots.
  * Texte très agrandi : l'heure passe au-dessus.
+ * La durée sous les heures (A8) ; l'enseignant en casse normale (A9) ; salle, bâtiment et étage
+ * quand ils existent (A10). La séance en cours porte un trait d'accent au début de la carte, avec
+ * le mot « en cours » (A5) : la carte du moment la montre déjà en grand.
  */
 
 const MOT_STATUT = { reporte: 'reporte', annule: 'annule', a_reprogrammer: 'aReprogrammer' };
@@ -44,19 +48,20 @@ export default function CarteSeance({ seance: s, maintenant, onPress }) {
   const eteinte = temps === 'termine' || s.status === 'annule';
   const couleurTexte = eteinte ? palette.texteAttenue : palette.texte;
 
-  const lieu = s.aDistance ? t('a.seance.aDistance') : s.room ? t('a.seance.salle', { salle: s.room }) : null;
-  const details = [lieu, s.courseType, s.teacher].filter(Boolean).join(' · ');
+  const details = [lieuSeance(t, s), s.courseType, casseNormale(s.teacher)].filter(Boolean).join(' · ');
+  const longueur = texteDuree(t, duree(s));
   const motStatut = statut ? t(`a.seance.${statut}`) : null;
   const motTemps = temps ? t(`a.seance.${temps}`) : null;
   const avant = s.status === 'reporte' && s.previousLabel ? t('a.seance.avant', { date: s.previousLabel }) : null;
-  const lecture = [`${s.startLabel}–${s.endLabel}`, s.course, details, motStatut, avant, motTemps].filter(Boolean).join(', ');
+  const lecture = [`${s.startLabel}–${s.endLabel}`, longueur, s.course, details, motStatut, avant, motTemps].filter(Boolean).join(', ');
 
   return (
-    <Carte onPress={onPress} accessibilityLabel={lecture}>
+    <Carte onPress={onPress} accessibilityLabel={lecture} style={temps === 'enCours' && [styles.enCours, { borderStartColor: palette.accent }]}>
       <View style={[styles.ligne, fontScale >= 1.5 && styles.empile]}>
         <View style={styles.heures}>
           <Text style={[textes.titreCarte, styles.chiffres, { color: couleurTexte }]}>{s.startLabel}</Text>
           <Text style={[textes.petit, styles.chiffres]}>{s.endLabel}</Text>
+          {longueur ? <Text style={textes.petit}>{longueur}</Text> : null}
         </View>
         <View style={styles.corps}>
           <Text style={[textes.titreCarte, { color: couleurTexte }, s.status === 'annule' && styles.barre]}>{s.course}</Text>
@@ -81,6 +86,8 @@ const styles = StyleSheet.create({
   chiffres: { fontVariant: ['tabular-nums'] },
   corps: { flex: 1, gap: ESPACE.xs },
   barre: { textDecorationLine: 'line-through' },
+  // Trait d'accent au début de la carte, propriété logique (RI-41) : à droite en arabe
+  enCours: { borderStartWidth: 4 },
   statut: { flexDirection: 'row', alignItems: 'center', gap: ESPACE.xs },
   motStatut: { flexShrink: 1 },
 });

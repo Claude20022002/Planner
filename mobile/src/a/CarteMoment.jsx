@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { formatDayLabel } from '../../../shared/session.js';
 import './textes';
 import Carte from './Carte';
+import { casseNormale, lieuSeance } from './fil';
 import GrandChiffre from './GrandChiffre';
 import Pilule from './Pilule';
 import { COURBE, DUREE, ESPACE, RAYON, useStyleA } from './style';
@@ -22,7 +23,6 @@ import { COURBE, DUREE, ESPACE, RAYON, useStyleA } from './style';
 
 const COURBE_A = Easing.bezier(...COURBE);
 
-const lieu = (t, s) => (s.aDistance ? t('a.seance.aDistance') : s.room ? t('a.seance.salle', { salle: s.room }) : null);
 
 const majuscule = (texte) => texte.charAt(0).toUpperCase() + texte.slice(1);
 
@@ -51,7 +51,7 @@ function Contenu({ moment: m, actions }) {
           <Text style={textes.petitFort}>{t('a.moment.enCours')}</Text>
           <Text style={textes.titre}>{s.course}</Text>
           <Progression part={m.progression} texte={t('a.moment.encore', { count: m.reste })} />
-          <Text style={textes.texte}>{[t('a.moment.jusqua', { heure: s.endLabel }), lieu(t, s)].filter(Boolean).join(' · ')}</Text>
+          <Text style={textes.texte}>{[t('a.moment.jusqua', { heure: s.endLabel }), lieuSeance(t, s)].filter(Boolean).join(' · ')}</Text>
           <Pilule icone={ScanLine} libelle={t('a.moment.scannerPresence')} onPress={actions.scanner} />
         </>
       );
@@ -65,7 +65,7 @@ function Contenu({ moment: m, actions }) {
             <GrandChiffre valeur={s.startLabel} lecture={t('a.moment.aHeure', { heure: s.startLabel })} />
           )}
           <Text style={textes.titre}>{s.course}</Text>
-          <Text style={textes.texte}>{[lieu(t, s), s.teacher].filter(Boolean).join(' · ')}</Text>
+          <Text style={textes.texte}>{[lieuSeance(t, s), casseNormale(s.teacher)].filter(Boolean).join(' · ')}</Text>
           <Pilule libelle={t('a.moment.voirSeance')} onPress={() => actions.seance(s)} />
         </>
       );
@@ -93,7 +93,7 @@ function Contenu({ moment: m, actions }) {
           <Text style={textes.titre}>
             {m.demain ? t('a.moment.demain', { heure: s.startLabel }) : t('a.moment.leJour', { jour: majuscule(formatDayLabel(m.date, i18n.language)), heure: s.startLabel })}
           </Text>
-          <Text style={textes.texte}>{[s.course, lieu(t, s)].filter(Boolean).join(' · ')}</Text>
+          <Text style={textes.texte}>{[s.course, lieuSeance(t, s)].filter(Boolean).join(' · ')}</Text>
           <Pilule libelle={t('a.moment.voirSeance')} onPress={() => actions.jour(m.date)} />
         </>
       );

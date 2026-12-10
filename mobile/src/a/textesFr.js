@@ -46,6 +46,12 @@ export const fr = {
     aDistance: 'à distance',
     salle: 'salle {{salle}}',
     avant: 'avant : {{date}}',
+    batiment: 'bâtiment {{batiment}}',
+    etage: 'étage {{etage}}',
+    rezDeChaussee: 'rez-de-chaussée',
+    duree: '{{heures}} h {{minutes}}',
+    dureeHeures: '{{heures}} h',
+    dureeMinutes: '{{minutes}} min',
   },
   jours: {
     precedente: 'Semaine précédente',
@@ -58,6 +64,8 @@ export const fr = {
     jourSuivant: 'Voir le jour suivant',
     examen: 'Examen',
     evenement: 'À noter',
+    pause: 'pause {{duree}}',
+    maintenant: 'maintenant',
   },
   cours: {
     titre: 'Mes cours',
