@@ -11,6 +11,7 @@
   - onglets `index`, `semaine`, `scan`, `jeux`, `bibliotheque`, `compte` ;
   - écrans `connexion` (avec le code de double authentification), `changer-mot-de-passe`, `mot-de-passe-oublie`, `reinitialiser-mot-de-passe` (MOB-11), `alertes`, `annonce`, `cours`, `devoir`, `document`, `idee`, `module`, `partie`, `quiz`, `quiz-direct`, `jeu-direct`, `resultats`, `scanner`, `telephone`, `terminal`, `stage/partager`, `stage/moi`, `stage/anciens`.
   - la fiche `document` lit aussi un document de la Bibliothèque de Planner quand l'adresse porte `bibliotheque=<uid>` : le poids vient de la vue, le lien de `…/telechargement`, puis la reprise déjà en place (N3).
+  - l'écran Absences montre le taux de présence, les absences par cours et par semaine, chacun avec son chiffre en texte. La route ne donne pas le statut justifié.
   - le temps jusqu'au campus suivant est masqué (`TRAJET_ACTIF` faux dans `etudes/trajet.js`) : la ligne ne s'affiche pas et n'appelle pas le réseau.
 - **Fonctions** : notifications par Expo (`services/push.js` côté serveur) ; marque de l'école (`marque.js`, `ecole.js`).
 - **Accès (MOB-11)** : un mot de passe provisoire se change dans l'application ; un mot de passe oublié se réinitialise en collant dans l'application le lien reçu par e-mail ; le code de double authentification se saisit dans l'application (le défi retient s'il a été ouvert par l'application ou par le site).
