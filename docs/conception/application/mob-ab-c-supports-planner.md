@@ -5,7 +5,7 @@
 | Module | [BIB](../../plan/modules/BIB-bibliotheque.md) (une tranche de BIB-07), pour [MOB](../../plan/modules/MOB-application.md) : version C (MOB-12) |
 | Branche | `feat/mob-ab-c` (dossier `..\travaux-planner\mob-ab-c`, partagé avec l'agent de Cursor) |
 | Rédigé par | Claude (session intégratrice de C), le 2026-12-10 |
-| **Validé** | par Claude20022002 le 2026-12-10 (questions 1 et 2 selon les propositions) |
+| **Validé** | par Claude20022002 le 2026-12-10 (questions 1 et 2 selon les propositions) ; amendement du § 3 (document publié pour toute l'école) validé le même jour |
 
 ## 1. Le défaut
 
@@ -31,10 +31,14 @@ Pas de migration, pas de nouvelle route, rien à changer dans l'application : el
 
 Le support ne s'ouvre déjà qu'à qui a les droits sur la classe. Le document doit en plus :
 
-- avoir pour `id_cours` celui de la section du support ; un document épinglé d'un autre cours ne s'ouvre pas par ce chemin ;
-- ne pas être `refuse` par la modération.
+- ne pas être `refuse` par la modération ;
+- **et** être du même cours que la section du support (`id_cours`), **ou** être publié pour toute l'école (`portee` « ecole », `statut` « publie »).
 
-Un document qui ne remplit pas ces deux conditions répond « Support introuvable » (404), comme un support fermé. Il ne passe pas à StudyLib.
+Le second cas est l'épinglage du lot E-9 : un enseignant épingle dans son cours un document publié de la Bibliothèque, quel que soit son cours. Ce document, tout compte de l'école le voit déjà dans la Bibliothèque. Un document de classe (`portee` « classe ») ou en attente de modération ne s'ouvre que depuis son propre cours.
+
+Un document qui ne remplit pas ces conditions répond « Support introuvable » (404), comme un support fermé. Il ne passe pas à StudyLib.
+
+*Amendement du 10 déc.* : la première version demandait toujours le même cours. L'essai avec le compte de démo l'a montré trop strict : 4 supports épinglés depuis un cours voisin restaient fermés, et un épinglage E-9 repris de StudyLib l'aurait été aussi.
 
 Le stockage garde sa seconde barrière : `lienSigne` refuse une clé hors du préfixe de l'école courante.
 
@@ -44,8 +48,9 @@ Dans `backend/tests/utils/fichierSupport.test.js`, avec le faux S3 (`tests/helpe
 
 1. Un support dont l'`id_document` est l'`uid` d'un document de Planner : le lien rendu pointe vers le stockage de Planner, sous le préfixe de l'école ; StudyLib n'est pas appelé. **Ce test échoue sans le changement**, car le code appelle StudyLib : je le montre avant de coder.
 2. Un `id_document` inconnu de Planner : StudyLib est appelé, comme avant.
-3. Un document d'un autre cours, puis un document refusé : 404, sans appel à StudyLib.
+3. Un document de classe d'un autre cours, puis un document refusé : 404, sans appel à StudyLib.
 4. La taille vide d'un support est remplie d'après la ligne du document.
+5. Un document publié pour toute l'école, d'un autre cours : il s'ouvre par Planner (amendement du § 3). Un document de l'école en attente de modération, d'un autre cours : 404.
 
 Avant le commit : la suite du serveur entière, et un essai sur l'iPhone avec le compte de démo (un plan de cours en PDF s'ouvre).
 
@@ -57,5 +62,5 @@ Avant le commit : la suite du serveur entière, et un essai sur l'iPhone avec le
 
 ## 6. Questions au chef
 
-1. La règle du § 3 (même cours, pas refusé) vous va-t-elle ? Proposition : oui. **Réponse du chef : oui.**
+1. La règle du § 3 (même cours, pas refusé) vous va-t-elle ? Proposition : oui. **Réponse du chef : oui**, puis élargie le même jour : même cours, ou document publié pour toute l'école (**validé**).
 2. Une ouverture depuis un cours ne compte pas comme téléchargement de la Bibliothèque (§ 2, point 4). Proposition : oui, l'ouverture est déjà notée par COU-05. **Réponse du chef : oui.**
