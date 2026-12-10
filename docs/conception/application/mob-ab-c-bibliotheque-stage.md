@@ -5,7 +5,7 @@
 | Module | [BIB](../../plan/modules/BIB-bibliotheque.md) (BIB-10, tranche mobile) et [MOB](../../plan/modules/MOB-application.md) (version C) |
 | Branche | `feat/mob-ab-c` |
 | Rédigé par | agent de Cursor, le 2026-12-10 |
-| **Validé** | en attente (coordinateur : fonction M, sans migration, sans donnée de mineur, sans choix de produit nouveau au-delà des réponses du chef du 10 déc. au soir) |
+| **Validé** | Validé : coordinateur, 10 déc. |
 
 Aucun code de ce lot avant la ligne « Validé ». Le correctif « À venir » (lot A de la consigne du 10 déc. 19 h 59) n'est pas ce document.
 
@@ -55,12 +55,12 @@ Entrées d'aujourd'hui :
 
 | N° | Question | Proposition | Réponse | Bloque |
 |---|---|---|---|---|
-| 1 | Un document publié de type `cours`, `td`, `tp`, `examen` ou `exercice` reste-t-il dans la liste ? Q11 l'écartait de la recherche. Le chef, le 10 déc. au soir, garde « les documents de l'école ». | Oui, il reste. Q11 retire les étagères Mes cours et Mes modules, pas les documents publiés. Le filtre de type les cache seulement si la personne le choisit. Les articles restent. « Mes dépôts » montre tous les types, tous les statuts. | | oui |
-| 2 | Le profil LinkedIn reste-t-il dans Carrière ? La consigne retire Mon stage et Anciens, et dit que le CV reste. Elle dit aussi « ne garde que le CV ». | Il reste, à côté du CV. Ce n'est pas une seconde entrée de stage. | | oui |
-| 3 | Quel `type` fait apparaître « Archives » ? Le contrat n'a que `cours`, `td`, `tp`, `examen`, `exercice`, `article`. | La rubrique n'existe que si la liste contient un document `type = archive`. Tant que le serveur n'en envoie pas, rien ne s'affiche. | | oui |
-| 4 | Quel appel pour « Liens de l'école » ? Aucune route dans le contrat. Le lot serveur n'est pas sur cette branche. | Aucun appel, aucune adresse écrite en dur. La rubrique reste vide. Elle sera branchée quand le contrat nommera la route. | | oui |
-| 5 | Le dépôt d'un document (`POST /api/bibliotheque/documents`) entre-t-il dans ce lot ? | Non. « Mes dépôts » est une liste. Ouvrir et retirer (`DELETE`) oui. Déposer, plus tard. | | non |
-| 6 | Peut-on écrire hors de la liste fermée de la consigne, pour que le client `biblio` disparaisse vraiment ? | Oui, seulement les fichiers du § 5 marqués « demandé ». | | oui |
+| 1 | Un document publié de type `cours`, `td`, `tp`, `examen` ou `exercice` reste-t-il dans la liste ? Q11 l'écartait de la recherche. Le chef, le 10 déc. au soir, garde « les documents de l'école ». | Oui, il reste. Q11 retire les étagères Mes cours et Mes modules, pas les documents publiés. Le filtre de type les cache seulement si la personne le choisit. Les articles restent. « Mes dépôts » montre tous les types, tous les statuts. | Oui. Les documents publiés de ces types restent dans la liste. | non |
+| 2 | Le profil LinkedIn reste-t-il dans Carrière ? La consigne retire Mon stage et Anciens, et dit que le CV reste. Elle dit aussi « ne garde que le CV ». | Il reste, à côté du CV. Ce n'est pas une seconde entrée de stage. | Oui. LinkedIn reste dans Carrière, à côté du CV. | non |
+| 3 | Quel `type` fait apparaître « Archives » ? Le contrat n'a que `cours`, `td`, `tp`, `examen`, `exercice`, `article`. | La rubrique n'existe que si la liste contient un document `type = archive`. Tant que le serveur n'en envoie pas, rien ne s'affiche. | Oui. « Archives » n'apparaît que si un document a `type = archive`. Rien avant. | non |
+| 4 | Quel appel pour « Liens de l'école » ? Aucune route dans le contrat. Le lot serveur n'est pas sur cette branche. | Aucun appel, aucune adresse écrite en dur. La rubrique reste vide. Elle sera branchée quand le contrat nommera la route. | Oui. Aucun appel dans ce lot. La route viendra de S3 (`feat/bib-liens-ecole`) ; le branchement attendra le coordinateur. | non |
+| 5 | Le dépôt d'un document (`POST /api/bibliotheque/documents`) entre-t-il dans ce lot ? | Non. « Mes dépôts » est une liste. Ouvrir et retirer (`DELETE`) oui. Déposer, plus tard. | Oui. Pas de dépôt. Liste, ouverture, retrait si `mine`. | non |
+| 6 | Peut-on écrire hors de la liste fermée de la consigne, pour que le client `biblio` disparaisse vraiment ? | Oui, seulement les fichiers du § 5 marqués « demandé ». | Oui. Les fichiers marqués « demandé » au § 5 sont permis, y compris le retrait de `module/[code].jsx` et de `apiBiblio` dans `config.js`. Rien d'autre. | non |
 
 ## 4. Solution
 
