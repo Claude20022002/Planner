@@ -1,7 +1,7 @@
 // ADM-01, lot a (plan, § 4.10 et § 7) : contre-épreuves des refus. 403 hors rôle, 404 hors portée,
-// rôles relus en base à chaque requête (jamais le jeton). Petite application de test montée sur
-// les vrais authenticateToken, exigerDroit et exigerPortee : aucune route de Planner ne les
-// emploie avant les lots c.
+// rôles relus en base à chaque requête (jamais le jeton), portée du seul rôle qui donne le droit
+// (§ 4.3). Petite application de test montée sur les vrais authenticateToken, exigerDroit et
+// exigerPortee : aucune route de Planner ne les emploie avant les lots c.
 import express from "express";
 import request from "supertest";
 import { authenticateToken } from "../../../middleware/authMiddleware.js";
@@ -22,6 +22,7 @@ essai.put(
     (req, res) => res.json({ ok: true })
 );
 essai.post("/generer", authenticateToken, exigerDroit("planning.generer"), (req, res) => res.json({ ok: true }));
+essai.put("/groupes/:id/seances", authenticateToken, exigerDroit("planning.ecrire"), exigerPortee("planning.ecrire", (req) => couplesDuGroupe(req.params.id)), (req, res) => res.json({ ok: true }));
 essai.use((erreur, req, res, _next) => res.status(500).json({ message: erreur.message }));
 
 let admin;
@@ -40,6 +41,13 @@ const appel = async (user, methode, url) => {
 const responsable = async (portees) => {
     const compte = await createUser("enseignant");
     await remplacerRoles(admin, compte.id_user, { roles: ["enseignant", "resp_pedagogique"], portees });
+    return compte;
+};
+
+/** Rôle 9 : la portée doit lui être attachée (le rôle par défaut d'une portée saisie reste le 4). */
+const planificateur = async (portees) => {
+    const compte = await createUser("enseignant");
+    await remplacerRoles(admin, compte.id_user, { roles: ["resp_planification"], portees: portees.map((p) => ({ role: "resp_planification", ...p })) });
     return compte;
 };
 
@@ -99,14 +107,33 @@ test("rôle sans portée (secrétariat) et portée école : aucun 404 de portée
     expect((await appel(ecole, "put", `/groupes/${groupeAutre.id_groupe}`)).status).toBe(200);
 });
 
-test("PED-é : la génération exige la portée école (403 pour une portée filière)", async () => {
-    const parFiliere = await responsable([{ type: "filiere", id_filiere: f1.id_filiere }]);
+test("PLN-é : la génération exige la portée école (403 pour une portée filière) ; le rôle 4 ne génère plus", async () => {
+    const parFiliere = await planificateur([{ type: "filiere", id_filiere: f1.id_filiere }]);
     expect((await appel(parFiliere, "post", "/generer")).status).toBe(403);
-    expect((await appel(await responsable([{ type: "ecole" }]), "post", "/generer")).status).toBe(200);
+    expect((await appel(await planificateur([{ type: "ecole" }]), "post", "/generer")).status).toBe(200);
+    // L'écriture de l'emploi du temps est passée du rôle 4 au rôle 9 (V4, V13)
+    expect((await appel(await responsable([{ type: "ecole" }]), "post", "/generer")).status).toBe(403);
+});
+
+test("§ 4.3 : un compte PED d'une filière et PLN d'une autre n'agit que dans la portée du rôle qui donne le droit", async () => {
+    const cumul = await createUser("enseignant");
+    await remplacerRoles(admin, cumul.id_user, {
+        roles: ["resp_pedagogique", "resp_planification"],
+        portees: [
+            { role: "resp_pedagogique", type: "filiere", id_filiere: f1.id_filiere },
+            { role: "resp_planification", type: "filiere", id_filiere: f2.id_filiere },
+        ],
+    });
+    // Le référentiel n'est écrit que par le rôle 4 : sa portée est la filière 1, pas celle du rôle 9
+    expect((await appel(cumul, "put", `/groupes/${groupeL3.id_groupe}`)).status).toBe(200);
+    expect((await appel(cumul, "put", `/groupes/${groupeAutre.id_groupe}`)).status).toBe(404);
+    // Les séances n'appartiennent qu'au rôle 9 : il n'écrit que dans la seconde filière
+    expect((await appel(cumul, "put", `/groupes/${groupeAutre.id_groupe}/seances`)).status).toBe(200);
+    expect((await appel(cumul, "put", `/groupes/${groupeL3.id_groupe}/seances`)).status).toBe(404);
 });
 
 test("les rôles sont relus à chaque requête : un retrait prend effet sans nouvelle connexion", async () => {
-    const compte = await responsable([{ type: "ecole" }]);
+    const compte = await planificateur([{ type: "ecole" }]);
     const { accessCookie } = await loginAs(compte);
     expect((await request(essai).post("/generer").set("Cookie", accessCookie)).status).toBe(200);
     await remplacerRoles(admin, compte.id_user, { roles: ["enseignant"] });

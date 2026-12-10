@@ -4,6 +4,7 @@ import { enTransaction } from "../../models/acces.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { journaliser } from "../journalSecurite.js";
 import { avecRoles, codesRoles, valeurCompatibilite, verifierRoles } from "./roles.js";
+import { ROLE_A_DATE_FIN } from "./codes.js";
 import { normaliserPortee } from "./portee.js";
 
 /**
@@ -28,12 +29,12 @@ export const verifierDernierAdminSysteme = async (idUser, { transaction } = {}) 
 const cle = (p) => [p.role, p.type, p.id_filiere ?? "", p.niveau ?? "", p.cycle ?? ""].join("|");
 
 /** Remplace d'un bloc les rôles et les portées d'un compte ; renvoie ses nouveaux rôles. */
-export const remplacerRoles = async (acteur, idCible, { roles = [], portees = [] } = {}, { contexte = null } = {}) => {
+export const remplacerRoles = async (acteur, idCible, { roles = [], portees = [], fin_le = null } = {}, { contexte = null } = {}) => {
     await avecRoles(acteur);
     if (!codesRoles(acteur).includes("admin_systeme")) throw new ErreurMetier("Réservé à l'administrateur système", 403, "droit_requis");
     if (Number(idCible) === acteur.id_user) throw new ErreurMetier("Vous ne pouvez pas changer vos propres rôles", 403, "soi_meme");
     const nouvellesPortees = [...new Map(portees.map(normaliserPortee).map((p) => [cle(p), p])).values()];
-    const nouveauxRoles = verifierRoles(roles, nouvellesPortees);
+    const nouveauxRoles = verifierRoles(roles, nouvellesPortees, { finLe: fin_le });
 
     return enTransaction(async (transaction) => {
         const cible = await Users.findByPk(Number(idCible) || 0, { transaction, lock: transaction.LOCK.UPDATE });
@@ -53,7 +54,12 @@ export const remplacerRoles = async (acteur, idCible, { roles = [], portees = []
         await PorteeRole.destroy({ where: { id_user: cible.id_user }, ...geree });
         await RoleCompte.destroy({ where: { id_user: cible.id_user }, ...geree });
         const maintenant = new Date();
-        await RoleCompte.bulkCreate(nouveauxRoles.map((role) => ({ id_user: cible.id_user, role, attribue_par: acteur.id_user, attribue_le: maintenant })), geree);
+        // A11 : la date de fin ne se pose que sur l'observateur ; les autres rôles n'en portent pas
+        const fin = nouveauxRoles.includes(ROLE_A_DATE_FIN) ? new Date(fin_le) : null;
+        await RoleCompte.bulkCreate(
+            nouveauxRoles.map((role) => ({ id_user: cible.id_user, role, attribue_par: acteur.id_user, attribue_le: maintenant, fin_le: role === ROLE_A_DATE_FIN ? fin : null })),
+            geree
+        );
         if (nouvellesPortees.length) await PorteeRole.bulkCreate(nouvellesPortees.map((p) => ({ id_user: cible.id_user, ...p })), geree);
 
         // Compatibilité : Users.role et les responsables de filière (portées « filière » du rôle 4)
@@ -64,7 +70,8 @@ export const remplacerRoles = async (acteur, idCible, { roles = [], portees = []
 
         // Journal : un événement par rôle donné ou retiré, un pour un changement de portée
         for (const role of nouveauxRoles.filter((r) => !anciensRoles.includes(r))) {
-            await journaliser(contexte, { evenement: "role_attribue", user: cible, acteur, details: { role } }, { transaction });
+            const details = role === ROLE_A_DATE_FIN ? { role, fin_le: fin } : { role };
+            await journaliser(contexte, { evenement: "role_attribue", user: cible, acteur, details }, { transaction });
         }
         for (const role of anciensRoles.filter((r) => !nouveauxRoles.includes(r))) {
             await journaliser(contexte, { evenement: "role_retire", user: cible, acteur, details: { role } }, { transaction });

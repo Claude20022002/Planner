@@ -1,7 +1,7 @@
 import { AuthSession, Users } from "../models/index.js";
 import { ACCESS_COOKIE } from "../config/authCookies.js";
 import { verifierJetonAcces } from "../utils/jetons.js";
-import { inclureHabilitations } from "../services/habilitations/roles.js";
+import { codesRoles, codesRolesEchus, inclureHabilitations } from "../services/habilitations/roles.js";
 
 // Les jetons d'accès sont signés en RS256 (utils/jetons.js) ; le seul secret partagé restant
 // signe les jetons CSRF. Sans lui, en production, un défaut devinable serait utilisé : arrêt.
@@ -69,6 +69,12 @@ const attachUserFromToken = async (req, decoded) => {
 
     if (!user.actif) {
         return { status: 403, message: "Compte désactivé", error: "Votre compte a été désactivé" };
+    }
+
+    // Un compte dont tous les rôles sont échus n'a plus aucun droit (observateur en fin de mandat,
+    // A11) : sa session est fermée à la requête suivante, sans attendre l'expiration du jeton.
+    if (codesRoles(user).length === 0 && codesRolesEchus(user).length > 0) {
+        return { status: 401, message: "Rôle échu", error: "Votre accès a pris fin", code: "role_echu" };
     }
 
     req.user = user;

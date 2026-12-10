@@ -135,3 +135,5 @@ export const PresenceStage = resolveur("PresenceStage");
 export const JalonStage = resolveur("JalonStage");
 export const ModeleDocument = resolveur("ModeleDocument");
 export const DocumentDelivre = resolveur("DocumentDelivre");
+export const DemandeDocument = resolveur("DemandeDocument");
+export const EtapeDemandeDocument = resolveur("EtapeDemandeDocument");
