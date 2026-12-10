@@ -2,6 +2,7 @@ import { jest } from "@jest/globals";
 import { anonymous, closeDatabase, createUser, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { JustificatifAbsence, JustificatifSeance } from "../../models/index.js";
+import { lienSigne } from "../../services/bibliotheque/stockage.js";
 import { remplacerRoles } from "../../services/habilitations/attribution.js";
 import { deposerFichier, monterDecor } from "./helpers/justificatifsFixture.js";
 
@@ -128,5 +129,44 @@ describe("fonction éteinte", () => {
         } finally {
             process.env.JUSTIFICATIFS_ACTIFS = "true";
         }
+    });
+});
+
+describe("garde-fous du fichier", () => {
+    test("la scolarité sans double authentification ne lit rien : 403 MFA_SETUP_REQUIRED", async () => {
+        const avant = process.env.MFA_ADMINS_OBLIGATOIRE;
+        process.env.MFA_ADMINS_OBLIGATOIRE = "true";
+        try {
+            const scolarite = await loginAs(d.scolarite);
+            for (const chemin of ["file", `${depot.id}/fichier`]) {
+                const reponse = await scolarite.get(`${BASE}/${chemin}`);
+                expect(reponse.status).toBe(403);
+                expect(reponse.body.code).toBe("MFA_SETUP_REQUIRED");
+            }
+            expect((await scolarite.send("post", `${BASE}/${depot.id}/decision`, { seances_acceptees: [d.s.a1.id_affectation] })).body.code).toBe("MFA_SETUP_REQUIRED");
+        } finally {
+            process.env.MFA_ADMINS_OBLIGATOIRE = avant;
+        }
+        expect((await JustificatifAbsence.findByPk(depot.id)).statut).toBe("en_attente");
+    });
+
+    test("une clé forgée hors du préfixe de l'école n'atteint jamais le stockage : 404", async () => {
+        const vraie = (await JustificatifAbsence.findByPk(depot.id)).cle_objet;
+        const forgee = "ecoles/une-autre-ecole/justificatifs/11111111-1111-4111-8111-111111111111";
+        await JustificatifAbsence.update({ cle_objet: forgee }, { where: { id_justificatif: depot.id } });
+        const avant = d.s3.appels.length;
+        try {
+            for (const compte of [d.scolarite, d.etu]) {
+                expect((await (await loginAs(compte)).get(`${BASE}/${depot.id}/fichier`)).status).toBe(404);
+            }
+        } finally {
+            await JustificatifAbsence.update({ cle_objet: vraie }, { where: { id_justificatif: depot.id } });
+        }
+        expect(d.s3.appels.slice(avant).filter((a) => a.cle === forgee)).toEqual([]);
+    });
+
+    test("aucun lien signé ne se fabrique pour une clé du domaine justificatifs", async () => {
+        const cle = (await JustificatifAbsence.findByPk(depot.id)).cle_objet;
+        await expect(lienSigne(cle, { nom: "x.pdf", type_mime: "application/pdf" })).rejects.toMatchObject({ status: 404 });
     });
 });

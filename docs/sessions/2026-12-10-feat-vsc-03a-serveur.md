@@ -48,6 +48,20 @@ Coder le **lot 1 de VSC-03a : le serveur des justificatifs d'absence** (plan val
 - Suites voisines (appel, historique de classe, stockage de la bibliothèque, désactivation, copies de devoirs, journal, tâches périodiques, habilitations) : toutes passées. Deux ont d'abord échoué : `appelClasse` (délai de 5 s du `beforeAll` dépassé sur ma base locale lente, et une vraie attente à mettre à jour : l'export CSV gagne la colonne « Dont justifiées », test corrigé) et `habilitations/migration` (délai seulement ; repassée avec un délai de 400 s). Relancées une à une : vertes.
 - **Reste à la CI** : toute la suite d'intégration sur MySQL 8.4.
 
+## Corrections de la relecture du coordinateur (PR #478, tête `e4044942`)
+
+Session faite par Claude (**Sonnet 5.5** : la consigne demandait Opus 5.5 ou Fable 5.2, le changement de modèle n'était pas possible).
+
+| Point | Fait |
+|---|---|
+| 1. `down` de la 0115 | **Refuse** (erreur) s'il reste un dépôt : rien n'est effacé. Test : une ligne insérée, descente refusée, tables et ligne intactes ; table vidée, la descente passe. |
+| 2. Corps de décision | `seances_acceptees` doit être un tableau d'entiers positifs, 30 au plus : sinon 400 `SEANCES_INVALIDES` (jamais un refus total silencieux). Un `motif` présent qui n'est pas une chaîne : 400 `MOTIF_INVALIDE`, **même si tout est accepté**. 14 cas de test. |
+| 3. Retrait d'un dépôt traité | Test : 409 `DEJA_TRAITE`, fichier et décision intacts. Vérifié par mutation : sans la ligne 409 de `depot.js`, le test échoue. |
+| 4 (non bloquant) | `lienSigne` refuse une clé du domaine `justificatifs` (404). La purge ne lit que les dépôts à `cle_objet` non nul. Tests : scolarité sans double authentification (403 `MFA_SETUP_REQUIRED` sur la file, le fichier et la décision), clé forgée hors du préfixe de l'école (404, aucun appel au stockage avec cette clé), lien signé refusé. |
+| Codes de refus de contenu en 400 (réponse 3 du chef, S6, PR #479) | **PAS FAIT : en attente.** #479 n'est pas fusionnée dans `main`. Quand le coordinateur le dit : `git merge origin/main` (ni rebase ni `--force`), puis `justificatifsDepot.test.js:84` et `:91` et `PDF_ACTIF` (`services/absences/fichier.js:35`) à 400. 415 reste pour un type de requête inconnu. |
+
+Vérifié : `npm run lint` 0 erreur ; `npm test` 1159 tests passés sur 1160 : le seul échec est `tests/utils/iaExtraction.test.js` (bombe zip de 210 Mo, délai de 60 s dépassé), sans rapport avec ce lot (fichier et code d'extraction non touchés) ; le poste n'avait que 83 Mo de mémoire libre. À vérifier en CI. Intégration sur MySQL 8.4 local : migration 3, décision, droits (54 au total avec les trois fichiers), puis dépôt, effets, bibliothèque, devoirs fichier : 62 passés.
+
 ## Questions
 
 | N° | Question | Réponse | État |
@@ -56,12 +70,12 @@ Coder le **lot 1 de VSC-03a : le serveur des justificatifs d'absence** (plan val
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : **VSC-03a → lot 1 (serveur) prêt à relire**, lots 2 et 3 à faire.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : **VSC-03a → lot 1 (serveur) : corrections 1 à 3 faites ; reste le point 4 (codes 400) après la fusion de #479**, lots 2 et 3 à faire.
 - Chantier VSC : VSC-03a en cours (lots 2 téléphone et 3 site).
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture du lot 1 par le coordinateur, CI verte, fusion par le chef.
+1. Après la fusion de #479 : `git merge origin/main`, refus de contenu à 400 (voir plus haut), tests et push. Puis relecture, CI verte, fusion par le chef.
 2. Ouvrir `JUSTIFICATIFS_ACTIFS` sur le serveur seulement quand le lot 2 ou 3 le demande.
 3. Lot 2 (téléphone : absences, dépôt photo ou PDF) et lot 3 (écran de la scolarité sur le site, route guichet, `shared/fonctions.js`).
 

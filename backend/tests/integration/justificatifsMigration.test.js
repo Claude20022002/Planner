@@ -1,6 +1,7 @@
 import { jest } from "@jest/globals";
 import sequelize from "../../config/db.js";
-import { closeDatabase, resetDatabase } from "./helpers/testApp.js";
+import { closeDatabase, createUser, resetDatabase } from "./helpers/testApp.js";
+import { JustificatifAbsence } from "../../models/index.js";
 import { down, up } from "../../migrations/0115-justificatifs-absence.js";
 
 /**
@@ -37,4 +38,25 @@ test("le retour arrière retire les deux tables, et la remontée les recrée", a
     expect(await interface_().tableExists("JustificatifsAbsence")).toBe(false);
     await up(contexte());
     expect(await interface_().tableExists("JustificatifSeances")).toBe(true);
+});
+
+test("le retour arrière REFUSE s'il reste un dépôt : rien n'est effacé, des fichiers resteraient sans ligne", async () => {
+    const etudiant = await createUser("etudiant");
+    const depot = await JustificatifAbsence.create({
+        id_user: etudiant.id_user,
+        statut: "en_attente",
+        cle_objet: "ecoles/defaut/justificatifs/00000000-0000-4000-8000-000000000001",
+        type_mime: "application/pdf",
+        taille: 10,
+        empreinte: "ab".repeat(32),
+    });
+    await expect(down(contexte())).rejects.toThrow(/refusé/);
+    expect(await interface_().tableExists("JustificatifsAbsence")).toBe(true);
+    expect(await interface_().tableExists("JustificatifSeances")).toBe(true);
+    expect(await JustificatifAbsence.count()).toBe(1);
+    // Une fois la table vidée (purge, effacement des comptes), la descente passe
+    await depot.destroy();
+    await down(contexte());
+    expect(await interface_().tableExists("JustificatifsAbsence")).toBe(false);
+    await up(contexte());
 });

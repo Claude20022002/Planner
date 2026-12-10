@@ -105,6 +105,8 @@ export const deposerObjet = async (domaine, uid, { contenu, type_mime: typeMime,
  */
 export const lienSigne = async (cle, { nom, type_mime: typeMime }) => {
     exigerCleDeLEcole(cle);
+    // Les justificatifs d'absence (données de santé possibles) se lisent par le serveur seulement, jamais par un lien
+    if (cle.slice(prefixeEcole().length).startsWith("justificatifs/")) throw new ErreurMetier("Document introuvable", 404);
     const { seau, publique } = clients();
     const commande = new GetObjectCommand({
         Bucket: seau,

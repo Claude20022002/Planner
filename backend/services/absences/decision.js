@@ -5,7 +5,7 @@ import { ErreurMetier } from "../planning/enseignements.js";
 import { journaliser } from "../journalSecurite.js";
 import { creerNotification } from "../../utils/notificationHelper.js";
 import { lireJustificatif } from "./fichier.js";
-import { MOTIF_REFUS_MAX } from "./regles.js";
+import { MOTIF_REFUS_MAX, SEANCES_MAX_PAR_DEPOT } from "./regles.js";
 import { accorder, inclureLignes, presenterDepot, presenterDepotFile } from "./vues.js";
 
 /**
@@ -50,7 +50,12 @@ export const lireFichier = async (user, id, contexte = null) => {
     return { depot, flux };
 };
 
-const entiersDe = (valeur) => (Array.isArray(valeur) ? valeur.map(Number) : []);
+/** Les absences acceptées : un tableau d'entiers positifs, trente au plus (vide permis : refus total). Sinon 400. */
+const entiersDe = (valeur) => {
+    const valide = Array.isArray(valeur) && valeur.length <= SEANCES_MAX_PAR_DEPOT && valeur.every((n) => Number.isInteger(n) && n > 0);
+    if (!valide) throw new ErreurMetier(`Les absences acceptées se donnent en une liste de numéros (${SEANCES_MAX_PAR_DEPOT} au plus)`, 400, "SEANCES_INVALIDES");
+    return valeur;
+};
 
 /** Le motif d'un refus : obligatoire dès qu'une absence est refusée, 300 caractères au plus, espaces resserrés. */
 const lireMotif = (valeur) => {
@@ -109,6 +114,8 @@ const prevenir = async (depot, acceptees, refusees) => {
  */
 export const decider = async (user, id, corps = {}, contexte = null) => {
     const demandees = entiersDe(corps.seances_acceptees);
+    // Un motif qui n'est pas un texte est refusé même si tout est accepté : jamais « [object Object] » en base
+    if (corps.motif != null && typeof corps.motif !== "string") throw new ErreurMetier("Le motif est un texte", 400, "MOTIF_INVALIDE");
     const { depot, acceptees, refusees } = await enTransaction(async (transaction) => {
         const verrouille = await JustificatifAbsence.findByPk(id, { lock: transaction.LOCK.UPDATE, transaction });
         if (!verrouille) throw introuvable();

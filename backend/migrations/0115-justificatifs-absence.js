@@ -70,8 +70,16 @@ export const up = async ({ queryInterface }) => {
     await indexer(queryInterface, LIGNES, ["id_justificatif"], { name: "justificatif_seance_depot" });
 };
 
-/** Retire les rattachements, puis les dépôts (ordre inverse de leurs liens). */
+/**
+ * Retire les rattachements, puis les dépôts (ordre inverse de leurs liens). REFUSE s'il reste un dépôt :
+ * effacer les lignes laisserait dans MinIO des fichiers (de santé possibles) que plus aucune purge ne
+ * retrouve, et perdrait les décisions. Vider d'abord par la purge et l'effacement des comptes.
+ */
 export const down = async ({ queryInterface }) => {
+    if (await queryInterface.tableExists(DEPOTS)) {
+        const [[{ restants }]] = await queryInterface.sequelize.query(`SELECT COUNT(*) AS restants FROM \`${DEPOTS}\``);
+        if (Number(restants) > 0) throw new Error(`0115 : la table contient encore ${restants} dépôt${Number(restants) > 1 ? "s" : ""}. Le retour arrière est refusé : il laisserait des fichiers sans ligne dans le stockage.`);
+    }
     if (await queryInterface.tableExists(LIGNES)) await queryInterface.dropTable(LIGNES);
     if (await queryInterface.tableExists(DEPOTS)) await queryInterface.dropTable(DEPOTS);
 };

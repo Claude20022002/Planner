@@ -1,3 +1,4 @@
+import { Op } from "sequelize";
 import { JustificatifAbsence, JustificatifSeance } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { journaliser } from "../journalSecurite.js";
@@ -19,10 +20,10 @@ const effacerLeFichier = async (depot, maintenant) => {
 
 /** Passage quotidien : efface les fichiers dont l'échéance est atteinte. Rend leur nombre. */
 export const purgerJustificatifs = async (maintenant = new Date(), contexte = null) => {
-    const gardes = await JustificatifAbsence.findAll({ where: { fichier_efface_le: null } });
+    const gardes = await JustificatifAbsence.findAll({ where: { fichier_efface_le: null, cle_objet: { [Op.ne]: null } } });
     let retires = 0;
     for (const depot of gardes) {
-        if (!depot.cle_objet || !fichierEchu(depot.decide_le ?? depot.createdAt, maintenant)) continue;
+        if (!fichierEchu(depot.decide_le ?? depot.createdAt, maintenant)) continue;
         try {
             await effacerLeFichier(depot, maintenant);
             retires += 1;

@@ -120,6 +120,76 @@ describe("accepter, refuser", () => {
     });
 });
 
+describe("corps de décision invalide", () => {
+    const sansChangement = async (depot) => {
+        expect((await JustificatifAbsence.findByPk(depot.id)).statut).toBe("en_attente");
+        expect(await JustificatifSeance.count({ where: { id_justificatif: depot.id, accepte: null } })).toBe(depot.seances.length);
+    };
+
+    test.each([
+        ["une chaîne", "12"],
+        ["un objet", { a: 1 }],
+        ["un nombre seul", 12],
+        ["rien", undefined],
+        ["un nul", null],
+        ["un négatif", [-1]],
+        ["zéro", [0]],
+        ["une décimale", [1.5]],
+        ["des numéros écrits en texte", ["12"]],
+        ["un tableau dans le tableau", [[1]]],
+    ])("seances_acceptees : %s donne 400 SEANCES_INVALIDES, jamais un refus total silencieux", async (_, valeur) => {
+        const depot = await deposer("a1");
+        const reponse = await decider(depot, { ...(valeur === undefined ? {} : { seances_acceptees: valeur }), motif: "Motif" });
+        expect(reponse.status).toBe(400);
+        expect(reponse.body.code).toBe("SEANCES_INVALIDES");
+        await sansChangement(depot);
+    });
+
+    test("plus de trente absences acceptées : 400", async () => {
+        const depot = await deposer("a1");
+        const reponse = await decider(depot, { seances_acceptees: Array.from({ length: 31 }, (_, i) => i + 1) });
+        expect(reponse.status).toBe(400);
+        expect(reponse.body.code).toBe("SEANCES_INVALIDES");
+        await sansChangement(depot);
+    });
+
+    test.each([
+        ["un objet", { a: 1 }],
+        ["un tableau", ["x"]],
+        ["un nombre", 5],
+        ["un booléen", true],
+    ])("motif : %s donne 400 MOTIF_INVALIDE, même si tout est accepté, et rien n'est gardé", async (_, motif) => {
+        const depot = await deposer("a1");
+        for (const acceptees of [ids("a1"), []]) {
+            const reponse = await decider(depot, { seances_acceptees: acceptees, motif });
+            expect(reponse.status).toBe(400);
+            expect(reponse.body.code).toBe("MOTIF_INVALIDE");
+        }
+        await sansChangement(depot);
+        expect((await JustificatifAbsence.findByPk(depot.id)).motif_refus).toBeNull();
+    });
+});
+
+describe("retrait d'un dépôt", () => {
+    test("un dépôt déjà traité ne se retire plus : 409, le fichier et la décision restent", async () => {
+        const depot = await deposer("a1");
+        await decider(depot, { seances_acceptees: ids("a1") });
+        const reponse = await (await loginAs(d.etu)).send("delete", `${BASE}/${depot.id}`);
+        expect(reponse.status).toBe(409);
+        expect(reponse.body.code).toBe("DEJA_TRAITE");
+        expect(await JustificatifAbsence.findByPk(depot.id)).toMatchObject({ statut: "traite" });
+        expect(d.s3.objets.size).toBe(1);
+        expect((await etat("a1")).etat).toBe("justifiee");
+    });
+
+    test("un dépôt en attente se retire, fichier compris", async () => {
+        const depot = await deposer("a1");
+        expect((await (await loginAs(d.etu)).send("delete", `${BASE}/${depot.id}`)).status).toBe(200);
+        expect(await JustificatifAbsence.findByPk(depot.id)).toBeNull();
+        expect(d.s3.objets.size).toBe(0);
+    });
+});
+
 describe("redépôt après un refus", () => {
     test("l'absence refusée reprend un nouveau dépôt ; l'ancien, vide, part avec son fichier", async () => {
         const premier = await deposer("a1", "a2");
