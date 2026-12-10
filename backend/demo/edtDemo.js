@@ -3,7 +3,8 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
 import { Op } from "sequelize";
-import sequelize, { testConnection } from "../config/db.js";
+import { contexteCourant } from "../contexte/etablissement.js";
+import { enTransaction } from "../models/acces.js";
 import { Affectation, Appartenir, Campus, Cours, Creneau, Enseignant, Evenement, Groupe, Salle, Users } from "../models/index.js";
 import { creerNotification } from "../utils/notificationHelper.js";
 import { hashPassword } from "../utils/passwordHelper.js";
@@ -48,7 +49,7 @@ export const chargerEdtDemo = async (donnees, { remplacer = false } = {}) => {
     const campus = donnees.campus ? await Campus.findOne({ where: { code: donnees.campus } }) : await Campus.findOne();
     if (!admin || !campus) throw new Error("Il faut un administrateur et un campus dans la base.");
 
-    return sequelize.transaction(async () => {
+    return enTransaction(async () => {
         const bilan = { retirees: 0, seances: 0, cours: 0, evenements: 0 };
         if (remplacer) {
             const { du, au } = periode(donnees.seances);
@@ -110,12 +111,13 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
         process.exit(1);
     }
     try {
-        await testConnection();
+        // Connexion de l’établissement par défaut (models/index.js), comme le serveur
+        await contexteCourant().sequelize.authenticate();
         const bilan = await chargerEdtDemo(JSON.parse(fs.readFileSync(fichier, "utf8")), { remplacer: process.argv.includes("--remplacer") });
         console.log(`Emploi du temps de démo : ${bilan.seances} séance(s) ajoutée(s), ${bilan.cours} cours créé(s), ${bilan.evenements} événement(s) ajouté(s), ${bilan.retirees} ancienne(s) séance(s) retirée(s), ${bilan.alertes ?? 0} alerte(s) envoyée(s).`);
         // L'envoi push d'une alerte part après l'écriture : le laisser finir avant de fermer la connexion
         if (bilan.alertes) await new Promise((fin) => setTimeout(fin, 3000));
     } finally {
-        await sequelize.close();
+        await contexteCourant().sequelize.close();
     }
 }
