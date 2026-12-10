@@ -11,7 +11,7 @@ import { formatDe, formatTaille } from '../documents/fichiers';
 import { useTheme } from '../theme';
 import Icone from '../ui/Icone';
 import Bloc, { LigneBloc, VideBloc, useBloc } from './Bloc';
-import { derniersSupports } from './donnees';
+import { derniersSupports, routeTousSupports } from './donnees';
 
 export default function BlocSupports({ classe, nomCours, code }) {
   const { t } = useTranslation();
@@ -21,7 +21,7 @@ export default function BlocSupports({ classe, nomCours, code }) {
   const charger = useCallback(() => chargerEspaceCours(classe.idCours, classe.idGroupe), [classe.idCours, classe.idGroupe]);
   const { etat, donnees, recharger } = useBloc(charger, Boolean(classe));
   const supports = derniersSupports(donnees);
-  const tous = () => router.push({ pathname: '/cours/[classe]', params: { classe: `${classe.idCours}-${classe.idGroupe}`, nom: nomCours ?? '', ligne: code ?? '' } });
+  const tous = () => router.push(routeTousSupports(classe, nomCours, code));
   return (
     <Bloc titre={t('app.seance.supports')} etat={etat} recharger={recharger} action={supports.length ? { libelle: t('app.seance.tousSupports'), onPress: tous } : null}>
       {!supports.length ? <VideBloc>{t('app.seance.aucunSupport')}</VideBloc> : null}

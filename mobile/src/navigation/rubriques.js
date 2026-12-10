@@ -5,7 +5,7 @@
  * les notes (VSC-08) et les demandes de documents (DOC-01) quand le serveur les fournira.
  */
 export const RUBRIQUES_ETUDES = [
-  { cle: 'cours', chemin: '/bibliotheque' },
+  { cle: 'cours', chemin: '/cours' },
   { cle: 'absences', chemin: '/etudes/absences' },
   { cle: 'examens', chemin: '/etudes/examens' },
   { cle: 'calendrier', chemin: '/etudes/calendrier' },

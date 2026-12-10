@@ -71,3 +71,9 @@ export const etatDErreur = (erreur) => {
   if ([403, 404, 503].includes(erreur?.status)) return 'absent';
   return 'erreur';
 };
+
+/** « Tous les supports » : l'espace du cours, ouvert sur sa partie Supports (conception cours et supports, § 12, point 6) */
+export const routeTousSupports = (classe, nomCours, code) => ({
+  pathname: '/cours/[classe]',
+  params: { classe: `${classe.idCours}-${classe.idGroupe}`, nom: nomCours ?? '', ligne: code ?? '', partie: 'supports' },
+});
