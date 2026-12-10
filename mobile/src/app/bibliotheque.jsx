@@ -3,15 +3,15 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, TextInp
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import Ecran, { Message } from '../../board/Ecran';
-import { chargerAvisStage, chargerIdeesProjet, chargerMesCours, chargerSeances, chargerSupports, rechercherDocuments } from '../../api/donnees';
-import Etagere, { Couverture, useLargeurCouverture } from '../../bibliotheque/Etagere';
-import CarteStage from '../../bibliotheque/CarteStage';
-import CarteIdee from '../../bibliotheque/CarteIdee';
-import CarteOffresStage from '../../bibliotheque/CarteOffresStage';
-import { formatDe, formatTaille } from '../../documents/fichiers';
-import { CIBLE_TACTILE, creerStyles, espace, lineColor, useTheme } from '../../theme';
-import { useMargeOnglets } from '../../verre/Verre';
+import Ecran, { Message } from '../board/Ecran';
+import { chargerAvisStage, chargerIdeesProjet, chargerMesCours, chargerSeances, chargerSupports, rechercherDocuments } from '../api/donnees';
+import Etagere, { Couverture, useLargeurCouverture } from '../bibliotheque/Etagere';
+import CarteStage from '../bibliotheque/CarteStage';
+import CarteIdee from '../bibliotheque/CarteIdee';
+import CarteOffresStage from '../bibliotheque/CarteOffresStage';
+import { formatDe, formatTaille } from '../documents/fichiers';
+import { CIBLE_TACTILE, creerStyles, espace, lineColor, useTheme } from '../theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const JOURS_MODULES = 42;
 const DELAI_RECHERCHE_MS = 350;
@@ -54,7 +54,8 @@ const lireBibliotheque = async () => {
 export default function Bibliotheque() {
   const { couleurs } = useTheme();
   const styles = useStyles();
-  const margeBas = useMargeOnglets();
+  // Page de la pile : plus de barre d'onglets dessous, seulement la zone du geste du téléphone
+  const margeBas = useSafeAreaInsets().bottom + 16;
   const { t } = useTranslation();
   const router = useRouter();
   const largeur = useLargeurCouverture();

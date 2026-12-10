@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +9,6 @@ import ScanLine from 'lucide-react-native/icons/scan-line';
 import { aujourdhui as aujourdhuiEcole } from '../../../../shared/dates.js';
 import { formatDayLabel, toLocalISODate } from '../../../../shared/session.js';
 import { useAuth } from '../../auth/AuthContext';
-import { useMargeOnglets } from '../../verre/Verre';
 import '../../a/textes';
 import BandeJours from '../../a/BandeJours';
 import CarteMoment from '../../a/CarteMoment';
@@ -26,9 +25,11 @@ import useMaintenant from '../../a/useMaintenant';
  * et les boutons texte « Scanner » et « Nouveautés 3 » ; puis la carte du moment (aujourd'hui
  * seulement), la bande des sept jours et le fil du jour choisi. Sans réseau, la copie gardée sur le
  * téléphone, avec son heure. Côté étudiant pour l'instant : l'enseignant suit le lot 2 du socle.
- * Toucher une séance ouvre son cours (supports) en attendant la page de la séance.
+ * Toucher une séance ouvre son cours (supports) en attendant la page de la séance. Une alerte de
+ * report ouvre Maintenant sur le jour de la nouvelle date (« /?date=AAAA-MM-JJ », alertes/liens.js).
  */
 
+const JOUR_ISO = /^\d{4}-\d{2}-\d{2}$/;
 const majuscule = (texte) => texte.charAt(0).toUpperCase() + texte.slice(1);
 
 export default function Maintenant() {
@@ -38,8 +39,14 @@ export default function Maintenant() {
   const { palette, textes } = useStyleA();
   const reduire = useReducedMotion();
   const marges = useSafeAreaInsets();
-  const margeBas = useMargeOnglets();
-  const [choisi, setChoisi] = useState(() => aujourdhuiEcole());
+  const { date } = useLocalSearchParams();
+  const [choisi, setChoisi] = useState(() => (JOUR_ISO.test(date ?? '') ? date : aujourdhuiEcole()));
+  // Une alerte touchée pendant que l'onglet est ouvert : le jour de son lien (ajusté au rendu, sans effet)
+  const [dateLue, setDateLue] = useState(date);
+  if (date !== dateLue) {
+    setDateLue(date);
+    if (JOUR_ISO.test(date ?? '')) setChoisi(date);
+  }
   const { donnees, aJour, etat, maintenant, recharger, rafraichir } = useMaintenant(utilisateur, choisi);
   const jour = toLocalISODate(maintenant);
 
@@ -65,8 +72,7 @@ export default function Maintenant() {
   return (
     <View style={[styles.ecran, { backgroundColor: palette.fond }]}>
       <ScrollView
-        contentContainerStyle={[styles.contenu, { paddingTop: marges.top + ESPACE.s, paddingBottom: margeBas }]}
-        scrollIndicatorInsets={{ bottom: margeBas }}
+        contentContainerStyle={[styles.contenu, { paddingTop: marges.top + ESPACE.s }]}
         refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={rafraichir} tintColor={palette.accent} colors={[palette.accent]} />}
       >
         <View style={styles.entete}>
@@ -117,7 +123,7 @@ export default function Maintenant() {
 const styles = StyleSheet.create({
   ecran: { flex: 1 },
   barreEtat: { position: 'absolute', top: 0, left: 0, right: 0 },
-  contenu: { paddingHorizontal: ESPACE.m, gap: ESPACE.m },
+  contenu: { paddingHorizontal: ESPACE.m, paddingBottom: ESPACE.l, gap: ESPACE.m },
   entete: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: ESPACE.s },
   titre: { flexShrink: 1 },
   boutons: { flexDirection: 'row', flexWrap: 'wrap' },

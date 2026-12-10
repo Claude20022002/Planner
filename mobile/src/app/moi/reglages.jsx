@@ -8,14 +8,15 @@ import { useAuth } from '../../auth/AuthContext';
 import { changerLangue } from '../../i18n';
 import { desinscrireDesNotifications, inscrireAuxNotifications, notificationsActives } from '../../push';
 import { CIBLE_TACTILE, creerStyles, espace, MODES, usePreferenceTheme, useTheme } from '../../theme';
-import { useMargeOnglets } from '../../verre/Verre';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ajouterAuCalendrier } from '../../agenda';
 
 /** Compte : profil, apparence (automatique, clair ou sombre), langue, notifications, téléphone de l'appel, déconnexion. */
 export default function Compte() {
   const { couleurs } = useTheme();
   const styles = useStyles();
-  const margeBas = useMargeOnglets();
+  // Page de la pile : plus de barre d'onglets dessous, seulement la zone du geste du téléphone
+  const margeBas = useSafeAreaInsets().bottom + 16;
   const { t, i18n } = useTranslation();
   const { utilisateur, deconnexion } = useAuth();
   const router = useRouter();
