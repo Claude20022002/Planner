@@ -1,7 +1,8 @@
-# API des documents vérifiables (DOC-01 et DOC-02)
+# API des documents vérifiables (DOC-01, DOC-02 et DOC-03)
 
 Conception : [doc-01-certificats.md](../conception/documents/doc-01-certificats.md) et
-[doc-02-diplomes.md](../conception/documents/doc-02-diplomes.md) (visa du 30 novembre 2026).
+[doc-02-diplomes.md](../conception/documents/doc-02-diplomes.md) (visa du 30 novembre 2026) ;
+[doc-03-demandes.md](../conception/documents/doc-03-demandes.md) pour les demandes (validé le 9 décembre 2026).
 Règles partagées par le serveur, le site et l'application : `shared/documents.js`.
 Format des erreurs : [ERREURS.md](ERREURS.md) — un écran réagit au `code`, jamais au texte du `message`.
 
@@ -87,7 +88,7 @@ GET /api/documents/modeles
 { "data": [
   { "id": 1, "type": "certificat_scolarite", "titre": "Certificat de scolarité",
     "corps": "L'établissement {{ecole}} atteste que {{prenom}} {{nom}}…",
-    "demandable": false, "validite_jours": null, "actif": true,
+    "demandable": false, "validite_jours": null, "delai_jours": null, "actif": true,
     "champs_publics": ["type", "titre", "ecole.nom", "personne.nom", "personne.prenom", "delivre_le", "code", "texte"],
     "cree_le": "2026-12-06T09:00:00.000Z", "modifie_le": "2026-12-06T09:00:00.000Z" }
 ] }
@@ -103,12 +104,14 @@ départ (certificat de scolarité, attestation d'assiduité, relevé d'inscripti
 cycle — textes neutres, `demandable: false`, désactivables). L'opération est idempotente : une
 seconde lecture ne double rien, et des modèles déjà écrits par l'école ne sont jamais remplacés.
 
-Corps : `{ code_type, titre, corps_modele, validite_jours?, demandable?, actif?, champs_publics? }`. En
+Corps : `{ code_type, titre, corps_modele, validite_jours?, delai_jours?, demandable?, actif?, champs_publics? }`. En
 `PUT`, seuls les champs fournis changent, et le résultat est revalidé. `validite_jours` vide ou
 `null` : le document n'expire pas.
 
 - `code_type` : `certificat_scolarite`, `attestation`, `releve` ou `diplome` ;
 - `titre` : 3 à 150 caractères ; `corps_modele` : 20 à 8 000 caractères ; `validite_jours` : 1 à 3 650 ;
+- `delai_jours` (DOC-03) : délai indicatif de traitement d'une demande, 1 à 365 jours, ou vide ; montré
+  à l'étudiant qui demande, rien d'affiché sans valeur. `demandable: true` ouvre le modèle aux demandes ;
 - variables du corps : `nom`, `prenom`, `numero_etudiant`, `niveau`, `filiere`, `mention`, `annee`,
   `date_delivrance`, `ecole`, `titre`. Une variable inconnue ou vide ne laisse rien sur le papier.
 - `champs_publics` (DOC-02) : liste ordonnée de clés que la page publique a le droit de montrer,
@@ -218,9 +221,137 @@ nosniff` et `Cache-Control: no-store`.
 | 502 | — | le stockage objet n'a pas répondu (dépôt) |
 | 403 | — | appelant qui n'est pas de l'administration |
 
+## Demandes de documents (DOC-03)
+
+Base : `/api/demandes-documents`, avec session. L'étudiant demande un document d'un modèle
+`demandable` et actif, puis suit la demande ; l'**administration** traite la file. Règles partagées :
+`ETATS_DEMANDE`, `MOTIFS_BLOCAGE`, `LIMITES_DEMANDE`, `transitionPermise` et `limiteDemande` dans
+`shared/documents.js`.
+
+| Route | Méthode | Qui | Rôle |
+|---|---|---|---|
+| `/api/demandes-documents/modeles` | GET | étudiant, administration | modèles demandables et actifs |
+| `/api/demandes-documents` | POST | étudiant ; administration avec `id_user` (guichet) | créer une demande |
+| `/api/demandes-documents` | GET | étudiant : les siennes ; administration : la file | liste |
+| `/api/demandes-documents/:id` | GET | l'étudiant concerné, administration | une demande et sa frise |
+| `/api/demandes-documents/:id/retirer` | POST | l'étudiant concerné | si `envoyee` ou `bloquee` |
+| `/api/demandes-documents/:id/prendre` | POST | administration | `envoyee` → `en_cours` |
+| `/api/demandes-documents/:id/bloquer` | POST | administration | `envoyee` ou `en_cours` → `bloquee` |
+| `/api/demandes-documents/:id/debloquer` | POST | administration | `bloquee` → `en_cours` |
+| `/api/demandes-documents/:id/refuser` | POST | administration | `envoyee`, `en_cours` ou `bloquee` → `refusee` |
+| `/api/demandes-documents/:id/delivrer` | POST | administration | `en_cours` → `prete` |
+
+Une demande d'un autre étudiant répond **404**, comme une demande inexistante : la réponse ne dit
+pas si elle existe. Un compte qui n'est ni étudiant ni administration reçoit 403 sur la création et
+la liste.
+
+### États
+
+`envoyee` → `en_cours` → `prete`. Avant `prete` : `bloquee` (motif et action attendue), puis retour à
+`en_cours`, où la demande reprend sans rien refaire ; `refusee` (motif) ; `retiree` (par l'étudiant,
+seulement en `envoyee` ou `bloquee`). `prete`, `refusee` et `retiree` sont finaux. Chaque changement
+ajoute une étape à la frise.
+
+### Modèles demandables
+
+```json
+{ "data": [ { "id": 1, "type": "certificat_scolarite", "titre": "Certificat de scolarité", "delai_jours": 3 } ] }
+```
+
+### Créer
+
+```
+POST /api/demandes-documents
+{ "id_modele": 1, "usage": "stage" }
+```
+
+`usage` : facultatif, 300 caractères au plus. L'étudiant demande toujours pour lui-même : un `id_user`
+qu'il enverrait est ignoré. Au guichet, l'administration ajoute `"id_user": 12` (un étudiant) ;
+l'étudiant reçoit alors l'alerte « Demande enregistrée au guichet ». Une demande que l'étudiant crée
+lui-même ne lui envoie pas d'alerte.
+
+Réponse **201** : la demande et sa frise.
+
+```json
+{ "id": 4, "etat": "envoyee", "usage": "stage",
+  "motif_code": null, "motif_libelle": null, "motif_texte": null,
+  "id_document": null, "guichet": false,
+  "modele": { "id": 1, "type": "certificat_scolarite", "titre": "Certificat de scolarité", "delai_jours": 3 },
+  "cree_le": "2099-03-15T10:00:00.000Z", "modifie_le": "2099-03-15T10:00:00.000Z",
+  "etapes": [ { "etat": "envoyee", "motif_code": null, "motif_libelle": null, "motif_texte": null, "le": "2099-03-15T10:00:00.000Z" } ] }
+```
+
+Pour l'administration, la réponse ajoute `id_user`, `etudiant` (`{ nom, prenom }`) et, sur chaque
+étape, `par` (qui a fait le geste). L'étudiant ne voit ni l'un ni l'autre.
+
+| Statut | `code` | Quand |
+|---|---|---|
+| 400 | `MODELE_NON_DEMANDABLE` | modèle inconnu, désactivé, ou non `demandable` |
+| 400 | `DEMANDE_INVALIDE` | `usage` trop long ; au guichet, `id_user` absent ou compte qui n'est pas un étudiant |
+| 404 | — | au guichet, étudiant inconnu |
+| 409 | `DEMANDE_EN_DOUBLE` | une demande de ce modèle est déjà ouverte pour cet étudiant |
+| 409 | `DEMANDES_TROP_NOMBREUSES` | l'étudiant a déjà 5 demandes ouvertes |
+| 409 | `COMPTE_ANONYMISE` | le compte a été anonymisé |
+
+### Lister
+
+```
+GET /api/demandes-documents?etat=bloquee&id_user=12
+```
+
+L'étudiant reçoit ses demandes, des plus récentes aux plus anciennes. L'administration reçoit la
+file, **des plus anciennes aux plus récentes**, filtrée par `id_user` et par `etat` : un état de la
+liste, ou `ouvertes` (`envoyee`, `en_cours` et `bloquee`). Au plus 200 demandes, sans les étapes.
+Un état inconnu répond `400 DEMANDE_INVALIDE`.
+
+### Gestes de la scolarité
+
+```
+POST /api/demandes-documents/4/bloquer
+{ "motif": "situation_financiere", "texte": "Passez à la scolarité régulariser votre dossier." }
+```
+
+`bloquer` et `refuser` exigent `motif`, pris dans `situation_administrative`,
+`situation_financiere`, `piece_manquante` ou `autre`, et `texte`, de 5 à 500 caractères : c'est ce
+que l'étudiant lit, avec le libellé du motif. **Aucun montant** ni aucune donnée financière n'est
+écrit par le serveur (plan, Q7).
+
+`delivrer` accepte `{ "filiere"?, "mention"? }`, comme la délivrance directe. Il passe par
+`POST /api/documents` (même modèle actif, même sceau, même code), puis lie le document :
+`id_document` est rempli, et l'étudiant le relit par `GET /api/documents/:id`. Deux guichets qui
+délivrent la même demande en même temps ne créent qu'un document : le second reçoit 409.
+
+Réponse **200** : la demande et sa frise.
+
+| Statut | `code` | Quand |
+|---|---|---|
+| 400 | `MOTIF_INVALIDE` | `motif` hors de la liste, ou `texte` absent ou hors bornes |
+| 403 | — | geste de la scolarité par un non-administrateur ; `retirer` par l'administration |
+| 404 | — | demande inconnue, ou qui n'est pas celle de l'étudiant (`retirer`) |
+| 409 | `ETAT_INCOMPATIBLE` | geste impossible dans l'état courant. Exemple : « Cette demande est retirée : elle ne peut pas être délivrée » |
+| 404, 409 | — , `COMPTE_ANONYMISE` | à la délivrance : modèle désactivé entre-temps, compte anonymisé (erreurs de `POST /api/documents`) |
+
+### Alertes
+
+Chaque geste de la scolarité crée une alerte pour l'étudiant, avec son push, et le lien
+`/demandes/<id>` :
+
+| Geste | Titre | Type |
+|---|---|---|
+| guichet (création) | Demande enregistrée au guichet | `info` |
+| `prendre` | Demande prise en charge | `info` |
+| `bloquer` | Demande bloquée (message : le libellé du motif et le texte) | `warning` |
+| `debloquer` | Demande débloquée | `info` |
+| `refuser` | Demande refusée (message : le libellé du motif et le texte) | `error` |
+| `delivrer` | Votre document est prêt | `success` |
+
+Le retrait n'envoie pas d'alerte, puisque c'est l'étudiant qui le fait. Aucun courriel n'est envoyé
+(plan, Q11).
+
 ## Ce que cette API ne fait pas encore
 
-- pas de demande par l'étudiant (`DemandeDocument`, plan Q5, non bloquant) ;
+- pas de blocage automatique d'une demande d'après le solde de FIN (DOC-03, après FIN-02), ni de
+  frais pour un document ;
 - pas de remplacement automatique d'un document révoqué : `statut` `remplace` existe mais aucune
   route ne le pose aujourd'hui ;
 - pas de partage de l'archive avec l'étudiant (route réservée à l'administration) ;

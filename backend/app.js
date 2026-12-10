@@ -74,6 +74,8 @@ import ancienRoutes from "./routes/ancienRoutes.js";
 import conventionStageRoutes from "./routes/conventionStageRoutes.js";
 // Documents vérifiables (DOC-01, docs/conception/documents/doc-01-certificats.md)
 import documentRoutes, { documentsPubliques } from "./routes/documentRoutes.js";
+// Demandes de documents et leur suivi (DOC-03, docs/conception/documents/doc-03-demandes.md)
+import demandeDocumentRoutes from "./routes/demandeDocumentRoutes.js";
 // Bibliothèque : l'API des documents (BIB-06, docs/api/bibliotheque.md)
 import bibliothequeRoutes from "./routes/bibliothequeRoutes.js";
 import { mesurerRequetes } from "./middleware/mesureMiddleware.js";
@@ -246,6 +248,7 @@ app.use("/api/idees-projet", ideeProjetRoutes);
 app.use("/api/anciens", ancienRoutes);
 app.use("/api/conventions-stage", conventionStageRoutes);
 app.use("/api/documents", documentRoutes);
+app.use("/api/demandes-documents", demandeDocumentRoutes);
 // Suivi de la convention : chemins à deux segments après l'identifiant, ils ne recouvrent pas /:id
 app.use("/api/conventions-stage", suiviStageRoutes);
 // Bibliothèque : l'API des documents (BIB-06, docs/api/bibliotheque.md)
