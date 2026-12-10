@@ -5,11 +5,13 @@
 | Module | [MOB](../../plan/modules/MOB-application.md), lot serveur de la version C, avec QUA et les modules propriétaires |
 | Branche | `fix/dep-controle-depots` |
 | Rédigé par | Codex, le 2026-12-10 |
-| **Validé** | En attente du visa de Claude20022002 |
+| **Validé** | par Claude20022002 le 2026-12-10 |
 
 ## Objet
 
 Chaque entrée serveur qui reçoit un fichier applique une liste fermée de formats, une limite d'octets et un contrôle du contenu avant son stockage, sa transmission ou son analyse. Les droits de dépôt et de lecture de chaque module s'appliquent. L'avenant 4 de la version C (§ 12, `docs/conception/application/mob-ab-c-avenant-4.md` sur `origin/feat/mob-ab-c`) confie l'aperçu mobile à M8 et le contrôle serveur à S6.
+
+Périmètre confirmé le 10 décembre. Les deux routes de cours relayées vers StudyLib relèvent de BIB-07. S6 livre le contrôle et les neuf autres routes.
 
 ## Inventaire sur `1db71491`
 
@@ -37,11 +39,11 @@ Le Studio peut aussi importer des médias depuis ClassQuiz. `studio/mediasClassQ
 
 | N° | Question | Proposition | Réponse du chef |
 |---|---|---|---|
-| 1 | Quel périmètre pour les dépôts de cours, alors que StudyLib est arrêtée sur C ? | Conserver les deux entrées, les raccorder au dépôt natif avec BIB-07 et coordonner la bascule du contrat multipart avec ses clients et son propriétaire. Exiger le contrôle avant toute écriture. Si BIB-07 est différée, décider du traitement de ces deux routes avant le code S6. | En attente |
-| 2 | Quels formats Office livrer ? | Conserver DOC, DOCX, PPT et PPTX là où ils sont permis. Vérifier la famille à l'intérieur du conteneur, avec lecture bornée. Si la preuve pour DOC/PPT reste insuffisante avec les outils existants, soumettre leur retrait au chef, après vérification des usages. | En attente |
-| 3 | Quels statuts pour un fichier refusé ? | Répondre 400 pour les deux fichiers renommés demandés, une incohérence de format, un format connu mais exclu de la liste de la route ou un corps vide/mal formé. Garder 413 au-delà du plafond et réserver 415 aux types de requête inconnus. Recenser et adapter les clients qui attendent spécifiquement 415. | En attente |
-| 4 | Que faire des clients qui déclarent un type générique ou donnent un type audio/vidéo voisin ? | Conserver le transport générique du logo et vérifier sa compatibilité sur le client web. Pour les autres routes, faire correspondre le type déclaré au format vérifié. Conserver les alias audio documentés et vérifier que le conteneur comporte les pistes compatibles avec le type et sa limite. | En attente |
-| 5 | Où livrer les contrôles S1, S2 et S5 ? | S6 livre le contrôle réutilisable. Chaque lot propriétaire fixe ses types, ses seuils, les droits et la garde de ses pièces avec le chef, puis livre les mêmes régressions sur chacune de ses routes. | En attente |
+| 1 | Quel périmètre pour les dépôts de cours, alors que StudyLib est arrêtée sur C ? | Conserver les deux entrées, les raccorder au dépôt natif avec BIB-07 et coordonner la bascule du contrat multipart avec ses clients et son propriétaire. Exiger le contrôle avant toute écriture. Si BIB-07 est différée, décider du traitement de ces deux routes avant le code S6. | oui, la proposition (chef, 10 déc.) |
+| 2 | Quels formats Office livrer ? | Conserver DOC, DOCX, PPT et PPTX là où ils sont permis. Vérifier la famille à l'intérieur du conteneur, avec lecture bornée. Si la preuve pour DOC/PPT reste insuffisante avec les outils existants, soumettre leur retrait au chef, après vérification des usages. | oui, la proposition (chef, 10 déc.) |
+| 3 | Quels statuts pour un fichier refusé ? | Répondre 400 pour les deux fichiers renommés demandés, une incohérence de format, un format connu mais exclu de la liste de la route ou un corps vide/mal formé. Garder 413 au-delà du plafond et réserver 415 aux types de requête inconnus. Recenser et adapter les clients qui attendent spécifiquement 415. | oui, la proposition (chef, 10 déc.) |
+| 4 | Que faire des clients qui déclarent un type générique ou donnent un type audio/vidéo voisin ? | Conserver le transport générique du logo et vérifier sa compatibilité sur le client web. Pour les autres routes, faire correspondre le type déclaré au format vérifié. Conserver les alias audio documentés et vérifier que le conteneur comporte les pistes compatibles avec le type et sa limite. | oui, la proposition (chef, 10 déc.) |
+| 5 | Où livrer les contrôles S1, S2 et S5 ? | S6 livre le contrôle réutilisable. Chaque lot propriétaire fixe ses types, ses seuils, les droits et la garde de ses pièces avec le chef, puis livre les mêmes régressions sur chacune de ses routes. | oui, la proposition (chef, 10 déc.) |
 
 ## Solution proposée
 
@@ -59,8 +61,8 @@ Fichiers à ouvrir au visa, par responsabilité. Contrôle partagé dans `backen
 
 ## Vérification et livraison
 
-- Pour les 11 routes, tester un contenu de type exécutable inerte déclaré PDF et une image valide déclarée DOCX. Attendre 400 selon Q3 si la proposition est validée. Tester un fichier réel autorisé sur chacune et couvrir les différents formats par tests unitaires. Vérifier que les refus n'écrivent aucun objet ou métadonnée et ne déclenchent aucun traitement IA. Pour une nouvelle section de cours, effectuer la vérification avant sa création ou regrouper les écritures dans une opération compensable.
-- Ajouter les cas pertinents par route. Corps vide, plafond exact et dépassement, mauvais type, Office incomplet ou d'une autre famille, lecture d'archive bornée, fichier valide déjà pris en charge, type générique du logo, limites par famille de média et demande IA sans fichier. Simuler les réponses ClassQuiz et le stockage, et couvrir les deux entrées de cours jusqu'au service natif retenu.
+- Pour les neuf routes S6, tester un contenu de type exécutable inerte déclaré PDF et une image valide déclarée DOCX. Attendre 400 selon Q3. Tester un fichier réel autorisé sur chacune et couvrir les différents formats par tests unitaires. Vérifier que les refus n'écrivent aucun objet ou métadonnée et ne déclenchent aucun traitement IA.
+- Ajouter les cas pertinents par route. Corps vide, plafond exact et dépassement, mauvais type, Office incomplet ou d'une autre famille, lecture d'archive bornée, fichier valide déjà pris en charge, type générique du logo, limites par famille de média et demande IA sans fichier. Simuler les réponses ClassQuiz et le stockage,.
 - Rejouer les droits sur deux écoles et les cas hors portée dans une école. Protéger les écritures dans leur contexte d'établissement (I‑1), les accès de services voisins (I‑4/I‑5) et les téléchargements privés existants. Tester les lectures des fichiers déjà déposés. Journaliser les codes de refus sans contenu, nom de fichier ni URL signée. Étendre le masquage de `backend/middleware/loggerMiddleware.js:11–15` aux noms de fichier passés en query sur les routes de dépôt et ajouter le test correspondant.
 - EP‑4, EP‑12, EP‑14 et EP‑16 guident les refus, le maintien du contrôle serveur et les textes des clients. Pour le pilote du supérieur, R10/N3 restent à couvrir avec l'aperçu et le téléchargement M8. S6 ajoute un contrôle serveur qui s'applique aussi aux dépôts depuis un poste partagé ou administratif (EP‑18). Avec une mauvaise connexion, un envoi incomplet échoue sans publication partielle et peut être retenté. Mesurer le temps et la mémoire des vérifications sur les formats et tailles admis. Le lot n'ajoute aucun asset aux écrans (N1/EP‑19).
 - Séquencer après visa. Commencer par les tests et le contrôle commun, intégrer les dépôts natifs, puis traiter les deux routes de cours avec BIB‑07. Relire l'inventaire sur le dernier `main` avant fusion. Retour arrière par version applicative après arbitrage du chef, base et objets existants compatibles.
