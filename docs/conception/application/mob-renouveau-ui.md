@@ -191,6 +191,10 @@ Mouvement réduit (`useReducedMotion`) : état final sans transition.
 | `apercu.js` | données fictives de la galerie | — |
 | `Ecran.jsx` | coque d'écran : surface, zones sûres, marge latérale, défilement | — |
 | `Seance.jsx` | gabarit unique de séance (RI-10), commun au tableau, à la semaine et à la galerie | — |
+| `Vedette.jsx` | fiche large de la séance en vedette : la version longue du même gabarit | en cours, prochaine |
+| `Changements.jsx` | les trois changements récents, en dernier dans la journée | — |
+| `Journee.jsx` | contenu de la journée, sans lecture de données : l'écran lui donne celles du serveur, la galerie celles de l'essai | chargement, échec, vide, hors ligne |
+| `useTableau.js` | données du tableau de bord : séances et alertes du serveur, copie hors ligne, découpage de la journée | — |
 | `ChoixEcole.jsx` | premier temps de la connexion : adresse, vérification, confirmation | adresse vide, invalide, http, pas Planner, injoignable, enregistrement |
 
 ## 6. Les cinq écrans
@@ -389,3 +393,21 @@ Toutes tranchées le 9 décembre 2026, en conversation, avec le visa du plan.
 | **Comparaison ancien/nouveau** | le hub n'a qu'un bouton « Ouvrir l'application existante » ; les liens écran par écran viendront quand les cinq écrans existeront | rien |
 
 **Vérifications de l'étape 3** : `npm test` vert (73 suites, 513 tests, dont les 24 du socle et les 4 des routes) ; `npx expo lint` sans erreur (3 avertissements déjà présents dans `src/i18n.js`) ; `node scripts/verifier-neutre.mjs` vert.
+
+## 20. Écarts constatés à l'étape 4 (tableau de bord)
+
+Écrits après le visa, signalés et non supposés (§ 17).
+
+| Écart | Ce que j'ai fait | Ce qui reste à décider |
+|---|---|---|
+| **Quatre fichiers de plus que la liste du § 5** : `useTableau.js`, `Journee.jsx`, `Vedette.jsx`, `Changements.jsx` | `useTableau` est le hook de données de l'écran (choix du chef : un hook propre plutôt que `useAccueil`, qui demande aussi les supports de cours) ; `Journee` est le contenu présentatif de la journée, partagé par l'écran et la galerie ; `Vedette` est la fiche large de la prochaine séance, version longue du gabarit unique (RI-10) ; `Changements` isole les trois alertes récentes | rien : tous sont dans `mobile/src/renouveau/` |
+| **Le trait « maintenant » a deux poses** | `TraitMaintenant` accepte une `position` facultative : sans elle, il est posé dans le flux, entre la vedette et le reste du jour ; avec elle, il reste absolu, pour la semaine (étape 5) | rien |
+| **La cloche ouvre les alertes existantes** (`/alertes`) et une séance ouvre le détail existant (`/seance/[id]`) | choix du chef : aucune route existante n'est modifiée ; l'étape 7 remplacera `/alertes` par `/renouveau/alertes` | rien |
+| **Le nombre d'alertes de la cloche est un texte, et il est dans le nom accessible** | `Pastille` affiche le nombre (99+ au-delà) et le nom accessible dit « Alertes, 2 non lues » ; le test des routes résout désormais aussi les clés au pluriel avec un nombre | rien |
+| **La galerie ne montre le tableau de bord que dans son état chargé** | les quatre états de la journée sont rendus par `renouveau-tableau.test.js` ; la galerie montre l'état chargé, et ses sections « Chargement » et « État vide » montrent déjà le squelette et le vide du socle | si la galerie doit montrer les quatre états de chaque écran, ajouter trois sections à l'étape 8 |
+| **Un texte mort retiré** : `tableau.terminee` | il ne servait plus : la vedette dit « En cours » ou « Prochaine séance » | rien |
+| **Les séances fictives portent des dates** | `apercu.js` donne maintenant `start` et `end` en `Date`, comme les séances du serveur, pour que la galerie montre le temps restant ; un test vérifie que la journée d'essai est celle que produit `decouperJournee` | rien |
+| **`tableau.voirSemaine` reste inutilisé** | l'état vide n'a pas d'action tant que `/renouveau/semaine` n'existe pas (étape 5) | rien |
+| **Pas de « prochain jour de cours »** | choix du chef : le tableau de bord s'arrête à la journée du jour ; les séances du lendemain n'y apparaissent pas | rien |
+
+**Vérifications de l'étape 4** : `npm test` vert (74 suites, 523 tests, dont les 9 du tableau de bord et les 5 des routes) ; `npx expo lint` sans erreur (3 avertissements déjà présents dans `src/i18n.js`) ; `node scripts/verifier-neutre.mjs` vert.
