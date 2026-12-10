@@ -55,6 +55,12 @@ export default function Maintenant() {
     [donnees, maintenant]
   );
 
+  // Jours de la semaine affichée qui ont un cours qui a lieu (A11) ; null tant qu'elle n'est pas lue
+  const joursAvecCours = useMemo(
+    () => (aJour ? new Set(donnees.seances.filter((s) => !['annule', 'a_reprogrammer'].includes(s.status)).map((s) => s.date)) : null),
+    [aJour, donnees]
+  );
+
   const ouvrirSeance = (s) => {
     if (s.courseCode) router.push({ pathname: '/module/[code]', params: { code: s.courseCode, nom: s.course } });
   };
@@ -96,7 +102,7 @@ export default function Maintenant() {
 
         {aJour && choisi === jour ? <CarteMoment moment={moment} actions={actions} /> : null}
 
-        <BandeJours choisi={choisi} aujourdhui={jour} onChoisir={setChoisi} onSemaine={(sens) => setChoisi(changerDeSemaine(choisi, sens, jour))} />
+        <BandeJours choisi={choisi} aujourdhui={jour} joursAvecCours={joursAvecCours} onChoisir={setChoisi} onSemaine={(sens) => setChoisi(changerDeSemaine(choisi, sens, jour))} />
 
         {aJour ? (
           <Animated.View key={choisi} entering={reduire ? undefined : FadeIn.duration(DUREE.normale)}>

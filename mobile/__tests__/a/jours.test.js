@@ -1,4 +1,4 @@
-import { bandeJours, changerDeSemaine, debutSemaine, decalerJours, finSemaine, jourDeSemaine } from '../../src/a/jours';
+import { bandeJours, changerDeSemaine, debutSemaine, decalerJours, finSemaine, jourDeSemaine, plageSemaine } from '../../src/a/jours';
 
 /**
  * Bande des sept jours de la version A (plan mob-version-a.md, question 6 et § 8) : la semaine
@@ -50,5 +50,25 @@ describe('Bande des sept jours (version A)', () => {
     expect(decalerJours('2026-10-24', 1)).toBe('2026-10-25');
     expect(decalerJours('2026-10-25', 1)).toBe('2026-10-26');
     expect(decalerJours('2026-03-01', -1)).toBe('2026-02-28');
+  });
+});
+
+describe('dates de la semaine en mots (A12)', () => {
+  test('une semaine dans un seul mois, puis à cheval sur deux mois', () => {
+    const plage = plageSemaine('2026-12-07', '2026-12-13', 'fr-FR');
+    expect(plage).toMatch(/^7\s?–\s?13 décembre$/);
+    expect(plageSemaine('2026-11-30', '2026-12-06', 'fr-FR')).toMatch(/30 novembre\s?–\s?6 décembre/);
+    expect(plageSemaine('2026-12-07', '2026-12-13', 'en-GB')).toMatch(/7\s?–\s?13 December/);
+  });
+
+  test('sans formatRange, « 7 – 13 décembre »', () => {
+    const avant = Intl.DateTimeFormat.prototype.formatRange;
+    delete Intl.DateTimeFormat.prototype.formatRange;
+    try {
+      expect(plageSemaine('2026-12-07', '2026-12-13', 'fr-FR')).toBe('7 – 13 décembre');
+      expect(plageSemaine('2026-11-30', '2026-12-06', 'fr-FR')).toBe('30 novembre – 6 décembre');
+    } finally {
+      Intl.DateTimeFormat.prototype.formatRange = avant;
+    }
   });
 });

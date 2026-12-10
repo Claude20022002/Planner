@@ -58,6 +58,9 @@ export const en = {
     suivante: 'Next week',
     aujourdhui: 'today',
     choisi: 'day shown',
+    revenir: 'Today',
+    avecCours: 'classes',
+    sansCours: 'no classes',
   },
   fil: {
     vide: 'No classes that day.',

@@ -137,6 +137,21 @@ describe('Composants de la version A', () => {
     expect(StyleSheet.flatten(libelleSuivante.props.style).fontSize).toBe(TAILLES.petit);
   });
 
+  test('bande des jours : dates de la semaine, « Aujourd’hui » hors du jour même, jours avec et sans cours (A11 à A13)', () => {
+    const avecCours = new Set(['2026-12-10', '2026-12-11']);
+    const ailleurs = rendre(<BandeJours choisi="2026-12-11" aujourdhui="2026-12-10" joursAvecCours={avecCours} onChoisir={() => {}} onSemaine={() => {}} />);
+    expect(textes(ailleurs).some((x) => /^7\s?–\s?13 décembre$/.test(x))).toBe(true);
+    expect(textes(ailleurs)).toContain('Aujourd’hui');
+    const lus = libelles(ailleurs);
+    expect(lus).toContain('vendredi 11 décembre, des cours');
+    expect(lus).toContain('samedi 12 décembre, aucun cours');
+
+    // Sur le jour même, pas de bouton « Aujourd’hui » ; semaine pas encore lue : ni « des cours » ni « aucun cours »
+    const memeJour = rendre(<BandeJours choisi="2026-12-10" aujourdhui="2026-12-10" onChoisir={() => {}} onSemaine={() => {}} />);
+    expect(textes(memeJour)).not.toContain('Aujourd’hui');
+    expect(libelles(memeJour)).toContain('samedi 12 décembre');
+  });
+
   test('chargement, échec et fraîcheur sont distincts', () => {
     const chargement = rendre(<Squelette />);
     expect(libelles(chargement)).toContain('Chargement');

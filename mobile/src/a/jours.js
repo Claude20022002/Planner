@@ -44,3 +44,20 @@ export const changerDeSemaine = (choisi, sens, aujourdhui, premierJour = PREMIER
   const debut = debutSemaine(decalerJours(choisi, 7 * sens), premierJour);
   return debut === debutSemaine(aujourdhui, premierJour) ? aujourdhui : debut;
 };
+
+const versUtc = (date) => new Date(versTemps(date));
+
+/**
+ * Dates de la semaine en mots (A12) : « 7–13 décembre », « 29 décembre – 4 janvier ». Dans l'ordre
+ * de la langue quand le moteur sait former un intervalle (formatRange) ; sinon « 7 – 13 décembre ».
+ * @param {string} debut - AAAA-MM-JJ
+ * @param {string} fin - AAAA-MM-JJ
+ * @param {string} locale - par exemple « fr-FR »
+ */
+export const plageSemaine = (debut, fin, locale) => {
+  const format = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', day: 'numeric', month: 'long' });
+  if (typeof format.formatRange === 'function') return format.formatRange(versUtc(debut), versUtc(fin));
+  const memeMois = debut.slice(0, 7) === fin.slice(0, 7);
+  const jourSeul = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', day: 'numeric' });
+  return `${memeMois ? jourSeul.format(versUtc(debut)) : format.format(versUtc(debut))} – ${format.format(versUtc(fin))}`;
+};
