@@ -21,7 +21,7 @@ const fr = {
     onglets: { tableau: 'Tableau', semaine: 'Semaine', scanner: 'Scanner', jeux: 'Activités', bibliotheque: 'Bibliothèque', compte: 'Compte', aujourdhui: 'Aujourd’hui', planning: 'Planning', etudes: 'Études', ressources: 'Ressources' },
     // Rubriques des onglets Études et Ressources (avenant 2, § 3)
     rubriques: {
-      cours: { titre: 'Mes cours et supports', aide: 'Vos cours de la semaine et leurs documents' },
+      cours: { titre: 'Mes cours et supports', aide: 'Vos cours, leurs travaux et leurs documents' },
       absences: { titre: 'Mes absences', aide: 'Votre taux d’absence, par cours et par mois' },
       examens: { titre: 'Mes examens', aide: 'Dates, salles et places de vos épreuves' },
       calendrier: { titre: 'Calendrier de l’année', aide: 'Semestres, vacances, jours fériés et périodes d’examens' },
@@ -621,7 +621,7 @@ const en = {
     intro: { avec: 'with {{produit}}' },
     onglets: { tableau: 'Board', semaine: 'Week', scanner: 'Scan', jeux: 'Activities', bibliotheque: 'Library', compte: 'Account', aujourdhui: 'Today', planning: 'Schedule', etudes: 'Studies', ressources: 'Resources' },
     rubriques: {
-      cours: { titre: 'My courses and materials', aide: 'This week’s courses and their documents' },
+      cours: { titre: 'My courses and materials', aide: 'Your courses, their assignments and their documents' },
       absences: { titre: 'My absences', aide: 'Your absence rate, by course and by month' },
       examens: { titre: 'My exams', aide: 'Dates, rooms and seats for your exams' },
       calendrier: { titre: 'Academic calendar', aide: 'Semesters, holidays, public holidays and exam periods' },

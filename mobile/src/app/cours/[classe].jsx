@@ -1,92 +1,94 @@
-// Rôle : écran « Cours d'une classe » : sondages ouverts, puis les supports publiés, section par section (style UIX-10h, avenant 2, § 15.1).
-import { Fragment, useCallback, useEffect, useState } from 'react';
-import { ScrollView, Text } from 'react-native';
+// Rôle : espace d'un cours, à la Google Classroom : son nom, des pastilles (Flux, Supports, Questions), la partie choisie ; copie hors ligne (conception mob-ab-c-cours-et-supports, § 4).
+import { useState } from 'react';
+import { RefreshControl, ScrollView, Text } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran, { Message } from '../../board/Ecran';
-import { chargerEspaceCours, chargerSondages } from '../../api/donnees';
-import { ouvrirSupport } from '../../cours/ouvrirSupport';
-import SondagesOuverts from '../../cours/SondagesOuverts';
-import Etagere, { Couverture, useLargeurCouverture } from '../../bibliotheque/Etagere';
-import { dejaTelecharge, formatDe, formatTaille } from '../../documents/fichiers';
-import { lineColor } from '../../theme';
+import { construireFlux, lireClasse } from '../../cours/donneesCours';
+import { ouvrirDocumentBibliotheque, ouvrirSupport } from '../../cours/ouvrirSupport';
+import Parties from '../../cours/Parties';
+import PartieFlux from '../../cours/PartieFlux';
+import PartieQuestions, { classesAvecQuestions } from '../../cours/PartieQuestions';
+import PartieSupports from '../../cours/PartieSupports';
+import { textesCours } from '../../cours/textes';
+import { useCoursDeLaListe, useEspaceCours } from '../../cours/useCours';
+import EtatsEcran from '../../etudes/EtatsEcran';
+import { lineColor, useTheme } from '../../theme';
 import BoutonEntete from '../../ui/BoutonEntete';
 
-// « idCours-idGroupe » (l'écran se rouvre depuis une notification ou un lien)
-const CLASSE = /^(\d{1,10})-(\d{1,10})$/;
+const texte = (v) => (typeof v === 'string' ? v : '');
 
 /**
- * Un de mes cours (docs/archives/plans/espace-de-cours.md, lot E-5) : les supports que mes enseignants ont
- * publiés pour ma classe, section par section, rangés comme les documents d'un module. Un document
- * s'ouvre dans la fiche habituelle (téléchargement, lecture hors connexion) ; un lien, dans le
- * navigateur du téléphone. Les sondages ouverts de l'enseignant (lot EC-9) passent en tête.
+ * `classe` : « idCours » (le cours entier, depuis la liste) ou « idCours-idGroupe » (lien de
+ * notification d'un sondage, EC-9) : les deux ouvrent toutes mes classes du cours. `partie` :
+ * flux (par défaut), supports ou questions ; gardée dans l'adresse.
  */
-export default function CoursDeLaClasse() {
-  const { t } = useTranslation();
+export default function EspaceDuCours() {
   const router = useRouter();
-  const largeur = useLargeurCouverture();
+  const { t, i18n } = useTranslation();
+  const { couleurs } = useTheme();
+  const tx = textesCours(i18n.language);
   const margeBas = useSafeAreaInsets().bottom;
-  const { classe, nom, ligne } = useLocalSearchParams();
-  const [, idCours, idGroupe] = (typeof classe === 'string' && CLASSE.exec(classe)) || [];
-  const [espaceCours, setEspace] = useState(null);
-  const [erreur, setErreur] = useState(!idCours);
-  const [sondages, setSondages] = useState([]);
-  const couleur = lineColor(typeof ligne === 'string' && ligne ? ligne : undefined);
+  const params = useLocalSearchParams();
+  const { cours, introuvable } = useCoursDeLaListe(lireClasse(params.classe), texte(params.nom), texte(params.ligne));
+  const { donnees, sondages, etat, recharger, rechargerSondages } = useEspaceCours(cours);
+  const [indisponible, setIndisponible] = useState(false);
 
-  useEffect(() => {
-    if (!idCours) return;
-    chargerEspaceCours(idCours, idGroupe).then(setEspace, () => setErreur(true));
-  }, [idCours, idGroupe]);
+  const parties = [
+    { cle: 'flux', libelle: tx.parties.flux },
+    { cle: 'supports', libelle: tx.parties.supports },
+    ...(classesAvecQuestions(cours).length ? [{ cle: 'questions', libelle: tx.parties.questions }] : []),
+  ];
+  const active = parties.some((p) => p.cle === params.partie) ? params.partie : 'flux';
+  const choisir = (partie) => router.setParams({ partie });
 
-  // Interrupteur de l'école éteint ou lecture en échec : pas de sondage, le cours s'affiche quand même
-  const chargerLesSondages = useCallback(() => {
-    if (!idCours) return;
-    chargerSondages(idCours, idGroupe).then((d) => setSondages(d?.actif ? d.sondages : []), () => setSondages([]));
-  }, [idCours, idGroupe]);
-  useEffect(chargerLesSondages, [chargerLesSondages]);
+  const espaces = donnees?.espaces ?? [];
+  // Ouvert par un lien de notification, le cours ne connaît son nom que par la réponse du serveur
+  const code = cours?.code_cours || espaces[0]?.cours?.code_cours || texte(params.ligne);
+  const couleur = lineColor(code || undefined);
+  const nom = cours?.nom_cours || espaces[0]?.cours?.nom_cours || texte(params.nom);
+  const documents = donnees?.documents ?? [];
 
-  const ouvrir = (s) => ouvrirSupport(router, s, ligne).catch(() => setErreur(true));
-
-  const retour = (
-    <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-  );
-  const titre = espaceCours?.classe.nom_cours ?? (typeof nom === 'string' ? nom : '');
+  // Un lien qui ne s'obtient pas (fichier encore sur StudyLib, retiré) : le message dit quoi faire (RI-34)
+  const ouvrirLeSupport = (s) => {
+    setIndisponible(false);
+    ouvrirSupport(router, s, code).catch(() => setIndisponible(true));
+  };
+  const ouvrirElement = (e) => (e.document ? ouvrirDocumentBibliotheque(router, e.document, code) : ouvrirLeSupport(e.support));
+  const ouvrirQuestions = (c) => router.push({ pathname: '/questions/[classe]', params: { classe: `${cours.id_cours}-${c.id_groupe}`, nom, ligne: code } });
+  const retour = <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/cours'))} />;
 
   return (
-    <Ecran titre={espaceCours?.classe.code_cours ?? t('app.bibliotheque.mesCours')} retour={retour} espaces={false}>
-      <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }}>
-        {titre ? <Text className="px-4 pb-1 pt-4 font-gras text-lg text-lettre">{titre}</Text> : null}
-        <SondagesOuverts sondages={sondages} onRecharger={chargerLesSondages} />
-        {erreur ? <Message>{t('app.bibliotheque.coursIndisponible')}</Message> : null}
-        {!espaceCours && !erreur ? <Message discret>{t('app.commun.chargement')}</Message> : null}
-        {espaceCours?.sections.length === 0 ? <Message>{t('app.bibliotheque.aucunSupport')}</Message> : null}
-        {espaceCours?.sections.map((section) => (
-          <Fragment key={section.id_section}>
-            {/* Même titre de section que l'onglet Bibliothèque */}
-            <Text className="px-4 pb-2 pt-5 font-demi text-base text-lettre" accessibilityRole="header">{section.titre}</Text>
-            <Etagere accessibilityLabel={section.titre}>
-            {section.supports.map((s) => {
-              const lien = s.type === 'lien';
-              const format = lien ? t('app.bibliotheque.lien') : formatDe(s.type_mime).format;
-              const local = !lien && Boolean(dejaTelecharge({ id: `classe-${s.id_support}`, file_size: s.taille, mime_type: s.type_mime }));
-              return (
-                <Couverture
-                  key={s.id_support}
-                  titre={s.titre}
-                  etiquette={local ? `${format} ✓` : format}
-                  pied={lien ? '' : formatTaille(s.taille)}
-                  couleur={couleur}
-                  largeur={largeur}
-                  onPress={() => ouvrir(s)}
-                  accessibilityLabel={[s.titre, format, lien ? null : formatTaille(s.taille)].filter(Boolean).join(', ')}
-                />
-              );
-            })}
-            </Etagere>
-          </Fragment>
-        ))}
+    <Ecran titre={tx.titre} retour={retour} espaces={false}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: margeBas + 24 }}
+        refreshControl={<RefreshControl refreshing={false} onRefresh={recharger} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}
+      >
+        {nom ? <Text className="px-4 pb-2 pt-2 font-gras text-xl text-lettre" accessibilityRole="header">{nom}</Text> : null}
+        {introuvable ? <Message>{tx.espace.introuvable}</Message> : null}
+        {cours ? <Parties parties={parties} active={active} onChoisir={choisir} libelle={tx.parties.liste} /> : null}
+        {cours ? (
+          <EtatsEcran etat={etat} donnees={donnees} tx={{ ...tx.espace, reessayer: tx.reessayer, horsLigne: tx.horsLigne }} langue={i18n.language} onReessayer={recharger} />
+        ) : null}
+        {indisponible ? <Message>{tx.supports.indisponible}</Message> : null}
+        {cours && donnees && active === 'flux' ? (
+          <PartieFlux
+            flux={construireFlux({ espaces, documents })}
+            sondages={sondages}
+            onRechargerSondages={rechargerSondages}
+            tx={tx}
+            langue={i18n.language}
+            onOuvrir={ouvrirElement}
+            onVoirSupports={() => choisir('supports')}
+            onAlertes={() => router.push('/alertes')}
+          />
+        ) : null}
+        {cours && donnees && active === 'supports' ? (
+          <PartieSupports espaces={espaces} documents={documents} couleur={couleur} tx={tx} onOuvrirSupport={ouvrirLeSupport} onOuvrirDocument={(d) => ouvrirDocumentBibliotheque(router, d, code)} />
+        ) : null}
+        {cours && active === 'questions' ? <PartieQuestions cours={cours} tx={tx} onOuvrir={ouvrirQuestions} /> : null}
       </ScrollView>
     </Ecran>
   );
