@@ -1,6 +1,6 @@
 /** Régressions des dates du jeu d’essai, indépendantes de MySQL. */
 import { execFileSync } from "node:child_process";
-import { anneeScolaire, DATE_SEANCE_ESSAI, jourDeLEcole, prochainLundi } from "./helpers/calendrierEssai.js";
+import { anneeScolaire, DATE_SEANCE_ESSAI, dateSeanceDeLaFixture, jourDeLEcole, prochainLundi } from "./helpers/calendrierEssai.js";
 
 test("un mardi 5 janvier donne le lundi 11 janvier", () => {
     expect(prochainLundi("2027-01-05")).toBe("2027-01-11");
@@ -32,4 +32,14 @@ test("un sous-processus Node lit le jour simulé à son démarrage", () => {
         env: process.env,
     });
     expect(jourDeLEcole(new Date(iso.trim()))).toBe(process.env.JOUR_TEST_INTEGRATION);
+});
+
+test("la fixture partagée garde le 4 janvier hors de Jest, avec le même jour d'essai", () => {
+    expect(dateSeanceDeLaFixture()).toBe(DATE_SEANCE_ESSAI);
+    const module = new URL("./helpers/calendrierEssai.js", import.meta.url).href;
+    const env = { ...process.env };
+    delete env.JEST_WORKER_ID;
+    const code = `import { dateSeanceDeLaFixture } from ${JSON.stringify(module)}; console.log(dateSeanceDeLaFixture());`;
+    const date = execFileSync(process.execPath, ["--input-type=module", "--eval", code], { encoding: "utf8", env });
+    expect(date.trim()).toBe("2027-01-04");
 });

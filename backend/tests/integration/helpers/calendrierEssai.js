@@ -22,3 +22,7 @@ export const anneeScolaire = (jour) => {
 };
 
 export const DATE_SEANCE_ESSAI = prochainLundi();
+
+/** Les specs Playwright utilisent la séance de janvier, les suites Jest une date relative. */
+export const dateSeanceDeLaFixture = () =>
+    process.env.JEST_WORKER_ID === undefined ? "2027-01-04" : DATE_SEANCE_ESSAI;
