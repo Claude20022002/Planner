@@ -24,13 +24,12 @@ jest.mock('react-native-reanimated', () => {
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { act, create } from 'react-test-renderer';
-import { configurerHorloge, oublierHorloge } from '../../../shared/dates.js';
 import i18n from '../../src/i18n';
 import { en, fr } from '../../src/a/textes';
 import CarteMoment from '../../src/a/CarteMoment';
 import FilJour from '../../src/a/FilJour';
 import BandeJours from '../../src/a/BandeJours';
-import { Echec, Fraicheur, Squelette } from '../../src/a/Etats';
+import { anciennete, Echec, Fraicheur, Squelette } from '../../src/a/Etats';
 import { TAILLES } from '../../src/a/style';
 import { ThemeProvider } from '../../src/theme';
 
@@ -157,16 +156,21 @@ describe('Composants de la version A', () => {
     expect(libelles(chargement)).toContain('Chargement');
     const echec = rendre(<Echec reessayer={() => {}} />);
     expect(textes(echec)).toEqual(expect.arrayContaining(['Réessayer']));
-    const copie = textes(rendre(<Fraicheur le="2026-12-10T08:02:00Z" horsLigne />))[0];
-    expect(copie).toMatch(/^Gardé sur ce téléphone, mis à jour à \d\d:\d\d$/);
+    const ilYaDeux = new Date(Date.now() - 2 * 60 * 1000 - 5000).toISOString();
+    const copie = textes(rendre(<Fraicheur le={ilYaDeux} horsLigne />))[0];
+    expect(copie).toBe('Gardé sur ce téléphone, mis à jour il y a 2 min');
   });
 
-  test('l’heure de mise à jour est celle de l’école, pas celle du téléphone (rendu du 10 déc.)', () => {
-    configurerHorloge({ fuseau: 'Ecole/Fictive', decalages: [{ depuis: '2000-01-01T00:00:00Z', minutes: -180 }] });
-    try {
-      expect(textes(rendre(<Fraicheur le="2026-12-10T08:02:00Z" />))[0]).toBe('Mis à jour à 05:02');
-    } finally {
-      oublierHorloge();
-    }
+  test('la mise à jour se dit en durée, pas en heure (A15 : l’heure de l’école et celle du téléphone peuvent différer)', () => {
+    const le = '2026-12-10T08:02:00Z';
+    const apres = (minutes) => new Date(Date.parse(le) + minutes * 60 * 1000);
+    expect(anciennete(le, apres(0.5))).toEqual({ unite: 'instant', nombre: 0 });
+    expect(anciennete(le, apres(2))).toEqual({ unite: 'minutes', nombre: 2 });
+    expect(anciennete(le, apres(59))).toEqual({ unite: 'minutes', nombre: 59 });
+    expect(anciennete(le, apres(125))).toEqual({ unite: 'heures', nombre: 2 });
+    expect(anciennete(le, apres(3 * 24 * 60))).toEqual({ unite: 'jours', nombre: 3 });
+    // Une horloge du téléphone en retard ne donne jamais une durée négative
+    expect(anciennete(le, apres(-10))).toEqual({ unite: 'instant', nombre: 0 });
+    expect(textes(rendre(<Fraicheur le={new Date().toISOString()} />))[0]).toBe('Mis à jour à l’instant');
   });
 });

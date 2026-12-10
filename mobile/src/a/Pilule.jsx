@@ -1,4 +1,4 @@
-import { ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../theme';
 import Appui from './Appui';
 import { ESPACE, RAYON, TAILLES, useStyleA, useTailleIcone } from './style';
@@ -13,9 +13,11 @@ import { ESPACE, RAYON, TAILLES, useStyleA, useTailleIcone } from './style';
  * `petite` : libellé en petit texte, pour une commande secondaire qui doit tenir à côté d'une autre
  * (« Semaine précédente », « Semaine suivante » : choix de Whissy du 10 déc.) ; la zone tactile ne change pas.
  * En attente, l'indicateur prend la place du libellé dans le bouton, qui garde sa largeur (RI-35).
+ * `pastille` : un nombre dans une pastille d'accent après le libellé (« Nouveautés (3) », A16) ; le
+ * lecteur d'écran ne la lit pas seule : `accessibilityLabel` dit la phrase entière.
  * Le libellé passe à la ligne plutôt que d'être coupé, à 200 % comme à 100 %.
  */
-export default function Pilule({ libelle, onPress, variante = 'principale', attente = false, desactive = false, icone: Icone, iconeApres = false, petite = false, accessibilityLabel, accessibilityHint, style }) {
+export default function Pilule({ libelle, onPress, variante = 'principale', attente = false, desactive = false, icone: Icone, iconeApres = false, petite = false, pastille = null, accessibilityLabel, accessibilityHint, style }) {
   const { palette } = useStyleA();
   const { polices } = useTheme();
   const fond = { principale: palette.accent, secondaire: palette.surface, texte: 'transparent' }[variante];
@@ -35,6 +37,11 @@ export default function Pilule({ libelle, onPress, variante = 'principale', atte
     >
       {iconeApres ? null : icone}
       <Text style={[styles.libelle, { color: couleur, fontFamily: polices.texteGras, fontSize: tailleTexte }, attente && styles.cache]}>{libelle}</Text>
+      {pastille ? (
+        <View style={[styles.pastille, { backgroundColor: palette.accent }]} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          <Text style={{ color: palette.surAccent, fontFamily: polices.texteGras, fontSize: TAILLES.petit, fontVariant: ['tabular-nums'] }}>{pastille}</Text>
+        </View>
+      ) : null}
       {iconeApres ? icone : null}
       {attente ? <ActivityIndicator color={couleur} style={StyleSheet.absoluteFill} /> : null}
     </Appui>
@@ -60,4 +67,5 @@ const styles = StyleSheet.create({
   // Le libellé garde sa place sous l'indicateur : le bouton ne change pas de taille
   cache: { opacity: 0 },
   desactive: { opacity: 0.5 },
+  pastille: { minWidth: 22, paddingHorizontal: ESPACE.xs, borderRadius: RAYON.pilule, alignItems: 'center', justifyContent: 'center' },
 });

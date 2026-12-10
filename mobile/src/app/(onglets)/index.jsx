@@ -22,9 +22,9 @@ import useMaintenant from '../../a/useMaintenant';
 
 /**
  * Maintenant, l'onglet d'ouverture de la version A (plan mob-version-a.md, § 4.2) : en tête le jour
- * et les boutons texte « Scanner » et « Nouveautés 3 » ; puis la carte du moment (aujourd'hui
- * seulement), la bande des sept jours et le fil du jour choisi. Sans réseau, la copie gardée sur le
- * téléphone, avec son heure. Côté étudiant pour l'instant : l'enseignant suit le lot 2 du socle.
+ * et son mois, les boutons texte « Scanner » et « Nouveautés », leur nombre dans une pastille
+ * d'accent ; puis la carte du moment (aujourd'hui seulement), la bande des sept jours et le fil du
+ * jour choisi. Sans réseau, la copie gardée sur le téléphone, avec son ancienneté. Côté étudiant pour l'instant : l'enseignant suit le lot 2 du socle.
  * Toucher une séance ouvre son cours (supports) en attendant la page de la séance. Une alerte de
  * report ouvre Maintenant sur le jour de la nouvelle date (« /?date=AAAA-MM-JJ », alertes/liens.js).
  */
@@ -73,7 +73,8 @@ export default function Maintenant() {
   };
 
   const nombre = donnees.nouveautes.length;
-  const titreJour = majuscule(formatDayLabel(choisi, i18n.language, { month: undefined }));
+  // Le jour avec son mois : « Jeudi 10 décembre » (A17)
+  const titreJour = majuscule(formatDayLabel(choisi, i18n.language));
 
   return (
     <View style={[styles.ecran, { backgroundColor: palette.fond }]}>
@@ -90,7 +91,8 @@ export default function Maintenant() {
             <Pilule
               variante="texte"
               icone={Bell}
-              libelle={nombre ? `${t('a.entete.nouveautes')} ${nombre}` : t('a.entete.nouveautes')}
+              libelle={t('a.entete.nouveautes')}
+              pastille={nombre || null}
               accessibilityLabel={nombre ? t('a.entete.nouveautesNombre', { count: nombre }) : t('a.entete.nouveautes')}
               onPress={actions.nouveautes}
             />
