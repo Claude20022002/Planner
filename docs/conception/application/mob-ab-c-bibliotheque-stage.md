@@ -193,3 +193,28 @@ StudyLib est déjà arrêté : retirer le client ne retire pas une voie qui marc
 ## 11. Hors périmètre
 
 Le dépôt d'un document, la modération, la note, les liens de l'école tant que le contrat ne les nomme pas, le serveur, l'appel, l'authentification, `cache.js`.
+
+## 12. M4 · Mes documents
+
+| | |
+|---|---|
+| **Validé** | en attente |
+
+Aucun code de cette section avant la ligne « Validé ». DOC-03 lot 1 est sur la branche depuis la fusion de `origin/main` (`docs/api/documents.md`, demandes de documents ; `docs/conception/documents/doc-03-demandes.md`, § 4.2). Les trois écrans restent ceux du plan déjà validé par le chef : Mes documents, Nouvelle demande, Suivi.
+
+L'étudiant n'appelle pas les gestes de la scolarité.
+
+| Geste | Route |
+|---|---|
+| Ses demandes | `GET /api/demandes-documents` |
+| Modèles demandables | `GET /api/demandes-documents/modeles` |
+| Envoyer une demande | `POST /api/demandes-documents` |
+| Une demande et sa frise | `GET /api/demandes-documents/:id` |
+| Retirer | `POST /api/demandes-documents/:id/retirer` |
+| Document prêt | `GET /api/documents/:id`, puis l'aperçu commun, poids affiché avant le lien |
+
+États affichés, écrits en toutes lettres : `envoyee`, `en_cours`, `bloquee`, `prete`, `refusee`, `retiree`.
+
+Le motif (libellé et texte) n'apparaît que pour `bloquee` et `refusee`, sur la carte et sur l'étape de la frise. Les autres états n'en montrent pas. Aucun montant.
+
+« Retirer la demande » n'est proposé qu'en `envoyee` ou `bloquee`. Pas en `en_cours`, ni quand l'état est final (`prete`, `refusee`, `retiree`).
