@@ -88,6 +88,7 @@ import { DocumentBibliotheque, NoteDocument, TelechargementDocument, relierBibli
 import { AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve, TuteurStage, ConventionStage, PresenceStage, JalonStage, relierStages } from "./stages.js";
 // Documents vérifiables (migration 0094, DOC-01)
 import { ModeleDocument, DocumentDelivre, DemandeDocument, EtapeDemandeDocument, relierDocuments } from "./documents.js";
+import { JustificatifAbsence, JustificatifSeance, relierJustificatifs } from "./justificatifs.js";
 
 // ==================== RELATIONS USER ====================
 
@@ -651,6 +652,9 @@ relierStages({ Users, Filiere, OffreStage });
 // Modèles et registre des documents délivrés (0094, DOC-01)
 relierDocuments({ Users });
 
+// Justificatifs d'absence (migration 0115, VSC-03a)
+relierJustificatifs({ Users, Affectation });
+
 // Rôles et portées (migration 0108, ADM-01)
 relierHabilitations({ Users, ResponsableFiliere, RoleCompte, PorteeRole, Filiere });
 
@@ -752,4 +756,5 @@ export {
     AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve,
     TuteurStage, ConventionStage, PresenceStage, JalonStage,
     ModeleDocument, DocumentDelivre, DemandeDocument, EtapeDemandeDocument,
+    JustificatifAbsence, JustificatifSeance,
 };

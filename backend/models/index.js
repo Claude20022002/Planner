@@ -137,3 +137,5 @@ export const ModeleDocument = resolveur("ModeleDocument");
 export const DocumentDelivre = resolveur("DocumentDelivre");
 export const DemandeDocument = resolveur("DemandeDocument");
 export const EtapeDemandeDocument = resolveur("EtapeDemandeDocument");
+export const JustificatifAbsence = resolveur("JustificatifAbsence");
+export const JustificatifSeance = resolveur("JustificatifSeance");
