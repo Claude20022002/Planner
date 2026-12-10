@@ -22,9 +22,10 @@ const heure = (instant, langue) => new Date(instant).toLocaleTimeString(localeEc
 /**
  * `vedette` : { session, phase } ou null ; `duJour` : les autres séances d'aujourd'hui ; `changements` : les
  * alertes ; `etat` : { chargement, erreur, horsLigne, le } ; `maintenant` : l'heure de l'école ;
- * `surSeance`, `surChangement`, `surReessayer` : ce que font les appuis.
+ * `surSeance`, `surChangement`, `surReessayer`, `surVoirSemaine` : ce que font les appuis. `surVoirSemaine`
+ * est facultatif : sans lui, l'état vide n'a pas d'action.
  */
-export default function Journee({ vedette, duJour = [], changements = [], etat, maintenant, surSeance, surChangement, surReessayer, style }) {
+export default function Journee({ vedette, duJour = [], changements = [], etat, maintenant, surSeance, surChangement, surReessayer, surVoirSemaine, style }) {
   const { t, i18n } = useTranslation();
   const langue = i18n.language;
   const squelette = useSquelette(etat.chargement);
@@ -49,7 +50,15 @@ export default function Journee({ vedette, duJour = [], changements = [], etat, 
           <Squelette lignes={2} etiquette={t('renouveau:commun.chargement')} />
         </View>
       ) : null}
-      {vide ? <EtatVide icone={ICONES.calendrier} titre={t('renouveau:tableau.aucune')} texte={t('renouveau:tableau.aucuneTexte')} /> : null}
+      {vide ? (
+        <EtatVide
+          icone={ICONES.calendrier}
+          titre={t('renouveau:tableau.aucune')}
+          texte={t('renouveau:tableau.aucuneTexte')}
+          action={surVoirSemaine ? t('renouveau:tableau.voirSemaine') : undefined}
+          onAction={surVoirSemaine}
+        />
+      ) : null}
       {vedette ? <Vedette seance={vedette.session} phase={vedette.phase} maintenant={maintenant} surAppui={surSeance} /> : null}
       {trait ? <TraitMaintenant libelle={heure(maintenant, langue)} /> : null}
       {duJour.length ? (

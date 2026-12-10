@@ -94,10 +94,12 @@ describe('la journée rendue', () => {
     expect(nombre(rendu, EtatVide)).toBe(0);
   });
 
-  test('vide : l’état vide, sans vedette ni trait', () => {
+  test('vide : l’état vide, sans vedette ni trait, avec l’action « Voir la semaine » quand l’écran la donne', () => {
     const rendu = monter(VIDE);
     expect(nombre(rendu, EtatVide)).toBe(1);
     expect({ vedette: nombre(rendu, Vedette), trait: nombre(rendu, TraitMaintenant) }).toEqual({ vedette: 0, trait: 0 });
+    expect(textes(rendu)).not.toContain('renouveau:tableau.voirSemaine');
+    expect(textes(monter({ ...VIDE, surVoirSemaine: () => {} }))).toContain('renouveau:tableau.voirSemaine');
   });
 
   test('hors ligne : l’heure de la dernière mise à jour, et la journée de la copie', () => {

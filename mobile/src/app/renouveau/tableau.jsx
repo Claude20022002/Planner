@@ -1,7 +1,7 @@
 // Rôle : écran du tableau de bord du renouveau : la date du jour en titre, la cloche des alertes à droite,
 // puis la journée — la prochaine séance en fiche large, le trait de l'heure, le reste du jour, les changements
-// récents. Les données viennent de useTableau ; le détail d'une séance et la liste des alertes sont ceux de
-// l'application existante, dont aucune fonction n'est modifiée ici.
+// récents. Les données viennent de useTableau ; le détail d'une séance, la liste des alertes et la semaine de
+// la proposition sont ceux de l'application existante, dont aucune fonction n'est modifiée ici.
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { formatDayLabel, toLocalISODate } from '../../../../shared/session.js';
@@ -58,6 +58,7 @@ export default function Tableau() {
         surSeance={(seance) => ouvrirSeance(router, seance)}
         surChangement={() => router.push('/alertes')}
         surReessayer={() => charger()}
+        surVoirSemaine={() => router.push('/renouveau/semaine')}
       />
     </Ecran>
   );
