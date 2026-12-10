@@ -12,8 +12,13 @@ if (babelKey && Array.isArray(transform[babelKey])) {
     transform[babelKey] = [transform[babelKey][0], { ...opts, root: workspaceRoot, babelrcRoots: [workspaceRoot], configFile: path.resolve(__dirname, 'babel.config.js') }];
 }
 
+// Lucide (version A) n'est publié qu'en modules ES `.mjs` : Babel les transforme comme le reste
+if (babelKey) transform['\\.mjs$'] = transform[babelKey];
+const transformIgnorePatterns = expo.transformIgnorePatterns.map((motif) => motif.replace('(?!(', '(?!(lucide-react-native|'));
+
 module.exports = {
     ...expo,
+    transformIgnorePatterns,
     roots: ['<rootDir>/__tests__'],
     moduleDirectories: ['node_modules', '<rootDir>/node_modules'],
     extensionsToTreatAsEsm: [],

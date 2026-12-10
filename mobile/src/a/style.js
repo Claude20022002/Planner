@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, useWindowDimensions } from 'react-native';
 import { couleurs as c, espaces as e, mouvement as mv, rayons as r, typographie as ty } from '../../../shared/charte/index.js';
 import { contraste, HEXA, melanger } from '../../../shared/couleurs.js';
 import { identiteEcole } from '../ecole';
@@ -44,6 +44,14 @@ export const DUREE = { rapide: parseFloat(mv['duree-rapide']), normale: parseFlo
 export const COURBE = mv['courbe-tableau'];
 
 export const CIBLE = CIBLE_TACTILE;
+
+/**
+ * Taille d'une icône Lucide posée à côté d'un texte de taille `base` : un peu plus grande que la
+ * lettre (le dessin laisse une marge dans son carré), et qui grandit avec le texte du téléphone,
+ * jusqu'à 200 %. Les icônes de A accompagnent toujours un mot (RI-05, RI-20).
+ */
+export const tailleIcone = (base, fontScale = 1) => Math.round((base + 4) * Math.min(Math.max(fontScale, 1), 2));
+export const useTailleIcone = (base = TAILLES.texte) => tailleIcone(base, useWindowDimensions().fontScale);
 
 const MINIMUM_ACCENT = 4.5;
 // Part de l'accent dans le fond de la carte du moment : la plus forte qui garde le texte lisible

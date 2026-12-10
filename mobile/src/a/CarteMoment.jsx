@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import ScanLine from 'lucide-react-native/icons/scan-line';
 import { useTranslation } from 'react-i18next';
 import { formatDayLabel } from '../../../shared/session.js';
 import './textes';
@@ -33,7 +34,7 @@ function Contenu({ moment: m, actions }) {
           <Text style={textes.petitFort}>{t('a.moment.enCours')}</Text>
           <Text style={textes.titre}>{s.course}</Text>
           <Text style={textes.texte}>{[t('a.moment.jusqua', { heure: s.endLabel }), lieu(t, s)].filter(Boolean).join(' · ')}</Text>
-          <Pilule libelle={t('a.moment.scannerPresence')} onPress={actions.scanner} />
+          <Pilule icone={ScanLine} libelle={t('a.moment.scannerPresence')} onPress={actions.scanner} />
         </>
       );
     case 'prochain':

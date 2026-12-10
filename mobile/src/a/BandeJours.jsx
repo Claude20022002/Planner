@@ -1,5 +1,7 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { I18nManager, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { localeEcran } from '../../../shared/dates.js';
 import './textes';
 import Appui from './Appui';
@@ -9,7 +11,7 @@ import { CIBLE, ESPACE, RAYON, useStyleA } from './style';
 
 /**
  * Bande des sept jours de Maintenant (question 6) : « Semaine précédente » et « Semaine suivante »
- * en boutons texte, puis les sept jours. Le jour affiché est sur fond d'accent ; aujourd'hui est
+ * en boutons texte, chacun avec sa flèche (inversée de droite à gauche, RI-42), puis les sept jours. Le jour affiché est sur fond d'accent ; aujourd'hui est
  * souligné et nommé pour le lecteur d'écran. À 320 dp ou à 200 %, la bande défile de côté plutôt
  * que de rétrécir les jours sous 48 dp ; elle déborde alors la marge de l'écran (`marge`) pour
  * défiler jusqu'au bord, au lieu d'être coupée net.
@@ -24,12 +26,13 @@ export default function BandeJours({ choisi, aujourdhui, onChoisir, onSemaine, m
   const { t, i18n } = useTranslation();
   const { textes, palette } = useStyleA();
   const jours = bandeJours(choisi, aujourdhui);
+  const [Avant, Apres] = I18nManager.isRTL ? [ChevronRight, ChevronLeft] : [ChevronLeft, ChevronRight];
 
   return (
     <View style={styles.bande}>
       <View style={styles.semaines}>
-        <Pilule variante="texte" libelle={t('a.jours.precedente')} onPress={() => onSemaine(-1)} />
-        <Pilule variante="texte" libelle={t('a.jours.suivante')} onPress={() => onSemaine(1)} />
+        <Pilule variante="texte" icone={Avant} libelle={t('a.jours.precedente')} onPress={() => onSemaine(-1)} />
+        <Pilule variante="texte" icone={Apres} iconeApres libelle={t('a.jours.suivante')} onPress={() => onSemaine(1)} />
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -marge }} contentContainerStyle={[styles.jours, { paddingHorizontal: marge }]}>
         {jours.map((j) => {

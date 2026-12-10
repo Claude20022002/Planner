@@ -1,20 +1,25 @@
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import CalendarClock from 'lucide-react-native/icons/calendar-clock';
+import CalendarSync from 'lucide-react-native/icons/calendar-sync';
+import CalendarX from 'lucide-react-native/icons/calendar-x';
 import { couleurStatut, useTheme } from '../theme';
 import './textes';
 import Carte from './Carte';
-import { ESPACE, useStyleA } from './style';
+import { ESPACE, TAILLES, useStyleA, useTailleIcone } from './style';
 
 /**
  * Une séance dans le fil du jour (plan, § 4.2) : l'heure en grand en début de ligne, puis la
  * matière, la salle, le type et l'enseignant. Un changement porte toujours un mot (« déplacé »,
- * « annulé », « à reprogrammer »), dans la couleur de son statut, jamais la couleur seule (RI-20).
+ * « annulé », « à reprogrammer ») et son icône, dans la couleur de son statut, jamais la couleur
+ * seule (RI-20).
  * Une séance passée porte « terminé » et passe en tons atténués, qui gardent 4,5:1 (une opacité
  * réduite aurait fait tomber le contraste) ; déplacée et passée, elle porte les deux mots.
  * Texte très agrandi : l'heure passe au-dessus.
  */
 
 const MOT_STATUT = { reporte: 'reporte', annule: 'annule', a_reprogrammer: 'aReprogrammer' };
+const ICONE_STATUT = { reporte: CalendarClock, annule: CalendarX, a_reprogrammer: CalendarSync };
 
 // Une séance annulée, ou sans nouvelle date, n'a pas de moment : elle n'a pas lieu à cette heure
 const SANS_MOMENT = new Set(['annule', 'a_reprogrammer']);
@@ -33,7 +38,9 @@ export default function CarteSeance({ seance: s, maintenant, onPress }) {
   const { textes, palette } = useStyleA();
   const theme = useTheme();
   const { fontScale } = useWindowDimensions();
+  const taille = useTailleIcone(TAILLES.petit);
   const { statut, temps } = motsSeance(s, maintenant);
+  const IconeStatut = ICONE_STATUT[s.status];
   const eteinte = temps === 'termine' || s.status === 'annule';
   const couleurTexte = eteinte ? palette.texteAttenue : palette.texte;
 
@@ -55,7 +62,10 @@ export default function CarteSeance({ seance: s, maintenant, onPress }) {
           <Text style={[textes.titreCarte, { color: couleurTexte }, s.status === 'annule' && styles.barre]}>{s.course}</Text>
           {details ? <Text style={textes.petit}>{details}</Text> : null}
           {motStatut || avant ? (
-            <Text style={[textes.petitFort, { color: couleurStatut(theme, s.status) }]}>{[motStatut, avant].filter(Boolean).join(' · ')}</Text>
+            <View style={styles.statut}>
+              {IconeStatut ? <IconeStatut size={taille} color={couleurStatut(theme, s.status)} /> : null}
+              <Text style={[textes.petitFort, styles.motStatut, { color: couleurStatut(theme, s.status) }]}>{[motStatut, avant].filter(Boolean).join(' · ')}</Text>
+            </View>
           ) : null}
           {motTemps ? <Text style={textes.petitFort}>{motTemps}</Text> : null}
         </View>
@@ -71,4 +81,6 @@ const styles = StyleSheet.create({
   chiffres: { fontVariant: ['tabular-nums'] },
   corps: { flex: 1, gap: ESPACE.xs },
   barre: { textDecorationLine: 'line-through' },
+  statut: { flexDirection: 'row', alignItems: 'center', gap: ESPACE.xs },
+  motStatut: { flexShrink: 1 },
 });

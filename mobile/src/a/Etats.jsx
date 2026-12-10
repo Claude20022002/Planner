@@ -1,16 +1,19 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import CloudOff from 'lucide-react-native/icons/cloud-off';
+import RotateCw from 'lucide-react-native/icons/rotate-cw';
 import { heureEcole } from '../../../shared/dates.js';
 import './textes';
 import Pilule from './Pilule';
-import { ESPACE, RAYON, TAILLES, useStyleA } from './style';
+import { ESPACE, RAYON, TAILLES, useStyleA, useTailleIcone } from './style';
 
 /**
  * États d'un écran de la version A (RI-27), chacun distinct :
  *  - Squelette : la forme des cartes à venir, aux mêmes dimensions, pour que rien ne saute ;
  *  - Echec : la phrase et « Réessayer » ;
  *  - Vide : la phrase et l'action utile ;
- *  - Fraicheur : « gardé sur ce téléphone, mis à jour à 08:02 » (copie du socle, sans réseau), à l'heure de l'école.
+ *  - Fraicheur : « gardé sur ce téléphone, mis à jour à 08:02 » (copie du socle, sans réseau), à l'heure de l'école ;
+ *    sans réseau, un nuage barré la précède.
  * Le squelette est immobile : aucune pulsation, rien à couper en mouvement réduit.
  */
 
@@ -35,7 +38,7 @@ export function Echec({ message, reessayer }) {
   return (
     <View style={styles.message} accessibilityLiveRegion="polite">
       <Text style={textes.texte}>{message ?? t('a.etats.erreur')}</Text>
-      {reessayer ? <Pilule libelle={t('a.etats.reessayer')} variante="secondaire" onPress={reessayer} /> : null}
+      {reessayer ? <Pilule icone={RotateCw} libelle={t('a.etats.reessayer')} variante="secondaire" onPress={reessayer} /> : null}
     </View>
   );
 }
@@ -57,11 +60,17 @@ const heureCourte = (instant) => {
 };
 
 export function Fraicheur({ le, horsLigne = false }) {
-  const { textes } = useStyleA();
+  const { textes, palette } = useStyleA();
   const { t } = useTranslation();
+  const taille = useTailleIcone(TAILLES.petit);
   if (!le) return null;
   const heure = heureCourte(le);
-  return <Text style={[textes.petit, styles.fraicheur]}>{t(horsLigne ? 'a.etats.horsLigne' : 'a.etats.misAJour', { heure })}</Text>;
+  return (
+    <View style={styles.fraicheur}>
+      {horsLigne ? <CloudOff size={taille} color={palette.texteAttenue} /> : null}
+      <Text style={[textes.petit, styles.ligneFraicheur]}>{t(horsLigne ? 'a.etats.horsLigne' : 'a.etats.misAJour', { heure })}</Text>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -69,5 +78,6 @@ const styles = StyleSheet.create({
   bloc: { borderRadius: RAYON.carte, padding: ESPACE.m, gap: ESPACE.s, justifyContent: 'center' },
   trait: { height: TAILLES.petit, borderRadius: RAYON.commande },
   message: { gap: ESPACE.m, paddingVertical: ESPACE.m },
-  fraicheur: { paddingVertical: ESPACE.xs },
+  fraicheur: { flexDirection: 'row', alignItems: 'center', gap: ESPACE.xs, paddingVertical: ESPACE.xs },
+  ligneFraicheur: { flexShrink: 1 },
 });

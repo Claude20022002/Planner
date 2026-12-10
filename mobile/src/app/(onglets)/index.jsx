@@ -4,6 +4,8 @@ import { useRouter } from 'expo-router';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import Bell from 'lucide-react-native/icons/bell';
+import ScanLine from 'lucide-react-native/icons/scan-line';
 import { aujourdhui as aujourdhuiEcole } from '../../../../shared/dates.js';
 import { formatDayLabel, toLocalISODate } from '../../../../shared/session.js';
 import { useAuth } from '../../auth/AuthContext';
@@ -72,9 +74,10 @@ export default function Maintenant() {
             {titreJour}
           </Text>
           <View style={styles.boutons}>
-            <Pilule variante="texte" libelle={t('a.entete.scanner')} onPress={actions.scanner} />
+            <Pilule variante="texte" icone={ScanLine} libelle={t('a.entete.scanner')} onPress={actions.scanner} />
             <Pilule
               variante="texte"
+              icone={Bell}
               libelle={nombre ? `${t('a.entete.nouveautes')} ${nombre}` : t('a.entete.nouveautes')}
               accessibilityLabel={nombre ? t('a.entete.nouveautesNombre', { count: nombre }) : t('a.entete.nouveautes')}
               onPress={actions.nouveautes}

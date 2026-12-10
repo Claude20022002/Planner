@@ -104,6 +104,16 @@ describe('Composants de la version A', () => {
     const deplacee = textes(rendre(<FilJour date="2026-12-10" seances={[seance(4, '2026-12-10', '09:00', '10:00', { status: 'reporte' })]} maintenant={maintenant} />));
     expect(deplacee).toEqual(expect.arrayContaining(['déplacé', 'terminé']));
 
+    // Chaque changement a son icône, à côté de son mot (RI-20) ; une séance sans changement n'en a pas
+    const icones = (s) =>
+      rendre(<FilJour date="2026-12-10" seances={[s]} maintenant={maintenant} />)
+        .root.findAll((n) => typeof n.type !== 'string' && /^Calendar/.test(n.type.displayName ?? ''))
+        .map((n) => n.type.displayName);
+    expect(icones(seance(5, '2026-12-10', '16:00', '17:00', { status: 'reporte' }))).toEqual(['CalendarClock']);
+    expect(icones(seance(6, '2026-12-10', '16:00', '17:00', { status: 'annule' }))).toEqual(['CalendarX']);
+    expect(icones(seance(7, '2026-12-10', '16:00', '17:00', { status: 'a_reprogrammer' }))).toEqual(['CalendarSync']);
+    expect(icones(seance(8, '2026-12-10', '16:00', '17:00'))).toEqual([]);
+
     const vide = rendre(<FilJour date="2026-12-12" seances={seances} maintenant={maintenant} onJourSuivant={() => {}} />);
     expect(textes(vide)).toEqual(expect.arrayContaining(['Aucun cours ce jour-là.', 'Voir le jour suivant']));
   });
@@ -114,6 +124,11 @@ describe('Composants de la version A', () => {
     expect(jours).toHaveLength(7);
     expect(jours.filter((j) => j.props.accessibilityState.selected).map((j) => j.props.accessibilityLabel)).toEqual(['vendredi 11 décembre']);
     expect(jours.map((j) => j.props.accessibilityLabel)).toContain('jeudi 10 décembre, aujourd’hui');
+
+    // « ‹ Semaine précédente » et « Semaine suivante › » : la flèche suit le sens de lecture
+    const suivante = racine.root.find((n) => n.props.accessibilityLabel === 'Semaine suivante' && n.props.onPressIn);
+    const ordre = suivante.findAll((n) => n.type === Text || n.type.displayName === 'ChevronRight').map((n) => (n.type === Text ? 'texte' : 'fleche'));
+    expect(ordre).toEqual(['texte', 'fleche']);
   });
 
   test('chargement, échec et fraîcheur sont distincts', () => {

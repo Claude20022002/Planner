@@ -3,7 +3,7 @@ jest.mock('@react-native-async-storage/async-storage', () => require('@react-nat
 import { contraste } from '../../../shared/couleurs.js';
 import { couleurs as charte } from '../../../shared/charte/index.js';
 import { THEMES } from '../../src/theme';
-import { accentA, DUREE, ESPACE, paletteA, TAILLES } from '../../src/a/style';
+import { accentA, DUREE, ESPACE, paletteA, TAILLES, tailleIcone } from '../../src/a/style';
 
 /**
  * Style de la version A (plan mob-version-a.md, question 3 et § 4.3) : l'accent unique est la
@@ -48,5 +48,12 @@ describe('Style de la version A', () => {
     expect(TAILLES).toEqual({ grandChiffre: 40, titre: 24, titreCarte: 18, texte: 17, petit: 14 });
     expect(ESPACE).toEqual({ xs: 4, s: 8, m: 16, l: 24, xl: 40 });
     expect(DUREE).toEqual({ rapide: 120, normale: 200, lente: 320 });
+  });
+
+  test('une icône grandit avec le texte du téléphone, jusqu’à 200 %, et ne rétrécit pas', () => {
+    expect(tailleIcone(TAILLES.texte)).toBe(21);
+    expect(tailleIcone(TAILLES.texte, 2)).toBe(42);
+    expect(tailleIcone(TAILLES.texte, 3)).toBe(42);
+    expect(tailleIcone(TAILLES.petit, 0.85)).toBe(18);
   });
 });
