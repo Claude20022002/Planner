@@ -5,7 +5,7 @@
 | Fait par | Claude (Opus 5.5), session Claude Code de Whissy (session de code de la version A) |
 | Chantier | MOB (lot 4 du plan [mob-finir-application.md](../conception/application/mob-finir-application.md)) |
 | Dossier de travail | `..\travaux-planner\mob-version-a` |
-| Dernier commit | `fd959356` (code) ; cette fiche dans le commit suivant |
+| Dernier commit | `603e88b3` (code) ; cette fiche dans le commit suivant |
 
 ## Objectif de la session
 
@@ -21,6 +21,10 @@ Commencer le code de la version A selon le plan validé, dans l'ordre du § 9 : 
 - `db75806c` : `style.js` (échelle de texte, espaces, rayons et durées tirés de la charte ; accent unique de la question 3 : couleur de l'école si elle tient 4,5:1 sur les deux fonds, sinon `bleu` / `bleu-clair`), `textes.js` (espace « a », français et anglais), composants `Appui`, `Carte`, `Pilule`, `GrandChiffre`, `Etats` (squelette, échec, vide, fraîcheur), `CarteSeance`, `BandeJours`, `FilJour`, `CarteMoment`, avec les tests de style (contrastes) et de rendu.
 - `1b4a11c8` : écran **Maintenant** côté étudiant (`src/app/(onglets)/index.jsx`, à la place du Tableau) et sa lecture des données `src/a/useMaintenant.js` : copie du téléphone d'abord, puis le réseau ; semaine affichée, prolongée jusqu'à l'horizon du tableau sur la semaine en cours ; nouveautés = annonces non lues puis alertes ; devoirs lus seulement s'ils sont ouverts.
 - `fd959356` : correctifs du premier rendu : la bande des jours défile jusqu'au bord de l'écran (elle était coupée à la marge à 320 dp) ; un fond sous la barre d'état (le contenu passait sous l'heure) ; « mis à jour à » à l'heure de l'école (il donnait l'heure du téléphone, à côté d'un jour à l'heure de l'école) ; une séance déplacée et passée porte « déplacé » et « terminé ». Deux tests de régression.
+
+- `7ec5a411` : texte de A plus petit (question 2, décision de Whissy) : grand chiffre à 40 (plus petite valeur du jeton `titre-grand`), titre d'écran à 24 (aucun jeton à cette valeur : la charte saute de 22 à 28, la valeur est écrite dans `style.js` avec sa raison).
+- `fac48ecb` : fusion de `main` dans A (SDK 58 #472, préchargement #470, plan pour finir l'application #469), sans conflit. Fusion plutôt que rebase : la branche est poussée, un rebase demanderait un `push --force`.
+- `603e88b3` : le test des composants de A simule Reanimated (son module de test, en 4.7, ne se charge plus sous Jest : `setCSSEventHandler` absent de JSReanimated).
 
 Aucun fichier du socle touché (`api/donnees.js`, `cache.js`, `auth/regles.js`, `appel/*`, `i18n.js`, `backend/`, `shared/`) : seulement leurs lectures.
 
@@ -38,6 +42,10 @@ Aucun fichier du socle touché (`api/donnees.js`, `cache.js`, `auth/regles.js`, 
   - **Fenêtre de l'émulateur** : sur cet écran (affichage Windows à 150 %), la fenêtre automatique dépasse le haut de l'écran. Le réglage `window.scale = 0.27`, `window.y = 10` est écrit dans `emulator-user.ini` de l'AVD ; l'émulateur le remet par défaut quand on le ferme pendant qu'il tourne, il faut alors le réécrire.
   - **Ne pas utiliser la touche retour sur l'écran de connexion** : elle ramène Expo Go à son accueil, et un autre projet (le Metro d'une autre session, port 8082) peut s'ouvrir à sa place. Ouvrir le nôtre par `adb shell am start -a android.intent.action.VIEW -d exp://10.0.2.2:8083 host.exp.exponent`.
   - **Session** : un redémarrage du serveur local fait tomber la session de l'application (clé éphémère) ; se reconnecter avec un étudiant de démonstration du groupe qui a des séances.
+
+- Après la fusion de `main` (SDK 58, Reanimated 4.7.1) : `npm install` sans changement du `package-lock.json` ; `npm test` **37 suites, 205 tests, tous verts** ; lint **0 erreur**, les 3 mêmes avertissements.
+- Rendu en SDK 58 depuis le dossier de A (plus besoin du dossier d'essai, supprimé) : Maintenant s'affiche, titre à 24, session gardée. Le mode sombre a été vu par Whissy pendant l'essai précédent. **Non refait** : 200 % et 320 dp avec les nouvelles tailles.
+- **Base de données locale** : elle tourne dans Docker (conteneur `planner_mysql`). Si le serveur local s'arrête sur « Connexion à la base de données impossible », lancer Docker Desktop puis `docker start planner_mysql`.
 
 ## Écarts avec le plan
 
@@ -58,21 +66,21 @@ Aucun fichier du socle touché (`api/donnees.js`, `cache.js`, `auth/regles.js`, 
 | N° | Question | Réponse | État |
 |---|---|---|---|
 | 1 | Pour voir le rendu avant la fusion de #472 : attendre la fusion, ou faire un essai local jetable ? | Whissy : l'essai local (fait). #472 a été fusionnée pendant l'essai | réglée |
-| 2 | Taille du texte : Whissy trouve la police trop grande sur les captures à 200 % et à 320 dp, et veut une taille « au milieu ». Ces deux captures simulent des réglages du téléphone (texte agrandi, petit écran) que l'application doit tenir (RI). La taille normale est celle des captures en clair et en sombre | proposition : garder la taille normale ; si Whissy la trouve encore grande, réduire d'un cran le grand chiffre et le titre (48 → 40, 28 → 24) | à Whissy |
+| 2 | Taille du texte : Whissy trouve la police trop grande et veut une taille « au milieu » | Whissy : ne pas garder la taille actuelle ; grand chiffre 48 → 40, titre 28 → 24 (`7ec5a411`) | réglée |
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOB-12a → en cours sur `feat/mob-version-a` (PR brouillon #471) ; style, composants et Maintenant étudiant codés ; premier rendu vu par un essai local, corrigé
-- Chantier MOB : lot 4 ; #472 (SDK 58) est sur `main` : A est à mettre à jour sur `main`, puis attend le lot 1 (absences) et le lot 2 (enseignant)
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOB-12a → en cours sur `feat/mob-version-a` (PR brouillon #471) ; style, composants et Maintenant étudiant codés ; premier rendu vu par un essai local, corrigé ; texte réduit ; à jour sur `main` (SDK 58)
+- Chantier MOB : lot 4 ; A est à jour sur `main` (SDK 58) ; il attend le lot 1 (absences) et le lot 2 (enseignant)
 
 ## Reste à faire, dans l'ordre
 
-1. Réponse de Whissy à la question 2 (taille du texte).
-2. Mettre A à jour sur `main` (#472 fusionnée) : rebase, ou fusion de `main` si la branche poussée ne doit pas être réécrite (à décider avec la coordination de A) ; `npm install` ; `npx expo install lucide-react-native` (poids de l'APK avant et après). Supprimer ensuite le dossier d'essai (`git worktree remove`).
-3. Revoir Maintenant à l'écran après `fd959356` : clair, sombre, 200 %, 320 dp. Remettre l'émulateur en réglages normaux après chaque essai (`font_scale 1.0`, `wm density reset`).
-3. Barre à trois onglets (`_layout.jsx`, question 17), puis Mes cours, Moi, pages de la pile (`seance/[id]`, `nouveautes`, réglages, « À l'école »), écrans d'accès (question 15), avec un rendu à chaque écran.
-4. Glissé latéral de la bande des jours.
-5. Absences après la PR du socle (lot 1) ; enseignant après le lot 2 ; mesures T1 à T5.
+1. Whissy regarde Maintenant sur l'émulateur avec les nouvelles tailles (Metro relancé).
+2. `npx expo install lucide-react-native` (question 2 du plan), poids de l'APK avant et après ; icônes des composants.
+3. Revoir Maintenant à 200 % et à 320 dp avec les nouvelles tailles, puis remettre `font_scale 1.0` et `wm density reset`.
+4. Barre à trois onglets (`_layout.jsx`, question 17), puis Mes cours, Moi, pages de la pile (`seance/[id]`, `nouveautes`, réglages, « À l'école »), écrans d'accès (question 15), avec un rendu à chaque écran.
+5. Glissé latéral de la bande des jours.
+6. Absences après la PR du socle (lot 1) ; enseignant après le lot 2 ; mesures T1 à T5.
 
 ## Commandes pour le chef de projet
 
@@ -86,28 +94,36 @@ La PR brouillon #471 existe déjà. La branche attend la relecture de la session
 
 ```text
 Tu reprends MOB-12a, la version A de l'application mobile de Planner (test A/B/C, A = Whissy),
-chantier MOB, sur la branche feat/mob-version-a, dans le dossier ..\travaux-planner\mob-version-a
-(PR brouillon #471). Une autre session Claude coordonne la version A et relit tes commits ; tu ne pousses jamais.
-Lis d'abord AGENTS.md, CLAUDE.md, mobile/AGENTS.md (lire la doc de la SDK installée),
-le plan validé docs/conception/application/mob-version-a.md, docs/plan/regles-interface.md,
-le skill conception-mobile, et cette fiche (docs/sessions/2026-12-10-feat-mob-version-a.md).
-Fait : règles pures moment.js et jours.js, style.js, textes.js, composants de mobile/src/a/,
-écran Maintenant côté étudiant (index.jsx et useMaintenant.js), correctifs du premier rendu (fd959356),
-tests verts (198), lint sans erreur. Premier rendu vu par un essai local (A + main fusionnés sans commit,
-dossier jetable du scratchpad) ; #472 (SDK 58) est maintenant sur main.
-Reste : la réponse de Whissy sur la taille du texte (question 2 de cette fiche) ; lire les repères de l’essai
-sur ce poste (§ Vérifié : fenêtre de l’émulateur, touche retour, session) ; mettre A à jour sur main
-(rebase ou fusion, à voir avec la coordination de A), npm install, npx expo install lucide-react-native
-(poids de l'APK avant et après) ; revoir Maintenant sur l'émulateur essai_planner
-(ANDROID_HOME = C:\Users\Z_THINKBOOK\tools\android-sdk ; EXPO_PUBLIC_API_URL=http://10.0.2.2:5000 ;
-npx expo start --android ; serveur local du dépôt principal, cd backend && npm run dev), en clair, en sombre,
-à 200 % et à 320 dp, puis remettre font_scale 1.0 et wm density reset ; captures dans le scratchpad,
-jamais dans le dépôt. Ensuite, dans l'ordre : barre à trois onglets, Mes cours, Moi, pages de la pile,
-écrans d'accès, un rendu à chaque écran.
+chantier MOB, branche feat/mob-version-a, dossier ..\travaux-planner\mob-version-a (PR brouillon #471).
+Une autre session Claude coordonne la version A et relit tes commits ; tu ne pousses jamais.
+
+Lis d'abord : AGENTS.md, CLAUDE.md, mobile/AGENTS.md (lire la doc de la SDK installée), le plan validé
+docs/conception/application/mob-version-a.md, docs/plan/regles-interface.md, le skill conception-mobile,
+et la fiche docs/sessions/2026-12-10-feat-mob-version-a.md (surtout § Vérifié : repères de l'essai).
+
+Où en est le travail : règles pures (moment.js, jours.js), style.js, textes.js, composants de mobile/src/a/,
+écran Maintenant côté étudiant (src/app/(onglets)/index.jsx et src/a/useMaintenant.js), correctifs du
+premier rendu, texte réduit (grand chiffre 40, titre 24, décision de Whissy), branche à jour sur main
+par une fusion (SDK 58). 205 tests verts, lint sans erreur. Le mode sombre a été vu par Whissy.
+
+Reste, dans l'ordre :
+1. npx expo install lucide-react-native (poids de l'APK avant et après), icônes des composants ;
+2. revoir Maintenant à 200 % et à 320 dp avec les nouvelles tailles, puis font_scale 1.0 et wm density reset ;
+3. barre à trois onglets (_layout.jsx, question 17), Mes cours, Moi, pages de la pile (seance/[id],
+   nouveautes, réglages, « À l'école »), écrans d'accès (question 15), un rendu à chaque écran ;
+4. glissé latéral de la bande des jours.
 Absences, enseignant et mesures attendent le socle (lots 1 et 2).
+
+Pour l'essai sur l'émulateur essai_planner (ANDROID_HOME = C:\Users\Z_THINKBOOK\tools\android-sdk) :
+Docker Desktop puis docker start planner_mysql ; serveur local du dépôt principal (cd backend && npm run dev) ;
+dans mobile/ : EXPO_PUBLIC_API_URL=http://10.0.2.2:5000 npx expo start --port 8083 --go ;
+ouvrir par adb shell am start -a android.intent.action.VIEW -d exp://10.0.2.2:8083 host.exp.exponent ;
+fenêtre de l'émulateur ramenée dans l'écran (x 480, y 10) ; jamais la touche retour sur l'écran de connexion.
+Captures dans le scratchpad, jamais dans le dépôt.
+
 Règles : ne pas copier les écrans de la version C ; ne pas toucher au socle (api/donnees.js, cache.js,
-auth/regles.js, appel/*, backend/, shared/) ; pas de code hors du plan validé ; fichiers de moins de
-300 lignes avec commentaire de rôle, noms en français ; npm test et npx expo lint avant chaque commit ;
-git add <fichiers>, jamais git add . ; jamais de git push ; suivi.md non modifié ;
-fiche de session en fin de session (skill fin-de-session).
+auth/regles.js, appel/*, backend/, shared/) : ce qui manque se demande en PR à part ; pas de code hors
+du plan validé ; fichiers de moins de 300 lignes avec commentaire de rôle, noms en français ;
+npm test et npx expo lint avant chaque commit ; git add <fichiers>, jamais git add . ;
+jamais de git push ; suivi.md non modifié ; fiche de session en fin de session (skill fin-de-session).
 ```
