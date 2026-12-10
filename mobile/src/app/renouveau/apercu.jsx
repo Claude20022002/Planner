@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import BarreOnglets from '../../renouveau/BarreOnglets';
+import BandeJours from '../../renouveau/BandeJours';
 import Bouton from '../../renouveau/Bouton';
 import Champ from '../../renouveau/Champ';
 import Ecran from '../../renouveau/Ecran';
@@ -13,9 +14,10 @@ import Etiquette from '../../renouveau/Etiquette';
 import EtatVide from '../../renouveau/EtatVide';
 import Journee from '../../renouveau/Journee';
 import Seance from '../../renouveau/Seance';
+import Semaine from '../../renouveau/Semaine';
 import Squelette from '../../renouveau/Squelette';
 import Texte from '../../renouveau/Texte';
-import { ETAT_FICTIF, JOURNEE_FICTIVE, SEANCES_FICTIVES } from '../../renouveau/apercu';
+import { ETAT_FICTIF, JOURNEE_FICTIVE, SEANCES_FICTIVES, SEMAINE_FICTIVE } from '../../renouveau/apercu';
 import { ICONES } from '../../renouveau/icones';
 import { ESPACES, STATUTS } from '../../renouveau/jetons';
 
@@ -66,6 +68,20 @@ export default function Galerie() {
           maintenant={JOURNEE_FICTIVE.maintenant}
           surSeance={(seance) => setAppui(seance.course)}
           surChangement={(alerte) => setAppui(alerte.titre)}
+        />
+      </Section>
+
+      <Section titre={t('renouveau:apercu.sections.semaine')}>
+        <BandeJours jours={SEMAINE_FICTIVE.jours} seances={SEMAINE_FICTIVE.seances} etat={SEMAINE_FICTIVE.etat} maintenant={SEMAINE_FICTIVE.maintenant} />
+        <Semaine
+          jours={SEMAINE_FICTIVE.jours}
+          seances={SEMAINE_FICTIVE.seances}
+          evenements={SEMAINE_FICTIVE.evenements}
+          examens={SEMAINE_FICTIVE.examens}
+          etat={SEMAINE_FICTIVE.etat}
+          maintenant={SEMAINE_FICTIVE.maintenant}
+          surSeance={(seance) => setAppui(seance.course)}
+          surEvenement={(evenement) => setAppui(evenement.titre)}
         />
       </Section>
 

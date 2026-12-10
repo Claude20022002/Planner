@@ -81,6 +81,19 @@ export const en = {
     nbSeances_other: '{{count}} sessions',
     erreur: 'The week could not be shown.',
     aujourdhui: 'Today',
+    periode: 'Week of {{date}}',
+    avant: 'Previous',
+    apres: 'Next',
+    jamaisOuverte: 'This week has not been saved on this device yet.',
+    aConfirmer: 'Date to be confirmed',
+    types: {
+      vacances: 'Holidays',
+      ferie: 'Public holiday',
+      examen: 'Exam',
+      ramadan: 'Ramadan',
+      stage: 'Placement',
+      autre: 'Event',
+    },
   },
   scan: {
     titre: 'Scan',
@@ -118,6 +131,7 @@ export const en = {
     sections: {
       typographie: 'Typography',
       tableau: 'Dashboard',
+      semaine: 'Week',
       boutons: 'Buttons',
       champs: 'Fields',
       etiquettes: 'Session states',

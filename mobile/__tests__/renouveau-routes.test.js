@@ -14,9 +14,10 @@ const i18n = require('../src/i18n').default;
 
 const RACINE = path.join(__dirname, '..');
 const DOSSIERS = [path.join('src', 'renouveau'), path.join('src', 'app', 'renouveau')];
-const ROUTES = ['_layout.jsx', 'index.jsx', 'connexion.jsx', 'tableau.jsx', 'apercu.jsx'];
+const ROUTES = ['_layout.jsx', 'index.jsx', 'connexion.jsx', 'tableau.jsx', 'semaine.jsx', 'apercu.jsx'];
 const ENTREES = ['connexion', 'tableau', 'semaine', 'scan', 'alertes', 'apercu'];
 const VARIANTES = ['titreEcran', 'titre', 'intertitre', 'corps', 'secondaire', 'legende', 'heure', 'compte'];
+const TYPES_SEMAINE = ['vacances', 'ferie', 'examen', 'ramadan', 'stage', 'autre'];
 
 const sources = () =>
   DOSSIERS.flatMap((dossier) =>
@@ -43,8 +44,12 @@ test('chaque clé de texte demandée existe en français, en anglais et en arabe
   for (const source of sources()) {
     for (const [, cle] of sansCommentaires(source).matchAll(/renouveau:([a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z][a-zA-Z0-9_]*)*)/g)) cles.add(cle);
   }
-  // Les clés composées pendant le rendu : une par entrée du hub, une par taille de texte de la galerie
-  for (const cle of [...ENTREES.flatMap((entree) => [`hub.entrees.${entree}.nom`, `hub.entrees.${entree}.resume`]), ...VARIANTES.map((variante) => `apercu.typographie.${variante}`)]) {
+  // Les clés composées pendant le rendu : une par entrée du hub, une par taille de texte de la galerie, une par type d'événement
+  for (const cle of [
+    ...ENTREES.flatMap((entree) => [`hub.entrees.${entree}.nom`, `hub.entrees.${entree}.resume`]),
+    ...VARIANTES.map((variante) => `apercu.typographie.${variante}`),
+    ...TYPES_SEMAINE.map((type) => `semaine.types.${type}`),
+  ]) {
     cles.add(cle);
   }
   expect(cles.size).toBeGreaterThan(0);

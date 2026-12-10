@@ -85,6 +85,19 @@ export const ar = {
     nbSeances_other: '{{count}} حصة',
     erreur: 'تعذّر عرض الأسبوع.',
     aujourdhui: 'اليوم',
+    periode: 'أسبوع {{date}}',
+    avant: 'السابق',
+    apres: 'التالي',
+    jamaisOuverte: 'لم يُحفظ هذا الأسبوع على هذا الجهاز بعد.',
+    aConfirmer: 'التاريخ قيد التأكيد',
+    types: {
+      vacances: 'عطلة',
+      ferie: 'يوم عطلة',
+      examen: 'امتحان',
+      ramadan: 'رمضان',
+      stage: 'تدريب',
+      autre: 'حدث',
+    },
   },
   scan: {
     titre: 'مسح',
@@ -125,6 +138,7 @@ export const ar = {
     sections: {
       typographie: 'الطباعة',
       tableau: 'لوحة اليوم',
+      semaine: 'الأسبوع',
       boutons: 'الأزرار',
       champs: 'الحقول',
       etiquettes: 'حالات الحصة',

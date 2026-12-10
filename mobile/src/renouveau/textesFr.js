@@ -84,6 +84,19 @@ export const fr = {
     nbSeances_other: '{{count}} séances',
     erreur: 'La semaine n’a pas pu s’afficher.',
     aujourdhui: 'Aujourd’hui',
+    periode: 'Semaine du {{date}}',
+    avant: 'Précédente',
+    apres: 'Suivante',
+    jamaisOuverte: 'Cette semaine n’a pas encore été enregistrée sur cet appareil.',
+    aConfirmer: 'Date à confirmer',
+    types: {
+      vacances: 'Vacances',
+      ferie: 'Jour férié',
+      examen: 'Examen',
+      ramadan: 'Ramadan',
+      stage: 'Stage',
+      autre: 'Événement',
+    },
   },
   scan: {
     titre: 'Scan',
@@ -122,6 +135,7 @@ export const fr = {
     sections: {
       typographie: 'Typographie',
       tableau: 'Tableau de bord',
+      semaine: 'Semaine',
       boutons: 'Boutons',
       champs: 'Champs',
       etiquettes: 'États de séance',

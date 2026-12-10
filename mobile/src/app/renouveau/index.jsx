@@ -17,7 +17,7 @@ import { useTheme } from '../../renouveau/Theme';
 const ENTREES = [
   { cle: 'connexion', route: '/renouveau/connexion' },
   { cle: 'tableau', route: '/renouveau/tableau' },
-  { cle: 'semaine', route: null },
+  { cle: 'semaine', route: '/renouveau/semaine' },
   { cle: 'scan', route: null },
   { cle: 'alertes', route: null },
   { cle: 'apercu', route: '/renouveau/apercu' },

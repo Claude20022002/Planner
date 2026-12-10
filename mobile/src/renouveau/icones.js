@@ -6,6 +6,7 @@ import { I18nManager } from 'react-native';
 import Alerte from 'lucide-react-native/icons/circle-alert';
 import Boite from 'lucide-react-native/icons/inbox';
 import Calendrier from 'lucide-react-native/icons/calendar-days';
+import CoeurCalendrier from 'lucide-react-native/icons/calendar-heart';
 import Camera from 'lucide-react-native/icons/camera';
 import CameraBarree from 'lucide-react-native/icons/camera-off';
 import ChevronDroit from 'lucide-react-native/icons/chevron-right';
@@ -16,6 +17,7 @@ import ClocheBarree from 'lucide-react-native/icons/bell-off';
 import Coche from 'lucide-react-native/icons/circle-check';
 import CocheSimple from 'lucide-react-native/icons/check';
 import CodeQr from 'lucide-react-native/icons/qr-code';
+import Drapeau from 'lucide-react-native/icons/flag';
 import Ecole from 'lucide-react-native/icons/school';
 import Fermer from 'lucide-react-native/icons/x';
 import FlecheDroite from 'lucide-react-native/icons/arrow-right';
@@ -24,14 +26,17 @@ import Info from 'lucide-react-native/icons/info';
 import Lieu from 'lucide-react-native/icons/map-pin';
 import Liste from 'lucide-react-native/icons/list';
 import Livre from 'lucide-react-native/icons/book-open';
+import Lune from 'lucide-react-native/icons/moon';
 import Maison from 'lucide-react-native/icons/house';
 import Megaphone from 'lucide-react-native/icons/megaphone';
 import Oeil from 'lucide-react-native/icons/eye';
 import OeilBarre from 'lucide-react-native/icons/eye-off';
+import Palmier from 'lucide-react-native/icons/tree-palm';
 import Rafraichir from 'lucide-react-native/icons/refresh-cw';
 import SansReseau from 'lucide-react-native/icons/wifi-off';
 import Scan from 'lucide-react-native/icons/scan-line';
 import Utilisateurs from 'lucide-react-native/icons/users';
+import Valise from 'lucide-react-native/icons/briefcase';
 
 export const ICONES = Object.freeze({
   alerte: Alerte,
@@ -47,6 +52,8 @@ export const ICONES = Object.freeze({
   coche: Coche,
   cocheSimple: CocheSimple,
   codeQr: CodeQr,
+  coeurCalendrier: CoeurCalendrier,
+  drapeau: Drapeau,
   ecole: Ecole,
   fermer: Fermer,
   flecheDroite: FlecheDroite,
@@ -55,14 +62,17 @@ export const ICONES = Object.freeze({
   lieu: Lieu,
   liste: Liste,
   livre: Livre,
+  lune: Lune,
   maison: Maison,
   megaphone: Megaphone,
   oeil: Oeil,
   oeilBarre: OeilBarre,
+  palmier: Palmier,
   rafraichir: Rafraichir,
   sansReseau: SansReseau,
   scan: Scan,
   utilisateurs: Utilisateurs,
+  valise: Valise,
 });
 
 /**
