@@ -29,7 +29,13 @@ describe('Carte du moment de l’étudiant (version A)', () => {
 
   test('(a) un cours en cours passe avant tout le reste', () => {
     const m = momentEtudiant({ seances: [MIDI, MATIN, DEMAIN], nouveautes: [{ id: 'n1' }], maintenant: a('09:15') });
-    expect(m).toEqual({ type: 'enCours', seance: MATIN });
+    // 08:30 → 10:00, à 09:15 : la moitié de passée, 45 min qui restent (A1)
+    expect(m).toEqual({ type: 'enCours', seance: MATIN, reste: 45, progression: 0.5 });
+  });
+
+  test('(a) le temps qui reste s’arrondit à la minute supérieure (A1)', () => {
+    expect(momentEtudiant({ seances: [MATIN], maintenant: new Date(2026, 11, 10, 9, 59, 30) })).toMatchObject({ reste: 1 });
+    expect(momentEtudiant({ seances: [MATIN], maintenant: a('08:30') })).toMatchObject({ reste: 90, progression: 0 });
   });
 
   test('(b) le prochain cours du jour : en minutes sous 60 min, à son heure au-delà', () => {
@@ -77,7 +83,10 @@ describe('Carte du moment de l’étudiant (version A)', () => {
   });
 
   test('(e) plus rien aujourd’hui : le prochain jour de cours, sinon rien', () => {
-    expect(momentEtudiant({ seances: [MATIN, MIDI, DEMAIN], maintenant: a('17:00') })).toEqual({ type: 'prochainJour', seance: DEMAIN, date: '2026-12-11' });
+    expect(momentEtudiant({ seances: [MATIN, MIDI, DEMAIN], maintenant: a('17:00') })).toEqual({ type: 'prochainJour', seance: DEMAIN, date: '2026-12-11', demain: true, coursAujourdhui: true });
+    // Aucun cours aujourd'hui, le prochain dans trois jours : ni « demain » ni « plus de cours » (A4)
+    const LUNDI = seance(4, '2026-12-14', '09:00', '10:30');
+    expect(momentEtudiant({ seances: [LUNDI], maintenant: a('08:00') })).toMatchObject({ type: 'prochainJour', demain: false, coursAujourdhui: false });
     expect(momentEtudiant({ seances: [MATIN], maintenant: a('17:00') })).toEqual({ type: 'rien' });
     expect(momentEtudiant({ maintenant: a('17:00') })).toEqual({ type: 'rien' });
   });

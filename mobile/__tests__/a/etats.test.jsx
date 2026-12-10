@@ -59,12 +59,13 @@ const cles = (objet, prefixe = '') => Object.entries(objet).flatMap(([k, v]) => 
 const ACTIONS = { scanner: jest.fn(), seance: jest.fn(), devoir: jest.fn(), nouveautes: jest.fn(), jour: jest.fn() };
 const COURS = seance(1, '2026-12-10', '11:00', '12:30');
 const MOMENTS = {
-  enCours: { type: 'enCours', seance: COURS },
+  enCours: { type: 'enCours', seance: COURS, reste: 18, progression: 0.4 },
   prochainProche: { type: 'prochain', seance: COURS, minutes: 12, proche: true },
   prochainLoin: { type: 'prochain', seance: COURS, minutes: 240, proche: false },
   devoir: { type: 'devoir', devoir: { id: 7, titre: 'Rapport fictif' }, heures: 1 },
   nouveautes: { type: 'nouveautes', nombre: 3, derniere: { titre: 'Annonce fictive' } },
-  prochainJour: { type: 'prochainJour', seance: COURS, date: '2026-12-11' },
+  prochainJour: { type: 'prochainJour', seance: COURS, date: '2026-12-11', demain: true, coursAujourdhui: true },
+  prochainJourLoin: { type: 'prochainJour', seance: COURS, date: '2026-12-14', demain: false, coursAujourdhui: false },
   rien: { type: 'rien' },
 };
 

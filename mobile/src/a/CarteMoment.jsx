@@ -8,12 +8,14 @@ import './textes';
 import Carte from './Carte';
 import GrandChiffre from './GrandChiffre';
 import Pilule from './Pilule';
-import { COURBE, DUREE, ESPACE, useStyleA } from './style';
+import { COURBE, DUREE, ESPACE, RAYON, useStyleA } from './style';
 
 /**
  * Carte du moment de Maintenant (questions 4 et 7) : pleine largeur, fond d'accent atténué, sans
  * bordure ; un grand chiffre ou un grand titre, une ligne de contexte, une seule action. Elle lit
- * le résultat de moment.js. Pendant un cours, l'action est « Scanner la présence ».
+ * le résultat de moment.js. Pendant un cours, l'action est « Scanner la présence », sous un trait
+ * de progression fin et « encore 18 min » (A1 : le trait ne dit rien que le texte ne dise, RI-20).
+ * Après le dernier cours : « Demain 09:00 » et le cours (A4).
  * Entrée : fondu et montée de 8 dp en `duree` (200 ms), une fois ; mouvement réduit : rien.
  * `actions` : { scanner, seance(s), devoir(d), nouveautes, jour(date) }.
  */
@@ -21,6 +23,21 @@ import { COURBE, DUREE, ESPACE, useStyleA } from './style';
 const COURBE_A = Easing.bezier(...COURBE);
 
 const lieu = (t, s) => (s.aDistance ? t('a.seance.aDistance') : s.room ? t('a.seance.salle', { salle: s.room }) : null);
+
+const majuscule = (texte) => texte.charAt(0).toUpperCase() + texte.slice(1);
+
+/** Trait de progression fin, et le temps qui reste en mots ; le lecteur d'écran lit le texte seul */
+function Progression({ part, texte }) {
+  const { palette, textes } = useStyleA();
+  return (
+    <View style={styles.progression}>
+      <View style={[styles.rail, { backgroundColor: palette.filet }]} importantForAccessibility="no" accessibilityElementsHidden>
+        <View style={[styles.rempli, { width: `${Math.round(part * 100)}%`, backgroundColor: palette.accent }]} />
+      </View>
+      <Text style={textes.petitFort}>{texte}</Text>
+    </View>
+  );
+}
 
 function Contenu({ moment: m, actions }) {
   const { t, i18n } = useTranslation();
@@ -33,6 +50,7 @@ function Contenu({ moment: m, actions }) {
         <>
           <Text style={textes.petitFort}>{t('a.moment.enCours')}</Text>
           <Text style={textes.titre}>{s.course}</Text>
+          <Progression part={m.progression} texte={t('a.moment.encore', { count: m.reste })} />
           <Text style={textes.texte}>{[t('a.moment.jusqua', { heure: s.endLabel }), lieu(t, s)].filter(Boolean).join(' · ')}</Text>
           <Pilule icone={ScanLine} libelle={t('a.moment.scannerPresence')} onPress={actions.scanner} />
         </>
@@ -71,9 +89,11 @@ function Contenu({ moment: m, actions }) {
     case 'prochainJour':
       return (
         <>
-          <Text style={textes.petitFort}>{t('a.moment.finiAujourdhui')}</Text>
-          <Text style={textes.titre}>{t('a.moment.prochainJour', { jour: formatDayLabel(m.date, i18n.language) })}</Text>
-          <Text style={textes.texte}>{[s.startLabel, s.course].join(' · ')}</Text>
+          <Text style={textes.petitFort}>{t(m.coursAujourdhui ? 'a.moment.finiAujourdhui' : 'a.moment.aucunAujourdhui')}</Text>
+          <Text style={textes.titre}>
+            {m.demain ? t('a.moment.demain', { heure: s.startLabel }) : t('a.moment.leJour', { jour: majuscule(formatDayLabel(m.date, i18n.language)), heure: s.startLabel })}
+          </Text>
+          <Text style={textes.texte}>{[s.course, lieu(t, s)].filter(Boolean).join(' · ')}</Text>
           <Pilule libelle={t('a.moment.voirSeance')} onPress={() => actions.jour(m.date)} />
         </>
       );
@@ -111,4 +131,7 @@ export default function CarteMoment({ moment, actions }) {
 const styles = StyleSheet.create({
   carte: { padding: ESPACE.l },
   contenu: { gap: ESPACE.s },
+  progression: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: ESPACE.s, rowGap: ESPACE.xs },
+  rail: { flexGrow: 1, flexBasis: 120, height: 4, borderRadius: RAYON.pilule, overflow: 'hidden' },
+  rempli: { height: 4, borderRadius: RAYON.pilule },
 });

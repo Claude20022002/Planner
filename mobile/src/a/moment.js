@@ -1,14 +1,16 @@
 import { DEVOIRS_ACTIFS } from '../../../shared/fonctions.js';
 import { byStart, toLocalISODate } from '../../../shared/session.js';
+import { decalerJours } from './jours';
 
 /**
  * Carte du moment de l'étudiant (version A, question 4) : une seule chose à faire maintenant,
  * choisie dans cet ordre :
- *  (a) le cours en cours ;
+ *  (a) le cours en cours, avec les minutes qui restent et la part écoulée (A1) ;
  *  (b) le prochain cours du jour, en minutes s'il commence dans moins de 60 min, sinon à son heure ;
  *  (c) un devoir à rendre dans les 48 h, seulement si les devoirs sont ouverts (shared/fonctions.js) ;
  *  (d) les nouveautés non lues (annonces et alertes), la plus récente en tête ;
- *  (e) sinon le prochain jour de cours, ou rien.
+ *  (e) sinon le prochain jour de cours (« demain » s'il l'est, A4), en disant s'il y a eu cours
+ *      aujourd'hui ; ou rien.
  * Règle pure. Les séances et `maintenant` suivent le modèle « mural » de shared/dates.js
  * (maintenantEcole()) ; la date limite d'un devoir est un instant réel, comparé à `instant`.
  * Une séance annulée, ou reportée à une date encore inconnue, n'est jamais proposée.
@@ -47,7 +49,11 @@ export const momentEtudiant = ({ seances = [], devoirs = [], nouveautes = [], ma
   const valables = seances.filter(aLieu).sort(byStart);
 
   const enCours = valables.find((s) => s.start <= maintenant && s.end > maintenant);
-  if (enCours) return { type: 'enCours', seance: enCours };
+  if (enCours) {
+    const duree = enCours.end - enCours.start;
+    const reste = Math.ceil((enCours.end - maintenant) / MINUTE_MS);
+    return { type: 'enCours', seance: enCours, reste, progression: Math.min(1, Math.max(0, (maintenant - enCours.start) / duree)) };
+  }
 
   const prochain = valables.find((s) => s.date === jour && s.start > maintenant);
   if (prochain) {
@@ -61,5 +67,7 @@ export const momentEtudiant = ({ seances = [], devoirs = [], nouveautes = [], ma
   if (nouveautes.length) return { type: 'nouveautes', nombre: nouveautes.length, derniere: nouveautes[0] };
 
   const suivante = valables.find((s) => s.date > jour);
-  return suivante ? { type: 'prochainJour', seance: suivante, date: suivante.date } : { type: 'rien' };
+  if (!suivante) return { type: 'rien' };
+  const coursAujourdhui = valables.some((x) => x.date === jour);
+  return { type: 'prochainJour', seance: suivante, date: suivante.date, demain: suivante.date === decalerJours(jour, 1), coursAujourdhui };
 };

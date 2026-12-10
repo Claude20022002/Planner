@@ -1,8 +1,9 @@
 import { StyleSheet, useWindowDimensions } from 'react-native';
 import { couleurs as c, espaces as e, mouvement as mv, rayons as r, typographie as ty } from '../../../shared/charte/index.js';
-import { contraste, HEXA, melanger } from '../../../shared/couleurs.js';
+import { contraste, HEXA } from '../../../shared/couleurs.js';
 import { identiteEcole } from '../ecole';
 import { CIBLE_TACTILE, texteSurAction, useTheme } from '../theme';
+import { fondMoment } from './teinte';
 
 /**
  * Style de la version A (plan mob-version-a.md, § 4.3) : une échelle de texte courte, les espaces,
@@ -54,8 +55,6 @@ export const tailleIcone = (base, fontScale = 1) => Math.round((base + 4) * Math
 export const useTailleIcone = (base = TAILLES.texte) => tailleIcone(base, useWindowDimensions().fontScale);
 
 const MINIMUM_ACCENT = 4.5;
-// Part de l'accent dans le fond de la carte du moment : la plus forte qui garde le texte lisible
-const TEINTES = [0.14, 0.1, 0.06, 0];
 
 /** Accent de A pour un thème : l'école si elle est lisible sur ses deux fonds, sinon la charte */
 export const accentA = (theme, principale = identiteEcole().couleur_principale) => {
@@ -65,17 +64,11 @@ export const accentA = (theme, principale = identiteEcole().couleur_principale) 
   return theme.sombre ? c['bleu-clair'] : c.bleu;
 };
 
-/** Fond de la carte du moment : la surface teintée d'accent, tant que texte et accent y restent lisibles */
-const fondMoment = (accent, { cellule, lettre, lettreAttenuee }) =>
-  TEINTES.map((t) => melanger(cellule, accent, t)).find(
-    (f) => contraste(lettre, f) >= 4.5 && contraste(lettreAttenuee, f) >= 4.5 && contraste(accent, f) >= 3
-  ) ?? cellule;
-
 /** Couleurs de A : les tons neutres du thème, l'accent et ce qui va dessus */
 export const paletteA = (theme, principale) => {
   const accent = accentA(theme, principale);
   const { fond, cellule, lettre, lettreAttenuee, filet } = theme.couleurs;
-  return { fond, surface: cellule, texte: lettre, texteAttenue: lettreAttenuee, filet, accent, surAccent: texteSurAction(accent), fondMoment: fondMoment(accent, theme.couleurs) };
+  return { fond, surface: cellule, texte: lettre, texteAttenue: lettreAttenuee, filet, accent, surAccent: texteSurAction(accent), fondMoment: fondMoment(accent, theme.couleurs, theme.sombre) };
 };
 
 const fabriquer = (theme) => {
