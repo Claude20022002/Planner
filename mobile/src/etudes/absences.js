@@ -11,7 +11,7 @@ import { maintenantEcole } from '../../../shared/dates.js';
 import { toLocalISODate } from '../../../shared/session.js';
 import { planner } from '../api/client';
 import { chargerSeances } from '../api/donnees';
-import { semainesDesAbsences } from './diagrammesAbsences';
+import { semainesDesAbsences } from './semainesAbsences';
 
 /** Borne du serveur pour `/emplois-du-temps/moi` (monEmploiDuTemps.js). */
 export const JOURS_MAX_EDT = 62;
