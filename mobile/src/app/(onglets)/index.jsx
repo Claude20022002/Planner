@@ -1,179 +1,141 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { findSpotlight, formatDayLabel, groupByDay, toLocalISODate } from '../../../../shared/session.js';
-import { maintenantEcole } from '../../../../shared/dates.js';
-import Ecran, { Message } from '../../board/Ecran';
-import Spotlight from '../../board/Spotlight';
-import DepartureRow from '../../board/DepartureRow';
-import FicheSeance from '../../semaine/FicheSeance';
+import Bell from 'lucide-react-native/icons/bell';
+import ScanLine from 'lucide-react-native/icons/scan-line';
+import { aujourdhui as aujourdhuiEcole } from '../../../../shared/dates.js';
+import { formatDayLabel, toLocalISODate } from '../../../../shared/session.js';
 import { useAuth } from '../../auth/AuthContext';
-import { chargerAlertes, chargerSupports, chargerTableau } from '../../api/donnees';
-import { ErreurApi } from '../../api/client';
-import { ecrireCache, lireCache } from '../../cache';
-import useRafraichissement from '../../hooks/useRafraichissement';
-import { HORIZON_TABLEAU_JOURS } from '../../config';
-import { CIBLE_TACTILE, creerStyles, espace, useTheme } from '../../theme';
-import { useMargeOnglets } from '../../verre/Verre';
-
-const heure = (iso) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-// Les dates reviennent du cache en texte : on refait des objets Date
-const reviver = (s) => ({ ...s, start: s.start ? new Date(s.start) : null, end: s.end ? new Date(s.end) : null });
+import '../../a/textes';
+import BandeJours from '../../a/BandeJours';
+import CarteMoment from '../../a/CarteMoment';
+import { Echec, Fraicheur, Squelette } from '../../a/Etats';
+import FilJour from '../../a/FilJour';
+import { changerDeSemaine, decalerJours } from '../../a/jours';
+import { momentEtudiant } from '../../a/moment';
+import Pilule from '../../a/Pilule';
+import { ESPACE, useStyleA } from '../../a/style';
+import useMaintenant from '../../a/useMaintenant';
+import useGlisseJours from '../../a/glisse';
 
 /**
- * Séances et alertes du tableau ; en cas d'échec, la dernière copie en cache (lecture seule).
- * Retourne de quoi mettre l'écran à jour en une fois.
+ * Maintenant, l'onglet d'ouverture de la version A (plan mob-version-a.md, § 4.2) : en tête le jour
+ * et son mois, les boutons texte « Scanner » et « Nouveautés », leur nombre dans une pastille
+ * d'accent ; puis la carte du moment (aujourd'hui seulement), la bande des sept jours et le fil du
+ * jour choisi. Sans réseau, la copie gardée sur le téléphone, avec son ancienneté. Côté étudiant pour l'instant : l'enseignant suit le lot 2 du socle.
+ * Toucher une séance ouvre son cours (supports) en attendant la page de la séance. Une alerte de
+ * report ouvre Maintenant sur le jour de la nouvelle date (« /?date=AAAA-MM-JJ », alertes/liens.js).
  */
-const lireTableau = async (utilisateur, silencieux) => {
-  try {
-    const [{ seances }, alertes] = await Promise.all([chargerTableau(HORIZON_TABLEAU_JOURS), utilisateur ? chargerAlertes(utilisateur.id_user).catch(() => []) : []]);
-    const le = new Date();
-    ecrireCache('tableau', { seances, alertes }, le);
-    return { seances, alertes, le, etat: { chargement: false, erreur: false, horsLigne: false, le: le.toISOString(), rafraichit: false } };
-  } catch (erreur) {
-    const cache = await lireCache('tableau');
-    const horsLigne = erreur instanceof ErreurApi && erreur.code === 'RESEAU';
-    return {
-      seances: cache ? cache.donnees.seances.map(reviver) : null,
-      alertes: cache ? cache.donnees.alertes || [] : null,
-      le: new Date(),
-      etat: { chargement: false, erreur: !cache && !silencieux, horsLigne: Boolean(cache) && horsLigne, le: cache?.le ?? null, rafraichit: false },
-    };
-  }
-};
 
-/** Tableau : prochaine séance, aujourd'hui et le prochain jour de cours, changements récents. */
-export default function Tableau() {
-  const { couleurs } = useTheme();
-  const styles = useStyles();
-  const margeBas = useMargeOnglets();
+const JOUR_ISO = /^\d{4}-\d{2}-\d{2}$/;
+const majuscule = (texte) => texte.charAt(0).toUpperCase() + texte.slice(1);
+
+export default function Maintenant() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { utilisateur } = useAuth();
-  const [seances, setSeances] = useState([]);
-  const [alertes, setAlertes] = useState([]);
-  const [supports, setSupports] = useState({});
-  const [etat, setEtat] = useState({ chargement: true, erreur: false, horsLigne: false, le: null, rafraichit: false });
-  const [maintenant, setMaintenant] = useState(() => maintenantEcole());
-  const [fiche, setFiche] = useState(null);
+  const { palette, textes } = useStyleA();
+  const marges = useSafeAreaInsets();
+  const { date } = useLocalSearchParams();
+  const [choisi, setChoisi] = useState(() => (JOUR_ISO.test(date ?? '') ? date : aujourdhuiEcole()));
+  // Une alerte touchée pendant que l'onglet est ouvert : le jour de son lien (ajusté au rendu, sans effet)
+  const [dateLue, setDateLue] = useState(date);
+  if (date !== dateLue) {
+    setDateLue(date);
+    if (JOUR_ISO.test(date ?? '')) setChoisi(date);
+  }
+  const { donnees, aJour, etat, maintenant, recharger, rafraichir } = useMaintenant(utilisateur, choisi);
+  const jour = toLocalISODate(maintenant);
 
-  const charger = useCallback(
-    ({ silencieux = false } = {}) =>
-      lireTableau(utilisateur, silencieux).then((lu) => {
-        if (lu.seances) setSeances(lu.seances);
-        if (lu.alertes) setAlertes(lu.alertes);
-        // Maintenant à l'heure de l'école, dans le modèle des séances (M-10)
-        setMaintenant(maintenantEcole(lu.le));
-        setEtat(lu.etat);
-      }),
-    [utilisateur]
+  const moment = useMemo(
+    () => momentEtudiant({ seances: donnees.seances, devoirs: donnees.devoirs, nouveautes: donnees.nouveautes, maintenant, instant: new Date() }),
+    [donnees, maintenant]
   );
 
-  useEffect(() => {
-    // Le cache s'affiche tout de suite, la mise à jour arrive ensuite
-    lireCache('tableau').then((cache) => {
-      if (cache) {
-        setSeances(cache.donnees.seances.map(reviver));
-        setAlertes(cache.donnees.alertes || []);
-        setEtat((e) => ({ ...e, chargement: false, le: cache.le }));
-      }
-    });
-    charger();
-  }, [charger]);
-  useRafraichissement(charger);
-
-  const aVenir = useMemo(() => seances.filter((s) => !s.end || s.end > maintenant), [seances, maintenant]);
-  const vedette = useMemo(() => findSpotlight(aVenir, maintenant), [aVenir, maintenant]);
-  const aujourdhui = toLocalISODate(maintenant);
-  const jours = useMemo(() => groupByDay(aVenir), [aVenir]);
-  const duJour = jours.find((j) => j.date === aujourdhui)?.items ?? [];
-  const prochainJour = jours.find((j) => j.date > aujourdhui);
-  const codeVedette = vedette?.session.courseCode;
-
-  // Supports du cours en vedette (bibliothèque) : discret si StudyLib est indisponible
-  useEffect(() => {
-    if (!codeVedette) return;
-    chargerSupports([codeVedette]).then(setSupports).catch(() => setSupports({}));
-  }, [codeVedette]);
-
-  // Le scan a son onglet, au milieu de la barre du bas : la barre de titre ne garde que les alertes
-  const cloche = (
-    <Pressable onPress={() => router.push('/alertes')} style={styles.cloche} accessibilityRole="button" accessibilityLabel={`${t('app.tableau.alertes')} : ${alertes.length}`}>
-      <MaterialCommunityIcons name="bell-outline" size={24} color={couleurs.surCadre} />
-      {alertes.length > 0 ? <View style={styles.pastille} /> : null}
-    </Pressable>
+  // Jours de la semaine affichée qui ont un cours qui a lieu (A11) ; null tant qu'elle n'est pas lue
+  const joursAvecCours = useMemo(
+    () => (aJour ? new Set(donnees.seances.filter((s) => !['annule', 'a_reprogrammer'].includes(s.status)).map((s) => s.date)) : null),
+    [aJour, donnees]
   );
+
+  // Glissé sur le fil : le jour suivant ou précédent (A14) ; les boutons restent (RI-40)
+  const glisse = useGlisseJours(setChoisi);
+
+  const ouvrirSeance = (s) => {
+    if (s.courseCode) router.push({ pathname: '/module/[code]', params: { code: s.courseCode, nom: s.course } });
+  };
+  const actions = {
+    scanner: () => router.push('/scanner'),
+    seance: ouvrirSeance,
+    devoir: (d) => router.push({ pathname: '/devoir/[id]', params: { id: d.id } }),
+    nouveautes: () => router.push('/alertes'),
+    jour: setChoisi,
+  };
+
+  const nombre = donnees.nouveautes.length;
+  // Le jour avec son mois : « Jeudi 10 décembre » (A17)
+  const titreJour = majuscule(formatDayLabel(choisi, i18n.language));
 
   return (
-    <Ecran titre={t('board.title')} droite={cloche}>
-      <ScrollView contentContainerStyle={{ paddingBottom: margeBas }} scrollIndicatorInsets={{ bottom: margeBas }} refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={() => { setEtat((e) => ({ ...e, rafraichit: true })); charger(); }} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}>
-        {etat.le ? <Message discret>{t(etat.horsLigne ? 'app.tableau.horsLigne' : 'app.tableau.misAJour', { heure: heure(etat.le) })}</Message> : null}
-        {etat.erreur ? (
-          <View>
-            <Message>{t('app.tableau.erreur')}</Message>
-            <Pressable onPress={() => charger()} style={styles.reessayer} accessibilityRole="button">
-              <Text style={styles.reessayerTexte}>{t('app.tableau.reessayer')}</Text>
-            </Pressable>
+    <View style={[styles.ecran, { backgroundColor: palette.fond }]}>
+      <ScrollView
+        contentContainerStyle={[styles.contenu, { paddingTop: marges.top + ESPACE.s }]}
+        refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={rafraichir} tintColor={palette.accent} colors={[palette.accent]} />}
+      >
+        <View style={styles.entete}>
+          <Text style={[textes.titre, styles.titre]} accessibilityRole="header">
+            {titreJour}
+          </Text>
+          <View style={styles.boutons}>
+            <Pilule variante="texte" icone={ScanLine} libelle={t('a.entete.scanner')} onPress={actions.scanner} />
+            <Pilule
+              variante="texte"
+              icone={Bell}
+              libelle={t('a.entete.nouveautes')}
+              pastille={nombre || null}
+              accessibilityLabel={nombre ? t('a.entete.nouveautesNombre', { count: nombre }) : t('a.entete.nouveautes')}
+              onPress={actions.nouveautes}
+            />
           </View>
-        ) : null}
+        </View>
 
-        {vedette ? (
-          <Spotlight seance={vedette.session} phase={vedette.phase} maintenant={maintenant} supports={supports[codeVedette]} onSupports={() => router.push(`/module/${encodeURIComponent(codeVedette)}`)} />
-        ) : !etat.chargement && !etat.erreur ? (
-          <View>
-            <Text style={styles.videTitre}>{t('board.noSessionsTitle')}</Text>
-            <Message>{t('board.noSessionsBody')}</Message>
-          </View>
-        ) : null}
+        <Fraicheur le={etat.le} horsLigne={etat.horsLigne} />
+        {etat.erreur && !aJour ? <Echec reessayer={() => recharger()} /> : null}
 
-        {duJour.length > 0 ? (
-          <View>
-            <Text style={styles.section}>{t('app.tableau.aujourdhui')}</Text>
-            {duJour.map((s) => (
-              <DepartureRow key={s.id} seance={s} enVedette={vedette?.session.id === s.id && vedette.phase === 'live'} onPress={() => setFiche(s)} />
-            ))}
-          </View>
-        ) : null}
+        {aJour && choisi === jour ? <CarteMoment moment={moment} actions={actions} /> : null}
 
-        {prochainJour ? (
-          <View>
-            <Text style={styles.section}>{formatDayLabel(prochainJour.date, i18n.language)}</Text>
-            {prochainJour.items.map((s) => (
-              <DepartureRow key={s.id} seance={s} onPress={() => setFiche(s)} />
-            ))}
-          </View>
-        ) : null}
+        <BandeJours choisi={choisi} aujourdhui={jour} joursAvecCours={joursAvecCours} onChoisir={setChoisi} onSemaine={(sens) => setChoisi(changerDeSemaine(choisi, sens, jour))} />
 
-        {alertes.length > 0 ? (
-          <View style={styles.changements}>
-            <Text style={styles.section}>{t('board.changesTitle')}</Text>
-            {alertes.slice(0, 3).map((a) => (
-              <Pressable key={a.id_notification} onPress={() => router.push('/alertes')} style={styles.alerte} accessibilityRole="button">
-                <Text style={styles.alerteTitre}>{a.titre}</Text>
-                <Text style={styles.alerteTexte} numberOfLines={2}>
-                  {a.message}
-                </Text>
-              </Pressable>
-            ))}
+        {aJour ? (
+          // Remonté à chaque jour affiché : le fil y entre en cascade (A23)
+          <View key={choisi} {...glisse.panHandlers}>
+            <FilJour
+              date={choisi}
+              seances={donnees.seances}
+              examens={donnees.examens}
+              evenements={donnees.evenements}
+              maintenant={maintenant}
+              onSeance={ouvrirSeance}
+              onJourSuivant={() => setChoisi(decalerJours(choisi, 1))}
+            />
           </View>
-        ) : null}
+        ) : etat.erreur ? null : (
+          <Squelette />
+        )}
       </ScrollView>
-      <FicheSeance seance={fiche} fermer={() => setFiche(null)} />
-    </Ecran>
+      {/* Sous l'heure et les icônes du téléphone, le fond de l'écran : le contenu ne passe pas dessous */}
+      <View style={[styles.barreEtat, { height: marges.top, backgroundColor: palette.fond }]} />
+    </View>
   );
 }
 
-const useStyles = creerStyles((t) => ({
-  cloche: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
-  pastille: { position: 'absolute', top: 10, right: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: t.couleurs.reporte },
-  section: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneau, fontSize: 14, textTransform: t.capitales, letterSpacing: espace(t, 1.2), paddingHorizontal: 16, paddingTop: 20, paddingBottom: 6 },
-  videTitre: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 22, textTransform: t.capitales, paddingHorizontal: 16, paddingTop: 24 },
-  reessayer: { marginHorizontal: 16, minHeight: CIBLE_TACTILE, justifyContent: 'center' },
-  reessayerTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15, textDecorationLine: 'underline' },
-  changements: { paddingBottom: 24 },
-  alerte: { paddingHorizontal: 16, paddingVertical: 10, minHeight: CIBLE_TACTILE, borderBottomWidth: 1, borderBottomColor: t.couleurs.filet },
-  alerteTitre: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15 },
-  alerteTexte: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 14, marginTop: 2 },
-}));
+const styles = StyleSheet.create({
+  ecran: { flex: 1 },
+  barreEtat: { position: 'absolute', top: 0, left: 0, right: 0 },
+  contenu: { paddingHorizontal: ESPACE.m, paddingBottom: ESPACE.l, gap: ESPACE.m },
+  entete: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: ESPACE.s },
+  titre: { flexShrink: 1 },
+  boutons: { flexDirection: 'row', flexWrap: 'wrap' },
+});

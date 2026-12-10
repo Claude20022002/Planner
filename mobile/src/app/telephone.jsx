@@ -43,7 +43,7 @@ export default function Telephone() {
 
   const date = (valeur) => (valeur ? new Date(valeur).toLocaleDateString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long' }) : '');
   const fermer = (
-    <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/compte'))} style={styles.icone} accessibilityRole="button" accessibilityLabel={t('app.commun.fermer')}>
+    <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/moi/reglages'))} style={styles.icone} accessibilityRole="button" accessibilityLabel={t('app.commun.fermer')}>
       <MaterialCommunityIcons name="close" size={24} color={couleurs.surCadre} />
     </Pressable>
   );

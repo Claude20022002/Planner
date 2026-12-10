@@ -1,37 +1,57 @@
 import { useEffect } from 'react';
-import { Redirect, Tabs, useRouter } from 'expo-router';
-import { AppState, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Redirect, Tabs } from 'expo-router';
+import { AppState, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import BookOpen from 'lucide-react-native/icons/book-open';
+import Clock from 'lucide-react-native/icons/clock';
+import UserRound from 'lucide-react-native/icons/user-round';
 import { useAuth } from '../../auth/AuthContext';
 import { origine } from '../../config';
 import PropositionAlertes from '../../alertes/PropositionAlertes';
-import { espace, useTheme } from '../../theme';
-import { HAUTEUR_ONGLETS, Verre } from '../../verre/Verre';
+import { useTheme } from '../../theme';
 import { prechargerSemaines } from '../../semaine/prechargement';
+import '../../a/textes';
+import { ESPACE, RAYON, TAILLES, useStyleA, useTailleIcone } from '../../a/style';
 
 /**
- * Cinq onglets : Tableau · Semaine · Scanner · Bibliothèque · Compte. Le scan est au milieu, sous
- * le pouce : c'est par lui que l'étudiant pointe et qu'il rejoint un quiz, comme sur Wooclap
- * (décision du 11 octobre 2026). L'onglet pose l'écran /scanner par-dessus les onglets.
- * Pas d'onglet Activités (décision du 21 octobre 2026, R-10) : un quiz ou un jeu se rejoint par le
- * scanner. La page des activités (app/jeux.jsx) est une page de la pile, joignable par une
- * notification de quiz : depuis la SDK 58, un onglet caché (href nul) n'est plus joignable.
- * Une icône par onglet ; onglet actif en couleur d'action (école ou charte), avec une barre de 2 px,
- * les autres atténués. La barre est en verre dépoli : le contenu défile dessous (chaque onglet garde
- * une marge, useMargeOnglets).
+ * Trois onglets de la version A (plan mob-version-a.md, § 4.1 et question 17) : Maintenant, Mes
+ * cours, Moi. Barre à fond plein (UIX-10h), sur la surface du thème, sans bordure ni verre : le
+ * contenu s'arrête au-dessus d'elle. Chaque onglet a son icône Lucide et son libellé (RI-05) ;
+ * l'onglet actif porte son icône sur une pilule d'accent atténué et son libellé en accent : la
+ * forme le dit autant que la couleur (RI-20), et le lecteur d'écran l'annonce « sélectionné ».
+ * Texte agrandi : le libellé suit le téléphone jusqu'à 150 %, puis se resserre pour tenir en entier
+ * dans son tiers de largeur (rendu à 200 % du 10 déc. : « Mainten… » coupé) ; le lecteur d'écran
+ * lit toujours le nom entier.
+ * Pas d'onglet Semaine (la semaine est dans Maintenant, question 6) ni Scanner (bouton de
+ * l'en-tête et action de la carte du moment, question 7). Réglages et Bibliothèque sont des pages
+ * de la pile, ouvertes depuis Moi.
  */
-const ICONES = { index: 'view-dashboard-outline', semaine: 'calendar-week', scan: 'qrcode-scan', bibliotheque: 'bookshelf', compte: 'account-circle-outline' };
+const ICONES = { index: Clock, cours: BookOpen, moi: UserRound };
+
+function IconeOnglet({ nom, focused, color }) {
+  const { palette } = useStyleA();
+  const taille = useTailleIcone(TAILLES.petit);
+  const Icone = ICONES[nom];
+  return (
+    <View style={[styles.pastille, { backgroundColor: focused ? palette.fondMoment : 'transparent' }]}>
+      <Icone size={taille} color={color} />
+    </View>
+  );
+}
+
+function LibelleOnglet({ children, color }) {
+  const { polices } = useTheme();
+  return (
+    <Text style={[styles.libelle, { color, fontFamily: polices.texteGras }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.5}>
+      {children}
+    </Text>
+  );
+}
 
 export default function Onglets() {
   const { t } = useTranslation();
   const { etat } = useAuth();
-  const theme = useTheme();
-  const { couleurs, polices } = theme;
-  const actif = couleurs.accent;
-  const marges = useSafeAreaInsets();
-  const router = useRouter();
+  const { palette } = useStyleA();
 
   // MOB-06 : précharger les semaines à l'ouverture, puis au retour au premier plan
   useEffect(() => {
@@ -43,7 +63,7 @@ export default function Onglets() {
     return () => abonnement.remove();
   }, [etat]);
 
-  if (etat === 'chargement') return <View style={{ flex: 1, backgroundColor: couleurs.fond }} />;
+  if (etat === 'chargement') return <View style={{ flex: 1, backgroundColor: palette.fond }} />;
   // Mot de passe provisoire : rien d'autre tant qu'il n'est pas changé (MOB-11)
   if (etat === 'motDePasseAChanger') return <Redirect href="/changer-mot-de-passe" />;
   // Sans adresse d'école, son écran d'abord (MOB-07)
@@ -51,13 +71,8 @@ export default function Onglets() {
 
   const options = (nom, titre) => ({
     title: titre,
-    tabBarIcon: ({ color, focused }) => (
-      <View style={{ alignItems: 'center' }}>
-        {/* Barre de 2 px au-dessus de l'onglet actif */}
-        <View style={{ width: 28, height: 2, marginBottom: 4, borderRadius: 1, backgroundColor: focused ? actif : 'transparent' }} />
-        <MaterialCommunityIcons name={ICONES[nom]} size={24} color={color} />
-      </View>
-    ),
+    tabBarIcon: (props) => <IconeOnglet nom={nom} {...props} />,
+    tabBarLabel: (props) => <LibelleOnglet {...props} />,
     tabBarAccessibilityLabel: titre,
   });
 
@@ -66,41 +81,24 @@ export default function Onglets() {
       <Tabs
         screenOptions={{
           headerShown: false,
-          tabBarActiveTintColor: actif,
-          tabBarInactiveTintColor: couleurs.lettreAttenuee,
-          tabBarStyle: {
-            position: 'absolute',
-            backgroundColor: 'transparent',
-            borderTopColor: theme.verre.bord,
-            borderTopWidth: StyleSheet.hairlineWidth,
-            elevation: 0,
-            height: HAUTEUR_ONGLETS + marges.bottom,
-            paddingBottom: marges.bottom,
-          },
-          tabBarBackground: () => <Verre style={StyleSheet.absoluteFill} opacite={0.62} />,
-          tabBarLabelStyle: { fontFamily: polices.panneau, fontSize: 11, textTransform: theme.capitales, letterSpacing: espace(theme, 0.8) },
+          tabBarActiveTintColor: palette.accent,
+          tabBarInactiveTintColor: palette.texteAttenue,
+          tabBarStyle: { backgroundColor: palette.surface, borderTopWidth: 0, elevation: 0, shadowOpacity: 0 },
           tabBarItemStyle: { minHeight: 48 },
         }}
       >
-        <Tabs.Screen name="index" options={options('index', t('app.onglets.tableau'))} />
-        <Tabs.Screen name="semaine" options={options('semaine', t('app.onglets.semaine'))} />
-        {/* L'onglet n'affiche pas d'écran à lui : le toucher pose le scanner par-dessus les onglets, sans
-            changer d'onglet. Le bouton Fermer et le retour d'Android ramènent ainsi à l'onglet d'où l'on vient. */}
-        <Tabs.Screen
-          name="scan"
-          options={options('scan', t('app.onglets.scanner'))}
-          listeners={{
-            tabPress: (evenement) => {
-              evenement.preventDefault();
-              router.push('/scanner');
-            },
-          }}
-        />
-        <Tabs.Screen name="bibliotheque" options={options('bibliotheque', t('app.onglets.bibliotheque'))} />
-        <Tabs.Screen name="compte" options={options('compte', t('app.onglets.compte'))} />
+        <Tabs.Screen name="index" options={options('index', t('a.onglets.maintenant'))} />
+        <Tabs.Screen name="cours" options={options('cours', t('a.onglets.cours'))} />
+        <Tabs.Screen name="moi" options={options('moi', t('a.onglets.moi'))} />
       </Tabs>
       {/* Premier lancement : proposer les alertes des changements (R-11) */}
       <PropositionAlertes />
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  // Pilule derrière l'icône de l'onglet actif (UIX-10h : choix en pilule)
+  libelle: { fontSize: TAILLES.petit, textAlign: 'center', paddingHorizontal: ESPACE.xs },
+  pastille: { borderRadius: RAYON.pilule, paddingHorizontal: ESPACE.m, paddingVertical: ESPACE.xs / 2, alignItems: 'center', justifyContent: 'center' },
+});
