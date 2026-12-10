@@ -52,6 +52,7 @@ export const EVENEMENTS = [
     "document_revoque",
     // Rôles et portées (ADM-01)
     "roles_repris",
+    "roles_avenant",
     "role_attribue",
     "role_retire",
     "portee_modifiee",
