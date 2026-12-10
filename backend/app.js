@@ -78,6 +78,7 @@ import documentRoutes, { documentsPubliques } from "./routes/documentRoutes.js";
 import demandeDocumentRoutes from "./routes/demandeDocumentRoutes.js";
 // Bibliothèque : l'API des documents (BIB-06, docs/api/bibliotheque.md)
 import bibliothequeRoutes from "./routes/bibliothequeRoutes.js";
+import liensBibliothequeRoutes from "./routes/liensBibliothequeRoutes.js";
 import { mesurerRequetes } from "./middleware/mesureMiddleware.js";
 import { MONTAGE as OIDC_MONTAGE } from "./services/oidc/provider.js";
 
@@ -252,7 +253,7 @@ app.use("/api/demandes-documents", demandeDocumentRoutes);
 // Suivi de la convention : chemins à deux segments après l'identifiant, ils ne recouvrent pas /:id
 app.use("/api/conventions-stage", suiviStageRoutes);
 // Bibliothèque : l'API des documents (BIB-06, docs/api/bibliotheque.md)
-app.use("/api/bibliotheque", bibliothequeRoutes);
+app.use("/api/bibliotheque", liensBibliothequeRoutes, bibliothequeRoutes);
 
 app.get("/", (req, res) => {
     res.json({

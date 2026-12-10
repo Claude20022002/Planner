@@ -84,7 +84,7 @@ import { relierHabilitations } from "../services/habilitations/synchro.js";
 import { MediaQuiz, Questionnaire, QuestionQuiz, SessionQuiz, TentativeQuiz, UsageIaQuiz, relierStudio } from "./studio.js";
 import { ParticipationJeu, PropositionJeu, SessionJeu, relierSessionsJeu } from "./sessionsJeu.js";
 import { JoueurDirect, ReponseDirect, relierQuizDirect } from "./quizDirect.js";
-import { DocumentBibliotheque, NoteDocument, TelechargementDocument, relierBibliotheque } from "./bibliotheque.js";
+import { DocumentBibliotheque, LienBibliotheque, NoteDocument, TelechargementDocument, relierBibliotheque } from "./bibliotheque.js";
 import { AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve, TuteurStage, ConventionStage, PresenceStage, JalonStage, relierStages } from "./stages.js";
 // Documents vérifiables (migration 0094, DOC-01)
 import { ModeleDocument, DocumentDelivre, DemandeDocument, EtapeDemandeDocument, relierDocuments } from "./documents.js";
@@ -748,7 +748,7 @@ export {
     PropositionJeu,
     JoueurDirect,
     ReponseDirect,
-    DocumentBibliotheque, NoteDocument, TelechargementDocument,
+    DocumentBibliotheque, LienBibliotheque, NoteDocument, TelechargementDocument,
     AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve,
     TuteurStage, ConventionStage, PresenceStage, JalonStage,
     ModeleDocument, DocumentDelivre, DemandeDocument, EtapeDemandeDocument,

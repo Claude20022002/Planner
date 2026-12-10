@@ -123,6 +123,7 @@ export const PropositionJeu = resolveur("PropositionJeu");
 export const JoueurDirect = resolveur("JoueurDirect");
 export const ReponseDirect = resolveur("ReponseDirect");
 export const DocumentBibliotheque = resolveur("DocumentBibliotheque");
+export const LienBibliotheque = resolveur("LienBibliotheque");
 export const NoteDocument = resolveur("NoteDocument");
 export const TelechargementDocument = resolveur("TelechargementDocument");
 export const AvisStage = resolveur("AvisStage");

@@ -12,6 +12,7 @@ import { ErreurMetier } from "../services/planning/enseignements.js";
 import { filtrerParAnnee } from "../services/annees/annees.js";
 import { avecRoles, codesRoles, inclureHabilitations, porteesToutes } from "../services/habilitations/roles.js";
 import { droitsDe } from "../services/habilitations/matrice.js";
+import { bibliothequeActive } from "../services/etablissement/fonctionnalites.js";
 import {
     ACCESS_TOKEN_TTL_SECONDS,
     clearAuthCookies,
@@ -103,7 +104,7 @@ const sanitizeUser = (user, additionalInfo = {}) => {
 const getAdditionalInfo = async (user) => {
     await avecRoles(user);
     // Les portées des rôles 4, 9 et 11, chacune avec son rôle : un compte peut en porter plusieurs
-    return { roles: codesRoles(user), portees: porteesToutes(user), droits: droitsDe(user), ...(await infosDuProfil(user)) };
+    return { roles: codesRoles(user), portees: porteesToutes(user), droits: droitsDe(user), bibliotheque_active: await bibliothequeActive(), ...(await infosDuProfil(user)) };
 };
 
 const infosDuProfil = async (user) => {

@@ -8,8 +8,9 @@ import { cheminSuivantSur } from '../../utils/redirection';
  * Route protégée.
  * @param {string|string[]|null} requiredRole - rôle(s) autorisé(s) ; null = tout utilisateur connecté
  * @param {boolean} allowResponsable - ouvre aussi la page aux responsables de filière (préparation)
+ * @param {string|null} requiredDroit - droit nommé fourni par le serveur pour ce compte
  */
-export default function PrivateRoute({ children, requiredRole = null, allowResponsable = false }) {
+export default function PrivateRoute({ children, requiredRole = null, allowResponsable = false, requiredDroit = null }) {
     const { isAuthenticated, loading, user } = useAuth();
     const location = useLocation();
 
@@ -45,7 +46,7 @@ export default function PrivateRoute({ children, requiredRole = null, allowRespo
     }
 
     const allowed = requiredRole === null || [].concat(requiredRole).includes(user?.role) || (allowResponsable && estResponsable(user));
-    if (!allowed) {
+    if (!allowed || (requiredDroit && !user?.droits?.includes(requiredDroit))) {
         // Mauvais rôle : retour à son propre tableau plutôt qu'à la page publique
         return <Navigate to={user?.role ? `/dashboard/${user.role}` : '/'} replace />;
     }
