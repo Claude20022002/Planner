@@ -1,6 +1,7 @@
 // Rôle : icônes du renouveau : Lucide, importées une par une (Metro n'élague pas : l'import groupé embarque
 // toutes les icônes, +2,6 Mo mesurés le 9 déc., EP-19). Décoratives par défaut : le texte voisin dit ce
 // qu'elles veulent dire, ou le composant leur donne un nom accessible.
+import { createElement } from 'react';
 import { I18nManager } from 'react-native';
 import Alerte from 'lucide-react-native/icons/circle-alert';
 import Boite from 'lucide-react-native/icons/inbox';
@@ -72,3 +73,15 @@ export const chevron = (sens) => {
   const versDroite = sens === 'avant' ? !I18nManager.isRTL : I18nManager.isRTL;
   return versDroite ? ICONES.chevronDroit : ICONES.chevronGauche;
 };
+
+/**
+ * Les deux chevrons, prêts à rendre : un composant ne peut pas être créé pendant un rendu, et le sens de
+ * lecture doit être relu à chaque rendu.
+ */
+export function ChevronAvant(props) {
+  return createElement(chevron('avant'), props);
+}
+
+export function ChevronArriere(props) {
+  return createElement(chevron('arriere'), props);
+}

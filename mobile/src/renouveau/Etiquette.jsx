@@ -5,10 +5,11 @@ import Texte from './Texte';
 import { ESPACES, RAYONS, couleursStatut } from './jetons';
 import { useTheme } from './Theme';
 
-/** `statut` : planifie, confirme, reporte, a_reprogrammer, annule, realise ; `texte` : le mot affiché */
+/** `statut` : planifie, confirme, reporte, a_reprogrammer, annule, realise ; `texte` : le mot affiché ; sans statut, l'étiquette est neutre (salle, type de cours) */
 export default function Etiquette({ statut, texte, style }) {
   const theme = useTheme();
-  const couleurs = couleursStatut(theme, statut);
+  // Neutre : le fond de l'écran et la lettre douce, un couple vérifié à 4,5:1 dans les deux thèmes
+  const couleurs = statut ? couleursStatut(theme, statut) : { fond: theme.fond, texte: theme.lettreDouce };
   return (
     <View
       style={[
