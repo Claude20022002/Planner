@@ -33,6 +33,11 @@ Aucun fichier du socle touché (`api/donnees.js`, `cache.js`, `auth/regles.js`, 
 - Après `fd959356` : **198 tests** verts, lint sans erreur.
 - **Rendu sur l'émulateur, par un essai local** (demande de Whissy) : un dossier jetable dans le scratchpad (`git worktree --detach`), la branche A plus `main` à jour, fusionnés **sans commit**. Entre-temps, **#472 a été fusionnée** sur `main` (SDK 58). Serveur local du dépôt principal, base de démonstration déjà chargée (seed non relancé), étudiant de démonstration du groupe qui a des séances ; Expo Go 58.0.6 sur `essai_planner`. Captures en clair, en sombre, à 200 % et à 320 dp, gardées hors du dépôt. Le rendu tient dans les quatre cas, à part les quatre défauts corrigés par `fd959356`. Les correctifs **n'ont pas encore été revus à l'écran** : l'essai a été arrêté à la demande de Whissy. Ils ne sont vérifiés que par les tests.
 - L'émulateur a planté une fois (interface système bloquée, puis écran noir) : redémarré.
+- Second essai après `fd959356` (Metro relancé avec le rechargement automatique) : les correctifs s'affichent en taille normale (« Jeudi 10 », « mis à jour à » à l'heure de l'école, carte « Prochain cours 09:00 », bande des jours entière). Non refait : sombre, 200 % et 320 dp après les correctifs.
+- Repères pour l'essai sur ce poste :
+  - **Fenêtre de l'émulateur** : sur cet écran (affichage Windows à 150 %), la fenêtre automatique dépasse le haut de l'écran. Le réglage `window.scale = 0.27`, `window.y = 10` est écrit dans `emulator-user.ini` de l'AVD ; l'émulateur le remet par défaut quand on le ferme pendant qu'il tourne, il faut alors le réécrire.
+  - **Ne pas utiliser la touche retour sur l'écran de connexion** : elle ramène Expo Go à son accueil, et un autre projet (le Metro d'une autre session, port 8082) peut s'ouvrir à sa place. Ouvrir le nôtre par `adb shell am start -a android.intent.action.VIEW -d exp://10.0.2.2:8083 host.exp.exponent`.
+  - **Session** : un redémarrage du serveur local fait tomber la session de l'application (clé éphémère) ; se reconnecter avec un étudiant de démonstration du groupe qui a des séances.
 
 ## Écarts avec le plan
 
@@ -90,7 +95,8 @@ Fait : règles pures moment.js et jours.js, style.js, textes.js, composants de m
 écran Maintenant côté étudiant (index.jsx et useMaintenant.js), correctifs du premier rendu (fd959356),
 tests verts (198), lint sans erreur. Premier rendu vu par un essai local (A + main fusionnés sans commit,
 dossier jetable du scratchpad) ; #472 (SDK 58) est maintenant sur main.
-Reste : la réponse de Whissy sur la taille du texte (question 2 de cette fiche) ; mettre A à jour sur main
+Reste : la réponse de Whissy sur la taille du texte (question 2 de cette fiche) ; lire les repères de l’essai
+sur ce poste (§ Vérifié : fenêtre de l’émulateur, touche retour, session) ; mettre A à jour sur main
 (rebase ou fusion, à voir avec la coordination de A), npm install, npx expo install lucide-react-native
 (poids de l'APK avant et après) ; revoir Maintenant sur l'émulateur essai_planner
 (ANDROID_HOME = C:\Users\Z_THINKBOOK\tools\android-sdk ; EXPO_PUBLIC_API_URL=http://10.0.2.2:5000 ;
