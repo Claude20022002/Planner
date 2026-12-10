@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
 import { Op } from "sequelize";
+import { accorder } from "../../shared/accords.js";
 import { contexteCourant } from "../contexte/etablissement.js";
 import { enTransaction } from "../models/acces.js";
 import { Affectation, Appartenir, Campus, Cours, Creneau, Enseignant, Evenement, Groupe, Salle, Users } from "../models/index.js";
@@ -114,7 +115,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
         // Connexion de l’établissement par défaut (models/index.js), comme le serveur
         await contexteCourant().sequelize.authenticate();
         const bilan = await chargerEdtDemo(JSON.parse(fs.readFileSync(fichier, "utf8")), { remplacer: process.argv.includes("--remplacer") });
-        console.log(`Emploi du temps de démo : ${bilan.seances} séance(s) ajoutée(s), ${bilan.cours} cours créé(s), ${bilan.evenements} événement(s) ajouté(s), ${bilan.retirees} ancienne(s) séance(s) retirée(s), ${bilan.alertes ?? 0} alerte(s) envoyée(s).`);
+        console.log(`Emploi du temps de démo : ${accorder(bilan.seances, "séance ajoutée", "séances ajoutées")}, ${accorder(bilan.cours, "cours créé", "cours créés")}, ${accorder(bilan.evenements, "événement ajouté", "événements ajoutés")}, ${accorder(bilan.retirees, "ancienne séance retirée", "anciennes séances retirées")}, ${accorder(bilan.alertes ?? 0, "alerte envoyée", "alertes envoyées")}.`);
         // L'envoi push d'une alerte part après l'écriture : le laisser finir avant de fermer la connexion
         if (bilan.alertes) await new Promise((fin) => setTimeout(fin, 3000));
     } finally {

@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { accorder } from "../../shared/accords.js";
 import { contexteCourant } from "../contexte/etablissement.js";
 import { requete } from "../models/acces.js";
 import { Annonce, Groupe, Users } from "../models/index.js";
@@ -64,7 +65,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
         // Connexion de l’établissement par défaut (models/index.js), comme le serveur
         await contexteCourant().sequelize.authenticate();
         const bilan = await chargerAnnoncesDemo(JSON.parse(fs.readFileSync(fichier, "utf8")), path.dirname(path.resolve(fichier)));
-        console.log(`Annonces de démo : ${bilan.publiees} publiée(s) (${bilan.destinataires} destinataire(s)), ${bilan.pieces} pièce(s) jointe(s), ${bilan.deja} déjà là.`);
+        console.log(`Annonces de démo : ${accorder(bilan.publiees, "publiée", "publiées")} (${accorder(bilan.destinataires, "destinataire", "destinataires")}), ${accorder(bilan.pieces, "pièce jointe", "pièces jointes")}, ${bilan.deja} déjà là.`);
         // Les envois push partent après l'écriture : les laisser finir avant de fermer la connexion
         if (bilan.publiees) await new Promise((fin) => setTimeout(fin, 3000));
     } finally {

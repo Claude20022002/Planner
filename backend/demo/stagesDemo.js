@@ -1,6 +1,7 @@
 // Rôle : charge des offres de stage et des retours d'expérience de démonstration (démo mobile du 9 déc.) ; entreprises fictives dans le dépôt, fichier privé en option.
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
+import { accorder } from "../../shared/accords.js";
 import { contexteCourant } from "../contexte/etablissement.js";
 import { AvisStage, OffreStage, Users } from "../models/index.js";
 import { EXEMPLE } from "./stagesExemple.js";
@@ -54,7 +55,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
         // Connexion de l’établissement par défaut (models/index.js), comme le serveur
         await contexteCourant().sequelize.authenticate();
         const resultat = await chargerStagesDemo(lire(process.argv[2]));
-        console.log(`Démo des stages : ${resultat.offres} offre(s) et ${resultat.avis} avis ajoutés.`);
+        console.log(`Démo des stages : ${accorder(resultat.offres, "offre", "offres")} et ${resultat.avis} avis ajoutés.`);
     } finally {
         await contexteCourant().sequelize.close();
     }

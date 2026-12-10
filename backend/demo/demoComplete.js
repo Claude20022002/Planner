@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
 import { Op } from "sequelize";
+import { accorder } from "../../shared/accords.js";
 import { contexteCourant } from "../contexte/etablissement.js";
 import { requete } from "../models/acces.js";
 import {
@@ -139,7 +140,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     try {
         await contexteCourant().sequelize.authenticate();
         const b = await chargerDemoComplete(JSON.parse(fs.readFileSync(fichier, "utf8")));
-        console.log(`Démo complète : ${b.camarades} camarade(s) rattaché(s), ${b.presences} présence(s), ${b.absences} absence(s), ${b.periodes} période(s), ${b.examens} examen(s), ${b.devoirs} devoir(s), ${b.questions} question(s), ${b.sondages} sondage(s), ${b.supports} support(s), ${b.alertes} alerte(s).`);
+        console.log(`Démo complète : ${accorder(b.camarades, "camarade rattaché", "camarades rattachés")}, ${accorder(b.presences, "présence", "présences")}, ${accorder(b.absences, "absence", "absences")}, ${accorder(b.periodes, "période", "périodes")}, ${accorder(b.examens, "examen", "examens")}, ${accorder(b.devoirs, "devoir", "devoirs")}, ${accorder(b.questions, "question", "questions")}, ${accorder(b.sondages, "sondage", "sondages")}, ${accorder(b.supports, "support", "supports")}, ${accorder(b.alertes, "alerte", "alertes")}.`);
         for (const a of b.avertissements) console.warn(`Attention : ${a}`);
         // L'envoi push d'une alerte part après l'écriture : le laisser finir avant de fermer la connexion
         if (b.alertes) await new Promise((fin) => setTimeout(fin, 3000));
