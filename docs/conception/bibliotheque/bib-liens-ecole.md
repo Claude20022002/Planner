@@ -5,7 +5,7 @@
 | Module | [BIB](../../plan/modules/BIB-bibliotheque.md), lot serveur de la version C |
 | Branche | `feat/bib-liens-ecole` |
 | Rédigé par | Codex, le 2026-12-10 |
-| **Validé** | En attente du visa de Claude20022002 |
+| **Validé** | par Claude20022002 le 2026-12-10 |
 
 ## 1. Objet et critère de « terminé »
 
@@ -22,12 +22,12 @@ Une personne autorisée administre sur le web les liens de son école. Chaque li
 
 | N° | Question | Proposition | Réponse du chef |
 |---|---|---|---|
-| 1 | Qui gère les liens et voit la liste d'administration ? | Ajouter le droit nommé `bibliotheque.liens.ecrire`, réservé à `admin_systeme` et `direction` à l'échelle de l'école. Utiliser ce même droit pour les quatre actions de gestion, dont la lecture des liens retirés. Confirmer sa place dans les portails ADM-01. | En attente |
-| 2 | Le public visé filtre-t-il l'accès ? Quels publics ? | Choisir un public obligatoire parmi `tous`, `etudiants` et `enseignants`. Filtrer côté serveur sur les rôles ADM-01 actifs dans l'école, en cumulant les publics des rôles du compte. Un compte sans rôle correspondant voit les liens « Toute l'école ». L'administration peut voir les autres liens par sa route de gestion. | En attente |
-| 3 | La liste dépend-elle de l'activation de la Bibliothèque ? | Appliquer l'interrupteur existant à la consultation et à la gestion. Contrôler la route dans le contexte de la même école et conserver le refus 503 de la Bibliothèque désactivée pour un compte qui aurait normalement accès. | En attente |
-| 4 | Comment publier, retirer et ordonner ? | Publier à la création, retirer ou réactiver par modification de l'état, trier par titre puis par identifiant. Garder la gestion du retrait sans effacement et sans réglage manuel de l'ordre. | En attente |
-| 5 | Quelles bornes et quels paramètres d'adresse ? | Titre de 1 à 200 caractères, description facultative jusqu'à 2 000, adresse jusqu'à 2 048 avant et après normalisation. Liste paginée, 25 par défaut et 50 au plus. Accepter les chemins et paramètres HTTPS, refuser les adresses avec identifiants intégrés. | En attente |
-| 6 | Quel accès depuis le web hors administration et en mode dégradé ? | Permettre à tout compte autorisé de lire la même liste depuis la Bibliothèque web lorsqu'elle est disponible. Un enseignant peut projeter ou imprimer les intitulés et les adresses de sa propre vue. Sur mobile, accès en ligne au lancement et état hors connexion explicite, sans garder localement de liens ciblés lors de la première livraison. | En attente |
+| 1 | Qui gère les liens et voit la liste d'administration ? | Ajouter le droit nommé `bibliotheque.liens.ecrire`, réservé à `admin_systeme` et `direction` à l'échelle de l'école. Utiliser ce même droit pour les quatre actions de gestion, dont la lecture des liens retirés. Confirmer sa place dans les portails ADM-01. | oui, la proposition (chef, 10 déc.) |
+| 2 | Le public visé filtre-t-il l'accès ? Quels publics ? | Choisir un public obligatoire parmi `tous`, `etudiants` et `enseignants`. Filtrer côté serveur sur les rôles ADM-01 actifs dans l'école, en cumulant les publics des rôles du compte. Un compte sans rôle correspondant voit les liens « Toute l'école ». L'administration peut voir les autres liens par sa route de gestion. | oui, la proposition (chef, 10 déc.) |
+| 3 | La liste dépend-elle de l'activation de la Bibliothèque ? | Appliquer l'interrupteur existant à la consultation et à la gestion. Contrôler la route dans le contexte de la même école et conserver le refus 503 de la Bibliothèque désactivée pour un compte qui aurait normalement accès. | oui, la proposition (chef, 10 déc.) |
+| 4 | Comment publier, retirer et ordonner ? | Publier à la création, retirer ou réactiver par modification de l'état, trier par titre puis par identifiant. Garder la gestion du retrait sans effacement et sans réglage manuel de l'ordre. | oui, la proposition (chef, 10 déc.) |
+| 5 | Quelles bornes et quels paramètres d'adresse ? | Titre de 1 à 200 caractères, description facultative jusqu'à 2 000, adresse jusqu'à 2 048 avant et après normalisation. Liste paginée, 25 par défaut et 50 au plus. Accepter les chemins et paramètres HTTPS, refuser les adresses avec identifiants intégrés. | oui, la proposition (chef, 10 déc.) |
+| 6 | Quel accès depuis le web hors administration et en mode dégradé ? | Permettre à tout compte autorisé de lire la même liste depuis la Bibliothèque web lorsqu'elle est disponible. Un enseignant peut projeter ou imprimer les intitulés et les adresses de sa propre vue. Sur mobile, accès en ligne au lancement et état hors connexion explicite, sans garder localement de liens ciblés lors de la première livraison. | oui, la proposition (chef, 10 déc.) |
 
 ## 4. Solution proposée
 
