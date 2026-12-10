@@ -198,7 +198,7 @@ Le dépôt d'un document, la modération, la note, les liens de l'école tant qu
 
 | | |
 |---|---|
-| **Validé** | en attente |
+| **Validé** | Validé : coordinateur, 10 déc. |
 
 Aucun code de cette section avant la ligne « Validé ». DOC-03 lot 1 est sur la branche depuis la fusion de `origin/main` (`docs/api/documents.md`, demandes de documents ; `docs/conception/documents/doc-03-demandes.md`, § 4.2). Les trois écrans restent ceux du plan déjà validé par le chef : Mes documents, Nouvelle demande, Suivi.
 
