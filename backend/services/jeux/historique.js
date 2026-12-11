@@ -5,13 +5,14 @@ import { ErreurMetier } from "../planning/enseignements.js";
 import { historiqueQuiz } from "../quiz/parties.js";
 import { devoirsDe } from "../quiz/devoirs.js";
 import { devoirsActifs } from "../quiz/devoirsActifs.js";
-import { inscritsDuModule, modulesDuJoueur } from "./jeux.js";
+import { estAnimateur, inscritsDuModule, modulesDuJoueur } from "./jeux.js";
 import { jeuParCode } from "../../../shared/jeux/catalogue.js";
 
 /**
- * Petit historique des jeux d'un enseignant, du plus récent au plus ancien : ses quiz terminés,
- * les devoirs qu'il a donnés et, jour par jour, les défis réussis par les étudiants dans les
- * modules où il a proposé un jeu. Ni noms ni scores individuels : le détail reste dans le suivi.
+ * Petit historique des jeux d'un animateur (enseignant ou intervenant), du plus récent au plus
+ * ancien : ses quiz terminés, les devoirs qu'il a donnés et, jour par jour, les défis réussis par
+ * les étudiants dans les modules où il a proposé un jeu. Ni noms ni scores individuels : le détail
+ * reste dans le suivi.
  */
 
 const FENETRE_DEFIS_JOURS = 30;
@@ -60,7 +61,7 @@ const defisDesModules = async (user) => {
 
 /** @returns {Promise<object[]>} événements { type: quiz|devoir|defis, id, date, titre, module, … } */
 export const historiqueEnseignant = async (user) => {
-    if (user.role !== "enseignant") throw new ErreurMetier("Réservé aux enseignants", 403);
+    if (!estAnimateur(user)) throw new ErreurMetier("Réservé aux enseignants et aux intervenants", 403);
     // Devoirs fermés (lot D-2) : ceux déjà donnés ne remontent plus dans l'historique
     const [quiz, devoirs, defis] = await Promise.all([historiqueQuiz(user, EVENEMENTS_MAX), devoirsActifs() ? devoirsDe(user) : [], defisDesModules(user)]);
     return [
