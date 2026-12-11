@@ -36,7 +36,7 @@ Ce plan applique le **bloc D du pilote** et les réponses du chef du 7 décembre
 
 ## 2. Ce qui existe
 
-Tout est lu sur `origin/main` `df0c69d9`, tête du 8 décembre. **Relu le 11 décembre** sur `origin/main` `6a11b200` (après les huit fusions du jour, PRD compris) : les numéros de ligne cités sont ceux de cette tête. Le code réel des deux branches (`feat/mob-02-code`, `feat/mob-02-appel`) part de `7a2fece2` et non de cette tête : les tableaux du § 5 sont les leurs.
+Tout est lu sur `origin/main` `df0c69d9`, tête du 8 décembre. **Relu le 11 décembre** sur `origin/main` `6a11b200` (après les huit fusions du jour, PRD compris) : les numéros de ligne cités sont ceux de cette tête. Depuis, `origin/main` est à `acd5f91b` : deux commits de documentation seulement (`#491`, `#484`), aucun fichier de code touché, donc aucun numéro à reprendre. Le code réel des deux branches (`feat/mob-02-code`, `feat/mob-02-appel`) part de `7a2fece2` et non de cette tête : les tableaux du § 5 sont les leurs.
 
 ### 2.1 L'accès
 
