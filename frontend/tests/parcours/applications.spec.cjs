@@ -65,6 +65,8 @@ test('administration à 1440 px : le clavier ouvre une tuile en anglais et en mo
   const nav = page.getByRole('navigation', { name: 'Available applications' });
   const personnes = nav.getByRole('link', { name: 'People', exact: true });
   await expect(personnes).toBeVisible();
+  const fond = page.locator('[data-fond-applications]');
+  await expect(fond).toHaveCSS('background-image', /radial-gradient/);
   const illustration = page.locator('[data-illustration-applications]');
   await expect(illustration).toHaveAttribute('alt', '');
   await expect(illustration).toHaveAttribute('fetchpriority', 'low');
@@ -94,6 +96,7 @@ test('administration à 1440 px : le clavier ouvre une tuile en anglais et en mo
   await expect(personnes).toBeFocused();
   await personnes.press('Enter');
   await expect(page).toHaveURL(/\/gestion\/utilisateurs$/);
+  await expect(fond).toHaveCount(0);
   await expect(illustration).toHaveCount(0);
 });
 
@@ -107,6 +110,7 @@ test('enseignant : grille à 390 px avec mouvement réduit et sans gestion des p
   await expect(nav.getByRole('link', { name: 'Personnes', exact: true })).toHaveCount(0);
   const planning = nav.getByRole('link', { name: 'Emploi du temps', exact: true });
   await expect(planning).toBeVisible();
+  await expect(page.locator('[data-fond-applications]')).toHaveCSS('background-image', /radial-gradient/);
   await verifierAccessibilite(page);
   await planning.hover();
   await planning.focus();

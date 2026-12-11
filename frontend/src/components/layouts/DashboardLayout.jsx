@@ -17,6 +17,8 @@ import {
   useMediaQuery,
 } from '@mui/material';
 import { Apps, Notifications, Search, Menu as MenuIcon } from '@mui/icons-material';
+import { alpha } from '@mui/material/styles';
+import { ds } from '../../design-system/tokens';
 import useFaviconPlanner from '../common/useFaviconPlanner';
 import GlobalSearch from '../common/GlobalSearch';
 import MarquePlanner from '../common/MarquePlanner';
@@ -34,6 +36,19 @@ import { notificationAPI } from '../../services/api';
 import useTitreOnglet from '../../hooks/useTitreOnglet';
 
 const RAIL_WIDTH = 248;
+const NUAGES_APPLICATIONS = [
+  'radial-gradient(ellipse 17% var(--hauteur-nuage) at 9% 27%, var(--nuage-applications) 18%, transparent)',
+  'radial-gradient(ellipse 8% var(--hauteur-lobe) at 7% calc(27% - var(--ecart-nuage)), var(--nuage-applications) 12%, transparent)',
+  'radial-gradient(ellipse 6% var(--hauteur-nuage) at 16% calc(27% - var(--ecart-nuage)), var(--nuage-applications) 12%, transparent)',
+  'radial-gradient(ellipse 15% var(--hauteur-nuage) at 91% 28%, var(--nuage-applications) 18%, transparent)',
+  'radial-gradient(ellipse 7% var(--hauteur-lobe) at 88% calc(28% - var(--ecart-nuage)), var(--nuage-applications) 12%, transparent)',
+  'radial-gradient(ellipse 16% var(--hauteur-nuage) at 30% 55%, var(--nuage-applications) 18%, transparent)',
+  'radial-gradient(ellipse 8% var(--hauteur-lobe) at 26% calc(55% - var(--ecart-nuage)), var(--nuage-applications) 12%, transparent)',
+  'radial-gradient(ellipse 14% var(--hauteur-nuage) at 71% 73%, var(--nuage-applications) 18%, transparent)',
+  'radial-gradient(ellipse 7% var(--hauteur-lobe) at 75% calc(73% - var(--ecart-nuage)), var(--nuage-applications) 12%, transparent)',
+  'radial-gradient(ellipse 16% var(--hauteur-nuage) at 10% 87%, var(--nuage-applications) 18%, transparent)',
+  'radial-gradient(ellipse 8% var(--hauteur-lobe) at 12% calc(87% - var(--ecart-nuage)), var(--nuage-applications) 12%, transparent)',
+].join(', ');
 
 /** Coquille commune : barre d’outils, accueil des applications et menu du module courant. */
 export default function DashboardLayout({ children }) {
@@ -121,12 +136,23 @@ function ContenuDashboard({ children }) {
   );
 
   return (
-    <Box sx={(theme) => ({
+    <Box data-fond-applications={accueilApplications ? '' : undefined} sx={(theme) => ({
       display: 'flex',
       minHeight: '100vh',
       bgcolor: 'background.default',
-      ...(accueilApplications && theme.palette.mode === 'light' && {
-        backgroundImage: `linear-gradient(135deg, ${theme.palette.background.default}, ${theme.palette.background.paper})`,
+      ...(accueilApplications && {
+        '--nuage-applications': alpha(ds.brand.navyNight, theme.palette.mode === 'light' ? 0.22 : 0.09),
+        '--hauteur-nuage': '6%',
+        '--hauteur-lobe': '7%',
+        '--ecart-nuage': '4%',
+        '@media (orientation: portrait)': {
+          '--hauteur-nuage': '6vw',
+          '--hauteur-lobe': '7vw',
+          '--ecart-nuage': '4vw',
+        },
+        backgroundImage: theme.palette.mode === 'light'
+          ? `${NUAGES_APPLICATIONS}, linear-gradient(135deg, ${theme.palette.background.default}, ${theme.palette.background.paper})`
+          : NUAGES_APPLICATIONS,
       }),
     })}>
       <LienEvitement />
