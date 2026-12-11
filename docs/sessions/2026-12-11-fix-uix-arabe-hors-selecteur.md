@@ -40,6 +40,15 @@
 - `vite build` : passe.
 - **Pas vérifié** : le fichier `ci-cd.yml` n'a pas été exécuté ; la CI de la PR le fera (la nouvelle étape tourne dans le job « Build Frontend », qui n'a pas de base de données).
 
+## Second correctif : empreintes de la marque en CI (coordinateur, 11 déc.)
+
+La CI de #492 (« Build Frontend ») est rouge : la nouvelle étape `npm run test:unit` met au jour un défaut ancien. `choixMarque.test.js` comparait les empreintes des SVG de `public/marque/` calculées **sous Windows (fins de ligne CRLF)** ; en CI Linux les fichiers sont en LF (`favicon.svg` : `7b8d92f2…` au lieu de `fbddb80a…`).
+
+- **Fait** (dans ce test seulement) : les « \r » des fichiers `.svg` sont retirés avant le hachage ; `favicon.ico` reste comparé à l'octet près. Aucun fichier de la marque ne change.
+- **Écart au plan court du coordinateur** : il citait `favicon.svg` seul. Le test s'arrête au premier échec : les **quatre autres SVG** avaient aussi une empreinte CRLF (donc auraient échoué ensuite en CI). Leurs empreintes sont remplacées par celles du contenu LF, relevées sur les blobs de git (`git show HEAD:…`), donc ce que la CI lira.
+- **Import** : `Buffer` importé de `node:buffer` (eslint `no-undef`).
+- **Vérifié (Windows)** : `npm run test:unit` **288 tests, 288 passés** ; `npx eslint src` **0 erreur** (16 avertissements anciens). Les empreintes LF sont celles des blobs git ; la CI Linux reste le juge final.
+
 ## État laissé
 
 - Correctif prêt sur `fix/uix-arabe-hors-selecteur`, **rien n'est poussé**.
