@@ -1,4 +1,5 @@
 // Rôle : onglet Études (avenant 2, § 3) : le suivi de sa scolarité, une fois par semaine ; une ligne par rubrique.
+import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +9,8 @@ import ClipboardCheck from 'lucide-react-native/icons/clipboard-check';
 import UserX from 'lucide-react-native/icons/user-x';
 import Ecran, { Message } from '../../board/Ecran';
 import { textesEtudes } from '../../etudes/textes';
-import { RUBRIQUES_ETUDES } from '../../navigation/rubriques';
+import { sonderAbsences } from '../../justificatifs/api';
+import { rubriquesEtudesVisibles } from '../../navigation/rubriques';
 import Apparition, { useCascade } from '../../ui/Apparition';
 import BoutonCompte from '../../ui/BoutonCompte';
 import LigneMenu from '../../ui/LigneMenu';
@@ -21,14 +23,21 @@ export default function Etudes() {
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const margeBas = useMargeOnglets();
-  const vide = RUBRIQUES_ETUDES.length === 0;
+  const [absencesVisibles, setAbsencesVisibles] = useState(true);
+  const rubriques = rubriquesEtudesVisibles(absencesVisibles);
+  const vide = rubriques.length === 0;
   useCascade(CASCADE, !vide);
+  useEffect(() => {
+    let vivant = true;
+    sonderAbsences().then((ouverte) => { if (vivant) setAbsencesVisibles(ouverte); }).catch(() => {});
+    return () => { vivant = false; };
+  }, []);
   return (
     <Ecran titre={t('app.onglets.etudes')} droite={<BoutonCompte />}>
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas }}>
         {vide ? <Message>{textesEtudes(i18n.language).vide}</Message> : (
           <View className="gap-3 px-4 pt-4">
-            {RUBRIQUES_ETUDES.map((r, index) => (
+            {rubriques.map((r, index) => (
               <Apparition key={r.cle} cle={CASCADE} rang={index}>
                 <LigneMenu icone={ICONES[r.cle]} titre={t(`app.rubriques.${r.cle}.titre`)} aide={t(`app.rubriques.${r.cle}.aide`)} onPress={() => router.push(r.chemin)} />
               </Apparition>

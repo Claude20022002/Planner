@@ -1,10 +1,8 @@
 /**
- * Diagrammes d'absences : taux de présence, matières, semaines.
- * Logique pure. Les séances hors fenêtre (100 présences) sont déjà écartées
- * par resumerAbsences : elles ne comptent ni au taux ni ici.
- * Pas de part justifiée : la route ne rend ni statut ni motif.
+ * Diagrammes d'absences : comptes par cours et par semaine, à partir de la
+ * liste déjà mise en forme. Le taux de présence n'est plus dessiné : la route
+ * ne rend pas les présences. Pas de part justifiée.
  */
-import { resumerAbsences } from './absences';
 import { lundiDe, semainesDesAbsences } from './semainesAbsences';
 
 export { lundiDe, semainesDesAbsences };
@@ -21,8 +19,8 @@ const matieresDe = (resume) => (resume?.parCours || []).map((c) => ({
 }));
 
 /**
- * Présents / séances terminées connues. null s'il n'y a aucune séance connue.
- * Le champ resume.taux reste le taux d'absence : il n'est pas relu ici.
+ * Présents / séances terminées, seulement si le résumé les porte encore.
+ * La liste du serveur ne les rend pas : le chiffre reste null, et l'écran ne le dessine pas.
  */
 export const tauxDePresence = (resume) => {
   const terminees = Number(resume?.totalTerminees) || 0;
@@ -62,8 +60,3 @@ export const diagrammesDepuisResume = (resume) => {
     semaines: avecParts(semainesDuResume(resume)),
   };
 };
-
-/** Séances et présences déjà chargées. La fenêtre des 100 est celle du résumé. */
-export const diagrammesAbsences = (seances, presences, maintenant) => (
-  diagrammesDepuisResume(resumerAbsences(seances, presences, maintenant))
-);

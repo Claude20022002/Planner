@@ -11,6 +11,11 @@ export const RUBRIQUES_ETUDES = [
   { cle: 'calendrier', chemin: '/etudes/calendrier' },
 ];
 
+/** La tuile Absences seule disparaît quand les routes répondent 404 sans code. */
+export const rubriquesEtudesVisibles = (absencesVisibles) => (
+  RUBRIQUES_ETUDES.filter((rubrique) => rubrique.cle !== 'absences' || absencesVisibles)
+);
+
 /**
  * Trois lignes : un seul Stage, les idées de projet, la Bibliothèque. Pas de jeux ici :
  * un quiz ou un jeu s'ouvre par le scan, sur diffusion de l'enseignant, comme la présence (§ 10, réponse 40).

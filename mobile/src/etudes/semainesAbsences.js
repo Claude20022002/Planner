@@ -1,7 +1,6 @@
 /**
  * Semaines des absences, à part de diagrammesAbsences.js.
- * absences.js en a besoin pour le cache, et diagrammesAbsences.js importe
- * le résumé depuis absences.js : ce module évite le cycle de require.
+ * Les semaines se comptent sur les dates renvoyées par le serveur.
  */
 const MS_JOUR = 86400000;
 

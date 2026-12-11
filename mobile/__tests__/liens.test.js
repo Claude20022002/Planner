@@ -35,6 +35,8 @@ test('demande de document : l’écran de suivi, pas un geste de la scolarité',
   expect(ecranDeLien('/demandes/')).toBe('/alertes');
   expect(ecranDeLien('/demandes/abc')).toBe('/alertes');
   expect(ecranDeLien('/demandes/4/prendre')).toBe('/alertes');
+  expect(ecranDeLien('/absences')).toBe('/etudes/absences');
+  expect(alerteOuvrable('/absences')).toBe(true);
   expect(alerteOuvrable('/demandes/4')).toBe(true);
 });
 

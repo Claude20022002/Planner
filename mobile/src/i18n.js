@@ -6,6 +6,7 @@ import partageEn from '../../shared/i18n/en.js';
 import { fr as simulationsFr, en as simulationsEn } from '../../shared/simulations/i18n.js';
 import { fr as accesFr, en as accesEn } from './auth/textes.js';
 import { fr as installationFr, en as installationEn } from './textesInstallation.js';
+import { fr as justificatifsFr, en as justificatifsEn } from './justificatifs/textes.fr.js';
 
 /**
  * Traductions : espaces communs avec le web (status, board : shared/i18n) et espace « app »
@@ -22,7 +23,7 @@ const fr = {
     // Rubriques des onglets Études et Ressources (avenant 2, § 3)
     rubriques: {
       cours: { titre: 'Mes cours et supports', aide: 'Vos cours, leurs travaux et leurs documents' },
-      absences: { titre: 'Mes absences', aide: 'Votre taux d’absence, par cours et par mois' },
+      absences: { titre: 'Mes absences', aide: 'Vos absences, par cours et par semaine' },
       examens: { titre: 'Mes examens', aide: 'Dates, salles et places de vos épreuves' },
       calendrier: { titre: 'Calendrier de l’année', aide: 'Semestres, vacances, jours fériés et périodes d’examens' },
       stage: { titre: 'Stage', aide: 'Offres, votre stage, un retour, les anciens' },
@@ -649,7 +650,7 @@ const en = {
     onglets: { tableau: 'Board', semaine: 'Week', scanner: 'Scan', jeux: 'Activities', bibliotheque: 'Library', compte: 'Account', aujourdhui: 'Today', planning: 'Schedule', etudes: 'Studies', ressources: 'Resources' },
     rubriques: {
       cours: { titre: 'My courses and materials', aide: 'Your courses, their assignments and their documents' },
-      absences: { titre: 'My absences', aide: 'Your absence rate, by course and by month' },
+      absences: { titre: 'My absences', aide: 'Your absences, by course and by week' },
       examens: { titre: 'My exams', aide: 'Dates, rooms and seats for your exams' },
       calendrier: { titre: 'Academic calendar', aide: 'Semesters, holidays, public holidays and exam periods' },
       stage: { titre: 'Internship', aide: 'Offers, your internship, a review, alumni' },
@@ -1278,8 +1279,8 @@ const CLE_LANGUE = 'iplanner.langue';
 
 i18n.use(initReactI18next).init({
   resources: {
-    fr: { translation: { ...fr, app: { ...fr.app, ...accesFr, ...installationFr }, simulations: simulationsFr } },
-    en: { translation: { ...en, app: { ...en.app, ...accesEn, ...installationEn }, simulations: simulationsEn } },
+    fr: { translation: { ...fr, app: { ...fr.app, ...accesFr, ...installationFr, ...justificatifsFr }, simulations: simulationsFr } },
+    en: { translation: { ...en, app: { ...en.app, ...accesEn, ...installationEn, ...justificatifsEn }, simulations: simulationsEn } },
   },
   lng: 'fr',
   fallbackLng: 'fr',

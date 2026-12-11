@@ -32,6 +32,7 @@ export const ecranDeLien = (lien) => {
   if (quiz) return quiz[1] === 'partie' ? `/partie/${quiz[2]}` : `/resultats/${quiz[2]}`;
   const demande = DEMANDE.exec(lien);
   if (demande) return `/demandes/${demande[1]}`;
+  if (lien === '/absences') return '/etudes/absences';
   return ECRANS_AUTORISES.has(lien) ? lien : '/alertes';
 };
 
