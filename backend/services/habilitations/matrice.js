@@ -53,6 +53,7 @@ export const DROITS = Object.freeze({
     // à portée école les lit et les vérifie à blanc, à la place du rôle 4)
     "etablissement.lire": lire(SYS, DIR),
     "etablissement.ecrire": ecrire(SYS),
+    "bibliotheque.liens.ecrire": ecrire(SYS, DIR),
     "moteur.lire": lire(DIR, PLN_ECOLE),
     "moteur.verifier": lire(DIR, PLN_ECOLE),
     "moteur.appliquer": ecrire(DIR),
