@@ -30,7 +30,8 @@ export const exigerClassQuiz = async () => {
 };
 
 /** La Bibliothèque est-elle ouverte pour cette école ? (BIB-06, migration 0092) */
-export const bibliothequeActive = async () => (await identite()).bibliotheque_active === true;
+export const bibliothequeActive = async () =>
+    (await ConfigurationEtablissement.findByPk(1, { attributes: ["bibliotheque_active"] }))?.bibliotheque_active === true;
 
 export const MESSAGE_BIBLIOTHEQUE_FERMEE = "La bibliothèque n'est pas ouverte pour cet établissement";
 

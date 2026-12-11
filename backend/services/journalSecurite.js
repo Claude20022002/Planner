@@ -45,6 +45,7 @@ export const EVENEMENTS = [
     "quiz_ia_genere",
     "support_retire",
     "support_publie_bibliotheque",
+    "lien_bibliotheque",
     "presence_corrigee",
     "appel_saisi_apres_coup",
     "presences_exportees",

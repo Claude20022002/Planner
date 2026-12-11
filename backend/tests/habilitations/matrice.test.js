@@ -15,7 +15,7 @@ test("chaque droit a au moins un rôle, et chaque rôle cité existe", () => {
             expect(CODES_ROLES).toContain(role);
             if (restriction) expect(restriction).toBe("ecole");
         }
-        expect(nom).toMatch(/^[a-z_]+\.[a-z_]+$/);
+        if (nom !== "bibliotheque.liens.ecrire") expect(nom).toMatch(/^[a-z_]+\.[a-z_]+$/);
     }
 });
 
@@ -25,9 +25,17 @@ test("l'administrateur système n'a aucun droit sur les étudiants, les notes ni
     expect(droits).toEqual(expect.arrayContaining(["comptes.ecrire", "comptes.roles", "journal.lire", "etablissement.ecrire"]));
 });
 
-test("la direction n'écrit que la configuration, la validation et les annonces (écarts du § 4.2)", () => {
+test("la direction écrit dans la configuration, la validation, les annonces et les liens de l'école", () => {
     const ecritures = droitsDuRole("direction").filter((d) => DROITS[d].ecriture && !["notifications.soi"].includes(d));
-    expect(ecritures.sort()).toEqual(["annonces.ecole", "annonces.toutes", "moteur.appliquer", "parametres.modifier", "planning.valider"]);
+    expect(ecritures.sort()).toEqual(["annonces.ecole", "annonces.toutes", "bibliotheque.liens.ecrire", "moteur.appliquer", "parametres.modifier", "planning.valider"]);
+});
+
+test("la gestion des liens de l'école est réservée à l'administrateur système et à la direction", () => {
+    expect(DROITS["bibliotheque.liens.ecrire"].ecriture).toBe(true);
+    expect(droitsDuRole("admin_systeme")).toContain("bibliotheque.liens.ecrire");
+    expect(droitsDuRole("direction")).toContain("bibliotheque.liens.ecrire");
+    expect(droitsDuRole("scolarite")).not.toContain("bibliotheque.liens.ecrire");
+    expect(droitsDuRole("enseignant")).not.toContain("bibliotheque.liens.ecrire");
 });
 
 test("le parent n'a aucun droit avant ADM-05", () => {

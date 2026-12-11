@@ -36,6 +36,7 @@ import conventionsAr from './conventions.ar.js';
 import suiviStageFr from './suiviStage.fr.js';
 import suiviStageEn from './suiviStage.en.js';
 import suiviStageAr from './suiviStage.ar.js';
+import { fr as liensFr, en as liensEn, ar as liensAr } from './liensEcole.js';
 import { LANGUES_ECRITES, directionDe } from './langues.js';
 /**
  * Internationalisation FR / EN.
@@ -92,6 +93,7 @@ i18n.use(initReactI18next).init({
     fr: {
         translation: {
             ...fr,
+            liensEcole: liensFr,
             gestion: {
                 ...gestionFr,
                 filieres: filieresFr,
@@ -126,6 +128,7 @@ i18n.use(initReactI18next).init({
     en: {
         translation: {
             ...en,
+            liensEcole: liensEn,
             gestion: {
                 ...gestionEn,
                 filieres: filieresEn,
@@ -163,6 +166,7 @@ i18n.use(initReactI18next).init({
     // entière est traduite, il suffit de l'ajouter à LANGUAGES.
     ar: {
         translation: {
+            liensEcole: liensAr,
             questionsClasse: questionsClasseAr,
             avisStage: avisStageAr,
             convocations: convocationsAr,
