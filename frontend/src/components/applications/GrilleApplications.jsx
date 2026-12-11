@@ -33,7 +33,7 @@ export default function GrilleApplications({ applications, enRecherche }) {
         sx={(theme) => ({
           display: 'grid',
           '--colonnes-applications': 1,
-          '@media (min-width: 700px)': { '--colonnes-applications': 3 },
+          [`@media (700px <= width < ${theme.breakpoints.values.lg}px)`]: { '--colonnes-applications': 3 },
           [theme.breakpoints.up('lg')]: { '--colonnes-applications': 6 },
           gridTemplateColumns: 'repeat(var(--colonnes-applications), minmax(0, 1fr))',
           alignItems: 'start',
