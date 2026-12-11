@@ -1,0 +1,26 @@
+# UIX-15 · Illustration du fond de l’accueil Applications
+
+| | |
+|---|---|
+| Fonction | UIX-15 · accueil web après connexion |
+| Conception de référence | [UIX-15](uix-15-accueil-applications.md), proposition 5 |
+| État | Validé par le chef le 11 décembre 2026, aperçu et trois propositions approuvés |
+
+## Objet
+
+Ajouter une illustration originale et légère au fond de `/applications`. Le chef a choisi l’option illustrée à la relecture du commit `20b0f22f`. Le décor évoque l’organisation d’une journée d’école à travers des feuilles pliées et des formes de planning. Il occupe le coin inférieur de la page, à la fin du sens de lecture. Les zones des tuiles, de la recherche et de la barre restent lisibles.
+
+## Proposition à valider
+
+1. **Illustration et placement.** Valider l’aperçu de feuilles de papier pliées bleu grisé et pervenche. Sur bureau, placer le dessin en bas à la fin du sens de lecture. Sur téléphone, le réduire et le placer au-dessous de la grille. Utiliser la même illustration dans les deux thèmes, avec une opacité ajustée, sur le fond de charte prévu par le plan. Le décor reste statique.
+2. **Poids.** Proposer un seul fichier WebP transparent d’au plus 15 Kio pour le décor, servi depuis Planner et chargé avec une priorité basse. Mesurer le poids de la ressource et le transfert complet à froid. Vérifier la médiane Slow 3G de la première tuile utilisable avec le protocole de la fiche UIX-15.
+3. **Livraison.** Intégrer sur la branche UIX-15 après visa et actualiser #495 avec les captures et les mesures correspondant à sa nouvelle tête. Le chef publie la branche.
+
+## Fichiers et recette
+
+- `frontend/src/components/layouts/DashboardLayout.jsx` et un WebP dans les ressources source du lanceur. Utiliser une image décorative vide pour les technologies d’assistance et sans interaction. Les propriétés logiques positionnent le décor en RTL.
+- `frontend/tests/parcours/applications.spec.cjs` pour protéger le rendu par route, la place du décor et l’absence de débordement à 320 px. Rejouer les parcours Applications avec les trois rôles, le zoom à 200 %, axe-core A/AA en clair et sombre et le mouvement réduit.
+- Ajouter des captures fictives en clair et sombre après intégration. Consigner la taille du WebP, les transferts à froid et la mesure Slow 3G dans la fiche de session et la description de #495.
+- Refaire le contrôle des logos VIT-09e lorsque leurs SVG arrivent, sur le rendu qui sera alors en vigueur.
+
+Le motif est une proposition générée avec l’outil d’image intégré. Le PNG de l’aperçu pèse 1 218 916 octets. Le fichier WebP de production reste à exporter et à mesurer après approbation.
