@@ -54,6 +54,7 @@
 | QUA-12 | Aucun secret dans les journaux : sans compte de courriel réglé, `sendEmail` écrit aujourd'hui tout le courriel dans le journal du serveur (`backend/utils/sendEmail.js:84-88`), liens d'invitation et de réinitialisation compris ; en production, seuls le destinataire et le sujet sont écrits (décision du 16 nov.) | — | libre | S | — | à faire |
 | QUA-13 | Six profils de recette sur base neuve, du premier administrateur à l’usage de chaque rôle, avec rapport et captures | — | libre | L | PLA-03a, EXP-06 et construction des manques de l’étude par rôle | plan validé ([conception](../../conception/qualite/qua-13-recette-automatique.md)) ; **lot a** (administration, base neuve → premier mois publié) codé sur `test/qua-13-recette-automatique` : `npm run test:recette` (`frontend/tests/recette/`), 27 étapes réussies et 4 attendues (ADM-A11, fériés du pays, jouée depuis la fusion d'ADM-11), verdict vert ; flux de CI au visa du chef |
 | QUA-14 | Les parcours de l'appel ne cassent plus quand minuit passe entre la préparation des données et le test | — | libre | S | — | code fait ; preuve faite par Claude n° 1 (rouge sur `main`, vert avec le correctif, après minuit : fiche 17 de `etude/mot-14-banc-solveur`) ; PR ouverte |
+| QUA-15 | Dates et mémoire des tests d’intégration | — | libre | M | — | en cours. Le jeu commun calcule sa séance et son année scolaire. Les vérifications ciblées au 5 janvier passent. La preuve complète à cette date et le commit mémoire restent ouverts. [Plan](../../conception/qualite/qua-15-tests-dates-memoire.md) · [fiche](../../sessions/2026-12-10-fix-qua-15-tests-dates-memoire.md) |
 
 ## Critères de « terminé »
 
@@ -68,6 +69,7 @@
 - **QUA-11** : aucun nom de domaine réel dans `deploy/` ; `verifier-neutre` lit `deploy/` et échoue si une adresse réelle y revient ; `appliquer-maj.sh` et `appliquer-quiz.sh` vérifient toujours les mêmes adresses, lues dans le `.env`.
 - **QUA-12** : en production, aucun lien secret ni corps de courriel dans le journal du serveur ; un test le fige.
 - **QUA-14** : un passage de minuit pendant la suite ne fait échouer aucun parcours ; la preuve hors CI est rouge sur les tests d'avant le correctif et verte après.
+- **QUA-15**. La suite d’intégration passe en un seul lancement au jour courant et au 5 janvier 2027 simulé. La mémoire entre les suites est mesurée, expliquée et corrigée ou bornée.
 
 ## Références
 
