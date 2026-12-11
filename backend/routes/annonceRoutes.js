@@ -2,7 +2,7 @@ import express from "express";
 import { lireDepot } from "../utils/depotFichier.js";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
-import { enTetesTelechargement } from "../utils/fichiers.js";
+import { LIBELLE_TYPES_IMAGES_PDF, enTetesTelechargement } from "../utils/fichiers.js";
 import {
     TAILLE_MAX_PIECE,
     TYPES_PIECE,
@@ -77,7 +77,12 @@ router.post("/:id/relancer", planification(async (req, res) => {
 }));
 
 // Corps brut limité à 5 Mo (+ marge) ; au-delà, 413 avant toute lecture en base
-const lirePiece = lireDepot({ types: TYPES_PIECE, tailleMax: TAILLE_MAX_PIECE, libelle: "pièce jointe de 5 Mo au plus" });
+const lirePiece = lireDepot({
+    types: TYPES_PIECE,
+    tailleMax: TAILLE_MAX_PIECE,
+    libelle: "pièce jointe de 5 Mo au plus",
+    messageTypeRefuse: `Fichier : ${LIBELLE_TYPES_IMAGES_PDF} seulement`,
+});
 router.put(
     "/:id/piece-jointe",
     lirePiece,
