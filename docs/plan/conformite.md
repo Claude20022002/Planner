@@ -71,7 +71,7 @@ Chaque fournisseur actif demande un contrat qui le lie comme sous-traitant ulté
 
 | Droit | Loi 09-08 | RGPD | Ce qui existe sur `main` | Ce qui manque |
 |---|---|---|---|---|
-| Information | art. 5 | art. 13, 14 | page de confidentialité du site public (`vitrine/src/pages/confidentialite.astro`), pour le site seul ; information avant collecte prévue par COU-05 et COU-04 (décisions du 5 déc.) | une mention dans le produit, par rôle, en trois langues ; l'information des tuteurs (T-16) |
+| Information | art. 5 | art. 13, 14 | page de confidentialité du site public (`vitrine/src/pages/[lang]/confidentialite.astro`), pour le site seul ; information avant collecte prévue par COU-05 et COU-04 (décisions du 5 déc.) | une mention dans le produit, par rôle, en trois langues ; l'information des tuteurs (T-16) |
 | Accès | art. 7 | art. 15 | chacun voit ses séances, présences, absences, devoirs, résultats, sessions (`listSessions`) | **un export de toutes ses données** ; la « logique » du calcul de l'emploi du temps (art. 7-c) est expliquée refus par refus (EP-4), pas en un document |
 | Rectification | art. 8-a | art. 16 | l'administration corrige les fiches ; corrections de présence tracées (T-06) | une demande de correction par la personne elle-même |
 | Effacement | art. 8-a | art. 17 | **anonymisation** d'un compte désactivé (`backend/services/desactivation/anonymisation.js`) ; purges par durée (registre) ; retrait d'un avis ou d'une fiche d'ancien (T-17) | l'anonymisation ne touche pas tout (registre, R-2) ; elle est manuelle ; la durée de 5 ans (Q-12) n'est pas codée |
@@ -201,7 +201,7 @@ Déjà prévus ailleurs, à ne pas recréer : les purges par école (audit d'iso
 ## 11. Traitements de l'éditeur lui-même
 
 Hors du registre, qui est celui du produit (plan, question 15). L'éditeur y est responsable :
-- le **site public** : il ne charge rien d'un autre domaine et ne dépose aucun cookie (étude 14, M13) ; sa page de confidentialité (`vitrine/src/pages/confidentialite.astro`) en rend compte ;
+- le **site public** : il ne charge rien d'un autre domaine et ne dépose aucun cookie (étude 14, M13) ; sa page de confidentialité (`vitrine/src/pages/[lang]/confidentialite.astro`) en rend compte ;
 - le **questionnaire** de l'étude de terrain : aucune adresse demandée, réponses gardées 12 mois, messages 30 jours, question à la CNDP avant l'envoi général (décision du 3 déc., ligne 906) ;
 - l'**instance de démonstration** du mobile (MOB-14) : données fictives seulement.
 
