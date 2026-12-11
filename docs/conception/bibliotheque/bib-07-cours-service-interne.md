@@ -5,7 +5,7 @@
 | Module | [BIB](../../plan/modules/BIB-bibliotheque.md) · lot B5, voie B autorisée le 21 novembre |
 | Branche | `feat/bib-07-cours-interne` |
 | Rédigé par | Codex, le 2026-12-11, depuis `origin/main` (`b0bf708a`) |
-| **Validé** | Plan à valider par Claude20022002, questions 1, 5, 6 et 7 |
+| **Validé** | Claude20022002, 11 déc., questions 1, 5, 6 et 7 comme proposé |
 
 ## 1. Objet et critère de « terminé »
 
@@ -28,16 +28,16 @@ Sur une installation neuve, sans StudyLib ni historique de supports, un enseigna
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Quel contrat de dépôt doit couvrir la recette web et mobile ? | Garder les deux routes multipart, les champs `title` et `file`, le statut 201 et la forme actuelle du support. Couvrir le web en dépôt, le client mobile livré en liste et ouverture, et le multipart authentifié par Bearer au niveau API. Signaler au coordinateur tout client distribué qui emploie un autre contrat. | À valider | Oui |
-| 5 | Quand activer le chemin natif et que fait la désactivation de la Bibliothèque pour l’espace de cours ? | Activer le chemin natif par un réglage explicite d’installation après la vérification du § 6. Une fois ce mode activé, les fichiers de portée `classe` restent déposables et lisibles aux ayants droit si le stockage objet est configuré. La recherche, l’épinglage et la publication vers la Bibliothèque suivent l’activation de l’école. Les épingles existantes restent lisibles par la classe si le document est encore publié. | À valider | Oui, activation et droits |
-| 6 | Peut-on supprimer de la Bibliothèque un fichier encore épinglé ? | Répondre 409 au propriétaire ou à l’administration tant qu’un support le référence. L’auteur du support ou l’administration peut détacher le support via le parcours de cours. La Bibliothèque peut ensuite retirer le fichier selon ses droits habituels. | À valider | Oui, contrat de retrait |
-| 7 | Quel niveau de reprise apporter au navigateur ? | Vérifier d’abord la reprise avec le gestionnaire de téléchargement du navigateur sur MinIO. Si sa reprise échoue après expiration du lien, faire valider le renouvellement de l’URL côté web et son périmètre avant de déclarer N3 satisfait. L’application mobile réutilise le renouvellement et les plages déjà présents. | À valider | Oui, pour déclarer N3 rempli |
+| 1 | Quel contrat de dépôt doit couvrir la recette web et mobile ? | Garder les deux routes multipart, les champs `title` et `file`, le statut 201 et la forme actuelle du support. Couvrir le web en dépôt, le client mobile livré en liste et ouverture, et le multipart authentifié par Bearer au niveau API. Signaler au coordinateur tout client distribué qui emploie un autre contrat. | Retenue le 11 déc. Les deux routes et leurs réponses sont conservées. Recette du dépôt web, de la lecture mobile et du multipart Bearer. | Levé |
+| 5 | Quand activer le chemin natif et que fait la désactivation de la Bibliothèque pour l’espace de cours ? | Activer le chemin natif par un réglage explicite d’installation après la vérification du § 6. Une fois ce mode activé, les fichiers de portée `classe` restent déposables et lisibles aux ayants droit si le stockage objet est configuré. La recherche, l’épinglage et la publication vers la Bibliothèque suivent l’activation de l’école. Les épingles existantes restent lisibles par la classe si le document est encore publié. | Retenue le 11 déc. Activation par installation. StudyLib reste le chemin par défaut là où des supports StudyLib existent. Le dépôt et l’ouverture de portée classe restent possibles avec le stockage configuré quand la Bibliothèque de l’école est éteinte. | Levé |
+| 6 | Peut-on supprimer de la Bibliothèque un fichier encore épinglé ? | Répondre 409 au propriétaire ou à l’administration tant qu’un support le référence. L’auteur du support ou l’administration peut détacher le support via le parcours de cours. La Bibliothèque peut ensuite retirer le fichier selon ses droits habituels. | Retenue le 11 déc. Réponse 409 tant que le fichier est épinglé. Le détachement passe par les droits de la classe. | Levé |
+| 7 | Quel niveau de reprise apporter au navigateur ? | Vérifier d’abord la reprise avec le gestionnaire de téléchargement du navigateur sur MinIO. Si sa reprise échoue après expiration du lien, faire valider le renouvellement de l’URL côté web et son périmètre avant de déclarer N3 satisfait. L’application mobile réutilise le renouvellement et les plages déjà présents. | Retenue le 11 déc. Essai sur MinIO avant de déclarer N3 satisfait. Si l’expiration empêche la reprise, soumettre le renouvellement côté web avant de le coder. | Recette N3 |
 
 ## 4. Solution
 
 ### Choisir le service de stockage du cours
 
-Proposition à valider en question 5. Le réglage d’installation choisit un seul chemin pour toutes les opérations du cours, y compris le calcul du poids dans `poidsSupport.js`. Le chemin natif résout les documents dans la base de l’école et appelle uniquement la Bibliothèque interne. Une référence native absente est traitée comme indisponible, sans appel de secours à StudyLib. Le service historique reste disponible pour les installations en attente de BIB-07b.
+Le réglage d’installation choisit un seul chemin pour toutes les opérations du cours, y compris le calcul du poids dans `poidsSupport.js`. Le chemin natif résout les documents dans la base de l’école et appelle uniquement la Bibliothèque interne. Une référence native absente est traitée comme indisponible, sans appel de secours à StudyLib. Le service historique reste disponible pour les installations en attente de BIB-07b.
 
 ### Déposer et ouvrir un fichier
 
@@ -87,7 +87,7 @@ Toute modification web nécessaire à la question 7 sera nommée après validati
 
 COU reste propriétaire de `SectionsCours` et `SupportsCours`. BIB reste propriétaire de `DocumentsBibliotheque` et des objets S3. BIB-07a utilise le schéma existant et écrit les nouveaux supports avec l’UUID du document natif. Le lot ne reprend aucune donnée, ne modifie aucun support historique et ne demande aucune migration SQL.
 
-Proposition soumise avec la question 5. Le mode historique est la valeur par défaut. Le chef active explicitement le mode natif sur une installation neuve après avoir vérifié l’absence de supports StudyLib dans toutes les écoles de l’installation, y compris dans les sections masquées et les années archivées, avant le premier dépôt natif. Une installation qui contient des supports StudyLib garde le chemin historique pour les dépôts, les lectures et les autres opérations jusqu’à BIB-07b. Si StudyLib y est déjà arrêté, le lot ne le redéploie pas et ne change pas le comportement historique en cas d’indisponibilité. Le réglage de stockage des cours est distinct de l’interrupteur de la Bibliothèque de chaque école.
+Le mode historique est la valeur par défaut. Le chef active explicitement le mode natif sur une installation neuve après avoir vérifié l’absence de supports StudyLib dans toutes les écoles de l’installation, y compris dans les sections masquées et les années archivées, avant le premier dépôt natif. Une installation qui contient des supports StudyLib garde le chemin historique pour les dépôts, les lectures et les autres opérations jusqu’à BIB-07b. Si StudyLib y est déjà arrêté, le lot ne le redéploie pas et ne change pas le comportement historique en cas d’indisponibilité. Le réglage de stockage des cours est distinct de l’interrupteur de la Bibliothèque de chaque école.
 
 ## 7. Sécurité, isolation et exigences produit
 
@@ -133,7 +133,7 @@ Vérifier le réglage avant le premier dépôt natif. Tant qu’aucun support na
 
 ## 11. Hors périmètre
 
-La reprise des supports existants relève de BIB-07b avec BIB-08. Les écrans du catalogue web et mobile relèvent de BIB-09 et BIB-10. L’import de nouveaux dossiers relève de BIB-11. Le mandat de cette session porte sur la conception et sa fiche de session.
+La reprise des supports existants relève de BIB-07b avec BIB-08. Les écrans du catalogue web et mobile relèvent de BIB-09 et BIB-10. L’import de nouveaux dossiers relève de BIB-11.
 
 ## 12. BIB-07b, plus tard avec BIB-08
 
