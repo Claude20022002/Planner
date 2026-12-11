@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { MediaQuiz, QuestionQuiz, SessionQuiz } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
-import { detecterType, normaliserType, statutTypeRefuse, verifierFichier } from "../../utils/fichiers.js";
+import { detecterType, normaliserType, verifierFichier } from "../../utils/fichiers.js";
 import { exigerEnseignant } from "./questionnaires.js";
 
 /**
@@ -70,7 +70,7 @@ export const enregistrerMedia = async (user, fichier, { origine = "depot" } = {}
     exigerEnseignant(user);
     const typeMime = normaliserType(fichier.type);
     const famille = PAR_TYPE.get(typeMime);
-    if (!famille) throw new ErreurMetier("Média : image, audio ou vidéo seulement", statutTypeRefuse(typeMime));
+    if (!famille) throw new ErreurMetier("Média : image, audio ou vidéo seulement", 400);
     const tailleMax = tailleMaxPourMedia(typeMime);
     const { contenu, nom } = verifierFichier({ ...fichier, nom: fichier.nom || famille }, { types: TYPES_MEDIAS_ACCEPTES, tailleMax, libelleTypes: "image, audio ou vidéo" });
     const utilise = (await MediaQuiz.sum("taille", { where: { id_user: user.id_user } })) ?? 0;

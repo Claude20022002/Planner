@@ -47,8 +47,8 @@ describe("refus", () => {
         ["un tableur", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
         ["aucun type", undefined],
         ["un nom de propriété d'objet", "constructor"],
-    ])("%s : 415", (_, type) => {
-        expect(statut(() => verifierDocument({ contenu: PDF, type, nom: "a" })).status).toBe(415);
+    ])("%s : 400", (_, type) => {
+        expect(statut(() => verifierDocument({ contenu: PDF, type, nom: "a" })).status).toBe(400);
     });
 
     test("fichier vide : 400", () => {

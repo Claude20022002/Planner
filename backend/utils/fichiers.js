@@ -29,12 +29,10 @@ export const SIGNATURES = {
 
 export const TYPES_IMAGES = ["image/png", "image/jpeg", "image/webp"];
 export const TYPES_IMAGES_PDF = ["application/pdf", ...TYPES_IMAGES];
+export const LIBELLE_TYPES_IMAGES_PDF = "PDF, PNG, JPEG ou WebP";
 
 /** Normalise la déclaration MIME de l'en-tête HTTP. */
 export const normaliserType = (type) => String(type ?? "").split(";")[0].trim().toLowerCase();
-
-/** Un format reconnu mais exclu de l'usage est un dépôt invalide. */
-export const statutTypeRefuse = (type) => Object.hasOwn(SIGNATURES, type) ? 400 : 415;
 
 /** Détecte un format dans la liste fermée de l'usage. */
 export const detecterType = (contenu, types) =>
@@ -59,7 +57,7 @@ export const verifierFichier = ({ contenu, type, nom }, { types, tailleMax, libe
     const typeMime = normaliserType(type);
     if (!Buffer.isBuffer(contenu) || !contenu.length) throw new ErreurMetier("Fichier vide", 400);
     if (contenu.length > tailleMax) throw new ErreurMetier(`Fichier : ${tailleLisible} au plus`, 413);
-    if (!types.includes(typeMime)) throw new ErreurMetier(`Fichier : ${libelleTypes} seulement`, statutTypeRefuse(typeMime));
+    if (!types.includes(typeMime)) throw new ErreurMetier(`Fichier : ${libelleTypes} seulement`, 400);
     if (!SIGNATURES[typeMime](contenu)) throw new ErreurMetier("Le contenu du fichier ne correspond pas à son type", 400);
     return { nom: nomSur(nom), type_mime: typeMime, taille: contenu.length, contenu };
 };

@@ -21,7 +21,7 @@ import { filieresDuResponsable } from "../planning/droits.js";
 import { ancetres } from "../planning/groupes.js";
 import { groupesAuCampus } from "../planning/campusDesSeances.js";
 import { aujourdhui } from "../planning/affectationRules.js";
-import { TYPES_IMAGES_PDF, verifierFichier } from "../../utils/fichiers.js";
+import { LIBELLE_TYPES_IMAGES_PDF, TYPES_IMAGES_PDF, verifierFichier } from "../../utils/fichiers.js";
 import { MESSAGE_CLASSES_FERMEES, annoncesEnseignantsActives } from "./interrupteur.js";
 import { envoyerCourriels, refuserSiQuotaEmail } from "./quotaEmail.js";
 
@@ -394,7 +394,7 @@ export const supprimerAnnonce = async (user, id) => {
 /** Ajoute ou remplace la pièce jointe (l'auteur seulement). */
 export const deposerPieceJointe = async (user, id, { contenu, type, nom }) => {
     await annonceDeLAuteur(user, id);
-    const donnees = { id_annonce: id, ...verifierFichier({ contenu, type, nom }, { types: TYPES_PIECE, tailleMax: TAILLE_MAX_PIECE, libelleTypes: "PDF, PNG, JPEG ou WebP" }) };
+    const donnees = { id_annonce: id, ...verifierFichier({ contenu, type, nom }, { types: TYPES_PIECE, tailleMax: TAILLE_MAX_PIECE, libelleTypes: LIBELLE_TYPES_IMAGES_PDF }) };
     await AnnoncePieceJointe.upsert(donnees);
     return pieceVue(donnees);
 };

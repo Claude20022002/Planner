@@ -117,7 +117,7 @@ describe("Médias", () => {
         expect(image.body).toMatchObject({ type: "image", description: "Topologie" });
         expect((await envoyer(p, "/api/studio-quiz/medias?nom=faux.png", Buffer.from("pas une image"), "image/png")).status).toBe(400);
         await verifierRefusDepot((contenu, type, nom) => envoyer(p, "/api/studio-quiz/medias?nom=" + nom, contenu, type), { typeAccepte: "image/png", tailleMax: 5 * 1024 * 1024 });
-        expect((await envoyer(p, "/api/studio-quiz/medias?nom=x.svg", Buffer.from("<svg/>"), "image/svg+xml")).status).toBe(415);
+        expect((await envoyer(p, "/api/studio-quiz/medias?nom=x.svg", Buffer.from("<svg/>"), "image/svg+xml")).status).toBe(400);
 
         const plage = await p.agent.get(`/api/studio-quiz/medias/${image.body.id_media}/contenu`).set("Range", "bytes=0-7");
         expect(plage.status).toBe(206);
