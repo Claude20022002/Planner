@@ -34,6 +34,15 @@ export function ThemeRenouveau({ children }) {
 /** Thème courant du renouveau : couleurs, statuts, lignes */
 export const useTheme = () => useContext(ThemeContext).theme;
 
+/**
+ * Impose un thème, quel que soit le mode choisi sur l'appareil : pour les écrans posés sur l'image de la
+ * caméra, dont le fond est sombre dans les deux modes. Sous ce fournisseur, `useMode` rend « impose ».
+ */
+export function ThemeImpose({ theme = THEME_PAR_DEFAUT, children }) {
+  const valeur = useMemo(() => ({ theme, mode: 'impose' }), [theme]);
+  return createElement(ThemeContext.Provider, { value: valeur }, children);
+}
+
 /** Mode choisi sur l'appareil : automatique, clair ou sombre */
 export const useMode = () => useContext(ThemeContext).mode;
 
