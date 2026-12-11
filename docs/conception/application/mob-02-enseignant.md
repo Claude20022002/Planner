@@ -35,7 +35,7 @@ Ce plan applique le **bloc D du pilote** et les réponses du chef du 7 décembre
 
 ## 2. Ce qui existe
 
-Tout est lu sur `origin/main` `df0c69d9`.
+Tout est lu sur `origin/main` `df0c69d9`, tête du 8 décembre. **Relu le 11 décembre** sur `origin/main` `5331dd22`, et confronté au code réel des deux branches (`feat/mob-02-code`, `feat/mob-02-appel`), qui partent de `7a2fece2` et non de cette tête : les tableaux du § 5 sont les leurs.
 
 ### 2.1 L'accès
 
@@ -78,6 +78,7 @@ La forme de la réponse étudiante est celle que l'application sait déjà affic
 | Liste d'appel : attendus, présents, retards, signalements, état | fait | `appel.js:135-168` |
 | Marquer un étudiant à la main `{ statut: present \| retard \| absent, motif }` | fait | `PUT /presences/seances/:id/etudiants/:idUser`, `backend/routes/presenceRoutes.js:84-86` |
 | Fermer l'appel (la séance devient réalisée) | fait | `appel.js:211-219` |
+| Appel préparé hors ligne puis envoyé au retour du réseau (#308) | **déjà sur `main`** : la route reçoit un lot de marques horodatées ; l'application ne s'en sert pas dans ce lot | `router.use("/seances/:id/hors-ligne", appelsHorsLigne)`, `backend/routes/presenceRoutes.js:50` |
 | Rappel 5 minutes avant la fin, notification et push, lien `/appel/:id` | fait | `backend/services/presences/rappelAppel.js:23-104` |
 | Écran d'appel de l'application | **absent** | aucune route `app/appel/` |
 | Lien `/appel/:id` dans l'application | **tombe sur la liste des alertes** | `mobile/src/alertes/liens.js:13-33` |
@@ -88,7 +89,7 @@ Le serveur offre donc tout ce qu'il faut, y compris les droits. Le lot est un lo
 
 - `mobile/src/app/(onglets)/_layout.jsx:71-88` déclare cinq onglets fixes, dont le scan (étudiant) et la bibliothèque ; rien ne dépend du rôle.
 - `mobile/src/semaine/FicheSeance.jsx:81` affiche la ligne de l'enseignant, inutile à un enseignant, et ne propose aucune action liée à l'appel.
-- Aucune traduction `app.appel.*` ni `app.enseignant.*` dans `shared/i18n/fr.js` et `shared/i18n/en.js`.
+- Aucune traduction de l'appel de l'enseignant : elles vivent dans `mobile/src/i18n.js`, où le groupe `app.appel` est **déjà pris par le scanner de l'étudiant** ; `shared/i18n/fr.js` et `en.js` sont ceux du site, que ce lot ne touche pas. Les clés de l'enseignant s'ajoutent donc sous `app.enseignant.appel.*`.
 - `docs/plan/modules/MOB-application.md:14` écrit encore « l'application refuse tout rôle autre qu'étudiant » et cite `b/v4-application` comme branche enseignante : c'est inexact depuis D2. L'état de la ligne MOB-02 du module et de `suivi.md` revient au coordinateur.
 
 ## 3. Questions et réponses
@@ -97,16 +98,16 @@ Le serveur offre donc tout ce qu'il faut, y compris les droits. Le lot est un lo
 |---|---|---|---|
 | 1 | Qui entre dans l'application ? | tout compte `role = "enseignant"`, quel que soit `Enseignant.statut` (permanent ou vacataire) ; un vacataire a le même compte et les mêmes routes qu'un permanent | **décidé le 7 déc. (D3)** : « permanent et vacataire » |
 | 2 | Un compte `role = "personnel"` qui détient le rôle « enseignant » dans la matrice d'ADM-01 entre-t-il ? | **non** dans ce lot : la règle du serveur reste `requireRole("enseignant")`, et un test le dit ; la question revient à ADM-01 | |
-| 3 | Quels onglets pour l'enseignant ? | **Tableau · Semaine · Compte** ; ni Scanner (le scan reste aux étudiants), ni Bibliothèque, ni Classes. L'appel s'ouvre depuis la séance, pas depuis un onglet | décidé pour les Classes (D3 : bloc E) ; la forme des onglets reste à confirmer |
+| 3 | Quels onglets pour l'enseignant ? | **Tableau · Semaine · Compte** dans ce lot ; ni Scanner (le scan reste aux étudiants), ni Bibliothèque, ni Classes. L'appel s'ouvre depuis la séance, pas depuis un onglet. La navigation de l'enseignant n'est **pas** figée ici : c'est un écran, et les écrans sont aux trois versions | décidé pour les Classes (D3 : bloc E). **Corrigé le 11 déc.** : les onglets sont **à la version** (protocole A/B/C, `mob-finir-application.md:95`) ; le socle commun ne fixe que le rôle et les règles pures |
 | 4 | Une route ou deux pour l'emploi du temps ? | une **route nouvelle** `GET /emplois-du-temps/enseignant/moi`, même réponse que `/moi` ; `/moi` **reste réservé aux étudiants**, son test (`monEdt.test.js:160-161`) ne bouge pas | |
 | 5 | Les séances annulées restent-elles visibles chez l'enseignant ? | **oui**, marquées « annulée », comme pour l'étudiant ; le web de l'enseignant les masque aujourd'hui, ce qui est un défaut à ne pas recopier | |
 | 6 | Que fait-on du QR code sur le téléphone ? | **rien** : il n'apparaît jamais dans l'application ; l'écran projeté du web le garde | **décidé le 7 déc. (D4)** |
 | 7 | Un co-enseignant peut-il ouvrir l'appel ? | **oui**, `peutFaireAppel` l'autorise déjà ; le bouton suit un champ calculé par le serveur (`peut_appeler`), jamais une règle écrite dans l'application | |
 | 8 | Le rappel de l'appel arrive-t-il sur le téléphone ? | **oui**, sans code de plus : la notification et son push existent, le jeton n'a pas de contrôle de rôle ; le lien `/appel/:id` ouvre le nouvel écran | |
-| 9 | Le stockage local (D5) | voir la comparaison du § 6 : **aucune dépendance nouvelle** dans ce lot ; `expo-sqlite` + SQLCipher seulement avec l'appel hors ligne (MOB-08 natif) | décision du 7 déc. : comparer ici, dépendance au chef |
+| 9 | Le stockage local (D5) | voir la comparaison du § 6 : **aucune dépendance nouvelle** dans ce lot ; `expo-sqlite` + SQLCipher seulement avec l'appel hors ligne (MOB-08 natif) | décision du 7 déc. : comparer ici, dépendance au chef. **9 déc.** : `feat/mob-08-socle` a déjà ajouté `expo-sqlite` et `useSQLCipher` **sans visa** ; un **avenant de MOB-08 natif** est écrit par Alexis (§ 6.1), taille de l'APK avant et après et sortie de `PRAGMA cipher_version` à l'appui, et rien n'est fusionné avant le visa |
 | 10 | Le verrouillage d'écran (D6) et le refus de changer d'installation (D7) | **sans objet** dans ce lot : rien ne se prépare hors ligne, rien n'attend son envoi | décidé le 7 déc. (D6, D7) |
 | 11 | `b/v4-application` | **rien à reprendre** : huit commits V-1 à V-4 sans rôle enseignant ; MOB-02 part de `main` | **décidé le 7 déc. (D2)** ; suppression au chef |
-| 12 | Un enseignant sans double authentification configurée (`mfa_a_configurer`) | l'application **ne le laisse pas entrer** et lui dit d'ouvrir le site de son école (adresse de l'installation) pour l'activer ; elle ne propose pas de l'activer sur le téléphone dans ce lot | |
+| 12 | Un enseignant sans double authentification configurée (`mfa_a_configurer`) | **cas impossible pour un enseignant seul** (vérifié sur `main` le 11 déc.) : `mfaObligatoire` ne vise que les rôles du personnel et l'observateur (`mfa.js:34`), et `mfaAConfigurer` en découle (`mfa.js:35`) ; la double authentification n'est que **possible** pour l'enseignant (`mfaPossible`, `mfa.js:22`). Il entre donc sans code s'il ne l'a pas activée, et saisit son code s'il l'a activée (MOB-11). L'application ne propose pas de l'activer sur le téléphone dans ce lot | |
 | 13 | Que montre le tableau d'un enseignant ? | sa séance en cours ou la prochaine, les séances du jour, celles du prochain jour de cours, ses alertes ; **pas** de bloc « supports » (bibliothèque, bloc E) | |
 
 ## 4. Solution
@@ -114,10 +115,12 @@ Le serveur offre donc tout ce qu'il faut, y compris les droits. Le lot est un lo
 ### 4.1 Le principe
 
 1. **Un seul endroit décide des rôles** : `etatApresConnexion` accepte `etudiant` et `enseignant`, rend `role` pour tout autre. Une fonction `roleDe(user)` rend `etudiant` ou `enseignant`, et les écrans s'en servent.
-2. **Le serveur calcule ce que l'application ne doit pas décider** : `seancesDeLEnseignant` rend les séances de l'enseignant (principal **ou** co-enseignant), avec un champ `peut_appeler` par séance, calculé par `peutFaireAppel`. Une seule règle, un seul endroit.
+2. **Le serveur calcule ce que l'application ne doit pas décider** : `edtEnseignantMobile` rend les séances de l'enseignant (principal **ou** co-enseignant), avec un champ `peut_appeler` par séance, calculé par `peutFaireAppel`, que `services/presences/appel.js` exporte désormais au lieu d'en garder la copie. Une seule règle, un seul endroit.
 3. **Une forme de réponse pour les deux rôles** : la route nouvelle rend les mêmes clés que `/moi` (`du`, `au`, `groupes`, `seances`, `evenements`, `examens`), donc l'application affiche l'emploi du temps de l'enseignant avec le code et les composants de l'étudiant (`shared/session.js`, `GrilleSemaine`, `VueMois`, `FicheSeance`).
 4. **L'appel est un écran à part** : `app/appel/[id].jsx`, ouvert depuis la fiche de la séance du jour. En ligne seulement (D4) ; un bandeau dit ce qu'il faut quand le réseau manque, et une marque refusée reste visible avec sa raison (RI-36).
 5. **Rien de nouveau dans le stockage** : la semaine et le jour se gardent comme aujourd'hui (`cache.js`), et **aucun nom d'étudiant ne s'écrit sur le téléphone**. L'appel se lit et s'écrit en ligne.
+
+**Le nom `seancesDeLEnseignant` est réservé.** La question 25 d'EDT-09, décidée le 7 décembre, donne à l'enseignant la lecture d'un **mois publié** par sa version publiée, **appel compris**, et un seul module pour la décider : `backend/services/planning/seancesDeLEnseignant.js` (`docs/conception/emploi-du-temps/edt-09-studio-planification.md:93, 227, 261`). Ce lot-ci lit l'**état réel**, comme le site aujourd'hui (question 8, décision du 9 déc. : « état réel, bascule plus tard », `mob-finir-application.md:100`). Sa fonction s'appelle donc `edtEnseignantMobile` et le nom réservé reste libre. **Bascule commune** : l'étape 9 d'EDT-09 (`edt-09-studio-planification.md:363`) écrit `seancesDeLEnseignant.js`, y branche le site **et** l'application, et `edtEnseignantMobile` disparaît à ce moment-là, en une seule PR. D'ici là, la recette compare le téléphone et le site : tous deux montrent l'état réel.
 
 ```mermaid
 sequenceDiagram
@@ -180,7 +183,7 @@ Grille de `docs/plan/regles-interface.md` § 9, appliquée à l'écran d'appel, 
 | 7. Annuler ou confirmer (RI-07) | un statut est **réversible** : le retoucher propose « marquer absent », qui défait ; aucune confirmation modale ; seule la fermeture de l'appel est définitive et elle demande confirmation, avec des boutons-verbes (« Fermer l'appel », « Continuer ») |
 | 8. Quatre états distincts (RI-27) | chargement, échec (avec « Réessayer »), séance sans étudiant inscrit, liste servie |
 | 9. Un refus dit quoi faire et garde la saisie (RI-31, RI-32, RI-34) | un 403 dit « Vous ne faites pas l'appel de cette séance » ; un 409 « L'appel se fait le jour de la séance » ou « L'appel n'est pas ouvert » ; la marque refusée reprend son état d'avant, avec sa raison |
-| 10. Mots de l'école, traduits, sans capitales (RI-24, RI-26, RI-28) | clés `app.appel.*` en français et en anglais ; « appel », « présent », « retard », « absent », « fermer l'appel » |
+| 10. Mots de l'école, traduits, sans capitales (RI-24, RI-26, RI-28) | clés `app.enseignant.appel.*` dans `mobile/src/i18n.js`, en français et en anglais — le groupe `app.appel` est celui du scanner de l'étudiant ; « appel », « présent », « retard », « absent », « fermer l'appel » |
 | 11. Attente de plus de 1 s (RI-35) | la liste montre un indicateur ; une marque s'affiche tout de suite puis se confirme (RI-36) |
 | 12. Sous 700 px, 200 %, sans survol (RI-23, RI-38, RI-39) | écran de téléphone par construction ; aucune information au survol |
 | 13. Rien de gauche ni de droite, `dir="rtl"` (RI-41, RI-42) | propriétés logiques seulement ; le compteur de présents ne s'inverse pas |
@@ -199,43 +202,60 @@ Le skill `.claude/skills/conception-mobile/SKILL.md` a été fusionné par #451,
 | **Style** : celui de l'étude du style mobile (#383) et d'UIX-10h **s'il est arrêté avant l'étape B** (jetons de la charte, icônes Lucide, boutons en pilule, champs à 8 px, barre d'onglets à fond plein, composants maison, sans Lottie) ; sinon, suivre le style actuel | **#383 et UIX-10h ne sont pas arbitrées** : le chef, le 8 déc., demande de mettre l'étude à jour, puis de la fermer en étude ou d'en faire UIX-10h. L'écran d'appel suit donc **le style actuel** : `shared/charte/jetons.json` lu par `mobile/src/theme.js`, composants maison, aucune valeur en dur. Si UIX-10h est arrêtée avant l'étape B, la PR B reprend ses jetons sans que ce plan change |
 | **Sortie attendue** (§ 6 et « Sortie attendue ») : grille du § 9 de `regles-interface.md` cochée, mesures (EP-3 : application ouverte en moins de 2 s, RI-37) et captures à **320 px** et en **droite à gauche** | la grille est cochée au § 4.2 ; les captures à 320 px et en droite à gauche, le poids de la liste d'une classe de 60 étudiants et la durée d'ouverture entrent dans la **PR B** (étape 3 du § 9), avec l'essai sur téléphone de D8 |
 
-Trois conséquences pour l'écriture, appliquées à l'étape B (branche `feat/mob-02-appel`, `3ba2aaec`) :
+Trois conséquences pour l'écriture, appliquées à l'étape B (branche `feat/mob-02-appel`) :
 
 - le retour d'appui vit dans un composant commun, `mobile/src/board/Appui.jsx`, et non dans chaque écran, pour que la ligne et les trois statuts ne divergent pas ;
 - le squelette accepte la forme de ce qu'il remplace (`SqueletteListe` avec `forme="eleve"`), et non une barre générique ;
-- l'indicateur d'envoi occupe une place fixe dans le bouton, ce qui évite le saut de largeur que le skill interdit.
+- l'indicateur d'envoi occupe une place fixe dans le bouton, ce qui évite le saut de largeur que le skill interdit ;
+- les seuils d'attente sont une règle pure, `doitMontrerSquelette` dans `mobile/src/board/attente.js` (1 s et 10 s), lue par le crochet `mobile/src/hooks/useAttente.js`, et les durées de mouvement sont celles que `mobile/src/theme.js` exporte de la charte : `DUREE_RAPIDE`, `DUREE`, `COURBE`.
 
 ## 5. Fichiers créés ou modifiés
 
-Deux PR, chacune de taille M au plus : (A) le serveur et l'accès, (B) l'appel.
+Deux PR, chacune de taille M au plus : (A) le serveur et l'accès, (B) l'appel. Les deux branches partent de `7a2fece2` et non de `main`, et **B contient A** : les totaux de B sont donc cumulés, A compris. Les nombres ci-dessous sont ceux du diff réel au 11 décembre, et non des estimations.
 
 ### PR A · le serveur et l'accès
 
-| Fichier | Créé / modifié | Rôle | Taille visée |
+| Fichier | Créé / modifié | Rôle | Taille |
 |---|---|---|---|
-| `backend/services/planning/edtEnseignant.js` | créé | `seancesDeLEnseignant` : séances de l'enseignant (principal et co-enseignant), annulées comprises, `peut_appeler` par séance, même forme que l'étudiant | ≈ 120 l. |
-| `backend/routes/emploiDuTempsRoutes.js` | modifié | route `GET /enseignant/moi` **déclarée avant** `/enseignant/:id`, `requireRole("enseignant")` | + 10 l. |
-| `backend/tests/integration/edtEnseignant.test.js` | créé | droits, contenu, annulées, co-enseignement, voisin exclu, `/moi` toujours refusé à un enseignant | ≈ 170 l. |
-| `mobile/src/auth/regles.js` | modifié | `roleDe` ; `etatApresConnexion` accepte `enseignant` | + 10 l. |
-| `mobile/src/app/(onglets)/_layout.jsx` | modifié | onglets selon le rôle : Tableau, Semaine, Compte ; scan, bibliothèque et jeux pour l'étudiant seul | + 30 l. |
-| `mobile/src/api/donnees.js` | modifié | `versSeance` conserve `peut_appeler` | + 5 l. |
-| `mobile/__tests__/regles.test.js` | modifié | étudiant, enseignant, `admin` refusé, mot de passe provisoire | + 20 l. |
+| `backend/services/planning/edtEnseignant.js` | créé | `edtEnseignantMobile` : séances de l'enseignant (principal et co-enseignant), annulées comprises, `peut_appeler` par séance, même forme que l'étudiant ; état réel, jamais la version publiée (§ 4.1) | 80 l. |
+| `backend/services/planning/monEmploiDuTemps.js` | modifié | exporte ce que l'enseignant réutilise au lieu de le recopier : `JOURS_MAX`, `dateValide`, `ajouterJours`, `evenementsDesGroupes`, `examensDesGroupes` et `seanceApi` (la forme d'une séance) ; `evenementsDeLEtudiant` et `examensDeLEtudiant` deviennent `evenementsDesGroupes` et `examensDesGroupes`, même code | + 41 / − 33 |
+| `backend/services/presences/appel.js` | modifié | exporte `peutFaireAppel` ; **aucune règle changée** | + 6 / − 2 |
+| `backend/routes/emploiDuTempsRoutes.js` | modifié | route `GET /enseignant/moi` **déclarée avant** `/enseignant/:id`, `requireRole("enseignant")` | + 13 |
+| `backend/tests/integration/edtEnseignant.test.js` | créé | droits, contenu, annulées, co-enseignement, voisin exclu, `/moi` toujours refusé à un enseignant | 134 l. |
+| `mobile/src/auth/regles.js` | modifié | liste fermée `ROLES`, `roleDe`, `etatApresConnexion` | + 13 / − 5 |
+| `mobile/src/auth/AuthContext.jsx` | modifié | commentaires : la session n'est plus « réservée à l'étudiant » | + 3 / − 2 |
+| `mobile/src/api/donnees.js` | modifié | `chargerSeances(du, au, role)` choisit la route, `chargerTableau(…, { role })` la transmet, `versSeance` conserve `peutAppeler` | + 11 / − 4 |
+| `mobile/src/app/(onglets)/_layout.jsx` | modifié | onglets selon le rôle : Tableau, Semaine, Compte pour l'enseignant ; scan, bibliothèque et jeux pour l'étudiant seul | + 16 / − 7 |
+| `mobile/src/app/(onglets)/index.jsx` | modifié | lit la route de son rôle ; squelette après 1 s | + 11 / − 1 |
+| `mobile/src/app/(onglets)/semaine.jsx` | modifié | idem, en liste comme en grille | + 14 / − 5 |
+| `mobile/src/board/Squelette.jsx` | créé | squelette aux dimensions des lignes réelles (RI-35) | 43 l. |
+| `mobile/src/board/attente.js` | créé | seuils 1 s et 10 s, `doitMontrerSquelette` — règle pure, testée seule | 21 l. |
+| `mobile/src/hooks/useAttente.js` | créé | crochet qui arme le seuil et le remet à zéro à chaque nouvelle attente | 23 l. |
+| `mobile/src/board/DepartureRow.jsx` | modifié | passe au squelette d'attente | + 42 / − 27 |
+| `mobile/src/theme.js` | modifié | `DUREE_RAPIDE`, `DUREE`, `COURBE` lus dans la charte | + 10 / − 1 |
+| `mobile/src/i18n.js` | modifié | `erreurRole` : « les étudiants et les enseignants » | + 2 / − 2 |
+| `mobile/__tests__/regles.test.js` | modifié | étudiant, enseignant, `admin` et `personnel` refusés, mot de passe provisoire | + 20 / − 3 |
+| `mobile/__tests__/squelette.test.js` | créé | rien avant 1 s, squelette ensuite, rien quand le chargement est fini, seuils 1 s et 10 s | 25 l. |
+| `docs/sessions/2026-12-08-feat-mob-02-code.md` | créé | fiche de session de la branche A | 158 l. |
 
 ### PR B · l'appel
 
-| Fichier | Créé / modifié | Rôle | Taille visée |
+| Fichier | Créé / modifié | Rôle | Taille |
 |---|---|---|---|
-| `mobile/src/appel/statuts.js` | créé | règles pures : état d'une ligne, statut suivant, compteur, `peutFaireLAppel(seance, maintenant)` | ≈ 70 l. |
-| `mobile/src/appel/LigneEtudiant.jsx` | créé | une ligne, son état écrit, ses trois choix | ≈ 110 l. |
-| `mobile/src/app/appel/[id].jsx` | créé | écran d'appel : liste, ouvrir, marquer, fermer, quatre états | ≈ 230 l. |
-| `mobile/src/api/donnees.js` | modifié | `chargerAppel`, `ouvrirAppel`, `marquerEtudiant`, `fermerAppel`, et la lecture d'un refus en clair | + 25 l. |
-| `mobile/src/semaine/FicheSeance.jsx` | modifié | bouton « Faire l'appel » si la séance est du jour et `peut_appeler` ; pas de ligne d'enseignant pour un enseignant | + 25 l. |
-| `mobile/src/app/(onglets)/index.jsx` | modifié | pas de bloc « supports » pour un enseignant | + 10 l. |
-| `mobile/src/alertes/liens.js` | modifié | `/appel/:id` ouvre l'écran d'appel | + 5 l. |
-| `shared/i18n/fr.js`, `shared/i18n/en.js` | modifiés | `app.appel.*`, `app.enseignant.*` | + 30 l. chacun |
-| `mobile/__tests__/appel.test.js` | créé | statuts, compteur, séance d'un autre jour, séance d'autrui | ≈ 90 l. |
+| `mobile/src/appel/statuts.js` | créé | règles pures : statut suivant et lecture d'un statut, compteur (les retards comptent comme présents, et sont rappelés à part), `peutFaireLAppel` (droit du serveur **et** jour de la séance), `raisonDuRefus` | 49 l. |
+| `mobile/src/appel/LigneEtudiant.jsx` | créé | une ligne, son état écrit, ses trois choix | 80 l. |
+| `mobile/src/app/appel/[id].jsx` | créé | écran d'appel : liste, ouvrir, marquer, fermer, quatre états | 231 l. |
+| `mobile/src/board/Appui.jsx` | créé | retour d'appui commun (0,97 et opacité, 120 ms) | 39 l. |
+| `mobile/src/board/Squelette.jsx` | modifié | gagne la forme de la liste d'appel | 51 l. au total |
+| `mobile/src/api/donnees.js` | modifié | `chargerAppel`, `ouvrirAppel`, `marquerEtudiant`, `fermerAppel`, et la lecture d'un refus en clair | + 31 / − 4 au total |
+| `mobile/src/semaine/FicheSeance.jsx` | modifié | bouton « Faire l'appel » si `peutAppeler` ; pas de ligne d'enseignant pour un enseignant | + 24 / − 1 |
+| `mobile/src/alertes/liens.js` | modifié | `/appel/:id` ouvre l'écran d'appel | + 4 |
+| `mobile/src/app/(onglets)/index.jsx` | modifié | pas de bloc « supports » pour un enseignant | + 15 / − 3 au total |
+| `mobile/src/i18n.js` | modifié | `app.enseignant.appel.*` en français et en anglais | + 61 / − 2 au total |
+| `mobile/__tests__/appel.test.js` | créé | statuts, compteur, séance d'un autre jour, séance d'autrui | 79 l. |
+| `docs/sessions/2026-12-08-feat-mob-02-appel.md` | créé | fiche de session de la branche B | 140 l. |
 
-Aucun fichier de `frontend/` n'est touché : le site ne change pas.
+Aucun fichier de `frontend/` ni de `shared/` n'est touché : le site ne change pas, et les traductions de l'application restent dans `mobile/src/i18n.js`, où `app.appel` désigne déjà le scanner de l'étudiant.
 
 ## 6. Données et migration
 
@@ -256,6 +276,8 @@ Sources : documentation Expo de `expo-sqlite`, section SQLCipher (`useSQLCipher`
 
 **Conclusion proposée** : ce lot n'installe **aucune** dépendance (option A). L'option B reste la piste pour l'appel hors ligne, et son installation — `expo-sqlite` avec `useSQLCipher` — attend le plan de **MOB-08 natif**, avec la mesure de son effet sur la taille de l'APK et la preuve du chiffrement sur l'appareil de recette (D8). Le chef tranche au visa.
 
+**Dépendance déjà ajoutée sans visa (9 déc.)** : la branche `feat/mob-08-socle` a installé `expo-sqlite` et `useSQLCipher`, alors que D5 réserve ce choix au chef. Ce plan-ci n'en dépend pas — l'option A reste celle de MOB-02 — mais **rien n'est fusionné avant** l'**avenant de MOB-08 natif** (question 9, `mob-finir-application.md:101`). Cet avenant porte la taille de l'APK avant et après, et la sortie de `PRAGMA cipher_version` sur l'appareil de recette (D8) : sans elles, `PRAGMA key` ne lève rien et l'illusion du chiffrement reste entière. L'avenant et ce plan sont deux documents distincts ; aucun ne vaut visa pour l'autre.
+
 ### 6.2 Ce qui ne s'écrit jamais sur le téléphone
 
 La liste d'appel contient des noms d'étudiants. Dans ce lot elle **ne quitte pas la mémoire de l'écran** : elle n'entre ni dans `cache.js`, ni dans `AsyncStorage`, ni dans un journal. C'est la raison pour laquelle l'option A suffit, et la raison pour laquelle l'appel est en ligne (D4).
@@ -265,7 +287,7 @@ La liste d'appel contient des noms d'étudiants. Dans ce lot elle **ne quitte pa
 - **Droits.** Aucun contrôle de droits nouveau : `peutFaireAppel` (`appel.js:65-70`) reste la règle du serveur pour ouvrir, lister, marquer et fermer ; `requireOwnResourceOrAdmin("id")` pour l'emploi du temps. L'application n'écrit aucune règle de droits : elle lit `peut_appeler` et montre le bouton ou pas.
 - **Ce que le client ne peut pas faire.** Un identifiant de séance d'un autre enseignant donne 403 ; une séance d'un autre jour donne 409 ; un statut hors `present|retard|absent` est refusé par le service. Ces refus sont **testés** (§ 8), pas seulement affichés.
 - **Rôle.** Le verrou `regles.js:12` empêche encore l'accès d'un `admin` et d'un `personnel` : il est remplacé par une liste fermée (`etudiant`, `enseignant`), et un test dit que `admin` reste refusé.
-- **Double authentification.** Les comptes du personnel y sont soumis (`mfa.js:34`) ; l'application la propose déjà. Un compte qui ne l'a pas configurée est arrêté par un message qui renvoie au site (question 12). Aucun code, aucun secret MFA n'est écrit sur le téléphone.
+- **Double authentification.** Elle n'est **pas obligatoire** pour un enseignant : `mfaObligatoire` (`mfa.js:34`) ne vise que les rôles du personnel et l'observateur, et `mfaAConfigurer` en découle (`mfa.js:35`). Elle reste **possible** (`mfaPossible`, `mfa.js:22`) : un enseignant qui l'a activée saisit son code à la connexion, comme le fait déjà MOB-11 ; un enseignant qui ne l'a pas activée entre sans code. `mfa_a_configurer` ne peut donc pas arrêter un enseignant seul (question 12) : l'école qui veut l'imposer en fait une **consigne**, pas un verrou de l'installation (question 19). Le critère 1 du § 1 garde deux comptes de recette à double authentification, pour éprouver le parcours. Aucun code, aucun secret MFA n'est écrit sur le téléphone.
 - **Isolation (canaux).** I-12 (une installation) est inchangé : l'adresse vient de MOB-07, les jetons sont liés à l'origine (`auth/stockage.js:9-21`), et la route nouvelle passe par les mêmes en-têtes. Aucun autre canal n'est ouvert ni fermé par ce lot ; D7 (changer d'installation) est sans objet faute d'envoi différé.
 - **Données personnelles.** Les noms d'étudiants restent en mémoire d'écran (§ 6.2) ; le journal du serveur continue de tracer les écritures d'appel comme aujourd'hui (`contexteDe(req)`).
 - **EP-3** (application en moins de 2 s) : mesurée à MOB-01 et MOB-03 ; ce lot note le poids de la réponse d'emploi du temps et de la liste d'appel dans les PR (RI-37).
@@ -314,7 +336,8 @@ Aucun pays supposé : aucune devise, aucun fuseau, aucun férié, aucun format d
 **Application** (`mobile/__tests__`)
 
 8. `regles.test.js` : `etudiant` et `enseignant` entrent ; `admin` et `personnel` sont refusés ; un mot de passe provisoire passe avant tout le reste ;
-9. `appel.test.js` : statut suivant d'une ligne (absent → présent → retard → absent), compteur de présents et de retards, séance d'un autre jour non appelable, séance d'autrui non appelable.
+9. `appel.test.js` : statut suivant d'une ligne (absent → présent → retard → absent), compteur de présents et de retards, séance d'un autre jour non appelable, séance d'autrui non appelable ;
+10. `squelette.test.js` : rien pendant la première seconde, squelette dès le seuil, jamais quand le chargement est fini, et les deux seuils valent 1 s et 10 s.
 
 **Parcours** : la recette du § 1, sur l'appareil de D8, avec un permanent et un vacataire, et la comparaison site/téléphone.
 
@@ -323,8 +346,8 @@ Aucun pays supposé : aucune devise, aucun fuseau, aucun férié, aucun format d
 ## 9. Étapes de livraison
 
 1. **Conception** (ce document) : PR de plan sur `doc/mob-02-enseignant`, visa du chef. `suivi.md` passe à « en cours » par le coordinateur, pas par l'agent.
-2. **PR A — serveur et accès.** `edtEnseignant.js`, la route, le test d'intégration ; puis `regles.js`, les onglets et les tests de l'application. Résultat : un enseignant entre et voit son emploi du temps ; l'appel n'est pas encore là.
-3. **PR B — l'appel.** `appel/*`, `app/appel/[id].jsx`, les appels d'API, le bouton de la fiche, `liens.js`, les traductions, les mesures de poids, l'indicateur dans le bouton, le squelette de la liste, les captures à 320 px et en droite à gauche (skill `conception-mobile`, § 4.3).
+2. **PR A — serveur et accès** (branche `feat/mob-02-code`, rebasée sur `main` avant la PR). `edtEnseignant.js`, la route, le test d'intégration ; puis `regles.js`, les onglets, le squelette d'attente et les tests de l'application. Résultat : un enseignant entre et voit son emploi du temps ; l'appel n'est pas encore là.
+3. **PR B — l'appel** (branche `feat/mob-02-appel`, partie de la même base et **à rebaser sur `main`** une fois A fusionnée). `appel/*`, `app/appel/[id].jsx`, les appels d'API, le bouton de la fiche, `liens.js`, les traductions, les mesures de poids, l'indicateur dans le bouton, le squelette de la liste, les captures à 320 px et en droite à gauche (skill `conception-mobile`, § 4.3).
 4. **Recette** (D8) : un permanent et un vacataire fictifs, double authentification, appel ouvert, coché, fermé, vérifié sur le site ; captures dans `docs/recette/` et fiche de session.
 5. **Fiche de session** dans `docs/sessions/`, avec les questions restées ouvertes du § 3.
 
@@ -334,7 +357,7 @@ Aucun pays supposé : aucune devise, aucun fuseau, aucun férié, aucun format d
 |---|---|
 | Une règle de rôle trop large laisse entrer un compte qui n'a rien à faire là | liste fermée de deux rôles, test qui refuse `admin` et `personnel` |
 | La route nouvelle entre en collision avec `/enseignant/:id` (`:id = "moi"` donne 403) | route déclarée **avant**, et un test qui l'appelle vraiment |
-| L'emploi du temps de l'enseignant diverge du site (version publiée chez l'étudiant, directe chez l'enseignant) | la route nouvelle ne passe **pas** par la version publiée : un enseignant voit l'état réel, et la recette compare avec le site |
+| L'emploi du temps de l'enseignant diverge du site : la question 25 d'EDT-09 donne à l'enseignant la **version publiée** d'un mois publié, alors que ce lot lit l'**état réel** | divergence **décidée**, non subie (question 8, 9 déc. : « état réel, bascule plus tard ») : le module s'appelle `edtEnseignantMobile`, le nom `seancesDeLEnseignant` reste réservé au module unique de l'étape 9 d'EDT-09, qui bascule le site **et** l'application en une seule PR (§ 4.1) ; d'ici là, la recette compare le téléphone et le site, qui montrent tous deux l'état réel |
 | Une règle de droits recopiée dans l'application se désynchronise du serveur | `peut_appeler` vient du serveur ; aucune règle écrite côté client |
 | Un nom d'étudiant se retrouve dans le cache | l'écran d'appel n'appelle jamais `ecrireCache` ; contrôle dans la revue et test d'écran |
 | Le lot grossit et dépasse la taille M | deux PR, A puis B ; le QR, les classes, les annonces et le hors ligne sont explicitement dehors |
