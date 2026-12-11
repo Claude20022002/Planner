@@ -114,3 +114,11 @@ Vérifier la lisibilité des logos VIT-09e sur les deux fonds et l'absence de do
 ## 11. Hors périmètre
 
 Page d'entrée publique `Accueil.jsx`, catalogue et regroupements, navigation par rôle, routes et droits, configuration de l'école, fichiers partagés de logos et de charte, application mobile. Le visuel de travail du chef reste hors du dépôt.
+
+## Avenant du 11 décembre. Barre et recherche
+
+Le chef demande de retirer les doublons de la barre et de revoir le champ de recherche, puis confirme la poursuite. Sur `/applications`, le titre « Applications » identifie la page et le lien mène au Tableau de bord. Sur le Tableau de bord de l’administration, le lien ramène à Applications. Le bouton « Recherche globale » identifie la recherche dans les données de l’école.
+
+Le filtre des applications et rubriques garde son nom accessible. Il affiche une invite courte dans un champ centré de 52 px avec le fond, le contour et les couleurs de la charte. Échap vide la saisie. Le compteur et le bouton d’effacement de l’état vide gardent leur comportement.
+
+Afficher chaque destination une seule fois dans la barre. Vérifier l’aller-retour, l’ouverture de la recherche globale, le filtre, Échap et Tab dans les parcours. Vérifier le rendu à 1 440, 390 et 320 px, en clair, sombre et arabe.
