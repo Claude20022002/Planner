@@ -218,3 +218,86 @@ L'étudiant n'appelle pas les gestes de la scolarité.
 Le motif (libellé et texte) n'apparaît que pour `bloquee` et `refusee`, sur la carte et sur l'étape de la frise. Les autres états n'en montrent pas. Aucun montant.
 
 « Retirer la demande » n'est proposé qu'en `envoyee` ou `bloquee`. Pas en `en_cours`, ni quand l'état est final (`prete`, `refusee`, `retiree`).
+
+## 13. M5 · Absences et justificatifs
+
+| | |
+|---|---|
+| **Validé** | |
+
+Aucun code de cette section avant la ligne « Validé ». Le lot 1 est sur la branche depuis la fusion de `origin/main` (`79e1be90`, #478) : [docs/api/justificatifs.md](../../api/justificatifs.md) et [vsc-03a-justificatifs-absence.md](../vie-scolaire/vsc-03a-justificatifs-absence.md), § 4, § 5 « Lot 2 · téléphone », § 7, § 8. L'écran reste celui de la version C, Études > Absences. L'étudiant n'appelle pas les gestes de la scolarité (file, décision, guichet, lecture du fichier).
+
+La fonction est éteinte par défaut. Tant que `JUSTIFICATIFS_ACTIFS` n'est pas `"true"`, chaque route répond 404, message « Ressource introuvable ». L'écran Absences ne montre alors pas la liste. `shared/fonctions.js` n'est pas dans les fichiers permis : le téléphone apprend l'extinction par ce 404, il n'ajoute pas de clé.
+
+### La liste
+
+`GET /api/justificatifs/absences?du=&au=` fournit les absences et leur état. L'écran ne recalcule plus rien : plus de croisement séances publiées / `GET /api/presences/miennes`, plus de plafond de 100 présences.
+
+États écrits en toutes lettres, avec une icône : `a_justifier`, `en_attente`, `justifiee`, `refusee`, `delai_depasse`. Le motif de refus n'apparaît que pour `refusee`.
+
+| Fichier | Devenir |
+|---|---|
+| `etudes/absences.js` | gardé pour l'affichage. Le chargement qui recalcule (`chargerAbsences` et la borne des 100 présences) sort. Le fichier met la liste du serveur en forme pour les diagrammes. |
+| `etudes/semainesAbsences.js` | gardé pour l'affichage : les semaines du diagramme, à partir des dates renvoyées. |
+| `etudes/diagrammesAbsences.js` | gardé pour l'affichage : comptes par cours et par semaine, à partir de la liste du serveur. |
+
+Le taux de présence de l'écran actuel se calculait sur le téléphone (présents / séances terminées connues). La route ne rend pas les présences. Ce chiffre n'est plus dessiné. Les diagrammes par cours et par semaine restent, comptés sur les absences reçues.
+
+La liste ne se relit pas hors connexion (plan VSC-03a, § 7 ter B). L'écran cesse d'utiliser `useEcranEtudes` pour elle, parce que ce crochet écrit toujours une copie. `cache.js` et `useEcranEtudes.js` ne sont pas modifiés.
+
+La tuile Absences est déclarée dans `navigation/rubriques.js` et dessinée par `(onglets)/etudes.jsx`. Ces deux fichiers ne sont pas dans la liste permise. Au visa : les y ajouter, pour retirer la tuile quand les routes répondent 404. Proposition : oui, la tuile seulement.
+
+### Le dépôt
+
+Écran `mobile/src/app/etudes/deposer.jsx`, ouvert depuis la liste. L'étudiant choisit de 1 à 30 absences dont `peut_deposer` est vrai. Il joint une photo ou un PDF, un seul fichier.
+
+La photo passe par `reduirePhoto` de `stage/photo.js`, sans modifier ce fichier (JPEG, 1 600 px, 2 Mo). Le PDF passe par `expo-document-picker` (question 13, acceptée par le chef). `package.json`, `package-lock.json` et `app.json` ne gagnent que cette dépendance et son texte d'autorisation.
+
+L'envoi est `POST /api/justificatifs?seances=12,13`, corps brut, `Content-Type` du fichier. Aucun nom de fichier. Aucune file d'envoi. Après un envoi réussi, la copie locale du fichier est effacée : un justificatif peut être une donnée de santé. Hors connexion, le bouton Envoyer est désactivé, avec la raison. Le choix des absences reste à l'écran.
+
+L'étudiant n'écrit aucun commentaire.
+
+### Mes dépôts
+
+`GET /api/justificatifs/mes`. Un dépôt `en_attente` propose « Retirer le justificatif », confirmation à deux verbes (RI-07), puis `DELETE /api/justificatifs/:id`. Le motif de refus s'affiche quand le serveur le rend.
+
+### Refus du serveur
+
+L'écran réagit au `code`, et montre le texte en français et en anglais. Le français est celui du serveur.
+
+| Statut | Code | Texte du serveur |
+|---|---|---|
+| 400 | (sans code) | « Le contenu du fichier ne correspond pas à son type » ; « Fichier vide » |
+| 400 | `PDF_ACTIF` | « Ce PDF contient un élément actif (script ou fichier joint) : enregistrez-le de nouveau sans, ou envoyez une photo » |
+| 400 | `DELAI_DEPASSE` | « Le délai pour justifier cette absence est dépassé : voyez la scolarité » |
+| 400 | `ABSENCE_NON_JUSTIFIABLE` | « Seules les absences constatées à l'appel se justifient » |
+| 400 | `SEANCES_INVALIDES` | « Choisissez les absences que ce justificatif couvre » |
+| 400 | `SEANCES_TROP_NOMBREUSES` | « Un justificatif couvre 30 absences au plus » |
+| 400 | `PERIODE_INVALIDE`, `DATE_INVALIDE` | période ou date illisible |
+| 409 | `ABSENCE_DEJA_JUSTIFIEE` | « Cette absence a déjà un justificatif » |
+| 409 | `TROP_DE_DEPOTS` | « Vous avez déjà 5 justificatifs en attente : attendez leur traitement ou retirez-en un » |
+| 409 | `DEJA_TRAITE` | « Ce justificatif est déjà traité : il ne se retire plus » |
+| 413 | | « Fichier trop volumineux : 5 Mo au plus » |
+| 415 | | « Fichier : PDF, JPEG, PNG ou WebP seulement » |
+| 404 | | fonction éteinte : « Ressource introuvable », l'entrée ne montre plus la liste |
+| 404 | `ABSENCE_INTROUVABLE` | « Absence introuvable » |
+| 404 | `JUSTIFICATIF_INTROUVABLE` | « Justificatif introuvable » |
+| 429 | | « Vous avez déjà déposé 10 justificatifs cette heure : réessayez plus tard. » |
+
+Un refus garde le choix à l'écran (RI-32).
+
+### Alertes
+
+Le serveur pose `lien: "/absences"` sur la notification de l'étudiant (`decision.js`). `alertes/liens.js` ouvre `/etudes/absences`. La notification de l'enseignant n'a pas de lien : elle n'est pas routée ici.
+
+### Textes et tests
+
+Les phrases vivent dans `mobile/src/justificatifs/textes.fr.js` et `textes.en.js`. `i18n.js` ne reçoit qu'une ligne d'import.
+
+Tests dans `mobile/__tests__/justificatifs*.test.js` :
+
+- règles : une absence sans `peut_deposer` n'est pas cochable ; 31 absences ne partent pas ; le motif n'est rendu que pour `refusee` ; hors connexion, Envoyer est désactivé ;
+- API : les quatre routes de l'étudiant, corps brut, aucun nom de fichier, aucun `id_user` ;
+- dépôt : la photo appelle `reduirePhoto` ; le PDF passe par le sélecteur ; après l'envoi, plus de copie locale ; aucune file.
+
+EP-18. A : l'étudiant sans téléphone dépose au guichet, lot 3 du site, pas dans cet écran. B : connexion coupée, bouton désactivé et raison dite, choix gardé, rien en arrière-plan, liste non relue hors ligne. C : ni projecteur ni imprimante ; photo ou PDF depuis le téléphone. Largeur 320 et texte à 200 % : les lignes s'empilent, comme l'écran actuel.
