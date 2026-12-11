@@ -58,15 +58,26 @@ Session faite par Claude (**Sonnet 5.5** : la consigne demandait Opus 5.5 ou Fab
 | 2. Corps de décision | `seances_acceptees` doit être un tableau d'entiers positifs, 30 au plus : sinon 400 `SEANCES_INVALIDES` (jamais un refus total silencieux). Un `motif` présent qui n'est pas une chaîne : 400 `MOTIF_INVALIDE`, **même si tout est accepté**. 14 cas de test. |
 | 3. Retrait d'un dépôt traité | Test : 409 `DEJA_TRAITE`, fichier et décision intacts. Vérifié par mutation : sans la ligne 409 de `depot.js`, le test échoue. |
 | 4 (non bloquant) | `lienSigne` refuse une clé du domaine `justificatifs` (404). La purge ne lit que les dépôts à `cle_objet` non nul. Tests : scolarité sans double authentification (403 `MFA_SETUP_REQUIRED` sur la file, le fichier et la décision), clé forgée hors du préfixe de l'école (404, aucun appel au stockage avec cette clé), lien signé refusé. |
-| Codes de refus de contenu en 400 (réponse 3 du chef, S6, PR #479) | **PAS FAIT : en attente.** #479 n'est pas fusionnée dans `main`. Quand le coordinateur le dit : `git merge origin/main` (ni rebase ni `--force`), puis `justificatifsDepot.test.js:84` et `:91` et `PDF_ACTIF` (`services/absences/fichier.js:35`) à 400. 415 reste pour un type de requête inconnu. |
+| Codes de refus de contenu en 400 (réponse 3 du chef, S6, PR #479) | **Fait le 11 déc.** `origin/main` fusionnée (`f59263e2`, merge sans conflit). `PDF_ACTIF` passe de 415 à 400 (`fichier.js`), ainsi que les attentes du test de dépôt (exécutable renommé en PDF, Word, PDF actif) et `docs/api/justificatifs.md`. Plus aucun 415 pour `PDF_ACTIF`. Le seul 415 restant est `text/plain` : S6 ne connaît pas ce type (`statutTypeRefuse`, `utils/fichiers.js`), il le traite comme un type de requête inconnu. La consigne le rangeait parmi les 400 ; le test suit le code de S6 et le dit dans son titre. **À trancher par le chef** : si « texte » doit répondre 400, c'est un changement dans S6, pas dans ce lot. |
 
 Vérifié : `npm run lint` 0 erreur ; `npm test` 1159 tests passés sur 1160 : le seul échec est `tests/utils/iaExtraction.test.js` (bombe zip de 210 Mo, délai de 60 s dépassé), sans rapport avec ce lot (fichier et code d'extraction non touchés) ; le poste n'avait que 83 Mo de mémoire libre. À vérifier en CI. Intégration sur MySQL 8.4 local : migration 3, décision, droits (54 au total avec les trois fichiers), puis dépôt, effets, bibliothèque, devoirs fichier : 62 passés.
+
+## Fusion de main et résultats du 11 déc. (commit `fdc3de66`)
+
+- Lint : 0 erreur, 16 avertissements anciens. Tests unitaires : **86 suites, 1167 tests, tous passés** (y compris `iaExtraction`, qui avait dépassé son délai le 10 déc.).
+- `justificatifsDepot` (22 tests) : passe seul, après le passage à 400.
+- **Suite d'intégration complète : NON vérifiée en local.** Le poste n'avait que 115 Mo de mémoire libre sur 11,6 Go (il swappait : une commande PowerShell triviale a dépassé 120 s). Lancés en série (`--shard=1/3` puis 2/3, 3/3, `--testTimeout=400000`) :
+  - shard 1 : 36 suites passées sur 37 ; la seule en échec est `justificatifsDepot`, dont les 22 tests ont dépassé le délai de 120 s de leur `beforeAll` (`resetDatabase`), alors qu'elle passe seule ;
+  - shard 2 : au moins 16 suites en échec, **toutes par dépassement de délai d'un `beforeAll`** (dont des suites sans lien avec VSC-03a : `documentsDeuxEcoles`, `quizIa`, `reservations`, `annonces`, `enseignants`, `jeux`, `presences`, `referentiel`, `configurationEcole`, `questionsClasse`) ; le shard n'avait pas fini quand cette fiche a été écrite ;
+  - shard 3 : pas lancé.
+  Je n'ai corrigé aucun de ces tests. **Aucune assertion n'a échoué dans ce qui a tourné** ; c'est la machine qui n'a pas tenu. La CI (MySQL 8.4, trois lots) reste la vérification qui compte pour la fusion.
 
 ## Questions
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
 | 1 | Le lot 2 (téléphone) et le lot 3 (site) peuvent-ils partir ? | | à décider par le chef |
+| 2 | `text/plain` doit-il répondre 400 (consigne du 11 déc.) ou 415 (code de S6 actuel) ? | | à décider par le chef |
 
 ## État laissé
 
@@ -75,7 +86,7 @@ Vérifié : `npm run lint` 0 erreur ; `npm test` 1159 tests passés sur 1160 : l
 
 ## Reste à faire, dans l'ordre
 
-1. Après la fusion de #479 : `git merge origin/main`, refus de contenu à 400 (voir plus haut), tests et push. Puis relecture, CI verte, fusion par le chef.
+1. CI verte sur #478 (trois lots d'intégration), puis fusion par le coordinateur.
 2. Ouvrir `JUSTIFICATIFS_ACTIFS` sur le serveur seulement quand le lot 2 ou 3 le demande.
 3. Lot 2 (téléphone : absences, dépôt photo ou PDF) et lot 3 (écran de la scolarité sur le site, route guichet, `shared/fonctions.js`).
 
