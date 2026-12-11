@@ -8,7 +8,7 @@
 | Branche | `etude/mob-15-audit-ecrans`, depuis `origin/main` `5331dd22` |
 | Taille | M ; **aucun code** |
 | Source lue | `origin/feat/mob-ab-c` `34152830` (11 déc., 11 h 05), en lecture seule |
-| État | **plan à valider** par le coordinateur (fonction M, sans migration ni enjeu de sécurité). Aucun audit avant ce visa |
+| **Validé** | coordinateur, 11 déc., 13 h 05 (avec ajouts 1 à 4, § 8) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -90,3 +90,10 @@ Aucun fichier de `mobile/`, ni de `feat/mob-ab-c`, ni `docs/plan/suivi.md`.
 2. Les références manquent : audit sans, relecture des fiches si le chef en dépose avant la fin.
 3. Textes en français et en anglais ; l'absence de l'arabe est notée, sans traduction proposée.
 4. Captures : une tentative sur l'émulateur, sinon des schémas texte.
+
+## 8. Ajouts du coordinateur au visa (11 déc., 13 h 05)
+
+1. **G6, absences et dépôt** : le socle du lot 2 de VSC-03a arrive sur `main` par #488 (`feat/vsc-03a-mobile`). Après sa fusion, l'agent de Cursor garde la version de `main` pour `mobile/src/justificatifs/**` (`api.js`, `depot.js`, `regles.js`, `textes.js`) et y branche ses écrans. Les textes et la logique de G6 sont donc audités sur `origin/feat/vsc-03a-mobile` (`textes.js`), et non sur `justificatifs/textes.fr.js` et `textes.en.js` de C, appelés à disparaître ; la mise en page de `etudes/absences.jsx` et `etudes/deposer.jsx` est auditée sur C. La fiche dit ce qui dépend de ce rapprochement.
+2. **NativeWind** : C est audité contre son propre système ; la contradiction avec la note de Planner du skill `expo-design-system` va en question au chef, avec une proposition, et non en constat bloquant.
+3. **Le test `textes-unslop.test.js`**, qui ne lit pas tous les fichiers de textes, entre dans un lot pour Cursor : étendre la liste des fichiers lus, y compris `textes.js` de `mobile/src/justificatifs/`.
+4. **Chaque proposition dit si elle vaut pour C seulement ou pour les trois versions** (leçon commune). Les lots pour Cursor ne touchent que des fichiers de `feat/mob-ab-c`, jamais `mobile/src/justificatifs/**` (propriété de la session VSC-03a, sur `main`).
