@@ -65,14 +65,31 @@ La fonction reste **éteinte** (`JUSTIFICATIFS_ACTIFS` du serveur et `shared/fon
 2. CI de la PR (suite d'intégration complète).
 3. Essai dans un navigateur et relecture de l'arabe, puis liste de contrôle d'activation.
 
+## Fusion de `main` du 11 déc. (conflit avec S3, #480)
+
+#487 était en conflit avec `main` : S3 (#480) a touché les deux mêmes fichiers. Fusion simple de `origin/main` (`5331dd22`) dans la branche, sans rebase ni `--force` (commit `3616b0ef`) ; **le code du lot 3 n'a pas bougé au-delà de ces deux conflits** :
+
+- `PrivateRoute.jsx` : une seule mise en œuvre, `routeAutorisee` (`utils/droits.js`), avec la règle de S3. `requiredDroit` **seul suffit** ; donné avec `requiredRole` ou `allowResponsable`, **les deux sont exigés**. Deux cas ajoutés à `utils/droits.test.js` : droit + rôle (les deux exigés, y compris le responsable de filière), et la route `/gestion/liens-ecole` de `RoutesEcole.jsx` (`requiredDroit="bibliotheque.liens.ecrire"`), qui reste protégée (sans le droit, ni admin sans droit, ni étudiant, ni visiteur). Le test précédent « le droit remplace le rôle » est remplacé par la règle de S3 ; les routes de VSC-03a, qui n'ont que `requiredDroit`, se comportent comme avant.
+- `navigation.jsx` : `navigationFor` part de `navigationParRole` (le nom de S3), ajoute les entrées des justificatifs à la première section, puis la section « liens de l'école » de S3 quand `user.bibliotheque_active`. La table des titres garde les libellés de S3 (`liensEcole.titre`, `liensEcole.gestion`) et les deux miens.
+
+Vérifié après la fusion :
+
+- Site : `npm run test:unit` **310 tests, 309 passés**. Le seul échec est `ecransArabe.test.js` (« l'arabe … reste hors du sélecteur »), **corrigé par `fix/uix-arabe-hors-selecteur`** (en attente de push) : il disparaîtra quand ce correctif sera fusionné. `npx eslint src` **0 erreur** (16 avertissements anciens) ; `vite build` passe.
+- Serveur : `npm run lint` **0 erreur** (16 avertissements anciens) ; `npm test` **87 suites, 1188 tests, tous passés**.
+- **Non relancé** : les suites d'intégration (`justificatifsGuichet`, Depot, Droits, Effets, Decision) : le poste n'a plus que **69 Mo de mémoire libre**, trop peu pour un MySQL jetable. La CI de la PR les lance. Rien ne touche au serveur du lot 3 dans cette fusion, sauf ce que S3 a ajouté (migration 0114, liens de la Bibliothèque).
+
+Réponses reçues du coordinateur le 11 déc. : question 1 (route de recherche du guichet) **confirmée** ; question 2 : l'arabe reste **hors du sélecteur** tant qu'il n'est pas relu (correctif ci-dessus) ; question 3 : **pas de sélecteur de période au guichet avant le pilote** (à garder pour plus tard dans le plan du lot 3). Les entrées de menu sont confirmées ; UIX-14 les reprendra.
+
+**À refaire** : quand #488 (lot 2) sera fusionnée, une nouvelle fusion de `main` ici (`shared/fonctions.js` : la même ligne des deux côtés, sans conflit attendu), puis relancer les mêmes contrôles.
+
 ## Commandes pour le chef de projet
 
 ```powershell
-git -C "..\travaux-planner\vsc-03a-site" push -u origin feat/vsc-03a-site
+git -C "..\travaux-planner\vsc-03a-site" push origin feat/vsc-03a-site
 gh pr create --base main --head feat/vsc-03a-site --title "VSC-03a · lot 3 : site des justificatifs (guichet, file, mes absences)" --fill
 ```
 
-La branche part de `doc/vsc-03a-lots-2-3` (#483) : fusionner #483 d'abord, ou accepter que cette PR porte aussi les deux plans.
+La PR #487 existe déjà : le `push` met la branche à jour (fusion simple, aucun `--force` nécessaire).
 
 ## Prompt de reprise
 
