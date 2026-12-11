@@ -45,7 +45,7 @@ Cette proposition est la **piste D** : elle ne reprend ni les pilules de A et C,
 
 ### 2.2 Ce que je réutilise sans le modifier (technique, pas visuel)
 
-`api/donnees.js`, `api/client.js`, `cache.js`, `auth/AuthContext.jsx`, `auth/regles.js`, `installation.js`, `ecole.js`, `config.js`, `i18n.js` (instance seulement), `shared/*` (charte, `session.js`, `dates.js`, `tokens.js`), `seance/ouvrir.js` (ouvrir le détail existant), `evenement/ouvrir.js` (`routeEvenement`), `etudes/calendrierAnnee.js` (`normaliserEvenement`), `etudes/examens.js` (`normaliserExamen`), `hooks/useRafraichissement.js`.
+`api/donnees.js`, `api/client.js`, `cache.js`, `auth/AuthContext.jsx`, `auth/regles.js`, `installation.js`, `ecole.js`, `config.js`, `i18n.js` (instance seulement), `shared/*` (charte, `session.js`, `dates.js`, `tokens.js`, `classQuiz.js` pour `ressembleAPartie`, `fonctions.js` pour `QUIZ_DANS_L_APPLICATION`), `seance/ouvrir.js` (ouvrir le détail existant), `evenement/ouvrir.js` (`routeEvenement`), `etudes/calendrierAnnee.js` (`normaliserEvenement`), `etudes/examens.js` (`normaliserExamen`), `hooks/useRafraichissement.js`, et, pour le scan (étape 6) : `jeux/session.js` (`codeSessionScanne`, `ecranDeSession`), `quiz/scan.js` (`origineDe`, `pinScanne`, `partieDuPin`), `quiz/studio.js` (`codeQuizScanne`, `cheminQuiz`), `quiz/direct.js` (`ecranDuQuiz`), `quiz/ouvrir.js` (`ouvrirPartie`), `quiz/classQuiz.js` (`sourceClassQuiz`), `espaces/ouvrir.js` (`ouvrirSurLeWeb`), `telephone/etat.js` (`proposerChangement`).
 
 ### 2.3 Ce que je ne reprends pas (visuel)
 
@@ -170,7 +170,7 @@ Mouvement réduit (`useReducedMotion`) : état final sans transition.
 | Fichier | Rôle | États |
 |---|---|---|
 | `jetons.js` | couleurs de la charte + échelles typographiques, d'espacement et de rayons | — |
-| `Theme.jsx` | fournisseur et hook ; **lit** la préférence de mode existante, ne l'écrit pas | clair, sombre |
+| `Theme.jsx` | fournisseur et hook ; **lit** la préférence de mode existante, ne l'écrit pas ; `ThemeImpose` impose un thème à un écran posé sur l'image de la caméra | clair, sombre |
 | `Texte.jsx` | les six styles de l'échelle | — |
 | `Fiche.jsx` | fiche de séance | repos, appui, en cours, reportée, annulée |
 | `Etiquette.jsx` | étiquette (salle, type de cours) | — |
@@ -202,6 +202,12 @@ Mouvement réduit (`useReducedMotion`) : état final sans transition.
 | `BandeJours.jsx` | bande des six jours : un repère, aucun appui | — |
 | `Evenement.jsx` | ligne d'événement, même gabarit de fiche que la séance | repos, appui |
 | `Examen.jsx` | ligne d'examen, non touchable | — |
+| `Viseur.jsx` | cadre de lecture à quatre coins, sans position absolue : deux rangées et des bordures logiques | — |
+| `DemandePermission.jsx` | permission de la caméra : ce qu'elle sert, et l'action pour l'accorder | à demander, refusée |
+| `ResultatScan.jsx` | fiche de résultat du scan : icône et texte, détail, action | présence, déjà présent, refus, hors ligne, téléphone |
+| `useScan.js` | aiguillage du code lu (appel, quiz du Studio, partie ClassQuiz, session de jeu) et résultat ; aucune caméra | — |
+| `Scan.jsx` | contenu présentatif de l'écran de scan, partagé par l'écran et la galerie | attente, permission, lecture, résultat |
+| `ApercuScan.jsx` | section « Scan » de la galerie : le viseur et les états, en données fictives | — |
 
 ## 6. Les cinq écrans
 
@@ -229,9 +235,13 @@ Mouvement réduit (`useReducedMotion`) : état final sans transition.
 
 ### 6.4 Scan
 
-- **Structure** : viseur carré à coins, consigne en une phrase sous le viseur, bouton « Fermer » toujours visible.
-- **Confirmation** : après lecture, une fiche de résultat — présence enregistrée (matière, heure, salle) ou refus (avec la raison et « Scanner de nouveau »). L'état ne repose pas sur la couleur seule : icône **et** texte.
-- **États** : permission refusée (avec « Autoriser » ou « Réglages »), permission en attente, code inconnu, code expiré, compte lié à un autre téléphone.
+- **Ce qu'il lit** (décision du chef du 10 décembre) : **tout l'aiguillage de l'existant** — l'appel (présence), le quiz du Studio, la partie ClassQuiz et la session de jeu — en réutilisant ses fonctions sans les réécrire. C'est la seule porte de l'étudiant vers ces activités ; un seul envoi par code lu.
+- **Structure** : un bandeau de titre sur fond sombre, avec la croix « Fermer » toujours visible ; sous lui, la caméra plein cadre, le viseur carré à quatre coins (un repère, pas un bouton) et la consigne en une phrase, posée sur un voile qui garantit le contraste même quand l'image est blanche.
+- **Thème** : l'écran est posé sur l'image de la caméra, donc sur le fond sombre de la charte (`ecran`), et il **impose le thème sombre** quel que soit le mode choisi. Mesuré : le thème clair y échoue (bouton principal `bleu` sur `ecran` = 2,94:1 ; état annulé = 2,57:1), le thème sombre y passe partout (action 10,23:1, texte 15,40:1, bord 4,98:1, lampes d'état de 5,47 à 8,32:1).
+- **Confirmation** : après lecture, une fiche de résultat — présence enregistrée (matière, heure, salle), déjà présent, refus (avec la raison et « Scanner un autre code »), hors connexion (message distinct : icône **et** mot), ou « J'ai changé de téléphone » quand le serveur répond 409. L'état ne repose jamais sur la couleur seule : icône **et** texte.
+- **États** : permission en attente (le viseur et le mot « Chargement »), permission à demander (ce que sert la caméra, et « Autoriser l'appareil photo »), permission refusée (la même explication, et « Ouvrir les réglages »), lecture, résultat, échec réseau.
+- **Textes** (décision du chef) : les treize clés `renouveau:scan.*` déjà écrites à l'étape 2, dans les trois langues, pour l'appel, la permission et le cadre ; `app.jeux.quizFerme`, `app.sessionJeu.erreur` et `app.appel.changeTelephone` pour les cas rares. `scan.consigne` annonce désormais l'appel, le quiz ou le jeu.
+- **Galerie** (décision du chef) : le viseur seul sur fond sombre et les états — permission en attente, permission refusée, présence enregistrée, refus, hors connexion, téléphone — en données fictives. La caméra réelle n'y est pas rendue : c'est un repli assumé, à refaire sur un téléphone.
 
 ### 6.5 Alertes
 
@@ -439,3 +449,25 @@ Toutes tranchées le 9 décembre 2026, en conversation, avec le visa du plan.
 | **Le `Pressable` exporté par `react-native` ne se retrouve pas par son type dans les tests** | c'est un composant enveloppé (`React.memo`) que `react-test-renderer` n'expose pas comme type de nœud : `findAllByType(Pressable)` renvoie zéro. Le test de la semaine compte donc le composant `Appui` du renouveau, seul à créer une zone touchable, et tout nœud portant `onPress` pour la bande | si un autre test doit compter des zones touchables, il faut le faire de la même façon |
 
 **Vérifications de l'étape 5** : `npm test` vert (75 suites, 539 tests, dont les 16 de la semaine) ; `npx expo lint` sans erreur (3 avertissements déjà présents dans `src/i18n.js`) ; `node scripts/verifier-neutre.mjs` vert.
+
+## 22. Écarts constatés à l'étape 6 (scan)
+
+Écrits après le visa, signalés et non supposés (§ 17).
+
+| Écart | Ce que j'ai fait | Ce qui reste à décider |
+|---|---|---|
+| **Six fichiers de plus que la liste du § 5** : `Viseur.jsx`, `DemandePermission.jsx`, `ResultatScan.jsx`, `useScan.js`, `Scan.jsx`, `ApercuScan.jsx` | `Viseur` est le cadre de lecture ; `DemandePermission` et `ResultatScan` sont les deux fiches d'état ; `useScan` est l'aiguillage du code lu ; `Scan` est le contenu présentatif partagé par l'écran et la galerie ; `ApercuScan` est la section « Scan » de la galerie, isolée pour tenir la règle des 200 lignes d'un écran | rien : tous sont dans `mobile/src/renouveau/` |
+| **Le § 6.4 ne parlait que de l'appel** | réécrit selon les décisions du chef du 10 décembre : tout l'aiguillage de l'existant (appel, quiz du Studio, partie ClassQuiz, session de jeu), message hors ligne distinct, galerie « viseur et états » | rien |
+| **Dix modules réutilisés sans être annoncés au § 2.2** : `jeux/session.js`, `quiz/scan.js`, `quiz/studio.js`, `quiz/direct.js`, `quiz/ouvrir.js`, `quiz/classQuiz.js`, `espaces/ouvrir.js`, `telephone/etat.js`, `shared/classQuiz.js`, `shared/fonctions.js` | ils reconnaissent le code lu et ouvrent ce qu'il faut ; aucun n'est modifié, aucun n'est réécrit. Ils sont ajoutés au § 2.2 | rien |
+| **L'écran impose le thème sombre** (`ThemeImpose`, ajouté à `Theme.jsx`) | ce n'est pas un choix de goût : sur le fond sombre de la charte, le thème clair échoue au contraste (mesuré : 2,94:1 pour le bouton principal, 2,57:1 pour l'état annulé), le thème sombre passe partout (10,23:1, 15,40:1, 4,98:1, lampes de 5,47 à 8,32:1). Un test vérifie ces paires | rien |
+| **La galerie ne rend pas la caméra** | repli assumé, faute d'émulateur : le viseur et les états en données fictives ; la caméra réelle n'apparaît que sur un téléphone | à refaire sur un téléphone avec Expo Go 58.0.6 |
+| **La caméra est posée en absolu** (`StyleSheet.absoluteFillObject`) | c'est la seule façon de poser le viseur et la consigne sur l'image. Aucune propriété physique n'est écrite dans le code : la constante de React Native les fournit | rien |
+| **Les treize clés `scan.*` existaient déjà**, écrites à l'étape 2 | aucune clé nouvelle, hormis `apercu.sections.scan`. `scan.consigne` et le résumé de l'entrée du hub sont reformulés pour annoncer l'appel, le quiz ou le jeu | rien |
+| **Trois textes de cas rares n'existent qu'en français et en anglais** : `app.jeux.quizFerme`, `app.sessionJeu.erreur`, `app.appel.changeTelephone` | décision du chef : les clés du renouveau pour l'appel, la permission et le cadre, ces trois clés de l'existant pour les cas rares ; l'arabe de l'application est inerte de toute façon (§ 18) | rien |
+| **La galerie montre aussi la permission à demander** | en plus des six états demandés par le chef : c'est l'état du premier lancement, le plus fréquent | rien |
+| **Le « Fermer » est une croix à droite du titre, pas un chevron de retour** | le scan se ferme, il ne remonte pas dans un historique ; la croix a un nom accessible et 48 dp de cible | rien |
+| **`useScan` ne lit pas `expo-camera`** | la caméra et la permission restent dans la route ; le hook ne fait que l'aiguillage et le résultat, ce qui le rend testable sans caméra | rien |
+| **Un verrou de plus que l'existant** : le résultat affiché est aussi gardé en référence | l'existant ne bloque une nouvelle lecture qu'avec l'état du rendu, qui peut être en retard d'un rendu ; ici le verrou est en référence, et le résultat remis à zéro par « Scanner un autre code » | rien |
+| **Le message d'un échec réseau est distinct** | décision du chef : icône « sans réseau » et texte `scan.horsLigne`, jamais le message d'un refus ; un test vérifie qu'un code `RESEAU` ne produit pas le texte du refus | rien |
+
+**Vérifications de l'étape 6** : `npm test` vert ; `npx expo lint` sans erreur (3 avertissements déjà présents dans `src/i18n.js`) ; `node scripts/verifier-neutre.mjs` vert.
