@@ -4,7 +4,7 @@
 |---|---|
 | Module | [MOB](../../plan/modules/MOB-application.md) · chantier ouvert le 8 décembre 2026 |
 | **Référence** | le [PRD par rôle](../../plan/prd-par-role.md), fusionné le 11 déc. (#482) : il fixe ce que chaque rôle peut faire et ce que MOB-02 promet (§ 8 et § 11). Ce plan en découle ; là où il s'en écarte, l'écart est dit et motivé, jamais silencieux |
-| Branche | `doc/mob-02-enseignant`, puis `feat/mob-02-enseignant` |
+| Branche | `doc/mob-02-enseignant` (ce plan) ; puis `feat/mob-02-code` (PR A) et `feat/mob-02-appel` (PR B, § 9) |
 | Rédigé par | agent, le 8 décembre 2026 ; relu contre le PRD le 11 décembre |
 | **Validé** | en attente |
 
