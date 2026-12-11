@@ -143,7 +143,7 @@
 | `v5.0.0-5.3.2` | Chemins de fichiers internes, pas le nom donné | couvert | clés internes (`bibliotheque/stockage.js:19`, `stockageArchive.js:21`) | — |
 | `v5.0.0-5.4.1` | Nom de fichier de l'utilisateur ignoré ou validé au téléchargement | couvert | `nomServi` (`absences/fichier.js:56`) | — |
 | `v5.0.0-5.4.2` | Noms de fichiers servis encodés (RFC 6266) | en partie | noms construits par le serveur | pas d'encodage commun (`filename*`) |
-| `v5.0.0-5.4.3` | Fichiers déposés passés à l'antivirus | absent | aucun antivirus | décidé sans antivirus pour BIB-06 (28 nov.) ; à revoir avant les mineurs |
+| `v5.0.0-5.4.3` | Fichiers déposés passés à l'antivirus | absent | aucun antivirus | antivirus à ajouter avant la première donnée de mineur, pour les dépôts des élèves (chef, 11 déc., C-2) |
 
 ### V6 · Authentification (Authentication)
 
@@ -326,7 +326,7 @@
 | `v5.0.0-14.2.1` | Pas de donnée sensible dans l'URL | en partie | liens secrets (réinitialisation, agenda, suivi de stage) masqués dans le journal (`loggerMiddleware.js`) | jetons dans l'URL |
 | `v5.0.0-14.2.2` | Pas de donnée sensible en cache des intermédiaires | en partie | `no-store` sur certaines routes (`securityMiddleware.js`) | pas partout |
 | `v5.0.0-14.2.3` | Rien chez des tiers non sûrs (traceurs) | en partie | aucun traceur ; push générique par défaut | la politique de contenu de `/biblio/` admet des polices Google |
-| `v5.0.0-14.2.4` | Chiffrement, conservation, journalisation des données sensibles | en partie | sauvegardes chiffrées ; purges (registre) | durées non fixées |
+| `v5.0.0-14.2.4` | Chiffrement, conservation, journalisation des données sensibles | en partie | sauvegardes chiffrées ; purges (registre) | durées décidées le 11 déc. (registre, § 3), purges pas encore codées |
 | `v5.0.0-14.3.1` | Données effacées du navigateur à la fin de la session | en partie | jeton retiré (`frontend/src/contexts/AuthContext.jsx:132`) | caches hors ligne à relire |
 | `v5.0.0-14.3.2` | `Cache-Control: no-store` pour les données sensibles | en partie | `/api/auth`, `/api/admin`, questions, supervision | pas pour toute l'API |
 | `v5.0.0-14.3.3` | Stockage du navigateur sans donnée sensible | en partie | préférences ; marques de l'appel hors ligne (`frontend/src/services/appelHorsLigne.js:23`) | à relire |
@@ -365,7 +365,7 @@
 | `v5.0.0-16.3.4` | Erreurs inattendues journalisées | couvert | `middleware/errorHandler.js` | — |
 | `v5.0.0-16.4.1` | Pas d'injection dans les journaux | en partie | détails en JSON | non vérifié pour le journal du serveur |
 | `v5.0.0-16.4.2` | Journaux protégés contre la modification | en partie | journal en base | aucun scellement |
-| `v5.0.0-16.4.3` | Journaux envoyés à un système séparé | absent | décidé : aucune erreur hors du serveur (supervision, 30 oct.) | à revoir avec EXP-08 |
+| `v5.0.0-16.4.3` | Journaux envoyés à un système séparé | absent | décidé : aucune erreur hors du serveur (supervision, 30 oct.) ; gardé pour le pilote (chef, 11 déc., C-3) | à revoir avec EXP-08 |
 | `v5.0.0-16.5.1` | Message générique en cas d'erreur | prouvé | « Erreur serveur » en production (`errorHandler.js:52`) ; `tests/middleware/errorHandler.test.js` | — |
 | `v5.0.0-16.5.2` | Fonctionnement sûr quand un service externe tombe | couvert | délais et repli (IA, solveur, service des fuites) | — |
 | `v5.0.0-16.5.3` | Échec sûr, sans ouverture | couvert | erreur = refus ; dépôt sans stockage refusé | — |
