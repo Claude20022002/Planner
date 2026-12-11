@@ -6,7 +6,8 @@
 | Branche | `feat/mob-08-appel-hors-ligne`, base `3daf2771` |
 | Rédigé par | Codex, le 2026-11-28 |
 | **Validé** | Par Claude20022002 le 2026-11-28, les huit propositions. Réglages du 29 nov. : migration 0089, 7 jours et 20 séances, 10 minutes, purge à l’envoi ou à 7 jours, reçus et refus 12 mois. |
-| Mandat | Étapes 2 et 3 autorisées le 29 novembre après fusion de M-1. Le natif attend MOB-02. |
+| Mandat | Étapes 2 et 3 autorisées le 29 novembre après fusion de M-1. Le natif attend MOB-02, écrit le 8 décembre (plan #450, à viser) ; son socle est écrit sans visa de dépendance (§ 12). |
+| Avenant | § 12, du 11 décembre 2026 : `expo-sqlite` avec SQLCipher (question 9 de MOB-13). **Visa en attente** ; rien n’est fusionné avant. |
 
 ## 1. Objet et critère de « terminé »
 
@@ -179,3 +180,92 @@ Pour un retrait de la fonction, couper d’abord les nouvelles préparations. La
 ## 11. Hors périmètre
 
 Le scan QR hors ligne, la lecture hors ligne de tout l’emploi du temps (MOB-06), l’accès natif enseignant lui-même (MOB-02), la découverte d’installations (MOB-07), les notifications d’absence aux familles et la réalisation de la feuille M-1.
+
+## 12. Avenant du 11 décembre · `expo-sqlite` avec SQLCipher
+
+| | |
+|---|---|
+| Objet | la dépendance que D5 réserve au chef : `expo-sqlite` avec `useSQLCipher` |
+| Demandé par | la question 9 de MOB-13 (`mob-finir-application.md:101`) : « avenant de MOB-08 puis visa » |
+| Écrit par | Alexis (agent), le 11 décembre 2026 |
+| **Visa** | en attente ; la fusion du socle natif l’attend |
+
+### 12.1 La demande
+
+La décision D5 du 7 décembre réserve au chef toute dépendance de stockage sur le téléphone. Le plan de MOB-02 (§ 6.1, branche `doc/mob-02-enseignant`) a comparé quatre options et conclu que l’option B — `expo-sqlite` avec SQLCipher, clé dans `expo-secure-store` — est la seule qui permette de garder des noms d’étudiants sur l’appareil.
+
+Le 8 décembre, **avant ce visa**, la branche `feat/mob-08-socle` a installé cette dépendance. Aucun fichier n’est fusionné. Cet avenant demande le visa, ou le refus.
+
+Ce que la dépendance engage :
+
+- `mobile/package.json` : `expo-sqlite` `~57.0.7`, avec sa serrure (21 lignes de `package-lock.json`) ;
+- `mobile/app.json` : le greffon `["expo-sqlite", { "useSQLCipher": true }]` ;
+- **plus d’Expo Go** pour l’application : `useSQLCipher` demande un prebuild et une reconstruction. D8 le permet, l’appareil de recette étant un Android natif, mais tout essai rapide sur Expo Go devient impossible ;
+- un binaire natif de plus dans l’APK ;
+- `PRAGMA key` ne fait rien et ne lève rien si le binaire n’a pas SQLCipher : le chiffrement se vérifie, il ne se suppose pas (§ 12.4).
+
+La dépendance ne concerne que l’application : le site garde son brouillon en AES-GCM dans IndexedDB, sans paquet nouveau.
+
+### 12.2 Pourquoi cette option, et ce qu’elle coûte
+
+| Option | Ce qu’elle donne | Ce qu’elle coûte | Verdict |
+|---|---|---|---|
+| **A. `AsyncStorage`**, déjà là (`cache.js`) | lecture hors ligne de la semaine et du jour, sans requête | aucun chiffrement, pas de transaction, 6 Mo par défaut : un nom d’étudiant y serait lisible par une sauvegarde ou un appareil débridé | écartée **pour l’appel** ; c’est l’option du plan MOB-02, qui n’écrit aucun nom |
+| **B. `expo-sqlite` + SQLCipher** | base chiffrée, transactionnelle, interrogeable, qui survit à une coupure et à un redémarrage | prebuild obligatoire, un binaire de plus, une clé à ranger dans le trousseau et à révoquer avec le compte, un contrôle de version à écrire | **retenue** |
+| **C. Un fichier chiffré** dans `expo-file-system` | aucune dépendance de plus | pas de chiffrement authentifié prêt à l’emploi, réécriture entière à chaque coche, reprise après coupure à écrire soi-même | écartée |
+| **D. Rien de persistant** | le plus simple | pas d’appel hors ligne du tout : c’est le lot lui-même | écartée |
+
+### 12.3 Ce qui est déjà écrit, et ce qui n’a pas bougé
+
+Le socle natif est le commit `c91d1213` de `feat/mob-08-socle`, empilé sur `feat/mob-02-appel` : **12 fichiers, 836 lignes ajoutées, 1 retirée**. Aucun écran : c’est la PR suivante.
+
+| Fichier | Taille | Rôle |
+|---|---|---|
+| `mobile/src/appel/horsLigne/coffre.js` | créé, 153 l. | la base `iplanner-appels.db` en SQLCipher : `PRAGMA cipher_version` lu **avant** `PRAGMA key`, refus `COFFRE_NON_CHIFFRE` s’il manque ; clé brute de 32 octets, sans dérivation coûteuse ; une préparation par séance et par compte ; purge à l’échéance et à la déconnexion |
+| `mobile/src/appel/horsLigne/file.js` | créé, 153 l. | préparer, rafraîchir le verrou, cocher, sceller, envoyer, relancer ; les noms sont effacés dès le reçu |
+| `mobile/src/appel/horsLigne/regles.js` | créé, 75 l. | choix complet (une case non cochée reste distincte d’une absence), compteur, lot trié, issue d’un envoi : droit retiré et préparation échue purgent les noms, un conflit les garde pour la comparaison |
+| `mobile/src/appel/horsLigne/horloge.js` | créé, 61 l. | instant serveur ancré et horloge monotone ; `mesurerSaisie` refuse une saisie hors de la journée de l’école ou à plus de dix minutes de l’ancre |
+| `mobile/src/appel/horsLigne/appareil.js` | créé, 30 l. | appareil de confiance et clé du coffre dans le trousseau (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`), hors sauvegarde |
+| `mobile/src/appel/horsLigne/identifiants.js` | créé, 26 l. | aléa de la plateforme et `uuidV4`, au format qu’exige le serveur |
+| `mobile/src/api/donnees.js` | + 23 l. | les quatre appels aux routes existantes (`/presences/seances/:id/hors-ligne/…`) ; **aucun fichier du serveur n’est touché** |
+| `mobile/app.json`, `mobile/package.json`, `mobile/package-lock.json` | + 8 / − 1, + 1, + 21 | la dépendance et son greffon, et rien d’autre |
+| `mobile/__tests__/appelHorsLigne.test.js` | créé, 171 l., 23 cas | horloge, brouillon et lot, issue d’un envoi, bandeau, format d’UUID |
+| `docs/sessions/2026-12-08-feat-mob-08-socle.md` | créé, 115 l. | la fiche de session du socle |
+
+Vérifié à l’écriture : `npm test` **205 sur 205**, 32 suites vertes ; ESLint 0 sur `mobile/src/appel/horsLigne` et `mobile/src/api/donnees.js` ; `verifier-neutre` et `verifier-ton` sans remarque.
+
+Trois écarts au plan, assumés et écrits dans la fiche de session : la clé AES du serveur n’est **pas** utilisée sur le téléphone (le coffre a la sienne ; `deverrouiller` sert à renouveler le verrou d’horloge et à faire relire les droits) ; l’appareil de confiance est un UUID v4 **distinct** de l’identifiant d’installation, que le serveur refuserait ; et l’absence d’Expo Go découle de D5.
+
+### 12.4 Les deux preuves demandées
+
+La question 9 demande « la taille de l’APK avant et après et la preuve du chiffrement sur l’appareil ». Aucune des deux n’est encore relevée, et il faut le dire nettement : le poste n’a **aucun APK de ce projet** et `adb devices` est vide ce jour, donc ni la mesure ni la preuve ne peuvent être inventées. Le protocole est écrit, il ne reste qu’à l’exécuter.
+
+**a. Taille de l’APK.** Même machine, même JDK 17, même SDK Android, même commande des deux côtés :
+
+1. sur `main`, dans `mobile/` : `npx expo prebuild --platform android --no-install`, puis `android/gradlew assembleRelease` ; relever la taille de `android/app/build/outputs/apk/release/app-release-unsigned.apk` ;
+2. sur la branche du socle, mêmes commandes, même relevé ;
+3. écrire ici les deux tailles, l’écart absolu et l’écart relatif, avant la fusion.
+
+**b. Preuve du chiffrement, sur l’appareil de recette (D8).** Installer l’APK de l’étape a (après), se connecter avec un compte enseignant fictif, préparer un appel hors ligne : le coffre ne s’ouvre que si `PRAGMA cipher_version` a répondu, sinon `COFFRE_NON_CHIFFRE` remonte et l’appel hors ligne reste fermé. Relever la valeur elle-même par une ligne de diagnostic temporaire lue dans `adb logcat`, retirée avant la PR, et écrire ici la version de SQLCipher.
+
+Ces deux relevés sont des **conditions de la fusion**, pas du visa : le chef peut viser la dépendance en principe, et la PR du lot natif reste bloquée tant que les deux nombres ne figurent pas ici. S’il préfère les avoir avant de viser, la question 1 du § 12.7 reste ouverte et le lot natif attend.
+
+### 12.5 Ce que le visa ne couvre pas
+
+- **Les écrans du hors ligne** : liste des préparations, écran de saisie, entrées « Préparer hors ligne » et « Appels hors ligne », traductions, reprise au démarrage et retour du réseau. C’est la PR suivante, et elle tient dans la taille M ou se coupe en deux (liste, puis écran).
+- **La recette sur appareil** : coupure avant la première coche, redémarrage, réponse perdue puis rejouée, conflit, retrait de droit. C’est aussi là que se relèvent les deux preuves du § 12.4.
+- **La fusion** : `feat/mob-08-socle` est empilée sur `feat/mob-02-appel`, elle-même non fusionnée ; son ordre est celui de D1, MOB-02 d’abord.
+- **MOB-02** : son plan n’installe aucune dépendance (option A) et ne dépend pas de ce visa.
+
+### 12.6 Si le chef refuse
+
+Le socle se retire : les six modules de `mobile/src/appel/horsLigne/`, leurs 23 tests, les quatre appels d’API et la dépendance. L’application retrouve Expo Go. L’appel hors ligne natif n’a alors **aucun** support qui garde des noms : il attend, et le pilote s’appuie sur ce que le plan prévoit déjà — l’appel en ligne de MOB-02 et la feuille papier M-1, saisie après coup dans les sept jours.
+
+### 12.7 Questions au chef
+
+| N° | Question | Proposition |
+|---|---|---|
+| 1 | Viser la dépendance en principe, les deux relevés du § 12.4 arrivant à la recette et conditionnant la fusion ? | oui : le principe se décide maintenant, les nombres se relèvent sur l’appareil |
+| 2 | Si le chef veut les deux preuves avant de viser, qui fait le build et quand ? | l’agent, sur le poste, dès qu’un appareil est branché ; la date de recette de D8 est le moment naturel |
+| 3 | En cas de refus, garder la feuille M-1 pour le pilote et reporter le natif hors ligne après ? | oui : le pilote n’a pas besoin du natif pour faire l’appel, et rien ne presse MOB-08 devant MOB-01 |
+
