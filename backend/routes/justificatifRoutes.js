@@ -8,7 +8,7 @@ import { aDroit } from "../services/habilitations/matrice.js";
 import { exigerJustificatifsActifs } from "../services/absences/actif.js";
 import { deposer, mesAbsences, mesDepots, retirer } from "../services/absences/depot.js";
 import { decider, file, lireFichier } from "../services/absences/decision.js";
-import { absencesAuGuichet, deposerAuGuichet } from "../services/absences/guichet.js";
+import { absencesAuGuichet, chercherEtudiants, deposerAuGuichet } from "../services/absences/guichet.js";
 import { enTetesLecture } from "../services/absences/fichier.js";
 import { DEPOTS_GUICHET_PAR_HEURE, DEPOTS_PAR_HEURE, TAILLE_MAX_JUSTIFICATIF } from "../services/absences/regles.js";
 
@@ -23,6 +23,7 @@ import { DEPOTS_GUICHET_PAR_HEURE, DEPOTS_PAR_HEURE, TAILLE_MAX_JUSTIFICATIF } f
  *  - GET    /api/justificatifs/file?statut=       la file de la scolarité, sans les fichiers
  *  - GET    /api/justificatifs/:id/fichier        le fichier, en flux : son étudiant ou la scolarité
  *  - POST   /api/justificatifs/:id/decision       { seances_acceptees: [ids], motif } (scolarité)
+ *  - GET    /api/justificatifs/guichet/etudiants?q=        recherche d'un étudiant (scolarité)
  *  - GET    /api/justificatifs/guichet/absences?etudiant=&du=&au=   absences d'un étudiant (scolarité)
  *  - POST   /api/justificatifs/guichet?etudiant=&seances=           dépôt à la place de l'étudiant (scolarité)
  */
@@ -81,6 +82,11 @@ router.get("/file", scolarite, planification(async (req, res) => {
 }));
 
 // Guichet : déclarées avant « /:id » pour que « guichet » ne soit jamais pris pour un numéro
+router.get("/guichet/etudiants", scolarite, planification(async (req, res) => {
+    res.set("Cache-Control", "private, no-store");
+    res.json({ data: await chercherEtudiants(req.query.q) });
+}));
+
 router.get("/guichet/absences", scolarite, planification(async (req, res) => {
     res.set("Cache-Control", "private, no-store");
     res.json({ data: await absencesAuGuichet(req.query.etudiant, req.query) });

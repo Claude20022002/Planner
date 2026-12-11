@@ -69,6 +69,34 @@ describe("droits", () => {
     });
 });
 
+describe("recherche d'un étudiant", () => {
+    test("par nom, prénom ou numéro : seulement de quoi le reconnaître, sans adresse ni téléphone ni compte du personnel", async () => {
+        const scolarite = await loginAs(d.scolarite);
+        const parNom = await scolarite.get(`${BASE}/guichet/etudiants?q=alam`);
+        expect(parNom.status).toBe(200);
+        expect(parNom.headers["cache-control"]).toBe("private, no-store");
+        expect(parNom.body.data).toHaveLength(1);
+        expect(Object.keys(parNom.body.data[0]).sort()).toEqual(["id_user", "nom", "numero_etudiant", "prenom"]);
+        expect(parNom.body.data[0]).toMatchObject({ id_user: d.etu.id_user, nom: "Alami", prenom: "Sara" });
+        expect((await scolarite.get(`${BASE}/guichet/etudiants?q=omar`)).body.data.map((e) => e.id_user)).toEqual([d.autre.id_user]);
+        expect((await scolarite.get(`${BASE}/guichet/etudiants?q=${encodeURIComponent(parNom.body.data[0].numero_etudiant)}`)).body.data.map((e) => e.id_user)).toContain(d.etu.id_user);
+        expect((await scolarite.get(`${BASE}/guichet/etudiants?q=zzzzzz`)).body.data).toEqual([]);
+    });
+
+    test("moins de deux lettres : 400 ; un caractère de recherche (%) ne rend pas tout le monde", async () => {
+        const scolarite = await loginAs(d.scolarite);
+        expect((await scolarite.get(`${BASE}/guichet/etudiants?q=a`)).body.code).toBe("RECHERCHE_COURTE");
+        expect((await scolarite.get(`${BASE}/guichet/etudiants`)).status).toBe(400);
+        expect((await scolarite.get(`${BASE}/guichet/etudiants?q=${encodeURIComponent("%%")}`)).body.data).toEqual([]);
+    });
+
+    test("étudiant, enseignant, direction : 403", async () => {
+        for (const client of [await loginAs(d.etu), await loginAs(d.prof), await avecRole("direction")]) {
+            expect((await client.get(`${BASE}/guichet/etudiants?q=alami`)).status).toBe(403);
+        }
+    });
+});
+
 describe("absences d'un étudiant, vues par la scolarité", () => {
     test("même calcul que pour l'étudiant ; une absence hors délai reste justifiable ; aucun motif de refus", async () => {
         const scolarite = await loginAs(d.scolarite);

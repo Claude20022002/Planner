@@ -16,6 +16,7 @@ tant que `JUSTIFICATIFS_ACTIFS` n'est pas `"true"` sur le serveur, chaque route 
 | `/api/justificatifs/file` | GET | `justificatifs.traiter` (scolarité) | la file des dépôts |
 | `/api/justificatifs/:id/fichier` | GET | propriétaire, ou scolarité | lire le fichier |
 | `/api/justificatifs/:id/decision` | POST | `justificatifs.traiter` | accepter ou refuser, absence par absence |
+| `/api/justificatifs/guichet/etudiants?q=` | GET | `justificatifs.traiter` | recherche d'un étudiant par nom, prénom ou numéro (lot 3) |
 | `/api/justificatifs/guichet/absences?etudiant=` | GET | `justificatifs.traiter` | les absences d'un étudiant, vues par la scolarité (lot 3) |
 | `/api/justificatifs/guichet?etudiant=&seances=` | POST | `justificatifs.traiter` | dépôt à la place de l'étudiant (lot 3) |
 
@@ -89,11 +90,14 @@ séance seulement à l'acceptation, avec un message par enseignant. Aucun texte 
 Pour l'étudiant qui remet un papier à la scolarité (EP-18, contexte A). Droit `justificatifs.traiter` seul ;
 un étudiant, un enseignant, la direction ou tout autre rôle reçoit **403** `DROIT_REQUIS`.
 
-- `GET` : les absences de l'étudiant, comme `GET /absences`, avec **`peut_deposer` vrai pour toute absence
+- `GET /guichet/etudiants?q=` : au plus 20 étudiants dont le nom, le prénom ou le numéro contient `q` (2 caractères
+  au moins, sinon 400 `RECHERCHE_COURTE`). Chaque résultat : `id_user`, `nom`, `prenom`, `numero_etudiant`, rien d'autre
+  (la liste générale `GET /etudiants` est réservée à l'ancien rôle administrateur et rend adresse et téléphone).
+- `GET /guichet/absences` : les absences de l'étudiant, comme `GET /absences`, avec **`peut_deposer` vrai pour toute absence
   qui n'est ni justifiée ni en attente** (le délai ne s'applique pas à la scolarité) et **sans `motif_refus`**.
   Mêmes paramètres `du` et `au`. Étudiant absent ou illisible : 400 `ETUDIANT_INVALIDE` ; inconnu, inactif,
   anonymisé ou compte qui n'est pas celui d'un étudiant : 404 `ETUDIANT_INTROUVABLE`.
-- `POST` : corps brut, mêmes contrôles de fichier et mêmes plafonds que le dépôt de l'étudiant (5 Mo,
+- `POST /guichet` : corps brut, mêmes contrôles de fichier et mêmes plafonds que le dépôt de l'étudiant (5 Mo,
   signature, PDF actif refusé, 5 dépôts en attente, 30 absences), **sans le délai de 15 jours**. L'absence
   doit toujours être constatée (`ABSENCE_NON_JUSTIFIABLE`). Réponse 201 : le dépôt, **en attente**, avec
   `depose_par` = le compte de la scolarité ; il se décide ensuite par `POST /:id/decision`, comme les
@@ -117,6 +121,7 @@ un étudiant, un enseignant, la direction ou tout autre rôle reçoit **403** `D
 | `FICHIER_EFFACE` | 410 | fichier effacé à 12 mois |
 | `PERIODE_INVALIDE`, `DATE_INVALIDE`, `STATUT_INVALIDE` | 400 | paramètres de lecture |
 | `ETUDIANT_INVALIDE` | 400 | guichet : étudiant absent ou illisible |
+| `RECHERCHE_COURTE` | 400 | guichet : moins de deux caractères |
 | `ETUDIANT_INTROUVABLE` | 404 | guichet : étudiant inconnu ou qui n'en est pas un |
 
 Le type ou la taille d'un fichier refusé suivent les codes de `utils/fichiers.js`.

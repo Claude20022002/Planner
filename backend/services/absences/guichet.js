@@ -1,4 +1,5 @@
-import { Users } from "../../models/index.js";
+import { Op } from "sequelize";
+import { Etudiant, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { absencesDe } from "./etatAbsence.js";
 import { deposerPour } from "./depot.js";
@@ -10,6 +11,27 @@ import { deposerPour } from "./depot.js";
  * peut justifier une absence passé le délai. Le dépôt reste « en attente » : il se décide ensuite comme
  * les autres, sous le nom de celui qui décide.
  */
+
+const RESULTATS_MAX = 20;
+
+/**
+ * Recherche d'un étudiant par nom, prénom ou numéro, pour choisir à qui on dépose. Les champs rendus se
+ * limitent à ce qu'il faut pour le reconnaître : la liste générale des étudiants (réservée à l'ancien rôle
+ * administrateur) rend aussi adresse et téléphone, et un compte de la scolarité n'y entre pas toujours.
+ */
+export const chercherEtudiants = async (recherche) => {
+    const texte = String(recherche ?? "").trim().slice(0, 60);
+    if (texte.length < 2) throw new ErreurMetier("Tapez au moins deux lettres", 400, "RECHERCHE_COURTE");
+    const motif = { [Op.like]: `%${texte.replace(/[\\%_]/g, "\\$&")}%` };
+    const lignes = await Etudiant.findAll({
+        attributes: ["id_user", "numero_etudiant"],
+        include: [{ model: Users, as: "user", required: true, attributes: ["nom", "prenom"], where: { role: "etudiant", actif: true, anonymise_le: null } }],
+        where: { [Op.or]: [{ "$user.nom$": motif }, { "$user.prenom$": motif }, { numero_etudiant: motif }] },
+        order: [[{ model: Users, as: "user" }, "nom", "ASC"], [{ model: Users, as: "user" }, "prenom", "ASC"]],
+        limit: RESULTATS_MAX,
+    });
+    return lignes.map((e) => ({ id_user: e.id_user, nom: e.user.nom, prenom: e.user.prenom, numero_etudiant: e.numero_etudiant }));
+};
 
 /** « 7 » → 7 ; tout autre texte donne 400. */
 export const lireEtudiant = (valeur) => {
