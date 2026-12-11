@@ -1,8 +1,8 @@
 import express from "express";
+import { lireDepot } from "../utils/depotFichier.js";
 import { authenticateToken, requireRole } from "../middleware/index.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
-import { repondreErreur } from "../utils/erreurs.js";
 import { contexteDe } from "../services/journalSecurite.js";
 import { TAILLE_MAX, TYPES_SUPPORTS } from "../services/ia/extraction.js";
 import * as banque from "../services/studio/questionnaires.js";
@@ -37,13 +37,8 @@ const parEnseignant = (req) => (req.user ? `enseignant:${req.user.id_user}` : nu
 const limiteIa = createRateLimiter({ nom: "studio-ia", persistant: true, windowMs: 15 * 60 * 1000, max: 30, keyGenerator: parEnseignant, message: "Trop de demandes à l'IA : réessayez dans quelques minutes." });
 const limiteDepot = createRateLimiter({ nom: "studio-depot", persistant: true, windowMs: 60 * 60 * 1000, max: 60, keyGenerator: parEnseignant, message: "Trop de fichiers déposés : réessayez dans une heure." });
 
-/** Corps brut limité ; au-delà, 413 avant toute lecture. */
-const corpsBrut = (types, limite, libelle) => {
-    const lire = express.raw({ type: types, limit: limite + 1024 });
-    return (req, res, next) => lire(req, res, (err) => (err ? repondreErreur(res, err.status === 413 ? 413 : 400, err.status === 413 ? `${libelle} : ${Math.round(limite / 1024 / 1024)} Mo au plus` : "Fichier illisible") : next()));
-};
-const lireMedia = corpsBrut(medias.TYPES_MEDIAS_ACCEPTES, medias.TAILLE_MAX_DEPOT, "Média");
-const lireSupport = corpsBrut(TYPES_SUPPORTS, TAILLE_MAX, "Support");
+const lireMedia = lireDepot({ types: medias.TYPES_MEDIAS_ACCEPTES, tailleMax: medias.TAILLE_MAX_DEPOT, libelle: "média selon son format", taillePourType: medias.tailleMaxPourMedia });
+const lireSupport = lireDepot({ types: TYPES_SUPPORTS, tailleMax: TAILLE_MAX, libelle: "support de 20 Mo au plus", facultatif: true });
 const fichierDe = (req) => ({ contenu: Buffer.isBuffer(req.body) ? req.body : null, type: req.get("Content-Type"), nom: req.query.nom });
 
 const route = (fn, statut = 200) => planification(async (req, res) => res.status(statut).json(await fn(req)));

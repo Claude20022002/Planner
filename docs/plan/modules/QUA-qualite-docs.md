@@ -10,6 +10,7 @@
 
 ## Ce qui existe
 
+- **Contrôle des dépôts (S6, version C)**. Neuf routes utilisent un lecteur borné et le contrôle du type réel avec leurs listes de formats. Le contrôle distingue les familles Office et les pistes des conteneurs média. Les deux dépôts des cours reliés à StudyLib relèvent de BIB-07. [Conception](../../conception/qualite/dep-controle-depots.md)
 - **Règles de code** : dans [README du plan, § 5](../README.md). La règle `max-lines` de `backend/eslint.config.js` signale les fichiers trop longs, en avertissement. La règle R-2 (#137) limite l'accès à la base à `models/`.
 - **Tests** :
   - unitaires du serveur, plus de 270 ;
