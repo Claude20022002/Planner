@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { espaceCoursAPI } from '../services/espaceCours';
+import { enregistrerFichier, nomDeSecours, telechargerDocument } from '../services/telechargementSupport';
 import { useToast } from '../contexts/ToastContext';
 import { useConfirmation } from '../contexts/ConfirmationContext';
 import { ouvertureAVenir } from '../utils/ouverture';
@@ -46,7 +47,23 @@ export default function useEspaceCours(idCours, idGroupe, saisir) {
     }
   };
 
+  // Un document est lu par la page, qui reprend après une coupure avec un lien neuf (BIB-07a, § 9 bis) ;
+  // si le stockage refuse la page (CORS), l'adresse passe au navigateur, comme pour un lien.
+  const telecharger = async (support) => {
+    try {
+      const { blob, nom } = await telechargerDocument({
+        demanderLien: async () => (await espaceCoursAPI.ouvrir(support.id_support)).url,
+        tailleAttendue: support.taille ?? null,
+      });
+      enregistrerFichier(blob, nom ?? nomDeSecours(support));
+    } catch (e) {
+      if (e.code === 'repli') window.location.assign(e.url);
+      else toast.error(e.code ? t(`espaceCours.telechargement.${e.code}`) : e.message);
+    }
+  };
+
   const ouvrir = async (support) => {
+    if (support.type === 'document') return telecharger(support);
     // Fenêtre ouverte tout de suite (sinon le navigateur la bloque), puis dirigée vers le lien.
     // « noopener » ferait rendre null à window.open : le lien avec cette page est coupé à la main.
     const fenetre = window.open('', '_blank');

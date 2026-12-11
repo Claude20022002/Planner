@@ -583,6 +583,10 @@ const fr = {
   // Espace de cours d'une classe (docs/archives/plans/espace-de-cours.md)
   espaceCours: {
     titrePage: 'Espace de cours',
+    telechargement: {
+      interrompu: 'Le téléchargement a été interrompu plusieurs fois. Vérifiez la connexion, puis réessayez.',
+      incomplet: 'Le fichier reçu est incomplet. Réessayez le téléchargement.',
+    },
     mesCours: 'Mes cours',
     mesCoursAide: 'Les supports que vos enseignants partagent avec vos classes.',
     aucunCours: 'Aucun support pour l’instant',

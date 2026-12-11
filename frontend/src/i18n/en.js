@@ -582,6 +582,10 @@ const en = {
   },
   // Course space of a class (docs/archives/plans/espace-de-cours.md)
   espaceCours: {
+    telechargement: {
+      interrompu: 'The download was interrupted several times. Check your connection, then try again.',
+      incomplet: 'The file received is incomplete. Try the download again.',
+    },
     titrePage: 'Course space',
     mesCours: 'My courses',
     mesCoursAide: 'Materials your teachers share with your classes.',
