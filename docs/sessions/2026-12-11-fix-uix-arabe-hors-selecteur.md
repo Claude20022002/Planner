@@ -1,0 +1,33 @@
+# Session du 2026-12-11 · UIX · `fix/uix-arabe-hors-selecteur`
+
+| | |
+|---|---|
+| Fait par | Claude (**Sonnet 5.5**, Claude Code). |
+| Chantier | UIX (correctif court, décidé par le chef le 11 déc. 2026, transmis par le coordinateur) |
+| Dossier de travail | `..\travaux-planner\uix-arabe-hors-selecteur` (branche créée depuis `origin/main` à `5331dd22`) |
+| Dernier commit | voir `git log -1` de la branche |
+
+## Plan court (à viser par le coordinateur avant le code)
+
+**Constat.** `frontend/src/i18n/index.js` met `{ code: 'ar', … }` dans `LANGUAGES`, entrée ajoutée par COU-04 (`c5525337`, 6 déc.). Or le chef veut l'arabe **hors du sélecteur** tant que l'interface n'est pas relue ; `langues.js` le dit déjà (« le sélecteur n'en propose que `fr` et `en` »), et le test `pages/avis-stage/ecransArabe.test.js` l'impose : il échoue donc sur `main`.
+
+**Lu dans le code, avant de toucher.** Le passage en droite à gauche ne dépend pas de cette entrée : `applyHtmlLang` (`i18n/index.js`) et `themeCharte.js` appellent `directionDe(langue)`, et `readStoredLanguage` lit `LANGUES_ECRITES` (`langues.js`, qui garde `ar`). `LANGUAGES` n'est lue que par trois sélecteurs (`LanguageSwitch.jsx`, `EcranPublic.jsx`, `Accueil.jsx`), qui n'en font que la liste des boutons. Retirer l'entrée ne change donc que ces boutons.
+
+**À faire.**
+1. Retirer la ligne `{ code: 'ar', … }` de `LANGUAGES` dans `frontend/src/i18n/index.js`. Rien d'autre : les dictionnaires arabes restent écrits et chargés, `LANGUES_ECRITES` et `directionDe` ne bougent pas, la relecture RTL par `hp.lang = 'ar'` reste possible.
+2. Ajouter `npm run test:unit` à la CI, dans le job `build-frontend` (« Build Frontend ») de `.github/workflows/ci-cd.yml`, après « Tests de la charte » et avant « Build de production » : une étape « Tests unitaires du site ».
+3. Pas de nouveau test : `ecransArabe.test.js` existe déjà et couvre la régression ; c'est lui qui doit passer.
+
+**Vérification prévue.** `npm run test:unit` (frontend) entièrement vert, `npx eslint src`, `vite build`. Les chiffres iront dans cette fiche.
+
+**Hors périmètre.** Aucun texte arabe modifié, aucun écran, aucune autre langue.
+
+## Visa
+
+| Qui | Réponse |
+|---|---|
+| Coordinateur | à donner |
+
+## Reste à faire
+
+Attendre le visa, coder, vérifier, compléter cette fiche (chiffres, commandes de push).
