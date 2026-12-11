@@ -5,7 +5,7 @@
 | Module | [VSC](../../plan/modules/VSC-vie-scolaire.md) · lot 2 de [VSC-03a](vsc-03a-justificatifs-absence.md) (lot 1b de [MOB-13](../application/mob-finir-application.md)) |
 | Branche | `doc/vsc-03a-lots-2-3` (ce plan) ; le code ira sur `feat/vsc-03a-mobile`, créée depuis `main` après le visa |
 | Rédigé par | Claude (session Claude Code, Sonnet 5.5), le 2026-12-11 |
-| **Validé** | en attente |
+| **Validé** | **par Claude20022002 le 2026-12-11** (toutes les propositions retenues) |
 
 Plan de lot : il complète le plan validé le 10 déc. (§ 5 « Lot 2 », questions 9, 13 et 16, § 7 ter) et ne le contredit pas. Aucun code avant le visa. Le serveur du lot 1 est fusionné (#478, `79e1be90`, CI verte).
 
@@ -42,14 +42,14 @@ Lu sur `main` `79e1be90`.
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | **Qui code le lot 2 ?** La fiche de mission dit Cursor (écran M5 de la version C) ; la consigne du 11 déc. dit la session VSC-03a | la session VSC-03a code le **socle et l'écran de référence sur `main`** (`mobile/src/justificatifs/**`, deux écrans) ; l'agent de Cursor habille ensuite cet écran dans la version C (M5) au lieu de réécrire la logique. Un seul propriétaire par fichier | | tout le lot |
-| 2 | **Où s'ouvre l'écran, sans toucher aux onglets ?** (les onglets sont l'objet des versions A, B et C) | une **ligne « Mes absences » dans l'onglet Compte** (`compte.jsx`, une ligne, comme le lien vers `/telephone`), plus le lien de la notification ; pas de nouvel onglet | | écrans |
-| 3 | **Prendre une photo avec l'appareil, ou seulement choisir dans la galerie ?** | **les trois** : « Prendre une photo » (`expo-image-picker`, déjà présent, autorisation appareil à demander au moment du geste), « Choisir une photo », « Choisir un PDF » | | dépôt |
-| 4 | **Copie du fichier choisi** : le sélecteur de PDF copie le fichier dans le cache de l'application | la copie est **effacée** dès l'envoi réussi, l'abandon ou la fermeture de l'écran ; la photo réduite aussi. Un test le vérifie. Aucune copie d'un document de santé ne reste sur le téléphone | | dépôt |
-| 5 | **Capture d'écran** de l'aperçu du fichier | **non** : aucun aperçu en grand ; une vignette et le poids suffisent. `expo-screen-capture` n'est pas utilisé | | dépôt |
-| 6 | **Après un envoi réussi** | retour à la liste rechargée, l'absence passe à « en attente » ; un message « Envoyé » sans détail | | écrans |
-| 7 | **Textes** | français et anglais seulement (le téléphone n'a pas l'arabe complet, plan § 7) ; un fichier de textes par langue | | textes |
-| 8 | **Quand le serveur répond 404** (fonction éteinte côté serveur, interrupteur du téléphone allumé) | l'écran dit « Cette fonction n'est pas encore ouverte dans votre école » et ne réessaie pas | | écrans |
+| 1 | **Qui code le lot 2 ?** La fiche de mission dit Cursor (écran M5 de la version C) ; la consigne du 11 déc. dit la session VSC-03a | la session VSC-03a code le **socle et l'écran de référence sur `main`** (`mobile/src/justificatifs/**`, deux écrans) ; l'agent de Cursor habille ensuite cet écran dans la version C (M5) au lieu de réécrire la logique. Un seul propriétaire par fichier | oui, la proposition (chef, 11 déc.) | tout le lot |
+| 2 | **Où s'ouvre l'écran, sans toucher aux onglets ?** (les onglets sont l'objet des versions A, B et C) | une **ligne « Mes absences » dans l'onglet Compte** (`compte.jsx`, une ligne, comme le lien vers `/telephone`), plus le lien de la notification ; pas de nouvel onglet | oui, la proposition (chef, 11 déc.) | écrans |
+| 3 | **Prendre une photo avec l'appareil, ou seulement choisir dans la galerie ?** | **les trois** : « Prendre une photo » (`expo-image-picker`, déjà présent, autorisation appareil à demander au moment du geste), « Choisir une photo », « Choisir un PDF » | oui, la proposition (chef, 11 déc.) | dépôt |
+| 4 | **Copie du fichier choisi** : le sélecteur de PDF copie le fichier dans le cache de l'application | la copie est **effacée** dès l'envoi réussi, l'abandon ou la fermeture de l'écran ; la photo réduite aussi. Un test le vérifie. Aucune copie d'un document de santé ne reste sur le téléphone | oui, la proposition (chef, 11 déc.) | dépôt |
+| 5 | **Capture d'écran** de l'aperçu du fichier | **non** : aucun aperçu en grand ; une vignette et le poids suffisent. `expo-screen-capture` n'est pas utilisé | oui, la proposition (chef, 11 déc.) | dépôt |
+| 6 | **Après un envoi réussi** | retour à la liste rechargée, l'absence passe à « en attente » ; un message « Envoyé » sans détail | oui, la proposition (chef, 11 déc.) | écrans |
+| 7 | **Textes** | français et anglais seulement (le téléphone n'a pas l'arabe complet, plan § 7) ; un fichier de textes par langue | oui, la proposition (chef, 11 déc.) | textes |
+| 8 | **Quand le serveur répond 404** (fonction éteinte côté serveur, interrupteur du téléphone allumé) | l'écran dit « Cette fonction n'est pas encore ouverte dans votre école » et ne réessaie pas | oui, la proposition (chef, 11 déc.) | écrans |
 
 Les questions 9 (aucun texte libre de l'étudiant), 13 (`expo-document-picker`) et 16 (la route fait foi) du plan global sont déjà tranchées.
 

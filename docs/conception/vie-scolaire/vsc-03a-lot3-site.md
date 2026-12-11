@@ -5,7 +5,7 @@
 | Module | [VSC](../../plan/modules/VSC-vie-scolaire.md) · lot 3 de [VSC-03a](vsc-03a-justificatifs-absence.md) (lot 1b de [MOB-13](../application/mob-finir-application.md)) |
 | Branche | `doc/vsc-03a-lots-2-3` (ce plan) ; le code ira sur `feat/vsc-03a-site`, créée depuis `main` après le visa |
 | Rédigé par | Claude (session Claude Code, Sonnet 5.5), le 2026-12-11 |
-| **Validé** | en attente |
+| **Validé** | **par Claude20022002 le 2026-12-11** (toutes les propositions retenues) |
 
 Plan de lot : il complète le plan validé le 10 déc. (§ 5 « Lot 3 », questions 4, 11, 12 et 15, § 7 ter A et C) et ne le contredit pas. Aucun code avant le visa. Le serveur du lot 1 est fusionné (#478, `79e1be90`, CI verte). Ce lot a **une petite part serveur** (le guichet) en plus du site, parce que la route du guichet est dans le § 5 du plan sous « lot 3 ».
 
@@ -43,15 +43,15 @@ Lu sur `main` `79e1be90`.
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | **Ordre et propriétaire** : la fiche de mission donne le lot 3 à l'ami du chef. Les lots 2 et 3 partent-ils ensemble ? | oui, **en parallèle**, deux branches, deux dossiers ; **un seul fichier partagé** : `shared/fonctions.js` (le premier lot fusionné ajoute `JUSTIFICATIFS_ACTIFS`, l'autre le reprend par `merge`) | | tout le lot |
-| 2 | **Le dépôt au guichet est-il accepté tout de suite, ou passe-t-il par la file ?** (choix de produit) | **il passe par la file** : dépôt `en_attente` avec `depose_par` = la scolarité, puis l'écran ouvre **aussitôt la décision** (« Déposer et traiter »). Un seul chemin de décision, journalisé, `decide_par` rempli ; aucun « accepté d'office » à écrire ni à tester en plus | | guichet |
-| 3 | **Comment protéger les pages par un droit ?** | ajouter à `PrivateRoute` une propriété **`requiredDroit`** (lit `user.droits`), laissée sans effet pour toutes les routes existantes ; test unitaire. Les pages de ce lot l'utilisent. C'est la seule modification d'un composant partagé | | pages, menu |
-| 4 | **Où placer l'entrée de menu, UIX-14 n'étant pas fusionné ?** (le plan dit que le coordinateur répond) | une entrée **« Justificatifs »** dans `navigation.jsx`, visible si `droits` contient `justificatifs.traiter`, et une entrée **« Mes absences »** si `droits` contient `justificatifs.deposer` ; UIX-14 les reprendra. À confirmer par le coordinateur avant le code | | menu |
-| 5 | **Réduction d'une photo trop lourde dans le navigateur** | une petite fonction **sans dépendance** (canvas, JPEG, 1600 px, qualités décroissantes jusqu'à 2 Mo), pour un fichier image de plus de 2 Mo ; un PDF de plus de 5 Mo est refusé avec le message du serveur. Jamais d'envoi d'un nom de fichier | | dépôt |
-| 6 | **Délai au guichet** : l'étudiant a 15 jours (7 après un refus) | **aucun délai** pour la scolarité (question 6 du plan : « seule la scolarité peut encore la justifier ») ; l'absence doit toujours être **constatée** (séance passée, appel fermé, pas de présence) et le fichier suit les mêmes règles. Les plafonds (5 en attente, 30 absences) restent | | guichet |
-| 7 | **Limite de débit du guichet** | 30 dépôts par heure et par **compte de la scolarité** (le dépôt d'étudiant garde ses 10 par heure) | | guichet |
-| 8 | **Seul le droit `justificatifs.traiter` ouvre le guichet ?** | oui, comme la file ; les anciens comptes `admin` l'ont tant que les rôles ne sont pas répartis (prérequis d'activation, question 11 du plan) | | guichet |
-| 9 | **Impression de la feuille d'appel** | la pastille est du texte (« justifiée ») et **s'imprime** ; vérifié par un test sur le rendu imprimable | | appel |
+| 1 | **Ordre et propriétaire** : la fiche de mission donne le lot 3 à l'ami du chef. Les lots 2 et 3 partent-ils ensemble ? | oui, **en parallèle**, deux branches, deux dossiers ; **un seul fichier partagé** : `shared/fonctions.js` (le premier lot fusionné ajoute `JUSTIFICATIFS_ACTIFS`, l'autre le reprend par `merge`) | oui, la proposition (chef, 11 déc.) | tout le lot |
+| 2 | **Le dépôt au guichet est-il accepté tout de suite, ou passe-t-il par la file ?** (choix de produit) | **il passe par la file** : dépôt `en_attente` avec `depose_par` = la scolarité, puis l'écran ouvre **aussitôt la décision** (« Déposer et traiter »). Un seul chemin de décision, journalisé, `decide_par` rempli ; aucun « accepté d'office » à écrire ni à tester en plus | oui, la proposition (chef, 11 déc.) | guichet |
+| 3 | **Comment protéger les pages par un droit ?** | ajouter à `PrivateRoute` une propriété **`requiredDroit`** (lit `user.droits`), laissée sans effet pour toutes les routes existantes ; test unitaire. Les pages de ce lot l'utilisent. C'est la seule modification d'un composant partagé | oui, la proposition (chef, 11 déc.) | pages, menu |
+| 4 | **Où placer l'entrée de menu, UIX-14 n'étant pas fusionné ?** (le plan dit que le coordinateur répond) | une entrée **« Justificatifs »** dans `navigation.jsx`, visible si `droits` contient `justificatifs.traiter`, et une entrée **« Mes absences »** si `droits` contient `justificatifs.deposer` ; UIX-14 les reprendra. À confirmer par le coordinateur avant le code | oui, la proposition (chef, 11 déc.) | menu |
+| 5 | **Réduction d'une photo trop lourde dans le navigateur** | une petite fonction **sans dépendance** (canvas, JPEG, 1600 px, qualités décroissantes jusqu'à 2 Mo), pour un fichier image de plus de 2 Mo ; un PDF de plus de 5 Mo est refusé avec le message du serveur. Jamais d'envoi d'un nom de fichier | oui, la proposition (chef, 11 déc.) | dépôt |
+| 6 | **Délai au guichet** : l'étudiant a 15 jours (7 après un refus) | **aucun délai** pour la scolarité (question 6 du plan : « seule la scolarité peut encore la justifier ») ; l'absence doit toujours être **constatée** (séance passée, appel fermé, pas de présence) et le fichier suit les mêmes règles. Les plafonds (5 en attente, 30 absences) restent | oui, la proposition (chef, 11 déc.) | guichet |
+| 7 | **Limite de débit du guichet** | 30 dépôts par heure et par **compte de la scolarité** (le dépôt d'étudiant garde ses 10 par heure) | oui, la proposition (chef, 11 déc.) | guichet |
+| 8 | **Seul le droit `justificatifs.traiter` ouvre le guichet ?** | oui, comme la file ; les anciens comptes `admin` l'ont tant que les rôles ne sont pas répartis (prérequis d'activation, question 11 du plan) | oui, la proposition (chef, 11 déc.) | guichet |
+| 9 | **Impression de la feuille d'appel** | la pastille est du texte (« justifiée ») et **s'imprime** ; vérifié par un test sur le rendu imprimable | oui, la proposition (chef, 11 déc.) | appel |
 
 ## 4. Solution
 
