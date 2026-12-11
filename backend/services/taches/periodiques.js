@@ -11,6 +11,7 @@ import { dansEtablissement } from "../../contexte/etablissement.js";
 import { etablissementsServis } from "../../middleware/etablissementMiddleware.js";
 import { purgerLecturesSupports } from "../cours/lecturesSupports.js";
 import { purgerQuestionsClasse } from "../cours/questions/purge.js";
+import { purgerJustificatifs } from "../absences/conservation.js";
 
 // Un verrou MySQL vaut pour tout le serveur de bases : le nom de la base évite qu'une base de test
 // et la production, sur le même serveur, se bloquent l'une l'autre (64 caractères au plus)
@@ -86,5 +87,14 @@ export const purgerQuestionsDesEcoles = async (maintenant = new Date()) => {
         await passage("purge-questions-classe", () => dansEtablissement(ecole, () =>
             purgerQuestionsClasse(maintenant).catch(() => { throw new Error("purge des questions indisponible"); })
         ), ({ fils, signalements }) => fils || signalements ? `fils expirés : ${fils}, signalements expirés : ${signalements}` : null, ecole.sequelize);
+    }
+};
+
+/** VSC-03a : les fichiers de justificatifs partent 12 mois après la décision, même fonction fermée. */
+export const purgerJustificatifsDesEcoles = async (maintenant = new Date()) => {
+    for (const ecole of etablissementsServis()) {
+        await passage("purge-justificatifs", () => dansEtablissement(ecole, () =>
+            purgerJustificatifs(maintenant).catch(() => { throw new Error("purge des justificatifs indisponible"); })
+        ), (n) => n ? `fichiers de justificatifs effacés (${n})` : null, ecole.sequelize);
     }
 };

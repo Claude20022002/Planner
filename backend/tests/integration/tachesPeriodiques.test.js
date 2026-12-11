@@ -1,3 +1,4 @@
+import { DATE_SEANCE_ESSAI } from "./helpers/calendrierEssai.js";
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture } from "./helpers/testApp.js";
 import { Notification } from "../../models/index.js";
 import { rappelerAppels } from "../../services/presences/rappelAppel.js";
@@ -7,14 +8,14 @@ import { aLHeureDeLEcole } from "./helpers/heureLocale.js";
 
 /**
  * Tâches périodiques (lot A-7) : deux instances de l'API lancent les mêmes minuteries ; le verrou
- * MySQL fait qu'une seule fait le travail. La séance de la fixture finit le lundi 4 janvier 2027
+ * MySQL fait qu'une seule fait le travail. La séance de la fixture finit le prochain lundi
  * à 10 h 45 (heure de l'école) : à 10 h 40, un rappel de l'appel est dû.
  */
 
 let enseignant;
 let lien;
 
-const finDeSeance = aLHeureDeLEcole("2027-01-04", "10:40");
+const finDeSeance = aLHeureDeLEcole(DATE_SEANCE_ESSAI, "10:40");
 
 beforeAll(async () => {
     await resetDatabase();

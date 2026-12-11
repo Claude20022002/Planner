@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import fr from '../../i18n/devoirsFichier.fr.js';
 import en from '../../i18n/devoirsFichier.en.js';
 import { EtatsDevoir } from './etats.js';
-import { appliquerErreur, avisFichier, cleErreur, etatListe, poidsLisible } from './phrases.js';
+import { appliquerErreur, avisFichier, cleErreur, cleErreurDepot, etatListe, poidsLisible } from './phrases.js';
 
 const ecrans = ['listeEnseignant', 'listeEtudiant', 'copies', 'formulaire', 'etudiant'];
 const etats = ['chargement', 'echec', 'vide', 'aucun'];
@@ -52,6 +52,9 @@ test('un refus garde la saisie et ne montre pas de code HTTP', () => {
   assert.equal(apres.date, avant.date);
   assert.equal(apres.commentaire, avant.commentaire);
   assert.equal(apres.erreur, 'tropLourd');
+  assert.equal(cleErreur(400), 'refus');
+  assert.equal(cleErreurDepot(400), 'refuse');
+  assert.equal(cleErreurDepot(415), 'refuse');
   assert.equal(cleErreur(415), 'refuse');
   assert.equal(cleErreur(409), 'dejaNotee');
   assert.equal(/\b(413|415|409)\b/.test(JSON.stringify(fr)), false);

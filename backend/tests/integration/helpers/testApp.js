@@ -1,4 +1,5 @@
 import request from "supertest";
+import { anneeScolaire, dateSeanceDeLaFixture } from "./calendrierEssai.js";
 import app from "../../../app.js";
 import sequelize from "../../../config/db.js";
 import {
@@ -130,20 +131,21 @@ export const anonymous = () => request(app);
  */
 export const createPlanningFixture = async ({ admin, enseignant, etudiant } = {}) => {
     const scoped = (Model, data) => Model.create(data);
+    const dateSeance = dateSeanceDeLaFixture();
 
     const filiere = await scoped(Filiere, { code_filiere: `IIA${userCounter}`, nom_filiere: "Informatique & IA" });
     const groupe = await scoped(Groupe, {
         nom_groupe: `IIA-3A-${userCounter}`,
         niveau: "3A",
         effectif: 25,
-        annee_scolaire: "2026-2027",
+        annee_scolaire: anneeScolaire(dateSeance),
         id_filiere: filiere.id_filiere,
     });
     const autreGroupe = await scoped(Groupe, {
         nom_groupe: `IIA-3B-${userCounter}`,
         niveau: "3A",
         effectif: 25,
-        annee_scolaire: "2026-2027",
+        annee_scolaire: anneeScolaire(dateSeance),
         id_filiere: filiere.id_filiere,
     });
     // Campus Nord : créé par resetDatabase
@@ -173,7 +175,7 @@ export const createPlanningFixture = async ({ admin, enseignant, etudiant } = {}
     let affectation = null;
     if (enseignant) {
         affectation = await scoped(Affectation, {
-            date_seance: "2027-01-04", // un lundi
+            date_seance: dateSeance,
             statut: "planifie",
             id_cours: cours.id_cours,
             id_groupe: groupe.id_groupe,
