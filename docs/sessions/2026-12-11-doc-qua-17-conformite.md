@@ -6,7 +6,7 @@
 | Chantier | QUA, documentation seule, en parallèle des blocs D et B (décision du chef du 11 déc.) |
 | Mission | [qua-16-17-prd-conformite.md](../plan/missions/qua-16-17-prd-conformite.md) |
 | Dossier de travail | `..\travaux-planner\qua-17-conformite`, depuis `origin/main` à `79e1be90` |
-| Dernier commit | celui de cette fiche ; documents : `8708e0ec` |
+| Dernier commit | celui de cette fiche ; documents : `eb0efca0` |
 
 ## Objectif de la session
 
@@ -26,11 +26,12 @@ QUA-17 : le plan de conformité (loi 09-08, RGPD, OWASP ASVS niveau 2), avec son
 | `c4053f47` | annexe : `docs/conformite/asvs-5.0-niveau-2.md` (253 exigences) |
 | `be2f25bf` | annexe : `docs/conformite/fiche-installation-modele.md` (à remplir hors du dépôt) |
 | `69544c96`, `8708e0ec` | `docs/plan/conformite.md` ; un chemin corrigé |
+| `c51d3216`, `0d137eef`, `e9a9a455`, `eb0efca0` | décisions du chef du 11 déc. (R-1 à R-13, C-1 à C-5) reportées dans le registre, `conformite.md`, la grille et la fiche d'installation |
 
 **Constats principaux** (détail dans les documents) :
-- ASVS 5.0.0 niveau 2 : 17 prouvé, 115 couvert, 71 en partie, **11 absent**, 1 prévu, 38 sans objet. Le point faible est V8 (droits d'ADM-01 non branchés sur `main`) et V14 (durées non fixées).
+- ASVS 5.0.0 niveau 2 : 17 prouvé, 115 couvert, 71 en partie, **11 absent**, 1 prévu, 38 sans objet. Le point faible est V8 (droits d'ADM-01 non branchés sur `main`) et V14 (durées décidées le 11 déc., pas encore codées).
 - **Aucun défaut exploitable trouvé** ; donc rien à signaler en privé (question 7).
-- Treize durées de conservation ne sont pas fixées (registre, § 3, R-1 à R-13) ; la durée de 5 ans de Q-12 est décidée mais pas codée.
+- Treize durées de conservation manquaient (registre, § 3, R-1 à R-13) : le chef les a retenues le 11 déc. ; elles ne sont pas codées, pas plus que les 5 ans de Q-12.
 - La loi 09-08 ne prévoit ni notification des violations, ni règle propre aux mineurs (lecture du texte) : deux points pour le juriste.
 - Cinq écarts pour le coordinateur ([conformite.md](../plan/conformite.md), § 12), dont un envoi sortant absent d'`envois-sortants.md` (contrôle des mots de passe divulgués).
 
@@ -47,14 +48,16 @@ QUA-17 : le plan de conformité (loi 09-08, RGPD, OWASP ASVS niveau 2), avec son
 
 ## Questions
 
-| N° | Question | Où | État |
+Toutes tranchées par le chef le 11 déc. : il a retenu chaque proposition. **Au coordinateur de les reporter dans `decisions.md`**, avec celles du plan (défaut exploitable au chef en privé ; alerte de l'école en 24 heures).
+
+| N° | Question | Où | Décision (chef, 11 déc.) |
 |---|---|---|---|
-| R-1 à R-13 | Durées de conservation non fixées | registre, § 3 | une proposition chacune |
-| C-1 | Qui relit comme juriste, et quand ? | `conformite.md`, § 13 | proposition : un juriste marocain avant le pilote |
-| C-2 | L'antivirus revient-il avant les mineurs ? | idem | proposition : oui |
-| C-3 | Les journaux restent-ils sur le serveur ? | idem | proposition : oui pour le pilote, revu avec EXP-08 |
-| C-4 | Les durées R-1 à R-13 | idem | proposition : celles du registre |
-| C-5 | Qui tient le registre et la grille à jour ? | idem | proposition : une fonction à créer, et une relecture à chaque test d'intrusion |
+| R-1 à R-13 | Durées de conservation | registre, § 3 | les durées proposées, à confirmer par l'école avec son juriste |
+| C-1 | Qui relit comme juriste, et quand ? | `conformite.md`, § 13 | un juriste marocain avant le pilote ; le RGPD à la première école de l'UE |
+| C-2 | L'antivirus revient-il avant les mineurs ? | idem | oui, avant la première donnée réelle de mineur |
+| C-3 | Les journaux restent-ils sur le serveur ? | idem | oui pour le pilote, revu avec EXP-08 |
+| C-4 | Les durées R-1 à R-13 | idem | celles du registre |
+| C-5 | Qui tient le registre et la grille à jour ? | idem | une fonction à créer, et une relecture à chaque test d'intrusion |
 
 ## État laissé
 
@@ -66,7 +69,7 @@ QUA-17 : le plan de conformité (loi 09-08, RGPD, OWASP ASVS niveau 2), avec son
 1. Relecture de la branche par le coordinateur (skill `relecture-branche`).
 2. Après la fusion de QUA-16 : fusionner `origin/main`, ajouter le lien du README et la ligne du module, commiter.
 3. Push et PR par le chef.
-4. Réponses du chef à C-1 à C-5 et à R-1 à R-13 ; puis relecture par un juriste (§ 1 de `conformite.md`).
+4. Relecture par un juriste (§ 1 de `conformite.md`), avant le pilote (C-1).
 
 ## Commandes pour le chef de projet
 
@@ -84,8 +87,8 @@ docs/sessions/2026-12-11-doc-qua-17-conformite.md et le plan validé docs/concep
 Les quatre documents sont écrits (docs/plan/conformite.md et trois annexes sous docs/conformite/).
 Reste : si la branche doc/qua-16-prd-app-flow est fusionnée dans main, fusionne origin/main dans ta branche (sans
 réécriture), ajoute le lien de conformite.md dans le tableau des documents de docs/plan/README.md et passe la ligne QUA-17
-de docs/plan/modules/QUA-qualite-docs.md à « documents écrits » ; puis reporte les réponses du chef (C-1 à C-5 de
-conformite.md, R-1 à R-13 du registre) s'il en a donné. Tout défaut exploitable trouvé va au chef en privé, jamais dans
+de docs/plan/modules/QUA-qualite-docs.md à « documents écrits ». Les réponses du chef (C-1 à C-5, R-1 à R-13) sont déjà
+reportées (11 déc.). Tout défaut exploitable trouvé va au chef en privé, jamais dans
 le dépôt avant son correctif. Règles : git add fichier par fichier ; aucune mention de Claude ni d'IA dans les commits ;
 suivi.md non modifié ; jamais de git push.
 ```
