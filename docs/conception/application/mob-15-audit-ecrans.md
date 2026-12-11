@@ -9,6 +9,7 @@
 | Taille | M ; **aucun code** |
 | Source lue | `origin/feat/mob-ab-c` `34152830` (11 déc., 11 h 05), en lecture seule |
 | **Validé** | coordinateur, 11 déc., 13 h 05 (avec ajouts 1 à 4, § 8) |
+| **Audit** | fait le 11 déc. ; réponses du chef aux questions 1 à 4 et 6 à 9 au § 15 |
 
 ## 1. Objet et critère de « terminé »
 
@@ -631,3 +632,17 @@ Chacune avec sa proposition. La question 5 relève du coordinateur (rangement de
 7. **L'arabe** (G10-10, L9). RI-28 [B] veut le français, l'anglais et l'arabe ; C n'a que les deux premiers. *Proposition* : ajouter l'arabe à C après les lots 3 (propriétés logiques) et 7 (textes), traduit et relu par une personne qui le parle, et inscrire d'ici là une exception écrite dans `decisions.md` si C doit être montré avant.
 8. **Masculin générique** (§ 11.1, dernier paragraphe). Une douzaine de phrases s'adressent à l'étudiant au masculin (« vous êtes présent », « Vous êtes prêt »). *Proposition* : des tournures neutres, sans point médian, comme celles du § 11.1.
 9. **Couleurs des scènes de personnage** (G11-7). Le prénom, le score et « Réponse envoyée » s'écrivent dans des couleurs de scène hors charte, dont le contraste n'est vérifié nulle part. *Proposition* : entrer ces couleurs dans `shared/charte/jetons.json`, avec leurs paires de contraste dans le test de la charte.
+
+## 15. Réponses du chef (11 déc., outil de questions)
+
+1. **NativeWind** : C reste en NativeWind, comme exception ; la note du skill `expo-design-system` ne change pas.
+2. **Échelle** : oui à la proposition. La charte gagne deux pas pour le téléphone, 4 et 12 px, et `text-base` passe à 17 px. Le changement de `shared/charte/jetons.json` sort des lots de Cursor : le coordinateur dit qui le fait ; le lot 12 vient après.
+3. **Mot de passe** : gardé après une erreur de réseau ou de serveur ; effacé seulement après un refus des identifiants (G2-3, lot 6).
+4. **Heures** : « 8 h » en français ; en anglais, le réglage du téléphone (« 8 AM » ou « 08:00 ») ; une seule fonction de format (G4-7, G11-3, lot 7).
+5. *Pour le coordinateur* (rangement de `LigneAbsence.jsx` et `Diagrammes.jsx`) : en attente.
+6. **Stage et convention** : « stage » pour ce que l'étudiant déclare et suit (« Aucun stage déclaré ») ; « convention » seulement pour le document (« Convention déposée », « Convention signée ») (G9-9, lot 7).
+7. **Arabe** : ajouté après les lots 3 et 7, traduit et relu par une personne qui parle arabe ; si C est montré avant, une exception écrite dans `decisions.md` (lot 11).
+8. **Masculin générique** : tournures neutres, sans point médian, comme au § 11.1 (lot 7).
+9. **Couleurs des scènes** : entrées dans `shared/charte/jetons.json`, avec leurs paires de contraste dans le test de la charte ; comme pour la réponse 2, le coordinateur dit qui change la charte, et G11-7 suit (lot 2).
+
+Seules les questions 2 et 9 (charte) et 5 (coordinateur) retiennent encore un constat ; les autres lots peuvent partir dans l'ordre du § 13.
