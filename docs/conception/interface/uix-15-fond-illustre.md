@@ -24,3 +24,9 @@ Ajouter une illustration originale et légère au fond de `/applications`. Le ch
 - Refaire le contrôle des logos VIT-09e lorsque leurs SVG arrivent, sur le rendu qui sera alors en vigueur.
 
 Le motif est une proposition générée avec l’outil d’image intégré. Le PNG de l’aperçu pèse 1 218 916 octets. Le fichier WebP de production reste à exporter et à mesurer après approbation.
+
+## Avenant. Nuages de fond
+
+Le chef demande quelques nuages discrets dans le fond d’Applications. Ajouter des dégradés radiaux statiques répartis sur l’écran, en clair et en sombre. Leur bleu vient de la charte. L’illustration des feuilles pliées reste au bas de la page. Les nuages sont appliqués au fond de la route `/applications` et ne chargent aucune image.
+
+Vérifier les captures en clair et en sombre. Contrôler le fond sur Applications et son absence après navigation. Rejouer axe-core et noter le poids du premier chargement.
