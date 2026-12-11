@@ -24,7 +24,7 @@ Chaque point est une question ouverte. La réponse du juriste devient une décis
 5. **Les mineurs** : qui consent, qui reçoit l'information et qui exerce les droits pour un élève mineur. La loi 09-08 n'a pas de règle propre aux mineurs (lecture du texte, à confirmer) ; le RGPD en a (art. 8, considérant 38).
 6. **Les transferts hors du Maroc** (art. 43 et 44) : hébergeur, sauvegardes, push (Expo, Google, Apple), IA, courriel, sonde, contrôle des mots de passe divulgués (§ 4). Lesquels demandent une autorisation de la CNDP ?
 7. **Les bases légales** proposées dans le registre (art. 4 ; RGPD, art. 6), pour une école publique et pour une école privée.
-8. **Les durées de conservation** : celles déjà fixées et les propositions R-1 à R-13 du registre, face aux obligations d'archives scolaires (dossiers, notes, diplômes).
+8. **Les durées de conservation** : celles déjà fixées et celles que le chef a retenues le 11 déc. (R-1 à R-13 du registre), face aux obligations d'archives scolaires (dossiers, notes, diplômes).
 9. **Le contrat de sous-traitance** : ses clauses (09-08, art. 23-2 et 25 ; RGPD, art. 28-3), dont le délai de 24 heures pour prévenir l'école d'une violation (§ 6).
 10. **L'information des personnes** (art. 5 ; RGPD, art. 13 et 14) : le texte à montrer dans le produit, dont celui des tuteurs de stage, qui n'ont pas de compte (T-16).
 11. **La notification d'une violation au Maroc** : la loi 09-08 ne la prévoit pas (lecture du texte) ; la CNDP la demande-t-elle par une délibération ?
@@ -153,8 +153,8 @@ sequenceDiagram
 
 **Ce qui compte le plus avant les mineurs.**
 - **V8, les autorisations** : les droits nommés d'ADM-01 ne sont branchés sur aucune route de `main` (lots b et c en PR) ; documents, stages, anciens et Bibliothèque n'ont aucun droit nommé ; #437 est bloquante (défauts de droits relevés par le coordinateur). Le test d'isolation sur chaque route (EP-12, EP-15, PLA-04) reste à faire.
-- **V14, la protection des données** : aucune exigence n'est entière ; les durées non fixées (registre, § 3) en sont la cause principale.
-- **Les onze « absent »** : antivirus des dépôts (`v5.0.0-5.4.3`, écarté pour BIB-06 le 28 nov.) ; nombre de sessions simultanées (`7.1.2`) et durée maximale d'une session (`7.3.2`) ; révocation des consentements OIDC (`10.7.3`) ; inventaire cryptographique (`11.1.2`) ; TLS entre services internes (`12.3.3`, `12.3.4`) ; filtrage des destinations sortantes (`13.2.5`) ; coffre à secrets (`13.3.1`) ; inventaire des composants (`15.1.2`) ; journaux hors du serveur (`16.4.3`, écarté le 30 oct.).
+- **V14, la protection des données** : aucune exigence n'est entière ; la cause principale : les durées décidées le 11 déc. (registre, § 3) ne sont pas encore codées.
+- **Les onze « absent »** : antivirus des dépôts (`v5.0.0-5.4.3`, écarté pour BIB-06 le 28 nov., à ajouter avant la première donnée de mineur : C-2) ; nombre de sessions simultanées (`7.1.2`) et durée maximale d'une session (`7.3.2`) ; révocation des consentements OIDC (`10.7.3`) ; inventaire cryptographique (`11.1.2`) ; TLS entre services internes (`12.3.3`, `12.3.4`) ; filtrage des destinations sortantes (`13.2.5`) ; coffre à secrets (`13.3.1`) ; inventaire des composants (`15.1.2`) ; journaux hors du serveur (`16.4.3`, écarté le 30 oct., gardé pour le pilote : C-3).
 - **Hors du dépôt** : TLS du relais et horloge du serveur (V12, `16.2.2`) : dans la fiche d'installation.
 
 **Aucun défaut exploitable** n'a été trouvé en écrivant la grille. Les écarts relevés sont au niveau des contrôles.
@@ -184,13 +184,13 @@ Des propositions, sans numéro (plan, question 14) : le chef les inscrit ou non,
 | Contrat de sous-traitance type, avec le juriste | § 1, point 9 ; README, § 6 | S (document) |
 | Mention d'information dans le produit, par rôle, en trois langues | § 5, information ; § 1, point 10 | M |
 | Export « mes données » d'une personne | § 5, accès et portabilité ; EP-12 | M |
-| Purges des durées que le chef fixera (R-1 à R-13), et celle de Q-12 | registre, § 3 ; ASVS V14 | M |
+| Purges des durées fixées le 11 déc. (R-1 à R-13), et celle de Q-12 | registre, § 3 ; ASVS V14 | M |
 | Modèle d'AIPD pré-rempli pour l'école | § 7 | M (document) |
 | Procédure de violation et registre des violations de l'exploitant | § 6 | S (document) |
 | Registre tenu à jour : un test compare `backend/models/` à la table du registre ; toute PR qui ajoute un modèle de données personnelles met à jour le registre | registre, § 4 | S |
 | Sessions : durée maximale et règle des sessions simultanées | `v5.0.0-7.1.2`, `7.3.2` | S |
 | Codes de secours avec une empreinte lente salée | `v5.0.0-6.5.2` | S |
-| Antivirus des fichiers déposés avant les mineurs (revoir BIB-06) | `v5.0.0-5.4.3` | M |
+| Antivirus des fichiers déposés par les élèves, avant la première donnée de mineur (C-2 ; revoir BIB-06) | `v5.0.0-5.4.3` | M |
 | Inventaire cryptographique, politique des clés, inventaire des composants en CI | `v5.0.0-11.1.1`, `11.1.2`, `15.1.2` | S |
 | Refus d'autorisation dans le journal de sécurité | `v5.0.0-16.3.2` | S |
 | Aide à la saisie des textes libres (raison d'indisponibilité, motif de report), pour qu'on n'y écrive pas de santé | registre, T-04, T-05 | S |
@@ -213,11 +213,11 @@ Hors du registre, qui est celui du produit (plan, question 15). L'éditeur y est
 4. **Le numéro Q-12 sert deux fois** dans `decisions.md` (lignes 133 et 153).
 5. **Purges sur la base par défaut seulement** (journal de sécurité, limiteurs, appel hors ligne, quiz par IA, fichiers de devoirs : `server.js`) : sans effet pour une école seule ; à reprendre avant une deuxième (I-7).
 
-## 13. Questions au chef
+## 13. Décisions du chef
 
-Chacune avec sa proposition. Les durées R-1 à R-13 sont dans le [registre](../conformite/registre-traitements.md), § 3.
+Le chef a retenu les cinq propositions le 11 déc., avec les durées R-1 à R-13 du [registre](../conformite/registre-traitements.md), § 3. Le coordinateur les reporte dans `decisions.md`.
 
-| N° | Question | Proposition |
+| N° | Question | Décision (chef, 11 déc.) |
 |---|---|---|
 | C-1 | Qui relit ce document comme juriste, et quand ? | un juriste du droit marocain (loi 09-08, CNDP) **avant le pilote** ; le RGPD à la première école de l'UE |
 | C-2 | L'antivirus, écarté pour BIB-06 le 28 nov., revient-il avant les mineurs ? | oui : avant la première donnée réelle de mineur, pour les dépôts des élèves |
