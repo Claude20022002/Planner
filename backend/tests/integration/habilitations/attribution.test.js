@@ -65,6 +65,9 @@ test("les cumuls refusés portent leur code (§ 4.1)", async () => {
     expect([sansPortee.status, sansPortee.body.code]).toEqual([400, "portee_requise"]);
     const sansFin = await essai({ roles: ["observateur"], portees: [{ role: "observateur", type: "ecole" }] });
     expect([sansFin.status, sansFin.body.code]).toEqual([400, "date_fin_requise"]);
+    // Date absurde : refusée avant toute écriture, jamais une erreur de base (500)
+    const finAbsurde = await essai({ roles: ["observateur"], portees: [{ role: "observateur", type: "ecole" }], fin_le: "99999-12-31" });
+    expect([finAbsurde.status, finAbsurde.body.code]).toEqual([400, "date_fin_invalide"]);
     const filiereInconnue = await essai({ roles: ["enseignant"], portees: [{ role: "enseignant", type: "filiere", id_filiere: 999999 }] });
     expect([filiereInconnue.status, filiereInconnue.body.code]).toEqual([400, "portee_invalide"]);
 });
@@ -76,18 +79,27 @@ test("une liste qui n'en est pas une est refusée en 400, jamais une panne", asy
     expect([rolesTexte.status, rolesTexte.body.code]).toEqual([400, "roles_invalides"]);
     const porteesTexte = await client.send("put", `/api/users/${cible.id_user}/roles`, { roles: ["enseignant"], portees: "ecole" });
     expect([porteesTexte.status, porteesTexte.body.code]).toEqual([400, "portees_invalides"]);
+    // Un élément nul n'est pas une portée : refusé en 400, jamais déstructuré à vide
+    const porteeNulle = await client.send("put", `/api/users/${cible.id_user}/roles`, { roles: ["enseignant"], portees: [null] });
+    expect([porteeNulle.status, porteeNulle.body.code]).toEqual([400, "portee_invalide"]);
+    // Le niveau est stocké en VARCHAR(255) : au-delà, refus en 400 plutôt qu'une erreur de base
+    const niveauLong = await client.send("put", `/api/users/${cible.id_user}/roles`, {
+        roles: ["resp_pedagogique"],
+        portees: [{ role: "resp_pedagogique", type: "filiere_niveau", id_filiere: filiere.id_filiere, niveau: "N".repeat(256) }],
+    });
+    expect([niveauLong.status, niveauLong.body.code]).toEqual([400, "portee_invalide"]);
 });
 
 test("un rôle à portée s'écrit avec sa portée, au journal et dans les responsables de filière", async () => {
     const client = await connecte(admin);
     const cible = await createUser("enseignant");
     const res = await client.send("put", `/api/users/${cible.id_user}/roles`, {
-        roles: ["enseignant", "resp_planification"],
-        portees: [{ role: "resp_planification", type: "filiere", id_filiere: filiere.id_filiere }],
+        roles: ["enseignant", "resp_pedagogique"],
+        portees: [{ role: "resp_pedagogique", type: "filiere", id_filiere: filiere.id_filiere }],
     });
     expect(res.status).toBe(200);
-    expect(res.body.roles.sort()).toEqual(["enseignant", "resp_planification"]);
-    expect(res.body.portees).toEqual([{ role: "resp_planification", type: "filiere", id_filiere: filiere.id_filiere, niveau: null, cycle: null }]);
+    expect(res.body.roles.sort()).toEqual(["enseignant", "resp_pedagogique"]);
+    expect(res.body.portees).toEqual([{ role: "resp_pedagogique", type: "filiere", id_filiere: filiere.id_filiere, niveau: null, cycle: null }]);
     expect(res.body.fin_le).toBeNull();
     // Relecture indépendante : les deux images d'avant restent d'accord
     expect((await ResponsableFiliere.count({ where: { id_user: cible.id_user, id_filiere: filiere.id_filiere } }))).toBe(1);
@@ -102,7 +114,20 @@ test("un rôle à portée s'écrit avec sa portée, au journal et dans les respo
     expect(retrait.body.roles).toEqual(["enseignant"]);
     expect((await ResponsableFiliere.count({ where: { id_user: cible.id_user } }))).toBe(0);
     const apres = await JournalSecurite.findAll({ where: { id_user: cible.id_user, evenement: "role_retire" } });
-    expect(apres.map((e) => e.details.role)).toEqual(["resp_planification"]);
+    expect(apres.map((e) => e.details.role)).toEqual(["resp_pedagogique"]);
+});
+
+test("seule la portée du rôle 4 se nomme responsable de filière, pas celle du rôle 9", async () => {
+    const client = await connecte(admin);
+    const cible = await createUser("enseignant");
+    const res = await client.send("put", `/api/users/${cible.id_user}/roles`, {
+        roles: ["enseignant", "resp_planification"],
+        portees: [{ role: "resp_planification", type: "filiere", id_filiere: filiere.id_filiere }],
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.portees).toEqual([{ role: "resp_planification", type: "filiere", id_filiere: filiere.id_filiere, niveau: null, cycle: null }]);
+    // La portée vit dans PorteeRole ; ResponsablesFilieres ne reçoit que le rôle 4
+    expect(await ResponsableFiliere.count({ where: { id_user: cible.id_user } })).toBe(0);
 });
 
 test("l'observateur porte une date de fin et devient « personnel » (§ 4.6, V2)", async () => {

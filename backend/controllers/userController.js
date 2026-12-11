@@ -9,6 +9,7 @@ import { contexteDe, journaliser } from "../services/journalSecurite.js";
 import { changerActif } from "../services/desactivation/desactivation.js";
 import { aUnHistorique } from "../services/desactivation/regles.js";
 import { ErreurMetier } from "../services/planning/enseignements.js";
+import { estCompteGere } from "../services/habilitations/roles.js";
 import { accorder } from "../../shared/accords.js";
 
 // Champs dont un changement est une décision de sécurité (journalisée avec avant / après)
@@ -94,6 +95,12 @@ export const updateUser = asyncHandler(async (req, res) => {
     // restent au titulaire.
     const isAdmin = req.user.role === "admin";
     const updateData = pick(req.body, isAdmin ? ADMIN_EDITABLE_FIELDS : SELF_EDITABLE_FIELDS);
+
+    // Un compte géré tient ses rôles de l'attribution (ADM-01, § 4.6) : l'ancien formulaire ne les
+    // change pas. Un rôle identique reste accepté, les clients renvoyant l'objet entier.
+    if ("role" in updateData && updateData.role !== user.role && (await estCompteGere(user.id_user))) {
+        throw new ErreurMetier("Les rôles de ce compte sont attribués : changez-les depuis l'écran des rôles", 409, "role_gere");
+    }
 
     // Si l'identifiant est modifié, vérifier qu'il n'est pas déjà pris (c'est la clé de connexion)
     if (updateData.identifiant !== undefined) {
