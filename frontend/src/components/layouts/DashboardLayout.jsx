@@ -26,6 +26,7 @@ import LienEvitement, { ID_CONTENU } from './LienEvitement';
 import OngletsDuBas from './OngletsDuBas';
 import MenuApplication from '../applications/MenuApplication';
 import CompteApplications from '../applications/CompteApplications';
+import fondApplications from '../applications/fond-applications.webp';
 import { construireApplications, trouverApplication } from '../applications/catalogue';
 import { Link as RouterLink } from 'react-router-dom';
 import { bottomTabsFor, cleDuTitre, navigationFor } from './navigation';
@@ -238,6 +239,27 @@ function ContenuDashboard({ children }) {
         >
           {children}
         </Box>
+        {accueilApplications && (
+          <Box
+            component="img"
+            src={fondApplications}
+            alt=""
+            width={640}
+            height={427}
+            fetchPriority="low"
+            decoding="async"
+            data-illustration-applications=""
+            sx={(theme) => ({
+              alignSelf: 'flex-end',
+              inlineSize: { xs: 'min(48vw, 12rem)', sm: 'min(36vw, 25rem)', lg: 'min(35vw, 31rem)' },
+              blockSize: 'auto',
+              marginInlineEnd: { xs: 2, md: 4 },
+              marginBlockEnd: { xs: 2, md: 3 },
+              opacity: theme.palette.mode === 'dark' ? 0.32 : 0.72,
+              pointerEvents: 'none',
+            })}
+          />
+        )}
       </Box>
 
       {showBottomTabs && <OngletsDuBas onglets={bottomTabs} nonLues={unread} aller={go} />}

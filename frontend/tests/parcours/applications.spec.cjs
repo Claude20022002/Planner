@@ -65,6 +65,10 @@ test('administration à 1440 px : le clavier ouvre une tuile en anglais et en mo
   const nav = page.getByRole('navigation', { name: 'Available applications' });
   const personnes = nav.getByRole('link', { name: 'People', exact: true });
   await expect(personnes).toBeVisible();
+  const illustration = page.locator('[data-illustration-applications]');
+  await expect(illustration).toHaveAttribute('alt', '');
+  await expect(illustration).toHaveAttribute('fetchpriority', 'low');
+  await expect.poll(() => illustration.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
   await verifierAccessibilite(page);
   await expect(nav.getByRole('list')).toHaveCSS('--colonnes-applications', '6');
   await page.getByRole('searchbox').press('Tab');
@@ -74,6 +78,7 @@ test('administration à 1440 px : le clavier ouvre une tuile en anglais et en mo
   await expect(personnes).toBeFocused();
   await personnes.press('Enter');
   await expect(page).toHaveURL(/\/gestion\/utilisateurs$/);
+  await expect(illustration).toHaveCount(0);
 });
 
 test('enseignant : grille à 390 px avec mouvement réduit et sans gestion des personnes', async ({ page }) => {
@@ -169,6 +174,11 @@ test('320 px : la barre et les tuiles tiennent au toucher et avec un zoom de 200
     }
     await expect(page.locator('main .MuiInputBase-root')).toHaveCSS('min-block-size', '44px');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    const illustration = page.locator('[data-illustration-applications]');
+    await expect(illustration).toBeVisible();
+    const [cadreIllustration, cadreGrille] = await Promise.all([illustration.boundingBox(), nav.boundingBox()]);
+    expect(cadreIllustration.y).toBeGreaterThanOrEqual(cadreGrille.y + cadreGrille.height);
+    expect(cadreIllustration.x + cadreIllustration.width).toBeLessThanOrEqual(320);
     const compte = page.getByRole('button', { name: 'Votre compte' });
     await compte.tap();
     await expect(page.getByRole('button', { name: 'Se déconnecter' })).toBeVisible();
