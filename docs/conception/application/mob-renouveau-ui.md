@@ -469,5 +469,6 @@ Toutes tranchées le 9 décembre 2026, en conversation, avec le visa du plan.
 | **`useScan` ne lit pas `expo-camera`** | la caméra et la permission restent dans la route ; le hook ne fait que l'aiguillage et le résultat, ce qui le rend testable sans caméra | rien |
 | **Un verrou de plus que l'existant** : le résultat affiché est aussi gardé en référence | l'existant ne bloque une nouvelle lecture qu'avec l'état du rendu, qui peut être en retard d'un rendu ; ici le verrou est en référence, et le résultat remis à zéro par « Scanner un autre code » | rien |
 | **Le message d'un échec réseau est distinct** | décision du chef : icône « sans réseau » et texte `scan.horsLigne`, jamais le message d'un refus ; un test vérifie qu'un code `RESEAU` ne produit pas le texte du refus | rien |
+| **Les deux couleurs de la barre du navigateur intégré viennent du renouveau** | `ouvrirSurLeWeb` et `ouvrirPartie` attendent `couleurs.cadre` et `couleurs.surCadre`, que le thème de l'existant définit et que la charte n'a pas ; le scan les tire de ses propres jetons (fond sombre et blanc, 17,46:1), pour que la barre reste sombre comme l'écran qu'elle recouvre | rien |
 
 **Vérifications de l'étape 6** : `npm test` vert ; `npx expo lint` sans erreur (3 avertissements déjà présents dans `src/i18n.js`) ; `node scripts/verifier-neutre.mjs` vert.
