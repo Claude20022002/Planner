@@ -71,7 +71,21 @@ test('administration à 1440 px : le clavier ouvre une tuile en anglais et en mo
   await expect.poll(() => illustration.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
   await verifierAccessibilite(page);
   await expect(nav.getByRole('list')).toHaveCSS('--colonnes-applications', '6');
-  await page.getByRole('searchbox').press('Tab');
+  const tuiles = nav.locator('[data-tuile-application]');
+  await expect(tuiles).toHaveCount(5);
+  const premiere = await tuiles.first().boundingBox();
+  const derniere = await tuiles.last().boundingBox();
+  const axe = (premiere.x + derniere.x + derniere.width) / 2;
+  expect(Math.abs(axe - 720)).toBeLessThan(1);
+
+  const recherche = page.getByRole('searchbox');
+  await recherche.fill('People');
+  await expect(tuiles).toHaveCount(1);
+  const resultat = await tuiles.first().boundingBox();
+  expect(Math.abs(resultat.x + resultat.width / 2 - axe)).toBeLessThan(1);
+  await recherche.clear();
+  await expect(tuiles).toHaveCount(5);
+  await recherche.press('Tab');
   await expect(nav.getByRole('link').first()).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
@@ -139,6 +153,10 @@ test('grille à trois colonnes en RTL : les flèches respectent le sens visuel e
   await expect(liens).toHaveCount(5);
   await expect(nav.getByRole('list')).toHaveCSS('--colonnes-applications', '3');
   expect((await liens.nth(0).boundingBox()).x).toBeGreaterThan((await liens.nth(1).boundingBox()).x);
+  const tuiles = nav.locator('[data-tuile-application]');
+  const debutRangee = await tuiles.nth(3).boundingBox();
+  const finRangee = await tuiles.nth(4).boundingBox();
+  expect(Math.abs((finRangee.x + debutRangee.x + debutRangee.width) / 2 - 350)).toBeLessThan(1);
 
   const recherche = page.getByRole('searchbox');
   await recherche.press('Tab');

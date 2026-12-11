@@ -1,4 +1,4 @@
-/** Dispose les applications autorisées et pilote les déplacements entre leurs liens. */
+/** Centre les tuiles et gère la navigation entre leurs liens. */
 import { useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { Box, Link } from '@mui/material';
@@ -31,13 +31,16 @@ export default function GrilleApplications({ applications, enRecherche }) {
         role="list"
         onKeyDown={deplacerFocus}
         sx={(theme) => ({
-          display: 'grid',
-          '--colonnes-applications': 1,
-          [`@media (700px <= width < ${theme.breakpoints.values.lg}px)`]: { '--colonnes-applications': 3 },
-          [theme.breakpoints.up('lg')]: { '--colonnes-applications': 6 },
-          gridTemplateColumns: 'repeat(var(--colonnes-applications), minmax(0, 1fr))',
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'center',
           alignItems: 'start',
-          gap: { xs: 3, md: 4 },
+          '--colonnes-applications': 1,
+          '--ecart-applications': theme.spacing(3),
+          [`@media (700px <= width < ${theme.breakpoints.values.lg}px)`]: { '--colonnes-applications': 3 },
+          [theme.breakpoints.up('md')]: { '--ecart-applications': theme.spacing(4) },
+          [theme.breakpoints.up('lg')]: { '--colonnes-applications': 6 },
+          gap: 'var(--ecart-applications)',
           padding: 0,
           margin: 0,
           listStyle: 'none',
@@ -48,7 +51,11 @@ export default function GrilleApplications({ applications, enRecherche }) {
             key={app.id}
             component="li"
             onFocus={() => choisirApplication(app.id)}
-            sx={{ minInlineSize: 0, textAlign: 'center' }}
+            sx={{
+              flexBasis: 'calc((100% + var(--ecart-applications)) / var(--colonnes-applications) - var(--ecart-applications))',
+              minInlineSize: 0,
+              textAlign: 'center',
+            }}
           >
             <TuileApplication
               application={app}

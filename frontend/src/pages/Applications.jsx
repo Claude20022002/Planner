@@ -24,13 +24,13 @@ export default function Applications() {
 
   return (
     <DashboardLayout>
-      <Box sx={{ maxInlineSize: '68rem', marginInline: 'auto', paddingBlock: { xs: 2, md: 4 } }}>
+      <Box sx={{ maxInlineSize: '68rem', marginInline: 'auto', paddingBlock: { xs: 2, md: 4 }, textAlign: 'center' }}>
         <EnteteApplications prenom={user?.prenom} />
         {catalogue.length === 0 ? (
           <Typography role="status">{t('applications.catalogueVide')}</Typography>
         ) : (
           <>
-            <Box sx={{ maxInlineSize: '34rem', marginBlockEnd: { xs: 3, md: 4 } }}>
+            <Box sx={{ maxInlineSize: '34rem', marginInline: 'auto', marginBlockEnd: { xs: 3, md: 4 } }}>
               <TextField
                 type="search"
                 fullWidth
