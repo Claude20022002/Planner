@@ -14,7 +14,7 @@ const i18n = require('../src/i18n').default;
 
 const RACINE = path.join(__dirname, '..');
 const DOSSIERS = [path.join('src', 'renouveau'), path.join('src', 'app', 'renouveau')];
-const ROUTES = ['_layout.jsx', 'index.jsx', 'connexion.jsx', 'tableau.jsx', 'semaine.jsx', 'apercu.jsx'];
+const ROUTES = ['_layout.jsx', 'index.jsx', 'connexion.jsx', 'tableau.jsx', 'semaine.jsx', 'scan.jsx', 'apercu.jsx'];
 const ENTREES = ['connexion', 'tableau', 'semaine', 'scan', 'alertes', 'apercu'];
 const VARIANTES = ['titreEcran', 'titre', 'intertitre', 'corps', 'secondaire', 'legende', 'heure', 'compte'];
 const TYPES_SEMAINE = ['vacances', 'ferie', 'examen', 'ramadan', 'stage', 'autre'];
