@@ -223,11 +223,11 @@ Le motif (libellé et texte) n'apparaît que pour `bloquee` et `refusee`, sur la
 
 | | |
 |---|---|
-| **Validé** | |
+| **Validé** | Validé : coordinateur, 11 déc. (avec ajouts 1 à 7) |
 
-Aucun code de cette section avant la ligne « Validé ». Le lot 1 est sur la branche depuis la fusion de `origin/main` (`79e1be90`, #478) : [docs/api/justificatifs.md](../../api/justificatifs.md) et [vsc-03a-justificatifs-absence.md](../vie-scolaire/vsc-03a-justificatifs-absence.md), § 4, § 5 « Lot 2 · téléphone », § 7, § 8. L'écran reste celui de la version C, Études > Absences. L'étudiant n'appelle pas les gestes de la scolarité (file, décision, guichet, lecture du fichier).
+Aucun code de cette section avant la ligne « Validé ». Le lot 1 est sur la branche depuis la fusion de `origin/main` (`79e1be90`, #478) : [docs/api/justificatifs.md](../../api/justificatifs.md) et [vsc-03a-justificatifs-absence.md](../vie-scolaire/vsc-03a-justificatifs-absence.md), § 4, § 5 « Lot 2 · téléphone », § 7, § 8. L'écran reste celui de la version C, Études > Absences. Pas de socle séparé sur `main`. L'étudiant n'appelle pas les gestes de la scolarité (file, décision, guichet, lecture du fichier).
 
-La fonction est éteinte par défaut. Tant que `JUSTIFICATIFS_ACTIFS` n'est pas `"true"`, chaque route répond 404, message « Ressource introuvable ». L'écran Absences ne montre alors pas la liste. `shared/fonctions.js` n'est pas dans les fichiers permis : le téléphone apprend l'extinction par ce 404, il n'ajoute pas de clé.
+La fonction est éteinte par défaut. Tant que `JUSTIFICATIFS_ACTIFS` n'est pas `"true"`, chaque route répond 404 sans code, message « Ressource introuvable ». L'écran dit alors « Cette fonction n'est pas encore ouverte dans votre école » et ne réessaie pas ; la tuile disparaît. `shared/fonctions.js` n'est pas dans les fichiers permis : le téléphone apprend l'extinction par ce 404, il n'ajoute pas de clé.
 
 ### La liste
 
@@ -245,15 +245,17 @@ Le taux de présence de l'écran actuel se calculait sur le téléphone (présen
 
 La liste ne se relit pas hors connexion (plan VSC-03a, § 7 ter B). L'écran cesse d'utiliser `useEcranEtudes` pour elle, parce que ce crochet écrit toujours une copie. `cache.js` et `useEcranEtudes.js` ne sont pas modifiés.
 
-La tuile Absences est déclarée dans `navigation/rubriques.js` et dessinée par `(onglets)/etudes.jsx`. Ces deux fichiers ne sont pas dans la liste permise. Au visa : les y ajouter, pour retirer la tuile quand les routes répondent 404. Proposition : oui, la tuile seulement.
+La tuile Absences est déclarée dans `navigation/rubriques.js` et dessinée par `(onglets)/etudes.jsx`. Ces deux fichiers sont permis pour cette tuile seulement (ajout 1). Elle disparaît quand les routes répondent 404 sans code. Les autres tuiles ne changent pas.
 
 ### Le dépôt
 
-Écran `mobile/src/app/etudes/deposer.jsx`, ouvert depuis la liste. L'étudiant choisit de 1 à 30 absences dont `peut_deposer` est vrai. Il joint une photo ou un PDF, un seul fichier.
+Écran `mobile/src/app/etudes/deposer.jsx`, ouvert depuis la liste. L'étudiant choisit de 1 à 30 absences dont `peut_deposer` est vrai. Il joint un seul fichier, par l'un de ces trois gestes (ajout 2) : « Prendre une photo » (appareil, autorisation demandée au moment du geste ; `expo-image-picker` est déjà là), « Choisir une photo », « Choisir un PDF ».
 
-La photo passe par `reduirePhoto` de `stage/photo.js`, sans modifier ce fichier (JPEG, 1 600 px, 2 Mo). Le PDF passe par `expo-document-picker` (question 13, acceptée par le chef). `package.json`, `package-lock.json` et `app.json` ne gagnent que cette dépendance et son texte d'autorisation.
+La réduction passe par `reduirePhoto` de `stage/photo.js`, sans modifier ce fichier (JPEG, 1 600 px, 2 Mo). Si la prise de vue l'exige, une petite fonction vit dans `mobile/src/justificatifs/`. Le PDF passe par `expo-document-picker` (question 13, acceptée par le chef). La dépendance est déjà dans le téléphone : `package.json`, `package-lock.json` et `app.json` ne changent pas pour elle.
 
-L'envoi est `POST /api/justificatifs?seances=12,13`, corps brut, `Content-Type` du fichier. Aucun nom de fichier. Aucune file d'envoi. Après un envoi réussi, la copie locale du fichier est effacée : un justificatif peut être une donnée de santé. Hors connexion, le bouton Envoyer est désactivé, avec la raison. Le choix des absences reste à l'écran.
+Aucun aperçu en grand (ajout 4) : une vignette et le poids suffisent.
+
+L'envoi est `POST /api/justificatifs?seances=12,13`, corps brut, `Content-Type` du fichier. Aucun nom de fichier. Aucune file d'envoi. La copie locale (sélecteur de PDF et photo réduite) est effacée après un envoi réussi, à l'abandon et à la fermeture de l'écran (ajout 3) : un justificatif peut être une donnée de santé. Un test le prouve. Après un envoi réussi (ajout 5) : retour à la liste relue, l'absence passe à « en attente », message « Envoyé » sans détail. Hors connexion, le bouton Envoyer est désactivé, avec la raison. Le choix des absences reste à l'écran.
 
 L'étudiant n'écrit aucun commentaire.
 
@@ -279,7 +281,7 @@ L'écran réagit au `code`, et montre le texte en français et en anglais. Le fr
 | 409 | `DEJA_TRAITE` | « Ce justificatif est déjà traité : il ne se retire plus » |
 | 413 | | « Fichier trop volumineux : 5 Mo au plus » |
 | 415 | | « Fichier : PDF, JPEG, PNG ou WebP seulement » |
-| 404 | | fonction éteinte : « Ressource introuvable », l'entrée ne montre plus la liste |
+| 404 | | fonction éteinte, sans code (ajout 6) : « Cette fonction n'est pas encore ouverte dans votre école ». L'écran ne réessaie pas. La tuile disparaît. |
 | 404 | `ABSENCE_INTROUVABLE` | « Absence introuvable » |
 | 404 | `JUSTIFICATIF_INTROUVABLE` | « Justificatif introuvable » |
 | 429 | | « Vous avez déjà déposé 10 justificatifs cette heure : réessayez plus tard. » |
@@ -292,12 +294,12 @@ Le serveur pose `lien: "/absences"` sur la notification de l'étudiant (`decisio
 
 ### Textes et tests
 
-Les phrases vivent dans `mobile/src/justificatifs/textes.fr.js` et `textes.en.js`. `i18n.js` ne reçoit qu'une ligne d'import.
+Les phrases vivent dans `mobile/src/justificatifs/textes.fr.js` et `textes.en.js`, en français et en anglais seulement (ajout 7). `i18n.js` ne reçoit qu'une ligne d'import.
 
 Tests dans `mobile/__tests__/justificatifs*.test.js` :
 
 - règles : une absence sans `peut_deposer` n'est pas cochable ; 31 absences ne partent pas ; le motif n'est rendu que pour `refusee` ; hors connexion, Envoyer est désactivé ;
 - API : les quatre routes de l'étudiant, corps brut, aucun nom de fichier, aucun `id_user` ;
-- dépôt : la photo appelle `reduirePhoto` ; le PDF passe par le sélecteur ; après l'envoi, plus de copie locale ; aucune file.
+- dépôt : la photo appelle `reduirePhoto` ; le PDF passe par le sélecteur ; après l'envoi, à l'abandon et à la fermeture, plus de copie locale ; aucune file.
 
 EP-18. A : l'étudiant sans téléphone dépose au guichet, lot 3 du site, pas dans cet écran. B : connexion coupée, bouton désactivé et raison dite, choix gardé, rien en arrière-plan, liste non relue hors ligne. C : ni projecteur ni imprimante ; photo ou PDF depuis le téléphone. Largeur 320 et texte à 200 % : les lignes s'empilent, comme l'écran actuel.
