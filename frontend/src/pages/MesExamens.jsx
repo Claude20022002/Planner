@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Paper, Stack, Typography } from '@mui/material';
+import { Box, Button, Paper, Stack, Typography } from '@mui/material';
+import { Print } from '@mui/icons-material';
 import DashboardLayout from '../components/layouts/DashboardLayout';
 import EmptyState from '../design-system/components/EmptyState';
 import { TableSkeleton } from '../design-system/components/PremiumSkeleton';
@@ -10,13 +11,17 @@ import { useToast } from '../contexts/ToastContext';
 import { ds } from '../design-system/tokens';
 import { aujourdhui } from '../../../shared/dates.js';
 import { localeEcran } from '../utils/dates';
+import ImpressionsEpreuve from '../components/examens/ImpressionsEpreuve';
+import { ouvrirImpression } from '../components/examens/impression';
+import { langueImpression, pageConvocations } from '../utils/imprimerConvocations';
 
 const hhmm = (h) => String(h || '').slice(0, 5);
 
 /**
  * Épreuves publiées qui me concernent : mes surveillances (personnel de l'administration, avec la
  * salle où je surveille) ou mes examens (étudiant, épreuves de mon groupe et des groupes qui le
- * contiennent). Les enseignants ne surveillent pas.
+ * contiennent). Les enseignants ne surveillent pas. L'étudiant y lit sa convocation (sa salle, sa place, son
+ * heure) et l'imprime ; le surveillant y imprime les listes de l'épreuve (EDT-06).
  */
 export default function MesExamens() {
     const { t, i18n } = useTranslation();
@@ -37,6 +42,13 @@ export default function MesExamens() {
     }, [surveillant, t, toast]);
 
     const aVenir = examens.filter((e) => e.date >= aujourdhui());
+
+    // Ma convocation, dans la langue de l'écran (EDT-06, question 11)
+    const imprimerMa = async (e) => {
+        const examen = { titre: e.titre, cours: e.cours ? { code: e.cours.code_cours, nom: e.cours.nom_cours } : null, date: e.date, heure_debut: hhmm(e.heure_debut), heure_fin: hhmm(e.heure_fin), heure_convocation: e.convocation.heure_convocation };
+        const ouverte = await ouvrirImpression((identite) => pageConvocations({ examen, convocations: [e.convocation], ...identite, langue: langueImpression(i18n.language) }));
+        if (!ouverte) toast.error(t('convocations.ecran.fenetre'));
+    };
 
     return (
         <DashboardLayout>
@@ -70,9 +82,21 @@ export default function MesExamens() {
                                             {e.cours?.code_cours} · {e.groupes.map((g) => g.nom_groupe).join(', ')}
                                         </Typography>
                                     </Box>
-                                    <Typography variant="body2" sx={{ fontFamily: ds.font.board, fontWeight: 600 }}>
-                                        {mesSalles.filter(Boolean).join(' · ')}
-                                    </Typography>
+                                    {e.convocation ? (
+                                        <Stack spacing={0.5} sx={{ alignItems: { sm: 'flex-end' } }}>
+                                            <Typography variant="body2" sx={{ fontFamily: ds.font.board, fontWeight: 600 }}>
+                                                {t('convocations.ecran.maConvocation', { salle: e.convocation.salle, place: e.convocation.place, heure: e.convocation.heure_convocation })}
+                                            </Typography>
+                                            <Button size="small" variant="outlined" startIcon={<Print fontSize="small" />} onClick={() => imprimerMa(e)} sx={{ minHeight: 44 }}>
+                                                {t('convocations.ecran.imprimerMa')}
+                                            </Button>
+                                        </Stack>
+                                    ) : (
+                                        <Typography variant="body2" sx={{ fontFamily: ds.font.board, fontWeight: 600 }}>
+                                            {mesSalles.filter(Boolean).join(' · ')}
+                                        </Typography>
+                                    )}
+                                    {surveillant && <ImpressionsEpreuve examen={e} />}
                                 </Stack>
                             );
                         })}

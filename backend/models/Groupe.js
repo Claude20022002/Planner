@@ -28,6 +28,7 @@ const Groupe = sequelize.define(
         },
         // Année universitaire du groupe (lot ME-18), tenue à jour depuis annee_scolaire par le crochet ci-dessous
         id_annee: DataTypes.INTEGER,
+        questions_classe_eligibles: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
         id_filiere: {
             type: DataTypes.INTEGER,
             allowNull: false,

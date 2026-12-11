@@ -1,3 +1,4 @@
+import { verifierRefusDepot } from "../helpers/fichiers.js";
 import { Sequelize } from "sequelize";
 import sequelize from "../../config/db.js";
 import { anonymous, closeDatabase, createUser, loginAs, resetDatabase } from "./helpers/testApp.js";
@@ -32,7 +33,6 @@ const AVIS = {
 };
 
 const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(64)]);
-const TROIS_MO = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(3 * 1024 * 1024)]);
 const PDF = Buffer.from("%PDF-1.7\ndeguisé en jpg\n");
 
 const poserPhoto = (session, id, contenu, type = "image/jpeg") =>
@@ -174,13 +174,13 @@ describe("photo", () => {
         expect(new URL(lien.body.url).pathname).toBe(`/planner/${ligne.cle_photo}`);
     });
 
-    test("un PDF déguisé en JPEG : 415 ; 3 Mo : 413 ; aucun objet déposé", async () => {
+    test("un PDF déguisé en JPEG et les autres dépôts invalides sont refusés sans objet", async () => {
         const auteur = await createUser("etudiant");
         const session = await loginAs(auteur);
         const avis = (await session.send("post", ROUTE, AVIS)).body.avis;
 
-        expect((await poserPhoto(session, avis.id, PDF)).status).toBe(415);
-        expect((await poserPhoto(session, avis.id, TROIS_MO)).status).toBe(413);
+        expect((await poserPhoto(session, avis.id, PDF)).status).toBe(400);
+        await verifierRefusDepot((contenu, type) => poserPhoto(session, avis.id, contenu, type), { typeAccepte: "image/jpeg", tailleMax: 2 * 1024 * 1024 });
         expect(faux.appels).toHaveLength(0);
         expect((await AvisStage.findByPk(avis.id)).cle_photo).toBeNull();
     });

@@ -1,4 +1,5 @@
 import express from "express";
+import { lireDepot } from "../utils/depotFichier.js";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { enTetesTelechargement } from "../utils/fichiers.js";
@@ -76,10 +77,10 @@ router.post("/:id/relancer", planification(async (req, res) => {
 }));
 
 // Corps brut limité à 5 Mo (+ marge) ; au-delà, 413 avant toute lecture en base
-const corpsBrut = express.raw({ type: TYPES_PIECE, limit: TAILLE_MAX_PIECE + 1024 });
+const lirePiece = lireDepot({ types: TYPES_PIECE, tailleMax: TAILLE_MAX_PIECE, libelle: "pièce jointe de 5 Mo au plus" });
 router.put(
     "/:id/piece-jointe",
-    (req, res, next) => corpsBrut(req, res, (err) => (err ? res.status(err.status === 413 ? 413 : 400).json({ message: err.status === 413 ? "Pièce jointe : 5 Mo au plus" : "Fichier illisible" }) : next())),
+    lirePiece,
     planification(async (req, res) => {
         const contenu = Buffer.isBuffer(req.body) ? req.body : null;
         res.json(await deposerPieceJointe(req.user, idAnnonce(req), { contenu, type: req.get("Content-Type"), nom: req.query.nom }));

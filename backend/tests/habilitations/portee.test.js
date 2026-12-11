@@ -1,5 +1,5 @@
 // ADM-01 (plan, § 8.1 ; avenant des douze rôles) : la portée des rôles 4, 9 et 11.
-import { couplesDansPortee, normaliserPortee, objetDansPortee } from "../../services/habilitations/portee.js";
+import { conditionPortee, couplesDansPortee, normaliserPortee, objetDansPortee } from "../../services/habilitations/portee.js";
 import { compte } from "./compte.js";
 
 const objet = (id_filiere, niveau, cycle = "licence") => ({ id_filiere, niveau, cycle });
@@ -59,6 +59,14 @@ test("objetDansPortee : refus par défaut, et le droit est obligatoire", () => {
     expect(objetDansPortee(compte(["resp_pedagogique"]), [objet(2, "L3")], "referentiel.ecrire")).toBe(false);
     expect(objetDansPortee(compte(["scolarite"]), [objet(2, "L3")], "referentiel.ecrire")).toBe(false);
     expect(() => objetDansPortee(compte(["resp_pedagogique"], [{ type: "ecole" }]), [objet(2, "L3")])).toThrow(/droit/);
+});
+
+test("conditionPortee : le droit est obligatoire, comme objetDansPortee", async () => {
+    const user = compte(["resp_pedagogique"], [{ type: "ecole" }]);
+    await expect(conditionPortee(user)).rejects.toThrow(/droit/);
+    await expect(conditionPortee(user, {})).rejects.toThrow(/droit/);
+    // Portée école : aucun filtre, et aucune requête sur les filières
+    await expect(conditionPortee(user, { droit: "referentiel.ecrire" })).resolves.toBeNull();
 });
 
 test("une portée saisie est vérifiée et réduite à ses champs", () => {

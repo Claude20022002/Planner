@@ -140,7 +140,7 @@ flowchart LR
 | API Planner | [`backend/`](backend) | Node.js 22, Express 4, Sequelize 6, MySQL 8.4, migrations Umzug, Jest 30 |
 | Site | [`frontend/`](frontend) | React 19, MUI 7, Vite 7, i18next (français, anglais), Playwright |
 | Solveur | [`solver/`](solver) | Java 21, Spring Boot 4.1, Timefold Solver 1.35 |
-| Application mobile | [`mobile/`](mobile) | Expo SDK 57, Expo Router, React Native 0.86 |
+| Application mobile | [`mobile/`](mobile) | Expo SDK 58, Expo Router, React Native 0.88 |
 | Code partagé | [`shared/`](shared) | Logique des séances, quiz, jeux, couleurs, interrupteurs de fonctions |
 | Déploiement | [`deploy/`](deploy), [`docker-compose.yml`](docker-compose.yml) | Docker Compose, Caddy, nginx, scripts de mise en ligne et de sauvegarde |
 | Bibliothèque | dépôt voisin `../StudyLib` | Laravel 13, Livewire 4 |

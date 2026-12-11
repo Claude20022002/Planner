@@ -156,4 +156,23 @@ La revue L3 est indisponible sur le poste ; une revue de substitution a rendu 3 
 
 Vérifié : unitaires habilitations 30/30 ; intégration habilitations 24/24 (base `adm01a_fix_test`,
 montée et descente de la 0112 comprises) ; ESLint 0 erreur.
+
+## Correctif du 8 décembre (relecture du coordinateur, point 1 de #435)
+
+Le coordinateur demande de rendre le droit **obligatoire** dans `conditionPortee`, comme il l'est déjà
+dans `objetDansPortee` : sans droit, la fonction retombait sur `porteesToutes(user)`, c'est-à-dire
+l'union des portées de tous les rôles du compte — le rôle 4 prêtait sa portée au rôle 9.
+
+- `services/habilitations/portee.js` : `conditionPortee` lève une erreur explicite quand `droit`
+  manque, et lit `porteesDuDroit(user, droit)` sans repli ; l'import `porteesToutes` devient inutile
+  et disparaît ; le commentaire d'en-tête dit la règle.
+- `tests/habilitations/portee.test.js` : nouveau cas « le droit est obligatoire » (appel sans option
+  et avec objet vide rejetés ; portée école → `null`, sans requête sur les filières).
+
+Aucun appelant ne perd : sur cette branche `conditionPortee` n'est encore branchée par aucune route,
+et les lots c l'appellent tous avec `{ droit }` (c2a, c2c, c3b vérifiés à distance).
+
+Vérifié : unitaires habilitations **31/31** ; ESLint 0 erreur ; `verifier-ton.mjs` et
+`verifier-neutre.mjs` verts. Tests d'intégration non rejoués : Docker est arrêté sur le poste, donc
+pas de MySQL jetable dans cette session.
 ```

@@ -5,6 +5,7 @@ import { Affectation, AppareilEtudiant, AppelSeance, Appartenir, Cours, Creneau,
 import { ErreurMetier } from "../planning/enseignements.js";
 import { avecDescendants } from "../planning/groupes.js";
 import { journaliser } from "../journalSecurite.js";
+import { justifieesParmi } from "../absences/etatAbsence.js";
 import { avecAppelVerrouille, avancerRevision } from "./transactionAppel.js";
 
 /**
@@ -134,7 +135,7 @@ export const codeDeLAppel = async (user, id, maintenant = new Date()) => {
 /** Liste d'appel : attendus, présents (et comment), état de l'appel. */
 export const listeDAppel = async (user, id) => {
     const seance = await seanceDeLEnseignant(user, id);
-    const [attendus, presences, appel, signalements] = await Promise.all([
+    const [attendus, presences, appel, signalements, justifiees] = await Promise.all([
         etudiantsAttendus(seance),
         Presence.findAll({ where: { id_affectation: seance.id_affectation } }),
         AppelSeance.findByPk(seance.id_affectation),
@@ -143,6 +144,8 @@ export const listeDAppel = async (user, id) => {
             include: [{ model: Users, as: "lie", attributes: ["nom", "prenom"] }],
             order: [["createdAt", "ASC"], ["id_signalement", "ASC"]],
         }),
+        // Absences que la scolarité a justifiées (VSC-03a) : l'enseignant ne voit que cet état
+        justifieesParmi([seance.id_affectation]),
     ]);
     const parEtudiant = new Map(presences.map((p) => [p.id_user, p]));
     const signalesDe = (idUser) => signalements.filter((s) => s.id_user === idUser).map((s) => ({ motif: s.motif, lie: nomComplet(s.lie) }));
@@ -158,6 +161,7 @@ export const listeDAppel = async (user, id) => {
             prenom: e.prenom,
             present: parEtudiant.has(e.id_user),
             statut: parEtudiant.get(e.id_user)?.statut ?? "absent",
+            justifiee: !parEtudiant.has(e.id_user) && justifiees.has(`${seance.id_affectation}:${e.id_user}`),
             motif: parEtudiant.get(e.id_user)?.motif ?? null,
             source: parEtudiant.get(e.id_user)?.source ?? null,
             marque_le: parEtudiant.get(e.id_user)?.marque_le ?? null,

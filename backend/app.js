@@ -59,6 +59,7 @@ import devoirRoutes from "./routes/devoirRoutes.js";
 import journalSecuriteRoutes from "./routes/journalSecuriteRoutes.js";
 import quizIaRoutes from "./routes/quizIaRoutes.js";
 import espaceCoursRoutes from "./routes/espaceCoursRoutes.js";
+import questionsClasseRoutes, { CHEMIN_QUESTIONS_CLASSE, erreurPriveeQuestions, sansCacheQuestions } from "./routes/questionsClasseRoutes.js";
 import sondageRoutes from "./routes/sondageRoutes.js";
 import etablissementRoutes from "./routes/etablissementRoutes.js";
 import studioQuizRoutes from "./routes/studioQuizRoutes.js";
@@ -73,8 +74,12 @@ import ancienRoutes from "./routes/ancienRoutes.js";
 import conventionStageRoutes from "./routes/conventionStageRoutes.js";
 // Documents vérifiables (DOC-01, docs/conception/documents/doc-01-certificats.md)
 import documentRoutes, { documentsPubliques } from "./routes/documentRoutes.js";
+// Demandes de documents et leur suivi (DOC-03, docs/conception/documents/doc-03-demandes.md)
+import demandeDocumentRoutes from "./routes/demandeDocumentRoutes.js";
+import justificatifRoutes from "./routes/justificatifRoutes.js";
 // Bibliothèque : l'API des documents (BIB-06, docs/api/bibliotheque.md)
 import bibliothequeRoutes from "./routes/bibliothequeRoutes.js";
+import liensBibliothequeRoutes from "./routes/liensBibliothequeRoutes.js";
 import { mesurerRequetes } from "./middleware/mesureMiddleware.js";
 import { MONTAGE as OIDC_MONTAGE } from "./services/oidc/provider.js";
 
@@ -131,6 +136,7 @@ app.use(
 );
 
 // Établissement de la requête (D-03, essai de ME-3a) : avant tout accès à la base
+app.use(CHEMIN_QUESTIONS_CLASSE, sansCacheQuestions);
 app.use(choisirEtablissement);
 
 // Fournisseur OpenID Connect (ClassQuiz) : avant les lecteurs de corps, qu'oidc-provider gère
@@ -233,6 +239,7 @@ app.use("/api/journal-securite", journalSecuriteRoutes);
 app.use("/api/quiz-ia", quizIaRoutes);
 // Espace de cours des classes (docs/archives/plans/espace-de-cours.md) : /classes, /sections-cours, /supports-cours
 app.use("/api", espaceCoursRoutes);
+app.use(CHEMIN_QUESTIONS_CLASSE, questionsClasseRoutes);
 app.use("/api", sondageRoutes);
 app.use("/api", etablissementRoutes);
 // Studio quiz : moteur de quiz natif (docs/archives/plans/studio-quiz.md)
@@ -243,10 +250,13 @@ app.use("/api/idees-projet", ideeProjetRoutes);
 app.use("/api/anciens", ancienRoutes);
 app.use("/api/conventions-stage", conventionStageRoutes);
 app.use("/api/documents", documentRoutes);
+app.use("/api/demandes-documents", demandeDocumentRoutes);
+// Justificatifs d'absence (VSC-03a) : éteints par défaut, JUSTIFICATIFS_ACTIFS
+app.use("/api/justificatifs", justificatifRoutes);
 // Suivi de la convention : chemins à deux segments après l'identifiant, ils ne recouvrent pas /:id
 app.use("/api/conventions-stage", suiviStageRoutes);
 // Bibliothèque : l'API des documents (BIB-06, docs/api/bibliotheque.md)
-app.use("/api/bibliotheque", bibliothequeRoutes);
+app.use("/api/bibliotheque", liensBibliothequeRoutes, bibliothequeRoutes);
 
 app.get("/", (req, res) => {
     res.json({
@@ -273,6 +283,7 @@ app.get("/health", (req, res) => {
 app.use(notFound);
 
 // Logger d'erreurs
+app.use(CHEMIN_QUESTIONS_CLASSE, erreurPriveeQuestions);
 app.use(errorLogger);
 
 // Gestionnaire d'erreurs global

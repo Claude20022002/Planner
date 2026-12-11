@@ -1,19 +1,23 @@
+import { useEffect } from 'react';
 import { Redirect, Tabs, useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth } from '../../auth/AuthContext';
+import { origine } from '../../config';
 import PropositionAlertes from '../../alertes/PropositionAlertes';
 import { espace, useTheme } from '../../theme';
 import { HAUTEUR_ONGLETS, Verre } from '../../verre/Verre';
+import { prechargerSemaines } from '../../semaine/prechargement';
 
 /**
  * Cinq onglets : Tableau · Semaine · Scanner · Bibliothèque · Compte. Le scan est au milieu, sous
  * le pouce : c'est par lui que l'étudiant pointe et qu'il rejoint un quiz, comme sur Wooclap
  * (décision du 11 octobre 2026). L'onglet pose l'écran /scanner par-dessus les onglets.
  * Pas d'onglet Activités (décision du 21 octobre 2026, R-10) : un quiz ou un jeu se rejoint par le
- * scanner. La page jeux.jsx reste joignable par une notification de quiz.
+ * scanner. La page des activités (app/jeux.jsx) est une page de la pile, joignable par une
+ * notification de quiz : depuis la SDK 58, un onglet caché (href nul) n'est plus joignable.
  * Une icône par onglet ; onglet actif en couleur d'action (école ou charte), avec une barre de 2 px,
  * les autres atténués. La barre est en verre dépoli : le contenu défile dessous (chaque onglet garde
  * une marge, useMargeOnglets).
@@ -28,10 +32,22 @@ export default function Onglets() {
   const actif = couleurs.accent;
   const marges = useSafeAreaInsets();
   const router = useRouter();
+
+  // MOB-06 : précharger les semaines à l'ouverture, puis au retour au premier plan
+  useEffect(() => {
+    if (etat !== 'connecte') return undefined;
+    prechargerSemaines({ forcer: true });
+    const abonnement = AppState.addEventListener('change', (prochain) => {
+      if (prochain === 'active') prechargerSemaines();
+    });
+    return () => abonnement.remove();
+  }, [etat]);
+
   if (etat === 'chargement') return <View style={{ flex: 1, backgroundColor: couleurs.fond }} />;
   // Mot de passe provisoire : rien d'autre tant qu'il n'est pas changé (MOB-11)
   if (etat === 'motDePasseAChanger') return <Redirect href="/changer-mot-de-passe" />;
-  if (etat !== 'connecte') return <Redirect href="/connexion" />;
+  // Sans adresse d'école, son écran d'abord (MOB-07)
+  if (etat !== 'connecte') return <Redirect href={origine() ? '/connexion' : '/installation'} />;
 
   const options = (nom, titre) => ({
     title: titre,
@@ -80,8 +96,6 @@ export default function Onglets() {
             },
           }}
         />
-        {/* Sans onglet (href nul) : la page reste joignable par une notification de quiz */}
-        <Tabs.Screen name="jeux" options={{ href: null }} />
         <Tabs.Screen name="bibliotheque" options={options('bibliotheque', t('app.onglets.bibliotheque'))} />
         <Tabs.Screen name="compte" options={options('compte', t('app.onglets.compte'))} />
       </Tabs>

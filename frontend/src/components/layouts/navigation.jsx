@@ -49,7 +49,7 @@ import { ANNONCES_ENSEIGNANTS_ACTIVES, SURVEILLANCES_ACTIVES } from '../../../..
  */
 
 /** Navigation par rôle : sections (libellé) et entrées (icône, chemin, clé de traduction) */
-export const navigationFor = (user) => {
+const navigationParRole = (user) => {
   const role = user?.role;
   if (role === 'admin') {
     return [
@@ -182,6 +182,17 @@ export const navigationFor = (user) => {
   ];
 };
 
+/** Les liens apparaissent quand l'école a ouvert sa Bibliothèque. */
+export const navigationFor = (user) => {
+  const navigation = navigationParRole(user);
+  if (!user?.bibliotheque_active) return navigation;
+  const items = [{ key: 'liensEcole.titre', icon: <LocalLibrary />, path: '/bibliotheque/liens' }];
+  if (user.droits?.includes('bibliotheque.liens.ecrire')) {
+    items.push({ key: 'liensEcole.gestion', icon: <Book />, path: '/gestion/liens-ecole' });
+  }
+  return [...navigation, { items }];
+};
+
 /** Onglets du bas sur téléphone (étudiant et enseignant) */
 export const bottomTabsFor = (role) => {
   const base = role === 'enseignant' ? 'enseignant' : 'etudiant';
@@ -224,6 +235,8 @@ const TITLE_KEYS = {
   '/gestion/parametres-planning': 'nav.planningSettings',
   '/gestion/configuration': 'nav.planningSettings',
   '/gestion/identite': 'nav.identity',
+  '/bibliotheque/liens': 'liensEcole.titre',
+  '/gestion/liens-ecole': 'liensEcole.gestion',
   '/gestion/enseignements': 'nav.teaching',
   '/statistiques': 'nav.statistics',
   '/notifications': 'nav.notifications',

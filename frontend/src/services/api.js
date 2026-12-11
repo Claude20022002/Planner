@@ -71,6 +71,7 @@ export async function request(endpoint, options = {}) {
     const config = {
         method,
         credentials: 'include',
+        ...(options.signal && { signal: options.signal }),
         headers: {
             'Content-Type': 'application/json',
             ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
