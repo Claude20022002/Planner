@@ -1,47 +1,61 @@
-/** Dispose les applications disponibles et les raccourcis correspondant à la recherche. */
+/** Dispose les applications autorisées et pilote les déplacements entre leurs liens. */
+import { useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import { Box, Link, useMediaQuery } from '@mui/material';
+import { Box, Link } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { motion } from 'motion/react';
 import TuileApplication from './TuileApplication';
+import { destinationFleche } from './navigationTuiles';
 
-export default function GrilleApplications({ applications, enRecherche, compacte = false }) {
+export default function GrilleApplications({ applications, enRecherche }) {
   const { t } = useTranslation();
-  const mouvementReduit = useMediaQuery('(prefers-reduced-motion: reduce)');
-  const entreeAnimee = !mouvementReduit && !enRecherche;
+  const [derniereActive, choisirApplication] = useState(null);
+  const active = applications.find((app) => app.id === derniereActive) ?? applications[0];
+
+  const deplacerFocus = (event) => {
+    if (!event.key.startsWith('Arrow') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (!event.target.matches('[data-lien-application]')) return;
+
+    const liste = event.currentTarget;
+    const liens = [...liste.querySelectorAll('[data-lien-application]')];
+    const style = getComputedStyle(liste);
+    const colonnes = Number(style.getPropertyValue('--colonnes-applications'));
+    const destination = destinationFleche(event.key, liens.indexOf(event.target), liens.length, colonnes, style.direction);
+    event.preventDefault();
+    liens[destination]?.focus();
+  };
 
   return (
     <Box component="nav" aria-label={t('applications.navigation')}>
       <Box
         component="ul"
-        sx={{
+        role="list"
+        onKeyDown={deplacerFocus}
+        sx={(theme) => ({
           display: 'grid',
-          gridTemplateColumns: compacte
-            ? { xs: 'repeat(auto-fill, minmax(min(100%, 112px), 1fr))', md: 'repeat(auto-fill, minmax(120px, 1fr))' }
-            : { xs: 'repeat(auto-fill, minmax(min(100%, 96px), 1fr))', md: 'repeat(auto-fill, minmax(120px, 1fr))' },
+          '--colonnes-applications': 1,
+          '@media (min-width: 700px)': { '--colonnes-applications': 3 },
+          [theme.breakpoints.up('lg')]: { '--colonnes-applications': 6 },
+          gridTemplateColumns: 'repeat(var(--colonnes-applications), minmax(0, 1fr))',
           alignItems: 'start',
-          gap: compacte ? { xs: '20px 12px', md: 2 } : { xs: '24px 12px', md: '28px 24px' },
+          gap: { xs: 3, md: 4 },
           padding: 0,
           margin: 0,
           listStyle: 'none',
-        }}
+        })}
       >
-        {applications.map((app, index) => (
+        {applications.map((app) => (
           <Box
             key={app.id}
-            component={motion.li}
-            initial={entreeAnimee ? { opacity: 0, y: 6 } : false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={entreeAnimee ? { duration: 0.2, delay: index * 0.028, ease: [0.22, 1, 0.36, 1] } : { duration: 0 }}
+            component="li"
+            onFocus={() => choisirApplication(app.id)}
             sx={{ minInlineSize: 0, textAlign: 'center' }}
           >
             <TuileApplication
               application={app}
               chemin={enRecherche ? app.rubriques[0].path : app.chemin}
-              mouvementReduit={mouvementReduit}
-              compacte={compacte}
+              tabIndex={app === active ? 0 : -1}
             />
-            {enRecherche && <Raccourcis application={app} />}
+            {enRecherche && <Raccourcis application={app} active={app === active} />}
           </Box>
         ))}
       </Box>
@@ -49,15 +63,16 @@ export default function GrilleApplications({ applications, enRecherche, compacte
   );
 }
 
-function Raccourcis({ application }) {
+function Raccourcis({ application, active }) {
   const { t } = useTranslation();
   const externe = application.id === 'bibliotheque';
   return (
-    <Box component="ul" sx={{ listStyle: 'none', margin: 0, padding: 0 }}>
+    <Box component="ul" role="list" sx={{ listStyle: 'none', margin: 0, padding: 0 }}>
       {application.rubriques.map((rubrique) => (
         <Box component="li" key={rubrique.path}>
           <Link
             {...(externe ? { href: rubrique.path } : { component: RouterLink, to: rubrique.path })}
+            tabIndex={active ? undefined : -1}
             underline="hover"
             color="text.secondary"
             sx={{
@@ -66,7 +81,6 @@ function Raccourcis({ application }) {
               minBlockSize: 44,
               overflowWrap: 'anywhere',
               fontSize: '0.8125rem',
-              '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 },
             }}
           >
             {t(rubrique.key)}
