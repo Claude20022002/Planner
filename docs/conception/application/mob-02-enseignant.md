@@ -3,8 +3,9 @@
 | | |
 |---|---|
 | Module | [MOB](../../plan/modules/MOB-application.md) · chantier ouvert le 8 décembre 2026 |
+| **Référence** | le [PRD par rôle](../../plan/prd-par-role.md), fusionné le 11 déc. (#482) : il fixe ce que chaque rôle peut faire et ce que MOB-02 promet (§ 8 et § 11). Ce plan en découle ; là où il s'en écarte, l'écart est dit et motivé, jamais silencieux |
 | Branche | `doc/mob-02-enseignant`, puis `feat/mob-02-enseignant` |
-| Rédigé par | agent, le 8 décembre 2026 |
+| Rédigé par | agent, le 8 décembre 2026 ; relu contre le PRD le 11 décembre |
 | **Validé** | en attente |
 
 Ce plan applique le **bloc D du pilote** et les réponses du chef du 7 décembre (`docs/plan/decisions.md`, entrée du 7 déc. 2026, l. 1043 à 1048, branche `doc/coordination-2026-12-07-soir`) :
@@ -35,7 +36,7 @@ Ce plan applique le **bloc D du pilote** et les réponses du chef du 7 décembre
 
 ## 2. Ce qui existe
 
-Tout est lu sur `origin/main` `df0c69d9`, tête du 8 décembre. **Relu le 11 décembre** sur `origin/main` `5331dd22`, et confronté au code réel des deux branches (`feat/mob-02-code`, `feat/mob-02-appel`), qui partent de `7a2fece2` et non de cette tête : les tableaux du § 5 sont les leurs.
+Tout est lu sur `origin/main` `df0c69d9`, tête du 8 décembre. **Relu le 11 décembre** sur `origin/main` `6a11b200` (après les huit fusions du jour, PRD compris) : les numéros de ligne cités sont ceux de cette tête. Le code réel des deux branches (`feat/mob-02-code`, `feat/mob-02-appel`) part de `7a2fece2` et non de cette tête : les tableaux du § 5 sont les leurs.
 
 ### 2.1 L'accès
 
@@ -44,8 +45,8 @@ Tout est lu sur `origin/main` `df0c69d9`, tête du 8 décembre. **Relu le 11 dé
 | Connexion, jetons au trousseau, profil relu au démarrage | fait | `mobile/src/auth/AuthContext.jsx` (153 l.) |
 | Double authentification à la connexion | **déjà faite** (MOB-11) : `/auth/login` rend `mfa_requis` et un défi, `verifierCode` appelle `/auth/mfa/verifier` | `AuthContext.jsx:99-121` ; serveur `backend/controllers/authController.js:226-264`, `backend/services/mfa.js:200-212` |
 | Mot de passe provisoire | fait (MOB-11) : état `motDePasseAChanger` | `AuthContext.jsx:46-60` |
-| Refus des autres rôles | **le verrou de ce lot** : `if (user?.role !== 'etudiant') return 'role'` | `mobile/src/auth/regles.js:12` |
-| Double authentification obligatoire pour le personnel | fait côté serveur : `mfaObligatoire` pour les rôles du personnel, `mfa_a_configurer` dans `/auth/me` | `backend/services/mfa.js:34-35`, `backend/controllers/authController.js:95` |
+| Refus des autres rôles | **le verrou de ce lot** : `if (user?.role !== 'etudiant') return 'role'`. Le PRD (§ 1, fait 3) le cite à `AuthContext.jsx:49`, l'endroit où le refus s'applique ; la règle, elle, est ici | `mobile/src/auth/regles.js:12` |
+| Double authentification obligatoire pour le personnel | fait côté serveur : `mfaObligatoire` pour les rôles du personnel, `mfa_a_configurer` dans `/auth/me` | `backend/services/mfa.js:36-38`, `backend/controllers/authController.js:96` |
 | Jeton de notification | aucune restriction de rôle | `backend/routes/pushTokenRoutes.js:8-9` |
 
 Conséquence utile : rien à faire côté serveur pour la connexion d'un enseignant. **MOB-02 ne change que la règle du rôle et les écrans.**
@@ -63,7 +64,7 @@ Conséquence utile : rien à faire côté serveur pour la connexion d'un enseign
 | Emploi du temps de l'étudiant connecté, même forme pour le web et l'application | fait | `GET /emplois-du-temps/moi?du=&au=`, `backend/routes/emploiDuTempsRoutes.js:38-45`, service `backend/services/planning/monEmploiDuTemps.js:95-165` |
 | Ce service est **réservé aux étudiants** | `requireRole("etudiant")`, et un test l'affirme : « réservé aux étudiants » | `emploiDuTempsRoutes.js:41`, `backend/tests/integration/monEdt.test.js:160-161` |
 | Emploi du temps d'un enseignant (lui-même ou administration) | fait, mais **autre forme** : `{ enseignant_id, periode, emploi_du_temps }` groupé par jour, séances **annulées exclues**, ni événements ni examens, paramètres `date_debut`/`date_fin` | `emploiDuTempsRoutes.js:21-26`, `backend/controllers/emploiDuTempsController.js` |
-| Tableau et semaine de l'application | lisent `chargerSeances`, normalisent par `shared/session.js` | `mobile/src/api/donnees.js:31-39`, `mobile/src/app/(onglets)/index.jsx`, `mobile/src/app/(onglets)/semaine.jsx` |
+| Tableau et semaine de l'application | lisent `chargerSeances`, normalisent par `shared/session.js` | `mobile/src/api/donnees.js:30-41`, `mobile/src/app/(onglets)/index.jsx`, `mobile/src/app/(onglets)/semaine.jsx` |
 | Cache de lecture | `AsyncStorage`, préfixe `planner.cache.`, « mis à jour à HH:MM » | `mobile/src/cache.js:7-24`, `mobile/src/app/(onglets)/index.jsx:29-45` |
 | Mes classes (module × groupe), dont l'état de l'appel | fait, **réservé au rôle enseignant** | `GET /enseignants/mes-classes`, `backend/services/planning/mesClasses.js:35-100` |
 
@@ -73,11 +74,11 @@ La forme de la réponse étudiante est celle que l'application sait déjà affic
 
 | Élément | État | Où |
 |---|---|---|
-| Droits : enseignant principal, co-enseignant accepté, ou administration | fait | `peutFaireAppel`, `backend/services/presences/appel.js:65-70` |
-| Ouvrir l'appel (**le jour de la séance seulement**) | fait | `appel.js:107-118` |
-| Liste d'appel : attendus, présents, retards, signalements, état | fait | `appel.js:135-168` |
+| Droits : enseignant principal, co-enseignant accepté, ou administration | fait | `peutFaireAppel`, `backend/services/presences/appel.js:67-70` |
+| Ouvrir l'appel (**le jour de la séance seulement**) | fait | `appel.js:108-119` |
+| Liste d'appel : attendus, présents, retards, signalements, état | fait | `listeDAppel`, `appel.js:136-172` |
 | Marquer un étudiant à la main `{ statut: present \| retard \| absent, motif }` | fait | `PUT /presences/seances/:id/etudiants/:idUser`, `backend/routes/presenceRoutes.js:84-86` |
-| Fermer l'appel (la séance devient réalisée) | fait | `appel.js:211-219` |
+| Fermer l'appel (la séance devient réalisée) | fait | `fermerAppel`, `appel.js:215-223` |
 | Appel préparé hors ligne puis envoyé au retour du réseau (#308) | **déjà sur `main`** : la route reçoit un lot de marques horodatées ; l'application ne s'en sert pas dans ce lot | `router.use("/seances/:id/hors-ligne", appelsHorsLigne)`, `backend/routes/presenceRoutes.js:50` |
 | Rappel 5 minutes avant la fin, notification et push, lien `/appel/:id` | fait | `backend/services/presences/rappelAppel.js:23-104` |
 | Écran d'appel de l'application | **absent** | aucune route `app/appel/` |
@@ -87,8 +88,8 @@ Le serveur offre donc tout ce qu'il faut, y compris les droits. Le lot est un lo
 
 ### 2.5 Ce qui manque et qui gêne
 
-- `mobile/src/app/(onglets)/_layout.jsx:71-88` déclare cinq onglets fixes, dont le scan (étudiant) et la bibliothèque ; rien ne dépend du rôle.
-- `mobile/src/semaine/FicheSeance.jsx:81` affiche la ligne de l'enseignant, inutile à un enseignant, et ne propose aucune action liée à l'appel.
+- `mobile/src/app/(onglets)/_layout.jsx:66-88` déclare cinq onglets fixes, dont le scan (étudiant) et la bibliothèque ; rien ne dépend du rôle.
+- `mobile/src/semaine/FicheSeance.jsx:119` affiche la ligne de l'enseignant, inutile à un enseignant, et ne propose aucune action liée à l'appel.
 - Aucune traduction de l'appel de l'enseignant : elles vivent dans `mobile/src/i18n.js`, où le groupe `app.appel` est **déjà pris par le scanner de l'étudiant** ; `shared/i18n/fr.js` et `en.js` sont ceux du site, que ce lot ne touche pas. Les clés de l'enseignant s'ajoutent donc sous `app.enseignant.appel.*`.
 - `docs/plan/modules/MOB-application.md:14` écrit encore « l'application refuse tout rôle autre qu'étudiant » et cite `b/v4-application` comme branche enseignante : c'est inexact depuis D2. L'état de la ligne MOB-02 du module et de `suivi.md` revient au coordinateur.
 
@@ -107,7 +108,7 @@ Le serveur offre donc tout ce qu'il faut, y compris les droits. Le lot est un lo
 | 9 | Le stockage local (D5) | voir la comparaison du § 6 : **aucune dépendance nouvelle** dans ce lot ; `expo-sqlite` + SQLCipher seulement avec l'appel hors ligne (MOB-08 natif) | décision du 7 déc. : comparer ici, dépendance au chef. **9 déc.** : `feat/mob-08-socle` a déjà ajouté `expo-sqlite` et `useSQLCipher` **sans visa** ; un **avenant de MOB-08 natif** est écrit par Alexis (§ 6.1), taille de l'APK avant et après et sortie de `PRAGMA cipher_version` à l'appui, et rien n'est fusionné avant le visa |
 | 10 | Le verrouillage d'écran (D6) et le refus de changer d'installation (D7) | **sans objet** dans ce lot : rien ne se prépare hors ligne, rien n'attend son envoi | décidé le 7 déc. (D6, D7) |
 | 11 | `b/v4-application` | **rien à reprendre** : huit commits V-1 à V-4 sans rôle enseignant ; MOB-02 part de `main` | **décidé le 7 déc. (D2)** ; suppression au chef |
-| 12 | Un enseignant sans double authentification configurée (`mfa_a_configurer`) | **cas impossible pour un enseignant seul** (vérifié sur `main` le 11 déc.) : `mfaObligatoire` ne vise que les rôles du personnel et l'observateur (`mfa.js:34`), et `mfaAConfigurer` en découle (`mfa.js:35`) ; la double authentification n'est que **possible** pour l'enseignant (`mfaPossible`, `mfa.js:22`). Il entre donc sans code s'il ne l'a pas activée, et saisit son code s'il l'a activée (MOB-11). L'application ne propose pas de l'activer sur le téléphone dans ce lot | |
+| 12 | Un enseignant sans double authentification configurée (`mfa_a_configurer`) | **cas impossible pour un enseignant seul** (vérifié sur `main` le 11 déc.) : `mfaObligatoire` ne vise que les rôles du personnel et l'observateur (`mfa.js:36`), et `mfaAConfigurer` en découle (`mfa.js:38`) ; la double authentification n'est que **possible** pour l'enseignant (`mfaPossible`, `mfa.js:24`). Il entre donc sans code s'il ne l'a pas activée, et saisit son code s'il l'a activée (MOB-11). L'application ne propose pas de l'activer sur le téléphone dans ce lot | |
 | 13 | Que montre le tableau d'un enseignant ? | sa séance en cours ou la prochaine, les séances du jour, celles du prochain jour de cours, ses alertes ; **pas** de bloc « supports » (bibliothèque, bloc E) | |
 
 ## 4. Solution
@@ -284,10 +285,11 @@ La liste d'appel contient des noms d'étudiants. Dans ce lot elle **ne quitte pa
 
 ## 7. Sécurité, isolation et exigences produit
 
-- **Droits.** Aucun contrôle de droits nouveau : `peutFaireAppel` (`appel.js:65-70`) reste la règle du serveur pour ouvrir, lister, marquer et fermer ; `requireOwnResourceOrAdmin("id")` pour l'emploi du temps. L'application n'écrit aucune règle de droits : elle lit `peut_appeler` et montre le bouton ou pas.
+- **Droits.** Aucun contrôle de droits nouveau : `peutFaireAppel` (`appel.js:67-70`) reste la règle du serveur pour ouvrir, lister, marquer et fermer ; `requireOwnResourceOrAdmin("id")` pour l'emploi du temps. L'application n'écrit aucune règle de droits : elle lit `peut_appeler` et montre le bouton ou pas.
+- **Le droit `compte.soi`.** Le PRD par rôle (§ 8) rattache « lire son emploi du temps et ses affectations » au droit `compte.soi`, comme sur le site. La route nouvelle porte aujourd'hui `requireRole("enseignant")`, et passera à `exigerDroit("compte.soi")` quand le lot d d'ADM-01 branchera les droits (PRD, § 17, question 2) : c'est un branchement à venir, pas un écart de fond, et ce lot ne l'anticipe pas.
 - **Ce que le client ne peut pas faire.** Un identifiant de séance d'un autre enseignant donne 403 ; une séance d'un autre jour donne 409 ; un statut hors `present|retard|absent` est refusé par le service. Ces refus sont **testés** (§ 8), pas seulement affichés.
 - **Rôle.** Le verrou `regles.js:12` empêche encore l'accès d'un `admin` et d'un `personnel` : il est remplacé par une liste fermée (`etudiant`, `enseignant`), et un test dit que `admin` reste refusé.
-- **Double authentification.** Elle n'est **pas obligatoire** pour un enseignant : `mfaObligatoire` (`mfa.js:34`) ne vise que les rôles du personnel et l'observateur, et `mfaAConfigurer` en découle (`mfa.js:35`). Elle reste **possible** (`mfaPossible`, `mfa.js:22`) : un enseignant qui l'a activée saisit son code à la connexion, comme le fait déjà MOB-11 ; un enseignant qui ne l'a pas activée entre sans code. `mfa_a_configurer` ne peut donc pas arrêter un enseignant seul (question 12) : l'école qui veut l'imposer en fait une **consigne**, pas un verrou de l'installation (question 19). Le critère 1 du § 1 garde deux comptes de recette à double authentification, pour éprouver le parcours. Aucun code, aucun secret MFA n'est écrit sur le téléphone.
+- **Double authentification.** Elle n'est **pas obligatoire** pour un enseignant : `mfaObligatoire` (`mfa.js:36`) ne vise que les rôles du personnel et l'observateur, et `mfaAConfigurer` en découle (`mfa.js:38`). Elle reste **possible** (`mfaPossible`, `mfa.js:24`) : un enseignant qui l'a activée saisit son code à la connexion, comme le fait déjà MOB-11 ; un enseignant qui ne l'a pas activée entre sans code. `mfa_a_configurer` ne peut donc pas arrêter un enseignant seul (question 12) : l'école qui veut l'imposer en fait une **consigne**, pas un verrou de l'installation (question 19). Le critère 1 du § 1 garde deux comptes de recette à double authentification, pour éprouver le parcours. Aucun code, aucun secret MFA n'est écrit sur le téléphone.
 - **Isolation (canaux).** I-12 (une installation) est inchangé : l'adresse vient de MOB-07, les jetons sont liés à l'origine (`auth/stockage.js:9-21`), et la route nouvelle passe par les mêmes en-têtes. Aucun autre canal n'est ouvert ni fermé par ce lot ; D7 (changer d'installation) est sans objet faute d'envoi différé.
 - **Données personnelles.** Les noms d'étudiants restent en mémoire d'écran (§ 6.2) ; le journal du serveur continue de tracer les écritures d'appel comme aujourd'hui (`contexteDe(req)`).
 - **EP-3** (application en moins de 2 s) : mesurée à MOB-01 et MOB-03 ; ce lot note le poids de la réponse d'emploi du temps et de la liste d'appel dans les PR (RI-37).
