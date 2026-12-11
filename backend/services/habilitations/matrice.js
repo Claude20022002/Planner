@@ -127,6 +127,11 @@ export const DROITS = Object.freeze({
     "presences.telephone": ecrire(VIE),
     "presences.scanner": ecrire(ETU),
 
+    // Justificatifs d'absence (VSC-03a) : fichiers parfois médicaux, deux rôles seulement ; ni la direction,
+    // ni l'administrateur système, ni le responsable pédagogique, ni l'enseignant n'y ont accès
+    "justificatifs.deposer": ecrire(ETU),
+    "justificatifs.traiter": ecrire(SCO),
+
     // Annonces (réponse 11)
     "annonces.ecole": ecrire(DIR, SCO),
     "annonces.portee": ecrire(PED),
