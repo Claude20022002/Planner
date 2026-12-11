@@ -71,7 +71,6 @@ import { fr as simulationsFr, en as simulationsEn } from '../../../shared/simula
 export const LANGUAGES = [
   { code: 'fr', label: 'Français', short: 'FR' },
   { code: 'en', label: 'English', short: 'EN' },
-  { code: 'ar', label: 'العربية', short: 'AR' },
 ];
 
 const STORAGE_KEY = 'hp.lang';
