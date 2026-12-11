@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import ApercuScan from '../../renouveau/ApercuScan';
 import BarreOnglets from '../../renouveau/BarreOnglets';
 import BandeJours from '../../renouveau/BandeJours';
 import Bouton from '../../renouveau/Bouton';
@@ -83,6 +84,10 @@ export default function Galerie() {
           surSeance={(seance) => setAppui(seance.course)}
           surEvenement={(evenement) => setAppui(evenement.titre)}
         />
+      </Section>
+
+      <Section titre={t('renouveau:apercu.sections.scan')}>
+        <ApercuScan />
       </Section>
 
       <Section titre={t('renouveau:apercu.sections.typographie')}>
