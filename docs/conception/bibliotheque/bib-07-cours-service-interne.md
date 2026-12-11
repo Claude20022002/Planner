@@ -129,7 +129,7 @@ Cette fonction sert d’abord les étudiants et enseignants du supérieur. Les r
 
 ## 9 bis. Avenant de la question 7 : reprise du téléchargement sur le site
 
-Proposé le 11 décembre, après la recette N3 sur MinIO. Le chef a répondu à la question 7 : le site redemande `/ouvrir` quand un téléchargement échoue, puis relance avec le lien neuf ; le lien reste à 5 minutes. **À viser par le coordinateur** (correctif S, sans droit nouveau) avant tout code.
+Proposé le 11 décembre, après la recette N3 sur MinIO. Le chef a répondu à la question 7 : le site redemande `/ouvrir` quand un téléchargement échoue, puis relance avec le lien neuf ; le lien reste à 5 minutes. **Visé par le coordinateur le 11 décembre**, avec quatre précisions. (1) Le visa est inscrit ici. (2) Nom du fichier : `Content-Disposition` n'est lisible derrière CORS que si MinIO l'expose ; MinIO l'expose (mesuré le 11 déc.). À défaut, le nom vient du titre du support et de l'extension de son type ; les deux cas sont testés. (3) L'adresse du `Blob` est libérée après l'enregistrement, avec un test. (4) Le chef accepte `OPTIONS` sur la seule règle de lecture de l'hôte des fichiers, dans `deploy/Caddyfile` et `deploy/vps/Caddyfile.vps`, dans un commit à part ; il l'applique au serveur au déploiement.
 
 **Constat.** Le site passe aujourd'hui l'adresse au navigateur (`window.open`, [`useEspaceCours.js`](../../../frontend/src/hooks/useEspaceCours.js)). Le gestionnaire de téléchargement du navigateur reprend avec la même adresse, et MinIO répond 403 une fois le lien expiré. La page ne voit pas l'échec et ne peut pas redemander de lien. Pour suivre la réponse du chef, la page doit télécharger elle-même.
 
