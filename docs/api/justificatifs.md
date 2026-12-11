@@ -16,6 +16,8 @@ tant que `JUSTIFICATIFS_ACTIFS` n'est pas `"true"` sur le serveur, chaque route 
 | `/api/justificatifs/file` | GET | `justificatifs.traiter` (scolarité) | la file des dépôts |
 | `/api/justificatifs/:id/fichier` | GET | propriétaire, ou scolarité | lire le fichier |
 | `/api/justificatifs/:id/decision` | POST | `justificatifs.traiter` | accepter ou refuser, absence par absence |
+| `/api/justificatifs/guichet/absences?etudiant=` | GET | `justificatifs.traiter` | les absences d'un étudiant, vues par la scolarité (lot 3) |
+| `/api/justificatifs/guichet?etudiant=&seances=` | POST | `justificatifs.traiter` | dépôt à la place de l'étudiant (lot 3) |
 
 Droits : **l'étudiant dépose, la scolarité traite**, personne d'autre (ni direction, ni administrateur
 système, ni responsable pédagogique, ni enseignant). Sans le droit : **403** `DROIT_REQUIS`. Avec le droit
@@ -82,6 +84,22 @@ ce dépôt : 400 `SEANCES_INCONNUES`. La décision se prend sous verrou : deux d
 seconde reçoit **409** `DEJA_TRAITE`. L'étudiant est prévenu à chaque décision ; les enseignants de la
 séance seulement à l'acceptation, avec un message par enseignant. Aucun texte ne cite le motif ni le fichier.
 
+## Guichet : `GET /guichet/absences?etudiant=<id>` et `POST /guichet?etudiant=<id>&seances=12,13`
+
+Pour l'étudiant qui remet un papier à la scolarité (EP-18, contexte A). Droit `justificatifs.traiter` seul ;
+un étudiant, un enseignant, la direction ou tout autre rôle reçoit **403** `DROIT_REQUIS`.
+
+- `GET` : les absences de l'étudiant, comme `GET /absences`, avec **`peut_deposer` vrai pour toute absence
+  qui n'est ni justifiée ni en attente** (le délai ne s'applique pas à la scolarité) et **sans `motif_refus`**.
+  Mêmes paramètres `du` et `au`. Étudiant absent ou illisible : 400 `ETUDIANT_INVALIDE` ; inconnu, inactif,
+  anonymisé ou compte qui n'est pas celui d'un étudiant : 404 `ETUDIANT_INTROUVABLE`.
+- `POST` : corps brut, mêmes contrôles de fichier et mêmes plafonds que le dépôt de l'étudiant (5 Mo,
+  signature, PDF actif refusé, 5 dépôts en attente, 30 absences), **sans le délai de 15 jours**. L'absence
+  doit toujours être constatée (`ABSENCE_NON_JUSTIFIABLE`). Réponse 201 : le dépôt, **en attente**, avec
+  `depose_par` = le compte de la scolarité ; il se décide ensuite par `POST /:id/decision`, comme les
+  autres. Limite : **30 dépôts par heure** et par compte de la scolarité (429). Le journal de sécurité garde
+  `justificatif_depose` avec `etudiant` et `guichet: true` (numéros seulement).
+
 ## Codes d'erreur
 
 | Code | Statut | Cas |
@@ -98,6 +116,8 @@ séance seulement à l'acceptation, avec un message par enseignant. Aucun texte 
 | `DEJA_TRAITE` | 409 | dépôt déjà décidé |
 | `FICHIER_EFFACE` | 410 | fichier effacé à 12 mois |
 | `PERIODE_INVALIDE`, `DATE_INVALIDE`, `STATUT_INVALIDE` | 400 | paramètres de lecture |
+| `ETUDIANT_INVALIDE` | 400 | guichet : étudiant absent ou illisible |
+| `ETUDIANT_INTROUVABLE` | 404 | guichet : étudiant inconnu ou qui n'en est pas un |
 
 Le type ou la taille d'un fichier refusé suivent les codes de `utils/fichiers.js`.
 

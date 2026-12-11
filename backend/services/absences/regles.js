@@ -17,6 +17,8 @@ export const DELAI_REDEPOT_JOURS = 7;
 export const SEANCES_MAX_PAR_DEPOT = 30;
 export const DEPOTS_EN_ATTENTE_MAX = 5;
 export const DEPOTS_PAR_HEURE = 10;
+/** Dépôts par heure et par compte de la scolarité au guichet (lot 3, question 7 du plan). */
+export const DEPOTS_GUICHET_PAR_HEURE = 30;
 
 /** Le fichier est effacé 12 mois après la décision, ou après le dépôt s'il n'a pas été traité (question 3). */
 export const CONSERVATION_MOIS = 12;
