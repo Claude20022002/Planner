@@ -3,6 +3,7 @@
 import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
 import { definirClientStudyLib } from "../../../services/cours/studylib.js";
+import { configurerS3DeTest, installerFauxS3 } from "../../helpers/fauxS3.js";
 
 const TYPES_STUDYLIB = ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.ms-powerpoint", "application/vnd.openxmlformats-officedocument.presentationml.presentation"];
 
@@ -32,14 +33,27 @@ const fauxStudyLib = (etat) => async (url, options) => {
     return reponse(404, { message: "Not Found" });
 };
 
+/** Pose le réglage d'installation des supports et rend la fonction qui remet l'ancien. */
+export const reglerStockageCours = (valeur) => {
+    const avant = process.env.SUPPORTS_COURS_STOCKAGE;
+    if (valeur === undefined) delete process.env.SUPPORTS_COURS_STOCKAGE;
+    else process.env.SUPPORTS_COURS_STOCKAGE = valeur;
+    return () => {
+        if (avant === undefined) delete process.env.SUPPORTS_COURS_STOCKAGE;
+        else process.env.SUPPORTS_COURS_STOCKAGE = avant;
+    };
+};
+
 export const MODE_STUDYLIB = {
     nom: "studylib",
     installer() {
         this.etat = { appels: [], documents: new Map() };
+        this.remettre = reglerStockageCours(undefined);
         definirClientStudyLib(fauxStudyLib(this.etat));
     },
     retirer() {
         definirClientStudyLib(null);
+        this.remettre();
     },
     /** Nombre d'appels au stockage depuis le dernier relevé. */
     releverAppels() {
@@ -47,4 +61,37 @@ export const MODE_STUDYLIB = {
     },
     /** Vrai si l'adresse rendue à l'ouverture est celle du document du support. */
     adresseAttendue: (support, url) => url === `https://fichiers.studylib.test/${support.id_document}`,
+};
+
+/**
+ * Chemin natif : faux S3 de la Bibliothèque et réglage « bibliotheque ». StudyLib est remplacé par
+ * un piège qui note tout appel : en chemin natif, il ne doit jamais servir.
+ */
+export const MODE_NATIF = {
+    nom: "bibliotheque",
+    installer() {
+        this.retirerConfiguration = configurerS3DeTest();
+        this.s3 = installerFauxS3();
+        this.studylib = [];
+        this.remettre = reglerStockageCours("bibliotheque");
+        definirClientStudyLib(async (url) => {
+            this.studylib.push(url);
+            throw new Error("StudyLib appelé en chemin natif");
+        });
+    },
+    retirer() {
+        definirClientStudyLib(null);
+        this.s3.retirer();
+        this.retirerConfiguration();
+        this.remettre();
+    },
+    releverAppels() {
+        return this.s3.appels.splice(0).length + this.studylib.splice(0).length;
+    },
+    adresseAttendue: (support, url) => {
+        const adresse = new URL(url);
+        return adresse.origin === "https://fichiers.planner.test"
+            && new RegExp(`^/planner/ecoles/[a-z0-9-]+/bibliotheque/${support.id_document}$`).test(adresse.pathname)
+            && adresse.searchParams.get("X-Amz-Expires") === "300";
+    },
 };

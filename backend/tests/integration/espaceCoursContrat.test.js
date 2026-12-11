@@ -1,7 +1,7 @@
 import { jest } from "@jest/globals";
 import { anonymous, closeDatabase, loginAs, resetDatabase } from "./helpers/testApp.js";
 import { creerClasseCours } from "./helpers/classeCours.js";
-import { MODE_STUDYLIB } from "./helpers/modesCours.js";
+import { MODE_NATIF, MODE_STUDYLIB } from "./helpers/modesCours.js";
 import { creerPdf } from "../helpers/supports.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { SupportCours } from "../../models/index.js";
@@ -14,7 +14,7 @@ import { SupportCours } from "../../models/index.js";
 
 jest.setTimeout(120000);
 
-const MODES = [MODE_STUDYLIB];
+const MODES = [MODE_STUDYLIB, MODE_NATIF];
 const PDF = creerPdf([["Chapitre 1 : les reseaux"]]);
 const PNG = Buffer.from("89504e470d0a1a0a0000000d49484452", "hex");
 const CHAMPS_SUPPORT = ["id_support", "id_section", "type", "titre", "id_document", "type_mime", "taille", "dans_bibliotheque", "ordre", "visible", "id_user_auteur"];
