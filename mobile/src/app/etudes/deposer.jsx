@@ -8,28 +8,25 @@ import * as Network from 'expo-network';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import FileText from 'lucide-react-native/icons/file-text';
 import Ecran, { Message } from '../../board/Ecran';
+import { envoiBloque, phrasesEcran, reseauCoupe } from '../../etudes/justificatifsC';
 import { deposer } from '../../justificatifs/api';
-import { choisirPdf, choisirPhoto, cloturer, prendrePhoto } from '../../justificatifs/depot';
-import { cleErreur, envoiBloque, idsDe, poidsDe, reseauCoupe } from '../../justificatifs/regles';
-import { textesJustificatifs } from '../../justificatifs/textes.fr';
+import { ChoixRefuse, choisirPdf, choisirPhoto, effacerCopie, prendrePhoto } from '../../justificatifs/depot';
+import { cleErreur, poidsLisible, seancesDeParam } from '../../justificatifs/regles';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import Icone from '../../ui/Icone';
 
-const RAISONS = { permission: 'permission', lourde: 'lourde', echec: 'echecFichier' };
-
 export default function Deposer() {
   const router = useRouter();
-  const ids = idsDe(useLocalSearchParams().seances);
+  const ids = seancesDeParam(useLocalSearchParams().seances);
   const { i18n, t } = useTranslation();
   const { couleurs } = useTheme();
   const { width, fontScale } = useWindowDimensions();
   const margeBas = useSafeAreaInsets().bottom + 16;
-  const tx = textesJustificatifs(i18n.language);
+  const tx = phrasesEcran(t, i18n.language);
   const empile = width < 360 || (fontScale || 1) >= 2;
   const fichierRef = useRef(null);
-  const momentRef = useRef('fermeture');
   const [fichier, setFichier] = useState(null);
   const [coupe, setCoupe] = useState(false);
   const [envoi, setEnvoi] = useState(false);
@@ -44,30 +41,27 @@ export default function Deposer() {
     Network.getNetworkStateAsync().then((etat) => { if (vivant) setCoupe(reseauCoupe(etat)); }).catch(() => {});
     return () => {
       vivant = false;
-      const moment = momentRef.current;
-      momentRef.current = 'fermeture';
-      cloturer(fichierRef.current, moment);
+      effacerCopie(fichierRef.current?.uri);
       fichierRef.current = null;
     };
   }, []);
 
   const choisir = async (action) => {
     if (envoi) return;
-    const resultat = await action();
-    if (!resultat?.ok) {
-      if (resultat?.raison && resultat.raison !== 'annule') setMessage(tx[RAISONS[resultat.raison]] || tx.echecFichier);
-      return;
+    try {
+      const resultat = await action();
+      if (!resultat?.uri) return;
+      const choisi = { ...resultat, vignette: String(resultat.type || '').startsWith('image/') };
+      effacerCopie(fichierRef.current?.uri);
+      fichierRef.current = choisi;
+      setFichier(choisi);
+      setMessage('');
+    } catch (erreur) {
+      if (erreur instanceof ChoixRefuse) setMessage(t(`app.justificatifs.erreurs.${erreur.cle}`));
     }
-    const precedent = fichierRef.current;
-    cloturer(precedent, 'abandon');
-    momentRef.current = 'fermeture';
-    fichierRef.current = resultat;
-    setFichier(resultat);
-    setMessage('');
   };
 
   const quitter = () => {
-    momentRef.current = 'abandon';
     if (router.canGoBack()) router.back();
     else router.replace('/etudes/absences');
   };
@@ -84,15 +78,13 @@ export default function Deposer() {
         setEnvoi(false);
         return;
       }
-      await deposer(ids, fichier);
-      momentRef.current = 'envoi';
-      cloturer(fichierRef.current, 'envoi');
+      await deposer(ids, { uri: fichier.uri, type: fichier.type });
+      effacerCopie(fichierRef.current?.uri);
       fichierRef.current = null;
-      momentRef.current = 'fermeture';
       setFichier(null);
       router.replace({ pathname: '/etudes/absences', params: { envoye: '1' } });
     } catch (erreur) {
-      setMessage(tx[cleErreur(erreur)] || tx.refus);
+      setMessage(t(`app.justificatifs.erreurs.${cleErreur(erreur)}`));
       setEnvoi(false);
     }
   };
@@ -121,7 +113,7 @@ export default function Deposer() {
             ) : (
               <Icone de={FileText} couleur={couleurs.lettre} />
             )}
-            <Text className="font-texte text-base text-lettre">{poidsDe(fichier.octets, i18n.language)}</Text>
+            <Text className="font-texte text-base text-lettre">{poidsLisible(fichier.octets, { ko: t('app.justificatifs.depot.kilo'), mo: t('app.justificatifs.depot.mega') })}</Text>
           </View>
         ) : null}
         <Appui

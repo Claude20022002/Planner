@@ -9,7 +9,7 @@ import ClipboardCheck from 'lucide-react-native/icons/clipboard-check';
 import UserX from 'lucide-react-native/icons/user-x';
 import Ecran, { Message } from '../../board/Ecran';
 import { textesEtudes } from '../../etudes/textes';
-import { sonderAbsences } from '../../justificatifs/api';
+import { sonderAbsences } from '../../etudes/justificatifsC';
 import { rubriquesEtudesVisibles } from '../../navigation/rubriques';
 import Apparition, { useCascade } from '../../ui/Apparition';
 import BoutonCompte from '../../ui/BoutonCompte';

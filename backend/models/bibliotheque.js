@@ -1,5 +1,6 @@
 import { DataTypes } from "sequelize";
 import sequelize from "../config/db.js";
+import { BORNES_LIENS, PUBLICS_LIENS } from "../../shared/liensBibliotheque.js";
 
 /**
  * Modèles de la Bibliothèque reconstruite (migration 0087, BIB-05 ;
@@ -69,6 +70,20 @@ export const TelechargementDocument = sequelize.define(
         id_user: { type: DataTypes.INTEGER, allowNull: true },
     },
     options("TelechargementsDocuments", { updatedAt: false })
+);
+
+export const LienBibliotheque = sequelize.define(
+    "LienBibliotheque",
+    {
+        id_lien: { type: DataTypes.INTEGER.UNSIGNED, autoIncrement: true, primaryKey: true },
+        uid: { type: DataTypes.CHAR(36), allowNull: false, unique: true, validate: { is: FORME_UID } },
+        titre: { type: DataTypes.STRING(BORNES_LIENS.titre), allowNull: false },
+        adresse: { type: DataTypes.STRING(BORNES_LIENS.adresse), allowNull: false },
+        description: { type: DataTypes.TEXT, allowNull: true },
+        public_vise: { type: DataTypes.ENUM(...PUBLICS_LIENS), allowNull: false },
+        actif: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+    },
+    options("LiensBibliotheque")
 );
 
 /** Relations de la Bibliothèque, appelées par models/definitions.js. */

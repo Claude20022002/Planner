@@ -9,7 +9,8 @@ import { dateCourte } from '../etudes/format';
 import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
-import { cochable, motifAffiche } from './regles';
+import { motifAffiche } from '../etudes/justificatifsC';
+import { cochable } from './regles';
 
 const ICONES = {
   a_justifier: CircleAlert,

@@ -1,81 +1,57 @@
-// Rôle : les quatre routes de l'étudiant. Le dépôt part en corps brut, sans nom et sans file d'envoi.
-import { File } from 'expo-file-system';
-import { ErreurApi, entetesAuthentifies, planner } from '../api/client';
 import { apiPlanner } from '../config';
-import { PLAFOND, fonctionEteinte, idsDe } from './regles';
-
-const DELAI_MS = 60_000;
-const TYPES = new Set(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']);
-
-const listeDe = (reponse) => (Array.isArray(reponse) ? reponse : reponse?.data ?? []);
-
-/** Absences et leur état. `du` et `au` vides : la période par défaut du serveur. */
-export const lireAbsences = async () => listeDe(await planner('/justificatifs/absences?du=&au='));
-
-export const lireDepots = async () => listeDe(await planner('/justificatifs/mes'));
+import { ErreurApi, entetesAuthentifies, planner } from '../api/client';
 
 /**
- * Une seule lecture pour la tuile. 404 sans code : la tuile disparaît.
- * Tout autre résultat la laisse. Aucun second essai.
+ * Appels des justificatifs d'absence (VSC-03a, lot 2 ; contrat : docs/api/justificatifs.md). Le fichier part
+ * en corps brut, avec son type pour seul en-tête de contenu : aucun nom de fichier n'est envoyé ni écrit
+ * (les noms finissent dans les journaux d'accès). Aucune file d'envoi : un fichier de santé n'attend pas
+ * dans le téléphone ; si le réseau manque, l'écran garde le choix et l'étudiant relance d'un geste.
  */
-export const sonderAbsences = async () => {
-  try {
-    await lireAbsences();
-    return true;
-  } catch (erreur) {
-    return !fonctionEteinte(erreur);
-  }
-};
 
-const refuserAvantEnvoi = (ids, fichier) => {
-  if (ids.length > PLAFOND) {
-    throw new ErreurApi(400, 'Un justificatif couvre 30 absences au plus', 'SEANCES_TROP_NOMBREUSES');
-  }
-  if (!ids.length || !fichier?.uri || !TYPES.has(fichier.mime)) {
-    throw new ErreurApi(400, 'Choisissez les absences que ce justificatif couvre', 'SEANCES_INVALIDES');
-  }
-};
+const DELAI_ENVOI_MS = 60_000;
 
-/** Corps brut, Content-Type du fichier. L'adresse ne porte que les numéros de séance. */
-export const deposer = async (seances, fichier) => {
-  const ids = idsDe(seances);
-  refuserAvantEnvoi(ids, fichier);
-  const contenu = new Uint8Array(await new File(fichier.uri).bytes());
-  const url = `${apiPlanner()}/justificatifs?seances=${ids.join(',')}`;
+export const mesAbsences = async () => (await planner('/justificatifs/absences'))?.data ?? [];
+export const mesDepots = async () => (await planner('/justificatifs/mes'))?.data ?? [];
+export const retirerDepot = (id) => planner(`/justificatifs/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+const envoyerUneFois = async (seances, contenu, type) => {
   const controleur = new AbortController();
-  const minuterie = setTimeout(() => controleur.abort(), DELAI_MS);
+  const minuterie = setTimeout(() => controleur.abort(), DELAI_ENVOI_MS);
   try {
-    const reponse = await fetch(url, {
+    return await fetch(`${apiPlanner()}/justificatifs?seances=${seances.join(',')}`, {
       method: 'POST',
-      headers: {
-        ...entetesAuthentifies(),
-        Accept: 'application/json',
-        'Content-Type': fichier.mime,
-      },
+      headers: { ...entetesAuthentifies(), Accept: 'application/json', 'Content-Type': type },
       body: contenu,
       signal: controleur.signal,
     });
-    const texte = await reponse.text();
-    let donnees = null;
-    try {
-      donnees = texte ? JSON.parse(texte) : null;
-    } catch {
-      donnees = null;
-    }
-    if (!reponse.ok) throw new ErreurApi(reponse.status, donnees?.message, donnees?.code);
-    return donnees;
-  } catch (erreur) {
-    if (erreur instanceof ErreurApi) throw erreur;
+  } catch {
     throw new ErreurApi(0, 'Réseau indisponible', 'RESEAU');
   } finally {
     clearTimeout(minuterie);
   }
 };
 
-export const retirer = (id) => {
-  const numero = Number(id);
-  if (!Number.isInteger(numero) || numero <= 0) {
-    throw new ErreurApi(404, 'Justificatif introuvable', 'JUSTIFICATIF_INTROUVABLE');
+const lireErreur = async (reponse) => {
+  let donnees = null;
+  try {
+    donnees = JSON.parse(await reponse.text());
+  } catch {
+    donnees = null;
   }
-  return planner(`/justificatifs/${numero}`, { method: 'DELETE' });
+  return new ErreurApi(reponse.status, donnees?.message, donnees?.code);
+};
+
+/**
+ * Dépose un justificatif pour ces absences. `fichier` : { uri, type } (photo réduite ou PDF choisi).
+ * Un jeton expiré est renouvelé par le client partagé (lecture de « mes dépôts »), puis l'envoi est rejoué une fois.
+ */
+export const deposer = async (seances, { uri, type }) => {
+  const contenu = await (await fetch(uri)).blob();
+  let reponse = await envoyerUneFois(seances, contenu, type);
+  if (reponse.status === 401) {
+    await mesDepots();
+    reponse = await envoyerUneFois(seances, contenu, type);
+  }
+  if (!reponse.ok) throw await lireErreur(reponse);
+  return JSON.parse(await reponse.text());
 };

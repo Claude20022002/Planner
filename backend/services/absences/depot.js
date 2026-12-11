@@ -39,7 +39,7 @@ export const mesDepots = async (user) => {
  * Contrôle de chaque absence demandée, sous le verrou de l'étudiant : une absence déjà justifiée ou
  * en attente donne 409 ; hors délai, 400. Rend les rattachements refusés à reprendre.
  */
-const controlerAbsences = async (idUser, ids, transaction) => {
+const controlerAbsences = async (idUser, ids, transaction, { sansDelai = false } = {}) => {
     const { attendues, absentes } = await seancesDeLEtudiant(idUser, ids);
     if (attendues.length !== ids.length) throw introuvable();
     const dates = new Map(absentes.map((s) => [s.id_affectation, String(s.date_seance).slice(0, 10)]));
@@ -52,7 +52,7 @@ const controlerAbsences = async (idUser, ids, transaction) => {
         const decideLe = ligne?.depot?.decide_le ? jourDe(ligne.depot.decide_le, FUSEAU_ECOLE) : null;
         const { etat, peut_deposer: peut } = etatAbsence({ date: dates.get(id), ligne, decideLe }, jour);
         if (etat === "justifiee" || etat === "en_attente") throw new ErreurMetier("Cette absence a déjà un justificatif", 409, "ABSENCE_DEJA_JUSTIFIEE");
-        if (!peut) throw new ErreurMetier("Le délai pour justifier cette absence est dépassé : voyez la scolarité", 400, "DELAI_DEPASSE");
+        if (!peut && !sansDelai) throw new ErreurMetier("Le délai pour justifier cette absence est dépassé : voyez la scolarité", 400, "DELAI_DEPASSE");
     }
     return lignes.filter((l) => l.accepte === false);
 };
@@ -72,11 +72,14 @@ const retirerSiVide = async (idsDepots) => {
 };
 
 /**
- * Dépose un justificatif pour des absences de l'étudiant.
- * @param {object} user étudiant connecté
+ * Dépose un justificatif pour des absences d'un étudiant. `par` est le compte qui dépose : l'étudiant
+ * lui-même, ou la scolarité au guichet (lot 3 : `sansDelai`, car seule la scolarité peut encore justifier
+ * une absence passé le délai). Mêmes contrôles de fichier et mêmes plafonds dans les deux cas.
+ * @param {number} idEtudiant l'étudiant dont les absences sont justifiées
+ * @param {object} par compte connecté qui dépose
  * @param {{ seances: string, fichier: { contenu: Buffer, type: string } }} demande
  */
-export const deposer = async (user, { seances, fichier }, contexte = null) => {
+export const deposerPour = async (idEtudiant, par, { seances, fichier }, contexte = null, { sansDelai = false } = {}) => {
     const ids = lireSeances(seances);
     const verifie = verifierJustificatif(fichier);
     let cle = null;
@@ -84,26 +87,28 @@ export const deposer = async (user, { seances, fichier }, contexte = null) => {
     try {
         const { depot, anciens } = await enTransaction(async (transaction) => {
             // Un dépôt à la fois par étudiant : le plafond et l'unicité des rattachements se lisent sans concurrence
-            await Users.findByPk(user.id_user, { attributes: ["id_user"], lock: transaction.LOCK.UPDATE, transaction });
-            if ((await JustificatifAbsence.count({ where: { id_user: user.id_user, statut: "en_attente" }, transaction })) >= DEPOTS_EN_ATTENTE_MAX) {
-                throw new ErreurMetier(`Vous avez déjà ${DEPOTS_EN_ATTENTE_MAX} justificatifs en attente : attendez leur traitement ou retirez-en un`, 409, "TROP_DE_DEPOTS");
+            await Users.findByPk(idEtudiant, { attributes: ["id_user"], lock: transaction.LOCK.UPDATE, transaction });
+            if ((await JustificatifAbsence.count({ where: { id_user: idEtudiant, statut: "en_attente" }, transaction })) >= DEPOTS_EN_ATTENTE_MAX) {
+                throw new ErreurMetier(`${par.id_user === idEtudiant ? "Vous avez" : "Cet étudiant a"} déjà ${DEPOTS_EN_ATTENTE_MAX} justificatifs en attente : attendez leur traitement ou retirez-en un`, 409, "TROP_DE_DEPOTS");
             }
-            const refusees = await controlerAbsences(user.id_user, ids, transaction);
+            const refusees = await controlerAbsences(idEtudiant, ids, transaction, { sansDelai });
             cle = await deposerJustificatif(verifie);
             const nouveau = await JustificatifAbsence.create(
-                { id_user: user.id_user, depose_par: user.id_user, cle_objet: cle, type_mime: verifie.type_mime, taille: verifie.taille, empreinte: verifie.empreinte, statut: "en_attente" },
+                { id_user: idEtudiant, depose_par: par.id_user, cle_objet: cle, type_mime: verifie.type_mime, taille: verifie.taille, empreinte: verifie.empreinte, statut: "en_attente" },
                 { transaction }
             );
             const reprises = new Set(refusees.map((l) => l.id_affectation));
             const anciens = [...new Set(refusees.map((l) => l.id_justificatif))];
             for (const ligne of refusees) await ligne.update({ id_justificatif: nouveau.id_justificatif, accepte: null }, { transaction });
-            const neuves = ids.filter((id) => !reprises.has(id)).map((id) => ({ id_justificatif: nouveau.id_justificatif, id_affectation: id, id_user: user.id_user, accepte: null }));
+            const neuves = ids.filter((id) => !reprises.has(id)).map((id) => ({ id_justificatif: nouveau.id_justificatif, id_affectation: id, id_user: idEtudiant, accepte: null }));
             if (neuves.length) await JustificatifSeance.bulkCreate(neuves, { transaction });
             return { depot: nouveau, anciens };
         });
         enregistre = true;
         await retirerSiVide(anciens);
-        await journaliser(contexte, { evenement: "justificatif_depose", user, details: { id_justificatif: depot.id_justificatif, seances: ids.length } });
+        // Numéros et nombres seulement ; au guichet, le journal dit pour quel étudiant la scolarité a déposé
+        const details = { id_justificatif: depot.id_justificatif, seances: ids.length, ...(par.id_user !== idEtudiant ? { etudiant: idEtudiant, guichet: true } : {}) };
+        await journaliser(contexte, { evenement: "justificatif_depose", user: par, details });
         return presenterDepot(await JustificatifAbsence.findByPk(depot.id_justificatif, { include: inclureLignes() }));
     } catch (erreur) {
         // Refusé ou défait avant la validation, mais après le dépôt de l'objet : il ne reste pas sans ligne
@@ -111,6 +116,9 @@ export const deposer = async (user, { seances, fichier }, contexte = null) => {
         throw erreur;
     }
 };
+
+/** Dépose un justificatif pour ses propres absences (étudiant). */
+export const deposer = (user, demande, contexte = null) => deposerPour(user.id_user, user, demande, contexte);
 
 /** Retire un dépôt en attente : le fichier part d'abord, puis la ligne et ses rattachements. */
 export const retirer = async (user, id, contexte = null) => {

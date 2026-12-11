@@ -1,96 +1,87 @@
-// Rôle : règles pures du justificatif (cases, plafond, motif, refus, envoi). Aucun accès réseau.
-
-export const PLAFOND = 30;
-export const TAILLE_MAX = 5 * 1024 * 1024;
-
-const PAR_CODE = {
-  PDF_ACTIF: 'pdfActif',
-  DELAI_DEPASSE: 'delai',
-  ABSENCE_NON_JUSTIFIABLE: 'nonJustifiable',
-  SEANCES_INVALIDES: 'seances',
-  SEANCES_TROP_NOMBREUSES: 'plafond',
-  PERIODE_INVALIDE: 'periode',
-  DATE_INVALIDE: 'periode',
-  ABSENCE_DEJA_JUSTIFIEE: 'deja',
-  TROP_DE_DEPOTS: 'tropDepots',
-  DEJA_TRAITE: 'dejaTraite',
-  ABSENCE_INTROUVABLE: 'absenceIntrouvable',
-  JUSTIFICATIF_INTROUVABLE: 'justificatifIntrouvable',
-  DROIT_REQUIS: 'droit',
-};
-
-/** Une absence se coche seulement si le serveur autorise le dépôt. */
-export const cochable = (absence) => Boolean(absence?.peut_deposer);
-
-/** Ajoute ou retire une absence. Une absence non déposable et la 31e ne bougent pas. */
-export const ajouterSelection = (ids, id, absence) => {
-  const liste = Array.isArray(ids) ? ids : [];
-  if (!cochable(absence) || !Number.isInteger(id) || id <= 0) return liste;
-  if (liste.includes(id)) return liste.filter((courant) => courant !== id);
-  if (liste.length >= PLAFOND) return liste;
-  return [...liste, id];
-};
-
-/** « 12,13 » ou un tableau : entiers positifs, sans doublon. */
-export const idsDe = (valeur) => {
-  const brut = Array.isArray(valeur) ? valeur.join(',') : String(valeur ?? '');
-  const ids = [];
-  for (const morceau of brut.split(',')) {
-    const id = Number(morceau);
-    if (Number.isInteger(id) && id > 0 && !ids.includes(id)) ids.push(id);
-  }
-  return ids;
-};
-
-/** Le motif n'est montré que pour une absence refusée, et seulement s'il est rendu. */
-export const motifAffiche = (absence) => (
-  absence?.etat === 'refusee' && absence.motif_refus ? String(absence.motif_refus) : ''
-);
-
-/** 404 sans code : la fonction n'est pas ouverte. Un 404 avec code est un autre refus. */
-export const fonctionEteinte = (erreur) => Number(erreur?.statut) === 404 && !erreur?.code;
-
-/** L'écran ne relance pas une fonction éteinte. */
-export const peutReessayer = (eteinte) => eteinte !== true;
-
-export const reseauCoupe = (etat) => etat?.isConnected === false || etat?.isInternetReachable === false;
-
 /**
- * Raison qui désactive Envoyer, ou null. Hors connexion d'abord :
- * le choix et le fichier restent, rien ne part.
+ * Règles des justificatifs d'absence sur le téléphone (VSC-03a, lot 2). Logique pure, sans écran : le
+ * serveur décide de tout (délais, droits, type du fichier), le téléphone ne recalcule rien. On y trouve
+ * les états à montrer, la sélection des absences, le fichier acceptable avant l'envoi et la clé de texte
+ * d'une erreur (jamais un code HTTP à l'écran).
  */
-export const envoiBloque = ({ ids, fichier, coupe }) => {
-  if (coupe) return 'horsLigne';
-  const liste = Array.isArray(ids) ? ids : [];
-  if (liste.length > PLAFOND) return 'plafond';
-  if (!liste.length) return 'choix';
-  if (!fichier?.uri) return 'fichier';
-  if (Number(fichier.octets) > TAILLE_MAX) return 'taille';
+
+export const TAILLE_MAX_OCTETS = 5 * 1024 * 1024;
+export const SEANCES_MAX = 30;
+export const TYPES_ACCEPTES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+
+/** État d'une absence → icône (MaterialCommunityIcons) et teinte du thème : toujours une icône ET un texte (RI-03). */
+export const ETATS = {
+  a_justifier: { cle: 'aJustifier', icone: 'alert-circle-outline', teinte: 'reporte' },
+  en_attente: { cle: 'enAttente', icone: 'clock-outline', teinte: 'enCours' },
+  justifiee: { cle: 'justifiee', icone: 'check-circle-outline', teinte: 'confirme' },
+  refusee: { cle: 'refusee', icone: 'close-circle-outline', teinte: 'annule' },
+  delai_depasse: { cle: 'delaiDepasse', icone: 'calendar-remove-outline', teinte: 'attenuee' },
+};
+
+/** Un état inconnu du téléphone (serveur plus récent) s'affiche comme « à justifier » plutôt que de casser la liste. */
+export const etatDe = (absence) => ETATS[absence?.etat] ?? ETATS.a_justifier;
+
+/** La case d'une absence : seulement celles que le serveur dit déposables. */
+export const cochable = (absence) => absence?.peut_deposer === true;
+
+/** Ajoute ou retire une absence de la sélection ; au-delà de 30, rien ne change. */
+export const basculer = (selection, id, max = SEANCES_MAX) => {
+  if (selection.includes(id)) return selection.filter((x) => x !== id);
+  return selection.length >= max ? selection : [...selection, id];
+};
+
+/** Les absences de la sélection, dans l'ordre de la liste (pas celui des appuis). */
+export const dansLOrdre = (absences, selection) => absences.filter((a) => selection.includes(a.id_affectation)).map((a) => a.id_affectation);
+
+/** « 12,13 » (paramètre d'écran) → [12, 13] ; tout ce qui n'est pas un numéro positif est ignoré, 30 au plus. */
+export const seancesDeParam = (valeur) => {
+  const ids = String(valeur ?? '').split(',').map((s) => Number(s.trim())).filter((n) => Number.isInteger(n) && n > 0);
+  return [...new Set(ids)].slice(0, SEANCES_MAX);
+};
+
+/** « vide », « typeRefuse », « tropLourd », ou null si le fichier peut partir ({ type, octets }). */
+export const avisFichier = (fichier) => {
+  if (!fichier) return null;
+  if (!fichier.octets) return 'vide';
+  if (!TYPES_ACCEPTES.includes(fichier.type)) return 'typeRefuse';
+  if (fichier.octets > TAILLE_MAX_OCTETS) return 'tropLourd';
   return null;
 };
 
-/** Clé de phrase pour un refus. Le français de la phrase est celui du serveur. */
-export const cleErreur = (erreur) => {
-  if (fonctionEteinte(erreur)) return 'eteinte';
-  if (erreur?.code && PAR_CODE[erreur.code]) return PAR_CODE[erreur.code];
-  if (erreur?.statut === 413) return 'taille';
-  if (erreur?.statut === 415) return 'type';
-  if (erreur?.statut === 429) return 'heure';
-  if (erreur?.statut === 400 && erreur?.message === 'Fichier vide') return 'videFichier';
-  if (erreur?.statut === 400) return 'contenu';
-  if (erreur?.code === 'RESEAU' || erreur?.statut === 0) return 'horsLigne';
-  return 'refus';
+const PAR_CODE = {
+  DELAI_DEPASSE: 'delaiDepasse',
+  ABSENCE_DEJA_JUSTIFIEE: 'dejaJustifiee',
+  TROP_DE_DEPOTS: 'tropDeDepots',
+  PDF_ACTIF: 'pdfActif',
+  ABSENCE_NON_JUSTIFIABLE: 'nonJustifiable',
+  ABSENCE_INTROUVABLE: 'introuvable',
+  JUSTIFICATIF_INTROUVABLE: 'introuvable',
+  DEJA_TRAITE: 'dejaTraite',
+  SEANCES_INVALIDES: 'seancesInvalides',
+  SEANCES_TROP_NOMBREUSES: 'seancesInvalides',
+  DROIT_REQUIS: 'droitRequis',
+  RESEAU: 'reseau',
+};
+const PAR_STATUT = { 0: 'reseau', 400: 'refuse', 403: 'droitRequis', 404: 'introuvable', 409: 'dejaTraite', 413: 'tropLourd', 415: 'typeRefuse', 429: 'tropDeDemandes' };
+
+/** Clé de texte (sous « app.justificatifs.erreurs ») d'une erreur de l'API : son `code` d'abord, son statut ensuite. */
+export const cleErreur = (erreur) => PAR_CODE[erreur?.code] ?? PAR_STATUT[erreur?.statut] ?? 'echec';
+
+/** Une fonction éteinte côté serveur répond 404 sans code : l'écran le dit au lieu de répéter l'appel. */
+export const fonctionFermee = (erreur) => erreur?.statut === 404 && !erreur?.code;
+
+/** Poids lisible (« 1,2 Mo »), avec les unités traduites par l'écran. */
+export const poidsLisible = (octets, unites) => {
+  const n = Number(octets);
+  if (!Number.isFinite(n) || n < 0) return '';
+  if (n < 1024 * 1024) return `${Math.max(n === 0 ? 0 : 1, Math.round(n / 1024))} ${unites.ko}`;
+  return `${(n / 1024 / 1024).toFixed(1).replace('.', ',')} ${unites.mo}`;
 };
 
-export const poidsDe = (octets, langue) => {
-  const en = String(langue || '').startsWith('en');
-  const uniteKo = en ? 'KB' : 'Ko';
-  const uniteMo = en ? 'MB' : 'Mo';
-  const n = Number(octets) || 0;
-  if (n >= 1048576) {
-    const sep = en ? '.' : ',';
-    return `${(n / 1048576).toFixed(1).replace('.', sep)} ${uniteMo}`;
-  }
-  if (!n) return `0 ${uniteKo}`;
-  return `${Math.max(1, Math.round(n / 1024))} ${uniteKo}`;
+/** « 2026-12-02 » ou un instant ISO → date lisible dans la langue de l'écran. */
+export const jourAffiche = (valeur, langue) => {
+  if (!valeur) return '';
+  const texte = String(valeur);
+  const date = new Date(texte.length === 10 ? `${texte}T12:00:00` : texte);
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString(langue || undefined, { day: 'numeric', month: 'long', year: 'numeric' });
 };

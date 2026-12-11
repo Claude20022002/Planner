@@ -1,87 +1,91 @@
-/**
- * Règles du justificatif : cases, plafond, motif, hors connexion, fonction éteinte.
- */
-import { fr, textesJustificatifs } from '../src/justificatifs/textes.fr';
-import {
-  PLAFOND,
-  TAILLE_MAX,
-  ajouterSelection,
-  cleErreur,
-  cochable,
-  envoiBloque,
-  fonctionEteinte,
-  idsDe,
-  motifAffiche,
-  peutReessayer,
-  poidsDe,
-} from '../src/justificatifs/regles';
-import { rubriquesEtudesVisibles, RUBRIQUES_ETUDES } from '../src/navigation/rubriques';
+import { ErreurApi } from '../src/api/client';
+import { TAILLE_MAX_OCTETS, avisFichier, basculer, cleErreur, cochable, dansLOrdre, etatDe, fonctionFermee, jourAffiche, poidsLisible, seancesDeParam } from '../src/justificatifs/regles';
+import { en, fr } from '../src/justificatifs/textes';
 
-const deposable = { peut_deposer: true };
+/** Règles des justificatifs sur le téléphone (VSC-03a, lot 2) : états, sélection, fichier acceptable, erreurs par code. */
 
-test('une absence sans peut_deposer n’est pas cochable', () => {
+test('chaque état a une icône ET une clé de texte ; un état inconnu devient « à justifier »', () => {
+  for (const e of ['a_justifier', 'en_attente', 'justifiee', 'refusee', 'delai_depasse']) {
+    const etat = etatDe({ etat: e });
+    expect(etat.icone).toBeTruthy();
+    expect(fr.justificatifs.etats[etat.cle]).toBeTruthy();
+    expect(en.justificatifs.etats[etat.cle]).toBeTruthy();
+  }
+  expect(etatDe({ etat: 'inventé' }).cle).toBe('aJustifier');
+  expect(etatDe(undefined).cle).toBe('aJustifier');
+});
+
+test('seules les absences que le serveur dit déposables se cochent', () => {
+  expect(cochable({ peut_deposer: true })).toBe(true);
   expect(cochable({ peut_deposer: false })).toBe(false);
-  expect(cochable({ etat: 'a_justifier' })).toBe(false);
-  const ids = ajouterSelection([2], 3, { peut_deposer: false });
-  expect(ids).toEqual([2]);
+  expect(cochable({})).toBe(false);
 });
 
-test('31 absences ne partent pas', () => {
-  let ids = [];
-  for (let id = 1; id <= PLAFOND + 1; id += 1) ids = ajouterSelection(ids, id, deposable);
-  expect(ids).toHaveLength(PLAFOND);
-  expect(ids).not.toContain(31);
-  expect(envoiBloque({
-    ids: Array.from({ length: 31 }, (_, i) => i + 1),
-    fichier: { uri: 'cache://a.jpg', octets: 10 },
-    coupe: false,
-  })).toBe('plafond');
+test('la sélection se bascule, ne dépasse jamais 30 absences et garde l\'ordre de la liste', () => {
+  expect(basculer([], 5)).toEqual([5]);
+  expect(basculer([5, 6], 5)).toEqual([6]);
+  const trente = Array.from({ length: 30 }, (_, i) => i + 1);
+  expect(basculer(trente, 31)).toBe(trente);
+  expect(dansLOrdre([{ id_affectation: 9 }, { id_affectation: 4 }, { id_affectation: 7 }], [7, 9])).toEqual([9, 7]);
 });
 
-test('le motif n’est rendu que pour une absence refusée', () => {
-  expect(motifAffiche({ etat: 'refusee', motif_refus: 'Pièce incomplète' })).toBe('Pièce incomplète');
-  expect(motifAffiche({ etat: 'en_attente', motif_refus: 'secret' })).toBe('');
-  expect(motifAffiche({ etat: 'justifiee', motif_refus: 'secret' })).toBe('');
-  expect(motifAffiche({ etat: 'refusee' })).toBe('');
+test('le paramètre d\'écran « 12,13 » ne laisse passer que des numéros positifs, sans doublon, 30 au plus', () => {
+  expect(seancesDeParam('12,13')).toEqual([12, 13]);
+  expect(seancesDeParam('12, 12 ,x,-3,0,1.5,')).toEqual([12]);
+  expect(seancesDeParam(undefined)).toEqual([]);
+  expect(seancesDeParam(Array.from({ length: 40 }, (_, i) => i + 1).join(','))).toHaveLength(30);
 });
 
-test('hors connexion, Envoyer est désactivé', () => {
-  expect(envoiBloque({
-    ids: [12],
-    fichier: { uri: 'cache://a.jpg', octets: 10 },
-    coupe: true,
-  })).toBe('horsLigne');
-  expect(envoiBloque({
-    ids: [12],
-    fichier: { uri: 'cache://a.jpg', octets: TAILLE_MAX + 1 },
-    coupe: false,
-  })).toBe('taille');
-  expect(envoiBloque({ ids: [12], fichier: { uri: 'cache://a.jpg', octets: 10 }, coupe: false })).toBeNull();
+test('fichier : vide, type hors liste, plus de 5 Mo refusés ; un PDF de 5 Mo exactement part', () => {
+  expect(avisFichier({ type: 'application/pdf', octets: 0 })).toBe('vide');
+  expect(avisFichier({ type: 'application/msword', octets: 100 })).toBe('typeRefuse');
+  expect(avisFichier({ type: 'image/heic', octets: 100 })).toBe('typeRefuse');
+  expect(avisFichier({ type: 'application/pdf', octets: TAILLE_MAX_OCTETS + 1 })).toBe('tropLourd');
+  expect(avisFichier({ type: 'application/pdf', octets: TAILLE_MAX_OCTETS })).toBeNull();
+  expect(avisFichier({ type: 'image/jpeg', octets: 1500 })).toBeNull();
+  expect(avisFichier(null)).toBeNull();
 });
 
-test('un 404 sans code éteint la fonction et ne se réessaie pas', () => {
-  expect(fonctionEteinte({ statut: 404 })).toBe(true);
-  expect(fonctionEteinte({ statut: 404, code: 'ABSENCE_INTROUVABLE' })).toBe(false);
-  expect(peutReessayer(true)).toBe(false);
-  expect(peutReessayer(false)).toBe(true);
-  expect(cleErreur({ statut: 404 })).toBe('eteinte');
-  expect(textesJustificatifs('fr').eteinte).toBe("Cette fonction n'est pas encore ouverte dans votre école");
-  expect(fr.justificatifs.envoye).toBe('Envoyé');
-  expect(textesJustificatifs('en').envoye).toBe('Sent');
+test('une erreur se traduit par son code, puis par son statut, jamais par un code HTTP à l\'écran', () => {
+  expect(cleErreur(new ErreurApi(400, 'x', 'DELAI_DEPASSE'))).toBe('delaiDepasse');
+  expect(cleErreur(new ErreurApi(400, 'x', 'PDF_ACTIF'))).toBe('pdfActif');
+  expect(cleErreur(new ErreurApi(409, 'x', 'TROP_DE_DEPOTS'))).toBe('tropDeDepots');
+  expect(cleErreur(new ErreurApi(0, 'x', 'RESEAU'))).toBe('reseau');
+  expect(cleErreur(new ErreurApi(413, 'x'))).toBe('tropLourd');
+  expect(cleErreur(new ErreurApi(429, 'x'))).toBe('tropDeDemandes');
+  expect(cleErreur(new ErreurApi(500, 'x'))).toBe('echec');
+  expect(cleErreur(undefined)).toBe('echec');
 });
 
-test('les refus connus reprennent le texte français du serveur', () => {
-  const tx = textesJustificatifs('fr');
-  expect(tx[cleErreur({ statut: 400, code: 'PDF_ACTIF' })]).toBe(tx.pdfActif);
-  expect(tx[cleErreur({ statut: 400, message: 'Fichier vide' })]).toBe('Fichier vide');
-  expect(tx[cleErreur({ statut: 413 })]).toBe('Fichier trop volumineux : 5 Mo au plus');
-  expect(tx[cleErreur({ statut: 429 })]).toBe('Vous avez déjà déposé 10 justificatifs cette heure : réessayez plus tard.');
-  expect(poidsDe(1536, 'fr')).toBe('2 Ko');
-  expect(idsDe('12,13,12,0')).toEqual([12, 13]);
+test('toute clé d\'erreur que l\'écran peut choisir a sa phrase en français et en anglais', () => {
+  const codes = ['DELAI_DEPASSE', 'ABSENCE_DEJA_JUSTIFIEE', 'TROP_DE_DEPOTS', 'PDF_ACTIF', 'ABSENCE_NON_JUSTIFIABLE', 'ABSENCE_INTROUVABLE', 'JUSTIFICATIF_INTROUVABLE', 'DEJA_TRAITE', 'SEANCES_INVALIDES', 'SEANCES_TROP_NOMBREUSES', 'DROIT_REQUIS', 'RESEAU'];
+  const cles = new Set([...codes.map((c) => cleErreur(new ErreurApi(400, 'x', c))), ...[0, 400, 403, 404, 409, 413, 415, 429, 500].map((s) => cleErreur(new ErreurApi(s, 'x'))), 'tropLourd', 'typeRefuse', 'vide', 'appareilRefuse']);
+  for (const cle of cles) {
+    expect(fr.justificatifs.erreurs[cle]).toBeTruthy();
+    expect(en.justificatifs.erreurs[cle]).toBeTruthy();
+  }
 });
 
-test('la tuile Absences seule disparaît', () => {
-  expect(RUBRIQUES_ETUDES.map((r) => r.cle)).toEqual(['cours', 'absences', 'examens', 'calendrier']);
-  expect(rubriquesEtudesVisibles(false).map((r) => r.cle)).toEqual(['cours', 'examens', 'calendrier']);
-  expect(rubriquesEtudesVisibles(true).map((r) => r.cle)).toEqual(['cours', 'absences', 'examens', 'calendrier']);
+test('un 404 sans code veut dire fonction fermée ; un 404 avec code est une vraie ressource absente', () => {
+  expect(fonctionFermee(new ErreurApi(404, 'Ressource introuvable'))).toBe(true);
+  expect(fonctionFermee(new ErreurApi(404, 'x', 'JUSTIFICATIF_INTROUVABLE'))).toBe(false);
+  expect(fonctionFermee(new ErreurApi(403, 'x'))).toBe(false);
+});
+
+test('textes : mêmes clés en français et en anglais, aucun texte vide', () => {
+  const cles = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? cles(v, `${p}${k}.`) : [`${p}${k}`]));
+  const textes = (o) => Object.values(o).flatMap((v) => (typeof v === 'object' ? textes(v) : [v]));
+  expect(cles(en).sort()).toEqual(cles(fr).sort());
+  for (const dico of [fr, en]) expect(textes(dico).every((t) => typeof t === 'string' && t.trim())).toBe(true);
+});
+
+test('poids et dates lisibles', () => {
+  const unites = { ko: 'Ko', mo: 'Mo' };
+  expect(poidsLisible(0, unites)).toBe('0 Ko');
+  expect(poidsLisible(1500, unites)).toBe('1 Ko');
+  expect(poidsLisible(1.5 * 1024 * 1024, unites)).toBe('1,5 Mo');
+  expect(poidsLisible(-1, unites)).toBe('');
+  expect(jourAffiche('2026-12-02', 'fr')).toMatch(/2.*(décembre|12).*2026/);
+  expect(jourAffiche('pas une date', 'fr')).toBe('');
+  expect(jourAffiche(null, 'fr')).toBe('');
 });

@@ -175,7 +175,9 @@ describe("Pièce jointe", () => {
 
     test("refus : autre type, contenu qui ne correspond pas, autre auteur", async () => {
         const prof = await loginAs(enseignant);
-        expect((await deposer(prof, idAnnonceGroupe, Buffer.from("bonjour"), "text/plain")).status).toBe(415);
+        const typeRefuse = await deposer(prof, idAnnonceGroupe, Buffer.from("bonjour"), "text/plain");
+        expect(typeRefuse.status).toBe(400);
+        expect(typeRefuse.body.message).toBe("Fichier : PDF, PNG, JPEG ou WebP seulement");
         expect((await deposer(prof, idAnnonceGroupe, PDF, "image/png", "faux.png")).status).toBe(400);
         await verifierRefusDepot((contenu, type, nom) => deposer(prof, idAnnonceGroupe, contenu, type, nom), { tailleMax: 5 * 1024 * 1024 });
         expect((await deposer(await loginAs(autreEnseignant), idAnnonceGroupe, PDF, "application/pdf")).status).toBe(403);

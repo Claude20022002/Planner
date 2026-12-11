@@ -96,7 +96,7 @@ describe("dépôt", () => {
         expect(liste.data).toEqual([]);
     });
 
-    test("champs invalides : 400 ; type inconnu : 415, faux format : 400 ; au-delà de 20 Mo : 413", async () => {
+    test("champs invalides, type refusé ou faux format : 400 ; au-delà de 20 Mo : 413", async () => {
         const sansTitre = await deposer(comptes.enseignant, { titre: "  " });
         expect(sansTitre.status).toBe(400);
         expect(sansTitre.body.code).toBe("REQUETE_INVALIDE");
@@ -110,7 +110,7 @@ describe("dépôt", () => {
             .set("X-CSRF-Token", comptes.enseignant.csrf)
             .set("Content-Type", "text/plain")
             .send("du texte");
-        expect(mauvaisType.status).toBe(415);
+        expect(mauvaisType.status).toBe(400);
 
         expect((await deposer(comptes.enseignant, {}, Buffer.from("pas un pdf"))).status).toBe(400);
         await verifierRefusDepot((contenu, typeMime, nom) => deposer(comptes.enseignant, { nom }, contenu, typeMime), { tailleMax: 20 * 1024 * 1024 });

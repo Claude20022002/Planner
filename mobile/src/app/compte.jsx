@@ -12,6 +12,7 @@ import Ecran from '../board/Ecran';
 import { useAuth } from '../auth/AuthContext';
 import GroupeCarriere from '../compte/GroupeCarriere';
 import GroupeSurLeWeb from '../compte/GroupeSurLeWeb';
+import { sonderAbsences } from '../etudes/justificatifsC';
 import GroupeScolarite from '../documents/GroupeScolarite';
 import PhotoProfil from '../compte/PhotoProfil';
 import { textesCompte } from '../compte/textes';
@@ -68,6 +69,7 @@ export default function Compte() {
   const { preference, changer } = usePreferenceTheme();
   const textes = textesCompte(i18n.language);
   const [erreurAgenda, setErreurAgenda] = useState(false);
+  const [absencesOuvertes, setAbsencesOuvertes] = useState(false);
   const [alertes, setAlertes] = useState(false);
   const [vibrations, setVibrations] = useState(haptiqueActif());
   const [occupe, setOccupe] = useState(false);
@@ -76,6 +78,13 @@ export default function Compte() {
   useEffect(() => {
     notificationsActives().then(setAlertes);
   }, []);
+
+  useEffect(() => {
+    if (utilisateur?.role !== 'etudiant') return undefined;
+    let vivant = true;
+    sonderAbsences().then((ouverte) => { if (vivant) setAbsencesOuvertes(ouverte); }).catch(() => {});
+    return () => { vivant = false; };
+  }, [utilisateur?.role]);
 
   const basculerAlertes = async (actif) => {
     setOccupe(true);
@@ -163,6 +172,11 @@ export default function Compte() {
 
         <Bloc rang={5}>
           <GroupeScolarite />
+          {absencesOuvertes ? (
+            <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
+              <LigneLien titre={t('app.justificatifs.compteTitre')} aide={t('app.justificatifs.compteAide')} onPress={() => router.push('/etudes/absences')} />
+            </View>
+          ) : null}
         </Bloc>
 
         <Bloc rang={6}>

@@ -65,3 +65,12 @@ Mise à jour : relire ce qui a changé dans les deux dépôts, recopier, puis re
 | `humanizer` | [blader/humanizer](https://github.com/blader/humanizer), `SKILL.md` seul (consignes sans script ; `scripts/`, `agents/` et les greffons non copiés) | commit `a32f244`, version 4.0.0 | MIT (Siqi Chen, 2025) |
 
 Écrit pour l'anglais, relu avant copie : une note de Planner en tête adapte son usage au français de l'application. Mise à jour : relire ce qui a changé dans le dépôt, recopier, puis remettre la note.
+
+## Skills juridiques, écrits pour Planner (11 déc. 2026)
+
+`protection-donnees` et `juridique` sont écrits ici le 11 décembre 2026 (QUA-17d, décision du chef du même jour, [plan](../../docs/conception/qualite/qua-17d-skills-juridiques.md)). Aucun skill public n'a été lu ni copié. Ils **renvoient** aux documents de QUA-17 au lieu de les recopier, et ne sont pas un avis juridique.
+
+| Dossier | Sources | Textes de loi lus à leur source pour l'écrire |
+|---|---|---|
+| `protection-donnees` | `docs/plan/conformite.md`, `docs/conformite/` (registre, grille ASVS, fiche d'installation), `docs/envois-sortants.md`, `securite-droits` (forme et renvois), décisions du chef du 17 nov., du 5 déc. et du 11 déc. | loi 09-08 (art. 1, 3 et 21), copie de la CNDP lue le 11 déc. ; RGPD, par `conformite.md` |
+| `juridique` | plan de VIT-12, `LICENSE`, module VEN, module MKT, décisions du chef sur les images (QJE-15 et QJE-18), Icons8 (VIT-26), le comparatif (VIT-14), Q-18, Q-19, Q-23 et le questionnaire du 3 déc. | loi 09-08 (art. 10), copie de la CNDP ; directive 2002/58/CE (art. 13), EUR-Lex, lus le 11 déc. Les textes français (mentions légales, prospection) sont marqués « à vérifier » |

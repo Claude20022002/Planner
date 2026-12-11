@@ -6,7 +6,7 @@ import partageEn from '../../shared/i18n/en.js';
 import { fr as simulationsFr, en as simulationsEn } from '../../shared/simulations/i18n.js';
 import { fr as accesFr, en as accesEn } from './auth/textes.js';
 import { fr as installationFr, en as installationEn } from './textesInstallation.js';
-import { fr as justificatifsFr, en as justificatifsEn } from './justificatifs/textes.fr.js';
+import { fr as justificatifsFr, en as justificatifsEn } from './justificatifs/textes.js';
 
 /**
  * Traductions : espaces communs avec le web (status, board : shared/i18n) et espace « app »

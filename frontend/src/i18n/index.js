@@ -36,6 +36,7 @@ import conventionsAr from './conventions.ar.js';
 import suiviStageFr from './suiviStage.fr.js';
 import suiviStageEn from './suiviStage.en.js';
 import suiviStageAr from './suiviStage.ar.js';
+import { fr as liensFr, en as liensEn, ar as liensAr } from './liensEcole.js';
 import { LANGUES_ECRITES, directionDe } from './langues.js';
 /**
  * Internationalisation FR / EN.
@@ -60,6 +61,9 @@ import tableauDeBordFr from './tableauDeBord.fr.js';
 import tableauDeBordEn from './tableauDeBord.en.js';
 import devoirsFichierFr from './devoirsFichier.fr.js';
 import devoirsFichierEn from './devoirsFichier.en.js';
+import justificatifsFr from './justificatifs.fr.js';
+import justificatifsEn from './justificatifs.en.js';
+import justificatifsAr from './justificatifs.ar.js';
 import offresStageFr from './offresStage.fr.js';
 import offresStageEn from './offresStage.en.js';
 import documentsFr from './documents.fr.js';
@@ -92,6 +96,7 @@ i18n.use(initReactI18next).init({
     fr: {
         translation: {
             ...fr,
+            liensEcole: liensFr,
             gestion: {
                 ...gestionFr,
                 filieres: filieresFr,
@@ -111,6 +116,7 @@ i18n.use(initReactI18next).init({
             etablissement: etablissementFr,
             tableauDeBord: tableauDeBordFr,
             devoirsFichier: devoirsFichierFr,
+            justificatifs: justificatifsFr,
             appelHorsLigne: appelHorsLigneFr,
             offresStage: offresStageFr,
             simulations: simulationsFr,
@@ -126,6 +132,7 @@ i18n.use(initReactI18next).init({
     en: {
         translation: {
             ...en,
+            liensEcole: liensEn,
             gestion: {
                 ...gestionEn,
                 filieres: filieresEn,
@@ -145,6 +152,7 @@ i18n.use(initReactI18next).init({
             etablissement: etablissementEn,
             tableauDeBord: tableauDeBordEn,
             devoirsFichier: devoirsFichierEn,
+            justificatifs: justificatifsEn,
             appelHorsLigne: appelHorsLigneEn,
             offresStage: offresStageEn,
             simulations: simulationsEn,
@@ -163,7 +171,9 @@ i18n.use(initReactI18next).init({
     // entière est traduite, il suffit de l'ajouter à LANGUAGES.
     ar: {
         translation: {
+            liensEcole: liensAr,
             questionsClasse: questionsClasseAr,
+            justificatifs: justificatifsAr,
             avisStage: avisStageAr,
             convocations: convocationsAr,
             annuaire: annuaireAr,

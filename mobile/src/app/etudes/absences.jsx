@@ -9,13 +9,13 @@ import { ErreurApi } from '../../api/client';
 import Ecran, { Message } from '../../board/Ecran';
 import { mettreEnForme } from '../../etudes/absences';
 import { diagrammesDepuisResume } from '../../etudes/diagrammesAbsences';
-import { lireAbsences, lireDepots, retirer } from '../../justificatifs/api';
+import { phrasesEcran, peutReessayer } from '../../etudes/justificatifsC';
+import { mesAbsences, mesDepots, retirerDepot } from '../../justificatifs/api';
 import Diagrammes from '../../justificatifs/Diagrammes';
 import LigneAbsence from '../../justificatifs/LigneAbsence';
 import {
-  PLAFOND, ajouterSelection, cleErreur, cochable, fonctionEteinte, peutReessayer,
+  SEANCES_MAX, basculer as basculerSelection, cleErreur, cochable, fonctionFermee,
 } from '../../justificatifs/regles';
-import { textesJustificatifs } from '../../justificatifs/textes.fr';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
@@ -30,7 +30,7 @@ export default function EcranAbsences() {
   const { couleurs } = useTheme();
   const { width, fontScale } = useWindowDimensions();
   const margeBas = useSafeAreaInsets().bottom;
-  const tx = textesJustificatifs(i18n.language);
+  const tx = phrasesEcran(t, i18n.language);
   const empile = width < 360 || (fontScale || 1) >= 2;
   const eteinteRef = useRef(false);
   const deja = useRef(false);
@@ -51,7 +51,7 @@ export default function EcranAbsences() {
       horsLigne: false,
     }));
     try {
-      const [liste, mes] = await Promise.all([lireAbsences(), lireDepots()]);
+      const [liste, mes] = await Promise.all([mesAbsences(), mesDepots()]);
       const forme = mettreEnForme(liste);
       deja.current = true;
       setResume(forme);
@@ -59,7 +59,7 @@ export default function EcranAbsences() {
       setSelection((ids) => ids.filter((id) => forme.absences.some((absence) => absence.id === id && absence.peut_deposer)));
       setEtat({ chargement: false, erreur: false, horsLigne: false, eteinte: false, rafraichit: false });
     } catch (erreur) {
-      if (fonctionEteinte(erreur)) {
+      if (fonctionFermee(erreur)) {
         eteinteRef.current = true;
         setResume(null);
         setDepots([]);
@@ -75,22 +75,22 @@ export default function EcranAbsences() {
 
   const basculer = (absence) => {
     if (!cochable(absence)) return;
-    if (!selection.includes(absence.id) && selection.length >= PLAFOND) {
+    if (!selection.includes(absence.id) && selection.length >= SEANCES_MAX) {
       setMessage(tx.plafond);
       return;
     }
     setMessage('');
-    setSelection((ids) => ajouterSelection(ids, absence.id, absence));
+    setSelection((ids) => basculerSelection(ids, absence.id));
   };
 
   const executerRetrait = async (id) => {
     setRetrait(id);
     setMessage('');
     try {
-      await retirer(id);
+      await retirerDepot(id);
       await charger(true);
     } catch (erreur) {
-      setMessage(tx[cleErreur(erreur)] || tx.refus);
+      setMessage(t(`app.justificatifs.erreurs.${cleErreur(erreur)}`));
     } finally {
       setRetrait(null);
     }
@@ -110,7 +110,7 @@ export default function EcranAbsences() {
 
   const figures = resume ? diagrammesDepuisResume(resume) : null;
   const vide = Boolean(resume && resume.totalAbsences === 0 && !etat.chargement && !etat.erreur && !etat.eteinte);
-  const peutJoindre = selection.length > 0 && selection.length <= PLAFOND;
+  const peutJoindre = selection.length > 0 && selection.length <= SEANCES_MAX;
 
   return (
     <Ecran

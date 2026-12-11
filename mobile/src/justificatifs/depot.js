@@ -1,101 +1,72 @@
-// Rôle : prise de vue, galerie ou PDF, puis effacement de la copie locale. Aucune file.
-import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
-import { File } from 'expo-file-system';
-import { PhotoTropLourde, reduirePhoto } from '../stage/photo';
+import * as DocumentPicker from 'expo-document-picker';
+import { File, Paths } from 'expo-file-system';
+import { reduirePhoto } from '../stage/photo';
+import { TAILLE_MAX_OCTETS } from './regles';
 
-const MOMENTS = new Set(['envoi', 'abandon', 'fermeture']);
+/**
+ * Choix du fichier d'un justificatif (VSC-03a, lot 2) : une photo prise, une photo de la galerie (réduite
+ * sur le téléphone, jamais plus de 2 Mo) ou un PDF. Rend { uri, type, octets } ou null si l'étudiant annule.
+ * Aucun nom de fichier n'est lu ni gardé. Une copie dans le cache de l'application est un exemplaire de plus
+ * d'un document qui peut être médical : elle est effacée dès l'envoi, l'abandon ou la fermeture de l'écran.
+ */
 
-/** Efface un fichier local. Une absence de fichier ne fait rien. */
+/** Erreurs que l'écran sait dire. */
+export class ChoixRefuse extends Error {
+  constructor(cle) {
+    super(cle);
+    this.cle = cle;
+  }
+}
+
+/** Efface une copie du cache. Jamais un fichier hors du cache de l'application (la photothèque de l'étudiant est intacte). */
 export const effacerCopie = (uri) => {
-  if (!uri) return;
   try {
+    if (typeof uri !== 'string' || !uri.startsWith(Paths.cache.uri)) return;
     const fichier = new File(uri);
     if (fichier.exists) fichier.delete();
   } catch {
-    // déjà parti
+    // Le cache est vidé par le système : rien de plus à faire
   }
 };
 
-/**
- * Efface la copie tenue par l'écran : photo réduite, capture de l'appareil, PDF du sélecteur.
- * La photo choisie dans la galerie n'est pas le fichier de l'étudiant : seule la réduite part.
- * Appelé après un envoi réussi, à l'abandon et à la fermeture.
- */
-export const cloturer = (fichier, moment) => {
-  if (!MOMENTS.has(moment) || !fichier?.uri) return;
-  effacerCopie(fichier.uri);
-  if (fichier.origine === 'appareil' && fichier.source && fichier.source !== fichier.uri) {
-    effacerCopie(fichier.source);
-  }
-};
-
-const photoReduite = async (asset, origine) => {
+const reduireEtNettoyer = async (asset) => {
   try {
-    const reduite = await reduirePhoto(asset);
-    return {
-      ok: true,
-      uri: reduite.uri,
-      octets: reduite.octets,
-      mime: 'image/jpeg',
-      source: asset.uri,
-      origine,
-      vignette: true,
-    };
-  } catch (erreur) {
-    if (erreur instanceof PhotoTropLourde) return { ok: false, raison: 'lourde' };
-    return { ok: false, raison: 'echec' };
+    const { uri, octets } = await reduirePhoto(asset);
+    return { uri, type: 'image/jpeg', octets };
+  } finally {
+    effacerCopie(asset.uri);
   }
 };
 
-const ouvrirImages = async (lancer, origine, demander) => {
-  let permission;
-  try {
-    permission = await demander();
-  } catch {
-    return { ok: false, raison: 'permission' };
-  }
-  if (!permission?.granted) return { ok: false, raison: 'permission' };
-  let choix;
-  try {
-    choix = await lancer({ mediaTypes: ['images'], allowsMultipleSelection: false, quality: 1, exif: false });
-  } catch {
-    return { ok: false, raison: 'echec' };
-  }
-  if (choix?.canceled || !choix?.assets?.[0]?.uri) return { ok: false, raison: 'annule' };
-  return photoReduite(choix.assets[0], origine);
+/** Prend une photo avec l'appareil ; l'autorisation se demande ici, au moment du geste. */
+export const prendrePhoto = async () => {
+  const autorisation = await ImagePicker.requestCameraPermissionsAsync();
+  if (!autorisation.granted) throw new ChoixRefuse('appareilRefuse');
+  const choix = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 1, exif: false });
+  if (choix.canceled || !choix.assets?.length) return null;
+  return reduireEtNettoyer(choix.assets[0]);
 };
 
-/** Autorisation de l'appareil demandée au moment du geste, puis réduction. */
-export const prendrePhoto = () => ouvrirImages(
-  (options) => ImagePicker.launchCameraAsync(options),
-  'appareil',
-  () => ImagePicker.requestCameraPermissionsAsync(),
-);
+/** Choisit une photo dans la galerie (une seule). */
+export const choisirPhoto = async () => {
+  const choix = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: false, quality: 1, exif: false });
+  if (choix.canceled || !choix.assets?.length) return null;
+  return reduireEtNettoyer(choix.assets[0]);
+};
 
-export const choisirPhoto = () => ouvrirImages(
-  (options) => ImagePicker.launchImageLibraryAsync(options),
-  'galerie',
-  () => ImagePicker.requestMediaLibraryPermissionsAsync(),
-);
-
-/** Le sélecteur copie le PDF dans le cache : cette copie sera effacée. */
+/** Choisit un PDF ; plus de 5 Mo est refusé ici, avant tout envoi. */
 export const choisirPdf = async () => {
-  let resultat;
-  try {
-    resultat = await DocumentPicker.getDocumentAsync({ type: 'application/pdf', copyToCacheDirectory: true, multiple: false });
-  } catch {
-    return { ok: false, raison: 'echec' };
+  const choix = await DocumentPicker.getDocumentAsync({ type: 'application/pdf', copyToCacheDirectory: true, multiple: false });
+  if (choix.canceled || !choix.assets?.length) return null;
+  const { uri, size } = choix.assets[0];
+  if (!size) {
+    effacerCopie(uri);
+    throw new ChoixRefuse('vide');
   }
-  if (resultat?.canceled || !resultat?.assets?.[0]?.uri) return { ok: false, raison: 'annule' };
-  const choisi = resultat.assets[0];
-  let octets = choisi.size ?? 0;
-  if (!octets) {
-    try {
-      octets = new File(choisi.uri).size ?? 0;
-    } catch {
-      octets = 0;
-    }
+  if (size > TAILLE_MAX_OCTETS) {
+    effacerCopie(uri);
+    throw new ChoixRefuse('tropLourd');
   }
-  return { ok: true, uri: choisi.uri, octets, mime: 'application/pdf', origine: 'pdf', vignette: false };
+  return { uri, type: 'application/pdf', octets: size };
 };
