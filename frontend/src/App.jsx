@@ -15,6 +15,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import PrivateRoute from './components/common/PrivateRoute';
+import { routesEcole } from './routes/RoutesEcole';
 import VersTableau from './components/espaces/VersTableau';
 import { routesApplications } from './routes/applications';
 import { routesProjection } from './routes/projection';
@@ -75,7 +76,6 @@ const GenerationAuto = lazy(() => import('./pages/gestion/GenerationAutomatique'
 const Campus = lazy(() => import('./pages/gestion/Campus'));
 const Calendrier = lazy(() => import('./pages/gestion/Calendrier'));
 const ParametresPlanning = lazy(() => import('./pages/gestion/ParametresPlanning'));
-const IdentiteEcole = lazy(() => import('./pages/gestion/IdentiteEcole'));
 const Enseignements = lazy(() => import('./pages/gestion/Enseignements'));
 
 // ── Emplois du temps (chunk "calendar" — FullCalendar isolé) ─────────────
@@ -269,11 +269,7 @@ export default function App() {
           } />
           {/* Ancienne adresse de la page « Configuration » (ADM-02b) */}
           <Route path="/gestion/parametres-planning" element={<Navigate to="/gestion/configuration" replace />} />
-          <Route path="/gestion/identite" element={
-            <PrivateRoute requiredRole="admin">
-              <AppPage><IdentiteEcole /></AppPage>
-            </PrivateRoute>
-          } />
+          {routesEcole(AppPage)}
 
           {/* ── Emplois du temps (FullCalendar lazy) ──────────────────── */}
           <Route path="/gestion/emplois-du-temps" element={

@@ -8,8 +8,9 @@ import { cheminSuivantSur } from '../../utils/redirection';
  * Route protégée.
  * @param {string|string[]|null} requiredRole - rôle(s) autorisé(s) ; null = tout utilisateur connecté
  * @param {boolean} allowResponsable - ouvre aussi la page aux responsables de filière (préparation)
- * @param {string|null} requiredDroit - droit nommé (ADM-01, user.droits) ; s'il est donné il remplace le rôle : un compte
- *   de la scolarité n'a pas forcément le rôle d'ancien modèle « admin ». Le serveur applique le même droit.
+ * @param {string|null} requiredDroit - droit nommé (ADM-01, user.droits), fourni par le serveur pour ce compte. Seul, il suffit :
+ *   un compte de la scolarité n'a pas forcément le rôle d'ancien modèle « admin ». Donné avec `requiredRole` ou
+ *   `allowResponsable`, les deux sont exigés. Le serveur applique les mêmes droits.
  */
 export default function PrivateRoute({ children, requiredRole = null, allowResponsable = false, requiredDroit = null }) {
     const { isAuthenticated, loading, user } = useAuth();

@@ -50,7 +50,7 @@ import { ANNONCES_ENSEIGNANTS_ACTIVES, JUSTIFICATIFS_ACTIFS, SURVEILLANCES_ACTIV
  */
 
 /** Navigation par rôle : sections (libellé) et entrées (icône, chemin, clé de traduction) */
-const navigationDeBase = (user) => {
+const navigationParRole = (user) => {
   const role = user?.role;
   if (role === 'admin') {
     return [
@@ -192,13 +192,23 @@ const ICONES_JUSTIFICATIFS = { scolarite: <FactCheck />, absences: <EventBusy />
 const entreesJustificatifs = (user) =>
   entreesJustificatifsPour(user, JUSTIFICATIFS_ACTIFS).map((e) => ({ key: e.cle, icon: ICONES_JUSTIFICATIFS[e.icone], path: e.chemin, ...(e.aussi.length ? { aussi: e.aussi } : {}) }));
 
-/** Navigation du compte : celle de son rôle, plus les entrées que ses droits ouvrent. */
+/**
+ * Navigation du compte : celle de son rôle, puis les entrées que ses droits ouvrent (justificatifs), puis les liens
+ * de l'école quand l'école a ouvert sa Bibliothèque (S3).
+ */
 export const navigationFor = (user) => {
-  const sections = navigationDeBase(user);
+  let sections = navigationParRole(user);
   const entrees = entreesJustificatifs(user);
-  if (!entrees.length) return sections;
-  const [premiere, ...reste] = sections;
-  return [{ ...premiere, items: [...premiere.items, ...entrees] }, ...reste];
+  if (entrees.length) {
+    const [premiere, ...reste] = sections;
+    sections = [{ ...premiere, items: [...premiere.items, ...entrees] }, ...reste];
+  }
+  if (!user?.bibliotheque_active) return sections;
+  const items = [{ key: 'liensEcole.titre', icon: <LocalLibrary />, path: '/bibliotheque/liens' }];
+  if (user.droits?.includes('bibliotheque.liens.ecrire')) {
+    items.push({ key: 'liensEcole.gestion', icon: <Book />, path: '/gestion/liens-ecole' });
+  }
+  return [...sections, { items }];
 };
 
 /** Onglets du bas sur téléphone (étudiant et enseignant) */
@@ -243,6 +253,8 @@ const TITLE_KEYS = {
   '/gestion/parametres-planning': 'nav.planningSettings',
   '/gestion/configuration': 'nav.planningSettings',
   '/gestion/identite': 'nav.identity',
+  '/bibliotheque/liens': 'liensEcole.titre',
+  '/gestion/liens-ecole': 'liensEcole.gestion',
   '/gestion/enseignements': 'nav.teaching',
   '/statistiques': 'nav.statistics',
   '/notifications': 'nav.notifications',

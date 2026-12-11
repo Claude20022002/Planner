@@ -14,13 +14,14 @@ export const filieresGerables = (filieres, user) =>
 export const aDroit = (user, droit) => Array.isArray(user?.droits) && user.droits.includes(droit);
 
 /**
- * Une route protégée s'ouvre-t-elle à ce compte ? Un droit nommé (`requiredDroit`) remplace le rôle : un compte
- * de la scolarité n'a pas forcément le rôle d'ancien modèle « admin ». Sans droit demandé, la règle est celle
- * d'avant : un rôle, ou un responsable de filière. Affichage seulement, le serveur applique les mêmes droits.
+ * Une route protégée s'ouvre-t-elle à ce compte ? Le rôle d'ancien modèle (ou le responsable de filière) s'applique
+ * quand la route en demande un ; le droit nommé (`requiredDroit`) s'y ajoute. Seul, le droit suffit : un compte de
+ * la scolarité n'a pas forcément le rôle « admin ». Donné avec un rôle, les deux sont exigés (règle de S3, fusionnée
+ * avec VSC-03a). Affichage seulement, le serveur applique les mêmes droits.
  */
 export const routeAutorisee = (user, { requiredRole = null, allowResponsable = false, requiredDroit = null } = {}) => {
-  if (requiredDroit) return aDroit(user, requiredDroit);
-  return requiredRole === null || [].concat(requiredRole).includes(user?.role) || (allowResponsable && estResponsable(user));
+  const parRole = requiredRole === null || [].concat(requiredRole).includes(user?.role) || (allowResponsable && estResponsable(user));
+  return parRole && (!requiredDroit || aDroit(user, requiredDroit));
 };
 
 /**

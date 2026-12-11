@@ -24,8 +24,24 @@ test('sans le droit, rien ne s\'ouvre : ni l\'étudiant, ni l\'enseignant, ni l\
   assert.equal(routeAutorisee(null, { requiredDroit: 'justificatifs.traiter' }), false);
 });
 
-test('le droit demandé remplace le rôle : un rôle suffisant sans le droit ne passe pas', () => {
-  assert.equal(routeAutorisee(admin, { requiredRole: 'admin', requiredDroit: 'justificatifs.traiter' }), false);
+test('un droit donné avec un rôle : les deux sont exigés (règle de S3)', () => {
+  const adminAvecDroit = { role: 'admin', droits: ['bibliotheque.liens.ecrire'] };
+  const enseignantAvecDroit = { role: 'enseignant', droits: ['bibliotheque.liens.ecrire'] };
+  const demande = { requiredRole: 'admin', requiredDroit: 'bibliotheque.liens.ecrire' };
+  assert.equal(routeAutorisee(adminAvecDroit, demande), true);
+  assert.equal(routeAutorisee(admin, demande), false, 'le bon rôle sans le droit ne passe pas');
+  assert.equal(routeAutorisee(enseignantAvecDroit, demande), false, 'le droit sans le bon rôle ne passe pas');
+  const demandeResponsable = { requiredRole: 'admin', allowResponsable: true, requiredDroit: 'x' };
+  assert.equal(routeAutorisee(responsable, demandeResponsable), false);
+  assert.equal(routeAutorisee({ ...responsable, droits: ['x'] }, demandeResponsable), true);
+});
+
+test('la route des liens de l\'école (S3) reste protégée : droit seul, et rien sans lui', () => {
+  const demande = { requiredDroit: 'bibliotheque.liens.ecrire' };
+  assert.equal(routeAutorisee({ role: 'enseignant', droits: ['bibliotheque.liens.ecrire'] }, demande), true);
+  assert.equal(routeAutorisee({ role: 'admin', droits: [] }, demande), false);
+  assert.equal(routeAutorisee({ role: 'etudiant' }, demande), false);
+  assert.equal(routeAutorisee(null, demande), false);
 });
 
 test('les routes existantes gardent leur règle d\'avant (rôle, responsable de filière, tout connecté)', () => {
