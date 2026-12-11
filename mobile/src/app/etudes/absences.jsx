@@ -11,8 +11,8 @@ import { mettreEnForme } from '../../etudes/absences';
 import { diagrammesDepuisResume } from '../../etudes/diagrammesAbsences';
 import { phrasesEcran, peutReessayer } from '../../etudes/justificatifsC';
 import { mesAbsences, mesDepots, retirerDepot } from '../../justificatifs/api';
-import Diagrammes from '../../justificatifs/Diagrammes';
-import LigneAbsence from '../../justificatifs/LigneAbsence';
+import Diagrammes from '../../etudes/Diagrammes';
+import LigneAbsence from '../../etudes/LigneAbsence';
 import {
   SEANCES_MAX, basculer as basculerSelection, cleErreur, cochable, fonctionFermee,
 } from '../../justificatifs/regles';

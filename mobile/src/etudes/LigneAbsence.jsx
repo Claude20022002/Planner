@@ -5,12 +5,12 @@ import CircleAlert from 'lucide-react-native/icons/circle-alert';
 import CircleCheck from 'lucide-react-native/icons/circle-check';
 import CircleX from 'lucide-react-native/icons/circle-x';
 import Hourglass from 'lucide-react-native/icons/hourglass';
-import { dateCourte } from '../etudes/format';
+import { cochable } from '../justificatifs/regles';
 import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
-import { motifAffiche } from '../etudes/justificatifsC';
-import { cochable } from './regles';
+import { dateCourte } from './format';
+import { motifAffiche } from './justificatifsC';
 
 const ICONES = {
   a_justifier: CircleAlert,

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
-import { dateCourte } from '../etudes/format';
+import { dateCourte } from './format';
 
 function Piste({ part, couleurs }) {
   const [largeur, setLargeur] = useState(0);
