@@ -1,15 +1,15 @@
-# BIB-07 · L’espace de cours sur le service interne de la Bibliothèque
+# BIB-07a · Supports de cours sur le service interne de la Bibliothèque
 
 | | |
 |---|---|
 | Module | [BIB](../../plan/modules/BIB-bibliotheque.md) · lot B5, voie B autorisée le 21 novembre |
 | Branche | `feat/bib-07-cours-interne` |
 | Rédigé par | Codex, le 2026-12-11, depuis `origin/main` (`b0bf708a`) |
-| **Validé** | En attente de Claude20022002 pour la reprise et les décisions de droits |
+| **Validé** | Plan à valider par Claude20022002, questions 1, 5, 6 et 7 |
 
 ## 1. Objet et critère de « terminé »
 
-Déposer, ouvrir, rechercher, épingler, publier et retirer un document de cours avec la Bibliothèque de Planner. Un enseignant dépose et un étudiant de sa classe ouvre le fichier sur une installation sans StudyLib. Chaque identifiant de document déjà présent dans `SupportsCours`, y compris dans les sections masquées ou les années archivées, désigne le fichier attendu. Le rapport de reprise vérifie chaque référence et chaque empreinte. Les droits de classe et l’isolation garantissent que seuls les comptes autorisés de l’école peuvent ouvrir le support. Les deux routes de dépôt et les clients actuellement livrés passent les tests de contrat.
+Sur une installation neuve, sans StudyLib ni historique de supports, un enseignant autorisé dépose un fichier et un étudiant de sa classe l’ouvre. Le cours peut rechercher un document publié de la Bibliothèque, l’épingler, publier un support et le retirer selon les droits applicables. Le parcours utilise le stockage de la Bibliothèque sous le préfixe de l’école. La recette vérifie les deux routes de dépôt, les clients livrés, les droits de classe et l’isolation entre deux écoles. En mode natif, le cours n’appelle pas StudyLib, y compris pour connaître le poids du fichier.
 
 ## 2. Ce qui existe
 
@@ -29,14 +29,15 @@ Déposer, ouvrir, rechercher, épingler, publier et retirer un document de cours
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
 | 1 | Quel contrat de dépôt doit couvrir la recette web et mobile ? | Garder les deux routes multipart, les champs `title` et `file`, le statut 201 et la forme actuelle du support. Couvrir le web en dépôt, le client mobile livré en liste et ouverture, et le multipart authentifié par Bearer au niveau API. Signaler au coordinateur tout client distribué qui emploie un autre contrat. | À valider | Oui |
-| 2 | Quelle source fait foi pour les supports déjà présents ? | Le chef désigne la sauvegarde Planner et la paire base et seau StudyLib du même point de restauration. Réutiliser la reprise BIB-08 pour les documents référencés. Sur une école peuplée, le passage en lecture native dépend du rapport de cette reprise. | À valider | Oui, pour la reprise |
-| 3 | Que faire d’un UUID ambigu, d’un fichier manquant ou altéré ou d’un document historique hors format ? | Bloquer la bascule de l’école et rendre un relevé nominatif hors du dépôt. Chercher la copie exacte et sa provenance avant une seconde vérification. Le chef tranche chaque exception de conservation, y compris une référence à une suppression historique. | À valider | Oui, si le contrôle en trouve |
-| 4 | Faut-il ajouter une contrainte SQL sur la référence ? | Garder `SupportsCours.id_document` et le rattacher par convention à `DocumentsBibliotheque.uid`. Faire la reprise avec l’outil de BIB-08 et les garde-fous transactionnels du service. Si l’inventaire ou le visa impose une migration SQL, demander au coordinateur de réserver un numéro et soumettre le plan complété au chef. | À valider | Oui, avant tout changement de schéma |
-| 5 | Que fait la désactivation de la Bibliothèque pour l’espace de cours ? | Les fichiers de portée `classe` restent déposables et lisibles aux ayants droit quand S3 est configuré. La recherche, l’épinglage et la publication vers la Bibliothèque suivent l’activation de l’école. Les épingles existantes restent lisibles par la classe si le document est encore publié. | À valider | Oui, droits et activation |
+| 5 | Quand activer le chemin natif et que fait la désactivation de la Bibliothèque pour l’espace de cours ? | Activer le chemin natif par un réglage explicite d’installation après la vérification du § 6. Une fois ce mode activé, les fichiers de portée `classe` restent déposables et lisibles aux ayants droit si le stockage objet est configuré. La recherche, l’épinglage et la publication vers la Bibliothèque suivent l’activation de l’école. Les épingles existantes restent lisibles par la classe si le document est encore publié. | À valider | Oui, activation et droits |
 | 6 | Peut-on supprimer de la Bibliothèque un fichier encore épinglé ? | Répondre 409 au propriétaire ou à l’administration tant qu’un support le référence. L’auteur du support ou l’administration peut détacher le support via le parcours de cours. La Bibliothèque peut ensuite retirer le fichier selon ses droits habituels. | À valider | Oui, contrat de retrait |
 | 7 | Quel niveau de reprise apporter au navigateur ? | Vérifier d’abord la reprise avec le gestionnaire de téléchargement du navigateur sur MinIO. Si sa reprise échoue après expiration du lien, faire valider le renouvellement de l’URL côté web et son périmètre avant de déclarer N3 satisfait. L’application mobile réutilise le renouvellement et les plages déjà présents. | À valider | Oui, pour déclarer N3 rempli |
 
 ## 4. Solution
+
+### Choisir le service de stockage du cours
+
+Proposition à valider en question 5. Le réglage d’installation choisit un seul chemin pour toutes les opérations du cours, y compris le calcul du poids dans `poidsSupport.js`. Le chemin natif résout les documents dans la base de l’école et appelle uniquement la Bibliothèque interne. Une référence native absente est traitée comme indisponible, sans appel de secours à StudyLib. Le service historique reste disponible pour les installations en attente de BIB-07b.
 
 ### Déposer et ouvrir un fichier
 
@@ -74,26 +75,24 @@ La publication d’un dépôt privé passe par `supportModifiable` et rend le do
 | Fichier | Créé / modifié | Rôle | Taille visée |
 |---|---|---|---|
 | `backend/routes/espaceCoursRoutes.js` | Modifié | Deux dépôts, paramètres de cible et ouverture | < 200 lignes |
-| `backend/services/cours/supports.js`, `depotSupport.js`, `documentsCours.js` | Modifié, deux créations proposées | Droits et cycle des supports, adaptateur multipart, appels natifs | < 300 lignes chacun |
-| `backend/services/cours/studylib.js` | Supprimé | Sortie du relais et des jetons de cours | — |
+| `backend/services/cours/supports.js`, `poidsSupport.js`, `depotSupport.js`, `documentsCours.js` | Modifiés et créations proposées | Choix du service, cycle des supports, poids, multipart et appels natifs | < 300 lignes chacun |
+| `backend/services/cours/studylib.js` | Conservé pour le chemin historique | Relais du cours jusqu’à BIB-07b pour les installations concernées | — |
 | `backend/services/bibliotheque/documents.js`, `consultation.js` | Modifiés | Transaction du dépôt et garde au retrait | < 300 lignes chacun |
-| Tests d’intégration `espaceCours*` et faux S3 de Bibliothèque | Modifiés ou complétés | Contrat, erreurs, rôles, deux écoles et reprise | < 300 lignes chacun |
+| Tests d’intégration `espaceCours*` et faux S3 de Bibliothèque | Modifiés ou complétés | Contrat, erreurs, modes de stockage, droits, deux écoles et téléchargement | < 300 lignes chacun |
 | `docs/api/espace-cours.md` | Contrat à écrire | Entrées et réponses des clients, erreurs et cycle du document | Une page |
 
-Les fichiers de la reprise BIB-08 et toute modification web nécessaire à la question 7 seront nommés après validation des périmètres correspondants.
+Toute modification web nécessaire à la question 7 sera nommée après validation de son périmètre.
 
 ## 6. Données et migration
 
-COU est propriétaire de `SectionsCours` et `SupportsCours`. BIB est propriétaire de `DocumentsBibliotheque` et des objets S3. Le schéma existant de `0087` sait conserver l’UUID source. La proposition est une reprise de données sans DDL. Aucun numéro de migration n’a été attribué.
+COU reste propriétaire de `SectionsCours` et `SupportsCours`. BIB reste propriétaire de `DocumentsBibliotheque` et des objets S3. BIB-07a utilise le schéma existant et écrit les nouveaux supports avec l’UUID du document natif. Le lot ne reprend aucune donnée, ne modifie aucun support historique et ne demande aucune migration SQL.
 
-1. Sur une copie autorisée, inventorier par école chaque support documentaire avec son identifiant, son UUID, sa section, son cours, sa portée attendue et son état. Identifier séparément liens et références nulles ou invalides. Comparer avec la base et le seau restaurés selon [l’étude StudyLib, § 3](etude-studylib-pile.md#3-la-reprise-des-données-de-lécole-pilote). Résoudre le compte par `users.planner_id` et le cours par la paire filière et module du référentiel de l’école. Utiliser les autres champs de source et le support pour lever un écart de portée. Un conflit fait partie du rapport et suspend la bascule.
-2. Pour chaque UUID attendu, traiter une seule copie et poser `origine = studylib:<uuid>`. Un document déjà repris est réutilisé après concordance de l’origine, de l’UUID, de la portée, du cours et du fichier. Une autre ligne avec le même UUID ou une identité incertaine suspend la reprise. Copier les octets sous le préfixe de l’école, vérifier le SHA-256 sur l’objet cible, puis enregistrer les métadonnées, l’auteur rapproché et le statut source. Renseigner le poids et le MIME des supports depuis ce document vérifié. Conserver les identifiants des supports, des sections et des documents, leurs titres, leur ordre et leurs dates. Un nouveau passage reconnaît les mêmes objets et contrôle leur intégrité.
-3. Le rapport de recette donne les totaux par école et portée, le nombre de supports par UUID, les empreintes vérifiées, les UUID copiés ou déjà présents, les anomalies et le total de références résolues. Une deuxième exécution démontre l’idempotence. La bascule d’une école avec historique exige zéro référence non résolue et la validation du chef. Utiliser le même registre et la même convention d’origine pour BIB-08. Le chef lance la reprise réelle à partir d’une sauvegarde et ouvre les écritures natives après contrôle.
+Proposition soumise avec la question 5. Le mode historique est la valeur par défaut. Le chef active explicitement le mode natif sur une installation neuve après avoir vérifié l’absence de supports StudyLib dans toutes les écoles de l’installation, y compris dans les sections masquées et les années archivées, avant le premier dépôt natif. Une installation qui contient des supports StudyLib garde le chemin historique pour les dépôts, les lectures et les autres opérations jusqu’à BIB-07b. Si StudyLib y est déjà arrêté, le lot ne le redéploie pas et ne change pas le comportement historique en cas d’indisponibilité. Le réglage de stockage des cours est distinct de l’interrupteur de la Bibliothèque de chaque école.
 
 ## 7. Sécurité, isolation et exigences produit
 
 - La base et le préfixe viennent du contexte d’établissement (D-01). `SupportCours`, sa section et le document sont lus dans cette base, même si des numéros de support ou des UUID coïncident entre deux écoles. Une tentative hors classe ou hors école produit 404 avant toute signature. Les autorités de gestion sont celles de `droits.js`, et l’écriture du support exige son auteur ou l’administration après contrôle de la classe.
-- Le retrait du relais StudyLib dans le cours retire les échanges de jetons et le seau externe de ce chemin (canaux I-4 et I-5 de [l’audit](../plateforme/18-audit-isolation.md)). Le fichier est servi depuis le seau privé sous son seul préfixe. Un client peut ouvrir uniquement ce que son URL signée autorise pendant sa durée de vie. Les journaux conservent les événements métier et leurs identifiants, sans y copier l’URL signée ni le fichier.
+- En mode natif, le cours ne demande ni jeton ni fichier à StudyLib (canaux I-4 et I-5 de [l’audit](../plateforme/18-audit-isolation.md)). Le fichier vient du seau privé sous le préfixe de l’école. L’URL signée donne accès à ce fichier pour sa durée de vie. Les journaux gardent l’événement métier et ses identifiants, sans URL signée ni octets du fichier.
 - EP-4 et EP-15 guident les refus exploitables par les clients et l’authentification systématique. EP-18 et EP-19 couvrent poids et réseau. Le contrat garde le lien court et le champ `taille` exact avant toute ouverture.
 
 ## 7 bis. Ce que disent les études
@@ -119,22 +118,35 @@ Cette fonction sert d’abord les étudiants et enseignants du supérieur. Les r
 - Contrat des deux routes de dépôt avec le multipart XHR du web et une requête Bearer. Contrôler `201`, taille exacte et progression web. Tester corps absent ou tronqué, mauvaise enveloppe, doublon, taille excessive, MIME et octets incompatibles. Un échec de lecture ou de stockage ne crée ni support ni document.
 - Droits pour enseignant de la classe, responsable habilité, administration, coenseignant, étudiant inscrit ou de sous-groupe et étudiant hors classe. Tester sections et supports masqués ou hors dates. Avec deux écoles, faire coïncider des identifiants numériques et éventuellement un UUID sur des fichiers différents. Vérifier les refus avant signature, les préfixes distincts et l’absence de lecture ou de mutation ailleurs.
 - Déposer et ouvrir sans configuration StudyLib sur MinIO. Tester `classe` invisible dans la Bibliothèque, document publié épinglable, publication unique, retrait de l’épingle avec fichier conservé, retrait final privé et concurrence entre épinglage et suppression. Simuler une erreur SQL après dépôt et un refus de S3. Vérifier la portée et le statut sur chaque entrée de partage.
-- Reprise sur deux bases de test peuplées avec des UUID réutilisés, années et sections masquées. Mélanger document déjà repris, plusieurs supports vers un UUID, document absent, collision et empreinte divergente. Tester le bilan avant bascule, le second passage sans doublon et l’ouverture autorisée du même contenu après la bascule.
+- Recetter les deux modes. Sur une installation neuve sans configuration StudyLib, prouver que les opérations natives, poids compris, n’appellent pas le relais. En mode historique, vérifier avec un faux StudyLib qu’un support ancien en section masquée ou année archivée conserve sa référence et son chemin de lecture. Vérifier le réglage par défaut et l’absence de bascule de cette installation.
 - Recette de téléchargement sur MinIO réel avec liens neufs et expirés, `Range`, taille et empreinte après reprise. Jouer le parcours web et mobile, puis les trois lots d’intégration du backend.
 
 ## 9. Étapes de livraison
 
-1. Faire valider ce plan et le contrat. Le coordinateur inscrit l’état BIB-07 et confirme la coordination avec BIB-08. La branche reçoit la conception dans son propre commit.
-2. Implémenter le contrat et les opérations natives sur école neuve. Recetter rôles, isolation, cycle des documents et téléchargement.
-3. Avec BIB-08, exécuter la reprise sur copie et remettre le rapport au chef. Faire valider le seuil de bascule en production à partir des comptages, empreintes et références résolues.
-4. Le chef applique le plan d’exploitation école par école, puis valide l’ouverture des écritures natives.
+1. Soumettre le plan de BIB-07a et les questions 1, 5, 6 et 7 au chef. Après son visa, écrire et tester le contrat des deux dépôts et de l’ouverture.
+2. Mettre en place le choix de stockage et le parcours natif. Recetter le mode historique, les deux écoles, les droits de classe, le cycle des documents et la reprise de téléchargement.
+3. Recetter l’installation neuve sans StudyLib. Le chef valide son activation avec les résultats de cette recette.
 
 ## 10. Risques et retour arrière
 
-Avant la bascule, conserver l’export source en lecture seule et la sauvegarde des données Planner et des objets concernés. Le rapport identifie les objets et lignes ajoutés par exécution. Une reprise interrompue peut recommencer sur la même base, ou retirer ses seules additions après contrôle des références. Pendant la fenêtre de bascule, arrêter les écritures documentaires visées, vérifier la correspondance, puis les rouvrir sur validation du chef.
-
-Après ouverture des écritures natives, un retour arrière exige une sauvegarde de ces nouveaux documents et de leurs supports avec une vérification de leur remise en service. Le chef choisit une version capable de lire la réserve native ou valide une procédure de rapprochement avant tout changement de version. L’exploitant protège les objets des autres écoles et vérifie les références sur une copie avant de retirer une addition de reprise.
+Vérifier le réglage avant le premier dépôt natif. Tant qu’aucun support natif n’a été créé, le chef peut revenir au mode historique. Après des écritures natives, revenir au mode historique rendrait ces UUID illisibles. Le chef conserve alors les données Planner et MinIO et valide une procédure qui permet de relire les nouveaux supports avant de changer de mode ou de version.
 
 ## 11. Hors périmètre
 
-La reprise globale des documents de l’école pilote et de leurs interactions relève de BIB-08. Les écrans du catalogue web et mobile relèvent de BIB-09 et BIB-10. L’import de nouveaux dossiers relève de BIB-11. Le mandat de cette session porte sur la conception et sa fiche de session.
+La reprise des supports existants relève de BIB-07b avec BIB-08. Les écrans du catalogue web et mobile relèvent de BIB-09 et BIB-10. L’import de nouveaux dossiers relève de BIB-11. Le mandat de cette session porte sur la conception et sa fiche de session.
+
+## 12. BIB-07b, plus tard avec BIB-08
+
+Cette section conserve les propositions de reprise pour leur instruction avec BIB-08. Elles restent à valider. Le chef lance la reprise et décide de la bascule école par école.
+
+COU est propriétaire de `SectionsCours` et `SupportsCours`. BIB est propriétaire de `DocumentsBibliotheque` et des objets S3. Le schéma existant de `0087` sait conserver l’UUID source. La proposition est une reprise de données sans DDL. Aucun numéro de migration n’a été attribué.
+
+1. Sur une copie autorisée, inventorier par école chaque support documentaire avec son identifiant, son UUID, sa section, son cours, sa portée attendue et son état. Identifier séparément liens et références nulles ou invalides. Comparer avec la base et le seau restaurés selon [l’étude StudyLib, § 3](etude-studylib-pile.md#3-la-reprise-des-données-de-lécole-pilote). Résoudre le compte par `users.planner_id` et le cours par la paire filière et module du référentiel de l’école. Utiliser les autres champs de source et le support pour lever un écart de portée. Un conflit fait partie du rapport et suspend la bascule.
+2. Pour chaque UUID attendu, traiter une seule copie et poser `origine = studylib:<uuid>`. Un document déjà repris est réutilisé après concordance de l’origine, de l’UUID, de la portée, du cours et du fichier. Une autre ligne avec le même UUID ou une identité incertaine suspend la reprise. Copier les octets sous le préfixe de l’école, vérifier le SHA-256 sur l’objet cible, puis enregistrer les métadonnées, l’auteur rapproché et le statut source. Renseigner le poids et le MIME des supports depuis ce document vérifié. Conserver les identifiants des supports, des sections et des documents, leurs titres, leur ordre et leurs dates. Un nouveau passage reconnaît les mêmes objets et contrôle leur intégrité.
+3. Le rapport de recette donne les totaux par école et portée, le nombre de supports par UUID, les empreintes vérifiées, les UUID copiés ou déjà présents, les anomalies et le total de références résolues. Une deuxième exécution démontre l’idempotence. La bascule d’une école avec historique exige zéro référence non résolue et la validation du chef. Utiliser le même registre et la même convention d’origine pour BIB-08. Le chef lance la reprise réelle à partir d’une sauvegarde et ouvre les écritures natives après contrôle.
+
+| N° | Question reportée | Proposition | Réponse du chef | Bloque |
+|---|---|---|---|---|
+| 2 | Quelle source fait foi pour les supports déjà présents ? | Le chef désigne la sauvegarde Planner et la paire base et seau StudyLib du même point de restauration. Réutiliser la reprise BIB-08 pour les documents référencés. Sur une école peuplée, le passage en lecture native dépend du rapport de cette reprise. | À valider | Oui, pour la reprise |
+| 3 | Que faire d’un UUID ambigu, d’un fichier manquant ou altéré ou d’un document historique hors format ? | Bloquer la bascule de l’école et rendre un relevé nominatif hors du dépôt. Chercher la copie exacte et sa provenance avant une seconde vérification. Le chef tranche chaque exception de conservation, y compris une référence à une suppression historique. | À valider | Oui, si le contrôle en trouve |
+| 4 | Faut-il ajouter une contrainte SQL sur la référence ? | Garder `SupportsCours.id_document` et le rattacher par convention à `DocumentsBibliotheque.uid`. Faire la reprise avec l’outil de BIB-08 et les garde-fous transactionnels du service. Si l’inventaire ou le visa impose une migration SQL, demander au coordinateur de réserver un numéro et soumettre le plan complété au chef. | À valider | Oui, avant tout changement de schéma |
