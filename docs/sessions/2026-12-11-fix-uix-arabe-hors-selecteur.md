@@ -28,6 +28,25 @@
 |---|---|
 | Coordinateur | **Validé : coordinateur, 11 déc.** (plan a600225e) |
 
-## Reste à faire
+## Fait
 
-Attendre le visa, coder, vérifier, compléter cette fiche (chiffres, commandes de push).
+- `frontend/src/i18n/index.js` : la ligne `{ code: 'ar', … }` retirée de `LANGUAGES` (le sélecteur n'offre plus que fr et en). `LANGUES_ECRITES`, `directionDe` et les dictionnaires arabes inchangés.
+- `.github/workflows/ci-cd.yml` : étape « Tests unitaires du site » (`npm run test:unit`) dans le job `build-frontend`, après « Tests de la charte » et avant « Build de production ».
+
+## Vérifié (dossier `uix-arabe-hors-selecteur`, depuis `origin/main` à `5331dd22`)
+
+- `npm run test:unit` (frontend) : **288 tests, 288 passés, 0 échec**, dont `ecransArabe.test.js`, qui échouait sur `main`.
+- `npx eslint src` : **0 erreur**, 16 avertissements anciens.
+- `vite build` : passe.
+- **Pas vérifié** : le fichier `ci-cd.yml` n'a pas été exécuté ; la CI de la PR le fera (la nouvelle étape tourne dans le job « Build Frontend », qui n'a pas de base de données).
+
+## État laissé
+
+- Correctif prêt sur `fix/uix-arabe-hors-selecteur`, **rien n'est poussé**.
+
+## Commandes pour le chef de projet
+
+```powershell
+git -C "..\travaux-planner\uix-arabe-hors-selecteur" push -u origin fix/uix-arabe-hors-selecteur
+gh pr create --base main --head fix/uix-arabe-hors-selecteur --title "UIX · l'arabe hors du sélecteur de langue, tests unitaires du site en CI" --fill
+```
