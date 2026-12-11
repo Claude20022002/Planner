@@ -1,4 +1,4 @@
-// Rôle : page Compte, poussée par-dessus les onglets : photo locale, réglages, sites web, carrière (CV et LinkedIn), mot de passe, déconnexion.
+// Rôle : page Compte, poussée par-dessus les onglets : photo locale, réglages, sites web, scolarité, carrière (CV et LinkedIn), mot de passe, déconnexion.
 import { useEffect, useState } from 'react';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,7 @@ import Ecran from '../board/Ecran';
 import { useAuth } from '../auth/AuthContext';
 import GroupeCarriere from '../compte/GroupeCarriere';
 import GroupeSurLeWeb from '../compte/GroupeSurLeWeb';
+import GroupeScolarite from '../documents/GroupeScolarite';
 import PhotoProfil from '../compte/PhotoProfil';
 import { textesCompte } from '../compte/textes';
 import { changerLangue } from '../i18n';
@@ -161,6 +162,10 @@ export default function Compte() {
         </Bloc>
 
         <Bloc rang={5}>
+          <GroupeScolarite />
+        </Bloc>
+
+        <Bloc rang={6}>
         <View className="mx-4 mt-6 rounded-petit bg-cellule px-4 py-3">
           <Text className="font-demi text-base text-lettre">{t('app.compte.agenda')}</Text>
           <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{t('app.compte.agendaAide')}</Text>
@@ -175,13 +180,13 @@ export default function Compte() {
         </View>
         </Bloc>
 
-        <Bloc rang={6}>
+        <Bloc rang={7}>
           <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
             <LigneLien titre={t('app.connexion.motDePasse')} aide={textes.motDePasseAide} onPress={() => router.push('/changer-mot-de-passe')} />
           </View>
         </Bloc>
 
-        <Bloc rang={7}>
+        <Bloc rang={8}>
           <View className="mx-4 mt-8 overflow-hidden rounded-petit bg-cellule">
             <Appui onPress={deconnexion} accessibilityRole="button" accessibilityLabel={t('app.compte.deconnexion')} className="min-h-12 items-center justify-center px-4 py-3">
               <Text className="font-demi text-base text-annule">{t('app.compte.deconnexion')}</Text>
