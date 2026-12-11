@@ -78,17 +78,17 @@ describe("dépôt", () => {
         expect((await deposerFichier(etu, ids("a1"), contenu, type)).status).toBe(201);
     });
 
-    test("un exécutable renommé en PDF est refusé (415), rien n'est déposé", async () => {
+    test("un exécutable renommé en PDF est refusé (400), rien n'est déposé", async () => {
         const etu = await loginAs(d.etu);
         const reponse = await deposerFichier(etu, ids("a1"), EXECUTABLE, "application/pdf");
-        expect(reponse.status).toBe(415);
+        expect(reponse.status).toBe(400);
         expect(d.s3.objets.size).toBe(0);
         expect(await JustificatifAbsence.count()).toBe(0);
     });
 
-    test("un type hors liste (Word, texte) et un fichier vide sont refusés", async () => {
+    test("un format connu mais exclu (Word) et un fichier vide donnent 400 ; un type que le contrôle ignore (texte) donne 415 (S6)", async () => {
         const etu = await loginAs(d.etu);
-        expect((await deposerFichier(etu, ids("a1"), PDF, "application/vnd.openxmlformats-officedocument.wordprocessingml.document")).status).toBe(415);
+        expect((await deposerFichier(etu, ids("a1"), PDF, "application/vnd.openxmlformats-officedocument.wordprocessingml.document")).status).toBe(400);
         expect((await deposerFichier(etu, ids("a1"), PDF, "text/plain")).status).toBe(415);
         expect((await deposerFichier(etu, ids("a1"), Buffer.alloc(0), "application/pdf")).status).toBe(400);
     });
@@ -108,7 +108,7 @@ describe("dépôt", () => {
     ])("un PDF avec %s est refusé", async (_nom, texte) => {
         const etu = await loginAs(d.etu);
         const reponse = await deposerFichier(etu, ids("a1"), Buffer.from(texte), "application/pdf");
-        expect(reponse.status).toBe(415);
+        expect(reponse.status).toBe(400);
         expect(reponse.body.code).toBe("PDF_ACTIF");
         expect(d.s3.objets.size).toBe(0);
     });

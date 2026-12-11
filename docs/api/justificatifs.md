@@ -94,7 +94,7 @@ séance seulement à l'acceptation, avec un message par enseignant. Aucun texte 
 | `DELAI_DEPASSE` | 400 | hors délai (15 jours, ou 7 jours après un refus) |
 | `ABSENCE_DEJA_JUSTIFIEE` | 409 | absence justifiée ou déjà en attente |
 | `TROP_DE_DEPOTS` | 409 | 5 dépôts en attente |
-| `PDF_ACTIF` | 415 | PDF avec marqueur actif |
+| `PDF_ACTIF` | 400 | PDF avec marqueur actif |
 | `DEJA_TRAITE` | 409 | dépôt déjà décidé |
 | `FICHIER_EFFACE` | 410 | fichier effacé à 12 mois |
 | `PERIODE_INVALIDE`, `DATE_INVALIDE`, `STATUT_INVALIDE` | 400 | paramètres de lecture |

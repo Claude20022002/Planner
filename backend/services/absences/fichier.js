@@ -32,7 +32,7 @@ export const pdfActif = (contenu) => MARQUEURS_ACTIFS.test(sansEchappements(cont
 export const verifierJustificatif = ({ contenu, type } = {}) => {
     const verifie = verifierFichier({ contenu, type, nom: "justificatif" }, { types: TYPES_JUSTIFICATIF, tailleMax: TAILLE_MAX_JUSTIFICATIF, libelleTypes: "PDF, JPEG, PNG ou WebP" });
     if (verifie.type_mime === "application/pdf" && pdfActif(verifie.contenu)) {
-        throw new ErreurMetier("Ce PDF contient un élément actif (script ou fichier joint) : enregistrez-le de nouveau sans, ou envoyez une photo", 415, "PDF_ACTIF");
+        throw new ErreurMetier("Ce PDF contient un élément actif (script ou fichier joint) : enregistrez-le de nouveau sans, ou envoyez une photo", 400, "PDF_ACTIF");
     }
     return { type_mime: verifie.type_mime, taille: verifie.taille, contenu: verifie.contenu, empreinte: empreinte(verifie.contenu) };
 };
