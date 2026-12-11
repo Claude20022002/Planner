@@ -127,6 +127,42 @@ Cette fonction sert d’abord les étudiants et enseignants du supérieur. Les r
 2. Mettre en place le choix de stockage et le parcours natif. Recetter le mode historique, les deux écoles, les droits de classe, le cycle des documents et la reprise de téléchargement.
 3. Recetter l’installation neuve sans StudyLib. Le chef valide son activation avec les résultats de cette recette.
 
+## 9 bis. Avenant de la question 7 : reprise du téléchargement sur le site
+
+Proposé le 11 décembre, après la recette N3 sur MinIO. Le chef a répondu à la question 7 : le site redemande `/ouvrir` quand un téléchargement échoue, puis relance avec le lien neuf ; le lien reste à 5 minutes. **À viser par le coordinateur** (correctif S, sans droit nouveau) avant tout code.
+
+**Constat.** Le site passe aujourd'hui l'adresse au navigateur (`window.open`, [`useEspaceCours.js`](../../../frontend/src/hooks/useEspaceCours.js)). Le gestionnaire de téléchargement du navigateur reprend avec la même adresse, et MinIO répond 403 une fois le lien expiré. La page ne voit pas l'échec et ne peut pas redemander de lien. Pour suivre la réponse du chef, la page doit télécharger elle-même.
+
+**Comportement.**
+
+1. Un support de type lien s'ouvre comme aujourd'hui.
+2. Pour un document, la page demande `GET /ouvrir`, puis lit le fichier par `fetch`. Après une coupure réseau ou un refus de MinIO (403), elle redemande `GET /ouvrir` et reprend avec `Range: bytes=<octets reçus>-`. Elle s'arrête après trois liens neufs, avec un message qui invite à réessayer.
+3. Le total reçu doit égaler le total annoncé par `Content-Range` ou `Content-Length`, et le champ `taille` du support. Sinon, aucun fichier n'est enregistré.
+4. Le fichier complet est enregistré sous son nom d'origine, lu dans `Content-Disposition`, par un lien de téléchargement local (`Blob`). La page garde le fichier en mémoire, 20 Mo au plus.
+5. Repli : si le premier `fetch` échoue avant le premier octet (CORS fermé, ancien navigateur), la page passe l'adresse au navigateur comme aujourd'hui. Le comportement actuel reste donc le minimum garanti.
+6. Le suivi des ouvertures (COU-05) ne change pas : le site emploie GET, comme aujourd'hui. Un lien renouvelé ne compte pas une ouverture de plus.
+
+**Fichiers du site.**
+
+| Fichier | Créé / modifié | Rôle |
+|---|---|---|
+| `frontend/src/services/telechargementSupport.js` | Créé | Téléchargement par plages, renouvellement du lien et contrôle de la taille, sans dépendance au navigateur hors `fetch` (testable) |
+| `frontend/src/hooks/useEspaceCours.js` | Modifié | `ouvrir` : lien comme avant, document par le nouveau service, puis enregistrement ou repli |
+| `frontend/src/i18n/fr.js`, `en.js` et les autres langues de `espaceCours` | Modifiés | Messages « téléchargement interrompu, réessayez » et « fichier incomplet » |
+
+**Test.** `frontend/src/services/telechargementSupport.test.js` (`npm run test:unit`), avec un faux `fetch` et un faux `/ouvrir`. Il couvre :
+
+- coupure après N octets, ancien lien en 403, lien neuf, puis fichier identique octet pour octet ;
+- trois échecs, puis erreur et aucun fichier ;
+- total différent de `taille`, puis erreur ;
+- premier `fetch` refusé, puis repli sur l'adresse.
+
+La recette sur MinIO réel rejoue la coupure et l'expiration depuis un navigateur.
+
+**Préalable du serveur, à décider par le chef.** MinIO répond à la requête préalable CORS (`OPTIONS`, en-tête `Range`) et expose `Content-Range` (mesuré le 11 déc. : 204, puis 206). Mais l'hôte des fichiers, dans `deploy/Caddyfile` et `deploy/vps/Caddyfile.vps`, ne laisse passer que GET et HEAD : une requête `OPTIONS` y reçoit 405. Les navigateurs récents ne font pas de requête préalable pour une seule plage `bytes=N-`, les plus anciens si. Proposition : ajouter `OPTIONS` à la règle de lecture de l'hôte des fichiers, sans autre changement. Sans cet ajout, ces navigateurs passent par le repli du point 5.
+
+**N1.** Mesurer le premier chargement du site avant et après, puisque le client web change.
+
 ## 10. Risques et retour arrière
 
 Vérifier le réglage avant le premier dépôt natif. Tant qu’aucun support natif n’a été créé, le chef peut revenir au mode historique. Après des écritures natives, revenir au mode historique rendrait ces UUID illisibles. Le chef conserve alors les données Planner et MinIO et valide une procédure qui permet de relire les nouveaux supports avant de changer de mode ou de version.
