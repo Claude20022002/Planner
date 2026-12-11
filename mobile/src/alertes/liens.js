@@ -10,7 +10,8 @@
  * sondage, lot EC-9) ouvre l'écran du cours.
  */
 
-const ECRANS_AUTORISES = new Set(['/', '/semaine', '/alertes', '/jeux']);
+// « /absences » : la décision d'un justificatif (VSC-03a) ouvre l'écran des absences
+const ECRANS_AUTORISES = new Set(['/', '/semaine', '/alertes', '/jeux', '/absences']);
 const ANNONCE = /^\/annonces\/(\d+)$/;
 const QUIZ = /^\/jeux\?(partie|resultats)=(\d+)$/;
 const SEMAINE = /^\/emploi-du-temps(?:\/\w+)?\?date=(\d{4}-\d{2}-\d{2})$/;

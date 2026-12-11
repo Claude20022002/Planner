@@ -5,6 +5,7 @@ import { effacerContributionsQuestions } from "../cours/questions/purge.js";
 import { empreinteInutilisable } from "../comptes.js";
 import { journaliser } from "../journalSecurite.js";
 import { effacerCopiesDe } from "../devoirs/purgerFichiers.js";
+import { effacerJustificatifsDe } from "../absences/conservation.js";
 import { compteOuErreur } from "./regles.js";
 
 /**
@@ -20,6 +21,8 @@ export const anonymiser = async (acteur, idUser, contexte = null) => {
     if (user.anonymise_le) throw new ErreurMetier("Ce compte est déjà anonymisé", 409, "ANONYMISE");
     // Copies de cette personne d'abord : si MinIO échoue, le compte n'est pas anonymisé.
     await effacerCopiesDe(user.id_user);
+    // Justificatifs d'absence (VSC-03a) : fichiers de santé possibles, effacés avec l'identité
+    await effacerJustificatifsDe(user.id_user);
     const empreinte = await empreinteInutilisable();
     await enTransaction(async (transaction) => {
         await effacerContributionsQuestions(idUser, { transaction });

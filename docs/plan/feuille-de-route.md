@@ -1,137 +1,120 @@
-# Feuille de route et files de travail des agents · à partir du 18 novembre 2026
+# Feuille de route : le pilote du supérieur, bloc par bloc
 
-Ce fichier dit **ce que chaque agent fait ensuite, dans l'ordre**, pour que le travail continue quand le coordinateur est en pause. Il est tenu par le coordinateur. L'état fin des fonctions est dans [suivi.md](suivi.md), et les décisions sont dans [decisions.md](decisions.md).
+| | |
+|---|---|
+| Mise à jour | 11 déc. 2026, QUA-16c ([plan validé](../conception/qualite/qua-16-prd-app-flow.md)), d'après `origin/main` à `b0bf708a` |
+| Tenue par | le coordinateur |
+| Remplace | la version du 21 nov. (files des agents, étapes du site vitrine) : elle reste lisible dans l'historique, au commit `6d540d0f` |
+| Avec | [suivi.md](suivi.md) pour l'état fin de chaque fonction et les missions en cours ; [decisions.md](decisions.md) pour les décisions ; le [README du plan](README.md), § 2, pour les étapes au-delà du pilote |
 
-## Règles pendant la pause du coordinateur (décision du chef, 18 nov.)
+## 1. L'ordre décidé
 
-**Le coordinateur a repris le 18 nov. à 17 h.** Il valide de nouveau les plans S et M sans migration, sécurité, donnée d'élève ni choix de produit ; les autres restent au chef. Les règles 2 à 7 restent valables, et reviennent à chaque nouvelle pause.
+1. **Le supérieur jusqu'au bout, puis on descend** (21 nov.) : on conçoit pour toutes les écoles, on construit pour le supérieur. Ensuite la formation professionnelle, le lycée, le collège, le primaire ([README](README.md), § 2).
+2. **Le pilote : une seule école du supérieur, sur sa propre installation** (7 déc.). Plusieurs écoles sur une installation (PLA) viennent après le pilote, sauf PLA-03.
+3. **Le cœur du pilote** (7 déc.) : la planification avec son studio, l'appel, les devoirs et les supports de cours.
+4. **Des blocs courts**, qui comptent comme des chantiers : au plus trois ouverts, un bloc se ferme avant qu'un autre s'ouvre à sa place (7 déc.).
+5. **Le mobile d'abord** (9 déc.) : « on finit l'app et ses écrans ». Dans une première phase, l'application est la seule pièce de Planner dans la vie de l'école pilote ; ses données viennent d'Odoo ([plan du mobile](../conception/application/mob-finir-application.md)).
+6. **D, puis B ; C en pause ; A pas pour l'instant** (10 déc. au soir). Les PR de C déjà codées se finissent. **Aucune fonction neuve hors des blocs** (7 déc.), sauf la documentation de QUA-16 et QUA-17, décidée le 11 déc.
 
-1. **Le chef valide tous les plans**, y compris ceux de taille S et M que le coordinateur validait.
-2. **Le chef fusionne seulement une PR entièrement verte**, dont l'agent a déposé son rapport. Il n'utilise jamais `--admin` ni `--auto`. Après un push, il attend une minute avant `gh pr checks <n> --watch`.
-3. **Chaque agent suit sa file, dans l'ordre.** Une mission ne commence que quand la précédente est commitée, que son rapport est déposé dans `sortie\` (Codex, Cursor) ou donné au chef (Claude), et que son plan est validé s'il en faut un.
-4. **Personne ne modifie `docs/plan/suivi.md`**, sauf le coordinateur. L'état de chaque fonction va dans sa fiche de session, et le coordinateur le reporte à son retour.
-5. **Une question, une proposition.** Ce qui touche au produit, au serveur, aux migrations, à la sécurité, aux données d'élèves ou aux dépôts voisins remonte au chef. L'agent l'écrit et attend : il ne suppose rien.
-6. **Une file vide** : l'agent le dit au chef et attend. Il ne prend pas une fonction hors de sa file.
-7. Toutes les règles d'`AGENTS.md` restent valables : une branche par tâche, le plan avant le code, `git add <fichiers>`, jamais de `git push`.
+Sources : [decisions.md](decisions.md), sections du 21 nov., du 7 déc. (« le pilote du supérieur, bloc par bloc »), du 9 et du 10 déc. ; [suivi.md](suivi.md), « Chantiers ».
 
-## Les étapes, telles que le chef les a fixées
+```mermaid
+flowchart LR
+    D["D. L'application mobile<br/>ouvert, priorité 1"] --> B["B. L'école se configure seule<br/>ouvert, priorité 2"]
+    B --> C["C. La planification et son studio<br/>en pause depuis le 10 déc."]
+    C --> E["E. Les devoirs et les supports<br/>pas encore ouvert"]
+    A["A. Héberger une école seule<br/>ouvert, en attente"] -.-> P(("Pilote réel"))
+    D --> P
+    E --> P
+```
 
-| Étape | Contenu | Où dans le plan |
+## 2. Bloc par bloc : ce qui reste pour le pilote
+
+État relevé le 11 déc. sur `main` et dans les PR ouvertes. Le [PRD par rôle](prd-par-role.md) donne le détail par fonction.
+
+### D. L'application mobile (ouvert le 9 déc., priorité 1)
+
+Le bloc suit les lots du plan validé le 9 déc. ([mob-finir-application.md](../conception/application/mob-finir-application.md), § 4). « Fini » : l'étudiant et l'enseignant, complets, sur un vrai téléphone.
+
+| Lot | Contenu | État le 11 déc. |
 |---|---|---|
-| **1. Site vitrine et charte** (en cours) | site au style Apple ; page Solutions ; mise en ligne sur un sous-domaine dès que le site est prêt ; charte commune à toutes les plateformes | VIT-01, VIT-05 (préparation), **VIT-06**, **UIX-10** (10a à 10f, sans 10g) |
-| **2. L'espace de l'école** | connexion des administrateurs et leur grille des modules ; tableau de bord de gestion de l'administration ; pages des enseignants et des étudiants au style de la charte | UIX-09, **UIX-10b**, UIX-06c, UIX-10c à 10e ; **UIX-11**, le tableau de bord de l'administration, refait à la charte et complété des données qui existent ([fiche](missions/uix-11-tableau-de-bord.md), Claude de VS Code après UIX-10b ; chef, 18 nov.) |
-| **3. Le supérieur jusqu'au bout** (chef, 21 nov.) | **une deuxième école du supérieur, autre que HESTIM, se configure seule et tourne un semestre complet** : emploi du temps, appel, examens, évaluations, crédits et jurys (VSC-08), cours, quiz, bibliothèque, stages, inscriptions, documents vérifiables, frais | la liste du [README du plan](README.md), § 2, étape 3. **MOT se ferme à la fusion de #239 et le chantier ADM s'ouvre à sa place** (chef, 21 nov. au soir : MOT-13c passe à ADM avec ADM-02 ; MOT-04 attend la réouverture de MOT). Les modules du plan de parité (#193) qui servent le supérieur y entrent ; certains vont à Alexis |
-| **4. Puis on descend** | la formation professionnelle, puis le lycée, puis le collège (VSC-02 à VSC-07, UIX-02, ADM-05, MOB-05), puis le primaire et la maternelle | README du plan, § 2, étapes 4 à 6. VSC-01 (#215) se termine comme conception, avec N7, puis se gèle sans code |
+| 0 | plan du mobile ; plan MOB-02 corrigé ; protocole du test A/B/C | plan validé ; MOB-02 : PR #450 (plan) |
+| 1 | socle étudiant : préchargement (MOB-06), mesure de l'ouverture (MOB-03), pdf.js local (MOB-09) | MOB-06 fusionné (#470) ; MOB-09 fusionnée (#384) ; MOB-03 à faire |
+| 1b | justificatifs d'absence (VSC-03a) | plan validé (#475) ; serveur en PR #478 ; écran de la scolarité (lot 3) ensuite |
+| 2 | socle enseignant (MOB-02) : route, rôle, écran d'appel | à faire (Alexis ; aucun commit depuis le 9 déc., date de reprise au chef) |
+| 3 | appel sans réseau sur le téléphone (MOB-08 natif) | à faire ; le serveur et le pilote web sont sur `main` (#308) |
+| 4 | versions A (#471), B (plan #450) et C (#457) ; tour A/B/C, puis A/B ; fusion de la version retenue | en cours, toutes en brouillon |
+| 5 | étude des rôles sur le téléphone | à faire |
+| 6 | synchronisation continue depuis Odoo (ADM-03b) | à faire : plan au chef |
+| 7 | pilote : distribution, usage, correctifs | après les lots 4 et 6 |
 
-Les sorties de ClassQuiz (QJE-01, QJE-03, QJE-06) et le Studio « comme Google Forms » (QJE-14) avancent en parallèle, par l'exception accordée le 18 nov. QJE-15 (jeux rangés par niveau) et VIT-13 (fonctionnalités par type d'établissement) restent dans les files, mais le supérieur y passe en premier et le collège et le lycée restent « Bientôt » (D4).
+**Reste pour le pilote** : lots 2, 3, 4, 6 et 7 ; l'essai sur un vrai téléphone (MOB-01) et la mesure de MOB-03.
 
-## Principes qui valent pour toutes les étapes (chef, 18 et 21 nov.)
+### B. L'école se configure seule (ouvert le 7 déc., priorité 2)
 
-- **Le supérieur d'abord, conçu pour tous** (21 nov.) : on construit pour le supérieur ; le modèle de données, le moteur et les textes restent neutres, pour que la descente vers le scolaire n'oblige à rien recoder.
-- **Les études servent à chaque plan** (21 nov.) : la [synthèse des concurrents](../etude-marche/14-reprendre-et-depasser.md) est le registre ; chaque plan a la section « Ce que disent les études » du modèle de conception, sinon il n'est pas validé.
+Fonctions : ADM-01, ADM-03, ADM-04 (modèle du supérieur).
 
-- **EP-18, tous les contextes** : chaque fonction marche sans téléphone de l'élève, avec peu ou pas de connexion, et avec ce qu'a l'école (un écran projeté, du papier). Chaque plan dit comment il le tient. Un plan qui ne le dit pas n'est pas validé.
-- **Aucun pays supposé** : les outils de l'État sont ceux du pays de l'école (Massar au Maroc ; les autres par ETA-03). Aucun écran ni aucun texte ne nomme Massar comme s'il était seul.
-- **Étude « contextes à faible équipement »** ([fiche](missions/etude-ep18-faible-equipement.md)) : elle passe en revue chaque fonction existante (appel, quiz, jeux, espace de cours, bibliothèque, mobile) sous l'angle d'EP-18 : ce qui marche déjà sans téléphone ni connexion, ce qui manque (feuille d'appel imprimée, quiz sur papier, mode hors ligne MOB-06, SMS), et l'ordre des correctifs. Confiée à **une nouvelle session Claude** (chef, 18 nov. vers 17 h 15).
+| Fonction | État le 11 déc. |
+|---|---|
+| ADM-01, rôles et habilitations | lot a (#395, migration 0108) et avenant des douze rôles (#435, migration 0112) fusionnés ; **lot b en PR #437, bloquante** (trois défauts de sécurité, dont un retrait de responsable de filière qui laisse les droits : `suivi.md`, état du 10 déc.) ; lots c en PR : #441, #444, #445, #438, #440, #439 ; lot d (menus par rôle, avec UIX-14, plan en attente du chef) et lots e, f à faire |
+| ADM-03, import | à faire ; se fait pour le supérieur sans VSC-07 (7 déc.) |
+| ADM-04, assistant de démarrage | à faire |
 
-## Conditions de la mise en ligne du site (VIT-06)
+**Reste pour le pilote** : les droits branchés (lots b et c), les menus par rôle (lot d), l'import et le démarrage. Sans le lot b, aucun compte ne peut recevoir un rôle autre que ceux d'avant ([PRD](prd-par-role.md), § 1).
 
-Le site part sur le sous-domaine quand les **douze** sont réunies (les conditions 5 à 10 ont été ajoutées par le chef le 18 nov., 11 et 12 le 19 nov. d'après l'[expertise du site](../etude-marche/12-expertise-site-vitrine.md)). Ordre des fusions sur le site (coordinateur, révisé le 21 nov. ; #224 et #225 fusionnées le 19 nov.) : #222 (VIT-09a), #226 (VIT-10b), #228 (VIT-18), #232 (VIT-08, nouveau rendu), #233 (VIT-14b), #221 (VIT-06), puis VIT-17, #223 (VIT-12, après les valeurs du chef), VIT-16, VIT-11 (code), VIT-13, VIT-15, et VIT-09b en dernier :
-1. l'audit de `vitrine/` et la montée d'Astro, le 27 nov. ou après (file de l'agent de Cursor, n° 3) ;
-2. les mentions légales et la page de confidentialité, dont le texte est décidé par le chef ([VIT-12](missions/vit-12-pages-legales.md), nouvelle session Claude) ;
-3. les SVG officiels des logos, fournis par le chef (#220, logos posés et charte en version 2) ;
-4. le site non indexé tant qu'il est sur le sous-domaine ;
-5. **le contenu complet** : toutes les applications présentées (Quiz et jeux, Bibliothèque, Espace de cours et annonces, Application mobile), et la Bibliothèque sortie de « Bientôt » ([VIT-07](missions/vit-07-contenu-complet.md), agent de Cursor) ;
-6. **la vidéo de présentation globale** sur l'accueil, en motion design, sous-titrée, sans voix ([VIT-08](missions/vit-08-video-presentation.md), Claude de VS Code) ;
-7. **les illustrations** sur toutes les pages : dessins en code, quelques captures réelles sans nom d'école ni donnée réelle, première section de chaque page améliorée ([VIT-09](missions/vit-09-illustrations.md), Claude de VS Code, en dernier) ;
-8. **les pages par rôle**, le menu « Solutions » ouvrant et le pied de page complet ([VIT-10](missions/vit-10-pages-par-role.md), agent de Cursor) ;
-9. **le catalogue des fonctionnalités et la FAQ** ([VIT-11](missions/vit-11-catalogue-faq.md), Codex) ;
-10. **les ajouts d'après OpenEduCat** ([relevé du site](../etude-marche/11-chemins-site-openeducat.md)) :
-    - avant → avec et FAQ par rôle ([VIT-10b](missions/vit-10b-avant-avec-faq.md), agent de Cursor) ;
-    - les fonctionnalités par type d'établissement ([VIT-13](missions/vit-13-pourquoi-et-types.md), agent de Cursor) ;
-    - le méga-menu « Fonctions » (dans VIT-11, Codex) ;
-    - « Pourquoi Planner », un comparatif par approche sans nommer de concurrent ([VIT-14](missions/vit-14-comparatif.md), nouvelle session Claude) ;
-    - une page par module, avec un bloc « selon votre équipement » ([VIT-15](missions/vit-15-pages-modules.md), Codex) ;
-    - Contact et À propos ([VIT-16](missions/vit-16-contact-a-propos.md), la session de VIT-12) ;
-    - les logos illustrés et les icônes vivantes (VIT-09a, Claude de VS Code) ;
-    - les textes exacts de l'expertise : P1 à P6, D2, D3, D4, le récit EP-18 ([VIT-18](missions/vit-18-textes-exacts.md), la session de l'expertise) ;
-11. **un contact réel** : une adresse e-mail publiée, avec « réponse sous deux jours ouvrés » (D1 ; [VIT-16](missions/vit-16-contact-a-propos.md)) ;
-12. **aucun saut du menu sur téléphone**, et une performance mobile d'au moins 90 sur l'accueil ([VIT-17](missions/vit-17-correctifs-vitrine.md), agent de Cursor).
+### C. La planification et son studio (ouvert le 7 déc., en pause depuis le 10 déc.)
 
-Le plan de VIT-06 (file de Codex) se valide avant, pour que le déploiement parte le jour même.
+Fonctions : EDT-09, MOT-05, MOT-14, EDT-01, EDT-02, EDT-03, EDT-04, EDT-06 ; MOT-13c y est passée le 7 déc.
 
-## Files de travail
+| Fonction | État le 11 déc. |
+|---|---|
+| EDT-01 (changement structurel refusé), EDT-04 (PDF et courriels selon l'école), EDT-06 (convocations) | fusionnées (#425, #265, #452) |
+| EDT-02 (horaires saisonniers) | PR #391, à finir (PR déjà codée) |
+| EDT-09 (Studio de planification) | plan à valider (corrections : #467) |
+| EDT-03 (explication des conflits), MOT-05 (profils lus en base) | à faire |
+| MOT-14 (programme solveur) | PR #331 (recherche) |
+| MOT-13c | visa du chef attendu |
 
-### Codex : son modèle le plus fort, avec un raisonnement élevé
+**Reste pour le pilote** : le studio (EDT-09) et l'explication des refus (EDT-03), quand le bloc reprend.
 
-| N° | Mission | Fiche | Validé par |
-|---|---|---|---|
-| 1 | ~~UIX-06b (#199)~~ **fait** : fusionnée le 18 nov. (`ae8e814c`) | [uix-06b-equipe](missions/uix-06b-equipe.md) | — |
-| 2 | ~~VIT-06, plan court~~ **fait** : validé par le chef, #212 (CI verte) ; reste les conditions 8 et 9 à inscrire (consigne de 18 h 40) | [vit-06-mise-en-ligne](missions/vit-06-mise-en-ligne.md) | chef (fait) |
-| 3 | **UIX-09** : #213, CI verte ; ajouter la mention ISC de Lucide au fichier LICENSE, puis fusion (consigne de 18 h 40) | [vit-equipe](missions/vit-equipe.md) | déjà validé |
-| 4 | **VSC-01, modèle de données du scolaire** : conception écrite, #215 ; **à corriger** (`suivi.md` à reprendre de `main`, une section EP-18, l'identifiant national sans supposer le Maroc), puis l'avis des groupes A et B, organisé par le chef | module VSC | chef |
-| 4 bis | **VIT-11 : codée, #236 ; à reprendre après la fusion de #237** (`git merge origin/main`, `cheminsLangues()`, recette refaite ; consigne de 18 h 50, avec **QUA-10, étape 6**, débloquée par #189). Le détail : **VIT-11, le catalogue des fonctionnalités, la FAQ et le méga-menu « Fonctions » par catégorie** (conditions 9 et 10) : plan validé (#218) ; le méga-menu ajouté par le chef ; le code après la fusion de VIT-10 | [vit-11-catalogue-faq](missions/vit-11-catalogue-faq.md) | chef (fait) ; le méga-menu, au chef dans un complément du plan |
-| 4 ter | ~~VIT-06, le code~~ **prête** : #221, CI verte, conflit résolu, douze conditions inscrites ; le chef la fusionne (21 nov.) après `git merge origin/main` si le fichier du module VIT a bougé | [vit-06-mise-en-ligne](missions/vit-06-mise-en-ligne.md) | chef (fait) |
-| 4 ter bis | **VIT-06b, la conservation des journaux de la vitrine** (Nginx et Traefik, `VITRINE_JOURNAUX_JOURS`) : complément de plan, puis code dans `deploy/`, avant le jour du déploiement. Attend `N` (VIT-12) et le relevé de la configuration Traefik du VPS, que le chef lance (commande dans la fiche de session de VIT-06 du 19 nov.) | [vit-06-mise-en-ligne](missions/vit-06-mise-en-ligne.md) | chef (serveur) |
-| 4 ter ter | ~~MOT-02, le complément et la mesure~~ **fait** : #239 fusionnée le 21 nov. à 18 h 48 ; MOT est fermé, ADM ouvert | [mot-02](missions/mot-02.md) | chef (fait) |
-| 4 ter quater | **VIT-09c, un logo de tuile et une image par module vendable** (chef, 21 nov. au soir) : **après VIT-11, avant VIT-15** ; treize SVG du style de VIT-09a et dix-sept images générées, d'après l'étude 15 ; plan court au coordinateur, deux essais puis la planche au chef (consigne de 19 h 45) | [vit-09c-logos-modules](missions/vit-09c-logos-modules.md) | coordinateur (plan) ; chef (rendu) |
-| 4 quater | **VIT-15, une page par module** (condition 10), construite depuis le registre de VIT-11, avec le bloc « selon votre équipement » (sans wifi, sans écran, sans téléphone de l'élève), qui reprend les phrases C5 de l'expertise et ajoute l'emploi du temps imprimé en PDF : après le code de VIT-11 | [vit-15-pages-modules](missions/vit-15-pages-modules.md) | chef |
-| 5 | QJE-03, joueur natif ; puis QJE-06, plus aucun conteneur ClassQuiz (après le transfert vérifié des quiz de l'école pilote) | [sortie-classquiz](missions/sortie-classquiz.md) | chef |
-| 6 | VIT-06, le déploiement, le jour où les dix conditions sont réunies : le chef lance les commandes du serveur | [vit-06-mise-en-ligne](missions/vit-06-mise-en-ligne.md) | chef |
+### E. Les devoirs et les supports de cours (pas encore ouvert)
 
-### Agent de Cursor : Grok 4.7 high, pour les tâches bornées au plan validé
+Fonctions : COU-02 à COU-06, COU-12, BIB-06.
 
-| N° | Mission | Fiche | Validé par |
-|---|---|---|---|
-| 1 | ~~QJE-01~~ **fait** : #208 fusionnée le 18 nov. | [sortie-classquiz](missions/sortie-classquiz.md) | chef (fait) |
-| 2 | ~~VIT-07~~ **prête** : #214, CI verte, relue par le coordinateur | [vit-07-contenu-complet](missions/vit-07-contenu-complet.md) | chef (fait) |
-| 2 ter | **VIT-10, pages par rôle, menu « Solutions » ouvrant, pied de page complet** (condition 8) : plan court après la fusion de #214 | [vit-10-pages-par-role](missions/vit-10-pages-par-role.md) | chef |
-| 2 quater | ~~VIT-10b~~ **prête** : #226, avec C8 (`ff08fffd`, à pousser) | [vit-10b-avant-avec-faq](missions/vit-10b-avant-avec-faq.md) | chef (fait) ; C8 : coordinateur (fait) |
-| 2 quater bis | ~~VIT-17, mise à jour depuis `main`~~ **prête** : `bc23fbbb`, relue (build, tests 101/101, neutralité), à pousser par le chef ; en cours : la fusion des études (#190, puis #169, #234, #193), consigne de 18 h 45 | [vit-17-correctifs-vitrine](missions/vit-17-correctifs-vitrine.md) · [fusion-etudes](missions/fusion-etudes.md) | coordinateur (fait) |
-| 2 quater ter | **VIT-19, le contrôle d'EP-19 dans la CI du site** (N1, chef, 21 nov.) : la CI de `vitrine/` échoue quand une page dépasse 200 Ko transférés, hors média lancé à la demande. Plan court, après VIT-17. Après la mise en ligne, **VIT-04 (page d'état) passe avant VIT-03** (N5) | module VIT | coordinateur (S, sans texte ni donnée) |
-| 2 quinquies | **VIT-13, les fonctionnalités par type d'établissement** (condition 10 ; « Pourquoi Planner » est passé à VIT-14) : plan court maintenant, code après VIT-18 (qui change l'ordre des types et `solutions.json`) | [vit-13-pourquoi-et-types](missions/vit-13-pourquoi-et-types.md) | chef |
-| 2 sexies | **QJE-15, les jeux rangés par niveau puis par filière**, sur le site et dans l'application (exception hors chantier du chef). Plan court après VIT-10 | [qje-15-jeux-par-niveau](missions/qje-15-jeux-par-niveau.md) | chef |
-| 2 bis | ~~Parcours vers minuit~~ **fait** : #210 fusionnée le 18 nov. | [plan](../conception/qualite/fix-parcours-seance-en-cours.md) | chef (fait) |
-| 3 | **Audit de `vitrine/` et montée d'Astro, le 27 nov. ou après** (pas avant : la règle des deux semaines) : `astro` 7.4.12 et `@astrojs/react` 7.1.9, exceptions de `vitrine/` dans `deploy/audit-exceptions.json`, `node ../scripts/audit.mjs vitrine` dans `vitrine.yml`. Branche `fix/audit-vitrine`. C'est la condition 1 de VIT-06 | [plan de l'audit](../conception/exploitation/fix-audit-dependances.md), § 2 point 4 et § 6 | déjà validé |
-| 4 | UIX-10e, les jeux web et mobile avec l'accent « jeu », après UIX-10b et UIX-10d | [plan d'UIX-10](../conception/interface/uix-10-charte-commune.md), § 9 | chef pendant la pause |
+| Fonction | État le 11 déc. |
+|---|---|
+| COU-02 (devoirs avec fichier) | fusionnée et **masquée** (#385 à #387) : l'allumer est un commit à part, à la mise en service (`shared/fonctions.js`) |
+| COU-04 (questions de la classe), COU-05 (« vu »), COU-12 (annonces) | fusionnées (#392 ; #390, #394, #397 ; #380) |
+| COU-03 (commentaires), COU-06 (export des notes d'un devoir) | à faire |
+| BIB-06 (API de la Bibliothèque) | fusionnée (#432) ; écrans web (BIB-09) et mobile (BIB-10) à faire ; les deux dépôts de cours encore sur StudyLib relèvent de BIB-07 (plan de Codex) |
 
-### Claude (VS Code) : la session de la charte ; le modèle le plus capable de la session
+**Reste pour le pilote** : ouvrir le bloc ; COU-03, COU-06, les écrans de la Bibliothèque, et la mise en service des devoirs.
 
-| N° | Mission | Fiche | Validé par |
-|---|---|---|---|
-| 1 | ~~UIX-10a~~ **fait** : #207 fusionnée le 18 nov., relue après coup (conforme) | [uix-10a-source-charte](missions/uix-10a-source-charte.md) | coordinateur (fait) |
-| 1 bis | ~~VIT-08~~ **fait** : #216 fusionnée le 18 nov. Deux phrases (`scenes.4`, `scenes.7`) changent au prochain rendu, après les visas de VIT-18 | [vit-08-video-presentation](missions/vit-08-video-presentation.md) | chef (fait) |
-| 1 ter | ~~VIT-09a~~ **prête** : #222, conflit résolu, CI verte | [vit-09-illustrations](missions/vit-09-illustrations.md) | chef (fait) |
-| 1 quater | **VIT-09b, l'intégration** (condition 7), avec C2, C3 et C10 de l'expertise : plan **validé par le chef** (#227, brouillon) ; **le code en dernier sur le site** | [vit-09-illustrations](missions/vit-09-illustrations.md) | chef (fait) |
-| 1 quinquies | ~~VIT-08, deux phrases de la vidéo~~ **fait** : #232 fusionnée ; l'exception de `vitrine/tests/contenu.test.js` est déjà retirée dans #228 | [vit-18-textes-exacts](missions/vit-18-textes-exacts.md), § 6 | chef (les phrases, dans VIT-18) |
-| 2 | ~~UIX-10b~~ **fait** : #235 fusionnée le 21 nov. à 18 h 42 | plan d'UIX-10, § 9 | chef (fait) |
-| 2 bis | **UIX-11, en cours** : plan validé par le coordinateur (réponses 5 et 6), corrigé sur les captures (réponse 8 du chef) ; étapes 2 et 3 commitées (`72831c54`, 21 nov. 19 h 13), parcours en cours | [uix-11-tableau-de-bord](missions/uix-11-tableau-de-bord.md) | coordinateur (fait) |
-| 3 | UIX-06c, **par Claude (VS Code) seul, les quatre lots l'un après l'autre, après UIX-11** (chef, 21 nov. au soir), Salles, Campus, Créneaux et Calendrier : son plan est validé et attendait UIX-10. Il se fait sur la charte d'UIX-10b. Si 06c doit modifier `ThemeGestion`, 10b passe d'abord | [plan d'UIX-06c](../conception/interface/uix-06c-ressources-temps.md) | déjà validé |
-| 4 | QJE-14, le plan du Studio « comme Google Forms » | [qje-14-studio-forms](missions/qje-14-studio-forms.md) | chef |
-| 5 | L'étude StudyLib : la garder en Laravel ou la reconstruire | [etude-studylib](missions/etude-studylib.md) | chef |
-| 6 | UIX-10d, le mobile à la charte, après UIX-10b | plan d'UIX-10, § 9 | chef pendant la pause |
+### A. Héberger une école seule (ouvert le 7 déc., en attente)
 
-### Nouvelle session Claude, à ouvrir par le chef
+Fonctions : EXP-02, EXP-03, EXP-04, EXP-05, PLA-03, EXP-08.
 
-| N° | Mission | Fiche | Validé par |
-|---|---|---|---|
-| 1 | **L'étude « contextes à faible équipement » (EP-18)**, sans code ; le modèle le plus capable. **Relancée par le chef le 21 nov. au soir** : aucune trace de la première session ; la nouvelle commite sa branche dès le premier jet | [etude-ep18-faible-equipement](missions/etude-ep18-faible-equipement.md) | chef |
-| 1 bis | **ADM-02, le panneau de configuration de l'école, avec MOT-13c** (chantier ADM, ouvert le 21 nov.) : session Claude neuve, Fable 5.2 sinon Opus 5.5 (choix du chef, 21 nov. au soir) ; questions et plan au chef (L) | [adm-02](missions/adm-02.md) | chef |
-| 1 ter | **VIT-18b, le test de garde refuse les superlatifs** (N4) : débloquée par la fusion de #228 ; la session de l'expertise est à rouvrir avec le prompt de la fiche | [vit-18b-superlatifs](missions/vit-18b-superlatifs.md) | coordinateur (plan court) ; chef (phrases) |
-| 2 | **VIT-12** (condition 2) : codée, #223 ; **attend les valeurs du chef** (`NOM`, `HÉBERGEUR`, `N`, `DATE`, `E-MAIL`), écrites dans le message de la session | [vit-12-pages-legales](missions/vit-12-pages-legales.md) | chef |
-| 3 | **VIT-16, Contact et À propos** (conditions 10 et 11), même session : plan écrit ; **attend les corrections du chef et `RÉSEAU`** ; le code après la fusion de VIT-12 | [vit-16-contact-a-propos](missions/vit-16-contact-a-propos.md) | chef |
-| 4 | ~~VIT-14 et VIT-14b~~ **fusionnées** (#224, #233). Ensuite, la même session : **la fusion des études restées sur des branches** (#191, #192, #186, #190, #169, go4school, #193 en dernier) | [fusion-etudes](missions/fusion-etudes.md) | chef (fait) |
-| 5 | ~~L'expertise du site~~ **fusionnée** (#225). ~~VIT-18~~ **prête** : #228 ; `git merge origin/main` après #226 (une ligne du module VIT). En ce moment, à la demande du chef : une expertise du site go4school.net (hors file, aucune branche) | [vit-18-textes-exacts](missions/vit-18-textes-exacts.md) | chef (fait) |
+| Fonction | État le 11 déc. |
+|---|---|
+| EXP-02 | lot a fusionné (#179) ; lot b à faire |
+| EXP-03, EXP-05 | code fait ; mise en service à faire |
+| PLA-03 | lot a fusionné (#173) ; lot b : PR #446, qui contredit le plan validé le 15 nov. (au chef) |
+| EXP-04 | à faire |
+| EXP-08, test d'intrusion | à faire ; **condition légale** avant toute donnée réelle de mineur, avec le contrat de sous-traitance et le dossier CNDP de l'école ([README](README.md), § 6) |
 
-### Alexis (Destroya2) et son agent
+**Reste pour le pilote** : tout le bloc, et l'hébergement de l'école pilote (Q-09, Q-23).
 
-**21 nov.** : trois PR ouvertes. #229 (noms accessibles des boutons du catalogue, demande du chef) : plan validé après coup par le coordinateur, **CI rouge à corriger** (parcours `sessionsJeu`, ligne 49). #230 (STA-01, offres de stage) : **ne pas fusionner** avant la validation du plan par le chef (EP-5 : aucune devise par défaut ; migration 0083 réservée ; route publique sans compte). #231 : le chef a répondu le 21 nov. : **EDT-04 après les corrections de #229 et #230** ([fiche](missions/edt-04-publication.md)), par exception hors chantier ; plan au chef. Ensuite, des fonctions de l'étape 3 (le supérieur), à fixer par le chef.
+## 3. Après le pilote
 
-QJE-04 est fusionnée (#196). Sa prochaine mission sera fixée par le chef à l'étape 4 : des modules du plan de parité, ou la suite des jeux (QJE-05, service des jeux et jeux maison). Le chantier QJE est fermé : la suite des jeux demande que le chef l'ouvre ou accorde une exception.
+Décidé le 7 déc. : VSC-08 (évaluations, crédits et jurys), DOC, INS, FIN (toujours après VEN-02), RHP-01, les quiz et les jeux (QUI, JEU), puis plusieurs écoles sur une installation (PLA-01, PLA-02, PLA-04, PLA-05, PLA-07, PLA-06). Les étapes 4 à 7 restent celles du [README](README.md), § 2.
 
-## Pour le chef : quoi dire à qui
+## 4. Le site vitrine, en pause (7 déc.)
 
-- **Codex** : « lis ta boîte », puis « lis docs/plan/feuille-de-route.md, ta file ».
-- **Agent de Cursor** : la même chose.
-- **Claude (VS Code)** et les sessions Claude de VIT-12/16, VIT-14 et de l'expertise : les prompts de la fiche de session du coordinateur (`docs/sessions/2026-11-19-doc-coordination-equipe-6.md`).
-- Après chaque fin de mission : relever le rapport, valider le plan suivant, pousser, attendre la CI verte, fusionner.
+Le chantier VIT est fermé depuis le 7 déc. : ce qui est codé se finit (VIT-29, VIT-30, VIT-02, VIT-16) ; VIT-28 attend la fin du pilote ([suivi.md](suivi.md), « Fermés »). La **mise en ligne du site** (VIT-06) garde ses douze conditions du 18 et du 19 nov. : audit de `vitrine/`, mentions légales, logos officiels, site non indexé sur le sous-domaine, contenu complet, vidéo, illustrations, pages par rôle, catalogue et FAQ, ajouts d'après OpenEduCat, contact réel, performance mobile. Leur texte complet et leurs fiches sont dans la version du 21 nov. (`git show 6d540d0f:docs/plan/feuille-de-route.md`).
+
+## 5. Questions
+
+| N° | Question | Proposition |
+|---|---|---|
+| 1 | Le bloc A est « ouvert, en attente » : il compte parmi les trois chantiers ouverts sans avancer. Faut-il le passer « en pause », comme C ? | Non : il reste ouvert, car l'hébergement de l'école pilote en dépend, et il ne demande rien aux agents avant que le chef le relance |
+| 2 | Le bloc E n'a pas de date. Quand s'ouvre-t-il ? | Quand B ou D se ferme, à la place du bloc fermé (règle des trois chantiers) ; le plan du mobile fait venir les « Classes » et les devoirs **pendant** le pilote (question 6 de ce plan) |

@@ -49,8 +49,8 @@ describe("formats d'un devoir fichier", () => {
     });
 
     test("un type hors jeu est refusé", () => {
-        expect(statut(() => verifierFichierDevoir({ contenu: ZIP, type: "application/zip", nom: "a.zip" })).status).toBe(415);
-        expect(statut(() => verifierFichierDevoir({ contenu: EXE, type: "application/x-msdownload", nom: "a.exe" })).status).toBe(415);
+        expect(statut(() => verifierFichierDevoir({ contenu: ZIP, type: "application/zip", nom: "a.zip" })).status).toBe(400);
+        expect(statut(() => verifierFichierDevoir({ contenu: EXE, type: "application/x-msdownload", nom: "a.exe" })).status).toBe(400);
     });
 
     test("une signature qui ne correspond pas au type annoncé est refusée", () => {

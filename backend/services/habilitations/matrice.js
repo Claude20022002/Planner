@@ -53,6 +53,7 @@ export const DROITS = Object.freeze({
     // à portée école les lit et les vérifie à blanc, à la place du rôle 4)
     "etablissement.lire": lire(SYS, DIR),
     "etablissement.ecrire": ecrire(SYS),
+    "bibliotheque.liens.ecrire": ecrire(SYS, DIR),
     "moteur.lire": lire(DIR, PLN_ECOLE),
     "moteur.verifier": lire(DIR, PLN_ECOLE),
     "moteur.appliquer": ecrire(DIR),
@@ -126,6 +127,11 @@ export const DROITS = Object.freeze({
     "presences.signalements": ecrire(VIE),
     "presences.telephone": ecrire(VIE),
     "presences.scanner": ecrire(ETU),
+
+    // Justificatifs d'absence (VSC-03a) : fichiers parfois médicaux, deux rôles seulement ; ni la direction,
+    // ni l'administrateur système, ni le responsable pédagogique, ni l'enseignant n'y ont accès
+    "justificatifs.deposer": ecrire(ETU),
+    "justificatifs.traiter": ecrire(SCO),
 
     // Annonces (réponse 11)
     "annonces.ecole": ecrire(DIR, SCO),

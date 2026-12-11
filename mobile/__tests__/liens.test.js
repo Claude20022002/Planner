@@ -11,6 +11,13 @@ test('quiz : la partie en cours ou ses résultats, sinon la page Activités', ()
   expect(ecranDeLien('/jeux?autre=42')).toBe('/alertes');
 });
 
+test('justificatif : la décision ouvre l\'écran des absences', () => {
+  expect(ecranDeLien('/absences')).toBe('/absences');
+  expect(alerteOuvrable('/absences')).toBe(true);
+  // Une adresse voisine n\'ouvre rien
+  expect(ecranDeLien('/absences/../alertes')).toBe('/alertes');
+});
+
 test('annonce, emploi du temps, liens externes', () => {
   expect(ecranDeLien('/annonces/7')).toBe('/annonce/7');
   expect(ecranDeLien('/emploi-du-temps/etudiant')).toBe('/semaine');
