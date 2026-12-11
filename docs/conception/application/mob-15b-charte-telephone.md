@@ -8,7 +8,7 @@
 | Branche | `feat/mob-15b-charte-telephone`, depuis `origin/main` `6a11b200` |
 | Taille | S ; ni migration, ni sécurité, ni donnée de mineur ; les choix de produit sont faits (chef, § 15 de l'audit, et § 3 ci-dessous) |
 | Source lue | `origin/feat/mob-ab-c` `5719c840`, en lecture seule (`mobile/src/theme.js`, `mobile/src/jeux/`, écrans qui écrivent sur la scène) |
-| **Validé** | en attente (coordinateur) |
+| **Validé** | coordinateur, 11 déc., 19 h (plan 9afae932) |
 
 ## 1. Objet et critère de « terminé »
 
