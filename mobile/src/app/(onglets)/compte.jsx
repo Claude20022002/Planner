@@ -10,6 +10,7 @@ import { desinscrireDesNotifications, inscrireAuxNotifications, notificationsAct
 import { CIBLE_TACTILE, creerStyles, espace, MODES, usePreferenceTheme, useTheme } from '../../theme';
 import { useMargeOnglets } from '../../verre/Verre';
 import { ajouterAuCalendrier } from '../../agenda';
+import { JUSTIFICATIFS_ACTIFS } from '../../../../shared/fonctions.js';
 
 /** Compte : profil, apparence (automatique, clair ou sombre), langue, notifications, téléphone de l'appel, déconnexion. */
 export default function Compte() {
@@ -96,6 +97,22 @@ export default function Compte() {
             <Text style={styles.agendaBouton}>{t('app.compte.telephoneOuvrir')}</Text>
           </Pressable>
         </View>
+
+        {JUSTIFICATIFS_ACTIFS && (
+          <>
+            <Text style={styles.section}>{t('app.justificatifs.compteTitre')}</Text>
+            <View style={styles.bloc}>
+              <Text style={styles.detail}>{t('app.justificatifs.compteAide')}</Text>
+              <Pressable
+                onPress={() => router.push('/absences')}
+                style={({ pressed }) => [styles.option, styles.optionActive, { marginTop: 12, minHeight: CIBLE_TACTILE, justifyContent: 'center' }, pressed && { opacity: 0.7 }]}
+                accessibilityRole="button"
+              >
+                <Text style={styles.agendaBouton}>{t('app.justificatifs.compteOuvrir')}</Text>
+              </Pressable>
+            </View>
+          </>
+        )}
 
         <Pressable onPress={deconnexion} style={styles.deconnexion} accessibilityRole="button">
           <Text style={styles.deconnexionTexte}>{t('app.compte.deconnexion')}</Text>

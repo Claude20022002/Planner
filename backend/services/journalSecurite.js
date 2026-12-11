@@ -45,13 +45,21 @@ export const EVENEMENTS = [
     "quiz_ia_genere",
     "support_retire",
     "support_publie_bibliotheque",
+    "lien_bibliotheque",
     "presence_corrigee",
     "appel_saisi_apres_coup",
     "presences_exportees",
+    // Justificatifs d'absence (VSC-03a) : des numéros et des nombres, jamais un nom de fichier ni un motif
+    "justificatif_depose",
+    "justificatif_retire",
+    "justificatif_decide",
+    "justificatif_lu",
+    "justificatifs_purges",
     // Documents vérifiables (DOC-02) : révocation d'un document délivré
     "document_revoque",
     // Rôles et portées (ADM-01)
     "roles_repris",
+    "roles_avenant",
     "role_attribue",
     "role_retire",
     "portee_modifiee",

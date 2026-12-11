@@ -1,7 +1,8 @@
 import express from "express";
+import { lireDepot } from "../utils/depotFichier.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { exigerDevoirsFichierActifs } from "../services/devoirs/fichierActif.js";
-import { TAILLE_MAX_DEVOIR } from "../services/devoirs/fichiers.js";
+import { TAILLE_MAX_DEVOIR, TYPES_FICHIER_DEVOIR } from "../services/devoirs/fichiers.js";
 import { listerDevoirsFichier } from "../services/devoirs/listeFichier.js";
 import { creerDevoirFichier, deposerCopie, deposerEnonce, detailDevoirFichier, lireCopie, lireEnonce, noterCopie } from "../services/devoirs/rendusFichier.js";
 
@@ -28,9 +29,7 @@ const idDe = (req) => {
     return Number.isInteger(id) && id > 0 ? id : -1;
 };
 
-const corpsBrut = express.raw({ type: () => true, limit: TAILLE_MAX_DEVOIR + 1024 });
-const lireCorps = (req, res, next) =>
-    corpsBrut(req, res, (err) => (err ? res.status(err.status === 413 ? 413 : 400).json({ message: err.status === 413 ? "Fichier trop volumineux : 20 Mo au plus" : "Fichier illisible" }) : next()));
+const lireCorps = lireDepot({ types: TYPES_FICHIER_DEVOIR, tailleMax: TAILLE_MAX_DEVOIR, libelle: "fichier de devoir de 20 Mo au plus" });
 
 const fichierDe = (req) => ({ contenu: Buffer.isBuffer(req.body) ? req.body : null, type: req.get("Content-Type"), nom: req.query.nom });
 

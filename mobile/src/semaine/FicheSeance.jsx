@@ -1,7 +1,11 @@
+import { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import * as Network from 'expo-network';
+import { lireCache } from '../cache';
+import { cleSemaine, lundiDe } from './prechargement';
 import { estChangee } from '../../../shared/session.js';
 import { domaineDuLien, lienVisioValide } from '../../../shared/lienVisio.js';
 import { CIBLE_TACTILE, couleurStatut, creerStyles, espace, lineColor, useTheme } from '../theme';
@@ -34,6 +38,29 @@ export default function FicheSeance({ seance: s, fermer }) {
   const router = useRouter();
   const theme = useTheme();
   const styles = useStyles();
+  // Copie lue pour une séance précise : une autre séance ouverte ensuite ne montre pas son heure
+  const [copie, setCopie] = useState(null);
+  const misAJour = s && copie?.id === s.id && copie?.date === s.date ? copie.le : null;
+
+  // Hors ligne : heure de la copie gardée pour la semaine de cette séance (MOB-06)
+  useEffect(() => {
+    let annule = false;
+    if (!s?.date) return undefined;
+    (async () => {
+      try {
+        const reseau = await Network.getNetworkStateAsync();
+        if (reseau.isConnected) return;
+        const cache = await lireCache(cleSemaine(lundiDe(new Date(`${s.date}T12:00:00`))));
+        if (!annule && cache?.le) setCopie({ id: s.id, date: s.date, le: cache.le });
+      } catch {
+        // rien
+      }
+    })();
+    return () => {
+      annule = true;
+    };
+  }, [s?.date, s?.id]);
+
   if (!s) return null;
 
   const statut = estChangee(s.status) ? s.status : null;
@@ -72,6 +99,17 @@ export default function FicheSeance({ seance: s, fermer }) {
             </Ligne>
             <Text style={[styles.section, { color: couleur }]}>{t('app.fiche.nouvelleDate')}</Text>
           </View>
+        ) : null}
+
+        {misAJour ? (
+          <Text style={styles.misAJour}>
+            {t('app.fiche.misAJour', {
+              heure: new Date(misAJour).toLocaleString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', {
+                hour: '2-digit',
+                minute: '2-digit',
+              }),
+            })}
+          </Text>
         ) : null}
 
         <View style={styles.bloc}>
@@ -117,6 +155,7 @@ const useStyles = creerStyles((t) => ({
   sousTitre: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 14, marginTop: 2 },
   fermer: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
   bandeau: { marginHorizontal: 16, marginTop: 14, padding: 12, borderLeftWidth: 4, borderRadius: t.rayons.sm, backgroundColor: t.couleurs.cellule, gap: 2 },
+  misAJour: { marginHorizontal: 16, marginTop: 12, color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13 },
   bandeauTitre: { fontFamily: t.polices.panneauGras, fontSize: 16, textTransform: t.capitales, letterSpacing: espace(t, 1) },
   bandeauTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 14, lineHeight: 20 },
   bloc: { marginHorizontal: 16, marginTop: 14, gap: 10 },

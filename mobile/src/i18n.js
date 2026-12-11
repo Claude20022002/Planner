@@ -6,6 +6,7 @@ import partageEn from '../../shared/i18n/en.js';
 import { fr as simulationsFr, en as simulationsEn } from '../../shared/simulations/i18n.js';
 import { fr as accesFr, en as accesEn } from './auth/textes.js';
 import { fr as installationFr, en as installationEn } from './textesInstallation.js';
+import { fr as justificatifsFr, en as justificatifsEn } from './justificatifs/textes.js';
 
 /**
  * Traductions : espaces communs avec le web (status, board : shared/i18n) et espace « app »
@@ -80,6 +81,7 @@ const fr = {
       supports: 'Supports du cours',
       rejoindre: 'Rejoindre sur {{domaine}}',
       visioPasEncore: 'Séance à distance : le lien de visio n’est pas encore donné.',
+      misAJour: 'Gardé sur ce téléphone, mis à jour à {{heure}}',
     },
     // Sondage de l’enseignant à sa classe (lot EC-9)
     sondages: {
@@ -504,6 +506,7 @@ const en = {
       supports: 'Course materials',
       rejoindre: 'Join on {{domaine}}',
       visioPasEncore: 'Remote session: the video link has not been given yet.',
+      misAJour: 'Kept on this phone, updated at {{heure}}',
     },
     // Teacher's poll to their class (EC-9)
     sondages: {
@@ -870,8 +873,8 @@ const CLE_LANGUE = 'iplanner.langue';
 
 i18n.use(initReactI18next).init({
   resources: {
-    fr: { translation: { ...fr, app: { ...fr.app, ...accesFr, ...installationFr }, simulations: simulationsFr } },
-    en: { translation: { ...en, app: { ...en.app, ...accesEn, ...installationEn }, simulations: simulationsEn } },
+    fr: { translation: { ...fr, app: { ...fr.app, ...accesFr, ...installationFr, ...justificatifsFr }, simulations: simulationsFr } },
+    en: { translation: { ...en, app: { ...en.app, ...accesEn, ...installationEn, ...justificatifsEn }, simulations: simulationsEn } },
   },
   lng: 'fr',
   fallbackLng: 'fr',

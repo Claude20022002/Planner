@@ -1,3 +1,4 @@
+import { DATE_SEANCE_ESSAI, decalerJour } from "./helpers/calendrierEssai.js";
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture } from "./helpers/testApp.js";
 import { Affectation, Notification } from "../../models/index.js";
 import { fermerAppel, ouvrirAppel } from "../../services/presences/appel.js";
@@ -7,7 +8,7 @@ import { aLHeureDeLEcole } from "./helpers/heureLocale.js";
 
 /**
  * Rappel de l'appel : 5 minutes avant la fin d'une séance, l'enseignant qui n'a pas terminé
- * l'appel est prévenu, une seule fois. La séance de la fixture a lieu le lundi 4 janvier 2027,
+ * l'appel est prévenu, une seule fois. La séance de la fixture a lieu le prochain lundi,
  * de 9 h à 10 h 45 (heure de l'école).
  */
 
@@ -16,7 +17,7 @@ let enseignant;
 let fixture;
 let lien;
 
-const a = (heure) => aLHeureDeLEcole("2027-01-04", heure);
+const a = (heure) => aLHeureDeLEcole(DATE_SEANCE_ESSAI, heure);
 const rappels = () => Notification.findAll({ where: { id_user: enseignant.id_user, lien }, order: [["id_notification", "ASC"]], raw: true });
 
 beforeAll(async () => {
@@ -33,7 +34,7 @@ describe("Rappel de l'appel", () => {
         expect(await rappelerAppels(a("08:58"))).toBe(0);
         expect(await rappelerAppels(a("10:39"))).toBe(0);
         expect(await rappelerAppels(a("10:46"))).toBe(0);
-        expect(await rappelerAppels(aLHeureDeLEcole("2027-01-05", "10:42"))).toBe(0);
+        expect(await rappelerAppels(aLHeureDeLEcole(decalerJour(DATE_SEANCE_ESSAI, 1), "10:42"))).toBe(0);
         expect(await rappels()).toHaveLength(0);
     });
 
@@ -56,7 +57,7 @@ describe("Rappel de l'appel", () => {
     test("appel encore ouvert : rappel de le terminer ; appel terminé ou séance annulée : aucun rappel", async () => {
         await Notification.destroy({ where: { lien } });
         await ouvrirAppel(enseignant, fixture.affectation.id_affectation, a("09:05"));
-        expect(await mesClasses(enseignant, { jour: "2027-01-04", heure: "10:00" })).toEqual([
+        expect(await mesClasses(enseignant, { jour: DATE_SEANCE_ESSAI, heure: "10:00" })).toEqual([
             expect.objectContaining({ en_cours: true, prochaine_seance: expect.objectContaining({ appel: "ouvert" }) }),
         ]);
         expect(await rappelerAppels(a("10:42"))).toBe(1);
@@ -75,7 +76,7 @@ describe("Mes classes : état de l'appel de la séance du jour", () => {
     test("à faire tant que l'appel n'est pas ouvert ; absent pour une séance d'un autre jour", async () => {
         const autre = await createUser("enseignant");
         const seance = await Affectation.create({
-            date_seance: "2027-01-11",
+            date_seance: decalerJour(DATE_SEANCE_ESSAI, 7),
             statut: "planifie",
             id_cours: fixture.cours.id_cours,
             id_groupe: fixture.autreGroupe.id_groupe,
@@ -84,7 +85,7 @@ describe("Mes classes : état de l'appel de la séance du jour", () => {
             id_creneau: fixture.creneau.id_creneau,
             id_user_admin: admin.id_user,
         });
-        expect((await mesClasses(autre, { jour: "2027-01-11", heure: "09:30" }))[0].prochaine_seance).toMatchObject({ id_affectation: seance.id_affectation, appel: "a_faire" });
-        expect((await mesClasses(autre, { jour: "2027-01-08", heure: "09:30" }))[0].prochaine_seance.appel).toBeNull();
+        expect((await mesClasses(autre, { jour: decalerJour(DATE_SEANCE_ESSAI, 7), heure: "09:30" }))[0].prochaine_seance).toMatchObject({ id_affectation: seance.id_affectation, appel: "a_faire" });
+        expect((await mesClasses(autre, { jour: decalerJour(DATE_SEANCE_ESSAI, 4), heure: "09:30" }))[0].prochaine_seance.appel).toBeNull();
     });
 });

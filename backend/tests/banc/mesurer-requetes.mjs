@@ -88,7 +88,8 @@ const ROUTES = [
     ["admin", `/api/enseignements?id_periode=${periode.id_periode}`, 3],
     ["admin", "/api/annonces/envoyees", 2],
     ["admin", "/api/presences/signalements", 3],
-    ["enseignant", "/api/auth/me", 4],
+    // S3 : l'interrupteur de la Bibliothèque se lit dans la base de l'école (une requête par clé primaire)
+    ["enseignant", "/api/auth/me", 5],
     ["enseignant", `/api/emplois-du-temps/enseignant/${enseignant.id_user}?date_debut=${debut}&date_fin=${finMois}`, 3],
     ["enseignant", "/api/activites", 12],
     ["enseignant", "/api/devoirs", 2],
@@ -96,7 +97,7 @@ const ROUTES = [
     ["enseignant", "/api/services/mes-services", 2],
     ["enseignant", `/api/disponibilites/enseignant/${enseignant.id_user}`, 2],
     ["enseignant", "/api/quiz/parties/en-cours", 2],
-    ["etudiant", "/api/auth/me", 3],
+    ["etudiant", "/api/auth/me", 4],
     ["etudiant", `/api/emplois-du-temps/moi?du=${debut}&au=${finMois}`, 11],
     ["etudiant", `/api/emplois-du-temps/etudiant/${etudiant.id_user}?date_debut=${debut}&date_fin=${finMois}`, 5],
     ["etudiant", "/api/activites", 16],
