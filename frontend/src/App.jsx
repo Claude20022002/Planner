@@ -522,6 +522,8 @@ export default function App() {
                   <AppPage><JustificatifsGuichet /></AppPage>
                 </PrivateRoute>
               } />
+              {/* La notification d'une décision pointe vers « /absences » (serveur, téléphone) : le site l'envoie sur sa page */}
+              <Route path="/absences" element={<Navigate to="/mes-absences" replace />} />
               <Route path="/mes-absences" element={
                 <PrivateRoute requiredDroit="justificatifs.deposer">
                   <AppPage><MesAbsences /></AppPage>
