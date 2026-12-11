@@ -37,11 +37,41 @@ export default function Applications() {
                 inputRef={champRecherche}
                 value={recherche}
                 onChange={(event) => setRecherche(event.target.value)}
-                label={t('applications.rechercher')}
-                slotProps={{
-                  input: { startAdornment: <InputAdornment position="start"><Search aria-hidden size={18} /></InputAdornment> },
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape' && recherche) effacerRecherche();
                 }}
-                sx={{ '& .MuiInputBase-root': { bgcolor: 'background.paper', minBlockSize: 44 } }}
+                placeholder={t('applications.indiceRecherche')}
+                slotProps={{
+                  htmlInput: { 'aria-label': t('applications.rechercher') },
+                  input: {
+                    startAdornment: (
+                      <InputAdornment
+                        position="start"
+                        aria-hidden="true"
+                        sx={{
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                          inlineSize: 34,
+                          blockSize: 34,
+                          maxHeight: 'none',
+                          bgcolor: 'action.hover',
+                          borderRadius: 1,
+                          color: 'text.secondary',
+                        }}
+                      >
+                        <Search size={19} />
+                      </InputAdornment>
+                    ),
+                  },
+                }}
+                sx={{
+                  '& .MuiOutlinedInput-root': { bgcolor: 'background.paper', minBlockSize: 52, paddingInlineStart: 1 },
+                  '& .MuiOutlinedInput-input': {
+                    fontSize: '1rem',
+                    textAlign: 'start',
+                    '&::placeholder': { opacity: 1, color: 'text.secondary' },
+                  },
+                }}
               />
               <Typography role="status" variant="body2" color="text.secondary" sx={{ marginBlockStart: 1 }}>
                 {t('applications.resultats', { count: applications.length })}

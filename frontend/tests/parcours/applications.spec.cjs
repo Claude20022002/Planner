@@ -83,7 +83,9 @@ test('administration à 1440 px : le clavier ouvre une tuile en anglais et en mo
   await expect(tuiles).toHaveCount(1);
   const resultat = await tuiles.first().boundingBox();
   expect(Math.abs(resultat.x + resultat.width / 2 - axe)).toBeLessThan(1);
-  await recherche.clear();
+  await recherche.press('Escape');
+  await expect(recherche).toBeFocused();
+  await expect(recherche).toHaveValue('');
   await expect(tuiles).toHaveCount(5);
   await recherche.press('Tab');
   await expect(nav.getByRole('link').first()).toBeFocused();
@@ -125,10 +127,21 @@ test("administration à 390 px : Applications et Tableau de bord sont accessible
   await page.getByRole("button", { name: "Connexion", exact: true }).click();
   await expect(page).toHaveURL(/\/applications$/);
   const nav = page.getByRole("navigation", { name: "Navigation de l’administration" });
-  await expect(nav.getByRole("link", { name: "Applications", exact: true })).toHaveAttribute("aria-current", "page");
+  const barre = page.locator('header');
+  await expect(barre.getByRole('heading', { name: 'Applications', exact: true })).toHaveCount(1);
+  await expect(nav.getByRole('link')).toHaveCount(1);
+  await expect(barre.getByRole('link', { name: 'Applications', exact: true })).toHaveCount(0);
+  const recherche = page.getByRole('searchbox', { name: 'Rechercher une application ou une rubrique' });
+  await expect(recherche).toHaveAttribute('placeholder', 'Application ou rubrique');
+  await barre.getByRole('button', { name: 'Recherche globale', exact: true }).click();
+  const rechercheGlobale = page.getByPlaceholder(/^Rechercher \(salles/);
+  await expect(rechercheGlobale).toBeFocused();
+  await page.mouse.click(5, 5);
+  await expect(rechercheGlobale).toHaveCount(0);
   await nav.getByRole("link", { name: "Tableau de bord" }).click();
   await expect(page).toHaveURL(/\/dashboard\/admin$/);
-  await expect(nav.getByRole("link", { name: "Tableau de bord" })).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole('link')).toHaveCount(1);
+  await expect(nav.getByRole('link', { name: 'Tableau de bord', exact: true })).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await nav.getByRole("link", { name: "Applications", exact: true }).click();
   await expect(page).toHaveURL(/\/applications$/);
@@ -148,6 +161,7 @@ test('grille à trois colonnes en RTL : les flèches respectent le sens visuel e
   await page.evaluate(() => localStorage.setItem('hp.lang', 'ar'));
   await page.goto('/applications');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.getByRole('searchbox')).toHaveAttribute('placeholder', 'تطبيق أو قسم');
   const nav = page.getByRole('navigation', { name: 'التطبيقات المتاحة' });
   const liens = nav.getByRole('link');
   await expect(liens).toHaveCount(5);
@@ -190,7 +204,11 @@ test('320 px : la barre et les tuiles tiennent au toucher et avec un zoom de 200
       // Pour le champ de recherche, le contour de la commande englobe l’input.
       if (await commande.getAttribute('type') !== 'search') expect(cadre.height).toBeGreaterThanOrEqual(44);
     }
-    await expect(page.locator('main .MuiInputBase-root')).toHaveCSS('min-block-size', '44px');
+    const cadreRecherche = page.locator('main .MuiInputBase-root');
+    await expect(cadreRecherche).toHaveCSS('min-block-size', '52px');
+    const champ = await cadreRecherche.boundingBox();
+    const loupe = await cadreRecherche.locator('.MuiInputAdornment-root svg').boundingBox();
+    expect(Math.abs((champ.y + champ.height / 2) - (loupe.y + loupe.height / 2))).toBeLessThan(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     const illustration = page.locator('[data-illustration-applications]');
     await expect(illustration).toBeVisible();

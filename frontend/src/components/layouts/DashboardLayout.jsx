@@ -1,6 +1,6 @@
 /** Assemble la navigation, la barre d’outils et le contenu des pages connectées. */
 import { useEffect, useMemo, useState } from 'react';
-import { NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { Link as RouterLink, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   AppBar,
@@ -28,7 +28,6 @@ import MenuApplication from '../applications/MenuApplication';
 import CompteApplications from '../applications/CompteApplications';
 import fondApplications from '../applications/fond-applications.webp';
 import { construireApplications, trouverApplication } from '../applications/catalogue';
-import { Link as RouterLink } from 'react-router-dom';
 import { bottomTabsFor, cleDuTitre, navigationFor } from './navigation';
 import { useAuth } from '../../contexts/AuthContext';
 import { notificationAPI } from '../../services/api';
@@ -199,24 +198,26 @@ function ContenuDashboard({ children }) {
             {accueilApplications && (role === 'etudiant' || role === 'enseignant') && (
               <Button component={RouterLink} to={`/dashboard/${role}`}>{t('applications.tableauDeBord')}</Button>
             )}
-            {role === 'admin' && (
-              <Tooltip title={t(accueilApplications ? 'applications.rechercheGlobale' : 'nav.search')}>
-                <IconButton onClick={() => setSearchOpen(true)} aria-label={t(accueilApplications ? 'applications.rechercheGlobale' : 'nav.search')} sx={{ color: 'inherit' }}>
+            {role === 'admin' && (accueilApplications ? (
+              <Button color="inherit" onClick={() => setSearchOpen(true)}>{t('applications.rechercheGlobale')}</Button>
+            ) : (
+              <Tooltip title={t('nav.search')}>
+                <IconButton onClick={() => setSearchOpen(true)} aria-label={t('nav.search')} sx={{ color: 'inherit' }}>
                   <Search />
                 </IconButton>
               </Tooltip>
-            )}
+            ))}
             {!accueilApplications && notifications}
             {afficherNavigationAdmin && (
               <Box component="nav" aria-label={t(accueilApplications ? 'applications.navigationAdmin' : 'tableauDeBord.navigationAdmin')} sx={{
-                display: 'flex', flexBasis: { xs: '100%', md: 'auto' }, gap: 0.5,
+                display: 'flex',
+                flexBasis: accueilApplications ? 'auto' : { xs: '100%', md: 'auto' },
                 order: accueilApplications ? 0 : { xs: 1, md: 0 },
-                flexWrap: accueilApplications ? 'wrap' : undefined,
                 '& a': { minHeight: 44, px: 1.5, textTransform: 'none' },
-                '& a[aria-current="page"]': { bgcolor: 'action.selected', fontWeight: 700 },
               }}>
-                <Button component={NavLink} to="/applications" end>{t('applications.titre')}</Button>
-                <Button component={NavLink} to="/dashboard/admin" end>{t(accueilApplications ? 'applications.tableauDeBord' : 'nav.dashboard')}</Button>
+                <Button component={RouterLink} to={accueilApplications ? '/dashboard/admin' : '/applications'}>
+                  {t(accueilApplications ? 'applications.tableauDeBord' : 'applications.titre')}
+                </Button>
               </Box>
             )}
           </Toolbar>

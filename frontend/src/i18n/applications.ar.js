@@ -4,6 +4,7 @@ export default {
   salutation: 'مرحبًا، {{prenom}}',
   salutationGenerique: 'مرحبًا',
   rechercher: 'ابحث عن تطبيق أو قسم',
+  indiceRecherche: 'تطبيق أو قسم',
   vide: 'لا توجد تطبيقات تطابق بحثك.',
   catalogueVide: 'لا توجد تطبيقات متاحة لحسابك. افتح المساعدة للتواصل مع مؤسستك.',
   effacer: 'امسح البحث',

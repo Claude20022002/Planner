@@ -8,6 +8,7 @@ export default {
   "intro": "Votre école, vos outils.",
   "description": "Choisissez une application pour retrouver vos tâches et vos données.",
   "rechercher": "Rechercher une application ou une rubrique",
+  "indiceRecherche": "Application ou rubrique",
   "vide": "Aucune application ne correspond à votre recherche.",
   "catalogueVide": "Aucune application n’est disponible pour votre compte. Ouvrez l’aide pour contacter votre établissement.",
   "aide": "Aide",
