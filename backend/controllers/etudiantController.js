@@ -4,6 +4,7 @@ import { getPaginationParams, createPaginationResponse } from "../utils/paginati
 import { hashPassword, verifierMotDePasse } from "../utils/passwordHelper.js";
 import { pick } from "../utils/validationHelper.js";
 import { collisionCleConnexion, creerLienInvitation, empreinteInutilisable, envoyerInvitation, verifierIdentifiant } from "../services/comptes.js";
+import { groupesDansPortee } from "../services/etudiants/portee.js";
 import { accorder } from "../../shared/accords.js";
 
 /**
@@ -41,6 +42,18 @@ export const getAllEtudiants = asyncHandler(async (req, res) => {
         });
     }
 
+    // Portée (annexe R154) : le responsable pédagogique ne voit que les étudiants de ses filières
+    // et niveaux ; null pour un compte sans limite de portée (scolarité, direction, vie scolaire).
+    // Un étudiant sans groupe n'est alors pas dans la portée : il sort de la liste.
+    const groupesAutorises = await groupesDansPortee(req.user, "etudiants.lire");
+    const appartenance = {
+        model: Appartenir,
+        as: "appartenance",
+        required: groupesAutorises !== null,
+        where: groupesAutorises === null ? {} : { id_groupe: groupesAutorises.length ? groupesAutorises : [-1] },
+        include: appartienIncludes,
+    };
+
     const { count, rows: etudiantsRaw } = await Etudiant.findAndCountAll({
         where,
         distinct: true,
@@ -50,12 +63,7 @@ export const getAllEtudiants = asyncHandler(async (req, res) => {
                 as: "user",
                 attributes: { exclude: ["password_hash"] },
             },
-            {
-                model: Appartenir,
-                as: "appartenance",
-                required: false,
-                include: appartienIncludes,
-            },
+            appartenance,
         ],
         limit,
         offset,

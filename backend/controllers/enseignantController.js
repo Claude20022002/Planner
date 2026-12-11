@@ -7,6 +7,7 @@ import { pick } from "../utils/validationHelper.js";
 import { chargesEnseignants, disponibiliteEnseignant } from "../services/planning/enseignants.js";
 import { collisionCleConnexion, creerLienInvitation, empreinteInutilisable, envoyerInvitation } from "../services/comptes.js";
 import { verifierLigne } from "../services/enseignants/ligneImport.js";
+import { enseignantsDansPortee } from "../services/enseignants/portee.js";
 import { accorder } from "../../shared/accords.js";
 
 /**
@@ -30,7 +31,12 @@ const introuvable = (res, id) =>
 
 // 📊 Charge de chaque enseignant sur l'année (active par défaut) face à son service dû
 export const getChargesEnseignants = asyncHandler(async (req, res) => {
-    res.json(await chargesEnseignants({ idAnnee: req.query.id_annee || null }));
+    const resultat = await chargesEnseignants({ idAnnee: req.query.id_annee || null });
+    // Portée (annexe R107) : le responsable ne voit que les enseignants qui portent un cours de sa
+    // portée ; null pour un compte sans limite de portée (direction, portée école).
+    const autorises = await enseignantsDansPortee(req.user, "enseignants.charges");
+    if (autorises) resultat.charges = resultat.charges.filter((ligne) => autorises.has(ligne.id_user));
+    res.json(resultat);
 });
 
 // 📊 Charge d'un enseignant (l'enseignant lui-même ou l'administration)
