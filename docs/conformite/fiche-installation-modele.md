@@ -65,7 +65,7 @@ Un envoi coupé s'écrit « coupé ». La liste des envois possibles : [envois-s
 | Questions en classe (COU-04) : allumé, base et information confirmées | | T-09 |
 | Module santé (VSC-14) | éteint / allumé | T-21 |
 | Quiz externe | éteint / allumé | T-11 |
-| Durées choisies par l'école pour les questions R-1 à R-13 du registre | | registre, § 3 |
+| Durées R-1 à R-13 du registre (décidées par le chef le 11 déc.) : confirmées par l'école, ou les siennes | | registre, § 3 |
 
 ## 6. En cas de violation de données
 
