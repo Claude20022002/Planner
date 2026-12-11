@@ -1,3 +1,4 @@
+import { verifierRefusDepot } from "../helpers/fichiers.js";
 import { resetDatabase, closeDatabase, createUser, loginAs, anonymous } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { JournalSecurite } from "../../models/index.js";
@@ -107,8 +108,9 @@ describe("Logo", () => {
 
     test("le type se lit dans les octets : un SVG ou un faux PNG est refusé", async () => {
         const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
-        expect((await envoyerLogo(svg, "image/png")).status).toBe(415);
-        expect((await envoyerLogo(Buffer.from("pas une image"), "application/octet-stream")).status).toBe(415);
+        expect((await envoyerLogo(svg, "image/png")).status).toBe(400);
+        expect((await envoyerLogo(Buffer.from("pas une image"), "application/octet-stream")).status).toBe(400);
+        await verifierRefusDepot(envoyerLogo, { typeAccepte: "image/png", tailleMax: 512 * 1024 });
     });
 
     test("trop lourd : refusé", async () => {

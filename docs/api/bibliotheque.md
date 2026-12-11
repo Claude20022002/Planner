@@ -141,8 +141,8 @@ Le corps est **le fichier seul**. Planner n'a pas de lecteur multipart : les mé
 | `description` | non | 2 000 caractères au plus |
 | `annee_concernee` | non | entier de 2000 à 2100 |
 
-- **Type de fichier** : PDF, Word (`.doc`, `.docx`) ou PowerPoint (`.ppt`, `.pptx`), reconnu par le `Content-Type` **et** par la signature des premiers octets. Un autre type, ou un contenu qui ne correspond pas au type annoncé : 415.
-- **Taille** : 20 Mo au plus (règle de StudyLib). Au-delà de 20 Mo + 1 Ko, `express.raw` répond 413 « Document : 20 Mo au plus » ; entre 20 Mo et 20 Mo + 1 Ko, la vérification du fichier répond le même 413. Message identique dans les deux cas.
+- **Type de fichier** : PDF, Word (`.doc`, `.docx`) ou PowerPoint (`.ppt`, `.pptx`). Le serveur vérifie la déclaration et la famille réelle du fichier, dont la structure des conteneurs Office. Un format connu hors liste ou un contenu incohérent donne 400. Un type de requête inconnu donne 415.
+- **Taille** : 20 Mo au plus. La limite de lecture du corps et la validation du service appliquent le même plafond (413).
 - **Statut** : `publie` pour l'administration et l'enseignant, `en_attente` pour l'étudiant (modération).
 - **Portée** : toujours `ecole`. Un paramètre `portee` est ignoré ; le dépôt d'une classe passe par l'espace de cours (BIB-07).
 - **Débit** : 30 dépôts par heure et par compte, puis 429.
@@ -234,7 +234,8 @@ Le serveur n'a donc rien de plus à faire pour la reprise ; ce qui reste, c'est 
 | rôle sans droit sur la route (file, décision) | 403 | `INTERDIT` |
 | document absent, d'une autre école, d'une portée `classe`, ou non lisible | 404 | `INTROUVABLE` |
 | champ manquant, type inconnu, entier attendu, note hors de 1 à 5 | 400 | `REQUETE_INVALIDE` |
-| type de fichier refusé, contenu qui ne correspond pas au type annoncé | 415 | `REQUETE_INVALIDE` |
+| corps vide, format connu hors liste ou contenu incohérent | 400 | `REQUETE_INVALIDE` |
+| type de requête inconnu | 415 | `REQUETE_INVALIDE` |
 | fichier au-delà de 20 Mo | 413 | `TROP_VOLUMINEUX` |
 | décision sur un document qui n'attend plus | 409 | `CONFLIT` |
 | note sur son propre document, ou sur un document non publié | 409 | `CONFLIT` |

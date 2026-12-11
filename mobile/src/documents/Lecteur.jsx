@@ -2,24 +2,19 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { creerStyles, useTheme } from '../theme';
+import { chargerPdfJs } from './pdfjs';
 
 /**
  * Affichage d'un document téléchargé, dans l'application :
  *  - PDF sur iPhone : moteur natif de WebKit (net, zoom au pincement) ;
  *  - PDF sur Android : la WebView ne sait pas afficher un PDF ; pdf.js (Mozilla) dessine les pages
- *    au fil du défilement, à partir du fichier local transmis par message (rien ne part en ligne
- *    hormis le chargement de pdf.js) ;
+ *    au fil du défilement, à partir du fichier local transmis par message. pdf.js est embarqué
+ *    dans l'application (pdfjs.js, MOB-09) : rien ne part en ligne ;
  *  - image : centrée sur le fond de l'application, zoomable.
  */
 
-const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174';
-// Empreintes publiées par cdnjs (vérifiées sur les fichiers) : un fichier modifié sur le CDN n'est pas exécuté
-const SRI = {
-  lib: 'sha512-q+4liFwdPC/bNdhUpZx6aXDx/h77yEQtn4I1slHydcbZK34nLaR3cAeYSJshoxIOq3mjEf7xJE8YWIUHMn+oCQ==',
-  worker: 'sha512-BbrZ76UNZq5BhH7LL7pn9A4TKQpQeNCHOo65/akfelcIBbcVvYWOFQKPXIrykE3qZxYjmDX573oa4Ywsc7rpTw==',
-};
-
-const pagePdfJs = (fond, filet) => `<!doctype html><html><head><meta charset="utf-8">
+// Le texte de pdf.js est inséré tel quel : il ne contient aucun « </script » (vérifié par pdfjs.test.js)
+const pagePdfJs = (fond, filet, pdfjs) => `<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes">
 <style>
   html, body { margin: 0; background: ${fond}; }
@@ -27,19 +22,16 @@ const pagePdfJs = (fond, filet) => `<!doctype html><html><head><meta charset="ut
   .page { position: relative; margin: 0 auto 12px; background: #fff; box-shadow: 0 1px 4px ${filet}; }
   .page canvas { display: block; width: 100%; height: 100%; }
 </style>
-<script src="${PDFJS}/pdf.min.js" integrity="${SRI.lib}" crossorigin="anonymous"></script></head>
+<script>${pdfjs.bibliotheque}</script>
+<script type="text/plain" id="travailleur">${pdfjs.travailleur}</script></head>
 <body><div id="pages"></div>
 <script>
   const envoyer = (message) => window.ReactNativeWebView.postMessage(JSON.stringify(message));
-  // Le worker est vérifié lui aussi (fetch avec empreinte), puis servi depuis une adresse blob
-  const travailleur = window.pdfjsLib && fetch('${PDFJS}/pdf.worker.min.js', { integrity: '${SRI.worker}' })
-    .then((reponse) => {
-      if (!reponse.ok) throw new Error('pdf.js indisponible');
-      return reponse.blob();
-    })
-    .then((blob) => {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(blob);
-    });
+  // Le worker, embarqué comme texte dans la page, est servi depuis une adresse blob
+  const travailleur = window.pdfjsLib && Promise.resolve().then(() => {
+    const texte = document.getElementById('travailleur').textContent;
+    pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([texte], { type: 'text/javascript' }));
+  });
   const ouvrir = async (base64) => {
     try {
       await travailleur;
@@ -83,7 +75,7 @@ const pagePdfJs = (fond, filet) => `<!doctype html><html><head><meta charset="ut
   const recevoir = (evenement) => ouvrir(evenement.data);
   document.addEventListener('message', recevoir);
   window.addEventListener('message', recevoir);
-  // pdf.js absent (hors ligne, ou empreinte refusée) : l'écran le dit au lieu d'attendre sans fin
+  // pdf.js absent (page mal formée) : l'écran le dit au lieu d'attendre sans fin
   envoyer(window.pdfjsLib ? { charge: true } : { erreur: 'pdf.js indisponible' });
 </script></body></html>`;
 
@@ -100,9 +92,24 @@ export default function Lecteur({ fichier, mime, lecture, surErreur }) {
   const vue = useRef(null);
   const [htmlImage, setHtmlImage] = useState(null);
   const [pret, setPret] = useState(false);
+  const [pdfjs, setPdfjs] = useState(null);
   const pdfNatif = lecture === 'pdf' && Platform.OS === 'ios';
-  const htmlPdf = useMemo(() => (lecture === 'pdf' && !pdfNatif ? pagePdfJs(couleurs.fond, couleurs.filet) : null), [lecture, pdfNatif, couleurs.fond, couleurs.filet]);
+  const pdfjsUtile = lecture === 'pdf' && !pdfNatif;
+  const htmlPdf = useMemo(() => (pdfjsUtile && pdfjs ? pagePdfJs(couleurs.fond, couleurs.filet, pdfjs) : null), [pdfjsUtile, pdfjs, couleurs.fond, couleurs.filet]);
   const html = htmlPdf ?? htmlImage;
+
+  // pdf.js est lu dans les ressources de l'application, une fois (gardé en mémoire ensuite)
+  useEffect(() => {
+    if (!pdfjsUtile) return undefined;
+    let actif = true;
+    chargerPdfJs().then(
+      (textes) => actif && setPdfjs(textes),
+      (e) => actif && surErreur(e)
+    );
+    return () => {
+      actif = false;
+    };
+  }, [pdfjsUtile, surErreur]);
 
   useEffect(() => {
     if (lecture !== 'image') return undefined;

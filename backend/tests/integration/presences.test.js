@@ -50,7 +50,7 @@ beforeAll(async () => {
     etudiantTp = await createUser("etudiant", { prenom: "Yassine", nom: "Alami" });
     etranger = await createUser("etudiant");
     fixture = await createPlanningFixture({ admin, enseignant, etudiant });
-    const tp = await Groupe.create({ nom_groupe: "TP1", niveau: "3A", effectif: 12, annee_scolaire: "2026-2027", id_filiere: fixture.filiere.id_filiere, id_groupe_parent: fixture.groupe.id_groupe, type_groupe: "tp" });
+    const tp = await Groupe.create({ nom_groupe: "TP1", niveau: "3A", effectif: 12, annee_scolaire: fixture.groupe.annee_scolaire, id_filiere: fixture.filiere.id_filiere, id_groupe_parent: fixture.groupe.id_groupe, type_groupe: "tp" });
     await Appartenir.bulkCreate([
         { id_user_etudiant: etudiantTp.id_user, id_groupe: tp.id_groupe },
         { id_user_etudiant: etranger.id_user, id_groupe: fixture.autreGroupe.id_groupe },

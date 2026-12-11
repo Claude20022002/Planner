@@ -1,7 +1,7 @@
 import JSZip from "jszip";
 import mammoth from "mammoth";
 import { ErreurMetier } from "../planning/enseignements.js";
-import { SIGNATURES } from "../../utils/fichiers.js";
+import { normaliserType, verifierFichier } from "../../utils/fichiers.js";
 
 /**
  * Texte d'un support de cours, découpé en repères citables (plan docs/archives/plans/quiz-ia.md, lot IA-2) :
@@ -194,14 +194,11 @@ const LECTEURS = { [PDF]: lirePdf, [DOCX]: lireDocx, [PPTX]: lirePptx };
  * @returns {Promise<{ format: string, total: number, unites: { numero, repere, texte }[], mots: number }>}
  */
 export const extraireSupport = async ({ contenu, type, nom }, { plage } = {}) => {
-    const typeMime = String(type ?? "").split(";")[0].trim().toLowerCase();
-    if (!LECTEURS[typeMime]) {
-        const ancien = /\.(doc|ppt)$/i.test(String(nom ?? ""));
-        throw new ErreurMetier(ancien ? "Ancien format Office (.doc, .ppt) : enregistrez le document en .docx ou .pptx" : "Support : PDF, Word (.docx) ou PowerPoint (.pptx) seulement", 415);
+    const typeMime = normaliserType(type);
+    if (/\.(doc|ppt)$/i.test(String(nom ?? "")) && ["application/msword", "application/vnd.ms-powerpoint"].includes(typeMime)) {
+        throw new ErreurMetier("Ancien format Office (.doc, .ppt) : enregistrez le document en .docx ou .pptx", 400);
     }
-    if (!Buffer.isBuffer(contenu) || !contenu.length) throw new ErreurMetier("Fichier vide", 400);
-    if (contenu.length > TAILLE_MAX) throw new ErreurMetier(`Support : ${TAILLE_MAX / 1024 / 1024} Mo au plus`, 413);
-    if (!SIGNATURES[typeMime](contenu)) throw new ErreurMetier("Le contenu du fichier ne correspond pas à son type", 415);
+    verifierFichier({ contenu, type: typeMime, nom }, { types: TYPES_SUPPORTS, tailleMax: TAILLE_MAX, libelleTypes: "PDF, Word (.docx) ou PowerPoint (.pptx)" });
 
     const toutes = await LECTEURS[typeMime](contenu);
     const retenus = lirePlage(plage, toutes.length);
