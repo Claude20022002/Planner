@@ -5,7 +5,7 @@
 | Fait par | Claude Code (Opus 5.5), avec Whissy |
 | Chantier | MOB |
 | Dossier de travail | `..\travaux-planner\mob-version-a` |
-| Dernier commit de code | `d0d02a37` |
+| Dernier commit de code | `b0373a2b` |
 
 ## Objectif de la session
 
@@ -28,10 +28,11 @@
 - `f08cd5e6` : page d'un cours dans le style de A (`cours/[classe].jsx`, `pageCours.js`, `useCours.js`) : nom sans code ; prochaines séances, lues aussi sans réseau ; sondages ouverts ; supports par section ; ligne vers les documents du module. Mes cours et les séances de Maintenant y mènent.
 - `81b8478b` : « Ajouter à mon calendrier » sous la bande des jours (A28), `AjoutCalendrier.jsx`.
 - `d0d02a37` : une couleur par cours (A21) : `couleurCours.js` (couleurs de ligne de la charte, éclaircies en sombre jusqu'à 3:1), `PointCours.jsx` ; `Page.jsx` accepte un repère avant le titre.
+- `d25c22ee` (plan) puis `b0373a2b` : rappels avant un examen (A30), demandés par Whissy en fin de session. Une ligne à part dans Réglages, éteinte par défaut. Pour chaque examen publié : trois jours avant à 18 h, le jour même à 7 h (omis s'il tombe à 1 h du début), et 1 h avant. Mêmes notifications locales que A27, programmées ensemble, sous le même plafond. Nouveau : `rappelsExamen.js`.
 
 ## Vérifié
 
-- `npx jest` : 257 tests verts. `npx expo lint` : 0 erreur, les 3 avertissements anciens de `i18n.js`.
+- `npx jest` : 265 tests verts (après A30). `npx expo lint` : 0 erreur, les 3 avertissements anciens de `i18n.js`.
 - Émulateur (Expo Go, compte étudiant fictif) :
   - Mes cours : en clair, en sombre à 200 %, et à 320 dp.
   - Recherche : résultats, « aucun résultat », effacer.
@@ -40,6 +41,8 @@
   - Page d'un cours : en clair, et en sombre à 200 %.
   - Pilule du calendrier : le navigateur s'ouvre sur Google Agenda.
   - Couleur par cours : en clair et en sombre.
+  - Trait de progression et « encore 63 min » (A1), avec l'horloge avancée au lundi 14 déc. à 14 h 12 pour le rendu seulement (changement retiré, jamais commité).
+  - Réglages : la ligne « Rappel avant un examen » s'allume, en clair. Aucun examen publié dans la base locale pour l'étudiant fictif : aucun rappel d'examen n'a été reçu à l'écran. La règle et la programmation sont couvertes par `rappelsExamen.test.js`.
 - **Données de l'essai** :
   - Le jeu d'essai n'a plus de séance après le 10 déc. Whissy a fourni son vrai emploi du temps de la semaine du 14 déc. Il a été mis dans la **base locale seulement**, pour le groupe de l'étudiant fictif, et publié pour sa classe : 14 créneaux, 8 cours, 6 enseignants, 3 salles. Tout porte une marque d'essai : codes `ESSAI-`, adresses `@essai.local`, commentaire `essai-edt`.
   - Les scripts `creer.mjs`, `publier.mjs` et `retirer.mjs` sont dans le scratchpad de la session, pas dans le dépôt. Rien de réel n'est dans le dépôt.
@@ -50,6 +53,7 @@
 
 ## Écarts avec le plan
 
+- A30 : seuls les examens publiés dans Planner (sessions d'examen) ont ces rappels. Un examen écrit dans l'emploi du temps comme une séance de cours reste un cours, avec le rappel de cours (décision écrite au plan).
 - A26 : la recherche ne cherche que dans le nom du cours. Le code n'est pas affiché (question 10).
 - A24 : le carré d'initiales grandit au plus jusqu'à 130 % et disparaît au-delà de 150 % de texte. À 200 %, il coupait les mots longs.
 - A27 : dans Expo Go sur Android, `expo-notifications` est bien chargé. Le plan supposait le contraire. Seul le canal personnalisé est refusé, d'où le repli sur le canal par défaut.
@@ -109,9 +113,9 @@ docs/conception/application/mob-version-a.md (questions 1 à 20, § 4.4 avec les
 du 12 déc.), docs/plan/regles-interface.md, et la fiche docs/sessions/2026-12-12-feat-mob-version-a.md.
 
 Où en est le travail : trois onglets, Moi, Réglages, Notes ; Maintenant avec A1, A3 à A21, A23, A28 ;
-Mes cours avec A24 et A26 ; rappel avant chaque cours (A27) ; page d'un cours dans le style de A
+Mes cours avec A24 et A26 ; rappel avant chaque cours (A27) et avant un examen (A30) ; page d'un cours dans le style de A
 (cours/[classe].jsx : prochaines séances, sondages à l'ancien style, supports, documents du module).
-257 tests verts, lint sans erreur.
+265 tests verts, lint sans erreur.
 
 Reste, dans l'ordre : page d'un cours, suite (sondages dans le style de A, devoirs, questions de
 classe) ; page d'une séance seance/[id] ; Nouveautés ; écrans d'accès (question 15) ; retrait des
