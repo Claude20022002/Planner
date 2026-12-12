@@ -5,7 +5,7 @@
 | Fait par | Claude (Opus 5.5) |
 | Chantier | MOB |
 | Dossier de travail | `..\travaux-planner\mob-ab-c` |
-| Dernier commit | `a455a6ff` (lot 9), puis cette fiche |
+| Dernier commit | `83bbbc1a` (codes de refus), puis cette fiche |
 
 ## Objectif de la session
 
@@ -22,6 +22,8 @@
 - `b4f2495c` : retouches de la relecture des lots 3 à 6.
 - `834ade86` : `48c9d89c` avait été commité avec une suite en échec (une doublure d'icône dans `bibliotheque-liens.test.js`) ; corrigée ici.
 - `d4541d04` : retouches de la relecture des lots 7 et 8 (feuille fermée une seule fois, « Arrêter » retiré à 100 %, absences relues après un arrêt).
+- `0c361330` : `origin/main` (`c10bb7f4`) fusionnée, sans conflit.
+- `83bbbc1a` : les refus du serveur sont lus à leur code (29 nouveaux, #512) ; les phrases restent en repli pour un serveur plus ancien ou un code par défaut (`INTERDIT`, `CONFLIT`…). Deux cas de plus : une session expirée (401) n'est plus dite « Ce lien a expiré », et un refus de longueur sans nombre donne la phrase de l'écran.
 
 ### Lot 9, ce qu'il faut savoir
 
@@ -33,7 +35,7 @@
 
 ## Vérifié
 
-- Mobile, à `a455a6ff` : 113 suites, 809 tests passés.
+- Mobile, à `83bbbc1a` : 113 suites, 844 tests passés (809 au lot 9). Avec l'ancien `refus/phrase.js`, 34 tests de `refus.test.js` échouent.
 - ESLint (`src`, `aides-test`) : 0 erreur, 4 avertissements connus.
 - `node scripts/verifier-neutre.mjs` : rien.
 - Tests vus en échec sans leur correctif : brouillon d'un devoir, roue d'un cours, jeton expiré, « Arrêter » à 100 %, absences relues, les deux cas de fermeture d'une feuille.
@@ -52,7 +54,7 @@
 ## Limites connues
 
 - Heures en anglais : 12 h ou 24 h d'après la région du téléphone. Le réglage « 24 h » d'Android n'est peut-être pas vu (pas de dépendance ajoutée pour cela, accord du coordinateur).
-- Les refus du serveur sont reconnus par leur phrase (`refus/phrase.js`). Codex ajoute un code à chacun (`feat/mob-12-codes-refus`) : les brancher quand ce sera sur `main`, et garder les phrases en repli.
+- Après un scan refusé, « Déclarer ce téléphone » est proposé pour tout refus 409, donc aussi quand l'appel est fermé (`telephone/etat.js`). Les codes permettent maintenant de ne le proposer que pour un téléphone : non fait, hors de ce lot.
 - Pastille d'onglet placée en `left` et `translateX` : à revoir avec l'arabe (lot 11).
 - 1 rem vaut 14 px sur téléphone : corrigé au lot 12, dans un commit à part.
 
@@ -64,15 +66,14 @@
 
 ## État laissé
 
-- MOB-12 → en cours, branche `feat/mob-ab-c`, PR #457. Lots 1 à 10 faits ; lot 9 à relire.
+- MOB-12 → en cours, branche `feat/mob-ab-c`, PR #457. Lots 1 à 10 et codes de refus faits ; lot 9 accepté par le coordinateur, codes de refus à relire.
 - Non commités, pas à moi, à laisser : `.agents/`, `backend/.expo/`, `skills-lock.json`.
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture du lot 9 par le coordinateur.
+1. Relecture des codes de refus par le coordinateur.
 2. Essai du chef sur téléphone.
 3. Lot 12 : échelle du texte et des espaces, texte courant à 17 px, plus de pas de 4 et 12 px, test qui refuse une classe hors de l'échelle. La correction du rem va dans un commit à part, avec des captures avant et après à 360, 390 et 412 px.
-4. Codes de refus du serveur, quand ils sont sur `main`.
 
 ## Commandes pour le chef de projet
 
@@ -91,9 +92,8 @@ Lis d'abord AGENTS.md, CLAUDE.md, docs/plan/README.md, la mission
 docs/plan/missions/mob-12-finir-version-c.md, l'audit
 docs/conception/application/mob-15-audit-ecrans.md (§ 9, 13 et 15)
 et la fiche docs/sessions/2026-12-12-feat-mob-ab-c-3.md.
-Fait : lots 1 à 10.
-Reste : le lot 12, seulement après l'essai du chef sur téléphone et le signal du coordinateur ;
-puis les codes de refus du serveur quand feat/mob-12-codes-refus est sur main.
+Fait : lots 1 à 10, codes de refus du serveur.
+Reste : le lot 12, seulement après l'essai du chef sur téléphone et le signal du coordinateur.
 Question en attente : la ligne de mobile/AGENTS.md (fiche, question 1).
 Règles : la correction du rem dans un commit à part, avec captures à 360, 390 et 412 px ;
 jest à 2 processus au plus (-w 2) ; ne pas couper les ports 5000 et 8081 ;
