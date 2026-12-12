@@ -17,6 +17,7 @@ import GrilleSemaine from '../../semaine/GrilleSemaine';
 import VueMois from '../../semaine/VueMois';
 import usePlanning, { AUCUNE } from '../../semaine/usePlanning';
 import { couleursRoue } from '../../ui/rafraichir';
+import { jourEtHeure } from '../../quand';
 
 /** Première lettre en majuscule, le reste tel quel */
 const majuscule = (texte) => texte.charAt(0).toUpperCase() + texte.slice(1);
@@ -64,7 +65,7 @@ export default function Semaine() {
 
       {aJour && resultat.horsLigne ? (
         <Text className="mx-4 mb-2 rounded-petit bg-cellule px-3 py-2 font-texte text-sm text-lettre-attenuee">
-          {t('app.semaine.horsLigne', { heure: new Date(resultat.horsLigne).toLocaleString(langue, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}
+          {t('app.semaine.horsLigne', { heure: jourEtHeure(resultat.horsLigne, i18n.language) })}
         </Text>
       ) : null}
 

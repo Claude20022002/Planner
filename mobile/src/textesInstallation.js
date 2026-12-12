@@ -20,7 +20,7 @@ export const fr = {
     modifier: 'Modifier l’adresse',
     ligne: 'Adresse de l’école : {{domaine}} (changer)',
     changerEcole: 'Changer d’école',
-    session: 'Vous êtes connecté. Déconnectez-vous d’abord pour changer l’adresse de l’école.',
+    session: 'Votre session est ouverte. Déconnectez-vous d’abord pour changer l’adresse de l’école.',
     retour: 'Revenir à l’application',
     erreurs: {
       invalide: 'Cette adresse n’est pas valide. Saisissez-la comme votre école vous l’a donnée, par exemple planner.exemple.org.',

@@ -5,6 +5,7 @@ import MapPin from 'lucide-react-native/icons/map-pin';
 import UserRound from 'lucide-react-native/icons/user-round';
 import { estChangee } from '../../../shared/session.js';
 import { maintenantEcole } from '../../../shared/dates.js';
+import { deA, heure } from '../quand';
 import { couleurStatut, fondStatut, lineColor, useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
@@ -15,7 +16,7 @@ import { estEnCours, lieuSeance } from './lieu';
  * séance annulée est barrée et pâlie. Le texte de l'étiquette d'accessibilité dit tout, l'état compris.
  */
 export default function CarteSeance({ seance: s, onPress }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
   const { couleurs } = theme;
   const annule = s.status === 'annule';
@@ -27,7 +28,7 @@ export default function CarteSeance({ seance: s, onPress }) {
     <Appui
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${s.startLabel}–${s.endLabel}, ${s.course}${s.courseType ? `, ${s.courseType}` : ''}${lieu ? `, ${lieu}` : ''}${s.teacher ? `, ${s.teacher}` : ''}${etat ? `, ${etat}` : ''}`}
+      accessibilityLabel={`${deA(s.startLabel, s.endLabel, i18n.language, { majuscule: true })}, ${s.course}${s.courseType ? `, ${s.courseType}` : ''}${lieu ? `, ${lieu}` : ''}${s.teacher ? `, ${s.teacher}` : ''}${etat ? `, ${etat}` : ''}`}
       className={enCours ? 'mx-4 mb-2 min-h-[72px] flex-row items-center gap-3 rounded-petit border border-accent p-3' : 'mx-4 mb-2 min-h-[72px] flex-row items-center gap-3 rounded-petit border border-transparent p-3'}
       style={{ backgroundColor: `${lineColor(s.courseCode)}${annule ? '14' : theme.sombre ? '33' : '18'}` }}
     >
@@ -41,8 +42,8 @@ export default function CarteSeance({ seance: s, onPress }) {
       </View>
       {/* Heures à droite (chef, 9 déc.), l'état éventuel dessous */}
       <View className="items-end self-start gap-1">
-        <Text className={annule ? 'font-gras text-base text-lettre-attenuee line-through' : 'font-gras text-base text-lettre'} style={{ fontVariant: ['tabular-nums'] }}>{s.startLabel}</Text>
-        <Text className="font-texte text-sm text-lettre-attenuee" style={{ fontVariant: ['tabular-nums'] }}>{s.endLabel}</Text>
+        <Text className={annule ? 'font-gras text-base text-lettre-attenuee line-through' : 'font-gras text-base text-lettre'} style={{ fontVariant: ['tabular-nums'] }}>{heure(s.startLabel, i18n.language)}</Text>
+        <Text className="font-texte text-sm text-lettre-attenuee" style={{ fontVariant: ['tabular-nums'] }}>{heure(s.endLabel, i18n.language)}</Text>
         {etat ? (
           <View className={special ? 'mt-1 rounded-pilule px-2 py-0.5' : 'mt-1 rounded-pilule bg-accent px-2 py-0.5'} style={special ? { backgroundColor: fondStatut(theme, s.status) } : null}>
             <Text className={special ? 'font-demi text-xs' : 'font-demi text-xs text-sur-accent'} style={special ? { color: couleurStatut(theme, s.status) } : null} maxFontSizeMultiplier={1.3}>

@@ -14,6 +14,7 @@ import TreePalm from 'lucide-react-native/icons/tree-palm';
 import { couleurType } from './aVenir';
 import { tuileLisible } from '../etudes/couleursFrise';
 import { ouvrirSeance } from '../seance/ouvrir';
+import { heure, jour } from '../quand';
 import { useTheme } from '../theme';
 import Apparition from '../ui/Apparition';
 import Appui from '../ui/Appui';
@@ -35,7 +36,7 @@ function TuileDate({ iso, langue, couleur }) {
   return (
     <View className="h-14 w-14 items-center justify-center rounded-petit" style={{ backgroundColor: fond }}>
       <Text className="font-gras text-xl" style={{ color: texte }}>{date.getDate()}</Text>
-      <Text className="font-demi text-xs uppercase" style={{ color: texte }}>
+      <Text className="font-demi text-xs" style={{ color: texte }}>
         {date.toLocaleDateString(locale(langue), { month: 'short' }).replace('.', '')}
       </Text>
     </View>
@@ -65,8 +66,8 @@ export default function BlocAVenir({ elements, annonces, cascade, rang = 0 }) {
   };
   const detail = (l) => [
     tx.types[l.type] ?? tx.types.autre,
-    l.fin ? tx.jusquAu.replace('{{date}}', enDate(l.fin).toLocaleDateString(locale(langue), { day: 'numeric', month: 'long' })) : null,
-    l.heure,
+    l.fin ? tx.jusquAu.replace('{{date}}', jour(l.fin, langue, { day: 'numeric', month: 'long' })) : null,
+    heure(l.heure, langue),
     l.lieu,
   ].filter(Boolean).join(', ');
 

@@ -2,12 +2,10 @@
  * Formats des écrans Études, selon la langue de l'écran (fr-FR ou en-GB).
  */
 import { localeEcran } from '../../../shared/dates.js';
+import { heure } from '../quand';
 
-/** Heure HH:MM d'un instant ISO, ou '' */
-export const heureCourte = (iso, langue) => {
-  if (!iso) return '';
-  return new Date(iso).toLocaleTimeString(localeEcran(langue), { hour: '2-digit', minute: '2-digit' });
-};
+/** Heure d'un instant ISO (« 8 h 30 »), ou '' */
+export const heureCourte = heure;
 
 /** Jour court (« 3 déc. ») d'une date AAAA-MM-JJ (ou ISO), ou '' */
 export const dateCourte = (iso, langue) => {

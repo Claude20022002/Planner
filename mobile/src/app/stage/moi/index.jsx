@@ -16,7 +16,7 @@ import Icone from '../../../ui/Icone';
 import { SqueletteListe } from '../../../ui/Squelette';
 
 export default function MesConventions() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const { couleurs } = useTheme();
   const margeBas = useSafeAreaInsets().bottom;
@@ -59,7 +59,7 @@ export default function MesConventions() {
             <Icone de={Briefcase} taille={20} couleur={couleurs.accent} />
             <View className="flex-1 gap-1">
               <Text className="font-demi text-base leading-6 text-lettre">{convention.entreprise}</Text>
-              <Text className="font-texte text-sm text-lettre-attenuee">{textePeriode(convention.date_debut, convention.date_fin, t('app.convention.au'))}</Text>
+              <Text className="font-texte text-sm text-lettre-attenuee">{textePeriode(convention.date_debut, convention.date_fin, i18n.language)}</Text>
               <Text className="font-texte text-sm text-lettre">{t(`app.convention.statuts.${convention.statut}`, { defaultValue: convention.statut })}</Text>
             </View>
           </Appui>

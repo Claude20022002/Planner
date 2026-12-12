@@ -17,6 +17,7 @@ import RappelErreurs from '../formulaire/RappelErreurs';
 import useErreursChamps from '../formulaire/useErreursChamps';
 import BoutonEntete from '../ui/BoutonEntete';
 import ErreurAnnoncee from '../ui/ErreurAnnoncee';
+import { laisserMessage } from '../ui/messageLaisse';
 
 const VIDE = { titre: '', description: '', id_filiere: null, niveau: '', semaines: '', difficulte: '' };
 
@@ -58,6 +59,7 @@ export default function Idee() {
     }
     try {
       await deposerIdee(prepare.corps);
+      laisserMessage('idees', t('app.idee.merci'));
       router.back();
     } catch (erreur) {
       setEtat({ envoi: false, cle: cleEchecIdee(erreur) });

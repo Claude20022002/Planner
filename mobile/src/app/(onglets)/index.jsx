@@ -23,6 +23,7 @@ import Icone from '../../ui/Icone';
 import EtatLecture from '../../ui/EtatLecture';
 import { useMargeOnglets } from '../../verre/Verre';
 import { couleursRoue } from '../../ui/rafraichir';
+import { heure } from '../../quand';
 
 const CASCADE = 'accueil';
 
@@ -39,7 +40,6 @@ export default function Accueil() {
   const aVenir = elementsAVenir({ seances: a.seances, evenements: av.evenements, examens: av.examens, maintenant: a.maintenant });
   const annonces = annoncesRecentes(av.annonces);
   useCascade(CASCADE, !etat.chargement);
-  const langue = i18n.language === 'en' ? 'en-GB' : 'fr-FR';
   const ouvrir = (s) => ouvrirSeance(router, s);
   // Rang d'apparition continu d'un bloc à l'autre : la vedette, les alertes, puis les séances
   const rangAlertes = vedette ? 1 : 0;
@@ -60,7 +60,7 @@ export default function Accueil() {
         scrollIndicatorInsets={{ bottom: margeBas }}
         refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={() => { a.rafraichir(); av.charger(); }} {...couleursRoue(couleurs)} />}
       >
-        {etat.le ? <Message discret>{t(etat.horsLigne ? 'app.tableau.horsLigne' : 'app.tableau.misAJour', { heure: new Date(etat.le).toLocaleTimeString(langue, { hour: '2-digit', minute: '2-digit' }) })}</Message> : null}
+        {etat.le ? <Message discret>{t(etat.horsLigne ? 'app.tableau.horsLigne' : 'app.tableau.misAJour', { heure: heure(etat.le, i18n.language) })}</Message> : null}
         {etat.erreur ? (
           <EtatLecture etat="echec" phrase={t('app.tableau.erreur')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => a.charger()} />
         ) : null}

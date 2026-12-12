@@ -18,6 +18,7 @@ import Icone from '../ui/Icone';
 import { classerLecture } from '../ui/EtatLecture';
 import EtatLecture from '../ui/EtatLecture';
 import { SqueletteListe } from '../ui/Squelette';
+import { jourEtHeure } from '../quand';
 
 export default function Alertes() {
   const { couleurs } = useTheme();
@@ -53,7 +54,7 @@ export default function Alertes() {
     }, [utilisateur, essai])
   );
 
-  const dateCourte = (d) => new Date(d).toLocaleString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const dateCourte = (d) => jourEtHeure(d, i18n.language);
   const retour = (
     <BoutonEntete icone={X} libelle={t('app.commun.fermer')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
   );

@@ -9,6 +9,7 @@ import Video from 'lucide-react-native/icons/video';
 import VideoOff from 'lucide-react-native/icons/video-off';
 import { domaineDuLien, lienVisioValide } from '../../../shared/lienVisio.js';
 import BlocSalle from '../etudes/BlocSalle';
+import { deA, heure } from '../quand';
 import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
@@ -35,12 +36,12 @@ export default function InfosSeance({ seance: s, misAJour }) {
       <Text className="text-lettre font-gras text-lg" accessibilityRole="header">{t('app.seance.cetteSeance')}</Text>
       {misAJour ? (
         <Text className="text-lettre-attenuee font-texte text-sm">
-          {t('app.fiche.misAJour', { heure: new Date(misAJour).toLocaleString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }) })}
+          {t('app.fiche.misAJour', { heure: heure(misAJour, i18n.language) })}
         </Text>
       ) : null}
       <View className="bg-cellule rounded-carte px-4 py-3 gap-1">
         <Ligne icone={Calendar} barre={annulee}>{dateLongue(s.date, i18n.language)}</Ligne>
-        <Ligne icone={Clock} barre={annulee}>{`${s.startLabel}–${s.endLabel}`}</Ligne>
+        <Ligne icone={Clock} barre={annulee}>{deA(s.startLabel, s.endLabel, i18n.language, { majuscule: true })}</Ligne>
         {s.distanciel ? <Ligne icone={Video}>{[t('app.distanciel'), s.mention].filter(Boolean).join(', ')}</Ligne> : null}
         {s.teacher ? <Ligne icone={UserRound}>{s.teacher}</Ligne> : null}
         {s.group ? <Ligne icone={Users}>{s.group}</Ligne> : null}

@@ -42,7 +42,7 @@ export default function ChangerMotDePasse() {
     try {
       await choisirMotDePasse(actuel, nouveau);
     } catch (e) {
-      setErreur(e instanceof ErreurConnexion ? e.texte ?? t(e.cle) : t('app.connexion.erreurReseau'));
+      setErreur(e instanceof ErreurConnexion ? t(e.cle, e.variables) : t('app.connexion.erreurReseau'));
     } finally {
       setEnvoi(false);
     }

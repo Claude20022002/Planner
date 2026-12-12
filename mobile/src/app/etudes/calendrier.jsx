@@ -9,11 +9,11 @@ import Ecran, { Message } from '../../board/Ecran';
 import { chargerCalendrierAnnee } from '../../etudes/calendrierAnnee';
 import EtatsEcran from '../../etudes/EtatsEcran';
 import FriseVerticale from '../../etudes/FriseVerticale.jsx';
-import { dateCourte } from '../../etudes/format';
 import { elementsFrise, ouverture } from '../../etudes/friseAnnee';
 import { poserFriseVerticale } from '../../etudes/poseFrise';
 import { textesEtudes } from '../../etudes/textes';
 import { useEcranEtudes } from '../../etudes/useEcranEtudes';
+import { duAu } from '../../quand';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import Icone from '../../ui/Icone';
@@ -24,16 +24,10 @@ const CLE = 'etudes.calendrier';
 /** Le calendrier est gardé tel quel : il ne contient ni séance ni nom de personne */
 const garderTout = (cal) => cal;
 
-const plage = (debut, fin, langue) => {
-  if (!debut) return '';
-  if (!fin || fin === debut) return dateCourte(debut, langue);
-  return `${dateCourte(debut, langue)} – ${dateCourte(fin, langue)}`;
-};
-
 const nommer = (el, langue, tx) => {
   if (el.genre === 'repere') return tx.aujourdhui;
   const nature = tx.natures?.[el.nature] || '';
-  const quand = plage(el.date_debut, el.date_fin, langue);
+  const quand = duAu(el.date_debut, el.date_fin, langue);
   return [nature, el.titre, quand].filter(Boolean).join(', ');
 };
 
@@ -129,7 +123,7 @@ export default function EcranCalendrier() {
                   <Text className="text-lettre-attenuee font-texte text-sm">{tx.natures.semestre}</Text>
                   <Text className="text-lettre font-demi text-base leading-6">{panneau.titre}</Text>
                   <Text className="text-lettre-attenuee font-texte text-sm mt-0.5">
-                    {plage(panneau.date_debut, panneau.date_fin, langue)}
+                    {duAu(panneau.date_debut, panneau.date_fin, langue)}
                   </Text>
                 </View>
               ) : null}

@@ -29,9 +29,7 @@ import BoutonEntete from '../../../ui/BoutonEntete';
 import Icone from '../../../ui/Icone';
 import EtatLecture from '../../../ui/EtatLecture';
 import { couleursRoue } from '../../../ui/rafraichir';
-
-const heureDe = (iso, langue) =>
-  new Date(iso).toLocaleTimeString(langue === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' });
+import { heure } from '../../../quand';
 
 export default function OffresDeStage() {
   const { t, i18n } = useTranslation();
@@ -157,7 +155,7 @@ export default function OffresDeStage() {
         {horsLigne ? (
           <EtatLecture
             etat="horsLigne"
-            phrase={t(typeof horsLigne === 'string' ? 'app.stages.horsLigne' : 'app.stages.horsLigneSansHeure', { heure: typeof horsLigne === 'string' ? heureDe(horsLigne, i18n.language) : '' })}
+            phrase={t(typeof horsLigne === 'string' ? 'app.stages.horsLigne' : 'app.stages.horsLigneSansHeure', { heure: typeof horsLigne === 'string' ? heure(horsLigne, i18n.language) : '' })}
             heure={typeof horsLigne === 'string' ? horsLigne : undefined}
             libelleReessayer={t('app.tableau.reessayer')}
             onReessayer={() => setEssai((n) => n + 1)}

@@ -48,6 +48,7 @@ export const hauteurBloc = (s) => Math.max(22, ((s.end - s.start) / 3_600_000) *
  * largeur réelle du bloc ; en dessous de 56 points, le titre passe de 12 à 11.
  */
 export const LARGEUR_HEURES = 32;
+export const LARGEUR_HEURES_12 = 46; // « 10 AM » tient moins serré que « 10 h »
 export const MARGE_BLOC = 3; // de chaque côté du texte
 const LARGEUR_LETTRE = 0.56; // largeur moyenne d'une lettre grasse (Inter), en part de la taille du texte, mesurée sur émulateur
 
@@ -55,7 +56,7 @@ const LARGEUR_LETTRE = 0.56; // largeur moyenne d'une lettre grasse (Inter), en 
 export const nombreJours = (seances) => (seances.some((s) => s.start && s.start.getDay() === 6) ? 6 : 5);
 
 /** Largeur d'une colonne de jour pour un écran de cette largeur */
-export const largeurJour = (largeurEcran, jours) => (largeurEcran - LARGEUR_HEURES) / jours;
+export const largeurJour = (largeurEcran, jours, largeurHeures = LARGEUR_HEURES) => (largeurEcran - largeurHeures) / jours;
 
 /** Taille du titre d'un bloc : 11 dans une colonne étroite, 12 sinon */
 export const tailleTitre = (largeurBloc) => (largeurBloc < 56 ? 11 : 12);

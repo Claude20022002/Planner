@@ -29,7 +29,7 @@ function Carte({ demande, tx, langue, empile, onPress }) {
         {pastille}
       </View>
       <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{dateCourte(demande.cree_le, langue)}</Text>
-      {motif ? <Text className="mt-1 font-texte text-sm text-lettre">{[motif.libelle, motif.texte].filter(Boolean).join(' · ')}</Text> : null}
+      {motif ? <Text className="mt-1 font-texte text-sm text-lettre">{[motif.libelle, motif.texte].filter(Boolean).join(', ')}</Text> : null}
     </Appui>
   );
 }

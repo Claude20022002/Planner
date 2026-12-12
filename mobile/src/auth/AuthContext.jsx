@@ -3,6 +3,7 @@ import { chargerJetons, definirJetons, definirSurSessionPerdue, ErreurApi, jeton
 import { desinscrireDesNotifications, inscrireSiAutorise } from '../push';
 import { viderCache } from '../cache';
 import { etatApresConnexion } from './regles';
+import { lireRefus } from '../refus/phrase';
 
 /**
  * Session de l'étudiant : jetons dans le trousseau sécurisé, profil relu au démarrage (/auth/me).
@@ -13,12 +14,12 @@ import { etatApresConnexion } from './regles';
  */
 const AuthContext = createContext(null);
 
-/** Erreur à afficher : une clé de traduction, ou le texte du serveur (règles du mot de passe). */
+/** Erreur à afficher : une clé de traduction et ses variables. */
 export class ErreurConnexion extends Error {
-  constructor(cle, texte = null) {
+  constructor(cle, variables = {}) {
     super(cle);
     this.cle = cle;
-    this.texte = texte;
+    this.variables = variables;
   }
 }
 
@@ -129,7 +130,10 @@ export function AuthProvider({ children }) {
         await accueillir(user);
       } catch (erreur) {
         if (erreur instanceof ErreurConnexion) throw erreur;
-        if (erreur.statut === 400) throw new ErreurConnexion('app.motDePasse.refuse', erreur.message);
+        if (erreur.statut === 400) {
+          const refus = lireRefus(erreur);
+          throw new ErreurConnexion(refus?.cle ?? 'app.motDePasse.refuse', refus?.variables);
+        }
         throw erreurDeConnexion(erreur);
       }
     },

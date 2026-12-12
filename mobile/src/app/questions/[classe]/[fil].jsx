@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
-import { localeEcran, maintenantEcole } from '../../../../../shared/dates.js';
+import { maintenantEcole } from '../../../../../shared/dates.js';
 import Ecran, { Message } from '../../../board/Ecran';
 import { cleErreur, idValide, lireClasse, libelleAuteur, libelleEtat, MOTIFS, peutRetirer, peutSignaler } from '../../../questions/logique';
 import { chargerFil, retirerQuestion, signalerQuestion } from '../../../questions/api';
@@ -14,8 +14,9 @@ import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
 import Icone from '../../../ui/Icone';
 import { SqueletteCarte } from '../../../ui/Squelette';
+import { jourEtHeure } from '../../../quand';
 
-const dateLongue = (iso, langue) => (iso ? maintenantEcole(iso).toLocaleString(localeEcran(langue), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '');
+const dateLongue = (iso, langue) => (iso ? jourEtHeure(maintenantEcole(iso), langue, { day: 'numeric', month: 'long' }) : '');
 
 function Bouton({ libelle, onPress, principal = false, destructif = false, desactive = false, accessibilityState }) {
   const inactif = desactive || accessibilityState?.disabled === true;

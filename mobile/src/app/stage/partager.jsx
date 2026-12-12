@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import ImagePlus from 'lucide-react-native/icons/image-plus';
 import Star from 'lucide-react-native/icons/star';
-import Ecran, { Message } from '../../board/Ecran';
+import Ecran from '../../board/Ecran';
 import { partagerStage } from '../../api/donnees';
 import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import ChampTexte, { Libelle, SousChamp } from '../../formulaire/ChampTexte';
@@ -20,13 +20,14 @@ import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import ErreurAnnoncee from '../../ui/ErreurAnnoncee';
 import Icone from '../../ui/Icone';
+import { laisserMessage } from '../../ui/messageLaisse';
 
 export default function PartagerStage() {
   const { couleurs } = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const [champs, setChamps] = useState({ company_name: '', company_city: '', position: '', description: '', rating: 0, is_paid: false, consent: false });
-  const [etat, setEtat] = useState({ envoi: false, echec: false, ok: false });
+  const [etat, setEtat] = useState({ envoi: false, echec: false });
   const { erreurs, nombre, montrer, corriger, placer, defile } = useErreursChamps();
   const [photo, setPhoto] = useState(null);
   const [photoMessage, setPhotoMessage] = useState('');
@@ -50,16 +51,16 @@ export default function PartagerStage() {
     const trouvees = Object.entries(erreursAvis(champs));
     montrer(Object.fromEntries(trouvees.map(([nom, cle]) => [nom, t(`app.stage.champs.${cle}`)])), t('app.formulaire.aCorriger', { count: trouvees.length }));
     if (trouvees.length) {
-      setEtat({ envoi: false, echec: false, ok: false });
+      setEtat({ envoi: false, echec: false });
       return;
     }
-    setEtat({ envoi: true, echec: false, ok: false });
+    setEtat({ envoi: true, echec: false });
     try {
       await partagerStage({ ...champs, company_name: champs.company_name.trim(), description: champs.description.trim() }, photo);
-      setEtat({ envoi: false, echec: false, ok: true });
-      setTimeout(() => router.back(), 1200);
+      laisserMessage('stage', t('app.stage.merci'));
+      router.back();
     } catch {
-      setEtat({ envoi: false, echec: true, ok: false });
+      setEtat({ envoi: false, echec: true });
     }
   };
 
@@ -85,7 +86,6 @@ export default function PartagerStage() {
             {photo ? (
               <View className="gap-1">
                 <Image source={{ uri: photo.uri }} className="w-full max-h-80 rounded-petit bg-cellule" style={{ aspectRatio: photo.largeur / photo.hauteur }} resizeMode="cover" accessibilityLabel={t('app.stage.photoApercu')} />
-                <Text className="font-texte text-sm text-lettre-attenuee">{`${photo.largeur} × ${photo.hauteur} px`}</Text>
                 <Text className="font-texte text-sm text-lettre-attenuee">{formatTaille(photo.octets)}</Text>
                 <View className="flex-row items-center gap-3">
                   <Appui onPress={ajouterPhoto} accessibilityRole="button" className="min-h-12 justify-center px-1">
@@ -121,7 +121,7 @@ export default function PartagerStage() {
             <Interrupteur libelle={t('app.stage.consentement')} valeur={champs.consent} onChanger={maj('consent')} {...suivi('consent')} />
 
             <ErreurAnnoncee>{etat.echec ? t('app.stage.erreur') : ''}</ErreurAnnoncee>
-            {etat.ok ? <Message>{t('app.stage.merci')}</Message> : <BoutonEnvoi titre={t('app.stage.envoyer')} onPress={envoyer} envoi={etat.envoi} />}
+            <BoutonEnvoi titre={t('app.stage.envoyer')} onPress={envoyer} envoi={etat.envoi} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

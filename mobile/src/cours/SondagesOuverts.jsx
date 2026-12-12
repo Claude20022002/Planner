@@ -6,6 +6,7 @@ import Circle from 'lucide-react-native/icons/circle';
 import CircleDot from 'lucide-react-native/icons/circle-dot';
 import Vote from 'lucide-react-native/icons/vote';
 import { repondreSondage } from '../api/donnees';
+import { phraseRefus } from '../refus/phrase';
 import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
@@ -25,8 +26,8 @@ function Sondage({ sondage, onRecharger }) {
     try {
       await repondreSondage(sondage.id_sondage, choix);
     } catch (e) {
-      // Fermé ou déjà répondu ailleurs : le message de Planner le dit, la liste se met à jour
-      setErreur(e?.message ?? t('app.sondages.echec'));
+      // Fermé ou déjà répondu ailleurs : la phrase du refus le dit, la liste se met à jour
+      setErreur(phraseRefus(t, e, 'app.sondages.echec'));
     } finally {
       setEnCours(false);
       onRecharger();

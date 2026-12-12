@@ -43,7 +43,7 @@ export const fr = {
   },
   reinitialisation: {
     titre: 'Nouveau mot de passe',
-    aide: 'Choisissez votre nouveau mot de passe. Vous serez déconnecté de tous vos appareils.',
+    aide: 'Choisissez votre nouveau mot de passe. La déconnexion se fera sur tous vos appareils.',
     valider: 'Enregistrer',
     reussi: 'Votre mot de passe est changé. Connectez-vous avec le nouveau.',
     seConnecter: 'Se connecter',

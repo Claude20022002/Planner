@@ -8,6 +8,7 @@ import { relativeTo } from '../../../shared/session.js';
 import { couleurStatut, fondStatut, fondTeinte, useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
+import { deA } from '../quand';
 
 /**
  * La salle se lit d'un coup d'œil, comme un numéro de quai. Reportée ou annulée, la pastille prend la
@@ -24,13 +25,15 @@ export default function Spotlight({ seance: s, phase, maintenant, supports, onSu
   const couleur = changee ? couleurStatut(theme, s.status) : couleurs.accent;
   const fond = changee ? fondStatut(theme, s.status) : fondTeinte(theme, couleurs.accent);
   const lieu = [s.building, s.floor !== null && s.floor !== undefined ? t('board.floor', { floor: s.floor }) : null].filter(Boolean).join(', ');
-  const salle = s.distanciel ? t('app.distanciel') : s.room || '–';
+  const salle = s.distanciel ? t('app.distanciel') : s.room || t('app.salleAVenir');
+  const nomSalle = s.room && !s.distanciel ? `${t('board.room')} ${s.room}` : salle;
+  const horaires = deA(s.startLabel, s.endLabel, i18n.language);
   return (
     <Appui
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityLabel={`${t(`status.${enCours ? 'live' : 'next'}`)}${quand ? `, ${quand}` : ''}. ${s.course}${s.courseType ? `, ${s.courseType}` : ''}, ${s.startLabel}–${s.endLabel}, ${s.distanciel ? t('app.distanciel') : `${t('board.room')} ${s.room || '?'}`}`}
+      accessibilityLabel={`${t(`status.${enCours ? 'live' : 'next'}`)}${quand ? `, ${quand}` : ''}. ${s.course}${s.courseType ? `, ${s.courseType}` : ''}, ${horaires}, ${nomSalle}`}
       className="mx-4 mt-2 gap-3 rounded-carte bg-cellule p-5"
     >
       <View className="flex-row items-center gap-3">
@@ -46,11 +49,11 @@ export default function Spotlight({ seance: s, phase, maintenant, supports, onSu
       <View className="gap-0.5">
         <Text className="font-gras text-xl text-lettre" numberOfLines={3} maxFontSizeMultiplier={1.4}>{s.course}</Text>
         {s.courseType ? <Text className="font-texte text-base text-lettre-attenuee">{s.courseType}</Text> : null}
-        <Text className="mt-1 font-demi text-base text-lettre" style={{ fontVariant: ['tabular-nums'] }}>{`${s.startLabel}–${s.endLabel}`}</Text>
+        <Text className="mt-1 font-demi text-base text-lettre" style={{ fontVariant: ['tabular-nums'] }}>{deA(s.startLabel, s.endLabel, i18n.language, { majuscule: true })}</Text>
       </View>
       <View>
-        {s.distanciel ? null : <Text className="font-texte text-xs text-lettre-attenuee">{t('board.room')}</Text>}
-        <Text className={s.distanciel ? 'font-gras text-2xl text-lettre' : 'font-gras text-5xl text-lettre'} style={{ fontVariant: ['tabular-nums'] }} maxFontSizeMultiplier={1.3} accessibilityLabel={s.distanciel ? t('app.distanciel') : `${t('board.room')} ${s.room}`}>
+        {s.distanciel || !s.room ? null : <Text className="font-texte text-xs text-lettre-attenuee">{t('board.room')}</Text>}
+        <Text className={s.distanciel || !s.room ? 'font-gras text-2xl text-lettre' : 'font-gras text-5xl text-lettre'} style={{ fontVariant: ['tabular-nums'] }} maxFontSizeMultiplier={1.3} accessibilityLabel={nomSalle}>
           {salle}
         </Text>
       </View>

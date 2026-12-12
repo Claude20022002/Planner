@@ -12,6 +12,7 @@ import Appui from '../../../ui/Appui';
 import ErreurAnnoncee from '../../../ui/ErreurAnnoncee';
 import BoutonEntete from '../../../ui/BoutonEntete';
 import { Squelette } from '../../../ui/Squelette';
+import { jour } from '../../../quand';
 
 function Ligne({ libelle, valeur }) {
   if (!valeur) return null;
@@ -24,7 +25,7 @@ function Ligne({ libelle, valeur }) {
 }
 
 export default function Convention() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const margeBas = useSafeAreaInsets().bottom;
   const { id } = useLocalSearchParams();
@@ -68,7 +69,7 @@ export default function Convention() {
             setAction('');
           } catch (erreur) {
             setAction('');
-            setCle(cleEchecConvention(erreur));
+            setCle(cleEchecConvention(erreur, 'actionErreur'));
           }
         },
       },
@@ -88,7 +89,7 @@ export default function Convention() {
             router.back();
           } catch (erreur) {
             setAction('');
-            setCle(cleEchecConvention(erreur));
+            setCle(cleEchecConvention(erreur, 'actionErreur'));
           }
         },
       },
@@ -114,7 +115,7 @@ export default function Convention() {
               <Ligne libelle={t('app.convention.ville')} valeur={convention.ville} />
               <Ligne libelle={t('app.convention.poste')} valeur={convention.poste} />
               <Ligne libelle={t('app.convention.missions')} valeur={convention.missions} />
-              <Ligne libelle={t('app.convention.dates')} valeur={textePeriode(convention.date_debut, convention.date_fin, t('app.convention.au'))} />
+              <Ligne libelle={t('app.convention.dates')} valeur={textePeriode(convention.date_debut, convention.date_fin, i18n.language)} />
             </View>
             {tuteur ? (
               <View className="gap-3 rounded-petit bg-cellule p-4">
@@ -134,14 +135,14 @@ export default function Convention() {
                 {(suivi.jalons ?? []).map((jalon) => (
                   <Text key={jalon.type} className="font-texte text-base leading-6 text-lettre">
                     {t(`app.convention.jalons.${jalon.type}`, { defaultValue: jalon.type })}
-                    {jalon.prevu_le ? ` ${t('app.convention.prevu', { date: jalon.prevu_le })}` : ''}
-                    {jalon.fait_le ? ` ${t('app.convention.fait', { date: jalon.fait_le })}` : ''}
-                    {jalon.en_retard ? ` ${t('app.convention.enRetard')}` : ''}
+                    {jalon.prevu_le ? `, ${t('app.convention.prevu', { date: jour(jalon.prevu_le, i18n.language) })}` : ''}
+                    {jalon.fait_le ? `, ${t('app.convention.fait', { date: jour(jalon.fait_le, i18n.language) })}` : ''}
+                    {jalon.en_retard ? `, ${t('app.convention.enRetard')}` : ''}
                   </Text>
                 ))}
                 {(suivi.presences ?? []).map((presence) => (
                   <Text key={presence.id} className="font-texte text-base leading-6 text-lettre">
-                    {[presence.date, t(`app.convention.demi.${presence.demi_journee}`, { defaultValue: presence.demi_journee }), t(`app.convention.presences.${presence.statut}`, { defaultValue: presence.statut }), presence.motif].filter(Boolean).join(', ')}
+                    {[jour(presence.date, i18n.language), t(`app.convention.demi.${presence.demi_journee}`, { defaultValue: presence.demi_journee }), t(`app.convention.presences.${presence.statut}`, { defaultValue: presence.statut }), presence.motif].filter(Boolean).join(', ')}
                   </Text>
                 ))}
               </View>

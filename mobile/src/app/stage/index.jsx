@@ -8,9 +8,10 @@ import Briefcase from 'lucide-react-native/icons/briefcase';
 import MessageSquareQuote from 'lucide-react-native/icons/message-square-quote';
 import UserRound from 'lucide-react-native/icons/user-round';
 import Users from 'lucide-react-native/icons/users';
-import Ecran from '../../board/Ecran';
+import Ecran, { Message } from '../../board/Ecran';
 import BoutonEntete from '../../ui/BoutonEntete';
 import LigneMenu from '../../ui/LigneMenu';
+import { useMessageLaisse } from '../../ui/messageLaisse';
 
 const LIGNES = [
   { cle: 'offres', chemin: '/stage/offres', icone: Briefcase },
@@ -23,9 +24,11 @@ export default function Stage() {
   const router = useRouter();
   const { t } = useTranslation();
   const margeBas = useSafeAreaInsets().bottom + 16;
+  const message = useMessageLaisse('stage');
   return (
     <Ecran titre={t('app.rubriques.stage.titre')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas }}>
+        {message ? <Message>{message}</Message> : null}
         <View className="gap-3 px-4 pt-4">
           {LIGNES.map((ligne) => (
             <LigneMenu

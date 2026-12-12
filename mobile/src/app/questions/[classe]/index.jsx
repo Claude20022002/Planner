@@ -18,10 +18,11 @@ import Appui from '../../../ui/Appui';
 import Icone from '../../../ui/Icone';
 import { SqueletteListe } from '../../../ui/Squelette';
 import { couleursRoue } from '../../../ui/rafraichir';
+import { heure } from '../../../quand';
 
 const Suivant = I18nManager.isRTL ? ChevronLeft : ChevronRight;
 
-const heureCourte = (iso, langue) => (iso ? maintenantEcole(iso).toLocaleTimeString(localeEcran(langue), { hour: '2-digit', minute: '2-digit' }) : '');
+const heureCourte = (iso, langue) => (iso ? heure(maintenantEcole(iso), langue) : '');
 const dateCourte = (iso, langue) => (iso ? maintenantEcole(iso).toLocaleDateString(localeEcran(langue), { day: 'numeric', month: 'short' }) : '');
 
 function CarteFil({ fil, tx, langue, onPress }) {

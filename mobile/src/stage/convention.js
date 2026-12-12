@@ -1,6 +1,7 @@
 // Rôle : préparer une convention avant l'envoi. Hors connexion, rien ne part.
 import { estModifiable, verifierConvention } from '../../../shared/conventionsStage.js';
 import { releverMotifs } from '../formulaire/motifs';
+import { duAu } from '../quand';
 
 // Par motif, une valeur acceptée : elle laisse lire les erreurs suivantes
 const tuteurAvec = (valeurs) => (champs) => ({ tuteur: { ...champs.tuteur, ...valeurs } });
@@ -46,8 +47,8 @@ export const actionsConvention = (statut) => ({
   supprimer: estModifiable(statut),
 });
 
-/** Erreur d'API après un appel qui a quitté le téléphone. */
-export const cleEchecConvention = (erreur) => (erreur?.code === 'RESEAU' || erreur?.statut === 0 ? 'horsLigne' : 'erreur');
+/** Erreur d'API après un appel qui a quitté le téléphone. `autre` : la clé d'un échec de dépôt ou de suppression. */
+export const cleEchecConvention = (erreur, autre = 'erreur') => (erreur?.code === 'RESEAU' || erreur?.statut === 0 ? 'horsLigne' : autre);
 
-/** « 2026-09-01 au 2026-12-01 ». `au` vient de la langue de l'écran. */
-export const textePeriode = (debut, fin, au) => (debut && fin ? `${debut} ${au} ${fin}` : debut || fin || '');
+/** « Du 1er sept. 2026 au 1er déc. 2026 » */
+export const textePeriode = (debut, fin, langue) => duAu(debut, fin, langue, { options: { day: 'numeric', month: 'short', year: 'numeric' }, majuscule: true });

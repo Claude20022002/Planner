@@ -14,6 +14,7 @@ import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import Icone from '../../ui/Icone';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
+import { jourEtHeure } from '../../quand';
 
 /** Une image jointe est l'affiche de l'annonce : montrée en entier sous le texte, sans passer par le site */
 const estAffiche = (piece) => typeof piece?.type === 'string' && piece.type.startsWith('image/');
@@ -74,7 +75,7 @@ export default function Annonce() {
   const retour = (
     <BoutonEntete icone={X} libelle={t('app.commun.fermer')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/alertes'))} />
   );
-  const date = annonce ? new Date(annonce.date).toLocaleString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+  const date = annonce ? jourEtHeure(annonce.date, i18n.language, { weekday: 'short', day: 'numeric', month: 'short' }) : '';
   const meta = annonce ? [annonce.auteur ? `${annonce.auteur.prenom} ${annonce.auteur.nom}` : null, annonce.cible, date].filter(Boolean) : [];
 
   return (

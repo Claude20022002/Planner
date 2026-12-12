@@ -24,6 +24,7 @@ import BoutonEntete from '../ui/BoutonEntete';
 import Icone from '../ui/Icone';
 import { SqueletteListe } from '../ui/Squelette';
 import { couleursRoue } from '../ui/rafraichir';
+import { jourEtHeure } from '../quand';
 
 const RAFRAICHISSEMENT_QUIZ_MS = 20000;
 const ECRAN_JEU = { 'terminal-linux': '/terminal', ...Object.fromEntries(SIMULATIONS.map((jeu) => [jeu.code, { pathname: '/simulation', params: { code: jeu.code } }])) };
@@ -70,7 +71,7 @@ export default function Jeux() {
   const rien = donnees && !donnees.erreur && !modules.some((m) => quizDe(m).length || devoirsDe(m).length || m.jeux.length);
   const ouvrir = (p) => ouvrirPartie({ router, partie: p, couleurs });
   const historique = classQuiz ? donnees?.historique ?? [] : [];
-  const dateCourte = (iso) => new Date(iso).toLocaleString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const dateCourte = (iso) => jourEtHeure(iso, i18n.language);
 
   const choisir = (nouvel) => {
     const avant = avatar;

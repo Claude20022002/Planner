@@ -9,6 +9,7 @@ import Moon from 'lucide-react-native/icons/moon';
 import School from 'lucide-react-native/icons/school';
 import TreePalm from 'lucide-react-native/icons/tree-palm';
 import { routeEvenement } from '../evenement/ouvrir';
+import { deA } from '../quand';
 import { useTheme } from '../theme';
 import Apparition from '../ui/Apparition';
 import Appui from '../ui/Appui';
@@ -17,7 +18,6 @@ import CarteSeance from './CarteSeance';
 import { evenementsDuJour, examensDuJour, seancesDuJour } from './jour';
 
 export const ICONE_EVENEMENT = { vacances: TreePalm, ferie: Flag, examen: School, ramadan: Moon, stage: Briefcase, autre: CalendarHeart };
-const heureCourte = (h) => (typeof h === 'string' ? h.slice(0, 5) : '');
 
 /** `titre` : faux si la date est déjà affichée au-dessus ; `cascade` : la clé de l'écran, pour l'apparition des cartes */
 export default function DetailJour({ jour, seances, evenements = [], examens = [], onSeance, titre = true, cascade = null }) {
@@ -43,7 +43,7 @@ export default function DetailJour({ jour, seances, evenements = [], examens = [
             <Icone de={ICONE_EVENEMENT[e.type] ?? CalendarHeart} taille={20} couleur={couleurs.accent} />
             <View className="flex-1">
               <Text className="font-demi text-base text-lettre">{e.titre}</Text>
-              <Detail texte={[t(`app.mois.types.${e.type}`, { defaultValue: '' }), e.heure_debut ? `${heureCourte(e.heure_debut)}–${heureCourte(e.heure_fin)}` : null, e.date_confirmee === false ? t('app.mois.aConfirmer') : null]} />
+              <Detail texte={[t(`app.mois.types.${e.type}`, { defaultValue: '' }), deA(e.heure_debut, e.heure_fin, i18n.language), e.date_confirmee === false ? t('app.mois.aConfirmer') : null]} />
             </View>
           </>
         );
@@ -61,7 +61,7 @@ export default function DetailJour({ jour, seances, evenements = [], examens = [
           <Icone de={School} taille={20} />
           <View className="flex-1">
             <Text className="font-demi text-base text-lettre">{x.titre}</Text>
-            <Detail texte={[`${heureCourte(x.heure_debut)}–${heureCourte(x.heure_fin)}`, (x.salles ?? []).join(', ')]} />
+            <Detail texte={[deA(x.heure_debut, x.heure_fin, i18n.language, { majuscule: true }), (x.salles ?? []).join(', ')]} />
           </View>
         </View>
       )))}

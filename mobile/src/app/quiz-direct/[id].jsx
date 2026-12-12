@@ -7,6 +7,7 @@ import X from 'lucide-react-native/icons/x';
 import Ecran, { Message } from '../../board/Ecran';
 import ReponseDirect from '../../quiz/ReponseDirect';
 import useDirect from '../../quiz/useDirect';
+import { phraseRefus } from '../../refus/phrase';
 import { ENVOI_IMMEDIAT, cleResultat, reponseVide } from '../../quiz/direct';
 import { sourceMediaDirect } from '../../api/donnees';
 import { useTheme } from '../../theme';
@@ -24,7 +25,7 @@ export default function QuizDirect() {
   const { t } = useTranslation();
   const router = useRouter();
   const { id } = useLocalSearchParams();
-  const { vue, restant, valeur, changer, envoyer, envoi, erreur, termine } = useDirect(id, t('app.direct.erreur'));
+  const { vue, restant, valeur, changer, envoyer, envoi, erreur, termine } = useDirect(id);
 
   const quitter = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const fermer = <BoutonEntete icone={X} libelle={t('app.commun.fermer')} onPress={quitter} />;
@@ -41,7 +42,7 @@ export default function QuizDirect() {
   if (termine) contenu = <Message>{t('app.direct.termine')}</Message>;
   else if (!vue) {
     contenu = erreur
-      ? <Message>{erreur}</Message>
+      ? <Message>{phraseRefus(t, erreur, 'app.direct.erreur')}</Message>
       : <View className="px-4 pt-4"><SqueletteListe libelle={t('app.commun.chargement')} /></View>;
   } else if (vue.etape === 'attente') {
     contenu = (
@@ -112,7 +113,7 @@ export default function QuizDirect() {
             <Text className="overflow-hidden rounded-carte p-3 font-demi text-base" style={{ color: scene.texte, backgroundColor: scene.ciel }} accessibilityLiveRegion="polite">{t('app.direct.envoyee')}</Text>
           ) : null}
           {vue.etape === 'classement' ? <Text className="font-texte text-base leading-6 text-lettre-attenuee">{t('app.direct.attenteSuite')}</Text> : null}
-          {erreur ? <Text className="font-texte text-base leading-6 text-lettre-attenuee" accessibilityLiveRegion="polite">{erreur}</Text> : null}
+          {erreur ? <Text className="font-texte text-base leading-6 text-lettre-attenuee" accessibilityLiveRegion="polite">{phraseRefus(t, erreur, 'app.direct.erreur')}</Text> : null}
         </View>
       </ScrollView>
     );

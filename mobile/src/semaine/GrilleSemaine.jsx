@@ -4,10 +4,11 @@ import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-na
 import { useTranslation } from 'react-i18next';
 import { estChangee, toLocalISODate } from '../../../shared/session.js';
 import { maintenantEcole } from '../../../shared/dates.js';
+import { deA, douzeHeures, heure } from '../quand';
 import { couleurStatut, lineColor, useTheme } from '../theme';
 import { useMargeOnglets } from '../verre/Verre';
 import { abregerCours } from './abreger';
-import { HEURE, LARGEUR_HEURES, MARGE_BLOC, disposer, hautDe, hauteurBloc, largeurJour, lettresParMot, lignesDetail, nombreJours, plageHeures, tailleTitre } from './disposition';
+import { HEURE, LARGEUR_HEURES, LARGEUR_HEURES_12, MARGE_BLOC, disposer, hautDe, hauteurBloc, largeurJour, lettresParMot, lignesDetail, nombreJours, plageHeures, tailleTitre } from './disposition';
 
 /** Blocs de hauteur fixe (une heure = HEURE points) : le texte agrandi est plafonné, l'étiquette d'accessibilité reste complète */
 const TEXTE_MAX = 1.2;
@@ -40,7 +41,8 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
 
   const valides = seances.filter((s) => s.start && s.end);
   const nbJours = nombreJours(valides);
-  const colonneJour = largeurJour(largeurEcran, nbJours);
+  const largeurHeures = douzeHeures(i18n.language) ? LARGEUR_HEURES_12 : LARGEUR_HEURES;
+  const colonneJour = largeurJour(largeurEcran, nbJours, largeurHeures);
   const jours = Array.from({ length: nbJours }, (_, i) => decaler(lundi, i));
   const aujourdhui = toLocalISODate(maintenant);
   const { debut, fin } = plageHeures(valides);
@@ -51,7 +53,7 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
     <View className="flex-1">
       {/* En-tête des jours */}
       <View className="flex-row border-b border-filet pb-2">
-        <View style={{ width: LARGEUR_HEURES }} />
+        <View style={{ width: largeurHeures }} />
         {jours.map((j) => {
           const iso = toLocalISODate(j);
           const ceJour = iso === aujourdhui;
@@ -68,12 +70,12 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
         })}
       </View>
 
-      {/* Marge du haut : le libellé de la première heure (« 8h ») déborde de 7 points au-dessus de son trait */}
+      {/* Marge du haut : le libellé de la première heure (« 8 h ») déborde de 7 points au-dessus de son trait */}
       <ScrollView contentContainerStyle={{ paddingTop: 8, paddingBottom: margeBas }} scrollIndicatorInsets={{ bottom: margeBas }}>
         <View className="flex-row" style={{ height: heures.length * HEURE }}>
-          <View style={{ width: LARGEUR_HEURES }}>
+          <View style={{ width: largeurHeures }}>
             {heures.map((h) => (
-              <Text key={h} className="absolute end-1.5 font-texte text-[12px] text-lettre-attenuee" style={{ top: (h - debut) * HEURE - 7 }} maxFontSizeMultiplier={TEXTE_MAX}>{`${h}h`}</Text>
+              <Text key={h} className="absolute end-1.5 font-texte text-[12px] text-lettre-attenuee" style={{ top: (h - debut) * HEURE - 7 }} maxFontSizeMultiplier={TEXTE_MAX}>{heure(`${h}:00`, i18n.language)}</Text>
             ))}
           </View>
           {jours.map((j) => {
@@ -114,7 +116,7 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
                         opacity: statut === 'annule' ? 0.55 : 1,
                       }}
                       accessibilityRole="button"
-                      accessibilityLabel={`${s.startLabel}–${s.endLabel}, ${s.course}${s.room ? `, ${s.room}` : ''}`}
+                      accessibilityLabel={`${deA(s.startLabel, s.endLabel, i18n.language, { majuscule: true })}, ${s.course}${s.room ? `, ${s.room}` : ''}`}
                     >
                       <Text
                         className={statut === 'annule' ? 'font-demi text-lettre line-through' : 'font-demi text-lettre'}

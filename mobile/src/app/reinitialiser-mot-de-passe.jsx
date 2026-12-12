@@ -4,6 +4,7 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { planner } from '../api/client';
 import { Bouton, ChampMotDePasse, EcranAcces, Message } from '../auth/Formulaire';
+import { phraseRefus } from '../refus/phrase';
 
 /**
  * Nouveau mot de passe après le lien collé (MOB-11) : le jeton et le compte viennent de l'écran
@@ -43,7 +44,7 @@ export default function ReinitialiserMotDePasse() {
       setReussi(true);
     } catch (e) {
       // 400 : lien expiré ou déjà utilisé, ou mot de passe refusé ; le serveur dit lequel
-      if (e.statut === 400 && e.message) setErreur(e.message);
+      if (e.statut === 400) setErreur(phraseRefus(t, e, 'app.motDePasse.refuse'));
       else setErreur(t(e.statut === 429 ? 'app.connexion.erreurTrop' : 'app.connexion.erreurReseau'));
     } finally {
       setEnvoi(false);

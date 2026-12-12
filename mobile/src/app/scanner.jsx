@@ -17,6 +17,8 @@ import { codeSessionScanne, ecranDeSession } from '../jeux/session';
 import { cheminQuiz, codeQuizScanne } from '../quiz/studio';
 import { ouvrirSurLeWeb } from '../espaces/ouvrir';
 import { ouvrirPartie as ouvrirLaPartie } from '../quiz/ouvrir';
+import { deA } from '../quand';
+import { phraseRefus } from '../refus/phrase';
 import { proposerChangement } from '../telephone/etat';
 import { QUIZ_DANS_L_APPLICATION } from '../../../shared/fonctions.js';
 import { ressembleAPartie } from '../../../shared/classQuiz.js';
@@ -37,7 +39,7 @@ import { Squelette } from '../ui/Squelette';
  */
 export default function Scanner() {
   const { couleurs } = useTheme();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const [permission, demanderPermission] = useCameraPermissions();
   const [resultat, setResultat] = useState(null); // { ok, texte, detail }
@@ -75,7 +77,10 @@ export default function Scanner() {
       const codeSession = codeSessionScanne(data);
       if (codeSession) {
         const ecranJeu = ecranDeSession(await rejoindreSessionJeu(codeSession));
-        if (!ecranJeu) throw new Error(t('app.sessionJeu.erreur'));
+        if (!ecranJeu) {
+          setResultat({ ok: false, texte: t('app.sessionJeu.erreur') });
+          return;
+        }
         partieOuverte.current = true;
         router.replace(ecranJeu);
         return;
@@ -107,9 +112,9 @@ export default function Scanner() {
       }
       const r = await planner('/presences/scanner', { method: 'POST', body: { code: data } });
       const s = r.seance;
-      setResultat({ ok: true, texte: t(r.deja ? 'app.appel.deja' : 'app.appel.ok'), detail: [s.cours, `${s.heure_debut}–${s.heure_fin}`, s.salle].filter(Boolean) });
+      setResultat({ ok: true, texte: t(r.deja ? 'app.appel.deja' : 'app.appel.ok'), detail: [s.cours, deA(s.heure_debut, s.heure_fin, i18n.language, { majuscule: true }), s.salle].filter(Boolean) });
     } catch (e) {
-      setResultat({ ok: false, texte: e?.message || t('app.appel.erreur'), changement: proposerChangement(e) });
+      setResultat({ ok: false, texte: phraseRefus(t, e, 'app.appel.erreur'), changement: proposerChangement(e) });
     } finally {
       enCours.current = false;
     }

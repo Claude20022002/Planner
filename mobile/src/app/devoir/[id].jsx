@@ -25,6 +25,7 @@ import Icone from '../../ui/Icone';
 import { SqueletteListe } from '../../ui/Squelette';
 import { DEVOIRS_ACTIFS, DEVOIRS_FICHIER_ACTIFS } from '../../../../shared/fonctions.js';
 import DevoirFichier from '../../devoir/DevoirFichier';
+import { jourEtHeure } from '../../quand';
 
 const reponseInitiale = (q) => {
   if (q.type === 'CHECK') return [];
@@ -34,12 +35,12 @@ const reponseInitiale = (q) => {
   return null;
 };
 
-const texteAttendu = (q) => {
+const texteAttendu = (q, t) => {
   if (q.attendue === null || q.attendue === undefined) return null;
   if (q.type === 'ABCD' || q.type === 'CHECK') return q.attendue.map((i) => q.choix?.[i]).filter(Boolean).join(', ');
-  if (q.type === 'RANGE') return q.attendue.min === q.attendue.max ? String(q.attendue.min) : `${q.attendue.min} – ${q.attendue.max}`;
-  if (q.type === 'ORDER') return q.attendue.join(' → ');
-  return q.attendue.join(' / ');
+  if (q.type === 'RANGE') return q.attendue.min === q.attendue.max ? String(q.attendue.min) : t('app.devoirs.intervalle', q.attendue);
+  if (q.type === 'ORDER') return q.attendue.map((element, i) => `${i + 1}. ${element}`).join(', ');
+  return q.attendue.join(t('app.devoirs.ou'));
 };
 
 function Choix({ libelle, actif, multiple, fige, onPress }) {
@@ -76,7 +77,7 @@ function Saisie({ question: q, valeur, changer, fige }) {
         <Pressable onPress={() => changer(borne(Number(valeur) + 1))} disabled={fige} className="h-12 w-12 items-center justify-center rounded-commande border border-filet" accessibilityRole="button" accessibilityLabel={t('app.devoirs.augmenter')}>
           <Icone de={Plus} couleur={couleurs.lettre} />
         </Pressable>
-        <Text className="ms-auto font-texte text-sm text-lettre-attenuee">{`${q.min} – ${q.max}`}</Text>
+        <Text className="ms-auto font-texte text-sm text-lettre-attenuee">{t('app.devoirs.intervalle', { min: q.min, max: q.max })}</Text>
       </View>
     );
   }
@@ -137,7 +138,7 @@ function Devoir() {
 
   const d = donnees?.devoir;
   const fige = Boolean(donnees?.rendu) || (d && !d.ouvert);
-  const date = (iso) => new Date(iso).toLocaleString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  const date = (iso) => jourEtHeure(iso, i18n.language, { weekday: 'long', day: 'numeric', month: 'long' });
 
   const rendre = () =>
     Alert.alert(t('app.devoirs.rendre'), t('app.devoirs.confirmation'), [

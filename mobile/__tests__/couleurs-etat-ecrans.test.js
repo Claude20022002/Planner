@@ -61,7 +61,8 @@ test('nouveau téléphone : l\'échec est en « annule » avec son icône, le su
   const bouton = () => rendu.root.findAll((n) => typeof n.props.onPress === 'function' && n.props.accessibilityRole === 'button')[0];
 
   await act(async () => { await bouton().props.onPress(); });
-  const echec = texte(rendu, 'Refus fictif.');
+  // Le message brut du serveur ne s'affiche pas : la phrase de l'écran (lot 7, refus/phrase.js)
+  const echec = texte(rendu, 'app.telephone.erreur');
   expect(echec.props.className).toMatch(/\btext-annule\b/);
   expect(annonce(echec)).toBe(true);
   expect(icones(rendu)).toContain('alerte');

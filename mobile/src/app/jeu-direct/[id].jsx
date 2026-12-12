@@ -14,6 +14,7 @@ import { THEMES, useTheme } from '../../theme';
 import { annoncer } from '../../ui/annoncer';
 import BoutonEntete from '../../ui/BoutonEntete';
 import { SqueletteListe } from '../../ui/Squelette';
+import { phraseRefus } from '../../refus/phrase';
 
 const MONO = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' });
 const RAFRAICHIR_MS = 3000;
@@ -47,14 +48,14 @@ export default function JeuDirect() {
           setTableau(v);
           setErreur(null);
         })
-        .catch((e) => actif && setErreur(e?.message || t('app.sessionJeu.erreur')));
+        .catch((e) => actif && setErreur(e));
     lire();
     const minuterie = setInterval(lire, RAFRAICHIR_MS);
     return () => {
       actif = false;
       clearInterval(minuterie);
     };
-  }, [id, t]);
+  }, [id]);
 
   const defi = tableau ? defis.find((d) => d.id === tableau.id_defi) : null;
   const ecran = useMemo(() => (defi ? ecranDuTableau(defi.id, tableau.commandes, { langue }) : null), [defi, tableau, langue]);
@@ -80,7 +81,7 @@ export default function JeuDirect() {
       setSaisie('');
       setMessage(t('app.sessionJeu.envoyee'));
     } catch (e) {
-      refuser(e?.message || t('app.sessionJeu.erreur'));
+      refuser(phraseRefus(t, e, 'app.sessionJeu.erreur'));
     } finally {
       setEnvoi(false);
     }
@@ -93,7 +94,7 @@ export default function JeuDirect() {
   let contenu;
   if (!tableau) {
     contenu = erreur
-      ? <Message>{erreur}</Message>
+      ? <Message>{phraseRefus(t, erreur, 'app.sessionJeu.erreur')}</Message>
       : <View className="px-4 pt-4"><SqueletteListe libelle={t('app.commun.chargement')} /></View>;
   } else if (!defi) contenu = <Message>{t('app.sessionJeu.erreur')}</Message>;
   else {

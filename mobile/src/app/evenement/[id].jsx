@@ -15,30 +15,21 @@ import { planner } from '../../api/client';
 import { estInvitation, etatInscription, lireDescription } from '../../evenement/lire';
 import { textesEvenement } from '../../evenement/textes';
 import { ouvrirAdresse } from '../../espaces/ouvrir';
+import { deA, duAu, heure, jour } from '../../quand';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import Icone from '../../ui/Icone';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 
-const locale = (langue) => (langue === 'en' ? 'en-GB' : 'fr-FR');
-const enDate = (iso) => {
-  const [a, m, j] = String(iso).slice(0, 10).split('-').map(Number);
-  return new Date(a, m - 1, j);
-};
-// « 14 h 00 » en français, « 14:00 » en anglais
-const heure = (h, langue) => (h ? (langue === 'en' ? String(h).slice(0, 5) : String(h).slice(0, 5).replace(':', ' h ')) : null);
+const LONG = { weekday: 'long', day: 'numeric', month: 'long' };
+const seulJour = (iso) => String(iso ?? '').slice(0, 10);
 
-/** « mercredi 2 décembre » ou « du 21 au 25 décembre » */
-const libelleDates = (e, langue) => {
-  const format = { weekday: 'long', day: 'numeric', month: 'long' };
-  const debut = enDate(e.date_debut).toLocaleDateString(locale(langue), format);
-  if (!e.date_fin || String(e.date_fin).slice(0, 10) === String(e.date_debut).slice(0, 10)) return debut;
-  return `${debut} – ${enDate(e.date_fin).toLocaleDateString(locale(langue), format)}`;
-};
+/** « mercredi 2 décembre » ou « Du lundi 21 décembre au vendredi 25 décembre » */
+const libelleDates = (e, langue) => duAu(seulJour(e.date_debut), seulJour(e.date_fin), langue, { options: LONG, majuscule: true });
 
 const libelleHoraires = (e, tx, langue) => {
-  if (e.heure_debut && e.heure_fin) return tx.deA.replace('{{debut}}', heure(e.heure_debut, langue)).replace('{{fin}}', heure(e.heure_fin, langue));
+  if (e.heure_debut && e.heure_fin) return deA(e.heure_debut, e.heure_fin, langue, { majuscule: true });
   if (e.heure_debut) return tx.aPartirDe.replace('{{debut}}', heure(e.heure_debut, langue));
   return tx.toutLaJournee;
 };
@@ -90,7 +81,7 @@ export default function Evenement() {
   const lu = evenement ? lireDescription(evenement.description) : null;
   const inscription = lu ? etatInscription(lu) : null;
   const dateLimite = lu?.dateLimite
-    ? [enDate(lu.dateLimite.date).toLocaleDateString(locale(i18n.language), { weekday: 'long', day: 'numeric', month: 'long' }), heure(lu.dateLimite.heure, i18n.language)].filter(Boolean).join(', ')
+    ? [jour(seulJour(lu.dateLimite.date), i18n.language, LONG), heure(lu.dateLimite.heure, i18n.language)].filter(Boolean).join(', ')
     : null;
   const type = evenement ? (estInvitation(evenement) ? 'evenement' : evenement.type_evenement) : null;
 
@@ -103,7 +94,7 @@ export default function Evenement() {
       {evenement ? (
         <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }}>
           <View className="gap-3 px-4 pt-4">
-            <Text className="font-moyen text-sm uppercase text-accent">{tx.types[type] ?? tx.types.evenement}</Text>
+            <Text className="font-demi text-sm text-accent">{tx.types[type] ?? tx.types.evenement}</Text>
             <Text className="font-demi text-2xl leading-8 text-lettre" accessibilityRole="header">{evenement.titre}</Text>
             {lu.texte.map((p) => <Text key={p} className="font-texte text-base leading-6 text-lettre" selectable>{p}</Text>)}
 

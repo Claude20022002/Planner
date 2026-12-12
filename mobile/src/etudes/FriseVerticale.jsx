@@ -2,14 +2,9 @@
 import { useRef } from 'react';
 import { Text, View } from 'react-native';
 import { couleurNature } from './couleursFrise';
-import { dateCourte, moisLibelle } from './format';
+import { moisLibelle } from './format';
+import { duAu } from '../quand';
 import Appui from '../ui/Appui';
-
-const plage = (debut, fin, langue) => {
-  if (!debut) return '';
-  if (!fin || fin === debut) return dateCourte(debut, langue);
-  return `${dateCourte(debut, langue)} – ${dateCourte(fin, langue)}`;
-};
 
 function Bande({ nature, theme }) {
   return (
@@ -23,7 +18,7 @@ function Bande({ nature, theme }) {
 
 function Ligne({ ligne, langue, tx, theme, ouvert, onOuvrir, avecBande = true }) {
   const nature = tx.natures?.[ligne.nature] || '';
-  const quand = plage(ligne.date_debut, ligne.date_fin, langue);
+  const quand = duAu(ligne.date_debut, ligne.date_fin, langue);
   const nom = [nature, ligne.titre, quand].filter(Boolean).join(', ');
   return (
     <View className="flex-row gap-3">

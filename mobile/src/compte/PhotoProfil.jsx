@@ -1,4 +1,4 @@
-// Rôle : rond de 72 px en tête du Compte (initiales ou photo locale) et la ligne pour la retirer.
+// Rôle : rond de 72 px en tête du Compte (initiales ou photo locale) et les lignes pour la changer ou la retirer.
 import { useEffect, useState } from 'react';
 import { Image, Text, View } from 'react-native';
 import Appui from '../ui/Appui';
@@ -63,11 +63,16 @@ export default function PhotoProfil({ utilisateur, textes }) {
       {nom ? <Text className="mt-3 font-demi text-base text-lettre">{nom}</Text> : null}
       {identifiant ? <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{identifiant}</Text> : null}
       {utilisateur?.niveau ? <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{utilisateur.niveau}</Text> : null}
-      {uri ? (
-        <Appui onPress={demanderRetrait} accessibilityRole="button" accessibilityLabel={textes.retirerPhoto} className="mt-1 min-h-12 items-center justify-center px-4">
-          <Text className="font-texte text-base text-annule">{textes.retirerPhoto}</Text>
+      <View className="mt-1 flex-row flex-wrap justify-center">
+        <Appui onPress={choisir} accessibilityRole="button" className="min-h-12 items-center justify-center px-4">
+          <Text className="font-demi text-base text-accent">{uri ? textes.changerPhoto : textes.ajouterPhoto}</Text>
         </Appui>
-      ) : null}
+        {uri ? (
+          <Appui onPress={demanderRetrait} accessibilityRole="button" accessibilityLabel={textes.retirerPhoto} className="min-h-12 items-center justify-center px-4">
+            <Text className="font-texte text-base text-annule">{textes.retirer}</Text>
+          </Appui>
+        ) : null}
+      </View>
       <ErreurAnnoncee classe="mt-1" centre>{message}</ErreurAnnoncee>
     </View>
   );

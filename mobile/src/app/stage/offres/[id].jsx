@@ -21,6 +21,7 @@ import Appui from '../../../ui/Appui';
 import BoutonEntete from '../../../ui/BoutonEntete';
 import Icone from '../../../ui/Icone';
 import EtatLecture, { classerLecture } from '../../../ui/EtatLecture';
+import { heure } from '../../../quand';
 
 export default function OffreDeStage() {
   const { id } = useLocalSearchParams();
@@ -82,7 +83,7 @@ export default function OffreDeStage() {
   const action = offre ? postuler(offre) : null;
   const retoursOffre = offre ? avisDeLEntreprise(retours, offre.entreprise) : [];
   const heureCache = typeof horsLigne === 'string'
-    ? new Date(horsLigne).toLocaleTimeString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' })
+    ? heure(horsLigne, i18n.language)
     : null;
   const lignes = offre ? [offre.entreprise, offre.ville, offre.filiere, offre.niveau, textePeriode].filter(Boolean) : [];
 

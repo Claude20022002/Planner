@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import CalendarX from 'lucide-react-native/icons/calendar-x';
 import { estChangee } from '../../../shared/session.js';
+import { deA } from '../quand';
 import { couleurStatut, fondStatut, lineColor, useTheme } from '../theme';
 import Icone from '../ui/Icone';
 
@@ -35,7 +36,7 @@ export default function EnteteSeance({ seance: s }) {
             <View className="flex-row items-center gap-2 mt-1">
               <Icone de={CalendarX} taille={18} couleur={theme.couleurs.lettreAttenuee} />
               <Text className="flex-1 text-lettre-attenuee font-texte text-sm line-through">
-                {[dateLongue(initial.date, i18n.language), initial.startLabel && initial.endLabel ? `${initial.startLabel}–${initial.endLabel}` : null].filter(Boolean).join(', ')}
+                {[dateLongue(initial.date, i18n.language), deA(initial.startLabel, initial.endLabel, i18n.language)].filter(Boolean).join(', ')}
               </Text>
             </View>
           ) : null}

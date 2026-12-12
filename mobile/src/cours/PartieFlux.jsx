@@ -14,7 +14,7 @@ const ICONES = { support: FileText, lien: Link, document: Library };
 function Ligne({ element, tx, langue, onPress }) {
   const { couleurs } = useTheme();
   const quand = tx.le.replace('{{genre}}', tx[element.genre]).replace('{{date}}', dateCourte(new Date(element.date).toISOString(), langue));
-  const detail = element.groupe ? `${quand} · ${element.groupe}` : quand;
+  const detail = element.groupe ? `${quand}, ${element.groupe}` : quand;
   return (
     <Appui onPress={onPress} accessibilityRole="button" accessibilityLabel={`${element.titre}. ${detail}`} className="min-h-16 flex-row items-center gap-3 rounded-carte bg-cellule px-4 py-3">
       <View className="h-10 w-10 items-center justify-center rounded-pilule bg-fond">

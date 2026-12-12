@@ -45,6 +45,7 @@ export default function SaisieAncien() {
   const margeBas = useSafeAreaInsets().bottom;
   const [champs, setChamps] = useState(VIDE);
   const [filieres, setFilieres] = useState([]);
+  const [existe, setExiste] = useState(false);
   const [etat, setEtat] = useState({ envoi: false, cle: null, chargement: true });
   const { erreurs, nombre, montrer, corriger, placer, defile } = useErreursChamps();
 
@@ -54,6 +55,7 @@ export default function SaisieAncien() {
       .then(([moi, liste]) => {
         if (!vivant) return;
         if (moi) setChamps(depuis(moi));
+        setExiste(Boolean(moi?.fiche));
         setFilieres(liste);
       })
       .finally(() => vivant && setEtat((e) => ({ ...e, chargement: false })));
@@ -93,7 +95,7 @@ export default function SaisieAncien() {
   const optionsSituations = SITUATIONS.map((id) => ({ id, nom: t(`app.anciens.situations.${id}`) }));
 
   return (
-    <Ecran titre={t('app.anciens.paraitre')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
+    <Ecran titre={t(existe ? 'app.anciens.modifierFiche' : 'app.anciens.paraitre')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView ref={defile} contentContainerStyle={{ paddingBottom: margeBas + 24 }} keyboardShouldPersistTaps="handled">
           {etat.chargement ? <View className="px-4 pt-4"><Squelette className="h-40 w-full" /></View> : (

@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import X from 'lucide-react-native/icons/x';
 import Ecran from '../board/Ecran';
 import { chargerDemandeTelephone, demanderChangementTelephone } from '../api/donnees';
+import { phraseRefus } from '../refus/phrase';
 import { cleEtat } from '../telephone/etat';
 import BoutonEnvoi from '../formulaire/BoutonEnvoi';
 import ChampTexte from '../formulaire/ChampTexte';
@@ -32,7 +33,7 @@ export default function Telephone() {
       setDemande(await demanderChangementTelephone(motif.trim()));
       setEnvoi({ enCours: false, erreur: null, ok: true });
     } catch (e) {
-      setEnvoi({ enCours: false, erreur: e?.message || t('app.telephone.erreur'), ok: false });
+      setEnvoi({ enCours: false, erreur: phraseRefus(t, e, 'app.telephone.erreur'), ok: false });
     }
   };
 

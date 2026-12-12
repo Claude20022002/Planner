@@ -24,6 +24,7 @@ import Icone from '../ui/Icone';
 import EtatLecture from '../ui/EtatLecture';
 import confirmer from '../ui/confirmer';
 import { couleursRoue } from '../ui/rafraichir';
+import { jourEtHeure } from '../quand';
 
 const DELAI_MS = 350;
 const cleCache = (vue) => (vue === 'depots' ? 'bibliotheque-depots' : 'bibliotheque-documents');
@@ -175,8 +176,7 @@ export default function Bibliotheque() {
   }
 
   const filtresActifs = Boolean(type || idFiliere);
-  const langue = i18n?.language === 'en' ? 'en-GB' : 'fr-FR';
-  const heureCopie = etat.heure ? new Date(etat.heure).toLocaleString(langue, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+  const heureCopie = etat.heure ? jourEtHeure(etat.heure, i18n?.language) : '';
 
   const archives = vue === 'documents' && aArchive(lot.liste) ? lot.liste.filter((document) => document.type === 'archive') : [];
   const cartes = vue === 'documents' ? lot.liste.filter((document) => document.type !== 'archive') : lot.liste;

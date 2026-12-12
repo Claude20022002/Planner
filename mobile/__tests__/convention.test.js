@@ -36,7 +36,7 @@ test('en ligne, le corps reprend la convention et le tuteur', () => {
       tuteur: { nom: 'Camille Martin', fonction: 'Encadrement', email: null, telephone: null },
     },
   });
-  expect(textePeriode('2026-09-01', '2026-12-01', 'au')).toBe('2026-09-01 au 2026-12-01');
+  expect(textePeriode('2026-09-01', '2026-12-01', 'fr')).toBe('Du 1er sept. 2026 au 1er déc. 2026');
 });
 
 test('brouillon : modifier, déposer, supprimer. Déposée et signée : lecture seule', () => {

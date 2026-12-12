@@ -11,6 +11,7 @@ import { chargerExamens, lignesConvocation, passesAffiches, resumeExamensAfficha
 import { dateLongue } from '../../etudes/format';
 import { useEcranEtudes } from '../../etudes/useEcranEtudes';
 import { remplir, textesEtudes } from '../../etudes/textes';
+import { deA, heure } from '../../quand';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import Icone from '../../ui/Icone';
@@ -19,7 +20,7 @@ import { couleursRoue } from '../../ui/rafraichir';
 const CLE = 'etudes.examens';
 
 function CarteExamen({ examen, tx, langue }) {
-  const heures = [examen.heure_debut, examen.heure_fin].filter(Boolean).join(' – ');
+  const heures = deA(examen.heure_debut, examen.heure_fin, langue);
   const convocation = lignesConvocation(examen);
   const salles = (examen.salles || []).join(', ');
   return (
@@ -35,13 +36,13 @@ function CarteExamen({ examen, tx, langue }) {
       </Text>
       {convocation ? (
         <View className="mt-1 gap-0.5">
-          {convocation.salle ? <Text className="text-lettre font-texte text-sm">{tx.salle + ' : ' + convocation.salle}</Text> : null}
-          {convocation.place != null ? <Text className="text-lettre font-texte text-sm">{tx.place + ' : ' + convocation.place}</Text> : null}
-          {convocation.heure ? <Text className="text-lettre font-demi text-sm">{remplir(tx.heureConvocation, { heure: convocation.heure })}</Text> : null}
+          {convocation.salle ? <Text className="text-lettre font-texte text-sm">{remplir(tx.salle, { salle: convocation.salle })}</Text> : null}
+          {convocation.place != null ? <Text className="text-lettre font-texte text-sm">{remplir(tx.place, { place: convocation.place })}</Text> : null}
+          {convocation.heure ? <Text className="text-lettre font-demi text-sm">{remplir(tx.heureConvocation, { heure: heure(convocation.heure, langue) })}</Text> : null}
         </View>
       ) : salles ? (
         <Text className="text-lettre-attenuee font-texte text-sm">
-          {(examen.salles.length > 1 ? tx.salles : tx.salle) + ' : ' + salles}
+          {remplir(examen.salles.length > 1 ? tx.salles : tx.salle, { salle: salles })}
         </Text>
       ) : null}
     </View>
