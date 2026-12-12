@@ -33,10 +33,13 @@ export const coursDuJour = (liste) => {
   return [...parCours.values()];
 };
 
-/** Ce que montre une case : les premiers cours (un point chacun), l'examen s'il y en a un, et combien en restent */
-export const pointsDuJour = (liste, nbExamens = 0) => {
+/**
+ * Ce que montre une case : les premiers cours (un point chacun), l'examen s'il y en a un, et combien en
+ * restent. `jourLibre` : l'icône des vacances ou du férié prend une place ; rien n'est caché, le reste passe dans « +n ».
+ */
+export const pointsDuJour = (liste, nbExamens = 0, jourLibre = false) => {
   const cours = coursDuJour(liste);
-  const places = Math.max(0, POINTS_MAX - (nbExamens ? 1 : 0));
+  const places = Math.max(0, POINTS_MAX - (nbExamens ? 1 : 0) - (jourLibre ? 1 : 0));
   return { cours: cours.slice(0, places), examen: nbExamens > 0, reste: Math.max(0, cours.length - places) };
 };
 

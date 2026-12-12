@@ -21,7 +21,7 @@ const teinteLibre = (type) => `${couleurDeType(type)}26`;
 
 /**
  * Chaque jour montre un point par cours (à la couleur du cours, du statut s'il est reporté ou annulé),
- * un anneau s'il y a un examen ; vacances et jours fériés ont un fond teinté et une icône. Toucher un jour
+ * un anneau s'il y a un examen ; vacances et jours fériés ajoutent un fond teinté et une icône. Toucher un jour
  * l'ouvre dessous. Choisir un jour est un geste répété : aucun mouvement.
  */
 export default function VueMois({ mois, chargement = false, seances, evenements = [], examens = [], jourChoisi, choisir, onSeance }) {
@@ -60,7 +60,7 @@ export default function VueMois({ mois, chargement = false, seances, evenements 
               const nbExamens = examensDe(examens, iso).length;
               const evts = evenementsDe(evenements, iso);
               const libreDe = evts.find((e) => TYPES_LIBRES.has(e.type));
-              const points = pointsDuJour(liste, nbExamens);
+              const points = pointsDuJour(liste, nbExamens, Boolean(libreDe));
               const resume = [t('app.semaine.nbSeances', { count: liste.length }), nbExamens ? t('app.mois.nbExamens', { count: nbExamens }) : null, ...evts.map((e) => e.titre)].filter(Boolean);
               return (
                 <Appui
@@ -76,18 +76,13 @@ export default function VueMois({ mois, chargement = false, seances, evenements 
                   <View className={choisi ? 'h-8 w-8 items-center justify-center rounded-pilule bg-accent' : ceJour ? 'h-8 w-8 items-center justify-center rounded-pilule border border-accent' : 'h-8 w-8 items-center justify-center rounded-pilule'}>
                     <Text className={choisi ? 'font-gras text-sm text-sur-accent' : ceJour ? 'font-gras text-sm text-accent' : 'font-texte text-sm text-lettre'} style={{ fontVariant: ['tabular-nums'] }} maxFontSizeMultiplier={1.2}>{j.getDate()}</Text>
                   </View>
-                  <View className="mt-1 h-4 items-center justify-center">
-                    {libreDe ? (
-                      <Icone de={ICONE_LIBRE[libreDe.type]} taille={14} couleur={theme.couleurs.lettre} />
-                    ) : (
-                      <View className="flex-row items-center gap-0.5">
-                        {points.examen ? <View className="h-1.5 w-1.5 rounded-pilule border border-lettre" /> : null}
-                        {points.cours.map((s) => (
-                          <View key={s.id} className="h-1.5 w-1.5 rounded-pilule" style={{ backgroundColor: couleurSeance(s) }} />
-                        ))}
-                        {points.reste > 0 ? <Text className="font-demi text-[9px] leading-[10px] text-lettre-attenuee">+{points.reste}</Text> : null}
-                      </View>
-                    )}
+                  <View className="mt-1 h-4 flex-row items-center justify-center gap-0.5">
+                    {libreDe ? <Icone de={ICONE_LIBRE[libreDe.type]} taille={12} couleur={theme.couleurs.lettre} /> : null}
+                    {points.examen ? <View testID="anneau-examen" className="h-1.5 w-1.5 rounded-pilule border border-lettre" /> : null}
+                    {points.cours.map((s) => (
+                      <View key={s.id} testID="point-cours" className="h-1.5 w-1.5 rounded-pilule" style={{ backgroundColor: couleurSeance(s) }} />
+                    ))}
+                    {points.reste > 0 ? <Text className="font-demi text-[9px] leading-[10px] text-lettre-attenuee">+{points.reste}</Text> : null}
                   </View>
                 </Appui>
               );

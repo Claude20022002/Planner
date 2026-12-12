@@ -1,7 +1,7 @@
 // Rôle : régression du lot 2 de l'audit MOB-15, au rendu : une erreur est en « annule » avec une icône et s'annonce ; un jour sans cours se lit sans la couleur.
 import React from 'react';
 import { act, create } from 'react-test-renderer';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 import { THEMES } from '../src/theme';
 
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
@@ -87,7 +87,29 @@ test('vue Mois : un jour férié et les vacances ont chacun leur icône, reprise
   expect(compte(rendu, 'drapeau') - compte(vide, 'drapeau')).toBe(1);
   expect(compte(rendu, 'palmier') - compte(vide, 'palmier')).toBe(2);
   // L'icône porte le sens : elle est écrite dans la couleur du texte, pas dans la teinte du type
-  for (const n of rendu.root.findAllByType(Icone).filter((i) => ['drapeau', 'palmier'].includes(i.props.de) && i.props.taille === 14)) {
+  for (const n of rendu.root.findAllByType(Icone).filter((i) => ['drapeau', 'palmier'].includes(i.props.de) && [12, 14].includes(i.props.taille))) {
     expect(Object.values(THEMES).map((t) => t.couleurs.lettre)).toContain(n.props.couleur);
   }
+});
+
+test('vue Mois : un jour férié garde son anneau d\'examen et ses cours à côté de l\'icône (relecture du 12 déc.)', async () => {
+  const seance = (id, courseCode) => ({ id, course: courseCode, courseCode, start: new Date(2026, 11, 8, 9), status: 'planifie' });
+  const rendu = await monter(
+    <VueMois
+      mois={new Date(2026, 11, 1)}
+      jourChoisi="2026-12-01"
+      choisir={() => {}}
+      onSeance={() => {}}
+      seances={[seance(1, 'F1'), seance(2, 'F2'), seance(3, 'F3')]}
+      examens={[{ id: 9, titre: 'Examen fictif', date: '2026-12-08' }]}
+      evenements={[{ id: 1, titre: 'Férié fictif', type: 'ferie', date_debut: '2026-12-08', date_fin: '2026-12-08' }]}
+    />
+  );
+  const jour = rendu.root.findAll((n) => n.type === View && /^mardi 8 décembre/.test(n.props.accessibilityLabel ?? ''))[0];
+  const marques = (id) => jour.findAll((n) => n.type === View && n.props.testID === id);
+  expect(jour.findAllByType(Icone).map((n) => n.props.de)).toEqual(['drapeau']);
+  expect(marques('anneau-examen')).toHaveLength(1);
+  expect(marques('point-cours')).toHaveLength(1);
+  // Les deux autres cours ne tiennent pas dans la case : ils sont comptés
+  expect(jour.findAllByType(Text).map((n) => [].concat(n.props.children).join(''))).toContain('+2');
 });
