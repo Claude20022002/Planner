@@ -13,6 +13,29 @@ const capturer = async (page, nom) => {
   if (process.env.PARCOURS_CAPTURES) await page.screenshot({ path: path.join(process.env.PARCOURS_CAPTURES, `${nom}.png`), fullPage: true });
 };
 
+// Le rattrapage de la CI (retries: 1) rejoue le test sur la même base : un essai précédent, même
+// interrompu, a pu laisser ses supports et ses sections. L'enseignante les retire par l'interface,
+// puis les sections vidées ; au premier passage, la classe est déjà vide et rien ne se passe.
+// Tant qu'un menu ou une fenêtre se ferme, MUI cache le reste de la page (aria-hidden) : on attend leur
+// départ avant de compter les boutons, sinon le compte vaut 0 trop tôt.
+const viderClasse = async (page) => {
+  const sections = page.getByRole("button", { name: /^Actions pour la section / });
+  const supports = page.getByRole("button", { name: /^Actions pour (?!la section )/ });
+  await expect(page.getByText("Aucun support dans cette classe").or(sections.first())).toBeVisible({ timeout: 20_000 });
+  const retirerTous = async (boutons, action, confirmation) => {
+    for (let n = await boutons.count(); n > 0; n -= 1) {
+      await boutons.first().click();
+      await page.getByRole("menuitem", { name: action, exact: true }).click();
+      await page.getByRole("dialog").getByRole("button", { name: confirmation, exact: true }).click();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(page.getByRole("menu")).toHaveCount(0);
+      await expect(boutons).toHaveCount(n - 1);
+    }
+  };
+  await retirerTous(supports, "Retirer", "Retirer");
+  await retirerTous(sections, "Supprimer la section", "Supprimer");
+};
+
 test("espace de cours : l'enseignante dépose, l'étudiant consulte", async ({ browser }) => {
   // Deux comptes et la première compilation des pages par le site de développement
   test.setTimeout(180_000);
@@ -22,6 +45,7 @@ test("espace de cours : l'enseignante dépose, l'étudiant consulte", async ({ b
 
   // Mes classes → la carte de la classe : à toute heure, même la séance du jour finie
   await ouvrirClasse(prof, seance);
+  await viderClasse(prof);
   await expect(prof.getByText("Aucun support dans cette classe")).toBeVisible({ timeout: 20_000 });
   await capturer(prof, "espace-vide");
   await prof.getByRole("button", { name: "Ajouter des supports" }).click();
