@@ -1,3 +1,5 @@
+import { lireRefus } from '../refus/phrase';
+
 /**
  * Changement de téléphone (R-10) : ce que l'écran dit à l'étudiant selon sa dernière demande.
  * Logique pure, testée (__tests__/telephone.test.js).
@@ -13,7 +15,7 @@ const ETATS = { en_attente: 'enAttente', acceptee: 'acceptee', refusee: 'refusee
 export const cleEtat = (demande) => ETATS[demande?.statut] ?? 'aucune';
 
 /**
- * Vrai si un refus du scan peut venir d'un changement de téléphone : le serveur répond 409 quand
- * le compte est lié à un autre téléphone (ou ce téléphone à un autre compte, ce que l'écran dira).
+ * Vrai si déclarer ce téléphone peut régler le refus du scan : le compte est lié à un autre
+ * téléphone. Les autres refus (appel fermé, téléphone d'un autre étudiant) n'y gagneraient rien.
  */
-export const proposerChangement = (erreur) => erreur?.statut === 409;
+export const proposerChangement = (erreur) => lireRefus(erreur)?.cle === 'app.refus.compteAutreTelephone';
