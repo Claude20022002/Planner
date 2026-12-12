@@ -43,8 +43,36 @@ La maquette tirée de la vision **ne convient pas** au chef (9 déc.). Reprendre
 - l'analyse à lire est celle de **#447** (`docs/etude-marche/20-analyse-ux-nos.md`, branche `etude/analyse-ux-nos`, pas encore sur `main`) ; les captures et vidéos du chef ne sont pas dans le dépôt : lui demander ce qui manque ;
 - **inspiration seulement** : ni phrase, ni image, ni mise en page reconnaissable d'un autre produit dans le dépôt, qui est public ;
 - livrer les zones de l'écran, le déplacement d'une séance pas à pas (prise, survol d'un créneau, conflit, dépose, réajustement signalé), l'équivalent de chaque geste **au clavier**, et les états vide, chargement et erreur ;
-- garder les décisions A et B du 7 déc. et l'ordre des étapes 1, 2, 9, 3 ;
+- garder les décisions A et B du 7 déc. et l'ordre des étapes 1, 2, 9, 3, 4, 7, 5, 6, 8 (chef, 12 déc.) ;
 - finir par **la plus petite première étape que l'on pourrait coder** après le visa, avec ses fichiers et ses tests.
+
+## Ce que le chef veut voir (12 déc., décrit d'après ses captures)
+
+Réponse à la **question 31** : le studio suit l'organisation de celui de nOS, **dans le style de Planner** (charte, composants, vocabulaire). Les captures restent hors du dépôt : cette liste les remplace, avec nos mots. Elle dit les besoins, jamais une mise en page à recopier. La maquette écartée manquait surtout de ce fil conducteur.
+
+1. **Un fil en quatre temps** : recueillir, construire, regarder les résultats, retoucher. L'accueil dit où en est chacun et reprend là où on s'est arrêté.
+2. **Une barre haute qui ne bouge pas** : temps du fil, assistant, notes, changements en attente avec leur nombre, recherche, export.
+3. **Avant de construire** : partir de l'année passée, d'un import ou d'une saisie ; chaque lot de données a son état ; un contrôle sépare ce qui **bloque** de ce qui est **à savoir**, avec l'action sur la ligne même.
+4. **Les règles en phrases** : chaque règle en vigueur se lit en français courant, se modifie, se suspend, et montre ce qu'elle coûte.
+5. **Après le calcul** : quatre indicateurs au plus, puis pourquoi certaines séances n'ont pas trouvé de place, groupées par cause, chacune avec une action. Le même emploi du temps se lit par groupe, par enseignant et par salle.
+6. **Retoucher** : la grille occupe l'écran ; un volet à droite porte Lot, Problèmes et Assistant ; les indicateurs se mettent à jour pendant le geste.
+7. **Le suivi des ajustements** : une barre flottante compte les changements (annuler, tout vider, appliquer). Le détail donne, pour chacun, l'avant, l'après, l'origine (une personne ou l'assistant) et l'effet mesuré. On garde ou on écarte un par un, ou tout.
+8. **L'assistant annonce avant d'agir**, et ses propositions arrivent dans le même lot que les gestes à la main.
+9. **Le confort** : notes attachées à une séance, plein écran, recherche au clavier, thème clair et sombre, réduction des animations.
+
+### Le glisser : fluide, dynamique, agréable
+
+- La séance suit le pointeur **sans attendre le serveur** ; les créneaux possibles, possibles avec réserve et impossibles se distinguent par une icône et un mot, pas seulement par la couleur (RI-51, RI-52).
+- À la dépose, la séance se place tout de suite ; un refus la ramène à sa place, visiblement, avec sa raison et une solution (RI-36).
+- Le mouvement explique : ce qui se décale glisse vers sa nouvelle place (repère : 150 à 250 ms) ; rien ne bouge si la personne a réduit les animations.
+- Le focus est toujours bien visible, et chaque geste a son équivalent au clavier (RI-16, RI-17, RI-19).
+- Une seule action pleine par zone : « Appliquer » dans le lot, « Publier » ailleurs. Le rouge ne sert qu'à retirer (RI-01, RI-03).
+- Guides à lire avant d'écrire cette partie : [code moderne](../code-moderne.md).
+
+### Deux décisions à porter dans le plan
+
+- **Question 35 : oui.** Le réajustement (E7) passe **avant** « À placer » et le verrou (E5). Ordre des étapes : 1, 2, 9, 3, 4, **7**, 5, 6, 8. E7 ne peut donc s'appuyer ni sur le verrou, ni sur la liste « À placer » : dire ce qu'elle fait à leur place.
+- **Un report s'accompagne toujours d'une autre disponibilité.** Reporter propose aussitôt des créneaux **sans conflit** pour le groupe, l'enseignant et la salle, classés du moins au plus dérangeant, avec ce que chacun déplace. Le planificateur en choisit un ; la séance quitte son créneau et prend le nouveau **dans le même geste**. Question à poser au chef dans le plan, avec cette proposition : le report « plus tard » ne reste permis que si aucun créneau sans conflit n'existe ; la séance garde alors une date limite et remonte dans Problèmes jusqu'à ce qu'elle soit placée.
 
 ## Critère de « terminé »
 
@@ -108,3 +136,4 @@ Commits en français, git add fichier par fichier, aucune ligne de co-auteur ni 
 | 2026-12-12 | fiche écrite ; prompt remis au chef | ouverte |
 | 2026-12-12, 11 h 07 | réponses du chef : périmètre élargi (point 6), #467 visée et fusionnée ; prompt mis à jour | ouverte |
 | 2026-12-12, 13 h 25 | #504 (`60e1454f`) et #505 (`08582e29`) relues : six points du lot 1 et lot 2 traités, périmètre tenu, références de code vérifiées sur `main`, aucun conflit. Huit points à reprendre dans #504, cinq dans #505 (commentaires des PR) | **à corriger**, puis au chef |
+| 2026-12-12, après-midi | réponses du chef : question 31 (section « Ce que le chef veut voir »), question 35 (E7 avant E5), report avec une autre disponibilité ; suite par la [mission continue](rlufwa-contribution-continue.md) | à corriger |

@@ -6,6 +6,22 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 12 décembre 2026, 14 h 01 (coordinateur)
+
+**Décisions du chef** : studio comme nOS dans le style de Planner ; un report s'accompagne d'une autre disponibilité ; réajustement (E7) avant « À placer » et le verrou (E5) ; code moderne et OWASP pour tous ; tickets (RES-01) au plan seulement ([decisions.md](decisions.md)).
+
+**RLufwa** : contribution continue ([fiche](missions/rlufwa-contribution-continue.md)), prompt à remettre par le chef. D'abord #504 et #505.
+
+**Codex** : lancé à 13 h 57 sur G6-9, puis le document refusé (`lienNatif`), puis le plan du délai de lecture.
+
+**Version C** (#457) : lots 3 à 5 commités en local (`975ff20f`), à relire ; lots 6 à 8 en cours. `mobile/__tests__/barre-onglets.test.js` porte une modification d'auteur inconnu, non commitée.
+
+**Ami du chef** (#391) : `main` fusionné et avis en lot commités en local (`dff019b9`), relus : bon. Reste la fiche de session, l'envoi par le chef et la CI.
+
+**Dépôt privé**, constaté ce jour : `main` n'est pas protégée par GitHub et les minutes de CI sont comptées.
+
+**Avancement** (compté dans ce tableau, en nombre de fonctions) : 48 fonctions fusionnées sur 190 à faire sans date reportée, soit **25 %** ; environ 19 % en pondérant par la taille. Ce qui existait avant ce tableau n'y est pas compté.
+
 ## État au 12 décembre 2026, 13 h 25 (coordinateur)
 
 **Version C** (#457, `2ac7990a`, poussée) : lot 2, fusion de `main` et du lot 10 **relus, acceptés**. Deux corrections avant le lot 3 : les trois erreurs ESLint (la CI mobile s'arrête au lint, ses tests sont sautés) et la vue Mois (un jour férié ou de vacances cache l'examen et les séances). Les lots 3 à 9 suivent.
@@ -445,6 +461,7 @@ Qui travaille sur quoi, module par module. Tenu par le **coordinateur** ([organi
 | EDT, IAG | conceptions EDT-09 (studio de planification) et IAG-02 (assistant en langage naturel), hors chantier, conception seule | RLufwa et sa session Claude Code | #381 (`etude/edt-09-studio-planification`, `6b132cfc`) ; #382 (`etude/iag-02-assistant-planification`, `c04a574a`) | deux plans livrés vers 19 h 55, écrits **avant** l'ajout du soir à la mission ; EDT-09 **à reprendre** (les cinq choix du chef, RI-50 à RI-59, grille par écran, fonctions justifiées) ; IAG-02 bon, à compléter (grille, appel au modèle hors de la transaction d'essai) ; ensuite au chef. **6 déc.** : complément sur #381 après ADM-01, EDT-03 et EDT-10 (droits nommés et portée, lot sur un emploi du temps non validé, raisons d'EDT-03 réutilisées, `services/planning/studio/`, code après le lot c2) | 5 déc. 21 h : renvoyés sur #381 et #382 ; **8 déc.** : demande du chef relayée sur #381 (captures du chef et étude 20, #447) ; **#381 et #382 fusionnées** comme documents, sans visa (demande du chef : « voit si les travaux de Rluf01 peuvent être fusionnés ») | [rlufwa](missions/rlufwa.md) |
 | EDT, IAG | corrections de la relecture du 7 déc. (décisions A et B, ordre 1, 2, 9, 3, carte `retirer`, génération en lot), conception seule ; ensuite **IAG-02 en parallèle chez Codex** (chef, 9 déc.) et studio inspiré de nOS, rien copié | session de l'étude EDT-09 ; Codex pour IAG-02 | **#467** (`etude/edt-09-corrections-relecture-7-dec`, `6d44cd86`) | relue **prête** ; au chef pour visa : questions 29, G6, G7, G8 (durée de garde), 30 ; IAG-02 : ligne à part ci-dessous | 9 déc. : prête, PR ouverte | — |
 | IAG, EDT | IAG-02 (réajustement automatique, cache, consignes du studio) puis EDT-09 (écran du studio), conception seule | **RLufwa** et sa session Claude Code (demande du chef du 12 déc.) | `etude/iag-02-reajustement-cache`, puis `etude/edt-09-studio-inspire`, depuis `main` | **#504** (`60e1454f`) et **#505** (`08582e29`) ouvertes ; relues : **à corriger**, puis au chef | 12 déc. 13 h 25 | [fiche](missions/iag-02-edt-09-planification-assistee.md) |
+| plusieurs | contribution continue et autonome | **RLufwa** et sa session Claude Code (chef, 12 déc.) | ses branches, trois PR ouvertes au plus | [fiche](missions/rlufwa-contribution-continue.md) écrite, prompt à remettre par le chef | — |
 | QUA | QUA-15 : les tests d'intégration du serveur ne vieillissent plus (dates du jeu d'essai), M | **Codex** | `fix/qua-15-tests-dates-memoire` | **fusionnée** (#473, `8c981ccb`, 11 déc.) ; suite verte au 5 janv. 2027 en CI (essai #476) ; le seuil de mémoire reste hors du code | 11 déc. : close | [qua-15](missions/qua-15-tests-dates-memoire.md) |
 | MOB | MOB-02 rôle enseignant dans l'application (bloc D) | Alexis et son agent (chef, 9 déc.) | #450 (`doc/mob-02-enseignant`, plan) | **en pause (chef, 12 déc.)** ; plan écrit, à compléter par le skill `conception-mobile` ; questions 2, 3, 5, 7, 8, 12 et 13 au chef ; pas de code avant le plan validé (L : chef). **Relu par la session de MOB-13 : à corriger** (§ 4.6 : nom réservé `seancesDeLEnseignant`, `expo-sqlite` sans visa, tableau du § 5) ; code d'Alexis gardé (`feat/mob-02-*`, `feat/mob-08-*`, `feat/mob-01-essai-telephone`, sans PR) | 9 déc. : relecture déposée dans la boîte d'Alexis (lot 0 de MOB-13) | [mob-13](missions/mob-13-finir-application.md) |
 | MOB | **MOB-13** finir l'application mobile : feuille de route, lots 0 à 7 (validée par le chef le 9 déc., avenant 1) | plusieurs (voir la fiche) | #469 (`doc/mob-finir-application`, `f133aeb1`) | #469 **fusionnée** (`f1a2b25e`) ; **#472** (SDK 58) relue : à corriger, un essai sur émulateur ou téléphone avant la fusion ; **#470** (MOB-06) relue : **prête**, fusion après #472 | 9 déc. 23 h 20 : #472 et #470 relues | [mob-13](missions/mob-13-finir-application.md) |
