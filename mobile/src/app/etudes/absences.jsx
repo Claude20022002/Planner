@@ -8,6 +8,7 @@ import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import { ErreurApi } from '../../api/client';
 import Ecran, { Message } from '../../board/Ecran';
 import { mettreEnForme } from '../../etudes/absences';
+import { dateCourte } from '../../etudes/format';
 import { diagrammesDepuisResume } from '../../etudes/diagrammesAbsences';
 import { phrasesEcran, peutReessayer } from '../../etudes/justificatifsC';
 import { mesAbsences, mesDepots, retirerDepot } from '../../justificatifs/api';
@@ -97,7 +98,7 @@ export default function EcranAbsences() {
   };
 
   const demanderRetrait = (depot) => {
-    Alert.alert(tx.retirerConfirme, undefined, [
+    Alert.alert(tx.retirer, tx.retirerConfirme, [
       { text: tx.garder, style: 'cancel' },
       { text: tx.retirer, onPress: () => { executerRetrait(depot.id); } },
     ]);
@@ -110,7 +111,7 @@ export default function EcranAbsences() {
 
   const figures = resume ? diagrammesDepuisResume(resume) : null;
   const vide = Boolean(resume && resume.totalAbsences === 0 && !etat.chargement && !etat.erreur && !etat.eteinte);
-  const peutJoindre = selection.length > 0 && selection.length <= SEANCES_MAX;
+  const peutJoindre = !etat.eteinte && selection.length > 0 && selection.length <= SEANCES_MAX;
 
   return (
     <Ecran
@@ -120,7 +121,7 @@ export default function EcranAbsences() {
     >
       <ScrollView
         className="flex-1 bg-fond"
-        contentContainerStyle={{ paddingBottom: margeBas + 24, paddingHorizontal: 16, paddingTop: 16, gap: 12 }}
+        contentContainerStyle={{ paddingBottom: peutJoindre ? 24 : margeBas + 24, paddingHorizontal: 16, paddingTop: 16, gap: 12 }}
         refreshControl={(
           <RefreshControl refreshing={etat.rafraichit} onRefresh={surTirer} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />
         )}
@@ -142,6 +143,9 @@ export default function EcranAbsences() {
           <>
             {vide ? <Message>{tx.vide}</Message> : null}
             <Diagrammes figures={figures} tx={tx} langue={i18n.language} couleurs={couleurs} empile={empile} />
+            {resume.absences.some(cochable) ? (
+              <Text className="font-texte text-base text-lettre">{t('app.justificatifs.intro')}</Text>
+            ) : null}
             {resume.absences.map((absence) => (
               <LigneAbsence
                 key={absence.id}
@@ -152,23 +156,16 @@ export default function EcranAbsences() {
                 onPress={() => basculer(absence)}
               />
             ))}
-            {peutJoindre ? (
-              <Appui
-                onPress={() => router.push({ pathname: '/etudes/deposer', params: { seances: selection.join(',') } })}
-                haptique
-                accessibilityRole="button"
-                accessibilityLabel={tx.joindre}
-                className="items-center rounded-pilule bg-accent px-5 py-3"
-              >
-                <Text className="font-demi text-base text-sur-accent">{tx.joindre}</Text>
-              </Appui>
-            ) : null}
             <Text className="font-demi text-base text-lettre">{tx.mesDepots}</Text>
             {depots.length === 0 ? <Message>{tx.aucunDepot}</Message> : null}
             {depots.map((depot) => {
               const motif = depot.motif_refus ? String(depot.motif_refus) : '';
+              const date = dateCourte(depot.depose_le, i18n.language);
+              const nombre = t('app.justificatifs.absencesCouvertes', { count: depot.seances.length });
+              const resumeDepot = [date && t('app.justificatifs.depose', { date }), nombre].filter(Boolean).join(', ');
               return (
                 <View key={depot.id} className="gap-2 rounded-petit bg-cellule px-4 py-3">
+                  <Text className="font-texte text-base text-lettre">{resumeDepot}</Text>
                   <Text className="font-texte text-base text-lettre">{depot.statut === 'en_attente' ? tx.enAttente : tx.traite}</Text>
                   {motif ? <Text className="font-texte text-sm text-lettre">{motif}</Text> : null}
                   {depot.statut === 'en_attente' ? (
@@ -177,7 +174,7 @@ export default function EcranAbsences() {
                       disabled={retrait === depot.id}
                       accessibilityRole="button"
                       accessibilityLabel={tx.retirer}
-                      className="self-start py-2"
+                      className="min-h-[44px] justify-center self-start rounded-pilule border border-lettre px-4 py-2"
                     >
                       <Text className="font-demi text-base text-lettre">{tx.retirer}</Text>
                     </Appui>
@@ -188,6 +185,22 @@ export default function EcranAbsences() {
           </>
         ) : null}
       </ScrollView>
+      {peutJoindre ? (
+        <View className="gap-2 border-t border-lettre/20 bg-fond px-4 pt-3" style={{ paddingBottom: margeBas + 12 }}>
+          <Text accessibilityLiveRegion="polite" className="font-texte text-base text-lettre">
+            {t('app.justificatifs.choisies', { count: selection.length })}
+          </Text>
+          <Appui
+            onPress={() => router.push({ pathname: '/etudes/deposer', params: { seances: selection.join(',') } })}
+            haptique
+            accessibilityRole="button"
+            accessibilityLabel={tx.joindre}
+            className="min-h-[44px] items-center justify-center rounded-pilule bg-accent px-5 py-3"
+          >
+            <Text className="font-demi text-base text-sur-accent">{tx.joindre}</Text>
+          </Appui>
+        </View>
+      ) : null}
     </Ecran>
   );
 }
