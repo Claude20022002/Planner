@@ -82,7 +82,7 @@ export function useCoursDeLaListe(classe, nom = '', code = '') {
 
 /**
  * L'espace d'un cours. `cours` vient de la liste (copie ou serveur) ; null tant qu'il n'est pas connu.
- * Rend { espaces, documents, sondages, misAJour, etat, recharger, rechargerSondages }.
+ * Rend { espaces, documents, sondages, misAJour, etat, recharger, tirer, rechargerSondages }.
  */
 export function useEspaceCours(cours) {
   const [donnees, setDonnees] = useState(null);
@@ -124,5 +124,12 @@ export function useEspaceCours(cours) {
     charger();
     rechargerSondages();
   };
-  return { donnees, sondages, etat, recharger, rechargerSondages };
+  /** Le geste « tirer » : la roue tourne jusqu'à la réponse, le contenu reste affiché (G5-2) */
+  const tirer = () => {
+    if (!cours) return;
+    setEtat((e) => ({ ...e, rafraichit: true }));
+    charger();
+    rechargerSondages();
+  };
+  return { donnees, sondages, etat, recharger, tirer, rechargerSondages };
 }

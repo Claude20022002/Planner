@@ -24,6 +24,7 @@ import Apparition, { useCascade } from '../ui/Apparition';
 import Appui from '../ui/Appui';
 import ErreurAnnoncee from '../ui/ErreurAnnoncee';
 import BoutonEntete from '../ui/BoutonEntete';
+import { Filet } from '../ui/Groupe';
 import Icone from '../ui/Icone';
 import { changerHaptique, haptiqueActif } from '../ui/haptique';
 
@@ -31,10 +32,6 @@ const CASCADE = 'compte';
 
 function Bloc({ rang, children }) {
   return <Apparition cle={CASCADE} rang={rang}>{children}</Apparition>;
-}
-
-function Filet() {
-  return <View className="ms-4 h-px bg-filet" />;
 }
 
 function LigneChoix({ titre, actif, onPress }) {
@@ -153,18 +150,14 @@ export default function Compte() {
         </Bloc>
 
         <Bloc rang={6}>
-        <View className="mx-4 mt-6 rounded-petit bg-cellule px-4 py-3">
-          <Text className="font-demi text-base text-lettre" accessibilityRole="header">{t('app.compte.agenda')}</Text>
-          <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{t('app.compte.agendaAide')}</Text>
-          <Appui
-            onPress={() => ajouterAuCalendrier(couleurs).catch(() => setErreurAgenda(true))}
-            accessibilityRole="button"
-            className="mt-3 min-h-12 items-center justify-center rounded-pilule bg-accent px-4"
-          >
-            <Text className="font-demi text-base text-sur-accent">{t('app.compte.agendaAjouter')}</Text>
-          </Appui>
-          <ErreurAnnoncee classe="mt-2">{erreurAgenda ? t('app.compte.agendaErreur') : ''}</ErreurAnnoncee>
-        </View>
+          <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
+            <LigneLien
+              titre={t('app.compte.agendaAjouter')}
+              aide={t('app.compte.agendaAide')}
+              onPress={() => { setErreurAgenda(false); ajouterAuCalendrier(couleurs).catch(() => setErreurAgenda(true)); }}
+            />
+            <ErreurAnnoncee classe="px-4 pb-3">{erreurAgenda ? t('app.compte.agendaErreur') : ''}</ErreurAnnoncee>
+          </View>
         </Bloc>
 
         <Bloc rang={7}>

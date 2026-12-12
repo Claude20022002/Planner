@@ -129,7 +129,6 @@ export default function Jeux() {
                 const but = t(`app.activites.buts.${dv.but ?? 'verifier'}`);
                 return (
                   <Appui key={`devoir-${dv.id}`} onPress={() => router.push(`/devoir/${dv.id}`)} accessibilityRole="button" accessibilityLabel={`${dv.titre}, ${etat}`} className="mx-4 flex-row items-center gap-3 rounded-petit bg-cellule px-4 py-3">
-                    <View className="h-2 w-2 rounded-pilule bg-filet" style={aRendre ? { backgroundColor: couleurs.lettre } : dv.rendu ? { backgroundColor: couleurs.enCours } : undefined} />
                     <View className="flex-1">
                       <Text className="font-texte text-sm text-lettre-attenuee">{but}</Text>
                       {dv.notion ? <Text className="font-texte text-sm text-lettre-attenuee">{dv.notion}</Text> : null}
@@ -150,7 +149,6 @@ export default function Jeux() {
             <Text className="px-4 pt-3 font-demi text-base text-lettre" accessibilityRole="header">{t('app.jeux.derniersQuiz')}</Text>
             {historique.slice(0, 5).map((h) => (
               <Appui key={h.id} onPress={() => router.push(`/resultats/${h.id}`)} accessibilityRole="button" accessibilityLabel={`${h.titre}, ${t('app.jeux.resumeQuiz', { score: h.score, count: h.rang, ordinal: true, total: h.nb_joueurs })}`} className="mx-4 flex-row items-center gap-3 rounded-petit bg-cellule px-4 py-3">
-                <View className="h-2 w-2 rounded-pilule bg-filet" style={h.rang <= 3 ? { backgroundColor: couleurs.enCours } : undefined} />
                 <View className="flex-1">
                   <Text className="font-demi text-base text-lettre" numberOfLines={1}>{h.titre}</Text>
                   {h.module ? <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee" numberOfLines={1}>{h.module.nom}</Text> : null}

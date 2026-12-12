@@ -35,7 +35,7 @@ export default function EspaceDuCours() {
   const margeBas = useSafeAreaInsets().bottom;
   const params = useLocalSearchParams();
   const { cours, introuvable } = useCoursDeLaListe(lireClasse(params.classe), texte(params.nom), texte(params.ligne));
-  const { donnees, sondages, etat, recharger, rechargerSondages } = useEspaceCours(cours);
+  const { donnees, sondages, etat, recharger, tirer, rechargerSondages } = useEspaceCours(cours);
   const [indisponible, setIndisponible] = useState(null);
   const [supportRate, setSupportRate] = useState(null);
 
@@ -70,7 +70,7 @@ export default function EspaceDuCours() {
     <Ecran titre={tx.titre} retour={retour} espaces={false}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: margeBas + 24 }}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={recharger} {...couleursRoue(couleurs)} />}
+        refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={tirer} {...couleursRoue(couleurs)} />}
       >
         {nom ? <Text className="px-4 pb-2 pt-2 font-gras text-xl text-lettre" accessibilityRole="header">{nom}</Text> : null}
         {introuvable ? <Message>{tx.espace.introuvable}</Message> : null}

@@ -1,9 +1,8 @@
-// Rôle : idées de projet, sorties de la Bibliothèque. La liste, et « Proposer une idée ».
+// Rôle : idées de projet, sorties de la Bibliothèque. La liste, et « Proposer une idée » fixe en bas.
 import { useCallback, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Network from 'expo-network';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran, { Message } from '../../board/Ecran';
@@ -13,13 +12,13 @@ import { cleEchecIdee, reseauCoupe } from '../../bibliotheque/idee';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
+import PiedAction from '../../ui/PiedAction';
 import confirmer from '../../ui/confirmer';
 import { useMessageLaisse } from '../../ui/messageLaisse';
 
 export default function Idees() {
   const { t } = useTranslation();
   const router = useRouter();
-  const margeBas = useSafeAreaInsets().bottom + 16;
   const message = useMessageLaisse('idees');
   const [idees, setIdees] = useState({ liste: [], page: 1, suite: false });
   const [chargement, setChargement] = useState(true);
@@ -81,14 +80,9 @@ export default function Idees() {
 
   return (
     <Ecran titre={t('app.rubriques.idees.titre')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
-      <ScrollView contentContainerStyle={{ paddingBottom: margeBas }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ paddingBottom: 16 }} keyboardShouldPersistTaps="handled">
         {message ? <Message>{message}</Message> : null}
-        <View className="flex-row items-end">
-          <Text className="flex-1 px-4 pb-2 pt-5 font-demi text-base text-lettre" accessibilityRole="header">{t('app.bibliotheque.projets')}</Text>
-          <Appui onPress={() => router.push('/idee')} accessibilityRole="button" className="min-h-12 justify-end px-4 pb-2">
-            <Text className="font-demi text-sm text-accent">{t('app.bibliotheque.proposerIdee')}</Text>
-          </Appui>
-        </View>
+        <Text className="px-4 pb-2 pt-5 font-demi text-base text-lettre" accessibilityRole="header">{t('app.bibliotheque.projets')}</Text>
         {chargement ? <EtatLecture etat="chargement" libelleChargement={t('app.commun.chargement')} /> : null}
         {!chargement && lecture ? (
           <EtatLecture etat={lecture} phrase={t(lecture === 'horsLigne' ? 'app.idees.horsLigne' : 'app.idees.echec')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={charger} />
@@ -102,6 +96,7 @@ export default function Idees() {
           </Appui>
         ) : null}
       </ScrollView>
+      <PiedAction libelle={t('app.bibliotheque.proposerIdee')} onPress={() => router.push('/idee')} />
     </Ecran>
   );
 }

@@ -6,6 +6,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import Check from 'lucide-react-native/icons/check';
 import Ecran from '../board/Ecran';
 import { useAuth } from '../auth/AuthContext';
 import { chargerAccueilJeux, chargerProgressionJeu, enregistrerReussite } from '../api/donnees';
@@ -16,6 +17,7 @@ import { THEMES, useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import BoutonEntete from '../ui/BoutonEntete';
 import EtatLecture from '../ui/EtatLecture';
+import Icone from '../ui/Icone';
 
 const CODE = 'terminal-linux';
 const MONO = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' });
@@ -125,7 +127,7 @@ export default function Terminal() {
             const actif = d.id === courantId;
             return (
               <Appui key={d.id} onPress={() => setChoisi(d.id)} className={`h-12 min-w-12 flex-row items-center justify-center gap-1.5 rounded-commande border px-2 ${actif ? 'border-accent bg-cellule' : 'border-filet'}`} accessibilityRole="button" accessibilityState={{ selected: actif }} accessibilityLabel={`${i + 1}. ${d.titre}${reussis.has(d.id) ? `, ${t('app.terminal.reussi')}` : ''}`}>
-                <View className="h-2 w-2 rounded-pilule border border-filet" style={reussis.has(d.id) ? { backgroundColor: couleurs.enCours, borderColor: couleurs.enCours } : undefined} />
+                {reussis.has(d.id) ? <Icone de={Check} taille={16} couleur={couleurs.accent} /> : null}
                 <Text className={`font-gras text-base ${actif ? 'text-lettre' : 'text-lettre-attenuee'}`}>{i + 1}</Text>
               </Appui>
             );
@@ -183,7 +185,7 @@ export default function Terminal() {
           ecran={ecran}
           onTouche={toucher}
           margeBas={marges.bottom}
-          selection={couleurs.reporte}
+          selection={NUIT.accent}
           libelleSaisie={t('app.terminal.saisie')}
           libelleDerniere={t('app.terminal.derniere')}
         />

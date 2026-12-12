@@ -1,5 +1,5 @@
 // Rôle : un seul Stage. Quatre lignes, quatre écrans déjà là. Aucun raccourci à côté.
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +10,7 @@ import UserRound from 'lucide-react-native/icons/user-round';
 import Users from 'lucide-react-native/icons/users';
 import Ecran, { Message } from '../../board/Ecran';
 import BoutonEntete from '../../ui/BoutonEntete';
+import Groupe from '../../ui/Groupe';
 import LigneMenu from '../../ui/LigneMenu';
 import { useMessageLaisse } from '../../ui/messageLaisse';
 
@@ -29,7 +30,7 @@ export default function Stage() {
     <Ecran titre={t('app.rubriques.stage.titre')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas }}>
         {message ? <Message>{message}</Message> : null}
-        <View className="gap-3 px-4 pt-4">
+        <Groupe classe="mx-4 mt-4">
           {LIGNES.map((ligne) => (
             <LigneMenu
               key={ligne.cle}
@@ -39,7 +40,7 @@ export default function Stage() {
               onPress={() => router.push(ligne.chemin)}
             />
           ))}
-        </View>
+        </Groupe>
       </ScrollView>
     </Ecran>
   );

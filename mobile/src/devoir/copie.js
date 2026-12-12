@@ -1,7 +1,8 @@
 // Rôle : choisit une copie de devoir et refuse un faux type avant l'envoi. Le serveur revérifie (avenant 4, M8).
 import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
-import { entetesAuthentifies } from '../api/client';
+import { entetesAuthentifies, planner } from '../api/client';
+import envoyerFichier from '../api/envoiFichier';
 import { apiPlanner } from '../config';
 import { premiersOctets } from '../apercu/octets';
 import { controlerEnvoi, TYPES_COPIE } from '../apercu/signatures';
@@ -41,8 +42,12 @@ export const choisirCopie = async () => {
   return { ok: true, uri: choisi.uri, nom: choisi.name || 'copie', mime: choisi.mimeType || 'application/octet-stream', taille: choisi.size ?? null, ...verdict };
 };
 
-/** Envoie la copie seulement si la signature tient encore sur le fichier entier. */
-export const envoyerCopie = async (id, fichier) => {
+/**
+ * Envoie la copie seulement si la signature tient encore sur le fichier entier. `signal` arrête l'envoi,
+ * `surProgression` reçoit le pourcentage parti. Un jeton expiré est renouvelé par le client partagé
+ * (lecture du devoir), puis l'envoi est rejoué une fois.
+ */
+export const envoyerCopie = async (id, fichier, { signal, surProgression } = {}) => {
   let octets;
   try {
     octets = new Uint8Array(await new File(fichier.uri).bytes());
@@ -50,17 +55,22 @@ export const envoyerCopie = async (id, fichier) => {
     return { ok: false, raison: 'echec' };
   }
   if (!jugerCopie(octets.subarray(0, 16), fichier.mime, fichier.nom).ok) return { ok: false, raison: 'signature' };
-  const url = `${apiPlanner()}/devoirs/${encodeURIComponent(id)}/copie?nom=${encodeURIComponent(fichier.nom)}`;
-  let reponse;
+  const chemin = `/devoirs/${encodeURIComponent(id)}`;
+  const partir = () => envoyerFichier({
+    url: `${apiPlanner()}${chemin}/copie?nom=${encodeURIComponent(fichier.nom)}`,
+    entetes: { ...entetesAuthentifies(), Accept: 'application/json', 'Content-Type': fichier.mime },
+    contenu: octets,
+    signal,
+    surProgression,
+  });
   try {
-    reponse = await fetch(url, {
-      method: 'PUT',
-      headers: { ...entetesAuthentifies(), Accept: 'application/json', 'Content-Type': fichier.mime },
-      body: octets,
-    });
+    let reponse = await partir();
+    if (reponse.statut === 401) {
+      await planner(`${chemin}/fichier`);
+      reponse = await partir();
+    }
+    return reponse.ok ? { ok: true } : { ok: false, raison: 'echec' };
   } catch {
-    return { ok: false, raison: 'echec' };
+    return { ok: false, raison: signal?.aborted ? 'arrete' : 'echec' };
   }
-  if (!reponse.ok) return { ok: false, raison: 'echec' };
-  return { ok: true };
 };

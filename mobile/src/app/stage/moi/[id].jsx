@@ -8,11 +8,11 @@ import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran, { Message } from '../../../board/Ecran';
 import { chargerConvention, chargerSuiviStage, deposerConvention, supprimerConvention } from '../../../api/donnees';
 import { actionsConvention, cleEchecConvention, textePeriode } from '../../../stage/convention';
+import SuiviStage from '../../../stage/SuiviStage';
 import Appui from '../../../ui/Appui';
 import ErreurAnnoncee from '../../../ui/ErreurAnnoncee';
 import BoutonEntete from '../../../ui/BoutonEntete';
 import { Squelette } from '../../../ui/Squelette';
-import { jour } from '../../../quand';
 
 function Ligne({ libelle, valeur }) {
   if (!valeur) return null;
@@ -97,7 +97,6 @@ export default function Convention() {
   };
 
   const tuteur = convention?.tuteur;
-  const taux = suivi?.taux;
 
   return (
     <Ecran titre={convention?.entreprise || t('app.convention.titre')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
@@ -126,27 +125,7 @@ export default function Convention() {
                 <Ligne libelle={t('app.convention.telephone')} valeur={tuteur.telephone} />
               </View>
             ) : null}
-            {suivi ? (
-              <View className="gap-3 rounded-petit bg-cellule p-4">
-                <Text className="font-demi text-base text-lettre" accessibilityRole="header">{t('app.convention.suivi')}</Text>
-                <Text className="font-texte text-base leading-6 text-lettre">
-                  {taux?.taux == null ? t('app.convention.tauxVide') : t('app.convention.taux', { taux: taux.taux })}
-                </Text>
-                {(suivi.jalons ?? []).map((jalon) => (
-                  <Text key={jalon.type} className="font-texte text-base leading-6 text-lettre">
-                    {t(`app.convention.jalons.${jalon.type}`, { defaultValue: jalon.type })}
-                    {jalon.prevu_le ? `, ${t('app.convention.prevu', { date: jour(jalon.prevu_le, i18n.language) })}` : ''}
-                    {jalon.fait_le ? `, ${t('app.convention.fait', { date: jour(jalon.fait_le, i18n.language) })}` : ''}
-                    {jalon.en_retard ? `, ${t('app.convention.enRetard')}` : ''}
-                  </Text>
-                ))}
-                {(suivi.presences ?? []).map((presence) => (
-                  <Text key={presence.id} className="font-texte text-base leading-6 text-lettre">
-                    {[jour(presence.date, i18n.language), t(`app.convention.demi.${presence.demi_journee}`, { defaultValue: presence.demi_journee }), t(`app.convention.presences.${presence.statut}`, { defaultValue: presence.statut }), presence.motif].filter(Boolean).join(', ')}
-                  </Text>
-                ))}
-              </View>
-            ) : null}
+            {suivi ? <SuiviStage suivi={suivi} /> : null}
             {cle && convention ? <ErreurAnnoncee>{t(`app.convention.${cle}`)}</ErreurAnnoncee> : null}
             {actions.modifier ? (
               <Appui onPress={() => router.push({ pathname: '/stage/moi/saisie', params: { id: String(id) } })} disabled={occupe} accessibilityRole="button" className="min-h-12 items-center justify-center">

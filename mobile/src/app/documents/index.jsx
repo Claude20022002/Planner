@@ -1,9 +1,8 @@
-// Rôle : Mes documents. Demandes en cours, documents prêts, puis le bouton pour en demander un.
+// Rôle : Mes documents. Demandes en cours, documents prêts, puis le bouton pour en demander un, fixe en bas (en tête quand la liste est vide).
 import { useCallback, useState } from 'react';
 import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran from '../../board/Ecran';
 import { ecrireCache, lireCache } from '../../cache';
@@ -15,6 +14,8 @@ import { listerDemandes } from '../../documents/demandesApi';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import EtatLecture from '../../ui/EtatLecture';
+import PiedAction from '../../ui/PiedAction';
+import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 
 function Carte({ demande, tx, langue, empile, onPress }) {
   const motif = motifDe(langue, demande.etat, demande);
@@ -50,7 +51,6 @@ export default function MesDocuments() {
   const router = useRouter();
   const { i18n, t } = useTranslation();
   const { width, fontScale } = useWindowDimensions();
-  const margeBas = useSafeAreaInsets().bottom + 16;
   const tx = textesDemandes(i18n.language);
   const { empile } = dispositionDemande(width, fontScale);
   const [liste, setListe] = useState([]);
@@ -80,12 +80,13 @@ export default function MesDocuments() {
 
   useFocusEffect(useCallback(() => { charger(); }, [charger]));
 
+  const demander = () => router.push('/documents/demander');
   const rang = rangerDemandes(liste);
   const vide = !etat.chargement && liste.length === 0 && !etat.erreur;
 
   return (
     <Ecran titre={tx.titre} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
-      <ScrollView contentContainerStyle={{ paddingBottom: margeBas }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 16 }}>
         {etat.horsLigne ? (
           <EtatLecture etat="horsLigne" phrase={etat.heure ? tx.copieA(etat.heure) : tx.copie} heure={etat.heure || undefined} libelleReessayer={t('app.tableau.reessayer')} onReessayer={charger} />
         ) : null}
@@ -95,10 +96,9 @@ export default function MesDocuments() {
         <Rubrique titre={tx.cours} demandes={rang.cours} tx={tx} langue={i18n.language} empile={empile} onOuvrir={(id) => router.push(`/demandes/${id}`)} />
         <Rubrique titre={tx.prets} demandes={rang.prets} tx={tx} langue={i18n.language} empile={empile} onOuvrir={(id) => router.push(`/demandes/${id}`)} />
         <Rubrique titre={tx.terminees} demandes={rang.terminees} tx={tx} langue={i18n.language} empile={empile} onOuvrir={(id) => router.push(`/demandes/${id}`)} />
-        <Appui onPress={() => router.push('/documents/demander')} accessibilityRole="button" className="mx-4 mt-4 min-h-12 items-center justify-center rounded-pilule bg-accent px-4">
-          <Text className="font-demi text-base text-sur-accent">{tx.demander}</Text>
-        </Appui>
+        {vide ? <BoutonEnvoi titre={tx.demander} onPress={demander} classe="px-4 pt-2" /> : null}
       </ScrollView>
+      {vide ? null : <PiedAction libelle={tx.demander} onPress={demander} />}
     </Ecran>
   );
 }

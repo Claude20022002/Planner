@@ -13,9 +13,10 @@ import { estEnCours, lieuSeance } from './lieu';
 
 /**
  * La séance en cours est cernée de la couleur d'action et porte une pastille « En cours » ; une
- * séance annulée est barrée et pâlie. Le texte de l'étiquette d'accessibilité dit tout, l'état compris.
+ * séance annulée est barrée et pâlie. `groupee` : une ligne d'un Groupe (accueil), qui porte l'arrondi et les filets ;
+ * la pastille dit seule « En cours ». Le texte de l'étiquette d'accessibilité dit tout, l'état compris.
  */
-export default function CarteSeance({ seance: s, onPress }) {
+export default function CarteSeance({ seance: s, onPress, groupee = false }) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const { couleurs } = theme;
@@ -23,13 +24,14 @@ export default function CarteSeance({ seance: s, onPress }) {
   const special = estChangee(s.status);
   const enCours = estEnCours(s, maintenantEcole());
   const lieu = lieuSeance(s, t);
+  const cadre = groupee ? 'px-4 py-3' : `mx-4 mb-2 rounded-petit border p-3 ${enCours ? 'border-accent' : 'border-transparent'}`;
   const etat = special ? t(`status.${s.status}`) : enCours ? t('app.semaine.enCours') : null;
   return (
     <Appui
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${deA(s.startLabel, s.endLabel, i18n.language, { majuscule: true })}, ${s.course}${s.courseType ? `, ${s.courseType}` : ''}${lieu ? `, ${lieu}` : ''}${s.teacher ? `, ${s.teacher}` : ''}${etat ? `, ${etat}` : ''}`}
-      className={enCours ? 'mx-4 mb-2 min-h-[72px] flex-row items-center gap-3 rounded-petit border border-accent p-3' : 'mx-4 mb-2 min-h-[72px] flex-row items-center gap-3 rounded-petit border border-transparent p-3'}
+      className={`min-h-[72px] flex-row items-center gap-3 ${cadre}`}
       style={{ backgroundColor: `${lineColor(s.courseCode)}${annule ? '14' : theme.sombre ? '33' : '18'}` }}
     >
       <View className="flex-1 gap-0.5">

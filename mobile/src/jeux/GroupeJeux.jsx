@@ -54,7 +54,7 @@ export default function GroupeJeux({ jeux, langue, ouvrir }) {
                   <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{carte.domaine}</Text>
                   <Text className="mt-1 font-texte text-sm leading-5 text-lettre">{carte.accroche}</Text>
                   <View className="mt-2 h-1.5 overflow-hidden rounded-pilule bg-filet">
-                    <View className="h-1.5 rounded-pilule bg-en-cours" style={{ width: largeur }} />
+                    <View className="h-1.5 rounded-pilule bg-accent" style={{ width: largeur }} />
                   </View>
                   <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{progression}</Text>
                 </View>

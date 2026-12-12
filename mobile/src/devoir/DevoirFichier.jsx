@@ -8,9 +8,13 @@ import Ecran, { Message } from '../board/Ecran';
 import { planner } from '../api/client';
 import { formaterPoids } from '../apercu/signatures';
 import Appui from '../ui/Appui';
+import BoutonEnvoi from '../formulaire/BoutonEnvoi';
 import BoutonEntete from '../ui/BoutonEntete';
+import ErreurAnnoncee from '../ui/ErreurAnnoncee';
+import ProgressionEnvoi from '../ui/ProgressionEnvoi';
 import { SqueletteListe } from '../ui/Squelette';
-import { choisirCopie, envoyerCopie } from './copie';
+import { choisirCopie } from './copie';
+import useEnvoiCopie from './useEnvoiCopie';
 
 const ouvrirApercu = (router, id, source, fichier) => router.push({
   pathname: '/apercu',
@@ -23,32 +27,46 @@ export default function DevoirFichier() {
   const { id } = useLocalSearchParams();
   const [detail, setDetail] = useState(null);
   const [erreur, setErreur] = useState('');
-  const [envoi, setEnvoi] = useState(false);
+  const [attente, setAttente] = useState(null); // copie choisie, pas encore arrivée : un échec la garde
+  const copie = useEnvoiCopie();
 
+  const lire = useCallback(() => planner(`/devoirs/${encodeURIComponent(id)}/fichier`), [id]);
   const charger = useCallback(() => {
-    planner(`/devoirs/${encodeURIComponent(id)}/fichier`).then(
+    lire().then(
       (d) => { setDetail(d); setErreur(''); },
       () => setErreur(t('app.devoirs.erreur'))
     );
-  }, [id, t]);
+  }, [lire, t]);
+  /** Relecture discrète : le message de l'envoi reste à l'écran */
+  const relire = () => lire().then(setDetail, () => {});
 
   useEffect(() => {
     if (/^\d{1,10}$/.test(String(id ?? ''))) charger();
   }, [id, charger]);
 
+  const partir = async (choisi) => {
+    setErreur('');
+    setAttente(choisi);
+    const fait = await copie.envoyer(id, choisi);
+    if (fait.ok) setAttente(null);
+    else if (fait.raison === 'signature') {
+      setAttente(null);
+      setErreur(t('app.devoirs.signature'));
+      return;
+    } else setErreur(t(fait.raison === 'arrete' ? 'app.devoirs.envoiArrete' : 'app.devoirs.envoiErreur'));
+    // Après un arrêt aussi : la copie a pu arriver juste avant, l'écran montre ce que le serveur a
+    if (fait.ok || fait.raison === 'arrete') relire();
+  };
+
   const rendre = async () => {
     setErreur('');
     const choisi = await choisirCopie();
-    if (!choisi.ok) {
-      if (choisi.raison === 'signature') setErreur(t('app.devoirs.signature'));
-      else if (choisi.raison === 'echec') setErreur(t('app.devoirs.erreur'));
+    if (choisi.ok) {
+      await partir(choisi);
       return;
     }
-    setEnvoi(true);
-    const envoiFait = await envoyerCopie(id, choisi);
-    setEnvoi(false);
-    if (!envoiFait.ok) setErreur(t(envoiFait.raison === 'signature' ? 'app.devoirs.signature' : 'app.devoirs.erreur'));
-    else charger();
+    if (choisi.raison === 'signature') setErreur(t('app.devoirs.signature'));
+    else if (choisi.raison === 'echec') setErreur(t('app.devoirs.lectureErreur'));
   };
 
   const d = detail?.devoir;
@@ -60,7 +78,7 @@ export default function DevoirFichier() {
   return (
     <Ecran titre={t('app.devoirs.titre')} retour={retour} espaces={false}>
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
-        {erreur ? <Message>{erreur}</Message> : null}
+        {erreur && !d ? <Message>{erreur}</Message> : null}
         {!detail && !erreur ? <View className="px-4 pt-4"><SqueletteListe libelle={t('app.commun.chargement')} /></View> : null}
         {d ? (
           <View className="gap-3 px-4 pt-4">
@@ -80,9 +98,16 @@ export default function DevoirFichier() {
               </Appui>
             ) : null}
             {note == null ? (
-              <Appui onPress={rendre} disabled={envoi} accessibilityRole="button" className={`min-h-12 items-center justify-center rounded-pilule bg-accent ${envoi ? 'opacity-60' : ''}`}>
-                <Text className="font-gras text-lg text-sur-accent">{t('app.devoirs.rendre')}</Text>
-              </Appui>
+              <View className="mt-2 gap-3">
+                <ErreurAnnoncee>{erreur}</ErreurAnnoncee>
+                {attente && !copie.envoi ? <BoutonEnvoi titre={t('app.devoirs.renvoyer', { nom: attente.nom })} onPress={() => partir(attente)} /> : null}
+                {attente && !copie.envoi ? (
+                  <Appui onPress={rendre} accessibilityRole="button" className="min-h-12 items-center justify-center rounded-pilule border border-bord px-5">
+                    <Text className="font-demi text-base text-lettre">{t('app.devoirs.autreFichier')}</Text>
+                  </Appui>
+                ) : <BoutonEnvoi titre={t('app.devoirs.rendre')} onPress={rendre} envoi={copie.envoi} />}
+                <ProgressionEnvoi pourcent={copie.pourcent} onArreter={copie.arretable ? copie.arreter : undefined} />
+              </View>
             ) : null}
           </View>
         ) : null}

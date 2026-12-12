@@ -34,7 +34,7 @@ export default function Resultats() {
   const nombre = (n) => Number(n ?? 0).toLocaleString(i18n.language === 'en' ? 'en-GB' : 'fr-FR');
   const p = donnees?.partie;
   const meilleure = Math.max(1, ...(donnees?.equipes ?? []).map((e) => e.moyenne));
-  const teintes = [couleurs.lettre, couleurs.enCours, couleurs.lettreAttenuee];
+  const teintes = [couleurs.lettre, couleurs.accent, couleurs.lettreAttenuee];
   const retour = (
     <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
   );
@@ -78,7 +78,7 @@ export default function Resultats() {
                         <Text className="font-texte text-sm text-lettre-attenuee">{t('app.resultats.moyenne', { moyenne: nombre(e.moyenne), count: e.joueurs })}</Text>
                       </View>
                       <View className="h-2 overflow-hidden rounded-pilule bg-filet">
-                        <View className="h-2 rounded-pilule" style={{ width: `${Math.round((100 * e.moyenne) / meilleure)}%`, backgroundColor: e.rang === 1 ? couleurs.enCours : couleurs.lettreAttenuee }} />
+                        <View className="h-2 rounded-pilule" style={{ width: `${Math.round((100 * e.moyenne) / meilleure)}%`, backgroundColor: e.rang === 1 ? couleurs.accent : couleurs.lettreAttenuee }} />
                       </View>
                     </View>
                   </View>

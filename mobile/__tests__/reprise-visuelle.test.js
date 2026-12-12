@@ -139,7 +139,7 @@ test('Ressources et le Compte jouent la cascade une seule fois par écran', () =
 test('Ressources garde les lignes de menu et dit quand la liste est vide', () => {
   const ressources = lire('app', '(onglets)', 'ressources.jsx');
   expect(ressources).toMatch(/LigneMenu/);
-  expect(ressources).toMatch(/gap-3/);
+  expect(ressources).toMatch(/<Groupe/);
   expect(ressources).toMatch(/textesRessources/);
   expect(textesRessources('fr').vide.length).toBeGreaterThan(0);
   expect(textesRessources('en').vide).not.toBe(textesRessources('fr').vide);

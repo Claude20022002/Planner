@@ -25,6 +25,7 @@ import Icone from '../../ui/Icone';
 import { SqueletteListe } from '../../ui/Squelette';
 import { DEVOIRS_ACTIFS, DEVOIRS_FICHIER_ACTIFS } from '../../../../shared/fonctions.js';
 import DevoirFichier from '../../devoir/DevoirFichier';
+import { garderBrouillon, lireBrouillon, oublierBrouillon } from '../../devoir/brouillon';
 import { jourEtHeure } from '../../quand';
 
 const reponseInitiale = (q) => {
@@ -120,13 +121,18 @@ function Devoir() {
   const [reponses, setReponses] = useState([]);
   const [envoi, setEnvoi] = useState(false);
   const [echecRendu, setEchecRendu] = useState(false);
+  const [repris, setRepris] = useState(false);
 
   const charger = useCallback(
     () =>
       chargerDevoir(id).then(
-        (d) => {
+        async (d) => {
+          const modifiable = !d.rendu && d.devoir?.ouvert;
+          if (!modifiable) oublierBrouillon(id);
+          const brouillon = modifiable ? await lireBrouillon(id, d.questions) : null;
+          setRepris(Boolean(brouillon));
+          setReponses(brouillon ?? (d.questions ?? []).map((q) => (d.rendu ? q.ma_reponse : reponseInitiale(q))));
           setDonnees(d);
-          setReponses((d.questions ?? []).map((q) => (d.rendu ? q.ma_reponse : reponseInitiale(q))));
         },
         () => setErreur(true)
       ),
@@ -138,6 +144,12 @@ function Devoir() {
 
   const d = donnees?.devoir;
   const fige = Boolean(donnees?.rendu) || (d && !d.ouvert);
+  // Chaque réponse est gardée sur le téléphone jusqu'au rendu (G5-7)
+  const repondre = (index, valeur) => {
+    const suite = reponses.map((x, j) => (j === index ? valeur : x));
+    setReponses(suite);
+    garderBrouillon(id, donnees.questions, suite);
+  };
   const date = (iso) => jourEtHeure(iso, i18n.language, { weekday: 'long', day: 'numeric', month: 'long' });
 
   const rendre = () =>
@@ -150,6 +162,7 @@ function Devoir() {
           setEchecRendu(false);
           try {
             await rendreDevoir(id, reponses);
+            await oublierBrouillon(id);
             await charger();
           } catch {
             setEchecRendu(true);
@@ -187,6 +200,8 @@ function Devoir() {
           ) : null}
           {donnees?.rendu && d.ouvert ? <Message discret>{t('app.devoirs.correctionApres', { date: date(d.date_limite) })}</Message> : null}
 
+          {repris && !fige ? <Message discret>{t('app.devoirs.repris')}</Message> : null}
+
           {(donnees?.questions ?? []).map((q, i) => (
             <View key={q.index} className="mx-4 mt-3.5 gap-2 rounded-carte border border-filet bg-cellule p-3.5">
               <View className="flex-row items-start gap-2.5">
@@ -203,7 +218,7 @@ function Devoir() {
                   </View>
                 ) : null}
               </View>
-              <Saisie question={q} valeur={reponses[i] ?? reponseInitiale(q)} fige={fige} changer={(v) => setReponses((r) => r.map((x, j) => (j === i ? v : x)))} />
+              <Saisie question={q} valeur={reponses[i] ?? reponseInitiale(q)} fige={fige} changer={(v) => repondre(i, v)} />
               {q.attendue !== undefined && texteAttendu(q) ? <Text className="font-demi text-sm text-en-cours">{t('app.devoirs.attendue', { reponse: texteAttendu(q) })}</Text> : null}
             </View>
           ))}

@@ -19,6 +19,7 @@ import { CIBLE_TACTILE, useTheme } from '../../theme';
 import Apparition, { useCascade } from '../../ui/Apparition';
 import Appui from '../../ui/Appui';
 import BoutonCompte from '../../ui/BoutonCompte';
+import Groupe from '../../ui/Groupe';
 import Icone from '../../ui/Icone';
 import EtatLecture from '../../ui/EtatLecture';
 import { useMargeOnglets } from '../../verre/Verre';
@@ -92,18 +93,22 @@ export default function Accueil() {
         {duJour.length > 0 ? (
           <View>
             <Text className="px-4 pb-1.5 pt-5 font-demi text-sm text-lettre-attenuee" accessibilityRole="header">{t('app.tableau.aujourdhui')}</Text>
-            {duJour.map((s, i) => (
-              <Apparition key={s.id} cle={CASCADE} rang={rangSeances + i}><CarteSeance seance={s} onPress={() => ouvrir(s)} /></Apparition>
-            ))}
+            <Groupe>
+              {duJour.map((s, i) => (
+                <Apparition key={s.id} cle={CASCADE} rang={rangSeances + i}><CarteSeance groupee seance={s} onPress={() => ouvrir(s)} /></Apparition>
+              ))}
+            </Groupe>
           </View>
         ) : null}
 
         {prochainJour ? (
           <View>
             <Text className="px-4 pb-1.5 pt-5 font-demi text-sm capitalize text-lettre-attenuee" accessibilityRole="header">{formatDayLabel(prochainJour.date, i18n.language)}</Text>
-            {prochainJour.items.map((s, i) => (
-              <Apparition key={s.id} cle={CASCADE} rang={rangSeances + duJour.length + i}><CarteSeance seance={s} onPress={() => ouvrir(s)} /></Apparition>
-            ))}
+            <Groupe>
+              {prochainJour.items.map((s, i) => (
+                <Apparition key={s.id} cle={CASCADE} rang={rangSeances + duJour.length + i}><CarteSeance groupee seance={s} onPress={() => ouvrir(s)} /></Apparition>
+              ))}
+            </Groupe>
           </View>
         ) : null}
 

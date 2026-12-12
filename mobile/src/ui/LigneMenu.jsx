@@ -1,4 +1,4 @@
-// Rôle : ligne d'une rubrique (Études, Ressources) : icône, titre, phrase d'aide, chevron ; toute la ligne se touche.
+// Rôle : ligne d'une rubrique (Études, Ressources) : icône, titre, phrase d'aide, chevron ; toute la ligne se touche. Se pose dans un Groupe, qui porte le fond et les filets.
 import { Text, View } from 'react-native';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { useTheme } from '../theme';
@@ -9,7 +9,7 @@ import Icone from './Icone';
 export default function LigneMenu({ icone, titre, aide, onPress }) {
   const { couleurs } = useTheme();
   return (
-    <Appui onPress={onPress} accessibilityRole="button" accessibilityLabel={aide ? `${titre}. ${aide}` : titre} className="flex-row items-center gap-4 bg-cellule rounded-petit px-4 py-3 min-h-[64px]">
+    <Appui onPress={onPress} accessibilityRole="button" accessibilityLabel={aide ? `${titre}. ${aide}` : titre} className="flex-row items-center gap-4 px-4 py-3 min-h-[64px]">
       <View className="w-10 h-10 rounded-pilule bg-fond items-center justify-center">
         <Icone de={icone} couleur={couleurs.accent} />
       </View>

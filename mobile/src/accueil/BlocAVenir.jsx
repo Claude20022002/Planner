@@ -18,6 +18,7 @@ import { heure, jour } from '../quand';
 import { useTheme } from '../theme';
 import Apparition from '../ui/Apparition';
 import Appui from '../ui/Appui';
+import Groupe from '../ui/Groupe';
 import Icone from '../ui/Icone';
 import { textesAccueil } from './textes';
 
@@ -76,21 +77,23 @@ export default function BlocAVenir({ elements, annonces, cascade, rang = 0 }) {
       {elements.length > 0 ? (
         <View>
           <Titre>{tx.aVenir}</Titre>
-          {elements.map((l, i) => (
-            <Apparition key={l.cle} cle={cascade} rang={rang + i}>
-              <Appui onPress={() => ouvrir(l)} accessibilityRole="button" accessibilityLabel={`${l.titre}. ${detail(l)}`} className="mx-4 mb-2 min-h-[72px] flex-row items-center gap-3 rounded-petit bg-cellule p-3">
-                <TuileDate iso={l.date} langue={langue} couleur={couleurType(l.type)} />
-                <View className="flex-1">
-                  <Text className="font-demi text-base text-lettre" numberOfLines={2}>{l.titre}</Text>
-                  <View className="mt-0.5 flex-row items-center gap-1.5">
-                    <Icone de={ICONE_TYPE[l.type] ?? CalendarOff} taille={15} couleur={couleurType(l.type)} />
-                    <Text className="flex-1 font-texte text-sm text-lettre-attenuee" numberOfLines={2}>{detail(l)}</Text>
+          <Groupe>
+            {elements.map((l, i) => (
+              <Apparition key={l.cle} cle={cascade} rang={rang + i}>
+                <Appui onPress={() => ouvrir(l)} accessibilityRole="button" accessibilityLabel={`${l.titre}. ${detail(l)}`} className="min-h-[72px] flex-row items-center gap-3 px-4 py-3">
+                  <TuileDate iso={l.date} langue={langue} couleur={couleurType(l.type)} />
+                  <View className="flex-1">
+                    <Text className="font-demi text-base text-lettre" numberOfLines={2}>{l.titre}</Text>
+                    <View className="mt-0.5 flex-row items-center gap-1.5">
+                      <Icone de={ICONE_TYPE[l.type] ?? CalendarOff} taille={15} couleur={couleurType(l.type)} />
+                      <Text className="flex-1 font-texte text-sm text-lettre-attenuee" numberOfLines={2}>{detail(l)}</Text>
+                    </View>
                   </View>
-                </View>
-                <Icone de={ChevronRight} taille={18} couleur={couleurs.lettreAttenuee} />
-              </Appui>
-            </Apparition>
-          ))}
+                  <Icone de={ChevronRight} taille={18} couleur={couleurs.lettreAttenuee} />
+                </Appui>
+              </Apparition>
+            ))}
+          </Groupe>
         </View>
       ) : null}
 
@@ -98,27 +101,29 @@ export default function BlocAVenir({ elements, annonces, cascade, rang = 0 }) {
         <View>
           <Titre
             action={(
-              <Appui onPress={() => router.push('/alertes')} accessibilityRole="link" className="min-h-[44px] justify-center">
+              <Appui onPress={() => router.push('/annonces')} accessibilityRole="link" className="min-h-[44px] justify-center">
                 <Text className="font-demi text-sm text-accent">{tx.toutVoir}</Text>
               </Appui>
             )}
           >
             {tx.annonces}
           </Titre>
-          {annonces.map((a, i) => (
-            <Apparition key={a.id} cle={cascade} rang={rang + elements.length + i}>
-              <Appui onPress={() => router.push(`/annonce/${a.id}`)} accessibilityRole="button" accessibilityLabel={`${a.titre}${a.lu_le ? '' : `. ${tx.nonLue}`}`} className="mx-4 mb-2 min-h-[64px] flex-row items-center gap-3 rounded-petit bg-cellule p-3">
-                <View className="h-10 w-10 items-center justify-center rounded-pilule bg-fond">
-                  <Icone de={Megaphone} taille={20} couleur={couleurs.accent} />
-                </View>
-                <View className="flex-1">
-                  <Text className={a.lu_le ? 'font-texte text-base text-lettre' : 'font-demi text-base text-lettre'} numberOfLines={2}>{a.titre}</Text>
-                  {a.corps ? <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee" numberOfLines={1}>{a.corps}</Text> : null}
-                </View>
-                {a.lu_le ? null : <View className="h-2.5 w-2.5 rounded-pilule bg-accent" />}
-              </Appui>
-            </Apparition>
-          ))}
+          <Groupe>
+            {annonces.map((a, i) => (
+              <Apparition key={a.id} cle={cascade} rang={rang + elements.length + i}>
+                <Appui onPress={() => router.push(`/annonce/${a.id}`)} accessibilityRole="button" accessibilityLabel={`${a.titre}${a.lu_le ? '' : `. ${tx.nonLue}`}`} className="min-h-[64px] flex-row items-center gap-3 px-4 py-3">
+                  <View className="h-10 w-10 items-center justify-center rounded-pilule bg-fond">
+                    <Icone de={Megaphone} taille={20} couleur={couleurs.accent} />
+                  </View>
+                  <View className="flex-1">
+                    <Text className={a.lu_le ? 'font-texte text-base text-lettre' : 'font-demi text-base text-lettre'} numberOfLines={2}>{a.titre}</Text>
+                    {a.corps ? <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee" numberOfLines={1}>{a.corps}</Text> : null}
+                  </View>
+                  {a.lu_le ? null : <View className="h-2.5 w-2.5 rounded-pilule bg-accent" />}
+                </Appui>
+              </Apparition>
+            ))}
+          </Groupe>
         </View>
       ) : null}
     </View>

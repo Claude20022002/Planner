@@ -82,10 +82,12 @@ test('à 320 px et texte à 200 %, la carte s’empile et le bouton reste à hau
   expect(dispositionDemande(320, 2)).toEqual({ empile: true, hauteurBouton: HAUTEUR_DOIGT });
   expect(HAUTEUR_DOIGT).toBeGreaterThanOrEqual(48);
   expect(dispositionDemande(400, 1).empile).toBe(false);
+  expect(lire('ui', 'PiedAction.jsx')).toMatch(/min-h-12/);
   for (const parties of [['app', 'documents', 'index.jsx'], ['app', 'documents', 'demander.jsx'], ['app', 'demandes', '[id].jsx']]) {
     const source = lire(...parties);
     expect(source).toMatch(/dispositionDemande/);
-    expect(source).toMatch(/min-h-12/);
+    // Le bouton de la liste est commun : PiedAction, fixe en bas de l'écran
+    expect(/min-h-12|<PiedAction/.test(source)).toBe(true);
     const plafonds = source.match(/maxFontSizeMultiplier=\{(\d+(?:\.\d+)?)\}/g) || [];
     for (const plafond of plafonds) expect(Number(plafond.match(/[\d.]+/)[0])).toBeGreaterThanOrEqual(2);
   }

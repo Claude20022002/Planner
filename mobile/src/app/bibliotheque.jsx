@@ -14,6 +14,7 @@ import BlocLiens from '../bibliotheque/BlocLiens';
 import CarteDocument from '../bibliotheque/CarteDocument';
 import { affichageLiens } from '../bibliotheque/liensEcole';
 import PanneauFiltres from '../bibliotheque/PanneauFiltres';
+import PucesFiltres from '../bibliotheque/PucesFiltres';
 import { aArchive, listeEnCache, poidsConnu } from '../bibliotheque/lire';
 import { ecrireCache, lireCache } from '../cache';
 import { ouvrirAdresse } from '../espaces/ouvrir';
@@ -176,6 +177,15 @@ export default function Bibliotheque() {
   }
 
   const filtresActifs = Boolean(type || idFiliere);
+  // Un filtre changé relit la liste : l'attente se montre tout de suite
+  const filtrer = (changer) => {
+    setEtat((e) => ({ ...e, chargement: true, erreur: false }));
+    changer();
+  };
+  const choisis = [
+    type ? { cle: 'type', nom: t(`app.bibliotheque.types.${type}`), onRetirer: () => filtrer(() => setType(null)) } : null,
+    idFiliere ? { cle: 'filiere', nom: filieres.find((f) => f.id === idFiliere)?.nom ?? t('app.bibliotheque.filiere'), onRetirer: () => filtrer(() => setIdFiliere(null)) } : null,
+  ].filter(Boolean);
   const heureCopie = etat.heure ? jourEtHeure(etat.heure, i18n?.language) : '';
 
   const archives = vue === 'documents' && aArchive(lot.liste) ? lot.liste.filter((document) => document.type === 'archive') : [];
@@ -215,8 +225,9 @@ export default function Bibliotheque() {
             </View>
             <Appui onPress={() => setPanneau(true)} accessibilityRole="button" accessibilityLabel={t('app.bibliotheque.filtres')} className="mx-4 mb-1 mt-3 min-h-12 flex-row items-center gap-2 self-start rounded-pilule border border-filet px-4">
               <Icone de={SlidersHorizontal} taille={18} couleur={couleurs.lettre} />
-              <Text className="font-demi text-base text-lettre">{filtresActifs ? t('app.bibliotheque.filtresActifs') : t('app.bibliotheque.filtres')}</Text>
+              <Text className="font-demi text-base text-lettre">{t('app.bibliotheque.filtres')}</Text>
             </Appui>
+            <PucesFiltres filtres={choisis} />
           </>
         ) : null}
         {etat.chargement ? <EtatLecture etat="chargement" nombreSquelette={4} libelleChargement={t('app.commun.chargement')} /> : null}
@@ -262,9 +273,9 @@ export default function Bibliotheque() {
         filieres={filieres}
         type={type}
         idFiliere={idFiliere}
-        onType={(valeur) => { setEtat((e) => ({ ...e, chargement: true, erreur: false })); setType(valeur); }}
-        onFiliere={(valeur) => { setEtat((e) => ({ ...e, chargement: true, erreur: false })); setIdFiliere(valeur); }}
-        onEffacer={() => { setEtat((e) => ({ ...e, chargement: true, erreur: false })); setType(null); setIdFiliere(null); }}
+        onType={(valeur) => filtrer(() => setType(valeur))}
+        onFiliere={(valeur) => filtrer(() => setIdFiliere(valeur))}
+        onEffacer={() => filtrer(() => { setType(null); setIdFiliere(null); })}
         nombre={lot.total}
       />
     </Ecran>

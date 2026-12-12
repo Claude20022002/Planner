@@ -57,7 +57,7 @@ export const jour = (valeur, langue, options = COURT) => {
   const date = enDate(valeur);
   if (Number.isNaN(date.getTime())) return '';
   const texte = date.toLocaleDateString(localeEcran(langue), options);
-  return anglais(langue) ? texte : texte.replace(/(^|\s)1(?=\s)/, '$11er');
+  return anglais(langue) ? texte : texte.replace(/(^|\s)1(?=\s|$)/, '$11er');
 };
 
 /** « 3 déc., 8 h 30 » */

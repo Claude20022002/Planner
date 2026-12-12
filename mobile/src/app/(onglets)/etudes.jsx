@@ -1,6 +1,6 @@
 // Rôle : onglet Études (avenant 2, § 3) : le suivi de sa scolarité, une fois par semaine ; une ligne par rubrique.
 import { useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import BookOpen from 'lucide-react-native/icons/book-open';
@@ -13,6 +13,7 @@ import { sonderAbsences } from '../../etudes/justificatifsC';
 import { rubriquesEtudesVisibles } from '../../navigation/rubriques';
 import Apparition, { useCascade } from '../../ui/Apparition';
 import BoutonCompte from '../../ui/BoutonCompte';
+import Groupe from '../../ui/Groupe';
 import LigneMenu from '../../ui/LigneMenu';
 import { useMargeOnglets } from '../../verre/Verre';
 
@@ -36,13 +37,13 @@ export default function Etudes() {
     <Ecran titre={t('app.onglets.etudes')} droite={<BoutonCompte />}>
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas }}>
         {vide ? <Message>{textesEtudes(i18n.language).vide}</Message> : (
-          <View className="gap-3 px-4 pt-4">
+          <Groupe classe="mx-4 mt-4">
             {rubriques.map((r, index) => (
               <Apparition key={r.cle} cle={CASCADE} rang={index}>
                 <LigneMenu icone={ICONES[r.cle]} titre={t(`app.rubriques.${r.cle}.titre`)} aide={t(`app.rubriques.${r.cle}.aide`)} onPress={() => router.push(r.chemin)} />
               </Apparition>
             ))}
-          </View>
+          </Groupe>
         )}
       </ScrollView>
     </Ecran>
