@@ -5,7 +5,7 @@
 | Fait par | Claude (Opus 5.5) |
 | Chantier | MOB |
 | Dossier de travail | `..\travaux-planner\mob-ab-c` |
-| Dernier commit | `83bbbc1a` (codes de refus), puis cette fiche |
+| Dernier commit | `05734110` (« Déclarer ce téléphone »), puis cette fiche |
 
 ## Objectif de la session
 
@@ -24,6 +24,7 @@
 - `d4541d04` : retouches de la relecture des lots 7 et 8 (feuille fermée une seule fois, « Arrêter » retiré à 100 %, absences relues après un arrêt).
 - `0c361330` : `origin/main` (`c10bb7f4`) fusionnée, sans conflit.
 - `83bbbc1a` : les refus du serveur sont lus à leur code (29 nouveaux, #512) ; les phrases restent en repli pour un serveur plus ancien ou un code par défaut (`INTERDIT`, `CONFLIT`…). Deux cas de plus : une session expirée (401) n'est plus dite « Ce lien a expiré », et un refus de longueur sans nombre donne la phrase de l'écran.
+- `05734110` : après un scan refusé, « Déclarer ce téléphone » n'est proposé que si le compte est lié à un autre téléphone. Il l'était pour tout refus 409, même un appel fermé.
 
 ### Lot 9, ce qu'il faut savoir
 
@@ -35,7 +36,7 @@
 
 ## Vérifié
 
-- Mobile, à `83bbbc1a` : 113 suites, 844 tests passés (809 au lot 9). Avec l'ancien `refus/phrase.js`, 34 tests de `refus.test.js` échouent.
+- Mobile, à `05734110` : 113 suites, 845 tests passés (809 au lot 9). Avec l'ancien `refus/phrase.js`, 34 tests de `refus.test.js` échouent.
 - ESLint (`src`, `aides-test`) : 0 erreur, 4 avertissements connus.
 - `node scripts/verifier-neutre.mjs` : rien.
 - Tests vus en échec sans leur correctif : brouillon d'un devoir, roue d'un cours, jeton expiré, « Arrêter » à 100 %, absences relues, les deux cas de fermeture d'une feuille.
@@ -54,7 +55,6 @@
 ## Limites connues
 
 - Heures en anglais : 12 h ou 24 h d'après la région du téléphone. Le réglage « 24 h » d'Android n'est peut-être pas vu (pas de dépendance ajoutée pour cela, accord du coordinateur).
-- Après un scan refusé, « Déclarer ce téléphone » est proposé pour tout refus 409, donc aussi quand l'appel est fermé (`telephone/etat.js`). Les codes permettent maintenant de ne le proposer que pour un téléphone : non fait, hors de ce lot.
 - Pastille d'onglet placée en `left` et `translateX` : à revoir avec l'arabe (lot 11).
 - 1 rem vaut 14 px sur téléphone : corrigé au lot 12, dans un commit à part.
 
@@ -66,12 +66,12 @@
 
 ## État laissé
 
-- MOB-12 → en cours, branche `feat/mob-ab-c`, PR #457. Lots 1 à 10 et codes de refus faits ; lot 9 accepté par le coordinateur, codes de refus à relire.
+- MOB-12 → en cours, branche `feat/mob-ab-c`, PR #457. Lots 1 à 10 et codes de refus faits ; lot 9 accepté par le coordinateur, codes de refus aussi ; `telephone/etat.js` à relire.
 - Non commités, pas à moi, à laisser : `.agents/`, `backend/.expo/`, `skills-lock.json`.
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture des codes de refus par le coordinateur.
+1. Relecture de `05734110` par le coordinateur.
 2. Essai du chef sur téléphone.
 3. Lot 12 : échelle du texte et des espaces, texte courant à 17 px, plus de pas de 4 et 12 px, test qui refuse une classe hors de l'échelle. La correction du rem va dans un commit à part, avec des captures avant et après à 360, 390 et 412 px.
 
