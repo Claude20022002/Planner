@@ -1,6 +1,7 @@
 // Rôle : une absence, son état en icône et en texte, et la case si le dépôt est permis.
 import { Text, View } from 'react-native';
 import CalendarX from 'lucide-react-native/icons/calendar-x';
+import Check from 'lucide-react-native/icons/check';
 import CircleAlert from 'lucide-react-native/icons/circle-alert';
 import CircleCheck from 'lucide-react-native/icons/circle-check';
 import CircleX from 'lucide-react-native/icons/circle-x';
@@ -25,7 +26,7 @@ export default function LigneAbsence({ absence, coche, langue, tx, onPress }) {
   const peut = cochable(absence);
   const etat = tx.etats[absence.etat] || absence.etat;
   const motif = motifAffiche(absence);
-  const nom = [dateCourte(absence.date, langue), absence.heure_debut, absence.course || tx.seance].filter(Boolean).join(' · ');
+  const nom = [dateCourte(absence.date, langue), absence.heure_debut, absence.course || tx.seance].filter(Boolean).join(', ');
   return (
     <Appui
       onPress={peut ? onPress : undefined}
@@ -43,7 +44,7 @@ export default function LigneAbsence({ absence, coche, langue, tx, onPress }) {
         </View>
         {peut ? (
           <View className={`h-6 w-6 items-center justify-center rounded-petit border-2 ${coche ? 'border-accent bg-accent' : 'border-lettre'}`}>
-            {coche ? <Icone de={CircleCheck} taille={16} couleur={couleurs.surAccent || couleurs.fond} /> : null}
+            {coche ? <Icone de={Check} taille={16} couleur={couleurs.surAccent || couleurs.fond} /> : null}
           </View>
         ) : null}
       </View>
