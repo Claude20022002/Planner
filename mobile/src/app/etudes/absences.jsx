@@ -174,7 +174,7 @@ export default function EcranAbsences() {
                       disabled={retrait === depot.id}
                       accessibilityRole="button"
                       accessibilityLabel={tx.retirer}
-                      className="min-h-11 justify-center self-start rounded-pilule border border-lettre px-4 py-2"
+                      className="min-h-[44px] justify-center self-start rounded-pilule border border-lettre px-4 py-2"
                     >
                       <Text className="font-demi text-base text-lettre">{tx.retirer}</Text>
                     </Appui>
@@ -195,7 +195,7 @@ export default function EcranAbsences() {
             haptique
             accessibilityRole="button"
             accessibilityLabel={tx.joindre}
-            className="min-h-11 items-center justify-center rounded-pilule bg-accent px-5 py-3"
+            className="min-h-[44px] items-center justify-center rounded-pilule bg-accent px-5 py-3"
           >
             <Text className="font-demi text-base text-sur-accent">{tx.joindre}</Text>
           </Appui>

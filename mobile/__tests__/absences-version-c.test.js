@@ -86,6 +86,7 @@ test('l’instruction et la case sont lisibles, puis la barre fixe indique le ch
   expect(noeuds(liste, View, prefixe + 'joindre')).toHaveLength(0);
   const joindre = noeuds(rendu.root, View, prefixe + 'joindre')[0];
   expect(joindre.props.accessibilityRole).toBe('button');
+  expect(joindre.props.className).toContain('min-h-[44px]');
   act(() => joindre.props.onPress());
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/etudes/deposer', params: { seances: '12' } });
 });
@@ -101,7 +102,7 @@ test('un dépôt donne sa date et son nombre d’absences avant son état', () =
 test('rien n’est retiré avant la confirmation et Garder conserve le dépôt', async () => {
   const retirer = noeuds(rendu.root, View, prefixe + 'retirer')[0];
   expect(retirer.props.accessibilityRole).toBe('button');
-  expect(retirer.props.className).toContain('min-h-11');
+  expect(retirer.props.className).toContain('min-h-[44px]');
   act(() => retirer.props.onPress());
   const [titre, consequence, actions] = Alert.alert.mock.lastCall;
   expect(titre).toBe(prefixe + 'retirer');

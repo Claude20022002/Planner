@@ -76,6 +76,7 @@ test('le récapitulatif affiche le compte et les dates des seules absences chois
 test('enlever le fichier efface sa copie, montre le bouton désactivé et ne déclenche aucun envoi', async () => {
   await act(async () => { await bouton('pdf').props.onPress(); });
   expect(textes()).toContain(prefixe + 'choisi 1 ' + prefixe + 'kilo');
+  expect(bouton('enlever').props.className).toContain('min-h-[44px]');
   act(() => bouton('enlever').props.onPress());
   expect(effacerCopie).toHaveBeenCalledWith(PDF.uri);
   expect(bouton('enlever')).toBeUndefined();
