@@ -10,6 +10,7 @@ import LogOut from 'lucide-react-native/icons/log-out';
 import Settings from 'lucide-react-native/icons/settings';
 import { useAuth } from '../../auth/AuthContext';
 import '../../a/textes';
+import { annulerRappels } from '../../a/rappelsTelephone';
 import CarteChiffre from '../../a/CarteChiffre';
 import Confirmation from '../../a/Confirmation';
 import { Echec, Fraicheur } from '../../a/Etats';
@@ -102,6 +103,8 @@ export default function Moi() {
         renoncer={t('a.moi.rester')}
         onAgir={() => {
           setConfirmer(false);
+          // Les rappels de cours de ce compte ne sonnent plus après la déconnexion (A27)
+          annulerRappels().catch(() => {});
           deconnexion();
         }}
         onRenoncer={() => setConfirmer(false)}

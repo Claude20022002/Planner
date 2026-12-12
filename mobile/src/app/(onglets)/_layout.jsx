@@ -11,6 +11,7 @@ import PropositionAlertes from '../../alertes/PropositionAlertes';
 import { useTheme } from '../../theme';
 import { prechargerSemaines } from '../../semaine/prechargement';
 import '../../a/textes';
+import { actualiserRappels, annulerRappels } from '../../a/rappelsTelephone';
 import { ESPACE, RAYON, TAILLES, useStyleA, useTailleIcone } from '../../a/style';
 
 /**
@@ -53,15 +54,23 @@ export default function Onglets() {
   const { etat } = useAuth();
   const { palette } = useStyleA();
 
-  // MOB-06 : précharger les semaines à l'ouverture, puis au retour au premier plan
+  // MOB-06 : précharger les semaines à l'ouverture, puis au retour au premier plan ; de même,
+  // reprogrammer les rappels avant chaque cours (A27), annulés dès que la session se ferme
   useEffect(() => {
-    if (etat !== 'connecte') return undefined;
+    if (etat === 'chargement') return undefined;
+    if (etat !== 'connecte') {
+      annulerRappels().catch(() => {});
+      return undefined;
+    }
     prechargerSemaines({ forcer: true });
+    actualiserRappels(t).catch(() => {});
     const abonnement = AppState.addEventListener('change', (prochain) => {
-      if (prochain === 'active') prechargerSemaines();
+      if (prochain !== 'active') return;
+      prechargerSemaines();
+      actualiserRappels(t).catch(() => {});
     });
     return () => abonnement.remove();
-  }, [etat]);
+  }, [etat, t]);
 
   if (etat === 'chargement') return <View style={{ flex: 1, backgroundColor: palette.fond }} />;
   // Mot de passe provisoire : rien d'autre tant qu'il n'est pas changé (MOB-11)

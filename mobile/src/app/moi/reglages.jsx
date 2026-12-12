@@ -14,12 +14,13 @@ import '../../a/textes';
 import Choix from '../../a/Choix';
 import Ligne, { Groupe } from '../../a/Ligne';
 import Page from '../../a/Page';
+import ReglageRappel from '../../a/ReglageRappel';
 import { useStyleA } from '../../a/style';
 
 /**
  * Réglages, page de la pile ouverte depuis Moi (plan mob-version-a.md, § 4.1 et question 17 : l'ancien
  * onglet Compte). Apparence (automatique, clair, sombre) et langue en choix à pilules ; alertes des
- * changements (interrupteur) ; agenda du téléphone ; téléphone de l'appel ; version. Les textes sont
+ * changements (interrupteur) ; rappel avant chaque cours (A27) ; agenda du téléphone ; téléphone de l'appel ; version. Les textes sont
  * ceux de l'ancien Compte (i18n.js), déjà traduits. Le changement de mot de passe d'un compte
  * connecté n'a pas d'écran dans l'application (seul le premier accès, MOB-11) : il reste sur le site.
  */
@@ -69,6 +70,7 @@ export default function Reglages() {
           detail={t('app.compte.notificationsAide')}
           fin={<Switch value={alertes} disabled={occupe} onValueChange={basculerAlertes} trackColor={{ true: palette.accent, false: palette.filet }} accessibilityLabel={t('app.compte.notifications')} />}
         />
+        <ReglageRappel />
         <Ligne
           icone={CalendarPlus}
           libelle={t('app.compte.agendaAjouter')}
