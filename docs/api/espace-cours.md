@@ -54,9 +54,11 @@ En chemin historique, Planner contrôle le droit, la longueur et la forme du cor
 | 404 | Classe ou section introuvable ou non gérée par le compte |
 | 411 | `Content-Length` absent |
 | 413 | Corps de plus de 21 Mo, enveloppe comprise, ou fichier de plus de 20 Mo |
-| 429 | Plus de 30 dépôts en une heure pour le compte |
+| 429 | Plus de 30 dépôts en une heure pour le compte. En chemin natif seulement, 2 dépôts déjà en cours sur le serveur : « Trop de dépôts en cours sur le serveur : réessayez dans une minute. », code `DEPOTS_EN_COURS`, sans `Retry-After` |
 | 502 | Stockage ou StudyLib injoignable |
 | 503 | Stockage des fichiers non configuré sur le serveur (chemin natif) |
+
+**Dépôts en cours (chemin natif).** Le fichier d'un dépôt natif est gardé en mémoire pendant l'envoi. Le serveur en accepte donc 2 à la fois au plus. La place se prend après le droit, la longueur et la forme du corps, avant la lecture du corps. Elle se rend à la fin de la réponse, quelle qu'elle soit, ou à la coupure du client. Le compteur vaut pour une instance du serveur. Le limiteur des 30 dépôts par heure passe avant : un refus pour dépôts en cours compte dans les 30. Le chemin historique n'a pas cette borne, puisqu'il transmet le corps en flux.
 
 Un dépôt refusé ne crée ni support, ni document, ni fichier. Si le fichier est écrit puis que la base refuse l'enregistrement, le fichier est effacé.
 

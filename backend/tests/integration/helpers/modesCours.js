@@ -74,6 +74,10 @@ export const MODE_NATIF = {
         this.s3 = installerFauxS3();
         this.studylib = [];
         this.remettre = reglerStockageCours("bibliotheque");
+        this.pieger();
+    },
+    /** Pose le piège qui note tout appel à StudyLib (aussi après un passage par MODE_STUDYLIB). */
+    pieger() {
         definirClientStudyLib(async (url) => {
             this.studylib.push(url);
             throw new Error("StudyLib appelé en chemin natif");

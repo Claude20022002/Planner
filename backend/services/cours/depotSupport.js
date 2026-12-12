@@ -15,8 +15,37 @@ import { stockageNatif } from "./documentsCours.js";
  */
 
 /**
+ * Borne des dépôts natifs en cours (question 8 du plan, décision du chef du 12 déc.) : chacun garde
+ * son corps en mémoire, 21 Mo au plus, puis le décode. Au plus 2 à la fois pour une instance du
+ * serveur (compteur du processus), 429 au-delà. Le chemin historique, en flux, n'est pas borné.
+ */
+const DEPOTS_NATIFS_MAX = 2;
+let enCours = 0;
+
+/** Nombre de dépôts natifs en cours (lu par les tests). */
+export const depotsNatifsEnCours = () => enCours;
+
+/**
+ * Prend une place et la rend une seule fois, à la fin de la réponse ou à la coupure du client.
+ * Toute erreur ultérieure (next(err) compris) finit par une réponse ou une coupure : la place revient.
+ */
+const prendrePlace = (res) => {
+    if (enCours >= DEPOTS_NATIFS_MAX) throw new ErreurMetier("Trop de dépôts en cours sur le serveur : réessayez dans une minute.", 429, "DEPOTS_EN_COURS");
+    enCours += 1;
+    let rendue = false;
+    const rendre = () => {
+        if (rendue) return;
+        rendue = true;
+        enCours -= 1;
+    };
+    res.once("finish", rendre);
+    res.once("close", rendre);
+};
+
+/**
  * Premier maillon : `cibleDe(req)` vérifie le droit (404 sinon) et rend la cible, gardée dans
- * `req.depotCours` avec le chemin de stockage. Puis la longueur et la forme du corps.
+ * `req.depotCours` avec le chemin de stockage. Puis la longueur et la forme du corps, et en chemin
+ * natif une place parmi les dépôts en cours, avant toute lecture du corps.
  */
 export const preparerDepot = (cibleDe) => async (req, res, next) => {
     try {
@@ -25,7 +54,9 @@ export const preparerDepot = (cibleDe) => async (req, res, next) => {
         if (!req.get("Content-Length") || !Number.isFinite(taille) || taille <= 0) throw new ErreurMetier("Taille du fichier inconnue", 411);
         if (taille > TAILLE_MAX_DEPOT) throw new ErreurMetier("Fichier trop volumineux (20 Mo au plus)", 413);
         if (normaliserType(req.get("Content-Type")) !== "multipart/form-data") throw new ErreurMetier("Formulaire de dépôt attendu", 400);
-        req.depotCours = { ...cible, natif: stockageNatif() };
+        const natif = stockageNatif();
+        if (natif) prendrePlace(res);
+        req.depotCours = { ...cible, natif };
         next();
     } catch (erreur) {
         try {

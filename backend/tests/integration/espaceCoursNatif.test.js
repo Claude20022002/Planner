@@ -3,7 +3,8 @@ import { jest } from "@jest/globals";
 import app from "../../app.js";
 import { closeDatabase, loginAs, resetDatabase } from "./helpers/testApp.js";
 import { creerClasseCours } from "./helpers/classeCours.js";
-import { MODE_NATIF, reglerStockageCours } from "./helpers/modesCours.js";
+import { MODE_NATIF, MODE_STUDYLIB, reglerStockageCours } from "./helpers/modesCours.js";
+import { depotsNatifsEnCours } from "../../services/cours/depotSupport.js";
 import { creerPdf } from "../helpers/supports.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { ConfigurationEtablissement, Cours, DocumentBibliotheque, SectionCours, SupportCours } from "../../models/index.js";
@@ -119,6 +120,87 @@ describe("Dépôt natif", () => {
         expect([a.status, b.status]).toEqual([201, 201]);
         expect(await SectionCours.count({ where: { id_groupe: classe.td2.id_groupe } })).toBe(1);
         expect(a.body.id_section).toBe(b.body.id_section);
+    });
+});
+
+/** Dépôt dont le corps reste à moitié envoyé : la place est prise, la lecture attend la suite. */
+const suspendus = [];
+const depotSuspendu = () => {
+    const frontiere = "borne-question-8-7d1f0c9a";
+    const tete = `--${frontiere}\r\nContent-Disposition: form-data; name="title"\r\n\r\nSuspendu\r\n--${frontiere}\r\nContent-Disposition: form-data; name="file"; filename="s.pdf"\r\nContent-Type: application/pdf\r\n\r\n`;
+    const corps = Buffer.concat([Buffer.from(tete), PDF, Buffer.from(`\r\n--${frontiere}--\r\n`)]);
+    const requete = http.request({
+        port: serveur.address().port, path: `${classe.base}/fichiers`, method: "POST",
+        headers: { Cookie: `${prof.accessCookie}; csrf_token=${prof.csrf}`, "X-CSRF-Token": prof.csrf, "Content-Type": `multipart/form-data; boundary=${frontiere}`, "Content-Length": String(corps.length) },
+    });
+    const statut = new Promise((resoudre) => {
+        requete.on("response", (reponse) => { reponse.resume(); resoudre(reponse.statusCode); });
+        requete.on("error", () => resoudre("coupé"));
+    });
+    requete.write(corps.subarray(0, 100));
+    suspendus.push(requete);
+    return { statut, couper: () => requete.destroy(), finir: () => requete.end(corps.subarray(100)) };
+};
+/** Attend que le compteur des dépôts natifs en cours vaille `n` (2 s au plus). */
+const attendrePlaces = async (n) => {
+    for (let essai = 0; essai < 200 && depotsNatifsEnCours() !== n; essai += 1) await new Promise((r) => setTimeout(r, 10));
+    expect(depotsNatifsEnCours()).toBe(n);
+};
+
+describe("Borne des dépôts natifs en cours (question 8)", () => {
+    // Même si un test échoue, aucune requête ne reste ouverte (le serveur de test doit pouvoir fermer)
+    afterEach(() => suspendus.splice(0).forEach((requete) => requete.destroy()));
+
+    test("un troisième dépôt pendant deux lectures reçoit 429 sans rien écrire ; coupure et succès rendent la place", async () => {
+        const [a, b] = [depotSuspendu(), depotSuspendu()];
+        await attendrePlaces(2);
+        const avant = await compter();
+        mode.releverAppels();
+        const troisieme = await deposer(prof, `${classe.base}/fichiers`);
+        expect(troisieme.status).toBe(429);
+        expect(troisieme.body).toMatchObject({ message: "Trop de dépôts en cours sur le serveur : réessayez dans une minute.", code: "DEPOTS_EN_COURS" });
+        expect(troisieme.headers["retry-after"]).toBeUndefined();
+        expect(await compter()).toEqual(avant);
+        expect(mode.releverAppels()).toBe(0);
+        a.couper();
+        await attendrePlaces(1);
+        b.finir();
+        expect(await b.statut).toBe(201);
+        await attendrePlaces(0);
+        expect((await deposer(prof, `${classe.base}/fichiers`)).status).toBe(201);
+        await attendrePlaces(0);
+    });
+
+    test("la place revient après un refus 400, un 413 lu et une erreur passée par next(err)", async () => {
+        expect((await deposer(prof, `${classe.base}/fichiers`, { contenu: PNG, nom: "a.png", type: "image/png" })).status).toBe(400);
+        await attendrePlaces(0);
+        const gros = Buffer.concat([PDF, Buffer.alloc(20 * 1024 * 1024 + 1 - PDF.length)]);
+        expect((await deposer(prof, `${classe.base}/fichiers`, { contenu: gros })).status).toBe(413);
+        await attendrePlaces(0);
+        const espion = jest.spyOn(SupportCours, "create").mockRejectedValueOnce(new Error("panne SQL"));
+        expect((await deposer(prof, `${classe.base}/fichiers`)).status).toBe(500);
+        espion.mockRestore();
+        await attendrePlaces(0);
+        const [x, y] = await Promise.all([deposer(prof, `${classe.base}/fichiers`), deposer(prof, `${classe.base}/fichiers`)]);
+        expect([x.status, y.status]).toEqual([201, 201]);
+    });
+
+    test("chemin historique : aucune place prise, jamais ce 429", async () => {
+        const [a, b] = [depotSuspendu(), depotSuspendu()];
+        await attendrePlaces(2);
+        MODE_STUDYLIB.installer();
+        try {
+            const historique = await deposer(prof, `${classe.base}/fichiers`, { titre: "Par StudyLib" });
+            expect(historique.status).toBe(201);
+            expect(MODE_STUDYLIB.releverAppels()).toBe(1);
+            expect(depotsNatifsEnCours()).toBe(2);
+        } finally {
+            MODE_STUDYLIB.retirer();
+            mode.pieger();
+        }
+        a.couper();
+        b.couper();
+        await attendrePlaces(0);
     });
 });
 
