@@ -3,12 +3,16 @@
  * fetch ; après une coupure ou un lien expiré (403 du stockage), la page redemande un lien et reprend
  * par plages (`Range`), trois liens neufs au plus. Le fichier n'est rendu que complet, à la taille
  * annoncée. Si le tout premier essai échoue avant le premier octet (CORS fermé, ancien navigateur),
- * l'appelant passe l'adresse au navigateur, comme avant.
+ * l'adresse s'ouvre dans un nouvel onglet, comme avant ; si le navigateur bloque l'onglet, un message
+ * porte un lien vers le document (§ 9 ter).
  */
+import { createElement, useEffect, useState } from 'react';
 
 export const RENOUVELLEMENTS_MAX = 3;
 // Délai avant de libérer l'adresse du Blob : le navigateur doit d'abord avoir commencé l'enregistrement
 export const DELAI_LIBERATION_MS = 30_000;
+// Le lien signé vit 5 minutes : le message qui le porte se ferme avant (§ 9 ter, précision 1)
+export const DUREE_MESSAGE_LIEN_MS = 4 * 60_000;
 
 const EXTENSIONS = {
   'application/pdf': '.pdf',
@@ -132,3 +136,50 @@ export const enregistrerFichier = (blob, nom, { doc = document, urls = URL, atte
   lien.remove();
   attendre(() => urls.revokeObjectURL(adresse));
 };
+
+/**
+ * Ouvre l'adresse dans un nouvel onglet, sans lien vers cette page (`opener` coupé à la main :
+ * « noopener » ferait rendre null à window.open). Rend false si le navigateur bloque l'onglet.
+ */
+export const ouvrirDansOnglet = (url, { ouvrir = (...a) => window.open(...a) } = {}) => {
+  const fenetre = ouvrir('', '_blank');
+  if (!fenetre) return false;
+  fenetre.opener = null;
+  fenetre.location.href = url;
+  return true;
+};
+
+/**
+ * Message de l'onglet bloqué : une phrase et un lien « Ouvrir le document », nommé avec le titre du
+ * support pour le lecteur d'écran. Le lien est un nouveau geste : le navigateur ne le bloque pas.
+ * Le message retire lui-même le lien 4 minutes après son émission : le minuteur du Snackbar se met en
+ * pause au survol et quand la fenêtre perd le focus, et ne suffit donc pas à écarter un lien expiré.
+ */
+function MessageOngletBloque({ url, titre, t, limite }) {
+  const [valide, setValide] = useState(() => Date.now() < limite);
+  useEffect(() => {
+    if (!valide) return undefined;
+    const minuteur = setTimeout(() => setValide(false), Math.max(0, limite - Date.now()));
+    return () => clearTimeout(minuteur);
+  }, [valide, limite]);
+  if (!valide) return createElement('span', null, t('espaceCours.telechargement.lienExpire'));
+  return createElement(
+    'span',
+    null,
+    `${t('espaceCours.telechargement.ongletBloque')} `,
+    createElement(
+      'a',
+      {
+        href: url,
+        target: '_blank',
+        rel: 'noopener',
+        'aria-label': t('espaceCours.telechargement.ouvrirNom', { titre }),
+        style: { color: 'inherit', fontWeight: 600, textDecoration: 'underline' },
+      },
+      t('espaceCours.telechargement.ouvrir'),
+    ),
+  );
+}
+
+export const messageOngletBloque = ({ url, titre, t, emisA = Date.now() }) =>
+  createElement(MessageOngletBloque, { url, titre, t, limite: emisA + DUREE_MESSAGE_LIEN_MS });

@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { espaceCoursAPI } from '../services/espaceCours';
-import { enregistrerFichier, nomDeSecours, telechargerDocument } from '../services/telechargementSupport';
+import {
+  DUREE_MESSAGE_LIEN_MS,
+  enregistrerFichier,
+  messageOngletBloque,
+  nomDeSecours,
+  ouvrirDansOnglet,
+  telechargerDocument,
+} from '../services/telechargementSupport';
 import { useToast } from '../contexts/ToastContext';
 import { useConfirmation } from '../contexts/ConfirmationContext';
 import { ouvertureAVenir } from '../utils/ouverture';
@@ -48,7 +55,8 @@ export default function useEspaceCours(idCours, idGroupe, saisir) {
   };
 
   // Un document est lu par la page, qui reprend après une coupure avec un lien neuf (BIB-07a, § 9 bis) ;
-  // si le stockage refuse la page (CORS), l'adresse passe au navigateur, comme pour un lien.
+  // si le stockage refuse la page (CORS), l'adresse s'ouvre dans un nouvel onglet, comme avant (§ 9 ter) ;
+  // si le navigateur bloque l'onglet, la page reste sur le cours et un message porte le lien, 4 min au plus.
   const telecharger = async (support) => {
     try {
       const { blob, nom } = await telechargerDocument({
@@ -57,8 +65,10 @@ export default function useEspaceCours(idCours, idGroupe, saisir) {
       });
       enregistrerFichier(blob, nom ?? nomDeSecours(support));
     } catch (e) {
-      if (e.code === 'repli') window.location.assign(e.url);
-      else toast.error(e.code ? t(`espaceCours.telechargement.${e.code}`) : e.message);
+      if (e.code !== 'repli') toast.error(e.code ? t(`espaceCours.telechargement.${e.code}`) : e.message);
+      else if (!ouvrirDansOnglet(e.url)) {
+        toast.info(messageOngletBloque({ url: e.url, titre: support.titre, t }), { duration: DUREE_MESSAGE_LIEN_MS });
+      }
     }
   };
 

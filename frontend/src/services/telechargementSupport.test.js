@@ -1,11 +1,22 @@
 /**
  * Reprise du téléchargement d'un document de cours (BIB-07a, plan § 9 bis) : coupure, lien expiré,
  * lien neuf et plage ; abandon après trois liens ; taille fausse ; repli vers le navigateur ; nom du
- * fichier lu ou de secours ; adresse du Blob libérée après l'enregistrement.
+ * fichier lu ou de secours ; adresse du Blob libérée après l'enregistrement. Repli (§ 9 ter) : nouvel
+ * onglet sans opener, ou message avec un lien qui s'efface avant l'expiration du lien signé.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ErreurTelechargement, enregistrerFichier, nomDeSecours, nomDepuisEntete, telechargerDocument } from './telechargementSupport.js';
+import { renderToStaticMarkup } from 'react-dom/server';
+import {
+  DUREE_MESSAGE_LIEN_MS,
+  ErreurTelechargement,
+  enregistrerFichier,
+  messageOngletBloque,
+  nomDeSecours,
+  nomDepuisEntete,
+  ouvrirDansOnglet,
+  telechargerDocument,
+} from './telechargementSupport.js';
 
 const FICHIER = Uint8Array.from({ length: 5000 }, (_, i) => i % 251);
 const DISPOSITION = "attachment; filename*=UTF-8''cours%20r%C3%A9seaux.pdf";
@@ -94,4 +105,39 @@ test('enregistrement : un lien local cliqué, puis l\'adresse du Blob libérée 
   assert.deepEqual(journal, ['ajoute', 'clic', 'retire']);
   differe();
   assert.deepEqual(journal, ['ajoute', 'clic', 'retire', 'libere blob:essai']);
+});
+
+test('repli : nouvel onglet, opener coupé, puis l\'adresse', () => {
+  const fenetre = { opener: 'la page', location: { href: 'about:blank' } };
+  const appels = [];
+  const ouvert = ouvrirDansOnglet('https://fichiers.test/doc?lien=1', { ouvrir: (...a) => (appels.push(a), fenetre) });
+  assert.equal(ouvert, true);
+  assert.deepEqual(appels, [['', '_blank']]);
+  assert.equal(fenetre.opener, null);
+  assert.equal(fenetre.location.href, 'https://fichiers.test/doc?lien=1');
+});
+
+test('repli : onglet bloqué par le navigateur, false rendu et rien d\'autre', () => {
+  assert.equal(ouvrirDansOnglet('https://fichiers.test/doc?lien=1', { ouvrir: () => null }), false);
+});
+
+// Faux t : la clé, et le titre s'il est passé
+const t = (cle, valeurs) => (valeurs?.titre ? `${cle}(${valeurs.titre})` : cle);
+
+test('message de l\'onglet bloqué : lien vers l\'adresse, nouvel onglet, noopener, nommé avec le titre', () => {
+  const html = renderToStaticMarkup(messageOngletBloque({ url: 'https://fichiers.test/doc?lien=1&x=2', titre: 'Chapitre 1', t }));
+  assert.match(html, /href="https:\/\/fichiers\.test\/doc\?lien=1&amp;x=2"/);
+  assert.match(html, /target="_blank"/);
+  assert.match(html, /rel="noopener"/);
+  assert.match(html, /aria-label="espaceCours\.telechargement\.ouvrirNom\(Chapitre 1\)"/);
+  assert.match(html, /espaceCours\.telechargement\.ongletBloque/);
+});
+
+test('message de l\'onglet bloqué : plus de lien passé 4 minutes après son émission', () => {
+  assert.equal(DUREE_MESSAGE_LIEN_MS, 240_000);
+  const juste = renderToStaticMarkup(messageOngletBloque({ url: 'https://fichiers.test/d', titre: 'C', t, emisA: Date.now() - DUREE_MESSAGE_LIEN_MS + 5_000 }));
+  assert.match(juste, /<a /);
+  const passe = renderToStaticMarkup(messageOngletBloque({ url: 'https://fichiers.test/d', titre: 'C', t, emisA: Date.now() - DUREE_MESSAGE_LIEN_MS }));
+  assert.doesNotMatch(passe, /<a |fichiers\.test/);
+  assert.match(passe, /espaceCours\.telechargement\.lienExpire/);
 });

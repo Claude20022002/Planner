@@ -87,7 +87,14 @@ test("espace de cours : l'enseignante dépose, l'étudiant consulte", async ({ b
   await etu.reload();
   await expect(etu.getByText("Le modèle OSI")).toBeVisible({ timeout: 20_000 });
 
-  // Ouvrir le fichier : un nouvel onglet sur le lien signé de la Bibliothèque
+  // Ouvrir le fichier (BIB-07a, § 9 ter). La fausse Bibliothèque n'envoie aucun en-tête CORS : la page ne
+  // peut pas lire le fichier et passe par le repli, un nouvel onglet sur le lien signé, sans lien vers la
+  // page (opener). L'étudiant reste sur son cours. Le téléchargement par la page est couvert par
+  // src/services/telechargementSupport.test.js et par la recette sur MinIO.
+  const adresseCours = etu.url();
   const [onglet] = await Promise.all([etu.waitForEvent("popup"), etu.getByText("Chapitre 1 Introduction").click()]);
   await expect(onglet.getByText("Support : Chapitre 1 Introduction")).toBeVisible({ timeout: 10_000 });
+  expect(await onglet.evaluate(() => window.opener === null)).toBe(true);
+  expect(etu.url()).toBe(adresseCours);
+  await expect(etu.getByText("Le modèle OSI")).toBeVisible();
 });
