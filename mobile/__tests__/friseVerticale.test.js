@@ -9,7 +9,7 @@ import { couleurs } from '../../shared/charte/index.js';
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 import { RUBRIQUES_ETUDES } from '../src/navigation/rubriques';
 import { THEMES } from '../src/theme';
-import { couleurNature, natureDe } from '../src/etudes/couleursFrise';
+import { couleurDeType, couleurNature, natureDe } from '../src/etudes/couleursFrise';
 import { elementsFrise } from '../src/etudes/friseAnnee';
 import { libelleTronque, moisDOuverture, poserFriseVerticale } from '../src/etudes/poseFrise';
 import { fr } from '../src/etudes/textes';
@@ -30,11 +30,11 @@ const calendrier = (libelle = 'Semestre 1') => ({
 test('chaque nature a sa couleur du thème et son libellé écrit', () => {
   const theme = THEMES.clair;
   expect(couleurNature('semestre', theme)).toBe(couleurs['bleu-nuit']);
-  expect(couleurNature('vacances', theme)).toBe(theme.statuts.confirme);
-  expect(couleurNature('ferie', theme)).toBe(theme.statuts.reporte);
-  expect(couleurNature('examen', theme)).toBe(theme.statuts.annule);
-  expect(couleurNature('autre', theme)).toBe(theme.couleurs.accent);
-  expect(couleurNature('vacances', THEMES.sombre)).toBe(THEMES.sombre.statuts.confirme);
+  expect(couleurNature('vacances', theme)).toBe(couleurDeType('vacances'));
+  expect(couleurNature('ferie', theme)).toBe(couleurDeType('ferie'));
+  expect(couleurNature('examen', theme)).toBe(couleurDeType('examen'));
+  expect(couleurNature('autre', theme)).toBe(couleurDeType('autre'));
+  expect(couleurNature('vacances', THEMES.sombre)).toBe(couleurDeType('vacances'));
   const noms = fr.etudes.calendrier.natures;
   expect(noms).toEqual({
     semestre: 'Semestre',

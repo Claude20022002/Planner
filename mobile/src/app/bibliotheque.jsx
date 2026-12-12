@@ -22,6 +22,7 @@ import Appui from '../ui/Appui';
 import BoutonEntete from '../ui/BoutonEntete';
 import Icone from '../ui/Icone';
 import EtatLecture from '../ui/EtatLecture';
+import { couleursRoue } from '../ui/rafraichir';
 
 const DELAI_MS = 350;
 const cleCache = (vue) => (vue === 'depots' ? 'bibliotheque-depots' : 'bibliotheque-documents');
@@ -197,7 +198,7 @@ export default function Bibliotheque() {
       <ScrollView
         contentContainerStyle={{ paddingBottom: margeBas }}
         keyboardShouldPersistTaps="handled"
-        refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={() => { setEtat((e) => ({ ...e, rafraichit: true })); charger(1, true); lireLiens(); }} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}
+        refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={() => { setEtat((e) => ({ ...e, rafraichit: true })); charger(1, true); lireLiens(); }} {...couleursRoue(couleurs)} />}
       >
         <BlocLiens liens={liensEcole.liens} titre={t('app.bibliotheque.liensEcole')} onOuvrir={(adresse) => ouvrirAdresse(adresse, couleurs)} />
         <View className="mx-4 mt-3 flex-row gap-2">

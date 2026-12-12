@@ -18,6 +18,7 @@ import EtatsEcran from '../../etudes/EtatsEcran';
 import { lineColor, useTheme } from '../../theme';
 import BoutonEntete from '../../ui/BoutonEntete';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
+import { couleursRoue } from '../../ui/rafraichir';
 
 const texte = (v) => (typeof v === 'string' ? v : '');
 
@@ -69,7 +70,7 @@ export default function EspaceDuCours() {
     <Ecran titre={tx.titre} retour={retour} espaces={false}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: margeBas + 24 }}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={recharger} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}
+        refreshControl={<RefreshControl refreshing={false} onRefresh={recharger} {...couleursRoue(couleurs)} />}
       >
         {nom ? <Text className="px-4 pb-2 pt-2 font-gras text-xl text-lettre" accessibilityRole="header">{nom}</Text> : null}
         {introuvable ? <Message>{tx.espace.introuvable}</Message> : null}

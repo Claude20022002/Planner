@@ -114,11 +114,11 @@ export default function PartagerStage() {
 
             <View className="mt-2 min-h-12 flex-row items-center gap-3">
               <Text className="flex-1 font-texte text-sm leading-5 text-lettre">{t('app.stage.remunere')}</Text>
-              <Switch value={champs.is_paid} onValueChange={maj('is_paid')} trackColor={{ true: couleurs.enCours, false: couleurs.filet }} />
+              <Switch value={champs.is_paid} onValueChange={maj('is_paid')} trackColor={{ true: couleurs.accent, false: couleurs.filet }} />
             </View>
             <View className="min-h-12 flex-row items-center gap-3">
               <Text className="flex-1 font-texte text-sm leading-5 text-lettre">{t('app.stage.consentement')}</Text>
-              <Switch value={accord} onValueChange={setAccord} trackColor={{ true: couleurs.enCours, false: couleurs.filet }} accessibilityLabel={t('app.stage.consentement')} />
+              <Switch value={accord} onValueChange={setAccord} trackColor={{ true: couleurs.accent, false: couleurs.filet }} accessibilityLabel={t('app.stage.consentement')} />
             </View>
 
             {etat.message ? <Message>{etat.message}</Message> : null}

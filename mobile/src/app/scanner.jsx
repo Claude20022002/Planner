@@ -138,7 +138,7 @@ export default function Scanner() {
   } else if (resultat) {
     contenu = (
       <View className="flex-1 items-center justify-center gap-3 px-6" accessibilityLiveRegion="polite">
-        <Icone de={resultat.ok ? CircleCheck : CircleAlert} taille={72} couleur={resultat.ok ? couleurs.enCours : couleurs.reporte} />
+        <Icone de={resultat.ok ? CircleCheck : CircleAlert} taille={72} couleur={resultat.ok ? couleurs.enCours : couleurs.annule} />
         <Text className="text-center font-demi text-xl text-lettre">{resultat.texte}</Text>
         {Array.isArray(resultat.detail) ? resultat.detail.map((ligne) => (
           <Text key={ligne} className="text-center font-texte text-base leading-6 text-lettre-attenuee">{ligne}</Text>

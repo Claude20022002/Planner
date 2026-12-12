@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Network from 'expo-network';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import Check from 'lucide-react-native/icons/check';
 import Ecran, { Message } from '../../board/Ecran';
 import {
   cleErreur, delaiIndicatif, demandesDe, dispositionDemande, reseauCoupe, textesDemandes,
@@ -13,6 +14,8 @@ import {
 import { envoyerDemande, listerModelesDemandables } from '../../documents/demandesApi';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
+import ErreurAnnoncee from '../../ui/ErreurAnnoncee';
+import Icone from '../../ui/Icone';
 import BoutonEntete from '../../ui/BoutonEntete';
 import EtatLecture from '../../ui/EtatLecture';
 import { SqueletteListe } from '../../ui/Squelette';
@@ -86,10 +89,13 @@ export default function Demander() {
                   accessibilityRole="radio"
                   accessibilityState={{ checked: actif }}
                   accessibilityLabel={modele.titre}
-                  className={`min-h-12 justify-center rounded-petit px-4 py-3 ${actif ? 'bg-accent' : 'bg-cellule'}`}
+                  className={`min-h-12 justify-center rounded-petit border px-4 py-3 ${actif ? 'border-accent bg-cellule' : 'border-transparent bg-cellule'}`}
                 >
-                  <Text className={`font-demi text-base ${actif ? 'text-sur-accent' : 'text-lettre'}`}>{modele.titre}</Text>
-                  {delai ? <Text className={`mt-0.5 font-texte text-sm ${actif ? 'text-sur-accent' : 'text-lettre-attenuee'}`}>{tx.delai(delai)}</Text> : null}
+                  <View className="flex-row items-center gap-2">
+                    {actif ? <Icone de={Check} taille={18} couleur={couleurs.accent} /> : null}
+                    <Text className="flex-1 font-demi text-base text-lettre">{modele.titre}</Text>
+                  </View>
+                  {delai ? <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{tx.delai(delai)}</Text> : null}
                 </Appui>
               );
             })}
@@ -118,7 +124,7 @@ export default function Demander() {
               <Text className={`font-demi text-base ${bloque ? 'text-lettre-attenuee' : 'text-sur-accent'}`}>{tx.envoyer}</Text>
             </Appui>
             {coupe ? <Text className="font-texte text-base leading-6 text-lettre">{tx.horsLigne}</Text> : null}
-            {message ? <Text accessibilityLiveRegion="polite" className="font-demi text-base leading-6 text-reporte">{message}</Text> : null}
+            <ErreurAnnoncee>{message}</ErreurAnnoncee>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

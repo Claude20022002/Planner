@@ -11,6 +11,7 @@ import { cleEtat } from '../telephone/etat';
 import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import BoutonEntete from '../ui/BoutonEntete';
+import ErreurAnnoncee from '../ui/ErreurAnnoncee';
 import { Squelette } from '../ui/Squelette';
 
 export default function Telephone() {
@@ -75,8 +76,8 @@ export default function Telephone() {
           >
             {envoi.enCours ? <Squelette className="h-4 w-24" /> : <Text className="font-demi text-base text-sur-accent">{t('app.telephone.declarer')}</Text>}
           </Appui>
-          {envoi.ok ? <Text className="font-demi text-base leading-6 text-en-cours">{t('app.telephone.envoyee')}</Text> : null}
-          {envoi.erreur ? <Text className="font-demi text-base leading-6 text-reporte">{envoi.erreur}</Text> : null}
+          {envoi.ok ? <Text accessibilityLiveRegion="polite" className="font-demi text-base leading-6 text-en-cours">{t('app.telephone.envoyee')}</Text> : null}
+          <ErreurAnnoncee>{envoi.erreur}</ErreurAnnoncee>
         </View>
       </ScrollView>
     </Ecran>

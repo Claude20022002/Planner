@@ -5,7 +5,7 @@ import MapPin from 'lucide-react-native/icons/map-pin';
 import UserRound from 'lucide-react-native/icons/user-round';
 import { estChangee } from '../../../shared/session.js';
 import { maintenantEcole } from '../../../shared/dates.js';
-import { couleurStatut, lineColor, useTheme } from '../theme';
+import { couleurStatut, fondStatut, lineColor, useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
 import { estEnCours, lieuSeance } from './lieu';
@@ -44,7 +44,7 @@ export default function CarteSeance({ seance: s, onPress }) {
         <Text className={annule ? 'font-gras text-base text-lettre-attenuee line-through' : 'font-gras text-base text-lettre'} style={{ fontVariant: ['tabular-nums'] }}>{s.startLabel}</Text>
         <Text className="font-texte text-sm text-lettre-attenuee" style={{ fontVariant: ['tabular-nums'] }}>{s.endLabel}</Text>
         {etat ? (
-          <View className={special ? 'mt-1 rounded-pilule px-2 py-0.5' : 'mt-1 rounded-pilule bg-accent px-2 py-0.5'} style={special ? { backgroundColor: `${couleurStatut(theme, s.status)}22` } : null}>
+          <View className={special ? 'mt-1 rounded-pilule px-2 py-0.5' : 'mt-1 rounded-pilule bg-accent px-2 py-0.5'} style={special ? { backgroundColor: fondStatut(theme, s.status) } : null}>
             <Text className={special ? 'font-demi text-xs' : 'font-demi text-xs text-sur-accent'} style={special ? { color: couleurStatut(theme, s.status) } : null} maxFontSizeMultiplier={1.3}>
               {etat}
             </Text>

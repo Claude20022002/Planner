@@ -14,6 +14,7 @@ import { remplir, textesEtudes } from '../../etudes/textes';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import Icone from '../../ui/Icone';
+import { couleursRoue } from '../../ui/rafraichir';
 
 const CLE = 'etudes.examens';
 
@@ -88,7 +89,7 @@ export default function EcranExamens() {
         className="flex-1 bg-fond"
         contentContainerStyle={{ paddingBottom: margeBas + 24, paddingHorizontal: 16, paddingTop: 16, gap: 12 }}
         refreshControl={(
-          <RefreshControl refreshing={etat.rafraichit} onRefresh={surTirer} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />
+          <RefreshControl refreshing={etat.rafraichit} onRefresh={surTirer} {...couleursRoue(couleurs)} />
         )}
       >
         <EtatsEcran etat={etat} donnees={donnees} tx={tx} langue={i18n.language} onReessayer={() => recharger()} />

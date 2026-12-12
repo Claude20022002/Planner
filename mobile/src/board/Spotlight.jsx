@@ -5,7 +5,7 @@ import BookOpen from 'lucide-react-native/icons/book-open';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import UserRound from 'lucide-react-native/icons/user-round';
 import { relativeTo } from '../../../shared/session.js';
-import { couleurStatut, useTheme } from '../theme';
+import { couleurStatut, fondStatut, fondTeinte, useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
 
@@ -22,6 +22,7 @@ export default function Spotlight({ seance: s, phase, maintenant, supports, onSu
   const quand = enCours ? null : t('board.startsIn', { duration: relativeTo(s.start, i18n.language, maintenant) });
   const changee = s.status === 'reporte' || s.status === 'annule';
   const couleur = changee ? couleurStatut(theme, s.status) : couleurs.accent;
+  const fond = changee ? fondStatut(theme, s.status) : fondTeinte(theme, couleurs.accent);
   const lieu = [s.building, s.floor !== null && s.floor !== undefined ? t('board.floor', { floor: s.floor }) : null].filter(Boolean).join(', ');
   const salle = s.distanciel ? t('app.distanciel') : s.room || '–';
   return (
@@ -33,7 +34,7 @@ export default function Spotlight({ seance: s, phase, maintenant, supports, onSu
       className="mx-4 mt-2 gap-3 rounded-carte bg-cellule p-5"
     >
       <View className="flex-row items-center gap-3">
-        <View className="rounded-pilule px-3 py-1" style={{ backgroundColor: `${couleur}22` }}>
+        <View className="rounded-pilule px-3 py-1" style={{ backgroundColor: fond }}>
           <Text className="font-demi text-xs" style={{ color: couleur }} maxFontSizeMultiplier={1.3}>{t(`status.${enCours ? 'live' : 'next'}`)}</Text>
         </View>
         {quand ? <Text className="flex-1 text-right font-texte text-sm text-lettre-attenuee" maxFontSizeMultiplier={1.3}>{quand}</Text> : null}

@@ -110,7 +110,7 @@ export default function Alertes() {
           const quand = dateCourte(a.createdAt || a.date_creation);
           const corps = (
             <>
-              {!a.lue ? <View className="mt-1.5 h-2 w-2 rounded-pilule" style={{ backgroundColor: couleurs.reporte }} /> : <View className="w-2" />}
+              {!a.lue ? <View className="mt-1.5 h-2 w-2 rounded-pilule" style={{ backgroundColor: couleurs.accent }} /> : <View className="w-2" />}
               <View className="flex-1">
                 <Text className="font-demi text-base text-lettre">{a.titre}</Text>
                 <Text className="mt-0.5 font-texte text-sm leading-5 text-lettre-attenuee">{a.message}</Text>

@@ -9,6 +9,7 @@ import Ecran, { Message } from '../../../board/Ecran';
 import { chargerConvention, chargerSuiviStage, deposerConvention, supprimerConvention } from '../../../api/donnees';
 import { actionsConvention, cleEchecConvention, textePeriode } from '../../../stage/convention';
 import Appui from '../../../ui/Appui';
+import ErreurAnnoncee from '../../../ui/ErreurAnnoncee';
 import BoutonEntete from '../../../ui/BoutonEntete';
 import { Squelette } from '../../../ui/Squelette';
 
@@ -145,7 +146,7 @@ export default function Convention() {
                 ))}
               </View>
             ) : null}
-            {cle && convention ? <Text accessibilityLiveRegion="polite" className="font-demi text-base leading-6 text-reporte">{t(`app.convention.${cle}`)}</Text> : null}
+            {cle && convention ? <ErreurAnnoncee>{t(`app.convention.${cle}`)}</ErreurAnnoncee> : null}
             {actions.modifier ? (
               <Appui onPress={() => router.push({ pathname: '/stage/moi/saisie', params: { id: String(id) } })} disabled={occupe} accessibilityRole="button" className="min-h-12 items-center justify-center">
                 <Text className="font-demi text-base text-accent">{t('app.convention.modifier')}</Text>

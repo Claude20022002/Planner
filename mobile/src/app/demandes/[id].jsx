@@ -15,6 +15,7 @@ import {
 } from '../../documents/demandes';
 import { lireDemande, lireDocumentDelivre, retirerDemande } from '../../documents/demandesApi';
 import Appui from '../../ui/Appui';
+import ErreurAnnoncee from '../../ui/ErreurAnnoncee';
 import BoutonEntete from '../../ui/BoutonEntete';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 
@@ -159,7 +160,7 @@ export default function Suivi() {
               <Text className={`font-demi text-base ${coupe ? 'text-lettre-attenuee' : 'text-annule'}`}>{tx.retirer}</Text>
             </Appui>
             {coupe ? <Text className="font-texte text-base leading-6 text-lettre">{tx.retraitHorsLigne}</Text> : null}
-            {retrait ? <Text accessibilityLiveRegion="polite" className="font-demi text-base leading-6 text-reporte">{retrait}</Text> : null}
+            <ErreurAnnoncee>{retrait}</ErreurAnnoncee>
           </View>
         ) : null}
       </ScrollView>

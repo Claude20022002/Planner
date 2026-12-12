@@ -11,6 +11,7 @@ import { chargerFilieres, chargerMaFiche, enregistrerMaFiche } from '../../../ap
 import { SITUATIONS, preparerFiche } from '../../../stage/ancien';
 import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
+import ErreurAnnoncee from '../../../ui/ErreurAnnoncee';
 import BoutonEntete from '../../../ui/BoutonEntete';
 import { Squelette } from '../../../ui/Squelette';
 
@@ -119,16 +120,16 @@ export default function SaisieAncien() {
               {champ(champs.lien_externe, maj('lien_externe'), t('app.anciens.lien'), 500, { autoCapitalize: 'none' })}
               <View className="min-h-12 flex-row items-center justify-between gap-3">
                 <Text className="flex-1 font-texte text-base text-lettre">{t('app.anciens.nomComplet')}</Text>
-                <Switch value={champs.nom_complet} onValueChange={maj('nom_complet')} trackColor={{ true: couleurs.enCours, false: couleurs.filet }} accessibilityLabel={t('app.anciens.nomComplet')} />
+                <Switch value={champs.nom_complet} onValueChange={maj('nom_complet')} trackColor={{ true: couleurs.accent, false: couleurs.filet }} accessibilityLabel={t('app.anciens.nomComplet')} />
               </View>
               <View className="min-h-12 flex-row items-center justify-between gap-3">
                 <Text className="flex-1 font-texte text-base leading-6 text-lettre">{t('app.anciens.consentement')}</Text>
-                <Switch value={champs.consent} onValueChange={maj('consent')} trackColor={{ true: couleurs.enCours, false: couleurs.filet }} accessibilityLabel={t('app.anciens.consentement')} />
+                <Switch value={champs.consent} onValueChange={maj('consent')} trackColor={{ true: couleurs.accent, false: couleurs.filet }} accessibilityLabel={t('app.anciens.consentement')} />
               </View>
               <Appui onPress={envoyer} disabled={etat.envoi} haptique accessibilityRole="button" accessibilityState={{ busy: etat.envoi, disabled: etat.envoi }} className="min-h-12 items-center justify-center rounded-pilule bg-accent px-5">
                 {etat.envoi ? <Squelette className="h-4 w-24" /> : <Text className="font-demi text-base text-sur-accent">{t('app.anciens.enregistrer')}</Text>}
               </Appui>
-              {message ? <Text accessibilityLiveRegion="polite" className="font-demi text-base leading-6 text-reporte">{message}</Text> : null}
+              <ErreurAnnoncee>{message}</ErreurAnnoncee>
             </View>
           )}
         </ScrollView>

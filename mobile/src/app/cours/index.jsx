@@ -12,6 +12,7 @@ import EtatsEcran from '../../etudes/EtatsEcran';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
+import { couleursRoue } from '../../ui/rafraichir';
 
 export default function MesCours() {
   const router = useRouter();
@@ -30,7 +31,7 @@ export default function MesCours() {
     <Ecran titre={tx.titre} retour={retour} espaces={false}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: margeBas + 24 }}
-        refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={tirer} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}
+        refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={tirer} {...couleursRoue(couleurs)} />}
       >
         <View className="gap-3 px-4 pt-2">
           <EtatsEcran etat={etat} donnees={donnees} tx={tx} langue={i18n.language} onReessayer={recharger} />

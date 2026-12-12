@@ -21,6 +21,7 @@ import BoutonCompte from '../../ui/BoutonCompte';
 import Icone from '../../ui/Icone';
 import EtatLecture from '../../ui/EtatLecture';
 import { useMargeOnglets } from '../../verre/Verre';
+import { couleursRoue } from '../../ui/rafraichir';
 
 const CASCADE = 'accueil';
 
@@ -47,7 +48,7 @@ export default function Accueil() {
   const cloche = (
     <Appui onPress={() => router.push('/alertes')} accessibilityRole="button" accessibilityLabel={`${t('app.tableau.alertes')} : ${alertes.length}`} style={{ width: CIBLE_TACTILE, height: CIBLE_TACTILE }} className="items-center justify-center">
       <Icone de={Bell} />
-      {alertes.length > 0 ? <View className="absolute right-3 top-3 h-2 w-2 rounded-pilule bg-reporte" /> : null}
+      {alertes.length > 0 ? <View className="absolute right-3 top-3 h-2 w-2 rounded-pilule bg-accent" /> : null}
     </Appui>
   );
 
@@ -56,7 +57,7 @@ export default function Accueil() {
       <ScrollView
         contentContainerStyle={{ paddingBottom: margeBas }}
         scrollIndicatorInsets={{ bottom: margeBas }}
-        refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={() => { a.rafraichir(); av.charger(); }} tintColor={couleurs.lettre} colors={[couleurs.accent]} />}
+        refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={() => { a.rafraichir(); av.charger(); }} {...couleursRoue(couleurs)} />}
       >
         {etat.le ? <Message discret>{t(etat.horsLigne ? 'app.tableau.horsLigne' : 'app.tableau.misAJour', { heure: new Date(etat.le).toLocaleTimeString(langue, { hour: '2-digit', minute: '2-digit' }) })}</Message> : null}
         {etat.erreur ? (

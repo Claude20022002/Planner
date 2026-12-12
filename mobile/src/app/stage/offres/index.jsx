@@ -28,6 +28,7 @@ import Appui from '../../../ui/Appui';
 import BoutonEntete from '../../../ui/BoutonEntete';
 import Icone from '../../../ui/Icone';
 import EtatLecture from '../../../ui/EtatLecture';
+import { couleursRoue } from '../../../ui/rafraichir';
 
 const heureDe = (iso, langue) =>
   new Date(iso).toLocaleTimeString(langue === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -122,7 +123,7 @@ export default function OffresDeStage() {
         contentContainerStyle={{ paddingBottom: margeBas + 24 }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        refreshControl={<RefreshControl refreshing={rafraichit} onRefresh={() => { setRafraichit(true); setEssai((n) => n + 1); }} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}
+        refreshControl={<RefreshControl refreshing={rafraichit} onRefresh={() => { setRafraichit(true); setEssai((n) => n + 1); }} {...couleursRoue(couleurs)} />}
       >
         <View className="mx-4 mt-3 min-h-12 flex-row items-center gap-2 rounded-commande bg-cellule px-3">
           <Icone de={Search} taille={20} couleur={couleurs.lettreAttenuee} />

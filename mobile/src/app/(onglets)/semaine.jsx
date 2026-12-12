@@ -16,6 +16,7 @@ import CarteSeance from '../../semaine/CarteSeance';
 import GrilleSemaine from '../../semaine/GrilleSemaine';
 import VueMois from '../../semaine/VueMois';
 import usePlanning, { AUCUNE } from '../../semaine/usePlanning';
+import { couleursRoue } from '../../ui/rafraichir';
 
 /** Première lettre en majuscule, le reste tel quel */
 const majuscule = (texte) => texte.charAt(0).toUpperCase() + texte.slice(1);
@@ -49,7 +50,7 @@ export default function Semaine() {
     ? p.mois.toLocaleDateString(langue, { month: 'long', year: 'numeric' })
     : t('board.weekTitle', { date: formatDayLabel(toLocalISODate(p.lundi), i18n.language, { weekday: undefined }) }));
 
-  const rafraichissement = <RefreshControl refreshing={p.rafraichit} onRefresh={p.rafraichir} tintColor={couleurs.lettre} colors={[couleurs.accent]} />;
+  const rafraichissement = <RefreshControl refreshing={p.rafraichit} onRefresh={p.rafraichir} {...couleursRoue(couleurs)} />;
   const echec = aJour && resultat.erreur ? (
     <EtatLecture etat="echec" phrase={t('app.tableau.erreur')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={p.rafraichir} />
   ) : null;

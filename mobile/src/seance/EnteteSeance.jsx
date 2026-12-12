@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import CalendarX from 'lucide-react-native/icons/calendar-x';
 import { estChangee } from '../../../shared/session.js';
-import { couleurStatut, lineColor, useTheme } from '../theme';
+import { couleurStatut, fondStatut, lineColor, useTheme } from '../theme';
 import Icone from '../ui/Icone';
 
 // Ce que dit le bandeau d'une séance qui ne se tient pas comme prévu
@@ -28,7 +28,7 @@ export default function EnteteSeance({ seance: s }) {
         </View>
       </View>
       {statut ? (
-        <View className="rounded-petit p-3 gap-1" style={{ backgroundColor: `${couleur}22` }}>
+        <View className="rounded-petit p-3 gap-1" style={{ backgroundColor: fondStatut(theme, statut) }}>
           <Text className="font-gras text-base" style={{ color: couleur }}>{t(`status.${statut}`)}</Text>
           <Text className="text-lettre font-texte text-sm">{t(TEXTE_STATUT[statut])}</Text>
           {initial ? (

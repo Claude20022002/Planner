@@ -8,6 +8,7 @@ import Eye from 'lucide-react-native/icons/eye';
 import EyeOff from 'lucide-react-native/icons/eye-off';
 import { CIBLE_TACTILE, useTheme } from '../theme';
 import Appui from '../ui/Appui';
+import ErreurAnnoncee from '../ui/ErreurAnnoncee';
 import Icone from '../ui/Icone';
 
 /**
@@ -146,12 +147,11 @@ export function Lien({ titre, onPress }) {
   );
 }
 
-/** Message annoncé par le lecteur d'écran : erreur (rouge) ou information. */
+/** Message annoncé par le lecteur d'écran : erreur en « annule » avec une icône, ou information. */
 export function Message({ texte, erreur = false }) {
   if (!texte) return null;
-  return (
-    <Text className={`mt-3 font-texte text-sm leading-5 ${erreur ? 'text-annule' : 'text-lettre'}`} accessibilityLiveRegion="polite">
-      {texte}
-    </Text>
-  );
+  if (!erreur) {
+    return <Text className="mt-3 font-texte text-sm leading-5 text-lettre" accessibilityLiveRegion="polite">{texte}</Text>;
+  }
+  return <ErreurAnnoncee classe="mt-3" compact>{texte}</ErreurAnnoncee>;
 }

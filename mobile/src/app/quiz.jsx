@@ -14,14 +14,13 @@ import Presentation from 'lucide-react-native/icons/presentation';
 import Send from 'lucide-react-native/icons/send';
 import UserCheck from 'lucide-react-native/icons/user-check';
 import X from 'lucide-react-native/icons/x';
-import { couleurs as jetons } from '../../../shared/charte/index.js';
 import Ecran, { Message } from '../board/Ecran';
 import useClassQuiz from '../hooks/useClassQuiz';
 import QuestionPartie from '../quiz/QuestionPartie';
 import QuizFerme from '../quiz/QuizFerme';
 import { origineDe } from '../quiz/scan';
 import { lireLienPartie, usePartie } from '../quiz/partie';
-import { useTheme } from '../theme';
+import { texteSurAction, useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import BoutonEntete from '../ui/BoutonEntete';
 import Icone from '../ui/Icone';
@@ -90,7 +89,7 @@ function Partie({ origine, lien, idPartie }) {
   return (
     <View className="flex-1">
       {!partie.connecte && !['connexion', 'fin', 'erreur'].includes(etape) ? (
-        <Text className="py-1.5 text-center font-texte text-sm" style={{ backgroundColor: couleurs.reporte, color: jetons.blanc }}>{t('app.quiz.reconnexion')}</Text>
+        <Text className="py-1.5 text-center font-texte text-sm" style={{ backgroundColor: couleurs.annule, color: texteSurAction(couleurs.annule) }}>{t('app.quiz.reconnexion')}</Text>
       ) : null}
       {etape === 'connexion' ? (
         <View className="flex-1 items-center justify-center gap-3 p-6">

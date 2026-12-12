@@ -11,6 +11,7 @@ import { chargerConvention, creerConvention, modifierConvention } from '../../..
 import { cleEchecConvention, preparerConvention } from '../../../stage/convention';
 import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
+import ErreurAnnoncee from '../../../ui/ErreurAnnoncee';
 import BoutonEntete from '../../../ui/BoutonEntete';
 import { Squelette } from '../../../ui/Squelette';
 
@@ -111,7 +112,7 @@ export default function SaisieConvention() {
               <Appui onPress={envoyer} disabled={etat.envoi} haptique accessibilityRole="button" accessibilityState={{ busy: etat.envoi, disabled: etat.envoi }} className="min-h-12 items-center justify-center rounded-pilule bg-accent px-5">
                 {etat.envoi ? <Squelette className="h-4 w-24" /> : <Text className="font-demi text-base text-sur-accent">{t('app.convention.enregistrer')}</Text>}
               </Appui>
-              {message ? <Text accessibilityLiveRegion="polite" className="font-demi text-base leading-6 text-reporte">{message}</Text> : null}
+              <ErreurAnnoncee>{message}</ErreurAnnoncee>
             </View>
           )}
         </ScrollView>

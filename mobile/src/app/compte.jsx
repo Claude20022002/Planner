@@ -22,6 +22,7 @@ import { MODES, usePreferenceTheme, useTheme } from '../theme';
 import { ajouterAuCalendrier } from '../agenda';
 import Apparition, { useCascade } from '../ui/Apparition';
 import Appui from '../ui/Appui';
+import ErreurAnnoncee from '../ui/ErreurAnnoncee';
 import BoutonEntete from '../ui/BoutonEntete';
 import Icone from '../ui/Icone';
 import { changerHaptique, haptiqueActif } from '../ui/haptique';
@@ -119,7 +120,7 @@ export default function Compte() {
               <Text className="font-texte text-base text-lettre">{t('app.compte.notifications')}</Text>
               <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{t('app.compte.notificationsAide')}</Text>
             </View>
-            <Switch value={alertes} disabled={occupe} onValueChange={basculerAlertes} trackColor={{ true: couleurs.enCours, false: couleurs.filet }} accessibilityLabel={t('app.compte.notifications')} />
+            <Switch value={alertes} disabled={occupe} onValueChange={basculerAlertes} trackColor={{ true: couleurs.accent, false: couleurs.filet }} accessibilityLabel={t('app.compte.notifications')} />
           </View>
           <Filet />
           <LigneLien titre={t('app.compte.telephone')} aide={t('app.compte.telephoneAide')} onPress={() => router.push('/telephone')} />
@@ -156,7 +157,7 @@ export default function Compte() {
             <Switch
               value={vibrations}
               onValueChange={(oui) => { setVibrations(oui); changerHaptique(oui); }}
-              trackColor={{ true: couleurs.enCours, false: couleurs.filet }}
+              trackColor={{ true: couleurs.accent, false: couleurs.filet }}
               accessibilityLabel={t('app.compte.vibrations')}
             />
           </View>
@@ -190,7 +191,7 @@ export default function Compte() {
           >
             <Text className="font-demi text-base text-sur-accent">{t('app.compte.agendaAjouter')}</Text>
           </Appui>
-          {erreurAgenda ? <Text className="mt-2 font-texte text-sm text-lettre-attenuee">{t('app.compte.agendaErreur')}</Text> : null}
+          <ErreurAnnoncee classe="mt-2">{erreurAgenda ? t('app.compte.agendaErreur') : ''}</ErreurAnnoncee>
         </View>
         </Bloc>
 

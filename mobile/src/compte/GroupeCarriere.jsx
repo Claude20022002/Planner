@@ -4,6 +4,7 @@ import { Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
+import ErreurAnnoncee from '../ui/ErreurAnnoncee';
 import {
   ajouterCv,
   enregistrerLinkedin,
@@ -165,7 +166,7 @@ export default function GroupeCarriere({ idUser, textes, langue }) {
           <Actions gauche={textes.enregistrer} droite={textes.annuler} surGauche={garderLien} surDroite={() => { setSaisie(false); setMessage(''); }} />
         </View>
       ) : null}
-      {message ? <Text className="px-4 pb-3 font-texte text-sm text-lettre-attenuee">{message}</Text> : null}
+      <ErreurAnnoncee classe="px-4 pb-3">{message}</ErreurAnnoncee>
     </View>
   );
 }

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Image, Text, View } from 'react-native';
 import Appui from '../ui/Appui';
+import ErreurAnnoncee from '../ui/ErreurAnnoncee';
 import { choisirPhoto, initialesDe, lirePhoto, retirerPhoto } from './photo';
 
 /** La photo reste sur ce téléphone. Changer de compte montre les initiales de l'autre étudiant. */
@@ -58,7 +59,7 @@ export default function PhotoProfil({ utilisateur, textes }) {
           <Text className="font-texte text-base text-annule">{textes.retirerPhoto}</Text>
         </Appui>
       ) : null}
-      {message ? <Text className="mt-1 text-center font-texte text-sm text-lettre-attenuee">{message}</Text> : null}
+      <ErreurAnnoncee classe="mt-1" centre>{message}</ErreurAnnoncee>
     </View>
   );
 }
