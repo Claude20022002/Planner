@@ -188,10 +188,6 @@ export default function Bibliotheque() {
   const filtresActifs = Boolean(type || idFiliere);
   const langue = i18n?.language === 'en' ? 'en-GB' : 'fr-FR';
   const heureCopie = etat.heure ? new Date(etat.heure).toLocaleString(langue, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-  const rien = !etat.chargement && !etat.erreur && lot.liste.length === 0;
-  const rechercheVide = rien && Boolean(terme);
-  const filtresVides = rien && !terme && filtresActifs;
-  const listeVide = rien && !etat.horsLigne && !terme && !filtresActifs;
 
   const archives = vue === 'documents' && aArchive(lot.liste) ? lot.liste.filter((document) => document.type === 'archive') : [];
   const cartes = vue === 'documents' ? lot.liste.filter((document) => document.type !== 'archive') : lot.liste;
