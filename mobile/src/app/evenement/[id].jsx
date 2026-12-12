@@ -19,8 +19,7 @@ import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import Icone from '../../ui/Icone';
-import { classerLecture } from '../../ui/EtatLecture';
-import EtatLecture from '../../ui/EtatLecture';
+import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 
 const locale = (langue) => (langue === 'en' ? 'en-GB' : 'fr-FR');
 const enDate = (iso) => {
@@ -56,6 +55,9 @@ function Ligne({ icone, titre, children }) {
   );
 }
 
+/** Ce qui est lu vaut pour une seule adresse : une autre `id` repart du chargement */
+const RIEN = { id: null, evenement: null, cause: null };
+
 export default function Evenement() {
   const { id } = useLocalSearchParams();
   const { couleurs } = useTheme();
@@ -63,20 +65,24 @@ export default function Evenement() {
   const tx = textesEvenement(i18n.language);
   const router = useRouter();
   const margeBas = useSafeAreaInsets().bottom;
-  const [evenement, setEvenement] = useState(null);
-  const [cause, setCause] = useState(null);
+  const [lecture, setLecture] = useState(RIEN);
   const [essai, setEssai] = useState(0);
+  const { evenement, cause } = lecture.id === id ? lecture : RIEN;
 
   useEffect(() => {
     let actif = true;
-    setCause(null);
     planner(`/evenements/${encodeURIComponent(id)}`)
-      .then((e) => actif && setEvenement(e))
-      .catch((erreur) => actif && setCause(classerLecture(erreur)));
+      .then((e) => actif && setLecture({ id, evenement: e, cause: null }))
+      .catch((erreur) => actif && setLecture({ id, evenement: null, cause: classerLecture(erreur) }));
     return () => {
       actif = false;
     };
   }, [id, essai]);
+
+  const reessayer = () => {
+    setLecture(RIEN);
+    setEssai((n) => n + 1);
+  };
 
   const retour = (
     <BoutonEntete icone={X} libelle={t('app.commun.fermer')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
@@ -91,8 +97,8 @@ export default function Evenement() {
   return (
     <Ecran titre={tx.titre} retour={retour} espaces={false}>
       {cause === 'introuvable' ? <EtatLecture etat="introuvable" phrase={tx.introuvable} /> : null}
-      {cause === 'horsLigne' ? <EtatLecture etat="horsLigne" phrase={tx.horsLigne} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => setEssai((n) => n + 1)} /> : null}
-      {cause === 'echec' ? <EtatLecture etat="echec" phrase={tx.erreur} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => setEssai((n) => n + 1)} /> : null}
+      {cause === 'horsLigne' ? <EtatLecture etat="horsLigne" phrase={tx.horsLigne} libelleReessayer={t('app.tableau.reessayer')} onReessayer={reessayer} /> : null}
+      {cause === 'echec' ? <EtatLecture etat="echec" phrase={tx.erreur} libelleReessayer={t('app.tableau.reessayer')} onReessayer={reessayer} /> : null}
       {!evenement && !cause ? <EtatLecture etat="chargement" libelleChargement={t('app.commun.chargement')} /> : null}
       {evenement ? (
         <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }}>

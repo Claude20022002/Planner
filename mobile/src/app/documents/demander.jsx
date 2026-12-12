@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Network from 'expo-network';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Check from 'lucide-react-native/icons/check';
-import Ecran, { Message } from '../../board/Ecran';
+import Ecran from '../../board/Ecran';
 import {
   cleErreur, delaiIndicatif, demandesDe, dispositionDemande, reseauCoupe, textesDemandes,
 } from '../../documents/demandes';
@@ -41,13 +41,18 @@ export default function Demander() {
   useEffect(() => {
     let vivant = true;
     Network.getNetworkStateAsync().then((etat) => { if (vivant) setCoupe(reseauCoupe(etat)); }).catch(() => {});
-    setEchecModeles(false);
     listerModelesDemandables().then(
       (reponse) => { if (vivant) { setModeles(demandesDe(reponse)); setChargement(false); } },
       () => { if (vivant) { setEchecModeles(true); setChargement(false); } }
     );
     return () => { vivant = false; };
   }, [essai]);
+
+  const reessayer = () => {
+    setEchecModeles(false);
+    setChargement(true);
+    setEssai((n) => n + 1);
+  };
 
   const envoyer = async () => {
     if (!choisi || envoi || coupe) return;
@@ -75,7 +80,7 @@ export default function Demander() {
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ paddingBottom: margeBas }} keyboardShouldPersistTaps="handled">
           {chargement ? <View className="px-4 pt-4"><SqueletteListe nombre={2} libelle={t('app.commun.chargement')} /></View> : null}
-          {echecModeles ? <EtatLecture etat="echec" phrase={tx.erreur} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => { setChargement(true); setEssai((n) => n + 1); }} /> : null}
+          {echecModeles ? <EtatLecture etat="echec" phrase={tx.erreur} libelleReessayer={t('app.tableau.reessayer')} onReessayer={reessayer} /> : null}
           {!chargement && !echecModeles && modeles.length === 0 ? <EtatLecture etat="vide" phrase={tx.aucunModele} /> : null}
           <Text className="px-4 pt-4 font-texte text-sm text-lettre-attenuee">{tx.choix}</Text>
           <View accessibilityRole="radiogroup" className={empile ? 'gap-3 px-4 pt-2' : 'flex-row flex-wrap gap-3 px-4 pt-2'}>

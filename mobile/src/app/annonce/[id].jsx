@@ -13,8 +13,8 @@ import { apiPlanner } from '../../config';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import Icone from '../../ui/Icone';
-import { classerLecture } from '../../ui/EtatLecture';
-import EtatLecture from '../../ui/EtatLecture';
+import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
+
 /** Une image jointe est l'affiche de l'annonce : montrée en entier sous le texte, sans passer par le site */
 const estAffiche = (piece) => typeof piece?.type === 'string' && piece.type.startsWith('image/');
 
@@ -40,29 +40,36 @@ function Affiche({ id, nom }) {
   );
 }
 
+/** Ce qui est lu vaut pour une seule adresse : une autre `id` repart du chargement */
+const RIEN = { id: null, annonce: null, cause: null };
+
 export default function Annonce() {
   const { id } = useLocalSearchParams();
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const margeBas = useSafeAreaInsets().bottom;
-  const [annonce, setAnnonce] = useState(null);
-  const [cause, setCause] = useState(null);
+  const [lecture, setLecture] = useState(RIEN);
   const [essai, setEssai] = useState(0);
+  const { annonce, cause } = lecture.id === id ? lecture : RIEN;
 
   useEffect(() => {
     let actif = true;
-    setCause(null);
     chargerAnnonce(id)
       .then((a) => {
         if (!actif) return;
-        setAnnonce(a);
+        setLecture({ id, annonce: a, cause: null });
         if (!a.lu_le && !a.est_auteur) marquerAnnonceLue(id).catch(() => {});
       })
-      .catch((erreur) => actif && setCause(classerLecture(erreur)));
+      .catch((erreur) => actif && setLecture({ id, annonce: null, cause: classerLecture(erreur) }));
     return () => {
       actif = false;
     };
   }, [id, essai]);
+
+  const reessayer = () => {
+    setLecture(RIEN);
+    setEssai((n) => n + 1);
+  };
 
   const retour = (
     <BoutonEntete icone={X} libelle={t('app.commun.fermer')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/alertes'))} />
@@ -73,8 +80,8 @@ export default function Annonce() {
   return (
     <Ecran titre={t('app.annonces.titre')} retour={retour} espaces={false}>
       {cause === 'introuvable' ? <EtatLecture etat="introuvable" phrase={t('app.annonces.introuvable')} /> : null}
-      {cause === 'horsLigne' ? <EtatLecture etat="horsLigne" phrase={t('app.annonces.horsLigne')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => setEssai((n) => n + 1)} /> : null}
-      {cause === 'echec' ? <EtatLecture etat="echec" phrase={t('app.annonces.erreur')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => setEssai((n) => n + 1)} /> : null}
+      {cause === 'horsLigne' ? <EtatLecture etat="horsLigne" phrase={t('app.annonces.horsLigne')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={reessayer} /> : null}
+      {cause === 'echec' ? <EtatLecture etat="echec" phrase={t('app.annonces.erreur')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={reessayer} /> : null}
       {!annonce && !cause ? <EtatLecture etat="chargement" nombreSquelette={2} libelleChargement={t('app.commun.chargement')} /> : null}
       {annonce ? (
         <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }}>
