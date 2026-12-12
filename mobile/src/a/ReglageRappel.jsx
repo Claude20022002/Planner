@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Switch, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import AlarmClock from 'lucide-react-native/icons/alarm-clock';
+import GraduationCap from 'lucide-react-native/icons/graduation-cap';
 import Choix from './Choix';
 import Ligne from './Ligne';
 import { DELAIS, REGLAGE_DEFAUT } from './rappels';
@@ -13,6 +14,8 @@ import { useStyleA } from './style';
  * un interrupteur, éteint par défaut ; allumé, le choix du délai (5, 10 ou 15 min). L'autorisation
  * des notifications n'est demandée qu'à l'allumage ; refusée, une phrase dit où la donner. Là où
  * les notifications ne sont pas chargées, l'interrupteur est inactif et une phrase le dit.
+ * En dessous, une ligne à part pour les rappels avant un examen (A30), éteinte par défaut, avec
+ * la même demande d'autorisation.
  */
 export default function ReglageRappel() {
   const { t } = useTranslation();
@@ -29,7 +32,8 @@ export default function ReglageRappel() {
     setOccupe(true);
     setRefuse(false);
     try {
-      if (nouveau.actif && !reglage.actif && !(await autoriserRappels())) {
+      const allume = (nouveau.actif && !reglage.actif) || (nouveau.examens && !reglage.examens);
+      if (allume && !(await autoriserRappels())) {
         setRefuse(true);
         return;
       }
@@ -74,6 +78,20 @@ export default function ReglageRappel() {
           options={DELAIS.map((d) => ({ valeur: d, libelle: t('a.rappel.minutes', { minutes: d }) }))}
         />
       ) : null}
+      <Ligne
+        icone={GraduationCap}
+        libelle={t('a.rappel.examens')}
+        detail={rappelsDisponibles ? t('a.rappel.examensAide') : t('a.rappel.indisponible')}
+        fin={
+          <Switch
+            value={reglage.examens}
+            disabled={occupe || !rappelsDisponibles}
+            onValueChange={(examens) => changer({ ...reglage, examens })}
+            trackColor={{ true: palette.accent, false: palette.filet }}
+            accessibilityLabel={t('a.rappel.examens')}
+          />
+        }
+      />
     </>
   );
 }

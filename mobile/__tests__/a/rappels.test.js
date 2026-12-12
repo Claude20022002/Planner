@@ -30,10 +30,11 @@ const seance = (id, jour, heure, autres = {}) => ({ id, course: 'Algèbre 1', ro
 const t = (cle, v = {}) => `${cle}${Object.keys(v).length ? JSON.stringify(v) : ''}`;
 
 describe('règle', () => {
-  test('le réglage lu est ramené à des valeurs connues : éteint, 10 min', () => {
-    expect(reglageValide(null)).toEqual({ actif: false, delai: 10 });
-    expect(reglageValide({ actif: true, delai: 7 })).toEqual({ actif: true, delai: 10 });
-    expect(reglageValide({ actif: true, delai: 15 })).toEqual({ actif: true, delai: 15 });
+  test('le réglage lu est ramené à des valeurs connues : éteint, 10 min, examens éteints', () => {
+    expect(reglageValide(null)).toEqual({ actif: false, delai: 10, examens: false });
+    expect(reglageValide({ actif: true, delai: 7 })).toEqual({ actif: true, delai: 10, examens: false });
+    expect(reglageValide({ actif: true, delai: 15, examens: 'oui' })).toEqual({ actif: true, delai: 15, examens: false });
+    expect(reglageValide({ examens: true })).toEqual({ actif: false, delai: 10, examens: true });
   });
 
   test('délai avant le début, 7 jours, sans séance annulée, à reprogrammer ou déjà proche', () => {

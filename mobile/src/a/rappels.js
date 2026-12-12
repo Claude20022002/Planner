@@ -9,7 +9,8 @@ import { lieuSeance } from './fil';
  */
 
 export const DELAIS = [5, 10, 15];
-export const REGLAGE_DEFAUT = { actif: false, delai: 10 };
+// `examens` : rappels avant un examen (A30, rappelsExamen.js), éteints par défaut eux aussi
+export const REGLAGE_DEFAUT = { actif: false, delai: 10, examens: false };
 export const HORIZON_JOURS = 7;
 // Sous la limite d'iOS (64 notifications en attente par application)
 export const RAPPELS_MAX = 60;
@@ -24,6 +25,7 @@ const JOUR_MS = 24 * 60 * MINUTE_MS;
 export const reglageValide = (lu) => ({
   actif: lu?.actif === true,
   delai: DELAIS.includes(lu?.delai) ? lu.delai : REGLAGE_DEFAUT.delai,
+  examens: lu?.examens === true,
 });
 
 /** Rappels à programmer : [{ identifiant, date, seance }], du plus proche au plus lointain */
