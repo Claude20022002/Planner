@@ -57,7 +57,7 @@ export default function QuestionPartie({ question: q, mode, finLe, repondre, tem
       >
         {kahoot ? <SvgXml xml={FORMES_KAHOOT[origine % 4]} width={64} height={64} color={jetons.blanc} /> : <Text className="text-center font-texte text-lg" style={BLANC}>{texteSimple(reponse?.answer)}</Text>}
         {q.type === 'CHECK' ? (
-          <View className="absolute right-2 top-2">
+          <View className="absolute end-2 top-2">
             <Icone de={actif ? SquareCheck : Square} taille={22} couleur={jetons.blanc} />
           </View>
         ) : null}
@@ -133,7 +133,7 @@ export default function QuestionPartie({ question: q, mode, finLe, repondre, tem
           {q.type === 'ORDER' ? (
             <>
               {ordre.map((choix, i) => (
-                <View key={choix} className="min-h-12 flex-row items-center gap-2 rounded-commande border border-filet pl-3">
+                <View key={choix} className="min-h-12 flex-row items-center gap-2 rounded-commande border border-filet ps-3">
                   <Text className="w-5 font-gras text-lg text-lettre-attenuee">{i + 1}</Text>
                   <Text className="flex-1 font-texte text-lg text-lettre">{texteSimple(choix)}</Text>
                   {[-1, 1].map((sens) => {

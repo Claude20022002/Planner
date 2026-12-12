@@ -44,7 +44,7 @@ export default function Bloc({ titre, etat, recharger, action, children }) {
       <View className="flex-row items-center justify-between min-h-[32px]">
         <Text className="text-lettre font-gras text-lg" accessibilityRole="header">{titre}</Text>
         {action && etat === 'pret' ? (
-          <Appui onPress={action.onPress} accessibilityRole="link" className="min-h-[44px] justify-center pl-3">
+          <Appui onPress={action.onPress} accessibilityRole="link" className="min-h-[44px] justify-center ps-3">
             <Text className="text-accent font-demi text-sm">{action.libelle}</Text>
           </Appui>
         ) : null}

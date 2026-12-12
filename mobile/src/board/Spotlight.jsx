@@ -37,7 +37,11 @@ export default function Spotlight({ seance: s, phase, maintenant, supports, onSu
         <View className="rounded-pilule px-3 py-1" style={{ backgroundColor: fond }}>
           <Text className="font-demi text-xs" style={{ color: couleur }} maxFontSizeMultiplier={1.3}>{t(`status.${enCours ? 'live' : 'next'}`)}</Text>
         </View>
-        {quand ? <Text className="flex-1 text-right font-texte text-sm text-lettre-attenuee" maxFontSizeMultiplier={1.3}>{quand}</Text> : null}
+        {quand ? (
+          <View className="flex-1 items-end">
+            <Text className="font-texte text-sm text-lettre-attenuee" maxFontSizeMultiplier={1.3}>{quand}</Text>
+          </View>
+        ) : null}
       </View>
       <View className="gap-0.5">
         <Text className="font-gras text-xl text-lettre" numberOfLines={3} maxFontSizeMultiplier={1.4}>{s.course}</Text>

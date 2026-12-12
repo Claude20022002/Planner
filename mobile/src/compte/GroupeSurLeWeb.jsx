@@ -22,7 +22,7 @@ export default function GroupeSurLeWeb({ role, textes, langue }) {
       <Text className="px-4 pb-1 font-texte text-sm text-lettre-attenuee">{textes.surLeWebAide}</Text>
       {lignes.map((espace, index) => (
         <View key={espace.code}>
-          {index > 0 ? <View className="ml-4 h-px bg-filet" /> : null}
+          {index > 0 ? <View className="ms-4 h-px bg-filet" /> : null}
           <Appui
             onPress={() => ouvrirSurLeWeb(adresseEspace(espace.code, { role }), couleurs)}
             accessibilityRole="link"

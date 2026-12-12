@@ -36,7 +36,7 @@ export default function BarreVues({ vue, choisirVue, libelle, actuel, avancer, r
         <Fleche icone={ChevronLeft} label={t(NAVIGATION[vue][0])} onPress={() => avancer(-1)} />
         <Text className="flex-1 text-center font-demi text-base text-lettre" accessibilityRole="header" numberOfLines={2}>{libelle}</Text>
         {!actuel ? (
-          <Appui onPress={revenir} accessibilityRole="button" className="mr-1 min-h-[32px] justify-center rounded-pilule border border-filet px-3">
+          <Appui onPress={revenir} accessibilityRole="button" className="me-1 min-h-[32px] justify-center rounded-pilule border border-filet px-3">
             <Text className="font-moyen text-xs text-lettre" maxFontSizeMultiplier={1.2}>{t('app.semaine.aujourdhui')}</Text>
           </Appui>
         ) : null}

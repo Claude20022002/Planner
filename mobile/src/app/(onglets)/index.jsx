@@ -48,7 +48,7 @@ export default function Accueil() {
   const cloche = (
     <Appui onPress={() => router.push('/alertes')} accessibilityRole="button" accessibilityLabel={`${t('app.tableau.alertes')} : ${alertes.length}`} style={{ width: CIBLE_TACTILE, height: CIBLE_TACTILE }} className="items-center justify-center">
       <Icone de={Bell} />
-      {alertes.length > 0 ? <View className="absolute right-3 top-3 h-2 w-2 rounded-pilule bg-accent" /> : null}
+      {alertes.length > 0 ? <View className="absolute end-3 top-3 h-2 w-2 rounded-pilule bg-accent" /> : null}
     </Appui>
   );
 

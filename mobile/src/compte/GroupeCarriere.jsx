@@ -22,7 +22,7 @@ const dateLisibe = (iso, langue) => {
   return date.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
 };
 
-const Filet = () => <View className="ml-4 h-px bg-filet" />;
+const Filet = () => <View className="ms-4 h-px bg-filet" />;
 
 /** Deux actions côte à côte. `exterieur` place chaque zone dans la rangée. */
 function Actions({ gauche, droite, surGauche, surDroite, danger = false }) {

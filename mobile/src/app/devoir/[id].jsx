@@ -74,7 +74,7 @@ function Saisie({ question: q, valeur, changer, fige }) {
         <Pressable onPress={() => changer(borne(Number(valeur) + 1))} disabled={fige} className="h-12 w-12 items-center justify-center rounded-commande border border-filet" accessibilityRole="button" accessibilityLabel="+1">
           <Icone de={Plus} couleur={couleurs.lettre} />
         </Pressable>
-        <Text className="ml-auto font-texte text-sm text-lettre-attenuee">{`${q.min} – ${q.max}`}</Text>
+        <Text className="ms-auto font-texte text-sm text-lettre-attenuee">{`${q.min} – ${q.max}`}</Text>
       </View>
     );
   }
@@ -85,7 +85,7 @@ function Saisie({ question: q, valeur, changer, fige }) {
       changer(liste);
     };
     return valeur.map((c, i) => (
-      <View key={c} className="min-h-12 flex-row items-center gap-2 rounded-commande border border-filet pl-2.5">
+      <View key={c} className="min-h-12 flex-row items-center gap-2 rounded-commande border border-filet ps-2.5">
         <Text className="w-5 font-gras text-base text-lettre-attenuee">{i + 1}</Text>
         <Text className="flex-1 font-texte text-base text-lettre">{c}</Text>
         <Pressable onPress={() => deplacer(i, -1)} disabled={fige || i === 0} className="h-12 w-12 items-center justify-center" accessibilityRole="button" accessibilityLabel={t('app.devoirs.monter', { choix: c })}>

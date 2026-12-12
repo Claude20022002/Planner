@@ -86,7 +86,7 @@ export default function Jeux() {
           <View className="flex-1 flex-row items-end gap-3 px-4 pb-4">
             <Appui onPress={() => setChoix(true)} accessibilityRole="button" accessibilityLabel={t('app.jeux.changerPersonnage')} className="h-16 w-16 items-center justify-end">
               <Personnage avatar={avatar} idUser={utilisateur?.id_user} taille={64} />
-              <View className="absolute bottom-0.5 right-0.5 h-5 w-5 items-center justify-center rounded-pilule border-2 bg-accent" style={{ borderColor: scene.ciel }}>
+              <View className="absolute bottom-0.5 end-0.5 h-5 w-5 items-center justify-center rounded-pilule border-2 bg-accent" style={{ borderColor: scene.ciel }}>
                 <Icone de={Pencil} taille={12} couleur={couleurs.surAccent} />
               </View>
             </Appui>

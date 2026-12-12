@@ -34,7 +34,7 @@ function Bloc({ rang, children }) {
 }
 
 function Filet() {
-  return <View className="ml-4 h-px bg-filet" />;
+  return <View className="ms-4 h-px bg-filet" />;
 }
 
 function LigneChoix({ titre, actif, onPress }) {

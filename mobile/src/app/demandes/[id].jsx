@@ -25,7 +25,7 @@ function Frise({ etapes, tx, langue }) {
       {(etapes || []).map((etape, index) => {
         const motif = motifDe(langue, etape.etat, etape);
         return (
-          <View key={`${etape.le || index}-${etape.etat}`} className="border-l border-filet pb-4 pl-4">
+          <View key={`${etape.le || index}-${etape.etat}`} className="border-filet pb-4 ps-4" style={{ borderStartWidth: 1 }}>
             <Text className="font-texte text-sm text-lettre-attenuee">{dateCourte(etape.le, langue)}</Text>
             <Text className={`font-demi text-base ${classeEtat(etape.etat)}`}>{tx.etats[etape.etat] || etape.etat}</Text>
             {motif?.libelle ? <Text className="font-texte text-base text-lettre">{motif.libelle}</Text> : null}

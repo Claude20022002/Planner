@@ -162,7 +162,7 @@ export default function Scanner() {
       <View className="flex-1">
         <CameraView style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={lu} />
         <View pointerEvents="none" className="absolute h-60 w-60 self-center rounded-carte border-2" style={{ top: '22%', borderColor: jetons.blanc }} />
-        <View pointerEvents="none" className="absolute bottom-12 left-4 right-4 rounded-petit bg-cellule px-4 py-3">
+        <View pointerEvents="none" className="absolute bottom-12 start-4 end-4 rounded-petit bg-cellule px-4 py-3">
           <Text className="text-center font-texte text-base text-lettre">{t('app.appel.consigne')}</Text>
         </View>
       </View>
