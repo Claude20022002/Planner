@@ -2,6 +2,7 @@ import { byStart, toBoardSession, toLocalISODate } from '../../../shared/session
 import { apiPlanner } from '../config';
 import { ErreurApi, entetesAuthentifies, planner } from './client';
 import { cheminDepots, cheminDocuments } from '../bibliotheque/lire';
+import { cheminLiens } from '../bibliotheque/liensEcole';
 
 /**
  * Données de l'application : emploi du temps, alertes, avis de stage et idées de projet (Planner),
@@ -79,6 +80,9 @@ export const chargerOffreStage = (id) => planner(`/offres-stage/${encodeURICompo
 
 /** Liste publiée : recherche, type, filière. Le dépôt d'un document n'est pas ici. */
 export const listerDocumentsBibliotheque = (filtres) => planner(cheminDocuments(filtres));
+
+/** Liens de l'école, tels que le contrat les pagine. Pas de gestion, pas de dépôt. */
+export const listerLiensEcole = () => planner(cheminLiens());
 
 /** Dépôts du compte, tous statuts. */
 export const listerMesDepots = (page = 1) => planner(cheminDepots(page));

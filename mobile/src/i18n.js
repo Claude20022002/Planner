@@ -136,6 +136,7 @@ const fr = {
     },
     bibliotheque: {
       lien: 'Lien',
+      liensEcole: 'Liens de l’école',
       documents: 'Documents',
       mesDepots: 'Mes dépôts',
       projets: 'Idées de projets',
@@ -763,6 +764,7 @@ const en = {
     },
     bibliotheque: {
       lien: 'Link',
+      liensEcole: 'School links',
       documents: 'Documents',
       mesDepots: 'My uploads',
       projets: 'Project ideas',

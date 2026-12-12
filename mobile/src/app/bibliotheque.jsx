@@ -1,4 +1,4 @@
-// Rôle : Bibliothèque Planner. Recherche, filtres, liste, mes dépôts. Ni cours, ni stage, ni idées.
+// Rôle : Bibliothèque Planner. Liens de l'école, recherche, filtres, liste, mes dépôts. Ni cours, ni stage, ni idées.
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -9,11 +9,14 @@ import Search from 'lucide-react-native/icons/search';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import X from 'lucide-react-native/icons/x';
 import Ecran, { Message } from '../board/Ecran';
-import { chargerFilieres, listerDocumentsBibliotheque, listerMesDepots, retirerDocumentBibliotheque } from '../api/donnees';
+import { chargerFilieres, listerDocumentsBibliotheque, listerLiensEcole, listerMesDepots, retirerDocumentBibliotheque } from '../api/donnees';
+import BlocLiens from '../bibliotheque/BlocLiens';
+import { affichageLiens } from '../bibliotheque/liensEcole';
 import PanneauFiltres from '../bibliotheque/PanneauFiltres';
 import { aArchive, listeEnCache, poidsConnu } from '../bibliotheque/lire';
 import { ecrireCache, lireCache } from '../cache';
 import { formatTaille } from '../documents/fichiers';
+import { ouvrirAdresse } from '../espaces/ouvrir';
 import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import BoutonEntete from '../ui/BoutonEntete';
@@ -66,6 +69,7 @@ export default function Bibliotheque() {
   const [lot, setLot] = useState({ liste: [], page: 1, suite: false, total: 0 });
   const [etat, setEtat] = useState({ chargement: true, erreur: false, horsLigne: false, rafraichit: false });
   const [retrait, setRetrait] = useState(null);
+  const [liensEcole, setLiensEcole] = useState({ ferme: false, liens: [] });
 
   useEffect(() => {
     const minuterie = setTimeout(() => setTerme(saisie.trim().length >= 2 ? saisie.trim() : ''), DELAI_MS);
@@ -75,6 +79,24 @@ export default function Bibliotheque() {
   useEffect(() => {
     let vivant = true;
     chargerFilieres().then((liste) => vivant && setFilieres(liste)).catch(() => vivant && setFilieres([]));
+    return () => { vivant = false; };
+  }, []);
+
+  const lireLiens = useCallback(async () => {
+    try {
+      const reponse = await listerLiensEcole();
+      setLiensEcole(affichageLiens({ data: reponse?.data }));
+    } catch (erreur) {
+      setLiensEcole(affichageLiens({ erreur }));
+    }
+  }, []);
+
+  useEffect(() => {
+    let vivant = true;
+    listerLiensEcole().then(
+      (reponse) => { if (vivant) setLiensEcole(affichageLiens({ data: reponse?.data })); },
+      (erreur) => { if (vivant) setLiensEcole(affichageLiens({ erreur })); },
+    );
     return () => { vivant = false; };
   }, []);
 
@@ -155,6 +177,14 @@ export default function Bibliotheque() {
     }
   };
 
+  if (liensEcole.ferme) {
+    return (
+      <Ecran titre={t('app.onglets.bibliotheque')} espaces={false} retour={<BoutonEntete icone={ChevronLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
+        <Message>{t('app.bibliotheque.indisponible')}</Message>
+      </Ecran>
+    );
+  }
+
   const archives = vue === 'documents' && aArchive(lot.liste) ? lot.liste.filter((document) => document.type === 'archive') : [];
   const cartes = vue === 'documents' ? lot.liste.filter((document) => document.type !== 'archive') : lot.liste;
   const filtresActifs = Boolean(type || idFiliere);
@@ -164,8 +194,9 @@ export default function Bibliotheque() {
       <ScrollView
         contentContainerStyle={{ paddingBottom: margeBas }}
         keyboardShouldPersistTaps="handled"
-        refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={() => { setEtat((e) => ({ ...e, rafraichit: true })); charger(1, true); }} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}
+        refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={() => { setEtat((e) => ({ ...e, rafraichit: true })); charger(1, true); lireLiens(); }} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}
       >
+        <BlocLiens liens={liensEcole.liens} titre={t('app.bibliotheque.liensEcole')} onOuvrir={(adresse) => ouvrirAdresse(adresse, couleurs)} />
         <View className="mx-4 mt-3 flex-row gap-2">
           <Puce actif={vue === 'documents'} libelle={t('app.bibliotheque.documents')} onPress={() => { setEtat((e) => ({ ...e, chargement: true, erreur: false })); setVue('documents'); }} />
           <Puce actif={vue === 'depots'} libelle={t('app.bibliotheque.mesDepots')} onPress={() => { setEtat((e) => ({ ...e, chargement: true, erreur: false })); setVue('depots'); }} />
