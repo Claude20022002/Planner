@@ -67,11 +67,11 @@ function Saisie({ question: q, valeur, changer, fige }) {
     const borne = (n) => Math.max(q.min, Math.min(q.max, n));
     return (
       <View className="flex-row items-center gap-3" accessibilityRole="adjustable" accessibilityValue={{ min: q.min, max: q.max, now: Number(valeur) }}>
-        <Pressable onPress={() => changer(borne(Number(valeur) - 1))} disabled={fige} className="h-12 w-12 items-center justify-center rounded-commande border border-filet" accessibilityRole="button" accessibilityLabel="−1">
+        <Pressable onPress={() => changer(borne(Number(valeur) - 1))} disabled={fige} className="h-12 w-12 items-center justify-center rounded-commande border border-filet" accessibilityRole="button" accessibilityLabel={t('app.devoirs.diminuer')}>
           <Icone de={Minus} couleur={couleurs.lettre} />
         </Pressable>
         <Text className="min-w-14 text-center font-gras text-3xl text-lettre">{valeur}</Text>
-        <Pressable onPress={() => changer(borne(Number(valeur) + 1))} disabled={fige} className="h-12 w-12 items-center justify-center rounded-commande border border-filet" accessibilityRole="button" accessibilityLabel="+1">
+        <Pressable onPress={() => changer(borne(Number(valeur) + 1))} disabled={fige} className="h-12 w-12 items-center justify-center rounded-commande border border-filet" accessibilityRole="button" accessibilityLabel={t('app.devoirs.augmenter')}>
           <Icone de={Plus} couleur={couleurs.lettre} />
         </Pressable>
         <Text className="ms-auto font-texte text-sm text-lettre-attenuee">{`${q.min} – ${q.max}`}</Text>

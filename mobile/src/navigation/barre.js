@@ -5,7 +5,7 @@ export const ONGLETS_VISIBLES = ['index', 'semaine', 'scan', 'etudes', 'ressourc
 
 /*
  * Mesures en px (dp). La pilule reste détachée des bords (réponse 38), mais chaque onglet montre
- * toujours son icône et son libellé, en colonnes égales, comme dans WhatsApp (chef, 9 déc. : « les
+ * toujours son icône et son libellé, en colonnes égales quand ils y tiennent, comme dans WhatsApp (chef, 9 déc. : « les
  * logos doivent être visibles »). L'onglet actif a une pastille pleine derrière son icône.
  */
 export const PILULE_H = 68;
@@ -13,9 +13,10 @@ export const MARGE_COTE = 12;
 export const PAD_PILULE = 4;
 export const TAILLE_ICONE = 24;
 export const PASTILLE = { largeur: 56, hauteur: 32 };
-export const TAILLE_LIBELLE = 11;
-/** Le libellé rétrécit jusqu'à cette part de sa taille avant d'être coupé (320 px, texte agrandi) */
-export const RETRECISSEMENT_MIN = 0.8;
+/** Taille des libellés d'onglet de Material 3 ; jamais moins (audit MOB-15, G1-1) */
+export const TAILLE_LIBELLE = 12;
+/** Le réglage de texte du téléphone est suivi jusque-là, tant que les cinq libellés tiennent en entier */
+export const AGRANDISSEMENT_MAX = 1.3;
 export const LARGEUR_MIN_ONGLET = 48;
 /** Écart entre le haut d'une colonne et la pastille : l'icône est posée là, la pastille mobile s'y aligne */
 export const HAUT_PASTILLE = 6;
@@ -48,11 +49,42 @@ export const tailleRebond = (temps, reduire) => {
   return 1;
 };
 
-/** Position horizontale de la pastille sous l'onglet `index`, dans une rangée de `largeur` px */
-export const xPastille = (index, largeur, nombre = ONGLETS_VISIBLES.length) => {
-  const colonne = (largeur - 2 * PAD_PILULE) / nombre;
-  return PAD_PILULE + index * colonne + (colonne - PASTILLE.largeur) / 2;
+const somme = (nombres) => nombres.reduce((total, n) => total + n, 0);
+const ETROITES = /[ijltrf'’I .]/;
+
+/** Largeur d'un libellé, un peu au-dessus de la mesure faite sur la police (Inter demi-gras, cinq libellés, 12 déc.) */
+export const largeurLibelle = (libelle, taille = TAILLE_LIBELLE) => somme([...String(libelle)].map((lettre) => (ETROITES.test(lettre) ? 0.36 : 0.61))) * taille;
+
+/** Place qu'il faut à un onglet : celle de son libellé, jamais moins que la largeur d'un doigt */
+const besoin = (libelle, echelle) => Math.max(LARGEUR_MIN_ONGLET, largeurLibelle(libelle, TAILLE_LIBELLE * echelle));
+
+/** Agrandissement des libellés : le réglage du téléphone, plafonné, réduit seulement pour que les cinq tiennent en entier */
+export const echelleLibelles = (libelles, largeur, reglage = 1) => {
+  const voulue = Math.min(Math.max(reglage || 1, 1), AGRANDISSEMENT_MAX);
+  const place = largeur - 2 * PAD_PILULE;
+  // Par pas de 1 % : la largeur minimale d'un onglet empêche un calcul direct
+  for (let pas = Math.round(voulue * 100); pas > 100; pas -= 1) {
+    if (somme(libelles.map((l) => besoin(l, pas / 100))) <= place) return pas / 100;
+  }
+  return 1;
 };
+
+/**
+ * Largeur de chaque colonne : cinq parts égales quand chaque libellé tient dans la sienne ; sinon (écran
+ * étroit ou texte agrandi), chacun reçoit sa place et le reste est partagé. Aucun libellé n'est coupé ni réduit.
+ */
+export const colonnesOnglets = (libelles, largeur, echelle = 1) => {
+  const place = largeur - 2 * PAD_PILULE;
+  const part = place / libelles.length;
+  const besoins = libelles.map((l) => besoin(l, echelle));
+  if (besoins.every((b) => b <= part)) return besoins.map(() => part);
+  const total = somme(besoins);
+  if (total >= place) return besoins.map((b) => (b * place) / total);
+  return besoins.map((b) => b + (place - total) / libelles.length);
+};
+
+/** Position horizontale de la pastille sous l'onglet `index`, dans une rangée de ces `colonnes` */
+export const xPastille = (index, colonnes) => PAD_PILULE + somme(colonnes.slice(0, index)) + (colonnes[index] - PASTILLE.largeur) / 2;
 
 /** Transition des écrans d'onglet : léger décalage, rien si le téléphone demande moins de mouvement */
 export const animationOnglets = (reduire) => (reduire ? 'none' : 'shift');
@@ -63,17 +95,14 @@ export const ecartBas = (insetBas = 0) => Math.max(insetBas - 8, 12);
 /** Hauteur que la pilule occupe depuis le bas de l'écran : le contenu d'un onglet laisse cette place */
 export const hauteurOnglets = (insetBas = 0) => PILULE_H + ecartBas(insetBas);
 
-/** Largeur d'une colonne d'onglet : tout l'écran, moins les marges et le remplissage de la pilule, en parts égales */
-export const largeurColonne = (largeurEcran, nombre = ONGLETS_VISIBLES.length) => (largeurEcran - 2 * MARGE_COTE - 2 * PAD_PILULE) / nombre;
-
-/** Estimation grossière (0,55 taille de police par lettre, à vérifier sur téléphone) de la largeur d'un libellé */
-export const largeurLibelleEstimee = (libelle, taille = TAILLE_LIBELLE) => Math.ceil(String(libelle).length * taille * 0.55);
+/** Largeur de la rangée d'onglets sur un écran de cette largeur */
+export const largeurRangee = (largeurEcran) => largeurEcran - 2 * MARGE_COTE;
 
 /**
- * Place d'un onglet dans la rangée : une part égale, jamais moins de 48 px. Objet fixe, posé sur une
- * vue simple : le style-fonction d'un Pressable n'était pas appliqué sur téléphone (9 déc.).
+ * Place d'un onglet dans la rangée : la largeur de sa colonne. Objet fixe, posé sur une vue simple : le
+ * style-fonction d'un Pressable n'était pas appliqué sur téléphone (9 déc.).
  */
-export const styleOnglet = () => ({ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: LARGEUR_MIN_ONGLET });
+export const styleOnglet = (largeur) => ({ flexGrow: 0, flexShrink: 1, flexBasis: largeur });
 
 /** Les routes à afficher dans la barre, dans l'ordre fixé ci-dessus ; les autres (cachées) sont ignorées */
 export const routesVisibles = (routes) => ONGLETS_VISIBLES.map((nom) => routes.find((r) => r.name === nom)).filter(Boolean);

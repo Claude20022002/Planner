@@ -138,7 +138,7 @@ export default function OffresDeStage() {
             accessibilityLabel={t('app.stages.rechercher')}
           />
           {recherche ? (
-            <Appui onPress={() => setRecherche('')} accessibilityRole="button" accessibilityLabel={t('app.commun.fermer')} className="h-12 w-12 items-center justify-center">
+            <Appui onPress={() => setRecherche('')} accessibilityRole="button" accessibilityLabel={t('app.bibliotheque.effacer')} className="h-12 w-12 items-center justify-center">
               <Icone de={X} taille={18} couleur={couleurs.lettreAttenuee} />
             </Appui>
           ) : null}

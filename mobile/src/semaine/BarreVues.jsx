@@ -25,7 +25,7 @@ export default function BarreVues({ vue, choisirVue, libelle, actuel, avancer, r
               onPress={() => choisirVue(v)}
               accessibilityRole="tab"
               accessibilityState={{ selected: actif }}
-              className={actif ? 'min-h-[40px] items-center justify-center rounded-pilule bg-accent px-1' : 'min-h-[40px] items-center justify-center rounded-pilule px-1'}
+              className={actif ? 'min-h-[44px] items-center justify-center rounded-pilule bg-accent px-1' : 'min-h-[44px] items-center justify-center rounded-pilule px-1'}
             >
               <Text className={actif ? 'font-demi text-sm text-sur-accent' : 'font-moyen text-sm text-lettre-attenuee'} numberOfLines={1} maxFontSizeMultiplier={1.2}>{t(`app.semaine.vues.${v}`)}</Text>
             </Appui>
@@ -36,8 +36,8 @@ export default function BarreVues({ vue, choisirVue, libelle, actuel, avancer, r
         <Fleche icone={ChevronLeft} label={t(NAVIGATION[vue][0])} onPress={() => avancer(-1)} />
         <Text className="flex-1 text-center font-demi text-base text-lettre" accessibilityRole="header" numberOfLines={2}>{libelle}</Text>
         {!actuel ? (
-          <Appui onPress={revenir} accessibilityRole="button" className="me-1 min-h-[32px] justify-center rounded-pilule border border-filet px-3">
-            <Text className="font-moyen text-xs text-lettre" maxFontSizeMultiplier={1.2}>{t('app.semaine.aujourdhui')}</Text>
+          <Appui onPress={revenir} accessibilityRole="button" className="me-1 min-h-[44px] justify-center rounded-pilule border border-filet px-3">
+            <Text className="font-moyen text-sm text-lettre" maxFontSizeMultiplier={1.2}>{t('app.semaine.aujourdhui')}</Text>
           </Appui>
         ) : null}
         <Fleche icone={ChevronRight} label={t(NAVIGATION[vue][1])} onPress={() => avancer(1)} />

@@ -91,11 +91,11 @@ export default function SaisieAncien() {
             <View className="gap-3 px-4 pt-4">
               {champ(champs.promotion, maj('promotion'), t('app.anciens.promotion'), 4, { keyboardType: 'number-pad' })}
               <Text className="font-texte text-sm text-lettre-attenuee">{t('app.anciens.filiere')}</Text>
-              <View className="flex-row flex-wrap gap-2">
+              <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup" accessibilityLabel={t('app.anciens.filiere')}>
                 {[{ id: '', nom: t('app.anciens.filiereAucune') }, ...filieres].map((filiere) => {
                   const actif = String(champs.id_filiere) === String(filiere.id);
                   return (
-                    <Appui key={filiere.id || 'aucune'} onPress={() => maj('id_filiere')(filiere.id)} accessibilityRole="button" accessibilityState={{ selected: actif }} className={`min-h-12 justify-center rounded-pilule px-3.5 ${actif ? 'bg-accent' : 'border border-filet'}`}>
+                    <Appui key={filiere.id || 'aucune'} onPress={() => maj('id_filiere')(filiere.id)} accessibilityRole="radio" accessibilityState={{ checked: actif }} className={`min-h-12 justify-center rounded-pilule px-3.5 ${actif ? 'bg-accent' : 'border border-filet'}`}>
                       <Text className={`font-demi text-sm ${actif ? 'text-sur-accent' : 'text-lettre'}`}>{filiere.nom || filiere.code}</Text>
                     </Appui>
                   );
@@ -103,11 +103,11 @@ export default function SaisieAncien() {
               </View>
               {champ(champs.niveau_atteint, maj('niveau_atteint'), t('app.anciens.niveau'), 50)}
               <Text className="font-texte text-sm text-lettre-attenuee">{t('app.anciens.situation')}</Text>
-              <View className="flex-row flex-wrap gap-2">
+              <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup" accessibilityLabel={t('app.anciens.situation')}>
                 {SITUATIONS.map((situation) => {
                   const actif = champs.situation === situation;
                   return (
-                    <Appui key={situation} onPress={() => maj('situation')(situation)} accessibilityRole="button" accessibilityState={{ selected: actif }} className={`min-h-12 justify-center rounded-pilule px-3.5 ${actif ? 'bg-accent' : 'border border-filet'}`}>
+                    <Appui key={situation} onPress={() => maj('situation')(situation)} accessibilityRole="radio" accessibilityState={{ checked: actif }} className={`min-h-12 justify-center rounded-pilule px-3.5 ${actif ? 'bg-accent' : 'border border-filet'}`}>
                       <Text className={`font-demi text-sm ${actif ? 'text-sur-accent' : 'text-lettre'}`}>{t(`app.anciens.situations.${situation}`)}</Text>
                     </Appui>
                   );

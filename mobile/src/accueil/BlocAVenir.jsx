@@ -44,7 +44,7 @@ function TuileDate({ iso, langue, couleur }) {
 
 function Titre({ children, action }) {
   return (
-    <View className="flex-row items-end px-4 pb-1.5 pt-6">
+    <View className="flex-row items-center px-4 pb-1.5 pt-6">
       <Text className="flex-1 font-demi text-sm text-lettre-attenuee" accessibilityRole="header">{children}</Text>
       {action}
     </View>
@@ -97,7 +97,7 @@ export default function BlocAVenir({ elements, annonces, cascade, rang = 0 }) {
         <View>
           <Titre
             action={(
-              <Appui onPress={() => router.push('/alertes')} accessibilityRole="link" className="min-h-[32px] justify-center">
+              <Appui onPress={() => router.push('/alertes')} accessibilityRole="link" className="min-h-[44px] justify-center">
                 <Text className="font-demi text-sm text-accent">{tx.toutVoir}</Text>
               </Appui>
             )}

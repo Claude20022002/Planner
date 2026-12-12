@@ -29,7 +29,7 @@ const cleCache = (vue) => (vue === 'depots' ? 'bibliotheque-depots' : 'bibliothe
 
 function Puce({ actif, libelle, onPress }) {
   return (
-    <Appui onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: actif }} className={`min-h-12 justify-center rounded-pilule px-4 ${actif ? 'bg-accent' : 'border border-filet'}`}>
+    <Appui onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: actif }} className={`min-h-12 justify-center rounded-pilule px-4 ${actif ? 'bg-accent' : 'border border-filet'}`}>
       <Text className={`font-demi text-base ${actif ? 'text-sur-accent' : 'text-lettre'}`}>{libelle}</Text>
     </Appui>
   );
@@ -201,7 +201,7 @@ export default function Bibliotheque() {
         refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={() => { setEtat((e) => ({ ...e, rafraichit: true })); charger(1, true); lireLiens(); }} {...couleursRoue(couleurs)} />}
       >
         <BlocLiens liens={liensEcole.liens} titre={t('app.bibliotheque.liensEcole')} onOuvrir={(adresse) => ouvrirAdresse(adresse, couleurs)} />
-        <View className="mx-4 mt-3 flex-row gap-2">
+        <View className="mx-4 mt-3 flex-row gap-2" accessibilityRole="tablist">
           <Puce actif={vue === 'documents'} libelle={t('app.bibliotheque.documents')} onPress={() => { setEtat((e) => ({ ...e, chargement: true, erreur: false })); setVue('documents'); }} />
           <Puce actif={vue === 'depots'} libelle={t('app.bibliotheque.mesDepots')} onPress={() => { setEtat((e) => ({ ...e, chargement: true, erreur: false })); setVue('depots'); }} />
         </View>

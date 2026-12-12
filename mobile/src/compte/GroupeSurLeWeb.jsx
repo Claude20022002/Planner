@@ -18,7 +18,7 @@ export default function GroupeSurLeWeb({ role, textes, langue }) {
   if (lignes.length === 0) return null;
   return (
     <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
-      <Text className="px-4 pt-3 font-texte text-sm text-lettre-attenuee">{textes.surLeWeb}</Text>
+      <Text className="px-4 pt-3 font-texte text-sm text-lettre-attenuee" accessibilityRole="header">{textes.surLeWeb}</Text>
       <Text className="px-4 pb-1 font-texte text-sm text-lettre-attenuee">{textes.surLeWebAide}</Text>
       {lignes.map((espace, index) => (
         <View key={espace.code}>

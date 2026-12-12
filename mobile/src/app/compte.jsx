@@ -115,6 +115,7 @@ export default function Compte() {
 
         <Bloc rang={1}>
         <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
+          <Text className="px-4 pt-3 font-texte text-sm text-lettre-attenuee" accessibilityRole="header">{t('app.tableau.alertes')}</Text>
           <View className="min-h-12 flex-row items-center gap-3 px-4 py-3">
             <View className="flex-1">
               <Text className="font-texte text-base text-lettre">{t('app.compte.notifications')}</Text>
@@ -129,7 +130,7 @@ export default function Compte() {
 
         <Bloc rang={2}>
         <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
-          <Text className="px-4 pt-3 font-texte text-sm text-lettre-attenuee">{t('app.compte.langue')}</Text>
+          <Text className="px-4 pt-3 font-texte text-sm text-lettre-attenuee" accessibilityRole="header">{t('app.compte.langue')}</Text>
           <View accessibilityRole="radiogroup" accessibilityLabel={t('app.compte.langue')}>
             {['fr', 'en'].map((langue, index) => (
               <View key={langue}>
@@ -139,7 +140,7 @@ export default function Compte() {
             ))}
           </View>
           <Filet />
-          <Text className="px-4 pt-3 font-texte text-sm text-lettre-attenuee">{t('app.compte.theme')}</Text>
+          <Text className="px-4 pt-3 font-texte text-sm text-lettre-attenuee" accessibilityRole="header">{t('app.compte.theme')}</Text>
           <View accessibilityRole="radiogroup" accessibilityLabel={t('app.compte.mode')}>
             {MODES.map((mode, index) => (
               <View key={mode}>
@@ -182,7 +183,7 @@ export default function Compte() {
 
         <Bloc rang={6}>
         <View className="mx-4 mt-6 rounded-petit bg-cellule px-4 py-3">
-          <Text className="font-demi text-base text-lettre">{t('app.compte.agenda')}</Text>
+          <Text className="font-demi text-base text-lettre" accessibilityRole="header">{t('app.compte.agenda')}</Text>
           <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{t('app.compte.agendaAide')}</Text>
           <Appui
             onPress={() => ajouterAuCalendrier(couleurs).catch(() => setErreurAgenda(true))}

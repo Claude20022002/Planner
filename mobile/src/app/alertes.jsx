@@ -10,7 +10,7 @@ import Ecran from '../board/Ecran';
 import { useAuth } from '../auth/AuthContext';
 import { chargerAlertes, chargerAnnonces, marquerAlertesLues } from '../api/donnees';
 import { alerteOuvrable, ecranDeLien } from '../alertes/liens';
-import { alertesAMontrer, resteNonLue, textesAlertes } from '../alertes/liste';
+import { alertesAMontrer, libelleAlerte, resteNonLue, textesAlertes } from '../alertes/liste';
 import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import BoutonEntete from '../ui/BoutonEntete';
@@ -87,7 +87,7 @@ export default function Alertes() {
           </View>
         </>,
         () => router.push(`/annonce/${a.id}`),
-        `${a.titre}. ${a.cible}`,
+        `${a.lu_le ? '' : `${tx.enTete}. `}${a.titre}. ${a.cible}`,
       ))}
       <Text className="px-4 pb-2 pt-2 font-demi text-base text-lettre" accessibilityRole="header">{t('app.alertes.titre')}</Text>
     </View>
@@ -118,7 +118,7 @@ export default function Alertes() {
               </View>
             </>
           );
-          return carte(a.id_notification, corps, alerteOuvrable(a.lien) ? () => router.push(ecranDeLien(a.lien)) : null, `${a.titre}. ${a.message}`);
+          return carte(a.id_notification, corps, alerteOuvrable(a.lien) ? () => router.push(ecranDeLien(a.lien)) : null, libelleAlerte(i18n.language, a));
         }}
       />
     </Ecran>

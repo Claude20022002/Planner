@@ -1,0 +1,83 @@
+// Rôle : aide des tests qui montent un écran entier : doublures communes (icônes, navigation, traduction en vrai français, mouvement), montage et recherche par étiquette lue.
+import fs from 'fs';
+import path from 'path';
+import React from 'react';
+
+const SRC = path.join(__dirname, '..', 'src');
+
+const fichiers = (dossier) => fs.readdirSync(dossier, { withFileTypes: true }).flatMap((e) => {
+  const chemin = path.join(dossier, e.name);
+  return e.isDirectory() ? fichiers(chemin) : [chemin];
+});
+
+/** Chaque icône Lucide de src/ devient un composant nommé : ses modules ES ne se chargent pas dans Jest */
+const iconesUtilisees = () => new Set(fichiers(SRC).filter((f) => /\.jsx?$/.test(f)).flatMap((f) => fs.readFileSync(f, 'utf8').match(/lucide-react-native\/icons\/[a-z0-9-]+/g) ?? []));
+
+/**
+ * Pose les doublures, puis l'écran se charge avec `require` (après cet appel).
+ * `routeur` : objet partagé avec le test ; `parametres` : ceux de l'adresse ; `langue` : 'fr' ou 'en'.
+ */
+export function doublerEcrans(jest, { routeur = {}, parametres = {}, langue = 'fr' } = {}) {
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  Object.assign(routeur, { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true, ...routeur });
+  jest.doMock('@react-native-async-storage/async-storage', () => jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+  jest.doMock('expo-router', () => ({
+    useRouter: () => routeur,
+    useLocalSearchParams: () => parametres,
+    useFocusEffect: (effet) => jest.requireActual('react').useEffect(effet, [effet]),
+    Redirect: () => null,
+  }));
+  jest.doMock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+  jest.doMock('expo-network', () => ({ getNetworkStateAsync: jest.fn(async () => ({ isConnected: true })) }));
+  jest.doMock('react-native-reanimated', () => {
+    const { View } = jest.requireActual('react-native');
+    const valeur = (v) => ({ value: v, get: () => v, set: () => {} });
+    const rendre = (v) => v;
+    return {
+      __esModule: true,
+      default: { View, createAnimatedComponent: rendre },
+      useReducedMotion: () => true,
+      useSharedValue: valeur,
+      useAnimatedStyle: (f) => f(),
+      withSpring: rendre, withTiming: rendre, withSequence: rendre, withDelay: rendre,
+      Easing: { bezier: () => 0, out: () => 0, cubic: 0 },
+    };
+  });
+  for (const icone of iconesUtilisees()) {
+    const nom = `icone-${icone.split('/').pop()}`;
+    jest.doMock(icone, () => ({ __esModule: true, default: nom }));
+  }
+  jest.doMock('../src/ui/Icone', () => {
+    const { createElement } = jest.requireActual('react');
+    return { __esModule: true, default: ({ de, ...props }) => createElement(de, props) };
+  });
+  const { act, create } = require('react-test-renderer');
+  const i18n = require('../src/i18n').default;
+  i18n.changeLanguage(langue);
+
+  return {
+    act,
+    /** Monte l'élément et laisse finir ses lectures */
+    monter: async (Composant, props) => {
+      let rendu;
+      await act(async () => { rendu = create(React.createElement(Composant, props)); });
+      await act(async () => {});
+      return rendu;
+    },
+  };
+}
+
+/** Éléments natifs qui portent cette étiquette lue (un seul par zone, pas les composants qui l'ont transmise) */
+export const parEtiquette = (rendu, libelle) => rendu.root.findAll((n) => typeof n.type === 'string' && (libelle instanceof RegExp ? libelle.test(n.props.accessibilityLabel ?? '') : n.props.accessibilityLabel === libelle));
+
+export const parRole = (rendu, role) => rendu.root.findAll((n) => typeof n.type === 'string' && n.props.accessibilityRole === role);
+
+/** Tout le texte écrit à l'écran, dans l'ordre */
+export const texteEcrit = (rendu) => {
+  const lire = (n) => (n === null || n === undefined ? [] : typeof n === 'string' ? [n] : Array.isArray(n) ? n.flatMap(lire) : lire(n.children));
+  return lire(rendu.toJSON()).join(' ');
+};
+
+/** Composant appuyable qui porte cette étiquette, ou ce texte */
+export const bouton = (rendu, libelle) => rendu.root.findAll((n) => typeof n.props.onPress === 'function' && (n.props.accessibilityLabel === libelle || ecrits(n).includes(libelle)))[0];
+const ecrits = (n) => n.findAll((x) => x.type === 'Text').map((x) => [x.props.children].flat().join(''));

@@ -13,7 +13,7 @@ import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
 import DetailJour from './DetailJour';
 import { evenementsDuJour as evenementsDe, examensDuJour as examensDe } from './jour';
-import { TYPES_LIBRES, bilanMois, joursGrilleMois, pointsDuJour } from './mois';
+import { MARGE_CALENDRIER, TYPES_LIBRES, bilanMois, joursGrilleMois, pointsDuJour } from './mois';
 
 /** Jours sans cours : une icône par type, dans la case comme dans la légende (RI-20) ; teinte à 15 % */
 const ICONE_LIBRE = { vacances: TreePalm, ferie: Flag };
@@ -43,10 +43,10 @@ export default function VueMois({ mois, chargement = false, seances, evenements 
 
   return (
     <View>
-      <View className="mx-4 rounded-carte bg-cellule px-1 pb-2">
+      <View className="rounded-carte bg-cellule pb-2" style={{ marginHorizontal: MARGE_CALENDRIER }}>
         <View className="flex-row">
           {nomsJours.map((n, i) => (
-            <Text key={i} className="flex-1 py-2 text-center font-demi text-xs uppercase text-lettre-attenuee" maxFontSizeMultiplier={1.2}>{n}</Text>
+            <Text key={i} className="flex-1 py-2 text-center font-demi text-xs text-lettre-attenuee" maxFontSizeMultiplier={1.2}>{n}</Text>
           ))}
         </View>
         {Array.from({ length: 6 }, (_, rang) => (
@@ -82,7 +82,7 @@ export default function VueMois({ mois, chargement = false, seances, evenements 
                     {points.cours.map((s) => (
                       <View key={s.id} testID="point-cours" className="h-1.5 w-1.5 rounded-pilule" style={{ backgroundColor: couleurSeance(s) }} />
                     ))}
-                    {points.reste > 0 ? <Text className="font-demi text-[9px] leading-[10px] text-lettre-attenuee">+{points.reste}</Text> : null}
+                    {points.reste > 0 ? <Text className="font-demi text-[11px] leading-[14px] text-lettre-attenuee" maxFontSizeMultiplier={1.2}>+{points.reste}</Text> : null}
                   </View>
                 </Appui>
               );

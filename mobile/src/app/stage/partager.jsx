@@ -104,9 +104,9 @@ export default function PartagerStage() {
             {photoMessage ? <Message>{photoMessage}</Message> : null}
 
             <Text className="mt-2 font-texte text-sm text-lettre-attenuee">{t('app.stage.note')}</Text>
-            <View className="flex-row gap-1" accessibilityRole="adjustable" accessibilityLabel={`${t('app.stage.note')} ${champs.rating}/5`}>
+            <View className="flex-row gap-1" accessibilityRole="radiogroup" accessibilityLabel={t('app.stage.note')}>
               {[1, 2, 3, 4, 5].map((n) => (
-                <Appui key={n} onPress={() => maj('rating')(n)} accessibilityRole="button" accessibilityLabel={`${n}/5`} className="h-12 w-12 items-center justify-center">
+                <Appui key={n} onPress={() => maj('rating')(n)} accessibilityRole="radio" accessibilityState={{ checked: n === champs.rating }} accessibilityLabel={t('app.bibliotheque.note', { note: n })} className="h-12 w-12 items-center justify-center">
                   <Star size={30} color={couleurs.lettre} fill={n <= champs.rating ? couleurs.lettre : 'none'} strokeWidth={2} accessibilityElementsHidden />
                 </Appui>
               ))}
@@ -114,7 +114,7 @@ export default function PartagerStage() {
 
             <View className="mt-2 min-h-12 flex-row items-center gap-3">
               <Text className="flex-1 font-texte text-sm leading-5 text-lettre">{t('app.stage.remunere')}</Text>
-              <Switch value={champs.is_paid} onValueChange={maj('is_paid')} trackColor={{ true: couleurs.accent, false: couleurs.filet }} />
+              <Switch value={champs.is_paid} onValueChange={maj('is_paid')} trackColor={{ true: couleurs.accent, false: couleurs.filet }} accessibilityLabel={t('app.stage.remunere')} />
             </View>
             <View className="min-h-12 flex-row items-center gap-3">
               <Text className="flex-1 font-texte text-sm leading-5 text-lettre">{t('app.stage.consentement')}</Text>

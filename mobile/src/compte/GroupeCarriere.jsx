@@ -94,7 +94,7 @@ export default function GroupeCarriere({ idUser, textes, langue }) {
 
   return (
     <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
-      <Text className="px-4 pt-3 font-texte text-sm text-lettre-attenuee">{textes.carriere}</Text>
+      <Text className="px-4 pt-3 font-texte text-sm text-lettre-attenuee" accessibilityRole="header">{textes.carriere}</Text>
       {cv ? (
         <View>
           <Appui

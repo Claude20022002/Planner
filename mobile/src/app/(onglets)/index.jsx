@@ -10,6 +10,7 @@ import { ouvrirSeance } from '../../seance/ouvrir';
 import { useAuth } from '../../auth/AuthContext';
 import useAccueil from '../../accueil/useAccueil';
 import BlocChangements, { ALERTES_AFFICHEES } from '../../accueil/BlocChangements';
+import { libelleCloche } from '../../alertes/liste';
 import BlocAVenir from '../../accueil/BlocAVenir';
 import { annoncesRecentes, elementsAVenir } from '../../accueil/aVenir';
 import useAVenir from '../../accueil/useAVenir';
@@ -46,7 +47,7 @@ export default function Accueil() {
 
   // Le scan a son onglet, au milieu de la barre du bas : l'en-tête ne garde que les alertes et le compte
   const cloche = (
-    <Appui onPress={() => router.push('/alertes')} accessibilityRole="button" accessibilityLabel={`${t('app.tableau.alertes')} : ${alertes.length}`} style={{ width: CIBLE_TACTILE, height: CIBLE_TACTILE }} className="items-center justify-center">
+    <Appui onPress={() => router.push('/alertes')} accessibilityRole="button" accessibilityLabel={libelleCloche(i18n.language, alertes)} style={{ width: CIBLE_TACTILE, height: CIBLE_TACTILE }} className="items-center justify-center">
       <Icone de={Bell} />
       {alertes.length > 0 ? <View className="absolute end-3 top-3 h-2 w-2 rounded-pilule bg-accent" /> : null}
     </Appui>

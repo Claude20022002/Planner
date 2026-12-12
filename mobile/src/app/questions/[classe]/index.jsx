@@ -162,9 +162,9 @@ export default function QuestionsDeLaClasse() {
               <Appui
                 key={f}
                 onPress={() => changerFiltre(f)}
-                accessibilityRole="button"
+                accessibilityRole="tab"
                 accessibilityState={{ selected: actif }}
-                className={`rounded-pilule px-4 py-2 border ${actif ? 'bg-accent border-accent' : 'border-bord'}`}
+                className={`min-h-[44px] justify-center rounded-pilule px-4 border ${actif ? 'bg-accent border-accent' : 'border-bord'}`}
               >
                 <Text className={`font-demi text-sm ${actif ? 'text-sur-accent' : 'text-lettre'}`}>{tx.filtres[f]}</Text>
               </Appui>

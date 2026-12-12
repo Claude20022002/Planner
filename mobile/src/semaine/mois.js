@@ -7,6 +7,10 @@ const decaler = (date, jours) => {
   return d;
 };
 
+/** Marge de chaque côté du calendrier : à 6, les sept colonnes d'un écran de 320 font 44 de large, la cible d'un doigt (audit MOB-15, G4-4) */
+export const MARGE_CALENDRIER = 6;
+export const largeurCase = (largeurEcran) => (largeurEcran - 2 * MARGE_CALENDRIER) / 7;
+
 /** Premier lundi de la grille d'un mois (6 semaines affichées) */
 export const debutGrilleMois = (mois) => {
   const premier = new Date(mois.getFullYear(), mois.getMonth(), 1);
