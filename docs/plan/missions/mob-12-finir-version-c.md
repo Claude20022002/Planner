@@ -61,3 +61,4 @@ Ne pas toucher :
 |---|---|---|
 | 2026-12-12, 9 h 47 | fiche écrite ; prompt donné au chef | ouverte |
 | 2026-12-12, 12 h 06 | aucune session ouverte : le lot 2 est toujours non commité (28 fichiers, derniers changements à 1 h 27) ; lu, va dans le sens du lot. #499 et #501 sur `main` : le signal est donné, les étapes 2 à 4 sont réécrites d'après l'essai de fusion (serveur : 152 tests verts, 2 sautés ; mobile : 672/672) | à reprendre |
+| 2026-12-12, 13 h 25 | étapes 1 à 3 relues (`2ac7990a`) : `fichierSupport` 10/10, intégration 70/70, mobile ciblé 31/31, rejoués par le coordinateur. À faire avant le lot 3 : trois erreurs ESLint (la CI mobile s'arrête au lint) ; `VueMois.jsx`, points et anneau d'examen cachés par l'icône des jours sans cours. Puis lots 3 à 9 | **acceptées**, deux corrections |
