@@ -9,6 +9,7 @@ import { aujourdhui as aujourdhuiEcole } from '../../../../shared/dates.js';
 import { formatDayLabel, toLocalISODate } from '../../../../shared/session.js';
 import { useAuth } from '../../auth/AuthContext';
 import '../../a/textes';
+import AjoutCalendrier from '../../a/AjoutCalendrier';
 import BandeJours from '../../a/BandeJours';
 import CarteMoment from '../../a/CarteMoment';
 import { Echec, Fraicheur, Squelette } from '../../a/Etats';
@@ -108,6 +109,8 @@ export default function Maintenant() {
         {aJour && choisi === jour ? <CarteMoment moment={moment} actions={actions} /> : null}
 
         <BandeJours choisi={choisi} aujourdhui={jour} joursAvecCours={joursAvecCours} onChoisir={setChoisi} onSemaine={(sens) => setChoisi(changerDeSemaine(choisi, sens, jour))} />
+        {/* A28 : l'agenda dans le calendrier du téléphone, depuis Maintenant */}
+        <AjoutCalendrier />
 
         {aJour ? (
           // Remonté à chaque jour affiché : le fil y entre en cascade (A23)
