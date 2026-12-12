@@ -12,7 +12,9 @@ import Carte from '../../a/Carte';
 import { SEUIL_RECHERCHE, filtrerCours, listeCours } from '../../a/cours';
 import { parametreDuCours } from '../../a/pageCours';
 import { Echec, Fraicheur, Squelette, Vide } from '../../a/Etats';
+import { fondCours } from '../../a/couleurCours';
 import Initiales, { initiales } from '../../a/Initiales';
+import { useTheme } from '../../theme';
 import Recherche from '../../a/Recherche';
 import { ESPACE, useStyleA, useTailleIcone } from '../../a/style';
 import useMesCours from '../../a/useMesCours';
@@ -23,7 +25,7 @@ import useMesCours from '../../a/useMesCours';
  * séance et le nombre de supports publiés. Un cours ouvre toujours sa page de A (cours/[classe],
  * décision du 12 déc.). Sans réseau, la copie gardée sur le téléphone, avec son heure. Côté
  * étudiant : l'enseignant suit le lot 2 du socle.
- * Chaque cours porte ses initiales dans un carré d'accent atténué (A24), masqué quand le texte du
+ * Chaque cours porte ses initiales dans un carré teinté de sa couleur (A24, A21), masqué quand le texte du
  * téléphone dépasse 150 % : le carré est décoratif, le nom passe avant ; au-delà de 8 cours, une
  * recherche par le nom, avec l'état « aucun résultat » (A26, RI-27).
  */
@@ -37,6 +39,7 @@ export default function MesCours() {
   const { donnees, etat, recharger, rafraichir } = useMesCours();
   const Fleche = I18nManager.isRTL ? ChevronLeft : ChevronRight;
   const avecInitiales = useWindowDimensions().fontScale < 1.5;
+  const theme = useTheme();
 
   const liste = useMemo(() => (donnees ? listeCours({ ...donnees, maintenant: new Date() }) : null), [donnees]);
   const [requete, setRequete] = useState('');
@@ -63,7 +66,7 @@ export default function MesCours() {
       return (
         <Carte key={c.code} onPress={() => ouvrir(c)} accessibilityLabel={[c.nom, quand(c.prochaine), supports].filter(Boolean).join(', ')}>
           <View style={styles.ligne}>
-            {avecInitiales ? <Initiales texte={initiales(c.nom)} forme="carre" echelleMax={1.3} /> : null}
+            {avecInitiales ? <Initiales texte={initiales(c.nom)} forme="carre" echelleMax={1.3} fond={fondCours(c.code, theme)} lettres={palette.texte} /> : null}
             <View style={styles.corps}>
               <Text style={textes.titreCarte}>{c.nom}</Text>
               <Text style={c.prochaine ? textes.texte : textes.attenue}>{quand(c.prochaine)}</Text>

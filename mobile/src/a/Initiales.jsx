@@ -7,6 +7,7 @@ import { RAYON, TAILLES, useStyleA } from './style';
  * celles d'un cours dans un carré d'accent atténué (A24, Mes cours). Toujours à côté du nom en
  * entier : le lecteur d'écran les saute (le nom est lu à côté). La pastille grandit avec le texte
  * du téléphone, jusqu'à 200 % ; moins dans une liste (`echelleMax`), pour laisser la place au nom.
+ * `fond` et `lettres` remplacent les couleurs d'accent (Mes cours : teinte de la couleur du cours, A21).
  */
 
 // Petits mots qui ne font pas d'initiale (« Histoire de l'art » → HA)
@@ -25,7 +26,7 @@ export const initiales = (...parties) => {
     .join('');
 };
 
-export default function Initiales({ texte, forme = 'rond', base = TAILLES.titreCarte, echelleMax = 2 }) {
+export default function Initiales({ texte, forme = 'rond', base = TAILLES.titreCarte, echelleMax = 2, fond, lettres }) {
   const { palette } = useStyleA();
   const { polices } = useTheme();
   const echelle = Math.min(Math.max(useWindowDimensions().fontScale, 1), echelleMax);
@@ -35,9 +36,9 @@ export default function Initiales({ texte, forme = 'rond', base = TAILLES.titreC
     <View
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
-      style={[styles.pastille, { width: cote, height: cote, borderRadius: rond ? RAYON.pilule : RAYON.petit, backgroundColor: rond ? palette.accent : palette.fondMoment }]}
+      style={[styles.pastille, { width: cote, height: cote, borderRadius: rond ? RAYON.pilule : RAYON.petit, backgroundColor: fond ?? (rond ? palette.accent : palette.fondMoment) }]}
     >
-      <Text style={{ color: rond ? palette.surAccent : palette.accent, fontFamily: polices.texteGras, fontSize: base }} allowFontScaling maxFontSizeMultiplier={echelleMax}>
+      <Text style={{ color: lettres ?? (rond ? palette.surAccent : palette.accent), fontFamily: polices.texteGras, fontSize: base }} allowFontScaling maxFontSizeMultiplier={echelleMax}>
         {texte}
       </Text>
     </View>

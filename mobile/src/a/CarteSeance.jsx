@@ -6,6 +6,7 @@ import CalendarX from 'lucide-react-native/icons/calendar-x';
 import { couleurStatut, useTheme } from '../theme';
 import './textes';
 import Carte from './Carte';
+import PointCours from './PointCours';
 import { casseNormale, duree, lieuSeance, texteDuree } from './fil';
 import { ESPACE, TAILLES, useStyleA, useTailleIcone } from './style';
 
@@ -19,7 +20,8 @@ import { ESPACE, TAILLES, useStyleA, useTailleIcone } from './style';
  * Texte très agrandi : l'heure passe au-dessus.
  * La durée sous les heures (A8) ; l'enseignant en casse normale (A9) ; salle, bâtiment et étage
  * quand ils existent (A10). La séance en cours porte un trait d'accent au début de la carte, avec
- * le mot « en cours » (A5) : la carte du moment la montre déjà en grand.
+ * le mot « en cours » (A5) : la carte du moment la montre déjà en grand. Un point de la couleur du
+ * cours avant son nom (A21).
  */
 
 const MOT_STATUT = { reporte: 'reporte', annule: 'annule', a_reprogrammer: 'aReprogrammer' };
@@ -64,7 +66,10 @@ export default function CarteSeance({ seance: s, maintenant, onPress }) {
           {longueur ? <Text style={textes.petit}>{longueur}</Text> : null}
         </View>
         <View style={styles.corps}>
-          <Text style={[textes.titreCarte, { color: couleurTexte }, s.status === 'annule' && styles.barre]}>{s.course}</Text>
+          <View style={styles.nom}>
+            {s.courseCode ? <PointCours code={s.courseCode} /> : null}
+            <Text style={[textes.titreCarte, styles.texteNom, { color: couleurTexte }, s.status === 'annule' && styles.barre]}>{s.course}</Text>
+          </View>
           {details ? <Text style={textes.petit}>{details}</Text> : null}
           {motStatut || avant ? (
             <View style={styles.statut}>
@@ -86,6 +91,9 @@ const styles = StyleSheet.create({
   chiffres: { fontVariant: ['tabular-nums'] },
   corps: { flex: 1, gap: ESPACE.xs },
   barre: { textDecorationLine: 'line-through' },
+  // Point de couleur du cours (A21) au début du nom
+  nom: { flexDirection: 'row', alignItems: 'flex-start', gap: ESPACE.s },
+  texteNom: { flexShrink: 1 },
   // Trait d'accent au début de la carte, propriété logique (RI-41) : à droite en arabe
   enCours: { borderStartWidth: 4 },
   statut: { flexDirection: 'row', alignItems: 'center', gap: ESPACE.xs },

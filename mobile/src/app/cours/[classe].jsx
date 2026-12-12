@@ -16,14 +16,15 @@ import { Echec, Fraicheur, Squelette } from '../../a/Etats';
 import { casseNormale, lieuSeance } from '../../a/fil';
 import Ligne, { Groupe } from '../../a/Ligne';
 import Page from '../../a/Page';
+import PointCours from '../../a/PointCours';
 import { seancesDuCours } from '../../a/pageCours';
-import { useStyleA } from '../../a/style';
+import { TAILLES, useStyleA } from '../../a/style';
 import useCours from '../../a/useCours';
 
 /**
  * Page d'un cours, version A (plan mob-version-a.md, § 4.2 et question 18 ; décision de Whissy du
  * 12 déc. : un cours ouvre toujours sa page, même sans espace de classe). En tête, le nom du cours,
- * sans code (question 10). Puis ses prochaines séances (date, heures, statut en mot, lieu,
+ * sans code (question 10), après le point de sa couleur (A21). Puis ses prochaines séances (date, heures, statut en mot, lieu,
  * enseignant), lues aussi sans réseau ; les sondages ouverts de la classe (lot EC-9, composant
  * encore à l'ancien style) ; ses supports, section par section, quand la classe a un espace : un
  * document s'ouvre dans la fiche habituelle (téléchargement, lecture hors connexion), un lien dans
@@ -114,7 +115,7 @@ export default function PageCours() {
     );
 
   return (
-    <Page titre={titre} refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={rafraichir} tintColor={palette.accent} colors={[palette.accent]} />}>
+    <Page titre={titre} avantTitre={donnees?.code ? <PointCours code={donnees.code} base={TAILLES.titre} /> : null} refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={rafraichir} tintColor={palette.accent} colors={[palette.accent]} />}>
       <Fraicheur le={etat.le} horsLigne={etat.horsLigne} />
       {contenu}
     </Page>

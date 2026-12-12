@@ -15,7 +15,7 @@ import { ESPACE, RAYON, TAILLES, useStyleA, useTailleIcone } from './style';
  * lecteur d'écran ; elle s'inverse de droite à gauche (RI-42). Sans page d'où revenir (lien
  * direct, notification), elle ramène à Maintenant. Le retour d'Android et le geste d'iOS font de même.
  */
-export default function Page({ titre, children, refreshControl }) {
+export default function Page({ titre, avantTitre = null, children, refreshControl }) {
   const { t } = useTranslation();
   const router = useRouter();
   const { palette, textes } = useStyleA();
@@ -33,9 +33,12 @@ export default function Page({ titre, children, refreshControl }) {
         <Appui onPress={revenir} accessibilityLabel={t('a.page.retour')} style={styles.retour}>
           <Fleche size={taille} color={palette.texte} />
         </Appui>
-        <Text style={textes.titre} accessibilityRole="header">
-          {titre}
-        </Text>
+        <View style={styles.titre}>
+          {avantTitre}
+          <Text style={[textes.titre, styles.texteTitre]} accessibilityRole="header">
+            {titre}
+          </Text>
+        </View>
         {children}
       </ScrollView>
       {/* Sous l'heure et les icônes du téléphone, le fond de l'écran : le contenu ne passe pas dessous */}
@@ -48,6 +51,9 @@ const styles = StyleSheet.create({
   ecran: { flex: 1 },
   barreEtat: { position: 'absolute', top: 0, left: 0, right: 0 },
   contenu: { paddingHorizontal: ESPACE.m, gap: ESPACE.m },
+  // `avantTitre` : un repère décoratif avant le titre (point de couleur d'un cours, A21)
+  titre: { flexDirection: 'row', alignItems: 'flex-start', gap: ESPACE.s },
+  texteTitre: { flexShrink: 1 },
   // Collée au début de la ligne : la flèche se lit sous le pouce sans déborder la marge
   retour: { alignSelf: 'flex-start', alignItems: 'center', justifyContent: 'center', borderRadius: RAYON.pilule, marginStart: -ESPACE.s },
 });
