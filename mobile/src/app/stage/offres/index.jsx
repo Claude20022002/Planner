@@ -9,7 +9,7 @@ import Search from 'lucide-react-native/icons/search';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import X from 'lucide-react-native/icons/x';
 import { toLocalISODate } from '../../../../../shared/session.js';
-import Ecran, { Message } from '../../../board/Ecran';
+import Ecran from '../../../board/Ecran';
 import { ErreurApi, planner } from '../../../api/client';
 import { ecrireCache, lireCache } from '../../../cache';
 import CarteOffre from '../../../stage/CarteOffre';
@@ -27,7 +27,8 @@ import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
 import BoutonEntete from '../../../ui/BoutonEntete';
 import Icone from '../../../ui/Icone';
-import { SqueletteListe } from '../../../ui/Squelette';
+import EtatLecture from '../../../ui/EtatLecture';
+import { couleursRoue } from '../../../ui/rafraichir';
 
 const heureDe = (iso, langue) =>
   new Date(iso).toLocaleTimeString(langue === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -122,7 +123,7 @@ export default function OffresDeStage() {
         contentContainerStyle={{ paddingBottom: margeBas + 24 }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        refreshControl={<RefreshControl refreshing={rafraichit} onRefresh={() => { setRafraichit(true); setEssai((n) => n + 1); }} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}
+        refreshControl={<RefreshControl refreshing={rafraichit} onRefresh={() => { setRafraichit(true); setEssai((n) => n + 1); }} {...couleursRoue(couleurs)} />}
       >
         <View className="mx-4 mt-3 min-h-12 flex-row items-center gap-2 rounded-commande bg-cellule px-3">
           <Icone de={Search} taille={20} couleur={couleurs.lettreAttenuee} />
@@ -137,7 +138,7 @@ export default function OffresDeStage() {
             accessibilityLabel={t('app.stages.rechercher')}
           />
           {recherche ? (
-            <Appui onPress={() => setRecherche('')} accessibilityRole="button" accessibilityLabel={t('app.commun.fermer')} className="h-12 w-12 items-center justify-center">
+            <Appui onPress={() => setRecherche('')} accessibilityRole="button" accessibilityLabel={t('app.bibliotheque.effacer')} className="h-12 w-12 items-center justify-center">
               <Icone de={X} taille={18} couleur={couleurs.lettreAttenuee} />
             </Appui>
           ) : null}
@@ -154,20 +155,21 @@ export default function OffresDeStage() {
         </Appui>
 
         {horsLigne ? (
-          <Message>
-            {t(typeof horsLigne === 'string' ? 'app.stages.horsLigne' : 'app.stages.horsLigneSansHeure', { heure: typeof horsLigne === 'string' ? heureDe(horsLigne, i18n.language) : '' })}
-          </Message>
+          <EtatLecture
+            etat="horsLigne"
+            phrase={t(typeof horsLigne === 'string' ? 'app.stages.horsLigne' : 'app.stages.horsLigneSansHeure', { heure: typeof horsLigne === 'string' ? heureDe(horsLigne, i18n.language) : '' })}
+            heure={typeof horsLigne === 'string' ? horsLigne : undefined}
+            libelleReessayer={t('app.tableau.reessayer')}
+            onReessayer={() => setEssai((n) => n + 1)}
+          />
         ) : null}
-        {!offres && !erreur ? <View className="px-4"><SqueletteListe libelle={t('app.commun.chargement')} /></View> : null}
-        {erreur ? (
-          <View>
-            <Message>{t('app.stages.erreur')}</Message>
-            <Appui onPress={() => setEssai((n) => n + 1)} accessibilityRole="button" className="mx-4 min-h-12 justify-center">
-              <Text className="font-demi text-base text-accent">{t('app.tableau.reessayer')}</Text>
-            </Appui>
-          </View>
+        {!offres && !erreur ? <EtatLecture etat="chargement" libelleChargement={t('app.commun.chargement')} /> : null}
+        {erreur ? <EtatLecture etat="echec" phrase={t('app.stages.erreur')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => setEssai((n) => n + 1)} /> : null}
+        {offres && visibles.length === 0 ? (
+          (catalogue ?? offres).length === 0
+            ? <EtatLecture etat="vide" phrase={t('app.stages.aucune')} />
+            : <EtatLecture etat="filtre" phrase={t('app.stages.aucunFiltre')} libelleEffacer={t('app.stages.effacerFiltres')} onEffacer={effacer} />
         ) : null}
-        {offres && visibles.length === 0 ? <Message>{(catalogue ?? offres).length === 0 ? t('app.stages.aucune') : t('app.stages.aucunFiltre')}</Message> : null}
 
         {visibles.map((offre) => (
           <CarteOffre

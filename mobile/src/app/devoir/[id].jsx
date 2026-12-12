@@ -16,9 +16,11 @@ import Square from 'lucide-react-native/icons/square';
 import SquareCheck from 'lucide-react-native/icons/square-check';
 import Ecran, { Message } from '../../board/Ecran';
 import { chargerDevoir, rendreDevoir } from '../../api/donnees';
+import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
+import ErreurAnnoncee from '../../ui/ErreurAnnoncee';
 import Icone from '../../ui/Icone';
 import { SqueletteListe } from '../../ui/Squelette';
 import { DEVOIRS_ACTIFS, DEVOIRS_FICHIER_ACTIFS } from '../../../../shared/fonctions.js';
@@ -67,14 +69,14 @@ function Saisie({ question: q, valeur, changer, fige }) {
     const borne = (n) => Math.max(q.min, Math.min(q.max, n));
     return (
       <View className="flex-row items-center gap-3" accessibilityRole="adjustable" accessibilityValue={{ min: q.min, max: q.max, now: Number(valeur) }}>
-        <Pressable onPress={() => changer(borne(Number(valeur) - 1))} disabled={fige} className="h-12 w-12 items-center justify-center rounded-commande border border-filet" accessibilityRole="button" accessibilityLabel="−1">
+        <Pressable onPress={() => changer(borne(Number(valeur) - 1))} disabled={fige} className="h-12 w-12 items-center justify-center rounded-commande border border-filet" accessibilityRole="button" accessibilityLabel={t('app.devoirs.diminuer')}>
           <Icone de={Minus} couleur={couleurs.lettre} />
         </Pressable>
         <Text className="min-w-14 text-center font-gras text-3xl text-lettre">{valeur}</Text>
-        <Pressable onPress={() => changer(borne(Number(valeur) + 1))} disabled={fige} className="h-12 w-12 items-center justify-center rounded-commande border border-filet" accessibilityRole="button" accessibilityLabel="+1">
+        <Pressable onPress={() => changer(borne(Number(valeur) + 1))} disabled={fige} className="h-12 w-12 items-center justify-center rounded-commande border border-filet" accessibilityRole="button" accessibilityLabel={t('app.devoirs.augmenter')}>
           <Icone de={Plus} couleur={couleurs.lettre} />
         </Pressable>
-        <Text className="ml-auto font-texte text-sm text-lettre-attenuee">{`${q.min} – ${q.max}`}</Text>
+        <Text className="ms-auto font-texte text-sm text-lettre-attenuee">{`${q.min} – ${q.max}`}</Text>
       </View>
     );
   }
@@ -85,7 +87,7 @@ function Saisie({ question: q, valeur, changer, fige }) {
       changer(liste);
     };
     return valeur.map((c, i) => (
-      <View key={c} className="min-h-12 flex-row items-center gap-2 rounded-commande border border-filet pl-2.5">
+      <View key={c} className="min-h-12 flex-row items-center gap-2 rounded-commande border border-filet ps-2.5">
         <Text className="w-5 font-gras text-base text-lettre-attenuee">{i + 1}</Text>
         <Text className="flex-1 font-texte text-base text-lettre">{c}</Text>
         <Pressable onPress={() => deplacer(i, -1)} disabled={fige || i === 0} className="h-12 w-12 items-center justify-center" accessibilityRole="button" accessibilityLabel={t('app.devoirs.monter', { choix: c })}>
@@ -116,6 +118,7 @@ function Devoir() {
   const [erreur, setErreur] = useState(false);
   const [reponses, setReponses] = useState([]);
   const [envoi, setEnvoi] = useState(false);
+  const [echecRendu, setEchecRendu] = useState(false);
 
   const charger = useCallback(
     () =>
@@ -143,11 +146,12 @@ function Devoir() {
         text: t('app.devoirs.rendreDefinitif'),
         onPress: async () => {
           setEnvoi(true);
+          setEchecRendu(false);
           try {
             await rendreDevoir(id, reponses);
             await charger();
           } catch {
-            setErreur(true);
+            setEchecRendu(true);
           } finally {
             setEnvoi(false);
           }
@@ -204,9 +208,10 @@ function Devoir() {
           ))}
 
           {donnees && !fige ? (
-            <Appui onPress={rendre} disabled={envoi} accessibilityRole="button" className={`mx-4 mt-6 min-h-12 items-center justify-center rounded-pilule bg-accent ${envoi ? 'opacity-60' : ''}`}>
-              <Text className="font-gras text-lg text-sur-accent">{t('app.devoirs.rendre')}</Text>
-            </Appui>
+            <View className="mx-4 mt-6 gap-3">
+              <ErreurAnnoncee>{echecRendu ? t('app.devoirs.rendreErreur') : ''}</ErreurAnnoncee>
+              <BoutonEnvoi titre={t('app.devoirs.rendre')} onPress={rendre} envoi={envoi} />
+            </View>
           ) : null}
         </ScrollView>
       </KeyboardAvoidingView>

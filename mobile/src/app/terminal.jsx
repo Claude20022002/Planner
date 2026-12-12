@@ -15,6 +15,7 @@ import { INDICES_MAX, NIVEAU_REPONSE, PartieTerminal, defisLinux, pointsPour } f
 import { THEMES, useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import BoutonEntete from '../ui/BoutonEntete';
+import EtatLecture from '../ui/EtatLecture';
 
 const CODE = 'terminal-linux';
 const MONO = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' });
@@ -38,6 +39,8 @@ export default function Terminal() {
   const langue = i18n.language;
   const defis = useMemo(() => defisLinux(langue), [langue]);
   const [reussis, setReussis] = useState(() => new Map());
+  const [progression, setProgression] = useState(null);
+  const [essaiProgression, setEssaiProgression] = useState(0);
   const [avatar, setAvatar] = useState(null);
   const [choisi, setChoisi] = useState(typeof demande === 'string' ? demande : null);
   const courantId = defis.some((d) => d.id === choisi) ? choisi : (defis.find((d) => !reussis.has(d.id)) ?? defis[0]).id;
@@ -59,12 +62,15 @@ export default function Terminal() {
 
   useEffect(() => {
     chargerProgressionJeu(CODE)
-      .then((p) => setReussis(new Map((p?.defis ?? []).map((d) => [d.id, d]))))
-      .catch(() => {});
+      .then((p) => {
+        setReussis(new Map((p?.defis ?? []).map((d) => [d.id, d])));
+        setProgression('ok');
+      })
+      .catch(() => setProgression('echec'));
     chargerAccueilJeux()
       .then((a) => setAvatar(a?.profil?.avatar ?? null))
       .catch(() => {});
-  }, []);
+  }, [essaiProgression]);
 
   const executer = async () => {
     const ligne = saisie;
@@ -131,6 +137,9 @@ export default function Terminal() {
             <Text className="font-texte text-sm text-lettre-attenuee">{t('app.terminal.niveau', { n: defi.niveau })}, {defi.niveauNom}</Text>
             {defi.boss ? <Text className="font-demi text-sm text-lettre">{t('app.terminal.boss')}</Text> : null}
             <Text className="font-gras text-xl text-lettre" accessibilityRole="header">{defi.titre}</Text>
+            {progression === 'echec' ? (
+              <EtatLecture compact etat="echec" phrase={t('app.terminal.progression')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => setEssaiProgression((n) => n + 1)} />
+            ) : null}
             <Text className="font-texte text-base leading-6 text-lettre-attenuee">{defi.explication}</Text>
             <Text className="rounded-petit bg-accent/10 px-2.5 font-demi text-base leading-6 text-lettre">{defi.objectif}</Text>
             {defi.indices.slice(0, Math.min(indices, INDICES_MAX)).map((indice, i) => (

@@ -1,6 +1,6 @@
 // Rôle : déclarer un nouveau téléphone pour l'appel. L'administration accepte ou refuse.
 import { useEffect, useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,15 +8,15 @@ import X from 'lucide-react-native/icons/x';
 import Ecran from '../board/Ecran';
 import { chargerDemandeTelephone, demanderChangementTelephone } from '../api/donnees';
 import { cleEtat } from '../telephone/etat';
-import { useTheme } from '../theme';
-import Appui from '../ui/Appui';
+import BoutonEnvoi from '../formulaire/BoutonEnvoi';
+import ChampTexte from '../formulaire/ChampTexte';
 import BoutonEntete from '../ui/BoutonEntete';
+import ErreurAnnoncee from '../ui/ErreurAnnoncee';
 import { Squelette } from '../ui/Squelette';
 
 export default function Telephone() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
-  const { couleurs } = useTheme();
   const margeBas = useSafeAreaInsets().bottom;
   const [demande, setDemande] = useState(undefined);
   const [motif, setMotif] = useState('');
@@ -56,27 +56,10 @@ export default function Telephone() {
               {demande?.statut === 'refusee' ? <Text className="font-texte text-base leading-6 text-lettre-attenuee">{t('app.telephone.refusAide')}</Text> : null}
             </View>
           )}
-          <Text className="font-demi text-base text-lettre">{t('app.telephone.motif')}</Text>
-          <TextInput
-            value={motif}
-            onChangeText={setMotif}
-            placeholder={t('app.telephone.motifExemple')}
-            placeholderTextColor={couleurs.lettreAttenuee}
-            maxLength={255}
-            className="min-h-12 rounded-commande border border-bord px-3 font-texte text-base text-lettre"
-            accessibilityLabel={t('app.telephone.motif')}
-          />
-          <Appui
-            onPress={declarer}
-            disabled={envoi.enCours}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: envoi.enCours, busy: envoi.enCours }}
-            className="min-h-12 items-center justify-center rounded-pilule bg-accent px-5"
-          >
-            {envoi.enCours ? <Squelette className="h-4 w-24" /> : <Text className="font-demi text-base text-sur-accent">{t('app.telephone.declarer')}</Text>}
-          </Appui>
-          {envoi.ok ? <Text className="font-demi text-base leading-6 text-en-cours">{t('app.telephone.envoyee')}</Text> : null}
-          {envoi.erreur ? <Text className="font-demi text-base leading-6 text-reporte">{envoi.erreur}</Text> : null}
+          <ChampTexte libelle={t('app.telephone.motif')} aide={t('app.telephone.motifExemple')} value={motif} onChangeText={setMotif} maxLength={255} />
+          <BoutonEnvoi titre={t('app.telephone.declarer')} onPress={declarer} envoi={envoi.enCours} />
+          {envoi.ok ? <Text accessibilityLiveRegion="polite" className="font-demi text-base leading-6 text-en-cours">{t('app.telephone.envoyee')}</Text> : null}
+          <ErreurAnnoncee>{envoi.erreur}</ErreurAnnoncee>
         </View>
       </ScrollView>
     </Ecran>

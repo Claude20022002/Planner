@@ -28,7 +28,7 @@ jest.mock('../src/documents/fichiers', () => ({ dejaTelecharge: () => null, form
 jest.mock('../src/cours/SondagesOuverts', () => () => null);
 jest.mock('../src/cours/ouvrirSupport', () => ({ ouvrirSupport: jest.fn(() => Promise.resolve()), ouvrirDocumentBibliotheque: jest.fn() }));
 jest.mock('../src/cours/useCours', () => ({ useListeCours: jest.fn(), useCoursDeLaListe: jest.fn(), useEspaceCours: jest.fn() }));
-for (const icone of ['arrow-left', 'chevron-right', 'file-text', 'library', 'link', 'messages-square']) jest.mock(`lucide-react-native/icons/${icone}`, () => () => null);
+for (const icone of ['arrow-down-to-line', 'arrow-left', 'chevron-right', 'file-text', 'library', 'link', 'messages-square']) jest.mock(`lucide-react-native/icons/${icone}`, () => () => null);
 global.IS_REACT_ACT_ENVIRONMENT = true;
 
 const useCours = require('../src/cours/useCours');

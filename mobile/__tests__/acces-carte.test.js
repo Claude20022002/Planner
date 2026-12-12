@@ -35,5 +35,5 @@ test('les champs sont groupés dans une carte, l\'œil est dans le champ du mot 
   const source = lire('auth', 'Formulaire.jsx');
   expect(source).toMatch(/rounded-carte bg-cellule/);
   const mdp = source.slice(source.indexOf('export function ChampMotDePasse'), source.indexOf('export function Bouton'));
-  expect(mdp).toMatch(/<View className=\{`\$\{CHAMP\} flex-row items-center`\}>[\s\S]*<TextInput[\s\S]*<Pressable/);
+  expect(mdp).toMatch(/<View className=\{`\$\{CHAMP\} \$\{bordure\(erreur\)\} flex-row items-center`\}>[\s\S]*<TextInput[\s\S]*<Pressable/);
 });

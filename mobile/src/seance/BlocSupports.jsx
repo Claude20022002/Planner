@@ -1,6 +1,5 @@
 // Rôle : bloc « Supports » du détail d'un cours : les trois derniers supports publiés pour la classe, et le lien vers tous.
 import { useCallback, useState } from 'react';
-import { Text } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import FileText from 'lucide-react-native/icons/file-text';
@@ -10,6 +9,7 @@ import { ouvrirSupport } from '../cours/ouvrirSupport';
 import { formatDe, formatTaille } from '../documents/fichiers';
 import { useTheme } from '../theme';
 import Icone from '../ui/Icone';
+import EtatLecture from '../ui/EtatLecture';
 import Bloc, { LigneBloc, VideBloc, useBloc } from './Bloc';
 import { derniersSupports, routeTousSupports } from './donnees';
 
@@ -17,7 +17,11 @@ export default function BlocSupports({ classe, nomCours, code }) {
   const { t } = useTranslation();
   const router = useRouter();
   const { couleurs } = useTheme();
-  const [echec, setEchec] = useState(false);
+  const [rate, setRate] = useState(null);
+  const rouvrir = (s) => {
+    setRate(null);
+    ouvrirSupport(router, s, code).catch(() => setRate(s));
+  };
   const charger = useCallback(() => chargerEspaceCours(classe.idCours, classe.idGroupe), [classe.idCours, classe.idGroupe]);
   const { etat, donnees, recharger } = useBloc(charger, Boolean(classe));
   const supports = derniersSupports(donnees);
@@ -35,15 +39,14 @@ export default function BlocSupports({ classe, nomCours, code }) {
             icone={<Icone de={lien ? Link : FileText} taille={20} couleur={couleurs.accent} />}
             titre={s.titre}
             detail={detail}
-            onPress={() => {
-              setEchec(false);
-              ouvrirSupport(router, s, code).catch(() => setEchec(true));
-            }}
+            onPress={() => rouvrir(s)}
             accessibilityLabel={[s.titre, detail].filter(Boolean).join(', ')}
           />
         );
       })}
-      {echec ? <Text className="text-lettre-attenuee font-texte text-sm px-4 pb-3">{t('app.seance.lienIndisponible')}</Text> : null}
+      {rate ? (
+        <EtatLecture compact etat="echec" phrase={t('app.seance.lienIndisponible')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => rouvrir(rate)} />
+      ) : null}
     </Bloc>
   );
 }

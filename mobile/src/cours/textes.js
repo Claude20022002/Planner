@@ -33,9 +33,13 @@ export const fr = {
     supports: {
       vide: 'Aucun support publié pour ce cours pour le moment.',
       lien: 'Lien',
+      surTelephone: 'Sur le téléphone',
       bibliotheque: 'De la Bibliothèque',
       types: { cours: 'Cours', td: 'TD', tp: 'TP', entrainement: 'Annales et exercices' },
       indisponible: 'Ce document n’est pas encore disponible dans l’application. Demandez-le à votre enseignant, ou ouvrez-le sur le site.',
+      horsLigne: 'Hors connexion : ce document s’ouvrira quand le réseau reviendra.',
+      retire: 'Ce document a été retiré.',
+      ouvrirBibliotheque: 'Ouvrir la Bibliothèque',
     },
     questions: {
       titre: 'Questions de la classe',
@@ -75,9 +79,13 @@ export const en = {
     supports: {
       vide: 'No material published for this course yet.',
       lien: 'Link',
+      surTelephone: 'On this phone',
       bibliotheque: 'From the Library',
       types: { cours: 'Lectures', td: 'Tutorials', tp: 'Practicals', entrainement: 'Past exams and exercises' },
       indisponible: 'This document is not available in the app yet. Ask your teacher for it, or open it on the website.',
+      horsLigne: 'No connection: this document will open when you are back online.',
+      retire: 'This document has been removed.',
+      ouvrirBibliotheque: 'Open the Library',
     },
     questions: {
       titre: 'Class questions',

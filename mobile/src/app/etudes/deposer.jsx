@@ -113,7 +113,7 @@ export default function Deposer() {
         setCoupe(true);
         return;
       }
-      await deposer(ids, { uri: fichier.uri, type: fichier.type });
+      await deposer(ids, { uri: fichier.uri, type: fichier.type, octets: fichier.octets });
       if (!monte.current) return;
       garder(null);
       router.replace({ pathname: '/etudes/absences', params: { envoye: '1' } });

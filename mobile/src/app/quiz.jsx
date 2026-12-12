@@ -1,6 +1,6 @@
 // Rôle : partie ClassQuiz dans l'application, sans page web.
 import { useMemo } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { usePreventScreenCapture } from 'expo-screen-capture';
@@ -14,17 +14,17 @@ import Presentation from 'lucide-react-native/icons/presentation';
 import Send from 'lucide-react-native/icons/send';
 import UserCheck from 'lucide-react-native/icons/user-check';
 import X from 'lucide-react-native/icons/x';
-import { couleurs as jetons } from '../../../shared/charte/index.js';
 import Ecran, { Message } from '../board/Ecran';
 import useClassQuiz from '../hooks/useClassQuiz';
 import QuestionPartie from '../quiz/QuestionPartie';
 import QuizFerme from '../quiz/QuizFerme';
 import { origineDe } from '../quiz/scan';
 import { lireLienPartie, usePartie } from '../quiz/partie';
-import { useTheme } from '../theme';
+import { texteSurAction, useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import BoutonEntete from '../ui/BoutonEntete';
 import Icone from '../ui/Icone';
+import confirmer from '../ui/confirmer';
 import { Squelette } from '../ui/Squelette';
 
 /**
@@ -45,10 +45,7 @@ export default function Quiz() {
       icone={X}
       libelle={t('app.commun.fermer')}
       onPress={() =>
-        Alert.alert(t('app.quiz.quitter'), t('app.quiz.quitterAide'), [
-          { text: t('app.quiz.rester'), style: 'cancel' },
-          { text: t('app.commun.fermer'), style: 'destructive', onPress: sortir },
-        ])
+        confirmer({ titre: t('app.quiz.quitter'), message: t('app.quiz.quitterAide'), annuler: t('app.quiz.rester'), action: t('app.quiz.quitterAction'), surAction: sortir })
       }
     />
   );
@@ -90,7 +87,7 @@ function Partie({ origine, lien, idPartie }) {
   return (
     <View className="flex-1">
       {!partie.connecte && !['connexion', 'fin', 'erreur'].includes(etape) ? (
-        <Text className="py-1.5 text-center font-texte text-sm" style={{ backgroundColor: couleurs.reporte, color: jetons.blanc }}>{t('app.quiz.reconnexion')}</Text>
+        <Text className="py-1.5 text-center font-texte text-sm" style={{ backgroundColor: couleurs.annule, color: texteSurAction(couleurs.annule) }}>{t('app.quiz.reconnexion')}</Text>
       ) : null}
       {etape === 'connexion' ? (
         <View className="flex-1 items-center justify-center gap-3 p-6">

@@ -138,7 +138,7 @@ export default function Scanner() {
   } else if (resultat) {
     contenu = (
       <View className="flex-1 items-center justify-center gap-3 px-6" accessibilityLiveRegion="polite">
-        <Icone de={resultat.ok ? CircleCheck : CircleAlert} taille={72} couleur={resultat.ok ? couleurs.enCours : couleurs.reporte} />
+        <Icone de={resultat.ok ? CircleCheck : CircleAlert} taille={72} couleur={resultat.ok ? couleurs.enCours : couleurs.annule} />
         <Text className="text-center font-demi text-xl text-lettre">{resultat.texte}</Text>
         {Array.isArray(resultat.detail) ? resultat.detail.map((ligne) => (
           <Text key={ligne} className="text-center font-texte text-base leading-6 text-lettre-attenuee">{ligne}</Text>
@@ -162,7 +162,7 @@ export default function Scanner() {
       <View className="flex-1">
         <CameraView style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={lu} />
         <View pointerEvents="none" className="absolute h-60 w-60 self-center rounded-carte border-2" style={{ top: '22%', borderColor: jetons.blanc }} />
-        <View pointerEvents="none" className="absolute bottom-12 left-4 right-4 rounded-petit bg-cellule px-4 py-3">
+        <View pointerEvents="none" className="absolute bottom-12 start-4 end-4 rounded-petit bg-cellule px-4 py-3">
           <Text className="text-center font-texte text-base text-lettre">{t('app.appel.consigne')}</Text>
         </View>
       </View>

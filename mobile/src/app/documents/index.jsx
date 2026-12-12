@@ -5,7 +5,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
-import Ecran, { Message } from '../../board/Ecran';
+import Ecran from '../../board/Ecran';
 import { ecrireCache, lireCache } from '../../cache';
 import { dateCourte, heureCourte } from '../../etudes/format';
 import {
@@ -14,7 +14,7 @@ import {
 import { listerDemandes } from '../../documents/demandesApi';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
-import { SqueletteListe } from '../../ui/Squelette';
+import EtatLecture from '../../ui/EtatLecture';
 
 function Carte({ demande, tx, langue, empile, onPress }) {
   const motif = motifDe(langue, demande.etat, demande);
@@ -86,10 +86,12 @@ export default function MesDocuments() {
   return (
     <Ecran titre={tx.titre} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas }}>
-        {etat.horsLigne ? <Message discret>{etat.heure ? tx.copieA(etat.heure) : tx.copie}</Message> : null}
-        {etat.chargement ? <View className="px-4 pt-4"><SqueletteListe nombre={3} libelle={t('app.commun.chargement')} /></View> : null}
-        {etat.erreur ? <Message>{tx.erreur}</Message> : null}
-        {vide ? <Message>{tx.vide}</Message> : null}
+        {etat.horsLigne ? (
+          <EtatLecture etat="horsLigne" phrase={etat.heure ? tx.copieA(etat.heure) : tx.copie} heure={etat.heure || undefined} libelleReessayer={t('app.tableau.reessayer')} onReessayer={charger} />
+        ) : null}
+        {etat.chargement ? <EtatLecture etat="chargement" libelleChargement={t('app.commun.chargement')} /> : null}
+        {etat.erreur ? <EtatLecture etat="echec" phrase={tx.erreur} libelleReessayer={t('app.tableau.reessayer')} onReessayer={charger} /> : null}
+        {vide ? <EtatLecture etat="vide" phrase={tx.vide} /> : null}
         <Rubrique titre={tx.cours} demandes={rang.cours} tx={tx} langue={i18n.language} empile={empile} onOuvrir={(id) => router.push(`/demandes/${id}`)} />
         <Rubrique titre={tx.prets} demandes={rang.prets} tx={tx} langue={i18n.language} empile={empile} onOuvrir={(id) => router.push(`/demandes/${id}`)} />
         <Rubrique titre={tx.terminees} demandes={rang.terminees} tx={tx} langue={i18n.language} empile={empile} onOuvrir={(id) => router.push(`/demandes/${id}`)} />

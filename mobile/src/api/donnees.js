@@ -3,6 +3,7 @@ import { apiPlanner } from '../config';
 import { ErreurApi, entetesAuthentifies, planner } from './client';
 import { cheminDepots, cheminDocuments } from '../bibliotheque/lire';
 import { cheminLiens } from '../bibliotheque/liensEcole';
+import { lireFichierLocal } from '../justificatifs/lecture';
 
 /**
  * Données de l'application : emploi du temps, alertes, avis de stage et idées de projet (Planner),
@@ -191,7 +192,8 @@ export const chargerAnciens = async ({ recherche = '', filiere = '', promotion =
   if (secteur) params.set('secteur', secteur);
   params.set('page', String(page));
   const reponse = await planner(`/anciens?${params}`);
-  return { fiches: reponse?.data ?? [], suite: Boolean(reponse?.pagination?.hasNext) };
+  const total = Number(reponse?.pagination?.total ?? NaN);
+  return { fiches: reponse?.data ?? [], suite: Boolean(reponse?.pagination?.hasNext), total: Number.isInteger(total) ? total : null };
 };
 
 /** Sa fiche, même retirée : { fiche, retire, nom_complet }. */
@@ -211,9 +213,9 @@ const DELAI_PHOTO_MS = 60_000;
  * l'image elle-même et vérifie que sa signature correspond au type annoncé. Le client partagé
  * n'envoie que du JSON ou un formulaire ; cet envoi-ci passe donc par fetch, mêmes en-têtes de session.
  */
-const envoyerPhotoStage = async (id, { uri }) => {
-  // Le téléphone réduit toujours la photo en JPEG avant l'envoi (stage/photo.js)
-  const contenu = await (await fetch(uri)).blob();
+const envoyerPhotoStage = async (id, { uri, octets }) => {
+  // Le téléphone réduit toujours la photo en JPEG avant l'envoi (stage/photo.js) ; une lecture ratée ne part pas (VSC-03a, D-1)
+  const contenu = await lireFichierLocal(uri, octets);
   const controleur = new AbortController();
   const minuterie = setTimeout(() => controleur.abort(), DELAI_PHOTO_MS);
   try {

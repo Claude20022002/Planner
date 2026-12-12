@@ -23,6 +23,7 @@ import Appui from '../ui/Appui';
 import BoutonEntete from '../ui/BoutonEntete';
 import Icone from '../ui/Icone';
 import { SqueletteListe } from '../ui/Squelette';
+import { couleursRoue } from '../ui/rafraichir';
 
 const RAFRAICHISSEMENT_QUIZ_MS = 20000;
 const ECRAN_JEU = { 'terminal-linux': '/terminal', ...Object.fromEntries(SIMULATIONS.map((jeu) => [jeu.code, { pathname: '/simulation', params: { code: jeu.code } }])) };
@@ -80,12 +81,12 @@ export default function Jeux() {
 
   return (
     <Ecran titre={t('app.activites.titre')} espaces={false} retour={<BoutonEntete icone={ChevronLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
-      <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }} scrollIndicatorInsets={{ bottom: margeBas }} refreshControl={<RefreshControl refreshing={rafraichit} onRefresh={() => { setRafraichit(true); charger(); }} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}>
+      <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }} scrollIndicatorInsets={{ bottom: margeBas }} refreshControl={<RefreshControl refreshing={rafraichit} onRefresh={() => { setRafraichit(true); charger(); }} {...couleursRoue(couleurs)} />}>
         <Scene>
           <View className="flex-1 flex-row items-end gap-3 px-4 pb-4">
             <Appui onPress={() => setChoix(true)} accessibilityRole="button" accessibilityLabel={t('app.jeux.changerPersonnage')} className="h-16 w-16 items-center justify-end">
               <Personnage avatar={avatar} idUser={utilisateur?.id_user} taille={64} />
-              <View className="absolute bottom-0.5 right-0.5 h-5 w-5 items-center justify-center rounded-pilule border-2 bg-accent" style={{ borderColor: scene.ciel }}>
+              <View className="absolute bottom-0.5 end-0.5 h-5 w-5 items-center justify-center rounded-pilule border-2 bg-accent" style={{ borderColor: scene.ciel }}>
                 <Icone de={Pencil} taille={12} couleur={couleurs.surAccent} />
               </View>
             </Appui>

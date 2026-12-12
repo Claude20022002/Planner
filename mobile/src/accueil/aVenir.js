@@ -1,9 +1,9 @@
 // Rôle : ce qui arrive bientôt sur l'accueil (examens, jours sans cours, vacances, événements) et les annonces récentes ; sans écran, donc testé seul.
 import { toLocalISODate } from '../../../shared/session.js';
-import { tokens } from '../../../shared/tokens.js';
 import { estAVenir } from '../etudes/examens';
 import { normaliserEvenement } from '../etudes/calendrierAnnee';
 import { estInvitation } from '../evenement/lire';
+export { couleurDeType as couleurType } from '../etudes/couleursFrise';
 
 /** Fenêtre regardée et nombre de lignes montrées : l'accueil reste court, le détail est dans Études */
 export const JOURS_A_VENIR = 30;
@@ -99,13 +99,6 @@ export const evenementsDeLEtudiant = (tous, siens) => {
   const ids = new Set(siens.map((e) => String(e.id ?? e.id_evenement)));
   return tous.filter((e) => e.portee === 'etablissement' || ids.has(String(e.id_evenement ?? e.id)));
 };
-
-/*
- * Couleur d'une ligne « À venir » selon son type (chef, 9 déc. : « un peu de couleur »). Prises
- * dans les six couleurs de ligne de la charte : rouge, orange et vert restent aux statuts des séances.
- */
-const COULEUR_TYPE = { examen: 4, evenement: 3, ferie: 2, vacances: 1, stage: 0, ramadan: 5, autre: 5 };
-export const couleurType = (type) => tokens.lines[COULEUR_TYPE[type] ?? COULEUR_TYPE.autre];
 
 /** Bornes de la requête des événements : aujourd'hui et 30 jours plus loin */
 export const fenetreAVenir = (maintenant = new Date(), jours = JOURS_A_VENIR) => {

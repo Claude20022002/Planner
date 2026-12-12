@@ -12,6 +12,7 @@ import PartyPopper from 'lucide-react-native/icons/party-popper';
 import School from 'lucide-react-native/icons/school';
 import TreePalm from 'lucide-react-native/icons/tree-palm';
 import { couleurType } from './aVenir';
+import { tuileLisible } from '../etudes/couleursFrise';
 import { ouvrirSeance } from '../seance/ouvrir';
 import { useTheme } from '../theme';
 import Apparition from '../ui/Apparition';
@@ -27,13 +28,14 @@ const enDate = (iso) => {
 
 const ICONE_TYPE = { examen: School, evenement: PartyPopper, ferie: Flag, vacances: TreePalm, stage: Briefcase, ramadan: Moon, autre: CalendarOff };
 
-/** Tuile de date pleine, dans la couleur du type : le jour en grand, le mois abrégé dessous, en blanc */
+/** Tuile de date : le jour en grand, le mois abrégé dessous, lisibles à 4,5:1 */
 function TuileDate({ iso, langue, couleur }) {
   const date = enDate(iso);
+  const { fond, texte } = tuileLisible(couleur);
   return (
-    <View className="h-14 w-14 items-center justify-center rounded-petit" style={{ backgroundColor: couleur }}>
-      <Text className="font-gras text-xl text-white">{date.getDate()}</Text>
-      <Text className="font-demi text-xs uppercase text-white">
+    <View className="h-14 w-14 items-center justify-center rounded-petit" style={{ backgroundColor: fond }}>
+      <Text className="font-gras text-xl" style={{ color: texte }}>{date.getDate()}</Text>
+      <Text className="font-demi text-xs uppercase" style={{ color: texte }}>
         {date.toLocaleDateString(locale(langue), { month: 'short' }).replace('.', '')}
       </Text>
     </View>
@@ -42,7 +44,7 @@ function TuileDate({ iso, langue, couleur }) {
 
 function Titre({ children, action }) {
   return (
-    <View className="flex-row items-end px-4 pb-1.5 pt-6">
+    <View className="flex-row items-center px-4 pb-1.5 pt-6">
       <Text className="flex-1 font-demi text-sm text-lettre-attenuee" accessibilityRole="header">{children}</Text>
       {action}
     </View>
@@ -95,7 +97,7 @@ export default function BlocAVenir({ elements, annonces, cascade, rang = 0 }) {
         <View>
           <Titre
             action={(
-              <Appui onPress={() => router.push('/alertes')} accessibilityRole="link" className="min-h-[32px] justify-center">
+              <Appui onPress={() => router.push('/alertes')} accessibilityRole="link" className="min-h-[44px] justify-center">
                 <Text className="font-demi text-sm text-accent">{tx.toutVoir}</Text>
               </Appui>
             )}

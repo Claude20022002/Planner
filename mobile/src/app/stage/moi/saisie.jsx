@@ -1,6 +1,6 @@
 // Rôle : déclarer ou corriger une convention. Hors connexion, le formulaire ne part pas.
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,14 +8,17 @@ import * as Network from 'expo-network';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran from '../../../board/Ecran';
 import { chargerConvention, creerConvention, modifierConvention } from '../../../api/donnees';
-import { cleEchecConvention, preparerConvention } from '../../../stage/convention';
-import { useTheme } from '../../../theme';
-import Appui from '../../../ui/Appui';
+import BoutonEnvoi from '../../../formulaire/BoutonEnvoi';
+import ChampDate from '../../../formulaire/ChampDate';
+import ChampTexte from '../../../formulaire/ChampTexte';
+import RappelErreurs from '../../../formulaire/RappelErreurs';
+import useErreursChamps from '../../../formulaire/useErreursChamps';
+import { cleEchecConvention, erreursConvention, preparerConvention } from '../../../stage/convention';
+import ErreurAnnoncee from '../../../ui/ErreurAnnoncee';
 import BoutonEntete from '../../../ui/BoutonEntete';
 import { Squelette } from '../../../ui/Squelette';
 
 const VIDE = { entreprise: '', ville: '', poste: '', missions: '', date_debut: '', date_fin: '', tuteur: { nom: '', fonction: '', email: '', telephone: '' } };
-const CHAMPS = ['entreprise', 'ville', 'poste', 'missions', 'dates', 'tuteur', 'tuteur_email', 'tuteur_telephone'];
 
 const depuis = (convention) => ({
   entreprise: convention.entreprise ?? '',
@@ -33,13 +36,13 @@ const depuis = (convention) => ({
 });
 
 export default function SaisieConvention() {
-  const { couleurs } = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const margeBas = useSafeAreaInsets().bottom;
   const { id } = useLocalSearchParams();
   const [champs, setChamps] = useState(VIDE);
   const [etat, setEtat] = useState({ envoi: false, cle: null, chargement: Boolean(id) });
+  const { erreurs, nombre, montrer, corriger, placer, defile } = useErreursChamps();
 
   useEffect(() => {
     if (!id) return undefined;
@@ -53,65 +56,64 @@ export default function SaisieConvention() {
     };
   }, [id]);
 
-  const maj = (cle) => (valeur) => setChamps((c) => ({ ...c, [cle]: valeur }));
-  const majTuteur = (cle) => (valeur) => setChamps((c) => ({ ...c, tuteur: { ...c.tuteur, [cle]: valeur } }));
+  const maj = (cle) => (valeur) => {
+    setChamps((c) => ({ ...c, [cle]: valeur }));
+    corriger(cle);
+    // L'erreur de période se lit sous la fin, mais le début peut la corriger
+    if (cle === 'date_debut') corriger('date_fin');
+  };
+  const majTuteur = (cle, erreur) => (valeur) => {
+    setChamps((c) => ({ ...c, tuteur: { ...c.tuteur, [cle]: valeur } }));
+    corriger(erreur);
+  };
 
   const envoyer = async () => {
+    const trouvees = Object.entries(erreursConvention(champs));
+    montrer(Object.fromEntries(trouvees.map(([nom, cle]) => [nom, t(`app.convention.champs.${cle}`)])), t('app.formulaire.aCorriger', { count: trouvees.length }));
+    if (trouvees.length) {
+      setEtat({ envoi: false, cle: null, chargement: false });
+      return;
+    }
+    setEtat({ envoi: true, cle: null, chargement: false });
     const reseau = await Network.getNetworkStateAsync().catch(() => ({ isConnected: false }));
     const prepare = preparerConvention(champs, reseau);
     if (!prepare.envoi) {
       setEtat({ envoi: false, cle: prepare.cle, chargement: false });
       return;
     }
-    setEtat({ envoi: true, cle: null, chargement: false });
     try {
       if (id) await modifierConvention(id, prepare.corps);
       else await creerConvention(prepare.corps);
       router.back();
     } catch (erreur) {
-      setEtat({ envoi: false, cle: cleEchecConvention(erreur), chargement: false });
+      setEtat({ envoi: false, cle: cleEchecConvention(erreur) === 'horsLigne' ? 'horsLigne' : 'enregistrementErreur', chargement: false });
     }
   };
 
-  const message = etat.cle ? t(CHAMPS.includes(etat.cle) ? `app.convention.champs.${etat.cle}` : `app.convention.${etat.cle}`) : '';
-
-  const champ = (valeur, onChange, libelle, max, multiline = false) => (
-    <View className="gap-1.5">
-      <Text className="font-texte text-sm text-lettre-attenuee">{libelle}</Text>
-      <TextInput
-        value={valeur}
-        onChangeText={onChange}
-        maxLength={max}
-        multiline={multiline}
-        textAlignVertical={multiline ? 'top' : 'center'}
-        placeholderTextColor={couleurs.lettreAttenuee}
-        accessibilityLabel={libelle}
-        className={`rounded-commande border border-filet bg-cellule px-3 font-texte text-base text-lettre ${multiline ? 'min-h-36 py-3' : 'min-h-12'}`}
-      />
-    </View>
-  );
+  const suivi = (cle) => ({ erreur: erreurs[cle], surPlace: placer(cle) });
+  const champ = (cle, props) => <ChampTexte value={champs[cle]} onChangeText={maj(cle)} {...suivi(cle)} {...props} />;
+  const champTuteur = (cle, erreur, props) => <ChampTexte value={champs.tuteur[cle]} onChangeText={majTuteur(cle, erreur)} {...suivi(erreur)} {...props} />;
 
   return (
     <Ecran titre={t(id ? 'app.convention.modifier' : 'app.convention.declarer')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={defile} contentContainerStyle={{ paddingBottom: margeBas + 24 }} keyboardShouldPersistTaps="handled">
           {etat.chargement ? <View className="px-4 pt-4"><Squelette className="h-40 w-full" /></View> : (
             <View className="gap-3 px-4 pt-4">
-              {champ(champs.entreprise, maj('entreprise'), t('app.convention.entreprise'), 150)}
-              {champ(champs.ville, maj('ville'), t('app.convention.ville'), 100)}
-              {champ(champs.poste, maj('poste'), t('app.convention.poste'), 150)}
-              {champ(champs.missions, maj('missions'), t('app.convention.missions'), 2000, true)}
-              {champ(champs.date_debut, maj('date_debut'), t('app.convention.debut'), 10)}
-              {champ(champs.date_fin, maj('date_fin'), t('app.convention.fin'), 10)}
+              <RappelErreurs nombre={nombre} />
+              {champ('entreprise', { libelle: t('app.convention.entreprise'), maxLength: 150 })}
+              {champ('ville', { libelle: t('app.convention.ville'), maxLength: 100 })}
+              {champ('poste', { libelle: t('app.convention.poste'), maxLength: 150 })}
+              {champ('missions', { libelle: t('app.convention.missions'), maxLength: 2000, multiline: true, compteur: true })}
+              <ChampDate libelle={t('app.convention.debut')} valeur={champs.date_debut} onChoisir={maj('date_debut')} {...suivi('date_debut')} />
+              <ChampDate libelle={t('app.convention.fin')} valeur={champs.date_fin} onChoisir={maj('date_fin')} min={champs.date_debut} {...suivi('date_fin')} />
               <Text className="font-demi text-base text-lettre" accessibilityRole="header">{t('app.convention.tuteur')}</Text>
-              {champ(champs.tuteur.nom, majTuteur('nom'), t('app.convention.nom'), 100)}
-              {champ(champs.tuteur.fonction, majTuteur('fonction'), t('app.convention.fonction'), 100)}
-              {champ(champs.tuteur.email, majTuteur('email'), t('app.convention.courriel'), 190)}
-              {champ(champs.tuteur.telephone, majTuteur('telephone'), t('app.convention.telephone'), 30)}
-              <Appui onPress={envoyer} disabled={etat.envoi} haptique accessibilityRole="button" accessibilityState={{ busy: etat.envoi, disabled: etat.envoi }} className="min-h-12 items-center justify-center rounded-pilule bg-accent px-5">
-                {etat.envoi ? <Squelette className="h-4 w-24" /> : <Text className="font-demi text-base text-sur-accent">{t('app.convention.enregistrer')}</Text>}
-              </Appui>
-              {message ? <Text accessibilityLiveRegion="polite" className="font-demi text-base leading-6 text-reporte">{message}</Text> : null}
+              {champTuteur('nom', 'tuteur', { libelle: t('app.convention.nom'), maxLength: 100, autoCapitalize: 'words' })}
+              {champTuteur('fonction', 'tuteur_fonction', { libelle: t('app.convention.fonction'), maxLength: 100 })}
+              {champTuteur('email', 'tuteur_email', { libelle: t('app.convention.courriel'), maxLength: 190, keyboardType: 'email-address', autoCapitalize: 'none', autoCorrect: false })}
+              {champTuteur('telephone', 'tuteur_telephone', { libelle: t('app.convention.telephone'), maxLength: 30, keyboardType: 'phone-pad' })}
+              <ErreurAnnoncee>{etat.cle ? t(`app.convention.${etat.cle}`) : ''}</ErreurAnnoncee>
+              <BoutonEnvoi titre={t('app.convention.enregistrer')} onPress={envoyer} envoi={etat.envoi} />
             </View>
           )}
         </ScrollView>

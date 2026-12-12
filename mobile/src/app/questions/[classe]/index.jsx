@@ -17,6 +17,7 @@ import { lineColor, useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
 import Icone from '../../../ui/Icone';
 import { SqueletteListe } from '../../../ui/Squelette';
+import { couleursRoue } from '../../../ui/rafraichir';
 
 const Suivant = I18nManager.isRTL ? ChevronLeft : ChevronRight;
 
@@ -144,7 +145,7 @@ export default function QuestionsDeLaClasse() {
       <ScrollView
         className="flex-1 bg-fond"
         contentContainerStyle={{ paddingBottom: margeBas + 128, paddingHorizontal: 16, paddingTop: 12, gap: 12 }}
-        refreshControl={<RefreshControl refreshing={liste.rafraichit} onRefresh={() => charger(null, { silencieux: true, tirer: true })} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}
+        refreshControl={<RefreshControl refreshing={liste.rafraichit} onRefresh={() => charger(null, { silencieux: true, tirer: true })} {...couleursRoue(couleurs)} />}
       >
         {ligne ? (
           <View className="flex-row items-center gap-2">
@@ -161,9 +162,9 @@ export default function QuestionsDeLaClasse() {
               <Appui
                 key={f}
                 onPress={() => changerFiltre(f)}
-                accessibilityRole="button"
+                accessibilityRole="tab"
                 accessibilityState={{ selected: actif }}
-                className={`rounded-pilule px-4 py-2 border ${actif ? 'bg-accent border-accent' : 'border-bord'}`}
+                className={`min-h-[44px] justify-center rounded-pilule px-4 border ${actif ? 'bg-accent border-accent' : 'border-bord'}`}
               >
                 <Text className={`font-demi text-sm ${actif ? 'text-sur-accent' : 'text-lettre'}`}>{tx.filtres[f]}</Text>
               </Appui>

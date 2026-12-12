@@ -26,7 +26,7 @@ export default function Ecran({ titre, droite, retour, espaces = true, ecole = e
           </View>
         ) : null}
         <View className="flex-row items-center">
-          {gauche ? <View className="-ml-3">{gauche}</View> : null}
+          {gauche ? <View className="-ms-3">{gauche}</View> : null}
           <Text
             className={detail || retour ? 'flex-1 font-gras text-xl text-lettre' : 'flex-1 font-gras text-3xl text-lettre'}
             accessibilityRole="header"
@@ -35,7 +35,7 @@ export default function Ecran({ titre, droite, retour, espaces = true, ecole = e
           >
             {titre}
           </Text>
-          {aDroite ? <View className="-mr-3 flex-row items-center">{aDroite}</View> : null}
+          {aDroite ? <View className="-me-3 flex-row items-center">{aDroite}</View> : null}
         </View>
       </View>
       {children}

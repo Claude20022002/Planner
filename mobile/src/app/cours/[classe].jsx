@@ -17,6 +17,8 @@ import { useCoursDeLaListe, useEspaceCours } from '../../cours/useCours';
 import EtatsEcran from '../../etudes/EtatsEcran';
 import { lineColor, useTheme } from '../../theme';
 import BoutonEntete from '../../ui/BoutonEntete';
+import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
+import { couleursRoue } from '../../ui/rafraichir';
 
 const texte = (v) => (typeof v === 'string' ? v : '');
 
@@ -34,7 +36,8 @@ export default function EspaceDuCours() {
   const params = useLocalSearchParams();
   const { cours, introuvable } = useCoursDeLaListe(lireClasse(params.classe), texte(params.nom), texte(params.ligne));
   const { donnees, sondages, etat, recharger, rechargerSondages } = useEspaceCours(cours);
-  const [indisponible, setIndisponible] = useState(false);
+  const [indisponible, setIndisponible] = useState(null);
+  const [supportRate, setSupportRate] = useState(null);
 
   const parties = [
     { cle: 'flux', libelle: tx.parties.flux },
@@ -53,8 +56,11 @@ export default function EspaceDuCours() {
 
   // Un lien qui ne s'obtient pas (fichier encore sur StudyLib, retiré) : le message dit quoi faire (RI-34)
   const ouvrirLeSupport = (s) => {
-    setIndisponible(false);
-    ouvrirSupport(router, s, code).catch(() => setIndisponible(true));
+    setIndisponible(null);
+    ouvrirSupport(router, s, code).catch((erreur) => {
+      setSupportRate(s);
+      setIndisponible(classerLecture(erreur));
+    });
   };
   const ouvrirElement = (e) => (e.document ? ouvrirDocumentBibliotheque(router, e.document, code) : ouvrirLeSupport(e.support));
   const ouvrirQuestions = (c) => router.push({ pathname: '/questions/[classe]', params: { classe: `${cours.id_cours}-${c.id_groupe}`, nom, ligne: code } });
@@ -64,7 +70,7 @@ export default function EspaceDuCours() {
     <Ecran titre={tx.titre} retour={retour} espaces={false}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: margeBas + 24 }}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={recharger} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}
+        refreshControl={<RefreshControl refreshing={false} onRefresh={recharger} {...couleursRoue(couleurs)} />}
       >
         {nom ? <Text className="px-4 pb-2 pt-2 font-gras text-xl text-lettre" accessibilityRole="header">{nom}</Text> : null}
         {introuvable ? <Message>{tx.espace.introuvable}</Message> : null}
@@ -72,7 +78,15 @@ export default function EspaceDuCours() {
         {cours ? (
           <EtatsEcran etat={etat} donnees={donnees} tx={{ ...tx.espace, reessayer: tx.reessayer, horsLigne: tx.horsLigne }} langue={i18n.language} onReessayer={recharger} />
         ) : null}
-        {indisponible ? <Message>{tx.supports.indisponible}</Message> : null}
+        {indisponible ? (
+          <EtatLecture
+            etat={indisponible}
+            phrase={tx.supports[indisponible === 'horsLigne' ? 'horsLigne' : indisponible === 'introuvable' ? 'retire' : 'indisponible']}
+            libelleReessayer={tx.reessayer}
+            onReessayer={() => supportRate && ouvrirLeSupport(supportRate)}
+            action={indisponible === 'introuvable' ? { libelle: tx.supports.ouvrirBibliotheque, onPress: () => router.push('/bibliotheque') } : undefined}
+          />
+        ) : null}
         {cours && donnees && active === 'flux' ? (
           <PartieFlux
             flux={construireFlux({ espaces, documents })}

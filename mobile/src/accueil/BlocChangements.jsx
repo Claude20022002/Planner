@@ -23,7 +23,7 @@ export default function BlocChangements({ alertes, cascade, rang = 0 }) {
         <Apparition key={a.id_notification} cle={cascade} rang={rang + i}>
           <Appui onPress={() => router.push('/alertes')} accessibilityRole="button" className="mx-4 mb-2 min-h-[56px] flex-row items-center gap-3 rounded-petit bg-cellule p-3">
             <View className="h-10 w-10 items-center justify-center rounded-pilule bg-fond">
-              <Icone de={Bell} taille={20} couleur={couleurs.reporte} />
+              <Icone de={Bell} taille={20} couleur={couleurs.accent} />
             </View>
             <View className="flex-1">
               <Text className="font-demi text-base text-lettre">{a.titre}</Text>

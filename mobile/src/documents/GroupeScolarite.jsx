@@ -15,7 +15,7 @@ export default function GroupeScolarite() {
   const tx = textesDemandes(i18n.language);
   return (
     <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
-      <Text className="px-4 pt-3 font-texte text-sm text-lettre-attenuee">{tx.scolarite}</Text>
+      <Text className="px-4 pt-3 font-texte text-sm text-lettre-attenuee" accessibilityRole="header">{tx.scolarite}</Text>
       <Appui
         onPress={() => router.push('/documents')}
         accessibilityRole="button"

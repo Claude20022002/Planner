@@ -10,6 +10,7 @@ import { ouvrirSeance } from '../../seance/ouvrir';
 import { useAuth } from '../../auth/AuthContext';
 import useAccueil from '../../accueil/useAccueil';
 import BlocChangements, { ALERTES_AFFICHEES } from '../../accueil/BlocChangements';
+import { libelleCloche } from '../../alertes/liste';
 import BlocAVenir from '../../accueil/BlocAVenir';
 import { annoncesRecentes, elementsAVenir } from '../../accueil/aVenir';
 import useAVenir from '../../accueil/useAVenir';
@@ -19,8 +20,9 @@ import Apparition, { useCascade } from '../../ui/Apparition';
 import Appui from '../../ui/Appui';
 import BoutonCompte from '../../ui/BoutonCompte';
 import Icone from '../../ui/Icone';
-import { SqueletteListe } from '../../ui/Squelette';
+import EtatLecture from '../../ui/EtatLecture';
 import { useMargeOnglets } from '../../verre/Verre';
+import { couleursRoue } from '../../ui/rafraichir';
 
 const CASCADE = 'accueil';
 
@@ -45,9 +47,9 @@ export default function Accueil() {
 
   // Le scan a son onglet, au milieu de la barre du bas : l'en-tête ne garde que les alertes et le compte
   const cloche = (
-    <Appui onPress={() => router.push('/alertes')} accessibilityRole="button" accessibilityLabel={`${t('app.tableau.alertes')} : ${alertes.length}`} style={{ width: CIBLE_TACTILE, height: CIBLE_TACTILE }} className="items-center justify-center">
+    <Appui onPress={() => router.push('/alertes')} accessibilityRole="button" accessibilityLabel={libelleCloche(i18n.language, alertes)} style={{ width: CIBLE_TACTILE, height: CIBLE_TACTILE }} className="items-center justify-center">
       <Icone de={Bell} />
-      {alertes.length > 0 ? <View className="absolute right-3 top-3 h-2 w-2 rounded-pilule bg-reporte" /> : null}
+      {alertes.length > 0 ? <View className="absolute end-3 top-3 h-2 w-2 rounded-pilule bg-accent" /> : null}
     </Appui>
   );
 
@@ -56,18 +58,13 @@ export default function Accueil() {
       <ScrollView
         contentContainerStyle={{ paddingBottom: margeBas }}
         scrollIndicatorInsets={{ bottom: margeBas }}
-        refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={() => { a.rafraichir(); av.charger(); }} tintColor={couleurs.lettre} colors={[couleurs.accent]} />}
+        refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={() => { a.rafraichir(); av.charger(); }} {...couleursRoue(couleurs)} />}
       >
         {etat.le ? <Message discret>{t(etat.horsLigne ? 'app.tableau.horsLigne' : 'app.tableau.misAJour', { heure: new Date(etat.le).toLocaleTimeString(langue, { hour: '2-digit', minute: '2-digit' }) })}</Message> : null}
         {etat.erreur ? (
-          <View>
-            <Message>{t('app.tableau.erreur')}</Message>
-            <Appui onPress={() => a.charger()} accessibilityRole="button" className="mx-4 min-h-[48px] justify-center">
-              <Text className="font-demi text-base text-accent underline">{t('app.tableau.reessayer')}</Text>
-            </Appui>
-          </View>
+          <EtatLecture etat="echec" phrase={t('app.tableau.erreur')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => a.charger()} />
         ) : null}
-        {etat.chargement && !vedette && !etat.erreur ? <View className="px-4 pt-2"><SqueletteListe nombre={2} libelle={t('app.commun.chargement')} /></View> : null}
+        {etat.chargement && !vedette && !etat.erreur ? <EtatLecture etat="chargement" nombreSquelette={2} libelleChargement={t('app.commun.chargement')} /> : null}
 
         {vedette ? (
           <Apparition cle={CASCADE} rang={0}>

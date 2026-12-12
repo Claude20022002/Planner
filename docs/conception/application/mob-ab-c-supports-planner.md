@@ -5,7 +5,7 @@
 | Module | [BIB](../../plan/modules/BIB-bibliotheque.md) (une tranche de BIB-07), pour [MOB](../../plan/modules/MOB-application.md) : version C (MOB-12) |
 | Branche | `feat/mob-ab-c` (dossier `..\travaux-planner\mob-ab-c`, partagé avec l'agent de Cursor) |
 | Rédigé par | Claude (session intégratrice de C), le 2026-12-10 |
-| **Validé** | par Claude20022002 le 2026-12-10 (questions 1 et 2 selon les propositions) ; amendement du § 3 (document publié pour toute l'école) validé le même jour |
+| **Validé** | par Claude20022002 le 2026-12-10 (questions 1 et 2 selon les propositions) ; amendement du § 3 (document publié pour toute l'école) validé le même jour ; règle du § 3 resserrée par décision du chef du 2026-12-12 |
 
 ## 1. Le défaut
 
@@ -29,16 +29,18 @@ Pas de migration, pas de nouvelle route, rien à changer dans l'application : el
 
 ## 3. Quand un document de Planner est lisible depuis un support
 
-Le support ne s'ouvre déjà qu'à qui a les droits sur la classe. Le document doit en plus :
+Le support ne s'ouvre déjà qu'à qui a les droits sur la classe. La règle dépend ensuite de la portée du document :
 
-- ne pas être `refuse` par la modération ;
-- **et** être du même cours que la section du support (`id_cours`), **ou** être publié pour toute l'école (`portee` « ecole », `statut` « publie »).
+- **portée « école »** (`portee` « ecole ») : il ne s'ouvre que s'il est publié (`statut` « publie »), quel que soit son cours, **même depuis son propre cours** ;
+- **portée « classe »** (`portee` « classe ») : il ne s'ouvre que depuis son propre cours (le même `id_cours` que la section du support), et s'il n'est pas `refuse` par la modération.
 
-Le second cas est l'épinglage du lot E-9 : un enseignant épingle dans son cours un document publié de la Bibliothèque, quel que soit son cours. Ce document, tout compte de l'école le voit déjà dans la Bibliothèque. Un document de classe (`portee` « classe ») ou en attente de modération ne s'ouvre que depuis son propre cours.
+Le premier cas est l'épinglage du lot E-9 : un enseignant épingle dans son cours un document publié de la Bibliothèque, quel que soit son cours. Ce document, tout compte de l'école le voit déjà dans la Bibliothèque. En attente de modération ou refusé, personne ne le lit par un support.
 
 Un document qui ne remplit pas ces conditions répond « Support introuvable » (404), comme un support fermé. Il ne passe pas à StudyLib.
 
 *Amendement du 10 déc.* : la première version demandait toujours le même cours. L'essai avec le compte de démo l'a montré trop strict : 4 supports épinglés depuis un cours voisin restaient fermés, et un épinglage E-9 repris de StudyLib l'aurait été aussi.
+
+*Décision du chef du 12 déc.* : avant, un document de portée « école » encore en attente de modération s'ouvrait depuis son propre cours. Il attend désormais sa publication, comme dans la Bibliothèque.
 
 Le stockage garde sa seconde barrière : `lienSigne` refuse une clé hors du préfixe de l'école courante.
 
@@ -51,6 +53,7 @@ Dans `backend/tests/utils/fichierSupport.test.js`, avec le faux S3 (`tests/helpe
 3. Un document de classe d'un autre cours, puis un document refusé : 404, sans appel à StudyLib.
 4. La taille vide d'un support est remplie d'après la ligne du document.
 5. Un document publié pour toute l'école, d'un autre cours : il s'ouvre par Planner (amendement du § 3). Un document de l'école en attente de modération, d'un autre cours : 404.
+6. Un document de l'école en attente de modération, **du même cours** : 404, sans appel à StudyLib (décision du 12 déc.). Un document de classe en attente, du même cours : il s'ouvre.
 
 Avant le commit : la suite du serveur entière, et un essai sur l'iPhone avec le compte de démo (un plan de cours en PDF s'ouvre).
 

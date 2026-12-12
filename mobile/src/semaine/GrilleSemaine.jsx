@@ -73,7 +73,7 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
         <View className="flex-row" style={{ height: heures.length * HEURE }}>
           <View style={{ width: LARGEUR_HEURES }}>
             {heures.map((h) => (
-              <Text key={h} className="absolute right-1.5 font-texte text-[11px] text-lettre-attenuee" style={{ top: (h - debut) * HEURE - 7 }} maxFontSizeMultiplier={TEXTE_MAX}>{`${h}h`}</Text>
+              <Text key={h} className="absolute end-1.5 font-texte text-[12px] text-lettre-attenuee" style={{ top: (h - debut) * HEURE - 7 }} maxFontSizeMultiplier={TEXTE_MAX}>{`${h}h`}</Text>
             ))}
           </View>
           {jours.map((j) => {
@@ -81,9 +81,9 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
             const duJour = disposer(valides.filter((s) => toLocalISODate(s.start) === iso));
             const maintenantIci = iso === aujourdhui && maintenant.getHours() >= debut && maintenant.getHours() < fin;
             return (
-              <View key={iso} className={iso === aujourdhui ? 'flex-1 border-l border-filet bg-accent/5' : 'flex-1 border-l border-filet'}>
+              <View key={iso} className={iso === aujourdhui ? 'flex-1 border-filet bg-accent/5' : 'flex-1 border-filet'} style={{ borderStartWidth: 1 }}>
                 {heures.map((h) => (
-                  <View key={h} className="absolute left-0 right-0 h-px bg-filet" style={{ top: (h - debut) * HEURE }} />
+                  <View key={h} className="absolute start-0 end-0 h-px bg-filet" style={{ top: (h - debut) * HEURE }} />
                 ))}
                 {duJour.map(({ s, colonne, colonnes }) => {
                   const statut = estChangee(s.status) ? s.status : null;
@@ -107,7 +107,7 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
                         paddingVertical: 2,
                         top: hautDe(s.start, debut) + 1,
                         height: hauteur,
-                        left: `${(100 * colonne) / colonnes}%`,
+                        start: `${(100 * colonne) / colonnes}%`,
                         width: `${100 / colonnes}%`,
                         backgroundColor: `${couleur}${theme.sombre ? '40' : '24'}`,
                         borderRadius: 6,
@@ -132,7 +132,7 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
                   );
                 })}
                 {maintenantIci ? (
-                  <View className="absolute -left-1 right-0 flex-row items-center" style={{ top: hautDe(maintenant, debut) - 4 }} pointerEvents="none">
+                  <View className="absolute -start-1 end-0 flex-row items-center" style={{ top: hautDe(maintenant, debut) - 4 }} pointerEvents="none">
                     <View className="h-2 w-2 rounded-pilule bg-accent" />
                     <View className="h-0.5 flex-1 bg-accent" />
                   </View>

@@ -59,6 +59,8 @@ test('un échec dit hors ligne, absent (fonction coupée, classe hors de ses dro
   expect(etatDErreur({ status: 503 })).toBe('absent');
   expect(etatDErreur({ status: 403 })).toBe('absent');
   expect(etatDErreur({ status: 404 })).toBe('absent');
+  expect(etatDErreur({ statut: 404 })).toBe('absent');
+  expect(etatDErreur({ code: 'RESEAU', statut: 0 })).toBe('horsLigne');
   expect(etatDErreur({ status: 500 })).toBe('erreur');
   expect(etatDErreur(new Error('?'))).toBe('erreur');
 });

@@ -5,6 +5,8 @@ export const textesEvenement = (langue) => ((langue || '').startsWith('en') ? en
 const fr = {
   titre: 'Événement',
   introuvable: 'Cet événement n’existe plus ou ne vous est pas destiné.',
+  erreur: 'Cet événement n’a pas pu s’afficher. Réessayez.',
+  horsLigne: 'Hors connexion : cet événement s’affichera quand le réseau revient.',
   quand: 'Quand',
   lieu: 'Où',
   programme: 'Au programme',
@@ -23,6 +25,8 @@ const fr = {
 const en = {
   titre: 'Event',
   introuvable: 'This event no longer exists or is not meant for you.',
+  erreur: 'This event could not be shown. Try again.',
+  horsLigne: 'No connection: this event will show when you are back online.',
   quand: 'When',
   lieu: 'Where',
   programme: 'Programme',

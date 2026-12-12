@@ -10,7 +10,7 @@ import ExternalLink from 'lucide-react-native/icons/external-link';
 import ListChecks from 'lucide-react-native/icons/list-checks';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import X from 'lucide-react-native/icons/x';
-import Ecran, { Message } from '../../board/Ecran';
+import Ecran from '../../board/Ecran';
 import { planner } from '../../api/client';
 import { estInvitation, etatInscription, lireDescription } from '../../evenement/lire';
 import { textesEvenement } from '../../evenement/textes';
@@ -19,7 +19,7 @@ import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import Icone from '../../ui/Icone';
-import { SqueletteListe } from '../../ui/Squelette';
+import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 
 const locale = (langue) => (langue === 'en' ? 'en-GB' : 'fr-FR');
 const enDate = (iso) => {
@@ -55,6 +55,9 @@ function Ligne({ icone, titre, children }) {
   );
 }
 
+/** Ce qui est lu vaut pour une seule adresse : une autre `id` repart du chargement */
+const RIEN = { id: null, evenement: null, cause: null };
+
 export default function Evenement() {
   const { id } = useLocalSearchParams();
   const { couleurs } = useTheme();
@@ -62,18 +65,24 @@ export default function Evenement() {
   const tx = textesEvenement(i18n.language);
   const router = useRouter();
   const margeBas = useSafeAreaInsets().bottom;
-  const [evenement, setEvenement] = useState(null);
-  const [erreur, setErreur] = useState(false);
+  const [lecture, setLecture] = useState(RIEN);
+  const [essai, setEssai] = useState(0);
+  const { evenement, cause } = lecture.id === id ? lecture : RIEN;
 
   useEffect(() => {
     let actif = true;
     planner(`/evenements/${encodeURIComponent(id)}`)
-      .then((e) => actif && setEvenement(e))
-      .catch(() => actif && setErreur(true));
+      .then((e) => actif && setLecture({ id, evenement: e, cause: null }))
+      .catch((erreur) => actif && setLecture({ id, evenement: null, cause: classerLecture(erreur) }));
     return () => {
       actif = false;
     };
-  }, [id]);
+  }, [id, essai]);
+
+  const reessayer = () => {
+    setLecture(RIEN);
+    setEssai((n) => n + 1);
+  };
 
   const retour = (
     <BoutonEntete icone={X} libelle={t('app.commun.fermer')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
@@ -87,8 +96,10 @@ export default function Evenement() {
 
   return (
     <Ecran titre={tx.titre} retour={retour} espaces={false}>
-      {erreur ? <Message>{tx.introuvable}</Message> : null}
-      {!evenement && !erreur ? <View className="px-4 pt-4"><SqueletteListe nombre={3} libelle={t('app.commun.chargement')} /></View> : null}
+      {cause === 'introuvable' ? <EtatLecture etat="introuvable" phrase={tx.introuvable} /> : null}
+      {cause === 'horsLigne' ? <EtatLecture etat="horsLigne" phrase={tx.horsLigne} libelleReessayer={t('app.tableau.reessayer')} onReessayer={reessayer} /> : null}
+      {cause === 'echec' ? <EtatLecture etat="echec" phrase={tx.erreur} libelleReessayer={t('app.tableau.reessayer')} onReessayer={reessayer} /> : null}
+      {!evenement && !cause ? <EtatLecture etat="chargement" libelleChargement={t('app.commun.chargement')} /> : null}
       {evenement ? (
         <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }}>
           <View className="gap-3 px-4 pt-4">

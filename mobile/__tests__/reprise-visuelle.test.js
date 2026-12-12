@@ -155,8 +155,9 @@ test('Études joue la cascade une seule fois et dit quand la liste est vide', ()
 });
 
 test('la bibliothèque et les idées montrent un squelette pendant le chargement', () => {
-  expect(lire('app', 'bibliotheque.jsx')).toMatch(/SqueletteListe/);
-  expect(lire('app', 'idees', 'index.jsx')).toMatch(/SqueletteListe/);
+  expect(lire('ui', 'EtatLecture.jsx')).toMatch(/SqueletteListe/);
+  expect(lire('app', 'bibliotheque.jsx')).toMatch(/etat="chargement"/);
+  expect(lire('app', 'idees', 'index.jsx')).toMatch(/etat="chargement"/);
   expect(lire('bibliotheque', 'Etagere.jsx')).toMatch(/rounded-petit/);
   expect(lire('bibliotheque', 'Etagere.jsx')).toMatch(/bg-cellule/);
 });

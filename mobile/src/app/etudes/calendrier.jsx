@@ -17,6 +17,7 @@ import { useEcranEtudes } from '../../etudes/useEcranEtudes';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import Icone from '../../ui/Icone';
+import { couleursRoue } from '../../ui/rafraichir';
 
 const CLE = 'etudes.calendrier';
 
@@ -98,7 +99,7 @@ export default function EcranCalendrier() {
         className="flex-1 bg-fond"
         contentContainerStyle={{ paddingBottom: margeBas + 24, paddingHorizontal: 16, paddingTop: 16, gap: 16 }}
         refreshControl={(
-          <RefreshControl refreshing={etat.rafraichit} onRefresh={surTirer} tintColor={theme.couleurs.lettre} colors={[theme.couleurs.cadre]} />
+          <RefreshControl refreshing={etat.rafraichit} onRefresh={surTirer} {...couleursRoue(theme.couleurs)} />
         )}
       >
         <View ref={contenu} collapsable={false} className="gap-4">

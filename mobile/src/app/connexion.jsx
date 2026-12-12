@@ -1,5 +1,5 @@
 // Rôle : écran de connexion de l'application en carte sobre (identifiant, mot de passe, puis code de double authentification).
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Image, Text, View } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,10 @@ import LogoPlanner from '../intro/LogoPlanner';
 import { couleurs } from '../../../shared/charte/index.js';
 import { origine } from '../config';
 import { domaineDe } from '../installation';
+
+// Refus de ce qui a été saisi : seuls ces cas effacent le mot de passe ou le code
+const REFUS = ['app.connexion.erreurIdentifiants', 'app.connexion.erreurRole', 'app.code.incorrect', 'app.code.expire'];
+const refusDeSaisie = (e) => e instanceof ErreurConnexion && REFUS.includes(e.cle);
 
 /**
  * Panneau de connexion : logo de l'école, identifiant, mot de passe ; puis le code si le compte a
@@ -27,7 +31,9 @@ export default function Connexion() {
   const [defi, setDefi] = useState(null);
   const [code, setCode] = useState('');
   const [erreur, setErreur] = useState('');
+  const [manques, setManques] = useState({});
   const [envoi, setEnvoi] = useState(false);
+  const champMotDePasse = useRef(null);
   const ecole = identiteEcole();
   const logo = adresseLogo(ecole);
 
@@ -49,27 +55,38 @@ export default function Connexion() {
   };
 
   const valider = () => {
-    if (!identifiant.trim() || !motDePasse) return undefined;
+    const vides = {
+      ...(identifiant.trim() ? {} : { identifiant: t('app.connexion.manqueIdentifiant') }),
+      ...(motDePasse ? {} : { motDePasse: t('app.connexion.manqueMotDePasse') }),
+    };
+    setManques(vides);
+    if (Object.keys(vides).length) return setErreur('');
     return tenter(async () => {
       try {
         const { defi: nouveau } = await connexion(identifiant.trim(), motDePasse);
+        setMotDePasse('');
         if (nouveau) {
           setDefi(nouveau);
           setCode('');
         }
-      } finally {
-        setMotDePasse('');
+      } catch (e) {
+        // Réseau, serveur, trop d'essais : la saisie n'est pas en cause, elle reste (réponse 3 du chef)
+        if (refusDeSaisie(e)) setMotDePasse('');
+        throw e;
       }
     });
   };
 
   const validerCode = () => {
-    if (!code.trim()) return undefined;
+    setManques(code.trim() ? {} : { code: t('app.code.manque') });
+    if (!code.trim()) return setErreur('');
     return tenter(async () => {
       try {
         await verifierCode(defi, code.trim());
-      } finally {
         setCode('');
+      } catch (e) {
+        if (refusDeSaisie(e)) setCode('');
+        throw e;
       }
     });
   };
@@ -118,8 +135,9 @@ export default function Connexion() {
         <Champ
           libelle={t('app.code.libelle')}
           aide={t('app.code.secours')}
+          erreur={manques.code}
           value={code}
-          onChangeText={setCode}
+          onChangeText={(v) => { setCode(v); setManques({}); }}
           autoFocus
           autoCapitalize="characters"
           autoComplete="one-time-code"
@@ -130,7 +148,7 @@ export default function Connexion() {
         />
         <Message texte={erreur} erreur />
         <Bouton titre={t('app.code.valider')} onPress={validerCode} envoi={envoi} />
-        <Lien titre={t('app.code.retour')} onPress={() => { setDefi(null); setErreur(''); }} />
+        <Lien titre={t('app.code.retour')} onPress={() => { setDefi(null); setErreur(''); setManques({}); }} />
       </EcranAcces>
     );
   }
@@ -140,18 +158,23 @@ export default function Connexion() {
       {titreCarte(t('app.connexion.titre'))}
       <Champ
         libelle={t('app.connexion.identifiant')}
+        aide={t('app.connexion.identifiantAide')}
+        erreur={manques.identifiant}
         value={identifiant}
-        onChangeText={setIdentifiant}
+        onChangeText={(v) => { setIdentifiant(v); setManques((m) => ({ ...m, identifiant: '' })); }}
         autoCapitalize="none"
         autoComplete="username"
         textContentType="username"
-        placeholder={t('app.connexion.identifiantAide')}
         returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => champMotDePasse.current?.focus()}
       />
       <ChampMotDePasse
+        ref={champMotDePasse}
         libelle={t('app.connexion.motDePasse')}
+        erreur={manques.motDePasse}
         value={motDePasse}
-        onChangeText={setMotDePasse}
+        onChangeText={(v) => { setMotDePasse(v); setManques((m) => ({ ...m, motDePasse: '' })); }}
         autoComplete="current-password"
         textContentType="password"
         returnKeyType="go"

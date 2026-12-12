@@ -1,14 +1,14 @@
 // Rôle : onglet Planning : Semaine en grille (à l'ouverture), Mois et Liste, avec lecture hors ligne (avenant 2, § 10).
 import { useMemo } from 'react';
-import { RefreshControl, ScrollView, SectionList, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, SectionList, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { formatDayLabel, groupByDay, toLocalISODate } from '../../../../shared/session.js';
-import Ecran, { Message } from '../../board/Ecran';
+import Ecran from '../../board/Ecran';
 import { useTheme } from '../../theme';
 import Apparition, { useCascade } from '../../ui/Apparition';
 import BoutonCompte from '../../ui/BoutonCompte';
-import { SqueletteListe } from '../../ui/Squelette';
+import EtatLecture from '../../ui/EtatLecture';
 import { useMargeOnglets } from '../../verre/Verre';
 import { ouvrirSeance } from '../../seance/ouvrir';
 import BarreVues from '../../semaine/BarreVues';
@@ -16,6 +16,7 @@ import CarteSeance from '../../semaine/CarteSeance';
 import GrilleSemaine from '../../semaine/GrilleSemaine';
 import VueMois from '../../semaine/VueMois';
 import usePlanning, { AUCUNE } from '../../semaine/usePlanning';
+import { couleursRoue } from '../../ui/rafraichir';
 
 /** Première lettre en majuscule, le reste tel quel */
 const majuscule = (texte) => texte.charAt(0).toUpperCase() + texte.slice(1);
@@ -49,10 +50,13 @@ export default function Semaine() {
     ? p.mois.toLocaleDateString(langue, { month: 'long', year: 'numeric' })
     : t('board.weekTitle', { date: formatDayLabel(toLocalISODate(p.lundi), i18n.language, { weekday: undefined }) }));
 
-  const rafraichissement = <RefreshControl refreshing={p.rafraichit} onRefresh={p.rafraichir} tintColor={couleurs.lettre} colors={[couleurs.accent]} />;
-  const vide = aJour ? <Message>{t(resultat.erreur ? 'app.tableau.erreur' : 'app.semaine.vide')}</Message> : null;
+  const rafraichissement = <RefreshControl refreshing={p.rafraichit} onRefresh={p.rafraichir} {...couleursRoue(couleurs)} />;
+  const echec = aJour && resultat.erreur ? (
+    <EtatLecture etat="echec" phrase={t('app.tableau.erreur')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={p.rafraichir} />
+  ) : null;
+  const vide = aJour && !resultat.erreur ? <EtatLecture etat="vide" phrase={t('app.semaine.vide')} /> : null;
   const defiler = { refreshControl: rafraichissement, contentContainerStyle: { paddingBottom: margeBas }, scrollIndicatorInsets: { bottom: margeBas } };
-  const attente = <View className="px-4 pt-2"><SqueletteListe nombre={3} libelle={t('app.commun.chargement')} /></View>;
+  const attente = <EtatLecture etat="chargement" libelleChargement={t('app.commun.chargement')} />;
 
   return (
     <Ecran titre={t('app.onglets.planning')} droite={<BoutonCompte />}>
@@ -64,6 +68,7 @@ export default function Semaine() {
         </Text>
       ) : null}
 
+      {echec}
       {!aJour ? <ScrollView {...defiler}>{attente}</ScrollView> : null}
       {aJour && vue === 'liste' ? (
         <SectionList
@@ -76,10 +81,15 @@ export default function Semaine() {
           ListEmptyComponent={vide}
         />
       ) : null}
-      {aJour && vue === 'grille' ? <GrilleSemaine lundi={p.lundi} seances={seances} onSeance={ouvrir} /> : null}
+      {aJour && vue === 'grille' ? (
+        <>
+          {!resultat.erreur && seances.length === 0 ? vide : null}
+          <GrilleSemaine lundi={p.lundi} seances={seances} onSeance={ouvrir} />
+        </>
+      ) : null}
       {aJour && vue === 'mois' ? (
         <ScrollView {...defiler}>
-          {resultat.erreur ? vide : <VueMois mois={p.mois} seances={seances} evenements={evenements} examens={examens} jourChoisi={p.jourChoisi} choisir={p.setJourChoisi} onSeance={ouvrir} />}
+          {resultat.erreur ? null : <VueMois mois={p.mois} seances={seances} evenements={evenements} examens={examens} jourChoisi={p.jourChoisi} choisir={p.setJourChoisi} onSeance={ouvrir} />}
         </ScrollView>
       ) : null}
     </Ecran>

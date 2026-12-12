@@ -1,6 +1,7 @@
 // Rôle : partie « Supports » d'un cours : sections de l'enseignant (par classe quand le cours en réunit plusieurs, Q13), puis « De la Bibliothèque » par type (Q1, Q2) ; le poids avant le téléchargement.
 import { Fragment } from 'react';
 import { Text, View } from 'react-native';
+import ArrowDownToLine from 'lucide-react-native/icons/arrow-down-to-line';
 import { Message } from '../board/Ecran';
 import Etagere, { Couverture } from '../bibliotheque/Etagere';
 import { dejaTelecharge, formatDe, formatTaille } from '../documents/fichiers';
@@ -14,26 +15,28 @@ function Titre({ children, petit = false }) {
   );
 }
 
-/** Format, « ✓ » si le fichier est déjà sur le téléphone, et poids (N3) */
-const decrire = ({ id, lien, mime, taille, tx }) => {
+/** Format, « Sur le téléphone » si le fichier y est déjà, et poids (N3) ; l'étiquette lue dit la même chose */
+const decrire = ({ titre, id, lien, mime, taille, tx }) => {
   const format = lien ? tx.lien : formatDe(mime).format;
   const local = !lien && Boolean(dejaTelecharge({ id, file_size: taille, mime_type: mime }));
   const poids = lien ? '' : formatTaille(taille);
-  return { etiquette: local ? `${format} ✓` : format, poids, format };
+  return {
+    titre,
+    etiquette: format,
+    pied: poids,
+    marque: local ? { icone: ArrowDownToLine, texte: tx.surTelephone } : null,
+    accessibilityLabel: [titre, format, local ? tx.surTelephone : null, poids].filter(Boolean).join(', '),
+  };
 };
 
 function Support({ s, couleur, tx, onPress }) {
-  const { etiquette, poids, format } = decrire({ id: `classe-${s.id_support}`, lien: s.type === 'lien', mime: s.type_mime, taille: s.taille, tx });
-  return (
-    <Couverture titre={s.titre} etiquette={etiquette} pied={poids} couleur={couleur} onPress={onPress} accessibilityLabel={[s.titre, format, poids].filter(Boolean).join(', ')} />
-  );
+  const vu = decrire({ titre: s.titre, id: `classe-${s.id_support}`, lien: s.type === 'lien', mime: s.type_mime, taille: s.taille, tx });
+  return <Couverture {...vu} couleur={couleur} onPress={onPress} />;
 }
 
 function Document({ d, couleur, tx, onPress }) {
-  const { etiquette, poids, format } = decrire({ id: `bib-${d.uid}`, lien: false, mime: d.fichier?.type_mime, taille: d.fichier?.taille, tx });
-  return (
-    <Couverture titre={d.titre} etiquette={etiquette} pied={poids} couleur={couleur} onPress={onPress} accessibilityLabel={[d.titre, format, poids].filter(Boolean).join(', ')} />
-  );
+  const vu = decrire({ titre: d.titre, id: `bib-${d.uid}`, lien: false, mime: d.fichier?.type_mime, taille: d.fichier?.taille, tx });
+  return <Couverture {...vu} couleur={couleur} onPress={onPress} />;
 }
 
 /** `espaces` : [{ classe, sections }] ; `documents` : bloc de la Bibliothèque, déjà filtré */

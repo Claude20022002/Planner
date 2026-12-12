@@ -2,7 +2,7 @@
 import fs from 'fs';
 import path from 'path';
 import {
-  LARGEUR_MIN_ONGLET, ONGLETS_VISIBLES, PASTILLE, PILULE_H, RETRECISSEMENT_MIN, TAILLE_LIBELLE, ecartBas, hauteurOnglets, largeurColonne, largeurLibelleEstimee, routesVisibles,
+  LARGEUR_MIN_ONGLET, ONGLETS_VISIBLES, PASTILLE, PILULE_H, TAILLE_LIBELLE, colonnesOnglets, ecartBas, echelleLibelles, hauteurOnglets, largeurLibelle, largeurRangee, routesVisibles,
 } from '../src/navigation/barre';
 import { IDENTITE_PLANNER, badgeEcole, nomOuverture } from '../src/ecole';
 
@@ -11,6 +11,7 @@ jest.mock('@react-native-async-storage/async-storage', () => require('@react-nat
 const i18n = require('../src/i18n').default;
 const src = path.join(__dirname, '..', 'src');
 const lire = (...morceaux) => fs.readFileSync(path.join(src, ...morceaux), 'utf8');
+const titres = (lng) => ONGLETS_VISIBLES.map((nom) => i18n.t(`app.onglets.${{ index: 'aujourdhui', semaine: 'planning', scan: 'scanner' }[nom] ?? nom}`, { lng }));
 
 describe('la pilule d\'onglets', () => {
   test('les cinq onglets, dans l\'ordre, et le layout les déclare tous', () => {
@@ -29,21 +30,44 @@ describe('la pilule d\'onglets', () => {
     expect(routesVisibles([{ name: 'index', key: 'a' }]).map((r) => r.name)).toEqual(['index']);
   });
 
-  test.each(['fr', 'en'])('à 320 px, chaque libellé tient dans sa colonne en %s, au besoin rétréci (estimation, à vérifier sur téléphone)', (langue) => {
-    const libelles = ONGLETS_VISIBLES.filter((nom) => nom !== 'scan').map((nom) => i18n.t(`app.onglets.${{ index: 'aujourdhui', semaine: 'planning' }[nom] ?? nom}`, { lng: langue }));
-    for (const libelle of libelles) expect(largeurLibelleEstimee(libelle, TAILLE_LIBELLE * RETRECISSEMENT_MIN)).toBeLessThanOrEqual(largeurColonne(320));
+  // Largeurs relevées dans la police (Inter demi-gras, à 12 px) : l'estimation du code ne doit jamais être en dessous
+  test.each([['Aujourd’hui', 67.5], ['Ressources', 68.2], ['Resources', 61.6], ['Planning', 50.4], ['Schedule', 54.3], ['Scanner', 48.2]])('%s : la largeur estimée couvre la largeur mesurée', (libelle, mesure) => {
+    expect(largeurLibelle(libelle)).toBeGreaterThanOrEqual(mesure);
   });
 
-  test('une colonne est assez large pour le doigt, et la pastille y tient dès 320 px', () => {
-    expect(largeurColonne(320)).toBeGreaterThanOrEqual(LARGEUR_MIN_ONGLET);
-    expect(PASTILLE.largeur).toBeLessThanOrEqual(largeurColonne(320));
+  describe.each(['fr', 'en'])('en %s', (langue) => {
+    test.each([320, 360, 390, 412])('à %i px, aucun libellé n\'est coupé ni réduit sous 12 px, texte normal ou agrandi (G1-1)', (ecran) => {
+      const libelles = titres(langue);
+      const rangee = largeurRangee(ecran);
+      for (const reglage of [0.85, 1, 1.15, 1.3, 2]) {
+        const echelle = echelleLibelles(libelles, rangee, reglage);
+        expect(echelle).toBeGreaterThanOrEqual(1);
+        expect(echelle).toBeLessThanOrEqual(1.3);
+        const colonnes = colonnesOnglets(libelles, rangee, echelle);
+        libelles.forEach((l, i) => expect(colonnes[i]).toBeGreaterThanOrEqual(largeurLibelle(l, TAILLE_LIBELLE * echelle) - 0.01));
+        for (const c of colonnes) expect(c).toBeGreaterThanOrEqual(LARGEUR_MIN_ONGLET - 0.01);
+        expect(colonnes.reduce((n, c) => n + c, 0)).toBeCloseTo(rangee - 8);
+      }
+    });
+  });
+
+  test('le texte agrandi l\'est vraiment quand il y a la place', () => {
+    expect(echelleLibelles(titres('fr'), largeurRangee(412), 1.3)).toBe(1.3);
+    expect(TAILLE_LIBELLE).toBe(12);
+  });
+
+  test('dès 390 px, au réglage normal, les cinq colonnes sont égales (chef, 9 déc.)', () => {
+    expect(new Set(colonnesOnglets(titres('fr'), largeurRangee(390))).size).toBe(1);
+  });
+
+  test('la pilule est assez haute pour le doigt', () => {
     expect(PILULE_H).toBeGreaterThanOrEqual(56);
   });
 
   test('chaque onglet montre son libellé, actif ou non (chef, 9 déc. : comme WhatsApp)', () => {
     const barre = lire('navigation', 'BarreOnglets.jsx');
     expect(barre).not.toMatch(/\{actif \? \(\s*<Text/);
-    expect(barre).toMatch(/adjustsFontSizeToFit/);
+    expect(barre).not.toMatch(/adjustsFontSizeToFit|minimumFontScale/);
   });
 
   test('l\'écart sous la pilule suit la zone sûre sans descendre sous 12 px ; le contenu laisse cette place', () => {
@@ -68,11 +92,11 @@ describe('la pilule d\'onglets', () => {
   test('la pastille se pose au centre de la colonne de l\'onglet actif, dans la rangée', () => {
     // eslint-disable-next-line global-require
     const { xPastille, PAD_PILULE: pad } = require('../src/navigation/barre');
-    const largeur = 366;
-    const colonne = (largeur - 2 * pad) / 5;
-    expect(xPastille(0, largeur)).toBeCloseTo(pad + (colonne - PASTILLE.largeur) / 2);
-    expect(xPastille(4, largeur) + PASTILLE.largeur).toBeLessThanOrEqual(largeur - pad);
-    expect(xPastille(2, largeur) + PASTILLE.largeur / 2).toBeCloseTo(largeur / 2);
+    const egales = [70, 70, 70, 70, 70];
+    expect(xPastille(0, egales)).toBeCloseTo(pad + (70 - PASTILLE.largeur) / 2);
+    expect(xPastille(4, egales) + PASTILLE.largeur).toBeLessThanOrEqual(pad + 350);
+    const inegales = [68, 53, 48, 48, 71];
+    expect(xPastille(3, inegales) + PASTILLE.largeur / 2).toBeCloseTo(pad + 68 + 53 + 48 + 24);
   });
 });
 
@@ -134,8 +158,8 @@ describe('régression (essai du 9 déc.) : onglets tassés à gauche', () => {
   // eslint-disable-next-line global-require
   const { styleOnglet } = require('../src/navigation/barre');
 
-  test('chaque onglet prend une part égale de la rangée', () => {
-    expect(styleOnglet()).toMatchObject({ flexGrow: 1, flexBasis: 0, minWidth: LARGEUR_MIN_ONGLET });
+  test('chaque onglet prend la largeur de sa colonne', () => {
+    expect(styleOnglet(66)).toEqual({ flexGrow: 0, flexShrink: 1, flexBasis: 66 });
   });
 
   test.each([['navigation', 'BarreOnglets.jsx'], ['semaine', 'GrilleSemaine.jsx']])('%s/%s : la mise en page ne passe pas par un style-fonction de Pressable', (...chemin) => {
@@ -143,7 +167,7 @@ describe('régression (essai du 9 déc.) : onglets tassés à gauche', () => {
   });
 
   test('la barre pose la place de chaque onglet par styleOnglet', () => {
-    expect(lire('navigation', 'BarreOnglets.jsx')).toMatch(/style=\{styleOnglet\(\)\}/);
+    expect(lire('navigation', 'BarreOnglets.jsx')).toMatch(/style=\{styleOnglet\(largeur\)\}/);
   });
 });
 

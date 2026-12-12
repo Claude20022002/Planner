@@ -10,6 +10,8 @@ jest.mock('react-native-reanimated', () => {
 });
 jest.mock('../src/theme', () => ({
   couleurStatut: () => '#a00',
+  fondStatut: () => '#fee',
+  fondTeinte: () => '#eef',
   lineColor: () => '#0a0',
   useTheme: () => ({ couleurs: { accent: '#00f', lettre: '#111', lettreAttenuee: '#666' } }),
 }));

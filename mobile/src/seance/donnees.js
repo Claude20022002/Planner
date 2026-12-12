@@ -67,8 +67,9 @@ export const retrouverSeance = async (id, date) => {
  * le bloc ne s'affiche pas) ou erreur (« Réessayer »)
  */
 export const etatDErreur = (erreur) => {
-  if (erreur?.code === 'RESEAU' || erreur?.status === 0) return 'horsLigne';
-  if ([403, 404, 503].includes(erreur?.status)) return 'absent';
+  const statut = erreur?.statut ?? erreur?.status;
+  if (erreur?.code === 'RESEAU' || statut === 0) return 'horsLigne';
+  if ([403, 404, 503].includes(statut)) return 'absent';
   return 'erreur';
 };
 
