@@ -51,6 +51,7 @@ test('une erreur se traduit par son code, puis par son statut, jamais par un cod
   expect(cleErreur(new ErreurApi(400, 'x', 'PDF_ACTIF'))).toBe('pdfActif');
   expect(cleErreur(new ErreurApi(409, 'x', 'TROP_DE_DEPOTS'))).toBe('tropDeDepots');
   expect(cleErreur(new ErreurApi(0, 'x', 'RESEAU'))).toBe('reseau');
+  expect(cleErreur(new ErreurApi(0, 'x', 'LECTURE'))).toBe('lecture');
   expect(cleErreur(new ErreurApi(413, 'x'))).toBe('tropLourd');
   expect(cleErreur(new ErreurApi(429, 'x'))).toBe('tropDeDemandes');
   expect(cleErreur(new ErreurApi(500, 'x'))).toBe('echec');
@@ -58,7 +59,7 @@ test('une erreur se traduit par son code, puis par son statut, jamais par un cod
 });
 
 test('toute clé d\'erreur que l\'écran peut choisir a sa phrase en français et en anglais', () => {
-  const codes = ['DELAI_DEPASSE', 'ABSENCE_DEJA_JUSTIFIEE', 'TROP_DE_DEPOTS', 'PDF_ACTIF', 'ABSENCE_NON_JUSTIFIABLE', 'ABSENCE_INTROUVABLE', 'JUSTIFICATIF_INTROUVABLE', 'DEJA_TRAITE', 'SEANCES_INVALIDES', 'SEANCES_TROP_NOMBREUSES', 'DROIT_REQUIS', 'RESEAU'];
+  const codes = ['DELAI_DEPASSE', 'ABSENCE_DEJA_JUSTIFIEE', 'TROP_DE_DEPOTS', 'PDF_ACTIF', 'ABSENCE_NON_JUSTIFIABLE', 'ABSENCE_INTROUVABLE', 'JUSTIFICATIF_INTROUVABLE', 'DEJA_TRAITE', 'SEANCES_INVALIDES', 'SEANCES_TROP_NOMBREUSES', 'DROIT_REQUIS', 'RESEAU', 'LECTURE'];
   const cles = new Set([...codes.map((c) => cleErreur(new ErreurApi(400, 'x', c))), ...[0, 400, 403, 404, 409, 413, 415, 429, 500].map((s) => cleErreur(new ErreurApi(s, 'x'))), 'tropLourd', 'typeRefuse', 'vide', 'appareilRefuse']);
   for (const cle of cles) {
     expect(fr.justificatifs.erreurs[cle]).toBeTruthy();

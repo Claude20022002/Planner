@@ -87,6 +87,7 @@ Les scripts de cette section sont écrits pour `root`. Sur le nouveau serveur, l
   docker logs hestim_backend 2>&1 | grep "fuseau de l'école"
   ```
   Un serveur neuf la reçoit de `deploy/vps/generer-env.sh`, qui la demande en quatrième argument.
+- **`SUPPORTS_COURS_STOCKAGE`** (BIB-07a) : absent ou `studylib`, les supports de cours restent dans StudyLib. La valeur `bibliotheque` range les nouveaux supports dans MinIO. Elle se pose seulement sur décision du chef, avant le premier dépôt, sur une installation dont aucune école n'a de support StudyLib (plan `docs/conception/bibliotheque/bib-07-cours-service-interne.md`, § 6 et § 10). Toute autre valeur répond 503 aux dépôts et aux ouvertures de documents. En chemin natif, chaque dépôt garde son fichier en mémoire pendant l'envoi : au plus 2 dépôts natifs en cours, les suivants reçoivent 429. Ce compteur vaut pour une instance du serveur : avec deux instances du serveur, la borne serait à revoir.
 - **Les envois chez un tiers** (QUA-10) : le courriel (`SMTP_*` ou `EMAIL_*`) et l'IA (`IA_URL`, `IA_MODELE`, `IA_CLE`) n'ont plus d'adresse ni de modèle par défaut. Ce qui n'est pas réglé ne part pas. Au démarrage, le résumé des envois dit ce qui part et vers qui (`docs/envois-sortants.md`).
 
 ### Mettre en ligne par la commande (lot ME-0b)
