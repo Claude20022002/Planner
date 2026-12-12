@@ -1,7 +1,40 @@
 // Rôle : dire un refus du serveur avec les mots de l'application, dans la langue de l'écran. Le message brut du serveur, en français seulement, n'est jamais montré (audit MOB-15, G2-10).
 
-/** Refus que le serveur nomme par un code */
-const CODES = {
+/**
+ * Refus que le serveur nomme par un code, lu avant la phrase (docs/api/ERREURS.md, « Refus utilisés
+ * par l'application mobile »). Un code absent d'ici, dont les codes par défaut d'un statut
+ * (INTERDIT, CONFLIT…), ne dit rien de précis : la phrase est alors lue.
+ */
+export const CODES = {
+  QR_APPEL_INVALIDE: 'app.refus.pasUnAppel',
+  CODE_INVALIDE: 'app.refus.codeInvalide',
+  CODE_APPEL_EXPIRE: 'app.refus.codeExpire',
+  APPEL_FERME: 'app.refus.appelFerme',
+  APPEL_HORS_GROUPE: 'app.refus.pasDansLeGroupe',
+  ETUDIANTS_SEULEMENT: 'app.refus.etudiantsSeulement',
+  APPLICATION_TELEPHONE_REQUISE: 'app.refus.applicationAJour',
+  TELEPHONE_PARTAGE: 'app.refus.telephonePartage',
+  COMPTE_AUTRE_TELEPHONE: 'app.refus.compteAutreTelephone',
+  TELEPHONE_AUTRE_ETUDIANT_SIGNALE: 'app.refus.telephoneDUnAutreSignale',
+  TELEPHONE_AUTRE_ETUDIANT: 'app.refus.telephoneDUnAutre',
+  TELEPHONE_NON_LIE: 'app.refus.aucunTelephone',
+  TELEPHONE_DEJA_LIE: 'app.refus.dejaCeTelephone',
+  SESSION_JEU_TERMINEE: 'app.refus.jeuTermine',
+  SESSION_JEU_INTROUVABLE: 'app.refus.jeuIntrouvable',
+  MODULE_NON_SUIVI: 'app.refus.coursNonSuivi',
+  JEU_AU_TABLEAU: 'app.refus.auTableau',
+  JEU_SUR_TELEPHONE: 'app.refus.chacunSonTelephone',
+  REPONSE_JEU_LONGUEUR: 'app.refus.reponseLongueur',
+  QUIZ_AUTRE_CLASSE: 'app.refus.autreClasse',
+  MOT_DE_PASSE_TROP_COURT: 'app.refus.motDePasseCourt',
+  MOT_DE_PASSE_TROP_LONG: 'app.refus.motDePasseLong',
+  MOT_DE_PASSE_COURANT: 'app.refus.motDePasseCourant',
+  MOT_DE_PASSE_PERSONNEL: 'app.refus.motDePassePersonnel',
+  MOT_DE_PASSE_DIVULGUE: 'app.refus.motDePasseFuite',
+  MOT_DE_PASSE_ACTUEL_INCORRECT: 'app.refus.motDePasseActuel',
+  MOT_DE_PASSE_INCHANGE: 'app.refus.motDePasseInchange',
+  LIEN_REINITIALISATION_EXPIRE: 'app.refus.lienExpire',
+  LIEN_REINITIALISATION_INVALIDE: 'app.refus.lienInvalide',
   PAS_REJOINT: 'app.refus.pasRejoint',
   DIRECT_TERMINE: 'app.direct.termine',
   QUESTION_FERMEE: 'app.refus.questionFermee',
@@ -9,11 +42,13 @@ const CODES = {
   SONDAGE_FERME: 'app.refus.sondageFerme',
   SONDAGES_FERMES: 'app.refus.sondagesFermes',
   SONDAGE_DEJA_REPONDU: 'app.refus.sondageDejaRepondu',
+  // Posé par l'application elle-même (api/client.js)
   CONFIG_HTTP: 'app.connexion.erreurConfiguration',
 };
 
 /**
- * Refus sans code : reconnus par un morceau de leur phrase. Le plus précis d'abord. Le test
+ * Repli pour une école dont le serveur, plus ancien, n'envoie pas encore ces codes : le refus est
+ * reconnu par un morceau de sa phrase. Le plus précis d'abord. Le test
  * refus.test.js relit le code du serveur : une phrase changée là-bas le fait échouer ici.
  */
 export const PHRASES = [
@@ -51,16 +86,27 @@ export const PHRASES = [
   ['Réservé aux étudiants', 'etudiantsSeulement'],
 ];
 
-/** { cle, variables } du refus, ou null s'il n'est pas reconnu. `n` : le dernier nombre de la phrase (« au plus 64 caractères »). */
+// Ces phrases ont besoin de la limite, que seul le message du serveur porte (« au plus 64 caractères »)
+const AVEC_LIMITE = new Set(['app.refus.reponseLongueur', 'app.refus.motDePasseCourt', 'app.refus.motDePasseLong']);
+
+const avecVariables = (cle, message) => {
+  if (!AVEC_LIMITE.has(cle)) return { cle, variables: {} };
+  const n = message.match(/\d+(?=\D*$)/)?.[0];
+  // Sans le nombre, la phrase aurait un trou : l'écran dit la sienne
+  return n ? { cle, variables: { n } } : null;
+};
+
+/** { cle, variables } du refus, ou null s'il n'est pas reconnu */
 export const lireRefus = (erreur) => {
   if (!erreur) return null;
-  if (CODES[erreur.code]) return { cle: CODES[erreur.code], variables: {} };
+  const message = String(erreur.message ?? '');
+  if (CODES[erreur.code]) return avecVariables(CODES[erreur.code], message);
   if (erreur.statut === 0 || erreur.code === 'RESEAU') return { cle: 'app.refus.horsLigne', variables: {} };
   if (erreur.statut === 429) return { cle: 'app.connexion.erreurTrop', variables: {} };
-  const message = String(erreur.message ?? '');
+  // « Token expiré » d'une session perdue n'est pas le lien expiré d'un mot de passe oublié
+  if (erreur.statut === 401) return null;
   const trouve = PHRASES.find(([morceau]) => message.includes(morceau));
-  if (!trouve) return null;
-  return { cle: `app.refus.${trouve[1]}`, variables: { n: message.match(/\d+(?=\D*$)/)?.[0] ?? '' } };
+  return trouve ? avecVariables(`app.refus.${trouve[1]}`, message) : null;
 };
 
 /** La phrase à montrer ; `defaut` : la clé de l'écran quand le refus n'est pas reconnu */
