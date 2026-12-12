@@ -6,6 +6,14 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 12 décembre 2026, 9 h 47 (coordinateur)
+
+**La version C est l'application mobile** (chef). **Fusionnée** : **#498** (BIB-07a, `4fdd75d9`) ; le chemin natif reste éteint, l'activation est au chef (délai de lecture d'un envoi à régler avant).
+
+**En cours** : **version C** (#457) : lot 1 de l'audit fait et relu, lot 2 commencé et non commité ; l'agent de Cursor est arrêté jusqu'au 14 déc. environ, une session Claude neuve reprend ([fiche](missions/mob-12-finir-version-c.md)). **Codex** : lot 10 (`deb2098d`, écran de dépôt non commité). **ADM-03b** : rien de commité, session à rouvrir par le chef.
+
+**À pousser par le chef** : `fix/vsc-03a-lecture-fichier` (relue, prête), `feat/uix-15-accueil-applications` (#495, corrections faites, `71df7fcf`). Ensuite `fix/vsc-03a-textes` (relue, à remettre sur `main`).
+
 ## État au 12 décembre 2026, 0 h 29 (coordinateur)
 
 **Fusionnée** : **#497** (coordination du 11 déc. au soir, `0700aaea`).
