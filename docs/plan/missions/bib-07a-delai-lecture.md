@@ -45,3 +45,4 @@ Ne pas toucher : `backend/services/cours/supports.js` (fusion en cours dans la v
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-12, 12 h 29 | fiche écrite ; consigne déposée chez Codex | ouverte |
+| 2026-12-12, 13 h 25 | passe après G6-9 et après le correctif `fix/bib-07a-document-refuse` (`lienNatif` : un document de classe refusé répond 404 ; `documentsCours.js` et son test) | ouverte |

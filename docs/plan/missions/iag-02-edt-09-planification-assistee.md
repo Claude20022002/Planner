@@ -107,3 +107,4 @@ Commits en français, git add fichier par fichier, aucune ligne de co-auteur ni 
 |---|---|---|
 | 2026-12-12 | fiche écrite ; prompt remis au chef | ouverte |
 | 2026-12-12, 11 h 07 | réponses du chef : périmètre élargi (point 6), #467 visée et fusionnée ; prompt mis à jour | ouverte |
+| 2026-12-12, 13 h 25 | #504 (`60e1454f`) et #505 (`08582e29`) relues : six points du lot 1 et lot 2 traités, périmètre tenu, références de code vérifiées sur `main`, aucun conflit. Huit points à reprendre dans #504, cinq dans #505 (commentaires des PR) | **à corriger**, puis au chef |
