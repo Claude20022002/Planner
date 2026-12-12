@@ -14,6 +14,7 @@ import { ErreurMetier } from "./enseignements.js";
 import { aujourdhui, jourDe, minutes, seChevauchent, validerAffectation } from "./affectationRules.js";
 import { groupesLies } from "./groupes.js";
 import { occupationsDuJour } from "./occupations.js";
+import { creneauEffectif } from "./ramadan.js";
 import { validerReservation } from "./reservations.js";
 import { evaluerCapaciteSalle, lireMargeSalle } from "./capaciteSalle.js";
 
@@ -63,9 +64,11 @@ const resumerRefus = (refus, libelles = {}) =>
 /**
  * Créneaux libres pour une séance. `seance` : id_groupe, id_user_enseignant, id_cours,
  * id_enseignement, id_salle (salle de référence), id_affectation (exclue des occupations).
+ * Les candidats sont comparés avec leurs heures effectives (Ramadan confirmé compris). Avec
+ * `transaction`, tout est lu dans celle-ci (aperçu d'une période, EDT-02).
  */
-export const proposerCreneauxSeance = async ({ seance, date_debut, date_fin, garderSalle = false, limite = 8 }) => {
-    const groupe = await Groupe.findByPk(seance.id_groupe, { include: [{ model: Filiere, as: "filiere" }] });
+export const proposerCreneauxSeance = async ({ seance, date_debut, date_fin, garderSalle = false, limite = 8, transaction }) => {
+    const groupe = await Groupe.findByPk(seance.id_groupe, { include: [{ model: Filiere, as: "filiere" }], transaction });
     if (!groupe) throw new ErreurMetier("Groupe introuvable", 404);
     const enseignement = seance.id_enseignement
         ? await Enseignement.findByPk(seance.id_enseignement, {
@@ -74,23 +77,24 @@ export const proposerCreneauxSeance = async ({ seance, date_debut, date_fin, gar
                   { model: CoursComposante, as: "composante" },
                   { model: EnseignementEnseignant, as: "services", where: { statut_service: { [Op.ne]: "refuse" } }, required: false },
               ],
+              transaction,
           })
         : null;
     const idsEnseignants = [...new Set([seance.id_user_enseignant, ...(enseignement?.services ?? []).filter((s) => s.role === "co_enseignant").map((s) => s.id_user)])];
     const idsGroupes = [...new Set([seance.id_groupe, ...(enseignement?.groupes ?? []).map((g) => g.id_groupe)])];
-    const groupesOccupes = new Set((await Promise.all(idsGroupes.map((id) => groupesLies(id)))).flat());
+    const groupesOccupes = new Set((await Promise.all(idsGroupes.map((id) => groupesLies(id, transaction)))).flat());
     const effectif = enseignement ? enseignement.groupes.reduce((t, g) => t + (g.effectif || 0), 0) : groupe.effectif || 0;
 
-    const salleRef = seance.id_salle ? await Salle.findByPk(seance.id_salle) : null;
+    const salleRef = seance.id_salle ? await Salle.findByPk(seance.id_salle, { transaction }) : null;
     const typeRequis = enseignement?.composante?.type_salle_requis ?? null;
     const distanciel = enseignement?.composante?.modalite === "distanciel";
     // Aucune filière ni classe n'a de campus (21 octobre 2026) : seul celui de la salle actuelle passe devant
     const campusRef = salleRef?.id_campus ?? null;
     const types = typeRequis ? [typeRequis] : [...new Set([...(salleRef ? [salleRef.type_salle] : []), ...TYPES_COURANTS])];
-    const marge = await lireMargeSalle();
+    const marge = await lireMargeSalle({ transaction });
     const salles = distanciel
         ? []
-        : (await Salle.findAll({ where: { disponible: true, type_salle: types } })).filter((s) => evaluerCapaciteSalle(s, effectif, marge).admis).sort(
+        : (await Salle.findAll({ where: { disponible: true, type_salle: types }, transaction })).filter((s) => evaluerCapaciteSalle(s, effectif, marge).admis).sort(
               (a, b) =>
                   Number(b.id_salle === salleRef?.id_salle) - Number(a.id_salle === salleRef?.id_salle) ||
                   Number(b.id_campus === campusRef) - Number(a.id_campus === campusRef) ||
@@ -99,16 +103,18 @@ export const proposerCreneauxSeance = async ({ seance, date_debut, date_fin, gar
     const sallesCandidates = garderSalle && salleRef ? salles.filter((s) => s.id_salle === salleRef.id_salle) : salles;
 
     const regime = groupe.filiere?.regime ?? "initiale";
-    const creneaux = await Creneau.findAll({ where: { regime, variante: "normale" }, order: [["heure_debut", "ASC"]] });
+    const creneaux = await Creneau.findAll({ where: { regime, variante: "normale" }, order: [["heure_debut", "ASC"]], transaction });
     const refus = {};
     const libelles = {};
     const propositions = [];
+    const cache = new Map();
 
     for (const date of joursDe(date_debut, date_fin)) {
         if (propositions.length >= limite) break;
-        const occupations = await occupationsDuJour(date, { exclure: { seance: seance.id_affectation } });
-        for (const creneau of creneaux.filter((c) => c.jour_semaine === jourDe(date))) {
+        const occupations = await occupationsDuJour(date, { transaction, exclure: { seance: seance.id_affectation } });
+        for (const normal of creneaux.filter((c) => c.jour_semaine === jourDe(date))) {
             if (propositions.length >= limite) break;
+            const creneau = await creneauEffectif(normal, date, { transaction, cache });
             const enMemeTemps = occupations.filter((o) => seChevauchent(creneau, o));
             if (enMemeTemps.some((o) => o.personnes.some((id) => idsEnseignants.includes(id)))) {
                 compter(refus, "enseignant_pris");
@@ -125,7 +131,7 @@ export const proposerCreneauxSeance = async ({ seance, date_debut, date_fin, gar
             }
             // Confirmation par le moteur de règles, sur les premières salles libres
             for (const salle of libres.slice(0, 3)) {
-                const { violations } = await validerAffectation({ ...seance, date_seance: date, id_creneau: creneau.id_creneau, id_salle: salle?.id_salle ?? null });
+                const { violations } = await validerAffectation({ ...seance, date_seance: date, id_creneau: creneau.id_creneau, id_salle: salle?.id_salle ?? null }, { transaction });
                 const bloquantes = violations.filter((v) => v.bloquant);
                 if (!bloquantes.length) {
                     propositions.push({

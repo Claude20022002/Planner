@@ -73,14 +73,16 @@ export const deposerNatif = async (user, cible, { titre, fichier }) => {
 
 /**
  * Le document d'un support et son lien signé de 5 minutes. Un document de classe doit être du cours
- * de la classe ; un document de la Bibliothèque doit être encore publié. Sinon : introuvable, sans
- * rien signer. Le suivi des ouvertures reste à l'appelant.
+ * et la modération ne doit pas l'avoir refusé. Un document de la Bibliothèque doit être encore publié.
+ * Le service répond 404 avant de signer si ces conditions échouent. L'appelant suit les ouvertures.
  */
 export const lienNatif = async (support) => {
     const document = typeof support.id_document === "string" && FORME_UID.test(support.id_document)
         ? await DocumentBibliotheque.findOne({ where: { uid: support.id_document } })
         : null;
-    const valable = document && (document.portee === "classe" ? document.id_cours === support.section.id_cours : document.statut === "publie");
+    const valable = document && document.statut !== "refuse" && (
+        document.portee === "classe" ? document.id_cours === support.section.id_cours : document.statut === "publie"
+    );
     if (!valable) throw introuvable();
     return { url: await lienSigne(document.cle_fichier, { nom: document.nom_fichier, type_mime: document.type_mime }), taille: document.taille };
 };
