@@ -304,10 +304,14 @@ Tests dans `mobile/__tests__/justificatifs*.test.js` :
 
 EP-18. A : l'étudiant sans téléphone dépose au guichet, lot 3 du site, pas dans cet écran. B : connexion coupée, bouton désactivé et raison dite, choix gardé, rien en arrière-plan, liste non relue hors ligne. C : ni projecteur ni imprimante ; photo ou PDF depuis le téléphone. Largeur 320 et texte à 200 % : les lignes s'empilent, comme l'écran actuel.
 
-## 14. Liens de l'école — en attente de visa
+## 14. Liens de l'école
+
+| | |
+|---|---|
+| **Validé** | Validé : coordinateur, 11 déc., 23 h 35 |
 
 La question 4 laissait la rubrique vide tant que le contrat ne nommait pas la route. Le contrat la nomme : `GET /api/bibliotheque/liens` (`docs/api/bibliotheque.md`, « Liens de l'école »). Aucun code de cette section avant la ligne « Validé ».
 
-L'écran `mobile/src/app/bibliotheque.jsx` n'a pas encore de bloc pour ces liens. Proposition : un bloc en tête, avant la recherche des documents. Chaque ligne montre le titre et le domaine de l'adresse. Le toucher ouvre l'adresse dans le navigateur du téléphone. Seules les adresses `https://` sont montrées. Une liste vide ne montre pas le bloc. Une Bibliothèque fermée (503) montre `app.bibliotheque.indisponible`, déjà utilisé quand la liste des documents échoue, et rien d'autre. Pas de gestion, pas de dépôt.
+L'écran `mobile/src/app/bibliotheque.jsx` n'a pas encore de bloc pour ces liens. Un bloc en tête, avant la recherche des documents. Chaque ligne montre le titre et le domaine de l'adresse. Le toucher ouvre l'adresse par le moyen déjà employé dans C pour une adresse externe (`ouvrirAdresse`), sans nouvelle dépendance. Le rôle est « lien ». Le nom lu par le lecteur d'écran est le titre et le domaine. La cible fait 44 px. Seules les adresses `https://` sont montrées. Une liste vide ne montre pas le bloc. Une Bibliothèque fermée (503) montre `app.bibliotheque.indisponible`, déjà utilisé quand la liste des documents échoue, et rien d'autre. Pas de gestion, pas de dépôt. Quand le lot 1 de l'audit apporte le composant d'échec commun, ce bloc le reprend.
 
-Tests : liste vide, liste servie, 503, adresse qui n'est pas `https://` écartée. Français et anglais.
+Tests : liste vide, liste servie, 503, adresse qui n'est pas `https://` écartée, adresse `http://` ou `javascript:` écartée. Français et anglais.
