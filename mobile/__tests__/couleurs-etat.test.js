@@ -95,9 +95,8 @@ describe('roue, interrupteurs et messages d\'erreur', () => {
   });
 
   test('chaque RefreshControl prend ces couleurs', () => {
-    // etudes/absences.jsx appartient au lot 10 (Codex), qui n'est pas encore sur cette branche
     const hors = sources.filter(({ nom, code }) => /<RefreshControl/.test(code) && !/\{\.\.\.couleursRoue\(/.test(code)).map((f) => f.nom);
-    expect(hors).toEqual(['app/etudes/absences.jsx']);
+    expect(hors).toEqual([]);
   });
 
   test('un interrupteur ouvert est en couleur d\'action (G9-15, G10-11)', () => {

@@ -17,6 +17,10 @@ import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import Icone from '../../ui/Icone';
+import { useAnnonceIphone } from '../../ui/annoncer';
+
+const DELAI_PROGRESSION_MS = 1_000;
+const DELAI_ARRET_MS = 10_000;
 
 export default function Deposer() {
   const router = useRouter();
@@ -30,17 +34,21 @@ export default function Deposer() {
   const fichierRef = useRef(null);
   const monte = useRef(false);
   const operation = useRef(null);
+  const controleurEnvoi = useRef(null);
   const [absences, setAbsences] = useState([]);
   const [fichier, setFichier] = useState(null);
   const [coupe, setCoupe] = useState(false);
   const [etape, setEtape] = useState(null);
   const [message, setMessage] = useState('');
+  const [progression, setProgression] = useState(null);
+  const [peutArreter, setPeutArreter] = useState(false);
 
   useEffect(() => {
     monte.current = true;
     Network.getNetworkStateAsync().then((etat) => { if (monte.current) setCoupe(reseauCoupe(etat)); }).catch(() => {});
     return () => {
       monte.current = false;
+      controleurEnvoi.current?.abort();
       effacerCopie(fichierRef.current?.uri);
       fichierRef.current = null;
     };
@@ -106,21 +114,50 @@ export default function Deposer() {
   const envoyer = async () => {
     if (raison || !commencer('envoi')) return;
     setMessage('');
+    const controleur = new AbortController();
+    const { signal } = controleur;
+    controleurEnvoi.current = controleur;
+    let pourcent = 0;
+    let progressionVisible = false;
+    const minuterieProgression = setTimeout(() => {
+      progressionVisible = true;
+      setProgression(pourcent);
+    }, DELAI_PROGRESSION_MS);
+    const minuterieArret = setTimeout(() => setPeutArreter(true), DELAI_ARRET_MS);
+    const finirEnvoi = () => {
+      if (controleurEnvoi.current !== controleur) return;
+      controleurEnvoi.current = null;
+      clearTimeout(minuterieProgression);
+      clearTimeout(minuterieArret);
+      signal.removeEventListener('abort', finirEnvoi);
+      if (monte.current) {
+        setProgression(null);
+        setPeutArreter(false);
+      }
+      terminer();
+    };
+    signal.addEventListener('abort', finirEnvoi);
     try {
       const etat = await Network.getNetworkStateAsync();
-      if (!monte.current) return;
+      if (signal.aborted) return;
       if (reseauCoupe(etat)) {
         setCoupe(true);
         return;
       }
-      await deposer(ids, { uri: fichier.uri, type: fichier.type, octets: fichier.octets });
-      if (!monte.current) return;
+      await deposer(ids, { uri: fichier.uri, type: fichier.type, octets: fichier.octets }, {
+        signal,
+        surProgression: (valeur) => {
+          pourcent = valeur;
+          if (progressionVisible && !signal.aborted) setProgression(pourcent);
+        },
+      });
+      if (signal.aborted) return;
       garder(null);
       router.replace({ pathname: '/etudes/absences', params: { envoye: '1' } });
     } catch (erreur) {
-      if (monte.current) setMessage(t(`app.justificatifs.erreurs.${cleErreur(erreur)}`));
+      if (!signal.aborted) setMessage(t(`app.justificatifs.erreurs.${cleErreur(erreur)}`));
     } finally {
-      terminer();
+      finirEnvoi();
     }
   };
 
@@ -135,7 +172,9 @@ export default function Deposer() {
   }) : '';
   const attendre = etape === 'reduction' || etape === 'envoi';
   const libelleEnvoi = attendre ? t(`app.justificatifs.depot.${etape}`) : tx.envoyer;
+  const libelleArret = t('app.justificatifs.depot.arreter');
   const desactive = Boolean(raison) || occupe;
+  useAnnonceIphone(attendre ? libelleEnvoi : '');
 
   return (
     <Ecran titre={tx.joindre} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={quitter} />}>
@@ -198,6 +237,27 @@ export default function Deposer() {
             {libelleEnvoi}
           </Text>
         </Appui>
+        {progression !== null ? (
+          <View
+            accessible
+            accessibilityRole="progressbar"
+            accessibilityLabel={t('app.justificatifs.depot.envoi')}
+            accessibilityValue={{ min: 0, max: 100, now: progression }}
+            className="gap-2"
+          >
+            <View className="h-2 overflow-hidden rounded-pilule bg-filet">
+              <View className="h-2 bg-accent" style={{ width: `${progression}%` }} />
+            </View>
+            <Text className="font-texte text-sm text-lettre">
+              {t('app.justificatifs.depot.progression', { pourcent: progression })}
+            </Text>
+          </View>
+        ) : null}
+        {peutArreter ? (
+          <Appui onPress={() => controleurEnvoi.current?.abort()} accessibilityRole="button" accessibilityLabel={libelleArret} className="min-h-12 items-center justify-center rounded-pilule border border-lettre px-4 py-3">
+            <Text className="font-demi text-base text-lettre">{libelleArret}</Text>
+          </Appui>
+        ) : null}
       </ScrollView>
     </Ecran>
   );
