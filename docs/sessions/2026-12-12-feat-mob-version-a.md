@@ -42,10 +42,11 @@
   - Pilule du calendrier : le navigateur s'ouvre sur Google Agenda.
   - Couleur par cours : en clair et en sombre.
   - Trait de progression et « encore 63 min » (A1), avec l'horloge avancée au lundi 14 déc. à 14 h 12 pour le rendu seulement (changement retiré, jamais commité).
-  - Réglages : la ligne « Rappel avant un examen » s'allume, en clair. Aucun examen publié dans la base locale pour l'étudiant fictif : aucun rappel d'examen n'a été reçu à l'écran. La règle et la programmation sont couvertes par `rappelsExamen.test.js`.
+  - Réglages : la ligne « Rappel avant un examen » s'allume, en clair. Avec deux examens d'essai publiés dans la base locale (voir ci-dessous), l'examen s'affiche dans le fil de son jour, et le rappel « 1 h avant » arrive à l'heure : « Examen : ESSAI … · Dans 1 h, à 20:05 · Polyvalente ». Les rappels « trois jours avant » et « le jour même » ne sont couverts que par `rappelsExamen.test.js`.
 - **Données de l'essai** :
   - Le jeu d'essai n'a plus de séance après le 10 déc. Whissy a fourni son vrai emploi du temps de la semaine du 14 déc. Il a été mis dans la **base locale seulement**, pour le groupe de l'étudiant fictif, et publié pour sa classe : 14 créneaux, 8 cours, 6 enseignants, 3 salles. Tout porte une marque d'essai : codes `ESSAI-`, adresses `@essai.local`, commentaire `essai-edt`.
-  - Les scripts `creer.mjs`, `publier.mjs` et `retirer.mjs` sont dans le scratchpad de la session, pas dans le dépôt. Rien de réel n'est dans le dépôt.
+  - Deux examens d'essai, publiés pour le même groupe (12 déc. à 20 h 05, 16 déc. à 9 h), titres qui commencent par `ESSAI`, sur un cours `ESSAI-` : script `examen.mjs`.
+  - Les scripts `creer.mjs`, `publier.mjs`, `examen.mjs` et `retirer.mjs` (qui retire aussi les examens) sont dans le scratchpad de la session, pas dans le dépôt. Rien de réel n'est dans le dépôt.
 - **Pas vu** :
   - L'appui sur un rappel qui ouvre le jour de la séance. Le gestionnaire reçoit l'appui et demande `/?date=…` (vu au journal), mais Expo Go sur Android redémarre l'application à l'appui d'une notification. À voir sur l'iPhone.
   - Les supports d'une classe sur la page d'un cours : la base locale n'en a pas. Un test de rendu les couvre (`pageCoursEcran.test.jsx`).
@@ -79,7 +80,7 @@
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOB-12a → en cours, branche `feat/mob-version-a`, PR brouillon #471.
 - Étape 4 faite. Étape 5 commencée : page d'un cours.
-- Base locale : l'emploi du temps d'essai du 14 déc. y est encore (voir « Vérifié »). Le retirer par `retirer.mjs` avant de rendre la base, ou garder ce script.
+- Base locale : l’emploi du temps d’essai du 14 déc. et deux examens d’essai y sont encore (voir « Vérifié »). Le retirer par `retirer.mjs` avant de rendre la base, ou garder ce script.
 - Émulateur laissé en clair, texte à 100 %, densité d'origine. Metro, le serveur local et la base tournent.
 
 ## Reste à faire, dans l'ordre
@@ -124,7 +125,7 @@ Questions ouvertes : A29 (réunir deux créneaux qui se suivent du même cours) 
 couleur de l'école en sombre (A19) à Whissy ; texte « Compte » de i18n.js au coordinateur ; mot de
 passe connecté et expo-haptics au chef.
 
-Base locale : un emploi du temps d'essai (semaine du 14 déc., marqué ESSAI- / @essai.local /
+Base locale : un emploi du temps et deux examens d’essai (semaine du 14 déc., marqués ESSAI / @essai.local /
 essai-edt) y est encore, pour l'étudiant fictif ; il se retire par un script du scratchpad de la
 session du 12 déc. (retirer.mjs) ou en supprimant ces lignes marquées. Ne rien en mettre dans le dépôt.
 
