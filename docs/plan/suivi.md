@@ -10,9 +10,9 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **Cap du chef** : finir l'application mobile (version C, étudiant), puis la planification avec l'IA. **Version B en pause** (Alexis prévenu dans #450) ; Whissy continue la version A.
 
-**Fusionnées ce matin** : #498 (BIB-07a), **#495** (UIX-15, `f5602fb8`).
+**Fusionnées ce matin** : #498 (BIB-07a), **#495** (UIX-15, `f5602fb8`), **#499** (VSC-03a, lecture du fichier, `24c465eb`).
 
-**Relues, prêtes** : **#499** (VSC-03a, lecture du fichier), fusion à CI verte ; puis **#501** (VSC-03a, textes), qui doit d'abord prendre `main` (conflit attendu dans `textes.js` : garder la clé `lecture` et les nouveaux textes).
+**Relue, à remettre sur `main`** : **#501** (VSC-03a, textes), par l'ami du chef (conflit attendu dans `textes.js` : garder la clé `lecture` et les nouveaux textes).
 
 **À relire** : **#500** (lot 10, Codex, `75455c00`, vers `feat/mob-ab-c` : ne pas la fusionner sur GitHub) ; **#437** (correctifs de sécurité d'Alexis, 11 déc.).
 
