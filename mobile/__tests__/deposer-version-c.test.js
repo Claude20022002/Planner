@@ -103,7 +103,7 @@ test('les phases de préparation et d’envoi sont annoncées dans le bouton', a
   expect(bouton('envoi').findAllByType(ActivityIndicator)).toHaveLength(1);
   await act(async () => { finirEnvoi({}); });
   expect(deposer).toHaveBeenCalledTimes(1);
-  expect(deposer).toHaveBeenCalledWith([12, 13], { uri: PDF.uri, type: 'image/jpeg' });
+  expect(deposer).toHaveBeenCalledWith([12, 13], { uri: PDF.uri, type: 'image/jpeg', octets: PDF.octets });
   expect(mockReplace).toHaveBeenCalledWith({ pathname: '/etudes/absences', params: { envoye: '1' } });
 });
 

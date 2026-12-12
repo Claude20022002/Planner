@@ -96,6 +96,18 @@ test("un document de l'école en attente de modération, d'un autre cours, répo
     expect(studylib).not.toHaveBeenCalled();
 });
 
+test("un document de l'école en attente de modération répond 404 même depuis son propre cours (chef, 12 déc.)", async () => {
+    Object.assign(document, { portee: "ecole", statut: "en_attente" });
+    await expect(ouvrir()).rejects.toMatchObject({ status: 404 });
+    expect(studylib).not.toHaveBeenCalled();
+});
+
+test("un document de classe en attente de modération s'ouvre depuis son propre cours", async () => {
+    document.statut = "en_attente";
+    await expect(ouvrir()).resolves.toContain(`/ecoles/test/bibliotheque/${UID}?`);
+    expect(studylib).not.toHaveBeenCalled();
+});
+
 test("un document de classe d'un autre cours répond 404, sans StudyLib", async () => {
     document.id_cours = 99;
     await expect(ouvrir()).rejects.toMatchObject({ status: 404 });
