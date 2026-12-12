@@ -8,8 +8,8 @@
 | Attribuée le | 2026-12-12, par le coordinateur ; demande du chef du 12 déc. : après l'application mobile, la planification et l'intégration de l'IA |
 | Module et chantier | [IAG](../modules/IAG-ia.md) et [EDT](../modules/EDT-emploi-du-temps.md) · bloc C (la planification et son studio) ; **conception seule**, le mobile reste la priorité de l'équipe |
 | Fonction | IAG-02 (assistant de planification en langage naturel, L) et EDT-09 (studio de planification) : RLufwa en a écrit les premières conceptions (#381, #382) |
-| Branches | lot 1 : `etude/iag-02-reajustement-cache` · lot 2 : `etude/edt-09-studio-inspire`. Les deux partent de `origin/etude/edt-09-corrections-relecture-7-dec` (tête de **#467**, `6d44cd86`), qui corrige déjà ces documents |
-| Plans de conception | [iag-02-assistant-planification.md](../../conception/ia/iag-02-assistant-planification.md), [edt-09-studio-planification.md](../../conception/emploi-du-temps/edt-09-studio-planification.md), [studio-planification.md](../../conception/emploi-du-temps/studio-planification.md) · **non visés** ; visa : **le chef seul** |
+| Branches | lot 1 : `etude/iag-02-reajustement-cache` · lot 2 : `etude/edt-09-studio-inspire`. Les deux partent de `origin/main`, qui porte les corrections de **#467** (fusionnée le 12 déc., `30af516d`) |
+| Plans de conception | [iag-02-assistant-planification.md](../../conception/ia/iag-02-assistant-planification.md), [edt-09-studio-planification.md](../../conception/emploi-du-temps/edt-09-studio-planification.md), [studio-planification.md](../../conception/emploi-du-temps/studio-planification.md) · corrections de #467 **visées par le chef le 12 déc.** ; IAG-02 et le nouvel écran du studio restent à viser, par **le chef seul** |
 
 Cette mission remplace, pour l'agent, la mission [iag-02-reajustement-cache](iag-02-reajustement-cache.md) de Codex, qui n'a jamais été lancée. Son contenu (« Ce qu'il faut faire », « Ce qui est déjà décidé ») reste la consigne du lot 1.
 
@@ -22,7 +22,19 @@ Les quatre points de [iag-02-reajustement-cache.md](iag-02-reajustement-cache.md
 3. les **consignes du studio** : séance saisie au curseur et déplacée, dialogue en langage naturel, ajustements proposés, demande au planificateur quand une contrainte ne tient pas, clavier et raccourcis, fournisseur d'IA à proposer au chef ;
 4. la **cohérence** du reste du plan (composants, tests, étapes, risques, questions).
 
-Ajouter, dans le plan, un cinquième point : **plusieurs emplois du temps à la fois** (demande du chef du 12 déc. : « la gestion efficace des différents emplois du temps »). Le sens exact n'est pas tranché : c'est la question 1 ci-dessous, à poser avant d'écrire ce point.
+Ajouter, dans le plan, deux points demandés par le chef le 12 déc. :
+
+5. **Plusieurs emplois du temps à la fois** : les filières, niveaux et groupes traités ensemble d'abord ; comparer plusieurs versions d'un même emploi du temps vient dans une étape suivante.
+6. **L'assistant travaille comme un membre de la planification.** Il ne se limite pas à répondre à une demande : il suit une situation du début à la fin. Le plan décrit au moins ces cas, chacun avec le déroulé, ce que l'assistant lit, ce qu'il propose, le geste du planificateur et les services existants réutilisés :
+   - **report d'une séance** : la demande arrive, il cherche les créneaux possibles et les compare, le planificateur choisit, l'enseignant confirme ;
+   - **ajustement après un report** : ce que le déplacement dérange (salle, groupe, enseignant, volume d'heures), et le réajustement proposé autour ;
+   - **disponibilités des enseignants** : les lire, repérer celles qui bloquent, dire lesquelles demander et à qui, réajuster quand elles changent ;
+   - **emploi du temps** : repérer les trous, surcharges, séances à placer et retards de volume, et proposer un correctif ;
+   - **conseil** : expliquer pourquoi une solution est meilleure qu'une autre, signaler un problème avant qu'on le lui demande, dire ce qu'il ne peut pas résoudre.
+
+   Le « etc. » du chef est volontaire : relever dans le code les autres gestes de la planification (imprévus, absence d'un enseignant, salle indisponible, examens, rattrapages) et proposer un ordre. Point de départ : `backend/services/planning/` (`reports.js`, `reportDecision.js`, `reportPlusTard.js`, `imprevus.js`, `assistant.js`, `preparation.js`, `suivi.js`) et les disponibilités (`backend/controllers/disponibiliteController.js`).
+
+   Les limites déjà décidées tiennent : il agit avec les droits du compte connecté, ses changements vivent dans le lot non publié, rien n'est publié ni notifié sans le geste du planificateur.
 
 ## Lot 2 : EDT-09, l'écran du studio
 
@@ -60,9 +72,10 @@ Lot 2 : `docs/conception/emploi-du-temps/edt-09-studio-planification.md` et `stu
 
 | N° | Question | Proposition | À qui |
 |---|---|---|---|
-| 1 | « Les différents emplois du temps » : ceux de plusieurs filières, niveaux et groupes traités ensemble, ou aussi plusieurs versions d'un même emploi du temps à comparer ? | les filières, niveaux et groupes d'abord ; les versions à comparer dans une étape suivante | chef |
-| 2 | Visa de #467 (questions 29, 30, G6, G7, G8 ; durée de garde d'un résultat non appliqué) | les propositions de la PR | chef |
+| 1 | « Les différents emplois du temps » : lesquels ? | **tranché** (chef, 12 déc.) : filières, niveaux et groupes ensemble d'abord ; versions à comparer ensuite | chef |
+| 2 | Visa de #467 (questions 29, 30, G6, G7, G8) | **tranché** (chef, 12 déc.) : les propositions de la PR. Reste ouverte : la durée de garde d'un résultat non appliqué ; proposition : 30 jours | chef |
 | 3 | Fournisseur d'IA et clé d'API | le client d'IA existant (QJE-07) ; le plan compare et propose | chef |
+| 4 | Dans quel ordre livrer les cas du point 6 ? | report et ajustement après report, puis disponibilités, puis emploi du temps et conseil | chef |
 
 ## Prompt à donner à l'agent
 
@@ -78,9 +91,11 @@ Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, puis :
 - les trois plans cités dans la mission.
 Si les deux fiches ne sont pas encore sur main, lis-les avec git show origin/doc/coordination-2026-12-12:<chemin>.
 
-Lot 1 : branche etude/iag-02-reajustement-cache, créée depuis origin/etude/edt-09-corrections-relecture-7-dec (PR #467). Lot 2 ensuite, branche etude/edt-09-studio-inspire, même départ. N'attends pas que #467 soit fusionnée ; si elle change, fusionne-la dans ta branche, sans réécrire l'historique.
+Lot 1 : branche etude/iag-02-reajustement-cache, depuis origin/main (#467 y est fusionnée). Lot 2 ensuite, branche etude/edt-09-studio-inspire, depuis origin/main.
 
-Commence par poser tes questions, numérotées, chacune avec ta proposition ; la question 1 de la mission d'abord. Ne suppose rien.
+Le chef veut un assistant qui travaille comme un membre de la planification : reports de séances, ajustement après un report, conseil, emploi du temps, disponibilités des enseignants (point 6 du lot 1).
+
+Commence par poser tes questions, numérotées, chacune avec ta proposition. Ne suppose rien.
 Tu n'écris que dans le périmètre de la mission. Le dépôt est public : rien de réel dedans, rien de copié d'un autre produit.
 Commits en français, git add fichier par fichier, aucune ligne de co-auteur ni « généré par ». Jamais de --force, jamais de poussée sur main.
 À la fin de chaque lot : fiche de session avec prompt de reprise, puis une PR vers main. Le coordinateur relit, le chef vise.
@@ -91,3 +106,4 @@ Commits en français, git add fichier par fichier, aucune ligne de co-auteur ni 
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-12 | fiche écrite ; prompt remis au chef | ouverte |
+| 2026-12-12, 11 h 07 | réponses du chef : périmètre élargi (point 6), #467 visée et fusionnée ; prompt mis à jour | ouverte |
