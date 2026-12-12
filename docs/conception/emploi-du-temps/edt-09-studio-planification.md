@@ -265,7 +265,7 @@ Le volet ne passe jamais sur la grille, sauf sous 700 px (vision, § 3.14, tiroi
 | Menu de la séance | clic droit | **Maj+F10** ou la touche Menu : « Déplacer vers… », « Verrouiller », « Changer de salle », « Réarranger autour », « Historique » |
 | Garder, Ajuster, Annuler un réajustement | boutons de la carte | focus **dans la liste du lot** : **G**, **A**, **Suppr** sur la carte ; **Maj+G** et **Maj+Suppr** pour tout le groupe ; **Entrée** ouvre la carte |
 | Annuler, Refaire | boutons | **Ctrl+Z**, **Ctrl+Maj+Z** (au niveau du studio ; dans un champ de saisie, le défaire du champ garde son sens) |
-| Appliquer | bouton | **Ctrl+Entrée** dans le volet « Lot » (jamais seule) ; le bouton reste atteignable par Tab |
+| Appliquer | bouton | **Tab** jusqu'au bouton du bandeau, puis **Entrée** ou **Espace** (aucun raccourci global) |
 | Palette de commandes | bouton « Plus » | **Ctrl+K** |
 | Feuille des raccourcis | « Plus » | **Ctrl+/** |
 
