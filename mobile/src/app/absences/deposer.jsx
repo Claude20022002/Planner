@@ -60,7 +60,7 @@ function Deposer() {
   };
 
   const envoyer = async () => {
-    if (!fichier || erreur || etape) return;
+    if (!fichier || avisFichier(fichier) || etape) return;
     setErreur(null);
     setEtape('envoi');
     try {
@@ -83,6 +83,9 @@ function Deposer() {
     </Pressable>
   );
   const occupe = Boolean(etape);
+  // Seul un fichier qui ne peut pas partir (vide, trop lourd) éteint « Envoyer » ; une erreur d'envoi (réseau, refus,
+  // lecture) ne l'éteint pas : un seul appui relance avec le même fichier (recette VSC-03a, D-2)
+  const peutEnvoyer = Boolean(fichier) && !avisFichier(fichier) && !occupe;
 
   return (
     <Ecran titre={t('app.justificatifs.depot.titre')} droite={retour} espaces={false}>
@@ -125,7 +128,7 @@ function Deposer() {
           </View>
         )}
 
-        <Pressable onPress={envoyer} disabled={!fichier || Boolean(erreur) || occupe} style={[styles.bouton, (!fichier || erreur || occupe) && { opacity: 0.4 }]} accessibilityRole="button" accessibilityState={{ disabled: !fichier || Boolean(erreur) || occupe }}>
+        <Pressable onPress={envoyer} disabled={!peutEnvoyer} style={[styles.bouton, !peutEnvoyer && { opacity: 0.4 }]} accessibilityRole="button" accessibilityState={{ disabled: !peutEnvoyer }}>
           <Text style={styles.boutonTexte}>{t('app.justificatifs.depot.envoyer')}</Text>
         </Pressable>
       </ScrollView>

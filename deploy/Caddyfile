@@ -28,9 +28,10 @@
 }
 
 # Téléchargements : les liens sont signés pour l'hôte interne minio:9000 ; on lui rend cet
-# en-tête Host, la signature (qui l'inclut) reste valide. Lecture seule : GET et HEAD.
+# en-tête Host, la signature (qui l'inclut) reste valide. Lecture seule : GET et HEAD, et OPTIONS pour
+# la requête préalable CORS du site, qui reprend un téléchargement par plages (BIB-07a, plan § 9 bis).
 {$FICHIERS_ADDRESS} {
-	@lecture method GET HEAD
+	@lecture method GET HEAD OPTIONS
 	handle @lecture {
 		reverse_proxy minio:9000 {
 			header_up Host minio:9000

@@ -48,6 +48,7 @@ import { initReactI18next } from 'react-i18next';
 import fr from './fr.js';
 import applicationsFr from './applications.fr.js';
 import applicationsEn from './applications.en.js';
+import applicationsAr from './applications.ar.js';
 import en from './en.js';
 import studioFr from './studio.fr.js';
 import studioEn from './studio.en.js';
@@ -171,6 +172,7 @@ i18n.use(initReactI18next).init({
     ar: {
         translation: {
             liensEcole: liensAr,
+            applications: applicationsAr,
             questionsClasse: questionsClasseAr,
             justificatifs: justificatifsAr,
             avisStage: avisStageAr,
