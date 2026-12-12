@@ -1,6 +1,7 @@
 /** Vérifie l’identité de l’école et le logo de fond sur le lanceur Applications. */
 const { test, expect } = require('@playwright/test');
 const { lireDonnees, seConnecter } = require('./outils.cjs');
+const logoHorloge = '/marque/planner-icone-horloge.svg';
 
 test('la barre affiche le logo configuré puis le nom court si le logo est indisponible', async ({ page }) => {
   const { enseignante, motDePasse } = lireDonnees();
@@ -27,7 +28,9 @@ test('la barre affiche le logo configuré puis le nom court si le logo est indis
   await expect(logo).toHaveAttribute('src', /\/etablissement\/logo\?v=1$/);
   await expect.poll(() => logo.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
   await expect(barre.getByRole('img', { name: 'Planner', exact: true })).toHaveCount(0);
-  await expect(page.locator('[data-planner-fond]')).toHaveAttribute('src', '/marque/planner-horizontal.svg');
+  const planner = page.locator('[data-planner-fond]');
+  await expect(planner).toHaveAttribute('src', logoHorloge);
+  await expect.poll(() => planner.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
 
   await page.unroute(adresseLogo);
   await page.route(adresseLogo, (route) => route.abort());
@@ -35,7 +38,7 @@ test('la barre affiche le logo configuré puis le nom court si le logo est indis
   await expect(barre.getByText('École démo', { exact: true })).toBeVisible();
 });
 
-test('Planner reste en bas à gauche à 320 px et en arabe, avec la variante sombre', async ({ page }) => {
+test('le logo horloge reste en bas à gauche à 320 px et en arabe, en thème sombre', async ({ page }) => {
   const { admin, motDePasse } = lireDonnees();
   await page.setViewportSize({ width: 320, height: 800 });
   await seConnecter(page, { email: admin.email, motDePasse, role: 'admin' });
@@ -49,7 +52,7 @@ test('Planner reste en bas à gauche à 320 px et en arabe, avec la variante som
   const barre = page.locator('header');
   await expect(barre.getByRole('img', { name: 'Planner', exact: true })).toHaveCount(0);
   const planner = page.locator('[data-planner-fond]');
-  await expect(planner).toHaveAttribute('src', '/marque/planner-horizontal-fonce.svg');
+  await expect(planner).toHaveAttribute('src', logoHorloge);
   await expect(planner).toHaveAttribute('alt', '');
   await expect(planner).toHaveCSS('opacity', '0.09');
   const cadrePlanner = await planner.boundingBox();

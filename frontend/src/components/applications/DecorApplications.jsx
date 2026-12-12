@@ -1,7 +1,6 @@
 /** Place les deux images décoratives sous le lanceur Applications. */
 import { Box } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
-import { fichierMarque } from '../common/choixMarque.js';
 import fondApplications from './fond-applications.webp';
 
 export default function DecorApplications() {
@@ -23,14 +22,14 @@ export default function DecorApplications() {
     >
       <Box
         component="img"
-        src={fichierMarque(true, sombre)}
+        src="/marque/planner-icone-horloge.svg"
         alt=""
-        width={989}
-        height={256}
+        width={96}
+        height={96}
         fetchPriority="low"
         decoding="async"
         data-planner-fond=""
-        sx={{ inlineSize: 'clamp(120px, 34vw, 176px)', blockSize: 'auto', flexShrink: 0, opacity: 0.09 }}
+        sx={{ inlineSize: 'clamp(64px, 20vw, 96px)', blockSize: 'auto', flexShrink: 0, opacity: 0.09 }}
       />
       <Box
         component="img"

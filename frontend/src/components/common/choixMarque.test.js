@@ -35,3 +35,8 @@ test('les six assets restent identiques au kit approuvé du 11 novembre', () => 
     assert.equal(createHash('sha256').update(donnees).digest('hex'), empreinte, fichier);
   }
 });
+
+test('le logo de fond du lanceur reprend le favicon de la vitrine', () => {
+  const lireSvg = (chemin) => readFileSync(new URL(chemin, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+  assert.equal(lireSvg('../../../public/marque/planner-icone-horloge.svg'), lireSvg('../../../../vitrine/public/favicon.svg'));
+});
