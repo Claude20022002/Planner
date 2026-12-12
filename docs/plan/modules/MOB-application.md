@@ -6,9 +6,9 @@
 
 ## Ce qui existe
 
-- **Technique** : Expo `~57.0.27` avec Expo Router.
+- **Technique** : Expo SDK 58 (`^58.1.2`, décision du chef du 9 déc. 2026) avec Expo Router 58 et React Native 0.88.
 - **Écrans** :
-  - onglets `index`, `semaine`, `scan`, `jeux`, `bibliotheque`, `compte` ;
+  - onglets `index`, `semaine`, `scan`, `bibliotheque`, `compte` ; les activités (`jeux`) sont une page de la pile, joignable par une notification de quiz (un onglet caché n'est plus joignable en expo-router 58) ;
   - écrans `connexion` (avec le code de double authentification), `changer-mot-de-passe`, `mot-de-passe-oublie`, `reinitialiser-mot-de-passe` (MOB-11), `alertes`, `annonce`, `cours`, `devoir`, `document`, `module`, `partie`, `quiz`, `quiz-direct`, `jeu-direct`, `resultats`, `scanner`, `telephone`, `terminal`, `stage/partager`.
 - **Fonctions** : notifications par Expo (`services/push.js` côté serveur) ; marque de l'école (`marque.js`, `ecole.js`).
 - **Accès (MOB-11)** : un mot de passe provisoire se change dans l'application ; un mot de passe oublié se réinitialise en collant dans l'application le lien reçu par e-mail ; le code de double authentification se saisit dans l'application (le défi retient s'il a été ouvert par l'application ou par le site).
@@ -31,9 +31,10 @@
 | MOB-06 | Emploi du temps lisible hors ligne (EP-3) | F-15 | 3 | M | — | à faire |
 | MOB-07 | Adresse de l'API qui n'est plus figée à la construction (une application pour toutes les installations) | I-12 | 3 | M | — | codée sur `feat/mob-07-adresse-api` ([plan](../../conception/application/mob-07-adresse-api.md)) ; relecture du chef attendue |
 | MOB-08 | Appel à la main sans réseau, sur le web puis sur le téléphone de l'enseignant, envoyé au retour du réseau avec l'heure de saisie. Le QR reste en ligne (N2, synthèse des concurrents) | — (décision du chef du 21 nov.) | 3 | M (provisoire) | M-1 pour le pilote web ; MOB-02 pour le natif | serveur et pilote web sur `feat/mob-08-appel-hors-ligne`, à relire |
-| MOB-09 | pdf.js servi par l'application, et non plus chargé depuis cdnjs à l'ouverture d'un PDF sur Android (`mobile/src/documents/Lecteur.jsx:15`) : plus aucun envoi vers un tiers à la lecture d'un document (EP-13, décision du 16 nov. ; numérotée MOB-08 le 16 nov., renumérotée le 21 nov.) | — | libre | S | — | à faire |
+| MOB-09 | pdf.js servi par l'application, et non plus chargé depuis cdnjs à l'ouverture d'un PDF sur Android (`mobile/src/documents/Lecteur.jsx:15`) : plus aucun envoi vers un tiers à la lecture d'un document (EP-13, décision du 16 nov. ; numérotée MOB-08 le 16 nov., renumérotée le 21 nov.) | — | libre | S | — | codée sur `feat/mob-09-pdfjs-local` ([plan](../../conception/application/mob-09-pdfjs-local.md)) ; essai en mode avion et relecture attendus |
 | MOB-10 | Rôle de la scolarité et de la direction sur le téléphone : valider un report, voir les absences du jour, prévenir une classe | — | 6 | M | MOB-02, COM-01 | à faire |
 | MOB-11 | Premier accès (mot de passe provisoire) et mot de passe oublié depuis le téléphone seul | — (décision rouverte 28 nov.) | 3 | M | — | codé, PR à ouvrir (`feat/mob-11-ecrans`) |
+| MOB-15b | Charte du téléphone : pas de 4 et 12 px (`espace-0-5`, `espace-1-5`, hors du site), texte courant à 17 px, couleurs de la scène des jeux et leurs paires de contraste dans `shared/charte/jetons.json` (version 7) ; les lots 2 et 12 de Cursor les appliquent ([plan](../../conception/application/mob-15b-charte-telephone.md)) | — (réponses 2 et 9 du chef à l'audit MOB-15, 11 déc.) | 3 | S | MOB-15 | codée sur `feat/mob-15b-charte-telephone`, PR à ouvrir |
 
 ## Critères de « terminé »
 

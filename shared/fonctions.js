@@ -16,6 +16,13 @@ export const DEVOIRS_ACTIFS = false;
 export const DEVOIRS_FICHIER_ACTIFS = false;
 
 /**
+ * Justificatifs d'absence (VSC-03a) : l'étudiant dépose, la scolarité décide. Éteint : aucune entrée de menu,
+ * aucune page, aucun appel au serveur, qui a son propre drapeau (JUSTIFICATIFS_ACTIFS). Les deux s'ouvrent
+ * ensemble, jamais l'un sans l'autre, avec l'accord écrit du chef et la liste de contrôle d'activation.
+ */
+export const JUSTIFICATIFS_ACTIFS = false;
+
+/**
  * Contexte i18next des textes qui citent les devoirs : rend 'sansDevoirs' quand ils sont masqués,
  * undefined sinon. t('cle', { context: CONTEXTE_DEVOIRS }) lit alors 'cle_sansDevoirs' s'il existe,
  * et 'cle' sinon : seuls les textes qui parlent de devoirs ont besoin d'une variante.

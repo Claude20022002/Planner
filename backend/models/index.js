@@ -2,6 +2,7 @@ import sequelize from "../config/db.js";
 import * as definitions from "./definitions.js";
 import * as appelHorsLigne from "./AppelHorsLigne.js";
 import * as lecturesSupports from "./LectureSupportCours.js";
+import * as placementsExamen from "./PlacementExamen.js";
 import * as questionsClasse from "./QuestionsClasse.js";
 import { definirParDefaut } from "../contexte/etablissement.js";
 import { resolveur } from "../contexte/resolveur.js";
@@ -19,7 +20,7 @@ Signalement.belongsTo(Question, { as: "fil", foreignKey: "id_question", constrai
  * L'établissement par défaut est celui de config/db.js, avec les modèles de definitions.js : c'est
  * l'école d'aujourd'hui, utilisée hors contexte tant que le mode strict est éteint.
  */
-definirParDefaut({ nom: "defaut", sequelize, modeles: { ...definitions, ...appelHorsLigne, ...lecturesSupports, ...questionsClasse } });
+definirParDefaut({ nom: "defaut", sequelize, modeles: { ...definitions, ...appelHorsLigne, ...lecturesSupports, ...placementsExamen, ...questionsClasse } });
 
 export const Users = resolveur("Users");
 export const User = resolveur("User");
@@ -65,6 +66,7 @@ export const SessionExamen = resolveur("SessionExamen");
 export const SessionExamenGroupe = resolveur("SessionExamenGroupe");
 export const SessionExamenSalle = resolveur("SessionExamenSalle");
 export const Surveillance = resolveur("Surveillance");
+export const PlacementExamen = resolveur("PlacementExamen");
 export const RetourSeance = resolveur("RetourSeance");
 export const RetourSeanceParticipation = resolveur("RetourSeanceParticipation");
 export const VisaSeance = resolveur("VisaSeance");
@@ -121,6 +123,7 @@ export const PropositionJeu = resolveur("PropositionJeu");
 export const JoueurDirect = resolveur("JoueurDirect");
 export const ReponseDirect = resolveur("ReponseDirect");
 export const DocumentBibliotheque = resolveur("DocumentBibliotheque");
+export const LienBibliotheque = resolveur("LienBibliotheque");
 export const NoteDocument = resolveur("NoteDocument");
 export const TelechargementDocument = resolveur("TelechargementDocument");
 export const AvisStage = resolveur("AvisStage");
@@ -133,3 +136,7 @@ export const PresenceStage = resolveur("PresenceStage");
 export const JalonStage = resolveur("JalonStage");
 export const ModeleDocument = resolveur("ModeleDocument");
 export const DocumentDelivre = resolveur("DocumentDelivre");
+export const DemandeDocument = resolveur("DemandeDocument");
+export const EtapeDemandeDocument = resolveur("EtapeDemandeDocument");
+export const JustificatifAbsence = resolveur("JustificatifAbsence");
+export const JustificatifSeance = resolveur("JustificatifSeance");

@@ -63,6 +63,10 @@ jobs:
       - name: Tests de la charte
         run: node --test ../shared/charte/charte.test.js
 
+      # Tests unitaires du site (node:test) : un écart entre un test et le code ne passe plus inaperçu
+      - name: Tests unitaires du site
+        run: npm run test:unit
+
       - name: Build de production
         run: npm run build
         env:

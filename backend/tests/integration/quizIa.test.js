@@ -1,3 +1,4 @@
+import { verifierRefusDepot } from "../helpers/fichiers.js";
 import sequelize from "../../config/db.js";
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
@@ -130,7 +131,9 @@ describe("Disponibilité et droits", () => {
 
     test("fichier refusé tout de suite (type), sans génération créée ni appel à l'IA", async () => {
         const res = await deposer(await loginAs(prof), {}, { contenu: Buffer.from("x"), type: "text/plain" });
-        expect(res.status).toBe(415);
+        expect(res.status).toBe(400);
+        const enseignant = await loginAs(prof);
+        await verifierRefusDepot((contenu, type, nom) => deposer(enseignant, { nom, sujet: "Routage" }, { contenu, type }), { tailleMax: 20 * 1024 * 1024 });
         expect(await GenerationQuiz.count()).toBe(0);
         expect(demandes).toHaveLength(0);
     });
@@ -195,7 +198,7 @@ describe("Génération", () => {
 
         // Sujet trop long : refusé tout de suite ; ni sujet ni document : le fichier manque, comme avant
         expect((await sansCorps({ sujet: "x".repeat(201) })).status).toBe(400);
-        expect((await sansCorps({})).status).toBe(415);
+        expect((await sansCorps({})).status).toBe(400);
         expect(await GenerationQuiz.count()).toBe(1);
     });
 

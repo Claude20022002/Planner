@@ -52,7 +52,7 @@ beforeAll(async () => {
     await Appartenir.create({ id_user_etudiant: camarade.id_user, id_groupe: fixture.groupe.id_groupe });
     await Appartenir.create({ id_user_etudiant: etranger.id_user, id_groupe: fixture.autreGroupe.id_groupe });
     // Deux groupes de TP dans la classe : le défi par équipes
-    const base = { niveau: "3A", effectif: 12, annee_scolaire: "2026-2027", id_filiere: fixture.filiere.id_filiere, id_groupe_parent: fixture.groupe.id_groupe };
+    const base = { niveau: "3A", effectif: 12, annee_scolaire: fixture.groupe.annee_scolaire, id_filiere: fixture.filiere.id_filiere, id_groupe_parent: fixture.groupe.id_groupe };
     const tp1 = await Groupe.create({ ...base, nom_groupe: "TP1" });
     const tp2 = await Groupe.create({ ...base, nom_groupe: "TP2" });
     await Appartenir.create({ id_user_etudiant: etudiant.id_user, id_groupe: tp1.id_groupe });

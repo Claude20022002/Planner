@@ -74,8 +74,12 @@ import ancienRoutes from "./routes/ancienRoutes.js";
 import conventionStageRoutes from "./routes/conventionStageRoutes.js";
 // Documents vérifiables (DOC-01, docs/conception/documents/doc-01-certificats.md)
 import documentRoutes, { documentsPubliques } from "./routes/documentRoutes.js";
+// Demandes de documents et leur suivi (DOC-03, docs/conception/documents/doc-03-demandes.md)
+import demandeDocumentRoutes from "./routes/demandeDocumentRoutes.js";
+import justificatifRoutes from "./routes/justificatifRoutes.js";
 // Bibliothèque : l'API des documents (BIB-06, docs/api/bibliotheque.md)
 import bibliothequeRoutes from "./routes/bibliothequeRoutes.js";
+import liensBibliothequeRoutes from "./routes/liensBibliothequeRoutes.js";
 import { mesurerRequetes } from "./middleware/mesureMiddleware.js";
 import { MONTAGE as OIDC_MONTAGE } from "./services/oidc/provider.js";
 
@@ -246,10 +250,13 @@ app.use("/api/idees-projet", ideeProjetRoutes);
 app.use("/api/anciens", ancienRoutes);
 app.use("/api/conventions-stage", conventionStageRoutes);
 app.use("/api/documents", documentRoutes);
+app.use("/api/demandes-documents", demandeDocumentRoutes);
+// Justificatifs d'absence (VSC-03a) : éteints par défaut, JUSTIFICATIFS_ACTIFS
+app.use("/api/justificatifs", justificatifRoutes);
 // Suivi de la convention : chemins à deux segments après l'identifiant, ils ne recouvrent pas /:id
 app.use("/api/conventions-stage", suiviStageRoutes);
 // Bibliothèque : l'API des documents (BIB-06, docs/api/bibliotheque.md)
-app.use("/api/bibliotheque", bibliothequeRoutes);
+app.use("/api/bibliotheque", liensBibliothequeRoutes, bibliothequeRoutes);
 
 app.get("/", (req, res) => {
     res.json({

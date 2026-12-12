@@ -26,6 +26,9 @@ import questionsClasseAr from './questionsClasse.ar.js';
 import avisStageFr from './avisStage.fr.js';
 import avisStageEn from './avisStage.en.js';
 import avisStageAr from './avisStage.ar.js';
+import convocationsFr from './convocations.fr.js';
+import convocationsEn from './convocations.en.js';
+import convocationsAr from './convocations.ar.js';
 import annuaireFr from './annuaire.fr.js';
 import annuaireEn from './annuaire.en.js';
 import annuaireAr from './annuaire.ar.js';
@@ -35,6 +38,7 @@ import conventionsAr from './conventions.ar.js';
 import suiviStageFr from './suiviStage.fr.js';
 import suiviStageEn from './suiviStage.en.js';
 import suiviStageAr from './suiviStage.ar.js';
+import { fr as liensFr, en as liensEn, ar as liensAr } from './liensEcole.js';
 import { LANGUES_ECRITES, directionDe } from './langues.js';
 /**
  * Internationalisation FR / EN.
@@ -46,6 +50,7 @@ import { initReactI18next } from 'react-i18next';
 import fr from './fr.js';
 import applicationsFr from './applications.fr.js';
 import applicationsEn from './applications.en.js';
+import applicationsAr from './applications.ar.js';
 import en from './en.js';
 import studioFr from './studio.fr.js';
 import studioEn from './studio.en.js';
@@ -59,6 +64,9 @@ import tableauDeBordFr from './tableauDeBord.fr.js';
 import tableauDeBordEn from './tableauDeBord.en.js';
 import devoirsFichierFr from './devoirsFichier.fr.js';
 import devoirsFichierEn from './devoirsFichier.en.js';
+import justificatifsFr from './justificatifs.fr.js';
+import justificatifsEn from './justificatifs.en.js';
+import justificatifsAr from './justificatifs.ar.js';
 import offresStageFr from './offresStage.fr.js';
 import offresStageEn from './offresStage.en.js';
 import documentsFr from './documents.fr.js';
@@ -69,7 +77,6 @@ import { fr as simulationsFr, en as simulationsEn } from '../../../shared/simula
 export const LANGUAGES = [
   { code: 'fr', label: 'Français', short: 'FR' },
   { code: 'en', label: 'English', short: 'EN' },
-  { code: 'ar', label: 'العربية', short: 'AR' },
 ];
 
 const STORAGE_KEY = 'hp.lang';
@@ -91,6 +98,7 @@ i18n.use(initReactI18next).init({
     fr: {
         translation: {
             ...fr,
+            liensEcole: liensFr,
             gestion: {
                 ...gestionFr,
                 filieres: filieresFr,
@@ -111,11 +119,13 @@ i18n.use(initReactI18next).init({
             etablissement: etablissementFr,
             tableauDeBord: tableauDeBordFr,
             devoirsFichier: devoirsFichierFr,
+            justificatifs: justificatifsFr,
             appelHorsLigne: appelHorsLigneFr,
             offresStage: offresStageFr,
             simulations: simulationsFr,
             questionsClasse: questionsClasseFr,
             avisStage: avisStageFr,
+            convocations: convocationsFr,
             annuaire: annuaireFr,
             conventions: conventionsFr,
             documents: documentsFr,
@@ -125,6 +135,7 @@ i18n.use(initReactI18next).init({
     en: {
         translation: {
             ...en,
+            liensEcole: liensEn,
             gestion: {
                 ...gestionEn,
                 filieres: filieresEn,
@@ -145,11 +156,13 @@ i18n.use(initReactI18next).init({
             etablissement: etablissementEn,
             tableauDeBord: tableauDeBordEn,
             devoirsFichier: devoirsFichierEn,
+            justificatifs: justificatifsEn,
             appelHorsLigne: appelHorsLigneEn,
             offresStage: offresStageEn,
             simulations: simulationsEn,
             questionsClasse: questionsClasseEn,
             avisStage: avisStageEn,
+            convocations: convocationsEn,
             annuaire: annuaireEn,
             conventions: conventionsEn,
             documents: documentsEn,
@@ -162,8 +175,12 @@ i18n.use(initReactI18next).init({
     // entière est traduite, il suffit de l'ajouter à LANGUAGES.
     ar: {
         translation: {
+            liensEcole: liensAr,
+            applications: applicationsAr,
             questionsClasse: questionsClasseAr,
+            justificatifs: justificatifsAr,
             avisStage: avisStageAr,
+            convocations: convocationsAr,
             annuaire: annuaireAr,
             conventions: conventionsAr,
             suiviStage: suiviStageAr,
