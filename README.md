@@ -241,7 +241,8 @@ node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
 Les autres variables sont facultatives : `JWT_PRIVATE_KEY` (clé éphémère sans elle), `SOLVER_URL` et
 `SOLVER_TOKEN` (sans elles, pas de génération automatique), `SMTP_*` (sans compte, les courriels sont
 écrits dans le journal), `IA_*` (sans clé, la génération de quiz est masquée), `S3_*` (sans clé, la
-Bibliothèque répond « pas encore configurée »), `STUDYLIB_API_URL` (par défaut le réseau Docker) et
+Bibliothèque répond « pas encore configurée »), `STUDYLIB_API_URL` (par défaut le réseau Docker),
+`SUPPORTS_COURS_STOCKAGE` (fichiers des supports de cours : `studylib` par défaut) et
 `EXPO_ACCESS_TOKEN` (notifications push). [`backend/.env.example`](backend/.env.example) dit ce que
 fait chacune.
 
