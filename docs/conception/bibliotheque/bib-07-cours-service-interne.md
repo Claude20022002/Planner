@@ -184,7 +184,13 @@ La recette sur MinIO réel rejoue la coupure et l'expiration depuis un navigateu
 
 ## 9 ter. Avenant du 12 décembre : le repli rouvre un onglet
 
-Proposé le 12 décembre, après l'échec du parcours `espaceCours` sur la PR #498 (run 48907819339). **À viser par le coordinateur** : fonction S, sans migration ni enjeu de sécurité.
+Proposé le 12 décembre, après l'échec du parcours `espaceCours` sur la PR #498 (run 48907819339). **Visé par le coordinateur le 12 décembre** (fonction S, sans migration ni enjeu de sécurité), avec trois précisions :
+
+1. **Message de l'onglet bloqué.** Le lien signé ne vit que 5 minutes. Le message reste affiché sans fermeture automatique, 4 minutes au plus, et il se ferme au clavier. Il ne remet pas en service un lien expiré. Le lien « Ouvrir le document » a un nom lisible par le lecteur d'écran, avec le titre du support. Un test vérifie que le message porte l'adresse, `target="_blank"` et `rel="noopener"`.
+2. Le parcours vérifie aussi que l'onglet ouvert n'a pas d'`opener` (`window.opener === null`).
+3. **Accordé :** le parcours devient rejouable, dans un commit à part, dans `espaceCours.spec.cjs` seulement (retrait du support créé en fin de test, ou classe propre à l'essai). Aucun autre fichier.
+
+Ensuite, le parcours `espaceCours` est joué en entier deux fois de suite, pour prouver qu'il est rejouable, ainsi que les tests unitaires du site.
 
 **Constat.** Le point 5 du § 9 bis promet « comme aujourd'hui », mais le code ne le tient pas. Avant, la page ouvrait un onglet au clic, puis y chargeait le lien. Depuis `ff08521a`, le repli fait `window.location.assign(url)` dans l'onglet du cours. Un fichier servi « en ligne », comme celui de la fausse Bibliothèque, remplace alors la page, et l'étudiant quitte son cours. Le parcours attendait un onglet ; il a dépassé 180 s.
 
