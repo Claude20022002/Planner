@@ -184,6 +184,13 @@ Proposées après le rendu de Maintenant sur l'émulateur (clair, sombre, 200 %,
 | A27 | Rappel 10 min avant chaque cours, par une notification locale (`expo-notifications`, déjà installé), réglable dans Réglages, éteint par défaut | M | choix de produit de A, décision de Whissy du 10 déc. ; aucun envoi au serveur |
 | A28 | « Ajouter à mon calendrier » visible depuis Maintenant (fonction existante `agenda.js`) | P | — |
 
+**Réponses de Whissy du 12 déc. (A27, A28)** :
+
+- A27, « réglable » : un interrupteur, éteint par défaut, et le choix du délai : 5, 10 ou 15 min, 10 par défaut.
+- A27, horizon : les rappels des 7 prochains jours, reprogrammés à chaque ouverture et retour au premier plan de l'application, et à chaque changement du réglage ; une séance annulée ou à reprogrammer n'a pas de rappel. 7 jours restent loin de la limite d'iOS (64 notifications en attente). Les rappels sont annulés à la déconnexion.
+- A27, vérification : tests Jest de la règle et de la programmation, rendu de Réglages sur l'émulateur ; le rappel lui-même se voit sur l'iPhone (Expo Go). Dans Expo Go sur Android, l'application ne charge pas `expo-notifications` (`notifications.js`) : l'interrupteur y est inactif, avec une phrase qui le dit.
+- A28 : une pilule « Ajouter à mon calendrier », avec son icône, sous la bande des jours de Maintenant.
+
 **Ordre** : la barre à trois onglets et Moi d'abord, puisque A24 à A26 en dépendent. Puis A1, A3 à A20 et A23 sur Maintenant, un commit par groupe et un rendu par groupe. Puis A24 à A28, et A21. A2 attend le socle, A22 l'accord du chef.
 
 ## 5. Fichiers créés ou modifiés
