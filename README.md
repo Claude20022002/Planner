@@ -452,4 +452,4 @@ Le pas à pas, les secrets à préparer et le retour arrière sont dans [`DEPLOI
 - Terminal Quest (MIT), pour les défis du terminal Linux ;
 - ClassQuiz (MPL 2.0, voir le [FORK.md](https://github.com/Claude20022002/ClassQuiz/blob/hestim/FORK.md)).
 
-Licence du projet : à définir par l'équipe.
+Licence du projet : tous droits réservés, voir [LICENSE](LICENSE).

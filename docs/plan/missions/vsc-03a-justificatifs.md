@@ -31,6 +31,7 @@ Pendant le plan :
 - `docs/conception/vie-scolaire/vsc-03a-justificatifs-absence.md`
 - la ligne de VSC-03 dans `docs/plan/modules/VSC-vie-scolaire.md`
 - sa fiche de session dans `docs/sessions/`
+- `docs/conformite/registre-traitements.md`, la ligne du traitement que la fonction ajoute ou change (règle C-5 de [conformite.md](../conformite.md) ; coordinateur, 11 déc.)
 
 L'agent ne touche pas :
 
