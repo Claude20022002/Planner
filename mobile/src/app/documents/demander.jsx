@@ -1,6 +1,6 @@
 // Rôle : nouvelle demande. Un modèle demandable, un usage facultatif, rien sans réseau.
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,6 +12,8 @@ import {
   cleErreur, delaiIndicatif, demandesDe, dispositionDemande, reseauCoupe, textesDemandes,
 } from '../../documents/demandes';
 import { envoyerDemande, listerModelesDemandables } from '../../documents/demandesApi';
+import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
+import ChampTexte from '../../formulaire/ChampTexte';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import ErreurAnnoncee from '../../ui/ErreurAnnoncee';
@@ -55,7 +57,7 @@ export default function Demander() {
   };
 
   const envoyer = async () => {
-    if (!choisi || envoi || coupe) return;
+    if (!choisi || envoi) return;
     setEnvoi(true);
     setMessage('');
     try {
@@ -65,6 +67,7 @@ export default function Demander() {
         setEnvoi(false);
         return;
       }
+      setCoupe(false);
       const creee = await envoyerDemande({ idModele: choisi, usage });
       router.replace(`/demandes/${creee.id}`);
     } catch (erreur) {
@@ -73,8 +76,6 @@ export default function Demander() {
     }
   };
 
-  const bloque = !choisi || envoi || coupe;
-
   return (
     <Ecran titre={tx.nouvelle} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -82,8 +83,8 @@ export default function Demander() {
           {chargement ? <View className="px-4 pt-4"><SqueletteListe nombre={2} libelle={t('app.commun.chargement')} /></View> : null}
           {echecModeles ? <EtatLecture etat="echec" phrase={tx.erreur} libelleReessayer={t('app.tableau.reessayer')} onReessayer={reessayer} /> : null}
           {!chargement && !echecModeles && modeles.length === 0 ? <EtatLecture etat="vide" phrase={tx.aucunModele} /> : null}
-          <Text className="px-4 pt-4 font-texte text-sm text-lettre-attenuee">{tx.choix}</Text>
-          <View accessibilityRole="radiogroup" className={empile ? 'gap-3 px-4 pt-2' : 'flex-row flex-wrap gap-3 px-4 pt-2'}>
+          {modeles.length ? <Text className="px-4 pt-4 font-texte text-sm text-lettre-attenuee">{tx.choix}</Text> : null}
+          <View accessibilityRole="radiogroup" accessibilityLabel={tx.choix} className={empile ? 'gap-3 px-4 pt-2' : 'flex-row flex-wrap gap-3 px-4 pt-2'}>
             {modeles.map((modele) => {
               const actif = choisi === modele.id;
               const delai = delaiIndicatif(modele);
@@ -105,32 +106,14 @@ export default function Demander() {
               );
             })}
           </View>
-          <View className="gap-1.5 px-4 pt-4">
-            <Text className="font-texte text-sm text-lettre-attenuee">{tx.usage}</Text>
-            <TextInput
-              value={usage}
-              onChangeText={setUsage}
-              placeholder={tx.usageAide}
-              placeholderTextColor={couleurs.lettreAttenuee}
-              maxLength={300}
-              accessibilityLabel={tx.usage}
-              className="min-h-12 rounded-commande border border-filet bg-cellule px-3 font-texte text-base text-lettre"
-            />
-          </View>
-          <View className="gap-3 px-4 pt-4">
-            <Appui
-              onPress={envoyer}
-              disabled={bloque}
-              haptique
-              accessibilityRole="button"
-              accessibilityState={{ disabled: bloque, busy: envoi }}
-              className={`min-h-12 items-center justify-center rounded-pilule px-4 ${bloque ? 'bg-filet' : 'bg-accent'}`}
-            >
-              <Text className={`font-demi text-base ${bloque ? 'text-lettre-attenuee' : 'text-sur-accent'}`}>{tx.envoyer}</Text>
-            </Appui>
-            {coupe ? <Text className="font-texte text-base leading-6 text-lettre">{tx.horsLigne}</Text> : null}
-            <ErreurAnnoncee>{message}</ErreurAnnoncee>
-          </View>
+          {modeles.length ? (
+            <View className="gap-4 px-4 pt-4">
+              <ChampTexte libelle={tx.usage} aide={tx.usageAide} value={usage} onChangeText={setUsage} maxLength={300} />
+              {coupe ? <Text className="font-texte text-base leading-6 text-lettre" accessibilityLiveRegion="polite">{tx.horsLigne}</Text> : null}
+              <ErreurAnnoncee>{message}</ErreurAnnoncee>
+              <BoutonEnvoi titre={tx.envoyer} onPress={envoyer} envoi={envoi} raison={choisi ? '' : tx.choisirAvant} />
+            </View>
+          ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
     </Ecran>

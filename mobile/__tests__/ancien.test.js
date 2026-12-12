@@ -33,9 +33,12 @@ test('en ligne, le corps reprend le consentement et aucun identifiant de compte'
 test('retirer la fiche ne part pas sans confirmation, et l’action est destructive', () => {
   const liste = lire('app', 'stage', 'anciens', 'index.jsx');
   const bloc = liste.slice(liste.indexOf('const retirer ='), liste.indexOf('const visible ='));
-  expect(bloc).toMatch(/Alert\.alert/);
-  expect(bloc.indexOf('retirerMaFiche(')).toBeGreaterThan(bloc.indexOf("style: 'destructive'"));
-  expect(bloc).toMatch(/style: 'cancel'/);
+  // La confirmation commune porte « Annuler » et le bouton rouge (ui/confirmer.js)
+  expect(bloc).toMatch(/confirmer\(\{/);
+  expect(bloc.indexOf('retirerMaFiche(')).toBeGreaterThan(bloc.indexOf('surAction: async'));
+  const commune = lire('ui', 'confirmer.js');
+  expect(commune).toMatch(/style: 'cancel'/);
+  expect(commune).toMatch(/style: 'destructive', onPress: surAction/);
 });
 
 test('le formulaire contrôle avant d’envoyer, et l’écran n’appelle pas l’administration', () => {

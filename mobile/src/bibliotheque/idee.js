@@ -1,5 +1,18 @@
 // Rôle : préparer le dépôt d'une idée. Hors connexion, rien ne part.
 import { verifierIdee } from '../../../shared/avisStage.js';
+import { releverMotifs } from '../formulaire/motifs';
+
+// Par motif, une valeur acceptée : elle laisse lire les erreurs suivantes
+const VALIDES = {
+  titre: { titre: 'x'.repeat(5) },
+  description: { description: 'x'.repeat(30) },
+  niveau: { niveau: '' },
+  semaines: { semaines: '' },
+  difficulte: { difficulte: '' },
+};
+
+/** Tous les champs à corriger, dans l'ordre du formulaire */
+export const motifsIdee = (champs) => releverMotifs(verifierIdee, champs ?? {}, VALIDES);
 
 /** Réseau coupé ou injoignable. Inconnu (`null`) : l'appel peut partir. */
 export const reseauCoupe = (etat) => etat?.isConnected === false || etat?.isInternetReachable === false;

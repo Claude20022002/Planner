@@ -16,9 +16,11 @@ import Square from 'lucide-react-native/icons/square';
 import SquareCheck from 'lucide-react-native/icons/square-check';
 import Ecran, { Message } from '../../board/Ecran';
 import { chargerDevoir, rendreDevoir } from '../../api/donnees';
+import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
+import ErreurAnnoncee from '../../ui/ErreurAnnoncee';
 import Icone from '../../ui/Icone';
 import { SqueletteListe } from '../../ui/Squelette';
 import { DEVOIRS_ACTIFS, DEVOIRS_FICHIER_ACTIFS } from '../../../../shared/fonctions.js';
@@ -116,6 +118,7 @@ function Devoir() {
   const [erreur, setErreur] = useState(false);
   const [reponses, setReponses] = useState([]);
   const [envoi, setEnvoi] = useState(false);
+  const [echecRendu, setEchecRendu] = useState(false);
 
   const charger = useCallback(
     () =>
@@ -143,11 +146,12 @@ function Devoir() {
         text: t('app.devoirs.rendreDefinitif'),
         onPress: async () => {
           setEnvoi(true);
+          setEchecRendu(false);
           try {
             await rendreDevoir(id, reponses);
             await charger();
           } catch {
-            setErreur(true);
+            setEchecRendu(true);
           } finally {
             setEnvoi(false);
           }
@@ -204,9 +208,10 @@ function Devoir() {
           ))}
 
           {donnees && !fige ? (
-            <Appui onPress={rendre} disabled={envoi} accessibilityRole="button" className={`mx-4 mt-6 min-h-12 items-center justify-center rounded-pilule bg-accent ${envoi ? 'opacity-60' : ''}`}>
-              <Text className="font-gras text-lg text-sur-accent">{t('app.devoirs.rendre')}</Text>
-            </Appui>
+            <View className="mx-4 mt-6 gap-3">
+              <ErreurAnnoncee>{echecRendu ? t('app.devoirs.rendreErreur') : ''}</ErreurAnnoncee>
+              <BoutonEnvoi titre={t('app.devoirs.rendre')} onPress={rendre} envoi={envoi} />
+            </View>
           ) : null}
         </ScrollView>
       </KeyboardAvoidingView>

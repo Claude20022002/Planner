@@ -102,13 +102,13 @@ describe('roue, interrupteurs et messages d\'erreur', () => {
 
   test('un interrupteur ouvert est en couleur d\'action (G9-15, G10-11)', () => {
     const pistes = sources.flatMap(({ nom, code }) => [...code.matchAll(/trackColor=\{\{ true: ([\w.]+)/g)].map((m) => [nom, m[1]]));
-    expect(pistes.length).toBeGreaterThanOrEqual(6);
+    // Les formulaires partagent formulaire/Interrupteur.jsx
+    expect(pistes.length).toBeGreaterThanOrEqual(3);
     for (const [, couleur] of pistes) expect(couleur).toBe('couleurs.accent');
   });
 
   test('aucun texte n\'est écrit en orange, sauf l\'état « bloquée » d\'une demande (G2-9, G7-5, G7-9, G9-10)', () => {
-    // idee.jsx attend le lot 6 (G8-10)
     const orange = sources.filter(({ code }) => /\btext-reporte\b/.test(code)).map((f) => f.nom).sort();
-    expect(orange).toEqual(['app/idee.jsx', 'documents/demandes.js']);
+    expect(orange).toEqual(['documents/demandes.js']);
   });
 });

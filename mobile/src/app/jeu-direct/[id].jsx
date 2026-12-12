@@ -1,6 +1,6 @@
 // Rôle : jeu collectif au tableau, rejoué sur le téléphone de l'étudiant.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
@@ -8,8 +8,10 @@ import Ecran, { Message } from '../../board/Ecran';
 import { chargerTableauJeu, proposerAuTableau } from '../../api/donnees';
 import { defisLinux } from '../../../../shared/terminal/jeu.js';
 import { ecranDuTableau } from '../../../../shared/terminal/tableau.js';
+import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
+import ChampTexte from '../../formulaire/ChampTexte';
 import { THEMES, useTheme } from '../../theme';
-import Appui from '../../ui/Appui';
+import { annoncer } from '../../ui/annoncer';
 import BoutonEntete from '../../ui/BoutonEntete';
 import { SqueletteListe } from '../../ui/Squelette';
 
@@ -32,7 +34,8 @@ export default function JeuDirect() {
   const [erreur, setErreur] = useState(null);
   const [saisie, setSaisie] = useState('');
   const [envoi, setEnvoi] = useState(false);
-  const [message, setMessage] = useState(null);
+  const [message, setMessage] = useState('');
+  const [refus, setRefus] = useState('');
   const terminal = useRef(null);
 
   useEffect(() => {
@@ -58,16 +61,26 @@ export default function JeuDirect() {
   const ouverte = tableau?.statut === 'ouverte';
   const mienne = tableau?.ma_proposition;
 
+  const refuser = (phrase) => {
+    setRefus(phrase);
+    annoncer(phrase);
+  };
+
   const envoyer = async () => {
     const texte = saisie.trim();
-    if (!texte || envoi) return;
+    if (envoi) return;
+    setMessage('');
+    if (!texte) {
+      refuser(t('app.sessionJeu.reponseVide'));
+      return;
+    }
     setEnvoi(true);
     try {
       setTableau(await proposerAuTableau(id, texte));
       setSaisie('');
       setMessage(t('app.sessionJeu.envoyee'));
     } catch (e) {
-      setMessage(e?.message || t('app.sessionJeu.erreur'));
+      refuser(e?.message || t('app.sessionJeu.erreur'));
     } finally {
       setEnvoi(false);
     }
@@ -84,7 +97,6 @@ export default function JeuDirect() {
       : <View className="px-4 pt-4"><SqueletteListe libelle={t('app.commun.chargement')} /></View>;
   } else if (!defi) contenu = <Message>{t('app.sessionJeu.erreur')}</Message>;
   else {
-    const bloque = envoi || !saisie.trim();
     contenu = (
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
@@ -95,25 +107,21 @@ export default function JeuDirect() {
             {tableau.reussi ? <Text className="overflow-hidden rounded-carte p-3 font-demi text-base" style={{ color: scene.texte, backgroundColor: scene.ciel }} accessibilityLiveRegion="polite">{t('app.sessionJeu.reussi')}</Text> : null}
             {!ouverte ? <Text className="overflow-hidden rounded-carte p-3 font-demi text-base" style={{ color: scene.texte, backgroundColor: scene.ciel }}>{t('app.sessionJeu.terminee')}</Text> : null}
             {ouverte ? (
-              <View className="flex-row items-center gap-2">
-                <TextInput
+              <View className="gap-2">
+                <ChampTexte
+                  libelle={t('app.sessionJeu.reponse')}
+                  erreur={refus}
                   value={saisie}
-                  onChangeText={setSaisie}
+                  onChangeText={(v) => { setSaisie(v); setRefus(''); }}
                   onSubmitEditing={envoyer}
-                  placeholder={t('app.sessionJeu.reponse')}
-                  placeholderTextColor={couleurs.lettreAttenuee}
                   autoCapitalize="none"
                   autoCorrect={false}
                   spellCheck={false}
                   maxLength={300}
                   returnKeyType="send"
-                  className="min-h-12 flex-1 rounded-commande border border-filet px-3 text-lettre"
                   style={{ fontFamily: MONO, fontSize: 15 }}
-                  accessibilityLabel={t('app.sessionJeu.reponse')}
                 />
-                <Appui onPress={envoyer} disabled={bloque} accessibilityRole="button" className={`min-h-12 items-center justify-center rounded-pilule bg-accent px-4 ${bloque ? 'opacity-60' : ''}`}>
-                  <Text className="font-gras text-base text-sur-accent">{t('app.sessionJeu.envoyer')}</Text>
-                </Appui>
+                <BoutonEnvoi titre={t('app.sessionJeu.envoyer')} onPress={envoyer} envoi={envoi} />
               </View>
             ) : null}
             {message ? <Text className="font-texte text-sm leading-5 text-lettre-attenuee" accessibilityLiveRegion="polite">{message}</Text> : null}

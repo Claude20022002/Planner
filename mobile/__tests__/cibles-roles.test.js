@@ -127,7 +127,7 @@ test('fiche d’ancien : filière et situation sont des choix uniques (G9-22)', 
 });
 
 test('chaque groupe du Compte a son titre, lu comme un titre (G10-7)', () => {
-  const compte = lire('app', 'compte.jsx');
+  const compte = lire('app', 'compte.jsx') + lire('compte', 'GroupeAlertes.jsx');
   for (const cle of ['app.tableau.alertes', 'app.compte.langue', 'app.compte.theme', 'app.compte.agenda']) {
     expect(compte).toMatch(new RegExp(`accessibilityRole="header">\\{t\\('${cle.replace(/\./g, '\\.')}'\\)\\}`));
   }

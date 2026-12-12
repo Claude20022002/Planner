@@ -192,7 +192,8 @@ export const chargerAnciens = async ({ recherche = '', filiere = '', promotion =
   if (secteur) params.set('secteur', secteur);
   params.set('page', String(page));
   const reponse = await planner(`/anciens?${params}`);
-  return { fiches: reponse?.data ?? [], suite: Boolean(reponse?.pagination?.hasNext) };
+  const total = Number(reponse?.pagination?.total ?? NaN);
+  return { fiches: reponse?.data ?? [], suite: Boolean(reponse?.pagination?.hasNext), total: Number.isInteger(total) ? total : null };
 };
 
 /** Sa fiche, même retirée : { fiche, retire, nom_complet }. */

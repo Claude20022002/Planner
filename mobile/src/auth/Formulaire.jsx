@@ -10,6 +10,7 @@ import { CIBLE_TACTILE, useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import ErreurAnnoncee from '../ui/ErreurAnnoncee';
 import Icone from '../ui/Icone';
+import { useAnnonceIphone } from '../ui/annoncer';
 
 /**
  * Pièces communes des écrans d'accès (connexion, code, mot de passe provisoire, mot de passe
@@ -44,42 +45,46 @@ export function EcranAcces({ titre, aide, entete, pied, children }) {
 }
 
 /** Champ sur le fond de l'écran, pour qu'il se détache de la carte ; libellé au-dessus, aide dessous. */
-const CHAMP = 'rounded-commande border border-bord bg-fond';
+const CHAMP = 'rounded-commande border bg-fond';
+const bordure = (erreur) => (erreur ? 'border-annule' : 'border-bord');
 
 function Libelle({ texte }) {
   return <Text className="mb-1.5 mt-3 font-moyen text-sm text-lettre-attenuee">{texte}</Text>;
 }
 
-function Aide({ texte }) {
+/** Sous le champ : l'erreur prend la place de l'aide, et s'annonce (audit MOB-15, G2-2) */
+function Dessous({ texte, erreur }) {
+  if (erreur) return <ErreurAnnoncee classe="mt-1.5" compact>{erreur}</ErreurAnnoncee>;
   return texte ? <Text className="mt-1.5 font-texte text-sm leading-5 text-lettre-attenuee">{texte}</Text> : null;
 }
 
-export function Champ({ libelle, aide, style, ...props }) {
+export function Champ({ libelle, aide, erreur, style, ...props }) {
   const { couleurs } = useTheme();
   return (
     <>
       <Libelle texte={libelle} />
       <TextInput
-        className={`${CHAMP} px-4 font-texte text-base text-lettre`}
+        className={`${CHAMP} ${bordure(erreur)} px-4 font-texte text-base text-lettre`}
         style={[{ minHeight: CIBLE_TACTILE + 4 }, style]}
         placeholderTextColor={couleurs.lettreAttenuee}
         accessibilityLabel={libelle}
+        accessibilityHint={erreur || aide}
         {...props}
       />
-      <Aide texte={aide} />
+      <Dessous texte={aide} erreur={erreur} />
     </>
   );
 }
 
 /** Mot de passe masqué ; l'œil qui l'affiche est dans le champ, à droite. */
-export function ChampMotDePasse({ libelle, aide, ...props }) {
+export function ChampMotDePasse({ libelle, aide, erreur, ...props }) {
   const { t } = useTranslation();
   const { couleurs } = useTheme();
   const [visible, setVisible] = useState(false);
   return (
     <>
       <Libelle texte={libelle} />
-      <View className={`${CHAMP} flex-row items-center`}>
+      <View className={`${CHAMP} ${bordure(erreur)} flex-row items-center`}>
         <TextInput
           className="flex-1 font-texte text-base text-lettre"
           style={{ minHeight: CIBLE_TACTILE + 4, paddingStart: 16 }}
@@ -88,6 +93,7 @@ export function ChampMotDePasse({ libelle, aide, ...props }) {
           autoCapitalize="none"
           autoCorrect={false}
           accessibilityLabel={libelle}
+          accessibilityHint={erreur || aide}
           {...props}
         />
         <Pressable
@@ -99,7 +105,7 @@ export function ChampMotDePasse({ libelle, aide, ...props }) {
           <Icone de={visible ? EyeOff : Eye} taille={22} couleur={couleurs.lettreAttenuee} />
         </Pressable>
       </View>
-      <Aide texte={aide} />
+      <Dessous texte={aide} erreur={erreur} />
     </>
   );
 }
@@ -149,6 +155,7 @@ export function Lien({ titre, onPress }) {
 
 /** Message annoncé par le lecteur d'écran : erreur en « annule » avec une icône, ou information. */
 export function Message({ texte, erreur = false }) {
+  useAnnonceIphone(erreur ? '' : texte);
   if (!texte) return null;
   if (!erreur) {
     return <Text className="mt-3 font-texte text-sm leading-5 text-lettre" accessibilityLiveRegion="polite">{texte}</Text>;

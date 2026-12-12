@@ -1,6 +1,6 @@
 // Rôle : feuille glissée du bas, en verre, sur un fond flouté qui la ferme au toucher.
 import { useEffect } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,9 +14,9 @@ const Bloc = Animated.createAnimatedComponent(View);
 /**
  * Feuille glissée du bas, commune aux fenêtres de l'application (Espaces, détail d'une séance,
  * choix du personnage) : le fond se floute et s'assombrit, la feuille en verre monte par-dessus.
- * Toucher le fond ferme la feuille.
+ * Toucher le fond ferme la feuille. `clavier` : elle contient un champ, et monte avec le clavier.
  */
-export default function Feuille({ visible = true, fermer, style, children }) {
+export default function Feuille({ visible = true, fermer, clavier = false, style, children }) {
   const { t } = useTranslation();
   const styles = useStyles();
   const marges = useSafeAreaInsets();
@@ -37,7 +37,7 @@ export default function Feuille({ visible = true, fermer, style, children }) {
 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={fermer} statusBarTranslucent navigationBarTranslucent>
-      <View style={styles.cadre}>
+      <KeyboardAvoidingView style={styles.cadre} behavior="padding" enabled={clavier}>
         <Bloc style={[StyleSheet.absoluteFill, styleFond]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={fermer} accessibilityRole="button" accessibilityLabel={t('app.commun.fermer')}>
             <FondFlou style={StyleSheet.absoluteFill} />
@@ -48,7 +48,7 @@ export default function Feuille({ visible = true, fermer, style, children }) {
           <View style={styles.poignee} />
           {children}
         </Bloc>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

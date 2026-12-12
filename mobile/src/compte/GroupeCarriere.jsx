@@ -1,10 +1,11 @@
 // Rôle : groupe Carrière du Compte. CV en PDF et profil LinkedIn, les deux sur le téléphone.
 import { useEffect, useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useTheme } from '../theme';
+import ChampTexte from '../formulaire/ChampTexte';
 import Appui from '../ui/Appui';
 import ErreurAnnoncee from '../ui/ErreurAnnoncee';
+import { annoncer } from '../ui/annoncer';
 import confirmer from '../ui/confirmer';
 import {
   ajouterCv,
@@ -41,13 +42,13 @@ function Actions({ gauche, droite, surGauche, surDroite, danger = false }) {
 
 /** Le groupe s'arrête au CV et au profil LinkedIn. */
 export default function GroupeCarriere({ idUser, textes, langue }) {
-  const { couleurs } = useTheme();
   const router = useRouter();
   const [cv, setCv] = useState(null);
   const [linkedin, setLinkedin] = useState(null);
   const [saisie, setSaisie] = useState(false);
   const [brouillon, setBrouillon] = useState('');
   const [message, setMessage] = useState('');
+  const [erreurLien, setErreurLien] = useState('');
 
   useEffect(() => {
     let vivant = true;
@@ -83,12 +84,14 @@ export default function GroupeCarriere({ idUser, textes, langue }) {
     setBrouillon(linkedin || '');
     setSaisie(true);
     setMessage('');
+    setErreurLien('');
   };
 
   const garderLien = async () => {
     const resultat = await enregistrerLinkedin(idUser, brouillon);
     if (!resultat.ok) {
-      setMessage(dire(resultat.raison));
+      setErreurLien(dire(resultat.raison));
+      annoncer(dire(resultat.raison));
       return;
     }
     setLinkedin(resultat.adresse);
@@ -156,16 +159,15 @@ export default function GroupeCarriere({ idUser, textes, langue }) {
       ) : null}
       {saisie ? (
         <View className="px-4 py-3">
-          <TextInput
+          <ChampTexte
+            libelle={textes.linkedin}
+            aide={textes.linkedinExemple}
+            erreur={erreurLien}
             value={brouillon}
-            onChangeText={setBrouillon}
+            onChangeText={(v) => { setBrouillon(v); setErreurLien(''); }}
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="url"
-            placeholder={textes.linkedinExemple}
-            placeholderTextColor={couleurs.lettreAttenuee}
-            accessibilityLabel={textes.ajouterLinkedin}
-            className="min-h-12 rounded-petit border border-filet px-3 font-texte text-base text-lettre"
           />
           <Actions gauche={textes.enregistrer} droite={textes.annuler} surGauche={garderLien} surDroite={() => { setSaisie(false); setMessage(''); }} />
         </View>

@@ -10,6 +10,7 @@ import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Ecran from '../board/Ecran';
 import { useAuth } from '../auth/AuthContext';
+import GroupeAlertes from '../compte/GroupeAlertes';
 import GroupeCarriere from '../compte/GroupeCarriere';
 import GroupeSurLeWeb from '../compte/GroupeSurLeWeb';
 import { sonderAbsences } from '../etudes/justificatifsC';
@@ -17,7 +18,6 @@ import GroupeScolarite from '../documents/GroupeScolarite';
 import PhotoProfil from '../compte/PhotoProfil';
 import { textesCompte } from '../compte/textes';
 import { changerLangue } from '../i18n';
-import { desinscrireDesNotifications, inscrireAuxNotifications, notificationsActives } from '../push';
 import { MODES, usePreferenceTheme, useTheme } from '../theme';
 import { ajouterAuCalendrier } from '../agenda';
 import Apparition, { useCascade } from '../ui/Apparition';
@@ -71,14 +71,8 @@ export default function Compte() {
   const textes = textesCompte(i18n.language);
   const [erreurAgenda, setErreurAgenda] = useState(false);
   const [absencesOuvertes, setAbsencesOuvertes] = useState(false);
-  const [alertes, setAlertes] = useState(false);
   const [vibrations, setVibrations] = useState(haptiqueActif());
-  const [occupe, setOccupe] = useState(false);
   useCascade(CASCADE, true);
-
-  useEffect(() => {
-    notificationsActives().then(setAlertes);
-  }, []);
 
   useEffect(() => {
     if (utilisateur?.role !== 'etudiant') return undefined;
@@ -86,21 +80,6 @@ export default function Compte() {
     sonderAbsences().then((ouverte) => { if (vivant) setAbsencesOuvertes(ouverte); }).catch(() => {});
     return () => { vivant = false; };
   }, [utilisateur?.role]);
-
-  const basculerAlertes = async (actif) => {
-    setOccupe(true);
-    try {
-      if (actif) setAlertes(Boolean(await inscrireAuxNotifications()));
-      else {
-        await desinscrireDesNotifications();
-        setAlertes(false);
-      }
-    } catch {
-      setAlertes(await notificationsActives());
-    } finally {
-      setOccupe(false);
-    }
-  };
 
   return (
     <Ecran
@@ -114,18 +93,10 @@ export default function Compte() {
         </Bloc>
 
         <Bloc rang={1}>
-        <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
-          <Text className="px-4 pt-3 font-texte text-sm text-lettre-attenuee" accessibilityRole="header">{t('app.tableau.alertes')}</Text>
-          <View className="min-h-12 flex-row items-center gap-3 px-4 py-3">
-            <View className="flex-1">
-              <Text className="font-texte text-base text-lettre">{t('app.compte.notifications')}</Text>
-              <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{t('app.compte.notificationsAide')}</Text>
-            </View>
-            <Switch value={alertes} disabled={occupe} onValueChange={basculerAlertes} trackColor={{ true: couleurs.accent, false: couleurs.filet }} accessibilityLabel={t('app.compte.notifications')} />
-          </View>
-          <Filet />
-          <LigneLien titre={t('app.compte.telephone')} aide={t('app.compte.telephoneAide')} onPress={() => router.push('/telephone')} />
-        </View>
+          <GroupeAlertes>
+            <Filet />
+            <LigneLien titre={t('app.compte.telephone')} aide={t('app.compte.telephoneAide')} onPress={() => router.push('/telephone')} />
+          </GroupeAlertes>
         </Bloc>
 
         <Bloc rang={2}>

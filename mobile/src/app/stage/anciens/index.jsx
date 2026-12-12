@@ -1,20 +1,23 @@
 // Rôle : l'annuaire des anciens. Sa fiche en tête. Recherche, puis filière, promotion et secteur.
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Linking, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Linking, ScrollView, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import Users from 'lucide-react-native/icons/users';
 import Ecran from '../../../board/Ecran';
 import { chargerAnciens, chargerFilieres, chargerMaFiche, retirerMaFiche } from '../../../api/donnees';
+import ChampTexte from '../../../formulaire/ChampTexte';
+import FiltresAnciens from '../../../stage/FiltresAnciens';
 import { cleEchecAncien, lienOuvrable } from '../../../stage/ancien';
 import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
 import BoutonEntete from '../../../ui/BoutonEntete';
+import confirmer from '../../../ui/confirmer';
 import Icone from '../../../ui/Icone';
 import EtatLecture from '../../../ui/EtatLecture';
-import { Squelette } from '../../../ui/Squelette';
 
 const VIDES = { recherche: '', filiere: '', promotion: '', secteur: '' };
 
@@ -48,7 +51,8 @@ export default function Anciens() {
   const { couleurs } = useTheme();
   const margeBas = useSafeAreaInsets().bottom;
   const [filtres, setFiltres] = useState(VIDES);
-  const [brouillon, setBrouillon] = useState(VIDES);
+  const [recherche, setRecherche] = useState('');
+  const [feuille, setFeuille] = useState(false);
   const [fiches, setFiches] = useState(undefined);
   const [suite, setSuite] = useState(false);
   const [page, setPage] = useState(1);
@@ -79,32 +83,31 @@ export default function Anciens() {
     lire(1, filtres, true);
   }, [lire, filtres]));
 
-  const chercher = () => {
-    setFiltres(brouillon);
-  };
+  const chercher = () => setFiltres((f) => ({ ...f, recherche: recherche.trim() }));
 
   const retirer = () => {
-    Alert.alert(t('app.anciens.confirmerRetrait'), t('app.anciens.confirmerRetraitMessage'), [
-      { text: t('app.commun.annuler'), style: 'cancel' },
-      {
-        text: t('app.anciens.retirer'),
-        style: 'destructive',
-        onPress: async () => {
-          setRetrait(true);
-          try {
-            await retirerMaFiche();
-            setMoi(await chargerMaFiche());
-          } catch (erreur) {
-            setCle(cleEchecAncien(erreur));
-          } finally {
-            setRetrait(false);
-          }
-        },
+    confirmer({
+      titre: t('app.anciens.confirmerRetrait'),
+      message: t('app.anciens.confirmerRetraitMessage'),
+      annuler: t('app.commun.annuler'),
+      action: t('app.anciens.retirer'),
+      surAction: async () => {
+        setRetrait(true);
+        try {
+          await retirerMaFiche();
+          setMoi(await chargerMaFiche());
+        } catch (erreur) {
+          setCle(cleEchecAncien(erreur));
+        } finally {
+          setRetrait(false);
+        }
       },
-    ]);
+    });
   };
 
   const visible = moi?.fiche && !moi.retire;
+  const filiere = filieres.find((f) => String(f.id) === String(filtres.filiere));
+  const choisis = [filtres.promotion, filiere ? filiere.nom || filiere.code : '', filtres.secteur].filter(Boolean).join(', ');
 
   return (
     <Ecran titre={t('app.anciens.titre')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
@@ -119,25 +122,13 @@ export default function Anciens() {
               <Text className="font-demi text-base text-sur-accent">{t('app.anciens.paraitre')}</Text>
             </Appui>
           )}
-          <TextInput value={brouillon.recherche} onChangeText={(recherche) => setBrouillon((b) => ({ ...b, recherche }))} placeholder={t('app.anciens.recherche')} placeholderTextColor={couleurs.lettreAttenuee} accessibilityLabel={t('app.anciens.recherche')} className="min-h-12 rounded-commande border border-filet bg-cellule px-3 font-texte text-base text-lettre" />
-          <TextInput value={brouillon.promotion} onChangeText={(promotion) => setBrouillon((b) => ({ ...b, promotion }))} placeholder={t('app.anciens.promotion')} placeholderTextColor={couleurs.lettreAttenuee} keyboardType="number-pad" maxLength={4} accessibilityLabel={t('app.anciens.promotion')} className="min-h-12 rounded-commande border border-filet bg-cellule px-3 font-texte text-base text-lettre" />
-          <TextInput value={brouillon.secteur} onChangeText={(secteur) => setBrouillon((b) => ({ ...b, secteur }))} placeholder={t('app.anciens.secteur')} placeholderTextColor={couleurs.lettreAttenuee} accessibilityLabel={t('app.anciens.secteur')} className="min-h-12 rounded-commande border border-filet bg-cellule px-3 font-texte text-base text-lettre" />
-          <Appui onPress={chercher} accessibilityRole="button" className="min-h-12 items-center justify-center">
-            <Text className="font-demi text-base text-accent">{t('app.anciens.chercher')}</Text>
+          <ChampTexte libelle={t('app.anciens.recherche')} value={recherche} onChangeText={setRecherche} onSubmitEditing={chercher} returnKeyType="search" autoCorrect={false} maxLength={100} />
+          <Appui onPress={() => setFeuille(true)} accessibilityRole="button" accessibilityLabel={choisis ? `${t('app.anciens.filtresActifs')}, ${choisis}` : t('app.anciens.filtres')} className="min-h-12 flex-row items-center gap-2 rounded-pilule border border-filet px-4">
+            <Icone de={SlidersHorizontal} taille={20} />
+            <Text className="font-demi text-base text-lettre">{t('app.anciens.filtres')}</Text>
+            <Text className="flex-1 font-texte text-sm text-lettre-attenuee" numberOfLines={1}>{choisis}</Text>
           </Appui>
         </View>
-        {filieres.length ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 8 }}>
-            {[{ id: '', nom: t('app.anciens.filiereToutes') }, ...filieres].map((filiere) => {
-              const actif = String(brouillon.filiere) === String(filiere.id);
-              return (
-                <Appui key={filiere.id || 'toutes'} onPress={() => { const suivant = { ...brouillon, filiere: filiere.id }; setBrouillon(suivant); setFiltres(suivant); }} accessibilityRole="button" accessibilityState={{ selected: actif }} className={`min-h-12 justify-center rounded-pilule px-3.5 ${actif ? 'bg-accent' : 'border border-filet'}`}>
-                  <Text className={`font-demi text-sm ${actif ? 'text-sur-accent' : 'text-lettre'}`}>{filiere.nom || filiere.code}</Text>
-                </Appui>
-              );
-            })}
-          </ScrollView>
-        ) : null}
         {visible ? (
           <View>
             <Carte fiche={moi.fiche} />
@@ -145,8 +136,8 @@ export default function Anciens() {
               <Appui exterieur="flex-1" onPress={() => router.push('/stage/anciens/saisie')} accessibilityRole="button" className="min-h-12 items-center justify-center">
                 <Text className="font-demi text-base text-accent">{t('app.anciens.modifier')}</Text>
               </Appui>
-              <Appui exterieur="flex-1" onPress={retirer} disabled={retrait} accessibilityRole="button" className="min-h-12 items-center justify-center">
-                <Text className="font-demi text-base text-annule">{t('app.anciens.retirer')}</Text>
+              <Appui exterieur="flex-1" onPress={retirer} disabled={retrait} accessibilityRole="button" accessibilityLabel={t('app.anciens.retirer')} accessibilityState={{ busy: retrait, disabled: retrait }} className="min-h-12 items-center justify-center">
+                {retrait ? <ActivityIndicator color={couleurs.annule} /> : <Text className="font-demi text-base text-annule">{t('app.anciens.retirer')}</Text>}
               </Appui>
             </View>
           </View>
@@ -156,7 +147,7 @@ export default function Anciens() {
         {cle === 'horsLigne' ? <EtatLecture etat="horsLigne" phrase={t('app.anciens.horsLigne')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => lire(1, filtres, true)} /> : null}
         {fiches && !fiches.length && !cle ? (
           filtres.recherche || filtres.filiere || filtres.promotion || filtres.secteur
-            ? <EtatLecture etat="filtre" phrase={t('app.anciens.aucunResultat')} libelleEffacer={t('app.anciens.effacerFiltres')} onEffacer={() => { setBrouillon(VIDES); setFiltres(VIDES); }} />
+            ? <EtatLecture etat="filtre" phrase={t('app.anciens.aucunResultat')} libelleEffacer={t('app.anciens.effacerFiltres')} onEffacer={() => { setRecherche(''); setFiltres(VIDES); }} />
             : <EtatLecture etat="vide" phrase={t('app.anciens.vide')} />
         ) : null}
         {(fiches ?? []).map((fiche, index) => <Carte key={`${fiche.nom}-${fiche.promotion}-${index}`} fiche={fiche} />)}
@@ -165,8 +156,8 @@ export default function Anciens() {
             <Text className="font-demi text-sm text-accent">{t('app.anciens.plus')}</Text>
           </Appui>
         ) : null}
-        {retrait ? <Squelette className="mx-auto h-4 w-24" /> : null}
       </ScrollView>
+      {feuille ? <FiltresAnciens filtres={filtres} filieres={filieres} fermer={() => setFeuille(false)} appliquer={(choix) => { setFiltres((f) => ({ ...f, ...choix })); setFeuille(false); }} /> : null}
     </Ecran>
   );
 }

@@ -60,6 +60,8 @@ export default function Apercu() {
   const [progression, setProgression] = useState(null);
   const [lecture, setLecture] = useState(false);
   const [erreur, setErreur] = useState(false);
+  // Le lien d'un document de la Bibliothèque donne son poids : avant sa réponse, rien n'est encore « inconnu »
+  const [lienLu, setLienLu] = useState(false);
   const annulation = useRef(null);
   const coupure = useRef(null);
 
@@ -68,7 +70,9 @@ export default function Apercu() {
     if (source === 'devoir-enonce' || source === 'devoir-copie' || source === 'bibliotheque') {
       decrireLien(source, id).then(
         (lien) => {
-          if (!actif || !lien) return;
+          if (!actif) return;
+          setLienLu(true);
+          if (!lien) return;
           const garde = dejaLa(source, id, lien.type_mime, lien.taille);
           if (garde) setFichier(garde);
           setMeta((m) => ({
@@ -78,7 +82,11 @@ export default function Apercu() {
             taille: lien.taille != null ? String(lien.taille) : m.taille,
           }));
         },
-        () => actif && setErreur(true)
+        () => {
+          if (!actif) return;
+          setLienLu(true);
+          setErreur(true);
+        }
       );
     }
     return () => {
@@ -147,7 +155,9 @@ export default function Apercu() {
   const enCours = progression !== null;
   const libelle = fichier
     ? (mode === 'externe' ? t('app.document.ouvrirAvec') : t('app.document.lire'))
-    : t(mode === 'externe' ? 'app.document.telechargerOuvrir' : 'app.document.telecharger', { taille: poids });
+    : sansPoids
+      ? t('app.document.confirmer')
+      : t(mode === 'externe' ? 'app.document.telechargerOuvrir' : 'app.document.telecharger', { taille: poids });
 
   return (
     <Ecran titre={meta.titre} retour={retour} espaces={false}>
@@ -174,11 +184,18 @@ export default function Apercu() {
               </View>
             </View>
           ) : (
-            <Appui onPress={ouvrir} disabled={sansPoids} accessibilityRole="button" className={`min-h-12 flex-row items-center justify-center gap-2 rounded-pilule bg-accent px-4 ${sansPoids ? 'opacity-40' : ''}`}>
-              <Icone de={fichier ? BookOpen : Download} taille={20} couleur={couleurs.surAccent} />
-              <Text className="font-demi text-base text-sur-accent">{libelle}</Text>
+            <Appui
+              onPress={ouvrir}
+              disabled={sansPoids}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: sansPoids, busy: sansPoids && !lienLu }}
+              className={`min-h-12 flex-row items-center justify-center gap-2 rounded-pilule px-4 ${sansPoids ? 'bg-filet' : 'bg-accent'}`}
+            >
+              <Icone de={fichier ? BookOpen : Download} taille={20} couleur={sansPoids ? couleurs.lettre : couleurs.surAccent} />
+              <Text className={`font-demi text-base ${sansPoids ? 'text-lettre' : 'text-sur-accent'}`}>{libelle}</Text>
             </Appui>
           )}
+          {sansPoids && lienLu && !erreur ? <Text className="font-texte text-sm leading-5 text-lettre" accessibilityLiveRegion="polite">{t('app.document.sansPoids')}</Text> : null}
           {fichier && !enCours && mode !== 'externe' ? (
             <Appui onPress={() => ouvrirAvec(fichier, meta.mime).catch(() => setErreur(true))} accessibilityRole="button" className="min-h-12 items-center justify-center">
               <Text className="font-demi text-sm text-accent">{t('app.document.ouvrirAvec')}</Text>

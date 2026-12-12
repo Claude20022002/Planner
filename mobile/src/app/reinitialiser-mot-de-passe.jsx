@@ -17,18 +17,26 @@ export default function ReinitialiserMotDePasse() {
   const [nouveau, setNouveau] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [erreur, setErreur] = useState('');
+  const [manques, setManques] = useState({});
   const [envoi, setEnvoi] = useState(false);
   const [reussi, setReussi] = useState(false);
 
   if (!token || !id) return <Redirect href="/mot-de-passe-oublie" />;
 
+  // Dès la sortie du champ, sans attendre l'envoi (audit MOB-15, G2-7)
+  const verifierConfirmation = () => {
+    const differents = confirmation && nouveau !== confirmation;
+    setManques((m) => ({ ...m, confirmation: differents ? t('app.motDePasse.differents') : '' }));
+  };
+
   const valider = async () => {
-    if (!nouveau) return;
-    if (nouveau !== confirmation) {
-      setErreur(t('app.motDePasse.differents'));
-      return;
-    }
+    const vus = {
+      nouveau: nouveau ? '' : t('app.motDePasse.manqueNouveau'),
+      confirmation: nouveau && nouveau !== confirmation ? t('app.motDePasse.differents') : '',
+    };
     setErreur('');
+    setManques(vus);
+    if (Object.values(vus).some(Boolean)) return;
     setEnvoi(true);
     try {
       await planner('/auth/reset-password', { method: 'POST', body: { token, id_user: id, password: nouveau }, auth: false });
@@ -55,15 +63,18 @@ export default function ReinitialiserMotDePasse() {
       <ChampMotDePasse
         libelle={t('app.motDePasse.nouveau')}
         aide={t('app.motDePasse.regles')}
+        erreur={manques.nouveau}
         value={nouveau}
-        onChangeText={setNouveau}
+        onChangeText={(v) => { setNouveau(v); setManques((m) => ({ ...m, nouveau: '', confirmation: '' })); }}
         autoComplete="new-password"
         textContentType="newPassword"
       />
       <ChampMotDePasse
         libelle={t('app.motDePasse.confirmation')}
+        erreur={manques.confirmation}
         value={confirmation}
-        onChangeText={setConfirmation}
+        onChangeText={(v) => { setConfirmation(v); setManques((m) => ({ ...m, confirmation: '' })); }}
+        onBlur={verifierConfirmation}
         autoComplete="new-password"
         textContentType="newPassword"
         returnKeyType="go"

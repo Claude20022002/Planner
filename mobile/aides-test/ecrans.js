@@ -20,6 +20,8 @@ const iconesUtilisees = () => new Set(fichiers(SRC).filter((f) => /\.jsx?$/.test
  */
 export function doublerEcrans(jest, { routeur = {}, parametres = {}, langue = 'fr' } = {}) {
   global.IS_REACT_ACT_ENVIRONMENT = true;
+  // Le premier écran chargé compile tout ce qu'il importe : plus de 5 s quand la suite entière tourne
+  jest.setTimeout(30000);
   Object.assign(routeur, { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true, ...routeur });
   jest.doMock('@react-native-async-storage/async-storage', () => jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'));
   jest.doMock('expo-router', () => ({

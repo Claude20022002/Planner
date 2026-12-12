@@ -118,6 +118,8 @@ export default function Installation() {
     <EcranAcces titre={t('app.installation.titre')} aide={t('app.installation.aide')}>
       <Champ
         libelle={t('app.installation.libelle')}
+        aide={t('app.installation.exempleAide')}
+        erreur={texteErreur}
         value={saisie}
         onChangeText={(texte) => { setSaisie(texte); setErreur(null); }}
         placeholder={t('app.installation.exemple')}
@@ -131,7 +133,6 @@ export default function Installation() {
         onSubmitEditing={continuer}
         editable={!envoi}
       />
-      <Message texte={texteErreur} erreur />
       <Bouton titre={t(erreur === 'injoignable' ? 'app.installation.reessayer' : 'app.installation.continuer')} onPress={continuer} envoi={envoi} desactive={!saisie.trim()} />
       {envoi ? <Lien titre={t('app.installation.arreter')} onPress={arreter} /> : null}
       {!envoi && courante ? <Lien titre={t('app.installation.annuler')} onPress={annuler} /> : null}
