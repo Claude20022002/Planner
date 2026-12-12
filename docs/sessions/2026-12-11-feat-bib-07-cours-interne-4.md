@@ -97,6 +97,7 @@ Coder BIB-07a selon le § 9 du plan visé, étapes 1 à 3. Étape 1 : le contrat
 
 1. Le chef pousse la branche et ouvre la PR (commandes ci-dessous). La CI joue les suites ; la recette sur MinIO y est sautée.
 2. Le chef décide d'activer ou non le chemin natif sur une installation sans support StudyLib (plan § 6). Au déploiement, il applique l'ajout d'OPTIONS dans Caddy.
+   Remarque du coordinateur du 12 déc., à porter au chef avant l'activation, sans code pour l'instant. Aucun délai propre ne borne la lecture du corps d'un dépôt. Un envoi lent garde donc sa place jusqu'au `requestTimeout` de Node, soit 300 s par défaut, que `server.js` ne change pas. Deux envois lents bloquent tous les autres dépôts natifs pendant ce temps.
 3. Parcours sur téléphone de l'application Expo, par une personne de l'équipe, sur une installation où le chemin natif est actif.
 
 ## Commandes pour le chef de projet
