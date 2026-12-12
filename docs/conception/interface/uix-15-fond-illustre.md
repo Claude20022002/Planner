@@ -30,3 +30,11 @@ Le motif est une proposition générée avec l’outil d’image intégré. Le P
 Le chef demande quelques nuages discrets dans le fond d’Applications. Ajouter des dégradés radiaux statiques répartis sur l’écran, en clair et en sombre. Leur bleu vient de la charte. L’illustration des feuilles pliées reste au bas de la page. Les nuages sont appliqués au fond de la route `/applications` et ne chargent aucune image.
 
 Vérifier les captures en clair et en sombre. Contrôler le fond sur Applications et son absence après navigation. Rejouer axe-core et noter le poids du premier chargement.
+
+## Avenant du 12 décembre. Logo de l’école et logo Planner
+
+Le chef demande le logo de l’école dans la barre de l’accueil Applications et le logo Planner en bas à gauche du fond, avec une visibilité comparable aux nuages. La barre lit l’identité déjà chargée pour l’école connectée. Elle affiche son image ou son nom court si l’image est absente ou indisponible. Le titre Applications identifie la page lorsque le site utilise l’identité générique.
+
+Le décor affiche le logo horizontal officiel de Planner à faible opacité, dans sa variante claire ou sombre. Le logo se place à gauche et les feuilles pliées à droite, y compris pour l’interface de droite à gauche. Les deux images sont décoratives et restent au-dessous du contenu sur téléphone.
+
+Modifier la variante utilisée par Applications dans `MarquePlanner.jsx` et isoler les deux images du fond dans `DecorApplications.jsx`. Vérifier le logo configuré et le repli sur le nom avec des données fictives. Contrôler les deux thèmes, le placement à 320 px, la navigation et le poids transféré.
