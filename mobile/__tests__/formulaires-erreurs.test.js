@@ -180,3 +180,16 @@ describe('connexion : le mot de passe', () => {
     expect(await tenter('app.connexion.erreurIdentifiants')).toBe('');
   });
 });
+
+test('chaque formulaire garde ses champs dans un seul bloc, en tête de ce qui défile : la place mesurée est la bonne', async () => {
+  for (const ecran of [require('../src/app/idee'), require('../src/app/stage/partager'), require('../src/app/stage/moi/saisie'), require('../src/app/stage/anciens/saisie')]) {
+    const rendu = await monter(ecran.default);
+    const natif = (n) => { let p = n.parent; while (p && typeof p.type !== 'string') p = p.parent; return p; };
+    const defilant = rendu.root.findAll((n) => n.type === 'RCTScrollView')[0];
+    const places = defilant.findAll((n) => n.type === 'View' && typeof n.props.onLayout === 'function' && natif(n) !== defilant);
+    expect(places.length).toBeGreaterThan(4);
+    const blocs = new Set(places.map(natif));
+    expect(blocs.size).toBe(1);
+    expect(natif(natif([...blocs][0]))).toBe(defilant);
+  }
+});

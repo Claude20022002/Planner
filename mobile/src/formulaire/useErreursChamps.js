@@ -8,6 +8,8 @@ const MARGE = 24;
 /**
  * `defile` se pose sur la ScrollView, `placer(cle)` sur chaque champ. `montrer(erreurs, rappel)` :
  * { champ: phrase } ; avec plusieurs erreurs, l'écran remonte en haut, où se lit le rappel.
+ * La place d'un champ se mesure dans son parent : tous les champs sont côte à côte dans le premier
+ * bloc de la ScrollView, jamais dans un bloc imbriqué (formulaires-erreurs.test.js le vérifie).
  */
 export default function useErreursChamps() {
   const [erreurs, setErreurs] = useState({});

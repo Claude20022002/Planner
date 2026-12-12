@@ -1,5 +1,5 @@
 // Rôle : aide des tests qui montent un écran entier : doublures communes (icônes, navigation, traduction en vrai français, mouvement), montage et recherche par étiquette lue.
-/* global __dirname */
+/* global __dirname, afterEach */
 import fs from 'fs';
 import path from 'path';
 import React from 'react';
@@ -57,6 +57,9 @@ export function doublerEcrans(jest, { routeur = {}, parametres = {}, langue = 'f
   const { act, create } = require('react-test-renderer');
   const i18n = require('../src/i18n').default;
   i18n.changeLanguage(langue);
+  // Un écran laissé monté garde ses minuteurs : ils partiraient après la fin du test, et la CI deviendrait instable
+  const montes = [];
+  afterEach(() => act(() => { for (const rendu of montes.splice(0)) rendu.unmount(); }));
 
   return {
     act,
@@ -64,6 +67,7 @@ export function doublerEcrans(jest, { routeur = {}, parametres = {}, langue = 'f
     monter: async (Composant, props) => {
       let rendu;
       await act(async () => { rendu = create(React.createElement(Composant, props)); });
+      montes.push(rendu);
       await act(async () => {});
       return rendu;
     },

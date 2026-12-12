@@ -134,8 +134,10 @@ test('l’envoi lent affiche les octets transmis et Arrêter coupe le POST sans 
   expect(progression()).toBeUndefined();
   expect(mockReplace).not.toHaveBeenCalled();
   expect(textes().some((x) => x.startsWith('app.justificatifs.erreurs.'))).toBe(false);
+  expect(textes()).toContain(prefixe + 'arrete');
 
   telephone(PDF.octets);
   await act(async () => { await bouton('envoyer').props.onPress(); });
+  expect(textes()).not.toContain(prefixe + 'arrete');
   expect(mockReplace).toHaveBeenCalledTimes(1);
 });

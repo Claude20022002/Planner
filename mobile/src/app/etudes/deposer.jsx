@@ -17,7 +17,7 @@ import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import Icone from '../../ui/Icone';
-import { useAnnonceIphone } from '../../ui/annoncer';
+import { annoncer, useAnnonceIphone } from '../../ui/annoncer';
 
 const DELAI_PROGRESSION_MS = 1_000;
 const DELAI_ARRET_MS = 10_000;
@@ -161,6 +161,13 @@ export default function Deposer() {
     }
   };
 
+  const arreter = () => {
+    const phrase = t('app.justificatifs.depot.arrete');
+    controleurEnvoi.current?.abort();
+    setMessage(phrase);
+    annoncer(phrase);
+  };
+
   const dates = [...new Set(absences
     .filter((absence) => ids.includes(Number(absence.id_affectation)) && absence.date)
     .map((absence) => absence.date))]
@@ -254,7 +261,7 @@ export default function Deposer() {
           </View>
         ) : null}
         {peutArreter ? (
-          <Appui onPress={() => controleurEnvoi.current?.abort()} accessibilityRole="button" accessibilityLabel={libelleArret} className="min-h-12 items-center justify-center rounded-pilule border border-lettre px-4 py-3">
+          <Appui onPress={arreter} accessibilityRole="button" accessibilityLabel={libelleArret} className="min-h-12 items-center justify-center rounded-pilule border border-lettre px-4 py-3">
             <Text className="font-demi text-base text-lettre">{libelleArret}</Text>
           </Appui>
         ) : null}
