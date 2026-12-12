@@ -1,5 +1,4 @@
-// Rôle : régression (MOB-12, étape 3) : un PDF fictif part vraiment de l'écran de C. Seuls le choix du fichier et le réseau sont simulés ;
-// la lecture du fichier (#499) compare sa taille à `octets` : sans lui, tout dépôt échouait avec LECTURE.
+// Rôle : du choix du PDF fictif dans la version C jusqu'au POST. La lecture contrôle la taille et l'écran peut arrêter le POST.
 import React from 'react';
 import { act, create } from 'react-test-renderer';
 import { Text, View } from 'react-native';
@@ -47,44 +46,96 @@ const { choisirPdf } = require('../src/justificatifs/depot');
 const PDF = { uri: 'file:///cache/fictif.pdf', octets: 2048, type: 'application/pdf' };
 const prefixe = 'app.justificatifs.depot.';
 let rendu;
+const fetchInitial = global.fetch;
+const xhrInitial = global.XMLHttpRequest;
 const bouton = (cle) => rendu.root.findAll((n) => n.type === View && n.props.accessibilityRole === 'button' && n.props.accessibilityLabel === prefixe + cle)[0];
-const envois = () => global.fetch.mock.calls.filter(([, options]) => options?.method === 'POST');
+const progression = () => rendu.root.findAll((n) => n.type === View && n.props.accessibilityRole === 'progressbar')[0];
 const textes = () => rendu.root.findAllByType(Text).map((n) => [].concat(n.props.children).join(''));
+let requete;
 
-/** Le fichier lu sur le téléphone fait `taille` octets ; le serveur accepte tout */
-const telephone = (taille) => {
+/** Le fichier local fait `taille` octets ; le serveur accepte le POST ou reste en attente. */
+const telephone = (taille, { lent = false } = {}) => {
   const contenu = { size: taille };
-  global.fetch = jest.fn(async (adresse, options) => (options?.method === 'POST'
-    ? { ok: true, status: 201, text: async () => '{"id":4}' }
-    : { ok: true, status: 200, blob: async () => contenu }));
+  global.fetch = jest.fn(async () => ({ ok: true, status: 200, blob: async () => contenu }));
+  global.XMLHttpRequest = jest.fn(function () {
+    requete = this;
+    this.upload = { addEventListener: (nom, rappel) => { this.signaler = rappel; } };
+    this.open = jest.fn();
+    this.setRequestHeader = jest.fn();
+    this.send = jest.fn(() => {
+      if (lent) return;
+      this.status = 201;
+      this.responseText = '{"id":4}';
+      this.onload();
+    });
+    this.abort = jest.fn(() => this.onabort());
+  });
   return contenu;
 };
 
-const deposerLePdf = async () => {
+const choisirLePdf = async () => {
   choisirPdf.mockResolvedValue(PDF);
   await act(async () => { rendu = create(<Deposer />); });
   await act(async () => { await bouton('pdf').props.onPress(); });
+};
+
+const deposerLePdf = async () => {
+  await choisirLePdf();
   await act(async () => { await bouton('envoyer').props.onPress(); });
 };
 
 beforeEach(() => jest.clearAllMocks());
-afterEach(() => { act(() => rendu.unmount()); });
+afterEach(() => {
+  act(() => rendu?.unmount());
+  rendu = null;
+  global.fetch = fetchInitial;
+  global.XMLHttpRequest = xhrInitial;
+  jest.useRealTimers();
+});
 
 test('un PDF fictif part en entier, puis la liste des absences s\'ouvre', async () => {
   const contenu = telephone(PDF.octets);
   await deposerLePdf();
-  expect(envois()).toHaveLength(1);
-  const [adresse, options] = envois()[0];
-  expect(adresse).toBe('https://planner.test/api/justificatifs?seances=12,13');
-  expect(options.body).toBe(contenu);
-  expect(options.headers['Content-Type']).toBe('application/pdf');
+  expect(global.XMLHttpRequest).toHaveBeenCalledTimes(1);
+  expect(requete.open).toHaveBeenCalledWith('POST', 'https://planner.test/api/justificatifs?seances=12,13');
+  expect(requete.send).toHaveBeenCalledWith(contenu);
+  expect(requete.setRequestHeader).toHaveBeenCalledWith('Content-Type', 'application/pdf');
   expect(mockReplace).toHaveBeenCalledWith({ pathname: '/etudes/absences', params: { envoye: '1' } });
 });
 
 test('un fichier lu à une autre taille ne part pas, et l\'écran le dit', async () => {
   telephone(14);
   await deposerLePdf();
-  expect(envois()).toHaveLength(0);
+  expect(global.XMLHttpRequest).not.toHaveBeenCalled();
   expect(mockReplace).not.toHaveBeenCalled();
   expect(textes().some((x) => x.startsWith('app.justificatifs.erreurs.'))).toBe(true);
+});
+
+test('l’envoi lent affiche les octets transmis et Arrêter coupe le POST sans perdre le fichier', async () => {
+  jest.useFakeTimers();
+  telephone(PDF.octets, { lent: true });
+  await choisirLePdf();
+  await act(async () => { bouton('envoyer').props.onPress(); });
+  expect(requete.send).toHaveBeenCalledTimes(1);
+
+  act(() => { requete.signaler({ loaded: 512 }); jest.advanceTimersByTime(999); });
+  expect(progression()).toBeUndefined();
+  act(() => jest.advanceTimersByTime(1));
+  expect(progression().props.accessibilityValue).toEqual({ min: 0, max: 100, now: 25 });
+  act(() => { requete.signaler({ loaded: 1024 }); jest.advanceTimersByTime(8999); });
+  expect(progression().props.accessibilityValue.now).toBe(50);
+  expect(bouton('arreter')).toBeUndefined();
+  act(() => jest.advanceTimersByTime(1));
+
+  await act(async () => { bouton('arreter').props.onPress(); });
+  expect(requete.abort).toHaveBeenCalledTimes(1);
+  expect(bouton('envoyer').props.disabled).toBe(false);
+  expect(bouton('enlever')).toBeDefined();
+  expect(progression()).toBeUndefined();
+  expect(mockReplace).not.toHaveBeenCalled();
+  expect(textes().some((x) => x.startsWith('app.justificatifs.erreurs.'))).toBe(false);
+
+  telephone(PDF.octets);
+  await act(async () => { await bouton('envoyer').props.onPress(); });
+  expect(mockReplace).toHaveBeenCalledTimes(1);
 });

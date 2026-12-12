@@ -103,7 +103,9 @@ test('les phases de préparation et d’envoi sont annoncées dans le bouton', a
   expect(bouton('envoi').findAllByType(ActivityIndicator)).toHaveLength(1);
   await act(async () => { finirEnvoi({}); });
   expect(deposer).toHaveBeenCalledTimes(1);
-  expect(deposer).toHaveBeenCalledWith([12, 13], { uri: PDF.uri, type: 'image/jpeg', octets: PDF.octets });
+  expect(deposer).toHaveBeenCalledWith([12, 13], { uri: PDF.uri, type: 'image/jpeg', octets: PDF.octets }, {
+    signal: expect.any(AbortSignal), surProgression: expect.any(Function),
+  });
   expect(mockReplace).toHaveBeenCalledWith({ pathname: '/etudes/absences', params: { envoye: '1' } });
 });
 
@@ -116,6 +118,7 @@ test('quitter pendant un envoi efface la copie et le retour tardif ne rouvre pas
   act(() => rendu.unmount());
   rendu = null;
   expect(effacerCopie).toHaveBeenCalledWith(PDF.uri);
+  expect(deposer.mock.calls[0][2].signal.aborted).toBe(true);
 
   await act(async () => { finirEnvoi({}); });
   expect(mockReplace).not.toHaveBeenCalled();
