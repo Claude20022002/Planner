@@ -37,6 +37,7 @@
 | MOB-09 | pdf.js servi par l'application, et non plus chargé depuis cdnjs à l'ouverture d'un PDF sur Android (`mobile/src/documents/Lecteur.jsx:15`) : plus aucun envoi vers un tiers à la lecture d'un document (EP-13, décision du 16 nov. ; numérotée MOB-08 le 16 nov., renumérotée le 21 nov.) | — | libre | S | — | codée sur `feat/mob-09-pdfjs-local` ([plan](../../conception/application/mob-09-pdfjs-local.md)) ; essai en mode avion et relecture attendus |
 | MOB-10 | Rôle de la scolarité et de la direction sur le téléphone : valider un report, voir les absences du jour, prévenir une classe | — | 6 | M | MOB-02, COM-01 | à faire |
 | MOB-11 | Premier accès (mot de passe provisoire) et mot de passe oublié depuis le téléphone seul | — (décision rouverte 28 nov.) | 3 | M | — | codé, PR à ouvrir (`feat/mob-11-ecrans`) |
+| MOB-15b | Charte du téléphone : pas de 4 et 12 px (`espace-0-5`, `espace-1-5`, hors du site), texte courant à 17 px, couleurs de la scène des jeux et leurs paires de contraste dans `shared/charte/jetons.json` (version 7) ; les lots 2 et 12 de Cursor les appliquent ([plan](../../conception/application/mob-15b-charte-telephone.md)) | — (réponses 2 et 9 du chef à l'audit MOB-15, 11 déc.) | 3 | S | MOB-15 | codée sur `feat/mob-15b-charte-telephone`, PR à ouvrir |
 
 ## Critères de « terminé »
 

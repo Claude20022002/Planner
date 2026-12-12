@@ -31,6 +31,7 @@ Pendant le plan :
 - `docs/conception/administration/adm-03b-synchro-odoo.md`
 - les lignes d'ADM-03 et d'ADM-03b dans `docs/plan/modules/ADM-administration.md`
 - sa fiche de session dans `docs/sessions/`
+- `docs/conformite/registre-traitements.md`, la ligne du traitement que la fonction ajoute ou change (règle C-5 de [conformite.md](../conformite.md) ; coordinateur, 11 déc.)
 
 L'agent ne touche pas :
 

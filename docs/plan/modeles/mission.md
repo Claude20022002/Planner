@@ -25,6 +25,7 @@ L'agent peut modifier :
 
 - <dossier ou fichier>
 - le fichier de son module et sa fiche de session (pas `docs/plan/suivi.md` : le coordinateur le tient)
+- si la fonction ajoute ou change une donnée personnelle : sa ligne dans `docs/conformite/registre-traitements.md` (règle C-5 de `docs/plan/conformite.md`)
 
 L'agent ne touche pas :
 
