@@ -1,6 +1,7 @@
 // Rôle : coque et mouvement (audit MOB-15, lot 8) : durées de la charte, feuille qui se ferme au glissé et par un bouton écrit, un seul bouton de retour, titres.
 import fs from 'fs';
 import path from 'path';
+import React from 'react';
 import { doublerEcrans, parEtiquette, parRole, texteEcrit, bouton } from '../aides-test/ecrans';
 
 jest.mock('../src/verre/Verre', () => ({ FondFlou: () => null, Verre: () => null }));
@@ -38,10 +39,11 @@ test('le glissé : vers le bas seulement, assez loin ou assez vite', () => {
 });
 
 describe('feuille', () => {
+  const Feuille = require('../src/verre/Feuille').default;
   const ouvrir = async (props) => {
     const espion = jest.spyOn(PanResponder, 'create');
     const fermer = jest.fn();
-    const rendu = await monter(require('../src/verre/Feuille').default, { fermer, children: <Text>Contenu</Text>, ...props });
+    const rendu = await monter(Feuille, { fermer, children: <Text>Contenu</Text>, ...props });
     const gestes = espion.mock.calls.at(-1)[0];
     espion.mockRestore();
     return { rendu, fermer, gestes };
@@ -62,6 +64,58 @@ describe('feuille', () => {
     expect(fermer).not.toHaveBeenCalled();
     await act(async () => gestes.onPanResponderRelease(null, { dx: 0, dy: 200, vy: 0.2 }));
     expect(fermer).toHaveBeenCalledTimes(1);
+  });
+
+  describe('avec mouvement (relecture du 12 déc.)', () => {
+    const Reanimated = require('react-native-reanimated');
+    const { DUREE_MS } = require('../src/ui/mouvement');
+    const GRAND_GLISSE = { dx: 0, dy: 200, vy: 0.2 };
+    const original = Reanimated.useReducedMotion;
+    beforeEach(() => {
+      jest.useFakeTimers();
+      Reanimated.useReducedMotion = () => false;
+    });
+    afterEach(() => {
+      jest.useRealTimers();
+      Reanimated.useReducedMotion = original;
+    });
+    const redessiner = (rendu, props) => act(async () => rendu.update(React.createElement(Feuille, { titre: 'Filtres', ...props })));
+    const attendre = () => act(() => { jest.advanceTimersByTime(DUREE_MS * 3); });
+
+    test('un parent redessiné pendant le glissé ne refait pas les gestes ; la dernière fonction reçue ferme', async () => {
+      const espion = jest.spyOn(PanResponder, 'create');
+      const [premiere, seconde] = [jest.fn(), jest.fn()];
+      const rendu = await monter(Feuille, { titre: 'Filtres', fermer: premiere });
+      const appels = espion.mock.calls.length;
+      const gestes = espion.mock.calls.at(-1)[0];
+      await redessiner(rendu, { fermer: seconde });
+      expect(espion).toHaveBeenCalledTimes(appels);
+      espion.mockRestore();
+      await act(async () => gestes.onPanResponderRelease(null, GRAND_GLISSE));
+      expect(seconde).not.toHaveBeenCalled();
+      attendre();
+      expect(premiere).not.toHaveBeenCalled();
+      expect(seconde).toHaveBeenCalledTimes(1);
+    });
+
+    test('fermée pendant la descente : une seule fois ; rouverte ou retirée : l’ancienne fermeture ne part plus', async () => {
+      const { rendu, fermer, gestes } = await ouvrir({ titre: 'Filtres' });
+      await act(async () => gestes.onPanResponderRelease(null, GRAND_GLISSE));
+      await act(async () => bouton(rendu, 'Fermer').props.onPress());
+      attendre();
+      expect(fermer).toHaveBeenCalledTimes(1);
+
+      await act(async () => gestes.onPanResponderRelease(null, GRAND_GLISSE));
+      await redessiner(rendu, { fermer, visible: false });
+      await redessiner(rendu, { fermer, visible: true });
+      attendre();
+      expect(fermer).toHaveBeenCalledTimes(1);
+
+      await act(async () => gestes.onPanResponderRelease(null, GRAND_GLISSE));
+      await act(async () => rendu.update(null));
+      attendre();
+      expect(fermer).toHaveBeenCalledTimes(1);
+    });
   });
 
   test('toute feuille a une sortie écrite : un titre avec « Fermer », ou « Plus tard »', () => {

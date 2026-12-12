@@ -9,7 +9,7 @@ import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import FileText from 'lucide-react-native/icons/file-text';
 import Ecran, { Message } from '../../board/Ecran';
 import { dateCourte } from '../../etudes/format';
-import { envoiBloque, phrasesEcran, reseauCoupe } from '../../etudes/justificatifsC';
+import { depotRecu, envoiBloque, phrasesEcran, reseauCoupe } from '../../etudes/justificatifsC';
 import { deposer, mesAbsences } from '../../justificatifs/api';
 import { ChoixRefuse, choisirPdf, choisirPhoto, effacerCopie, prendrePhoto } from '../../justificatifs/depot';
 import { cleErreur, poidsLisible, seancesDeParam } from '../../justificatifs/regles';
@@ -161,9 +161,19 @@ export default function Deposer() {
     }
   };
 
-  const arreter = () => {
-    const phrase = t('app.justificatifs.depot.arrete');
+  /** L'arrêt peut tomber après l'arrivée du fichier : les absences relues disent ce que le serveur a reçu */
+  const arreter = async () => {
     controleurEnvoi.current?.abort();
+    if (!commencer('verification')) return;
+    const relues = await mesAbsences().catch(() => null);
+    if (!monte.current) return;
+    terminer();
+    if (relues && depotRecu(relues, ids)) {
+      garder(null);
+      router.replace({ pathname: '/etudes/absences', params: { envoye: '1' } });
+      return;
+    }
+    const phrase = t(relues ? 'app.justificatifs.depot.arrete' : 'app.justificatifs.depot.arreteInconnu');
     setMessage(phrase);
     annoncer(phrase);
   };
@@ -260,7 +270,7 @@ export default function Deposer() {
             </Text>
           </View>
         ) : null}
-        {peutArreter ? (
+        {peutArreter && progression !== null && progression < 100 ? (
           <Appui onPress={arreter} accessibilityRole="button" accessibilityLabel={libelleArret} className="min-h-12 items-center justify-center rounded-pilule border border-lettre px-4 py-3">
             <Text className="font-demi text-base text-lettre">{libelleArret}</Text>
           </Appui>

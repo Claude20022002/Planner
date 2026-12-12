@@ -1,5 +1,5 @@
 // Rôle : feuille glissée du bas, en verre, sur un fond flouté ; elle se ferme par son bouton « Fermer », en la glissant vers le bas, en touchant le fond ou par le retour d'Android.
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Modal, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,7 @@ import { creerStyles } from '../theme';
 import Appui from '../ui/Appui';
 import { COURBE, DUREE_LENTE_MS, DUREE_MS } from '../ui/mouvement';
 import { FondFlou, Verre } from './Verre';
+import { creerFermeture } from './fermeture';
 import { commence, doitFermer } from './glisser';
 
 // Animated.View passe par NativeWind (cssInterop, ui/FournisseurUi.jsx), qui perd le style fixe mêlé au style
@@ -32,6 +33,12 @@ export default function Feuille({ visible = true, fermer, titre, clavier = false
   const position = useSharedValue(reduire ? 0 : 1);
   const fond = useSharedValue(reduire ? 1 : 0);
   const glisse = useSharedValue(0); // points parcourus par le doigt
+  // Les gestes gardent le même objet : un parent qui se redessine pendant le glissé ne les change pas sous le doigt
+  const [fermeture] = useState(creerFermeture);
+  useEffect(() => fermeture.suivre(fermer), [fermeture, fermer]);
+  // Rouverte ou retirée pendant sa descente : l'ancienne fermeture ne part plus
+  useEffect(() => fermeture.annuler, [visible, fermeture]);
+
   useEffect(() => {
     if (!visible) return;
     glisse.set(0);
@@ -48,13 +55,13 @@ export default function Feuille({ visible = true, fermer, titre, clavier = false
     const revenir = () => glisse.set(reduire ? 0 : vers(0, DUREE_MS));
     const partir = () => {
       if (reduire) {
-        fermer();
+        fermeture.clore();
         return;
       }
       // La feuille finit sa descente, puis la fenêtre se ferme
       position.set(vers(1, DUREE_MS));
       fond.set(vers(0, DUREE_MS));
-      setTimeout(fermer, DUREE_MS);
+      fermeture.apres(DUREE_MS);
     };
     return PanResponder.create({
       onMoveShouldSetPanResponder: (_, geste) => commence(geste),
@@ -62,7 +69,7 @@ export default function Feuille({ visible = true, fermer, titre, clavier = false
       onPanResponderRelease: (_, geste) => (doitFermer(geste) ? partir() : revenir()),
       onPanResponderTerminate: revenir,
     }).panHandlers;
-  }, [fermer, reduire, position, fond, glisse]);
+  }, [fermeture, reduire, position, fond, glisse]);
 
   const nomFermer = t('app.commun.fermer');
   // Avec un titre, « Fermer » est écrit : le fond n'a pas à le répéter au lecteur d'écran
@@ -71,10 +78,10 @@ export default function Feuille({ visible = true, fermer, titre, clavier = false
     : { accessibilityRole: 'button', accessibilityLabel: nomFermer };
 
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={fermer} statusBarTranslucent navigationBarTranslucent>
+    <Modal visible={visible} transparent animationType="none" onRequestClose={fermeture.clore} statusBarTranslucent navigationBarTranslucent>
       <KeyboardAvoidingView style={styles.cadre} behavior="padding" enabled={clavier}>
         <Bloc style={[StyleSheet.absoluteFill, styleFond]}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={fermer} {...lectureFond}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={fermeture.clore} {...lectureFond}>
             <FondFlou style={StyleSheet.absoluteFill} />
           </Pressable>
         </Bloc>
@@ -85,7 +92,7 @@ export default function Feuille({ visible = true, fermer, titre, clavier = false
             {titre ? (
               <View className="min-h-12 flex-row items-center gap-3 ps-4 pe-1">
                 <Text className="flex-1 font-demi text-lg text-lettre" accessibilityRole="header">{titre}</Text>
-                <Appui onPress={fermer} accessibilityRole="button" accessibilityLabel={nomFermer} className="min-h-12 justify-center px-3">
+                <Appui onPress={fermeture.clore} accessibilityRole="button" accessibilityLabel={nomFermer} className="min-h-12 justify-center px-3">
                   <Text className="font-demi text-base text-accent">{nomFermer}</Text>
                 </Appui>
               </View>

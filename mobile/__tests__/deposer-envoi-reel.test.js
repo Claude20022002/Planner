@@ -42,6 +42,7 @@ global.IS_REACT_ACT_ENVIRONMENT = true;
 
 const Deposer = require('../src/app/etudes/deposer').default;
 const { choisirPdf } = require('../src/justificatifs/depot');
+const { planner } = require('../src/api/client');
 
 const PDF = { uri: 'file:///cache/fictif.pdf', octets: 2048, type: 'application/pdf' };
 const prefixe = 'app.justificatifs.depot.';
@@ -140,4 +141,38 @@ test('l’envoi lent affiche les octets transmis et Arrêter coupe le POST sans 
   await act(async () => { await bouton('envoyer').props.onPress(); });
   expect(textes()).not.toContain(prefixe + 'arrete');
   expect(mockReplace).toHaveBeenCalledTimes(1);
+});
+
+/** L'envoi dure depuis dix secondes ; la moitié des octets est partie */
+const envoiLent = async () => {
+  jest.useFakeTimers();
+  telephone(PDF.octets, { lent: true });
+  await choisirLePdf();
+  await act(async () => { bouton('envoyer').props.onPress(); });
+  act(() => { requete.signaler({ loaded: 1024 }); jest.advanceTimersByTime(10_000); });
+  expect(bouton('arreter')).toBeDefined();
+};
+
+test('tous les octets partis : « Arrêter » disparaît, le serveur a peut-être déjà enregistré (relecture du 12 déc.)', async () => {
+  await envoiLent();
+  act(() => requete.signaler({ loaded: PDF.octets }));
+  expect(progression().props.accessibilityValue.now).toBe(100);
+  expect(bouton('arreter')).toBeUndefined();
+});
+
+test('un arrêt trop tardif : les absences relues disent que le fichier est arrivé, l’écran ne dit pas le contraire', async () => {
+  await envoiLent();
+  planner.mockImplementationOnce(async () => ({ data: [{ id_affectation: 12, etat: 'en_attente' }, { id_affectation: 13, etat: 'en_attente' }] }));
+  await act(async () => { await bouton('arreter').props.onPress(); });
+  expect(textes()).not.toContain(prefixe + 'arrete');
+  expect(mockReplace).toHaveBeenCalledWith({ pathname: '/etudes/absences', params: { envoye: '1' } });
+});
+
+test('un arrêt sans pouvoir relire les absences : l’écran le dit et garde le fichier', async () => {
+  await envoiLent();
+  planner.mockImplementationOnce(async () => { throw new Error('réseau'); });
+  await act(async () => { await bouton('arreter').props.onPress(); });
+  expect(textes()).toContain(prefixe + 'arreteInconnu');
+  expect(bouton('enlever')).toBeDefined();
+  expect(mockReplace).not.toHaveBeenCalled();
 });

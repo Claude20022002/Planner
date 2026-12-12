@@ -93,6 +93,11 @@ export const envoiBloque = ({ ids, fichier, coupe }) => {
   return null;
 };
 
+/** Vrai si toutes ces absences ont déjà un justificatif déposé : l'envoi est arrivé, même arrêté. */
+export const depotRecu = (absences, ids) => ids.length > 0 && ids.every((id) => (absences || []).some(
+  (absence) => Number(absence.id_affectation) === id && (absence.etat === 'en_attente' || absence.etat === 'justifiee')
+));
+
 /**
  * Une seule lecture pour la tuile. 404 sans code : la tuile disparaît.
  * Tout autre résultat la laisse. Aucun second essai.

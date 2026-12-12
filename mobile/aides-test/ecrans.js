@@ -35,12 +35,14 @@ export function doublerEcrans(jest, { routeur = {}, parametres = {}, langue = 'f
   jest.doMock('react-native-reanimated', () => {
     const { View } = jest.requireActual('react-native');
     const valeur = (v) => ({ value: v, get: () => v, set: () => {} });
+    const { useState } = jest.requireActual('react');
     const rendre = (v) => v;
     return {
       __esModule: true,
       default: { View, createAnimatedComponent: rendre },
       useReducedMotion: () => true,
-      useSharedValue: valeur,
+      // Le même objet d'un rendu à l'autre, comme la vraie
+      useSharedValue: (v) => useState(() => valeur(v))[0],
       useAnimatedStyle: (f) => f(),
       withSpring: rendre, withTiming: rendre, withSequence: rendre, withDelay: rendre,
       Easing: { bezier: () => 0, out: () => 0, cubic: 0 },
