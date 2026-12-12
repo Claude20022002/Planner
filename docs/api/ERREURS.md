@@ -45,6 +45,29 @@ Codes particuliers :
 | `TOKEN_MISSING`, `TOKEN_INVALID`, `TOKEN_EXPIRED`, `SESSION_INVALID` | 401 | Session absente, invalide ou expirée : le site renouvelle la session sur `TOKEN_EXPIRED`, `TOKEN_MISSING` et `TOKEN_INVALID` |
 | `DEVOIRS_FERMES` | 503 | Les devoirs sont fermés (lot D-2) |
 
+### Refus utilisés par l’application mobile
+
+| Famille | HTTP | Codes |
+|---|---|---|
+| Appel | 400 | `QR_APPEL_INVALIDE` (QR hors appel Planner), `CODE_INVALIDE` (signature invalide) |
+| Appel | 403 | `APPEL_HORS_GROUPE` |
+| Appel | 409 | `APPEL_FERME` (appel absent ou fermé), `TELEPHONE_PARTAGE`, `COMPTE_AUTRE_TELEPHONE`, `TELEPHONE_AUTRE_ETUDIANT_SIGNALE` |
+| Appel | 410 | `CODE_APPEL_EXPIRE` |
+| Appel et changement de téléphone | 403 | `APPLICATION_TELEPHONE_REQUISE` (identifiant d’installation manquant ou invalide) |
+| Changement de téléphone | 409 | `TELEPHONE_NON_LIE`, `TELEPHONE_DEJA_LIE`, `TELEPHONE_AUTRE_ETUDIANT` |
+| Jeux | 400 | `REPONSE_JEU_LONGUEUR` |
+| Jeux | 403 | `MODULE_NON_SUIVI` |
+| Jeux | 404 | `SESSION_JEU_INTROUVABLE` (session introuvable par code ou par identifiant, ou invisible pour l’appelant) |
+| Jeux | 409 | `SESSION_JEU_TERMINEE`, `JEU_AU_TABLEAU`, `JEU_SUR_TELEPHONE` |
+| Quiz | 400 | `CODE_INVALIDE` (format du code d’entrée) |
+| Quiz | 403 | `QUIZ_AUTRE_CLASSE` |
+| Présences, téléphone, jeux et cours | 403 | `ETUDIANTS_SEULEMENT` |
+| Mot de passe | 400 | `MOT_DE_PASSE_TROP_COURT`, `MOT_DE_PASSE_TROP_LONG`, `MOT_DE_PASSE_COURANT`, `MOT_DE_PASSE_PERSONNEL`, `MOT_DE_PASSE_DIVULGUE` |
+| Changement du mot de passe | 400 | `MOT_DE_PASSE_ACTUEL_INCORRECT`, `MOT_DE_PASSE_INCHANGE` |
+| Réinitialisation du mot de passe | 400 | `LIEN_REINITIALISATION_EXPIRE`, `LIEN_REINITIALISATION_INVALIDE` (lien inconnu ou déjà utilisé) |
+
+Les refus de la politique de mot de passe renvoient le code du premier motif. Les réponses de changement et de réinitialisation conservent les champs historiques `error` et, pour la politique de mot de passe, `errors`. Le texte du message contient la valeur des limites de longueur.
+
 ## Exemples
 
 Séance refusée :

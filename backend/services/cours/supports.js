@@ -187,7 +187,7 @@ export const ouvrirSupport = async (user, idSupport, { suivre = false } = {}) =>
 
 /** « Mes cours » : classes avec un support publié ou ouvertes aux questions. */
 export const mesCours = async (user) => {
-    if (user?.role !== "etudiant") throw new ErreurMetier("Réservé aux étudiants", 403);
+    if (user?.role !== "etudiant") throw new ErreurMetier("Réservé aux étudiants", 403, "ETUDIANTS_SEULEMENT");
     const sections = await sectionsPubliees(await groupesVisiblesPar(user));
     const questions = await classesQuestions(user);
     const cles = [...new Map([...sections, ...questions].map((s) => [`${s.id_cours}:${s.id_groupe}`, s])).values()];
