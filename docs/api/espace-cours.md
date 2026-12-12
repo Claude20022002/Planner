@@ -52,6 +52,7 @@ En chemin historique, Planner contrôle le droit, la longueur et la forme du cor
 | 400 | Corps qui n'est pas `multipart/form-data`, formulaire illisible, encodage compressé (`Content-Encoding`), `file` absent ou en double, `title` en double, fichier vide, type refusé, contenu qui ne correspond pas à son type |
 | 401, 403 | Jeton invalide ou expiré (401) ; ni cookie ni Bearer, ou jeton CSRF absent ou faux avec un cookie (403) |
 | 404 | Classe ou section introuvable ou non gérée par le compte |
+| 408 | En chemin natif, 120 s sans nouvel octet ou 600 s au total à partir du début de la lecture. Code `DELAI_LECTURE_DEPOT`, message « L’envoi du support s’est interrompu. Réessayez quand la connexion est stable. » |
 | 411 | `Content-Length` absent |
 | 413 | Corps de plus de 21 Mo, enveloppe comprise, ou fichier de plus de 20 Mo |
 | 429 | Plus de 30 dépôts en une heure pour le compte. En chemin natif seulement, 2 dépôts déjà en cours sur le serveur : « Trop de dépôts en cours sur le serveur : réessayez dans une minute. », code `DEPOTS_EN_COURS`, sans `Retry-After` |
@@ -59,6 +60,8 @@ En chemin historique, Planner contrôle le droit, la longueur et la forme du cor
 | 503 | Stockage des fichiers non configuré sur le serveur (chemin natif) |
 
 **Dépôts en cours (chemin natif).** Le fichier d'un dépôt natif est gardé en mémoire pendant l'envoi. Le serveur en accepte donc 2 à la fois au plus. La place se prend après le droit, la longueur et la forme du corps, avant la lecture du corps. Elle se rend à la fin de la réponse, quelle qu'elle soit, ou à la coupure du client. Le compteur vaut pour une instance du serveur. Le limiteur des 30 dépôts par heure passe avant : un refus pour dépôts en cours compte dans les 30. Le chemin historique n'a pas cette borne, puisqu'il transmet le corps en flux.
+
+Le 408 applicatif ferme la connexion HTTP après la réponse. Le corps partiel est abandonné avant le décodage. La borne HTTP de Node est de 660 s pour la réception de toute requête, en-têtes compris.
 
 Un dépôt refusé ne crée ni support, ni document, ni fichier. Si le fichier est écrit puis que la base refuse l'enregistrement, le fichier est effacé.
 
