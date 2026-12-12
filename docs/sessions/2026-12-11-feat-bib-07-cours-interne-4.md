@@ -75,7 +75,7 @@ Coder BIB-07a selon le § 9 du plan visé, étapes 1 à 3. Étape 1 : le contrat
 | N° | Question | Réponse | État |
 |---|---|---|---|
 | 7 | Reprise du navigateur après expiration du lien | Le chef, le 11 déc. : le site redemande `/ouvrir` après un échec, puis relance avec le lien neuf ; le lien reste à 5 minutes. Avenant § 9 bis visé par le coordinateur ; OPTIONS dans Caddy accepté par le chef. Codé (`ff08521a`, `c84c834a`) et vérifié dans Chromium. | Levée |
-| 8 | Faut-il borner les dépôts natifs simultanés (mémoire, voir « Vérifié ») ? | Proposition : 2 ou 3 dépôts natifs en cours pour tout le serveur, 429 au-delà, avant d'activer le chemin natif sur un petit serveur. | À trancher par le chef |
+| 8 | Faut-il borner les dépôts natifs simultanés (mémoire, voir « Vérifié ») ? | Le chef, le 12 déc. : 2 dépôts natifs en cours au plus pour tout le serveur, 429 au-delà (plan, § 3). | Tranchée, à coder |
 
 ## État laissé
 
