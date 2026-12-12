@@ -1,5 +1,6 @@
 import { Appartenir, Notification } from "../../models/index.js";
 import { creerNotification } from "../../utils/notificationHelper.js";
+import { planifierPush } from "../push.js";
 import { dateLisible } from "./reports.js";
 import { avecDescendants } from "./groupes.js";
 
@@ -10,6 +11,8 @@ import { avecDescendants } from "./groupes.js";
  * compris, comme notifierChangementSeance. Textes en français, comme toutes les notifications
  * (question 19 du chef). Un avis qui échoue ne défait jamais ce qui est enregistré. Le même avis à tous
  * s'écrit en lots (mesure du 6 déc. : 3 000 étudiants, 28 s un par un, ce qui bloquait la confirmation).
+ * `bulkCreate` saute le crochet `Notification.afterCreate` qui planifie le push (D3) : chaque lot le
+ * planifie donc lui-même, avec le même contenu (1,2 s à 3 000, contre 7 à 8 s avec `individualHooks`).
  */
 
 const LIEN_ENSEIGNANT = "/mes-affectations";
@@ -20,14 +23,12 @@ const HORAIRES = { ramadan: "l'horaire de ramadan" };
 // Avis écrits par requête : un lot reste sous la taille d'une requête MySQL
 const TAILLE_LOT = 1000;
 
-/**
- * Le même avis à chaque personne de `ids`, en lots. `individualHooks` : sans lui, `bulkCreate` ne
- * déclenche pas `Notification.afterCreate`, donc aucun avis ne part sur les téléphones (relecture du
- * 6 déc.) ; le lot reste une seule requête, et le crochet est appelé pour chaque avis.
- */
+/** Le même avis à chaque personne de `ids`, en lots, et son push vers les appareils de chacune. */
 const envoyerALaFois = async (ids, contenu) => {
     for (let i = 0; i < ids.length; i += TAILLE_LOT) {
-        await Notification.bulkCreate(ids.slice(i, i + TAILLE_LOT).map((id_user) => ({ id_user, ...contenu, type_notification: "warning", lue: false })), { individualHooks: true });
+        const lot = ids.slice(i, i + TAILLE_LOT);
+        await Notification.bulkCreate(lot.map((id_user) => ({ id_user, ...contenu, type_notification: "warning", lue: false })));
+        for (const id_user of lot) planifierPush(id_user, { titre: contenu.titre, message: contenu.message, lien: contenu.lien });
     }
 };
 

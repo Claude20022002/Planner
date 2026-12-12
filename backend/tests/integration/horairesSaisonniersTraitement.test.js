@@ -1,7 +1,8 @@
 import { jest } from "@jest/globals";
 import { resetDatabase, closeDatabase, createUser, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
-import { Affectation, Appartenir, Campus, Cours, Creneau, DemandeReport, EnvoiEdt, Filiere, Groupe, HistoriqueAffectation, Notification, Salle } from "../../models/index.js";
+import { Affectation, Appartenir, Campus, Cours, Creneau, DemandeReport, EnvoiEdt, Filiere, Groupe, HistoriqueAffectation, Notification, PushToken, Salle } from "../../models/index.js";
+import { attendreFilePush, definirClientPush } from "../../services/push.js";
 
 /**
  * EDT-02 : avis et traitement des conflits d'une période saisonnière (plan § 8, tests 7, 8, 13 et 14).
@@ -79,9 +80,21 @@ beforeEach(resetRateLimiters);
 
 describe("Avis de la confirmation (test 7)", () => {
     test("un avis par enseignant et par étudiant touchés, sous-groupes compris ; aucun pour les autres", async () => {
+        // Un appareil par personne ; le faux client Expo note à quels appareils part un push
+        for (const [k, user] of Object.entries(u)) await PushToken.create({ id_user: user.id_user, token: `ExponentPushToken[${k}]`, plateforme: "android" });
+        const appareils = [];
+        definirClientPush({ chunkPushNotifications: (messages) => [messages], sendPushNotificationsAsync: async (lot) => lot.map(({ to }) => (appareils.push(to), { status: "ok" })) });
         const avant = await compter();
-        const reponse = await clients.admin.send("patch", `/api/evenements/${periode.id_evenement}/confirmer`, {});
+        let reponse;
+        try {
+            reponse = await clients.admin.send("patch", `/api/evenements/${periode.id_evenement}/confirmer`, {});
+            await attendreFilePush();
+        } finally {
+            definirClientPush(null);
+        }
         expect(reponse.status).toBe(200);
+        // Push (D3) : un par destinataire de l'avis, même écrit en lot
+        expect(appareils.sort()).toEqual(["ExponentPushToken[etu1]", "ExponentPushToken[etuTp]", "ExponentPushToken[profB]"]);
         // B change trois fois d'horaire : un seul avis ; A (sans correspondance), C, D et le TD2 n'en ont pas
         expect(ecart(avant, await compter())).toEqual({ admin: 0, profA: 0, profB: 1, profC: 0, profD: 0, etu1: 1, etuTp: 1, etu2: 0 });
         expect(reponse.body.avis).toBe(3);
