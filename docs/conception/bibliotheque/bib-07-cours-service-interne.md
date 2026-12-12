@@ -243,13 +243,15 @@ COU est propriétaire de `SectionsCours` et `SupportsCours`. BIB est propriétai
 | 3 | Que faire d’un UUID ambigu, d’un fichier manquant ou altéré ou d’un document historique hors format ? | Bloquer la bascule de l’école et rendre un relevé nominatif hors du dépôt. Chercher la copie exacte et sa provenance avant une seconde vérification. Le chef tranche chaque exception de conservation, y compris une référence à une suppression historique. | À valider | Oui, si le contrôle en trouve |
 | 4 | Faut-il ajouter une contrainte SQL sur la référence ? | Garder `SupportsCours.id_document` et le rattacher par convention à `DocumentsBibliotheque.uid`. Faire la reprise avec l’outil de BIB-08 et les garde-fous transactionnels du service. Si l’inventaire ou le visa impose une migration SQL, demander au coordinateur de réserver un numéro et soumettre le plan complété au chef. | À valider | Oui, avant tout changement de schéma |
 
-## 13. Délai de lecture des dépôts natifs (proposition du 12 déc.)
+## 13. Délai de lecture des dépôts natifs
+
+**Visa du chef, 12 décembre 2026.** 120 s sans nouvel octet et 600 s au total pour la lecture native. Le chef valide la réponse 408, le message et le code ci-dessous.
 
 ### Durée à retenir
 
 À 400 kbit/s (50 000 octets/s, profil lent EP-18), un fichier de 20 Mio met environ **419 s** à arriver. Le maximum de 21 Mio, enveloppe comprise, prend environ **440 s**. Un délai total de 120 s ne laisse passer que **6 Mo** (5,7 Mio) et demande **1,40 Mbit/s** pour 20 Mio. Un délai de 120 s **sans nouvel octet**, démarré dès la prise en charge de la lecture, protège les deux places contre les transferts à l'arrêt et laisse un transfert lent progresser. Sans plafond absolu, un flux qui progresse par à-coups peut occuper une place longtemps.
 
-Proposition pour ce lot : **120 s sans progression**, avec la borne de durée HTTP existante. Le serveur démarre via `app.listen` sans régler `requestTimeout`. Node 22 mesuré localement donne **300 s** par défaut pour recevoir une requête complète. À 400 kbit/s, cela représente environ **15 Mo** avant prise en compte des intermédiaires. Un plafond applicatif de **600 s** permettrait de recevoir 21 Mio à ce débit si le serveur HTTP et le proxy le permettent. Le vérifier sur le trajet réel avant l'activation. L'extension de la durée HTTP relève d'une décision du chef et d'un périmètre distinct.
+Les deux délais commencent à la prise en charge de la lecture. Le plafond de **600 s** permet de recevoir 21 Mio à 400 kbit/s si le trajet HTTP le permet. Porter le `requestTimeout` du serveur au-delà de 600 s pour que la valeur par défaut de Node (300 s) ne coupe pas ce transfert. Vérifier le trajet réel avant l'activation.
 
 ### Lecture et réponse
 
@@ -262,8 +264,4 @@ Proposition pour ce lot : **120 s sans progression**, avec la borne de durée HT
 1. Sur un serveur HTTP local de test avec un délai injecté et court, envoyer le début d'un multipart puis s'arrêter. Recevoir le 408 et le code JSON, constater la fermeture, l'absence de document et la place rendue. Réussir un dépôt derrière et vérifier que le compteur revient à zéro. Avec le délai retiré, l'attente bornée du test échoue.
 2. Terminer normalement un dépôt qui dépasse la durée d'inactivité en temps total, avec des morceaux qui arrivent avant chaque échéance. Attendre 201 et vérifier le contenu du fichier. Simuler aussi une coupure du client avant l'échéance et vérifier le retour unique de la place et l'absence d'écriture.
 3. Rejouer les contrôles existants de taille, d'encodage et de concurrence. Vérifier un dépôt StudyLib et un appel à `lireDepot` sans l'option, avec les résultats habituels.
-
-| N° | Question au chef | Proposition |
-|---|---|---|
-| 1 | Quel délai et quel message valider pour la lecture native ? | 120 s depuis le dernier octet reçu, réponse 408 et message ci-dessus. |
-| 2 | Le fichier maximal doit-il passer à 400 kbit/s dès l'activation ? | Si oui, autoriser l'étude du chemin HTTP complet et viser un plafond total de 600 s pour la lecture native. D'ici là, conserver la limite HTTP existante et garder le chemin natif éteint. |
+4. Faire progresser un autre dépôt sans laisser expirer le délai d'inactivité jusqu'au plafond total. Vérifier le même 408 et l'absence de décodage du corps partiel.
