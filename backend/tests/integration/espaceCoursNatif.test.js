@@ -1,4 +1,5 @@
 import http from "node:http";
+import { S3RequestPresigner } from "@aws-sdk/s3-request-presigner";
 import { jest } from "@jest/globals";
 import app from "../../app.js";
 import { closeDatabase, loginAs, resetDatabase } from "./helpers/testApp.js";
@@ -9,12 +10,7 @@ import { creerPdf } from "../helpers/supports.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { ConfigurationEtablissement, Cours, DocumentBibliotheque, SectionCours, SupportCours } from "../../models/index.js";
 
-/**
- * Chemin natif des supports de cours (BIB-07a, plan § 4 et § 8) : le fichier d'une classe devient un
- * document de portée « classe » dans le stockage de l'école, invisible de la Bibliothèque ; épingler,
- * publier et retirer suivent les règles du plan ; StudyLib n'est jamais appelé.
- */
-
+// Chemin natif BIB-07a (§ 4 et § 8) : documents de classe privés, cycle des supports et aucun appel à StudyLib.
 jest.setTimeout(180000);
 
 const PDF = creerPdf([["Support natif"]]);
@@ -205,6 +201,7 @@ describe("Borne des dépôts natifs en cours (question 8)", () => {
 });
 
 describe("Cycle des documents natifs", () => {
+    afterEach(() => jest.restoreAllMocks());
     test("épingler un document publié ; régression 409 : la Bibliothèque ne le retire pas tant qu'il est épinglé", async () => {
         const depot = await deposerBibliotheque(prof, "Cours de réseaux");
         expect(depot.status).toBe(201);
@@ -254,12 +251,16 @@ describe("Cycle des documents natifs", () => {
         expect(mode.s3.objets.has(`planner/${cle}`)).toBe(false);
     });
 
-    test("ouverture refusée sans signer : document d'un autre cours, document de la Bibliothèque retiré de la publication", async () => {
+    test("ouverture refusée sans signer : document d'un autre cours, document de classe refusé, document de l'école dépublié", async () => {
         const support = (await deposer(prof, `${classe.base}/fichiers`, { titre: "Hors cours" })).body;
         const autreCours = await Cours.create({ code_cours: "AUTRE-1", nom_cours: "Autre", niveau: "1A", volume_horaire: 10, type_cours: "CM", semestre: "S1", id_filiere: classe.fixture.filiere.id_filiere });
+        const url = `/api/supports-cours/${support.id_support}/ouvrir`;
         await DocumentBibliotheque.update({ id_cours: autreCours.id_cours }, { where: { uid: support.id_document } });
-        expect((await prof.get(`/api/supports-cours/${support.id_support}/ouvrir`)).status).toBe(404);
-
+        expect((await prof.get(url)).status).toBe(404);
+        await DocumentBibliotheque.update({ id_cours: classe.fixture.cours.id_cours, statut: "refuse" }, { where: { uid: support.id_document } });
+        const signature = jest.spyOn(S3RequestPresigner.prototype, "presign");
+        expect(await prof.get(url)).toMatchObject({ status: 404, body: { message: "Document introuvable" } });
+        expect(signature).not.toHaveBeenCalled();
         const depot = await deposerBibliotheque(prof, "Bientôt retiré");
         const epingle = (await prof.send("post", `${classe.base}/bibliotheque`, { id_document: depot.body.uid })).body;
         await DocumentBibliotheque.update({ statut: "refuse" }, { where: { uid: depot.body.uid } });
