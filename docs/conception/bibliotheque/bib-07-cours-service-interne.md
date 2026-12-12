@@ -242,3 +242,28 @@ COU est propriétaire de `SectionsCours` et `SupportsCours`. BIB est propriétai
 | 2 | Quelle source fait foi pour les supports déjà présents ? | Le chef désigne la sauvegarde Planner et la paire base et seau StudyLib du même point de restauration. Réutiliser la reprise BIB-08 pour les documents référencés. Sur une école peuplée, le passage en lecture native dépend du rapport de cette reprise. | À valider | Oui, pour la reprise |
 | 3 | Que faire d’un UUID ambigu, d’un fichier manquant ou altéré ou d’un document historique hors format ? | Bloquer la bascule de l’école et rendre un relevé nominatif hors du dépôt. Chercher la copie exacte et sa provenance avant une seconde vérification. Le chef tranche chaque exception de conservation, y compris une référence à une suppression historique. | À valider | Oui, si le contrôle en trouve |
 | 4 | Faut-il ajouter une contrainte SQL sur la référence ? | Garder `SupportsCours.id_document` et le rattacher par convention à `DocumentsBibliotheque.uid`. Faire la reprise avec l’outil de BIB-08 et les garde-fous transactionnels du service. Si l’inventaire ou le visa impose une migration SQL, demander au coordinateur de réserver un numéro et soumettre le plan complété au chef. | À valider | Oui, avant tout changement de schéma |
+
+## 13. Délai de lecture des dépôts natifs (proposition du 12 déc.)
+
+### Durée à retenir
+
+À 400 kbit/s (50 000 octets/s, profil lent EP-18), un fichier de 20 Mio met environ **419 s** à arriver. Le maximum de 21 Mio, enveloppe comprise, prend environ **440 s**. Un délai total de 120 s ne laisse passer que **6 Mo** (5,7 Mio) et demande **1,40 Mbit/s** pour 20 Mio. Un délai de 120 s **sans nouvel octet**, démarré dès la prise en charge de la lecture, protège les deux places contre les transferts à l'arrêt et laisse un transfert lent progresser. Sans plafond absolu, un flux qui progresse par à-coups peut occuper une place longtemps.
+
+Proposition pour ce lot : **120 s sans progression**, avec la borne de durée HTTP existante. Le serveur démarre via `app.listen` sans régler `requestTimeout`. Node 22 mesuré localement donne **300 s** par défaut pour recevoir une requête complète. À 400 kbit/s, cela représente environ **15 Mo** avant prise en compte des intermédiaires. Un plafond applicatif de **600 s** permettrait de recevoir 21 Mio à ce débit si le serveur HTTP et le proxy le permettent. Le vérifier sur le trajet réel avant l'activation. L'extension de la durée HTTP relève d'une décision du chef et d'un périmètre distinct.
+
+### Lecture et réponse
+
+- La route garde l'ordre existant. `preparerDepot` vérifie le droit et les en-têtes, puis prend une place. Dans `lireCorpsNatif`, seul le chemin natif active l'option de délai de `lireDepot`. Armer le délai avant la lecture, le réarmer à chaque arrivée d'octets non vide, puis le neutraliser dès la fin de la lecture, une erreur ou la fermeture. Garder les contrôles de taille, de longueur et d'encodage de la lecture actuelle.
+- À l'expiration, arrêter la lecture utile, écarter le corps partiel et bloquer tout passage au décodage. Envoyer **408** avec `{ message: "L’envoi du support s’est interrompu. Réessayez quand la connexion est stable.", code: "DELAI_LECTURE_DEPOT" }` et fermer la connexion HTTP après l'envoi de la réponse. Si le client est déjà parti, terminer le nettoyage. Le chemin de fin de lecture et celui d'expiration se neutralisent mutuellement, avec nettoyage du minuteur et des écouteurs dans les deux cas. Le retour d'une place reste géré par `prendrePlace` via `finish` et `close`, avec son garde existant contre le double retour.
+- Le site affiche le champ `message` via le traitement XHR en place. Vérifier la réception effective du 408 avant fermeture, puis l'affichage dans la zone de dépôt à travers le proxy de recette. Inscrire le délai, la réponse et la borne HTTP dans le [contrat](../../api/espace-cours.md) et dans [DEPLOIEMENT.md](../../../DEPLOIEMENT.md) après validation.
+
+### Tests prévus
+
+1. Sur un serveur HTTP local de test avec un délai injecté et court, envoyer le début d'un multipart puis s'arrêter. Recevoir le 408 et le code JSON, constater la fermeture, l'absence de document et la place rendue. Réussir un dépôt derrière et vérifier que le compteur revient à zéro. Avec le délai retiré, l'attente bornée du test échoue.
+2. Terminer normalement un dépôt qui dépasse la durée d'inactivité en temps total, avec des morceaux qui arrivent avant chaque échéance. Attendre 201 et vérifier le contenu du fichier. Simuler aussi une coupure du client avant l'échéance et vérifier le retour unique de la place et l'absence d'écriture.
+3. Rejouer les contrôles existants de taille, d'encodage et de concurrence. Vérifier un dépôt StudyLib et un appel à `lireDepot` sans l'option, avec les résultats habituels.
+
+| N° | Question au chef | Proposition |
+|---|---|---|
+| 1 | Quel délai et quel message valider pour la lecture native ? | 120 s depuis le dernier octet reçu, réponse 408 et message ci-dessus. |
+| 2 | Le fichier maximal doit-il passer à 400 kbit/s dès l'activation ? | Si oui, autoriser l'étude du chemin HTTP complet et viser un plafond total de 600 s pour la lecture native. D'ici là, conserver la limite HTTP existante et garder le chemin natif éteint. |
