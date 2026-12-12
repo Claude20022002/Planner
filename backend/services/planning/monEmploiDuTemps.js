@@ -92,7 +92,12 @@ const examensDeLEtudiant = async (ids, debut, fin) => {
     }));
 };
 
-export const seancesDeLEtudiant = async (idUser, { du, au, aujourdhui }) => {
+/**
+ * Les séances de ces classes (et de leurs groupes parents), sur la période demandée. Sert à l'étudiant
+ * connecté et, depuis le lot VSC-02 (migration 0065), à l'élève qui n'a pas de compte : l'emploi du
+ * temps appartient à la classe, pas au compte.
+ */
+export const seancesDesGroupes = async (groupesDirects, { du, au, aujourdhui } = {}) => {
     const invalide = () => new ErreurMetier("Période invalide (du et au au format AAAA-MM-JJ)", 400);
     // Une chaîne seulement (?du=a&du=b donnerait un tableau), validée avant tout calcul
     const debut = du ?? aujourdhui;
@@ -101,10 +106,9 @@ export const seancesDeLEtudiant = async (idUser, { du, au, aujourdhui }) => {
     if (!dateValide(fin) || fin < debut) throw invalide();
     if ((new Date(fin) - new Date(debut)) / 864e5 > JOURS_MAX) throw new ErreurMetier(`Période trop longue (${JOURS_MAX} jours au plus)`, 400);
 
-    const appartenances = await Appartenir.findAll({ where: { id_user_etudiant: idUser }, include: [{ model: Groupe, as: "groupe" }] });
     // Les groupes des années qui recouvrent ces dates (lot ME-18) : l'an passé reste consultable,
     // sans mélanger une année avec la suivante
-    const directs = await filtrerParAnnee(appartenances.map((a) => a.groupe).filter(Boolean), { du: debut, au: fin });
+    const directs = await filtrerParAnnee((groupesDirects ?? []).filter(Boolean), { du: debut, au: fin });
     if (!directs.length) return { du: debut, au: fin, groupes: [], seances: [], evenements: [], examens: [] };
 
     // Groupes de l'étudiant et leurs ancêtres (TP → TD → promotion), dans leurs filières
@@ -162,4 +166,10 @@ export const seancesDeLEtudiant = async (idUser, { du, au, aujourdhui }) => {
         evenements,
         examens,
     };
+};
+
+/** L'emploi du temps de l'étudiant connecté : les classes de ses appartenances par le compte. */
+export const seancesDeLEtudiant = async (idUser, periode) => {
+    const appartenances = await Appartenir.findAll({ where: { id_user_etudiant: idUser }, include: [{ model: Groupe, as: "groupe" }] });
+    return seancesDesGroupes(appartenances.map((a) => a.groupe), periode);
 };

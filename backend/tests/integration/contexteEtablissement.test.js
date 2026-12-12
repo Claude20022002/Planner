@@ -5,7 +5,7 @@ import sequelize from "../../config/db.js";
 import { resetDatabase, closeDatabase, createUser, PASSWORD } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import fs from "node:fs";
-import { AnneeUniversitaire, AppareilEtudiant, ConfigurationEtablissement, DemandeTelephone, Filiere, Groupe } from "../../models/index.js";
+import { AnneeUniversitaire, AppareilEtudiant, ConfigurationEtablissement, DemandeTelephone, Filiere, Groupe, Personne } from "../../models/index.js";
 import { dansEtablissement, etablissementParDefaut, HorsContexteError } from "../../contexte/etablissement.js";
 import { creerEtablissement } from "./helpers/fabriqueEtablissement.js";
 import { migrateurPour } from "../../migrations/migrator.js";
@@ -135,6 +135,21 @@ describe("Deux écoles, deux bases, le même code", () => {
         expect(reponse.status).toBe(200);
         expect((await dansB(() => AppareilEtudiant.findByPk(etudiant.id_user)))?.appareil).toBe("empreinte-essai-b");
         expect(await dansA(() => AppareilEtudiant.count({ where: { appareil: "empreinte-essai-b" } }))).toBe(0);
+    });
+
+    // Les dossiers du scolaire (VSC-02) suivent le même chemin : ils sont lus dans la base de l'école
+    // de l'hôte, sans variable d'environnement ni colonne d'école (dépendance à PLA-01, traitée dans la
+    // fiche de conception § 7)
+    test("route 4, dossier du scolaire : une personne de B ne se lit pas dans A", async () => {
+        const b = await connecter(HOTE_B, adminB);
+        const creee = await b.send("post", "/api/vie-scolaire/personnes", { nom: "Secrete", prenom: "DeBeta" });
+        expect(creee.status).toBe(201);
+        expect(await dansB(() => Personne.count({ where: { nom: "Secrete" } }))).toBe(1);
+
+        // Les deux bases numérotent à partir de 1 : l'identifiant de B désigne autre chose dans A, ou rien
+        const a = await connecter(HOTE_A, adminA);
+        expect((await a.get("/api/vie-scolaire/personnes")).body.data).toEqual([]);
+        expect((await a.get(`/api/vie-scolaire/personnes/${creee.body.id_personne}`)).status).toBe(404);
     });
 
     test("des requêtes des deux écoles mêlées ne se mélangent pas", async () => {
