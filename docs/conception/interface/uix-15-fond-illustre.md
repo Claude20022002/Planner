@@ -41,6 +41,6 @@ Modifier la variante utilisée par Applications dans `MarquePlanner.jsx` et isol
 
 ## Correction du 12 décembre. Logo au chapeau et à l’horloge
 
-Le chef précise que le logo de fond doit reprendre le chapeau à l’horloge du site vitrine. Le lanceur réutilise le SVG officiel `shared/charte/logos-officiels/planner-variante-1-horloge.svg`, référencé par la conception VIT-06. Le dessin se place en bas à gauche à 9 % d’opacité en clair et en sombre. La barre continue de prendre le logo configuré pour l’école.
+Le chef désigne `vitrine/public/favicon.svg` comme source du logo de fond. Le lanceur en embarque une copie identique dans ses ressources publiques. Le build du frontend reçoit son propre dossier et les fichiers partagés. Le dessin carré se place en bas à gauche à 9 % d’opacité en clair et en sombre. La barre continue de prendre le logo configuré pour l’école.
 
 Vérifier le chargement du bon SVG, son placement à 320 px en arabe et le rendu en clair et en sombre. Reprendre les captures et mesurer le transfert à froid.
