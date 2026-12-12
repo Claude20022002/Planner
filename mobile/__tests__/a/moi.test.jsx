@@ -41,6 +41,8 @@ test('initiales : deux au plus, sans les petits mots, en capitales', () => {
   expect(initiales('Anglais général')).toBe('AG');
   expect(initiales('Algèbre 1')).toBe('A1');
   expect(initiales("Histoire de l'art")).toBe('HA');
+  expect(initiales('Mathématiques pour l’Intelligence Artificielle')).toBe('MI');
+  expect(initiales('English For Specific Purposes')).toBe('ES');
   expect(initiales('élise', 'Martin-Dupont')).toBe('ÉM');
   expect(initiales('Mathématiques')).toBe('M');
   expect(initiales(undefined, null)).toBe('');

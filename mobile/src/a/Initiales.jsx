@@ -10,7 +10,7 @@ import { RAYON, TAILLES, useStyleA } from './style';
  */
 
 // Petits mots qui ne font pas d'initiale (« Histoire de l'art » → HA)
-const PETITS_MOTS = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'et', 'à', 'au', 'aux', 'en', 'd', 'l', 'of', 'the', 'and', 'to']);
+const PETITS_MOTS = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'et', 'à', 'au', 'aux', 'en', 'd', 'l', 'pour', 'par', 'sur', 'avec', 'dans', 'of', 'the', 'and', 'to', 'for', 'with', 'in', 'on']);
 
 /** Deux initiales au plus, en capitales : « Anglais général » → « AG », « Algèbre 1 » → « A1 » */
 export const initiales = (...parties) => {
