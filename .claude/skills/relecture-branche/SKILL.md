@@ -36,6 +36,7 @@ Et : la fiche de mission (`docs/plan/missions/<identifiant>.md`), le plan de con
 | 11 | **Fichiers d'état** : fichier du module, fiche de session avec l'état de la fonction, prompt de reprise et commandes pour le chef ; **`suivi.md` non modifié** par la branche (depuis le 18 nov.) | présents et vrais |
 | 12 | **Rien de non commité** dans le dossier de travail | `git status -s` vide |
 | 13 | **Règles d'interface**, si la branche touche un écran (site, mobile, vitrine, jeux) : la grille de `docs/plan/regles-interface.md` (§ 9) est remplie dans la PR, chaque « non » expliqué ; aucune règle [B] enfreinte | lire la grille, puis vérifier soi-même les règles [B] sur le diff : `window.confirm`, propriétés gauche ou droite, `letterSpacing`, couleurs d'état, boutons-icônes sans nom, textes en dur ; axe-core dans les parcours de la CI |
+| 14 | **Données personnelles et légal** : si la branche ajoute, lit, garde, envoie ou efface une donnée personnelle, la grille du skill `protection-donnees`, et la ligne du traitement à jour dans `docs/conformite/registre-traitements.md` (règle C-5) ; si elle touche une page légale, une licence de dépendance, un média, une prospection ou la propriété intellectuelle, la grille du skill `juridique` | lire le diff contre ces grilles ; ce qui touche au légal ou à une donnée de mineur ou de santé remonte au chef |
 
 Ne lancez pas les parcours du site en même temps que la suite du serveur : ils tournent dans la CI de la PR.
 

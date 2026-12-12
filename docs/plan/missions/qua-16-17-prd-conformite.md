@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | ouverte |
+| État | **close** le 2026-12-11 : QUA-16 (#482), QUA-17 (#485) et QUA-17d (#486, clôture #491) fusionnées |
 | Agent | Claude (VS Code), session neuve |
 | Modèle recommandé | le plus capable disponible (Claude Fable 5.2, sinon Opus 5.5) : la tâche est large, et QUA-17 touche la sécurité et le légal |
 | Attribuée le | 2026-12-11, par le coordinateur ; accord du chef : oui, le 2026-12-11 (outil de questions, vers 1 h 10) |
@@ -88,3 +88,4 @@ Quand un document est fini, dis-le au chef : le coordinateur relit ta branche av
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-11 | mission écrite, accord du chef | ouverte |
+| 2026-12-11 | QUA-16 (#482, `8aafa2da`), QUA-17 (#485, `5331dd22`), QUA-17d (#486, `1bd460dc` ; clôture #491, `7c644550`) fusionnées le 11 déc., chacune en un seul commit, CI verte | close |
