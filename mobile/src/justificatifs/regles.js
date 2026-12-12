@@ -61,6 +61,7 @@ const PAR_CODE = {
   SEANCES_TROP_NOMBREUSES: 'seancesInvalides',
   DROIT_REQUIS: 'droitRequis',
   RESEAU: 'reseau',
+  LECTURE: 'lecture',
 };
 const PAR_STATUT = { 0: 'reseau', 400: 'refuse', 403: 'droitRequis', 404: 'introuvable', 409: 'dejaTraite', 413: 'tropLourd', 415: 'typeRefuse', 429: 'tropDeDemandes' };
 
