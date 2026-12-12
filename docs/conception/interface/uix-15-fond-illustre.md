@@ -38,3 +38,9 @@ Le chef demande le logo de l’école dans la barre de l’accueil Applications 
 Le décor affiche le logo horizontal officiel de Planner à faible opacité, dans sa variante claire ou sombre. Le logo se place à gauche et les feuilles pliées à droite, y compris pour l’interface de droite à gauche. Les deux images sont décoratives et restent au-dessous du contenu sur téléphone.
 
 Modifier la variante utilisée par Applications dans `MarquePlanner.jsx` et isoler les deux images du fond dans `DecorApplications.jsx`. Vérifier le logo configuré et le repli sur le nom avec des données fictives. Contrôler les deux thèmes, le placement à 320 px, la navigation et le poids transféré.
+
+## Correction du 12 décembre. Logo au chapeau et à l’horloge
+
+Le chef précise que le logo de fond doit reprendre le chapeau à l’horloge du site vitrine. Le lanceur réutilise le SVG officiel `shared/charte/logos-officiels/planner-variante-1-horloge.svg`, référencé par la conception VIT-06. Le dessin se place en bas à gauche à 9 % d’opacité en clair et en sombre. La barre continue de prendre le logo configuré pour l’école.
+
+Vérifier le chargement du bon SVG, son placement à 320 px en arabe et le rendu en clair et en sombre. Reprendre les captures et mesurer le transfert à froid.
