@@ -36,7 +36,7 @@ Neuf remplacements dans `mobile/src/justificatifs/textes.js` (dix chaînes, le t
 
 ## Vérifié
 
-- Suite complète du mobile (relancée après le commit `droitRequis`) : **36 suites, 210 tests, 0 échec** ; `node scripts/verifier-neutre.mjs` : passe.
+- Suite complète du mobile (avant la fusion de `main`, relancée après le commit `droitRequis`) : **36 suites, 210 tests, 0 échec** ; `node scripts/verifier-neutre.mjs` : passe.
 - `justificatifsRegles.test.js` (toute clé d'erreur a sa phrase en français et en anglais) : passe.
 - **Le test `textes-unslop.test.js` n'existe pas sur `main`** : il est sur `feat/mob-ab-c` (version C). Je l'ai copié un instant
   dans ce dossier, sans le commiter, pour le lancer : **il passe** sur le fichier corrigé. Il passait aussi sur l'**ancien** fichier :
@@ -46,12 +46,19 @@ Neuf remplacements dans `mobile/src/justificatifs/textes.js` (dix chaînes, le t
   prouve rien sur ce fichier (à corriger dans le lot 7 de Cursor, qui l'étend).
 - Aucun test de rendu : les textes ne changent aucune mise en page.
 
+- **Fusion de `origin/main` (12 déc., après #499)** : sans rebase, un commit de fusion. Conflit dans `textes.js`, aux deux endroits : gardé
+  la ligne `lecture` de `main` et ma ligne `refuse` (FR et EN). Aucun marqueur de conflit restant ; `git diff origin/main` ne montre plus
+  que `textes.js` (22 lignes) et cette fiche. Tests du mobile : première passe **1 échec sur 224** (`justificatifsDeposerEcran`, premier
+  chargement du test à froid, 23 s ; le test passe seul, 6 sur 6) ; **seconde passe complète : 37 suites, 224 tests, 0 échec**.
+  `verifier-neutre` : passe. Le hook de Cursor a remis sa ligne de co-auteur sur le commit de fusion ; la branche étant poussée, elle
+  n'a pas été retirée.
+
 ## Questions
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
 | 1 | `erreurs.droitRequis` (FR) dit encore « … Voyez la scolarité. » (hors du tableau du § 11.2). Proposition : « Adressez-vous à la scolarité. » | Oui, tout de suite, un commit (coordinateur, 12 déc.) | **fait** |
-| 2 | Conflit possible avec `fix/vsc-03a-lecture-fichier` (clé `lecture` dans `textes.js`) | `fix/vsc-03a-lecture-fichier` d'abord ; ensuite, fusionner `origin/main` dans cette branche **sans rebase**, garder la clé `lecture` ET les nouveaux textes | en attente de la fusion de `fix/vsc-03a-lecture-fichier` |
+| 2 | Conflit possible avec `fix/vsc-03a-lecture-fichier` (clé `lecture` dans `textes.js`) | `fix/vsc-03a-lecture-fichier` d'abord ; ensuite, fusionner `origin/main` dans cette branche **sans rebase**, garder la clé `lecture` ET les nouveaux textes | **fait** (#499 fusionnée, `origin/main` fusionné ici sans rebase ; deux conflits dans `textes.js` résolus : ligne `lecture` de `main` et ma ligne `refuse`, en français et en anglais) |
 
 ## État laissé
 
@@ -60,9 +67,7 @@ Neuf remplacements dans `mobile/src/justificatifs/textes.js` (dix chaînes, le t
 ## Reste à faire, dans l'ordre
 
 1. Le chef pousse ; le coordinateur relit (branche déjà relue et conforme, 12 déc.).
-2. Quand le coordinateur dit que `fix/vsc-03a-lecture-fichier` est fusionnée : `git fetch`, puis **fusionner `origin/main` dans cette branche
-   sans rebase** ; conflit attendu dans `textes.js` : garder la clé `lecture` et les nouveaux textes ; relancer les tests du mobile ;
-   mettre la fiche à jour ; redonner la tête au chef.
+2. Le chef pousse la tête de la fusion (#501) ; le coordinateur fusionne à CI verte.
 
 ## Commandes pour le chef de projet
 
@@ -79,8 +84,8 @@ dans le dossier ..\travaux-planner\vsc-03a-textes.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, le § 11.2 de docs/conception/application/mob-15-audit-ecrans.md
 et cette fiche (docs/sessions/2026-12-12-fix-vsc-03a-textes.md).
 Fait : les textes du § 11.2 sont appliqués à mobile/src/justificatifs/textes.js (FR et EN), suite du mobile verte.
-Reste : quand le coordinateur dit que fix/vsc-03a-lecture-fichier est fusionnée, fusionner origin/main ici (sans rebase) en gardant la clé « lecture » et les nouveaux textes.
-Questions en attente : 2 de la fiche (fusion de main après `fix/vsc-03a-lecture-fichier`, sans rebase).
+Reste : poussée de la fusion (#501) et fusion par le coordinateur.
+Questions en attente : aucune.
 Règles : pas de code hors de ce qui est visé ; questions avant toute supposition ; fiche de session à jour en fin de session,
 suivi.md et decisions.md non modifiés ; jamais de git push ; aucune mention de Claude ou d'IA, ni ligne de co-auteur, dans les commits.
 ```
