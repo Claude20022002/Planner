@@ -36,16 +36,15 @@
 5. **un manque qu'il trouve lui-même**, dans cet ordre :
    1. un défaut confirmé, avec son test de régression ;
    2. les exigences « en partie » ou « absent » de la [grille ASVS](../../conformite/asvs-5.0-niveau-2.md) : il écrit la preuve ou le test manquant, et **propose** la correction (la sécurité se vise) ;
-   3. l'accessibilité (UIX-03) et le ton des messages (UIX-05) ;
-   4. la conception d'une fonction « à faire » de l'étape 3 dont les dépendances sont faites.
+   3. la conception d'une fonction « à faire » de l'étape 3 dont les dépendances sont faites.
 
 Rien à faire : il ne produit rien pour produire. Il attend le passage suivant.
 
-**Se réserver une tâche trouvée seul.** Avant d'écrire, il vérifie `suivi.md`, les PR et les branches ouvertes, puis ouvre une issue `pour:rlufwa` : le manque, la preuve (fichier et ligne), les fichiers qu'il écrira, l'effort. Un fichier déjà modifié par une autre PR ouverte est pris : il choisit autre chose. Un correctif ou un test commence aussitôt ; une conception aussi ; du code de fonction attend le plan validé.
+**Se réserver une tâche trouvée seul.** Avant d'écrire, il vérifie `suivi.md`, les PR et les branches ouvertes, puis ouvre une issue `pour:rlufwa` : le manque, la preuve (fichier et ligne), les fichiers qu'il écrira, l'effort. Un fichier déjà modifié par une autre PR ouverte est pris : il choisit autre chose. L'application mobile est prise (version C, Alexis, Whissy), l'accessibilité du site aussi (Cursor). Un correctif ou un test commence aussitôt ; une conception aussi ; du code de fonction attend le plan validé.
 
 **Au plus trois PR ouvertes** à la fois, les siennes. À trois, il améliore celles-là et n'en ouvre pas. Le dépôt compte déjà 29 PR ouvertes : fermer compte plus qu'ouvrir.
 
-**La CI est comptée** (dépôt privé) : les tests passent d'abord sur son poste, puis un seul `push` par étape finie, jamais un par commit.
+**La CI est partagée** : elle est lente quand tout le monde pousse. Les tests passent d'abord sur son poste, puis un seul `push` par étape finie, jamais un par commit.
 
 ## Se remettre en question avant chaque choix
 

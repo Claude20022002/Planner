@@ -37,6 +37,7 @@ Ne pas toucher : `backend/services/cours/supports.js` (fusion en cours dans la v
 
 - Un délai de lecture avant l'activation : oui ; repère de 120 s et réponse 408 (chef, 12 déc.).
 - Au plus 2 dépôts natifs en cours, 429 au-delà (chef, 12 déc.).
+- **Plan validé par le chef le 12 déc.** (§ 13, `f2fea662`) : coupure après **120 s sans nouvel octet**, réponse 408, plafond total de **600 s**. Le réglage HTTP de Node fait partie du lot (`backend/server.js` s'ajoute au périmètre) ; le proxy se vérifie sur la recette, sans toucher au serveur.
 - L'activation du chemin natif reste au chef.
 - **Le signal de G6-9 passe devant** : quand il arrive, finir l'étape en cours, commiter, puis prendre G6-9.
 
@@ -46,3 +47,4 @@ Ne pas toucher : `backend/services/cours/supports.js` (fusion en cours dans la v
 |---|---|---|
 | 2026-12-12, 12 h 29 | fiche écrite ; consigne déposée chez Codex | ouverte |
 | 2026-12-12, 13 h 25 | passe après G6-9 et après le correctif `fix/bib-07a-document-refuse` (`lienNatif` : un document de classe refusé répond 404 ; `documentsCours.js` et son test) | ouverte |
+| 2026-12-12, après-midi | plan relu (`f2fea662`), visé par le chef : 120 s sans progrès, 600 s au total | **à coder**, après le document refusé |
