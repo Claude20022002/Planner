@@ -12,7 +12,7 @@ import { cleErreur, LIMITE_TEXTE, LIMITE_TITRE, lireClasse, longueur, reseauCoup
 import { textesQuestions } from '../../../questions/textes';
 import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
-import Icone from '../../../ui/Icone';
+import BoutonEntete from '../../../ui/BoutonEntete';
 import { reussir } from '../../../ui/haptique';
 
 export default function PoserQuestion() {
@@ -78,9 +78,7 @@ export default function PoserQuestion() {
   };
 
   const retour = (
-    <Appui onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityRole="button" accessibilityLabel={tx.retour} className="w-11 h-11 items-center justify-center">
-      <Icone de={ArrowLeft} couleur={couleurs.surCadre} />
-    </Appui>
+    <BoutonEntete icone={ArrowLeft} libelle={tx.retour} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
   );
 
   const champ = (nom, max, placeholderLibelle, lignes) => {

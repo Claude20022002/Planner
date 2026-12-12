@@ -99,8 +99,7 @@ export default function ChampDate({ libelle, aide, valeur, onChoisir, min, depar
       </Appui>
       <SousChamp aide={aide} erreur={erreur} />
       {ouvert ? (
-        <Feuille fermer={() => setOuvert(false)}>
-          <Text className="px-4 pt-3 font-demi text-lg text-lettre" accessibilityRole="header">{libelle}</Text>
+        <Feuille titre={libelle} fermer={() => setOuvert(false)}>
           <Calendrier valeur={valeur} min={min} depart={depart ?? min} choisir={(iso) => { onChoisir(iso); setOuvert(false); }} />
         </Feuille>
       ) : null}

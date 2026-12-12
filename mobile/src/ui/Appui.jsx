@@ -2,10 +2,8 @@
 import { useState } from 'react';
 import { Pressable } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
-import { mouvement } from '../../../shared/charte/index.js';
 import { toucher } from './haptique';
-
-const DUREE = parseFloat(mouvement['duree-rapide']);
+import { DUREE_RAPIDE_MS } from './mouvement';
 
 /** `haptique` : seulement pour une action principale ; `className` : la mise en page de la zone (NativeWind) ; `exterieur` : la place de la zone dans son parent (ex. `flex-1` dans une rangée) */
 export default function Appui({ onPress, haptique = false, className, exterieur, style, children, ...props }) {
@@ -19,7 +17,7 @@ export default function Appui({ onPress, haptique = false, className, exterieur,
     <Pressable className={exterieur} onPress={appuyer} onPressIn={() => setPresse(true)} onPressOut={() => setPresse(false)} {...props}>
       <Animated.View
         className={className}
-        style={[style, { transform: [{ scale: presse && !reduire ? 0.97 : 1 }], transitionProperty: 'transform', transitionDuration: reduire ? 0 : DUREE }]}
+        style={[style, { transform: [{ scale: presse && !reduire ? 0.97 : 1 }], transitionProperty: 'transform', transitionDuration: reduire ? 0 : DUREE_RAPIDE_MS }]}
       >
         {children}
       </Animated.View>

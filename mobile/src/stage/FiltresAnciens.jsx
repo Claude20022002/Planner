@@ -52,9 +52,8 @@ export default function FiltresAnciens({ filtres, filieres, appliquer, fermer })
   const options = [{ id: '', nom: t('app.anciens.filiereToutes') }, ...filieres.map((f) => ({ id: f.id, nom: f.nom || f.code }))];
 
   return (
-    <Feuille fermer={fermer} clavier style={{ maxHeight: '88%' }}>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, gap: 16 }} keyboardShouldPersistTaps="handled">
-        <Text className="font-demi text-lg text-lettre" accessibilityRole="header">{t('app.anciens.filtres')}</Text>
+    <Feuille titre={t('app.anciens.filtres')} fermer={fermer} clavier style={{ maxHeight: '88%' }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, gap: 16 }} keyboardShouldPersistTaps="handled">
         <ChampTexte
           libelle={t('app.anciens.promotion')}
           aide={t('app.anciens.promotionAide')}

@@ -15,9 +15,7 @@ import EnteteSeance from '../../seance/EnteteSeance';
 import InfosSeance from '../../seance/InfosSeance';
 import { classeDeLaSeance, retrouverSeance } from '../../seance/donnees';
 import { cleSemaine, lundiDe } from '../../semaine/prechargement';
-import { useTheme } from '../../theme';
-import Appui from '../../ui/Appui';
-import Icone from '../../ui/Icone';
+import BoutonEntete from '../../ui/BoutonEntete';
 
 /**
  * Ouvert depuis Aujourd'hui ou le Planning (`/seance/<id>?date=AAAA-MM-JJ`). La séance s'affiche tout de
@@ -26,7 +24,6 @@ import Icone from '../../ui/Icone';
 export default function DetailSeance() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { couleurs } = useTheme();
   const margeBas = useSafeAreaInsets().bottom;
   const { id, date } = useLocalSearchParams();
   // undefined : en cours de lecture (instantané) ; null : introuvable
@@ -64,13 +61,11 @@ export default function DetailSeance() {
 
   const classe = seance ? classeDeLaSeance(seance) : null;
   const retour = (
-    <Appui onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityRole="button" accessibilityLabel={t('app.commun.retour')} className="w-12 h-12 items-center justify-center">
-      <Icone de={ArrowLeft} couleur={couleurs.surCadre} />
-    </Appui>
+    <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
   );
 
   return (
-    <Ecran titre={seance?.courseCode || t('app.seance.titre')} droite={retour} espaces={false}>
+    <Ecran titre={t('app.seance.titre')} droite={retour} espaces={false}>
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }}>
         {seance === null ? <Message>{t('app.seance.introuvable')}</Message> : null}
         {seance ? (

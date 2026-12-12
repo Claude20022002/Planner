@@ -15,6 +15,7 @@ import { cleCacheFils, cleErreur, filtreServeur, FILTRES, fusionnerFils, idValid
 import { textesQuestions } from '../../../questions/textes';
 import { lineColor, useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
+import BoutonEntete from '../../../ui/BoutonEntete';
 import Icone from '../../../ui/Icone';
 import { SqueletteListe } from '../../../ui/Squelette';
 import { couleursRoue } from '../../../ui/rafraichir';
@@ -133,9 +134,7 @@ export default function QuestionsDeLaClasse() {
 
   const parametres = { classe: params.classe ?? '', nom, ligne };
   const retour = (
-    <Appui onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityRole="button" accessibilityLabel={tx.retour} className="w-11 h-11 items-center justify-center">
-      <Icone de={ArrowLeft} couleur={couleurs.surCadre} />
-    </Appui>
+    <BoutonEntete icone={ArrowLeft} libelle={tx.retour} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
   );
 
   const { fils, curseur, misAJour, chargement, suite, erreur, horsLigne, cle } = liste;

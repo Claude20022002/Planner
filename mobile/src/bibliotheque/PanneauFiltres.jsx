@@ -37,9 +37,8 @@ export default function PanneauFiltres({ visible, fermer, filieres, type, idFili
   const programmes = [{ id: null, nom: t('app.bibliotheque.toutesFilieres') }, ...filieres.map((f) => ({ id: f.id, nom: f.nom }))];
   const voir = t('app.bibliotheque.voir', { count: nombre });
   return (
-    <Feuille visible={visible} fermer={fermer} style={{ maxHeight: '88%' }}>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, gap: 16 }} keyboardShouldPersistTaps="handled">
-        <Text className="font-demi text-lg text-lettre" accessibilityRole="header">{t('app.bibliotheque.filtres')}</Text>
+    <Feuille visible={visible} titre={t('app.bibliotheque.filtres')} fermer={fermer} style={{ maxHeight: '88%' }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, gap: 16 }} keyboardShouldPersistTaps="handled">
         <Rangee etiquette={t('app.bibliotheque.type')} options={types} valeur={type} onChoisir={onType} />
         <Rangee etiquette={t('app.bibliotheque.filiere')} options={programmes} valeur={idFiliere} onChoisir={onFiliere} />
         <Appui onPress={onEffacer} accessibilityRole="button" accessibilityLabel={t('app.bibliotheque.effacerFiltres')} className="min-h-12 justify-center">

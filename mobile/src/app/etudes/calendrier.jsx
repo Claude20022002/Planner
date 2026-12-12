@@ -15,8 +15,7 @@ import { textesEtudes } from '../../etudes/textes';
 import { useEcranEtudes } from '../../etudes/useEcranEtudes';
 import { duAu } from '../../quand';
 import { useTheme } from '../../theme';
-import Appui from '../../ui/Appui';
-import Icone from '../../ui/Icone';
+import BoutonEntete from '../../ui/BoutonEntete';
 import { couleursRoue } from '../../ui/rafraichir';
 
 const CLE = 'etudes.calendrier';
@@ -51,14 +50,7 @@ export default function EcranCalendrier() {
   }, [router]);
 
   const retour = (
-    <Appui
-      onPress={() => (router.canGoBack() ? router.back() : router.replace('/etudes'))}
-      accessibilityRole="button"
-      accessibilityLabel={t('app.commun.retour')}
-      className="w-11 h-11 items-center justify-center"
-    >
-      <Icone de={ArrowLeft} couleur={theme.couleurs.surCadre} />
-    </Appui>
+    <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/etudes'))} />
   );
 
   const vide = Boolean(

@@ -160,7 +160,7 @@ export default function Apercu() {
       : t(mode === 'externe' ? 'app.document.telechargerOuvrir' : 'app.document.telecharger', { taille: poids });
 
   return (
-    <Ecran titre={meta.titre} retour={retour} espaces={false}>
+    <Ecran titre={t('app.document.titre')} retour={retour} espaces={false}>
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
         <View className="gap-3 px-4 pb-8 pt-4">
           <Text className="font-demi text-lg leading-6 text-lettre">{meta.titre}</Text>

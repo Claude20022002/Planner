@@ -1,8 +1,9 @@
 // Rôle : règles de la cascade d'apparition des listes et des cartes (avenant 2, § 10) : 40 ms entre deux éléments, au premier affichage d'un écran seulement.
+import { DUREE_RAPIDE_MS } from './mouvement';
 
 /** Décalage entre deux éléments, durée de chacun, rang à partir duquel ils arrivent tous ensemble */
 export const PAS_CASCADE_MS = 40;
-export const DUREE_APPARITION_MS = 150;
+export const DUREE_APPARITION_MS = DUREE_RAPIDE_MS;
 export const RANG_MAX = 4;
 /** Départ de l'élément : 12 px plus bas, en fondu */
 export const DECALAGE_PX = 12;

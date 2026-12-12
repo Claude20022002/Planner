@@ -1,4 +1,5 @@
 // Rôle : mesures et règles de la barre d'onglets flottante (avenant 2, § 10, revue après l'essai du 9 déc.) ; sans écran, donc testées seules.
+import { DUREE_RAPIDE_MS } from '../ui/mouvement';
 
 /** Onglets de la barre, dans l'ordre ; compte, bibliothèque et jeux n'y sont pas (href nul dans le layout) */
 export const ONGLETS_VISIBLES = ['index', 'semaine', 'scan', 'etudes', 'ressources'];
@@ -31,13 +32,14 @@ export const RESSORT_PASTILLE = { damping: 22, stiffness: 260, mass: 0.7 };
 /*
  * Rebond de l'icône, à la manière de la barre de Facebook (chef, 9 déc.) : l'icône s'enfonce sous le
  * doigt, puis, quand l'onglet devient actif, monte un peu au-dessus de sa taille et s'y repose avec un
- * léger rebond. Moins de 400 ms en tout ; rien si le téléphone demande moins de mouvement.
+ * léger rebond. Enfoncée et montée durent la durée rapide de la charte ; rien si le téléphone demande
+ * moins de mouvement.
  */
 export const REBOND = {
   enfonce: 0.86, // taille sous le doigt
   sommet: 1.18, // taille au plus haut du rebond
-  dureeEnfonce: 90,
-  dureeMontee: 110,
+  dureeEnfonce: DUREE_RAPIDE_MS,
+  dureeMontee: DUREE_RAPIDE_MS,
   ressort: { damping: 9, stiffness: 320, mass: 0.6 }, // retour à 1 : un petit dépassement visible
 };
 

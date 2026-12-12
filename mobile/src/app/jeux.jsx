@@ -4,7 +4,7 @@ import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Pencil from 'lucide-react-native/icons/pencil';
 import Ecran, { Message } from '../board/Ecran';
@@ -81,7 +81,7 @@ export default function Jeux() {
   };
 
   return (
-    <Ecran titre={t('app.activites.titre')} espaces={false} retour={<BoutonEntete icone={ChevronLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
+    <Ecran titre={t('app.activites.titre')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }} scrollIndicatorInsets={{ bottom: margeBas }} refreshControl={<RefreshControl refreshing={rafraichit} onRefresh={() => { setRafraichit(true); charger(); }} {...couleursRoue(couleurs)} />}>
         <Scene>
           <View className="flex-1 flex-row items-end gap-3 px-4 pb-4">

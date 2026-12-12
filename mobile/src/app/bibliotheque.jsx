@@ -4,7 +4,7 @@ import { RefreshControl, ScrollView, Text, TextInput, View } from 'react-native'
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Search from 'lucide-react-native/icons/search';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import X from 'lucide-react-native/icons/x';
@@ -169,7 +169,7 @@ export default function Bibliotheque() {
 
   if (liensEcole.ferme) {
     return (
-      <Ecran titre={t('app.onglets.bibliotheque')} espaces={false} retour={<BoutonEntete icone={ChevronLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
+      <Ecran titre={t('app.onglets.bibliotheque')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
         <EtatLecture etat="echec" phrase={t('app.bibliotheque.indisponible')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={lireLiens} />
       </Ecran>
     );
@@ -182,7 +182,7 @@ export default function Bibliotheque() {
   const cartes = vue === 'documents' ? lot.liste.filter((document) => document.type !== 'archive') : lot.liste;
 
   return (
-    <Ecran titre={t('app.onglets.bibliotheque')} espaces={false} retour={<BoutonEntete icone={ChevronLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
+    <Ecran titre={t('app.onglets.bibliotheque')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: margeBas }}
         keyboardShouldPersistTaps="handled"

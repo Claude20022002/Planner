@@ -72,7 +72,8 @@ test('le Compte, ouvert depuis l\'avatar, a un bouton retour', () => {
   const compte = lire('app', 'compte.jsx');
   expect(compte).toMatch(/espaces=\{false\}/);
   expect(compte).toMatch(/BoutonEntete/);
-  expect(compte).toMatch(/ChevronLeft/);
+  // La même flèche de retour que les autres écrans (audit MOB-15, G10-8)
+  expect(compte).toMatch(/icone=\{ArrowLeft\}/);
   expect(compte).toMatch(/router\.back\(\)/);
 });
 

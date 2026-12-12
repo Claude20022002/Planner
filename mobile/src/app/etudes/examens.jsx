@@ -13,8 +13,7 @@ import { useEcranEtudes } from '../../etudes/useEcranEtudes';
 import { remplir, textesEtudes } from '../../etudes/textes';
 import { deA, heure } from '../../quand';
 import { useTheme } from '../../theme';
-import Appui from '../../ui/Appui';
-import Icone from '../../ui/Icone';
+import BoutonEntete from '../../ui/BoutonEntete';
 import { couleursRoue } from '../../ui/rafraichir';
 
 const CLE = 'etudes.examens';
@@ -71,14 +70,7 @@ export default function EcranExamens() {
   const surTirer = useCallback(() => recharger({ silencieux: true }), [recharger]);
 
   const retour = (
-    <Appui
-      onPress={() => (router.canGoBack() ? router.back() : router.replace('/etudes'))}
-      accessibilityRole="button"
-      accessibilityLabel={t('app.commun.retour')}
-      className="w-11 h-11 items-center justify-center"
-    >
-      <Icone de={ArrowLeft} couleur={couleurs.surCadre} />
-    </Appui>
+    <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/etudes'))} />
   );
 
   const classes = donnees ? trierExamens(donnees.tous || []) : null;

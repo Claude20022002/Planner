@@ -55,9 +55,8 @@ export default function PanneauFiltres({
   const puces = (ids, cleTexte) => ids.map((id) => ({ id, nom: t(`app.stages.${cleTexte}.${id}`) }));
   const voir = nombre === 1 ? t('app.stages.voirUneOffre') : t('app.stages.voirOffres', { count: nombre });
   return (
-    <Feuille visible={visible} fermer={fermer} style={{ maxHeight: '88%' }}>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, gap: 16 }} keyboardShouldPersistTaps="handled">
-        <Text className="font-demi text-lg text-lettre" accessibilityRole="header">{t('app.stages.filtres')}</Text>
+    <Feuille visible={visible} titre={t('app.stages.filtres')} fermer={fermer} style={{ maxHeight: '88%' }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, gap: 16 }} keyboardShouldPersistTaps="handled">
         <Rangee
           etiquette={t('app.stages.ville')}
           options={[{ id: null, nom: t('app.stages.toutesVilles') }, ...villes.map((nom) => ({ id: nom, nom }))]}

@@ -222,6 +222,7 @@ const fr = {
       },
     },
     document: {
+      titre: 'Document',
       telecharger: 'Télécharger ({{taille}})',
       lire: 'Lire',
       ouvrirAvec: 'Ouvrir avec…',
@@ -910,6 +911,7 @@ const en = {
       },
     },
     document: {
+      titre: 'Document',
       telecharger: 'Download ({{taille}})',
       lire: 'Read',
       ouvrirAvec: 'Open with…',

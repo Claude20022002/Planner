@@ -10,9 +10,8 @@ import Ecran, { Message } from '../../../board/Ecran';
 import { cleErreur, idValide, lireClasse, libelleAuteur, libelleEtat, MOTIFS, peutRetirer, peutSignaler } from '../../../questions/logique';
 import { chargerFil, retirerQuestion, signalerQuestion } from '../../../questions/api';
 import { textesQuestions } from '../../../questions/textes';
-import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
-import Icone from '../../../ui/Icone';
+import BoutonEntete from '../../../ui/BoutonEntete';
 import { SqueletteCarte } from '../../../ui/Squelette';
 import { jourEtHeure } from '../../../quand';
 
@@ -71,7 +70,6 @@ function PanneauSignalement({ tx, envoi, erreur, message, transmis, onEnvoyer, o
 export default function FilDeQuestion() {
   const router = useRouter();
   const { i18n } = useTranslation();
-  const { couleurs } = useTheme();
   const margeBas = useSafeAreaInsets().bottom;
   const params = useLocalSearchParams();
   const tx = textesQuestions(i18n.language).questions;
@@ -164,9 +162,7 @@ export default function FilDeQuestion() {
   };
 
   const retour = (
-    <Appui onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityRole="button" accessibilityLabel={tx.retour} className="w-11 h-11 items-center justify-center">
-      <Icone de={ArrowLeft} couleur={couleurs.surCadre} />
-    </Appui>
+    <BoutonEntete icone={ArrowLeft} libelle={tx.retour} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
   );
 
   return (

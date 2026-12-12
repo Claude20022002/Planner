@@ -31,7 +31,8 @@ export default function Ecran({ titre, droite, retour, espaces = true, ecole = e
             className={detail || retour ? 'flex-1 font-gras text-xl text-lettre' : 'flex-1 font-gras text-3xl text-lettre'}
             accessibilityRole="header"
             maxFontSizeMultiplier={1.4}
-            numberOfLines={1}
+            // Un titre long ou agrandi tient sur deux lignes à la racine ; un détail garde son en-tête court
+            numberOfLines={detail || retour ? 1 : 2}
           >
             {titre}
           </Text>

@@ -1,6 +1,6 @@
 // Rôle : jeu Terminal Linux sur téléphone, défi en haut et console sombre en bas.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -124,10 +124,10 @@ export default function Terminal() {
           {defis.map((d, i) => {
             const actif = d.id === courantId;
             return (
-              <Pressable key={d.id} onPress={() => setChoisi(d.id)} className={`h-12 min-w-12 flex-row items-center justify-center gap-1.5 rounded-commande border px-2 ${actif ? 'border-accent bg-cellule' : 'border-filet'}`} accessibilityRole="button" accessibilityState={{ selected: actif }} accessibilityLabel={`${i + 1}. ${d.titre}${reussis.has(d.id) ? `, ${t('app.terminal.reussi')}` : ''}`}>
+              <Appui key={d.id} onPress={() => setChoisi(d.id)} className={`h-12 min-w-12 flex-row items-center justify-center gap-1.5 rounded-commande border px-2 ${actif ? 'border-accent bg-cellule' : 'border-filet'}`} accessibilityRole="button" accessibilityState={{ selected: actif }} accessibilityLabel={`${i + 1}. ${d.titre}${reussis.has(d.id) ? `, ${t('app.terminal.reussi')}` : ''}`}>
                 <View className="h-2 w-2 rounded-pilule border border-filet" style={reussis.has(d.id) ? { backgroundColor: couleurs.enCours, borderColor: couleurs.enCours } : undefined} />
                 <Text className={`font-gras text-base ${actif ? 'text-lettre' : 'text-lettre-attenuee'}`}>{i + 1}</Text>
-              </Pressable>
+              </Appui>
             );
           })}
         </ScrollView>
