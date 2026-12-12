@@ -68,6 +68,6 @@ Les équipements numérotés (EDT-07) et les stocks (STK-01) viennent après : l
 
 | N° | Question | Proposition |
 |---|---|---|
-| 1 | Qui traite : un nouveau rôle « service technique », ou le droit donné à un compte du personnel ? | un nouveau rôle, « service technique » : ces personnes n'ont pas à voir les données des étudiants |
+| 1 | Qui traite : un nouveau rôle « service technique », ou le droit donné à un compte du personnel ? | **validé (chef, 12 déc.)** : un nouveau rôle, « service technique » ; ces personnes ne voient pas les données des étudiants. Il s'ajoutera aux douze rôles d'ADM-01, par migration, à l'ouverture du chantier |
 | 2 | Les étudiants signalent-ils ? | oui, si l'école l'active ; éteint au départ |
 | 3 | Quand ? | après le mobile et la planification ; le lot a seul suffit pour un essai |

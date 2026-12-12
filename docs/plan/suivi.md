@@ -6,6 +6,21 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 12 décembre 2026, 14 h 44 (coordinateur)
+
+**L'application mobile, à quatre en parallèle**, sans fichier commun :
+
+| Qui | Quoi | Fiche |
+|---|---|---|
+| session de la version C | lots 7 à 9 et 12 de l'audit ; lots 3 à 6 commités en local (`90d80d7f`), à relire et à pousser | [MOB-12](missions/mob-12-finir-version-c.md) |
+| **Alexis** | #437, puis le rôle enseignant (MOB-02), puis l'appel sans réseau (MOB-08) ; la version B s'arrête | [MOB-02, MOB-08](missions/mob-02-mob-08-enseignant.md) |
+| **Whissy** | la construction pour Android (MOB-03), l'essai sur téléphone (MOB-01), le retour sur une séance ; la version A s'arrête là où elle est | [fonctions](missions/mob-whissy-fonctions.md) |
+| **Codex** | G6-9, document refusé, puis le délai de lecture (plan visé) | [délai](missions/bib-07a-delai-lecture.md) |
+
+**Agent de Cursor**, à son retour : recette de la version C, puis accessibilité du site ([fiche](missions/cursor-recette-et-accessibilite.md)). **RLufwa** : #504 et #505, puis contribution continue.
+
+**Au chef** : remettre le dépôt en public, puis la protection de `main` ; envoyer #391 et `feat/mob-ab-c`.
+
 ## État au 12 décembre 2026, 14 h 01 (coordinateur)
 
 **Décisions du chef** : studio comme nOS dans le style de Planner ; un report s'accompagne d'une autre disponibilité ; réajustement (E7) avant « À placer » et le verrou (E5) ; code moderne et OWASP pour tous ; tickets (RES-01) au plan seulement ([decisions.md](decisions.md)).
@@ -462,8 +477,10 @@ Qui travaille sur quoi, module par module. Tenu par le **coordinateur** ([organi
 | EDT, IAG | corrections de la relecture du 7 déc. (décisions A et B, ordre 1, 2, 9, 3, carte `retirer`, génération en lot), conception seule ; ensuite **IAG-02 en parallèle chez Codex** (chef, 9 déc.) et studio inspiré de nOS, rien copié | session de l'étude EDT-09 ; Codex pour IAG-02 | **#467** (`etude/edt-09-corrections-relecture-7-dec`, `6d44cd86`) | relue **prête** ; au chef pour visa : questions 29, G6, G7, G8 (durée de garde), 30 ; IAG-02 : ligne à part ci-dessous | 9 déc. : prête, PR ouverte | — |
 | IAG, EDT | IAG-02 (réajustement automatique, cache, consignes du studio) puis EDT-09 (écran du studio), conception seule | **RLufwa** et sa session Claude Code (demande du chef du 12 déc.) | `etude/iag-02-reajustement-cache`, puis `etude/edt-09-studio-inspire`, depuis `main` | **#504** (`60e1454f`) et **#505** (`08582e29`) ouvertes ; relues : **à corriger**, puis au chef | 12 déc. 13 h 25 | [fiche](missions/iag-02-edt-09-planification-assistee.md) |
 | plusieurs | contribution continue et autonome | **RLufwa** et sa session Claude Code (chef, 12 déc.) | ses branches, trois PR ouvertes au plus | [fiche](missions/rlufwa-contribution-continue.md) écrite, prompt à remettre par le chef | — |
+| MOB | MOB-02 rôle enseignant, MOB-08 appel sans réseau ; #437 d'abord | **Alexis** et son agent (chef, 12 déc.) | `feat/mob-02-serveur`, `feat/mob-02-ecrans`, `feat/mob-08-telephone` | plan visé, à faire | — | [fiche](missions/mob-02-mob-08-enseignant.md) |
+| MOB | MOB-03 construction Android, MOB-01 essai sur téléphone, retour sur une séance | **Whissy** et son agent (chef, 12 déc.) | depuis `feat/mob-ab-c` | à faire | — | [fiche](missions/mob-whissy-fonctions.md) |
+| MOB, UIX | recette de la version C, UIX-03 accessibilité du site | agent de Cursor, à son retour | `doc/mob-12-recette`, `test/uix-03-axe-parcours` | message déposé | — | [fiche](missions/cursor-recette-et-accessibilite.md) |
 | QUA | QUA-15 : les tests d'intégration du serveur ne vieillissent plus (dates du jeu d'essai), M | **Codex** | `fix/qua-15-tests-dates-memoire` | **fusionnée** (#473, `8c981ccb`, 11 déc.) ; suite verte au 5 janv. 2027 en CI (essai #476) ; le seuil de mémoire reste hors du code | 11 déc. : close | [qua-15](missions/qua-15-tests-dates-memoire.md) |
-| MOB | MOB-02 rôle enseignant dans l'application (bloc D) | Alexis et son agent (chef, 9 déc.) | #450 (`doc/mob-02-enseignant`, plan) | **en pause (chef, 12 déc.)** ; plan écrit, à compléter par le skill `conception-mobile` ; questions 2, 3, 5, 7, 8, 12 et 13 au chef ; pas de code avant le plan validé (L : chef). **Relu par la session de MOB-13 : à corriger** (§ 4.6 : nom réservé `seancesDeLEnseignant`, `expo-sqlite` sans visa, tableau du § 5) ; code d'Alexis gardé (`feat/mob-02-*`, `feat/mob-08-*`, `feat/mob-01-essai-telephone`, sans PR) | 9 déc. : relecture déposée dans la boîte d'Alexis (lot 0 de MOB-13) | [mob-13](missions/mob-13-finir-application.md) |
 | MOB | **MOB-13** finir l'application mobile : feuille de route, lots 0 à 7 (validée par le chef le 9 déc., avenant 1) | plusieurs (voir la fiche) | #469 (`doc/mob-finir-application`, `f133aeb1`) | #469 **fusionnée** (`f1a2b25e`) ; **#472** (SDK 58) relue : à corriger, un essai sur émulateur ou téléphone avant la fusion ; **#470** (MOB-06) relue : **prête**, fusion après #472 | 9 déc. 23 h 20 : #472 et #470 relues | [mob-13](missions/mob-13-finir-application.md) |
 | MOB | **MOB-12a** version A de l'application (« Maintenant ») | Whissy et sa session | #471 (`feat/mob-version-a`, plan `628b0e43`) | **plan validé** le 9 déc. (coordinateur, à la demande du chef) ; Whissy gère sa branche et ses plans ; la coordination ne relit que l'entrée sur `main` ; rebase après #472 | 9 déc. 22 h 50 : plan validé | [mob-13](missions/mob-13-finir-application.md) |
 | MOB | **MOB-12** version C et test A/B/C | session de la version C (fiche 19) ; agent de Cursor (sans éditeur) | #457 (`feat/mob-ab-c`, brouillon) ; #468 (Whissy, Mes cours et supports, base `feat/mob-ab-c`) | coordonnée par la session de sa fiche 19 ; absences de l'agent de Cursor acceptées par l'intégratrice (`2a2372c5`), cache des semaines `db283edf` **relu par le coordinateur : bon** (consigne et périmètre tenus, 16 tests relancés, neutre OK) ; reste un import circulaire `absences.js` et `diagrammesAbsences.js` (avertissement de Metro) ; ligne « Co-authored-by: Cursor » sur 54 commits de la branche, **au chef** ; #468 fusionnée dans C (`713e0c03`) : **Q11 déposée chez Cursor** (12 h 49 ; retrait des étagères, moitié de M3 ; les liens attendent S3), après son lot en cours (frise, offres, import circulaire déjà corrigé dans `semainesAbsences.js`, non commités) | 10 déc. : `db283edf` bon ; Q11 remise | plan `mob-ab-c-version-c.md` |
@@ -635,7 +652,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [UIX-02](modules/UIX-interface.md) | Vocabulaire des écrans selon le profil de l'école (classe et non groupe, matière et… | 5 | M | à faire |  |
 | [UIX-03](modules/UIX-interface.md) | Accessibilité AA | 3 | M | en partie |  |
 | [UIX-04](modules/UIX-interface.md) | Arabe complet | 6 | XL | à faire |  |
-| [UIX-05](modules/UIX-interface.md) | Ton des messages du serveur | 3 | M | à faire |  |
+| [UIX-05](modules/UIX-interface.md) | Ton des messages du serveur | 3 | M | fait (#264, 26 nov.) |  |
 | [UIX-06](modules/UIX-interface.md) | Style unifié entre les pages anciennes et récentes | 3 | M | fait : UIX-06a (#185), UIX-06b (#199) et UIX-06c (#245, 21 nov.) fusionnées | #185, #199, #245 |
 | [UIX-06a](modules/UIX-interface.md) | Pilote web : marque mosaïque, connexion/navigation et Personnes | libre | — | fait : #185 fusionnée le 16 nov. | #185 |
 | [UIX-06b](modules/UIX-interface.md) | Référentiel pédagogique : Filières, Groupes, Modules et Enseignements | libre | L | fait : #199 fusionnée le 18 nov. | #199 |
