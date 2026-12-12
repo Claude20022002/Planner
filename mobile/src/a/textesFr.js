@@ -97,6 +97,18 @@ export const fr = {
     refuse: 'Les notifications sont refusées pour cette application : autorisez-les dans les réglages du téléphone.',
     indisponible: 'Indisponible dans cette version d’essai de l’application.',
   },
+  coursPage: {
+    seances: 'Prochaines séances',
+    aucuneSeance: 'Aucune séance prévue dans les quatre prochaines semaines.',
+    supports: 'Supports',
+    aucunSupport: 'Aucun support publié pour ce cours.',
+    lien: 'lien',
+    garde: 'gardé sur ce téléphone',
+    bibliotheque: 'Documents du module',
+    bibliothequeAide: 'Dans la Bibliothèque de l’école',
+    erreur: 'Impossible de charger ce cours. Vérifiez la connexion.',
+    erreurSupport: 'Ce support ne s’ouvre pas. Réessayez, ou demandez-le à l’enseignant.',
+  },
   recherche: {
     effacer: 'Effacer la recherche',
   },

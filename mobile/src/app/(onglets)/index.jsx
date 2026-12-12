@@ -64,7 +64,8 @@ export default function Maintenant() {
   const glisse = useGlisseJours(setChoisi);
 
   const ouvrirSeance = (s) => {
-    if (s.courseCode) router.push({ pathname: '/module/[code]', params: { code: s.courseCode, nom: s.course } });
+    // La page du cours, jusqu'à la page d'une séance (seance/[id], étape 5)
+    if (s.courseCode) router.push({ pathname: '/cours/[classe]', params: { classe: s.courseCode, nom: s.course } });
   };
   const actions = {
     scanner: () => router.push('/scanner'),

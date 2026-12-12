@@ -97,6 +97,18 @@ export const en = {
     refuse: 'Notifications are turned off for this app: allow them in the phone settings.',
     indisponible: 'Not available in this test version of the app.',
   },
+  coursPage: {
+    seances: 'Upcoming classes',
+    aucuneSeance: 'No class scheduled in the next four weeks.',
+    supports: 'Resources',
+    aucunSupport: 'No resources published for this course.',
+    lien: 'link',
+    garde: 'kept on this phone',
+    bibliotheque: 'Module documents',
+    bibliothequeAide: 'In the school library',
+    erreur: 'This course could not be loaded. Check the connection.',
+    erreurSupport: 'This resource does not open. Try again, or ask the teacher for it.',
+  },
   recherche: {
     effacer: 'Clear the search',
   },

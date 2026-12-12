@@ -1,114 +1,122 @@
-import { Fragment, useCallback, useEffect, useState } from 'react';
-import { Linking, Pressable, ScrollView, Text } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Linking, RefreshControl, Text } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Ecran, { Message } from '../../board/Ecran';
-import { chargerEspaceCours, chargerSondages, lienSupport } from '../../api/donnees';
+import CalendarDays from 'lucide-react-native/icons/calendar-days';
+import FileText from 'lucide-react-native/icons/file-text';
+import Library from 'lucide-react-native/icons/library';
+import Link2 from 'lucide-react-native/icons/link-2';
+import { formatDayLabel } from '../../../../shared/session.js';
+import { chargerSondages, lienSupport } from '../../api/donnees';
 import SondagesOuverts from '../../cours/SondagesOuverts';
-import Etagere, { Couverture, useLargeurCouverture } from '../../bibliotheque/Etagere';
 import { dejaTelecharge, formatDe, formatTaille } from '../../documents/fichiers';
-import { CIBLE_TACTILE, creerStyles, espace, lineColor, useTheme } from '../../theme';
-
-// « idCours-idGroupe » (l'écran se rouvre depuis une notification ou un lien)
-const CLASSE = /^(\d{1,10})-(\d{1,10})$/;
+import '../../a/textes';
+import { motsSeance } from '../../a/CarteSeance';
+import { Echec, Fraicheur, Squelette } from '../../a/Etats';
+import { casseNormale, lieuSeance } from '../../a/fil';
+import Ligne, { Groupe } from '../../a/Ligne';
+import Page from '../../a/Page';
+import { seancesDuCours } from '../../a/pageCours';
+import { useStyleA } from '../../a/style';
+import useCours from '../../a/useCours';
 
 /**
- * Un de mes cours (docs/archives/plans/espace-de-cours.md, lot E-5) : les supports que mes enseignants ont
- * publiés pour ma classe, section par section, rangés comme les documents d'un module. Un document
- * s'ouvre dans la fiche habituelle (téléchargement, lecture hors connexion) ; un lien, dans le
- * navigateur du téléphone. Les sondages ouverts de l'enseignant (lot EC-9) passent en tête.
+ * Page d'un cours, version A (plan mob-version-a.md, § 4.2 et question 18 ; décision de Whissy du
+ * 12 déc. : un cours ouvre toujours sa page, même sans espace de classe). En tête, le nom du cours,
+ * sans code (question 10). Puis ses prochaines séances (date, heures, statut en mot, lieu,
+ * enseignant), lues aussi sans réseau ; les sondages ouverts de la classe (lot EC-9, composant
+ * encore à l'ancien style) ; ses supports, section par section, quand la classe a un espace : un
+ * document s'ouvre dans la fiche habituelle (téléchargement, lecture hors connexion), un lien dans
+ * le navigateur. En bas, les documents du module dans la Bibliothèque.
+ * Adresse : « idCours-idGroupe » (aussi le lien des notifications) ou le code du cours.
  */
-export default function CoursDeLaClasse() {
-  const { couleurs } = useTheme();
-  const styles = useStyles();
-  const { t } = useTranslation();
+export default function PageCours() {
+  const { t, i18n } = useTranslation();
   const router = useRouter();
-  const largeur = useLargeurCouverture();
-  const margeBas = useSafeAreaInsets().bottom;
-  const { classe, nom, ligne } = useLocalSearchParams();
-  const [, idCours, idGroupe] = (typeof classe === 'string' && CLASSE.exec(classe)) || [];
-  const [espaceCours, setEspace] = useState(null);
-  const [erreur, setErreur] = useState(!idCours);
+  const { textes, palette } = useStyleA();
+  const { classe: parametre, nom: nomLien } = useLocalSearchParams();
+  const { donnees, etat, recharger, rafraichir } = useCours(parametre);
+  const [erreurSupport, setErreurSupport] = useState(false);
   const [sondages, setSondages] = useState([]);
-  const couleur = lineColor(typeof ligne === 'string' && ligne ? ligne : undefined);
 
-  useEffect(() => {
-    if (!idCours) return;
-    chargerEspaceCours(idCours, idGroupe).then(setEspace, () => setErreur(true));
-  }, [idCours, idGroupe]);
+  const maintenant = useMemo(() => new Date(), [donnees]); // eslint-disable-line react-hooks/exhaustive-deps
+  const seances = useMemo(() => (donnees ? seancesDuCours(donnees.seances, donnees.code, maintenant) : []), [donnees, maintenant]);
+  const titre = donnees?.nom ?? (typeof nomLien === 'string' ? nomLien : '');
+  const classe = donnees?.classe;
 
   // Interrupteur de l'école éteint ou lecture en échec : pas de sondage, le cours s'affiche quand même
   const chargerLesSondages = useCallback(() => {
-    if (!idCours) return;
-    chargerSondages(idCours, idGroupe).then((d) => setSondages(d?.actif ? d.sondages : []), () => setSondages([]));
-  }, [idCours, idGroupe]);
+    if (!classe) return;
+    chargerSondages(classe.id_cours, classe.id_groupe).then((d) => setSondages(d?.actif ? d.sondages : []), () => setSondages([]));
+  }, [classe]);
   useEffect(chargerLesSondages, [chargerLesSondages]);
 
+  const quand = (s) => `${formatDayLabel(s.date, i18n.language, { weekday: 'short', month: 'short' })}, ${s.startLabel} – ${s.endLabel}`;
+  const detailSeance = (s) => {
+    const { statut } = motsSeance(s, maintenant);
+    return [statut ? t(`a.seance.${statut}`) : null, lieuSeance(t, s), s.teacher ? casseNormale(s.teacher) : null].filter(Boolean).join(' · ');
+  };
+
   const ouvrir = async (s) => {
+    setErreurSupport(false);
     if (s.type === 'lien') {
       try {
         const url = await lienSupport(s.id_support);
         if (/^https?:\/\//.test(url)) await Linking.openURL(url);
       } catch {
-        setErreur(true);
+        setErreurSupport(true);
       }
       return;
     }
     router.push({
       pathname: '/document/[id]',
-      params: { id: `classe-${s.id_support}`, support: String(s.id_support), titre: s.titre, mime: s.type_mime ?? '', taille: String(s.taille ?? ''), ligne: typeof ligne === 'string' ? ligne : '' },
+      params: { id: `classe-${s.id_support}`, support: String(s.id_support), titre: s.titre, mime: s.type_mime ?? '', taille: String(s.taille ?? '') },
     });
   };
 
-  const fermer = (
-    <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={styles.fermer} accessibilityRole="button" accessibilityLabel={t('app.commun.retour')}>
-      <MaterialCommunityIcons name="arrow-left" size={24} color={couleurs.surCadre} />
-    </Pressable>
-  );
-  const titre = espaceCours?.classe.nom_cours ?? (typeof nom === 'string' ? nom : '');
+  const support = (s) => {
+    const lien = s.type === 'lien';
+    const format = lien ? t('a.coursPage.lien') : formatDe(s.type_mime).format;
+    const garde = !lien && Boolean(dejaTelecharge({ id: `classe-${s.id_support}`, file_size: s.taille, mime_type: s.type_mime }));
+    const detail = [format, lien ? null : formatTaille(s.taille), garde ? t('a.coursPage.garde') : null].filter(Boolean).join(' · ');
+    return <Ligne key={s.id_support} icone={lien ? Link2 : FileText} libelle={s.titre} detail={detail} onPress={() => ouvrir(s)} />;
+  };
+
+  let contenu;
+  if (!donnees) contenu = etat.erreur ? <Echec message={t('a.coursPage.erreur')} reessayer={() => recharger()} /> : <Squelette cartes={2} />;
+  else
+    contenu = (
+      <>
+        <Groupe titre={t('a.coursPage.seances')}>
+          {seances.length ? seances.map((s) => <Ligne key={s.id} icone={CalendarDays} libelle={quand(s)} detail={detailSeance(s)} />) : <Text style={textes.attenue}>{t('a.coursPage.aucuneSeance')}</Text>}
+        </Groupe>
+        <SondagesOuverts sondages={sondages} onRecharger={chargerLesSondages} />
+        {donnees.espace?.sections.length ? (
+          donnees.espace.sections.map((section) => (
+            <Groupe key={section.id_section} titre={section.titre}>
+              {section.supports.map(support)}
+            </Groupe>
+          ))
+        ) : (
+          <Groupe titre={t('a.coursPage.supports')}>
+            <Text style={textes.attenue}>{t('a.coursPage.aucunSupport')}</Text>
+          </Groupe>
+        )}
+        {erreurSupport ? (
+          <Text style={textes.attenue} accessibilityLiveRegion="polite">
+            {t('a.coursPage.erreurSupport')}
+          </Text>
+        ) : null}
+        {donnees.code ? (
+          <Ligne icone={Library} libelle={t('a.coursPage.bibliotheque')} detail={t('a.coursPage.bibliothequeAide')} onPress={() => router.push({ pathname: '/module/[code]', params: { code: donnees.code, nom: titre } })} />
+        ) : null}
+      </>
+    );
 
   return (
-    <Ecran titre={espaceCours?.classe.code_cours ?? t('app.bibliotheque.mesCours')} droite={fermer} espaces={false}>
-      <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }}>
-        {titre ? <Text style={styles.nom}>{titre}</Text> : null}
-        <SondagesOuverts sondages={sondages} onRecharger={chargerLesSondages} />
-        {erreur ? <Message>{t('app.bibliotheque.coursIndisponible')}</Message> : null}
-        {!espaceCours && !erreur ? <Message discret>{t('app.commun.chargement')}</Message> : null}
-        {espaceCours?.sections.length === 0 ? <Message>{t('app.bibliotheque.aucunSupport')}</Message> : null}
-        {espaceCours?.sections.map((section) => (
-          <Fragment key={section.id_section}>
-            <Text style={styles.section} accessibilityRole="header">{section.titre}</Text>
-            <Etagere accessibilityLabel={section.titre}>
-            {section.supports.map((s) => {
-              const lien = s.type === 'lien';
-              const format = lien ? t('app.bibliotheque.lien') : formatDe(s.type_mime).format;
-              const local = !lien && Boolean(dejaTelecharge({ id: `classe-${s.id_support}`, file_size: s.taille, mime_type: s.type_mime }));
-              return (
-                <Couverture
-                  key={s.id_support}
-                  titre={s.titre}
-                  etiquette={local ? `${format} ✓` : format}
-                  pied={lien ? '' : formatTaille(s.taille)}
-                  couleur={couleur}
-                  largeur={largeur}
-                  onPress={() => ouvrir(s)}
-                  accessibilityLabel={[s.titre, format, lien ? null : formatTaille(s.taille)].filter(Boolean).join(', ')}
-                />
-              );
-            })}
-            </Etagere>
-          </Fragment>
-        ))}
-      </ScrollView>
-    </Ecran>
+    <Page titre={titre} refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={rafraichir} tintColor={palette.accent} colors={[palette.accent]} />}>
+      <Fraicheur le={etat.le} horsLigne={etat.horsLigne} />
+      {contenu}
+    </Page>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  fermer: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
-  nom: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 18, textTransform: t.capitales, letterSpacing: espace(t, 1), paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4 },
-  // Même titre de section que l'onglet Bibliothèque
-  section: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneau, fontSize: 14, textTransform: t.capitales, letterSpacing: espace(t, 1.2), paddingHorizontal: 16, paddingTop: 20, paddingBottom: 6 },
-}));

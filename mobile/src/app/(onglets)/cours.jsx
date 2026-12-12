@@ -10,6 +10,7 @@ import { formatDayLabel } from '../../../../shared/session.js';
 import '../../a/textes';
 import Carte from '../../a/Carte';
 import { SEUIL_RECHERCHE, filtrerCours, listeCours } from '../../a/cours';
+import { parametreDuCours } from '../../a/pageCours';
 import { Echec, Fraicheur, Squelette, Vide } from '../../a/Etats';
 import Initiales, { initiales } from '../../a/Initiales';
 import Recherche from '../../a/Recherche';
@@ -19,9 +20,9 @@ import useMesCours from '../../a/useMesCours';
 /**
  * Mes cours, deuxième onglet de la version A (plan mob-version-a.md, § 4.2 ; réponses de Whissy du
  * 10 déc.) : les cours de l'étudiant, celui qui vient le plus tôt d'abord, chacun avec sa prochaine
- * séance et le nombre de supports publiés. Un cours qui a un espace de classe ouvre sa page de
- * classe ; sinon, la page de son module (documents de la bibliothèque). Sans réseau, la copie
- * gardée sur le téléphone, avec son heure. Côté étudiant : l'enseignant suit le lot 2 du socle.
+ * séance et le nombre de supports publiés. Un cours ouvre toujours sa page de A (cours/[classe],
+ * décision du 12 déc.). Sans réseau, la copie gardée sur le téléphone, avec son heure. Côté
+ * étudiant : l'enseignant suit le lot 2 du socle.
  * Chaque cours porte ses initiales dans un carré d'accent atténué (A24), masqué quand le texte du
  * téléphone dépasse 150 % : le carré est décoratif, le nom passe avant ; au-delà de 8 cours, une
  * recherche par le nom, avec l'état « aucun résultat » (A26, RI-27).
@@ -49,10 +50,8 @@ export default function MesCours() {
     return t('a.cours.prochain', { quand: moment });
   };
 
-  const ouvrir = (c) => {
-    if (c.classe) router.push({ pathname: '/cours/[classe]', params: { classe: c.classe, nom: c.nom } });
-    else router.push({ pathname: '/module/[code]', params: { code: c.code, nom: c.nom } });
-  };
+  // Un cours ouvre toujours sa page de A, par sa classe ou par son code (question 18, 12 déc.)
+  const ouvrir = (c) => router.push({ pathname: '/cours/[classe]', params: { classe: parametreDuCours(c), nom: c.nom } });
 
   let contenu;
   if (liste === null) contenu = etat.erreur ? <Echec message={t('a.cours.erreur')} reessayer={() => recharger()} /> : <Squelette />;
