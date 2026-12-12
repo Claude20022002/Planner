@@ -34,6 +34,24 @@ Sur une installation neuve, sans StudyLib ni historique de supports, un enseigna
 | 7 | Quel niveau de reprise apporter au navigateur ? | Vérifier d’abord la reprise avec le gestionnaire de téléchargement du navigateur sur MinIO. Si sa reprise échoue après expiration du lien, faire valider le renouvellement de l’URL côté web et son périmètre avant de déclarer N3 satisfait. L’application mobile réutilise le renouvellement et les plages déjà présents. | Retenue le 11 déc. Essai sur MinIO avant de déclarer N3 satisfait. Si l’expiration empêche la reprise, soumettre le renouvellement côté web avant de le coder. | Recette N3 |
 | 8 | Faut-il borner les dépôts natifs simultanés ? Chaque envoi garde jusqu'à 21 Mo pendant le transfert, puis le décodage ajoute environ 67 Mo. La limite de 30 par heure et par compte ne borne pas la simultanéité. | Borner les dépôts natifs en cours pour tout le serveur, avec 429 au-delà, avant d'activer le chemin natif. | Retenue le 12 déc. : **2 dépôts natifs en cours au plus** pour tout le serveur, 429 au-delà. | Activation |
 
+### Avenant de la question 8 : borne des dépôts natifs en cours
+
+**Visé par le coordinateur le 12 déc.** Il précise la décision du chef du même jour : au plus 2 dépôts natifs en cours, 429 au-delà.
+
+- **Où et quand.** La borne est tenue dans `backend/services/cours/depotSupport.js`. La place se prend dans `preparerDepot`, après le droit, la longueur et la forme du corps, et avant la lecture du corps (`lireCorpsNatif`). Elle se rend une seule fois : à la fin de la réponse ou à la coupure du client (événements `finish` et `close` de la réponse). Elle se rend aussi si une erreur survient entre la prise de la place et la réponse, y compris une erreur passée par `next(err)`.
+- **Chemin natif seulement** (`stockageNatif()`). Le chemin historique, par StudyLib, ne prend aucune place et ne reçoit jamais ce 429.
+1. **Réponse.** 429 au format commun : `{ message: "Trop de dépôts en cours sur le serveur : réessayez dans une minute.", code: "DEPOTS_EN_COURS" }`. Rien ne change sur le site, qui affiche déjà le message du serveur.
+2. **Sans `Retry-After`**, car le moment où une place se libère n'est pas connu.
+3. **Compteur en mémoire du processus**, sans migration. La borne vaut pour une instance du serveur, ce que disent le contrat et `DEPLOIEMENT.md`. Avec deux instances, il faudrait revoir ce point.
+4. **Le limiteur des 30 dépôts par heure reste devant**, contre l'abus. Un 429 « serveur occupé » compte donc dans les 30. Le contrat le dit.
+5. **Une constante, 2**, sans variable d'environnement.
+
+**Tests**, dans `espaceCoursNatif.test.js`, à prouver mordants en retirant la borne :
+
+- un troisième dépôt pendant que deux corps sont en cours de lecture reçoit 429, sans rien écrire ;
+- la place se rend après un succès, un refus 400, un refus 413, une coupure du client et une erreur passée par `next(err)` ;
+- en chemin historique, aucun 429 de cette borne.
+
 ## 4. Solution
 
 ### Choisir le service de stockage du cours
