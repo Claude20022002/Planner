@@ -53,3 +53,26 @@ export const listeCours = ({ seances = [], classes = [], supports = {}, maintena
       return a.nom.localeCompare(b.nom);
     });
 };
+
+/** Au-delà de ce nombre de cours, Mes cours propose une recherche (A26 du plan, § 4.4) */
+export const SEUIL_RECHERCHE = 8;
+
+// Sans accents ni capitales : « algebre » trouve « Algèbre 1 »
+const plier = (texte) =>
+  String(texte ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase();
+
+/**
+ * Cours dont le nom contient chacun des mots cherchés, dans l'ordre de la liste (A26). Une
+ * recherche vide rend la liste entière. Règle pure.
+ */
+export const filtrerCours = (liste, requete) => {
+  const mots = plier(requete).split(/\s+/).filter(Boolean);
+  if (!mots.length) return liste;
+  return liste.filter((c) => {
+    const nom = plier(c.nom);
+    return mots.every((m) => nom.includes(m));
+  });
+};

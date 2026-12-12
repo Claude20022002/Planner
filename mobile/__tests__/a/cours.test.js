@@ -1,8 +1,9 @@
 /**
  * Liste de Mes cours (version A, src/a/cours.js) : union des séances et des classes par code de
- * cours, prochaine séance, classe à ouvrir, nombre de supports et tri. Données fictives.
+ * cours, prochaine séance, classe à ouvrir, nombre de supports et tri ; recherche par le nom (A26).
+ * Données fictives.
  */
-import { listeCours } from '../../src/a/cours';
+import { SEUIL_RECHERCHE, filtrerCours, listeCours } from '../../src/a/cours';
 
 const maintenant = new Date(2026, 11, 10, 12, 0);
 const seance = (code, nom, jour, heure, autres = {}) => {
@@ -65,5 +66,20 @@ describe('Mes cours (version A)', () => {
       maintenant,
     });
     expect(liste.map((c) => c.nom)).toEqual(['Zoologie', 'Biologie', 'Arts', 'Histoire']);
+  });
+});
+
+describe('recherche dans Mes cours (A26)', () => {
+  const liste = [{ nom: 'Algèbre 1' }, { nom: 'Anglais général' }, { nom: 'Histoire de l’art' }];
+
+  test('sans accents ni capitales, chaque mot doit se trouver dans le nom', () => {
+    expect(filtrerCours(liste, 'algebre').map((c) => c.nom)).toEqual(['Algèbre 1']);
+    expect(filtrerCours(liste, 'GÉNÉ angl').map((c) => c.nom)).toEqual(['Anglais général']);
+    expect(filtrerCours(liste, 'chimie')).toEqual([]);
+  });
+
+  test('une recherche vide rend la liste entière ; le seuil est de 8 cours', () => {
+    expect(filtrerCours(liste, '   ')).toBe(liste);
+    expect(SEUIL_RECHERCHE).toBe(8);
   });
 });

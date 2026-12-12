@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { I18nManager, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { I18nManager, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -9,8 +9,10 @@ import { aujourdhui } from '../../../../shared/dates.js';
 import { formatDayLabel } from '../../../../shared/session.js';
 import '../../a/textes';
 import Carte from '../../a/Carte';
-import { listeCours } from '../../a/cours';
+import { SEUIL_RECHERCHE, filtrerCours, listeCours } from '../../a/cours';
 import { Echec, Fraicheur, Squelette, Vide } from '../../a/Etats';
+import Initiales, { initiales } from '../../a/Initiales';
+import Recherche from '../../a/Recherche';
 import { ESPACE, useStyleA, useTailleIcone } from '../../a/style';
 import useMesCours from '../../a/useMesCours';
 
@@ -20,6 +22,9 @@ import useMesCours from '../../a/useMesCours';
  * séance et le nombre de supports publiés. Un cours qui a un espace de classe ouvre sa page de
  * classe ; sinon, la page de son module (documents de la bibliothèque). Sans réseau, la copie
  * gardée sur le téléphone, avec son heure. Côté étudiant : l'enseignant suit le lot 2 du socle.
+ * Chaque cours porte ses initiales dans un carré d'accent atténué (A24), masqué quand le texte du
+ * téléphone dépasse 150 % : le carré est décoratif, le nom passe avant ; au-delà de 8 cours, une
+ * recherche par le nom, avec l'état « aucun résultat » (A26, RI-27).
  */
 
 export default function MesCours() {
@@ -30,8 +35,12 @@ export default function MesCours() {
   const taille = useTailleIcone();
   const { donnees, etat, recharger, rafraichir } = useMesCours();
   const Fleche = I18nManager.isRTL ? ChevronLeft : ChevronRight;
+  const avecInitiales = useWindowDimensions().fontScale < 1.5;
 
   const liste = useMemo(() => (donnees ? listeCours({ ...donnees, maintenant: new Date() }) : null), [donnees]);
+  const [requete, setRequete] = useState('');
+  const avecRecherche = !!liste && (liste.length > SEUIL_RECHERCHE || requete !== '');
+  const trouves = useMemo(() => (liste && avecRecherche ? filtrerCours(liste, requete) : liste), [liste, avecRecherche, requete]);
   const jour = aujourdhui();
 
   const quand = (s) => {
@@ -48,12 +57,14 @@ export default function MesCours() {
   let contenu;
   if (liste === null) contenu = etat.erreur ? <Echec message={t('a.cours.erreur')} reessayer={() => recharger()} /> : <Squelette />;
   else if (liste.length === 0) contenu = <Vide message={t('a.cours.vide')} action={t('a.cours.voirMaintenant')} onAction={() => router.navigate('/')} />;
+  else if (trouves.length === 0) contenu = <Vide message={t('a.cours.aucunResultat', { requete: requete.trim() })} action={t('a.recherche.effacer')} onAction={() => setRequete('')} />;
   else
-    contenu = liste.map((c) => {
+    contenu = trouves.map((c) => {
       const supports = typeof c.supports === 'number' ? t('a.cours.supports', { count: c.supports }) : null;
       return (
         <Carte key={c.code} onPress={() => ouvrir(c)} accessibilityLabel={[c.nom, quand(c.prochaine), supports].filter(Boolean).join(', ')}>
           <View style={styles.ligne}>
+            {avecInitiales ? <Initiales texte={initiales(c.nom)} forme="carre" echelleMax={1.3} /> : null}
             <View style={styles.corps}>
               <Text style={textes.titreCarte}>{c.nom}</Text>
               <Text style={c.prochaine ? textes.texte : textes.attenue}>{quand(c.prochaine)}</Text>
@@ -75,6 +86,12 @@ export default function MesCours() {
           {t('a.cours.titre')}
         </Text>
         <Fraicheur le={etat.le} horsLigne={etat.horsLigne} />
+        {avecRecherche ? <Recherche valeur={requete} onChange={setRequete} libelle={t('a.cours.rechercher')} /> : null}
+        {avecRecherche && requete.trim() && trouves.length ? (
+          <Text style={textes.petit} accessibilityLiveRegion="polite">
+            {t('a.cours.resultats', { count: trouves.length })}
+          </Text>
+        ) : null}
         {contenu}
       </ScrollView>
       {/* Sous l'heure et les icônes du téléphone, le fond de l'écran : le contenu ne passe pas dessous */}
@@ -87,6 +104,6 @@ const styles = StyleSheet.create({
   ecran: { flex: 1 },
   barreEtat: { position: 'absolute', top: 0, left: 0, right: 0 },
   contenu: { paddingHorizontal: ESPACE.m, paddingBottom: ESPACE.l, gap: ESPACE.m },
-  ligne: { flexDirection: 'row', alignItems: 'center', gap: ESPACE.s },
+  ligne: { flexDirection: 'row', alignItems: 'center', gap: ESPACE.m },
   corps: { flex: 1, gap: ESPACE.xs },
 });

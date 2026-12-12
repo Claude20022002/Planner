@@ -81,6 +81,13 @@ export const en = {
     vide: 'No courses yet: your timetable is empty.',
     voirMaintenant: 'See my day',
     erreur: 'Your courses could not be loaded. Check the connection.',
+    rechercher: 'Search for a course',
+    aucunResultat: 'No course matches “{{requete}}”.',
+    resultats_one: '{{count}} course found',
+    resultats_other: '{{count}} courses found',
+  },
+  recherche: {
+    effacer: 'Clear the search',
   },
   etats: {
     chargement: 'Loading',

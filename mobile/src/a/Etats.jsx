@@ -46,8 +46,9 @@ export function Echec({ message, reessayer }) {
 
 export function Vide({ message, action, onAction }) {
   const { textes } = useStyleA();
+  // Annoncé quand il paraît : après une recherche, « aucun résultat » se lit sans chercher (RI-27)
   return (
-    <View style={styles.message}>
+    <View style={styles.message} accessibilityLiveRegion="polite">
       <Text style={textes.attenue}>{message}</Text>
       {action ? <Pilule libelle={action} variante="secondaire" onPress={onAction} /> : null}
     </View>

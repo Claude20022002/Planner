@@ -81,6 +81,13 @@ export const fr = {
     vide: 'Aucun cours pour l’instant : votre emploi du temps est vide.',
     voirMaintenant: 'Voir ma journée',
     erreur: 'Impossible de charger vos cours. Vérifiez la connexion.',
+    rechercher: 'Rechercher un cours',
+    aucunResultat: 'Aucun cours ne correspond à « {{requete}} ».',
+    resultats_one: '{{count}} cours trouvé',
+    resultats_other: '{{count}} cours trouvés',
+  },
+  recherche: {
+    effacer: 'Effacer la recherche',
   },
   etats: {
     chargement: 'Chargement',
