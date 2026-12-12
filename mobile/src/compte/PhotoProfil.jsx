@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Image, Text, View } from 'react-native';
 import Appui from '../ui/Appui';
 import ErreurAnnoncee from '../ui/ErreurAnnoncee';
+import confirmer from '../ui/confirmer';
 import { choisirPhoto, initialesDe, lirePhoto, retirerPhoto } from './photo';
 
 /** La photo reste sur ce téléphone. Changer de compte montre les initiales de l'autre étudiant. */
@@ -37,6 +38,14 @@ export default function PhotoProfil({ utilisateur, textes }) {
     setMessage('');
   };
 
+  const demanderRetrait = () => confirmer({
+    titre: textes.retirerPhotoQuoi,
+    message: textes.retirerPhotoSuite,
+    annuler: textes.annuler,
+    action: textes.retirer,
+    surAction: retirer,
+  });
+
   return (
     <View className="items-center px-4 pb-2 pt-4">
       <Appui
@@ -55,7 +64,7 @@ export default function PhotoProfil({ utilisateur, textes }) {
       {identifiant ? <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{identifiant}</Text> : null}
       {utilisateur?.niveau ? <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{utilisateur.niveau}</Text> : null}
       {uri ? (
-        <Appui onPress={retirer} accessibilityRole="button" accessibilityLabel={textes.retirerPhoto} className="mt-1 min-h-12 items-center justify-center px-4">
+        <Appui onPress={demanderRetrait} accessibilityRole="button" accessibilityLabel={textes.retirerPhoto} className="mt-1 min-h-12 items-center justify-center px-4">
           <Text className="font-texte text-base text-annule">{textes.retirerPhoto}</Text>
         </Appui>
       ) : null}

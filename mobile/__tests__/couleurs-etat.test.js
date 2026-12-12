@@ -107,8 +107,8 @@ describe('roue, interrupteurs et messages d\'erreur', () => {
   });
 
   test('aucun texte n\'est écrit en orange, sauf l\'état « bloquée » d\'une demande (G2-9, G7-5, G7-9, G9-10)', () => {
-    // idee.jsx attend le lot 6 (G8-10), idees/index.jsx le lot 5 (G8-9)
+    // idee.jsx attend le lot 6 (G8-10)
     const orange = sources.filter(({ code }) => /\btext-reporte\b/.test(code)).map((f) => f.nom).sort();
-    expect(orange).toEqual(['app/idee.jsx', 'app/idees/index.jsx', 'documents/demandes.js']);
+    expect(orange).toEqual(['app/idee.jsx', 'documents/demandes.js']);
   });
 });

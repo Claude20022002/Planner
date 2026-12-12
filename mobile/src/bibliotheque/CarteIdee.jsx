@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Appui from '../ui/Appui';
+import ErreurAnnoncee from '../ui/ErreurAnnoncee';
 
-export default function CarteIdee({ idee, onRetirer, retrait = false }) {
+export default function CarteIdee({ idee, onRetirer, retrait = false, echec = '' }) {
   const { t } = useTranslation();
   const [deplie, setDeplie] = useState(false);
   const filiere = typeof idee.filiere === 'string' ? idee.filiere : idee.filiere?.code;
@@ -38,6 +39,7 @@ export default function CarteIdee({ idee, onRetirer, retrait = false }) {
           <Text className="font-demi text-sm text-accent">{t('app.bibliotheque.retirerIdee')}</Text>
         </Appui>
       ) : null}
+      <ErreurAnnoncee>{echec}</ErreurAnnoncee>
     </View>
   );
 }

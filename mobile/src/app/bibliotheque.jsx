@@ -11,17 +11,18 @@ import X from 'lucide-react-native/icons/x';
 import Ecran from '../board/Ecran';
 import { chargerFilieres, listerDocumentsBibliotheque, listerLiensEcole, listerMesDepots, retirerDocumentBibliotheque } from '../api/donnees';
 import BlocLiens from '../bibliotheque/BlocLiens';
+import CarteDocument from '../bibliotheque/CarteDocument';
 import { affichageLiens } from '../bibliotheque/liensEcole';
 import PanneauFiltres from '../bibliotheque/PanneauFiltres';
 import { aArchive, listeEnCache, poidsConnu } from '../bibliotheque/lire';
 import { ecrireCache, lireCache } from '../cache';
-import { formatTaille } from '../documents/fichiers';
 import { ouvrirAdresse } from '../espaces/ouvrir';
 import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import BoutonEntete from '../ui/BoutonEntete';
 import Icone from '../ui/Icone';
 import EtatLecture from '../ui/EtatLecture';
+import confirmer from '../ui/confirmer';
 import { couleursRoue } from '../ui/rafraichir';
 
 const DELAI_MS = 350;
@@ -32,26 +33,6 @@ function Puce({ actif, libelle, onPress }) {
     <Appui onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: actif }} className={`min-h-12 justify-center rounded-pilule px-4 ${actif ? 'bg-accent' : 'border border-filet'}`}>
       <Text className={`font-demi text-base ${actif ? 'text-sur-accent' : 'text-lettre'}`}>{libelle}</Text>
     </Appui>
-  );
-}
-
-function Carte({ document, onOuvrir, onRetirer, retrait, t }) {
-  const poids = poidsConnu(document.fichier?.taille) ? formatTaille(document.fichier.taille) : '';
-  const type = document.type ? t(`app.bibliotheque.types.${document.type}`, { defaultValue: document.type }) : '';
-  const statut = document.statut && document.statut !== 'publie' ? t(`app.bibliotheque.statuts.${document.statut}`, { defaultValue: '' }) : '';
-  const lignes = [type, document.cours?.code_cours, document.annee_concernee, poids, statut].filter(Boolean);
-  return (
-    <View className="mx-4 mb-3 gap-1 rounded-petit bg-cellule p-4">
-      <Appui onPress={onOuvrir} accessibilityRole="button" accessibilityLabel={[document.titre, ...lignes].filter(Boolean).join(', ')} className="min-h-12 gap-1">
-        <Text className="font-demi text-base leading-6 text-lettre">{document.titre}</Text>
-        {lignes.map((ligne, index) => <Text key={`${index}-${ligne}`} className="font-texte text-sm text-lettre-attenuee">{ligne}</Text>)}
-      </Appui>
-      {document.mine ? (
-        <Appui onPress={onRetirer} disabled={retrait} accessibilityRole="button" accessibilityLabel={t('app.bibliotheque.retirer')} className="min-h-12 justify-center">
-          <Text className="font-demi text-sm text-accent">{t('app.bibliotheque.retirer')}</Text>
-        </Appui>
-      ) : null}
-    </View>
   );
 }
 
@@ -69,7 +50,7 @@ export default function Bibliotheque() {
   const [filieres, setFilieres] = useState([]);
   const [lot, setLot] = useState({ liste: [], page: 1, suite: false, total: 0 });
   const [etat, setEtat] = useState({ chargement: true, erreur: false, horsLigne: false, heure: '', suite: false, rafraichit: false });
-  const [retrait, setRetrait] = useState(null);
+  const [retrait, setRetrait] = useState({ enCours: null, echec: null });
   const [liensEcole, setLiensEcole] = useState({ ferme: false, liens: [] });
 
   useEffect(() => {
@@ -167,16 +148,23 @@ export default function Bibliotheque() {
 
   const retirer = async (document) => {
     if (!document.mine) return;
-    setRetrait(document.uid);
+    setRetrait({ enCours: document.uid, echec: null });
     try {
       await retirerDocumentBibliotheque(document.uid);
       setLot((actuel) => ({ ...actuel, liste: actuel.liste.filter((item) => item.uid !== document.uid) }));
+      setRetrait({ enCours: null, echec: null });
     } catch {
-      setEtat((e) => ({ ...e, erreur: true }));
-    } finally {
-      setRetrait(null);
+      setRetrait({ enCours: null, echec: document.uid });
     }
   };
+  // Le retrait efface le fichier : on le confirme en nommant le document (RI-07)
+  const demanderRetrait = (document) => confirmer({
+    titre: t('app.bibliotheque.retirerQuoi', { titre: document.titre }),
+    message: t('app.bibliotheque.retirerDocumentSuite'),
+    annuler: t('app.commun.annuler'),
+    action: t('app.bibliotheque.retirer'),
+    surAction: () => retirer(document),
+  });
 
   if (liensEcole.ferme) {
     return (
@@ -255,11 +243,11 @@ export default function Bibliotheque() {
           )
         ) : null}
         {cartes.map((document) => (
-          <Carte key={document.uid} document={document} t={t} retrait={retrait === document.uid} onOuvrir={() => ouvrir(document)} onRetirer={() => retirer(document)} />
+          <CarteDocument key={document.uid} document={document} t={t} retrait={retrait.enCours === document.uid} echec={retrait.echec === document.uid} onOuvrir={() => ouvrir(document)} onRetirer={() => demanderRetrait(document)} />
         ))}
         {archives.length ? <Text className="px-4 pb-2 pt-5 font-demi text-base text-lettre" accessibilityRole="header">{t('app.bibliotheque.archives')}</Text> : null}
         {archives.map((document) => (
-          <Carte key={document.uid} document={document} t={t} retrait={retrait === document.uid} onOuvrir={() => ouvrir(document)} onRetirer={() => retirer(document)} />
+          <CarteDocument key={document.uid} document={document} t={t} retrait={retrait.enCours === document.uid} echec={retrait.echec === document.uid} onOuvrir={() => ouvrir(document)} onRetirer={() => demanderRetrait(document)} />
         ))}
         {lot.suite ? (
           <Appui onPress={() => charger(lot.page + 1, false)} accessibilityRole="button" className="min-h-12 items-center justify-center">

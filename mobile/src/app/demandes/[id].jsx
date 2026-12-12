@@ -16,6 +16,7 @@ import {
 import { lireDemande, lireDocumentDelivre, retirerDemande } from '../../documents/demandesApi';
 import Appui from '../../ui/Appui';
 import ErreurAnnoncee from '../../ui/ErreurAnnoncee';
+import confirmer from '../../ui/confirmer';
 import BoutonEntete from '../../ui/BoutonEntete';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 
@@ -127,6 +128,15 @@ export default function Suivi() {
     }
   };
 
+  // Le retrait est définitif côté serveur : on le confirme, et la question nomme la demande (RI-07)
+  const demanderRetrait = () => confirmer({
+    titre: tx.retirerQuoi(demande?.modele?.titre || tx.suivi),
+    message: tx.retirerSuite,
+    annuler: t('app.commun.annuler'),
+    action: tx.retirer,
+    surAction: retirer,
+  });
+
   const motif = motifDe(i18n.language, demande?.etat, demande);
   const peutRetirer = retraitPermis(demande?.etat);
 
@@ -151,7 +161,7 @@ export default function Suivi() {
         {peutRetirer ? (
           <View className="gap-2 px-4 pt-4">
             <Appui
-              onPress={retirer}
+              onPress={demanderRetrait}
               disabled={coupe}
               accessibilityRole="button"
               accessibilityState={{ disabled: coupe }}

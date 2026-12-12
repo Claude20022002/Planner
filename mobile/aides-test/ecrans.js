@@ -1,4 +1,5 @@
 // Rôle : aide des tests qui montent un écran entier : doublures communes (icônes, navigation, traduction en vrai français, mouvement), montage et recherche par étiquette lue.
+/* global __dirname */
 import fs from 'fs';
 import path from 'path';
 import React from 'react';

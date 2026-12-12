@@ -13,6 +13,7 @@ import { cleEchecIdee, reseauCoupe } from '../../bibliotheque/idee';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
+import confirmer from '../../ui/confirmer';
 
 export default function Idees() {
   const { t } = useTranslation();
@@ -22,7 +23,7 @@ export default function Idees() {
   const [chargement, setChargement] = useState(true);
   const [lecture, setLecture] = useState(null);
   const [suiteEchec, setSuiteEchec] = useState(false);
-  const [retrait, setRetrait] = useState({ id: null, message: '' });
+  const [retrait, setRetrait] = useState({ enCours: null, echec: null, message: '' });
 
   const charger = useCallback(() => {
     setChargement(true);
@@ -54,20 +55,27 @@ export default function Idees() {
   };
 
   const retirer = async (idee) => {
-    setRetrait({ id: idee.id, message: '' });
+    setRetrait({ enCours: idee.id, echec: null, message: '' });
     try {
       const etat = await Network.getNetworkStateAsync();
       if (reseauCoupe(etat)) {
-        setRetrait({ id: null, message: t('app.idee.retraitHorsLigne') });
+        setRetrait({ enCours: null, echec: idee.id, message: t('app.idee.retraitHorsLigne') });
         return;
       }
       await retirerIdee(idee.id);
       setIdees((actuel) => ({ ...actuel, liste: actuel.liste.filter((item) => item.id !== idee.id) }));
-      setRetrait({ id: null, message: '' });
+      setRetrait({ enCours: null, echec: null, message: '' });
     } catch (erreur) {
-      setRetrait({ id: null, message: t(`app.idee.${cleEchecIdee(erreur, 'retrait')}`) });
+      setRetrait({ enCours: null, echec: idee.id, message: t(`app.idee.${cleEchecIdee(erreur, 'retrait')}`) });
     }
   };
+  const demanderRetrait = (idee) => confirmer({
+    titre: t('app.bibliotheque.retirerQuoi', { titre: idee.title }),
+    message: t('app.bibliotheque.retirerIdeeSuite'),
+    annuler: t('app.commun.annuler'),
+    action: t('app.bibliotheque.retirerIdee'),
+    surAction: () => retirer(idee),
+  });
 
   return (
     <Ecran titre={t('app.rubriques.idees.titre')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
@@ -84,8 +92,7 @@ export default function Idees() {
         ) : null}
         {!chargement && !lecture && idees.liste.length === 0 ? <EtatLecture etat="vide" phrase={t('app.idees.vide')} discret /> : null}
         {suiteEchec ? <EtatLecture etat="echec" phrase={t('app.idees.suite')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={suivantes} /> : null}
-        {retrait.message ? <Text accessibilityLiveRegion="polite" className="px-4 font-demi text-base leading-6 text-reporte">{retrait.message}</Text> : null}
-        {idees.liste.map((idee) => <CarteIdee key={idee.id} idee={idee} onRetirer={retirer} retrait={retrait.id === idee.id} />)}
+        {idees.liste.map((idee) => <CarteIdee key={idee.id} idee={idee} onRetirer={demanderRetrait} retrait={retrait.enCours === idee.id} echec={retrait.echec === idee.id ? retrait.message : ''} />)}
         {idees.suite ? (
           <Appui onPress={suivantes} accessibilityRole="button" className="min-h-12 items-center justify-center">
             <Text className="font-demi text-sm text-accent">{t('app.bibliotheque.plusIdees')}</Text>

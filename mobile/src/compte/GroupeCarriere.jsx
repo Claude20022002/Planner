@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import ErreurAnnoncee from '../ui/ErreurAnnoncee';
+import confirmer from '../ui/confirmer';
 import {
   ajouterCv,
   enregistrerLinkedin,
@@ -68,6 +69,9 @@ export default function GroupeCarriere({ idUser, textes, langue }) {
     return '';
   };
 
+  /** Rien n'est effacé du téléphone avant la confirmation (RI-07) */
+  const demander = (titre, message, surAction) => confirmer({ titre, message, annuler: textes.annuler, action: textes.retirer, surAction });
+
   const choisirCv = async () => {
     setMessage('');
     const resultat = await ajouterCv(idUser);
@@ -112,11 +116,11 @@ export default function GroupeCarriere({ idUser, textes, langue }) {
             droite={textes.retirer}
             danger
             surGauche={choisirCv}
-            surDroite={async () => {
+            surDroite={() => demander(textes.retirerCvQuoi(cv.nom), textes.retirerCvSuite, async () => {
               await retirerCv(idUser);
               setCv(null);
               setMessage('');
-            }}
+            })}
           />
         </View>
       ) : (
@@ -136,12 +140,12 @@ export default function GroupeCarriere({ idUser, textes, langue }) {
             droite={textes.retirer}
             danger
             surGauche={ouvrirLeChamp}
-            surDroite={async () => {
+            surDroite={() => demander(textes.retirerLinkedinQuoi, textes.retirerLinkedinSuite, async () => {
               await retirerLinkedin(idUser);
               setLinkedin(null);
               setBrouillon('');
               setMessage('');
-            }}
+            })}
           />
         </View>
       ) : null}

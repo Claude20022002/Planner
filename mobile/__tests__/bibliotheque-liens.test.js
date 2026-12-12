@@ -29,7 +29,7 @@ jest.mock('../src/api/donnees', () => ({
   retirerDocumentBibliotheque: jest.fn(),
   listerLiensEcole: jest.fn(() => Promise.resolve({ data: [] })),
 }));
-for (const icone of ['chevron-left', 'search', 'sliders-horizontal', 'x']) jest.mock(`lucide-react-native/icons/${icone}`, () => () => null);
+for (const icone of ['chevron-left', 'circle-alert', 'search', 'sliders-horizontal', 'x']) jest.mock(`lucide-react-native/icons/${icone}`, () => () => null);
 global.IS_REACT_ACT_ENVIRONMENT = true;
 
 const { listerLiensEcole } = require('../src/api/donnees');

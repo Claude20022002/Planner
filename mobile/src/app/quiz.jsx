@@ -1,6 +1,6 @@
 // Rôle : partie ClassQuiz dans l'application, sans page web.
 import { useMemo } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { usePreventScreenCapture } from 'expo-screen-capture';
@@ -24,6 +24,7 @@ import { texteSurAction, useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import BoutonEntete from '../ui/BoutonEntete';
 import Icone from '../ui/Icone';
+import confirmer from '../ui/confirmer';
 import { Squelette } from '../ui/Squelette';
 
 /**
@@ -44,10 +45,7 @@ export default function Quiz() {
       icone={X}
       libelle={t('app.commun.fermer')}
       onPress={() =>
-        Alert.alert(t('app.quiz.quitter'), t('app.quiz.quitterAide'), [
-          { text: t('app.quiz.rester'), style: 'cancel' },
-          { text: t('app.commun.fermer'), style: 'destructive', onPress: sortir },
-        ])
+        confirmer({ titre: t('app.quiz.quitter'), message: t('app.quiz.quitterAide'), annuler: t('app.quiz.rester'), action: t('app.quiz.quitterAction'), surAction: sortir })
       }
     />
   );
