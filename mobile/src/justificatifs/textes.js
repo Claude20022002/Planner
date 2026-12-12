@@ -65,7 +65,7 @@ export const fr = {
       introuvable: 'Introuvable : la liste a peut-être changé. Revenez en arrière et rechargez.',
       dejaTraite: 'Ce justificatif est déjà traité.',
       seancesInvalides: 'Choisissez les absences que ce justificatif couvre (30 au plus).',
-      droitRequis: "Votre compte n'a pas le droit de faire cela. Voyez la scolarité.",
+      droitRequis: "Votre compte n'a pas le droit de faire cela. Adressez-vous à la scolarité.",
       tropLourd: 'Ce fichier est trop lourd : 5 Mo au plus.',
       typeRefuse: 'Ce type de fichier est refusé : envoyez une photo ou un PDF.',
       vide: 'Ce fichier est vide.',
