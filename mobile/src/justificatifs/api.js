@@ -1,5 +1,6 @@
 import { apiPlanner } from '../config';
 import { ErreurApi, entetesAuthentifies, planner } from '../api/client';
+import { lireFichierLocal } from './lecture';
 
 /**
  * Appels des justificatifs d'absence (VSC-03a, lot 2 ; contrat : docs/api/justificatifs.md). Le fichier part
@@ -42,11 +43,12 @@ const lireErreur = async (reponse) => {
 };
 
 /**
- * Dépose un justificatif pour ces absences. `fichier` : { uri, type } (photo réduite ou PDF choisi).
+ * Dépose un justificatif pour ces absences. `fichier` : { uri, type, octets } (photo réduite ou PDF choisi).
+ * Le fichier est lu et sa taille contrôlée avant tout envoi : une lecture ratée lève `LECTURE` sans rien envoyer.
  * Un jeton expiré est renouvelé par le client partagé (lecture de « mes dépôts »), puis l'envoi est rejoué une fois.
  */
-export const deposer = async (seances, { uri, type }) => {
-  const contenu = await (await fetch(uri)).blob();
+export const deposer = async (seances, { uri, type, octets }) => {
+  const contenu = await lireFichierLocal(uri, octets);
   let reponse = await envoyerUneFois(seances, contenu, type);
   if (reponse.status === 401) {
     await mesDepots();
