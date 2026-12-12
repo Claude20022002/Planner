@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import X from 'lucide-react-native/icons/x';
-import Ecran, { Message } from '../board/Ecran';
+import Ecran from '../board/Ecran';
 import { useAuth } from '../auth/AuthContext';
 import { chargerAlertes, chargerAnnonces, marquerAlertesLues } from '../api/donnees';
 import { alerteOuvrable, ecranDeLien } from '../alertes/liens';
@@ -15,6 +15,8 @@ import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import BoutonEntete from '../ui/BoutonEntete';
 import Icone from '../ui/Icone';
+import { classerLecture } from '../ui/EtatLecture';
+import EtatLecture from '../ui/EtatLecture';
 import { SqueletteListe } from '../ui/Squelette';
 
 export default function Alertes() {
@@ -25,25 +27,30 @@ export default function Alertes() {
   const margeBas = useSafeAreaInsets().bottom;
   const tx = textesAlertes(i18n.language);
   const [alertes, setAlertes] = useState(null);
-  const [horsLigne, setHorsLigne] = useState(false);
+  const [cause, setCause] = useState(null);
   const [annonces, setAnnonces] = useState(null);
+  const [essai, setEssai] = useState(0);
 
   useFocusEffect(
     useCallback(() => {
-      if (!utilisateur) return;
+      if (!utilisateur) return undefined;
+      let vivant = true;
       chargerAlertes(utilisateur.id_user, { nonLues: false })
         .then((liste) => {
+          if (!vivant) return;
           // Les points « non lue » restent visibles pendant cette lecture ; le serveur les note lues tout de suite
           setAlertes(liste);
-          setHorsLigne(false);
+          setCause(null);
           if (resteNonLue(liste)) marquerAlertesLues(utilisateur.id_user).catch(() => {});
         })
-        .catch(() => {
+        .catch((erreur) => {
+          if (!vivant) return;
           setAlertes([]);
-          setHorsLigne(true);
+          setCause(classerLecture(erreur) === 'horsLigne' ? 'horsLigne' : 'echec');
         });
-      chargerAnnonces().then(setAnnonces).catch(() => setAnnonces(null));
-    }, [utilisateur])
+      chargerAnnonces().then((liste) => vivant && setAnnonces(liste)).catch(() => vivant && setAnnonces(null));
+      return () => { vivant = false; };
+    }, [utilisateur, essai])
   );
 
   const dateCourte = (d) => new Date(d).toLocaleString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -93,7 +100,12 @@ export default function Alertes() {
         keyExtractor={(a) => String(a.id_notification)}
         contentContainerStyle={{ paddingBottom: margeBas + 16 }}
         ListHeaderComponent={enTete}
-        ListEmptyComponent={alertes ? <Message>{horsLigne ? tx.horsLigne : t('app.alertes.vide')}</Message> : <View className="px-4 pt-4"><SqueletteListe libelle={t('app.commun.chargement')} /></View>}
+        ListEmptyComponent={
+          alertes === null ? <View className="px-4 pt-4"><SqueletteListe libelle={t('app.commun.chargement')} /></View>
+            : cause === 'echec' ? <EtatLecture etat="echec" phrase={tx.erreur} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => setEssai((n) => n + 1)} />
+              : cause === 'horsLigne' ? <EtatLecture etat="horsLigne" phrase={tx.horsLigne} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => setEssai((n) => n + 1)} />
+                : <EtatLecture etat="vide" phrase={t('app.alertes.vide')} />
+        }
         renderItem={({ item: a }) => {
           const quand = dateCourte(a.createdAt || a.date_creation);
           const corps = (

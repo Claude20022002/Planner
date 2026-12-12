@@ -14,6 +14,7 @@ import { envoyerDemande, listerModelesDemandables } from '../../documents/demand
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
+import EtatLecture from '../../ui/EtatLecture';
 import { SqueletteListe } from '../../ui/Squelette';
 
 export default function Demander() {
@@ -26,6 +27,8 @@ export default function Demander() {
   const { empile } = dispositionDemande(width, fontScale);
   const [modeles, setModeles] = useState([]);
   const [chargement, setChargement] = useState(true);
+  const [echecModeles, setEchecModeles] = useState(false);
+  const [essai, setEssai] = useState(0);
   const [choisi, setChoisi] = useState(null);
   const [usage, setUsage] = useState('');
   const [coupe, setCoupe] = useState(false);
@@ -35,12 +38,13 @@ export default function Demander() {
   useEffect(() => {
     let vivant = true;
     Network.getNetworkStateAsync().then((etat) => { if (vivant) setCoupe(reseauCoupe(etat)); }).catch(() => {});
+    setEchecModeles(false);
     listerModelesDemandables().then(
       (reponse) => { if (vivant) { setModeles(demandesDe(reponse)); setChargement(false); } },
-      () => { if (vivant) setChargement(false); }
+      () => { if (vivant) { setEchecModeles(true); setChargement(false); } }
     );
     return () => { vivant = false; };
-  }, []);
+  }, [essai]);
 
   const envoyer = async () => {
     if (!choisi || envoi || coupe) return;
@@ -68,7 +72,8 @@ export default function Demander() {
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ paddingBottom: margeBas }} keyboardShouldPersistTaps="handled">
           {chargement ? <View className="px-4 pt-4"><SqueletteListe nombre={2} libelle={t('app.commun.chargement')} /></View> : null}
-          {!chargement && modeles.length === 0 ? <Message>{tx.aucunModele}</Message> : null}
+          {echecModeles ? <EtatLecture etat="echec" phrase={tx.erreur} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => { setChargement(true); setEssai((n) => n + 1); }} /> : null}
+          {!chargement && !echecModeles && modeles.length === 0 ? <EtatLecture etat="vide" phrase={tx.aucunModele} /> : null}
           <Text className="px-4 pt-4 font-texte text-sm text-lettre-attenuee">{tx.choix}</Text>
           <View accessibilityRole="radiogroup" className={empile ? 'gap-3 px-4 pt-2' : 'flex-row flex-wrap gap-3 px-4 pt-2'}>
             {modeles.map((modele) => {

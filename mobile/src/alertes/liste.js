@@ -16,8 +16,10 @@ export const textesAlertes = (langue) => ((langue || '').startsWith('en') ? en :
 
 const fr = {
   horsLigne: 'Hors connexion : les alertes s’afficheront quand le réseau reviendra.',
+  erreur: 'Les alertes n’ont pas pu s’afficher. Réessayez.',
 };
 
 const en = {
   horsLigne: 'No connection: alerts will show when you are back online.',
+  erreur: 'Alerts could not be loaded. Try again.',
 };

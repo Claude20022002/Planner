@@ -16,7 +16,7 @@ import {
 import { lireDemande, lireDocumentDelivre, retirerDemande } from '../../documents/demandesApi';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
-import { SqueletteListe } from '../../ui/Squelette';
+import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 
 function Frise({ etapes, tx, langue }) {
   return (
@@ -66,7 +66,8 @@ export default function Suivi() {
   const { empile } = dispositionDemande(width, fontScale);
   const [demande, setDemande] = useState(null);
   const [document, setDocument] = useState(null);
-  const [etat, setEtat] = useState({ chargement: Boolean(id), horsLigne: false, erreur: !id, heure: '' });
+  const [etat, setEtat] = useState({ chargement: Boolean(id), horsLigne: false, erreur: false, introuvable: !id, heure: '' });
+  const [essai, setEssai] = useState(0);
   const [ouvert, setOuvert] = useState(false);
   const [coupe, setCoupe] = useState(false);
   const [retrait, setRetrait] = useState('');
@@ -86,25 +87,27 @@ export default function Suivi() {
         setDemande(lue);
         setDocument(pret);
         ecrireCache(cleDemande(id), { demande: lue, document: pret });
-        setEtat({ chargement: false, horsLigne: false, erreur: false, heure: '' });
+        setEtat({ chargement: false, horsLigne: false, erreur: false, introuvable: false, heure: '' });
       },
-      async () => {
+      async (erreur) => {
         if (!vivant) return;
         const cache = await lireCache(cleDemande(id));
         if (!vivant) return;
         const copie = cache?.donnees;
+        const classe = classerLecture(erreur);
         setDemande(copie?.demande ?? null);
         setDocument(copie?.document ?? null);
         setEtat({
           chargement: false,
-          horsLigne: Boolean(copie?.demande),
-          erreur: !copie?.demande,
-          heure: heureCourte(cache?.le, i18n.language),
+          horsLigne: Boolean(copie?.demande) || (!copie?.demande && classe === 'horsLigne'),
+          erreur: !copie?.demande && classe === 'echec',
+          introuvable: !copie?.demande && classe === 'introuvable',
+          heure: copie?.demande ? heureCourte(cache?.le, i18n.language) : '',
         });
       }
     );
     return () => { vivant = false; };
-  }, [id, i18n.language]);
+  }, [id, i18n.language, essai]);
 
   const retirer = async () => {
     if (!retraitPermis(demande?.etat) || coupe) return;
@@ -129,9 +132,12 @@ export default function Suivi() {
   return (
     <Ecran titre={demande?.modele?.titre || tx.suivi} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas }}>
-        {etat.chargement ? <View className="px-4 pt-4"><SqueletteListe nombre={2} libelle={t('app.commun.chargement')} /></View> : null}
-        {etat.horsLigne ? <Message discret>{etat.heure ? tx.copieA(etat.heure) : tx.copie}</Message> : null}
-        {etat.erreur ? <Message>{tx.introuvable}</Message> : null}
+        {etat.chargement ? <EtatLecture etat="chargement" nombreSquelette={2} libelleChargement={t('app.commun.chargement')} /> : null}
+        {etat.horsLigne ? (
+          <EtatLecture etat="horsLigne" phrase={etat.heure ? tx.copieA(etat.heure) : tx.copie} heure={etat.heure || undefined} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => setEssai((n) => n + 1)} />
+        ) : null}
+        {etat.introuvable ? <EtatLecture etat="introuvable" phrase={tx.introuvable} /> : null}
+        {etat.erreur ? <EtatLecture etat="echec" phrase={tx.erreur} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => setEssai((n) => n + 1)} /> : null}
         {demande ? <Frise etapes={demande.etapes} tx={tx} langue={i18n.language} /> : null}
         {demande?.etat === 'bloquee' && motif?.texte ? (
           <View className="mx-4 gap-1 rounded-petit bg-cellule px-4 py-3">

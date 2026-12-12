@@ -8,7 +8,7 @@ import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Search from 'lucide-react-native/icons/search';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import X from 'lucide-react-native/icons/x';
-import Ecran, { Message } from '../board/Ecran';
+import Ecran from '../board/Ecran';
 import { chargerFilieres, listerDocumentsBibliotheque, listerLiensEcole, listerMesDepots, retirerDocumentBibliotheque } from '../api/donnees';
 import BlocLiens from '../bibliotheque/BlocLiens';
 import { affichageLiens } from '../bibliotheque/liensEcole';
@@ -21,7 +21,7 @@ import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import BoutonEntete from '../ui/BoutonEntete';
 import Icone from '../ui/Icone';
-import { SqueletteListe } from '../ui/Squelette';
+import EtatLecture from '../ui/EtatLecture';
 
 const DELAI_MS = 350;
 const cleCache = (vue) => (vue === 'depots' ? 'bibliotheque-depots' : 'bibliotheque-documents');
@@ -57,7 +57,7 @@ function Carte({ document, onOuvrir, onRetirer, retrait, t }) {
 export default function Bibliotheque() {
   const { couleurs } = useTheme();
   const margeBas = useSafeAreaInsets().bottom + 16;
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const [vue, setVue] = useState('documents');
   const [saisie, setSaisie] = useState('');
@@ -67,7 +67,7 @@ export default function Bibliotheque() {
   const [panneau, setPanneau] = useState(false);
   const [filieres, setFilieres] = useState([]);
   const [lot, setLot] = useState({ liste: [], page: 1, suite: false, total: 0 });
-  const [etat, setEtat] = useState({ chargement: true, erreur: false, horsLigne: false, rafraichit: false });
+  const [etat, setEtat] = useState({ chargement: true, erreur: false, horsLigne: false, heure: '', suite: false, rafraichit: false });
   const [retrait, setRetrait] = useState(null);
   const [liensEcole, setLiensEcole] = useState({ ferme: false, liens: [] });
 
@@ -115,16 +115,16 @@ export default function Bibliotheque() {
       };
       setLot((actuel) => (remplacer ? suivant : { ...suivant, liste: [...actuel.liste, ...data] }));
       if (remplacer) ecrireCache(cleCache(vue), { liste: data, total: suivant.total });
-      setEtat({ chargement: false, erreur: false, horsLigne: false, rafraichit: false });
+      setEtat({ chargement: false, erreur: false, horsLigne: false, heure: '', suite: false, rafraichit: false });
     } catch {
       if (!remplacer) {
-        setEtat((e) => ({ ...e, chargement: false, rafraichit: false }));
+        setEtat((e) => ({ ...e, chargement: false, suite: true, rafraichit: false }));
         return;
       }
       const cache = await lireCache(cleCache(vue));
       const liste = listeEnCache(cache);
       setLot({ liste, page: 1, suite: false, total: liste.length });
-      setEtat({ chargement: false, erreur: liste.length === 0, horsLigne: liste.length > 0, rafraichit: false });
+      setEtat({ chargement: false, erreur: liste.length === 0, horsLigne: liste.length > 0, heure: cache?.le ?? '', suite: false, rafraichit: false });
     }
   }, [vue, terme, type, idFiliere]);
 
@@ -139,7 +139,7 @@ export default function Bibliotheque() {
         const suivant = { liste: data, page: 1, suite: Boolean(reponse?.pagination?.hasNext), total: Number.isFinite(total) ? total : data.length };
         setLot(suivant);
         ecrireCache(cleCache(vue), { liste: data, total: suivant.total });
-        setEtat({ chargement: false, erreur: false, horsLigne: false, rafraichit: false });
+        setEtat({ chargement: false, erreur: false, horsLigne: false, heure: '', suite: false, rafraichit: false });
       },
       async () => {
         if (!vivant) return;
@@ -147,7 +147,7 @@ export default function Bibliotheque() {
         if (!vivant) return;
         const liste = listeEnCache(cache);
         setLot({ liste, page: 1, suite: false, total: liste.length });
-        setEtat({ chargement: false, erreur: liste.length === 0, horsLigne: liste.length > 0, rafraichit: false });
+        setEtat({ chargement: false, erreur: liste.length === 0, horsLigne: liste.length > 0, heure: cache?.le ?? '', suite: false, rafraichit: false });
       }
     );
     return () => { vivant = false; };
@@ -180,14 +180,21 @@ export default function Bibliotheque() {
   if (liensEcole.ferme) {
     return (
       <Ecran titre={t('app.onglets.bibliotheque')} espaces={false} retour={<BoutonEntete icone={ChevronLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
-        <Message>{t('app.bibliotheque.indisponible')}</Message>
+        <EtatLecture etat="echec" phrase={t('app.bibliotheque.indisponible')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={lireLiens} />
       </Ecran>
     );
   }
 
+  const filtresActifs = Boolean(type || idFiliere);
+  const langue = i18n?.language === 'en' ? 'en-GB' : 'fr-FR';
+  const heureCopie = etat.heure ? new Date(etat.heure).toLocaleString(langue, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+  const rien = !etat.chargement && !etat.erreur && lot.liste.length === 0;
+  const rechercheVide = rien && Boolean(terme);
+  const filtresVides = rien && !terme && filtresActifs;
+  const listeVide = rien && !etat.horsLigne && !terme && !filtresActifs;
+
   const archives = vue === 'documents' && aArchive(lot.liste) ? lot.liste.filter((document) => document.type === 'archive') : [];
   const cartes = vue === 'documents' ? lot.liste.filter((document) => document.type !== 'archive') : lot.liste;
-  const filtresActifs = Boolean(type || idFiliere);
 
   return (
     <Ecran titre={t('app.onglets.bibliotheque')} espaces={false} retour={<BoutonEntete icone={ChevronLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
@@ -227,10 +234,29 @@ export default function Bibliotheque() {
             </Appui>
           </>
         ) : null}
-        {etat.chargement ? <View className="px-4 pt-4"><SqueletteListe nombre={4} libelle={t('app.commun.chargement')} /></View> : null}
-        {etat.erreur ? <Message>{t('app.bibliotheque.indisponible')}</Message> : null}
-        {etat.horsLigne ? <Message>{t('app.bibliotheque.horsLigne')}</Message> : null}
-        {!etat.chargement && lot.liste.length === 0 ? <Message discret>{t('app.bibliotheque.vide')}</Message> : null}
+        {etat.chargement ? <EtatLecture etat="chargement" nombreSquelette={4} libelleChargement={t('app.commun.chargement')} /> : null}
+        {etat.erreur ? <EtatLecture etat="echec" phrase={t('app.bibliotheque.indisponible')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => charger(1, true)} /> : null}
+        {etat.horsLigne ? (
+          <EtatLecture
+            etat="horsLigne"
+            phrase={heureCopie ? t('app.bibliotheque.copieDu', { quand: heureCopie }) : t('app.bibliotheque.horsLigne')}
+            heure={etat.heure || undefined}
+            libelleReessayer={t('app.tableau.reessayer')}
+            onReessayer={() => charger(1, true)}
+          />
+        ) : null}
+        {!etat.chargement && !etat.erreur && !etat.horsLigne && lot.liste.length === 0 ? (
+          terme || filtresActifs ? (
+            <EtatLecture
+              etat="filtre"
+              phrase={terme ? t('app.bibliotheque.aucunDocument', { terme }) : t('app.bibliotheque.aucunFiltre')}
+              libelleEffacer={terme && !filtresActifs ? t('app.bibliotheque.effacer') : t('app.bibliotheque.effacerFiltres')}
+              onEffacer={() => { setSaisie(''); setTerme(''); setType(null); setIdFiliere(null); }}
+            />
+          ) : (
+            <EtatLecture etat="vide" phrase={t('app.bibliotheque.vide')} discret />
+          )
+        ) : null}
         {cartes.map((document) => (
           <Carte key={document.uid} document={document} t={t} retrait={retrait === document.uid} onOuvrir={() => ouvrir(document)} onRetirer={() => retirer(document)} />
         ))}
@@ -243,6 +269,7 @@ export default function Bibliotheque() {
             <Text className="font-demi text-sm text-accent">{t('app.bibliotheque.suite')}</Text>
           </Appui>
         ) : null}
+        {etat.suite ? <EtatLecture etat="echec" phrase={t('app.bibliotheque.suiteEchec')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => charger(lot.page + 1, false)} /> : null}
       </ScrollView>
       <PanneauFiltres
         visible={panneau}

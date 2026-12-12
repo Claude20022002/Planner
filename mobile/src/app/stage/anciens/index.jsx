@@ -6,14 +6,15 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Users from 'lucide-react-native/icons/users';
-import Ecran, { Message } from '../../../board/Ecran';
+import Ecran from '../../../board/Ecran';
 import { chargerAnciens, chargerFilieres, chargerMaFiche, retirerMaFiche } from '../../../api/donnees';
 import { cleEchecAncien, lienOuvrable } from '../../../stage/ancien';
 import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
 import BoutonEntete from '../../../ui/BoutonEntete';
 import Icone from '../../../ui/Icone';
-import { Squelette, SqueletteListe } from '../../../ui/Squelette';
+import EtatLecture from '../../../ui/EtatLecture';
+import { Squelette } from '../../../ui/Squelette';
 
 const VIDES = { recherche: '', filiere: '', promotion: '', secteur: '' };
 
@@ -150,9 +151,14 @@ export default function Anciens() {
             </View>
           </View>
         ) : null}
-        {fiches === undefined ? <View className="px-4"><SqueletteListe nombre={3} libelle={t('app.commun.chargement')} /></View> : null}
-        {cle ? <Message>{t(`app.anciens.${cle}`)}</Message> : null}
-        {fiches && !fiches.length && !cle ? <Message>{t('app.anciens.vide')}</Message> : null}
+        {fiches === undefined ? <EtatLecture etat="chargement" libelleChargement={t('app.commun.chargement')} /> : null}
+        {cle === 'erreur' ? <EtatLecture etat="echec" phrase={t('app.anciens.erreur')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => lire(1, filtres, true)} /> : null}
+        {cle === 'horsLigne' ? <EtatLecture etat="horsLigne" phrase={t('app.anciens.horsLigne')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => lire(1, filtres, true)} /> : null}
+        {fiches && !fiches.length && !cle ? (
+          filtres.recherche || filtres.filiere || filtres.promotion || filtres.secteur
+            ? <EtatLecture etat="filtre" phrase={t('app.anciens.aucunResultat')} libelleEffacer={t('app.anciens.effacerFiltres')} onEffacer={() => { setBrouillon(VIDES); setFiltres(VIDES); }} />
+            : <EtatLecture etat="vide" phrase={t('app.anciens.vide')} />
+        ) : null}
         {(fiches ?? []).map((fiche, index) => <Carte key={`${fiche.nom}-${fiche.promotion}-${index}`} fiche={fiche} />)}
         {suite ? (
           <Appui onPress={() => lire(page + 1, filtres, false)} accessibilityRole="button" className="min-h-12 items-center justify-center">

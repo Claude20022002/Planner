@@ -20,7 +20,7 @@ import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
 import BoutonEntete from '../../../ui/BoutonEntete';
 import Icone from '../../../ui/Icone';
-import { SqueletteListe } from '../../../ui/Squelette';
+import EtatLecture, { classerLecture } from '../../../ui/EtatLecture';
 
 export default function OffreDeStage() {
   const { id } = useLocalSearchParams();
@@ -29,7 +29,8 @@ export default function OffreDeStage() {
   const { couleurs } = useTheme();
   const margeBas = useSafeAreaInsets().bottom;
   const [offre, setOffre] = useState(null);
-  const [erreur, setErreur] = useState(false);
+  const [lecture, setLecture] = useState(null);
+  const [essai, setEssai] = useState(0);
   const [horsLigne, setHorsLigne] = useState(null);
   const [retours, setRetours] = useState([]);
   const { estGardee, basculer } = useOffresGardees();
@@ -41,6 +42,7 @@ export default function OffreDeStage() {
         if (!actif) return;
         setOffre(lue);
         setHorsLigne(null);
+        setLecture(null);
       })
       .catch(async (erreurRecue) => {
         if (!actif) return;
@@ -51,17 +53,18 @@ export default function OffreDeStage() {
           if (trouvee) {
             setOffre(trouvee);
             setHorsLigne(stock.le ?? true);
+            setLecture(null);
             return;
           }
         }
-        if (actif) setErreur(true);
+        if (actif) setLecture(classerLecture(erreurRecue));
       });
     // Les retours de la même entreprise, s'il y en a ; sans réseau, la section ne s'affiche pas
     chargerAvisStage().then((avis) => actif && setRetours(avis)).catch(() => {});
     return () => {
       actif = false;
     };
-  }, [id]);
+  }, [id, essai]);
 
   const retour = (
     <BoutonEntete icone={X} libelle={t('app.commun.fermer')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/stage/offres'))} />
@@ -85,8 +88,15 @@ export default function OffreDeStage() {
 
   return (
     <Ecran titre={t('app.stages.titre')} retour={retour} espaces={false}>
-      {erreur ? <Message>{t('app.stages.introuvable')}</Message> : null}
-      {!offre && !erreur ? <View className="px-4 pt-4"><SqueletteListe nombre={2} libelle={t('app.commun.chargement')} /></View> : null}
+      {lecture ? (
+        <EtatLecture
+          etat={lecture}
+          phrase={t(lecture === 'introuvable' ? 'app.stages.introuvable' : lecture === 'horsLigne' ? 'app.stages.horsLigneSansHeure' : 'app.stages.erreur')}
+          libelleReessayer={t('app.tableau.reessayer')}
+          onReessayer={() => setEssai((n) => n + 1)}
+        />
+      ) : null}
+      {!offre && !lecture ? <EtatLecture etat="chargement" nombreSquelette={2} libelleChargement={t('app.commun.chargement')} /> : null}
       {offre ? (
         <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }}>
           {horsLigne ? (

@@ -19,7 +19,7 @@ import Apparition, { useCascade } from '../../ui/Apparition';
 import Appui from '../../ui/Appui';
 import BoutonCompte from '../../ui/BoutonCompte';
 import Icone from '../../ui/Icone';
-import { SqueletteListe } from '../../ui/Squelette';
+import EtatLecture from '../../ui/EtatLecture';
 import { useMargeOnglets } from '../../verre/Verre';
 
 const CASCADE = 'accueil';
@@ -60,14 +60,9 @@ export default function Accueil() {
       >
         {etat.le ? <Message discret>{t(etat.horsLigne ? 'app.tableau.horsLigne' : 'app.tableau.misAJour', { heure: new Date(etat.le).toLocaleTimeString(langue, { hour: '2-digit', minute: '2-digit' }) })}</Message> : null}
         {etat.erreur ? (
-          <View>
-            <Message>{t('app.tableau.erreur')}</Message>
-            <Appui onPress={() => a.charger()} accessibilityRole="button" className="mx-4 min-h-[48px] justify-center">
-              <Text className="font-demi text-base text-accent underline">{t('app.tableau.reessayer')}</Text>
-            </Appui>
-          </View>
+          <EtatLecture etat="echec" phrase={t('app.tableau.erreur')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => a.charger()} />
         ) : null}
-        {etat.chargement && !vedette && !etat.erreur ? <View className="px-4 pt-2"><SqueletteListe nombre={2} libelle={t('app.commun.chargement')} /></View> : null}
+        {etat.chargement && !vedette && !etat.erreur ? <EtatLecture etat="chargement" nombreSquelette={2} libelleChargement={t('app.commun.chargement')} /> : null}
 
         {vedette ? (
           <Apparition cle={CASCADE} rang={0}>

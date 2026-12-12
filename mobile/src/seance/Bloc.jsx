@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Squelette } from '../ui/Squelette';
 import Appui from '../ui/Appui';
+import EtatLecture from '../ui/EtatLecture';
 import { etatDErreur } from './donnees';
 
 /** Charge un bloc : `charger` doit être stable (useCallback) ; `actif` faux : le bloc n'existe pas */
@@ -54,14 +55,11 @@ export default function Bloc({ titre, etat, recharger, action, children }) {
           <Squelette className="h-5 w-1/2" />
         </View>
       ) : null}
-      {etat === 'horsLigne' ? <Text className="text-lettre-attenuee font-texte text-sm">{t('app.seance.horsLigne')}</Text> : null}
+      {etat === 'horsLigne' ? (
+        <EtatLecture compact etat="horsLigne" phrase={t('app.seance.horsLigne')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={recharger} />
+      ) : null}
       {etat === 'erreur' ? (
-        <View className="bg-cellule rounded-carte p-4 gap-3">
-          <Text className="text-lettre font-texte text-base">{t('app.seance.erreur')}</Text>
-          <Appui onPress={recharger} accessibilityRole="button" className="self-start min-h-[44px] px-5 justify-center rounded-pilule border border-bord">
-            <Text className="text-lettre font-demi text-sm">{t('app.tableau.reessayer')}</Text>
-          </Appui>
-        </View>
+        <EtatLecture compact etat="echec" phrase={t('app.seance.erreur')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={recharger} />
       ) : null}
       {etat === 'pret' ? <View className="bg-cellule rounded-carte overflow-hidden">{children}</View> : null}
     </View>
