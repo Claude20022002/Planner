@@ -28,7 +28,7 @@ import LienEvitement, { ID_CONTENU } from './LienEvitement';
 import OngletsDuBas from './OngletsDuBas';
 import MenuApplication from '../applications/MenuApplication';
 import CompteApplications from '../applications/CompteApplications';
-import fondApplications from '../applications/fond-applications.webp';
+import DecorApplications from '../applications/DecorApplications';
 import { construireApplications, trouverApplication } from '../applications/catalogue';
 import { bottomTabsFor, cleDuTitre, navigationFor } from './navigation';
 import { useAuth } from '../../contexts/AuthContext';
@@ -209,7 +209,7 @@ function ContenuDashboard({ children }) {
               columnGap: 2,
               paddingInline: 1,
             } : { flexGrow: 1, minWidth: afficherNavigationAdmin ? { xs: 0, md: 80 } : 80, marginInlineStart: 1 }}>
-              {accueilApplications && <MarquePlanner hauteur={24} />}
+              {accueilApplications && <MarquePlanner hauteur={24} ecoleSeule />}
               {application && <Breadcrumbs aria-label={t('applications.titre')} sx={{ fontSize: 12, display: { xs: 'none', sm: 'block' } }}>
                 <Link component={RouterLink} to="/applications" color="inherit" underline="hover">{t('applications.titre')}</Link>
                 <Link component={RouterLink} to={application.chemin} color="inherit" underline="hover">{t(`applications.${application.id}.titre`)}</Link>
@@ -266,27 +266,7 @@ function ContenuDashboard({ children }) {
         >
           {children}
         </Box>
-        {accueilApplications && (
-          <Box
-            component="img"
-            src={fondApplications}
-            alt=""
-            width={640}
-            height={427}
-            fetchPriority="low"
-            decoding="async"
-            data-illustration-applications=""
-            sx={(theme) => ({
-              alignSelf: 'flex-end',
-              inlineSize: { xs: 'min(48vw, 12rem)', sm: 'min(36vw, 25rem)', lg: 'min(35vw, 31rem)' },
-              blockSize: 'auto',
-              marginInlineEnd: { xs: 2, md: 4 },
-              marginBlockEnd: { xs: 2, md: 3 },
-              opacity: theme.palette.mode === 'dark' ? 0.32 : 0.72,
-              pointerEvents: 'none',
-            })}
-          />
-        )}
+        {accueilApplications && <DecorApplications />}
       </Box>
 
       {showBottomTabs && <OngletsDuBas onglets={bottomTabs} nonLues={unread} aller={go} />}
