@@ -1,13 +1,14 @@
 /**
  * Les événements de l'année : filtre « à confirmer », tableau sur ordinateur, une fiche par événement sur téléphone.
  * Sur téléphone, les dates et l'état sont sous le titre et « Confirmer » reste dans les actions visibles, jamais replié.
+ * Une période saisonnière (EDT-02) ouvre l'aperçu de ses horaires, où elle se confirme.
  */
 import { Box, Button, FormControlLabel, IconButton, Switch, Typography, useMediaQuery } from '@mui/material';
 import { Add, Delete, Edit } from '@mui/icons-material';
 import StateChip from '../../design-system/components/StateChip';
 import EtatsGestion from '../gestion/EtatsGestion';
 import ListeGestion from '../gestion/ListeGestion';
-import { hhmm } from './constantes';
+import { estSaisonnier, hhmm } from './constantes';
 import { nomCible } from './calendrier';
 
 // Le type est une catégorie, pas un état : pastille neutre (le rouge et l'orange restent aux états).
@@ -104,7 +105,11 @@ export default function SectionEvenements({ modele: m }) {
           )}
           actions={(e) => (
             <>
-              {!e.date_confirmee && <Button onClick={() => m.ouvrirConfirmation(e)}>{t('ref.calendar.confirm')}</Button>}
+              {estSaisonnier(e.type_evenement) ? (
+                <Button onClick={() => m.setApercuHoraire(e)}>{t('gestion.horaires.voirApercu')}</Button>
+              ) : (
+                !e.date_confirmee && <Button onClick={() => m.ouvrirConfirmation(e)}>{t('ref.calendar.confirm')}</Button>
+              )}
               <IconButton onClick={() => m.ouvrirEvenement(e)} aria-label={t('ref.common.editItem', { name: e.titre })}>
                 <Edit fontSize="small" />
               </IconButton>
