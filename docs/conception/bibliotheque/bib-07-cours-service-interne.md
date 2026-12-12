@@ -182,6 +182,37 @@ La recette sur MinIO réel rejoue la coupure et l'expiration depuis un navigateu
 
 **N1.** Mesurer le premier chargement du site avant et après, puisque le client web change.
 
+## 9 ter. Avenant du 12 décembre : le repli rouvre un onglet
+
+Proposé le 12 décembre, après l'échec du parcours `espaceCours` sur la PR #498 (run 48907819339). **À viser par le coordinateur** : fonction S, sans migration ni enjeu de sécurité.
+
+**Constat.** Le point 5 du § 9 bis promet « comme aujourd'hui », mais le code ne le tient pas. Avant, la page ouvrait un onglet au clic, puis y chargeait le lien. Depuis `ff08521a`, le repli fait `window.location.assign(url)` dans l'onglet du cours. Un fichier servi « en ligne », comme celui de la fausse Bibliothèque, remplace alors la page, et l'étudiant quitte son cours. Le parcours attendait un onglet ; il a dépassé 180 s.
+
+**Mesure sur la fausse Bibliothèque des parcours** (12 déc.). Le fichier « signé » répond 200 en `text/plain`, sans `Access-Control-Allow-Origin`, sans `Content-Length` ni `Content-Disposition`. Il ignore `Range` (200) et répond 200 à `OPTIONS`, sans en-tête CORS. Le navigateur refuse donc le `fetch` avant le premier octet, et la page passe par le repli.
+
+**Décision proposée.**
+
+1. **Le repli rouvre un onglet.** Après l'échec du premier `fetch`, la page fait comme le chemin des liens : `window.open('', '_blank')`, puis `opener = null`, puis l'adresse. Le navigateur autorise cette fenêtre tant que le clic est récent. Chromium et Firefox comptent 5 s ; le repli arrive vite, puisque le refus CORS précède le premier octet.
+2. **Si le navigateur bloque la fenêtre** (`window.open` rend `null`, Safari en particulier), la page reste sur le cours. Un message affiche un lien « Ouvrir le document » (`target="_blank"`, `rel="noopener"`) : le clic sur ce lien est un nouveau geste, et le navigateur ne le bloque pas. La page ne fait plus jamais `window.location.assign` sur un document.
+3. **Option écartée :** ouvrir un onglet vide au clic, puis le fermer si le téléchargement aboutit. Sur un téléphone, cet onglet prend l'écran pendant tout le téléchargement, jusqu'à 20 Mo sur une connexion lente, puis se ferme. Il clignote aussi à chaque téléchargement réussi, c'est-à-dire dans le cas normal.
+4. **`fetch` reste sur les deux chemins.** En production, les liens de StudyLib (`MINIO_TEMPORARY_URL`) et ceux du chemin natif (`S3_ADRESSE_PUBLIQUE`) visent le même hôte des fichiers, `https://${FICHIERS_ADDRESS}`, devant le même MinIO. Ce MinIO règle CORS pour tout le serveur (`MINIO_API_CORS_ALLOW_ORIGIN`, toutes les origines par défaut), et `docker-compose.yml` ne change pas ce réglage. Les deux chemins ont donc les mêmes en-têtes, et la reprise sert aussi au chemin historique. Le site ne sait d'ailleurs pas quel chemin est actif : il faudrait changer la réponse de `/ouvrir`, alors que la question 1 la garde inchangée. Seule la fausse Bibliothèque, qui n'envoie pas d'en-tête CORS, mène au repli.
+
+**Fichiers.**
+
+| Fichier | Créé / modifié | Rôle |
+|---|---|---|
+| `frontend/src/services/telechargementSupport.js` | Modifié | `ouvrirDansOnglet(url, { ouvrir })` : ouvre l'onglet sans lien vers la page et rend `false` si le navigateur le bloque (testable sans navigateur) |
+| `frontend/src/hooks/useEspaceCours.js` | Modifié | Le repli appelle `ouvrirDansOnglet`, puis le message avec lien si l'onglet est bloqué ; plus de `location.assign` pour un document |
+| `frontend/src/i18n/fr.js`, `en.js` | Modifiés | « Votre navigateur a bloqué l'ouverture du document. » et « Ouvrir le document » |
+| `frontend/src/services/telechargementSupport.test.js` | Modifié | Onglet ouvert, `opener` coupé et adresse posée ; onglet bloqué, `false` rendu, rien d'autre |
+| `frontend/tests/parcours/espaceCours.spec.cjs` | Modifié | Garde l'attente de l'onglet, qui joue ici le repli (commentaire), et vérifie que la page de l'étudiant reste sur le cours |
+
+Le chemin principal (téléchargement par `fetch`, reprise, nom du fichier) reste couvert par les tests unitaires du § 9 bis et par la recette dans Chromium du 11 décembre. Le parcours couvre le repli, qui est le cas de la fausse Bibliothèque.
+
+**Hors périmètre, signalé.** Le parcours n'est pas rejouable : le premier essai laisse son support, et l'essai repris ne trouve plus « Aucun support dans cette classe ». Ce défaut vient de l'écriture du parcours, pas de BIB-07a.
+
+**Vérification.** Tests unitaires du site, ESLint sur les fichiers touchés, puis le parcours `espaceCours` en entier en local, et toute la suite des parcours si le poste le permet.
+
 ## 10. Risques et retour arrière
 
 Vérifier le réglage avant le premier dépôt natif. Tant qu’aucun support natif n’a été créé, le chef peut revenir au mode historique. Après des écritures natives, revenir au mode historique rendrait ces UUID illisibles. Le chef conserve alors les données Planner et MinIO et valide une procédure qui permet de relire les nouveaux supports avant de changer de mode ou de version.
