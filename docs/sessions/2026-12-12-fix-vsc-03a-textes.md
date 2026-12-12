@@ -19,6 +19,9 @@ Aucune décision à prendre : les neuf lignes du tableau sont remplacées telles
 
 ## Fait
 
+Un commit de plus, visé par le coordinateur (12 déc.) : `droitRequis` (FR) devient « Votre compte n'a pas le droit de faire cela.
+Adressez-vous à la scolarité. ».
+
 Neuf remplacements dans `mobile/src/justificatifs/textes.js` (dix chaînes, le tableau en comptant deux pour `delaiDepasse`) :
 
 | Clé | Après |
@@ -33,7 +36,7 @@ Neuf remplacements dans `mobile/src/justificatifs/textes.js` (dix chaînes, le t
 
 ## Vérifié
 
-- Suite complète du mobile : **36 suites, 210 tests, 0 échec** ; `node scripts/verifier-neutre.mjs` : passe.
+- Suite complète du mobile (relancée après le commit `droitRequis`) : **36 suites, 210 tests, 0 échec** ; `node scripts/verifier-neutre.mjs` : passe.
 - `justificatifsRegles.test.js` (toute clé d'erreur a sa phrase en français et en anglais) : passe.
 - **Le test `textes-unslop.test.js` n'existe pas sur `main`** : il est sur `feat/mob-ab-c` (version C). Je l'ai copié un instant
   dans ce dossier, sans le commiter, pour le lancer : **il passe** sur le fichier corrigé. Il passait aussi sur l'**ancien** fichier :
@@ -47,8 +50,8 @@ Neuf remplacements dans `mobile/src/justificatifs/textes.js` (dix chaînes, le t
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
-| 1 | `erreurs.droitRequis` (FR) dit encore « … Voyez la scolarité. » : même constat que `delaiDepasse` (« voyez » se lit « regardez »), mais ce n'est pas dans le tableau du § 11.2. Je n'y touche pas ; proposition : « Adressez-vous à la scolarité. » dans un prochain passage | | ouverte |
-| 2 | Conflit possible avec `fix/vsc-03a-lecture-fichier` (elle ajoute la clé `lecture` à `textes.js`, deux lignes). Proposition : fusionner `fix/vsc-03a-lecture-fichier` d'abord, puis celle-ci | | ouverte |
+| 1 | `erreurs.droitRequis` (FR) dit encore « … Voyez la scolarité. » (hors du tableau du § 11.2). Proposition : « Adressez-vous à la scolarité. » | Oui, tout de suite, un commit (coordinateur, 12 déc.) | **fait** |
+| 2 | Conflit possible avec `fix/vsc-03a-lecture-fichier` (clé `lecture` dans `textes.js`) | `fix/vsc-03a-lecture-fichier` d'abord ; ensuite, fusionner `origin/main` dans cette branche **sans rebase**, garder la clé `lecture` ET les nouveaux textes | en attente de la fusion de `fix/vsc-03a-lecture-fichier` |
 
 ## État laissé
 
@@ -56,8 +59,10 @@ Neuf remplacements dans `mobile/src/justificatifs/textes.js` (dix chaînes, le t
 
 ## Reste à faire, dans l'ordre
 
-1. Le chef pousse ; le coordinateur relit et fusionne à CI verte.
-2. Question 1 (« Voyez la scolarité ») si le coordinateur la vise.
+1. Le chef pousse ; le coordinateur relit (branche déjà relue et conforme, 12 déc.).
+2. Quand le coordinateur dit que `fix/vsc-03a-lecture-fichier` est fusionnée : `git fetch`, puis **fusionner `origin/main` dans cette branche
+   sans rebase** ; conflit attendu dans `textes.js` : garder la clé `lecture` et les nouveaux textes ; relancer les tests du mobile ;
+   mettre la fiche à jour ; redonner la tête au chef.
 
 ## Commandes pour le chef de projet
 
@@ -74,8 +79,8 @@ dans le dossier ..\travaux-planner\vsc-03a-textes.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, le § 11.2 de docs/conception/application/mob-15-audit-ecrans.md
 et cette fiche (docs/sessions/2026-12-12-fix-vsc-03a-textes.md).
 Fait : les textes du § 11.2 sont appliqués à mobile/src/justificatifs/textes.js (FR et EN), suite du mobile verte.
-Reste : relecture et fusion par le coordinateur (après fix/vsc-03a-lecture-fichier si possible).
-Questions en attente : 1 et 2 de la fiche.
+Reste : quand le coordinateur dit que fix/vsc-03a-lecture-fichier est fusionnée, fusionner origin/main ici (sans rebase) en gardant la clé « lecture » et les nouveaux textes.
+Questions en attente : 2 de la fiche (fusion de main après `fix/vsc-03a-lecture-fichier`, sans rebase).
 Règles : pas de code hors de ce qui est visé ; questions avant toute supposition ; fiche de session à jour en fin de session,
 suivi.md et decisions.md non modifiés ; jamais de git push ; aucune mention de Claude ou d'IA, ni ligne de co-auteur, dans les commits.
 ```
