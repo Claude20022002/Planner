@@ -5,7 +5,7 @@
 | Fait par | Claude (Sonnet 5.5) |
 | Chantier | VSC (vie scolaire) |
 | Dossier de travail | `..\travaux-planner\vsc-03a-lecture-fichier` |
-| Dernier commit | `ad073ebd` (code) ; la fiche est dans le commit suivant |
+| Dernier commit | voir `git log` (deux commits de code, puis cette fiche) |
 
 ## Objectif de la session
 
@@ -24,12 +24,12 @@ Le plan court du rapport, tel que visé :
 
 ## Fait
 
-- `b0a61713` · **D-1**. Nouveau `mobile/src/justificatifs/lecture.js` (`lireFichierLocal(uri, octets)`, 33 lignes) : lit `fetch(uri)`,
+- Commit **D-1**. Nouveau `mobile/src/justificatifs/lecture.js` (`lireFichierLocal(uri, octets)`, 33 lignes) : lit `fetch(uri)`,
   exige `ok` et une taille égale à `octets`, reprend une fois avec `decodeURI(uri)` (une adresse mal encodée ne plante pas), sinon
   lève `ErreurApi(0, …, 'LECTURE')`. `deposer` (`api.js`) et `envoyerPhotoStage` (`donnees.js`) l'utilisent ; `deposer` prend
   maintenant `{ uri, type, octets }` (l'écran passait déjà `octets`). Clé `lecture` ajoutée à `cleErreur` (`regles.js`) et phrase en
   français et en anglais (`textes.js`) : « Ce fichier n'a pas pu être lu. Choisissez-le de nouveau. »
-- `ad073ebd` · **D-2**. `deposer.jsx` : « Envoyer » s'éteint seulement sans fichier, pendant l'envoi, ou si le **fichier lui-même** ne peut
+- Commit **D-2**. `deposer.jsx` : « Envoyer » s'éteint seulement sans fichier, pendant l'envoi, ou si le **fichier lui-même** ne peut
   pas partir (`avisFichier` : vide, trop lourd, type refusé). Une erreur d'envoi (réseau, refus du serveur, lecture) ne l'éteint plus et un
   appui relance avec le même fichier.
 
