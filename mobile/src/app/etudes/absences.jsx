@@ -20,6 +20,7 @@ import {
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
+import { couleursRoue } from '../../ui/rafraichir';
 import { SqueletteListe } from '../../ui/Squelette';
 
 const DEPART = { chargement: true, erreur: false, horsLigne: false, eteinte: false, rafraichit: false };
@@ -123,7 +124,7 @@ export default function EcranAbsences() {
         className="flex-1 bg-fond"
         contentContainerStyle={{ paddingBottom: peutJoindre ? 24 : margeBas + 24, paddingHorizontal: 16, paddingTop: 16, gap: 12 }}
         refreshControl={(
-          <RefreshControl refreshing={etat.rafraichit} onRefresh={surTirer} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />
+          <RefreshControl refreshing={etat.rafraichit} onRefresh={surTirer} {...couleursRoue(couleurs)} />
         )}
       >
         {envoye ? <Message>{tx.envoye}</Message> : null}
