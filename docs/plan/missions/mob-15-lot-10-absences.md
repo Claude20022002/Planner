@@ -40,3 +40,4 @@ Un commit par groupe de constats, chacun avec son test (rôle, nom et état lus 
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-12, 0 h 57 | fiche écrite ; dossier créé depuis `16ee6e14` ; consigne déposée chez Codex | ouverte |
+| 2026-12-12, 10 h 50 | rapports de 9 h 52, 10 h 22 et 10 h 33 lus : G6-1 à G6-9 faits hors progression, recette sur l'émulateur, 656 tests déclarés ; #500 ouverte vers `feat/mob-ab-c` ; second lot (progression, « Arrêter ») accordé, au signal | à relire |
