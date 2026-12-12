@@ -20,7 +20,7 @@ jest.mock('../src/ui/Squelette', () => {
 global.IS_REACT_ACT_ENVIRONMENT = true;
 
 const textes = (rendu) => rendu.root.findAllByType(Text).map((n) => [].concat(n.props.children).join(''));
-const boutons = (rendu) => rendu.root.findAll((n) => n.props?.accessibilityRole === 'button' && n.props.accessibilityLabel);
+const boutons = (rendu) => rendu.root.findAll((n) => n.props?.accessibilityRole === 'button' && n.props.accessibilityLabel && n.props.onPress);
 const etiquettes = (rendu) => [...new Set(boutons(rendu).map((b) => b.props.accessibilityLabel))];
 const monter = (element) => {
   let rendu;
