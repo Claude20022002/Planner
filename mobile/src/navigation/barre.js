@@ -20,6 +20,14 @@ export const MARGE_COTE_ETROIT = 8;
 export const PAD_PILULE = 4;
 export const TAILLE_ICONE = 24;
 export const PASTILLE = { largeur: 56, hauteur: 32 };
+/**
+ * Écart entre la pastille et les bords de sa colonne : sur un écran étroit ou avec le texte agrandi, la colonne
+ * du Compte (la dernière) devient plus étroite que 56 px et la pastille sortait de la pilule (chef, 13 déc.).
+ * 6 px gardent la pastille hors de l'arrondi de la pilule, au bout de la rangée.
+ */
+export const ECART_PASTILLE = 6;
+/** Jamais plus étroite que l'icône avec 4 px de chaque côté : le rond du Compte (28 px) y tient */
+export const PASTILLE_MIN = TAILLE_ICONE + 8;
 /** Taille des libellés d'onglet de Material 3 ; jamais moins (audit MOB-15, G1-1) */
 export const TAILLE_LIBELLE = 12;
 /** Le réglage de texte du téléphone est suivi jusque-là, tant que les cinq libellés tiennent en entier */
@@ -107,8 +115,11 @@ export const colonnesOnglets = (libelles, largeur, echelle = 1) => {
   return besoins.map((b) => b + (place - total) / libelles.length);
 };
 
+/** Largeur de la pastille dans une colonne de cette largeur : 56 px, moins si la colonne est étroite */
+export const largeurPastille = (colonne) => Math.max(PASTILLE_MIN, Math.min(PASTILLE.largeur, colonne - 2 * ECART_PASTILLE));
+
 /** Position horizontale de la pastille sous l'onglet `index`, dans une rangée de ces `colonnes` */
-export const xPastille = (index, colonnes) => PAD_PILULE + somme(colonnes.slice(0, index)) + (colonnes[index] - PASTILLE.largeur) / 2;
+export const xPastille = (index, colonnes) => PAD_PILULE + somme(colonnes.slice(0, index)) + (colonnes[index] - largeurPastille(colonnes[index])) / 2;
 
 /** Transition des écrans d'onglet : léger décalage, rien si le téléphone demande moins de mouvement */
 export const animationOnglets = (reduire) => (reduire ? 'none' : 'shift');

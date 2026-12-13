@@ -12,7 +12,7 @@ import Icone from '../ui/Icone';
 import IconeCompte from './IconeCompte';
 import {
   HAUT_PASTILLE, PAD_PILULE, PASTILLE, PILULE_H, REBOND, RESSORT_PASTILLE, TAILLE_ICONE, TAILLE_LIBELLE, colonnesOnglets, ecartBas,
-  echelleLibelles, largeurRangee, margeCote, routesVisibles, styleOnglet, tailleRebond, xPastille,
+  echelleLibelles, largeurPastille, largeurRangee, margeCote, routesVisibles, styleOnglet, tailleRebond, xPastille,
 } from './barre';
 
 // Animated.View passe par NativeWind (cssInterop, ui/FournisseurUi.jsx), qui perd le style fixe mêlé au style
@@ -30,21 +30,25 @@ const OMBRE = Platform.OS === 'ios' ? { shadowColor: '#000', shadowOpacity: 0.12
  * Pastille pleine derrière l'icône de l'onglet actif. Elle glisse d'un onglet à l'autre (chef, 9 déc.) ;
  * à la première mesure, et quand le téléphone demande moins de mouvement, elle se pose sans glisser.
  */
-function PastilleMobile({ cible, couleur }) {
+function PastilleMobile({ cible, largeur, couleur }) {
   const reduire = useReducedMotion();
   const x = useSharedValue(0);
+  const l = useSharedValue(PASTILLE.largeur);
   const posee = useRef(false);
   useEffect(() => {
     if (cible === null) return;
-    x.value = posee.current && !reduire ? withSpring(cible, RESSORT_PASTILLE) : cible;
+    // La largeur suit la colonne (une colonne étroite a une pastille plus étroite) et glisse avec la position
+    const glisser = posee.current && !reduire;
+    x.value = glisser ? withSpring(cible, RESSORT_PASTILLE) : cible;
+    l.value = glisser ? withSpring(largeur, RESSORT_PASTILLE) : largeur;
     posee.current = true;
-  }, [cible, reduire, x]);
-  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  }, [cible, largeur, reduire, x, l]);
+  const style = useAnimatedStyle(() => ({ width: l.value, transform: [{ translateX: x.value }] }));
   if (cible === null) return null;
   return (
     <Bloc
       pointerEvents="none"
-      style={[{ position: 'absolute', left: 0, top: PAD_PILULE + HAUT_PASTILLE, width: PASTILLE.largeur, height: PASTILLE.hauteur, borderRadius: PASTILLE.hauteur / 2, backgroundColor: couleur }, style]}
+      style={[{ position: 'absolute', left: 0, top: PAD_PILULE + HAUT_PASTILLE, height: PASTILLE.hauteur, borderRadius: PASTILLE.hauteur / 2, backgroundColor: couleur }, style]}
     />
   );
 }
@@ -77,7 +81,7 @@ export default function BarreOnglets({ state, descriptors, emitter, navigateToTa
             onLayout={(e) => setMesure(e.nativeEvent.layout.width)}
             style={{ flexDirection: 'row', alignItems: 'stretch', alignSelf: 'stretch', height: PILULE_H, padding: PAD_PILULE }}
           >
-            <PastilleMobile cible={mesure && indexActif >= 0 ? xPastille(indexActif, colonnes) : null} couleur={couleurs.accent} />
+            <PastilleMobile cible={mesure && indexActif >= 0 ? xPastille(indexActif, colonnes) : null} largeur={indexActif >= 0 ? largeurPastille(colonnes[indexActif]) : PASTILLE.largeur} couleur={couleurs.accent} />
             {routes.map((route, rang) => {
               const actif = route.key === cleActive;
               const appuyer = () => {
@@ -147,7 +151,7 @@ function Onglet({ nom, titre, largeur, echelle, actif, appuyer, appuyerLong, cou
         accessibilityLabel={titre}
         style={{ flex: 1, alignItems: 'center', paddingTop: HAUT_PASTILLE, gap: 2 }}
       >
-        <Bloc style={[{ width: PASTILLE.largeur, height: PASTILLE.hauteur, alignItems: 'center', justifyContent: 'center' }, rebond.style]}>
+        <Bloc style={[{ width: largeurPastille(largeur), height: PASTILLE.hauteur, alignItems: 'center', justifyContent: 'center' }, rebond.style]}>
           {nom === 'compte' ? (
             <IconeCompte actif={actif} />
           ) : (

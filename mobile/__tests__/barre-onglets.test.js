@@ -2,7 +2,7 @@
 import fs from 'fs';
 import path from 'path';
 import {
-  LARGEUR_MIN_ONGLET, ONGLETS_VISIBLES, PASTILLE, PILULE_H, TAILLE_LIBELLE, colonnesOnglets, ecartBas, echelleLibelles, hauteurOnglets, largeurLibelle, largeurRangee, routesVisibles,
+  LARGEUR_MIN_ONGLET, ONGLETS_VISIBLES, PASTILLE, PILULE_H, largeurPastille, TAILLE_LIBELLE, colonnesOnglets, ecartBas, echelleLibelles, hauteurOnglets, largeurLibelle, largeurRangee, routesVisibles,
 } from '../src/navigation/barre';
 import { IDENTITE_PLANNER, badgeEcole, nomOuverture } from '../src/ecole';
 
@@ -103,7 +103,29 @@ describe('la pilule d\'onglets', () => {
     expect(xPastille(0, egales)).toBeCloseTo(pad + (70 - PASTILLE.largeur) / 2);
     expect(xPastille(4, egales) + PASTILLE.largeur).toBeLessThanOrEqual(pad + 350);
     const inegales = [68, 53, 48, 48, 71];
-    expect(xPastille(3, inegales) + PASTILLE.largeur / 2).toBeCloseTo(pad + 68 + 53 + 48 + 24);
+    expect(xPastille(3, inegales) + largeurPastille(48) / 2).toBeCloseTo(pad + 68 + 53 + 48 + 24);
+  });
+
+  test('régression (chef, 13 déc.) : la pastille du Compte reste dans sa colonne et dans la rangée, de 320 à 412 px, texte agrandi compris', () => {
+    // eslint-disable-next-line global-require
+    const { xPastille, PAD_PILULE: pad, ECART_PASTILLE } = require('../src/navigation/barre');
+    const titres = ['Aujourd’hui', 'Planning', 'Scanner', 'Applications', 'Compte'];
+    for (const ecran of [320, 360, 393, 412]) {
+      for (const reglage of [1, 1.3, 2]) {
+        const rangee = largeurRangee(ecran);
+        const colonnes = colonnesOnglets(titres, rangee, echelleLibelles(titres, rangee, reglage));
+        const fin = pad + colonnes.reduce((total, c) => total + c, 0);
+        const largeur = largeurPastille(colonnes[4]);
+        expect(largeur).toBeLessThanOrEqual(colonnes[4]);
+        expect(largeur).toBeGreaterThanOrEqual(28 + 4);
+        expect(xPastille(4, colonnes) + largeur).toBeLessThanOrEqual(fin - ECART_PASTILLE + 0.01);
+      }
+    }
+  });
+
+  test('la pastille garde 56 px dans une colonne assez large', () => {
+    expect(largeurPastille(76)).toBe(PASTILLE.largeur);
+    expect(largeurPastille(40)).toBe(32);
   });
 });
 
