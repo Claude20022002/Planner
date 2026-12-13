@@ -20,7 +20,7 @@ const fr = {
   app: {
     nom: '{{produit}}',
     intro: { avec: 'avec {{produit}}' },
-    onglets: { tableau: 'Tableau', semaine: 'Semaine', scanner: 'Scanner', jeux: 'Activités', bibliotheque: 'Bibliothèque', compte: 'Compte', aujourdhui: 'Aujourd’hui', planning: 'Planning', etudes: 'Études', ressources: 'Ressources' },
+    onglets: { tableau: 'Tableau', semaine: 'Semaine', scanner: 'Scanner', jeux: 'Activités', bibliotheque: 'Bibliothèque', compte: 'Compte', aujourdhui: 'Aujourd’hui', planning: 'Planning', etudes: 'Études', ressources: 'Ressources', applications: 'Applications' },
     // Rubriques des onglets Études et Ressources (avenant 2, § 3)
     rubriques: {
       cours: { titre: 'Mes cours et supports', aide: 'Vos cours, leurs travaux et leurs documents' },
@@ -724,7 +724,7 @@ const en = {
   app: {
     nom: '{{produit}}',
     intro: { avec: 'with {{produit}}' },
-    onglets: { tableau: 'Board', semaine: 'Week', scanner: 'Scan', jeux: 'Activities', bibliotheque: 'Library', compte: 'Account', aujourdhui: 'Today', planning: 'Schedule', etudes: 'Studies', ressources: 'Resources' },
+    onglets: { tableau: 'Board', semaine: 'Week', scanner: 'Scan', jeux: 'Activities', bibliotheque: 'Library', compte: 'Account', aujourdhui: 'Today', planning: 'Schedule', etudes: 'Studies', ressources: 'Resources', applications: 'Apps' },
     rubriques: {
       cours: { titre: 'My courses and materials', aide: 'Your courses, their assignments and their documents' },
       absences: { titre: 'My absences', aide: 'Your absences, by course and by week' },

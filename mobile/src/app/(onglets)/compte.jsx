@@ -1,32 +1,30 @@
-// Rôle : page Compte, poussée par-dessus les onglets : photo locale, réglages, sites web, scolarité, carrière (CV et LinkedIn), mot de passe, déconnexion.
+// Rôle : onglet Compte (avenant 5, § 3.1) : photo locale, réglages, sites web, scolarité, carrière (CV et LinkedIn), mot de passe, déconnexion.
 import { useEffect, useState } from 'react';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import Check from 'lucide-react-native/icons/check';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import Ecran from '../board/Ecran';
-import { useAuth } from '../auth/AuthContext';
-import GroupeAlertes from '../compte/GroupeAlertes';
-import GroupeCarriere from '../compte/GroupeCarriere';
-import GroupeSurLeWeb from '../compte/GroupeSurLeWeb';
-import { sonderAbsences } from '../etudes/justificatifsC';
-import GroupeScolarite from '../documents/GroupeScolarite';
-import PhotoProfil from '../compte/PhotoProfil';
-import { textesCompte } from '../compte/textes';
-import { changerLangue } from '../i18n';
-import { MODES, usePreferenceTheme, useTheme } from '../theme';
-import { ajouterAuCalendrier } from '../agenda';
-import Apparition, { useCascade } from '../ui/Apparition';
-import Appui from '../ui/Appui';
-import ErreurAnnoncee from '../ui/ErreurAnnoncee';
-import BoutonEntete from '../ui/BoutonEntete';
-import { Filet } from '../ui/Groupe';
-import Icone from '../ui/Icone';
-import { changerHaptique, haptiqueActif } from '../ui/haptique';
+import Ecran from '../../board/Ecran';
+import { useAuth } from '../../auth/AuthContext';
+import GroupeAlertes from '../../compte/GroupeAlertes';
+import GroupeCarriere from '../../compte/GroupeCarriere';
+import GroupeSurLeWeb from '../../compte/GroupeSurLeWeb';
+import { sonderAbsences } from '../../etudes/justificatifsC';
+import GroupeScolarite from '../../documents/GroupeScolarite';
+import PhotoProfil from '../../compte/PhotoProfil';
+import { textesCompte } from '../../compte/textes';
+import { changerLangue } from '../../i18n';
+import { MODES, usePreferenceTheme, useTheme } from '../../theme';
+import { ajouterAuCalendrier } from '../../agenda';
+import Apparition, { useCascade } from '../../ui/Apparition';
+import Appui from '../../ui/Appui';
+import ErreurAnnoncee from '../../ui/ErreurAnnoncee';
+import { Filet } from '../../ui/Groupe';
+import Icone from '../../ui/Icone';
+import { changerHaptique, haptiqueActif } from '../../ui/haptique';
+import { useMargeOnglets } from '../../verre/Verre';
 
 const CASCADE = 'compte';
 
@@ -57,10 +55,10 @@ function LigneLien({ titre, aide, onPress }) {
   );
 }
 
-/** Compte ouvert depuis l'avatar : un retour en haut, les groupes apparaissent une fois. */
+/** Compte, onglet de droite de la barre (avenant 5, § 3.1) : écran racine, les groupes apparaissent une fois. */
 export default function Compte() {
   const { couleurs } = useTheme();
-  const margeBas = useSafeAreaInsets().bottom + 16;
+  const margeBas = useMargeOnglets();
   const { t, i18n } = useTranslation();
   const { utilisateur, deconnexion } = useAuth();
   const router = useRouter();
@@ -79,11 +77,7 @@ export default function Compte() {
   }, [utilisateur?.role]);
 
   return (
-    <Ecran
-      titre={t('app.onglets.compte')}
-      espaces={false}
-      retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}
-    >
+    <Ecran titre={t('app.onglets.compte')}>
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas }} scrollIndicatorInsets={{ bottom: margeBas }}>
         <Bloc rang={0}>
           <PhotoProfil key={utilisateur?.id_user ?? 'aucun'} utilisateur={utilisateur} textes={textes} />

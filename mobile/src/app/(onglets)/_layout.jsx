@@ -8,15 +8,16 @@ import { origine } from '../../config';
 import PropositionAlertes from '../../alertes/PropositionAlertes';
 import BarreOnglets from '../../navigation/BarreOnglets';
 import { animationOnglets } from '../../navigation/barre';
+import { ouvrirApplications } from '../../navigation/applications';
 import { useTheme } from '../../theme';
 import { prechargerSemaines } from '../../semaine/prechargement';
 
 /**
- * Cinq onglets, rangés par fréquence d'usage (avenant 2, § 3, validé le 9 déc.) :
- * Aujourd'hui · Planning · Scanner · Études · Ressources. Le scan reste au milieu, sous le pouce :
- * il pointe la présence et rejoint un quiz ou un jeu (décisions du 11 et du 21 octobre 2026).
- * L'onglet pose l'écran /scanner par-dessus les onglets. Le compte, la bibliothèque et les jeux
- * sont des pages de la pile, poussées par-dessus les onglets.
+ * Cinq entrées (avenant 5, § 3.1, chef, 13 déc.) : Aujourd'hui · Planning · Scanner · Applications · Compte.
+ * Le scan reste au milieu, sous le pouce : il pointe la présence et rejoint un quiz ou un jeu (décisions
+ * du 11 et du 21 octobre 2026) ; l'onglet pose l'écran /scanner par-dessus les onglets. Applications
+ * ouvre une feuille par-dessus l'onglet courant, comme Outlook : Études et Ressources y sont rangées.
+ * Le compte est un onglet ; la bibliothèque et les jeux sont des pages de la pile.
  * La barre est une pilule flottante en verre (§ 10, validé le 9 déc.) : voir navigation/BarreOnglets.jsx.
  * Au changement d'onglet, l'écran se décale légèrement et la pastille glisse (chef, 9 déc. : « une
  * animation fluide »), sauf si le téléphone demande moins de mouvement.
@@ -61,8 +62,18 @@ export default function Onglets() {
             },
           }}
         />
-        <Tabs.Screen name="etudes" options={{ title: t('app.onglets.etudes') }} />
-        <Tabs.Screen name="ressources" options={{ title: t('app.onglets.ressources') }} />
+        {/* Même principe : la feuille s'ouvre sur l'onglet courant, la fermer y ramène */}
+        <Tabs.Screen
+          name="applications"
+          options={{ title: t('app.onglets.applications') }}
+          listeners={{
+            tabPress: (evenement) => {
+              evenement.preventDefault();
+              ouvrirApplications();
+            },
+          }}
+        />
+        <Tabs.Screen name="compte" options={{ title: t('app.onglets.compte') }} />
       </Tabs>
       {/* Premier lancement : proposer les alertes des changements (R-11) */}
       <PropositionAlertes />

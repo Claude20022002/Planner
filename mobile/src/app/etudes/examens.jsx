@@ -15,6 +15,7 @@ import { deA, heure } from '../../quand';
 import { useTheme } from '../../theme';
 import BoutonEntete from '../../ui/BoutonEntete';
 import { couleursRoue } from '../../ui/rafraichir';
+import { revenirVersApplications } from '../../navigation/applications';
 
 const CLE = 'etudes.examens';
 
@@ -70,7 +71,7 @@ export default function EcranExamens() {
   const surTirer = useCallback(() => recharger({ silencieux: true }), [recharger]);
 
   const retour = (
-    <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/etudes'))} />
+    <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => revenirVersApplications(router)} />
   );
 
   const classes = donnees ? trierExamens(donnees.tous || []) : null;

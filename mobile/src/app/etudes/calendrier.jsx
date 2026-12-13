@@ -17,6 +17,7 @@ import { duAu } from '../../quand';
 import { useTheme } from '../../theme';
 import BoutonEntete from '../../ui/BoutonEntete';
 import { couleursRoue } from '../../ui/rafraichir';
+import { revenirVersApplications } from '../../navigation/applications';
 
 const CLE = 'etudes.calendrier';
 
@@ -50,7 +51,7 @@ export default function EcranCalendrier() {
   }, [router]);
 
   const retour = (
-    <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/etudes'))} />
+    <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => revenirVersApplications(router)} />
   );
 
   const vide = Boolean(

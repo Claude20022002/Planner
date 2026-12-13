@@ -15,14 +15,14 @@ const titres = (lng) => ONGLETS_VISIBLES.map((nom) => i18n.t(`app.onglets.${{ in
 
 describe('la pilule d\'onglets', () => {
   test('les cinq onglets, dans l\'ordre, et le layout les déclare tous', () => {
-    expect(ONGLETS_VISIBLES).toEqual(['index', 'semaine', 'scan', 'etudes', 'ressources']);
+    expect(ONGLETS_VISIBLES).toEqual(['index', 'semaine', 'scan', 'applications', 'compte']);
     const layout = lire('app', '(onglets)', '_layout.jsx');
     for (const nom of ONGLETS_VISIBLES) expect(layout).toMatch(new RegExp(`name="${nom}"`));
     expect(layout).toMatch(/tabBar=\{/);
   });
 
-  test('les routes cachées (compte, bibliothèque, jeux) n\'entrent pas dans la barre, même si le navigateur les liste', () => {
-    const routes = ['bibliotheque', 'index', 'compte', 'ressources', 'semaine', 'jeux', 'scan', 'etudes'].map((name) => ({ name, key: `${name}-1` }));
+  test('les pages de la pile (bibliothèque, jeux) n\'entrent pas dans la barre, même si le navigateur les liste', () => {
+    const routes = ['bibliotheque', 'index', 'compte', 'applications', 'semaine', 'jeux', 'scan'].map((name) => ({ name, key: `${name}-1` }));
     expect(routesVisibles(routes).map((r) => r.name)).toEqual(ONGLETS_VISIBLES);
   });
 
@@ -56,8 +56,13 @@ describe('la pilule d\'onglets', () => {
     expect(TAILLE_LIBELLE).toBe(12);
   });
 
-  test('dès 390 px, au réglage normal, les cinq colonnes sont égales (chef, 9 déc.)', () => {
-    expect(new Set(colonnesOnglets(titres('fr'), largeurRangee(390))).size).toBe(1);
+  test('dès 412 px, au réglage normal, les cinq colonnes sont égales (chef, 9 déc. ; 412 px depuis « Applications », 13 déc.)', () => {
+    expect(new Set(colonnesOnglets(titres('fr'), largeurRangee(412))).size).toBe(1);
+  });
+
+  test('sous 340 px, la pilule se rapproche des bords : 8 px au lieu de 12 (chef, 13 déc.)', () => {
+    expect(largeurRangee(320)).toBe(304);
+    expect(largeurRangee(360)).toBe(336);
   });
 
   test('la pilule est assez haute pour le doigt', () => {

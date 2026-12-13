@@ -1,4 +1,4 @@
-// Rôle : barre d'onglets et rubriques (avenant 2, § 3) : chaque rubrique ouvre un écran qui existe et a ses textes en français et en anglais.
+// Rôle : barre d'onglets et rubriques (avenant 2, § 3 ; avenant 5, § 3.1) : chaque rubrique ouvre un écran qui existe et a ses textes en français et en anglais.
 import fs from 'fs';
 import path from 'path';
 import { RUBRIQUES_ETUDES, RUBRIQUES_RESSOURCES } from '../src/navigation/rubriques';
@@ -35,11 +35,29 @@ test("Ressources ne propose pas les jeux : un quiz ou un jeu s'ouvre par le scan
   expect(toutes.map((r) => r.chemin)).not.toContain('/jeux');
 });
 
-test('cinq onglets visibles, dans l\'ordre de fréquence ; compte, bibliothèque et jeux hors de la barre', () => {
+test('cinq entrées : Aujourd\'hui, Planning, Scanner, Applications, Compte ; bibliothèque et jeux hors de la barre (avenant 5, § 3.1)', () => {
   const source = fs.readFileSync(path.join(app, '(onglets)', '_layout.jsx'), 'utf8');
   const visibles = [...source.matchAll(/<Tabs\.Screen\s+name="(\w+)"/g)].map((m) => m[1]);
-  expect(visibles).toEqual(['index', 'semaine', 'scan', 'etudes', 'ressources']);
+  expect(visibles).toEqual(['index', 'semaine', 'scan', 'applications', 'compte']);
   expect(source).not.toMatch(/href:\s*null/);
+  // Études et Ressources ne sont plus des onglets : elles sont rangées dans la feuille Applications
+  for (const nom of ['etudes', 'ressources']) expect(fs.existsSync(path.join(app, '(onglets)', `${nom}.jsx`))).toBe(false);
+});
+
+test('Applications, comme le Scanner, ne change pas d\'onglet : le toucher ouvre la feuille', () => {
+  const source = fs.readFileSync(path.join(app, '(onglets)', '_layout.jsx'), 'utf8');
+  const bloc = source.slice(source.indexOf('name="applications"'), source.indexOf('name="compte"'));
+  expect(bloc).toMatch(/evenement\.preventDefault\(\)/);
+  expect(bloc).toMatch(/ouvrirApplications\(\)/);
+});
+
+test('plus de bouton du compte dans les en-têtes : le compte est un onglet', () => {
+  expect(fs.existsSync(path.join(__dirname, '..', 'src', 'ui', 'BoutonCompte.jsx'))).toBe(false);
+  for (const f of ['index.jsx', 'semaine.jsx']) expect(fs.readFileSync(path.join(app, '(onglets)', f), 'utf8')).not.toMatch(/BoutonCompte/);
+});
+
+test.each(['fr', 'en'])('l\'onglet Applications a son nom en %s', (langue) => {
+  expect(i18n.exists('app.onglets.applications', { lng: langue })).toBe(true);
 });
 
 test('aucun mouvement au changement d\'onglet (avenant 2, § 5)', () => {

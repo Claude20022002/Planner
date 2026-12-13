@@ -18,7 +18,6 @@ import CarteSeance from '../../semaine/CarteSeance';
 import { CIBLE_TACTILE, useTheme } from '../../theme';
 import Apparition, { useCascade } from '../../ui/Apparition';
 import Appui from '../../ui/Appui';
-import BoutonCompte from '../../ui/BoutonCompte';
 import Groupe from '../../ui/Groupe';
 import Icone from '../../ui/Icone';
 import EtatLecture from '../../ui/EtatLecture';
@@ -46,7 +45,7 @@ export default function Accueil() {
   const rangAlertes = vedette ? 1 : 0;
   const rangSeances = rangAlertes + Math.min(alertes.length, ALERTES_AFFICHEES);
 
-  // Le scan a son onglet, au milieu de la barre du bas : l'en-tête ne garde que les alertes et le compte
+  // Le scan et le compte ont leur onglet (avenant 5, § 3.1) : l'en-tête ne garde que les alertes
   const cloche = (
     <Appui onPress={() => router.push('/alertes')} accessibilityRole="button" accessibilityLabel={libelleCloche(i18n.language, alertes)} style={{ width: CIBLE_TACTILE, height: CIBLE_TACTILE }} className="items-center justify-center">
       <Icone de={Bell} />
@@ -55,7 +54,7 @@ export default function Accueil() {
   );
 
   return (
-    <Ecran titre={t('app.onglets.aujourdhui')} droite={<View className="flex-row items-center">{cloche}<BoutonCompte /></View>}>
+    <Ecran titre={t('app.onglets.aujourdhui')} droite={cloche}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: margeBas }}
         scrollIndicatorInsets={{ bottom: margeBas }}

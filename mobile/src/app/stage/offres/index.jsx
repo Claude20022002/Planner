@@ -30,6 +30,7 @@ import Icone from '../../../ui/Icone';
 import EtatLecture from '../../../ui/EtatLecture';
 import { couleursRoue } from '../../../ui/rafraichir';
 import { heure } from '../../../quand';
+import { revenirVersApplications } from '../../../navigation/applications';
 
 export default function OffresDeStage() {
   const { t, i18n } = useTranslation();
@@ -112,7 +113,7 @@ export default function OffresDeStage() {
     setSeulementGardees(false);
   };
   const retour = (
-    <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/ressources'))} />
+    <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => revenirVersApplications(router)} />
   );
 
   return (

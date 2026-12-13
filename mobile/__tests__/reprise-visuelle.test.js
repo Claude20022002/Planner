@@ -6,15 +6,12 @@ import fs from 'fs';
 import path from 'path';
 import { espacesPourLeWeb } from '../src/compte/surLeWeb';
 import { textesCompte } from '../src/compte/textes';
-import { textesEtudes } from '../src/etudes/textes';
-import { textesRessources } from '../src/ressources/textes';
 
 const src = path.join(__dirname, '..', 'src');
 const lire = (...p) => fs.readFileSync(path.join(src, ...p), 'utf8');
 
 const ECRANS = [
-  ['app', '(onglets)', 'ressources.jsx'],
-  ['app', 'compte.jsx'],
+  ['app', '(onglets)', 'compte.jsx'],
   ['app', 'bibliotheque.jsx'],
   ['app', 'jeux.jsx'],
   ['app', 'document', '[id].jsx'],
@@ -68,17 +65,14 @@ test('le scanner et le lecteur de documents annoncent leur rôle en tête', () =
   expect(lire('documents', 'Lecteur.jsx').startsWith('// Rôle :')).toBe(true);
 });
 
-test('le Compte, ouvert depuis l\'avatar, a un bouton retour', () => {
-  const compte = lire('app', 'compte.jsx');
-  expect(compte).toMatch(/espaces=\{false\}/);
-  expect(compte).toMatch(/BoutonEntete/);
-  // La même flèche de retour que les autres écrans (audit MOB-15, G10-8)
-  expect(compte).toMatch(/icone=\{ArrowLeft\}/);
-  expect(compte).toMatch(/router\.back\(\)/);
+test('le Compte, devenu un onglet, est un écran racine sans bouton retour (avenant 5, § 3.1)', () => {
+  const compte = lire('app', '(onglets)', 'compte.jsx');
+  expect(compte).toMatch(/<Ecran titre=\{t\('app\.onglets\.compte'\)\}>/);
+  expect(compte).not.toMatch(/BoutonEntete|ArrowLeft/);
 });
 
 test('le Compte groupe les réglages et met la déconnexion en couleur annule', () => {
-  const compte = lire('app', 'compte.jsx');
+  const compte = lire('app', '(onglets)', 'compte.jsx');
   expect(compte).toMatch(/text-annule/);
   expect(compte).toMatch(/bg-cellule/);
   expect(compte).toMatch(/\/changer-mot-de-passe/);
@@ -88,7 +82,7 @@ test('le Compte groupe les réglages et met la déconnexion en couleur annule', 
 });
 
 test('le Compte ouvre Planner et la Bibliothèque sur le web, déjà connecté', () => {
-  const compte = lire('app', 'compte.jsx');
+  const compte = lire('app', '(onglets)', 'compte.jsx');
   const groupe = lire('compte', 'GroupeSurLeWeb.jsx');
   expect(compte).toMatch(/GroupeSurLeWeb/);
   expect(groupe).toMatch(/ouvrirSurLeWeb\(adresseEspace/);
@@ -125,34 +119,11 @@ test('la photo de profil est un rond local, avec une phrase si l’accès est re
   expect(textesCompte('fr').photoRefusee).not.toMatch(/ · /);
 });
 
-test('Ressources et le Compte jouent la cascade une seule fois par écran', () => {
-  const ressources = lire('app', '(onglets)', 'ressources.jsx');
-  const compte = lire('app', 'compte.jsx');
-  expect(ressources.match(/useCascade\(/g)).toHaveLength(1);
-  expect(ressources).toMatch(/useCascade\(CASCADE, !vide\)/);
-  expect(ressources).toMatch(/<Apparition /);
+test('le Compte joue la cascade une seule fois', () => {
+  const compte = lire('app', '(onglets)', 'compte.jsx');
   expect(compte.match(/useCascade\(/g)).toHaveLength(1);
   expect(compte).toMatch(/useCascade\(CASCADE, true\)/);
   expect(compte).toMatch(/<Apparition /);
-});
-
-test('Ressources garde les lignes de menu et dit quand la liste est vide', () => {
-  const ressources = lire('app', '(onglets)', 'ressources.jsx');
-  expect(ressources).toMatch(/LigneMenu/);
-  expect(ressources).toMatch(/<Groupe/);
-  expect(ressources).toMatch(/textesRessources/);
-  expect(textesRessources('fr').vide.length).toBeGreaterThan(0);
-  expect(textesRessources('en').vide).not.toBe(textesRessources('fr').vide);
-});
-
-test('Études joue la cascade une seule fois et dit quand la liste est vide', () => {
-  const etudes = lire('app', '(onglets)', 'etudes.jsx');
-  expect(etudes.match(/useCascade\(/g)).toHaveLength(1);
-  expect(etudes).toMatch(/useCascade\(CASCADE, !vide\)/);
-  expect(etudes).toMatch(/<Apparition /);
-  expect(etudes).toMatch(/LigneMenu/);
-  expect(textesEtudes('fr').vide.length).toBeGreaterThan(0);
-  expect(textesEtudes('en').vide).not.toBe(textesEtudes('fr').vide);
 });
 
 test('la bibliothèque et les idées montrent un squelette pendant le chargement', () => {

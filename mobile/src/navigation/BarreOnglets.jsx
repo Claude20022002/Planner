@@ -3,16 +3,16 @@ import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
-import Compass from 'lucide-react-native/icons/compass';
-import GraduationCap from 'lucide-react-native/icons/graduation-cap';
+import LayoutGrid from 'lucide-react-native/icons/layout-grid';
 import ScanLine from 'lucide-react-native/icons/scan-line';
 import Sun from 'lucide-react-native/icons/sun';
 import { useTheme } from '../theme';
 import { Verre } from '../verre/Verre';
 import Icone from '../ui/Icone';
+import IconeCompte from './IconeCompte';
 import {
-  HAUT_PASTILLE, MARGE_COTE, PAD_PILULE, PASTILLE, PILULE_H, REBOND, RESSORT_PASTILLE, TAILLE_ICONE, TAILLE_LIBELLE, colonnesOnglets, ecartBas,
-  echelleLibelles, largeurRangee, routesVisibles, styleOnglet, tailleRebond, xPastille,
+  HAUT_PASTILLE, PAD_PILULE, PASTILLE, PILULE_H, REBOND, RESSORT_PASTILLE, TAILLE_ICONE, TAILLE_LIBELLE, colonnesOnglets, ecartBas,
+  echelleLibelles, largeurRangee, margeCote, routesVisibles, styleOnglet, tailleRebond, xPastille,
 } from './barre';
 
 // Animated.View passe par NativeWind (cssInterop, ui/FournisseurUi.jsx), qui perd le style fixe mêlé au style
@@ -20,7 +20,8 @@ import {
 // Même remède que l'ouverture (intro/IntroPlanner.jsx) : un composant animé propre au fichier.
 const Bloc = Animated.createAnimatedComponent(View);
 
-const ICONES = { index: Sun, semaine: CalendarDays, scan: ScanLine, etudes: GraduationCap, ressources: Compass };
+// Le Compte a sa propre icône : la photo de l'étudiant, sinon ses initiales (avenant 5, § 3.1)
+const ICONES = { index: Sun, semaine: CalendarDays, scan: ScanLine, applications: LayoutGrid };
 
 // Ombre légère sous la pilule : iOS seulement (sur Android, l'élévation d'un verre translucide se voit mal)
 const OMBRE = Platform.OS === 'ios' ? { shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 4 } } : null;
@@ -50,7 +51,7 @@ function PastilleMobile({ cible, couleur }) {
 
 /**
  * Le toucher d'un onglet suit le protocole de React Navigation : l'événement `tabPress` peut être
- * annulé (le Scanner s'y sert pour s'ouvrir par-dessus les onglets). Chaque onglet montre son icône et
+ * annulé (le Scanner et Applications s'en servent pour s'ouvrir par-dessus l'onglet courant). Chaque onglet montre son icône et
  * son libellé, comme dans WhatsApp (chef, 9 déc.) : on reconnaît chaque rubrique sans la toucher.
  */
 export default function BarreOnglets({ state, descriptors, emitter, navigateToTab, insets }) {
@@ -61,12 +62,14 @@ export default function BarreOnglets({ state, descriptors, emitter, navigateToTa
   const routes = routesVisibles(state.routes);
   const indexActif = routes.findIndex((r) => r.key === cleActive);
   const titres = routes.map((r) => descriptors[r.key]?.options.title ?? r.name);
-  // Avant la première mesure, la largeur de l'écran donne déjà les colonnes : rien ne bouge ensuite
-  const largeur = mesure || largeurRangee(width);
+  // Avant la première mesure, la largeur de l'écran donne déjà les colonnes : rien ne bouge ensuite. Le liseré du
+  // verre est compté : sans lui, « Applications » tenait dans l'estimation et plus dans la mesure, et la pastille
+  // ne suivait plus les colonnes dessinées (13 déc.)
+  const largeur = mesure || largeurRangee(width) - 2 * StyleSheet.hairlineWidth;
   const echelle = echelleLibelles(titres, largeur, fontScale);
   const colonnes = colonnesOnglets(titres, largeur, echelle);
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: MARGE_COTE, right: MARGE_COTE, bottom: ecartBas(insets?.bottom) }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: margeCote(width), right: margeCote(width), bottom: ecartBas(insets?.bottom) }}>
       <View style={[{ borderRadius: PILULE_H / 2 }, OMBRE]}>
         <Verre style={{ borderRadius: PILULE_H / 2, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: verre.bord }} opacite={0.86}>
           <View
@@ -145,7 +148,11 @@ function Onglet({ nom, titre, largeur, echelle, actif, appuyer, appuyerLong, cou
         style={{ flex: 1, alignItems: 'center', paddingTop: HAUT_PASTILLE, gap: 2 }}
       >
         <Bloc style={[{ width: PASTILLE.largeur, height: PASTILLE.hauteur, alignItems: 'center', justifyContent: 'center' }, rebond.style]}>
-          <Icone de={ICONES[nom]} taille={TAILLE_ICONE} couleur={actif ? couleurs.surAccent : couleurs.lettre} epaisseur={actif ? 2.25 : 2} />
+          {nom === 'compte' ? (
+            <IconeCompte actif={actif} />
+          ) : (
+            <Icone de={ICONES[nom]} taille={TAILLE_ICONE} couleur={actif ? couleurs.surAccent : couleurs.lettre} epaisseur={actif ? 2.25 : 2} />
+          )}
         </Bloc>
         <Text
           numberOfLines={1}

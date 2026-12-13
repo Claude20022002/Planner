@@ -1,8 +1,11 @@
 // Rôle : mesures et règles de la barre d'onglets flottante (avenant 2, § 10, revue après l'essai du 9 déc.) ; sans écran, donc testées seules.
 import { DUREE_RAPIDE_MS } from '../ui/mouvement';
 
-/** Onglets de la barre, dans l'ordre ; compte, bibliothèque et jeux n'y sont pas (href nul dans le layout) */
-export const ONGLETS_VISIBLES = ['index', 'semaine', 'scan', 'etudes', 'ressources'];
+/**
+ * Onglets de la barre, dans l'ordre (avenant 5, § 3.1) : Aujourd'hui · Planning · Scanner · Applications · Compte.
+ * Études et Ressources sont des groupes de la feuille Applications ; la bibliothèque et les jeux, des pages de la pile.
+ */
+export const ONGLETS_VISIBLES = ['index', 'semaine', 'scan', 'applications', 'compte'];
 
 /*
  * Mesures en px (dp). La pilule reste détachée des bords (réponse 38), mais chaque onglet montre
@@ -11,6 +14,9 @@ export const ONGLETS_VISIBLES = ['index', 'semaine', 'scan', 'etudes', 'ressourc
  */
 export const PILULE_H = 68;
 export const MARGE_COTE = 12;
+/** Sous cette largeur d'écran, la pilule se rapproche des bords (marge de 8 px) pour que « Applications » tienne (chef, 13 déc.) */
+export const ECRAN_ETROIT = 340;
+export const MARGE_COTE_ETROIT = 8;
 export const PAD_PILULE = 4;
 export const TAILLE_ICONE = 24;
 export const PASTILLE = { largeur: 56, hauteur: 32 };
@@ -97,8 +103,11 @@ export const ecartBas = (insetBas = 0) => Math.max(insetBas - 8, 12);
 /** Hauteur que la pilule occupe depuis le bas de l'écran : le contenu d'un onglet laisse cette place */
 export const hauteurOnglets = (insetBas = 0) => PILULE_H + ecartBas(insetBas);
 
+/** Marge entre la pilule et chaque bord de l'écran */
+export const margeCote = (largeurEcran) => (largeurEcran < ECRAN_ETROIT ? MARGE_COTE_ETROIT : MARGE_COTE);
+
 /** Largeur de la rangée d'onglets sur un écran de cette largeur */
-export const largeurRangee = (largeurEcran) => largeurEcran - 2 * MARGE_COTE;
+export const largeurRangee = (largeurEcran) => largeurEcran - 2 * margeCote(largeurEcran);
 
 /**
  * Place d'un onglet dans la rangée : la largeur de sa colonne. Objet fixe, posé sur une vue simple : le

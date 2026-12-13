@@ -22,6 +22,7 @@ import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import { couleursRoue } from '../../ui/rafraichir';
 import { SqueletteListe } from '../../ui/Squelette';
+import { revenirVersApplications } from '../../navigation/applications';
 
 const DEPART = { chargement: true, erreur: false, horsLigne: false, eteinte: false, rafraichit: false };
 
@@ -118,7 +119,7 @@ export default function EcranAbsences() {
     <Ecran
       titre={tx.titre}
       espaces={false}
-      retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/etudes'))} />}
+      retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => revenirVersApplications(router)} />}
     >
       <ScrollView
         className="flex-1 bg-fond"

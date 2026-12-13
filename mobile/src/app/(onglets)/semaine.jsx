@@ -7,7 +7,6 @@ import { formatDayLabel, groupByDay, toLocalISODate } from '../../../../shared/s
 import Ecran from '../../board/Ecran';
 import { useTheme } from '../../theme';
 import Apparition, { useCascade } from '../../ui/Apparition';
-import BoutonCompte from '../../ui/BoutonCompte';
 import EtatLecture from '../../ui/EtatLecture';
 import { useMargeOnglets } from '../../verre/Verre';
 import { ouvrirSeance } from '../../seance/ouvrir';
@@ -60,7 +59,7 @@ export default function Semaine() {
   const attente = <EtatLecture etat="chargement" libelleChargement={t('app.commun.chargement')} />;
 
   return (
-    <Ecran titre={t('app.onglets.planning')} droite={<BoutonCompte />}>
+    <Ecran titre={t('app.onglets.planning')}>
       {vue ? <BarreVues vue={vue} choisirVue={p.choisirVue} libelle={libelle} actuel={p.actuel} avancer={p.avancer} revenir={p.revenir} /> : null}
 
       {aJour && resultat.horsLigne ? (

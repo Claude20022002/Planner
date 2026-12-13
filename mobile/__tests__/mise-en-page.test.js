@@ -97,7 +97,7 @@ describe('une action principale', () => {
   });
 
   test('Compte : « Ajouter à mon calendrier » est une ligne, plus un bouton plein (G10-6)', () => {
-    const compte = lire('app', 'compte.jsx');
+    const compte = lire('app', '(onglets)', 'compte.jsx');
     expect(compte).toMatch(/titre=\{t\('app\.compte\.agendaAjouter'\)\}/);
     expect(compte).not.toMatch(/bg-accent/);
   });
