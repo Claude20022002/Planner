@@ -6,6 +6,16 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 13 décembre 2026, 20 h 16 (coordinateur, clôture)
+
+**Fusionnées** : **#515** proxy des dépôts BIB-07a (`1e0a2bab`, sans migration ; chemin natif éteint jusqu'à la recette du chef sur le trajet complet) ; **#517** filière de l'étudiant dans `GET /api/auth/me` (`a69d8092`) ; **#516** S1, affiche et pièces jointes d'un événement (`e2dc78b2`, **migration 0116 à appliquer par le chef**). Missions `bib-07a-proxy-depots` et S1 closes.
+
+**Version C** (`feat/mob-ab-c`, locale, non poussée) : 13a à 13f intégrés ; navigateur intégré fermé sur Planner ; pastille du Compte ; tuile Documents ; charte version 8 (`texte-mini`, `776cbc49`) ; **lot 12 fini** (échelle de la charte, 1 rem = 16 px, barre étroite : libellé de l'onglet actif seul), tête `9b7525fe` (fiche `docs/sessions/2026-12-13-feat-mob-ab-c-3.md`). Reste : 13g (écran de l'événement, contrat S1 sur `main`), puis l'avenant 6 ([MOB-13](missions/mob-13-logos-pieces-signature.md) : logos, pièces jointes sur données mobiles, signature), puis la recette de Cursor (360 dp à 200 % à revoir).
+
+**VSC-15, projets de filière** (`feat/vsc-15-projets-filiere`, locale) : plan visé par le chef (encadrant principal dès la V1, purge 90 jours après le dernier jalon sauf « garder », administration habilitée) ; **serveur accepté** (`b405319e`, migration 0117, 23 tests d'intégration). Reste : le lot du site (Codex), puis une PR. **VSC-15b** (livrables et équipes) ensuite, plan à écrire.
+
+**Poste** : avec l'émulateur, Metro et une suite de tests, la mémoire tombe à 0,4 Go et Android a redémarré deux fois : une seule suite lourde à la fois. **À voir** : Compte › Sur le web › Bibliothèque ouvre le serveur de démo en https.
+
 ## État au 13 décembre 2026, 13 h 15 (coordinateur)
 
 **Fusionnée** : **#513** (coordination du 13 déc., `e230dc70`), CI verte.
