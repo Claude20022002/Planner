@@ -71,3 +71,11 @@ test('Lucide importé icône par icône, jamais en entier (poids, EP-19)', () =>
     expect(fs.readFileSync(f, 'utf8')).not.toMatch(/from 'lucide-react-native';/);
   }
 });
+
+test('Mes documents est une tuile d\'Études et reste dans le Compte ; son retour est celui des autres tuiles (chef, 13 déc.)', () => {
+  expect(RUBRIQUES_ETUDES.find((r) => r.cle === 'documents')).toEqual({ cle: 'documents', chemin: '/documents' });
+  const lireSrc = (...m) => fs.readFileSync(path.join(__dirname, '..', 'src', ...m), 'utf8');
+  expect(lireSrc('documents', 'GroupeScolarite.jsx')).toMatch(/router\.push\('\/documents'\)/);
+  expect(lireSrc('app', 'documents', 'index.jsx')).toMatch(/revenirVersApplications\(router\)/);
+  expect(lireSrc('navigation', 'FeuilleApplications.jsx')).toMatch(/documents: FileBadge/);
+});

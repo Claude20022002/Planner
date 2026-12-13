@@ -7,6 +7,7 @@ import BookOpen from 'lucide-react-native/icons/book-open';
 import Briefcase from 'lucide-react-native/icons/briefcase';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import ClipboardCheck from 'lucide-react-native/icons/clipboard-check';
+import FileBadge from 'lucide-react-native/icons/file-badge';
 import Library from 'lucide-react-native/icons/library';
 import Lightbulb from 'lucide-react-native/icons/lightbulb';
 import UserX from 'lucide-react-native/icons/user-x';
@@ -21,7 +22,7 @@ import DecorFond from './DecorFond';
 import Nuages from './Nuages';
 import { RUBRIQUES_RESSOURCES, rubriquesEtudesVisibles } from './rubriques';
 
-const ICONES = { cours: BookOpen, absences: UserX, examens: ClipboardCheck, calendrier: CalendarDays, stage: Briefcase, idees: Lightbulb, bibliotheque: Library };
+const ICONES = { cours: BookOpen, absences: UserX, examens: ClipboardCheck, calendrier: CalendarDays, documents: FileBadge, stage: Briefcase, idees: Lightbulb, bibliotheque: Library };
 
 /** Tuile : une icône dans un carré arrondi, le nom court dessous ; lue avec le titre complet et l'aide */
 function Tuile({ cle, onPress }) {

@@ -12,6 +12,7 @@ import {
 } from '../../documents/demandes';
 import { listerDemandes } from '../../documents/demandesApi';
 import Appui from '../../ui/Appui';
+import { revenirVersApplications } from '../../navigation/applications';
 import BoutonEntete from '../../ui/BoutonEntete';
 import EtatLecture from '../../ui/EtatLecture';
 import PiedAction from '../../ui/PiedAction';
@@ -85,7 +86,7 @@ export default function MesDocuments() {
   const vide = !etat.chargement && liste.length === 0 && !etat.erreur;
 
   return (
-    <Ecran titre={tx.titre} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
+    <Ecran titre={tx.titre} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => revenirVersApplications(router)} />}>
       <ScrollView contentContainerStyle={{ paddingBottom: 16 }}>
         {etat.horsLigne ? (
           <EtatLecture etat="horsLigne" phrase={etat.heure ? tx.copieA(etat.heure) : tx.copie} heure={etat.heure || undefined} libelleReessayer={t('app.tableau.reessayer')} onReessayer={charger} />

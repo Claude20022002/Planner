@@ -1,14 +1,15 @@
 // Rôle : rubriques des groupes Études et Ressources de la feuille Applications (avenant 2, § 3 ; avenant 5, § 3.2) : clé du texte et écran ouvert ; testées contre les routes existantes.
 
 /**
- * Seulement ce que le serveur sert aujourd'hui (réponse 24 du chef). À venir dans Études :
- * les notes (VSC-08) et les demandes de documents (DOC-01) quand le serveur les fournira.
+ * Seulement ce que le serveur sert aujourd'hui (réponse 24 du chef). À venir dans Études : les notes (VSC-08).
+ * Mes documents (certificats et attestations à demander) est aussi dans le Compte, groupe Scolarité (chef, 13 déc.).
  */
 export const RUBRIQUES_ETUDES = [
   { cle: 'cours', chemin: '/cours' },
   { cle: 'absences', chemin: '/etudes/absences' },
   { cle: 'examens', chemin: '/etudes/examens' },
   { cle: 'calendrier', chemin: '/etudes/calendrier' },
+  { cle: 'documents', chemin: '/documents' },
 ];
 
 /** La tuile Absences seule disparaît quand les routes répondent 404 sans code. */
