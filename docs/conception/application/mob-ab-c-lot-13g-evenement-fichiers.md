@@ -50,7 +50,9 @@ Périmètre du coordinateur (13 déc.) :
 - **Point d'entrée unique** `telechargerFichierEvenement(id, rang, taille)` : le fichier entier, comme `telechargerAnnonce` (un morceau `.part` effacé à la coupure, la copie complète gardée). 13i y ajoutera `Range` et `If-Range`.
 - `copieFichierEvenement(id, rang, taille)` : la copie gardée dans le cache de l'aperçu, nommée `evenement-<id>-<rang>-<taille>` : un fichier remplacé (autre taille) n'ouvre pas l'ancienne copie (question 4).
 
-### 3.2 `mobile/src/evenement/Fichiers.jsx` (neuf)
+### 3.2 `mobile/src/evenement/AfficheEtPieces.jsx` (neuf)
+
+Nommé `Fichiers.jsx` au visa ; renommé au code : sous Windows, `evenement/Fichiers` et `evenement/fichiers.js` se confondent et ESLint refuse l'import (`import/no-unresolved`).
 
 - `Affiche` : l'image en pleine largeur, ratio lu au chargement, `contain`, masquée si elle échoue ; TalkBack lit « Affiche : <titre de l'événement> ». Touchée, elle ouvre l'aperçu (question 1).
 - `PiecesJointes` : un bloc titré « Pièces jointes » (icône trombone), une ligne par pièce : icône, nom, puis « PDF, 1 Ko » ; cible de 48 dp ; TalkBack lit « <nom>, PDF, 1 Ko » et l'aide « Ouvre l'aperçu. Le fichier se télécharge d'abord. ». Toucher ouvre `/apercu` (source `evenement`).
@@ -73,7 +75,8 @@ Périmètre du coordinateur (13 déc.) :
 ### 3.6 Tests
 
 - `mobile/__tests__/evenement-fichiers.test.js` (neuf) : `lireFichiers` (rien, affiche seule, pièces dans le désordre, champs manquants, affiche qui n'est pas une image) ; `404` → liste vide, `500` → erreur ; le nom de la copie change avec la taille.
-- `mobile/__tests__/apercu.test.js` : la source `evenement` ouvre la copie gardée sans télécharger.
+- La copie gardée que l'aperçu rouvre sans télécharger (`copieFichierEvenement`, qu'appelle la source `evenement`) est testée dans `evenement-fichiers.test.js` : `apercu.test.js` ne teste que les signatures, et l'écran de l'aperçu n'exporte pas `copieExistante`.
+- `mobile/__tests__/lecture-reessayer.test.js` : la lecture des fichiers y est simulée (elle prenait une réponse de `planner` prévue pour l'événement), et les icônes `file-text` et `image` rejoignent la liste des icônes simulées.
 
 ## 4. Questions
 

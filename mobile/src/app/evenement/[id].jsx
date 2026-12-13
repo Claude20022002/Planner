@@ -1,4 +1,4 @@
-// Rôle : un événement (invitation, forum, journée banalisée) : date, horaires, lieu, programme et inscription tirés de sa description.
+// Rôle : un événement (invitation, forum, journée banalisée) : affiche, date, horaires, lieu, programme, pièces jointes et inscription.
 import { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -9,9 +9,12 @@ import Clock from 'lucide-react-native/icons/clock';
 import ExternalLink from 'lucide-react-native/icons/external-link';
 import ListChecks from 'lucide-react-native/icons/list-checks';
 import MapPin from 'lucide-react-native/icons/map-pin';
+import Paperclip from 'lucide-react-native/icons/paperclip';
 import X from 'lucide-react-native/icons/x';
 import Ecran from '../../board/Ecran';
 import { planner } from '../../api/client';
+import { Affiche, PiecesJointes } from '../../evenement/AfficheEtPieces';
+import { chargerFichiersEvenement } from '../../evenement/fichiers';
 import { estInvitation, etatInscription, lireDescription } from '../../evenement/lire';
 import { textesEvenement } from '../../evenement/textes';
 import { ouvrirAdresse } from '../../espaces/ouvrir';
@@ -49,6 +52,7 @@ function Ligne({ icone, titre, children }) {
 
 /** Ce qui est lu vaut pour une seule adresse : une autre `id` repart du chargement */
 const RIEN = { id: null, evenement: null, cause: null };
+const SANS_FICHIERS = { id: null, fichiers: null, cause: null };
 
 export default function Evenement() {
   const { id } = useLocalSearchParams();
@@ -60,6 +64,22 @@ export default function Evenement() {
   const [lecture, setLecture] = useState(RIEN);
   const [essai, setEssai] = useState(0);
   const { evenement, cause } = lecture.id === id ? lecture : RIEN;
+  // Les fichiers sont lus à côté : leur lecture ne retarde ni ne bloque l'événement
+  const [lectureFichiers, setLectureFichiers] = useState(SANS_FICHIERS);
+  const [essaiFichiers, setEssaiFichiers] = useState(0);
+  const { fichiers, cause: causeFichiers } = lectureFichiers.id === id ? lectureFichiers : SANS_FICHIERS;
+
+  useEffect(() => {
+    let actif = true;
+    chargerFichiersEvenement(id)
+      .then((f) => actif && setLectureFichiers({ id, fichiers: f, cause: null }))
+      .catch((erreur) => actif && setLectureFichiers({ id, fichiers: null, cause: classerLecture(erreur) }));
+    return () => {
+      actif = false;
+    };
+  }, [id, essai, essaiFichiers]);
+
+  const ouvrir = (route) => router.push(route);
 
   useEffect(() => {
     let actif = true;
@@ -95,6 +115,15 @@ export default function Evenement() {
       {evenement ? (
         <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }}>
           <View className="gap-3 px-4 pt-4">
+            {fichiers?.affiche ? (
+              <Affiche
+                id={id}
+                affiche={fichiers.affiche}
+                libelle={tx.affiche.replace('{{titre}}', evenement.titre)}
+                aide={tx.afficheAide}
+                ouvrir={ouvrir}
+              />
+            ) : null}
             <Text className="font-demi text-sm text-accent">{tx.types[type] ?? tx.types.evenement}</Text>
             <Text className="font-demi text-2xl leading-8 text-lettre" accessibilityRole="header">{evenement.titre}</Text>
             {lu.texte.map((p, numero) => <TexteAvecLiens key={numero} texte={p} />)}
@@ -124,6 +153,12 @@ export default function Evenement() {
               </Ligne>
             ) : null}
 
+            {fichiers?.pieces.length ? (
+              <Ligne icone={Paperclip} titre={tx.piecesJointes}>
+                <PiecesJointes id={id} pieces={fichiers.pieces} aide={tx.pieceAide} ouvrir={ouvrir} />
+              </Ligne>
+            ) : null}
+
             {dateLimite ? (
               <Ligne icone={Clock} titre={inscription === 'close' ? tx.close.replace('{{date}}', dateLimite) : tx.limite.replace('{{date}}', dateLimite)} />
             ) : null}
@@ -138,6 +173,19 @@ export default function Evenement() {
                 <Text className="font-demi text-base text-sur-accent">{tx.sInscrire}</Text>
                 <Icone de={ExternalLink} taille={18} couleur={couleurs.surAccent} />
               </Appui>
+            ) : null}
+
+            {causeFichiers ? (
+              <EtatLecture
+                compact
+                etat={causeFichiers}
+                phrase={tx.piecesIndisponibles}
+                libelleReessayer={t('app.tableau.reessayer')}
+                onReessayer={() => {
+                  setLectureFichiers(SANS_FICHIERS);
+                  setEssaiFichiers((n) => n + 1);
+                }}
+              />
             ) : null}
           </View>
         </ScrollView>

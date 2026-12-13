@@ -10,6 +10,7 @@ import Download from 'lucide-react-native/icons/download';
 import X from 'lucide-react-native/icons/x';
 import Ecran, { Message } from '../board/Ecran';
 import { dejaGardes, dejaLa, decrireLien, fichierAnnonce, lancerLien, telechargerAnnonce } from '../apercu/charge';
+import { copieFichierEvenement, telechargerFichierEvenement } from '../evenement/fichiers';
 import { poidsConnu } from '../bibliotheque/lire';
 import { formaterPoids, modeDuType } from '../apercu/signatures';
 import Lecteur from '../documents/Lecteur';
@@ -22,7 +23,7 @@ import Icone from '../ui/Icone';
 const texte = (valeur) => (typeof valeur === 'string' ? valeur : '');
 
 /** Fichier déjà sur le téléphone, lu au premier rendu (pas dans un effet). */
-const copieExistante = (source, id, uri, mime, taille) => {
+const copieExistante = (source, id, uri, mime, taille, rang) => {
   try {
     if (source === 'local' && uri) {
       const local = new File(uri);
@@ -30,6 +31,10 @@ const copieExistante = (source, id, uri, mime, taille) => {
     }
     if (source === 'annonce' && id) {
       const garde = fichierAnnonce(id);
+      return garde.exists ? garde : null;
+    }
+    if (source === 'evenement' && id && rang) {
+      const garde = copieFichierEvenement(id, rang, taille);
       return garde.exists ? garde : null;
     }
     if (source === 'support' || source === 'devoir-enonce' || source === 'devoir-copie' || source === 'bibliotheque') return dejaLa(source, id, mime, taille);
@@ -47,6 +52,7 @@ export default function Apercu() {
   const source = texte(params.source) || 'local';
   const id = texte(params.id);
   const uri = texte(params.uri);
+  const rang = texte(params.rang);
   const [meta, setMeta] = useState(() => {
     const local = source === 'local' && uri ? copieExistante(source, id, uri, '', '') : null;
     return {
@@ -56,7 +62,7 @@ export default function Apercu() {
       nom: texte(params.nom),
     };
   });
-  const [fichier, setFichier] = useState(() => copieExistante(source, id, uri, texte(params.mime), texte(params.taille)));
+  const [fichier, setFichier] = useState(() => copieExistante(source, id, uri, texte(params.mime), texte(params.taille), rang));
   const [progression, setProgression] = useState(null);
   const [lecture, setLecture] = useState(false);
   const [erreur, setErreur] = useState(false);
@@ -113,6 +119,7 @@ export default function Apercu() {
     try {
       let local;
       if (source === 'annonce') local = await telechargerAnnonce(id);
+      else if (source === 'evenement') local = await telechargerFichierEvenement(id, rang, meta.taille);
       else {
         const cours = lancerLien(source, id, meta.mime, meta.taille);
         annulation.current = cours.annuler;

@@ -18,6 +18,11 @@ const fr = {
   limite: 'Inscription jusqu’au {{date}}',
   close: 'Inscriptions closes depuis le {{date}}',
   pasDeCours: 'Pas de cours ce jour-là',
+  affiche: 'Affiche : {{titre}}',
+  afficheAide: 'Ouvre l’affiche en plein écran.',
+  piecesJointes: 'Pièces jointes',
+  pieceAide: 'Ouvre l’aperçu. Le fichier se télécharge d’abord.',
+  piecesIndisponibles: 'Les pièces jointes n’ont pas pu s’afficher.',
   types: { evenement: 'Événement', examen: 'Examen', ferie: 'Jour férié', vacances: 'Vacances', stage: 'Stage', ramadan: 'Ramadan', autre: 'Journée banalisée' },
 };
 
@@ -37,5 +42,10 @@ const en = {
   limite: 'Register by {{date}}',
   close: 'Registration closed on {{date}}',
   pasDeCours: 'No classes that day',
+  affiche: 'Poster: {{titre}}',
+  afficheAide: 'Opens the poster full screen.',
+  piecesJointes: 'Attachments',
+  pieceAide: 'Opens the preview. The file downloads first.',
+  piecesIndisponibles: 'The attachments could not be shown.',
   types: { evenement: 'Event', examen: 'Exam', ferie: 'Public holiday', vacances: 'Holidays', stage: 'Internship', ramadan: 'Ramadan', autre: 'No-class day' },
 };

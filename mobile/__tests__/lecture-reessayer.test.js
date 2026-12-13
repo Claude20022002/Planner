@@ -26,10 +26,12 @@ jest.mock('../src/board/Ecran', () => {
   return { __esModule: true, default: ({ children }) => <View>{children}</View>, Message: ({ children }) => <T>{children}</T> };
 });
 // les icônes Lucide sont en modules ES, que Jest ne charge pas ici
-for (const nom of ['paperclip', 'x', 'calendar', 'clock', 'external-link', 'list-checks', 'map-pin', 'arrow-left', 'check', 'circle-alert']) {
+for (const nom of ['paperclip', 'x', 'calendar', 'clock', 'external-link', 'list-checks', 'map-pin', 'arrow-left', 'check', 'circle-alert', 'file-text', 'image']) {
   jest.doMock(`lucide-react-native/icons/${nom}`, () => () => null);
 }
 jest.mock('../src/api/client', () => ({ planner: jest.fn(), entetesAuthentifies: () => ({}) }));
+// Les fichiers de l'événement (lot 13g) sont lus à part : ils ne prennent pas les réponses de `planner` prévues ici
+jest.mock('../src/evenement/fichiers', () => ({ chargerFichiersEvenement: async () => ({ affiche: null, pieces: [] }) }));
 jest.mock('../src/api/donnees', () => ({ chargerAnnonce: jest.fn(), marquerAnnonceLue: jest.fn(async () => {}) }));
 jest.mock('../src/documents/demandesApi', () => ({ envoyerDemande: jest.fn(), listerModelesDemandables: jest.fn() }));
 global.IS_REACT_ACT_ENVIRONMENT = true;
