@@ -24,8 +24,9 @@ test('dépose deux fichiers, reprend le seul échec puis confirme le retrait', a
   });
   expect(violations).toEqual([]);
   await dialogue.getByRole('textbox', { name: 'Intitulé' }).fill(TITRE);
-  await dialogue.getByLabel('Début', { exact: true }).fill('2026-09-16');
-  await dialogue.getByLabel('Fin', { exact: true }).fill('2026-09-16');
+  // Champs obligatoires : leur libellé se lit « Début * » et « Fin * »
+  await dialogue.getByLabel(/^Début/).fill('2026-09-16');
+  await dialogue.getByLabel(/^Fin/).fill('2026-09-16');
   const choisir = async (libelle, fichier) => {
     const [boite] = await Promise.all([page.waitForEvent('filechooser'), dialogue.getByRole('button', { name: libelle }).press('Enter')]);
     await boite.setFiles(fichier);
