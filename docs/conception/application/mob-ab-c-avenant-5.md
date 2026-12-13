@@ -105,7 +105,7 @@ L'échelle de texte et d'espaces (décision du 12 déc. : 1 rem = 14 px donne de
 | 13d | fond (§ 3.4) | contraste mesuré sur les textes au-dessus du décor |
 | 13e | alertes (§ 3.5) | test du bandeau (aujourd'hui, demain, rien) ; TalkBack |
 | 13f | liens dans les textes (ajout du chef, 13 déc. après-midi) : une adresse dans le texte d'une annonce ou d'un événement devient une pastille de lien (icône, nom du site, flèche ↗) qui ouvre le navigateur intégré ; TalkBack lit « Lien, <site> » | test de la pastille ; TalkBack |
-| 13g | supports d'un événement (ajout du chef, 13 déc. après-midi) : l'écran de l'événement montre l'affiche et les pièces jointes, **après S1** côté serveur (migration 0116, plan au chef) | à concevoir avec S1 |
+| 13g | supports d'un événement (ajout du chef, 13 déc. après-midi) : l'écran de l'événement montre l'affiche et les pièces jointes, **après S1** côté serveur (migration 0116, plan au chef) | plan court [mob-ab-c-lot-13g-evenement-fichiers.md](mob-ab-c-lot-13g-evenement-fichiers.md), visé par le chef le 13 déc. |
 | 12 | échelle (§ 3.6) | tous les écrans revus |
 
 Un commit par lot ; chaque lot se voit sur l'émulateur avant le suivant.
