@@ -5,7 +5,7 @@ import sequelize from "../../config/db.js";
 import { up, down } from "../../migrations/0116-evenements-fichiers.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import {
-    Appartenir, CoursComposante, Enseignement, EnseignementEnseignant, Evenement, EvenementFichier, Groupe, JournalSecurite, PorteeRole,
+    Appartenir, CoursComposante, Enseignement, EnseignementEnseignant, Evenement, EvenementFichier, Groupe, JournalSecurite, PorteeRole, RoleCompte,
 } from "../../models/index.js";
 import { anonymous, closeDatabase, createPlanningFixture, createUser, loginAs, resetDatabase } from "./helpers/testApp.js";
 
@@ -14,7 +14,8 @@ jest.setTimeout(180000);
 const PDF = Buffer.from("%PDF-1.4\nProgramme fictif\n");
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aHTYAAAAASUVORK5CYII=", "base64");
 const MAX = 5 * 1024 * 1024;
-const chemin = (e) => `/api/evenements/${e.id_evenement}/fichiers`;
+const cheminEvenement = (e) => `/api/evenements/${e.id_evenement}`;
+const chemin = (e) => `${cheminEvenement(e)}/fichiers`;
 const binaire = (reponse, fin) => {
     const parties = [];
     reponse.on("data", (partie) => parties.push(partie));
@@ -163,6 +164,44 @@ test("l'administration requiert le droit dans la portée, sauf la lecture ouvert
     await lire(limitee, autre, 1).expect(404);
     await deposer(limitee, ecole, 1).expect(403);
     await sansDroit.get(chemin(ecole)).expect(200);
+});
+
+test("déplacer un événement avec fichier exige les droits sur la source et la destination", async () => {
+    const source = await creer("groupe", fixture.groupe.id_groupe);
+    const destination = await creer("groupe", fixture.autreGroupe.id_groupe);
+    await deposer(sessionAdmin, source, 1).expect(200);
+    await deposer(sessionAdmin, destination, 1).expect(200);
+
+    const limitee = await loginAs(gestionLimitee);
+    const modifier = (evenement, cible) => limitee.send("put", cheminEvenement(evenement), cible);
+    await modifier(source, { id_cible: fixture.autreGroupe.id_groupe }).expect(403);
+    await modifier(destination, { id_cible: fixture.groupe.id_groupe }).expect(403);
+    expect((await source.reload()).id_cible).toBe(fixture.groupe.id_groupe);
+    expect((await destination.reload()).id_cible).toBe(fixture.autreGroupe.id_groupe);
+
+    await modifier(destination, { titre: "Nouveau titre" }).expect(200);
+    const cible = { portee: "niveau", id_cible: fixture.filiere.id_filiere, niveau: "3A" };
+    const deplace = await modifier(source, cible).expect(200);
+    expect(deplace.body.evenement).toMatchObject(cible);
+    expect((await lire(limitee, source, 1).expect(200)).body).toEqual(PDF);
+
+    const sansFichier = await creer("groupe", fixture.groupe.id_groupe);
+    const autreGroupe = { id_cible: fixture.autreGroupe.id_groupe };
+    expect((await modifier(sansFichier, autreGroupe).expect(200)).body.evenement).toMatchObject(autreGroupe);
+});
+
+test("un compte aux deux rôles peut lire comme enseignant hors de son groupe étudiant", async () => {
+    const compte = await createUser("etudiant");
+    await Appartenir.create({ id_groupe: fixture.autreGroupe.id_groupe, id_user_etudiant: compte.id_user });
+    await RoleCompte.create({ id_user: compte.id_user, role: "enseignant" });
+    await EnseignementEnseignant.create({
+        id_enseignement: service.id_enseignement, id_user: compte.id_user, statut_service: "accepte",
+    });
+    const e = await creer("groupe", fixture.groupe.id_groupe);
+    await deposer(sessionAdmin, e, 1).expect(200);
+    const session = await loginAs(compte);
+    await session.get(chemin(e)).expect(200);
+    expect((await lire(session, e, 1).expect(200)).body).toEqual(PDF);
 });
 
 test("chaque reprise revérifie les rattachements et repart de zéro après un remplacement", async () => {

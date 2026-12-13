@@ -197,20 +197,19 @@ export const propositionHoraire = async (idEvenement, idAffectation) => {
     }
 };
 
-/**
- * Retrait d'une période confirmée (dates changées ou suppression) : dans une transaction, les séances
- * dont l'horaire change sont lues, puis `appliquer(evenement, transaction)` modifie ou supprime la
- * période. Rend { evenement, changees } ; une période à confirmer ne change rien (changees vide).
- */
+/** Séances qui reprennent leur horaire habituel au retrait d'une période déjà verrouillée. */
+export const seancesChangeesAuRetrait = async (evenement, transaction) => {
+    if (!evenement.date_confirmee) return [];
+    const sans = await lireSeances(evenement, false, transaction);
+    const avec = await lireSeances(evenement, true, transaction);
+    return comparer(new Map(sans.map((x) => [x.id_affectation, x])), new Map(avec.map((x) => [x.id_affectation, x]))).changees;
+};
+
+/** Lit les séances modifiées, puis applique le retrait dans la même transaction. */
 export const retirerHoraire = (idEvenement, appliquer) =>
     enTransaction(async (transaction) => {
         const evenement = await Evenement.findByPk(idEvenement, { transaction, lock: transaction.LOCK.UPDATE });
-        let changees = [];
-        if (evenement.date_confirmee) {
-            const sans = await lireSeances(evenement, false, transaction);
-            const avec = await lireSeances(evenement, true, transaction);
-            ({ changees } = comparer(new Map(sans.map((x) => [x.id_affectation, x])), new Map(avec.map((x) => [x.id_affectation, x]))));
-        }
+        const changees = await seancesChangeesAuRetrait(evenement, transaction);
         await appliquer(evenement, transaction);
         return { evenement, changees };
     });
