@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | **ouverte** le 2026-12-12, 12 h 29 |
+| État | **close** le 2026-12-13 (#511 fusionnée) |
 | Agent | **Codex dans VS Code** (sans éditeur, il ne peut pas commiter) |
 | Modèle recommandé | le plus fort, effort élevé : tâche courte, mais des requêtes coupées et des places à rendre |
 | Attribuée le | 2026-12-12, par le coordinateur ; accord du chef : oui, le 2026-12-12 |
@@ -48,3 +48,4 @@ Ne pas toucher : `backend/services/cours/supports.js` (fusion en cours dans la v
 | 2026-12-12, 12 h 29 | fiche écrite ; consigne déposée chez Codex | ouverte |
 | 2026-12-12, 13 h 25 | passe après G6-9 et après le correctif `fix/bib-07a-document-refuse` (`lienNatif` : un document de classe refusé répond 404 ; `documentsCours.js` et son test) | ouverte |
 | 2026-12-12, après-midi | plan relu (`f2fea662`), visé par le chef : 120 s sans progrès, 600 s au total | **à coder**, après le document refusé |
+| 2026-12-12, soir | code relu (`3d793766`) ; intégration 68 réussis, 2 sautés (MinIO) ; #510 puis #511 fusionnées à CI verte, conflit de test résolu par le coordinateur | **close** |
