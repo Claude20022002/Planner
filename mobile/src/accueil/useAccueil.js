@@ -1,8 +1,9 @@
-// Rôle : données de l'accueil (Aujourd'hui) : séances et alertes du tableau, copie hors ligne, séance en vedette, reste de la journée, supports du cours.
+// Rôle : données de l'accueil (Aujourd'hui) : séances et alertes du tableau (lues et non lues), copie hors ligne, séance en vedette, reste de la journée, supports du cours.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { findSpotlight, groupByDay, toLocalISODate } from '../../../shared/session.js';
 import { maintenantEcole } from '../../../shared/dates.js';
 import { chargerAlertes, chargerTableau, compterDocumentsCours } from '../api/donnees';
+import { changementsProches } from '../alertes/bandeau';
 import { ErreurApi } from '../api/client';
 import { ecrireCache, lireCache } from '../cache';
 import { HORIZON_TABLEAU_JOURS } from '../config';
@@ -11,13 +12,25 @@ import useRafraichissement from '../hooks/useRafraichissement';
 // Les dates reviennent du cache en texte : on refait des objets Date
 const reviver = (s) => ({ ...s, start: s.start ? new Date(s.start) : null, end: s.end ? new Date(s.end) : null });
 
+/** Toutes les alertes, lues comprises : le bandeau garde un changement d'aujourd'hui ou de demain après lecture (avenant 5, § 3.5) */
+const lireAlertes = (utilisateur) => (utilisateur ? chargerAlertes(utilisateur.id_user, { nonLues: false }) : Promise.resolve([]));
+
+/** Les alertes que la cloche compte et que le bloc des changements montre */
+export const alertesNonLues = (alertes) => (Array.isArray(alertes) ? alertes : []).filter((a) => a && !a.lue);
+
+/** Les non lues que le bloc des changements montre : sans celles du bandeau, pour ne rien dire deux fois (chef, 13 déc.) */
+export const horsBandeau = (nonLues, toutes, maintenant) => {
+  const dansLeBandeau = new Set(changementsProches(toutes, maintenant).map((c) => c.id));
+  return nonLues.filter((a) => !dansLeBandeau.has(a.id_notification));
+};
+
 /**
  * Séances et alertes du tableau ; en cas d'échec, la dernière copie en cache (lecture seule).
  * Retourne de quoi mettre l'écran à jour en une fois.
  */
 const lireTableau = async (utilisateur, silencieux) => {
   try {
-    const [{ seances }, alertes] = await Promise.all([chargerTableau(HORIZON_TABLEAU_JOURS), utilisateur ? chargerAlertes(utilisateur.id_user).catch(() => []) : []]);
+    const [{ seances }, alertes] = await Promise.all([chargerTableau(HORIZON_TABLEAU_JOURS), lireAlertes(utilisateur).catch(() => [])]);
     const le = new Date();
     ecrireCache('tableau', { seances, alertes }, le);
     return { seances, alertes, le, etat: { chargement: false, erreur: false, horsLigne: false, le: le.toISOString(), rafraichit: false } };
@@ -103,9 +116,16 @@ export default function useAccueil(utilisateur) {
   const nombreSupports = supports.cle === String(idCoursVedette ?? '') ? supports.documents : 0;
   const supportsVedette = codeVedette && nombreSupports > 0 ? { [codeVedette]: { documents: nombreSupports } } : {};
 
+  // Au retour d'Alertes, qui les marque lues : la pastille de la cloche revient à zéro sans attendre la minute
+  const relireAlertes = useCallback(() => {
+    lireAlertes(utilisateur).then(setAlertes, () => {});
+  }, [utilisateur]);
+  const nonLues = useMemo(() => alertesNonLues(alertes), [alertes]);
+  const changementsAnciens = useMemo(() => horsBandeau(nonLues, alertes, maintenant), [nonLues, alertes, maintenant]);
+
   const rafraichir = () => {
     setEtat((e) => ({ ...e, rafraichit: true }));
     charger();
   };
-  return { ...journee, seances, alertes, supports: supportsVedette, etat, maintenant, codeVedette, charger, rafraichir };
+  return { ...journee, seances, alertes: nonLues, toutesAlertes: alertes, changementsAnciens, supports: supportsVedette, etat, maintenant, codeVedette, charger, rafraichir, relireAlertes };
 }

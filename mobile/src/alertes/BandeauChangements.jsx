@@ -1,11 +1,11 @@
-// Rôle : afficher les changements proches et ouvrir leur jour dans le planning.
+// Rôle : afficher les changements proches et ouvrir leur jour dans le planning ; fond teinté de la couleur d'état, pour qu'ils se remarquent en tête d'Aujourd'hui.
 import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import CalendarX from 'lucide-react-native/icons/calendar-x';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
-import { CIBLE_TACTILE, useTheme } from '../theme';
+import { CIBLE_TACTILE, fondStatut, useTheme } from '../theme';
 import { useAnnonceIphone } from '../ui/annoncer';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
@@ -16,7 +16,8 @@ const TEXTES = 'app.alertes.bandeau';
 export default function BandeauChangements({ alertes, maintenant }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const { couleurs } = useTheme();
+  const theme = useTheme();
+  const { couleurs } = theme;
   const lignes = changementsProches(alertes, maintenant).map((changement) => {
     const titre = t(TEXTES + '.' + changement.jour, { changement: t(TEXTES + '.' + changement.type) });
     const libelle = [titre, changement.detail].filter(Boolean).join('. ');
@@ -37,8 +38,8 @@ export default function BandeauChangements({ alertes, maintenant }) {
                 accessibilityRole="button"
                 accessibilityLabel={libelle}
                 accessibilityHint={t(TEXTES + '.ouvrir')}
-                className={'flex-row items-center gap-3 rounded-petit border-2 bg-cellule px-3 py-2 ' + (annulation ? 'border-annule' : 'border-reporte')}
-                style={{ minHeight: CIBLE_TACTILE }}
+                className={'flex-row items-center gap-3 rounded-petit border-2 px-3 py-2 ' + (annulation ? 'border-annule' : 'border-reporte')}
+                style={{ minHeight: CIBLE_TACTILE, backgroundColor: fondStatut(theme, annulation ? 'annule' : 'reporte') }}
               >
                 <Icone de={annulation ? CalendarX : TriangleAlert} couleur={annulation ? couleurs.annule : couleurs.reporte} />
                 <View className="flex-1">

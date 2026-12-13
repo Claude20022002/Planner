@@ -1,7 +1,7 @@
-// Rôle : l'accueil (Aujourd'hui) refait (avenant 2, § 10) : la vedette n'est pas répétée dans la liste du jour ; style unique ; pas de point médian.
+// Rôle : l'accueil (Aujourd'hui) refait (avenant 2, § 10) : la vedette n'est pas répétée dans la liste du jour ; style unique ; pas de point médian ; bandeau des changements et pastille de la cloche (avenant 5, lot 13e).
 import fs from 'fs';
 import path from 'path';
-import { decouperJournee } from '../src/accueil/useAccueil';
+import { alertesNonLues, decouperJournee, horsBandeau } from '../src/accueil/useAccueil';
 
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 
@@ -62,5 +62,37 @@ describe('accueil au nouveau style', () => {
   test('le panneau à volets et ses lignes de départ ne sont plus dans l\'application', () => {
     expect(fs.existsSync(path.join(__dirname, '..', 'src', 'board', 'FlapTiles.jsx'))).toBe(false);
     expect(fs.existsSync(path.join(__dirname, '..', 'src', 'board', 'DepartureRow.jsx'))).toBe(false);
+  });
+});
+
+describe('alertes d\'Aujourd\'hui (avenant 5, lot 13e)', () => {
+  const maintenant = new Date(2026, 11, 13, 12);
+  const annuleeAujourdhui = { id_notification: 1, titre: 'Séance annulée', message: 'Cours d’essai du 2026-12-13 est annulé.', lien: '/emploi-du-temps/etudiant', lue: false };
+  const salleDemainLue = { id_notification: 2, titre: 'Changement de salle', message: 'TD d’essai du 2026-12-14 à 09:00 a lieu en salle Démo.', lien: '/emploi-du-temps/etudiant', lue: true };
+  const reportAncien = { id_notification: 3, titre: 'Séance reportée', message: 'La séance est reportée.', lien: '/emploi-du-temps?date=2026-12-20', lue: false };
+  const toutes = [annuleeAujourdhui, salleDemainLue, reportAncien];
+
+  test('la cloche ne compte que les non lues', () => {
+    expect(alertesNonLues(toutes).map((a) => a.id_notification)).toEqual([1, 3]);
+    expect(alertesNonLues(null)).toEqual([]);
+  });
+
+  test('régression (chef, 13 déc.) : un changement du bandeau n\'est pas répété dans les changements récents', () => {
+    expect(horsBandeau(alertesNonLues(toutes), toutes, maintenant).map((a) => a.id_notification)).toEqual([3]);
+  });
+
+  test('sans changement proche, le bloc garde toutes les non lues', () => {
+    expect(horsBandeau([reportAncien], [reportAncien], maintenant)).toEqual([reportAncien]);
+  });
+
+  test('l\'écran lit les alertes lues aussi, place le bandeau avant la vedette et chiffre la pastille', () => {
+    const hook = lire('accueil', 'useAccueil.js');
+    expect(hook).toMatch(/chargerAlertes\(utilisateur\.id_user, \{ nonLues: false \}\)/);
+    const ecran = lire('app', '(onglets)', 'index.jsx');
+    expect(ecran.indexOf('<BandeauChangements')).toBeGreaterThan(-1);
+    expect(ecran.indexOf('<BandeauChangements')).toBeLessThan(ecran.indexOf('<Spotlight'));
+    expect(ecran).toMatch(/alertes=\{a\.toutesAlertes\} maintenant=\{a\.maintenant\}/);
+    expect(ecran).toMatch(/nombreAlertesNonLues\(alertes\)/);
+    expect(ecran).toMatch(/<BlocChangements alertes=\{a\.changementsAnciens\}/);
   });
 });
