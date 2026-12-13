@@ -8,6 +8,7 @@ import { fr as accesFr, en as accesEn } from './auth/textes.js';
 import { fr as installationFr, en as installationEn } from './textesInstallation.js';
 import { fr as justificatifsFr, en as justificatifsEn } from './justificatifs/textes.js';
 import { fr as refusFr, en as refusEn } from './refus/textes.js';
+import { fr as applicationsFr, en as applicationsEn } from './navigation/textes.js';
 
 /**
  * Traductions : espaces communs avec le web (status, board : shared/i18n) et espace « app »
@@ -1433,8 +1434,8 @@ const CLE_LANGUE = 'iplanner.langue';
 
 i18n.use(initReactI18next).init({
   resources: {
-    fr: { translation: { ...fr, app: { ...fr.app, ...accesFr, ...installationFr, ...refusFr, ...justificatifsFr }, simulations: simulationsFr } },
-    en: { translation: { ...en, app: { ...en.app, ...accesEn, ...installationEn, ...refusEn, ...justificatifsEn }, simulations: simulationsEn } },
+    fr: { translation: { ...fr, app: { ...fr.app, ...accesFr, ...installationFr, ...refusFr, ...justificatifsFr, ...applicationsFr }, simulations: simulationsFr } },
+    en: { translation: { ...en, app: { ...en.app, ...accesEn, ...installationEn, ...refusEn, ...justificatifsEn, ...applicationsEn }, simulations: simulationsEn } },
   },
   lng: 'fr',
   fallbackLng: 'fr',

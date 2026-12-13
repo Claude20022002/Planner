@@ -1,4 +1,4 @@
-// Rôle : rubriques des onglets Études et Ressources (avenant 2, § 3) : clé du texte et écran ouvert ; testées contre les routes existantes.
+// Rôle : rubriques des groupes Études et Ressources de la feuille Applications (avenant 2, § 3 ; avenant 5, § 3.2) : clé du texte et écran ouvert ; testées contre les routes existantes.
 
 /**
  * Seulement ce que le serveur sert aujourd'hui (réponse 24 du chef). À venir dans Études :

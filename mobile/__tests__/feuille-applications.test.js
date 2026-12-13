@@ -1,0 +1,70 @@
+// Rôle : feuille Applications (avenant 5, § 3.2) : tuiles d'Études puis de Ressources, Absences masquées quand elles sont fermées, tuile qui ouvre l'écran et ferme la feuille, croix à gauche.
+import { bouton, doublerEcrans, parEtiquette, parRole, texteEcrit } from '../aides-test/ecrans';
+
+const routeur = {};
+jest.mock('../src/verre/Verre', () => ({ FondFlou: () => null, Verre: () => null, useMargeOnglets: () => 0 }));
+const mockAbsences = { ouvertes: true };
+jest.doMock('../src/etudes/justificatifsC', () => ({ sonderAbsences: jest.fn(async () => mockAbsences.ouvertes) }));
+const { act, monter } = doublerEcrans(jest, { routeur });
+
+const navigation = require('../src/navigation/applications');
+const FeuilleApplications = require('../src/navigation/FeuilleApplications').default;
+
+afterEach(() => act(() => navigation.fermerApplications()));
+
+const ouvrir = async () => {
+  const rendu = await monter(FeuilleApplications);
+  await act(async () => navigation.ouvrirApplications());
+  await act(async () => {});
+  return rendu;
+};
+
+test('fermée, la feuille ne montre rien', async () => {
+  const rendu = await monter(FeuilleApplications);
+  expect(texteEcrit(rendu)).not.toContain('Cours');
+});
+
+test('ouverte : Études puis Ressources, des tuiles aux noms courts, Absences comprises quand elles sont ouvertes', async () => {
+  mockAbsences.ouvertes = true;
+  const texte = texteEcrit(await ouvrir());
+  const ordre = ['Applications', 'Études', 'Cours', 'Absences', 'Examens', 'Calendrier', 'Ressources', 'Stage', 'Idées', 'Bibliothèque'];
+  const places = ordre.map((mot) => texte.indexOf(mot));
+  expect(places.every((p) => p >= 0)).toBe(true);
+  expect([...places].sort((a, b) => a - b)).toEqual(places);
+});
+
+test('Absences fermées par l\'école : sa tuile disparaît, les autres restent', async () => {
+  mockAbsences.ouvertes = false;
+  const rendu = await ouvrir();
+  expect(texteEcrit(rendu)).not.toContain('Absences');
+  expect(texteEcrit(rendu)).toContain('Examens');
+  mockAbsences.ouvertes = true;
+});
+
+test('chaque tuile est un bouton lu avec son titre complet et son aide', async () => {
+  const rendu = await ouvrir();
+  expect(parEtiquette(rendu, 'Mes cours et supports. Vos cours, leurs travaux et leurs documents')).toHaveLength(1);
+  expect(parEtiquette(rendu, /^Bibliothèque\. /)).toHaveLength(1);
+  expect(parRole(rendu, 'header').map((n) => [n.props.children].flat().join(''))).toEqual(['Applications', 'Études', 'Ressources']);
+});
+
+test('toucher une tuile pousse son écran, puis ferme la feuille', async () => {
+  const rendu = await ouvrir();
+  // Régression du 13 déc. : fermée avant la navigation, la fenêtre de la feuille avalait l'écran poussé
+  let ouverteAuPush = null;
+  routeur.push.mockImplementationOnce(() => { ouverteAuPush = navigation.applicationsOuvertes(); });
+  await act(async () => bouton(rendu, 'Mes examens. Dates, salles et places de vos épreuves').props.onPress());
+  expect(routeur.push).toHaveBeenLastCalledWith('/etudes/examens');
+  expect(ouverteAuPush).toBe(true);
+  expect(navigation.applicationsOuvertes()).toBe(false);
+});
+
+test('la croix, à gauche du titre, ferme la feuille', async () => {
+  const rendu = await ouvrir();
+  const fermer = parEtiquette(rendu, 'Fermer')[0];
+  const titre = parRole(rendu, 'header')[0];
+  const ordre = rendu.root.findAll((n) => n === fermer || n === titre);
+  expect(ordre[0]).toBe(fermer);
+  await act(async () => bouton(rendu, 'Fermer').props.onPress());
+  expect(navigation.applicationsOuvertes()).toBe(false);
+});

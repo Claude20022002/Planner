@@ -3,9 +3,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Modal, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
+import X from 'lucide-react-native/icons/x';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { creerStyles } from '../theme';
+import { CIBLE_TACTILE, creerStyles, useTheme } from '../theme';
 import Appui from '../ui/Appui';
+import Icone from '../ui/Icone';
 import { COURBE, DUREE_LENTE_MS, DUREE_MS } from '../ui/mouvement';
 import { FondFlou, Verre } from './Verre';
 import { creerFermeture } from './fermeture';
@@ -22,9 +24,11 @@ const vers = (valeur, duree) => withTiming(valeur, { duration: duree, easing: Ea
  * `titre` : écrit en tête, avec « Fermer » à côté. Sans titre, le contenu offre lui-même une sortie
  * écrite (« Plus tard »). L'en-tête se glisse, pas le contenu, qui peut défiler.
  * `clavier` : elle contient un champ, et monte avec le clavier.
+ * `croix` : « Fermer » devient une croix à gauche du titre, comme la feuille des applications d'Outlook (avenant 5, § 3.2).
  */
-export default function Feuille({ visible = true, fermer, titre, clavier = false, style, children }) {
+export default function Feuille({ visible = true, fermer, titre, clavier = false, croix = false, style, children }) {
   const { t } = useTranslation();
+  const { couleurs } = useTheme();
   const styles = useStyles();
   const marges = useSafeAreaInsets();
   const reduire = useReducedMotion();
@@ -89,7 +93,14 @@ export default function Feuille({ visible = true, fermer, titre, clavier = false
           <Verre style={StyleSheet.absoluteFill} opacite={0.82} />
           <View {...gestes} collapsable={false} style={titre ? null : styles.prise}>
             <View style={styles.poignee} />
-            {titre ? (
+            {titre && croix ? (
+              <View className="min-h-12 flex-row items-center gap-1 ps-1 pe-4">
+                <Appui onPress={fermeture.clore} accessibilityRole="button" accessibilityLabel={nomFermer} style={{ width: CIBLE_TACTILE, height: CIBLE_TACTILE }} className="items-center justify-center">
+                  <Icone de={X} couleur={couleurs.lettre} />
+                </Appui>
+                <Text className="flex-1 font-demi text-lg text-lettre" accessibilityRole="header">{titre}</Text>
+              </View>
+            ) : titre ? (
               <View className="min-h-12 flex-row items-center gap-3 ps-4 pe-1">
                 <Text className="flex-1 font-demi text-lg text-lettre" accessibilityRole="header">{titre}</Text>
                 <Appui onPress={fermeture.clore} accessibilityRole="button" accessibilityLabel={nomFermer} className="min-h-12 justify-center px-3">

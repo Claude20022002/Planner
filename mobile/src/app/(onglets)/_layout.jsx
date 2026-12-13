@@ -7,6 +7,7 @@ import { useAuth } from '../../auth/AuthContext';
 import { origine } from '../../config';
 import PropositionAlertes from '../../alertes/PropositionAlertes';
 import BarreOnglets from '../../navigation/BarreOnglets';
+import FeuilleApplications from '../../navigation/FeuilleApplications';
 import { animationOnglets } from '../../navigation/barre';
 import { ouvrirApplications } from '../../navigation/applications';
 import { useTheme } from '../../theme';
@@ -75,6 +76,8 @@ export default function Onglets() {
         />
         <Tabs.Screen name="compte" options={{ title: t('app.onglets.compte') }} />
       </Tabs>
+      {/* Études et Ressources, par-dessus l'onglet courant (avenant 5, § 3.2) */}
+      <FeuilleApplications />
       {/* Premier lancement : proposer les alertes des changements (R-11) */}
       <PropositionAlertes />
     </>
