@@ -45,6 +45,8 @@ La route privilégie les groupes explicitement rattachés à l'année courante, 
 
 ### ⚡ Référence rapide
 
+-   [Affiche et pièces jointes des événements](./evenements.md)
+
 -   **`REFERENCE_RAPIDE.md`** : Liste rapide de toutes les routes
     -   Toutes les routes organisées par module
     -   Codes de statut HTTP

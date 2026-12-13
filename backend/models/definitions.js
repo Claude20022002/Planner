@@ -58,6 +58,7 @@ import PasserelleWeb from "./PasserelleWeb.js";
 import Annonce from "./Annonce.js";
 import AnnonceDestinataire from "./AnnonceDestinataire.js";
 import AnnoncePieceJointe from "./AnnoncePieceJointe.js";
+import EvenementFichier from "./EvenementFichier.js";
 import OffreStage from "./OffreStage.js";
 // Cycle volontaire : services/push.js n'utilise les modèles qu'à l'appel, jamais au chargement
 import { planifierPush } from "../services/push.js";
@@ -740,6 +741,7 @@ export {
     Annonce,
     AnnonceDestinataire,
     AnnoncePieceJointe,
+    EvenementFichier,
     OffreStage,
     Questionnaire,
     QuestionQuiz,
