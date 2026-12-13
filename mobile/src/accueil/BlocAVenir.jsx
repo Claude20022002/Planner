@@ -47,7 +47,7 @@ function TuileDate({ iso, langue, couleur }) {
 function Titre({ children, action }) {
   return (
     <View className="flex-row items-center px-4 pb-1.5 pt-6">
-      <Text className="flex-1 font-demi text-sm text-lettre-attenuee" accessibilityRole="header">{children}</Text>
+      <Text className="flex-1 font-moyen text-sm text-lettre-attenuee" accessibilityRole="header">{children}</Text>
       {action}
     </View>
   );

@@ -58,10 +58,26 @@ export const tailleRebond = (temps, reduire) => {
 };
 
 const somme = (nombres) => nombres.reduce((total, n) => total + n, 0);
-const ETROITES = /[ijltrf'’I .]/;
+/*
+ * Chasse de chaque lettre dans Inter demi-gras, en fraction de la taille (relevée dans le fichier de la police,
+ * 13 déc.). L'ancienne règle à deux largeurs sous-estimait « Compte » (le m) et coupait le libellé à 200 %.
+ * Une lettre accentuée a la chasse de sa lettre de base ; un signe absent de la table compte large.
+ */
+const CHASSES = {
+  a: 0.575, b: 0.625, c: 0.583, d: 0.625, e: 0.592, f: 0.389, g: 0.626, h: 0.613, i: 0.262, j: 0.262, k: 0.57, l: 0.262, m: 0.901,
+  n: 0.612, o: 0.609, p: 0.625, q: 0.625, r: 0.397, s: 0.55, t: 0.354, u: 0.613, v: 0.587, w: 0.84, x: 0.569, y: 0.589, z: 0.566,
+  A: 0.728, B: 0.66, C: 0.737, D: 0.723, E: 0.606, F: 0.588, G: 0.75, H: 0.746, I: 0.277, J: 0.58, K: 0.704, L: 0.566, M: 0.923,
+  N: 0.76, O: 0.769, P: 0.646, Q: 0.773, R: 0.653, S: 0.651, T: 0.661, U: 0.736, V: 0.728, W: 1.021, X: 0.72, Y: 0.714, Z: 0.653,
+  '’': 0.294, "'": 0.326, ' ': 0.252, '.': 0.319, '-': 0.466,
+};
+const CHASSE_INCONNUE = 0.8;
+/** Marge au-dessus de la mesure : arrondis du rendu et graisse du libellé actif */
+const MARGE_MESURE = 1.03;
 
-/** Largeur d'un libellé, un peu au-dessus de la mesure faite sur la police (Inter demi-gras, cinq libellés, 12 déc.) */
-export const largeurLibelle = (libelle, taille = TAILLE_LIBELLE) => somme([...String(libelle)].map((lettre) => (ETROITES.test(lettre) ? 0.36 : 0.61))) * taille;
+const chasse = (lettre) => CHASSES[lettre] ?? CHASSES[lettre.normalize('NFD')[0]] ?? CHASSE_INCONNUE;
+
+/** Largeur d'un libellé : la somme des chasses d'Inter demi-gras, un peu au-dessus de la mesure */
+export const largeurLibelle = (libelle, taille = TAILLE_LIBELLE) => somme([...String(libelle)].map(chasse)) * taille * MARGE_MESURE;
 
 /** Place qu'il faut à un onglet : celle de son libellé, jamais moins que la largeur d'un doigt */
 const besoin = (libelle, echelle) => Math.max(LARGEUR_MIN_ONGLET, largeurLibelle(libelle, TAILLE_LIBELLE * echelle));

@@ -19,7 +19,7 @@ export default function BlocChangements({ alertes, cascade, rang = 0 }) {
   if (!alertes.length) return null;
   return (
     <View>
-      <Text className="px-4 pb-1.5 pt-5 font-demi text-sm text-lettre-attenuee" accessibilityRole="header">{t('board.changesTitle')}</Text>
+      <Text className="px-4 pb-1.5 pt-5 font-moyen text-sm text-lettre-attenuee" accessibilityRole="header">{t('board.changesTitle')}</Text>
       <Groupe>
         {alertes.slice(0, ALERTES_AFFICHEES).map((a, i) => (
           <Apparition key={a.id_notification} cle={cascade} rang={rang + i}>

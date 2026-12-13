@@ -31,7 +31,7 @@ describe('la pilule d\'onglets', () => {
   });
 
   // Largeurs relevées dans la police (Inter demi-gras, à 12 px) : l'estimation du code ne doit jamais être en dessous
-  test.each([['Aujourd’hui', 67.5], ['Ressources', 68.2], ['Resources', 61.6], ['Planning', 50.4], ['Schedule', 54.3], ['Scanner', 48.2]])('%s : la largeur estimée couvre la largeur mesurée', (libelle, mesure) => {
+  test.each([['Aujourd’hui', 67.5], ['Ressources', 68.2], ['Resources', 61.6], ['Planning', 50.4], ['Schedule', 54.3], ['Scanner', 48.2], ['Applications', 72.5], ['Compte', 45.8], ['Apps', 30.3], ['Account', 48.9], ['Today', 36.7], ['Scan', 29.0], ['Études', 40.0]])('%s : la largeur estimée couvre la largeur mesurée', (libelle, mesure) => {
     expect(largeurLibelle(libelle)).toBeGreaterThanOrEqual(mesure);
   });
 
@@ -52,7 +52,9 @@ describe('la pilule d\'onglets', () => {
   });
 
   test('le texte agrandi l\'est vraiment quand il y a la place', () => {
-    expect(echelleLibelles(titres('fr'), largeurRangee(412), 1.3)).toBe(1.3);
+    // Chasses réelles d'Inter (13 déc.) : à 412 px, les cinq libellés agrandis manquent de moins d'un point
+    expect(echelleLibelles(titres('fr'), largeurRangee(430), 1.3)).toBe(1.3);
+    expect(echelleLibelles(titres('fr'), largeurRangee(412), 1.3)).toBeGreaterThanOrEqual(1.28);
     expect(TAILLE_LIBELLE).toBe(12);
   });
 

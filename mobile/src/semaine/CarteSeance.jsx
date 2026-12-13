@@ -14,8 +14,16 @@ import { estEnCours, lieuSeance } from './lieu';
 /**
  * La séance en cours est cernée de la couleur d'action et porte une pastille « En cours » ; une
  * séance annulée est barrée et pâlie. `groupee` : une ligne d'un Groupe (accueil), qui porte l'arrondi et les filets ;
- * la pastille dit seule « En cours ». Le texte de l'étiquette d'accessibilité dit tout, l'état compris.
+ * la pastille dit seule « En cours », et la teinte du cours est plus légère pour laisser la vedette en premier (avenant 5,
+ * § 3.3). Le texte de l'étiquette d'accessibilité dit tout, l'état compris.
  */
+/** Opacité de la teinte du cours, en hexadécimal : plus légère dans un Groupe de l'accueil, où la vedette doit dominer */
+const teinte = (annule, sombre, groupee) => {
+  if (annule) return groupee ? '0A' : '14';
+  if (groupee) return sombre ? '1A' : '0C';
+  return sombre ? '33' : '18';
+};
+
 export default function CarteSeance({ seance: s, onPress, groupee = false }) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
@@ -32,7 +40,7 @@ export default function CarteSeance({ seance: s, onPress, groupee = false }) {
       accessibilityRole="button"
       accessibilityLabel={`${deA(s.startLabel, s.endLabel, i18n.language, { majuscule: true })}, ${s.course}${s.courseType ? `, ${s.courseType}` : ''}${lieu ? `, ${lieu}` : ''}${s.teacher ? `, ${s.teacher}` : ''}${etat ? `, ${etat}` : ''}`}
       className={`min-h-[72px] flex-row items-center gap-3 ${cadre}`}
-      style={{ backgroundColor: `${lineColor(s.courseCode)}${annule ? '14' : theme.sombre ? '33' : '18'}` }}
+      style={{ backgroundColor: `${lineColor(s.courseCode)}${teinte(annule, theme.sombre, groupee)}` }}
     >
       <View className="flex-1 gap-0.5">
         <Text className={annule ? 'font-demi text-base text-lettre-attenuee line-through' : 'font-demi text-base text-lettre'} numberOfLines={2}>

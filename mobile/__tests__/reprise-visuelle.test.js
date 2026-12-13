@@ -104,7 +104,8 @@ test('le Compte ouvre Planner et la Bibliothèque sur le web, déjà connecté',
 test('la photo de profil est un rond local, avec une phrase si l’accès est refusé', () => {
   const photo = lire('compte', 'PhotoProfil.jsx');
   const logique = lire('compte', 'photo.js');
-  expect(photo).toMatch(/h-\[72px\] w-\[72px\]/);
+  expect(photo).toMatch(/const ROND = 88;/);
+  expect(photo).toMatch(/style=\{\{ width: ROND, height: ROND, borderRadius: ROND \/ 2 \}\}/);
   expect(photo).toMatch(/bg-accent/);
   expect(photo).toMatch(/text-sur-accent/);
   expect(photo).toMatch(/textes\.photoLabel/);
