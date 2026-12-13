@@ -15,5 +15,6 @@ config.resolver.nodeModulesPaths = [path.resolve(projectRoot, 'node_modules')];
 // pdf.js (assets/pdfjs/, MOB-09) : des ressources lues telles quelles, que Metro ne compile pas
 config.resolver.assetExts.push('pdfjs');
 
-// NativeWind lit les classes de global.css (avenant 2, réponse 22)
-module.exports = withNativeWind(config, { input: './global.css' });
+// NativeWind lit les classes de global.css (avenant 2, réponse 22).
+// 1 rem = 16 px, comme la charte et le site : NativeWind en met 14 par défaut, qui rendait les cibles de 48 px à 42 (lot 12)
+module.exports = withNativeWind(config, { input: './global.css', inlineRem: 16 });
