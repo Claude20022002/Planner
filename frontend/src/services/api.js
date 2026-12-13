@@ -350,6 +350,13 @@ export const evenementAPI = {
     update: (id, data) => request(`/evenements/${id}`, { method: 'PUT', body: data }),
     confirmer: (id, data = {}) => request(`/evenements/${id}/confirmer`, { method: 'PATCH', body: data }),
     delete: (id) => request(`/evenements/${id}`, { method: 'DELETE' }),
+    fichiers: (id, signal) => request(`/evenements/${id}/fichiers`, { signal }),
+    deposerFichier: (id, rang, fichier, signal) => request(
+        `/evenements/${id}/fichiers/${rang}?${new URLSearchParams({ nom: fichier.name })}`,
+        { method: 'PUT', body: fichier, headers: { 'Content-Type': fichier.type }, signal },
+    ),
+    retirerFichier: (id, rang) => request(`/evenements/${id}/fichiers/${rang}`, { method: 'DELETE' }),
+    lienFichier: (id, rang) => `${API_BASE_URL}/evenements/${id}/fichiers/${rang}`,
 };
 
 // ==================== PARAMÈTRES DE PLANIFICATION ====================

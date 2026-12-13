@@ -39,6 +39,8 @@ Ce dossier contient la documentation détaillée et les exemples d'utilisation d
 
 ### ⚡ Référence rapide
 
+-   [Affiche et pièces jointes des événements](./evenements.md)
+
 -   **`REFERENCE_RAPIDE.md`** : Liste rapide de toutes les routes
     -   Toutes les routes organisées par module
     -   Codes de statut HTTP

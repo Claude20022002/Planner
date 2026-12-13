@@ -1,4 +1,5 @@
 import express from "express";
+import evenementFichiersRoutes from "./evenementFichiersRoutes.js";
 import {
     getEvenements,
     getEvenementById,
@@ -25,6 +26,7 @@ import {
 const router = express.Router();
 
 router.use(authenticateToken);
+router.use(evenementFichiersRoutes);
 
 // 🔍 Calendrier : vacances, fériés, examens, Ramadan… (tous les utilisateurs authentifiés)
 router.get("/", asyncHandler(getEvenements));

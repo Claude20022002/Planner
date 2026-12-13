@@ -7,6 +7,7 @@ import sallesFr from './ressources/salles.fr.js';
 import campusFr from './ressources/campus.fr.js';
 import creneauxFr from './ressources/creneaux.fr.js';
 import calendrierFr from './ressources/calendrier.fr.js';
+import { fr as fichiersEvenementFr, en as fichiersEvenementEn, ar as fichiersEvenementAr } from './ressources/fichiersEvenement.js';
 import horairesFr from './ressources/horaires.fr.js';
 import gestionEn from './referentiel.en.js';
 import filieresEn from './referentiel/filieres.en.js';
@@ -98,6 +99,7 @@ i18n.use(initReactI18next).init({
     fr: {
         translation: {
             ...fr,
+            fichiersEvenement: fichiersEvenementFr,
             liensEcole: liensFr,
             gestion: {
                 ...gestionFr,
@@ -135,6 +137,7 @@ i18n.use(initReactI18next).init({
     en: {
         translation: {
             ...en,
+            fichiersEvenement: fichiersEvenementEn,
             liensEcole: liensEn,
             gestion: {
                 ...gestionEn,
@@ -175,6 +178,7 @@ i18n.use(initReactI18next).init({
     // entière est traduite, il suffit de l'ajouter à LANGUAGES.
     ar: {
         translation: {
+            fichiersEvenement: fichiersEvenementAr,
             liensEcole: liensAr,
             applications: applicationsAr,
             questionsClasse: questionsClasseAr,

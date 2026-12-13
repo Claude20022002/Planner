@@ -83,19 +83,19 @@ export default function useEvenements({ annee, t, toast, executer }) {
   };
 
   const ouvrirEvenement = (item = null) => setEvenementDialog({ open: true, editing: item, form: formulaireEvenement(item, annee) });
-  const enregistrerEvenement = (event) => {
-    event.preventDefault();
-    const { editing, form } = evenementDialog;
-    return executer(
-      () => (editing ? evenementAPI.update(editing.id_evenement, donneesEvenement(form)) : evenementAPI.create(donneesEvenement(form))),
-      (resultat) => {
-        toast.success(t('ref.calendar.eventSaved'));
-        setEvenementDialog(FERME);
-        const periode = resultat?.evenement;
-        if (periode && estSaisonnier(periode.type_evenement) && !periode.date_confirmee) setApercuHoraire(periode);
-      },
+  const enregistrerEvenement = async (id, form) => {
+    let enregistre = null;
+    await executer(
+      () => (id ? evenementAPI.update(id, donneesEvenement(form)) : evenementAPI.create(donneesEvenement(form))),
+      ({ evenement }) => { enregistre = evenement; },
       relireEvenements,
     );
+    return enregistre;
+  };
+  const terminerEvenement = (periode) => {
+    toast.success(t('ref.calendar.eventSaved'));
+    setEvenementDialog(FERME);
+    if (estSaisonnier(periode.type_evenement) && !periode.date_confirmee) setApercuHoraire(periode);
   };
 
   // Une date confirmée différente de l'estimation décale l'événement : l'avertissement le dit
@@ -131,6 +131,7 @@ export default function useEvenements({ annee, t, toast, executer }) {
     setEvenementDialog,
     ouvrirEvenement,
     enregistrerEvenement,
+    terminerEvenement,
     confirmation,
     setConfirmation,
     ouvrirConfirmation,

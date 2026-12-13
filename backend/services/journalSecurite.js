@@ -55,6 +55,8 @@ export const EVENEMENTS = [
     "justificatif_decide",
     "justificatif_lu",
     "justificatifs_purges",
+    "evenement_fichier_depose",
+    "evenement_fichier_retire",
     // Documents vérifiables (DOC-02) : révocation d'un document délivré
     "document_revoque",
     // Rôles et portées (ADM-01)
