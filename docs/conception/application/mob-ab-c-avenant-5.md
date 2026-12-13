@@ -132,6 +132,13 @@ Codex rend son lot dans sa boîte (le coordinateur relit et commite à sa place)
 - la carte de la séance redevient **claire**, avec la disposition des textes que le chef a sur son téléphone (l'heure sur une ligne, taille normale), et l'**illustration des feuilles en fond de carte**, sans nuages ; opacité 0,16 en clair, 0,18 en sombre, le plus fort qui garde 4,5:1 au texte gris (mesure sur les pixels de l'image) ;
 - le décor de l'écran : **les feuilles avec les nuages** du site, **sans le logo de Planner** ; les nuages sont fixes derrière le contenu d'Aujourd'hui et de la feuille Applications, à 0,11 en clair (le site met 0,22, qui fait tomber le texte gris à 3,7:1) et 0,09 en sombre ; les feuilles restent après le contenu.
 
+**À l'intégration du lot 13e** (13 déc.) :
+
+- le bandeau prend un **fond teinté de la couleur d'état** (`fondStatut`), en plus de la bordure : bordé de blanc, il ressemblait trop à la carte de la séance juste dessous (consigne du coordinateur : « sinon, fond teinté ») ; contraste mesuré, 4,5:1 au moins pour le titre, le détail et l'icône, en clair et en sombre ;
+- Aujourd'hui charge toutes les alertes, lues comprises, pour le bandeau ; la cloche et le bloc « Changements récents » ne prennent que les non lues ;
+- le bloc « Changements récents » **ne répète pas** ce que le bandeau montre (chef, outil de questions) ;
+- la pastille de la cloche porte le nombre de non lues (« 99+ » au-delà), cachée à TalkBack, qui lit déjà le nombre dans le nom du bouton.
+
 `i18n.js` reçoit des clés de trois lots (13a à 13d, 13e, 13f) : à la fusion, garder toutes les lignes.
 
 ## 6. Écarté
