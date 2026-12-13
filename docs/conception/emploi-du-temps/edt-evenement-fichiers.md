@@ -6,7 +6,7 @@
 | Branche | `feat/edt-evenement-fichiers`, base `e230dc70` |
 | Date | 13 décembre 2026 |
 | Décision produit | Avenant 4, question 1 (`docs/conception/application/mob-ab-c-avenant-4.md` sur `feat/mob-ab-c`), accord du chef du 10 déc. |
-| Validé | En attente du visa du chef sur la migration et les droits |
+| Validé | **par Claude20022002 le 2026-12-13** : migration 0116, droits, plafonds, garde et démo (questions 1 à 5, propositions acceptées) |
 
 ## 1. Résultat attendu
 
@@ -22,11 +22,11 @@ Depuis le formulaire d’un événement sur le site, l’administration dépose 
 
 | N° | Question | Proposition | Réponse |
 |---|---|---|---|
-| 1 | Qui dépose, remplace et retire un fichier ? | L’administration qui peut modifier cet événement sur le site, avec `requireAdmin` et `planning.ecrire` dans la portée de l’événement. Lecture de gestion pour ces mêmes comptes. | À viser |
-| 2 | Qui lit une cible campus, filière, niveau ou groupe ? | Étudiants inscrits dans la cible et enseignants qui y interviennent, selon les rattachements en vigueur. Établissement correspond aux comptes authentifiés de l’école. Pour une cible restreinte, seuls les publics ci-dessus et l’administration habilitée la lisent. | À viser |
-| 3 | Quels types et plafonds retenir ? | Une affiche PNG, JPEG ou WebP et cinq pièces au plus, chacune en PDF, PNG, JPEG ou WebP. Maximum de 5 Mio (5 242 880 octets) par fichier, comme les annonces, soit 30 Mio par événement. | À trancher |
-| 4 | Quelle durée de garde ? | Les fichiers suivent la durée de vie de l’événement. Le retrait ou le remplacement efface l’ancienne version de la base active, et la suppression de l’événement entraîne celle de tous ses fichiers. Les sauvegardes suivent la politique d’exploitation en vigueur. | À viser |
-| 5 | Quel exemple en démo ? | Une affiche et un programme PDF fictifs sur un événement de démonstration, et un second événement sans fichiers. | À trancher |
+| 1 | Qui dépose, remplace et retire un fichier ? | L’administration qui peut modifier cet événement sur le site, avec `requireAdmin` et `planning.ecrire` dans la portée de l’événement. Lecture de gestion pour ces mêmes comptes. | Oui (chef, 13 déc.) |
+| 2 | Qui lit une cible campus, filière, niveau ou groupe ? | Étudiants inscrits dans la cible et enseignants qui y interviennent, selon les rattachements en vigueur. Établissement correspond aux comptes authentifiés de l’école. Pour une cible restreinte, seuls les publics ci-dessus et l’administration habilitée la lisent. | Oui (chef, 13 déc.) |
+| 3 | Quels types et plafonds retenir ? | Une affiche PNG, JPEG ou WebP et cinq pièces au plus, chacune en PDF, PNG, JPEG ou WebP. Maximum de 5 Mio (5 242 880 octets) par fichier, comme les annonces, soit 30 Mio par événement. | Oui (chef, 13 déc.) |
+| 4 | Quelle durée de garde ? | Les fichiers suivent la durée de vie de l’événement. Le retrait ou le remplacement efface l’ancienne version de la base active, et la suppression de l’événement entraîne celle de tous ses fichiers. Les sauvegardes suivent la politique d’exploitation en vigueur. | Oui (chef, 13 déc.) |
+| 5 | Quel exemple en démo ? | Une affiche et un programme PDF fictifs sur un événement de démonstration, et un second événement sans fichiers. | Oui (chef, 13 déc.) |
 
 ## 4. Contrat proposé
 
