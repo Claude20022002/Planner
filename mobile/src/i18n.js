@@ -412,7 +412,19 @@ const fr = {
       indisponible: 'Cet espace ne répond pas pour le moment. Réessayez dans un instant.',
       aide: 'Toucher un espace l’ouvre dans l’application. « Site web » ouvre son interface complète, sans vous reconnecter.',
     },
-    alertes: { titre: 'Alertes', vide: 'Aucune alerte pour le moment.' },
+    alertes: {
+      titre: 'Alertes',
+      vide: 'Aucune alerte pour le moment.',
+      bandeau: {
+        aujourdhui: '{{changement}} aujourd’hui',
+        demain: '{{changement}} demain',
+        annulation: 'Séance annulée',
+        report: 'Séance reportée',
+        salle: 'Changement de salle',
+        modification: 'Séance modifiée',
+        ouvrir: 'Ouvre le jour concerné dans le planning.',
+      },
+    },
     propositionAlertes: {
       titre: 'Recevoir une alerte quand un cours change ?',
       texte: 'Quand un cours est reporté, annulé ou change de salle, {{produit}} vous envoie une alerte sur ce téléphone.',
@@ -1116,7 +1128,19 @@ const en = {
       indisponible: 'This space isn’t responding right now. Try again in a moment.',
       aide: 'Tap a space to open it in the app. "Website" opens its full interface without signing in again.',
     },
-    alertes: { titre: 'Alerts', vide: 'No alerts.' },
+    alertes: {
+      titre: 'Alerts',
+      vide: 'No alerts.',
+      bandeau: {
+        aujourdhui: '{{changement}} today',
+        demain: '{{changement}} tomorrow',
+        annulation: 'Class cancelled',
+        report: 'Class rescheduled',
+        salle: 'Room change',
+        modification: 'Class changed',
+        ouvrir: 'Opens the relevant day in your schedule.',
+      },
+    },
     propositionAlertes: {
       titre: 'Get an alert when a class changes?',
       texte: 'When a class is postponed, cancelled or moved to another room, {{produit}} sends an alert to this phone.',
