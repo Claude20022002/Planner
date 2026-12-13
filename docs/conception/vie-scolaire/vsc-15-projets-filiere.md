@@ -138,7 +138,7 @@ En retour applicatif, conserver les tables et le contenu sauvegardé. Réappliqu
 
 - **Droits** (§ 4 et § 7) : gère un projet le responsable rattaché à sa filière **ou** l'administration qui a `planning.ecrire` dans une portée qui couvre la filière ; les autres refus restent ceux du § 7.
 - **Fin et conservation** (§ 6) : `ProjetsFiliere` porte `garder` (booléen, faux par défaut) ; la fin du projet est la date de son dernier jalon ; la purge par école retire, 90 jours après cette fin, les projets dont `garder` est faux. Le formulaire montre la date de purge prévue et la case « Garder ce projet ».
-- **Encadrant principal** (préparation de VSC-15b) : `ProjetsFiliere` porte `id_encadrant_principal` (enseignant, facultatif en V1), affiché sur la fiche. C'est lui qui fixera la taille des équipes en VSC-15b.
+- **Encadrant principal** (préparation de VSC-15b) : `ProjetsFiliere` porte `id_encadrant_principal` (enseignant, facultatif en V1), affiché sur la fiche ; **gardé dans la V1 par le chef le 13 déc.** C'est lui qui fixera la taille des équipes en VSC-15b.
 - **Jalons** : un jalon est déjà pensé comme un livrable (titre, consigne, date limite) ; VSC-15b y attache les rendus.
 
 ## 11 bis. Étape suivante : VSC-15b, équipes et livrables (chef, 13 déc.)
