@@ -13,7 +13,12 @@ export default function DialogsCalendrier({ modele: m }) {
     <>
       <AnneeDialog etat={m.anneeDialog} setEtat={m.setAnneeDialog} onSubmit={m.enregistrerAnnee} />
       <PeriodeDialog etat={m.periodeDialog} setEtat={m.setPeriodeDialog} onSubmit={m.enregistrerPeriode} />
-      <EvenementDialog etat={m.evenementDialog} setEtat={m.setEvenementDialog} cibles={m.cibles} onSubmit={m.enregistrerEvenement} />
+      {m.evenementDialog.open && (
+        <EvenementDialog
+          etat={m.evenementDialog} setEtat={m.setEvenementDialog} cibles={m.cibles}
+          onSubmit={m.enregistrerEvenement} onTerminer={m.terminerEvenement}
+        />
+      )}
       <ConfirmationDialog etat={m.confirmation} setEtat={m.setConfirmation} onSubmit={m.confirmer} />
       <ApercuHoraireDialog periode={m.apercuHoraire} onClose={() => m.setApercuHoraire(null)} apresChangement={m.relireEvenements} />
       <ConfirmDialog

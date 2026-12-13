@@ -242,3 +242,26 @@ COU est propriétaire de `SectionsCours` et `SupportsCours`. BIB est propriétai
 | 2 | Quelle source fait foi pour les supports déjà présents ? | Le chef désigne la sauvegarde Planner et la paire base et seau StudyLib du même point de restauration. Réutiliser la reprise BIB-08 pour les documents référencés. Sur une école peuplée, le passage en lecture native dépend du rapport de cette reprise. | À valider | Oui, pour la reprise |
 | 3 | Que faire d’un UUID ambigu, d’un fichier manquant ou altéré ou d’un document historique hors format ? | Bloquer la bascule de l’école et rendre un relevé nominatif hors du dépôt. Chercher la copie exacte et sa provenance avant une seconde vérification. Le chef tranche chaque exception de conservation, y compris une référence à une suppression historique. | À valider | Oui, si le contrôle en trouve |
 | 4 | Faut-il ajouter une contrainte SQL sur la référence ? | Garder `SupportsCours.id_document` et le rattacher par convention à `DocumentsBibliotheque.uid`. Faire la reprise avec l’outil de BIB-08 et les garde-fous transactionnels du service. Si l’inventaire ou le visa impose une migration SQL, demander au coordinateur de réserver un numéro et soumettre le plan complété au chef. | À valider | Oui, avant tout changement de schéma |
+
+## 13. Délai de lecture des dépôts natifs
+
+**Visa du chef, 12 décembre 2026.** 120 s sans nouvel octet et 600 s au total pour la lecture native. Le chef valide la réponse 408, le message et le code ci-dessous.
+
+### Durée à retenir
+
+À 400 kbit/s (50 000 octets/s, profil lent EP-18), un fichier de 20 Mio met environ **419 s** à arriver. Le maximum de 21 Mio, enveloppe comprise, prend environ **440 s**. Un délai total de 120 s ne laisse passer que **6 Mo** (5,7 Mio) et demande **1,40 Mbit/s** pour 20 Mio. Un délai de 120 s **sans nouvel octet**, démarré dès la prise en charge de la lecture, protège les deux places contre les transferts à l'arrêt et laisse un transfert lent progresser. Sans plafond absolu, un flux qui progresse par à-coups peut occuper une place longtemps.
+
+Les deux délais commencent à la prise en charge de la lecture. Le plafond de **600 s** permet de recevoir 21 Mio à 400 kbit/s si le trajet HTTP le permet. Porter le `requestTimeout` du serveur au-delà de 600 s pour que la valeur par défaut de Node (300 s) ne coupe pas ce transfert. Vérifier le trajet réel avant l'activation.
+
+### Lecture et réponse
+
+- La route garde l'ordre existant. `preparerDepot` vérifie le droit et les en-têtes, puis prend une place. Dans `lireCorpsNatif`, seul le chemin natif active l'option de délai de `lireDepot`. Armer le délai avant la lecture, le réarmer à chaque arrivée d'octets non vide, puis le neutraliser dès la fin de la lecture, une erreur ou la fermeture. Garder les contrôles de taille, de longueur et d'encodage de la lecture actuelle.
+- À l'expiration, arrêter la lecture utile, écarter le corps partiel et bloquer tout passage au décodage. Envoyer **408** avec `{ message: "L’envoi du support s’est interrompu. Réessayez quand la connexion est stable.", code: "DELAI_LECTURE_DEPOT" }` et fermer la connexion HTTP après l'envoi de la réponse. Si le client est déjà parti, terminer le nettoyage. Le chemin de fin de lecture et celui d'expiration se neutralisent mutuellement, avec nettoyage du minuteur et des écouteurs dans les deux cas. Le retour d'une place reste géré par `prendrePlace` via `finish` et `close`, avec son garde existant contre le double retour.
+- Le site affiche le champ `message` via le traitement XHR en place. Vérifier la réception effective du 408 avant fermeture, puis l'affichage dans la zone de dépôt à travers le proxy de recette. Inscrire le délai, la réponse et la borne HTTP dans le [contrat](../../api/espace-cours.md) et dans [DEPLOIEMENT.md](../../../DEPLOIEMENT.md) après validation.
+
+### Tests prévus
+
+1. Sur un serveur HTTP local de test avec un délai injecté et court, envoyer le début d'un multipart puis s'arrêter. Recevoir le 408 et le code JSON, constater la fermeture, l'absence de document et la place rendue. Réussir un dépôt derrière et vérifier que le compteur revient à zéro. Avec le délai retiré, l'attente bornée du test échoue.
+2. Terminer normalement un dépôt qui dépasse la durée d'inactivité en temps total, avec des morceaux qui arrivent avant chaque échéance. Attendre 201 et vérifier le contenu du fichier. Simuler aussi une coupure du client avant l'échéance et vérifier le retour unique de la place et l'absence d'écriture.
+3. Rejouer les contrôles existants de taille, d'encodage et de concurrence. Vérifier un dépôt StudyLib et un appel à `lireDepot` sans l'option, avec les résultats habituels.
+4. Faire progresser un autre dépôt sans laisser expirer le délai d'inactivité jusqu'au plafond total. Vérifier le même 408 et l'absence de décodage du corps partiel.

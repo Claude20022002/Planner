@@ -41,6 +41,7 @@ export const ConflitAffectation = resolveur("ConflitAffectation");
 export const Appartenir = resolveur("Appartenir");
 export const PasswordResetToken = resolveur("PasswordResetToken");
 export const Evenement = resolveur("Evenement");
+export const EvenementFichier = resolveur("EvenementFichier");
 export const AuthSession = resolveur("AuthSession");
 export const GenerationSession = resolveur("GenerationSession");
 export const PlanningSnapshot = resolveur("PlanningSnapshot");

@@ -1,4 +1,5 @@
 /** Démarrage de l'API, migrations et minuteries du serveur. */
+import { createServer } from "node:http";
 import dotenv from "dotenv";
 // En premier : sans fuseau de l'école, le serveur de production refuse de démarrer (M-10)
 import { FUSEAU_ECOLE } from "./config/fuseau.js";
@@ -63,7 +64,8 @@ const seedIfRequested = async () => {
         // Ce qui part chez des tiers, et les réglages incomplets (QUA-10, EP-13)
         resumerEnvois();
 
-        app.listen(PORT, () => {
+        // BIB-07a : laisser au dépôt natif ses 600 s de lecture, avec une marge pour les en-têtes.
+        createServer({ requestTimeout: 660_000 }, app).listen(PORT, () => {
             console.log(`--> Serveur lancé sur http://localhost:${PORT} (fuseau de l'école : ${FUSEAU_ECOLE})`);
         });
 
