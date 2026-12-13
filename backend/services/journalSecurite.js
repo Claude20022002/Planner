@@ -57,6 +57,12 @@ export const EVENEMENTS = [
     "justificatifs_purges",
     "evenement_fichier_depose",
     "evenement_fichier_retire",
+    "projet_filiere_cree",
+    "projet_filiere_modifie",
+    "projet_filiere_retire",
+    "projet_filiere_acces_refuse",
+    "projet_filiere_fichier_depose",
+    "projet_filiere_fichier_retire",
     // Documents vérifiables (DOC-02) : révocation d'un document délivré
     "document_revoque",
     // Rôles et portées (ADM-01)

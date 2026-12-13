@@ -31,6 +31,7 @@ import campusRoutes from "./routes/campusRoutes.js";
 import calendrierRoutes from "./routes/calendrierRoutes.js";
 import evenementRoutes from "./routes/evenementRoutes.js";
 import { CHEMIN_FICHIERS_EVENEMENT } from "./routes/evenementFichiersRoutes.js";
+import projetsFiliereRoutes, { CHEMIN_PROJETS_FILIERE, MONTAGE_PROJETS_FILIERE } from "./routes/projetsFiliereRoutes.js";
 import parametrePlanningRoutes from "./routes/parametrePlanningRoutes.js";
 import moteurValeursRoutes from "./routes/moteurValeursRoutes.js";
 import moteurContraintesRoutes from "./routes/moteurContraintesRoutes.js";
@@ -151,8 +152,8 @@ const lireCorpsStructure = express.Router().use(
     express.json({ limit: "10mb" }),
     express.urlencoded({ extended: true, limit: "10mb" }),
 );
-// Pour les fichiers d'événement, le corps reste intact jusqu'au contrôle de la cible.
-app.use((req, res, next) => (req.method === "PUT" && CHEMIN_FICHIERS_EVENEMENT.test(req.path)
+// Les projets lisent leur corps dans le routeur, après authentification et contrôle de la cible.
+app.use((req, res, next) => (CHEMIN_PROJETS_FILIERE.test(req.path) || (req.method === "PUT" && CHEMIN_FICHIERS_EVENEMENT.test(req.path))
     ? next()
     : lireCorpsStructure(req, res, next)));
 app.use(parseCookies);
@@ -187,6 +188,10 @@ app.use("/api/suivi-stage/p", suiviStagePubliques);
 app.post('/api/jeux/:code/defis/:idDefi/solution', authenticateToken);
 app.put(CHEMIN_FICHIERS_EVENEMENT, authenticateToken);
 app.delete(CHEMIN_FICHIERS_EVENEMENT, authenticateToken);
+app.use(MONTAGE_PROJETS_FILIERE, (_req, res, next) => {
+    res.set("Cache-Control", "private, no-store");
+    next();
+}, authenticateToken);
 app.use(csrfProtection);
 
 // Mot de passe provisoire ou invitation : rien d'autre tant qu'il n'est pas changé
@@ -222,6 +227,7 @@ app.use("/api/generation-automatique", generationAutomatiqueRoutes);
 app.use("/api/campus", campusRoutes);
 app.use("/api/calendrier", calendrierRoutes);
 app.use("/api/evenements", evenementRoutes);
+app.use(MONTAGE_PROJETS_FILIERE, projetsFiliereRoutes);
 app.use("/api/parametres-planning", parametrePlanningRoutes);
 app.use("/api/moteur", moteurValeursRoutes);
 app.use("/api/moteur", moteurContraintesRoutes);
