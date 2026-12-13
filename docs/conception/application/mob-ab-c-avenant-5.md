@@ -1,0 +1,125 @@
+# MOB-ab-c · Avenant 5 : barre « Applications », hiérarchie des écrans, fond et alertes (essai du chef, 13 déc.) — conception
+
+| | |
+|---|---|
+| Module | [MOB](../../plan/modules/MOB-application.md) · version C (MOB-12), application seule ; aucun changement du serveur |
+| Branche | `feat/mob-ab-c` (#457) |
+| Rédigé par | le coordinateur, le 2026-12-13, d'après l'essai du chef sur son téléphone |
+| **Validé** | par Claude20022002 le 2026-12-13 (outil de questions, réponses du § 4) |
+
+## 1. Objet
+
+Le 13 déc., le chef a essayé la version C sur son téléphone : « il y a encore plein de travail ». Ses demandes :
+
+1. Réunir Études et Ressources dans un écran « Applications », comme Outlook ; mettre le compte en bas (captures d'Outlook : barre Courrier · Calendrier · Applications ; Applications ouvre une feuille avec une grille d'icônes).
+2. « Que les éléments principaux de chaque écran aient bien le focus, pour que l'on remarque du premier coup d'œil les éléments centraux » : sur Aujourd'hui, le bloc du cours du jour doit attirer en premier.
+3. Reprendre sur le mobile le fond d'écran conçu pour l'accueil du site.
+4. Les alertes sont « tellement peu visibles ni remarquables ».
+
+Ce qui est déjà tranché par le chef le 13 déc. (outil de questions) :
+
+- barre : **Aujourd'hui · Planning · Scanner · Applications · Compte**, le scan reste au milieu ;
+- Applications : une **feuille posée sur l'écran courant**, comme Outlook ; la fermer ramène où l'on était ;
+- « Personnaliser » (choisir et ranger ses applications) : **plus tard**, noté au plan.
+
+**Terminé** quand les quatre demandes sont livrées, vues sur l'émulateur (clair, sombre, texte à 200 %, TalkBack) puis sur le téléphone du chef, tests et lint verts.
+
+## 2. Ce qui existe (lu le 13 déc., tête `dd7cf94b`)
+
+| Sujet | Où |
+|---|---|
+| Barre à cinq onglets : Aujourd'hui · Planning · Scanner · Études · Ressources | `mobile/src/app/(onglets)/_layout.jsx`, `navigation/BarreOnglets.jsx` (pilule de verre) |
+| Le scanner : l'onglet ne change pas d'écran, il pose `/scanner` par-dessus | même fichier, `tabPress` avec `preventDefault` |
+| Études : Cours, Absences (si ouvertes), Examens, Calendrier | `(onglets)/etudes.jsx`, `navigation/rubriques.js` (`rubriquesEtudesVisibles`) |
+| Ressources : Stage, Idées, Bibliothèque | `(onglets)/ressources.jsx`, `RUBRIQUES_RESSOURCES` |
+| Compte : bouton en haut à droite de chaque onglet, qui pousse `/compte` | `ui/BoutonCompte.jsx` |
+| Retour vers `/etudes` ou `/ressources` quand la pile est vide | `etudes/absences.jsx`, `etudes/calendrier.jsx`, `etudes/examens.jsx`, `stage/offres/index.jsx` |
+| Aujourd'hui : séance en cours ou suivante, changements, à venir | `(onglets)/index.jsx`, `board/Spotlight`, `accueil/BlocChangements`, `accueil/BlocAVenir` |
+| Fond de l'accueil du site : horloge de la marque (9 % d'opacité) en bas à gauche, illustration des feuilles en bas à droite (72 %, 32 % en sombre) | `frontend/src/components/applications/DecorApplications.jsx`, `fond-applications.webp` |
+| Feuilles fermées au glissé, retour d'Android | `verre/fermeture.js` (lot 7) |
+
+## 3. Ce qui change
+
+### 3.1 La barre (demande 1)
+
+- Cinq entrées : **Aujourd'hui · Planning · Scanner · Applications · Compte**.
+- **Compte** est l'écran du compte, devenu un onglet ; son icône est la photo de l'étudiant, sinon ses initiales. `BoutonCompte` disparaît des en-têtes.
+- **Applications** se comporte comme le scanner : toucher l'onglet ne change pas d'onglet, il ouvre la feuille.
+- Les onglets `etudes` et `ressources` disparaissent. Les quatre retours « pile vide » vont vers `/` (Aujourd'hui), feuille ouverte (question 3).
+
+### 3.2 La feuille Applications (demande 1)
+
+- Titre « Applications », bouton Fermer (✕) à gauche, comme Outlook ; pas de « Personnaliser ».
+- Deux groupes titrés, **Études** puis **Ressources**, en grille de tuiles : une icône dans un carré arrondi, le nom dessous (les icônes Lucide d'aujourd'hui). Les rubriques et leur visibilité restent celles de `rubriques.js`.
+- Toucher une tuile ferme la feuille et pousse l'écran ; le retour revient à l'onglet d'où l'on vient.
+- Fermeture au glissé et par le retour d'Android (`verre/fermeture.js`) ; moins de mouvement si le téléphone le demande.
+- Accessibilité : la feuille prend le focus de TalkBack et l'annonce ; chaque tuile est un bouton nommé, avec l'aide d'aujourd'hui (`app.rubriques.<clé>.aide`) ; cible tactile d'au moins 48 dp.
+
+### 3.3 Le centre de chaque écran (demande 2)
+
+Une règle pour tous les écrans : **un seul élément principal**, vu en premier ; le reste en retrait.
+
+| Écran | Élément principal | Comment |
+|---|---|---|
+| Aujourd'hui | la séance en cours, sinon la suivante | carte en tête, plus grande, fond de la couleur d'accent de l'école, heure et salle en gros ; « aucun cours aujourd'hui » prend la même place |
+| Planning | le jour choisi | le jour courant marqué dans la bande, les séances en pleine largeur |
+| Compte | l'identité de l'étudiant | photo ou initiales, nom, filière en tête |
+| Applications | les tuiles | rien d'autre |
+
+Les autres blocs (à venir, annonces) perdent du poids : titre plus petit, surface plus discrète.
+
+### 3.4 Le fond (demande 3)
+
+Le décor du site, repris tel quel : l'horloge de la marque et l'illustration des feuilles, **sur Aujourd'hui et dans la feuille Applications** (question 4), dessinés derrière le contenu, jamais sous un texte au point de gêner le contraste (vérifié en clair et en sombre), décoratifs pour TalkBack. L'image est convertie en PNG ou WebP pour le mobile et copiée dans `mobile/assets/` (pas de lien vers le dossier du site).
+
+### 3.5 Les alertes (demande 4)
+
+Les changements (séance déplacée, annulée, salle changée) sur Aujourd'hui et la cloche :
+
+- un bandeau en tête d'Aujourd'hui, **au-dessus** de la séance principale, quand un changement touche aujourd'hui ou demain : couleur d'état (avertissement, ou erreur pour une annulation), icône, phrase courte, toucher pour ouvrir ;
+- une pastille avec le nombre sur la cloche tant qu'un changement n'est pas lu ;
+- annoncé à TalkBack quand il apparaît (région « polie »), jamais par la couleur seule (texte et icône).
+
+### 3.6 Lot 12, déjà au plan
+
+L'échelle de texte et d'espaces (décision du 12 déc. : 1 rem = 14 px donne des cibles de 42 px, à corriger), dans un commit à part, en dernier.
+
+## 4. Questions et réponses du chef (13 déc.)
+
+| N° | Question | Réponse |
+|---|---|---|
+| 1 | Nom de l'onglet du compte | **« Compte »** (la proposition était « Moi ») |
+| 2 | Grille de tuiles (Outlook) ou liste avec aides | **grille de tuiles**, trois par ligne, sous les titres Études et Ressources |
+| 3 | Une page d'Études ouverte sans pile (lien de notification) : son retour | **Aujourd'hui, feuille Applications ouverte** |
+| 4 | Le fond : sur quels écrans | **Aujourd'hui et la feuille Applications** |
+| 5 | Le bandeau d'alerte : quelle période | **aujourd'hui et demain** ; le reste dans la cloche |
+| 6 | Qui code | **une session Claude neuve** (13a à 13d, et l'intégration) **et Codex** (13e) ; l'agent de Cursor fait la recette après 13e |
+
+## 5. Lots et ordre
+
+| Lot | Contenu | Vérification |
+|---|---|---|
+| 13a | barre et onglet Compte (§ 3.1) | tests de la barre et des onglets mis à jour ; émulateur |
+| 13b | feuille Applications (§ 3.2) | test de la feuille (tuiles visibles, absences masquées, fermeture) ; TalkBack |
+| 13c | centre des écrans (§ 3.3) | captures avant et après, clair et sombre, 200 % |
+| 13d | fond (§ 3.4) | contraste mesuré sur les textes au-dessus du décor |
+| 13e | alertes (§ 3.5) | test du bandeau (aujourd'hui, demain, rien) ; TalkBack |
+| 12 | échelle (§ 3.6) | tous les écrans revus |
+
+Un commit par lot ; chaque lot se voit sur l'émulateur avant le suivant.
+
+**Qui écrit quoi** (un seul propriétaire par fichier) :
+
+| Agent | Lots | Fichiers |
+|---|---|---|
+| session Claude | 13a, 13b, 13c, 13d, puis 12 ; place le bandeau et la pastille de 13e | `app/(onglets)/*`, `navigation/*`, `ui/BoutonCompte.jsx` et les en-têtes qui l'appellent, `board/Spotlight*`, les quatre retours du § 2, `mobile/assets/` (fond), les textes `app.onglets.*` et `app.applications.*` |
+| Codex | 13e : composant du bandeau, règle « aujourd'hui et demain », compte des non-lus pour la cloche, leurs tests et leurs textes `app.alertes.bandeau.*` | `mobile/src/alertes/BandeauChangements.jsx` et `bandeau.js` (neufs), `mobile/src/alertes/liste.js`, `mobile/__tests__/bandeau-changements.test.js` (neuf) ; **pas** `app/(onglets)/index.jsx` |
+| agent de Cursor | recette de C après 13e | aucun fichier de code ; rapport dans sa boîte |
+
+Codex rend son lot dans sa boîte (le coordinateur relit et commite à sa place) ; la session Claude l'intègre sur Aujourd'hui.
+
+## 6. Écarté
+
+- **Garder Études et Ressources comme onglets et ajouter Applications** : six entrées, trop pour la pilule.
+- **Applications en écran à part** : plus simple pour TalkBack, mais le chef a choisi la feuille, comme Outlook.
+- **« Personnaliser » maintenant** : sept applications seulement ; plus tard.
