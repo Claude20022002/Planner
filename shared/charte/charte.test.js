@@ -143,8 +143,12 @@ test('11. les pas du téléphone valent 4 et 12 px et ne sortent pas dans le sit
     }
 });
 
-test('12. le texte courant vaut 17 px, la taille de text-base sur le téléphone', () => {
-    assert.equal(source.familles.typographie.texte.valeur, '1.0625rem');
+test('12. le texte courant vaut 17 px et le texte à 12 px est réservé au téléphone', () => {
+    const { typographie } = source.familles;
+    assert.equal(typographie.texte.valeur, '1.0625rem');
+    assert.equal(typographie['texte-mini'].valeur, '0.75rem');
+    assert.ok(!Object.hasOwn(typographie['texte-mini'], 'site'));
+    assert.ok(!nomsDuCss.includes('texte-mini'));
 });
 
 test('13. chaque texte de la scène a sa paire à 4,5:1 sur chaque fond de la scène, hors du site', () => {
