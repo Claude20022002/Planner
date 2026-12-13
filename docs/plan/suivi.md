@@ -6,6 +6,16 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 13 décembre 2026, 21 h 25 (coordinateur, soir)
+
+**Fusionnée** : **#518** (coordination de l'après-midi, `b4e612fd`), CI verte.
+
+**VSC-15, projets de filière** (`feat/vsc-15-projets-filiere`, locale, non poussée) : **lot du site accepté** (`6b7424f1`, fiche `8f8760b0`), relu, testé et commité par le coordinateur à la place de Codex. Il comprend la liste, le formulaire, la fiche imprimable, les pièces, la démo fictive et les parcours (13 sur 13 sur MySQL 8.4, après un correctif du parcours). La branche est **prête pour la PR**. Le chef appliquera la **migration 0117** au déploiement. Avant la fusion : la grille du § 9 des règles d'interface. Après #445 (R106) : la recette d'un compte qui n'a que la planification.
+
+**Version C** (`feat/mob-ab-c`, locale) : **13g accepté** (`8f97412f`, `35b9f599`, fiche `f8bf6517`). L'affiche et les pièces jointes d'un événement sont vues à l'émulateur (clair, sombre, 200 %), suite mobile verte (925 tests). L'affiche passe par le téléchargement authentifié : sur Android, `<Image>` part sans le jeton. La session a clos ; **l'avenant 6 (MOB-13) demande une session neuve** (prompt dans la fiche `2026-12-13-feat-mob-ab-c-4.md`). Il ajoute le lot **13k** (affiche des annonces, même défaut probable) et l'isolement de la copie gardée par école et par compte.
+
+**Poste** : émulateur arrêté ; Metro et le serveur de démo (5000) tournent encore, lancés par la session de la version C.
+
 ## État au 13 décembre 2026, 20 h 16 (coordinateur, clôture)
 
 **Fusionnées** : **#515** proxy des dépôts BIB-07a (`1e0a2bab`, sans migration ; chemin natif éteint jusqu'à la recette du chef sur le trajet complet) ; **#517** filière de l'étudiant dans `GET /api/auth/me` (`a69d8092`) ; **#516** S1, affiche et pièces jointes d'un événement (`e2dc78b2`, **migration 0116 à appliquer par le chef**). Missions `bib-07a-proxy-depots` et S1 closes.
@@ -573,7 +583,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0114 | S3 de l'avenant 4 de C : liens de l'école (Bibliothèque) ; réservée par le coordinateur le 10 déc. pour Codex ; **plan validé par le chef le 10 déc.** | réservée |
 | 0115 | VSC-03a, justificatifs d'absence (plan de l'ami du chef, `doc/vsc-03a-justificatifs`, question 17) ; réservée par le coordinateur le 10 déc., **plan validé par le chef le 10 déc.** | **sur `main`** (#478) |
 | 0116 | S1 de l'avenant 4 de C : affiche et pièces jointes d'un événement (`feat/edt-evenement-fichiers`, Codex) ; réservée par le coordinateur le 13 déc. ; plan court à viser par le chef | réservée |
-| 0117 | VSC-15, projets de filière (`feat/vsc-15-projets-filiere`) ; réservée par le coordinateur le 13 déc., **plan visé par le chef le 13 déc.** | réservée |
+| 0117 | VSC-15, projets de filière (`feat/vsc-15-projets-filiere`) ; réservée par le coordinateur le 13 déc., **plan visé par le chef le 13 déc.** ; serveur et site acceptés (`b405319e`, `6b7424f1`), PR à ouvrir | réservée |
 | 0118 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
 
 ## Fonctions

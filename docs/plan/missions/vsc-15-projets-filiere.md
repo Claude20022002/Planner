@@ -35,3 +35,4 @@
 | Date | Qui | Ce qui s'est passé |
 |---|---|---|
 | 13 déc. | coordinateur | fiche écrite ; à lancer quand Codex aura rendu ses lots S1, journaux et filière |
+| 13 déc., 21 h 25 | coordinateur | serveur (`b405319e`) puis site (`6b7424f1`) relus, testés et commités ; Codex s'était arrêté sur R106, repli en lecture seule décidé ; branche prête pour la PR |
