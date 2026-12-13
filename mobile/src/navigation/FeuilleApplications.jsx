@@ -17,6 +17,7 @@ import Icone from '../ui/Icone';
 import { annoncer } from '../ui/annoncer';
 import Feuille from '../verre/Feuille';
 import { applicationsOuvertes, fermerApplications, suivreApplications } from './applications';
+import DecorFond from './DecorFond';
 import { RUBRIQUES_RESSOURCES, rubriquesEtudesVisibles } from './rubriques';
 
 const ICONES = { cours: BookOpen, absences: UserX, examens: ClipboardCheck, calendrier: CalendarDays, stage: Briefcase, idees: Lightbulb, bibliotheque: Library };
@@ -86,6 +87,7 @@ export default function FeuilleApplications() {
       <ScrollView contentContainerStyle={{ paddingBottom: 8 }}>
         <Groupe titre={t('app.applications.groupes.etudes')} rubriques={rubriquesEtudesVisibles(absencesVisibles)} ouvrir={ouvrir} />
         <Groupe titre={t('app.applications.groupes.ressources')} rubriques={RUBRIQUES_RESSOURCES} ouvrir={ouvrir} />
+        <DecorFond />
       </ScrollView>
     </Feuille>
   );

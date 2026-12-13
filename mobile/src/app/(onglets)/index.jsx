@@ -7,6 +7,7 @@ import { formatDayLabel } from '../../../../shared/session.js';
 import Ecran, { Message } from '../../board/Ecran';
 import Spotlight from '../../board/Spotlight';
 import SpotlightVide from '../../board/SpotlightVide';
+import DecorFond from '../../navigation/DecorFond';
 import { ouvrirSeance } from '../../seance/ouvrir';
 import { useAuth } from '../../auth/AuthContext';
 import useAccueil from '../../accueil/useAccueil';
@@ -110,6 +111,8 @@ export default function Accueil() {
         ) : null}
 
         <BlocAVenir elements={aVenir} annonces={annonces} cascade={CASCADE} rang={rangSeances + duJour.length + (prochainJour?.items.length ?? 0)} />
+        {/* Le décor du site, après le contenu (avenant 5, § 3.4) */}
+        <DecorFond />
       </ScrollView>
     </Ecran>
   );
