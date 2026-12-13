@@ -1,4 +1,4 @@
-// Rôle : barre d'onglets flottante en pilule (avenant 2, § 10) : cinq colonnes, icône et libellé toujours visibles, pastille qui glisse vers l'onglet choisi, icône qui rebondit (à la Facebook).
+// Rôle : barre d'onglets flottante en pilule (avenant 2, § 10) : cinq colonnes, icône et libellé (celui de l'onglet actif seul si la barre est trop étroite), pastille qui glisse vers l'onglet choisi, icône qui rebondit (à la Facebook).
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
@@ -12,7 +12,7 @@ import Icone from '../ui/Icone';
 import IconeCompte from './IconeCompte';
 import {
   HAUT_PASTILLE, PAD_PILULE, PASTILLE, PILULE_H, REBOND, RESSORT_PASTILLE, TAILLE_ICONE, TAILLE_LIBELLE, colonnesOnglets, ecartBas,
-  echelleLibelles, largeurPastille, largeurRangee, margeCote, routesVisibles, styleOnglet, tailleRebond, xPastille,
+  echelleLibelles, largeurPastille, largeurRangee, libellesEntiers, margeCote, routesVisibles, styleOnglet, tailleRebond, xPastille,
 } from './barre';
 
 // Animated.View passe par NativeWind (cssInterop, ui/FournisseurUi.jsx), qui perd le style fixe mêlé au style
@@ -71,7 +71,9 @@ export default function BarreOnglets({ state, descriptors, emitter, navigateToTa
   // ne suivait plus les colonnes dessinées (13 déc.)
   const largeur = mesure || largeurRangee(width) - 2 * StyleSheet.hairlineWidth;
   const echelle = echelleLibelles(titres, largeur, fontScale);
-  const colonnes = colonnesOnglets(titres, largeur, echelle);
+  // Barre trop étroite pour les cinq libellés (320 dp, texte agrandi) : seul l'onglet actif garde le sien (chef, 13 déc.)
+  const entiers = libellesEntiers(titres, largeur, echelle);
+  const colonnes = colonnesOnglets(titres, largeur, echelle, indexActif);
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: margeCote(width), right: margeCote(width), bottom: ecartBas(insets?.bottom) }}>
       <View style={[{ borderRadius: PILULE_H / 2 }, OMBRE]}>
@@ -95,6 +97,7 @@ export default function BarreOnglets({ state, descriptors, emitter, navigateToTa
                   titre={titres[rang]}
                   largeur={colonnes[rang]}
                   echelle={echelle}
+                  libelle={entiers || actif}
                   actif={actif}
                   appuyer={appuyer}
                   appuyerLong={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
@@ -135,7 +138,7 @@ function useRebond(actif) {
   };
 }
 
-function Onglet({ nom, titre, largeur, echelle, actif, appuyer, appuyerLong, couleurs }) {
+function Onglet({ nom, titre, largeur, echelle, libelle, actif, appuyer, appuyerLong, couleurs }) {
   const rebond = useRebond(actif);
   // La place de l'onglet est portée par une vue simple, en style fixe : le style en fonction d'un
   // Pressable n'était pas appliqué sur téléphone (essai du 9 déc. : onglets tassés à gauche)
@@ -158,14 +161,16 @@ function Onglet({ nom, titre, largeur, echelle, actif, appuyer, appuyerLong, cou
             <Icone de={ICONES[nom]} taille={TAILLE_ICONE} couleur={actif ? couleurs.surAccent : couleurs.lettre} epaisseur={actif ? 2.25 : 2} />
           )}
         </Bloc>
-        <Text
-          numberOfLines={1}
-          allowFontScaling={false}
-          className={actif ? 'font-demi text-accent' : 'font-moyen text-lettre'}
-          style={{ fontSize: TAILLE_LIBELLE * echelle }}
-        >
-          {titre}
-        </Text>
+        {libelle ? (
+          <Text
+            numberOfLines={1}
+            allowFontScaling={false}
+            className={actif ? 'font-demi text-accent' : 'font-moyen text-lettre'}
+            style={{ fontSize: TAILLE_LIBELLE * echelle }}
+          >
+            {titre}
+          </Text>
+        ) : null}
       </Pressable>
     </View>
   );

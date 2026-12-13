@@ -1,5 +1,6 @@
 // Rôle : la séance en vedette de l'accueil (en cours ou prochaine), élément principal d'Aujourd'hui : carte claire au fond de feuilles (chef, 13 déc.), quand, cours, salle en grand, lieu, enseignant, supports.
-import { Text, View } from 'react-native';
+import { useState } from 'react';
+import { Text, View, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import BookOpen from 'lucide-react-native/icons/book-open';
 import MapPin from 'lucide-react-native/icons/map-pin';
@@ -9,6 +10,7 @@ import { couleurStatut, fondStatut, fondTeinte, useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
 import FeuillesCarte from './FeuillesCarte';
+import { interligneSalle, tailleSalle } from './tailleSalle';
 import { deA } from '../quand';
 
 /**
@@ -21,6 +23,8 @@ export default function Spotlight({ seance: s, phase, maintenant, supports, onSu
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const { couleurs } = theme;
+  const { fontScale } = useWindowDimensions();
+  const [largeurSalle, setLargeurSalle] = useState(0);
   const enCours = phase === 'live';
   // En cours, la pastille le dit déjà : pas de second « En cours » à droite (essai du 9 déc.)
   const quand = enCours ? null : t('board.startsIn', { duration: relativeTo(s.start, i18n.language, maintenant) });
@@ -29,6 +33,7 @@ export default function Spotlight({ seance: s, phase, maintenant, supports, onSu
   const fond = changee ? fondStatut(theme, s.status) : fondTeinte(theme, couleurs.accent);
   const lieu = [s.building, s.floor !== null && s.floor !== undefined ? t('board.floor', { floor: s.floor }) : null].filter(Boolean).join(', ');
   const salle = s.distanciel ? t('app.distanciel') : s.room || t('app.salleAVenir');
+  const taille = tailleSalle(salle, largeurSalle, fontScale);
   const nomSalle = s.room && !s.distanciel ? `${t('board.room')} ${s.room}` : salle;
   const horaires = deA(s.startLabel, s.endLabel, i18n.language);
   return (
@@ -55,11 +60,16 @@ export default function Spotlight({ seance: s, phase, maintenant, supports, onSu
         {s.courseType ? <Text className="font-texte text-base text-lettre-attenuee">{s.courseType}</Text> : null}
         <Text className="mt-1 font-demi text-base text-lettre" style={{ fontVariant: ['tabular-nums'] }}>{deA(s.startLabel, s.endLabel, i18n.language, { majuscule: true })}</Text>
       </View>
-      <View>
+      <View onLayout={(e) => setLargeurSalle(e.nativeEvent.layout.width)}>
         {s.distanciel || !s.room ? null : <Text className="font-texte text-xs text-lettre-attenuee">{t('board.room')}</Text>}
-        <Text className={s.distanciel || !s.room ? 'font-gras text-2xl text-lettre' : 'font-gras text-5xl text-lettre'} style={{ fontVariant: ['tabular-nums'] }} maxFontSizeMultiplier={1.3} accessibilityLabel={nomSalle}>
-          {salle}
-        </Text>
+        {s.distanciel || !s.room ? (
+          <Text className="font-gras text-2xl text-lettre" style={{ fontVariant: ['tabular-nums'] }} maxFontSizeMultiplier={1.3} accessibilityLabel={nomSalle}>{salle}</Text>
+        ) : (
+          // Réduite pour que le mot le plus long tienne dans la carte, jamais sous 28 px (lot 12, chef, 13 déc.)
+          <Text className="font-gras text-lettre" style={{ fontVariant: ['tabular-nums'], fontSize: taille, lineHeight: interligneSalle(taille) }} allowFontScaling={false} accessibilityLabel={nomSalle}>
+            {salle}
+          </Text>
+        )}
       </View>
       {lieu ? <Ligne icone={MapPin} texte={lieu} couleur={couleurs.lettreAttenuee} /> : null}
       {s.teacher ? <Ligne icone={UserRound} texte={s.teacher} couleur={couleurs.lettreAttenuee} /> : null}

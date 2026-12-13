@@ -2,7 +2,7 @@
 import fs from 'fs';
 import path from 'path';
 import {
-  LARGEUR_MIN_ONGLET, ONGLETS_VISIBLES, PASTILLE, PILULE_H, largeurPastille, TAILLE_LIBELLE, colonnesOnglets, ecartBas, echelleLibelles, hauteurOnglets, largeurLibelle, largeurRangee, routesVisibles,
+  AIR_LIBELLE, LARGEUR_MIN_ONGLET, ONGLETS_VISIBLES, PASTILLE, PILULE_H, largeurPastille, TAILLE_LIBELLE, colonnesOnglets, ecartBas, echelleLibelles, hauteurOnglets, largeurLibelle, largeurRangee, libellesEntiers, routesVisibles,
 } from '../src/navigation/barre';
 import { IDENTITE_PLANNER, badgeEcole, nomOuverture } from '../src/ecole';
 
@@ -36,26 +36,51 @@ describe('la pilule d\'onglets', () => {
   });
 
   describe.each(['fr', 'en'])('en %s', (langue) => {
-    test.each([320, 360, 390, 412])('à %i px, aucun libellé n\'est coupé ni réduit sous 12 px, texte normal ou agrandi (G1-1)', (ecran) => {
+    test.each([320, 360, 390, 412])('à %i px, aucun libellé affiché n\'est coupé ni réduit sous 12 px, texte normal ou agrandi, quel que soit l\'onglet actif (G1-1, lot 12)', (ecran) => {
       const libelles = titres(langue);
       const rangee = largeurRangee(ecran);
       for (const reglage of [0.85, 1, 1.15, 1.3, 2]) {
         const echelle = echelleLibelles(libelles, rangee, reglage);
         expect(echelle).toBeGreaterThanOrEqual(1);
         expect(echelle).toBeLessThanOrEqual(1.3);
-        const colonnes = colonnesOnglets(libelles, rangee, echelle);
-        libelles.forEach((l, i) => expect(colonnes[i]).toBeGreaterThanOrEqual(largeurLibelle(l, TAILLE_LIBELLE * echelle) - 0.01));
-        for (const c of colonnes) expect(c).toBeGreaterThanOrEqual(LARGEUR_MIN_ONGLET - 0.01);
-        expect(colonnes.reduce((n, c) => n + c, 0)).toBeCloseTo(rangee - 8);
+        const entiers = libellesEntiers(libelles, rangee, echelle);
+        for (const actif of [0, 1, 2, 3, 4]) {
+          const colonnes = colonnesOnglets(libelles, rangee, echelle, actif);
+          libelles.forEach((l, i) => {
+            if (entiers || i === actif) expect(colonnes[i]).toBeGreaterThanOrEqual(largeurLibelle(l, TAILLE_LIBELLE * echelle) - 0.01);
+          });
+          for (const c of colonnes) expect(c).toBeGreaterThanOrEqual(LARGEUR_MIN_ONGLET - 0.01);
+          expect(colonnes.reduce((n, c) => n + c, 0)).toBeCloseTo(rangee - 8);
+        }
       }
     });
   });
 
-  test('le texte agrandi l\'est vraiment quand il y a la place', () => {
-    // Chasses réelles d'Inter (13 déc.) : à 412 px, les cinq libellés agrandis manquent de moins d'un point
-    expect(echelleLibelles(titres('fr'), largeurRangee(430), 1.3)).toBe(1.3);
-    expect(echelleLibelles(titres('fr'), largeurRangee(412), 1.3)).toBeGreaterThanOrEqual(1.28);
+  test('le texte agrandi l\'est vraiment quand il y a la place, en gardant l\'air de chaque libellé', () => {
+    // Chasses réelles d'Inter (13 déc.) et 4 px d'air par colonne (lot 12) : en français, 128 % à 430 px, 122 % à 412 px
+    expect(echelleLibelles(titres('en'), largeurRangee(360), 1.3)).toBe(1.3);
+    expect(echelleLibelles(titres('fr'), largeurRangee(430), 1.3)).toBeGreaterThanOrEqual(1.28);
+    expect(echelleLibelles(titres('fr'), largeurRangee(412), 1.3)).toBeGreaterThanOrEqual(1.22);
+    // texte-mini, le jeton de la charte (lot 12)
     expect(TAILLE_LIBELLE).toBe(12);
+  });
+
+  test('régression (lot 12, chef, 13 déc.) : trop étroite pour les cinq libellés, la barre ne garde que celui de l\'onglet actif', () => {
+    const fr = titres('fr');
+    expect(AIR_LIBELLE).toBe(4);
+    // À 320 dp, 2 px de reste coupaient « Compte » : il faut 4 px d'air par colonne
+    expect(libellesEntiers(fr, largeurRangee(320))).toBe(false);
+    expect(libellesEntiers(fr, largeurRangee(340))).toBe(false);
+    for (const ecran of [360, 390, 412]) expect(libellesEntiers(fr, largeurRangee(ecran))).toBe(true);
+    // Les inactifs prennent la largeur d'un doigt, l'actif celle de son libellé, et le reste est partagé
+    const colonnes = colonnesOnglets(fr, largeurRangee(320), 1, 3);
+    expect(colonnes[3]).toBeGreaterThanOrEqual(largeurLibelle(fr[3]));
+    expect(new Set([colonnes[0], colonnes[1], colonnes[2], colonnes[4]]).size).toBe(1);
+    // L'écran ne rend le libellé d'un inactif que si les cinq tiennent ; TalkBack lit toujours le nom complet
+    const barre = lire('navigation', 'BarreOnglets.jsx');
+    expect(barre).toMatch(/libelle=\{entiers \|\| actif\}/);
+    expect(barre).toMatch(/\{libelle \? \(/);
+    expect(barre).toMatch(/accessibilityLabel=\{titre\}/);
   });
 
   test('dès 412 px, au réglage normal, les cinq colonnes sont égales (chef, 9 déc. ; 412 px depuis « Applications », 13 déc.)', () => {

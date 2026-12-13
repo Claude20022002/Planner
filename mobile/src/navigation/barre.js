@@ -1,4 +1,5 @@
 // Rôle : mesures et règles de la barre d'onglets flottante (avenant 2, § 10, revue après l'essai du 9 déc.) ; sans écran, donc testées seules.
+import { TAILLES_TEXTE } from '../../echelle';
 import { DUREE_RAPIDE_MS } from '../ui/mouvement';
 
 /**
@@ -28,11 +29,16 @@ export const PASTILLE = { largeur: 56, hauteur: 32 };
 export const ECART_PASTILLE = 6;
 /** Jamais plus étroite que l'icône avec 4 px de chaque côté : le rond du Compte (28 px) y tient */
 export const PASTILLE_MIN = TAILLE_ICONE + 8;
-/** Taille des libellés d'onglet de Material 3 ; jamais moins (audit MOB-15, G1-1) */
-export const TAILLE_LIBELLE = 12;
+/** Taille des libellés d'onglet de Material 3, le jeton texte-mini de la charte (lot 12) ; jamais moins (audit MOB-15, G1-1) */
+export const TAILLE_LIBELLE = TAILLES_TEXTE.xs.px;
 /** Le réglage de texte du téléphone est suivi jusque-là, tant que les cinq libellés tiennent en entier */
 export const AGRANDISSEMENT_MAX = 1.3;
 export const LARGEUR_MIN_ONGLET = 48;
+/**
+ * Air gardé par colonne pour dire que les cinq libellés tiennent : l'estimation des chasses était trop juste à
+ * 320 dp, où 2 px de reste coupaient « Compte » (lot 12, 13 déc.).
+ */
+export const AIR_LIBELLE = 4;
 /** Écart entre le haut d'une colonne et la pastille : l'icône est posée là, la pastille mobile s'y aligne */
 export const HAUT_PASTILLE = 6;
 
@@ -90,25 +96,33 @@ export const largeurLibelle = (libelle, taille = TAILLE_LIBELLE) => somme([...St
 /** Place qu'il faut à un onglet : celle de son libellé, jamais moins que la largeur d'un doigt */
 const besoin = (libelle, echelle) => Math.max(LARGEUR_MIN_ONGLET, largeurLibelle(libelle, TAILLE_LIBELLE * echelle));
 
+/** Les libellés tiennent tous dans cette place, à cette échelle, avec leur air */
+const tiennent = (libelles, place, echelle) => somme(libelles.map((l) => besoin(l, echelle))) + libelles.length * AIR_LIBELLE <= place;
+
+/** Les cinq libellés tiennent-ils en entier ? Sinon, seul l'onglet actif garde le sien (chef, 13 déc., lot 12) */
+export const libellesEntiers = (libelles, largeur, echelle = 1) => tiennent(libelles, largeur - 2 * PAD_PILULE, echelle);
+
 /** Agrandissement des libellés : le réglage du téléphone, plafonné, réduit seulement pour que les cinq tiennent en entier */
 export const echelleLibelles = (libelles, largeur, reglage = 1) => {
   const voulue = Math.min(Math.max(reglage || 1, 1), AGRANDISSEMENT_MAX);
   const place = largeur - 2 * PAD_PILULE;
   // Par pas de 1 % : la largeur minimale d'un onglet empêche un calcul direct
   for (let pas = Math.round(voulue * 100); pas > 100; pas -= 1) {
-    if (somme(libelles.map((l) => besoin(l, pas / 100))) <= place) return pas / 100;
+    if (tiennent(libelles, place, pas / 100)) return pas / 100;
   }
   return 1;
 };
 
 /**
  * Largeur de chaque colonne : cinq parts égales quand chaque libellé tient dans la sienne ; sinon (écran
- * étroit ou texte agrandi), chacun reçoit sa place et le reste est partagé. Aucun libellé n'est coupé ni réduit.
+ * étroit ou texte agrandi), chacun reçoit sa place et le reste est partagé. Aucun libellé n'est coupé ni réduit :
+ * quand les cinq ne tiennent pas, seul l'onglet `actif` garde la place de son libellé, les autres celle d'un doigt.
  */
-export const colonnesOnglets = (libelles, largeur, echelle = 1) => {
+export const colonnesOnglets = (libelles, largeur, echelle = 1, actif = -1) => {
   const place = largeur - 2 * PAD_PILULE;
   const part = place / libelles.length;
-  const besoins = libelles.map((l) => besoin(l, echelle));
+  const entiers = tiennent(libelles, place, echelle);
+  const besoins = libelles.map((l, i) => (entiers || i === actif ? besoin(l, echelle) : LARGEUR_MIN_ONGLET));
   if (besoins.every((b) => b <= part)) return besoins.map(() => part);
   const total = somme(besoins);
   if (total >= place) return besoins.map((b) => (b * place) / total);
