@@ -63,6 +63,15 @@ En chemin historique, Planner contrôle le droit, la longueur et la forme du cor
 
 Le 408 applicatif ferme la connexion HTTP après la réponse. Le corps partiel est abandonné avant le décodage. La borne HTTP de Node est de 660 s pour la réception de toute requête, en-têtes compris.
 
+**Proxy Nginx.** Les deux POST passent en flux HTTP/1.1 par `@depot_support` sur le Nginx du site
+et, pour l'hôte Planner, sur le Nginx d'entrée du VPS. Le slash final est facultatif et les paramètres
+de requête sont transmis. Le plafond du proxy est de 25 Mio. Les trois délais d'inactivité du proxy
+(lecture du corps, écriture vers l'amont et lecture de la réponse) valent chacun 720 s.
+Sur le VPS, le chef vérifie puis recharge le bloc avec
+`docker exec finadmintech-web-1 nginx -t && docker exec finadmintech-web-1 nginx -s reload`.
+Pour revenir en arrière, il rétablit le bloc VPS sauvegardé, le vérifie et le recharge, puis revient à
+l'image précédente avec `deployer.sh --retour`. [Vérifications et recette](../../DEPLOIEMENT.md#proxy-des-dépôts-de-supports-bib-07a).
+
 Un dépôt refusé ne crée ni support, ni document, ni fichier. Si le fichier est écrit puis que la base refuse l'enregistrement, le fichier est effacé.
 
 ## 3. Ouvrir un support
