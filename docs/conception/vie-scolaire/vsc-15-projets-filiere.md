@@ -6,7 +6,7 @@
 | Branche prévue | `feat/vsc-15-projets-filiere` |
 | Rédigé par | Codex, le 13 décembre 2026 |
 | Décision | Chef, 13 décembre 2026, « Projets de filière » dans [decisions.md](../../plan/decisions.md) |
-| **Validé** | En attente du chef |
+| **Validé** | **Chef, 13 décembre 2026, 15 h 37**, avec les réponses du § 3 : droits étendus à l'administration habilitée, conservation comptée depuis la fin du projet, livrables et équipes en VSC-15b (§ 11 bis) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -26,13 +26,13 @@ La première livraison comprend le contrat serveur, le formulaire du site et le 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
 | 1 | Quel schéma pour la migration 0117 ? | Quatre tables VSC, détaillées au § 6. Un projet appartient à une filière et à une année académique. Son rattachement est soit un cours de la filière, soit le nom du projet annuel. Les groupes cibles appartiennent à cette même filière et année. Les jalons sont des dates civiles de l’année choisie. | En attente | Oui |
-| 2 | Quelles tables partager avec VSC-11 ? | Tables séparées. Les encadrants, rendus, jurys et soutenances de VSC-11 auront leur propre cycle de vie. Réutiliser la validation des dates et les mécanismes de dépôt et de lecture, selon les futurs contrats validés. | En attente | Oui |
-| 3 | Qui crée, modifie, publie, retire et lit ? | Tout responsable actuellement rattaché à la filière du projet peut le gérer, y compris un projet créé par un prédécesseur. Pas d’accès implicite par un rôle d’administration. Les étudiants des groupes cibles et leurs enseignants lisent les projets publiés. Un projet hors cible répond 404. Les règles de ciblage et le brouillon sont détaillés au § 4. | En attente | Oui |
-| 4 | Quelles pièces jointes et quelle conservation ? | Reprendre les pièces de S1, cinq au plus, 5 Mio chacune, PDF, PNG, JPEG ou WebP, stockées dans la base privée. Les pièces suivent le projet. Proposer la fin de l’année académique plus 90 jours, comme point de départ inspiré de T-11 et T-14, avec purge commune (§ 7). | En attente | Oui |
-| 5 | Où afficher les jalons et quels rappels envoyer ? | En V1, afficher les jalons dans la fiche du projet, triés par date. Reporter leur affichage dans le planning et l’envoi de rappels à une décision distincte. | En attente | Oui |
-| 6 | L’étudiant peut-il déposer un travail ? | Reporter le dépôt étudiant. En V1, il consulte la fiche et les pièces. Le parcours de remise de devoirs existant demeure disponible lorsque l’enseignant l’utilise. | En attente | Oui |
-| 7 | Quels écrans et dans quel ordre ? | Sur le site, liste et formulaire de gestion pour le responsable, détail en lecture seule pour les enseignants concernés et une mise en page imprimable. Le serveur livre l’API de lecture dans le même lot. Après fusion, la version C branche la liste et le détail dans Applications > Projets. | En attente | Oui |
-| 8 | Quel scénario de démonstration ? | Un projet de cours fictif « Capteur de température », une filière et un TD fictifs. Trois jalons dans l’année de la démo, « Choisir le capteur », « Présenter le prototype », « Faire la démonstration ». Ajouter une fiche de consignes PDF créée pour la démo et un compte étudiant hors cible pour la recette. | En attente | Non, jusqu’à la recette |
+| 2 | Quelles tables partager avec VSC-11 ? | Tables séparées. Les encadrants, rendus, jurys et soutenances de VSC-11 auront leur propre cycle de vie. Réutiliser la validation des dates et les mécanismes de dépôt et de lecture, selon les futurs contrats validés. | Oui, tables à part (proposition 1 retenue aussi) | — |
+| 3 | Qui crée, modifie, publie, retire et lit ? | Tout responsable actuellement rattaché à la filière du projet peut le gérer, y compris un projet créé par un prédécesseur. Pas d’accès implicite par un rôle d’administration. Les étudiants des groupes cibles et leurs enseignants lisent les projets publiés. Un projet hors cible répond 404. Les règles de ciblage et le brouillon sont détaillés au § 4. | **Modifiée** : l'administration qui a le droit de planification sur la filière gère aussi les projets, en plus du responsable rattaché | — |
+| 4 | Quelles pièces jointes et quelle conservation ? | Reprendre les pièces de S1, cinq au plus, 5 Mio chacune, PDF, PNG, JPEG ou WebP, stockées dans la base privée. Les pièces suivent le projet. Proposer la fin de l’année académique plus 90 jours, comme point de départ inspiré de T-11 et T-14, avec purge commune (§ 7). | **Modifiée** : pièces comme S1 ; la durée d'un projet varie, la purge part de **la fin du projet** (son dernier jalon), **90 jours** après par défaut ; l'administration habilitée ou le responsable peut choisir de garder le projet (pas de purge) | — |
+| 5 | Où afficher les jalons et quels rappels envoyer ? | En V1, afficher les jalons dans la fiche du projet, triés par date. Reporter leur affichage dans le planning et l’envoi de rappels à une décision distincte. | Oui | — |
+| 6 | L’étudiant peut-il déposer un travail ? | Reporter le dépôt étudiant. En V1, il consulte la fiche et les pièces. Le parcours de remise de devoirs existant demeure disponible lorsque l’enseignant l’utilise. | Oui pour la V1, **mais** les rendus sont le but de la fonction : étape **VSC-15b** juste après (§ 11 bis) | — |
+| 7 | Quels écrans et dans quel ordre ? | Sur le site, liste et formulaire de gestion pour le responsable, détail en lecture seule pour les enseignants concernés et une mise en page imprimable. Le serveur livre l’API de lecture dans le même lot. Après fusion, la version C branche la liste et le détail dans Applications > Projets. | Oui | — |
+| 8 | Quel scénario de démonstration ? | Un projet de cours fictif « Capteur de température », une filière et un TD fictifs. Trois jalons dans l’année de la démo, « Choisir le capteur », « Présenter le prototype », « Faire la démonstration ». Ajouter une fiche de consignes PDF créée pour la démo et un compte étudiant hors cible pour la recette. | Oui | — |
 
 ## 4. Solution proposée
 
@@ -133,6 +133,22 @@ Le premier public est le supérieur. Les groupes et l’année de l’école por
 Une mutation partielle pourrait publier un brouillon incomplet ou conserver un accès après changement de cible. Garder les écritures cohérentes par transaction et appliquer la portée à chaque lecture. Les octets en base augmentent la taille des sauvegardes. Limiter le total à 25 Mio par projet, mesurer stockage et restauration en recette, exclure les octets des requêtes courantes.
 
 En retour applicatif, conserver les tables et le contenu sauvegardé. Réappliquer une version compatible après vérification avec le chef. Le retrait d’un projet, la purge et une éventuelle descente suivent les tests et la procédure de sauvegarde du dépôt.
+
+## 10 bis. Ce que les réponses du chef changent au plan (13 déc.)
+
+- **Droits** (§ 4 et § 7) : gère un projet le responsable rattaché à sa filière **ou** l'administration qui a `planning.ecrire` dans une portée qui couvre la filière ; les autres refus restent ceux du § 7.
+- **Fin et conservation** (§ 6) : `ProjetsFiliere` porte `garder` (booléen, faux par défaut) ; la fin du projet est la date de son dernier jalon ; la purge par école retire, 90 jours après cette fin, les projets dont `garder` est faux. Le formulaire montre la date de purge prévue et la case « Garder ce projet ».
+- **Encadrant principal** (préparation de VSC-15b) : `ProjetsFiliere` porte `id_encadrant_principal` (enseignant, facultatif en V1), affiché sur la fiche. C'est lui qui fixera la taille des équipes en VSC-15b.
+- **Jalons** : un jalon est déjà pensé comme un livrable (titre, consigne, date limite) ; VSC-15b y attache les rendus.
+
+## 11 bis. Étape suivante : VSC-15b, équipes et livrables (chef, 13 déc.)
+
+C'est par la partie Projets que les étudiants rendent leurs livrables. Plan à écrire après la V1, avec sa propre migration (numéro à réserver) :
+
+- chaque jalon peut demander un **livrable** : fichier, présentation ou lien, avec sa date limite ;
+- **projet individuel** : chaque étudiant ciblé rend ;
+- **projet de groupe** : l'encadrant principal fixe le **nombre de membres** par équipe ; un **responsable d'équipe** (étudiant) forme son équipe en nommant ses membres parmi les étudiants ciblés, et **lui seul rend** les livrables ;
+- l'écran de l'app (Applications > Projets) gagne le rendu, en suivant la règle des données mobiles du 13 déc.
 
 ## 11. Hors périmètre de la V1 proposée
 
