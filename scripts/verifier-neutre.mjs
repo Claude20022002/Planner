@@ -110,6 +110,7 @@ const DOCUMENTS_PERMIS = [
   { chemin: 'docs/modeles/', raison: "modèles d'import, avec des personnes fictives seulement" },
   { chemin: 'docs/ecole/', raison: 'cahier des charges du projet PACTE : relecture demandée au chef le 27 nov. 2026' },
   { chemin: 'docs/presentation/', raison: 'présentations du projet : relecture demandée au chef le 27 nov. 2026' },
+  { chemin: 'frontend/scripts/demo-evenements/', raison: 'programme fictif de la démo des supports d’événement (plan visé par le chef le 13 déc. 2026)' },
 ];
 const documents = execFileSync('git', ['ls-files', '-z'], { cwd: RACINE, encoding: 'utf8' })
   .split('\0')
