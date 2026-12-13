@@ -71,20 +71,21 @@ Lots 13a à 13d de l'[avenant 5](../conception/application/mob-ab-c-avenant-5.md
 
 ## État laissé
 
-- MOB-12 → en cours, branche `feat/mob-ab-c`, PR #457 (brouillon), rien de poussé. Lots 13a à 13d faits ; 13a et 13b relus et acceptés par le coordinateur, 13c et 13d à relire.
+- MOB-12 → en cours, branche `feat/mob-ab-c`, PR #457 (brouillon), rien de poussé. Lots 13a à 13d faits ; relus et acceptés par le coordinateur, reprise `ef0c13a7` comprise.
 - Non commités, pas à moi, à laisser : `.agents/`, `backend/.expo/`, `skills-lock.json`.
 
 ## Reste à faire, dans l'ordre (consigne du coordinateur)
 
-1. Relecture de `ef0c13a7` par le coordinateur (13c et 13d acceptés avant la reprise).
-2. Fusionner `feat/mob-ab-c-bandeau` (13e, `c7ba3234`), puis placer le bandeau en tête d'Aujourd'hui, au-dessus de la vedette, et la pastille avec le nombre sur la cloche. Garder toutes les lignes de `i18n.js`.
-3. Fusionner `feat/mob-ab-c-liens` (13f, `5d2f68d9`), en gardant toutes les lignes de `i18n.js`.
-4. 13g (affiche et pièces d'un événement) après le serveur S1 : le coordinateur donne le contrat.
-5. Lot 12 en dernier (échelle ; voir la limite de la barre à 200 %).
+1. Fusionner `feat/mob-ab-c-bandeau` (13e, `c7ba3234`), puis placer le bandeau en tête d'Aujourd'hui, au-dessus de la vedette, et la pastille avec le nombre sur la cloche. Garder toutes les lignes de `i18n.js`. Message au coordinateur après 13e et 13f intégrés.
+2. Fusionner `feat/mob-ab-c-liens` (13f, `5d2f68d9`), en gardant toutes les lignes de `i18n.js`.
+3. Lot 12 (échelle), dans un commit à part ; voir la limite de la barre à 200 %.
+4. 13g (affiche et pièces d'un événement) attend la fusion du serveur S1 : le coordinateur donne le contrat.
+
+Rien n'est poussé.
 
 ## Commandes pour le chef de projet
 
-À lancer après la relecture du coordinateur.
+Le coordinateur a relu et accepté la branche jusqu'à `29634dc0`.
 
 ```powershell
 git -C "..\travaux-planner\mob-ab-c" push origin feat/mob-ab-c
@@ -102,7 +103,8 @@ et la fiche docs/sessions/2026-12-13-feat-mob-ab-c.md.
 Fait : lots 13a à 13d (55ff7330, bf4c4535, 2197e350, 05f74d00), repris en ef0c13a7 (carte claire au fond de feuilles, nuages, sans logo).
 Reste, dans l'ordre : fusionner feat/mob-ab-c-bandeau (13e, c7ba3234) puis placer le bandeau
 en tête d'Aujourd'hui et la pastille sur la cloche ; fusionner feat/mob-ab-c-liens (13f, 5d2f68d9) ;
-13g après le contrat de S1 ; lot 12 en dernier.
+puis le lot 12 (échelle) dans un commit à part ; 13g attend la fusion de S1.
+Message au coordinateur après 13e et 13f intégrés. Rien n'est poussé.
 L'émulateur hestim_pixel, le serveur de démo (5000) et Metro (8081) tournent : ne pas les relancer ;
 ne pas changer deux fois de suite la taille du texte de l'émulateur.
 Captures hors du dépôt, dans ..\travaux-planner\captures\mob-12-avenant-5\.
