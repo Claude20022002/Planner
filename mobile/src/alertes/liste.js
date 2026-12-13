@@ -8,13 +8,16 @@ const LIEN_ANNONCE = /^\/annonces\/\d+$/;
  */
 export const alertesAMontrer = (alertes) => (Array.isArray(alertes) ? alertes : []).filter((a) => !(typeof a?.lien === 'string' && LIEN_ANNONCE.test(a.lien)));
 
-/** Vrai s'il reste une alerte non lue : l'ouverture de l'écran les marque lues (la cloche d'Aujourd'hui s'éteint) */
-export const resteNonLue = (alertes) => (Array.isArray(alertes) ? alertes : []).some((a) => a && !a.lue);
+/** Nombre affiché sur la cloche, aussi utilisé pour son étiquette accessible. */
+export const nombreAlertesNonLues = (alertes) => (Array.isArray(alertes) ? alertes : []).filter((a) => a && !a.lue).length;
+
+/** L’ouverture de l’écran marque les alertes lues. */
+export const resteNonLue = (alertes) => nombreAlertesNonLues(alertes) > 0;
 
 /** Étiquette lue de la cloche : le nombre de non lues, ou « Alertes » seul quand tout est lu */
 export const libelleCloche = (langue, alertes) => {
   const tx = textesAlertes(langue);
-  const n = (Array.isArray(alertes) ? alertes : []).filter((a) => a && !a.lue).length;
+  const n = nombreAlertesNonLues(alertes);
   return n ? `${tx.titre}, ${n} ${n > 1 ? tx.nonLues : tx.nonLue}` : tx.titre;
 };
 
