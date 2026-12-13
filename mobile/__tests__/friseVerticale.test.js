@@ -73,6 +73,6 @@ test('aucun libellé n’est tronqué, et le semestre couvre ses mois avec son t
   expect(pose.mois.find((mois) => mois.cle === '2026-11').lignes.map((ligne) => ligne.nature)).toEqual(['ferie']);
 });
 
-test('onglet Études : Mes cours, Mes absences, Mes examens, Calendrier, sans les rubriques à venir', () => {
-  expect(RUBRIQUES_ETUDES.map((r) => r.cle)).toEqual(['cours', 'absences', 'examens', 'calendrier']);
+test('groupe Études : Mes cours, Mes absences, Mes examens, Calendrier, Mes documents (chef, 13 déc.), sans les rubriques à venir', () => {
+  expect(RUBRIQUES_ETUDES.map((r) => r.cle)).toEqual(['cours', 'absences', 'examens', 'calendrier', 'documents']);
 });
