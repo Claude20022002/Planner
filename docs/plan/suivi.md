@@ -563,7 +563,8 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0114 | S3 de l'avenant 4 de C : liens de l'école (Bibliothèque) ; réservée par le coordinateur le 10 déc. pour Codex ; **plan validé par le chef le 10 déc.** | réservée |
 | 0115 | VSC-03a, justificatifs d'absence (plan de l'ami du chef, `doc/vsc-03a-justificatifs`, question 17) ; réservée par le coordinateur le 10 déc., **plan validé par le chef le 10 déc.** | **sur `main`** (#478) |
 | 0116 | S1 de l'avenant 4 de C : affiche et pièces jointes d'un événement (`feat/edt-evenement-fichiers`, Codex) ; réservée par le coordinateur le 13 déc. ; plan court à viser par le chef | réservée |
-| 0117 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
+| 0117 | VSC-15, projets de filière (plan à écrire, `feat/vsc-15-projets-filiere`) ; réservée par le coordinateur le 13 déc., à viser par le chef avec le plan | réservée |
+| 0118 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
 
 ## Fonctions
 
@@ -768,6 +769,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [VSC-11](modules/VSC-vie-scolaire.md) | Mémoires et projets de fin d'études (sans VSC-02 depuis le 26 nov.) | 3 | M | à faire ; parité, placée le 26 nov. |  |
 | [VSC-12](modules/VSC-vie-scolaire.md) | Choix des options et matières facultatives | 5 | M | à faire ; parité, placée le 26 nov. |  |
 | [VSC-13](modules/VSC-vie-scolaire.md) | Discipline | 6 | M | à faire ; parité, placée le 26 nov. |  |
+| [VSC-15](modules/VSC-vie-scolaire.md) | Projets de filière (cours et projets annuels : PACTE, PIC…), jalons, vus dans l'app | libre | M | plan à écrire (chef, 13 déc.) ; migration 0117 réservée |  |
 | [COU-10](modules/COU-espace-de-cours.md) | Cours en ligne | 4 | XL | à faire ; parité, placée le 26 nov. |  |
 | [COU-11](modules/COU-espace-de-cours.md) | Classe virtuelle | 4 | M | à faire ; parité, placée le 26 nov. |  |
 | [COU-12](modules/COU-espace-de-cours.md) | Annonces de l'école et de la classe, rallumées après revue | libre | M | fait : plafond de 20 courriels par jour par enseignant (#380, fusionnée le 7 déc.) | #380 |

@@ -59,6 +59,7 @@ Recopié du [parcours et applications](../parcours-et-applications.md), § 5, va
 | VSC-12 | Choix des options et matières facultatives par l'élève ou sa famille, avec quotas et date limite ; les choix forment les groupes du moteur (groupes de langue de MOT-06) | — | 5 | M | VSC-02, MOT-06 | à faire |
 | VSC-13 | Discipline : incidents, sanctions graduées, conseil de discipline, famille prévenue par COM ; durée de conservation fixée par l'école, puis effacement (parité OpenEduCat ; numéro VSC-07 de [parite-openeducat.md](../parite-openeducat.md) déplacé : VSC-07 pris par l'affectation des groupes de langue sur `main`) | — | 6 | M | VSC-02, COM-01 | à faire |
 | VSC-14 | Infirmerie, **module facultatif éteint par défaut** : allergies et traitements utiles à l'école, passages, contacts d'urgence ; lu par l'infirmier et la direction seulement ; ouvert après le dossier CNDP de l'école | — | à placer | M | VSC-02, ADM-01 | conditionnel (dossier CNDP) |
+| VSC-15 | Projets de filière : le responsable de filière crée un projet (titre, description, cours rattaché ou projet annuel comme PACTE ou PIC, groupes, jalons datés, pièces jointes) ; l'étudiant le voit dans Applications > Projets (chef, 13 déc.) ; à articuler avec VSC-11 | — | libre | M | COU-02 | plan à écrire ; migration 0117 réservée |
 
 VSC-14 correspond au module candidat **Santé**, inscrit dans [SER](SER-services-annexes.md) le 4 déc. (attend un avis juridique).
 
