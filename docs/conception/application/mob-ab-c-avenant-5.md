@@ -104,6 +104,8 @@ L'échelle de texte et d'espaces (décision du 12 déc. : 1 rem = 14 px donne de
 | 13c | centre des écrans (§ 3.3) | captures avant et après, clair et sombre, 200 % |
 | 13d | fond (§ 3.4) | contraste mesuré sur les textes au-dessus du décor |
 | 13e | alertes (§ 3.5) | test du bandeau (aujourd'hui, demain, rien) ; TalkBack |
+| 13f | liens dans les textes (ajout du chef, 13 déc. après-midi) : une adresse dans le texte d'une annonce ou d'un événement devient une pastille de lien (icône, nom du site, flèche ↗) qui ouvre le navigateur intégré ; TalkBack lit « Lien, <site> » | test de la pastille ; TalkBack |
+| 13g | supports d'un événement (ajout du chef, 13 déc. après-midi) : l'écran de l'événement montre l'affiche et les pièces jointes, **après S1** côté serveur (migration 0116, plan au chef) | à concevoir avec S1 |
 | 12 | échelle (§ 3.6) | tous les écrans revus |
 
 Un commit par lot ; chaque lot se voit sur l'émulateur avant le suivant.
@@ -114,9 +116,18 @@ Un commit par lot ; chaque lot se voit sur l'émulateur avant le suivant.
 |---|---|---|
 | session Claude | 13a, 13b, 13c, 13d, puis 12 ; place le bandeau et la pastille de 13e | `app/(onglets)/*`, `navigation/*`, `ui/BoutonCompte.jsx` et les en-têtes qui l'appellent, `board/Spotlight*`, les quatre retours du § 2, `mobile/assets/` (fond), les textes `app.onglets.*` et `app.applications.*` |
 | Codex | 13e : composant du bandeau, règle « aujourd'hui et demain », compte des non-lus pour la cloche, leurs tests et leurs textes `app.alertes.bandeau.*` | `mobile/src/alertes/BandeauChangements.jsx` et `bandeau.js` (neufs), `mobile/src/alertes/liste.js`, `mobile/__tests__/bandeau-changements.test.js` (neuf) ; **pas** `app/(onglets)/index.jsx` |
+| Codex | 13f : pastilles de lien, branche `feat/mob-ab-c-liens` depuis `b0ead9d6` | `mobile/src/ui/TexteAvecLiens.jsx` et `mobile/src/ui/liensTexte.js` (neufs), leur test, `mobile/src/app/annonce/[id].jsx`, `mobile/src/app/evenement/[id].jsx`, les textes `app.liens.*` |
+| session Claude | 13g, après la fusion de 13f (il touche `evenement/[id].jsx`) et après S1 | `mobile/src/app/evenement/[id].jsx` et ce que son plan nommera |
 | agent de Cursor | recette de C après 13e | aucun fichier de code ; rapport dans sa boîte |
 
 Codex rend son lot dans sa boîte (le coordinateur relit et commite à sa place) ; la session Claude l'intègre sur Aujourd'hui.
+
+**Décisions prises pendant le code** (chef, 13 déc., outil de questions) :
+
+- le libellé « Applications » est gardé dans la barre : colonnes égales dès 412 px (au lieu de 390), et marge de la pilule de 8 px sous 340 px pour que les cinq libellés tiennent à 12 px ;
+- sous les tuiles, des noms courts (Cours, Absences, Examens, Calendrier, Stage, Idées, Bibliothèque) ; TalkBack lit le titre complet et l'aide.
+
+`i18n.js` reçoit des clés de trois lots (13a à 13d, 13e, 13f) : à la fusion, garder toutes les lignes.
 
 ## 6. Écarté
 
