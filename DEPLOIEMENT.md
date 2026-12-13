@@ -102,6 +102,8 @@ plafond de 25 Mio et règle à 720 s chacun les délais entre opérations de lec
 vers l'amont et de lecture de sa réponse. Il transmet le statut et le corps de la réponse applicative.
 [Plan et recette](docs/conception/bibliotheque/bib-07a-proxy-depots.md), [mise en tampon Nginx](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_request_buffering).
 
+Les deux journaux d’accès masquent la chaîne de requête qui contient `nom=`, `code=`, `token=` ou `c=`. En recette, vérifier le masquage dans les deux journaux avec un nom de fichier fictif.
+
 1. Vérifier la syntaxe sur une installation de recette avec les versions en service (`nginx:1.27-alpine`
    pour le site, version à relever avec `docker exec finadmintech-web-1 nginx -v` pour le VPS).
    Vérifier la configuration effective du trajet, Caddy compris, ainsi que les pages d'erreur

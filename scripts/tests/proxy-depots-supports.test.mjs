@@ -97,4 +97,46 @@ for (const { fichier, emplacement, variable, cle, destination, delaiCourant } of
     assert.doesNotMatch(courant, /proxy_request_buffering\s+off/);
     assert.equal(texte.match(/\b720s;/g)?.length, 3, 'les délais de 720 s se limitent au dépôt');
   });
+
+  test(`${fichier} · le journal d’accès masque les noms de fichiers et les secrets`, () => {
+    const suffixe = surVps ? '_hestim' : '';
+    const format = `masque${suffixe}`;
+    const variableJournal = `$requete_masquee${suffixe}`;
+    const [definition] = texte.split(`log_format ${format} `).slice(1);
+    assert.ok(definition, 'format d’accès déclaré au niveau HTTP');
+    const ligneFormat = definition.split(';')[0];
+    assert.ok(ligneFormat.includes(`"${variableJournal}"`));
+    assert.doesNotMatch(ligneFormat, /\$(?:request\b|request_uri\b|args\b|http_referer\b)/);
+    assert.deepEqual(texte.match(/^\s*access_log (?!off;).*;$/gm)?.map(ligne => ligne.trim()), [
+      `access_log /var/log/nginx/access.log ${format};`,
+    ]);
+    assert.ok(texte.indexOf(`log_format ${format} `) < texte.indexOf('\nserver {'));
+    assert.match(texte, /\nserver \{[^{}]*\n    access_log /);
+
+    const bloc = texte.split(`map $request ${variableJournal} {\n`)[1]?.split('\n}')[0];
+    assert.ok(bloc, 'map sur la ligne originale de la requête');
+    const regles = [...bloc.matchAll(/^\s*"~(.*)"\s+"(.*)";$/gm)]
+      .map(([, motif, resultat]) => [new RegExp(motif), resultat]);
+    assert.match(bloc, /^\s*default \$request;$/m);
+
+    const depot = 'PUT /api/evenements/12/fichiers/1';
+    const filtre = 'GET /api/evenements';
+    const cas = [
+      [`${depot}?nom=Programme%20fictif.pdf HTTP/2.0`, `${depot}?*** HTTP/2.0`],
+      [`${depot}?x=1&nom=Programme.pdf&suite=oui HTTP/1.1`, `${depot}?*** HTTP/1.1`],
+      [`${depot}?nom=&nom=Suite.pdf&token=fictif HTTP/1.1`, `${depot}?*** HTTP/1.1`],
+      [`${depot}?%6Eo%6d=Programme.pdf HTTP/1.1`, `${depot}?*** HTTP/1.1`],
+      [`${filtre}?prenom=Fictif&x=nom=faux HTTP/1.1`, `${filtre}?prenom=Fictif&x=nom=faux HTTP/1.1`],
+      [`${filtre} HTTP/1.1`, `${filtre} HTTP/1.1`],
+      ['GET /api/agenda/jeton-fictif.ics HTTP/1.1', 'GET /api/agenda/***.ics HTTP/1.1'],
+      ['GET /api/agenda/jeton-fictif.ics?nom=Programme.pdf HTTP/1.1', 'GET /api/agenda/***.ics?*** HTTP/1.1'],
+      ...['code', 'token', 'c'].map(cle => [
+        `GET /invitation?${cle}=fictif HTTP/1.1`, 'GET /invitation?*** HTTP/1.1',
+      ]),
+    ];
+    for (const [requete, attendu] of cas) {
+      const regle = regles.find(([motif]) => motif.test(requete));
+      assert.equal(regle ? requete.replace(...regle) : requete, attendu);
+    }
+  });
 }

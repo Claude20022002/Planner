@@ -60,3 +60,9 @@ Relis, relance node --test scripts/tests/proxy-depots-supports.test.mjs et commi
 Vérifie nginx -t aux versions en service, puis joue la recette du § 4 sur le trajet complet.
 Le chef publie, déploie et décide de l’activation du chemin natif après la recette.
 ```
+
+## Suite du 13 décembre · noms de fichiers dans les journaux
+
+Le chef a validé le masquage du paramètre `nom=` dans les deux Nginx. Les journaux remplacent la chaîne de requête par `?***` dès qu’elle contient un nom, un code ou un jeton. Le VPS applique le format à son bloc HESTIM. Le masque des liens ICS couvre aussi les liens avec paramètres. Cette livraison est dans le dossier de travail au-dessus de `741d3d41`, pour relecture et commit par le coordinateur.
+
+Les 19 tests de `node --test scripts/tests/*.test.mjs` passent, dont les deux tests du journal qui vérifient chacun 11 lignes de requête. `git diff --check` passe. Rejouer `nginx -t` puis vérifier les deux journaux en recette avec un nom fictif, selon le [guide de déploiement](../../DEPLOIEMENT.md#proxy-des-dépôts-de-supports-bib-07a).
