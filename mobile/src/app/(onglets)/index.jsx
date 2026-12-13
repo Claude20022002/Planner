@@ -8,6 +8,7 @@ import Ecran, { Message } from '../../board/Ecran';
 import Spotlight from '../../board/Spotlight';
 import SpotlightVide from '../../board/SpotlightVide';
 import DecorFond from '../../navigation/DecorFond';
+import Nuages from '../../navigation/Nuages';
 import { ouvrirSeance } from '../../seance/ouvrir';
 import { useAuth } from '../../auth/AuthContext';
 import useAccueil from '../../accueil/useAccueil';
@@ -57,6 +58,9 @@ export default function Accueil() {
 
   return (
     <Ecran titre={t('app.onglets.aujourdhui')} droite={cloche}>
+      {/* Les nuages du site, fixes derrière le contenu (chef, 13 déc.) */}
+      <View className="flex-1">
+      <Nuages />
       <ScrollView
         contentContainerStyle={{ paddingBottom: margeBas }}
         scrollIndicatorInsets={{ bottom: margeBas }}
@@ -114,6 +118,7 @@ export default function Accueil() {
         {/* Le décor du site, après le contenu (avenant 5, § 3.4) */}
         <DecorFond />
       </ScrollView>
+      </View>
     </Ecran>
   );
 }

@@ -1,4 +1,4 @@
-// Rôle : un seul élément principal par écran (avenant 5, § 3.3) : la séance en vedette à la couleur de l'école, la même place quand rien n'est prévu, le reste en retrait, l'identité en tête du Compte.
+// Rôle : un seul élément principal par écran (avenant 5, § 3.3) : la séance en vedette sur une carte claire au fond de feuilles (chef, 13 déc.), la même place quand rien n'est prévu, le reste en retrait, l'identité en tête du Compte.
 import fs from 'fs';
 import path from 'path';
 import { doublerEcrans, texteEcrit } from '../aides-test/ecrans';
@@ -7,18 +7,27 @@ const { monter } = doublerEcrans(jest);
 const src = path.join(__dirname, '..', 'src');
 const lire = (...p) => fs.readFileSync(path.join(src, ...p), 'utf8');
 
-test('la vedette prend la couleur de l\'école, et tout son texte la couleur écrite dessus', () => {
+test('la vedette est une carte claire au fond de feuilles, l\'heure sur une ligne comme sur le téléphone du chef', () => {
   const carte = lire('board', 'Spotlight.jsx');
-  expect(carte).toMatch(/rounded-carte bg-accent/);
-  expect(carte).not.toMatch(/bg-cellule|text-lettre/);
-  // L'heure en grand, comme la salle
-  expect(carte).toMatch(/font-gras text-2xl text-sur-accent" style=\{\{ fontVariant: \['tabular-nums'\] \}\}/);
+  expect(carte).toMatch(/overflow-hidden rounded-carte bg-cellule p-5"\s*>\s*<FeuillesCarte \/>/);
+  expect(carte).not.toMatch(/bg-accent|text-sur-accent/);
+  expect(carte).toMatch(/<Text className="mt-1 font-demi text-base text-lettre" style=\{\{ fontVariant: \['tabular-nums'\] \}\}>/);
+});
+
+test('les feuilles de la carte restent assez pâles pour le texte gris (4,5:1 mesuré) et sont décoratives', async () => {
+  const { OPACITE_FEUILLES_CARTE, default: FeuillesCarte } = require('../src/board/FeuillesCarte');
+  expect(OPACITE_FEUILLES_CARTE.clair).toBeLessThanOrEqual(0.16);
+  expect(OPACITE_FEUILLES_CARTE.sombre).toBeLessThanOrEqual(0.18);
+  const rendu = await monter(FeuillesCarte);
+  const cadre = rendu.root.findAll((n) => n.type === 'View')[0];
+  expect(cadre.props.accessibilityElementsHidden).toBe(true);
+  expect(cadre.props.pointerEvents).toBe('none');
 });
 
 test('sans séance, la même carte garde la tête d\'Aujourd\'hui, lue d\'un seul tenant', async () => {
   const rendu = await monter(require('../src/board/SpotlightVide').default);
   const carte = rendu.root.findAll((n) => n.type === 'View' && n.props.accessible)[0];
-  expect(carte.props.className).toMatch(/bg-accent/);
+  expect(carte.props.className).toMatch(/bg-cellule/);
   expect(carte.props.accessibilityLabel).toMatch(/^Aucune séance à venir\. /);
   expect(lire('app', '(onglets)', 'index.jsx')).toMatch(/<SpotlightVide \/>/);
 });

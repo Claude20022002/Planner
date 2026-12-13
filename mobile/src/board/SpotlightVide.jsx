@@ -1,6 +1,7 @@
-// Rôle : à la place de la séance en vedette quand rien n'est prévu (avenant 5, § 3.3) : la même carte à la couleur de l'école, pour que l'écran garde son élément principal.
+// Rôle : à la place de la séance en vedette quand rien n'est prévu (avenant 5, § 3.3) : la même carte claire au fond de feuilles, pour que l'écran garde son élément principal.
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import FeuillesCarte from './FeuillesCarte';
 
 /** Titre et phrase de board.noSessions*, en tête d'Aujourd'hui, lus ensemble par le lecteur d'écran */
 export default function SpotlightVide() {
@@ -8,9 +9,10 @@ export default function SpotlightVide() {
   const titre = t('board.noSessionsTitle');
   const corps = t('board.noSessionsBody');
   return (
-    <View accessible accessibilityLabel={`${titre}. ${corps}`} className="mx-4 mt-2 gap-2 rounded-carte bg-accent p-5">
-      <Text className="font-gras text-2xl text-sur-accent" maxFontSizeMultiplier={1.4}>{titre}</Text>
-      <Text className="font-texte text-base leading-6 text-sur-accent">{corps}</Text>
+    <View accessible accessibilityLabel={`${titre}. ${corps}`} className="mx-4 mt-2 gap-2 overflow-hidden rounded-carte bg-cellule p-5">
+      <FeuillesCarte />
+      <Text className="font-gras text-2xl text-lettre" maxFontSizeMultiplier={1.4}>{titre}</Text>
+      <Text className="font-texte text-base leading-6 text-lettre-attenuee">{corps}</Text>
     </View>
   );
 }

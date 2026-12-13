@@ -127,6 +127,11 @@ Codex rend son lot dans sa boîte (le coordinateur relit et commite à sa place)
 - le libellé « Applications » est gardé dans la barre : colonnes égales dès 412 px (au lieu de 390), et marge de la pilule de 8 px sous 340 px pour que les cinq libellés tiennent à 12 px ;
 - sous les tuiles, des noms courts (Cours, Absences, Examens, Calendrier, Stage, Idées, Bibliothèque) ; TalkBack lit le titre complet et l'aide.
 
+**Après l'essai des lots 13c et 13d** (chef, 13 déc. après-midi, sur l'émulateur ; remplace une partie des § 3.3 et 3.4) :
+
+- la carte de la séance redevient **claire**, avec la disposition des textes que le chef a sur son téléphone (l'heure sur une ligne, taille normale), et l'**illustration des feuilles en fond de carte**, sans nuages ; opacité 0,16 en clair, 0,18 en sombre, le plus fort qui garde 4,5:1 au texte gris (mesure sur les pixels de l'image) ;
+- le décor de l'écran : **les feuilles avec les nuages** du site, **sans le logo de Planner** ; les nuages sont fixes derrière le contenu d'Aujourd'hui et de la feuille Applications, à 0,11 en clair (le site met 0,22, qui fait tomber le texte gris à 3,7:1) et 0,09 en sombre ; les feuilles restent après le contenu.
+
 `i18n.js` reçoit des clés de trois lots (13a à 13d, 13e, 13f) : à la fusion, garder toutes les lignes.
 
 ## 6. Écarté

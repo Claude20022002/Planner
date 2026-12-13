@@ -1,4 +1,4 @@
-// Rôle : décor du site sur le mobile (avenant 5, § 3.4) : images copiées dans assets, opacités du site, caché au lecteur d'écran, posé après le contenu d'Aujourd'hui et de la feuille Applications, jamais sous un texte.
+// Rôle : décor du site sur le mobile (avenant 5, § 3.4 ; chef, 13 déc.) : les feuilles sans le logo de Planner, après le contenu ; les nuages fixes derrière, assez pâles pour le texte gris ; tous décoratifs.
 import fs from 'fs';
 import path from 'path';
 import { doublerEcrans } from '../aides-test/ecrans';
@@ -6,35 +6,44 @@ import { doublerEcrans } from '../aides-test/ecrans';
 const { monter } = doublerEcrans(jest);
 const racine = path.join(__dirname, '..');
 const lire = (...p) => fs.readFileSync(path.join(racine, 'src', ...p), 'utf8');
-const { OPACITES, taillesDecor, default: DecorFond } = require('../src/navigation/DecorFond');
+const { OPACITES, largeurFeuilles, default: DecorFond } = require('../src/navigation/DecorFond');
+const { NUAGES, OPACITE_NUAGES, ellipses, default: Nuages } = require('../src/navigation/Nuages');
 
-test('les deux images sont dans mobile/assets, sans lien vers le dossier du site', () => {
-  for (const f of ['fond-horloge.png', 'fond-applications.webp']) expect(fs.existsSync(path.join(racine, 'assets', f))).toBe(true);
-  expect(lire('navigation', 'DecorFond.jsx')).not.toMatch(/require\([^)]*frontend/);
+test('l\'illustration est dans mobile/assets ; plus de logo de Planner dans le décor', () => {
+  expect(fs.existsSync(path.join(racine, 'assets', 'fond-applications.webp'))).toBe(true);
+  expect(fs.existsSync(path.join(racine, 'assets', 'fond-horloge.png'))).toBe(false);
+  expect(lire('navigation', 'DecorFond.jsx')).not.toMatch(/horloge|require\([^)]*frontend/i);
 });
 
-test('opacités et tailles du site', () => {
-  expect(OPACITES).toEqual({ horloge: 0.09, feuillesClair: 0.72, feuillesSombre: 0.32 });
-  expect(taillesDecor(320)).toEqual({ horloge: 64, feuilles: 153.6 });
-  expect(taillesDecor(412)).toEqual({ horloge: 82.4, feuilles: 192 });
-  expect(taillesDecor(600).horloge).toBe(96);
+test('opacités et taille des feuilles du site', () => {
+  expect(OPACITES).toEqual({ feuillesClair: 0.72, feuillesSombre: 0.32 });
+  expect(largeurFeuilles(320)).toBe(153.6);
+  expect(largeurFeuilles(412)).toBe(192);
 });
 
-test('décoratif : caché au lecteur d\'écran, insensible au toucher, de gauche à droite', async () => {
-  const rendu = await monter(DecorFond);
+test('nuages : les onze ellipses du site ; en clair, 0,11 au plus pour que le texte gris garde 4,5:1', () => {
+  expect(NUAGES).toHaveLength(11);
+  expect(OPACITE_NUAGES.clair).toBeLessThanOrEqual(0.11);
+  expect(OPACITE_NUAGES.sombre).toBe(0.09);
+  const [premier, lobe] = ellipses(400, 800);
+  expect(premier).toEqual({ cx: 36, cy: 216, rx: 68, ry: 24, plein: 0.18 });
+  expect(lobe.cy).toBe(200);
+  expect(lobe.ry).toBeCloseTo(28);
+});
+
+test.each([[DecorFond], [Nuages]])('décoratif : caché au lecteur d\'écran et insensible au toucher (%#)', async (Composant) => {
+  const rendu = await monter(Composant);
   const cadre = rendu.root.findAll((n) => n.type === 'View')[0];
   expect(cadre.props.accessibilityElementsHidden).toBe(true);
   expect(cadre.props.importantForAccessibility).toBe('no-hide-descendants');
   expect(cadre.props.pointerEvents).toBe('none');
-  expect(cadre.props.style.direction).toBe('ltr');
-  expect(rendu.root.findAll((n) => n.type === 'Image')).toHaveLength(2);
 });
 
 test.each([
-  [['app', '(onglets)', 'index.jsx'], 'Aujourd\'hui'],
-  [['navigation', 'FeuilleApplications.jsx'], 'la feuille Applications'],
-])('%s : le décor est le dernier élément du contenu qui défile (%s), jamais sous un texte', (fichier) => {
+  [['app', '(onglets)', 'index.jsx']],
+  [['navigation', 'FeuilleApplications.jsx']],
+])('%s : les nuages derrière le contenu, les feuilles en dernier, jamais sous un texte', (fichier) => {
   const source = lire(...fichier);
+  expect(source).toMatch(/<Nuages \/>\s*<ScrollView/);
   expect(source).toMatch(/<DecorFond \/>\s*<\/ScrollView>/);
-  expect(source.match(/<DecorFond \/>/g)).toHaveLength(1);
 });
