@@ -38,7 +38,7 @@ export default function LigneAbsence({ absence, coche, langue, tx, onPress }) {
     >
       <View className="flex-row items-center gap-3">
         <Icone de={ICONES[absence.etat] || CircleAlert} couleur={couleurs.lettre} />
-        <View className="flex-1 gap-0.5">
+        <View className="flex-1 gap-1">
           <Text className="font-texte text-base text-lettre">{nom}</Text>
           <Text className="font-demi text-sm text-lettre">{etat}</Text>
         </View>

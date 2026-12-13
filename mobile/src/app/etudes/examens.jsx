@@ -35,7 +35,7 @@ function CarteExamen({ examen, tx, langue }) {
         {[dateLongue(examen.date, langue), heures].filter(Boolean).join(', ')}
       </Text>
       {convocation ? (
-        <View className="mt-1 gap-0.5">
+        <View className="mt-1 gap-1">
           {convocation.salle ? <Text className="text-lettre font-texte text-sm">{remplir(tx.salle, { salle: convocation.salle })}</Text> : null}
           {convocation.place != null ? <Text className="text-lettre font-texte text-sm">{remplir(tx.place, { place: convocation.place })}</Text> : null}
           {convocation.heure ? <Text className="text-lettre font-demi text-sm">{remplir(tx.heureConvocation, { heure: heure(convocation.heure, langue) })}</Text> : null}

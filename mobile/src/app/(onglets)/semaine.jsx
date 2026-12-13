@@ -75,7 +75,7 @@ export default function Semaine() {
           sections={sections}
           keyExtractor={(s) => String(s.id)}
           renderItem={({ item, index }) => <Apparition cle={CASCADE} rang={index}><CarteSeance seance={item} onPress={() => ouvrir(item)} /></Apparition>}
-          renderSectionHeader={({ section }) => <Text className="bg-fond px-4 pb-1.5 pt-4 font-demi text-sm capitalize text-lettre-attenuee">{section.title}</Text>}
+          renderSectionHeader={({ section }) => <Text className="bg-fond px-4 pb-1 pt-4 font-demi text-sm capitalize text-lettre-attenuee">{section.title}</Text>}
           stickySectionHeadersEnabled
           {...defiler}
           ListEmptyComponent={vide}

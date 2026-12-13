@@ -36,7 +36,7 @@ function TuileDate({ iso, langue, couleur }) {
   const { fond, texte } = tuileLisible(couleur);
   return (
     <View className="h-14 w-14 items-center justify-center rounded-petit" style={{ backgroundColor: fond }}>
-      <Text className="font-gras text-xl" style={{ color: texte }}>{date.getDate()}</Text>
+      <Text className="font-gras text-lg" style={{ color: texte }}>{date.getDate()}</Text>
       <Text className="font-demi text-xs" style={{ color: texte }}>
         {date.toLocaleDateString(locale(langue), { month: 'short' }).replace('.', '')}
       </Text>
@@ -46,7 +46,7 @@ function TuileDate({ iso, langue, couleur }) {
 
 function Titre({ children, action }) {
   return (
-    <View className="flex-row items-center px-4 pb-1.5 pt-6">
+    <View className="flex-row items-center px-4 pb-1 pt-6">
       <Text className="flex-1 font-moyen text-sm text-lettre-attenuee" accessibilityRole="header">{children}</Text>
       {action}
     </View>
@@ -84,7 +84,7 @@ export default function BlocAVenir({ elements, annonces, cascade, rang = 0 }) {
                   <TuileDate iso={l.date} langue={langue} couleur={couleurType(l.type)} />
                   <View className="flex-1">
                     <Text className="font-demi text-base text-lettre" numberOfLines={2}>{l.titre}</Text>
-                    <View className="mt-0.5 flex-row items-center gap-1.5">
+                    <View className="mt-1 flex-row items-center gap-1">
                       <Icone de={ICONE_TYPE[l.type] ?? CalendarOff} taille={15} couleur={couleurType(l.type)} />
                       <Text className="flex-1 font-texte text-sm text-lettre-attenuee" numberOfLines={2}>{detail(l)}</Text>
                     </View>
@@ -117,7 +117,7 @@ export default function BlocAVenir({ elements, annonces, cascade, rang = 0 }) {
                   </View>
                   <View className="flex-1">
                     <Text className={a.lu_le ? 'font-texte text-base text-lettre' : 'font-demi text-base text-lettre'} numberOfLines={2}>{a.titre}</Text>
-                    {a.corps ? <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee" numberOfLines={1}>{a.corps}</Text> : null}
+                    {a.corps ? <Text className="mt-1 font-texte text-sm text-lettre-attenuee" numberOfLines={1}>{a.corps}</Text> : null}
                   </View>
                   {a.lu_le ? null : <View className="h-2.5 w-2.5 rounded-pilule bg-accent" />}
                 </Appui>

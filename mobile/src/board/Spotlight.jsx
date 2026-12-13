@@ -37,7 +37,7 @@ export default function Spotlight({ seance: s, phase, maintenant, supports, onSu
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={`${t(`status.${enCours ? 'live' : 'next'}`)}${quand ? `, ${quand}` : ''}. ${s.course}${s.courseType ? `, ${s.courseType}` : ''}, ${horaires}, ${nomSalle}`}
-      className="mx-4 mt-2 gap-3 overflow-hidden rounded-carte bg-cellule p-5"
+      className="mx-4 mt-2 gap-3 overflow-hidden rounded-carte bg-cellule p-4"
     >
       <FeuillesCarte />
       <View className="flex-row items-center gap-3">
@@ -50,8 +50,8 @@ export default function Spotlight({ seance: s, phase, maintenant, supports, onSu
           </View>
         ) : null}
       </View>
-      <View className="gap-0.5">
-        <Text className="font-gras text-xl text-lettre" numberOfLines={3} maxFontSizeMultiplier={1.4}>{s.course}</Text>
+      <View className="gap-1">
+        <Text className="font-gras text-lg text-lettre" numberOfLines={3} maxFontSizeMultiplier={1.4}>{s.course}</Text>
         {s.courseType ? <Text className="font-texte text-base text-lettre-attenuee">{s.courseType}</Text> : null}
         <Text className="mt-1 font-demi text-base text-lettre" style={{ fontVariant: ['tabular-nums'] }}>{deA(s.startLabel, s.endLabel, i18n.language, { majuscule: true })}</Text>
       </View>

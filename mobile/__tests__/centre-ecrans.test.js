@@ -9,7 +9,7 @@ const lire = (...p) => fs.readFileSync(path.join(src, ...p), 'utf8');
 
 test('la vedette est une carte claire au fond de feuilles, l\'heure sur une ligne comme sur le téléphone du chef', () => {
   const carte = lire('board', 'Spotlight.jsx');
-  expect(carte).toMatch(/overflow-hidden rounded-carte bg-cellule p-5"\s*>\s*<FeuillesCarte \/>/);
+  expect(carte).toMatch(/overflow-hidden rounded-carte bg-cellule p-4"\s*>\s*<FeuillesCarte \/>/);
   expect(carte).not.toMatch(/bg-accent|text-sur-accent/);
   expect(carte).toMatch(/<Text className="mt-1 font-demi text-base text-lettre" style=\{\{ fontVariant: \['tabular-nums'\] \}\}>/);
 });

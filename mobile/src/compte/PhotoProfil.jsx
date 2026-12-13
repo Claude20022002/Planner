@@ -67,9 +67,9 @@ export default function PhotoProfil({ utilisateur, textes }) {
           <Text className="font-demi text-2xl text-sur-accent">{initialesDe(utilisateur?.prenom, utilisateur?.nom)}</Text>
         )}
       </Appui>
-      {nom ? <Text className="mt-3 text-center font-gras text-xl text-lettre" accessibilityRole="header">{nom}</Text> : null}
-      {parcours ? <Text className="mt-0.5 font-moyen text-base text-lettre">{parcours}</Text> : null}
-      {identifiant ? <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{identifiant}</Text> : null}
+      {nom ? <Text className="mt-3 text-center font-gras text-lg text-lettre" accessibilityRole="header">{nom}</Text> : null}
+      {parcours ? <Text className="mt-1 font-moyen text-base text-lettre">{parcours}</Text> : null}
+      {identifiant ? <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{identifiant}</Text> : null}
       <View className="mt-1 flex-row flex-wrap justify-center">
         <Appui onPress={choisir} accessibilityRole="button" className="min-h-12 items-center justify-center px-4">
           <Text className="font-demi text-base text-accent">{uri ? textes.changerPhoto : textes.ajouterPhoto}</Text>

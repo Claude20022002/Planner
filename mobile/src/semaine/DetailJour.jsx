@@ -32,7 +32,7 @@ export default function DetailJour({ jour, seances, evenements = [], examens = [
   return (
     <View>
       {titre ? (
-        <Text className="px-4 pb-2 pt-5 font-demi text-sm capitalize text-lettre-attenuee" accessibilityRole="header">
+        <Text className="px-4 pb-2 pt-4 font-demi text-sm capitalize text-lettre-attenuee" accessibilityRole="header">
           {new Date(`${jour}T12:00:00`).toLocaleDateString(langue, { weekday: 'long', day: 'numeric', month: 'long' })}
         </Text>
       ) : null}
@@ -74,5 +74,5 @@ export default function DetailJour({ jour, seances, evenements = [], examens = [
 /** Détails d'une carte : une virgule entre eux, jamais un point médian */
 function Detail({ texte }) {
   const ligne = texte.filter(Boolean).join(', ');
-  return ligne ? <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{ligne}</Text> : null;
+  return ligne ? <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{ligne}</Text> : null;
 }

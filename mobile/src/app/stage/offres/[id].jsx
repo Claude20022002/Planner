@@ -117,7 +117,7 @@ export default function OffreDeStage() {
               <Text className="font-demi text-base text-accent">{estGardee(offre.id) ? t('app.stages.gardee') : t('app.stages.garder')}</Text>
             </Appui>
             {lignes.map((ligne) => <Text key={ligne} className="font-texte text-sm text-lettre-attenuee">{ligne}</Text>)}
-            {prix ? <Text className="font-demi text-xl text-lettre">{t('app.stages.parMois', { montant: prix })}</Text> : null}
+            {prix ? <Text className="font-demi text-lg text-lettre">{t('app.stages.parMois', { montant: prix })}</Text> : null}
             <Text className="mt-1 font-texte text-base leading-6 text-lettre" selectable>{offre.description}</Text>
             {lien ? <Text className="font-texte text-base text-lettre" selectable>{lien}</Text> : null}
             {offre.contact_email ? <Text className="font-texte text-base text-lettre" selectable>{offre.contact_email}</Text> : null}
@@ -133,10 +133,10 @@ export default function OffreDeStage() {
             ) : null}
           </View>
           {retoursOffre.length > 0 ? (
-            <View className="gap-3 px-4 pt-8">
+            <View className="gap-3 px-4 pt-6">
               <View>
                 <Text className="font-demi text-lg text-lettre" accessibilityRole="header">{t('app.stages.retours')}</Text>
-                <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{t('app.stages.retoursAide', { entreprise: offre.entreprise })}</Text>
+                <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{t('app.stages.retoursAide', { entreprise: offre.entreprise })}</Text>
               </View>
               {retoursOffre.map((avis) => <CarteStage key={avis.id} avis={avis} />)}
             </View>

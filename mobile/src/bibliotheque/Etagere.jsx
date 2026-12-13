@@ -36,7 +36,7 @@ export function Couverture({ titre, etiquette, marque, pied, couleur, onPress, d
           </View>
         ) : null}
         <Text className="font-demi text-base text-lettre" numberOfLines={3}>{titre}</Text>
-        {pied ? <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee" numberOfLines={2}>{pied}</Text> : null}
+        {pied ? <Text className="mt-1 font-texte text-sm text-lettre-attenuee" numberOfLines={2}>{pied}</Text> : null}
       </View>
     </>
   );

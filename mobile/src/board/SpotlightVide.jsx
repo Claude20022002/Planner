@@ -9,7 +9,7 @@ export default function SpotlightVide() {
   const titre = t('board.noSessionsTitle');
   const corps = t('board.noSessionsBody');
   return (
-    <View accessible accessibilityLabel={`${titre}. ${corps}`} className="mx-4 mt-2 gap-2 overflow-hidden rounded-carte bg-cellule p-5">
+    <View accessible accessibilityLabel={`${titre}. ${corps}`} className="mx-4 mt-2 gap-2 overflow-hidden rounded-carte bg-cellule p-4">
       <FeuillesCarte />
       <Text className="font-gras text-2xl text-lettre" maxFontSizeMultiplier={1.4}>{titre}</Text>
       <Text className="font-texte text-base leading-6 text-lettre-attenuee">{corps}</Text>

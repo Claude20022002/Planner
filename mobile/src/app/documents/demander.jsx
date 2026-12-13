@@ -101,7 +101,7 @@ export default function Demander() {
                     {actif ? <Icone de={Check} taille={18} couleur={couleurs.accent} /> : null}
                     <Text className="flex-1 font-demi text-base text-lettre">{modele.titre}</Text>
                   </View>
-                  {delai ? <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{tx.delai(delai)}</Text> : null}
+                  {delai ? <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{tx.delai(delai)}</Text> : null}
                 </Appui>
               );
             })}

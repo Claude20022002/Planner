@@ -59,12 +59,12 @@ export default function QuizDirect() {
           {vue.mon_rang ? <Text className="text-center font-demi text-lg text-lettre">{t(vue.mon_rang === 1 ? 'app.direct.monRang_un' : 'app.direct.monRang', { rang: vue.mon_rang, joueurs: vue.joueurs, points: vue.mon_total })}</Text> : null}
           {(vue.podium ?? []).map((j) => (
             <View key={`${j.rang}-${j.prenom}-${j.nom}`} className="flex-row items-center gap-3 rounded-petit bg-cellule p-3">
-              <Text className="w-7 text-center font-gras text-xl text-lettre">{j.rang}</Text>
+              <Text className="w-7 text-center font-gras text-lg text-lettre">{j.rang}</Text>
               <Text className="flex-1 font-texte text-base text-lettre-attenuee">{[j.prenom, j.nom].filter(Boolean).join(' ')}</Text>
               <Text className="font-demi text-base text-lettre">{t('app.direct.points', { count: j.points })}</Text>
             </View>
           ))}
-          <Appui onPress={quitter} accessibilityRole="button" className="min-h-12 items-center justify-center rounded-pilule bg-accent px-5">
+          <Appui onPress={quitter} accessibilityRole="button" className="min-h-12 items-center justify-center rounded-pilule bg-accent px-4">
             <Text className="font-gras text-base text-sur-accent">{t('app.commun.fermer')}</Text>
           </Appui>
         </View>
@@ -75,7 +75,7 @@ export default function QuizDirect() {
     const bloque = figee || reponseVide(valeur);
     contenu = (
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-        <View className="gap-3.5 p-4">
+        <View className="gap-3 p-4">
           <View className="flex-row items-center justify-between">
             <Text className="font-demi text-sm text-lettre-attenuee">{t('app.direct.question', { n: vue.index + 1, total: vue.total })}</Text>
             {enQuestion && restant !== null ? (
@@ -85,7 +85,7 @@ export default function QuizDirect() {
             ) : null}
           </View>
           {!enQuestion ? (
-            <View className={`gap-1 rounded-carte border-2 bg-cellule p-3.5 ${statut === 'juste' ? 'border-en-cours' : 'border-reporte'}`} accessibilityLiveRegion="polite">
+            <View className={`gap-1 rounded-carte border-2 bg-cellule p-3 ${statut === 'juste' ? 'border-en-cours' : 'border-reporte'}`} accessibilityLiveRegion="polite">
               <Text className="text-center font-demi text-lg text-lettre">{t(`app.direct.resultat.${cleResultat(statut)}`)}</Text>
               {vue.ma_reponse?.points > 0 ? <Text className="font-texte text-base leading-6 text-lettre-attenuee">{t('app.direct.gagnes', { count: vue.ma_reponse.points })}</Text> : null}
               <Text className="font-texte text-base leading-6 text-lettre-attenuee">{t(vue.mon_rang === 1 ? 'app.direct.total_un' : 'app.direct.total', { points: vue.mon_total, rang: vue.mon_rang ?? '–', joueurs: vue.joueurs })}</Text>
@@ -105,7 +105,7 @@ export default function QuizDirect() {
             bonneReponse={enQuestion ? undefined : vue.bonne_reponse}
           />
           {enQuestion && !vue.repondu && !ENVOI_IMMEDIAT.includes(question.type) ? (
-            <Appui onPress={() => envoyer(valeur)} disabled={bloque} accessibilityRole="button" className={`min-h-14 items-center justify-center rounded-pilule bg-accent px-5 ${bloque ? 'opacity-60' : ''}`}>
+            <Appui onPress={() => envoyer(valeur)} disabled={bloque} accessibilityRole="button" className={`min-h-14 items-center justify-center rounded-pilule bg-accent px-4 ${bloque ? 'opacity-60' : ''}`}>
               <Text className="font-gras text-base text-sur-accent">{t('app.direct.valider')}</Text>
             </Appui>
           ) : null}

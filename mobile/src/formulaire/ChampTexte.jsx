@@ -21,7 +21,7 @@ export function SousChamp({ aide, erreur }) {
 export default function ChampTexte({ libelle, aide, erreur, compteur = false, surPlace, multiline = false, className = '', ...props }) {
   const { couleurs } = useTheme();
   return (
-    <View className="gap-1.5" onLayout={surPlace}>
+    <View className="gap-1" onLayout={surPlace}>
       <Libelle>{libelle}</Libelle>
       <TextInput
         multiline={multiline}

@@ -28,10 +28,10 @@ export default function GroupeJeux({ jeux, langue, ouvrir }) {
 
   return groupes.map((cycle) => (
     <View key={cycle.cycle}>
-      <Text className="px-4 pb-0.5 pt-3 font-demi text-base text-lettre" accessibilityRole="header">{cycle.titre}</Text>
+      <Text className="px-4 pb-1 pt-3 font-demi text-base text-lettre" accessibilityRole="header">{cycle.titre}</Text>
       {cycle.domaines.map((domaine) => (
         <View key={domaine.domaine}>
-          <Text className="px-4 pb-0.5 pt-2 font-texte text-sm text-lettre-attenuee" accessibilityRole="header">{domaine.titre}</Text>
+          <Text className="px-4 pb-1 pt-2 font-texte text-sm text-lettre-attenuee" accessibilityRole="header">{domaine.titre}</Text>
           {domaine.jeux.map((carte) => {
             const p = carte.progression;
             const progression = t('app.jeux.progression', { reussis: p.reussis, total: p.total, points: p.points });
@@ -51,7 +51,7 @@ export default function GroupeJeux({ jeux, langue, ouvrir }) {
                 )}
                 <View className="flex-1">
                   <Text className="font-demi text-base text-lettre">{carte.titre}</Text>
-                  <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{carte.domaine}</Text>
+                  <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{carte.domaine}</Text>
                   <Text className="mt-1 font-texte text-sm leading-5 text-lettre">{carte.accroche}</Text>
                   <View className="mt-2 h-1.5 overflow-hidden rounded-pilule bg-filet">
                     <View className="h-1.5 rounded-pilule bg-accent" style={{ width: largeur }} />

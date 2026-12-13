@@ -162,7 +162,7 @@ export default function Apercu() {
   return (
     <Ecran titre={t('app.document.titre')} retour={retour} espaces={false}>
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
-        <View className="gap-3 px-4 pb-8 pt-4">
+        <View className="gap-3 px-4 pb-6 pt-4">
           <Text className="font-demi text-lg leading-6 text-lettre">{meta.titre}</Text>
           {poids ? (
             <View className="flex-row items-center justify-between gap-3 border-b border-filet py-2">

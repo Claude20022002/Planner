@@ -105,7 +105,7 @@ export default function PartagerStage() {
             <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{t('app.stage.photoAide', { max })}</Text>
             <ErreurAnnoncee compact>{photoMessage}</ErreurAnnoncee>
 
-            <View className="gap-1.5" onLayout={placer('rating')}>
+            <View className="gap-1" onLayout={placer('rating')}>
               <Libelle>{t('app.stage.note')}</Libelle>
               <View className="flex-row gap-1" accessibilityRole="radiogroup" accessibilityLabel={t('app.stage.note')}>
                 {[1, 2, 3, 4, 5].map((n) => (

@@ -72,7 +72,7 @@ export default function EspaceDuCours() {
         contentContainerStyle={{ paddingBottom: margeBas + 24 }}
         refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={tirer} {...couleursRoue(couleurs)} />}
       >
-        {nom ? <Text className="px-4 pb-2 pt-2 font-gras text-xl text-lettre" accessibilityRole="header">{nom}</Text> : null}
+        {nom ? <Text className="px-4 pb-2 pt-2 font-gras text-lg text-lettre" accessibilityRole="header">{nom}</Text> : null}
         {introuvable ? <Message>{tx.espace.introuvable}</Message> : null}
         {cours ? <Parties parties={parties} active={active} onChoisir={choisir} libelle={tx.parties.liste} /> : null}
         {cours ? (

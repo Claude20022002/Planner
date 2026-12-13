@@ -97,7 +97,7 @@ export default function Connexion() {
   const entete = (
     <View className="items-center gap-4 pt-4">
       {logo ? (
-        <View className="self-center rounded-carte px-5 py-3.5" style={{ backgroundColor: couleurs.blanc }} accessible accessibilityRole="header" accessibilityLabel={ecole.nom}>
+        <View className="self-center rounded-carte px-4 py-3" style={{ backgroundColor: couleurs.blanc }} accessible accessibilityRole="header" accessibilityLabel={ecole.nom}>
           <Image source={{ uri: logo }} style={{ width: 240, height: 88 }} resizeMode="contain" accessibilityIgnoresInvertColors />
         </View>
       ) : (
@@ -110,16 +110,16 @@ export default function Connexion() {
       )}
     </View>
   );
-  const titreCarte = (texte) => <Text className="mb-1 font-gras text-xl text-lettre">{texte}</Text>;
+  const titreCarte = (texte) => <Text className="mb-1 font-gras text-lg text-lettre">{texte}</Text>;
   const pied = (
     <View className="flex-1 items-center">
-      <Text className="mt-5 text-center font-texte text-sm leading-5 text-lettre-attenuee">{t('app.connexion.aide')}</Text>
+      <Text className="mt-4 text-center font-texte text-sm leading-5 text-lettre-attenuee">{t('app.connexion.aide')}</Text>
       <View className="mt-4 items-center">
         <Text className="font-moyen text-sm text-lettre-attenuee" numberOfLines={1}>{domaineDe(origine())}</Text>
         <Lien titre={t('app.installation.changerEcole')} onPress={() => router.push('/installation')} />
       </View>
       {plannerSeul ? null : (
-        <View className="mt-auto flex-row items-center justify-center gap-2 pt-8">
+        <View className="mt-auto flex-row items-center justify-center gap-2 pt-6">
           <LogoPlanner largeur={28} />
           <Text className="font-moyen text-sm text-lettre-attenuee">{t('app.intro.avec', { produit: ecole.produit })}</Text>
         </View>

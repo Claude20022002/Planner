@@ -115,7 +115,7 @@ export default function Accueil() {
 
         {duJour.length > 0 ? (
           <View>
-            <Text className="px-4 pb-1.5 pt-5 font-moyen text-sm text-lettre-attenuee" accessibilityRole="header">{t('app.tableau.aujourdhui')}</Text>
+            <Text className="px-4 pb-1 pt-4 font-moyen text-sm text-lettre-attenuee" accessibilityRole="header">{t('app.tableau.aujourdhui')}</Text>
             <Groupe>
               {duJour.map((s, i) => (
                 <Apparition key={s.id} cle={CASCADE} rang={rangSeances + i}><CarteSeance groupee seance={s} onPress={() => ouvrir(s)} /></Apparition>
@@ -126,7 +126,7 @@ export default function Accueil() {
 
         {prochainJour ? (
           <View>
-            <Text className="px-4 pb-1.5 pt-5 font-moyen text-sm capitalize text-lettre-attenuee" accessibilityRole="header">{formatDayLabel(prochainJour.date, i18n.language)}</Text>
+            <Text className="px-4 pb-1 pt-4 font-moyen text-sm capitalize text-lettre-attenuee" accessibilityRole="header">{formatDayLabel(prochainJour.date, i18n.language)}</Text>
             <Groupe>
               {prochainJour.items.map((s, i) => (
                 <Apparition key={s.id} cle={CASCADE} rang={rangSeances + duJour.length + i}><CarteSeance groupee seance={s} onPress={() => ouvrir(s)} /></Apparition>

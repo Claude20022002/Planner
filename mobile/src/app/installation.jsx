@@ -97,7 +97,7 @@ export default function Installation() {
       <EcranAcces titre={t('app.installation.confirmerTitre')}>
         <View className="my-2 items-center gap-2">
           {verifiee.logo ? (
-            <View className="rounded-carte px-3.5 py-2.5" style={{ backgroundColor: couleurs.blanc }}>
+            <View className="rounded-carte px-3 py-2" style={{ backgroundColor: couleurs.blanc }}>
               <Image source={{ uri: verifiee.logo }} style={{ width: 200, height: 44 }} resizeMode="contain" accessibilityIgnoresInvertColors accessibilityLabel={verifiee.nom} />
             </View>
           ) : null}

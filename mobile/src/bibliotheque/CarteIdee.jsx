@@ -17,8 +17,8 @@ export default function CarteIdee({ idee, onRetirer, retrait = false, echec = ''
   ].filter(Boolean);
 
   return (
-    <View className="mx-4 mb-3 gap-1.5 rounded-petit bg-cellule p-4">
-      <Appui onPress={() => setDeplie((d) => !d)} accessibilityRole="button" accessibilityState={{ expanded: deplie }} className="gap-1.5">
+    <View className="mx-4 mb-3 gap-1 rounded-petit bg-cellule p-4">
+      <Appui onPress={() => setDeplie((d) => !d)} accessibilityRole="button" accessibilityState={{ expanded: deplie }} className="gap-1">
         <Text className="font-demi text-base leading-6 text-lettre">{idee.title}</Text>
         {meta.map((ligne) => (
           <Text key={ligne} className="font-texte text-sm text-lettre-attenuee">{ligne}</Text>

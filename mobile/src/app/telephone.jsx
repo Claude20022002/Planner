@@ -52,7 +52,7 @@ export default function Telephone() {
               <Squelette className="h-16 w-full" />
             </View>
           ) : (
-            <View className="gap-1.5 rounded-petit bg-cellule px-4 py-3" accessibilityLiveRegion="polite">
+            <View className="gap-1 rounded-petit bg-cellule px-4 py-3" accessibilityLiveRegion="polite">
               <Text className="font-demi text-base leading-6 text-lettre">{t(`app.telephone.etats.${cleEtat(demande)}`, { le: date(demande?.decidee_le ?? demande?.demandee_le) })}</Text>
               {demande?.statut === 'refusee' ? <Text className="font-texte text-base leading-6 text-lettre-attenuee">{t('app.telephone.refusAide')}</Text> : null}
             </View>

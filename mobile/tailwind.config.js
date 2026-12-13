@@ -1,5 +1,6 @@
 // Rôle : configuration de Tailwind (NativeWind) tirée de la charte de Planner ; aucune valeur écrite à la main (avenant 2, § 4 bis).
 const charte = require('../shared/charte/jetons.json');
+const { tailleTailwind } = require('./echelle');
 
 const valeurs = (famille) => Object.fromEntries(Object.entries(charte.familles[famille]).map(([nom, jeton]) => [nom, jeton.valeur]));
 const px = (rem) => `${Math.round(parseFloat(rem) * 16)}px`;
@@ -14,6 +15,8 @@ module.exports = {
   content: ['./src/**/*.{js,jsx}'],
   presets: [require('nativewind/preset')],
   theme: {
+    // Tailles de texte de la charte, et elles seules (lot 12) : text-xs 12, sm 14, base 17, lg 18, 2xl 22, 3xl 28, 5xl 40 px
+    fontSize: tailleTailwind(),
     extend: {
       colors: { ...variables, charte: valeurs('couleurs') },
       borderRadius: {

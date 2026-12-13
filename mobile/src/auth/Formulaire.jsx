@@ -37,7 +37,7 @@ export function EcranAcces({ titre, aide, entete, pied, children }) {
           </Text>
         )}
         {aide ? <Text className="mt-2 font-texte text-base leading-6 text-lettre-attenuee">{aide}</Text> : null}
-        <View className="mt-6 gap-1 rounded-carte bg-cellule p-5">{children}</View>
+        <View className="mt-6 gap-1 rounded-carte bg-cellule p-4">{children}</View>
         {pied}
       </ScrollView>
     </KeyboardAvoidingView>
@@ -49,13 +49,13 @@ const CHAMP = 'rounded-commande border bg-fond';
 const bordure = (erreur) => (erreur ? 'border-annule' : 'border-bord');
 
 function Libelle({ texte }) {
-  return <Text className="mb-1.5 mt-3 font-moyen text-sm text-lettre-attenuee">{texte}</Text>;
+  return <Text className="mb-1 mt-3 font-moyen text-sm text-lettre-attenuee">{texte}</Text>;
 }
 
 /** Sous le champ : l'erreur prend la place de l'aide, et s'annonce (audit MOB-15, G2-2) */
 function Dessous({ texte, erreur }) {
-  if (erreur) return <ErreurAnnoncee classe="mt-1.5" compact>{erreur}</ErreurAnnoncee>;
-  return texte ? <Text className="mt-1.5 font-texte text-sm leading-5 text-lettre-attenuee">{texte}</Text> : null;
+  if (erreur) return <ErreurAnnoncee classe="mt-1" compact>{erreur}</ErreurAnnoncee>;
+  return texte ? <Text className="mt-1 font-texte text-sm leading-5 text-lettre-attenuee">{texte}</Text> : null;
 }
 
 export function Champ({ libelle, aide, erreur, style, ...props }) {

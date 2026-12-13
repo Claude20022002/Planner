@@ -24,7 +24,7 @@ export default function GroupeScolarite() {
       >
         <View className="flex-1">
           <Text className="font-texte text-base text-lettre">{tx.titre}</Text>
-          <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{tx.aide}</Text>
+          <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{tx.aide}</Text>
         </View>
         <Icone de={ChevronRight} taille={20} couleur={couleurs.lettreAttenuee} />
       </Appui>

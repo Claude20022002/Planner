@@ -22,10 +22,10 @@ export default function EnteteSeance({ seance: s }) {
   return (
     <View className="px-4 pt-4 gap-3">
       <View className="flex-row items-start gap-3">
-        <View className="w-3 h-3 rounded-commande mt-2.5" style={{ backgroundColor: lineColor(s.courseCode) }} />
+        <View className="w-3 h-3 rounded-commande mt-2" style={{ backgroundColor: lineColor(s.courseCode) }} />
         <View className="flex-1">
           <Text className={`text-lettre font-gras text-2xl ${statut === 'annule' ? 'line-through' : ''}`} accessibilityRole="header">{s.course}</Text>
-          {s.courseType || s.courseCode ? <Text className="text-lettre-attenuee font-texte text-sm mt-0.5">{[s.courseType, s.courseCode].filter(Boolean).join(', ')}</Text> : null}
+          {s.courseType || s.courseCode ? <Text className="text-lettre-attenuee font-texte text-sm mt-1">{[s.courseType, s.courseCode].filter(Boolean).join(', ')}</Text> : null}
         </View>
       </View>
       {statut ? (

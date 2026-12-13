@@ -76,13 +76,13 @@ export default function VueMois({ mois, chargement = false, seances, evenements 
                   <View className={choisi ? 'h-8 w-8 items-center justify-center rounded-pilule bg-accent' : ceJour ? 'h-8 w-8 items-center justify-center rounded-pilule border border-accent' : 'h-8 w-8 items-center justify-center rounded-pilule'}>
                     <Text className={choisi ? 'font-gras text-sm text-sur-accent' : ceJour ? 'font-gras text-sm text-accent' : 'font-texte text-sm text-lettre'} style={{ fontVariant: ['tabular-nums'] }} maxFontSizeMultiplier={1.2}>{j.getDate()}</Text>
                   </View>
-                  <View className="mt-1 h-4 flex-row items-center justify-center gap-0.5">
+                  <View className="mt-1 h-4 flex-row items-center justify-center gap-1">
                     {libreDe ? <Icone de={ICONE_LIBRE[libreDe.type]} taille={12} couleur={theme.couleurs.lettre} /> : null}
                     {points.examen ? <View testID="anneau-examen" className="h-1.5 w-1.5 rounded-pilule border border-lettre" /> : null}
                     {points.cours.map((s) => (
                       <View key={s.id} testID="point-cours" className="h-1.5 w-1.5 rounded-pilule" style={{ backgroundColor: couleurSeance(s) }} />
                     ))}
-                    {points.reste > 0 ? <Text className="font-demi text-[11px] leading-[14px] text-lettre-attenuee" maxFontSizeMultiplier={1.2}>+{points.reste}</Text> : null}
+                    {points.reste > 0 ? <Text className="font-demi text-xs text-lettre-attenuee" maxFontSizeMultiplier={1.2}>+{points.reste}</Text> : null}
                   </View>
                 </Appui>
               );

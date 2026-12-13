@@ -87,7 +87,7 @@ function Partie({ origine, lien, idPartie }) {
   return (
     <View className="flex-1">
       {!partie.connecte && !['connexion', 'fin', 'erreur'].includes(etape) ? (
-        <Text className="py-1.5 text-center font-texte text-sm" style={{ backgroundColor: couleurs.annule, color: texteSurAction(couleurs.annule) }}>{t('app.quiz.reconnexion')}</Text>
+        <Text className="py-1 text-center font-texte text-sm" style={{ backgroundColor: couleurs.annule, color: texteSurAction(couleurs.annule) }}>{t('app.quiz.reconnexion')}</Text>
       ) : null}
       {etape === 'connexion' ? (
         <View className="flex-1 items-center justify-center gap-3 p-6">

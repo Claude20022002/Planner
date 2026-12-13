@@ -111,7 +111,7 @@ export default function GroupeCarriere({ idUser, textes, langue }) {
             className="min-h-12 px-4 py-3"
           >
             <Text className="font-texte text-base text-lettre">{cv.nom}</Text>
-            <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{textes.ajouteLe} {dateLisibe(cv.ajouteLe, langue)}</Text>
+            <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{textes.ajouteLe} {dateLisibe(cv.ajouteLe, langue)}</Text>
           </Appui>
           <Filet />
           <Actions

@@ -9,7 +9,7 @@ import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
 
-const CHOIX = 'min-h-14 flex-row items-center gap-2 rounded-petit border-2 bg-cellule px-4 py-2.5';
+const CHOIX = 'min-h-14 flex-row items-center gap-2 rounded-petit border-2 bg-cellule px-4 py-2';
 
 export default function ReponseDirect({ question, valeur, onChange, desactive = false, bonneReponse }) {
   const { couleurs } = useTheme();
@@ -38,17 +38,17 @@ export default function ReponseDirect({ question, valeur, onChange, desactive = 
 
   switch (question.type) {
     case 'choix_unique':
-      return <View className="gap-2.5">{question.options.map((o) => choix(o.id, o.texte, valeur === o.id))}</View>;
+      return <View className="gap-2">{question.options.map((o) => choix(o.id, o.texte, valeur === o.id))}</View>;
     case 'choix_multiple':
       return (
-        <View className="gap-2.5">
+        <View className="gap-2">
           {question.nombre_attendu ? <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{t('app.direct.nombreAttendu', { count: question.nombre_attendu })}</Text> : null}
           {question.options.map((o) => choix(o.id, o.texte, Array.isArray(valeur) && valeur.includes(o.id)))}
         </View>
       );
     case 'vrai_faux':
       return (
-        <View className="flex-row items-center gap-2.5">
+        <View className="flex-row items-center gap-2">
           <View className="flex-1">{choix(true, t('app.direct.vrai'), valeur === true)}</View>
           <View className="flex-1">{choix(false, t('app.direct.faux'), valeur === false)}</View>
         </View>
@@ -58,8 +58,8 @@ export default function ReponseDirect({ question, valeur, onChange, desactive = 
       const numerique = question.type === 'numerique';
       const attendue = !corrigee ? null : numerique ? [bonneReponse.valeur, bonneReponse.unite].filter((v) => v !== null && v !== undefined).join(' ') : bonneReponse[0];
       return (
-        <View className="gap-2.5">
-          <View className="flex-row items-center gap-2.5">
+        <View className="gap-2">
+          <View className="flex-row items-center gap-2">
             <TextInput
               value={valeur ?? ''}
               onChangeText={onChange}
@@ -82,7 +82,7 @@ export default function ReponseDirect({ question, valeur, onChange, desactive = 
       const parId = new Map(question.elements.map((e) => [e.id, e]));
       const ordre = Array.isArray(valeur) ? valeur : question.elements.map((e) => e.id);
       return (
-        <View className="gap-2.5">
+        <View className="gap-2">
           {!desactive ? <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{t('app.direct.ordreAide')}</Text> : null}
           {ordre.map((id, i) => {
             const bon = corrigee && bonneReponse[i] === id;

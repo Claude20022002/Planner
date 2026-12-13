@@ -89,11 +89,11 @@ export default function Annonce() {
         <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }}>
           <View className="gap-3 px-4 pt-4">
             {meta.map((ligne) => <Text key={ligne} className="font-texte text-sm text-lettre-attenuee">{ligne}</Text>)}
-            <Text className="font-demi text-xl leading-7 text-lettre" accessibilityRole="header">{annonce.titre}</Text>
+            <Text className="font-demi text-lg leading-7 text-lettre" accessibilityRole="header">{annonce.titre}</Text>
             <TexteAvecLiens texte={annonce.corps} />
             {estAffiche(annonce.piece_jointe) ? <Affiche id={annonce.id} nom={annonce.piece_jointe.nom} /> : null}
             {annonce.piece_jointe && !estAffiche(annonce.piece_jointe) ? (
-              <View className="mt-2 gap-1.5">
+              <View className="mt-2 gap-1">
                 <Appui
                   onPress={() => router.push({
                     pathname: '/apercu',
@@ -113,7 +113,7 @@ export default function Annonce() {
                   <Icone de={Paperclip} taille={20} />
                   <View className="flex-1">
                     <Text className="font-demi text-base text-lettre">{t('app.annonces.pieceJointe')}</Text>
-                    <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee" numberOfLines={1}>{annonce.piece_jointe.nom}</Text>
+                    <Text className="mt-1 font-texte text-sm text-lettre-attenuee" numberOfLines={1}>{annonce.piece_jointe.nom}</Text>
                   </View>
                 </Appui>
                 <Text className="font-texte text-sm text-lettre-attenuee">{t('app.annonces.pieceJointeAide')}</Text>

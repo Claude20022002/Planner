@@ -12,7 +12,7 @@ export default function ChoixPersonnage({ visible, actuel, choisir, fermer }) {
 
   return (
     <Feuille titre={t('app.jeux.personnage')} fermer={fermer}>
-      <View className="flex-row flex-wrap justify-center gap-2.5 px-3 pt-2" accessibilityRole="radiogroup">
+      <View className="flex-row flex-wrap justify-center gap-2 px-3 pt-2" accessibilityRole="radiogroup">
         {AVATARS.map((avatar, i) => {
           const actif = avatar === actuel;
           return (
@@ -29,7 +29,7 @@ export default function ChoixPersonnage({ visible, actuel, choisir, fermer }) {
           );
         })}
       </View>
-      <Text className="px-4 pt-3.5 text-center font-texte text-sm text-lettre-attenuee">{t('app.jeux.creditKenney')}</Text>
+      <Text className="px-4 pt-3 text-center font-texte text-sm text-lettre-attenuee">{t('app.jeux.creditKenney')}</Text>
     </Feuille>
   );
 }

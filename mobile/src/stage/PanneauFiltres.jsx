@@ -20,7 +20,7 @@ function Rangee({ etiquette, options, valeur, onChoisir }) {
               accessibilityRole="button"
               accessibilityState={{ selected: actif }}
               accessibilityLabel={option.nom}
-              className={`min-h-12 justify-center rounded-pilule px-3.5 py-2 ${actif ? 'bg-accent' : 'border border-filet'}`}
+              className={`min-h-12 justify-center rounded-pilule px-3 py-2 ${actif ? 'bg-accent' : 'border border-filet'}`}
             >
               <Text className={`font-demi text-base ${actif ? 'text-sur-accent' : 'text-lettre'}`}>{option.nom}</Text>
             </Appui>

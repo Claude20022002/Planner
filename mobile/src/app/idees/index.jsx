@@ -82,7 +82,7 @@ export default function Idees() {
     <Ecran titre={t('app.rubriques.idees.titre')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
       <ScrollView contentContainerStyle={{ paddingBottom: 16 }} keyboardShouldPersistTaps="handled">
         {message ? <Message>{message}</Message> : null}
-        <Text className="px-4 pb-2 pt-5 font-demi text-base text-lettre" accessibilityRole="header">{t('app.bibliotheque.projets')}</Text>
+        <Text className="px-4 pb-2 pt-4 font-demi text-base text-lettre" accessibilityRole="header">{t('app.bibliotheque.projets')}</Text>
         {chargement ? <EtatLecture etat="chargement" libelleChargement={t('app.commun.chargement')} /> : null}
         {!chargement && lecture ? (
           <EtatLecture etat={lecture} phrase={t(lecture === 'horsLigne' ? 'app.idees.horsLigne' : 'app.idees.echec')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={charger} />

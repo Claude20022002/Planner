@@ -75,7 +75,7 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
         <View className="flex-row" style={{ height: heures.length * HEURE }}>
           <View style={{ width: largeurHeures }}>
             {heures.map((h) => (
-              <Text key={h} className="absolute end-1.5 font-texte text-[12px] text-lettre-attenuee" style={{ top: (h - debut) * HEURE - 7 }} maxFontSizeMultiplier={TEXTE_MAX}>{heure(`${h}:00`, i18n.language)}</Text>
+              <Text key={h} className="absolute end-1.5 font-texte text-xs text-lettre-attenuee" style={{ top: (h - debut) * HEURE - 7 }} maxFontSizeMultiplier={TEXTE_MAX}>{heure(`${h}:00`, i18n.language)}</Text>
             ))}
           </View>
           {jours.map((j) => {

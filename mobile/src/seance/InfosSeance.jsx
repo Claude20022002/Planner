@@ -50,7 +50,7 @@ export default function InfosSeance({ seance: s, misAJour }) {
       {!s.distanciel ? <BlocSalle seance={s} /> : null}
       {/* Lien de visio (lot EC-11) : le domaine dit où l'on va ; seule une adresse https valide s'ouvre */}
       {visio ? (
-        <Appui onPress={() => Linking.openURL(s.lienVisio)} haptique accessibilityRole="link" className="flex-row items-center justify-center gap-2 mt-2 min-h-[52px] rounded-pilule bg-accent px-5">
+        <Appui onPress={() => Linking.openURL(s.lienVisio)} haptique accessibilityRole="link" className="flex-row items-center justify-center gap-2 mt-2 min-h-[52px] rounded-pilule bg-accent px-4">
           <Icone de={Video} taille={20} couleur={couleurs.surAccent} />
           <Text className="text-sur-accent font-demi text-base">{t('app.fiche.rejoindre', { domaine: domaineDuLien(s.lienVisio) })}</Text>
         </Appui>

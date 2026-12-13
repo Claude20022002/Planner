@@ -256,7 +256,7 @@ export default function Bibliotheque() {
         {cartes.map((document) => (
           <CarteDocument key={document.uid} document={document} t={t} retrait={retrait.enCours === document.uid} echec={retrait.echec === document.uid} onOuvrir={() => ouvrir(document)} onRetirer={() => demanderRetrait(document)} />
         ))}
-        {archives.length ? <Text className="px-4 pb-2 pt-5 font-demi text-base text-lettre" accessibilityRole="header">{t('app.bibliotheque.archives')}</Text> : null}
+        {archives.length ? <Text className="px-4 pb-2 pt-4 font-demi text-base text-lettre" accessibilityRole="header">{t('app.bibliotheque.archives')}</Text> : null}
         {archives.map((document) => (
           <CarteDocument key={document.uid} document={document} t={t} retrait={retrait.enCours === document.uid} echec={retrait.echec === document.uid} onOuvrir={() => ouvrir(document)} onRetirer={() => demanderRetrait(document)} />
         ))}

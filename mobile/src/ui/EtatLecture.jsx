@@ -27,7 +27,7 @@ function BoutonBord({ libelle, onPress, compact }) {
       haptique
       accessibilityRole="button"
       accessibilityLabel={libelle}
-      className={`${compact ? '' : 'mx-4 '}min-h-12 self-start items-center justify-center rounded-pilule border border-filet px-5`}
+      className={`${compact ? '' : 'mx-4 '}min-h-12 self-start items-center justify-center rounded-pilule border border-filet px-4`}
     >
       <Text className="font-demi text-base text-lettre">{libelle}</Text>
     </Appui>

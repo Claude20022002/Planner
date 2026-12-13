@@ -38,7 +38,7 @@ function Calendrier({ valeur, min, depart, choisir }) {
   const jours = joursGrilleMois(mois);
   const avancer = (n) => setMois((m) => new Date(m.getFullYear(), m.getMonth() + n, 1));
   return (
-    <View className="px-1.5 pb-2 pt-2">
+    <View className="px-1 pb-2 pt-2">
       <View className="flex-row items-center">
         <Fleche icone={ChevronLeft} libelle={t('app.semaine.moisPrecedent')} onPress={() => avancer(-1)} />
         <Text className="flex-1 text-center font-demi text-base text-lettre" accessibilityRole="header" accessibilityLiveRegion="polite">{mois.toLocaleDateString(langue, { month: 'long', year: 'numeric' })}</Text>
@@ -85,7 +85,7 @@ export default function ChampDate({ libelle, aide, valeur, onChoisir, min, depar
   const [ouvert, setOuvert] = useState(false);
   const ecrite = dateEcrite(valeur, i18n.language);
   return (
-    <View className="gap-1.5" onLayout={surPlace}>
+    <View className="gap-1" onLayout={surPlace}>
       <Libelle>{libelle}</Libelle>
       <Appui
         onPress={() => setOuvert(true)}

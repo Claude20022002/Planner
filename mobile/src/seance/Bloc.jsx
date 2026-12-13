@@ -73,7 +73,7 @@ export function LigneBloc({ icone, titre, detail, droite, onPress, premiere = fa
       {icone}
       <View className="flex-1">
         <Text className="text-lettre font-demi text-base" numberOfLines={2}>{titre}</Text>
-        {detail ? <Text className="text-lettre-attenuee font-texte text-sm mt-0.5" numberOfLines={2}>{detail}</Text> : null}
+        {detail ? <Text className="text-lettre-attenuee font-texte text-sm mt-1" numberOfLines={2}>{detail}</Text> : null}
       </View>
       {droite}
     </>

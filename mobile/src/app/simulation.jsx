@@ -62,7 +62,7 @@ function Partie({ jeu }) {
                   );
                 })}
               </View>
-              <Text accessibilityRole="header" className="font-demi text-xl text-lettre">{texte(defi.titre)}</Text>
+              <Text accessibilityRole="header" className="font-demi text-lg text-lettre">{texte(defi.titre)}</Text>
               <Text className={TEXTE}>{texte(defi.consigne)}</Text>
               <AtelierSimulation jeu={jeu} defi={defi} etat={etat} session={session} t={t} texte={texte} />
               <View className="flex-row flex-wrap gap-2">
@@ -76,7 +76,7 @@ function Partie({ jeu }) {
                 {etat.erreur ? <Text className={TEXTE}>{t(etat.erreur)}</Text> : null}
                 {resultat ? (
                   <>
-                    <Text className="font-demi text-xl text-lettre">{t(resultat.ok ? 'succes' : 'ajuste')}</Text>
+                    <Text className="font-demi text-lg text-lettre">{t(resultat.ok ? 'succes' : 'ajuste')}</Text>
                     {resultat.enregistre ? (
                       <Text className={TEXTE}>
                         {t(resultat.cree ? 'sauvegarde' : 'deja', { points: resultat.points })}
@@ -90,7 +90,7 @@ function Partie({ jeu }) {
               <SolutionSimulation jeu={jeu} defi={defi} etat={etat} session={session} />
               {(resultat?.enregistre || etat.solution) ? (
                 <View>
-                  <Text accessibilityRole="header" className="font-demi text-xl text-lettre">{t('bilan')}</Text>
+                  <Text accessibilityRole="header" className="font-demi text-lg text-lettre">{t('bilan')}</Text>
                   <Text className={TEXTE}>{texte(defi.bilan)}</Text>
                 </View>
               ) : null}

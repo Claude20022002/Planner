@@ -90,10 +90,10 @@ export default function Alertes() {
     const classe = 'flex-row items-start gap-3 px-4 py-3';
     const contenu = (
       <>
-        <View className={`mt-1.5 h-2 w-2 rounded-pilule ${a.lue ? '' : 'bg-accent'}`} />
+        <View className={`mt-1 h-2 w-2 rounded-pilule ${a.lue ? '' : 'bg-accent'}`} />
         <View className="flex-1">
           <Text className={`text-base text-lettre ${a.lue ? 'font-texte' : 'font-demi'}`}>{a.titre}</Text>
-          <Text className="mt-0.5 font-texte text-sm leading-5 text-lettre-attenuee">{a.message}</Text>
+          <Text className="mt-1 font-texte text-sm leading-5 text-lettre-attenuee">{a.message}</Text>
           <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{dateCourte(a.createdAt || a.date_creation)}</Text>
         </View>
       </>

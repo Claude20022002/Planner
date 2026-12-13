@@ -127,7 +127,7 @@ export default function Scanner() {
   let contenu;
   if (!permission) {
     contenu = (
-      <View className="px-4 pt-8" accessible accessibilityRole="progressbar" accessibilityLabel={t('app.commun.chargement')}>
+      <View className="px-4 pt-6" accessible accessibilityRole="progressbar" accessibilityLabel={t('app.commun.chargement')}>
         <Squelette className="h-16 w-full" />
       </View>
     );
@@ -135,7 +135,7 @@ export default function Scanner() {
     contenu = (
       <View className="flex-1 items-center justify-center gap-3 px-6">
         <Text className="text-center font-texte text-base leading-6 text-lettre-attenuee">{t('app.appel.permission')}</Text>
-        <Appui onPress={() => (permission.canAskAgain ? demanderPermission() : Linking.openSettings())} accessibilityRole="button" className="min-h-12 justify-center rounded-pilule bg-accent px-5">
+        <Appui onPress={() => (permission.canAskAgain ? demanderPermission() : Linking.openSettings())} accessibilityRole="button" className="min-h-12 justify-center rounded-pilule bg-accent px-4">
           <Text className="font-demi text-base text-sur-accent">{t(permission.canAskAgain ? 'app.appel.autoriser' : 'app.appel.reglages')}</Text>
         </Appui>
       </View>
@@ -144,14 +144,14 @@ export default function Scanner() {
     contenu = (
       <View className="flex-1 items-center justify-center gap-3 px-6" accessibilityLiveRegion="polite">
         <Icone de={resultat.ok ? CircleCheck : CircleAlert} taille={72} couleur={resultat.ok ? couleurs.enCours : couleurs.annule} />
-        <Text className="text-center font-demi text-xl text-lettre">{resultat.texte}</Text>
+        <Text className="text-center font-demi text-lg text-lettre">{resultat.texte}</Text>
         {Array.isArray(resultat.detail) ? resultat.detail.map((ligne) => (
           <Text key={ligne} className="text-center font-texte text-base leading-6 text-lettre-attenuee">{ligne}</Text>
         )) : null}
         <Appui
           onPress={() => (resultat.ok ? (router.canGoBack() ? router.back() : router.replace('/')) : setResultat(null))}
           accessibilityRole="button"
-          className="min-h-12 justify-center rounded-pilule bg-accent px-5"
+          className="min-h-12 justify-center rounded-pilule bg-accent px-4"
         >
           <Text className="font-demi text-base text-sur-accent">{t(resultat.ok ? 'app.commun.fermer' : 'app.appel.recommencer')}</Text>
         </Appui>

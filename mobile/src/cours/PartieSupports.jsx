@@ -9,7 +9,7 @@ import { rangerParType } from './donneesCours';
 
 function Titre({ children, petit = false }) {
   return (
-    <Text className={petit ? 'px-4 pb-2 pt-3 font-demi text-sm text-lettre-attenuee' : 'px-4 pb-2 pt-5 font-demi text-base text-lettre'} accessibilityRole="header">
+    <Text className={petit ? 'px-4 pb-2 pt-3 font-demi text-sm text-lettre-attenuee' : 'px-4 pb-2 pt-4 font-demi text-base text-lettre'} accessibilityRole="header">
       {children}
     </Text>
   );

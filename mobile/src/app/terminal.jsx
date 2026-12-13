@@ -122,11 +122,11 @@ export default function Terminal() {
   return (
     <Ecran titre={t('app.terminal.titre')} retour={fermer} espaces={false}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="grow-0 border-b border-filet py-2.5" contentContainerStyle={{ paddingHorizontal: 12, gap: 8 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="grow-0 border-b border-filet py-2" contentContainerStyle={{ paddingHorizontal: 12, gap: 8 }}>
           {defis.map((d, i) => {
             const actif = d.id === courantId;
             return (
-              <Appui key={d.id} onPress={() => setChoisi(d.id)} className={`h-12 min-w-12 flex-row items-center justify-center gap-1.5 rounded-commande border px-2 ${actif ? 'border-accent bg-cellule' : 'border-filet'}`} accessibilityRole="button" accessibilityState={{ selected: actif }} accessibilityLabel={`${i + 1}. ${d.titre}${reussis.has(d.id) ? `, ${t('app.terminal.reussi')}` : ''}`}>
+              <Appui key={d.id} onPress={() => setChoisi(d.id)} className={`h-12 min-w-12 flex-row items-center justify-center gap-1 rounded-commande border px-2 ${actif ? 'border-accent bg-cellule' : 'border-filet'}`} accessibilityRole="button" accessibilityState={{ selected: actif }} accessibilityLabel={`${i + 1}. ${d.titre}${reussis.has(d.id) ? `, ${t('app.terminal.reussi')}` : ''}`}>
                 {reussis.has(d.id) ? <Icone de={Check} taille={16} couleur={couleurs.accent} /> : null}
                 <Text className={`font-gras text-base ${actif ? 'text-lettre' : 'text-lettre-attenuee'}`}>{i + 1}</Text>
               </Appui>
@@ -135,27 +135,27 @@ export default function Terminal() {
         </ScrollView>
 
         <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
-          <View className="gap-1.5 p-4">
+          <View className="gap-1 p-4">
             <Text className="font-texte text-sm text-lettre-attenuee">{t('app.terminal.niveau', { n: defi.niveau })}, {defi.niveauNom}</Text>
             {defi.boss ? <Text className="font-demi text-sm text-lettre">{t('app.terminal.boss')}</Text> : null}
-            <Text className="font-gras text-xl text-lettre" accessibilityRole="header">{defi.titre}</Text>
+            <Text className="font-gras text-lg text-lettre" accessibilityRole="header">{defi.titre}</Text>
             {progression === 'echec' ? (
               <EtatLecture compact etat="echec" phrase={t('app.terminal.progression')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => setEssaiProgression((n) => n + 1)} />
             ) : null}
             <Text className="font-texte text-base leading-6 text-lettre-attenuee">{defi.explication}</Text>
-            <Text className="rounded-petit bg-accent/10 px-2.5 font-demi text-base leading-6 text-lettre">{defi.objectif}</Text>
+            <Text className="rounded-petit bg-accent/10 px-2 font-demi text-base leading-6 text-lettre">{defi.objectif}</Text>
             {defi.indices.slice(0, Math.min(indices, INDICES_MAX)).map((indice, i) => (
               <Text key={i} className="font-texte text-sm text-lettre-attenuee">{`${i + 1}. ${indice}`}</Text>
             ))}
             {indices >= NIVEAU_REPONSE ? (
-              <Text className="mt-1 rounded-petit p-2.5" style={{ color: NUIT.lettre, fontFamily: MONO, fontSize: 14, backgroundColor: NUIT.cellule }}>{defi.solution}</Text>
+              <Text className="mt-1 rounded-petit p-2" style={{ color: NUIT.lettre, fontFamily: MONO, fontSize: 14, backgroundColor: NUIT.cellule }}>{defi.solution}</Text>
             ) : null}
 
             {retour?.ok ? (
               <Animated.View entering={ZoomIn.springify().damping(14)} className="mt-2 flex-row items-center gap-3 rounded-carte p-3" style={{ backgroundColor: scene.ciel }} accessibilityLiveRegion="polite" accessible accessibilityLabel={t('app.terminal.reussite', { points: retour.points })}>
                 <Personnage avatar={avatar} idUser={utilisateur?.id_user} taille={56} anime />
                 <View className="flex-1">
-                  <Text className="font-gras text-xl" style={{ color: scene.texte }}>{t('app.terminal.bravo')}</Text>
+                  <Text className="font-gras text-lg" style={{ color: scene.texte }}>{t('app.terminal.bravo')}</Text>
                   <Text className="font-texte text-base" style={{ color: scene.texteAttenue }}>{t('app.terminal.plusPoints', { points: retour.points })}</Text>
                 </View>
               </Animated.View>

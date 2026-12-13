@@ -15,7 +15,7 @@ export default function LigneMenu({ icone, titre, aide, onPress }) {
       </View>
       <View className="flex-1">
         <Text className="text-lettre font-demi text-base">{titre}</Text>
-        {aide ? <Text className="text-lettre-attenuee font-texte text-sm mt-0.5">{aide}</Text> : null}
+        {aide ? <Text className="text-lettre-attenuee font-texte text-sm mt-1">{aide}</Text> : null}
       </View>
       <Icone de={ChevronRight} taille={20} couleur={couleurs.lettreAttenuee} />
     </Appui>

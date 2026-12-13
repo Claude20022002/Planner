@@ -247,7 +247,7 @@ export default function Deposer() {
           accessibilityRole="button"
           accessibilityLabel={libelleEnvoi}
           accessibilityState={{ disabled: desactive, busy: occupe }}
-          className={`min-h-12 flex-row items-center justify-center gap-2 rounded-pilule px-5 py-3 ${desactive ? 'bg-cellule' : 'bg-accent'}`}
+          className={`min-h-12 flex-row items-center justify-center gap-2 rounded-pilule px-4 py-3 ${desactive ? 'bg-cellule' : 'bg-accent'}`}
         >
           {attendre ? <ActivityIndicator color={couleurs.lettre} accessible={false} /> : null}
           <Text accessibilityLiveRegion="polite" className={`shrink font-demi text-base ${desactive ? 'text-lettre-attenuee' : 'text-sur-accent'}`}>

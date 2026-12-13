@@ -16,7 +16,7 @@ export default function CarteCours({ cours, nouveau, tx, onPress }) {
         <Text className="font-demi text-base text-lettre" numberOfLines={3}>{cours.nom_cours}</Text>
         {nouveau ? (
           <View className="flex-row">
-            <View className="rounded-pilule bg-fond px-2.5 py-0.5">
+            <View className="rounded-pilule bg-fond px-2 py-1">
               <Text className="font-gras text-xs text-accent">{tx.nouveau}</Text>
             </View>
           </View>

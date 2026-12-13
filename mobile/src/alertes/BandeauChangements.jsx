@@ -44,7 +44,7 @@ export default function BandeauChangements({ alertes, maintenant }) {
                 <Icone de={annulation ? CalendarX : TriangleAlert} couleur={annulation ? couleurs.annule : couleurs.reporte} />
                 <View className="flex-1">
                   <Text className="font-demi text-base text-lettre">{titre}</Text>
-                  {detail ? <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{detail}</Text> : null}
+                  {detail ? <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{detail}</Text> : null}
                 </View>
                 <Icone de={ChevronRight} taille={16} couleur={couleurs.lettreAttenuee} />
               </Appui>

@@ -55,7 +55,7 @@ export default function Resultats() {
             </View>
 
             {donnees.moi ? (
-              <View className="mx-4 mt-4 flex-row items-baseline gap-1.5 rounded-carte p-4" style={{ backgroundColor: scene.ciel }} accessible accessibilityLabel={t('app.resultats.monScoreLu', { score: donnees.moi.score, count: donnees.moi.rang, ordinal: true, total: p.nb_joueurs })}>
+              <View className="mx-4 mt-4 flex-row items-baseline gap-1 rounded-carte p-4" style={{ backgroundColor: scene.ciel }} accessible accessibilityLabel={t('app.resultats.monScoreLu', { score: donnees.moi.score, count: donnees.moi.rang, ordinal: true, total: p.nb_joueurs })}>
                 <Text className="font-gras text-5xl" style={{ color: scene.texte }}>{nombre(donnees.moi.score)}</Text>
                 <Text className="font-texte text-lg" style={{ color: scene.texteAttenue }}>{t('app.resultats.unitePoints', { count: donnees.moi.score })}</Text>
                 <View className="flex-1" />
@@ -68,11 +68,11 @@ export default function Resultats() {
 
             {donnees.equipes.length ? (
               <View>
-                <Text className="px-4 pb-2 pt-5 font-demi text-base text-lettre" accessibilityRole="header">{t('app.resultats.equipes')}</Text>
+                <Text className="px-4 pb-2 pt-4 font-demi text-base text-lettre" accessibilityRole="header">{t('app.resultats.equipes')}</Text>
                 {donnees.equipes.map((e) => (
                   <View key={e.id_groupe} className="flex-row items-center gap-3 px-4 py-2" accessible accessibilityLabel={`${e.rang}. ${e.nom} : ${t('app.resultats.moyenne', { moyenne: e.moyenne, count: e.joueurs })}`}>
-                    <Text className={`w-6 font-gras text-xl ${e.rang === 1 ? 'text-lettre' : 'text-lettre-attenuee'}`}>{e.rang}</Text>
-                    <View className="flex-1 gap-1.5">
+                    <Text className={`w-6 font-gras text-lg ${e.rang === 1 ? 'text-lettre' : 'text-lettre-attenuee'}`}>{e.rang}</Text>
+                    <View className="flex-1 gap-1">
                       <View className="flex-row justify-between">
                         <Text className="font-demi text-base text-lettre">{e.nom}</Text>
                         <Text className="font-texte text-sm text-lettre-attenuee">{t('app.resultats.moyenne', { moyenne: nombre(e.moyenne), count: e.joueurs })}</Text>
@@ -86,7 +86,7 @@ export default function Resultats() {
               </View>
             ) : null}
 
-            <Text className="px-4 pb-2 pt-5 font-demi text-base text-lettre" accessibilityRole="header">{t('app.resultats.podium')}</Text>
+            <Text className="px-4 pb-2 pt-4 font-demi text-base text-lettre" accessibilityRole="header">{t('app.resultats.podium')}</Text>
             {donnees.classement.map((c) => (
               <View key={c.pseudo} className={`min-h-12 flex-row items-center gap-3 border-b border-filet px-4 ${donnees.moi?.pseudo === c.pseudo ? 'bg-cellule' : ''}`}>
                 <Text className="w-6 font-gras text-lg text-lettre-attenuee">{c.rang}</Text>
@@ -97,9 +97,9 @@ export default function Resultats() {
 
             {donnees.nuages.map((n) => (
               <View key={n.index}>
-                <Text className="px-4 pb-2 pt-5 font-demi text-base text-lettre" accessibilityRole="header">{t('app.resultats.nuage')}</Text>
+                <Text className="px-4 pb-2 pt-4 font-demi text-base text-lettre" accessibilityRole="header">{t('app.resultats.nuage')}</Text>
                 <Text className="mb-2 px-4 font-texte text-sm text-lettre-attenuee">{n.question}</Text>
-                <View className="mx-4 flex-row flex-wrap items-center justify-center gap-3 rounded-carte bg-cellule p-3.5" accessibilityRole="list">
+                <View className="mx-4 flex-row flex-wrap items-center justify-center gap-3 rounded-carte bg-cellule p-3" accessibilityRole="list">
                   {n.mots.map((m, i) => {
                     const max = n.mots[0]?.nombre || 1;
                     return (

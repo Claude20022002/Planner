@@ -19,7 +19,7 @@ const ligne = (couleur, extra) => ({ color: couleur, fontFamily: MONO, fontSize:
 /** Touches de raccourci et saisie. Les touches se répètent : pas d'animation à l'appui. */
 export default function BandeTerminal({ lignes, invite, saisie, onSaisie, onExecuter, champ, ecran, onTouche, margeBas, selection, libelleSaisie, libelleDerniere }) {
   return (
-    <View className="p-1.5" style={{ backgroundColor: NUIT.cellule, paddingBottom: margeBas + 6 }}>
+    <View className="p-1" style={{ backgroundColor: NUIT.cellule, paddingBottom: margeBas + 6 }}>
       <ScrollView
         ref={ecran}
         style={{ height: 220, backgroundColor: NUIT.fond, paddingHorizontal: 10, paddingVertical: 8 }}
@@ -34,7 +34,7 @@ export default function BandeTerminal({ lignes, invite, saisie, onSaisie, onExec
             {l.texte}
           </Text>
         ))}
-        <View className="flex-row items-center gap-1.5">
+        <View className="flex-row items-center gap-1">
           <Text numberOfLines={1} style={ligne(NUIT.lettreAttenuee)}>{invite}</Text>
           <TextInput
             ref={champ}
@@ -52,7 +52,7 @@ export default function BandeTerminal({ lignes, invite, saisie, onSaisie, onExec
           />
         </View>
       </ScrollView>
-      <View className="flex-row gap-1.5 pt-1.5">
+      <View className="flex-row gap-1 pt-1">
         {TOUCHES.map((touche) => (
           <Pressable
             key={touche.libelle}

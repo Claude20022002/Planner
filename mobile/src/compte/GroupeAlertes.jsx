@@ -54,7 +54,7 @@ export default function GroupeAlertes({ children }) {
       <View className="min-h-12 flex-row items-center gap-3 px-4 py-3">
         <View className="flex-1">
           <Text className="font-texte text-base text-lettre">{t('app.compte.notifications')}</Text>
-          <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{t('app.compte.notificationsAide')}</Text>
+          <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{t('app.compte.notificationsAide')}</Text>
         </View>
         <Switch value={etat.inscrit && !coupees} disabled={occupe} onValueChange={basculer} trackColor={{ true: couleurs.accent, false: couleurs.filet }} accessibilityLabel={t('app.compte.notifications')} />
       </View>

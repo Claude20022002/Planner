@@ -113,8 +113,8 @@ export default function Jeux() {
                   <View className="h-2 w-2 rounded-pilule" style={{ backgroundColor: couleurs.enCours }} />
                   <View className="flex-1">
                     <Text className="font-texte text-sm text-en-cours">{t('app.jeux.enCours')}</Text>
-                    <Text className="mt-0.5 font-demi text-base text-lettre">{p.titre}</Text>
-                    <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{t('app.jeux.code', { pin: p.pin })}</Text>
+                    <Text className="mt-1 font-demi text-base text-lettre">{p.titre}</Text>
+                    <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{t('app.jeux.code', { pin: p.pin })}</Text>
                   </View>
                   {p.url ? (
                     <Appui onPress={() => ouvrir(p)} accessibilityRole="button" accessibilityLabel={`${t('app.jeux.rejoindre')} : ${p.titre}`} className="min-h-12 justify-center rounded-pilule bg-accent px-4">
@@ -132,8 +132,8 @@ export default function Jeux() {
                     <View className="flex-1">
                       <Text className="font-texte text-sm text-lettre-attenuee">{but}</Text>
                       {dv.notion ? <Text className="font-texte text-sm text-lettre-attenuee">{dv.notion}</Text> : null}
-                      <Text className="mt-0.5 font-demi text-base text-lettre" numberOfLines={2}>{dv.titre}</Text>
-                      <Text className={`mt-0.5 font-texte text-sm ${aRendre ? 'text-lettre' : 'text-lettre-attenuee'}`}>{etat}</Text>
+                      <Text className="mt-1 font-demi text-base text-lettre" numberOfLines={2}>{dv.titre}</Text>
+                      <Text className={`mt-1 font-texte text-sm ${aRendre ? 'text-lettre' : 'text-lettre-attenuee'}`}>{etat}</Text>
                     </View>
                     <Icone de={ChevronRight} taille={20} couleur={couleurs.lettreAttenuee} />
                   </Appui>
@@ -151,8 +151,8 @@ export default function Jeux() {
               <Appui key={h.id} onPress={() => router.push(`/resultats/${h.id}`)} accessibilityRole="button" accessibilityLabel={`${h.titre}, ${t('app.jeux.resumeQuiz', { score: h.score, count: h.rang, ordinal: true, total: h.nb_joueurs })}`} className="mx-4 flex-row items-center gap-3 rounded-petit bg-cellule px-4 py-3">
                 <View className="flex-1">
                   <Text className="font-demi text-base text-lettre" numberOfLines={1}>{h.titre}</Text>
-                  {h.module ? <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee" numberOfLines={1}>{h.module.nom}</Text> : null}
-                  <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{t('app.jeux.resumeQuiz', { score: h.score, count: h.rang, ordinal: true, total: h.nb_joueurs })}</Text>
+                  {h.module ? <Text className="mt-1 font-texte text-sm text-lettre-attenuee" numberOfLines={1}>{h.module.nom}</Text> : null}
+                  <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{t('app.jeux.resumeQuiz', { score: h.score, count: h.rang, ordinal: true, total: h.nb_joueurs })}</Text>
                 </View>
                 <Icone de={ChevronRight} taille={20} couleur={couleurs.lettreAttenuee} />
               </Appui>

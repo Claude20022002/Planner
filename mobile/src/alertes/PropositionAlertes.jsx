@@ -46,9 +46,9 @@ export default function PropositionAlertes() {
   if (!visible) return null;
   return (
     <Feuille fermer={fermer}>
-      <View className="items-center gap-3 px-6 pt-5">
+      <View className="items-center gap-3 px-6 pt-4">
         <Icone de={Bell} taille={40} couleur={couleurs.lettre} />
-        <Text className="text-center font-demi text-xl text-lettre" accessibilityRole="header">{t('app.propositionAlertes.titre')}</Text>
+        <Text className="text-center font-demi text-lg text-lettre" accessibilityRole="header">{t('app.propositionAlertes.titre')}</Text>
         <Text className="text-center font-texte text-base leading-6 text-lettre-attenuee">{t('app.propositionAlertes.texte')}</Text>
         <Appui onPress={activer} disabled={occupe} accessibilityRole="button" className="mt-2 min-h-12 w-full items-center justify-center rounded-pilule bg-accent">
           <Text className="font-demi text-base text-sur-accent">{t('app.propositionAlertes.activer')}</Text>

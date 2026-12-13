@@ -79,14 +79,14 @@ export default function QuestionPartie({ question: q, mode, finLe, repondre, tem
             <View className="h-14 w-14 items-center justify-center rounded-pilule border-2 border-annule" accessibilityLabel={t('app.quiz.secondes', { n: restant })}>
               <Text className="font-gras text-2xl text-lettre">{restant}</Text>
             </View>
-            <Text className="flex-1 font-gras text-xl leading-7 text-lettre">{kahoot && ['ABCD', 'CHECK', 'VOTING'].includes(q.type) ? t('app.quiz.regardezEcran') : texteSimple(q.question)}</Text>
+            <Text className="flex-1 font-gras text-lg leading-7 text-lettre">{kahoot && ['ABCD', 'CHECK', 'VOTING'].includes(q.type) ? t('app.quiz.regardezEcran') : texteSimple(q.question)}</Text>
           </View>
 
-          {['ABCD', 'VOTING'].includes(q.type) ? <View className="flex-row flex-wrap gap-2.5">{affichage.map((o, i) => tuile(o, i, { onPress: () => repondre(reponses[o]?.answer) }))}</View> : null}
+          {['ABCD', 'VOTING'].includes(q.type) ? <View className="flex-row flex-wrap gap-2">{affichage.map((o, i) => tuile(o, i, { onPress: () => repondre(reponses[o]?.answer) }))}</View> : null}
 
           {q.type === 'CHECK' ? (
             <>
-              <View className="flex-row flex-wrap gap-2.5">
+              <View className="flex-row flex-wrap gap-2">
                 {affichage.map((o, i) => tuile(o, i, { actif: cochees.includes(o), onPress: () => setCochees((c) => (c.includes(o) ? c.filter((x) => x !== o) : [...c, o])) }))}
               </View>
               {valider(() => repondre(reponseCases(cochees)), cochees.length === 0)}

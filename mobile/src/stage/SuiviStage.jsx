@@ -26,7 +26,7 @@ function LigneEtat({ titre, detail, etat, dessin }) {
         <Text className="font-texte text-base text-lettre">{titre}</Text>
         {detail ? <Text className="font-texte text-sm text-lettre-attenuee">{detail}</Text> : null}
       </View>
-      <View className="flex-row items-center gap-1.5">
+      <View className="flex-row items-center gap-1">
         <Icone de={icone} taille={18} couleur={couleurs[couleur]} />
         <Text className="font-demi text-sm text-lettre">{etat}</Text>
       </View>
@@ -37,7 +37,7 @@ function LigneEtat({ titre, detail, etat, dessin }) {
 const avecMajuscule = (texte) => texte.charAt(0).toUpperCase() + texte.slice(1);
 
 function Titre({ children }) {
-  return <Text className="pb-2 pt-5 font-demi text-sm text-lettre-attenuee" accessibilityRole="header">{children}</Text>;
+  return <Text className="pb-2 pt-4 font-demi text-sm text-lettre-attenuee" accessibilityRole="header">{children}</Text>;
 }
 
 export default function SuiviStage({ suivi }) {

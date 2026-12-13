@@ -115,7 +115,7 @@ export default function EcranCalendrier() {
                 >
                   <Text className="text-lettre-attenuee font-texte text-sm">{tx.natures.semestre}</Text>
                   <Text className="text-lettre font-demi text-base leading-6">{panneau.titre}</Text>
-                  <Text className="text-lettre-attenuee font-texte text-sm mt-0.5">
+                  <Text className="text-lettre-attenuee font-texte text-sm mt-1">
                     {duAu(panneau.date_debut, panneau.date_fin, langue)}
                   </Text>
                 </View>

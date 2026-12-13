@@ -26,7 +26,7 @@ export default function BlocSalle({ seance }) {
       </View>
       <View className="flex-1">
         <Text className="text-lettre font-demi text-base" accessibilityRole="header">{tx.titre}</Text>
-        <Text className="text-lettre-attenuee font-texte text-sm mt-0.5">{libelle}</Text>
+        <Text className="text-lettre-attenuee font-texte text-sm mt-1">{libelle}</Text>
         <LigneTrajet seance={seance} />
       </View>
     </View>

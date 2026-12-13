@@ -39,7 +39,7 @@ export default function CarteStage({ avis }) {
           accessibilityLabel={t('app.bibliotheque.photoStage', { entreprise: avis.company })}
         />
       ) : null}
-      <View className="gap-1.5 p-4">
+      <View className="gap-1 p-4">
         <Text className="font-demi text-base text-lettre">{avis.company}</Text>
         {avis.position ? <Text className="font-texte text-sm text-lettre">{avis.position}</Text> : null}
         <Etoiles note={avis.rating} libelle={t('app.bibliotheque.note', { note: avis.rating })} />

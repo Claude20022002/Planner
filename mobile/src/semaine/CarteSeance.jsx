@@ -42,7 +42,7 @@ export default function CarteSeance({ seance: s, onPress, groupee = false }) {
       className={`min-h-[72px] flex-row items-center gap-3 ${cadre}`}
       style={{ backgroundColor: `${lineColor(s.courseCode)}${teinte(annule, theme.sombre, groupee)}` }}
     >
-      <View className="flex-1 gap-0.5">
+      <View className="flex-1 gap-1">
         <Text className={annule ? 'font-demi text-base text-lettre-attenuee line-through' : 'font-demi text-base text-lettre'} numberOfLines={2}>
           {s.course}
         </Text>
@@ -55,7 +55,7 @@ export default function CarteSeance({ seance: s, onPress, groupee = false }) {
         <Text className={annule ? 'font-gras text-base text-lettre-attenuee line-through' : 'font-gras text-base text-lettre'} style={{ fontVariant: ['tabular-nums'] }}>{heure(s.startLabel, i18n.language)}</Text>
         <Text className="font-texte text-sm text-lettre-attenuee" style={{ fontVariant: ['tabular-nums'] }}>{heure(s.endLabel, i18n.language)}</Text>
         {etat ? (
-          <View className={special ? 'mt-1 rounded-pilule px-2 py-0.5' : 'mt-1 rounded-pilule bg-accent px-2 py-0.5'} style={special ? { backgroundColor: fondStatut(theme, s.status) } : null}>
+          <View className={special ? 'mt-1 rounded-pilule px-2 py-1' : 'mt-1 rounded-pilule bg-accent px-2 py-1'} style={special ? { backgroundColor: fondStatut(theme, s.status) } : null}>
             <Text className={special ? 'font-demi text-xs' : 'font-demi text-xs text-sur-accent'} style={special ? { color: couleurStatut(theme, s.status) } : null} maxFontSizeMultiplier={1.3}>
               {etat}
             </Text>
@@ -68,7 +68,7 @@ export default function CarteSeance({ seance: s, onPress, groupee = false }) {
 
 function Ligne({ icone, texte, couleur }) {
   return (
-    <View className="flex-row items-center gap-1.5">
+    <View className="flex-row items-center gap-1">
       <Icone de={icone} taille={14} couleur={couleur} />
       <Text className="flex-1 font-texte text-sm text-lettre-attenuee" numberOfLines={1}>{texte}</Text>
     </View>

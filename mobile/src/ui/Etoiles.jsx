@@ -7,7 +7,7 @@ import { useTheme } from '../theme';
 export default function Etoiles({ note = 0, sur = 5, taille = 16, libelle }) {
   const { couleurs } = useTheme();
   return (
-    <View className="flex-row gap-0.5" accessible accessibilityLabel={libelle}>
+    <View className="flex-row gap-1" accessible accessibilityLabel={libelle}>
       {Array.from({ length: sur }, (_, i) => {
         const pleine = i < note;
         return (

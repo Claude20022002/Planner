@@ -48,7 +48,7 @@ function LigneLien({ titre, aide, onPress }) {
     <Appui onPress={onPress} accessibilityRole="button" accessibilityLabel={aide ? `${titre}. ${aide}` : titre} className="min-h-12 flex-row items-center gap-3 px-4 py-3">
       <View className="flex-1">
         <Text className="font-texte text-base text-lettre">{titre}</Text>
-        {aide ? <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{aide}</Text> : null}
+        {aide ? <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{aide}</Text> : null}
       </View>
       <Icone de={ChevronRight} taille={20} couleur={couleurs.lettreAttenuee} />
     </Appui>
@@ -115,7 +115,7 @@ export default function Compte() {
           <View className="min-h-12 flex-row items-center gap-3 px-4 py-3">
             <View className="flex-1">
               <Text className="font-texte text-base text-lettre">{t('app.compte.vibrations')}</Text>
-              <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{t('app.compte.vibrationsAide')}</Text>
+              <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{t('app.compte.vibrationsAide')}</Text>
             </View>
             <Switch
               value={vibrations}
@@ -161,7 +161,7 @@ export default function Compte() {
         </Bloc>
 
         <Bloc rang={8}>
-          <View className="mx-4 mt-8 overflow-hidden rounded-petit bg-cellule">
+          <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
             <Appui onPress={deconnexion} accessibilityRole="button" accessibilityLabel={t('app.compte.deconnexion')} className="min-h-12 items-center justify-center px-4 py-3">
               <Text className="font-demi text-base text-annule">{t('app.compte.deconnexion')}</Text>
             </Appui>

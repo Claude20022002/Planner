@@ -26,7 +26,7 @@ export default function AtelierSimulation({ jeu, defi, etat, session, t, texte =
     <View className="gap-4">
       {jeu.moteur === 'robot' ? (
         <View>
-          <Text className="mb-2 font-demi text-xl text-lettre" accessibilityRole="header">{t('grille')}</Text>
+          <Text className="mb-2 font-demi text-lg text-lettre" accessibilityRole="header">{t('grille')}</Text>
           {Array.from({ length: defi.taille }, (_, y) => (
             <View key={y} className="flex-row">
               {Array.from({ length: defi.taille }, (_, x) => {
@@ -50,9 +50,9 @@ export default function AtelierSimulation({ jeu, defi, etat, session, t, texte =
       ) : null}
       {tableauxSimulation(jeu, defi, resultat, t, 'fr', texte).map((table) => (
         <View key={table.titre}>
-          <Text className="mb-2 font-demi text-xl text-lettre" accessibilityRole="header">{table.titre}</Text>
+          <Text className="mb-2 font-demi text-lg text-lettre" accessibilityRole="header">{table.titre}</Text>
           {table.lignes.map((ligne, i) => (
-            <View key={i} className="gap-0.5 border-b border-filet py-2">
+            <View key={i} className="gap-1 border-b border-filet py-2">
               {ligne.map((v, j) => (
                 <Text key={table.colonnes[j]} className="font-texte text-base leading-6 text-lettre">{table.colonnes[j]}: {v}</Text>
               ))}

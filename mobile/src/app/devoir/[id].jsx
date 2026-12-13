@@ -48,7 +48,7 @@ function Choix({ libelle, actif, multiple, fige, onPress }) {
   const { couleurs } = useTheme();
   const icone = multiple ? (actif ? SquareCheck : Square) : actif ? CircleDot : Circle;
   return (
-    <Appui onPress={onPress} disabled={fige} accessibilityRole={multiple ? 'checkbox' : 'radio'} accessibilityState={{ checked: actif, disabled: fige }} className={`min-h-12 flex-row items-center gap-2.5 rounded-commande border px-2.5 ${actif ? 'border-2 border-accent' : 'border-filet'}`}>
+    <Appui onPress={onPress} disabled={fige} accessibilityRole={multiple ? 'checkbox' : 'radio'} accessibilityState={{ checked: actif, disabled: fige }} className={`min-h-12 flex-row items-center gap-2 rounded-commande border px-2 ${actif ? 'border-2 border-accent' : 'border-filet'}`}>
       <Icone de={icone} couleur={actif ? couleurs.accent : couleurs.lettreAttenuee} />
       <Text className="shrink font-texte text-base text-lettre">{libelle}</Text>
     </Appui>
@@ -89,7 +89,7 @@ function Saisie({ question: q, valeur, changer, fige }) {
       changer(liste);
     };
     return valeur.map((c, i) => (
-      <View key={c} className="min-h-12 flex-row items-center gap-2 rounded-commande border border-filet ps-2.5">
+      <View key={c} className="min-h-12 flex-row items-center gap-2 rounded-commande border border-filet ps-2">
         <Text className="w-5 font-gras text-base text-lettre-attenuee">{i + 1}</Text>
         <Text className="flex-1 font-texte text-base text-lettre">{c}</Text>
         <Pressable onPress={() => deplacer(i, -1)} disabled={fige || i === 0} className="h-12 w-12 items-center justify-center" accessibilityRole="button" accessibilityLabel={t('app.devoirs.monter', { choix: c })}>
@@ -193,7 +193,7 @@ function Devoir() {
           {donnees?.rendu ? (
             <View className="mx-4 mt-4 flex-row items-baseline gap-1 rounded-carte p-4" style={{ backgroundColor: scene.ciel }} accessible accessibilityLabel={t('app.devoirs.noteLue', { note: donnees.rendu.note, bonnes: donnees.rendu.bonnes, total: donnees.rendu.notees })}>
               <Text className="font-gras text-5xl" style={{ color: scene.texte }}>{donnees.rendu.note.toLocaleString(i18n.language === 'en' ? 'en-GB' : 'fr-FR')}</Text>
-              <Text className="font-texte text-xl" style={{ color: scene.texteAttenue }}>/20</Text>
+              <Text className="font-texte text-lg" style={{ color: scene.texteAttenue }}>/20</Text>
               <View className="flex-1" />
               <Text className="font-texte text-sm" style={{ color: scene.texteAttenue }}>{t('app.devoirs.bonnes', { bonnes: donnees.rendu.bonnes, total: donnees.rendu.notees })}</Text>
             </View>
@@ -203,8 +203,8 @@ function Devoir() {
           {repris && !fige ? <Message discret>{t('app.devoirs.repris')}</Message> : null}
 
           {(donnees?.questions ?? []).map((q, i) => (
-            <View key={q.index} className="mx-4 mt-3.5 gap-2 rounded-carte border border-filet bg-cellule p-3.5">
-              <View className="flex-row items-start gap-2.5">
+            <View key={q.index} className="mx-4 mt-3 gap-2 rounded-carte border border-filet bg-cellule p-3">
+              <View className="flex-row items-start gap-2">
                 <Text className="font-gras text-lg text-lettre-attenuee">{i + 1}</Text>
                 <Text className="flex-1 font-demi text-base leading-6 text-lettre">{q.question}</Text>
                 {q.juste === true ? (

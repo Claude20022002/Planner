@@ -17,7 +17,7 @@ import { Squelette } from '../../../ui/Squelette';
 function Ligne({ libelle, valeur }) {
   if (!valeur) return null;
   return (
-    <View className="gap-0.5">
+    <View className="gap-1">
       <Text className="font-texte text-sm text-lettre-attenuee">{libelle}</Text>
       <Text className="font-texte text-base leading-6 text-lettre">{valeur}</Text>
     </View>
@@ -133,7 +133,7 @@ export default function Convention() {
               </Appui>
             ) : null}
             {actions.deposer ? (
-              <Appui onPress={deposer} disabled={occupe} accessibilityRole="button" accessibilityState={{ busy: action === 'depot' }} className="min-h-12 items-center justify-center rounded-pilule bg-accent px-5">
+              <Appui onPress={deposer} disabled={occupe} accessibilityRole="button" accessibilityState={{ busy: action === 'depot' }} className="min-h-12 items-center justify-center rounded-pilule bg-accent px-4">
                 {action === 'depot' ? <Squelette className="h-4 w-24" /> : <Text className="font-demi text-base text-sur-accent">{t('app.convention.deposer')}</Text>}
               </Appui>
             ) : null}

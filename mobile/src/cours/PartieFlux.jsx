@@ -22,7 +22,7 @@ function Ligne({ element, tx, langue, onPress }) {
       </View>
       <View className="flex-1">
         <Text className="font-demi text-base text-lettre" numberOfLines={3}>{element.titre}</Text>
-        <Text className="mt-0.5 font-texte text-sm text-lettre-attenuee">{detail}</Text>
+        <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{detail}</Text>
       </View>
     </Appui>
   );

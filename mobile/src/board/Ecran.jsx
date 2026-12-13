@@ -21,14 +21,14 @@ export default function Ecran({ titre, droite, retour, espaces = true, ecole = e
     <View className="flex-1 bg-fond">
       <View className="px-4 pb-2" style={{ paddingTop: marges.top + 8 }}>
         {ecole ? (
-          <View className="mb-0.5 min-h-[20px] justify-center">
+          <View className="mb-1 min-h-[20px] justify-center">
             <BadgeEcole />
           </View>
         ) : null}
         <View className="flex-row items-center">
           {gauche ? <View className="-ms-3">{gauche}</View> : null}
           <Text
-            className={detail || retour ? 'flex-1 font-gras text-xl text-lettre' : 'flex-1 font-gras text-3xl text-lettre'}
+            className={detail || retour ? 'flex-1 font-gras text-lg text-lettre' : 'flex-1 font-gras text-3xl text-lettre'}
             accessibilityRole="header"
             maxFontSizeMultiplier={1.4}
             // Un titre long ou agrandi tient sur deux lignes à la racine ; un détail garde son en-tête court

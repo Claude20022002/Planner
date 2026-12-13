@@ -37,7 +37,7 @@ function Sondage({ sondage, onRecharger }) {
   return (
     <View className="mx-4 mt-4 gap-2 rounded-carte bg-cellule p-4">
       <View className="flex-row">
-        <View className="flex-row items-center gap-1.5 rounded-pilule bg-fond px-3 py-1">
+        <View className="flex-row items-center gap-1 rounded-pilule bg-fond px-3 py-1">
           <Icone de={Vote} taille={14} couleur={couleurs.accent} />
           <Text className="font-demi text-xs text-accent">{t('app.sondages.etiquette')}</Text>
         </View>

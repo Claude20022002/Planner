@@ -96,7 +96,7 @@ function Mois({ mois, langue, tx, theme, panneauCle, onOuvrir, onMois }) {
 export default function FriseVerticale({ pose, langue, tx, theme, panneauCle, onOuvrir, onMois }) {
   if (!pose?.mois?.length) return null;
   return (
-    <View className="gap-8">
+    <View className="gap-6">
       {pose.mois.map((mois) => (
         <Mois
           key={mois.cle}

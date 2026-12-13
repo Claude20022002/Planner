@@ -101,10 +101,10 @@ export default function JeuDirect() {
     contenu = (
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
-          <View className="gap-2.5 p-4">
+          <View className="gap-2 p-4">
             <Text className="font-texte text-sm text-lettre-attenuee">{tableau.module?.code ?? ''}</Text>
-            <Text className="font-gras text-xl text-lettre" accessibilityRole="header">{defi.titre}</Text>
-            <Text className="rounded-petit bg-accent/10 px-2.5 font-demi text-base leading-6 text-lettre">{defi.objectif}</Text>
+            <Text className="font-gras text-lg text-lettre" accessibilityRole="header">{defi.titre}</Text>
+            <Text className="rounded-petit bg-accent/10 px-2 font-demi text-base leading-6 text-lettre">{defi.objectif}</Text>
             {tableau.reussi ? <Text className="overflow-hidden rounded-carte p-3 font-demi text-base" style={{ color: scene.texte, backgroundColor: scene.ciel }} accessibilityLiveRegion="polite">{t('app.sessionJeu.reussi')}</Text> : null}
             {!ouverte ? <Text className="overflow-hidden rounded-carte p-3 font-demi text-base" style={{ color: scene.texte, backgroundColor: scene.ciel }}>{t('app.sessionJeu.terminee')}</Text> : null}
             {ouverte ? (
