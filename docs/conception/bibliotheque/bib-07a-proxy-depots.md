@@ -5,7 +5,7 @@
 | Module | [BIB](../../plan/modules/BIB-bibliotheque.md) · bloc A |
 | Branche | `fix/bib-07a-proxy-depots` |
 | Date | 2026-12-13 |
-| **Validé** | En attente du chef |
+| **Validé** | par Claude20022002 le 2026-12-13 (questions 1 à 3, propositions acceptées) |
 
 ## 1. Objet
 
@@ -30,9 +30,9 @@ requête ni délai de lecture ou d’écriture du proxy. [Routes Express](../../
 
 | N° | Question | Proposition | Réponse |
 |---|---|---|---|
-| 1 | Valider l’aiguillage des seuls POST des deux routes sur l’hôte Planner ? | Utiliser un emplacement nommé par proxy, sélectionné par la méthode et le chemin. Inclure le slash final facultatif accepté par Express et couvrir cette variante par le test. | En attente |
-| 2 | Quelle marge donner aux proxys ? | Régler à 720 s les trois délais liés au transfert sur l’emplacement dédié. Cette borne dépasse de 60 s le délai de réception du serveur HTTP Node et laisse passer la réponse applicative. | En attente |
-| 3 | Quelle preuve autorise le déploiement, puis l’activation ? | Exiger le test de configuration aux versions réelles et une recette sur le trajet complet avec supports fictifs. Le chef décide ensuite de l’activation. | En attente |
+| 1 | Valider l’aiguillage des seuls POST des deux routes sur l’hôte Planner ? | Utiliser un emplacement nommé par proxy, sélectionné par la méthode et le chemin. Inclure le slash final facultatif accepté par Express et couvrir cette variante par le test. | Oui (chef, 13 déc.) |
+| 2 | Quelle marge donner aux proxys ? | Régler à 720 s les trois délais liés au transfert sur l’emplacement dédié. Cette borne dépasse de 60 s le délai de réception du serveur HTTP Node et laisse passer la réponse applicative. | Oui (chef, 13 déc.) |
+| 3 | Quelle preuve autorise le déploiement, puis l’activation ? | Exiger le test de configuration aux versions réelles et une recette sur le trajet complet avec supports fictifs. Le chef décide ensuite de l’activation. | Oui (chef, 13 déc.) |
 
 ## 3. Solution
 
