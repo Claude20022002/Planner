@@ -5,7 +5,7 @@
 | Fait par | session Claude |
 | Chantier | MOB, bloc D |
 | Dossier de travail | `..\travaux-planner\mob-ab-c` |
-| Dernier commit | `05f74d00` (lot 13d), puis cette fiche |
+| Dernier commit | `ef0c13a7` (13c et 13d repris), puis cette fiche |
 
 ## Objectif de la session
 
@@ -22,6 +22,8 @@ Lots 13a à 13d de l'[avenant 5](../conception/application/mob-ab-c-avenant-5.md
 - `430859bc` plan : lots 13f et 13g au § 5, décisions du chef prises pendant le code (demande du coordinateur).
 - `2197e350` **13c**, un élément principal par écran : la vedette d'Aujourd'hui à la couleur de l'école, avec l'heure et la salle en grand. Sans séance, une carte de même forme (`board/SpotlightVide.jsx`). Titres de section en graisse moyenne, teinte des séances groupées allégée. Compte : photo de 88 px, nom en grand, filière et niveau. Planning inchangé.
 - `05f74d00` **13d**, le décor du site (horloge de la marque convertie en PNG, feuilles en WebP, dans `mobile/assets/`), après le contenu d'Aujourd'hui et de la feuille (`navigation/DecorFond.jsx`).
+
+- `ef0c13a7` **13c et 13d repris** après l'essai du chef : carte de la séance redevenue claire, avec la disposition des textes de son téléphone et les feuilles en fond (`board/FeuillesCarte.jsx`, 0,16 en clair, 0,18 en sombre). Décor sans le logo de Planner. Nuages du site fixes derrière Aujourd'hui et la feuille (`navigation/Nuages.jsx`, 0,11 en clair au lieu de 0,22, pour garder 4,5:1 au texte gris). 885 tests verts.
 
 ### Décisions du chef pendant le code (outil de questions, 13 déc.)
 
@@ -74,7 +76,7 @@ Lots 13a à 13d de l'[avenant 5](../conception/application/mob-ab-c-avenant-5.md
 
 ## Reste à faire, dans l'ordre (consigne du coordinateur)
 
-1. Relecture de 13c et 13d par le coordinateur.
+1. Relecture de `ef0c13a7` par le coordinateur (13c et 13d acceptés avant la reprise).
 2. Fusionner `feat/mob-ab-c-bandeau` (13e, `c7ba3234`), puis placer le bandeau en tête d'Aujourd'hui, au-dessus de la vedette, et la pastille avec le nombre sur la cloche. Garder toutes les lignes de `i18n.js`.
 3. Fusionner `feat/mob-ab-c-liens` (13f, `5d2f68d9`), en gardant toutes les lignes de `i18n.js`.
 4. 13g (affiche et pièces d'un événement) après le serveur S1 : le coordinateur donne le contrat.
@@ -97,7 +99,7 @@ Lis d'abord AGENTS.md, CLAUDE.md, docs/plan/README.md, la mission
 docs/plan/missions/mob-12-avenant-5.md (branche doc/coordination-2026-12-13-midi
 tant qu'elle n'est pas sur main), l'avenant docs/conception/application/mob-ab-c-avenant-5.md
 et la fiche docs/sessions/2026-12-13-feat-mob-ab-c.md.
-Fait : lots 13a à 13d (55ff7330, bf4c4535, 2197e350, 05f74d00).
+Fait : lots 13a à 13d (55ff7330, bf4c4535, 2197e350, 05f74d00), repris en ef0c13a7 (carte claire au fond de feuilles, nuages, sans logo).
 Reste, dans l'ordre : fusionner feat/mob-ab-c-bandeau (13e, c7ba3234) puis placer le bandeau
 en tête d'Aujourd'hui et la pastille sur la cloche ; fusionner feat/mob-ab-c-liens (13f, 5d2f68d9) ;
 13g après le contrat de S1 ; lot 12 en dernier.
