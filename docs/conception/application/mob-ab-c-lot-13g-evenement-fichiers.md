@@ -55,6 +55,7 @@ Périmètre du coordinateur (13 déc.) :
 Nommé `Fichiers.jsx` au visa ; renommé au code : sous Windows, `evenement/Fichiers` et `evenement/fichiers.js` se confondent et ESLint refuse l'import (`import/no-unresolved`).
 
 - `Affiche` : l'image en pleine largeur, ratio lu au chargement, `contain`, masquée si elle échoue ; TalkBack lit « Affiche : <titre de l'événement> ». Touchée, elle ouvre l'aperçu (question 1).
+- **Écart, visé par le coordinateur le 13 déc.** : l'affiche ne se charge pas par `<Image source={{ uri, headers }}>`. À l'émulateur (React Native 0.88, Android, Expo Go), cette demande partait sans l'en-tête `Authorization` et le serveur répondait `401`, alors que la même demande par `fetch` reçoit `200`. L'affiche passe donc par le point d'entrée unique : `obtenirAffiche` (dans `fichiers.js`) reprend la copie gardée `evenement-<id>-0-<taille>`, sinon appelle une fois `telechargerFichierEvenement(id, 0, taille)` ; `<Image>` lit le fichier local. Sur un échec, l'affiche est masquée. L'aperçu rouvre la même copie sans télécharger. L'affiche des annonces (`annonce/[id].jsx`) est écrite de la même façon : défaut probable, antérieur à 13g, laissé au lot 13k de l'avenant 6.
 - `PiecesJointes` : un bloc titré « Pièces jointes » (icône trombone), une ligne par pièce : icône, nom, puis « PDF, 1 Ko » ; cible de 48 dp ; TalkBack lit « <nom>, PDF, 1 Ko » et l'aide « Ouvre l'aperçu. Le fichier se télécharge d'abord. ». Toucher ouvre `/apercu` (source `evenement`).
 - Classes de l'échelle seulement.
 

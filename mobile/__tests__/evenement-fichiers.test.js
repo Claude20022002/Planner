@@ -1,4 +1,4 @@
-// Rôle : fichiers d'un événement (lot 13g) : liste nettoyée, 404 = aucun fichier, détail montré, route de l'aperçu, copie gardée et téléchargement entier.
+// Rôle : fichiers d'un événement (lot 13g) : liste nettoyée, 404 = aucun fichier, détail montré, route de l'aperçu, copie gardée, téléchargement entier et affiche lue depuis sa copie.
 import { __disque } from 'expo-file-system';
 import { planner } from '../src/api/client';
 import {
@@ -7,6 +7,7 @@ import {
   copieFichierEvenement,
   detailFichier,
   lireFichiers,
+  obtenirAffiche,
   routeApercu,
   telechargerFichierEvenement,
 } from '../src/evenement/fichiers';
@@ -102,4 +103,19 @@ test('une coupure ou un refus ne laisse ni morceau ni fausse copie', async () =>
   global.fetch.mockResolvedValueOnce({ ok: true, arrayBuffer: async () => new ArrayBuffer(0) });
   await expect(telechargerFichierEvenement('18', '1', '878')).rejects.toThrow('vide');
   expect(__disque.size).toBe(0);
+});
+
+test('l’affiche se télécharge une fois avec la session, puis se relit depuis sa copie ; un échec ne laisse rien', async () => {
+  global.fetch.mockResolvedValueOnce({ ok: true, arrayBuffer: async () => new Uint8Array([9, 9]).buffer });
+  const premiere = await obtenirAffiche('18', AFFICHE);
+  expect(premiere.uri).toBe('cache/apercu/evenement-18-0-24869');
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+  expect(global.fetch.mock.calls[0][1]).toEqual({ headers: { Authorization: 'Bearer jeton' } });
+  // Deuxième ouverture : la copie gardée sert, sans nouvelle demande
+  expect((await obtenirAffiche('18', AFFICHE)).uri).toBe(premiere.uri);
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+  // Affiche remplacée (autre taille), refusée par le serveur : rien n'est montré ni gardé
+  global.fetch.mockResolvedValueOnce({ ok: false, status: 401 });
+  await expect(obtenirAffiche('18', { ...AFFICHE, taille: 30000 })).rejects.toThrow('statut');
+  expect(__disque.has('cache/apercu/evenement-18-0-30000')).toBe(false);
 });

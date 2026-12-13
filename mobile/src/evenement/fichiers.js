@@ -84,3 +84,13 @@ export const telechargerFichierEvenement = async (id, rang, taille) => {
   morceau.moveSync(final);
   return final;
 };
+
+/**
+ * L'affiche, lue depuis la copie gardée, sinon téléchargée une fois par le point d'entrée unique.
+ * `<Image source={{ headers }}>` partait sans le jeton sur Android (401) : l'image s'affiche donc depuis le fichier local.
+ */
+export const obtenirAffiche = async (id, affiche) => {
+  const garde = copieFichierEvenement(id, affiche.rang, affiche.taille);
+  if (garde.exists) return garde;
+  return telechargerFichierEvenement(id, affiche.rang, affiche.taille);
+};
