@@ -7,6 +7,7 @@ const GROUPES = [
   ['annonces', 'campaign', ['nav.announcements']],
   ['activites', 'quiz', ['nav.myQuizzes', 'nav.takeQuiz', 'nav.games']],
   ['bibliotheque', 'library', ['nav.library']],
+  ['projets', 'school', ['projetsFiliere.titre']],
 ];
 
 /** Classe une rubrique existante, avec repli planning pour toute rubrique non spécialisée. */

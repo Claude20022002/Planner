@@ -51,7 +51,8 @@ test('administration à 1440 px : le clavier ouvre une tuile en anglais et en mo
   await verifierAccessibilite(page);
   await expect(nav.getByRole('list')).toHaveCSS('--colonnes-applications', '6');
   const tuiles = nav.locator('[data-tuile-application]');
-  await expect(tuiles).toHaveCount(5);
+  await expect(tuiles).toHaveCount(6);
+  await expect(nav.getByRole('link', { name: 'Programme projects', exact: true })).toBeVisible();
   const premiere = await tuiles.first().boundingBox();
   const derniere = await tuiles.last().boundingBox();
   const axe = (premiere.x + derniere.x + derniere.width) / 2;
@@ -65,7 +66,7 @@ test('administration à 1440 px : le clavier ouvre une tuile en anglais et en mo
   await recherche.press('Escape');
   await expect(recherche).toBeFocused();
   await expect(recherche).toHaveValue('');
-  await expect(tuiles).toHaveCount(5);
+  await expect(tuiles).toHaveCount(6);
   await recherche.press('Tab');
   await expect(nav.getByRole('link').first()).toBeFocused();
   await page.keyboard.press('ArrowRight');

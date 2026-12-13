@@ -228,7 +228,7 @@ export const bottomTabsFor = (role) => {
 };
 
 // Rubriques dont les sous-pages gardent le titre et l'entrée de menu active
-export const RUBRIQUES_PARENTES = ['/jeux', '/annonces', '/mes-classes', '/mes-cours', '/gestion/justificatifs'];
+export const RUBRIQUES_PARENTES = ['/jeux', '/annonces', '/mes-classes', '/mes-cours', '/gestion/justificatifs', '/projets-filiere'];
 
 const TITLE_KEYS = {
   '/applications': 'applications.titre',
@@ -260,6 +260,7 @@ const TITLE_KEYS = {
   '/notifications': 'nav.notifications',
   '/presence': 'nav.presence',
   '/annonces': 'nav.announcements',
+  '/projets-filiere': 'projetsFiliere.titre',
   '/offres-stage': 'nav.offerStages',
   '/conventions-stage': 'nav.conventions',
   '/avis-stage': 'nav.reviews',

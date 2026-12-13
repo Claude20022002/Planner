@@ -20,6 +20,7 @@
 - **Appel** (QR code, trois statuts, signalements, téléphone de l'étudiant, projection) : décrit dans [SUI](SUI-suivi.md) depuis le 4 déc.
 - **`Etudiant` dépend de `Users`** : la clé est `id_user`, et `Users.email` et `password_hash` sont obligatoires. **Un élève ne peut donc pas exister sans compte.** Décision du 8 novembre : un élève a un compte, créé par son établissement ; reste à savoir avec quoi se connecte un enfant sans adresse (Q-20).
 - **Champs obligatoires propres au supérieur** : `Cours.semestre`, `Cours.volume_horaire`, `Cours.type_cours`, `Groupe.id_filiere`.
+- **Projets de filière (VSC-15, en recette)** : dans Applications, les groupes et enseignants concernés consultent les projets publiés, les jalons, la fiche imprimable et les pièces. Le responsable de filière et la planification habilitée préparent, publient et retirent les projets. [Contrat et droits](../../api/projets-filiere.md).
 - **Conception C-5** : le plan du document et 14 questions, dans [conception-c5](../../conception/vie-scolaire/conception-c5-modele-donnees-scolaire.md). Le plan attend la validation du chef de projet avant d'être rempli.
 
 ## Actions par rôle
@@ -59,6 +60,7 @@ Recopié du [parcours et applications](../parcours-et-applications.md), § 5, va
 | VSC-12 | Choix des options et matières facultatives par l'élève ou sa famille, avec quotas et date limite ; les choix forment les groupes du moteur (groupes de langue de MOT-06) | — | 5 | M | VSC-02, MOT-06 | à faire |
 | VSC-13 | Discipline : incidents, sanctions graduées, conseil de discipline, famille prévenue par COM ; durée de conservation fixée par l'école, puis effacement (parité OpenEduCat ; numéro VSC-07 de [parite-openeducat.md](../parite-openeducat.md) déplacé : VSC-07 pris par l'affectation des groupes de langue sur `main`) | — | 6 | M | VSC-02, COM-01 | à faire |
 | VSC-14 | Infirmerie, **module facultatif éteint par défaut** : allergies et traitements utiles à l'école, passages, contacts d'urgence ; lu par l'infirmier et la direction seulement ; ouvert après le dossier CNDP de l'école | — | à placer | M | VSC-02, ADM-01 | conditionnel (dossier CNDP) |
+| VSC-15 | Projets de filière : cours ou projet annuel, encadrant, groupes, jalons, pièces et impression. [Conception visée](../../conception/vie-scolaire/vsc-15-projets-filiere.md) | — | libre | — | COU-02, pièces S1 | Serveur commité sur la branche, site en relecture. Recette de la planification seule après R106 (#445), application en version C après fusion. |
 
 VSC-14 correspond au module candidat **Santé**, inscrit dans [SER](SER-services-annexes.md) le 4 déc. (attend un avis juridique).
 

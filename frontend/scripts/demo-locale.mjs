@@ -23,6 +23,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
+import { ajouterProjetFictif } from "./demo-projets-filiere.mjs";
 
 const ici = path.dirname(fileURLToPath(import.meta.url));
 const racine = path.resolve(ici, "../..");
@@ -180,6 +181,7 @@ if (seances === 0) {
   }
   console.log(`Génération : ${suivi.last_message}`);
 }
+const projetFictif = await ajouterProjetFictif((chemin, options) => appeler(jeton, chemin, options), connexion, annee);
 
 // 4. Le site
 enfants.push(
@@ -204,4 +206,6 @@ Démonstration prête : http://localhost:${portSite}   (mot de passe de tous les
   Enseignant          ${enseignant?.email ?? "—"}
   Responsable ${String(responsable?.code_filiere ?? "").padEnd(8)}${responsable?.email ?? "—"}
   Étudiant            ${etudiant?.email ?? "—"}
+  Projet fictif       http://localhost:${portSite}/projets-filiere/${projetFictif.id}
+  Étudiants du projet ${projetFictif.comptes.join(" / ")} (ciblé / hors filière, mot de passe provisoire : ${projetFictif.motDePasse})
 Ctrl+C pour tout arrêter.`);
