@@ -14,6 +14,7 @@ import { filtrerParAnnee } from "../services/annees/annees.js";
 import { avecRoles, codesRoles, inclureHabilitations, porteesToutes } from "../services/habilitations/roles.js";
 import { droitsDe } from "../services/habilitations/matrice.js";
 import { bibliothequeActive } from "../services/etablissement/fonctionnalites.js";
+import { filiereDuProfil } from "../services/annees/filiereDuProfil.js";
 import {
     ACCESS_TOKEN_TTL_SECONDS,
     clearAuthCookies,
@@ -392,12 +393,9 @@ export const getMe = asyncHandler(async (req, res) => {
         });
     }
 
-    // Récupérer les informations complémentaires selon le rôle
     const additionalInfo = await getAdditionalInfo(user);
-
-    res.json({
-        user: sanitizeUser(user, additionalInfo),
-    });
+    if (user.role === "etudiant") additionalInfo.filiere = await filiereDuProfil(user.id_user);
+    res.json({ user: sanitizeUser(user, additionalInfo) });
 });
 
 /**
