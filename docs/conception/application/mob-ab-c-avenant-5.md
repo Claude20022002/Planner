@@ -139,6 +139,19 @@ Codex rend son lot dans sa boîte (le coordinateur relit et commite à sa place)
 - le bloc « Changements récents » **ne répète pas** ce que le bandeau montre (chef, outil de questions) ;
 - la pastille de la cloche porte le nombre de non lues (« 99+ » au-delà), cachée à TalkBack, qui lit déjà le nombre dans le nom du bouton.
 
+**Après 13e et 13f** (13 déc., demandes du chef transmises par le coordinateur) :
+
+- le navigateur intégré s'ouvre dans la tâche de Planner (`createTask: false`) : dans Expo Go, le fermer ramenait à l'accueil d'Expo Go ;
+- la pastille de l'onglet actif prend la largeur de sa colonne moins 6 px de chaque côté, entre 32 et 56 px : la colonne du Compte, plus étroite que 56 px à 360 px ou avec le texte agrandi, laissait sortir la pastille et le rond des initiales de la pilule ;
+- **Mes documents** devient aussi une tuile du groupe Études (« Documents »), avec une icône Lucide jusqu'aux logos du lot 13h ; l'entrée du Compte reste ; le retour suit celui des autres tuiles.
+
+**Lot 12, réponses du chef** (13 déc., outil de questions) :
+
+- **texte**, au plus près du rendu actuel (aujourd'hui 1 rem = 14 px), en montant : `text-xs` 12 px, `text-sm` 14 (`texte-petit`), `text-base` 17 (`texte`), `text-lg` et `text-xl` 18 (`titre-gestion-petit`), `text-2xl` 22 (`titre-gestion-moyen`), `text-3xl` 28 (`titre-gestion-grand`), `text-5xl` 40 (la salle de la vedette, le maximum de `titre-moyen`) ;
+- **espaces**, au plus près du rendu actuel : les pas 0.5 et 1.5 vont à 4 px, 2.5 à 8, 3.5 à 12, 5 à 16, 8 à 24, 12 à 40 ; les autres sont déjà dans l'échelle (4, 8, 12, 16, 24, 40, 64) ;
+- **12 px** : un jeton « texte-mini » (0.75rem, téléphone seulement) est ajouté à `shared/charte/jetons.json` par la personne que le coordinateur désigne, avant le lot 12 ;
+- le lot 12 se fait dans une **nouvelle session** : plan court (la table complète), visa, puis code.
+
 `i18n.js` reçoit des clés de trois lots (13a à 13d, 13e, 13f) : à la fusion, garder toutes les lignes.
 
 ## 6. Écarté
