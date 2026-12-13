@@ -21,6 +21,7 @@ import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import Icone from '../../ui/Icone';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
+import TexteAvecLiens from '../../ui/TexteAvecLiens';
 
 const LONG = { weekday: 'long', day: 'numeric', month: 'long' };
 const seulJour = (iso) => String(iso ?? '').slice(0, 10);
@@ -96,7 +97,7 @@ export default function Evenement() {
           <View className="gap-3 px-4 pt-4">
             <Text className="font-demi text-sm text-accent">{tx.types[type] ?? tx.types.evenement}</Text>
             <Text className="font-demi text-2xl leading-8 text-lettre" accessibilityRole="header">{evenement.titre}</Text>
-            {lu.texte.map((p) => <Text key={p} className="font-texte text-base leading-6 text-lettre" selectable>{p}</Text>)}
+            {lu.texte.map((p, numero) => <TexteAvecLiens key={numero} texte={p} />)}
 
             <Ligne icone={Calendar} titre={tx.quand}>
               <Text className="font-demi text-base text-lettre">{evenement.date_confirmee === false ? tx.dateAConfirmer : libelleDates(evenement, i18n.language)}</Text>
@@ -106,7 +107,7 @@ export default function Evenement() {
 
             {lu.lieu ? (
               <Ligne icone={MapPin} titre={tx.lieu}>
-                <Text className="font-texte text-base text-lettre" selectable>{lu.lieu}</Text>
+                <TexteAvecLiens texte={lu.lieu} className="font-texte text-base text-lettre" />
               </Ligne>
             ) : null}
 
@@ -115,7 +116,9 @@ export default function Evenement() {
                 {lu.programme.map((point) => (
                   <View key={point} className="mt-1 flex-row gap-2">
                     <Text className="font-texte text-base text-accent">•</Text>
-                    <Text className="flex-1 font-texte text-base leading-6 text-lettre">{point}</Text>
+                    <View className="flex-1">
+                      <TexteAvecLiens texte={point} />
+                    </View>
                   </View>
                 ))}
               </Ligne>

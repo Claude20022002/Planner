@@ -449,6 +449,7 @@ const fr = {
       envoyee: 'Demande envoyée : vous recevrez une alerte quand l’administration aura décidé.',
       erreur: 'La demande n’a pas pu être envoyée. Réessayez.',
     },
+    liens: { ouvrirNavigateur: 'Ouvre dans le navigateur' },
     annonces: {
       titre: 'Annonces',
       nonLues_one: '{{count}} non lue',
@@ -1153,6 +1154,7 @@ const en = {
       envoyee: 'Request sent: you will get an alert once the administration has decided.',
       erreur: 'The request couldn’t be sent. Try again.',
     },
+    liens: { ouvrirNavigateur: 'Opens in the browser' },
     annonces: {
       titre: 'Announcements',
       nonLues_one: '{{count}} unread',

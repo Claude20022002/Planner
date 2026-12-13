@@ -14,6 +14,7 @@ import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import Icone from '../../ui/Icone';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
+import TexteAvecLiens from '../../ui/TexteAvecLiens';
 import { jourEtHeure } from '../../quand';
 
 /** Une image jointe est l'affiche de l'annonce : montrée en entier sous le texte, sans passer par le site */
@@ -89,7 +90,7 @@ export default function Annonce() {
           <View className="gap-3 px-4 pt-4">
             {meta.map((ligne) => <Text key={ligne} className="font-texte text-sm text-lettre-attenuee">{ligne}</Text>)}
             <Text className="font-demi text-xl leading-7 text-lettre" accessibilityRole="header">{annonce.titre}</Text>
-            <Text className="font-texte text-base leading-6 text-lettre" selectable>{annonce.corps}</Text>
+            <TexteAvecLiens texte={annonce.corps} />
             {estAffiche(annonce.piece_jointe) ? <Affiche id={annonce.id} nom={annonce.piece_jointe.nom} /> : null}
             {annonce.piece_jointe && !estAffiche(annonce.piece_jointe) ? (
               <View className="mt-2 gap-1.5">
