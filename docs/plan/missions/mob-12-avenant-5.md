@@ -34,6 +34,11 @@ Personne ne touche : `docs/plan/suivi.md`, `docs/plan/decisions.md`, `shared/cha
 
 **Codex** : après le plan court du proxy (mission [BIB-07a proxy](bib-07a-proxy-depots.md)), le lot 13e, d'après les § 3.5 et 5 de l'avenant. Rapport dans `sortie\`.
 
+**Ajouts du chef, 13 déc. après-midi** (à reporter au § 5 de l'avenant par la session Claude, dans son prochain commit de plan) :
+
+- **13f, liens dans les textes** (Codex, `feat/mob-ab-c-liens` depuis `b0ead9d6`, dossier `..\travaux-planner\mob-ab-c-liens`) : une adresse dans le texte d'une annonce ou d'un événement devient une **pastille de lien** (icône, nom du site, flèche ↗) qui ouvre le navigateur intégré ; TalkBack lit « Lien, <site> ». Fichiers de Codex : `mobile/src/ui/TexteAvecLiens.jsx` et `mobile/src/ui/liensTexte.js` (neufs), leur test, `mobile/src/app/annonce/[id].jsx`, `mobile/src/app/evenement/[id].jsx`, les textes `app.liens.*`.
+- **13g, supports d'un événement** : l'écran de l'événement montre l'affiche et les pièces jointes, après S1 (serveur, Codex, migration 0116, plan au chef). La session Claude le fait après avoir fusionné 13f, car il touche `evenement/[id].jsx`.
+
 **Agent de Cursor** : à son retour, la recette de la version C **après** le lot 13e (message mis à jour dans sa boîte).
 
 ## Prompt à donner à la session Claude

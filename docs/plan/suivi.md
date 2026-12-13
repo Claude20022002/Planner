@@ -562,7 +562,8 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0113 | DOC-03 lot 1 : demandes de documents (#464 ; plan visé par le chef le 9 déc., #461 fusionnée le 10 déc.) | **sur `main`** (#464, fusionnée le 10 déc. au soir, `8377af33`) |
 | 0114 | S3 de l'avenant 4 de C : liens de l'école (Bibliothèque) ; réservée par le coordinateur le 10 déc. pour Codex ; **plan validé par le chef le 10 déc.** | réservée |
 | 0115 | VSC-03a, justificatifs d'absence (plan de l'ami du chef, `doc/vsc-03a-justificatifs`, question 17) ; réservée par le coordinateur le 10 déc., **plan validé par le chef le 10 déc.** | **sur `main`** (#478) |
-| 0116 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
+| 0116 | S1 de l'avenant 4 de C : affiche et pièces jointes d'un événement (`feat/edt-evenement-fichiers`, Codex) ; réservée par le coordinateur le 13 déc. ; plan court à viser par le chef | réservée |
+| 0117 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
 
 ## Fonctions
 
