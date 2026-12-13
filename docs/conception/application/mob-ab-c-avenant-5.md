@@ -152,6 +152,11 @@ Codex rend son lot dans sa boîte (le coordinateur relit et commite à sa place)
 - **12 px** : un jeton « texte-mini » (0.75rem, téléphone seulement) est ajouté à `shared/charte/jetons.json` par la personne que le coordinateur désigne, avant le lot 12 ;
 - le lot 12 se fait dans une **nouvelle session** : plan court (la table complète), visa, puis code.
 
+**Lot 12, à l'essai** (chef, 13 déc., outil de questions ; détail au § 9 de [mob-ab-c-lot-12-echelle.md](mob-ab-c-lot-12-echelle.md)) :
+
+- barre : quand les cinq libellés ne tiennent pas en entier (320 dp, ou texte agrandi), **seul l'onglet actif garde son libellé** ; TalkBack lit toujours le nom complet ;
+- salle de la vedette : **réduite pour tenir** quand un mot dépasse la largeur, jamais sous 28 px.
+
 `i18n.js` reçoit des clés de trois lots (13a à 13d, 13e, 13f) : à la fusion, garder toutes les lignes.
 
 ## 6. Écarté

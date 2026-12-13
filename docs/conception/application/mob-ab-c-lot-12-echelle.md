@@ -113,3 +113,14 @@ Après chaque `wm size`, recharger le paquet par le menu de développement, puis
 - **Renommer les classes d'après les jetons** (`text-texte`, `p-espace-2`) : 1 569 classes à réécrire pour la même valeur ; les noms de Tailwind restent, leurs valeurs viennent de la charte.
 - **Remplacer `theme.spacing`** par les seuls pas de l'échelle : `w-14`, `h-40`, `min-h-16` disparaîtraient avec. Le test borne les pas, pas les tailles.
 - **Garder 1 rem = 14 px et corriger les valeurs une à une** : décision du 12 déc., les cibles restent à 42 px.
+
+## 9. Ajout après le commit de l'échelle (chef, 13 déc., outil de questions)
+
+Vus aux captures de `6e769e43`, hors des deux commits du plan :
+
+| Constat | Décision du chef | Ce qui change |
+|---|---|---|
+| Barre à 320 dp, et à 360 dp avec le texte à 200 % : les cinq libellés de 12 px demandent 294 px pour 296 de place ; ils se touchent, et « Compte » est coupé à 320 dp (déjà avant le lot) | **le libellé de l'onglet actif seul** quand les cinq ne tiennent pas en entier ; les autres onglets montrent leur icône ; TalkBack lit toujours le nom complet ; au-dessus, rien ne change | `navigation/barre.js` : `TAILLE_LIBELLE` tirée de `texte-mini` (par `echelle.js`) ; `libellesEntiers()` : les cinq tiennent s'il reste au moins 4 px d'air par colonne (l'estimation des chasses est trop juste à 320 dp) ; sinon `colonnesOnglets()` ne réserve la largeur d'un libellé qu'à l'onglet actif, et 48 px aux autres. `navigation/BarreOnglets.jsx` : le libellé d'un onglet inactif n'est pas rendu dans ce cas. Les colonnes égales dès 412 dp (décision du 13 déc.) ne changent pas |
+| Aujourd'hui à 320 dp et 200 % : la salle en 40 px (52 px avec l'agrandissement plafonné à 1,3) se coupe dans le mot (« Po / lyvalente ») | **réduire pour tenir**, jamais sous 28 px | `board/tailleSalle.js` (neuf) : taille voulue = `text-5xl` × agrandissement (plafonné à 1,3), réduite pour que le mot le plus long tienne dans la largeur de la carte (mesurée par `onLayout`), avec les chasses d'Inter de `barre.js` ; jamais sous 28 px. `board/Spotlight.jsx` applique cette taille et son interligne (× 1,05) |
+
+Tests : `barre.test.js` (libellés entiers ou non à 320, 360 et 412 dp ; colonnes en mode « actif seul » ; colonnes égales gardées à 412 dp) ; `taille-salle.test.js` (40 px quand le mot tient ; réduite à 320 dp ; plancher de 28 px ; agrandissement plafonné). Vérifié sur l'émulateur à 320 et 360 dp, à 100 % et 200 %.
