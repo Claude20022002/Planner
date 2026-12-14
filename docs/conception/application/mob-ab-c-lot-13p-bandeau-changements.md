@@ -7,7 +7,7 @@
 | Origine | demande du chef relayée par le coordinateur, 14 déc. : la carte actuelle est peu esthétique |
 | Taille | **S** ; client seul : ni migration, ni serveur, ni nouvelle dépendance, ni donnée de mineur |
 | Rédigé | le 2026-12-14, session Claude, sur `8f947f50` |
-| **Validé** | en attente du visa du coordinateur (les propositions du § 5 sont à confirmer) |
+| **Validé** | coordinateur, 14 déc. ; les six propositions du § 5 retenues, ainsi que la tuile `ui/TuileDate.jsx` décorative de 44 px et la pastille à `end` |
 
 ## 1. Objet et critère de « terminé »
 
