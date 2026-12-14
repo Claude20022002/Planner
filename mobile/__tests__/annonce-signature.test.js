@@ -21,7 +21,7 @@ jest.mock('../src/board/Ecran', () => {
   const { Text: T, View } = require('react-native');
   return { __esModule: true, default: ({ children }) => <View>{children}</View>, Message: ({ children }) => <T>{children}</T> };
 });
-for (const nom of ['paperclip', 'x', 'external-link', 'circle-alert']) {
+for (const nom of ['paperclip', 'x', 'external-link', 'circle-alert', 'download', 'image']) {
   jest.doMock(`lucide-react-native/icons/${nom}`, () => () => null);
 }
 jest.mock('../src/api/client', () => ({ planner: jest.fn(), entetesAuthentifies: () => ({}) }));

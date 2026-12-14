@@ -477,6 +477,7 @@ const fr = {
       horsLigne: 'Hors connexion : cette annonce s’affichera quand le réseau revient.',
       pieceJointe: 'Ouvrir la pièce jointe',
       pieceJointeAide: 'Elle s’ouvre dans l’application.',
+      afficheAide: 'Ouvre l’affiche en plein écran.',
     },
     signature: {
       lue: 'Signé : {{signature}}',
@@ -1207,6 +1208,7 @@ const en = {
       horsLigne: 'No connection: this announcement will show when you are back online.',
       pieceJointe: 'Open the attachment',
       pieceJointeAide: 'It opens in the app.',
+      afficheAide: 'Opens the poster full screen.',
     },
     signature: {
       lue: 'Signed: {{signature}}',

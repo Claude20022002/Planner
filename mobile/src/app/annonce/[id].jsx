@@ -1,6 +1,6 @@
-// Rôle : une annonce, texte complet, affiche (image jointe) montrée en entier ou pièce jointe PDF. L'accusé de lecture part à l'ouverture. L'auteur signe en bloc final (avenant 6, lot 13j).
+// Rôle : une annonce, texte complet, affiche (image jointe) montrée en entier depuis sa copie gardée (lot 13k) ou pièce jointe PDF ; l'une et l'autre s'ouvrent dans l'aperçu. L'accusé de lecture part à l'ouverture. L'auteur signe en bloc final (avenant 6, lot 13j).
 import { useEffect, useState } from 'react';
-import { Image, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,8 +8,7 @@ import Paperclip from 'lucide-react-native/icons/paperclip';
 import X from 'lucide-react-native/icons/x';
 import Ecran from '../../board/Ecran';
 import { chargerAnnonce, marquerAnnonceLue } from '../../api/donnees';
-import { entetesAuthentifies } from '../../api/client';
-import { apiPlanner } from '../../config';
+import AfficheGardee from '../../ui/AfficheGardee';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import Icone from '../../ui/Icone';
@@ -17,7 +16,7 @@ import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 import TexteAvecLiens from '../../ui/TexteAvecLiens';
 import { jourEtHeure } from '../../quand';
 import { signatureDe, signatureLue } from '../../annonces/signature';
-import { copieAnnonce } from '../../apercu/charge';
+import { copieAnnonce, obtenirAfficheAnnonce } from '../../apercu/charge';
 import { useModeTelechargement } from '../../apercu/reseau';
 import { formatTaille } from '../../documents/fichiers';
 
@@ -32,30 +31,8 @@ function Signature({ signature }) {
   );
 }
 
-/** Une image jointe est l'affiche de l'annonce : montrée en entier sous le texte, sans passer par le site */
+/** Une image jointe est l'affiche de l'annonce : montrée en entier sous le texte, depuis sa copie gardée (lot 13k) */
 const estAffiche = (piece) => typeof piece?.type === 'string' && piece.type.startsWith('image/');
-
-function Affiche({ id, nom }) {
-  const [ratio, setRatio] = useState(3 / 4);
-  const [echec, setEchec] = useState(false);
-  if (echec) return null;
-  return (
-    <Image
-      source={{ uri: `${apiPlanner()}/annonces/${encodeURIComponent(id)}/piece-jointe`, headers: entetesAuthentifies() }}
-      onLoad={(e) => {
-        const { width, height } = e.nativeEvent.source ?? {};
-        if (width && height) setRatio(width / height);
-      }}
-      onError={() => setEchec(true)}
-      resizeMode="contain"
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={nom}
-      className="mt-2 w-full rounded-petit bg-cellule"
-      style={{ aspectRatio: ratio }}
-    />
-  );
-}
 
 /** Ce qui est lu vaut pour une seule adresse : une autre `id` repart du chargement */
 const RIEN = { id: null, annonce: null, cause: null };
@@ -101,6 +78,18 @@ export default function Annonce() {
   const telechargerPiece = piece && mode === 'appui' && !copieAnnonce(annonce.id, piece.taille, piece.type)
     ? t('app.pieces.telecharger', { taille: formatTaille(Number(piece.taille)) })
     : null;
+  // L'affiche et la pièce jointe s'ouvrent dans l'aperçu, depuis la même copie gardée
+  const ouvrirPiece = () => router.push({
+    pathname: '/apercu',
+    params: {
+      source: 'annonce',
+      id: String(annonce.id),
+      titre: piece.nom,
+      nom: piece.nom,
+      mime: piece.type ?? '',
+      taille: String(piece.taille ?? ''),
+    },
+  });
 
   return (
     <Ecran titre={t('app.annonces.titre')} retour={retour} espaces={false}>
@@ -114,21 +103,23 @@ export default function Annonce() {
             {meta.map((ligne) => <Text key={ligne} className="font-texte text-sm text-lettre-attenuee">{ligne}</Text>)}
             <Text className="font-demi text-lg leading-7 text-lettre" accessibilityRole="header">{annonce.titre}</Text>
             <TexteAvecLiens texte={annonce.corps} />
-            {estAffiche(annonce.piece_jointe) ? <Affiche id={annonce.id} nom={annonce.piece_jointe.nom} /> : null}
+            {estAffiche(piece) ? (
+              <View className="mt-2">
+                <AfficheGardee
+                  cle={`annonce-${annonce.id}-${piece.taille}`}
+                  type={piece.type}
+                  taille={piece.taille}
+                  obtenir={(autorisee) => obtenirAfficheAnnonce(annonce.id, piece, autorisee)}
+                  libelle={piece.nom}
+                  aide={t('app.annonces.afficheAide')}
+                  ouvrir={ouvrirPiece}
+                />
+              </View>
+            ) : null}
             {annonce.piece_jointe && !estAffiche(annonce.piece_jointe) ? (
               <View className="mt-2 gap-1">
                 <Appui
-                  onPress={() => router.push({
-                    pathname: '/apercu',
-                    params: {
-                      source: 'annonce',
-                      id: String(annonce.id),
-                      titre: annonce.piece_jointe.nom,
-                      nom: annonce.piece_jointe.nom,
-                      mime: annonce.piece_jointe.type ?? '',
-                      taille: String(annonce.piece_jointe.taille ?? ''),
-                    },
-                  })}
+                  onPress={ouvrirPiece}
                   accessibilityRole="button"
                   accessibilityHint={t('app.annonces.pieceJointeAide')}
                   className="min-h-12 flex-row items-center gap-3 rounded-petit border border-filet bg-cellule px-4 py-3"

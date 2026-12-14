@@ -216,6 +216,8 @@ Test : `annonce` dans `evenement-fichiers.test.js` (ou son voisin) :
 - la copie gardée est relue sans téléchargement ;
 - l'`Image` ne reçoit qu'une adresse `file://`, jamais d'en-tête.
 
+**Codé sans émulateur** (coordinateur, 14 déc.) : le chef a remis le créneau à plus tard. Le code suit les points 2 à 4 ; le constat du `401` (point 1) et les captures de 13h à 13l se feront au créneau. Le test est `__tests__/annonce-affiche.test.js`. L'aide de l'affiche touchée est un texte nouveau, `app.annonces.afficheAide`.
+
 ### 3.5 Lot 13l : purge de `cache/bibliotheque` à la déconnexion (ajouté au visa, question 8)
 
 Ce dossier a le même défaut que `cache/apercu` : les copies d'un compte restent lisibles après sa déconnexion. Il contient les supports, les devoirs et les documents de la Bibliothèque (`documents/fichiers.js`).

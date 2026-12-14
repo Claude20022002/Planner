@@ -1,4 +1,4 @@
-// Rôle : décrit un fichier distant (poids avant téléchargement) et le rapatrie. Une coupure garde le morceau des liens signés ; une pièce jointe d'annonce repart de zéro (le serveur ne sert pas les plages).
+// Rôle : décrit un fichier distant (poids avant téléchargement) et le rapatrie. Une coupure garde le morceau des liens signés ; une pièce jointe d’annonce repart de zéro (le serveur ne sert pas les plages). L’affiche d’une annonce se lit depuis sa copie (lot 13k).
 import { entetesAuthentifies, planner, renouvelerJetons } from '../api/client';
 import { dossierApercu } from './dossier';
 import { apiPlanner } from '../config';
@@ -72,3 +72,15 @@ export const telechargerAnnonce = (id, taille, mime, surProgression) =>
     entetes: entetesAuthentifies,
     renouveler: renouvelerJetons,
   });
+
+/**
+ * L'affiche d'une annonce (avenant 6, lot 13k), comme celle de l'événement : la copie gardée, sinon un
+ * téléchargement par `telechargerAnnonce` si `autorisee`, sinon un refus `appui`. `<Image headers>` partait sans
+ * le jeton sur Android (401) : l'image ne se lit donc que depuis le fichier local.
+ */
+export const obtenirAfficheAnnonce = async (id, piece, autorisee = true) => {
+  const copie = copieAnnonce(id, piece.taille, piece.type);
+  if (copie) return copie;
+  if (!autorisee) throw new Error('appui');
+  return telechargerAnnonce(id, piece.taille, piece.type).promesse;
+};
