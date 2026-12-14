@@ -47,7 +47,7 @@ L'écran Alertes garde le dernier fil reçu. Hors réseau, il l'affiche avec « 
 - Après un échec, si la cause est `horsLigne` et qu'une copie existe : `charge` reçoit la copie, `garde` vaut la date de la copie, `cause` reste nul. Sinon, comportement d'aujourd'hui (une erreur de serveur n'utilise pas la copie : question 2).
 - `maintenant` reste l'heure du téléphone : les sections et les dates relatives (« hier », « 12 déc. ») sont celles d'aujourd'hui (question 3).
 - Avec `garde` : une ligne en tête du fil, « Hors connexion. Mis à jour à {{heure}}. », et « Réessayer » ; « Tout marquer comme lu » est masqué ; `toucher` ouvre l'écran mais n'envoie rien et ne change pas l'état local (question 4).
-- Le fichier a 177 lignes : la logique de copie va dans `garde.js` pour rester sous 200.
+- Le fichier a 144 lignes : la logique de copie va dans `garde.js` pour qu'il reste court (200 lignes au plus pour un écran).
 
 ### 3.3 Textes
 `alertes/liste.js`, français et anglais : `copie` (« Hors connexion. Mis à jour à {{heure}}. » / « Offline. Updated at {{heure}}. »). « Réessayer » : `app.tableau.reessayer`, qui existe.
