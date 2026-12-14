@@ -216,7 +216,7 @@ Test : `annonce` dans `evenement-fichiers.test.js` (ou son voisin) :
 - la copie gardée est relue sans téléchargement ;
 - l'`Image` ne reçoit qu'une adresse `file://`, jamais d'en-tête.
 
-**Codé sans émulateur** (coordinateur, 14 déc.) : le chef a remis le créneau à plus tard. Le code suit les points 2 à 4 ; le constat du `401` (point 1) et les captures de 13h à 13l se feront au créneau. Le test est `__tests__/annonce-affiche.test.js`. L'aide de l'affiche touchée est un texte nouveau, `app.annonces.afficheAide`.
+**Codé sans émulateur** (coordinateur, 14 déc.) : le chef a remis le créneau à plus tard. Le code suit les points 2 à 4 ; le constat du `401` (point 1) est noté « même cause que 13g » (`Image` avec en-têtes, constatée sur l'événement le 13 déc. ; coordinateur, 14 déc. : pas de retour à `ba819714`). Le créneau ne vérifie que l'affiche visible et ouverte dans l'aperçu, avec 13i et les captures de 13h à 13l. Le test est `__tests__/annonce-affiche.test.js`. L'aide de l'affiche touchée est un texte nouveau, `app.annonces.afficheAide`.
 
 ### 3.5 Lot 13l : purge de `cache/bibliotheque` à la déconnexion (ajouté au visa, question 8)
 

@@ -72,6 +72,7 @@ Le fichier du module [MOB-application.md](../plan/modules/MOB-application.md) es
 | N° | Question | Réponse | État |
 |---|---|---|---|
 | 1 à 10 | questions de l'avenant 6 | § 5 du plan | tranchées |
+| 12 | Constat du `401` de 13k | coordinateur : « même cause que 13g », sans retour à `ba819714` | tranchée |
 | 11 | Créneau d'émulateur (serveur de démo relancé, puis `hestim_pixel`, éditeur à fermer si besoin) | le chef : « plus tard » | en attente |
 
 ## État laissé
@@ -84,8 +85,7 @@ Le fichier du module [MOB-application.md](../plan/modules/MOB-application.md) es
 1. Au créneau d'émulateur, avec l'accord du chef et après avoir prévenu le coordinateur, préparer le poste :
    - relancer le serveur de démo depuis `mob-ab-c\backend` ;
    - lancer l'émulateur `hestim_pixel`.
-2. Constat de 13k : une annonce fictive avec une image jointe, posée par SQL dans `planner_mobabc` (question 9). Vérifier qu'elle s'affiche depuis la copie et qu'elle s'ouvre dans l'aperçu.
-   - Le `401` d'avant n'est plus observable sur le code actuel : pour le constater, il faut revenir à `ba819714`. Sinon, noter le constat comme « fait au 13g pour l'événement, même cause ».
+2. 13k : une annonce fictive avec une image jointe, posée par SQL dans `planner_mobabc` (question 9). Vérifier qu'elle s'affiche depuis la copie et qu'elle s'ouvre dans l'aperçu. Le `401` est noté « même cause que 13g » : pas de retour à `ba819714` (coordinateur, 14 déc.).
 3. Vérifier 13i à l'émulateur :
    - en Wi-Fi, puis sur données mobiles ;
    - réglage activé ;
