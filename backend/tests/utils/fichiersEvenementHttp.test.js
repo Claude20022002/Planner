@@ -1,6 +1,6 @@
 // Transport HTTP d'un fichier déjà autorisé, sans ouvrir de connexion à MySQL.
 import express from "express";
-import { envoyerFichierEvenement } from "../../routes/evenementFichiersRoutes.js";
+import { envoyerPieceJointe } from "../../utils/piecesJointesPrivees.js";
 
 const contenu = Buffer.from("0123456789");
 const empreinte = "a".repeat(64);
@@ -17,7 +17,7 @@ const envoyer = (headers) => {
         status(code) { this.code = code; return this; },
         end(corps) { this.corps = corps; return this; },
     };
-    return envoyerFichierEvenement(req, res, fichier);
+    return envoyerPieceJointe(req, res, fichier);
 };
 
 test.each([

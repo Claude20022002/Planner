@@ -1,26 +1,20 @@
 // Métadonnées et octets privés, lus après le contrôle de cible et écrits sous verrou.
-import { createHash } from "node:crypto";
 import { Transaction } from "sequelize";
 import { Evenement, EvenementFichier, Users } from "../../models/index.js";
 import { enTransaction } from "../../models/acces.js";
-import { LIBELLE_TYPES_IMAGES_PDF, TYPES_IMAGES, TYPES_IMAGES_PDF, verifierFichier } from "../../utils/fichiers.js";
+import { TYPES_IMAGES } from "../../utils/fichiers.js";
+import { ATTRIBUTS_PIECE_JOINTE, REGLES_PIECE_JOINTE, metadonneesPieceJointe, preparerPieceJointe } from "../../utils/piecesJointesPrivees.js";
 import { inclureHabilitations } from "../habilitations/roles.js";
 import { journaliser } from "../journalSecurite.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { peutGererFichiers, peutLireFichiers } from "./droitsFichiersEvenement.js";
 
-const ATTRIBUTS = ["rang", "nom", "type_mime", "taille"];
-const TAILLE_MAX = 5 * 1024 * 1024;
 const absent = () => new ErreurMetier("Événement ou fichier introuvable", 404);
 const interdit = () => new ErreurMetier("Seule l’administration habilitée pour cet événement peut gérer ses fichiers.", 403);
-const metadonnees = ({ rang, nom, type_mime, taille }) => ({ rang, nom, type: type_mime, taille });
 
 export const reglesDepot = (rang) => ({
-    types: rang === 0 ? TYPES_IMAGES : TYPES_IMAGES_PDF,
-    tailleMax: TAILLE_MAX,
-    libelle: "5 Mio au plus par fichier",
-    tailleLisible: "5 Mio",
-    libelleTypes: rang === 0 ? "PNG, JPEG ou WebP" : LIBELLE_TYPES_IMAGES_PDF,
+    ...REGLES_PIECE_JOINTE,
+    ...(rang === 0 && { types: TYPES_IMAGES, libelleTypes: "PNG, JPEG ou WebP" }),
 });
 
 const trouverEvenement = async (id, options) => {
@@ -43,11 +37,11 @@ const lire = (user, id, operation) =>
 
 export const fichiersDeLEvenement = (user, id) => lire(user, id, async (transaction) => {
     const lignes = await EvenementFichier.findAll({
-        where: { id_evenement: id }, attributes: ATTRIBUTS, order: [["rang", "ASC"]], transaction,
+        where: { id_evenement: id }, attributes: ATTRIBUTS_PIECE_JOINTE, order: [["rang", "ASC"]], transaction,
     });
     return {
-        affiche: lignes[0]?.rang === 0 ? metadonnees(lignes[0]) : null,
-        pieces_jointes: lignes.filter((f) => f.rang > 0).map(metadonnees),
+        affiche: lignes[0]?.rang === 0 ? metadonneesPieceJointe(lignes[0]) : null,
+        pieces_jointes: lignes.filter((f) => f.rang > 0).map(metadonneesPieceJointe),
     };
 });
 
@@ -69,14 +63,11 @@ const consigner = (contexte, evenement, user, id, rang, transaction) =>
 
 export const deposerFichierEvenement = async (user, id, rang, depot, contexte) => {
     if (!Number.isInteger(rang) || rang < 0 || rang > 5) throw new ErreurMetier("Choisissez le rang de l’affiche ou d’une des cinq pièces.", 400);
-    if (typeof depot.nom !== "string" || !depot.nom.trim()) throw new ErreurMetier("Indiquez le nom du fichier.", 400);
-    const fichier = verifierFichier(depot, reglesDepot(rang));
-    fichier.nom = fichier.nom.toWellFormed();
-    const empreinte = createHash("sha256").update(fichier.contenu).digest("hex");
+    const fichier = preparerPieceJointe(depot, reglesDepot(rang));
     return ecrire(user, id, async (transaction) => {
-        await EvenementFichier.upsert({ id_evenement: id, rang, ...fichier, empreinte }, { transaction });
+        await EvenementFichier.upsert({ id_evenement: id, rang, ...fichier }, { transaction });
         await consigner(contexte, "evenement_fichier_depose", user, id, rang, transaction);
-        return metadonnees({ rang, ...fichier });
+        return metadonneesPieceJointe({ rang, ...fichier });
     });
 };
 

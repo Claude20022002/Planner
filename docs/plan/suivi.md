@@ -6,6 +6,26 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 13 décembre 2026, 21 h 25 (coordinateur, soir)
+
+**Fusionnée** : **#518** (coordination de l'après-midi, `b4e612fd`), CI verte.
+
+**VSC-15, projets de filière** (`feat/vsc-15-projets-filiere`, locale, non poussée) : **lot du site accepté** (`6b7424f1`, fiche `8f8760b0`), relu, testé et commité par le coordinateur à la place de Codex. Il comprend la liste, le formulaire, la fiche imprimable, les pièces, la démo fictive et les parcours (13 sur 13 sur MySQL 8.4, après un correctif du parcours). La branche est **prête pour la PR**. Le chef appliquera la **migration 0117** au déploiement. Avant la fusion : la grille du § 9 des règles d'interface. Après #445 (R106) : la recette d'un compte qui n'a que la planification.
+
+**Version C** (`feat/mob-ab-c`, locale) : **13g accepté** (`8f97412f`, `35b9f599`, fiche `f8bf6517`). L'affiche et les pièces jointes d'un événement sont vues à l'émulateur (clair, sombre, 200 %), suite mobile verte (925 tests). L'affiche passe par le téléchargement authentifié : sur Android, `<Image>` part sans le jeton. La session a clos ; **l'avenant 6 (MOB-13) demande une session neuve** (prompt dans la fiche `2026-12-13-feat-mob-ab-c-4.md`). Il ajoute le lot **13k** (affiche des annonces, même défaut probable) et l'isolement de la copie gardée par école et par compte.
+
+**Poste** : émulateur arrêté ; Metro et le serveur de démo (5000) tournent encore, lancés par la session de la version C.
+
+## État au 13 décembre 2026, 20 h 16 (coordinateur, clôture)
+
+**Fusionnées** : **#515** proxy des dépôts BIB-07a (`1e0a2bab`, sans migration ; chemin natif éteint jusqu'à la recette du chef sur le trajet complet) ; **#517** filière de l'étudiant dans `GET /api/auth/me` (`a69d8092`) ; **#516** S1, affiche et pièces jointes d'un événement (`e2dc78b2`, **migration 0116 à appliquer par le chef**). Missions `bib-07a-proxy-depots` et S1 closes.
+
+**Version C** (`feat/mob-ab-c`, locale, non poussée) : 13a à 13f intégrés ; navigateur intégré fermé sur Planner ; pastille du Compte ; tuile Documents ; charte version 8 (`texte-mini`, `776cbc49`) ; **lot 12 fini** (échelle de la charte, 1 rem = 16 px, barre étroite : libellé de l'onglet actif seul), tête `9b7525fe` (fiche `docs/sessions/2026-12-13-feat-mob-ab-c-3.md`). Reste : 13g (écran de l'événement, contrat S1 sur `main`), puis l'avenant 6 ([MOB-13](missions/mob-13-logos-pieces-signature.md) : logos, pièces jointes sur données mobiles, signature), puis la recette de Cursor (360 dp à 200 % à revoir).
+
+**VSC-15, projets de filière** (`feat/vsc-15-projets-filiere`, locale) : plan visé par le chef (encadrant principal dès la V1, purge 90 jours après le dernier jalon sauf « garder », administration habilitée) ; **serveur accepté** (`b405319e`, migration 0117, 23 tests d'intégration). Reste : le lot du site (Codex), puis une PR. **VSC-15b** (livrables et équipes) ensuite, plan à écrire.
+
+**Poste** : avec l'émulateur, Metro et une suite de tests, la mémoire tombe à 0,4 Go et Android a redémarré deux fois : une seule suite lourde à la fois. **À voir** : Compte › Sur le web › Bibliothèque ouvre le serveur de démo en https.
+
 ## État au 13 décembre 2026, 13 h 15 (coordinateur)
 
 **Fusionnée** : **#513** (coordination du 13 déc., `e230dc70`), CI verte.
@@ -512,6 +532,7 @@ Qui travaille sur quoi, module par module. Tenu par le **coordinateur** ([organi
 | EDT | **EDT-03** (explication des refus et des conflits, plan validé le 5 déc.) ; EDT-02a fait (#391) | **l'ami du chef** | `feat/edt-03-explication-conflits` (`9adc1022`, locale) | lot 2 à lancer : fusionner `main`, comparer les champs du solveur au plan | coordinateur, 12 déc. soir : #391 fusionnée | [fiche](missions/edt-02a-edt-03-ami-du-chef.md) |
 | VIT | **VIT-09e** logos de Fahd (20 de sa planche 1 + `ia`, `ressources`, `suivi`, `jeux` ; `-petit` par lui), puis **VIT-32** avatars sur la vitrine | **Fahd** | à créer par lui | à faire (plan court au coordinateur) | — | [mission](missions/vit-09e-32-logos-avatars-fahd.md) |
 | ADM | **ADM-03b** données de l'école suivies depuis Odoo en continu (lot 6 de MOB-13) | **session Claude neuve**, à ouvrir par le chef (Fable 5.2, sinon Opus 5.5) | `doc/adm-03b-synchro-odoo` (dossier créé depuis `f133aeb1`) | plan à écrire, **au chef** ; questions A1 à A6 d'abord (école) ; migration à réserver le moment venu | 9 déc. : ouverte | [adm-03b](missions/adm-03b-synchro-odoo.md) |
+| VSC | **VSC-15b** livrables et équipes des projets de filière (plan seul, migration 0118) | Codex | `doc/vsc-15b-livrables-equipes` | plan en cours, **au chef** | 13 déc., 22 h 20 : remise | [fiche](missions/vsc-15b-livrables-equipes.md) |
 | MOB | **MOB-14** instance de démonstration du mobile sur le VPS, à part de la production (chef, 10 déc.) | **session Claude neuve**, à ouvrir par le chef (Fable 5.2, sinon Opus 5.5) | `doc/mob-14-demo-vps` (dossier créé depuis `06dc43a1`) | plan à écrire, **au chef** (serveur) ; aucune connexion au VPS par l'agent | 10 déc. : ouverte | [mob-14](missions/mob-14-demo-vps.md) |
 
 Hors chantier, PR ouvertes : #194 (essai PostgreSQL, brouillon), #193 (plan de parité avec OpenEduCat, fusion automatique), #242 (étude 15, modules vendables et packs), #168 (kit vidéo MKT-05 et MKT-09), #53 (vidéo promo, octobre). Fusionnées le 21 nov. : #222, #226, #232, #233, #191, #192, #221, #189 et #186 (8 h 33), puis #235, #228, #238, #239 (18 h 42 à 18 h 48), **#237 (20 h 21), #243 (VIT-18b, 20 h 58), #190 (22 h 46), #240 (UIX-11, 22 h 49), #246 (correction de `/ar/`, 23 h 27), #241 (QUA-10, 23 h 55), #245 (UIX-06c, 23 h 56), #247 (correctif d'UIX-11, 23 h 59)** ; le 22 nov. : **#169 (modèle économique, 0 h 58), #234 (études 13 et 14, 1 h 06), #250 (VIT-19, 8 h 52), #236 (VIT-11), #248 (plan de QJE-14), #249 (étude StudyLib), #244 (cache Maven), 9 h 28, #251 (UIX-10d, 9 h 38)** ; #188 fermée. La CI du site est de nouveau verte sur `main` depuis #246. La PR de coordination est #211.
@@ -563,7 +584,9 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0114 | S3 de l'avenant 4 de C : liens de l'école (Bibliothèque) ; réservée par le coordinateur le 10 déc. pour Codex ; **plan validé par le chef le 10 déc.** | réservée |
 | 0115 | VSC-03a, justificatifs d'absence (plan de l'ami du chef, `doc/vsc-03a-justificatifs`, question 17) ; réservée par le coordinateur le 10 déc., **plan validé par le chef le 10 déc.** | **sur `main`** (#478) |
 | 0116 | S1 de l'avenant 4 de C : affiche et pièces jointes d'un événement (`feat/edt-evenement-fichiers`, Codex) ; réservée par le coordinateur le 13 déc. ; plan court à viser par le chef | réservée |
-| 0117 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
+| 0117 | VSC-15, projets de filière (`feat/vsc-15-projets-filiere`) ; réservée par le coordinateur le 13 déc., **plan visé par le chef le 13 déc.** ; serveur et site acceptés (`b405319e`, `6b7424f1`), PR à ouvrir | réservée |
+| 0118 | VSC-15b, livrables et équipes des projets de filière (`doc/vsc-15b-livrables-equipes`, Codex) ; réservée par le coordinateur le 13 déc. ; plan à viser par le chef | réservée |
+| 0119 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
 
 ## Fonctions
 
@@ -768,6 +791,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [VSC-11](modules/VSC-vie-scolaire.md) | Mémoires et projets de fin d'études (sans VSC-02 depuis le 26 nov.) | 3 | M | à faire ; parité, placée le 26 nov. |  |
 | [VSC-12](modules/VSC-vie-scolaire.md) | Choix des options et matières facultatives | 5 | M | à faire ; parité, placée le 26 nov. |  |
 | [VSC-13](modules/VSC-vie-scolaire.md) | Discipline | 6 | M | à faire ; parité, placée le 26 nov. |  |
+| [VSC-15](modules/VSC-vie-scolaire.md) | Projets de filière (cours et projets annuels : PACTE, PIC…), jalons, vus dans l'app | libre | M | plan visé par le chef le 13 déc. (`feat/vsc-15-projets-filiere`, `e88e240b`) ; code après la fusion de S1 ; VSC-15b (livrables, équipes) ensuite |  |
 | [COU-10](modules/COU-espace-de-cours.md) | Cours en ligne | 4 | XL | à faire ; parité, placée le 26 nov. |  |
 | [COU-11](modules/COU-espace-de-cours.md) | Classe virtuelle | 4 | M | à faire ; parité, placée le 26 nov. |  |
 | [COU-12](modules/COU-espace-de-cours.md) | Annonces de l'école et de la classe, rallumées après revue | libre | M | fait : plafond de 20 courriels par jour par enseignant (#380, fusionnée le 7 déc.) | #380 |

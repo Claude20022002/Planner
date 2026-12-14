@@ -141,3 +141,7 @@ export const DemandeDocument = resolveur("DemandeDocument");
 export const EtapeDemandeDocument = resolveur("EtapeDemandeDocument");
 export const JustificatifAbsence = resolveur("JustificatifAbsence");
 export const JustificatifSeance = resolveur("JustificatifSeance");
+export const ProjetFiliere = resolveur("ProjetFiliere");
+export const JalonProjetFiliere = resolveur("JalonProjetFiliere");
+export const CibleProjetFiliere = resolveur("CibleProjetFiliere");
+export const FichierProjetFiliere = resolveur("FichierProjetFiliere");
