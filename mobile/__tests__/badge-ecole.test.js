@@ -27,6 +27,11 @@ test("ni vignette ni logo trop grand : 20 px était trop petit, 32 px trop grand
   expect(HAUTEUR_LOGO).toBeLessThan(32);
 });
 
+test("en thème sombre, le logo repose sur le blanc de la charte, et le clair ne gagne pas de plaque", () => {
+  expect(badge).toMatch(/sombre \? \{/);
+  expect(badge).toMatch(/THEMES\.clair\.couleurs\.cellule/);
+});
+
 test("le nom n'est écrit que sans logo, puisque le logo le porte déjà (« le titre se répète »)", () => {
   expect(badge).toMatch(/avecLogo \? \(/);
   expect(badge).toMatch(/\) : \(\s*<Text/);
