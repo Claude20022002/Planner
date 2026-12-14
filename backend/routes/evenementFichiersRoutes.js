@@ -2,7 +2,7 @@
 import { Router } from "express";
 import { requireAdmin } from "../middleware/roleMiddleware.js";
 import { lireDepot } from "../utils/depotFichier.js";
-import { enTetesTelechargement } from "../utils/fichiers.js";
+import { envoyerPieceJointe } from "../utils/piecesJointesPrivees.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { repondreErreur } from "../utils/erreurs.js";
 import { contexteDe } from "../services/journalSecurite.js";
@@ -37,30 +37,9 @@ router.get(LISTE, planification(async (req, res) => {
     res.set("Cache-Control", "private, no-store").json(await fichiersDeLEvenement(req.user, req.idEvenement));
 }));
 
-/** Répond avec la représentation autorisée, entière ou en une plage. */
-export const envoyerFichierEvenement = (req, res, fichier) => {
-    const etag = `"${fichier.empreinte}"`;
-    const condition = req.get("If-Range");
-    res.set({ ...enTetesTelechargement(fichier), ETag: etag, "Accept-Ranges": "bytes", "X-Content-Type-Options": "nosniff" });
-    const plage = /^bytes=(?:\d+-\d*|-\d+)$/i.test(req.get("Range") ?? "") && (!condition || condition === etag)
-        ? req.range(fichier.taille)
-        : null;
-    if (plage === -1) {
-        return res.status(416).set({ "Content-Range": `bytes */${fichier.taille}`, "Content-Length": "0" }).end();
-    }
-    if (Array.isArray(plage) && plage.length === 1) {
-        const [{ start, end }] = plage;
-        res.status(206).set({
-            "Content-Range": `bytes ${start}-${end}/${fichier.taille}`, "Content-Length": String(end - start + 1),
-        });
-        return res.end(fichier.contenu.subarray(start, end + 1));
-    }
-    return res.end(fichier.contenu);
-};
-
 router.get(FICHIER, planification(async (req, res) => {
     const fichier = await lireFichierEvenement(req.user, req.idEvenement, req.rangFichier);
-    envoyerFichierEvenement(req, res, fichier);
+    envoyerPieceJointe(req, res, fichier);
 }));
 
 router.put(

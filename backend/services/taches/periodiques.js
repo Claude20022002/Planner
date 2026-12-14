@@ -12,6 +12,7 @@ import { etablissementsServis } from "../../middleware/etablissementMiddleware.j
 import { purgerLecturesSupports } from "../cours/lecturesSupports.js";
 import { purgerQuestionsClasse } from "../cours/questions/purge.js";
 import { purgerJustificatifs } from "../absences/conservation.js";
+import { purgerProjetsFiliere } from "../vieScolaire/conservationProjetsFiliere.js";
 
 // Un verrou MySQL vaut pour tout le serveur de bases : le nom de la base évite qu'une base de test
 // et la production, sur le même serveur, se bloquent l'une l'autre (64 caractères au plus)
@@ -44,6 +45,15 @@ const aSonTour = (travail) => {
     const tour = file.then(travail, travail);
     file = tour.catch(() => {});
     return tour;
+};
+
+/** VSC-15 : passage dans chaque école, y compris pour les projets encore en brouillon. */
+export const purgerProjetsFiliereDesEcoles = async (maintenant = new Date()) => {
+    for (const ecole of etablissementsServis()) {
+        await passage("purge-projets-filiere", () => dansEtablissement(ecole, () =>
+            purgerProjetsFiliere(maintenant).catch(() => { throw new Error("purge des projets de filière indisponible"); })
+        ), (n) => n ? `projets de filière expirés supprimés (${n})` : null, ecole.sequelize);
+    }
 };
 
 /**

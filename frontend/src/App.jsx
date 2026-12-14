@@ -38,6 +38,7 @@ const Connexion = lazy(() => import('./pages/Connexion'));
 // Mot de passe oublié, réinitialisation, changement : routes/motDePasse.jsx
 const Accueil = lazy(() => import('./pages/Accueil'));
 const Annonces = lazy(() => import('./pages/Annonces'));
+const ProjetsFiliere = lazy(() => import('./pages/ProjetsFiliere'));
 // Offres de stage (STA-01) : la liste et le formulaire, puis la fiche partagée sans compte
 const OffresStage = lazy(() => import('./pages/offres-stage/OffresStage'));
 const OffreStagePublique = lazy(() => import('./pages/OffreStagePublique'));
@@ -314,6 +315,11 @@ export default function App() {
           <Route path="/annonces/:id" element={
             <PrivateRoute>
               <AppPage><Annonces /></AppPage>
+            </PrivateRoute>
+          } />
+          <Route path="/projets-filiere/:id?" element={
+            <PrivateRoute>
+              <AppPage><ProjetsFiliere /></AppPage>
             </PrivateRoute>
           } />
           <Route path="/offres-stage" element={

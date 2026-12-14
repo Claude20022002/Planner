@@ -9,13 +9,17 @@ import { useAuth } from '../contexts/AuthContext';
 import { construireApplications, filtrerApplications } from '../components/applications/catalogue';
 import EnteteApplications from '../components/applications/EnteteApplications';
 import GrilleApplications from '../components/applications/GrilleApplications';
+import { useAccesProjets } from '../components/projets-filiere/useAccesProjets';
 
 export default function Applications() {
   const { user } = useAuth();
   const { t } = useTranslation();
   const [recherche, setRecherche] = useState('');
   const champRecherche = useRef(null);
-  const catalogue = construireApplications(navigationFor(user));
+  const accesProjets = useAccesProjets(user);
+  const navigation = navigationFor(user);
+  if (accesProjets) navigation.push({ items: [{ key: 'projetsFiliere.titre', path: '/projets-filiere' }] });
+  const catalogue = construireApplications(navigation);
   const applications = filtrerApplications(catalogue, recherche, t);
   const effacerRecherche = () => {
     setRecherche('');

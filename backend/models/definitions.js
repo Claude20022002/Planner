@@ -90,6 +90,7 @@ import { AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve, TuteurStage, Con
 // Documents vérifiables (migration 0094, DOC-01)
 import { ModeleDocument, DocumentDelivre, DemandeDocument, EtapeDemandeDocument, relierDocuments } from "./documents.js";
 import { JustificatifAbsence, JustificatifSeance, relierJustificatifs } from "./justificatifs.js";
+import { ProjetFiliere, JalonProjetFiliere, CibleProjetFiliere, FichierProjetFiliere } from "./projetsFiliere.js";
 
 // ==================== RELATIONS USER ====================
 
@@ -656,6 +657,8 @@ relierDocuments({ Users });
 // Justificatifs d'absence (migration 0115, VSC-03a)
 relierJustificatifs({ Users, Affectation });
 
+CibleProjetFiliere.belongsTo(ProjetFiliere, { as: "projet", foreignKey: "id_projet", constraints: false });
+
 // Rôles et portées (migration 0108, ADM-01)
 relierHabilitations({ Users, ResponsableFiliere, RoleCompte, PorteeRole, Filiere });
 
@@ -759,4 +762,5 @@ export {
     TuteurStage, ConventionStage, PresenceStage, JalonStage,
     ModeleDocument, DocumentDelivre, DemandeDocument, EtapeDemandeDocument,
     JustificatifAbsence, JustificatifSeance,
+    ProjetFiliere, JalonProjetFiliere, CibleProjetFiliere, FichierProjetFiliere,
 };
