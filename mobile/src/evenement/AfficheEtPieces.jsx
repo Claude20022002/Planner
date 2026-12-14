@@ -1,4 +1,4 @@
-// Rôle : affiche et pièces jointes d'un événement (lot 13g) : l'affiche en tête, touchée elle s'ouvre dans l'aperçu ; une ligne par pièce (nom, type, poids), qui ouvre l'aperçu. Sur données mobiles, rien ne part sans appui (avenant 6, lot 13i).
+// Rôle : affiche et pièces jointes d'un événement (lot 13g) : l'affiche en tête, touchée elle s'ouvre dans l'aperçu ; une ligne par pièce (nom, type, poids), qui ouvre l'aperçu. Sur données mobiles, rien ne part sans appui (avenant 6, lot 13i). Les lignes des pièces servent aussi aux projets (lot 13m) : la copie et la route sont données par l'écran.
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import FileText from 'lucide-react-native/icons/file-text';
@@ -9,7 +9,7 @@ import { useTheme } from '../theme';
 import AfficheGardee from '../ui/AfficheGardee';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
-import { copieFichierEvenement, detailFichier, obtenirAffiche, routeApercu } from './fichiers';
+import { detailFichier, obtenirAffiche, routeApercu } from './fichiers';
 
 /** L'affiche en pleine largeur, lue depuis sa copie locale (ui/AfficheGardee.jsx). */
 export function Affiche({ id, affiche, libelle, aide, ouvrir }) {
@@ -26,20 +26,23 @@ export function Affiche({ id, affiche, libelle, aide, ouvrir }) {
   );
 }
 
-/** Une ligne par pièce jointe : icône, nom, puis « PDF, 1 Ko » ; sur données mobiles, « Télécharger (1 Ko) » si elle n'est pas gardée. */
-export function PiecesJointes({ id, pieces, aide, ouvrir }) {
+/**
+ * Une ligne par pièce jointe : icône, nom, puis « PDF, 1 Ko » ; sur données mobiles, « Télécharger (1 Ko) » si elle n'est pas gardée.
+ * `copie(piece)` dit si la pièce est déjà sur le téléphone, `route(piece)` donne la route de l'aperçu (lot 13m).
+ */
+export function PiecesJointes({ pieces, aide, ouvrir, copie, route }) {
   const { couleurs } = useTheme();
   const { t } = useTranslation();
   const mode = useModeTelechargement();
   return pieces.map((piece) => {
     const detail = detailFichier(piece);
     const image = typeof piece.type === 'string' && piece.type.startsWith('image/');
-    const aTelecharger = mode === 'appui' && !copieFichierEvenement(id, piece.rang, piece.taille, piece.type);
+    const aTelecharger = mode === 'appui' && !copie(piece);
     const telecharger = aTelecharger ? t('app.pieces.telecharger', { taille: formatTaille(Number(piece.taille)) }) : null;
     return (
       <Appui
         key={piece.rang}
-        onPress={() => ouvrir(routeApercu(id, piece))}
+        onPress={() => ouvrir(route(piece))}
         accessibilityRole="button"
         accessibilityLabel={[piece.nom, detail, telecharger].filter(Boolean).join(', ')}
         accessibilityHint={aide}

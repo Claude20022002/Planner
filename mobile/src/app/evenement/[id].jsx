@@ -14,7 +14,7 @@ import X from 'lucide-react-native/icons/x';
 import Ecran from '../../board/Ecran';
 import { planner } from '../../api/client';
 import { Affiche, PiecesJointes } from '../../evenement/AfficheEtPieces';
-import { chargerFichiersEvenement } from '../../evenement/fichiers';
+import { chargerFichiersEvenement, copieFichierEvenement, routeApercu } from '../../evenement/fichiers';
 import { estInvitation, etatInscription, lireDescription } from '../../evenement/lire';
 import { textesEvenement } from '../../evenement/textes';
 import { ouvrirAdresse } from '../../espaces/ouvrir';
@@ -155,7 +155,13 @@ export default function Evenement() {
 
             {fichiers?.pieces.length ? (
               <Ligne icone={Paperclip} titre={tx.piecesJointes}>
-                <PiecesJointes id={id} pieces={fichiers.pieces} aide={tx.pieceAide} ouvrir={ouvrir} />
+                <PiecesJointes
+                  pieces={fichiers.pieces}
+                  aide={tx.pieceAide}
+                  ouvrir={ouvrir}
+                  copie={(piece) => copieFichierEvenement(id, piece.rang, piece.taille, piece.type)}
+                  route={(piece) => routeApercu(id, piece)}
+                />
               </Ligne>
             ) : null}
 
