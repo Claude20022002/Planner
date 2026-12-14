@@ -16,6 +16,9 @@ export const ProjetFiliere = sequelize.define("ProjetFiliere", {
     description: { type: DataTypes.TEXT, allowNull: false },
     etat: { type: DataTypes.ENUM("brouillon", "publie"), allowNull: false, defaultValue: "brouillon" },
     garder: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+    mode_livrable: DataTypes.ENUM("individuel", "groupe"),
+    taille_equipe: DataTypes.INTEGER.UNSIGNED,
+    date_limite_equipes: DataTypes.DATEONLY,
 }, { tableName: "ProjetsFiliere" });
 
 export const JalonProjetFiliere = sequelize.define("JalonProjetFiliere", {
@@ -24,6 +27,7 @@ export const JalonProjetFiliere = sequelize.define("JalonProjetFiliere", {
     titre: { type: DataTypes.STRING, allowNull: false },
     description: DataTypes.TEXT,
     date_jalon: { type: DataTypes.DATEONLY, allowNull: false },
+    type_livrable: DataTypes.ENUM("fichier", "presentation", "lien"),
 }, { tableName: "JalonsProjetFiliere", timestamps: false });
 
 export const CibleProjetFiliere = sequelize.define("CibleProjetFiliere", {

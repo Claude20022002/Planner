@@ -91,6 +91,9 @@ import { AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve, TuteurStage, Con
 import { ModeleDocument, DocumentDelivre, DemandeDocument, EtapeDemandeDocument, relierDocuments } from "./documents.js";
 import { JustificatifAbsence, JustificatifSeance, relierJustificatifs } from "./justificatifs.js";
 import { ProjetFiliere, JalonProjetFiliere, CibleProjetFiliere, FichierProjetFiliere } from "./projetsFiliere.js";
+import {
+    EquipeProjetFiliere, MembreEquipeProjetFiliere, RenduProjetFiliere, FichierRenduProjetFiliere, relierLivrablesProjets,
+} from "./livrablesProjetsFiliere.js";
 
 // ==================== RELATIONS USER ====================
 
@@ -658,6 +661,7 @@ relierDocuments({ Users });
 relierJustificatifs({ Users, Affectation });
 
 CibleProjetFiliere.belongsTo(ProjetFiliere, { as: "projet", foreignKey: "id_projet", constraints: false });
+relierLivrablesProjets({ ProjetFiliere, JalonProjetFiliere });
 
 // Rôles et portées (migration 0108, ADM-01)
 relierHabilitations({ Users, ResponsableFiliere, RoleCompte, PorteeRole, Filiere });
@@ -763,4 +767,5 @@ export {
     ModeleDocument, DocumentDelivre, DemandeDocument, EtapeDemandeDocument,
     JustificatifAbsence, JustificatifSeance,
     ProjetFiliere, JalonProjetFiliere, CibleProjetFiliere, FichierProjetFiliere,
+    EquipeProjetFiliere, MembreEquipeProjetFiliere, RenduProjetFiliere, FichierRenduProjetFiliere,
 };
