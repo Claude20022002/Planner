@@ -6,6 +6,7 @@ import request from "supertest";
 import app from "../../app.js";
 import sequelize from "../../config/db.js";
 import { down, up } from "../../migrations/0117-projets-filiere.js";
+import { down as retirerLivrables, up as ajouterLivrables } from "../../migrations/0118-livrables-projets-filiere.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { urlMasquee } from "../../middleware/loggerMiddleware.js";
 import {
@@ -71,10 +72,12 @@ afterAll(closeDatabase);
 test("migration neuve et sur base existante, remontée rejouable et descente protégée", async () => {
     const queryInterface = sequelize.getQueryInterface();
     expect(await queryInterface.tableExists("ProjetsFiliere")).toBe(true);
+    await retirerLivrables({ queryInterface });
     await down({ queryInterface });
     expect(await queryInterface.tableExists("ProjetsFiliere")).toBe(false);
     await up({ queryInterface });
     await up({ queryInterface });
+    await ajouterLivrables({ queryInterface });
     const { id_filiere, id_annee, id_cours, titre, description } = corps();
     const donnees = { id_filiere, id_annee, id_cours, titre, description };
     await expect(ProjetFiliere.create({ ...donnees, nom_projet_annuel: "Deux rattachements" })).rejects.toThrow();
