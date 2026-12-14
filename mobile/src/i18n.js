@@ -478,6 +478,10 @@ const fr = {
       pieceJointe: 'Ouvrir la pièce jointe',
       pieceJointeAide: 'Elle s’ouvre dans l’application.',
     },
+    signature: {
+      lue: 'Signé : {{signature}}',
+      roles: { admin: 'Administration', enseignant: 'Enseignant', personnel: 'Personnel', etudiant: 'Étudiant' },
+    },
     stages: {
       titre: 'Offres de stage',
       resume: 'Les stages et les alternances proposés aux étudiants, par filière.',
@@ -1195,6 +1199,10 @@ const en = {
       horsLigne: 'No connection: this announcement will show when you are back online.',
       pieceJointe: 'Open the attachment',
       pieceJointeAide: 'It opens in the app.',
+    },
+    signature: {
+      lue: 'Signed: {{signature}}',
+      roles: { admin: 'Administration', enseignant: 'Teacher', personnel: 'Staff', etudiant: 'Student' },
     },
     stages: {
       titre: 'Internship offers',

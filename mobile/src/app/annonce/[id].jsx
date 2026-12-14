@@ -1,4 +1,4 @@
-// Rôle : une annonce, texte complet, affiche (image jointe) montrée en entier ou pièce jointe PDF. L'accusé de lecture part à l'ouverture.
+// Rôle : une annonce, texte complet, affiche (image jointe) montrée en entier ou pièce jointe PDF. L'accusé de lecture part à l'ouverture. L'auteur signe en bloc final (avenant 6, lot 13j).
 import { useEffect, useState } from 'react';
 import { Image, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -16,6 +16,18 @@ import Icone from '../../ui/Icone';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 import TexteAvecLiens from '../../ui/TexteAvecLiens';
 import { jourEtHeure } from '../../quand';
+import { signatureDe, signatureLue } from '../../annonces/signature';
+
+/** Le bloc final : le nom de l'auteur, puis son rôle, lus en une fois (avenant 6, lot 13j) */
+function Signature({ signature }) {
+  const { t } = useTranslation();
+  return (
+    <View className="mt-4 border-t border-filet pt-3" accessible accessibilityLabel={signatureLue(signature, t)}>
+      <Text className="font-demi text-base text-lettre">{signature.nom}</Text>
+      {signature.role ? <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{signature.role}</Text> : null}
+    </View>
+  );
+}
 
 /** Une image jointe est l'affiche de l'annonce : montrée en entier sous le texte, sans passer par le site */
 const estAffiche = (piece) => typeof piece?.type === 'string' && piece.type.startsWith('image/');
@@ -77,7 +89,9 @@ export default function Annonce() {
     <BoutonEntete icone={X} libelle={t('app.commun.fermer')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/alertes'))} />
   );
   const date = annonce ? jourEtHeure(annonce.date, i18n.language, { weekday: 'short', day: 'numeric', month: 'short' }) : '';
-  const meta = annonce ? [annonce.auteur ? `${annonce.auteur.prenom} ${annonce.auteur.nom}` : null, annonce.cible, date].filter(Boolean) : [];
+  // L'auteur signe au bas de l'annonce, plus en tête (chef, 13 déc.)
+  const meta = annonce ? [annonce.cible, date].filter(Boolean) : [];
+  const signature = annonce ? signatureDe(annonce.auteur, t) : null;
 
   return (
     <Ecran titre={t('app.annonces.titre')} retour={retour} espaces={false}>
@@ -119,6 +133,7 @@ export default function Annonce() {
                 <Text className="font-texte text-sm text-lettre-attenuee">{t('app.annonces.pieceJointeAide')}</Text>
               </View>
             ) : null}
+            {signature ? <Signature signature={signature} /> : null}
           </View>
         </ScrollView>
       ) : null}
