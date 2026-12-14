@@ -14,6 +14,7 @@ import { copieFichierEvenement, telechargerFichierEvenement } from '../evenement
 import { copieFichierProjet, telechargerFichierProjet } from '../projets/fichiers';
 import { poidsConnu } from '../bibliotheque/lire';
 import { formaterPoids, modeDuType } from '../apercu/signatures';
+import { useModeTelechargement } from '../apercu/reseau';
 import Lecteur from '../documents/Lecteur';
 import { ouvrirAvec } from '../documents/fichiers';
 import { useTheme } from '../theme';
@@ -65,7 +66,9 @@ export default function Apercu() {
   const [erreur, setErreur] = useState(false);
   // Le lien d'un document de la Bibliothèque donne son poids : avant sa réponse, rien n'est encore « inconnu »
   const [lienLu, setLienLu] = useState(false);
+  const reseau = useModeTelechargement();
   const annulation = useRef(null);
+  const tente = useRef(false);
   const coupure = useRef(null);
 
   useEffect(() => {
@@ -141,6 +144,13 @@ export default function Apercu() {
     if (fichier) montrer(fichier);
     else if (!sansPoids) telecharger();
   };
+
+  // Pièce de projet : sur Wi-Fi (ou « Toujours télécharger »), le téléchargement part une fois ; annulé ou en échec, le bouton reste (lot 13r)
+  useEffect(() => {
+    if (source !== 'projet' || reseau !== 'auto' || fichier || erreur || tente.current) return;
+    tente.current = true;
+    telecharger();
+  }, [source, reseau, fichier, erreur]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const retour = (
     <BoutonEntete
