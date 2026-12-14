@@ -78,6 +78,16 @@ Décision du chef (écart 1 du constat). Plan `mob-ab-c-lot-13q-fil-alertes-gard
 - Tests : `alertes-garde.test.js` (7 cas, dont la phrase du jour, de la veille et d'un jour plus ancien, et la purge par `viderCache`), `alertes-ecran.test.js` (15 cas, 5 neufs) ; `alertes-fil`, `textes-humains`, `echelle`, `refus`, `mise-en-page` verts ; ESLint sans erreur ; neutralité propre. Pas de suite complète.
 - **Non vérifié** à l'émulateur : au prochain créneau, avec 13p et 13r (couper le serveur après un premier chargement, relire hors réseau, puis se déconnecter).
 
+- **Point connu** (relecture du coordinateur) : `garderFil` part sans être attendu après la réponse du serveur. Si la déconnexion tombe entre la réponse et l'écriture, la copie pourrait survivre à `viderCache`. Risque faible, et la clé est par compte.
+
+## Lot 13r : le PDF d'un projet suit la règle réseau de l'affiche
+
+Décision du chef (écart 3 du constat). Plan `mob-ab-c-lot-13r-pdf-projet-reseau.md` (commits `0159fcb6`, validé `8a505504`) ; code dans le commit « Lot 13r ».
+- `app/apercu.jsx` seul (217 puis 227 lignes) : pour `source === 'projet'`, si `useModeTelechargement()` rend `'auto'` et qu'il n'y a ni copie ni erreur, `telecharger()` part une fois (garde `useRef`) ; la lecture s'ouvre ensuite comme après l'appui. Annulé ou en échec : le bouton reste, rien ne repart. Aucun texte neuf.
+- **Pas de plafond de taille** : la règle du 13i n'en a pas (lu dans `apercu/reseau.js`, `AfficheGardee.jsx`, écran d'annonce), donc le PDF de projet n'en a pas non plus. Si le chef veut un plafond, il vaudrait pour toutes les pièces, dans un lot à part. Le plan disait « taille connue » : le départ ne la demande pas (le bouton ne la demande pas non plus).
+- Tests : `apercu-projet-reseau.test.js` (7 cas : Wi-Fi une seule fois puis lecture, données mobiles et bouton, réseau d'abord inconnu, annulation, échec, copie déjà là, autre source inchangée) ; `projets-ecrans`, `projets-fichiers`, `textes-humains`, `echelle` verts ; ESLint sans erreur ; neutralité propre. Pas de suite complète.
+- **Non vérifié** à l'émulateur : au prochain créneau, avec 13p et 13q (Wi-Fi : le PDF de 4,0 Mo part seul ; données mobiles : bouton).
+
 ## Constat à l'émulateur (14 déc., Android 1080 × 2400, Expo Go, serveur de démo sur le port 5000)
 
 Compte de démo : l'étudiant du groupe 4A IIIA. Données fictives posées par SQL dans `planner_mobabc` : une annonce avec affiche PNG (64 Ko), six notifications d'âges différents, un projet publié avec trois jalons et une pièce PDF de 4,0 Mo. Rien de tout cela n'est dans le dépôt.
@@ -115,15 +125,16 @@ Captures : `..\travaux-planner\captures\mob-13-avenant-6\` (35 fichiers, hors du
 
 ## État laissé
 
-- État des fonctions, pour `suivi.md` (le coordinateur le reporte) : MOB-13, avenant 6 et lots 13m, 13n, 13o → **code fait et vérifié à l'émulateur** (13i, 13k, 13l, 13m, 13n, 13o) ; restent les écarts ci-dessus, dont le 1 (fil hors réseau) à trancher.
+- État des fonctions, pour `suivi.md` (le coordinateur le reporte) : MOB-13, avenant 6 et lots 13m, 13n, 13o → **code fait et vérifié à l'émulateur** (13i, 13k, 13l, 13m, 13n, 13o) ; lots 13p, 13q, 13r **codés, tests ciblés verts, non vérifiés à l'émulateur** ; restent les autres écarts ci-dessus (1 et 3 traités par 13q et 13r).
 - Émulateur et serveur de démo arrêtés (Metro non touché, il tourne toujours). Les données fictives restent dans `planner_mobabc` (base locale de démo).
 - Branche non poussée : tous les commits de la session, depuis `ec5b5f6e`.
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture du coordinateur, puis push et PR par le chef.
-2. Le chef tranche les écarts du constat, surtout le 1 (cache du fil d'alertes hors réseau) et le 3 (PDF d'un projet d'office sur Wi-Fi ?) ; chacun devient un petit lot avec son plan court.
-3. Proposer au chef le champ « type » des notifications côté serveur (lot serveur).
+1. Relecture du coordinateur de 13r, puis push et PR par le chef.
+2. Prochain créneau d'émulateur (accord du chef, coordinateur prévenu) : captures de 13p (clair et sombre), vérification de 13q et de 13r.
+3. Le chef tranche les autres écarts du constat (logo HESTIM en thème sombre, icône de la tuile Projets, etc.) ; chacun devient un petit lot avec son plan court.
+4. Proposer au chef le champ « type » des notifications côté serveur (lot serveur).
 
 ## Commandes pour le chef de projet
 
@@ -144,7 +155,8 @@ mob-ab-c-lot-13n-planning-deux-vues.md, mob-ab-c-lot-13o-notifications.md,
 et la fiche docs/sessions/2026-12-14-feat-mob-ab-c-2.md.
 Fait : avenant 6 (13h à 13l) et lots 13m, 13n, 13o codés et commités (jusqu'à d227bc71), suite mobile verte (135 suites, 1060 tests).
 Fait : le créneau d'émulateur du 14 déc. (constat dans la fiche, § « Constat à l'émulateur », 35 captures hors dépôt) ; émulateur et serveur arrêtés.
-Reste : la relecture du coordinateur, les décisions du chef sur les écarts de la fiche (surtout le fil d'alertes sans cache hors réseau),
+Fait : lots 13p (bandeau), 13q (fil gardé), 13r (PDF de projet sur Wi-Fi), tests ciblés verts, non vus à l'émulateur.
+Reste : la relecture de 13r par le coordinateur, un créneau d'émulateur pour 13p, 13q et 13r, les décisions du chef sur les autres écarts de la fiche,
 et le champ « type » des notifications côté serveur, à proposer au chef.
 Si un correctif est décidé : plan court d'abord, visé, puis un test de régression par correctif.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ; git add <fichiers> ;
