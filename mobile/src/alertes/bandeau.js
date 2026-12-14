@@ -1,4 +1,4 @@
-// Rôle : retrouver le jour des changements de séance à partir des notifications actuelles.
+// Rôle : retrouver le jour des changements de séance à partir des notifications actuelles ; rend aussi la date, le cours et le message pour la carte du bandeau (lot 13p).
 import { maintenantEcole } from '../../../shared/dates.js';
 import { toLocalISODate } from '../../../shared/session.js';
 import { ecranDeLien } from './liens';
@@ -48,6 +48,10 @@ export function changementsProches(alertes, maintenant = maintenantEcole()) {
       id: alerte.id_notification,
       type,
       jour,
+      // Le jour que dit le titre (aujourd'hui ou demain), pour la tuile de date
+      date: jour === 'aujourdhui' ? aujourdhui : demain,
+      cours: cours.join(' : '),
+      message,
       detail: [cours.join(' : '), message].filter(Boolean).join('. '),
       ecran: ecranDeLien('/emploi-du-temps?date=' + dateCible),
     }];
