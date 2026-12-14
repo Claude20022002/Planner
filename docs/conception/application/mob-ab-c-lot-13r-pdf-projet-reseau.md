@@ -7,7 +7,7 @@
 | Origine | constat à l'émulateur du 14 déc. (écart 3 : sur Wi-Fi, le PDF d'un projet attend un appui) ; décision du chef, relayée par le coordinateur le même jour |
 | Taille | **S** ; client seul : ni migration, ni serveur, ni nouvelle dépendance |
 | Rédigé | le 2026-12-14, session Claude, sur `5f42fbb0` |
-| **Validé** | en attente du visa du coordinateur (les propositions du § 5 sont à confirmer) |
+| **Validé** | coordinateur, 14 déc. : les quatre propositions du § 5 retenues, avec la condition du § 6 |
 
 ## 1. Objet et critère de « terminé »
 
@@ -65,3 +65,7 @@ Serveur ; la fiche du projet (elle ne télécharge rien au chargement : seul l'�
 | 2 | Où part le téléchargement : à l'ouverture de l'écran Document (après le toucher de la pièce), ou dès l'ouverture de la fiche du projet pour toutes les pièces ? | À l'ouverture de l'écran Document : l'étudiant a déjà choisi la pièce, et la fiche ne télécharge pas des PDF qu'il n'ouvrira peut-être pas. |
 | 3 | Une fois téléchargé sur Wi-Fi, la lecture s'ouvre-t-elle toute seule ? | Oui, comme après l'appui du bouton : l'étudiant a touché la pièce pour la lire. |
 | 4 | Annulation ou échec : relancer tout seul ? | Non : le bouton reste, la reprise se fait à l'appui (le `.part` est gardé). |
+
+## 6. Condition du coordinateur : plafond de taille
+
+Le coordinateur demande que le PDF de projet suive aussi un éventuel plafond de taille de la règle du 13i. Lu le 14 déc. dans `apercu/reseau.js`, `ui/AfficheGardee.jsx` et l'écran d'une annonce : **la règle du 13i n'a aucun plafond de taille** (seuls comptent le réseau et le réglage « Toujours télécharger »). Le PDF de projet n'en reçoit donc pas non plus, quel que soit son poids (4,0 Mo à l'émulateur). Point à reporter dans la fiche de session ; si le chef veut un plafond, il vaudrait pour toutes les pièces, dans un lot à part.
