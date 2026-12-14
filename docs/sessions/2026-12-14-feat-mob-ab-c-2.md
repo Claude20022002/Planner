@@ -71,6 +71,13 @@ Demande du chef, relayée par le coordinateur. Plan `mob-ab-c-lot-13p-bandeau-ch
 - **Non vérifié** : rien à l'émulateur. La capture du bandeau en clair et en sombre se fera au prochain créneau, avec 13q et 13r (coordinateur, 14 déc.). Le droite-à-gauche réel attend l'arabe (lot 11) : la tuile et la pastille sont à `end`, le chevron est retourné si `I18nManager.isRTL`.
 - Suite décidée par le chef : lots 13q (fil d'Alertes gardé en mémoire, effacé à la déconnexion) et 13r (PDF d'un projet sur la règle réseau du 13i), un plan court chacun à soumettre au coordinateur.
 
+## Lot 13q : le fil d'Alertes gardé sur le téléphone
+
+Décision du chef (écart 1 du constat). Plan `mob-ab-c-lot-13q-fil-alertes-garde.md`, validé par le coordinateur avec une retouche (le jour dans la ligne d'une copie qui n'est pas d'aujourd'hui) ; code dans le commit « Lot 13q ».
+- `alertes/garde.js` (neuf), `alertes/liste.js` (phrases fr et en), `app/alertes.jsx` (144 puis 163 lignes).
+- Tests : `alertes-garde.test.js` (7 cas, dont la phrase du jour, de la veille et d'un jour plus ancien, et la purge par `viderCache`), `alertes-ecran.test.js` (15 cas, 5 neufs) ; `alertes-fil`, `textes-humains`, `echelle`, `refus`, `mise-en-page` verts ; ESLint sans erreur ; neutralité propre. Pas de suite complète.
+- **Non vérifié** à l'émulateur : au prochain créneau, avec 13p et 13r (couper le serveur après un premier chargement, relire hors réseau, puis se déconnecter).
+
 ## Constat à l'émulateur (14 déc., Android 1080 × 2400, Expo Go, serveur de démo sur le port 5000)
 
 Compte de démo : l'étudiant du groupe 4A IIIA. Données fictives posées par SQL dans `planner_mobabc` : une annonce avec affiche PNG (64 Ko), six notifications d'âges différents, un projet publié avec trois jalons et une pièce PDF de 4,0 Mo. Rien de tout cela n'est dans le dépôt.
