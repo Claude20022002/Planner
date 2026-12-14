@@ -7,7 +7,7 @@
 | Origine | constat à l'émulateur du 14 déc. (écart 1 : hors réseau, l'écran Alertes est vide) ; décision du chef, relayée par le coordinateur le même jour |
 | Taille | **S** ; client seul : ni migration, ni serveur, ni nouvelle dépendance ; contenu des alertes et des annonces de l'étudiant, gardé comme le tableau et les projets |
 | Rédigé | le 2026-12-14, session Claude, sur `e90567ca` |
-| **Validé** | en attente du visa du coordinateur (les propositions du § 5 sont à confirmer) |
+| **Validé** | coordinateur, 14 déc. ; les sept propositions du § 5 retenues, avec une retouche au point 1 : si la copie ne date pas d'aujourd'hui, la ligne donne aussi le jour |
 
 ## 1. Objet et critère de « terminé »
 
@@ -15,7 +15,7 @@ L'écran Alertes garde le dernier fil reçu. Hors réseau, il l'affiche avec « 
 
 **Terminé quand :**
 - un chargement réussi garde le fil (alertes et annonces) sur le téléphone ;
-- hors réseau, avec une copie : le fil s'affiche, une ligne dit l'heure de la copie, « Réessayer » relance la lecture ;
+- hors réseau, avec une copie : le fil s'affiche, une ligne dit l'heure de la copie (et son jour si ce n'est pas aujourd'hui), « Réessayer » relance la lecture ;
 - hors réseau, sans copie : l'écran d'aujourd'hui, inchangé ;
 - sur la copie, une ligne touchée ouvre son écran mais ne part pas en lue (la demande échouerait), et « Tout marquer comme lu » n'est pas proposé ;
 - à la déconnexion et au changement d'école, la copie est effacée ;
@@ -46,14 +46,19 @@ L'écran Alertes garde le dernier fil reçu. Hors réseau, il l'affiche avec « 
 - Après un chargement réussi : `garderFil(...)`.
 - Après un échec, si la cause est `horsLigne` et qu'une copie existe : `charge` reçoit la copie, `garde` vaut la date de la copie, `cause` reste nul. Sinon, comportement d'aujourd'hui (une erreur de serveur n'utilise pas la copie : question 2).
 - `maintenant` reste l'heure du téléphone : les sections et les dates relatives (« hier », « 12 déc. ») sont celles d'aujourd'hui (question 3).
-- Avec `garde` : une ligne en tête du fil, « Hors connexion. Mis à jour à {{heure}}. », et « Réessayer » ; « Tout marquer comme lu » est masqué ; `toucher` ouvre l'écran mais n'envoie rien et ne change pas l'état local (question 4).
+- Avec `garde` : une ligne en tête du fil (§ 3.3), et « Réessayer » ; « Tout marquer comme lu » est masqué ; `toucher` ouvre l'écran mais n'envoie rien et ne change pas l'état local (question 4).
 - Le fichier a 144 lignes : la logique de copie va dans `garde.js` pour qu'il reste court (200 lignes au plus pour un écran).
 
 ### 3.3 Textes
-`alertes/liste.js`, français et anglais : `copie` (« Hors connexion. Mis à jour à {{heure}}. » / « Offline. Updated at {{heure}}. »). « Réessayer » : `app.tableau.reessayer`, qui existe.
+`alertes/liste.js`, français et anglais : `copie`, en trois formes selon l'écart de jours entre la copie et aujourd'hui (`ecartJours`) :
+- aujourd'hui : « Hors connexion. Mis à jour à 18 h 40. » / « Offline. Updated at 18:40. » ;
+- hier : « Hors connexion. Mis à jour hier à 18 h 40. » / « Offline. Updated yesterday at 18:40. » ;
+- avant : « Hors connexion. Mis à jour le 12 décembre à 9 h 05. » / « Offline. Updated on 12 December at 09:05. ».
+
+Le jour et l'heure viennent de `quand.js` (`jour`, `heure`). « Réessayer » : `app.tableau.reessayer`, qui existe.
 
 ### 3.4 Tests
-**`alertes-garde.test.js`** (neuf) : écriture sous `planner.cache.alertes-<id>` ; coupe à 100 alertes et à 280 signes ; relecture ; deux comptes, deux clés ; copie illisible ou vide : `null` ; échec d'écriture sans erreur.
+**`alertes-garde.test.js`** (neuf) : phrase de la copie du jour, de la veille (« hier à … ») et d'un jour plus ancien (« le 12 décembre à … »), en français et en anglais ; écriture sous `planner.cache.alertes-<id>` ; coupe à 100 alertes et à 280 signes ; relecture ; deux comptes, deux clés ; copie illisible ou vide : `null` ; échec d'écriture sans erreur.
 **`alertes-ecran.test.js`** (ajouts) : succès : le fil est gardé ; hors réseau avec copie : lignes, ligne de l'heure, pas de « Tout marquer comme lu », un toucher n'envoie rien et ouvre l'écran ; hors réseau sans copie : l'écran d'aujourd'hui ; erreur de serveur avec copie : l'écran d'erreur.
 **Purge** : un test que la clé commence par `PREFIXE` et que `viderCache` l'efface (la déconnexion et le changement d'école l'appellent déjà, tests existants).
 
@@ -64,7 +69,7 @@ Serveur ; la pastille de la cloche d'Aujourd'hui (elle lit ses alertes par `useA
 
 | N° | Question | Proposition |
 |---|---|---|
-| 1 | Texte de la ligne de copie. | « Hors connexion. Mis à jour à {{heure}}. » (la consigne cite « Mis à jour à … ») |
+| 1 | Texte de la ligne de copie. | « Hors connexion. Mis à jour à {{heure}}. », avec le jour si la copie n'est pas d'aujourd'hui (retouche du coordinateur : une heure seule tromperait sur une copie de la veille). |
 | 2 | La copie sert-elle aussi quand le serveur répond par une erreur ? | Non, seulement hors réseau, comme les projets et le tableau : une erreur de serveur est dite telle. |
 | 3 | Sections et dates relatives de la copie : celles de la copie ou d'aujourd'hui ? | D'aujourd'hui : « Hier » reste vrai quand on relit la copie le lendemain. |
 | 4 | Toucher une alerte sur la copie. | Ouvre l'écran, sans lecture envoyée ni état local changé : elle resterait non lue au prochain chargement, donc on ne la montre pas lue. |
