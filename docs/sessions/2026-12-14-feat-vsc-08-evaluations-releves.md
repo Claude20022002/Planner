@@ -72,3 +72,10 @@ selon les commandes de la fiche. Relis la compensation et le plafond sur les
 exemples de la fiche, puis commite le lot et reporte son état dans le suivi.
 Le lot suivant couvrira la maquette, l'effectif et la saisie. Publication par le chef.
 ```
+
+## Essais du coordinateur (14 déc., 20 h 15)
+
+- Unitaires : `evaluationsCalcul` et `evaluationsModeles`, 2 suites, 41 tests verts.
+- MySQL 8.4.13 (conteneur de test, port 3317) : `evaluationsMigration`, 6 tests verts (montée, reprise, descente vide, descente refusée, deux contrôles CHECK).
+- Non-régression du registre des modèles : `projetsFiliere`, `documentsDeuxEcoles`, `justificatifsMigration`, 4 suites, 40 tests verts.
+- Étape 2a relue et prête ; étape 2b à confier.
