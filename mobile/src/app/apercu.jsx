@@ -1,4 +1,4 @@
-// Rôle : aperçu commun. PDF et images dans l'application, Word et PowerPoint par « Ouvrir avec… ». Le poids est montré avant le téléchargement (avenant 4, M8).
+// Rôle : aperçu commun. PDF et images dans l'application, Word et PowerPoint par « Ouvrir avec… ». Le poids est montré avant le téléchargement (avenant 4, M8). Une coupure de transfert dit que le prochain essai reprend (lot 13t) ; un fichier illisible garde la phrase d'ouverture.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { File } from 'expo-file-system';
@@ -23,6 +23,9 @@ import BoutonEntete from '../ui/BoutonEntete';
 import Icone from '../ui/Icone';
 
 const texte = (valeur) => (typeof valeur === 'string' ? valeur : '');
+
+/** `ouverture` : le fichier ou son lien est illisible. `coupure` : le transfert s'est arrêté, le `.part` est gardé (lot 13t). `taille` a effacé le morceau : ce n'est pas une reprise. */
+const issueDuTransfert = (e) => (e?.message === 'taille' ? 'ouverture' : 'coupure');
 
 /** Fichier déjà sur le téléphone, lu au premier rendu (pas dans un effet). */
 const copieExistante = (source, id, uri, mime, taille, rang) => {
@@ -63,7 +66,7 @@ export default function Apercu() {
   const [fichier, setFichier] = useState(() => copieExistante(source, id, uri, texte(params.mime), texte(params.taille), rang));
   const [progression, setProgression] = useState(null);
   const [lecture, setLecture] = useState(false);
-  const [erreur, setErreur] = useState(false);
+  const [erreur, setErreur] = useState(null);
   // Le lien d'un document de la Bibliothèque donne son poids : avant sa réponse, rien n'est encore « inconnu »
   const [lienLu, setLienLu] = useState(false);
   const reseau = useModeTelechargement();
@@ -91,7 +94,7 @@ export default function Apercu() {
         () => {
           if (!actif) return;
           setLienLu(true);
-          setErreur(true);
+          setErreur('ouverture');
         }
       );
     }
@@ -106,14 +109,14 @@ export default function Apercu() {
 
   const montrer = useCallback(
     (local) => {
-      if (mode === 'externe') ouvrirAvec(local, meta.mime).catch(() => setErreur(true));
+      if (mode === 'externe') ouvrirAvec(local, meta.mime).catch(() => setErreur('ouverture'));
       else setLecture(true);
     },
     [mode, meta.mime]
   );
 
   const telecharger = async () => {
-    setErreur(false);
+    setErreur(null);
     const connus = Number(meta.taille) || 0;
     setProgression(connus > 0 ? Math.min(1, dejaGardes(source, id, meta.mime, meta.taille) / connus) : 0);
     try {
@@ -131,7 +134,7 @@ export default function Apercu() {
       setFichier(local);
       montrer(local);
     } catch (e) {
-      if (e?.message !== 'annulé') setErreur(true);
+      if (e?.message !== 'annulé') setErreur(issueDuTransfert(e));
     } finally {
       annulation.current = null;
       coupure.current = null;
@@ -163,7 +166,7 @@ export default function Apercu() {
   if (lecture && fichier) {
     return (
       <Ecran titre={meta.titre} retour={retour} espaces={false}>
-        <Lecteur fichier={fichier} mime={meta.mime} lecture={mode} surErreur={() => { setLecture(false); setErreur(true); }} />
+        <Lecteur fichier={fichier} mime={meta.mime} lecture={mode} surErreur={() => { setLecture(false); setErreur('ouverture'); }} />
       </Ecran>
     );
   }
@@ -186,7 +189,7 @@ export default function Apercu() {
               <Text className="font-moyen text-sm text-lettre">{poids}</Text>
             </View>
           ) : null}
-          {erreur ? <Message>{t('app.document.erreur')}</Message> : null}
+          {erreur ? <Message>{t(erreur === 'coupure' ? 'app.document.coupure' : 'app.document.erreur')}</Message> : null}
           {enCours ? (
             <View className="gap-2" accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(progression * 100) }}>
               <View className="h-2 overflow-hidden rounded-pilule bg-filet">
@@ -213,7 +216,7 @@ export default function Apercu() {
           )}
           {sansPoids && lienLu && !erreur ? <Text className="font-texte text-sm leading-5 text-lettre" accessibilityLiveRegion="polite">{t('app.document.sansPoids')}</Text> : null}
           {fichier && !enCours && mode !== 'externe' ? (
-            <Appui onPress={() => ouvrirAvec(fichier, meta.mime).catch(() => setErreur(true))} accessibilityRole="button" className="min-h-12 items-center justify-center">
+            <Appui onPress={() => ouvrirAvec(fichier, meta.mime).catch(() => setErreur('ouverture'))} accessibilityRole="button" className="min-h-12 items-center justify-center">
               <Text className="font-demi text-sm text-accent">{t('app.document.ouvrirAvec')}</Text>
             </Appui>
           ) : null}

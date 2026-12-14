@@ -94,7 +94,8 @@ test('échec : le message et le bouton restent, sans nouveau départ', async () 
   await act(async () => suite.ko(new Error('réseau')));
   expect(fichiers.telechargerFichierProjet).toHaveBeenCalledTimes(1);
   expect(texteEcrit(rendu)).toContain('Télécharger (4,0 Mo)');
-  expect(texteEcrit(rendu)).toMatch(/n’a pas pu être ouvert/);
+  expect(texteEcrit(rendu)).toMatch(/Téléchargement interrompu/);
+  expect(texteEcrit(rendu)).not.toMatch(/n’a pas pu être ouvert/);
 });
 
 test('copie déjà sur le téléphone : pas de téléchargement', async () => {
