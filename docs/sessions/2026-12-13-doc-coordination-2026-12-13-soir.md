@@ -34,13 +34,14 @@ Fusionner #518, faire coder le site de VSC-15 par Codex, donner le contrat de S1
 1. Le chef pousse VSC-15 et ouvre la PR ; le coordinateur remplit la grille du § 9 des règles d'interface (axe-core, RTL, 200 %, réseau lent, poids), puis fusionne à CI verte.
 2. Le chef ouvre une **session neuve pour l'avenant 6** (prompt de reprise de `docs/sessions/2026-12-13-feat-mob-ab-c-4.md` sur `feat/mob-ab-c`) ; plan `mob-ab-c-avenant-6.md` visé par le coordinateur (S, sans migration).
 3. Après #445 (R106) : recette de VSC-15 avec un compte qui n'a que la planification.
-4. Recette de la version C par Cursor (360 dp à 200 %) ; VSC-15b (plan, migration à réserver) ; Compte › Sur le web › Bibliothèque en https, à attribuer.
+4. Codex : plan de VSC-15b (migration 0118, au chef), puis grille d'interface de VSC-15 ; consignes en boîte, sans lancement.
+5. Recette de la version C par Cursor (360 dp à 200 %) ; VSC-15b (plan, migration à réserver) ; Compte › Sur le web › Bibliothèque en https, à attribuer.
 
 ## Prompt de reprise
 
 ```text
 Tu es le coordinateur de Planner (mandat élargi du chef du 10 déc.). Lis AGENTS.md, CLAUDE.md, docs/plan/README.md, le haut de docs/plan/suivi.md, la fin de docs/plan/decisions.md et docs/sessions/2026-12-13-doc-coordination-2026-12-13-soir.md (branche doc/coordination-2026-12-13-soir). Applique les skills coordination et relecture-branche ; clos avec fin-de-session.
 D'abord : fusionner la PR de doc/coordination-2026-12-13-soir si sa CI est verte (gh par son chemin complet, --admin, --match-head-commit au SHA complet).
-Ensuite : la PR de VSC-15 (feat/vsc-15-projets-filiere, 8f8760b0, migration 0117), si le chef l'a ouverte : remplir la grille du § 9 des règles d'interface, puis fusionner à CI verte ; viser le plan de l'avenant 6 (MOB-13, avec 13k et l'isolement de la copie gardée) quand la session neuve de la version C le soumet. Une seule suite lourde à la fois sur le poste.
+Ensuite : Codex a deux consignes dans sa boîte (22 h 18 et 22 h 19) : le plan de VSC-15b (doc/vsc-15b-livrables-equipes, migration 0118, conception seule, au chef), puis la grille d'interface de VSC-15 (seulement si le poste a 2 Go libres) ; lire ses rapports dans boites\codex\sortie, relire, commiter à sa place, porter le plan de VSC-15b au chef. Puis : la PR de VSC-15 (feat/vsc-15-projets-filiere, 8f8760b0, migration 0117), si le chef l'a ouverte : remplir la grille du § 9 des règles d'interface, puis fusionner à CI verte ; viser le plan de l'avenant 6 (MOB-13, avec 13k et l'isolement de la copie gardée) quand la session neuve de la version C le soumet. Une seule suite lourde à la fois sur le poste.
 Règles : fusion d'une PR relue et à CI verte, en un seul commit au message propre ; migration, droits, dépendance, serveur ou produit sans visa : au chef. Pas de code hors d'un plan validé ; jamais de --force ; aucune mention de Claude ou d'IA dans les commits et les PR ; tu ne pousses que tes branches doc/coordination-*. Codex n'écrit pas dans Git : tu relis, testes et commites à sa place. Vérifie les jonctions node_modules avant de retirer un dossier. Lis l'heure réelle avant d'écrire une heure. Le dépôt est public : rien de réel dedans.
 ```
