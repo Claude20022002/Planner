@@ -7,7 +7,7 @@
 | Origine | décisions du chef du 14 déc. (outil de questions du coordinateur) : l'écran Alertes affiche les notifications comme le fil d'un grand réseau social, sans rien copier de sa marque ; consigne du coordinateur du même jour |
 | Taille | **M** ; client seul : ni migration, ni serveur, ni nouvelle dépendance, ni donnée de mineur |
 | Rédigé | le 2026-12-14, session Claude, sur `22292023` (13n commité) |
-| **Validé** | *à viser par le coordinateur* |
+| **Validé** | par le coordinateur le 2026-12-14 ; les sept propositions du § 5 retenues, avec ses précisions aux questions 1 et 3 |
 
 ## 1. Objet et critère de « terminé »
 
@@ -86,7 +86,7 @@ Dans chaque section, l'ordre va du plus récent au plus ancien.
 
 ### 3.2 Logo et pastille : `alertes/apparence.js` (neuf, pur)
 
-`apparenceDe(element)` rend `{ module, pastille }`. La règle s'arrête à la première ligne qui correspond, en lisant le `lien`, puis le `titre`. Ce sont **les titres et liens réels du serveur**, relevés le 14 déc. :
+`apparenceDe(element)` rend `{ module, pastille }`. **Le module vient du `lien`** ; le `titre` ne sert qu'en repli, quand le lien ne dit rien (téléphone), et pour choisir la pastille dans le module (coordinateur, question 1). La règle s'arrête à la première ligne qui correspond. Ce sont **les titres et liens réels du serveur**, relevés le 14 déc. :
 
 | Source (fichier du serveur) | Lien | Titre | Module (logo) | Pastille (Lucide) |
 |---|---|---|---|---|
@@ -97,7 +97,7 @@ Dans chaque section, l'ordre va du plus récent au plus ancien.
 | `reportDecision.js`, `reportPlusTard.js`, `avisHoraire.js` | `/emploi-du-temps…?date=` | `Séance reportée`, `Séances à reprogrammer` | `planning` | `report` (`calendar-clock`) |
 | `imprevus.js` | `/emploi-du-temps…` | `Séance confiée à un remplaçant` | `planning` | `remplacant` (`repeat`) |
 | `affectationController.js` | `/emploi-du-temps…` | `Séance modifiée` | `planning` | `modifiee` (`pencil`) |
-| `examens.js` (passe par `notifierChangementSeance`) | `/emploi-du-temps…` | `Examen planifié` | `evaluations` | `examen` (`clipboard-check`) |
+| `examens.js` (passe par `notifierChangementSeance`) | `/emploi-du-temps…` | `Examen planifié` | `planning` (le lien l'emporte) | `examen` (`clipboard-check`) |
 | `convocations.js` | `/mes-examens` | convocation | `evaluations` | `examen` (`clipboard-check`) |
 | `envoiEdt.js` | `/emploi-du-temps/mensuel?…` | `Emploi du temps de <mois>` (`… modifié`) | `planning` | `calendrier` (`calendar-days`) |
 | `avisHoraire.js` | `/emploi-du-temps/etudiant` | `Horaires de la période`, `Retour aux horaires normaux` | `planning` | `horaires` (`clock`) |
@@ -147,7 +147,7 @@ Dans chaque section, l'ordre va du plus récent au plus ancien.
 
 **Toucher une ligne non lue**
 - La ligne passe à lue **tout de suite** sur l'écran.
-- La demande part. Si elle échoue, la ligne redevient non lue, sans message (question 3).
+- La demande part. Si elle échoue, la ligne redevient non lue, sans message ; l'échec est écrit dans le journal de développement (`__DEV__`, `console.warn`) (question 3).
 - La ligne **reste à sa place** jusqu'au prochain chargement (question 4).
 
 **Ce que fait le toucher**
@@ -219,17 +219,19 @@ Ils vont dans `alertes/liste.js`, en français et en anglais : sections, « Tout
 
 **Jamais :** `backend/`, `shared/`, `docs/plan/suivi.md`, `docs/plan/decisions.md`. `LigneAnnonce.jsx` et `app/annonces.jsx` restent tels quels.
 
-## 5. Questions (au coordinateur, chacune avec sa proposition)
+## 5. Questions
 
-| N° | Question | Proposition |
+Toutes tranchées par le coordinateur le 14 déc. : les sept propositions sont retenues. Précisions : à la question 1, le titre ne sert que de repli après le lien ; à la question 3, l'échec est gardé dans le journal de développement.
+
+| N° | Question | Réponse |
 |---|---|---|
-| 1 | Le serveur n'a pas de type métier : faut-il déduire le module et la pastille du lien, puis du titre ? | **Oui**, par la table du § 3.2, testée ligne à ligne. Un champ `type` côté serveur serait plus solide, mais ce serait un lot serveur. Je le note pour plus tard. |
-| 2 | Que couvre « Cette semaine » ? | **Les 7 derniers jours**, hors aujourd'hui et hier, comme le jour de la semaine des dates relatives. Sinon, un lundi, la section serait toujours vide. |
-| 3 | Si `PATCH …/lire` échoue (hors réseau, `404`) ? | Ligne marquée lue tout de suite, puis **remise non lue sans message** si la demande échoue. Le point qui revient suffit, et l'alerte sera marquée au prochain toucher. |
-| 4 | Une ligne touchée quitte-t-elle « Nouvelles » tout de suite ? | **Non** : elle change d'aspect sur place et ne change de section qu'au prochain chargement. Une liste qui saute sous le doigt fait toucher la mauvaise ligne. |
-| 5 | Le texte d'une ligne a-t-il une longueur maximale ? | **Trois lignes à la taille normale**, `numberOfLines={3}`. À partir d'une échelle de 1,3, comme pour 13n, il n'est plus coupé, pour ne rien perdre à 200 %. |
-| 6 | « Tout marquer comme lu » marque-t-il aussi les annonces ? | **Non**, seulement les alertes (`tout-lire`). Le serveur n'a pas de route « toutes les annonces lues ». Une annonce non lue reste dans « Nouvelles » jusqu'à son ouverture, comme une lettre non ouverte. |
-| 7 | Combien d'annonces dans le fil ? | **Les 30** que l'écran lit déjà (`chargerAnnonces()`) ; « Toutes les annonces » en fin de fil, quand le serveur en a davantage. |
+| 1 | Le serveur n'a pas de type métier : faut-il déduire le module et la pastille du lien, puis du titre ? | **coordinateur** : **oui**, par la table du § 3.2, dans un fichier pur testé avec les titres réels ; le module vient du lien, le titre n'est qu'un repli. Un champ `type` côté serveur serait plus solide, mais ce serait un lot serveur. Je le note pour plus tard. |
+| 2 | Que couvre « Cette semaine » ? | **coordinateur** : **les 7 derniers jours**, hors aujourd'hui et hier, comme le jour de la semaine des dates relatives. Sinon, un lundi, la section serait toujours vide. |
+| 3 | Si `PATCH …/lire` échoue (hors réseau, `404`) ? | **coordinateur** : ligne marquée lue tout de suite, puis **remise non lue sans message** si la demande échoue, avec une trace dans le journal de développement. Le point qui revient suffit, et l'alerte sera marquée au prochain toucher. |
+| 4 | Une ligne touchée quitte-t-elle « Nouvelles » tout de suite ? | **coordinateur** : **non** ; elle change d'aspect sur place et ne change de section qu'au prochain chargement. Une liste qui saute sous le doigt fait toucher la mauvaise ligne. |
+| 5 | Le texte d'une ligne a-t-il une longueur maximale ? | **coordinateur** : **trois lignes à la taille normale**, `numberOfLines={3}`. À partir d'une échelle de 1,3, comme pour 13n, il n'est plus coupé, pour ne rien perdre à 200 %. |
+| 6 | « Tout marquer comme lu » marque-t-il aussi les annonces ? | **coordinateur** : **non**, seulement les alertes (`tout-lire`). Le serveur n'a pas de route « toutes les annonces lues ». Une annonce non lue reste dans « Nouvelles » jusqu'à son ouverture, comme une lettre non ouverte. |
+| 7 | Combien d'annonces dans le fil ? | **coordinateur** : **les 30** que l'écran lit déjà (`chargerAnnonces()`) ; « Toutes les annonces » en fin de fil, quand le serveur en a davantage. |
 
 ## 6. Ordre et vérification
 
