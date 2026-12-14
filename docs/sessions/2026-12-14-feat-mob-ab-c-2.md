@@ -68,7 +68,7 @@ Détails à retenir :
 Demande du chef, relayée par le coordinateur. Plan `mob-ab-c-lot-13p-bandeau-changements.md` (92d63c0f), validé par le coordinateur (838ac4b6), code `567e7765`.
 - `bandeau.js` rend aussi `date` (le jour que dit le titre), `cours` et `message` ; `ui/TuileDate.jsx` (neuf) ; `BandeauChangements.jsx` refait.
 - Tests : `bandeau-changements.test.js` (13 cas : champs, tuile, trois niveaux de texte, 200 %, anglais), `accueil`, `echelle`, `couleurs-etat`, `spotlight-en-cours`, `textes-humains` verts ; ESLint sans erreur ; neutralité propre. Pas de suite complète (consigne du coordinateur).
-- **Non vérifié** : rien à l'émulateur (une capture clair et sombre à demander au coordinateur si le créneau se libère). Le droite-à-gauche réel attend l'arabe (lot 11) : la tuile et la pastille sont à `end`, le chevron est retourné si `I18nManager.isRTL`.
+- **Non vérifié** : rien à l'émulateur. La capture du bandeau en clair et en sombre se fera au prochain créneau, avec 13q et 13r (coordinateur, 14 déc.). Le droite-à-gauche réel attend l'arabe (lot 11) : la tuile et la pastille sont à `end`, le chevron est retourné si `I18nManager.isRTL`.
 - Suite décidée par le chef : lots 13q (fil d'Alertes gardé en mémoire, effacé à la déconnexion) et 13r (PDF d'un projet sur la règle réseau du 13i), un plan court chacun à soumettre au coordinateur.
 
 ## Constat à l'émulateur (14 déc., Android 1080 × 2400, Expo Go, serveur de démo sur le port 5000)
