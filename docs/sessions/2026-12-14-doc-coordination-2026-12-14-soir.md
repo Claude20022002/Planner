@@ -17,6 +17,9 @@ Après la fusion de #521 : inscrire l'état du soir, la décision du chef sur le
 - `suivi.md` : état du 14 déc., 20 h 29 (VSC-08 2a acceptée, version C 13p à 13t, lot 13u, VSC-15b et plan VSC-08 à pousser, poste).
 - `decisions.md` : décision du chef du 14 déc., 20 h 15 (lot 13u : cache vidé quand la session est perdue au démarrage, nom de la filière sur Compte ; pastille de la cloche à 200 % et illustrations grises hors réseau notées sans lot) ; acceptation de VSC-08 2a.
 
+- 20 h 34 : VSC-08 2b confiée à Codex (boîte `codex\entree\2026-12-14-2034-vsc-08-etape-2b.md`) ; lot 13u confié à l'agent de Cursor (`cursor\entree\2026-12-14-2034-mob-13u-plan-court.md`). Le chef leur dit de lire leur boîte.
+- Mesure d'audience : décisions du chef (outil de questions, 21 h) inscrites ; nouvelle fonction **EXP-10** (Matomo sur notre serveur, agrégé, actif par défaut, refus possible, mineurs exclus), plan d'abord.
+
 ## Vérifié
 
 - VSC-08 2a (`cd091e76`) : 41 tests unitaires, essai MySQL de 0119 6 sur 6, non-régression 40 sur 40.
@@ -33,7 +36,8 @@ Après la fusion de #521 : inscrire l'état du soir, la décision du chef sur le
 1. Confier l'étape 2b de VSC-08 à Codex (dossier `vsc-08-code`), puis relire, lancer les essais MySQL et commiter à sa place.
 2. Relire 13s et 13t (`15383038` à `bde83e28`, fiches `-3` et `-4` de l'agent de Cursor).
 3. Faire écrire le plan court de 13u par la session de la version C, le viser.
-4. Le chef pousse VSC-15b, le plan VSC-08, la version C ; PR et fusions à CI verte.
+4. EXP-10 : faire écrire le plan (Matomo, réglage exempté, conteneur et base, script de la vitrine et du site, envoi depuis l'application, exclusion des mineurs, refus, registre, réécriture de `envois-sortants.md` et d'EP-13), à viser par le chef.
+5. Le chef pousse VSC-15b, le plan VSC-08, la version C ; PR et fusions à CI verte.
 
 ## Commandes pour le chef de projet
 

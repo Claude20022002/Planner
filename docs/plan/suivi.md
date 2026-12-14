@@ -14,6 +14,8 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **Version C, avenant 6** (`feat/mob-ab-c`, locale) : 13p, 13q et 13r relus et vérifiés à l'émulateur (constat `95266a2c`), prêts. **13s** (logo de l'école lisible en thème sombre, `15383038`, `28f3b804`) et **13t** (message après une coupure de téléchargement, `9e7f7138`, `bde83e28`), faits par l'agent de Cursor : **à relire**. **Lot 13u décidé par le chef** (voir `decisions.md`) : vider le cache du téléphone quand la session est perdue au démarrage ; nom de la filière sur l'écran Compte ; plan court au visa du coordinateur.
 
+**Confiés à 20 h 34** : VSC-08 2b à Codex, plan court de 13u à l'agent de Cursor (par leurs boîtes). **EXP-10, mesure d'audience** (chef, 21 h) : Matomo sur notre serveur, agrégé, actif par défaut, refus possible, mineurs exclus ; plan d'abord.
+
 **VSC-15b** (`feat/vsc-15b-livrables-equipes`, `..\travaux-planner\vsc-15b-code`) : prête, **à pousser par le chef** ; migrations 0117 (sur `main`) et 0118 à appliquer au déploiement. **Plan de VSC-08** (`doc/vsc-08-evaluations-releves`) : à pousser par le chef.
 
 **Poste** : deux émulateurs et un serveur de démo (port 5000) d'une autre session tournent, laissés en place ; conteneurs `planner_mobabc_mysql` et `planner_mobabc_minio` actifs.
@@ -636,6 +638,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [EXP-07](modules/EXP-exploitation.md) | Noms neutres | 2 | M | à faire |  |
 | [EXP-08](modules/EXP-exploitation.md) | Test d'intrusion et de charge, avant que toute école extérieure utilise l'installation… | 3 | M | à faire |  |
 | [EXP-09](modules/EXP-exploitation.md) | Mises à jour de ClassQuiz par la CI comme le reste, jusqu'à QJE-06 (la part de StudyLib est sans objet depuis la voie B) | libre | M | à faire |  |
+| [EXP-10](modules/EXP-exploitation.md) | Mesure d'audience par Matomo sur notre serveur (vitrine, site connecté, application) : agrégée, active par défaut, refus possible, mineurs exclus | libre | M | à faire (plan d'abord) |  |
 | [MOT-01](modules/MOT-moteur.md) | Valeurs du moteur datées et résolues (profil, école, niveau) | 1 | M | fait (serveur, #156, 10 nov.) ; écrans avec ADM-02 | #156 |
 | [MOT-02](modules/MOT-moteur.md) | Mesurer le solveur sur un jeu du supérieur (plusieurs campus, CM, TD, TP, vacataires), puis sur 20 000 étudiants ; le collège passe à l'étape 5 | 1 | M | **fait pour le supérieur** (#239, fusionnée le 21 nov.) : 12 passages complets et faisables sous 600 s (480 étudiants : 86 à 100 s ; 960 : 164 à 195 s ; pic 172 Mio) ; alerte de qualité souple à 960 transmise à MOT-04 ; 20 000 étudiants avec MOT-10 ; le collège à l'étape 5 | #239 |
 | [MOT-03](modules/MOT-moteur.md) | Validation avant le calcul | 3 | M | fait : #183 fusionnée le 18 nov. | #183 |
