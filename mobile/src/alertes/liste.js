@@ -37,6 +37,11 @@ const fr = {
   enTete: 'Non lue',
   horsLigne: 'Hors connexion : les alertes s’afficheront quand le réseau reviendra.',
   erreur: 'Les alertes n’ont pas pu s’afficher. Réessayez.',
+  // Fil des alertes (lot 13o)
+  sections: { nouvelles: 'Nouvelles', aujourdhui: 'Aujourd’hui', hier: 'Hier', semaine: 'Cette semaine', plusTot: 'Plus tôt' },
+  toutLire: 'Tout marquer comme lu',
+  toutesAnnonces: 'Toutes les annonces',
+  dates: { instant: 'à l’instant', minutes: 'il y a {{n}} min', heures: 'il y a {{n}} h', hier: 'hier' },
 };
 
 const en = {
@@ -46,4 +51,9 @@ const en = {
   enTete: 'Unread',
   horsLigne: 'No connection: alerts will show when you are back online.',
   erreur: 'Alerts could not be loaded. Try again.',
+  // Alerts feed (lot 13o)
+  sections: { nouvelles: 'New', aujourdhui: 'Today', hier: 'Yesterday', semaine: 'This week', plusTot: 'Earlier' },
+  toutLire: 'Mark all as read',
+  toutesAnnonces: 'All announcements',
+  dates: { instant: 'just now', minutes: '{{n}} min ago', heures: '{{n}} h ago', hier: 'yesterday' },
 };

@@ -6,7 +6,7 @@ import { couleurs as charte, lignes, scene as sceneCharte } from '../../shared/c
 import { couleurType } from '../src/accueil/aVenir';
 import { COULEUR_TYPE, couleurDeType, couleurNature, tuileLisible } from '../src/etudes/couleursFrise';
 import { actionLisible } from '../src/marque';
-import { THEMES, couleurStatut, fondStatut, fondTeinte, sceneDe } from '../src/theme';
+import { THEMES, couleurStatut, fondNonLue, fondStatut, fondTeinte, sceneDe } from '../src/theme';
 import { couleursRoue } from '../src/ui/rafraichir';
 
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
@@ -109,5 +109,23 @@ describe('roue, interrupteurs et messages d\'erreur', () => {
   test('aucun texte n\'est écrit en orange, sauf l\'état « bloquée » d\'une demande (G2-9, G7-5, G7-9, G9-10)', () => {
     const orange = sources.filter(({ code }) => /\btext-reporte\b/.test(code)).map((f) => f.nom).sort();
     expect(orange).toEqual(['documents/demandes.js']);
+  });
+});
+
+describe('fil des alertes (lot 13o) : le fond d’une ligne non lue', () => {
+  test('teinté de l’accent, le texte, le texte atténué et l’accent y tiennent 4,5:1, en clair et en sombre', () => {
+    for (const theme of themes) {
+      for (const accent of [theme.couleurs.accent, ...ECOLES]) {
+        const variante = { ...theme, couleurs: { ...theme.couleurs, accent } };
+        const fond = fondNonLue(variante);
+        for (const texte of [variante.couleurs.lettre, variante.couleurs.lettreAttenuee, accent]) {
+          if (fond !== variante.couleurs.cellule) expect(contraste(texte, fond)).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+  });
+
+  test('avec l’accent de la charte, la ligne non lue se distingue de la cellule dans les deux modes', () => {
+    for (const theme of themes) expect(fondNonLue(theme)).not.toBe(theme.couleurs.cellule);
   });
 });

@@ -18,3 +18,20 @@ export const LOGOS_RUBRIQUES = {
 
 /** Le logo d'une rubrique, ou null : la tuile garde alors son icône Lucide. */
 export const logoDe = (cle) => LOGOS_RUBRIQUES[cle] ?? null;
+
+/**
+ * Logos par module, pour le rond des lignes du fil des alertes (lot 13o, 48 px : le dessin détaillé).
+ * Annonces et Activités ne servent qu'ici.
+ */
+export const LOGOS_MODULES = {
+  annonces: require('../../../shared/icones/modules/annonces.svg'),
+  activites: require('../../../shared/icones/modules/activites.svg'),
+  cours: LOGOS_RUBRIQUES.cours.ressource,
+  documents: LOGOS_RUBRIQUES.documents.ressource,
+  evaluations: LOGOS_RUBRIQUES.examens.ressource,
+  planning: LOGOS_RUBRIQUES.calendrier.ressource,
+  presences: LOGOS_RUBRIQUES.absences.ressource,
+};
+
+/** La ressource du logo d'un module, ou null. */
+export const logoModule = (module) => LOGOS_MODULES[module] ?? null;

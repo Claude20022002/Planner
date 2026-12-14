@@ -58,6 +58,9 @@ export const chargerAlertes = async (idUser, { nonLues = true } = {}) => {
 /** Toutes les alertes de l'utilisateur passent en lues (ouverture de l'écran Alertes) */
 export const marquerAlertesLues = async (idUser) => planner(`/notifications/user/${idUser}/tout-lire`, { method: 'PATCH' });
 
+/** Une alerte lue au toucher (lot 13o) ; le serveur vérifie qu'elle appartient au compte (404 sinon). */
+export const marquerAlerteLue = async (id) => planner(`/notifications/${encodeURIComponent(id)}/lire`, { method: 'PATCH' });
+
 /** Le plus que le serveur rend en une fois */
 export const ANNONCES_MAX = 200;
 

@@ -205,6 +205,19 @@ export const fondTeinte = (theme, couleur) => {
   return cellule;
 };
 
+/**
+ * Fond d'une ligne non lue du fil des alertes (lot 13o) : la cellule teintée de l'accent, à 8 % au plus, tant que
+ * le texte, le texte atténué et l'accent y tiennent tous 4,5:1 ; sinon la cellule.
+ */
+export const fondNonLue = (theme) => {
+  const { cellule, lettre, lettreAttenuee, accent } = theme.couleurs;
+  for (let pourcent = 8; pourcent > 0; pourcent -= 1) {
+    const fond = melanger(cellule, accent, pourcent / 100);
+    if ([lettre, lettreAttenuee, accent].every((texte) => contraste(texte, fond) >= SEUIL_TEXTE)) return fond;
+  }
+  return cellule;
+};
+
 /** Fond d'une pastille de statut : celui de la charte en clair, la teinte ajustée en sombre. */
 export const fondStatut = (theme, statut) => (!theme.sombre && st[FOND_STATUT[statut]]) || fondTeinte(theme, couleurStatut(theme, statut));
 
