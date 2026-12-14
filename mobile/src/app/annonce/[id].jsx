@@ -17,6 +17,9 @@ import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 import TexteAvecLiens from '../../ui/TexteAvecLiens';
 import { jourEtHeure } from '../../quand';
 import { signatureDe, signatureLue } from '../../annonces/signature';
+import { copieAnnonce } from '../../apercu/charge';
+import { useModeTelechargement } from '../../apercu/reseau';
+import { formatTaille } from '../../documents/fichiers';
 
 /** Le bloc final : le nom de l'auteur, puis son rôle, lus en une fois (avenant 6, lot 13j) */
 function Signature({ signature }) {
@@ -92,6 +95,12 @@ export default function Annonce() {
   // L'auteur signe au bas de l'annonce, plus en tête (chef, 13 déc.)
   const meta = annonce ? [annonce.cible, date].filter(Boolean) : [];
   const signature = annonce ? signatureDe(annonce.auteur, t) : null;
+  // Sur données mobiles, la pièce non gardée dit son poids avant tout téléchargement (avenant 6, lot 13i)
+  const mode = useModeTelechargement();
+  const piece = annonce?.piece_jointe;
+  const telechargerPiece = piece && mode === 'appui' && !copieAnnonce(annonce.id, piece.taille, piece.type)
+    ? t('app.pieces.telecharger', { taille: formatTaille(Number(piece.taille)) })
+    : null;
 
   return (
     <Ecran titre={t('app.annonces.titre')} retour={retour} espaces={false}>
@@ -128,6 +137,7 @@ export default function Annonce() {
                   <View className="flex-1">
                     <Text className="font-demi text-base text-lettre">{t('app.annonces.pieceJointe')}</Text>
                     <Text className="mt-1 font-texte text-sm text-lettre-attenuee" numberOfLines={1}>{annonce.piece_jointe.nom}</Text>
+                    {telechargerPiece ? <Text className="mt-1 font-demi text-sm text-accent">{telechargerPiece}</Text> : null}
                   </View>
                 </Appui>
                 <Text className="font-texte text-sm text-lettre-attenuee">{t('app.annonces.pieceJointeAide')}</Text>

@@ -123,6 +123,12 @@ const renouveler = () => {
   return renouvellementEnCours;
 };
 
+/**
+ * Pour les téléchargements hors `planner` (reprise d'un fichier d'événement, avenant 6, lot 13i) : vrai si
+ * le jeton a été renouvelé. Le verrou garde un seul renouvellement à la fois.
+ */
+export const renouvelerJetons = () => renouveler().catch(() => false);
+
 export const requete = async (base, chemin, options = {}) => {
   let { reponse, donnees } = await appeler(`${base}${chemin}`, options);
   const aRenouveler = reponse.status === 401 && options.auth !== false && CODES_RENOUVELLEMENT.has(donnees?.code);

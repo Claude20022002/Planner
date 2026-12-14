@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { chargerJetons, definirJetons, definirSurSessionPerdue, ErreurApi, jetonsCourants, planner } from '../api/client';
 import { desinscrireDesNotifications, inscrireSiAutorise } from '../push';
 import { viderCache } from '../cache';
+import { definirTitulaire, restaurerTitulaire, viderApercu } from '../apercu/dossier';
 import { etatApresConnexion } from './regles';
 import { lireRefus } from '../refus/phrase';
 
@@ -38,6 +39,9 @@ export function AuthProvider({ children }) {
 
   const oublier = useCallback(async () => {
     await definirJetons(null);
+    // Les copies de l'aperçu partent avec la session (téléphone prêté ou partagé, avenant 6, lot 13i)
+    definirTitulaire(null);
+    viderApercu();
     await viderCache();
     setUtilisateur(null);
     setEtat('deconnecte');
@@ -52,6 +56,7 @@ export function AuthProvider({ children }) {
         await oublier();
         throw new ErreurConnexion('app.connexion.erreurRole');
       }
+      definirTitulaire(user?.id_user);
       setUtilisateur(user);
       setEtat(suite);
       // Les alertes ne bloquent pas l'entrée ; la première demande vient de PropositionAlertes.jsx
@@ -62,6 +67,8 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     definirSurSessionPerdue(() => {
+      definirTitulaire(null);
+      viderApercu();
       viderCache();
       setUtilisateur(null);
       setEtat('deconnecte');
@@ -74,7 +81,11 @@ export function AuthProvider({ children }) {
         await accueillir(user).catch(() => {});
       } catch (erreur) {
         // Hors ligne : on garde la session, le cache s'affichera
-        if (erreur instanceof ErreurApi && erreur.code === 'RESEAU') setEtat('connecte');
+        if (erreur instanceof ErreurApi && erreur.code === 'RESEAU') {
+          // Le dernier compte accueilli retrouve ses copies de l'aperçu, lisibles sans réseau
+          await restaurerTitulaire();
+          setEtat('connecte');
+        }
         else await oublier();
       }
     })();

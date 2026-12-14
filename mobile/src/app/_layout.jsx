@@ -10,6 +10,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import FournisseurUi from '../ui/FournisseurUi';
 import { restaurerHaptique } from '../ui/haptique';
+import { restaurerReglagePieces } from '../ui/reglagePieces';
 // Initialise les traductions au chargement du module
 import { nommerEcole, restaurerLangue } from '../i18n';
 import { AuthProvider } from '../auth/AuthContext';
@@ -40,6 +41,7 @@ export default function Racine() {
     restaurerLangue().finally(() => setLangueChargee(true));
     restaurerTheme().then(setPreferenceTheme);
     restaurerHaptique();
+    restaurerReglagePieces();
     // L'installation, puis l'école, avant le premier écran : nom dans les textes, couleurs sur les
     // thèmes. AuthProvider n'est monté qu'ensuite : la session est lue pour la bonne installation (MOB-07)
     lireInstallation()

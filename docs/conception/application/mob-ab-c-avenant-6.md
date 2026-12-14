@@ -165,6 +165,15 @@ La pièce d'annonce reste un téléchargement entier : le serveur n'y sert pas `
   - `401` renouvelle puis reprend.
 - `repriseTelechargement.test.js` passe toujours : les supports sont inchangés.
 
+#### g. Écarts au code (14 déc.), à relire par le coordinateur
+
+- **Titulaire gardé pour un démarrage hors réseau.** Sans réseau au démarrage, `/auth/me` ne répond pas : le compte serait inconnu et les copies illisibles hors ligne. `definirTitulaire` écrit donc aussi le compte dans le cache de l'application (`planner.cache.titulaire`), que la déconnexion vide déjà ; `restaurerTitulaire()` le relit dans la branche « hors ligne » d'`AuthContext`.
+- **`ui/AfficheGardee.jsx` écrit dès 13i** (et non à 13k) : la carte « Télécharger (poids) » de l'affiche n'est ainsi écrite qu'une fois. L'événement l'emploie déjà ; 13k y branche l'annonce.
+- **Noms des copies** : le moteur de reprise ajoute l'extension (`evenement-18-1-878.pdf`, `annonce-7-2048.png`).
+- **Hors réseau** : `expo-network` met `isConnected` à `false` aussi pour un réseau `UNKNOWN`. Seul le type `NONE` vaut donc « hors réseau » ; un réseau inconnu suit la ligne « inconnu » du tableau du § a.
+- **Ligne de la pièce d'une annonce** : elle dit aussi « Télécharger (poids) » sur données mobiles (§ c), dans `app/annonce/[id].jsx`.
+- **Tests** : `evenement-fichiers.test.js` est réécrit pour le moteur (morceaux, coupure et reprise avec `If-Range`, `200` et `416`, `401` renouvelé une fois, hors session) ; `lecture-reessayer.test.js` simule l'icône `download`.
+
 ### 3.3 Lot 13j : signature de l'auteur
 
 `app/annonce/[id].jsx` :

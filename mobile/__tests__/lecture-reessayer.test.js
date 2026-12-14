@@ -26,7 +26,7 @@ jest.mock('../src/board/Ecran', () => {
   return { __esModule: true, default: ({ children }) => <View>{children}</View>, Message: ({ children }) => <T>{children}</T> };
 });
 // les icônes Lucide sont en modules ES, que Jest ne charge pas ici
-for (const nom of ['paperclip', 'x', 'calendar', 'clock', 'external-link', 'list-checks', 'map-pin', 'arrow-left', 'check', 'circle-alert', 'file-text', 'image']) {
+for (const nom of ['paperclip', 'x', 'calendar', 'clock', 'external-link', 'list-checks', 'map-pin', 'arrow-left', 'check', 'circle-alert', 'file-text', 'image', 'download']) {
   jest.doMock(`lucide-react-native/icons/${nom}`, () => () => null);
 }
 jest.mock('../src/api/client', () => ({ planner: jest.fn(), entetesAuthentifies: () => ({}) }));

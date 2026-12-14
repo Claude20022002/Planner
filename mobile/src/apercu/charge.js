@@ -1,6 +1,6 @@
-// Rôle : décrit un fichier distant (poids avant téléchargement) et le rapatrie. Une coupure garde le morceau des liens signés ; une pièce jointe d'annonce repart de zéro.
-import { Directory, File, Paths } from 'expo-file-system';
-import { entetesAuthentifies, planner } from '../api/client';
+// Rôle : décrit un fichier distant (poids avant téléchargement) et le rapatrie. Une coupure garde le morceau des liens signés ; une pièce jointe d'annonce repart de zéro (le serveur ne sert pas les plages).
+import { entetesAuthentifies, planner, renouvelerJetons } from '../api/client';
+import { dossierApercu } from './dossier';
 import { apiPlanner } from '../config';
 import { lienSupport } from '../api/donnees';
 import { telechargerAutorise } from '../bibliotheque/lire';
@@ -52,31 +52,23 @@ export const lancerLien = (source, id, mime, taille) => {
   return telecharger(doc, obtenirUrl);
 };
 
-const dossierApercu = () => {
-  const dossier = new Directory(Paths.cache, 'apercu');
-  if (!dossier.exists) dossier.create({ intermediates: true });
-  return dossier;
-};
+/** La pièce d'une annonce vue par le moteur de reprise, dans le dossier isolé de l'aperçu (avenant 6, lot 13i). */
+const docAnnonce = (id, taille, mime) => ({
+  id: `annonce-${id}`,
+  file_size: Number(taille) || null,
+  mime_type: mime || null,
+  dossier: dossierApercu,
+});
 
-/** Pièce jointe d'annonce : le serveur envoie le fichier entier. Une coupure efface le morceau, la copie complète reste. */
-export const fichierAnnonce = (id) => new File(dossierApercu(), `annonce-${id}`);
+/** La copie gardée (`annonce-<id>-<taille>.<ext>`), ou null : une pièce remplacée n'ouvre plus l'ancienne copie. */
+export const copieAnnonce = (id, taille, mime) => dejaTelecharge(docAnnonce(id, taille, mime));
 
-export const telechargerAnnonce = async (id) => {
-  const final = fichierAnnonce(id);
-  const morceau = new File(dossierApercu(), `annonce-${id}.part`);
-  let reponse;
-  try {
-    reponse = await fetch(`${apiPlanner()}/annonces/${encodeURIComponent(id)}/piece-jointe`, { headers: entetesAuthentifies() });
-  } catch {
-    if (morceau.exists) morceau.delete();
-    throw new Error('coupe');
-  }
-  if (!reponse.ok) throw new Error('statut');
-  const octets = new Uint8Array(await reponse.arrayBuffer());
-  if (!octets.length) throw new Error('vide');
-  if (morceau.exists) morceau.delete();
-  await morceau.write(octets);
-  if (final.exists) final.delete();
-  morceau.moveSync(final);
-  return final;
-};
+/**
+ * Pièce jointe d'annonce, avec la session. Le serveur ne sert pas les plages : il répond `200` avec le
+ * fichier entier, que le moteur écrit depuis zéro ; une reprise recommence donc du début.
+ */
+export const telechargerAnnonce = (id, taille, mime, surProgression) =>
+  telecharger(docAnnonce(id, taille, mime), async () => `${apiPlanner()}/annonces/${encodeURIComponent(id)}/piece-jointe`, surProgression, {
+    entetes: entetesAuthentifies,
+    renouveler: renouvelerJetons,
+  });

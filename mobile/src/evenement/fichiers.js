@@ -1,8 +1,8 @@
-// Rôle : fichiers d'un événement (EDT S1, lot 13g) : liste lue et nettoyée, adresse d'un rang, route de l'aperçu, copie gardée et téléchargement entier, point d'entrée unique que le lot 13i enrichira (reprise, données mobiles).
-import { Directory, File, Paths } from 'expo-file-system';
-import { entetesAuthentifies, planner } from '../api/client';
+// Rôle : fichiers d'un événement (EDT S1, lot 13g) : liste lue et nettoyée, adresse d'un rang, route de l'aperçu, copie gardée isolée par école et par compte, point d'entrée unique de téléchargement, avec reprise par plage (lot 13i).
+import { entetesAuthentifies, planner, renouvelerJetons } from '../api/client';
+import { dossierApercu } from '../apercu/dossier';
 import { apiPlanner } from '../config';
-import { formatDe, formatTaille } from '../documents/fichiers';
+import { dejaTelecharge, formatDe, formatTaille, telecharger } from '../documents/fichiers';
 
 /** Rang 0 : l'affiche ; rangs 1 à 5 : les pièces jointes (docs/api/evenements.md). */
 export const RANG_AFFICHE = 0;
@@ -52,45 +52,40 @@ export const routeApercu = (id, fichier) => ({
   },
 });
 
-const dossierApercu = () => {
-  const dossier = new Directory(Paths.cache, 'apercu');
-  if (!dossier.exists) dossier.create({ intermediates: true });
-  return dossier;
-};
-
-/** La copie gardée : un fichier remplacé (autre taille) ne rouvre pas l'ancienne copie. */
-export const copieFichierEvenement = (id, rang, taille) => new File(dossierApercu(), `evenement-${id}-${rang}-${Number(taille) || 0}`);
+/** Le document vu par le moteur de reprise : la copie va dans le dossier isolé de l'aperçu (lot 13i). */
+const docEvenement = (id, rang, taille, mime) => ({
+  id: `evenement-${id}-${rang}`,
+  file_size: Number(taille) || null,
+  mime_type: mime || null,
+  dossier: dossierApercu,
+});
 
 /**
- * Téléchargement du fichier entier. Une coupure efface le morceau, la copie complète reste.
- * Seul point d'entrée : le lot 13i y ajoutera la reprise (Range, If-Range) et le choix sur données mobiles.
+ * La copie gardée (`evenement-<id>-<rang>-<taille>.<ext>`), ou null : un fichier remplacé (autre taille)
+ * n'ouvre pas l'ancienne copie ; hors session, rien n'est relu.
  */
-export const telechargerFichierEvenement = async (id, rang, taille) => {
-  const final = copieFichierEvenement(id, rang, taille);
-  const morceau = new File(dossierApercu(), `evenement-${id}-${rang}.part`);
-  let reponse;
-  try {
-    reponse = await fetch(adresseFichier(id, rang), { headers: entetesAuthentifies() });
-  } catch {
-    if (morceau.exists) morceau.delete();
-    throw new Error('coupe');
-  }
-  if (!reponse.ok) throw new Error('statut');
-  const octets = new Uint8Array(await reponse.arrayBuffer());
-  if (!octets.length) throw new Error('vide');
-  if (morceau.exists) morceau.delete();
-  await morceau.write(octets);
-  if (final.exists) final.delete();
-  morceau.moveSync(final);
-  return final;
-};
+export const copieFichierEvenement = (id, rang, taille, mime) => dejaTelecharge(docEvenement(id, rang, taille, mime));
 
 /**
- * L'affiche, lue depuis la copie gardée, sinon téléchargée une fois par le point d'entrée unique.
+ * Seul point d'entrée : téléchargement par morceaux, avec la session, `Range` et `If-Range` (le serveur sert
+ * les plages, docs/api/evenements.md). Une coupure garde le `.part`, la reprise part de l'octet gardé ;
+ * un jeton expiré est renouvelé une fois. Rend `{ promesse, annuler, interrompre }`, comme `lancerLien`.
+ */
+export const telechargerFichierEvenement = (id, rang, taille, mime, surProgression) =>
+  telecharger(docEvenement(id, rang, taille, mime), async () => adresseFichier(id, rang), surProgression, {
+    entetes: entetesAuthentifies,
+    siPlage: true,
+    renouveler: renouvelerJetons,
+  });
+
+/**
+ * L'affiche, lue depuis la copie gardée, sinon téléchargée une fois par le point d'entrée unique, si `autorisee`.
  * `<Image source={{ headers }}>` partait sans le jeton sur Android (401) : l'image s'affiche donc depuis le fichier local.
  */
-export const obtenirAffiche = async (id, affiche) => {
-  const garde = copieFichierEvenement(id, affiche.rang, affiche.taille);
-  if (garde.exists) return garde;
-  return telechargerFichierEvenement(id, affiche.rang, affiche.taille);
+export const obtenirAffiche = async (id, affiche, autorisee = true) => {
+  const copie = copieFichierEvenement(id, affiche.rang, affiche.taille, affiche.type);
+  if (copie) return copie;
+  // Sur données mobiles, rien ne part sans appui (chef, 13 déc.)
+  if (!autorisee) throw new Error('appui');
+  return telechargerFichierEvenement(id, affiche.rang, affiche.taille, affiche.type).promesse;
 };

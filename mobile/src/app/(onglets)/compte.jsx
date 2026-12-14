@@ -24,6 +24,7 @@ import ErreurAnnoncee from '../../ui/ErreurAnnoncee';
 import { Filet } from '../../ui/Groupe';
 import Icone from '../../ui/Icone';
 import { changerHaptique, haptiqueActif } from '../../ui/haptique';
+import { changerReglagePieces, toujoursTelecharger } from '../../ui/reglagePieces';
 import { useMargeOnglets } from '../../verre/Verre';
 
 const CASCADE = 'compte';
@@ -67,6 +68,7 @@ export default function Compte() {
   const [erreurAgenda, setErreurAgenda] = useState(false);
   const [absencesOuvertes, setAbsencesOuvertes] = useState(false);
   const [vibrations, setVibrations] = useState(haptiqueActif());
+  const [pieces, setPieces] = useState(toujoursTelecharger());
   useCascade(CASCADE, true);
 
   useEffect(() => {
@@ -122,6 +124,20 @@ export default function Compte() {
               onValueChange={(oui) => { setVibrations(oui); changerHaptique(oui); }}
               trackColor={{ true: couleurs.accent, false: couleurs.filet }}
               accessibilityLabel={t('app.compte.vibrations')}
+            />
+          </View>
+          <Filet />
+          {/* Pièces jointes sur données mobiles (avenant 6, lot 13i) : éteint par défaut, gardé sur l'appareil */}
+          <View className="min-h-12 flex-row items-center gap-3 px-4 py-3">
+            <View className="flex-1">
+              <Text className="font-texte text-base text-lettre">{t('app.pieces.toujours')}</Text>
+              <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{t('app.pieces.toujoursAide')}</Text>
+            </View>
+            <Switch
+              value={pieces}
+              onValueChange={(oui) => { setPieces(oui); changerReglagePieces(oui); }}
+              trackColor={{ true: couleurs.accent, false: couleurs.filet }}
+              accessibilityLabel={t('app.pieces.toujours')}
             />
           </View>
         </View>

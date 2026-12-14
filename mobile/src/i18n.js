@@ -482,6 +482,14 @@ const fr = {
       lue: 'Signé : {{signature}}',
       roles: { admin: 'Administration', enseignant: 'Enseignant', personnel: 'Personnel', etudiant: 'Étudiant' },
     },
+    pieces: {
+      toujours: 'Toujours télécharger les pièces jointes',
+      toujoursAide: 'Même sur les données mobiles.',
+      affiche: 'Affiche, {{detail}}',
+      telecharger: 'Télécharger ({{taille}})',
+      enCours: 'Téléchargement…',
+      aideMobile: 'Données mobiles : le fichier ne se télécharge qu’à votre demande.',
+    },
     stages: {
       titre: 'Offres de stage',
       resume: 'Les stages et les alternances proposés aux étudiants, par filière.',
@@ -1203,6 +1211,14 @@ const en = {
     signature: {
       lue: 'Signed: {{signature}}',
       roles: { admin: 'Administration', enseignant: 'Teacher', personnel: 'Staff', etudiant: 'Student' },
+    },
+    pieces: {
+      toujours: 'Always download attachments',
+      toujoursAide: 'Even on mobile data.',
+      affiche: 'Poster, {{detail}}',
+      telecharger: 'Download ({{taille}})',
+      enCours: 'Downloading…',
+      aideMobile: 'Mobile data: the file only downloads when you ask.',
     },
     stages: {
       titre: 'Internship offers',

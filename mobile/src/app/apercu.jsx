@@ -9,7 +9,7 @@ import BookOpen from 'lucide-react-native/icons/book-open';
 import Download from 'lucide-react-native/icons/download';
 import X from 'lucide-react-native/icons/x';
 import Ecran, { Message } from '../board/Ecran';
-import { dejaGardes, dejaLa, decrireLien, fichierAnnonce, lancerLien, telechargerAnnonce } from '../apercu/charge';
+import { copieAnnonce, dejaGardes, dejaLa, decrireLien, lancerLien, telechargerAnnonce } from '../apercu/charge';
 import { copieFichierEvenement, telechargerFichierEvenement } from '../evenement/fichiers';
 import { poidsConnu } from '../bibliotheque/lire';
 import { formaterPoids, modeDuType } from '../apercu/signatures';
@@ -29,14 +29,9 @@ const copieExistante = (source, id, uri, mime, taille, rang) => {
       const local = new File(uri);
       return local.exists ? local : null;
     }
-    if (source === 'annonce' && id) {
-      const garde = fichierAnnonce(id);
-      return garde.exists ? garde : null;
-    }
-    if (source === 'evenement' && id && rang) {
-      const garde = copieFichierEvenement(id, rang, taille);
-      return garde.exists ? garde : null;
-    }
+    // Copies du dossier isolé par école et par compte (avenant 6, lot 13i)
+    if (source === 'annonce' && id) return copieAnnonce(id, taille, mime);
+    if (source === 'evenement' && id && rang) return copieFichierEvenement(id, rang, taille, mime);
     if (source === 'support' || source === 'devoir-enonce' || source === 'devoir-copie' || source === 'bibliotheque') return dejaLa(source, id, mime, taille);
   } catch {
     return null;
@@ -117,15 +112,15 @@ export default function Apercu() {
     const connus = Number(meta.taille) || 0;
     setProgression(connus > 0 ? Math.min(1, dejaGardes(source, id, meta.mime, meta.taille) / connus) : 0);
     try {
-      let local;
-      if (source === 'annonce') local = await telechargerAnnonce(id);
-      else if (source === 'evenement') local = await telechargerFichierEvenement(id, rang, meta.taille);
-      else {
-        const cours = lancerLien(source, id, meta.mime, meta.taille);
-        annulation.current = cours.annuler;
-        coupure.current = cours.interrompre;
-        local = await cours.promesse;
-      }
+      // Annonce et événement passent par le moteur de reprise, avec la barre et « Annuler » (lot 13i)
+      const cours = source === 'annonce'
+        ? telechargerAnnonce(id, meta.taille, meta.mime, setProgression)
+        : source === 'evenement'
+          ? telechargerFichierEvenement(id, rang, meta.taille, meta.mime, setProgression)
+          : lancerLien(source, id, meta.mime, meta.taille);
+      annulation.current = cours.annuler;
+      coupure.current = cours.interrompre;
+      const local = await cours.promesse;
       setFichier(local);
       montrer(local);
     } catch (e) {
