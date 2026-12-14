@@ -9,6 +9,10 @@ jest.mock('react-native-svg/css', () => {
 });
 const { act, monter } = doublerEcrans(jest, { routeur });
 
+// Le stockage et la copie se chargent après les doublures de doublerEcrans
+const stockage = () => { const m = require('@react-native-async-storage/async-storage'); return m.default ?? m; };
+const copie = () => require('../src/alertes/garde');
+
 const MAINTENANT = new Date();
 const il = (heures) => new Date(MAINTENANT.getTime() - heures * 3600 * 1000).toISOString();
 const alerte = (id, extra = {}) => ({ id_notification: id, titre: 'Changement de salle', message: `Salle B${id}.`, type_notification: 'warning', lue: false, lien: '/emploi-du-temps/etudiant', date_envoi: il(1), ...extra });
@@ -37,7 +41,8 @@ const toucher = (rendu, motif) => act(async () => {
   await cible.props.onPress();
 });
 
-beforeEach(() => {
+beforeEach(async () => {
+  await stockage().clear();
   jest.clearAllMocks();
   routeur.push.mockClear();
   mockDonnees.marquerAlerteLue.mockImplementation(async () => {});
@@ -127,6 +132,63 @@ test('hors réseau, l’écran le dit ; vide, il le dit aussi', async () => {
   expect(texteEcrit(await monter(ecran()))).toContain('Hors connexion');
   charger();
   expect(texteEcrit(await monter(ecran()))).toContain('Aucune');
+});
+
+const serveurEnPanne = Object.assign(new Error('serveur'), { statut: 500, code: 'SERVEUR' });
+const garder = (alertes, annonces = []) => copie().garderFil(4, { alertes, annonces: { annonces } });
+
+test('un chargement réussi garde le fil sur le téléphone', async () => {
+  charger({ alertes: [alerte(1)], annonces: [annonce(7)] });
+  await monter(ecran());
+  await act(async () => {});
+  const gardee = await copie().lireFilGarde(4);
+  expect(gardee.alertes.map((a) => a.id_notification)).toEqual([1]);
+  expect(gardee.annonces.annonces.map((a) => a.id)).toEqual([7]);
+});
+
+test('hors réseau avec une copie : le fil, la ligne de l’heure et « Réessayer » ; rien ne part au toucher', async () => {
+  await garder([alerte(1), alerte(2, { lue: true, titre: 'Séance annulée' })], [annonce(7)]);
+  mockDonnees.chargerAlertes.mockRejectedValue(reseau);
+  const rendu = await monter(ecran());
+  const texte = texteEcrit(rendu);
+  expect(texte).toMatch(/Hors connexion\. Mis à jour à /);
+  expect(texte).toContain('Salle B1.');
+  expect(texte).toContain('Annonce fictive 7');
+  expect(texte).not.toContain('Tout marquer comme lu');
+  expect(texte).toContain('Réessayer');
+  await toucher(rendu, /Salle B1\./);
+  expect(routeur.push).toHaveBeenLastCalledWith('/semaine');
+  expect(mockDonnees.marquerAlerteLue).not.toHaveBeenCalled();
+  // Toujours « Non lue » : on ne la montre pas lue puisqu'elle ne l'est pas
+  expect(parEtiquette(rendu, /^Non lue\. Changement de salle\. Salle B1\./)).toHaveLength(1);
+});
+
+test('« Réessayer » relit le fil ; le réseau revenu, la ligne de copie disparaît', async () => {
+  await garder([alerte(1)]);
+  mockDonnees.chargerAlertes.mockRejectedValueOnce(reseau);
+  const rendu = await monter(ecran());
+  charger({ alertes: [alerte(1)] });
+  await act(async () => bouton(rendu, 'Réessayer').props.onPress());
+  expect(texteEcrit(rendu)).not.toContain('Hors connexion');
+  expect(texteEcrit(rendu)).toContain('Tout marquer comme lu');
+});
+
+test('une copie de la veille dit « hier » dans sa ligne', async () => {
+  await garder([alerte(1)]);
+  const hier = new Date(Date.now() - 26 * 3600 * 1000);
+  const cle = 'planner.cache.alertes-4';
+  const brut = JSON.parse(await stockage().getItem(cle));
+  await stockage().setItem(cle, JSON.stringify({ ...brut, le: hier.toISOString() }));
+  mockDonnees.chargerAlertes.mockRejectedValue(reseau);
+  expect(texteEcrit(await monter(ecran()))).toMatch(/Hors connexion\. Mis à jour (hier|le \d+ \p{L}+) à /u);
+});
+
+test('une erreur du serveur n’est pas cachée par la copie', async () => {
+  await garder([alerte(1)]);
+  mockDonnees.chargerAlertes.mockRejectedValue(serveurEnPanne);
+  const texte = texteEcrit(await monter(ecran()));
+  expect(texte).toContain('Les alertes n’ont pas pu s’afficher');
+  expect(texte).not.toContain('Salle B1.');
 });
 
 test('chaque ligne a son logo de module, ou une cloche', async () => {

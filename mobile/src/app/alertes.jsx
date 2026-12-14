@@ -10,6 +10,7 @@ import Ecran from '../board/Ecran';
 import { useAuth } from '../auth/AuthContext';
 import { chargerAlertes, chargerAnnonces, marquerAlerteLue, marquerAlertesLues } from '../api/donnees';
 import { elementsDuFil, figerSections, sectionsDuFil } from '../alertes/fil';
+import { garderFil, lireFilGarde, phraseCopie } from '../alertes/garde';
 import { alerteOuvrable, ecranDeLien } from '../alertes/liens';
 import { textesAlertes } from '../alertes/liste';
 import LigneFil from '../alertes/LigneFil';
@@ -23,7 +24,8 @@ import { SqueletteListe } from '../ui/Squelette';
 
 /** Le fil lit autant d'annonces ; au-delà, « Toutes les annonces » ouvre la liste complète (coordinateur, question 7) */
 const ANNONCES_DU_FIL = 30;
-const VIDE = { alertes: null, annonces: null, le: null };
+// `garde` : la date de la copie gardée quand le fil est lu hors réseau (lot 13q), sinon null
+const VIDE = { alertes: null, annonces: null, le: null, garde: null };
 
 /** Un échec de lecture au toucher se garde au journal de développement, sans message à l'étudiant */
 const noterEchec = (erreur) => {
@@ -53,14 +55,23 @@ export default function Alertes() {
         .then(async (alertes) => {
           const lesAnnonces = await annonces;
           if (!vivant) return;
-          setCharge({ alertes, annonces: lesAnnonces, le: new Date() });
+          setCharge({ alertes, annonces: lesAnnonces, le: new Date(), garde: null });
           setCause(null);
+          garderFil(utilisateur.id_user, { alertes, annonces: lesAnnonces });
         })
         .catch(async (erreur) => {
           const lesAnnonces = await annonces;
+          const horsLigne = classerLecture(erreur) === 'horsLigne';
+          // Hors réseau seulement : une erreur du serveur n'est pas cachée par une copie (question 2)
+          const copie = horsLigne ? await lireFilGarde(utilisateur.id_user) : null;
           if (!vivant) return;
-          setCharge({ alertes: [], annonces: lesAnnonces, le: new Date() });
-          setCause(classerLecture(erreur) === 'horsLigne' ? 'horsLigne' : 'echec');
+          if (copie) {
+            setCharge({ alertes: copie.alertes, annonces: copie.annonces, le: new Date(), garde: copie.le });
+            setCause(null);
+            return;
+          }
+          setCharge({ alertes: [], annonces: lesAnnonces, le: new Date(), garde: null });
+          setCause(horsLigne ? 'horsLigne' : 'echec');
         });
       return () => { vivant = false; };
       // `essai` relance la lecture : « Réessayer »
@@ -76,14 +87,15 @@ export default function Alertes() {
     () => sectionsDuFil(elements.map((e) => (lues.has(e.cle) ? { ...e, lue: true } : e)), maintenant, rangees),
     [elements, lues, maintenant, rangees]
   );
-  const resteAlerteNonLue = elements.some((e) => e.genre === 'alerte' && !e.lue && !lues.has(e.cle));
+  // Sur la copie, rien ne part : une lecture envoyée hors réseau échouerait (question 4)
+  const resteAlerteNonLue = !charge.garde && elements.some((e) => e.genre === 'alerte' && !e.lue && !lues.has(e.cle));
   const plusDAnnonces = (charge.annonces?.annonces.length ?? 0) >= ANNONCES_DU_FIL;
 
   const marquer = (cles) => setLues((avant) => new Set([...avant, ...cles]));
   const remettre = (cles) => setLues((avant) => new Set([...avant].filter((c) => !cles.includes(c))));
 
   const toucher = (e) => {
-    if (!e.lue && !lues.has(e.cle)) {
+    if (!charge.garde && !e.lue && !lues.has(e.cle)) {
       marquer([e.cle]);
       // Une annonce se marque lue sur son écran, qui marque aussi l'alerte liée : le fil n'envoie rien
       if (e.genre === 'alerte') marquerAlerteLue(e.id).catch((erreur) => { remettre([e.cle]); noterEchec(erreur); });
@@ -102,7 +114,15 @@ export default function Alertes() {
     <BoutonEntete icone={X} libelle={t('app.commun.fermer')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
   );
 
-  const enTete = resteAlerteNonLue ? (
+  const reessayer = () => setEssai((n) => n + 1);
+  const enTete = charge.garde ? (
+    <View className="gap-1 px-4 pt-2">
+      <Text className="font-texte text-sm text-lettre-attenuee" accessibilityLiveRegion="polite">{phraseCopie(charge.garde, maintenant, i18n.language)}</Text>
+      <Appui onPress={reessayer} accessibilityRole="button" className="min-h-12 justify-center self-start px-2">
+        <Text className="font-demi text-sm text-accent">{t('app.tableau.reessayer')}</Text>
+      </Appui>
+    </View>
+  ) : resteAlerteNonLue ? (
     <View className="items-end px-4 pt-2">
       <Appui onPress={toutLire} accessibilityRole="button" className="min-h-12 justify-center px-2">
         <Text className="font-demi text-sm text-accent">{tx.toutLire}</Text>
@@ -117,7 +137,6 @@ export default function Alertes() {
     </Appui>
   ) : null;
 
-  const reessayer = () => setEssai((n) => n + 1);
   const vide = charge.alertes === null ? <View className="px-4 pt-4"><SqueletteListe libelle={t('app.commun.chargement')} /></View>
     : cause === 'echec' ? <EtatLecture etat="echec" phrase={tx.erreur} libelleReessayer={t('app.tableau.reessayer')} onReessayer={reessayer} />
       : cause === 'horsLigne' ? <EtatLecture etat="horsLigne" phrase={tx.horsLigne} libelleReessayer={t('app.tableau.reessayer')} onReessayer={reessayer} />

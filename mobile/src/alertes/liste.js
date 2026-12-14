@@ -42,6 +42,12 @@ const fr = {
   toutLire: 'Tout marquer comme lu',
   toutesAnnonces: 'Toutes les annonces',
   dates: { instant: 'à l’instant', minutes: 'il y a {{n}} min', heures: 'il y a {{n}} h', hier: 'hier' },
+  // Copie gardée, lue hors réseau (lot 13q)
+  copie: {
+    aujourdhui: 'Hors connexion. Mis à jour à {{heure}}.',
+    hier: 'Hors connexion. Mis à jour hier à {{heure}}.',
+    jour: 'Hors connexion. Mis à jour le {{jour}} à {{heure}}.',
+  },
 };
 
 const en = {
@@ -56,4 +62,10 @@ const en = {
   toutLire: 'Mark all as read',
   toutesAnnonces: 'All announcements',
   dates: { instant: 'just now', minutes: '{{n}} min ago', heures: '{{n}} h ago', hier: 'yesterday' },
+  // Saved copy, read offline (lot 13q)
+  copie: {
+    aujourdhui: 'Offline. Updated at {{heure}}.',
+    hier: 'Offline. Updated yesterday at {{heure}}.',
+    jour: 'Offline. Updated on {{jour}} at {{heure}}.',
+  },
 };
