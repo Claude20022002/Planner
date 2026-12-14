@@ -11,6 +11,7 @@ import X from 'lucide-react-native/icons/x';
 import Ecran, { Message } from '../board/Ecran';
 import { copieAnnonce, dejaGardes, dejaLa, decrireLien, lancerLien, telechargerAnnonce } from '../apercu/charge';
 import { copieFichierEvenement, telechargerFichierEvenement } from '../evenement/fichiers';
+import { copieFichierProjet, telechargerFichierProjet } from '../projets/fichiers';
 import { poidsConnu } from '../bibliotheque/lire';
 import { formaterPoids, modeDuType } from '../apercu/signatures';
 import Lecteur from '../documents/Lecteur';
@@ -32,6 +33,7 @@ const copieExistante = (source, id, uri, mime, taille, rang) => {
     // Copies du dossier isolé par école et par compte (avenant 6, lot 13i)
     if (source === 'annonce' && id) return copieAnnonce(id, taille, mime);
     if (source === 'evenement' && id && rang) return copieFichierEvenement(id, rang, taille, mime);
+    if (source === 'projet' && id && rang) return copieFichierProjet(id, rang, taille, mime);
     if (source === 'support' || source === 'devoir-enonce' || source === 'devoir-copie' || source === 'bibliotheque') return dejaLa(source, id, mime, taille);
   } catch {
     return null;
@@ -112,12 +114,14 @@ export default function Apercu() {
     const connus = Number(meta.taille) || 0;
     setProgression(connus > 0 ? Math.min(1, dejaGardes(source, id, meta.mime, meta.taille) / connus) : 0);
     try {
-      // Annonce et événement passent par le moteur de reprise, avec la barre et « Annuler » (lot 13i)
+      // Annonce, événement et projet passent par le moteur de reprise, avec la barre et « Annuler » (lots 13i, 13m)
       const cours = source === 'annonce'
         ? telechargerAnnonce(id, meta.taille, meta.mime, setProgression)
         : source === 'evenement'
           ? telechargerFichierEvenement(id, rang, meta.taille, meta.mime, setProgression)
-          : lancerLien(source, id, meta.mime, meta.taille);
+          : source === 'projet'
+            ? telechargerFichierProjet(id, rang, meta.taille, meta.mime, setProgression)
+            : lancerLien(source, id, meta.mime, meta.taille);
       annulation.current = cours.annuler;
       coupure.current = cours.interrompre;
       const local = await cours.promesse;
