@@ -63,6 +63,12 @@ export const EVENEMENTS = [
     "projet_filiere_acces_refuse",
     "projet_filiere_fichier_depose",
     "projet_filiere_fichier_retire",
+    "projet_filiere_livrables_configures",
+    "projet_filiere_equipe_enregistree",
+    "projet_filiere_equipe_corrigee",
+    "projet_filiere_rendu_depose",
+    "projet_filiere_rendu_papier_atteste",
+    "projet_filiere_rendu_telecharge",
     // Documents vérifiables (DOC-02) : révocation d'un document délivré
     "document_revoque",
     // Rôles et portées (ADM-01)

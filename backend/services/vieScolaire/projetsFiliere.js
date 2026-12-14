@@ -1,28 +1,25 @@
 // Lecture des projets visibles et gestion atomique de leur contenu et de leurs cibles.
-import { Op, Transaction } from "sequelize";
+import { Op } from "sequelize";
 import { enTransaction } from "../../models/acces.js";
-import { CibleProjetFiliere, Cours, FichierProjetFiliere, Filiere, JalonProjetFiliere, ProjetFiliere, Users } from "../../models/index.js";
+import { CibleProjetFiliere, Cours, Enseignant, FichierProjetFiliere, Filiere, JalonProjetFiliere, ProjetFiliere, Users } from "../../models/index.js";
 import { ATTRIBUTS_PIECE_JOINTE, metadonneesPieceJointe } from "../../utils/piecesJointesPrivees.js";
-import { inclureHabilitations } from "../habilitations/roles.js";
-import { journaliser } from "../journalSecurite.js";
-import { datePurgeProjet, jourEcole } from "./conservationProjetsFiliere.js";
+import { aRole } from "../habilitations/roles.js";
+import { acteurActuel, consignerProjet, enLectureProjet as enLecture, trouverProjet as trouver } from "./accesProjetFiliere.js";
+import { appliquerJalonsStables, configPour, lireJalonsLivrables } from "./configurationLivrablesProjet.js";
+import { datePurgeProjet, effacerProjet, jourEcole } from "./conservationProjetsFiliere.js";
+import { compteActif, droitsLivrables, encadreProjet } from "./droitsLivrablesProjet.js";
 import { filieresGerees, gereFiliere, projetsCibles } from "./droitsProjetsFiliere.js";
-import { gestionInterdite, lireProjet, projetAbsent, verifierEncadrant, verifierLiens } from "./reglesProjetsFiliere.js";
+import { gestionInterdite, invalide, lireProjet, projetAbsent, verifierEncadrant, verifierLiens } from "./reglesProjetsFiliere.js";
+
+export { consignerProjet };
 
 const ATTRIBUTS_LISTE = ["id_projet", "id_filiere", "titre", "id_cours", "nom_projet_annuel", "etat"];
 const ORDRE_JALONS = [["date_jalon", "ASC"], ["id_jalon", "ASC"]];
-const ATTRIBUTS_JALON = ["id_jalon", "titre", "description", "date_jalon"];
-
-const enLecture = (operation) => enTransaction({ isolationLevel: Transaction.ISOLATION_LEVELS.REPEATABLE_READ }, operation);
-
-const trouver = async (id, transaction, verrou = false) => {
-    const projet = await ProjetFiliere.findByPk(id, { transaction, ...(verrou && { lock: transaction.LOCK.UPDATE }) });
-    if (!projet) throw projetAbsent();
-    return projet;
-};
+const ATTRIBUTS_JALON = ["id_jalon", "titre", "description", "date_jalon", "type_livrable"];
 
 const projetVisible = async (user, projet, transaction) =>
-    projet.etat === "publie" && (await projetsCibles(user, transaction, projet.id_projet)).length > 0;
+    compteActif(user) && (projet.mode_livrable && await encadreProjet(user, projet, transaction)
+        || projet.etat === "publie" && (await projetsCibles(user, transaction, projet.id_projet)).length > 0);
 
 export const avecProjetVisible = (user, id, operation) => enLecture(async (transaction) => {
     const projet = await trouver(id, transaction);
@@ -41,16 +38,11 @@ export const autoriserGestionProjet = (user, id) => enLecture(async (transaction
     await verifierGestion(user, await trouver(id, transaction), transaction);
 });
 
-const acteurActuel = (user, transaction) => Users.findByPk(user.id_user, { include: inclureHabilitations(), transaction });
-
 export const avecProjetGere = (user, id, operation) => enTransaction(async (transaction) => {
     const projet = await trouver(id, transaction, true);
     await verifierGestion(await acteurActuel(user, transaction), projet, transaction);
     return operation(projet, transaction);
 });
-
-export const consignerProjet = (contexte, evenement, user, idProjet, transaction, details = {}) =>
-    journaliser(contexte, { evenement, id_user: user.id_user, details: { id_projet: idProjet, ...details } }, { transaction });
 
 const rattachement = (projet, cours) => projet.id_cours == null
     ? { nom_projet_annuel: projet.nom_projet_annuel }
@@ -75,7 +67,14 @@ const resumer = (projet, cours, gerable) => ({
 const conditionVisibilite = async (user, gestion, transaction) => {
     if (gestion.toutes) return {};
     const cibles = await projetsCibles(user, transaction);
-    return { [Op.or]: [{ id_filiere: [...gestion.ids] }, { etat: "publie", id_projet: cibles }] };
+    const encadrantActif = compteActif(user) && aRole(user, "enseignant")
+        && await Enseignant.findByPk(user.id_user, { attributes: ["id_user"], transaction });
+    return { [Op.or]: [
+        { id_filiere: [...gestion.ids] }, { etat: "publie", id_projet: cibles },
+        ...(encadrantActif ? [{
+            mode_livrable: { [Op.ne]: null }, id_encadrant_principal: user.id_user,
+        }] : []),
+    ] };
 };
 
 const prochainsJalons = async (projets, transaction) => {
@@ -112,7 +111,7 @@ export const listerProjets = (user, { page, limite }) => enLecture(async (transa
     };
 });
 
-const detail = async (projet, gerable, transaction) => {
+const detail = async (projet, gerable, transaction, user) => {
     const id_projet = projet.id_projet;
     const { id_cours, id_encadrant_principal, id_filiere, id_annee, garder } = projet;
     const [jalons, fichiers, cours, encadrant] = await Promise.all([
@@ -135,13 +134,17 @@ const detail = async (projet, gerable, transaction) => {
             groupes: await groupesDuProjet(id_projet, transaction), garder, fin_projet, date_purge: datePurgeProjet(garder, fin_projet),
         };
     }
+    if (projet.mode_livrable) resultat.livrables = await configPour(projet, jalons, await droitsLivrables(user, projet, transaction, gerable), transaction);
+    else for (const jalon of jalons) delete jalon.type_livrable;
     return resultat;
 };
 
-export const lireDetailProjet = (user, id) => avecProjetVisible(user, id, detail);
+export const lireDetailProjet = (user, id) => avecProjetVisible(user, id, (projet, gerable, transaction) => detail(projet, gerable, transaction, user));
 
 const insererGroupes = (id_projet, groupes, transaction) => CibleProjetFiliere.bulkCreate(groupes.map((id_groupe) => ({ id_projet, id_groupe })), { transaction });
-const insererJalons = (id_projet, jalons, transaction) => JalonProjetFiliere.bulkCreate(jalons.map((jalon) => ({ ...jalon, id_projet })), { transaction });
+const insererJalons = (id_projet, jalons, transaction) => JalonProjetFiliere.bulkCreate(jalons.map(({ id_jalon: _id, ...jalon }) => ({
+    ...jalon, id_projet,
+})), { transaction });
 
 export const creerProjet = (user, corps, contexte) => enTransaction(async (transaction) => {
     const { champs, groupes = [], jalons = [] } = lireProjet(corps, true);
@@ -155,28 +158,34 @@ export const creerProjet = (user, corps, contexte) => enTransaction(async (trans
     await insererGroupes(projet.id_projet, groupes, transaction);
     await insererJalons(projet.id_projet, jalons, transaction);
     await consignerProjet(contexte, "projet_filiere_cree", user, projet.id_projet, transaction);
-    return detail(projet, true, transaction);
+    return detail(projet, true, transaction, actuel);
 });
 
 export const modifierProjet = (user, id, corps, contexte) => avecProjetGere(user, id, async (projet, transaction) => {
     const { champs, groupes, jalons } = lireProjet(corps, false);
     projet.set(champs);
     await verifierLiens(projet, groupes ?? await groupesDuProjet(id, transaction), jalons ?? await jalonsDuProjet(id, transaction), transaction);
-    if (Object.hasOwn(champs, "id_encadrant_principal")) await verifierEncadrant(champs.id_encadrant_principal, transaction);
+    if (Object.hasOwn(champs, "id_encadrant_principal")) {
+        if (projet.mode_livrable === "groupe" && !projet.id_encadrant_principal) throw invalide("Assignez un encadrant au projet de groupe.");
+        await verifierEncadrant(champs.id_encadrant_principal, transaction);
+    }
     await projet.save({ transaction });
     if (groupes !== undefined) {
         await CibleProjetFiliere.destroy({ where: { id_projet: id }, transaction });
         await insererGroupes(id, groupes, transaction);
     }
     if (jalons !== undefined) {
-        await JalonProjetFiliere.destroy({ where: { id_projet: id }, transaction });
-        await insererJalons(id, jalons, transaction);
+        if (projet.mode_livrable) await appliquerJalonsStables(projet, await lireJalonsLivrables(id, transaction), jalons, transaction);
+        else {
+            await JalonProjetFiliere.destroy({ where: { id_projet: id }, transaction });
+            await insererJalons(id, jalons, transaction);
+        }
     }
     await consignerProjet(contexte, "projet_filiere_modifie", user, id, transaction);
-    return detail(projet, true, transaction);
+    return detail(projet, true, transaction, await acteurActuel(user, transaction));
 });
 
 export const retirerProjet = (user, id, contexte) => avecProjetGere(user, id, async (projet, transaction) => {
-    await projet.destroy({ transaction });
+    await effacerProjet(projet, transaction);
     await consignerProjet(contexte, "projet_filiere_retire", user, id, transaction);
 });

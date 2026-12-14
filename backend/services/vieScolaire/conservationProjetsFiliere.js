@@ -2,7 +2,7 @@
 import { QueryTypes } from "sequelize";
 import { FUSEAU_ECOLE } from "../../config/fuseau.js";
 import { enTransaction, requete } from "../../models/acces.js";
-import { JalonProjetFiliere, ProjetFiliere } from "../../models/index.js";
+import { JalonProjetFiliere, ProjetFiliere, RenduProjetFiliere } from "../../models/index.js";
 
 const JOURS = 90;
 export const jourEcole = (instant = new Date()) => instant.toLocaleDateString("en-CA", { timeZone: FUSEAU_ECOLE });
@@ -13,6 +13,14 @@ const decaler = (jour, jours) => {
 };
 
 export const datePurgeProjet = (garder, fin) => !garder && fin ? decaler(fin, JOURS) : null;
+export const dateClotureLivrables = (fin) => fin ? decaler(fin, 30) : null;
+
+export const effacerProjet = async (projet, transaction) => {
+    // Retirer d'abord les rendus : leur FK vers l'équipe garantit l'exclusivité du propriétaire.
+    // La base cascade les octets, puis les équipes, les membres et les dépendances V1.
+    await RenduProjetFiliere.destroy({ where: { id_projet: projet.id_projet }, transaction });
+    await projet.destroy({ transaction });
+};
 
 export const purgerProjetsFiliere = async (instant = new Date()) => {
     const limite = decaler(jourEcole(instant), -JOURS);
@@ -31,7 +39,7 @@ export const purgerProjetsFiliere = async (instant = new Date()) => {
                 where: { id_projet }, attributes: ["date_jalon"], order: [["date_jalon", "DESC"]], transaction,
             });
             if (!dernier || dernier.date_jalon > limite) return 0;
-            await projet.destroy({ transaction });
+            await effacerProjet(projet, transaction);
             return 1;
         });
     }

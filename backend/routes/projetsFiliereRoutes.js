@@ -10,6 +10,7 @@ import { lireDepot } from "../utils/depotFichier.js";
 import { repondreErreur } from "../utils/erreurs.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { envoyerPieceJointe, REGLES_PIECE_JOINTE } from "../utils/piecesJointesPrivees.js";
+import { routesLivrablesProjets } from "./livrablesProjetsFiliereRoutes.js";
 
 export const MONTAGE_PROJETS_FILIERE = "/api/projets-filiere";
 export const CHEMIN_PROJETS_FILIERE = /^\/api\/projets-filiere(?:\/|$)/i;
@@ -95,6 +96,7 @@ router.delete(FICHIER, routePrivee(async (req, res) => {
     res.status(204).end();
 }));
 
+router.use(routesLivrablesProjets(routePrivee, parametrePage));
 router.use((_req, res) => repondreErreur(res, 404, "Projet ou fichier introuvable"));
 
 // Une erreur SQL ou de parsing peut embarquer le texte ou les octets reçus.
