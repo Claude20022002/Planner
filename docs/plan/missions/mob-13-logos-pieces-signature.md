@@ -40,3 +40,4 @@
 | Date | Qui | Ce qui s'est passé |
 |---|---|---|
 | 13 déc. | coordinateur | fiche écrite d'après les réponses du chef ; à remettre à la session de l'avenant 5 après le lot 12 |
+| 13 déc., 21 h 25 | coordinateur | 13g fini ; ajouter à l'avenant 6 le lot **13k** (affiche des annonces par le téléchargement authentifié) et l'isolement de la copie gardée par école et par compte, purgée à la déconnexion ; session neuve à ouvrir par le chef |
