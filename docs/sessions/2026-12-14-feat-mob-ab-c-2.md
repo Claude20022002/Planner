@@ -51,7 +51,7 @@ Détails à retenir :
 - ESLint `src aides-test` : 0 erreur, 3 avertissements connus de `i18n.js`.
 - `node scripts/verifier-neutre.mjs` : propre.
 - Deux régressions attrapées par la suite complète et corrigées : un point médian dans « Projet annuel » (`textes-humains.test.js`), et `erreur.message ??` dans un écran (`refus.test.js`).
-- **Non vérifié** : rien n'a été fait à l'émulateur, ni pour l'avenant 6, ni pour 13m, 13n et 13o. Aucune capture.
+- **À l'émulateur** (`hestim_pixel`, créneau du 14 déc., accord du chef) : voir « Constat à l'émulateur » ci-dessous. Aucune suite complète lancée pendant le créneau, aucun code changé.
 
 ## Questions
 
@@ -60,23 +60,55 @@ Détails à retenir :
 | 1 à 6 | lot 13m | § 5 du plan | tranchées par le coordinateur |
 | 1 à 5 | lot 13n | § 5 du plan | tranchées par le coordinateur |
 | 1 à 7 | lot 13o | § 5 du plan | tranchées par le coordinateur |
-| 11 | créneau d'émulateur | le coordinateur donnera le feu vert après les tests de Codex | en attente |
+| 11 | créneau d'émulateur | fait le 14 déc. avec l'accord du chef | close |
 | — | champ « type » des notifications côté serveur | à proposer au chef (lot serveur) | à remonter |
+
+## Constat à l'émulateur (14 déc., Android 1080 × 2400, Expo Go, serveur de démo sur le port 5000)
+
+Compte de démo : l'étudiant du groupe 4A IIIA. Données fictives posées par SQL dans `planner_mobabc` : une annonce avec affiche PNG (64 Ko), six notifications d'âges différents, un projet publié avec trois jalons et une pièce PDF de 4,0 Mo. Rien de tout cela n'est dans le dépôt.
+
+| Lot | Vérifié | Résultat |
+|---|---|---|
+| 13k | l'affiche de l'annonce s'affiche depuis la copie locale, s'ouvre dans l'aperçu | **bon**, copie `annonce-<id>-<octets>.png` dans `cache/apercu/<école>/<compte>`, mention « Gardé sur ce téléphone » |
+| 13i | Wi-Fi : le PDF du projet n'est pas téléchargé tout seul (écran Document, bouton « Télécharger (4,0 Mo) ») | bon, l'écran Document part toujours à l'appui ; seule l'affiche d'annonce part d'office |
+| 13i | données mobiles seules (3G), réglage éteint : l'affiche d'annonce ne part pas, bouton « Télécharger (64 Ko) » | **bon** |
+| 13i | données mobiles, « Toujours télécharger les pièces jointes » allumé : l'affiche part toute seule | **bon** |
+| 13i | coupure en cours de téléchargement du PDF (proxy lent, 250 Ko/s, arrêté au milieu) : message d'erreur et bouton « Télécharger », `.part` conservé (1 405 755 o) avec sa fiche `.reprise.json` | **bon** |
+| 13i | nouvel appui : le journal du serveur montre la reprise à l'octet 1 405 755 (deux plages de 1 Mio, puis 687 981 o), fichier final de 4 190 888 o, PDF lisible | **bon** |
+| 13l | déconnexion : `cache/apercu` et `cache/bibliotheque` vidés (un fichier-témoin posé dans la bibliothèque a disparu avec) | **bon** |
+| 13m | tuile Projets (après Cours), liste, fiche (encadrant, description, jalons passé en gris et à venir en couleur, pièce jointe) | **bon**, clair et sombre |
+| 13n | Semaine en grille à la taille normale ; en liste à 200 % ; TalkBack allumé écran ouvert : liste, éteint : grille | **bon**, dans les deux sens, sans rouvrir l'écran |
+| 13o | fil par sections (Nouvelles, Aujourd'hui, Hier, Cette semaine), logos par module, pastille et point des non lues | **bon**, clair, sombre et 200 % |
+| 13o | une alerte touchée passe à lue en base (`lue = 1`), ouvre le planning, et la cloche baisse de 3 à 2 | **bon** |
+| 13o | hors réseau | l'écran affiche « Hors connexion : les alertes s'afficheront quand le réseau reviendra » et « Réessayer » : **pas de fil en cache**. La ligne qui redevient non lue n'a pas pu être vue (le retour arrière est couvert par les tests, pas à l'écran) |
+
+Captures : `..\travaux-planner\captures\mob-13-avenant-6\` (35 fichiers, hors du dépôt, aucun mot de passe). Clair : fil, annonce, aperçu, projets, applications. Sombre : fil, annonce, aperçu, fiche projet, compte, planning. 200 % : fil, fiche projet, planning.
+
+### Écarts et remarques (aucun correctif fait, rien n'est dans un plan validé)
+
+1. **Hors réseau, l'écran Alertes est vide.** Le fil n'est pas gardé en cache (le plan 13o ne le demandait pas). À décider : garder le dernier fil dans `planner.cache.*`, comme les projets.
+2. **Horloge de l'émulateur.** Elle retardait de quatre jours : toutes les dates du fil valaient « à l'instant » (le cas « date à venir » du plan fonctionne). Remise à l'heure du PC avec `adb root` puis `date` ; `adb root` redémarre `adbd` et vide les `adb reverse`, à refaire ensuite.
+3. **Écran Document sur Wi-Fi.** Le PDF ne part pas tout seul : c'est le comportement actuel (« Télécharger », puis « Lire »). La règle réseau du 13i ne joue que pour l'affiche d'annonce. À confirmer avec le chef si le PDF d'un projet devait partir d'office sur Wi-Fi.
+4. **Message de coupure.** Après une coupure, l'écran dit « Le document n'a pas pu être ouvert. Réessayez. » : exact mais il ne parle pas de téléchargement interrompu ni de reprise.
+5. **Logo HESTIM en thème sombre** : bleu foncé sur fond foncé, presque invisible (en-tête des onglets). Hors des lots 13h à 13o, à signaler au chef.
+6. **Applications** : Projets et Idées ont une icône Lucide sur fond gris, les autres tuiles ont un logo illustré. Un logo « Projets » est à dessiner.
+7. **Planning en liste à 200 %** : les titres sont coupés à deux lignes avec « … » (« Fondamentaux … », « G-Salle Polyvale… »). La fiche de la séance donne le titre entier.
+8. **Barre d'onglets à 200 %** : « Applications » et « Compte » se touchent presque ; encore lisible.
+9. **Thème sombre du système** : `cmd uimode night yes` a passé la barre d'état en clair sans que l'application suive (réglage « Auto » du Compte). Non reproduit avec le réglage « Sombre » de l'application, qui fonctionne. À revérifier sur un vrai téléphone avant de conclure.
+10. **Bouton « Tout marquer comme lu »** absent quand une seule alerte est non lue : à confirmer que c'est voulu (§ 5 du plan 13o).
+11. Un dossier vide `cache/ExperienceData/…hestim-planner…/bibliotheque` reste après la déconnexion : c'est l'ancien identifiant de l'application dans Expo Go, il ne contient rien.
 
 ## État laissé
 
-- État des fonctions, pour `suivi.md` (le coordinateur le reporte) : MOB-13, avenant 6 et lots 13m, 13n, 13o → **code fait** ; constats à l'émulateur et captures à faire.
+- État des fonctions, pour `suivi.md` (le coordinateur le reporte) : MOB-13, avenant 6 et lots 13m, 13n, 13o → **code fait et vérifié à l'émulateur** (13i, 13k, 13l, 13m, 13n, 13o) ; restent les écarts ci-dessus, dont le 1 (fil hors réseau) à trancher.
+- Émulateur et serveur de démo arrêtés (Metro non touché, il tourne toujours). Les données fictives restent dans `planner_mobabc` (base locale de démo).
 - Branche non poussée : tous les commits de la session, depuis `ec5b5f6e`.
 
 ## Reste à faire, dans l'ordre
 
-1. Au créneau d'émulateur, avec l'accord du chef et après avoir prévenu le coordinateur : relancer le serveur de démo (`mob-ab-c\backend`, port 5000), puis lancer `hestim_pixel` (vérifier d'abord la mémoire libre).
-2. Avenant 6 : l'affiche d'une annonce fictive (SQL dans `planner_mobabc`), 13i (Wi-Fi, données mobiles, coupure et reprise, purge à la déconnexion).
-3. 13m : un projet fictif publié avec un jalon et une pièce PDF, posé par SQL pour un groupe du compte de démo : liste, fiche, pièce en Wi-Fi puis sur données mobiles, coupure et reprise.
-4. 13n : Semaine en grille, puis en liste au plus grand texte ; TalkBack allumé puis éteint, écran ouvert.
-5. 13o : le fil en clair et en sombre, puis à 200 % ; une alerte touchée passe à lue et la cloche baisse ; hors réseau, la ligne redevient non lue.
-6. Captures de 13h à 13o (clair, sombre, 200 %) dans `..\travaux-planner\captures\mob-13-avenant-6\`, hors du dépôt.
-7. Relecture du coordinateur, puis push et PR par le chef.
+1. Relecture du coordinateur, puis push et PR par le chef.
+2. Le chef tranche les écarts du constat, surtout le 1 (cache du fil d'alertes hors réseau) et le 3 (PDF d'un projet d'office sur Wi-Fi ?) ; chacun devient un petit lot avec son plan court.
+3. Proposer au chef le champ « type » des notifications côté serveur (lot serveur).
 
 ## Commandes pour le chef de projet
 
@@ -96,12 +128,10 @@ les plans docs/conception/application/mob-ab-c-avenant-6.md, mob-ab-c-lot-13m-pr
 mob-ab-c-lot-13n-planning-deux-vues.md, mob-ab-c-lot-13o-notifications.md,
 et la fiche docs/sessions/2026-12-14-feat-mob-ab-c-2.md.
 Fait : avenant 6 (13h à 13l) et lots 13m, 13n, 13o codés et commités (jusqu'à d227bc71), suite mobile verte (135 suites, 1060 tests).
-Reste : le créneau d'émulateur, avec l'accord du chef et après avoir prévenu le coordinateur (feu vert attendu après les tests de Codex).
-Il sert à :
-- relancer le serveur de démo depuis mob-ab-c\backend, puis lancer hestim_pixel (mémoire libre d'abord) ;
-- vérifier l'affiche d'annonce, 13i, le projet fictif de 13m, le repli de 13n, le fil de 13o ;
-- faire les captures de 13h à 13o dans ..\travaux-planner\captures\mob-13-avenant-6\.
-Questions en attente : la date du créneau (chef) ; le champ « type » des notifications côté serveur, à proposer au chef.
+Fait : le créneau d'émulateur du 14 déc. (constat dans la fiche, § « Constat à l'émulateur », 35 captures hors dépôt) ; émulateur et serveur arrêtés.
+Reste : la relecture du coordinateur, les décisions du chef sur les écarts de la fiche (surtout le fil d'alertes sans cache hors réseau),
+et le champ « type » des notifications côté serveur, à proposer au chef.
+Si un correctif est décidé : plan court d'abord, visé, puis un test de régression par correctif.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ; git add <fichiers> ;
 jamais .agents/, backend/.expo/ ni skills-lock.json ; jest -w 2, et prévenir le coordinateur avant une suite complète ;
 une seule suite lourde à la fois ; aucune mention de Claude ou d'IA dans les commits ;
