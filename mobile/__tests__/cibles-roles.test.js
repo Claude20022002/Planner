@@ -39,9 +39,10 @@ describe('alertes (G3-2, G3-13)', () => {
 describe('Planning (G4-3, G4-4, G4-6, G4-8)', () => {
   test('les vues et « Aujourd’hui » font au moins 44 px de haut', async () => {
     const BarreVues = require('../src/semaine/BarreVues').default;
-    const rendu = await monter(BarreVues, { vue: 'liste', choisirVue: () => {}, libelle: 'Semaine du 7', actuel: false, avancer: () => {}, revenir: () => {} });
+    const rendu = await monter(BarreVues, { vue: 'grille', choisirVue: () => {}, libelle: 'Semaine du 7', actuel: false, avancer: () => {}, revenir: () => {} });
     const onglets = parRole(rendu, 'tab');
-    expect(onglets).toHaveLength(3);
+    // Semaine et Mois (lot 13n)
+    expect(onglets).toHaveLength(2);
     for (const o of onglets) expect(hautMinimal(zone(o).props.className)).toBeGreaterThanOrEqual(44);
     const bouton = parRole(rendu, 'button').find((b) => b.findAll((n) => n.type === 'Text').length);
     expect(hautMinimal(zone(bouton).props.className)).toBeGreaterThanOrEqual(44);

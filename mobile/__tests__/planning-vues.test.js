@@ -31,8 +31,12 @@ describe('vue à l\'ouverture', () => {
     expect(vueRetenue('jour')).toBe('grille');
   });
 
-  test('trois vues : Liste, Semaine, Mois ; plus de vue Jour (chef, 9 déc., 11 h 25)', () => {
-    expect(VUES).toEqual(['liste', 'grille', 'mois']);
+  test('« liste », gardé avant le retrait de la vue Liste (lot 13n), retombe sur Semaine', () => {
+    expect(vueRetenue('liste')).toBe('grille');
+  });
+
+  test('deux vues : Semaine, Mois ; plus de vue Jour (chef, 9 déc., 11 h 25) ni de vue Liste (chef, 14 déc., lot 13n)', () => {
+    expect(VUES).toEqual(['grille', 'mois']);
     expect(fs.existsSync(path.join(__dirname, '..', 'src', 'semaine', 'VueJour.jsx'))).toBe(false);
     expect(lire('app', '(onglets)', 'semaine.jsx')).not.toMatch(/VueJour|parJour|vue === 'jour'/);
   });
@@ -89,7 +93,7 @@ describe('vue Mois', () => {
     const ecran = lire('app', '(onglets)', 'semaine.jsx');
     expect(ecran).toMatch(/useMargeOnglets\(\)/);
     expect(ecran).toMatch(/contentContainerStyle: \{ paddingBottom: margeBas \}/);
-    expect(ecran).toMatch(/vue === 'mois' \? \(\s*<ScrollView \{\.\.\.defiler\}>/);
+    expect(ecran).toMatch(/rendu === 'mois' \? \(\s*<ScrollView \{\.\.\.defiler\}>/);
   });
 
   test('bilan : les jours du mois seulement, sans les séances annulées ou à reprogrammer', () => {

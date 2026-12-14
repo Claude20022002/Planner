@@ -8,8 +8,11 @@ import { ecrireCache, lireCache } from '../cache';
 import useRafraichissement from '../hooks/useRafraichissement';
 import { debutGrilleMois } from './mois';
 
-/** Plus de vue Jour (chef, 9 déc., 11 h 25) : la journée est déjà dans l'onglet Aujourd'hui */
-export const VUES = ['liste', 'grille', 'mois'];
+/**
+ * Plus de vue Jour (chef, 9 déc., 11 h 25) : la journée est déjà dans l'onglet Aujourd'hui. Plus de vue Liste
+ * (chef, 14 déc., lot 13n) : elle faisait doublon avec la Semaine ; son rendu sert de repli d'accessibilité (semaine/repli.js).
+ */
+export const VUES = ['grille', 'mois'];
 /** Vue à l'ouverture quand aucune n'a été choisie (chef, 9 déc.) ; ensuite, la dernière vue choisie est gardée */
 export const VUE_PAR_DEFAUT = 'grille';
 export const CLE_VUE = 'iplanner.semaine.vue';
@@ -28,7 +31,7 @@ const decaler = (date, jours) => {
 const premierDuMois = (date) => new Date(date.getFullYear(), date.getMonth(), 1);
 const reviver = (s) => ({ ...s, start: s.start ? new Date(s.start) : null, end: s.end ? new Date(s.end) : null });
 
-/** La vue à montrer : la vue gardée si elle existe encore, sinon la vue par défaut (« jour », gardé avant le 9 déc., retombe sur Semaine) */
+/** La vue à montrer : la vue gardée si elle existe encore, sinon la vue par défaut (« jour » et « liste », gardés avant leur retrait, retombent sur Semaine) */
 export const vueRetenue = (gardee) => (VUES.includes(gardee) ? gardee : VUE_PAR_DEFAUT);
 
 /**
@@ -81,7 +84,7 @@ export default function usePlanning(dateDuLien) {
     AsyncStorage.setItem(CLE_VUE, v).catch(() => {});
   };
 
-  // Période lue : la semaine (liste, grille) ou les six semaines affichées du mois
+  // Période lue : la semaine (grille, ou liste en repli) ou les six semaines affichées du mois
   const parMois = vue === 'mois';
   const du = parMois ? debutGrilleMois(mois) : lundi;
   const au = parMois ? decaler(du, 41) : decaler(lundi, 5);

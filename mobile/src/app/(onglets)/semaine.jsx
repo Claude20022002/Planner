@@ -1,4 +1,4 @@
-// Rôle : onglet Planning : Semaine en grille (à l'ouverture), Mois et Liste, avec lecture hors ligne (avenant 2, § 10).
+// Rôle : onglet Planning : Semaine en grille (à l'ouverture) et Mois, avec lecture hors ligne (avenant 2, § 10) ; la Semaine passe en liste par jour pour le texte agrandi ou TalkBack (lot 13n).
 import { useMemo } from 'react';
 import { RefreshControl, ScrollView, SectionList, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,7 @@ import CarteSeance from '../../semaine/CarteSeance';
 import GrilleSemaine from '../../semaine/GrilleSemaine';
 import VueMois from '../../semaine/VueMois';
 import usePlanning, { AUCUNE } from '../../semaine/usePlanning';
+import { useSemaineEnListe } from '../../semaine/repli';
 import { couleursRoue } from '../../ui/rafraichir';
 import { jourEtHeure } from '../../quand';
 
@@ -23,8 +24,9 @@ const majuscule = (texte) => texte.charAt(0).toUpperCase() + texte.slice(1);
 const CASCADE = 'planning';
 
 /**
- * Planning, à la manière d'un agenda d'étudiant : la grille horaire de la semaine, le mois en
- * calendrier, ou la liste des séances par jour. Pas de vue Jour : la journée est dans l'onglet
+ * Planning, à la manière d'un agenda d'étudiant : la grille horaire de la semaine, ou le mois en
+ * calendrier. Avec le texte agrandi au-delà du plafond de la grille, ou TalkBack actif, la semaine
+ * s'affiche en liste des séances par jour (lot 13n). Pas de vue Jour : la journée est dans l'onglet
  * Aujourd'hui (chef, 9 déc.). Toucher une séance ouvre son détail. La vue choisie est retenue sur
  * l'appareil ; la première fois, c'est la semaine.
  */
@@ -37,6 +39,9 @@ export default function Semaine() {
   const ouvrir = (s) => ouvrirSeance(router, s);
   const p = usePlanning(dateDuLien);
   const { vue, resultat, aJour } = p;
+  // Le sélecteur garde « Semaine » : seule la présentation change
+  const enListe = useSemaineEnListe();
+  const rendu = vue === 'grille' && enListe ? 'liste' : vue;
   useCascade(CASCADE, aJour);
   // Tableau vide stable entre deux rendus (dépendance des mémos ci-dessous)
   const seances = aJour ? resultat.seances : AUCUNE;
@@ -70,7 +75,7 @@ export default function Semaine() {
 
       {echec}
       {!aJour ? <ScrollView {...defiler}>{attente}</ScrollView> : null}
-      {aJour && vue === 'liste' ? (
+      {aJour && rendu === 'liste' ? (
         <SectionList
           sections={sections}
           keyExtractor={(s) => String(s.id)}
@@ -81,13 +86,13 @@ export default function Semaine() {
           ListEmptyComponent={vide}
         />
       ) : null}
-      {aJour && vue === 'grille' ? (
+      {aJour && rendu === 'grille' ? (
         <>
           {!resultat.erreur && seances.length === 0 ? vide : null}
           <GrilleSemaine lundi={p.lundi} seances={seances} onSeance={ouvrir} />
         </>
       ) : null}
-      {aJour && vue === 'mois' ? (
+      {aJour && rendu === 'mois' ? (
         <ScrollView {...defiler}>
           {resultat.erreur ? null : <VueMois mois={p.mois} seances={seances} evenements={evenements} examens={examens} jourChoisi={p.jourChoisi} choisir={p.setJourChoisi} onSeance={ouvrir} />}
         </ScrollView>
