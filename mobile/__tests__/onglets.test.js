@@ -77,5 +77,6 @@ test('Mes documents est une tuile d\'Études et reste dans le Compte ; son retou
   const lireSrc = (...m) => fs.readFileSync(path.join(__dirname, '..', 'src', ...m), 'utf8');
   expect(lireSrc('documents', 'GroupeScolarite.jsx')).toMatch(/router\.push\('\/documents'\)/);
   expect(lireSrc('app', 'documents', 'index.jsx')).toMatch(/revenirVersApplications\(router\)/);
-  expect(lireSrc('navigation', 'FeuilleApplications.jsx')).toMatch(/documents: FileBadge/);
+  // L'icône Lucide d'attente a laissé place au logo du module (avenant 6, lot 13h)
+  expect(require('../src/navigation/logosModules').logoDe('documents').module).toBe('documents');
 });

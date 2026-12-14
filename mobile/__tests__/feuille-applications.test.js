@@ -1,8 +1,13 @@
-// Rôle : feuille Applications (avenant 5, § 3.2) : tuiles d'Études puis de Ressources, Absences masquées quand elles sont fermées, tuile qui ouvre l'écran et ferme la feuille, croix à gauche.
+// Rôle : feuille Applications (avenant 5, § 3.2) : tuiles d'Études puis de Ressources, Absences masquées quand elles sont fermées, tuile qui ouvre l'écran et ferme la feuille, croix à gauche ; logos des modules (avenant 6, lot 13h).
 import { bouton, doublerEcrans, parEtiquette, parRole, texteEcrit } from '../aides-test/ecrans';
 
 const routeur = {};
 jest.mock('../src/verre/Verre', () => ({ FondFlou: () => null, Verre: () => null, useMargeOnglets: () => 0 }));
+// LocalSvg lit le fichier par le réseau de Metro : simulé, il garde la ressource reçue pour le test
+jest.mock('react-native-svg/css', () => {
+  const { View } = require('react-native');
+  return { LocalSvg: ({ asset }) => <View testID="logo-module" asset={asset} /> };
+});
 const mockAbsences = { ouvertes: true };
 jest.doMock('../src/etudes/justificatifsC', () => ({ sonderAbsences: jest.fn(async () => mockAbsences.ouvertes) }));
 const { act, monter } = doublerEcrans(jest, { routeur });
@@ -57,6 +62,38 @@ test('toucher une tuile pousse son écran, puis ferme la feuille', async () => {
   expect(routeur.push).toHaveBeenLastCalledWith('/etudes/examens');
   expect(ouverteAuPush).toBe(true);
   expect(navigation.applicationsOuvertes()).toBe(false);
+});
+
+describe('logos des modules (avenant 6, lot 13h)', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const { LOGOS_RUBRIQUES, logoDe } = require('../src/navigation/logosModules');
+  const { RUBRIQUES_ETUDES, RUBRIQUES_RESSOURCES } = require('../src/navigation/rubriques');
+  const dossier = path.resolve(__dirname, '../../shared/icones/modules');
+
+  test('chaque logo nommé existe dans shared/icones/modules, en dessin détaillé', () => {
+    for (const { module } of Object.values(LOGOS_RUBRIQUES)) {
+      expect(fs.existsSync(path.join(dossier, `${module}.svg`))).toBe(true);
+    }
+  });
+
+  test('toutes les rubriques ont un logo, sauf Idées qui garde son icône', () => {
+    const sansLogo = [...RUBRIQUES_ETUDES, ...RUBRIQUES_RESSOURCES].map((r) => r.cle).filter((cle) => !logoDe(cle));
+    expect(sansLogo).toEqual(['idees']);
+  });
+
+  test('la feuille pose un logo par tuile qui en a un, caché à TalkBack', async () => {
+    mockAbsences.ouvertes = true;
+    const rendu = await ouvrir();
+    const logos = rendu.root.findAll((n) => n.props.testID === 'logo-module' && typeof n.type === 'string');
+    expect(logos).toHaveLength(7);
+    for (const logo of logos) {
+      let cadre = logo.parent;
+      while (cadre && cadre.props.importantForAccessibility === undefined) cadre = cadre.parent;
+      expect(cadre.props.importantForAccessibility).toBe('no-hide-descendants');
+      expect(cadre.props.accessibilityElementsHidden).toBe(true);
+    }
+  });
 });
 
 test('la croix, à gauche du titre, ferme la feuille', async () => {

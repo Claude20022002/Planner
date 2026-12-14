@@ -1,16 +1,11 @@
-// Rôle : feuille Applications (avenant 5, § 3.2), posée sur l'onglet courant comme celle d'Outlook : Études puis Ressources, en tuiles de trois par ligne.
+// Rôle : feuille Applications (avenant 5, § 3.2), posée sur l'onglet courant comme celle d'Outlook : Études puis Ressources, en tuiles de trois par ligne, aux logos des modules (avenant 6, lot 13h).
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import BookOpen from 'lucide-react-native/icons/book-open';
-import Briefcase from 'lucide-react-native/icons/briefcase';
-import CalendarDays from 'lucide-react-native/icons/calendar-days';
-import ClipboardCheck from 'lucide-react-native/icons/clipboard-check';
-import FileBadge from 'lucide-react-native/icons/file-badge';
-import Library from 'lucide-react-native/icons/library';
+import { LocalSvg } from 'react-native-svg/css';
+import LayoutGrid from 'lucide-react-native/icons/layout-grid';
 import Lightbulb from 'lucide-react-native/icons/lightbulb';
-import UserX from 'lucide-react-native/icons/user-x';
 import { sonderAbsences } from '../etudes/justificatifsC';
 import { fondTeinte, useTheme } from '../theme';
 import Appui from '../ui/Appui';
@@ -20,15 +15,35 @@ import Feuille from '../verre/Feuille';
 import { applicationsOuvertes, fermerApplications, suivreApplications } from './applications';
 import DecorFond from './DecorFond';
 import Nuages from './Nuages';
+import { logoDe } from './logosModules';
 import { RUBRIQUES_RESSOURCES, rubriquesEtudesVisibles } from './rubriques';
 
-const ICONES = { cours: BookOpen, absences: UserX, examens: ClipboardCheck, calendrier: CalendarDays, documents: FileBadge, stage: Briefcase, idees: Lightbulb, bibliotheque: Library };
+/** Les rubriques sans logo de module (avenant 6, lot 13h) : Idées, et le repli d'une rubrique future */
+const ICONES = { idees: Lightbulb };
+const TAILLE_LOGO = 56;
 
-/** Tuile : une icône dans un carré arrondi, le nom court dessous ; lue avec le titre complet et l'aide */
-function Tuile({ cle, onPress }) {
+/** Le logo du module porte sa propre tuile arrondie ; décoratif, le nom de la tuile dit ce qu'elle ouvre */
+function Pictogramme({ cle }) {
   const theme = useTheme();
-  const { t } = useTranslation();
   const { couleurs } = theme;
+  const logo = logoDe(cle);
+  if (logo) {
+    return (
+      <View style={{ width: TAILLE_LOGO, height: TAILLE_LOGO }} accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <LocalSvg asset={logo.ressource} width={TAILLE_LOGO} height={TAILLE_LOGO} />
+      </View>
+    );
+  }
+  return (
+    <View style={{ width: TAILLE_LOGO, height: TAILLE_LOGO, borderRadius: 16, backgroundColor: fondTeinte(theme, couleurs.accent) }} className="items-center justify-center">
+      <Icone de={ICONES[cle] ?? LayoutGrid} taille={28} couleur={couleurs.accent} />
+    </View>
+  );
+}
+
+/** Tuile : le logo du module, le nom court dessous ; lue avec le titre complet et l'aide */
+function Tuile({ cle, onPress }) {
+  const { t } = useTranslation();
   return (
     <View style={{ width: '33.333%' }} className="p-1">
       <Appui
@@ -37,9 +52,7 @@ function Tuile({ cle, onPress }) {
         accessibilityLabel={`${t(`app.rubriques.${cle}.titre`)}. ${t(`app.rubriques.${cle}.aide`)}`}
         className="min-h-12 items-center gap-2 rounded-petit px-1 py-3"
       >
-        <View style={{ width: 56, height: 56, borderRadius: 16, backgroundColor: fondTeinte(theme, couleurs.accent) }} className="items-center justify-center">
-          <Icone de={ICONES[cle]} taille={28} couleur={couleurs.accent} />
-        </View>
+        <Pictogramme cle={cle} />
         <Text className="text-center font-moyen text-sm text-lettre" numberOfLines={2}>{t(`app.applications.noms.${cle}`)}</Text>
       </Appui>
     </View>
