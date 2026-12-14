@@ -9,6 +9,7 @@ import { fr as installationFr, en as installationEn } from './textesInstallation
 import { fr as justificatifsFr, en as justificatifsEn } from './justificatifs/textes.js';
 import { fr as refusFr, en as refusEn } from './refus/textes.js';
 import { fr as applicationsFr, en as applicationsEn } from './navigation/textes.js';
+import { fr as projetsFr, en as projetsEn } from './projets/textes.js';
 
 /**
  * Traductions : espaces communs avec le web (status, board : shared/i18n) et espace « app »
@@ -30,6 +31,7 @@ const fr = {
       calendrier: { titre: 'Calendrier de l’année', aide: 'Semestres, vacances, jours fériés et périodes d’examens' },
       documents: { titre: 'Mes documents', aide: 'Certificats et attestations à demander' },
       stage: { titre: 'Stage', aide: 'Offres, votre stage, un retour, les anciens' },
+      projets: { titre: 'Mes projets', aide: 'Projets de vos cours et de l’année, leurs jalons et leurs pièces' },
       idees: { titre: 'Idées de projet', aide: 'Les idées de l’école, et la vôtre' },
       bibliotheque: { titre: 'Bibliothèque', aide: 'Les documents de l’école' },
     },
@@ -760,6 +762,7 @@ const en = {
       calendrier: { titre: 'Academic calendar', aide: 'Semesters, holidays, public holidays and exam periods' },
       documents: { titre: 'My documents', aide: 'Certificates and letters you can request' },
       stage: { titre: 'Internship', aide: 'Offers, your internship, a review, alumni' },
+      projets: { titre: 'My projects', aide: 'Projects for your courses and the year, their milestones and files' },
       idees: { titre: 'Project ideas', aide: 'Ideas from the school, and yours' },
       bibliotheque: { titre: 'Library', aide: 'Documents from the school' },
     },
@@ -1488,8 +1491,8 @@ const CLE_LANGUE = 'iplanner.langue';
 
 i18n.use(initReactI18next).init({
   resources: {
-    fr: { translation: { ...fr, app: { ...fr.app, ...accesFr, ...installationFr, ...refusFr, ...justificatifsFr, ...applicationsFr }, simulations: simulationsFr } },
-    en: { translation: { ...en, app: { ...en.app, ...accesEn, ...installationEn, ...refusEn, ...justificatifsEn, ...applicationsEn }, simulations: simulationsEn } },
+    fr: { translation: { ...fr, app: { ...fr.app, ...accesFr, ...installationFr, ...refusFr, ...justificatifsFr, ...applicationsFr, ...projetsFr }, simulations: simulationsFr } },
+    en: { translation: { ...en, app: { ...en.app, ...accesEn, ...installationEn, ...refusEn, ...justificatifsEn, ...applicationsEn, ...projetsEn }, simulations: simulationsEn } },
   },
   lng: 'fr',
   fallbackLng: 'fr',

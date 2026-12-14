@@ -6,15 +6,17 @@
  */
 export const RUBRIQUES_ETUDES = [
   { cle: 'cours', chemin: '/cours' },
+  // Projets de filière (lot 13m) : après Cours, les projets relèvent d'un cours ou de l'année (coordinateur, 14 déc.)
+  { cle: 'projets', chemin: '/projets' },
   { cle: 'absences', chemin: '/etudes/absences' },
   { cle: 'examens', chemin: '/etudes/examens' },
   { cle: 'calendrier', chemin: '/etudes/calendrier' },
   { cle: 'documents', chemin: '/documents' },
 ];
 
-/** La tuile Absences seule disparaît quand les routes répondent 404 sans code. */
-export const rubriquesEtudesVisibles = (absencesVisibles) => (
-  RUBRIQUES_ETUDES.filter((rubrique) => rubrique.cle !== 'absences' || absencesVisibles)
+/** Les tuiles Absences et Projets disparaissent quand leurs routes répondent 404 sans code. */
+export const rubriquesEtudesVisibles = (absencesVisibles, projetsVisibles = true) => (
+  RUBRIQUES_ETUDES.filter((rubrique) => (rubrique.cle !== 'absences' || absencesVisibles) && (rubrique.cle !== 'projets' || projetsVisibles))
 );
 
 /**

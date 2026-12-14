@@ -1,4 +1,4 @@
-// Rôle : feuille Applications (avenant 5, § 3.2) : tuiles d'Études puis de Ressources, Absences masquées quand elles sont fermées, tuile qui ouvre l'écran et ferme la feuille, croix à gauche ; logos des modules (avenant 6, lot 13h).
+// Rôle : feuille Applications (avenant 5, § 3.2) : tuiles d'Études puis de Ressources, Absences masquées quand elles sont fermées, tuile qui ouvre l'écran et ferme la feuille, croix à gauche ; logos des modules (avenant 6, lot 13h) ; tuile Projets (lot 13m).
 import { bouton, doublerEcrans, parEtiquette, parRole, texteEcrit } from '../aides-test/ecrans';
 
 const routeur = {};
@@ -10,6 +10,8 @@ jest.mock('react-native-svg/css', () => {
 });
 const mockAbsences = { ouvertes: true };
 jest.doMock('../src/etudes/justificatifsC', () => ({ sonderAbsences: jest.fn(async () => mockAbsences.ouvertes) }));
+const mockProjets = { ouverts: true };
+jest.doMock('../src/projets/api', () => ({ sonderProjets: jest.fn(async () => mockProjets.ouverts) }));
 const { act, monter } = doublerEcrans(jest, { routeur });
 
 const navigation = require('../src/navigation/applications');
@@ -32,7 +34,7 @@ test('fermée, la feuille ne montre rien', async () => {
 test('ouverte : Études puis Ressources, des tuiles aux noms courts, Absences comprises quand elles sont ouvertes', async () => {
   mockAbsences.ouvertes = true;
   const texte = texteEcrit(await ouvrir());
-  const ordre = ['Applications', 'Études', 'Cours', 'Absences', 'Examens', 'Calendrier', 'Ressources', 'Stage', 'Idées', 'Bibliothèque'];
+  const ordre = ['Applications', 'Études', 'Cours', 'Projets', 'Absences', 'Examens', 'Calendrier', 'Ressources', 'Stage', 'Idées', 'Bibliothèque'];
   const places = ordre.map((mot) => texte.indexOf(mot));
   expect(places.every((p) => p >= 0)).toBe(true);
   expect([...places].sort((a, b) => a - b)).toEqual(places);
@@ -44,6 +46,18 @@ test('Absences fermées par l\'école : sa tuile disparaît, les autres restent'
   expect(texteEcrit(rendu)).not.toContain('Absences');
   expect(texteEcrit(rendu)).toContain('Examens');
   mockAbsences.ouvertes = true;
+});
+
+test('Projets : la tuile ouvre la liste ; elle disparaît quand la route répond 404 sans code', async () => {
+  mockProjets.ouverts = true;
+  const rendu = await ouvrir();
+  await act(async () => bouton(rendu, 'Mes projets. Projets de vos cours et de l’année, leurs jalons et leurs pièces').props.onPress());
+  expect(routeur.push).toHaveBeenLastCalledWith('/projets');
+  mockProjets.ouverts = false;
+  const ferme = await ouvrir();
+  expect(texteEcrit(ferme)).not.toContain('Projets');
+  expect(texteEcrit(ferme)).toContain('Cours');
+  mockProjets.ouverts = true;
 });
 
 test('chaque tuile est un bouton lu avec son titre complet et son aide', async () => {
@@ -77,9 +91,9 @@ describe('logos des modules (avenant 6, lot 13h)', () => {
     }
   });
 
-  test('toutes les rubriques ont un logo, sauf Idées qui garde son icône', () => {
+  test('toutes les rubriques ont un logo, sauf Idées et Projets qui gardent leur icône', () => {
     const sansLogo = [...RUBRIQUES_ETUDES, ...RUBRIQUES_RESSOURCES].map((r) => r.cle).filter((cle) => !logoDe(cle));
-    expect(sansLogo).toEqual(['idees']);
+    expect(sansLogo).toEqual(['projets', 'idees']);
   });
 
   test('la feuille pose un logo par tuile qui en a un, caché à TalkBack', async () => {

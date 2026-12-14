@@ -5,8 +5,10 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { LocalSvg } from 'react-native-svg/css';
 import LayoutGrid from 'lucide-react-native/icons/layout-grid';
+import FolderKanban from 'lucide-react-native/icons/folder-kanban';
 import Lightbulb from 'lucide-react-native/icons/lightbulb';
 import { sonderAbsences } from '../etudes/justificatifsC';
+import { sonderProjets } from '../projets/api';
 import { fondTeinte, useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
@@ -18,8 +20,8 @@ import Nuages from './Nuages';
 import { logoDe } from './logosModules';
 import { RUBRIQUES_RESSOURCES, rubriquesEtudesVisibles } from './rubriques';
 
-/** Les rubriques sans logo de module (avenant 6, lot 13h) : Idées, et le repli d'une rubrique future */
-const ICONES = { idees: Lightbulb };
+/** Les rubriques sans logo de module (avenant 6, lot 13h) : Idées, Projets (lot 13m), et le repli d'une rubrique future */
+const ICONES = { idees: Lightbulb, projets: FolderKanban };
 const TAILLE_LOGO = 56;
 
 /** Le logo du module porte sa propre tuile arrondie ; décoratif, le nom de la tuile dit ce qu'elle ouvre */
@@ -80,6 +82,7 @@ export default function FeuilleApplications() {
   const { t } = useTranslation();
   const ouverte = useSyncExternalStore(suivreApplications, applicationsOuvertes);
   const [absencesVisibles, setAbsencesVisibles] = useState(true);
+  const [projetsVisibles, setProjetsVisibles] = useState(true);
   const titre = t('app.applications.titre');
 
   useEffect(() => {
@@ -88,6 +91,7 @@ export default function FeuilleApplications() {
     annoncer(titre);
     let vivant = true;
     sonderAbsences().then((ouvertes) => { if (vivant) setAbsencesVisibles(ouvertes); }).catch(() => {});
+    sonderProjets().then((ouverts) => { if (vivant) setProjetsVisibles(ouverts); }).catch(() => {});
     return () => { vivant = false; };
   }, [ouverte, titre]);
 
@@ -103,7 +107,7 @@ export default function FeuilleApplications() {
       <View style={{ flexShrink: 1 }}>
       <Nuages />
       <ScrollView contentContainerStyle={{ paddingBottom: 8 }}>
-        <Groupe titre={t('app.applications.groupes.etudes')} rubriques={rubriquesEtudesVisibles(absencesVisibles)} ouvrir={ouvrir} />
+        <Groupe titre={t('app.applications.groupes.etudes')} rubriques={rubriquesEtudesVisibles(absencesVisibles, projetsVisibles)} ouvrir={ouvrir} />
         <Groupe titre={t('app.applications.groupes.ressources')} rubriques={RUBRIQUES_RESSOURCES} ouvrir={ouvrir} />
         <DecorFond />
       </ScrollView>

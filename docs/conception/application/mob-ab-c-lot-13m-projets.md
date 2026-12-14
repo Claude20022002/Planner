@@ -71,7 +71,7 @@ L'étudiant ouvre **Projets** dans la feuille Applications. Il y voit les projet
 - `lireProjet(reponse)` : la fiche nettoyée.
   - Les jalons sont triés à nouveau par `date_jalon`, puis `id_jalon`. C'est une défense : le serveur les trie déjà.
   - Les pièces sont filtrées : rang de 1 à 5, nom non vide, taille positive.
-- `libelleRattachement` rend le nom du cours, ou « Projet annuel · <nom> ».
+- `libelleRattachement` rend le nom du cours, ou « Projet annuel : <nom> ».
 - Les dates sont des dates civiles `AAAA-MM-JJ`, affichées par `etudes/format.js` (`dateCourte` et `dateLongue`), sans décalage de fuseau.
 
 ### 3.3 Appels : `projets/api.js` (neuf)
