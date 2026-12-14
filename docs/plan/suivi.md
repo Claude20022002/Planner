@@ -6,6 +6,18 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 14 décembre 2026, 20 h 29 (coordinateur, soir)
+
+**Fusionnée** : **#521** (coordination du 14 déc., `afbc3ab2`), CI verte.
+
+**VSC-08, notes par semestre** (Codex) : plan visé (`bd2b59e9`). **Étape 2a acceptée** sur `feat/vsc-08-evaluations-releves` (`..\travaux-planner\vsc-08-code`, `cd091e76`, locale) : migration 0119, modèles, moteur de calcul ; 41 tests unitaires, essai MySQL de 0119 6 sur 6, non-régression 40 sur 40. **Étape 2b à confier à Codex** : saisie, mandats, jury, publication par semestre, API étudiante (moyennes par module, moyenne du semestre, crédits, décision, sans notes d'épreuve ni rang), droits du § 7 du plan, règles de compensation et de rattrapage plafonné du 14 déc. Les essais MySQL sont lancés par le coordinateur.
+
+**Version C, avenant 6** (`feat/mob-ab-c`, locale) : 13p, 13q et 13r relus et vérifiés à l'émulateur (constat `95266a2c`), prêts. **13s** (logo de l'école lisible en thème sombre, `15383038`, `28f3b804`) et **13t** (message après une coupure de téléchargement, `9e7f7138`, `bde83e28`), faits par l'agent de Cursor : **à relire**. **Lot 13u décidé par le chef** (voir `decisions.md`) : vider le cache du téléphone quand la session est perdue au démarrage ; nom de la filière sur l'écran Compte ; plan court au visa du coordinateur.
+
+**VSC-15b** (`feat/vsc-15b-livrables-equipes`, `..\travaux-planner\vsc-15b-code`) : prête, **à pousser par le chef** ; migrations 0117 (sur `main`) et 0118 à appliquer au déploiement. **Plan de VSC-08** (`doc/vsc-08-evaluations-releves`) : à pousser par le chef.
+
+**Poste** : deux émulateurs et un serveur de démo (port 5000) d'une autre session tournent, laissés en place ; conteneurs `planner_mobabc_mysql` et `planner_mobabc_minio` actifs.
+
 ## État au 14 décembre 2026, 6 h 55 (coordinateur, nuit)
 
 **Fusionnées** : **#519** (coordination du 13 au soir, `e41341ab`) ; **#520** VSC-15, projets de filière (`d3d6f65f`, **migration 0117 à appliquer par le chef au déploiement**). Le conflit de #520 avec `main` (ligne VSC-15 du module) a été réuni par le coordinateur (`5952b226`). La grille d'interface du § 9 de VSC-15 reste à jouer, après fusion (le chef a demandé la fusion à CI verte) : le poste n'a pas eu 2 Go libres de la nuit.
