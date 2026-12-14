@@ -3,6 +3,7 @@ import { chargerJetons, definirJetons, definirSurSessionPerdue, ErreurApi, jeton
 import { desinscrireDesNotifications, inscrireSiAutorise } from '../push';
 import { viderCache } from '../cache';
 import { definirTitulaire, restaurerTitulaire, viderApercu } from '../apercu/dossier';
+import { viderCopiesDocuments } from '../documents/fichiers';
 import { etatApresConnexion } from './regles';
 import { lireRefus } from '../refus/phrase';
 
@@ -39,9 +40,10 @@ export function AuthProvider({ children }) {
 
   const oublier = useCallback(async () => {
     await definirJetons(null);
-    // Les copies de l'aperçu partent avec la session (téléphone prêté ou partagé, avenant 6, lot 13i)
+    // Les copies de l'aperçu et des documents partent avec la session (téléphone prêté ou partagé, avenant 6, lots 13i et 13l)
     definirTitulaire(null);
     viderApercu();
+    viderCopiesDocuments();
     await viderCache();
     setUtilisateur(null);
     setEtat('deconnecte');
@@ -69,6 +71,7 @@ export function AuthProvider({ children }) {
     definirSurSessionPerdue(() => {
       definirTitulaire(null);
       viderApercu();
+      viderCopiesDocuments();
       viderCache();
       setUtilisateur(null);
       setEtat('deconnecte');

@@ -1,4 +1,4 @@
-// Rôle : copies de l'aperçu isolées par école et par compte, purgées à la déconnexion (avenant 6, lot 13i) : dossier, titulaire gardé pour un démarrage hors réseau, purge appelée par la session.
+// Rôle : copies de l'aperçu isolées par école et par compte, purgées à la déconnexion (avenant 6, lot 13i), comme celles des documents (lot 13l) : dossier, titulaire gardé pour un démarrage hors réseau, purges appelées par la session.
 import React from 'react';
 import { act, create } from 'react-test-renderer';
 import { __disque } from 'expo-file-system';
@@ -14,8 +14,13 @@ jest.mock('expo-file-system', () => {
     create() { dossiers.add(this.uri); }
     delete() { for (const d of [...dossiers]) if (d === this.uri || d.startsWith(`${this.uri}/`)) dossiers.delete(d); }
   }
-  return { Directory, Paths: { cache: 'cache' }, __disque: dossiers };
+  class File {}
+  return { Directory, File, Paths: { cache: 'cache' }, __disque: dossiers };
 });
+jest.mock('expo/fetch', () => ({ fetch: jest.fn() }));
+jest.mock('expo-network', () => ({}));
+jest.mock('expo-sharing', () => ({}));
+jest.mock('expo-intent-launcher', () => ({}));
 
 const dossier = require('../src/apercu/dossier');
 
@@ -69,6 +74,16 @@ describe('dossier de l’aperçu', () => {
   });
 });
 
+test('viderCopiesDocuments efface cache/bibliotheque : copies, morceaux et fiches de reprise (lot 13l)', () => {
+  const { viderCopiesDocuments } = jest.requireActual('../src/documents/fichiers');
+  __disque.add('cache/bibliotheque');
+  __disque.add('cache/apercu/0000/42');
+  viderCopiesDocuments();
+  expect([...__disque]).toEqual(['cache/apercu/0000/42']);
+  // Rien à effacer : sans erreur
+  expect(() => viderCopiesDocuments()).not.toThrow();
+});
+
 describe('la session tient le titulaire et purge les copies', () => {
   const mockSession = { perdue: null, me: null };
   jest.doMock('../src/apercu/dossier', () => ({ definirTitulaire: jest.fn(), restaurerTitulaire: jest.fn(async () => null), viderApercu: jest.fn() }));
@@ -85,6 +100,7 @@ describe('la session tient le titulaire et purge les copies', () => {
       planner: jest.fn(async (chemin) => (chemin === '/auth/me' ? mockSession.me() : {})),
     };
   });
+  jest.doMock('../src/documents/fichiers', () => ({ viderCopiesDocuments: jest.fn() }));
   jest.doMock('../src/push', () => ({ desinscrireDesNotifications: jest.fn(async () => {}), inscrireSiAutorise: jest.fn(async () => {}) }));
   jest.doMock('../src/refus/phrase', () => ({ lireRefus: () => null }));
 
@@ -106,6 +122,7 @@ describe('la session tient le titulaire et purge les copies', () => {
     await act(async () => { await vue.deconnexion(); });
     expect(suivi.definirTitulaire).toHaveBeenLastCalledWith(null);
     expect(suivi.viderApercu).toHaveBeenCalledTimes(1);
+    expect(require('../src/documents/fichiers').viderCopiesDocuments).toHaveBeenCalledTimes(1);
   });
 
   test('une session perdue vide aussi les copies', async () => {
@@ -114,6 +131,7 @@ describe('la session tient le titulaire et purge les copies', () => {
     const suivi = require('../src/apercu/dossier');
     await act(async () => { mockSession.perdue(); });
     expect(suivi.viderApercu).toHaveBeenCalledTimes(1);
+    expect(require('../src/documents/fichiers').viderCopiesDocuments).toHaveBeenCalledTimes(1);
   });
 
   test('démarrage hors réseau : le titulaire est relu du cache', async () => {

@@ -47,6 +47,16 @@ const dossierCache = () => {
 /** Le dossier du document : `cache/bibliotheque`, ou celui que fournit `doc.dossier()` (aperçu isolé, avenant 6). */
 const dossierDe = (doc) => (typeof doc.dossier === 'function' ? doc.dossier() : dossierCache());
 
+/** Efface les copies, `.part` et fiches de reprise : à la déconnexion, téléphone prêté ou partagé (avenant 6, lot 13l). */
+export const viderCopiesDocuments = () => {
+  try {
+    const dossier = new Directory(Paths.cache, 'bibliotheque');
+    if (dossier.exists) dossier.delete();
+  } catch {
+    // rien à effacer
+  }
+};
+
 /** Fichier local d'un document : l'identifiant et la taille changent si le document est remplacé. */
 export const fichierLocal = (doc) => new File(dossierDe(doc), `${doc.id}-${doc.file_size ?? 0}.${formatDe(doc.mime_type).extension}`);
 

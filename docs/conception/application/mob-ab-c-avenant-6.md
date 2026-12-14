@@ -270,6 +270,8 @@ Toutes tranchées le 14 déc. : 2, 6 et 10 par le chef (outil de questions du co
 | 4 | 13k | § 3.4 | constat du `401` avant le code ; puis l'affiche de l'annonce visible et ouverte dans l'aperçu |
 | 5 | 13l | `documents/fichiers.js`, `auth/AuthContext.jsx`, `apercu-dossier.test.js` | tests ; émulateur : déconnexion puis `cache/bibliotheque` vide (`run-as`) |
 
+**Ordre changé** (coordinateur, 14 déc.) : 13l avant 13k. Après 13i, le serveur de démo ne répondait plus et le poste n'avait que 1,17 Go libres ; 13l ne demande ni l'un ni l'émulateur. 13k suit, en un seul créneau (serveur, puis émulateur) pour son constat et les captures de 13h à 13l, après le feu vert du coordinateur.
+
 Pour chaque lot :
 - la suite du mobile tourne à `-w 2`, une suite lourde à la fois ;
 - le coordinateur est prévenu avant chaque suite complète ;
