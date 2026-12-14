@@ -11,7 +11,7 @@ export const alertesAMontrer = (alertes) => (Array.isArray(alertes) ? alertes : 
 /** Nombre affiché sur la cloche, aussi utilisé pour son étiquette accessible. */
 export const nombreAlertesNonLues = (alertes) => (Array.isArray(alertes) ? alertes : []).filter((a) => a && !a.lue).length;
 
-/** L’ouverture de l’écran marque les alertes lues. */
+/** Reste-t-il une alerte non lue ? (le fil marque au toucher, lot 13o) */
 export const resteNonLue = (alertes) => nombreAlertesNonLues(alertes) > 0;
 
 /** Étiquette lue de la cloche : le nombre de non lues, ou « Alertes » seul quand tout est lu */

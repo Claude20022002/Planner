@@ -1,6 +1,6 @@
-// Rôle : annonces de l'école, puis alertes de planning (sans doublon d'une annonce), marquées lues à l'ouverture. Rechargées au retour pour la pastille « non lue ».
-import { useCallback, useState } from 'react';
-import { FlatList, Text, View } from 'react-native';
+// Rôle : écran Alertes en un seul fil (lot 13o) : annonces et alertes mêlées, rangées en Nouvelles, Aujourd'hui, Hier, Cette semaine, Plus tôt ; une ligne passe à lue quand on la touche, plus à l'ouverture ; « Tout marquer comme lu » et « Toutes les annonces ».
+import { useCallback, useMemo, useState } from 'react';
+import { SectionList, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,21 +8,27 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import X from 'lucide-react-native/icons/x';
 import Ecran from '../board/Ecran';
 import { useAuth } from '../auth/AuthContext';
-import { chargerAlertes, chargerAnnonces, marquerAlertesLues } from '../api/donnees';
+import { chargerAlertes, chargerAnnonces, marquerAlerteLue, marquerAlertesLues } from '../api/donnees';
+import { elementsDuFil, figerSections, sectionsDuFil } from '../alertes/fil';
 import { alerteOuvrable, ecranDeLien } from '../alertes/liens';
-import { alertesAMontrer, libelleAlerte, resteNonLue, textesAlertes } from '../alertes/liste';
-import LigneAnnonce from '../annonces/LigneAnnonce';
+import { textesAlertes } from '../alertes/liste';
+import LigneFil from '../alertes/LigneFil';
 import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import BoutonEntete from '../ui/BoutonEntete';
-import Groupe, { Filet } from '../ui/Groupe';
+import { Filet } from '../ui/Groupe';
 import Icone from '../ui/Icone';
 import EtatLecture, { classerLecture } from '../ui/EtatLecture';
 import { SqueletteListe } from '../ui/Squelette';
-import { jourEtHeure } from '../quand';
 
-/** Les suivantes sont derrière « Toutes les annonces » (G3-12) */
-const ANNONCES_EN_TETE = 5;
+/** Le fil lit autant d'annonces ; au-delà, « Toutes les annonces » ouvre la liste complète (coordinateur, question 7) */
+const ANNONCES_DU_FIL = 30;
+const VIDE = { alertes: null, annonces: null, le: null };
+
+/** Un échec de lecture au toucher se garde au journal de développement, sans message à l'étudiant */
+const noterEchec = (erreur) => {
+  if (__DEV__) console.warn('Alerte non marquée lue', erreur);
+};
 
 export default function Alertes() {
   const { couleurs } = useTheme();
@@ -31,100 +37,107 @@ export default function Alertes() {
   const { utilisateur } = useAuth();
   const margeBas = useSafeAreaInsets().bottom;
   const tx = textesAlertes(i18n.language);
-  const [alertes, setAlertes] = useState(null);
+  const [charge, setCharge] = useState(VIDE);
   const [cause, setCause] = useState(null);
-  const [annonces, setAnnonces] = useState(null);
   const [essai, setEssai] = useState(0);
+  // Les lignes touchées depuis le chargement : lues tout de suite, remises non lues si la demande échoue
+  const [lues, setLues] = useState(() => new Set());
 
   useFocusEffect(
     useCallback(() => {
       if (!utilisateur) return undefined;
       let vivant = true;
+      setLues(new Set());
+      const annonces = chargerAnnonces(ANNONCES_DU_FIL).catch(() => null);
       chargerAlertes(utilisateur.id_user, { nonLues: false })
-        .then((liste) => {
+        .then(async (alertes) => {
+          const lesAnnonces = await annonces;
           if (!vivant) return;
-          // Les points « non lue » restent visibles pendant cette lecture ; le serveur les note lues tout de suite
-          setAlertes(liste);
+          setCharge({ alertes, annonces: lesAnnonces, le: new Date() });
           setCause(null);
-          if (resteNonLue(liste)) marquerAlertesLues(utilisateur.id_user).catch(() => {});
         })
-        .catch((erreur) => {
+        .catch(async (erreur) => {
+          const lesAnnonces = await annonces;
           if (!vivant) return;
-          setAlertes([]);
+          setCharge({ alertes: [], annonces: lesAnnonces, le: new Date() });
           setCause(classerLecture(erreur) === 'horsLigne' ? 'horsLigne' : 'echec');
         });
-      chargerAnnonces().then((liste) => vivant && setAnnonces(liste)).catch(() => vivant && setAnnonces(null));
       return () => { vivant = false; };
+      // `essai` relance la lecture : « Réessayer »
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [utilisateur, essai])
   );
 
-  const dateCourte = (d) => jourEtHeure(d, i18n.language);
+  const maintenant = useMemo(() => charge.le ?? new Date(), [charge.le]);
+  const elements = useMemo(() => elementsDuFil(charge.alertes, charge.annonces?.annonces), [charge]);
+  // Chaque ligne garde sa section jusqu'au prochain chargement : la liste ne saute pas sous le doigt (question 4)
+  const rangees = useMemo(() => figerSections(elements, maintenant), [elements, maintenant]);
+  const sections = useMemo(
+    () => sectionsDuFil(elements.map((e) => (lues.has(e.cle) ? { ...e, lue: true } : e)), maintenant, rangees),
+    [elements, lues, maintenant, rangees]
+  );
+  const resteAlerteNonLue = elements.some((e) => e.genre === 'alerte' && !e.lue && !lues.has(e.cle));
+  const plusDAnnonces = (charge.annonces?.annonces.length ?? 0) >= ANNONCES_DU_FIL;
+
+  const marquer = (cles) => setLues((avant) => new Set([...avant, ...cles]));
+  const remettre = (cles) => setLues((avant) => new Set([...avant].filter((c) => !cles.includes(c))));
+
+  const toucher = (e) => {
+    if (!e.lue && !lues.has(e.cle)) {
+      marquer([e.cle]);
+      // Une annonce se marque lue sur son écran, qui marque aussi l'alerte liée : le fil n'envoie rien
+      if (e.genre === 'alerte') marquerAlerteLue(e.id).catch((erreur) => { remettre([e.cle]); noterEchec(erreur); });
+    }
+    if (e.genre === 'annonce') router.push(`/annonce/${e.id}`);
+    else if (alerteOuvrable(e.lien)) router.push(ecranDeLien(e.lien));
+  };
+
+  const toutLire = () => {
+    const cles = elements.filter((e) => e.genre === 'alerte' && !e.lue).map((e) => e.cle);
+    marquer(cles);
+    marquerAlertesLues(utilisateur.id_user).catch((erreur) => { remettre(cles); noterEchec(erreur); });
+  };
+
   const retour = (
     <BoutonEntete icone={X} libelle={t('app.commun.fermer')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
   );
 
-  const enTete = annonces?.annonces.length ? (
-    <View>
-      <View className="flex-row items-baseline justify-between px-4 pb-2 pt-4">
-        <Text className="font-demi text-base text-lettre" accessibilityRole="header">{t('app.annonces.titre')}</Text>
-        {annonces.non_lues ? <Text className="font-demi text-sm text-accent">{t('app.annonces.nonLues', { count: annonces.non_lues })}</Text> : null}
-      </View>
-      <Groupe>
-        {annonces.annonces.slice(0, ANNONCES_EN_TETE).map((a) => <LigneAnnonce key={a.id} annonce={a} onPress={() => router.push(`/annonce/${a.id}`)} />)}
-        {annonces.annonces.length > ANNONCES_EN_TETE ? (
-          <Appui onPress={() => router.push('/annonces')} accessibilityRole="button" accessibilityLabel={t('app.annonces.toutes')} className="min-h-12 flex-row items-center gap-3 px-4 py-3">
-            <Text className="flex-1 font-demi text-base text-accent">{t('app.annonces.toutes')}</Text>
-            <Icone de={ChevronRight} taille={20} couleur={couleurs.lettreAttenuee} />
-          </Appui>
-        ) : null}
-      </Groupe>
-      <Text className="px-4 pb-2 pt-6 font-demi text-base text-lettre" accessibilityRole="header">{t('app.alertes.titre')}</Text>
+  const enTete = resteAlerteNonLue ? (
+    <View className="items-end px-4 pt-2">
+      <Appui onPress={toutLire} accessibilityRole="button" className="min-h-12 justify-center px-2">
+        <Text className="font-demi text-sm text-accent">{tx.toutLire}</Text>
+      </Appui>
     </View>
   ) : null;
 
-  const liste = alertesAMontrer(alertes);
-  /** La première et la dernière ligne portent l'arrondi du bloc : la liste reste défilante, donc sans Groupe */
-  const ligne = (a, index) => {
-    const ouvrir = alerteOuvrable(a.lien) ? () => router.push(ecranDeLien(a.lien)) : null;
-    const libelle = libelleAlerte(i18n.language, a);
-    const classe = 'flex-row items-start gap-3 px-4 py-3';
-    const contenu = (
-      <>
-        <View className={`mt-1 h-2 w-2 rounded-pilule ${a.lue ? '' : 'bg-accent'}`} />
-        <View className="flex-1">
-          <Text className={`text-base text-lettre ${a.lue ? 'font-texte' : 'font-demi'}`}>{a.titre}</Text>
-          <Text className="mt-1 font-texte text-sm leading-5 text-lettre-attenuee">{a.message}</Text>
-          <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{dateCourte(a.createdAt || a.date_creation)}</Text>
-        </View>
-      </>
-    );
-    return (
-      <View className={`mx-4 overflow-hidden bg-cellule ${index === 0 ? 'rounded-t-petit' : ''} ${index === liste.length - 1 ? 'rounded-b-petit' : ''}`}>
-        {index > 0 ? <Filet /> : null}
-        {ouvrir ? (
-          <Appui onPress={ouvrir} accessibilityRole="button" accessibilityLabel={libelle} className={classe}>
-            {contenu}
-            <Icone de={ChevronRight} taille={20} couleur={couleurs.lettreAttenuee} />
-          </Appui>
-        ) : <View className={classe} accessible accessibilityLabel={libelle}>{contenu}</View>}
-      </View>
-    );
-  };
+  const pied = plusDAnnonces ? (
+    <Appui onPress={() => router.push('/annonces')} accessibilityRole="button" accessibilityLabel={tx.toutesAnnonces} className="min-h-12 flex-row items-center gap-3 px-4 py-3">
+      <Text className="flex-1 font-demi text-base text-accent">{tx.toutesAnnonces}</Text>
+      <Icone de={ChevronRight} taille={20} couleur={couleurs.lettreAttenuee} />
+    </Appui>
+  ) : null;
+
+  const reessayer = () => setEssai((n) => n + 1);
+  const vide = charge.alertes === null ? <View className="px-4 pt-4"><SqueletteListe libelle={t('app.commun.chargement')} /></View>
+    : cause === 'echec' ? <EtatLecture etat="echec" phrase={tx.erreur} libelleReessayer={t('app.tableau.reessayer')} onReessayer={reessayer} />
+      : cause === 'horsLigne' ? <EtatLecture etat="horsLigne" phrase={tx.horsLigne} libelleReessayer={t('app.tableau.reessayer')} onReessayer={reessayer} />
+        : <EtatLecture etat="vide" phrase={t('app.alertes.vide')} />;
 
   return (
     <Ecran titre={t('app.alertes.titre')} retour={retour} espaces={false}>
-      <FlatList
-        data={liste}
-        keyExtractor={(a) => String(a.id_notification)}
+      <SectionList
+        sections={sections}
+        keyExtractor={(e) => e.cle}
         contentContainerStyle={{ paddingBottom: margeBas + 16 }}
         ListHeaderComponent={enTete}
-        ListEmptyComponent={
-          alertes === null ? <View className="px-4 pt-4"><SqueletteListe libelle={t('app.commun.chargement')} /></View>
-            : cause === 'echec' ? <EtatLecture etat="echec" phrase={tx.erreur} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => setEssai((n) => n + 1)} />
-              : cause === 'horsLigne' ? <EtatLecture etat="horsLigne" phrase={tx.horsLigne} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => setEssai((n) => n + 1)} />
-                : <EtatLecture etat="vide" phrase={t('app.alertes.vide')} />
-        }
-        renderItem={({ item, index }) => ligne(item, index)}
+        ListFooterComponent={pied}
+        ListEmptyComponent={vide}
+        ItemSeparatorComponent={Filet}
+        stickySectionHeadersEnabled={false}
+        renderSectionHeader={({ section }) => (
+          <Text className="bg-fond px-4 pb-1 pt-4 font-demi text-base text-lettre" accessibilityRole="header">{tx.sections[section.cle]}</Text>
+        )}
+        renderItem={({ item }) => <LigneFil element={lues.has(item.cle) ? { ...item, lue: true } : item} maintenant={maintenant} onPress={() => toucher(item)} />}
       />
     </Ecran>
   );

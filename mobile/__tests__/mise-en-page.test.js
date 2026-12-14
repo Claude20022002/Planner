@@ -15,6 +15,7 @@ const mockDonnees = {
   ANNONCES_MAX: 200,
   chargerAlertes: jest.fn(async () => []),
   marquerAlertesLues: jest.fn(async () => {}),
+  marquerAlerteLue: jest.fn(async () => {}),
   chargerAnnonces: jest.fn(async () => ({ annonces: ANNONCES, non_lues: 1 })),
   chargerFilieres: jest.fn(async () => [{ id: 2, nom: 'Filière fictive' }, { id: 3, nom: 'Autre filière' }]),
   listerLiensEcole: jest.fn(async () => ({ data: [] })),
@@ -55,12 +56,12 @@ describe('listes groupées (G3-6)', () => {
 });
 
 describe('annonces (G3-12)', () => {
-  test('Alertes montre les cinq premières et mène à toutes', async () => {
+  test('Alertes mêle les annonces au fil, sans plafond de cinq (lot 13o)', async () => {
     const rendu = await monter(require('../src/app/alertes').default);
-    expect(texteEcrit(rendu)).toContain('Annonce fictive 5');
-    expect(texteEcrit(rendu)).not.toContain('Annonce fictive 6');
-    await toucher(rendu, 'Toutes les annonces');
-    expect(routeur.push).toHaveBeenLastCalledWith('/annonces');
+    expect(texteEcrit(rendu)).toContain('Annonce fictive 1');
+    expect(texteEcrit(rendu)).toContain('Annonce fictive 7');
+    // « Toutes les annonces » n'apparaît que lorsque le fil a lu autant d'annonces qu'il en demande (alertes-ecran.test.js)
+    expect(texteEcrit(rendu)).not.toContain('Toutes les annonces');
   });
 
   test('la liste complète les montre toutes, dit la non lue, ouvre une annonce', async () => {
