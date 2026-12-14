@@ -88,6 +88,31 @@ Décision du chef (écart 3 du constat). Plan `mob-ab-c-lot-13r-pdf-projet-resea
 - Tests : `apercu-projet-reseau.test.js` (7 cas : Wi-Fi une seule fois puis lecture, données mobiles et bouton, réseau d'abord inconnu, annulation, échec, copie déjà là, autre source inchangée) ; `projets-ecrans`, `projets-fichiers`, `textes-humains`, `echelle` verts ; ESLint sans erreur ; neutralité propre. Pas de suite complète.
 - **Non vérifié** à l'émulateur : au prochain créneau, avec 13p et 13q (Wi-Fi : le PDF de 4,0 Mo part seul ; données mobiles : bouton).
 
+## Second créneau d'émulateur : 13p, 13q, 13r (14 déc., après les lots)
+
+Feu vert du coordinateur, accord du chef. Même émulateur (`hestim_pixel`), même base de démo. Captures hors dépôt : `..\travaux-planner\captures\mob-13-avenant-6b\` (aucun mot de passe). **Recoupement** : l'agent de Cursor a refait une partie de cette vérification pendant une pause de cette session (fiches `-3` et `-4`, dossier `captures\mob-13pqr\`) et a fait les lots 13s et 13t sur la même branche. Ce créneau ajoute ce qu'il notait « non revu ».
+
+| Lot | Vérifié | Résultat |
+|---|---|---|
+| 13p | report (15 déc.) et annulation fictive (14 déc.), clair, sombre, et 200 % (annulation en sombre, report en clair) | **bon** : tuile de date de 44 px fixe, texte complet à 200 %, pastilles rouge et orange |
+| 13q | fil lu en ligne, serveur arrêté : « Hors connexion. Mis à jour à 8 h 38. » et « Réessayer », sans « Tout marquer comme lu » | **bon** |
+| 13q | toucher une alerte non lue sur la copie : le Planning s'ouvre, `lue` reste à 0 en base | **bon** |
+| 13q | copie de la veille (horloge de l'émulateur avancée d'un jour) : « Hors connexion. Mis à jour hier à 8 h 38. » | **bon** |
+| 13q | serveur relancé, « Réessayer » : la ligne disparaît, « Tout marquer comme lu » revient | **bon** |
+| 13q | déconnexion par le bouton : plus aucune clé `planner.cache.*` dans le stockage (avant : `alertes-763`, `projet-1`, `projets`…) | **bon** |
+| 13r | Wi-Fi : le PDF de 4,0 Mo part seul, barre et « Annuler », puis la lecture s'ouvre | **bon** |
+| 13r | proxy lent, « Annuler » pendant le téléchargement : le bouton « Télécharger (4,0 Mo) » revient et rien ne repart pendant 10 s | **bon** |
+| 13r | données mobiles seules (Wi-Fi coupé), réglage éteint : rien ne part, bouton « Télécharger (4,0 Mo) » | **bon** |
+
+Écarts vus, hors des plans validés (rien n'est corrigé) :
+- Le fil hors réseau montre des pastilles grises vides à la place des illustrations de type : elles viennent du réseau, la copie ne les garde pas.
+- L'écran Compte affiche « [object Object], 4ème année » à la place de la filière.
+- À 200 %, la pastille « 1 » de la cloche recouvre le chiffre.
+- Une session perdue au démarrage (jetons absents) ne vide pas le cache : les clés `planner.cache.*` du compte restaient. La déconnexion par le bouton et le chemin « session perdue en cours d'usage » les vident. Risque faible (clés par compte).
+- Changer la taille de police du système relance Expo Go et l'écran « runtime not ready » apparaît une fois : relancer par `exp://localhost:8081`.
+
+Fin de créneau : ma notification fictive supprimée de la base, émulateur arrêté, proxy lent arrêté. Le serveur de démo sur le port 5000 et Metro ne sont pas à moi : laissés tels quels. Deux autres `emulator.exe` tournent : ils ne viennent pas de cette session.
+
 ## Constat à l'émulateur (14 déc., Android 1080 × 2400, Expo Go, serveur de démo sur le port 5000)
 
 Compte de démo : l'étudiant du groupe 4A IIIA. Données fictives posées par SQL dans `planner_mobabc` : une annonce avec affiche PNG (64 Ko), six notifications d'âges différents, un projet publié avec trois jalons et une pièce PDF de 4,0 Mo. Rien de tout cela n'est dans le dépôt.
@@ -125,14 +150,14 @@ Captures : `..\travaux-planner\captures\mob-13-avenant-6\` (35 fichiers, hors du
 
 ## État laissé
 
-- État des fonctions, pour `suivi.md` (le coordinateur le reporte) : MOB-13, avenant 6 et lots 13m, 13n, 13o → **code fait et vérifié à l'émulateur** (13i, 13k, 13l, 13m, 13n, 13o) ; lots 13p, 13q, 13r **codés, tests ciblés verts, non vérifiés à l'émulateur** ; restent les autres écarts ci-dessus (1 et 3 traités par 13q et 13r).
+- État des fonctions, pour `suivi.md` (le coordinateur le reporte) : MOB-13, avenant 6 et lots 13m, 13n, 13o → **code fait et vérifié à l'émulateur** (13i, 13k, 13l, 13m, 13n, 13o) ; lots 13p, 13q, 13r **codés, tests ciblés verts, vérifiés à l'émulateur** (créneau du soir ci-dessus, et fiche `-3`) ; restent les autres écarts ci-dessus (1 et 3 traités par 13q et 13r).
 - Émulateur et serveur de démo arrêtés (Metro non touché, il tourne toujours). Les données fictives restent dans `planner_mobabc` (base locale de démo).
 - Branche non poussée : tous les commits de la session, depuis `ec5b5f6e`.
 
 ## Reste à faire, dans l'ordre
 
 1. Relecture du coordinateur de 13r, puis push et PR par le chef.
-2. Prochain créneau d'émulateur (accord du chef, coordinateur prévenu) : captures de 13p (clair et sombre), vérification de 13q et de 13r.
+2. Fait : créneau d'émulateur du soir (13p, 13q, 13r vérifiés).
 3. Le chef tranche les autres écarts du constat (logo HESTIM en thème sombre, icône de la tuile Projets, etc.) ; chacun devient un petit lot avec son plan court.
 4. Proposer au chef le champ « type » des notifications côté serveur (lot serveur).
 
