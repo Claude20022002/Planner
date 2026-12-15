@@ -674,3 +674,7 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 | R397 | `POST /api/users/desactivations` | admin | SYS | rôles et portées : SYS seul, jamais sur son propre compte |
 | R398 | `DELETE /api/users/:id` | admin | SYS | rôles et portées : SYS seul, jamais sur son propre compte |
 | R399 | `POST /api/users/import` | admin | SYS | rôles et portées : SYS seul, jamais sur son propre compte |
+
+### evaluation · VSC-08
+
+Le [contrat d'API des évaluations](../../api/evaluations.md) donne pour chaque nouvelle route le droit nommé, le rôle et la portée. Les routes nominatives exigent une session, le CSRF pour les écritures en navigateur, et le contrôle du mandat, du jury ou de l'identité étudiante selon l'acte. Les essais de la matrice VSC-08 sont dans les suites d'intégration de saisie, de publication et des deux écoles.
