@@ -44,6 +44,8 @@ Après la fusion de #521 : inscrire l'état du soir, la décision du chef sur le
 ```powershell
 git -C "..\travaux-planner\vsc-15b-code" push -u origin feat/vsc-15b-livrables-equipes
 git -C "..\travaux-planner\vsc-08-evaluations" push -u origin doc/vsc-08-evaluations-releves
+git -C "..\travaux-planner\coordination-2026-12-14-soir" push -u origin doc/coordination-2026-12-14-soir
+git -C "..\travaux-planner\exp-10-mesure-audience" push -u origin doc/exp-10-mesure-audience
 ```
 
 ## Prompt de reprise
@@ -55,13 +57,12 @@ docs/sessions/2026-12-14-doc-coordination-2026-12-14-soir.md (§ État laissé e
 doc/coordination-2026-12-14-soir (dossier ..\travaux-planner\coordination-2026-12-14-soir).
 Applique les skills coordination et relecture-branche ; clos avec fin-de-session.
 
-Où on en est :
-- VSC-08 (Codex) : 2a acceptée (cd091e76, vsc-08-code). 2b à confier ou en cours chez Codex : saisie,
-  mandats, jury, publication par semestre, API étudiante sans notes d'épreuve ni rang, droits du § 7,
-  règles de calcul du 14 déc. Les essais MySQL, c'est toi.
-- Version C (feat/mob-ab-c) : 13p-13r prêts ; 13s, 13t à relire ; 13u (cache vidé si session perdue au
-  démarrage, filière sur Compte) : plan court à viser.
-- VSC-15b et le plan VSC-08 : à pousser par le chef ; migrations 0117 et 0118 au déploiement.
+Où on en est (15 déc., 2 h 47) :
+- VSC-08 2b livrée par Codex dans vsc-08-code, relue sur le fond, NON commitée ni testée (mémoire) :
+  lancer les unitaires puis les essais MySQL evaluations*, corriger ou renvoyer à Codex, commiter.
+- Version C (feat/mob-ab-c) : 13p-13r prêts ; 13u (9db68541) accepté, suite mobile à lancer ; 13s, 13t à relire.
+- EXP-10 (mesure d'audience, Matomo) : plan visé par le chef le 15 déc. à 1 h 27 (bbf11492),
+  migration 0120 réservée ; Cursor reporte les réponses dans le plan.
 - Poste : émulateurs et serveur de démo d'une autre session, à ne pas arrêter sans le chef.
 
 Règles : celles de la fiche précédente (2026-12-14-doc-coordination-2026-12-14.md).
