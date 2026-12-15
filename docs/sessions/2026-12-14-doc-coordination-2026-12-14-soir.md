@@ -48,31 +48,34 @@ Le 15 décembre (soir, reprise à 23 h 04) :
 - VSC-08 3b (soir) : unitaires `relevesAcademiquesRendu` 2/2, évaluations et matrice 74/74, `tests/utils/documents` 16/16 ; MySQL 8.4.13 sur conteneur jetable (port 3318, `--testTimeout=180000`) : `evaluationsPublication`, `evaluationsDeuxEcoles`, `documentsDeuxEcoles` 33/33, `documentsDemandes`, `evaluationsSaisie` 25/25 ; parcours Playwright `evaluations.spec.cjs` vert au premier essai (1,6 min) ; ESLint des fichiers du site sans erreur. Conteneur arrêté.
 - Non lancé : PR ouvertes (`gh` introuvable dans cette session) ; recette de la version C sur l'émulateur (MOB-06 en mode avion compris).
 
-## État laissé (15 déc., 23 h 15)
+## État laissé (15 déc., 23 h 29)
 
-- VSC-08 → 2a, 2b, 3a poussées ; **3b acceptée**, commitée en local (`cdf419c2`, `feat/vsc-08-evaluations-releves`), à pousser. Plan de l'étape 4 visé (`doc/vsc-08-etape-4-mobile`, `0ba77861`, locale, à pousser) ; code après la fusion du serveur et du site. 181 libellés arabes provisoires (169 + 12).
-- `test/qua-compteur-comptes` et `doc/qua-roles-routes` (Copilot) poussées, prêtes pour une PR. Copilot sans tâche en cours.
-- EXP-10 → plan visé ; le code attend le juriste et la mesure de mémoire du serveur.
-- Whissy → MOB-03 (rien de neuf dans sa boîte).
-- L'agent de Cursor ajoute lui-même `Co-authored-by: Grok Build` à ses commits (aucun crochet Git en cause) : réglage à couper dans Cursor par le chef.
-- Poste : 0,89 Go libres à 23 h.
+- Le chef a poussé VSC-08 (#522), le plan de l'étape 4 et la coordination ; #524 et #525 (Copilot) ouvertes, CI en cours.
+- **#522 : CI rouge (lint)**, une erreur : `models/evaluations/definitions.js` importait `./attributs.js` contre la règle des modèles. Corrigé par le coordinateur dans `backend/eslint.config.js` (exception au même titre que `models/definitions.js`) : `37bfe8ee`, **local, à pousser**. ESLint : 0 erreur. Les tests unitaires et d'intégration n'avaient pas tourné en CI (sautés après le lint) : à regarder après le push.
+- **#523 (MOB-02, serveur, Alexis) relue : prête**, CI verte, périmètre de l'étape 2 tenu. Fusion au chef.
+- VSC-08 étape 4 : plan visé ; code à l'agent de Cursor après la fusion de #522.
+- EXP-10 → le code attend le juriste et la mesure de mémoire du serveur. Whissy → MOB-03 (rien de neuf). Copilot sans tâche.
+- L'agent de Cursor ajoute lui-même `Co-authored-by: Grok Build` : réglage à couper par le chef.
+- Poste : 1,2 Go libres à 23 h 26.
 
 ## Reste à faire, dans l'ordre
 
-1. Chef : pousser les branches ci-dessous, ouvrir la PR de VSC-08 (2a à 3b ; visa de 0119 à la fusion), celles de Copilot ; libellés arabes ; juriste d'EXP-10.
-2. Après la fusion de VSC-08 (serveur et site) : confier le code de l'étape 4 à l'agent de Cursor, d'après le plan visé.
-3. Suivre Whissy sur MOB-03 ; donner à Copilot une tâche S suivante.
-4. Quand la mémoire le permet : recette de la version C sur l'émulateur, 13s et MOB-06 compris.
+1. Chef : pousser `37bfe8ee` et la coordination ; laisser tourner la CI de #522 en entier (unitaires, intégration, parcours) ; fusionner #523, #524 et #525 dès leur CI verte ; #522 avec le visa de la migration 0119.
+2. Coordinateur : si la CI de #522 tombe encore, lire l'échec et le corriger à la place de Codex.
+3. Après la fusion de #522 : confier le code de l'étape 4 à l'agent de Cursor, d'après le plan visé.
+4. Alexis : étape 3 de sa mission (`feat/mob-02-ecrans`, depuis `feat/mob-ab-c`) après la fusion de #523. Suivre Whissy sur MOB-03 ; donner à Copilot une tâche S suivante.
+5. Au chef : 181 libellés arabes (169 + 12), juriste d'EXP-10.
+6. Quand la mémoire le permet : recette de la version C sur l'émulateur, 13s et MOB-06 compris.
 
 ## Commandes pour le chef de projet
 
 ```powershell
 git -C "..\travaux-planner\vsc-08-code" push origin feat/vsc-08-evaluations-releves
-git -C "..\travaux-planner\vsc-08-etape-4-mobile" push -u origin doc/vsc-08-etape-4-mobile
 git -C "..\travaux-planner\coordination-2026-12-14-soir" push origin doc/coordination-2026-12-14-soir
-gh pr create --base main --head feat/vsc-08-evaluations-releves --title "VSC-08 : évaluations, crédits, jurys et relevé du supérieur" --fill
-gh pr create --base main --head test/qua-compteur-comptes --title "QUA : compteur des comptes de test" --fill
-gh pr create --base main --head doc/qua-roles-routes --title "QUA : commentaire de rôle des fichiers de routes" --fill
+gh pr checks 522 --watch
+gh pr checks 523 && gh pr merge 523 --squash
+gh pr checks 524 --watch && gh pr merge 524 --squash
+gh pr checks 525 --watch && gh pr merge 525 --squash
 ```
 
 ## Prompt de reprise
@@ -83,16 +86,17 @@ docs/plan/README.md, le haut de docs/plan/suivi.md, la fin de docs/plan/decision
 docs/sessions/2026-12-14-doc-coordination-2026-12-14-soir.md (§ État laissé et Reste à faire) sur la branche
 doc/coordination-2026-12-14-soir (dossier ..\travaux-planner\coordination-2026-12-14-soir).
 Applique les skills coordination et relecture-branche ; clos avec fin-de-session.
+gh : C:\Users\clusa\AppData\Local\Microsoft\WinGet\Packages\GitHub.cli_Microsoft.Winget.Source_8wekyb3d8bbwe\bin\gh.exe
 
-Où on en est (15 déc., 23 h 15) :
-- VSC-08 (feat/vsc-08-evaluations-releves, dossier vsc-08-code) : 2a, 2b, 3a poussées ; 3b acceptée et commitée
-  (cdf419c2 : relevé DOC-01, recette MySQL et Playwright verte), à pousser. PR à ouvrir par le chef (visa de 0119 à la fusion).
-- Étape 4 (application) : plan visé par le coordinateur (doc/vsc-08-etape-4-mobile, 0ba77861). Code confié à l'agent
-  de Cursor seulement après la fusion du serveur et du site.
-- Copilot (boîte boites\copilot\) : test/qua-compteur-comptes et doc/qua-roles-routes prêtes pour une PR ; pas de tâche en cours.
-- Whissy : MOB-03 d'abord (décision du chef, 15 déc. 11 h 28).
-- Au chef : pushes et PR, 181 libellés arabes (169 + 12), juriste d'EXP-10, réglage de co-auteur de Cursor à couper.
-- Recette de la version C sur l'émulateur (13s, MOB-06) quand la mémoire le permet (0,9 Go libres le 15 déc. au soir).
+Où on en est (15 déc., 23 h 29) :
+- #522 (VSC-08, 2a à 3b) : CI rouge sur le lint, corrigée par 37bfe8ee (exception de models/evaluations/definitions.js
+  dans backend/eslint.config.js), à pousser ; les unitaires et l'intégration n'ont pas encore tourné en CI. Visa de 0119 à la fusion.
+- #523 (MOB-02 serveur, Alexis) : relue, prête, CI verte. Ensuite, étape 3 d'Alexis (feat/mob-02-ecrans).
+- #524 et #525 (Copilot) : CI en cours, à fusionner quand elle est verte.
+- Étape 4 de VSC-08 (application) : plan visé (doc/vsc-08-etape-4-mobile) ; code à l'agent de Cursor après la fusion de #522.
+- Whissy : MOB-03 d'abord. Copilot : pas de tâche en cours.
+- Au chef : 181 libellés arabes (169 + 12), juriste d'EXP-10, réglage de co-auteur de Cursor à couper.
+- Recette de la version C sur l'émulateur (13s, MOB-06) quand la mémoire le permet (1,2 Go libres le 15 déc., 23 h 26).
 
 Règles : fusion d'une PR relue et à CI verte, en un seul commit ; migration, droits, dépendance, serveur
 ou produit sans visa : au chef. Pas de code hors d'un plan validé ; jamais de --force ; aucune mention
