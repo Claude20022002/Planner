@@ -1,3 +1,4 @@
+// Rôle : routes de l'historique des affectations (désactivées dans app.js) : lire, créer et filtrer l'historique.
 import express from "express";
 import { HistoriqueAffectation, Affectation, Users } from "../models/index.js";
 

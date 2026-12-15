@@ -1,3 +1,4 @@
+// Rôle : routes des filières (/api/filieres) : lire les filières et leurs responsables, puis permettre à l'administration de les gérer.
 import express from "express";
 import {
     getAllFilieres,

@@ -1,3 +1,4 @@
+// Rôle : routes des événements (/api/evenements) : lire le calendrier, gérer les événements, les périodes saisonnières et leurs fichiers.
 import express from "express";
 import evenementFichiersRoutes from "./evenementFichiersRoutes.js";
 import {
