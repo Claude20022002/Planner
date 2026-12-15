@@ -1,4 +1,4 @@
-// Routes DOC-01, de la délivrance privée à la vérification publique par code.
+// Rôle : routes des documents (/api/documents, /api/documents/verification/:code) : gérer les modèles et le registre, puis vérifier sans session par code.
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { exigerDroit } from "../middleware/habilitationMiddleware.js";
