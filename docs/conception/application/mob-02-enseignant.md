@@ -4,9 +4,9 @@
 |---|---|
 | Module | [MOB](../../plan/modules/MOB-application.md) · chantier ouvert le 8 décembre 2026 |
 | **Référence** | le [PRD par rôle](../../plan/prd-par-role.md), fusionné le 11 déc. (#482) : il fixe ce que chaque rôle peut faire et ce que MOB-02 promet (§ 8 et § 11). Ce plan en découle ; là où il s'en écarte, l'écart est dit et motivé, jamais silencieux |
-| Branche | `doc/mob-02-enseignant` (ce plan) ; puis `feat/mob-02-code` (PR A) et `feat/mob-02-appel` (PR B, § 9) |
-| Rédigé par | agent, le 8 décembre 2026 ; relu contre le PRD le 11 décembre |
-| **Validé** | en attente |
+| Branche | `doc/mob-02-enseignant` (ce plan) ; puis `feat/mob-02-serveur` (serveur, PR vers `main`), `feat/mob-02-ecrans` (écrans, PR vers `feat/mob-ab-c`) et `feat/mob-08-telephone` (hors réseau, § 9) |
+| Rédigé par | agent, le 8 décembre 2026 ; relu contre le PRD le 11 décembre ; validé le 12 décembre |
+| **Validé** | le chef, le 12 décembre 2026 : propositions 2, 5, 7, 8 et 13 telles quelles ; `expo-sqlite` avec SQLCipher accepté **sous preuve** (sortie de `PRAGMA cipher_version` sur un vrai téléphone et poids de l'application avant et après, avant toute fusion) |
 
 Ce plan applique le **bloc D du pilote** et les réponses du chef du 7 décembre (`docs/plan/decisions.md`, entrée du 7 déc. 2026, l. 1043 à 1048, branche `doc/coordination-2026-12-07-soir`) :
 
@@ -346,6 +346,8 @@ Aucun pays supposé : aucune devise, aucun fuseau, aucun férié, aucun format d
 **Non-régression** : `npm test` côté application, `npm run test:integration` côté serveur, et les deux vérifications `verifier-neutre` et `verifier-ton`.
 
 ## 9. Étapes de livraison
+
+**Découpage du 12 décembre (coordinateur, `decisions.md`) :** le plan se livre en deux temps au lieu des PR A et B, parce que `main` n'a pas encore les écrans de la version C (`feat/mob-ab-c`) et que les y poser ferait le travail deux fois. Le serveur seul part vers `main` (`feat/mob-02-serveur`), les écrans vers `feat/mob-ab-c` (`feat/mob-02-ecrans`), l'appel sans réseau ensuite (`feat/mob-08-telephone`). La mission [mob-02-mob-08-enseignant](../../plan/missions/mob-02-mob-08-enseignant.md) fait foi pour l'ordre et le périmètre ; les étapes 2 et 3 ci-dessous gardent le détail des fichiers.
 
 1. **Conception** (ce document) : PR de plan sur `doc/mob-02-enseignant`, visa du chef. `suivi.md` passe à « en cours » par le coordinateur, pas par l'agent.
 2. **PR A — serveur et accès** (branche `feat/mob-02-code`, rebasée sur `main` avant la PR). `edtEnseignant.js`, la route, le test d'intégration ; puis `regles.js`, les onglets, le squelette d'attente et les tests de l'application. Résultat : un enseignant entre et voit son emploi du temps ; l'appel n'est pas encore là.
