@@ -98,6 +98,23 @@ test('échec : le message et le bouton restent, sans nouveau départ', async () 
   expect(texteEcrit(rendu)).not.toMatch(/n’a pas pu être ouvert/);
 });
 
+test('statut 404 : la phrase d’ouverture, pas une reprise', async () => {
+  const suite = encours();
+  const rendu = await monterAvec(PDF);
+  await act(async () => suite.ko(new Error('statut 404')));
+  expect(fichiers.telechargerFichierProjet).toHaveBeenCalledTimes(1);
+  expect(texteEcrit(rendu)).toMatch(/n’a pas pu être ouvert/);
+  expect(texteEcrit(rendu)).not.toMatch(/Téléchargement interrompu/);
+});
+
+test('statut 503 : le téléchargement est interrompu', async () => {
+  const suite = encours();
+  const rendu = await monterAvec(PDF);
+  await act(async () => suite.ko(new Error('statut 503')));
+  expect(texteEcrit(rendu)).toMatch(/Téléchargement interrompu/);
+  expect(texteEcrit(rendu)).not.toMatch(/n’a pas pu être ouvert/);
+});
+
 test('copie déjà sur le téléphone : pas de téléchargement', async () => {
   fichiers.copieFichierProjet.mockReturnValue({ uri: 'file:///projet.pdf' });
   const rendu = await monterAvec(PDF);

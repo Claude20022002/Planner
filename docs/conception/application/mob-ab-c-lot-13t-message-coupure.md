@@ -23,6 +23,8 @@ L'écran Document ne dit pas qu'un fichier n'a pas pu s'ouvrir quand c'est le t�
 
 `apercu.jsx` distingue `coupure` et `ouverture`. Seul le transfert qui n'est ni annulé ni refusé pour la taille est une coupure. Phrase neuve `app.document.coupure`, en français et en anglais. Le bouton et l'absence de relance automatique restent (lot 13r).
 
+Avenant du coordinateur du 15 déc. : un refus 4xx n'est pas une coupure.
+
 ## 4. Hors périmètre
 
 Pas de changement du moteur de reprise, ni du bouton, ni des autres phrases « Réessayez » de l'application.

@@ -1,4 +1,4 @@
-// Rôle : aperçu commun. PDF et images dans l'application, Word et PowerPoint par « Ouvrir avec… ». Le poids est montré avant le téléchargement (avenant 4, M8). Une coupure de transfert dit que le prochain essai reprend (lot 13t) ; un fichier illisible garde la phrase d'ouverture.
+// Rôle : aperçu commun. PDF et images dans l'application, Word et PowerPoint par « Ouvrir avec… ». Le poids est montré avant le téléchargement (avenant 4, M8). Une coupure de transfert dit que le prochain essai reprend (lot 13t) ; un refus du serveur ou un fichier illisible garde la phrase d'ouverture.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { File } from 'expo-file-system';
@@ -24,8 +24,8 @@ import Icone from '../ui/Icone';
 
 const texte = (valeur) => (typeof valeur === 'string' ? valeur : '');
 
-/** `ouverture` : le fichier ou son lien est illisible. `coupure` : le transfert s'est arrêté, le `.part` est gardé (lot 13t). `taille` a effacé le morceau : ce n'est pas une reprise. */
-const issueDuTransfert = (e) => (e?.message === 'taille' ? 'ouverture' : 'coupure');
+/** `ouverture` : fichier illisible, `taille`, ou `statut 4xx` (aucune reprise n'y change rien). `coupure` : réseau, `statut 5xx` ou `relances` (le `.part` est gardé, lot 13t). */
+const issueDuTransfert = (e) => (e?.message === 'taille' || /^statut 4\d\d$/.test(e?.message) ? 'ouverture' : 'coupure');
 
 /** Fichier déjà sur le téléphone, lu au premier rendu (pas dans un effet). */
 const copieExistante = (source, id, uri, mime, taille, rang) => {
