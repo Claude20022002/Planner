@@ -48,6 +48,15 @@ Le 15 décembre (soir, reprise à 23 h 04) :
 - VSC-08 3b (soir) : unitaires `relevesAcademiquesRendu` 2/2, évaluations et matrice 74/74, `tests/utils/documents` 16/16 ; MySQL 8.4.13 sur conteneur jetable (port 3318, `--testTimeout=180000`) : `evaluationsPublication`, `evaluationsDeuxEcoles`, `documentsDeuxEcoles` 33/33, `documentsDemandes`, `evaluationsSaisie` 25/25 ; parcours Playwright `evaluations.spec.cjs` vert au premier essai (1,6 min) ; ESLint des fichiers du site sans erreur. Conteneur arrêté.
 - Non lancé : PR ouvertes (`gh` introuvable dans cette session) ; recette de la version C sur l'émulateur (MOB-06 en mode avion compris).
 
+## Tour du 15 déc., 23 h 59
+
+- Le chef a poussé `37bfe8ee` et la coordination, puis lancé les fusions. **Aucune n'est passée** : les quatre PR sont `BLOCKED / REVIEW_REQUIRED`. Depuis la protection de `main` (13 déc.), une fusion demande `--admin`, et les commandes de 23 h 29 l'avaient omis. C'était une erreur du coordinateur.
+- CI : #523, #524 et #525 vertes. #522 : lint, Test Backend (unitaires et intégration), Mobile, Solveur et Build verts ; le parcours de démonstration tournait encore.
+- **Conflit entre #522 et #525** sur `backend/routes/documentRoutes.js` : chacune ajoute sa propre première ligne de commentaire. Corrigé sur #522 par `f1e0716d` (local, à pousser), qui reprend la ligne `// Rôle :` de #525. Simulation (`git merge-tree`) : #523, #524, #525, #522, #437 et #426 passent sans conflit, l'une après l'autre.
+- **#437 (ADM-01b, Alexis)** : `5f336f1c` (15 déc., 16 h 31) corrige le dernier point de la relecture du 12 déc. Les imports d'enseignants et d'étudiants refusent la ligne quand le rôle d'un compte géré changerait. Deux tests d'intégration. Les autres écritures de `Users.role` sont gardées (`userController`, `filiereController`, `attribution.js`) ; le rôle de `serviceController` est un rôle d'enseignement, sans rapport. CI verte sur `263640b0`. **Relue : prête** ; droits, donc visa du chef.
+- **#426 (VIT-30, Whissy)** : les deux captures pleine page sont jointes (`08468f55`, 12 h 15), et c'était la seule condition. Rien de réel n'y paraît. Conflit de `vitrine/tests/accueil.test.js` résolu en gardant les tests de `main`. CI verte. **Prête.** Whissy y a travaillé à 12 h 15, après le rappel « MOB-03 d'abord » de 11 h 28 : à lui rappeler.
+- #450 (plan MOB-02, Alexis) : visa du 12 déc. inscrit (`89095f09`), CI verte.
+- Boîtes : rien de neuf en sortie (Codex, Cursor, Copilot) depuis le dernier tour.
 ## État laissé (15 déc., 23 h 29)
 
 - Le chef a poussé VSC-08 (#522), le plan de l'étape 4 et la coordination ; #524 et #525 (Copilot) ouvertes, CI en cours.
@@ -60,7 +69,7 @@ Le 15 décembre (soir, reprise à 23 h 04) :
 
 ## Reste à faire, dans l'ordre
 
-1. Chef : pousser `37bfe8ee` et la coordination ; laisser tourner la CI de #522 en entier (unitaires, intégration, parcours) ; fusionner #523, #524 et #525 dès leur CI verte ; #522 avec le visa de la migration 0119.
+1. Chef : fusionner #523, #524 et #525 avec `--admin` ; pousser `f1e0716d` (#522), attendre la CI complète, fusionner #522 avec le visa de 0119 ; #426 ; #437 avec son visa de droits.
 2. Coordinateur : si la CI de #522 tombe encore, lire l'échec et le corriger à la place de Codex.
 3. Après la fusion de #522 : confier le code de l'étape 4 à l'agent de Cursor, d'après le plan visé.
 4. Alexis : étape 3 de sa mission (`feat/mob-02-ecrans`, depuis `feat/mob-ab-c`) après la fusion de #523. Suivre Whissy sur MOB-03 ; donner à Copilot une tâche S suivante.
@@ -70,12 +79,15 @@ Le 15 décembre (soir, reprise à 23 h 04) :
 ## Commandes pour le chef de projet
 
 ```powershell
+$gh="C:\Users\clusa\AppData\Local\Microsoft\WinGet\Packages\GitHub.cli_Microsoft.Winget.Source_8wekyb3d8bbwe\bin\gh.exe"
+& $gh pr merge 523 --squash --admin
+& $gh pr merge 524 --squash --admin
+& $gh pr merge 525 --squash --admin
 git -C "..\travaux-planner\vsc-08-code" push origin feat/vsc-08-evaluations-releves
 git -C "..\travaux-planner\coordination-2026-12-14-soir" push origin doc/coordination-2026-12-14-soir
-gh pr checks 522 --watch
-gh pr checks 523 && gh pr merge 523 --squash
-gh pr checks 524 --watch && gh pr merge 524 --squash
-gh pr checks 525 --watch && gh pr merge 525 --squash
+& $gh pr checks 426 && & $gh pr merge 426 --squash --admin
+& $gh pr checks 522 --watch && & $gh pr merge 522 --squash --admin   # visa de 0119
+& $gh pr checks 437 && & $gh pr merge 437 --squash --admin           # visa de droits
 ```
 
 ## Prompt de reprise
@@ -88,11 +100,11 @@ doc/coordination-2026-12-14-soir (dossier ..\travaux-planner\coordination-2026-1
 Applique les skills coordination et relecture-branche ; clos avec fin-de-session.
 gh : C:\Users\clusa\AppData\Local\Microsoft\WinGet\Packages\GitHub.cli_Microsoft.Winget.Source_8wekyb3d8bbwe\bin\gh.exe
 
-Où on en est (15 déc., 23 h 29) :
-- #522 (VSC-08, 2a à 3b) : CI rouge sur le lint, corrigée par 37bfe8ee (exception de models/evaluations/definitions.js
-  dans backend/eslint.config.js), à pousser ; les unitaires et l'intégration n'ont pas encore tourné en CI. Visa de 0119 à la fusion.
-- #523 (MOB-02 serveur, Alexis) : relue, prête, CI verte. Ensuite, étape 3 d'Alexis (feat/mob-02-ecrans).
-- #524 et #525 (Copilot) : CI en cours, à fusionner quand elle est verte.
+Où on en est (15 déc., 23 h 59 ; voir § Tour du 15 déc., 23 h 59) :
+- Fusions : --admin obligatoire depuis la protection de main (13 déc.).
+- #522 (VSC-08, 2a à 3b) : f1e0716d (conflit de documentRoutes.js avec #525) à pousser ; CI complète, puis visa de 0119.
+- #523, #524, #525 : prêtes, CI verte. Ensuite, étape 3 d'Alexis (feat/mob-02-ecrans).
+- #437 (ADM-01b) : prête, visa de droits du chef. #426 (VIT-30) : prête.
 - Étape 4 de VSC-08 (application) : plan visé (doc/vsc-08-etape-4-mobile) ; code à l'agent de Cursor après la fusion de #522.
 - Whissy : MOB-03 d'abord. Copilot : pas de tâche en cours.
 - Au chef : 181 libellés arabes (169 + 12), juriste d'EXP-10, réglage de co-auteur de Cursor à couper.
