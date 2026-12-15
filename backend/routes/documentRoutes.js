@@ -1,3 +1,4 @@
+// Rôle : routes des documents (/api/documents, /api/documents/verification/:code) : gérer les modèles et le registre, puis vérifier sans session par code.
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";
