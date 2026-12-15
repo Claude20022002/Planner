@@ -104,3 +104,25 @@ prend pour une panne, alors que c'est une saisie fautive.
 
 Vérifié : ESLint 0 erreur ; unitaires backend **901/901**. Le cas ajouté est un test d'intégration :
 Docker est arrêté sur le poste, il sera joué par la CI (suite `habilitations`).
+
+## Correctif du 15 décembre (relecture du coordinateur du 12 déc., les imports)
+
+Le coordinateur signale que les imports d'enseignants et d'étudiants restent un chemin ouvert de
+l'ancien code : pour un compte géré (un rôle avec `attribue_par`), ils réécrivent `Users.role` sans
+que le miroir ne suive.
+
+- `controllers/enseignantController.js` : `importEnseignants` refuse la ligne (message dans
+  `errors`, sans rien écrire pour ce compte : ni rôle, ni fiche, ni invitation) quand le compte
+  existe, que son rôle changerait et que `estCompteGere(user.id_user)` est vrai. Les autres lignes
+  du fichier passent.
+- `controllers/etudiantController.js` : même refus dans `importEtudiants`, avant le changement de
+  rôle (`user.role !== "etudiant"`).
+- `tests/integration/habilitations/imports.test.js` (2 cas) : pour chacun des deux imports, un fichier
+  mixte avec un compte « personnel » géré (direction, portée `resp_planification` école), un
+  administrateur système géré (`admin_systeme`) et une ligne nouvelle. Attendu : les deux comptes
+  gérés sont refusés avec leur motif, `Users.role`, les rôles attribués et les portées sont intacts
+  (aucune fiche `Enseignant` ou `Etudiant`), la ligne nouvelle est créée.
+
+Vérifié le 15 déc. : ESLint backend 0 erreur ; unitaires backend **1188/1188** (87 suites) ;
+intégration `habilitations/imports.test.js` **2/2**, et non-régression `socle.test.js`,
+`responsablesFiliere.test.js`, `enseignants.test.js`, `etudiants-acces.test.js` **32/32**.
