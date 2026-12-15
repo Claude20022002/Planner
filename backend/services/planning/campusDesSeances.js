@@ -29,11 +29,12 @@ export const campusDesGroupes = async (idsGroupes, debut, fin) => {
  * Groupes qui ont au moins une séance active dans une salle du campus, du jour donné aux `jours`
  * suivants (30 par défaut) : les destinataires d'une annonce « campus ».
  */
-export const groupesAuCampus = async (idCampus, depuis, jours = 30) => {
+export const groupesAuCampus = async (idCampus, depuis, jours = 30, transaction) => {
     const seances = await Affectation.findAll({
         where: { statut: STATUTS_ACTIFS, date_seance: { [Op.between]: [depuis, ajouterJours(depuis, jours)] } },
         attributes: ["id_groupe"],
         include: [{ model: Salle, as: "salle", attributes: [], where: { id_campus: idCampus }, required: true }],
+        transaction,
     });
     return [...new Set(seances.map((s) => s.id_groupe))];
 };

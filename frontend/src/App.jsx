@@ -26,7 +26,7 @@ import { routesJeux } from './routes/jeux';
 import PageSkeleton from './components/common/PageSkeleton';
 import AuthSkeleton from './components/common/AuthSkeleton';
 import ErrorBoundary from './components/common/ErrorBoundary';
-import { SURVEILLANCES_ACTIVES } from '../../shared/fonctions.js';
+import { JUSTIFICATIFS_ACTIFS, SURVEILLANCES_ACTIVES } from '../../shared/fonctions.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // LAZY IMPORTS — 1 chunk par groupe logique
@@ -38,6 +38,7 @@ const Connexion = lazy(() => import('./pages/Connexion'));
 // Mot de passe oublié, réinitialisation, changement : routes/motDePasse.jsx
 const Accueil = lazy(() => import('./pages/Accueil'));
 const Annonces = lazy(() => import('./pages/Annonces'));
+const ProjetsFiliere = lazy(() => import('./pages/ProjetsFiliere'));
 // Offres de stage (STA-01) : la liste et le formulaire, puis la fiche partagée sans compte
 const OffresStage = lazy(() => import('./pages/offres-stage/OffresStage'));
 const OffreStagePublique = lazy(() => import('./pages/OffreStagePublique'));
@@ -105,6 +106,10 @@ const Suivi = lazy(() => import('./pages/gestion/Suivi'));
 const Preparation = lazy(() => import('./pages/gestion/Preparation'));
 const SignalementsPresence = lazy(() => import('./pages/gestion/SignalementsPresence'));
 const JournalSecurite = lazy(() => import('./pages/gestion/JournalSecurite'));
+// Justificatifs d'absence (VSC-03a) : la scolarité traite, l'étudiant dépose ; routes absentes tant que la fonction est éteinte
+const Justificatifs = lazy(() => import('./pages/gestion/Justificatifs'));
+const JustificatifsGuichet = lazy(() => import('./pages/gestion/JustificatifsGuichet'));
+const MesAbsences = lazy(() => import('./pages/MesAbsences'));
 // Studio quiz : banque, éditeur et résultats (enseignant) ; rejoindre et passer un quiz (étudiant)
 const MesQuiz = lazy(() => import('./pages/studio/MesQuiz'));
 const EditeurQuiz = lazy(() => import('./pages/studio/EditeurQuiz'));
@@ -312,6 +317,11 @@ export default function App() {
               <AppPage><Annonces /></AppPage>
             </PrivateRoute>
           } />
+          <Route path="/projets-filiere/:id?" element={
+            <PrivateRoute>
+              <AppPage><ProjetsFiliere /></AppPage>
+            </PrivateRoute>
+          } />
           <Route path="/offres-stage" element={
             <PrivateRoute>
               <AppPage><OffresStage /></AppPage>
@@ -502,6 +512,27 @@ export default function App() {
               <AppPage><SignalementsPresence /></AppPage>
             </PrivateRoute>
           } />
+          {JUSTIFICATIFS_ACTIFS && (
+            <>
+              <Route path="/gestion/justificatifs" element={
+                <PrivateRoute requiredDroit="justificatifs.traiter">
+                  <AppPage><Justificatifs /></AppPage>
+                </PrivateRoute>
+              } />
+              <Route path="/gestion/justificatifs/guichet" element={
+                <PrivateRoute requiredDroit="justificatifs.traiter">
+                  <AppPage><JustificatifsGuichet /></AppPage>
+                </PrivateRoute>
+              } />
+              {/* La notification d'une décision pointe vers « /absences » (serveur, téléphone) : le site l'envoie sur sa page */}
+              <Route path="/absences" element={<Navigate to="/mes-absences" replace />} />
+              <Route path="/mes-absences" element={
+                <PrivateRoute requiredDroit="justificatifs.deposer">
+                  <AppPage><MesAbsences /></AppPage>
+                </PrivateRoute>
+              } />
+            </>
+          )}
           <Route path="/gestion/journal-securite" element={
             <PrivateRoute requiredRole="admin">
               <AppPage><JournalSecurite /></AppPage>

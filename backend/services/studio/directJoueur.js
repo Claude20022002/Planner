@@ -18,7 +18,7 @@ const REPONSE_MAX_OCTETS = 2000;
 /** Réservé aux étudiants, et à ceux de la classe visée quand le quiz en a une. */
 const verifierAcces = async (user, session) => {
     if (user?.role !== "etudiant") throw new ErreurMetier("Ce quiz est réservé aux étudiants", 403);
-    if (session.id_groupe && !(await groupesDeLEtudiant(user.id_user)).includes(session.id_groupe)) throw new ErreurMetier("Ce quiz est réservé à une autre classe", 403);
+    if (session.id_groupe && !(await groupesDeLEtudiant(user.id_user)).includes(session.id_groupe)) throw new ErreurMetier("Ce quiz est réservé à une autre classe", 403, "QUIZ_AUTRE_CLASSE");
 };
 
 const joueurDe = async (user, session) => {

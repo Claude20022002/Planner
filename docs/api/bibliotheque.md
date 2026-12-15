@@ -158,7 +158,7 @@ Le corps est **le fichier seul**. Planner n'a pas de lecteur multipart : les mé
 | `description` | non | 2 000 caractères au plus |
 | `annee_concernee` | non | entier de 2000 à 2100 |
 
-- **Type de fichier** : PDF, Word (`.doc`, `.docx`) ou PowerPoint (`.ppt`, `.pptx`). Le serveur vérifie la déclaration et la famille réelle du fichier, dont la structure des conteneurs Office. Un format connu hors liste ou un contenu incohérent donne 400. Un type de requête inconnu donne 415.
+- **Type de fichier** : PDF, Word (`.doc`, `.docx`) ou PowerPoint (`.ppt`, `.pptx`). Le serveur vérifie la déclaration et la famille réelle du fichier, dont la structure des conteneurs Office. Un type de fichier refusé ou un contenu incohérent donne 400.
 - **Taille** : 20 Mo au plus. La limite de lecture du corps et la validation du service appliquent le même plafond (413).
 - **Statut** : `publie` pour l'administration et l'enseignant, `en_attente` pour l'étudiant (modération).
 - **Portée** : toujours `ecole`. Un paramètre `portee` est ignoré ; le dépôt d'une classe passe par l'espace de cours (BIB-07).
@@ -252,7 +252,7 @@ Le serveur n'a donc rien de plus à faire pour la reprise ; ce qui reste, c'est 
 | document absent, d'une autre école, d'une portée `classe`, ou non lisible | 404 | `INTROUVABLE` |
 | champ manquant, type inconnu, entier attendu, note hors de 1 à 5 | 400 | `REQUETE_INVALIDE` |
 | corps vide, format connu hors liste ou contenu incohérent | 400 | `REQUETE_INVALIDE` |
-| type de requête inconnu | 415 | `REQUETE_INVALIDE` |
+| type de fichier refusé | 400 | `REQUETE_INVALIDE` |
 | fichier au-delà de 20 Mo | 413 | `TROP_VOLUMINEUX` |
 | décision sur un document qui n'attend plus | 409 | `CONFLIT` |
 | note sur son propre document, ou sur un document non publié | 409 | `CONFLIT` |

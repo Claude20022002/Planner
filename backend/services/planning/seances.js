@@ -44,11 +44,12 @@ const instantane = (affectation) => {
 /**
  * Valide puis enregistre une séance. `donnees` : champs de l'affectation ; `id` : séance à
  * modifier (sinon création) ; `action` : action d'historique imposée (ex. « report ») ;
- * `forcer` + `justification` : réservé à l'administration.
+ * `forcer` + `justification` : réservé à l'administration ; `revalider` : vérifier la séance même si
+ * aucun champ ne change (séance gardée malgré un horaire saisonnier, EDT-02).
  * Retourne { affectation, violations, force, changement } — `changement` dit si la date,
  * l'heure, la salle ou le statut ont bougé (pour notifier).
  */
-export const enregistrerSeance = async ({ donnees, id = null, user, forcer = false, justification = null, action = null }) => {
+export const enregistrerSeance = async ({ donnees, id = null, user, forcer = false, justification = null, action = null, revalider = false }) => {
     const resultat = await sequelize.transaction(async (transaction) => {
         const existante = id ? await Affectation.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE }) : null;
         if (id && !existante) throw new ErreurMetier("Affectation non trouvée", 404);
@@ -57,7 +58,7 @@ export const enregistrerSeance = async ({ donnees, id = null, user, forcer = fal
 
         const redevientActive = avant && !STATUTS_ACTIFS.includes(avant.statut) && STATUTS_ACTIFS.includes(seance.statut);
         const planningModifie = !avant || CHAMPS_PLANNING.some((c) => String(seance[c] ?? "") !== String(avant[c] ?? ""));
-        const aValider = STATUTS_ACTIFS.includes(seance.statut) && (planningModifie || redevientActive);
+        const aValider = STATUTS_ACTIFS.includes(seance.statut) && (planningModifie || redevientActive || revalider);
 
         const { violations } = aValider ? await validerAffectation(seance, { transaction, verrouiller: true }) : { violations: [] };
         const bloquantes = violations.filter((v) => v.bloquant);

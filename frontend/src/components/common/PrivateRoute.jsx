@@ -1,14 +1,16 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { CircularProgress, Box } from '@mui/material';
-import { estResponsable } from '../../utils/droits';
+import { routeAutorisee } from '../../utils/droits';
 import { cheminSuivantSur } from '../../utils/redirection';
 
 /**
  * Route protégée.
  * @param {string|string[]|null} requiredRole - rôle(s) autorisé(s) ; null = tout utilisateur connecté
  * @param {boolean} allowResponsable - ouvre aussi la page aux responsables de filière (préparation)
- * @param {string|null} requiredDroit - droit nommé fourni par le serveur pour ce compte
+ * @param {string|null} requiredDroit - droit nommé (ADM-01, user.droits), fourni par le serveur pour ce compte. Seul, il suffit :
+ *   un compte de la scolarité n'a pas forcément le rôle d'ancien modèle « admin ». Donné avec `requiredRole` ou
+ *   `allowResponsable`, les deux sont exigés. Le serveur applique les mêmes droits.
  */
 export default function PrivateRoute({ children, requiredRole = null, allowResponsable = false, requiredDroit = null }) {
     const { isAuthenticated, loading, user } = useAuth();
@@ -45,8 +47,8 @@ export default function PrivateRoute({ children, requiredRole = null, allowRespo
         return <Navigate to="/securite" replace />;
     }
 
-    const allowed = requiredRole === null || [].concat(requiredRole).includes(user?.role) || (allowResponsable && estResponsable(user));
-    if (!allowed || (requiredDroit && !user?.droits?.includes(requiredDroit))) {
+    const allowed = routeAutorisee(user, { requiredRole, allowResponsable, requiredDroit });
+    if (!allowed) {
         // Mauvais rôle : retour à son propre tableau plutôt qu'à la page publique
         return <Navigate to={user?.role ? `/dashboard/${user.role}` : '/'} replace />;
     }

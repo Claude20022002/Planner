@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | ouverte |
+| État | **close** le 2026-12-11 : QUA-16 (#482), QUA-17 (#485) et QUA-17d (#486, clôture #491) fusionnées |
 | Agent | Claude (VS Code), session neuve |
 | Modèle recommandé | le plus capable disponible (Claude Fable 5.2, sinon Opus 5.5) : la tâche est large, et QUA-17 touche la sécurité et le légal |
 | Attribuée le | 2026-12-11, par le coordinateur ; accord du chef : oui, le 2026-12-11 (outil de questions, vers 1 h 10) |
@@ -38,6 +38,7 @@ L'agent peut modifier :
 
 - `docs/plan/prd-par-role.md`, `docs/plan/app-flow.md`, `docs/plan/design-brief.md`, `docs/plan/feuille-de-route.md` (QUA-16) ;
 - `docs/plan/conformite.md`, et des annexes sous `docs/conformite/` si le registre est trop long (QUA-17) ;
+- `.claude/skills/protection-donnees/SKILL.md`, `.claude/skills/juridique/SKILL.md` et leur ligne dans `.claude/skills/SOURCES.md` (QUA-17d, décision du chef du 11 déc.) ;
 - `docs/conception/qualite/qua-16-prd-app-flow.md` et `docs/conception/qualite/qua-17-conformite.md` (les plans) ;
 - dans `docs/plan/README.md`, **le seul tableau des documents** (en tête), pour y ajouter un lien par document neuf ;
 - `docs/plan/modules/QUA-qualite-docs.md` (lignes QUA-16 et QUA-17) et ses fiches de session.
@@ -50,6 +51,8 @@ L'agent ne touche pas :
 - tout le reste : s'il doit en sortir, il s'arrête et le demande.
 
 ## Ce qui est déjà décidé
+
+- **QUA-17d, skills juridiques** (chef, 11 déc., vers 10 h 40) : après les documents de QUA-17, deux skills sur la branche `doc/qua-17d-skills-juridiques` (depuis `origin/main` une fois QUA-17 fusionnée, sinon depuis `doc/qua-17-conformite`) : **`protection-donnees`** (loi 09-08 et RGPD ; quand l'appliquer : tout plan ou toute PR qui crée, lit, garde, envoie ou efface une donnée personnelle ; grille : registre, base légale, minimisation, durée, mineurs et santé, envois sortants, droits des personnes, journaux, AIPD) et **`juridique`** (pages légales, CGU et CGV, contrat de sous-traitance, licences des dépendances et des médias, prospection commerciale, propriété intellectuelle). Même forme que `securite-droits` (description qui dit quand s'en servir, grille à prouver par fichier:ligne). Ils **renvoient** à `conformite.md` et `docs/conformite/` sans les recopier, et disent qu'ils ne sont pas un avis juridique. Plan court au chef avant d'écrire.
 
 - Référentiel (chef, 11 déc.) : **loi 09-08** et CNDP ; **RGPD** pour les écoles en France et dans l'UE ; **OWASP ASVS niveau 2** ; ISO 27001 plus tard, seulement si un client l'exige.
 - Les cinq documents s'écrivent maintenant, en parallèle du mobile et d'ADM-01 ; documentation seule.
@@ -85,3 +88,4 @@ Quand un document est fini, dis-le au chef : le coordinateur relit ta branche av
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-11 | mission écrite, accord du chef | ouverte |
+| 2026-12-11 | QUA-16 (#482, `8aafa2da`), QUA-17 (#485, `5331dd22`), QUA-17d (#486, `1bd460dc` ; clôture #491, `7c644550`) fusionnées le 11 déc., chacune en un seul commit, CI verte | close |

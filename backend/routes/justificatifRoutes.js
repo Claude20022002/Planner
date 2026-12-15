@@ -8,8 +8,9 @@ import { aDroit } from "../services/habilitations/matrice.js";
 import { exigerJustificatifsActifs } from "../services/absences/actif.js";
 import { deposer, mesAbsences, mesDepots, retirer } from "../services/absences/depot.js";
 import { decider, file, lireFichier } from "../services/absences/decision.js";
+import { absencesAuGuichet, chercherEtudiants, deposerAuGuichet } from "../services/absences/guichet.js";
 import { enTetesLecture } from "../services/absences/fichier.js";
-import { DEPOTS_PAR_HEURE, TAILLE_MAX_JUSTIFICATIF } from "../services/absences/regles.js";
+import { DEPOTS_GUICHET_PAR_HEURE, DEPOTS_PAR_HEURE, TAILLE_MAX_JUSTIFICATIF } from "../services/absences/regles.js";
 
 /**
  * Justificatifs d'absence (VSC-03a, docs/conception/vie-scolaire/vsc-03a-justificatifs-absence.md, § 5 ;
@@ -22,6 +23,9 @@ import { DEPOTS_PAR_HEURE, TAILLE_MAX_JUSTIFICATIF } from "../services/absences/
  *  - GET    /api/justificatifs/file?statut=       la file de la scolarité, sans les fichiers
  *  - GET    /api/justificatifs/:id/fichier        le fichier, en flux : son étudiant ou la scolarité
  *  - POST   /api/justificatifs/:id/decision       { seances_acceptees: [ids], motif } (scolarité)
+ *  - GET    /api/justificatifs/guichet/etudiants?q=        recherche d'un étudiant (scolarité)
+ *  - GET    /api/justificatifs/guichet/absences?etudiant=&du=&au=   absences d'un étudiant (scolarité)
+ *  - POST   /api/justificatifs/guichet?etudiant=&seances=           dépôt à la place de l'étudiant (scolarité)
  */
 const router = express.Router();
 
@@ -46,6 +50,14 @@ const limiteDepots = createRateLimiter({
     message: `Vous avez déjà déposé ${DEPOTS_PAR_HEURE} justificatifs cette heure : réessayez plus tard.`,
 });
 
+const limiteGuichet = createRateLimiter({
+    nom: "justificatifs-guichet",
+    windowMs: 60 * 60 * 1000,
+    max: DEPOTS_GUICHET_PAR_HEURE,
+    keyGenerator: cleCompteOuAdresse,
+    message: `Vous avez déjà déposé ${DEPOTS_GUICHET_PAR_HEURE} justificatifs cette heure : réessayez plus tard.`,
+});
+
 const deposant = exigerDroit("justificatifs.deposer");
 const scolarite = exigerDroit("justificatifs.traiter");
 
@@ -67,6 +79,22 @@ router.post("/", deposant, limiteDepots, lireCorps, planification(async (req, re
 router.get("/file", scolarite, planification(async (req, res) => {
     res.set("Cache-Control", "private, no-store");
     res.json(await file(req.query.statut || undefined));
+}));
+
+// Guichet : déclarées avant « /:id » pour que « guichet » ne soit jamais pris pour un numéro
+router.get("/guichet/etudiants", scolarite, planification(async (req, res) => {
+    res.set("Cache-Control", "private, no-store");
+    res.json({ data: await chercherEtudiants(req.query.q) });
+}));
+
+router.get("/guichet/absences", scolarite, planification(async (req, res) => {
+    res.set("Cache-Control", "private, no-store");
+    res.json({ data: await absencesAuGuichet(req.query.etudiant, req.query) });
+}));
+
+router.post("/guichet", scolarite, limiteGuichet, lireCorps, planification(async (req, res) => {
+    const fichier = { contenu: Buffer.isBuffer(req.body) ? req.body : null, type: req.get("Content-Type") };
+    res.status(201).json(await deposerAuGuichet(req.user, { etudiant: req.query.etudiant, seances: req.query.seances, fichier }, contexteDe(req)));
 }));
 
 router.delete("/:id", deposant, planification(async (req, res) => {

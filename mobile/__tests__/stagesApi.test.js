@@ -4,9 +4,10 @@ jest.mock('../src/api/client', () => ({
   biblio: jest.fn(),
   entetesAuthentifies: () => ({ 'X-Client': 'mobile', Authorization: 'Bearer jeton' }),
   ErreurApi: class ErreurApi extends Error {
-    constructor(statut, message) {
+    constructor(statut, message, code) {
       super(message);
       this.statut = statut;
+      this.code = code;
     }
   },
 }));
@@ -58,8 +59,8 @@ test('un avis sans photo part en JSON, et rien d’autre ne suit', async () => {
 
 test('la photo part après l’avis, en corps brut du type annoncé', async () => {
   planner.mockResolvedValue({ avis: { id: 9 }, modifie: false });
-  const image = { type: 'image/jpeg' };
-  global.fetch.mockResolvedValueOnce({ ok: true, blob: async () => image }).mockResolvedValueOnce({ ok: true, status: 200 });
+  const image = { type: 'image/jpeg', size: 2048 };
+  global.fetch.mockResolvedValueOnce({ ok: true, status: 200, blob: async () => image }).mockResolvedValueOnce({ ok: true, status: 200 });
   await partagerStage({ company_name: 'Entreprise A' }, { uri: 'file:///photos/stage.jpg', octets: 2048 });
 
   const [url, options] = global.fetch.mock.calls[1];
@@ -70,7 +71,28 @@ test('la photo part après l’avis, en corps brut du type annoncé', async () =
 
 test('une photo refusée fait échouer l’envoi, l’avis restant déposé', async () => {
   planner.mockResolvedValue({ avis: { id: 9 }, modifie: false });
-  global.fetch.mockResolvedValueOnce({ ok: true, blob: async () => ({ type: 'image/jpeg' }) }).mockResolvedValueOnce({ ok: false, status: 413 });
-  await expect(partagerStage({ company_name: 'Entreprise A' }, { uri: 'file:///photos/stage.jpg' })).rejects.toMatchObject({ statut: 413 });
+  global.fetch.mockResolvedValueOnce({ ok: true, status: 200, blob: async () => ({ type: 'image/jpeg', size: 2048 }) }).mockResolvedValueOnce({ ok: false, status: 413 });
+  await expect(partagerStage({ company_name: 'Entreprise A' }, { uri: 'file:///photos/stage.jpg', octets: 2048 })).rejects.toMatchObject({ statut: 413 });
   expect(planner).toHaveBeenCalledTimes(1);
+});
+
+test('une photo dont la lecture échoue (404 « File not found ») ne part pas : erreur LECTURE, l’avis reste déposé (D-1)', async () => {
+  planner.mockResolvedValue({ avis: { id: 9 }, modifie: false });
+  global.fetch.mockResolvedValue({ ok: false, status: 404, blob: async () => ({ size: 14 }) });
+  await expect(partagerStage({ company_name: 'Entreprise A' }, { uri: 'file:///photos/stage.jpg', octets: 2048 })).rejects.toMatchObject({ code: 'LECTURE' });
+  expect(global.fetch.mock.calls.filter(([, options]) => options?.method === 'PUT')).toHaveLength(0);
+  expect(planner).toHaveBeenCalledTimes(1);
+});
+
+test('photo de stage : adresse à « % », seconde lecture par decodeURI(uri), puis le bon fichier part (D-1)', async () => {
+  planner.mockResolvedValue({ avis: { id: 9 }, modifie: false });
+  const uri = 'file:///cache/ExperienceData/%2540anonymous%252Fiplanner-1/ImageManipulator/stage.jpg';
+  const image = { type: 'image/jpeg', size: 2048 };
+  global.fetch
+    .mockResolvedValueOnce({ ok: false, status: 404, blob: async () => ({ size: 14 }) })
+    .mockResolvedValueOnce({ ok: true, status: 200, blob: async () => image })
+    .mockResolvedValueOnce({ ok: true, status: 200 });
+  await partagerStage({ company_name: 'Entreprise A' }, { uri, octets: 2048 });
+  expect(global.fetch.mock.calls[1][0]).toBe(decodeURI(uri));
+  expect(global.fetch.mock.calls[2][1]).toMatchObject({ method: 'PUT', body: image });
 });

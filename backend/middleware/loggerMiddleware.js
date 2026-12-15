@@ -13,6 +13,8 @@ const CHEMIN_DEPOT = /^\/api\/(?:bibliotheque\/documents|devoirs\/[^/?]+\/(?:eno
 export const urlMasquee = (url = "") =>
     (CHEMIN_DEPOT.test(url) ? String(url).replace(/([?&]nom=)[^&#]*/gi, "$1***") : String(url))
         .replace(/^\/api\/questions-classe(?:[/?].*)?$/i, "/api/questions-classe")
+        .replace(/^(\/api\/evenements\/[^/?]+\/fichiers\/[^/?]+\/?)\?.*$/i, "$1")
+        .replace(/^(\/api\/projets-filiere(?:\/\d+)?(?:\/fichiers\/\d+)?)(?:[/?].*)?$/i, "$1")
         .replace(/(\/api\/agenda\/)[^/?#]+(\.ics)/i, "$1***$2")
         .replace(/([?&](?:code|token|jeton|c)=)[^&#]*/gi, "$1***");
 

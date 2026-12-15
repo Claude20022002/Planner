@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { Buffer } from 'node:buffer';
 import { estSansEcole, fichierMarque, hauteurMot } from './choixMarque.js';
 
 test('Planner générique et identité d’école ne sont pas confondus', () => {
@@ -21,17 +22,25 @@ test('capitales à 40 % du logo école selon les tracés du SVG', () => {
   for (const hauteur of [26, 28, 32, 42]) assert.ok(Math.abs(hauteurMot(hauteur) * 100 / 108 - hauteur * 0.4) < 0.001);
 });
 
+// Empreintes des SVG en fins de ligne LF (celles du dépôt) : Windows les extrait en CRLF, le test retire les « \r »
+// des .svg avant le hachage. favicon.ico est binaire et reste comparé à l'octet près.
 const empreintesApprouvees = {
   "favicon.ico": "5c615801719e5621da1388543e16344337ccd8d49e338097f63fc1631e408e22",
-  "favicon.svg": "fbddb80aed2255321643281691939c160224101c32667f2199ebee1edd602d5f",
-  "planner-horizontal-fonce.svg": "a6d49499e407df3e6ea7f362bf73b75b9dc45848dee94f60525ef7897981479b",
-  "planner-horizontal.svg": "b8b3e86726877403c1242fde767e632b5bb95694d877c857ee25152d15414eb2",
-  "planner-mot-blanc.svg": "baac27d672d71782ef69b649926bc18c179d7202bb8ca2bac0d2d7f93af1ec56",
-  "planner-mot.svg": "05356f294cdaee948688e0999cef64f5b2d6f95cb82a12dfc6cf77d5bad5effc"
+  "favicon.svg": "7b8d92f249d85bc882419ba4d2997c407032aa89392b59ece32270fcaf5ac2ee",
+  "planner-horizontal-fonce.svg": "ebc8713346ac5d36ade909ea5dc06b6e75b609c17f7da5b2e498dc7a2425db93",
+  "planner-horizontal.svg": "6edd6974aff7ed3bf91bd51a3c64905930606a219393b42efff8bf0d78941357",
+  "planner-mot-blanc.svg": "6bd2b842c0eb72a40e86bd77ccec287ae3f45d7ae5abd6dd5545e5b39efd1719",
+  "planner-mot.svg": "e181f8bb7645e530d54030ffbb8866b9237d4d4f82df2f97cd6372b0324cc157"
 };
 test('les six assets restent identiques au kit approuvé du 11 novembre', () => {
   for (const [fichier, empreinte] of Object.entries(empreintesApprouvees)) {
-    const donnees = readFileSync(new URL('../../../public/marque/' + fichier, import.meta.url));
+    let donnees = readFileSync(new URL('../../../public/marque/' + fichier, import.meta.url));
+    if (fichier.endsWith('.svg')) donnees = Buffer.from(donnees.toString('utf8').replace(/\r/g, ''), 'utf8');
     assert.equal(createHash('sha256').update(donnees).digest('hex'), empreinte, fichier);
   }
+});
+
+test('le logo de fond du lanceur reprend le favicon de la vitrine', () => {
+  const lireSvg = (chemin) => readFileSync(new URL(chemin, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+  assert.equal(lireSvg('../../../public/marque/planner-icone-horloge.svg'), lireSvg('../../../../vitrine/public/favicon.svg'));
 });

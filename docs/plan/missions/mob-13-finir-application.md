@@ -56,6 +56,7 @@ Deux lots ouverts n'écrivent jamais le même fichier de code.
 - **`mobile/src/api/donnees.js`** est partagé par les lots 1 et 2 : **le lot 2 passe d'abord** ; le lot 1 se remet sur sa tête (coordinateur, 9 déc.).
 - **VSC-03a** : ses propres fichiers serveur et écrans, nommés dans son plan ; il ne touche ni `appel/` ni `presenceRoutes.js` sans le dire dans son plan.
 - **ADM-03b** : ses propres fichiers serveur, nommés dans son plan ; il ne touche pas `monEmploiDuTemps.js` sans le dire.
+- **Tout lot qui ajoute ou change une donnée personnelle** (règle C-5 de [conformite.md](../conformite.md) ; coordinateur, 11 déc.) : sa ligne dans `docs/conformite/registre-traitements.md` (finalité, base légale, personnes, durée de garde), dans le même lot que le code.
 
 ## Ce qui est déjà décidé
 

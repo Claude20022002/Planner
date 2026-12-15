@@ -58,6 +58,7 @@ import PasserelleWeb from "./PasserelleWeb.js";
 import Annonce from "./Annonce.js";
 import AnnonceDestinataire from "./AnnonceDestinataire.js";
 import AnnoncePieceJointe from "./AnnoncePieceJointe.js";
+import EvenementFichier from "./EvenementFichier.js";
 import OffreStage from "./OffreStage.js";
 // Cycle volontaire : services/push.js n'utilise les modèles qu'à l'appel, jamais au chargement
 import { planifierPush } from "../services/push.js";
@@ -89,6 +90,7 @@ import { AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve, TuteurStage, Con
 // Documents vérifiables (migration 0094, DOC-01)
 import { ModeleDocument, DocumentDelivre, DemandeDocument, EtapeDemandeDocument, relierDocuments } from "./documents.js";
 import { JustificatifAbsence, JustificatifSeance, relierJustificatifs } from "./justificatifs.js";
+import { ProjetFiliere, JalonProjetFiliere, CibleProjetFiliere, FichierProjetFiliere } from "./projetsFiliere.js";
 
 // ==================== RELATIONS USER ====================
 
@@ -655,6 +657,8 @@ relierDocuments({ Users });
 // Justificatifs d'absence (migration 0115, VSC-03a)
 relierJustificatifs({ Users, Affectation });
 
+CibleProjetFiliere.belongsTo(ProjetFiliere, { as: "projet", foreignKey: "id_projet", constraints: false });
+
 // Rôles et portées (migration 0108, ADM-01)
 relierHabilitations({ Users, ResponsableFiliere, RoleCompte, PorteeRole, Filiere });
 
@@ -740,6 +744,7 @@ export {
     Annonce,
     AnnonceDestinataire,
     AnnoncePieceJointe,
+    EvenementFichier,
     OffreStage,
     Questionnaire,
     QuestionQuiz,
@@ -757,4 +762,5 @@ export {
     TuteurStage, ConventionStage, PresenceStage, JalonStage,
     ModeleDocument, DocumentDelivre, DemandeDocument, EtapeDemandeDocument,
     JustificatifAbsence, JustificatifSeance,
+    ProjetFiliere, JalonProjetFiliere, CibleProjetFiliere, FichierProjetFiliere,
 };

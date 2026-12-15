@@ -86,10 +86,13 @@ describe("dépôt", () => {
         expect(await JustificatifAbsence.count()).toBe(0);
     });
 
-    test("un format connu mais exclu (Word) et un fichier vide donnent 400 ; un type que le contrôle ignore (texte) donne 415 (S6)", async () => {
+    test("un type refusé (Word ou texte) ou un fichier vide donne 400", async () => {
         const etu = await loginAs(d.etu);
         expect((await deposerFichier(etu, ids("a1"), PDF, "application/vnd.openxmlformats-officedocument.wordprocessingml.document")).status).toBe(400);
-        expect((await deposerFichier(etu, ids("a1"), PDF, "text/plain")).status).toBe(415);
+        const typeRefuse = await deposerFichier(etu, ids("a1"), Buffer.from("bonjour"), "text/plain");
+        expect(typeRefuse.status).toBe(400);
+        expect(typeRefuse.body.message).toBe("Fichier : PDF, JPEG, PNG ou WebP seulement");
+        expect(d.s3.objets.size).toBe(0);
         expect((await deposerFichier(etu, ids("a1"), Buffer.alloc(0), "application/pdf")).status).toBe(400);
     });
 

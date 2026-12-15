@@ -31,6 +31,7 @@ Pendant le plan :
 - `docs/conception/administration/adm-03b-synchro-odoo.md`
 - les lignes d'ADM-03 et d'ADM-03b dans `docs/plan/modules/ADM-administration.md`
 - sa fiche de session dans `docs/sessions/`
+- `docs/conformite/registre-traitements.md`, la ligne du traitement que la fonction ajoute ou change (règle C-5 de [conformite.md](../conformite.md) ; coordinateur, 11 déc.)
 
 L'agent ne touche pas :
 
@@ -61,11 +62,13 @@ L'agent ne touche pas :
 Tu travailles sur Planner. Ta mission : ADM-03b (données de l'école suivies depuis Odoo en continu pendant le pilote),
 lot 6 du plan MOB-13 « Finir l'application mobile ».
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
-puis ta fiche de mission (git show doc/coordination-2026-12-09:docs/plan/missions/adm-03b-synchro-odoo.md),
+puis ta fiche de mission (docs/plan/missions/adm-03b-synchro-odoo.md, sur origin/main),
 le plan docs/conception/application/mob-finir-application.md (questions 10 à 12, avenant 1 au § 12),
 l'étude docs/conception/application/mob-odoo-hestim.md (git show origin/etude/mob-odoo-hestim:...),
 la ligne d'ADM-03 et la fin de docs/plan/decisions.md (9 déc.).
 Branche : doc/adm-03b-synchro-odoo, dans le dossier ..\travaux-planner\adm-03b-synchro-odoo.
+La branche date du 9 déc. : fusionne d'abord origin/main dedans (fusion simple, sans rebase), puis lis la règle C-5
+(docs/plan/conformite.md) et le skill protection-donnees : le registre des traitements est dans ton périmètre.
 Tu n'écris que dans le périmètre de la fiche. S'il faut en sortir, arrête-toi et demande.
 Aucun plan : commence par les questions A1 à A6 et les tiennes, numérotées avec tes propositions ;
 écris le plan avec le modèle docs/plan/modeles/conception.md, commite-le seul ; le chef le valide.
@@ -80,3 +83,4 @@ Quand tu as fini, dis-le : le coordinateur relit ta branche.
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-09 | fiche écrite ; agent choisi par le chef ; dossier créé depuis `f133aeb1` | ouverte |
+| 2026-12-12, 0 h 29 | jamais commencée ; prompt mis à jour (fiche sur `main`, fusion de `origin/main`, règle C-5) et redonné au chef | ouverte |

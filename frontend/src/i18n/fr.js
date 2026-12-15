@@ -583,6 +583,14 @@ const fr = {
   // Espace de cours d'une classe (docs/archives/plans/espace-de-cours.md)
   espaceCours: {
     titrePage: 'Espace de cours',
+    telechargement: {
+      interrompu: 'Le téléchargement a été interrompu plusieurs fois. Vérifiez la connexion, puis réessayez.',
+      incomplet: 'Le fichier reçu est incomplet. Réessayez le téléchargement.',
+      ongletBloque: 'Votre navigateur a bloqué l’ouverture du document.',
+      ouvrir: 'Ouvrir le document',
+      ouvrirNom: 'Ouvrir le document « {{titre}} » dans un nouvel onglet',
+      lienExpire: 'Ce lien a expiré. Cliquez de nouveau sur le document pour l’ouvrir.',
+    },
     mesCours: 'Mes cours',
     mesCoursAide: 'Les supports que vos enseignants partagent avec vos classes.',
     aucunCours: 'Aucun support pour l’instant',
