@@ -24,20 +24,20 @@ Après la fusion de #521 : inscrire l'état du soir, la décision du chef sur le
 
 - VSC-08 2a (`cd091e76`) : 41 tests unitaires, essai MySQL de 0119 6 sur 6, non-régression 40 sur 40.
 
-## État laissé
+## État laissé (15 déc., nuit)
 
-- VSC-08 → 2a acceptée ; 2b à confier à Codex.
-- MOB-13 (version C) → 13p à 13r prêts ; 13s, 13t à relire ; 13u à planifier (plan court, visa du coordinateur).
-- VSC-15b → prête, à pousser ; plan VSC-08 à pousser.
-- Poste : deux émulateurs et le serveur de démo (5000) d'une autre session, laissés en place ; `planner_mobabc_mysql` et `planner_mobabc_minio` actifs. Jonctions : `vsc-15b-code` et `vsc-08-code` pointent vers `edt-evenement-fichiers`.
+- VSC-08 → 2b livrée par Codex (maquette, effectif, mandats, saisie, remise, jury, délibération, publication, correction, API étudiante, contrat `docs/api/evaluations.md`), **relue sur le fond, non commitée** dans `vsc-08-code` ; 7 cas unitaires et 5 scénarios MySQL écrits, **aucun lancé** (0,6 Go libres). Droits du chef de 22 h 15 en place.
+- MOB-13 → 13u commité par Cursor (`9db68541`), accepté sur le fond ; tests ciblés 18/18 ; suite mobile à lancer. 13s, 13t encore à relire.
+- EXP-10 → plan de Cursor (`bbf11492`, `doc/exp-10-mesure-audience`) **visé par le chef le 15 déc., 1 h 27** ; migration 0120 réservée ; Cursor doit reporter les réponses dans le plan (message `2026-12-15-0128-exp-10-visa.md`, non traité).
+- Cursor ne range pas ses messages et ne dépose pas de rapport ; ses commits portent « Co-authored-by: Grok Build » (disparaît au squash).
+- Poste : deux émulateurs et le serveur de démo d'une autre session tiennent la mémoire ; l'arrêt attend l'accord du chef.
 
 ## Reste à faire, dans l'ordre
 
-1. Confier l'étape 2b de VSC-08 à Codex (dossier `vsc-08-code`), puis relire, lancer les essais MySQL et commiter à sa place.
-2. Relire 13s et 13t (`15383038` à `bde83e28`, fiches `-3` et `-4` de l'agent de Cursor).
-3. Faire écrire le plan court de 13u par la session de la version C, le viser.
-4. EXP-10 : faire écrire le plan (Matomo, réglage exempté, conteneur et base, script de la vitrine et du site, envoi depuis l'application, exclusion des mineurs, refus, registre, réécriture de `envois-sortants.md` et d'EP-13), à viser par le chef.
-5. Le chef pousse VSC-15b, le plan VSC-08, la version C ; PR et fusions à CI verte.
+1. Avec l'accord du chef, libérer la mémoire ; puis, un par un : unitaires VSC-08 (`npx jest tests/unit/evaluations*.test.js tests/habilitations/matrice.test.js -w 2`, `NODE_OPTIONS=--experimental-vm-modules`), essais MySQL `evaluations*` sur un conteneur de test (port 3317), suite mobile de `mob-ab-c` (`npx jest -w 2`).
+2. Corriger ou renvoyer à Codex, puis commiter VSC-08 2b à sa place (deux commits : saisie, puis jury et publication).
+3. Relire 13s et 13t ; relire le report du visa d'EXP-10 par Cursor.
+4. Le chef pousse cette branche, VSC-15b, le plan VSC-08, `feat/mob-ab-c`, `doc/exp-10-mesure-audience`.
 
 ## Commandes pour le chef de projet
 
@@ -51,7 +51,7 @@ git -C "..\travaux-planner\vsc-08-evaluations" push -u origin doc/vsc-08-evaluat
 ```text
 Tu es le coordinateur de Planner (mandat élargi du chef du 10 déc.). Lis AGENTS.md, CLAUDE.md,
 docs/plan/README.md, le haut de docs/plan/suivi.md, la fin de docs/plan/decisions.md et
-docs/sessions/2026-12-14-doc-coordination-2026-12-14-soir.md sur la branche
+docs/sessions/2026-12-14-doc-coordination-2026-12-14-soir.md (§ État laissé et Reste à faire) sur la branche
 doc/coordination-2026-12-14-soir (dossier ..\travaux-planner\coordination-2026-12-14-soir).
 Applique les skills coordination et relecture-branche ; clos avec fin-de-session.
 
