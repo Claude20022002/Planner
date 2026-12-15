@@ -13,6 +13,7 @@ import {
     publierExamen,
     validerExamen,
 } from "../services/planning/examens.js";
+import { convocationsDe, convocationsDeLEpreuve, listesEmargement } from "../services/planning/convocations.js";
 import { accorder } from "../../shared/accords.js";
 
 /**
@@ -62,18 +63,40 @@ export const getMesSurveillances = asyncHandler(async (req, res) => {
     );
 });
 
-// 🎓 Étudiant : épreuves publiées de son groupe et des groupes qui le contiennent
+// 🎓 Étudiant : épreuves publiées de son groupe et des groupes qui le contiennent, avec sa convocation
+// (sa salle, sa place, son heure : EDT-06) ; il ne lit jamais la place d'un autre (identifiant tiré de req.user)
 export const getMesExamens = asyncHandler(async (req, res) => {
     const appartenances = await Appartenir.findAll({ where: { id_user_etudiant: req.user.id_user }, attributes: ["id_groupe"] });
     const ids = await avecAncetres(appartenances.map((a) => a.id_groupe));
     const liens = await SessionExamenGroupe.findAll({ where: { id_groupe: ids }, attributes: ["id_session"] });
-    res.json(
-        await SessionExamen.findAll({
-            where: { id_session: [...new Set(liens.map((l) => l.id_session))], statut: "publiee" },
-            include: INCLUDES_EXAMEN,
-            order: [["date", "ASC"], ["heure_debut", "ASC"]],
-        })
-    );
+    const examens = await SessionExamen.findAll({
+        where: { id_session: [...new Set(liens.map((l) => l.id_session))], statut: "publiee" },
+        include: INCLUDES_EXAMEN,
+        order: [["date", "ASC"], ["heure_debut", "ASC"]],
+    });
+    const convocations = await convocationsDe(req.user.id_user, examens);
+    res.json(examens.map((e) => ({ ...e.toJSON(), convocation: convocations.get(e.id_session) ?? null })));
+});
+
+const chargerExamen = async (req, res) => {
+    const examen = await SessionExamen.findByPk(req.params.id, { include: INCLUDES_EXAMEN });
+    if (!examen) res.status(404).json({ message: "Épreuve non trouvée", error: "Épreuve non trouvée" });
+    return examen;
+};
+
+// 🖨️ Administration : toutes les convocations d'une épreuve, à imprimer (EDT-06, question 8)
+export const getConvocations = asyncHandler(async (req, res) => {
+    const examen = await chargerExamen(req, res);
+    if (examen) res.json(await convocationsDeLEpreuve(examen));
+});
+
+// 🖨️ Administration (les surveillants en font partie) : listes d'émargement, toutes les salles ou ?salle=
+export const getEmargement = asyncHandler(async (req, res) => {
+    const examen = await chargerExamen(req, res);
+    if (!examen) return;
+    const idSalle = req.query.salle === undefined ? null : Number(req.query.salle);
+    if (idSalle !== null && !examen.salles.some((s) => s.id_salle === idSalle)) return res.status(404).json({ message: "Cette salle n'accueille pas l'épreuve", error: "Salle hors de l'épreuve" });
+    res.json(await listesEmargement(examen, idSalle));
 });
 
 export const verifierExamen = asyncHandler(async (req, res) => {

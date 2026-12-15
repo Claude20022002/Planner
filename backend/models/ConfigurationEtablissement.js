@@ -25,6 +25,9 @@ const ConfigurationEtablissement = sequelize.define(
         sondages_actifs: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
         // Bibliothèque pour cette école (BIB-06, migration 0092) : éteinte par défaut, ouverte école par école
         bibliotheque_active: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+        questions_classe_actives: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+        // COU-05 : activation par école après confirmation de son éligibilité (migration 0102).
+        lectures_supports_actives: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
         // Pays des jours fériés (ADM-11, migration 0098) : vide tant que l'administration n'a pas choisi
         pays_feries: { type: DataTypes.STRING(2), allowNull: true, defaultValue: null },
     },

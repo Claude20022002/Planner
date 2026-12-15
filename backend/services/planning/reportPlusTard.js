@@ -1,6 +1,7 @@
 import { Affectation, Cours } from "../../models/index.js";
 import { creerNotification } from "../../utils/notificationHelper.js";
 import { enregistrerSeance, notifierChangementSeance } from "./seances.js";
+import { publierSeance } from "../calendrier/versionPubliee.js";
 import { dateISO, dateLisible, propositionsDeReport, retenirProposition } from "./reports.js";
 import { notifierPropositionAConfirmer, verifierPlace } from "./reportDecision.js";
 import { ErreurMetier } from "./enseignements.js";
@@ -20,8 +21,12 @@ const chargerSeance = async (demande) => {
     return affectation;
 };
 
-/** Accepte une demande en attente sans date : la séance passe « à reprogrammer ». */
-export const reporterPlusTard = async (demande, user) => {
+/**
+ * Accepte une demande en attente sans date : la séance passe « à reprogrammer ». Avec `avis: false`
+ * (lot « à reprogrammer » d'une période saisonnière, EDT-02), ni l'enseignant ni les étudiants ne sont
+ * prévenus séance par séance : l'appelant envoie un avis par personne ; la ligne publiée suit quand même.
+ */
+export const reporterPlusTard = async (demande, user, { avis = true } = {}) => {
     if (demande.statut_demande !== "en_attente") throw new ErreurMetier("Cette demande n'attend plus de décision de l'administration", 400);
     const affectation = await chargerSeance(demande);
     await enregistrerSeance({
@@ -36,6 +41,10 @@ export const reporterPlusTard = async (demande, user) => {
         action: "report",
     });
     await demande.update({ statut_demande: "a_reprogrammer", id_user_decision: user.id_user, justification_forcage: null });
+    if (!avis) {
+        await publierSeance(affectation.id_affectation).catch((error) => console.error("Publication de la séance impossible :", error.message));
+        return demande;
+    }
 
     const coursNom = affectation.cours?.nom_cours || "Votre cours";
     const quand = dateLisible(affectation.date_seance);

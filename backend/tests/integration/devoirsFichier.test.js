@@ -1,3 +1,4 @@
+import { verifierRefusDepot } from "../helpers/fichiers.js";
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { AnneeUniversitaire, Appartenir, CoursComposante, Devoir, DevoirRendu, Enseignement, EnseignementEnseignant, EnseignementGroupe, FichierDevoir, Notification, Periode } from "../../models/index.js";
@@ -11,7 +12,6 @@ import { down as descendre0101 } from "../../migrations/0101-devoirs-fichier-min
  */
 
 const PDF = Buffer.from("%PDF-1.7\n%dossier-2099\n");
-const EXE = Buffer.from("MZ\x90\x00\x03\x00\x00\x00");
 const demain = () => new Date(Date.now() + 24 * 3600 * 1000).toISOString();
 
 let enseignant;
@@ -93,14 +93,17 @@ describe("devoir fichier", () => {
         expect(res.status).toBe(201);
         expect(res.body.devoir).toMatchObject({ titre: "Dossier 2099", type: "fichier", id_cours: fixture.cours.id_cours });
         idDevoir = res.body.devoir.id;
-        expect(await Notification.count({ where: { titre: "Nouveau devoir" } })).toBe(0);
+        const notifs = await Notification.findAll({ where: { titre: "Nouveau devoir", lien: `/jeux/devoirs-fichier/${idDevoir}` } });
+        expect(notifs.map((n) => n.id_user).sort((a, b) => a - b)).toEqual([etudiant.id_user, camarade.id_user].sort((a, b) => a - b));
+        expect(notifs.map((n) => n.id_user)).not.toContain(etranger.id_user);
     });
 
     test("un exécutable renommé et un fichier trop gros sont refusés", async () => {
         const prof = await loginAs(enseignant);
-        expect((await deposer(prof, `/api/devoirs/${idDevoir}/enonce`, EXE, "application/pdf", "piege.pdf")).status).toBe(415);
-        const trop = Buffer.concat([PDF, Buffer.alloc(20 * 1024 * 1024 - PDF.length + 1)]);
-        expect((await deposer(prof, `/api/devoirs/${idDevoir}/enonce`, trop)).status).toBe(413);
+        const eleve = await loginAs(etudiant);
+        const tailleMax = 20 * 1024 * 1024;
+        await verifierRefusDepot((contenu, type, nom) => deposer(prof, "/api/devoirs/" + idDevoir + "/enonce", contenu, type, nom), { tailleMax });
+        await verifierRefusDepot((contenu, type, nom) => deposer(eleve, "/api/devoirs/" + idDevoir + "/copie", contenu, type, nom), { tailleMax });
         expect(await FichierDevoir.count({ where: { id_devoir: idDevoir } })).toBe(0);
     });
 
@@ -145,7 +148,9 @@ describe("devoir fichier", () => {
         expect([...faux.objets.keys()]).toContain(`planner/${apres.cle_objet}`);
         expect((await (await loginAs(enseignant)).send("put", `/api/devoirs/${idDevoir}/copies/${etudiant.id_user}/note`, { note: 16, commentaire: "Bien" })).body).toMatchObject({ note: 16, mode_rendu: "fichier" });
         expect((await deposer(eleve, `/api/devoirs/${idDevoir}/copie`, PDF)).status).toBe(409);
-        expect(await Notification.count({ where: { titre: "Devoir corrigé" } })).toBe(0);
+        expect(await Notification.count({ where: { titre: "Devoir corrigé", id_user: etudiant.id_user } })).toBe(1);
+        expect((await (await loginAs(enseignant)).send("put", `/api/devoirs/${idDevoir}/copies/${etudiant.id_user}/note`, { note: 15 })).status).toBe(200);
+        expect(await Notification.count({ where: { titre: "Devoir corrigé", id_user: etudiant.id_user } })).toBe(1);
     });
 
     test("un dépôt après la date limite est accepté et marqué en retard", async () => {
@@ -182,6 +187,8 @@ describe("devoir fichier", () => {
             else process.env.DEVOIRS_ACTIFS = quizAvant;
         };
         process.env.DEVOIRS_FICHIER_ACTIFS = "false";
+        const avantNouveau = await Notification.count({ where: { titre: "Nouveau devoir" } });
+        const avantCorrige = await Notification.count({ where: { titre: "Devoir corrigé" } });
         try {
             const fermees = [
                 await prof.send("post", "/api/devoirs", corps()),
@@ -200,6 +207,8 @@ describe("devoir fichier", () => {
             const listeQuiz = await prof.get("/api/devoirs");
             expect(listeQuiz.status).toBe(503);
             expect(listeQuiz.body.code).not.toBe("DEVOIRS_FICHIER_FERMES");
+            expect(await Notification.count({ where: { titre: "Nouveau devoir" } })).toBe(avantNouveau);
+            expect(await Notification.count({ where: { titre: "Devoir corrigé" } })).toBe(avantCorrige);
         } finally {
             remettre();
         }

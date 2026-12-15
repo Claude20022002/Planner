@@ -10,10 +10,17 @@ export const DEVOIRS_ACTIFS = false;
 
 /**
  * Devoirs avec rendu de fichier (COU-02). Éteint : les écrans du lot b restent dans le code
- * mais ne s'affichent pas. Le serveur a son propre drapeau ; le lot c allumera les deux ensemble.
- * Passer à true pour montrer les écrans.
+ * mais ne s'affichent pas. Le serveur a son propre drapeau. Les allumer est un commit
+ * à part, à la mise en service. Passer à true pour montrer les écrans.
  */
 export const DEVOIRS_FICHIER_ACTIFS = false;
+
+/**
+ * Justificatifs d'absence (VSC-03a) : l'étudiant dépose, la scolarité décide. Éteint : aucune entrée de menu,
+ * aucune page, aucun appel au serveur, qui a son propre drapeau (JUSTIFICATIFS_ACTIFS). Les deux s'ouvrent
+ * ensemble, jamais l'un sans l'autre, avec l'accord écrit du chef et la liste de contrôle d'activation.
+ */
+export const JUSTIFICATIFS_ACTIFS = false;
 
 /**
  * Contexte i18next des textes qui citent les devoirs : rend 'sansDevoirs' quand ils sont masqués,

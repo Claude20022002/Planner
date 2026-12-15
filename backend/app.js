@@ -30,6 +30,8 @@ import generationAutomatiqueRoutes from "./routes/generationAutomatiqueRoutes.js
 import campusRoutes from "./routes/campusRoutes.js";
 import calendrierRoutes from "./routes/calendrierRoutes.js";
 import evenementRoutes from "./routes/evenementRoutes.js";
+import { CHEMIN_FICHIERS_EVENEMENT } from "./routes/evenementFichiersRoutes.js";
+import projetsFiliereRoutes, { CHEMIN_PROJETS_FILIERE, MONTAGE_PROJETS_FILIERE } from "./routes/projetsFiliereRoutes.js";
 import parametrePlanningRoutes from "./routes/parametrePlanningRoutes.js";
 import moteurValeursRoutes from "./routes/moteurValeursRoutes.js";
 import moteurContraintesRoutes from "./routes/moteurContraintesRoutes.js";
@@ -59,6 +61,7 @@ import devoirRoutes from "./routes/devoirRoutes.js";
 import journalSecuriteRoutes from "./routes/journalSecuriteRoutes.js";
 import quizIaRoutes from "./routes/quizIaRoutes.js";
 import espaceCoursRoutes from "./routes/espaceCoursRoutes.js";
+import questionsClasseRoutes, { CHEMIN_QUESTIONS_CLASSE, erreurPriveeQuestions, sansCacheQuestions } from "./routes/questionsClasseRoutes.js";
 import sondageRoutes from "./routes/sondageRoutes.js";
 import etablissementRoutes from "./routes/etablissementRoutes.js";
 import studioQuizRoutes from "./routes/studioQuizRoutes.js";
@@ -73,8 +76,12 @@ import ancienRoutes from "./routes/ancienRoutes.js";
 import conventionStageRoutes from "./routes/conventionStageRoutes.js";
 // Documents vérifiables (DOC-01, docs/conception/documents/doc-01-certificats.md)
 import documentRoutes, { documentsPubliques } from "./routes/documentRoutes.js";
+// Demandes de documents et leur suivi (DOC-03, docs/conception/documents/doc-03-demandes.md)
+import demandeDocumentRoutes from "./routes/demandeDocumentRoutes.js";
+import justificatifRoutes from "./routes/justificatifRoutes.js";
 // Bibliothèque : l'API des documents (BIB-06, docs/api/bibliotheque.md)
 import bibliothequeRoutes from "./routes/bibliothequeRoutes.js";
+import liensBibliothequeRoutes from "./routes/liensBibliothequeRoutes.js";
 import { mesurerRequetes } from "./middleware/mesureMiddleware.js";
 import { MONTAGE as OIDC_MONTAGE } from "./services/oidc/provider.js";
 
@@ -131,6 +138,7 @@ app.use(
 );
 
 // Établissement de la requête (D-03, essai de ME-3a) : avant tout accès à la base
+app.use(CHEMIN_QUESTIONS_CLASSE, sansCacheQuestions);
 app.use(choisirEtablissement);
 
 // Fournisseur OpenID Connect (ClassQuiz) : avant les lecteurs de corps, qu'oidc-provider gère
@@ -140,8 +148,14 @@ app.use(OIDC_MONTAGE, apiRateLimiter, oidcRoutes);
 app.use("/api/quiz/webhook", apiRateLimiter, webhookQuiz);
 
 // Body parser - Augmenter la limite pour permettre l'upload d'images en base64
-app.use(express.json({ limit: "10mb" }));
-app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+const lireCorpsStructure = express.Router().use(
+    express.json({ limit: "10mb" }),
+    express.urlencoded({ extended: true, limit: "10mb" }),
+);
+// Les projets lisent leur corps dans le routeur, après authentification et contrôle de la cible.
+app.use((req, res, next) => (CHEMIN_PROJETS_FILIERE.test(req.path) || (req.method === "PUT" && CHEMIN_FICHIERS_EVENEMENT.test(req.path))
+    ? next()
+    : lireCorpsStructure(req, res, next)));
 app.use(parseCookies);
 
 // Le compte d'abord : le limiteur global compte par compte connecté, par adresse IP sinon
@@ -172,6 +186,12 @@ app.use("/api/suivi-stage/p", suiviStagePubliques);
 // les routes d'authentification publiques sont exemptées dans le middleware.
 // Authenticate solution requests first; this does not exempt authenticated writes from CSRF.
 app.post('/api/jeux/:code/defis/:idDefi/solution', authenticateToken);
+app.put(CHEMIN_FICHIERS_EVENEMENT, authenticateToken);
+app.delete(CHEMIN_FICHIERS_EVENEMENT, authenticateToken);
+app.use(MONTAGE_PROJETS_FILIERE, (_req, res, next) => {
+    res.set("Cache-Control", "private, no-store");
+    next();
+}, authenticateToken);
 app.use(csrfProtection);
 
 // Mot de passe provisoire ou invitation : rien d'autre tant qu'il n'est pas changé
@@ -207,6 +227,7 @@ app.use("/api/generation-automatique", generationAutomatiqueRoutes);
 app.use("/api/campus", campusRoutes);
 app.use("/api/calendrier", calendrierRoutes);
 app.use("/api/evenements", evenementRoutes);
+app.use(MONTAGE_PROJETS_FILIERE, projetsFiliereRoutes);
 app.use("/api/parametres-planning", parametrePlanningRoutes);
 app.use("/api/moteur", moteurValeursRoutes);
 app.use("/api/moteur", moteurContraintesRoutes);
@@ -233,6 +254,7 @@ app.use("/api/journal-securite", journalSecuriteRoutes);
 app.use("/api/quiz-ia", quizIaRoutes);
 // Espace de cours des classes (docs/archives/plans/espace-de-cours.md) : /classes, /sections-cours, /supports-cours
 app.use("/api", espaceCoursRoutes);
+app.use(CHEMIN_QUESTIONS_CLASSE, questionsClasseRoutes);
 app.use("/api", sondageRoutes);
 app.use("/api", etablissementRoutes);
 // Studio quiz : moteur de quiz natif (docs/archives/plans/studio-quiz.md)
@@ -243,10 +265,13 @@ app.use("/api/idees-projet", ideeProjetRoutes);
 app.use("/api/anciens", ancienRoutes);
 app.use("/api/conventions-stage", conventionStageRoutes);
 app.use("/api/documents", documentRoutes);
+app.use("/api/demandes-documents", demandeDocumentRoutes);
+// Justificatifs d'absence (VSC-03a) : éteints par défaut, JUSTIFICATIFS_ACTIFS
+app.use("/api/justificatifs", justificatifRoutes);
 // Suivi de la convention : chemins à deux segments après l'identifiant, ils ne recouvrent pas /:id
 app.use("/api/conventions-stage", suiviStageRoutes);
 // Bibliothèque : l'API des documents (BIB-06, docs/api/bibliotheque.md)
-app.use("/api/bibliotheque", bibliothequeRoutes);
+app.use("/api/bibliotheque", liensBibliothequeRoutes, bibliothequeRoutes);
 
 app.get("/", (req, res) => {
     res.json({
@@ -273,6 +298,7 @@ app.get("/health", (req, res) => {
 app.use(notFound);
 
 // Logger d'erreurs
+app.use(CHEMIN_QUESTIONS_CLASSE, erreurPriveeQuestions);
 app.use(errorLogger);
 
 // Gestionnaire d'erreurs global

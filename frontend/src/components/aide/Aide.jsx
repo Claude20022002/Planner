@@ -1,3 +1,4 @@
+/** Donne accès aux fiches d’aide du rôle et de la page en cours. */
 import { useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -12,9 +13,9 @@ import { CONTEXTE_DEVOIRS } from '../../../../shared/fonctions.js';
  * Bouton d'aide de la barre du haut (lot G-1) : un panneau de fiches « comment faire » propres au
  * rôle connecté. Les fiches de la page ouverte viennent en premier, la première déjà dépliée ;
  * une recherche filtre toutes les fiches ; « Y aller » ouvre la page où agir.
- * @param {{ aller: (chemin: string) => void }} props navigation de la mise en page (gère aussi /biblio)
+ * @param {{ aller: (chemin: string) => void, avecLibelle?: boolean }} props navigation et variante du lanceur
  */
-export default function Aide({ aller }) {
+export default function Aide({ aller, avecLibelle = false }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const location = useLocation();
@@ -55,15 +56,19 @@ export default function Aide({ aller }) {
     aller(f.lien);
   };
 
-  if (!fiches.length) return null;
+  if (!fiches.length && !avecLibelle) return null;
 
   return (
     <>
-      <Tooltip title={t('aide.titre')}>
-        <IconButton onClick={ouvrir} aria-label={t('aide.titre')} sx={{ color: 'inherit' }}>
-          <HelpOutline />
-        </IconButton>
-      </Tooltip>
+      {avecLibelle ? (
+        <Button onClick={ouvrir} color="inherit" startIcon={<HelpOutline />}>{t('applications.aide')}</Button>
+      ) : (
+        <Tooltip title={t('aide.titre')}>
+          <IconButton onClick={ouvrir} aria-label={t('aide.titre')} sx={{ color: 'inherit' }}>
+            <HelpOutline />
+          </IconButton>
+        </Tooltip>
+      )}
       <Drawer anchor="right" open={ouvert} onClose={() => setOuvert(false)} PaperProps={{ sx: { width: { xs: '100%', sm: 440 } }, 'aria-labelledby': 'aide-titre' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, pt: 2, pb: 1 }}>
           <Typography id="aide-titre" component="h2" variant="h6" sx={{ flexGrow: 1 }}>
@@ -73,7 +78,7 @@ export default function Aide({ aller }) {
             <Close />
           </IconButton>
         </Box>
-        <Box sx={{ px: 2, pb: 1.5 }}>
+        {fiches.length > 0 && <Box sx={{ px: 2, pb: 1.5 }}>
           <TextField
             value={recherche}
             onChange={(e) => {
@@ -87,10 +92,10 @@ export default function Aide({ aller }) {
             inputProps={{ 'aria-label': t('aide.rechercher') }}
             InputProps={{ startAdornment: <InputAdornment position="start"><Search fontSize="small" /></InputAdornment> }}
           />
-        </Box>
+        </Box>}
 
         <Box sx={{ flexGrow: 1, overflowY: 'auto', px: 2, pb: 2 }}>
-          {groupes.length === 0 && (
+          {fiches.length > 0 && groupes.length === 0 && (
             <Typography color="text.secondary" sx={{ py: 3 }} role="status">
               {t('aide.aucune')}
             </Typography>

@@ -63,11 +63,12 @@ export function ChampMotDePasse({ libelle, aide, ...props }) {
   );
 }
 
-export function Bouton({ titre, onPress, envoi = false }) {
+/** Action principale ; `desactive` tant qu'il manque une saisie (MOB-07, champ vide). */
+export function Bouton({ titre, onPress, envoi = false, desactive = false }) {
   const { couleurs } = useTheme();
   const styles = useStyles();
   return (
-    <Pressable onPress={onPress} disabled={envoi} style={({ pressed }) => [styles.bouton, (pressed || envoi) && styles.boutonPresse]} accessibilityRole="button" accessibilityState={{ busy: envoi }}>
+    <Pressable onPress={onPress} disabled={envoi || desactive} style={({ pressed }) => [styles.bouton, (pressed || envoi) && styles.boutonPresse, desactive && styles.boutonDesactive]} accessibilityRole="button" accessibilityState={{ busy: envoi, disabled: desactive }}>
       {envoi ? <ActivityIndicator color={couleurs.surAccent} accessibilityLabel={titre} /> : <Text style={styles.boutonTexte}>{titre}</Text>}
     </Pressable>
   );
@@ -121,6 +122,7 @@ const useStyles = creerStyles((t) => ({
   info: { color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 14, marginTop: 8, lineHeight: 20 },
   bouton: { marginTop: 20, minHeight: CIBLE_TACTILE + 4, backgroundColor: t.couleurs.accent, borderRadius: t.rayons.sm, alignItems: 'center', justifyContent: 'center' },
   boutonPresse: { opacity: 0.8 },
+  boutonDesactive: { opacity: 0.45 },
   boutonTexte: { color: t.couleurs.surAccent, fontFamily: t.polices.panneauGras, fontSize: 18, textTransform: t.capitales, letterSpacing: espace(t, 1.2) },
   lien: { minHeight: CIBLE_TACTILE, justifyContent: 'center', alignSelf: 'center', marginTop: 8 },
   lienTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 15, textDecorationLine: 'underline' },

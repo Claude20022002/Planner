@@ -7,6 +7,8 @@ import sallesFr from './ressources/salles.fr.js';
 import campusFr from './ressources/campus.fr.js';
 import creneauxFr from './ressources/creneaux.fr.js';
 import calendrierFr from './ressources/calendrier.fr.js';
+import { fr as fichiersEvenementFr, en as fichiersEvenementEn, ar as fichiersEvenementAr } from './ressources/fichiersEvenement.js';
+import horairesFr from './ressources/horaires.fr.js';
 import gestionEn from './referentiel.en.js';
 import filieresEn from './referentiel/filieres.en.js';
 import groupesEn from './referentiel/groupes.en.js';
@@ -16,11 +18,18 @@ import sallesEn from './ressources/salles.en.js';
 import campusEn from './ressources/campus.en.js';
 import creneauxEn from './ressources/creneaux.en.js';
 import calendrierEn from './ressources/calendrier.en.js';
+import horairesEn from './ressources/horaires.en.js';
 import personnesFr from './personnes.fr.js';
 import personnesEn from './personnes.en.js';
+import questionsClasseFr from './questionsClasse.fr.js';
+import questionsClasseEn from './questionsClasse.en.js';
+import questionsClasseAr from './questionsClasse.ar.js';
 import avisStageFr from './avisStage.fr.js';
 import avisStageEn from './avisStage.en.js';
 import avisStageAr from './avisStage.ar.js';
+import convocationsFr from './convocations.fr.js';
+import convocationsEn from './convocations.en.js';
+import convocationsAr from './convocations.ar.js';
 import annuaireFr from './annuaire.fr.js';
 import annuaireEn from './annuaire.en.js';
 import annuaireAr from './annuaire.ar.js';
@@ -30,6 +39,7 @@ import conventionsAr from './conventions.ar.js';
 import suiviStageFr from './suiviStage.fr.js';
 import suiviStageEn from './suiviStage.en.js';
 import suiviStageAr from './suiviStage.ar.js';
+import { fr as liensFr, en as liensEn, ar as liensAr } from './liensEcole.js';
 import { LANGUES_ECRITES, directionDe } from './langues.js';
 /**
  * Internationalisation FR / EN.
@@ -41,6 +51,10 @@ import { initReactI18next } from 'react-i18next';
 import fr from './fr.js';
 import applicationsFr from './applications.fr.js';
 import applicationsEn from './applications.en.js';
+import applicationsAr from './applications.ar.js';
+import projetsFiliereFr from './projetsFiliere.fr.js';
+import projetsFiliereEn from './projetsFiliere.en.js';
+import projetsFiliereAr from './projetsFiliere.ar.js';
 import en from './en.js';
 import studioFr from './studio.fr.js';
 import studioEn from './studio.en.js';
@@ -54,6 +68,9 @@ import tableauDeBordFr from './tableauDeBord.fr.js';
 import tableauDeBordEn from './tableauDeBord.en.js';
 import devoirsFichierFr from './devoirsFichier.fr.js';
 import devoirsFichierEn from './devoirsFichier.en.js';
+import justificatifsFr from './justificatifs.fr.js';
+import justificatifsEn from './justificatifs.en.js';
+import justificatifsAr from './justificatifs.ar.js';
 import offresStageFr from './offresStage.fr.js';
 import offresStageEn from './offresStage.en.js';
 import documentsFr from './documents.fr.js';
@@ -85,6 +102,8 @@ i18n.use(initReactI18next).init({
     fr: {
         translation: {
             ...fr,
+            fichiersEvenement: fichiersEvenementFr,
+            liensEcole: liensFr,
             gestion: {
                 ...gestionFr,
                 filieres: filieresFr,
@@ -95,19 +114,24 @@ i18n.use(initReactI18next).init({
                 campus: campusFr,
                 creneaux: creneauxFr,
                 calendrier: calendrierFr,
+                horaires: horairesFr,
             },
             personnes: personnesFr,
-            applications: applicationsFr,
+            applications: { ...applicationsFr, projets: projetsFiliereFr },
+            projetsFiliere: projetsFiliereFr,
             studio: studioFr,
             sessionsJeu: sessionsJeuFr,
             direct: directFr,
             etablissement: etablissementFr,
             tableauDeBord: tableauDeBordFr,
             devoirsFichier: devoirsFichierFr,
+            justificatifs: justificatifsFr,
             appelHorsLigne: appelHorsLigneFr,
             offresStage: offresStageFr,
             simulations: simulationsFr,
+            questionsClasse: questionsClasseFr,
             avisStage: avisStageFr,
+            convocations: convocationsFr,
             annuaire: annuaireFr,
             conventions: conventionsFr,
             documents: documentsFr,
@@ -117,6 +141,8 @@ i18n.use(initReactI18next).init({
     en: {
         translation: {
             ...en,
+            fichiersEvenement: fichiersEvenementEn,
+            liensEcole: liensEn,
             gestion: {
                 ...gestionEn,
                 filieres: filieresEn,
@@ -127,19 +153,24 @@ i18n.use(initReactI18next).init({
                 campus: campusEn,
                 creneaux: creneauxEn,
                 calendrier: calendrierEn,
+                horaires: horairesEn,
             },
             personnes: personnesEn,
-            applications: applicationsEn,
+            applications: { ...applicationsEn, projets: projetsFiliereEn },
+            projetsFiliere: projetsFiliereEn,
             studio: studioEn,
             sessionsJeu: sessionsJeuEn,
             direct: directEn,
             etablissement: etablissementEn,
             tableauDeBord: tableauDeBordEn,
             devoirsFichier: devoirsFichierEn,
+            justificatifs: justificatifsEn,
             appelHorsLigne: appelHorsLigneEn,
             offresStage: offresStageEn,
             simulations: simulationsEn,
+            questionsClasse: questionsClasseEn,
             avisStage: avisStageEn,
+            convocations: convocationsEn,
             annuaire: annuaireEn,
             conventions: conventionsEn,
             documents: documentsEn,
@@ -152,7 +183,14 @@ i18n.use(initReactI18next).init({
     // entière est traduite, il suffit de l'ajouter à LANGUAGES.
     ar: {
         translation: {
+            fichiersEvenement: fichiersEvenementAr,
+            liensEcole: liensAr,
+            applications: { ...applicationsAr, projets: projetsFiliereAr },
+            projetsFiliere: projetsFiliereAr,
+            questionsClasse: questionsClasseAr,
+            justificatifs: justificatifsAr,
             avisStage: avisStageAr,
+            convocations: convocationsAr,
             annuaire: annuaireAr,
             conventions: conventionsAr,
             suiviStage: suiviStageAr,

@@ -59,9 +59,9 @@ const xmlDiapositive = (lignes) =>
 
 export const creerPptx = async (diapositives, notes = {}) => {
     const zip = new JSZip();
-    zip.file("[Content_Types].xml", '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>');
+    zip.file("[Content_Types].xml", '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/></Types>');
+    zip.file("ppt/presentation.xml", '<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"/>');
     diapositives.forEach((lignes, i) => zip.file(`ppt/slides/slide${i + 1}.xml`, xmlDiapositive(lignes)));
     for (const [n, lignes] of Object.entries(notes)) zip.file(`ppt/notesSlides/notesSlide${n}.xml`, xmlDiapositive(lignes));
     return zip.generateAsync({ type: "nodebuffer" });
 };
-

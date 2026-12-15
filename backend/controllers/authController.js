@@ -4,14 +4,17 @@ import { Appartenir, AuthSession, Users, Enseignant, Etudiant, Filiere, Groupe, 
 import { signerJetonAcces } from "../utils/jetons.js";
 import { filieresDuResponsable } from "../services/planning/droits.js";
 import { hashPassword, comparePassword, empreinteARenouveler, verifierMotDePasse } from "../utils/passwordHelper.js";
+import { repondreErreur } from "../utils/erreurs.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { sendEmail } from "../utils/sendEmail.js";
 import { creerDefi, mfaAConfigurer, resoudreDefi } from "../services/mfa.js";
 import { contexteDe, journaliser } from "../services/journalSecurite.js";
 import { ErreurMetier } from "../services/planning/enseignements.js";
 import { filtrerParAnnee } from "../services/annees/annees.js";
-import { avecRoles, codesRoles, inclureHabilitations, porteesDe } from "../services/habilitations/roles.js";
+import { avecRoles, codesRoles, inclureHabilitations, porteesToutes } from "../services/habilitations/roles.js";
 import { droitsDe } from "../services/habilitations/matrice.js";
+import { bibliothequeActive } from "../services/etablissement/fonctionnalites.js";
+import { filiereDuProfil } from "../services/annees/filiereDuProfil.js";
 import {
     ACCESS_TOKEN_TTL_SECONDS,
     clearAuthCookies,
@@ -102,7 +105,8 @@ const sanitizeUser = (user, additionalInfo = {}) => {
  */
 const getAdditionalInfo = async (user) => {
     await avecRoles(user);
-    return { roles: codesRoles(user), portees: porteesDe(user), droits: droitsDe(user), ...(await infosDuProfil(user)) };
+    // Les portées des rôles 4, 9 et 11, chacune avec son rôle : un compte peut en porter plusieurs
+    return { roles: codesRoles(user), portees: porteesToutes(user), droits: droitsDe(user), bibliotheque_active: await bibliothequeActive(), ...(await infosDuProfil(user)) };
 };
 
 const infosDuProfil = async (user) => {
@@ -330,6 +334,10 @@ export const suivrePasserelle = asyncHandler(async (req, res) => {
     );
 });
 
+/** Ajoute le code du premier refus de la politique aux champs historiques. */
+const repondreRefusMotDePasse = (res, { code, errors }) =>
+    repondreErreur(res, 400, errors[0], { code, donnees: { error: errors[0], errors } });
+
 /**
  * POST /api/auth/change-password
  * Changer son mot de passe (obligatoire à la première connexion d'un compte créé par
@@ -342,14 +350,20 @@ export const changePassword = asyncHandler(async (req, res) => {
     }
     const user = await Users.scope("withPassword").findByPk(req.user.id_user);
     if (!(await comparePassword(actuel, user.password_hash))) {
-        return res.status(400).json({ message: "Mot de passe actuel incorrect", error: "Saisissez votre mot de passe actuel" });
+        return repondreErreur(res, 400, "Mot de passe actuel incorrect", {
+            code: "MOT_DE_PASSE_ACTUEL_INCORRECT",
+            donnees: { error: "Saisissez votre mot de passe actuel" },
+        });
     }
     if (await comparePassword(password, user.password_hash)) {
-        return res.status(400).json({ message: "Mot de passe inchangé", error: "Choisissez un mot de passe différent de l'actuel" });
+        return repondreErreur(res, 400, "Mot de passe inchangé", {
+            code: "MOT_DE_PASSE_INCHANGE",
+            donnees: { error: "Choisissez un mot de passe différent de l'actuel" },
+        });
     }
     const verification = await verifierMotDePasse(password, { user });
     if (!verification.valid) {
-        return res.status(400).json({ message: verification.errors[0], error: verification.errors[0], errors: verification.errors });
+        return repondreRefusMotDePasse(res, verification);
     }
     await user.update({ password_hash: await hashPassword(password), must_change_password: false });
     await AuthSession.update(
@@ -379,12 +393,9 @@ export const getMe = asyncHandler(async (req, res) => {
         });
     }
 
-    // Récupérer les informations complémentaires selon le rôle
     const additionalInfo = await getAdditionalInfo(user);
-
-    res.json({
-        user: sanitizeUser(user, additionalInfo),
-    });
+    if (user.role === "etudiant") additionalInfo.filiere = await filiereDuProfil(user.id_user);
+    res.json({ user: sanitizeUser(user, additionalInfo) });
 });
 
 /**
@@ -710,6 +721,11 @@ L'équipe {{produit}}
     });
 });
 
+const repondreLienInvalide = (res) => repondreErreur(res, 400, "Token invalide", {
+    code: "LIEN_REINITIALISATION_INVALIDE",
+    donnees: { error: "Le lien de réinitialisation est invalide ou a déjà été utilisé" },
+});
+
 /**
  * POST /api/auth/reset-password
  * Réinitialisation du mot de passe avec token
@@ -743,35 +759,29 @@ export const resetPassword = asyncHandler(async (req, res) => {
     });
 
     if (!resetToken) {
-        return res.status(400).json({
-            message: "Token invalide",
-            error: "Le lien de réinitialisation est invalide ou a déjà été utilisé",
-        });
+        return repondreLienInvalide(res);
     }
 
     // Vérifier l'expiration
     if (new Date() > resetToken.expires_at) {
         await resetToken.update({ used: true });
-        return res.status(400).json({
-            message: "Token expiré",
-            error: "Le lien de réinitialisation a expiré. Veuillez faire une nouvelle demande",
+        return repondreErreur(res, 400, "Token expiré", {
+            code: "LIEN_REINITIALISATION_EXPIRE",
+            donnees: { error: "Le lien de réinitialisation a expiré. Veuillez faire une nouvelle demande" },
         });
     }
 
     // Validation du mot de passe
     const verification = await verifierMotDePasse(password, { user: resetToken.user });
     if (!verification.valid) {
-        return res.status(400).json({ message: verification.errors[0], error: verification.errors[0], errors: verification.errors });
+        return repondreRefusMotDePasse(res, verification);
     }
 
     // Usage unique : le lien est marqué utilisé avant le changement, par une mise à jour
     // conditionnelle ; de deux requêtes simultanées, une seule passe
     const [consomme] = await PasswordResetToken.update({ used: true }, { where: { id_token: resetToken.id_token, used: false } });
     if (consomme !== 1) {
-        return res.status(400).json({
-            message: "Token invalide",
-            error: "Le lien de réinitialisation est invalide ou a déjà été utilisé",
-        });
+        return repondreLienInvalide(res);
     }
 
     // Mettre à jour le mot de passe

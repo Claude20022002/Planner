@@ -1,8 +1,9 @@
 import express from "express";
+import { lireDepot } from "../utils/depotFichier.js";
 import { authenticateToken, requireAdmin } from "../middleware/index.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { contexteDe, journaliser } from "../services/journalSecurite.js";
-import { enregistrerLogo, identiteComplete, identitePublique, lireLogo, modifierIdentite, retirerLogo, TAILLE_LOGO_MAX } from "../services/etablissement/identite.js";
+import { enregistrerLogo, identiteComplete, identitePublique, lireLogo, modifierIdentite, retirerLogo, TAILLE_LOGO_MAX, TYPES_LOGO } from "../services/etablissement/identite.js";
 
 /**
  * Identité et marque de l'école (D-21, lots ME-1 et ME-11) :
@@ -42,9 +43,9 @@ router.put("/etablissement", ...admin, planification(async (req, res) => {
 router.put(
     "/etablissement/logo",
     ...admin,
-    express.raw({ type: ["image/png", "image/jpeg", "image/webp", "application/octet-stream"], limit: TAILLE_LOGO_MAX + 1024 }),
+    lireDepot({ types: [...TYPES_LOGO, "application/octet-stream"], tailleMax: TAILLE_LOGO_MAX, libelle: "logo de 512 Ko au plus" }),
     planification(async (req, res) => {
-        const resultat = await enregistrerLogo(req.body);
+        const resultat = await enregistrerLogo(req.body, req.get("Content-Type"));
         await journaliser(contexteDe(req), { evenement: "identite_ecole_modifiee", acteur: req.user, id_user: req.user.id_user, details: { champs: ["logo"] } });
         res.json(resultat);
     })

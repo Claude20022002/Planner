@@ -13,6 +13,7 @@ Une conception nouvelle se range ici, dans le dossier de son module, nommée `<i
 | [emploi-du-temps/](emploi-du-temps/) | [Liste d'appel imprimable et appel saisi après coup (M-1)](emploi-du-temps/edt-feuille-appel.md) | EDT |
 | [interface/](interface/) | [Socle neutre](interface/conception-socle-neutre.md) | UIX |
 | [qualite/](qualite/) | [Étude de la pile : critères et verdicts (QUA-03)](qualite/pile.md) et [son plan](qualite/qua-03-plan.md) | QUA |
+| [ressources/](ressources/) | [Tickets et maintenance (RES-01)](ressources/res-01-tickets.md), plan court à viser | RES |
 | [espace-de-cours/](espace-de-cours/) | [Sondage de l'enseignant (EC-9)](espace-de-cours/conception-ec9-sondage.md) | COU |
 | [vie-scolaire/](vie-scolaire/) | [Modèle de données du scolaire (C-5)](vie-scolaire/conception-c5-modele-donnees-scolaire.md), plan du document à valider | VSC |
 | [jeux/](jeux/) | [Contrat des jeux pédagogiques](jeux/jeux-pedagogiques.md) | QJE |

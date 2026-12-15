@@ -1,6 +1,7 @@
 import { byStart, toBoardSession, toLocalISODate } from '../../../shared/session.js';
-import { API_PLANNER } from '../config';
+import { apiPlanner } from '../config';
 import { ErreurApi, biblio, entetesAuthentifies, planner } from './client';
+import { lireFichierLocal } from '../justificatifs/lecture';
 
 /**
  * Données de l'application : emploi du temps, alertes, avis de stage et idées de projet (Planner),
@@ -131,13 +132,13 @@ const DELAI_PHOTO_MS = 60_000;
  * l'image elle-même et vérifie que sa signature correspond au type annoncé. Le client partagé
  * n'envoie que du JSON ou un formulaire ; cet envoi-ci passe donc par fetch, mêmes en-têtes de session.
  */
-const envoyerPhotoStage = async (id, { uri }) => {
-  // Le téléphone réduit toujours la photo en JPEG avant l'envoi (stage/photo.js)
-  const contenu = await (await fetch(uri)).blob();
+const envoyerPhotoStage = async (id, { uri, octets }) => {
+  // Le téléphone réduit toujours la photo en JPEG avant l'envoi (stage/photo.js) ; une lecture ratée ne part pas (VSC-03a, D-1)
+  const contenu = await lireFichierLocal(uri, octets);
   const controleur = new AbortController();
   const minuterie = setTimeout(() => controleur.abort(), DELAI_PHOTO_MS);
   try {
-    const reponse = await fetch(`${API_PLANNER}/avis-stage/${encodeURIComponent(id)}/photo?nom=stage.jpg`, {
+    const reponse = await fetch(`${apiPlanner()}/avis-stage/${encodeURIComponent(id)}/photo?nom=stage.jpg`, {
       method: 'PUT',
       headers: { ...entetesAuthentifies(), 'Content-Type': 'image/jpeg' },
       body: contenu,
@@ -238,7 +239,7 @@ export const repondreDirect = (id, index, reponse) => planner(`/quiz-direct/${en
 
 /** Image d'une question du direct : source du composant Image, avec le jeton (l'adresse est protégée) */
 export const sourceMediaDirect = (id, idMedia) => ({
-  uri: `${API_PLANNER}/quiz-direct/${encodeURIComponent(id)}/medias/${encodeURIComponent(idMedia)}`,
+  uri: `${apiPlanner()}/quiz-direct/${encodeURIComponent(id)}/medias/${encodeURIComponent(idMedia)}`,
   headers: entetesAuthentifies(),
 });
 

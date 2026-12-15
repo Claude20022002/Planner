@@ -144,7 +144,7 @@ describe("Fin de partie : scores, équipes et nuages de mots", () => {
 
     beforeAll(async () => {
         // Deux TP dans la promotion de la séance : ils s'affrontent
-        const tp = (nom) => Groupe.create({ nom_groupe: nom, niveau: "3A", effectif: 12, annee_scolaire: "2026-2027", id_filiere: fixture.filiere.id_filiere, id_groupe_parent: fixture.groupe.id_groupe, type_groupe: "tp" });
+        const tp = (nom) => Groupe.create({ nom_groupe: nom, niveau: "3A", effectif: 12, annee_scolaire: fixture.groupe.annee_scolaire, id_filiere: fixture.filiere.id_filiere, id_groupe_parent: fixture.groupe.id_groupe, type_groupe: "tp" });
         const tp1 = await tp("TP1");
         const tp2 = await tp("TP2");
         yanis = await createUser("etudiant", { prenom: "Yanis", nom: "Alaoui" });

@@ -18,10 +18,8 @@ import { PORTEES_EVENEMENT } from "../../config/referentiel.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { groupesANotifier } from "../planning/seances.js";
 import { filieresDuResponsable } from "../planning/droits.js";
-import { ancetres } from "../planning/groupes.js";
-import { groupesAuCampus } from "../planning/campusDesSeances.js";
-import { aujourdhui } from "../planning/affectationRules.js";
-import { TYPES_IMAGES_PDF, verifierFichier } from "../../utils/fichiers.js";
+import { groupesDeLaCible, groupesParentsInclus } from "./cibles.js";
+import { LIBELLE_TYPES_IMAGES_PDF, TYPES_IMAGES_PDF, verifierFichier } from "../../utils/fichiers.js";
 import { MESSAGE_CLASSES_FERMEES, annoncesEnseignantsActives } from "./interrupteur.js";
 import { envoyerCourriels, refuserSiQuotaEmail } from "./quotaEmail.js";
 
@@ -104,21 +102,6 @@ const verifierCible = async (user, { portee, id_cible, niveau, public: publicVis
 
 // ── Destinataires ────────────────────────────────────────────────────────
 
-/** Groupes couverts par la portée (avec leurs sous-groupes) ; null pour tout l'établissement. */
-const groupesDeLaCible = async ({ portee, id_cible, niveau }) => {
-    if (portee === "etablissement") return null;
-    let racines;
-    if (portee === "groupe") racines = [id_cible];
-    // Un campus : les groupes qui y ont cours dans les 30 prochains jours (une filière n'a pas de campus)
-    else if (portee === "campus") racines = await groupesAuCampus(id_cible, aujourdhui());
-    else {
-        const where = { id_filiere: id_cible };
-        if (portee === "niveau") where.niveau = niveau;
-        racines = (await Groupe.findAll({ where, attributes: ["id_groupe"] })).map((g) => g.id_groupe);
-    }
-    return racines.length ? groupesANotifier(racines) : [];
-};
-
 /** Comptes actifs concernés par la cible, sans l'auteur. */
 const destinatairesDe = async (cible, idAuteur) => {
     const groupes = await groupesDeLaCible(cible);
@@ -134,16 +117,13 @@ const destinatairesDe = async (cible, idAuteur) => {
         if (roles.includes("enseignant")) {
             // Enseignants des groupes visés et de leurs groupes parents (le CM de la promotion d'un TD),
             // plus les responsables des filières concernées
-            const tous = await Groupe.findAll({ where: { id_groupe: groupes }, attributes: ["id_groupe", "id_filiere"] });
-            const famille = await Groupe.findAll({ where: { id_filiere: unique(tous.map((g) => g.id_filiere)) }, attributes: ["id_groupe", "id_groupe_parent", "id_filiere"] });
-            const parId = new Map(famille.map((g) => [g.id_groupe, g]));
-            const lignee = unique(tous.flatMap((g) => [g.id_groupe, ...ancetres(parId.get(g.id_groupe) ?? g, parId).map((a) => a.id_groupe)]));
+            const { groupes: lignee, filieres } = await groupesParentsInclus(groupes);
             const liens = await EnseignementGroupe.findAll({ where: { id_groupe: lignee }, attributes: ["id_enseignement"] });
             if (liens.length) {
                 const services = await EnseignementEnseignant.findAll({ where: { id_enseignement: unique(liens.map((l) => l.id_enseignement)), statut_service: { [Op.ne]: "refuse" } }, attributes: ["id_user"] });
                 ids.push(...services.map((s) => s.id_user));
             }
-            const responsables = await ResponsableFiliere.findAll({ where: { id_filiere: unique(tous.map((g) => g.id_filiere)) }, attributes: ["id_user"] });
+            const responsables = await ResponsableFiliere.findAll({ where: { id_filiere: filieres }, attributes: ["id_user"] });
             ids.push(...responsables.map((r) => r.id_user));
         }
     }
@@ -394,7 +374,7 @@ export const supprimerAnnonce = async (user, id) => {
 /** Ajoute ou remplace la pièce jointe (l'auteur seulement). */
 export const deposerPieceJointe = async (user, id, { contenu, type, nom }) => {
     await annonceDeLAuteur(user, id);
-    const donnees = { id_annonce: id, ...verifierFichier({ contenu, type, nom }, { types: TYPES_PIECE, tailleMax: TAILLE_MAX_PIECE, libelleTypes: "PDF, PNG, JPEG ou WebP" }) };
+    const donnees = { id_annonce: id, ...verifierFichier({ contenu, type, nom }, { types: TYPES_PIECE, tailleMax: TAILLE_MAX_PIECE, libelleTypes: LIBELLE_TYPES_IMAGES_PDF }) };
     await AnnoncePieceJointe.upsert(donnees);
     return pieceVue(donnees);
 };
