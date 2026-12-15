@@ -32,6 +32,12 @@ Le 15 décembre (matinée) :
 - Confiés : VSC-08 3b (relevé DOC-01) à Codex (`codex\entree\2026-12-15-1144-vsc-08-etape-3b-go.md`) ; plan de l'étape 4 (application) à l'agent de Cursor, dossier `vsc-08-etape-4-mobile`, branche `doc/vsc-08-etape-4-mobile` (`cursor\entree\2026-12-15-1140-vsc-08-etape-4-plan.md`).
 - `suivi.md` (état du 15 déc., 9 h 56, lignes VSC-08 et EXP-10) et `decisions.md` tenus ; le tout poussé jusqu'à `93c00933`.
 
+Le 15 décembre (soir, reprise à 23 h 04) :
+
+- VSC-08 3b relue contre le plan visé (`bd2b59e9`) : le droit `notes.releve.delivrer` (scolarité) est au § 7 ; raccordement conforme au § 4.3 et à Q12 ; pas de migration ni de changement du sceau. Commitée à la place de Codex, sans co-auteur (`cdf419c2`, 29 fichiers, recette ajoutée à la fiche de VSC-08). Rapports de Codex de 12 h 02 et 12 h 04 rangés ; son message de 11 h 44 l'était déjà.
+- Plan de l'étape 4 (agent de Cursor) relu et **visé** (`0ba77861`) ; ligne `Co-authored-by: Grok Build` retirée du message du commit du plan avant tout push (`98b84a31`). Message de 11 h 40 rangé dans la boîte de Cursor.
+- `suivi.md` (état du 15 déc., 23 h 15) et `decisions.md` tenus.
+
 ## Vérifié
 
 - VSC-08 2a (`cd091e76`) : 41 tests unitaires, essai MySQL de 0119 6 sur 6, non-régression 40 sur 40.
@@ -39,28 +45,34 @@ Le 15 décembre (matinée) :
 - VSC-08 3a : unitaires 74/74, suites voisines 342/342, 62/62 et 15/15 ; parcours Playwright `evaluations.spec.cjs` vert au troisième essai (1,7 min).
 - Version C : suite mobile 1087/1087 ; 13t ciblé 18/18. 13s non vu sur l'émulateur.
 - Copilot : MySQL 21/21 et 37/37 après le correctif du compteur.
-- Non lancé : recette de la version C sur l'émulateur (MOB-06 en mode avion compris).
+- VSC-08 3b (soir) : unitaires `relevesAcademiquesRendu` 2/2, évaluations et matrice 74/74, `tests/utils/documents` 16/16 ; MySQL 8.4.13 sur conteneur jetable (port 3318, `--testTimeout=180000`) : `evaluationsPublication`, `evaluationsDeuxEcoles`, `documentsDeuxEcoles` 33/33, `documentsDemandes`, `evaluationsSaisie` 25/25 ; parcours Playwright `evaluations.spec.cjs` vert au premier essai (1,6 min) ; ESLint des fichiers du site sans erreur. Conteneur arrêté.
+- Non lancé : PR ouvertes (`gh` introuvable dans cette session) ; recette de la version C sur l'émulateur (MOB-06 en mode avion compris).
 
-## État laissé (15 déc., 11 h 47)
+## État laissé (15 déc., 23 h 15)
 
-- VSC-08 → 2a, 2b, 3a acceptées et poussées sur `feat/vsc-08-evaluations-releves` ; 3b chez Codex (doit s'arrêter si elle demande une migration ou une clé de scellement) ; plan de l'étape 4 chez Cursor. 169 libellés arabes provisoires.
-- `test/qua-compteur-comptes` et `doc/qua-roles-routes` (Copilot) poussées, prêtes pour une PR.
-- EXP-10 → plan visé, droit tranché ; le code attend le juriste et la mesure de mémoire du serveur.
-- Whissy → MOB-03.
-- Poste : 0,7 à 1,1 Go libres avec Cursor et VS Code ouverts ; Jest en `--runInBand`.
+- VSC-08 → 2a, 2b, 3a poussées ; **3b acceptée**, commitée en local (`cdf419c2`, `feat/vsc-08-evaluations-releves`), à pousser. Plan de l'étape 4 visé (`doc/vsc-08-etape-4-mobile`, `0ba77861`, locale, à pousser) ; code après la fusion du serveur et du site. 181 libellés arabes provisoires (169 + 12).
+- `test/qua-compteur-comptes` et `doc/qua-roles-routes` (Copilot) poussées, prêtes pour une PR. Copilot sans tâche en cours.
+- EXP-10 → plan visé ; le code attend le juriste et la mesure de mémoire du serveur.
+- Whissy → MOB-03 (rien de neuf dans sa boîte).
+- L'agent de Cursor ajoute lui-même `Co-authored-by: Grok Build` à ses commits (aucun crochet Git en cause) : réglage à couper dans Cursor par le chef.
+- Poste : 0,89 Go libres à 23 h.
 
 ## Reste à faire, dans l'ordre
 
-1. Relire le rapport de Codex sur 3b (`boites\codex\sortie\`), lancer unitaires, MySQL (conteneur de test, port 3318) et le parcours Playwright, puis commiter à sa place.
-2. Relire le plan de l'étape 4 de Cursor ; le viser (S/M sans migration ni sécurité) ou le remonter au chef.
-3. Suivre Whissy sur MOB-03 ; donner à Copilot la tâche suivante s'il a fini.
-4. Pour le chef : PR des deux branches de Copilot et de `feat/vsc-08-evaluations-releves` (migration 0119 : visa du chef à la fusion) ; libellés arabes ; juriste d'EXP-10.
-5. Quand la mémoire le permet : recette de la version C sur l'émulateur, 13s et MOB-06 compris.
+1. Chef : pousser les branches ci-dessous, ouvrir la PR de VSC-08 (2a à 3b ; visa de 0119 à la fusion), celles de Copilot ; libellés arabes ; juriste d'EXP-10.
+2. Après la fusion de VSC-08 (serveur et site) : confier le code de l'étape 4 à l'agent de Cursor, d'après le plan visé.
+3. Suivre Whissy sur MOB-03 ; donner à Copilot une tâche S suivante.
+4. Quand la mémoire le permet : recette de la version C sur l'émulateur, 13s et MOB-06 compris.
 
 ## Commandes pour le chef de projet
 
 ```powershell
+git -C "..\travaux-planner\vsc-08-code" push origin feat/vsc-08-evaluations-releves
+git -C "..\travaux-planner\vsc-08-etape-4-mobile" push -u origin doc/vsc-08-etape-4-mobile
 git -C "..\travaux-planner\coordination-2026-12-14-soir" push origin doc/coordination-2026-12-14-soir
+gh pr create --base main --head feat/vsc-08-evaluations-releves --title "VSC-08 : évaluations, crédits, jurys et relevé du supérieur" --fill
+gh pr create --base main --head test/qua-compteur-comptes --title "QUA : compteur des comptes de test" --fill
+gh pr create --base main --head doc/qua-roles-routes --title "QUA : commentaire de rôle des fichiers de routes" --fill
 ```
 
 ## Prompt de reprise
@@ -72,16 +84,15 @@ docs/sessions/2026-12-14-doc-coordination-2026-12-14-soir.md (§ État laissé e
 doc/coordination-2026-12-14-soir (dossier ..\travaux-planner\coordination-2026-12-14-soir).
 Applique les skills coordination et relecture-branche ; clos avec fin-de-session.
 
-Où on en est (15 déc., 11 h 47) :
-- VSC-08 (feat/vsc-08-evaluations-releves, dossier vsc-08-code) : 2a, 2b (ec61991d), 3a (16dd3fed) acceptées
-  et poussées. 3b (relevé DOC-01) chez Codex : relire son rapport dans boites\codex\sortie\, tester
-  (unitaires, MySQL sur conteneur jetable port 3318, parcours Playwright evaluations.spec.cjs), commiter à sa place.
-  Il s'arrête si 3b demande une migration ou une clé de scellement : alors, au chef.
-- Étape 4 (application) : plan confié à l'agent de Cursor (doc/vsc-08-etape-4-mobile) ; le relire, le viser ou le remonter.
-- Copilot (tâches S, boîte boites\copilot\) : test/qua-compteur-comptes et doc/qua-roles-routes prêtes pour une PR.
+Où on en est (15 déc., 23 h 15) :
+- VSC-08 (feat/vsc-08-evaluations-releves, dossier vsc-08-code) : 2a, 2b, 3a poussées ; 3b acceptée et commitée
+  (cdf419c2 : relevé DOC-01, recette MySQL et Playwright verte), à pousser. PR à ouvrir par le chef (visa de 0119 à la fusion).
+- Étape 4 (application) : plan visé par le coordinateur (doc/vsc-08-etape-4-mobile, 0ba77861). Code confié à l'agent
+  de Cursor seulement après la fusion du serveur et du site.
+- Copilot (boîte boites\copilot\) : test/qua-compteur-comptes et doc/qua-roles-routes prêtes pour une PR ; pas de tâche en cours.
 - Whissy : MOB-03 d'abord (décision du chef, 15 déc. 11 h 28).
-- Au chef : PR des branches prêtes, visa de 0119 à la fusion, 169 libellés arabes, juriste d'EXP-10.
-- Recette de la version C sur l'émulateur (13s, MOB-06) quand la mémoire le permet (0,7 à 1,1 Go libres).
+- Au chef : pushes et PR, 181 libellés arabes (169 + 12), juriste d'EXP-10, réglage de co-auteur de Cursor à couper.
+- Recette de la version C sur l'émulateur (13s, MOB-06) quand la mémoire le permet (0,9 Go libres le 15 déc. au soir).
 
 Règles : fusion d'une PR relue et à CI verte, en un seul commit ; migration, droits, dépendance, serveur
 ou produit sans visa : au chef. Pas de code hors d'un plan validé ; jamais de --force ; aucune mention
