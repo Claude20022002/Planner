@@ -688,7 +688,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [VSC-04](modules/VSC-vie-scolaire.md) | Notes et bulletins | 6 | XL | à faire |  |
 | [VSC-06](modules/VSC-vie-scolaire.md) | Formation professionnelle | 4 | M | à faire |  |
 | [VSC-07](modules/VSC-vie-scolaire.md) | Affectation des élèves aux groupes de langue et d'option | 5 | M | à faire |  |
-| [VSC-08](modules/VSC-vie-scolaire.md) | Évaluations, crédits et jurys du supérieur (modèle commun avec VSC-04) | 3 | L | en cours : plan visé (`bd2b59e9`) ; étapes 2a (`cd091e76`, migration 0119) et 2b (`ec61991d`, saisie, mandats, jury, publication, lecture de l'étudiant) acceptées le 15 déc. ; étape 3 (relevé DOC, écrans) à confier | `feat/vsc-08-evaluations-releves` |
+| [VSC-08](modules/VSC-vie-scolaire.md) | Évaluations, crédits et jurys du supérieur (modèle commun avec VSC-04) | 3 | L | en cours : plan visé (`bd2b59e9`) ; étapes 2a (`cd091e76`, migration 0119) et 2b (`ec61991d`, saisie, mandats, jury, publication, lecture de l'étudiant) acceptées le 15 déc. ; étape 3 confiée à Codex le 15 déc. (3a écrans du site, puis 3b relevé DOC-01) | `feat/vsc-08-evaluations-releves` |
 | [COU-01](modules/COU-espace-de-cours.md) | Sondage de l'enseignant à sa classe | libre | S | fait (#148) | #148 |
 | [COU-02](modules/COU-espace-de-cours.md) | Devoirs avec rendu de fichier, après une revue de sécurité (taille, type, antivirus,… | 3 | L | fusionnée le 7 déc. : lots a (serveur, migration 0101), b (écrans) et c (notifications), drapeaux éteints ; mise en service : parcours axe-core drapeaux allumés, comptage des anciens BLOB (chef) | #385, #386, #387 |
 | [COU-03](modules/COU-espace-de-cours.md) | Commentaires sur un support ou un devoir | 3 | M | à faire |  |
