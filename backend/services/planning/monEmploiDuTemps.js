@@ -19,12 +19,13 @@ import { filtrerParAnnee } from "../annees/annees.js";
  */
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const JOURS_MAX = 62;
+// Période d'une lecture d'emploi du temps (l'étudiant comme l'enseignant)
+export const JOURS_MAX = 62;
 
 /** Date réelle au format AAAA-MM-JJ (pas de 31 février : la date relue doit être la même). */
-const dateValide = (v) => typeof v === "string" && DATE.test(v) && !Number.isNaN(Date.parse(v)) && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v;
+export const dateValide = (v) => typeof v === "string" && DATE.test(v) && !Number.isNaN(Date.parse(v)) && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v;
 
-const ajouterJours = (iso, n) => {
+export const ajouterJours = (iso, n) => {
     const d = new Date(`${iso}T12:00:00Z`);
     d.setUTCDate(d.getUTCDate() + n);
     return d.toISOString().slice(0, 10);
@@ -34,11 +35,11 @@ const ajouterJours = (iso, n) => {
 const TYPES_EVENEMENT_ETUDIANT = ["vacances", "examen", "ferie", "ramadan", "stage", "autre"];
 
 /**
- * Événements du calendrier qui concernent l'étudiant (vacances, jours fériés, examens, stage…) :
- * ceux de l'établissement, des campus où il a cours sur la période, de sa filière, de son niveau ou
- * de ses groupes.
+ * Événements du calendrier qui concernent des groupes (vacances, jours fériés, examens, stage…) :
+ * ceux de l'établissement, des campus où ces groupes ont cours sur la période, de leur filière, de
+ * leur niveau ou des groupes eux-mêmes. Même lecture pour l'étudiant et pour l'enseignant.
  */
-const evenementsDeLEtudiant = async (groupes, debut, fin) => {
+export const evenementsDesGroupes = async (groupes, debut, fin) => {
     const filieres = [...new Set(groupes.map((g) => g.id_filiere))];
     const campus = await campusDesGroupes(groupes.map((g) => g.id_groupe), debut, fin);
     const niveaux = [...new Set(groupes.map((g) => g.niveau).filter(Boolean))];
@@ -69,8 +70,8 @@ const evenementsDeLEtudiant = async (groupes, debut, fin) => {
     }));
 };
 
-/** Examens publiés de ses groupes (et de leurs parents) sur la période. */
-const examensDeLEtudiant = async (ids, debut, fin) => {
+/** Examens publiés des groupes (et de leurs parents) sur la période. */
+export const examensDesGroupes = async (ids, debut, fin) => {
     const liens = await SessionExamenGroupe.findAll({ where: { id_groupe: ids }, attributes: ["id_session"] });
     if (!liens.length) return [];
     const examens = await SessionExamen.findAll({
@@ -130,36 +131,43 @@ export const seancesDeLEtudiant = async (idUser, { du, au, aujourdhui }) => {
     });
     // Date, heure, salle et enseignant publiés ; triées par date puis heure (horaires du Ramadan compris)
     const seances = await appliquerVersionPubliee(chargees, lignes);
-    const [evenements, examens] = await Promise.all([evenementsDeLEtudiant(ids.map((id) => parId.get(id)).filter(Boolean), debut, fin), examensDeLEtudiant(ids, debut, fin)]);
+    const [evenements, examens] = await Promise.all([evenementsDesGroupes(ids.map((id) => parId.get(id)).filter(Boolean), debut, fin), examensDesGroupes(ids, debut, fin)]);
 
     return {
         du: debut,
         au: fin,
         groupes: directs.map((g) => ({ id_groupe: g.id_groupe, nom_groupe: g.nom_groupe })),
-        // Seulement les champs lus par le web et l'application (shared/session.js) : ni commentaire
-        // interne, ni identifiants de génération, ni dates techniques (≈ 3 fois moins lourd)
-        seances: seances.map((s) => {
-            const json = s.toJSON();
-            const { salle, cours, groupe, enseignant, creneau, creneauInitial } = json;
-            const composante = json.enseignement?.composante;
-            return {
-                id_affectation: json.id_affectation,
-                date_seance: json.date_seance,
-                date_seance_initiale: json.date_seance_initiale ?? null,
-                statut: json.statut,
-                id_user_enseignant: json.id_user_enseignant,
-                cours: cours ? { code_cours: cours.code_cours, nom_cours: cours.nom_cours, type_cours: cours.type_cours, id_filiere: cours.id_filiere } : null,
-                groupe: groupe ? { nom_groupe: groupe.nom_groupe, id_filiere: groupe.id_filiere } : null,
-                enseignant: enseignant ? { id_user: enseignant.id_user, nom: enseignant.nom, prenom: enseignant.prenom } : null,
-                salle: salle ? { id_salle: salle.id_salle, nom_salle: salle.nom_salle, etage: salle.etage ?? null, type_salle: salle.type_salle, batiment: salle.batiment ?? null, campus: salle.campus ? { code: salle.campus.code, nom: salle.campus.nom } : null } : null,
-                creneau: creneau ? { heure_debut: creneau.heure_debut, heure_fin: creneau.heure_fin } : null,
-                creneauInitial: creneauInitial ? { heure_debut: creneauInitial.heure_debut, heure_fin: creneauInitial.heure_fin } : null,
-                enseignement: composante ? { composante: { type: composante.type, modalite: composante.modalite, mention: composante.mention } } : null,
-                // Lien de visio d'une séance à distance (lot EC-11) : hors version publiée, il se voit tout de suite
-                lien_visio: json.lien_visio ?? null,
-            };
-        }),
+        // Même forme pour l'étudiant et pour l'enseignant (`seanceApi`)
+        seances: seances.map(seanceApi),
         evenements,
         examens,
+    };
+};
+
+/**
+ * Une séance telle que le web et l'application la lisent (`shared/session.js`) : ni commentaire
+ * interne, ni identifiants de génération, ni dates techniques (≈ 3 fois moins lourd). La même
+ * fonction sert à l'étudiant et à l'enseignant, pour que les deux emplois du temps se lisent avec
+ * les mêmes composants.
+ */
+export const seanceApi = (s) => {
+    const json = s.toJSON ? s.toJSON() : s;
+    const { salle, cours, groupe, enseignant, creneau, creneauInitial } = json;
+    const composante = json.enseignement?.composante;
+    return {
+        id_affectation: json.id_affectation,
+        date_seance: json.date_seance,
+        date_seance_initiale: json.date_seance_initiale ?? null,
+        statut: json.statut,
+        id_user_enseignant: json.id_user_enseignant,
+        cours: cours ? { code_cours: cours.code_cours, nom_cours: cours.nom_cours, type_cours: cours.type_cours, id_filiere: cours.id_filiere } : null,
+        groupe: groupe ? { nom_groupe: groupe.nom_groupe, id_filiere: groupe.id_filiere } : null,
+        enseignant: enseignant ? { id_user: enseignant.id_user, nom: enseignant.nom, prenom: enseignant.prenom } : null,
+        salle: salle ? { id_salle: salle.id_salle, nom_salle: salle.nom_salle, etage: salle.etage ?? null, type_salle: salle.type_salle, batiment: salle.batiment ?? null, campus: salle.campus ? { code: salle.campus.code, nom: salle.campus.nom } : null } : null,
+        creneau: creneau ? { heure_debut: creneau.heure_debut, heure_fin: creneau.heure_fin } : null,
+        creneauInitial: creneauInitial ? { heure_debut: creneauInitial.heure_debut, heure_fin: creneauInitial.heure_fin } : null,
+        enseignement: composante ? { composante: { type: composante.type, modalite: composante.modalite, mention: composante.mention } } : null,
+        // Lien de visio d'une séance à distance (lot EC-11) : hors version publiée, il se voit tout de suite
+        lien_visio: json.lien_visio ?? null,
     };
 };
