@@ -71,11 +71,12 @@ let userCounter = 0;
  * Crée un compte (et son profil enseignant/étudiant) avec le mot de passe de test.
  */
 export const createUser = async (role, overrides = {}) => {
-    userCounter += 1;
+    const numero = ++userCounter;
+    // Le compteur ne doit pas être relu après un await.
     const user = await Users.create({
-        nom: `Nom${userCounter}`,
-        prenom: `Prenom${userCounter}`,
-        email: `${role}${userCounter}@hestim.test`,
+        nom: `Nom${numero}`,
+        prenom: `Prenom${numero}`,
+        email: `${role}${numero}@hestim.test`,
         role,
         actif: true,
         password_hash: await hashPassword(PASSWORD),
@@ -86,7 +87,7 @@ export const createUser = async (role, overrides = {}) => {
         await Enseignant.create({ id_user: user.id_user, specialite: "Informatique", departement: "Informatique" });
     }
     if (role === "etudiant") {
-        await Etudiant.create({ id_user: user.id_user, numero_etudiant: `E${1000 + userCounter}`, niveau: "3A" });
+        await Etudiant.create({ id_user: user.id_user, numero_etudiant: `E${1000 + numero}`, niveau: "3A" });
     }
     return user;
 };
