@@ -115,6 +115,14 @@ Les membres du jury portent les champs `prenom` et `nom` du compte. La délibér
 
 Chaque instantané contient les coordonnées du semestre, la date de publication, les libellés et moyennes de module, leur état et les crédits acquis, la moyenne semestrielle, les crédits acquis au semestre et la décision. Les réponses utilisent une liste blanche de champs qui exclut les notes d'épreuve et le rang. Les identifiants d'étudiant fournis par un client ne déterminent jamais le compte lu.
 
+## Relevé académique
+
+La scolarité délivre le relevé sous `notes.releve.delivrer` par la
+[route DOC-01](documents.md#délivrance-du-relevé-académique), avec le contexte, l'étudiant et
+la publication active. La délivrance et la republication prennent le même verrou de contexte.
+La republication révoque les relevés liés à la publication remplacée dans la transaction qui
+active les nouveaux résultats.
+
 ## Codes de réponse
 
 | Code | Sens |

@@ -12,3 +12,5 @@ export const listerEvaluations = (suffixe, page, signal) =>
 
 export const ecrireEvaluation = (suffixe, body, method = 'POST') =>
   request(chemin(suffixe), { method, body });
+
+export const delivrerReleveAcademique = (body) => request('/documents/releves-academiques', { method: 'POST', body });

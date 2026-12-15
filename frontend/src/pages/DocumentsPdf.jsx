@@ -7,6 +7,7 @@
  * L'adresse du QR est relative au site (/verifier-document?code=…) : aucun domaine écrit en dur.
  */
 import QRCode from 'qrcode';
+import { htmlReleveAcademique } from '../../../shared/releveAcademique.js';
 import { adresseLogo, identiteEcole } from '../services/etablissement';
 
 const esc = (valeur) =>
@@ -46,7 +47,7 @@ const logoEnBase64 = async (ecole) => {
 };
 
 const pageDocument = ({ document, ecole, logo, qr, lien, libelles, couleur }) => `<!DOCTYPE html>
-<html lang="fr">
+<html lang="${esc(libelles.langue ?? 'fr')}" dir="${libelles.direction === 'rtl' ? 'rtl' : 'ltr'}">
 <head>
 <meta charset="utf-8">
 <title>${esc(document.titre)} — ${esc(document.code)}</title>
@@ -83,6 +84,7 @@ const pageDocument = ({ document, ecole, logo, qr, lien, libelles, couleur }) =>
   <div class="filet"></div>
   <h1>${esc(document.titre)}</h1>
   <div class="texte">${esc(document.texte)}</div>
+  ${htmlReleveAcademique(document.releve_academique, { libelles: libelles.releve, langue: libelles.langue })}
   <section class="preuve">
     <img class="qr" src="${qr}" alt="">
     <div>
@@ -114,7 +116,8 @@ export const imprimerDocument = async (document, libelles) => {
   fenetre.document.open();
   // Couleur de l'école en filet de tête ; une valeur illisible retombe sur le bleu nuit de la charte
   const couleur = /^#[0-9a-f]{3,8}$/i.test(String(ecole.couleur_principale ?? '')) ? ecole.couleur_principale : '#001861';
-  fenetre.document.write(pageDocument({ document, ecole, logo, qr, lien, libelles, couleur }));
+  const ecoleImprimee = document.releve_academique ? { ...ecole, ...document.ecole } : ecole;
+  fenetre.document.write(pageDocument({ document, ecole: ecoleImprimee, logo, qr, lien, libelles, couleur }));
   fenetre.document.close();
   // Déclenche l'impression après le rendu complet (logo et QR inclus), comme l'export de l'emploi du temps
   fenetre.onload = () => setTimeout(() => {

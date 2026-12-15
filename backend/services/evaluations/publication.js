@@ -1,5 +1,6 @@
 // Crée les résultats figés et bascule la publication active dans la même transaction.
 import { NoteEvaluation, PublicationEvaluation, ResultatEvaluation } from "../../models/index.js";
+import { invaliderRelevesAcademiques } from "../documents/relevesAcademiques.js";
 import { modifierContexte, tracer, verifierEtat, verifierRevision } from "./contextes.js";
 import { calculerDossiers, deliberationCourante, validerDecisions } from "./deliberation.js";
 import { lireDossiers } from "./dossiers.js";
@@ -40,10 +41,11 @@ export function publier(user, id, corps) {
         }));
         await ResultatEvaluation.bulkCreate(resultats, { transaction, logging: false });
         const avant = contexte.id_publication_active;
+        const releves_invalides = await invaliderRelevesAcademiques(contexte, avant, user, publie_le, transaction);
         await contexte.update({ id_publication_active: publication.id_publication, etat: "publie" }, { transaction });
         await tracer(contexte, user, "semestre_publie", transaction, {
             id_publication: publication.id_publication, avant: { id_publication: avant },
-            apres: { id_publication: publication.id_publication, nombre_dossiers: resultats.length },
+            apres: { id_publication: publication.id_publication, nombre_dossiers: resultats.length, releves_invalides },
         });
         return vuePublication(publication);
     });

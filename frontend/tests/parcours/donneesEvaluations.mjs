@@ -11,6 +11,7 @@ export async function preparerEvaluations() {
     const [responsable, scolarite, enseignant, etudiant, autre, direction] = jeu.sessions;
     essais.push({
       idContexte: jeu.id_contexte,
+      idEtudiant: etudiant.user.id_user,
       epreuve: jeu.id_epreuve,
       nomsGroupes: [referentiel.td.nom_groupe, referentiel.tdBis.nom_groupe],
       noms: Object.fromEntries(Object.entries({ enseignant, etudiant, autre, direction })

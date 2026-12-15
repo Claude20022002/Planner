@@ -144,6 +144,18 @@ test('la scolarité rapproche, le correcteur remet, le jury publie et l’étudi
     await jury.getByRole('button', { name: 'Publier les résultats du semestre' }).click();
     await expect(jury.getByText('Les résultats de ce semestre ont été publiés.')).toBeVisible();
 
+    await scolarite.reload();
+    const ligneEtudiant = scolarite.getByRole('listitem').filter({
+      has: scolarite.getByText('Étudiant nº ' + jeu.idEtudiant, { exact: true }),
+    });
+    const [releve] = await Promise.all([
+      scolarite.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/api/documents/releves-academiques')),
+      ligneEtudiant.getByRole('button', { name: 'Délivrer le relevé' }).click(),
+    ]);
+    expect(releve.status()).toBe(201);
+    expect((await releve.json()).releve_academique.moyenne_semestre).toBe('10.00');
+    await expect(ligneEtudiant.getByRole('button', { name: 'Imprimer le relevé' })).toBeVisible();
+
     await etudiant.reload();
     await etudiant.getByRole('link', { name: new RegExp('Semestre nº ' + idContexte + '$') }).click();
     await expect(etudiant.getByText('Moyenne du module : 10,00.')).toBeVisible();

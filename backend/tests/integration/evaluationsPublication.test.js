@@ -2,11 +2,12 @@
 import { jest } from "@jest/globals";
 import sequelize from "../../config/db.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
-import { ContexteEvaluation, HistoriqueEvaluation, PublicationEvaluation, ResultatEvaluation } from "../../models/index.js";
+import { ContexteEvaluation, HistoriqueEvaluation, PublicationEvaluation, ReleveEvaluation, ResultatEvaluation } from "../../models/index.js";
 import { API_EVALUATIONS, compteEvaluation, preparerSaisie, referentielEvaluation } from "./helpers/evaluations.js";
-import { closeDatabase, loginAs, resetDatabase } from "./helpers/testApp.js";
+import { anonymous, closeDatabase, loginAs, resetDatabase } from "./helpers/testApp.js";
 
 jest.setTimeout(180000);
+const DELIVRANCE_RELEVE = "/api/documents/releves-academiques";
 let jeu, etudiant, autreEtudiant, cible;
 
 beforeAll(async () => {
@@ -93,13 +94,58 @@ test("jury désigné, échec atomique, rejeu, correction et réouverture sans le
     expect((await etudiant.get(API_EVALUATIONS + "/mes-publications").expect(200)).body.publications[0]).not.toHaveProperty("alertes_seuil");
     await autreEtudiant.get(cible).expect(404);
 
+    await scolarite.user.update({ role: "personnel" }, { hooks: false });
+    const demandeReleve = { id_contexte, id_publication: premiere.body.id_publication, id_etudiant: jeu.etudiante.id_user };
+    const enseignant = await loginAs(await compteEvaluation("enseignant"));
+    await enseignant.send("post", DELIVRANCE_RELEVE, demandeReleve).expect(403);
+    await sessions[6].send("post", DELIVRANCE_RELEVE, demandeReleve).expect(403);
+    await scolarite.send("post", DELIVRANCE_RELEVE, { ...demandeReleve, id_etudiant: autreEtudiant.user.id_user }).expect(404);
+    await scolarite.send("post", DELIVRANCE_RELEVE, { ...demandeReleve, id_contexte: id_contexte + 1000 }).expect(404);
+    const delivrer = (donnees) => scolarite.send("post", DELIVRANCE_RELEVE, donnees).expect("Cache-Control", "private, no-store").expect(201);
+    const [{ body: releve }, { body: conserve }] = await Promise.all([delivrer(demandeReleve), delivrer(demandeReleve)]);
+    expect(conserve).toEqual(releve);
+    expect(await ReleveEvaluation.count()).toBe(1);
+    expect(releve).toMatchObject({
+        statut: "delivre", annee: "2030-2031", semestre: "S3",
+        releve_academique: { moyenne_semestre: "10.00", decision: "valide", lignes_modules: [{ libelle: "Algèbre fictive", moyenne: "10.00" }] },
+    });
+    await etudiant.get("/api/documents/" + releve.id).expect(200);
+    await autreEtudiant.get("/api/documents/" + releve.id).expect(404);
+    const verifier = () => anonymous().get("/api/documents/verification/" + releve.code)
+        .expect("Cache-Control", "no-store").expect("X-Robots-Tag", "noindex").expect(200);
+    const { body: verification } = await verifier();
+    expect(verification.statut).toBe("valide");
+    expect(verification.champs.annee).toBe("2030-2031");
+    await sessions[6].send("put", "/api/documents/modeles/" + releve.id_modele, {
+        champs_publics: ["annee", "semestre", "texte"],
+    }).expect(200);
+    expect((await verifier()).body.champs).toEqual({ annee: "2030-2031", semestre: "S3" });
+    expect(verification.champs).not.toHaveProperty("texte");
+    expect(verification.champs).not.toHaveProperty("releve_academique");
+    expect(verification.champs).not.toHaveProperty("decision");
+    expect(JSON.stringify(verification)).not.toContain("10.00");
+
     await scolarite.send("post", `${chemin}/correction`, { revision: 1, motif: "Correction du total de l'épreuve fictive." }).expect(200);
     await scolarite.send("post", `${chemin}/correction`, { revision: 1, motif: "Révision antérieure." }).expect(409);
     await saisirEtVerrouiller(2, 15);
     await faireDeliberer(direction, 2);
     expect((await etudiant.get(cible).expect(200)).body).toEqual(ancienne);
+    const revocation = jest.spyOn(sequelize.models.DocumentDelivre, "update");
+    try {
+        revocation.mockRejectedValueOnce(new Error("Révocation interrompue dans le test"));
+        await direction.send("post", chemin + "/publication", { revision: 2 }).expect(500);
+    } finally {
+        revocation.mockRestore();
+    }
+    expect((await verifier()).body.statut).toBe("valide");
+    expect((await etudiant.get(cible).expect(200)).body).toEqual(ancienne);
     const corrigee = await publier(2);
     expect(corrigee.body.id_publication).not.toBe(premiere.body.id_publication);
+    expect((await verifier()).body.statut).toBe("revoque");
+    await scolarite.send("post", DELIVRANCE_RELEVE, demandeReleve).expect(404);
+    const { body: releveCorrige } = await delivrer({ ...demandeReleve, id_publication: corrigee.body.id_publication });
+    expect(releveCorrige.code).not.toBe(releve.code);
+    expect(releveCorrige.releve_academique.moyenne_semestre).toBe("15.00");
     expect((await publier(1)).body).toEqual(premiere.body);
     expect((await etudiant.get(cible).expect(200)).body.moyenne_semestre).toBe("15.00");
     expect((await etudiant.get(`${API_EVALUATIONS}/mes-publications?limite=1`).expect(200)).body.total).toBe(1);

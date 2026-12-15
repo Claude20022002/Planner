@@ -191,3 +191,21 @@ Reprends `feat/vsc-08-evaluations-releves` dans `vsc-08-code`. Lis la boîte, la
 - MySQL : `evaluations*`, `accessControl` et `habilitations` **62 sur 62** sur la première retouche, puis `evaluations*` **15 sur 15** sur la seconde.
 - Parcours Playwright `evaluations.spec.cjs` (scolarité, correcteur, jury, étudiant, axe-core, 200 %) : **vert en 1,7 min**, sur base jetable et sans solveur (`PARCOURS_SOLVEUR_URL`). Correctif du coordinateur dans le seul parcours : `getByLabel('Groupe')` et `getByLabel('Épreuve')` sans `exact`, car un champ obligatoire de MUI porte « Groupe * ».
 - Reste : 3b, le relevé raccordé à DOC-01 ; 169 libellés arabes à fournir par le chef.
+
+## Livraison du 15 décembre · étape 3b à recetter
+
+VSC-08 3a a été acceptée par le coordinateur au commit 16dd3fed, avec 74 tests serveur, 342 tests du site, la recette MySQL et le parcours Playwright verts. L’étape 3b reprend le JSON scellé de DOC-01, la liaison idempotente RelevesEvaluation de 0119 et les champs de révocation de DOC-02. La délivrance privée et la republication utilisent le même verrou de contexte. Le dossier contient les 28 fichiers du lot après autorisation directe de la copie.
+
+ESLint ciblé et les contrôles de syntaxe passent. Huit assertions vérifient le papier et le filtre public. Un contrôle avec des modèles simulés vérifie les droits, le rejeu, la révocation et le rejet de l’ancienne publication. Le test Jest, la recette MySQL des documents et des évaluations ainsi que Playwright avec axe-core restent à lancer.
+
+### Prompt de reprise après la livraison 3b
+
+Reprends la branche feat/vsc-08-evaluations-releves dans vsc-08-code au départ de 16dd3fed. Lis la boîte Codex, le rapport 3b, les contrats DOC et VSC et le plan VSC-08 § 4.3 et Q12. Lance la recette MySQL des documents et des évaluations, dont evaluationsPublication et evaluationsDeuxEcoles, puis evaluations.spec.cjs. Vérifie la délivrance par la scolarité, la confidentialité de la vérification, le rejeu et la révocation atomique lors de la republication. Relis et commite le lot selon la mission. La publication reste au chef.
+
+### Recette du coordinateur (15 déc., 23 h 14)
+
+- Relecture contre le plan visé (`bd2b59e9`) : le droit `notes.releve.delivrer` (scolarité) figure au § 7 ; le raccordement suit le § 4.3 et Q12 (verrou du contexte partagé avec la republication, rejeu par résultat et modèle, révocation dans la transaction, vérification publique sans lignes, notes ni décision). Pas de migration ni de changement du sceau.
+- Unitaires : `relevesAcademiquesRendu` 2/2, suites des évaluations et matrice 74/74, `tests/utils/documents` 16/16.
+- MySQL 8.4.13 (conteneur jetable, port 3318) : `evaluationsPublication`, `evaluationsDeuxEcoles`, `documentsDeuxEcoles` **33/33** ; `documentsDemandes`, `evaluationsSaisie` **25/25**.
+- Parcours Playwright `evaluations.spec.cjs` jusqu'à la délivrance du relevé : **vert en 1,6 min**, premier essai (archive non configurée sur la base jetable, comme prévu).
+- Étape 3b acceptée. Reste : étape 4 (application), 181 libellés arabes provisoires (169 + 12), visa de 0119 à la fusion.

@@ -65,7 +65,7 @@ function preparer(ecole, moyenne, suffixe = "") {
             credits_acquis: "3", decision: "valide",
         });
         await contexte.update({ id_publication_active: publication.id_publication, etat: "publie" });
-        return { id_contexte, etudiant, coordonnees };
+        return { id_contexte, etudiant, coordonnees, id_publication: publication.id_publication };
     });
 }
 
@@ -105,6 +105,28 @@ async function preparerCandidats(ecole, nom) {
         return { id_contexte, ped, enseignant };
     });
 }
+
+test("deux écoles avec les mêmes identifiants délivrent et vérifient leurs propres relevés", async () => {
+    const alpha = await preparer(ecoleA, "13.00", "-REL");
+    const beta = await preparer(ecoleB, "18.00", "-REL");
+    const agentAlpha = await dansEtablissement(ecoleA, () => compteEvaluation("scolarite"));
+    const agentBeta = await dansEtablissement(ecoleB, () => compteEvaluation("scolarite"));
+    const jetonAlpha = await jetonMobile(HOTE_A, agentAlpha);
+    const jetonBeta = await jetonMobile(HOTE_B, agentBeta);
+    const demande = ({ id_contexte, id_publication, etudiant }) => ({ id_contexte, id_publication, id_etudiant: etudiant.id_user });
+    const emettre = (hote, jeton, corps) => request(serveur).post("/api/documents/releves-academiques")
+        .set("Host", hote).set("Authorization", "Bearer " + jeton).send(corps);
+    expect(demande(alpha)).toEqual(demande(beta));
+    await emettre(HOTE_B, jetonAlpha, demande(alpha)).expect(401);
+    const { body: releveAlpha } = await emettre(HOTE_A, jetonAlpha, demande(alpha)).expect(201);
+    const { body: releveBeta } = await emettre(HOTE_B, jetonBeta, demande(beta)).expect(201);
+    expect(releveAlpha.id).toBe(releveBeta.id);
+    expect(releveAlpha.releve_academique.moyenne_semestre).toBe("13.00");
+    expect(releveBeta.releve_academique.moyenne_semestre).toBe("18.00");
+    const urlAlpha = "/api/documents/verification/" + releveAlpha.code;
+    expect((await request(serveur).get(urlAlpha).set("Host", HOTE_A).expect(200)).body.statut).toBe("valide");
+    expect((await request(serveur).get(urlAlpha).set("Host", HOTE_B).expect(200)).body).toEqual({ statut: "invalide" });
+});
 
 test("une recherche identique ne donne que les candidats de l'école courante", async () => {
     const alpha = await preparerCandidats(ecoleA, "Candidat Alpha");

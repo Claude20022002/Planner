@@ -6,8 +6,9 @@ import { ecrireEvaluation } from '../../services/evaluations';
 import ListeEvaluations from './ListeEvaluations';
 import RetourAction from './RetourAction';
 import useActionEvaluation from './useActionEvaluation';
+import DelivranceReleve from './DelivranceReleve';
 
-export default function EffectifSemestre({ chemin, contexte, peutEcrire, relire }) {
+export default function EffectifSemestre({ chemin, contexte, peutEcrire, peutDelivrer, relire }) {
   const { t } = useTranslation('translation', { keyPrefix: 'evaluations' });
   const [version, changerVersion] = useState(0);
   const [transferts, changerTransferts] = useState([]);
@@ -29,6 +30,8 @@ export default function EffectifSemestre({ chemin, contexte, peutEcrire, relire 
       vide="aucuneInscription" rendre={(ligne) => <Box component="li" key={ligne.id_inscription}>
         <Typography>{t('etudiantNumero', { numero: ligne.id_etudiant })}</Typography>
         <Typography variant="body2">{t('groupesNumeros', { numeros: ligne.groupes.join(', ') })}</Typography>
+        {peutDelivrer && contexte.etat === 'publie' && contexte.id_publication_active &&
+          <DelivranceReleve key={contexte.id_publication_active} contexte={contexte} etudiant={ligne.id_etudiant} relire={relire} />}
       </Box>} />
     {anomalies.length > 0 && <Alert severity="warning">
       {t('effectifAnomalies')}

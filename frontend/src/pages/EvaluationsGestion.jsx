@@ -17,7 +17,8 @@ export default function EvaluationsGestion() {
   const { user } = useAuth();
   return <EcranEvaluations retour={id ? RACINE : null}>
     {id ? <DetailSemestre key={id} id={id} rendre={(contexte, relire) => <Stack spacing={3}>
-      <EffectifSemestre chemin={semestre(id)} contexte={contexte} peutEcrire={aDroit(user, 'notes.effectif.ecrire')} relire={relire} />
+      <EffectifSemestre chemin={semestre(id)} contexte={contexte} peutEcrire={aDroit(user, 'notes.effectif.ecrire')}
+        peutDelivrer={aDroit(user, 'notes.releve.delivrer')} relire={relire} />
       {contexte.etat === 'publie' && aDroit(user, 'notes.correction.ouvrir') && <MotifRevision
         chemin={semestre(id)} commande="correction" titre="ouvrirCorrection" revision={contexte.revision} relire={relire} />}
     </Stack>} /> : <ListeSemestres racine={RACINE} />}

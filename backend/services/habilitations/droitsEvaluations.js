@@ -16,6 +16,7 @@ export const DROITS_EVALUATIONS = {
     "notes.remettre": ecrire(...CORRECTEURS),
     "notes.lire.gestion": lire(SCO, DIR, PED),
     "notes.correction.ouvrir": ecrire(SCO),
+    "notes.releve.delivrer": ecrire(SCO),
     "notes.jury.designer": ecrire(DIR),
     "notes.jury.deliberer": ecrire(DIR, PED),
     "notes.jury.publier": ecrire(DIR, PED),

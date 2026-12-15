@@ -684,4 +684,6 @@ Le [contrat d'API des évaluations](../../api/evaluations.md) donne pour chaque 
 | `GET /api/evaluations/contextes/:contexte/candidats?usage=mandat` | `notes.mandats.gerer` | Responsable pédagogique dans la portée du contexte ; rôles actifs d'enseignant ou d'intervenant dans la base de l'école avant pagination |
 | `GET /api/evaluations/contextes/:contexte/candidats?usage=jury` | `notes.jury.designer` | Direction ; rôles actifs de direction ou de responsable pédagogique couvrant le contexte dans la base de l'école avant pagination |
 
+| `POST /api/documents/releves-academiques` | `notes.releve.delivrer` | Scolarité ; session, CSRF, contexte dans la portée et résultat de l’étudiant dans la publication active |
+
 La recherche nominative est filtrée en base, avec un texte lié en paramètre SQL, ignoré par la journalisation. Elle ne renvoie que les identifiants et noms des candidats ainsi que l'indicateur d'enseignement pour les mandats. La lecture de délibération et le rapprochement d'effectif ajoutent les libellés autorisés aux réponses privées. Visa du chef du 15 décembre 2026 à 10 h 48.
