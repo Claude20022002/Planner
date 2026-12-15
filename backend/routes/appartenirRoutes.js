@@ -1,3 +1,4 @@
+// Rôle : routes des appartenances (/api/appartenances) : lire et gérer les groupes des étudiants selon les droits.
 import express from "express";
 import { Appartenir, Etudiant, Groupe, Users } from "../models/index.js";
 import { authenticateToken, requireAdmin } from "../middleware/index.js";
