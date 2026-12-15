@@ -6,6 +6,18 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 15 décembre 2026, 9 h 56 (coordinateur)
+
+**Poussées par le chef** : `doc/coordination-2026-12-14-soir`, `doc/exp-10-mesure-audience`, `feat/vsc-15b-livrables-equipes`, `doc/vsc-08-evaluations-releves`, `feat/mob-ab-c` (avec 13u). Émulateurs déjà arrêtés ; serveur de démo du port 5000 arrêté avec l'accord du chef.
+
+**VSC-08 2b acceptée** (`ec61991d`, commitée par le coordinateur à la place de Codex) : unitaires et matrice 64/64, MySQL `evaluations*` 11/11 après un correctif de l'aide aux essais (comptes créés en parallèle, même `numero_etudiant`), `accessControl` et `habilitations` 49/49. **À pousser par le chef** ; la PR couvre 2a et 2b (migration 0119 : visa du chef à la fusion).
+
+**Copilot de VS Code** entre dans l'équipe pour les petites tâches (chef, 9 h 40) : `.github/copilot-instructions.md`, boîte `boites\copilot\`.
+
+**Whissy** : sa mission du 12 déc. (MOB-03, MOB-01, plan du retour sur une séance) n'a pas démarré ; rappel déposé à 9 h 19. Le défaut de MOB-03 est toujours là (écran de lancement sans image dans `mobile/app.json`).
+
+**Cursor** : visa d'EXP-10 (`2026-12-15-0128`) pas encore lu.
+
 ## État au 14 décembre 2026, 20 h 29 (coordinateur, soir)
 
 **Fusionnée** : **#521** (coordination du 14 déc., `afbc3ab2`), CI verte.
@@ -676,7 +688,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [VSC-04](modules/VSC-vie-scolaire.md) | Notes et bulletins | 6 | XL | à faire |  |
 | [VSC-06](modules/VSC-vie-scolaire.md) | Formation professionnelle | 4 | M | à faire |  |
 | [VSC-07](modules/VSC-vie-scolaire.md) | Affectation des élèves aux groupes de langue et d'option | 5 | M | à faire |  |
-| [VSC-08](modules/VSC-vie-scolaire.md) | Évaluations, crédits et jurys du supérieur (modèle commun avec VSC-04) | 3 | L | à faire : fonction créée par le chef le 21 nov. | |
+| [VSC-08](modules/VSC-vie-scolaire.md) | Évaluations, crédits et jurys du supérieur (modèle commun avec VSC-04) | 3 | L | en cours : plan visé (`bd2b59e9`) ; étapes 2a (`cd091e76`, migration 0119) et 2b (`ec61991d`, saisie, mandats, jury, publication, lecture de l'étudiant) acceptées le 15 déc. ; étape 3 (relevé DOC, écrans) à confier | `feat/vsc-08-evaluations-releves` |
 | [COU-01](modules/COU-espace-de-cours.md) | Sondage de l'enseignant à sa classe | libre | S | fait (#148) | #148 |
 | [COU-02](modules/COU-espace-de-cours.md) | Devoirs avec rendu de fichier, après une revue de sécurité (taille, type, antivirus,… | 3 | L | fusionnée le 7 déc. : lots a (serveur, migration 0101), b (écrans) et c (notifications), drapeaux éteints ; mise en service : parcours axe-core drapeaux allumés, comptage des anciens BLOB (chef) | #385, #386, #387 |
 | [COU-03](modules/COU-espace-de-cours.md) | Commentaires sur un support ou un devoir | 3 | M | à faire |  |
