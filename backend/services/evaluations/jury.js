@@ -5,6 +5,7 @@ import { aDroit } from "../habilitations/matrice.js";
 import { inclureHabilitations } from "../habilitations/roles.js";
 import { couvreContexte, lireContexte, modifierContexte, tracer, verifierRevision } from "./contextes.js";
 import { booleen, conflit, identifiant, introuvable, invalide, objet, pagination, refuse } from "./validation.js";
+import { identitesComptes } from "./identites.js";
 
 export async function exigerMembre(contexte, user, capacite, transaction) {
     const maintenant = new Date();
@@ -51,7 +52,7 @@ export function designerMembre(user, id, corps) {
         await tracer(contexte, user, "jury_membre_designe", transaction, {
             apres: { id_membre: membre.id_membre, id_user, peut_deliberer, peut_publier },
         });
-        return membre;
+        return { ...membre.get({ plain: true }), prenom: compte.prenom, nom: compte.nom };
     });
 }
 
@@ -60,10 +61,12 @@ export function retirerMembre(user, id, idMembre, corps) {
         verifierRevision(contexte, objet(corps).revision);
         const membre = await MembreJuryEvaluation.findOne({ where: { id_contexte: id, id_membre: idMembre }, transaction });
         if (!membre) throw introuvable();
-        if (membre.termine_le) return membre;
-        await membre.update({ termine_le: new Date(), termine_par: user.id_user }, { transaction });
-        await tracer(contexte, user, "jury_membre_retire", transaction, { apres: { id_membre: idMembre } });
-        return membre;
+        if (!membre.termine_le) {
+            await membre.update({ termine_le: new Date(), termine_par: user.id_user }, { transaction });
+            await tracer(contexte, user, "jury_membre_retire", transaction, { apres: { id_membre: idMembre } });
+        }
+        const comptes = await identitesComptes([membre.id_user], transaction);
+        return { ...membre.get({ plain: true }), ...comptes.get(membre.id_user) };
     });
 }
 
@@ -73,5 +76,7 @@ export async function listerJury(user, id, query) {
     const { rows, count } = await MembreJuryEvaluation.findAndCountAll({
         where: { id_contexte: id }, order: [["id_membre", "ASC"]], limit: limite, offset,
     });
-    return { membres: rows, total: count, page, limite };
+    const comptes = await identitesComptes(rows.map(({ id_user }) => id_user));
+    const membres = rows.map((membre) => ({ ...membre.get({ plain: true }), ...comptes.get(membre.id_user) }));
+    return { membres, total: count, page, limite };
 }

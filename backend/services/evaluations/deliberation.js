@@ -4,11 +4,12 @@ import { calculerSemestre } from "./calcul.js";
 import { modifierContexte, tracer, verifierEtat, verifierRevision } from "./contextes.js";
 import { lireDossiers, tentativesEpreuve } from "./dossiers.js";
 import { exigerMembre } from "./jury.js";
+import { identitesComptes } from "./identites.js";
 import { conflit, identifiant, invalide, liste, objet } from "./validation.js";
 
 const DECISIONS = ["valide", "non_valide", "ajourne"];
 
-export function calculerDossiers({ maquette, inscriptions, tentatives }) {
+export function calculerDossiers({ maquette, inscriptions, tentatives }, options) {
     const modules = new Map(maquette.modules.map((module) => [module.id_module, module]));
     const exclusions = new Set(maquette.regles.compensation?.exclusions ?? []);
     const regles = {
@@ -32,7 +33,7 @@ export function calculerDossiers({ maquette, inscriptions, tentatives }) {
         });
     }
     return [...dossiers.values()].map(({ id_inscription, id_etudiant, modules: suivis }) => {
-        const resultat = calculerSemestre(suivis, regles);
+        const resultat = calculerSemestre(suivis, regles, options);
         return {
             id_inscription, id_etudiant, ...resultat,
             lignes_modules: resultat.lignes_modules.map((ligne) => ({ ...ligne, libelle: modules.get(ligne.id_module).libelle })),
@@ -71,7 +72,9 @@ export function lireDeliberation(user, id) {
     return modifierContexte(user, "notes.jury.deliberer", id, async (contexte, transaction) => {
         await exigerMembre(contexte, user, "peut_deliberer", transaction);
         verifierEtat(contexte, "remis", "delibere");
-        const dossiers = calculerDossiers(await lireDossiers(contexte, transaction));
+        const calculs = calculerDossiers(await lireDossiers(contexte, transaction), { avecAlertes: true });
+        const etudiants = await identitesComptes(calculs.map(({ id_etudiant }) => id_etudiant), transaction);
+        const dossiers = calculs.map((dossier) => ({ ...dossier, ...etudiants.get(dossier.id_etudiant) }));
         const acte = await deliberationCourante(contexte, transaction);
         return {
             revision: contexte.revision, etat: contexte.etat, dossiers,

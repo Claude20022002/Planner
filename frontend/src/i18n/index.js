@@ -55,6 +55,9 @@ import applicationsAr from './applications.ar.js';
 import projetsFiliereFr from './projetsFiliere.fr.js';
 import projetsFiliereEn from './projetsFiliere.en.js';
 import projetsFiliereAr from './projetsFiliere.ar.js';
+import evaluationsFr from './evaluations.fr.js';
+import evaluationsEn from './evaluations.en.js';
+import evaluationsAr from './evaluations.ar.js';
 import en from './en.js';
 import studioFr from './studio.fr.js';
 import studioEn from './studio.en.js';
@@ -119,6 +122,7 @@ i18n.use(initReactI18next).init({
             personnes: personnesFr,
             applications: { ...applicationsFr, projets: projetsFiliereFr },
             projetsFiliere: projetsFiliereFr,
+            evaluations: evaluationsFr,
             studio: studioFr,
             sessionsJeu: sessionsJeuFr,
             direct: directFr,
@@ -158,6 +162,7 @@ i18n.use(initReactI18next).init({
             personnes: personnesEn,
             applications: { ...applicationsEn, projets: projetsFiliereEn },
             projetsFiliere: projetsFiliereEn,
+            evaluations: evaluationsEn,
             studio: studioEn,
             sessionsJeu: sessionsJeuEn,
             direct: directEn,
@@ -187,6 +192,7 @@ i18n.use(initReactI18next).init({
             liensEcole: liensAr,
             applications: { ...applicationsAr, projets: projetsFiliereAr },
             projetsFiliere: projetsFiliereAr,
+            evaluations: evaluationsAr,
             questionsClasse: questionsClasseAr,
             justificatifs: justificatifsAr,
             avisStage: avisStageAr,

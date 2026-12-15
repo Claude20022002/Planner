@@ -1,0 +1,25 @@
+// Prépare des comptes d'évaluation et des semestres distincts pour les tentatives du parcours.
+import { PASSWORD } from '../../../backend/tests/integration/helpers/testApp.js';
+import { preparerSaisie, referentielEvaluation } from '../../../backend/tests/integration/helpers/evaluations.js';
+
+export async function preparerEvaluations() {
+  const essais = [];
+  const nombre = process.env.CI ? 2 : 1;
+  for (let index = 0; index < nombre; index += 1) {
+    const referentiel = await referentielEvaluation('WEB' + index);
+    const jeu = await preparerSaisie(referentiel, { attribuerMandats: false });
+    const [responsable, scolarite, enseignant, etudiant, autre, direction] = jeu.sessions;
+    essais.push({
+      idContexte: jeu.id_contexte,
+      epreuve: jeu.id_epreuve,
+      nomsGroupes: [referentiel.td.nom_groupe, referentiel.tdBis.nom_groupe],
+      noms: Object.fromEntries(Object.entries({ enseignant, etudiant, autre, direction })
+        .map(([role, { user }]) => [role, user.prenom + " " + user.nom])),
+      groupe: referentiel.td.id_groupe,
+      autreGroupe: referentiel.tdBis.id_groupe,
+      comptes: Object.fromEntries(Object.entries({ responsable, scolarite, enseignant, etudiant, autre, direction })
+        .map(([role, session]) => [role, session.user.email])),
+    });
+  }
+  return { essais, motDePasse: PASSWORD };
+}

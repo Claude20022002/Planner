@@ -55,6 +55,35 @@ async function coursParGroupe(contexte, groupes, transaction) {
     return resultat;
 }
 
+async function rattachementsDuContexte(contexte, transaction) {
+    const donnees = await lireGroupesContexte(contexte, transaction);
+    const cours = await coursParGroupe(contexte, [...donnees.parId.keys()], transaction);
+    return { ...donnees, cours };
+}
+
+function groupesCouverts(id, parId, groupes) {
+    const groupe = parId.get(id);
+    return [groupe, ...descendants(groupe, groupes)];
+}
+
+export async function listerGroupesMandatables(contexte, maquette, transaction) {
+    const { groupes, parId, cours } = await rattachementsDuContexte(contexte, transaction);
+    const epreuvesParGroupe = new Map();
+    for (const module of maquette.modules) {
+        const epreuves = module.epreuves.map(({ id_epreuve }) => id_epreuve);
+        for (const id of cours.get(module.id_cours) ?? []) {
+            for (const { id_groupe } of groupesCouverts(id, parId, groupes)) {
+                if (!epreuvesParGroupe.has(id_groupe)) epreuvesParGroupe.set(id_groupe, new Set());
+                const liste = epreuvesParGroupe.get(id_groupe);
+                for (const epreuve of epreuves) liste.add(epreuve);
+            }
+        }
+    }
+    return idsTries(epreuvesParGroupe.keys()).map((id_groupe) => ({
+        id_groupe, nom_groupe: parId.get(id_groupe).nom_groupe, id_epreuves: idsTries(epreuvesParGroupe.get(id_groupe)),
+    }));
+}
+
 export function dedoublonnerEtudiants(appartenances, parId) {
     const etudiants = new Map();
     for (const { id_user_etudiant, id_groupe } of appartenances) {
@@ -67,9 +96,8 @@ export function dedoublonnerEtudiants(appartenances, parId) {
 }
 
 export async function preparerEffectif(contexte, maquette, transaction) {
-    const { groupes, parId, anomalies } = await lireGroupesContexte(contexte, transaction);
+    const { groupes, parId, anomalies, cours } = await rattachementsDuContexte(contexte, transaction);
     const ids = [...parId.keys()];
-    const cours = await coursParGroupe(contexte, ids, transaction);
     const modules = new Map(maquette.modules.map((module) => [module.id_cours, module.id_module]));
     for (const id_cours of cours.keys()) {
         if (!modules.has(id_cours)) anomalies.push({ code: "cours_sans_module", id_cours });
@@ -93,7 +121,7 @@ export async function preparerEffectif(contexte, maquette, transaction) {
             const attribues = [...(cours.get(id_cours) ?? [])];
             const suivis = attribues.filter((id) => groupesEtudiant.includes(id));
             if (suivis.length) {
-                const couverts = suivis.flatMap((id) => [parId.get(id), ...descendants(parId.get(id), groupes)]);
+                const couverts = suivis.flatMap((id) => groupesCouverts(id, parId, groupes));
                 const groupeEvaluation = groupesEtudiant.filter((id) => couverts.some((groupe) => groupe.id_groupe === id));
                 inscriptions.push({ id_module, groupes: groupeEvaluation });
             } else if (attribues.some((id) => ancetres(parId.get(id), parId).some((groupe) => groupesPrecis.includes(groupe.id_groupe)))) {

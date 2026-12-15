@@ -117,6 +117,8 @@ service.quiz.set(idQuiz, {
   modifie_le: new Date().toISOString(),
 });
 donnees.quiz = { id: idQuiz, titre: "Routage IP" };
+const { preparerEvaluations } = await import("./donneesEvaluations.mjs");
+donnees.evaluations = await preparerEvaluations();
 writeFileSync(path.join(ici, ".donnees.json"), JSON.stringify(donnees, null, 2));
 
 await import(pathToFileURL(path.join(racine, "backend/server.js")).href);

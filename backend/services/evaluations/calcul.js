@@ -3,6 +3,7 @@ import {
     afficherCredits, afficherMoyenne, ajouter, comparer, lireDecimal, moyennePonderee, zero,
 } from "./decimaux.js";
 import { calculerEpreuve } from "./epreuves.js";
+import { alertesSeuil } from "./alertesSeuil.js";
 
 function borne(valeur, echelle, champ) {
     const decimal = lireDecimal(valeur);
@@ -62,11 +63,12 @@ function modulesDistincts(modules, echelle) {
     return [...resultats.values()];
 }
 
-function modulesCompensables(modules, compensation) {
+function calculerCompensation(modules, compensation) {
     const perimetre = modules.filter((module) => !compensation.exclusions.has(String(module.id_module)));
-    if (perimetre.some(({ moyenne }) => comparer(moyenne, compensation.plancher) < 0)) return new Set();
     const moyenne = moyennePonderee(perimetre, "moyenne");
-    return new Set(moyenne && comparer(moyenne, compensation.seuil) >= 0 ? perimetre : []);
+    const atteintSeuil = moyenne && comparer(moyenne, compensation.seuil) >= 0;
+    const plancherRespecte = perimetre.every((module) => comparer(module.moyenne, compensation.plancher) >= 0);
+    return { perimetre, moyenne, modulesCompensables: new Set(atteintSeuil && plancherRespecte ? perimetre : []) };
 }
 
 /**
@@ -74,17 +76,17 @@ function modulesCompensables(modules, compensation) {
  * le coefficient, la première tentative et, si elle est ouverte, la tentative de rattrapage.
  * Les moyennes retournées sont prêtes à l'affichage. Les seuils s'appliquent aux fractions exactes.
  */
-export function calculerSemestre(modules, regles) {
+export function calculerSemestre(modules, regles, { avecAlertes = false } = {}) {
     const { echelle, seuilModule, compensation } = lireRegles(regles);
     const resultats = modulesDistincts(modules, echelle);
     const moyenne = resultats.every((module) => module.moyenne) ? moyennePonderee(resultats, "moyenne") : null;
-    const compensables = moyenne && compensation ? modulesCompensables(resultats, compensation) : new Set();
+    const calculCompensation = moyenne && compensation ? calculerCompensation(resultats, compensation) : null;
     let totalCredits = zero;
     const lignes = resultats.map((module) => {
         const { id_module, motif, credits } = module;
         if (motif) return { id_module, etat: "incomplet", moyenne: null, credits_acquis: "0", motif };
         const atteintSeuil = comparer(module.moyenne, seuilModule) >= 0;
-        const compense = compensables.has(module);
+        const compense = calculCompensation?.modulesCompensables.has(module) ?? false;
         const valide = atteintSeuil || compense;
         if (valide) totalCredits = ajouter(totalCredits, credits);
         return {
@@ -100,5 +102,6 @@ export function calculerSemestre(modules, regles) {
         lignes_modules: lignes,
         moyenne_semestre: moyenne ? afficherMoyenne(moyenne) : null,
         credits_acquis: afficherCredits(totalCredits),
+        ...(avecAlertes && { alertes_seuil: alertesSeuil(resultats, regles, calculCompensation) }),
     };
 }

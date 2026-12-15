@@ -56,6 +56,17 @@ Les exclusions sont des identifiants de cours du contexte. Sans configuration, l
 
 Le rapprochement d'effectif utilise les appartenances et les composantes suivies pour la période. Les groupes imbriqués et les enseignements mutualisés ne dupliquent pas les inscriptions. Si des anomalies bloquent l'enregistrement, la route renvoie 409 avec `enregistre: false` et les références à vérifier. Les codes sont `groupe_sans_annee`, `groupe_orphelin`, `groupe_niveau_incoherent`, `cours_sans_module`, `module_sans_groupe`, `rattachement_ambigu`, `module_sans_rattachement`, `etudiant_sans_module`, `transfert_a_confirmer` et `revision_a_rouvrir`. Le rapprochement conserve les identités des inscriptions pouvant être utilisées par les résultats historiques.
 
+## Recherche nominative du personnel
+
+| Méthode et chemin | Droit et portée | Corps ou résultat |
+|---|---|---|
+| `GET /contextes/:contexte/candidats?usage=mandat&q=…&page=…` | `notes.mandats.gerer`, responsable pédagogique dans la filière et le niveau du contexte | Liste paginée `candidats` d'enseignants et d'intervenants actifs de l'école |
+| `GET /contextes/:contexte/candidats?usage=jury&q=…&page=…` | `notes.jury.designer`, direction | Liste paginée `candidats` des comptes actifs de direction et responsables pédagogiques qui couvrent le contexte |
+
+La recherche exige deux caractères au moins après retrait des espaces aux extrémités. Elle cherche dans les deux ordres du prénom et du nom. Le serveur lie le texte comme paramètre SQL et filtre l'école, les rôles actifs et la portée avant de paginer. Chaque résultat porte `id_user`, `prenom` et `nom`. Avec `usage=mandat`, il porte aussi `enseigne_dans_le_semestre`. Les comptes qui assurent un enseignement d'un module de la maquette courante dans la période passent en premier. Le journal HTTP conserve le seul chemin générique des évaluations et la réponse porte `Cache-Control: private, no-store`.
+
+Les anomalies de rapprochement portent, si disponible, un objet `libelles` dont les clés correspondent aux références existantes (`id_groupe`, `id_cours`, `id_module`, `id_etudiant`). Les valeurs sont le nom du groupe, le code du cours, ou le prénom et le nom de l'étudiant.
+
 ## Saisie et remise
 
 | Méthode et chemin | Droit et portée | Corps ou résultat |
@@ -70,6 +81,10 @@ Le rapprochement d'effectif utilise les appartenances et les composantes suivies
 | `POST /contextes/:contexte/ouvrir` | `notes.saisie.ouvrir`, responsable pédagogique dans sa portée | `revision`. Ouvre la saisie après rapprochement de l'effectif sur la maquette courante |
 | `POST /contextes/:contexte/verrouiller` | `notes.saisie.verrouiller`, responsable pédagogique dans sa portée | `revision`. Verrouille après remise de tout le périmètre requis |
 
+Les mandats portent les champs `prenom` et `nom` du correcteur. Dans `/mes-mandats`, ils portent aussi `nom_groupe`.
+
+La liste d'un contexte ajoute `groupes_mandatables` pour les comptes titulaires de `notes.mandats.gerer` dans la portée de ce contexte. Ce tableau donne `id_groupe`, `nom_groupe` et les `id_epreuves` de la maquette que chaque groupe peut recevoir. Le rapprochement suit les enseignements de la période, leur composante d'origine en cas de mutualisation et les sous-groupes correspondants. La liste est vide sans maquette.
+
 Le paramètre de la route d'écriture est l'identifiant **d'inscription au module** donné par la liste de saisie. `etat` vaut `a_saisir`, `absent` ou `note`. Donner `valeur` seulement avec `note`, zéro compris. La valeur ne dépasse pas le barème de l'épreuve et a au plus six décimales. Le motif est facultatif et réservé à l'absence. Écrire la tentative 2 ouvre un rattrapage si l'épreuve le permet et si la première tentative est notée ou absente.
 
 Une absence peut être remise. Une note obligatoire encore à saisir et un rattrapage ouvert non terminé bloquent la remise. Le verrouillage global exige la couverture des inscriptions concernées par les remises de la révision courante.
@@ -81,13 +96,15 @@ Une absence peut être remise. Une note obligatoire encore à saisir et un rattr
 | `GET /contextes/:contexte/jury` | `notes.lire.gestion`, même portée que le contexte | Liste paginée `membres` |
 | `POST /contextes/:contexte/jury` | `notes.jury.designer`, direction | `revision`, `id_user`, `peut_deliberer`, `peut_publier` |
 | `POST /contextes/:contexte/jury/:membre/retrait` | `notes.jury.designer`, direction | `revision` |
-| `GET /contextes/:contexte/deliberation` | `notes.jury.deliberer`, direction ou responsable pédagogique dans sa portée, membre apte | Dossiers calculés, nombre d'incomplets et décisions de la révision |
+| `GET /contextes/:contexte/deliberation` | `notes.jury.deliberer`, direction ou responsable pédagogique dans sa portée, membre apte | Dossiers calculés avec leurs alertes de seuil, nombre d'incomplets et décisions de la révision |
 | `POST /contextes/:contexte/deliberation` | `notes.jury.deliberer`, mêmes conditions | `revision`, `decisions` (un objet avec `id_inscription` et `decision` par dossier) |
 | `POST /contextes/:contexte/publication` | `notes.jury.publier`, direction ou responsable pédagogique dans sa portée, membre apte | `revision`. Renvoie `id_publication`, `id_contexte`, `revision` et `publie_le` |
 | `POST /contextes/:contexte/reouverture` | `notes.jury.deliberer`, mêmes conditions | `revision`, `motif`. Nouvelle révision de saisie avant publication |
 | `POST /contextes/:contexte/correction` | `notes.correction.ouvrir`, scolarité | `revision`, `motif`. Nouvelle révision de saisie avec maintien de la publication active |
 
 Les décisions sont `valide`, `non_valide` et `ajourne`. Un dossier incomplet doit être ajourné. Le flux va de `brouillon` à `saisie_ouverte`, puis `remis`, `delibere` et `publie`. La réouverture rend caduque la délibération de la révision précédente. Une correction nécessite une nouvelle remise et une nouvelle délibération. Quand le même membre renvoie la même commande de publication, le serveur renvoie la publication créée pour cette révision. La publication et ses résultats deviennent visibles ensemble, à la validation de la transaction.
+
+Les membres du jury portent les champs `prenom` et `nom` du compte. La délibération porte `prenom` et `nom` de l’étudiant dans chaque dossier. Les dossiers de la seule réponse de délibération portent `alertes_seuil` (un tableau, éventuellement vide). Chaque alerte donne `portee` (`module`, `compensation` ou `plancher`), le `seuil` de la maquette et le `cote` (`dessous` ou `dessus`). Une alerte de module ou de plancher donne également `id_module`. La comparaison utilise la valeur exacte côté serveur. La marge inclusive s'ajuste à l'échelle, à raison de 0,25 point sur 20. L'égalité est rendue par `dessus` et un dossier incomplet n'a pas d'alerte. Le seuil de compensation se compare à la moyenne des modules admissibles. Le plancher se compare aux modules de ce périmètre sous le seuil individuel. Les moyennes exactes et leurs écarts ne sont jamais transmis. Les instantanés publiés excluent les alertes.
 
 ## Lecture du compte étudiant
 

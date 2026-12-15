@@ -42,9 +42,9 @@ afterAll(async () => {
     await closeDatabase();
 });
 
-function preparer(ecole, moyenne) {
+function preparer(ecole, moyenne, suffixe = "") {
     return dansEtablissement(ecole, async () => {
-        const { contexte: coordonnees, td } = await referentielEvaluation();
+        const { contexte: coordonnees, td } = await referentielEvaluation(suffixe);
         const etudiant = await compteEvaluation("etudiant");
         const jury = await compteEvaluation("direction");
         const contexte = await ContexteEvaluation.create(coordonnees);
@@ -65,15 +65,20 @@ function preparer(ecole, moyenne) {
             credits_acquis: "3", decision: "valide",
         });
         await contexte.update({ id_publication_active: publication.id_publication, etat: "publie" });
-        return { id_contexte, etudiant };
+        return { id_contexte, etudiant, coordonnees };
     });
 }
 
-async function connecter(hote, donnees) {
+async function jetonMobile(hote, compte) {
     const { body } = await request(serveur).post("/api/auth/login").set("Host", hote).set("X-Client", "mobile")
-        .send({ email: donnees.etudiant.email, password: PASSWORD }).expect(200);
+        .send({ email: compte.email, password: PASSWORD }).expect(200);
+    return body.access_token;
+}
+
+async function connecter(hote, donnees) {
+    const jeton = await jetonMobile(hote, donnees.etudiant);
     return (origine = hote) => request(serveur).get(`${API_EVALUATIONS}/mes-publications/${donnees.id_contexte}`)
-        .set("Host", origine).set("Authorization", `Bearer ${body.access_token}`);
+        .set("Host", origine).set("Authorization", `Bearer ${jeton}`);
 }
 
 test("l'étudiant obtient seulement l'instantané de la base de son école", async () => {
@@ -87,4 +92,31 @@ test("l'étudiant obtient seulement l'instantané de la base de son école", asy
     await lireBeta(HOTE_A).expect(401);
     expect((await lireAlpha().expect(200)).body.moyenne_semestre).toBe("11.00");
     expect((await lireBeta().expect(200)).body.moyenne_semestre).toBe("17.00");
+});
+
+async function preparerCandidats(ecole, nom) {
+    const { id_contexte, coordonnees } = await preparer(ecole, "14.00", "-CAND");
+    return dansEtablissement(ecole, async () => {
+        const ped = await compteEvaluation("resp_pedagogique", {
+            type: "filiere_niveau", id_filiere: coordonnees.id_filiere, niveau: coordonnees.niveau,
+        });
+        const enseignant = await compteEvaluation("enseignant");
+        await enseignant.update({ prenom: "Camille", nom });
+        return { id_contexte, ped, enseignant };
+    });
+}
+
+test("une recherche identique ne donne que les candidats de l'école courante", async () => {
+    const alpha = await preparerCandidats(ecoleA, "Candidat Alpha");
+    const beta = await preparerCandidats(ecoleB, "Candidat Bêta");
+    expect(alpha.id_contexte).toBe(beta.id_contexte);
+    expect(alpha.enseignant.id_user).toBe(beta.enseignant.id_user);
+    for (const [hote, jeu] of [[HOTE_A, alpha], [HOTE_B, beta]]) {
+        const jeton = await jetonMobile(hote, jeu.ped);
+        const chemin = API_EVALUATIONS + "/contextes/" + jeu.id_contexte + "/candidats?usage=mandat&q=Candidat";
+        await request(serveur).get(chemin).set("Host", hote).set("Authorization", "Bearer " + jeton).expect(200, {
+            candidats: [{ id_user: jeu.enseignant.id_user, prenom: "Camille", nom: jeu.enseignant.nom, enseigne_dans_le_semestre: false }],
+            total: 1, page: 1, limite: 20,
+        });
+    }
 });

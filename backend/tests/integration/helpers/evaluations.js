@@ -47,10 +47,10 @@ export async function referentielEvaluation(suffixe = "") {
     await EnseignementGroupe.bulkCreate([td, tdBis].map((groupe) => ({
         id_enseignement: enseignement.id_enseignement, id_groupe: groupe.id_groupe,
     })));
-    return { promo, td, tdBis, cours, contexte: { id_annee, id_periode, id_filiere, niveau, semestre_cursus: "S3" } };
+    return { promo, td, tdBis, cours, enseignement, contexte: { id_annee, id_periode, id_filiere, niveau, semestre_cursus: "S3" } };
 }
 
-export async function preparerSaisie({ contexte, cours, promo, td, tdBis }) {
+export async function preparerSaisie({ contexte, cours, promo, td, tdBis }, { attribuerMandats = true } = {}) {
     const portee = { type: "filiere_niveau", id_filiere: contexte.id_filiere, niveau: contexte.niveau };
     // L'un après l'autre : createUser relit son compteur après un await, deux étudiants créés
     // en parallèle recevraient le même numero_etudiant (unique)
@@ -84,7 +84,7 @@ export async function preparerSaisie({ contexte, cours, promo, td, tdBis }) {
         }).expect(201);
         return `${chemin}/mandats/${body.id_mandat}`;
     };
-    const mandats = [await autoriser(td), await autoriser(tdBis)];
+    const mandats = attribuerMandats ? [await autoriser(td), await autoriser(tdBis)] : [];
     return {
         chemin, mandats, sessions, responsable, scolarite, correcteur, etudiante, autre,
         id_contexte: cree.body.id_contexte, id_epreuve, maquette,

@@ -1,6 +1,7 @@
 // Routes privées de gestion et de saisie des évaluations du supérieur.
 import { json, Router } from "express";
 import { exigerDroit } from "../middleware/habilitationMiddleware.js";
+import { listerCandidats } from "../services/evaluations/candidats.js";
 import { creerContexte, lireContexte, listerContextes } from "../services/evaluations/contextes.js";
 import { actualiserEffectif, listerEffectif } from "../services/evaluations/effectif.js";
 import { accorderMandat, listerMandats, listerMesMandats, retirerMandat } from "../services/evaluations/mandats.js";
@@ -48,6 +49,9 @@ const ecrire = (droit, operation, statut = 200) => [
 router.get("/contextes", ...lire("notes.lire.gestion", (req) => listerContextes(req.user, req.query)));
 router.post("/contextes", ...ecrire("notes.maquette.ecrire", (req) => creerContexte(req.user, req.body), 201));
 router.get("/contextes/:contexte", ...lire("notes.lire.gestion", (req) => lireContexte(req.user, "notes.lire.gestion", id(req))));
+router.get("/contextes/:contexte/candidats", planification(async (req, res) => {
+    res.json(await listerCandidats(req.user, id(req), req.query));
+}));
 router.get("/contextes/:contexte/maquette", ...lire("notes.lire.gestion", async (req) =>
     lireMaquette(await lireContexte(req.user, "notes.lire.gestion", id(req)))));
 router.post("/contextes/:contexte/maquette", ...ecrire("notes.maquette.ecrire", (req) => creerMaquette(req.user, id(req), req.body), 201));

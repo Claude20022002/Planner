@@ -11,16 +11,19 @@ export function couvreContexte(user, droit, contexte) {
     return droitSansPortee(user, droit) || objetDansPortee(user, [contexte], droit);
 }
 
+export async function couvreContexteEnBase(user, droit, contexte, transaction) {
+    if (droitSansPortee(user, droit)) return true;
+    const filiere = await Filiere.findByPk(contexte.id_filiere, { attributes: ["cycle"], transaction });
+    return couvreContexte(user, droit, { ...contexte.get(), cycle: filiere?.cycle });
+}
+
 export async function lireContexte(user, droit, id, { transaction, verrou = false, portee = true } = {}) {
     if (!aDroit(user, droit)) throw refuse();
     const contexte = await ContexteEvaluation.findByPk(id, {
         transaction, ...(verrou && { lock: transaction.LOCK.UPDATE }),
     });
     if (!contexte) throw introuvable();
-    if (portee && !droitSansPortee(user, droit)) {
-        const filiere = await Filiere.findByPk(contexte.id_filiere, { attributes: ["cycle"], transaction });
-        if (!couvreContexte(user, droit, { ...contexte.get(), cycle: filiere?.cycle })) throw introuvable();
-    }
+    if (portee && !(await couvreContexteEnBase(user, droit, contexte, transaction))) throw introuvable();
     return contexte;
 }
 

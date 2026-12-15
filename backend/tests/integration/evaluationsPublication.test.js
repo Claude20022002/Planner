@@ -40,6 +40,7 @@ async function faireDeliberer(jury, revision) {
     }));
     await jury.send("post", route, { revision, decisions }).expect(200);
     await jury.send("post", route, { revision, decisions: [...decisions].reverse() }).expect(200);
+    return body.dossiers;
 }
 
 test("jury désigné, échec atomique, rejeu, correction et réouverture sans lecture partielle", async () => {
@@ -49,13 +50,21 @@ test("jury désigné, échec atomique, rejeu, correction et réouverture sans le
     await etudiant.get(`${API_EVALUATIONS}/mes-publications`).expect(200, { publications: [], total: 0, page: 1, limite: 20 });
     await direction.send("post", `${chemin}/publication`, { revision: 1 }).expect(403);
     await responsable.send("post", `${chemin}/jury`, { revision: 1 }).expect(403);
-    await direction.send("post", `${chemin}/jury`, {
+    const { body: membre } = await direction.send("post", `${chemin}/jury`, {
         revision: 1, id_user: direction.user.id_user, peut_deliberer: true, peut_publier: true,
     }).expect(201);
+    expect(membre).toMatchObject({ prenom: direction.user.prenom, nom: direction.user.nom });
+    const { body: jurys } = await direction.get(`${chemin}/jury`).expect(200);
+    expect(jurys.membres[0]).toMatchObject({ prenom: direction.user.prenom, nom: direction.user.nom });
     await responsable.send("post", `${chemin}/ouvrir`, { revision: 1 }).expect(200);
-    await saisirEtVerrouiller(1, 12);
+    await saisirEtVerrouiller(1, "9.9999");
     await responsable.get(`${chemin}/deliberation`).expect(403);
-    await faireDeliberer(direction, 1);
+    const dossiers = await faireDeliberer(direction, 1);
+    expect(dossiers.find(({ etat }) => etat === "complet")).toMatchObject({
+        moyenne_semestre: "10.00", prenom: jeu.etudiante.prenom, nom: jeu.etudiante.nom,
+        alertes_seuil: [{ portee: "module", id_module: expect.any(Number), seuil: "10", cote: "dessous" }],
+    });
+    expect(dossiers.find(({ etat }) => etat === "incomplet").alertes_seuil).toEqual([]);
     await etudiant.get(cible).expect(404);
 
     const ecriture = jest.spyOn(sequelize.models.ResultatEvaluation, "bulkCreate");
@@ -75,9 +84,13 @@ test("jury désigné, échec atomique, rejeu, correction et réouverture sans le
     expect(await HistoriqueEvaluation.count({ where: { id_contexte, action: "semestre_publie" } })).toBe(1);
     expect(await ResultatEvaluation.count({ where: { id_contexte } })).toBe(2);
     const { body: ancienne } = await etudiant.get(cible).expect("Cache-Control", "private, no-store").expect(200);
-    expect(ancienne).toMatchObject({ moyenne_semestre: "12.00", decision: "valide", lignes_modules: [{ moyenne: "12.00" }] });
+    expect(ancienne).toMatchObject({ moyenne_semestre: "10.00", decision: "valide", lignes_modules: [{ moyenne: "10.00" }] });
     expect(ancienne.lignes_modules[0]).not.toHaveProperty("notes");
     expect(ancienne).not.toHaveProperty("rang");
+    expect(ancienne).not.toHaveProperty("alertes_seuil");
+    expect(ancienne).not.toHaveProperty("nom");
+    expect(ancienne).not.toHaveProperty("prenom");
+    expect((await etudiant.get(API_EVALUATIONS + "/mes-publications").expect(200)).body.publications[0]).not.toHaveProperty("alertes_seuil");
     await autreEtudiant.get(cible).expect(404);
 
     await scolarite.send("post", `${chemin}/correction`, { revision: 1, motif: "Correction du total de l'épreuve fictive." }).expect(200);

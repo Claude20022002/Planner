@@ -52,10 +52,11 @@ export function validerMaquette(corps) {
     return { echelle, regles: { seuil_module: decimal(regles.seuil_module, { maximum: echelle }), compensation: regleCompensation }, modules };
 }
 
-export async function lireMaquette(contexte, transaction) {
+export async function lireMaquette(contexte, transaction, { facultative = false } = {}) {
     const maquette = await MaquetteEvaluation.findOne({
         where: { id_contexte: contexte.id_contexte }, order: [["version", "DESC"]], transaction,
     });
+    if (!maquette && facultative) return null;
     if (!maquette) throw introuvable();
     const modules = await ModuleEvaluation.findAll({
         where: { id_maquette: maquette.id_maquette }, order: [["ordre", "ASC"]], transaction,

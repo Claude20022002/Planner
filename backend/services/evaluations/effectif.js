@@ -4,6 +4,7 @@ import { ContexteEvaluation, InscriptionEvaluation, InscriptionModuleEvaluation 
 import { lireContexte, modifierContexte, tracer, verifierEtat, verifierRevision } from "./contextes.js";
 import { preparerEffectif } from "./groupesEffectif.js";
 import { lireMaquette } from "./maquettes.js";
+import { libellerAnomalies } from "./identites.js";
 import { identifiant, liste, objet, pagination } from "./validation.js";
 
 async function chercherTransferts(contexte, effectif, transaction) {
@@ -73,7 +74,7 @@ export function actualiserEffectif(user, id, corps) {
         for (const id_etudiant of transferts.filter((idEtudiant) => !transfertsConfirmes.has(idEtudiant))) {
             anomalies.push({ code: "transfert_a_confirmer", id_etudiant });
         }
-        if (anomalies.length) return { enregistre: false, anomalies };
+        if (anomalies.length) return { enregistre: false, anomalies: await libellerAnomalies(anomalies, maquette, transaction) };
         const avant = await InscriptionModuleEvaluation.findAll({
             where: { id_contexte: id }, attributes: ["id_inscription", "id_module", "groupes"], raw: true, transaction,
         });

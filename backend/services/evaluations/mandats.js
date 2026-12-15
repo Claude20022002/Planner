@@ -3,8 +3,10 @@ import { Op, UniqueConstraintError } from "sequelize";
 import { EpreuveEvaluation, Groupe, MandatEvaluation, ModuleEvaluation, Users } from "../../models/index.js";
 import { aDroit } from "../habilitations/matrice.js";
 import { inclureHabilitations } from "../habilitations/roles.js";
-import { lireContexte, modifierContexte, tracer, verifierEtat, verifierRevision } from "./contextes.js";
+import { couvreContexteEnBase, lireContexte, modifierContexte, tracer, verifierEtat, verifierRevision } from "./contextes.js";
+import { listerGroupesMandatables } from "./groupesEffectif.js";
 import { lireMaquette } from "./maquettes.js";
+import { identitesComptes, nomsGroupes } from "./identites.js";
 import { conflit, identifiant, introuvable, invalide, objet, pagination, refuse } from "./validation.js";
 
 export function conditionMandatActif(maintenant = new Date()) {
@@ -71,7 +73,7 @@ export function accorderMandat(user, id, corps) {
             throw erreur;
         }
         await tracer(contexte, user, "mandat_accorde", transaction, { apres: { id_mandat: mandat.id_mandat, ...cible, termine_le: fin } });
-        return mandat;
+        return { ...mandat.get({ plain: true }), prenom: compte.prenom, nom: compte.nom };
     });
 }
 
@@ -80,11 +82,13 @@ export function retirerMandat(user, id, idMandat, corps) {
         verifierRevision(contexte, objet(corps).revision);
         // Le retrait prend effet même si le semestre est verrouillé.
         const mandat = await trouverMandat(contexte, idMandat, transaction);
-        if (mandat.termine_par || mandat.termine_le <= new Date()) return { id_mandat: idMandat, termine_le: mandat.termine_le };
-        const avant = { id_mandat: idMandat, termine_le: mandat.termine_le };
-        await mandat.update({ termine_le: new Date(), termine_par: user.id_user }, { transaction });
-        await tracer(contexte, user, "mandat_retire", transaction, { avant, apres: { ...avant, termine_le: mandat.termine_le } });
-        return { id_mandat: idMandat, termine_le: mandat.termine_le };
+        if (!mandat.termine_par && mandat.termine_le > new Date()) {
+            const avant = { id_mandat: idMandat, termine_le: mandat.termine_le };
+            await mandat.update({ termine_le: new Date(), termine_par: user.id_user }, { transaction });
+            await tracer(contexte, user, "mandat_retire", transaction, { avant, apres: { ...avant, termine_le: mandat.termine_le } });
+        }
+        const comptes = await identitesComptes([mandat.id_user], transaction);
+        return { id_mandat: idMandat, termine_le: mandat.termine_le, ...comptes.get(mandat.id_user) };
     });
 }
 
@@ -101,7 +105,16 @@ async function lireMandats(filtre, contexte, query) {
             }],
         }],
     });
-    return { mandats: rows, total: count, page, limite };
+    const [comptes, groupes] = await Promise.all([
+        identitesComptes(rows.map(({ id_user }) => id_user)),
+        contexte == null ? nomsGroupes(rows.map(({ id_groupe }) => id_groupe)) : null,
+    ]);
+    const mandats = rows.map((ligne) => ({
+        ...ligne.get({ plain: true }),
+        ...comptes.get(ligne.id_user),
+        ...groupes?.get(ligne.id_groupe),
+    }));
+    return { mandats, total: count, page, limite };
 }
 
 export function listerMesMandats(user, query) {
@@ -110,6 +123,11 @@ export function listerMesMandats(user, query) {
 }
 
 export async function listerMandats(user, id, query) {
-    await lireContexte(user, "notes.lire.gestion", id);
-    return lireMandats({}, id, query);
+    const contexte = await lireContexte(user, "notes.lire.gestion", id);
+    const resultat = await lireMandats({}, id, query);
+    const droit = "notes.mandats.gerer";
+    if (!aDroit(user, droit) || !(await couvreContexteEnBase(user, droit, contexte))) return resultat;
+    const maquette = await lireMaquette(contexte, undefined, { facultative: true });
+    const groupes_mandatables = maquette ? await listerGroupesMandatables(contexte, maquette) : [];
+    return { ...resultat, groupes_mandatables };
 }
