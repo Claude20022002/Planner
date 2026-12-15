@@ -7,6 +7,23 @@ import { viderCopiesDocuments } from '../documents/fichiers';
 import { etatApresConnexion } from './regles';
 import { lireRefus } from '../refus/phrase';
 
+/** Une étape de purge qui échoue n'empêche pas les suivantes (lot 13u). */
+const etape = (action) => {
+  try {
+    return Promise.resolve(action()).catch(() => {});
+  } catch {
+    return Promise.resolve();
+  }
+};
+
+/** Même chemin que la déconnexion : clés planner.cache.*, aperçu, bibliothèque. */
+const purgerTelephone = async () => {
+  await etape(() => definirTitulaire(null));
+  await etape(() => viderApercu());
+  await etape(() => viderCopiesDocuments());
+  await etape(() => viderCache());
+};
+
 /**
  * Session de l'étudiant : jetons dans le trousseau sécurisé, profil relu au démarrage (/auth/me).
  * L'application V1 est réservée aux étudiants ; un autre rôle est refusé et sa session fermée.
@@ -40,11 +57,7 @@ export function AuthProvider({ children }) {
 
   const oublier = useCallback(async () => {
     await definirJetons(null);
-    // Les copies de l'aperçu et des documents partent avec la session (téléphone prêté ou partagé, avenant 6, lots 13i et 13l)
-    definirTitulaire(null);
-    viderApercu();
-    viderCopiesDocuments();
-    await viderCache();
+    await purgerTelephone();
     setUtilisateur(null);
     setEtat('deconnecte');
   }, []);
@@ -69,16 +82,18 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     definirSurSessionPerdue(() => {
-      definirTitulaire(null);
-      viderApercu();
-      viderCopiesDocuments();
-      viderCache();
+      purgerTelephone().catch(() => {});
       setUtilisateur(null);
       setEtat('deconnecte');
     });
     (async () => {
       const jetons = await chargerJetons().catch(() => null);
-      if (!jetons) return setEtat('deconnecte');
+      if (!jetons) {
+        await purgerTelephone();
+        setUtilisateur(null);
+        setEtat('deconnecte');
+        return;
+      }
       try {
         const { user } = await planner('/auth/me');
         await accueillir(user).catch(() => {});

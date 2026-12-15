@@ -5,6 +5,7 @@ import Appui from '../ui/Appui';
 import ErreurAnnoncee from '../ui/ErreurAnnoncee';
 import confirmer from '../ui/confirmer';
 import { choisirPhoto, initialesDe, lirePhoto, retirerPhoto } from './photo';
+import { ligneParcours } from './parcours';
 
 /** Diamètre du rond de la photo, en px */
 const ROND = 88;
@@ -16,8 +17,8 @@ export default function PhotoProfil({ utilisateur, textes }) {
   const [message, setMessage] = useState('');
   const nom = [utilisateur?.prenom, utilisateur?.nom].filter(Boolean).join(' ');
   const identifiant = utilisateur?.identifiant || utilisateur?.email;
-  // Code de la filière, puis niveau : « GI, 4ème année » (chef, 13 déc.)
-  const parcours = [utilisateur?.filiere, utilisateur?.niveau].filter(Boolean).join(', ');
+  // Nom de la filière (sinon le code), puis l'année (lot 13u). Depuis #517, filiere est { code, nom } ou null.
+  const parcours = ligneParcours(utilisateur?.filiere, utilisateur?.niveau);
 
   useEffect(() => {
     let vivant = true;

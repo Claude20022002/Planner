@@ -52,7 +52,7 @@ test('les séances groupées de l\'accueil ont une teinte plus légère que cell
 
 test('le Compte met en tête la photo, le nom, puis la filière et le niveau', () => {
   const photo = lire('compte', 'PhotoProfil.jsx');
-  expect(photo).toMatch(/\[utilisateur\?\.filiere, utilisateur\?\.niveau\]\.filter\(Boolean\)\.join\(', '\)/);
+  expect(photo).toMatch(/ligneParcours\(utilisateur\?\.filiere, utilisateur\?\.niveau\)/);
   expect(photo.indexOf('{nom}')).toBeLessThan(photo.indexOf('{parcours}'));
   expect(photo.indexOf('{parcours}')).toBeLessThan(photo.indexOf('{identifiant}'));
 });

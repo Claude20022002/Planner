@@ -4,6 +4,10 @@ import { act, create } from 'react-test-renderer';
 import { __disque } from 'expo-file-system';
 
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+jest.mock('../src/cache', () => {
+  const reel = jest.requireActual('../src/cache');
+  return { ...reel, viderCache: jest.fn((...args) => reel.viderCache(...args)) };
+});
 const mockOrigine = { valeur: 'https://ecole-a.exemple.org' };
 jest.mock('../src/config', () => ({ origine: () => mockOrigine.valeur, apiPlanner: () => `${mockOrigine.valeur}/api` }));
 jest.mock('expo-file-system', () => {
@@ -139,5 +143,24 @@ describe('la session tient le titulaire et purge les copies', () => {
     mockSession.me = async () => { throw new ErreurApi(0, 'réseau', 'RESEAU'); };
     await monter();
     expect(require('../src/apercu/dossier').restaurerTitulaire).toHaveBeenCalledTimes(1);
+    expect(require('../src/apercu/dossier').viderApercu).not.toHaveBeenCalled();
+  });
+
+  test('démarrage sans jetons : la purge finit avant déconnecté, même si une étape échoue', async () => {
+    require('../src/api/client').chargerJetons.mockResolvedValueOnce(null);
+    const { viderCache } = require('../src/cache');
+    let fin;
+    const porte = new Promise((resoudre) => { fin = resoudre; });
+    viderCache.mockImplementationOnce(() => porte);
+    require('../src/apercu/dossier').viderApercu.mockImplementationOnce(() => { throw new Error('disque'); });
+    const vue = {};
+    const { AuthProvider, useAuth } = require('../src/auth/AuthContext');
+    const Sonde = () => { Object.assign(vue, useAuth()); return null; };
+    await act(async () => { create(<AuthProvider><Sonde /></AuthProvider>); });
+    expect(vue.etat).toBe('chargement');
+    expect(require('../src/documents/fichiers').viderCopiesDocuments).toHaveBeenCalledTimes(1);
+    expect(viderCache).toHaveBeenCalledTimes(1);
+    await act(async () => { fin(); await porte; });
+    expect(vue.etat).toBe('deconnecte');
   });
 });
