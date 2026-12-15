@@ -5,42 +5,50 @@
 | Fait par | agent de Cursor |
 | Chantier | EXP |
 | Dossier de travail | `..\travaux-planner\exp-10-mesure-audience` |
-| Dernier commit | `bbf11492` (retouches du plan) ; la fiche : voir `git log -1` |
+| Dernier commit | le plan visé : `819905c7` ; la fiche : voir `git log -1` |
 
 ## Objectif de la session
 
-Plan de conception d'EXP-10, sans code. Mission du coordinateur, 15 déc., 1 h 16.
+Plan de conception d'EXP-10, sans code. Le chef a visé le plan le 15 décembre, 1 h 27. Cette reprise reporte ses réponses dans le plan.
 
 ## Plan
 
-[exp-10-mesure-audience.md](../conception/exploitation/exp-10-mesure-audience.md). Plan `e7e4d90b`, retouches du 15 déc. 1 h 22 dans `bbf11492`. En attente du chef. `Filiere.cycle` vaut prépa, licence, ingénieur, master ou executive : ce n'est pas un type d'établissement. Les 2 Go de Matomo sont la recommandation générale de la fiche ; elle ne donne pas de machine plus petite pour un faible trafic.
+[exp-10-mesure-audience.md](../conception/exploitation/exp-10-mesure-audience.md). Plan `e7e4d90b`, retouches `bbf11492`, visa reporté dans `819905c7`. Questions 1, 2, 3, 4, 5, 7, 8, 10, 11 et 12 : proposition retenue. Question 6 : option a, réglage d'école « public mineur », migration 0120 réservée. Question 9 : nous sommes responsables pour améliorer Planner, en plus de l'école pour la sienne. L'arabe du premier usage sera fourni par le chef avant la mise en ligne de l'arabe.
 
 ## Fait
 
 | Commit | Contenu |
 |---|---|
 | `e7e4d90b` | le plan seul |
-| `bbf11492` | question 6 : trois options, et le cas du mineur dans le supérieur ; question 9 : qui est responsable si nous réutilisons les chiffres ; question 3 : les 2 Go sont une recommandation générale |
+| `bbf11492` | question 6 : trois options ; question 9 : qui est responsable ; question 3 : les 2 Go sont une recommandation générale |
+| `819905c7` | réponses du chef du 15 décembre, 1 h 27, reportées dans le plan. Aucun code |
 
 ## Vérifié
 
-Aucun test : pas de code. La branche suit encore `origin/main`. Un `git push` sans cible enverrait vers `main`. La commande plus bas nomme la branche.
+Aucun test : pas de code. `node scripts/verifier-neutre.mjs` passe : aucun nom d'école écrit en dur (7 exceptions déjà justifiées). La branche suit encore `origin/main`. Un `git push` sans cible enverrait vers `main`. La commande plus bas nomme la branche.
+
+## Écarts avec le plan
+
+Aucun sur le fond. Les messages de commit portent encore une ligne `Co-authored-by` ajoutée par Cursor. Elle n'est pas dans le texte écrit. Les commits déjà faits ne sont pas réécrits.
 
 ## Questions
 
-Elles sont au § 3 du plan. Celles qui bloquent le code : 1, 3, 4, 5, 6, 7, 9, 10, 12.
+1. Nom du droit qui décoche « public mineur ». Proposition : la direction de l'école. Le nom du droit est à viser avant la migration 0120.
+2. Le juriste dit si l'exemption de consentement tient encore pour le site connecté et l'application. S'il dit non, ces deux surfaces passent à l'accord préalable (désactivées par défaut) et la vitrine reste comme prévu.
 
 ## État laissé
 
-- EXP-10 → plan relu, trois retouches faites, pas visé par le chef.
+- EXP-10 → plan visé par le chef, réponses reportées, pas de code.
 - Branche non poussée.
-- Lot 13u : code déjà sur `feat/mob-ab-c` (`9db68541`), accepté sur le fond par le coordinateur. La suite mobile reste à lui (0,85 Go libres au moment du code).
+- Recette de la version C : lue, elle attend le signal du coordinateur (après le lot 13e). Rien n'est écrit dans `mobile/`.
+- Lot 13u : déjà livré avant cette lecture, accepté sur le fond par le coordinateur.
 
 ## Reste à faire, dans l'ordre
 
-1. Visa du chef sur les trois options des questions 6 et 9, et sur le reste du plan.
-2. Mesure de la mémoire libre du serveur avant toute image.
-3. Le code n'est pas ouvert.
+1. Visa du nom du droit (proposition : la direction de l'école).
+2. Avis du juriste sur l'exemption (§ 9 du plan).
+3. Mesure de la mémoire libre du serveur avant toute image.
+4. Le code n'est pas ouvert.
 
 ## Commandes pour le chef de projet
 
@@ -58,8 +66,12 @@ dans le dossier ..\travaux-planner\exp-10-mesure-audience.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 le plan docs/conception/exploitation/exp-10-mesure-audience.md
 et cette fiche (docs/sessions/2026-12-15-doc-exp-10-mesure-audience.md).
-Fait : plan e7e4d90b, retouches bbf11492, sans code. Questions 1, 3, 4, 5, 6, 7, 9, 10 et 12 bloquent.
-Reste : visa du chef, puis seulement le code.
+Fait : plan e7e4d90b, retouches bbf11492, visa du chef reporté dans 819905c7. Pas de code.
+Retenu : questions 1, 2, 3, 4, 5, 7, 8, 10, 11, 12. Question 6 = option a,
+réglage « public mineur », migration 0120. Question 9 = nous responsables
+pour améliorer Planner, en plus de l'école. L'arabe vient du chef avant la mise en ligne de l'arabe.
+Reste : viser le nom du droit (proposition : la direction), avis du juriste sur l'exemption,
+mémoire libre du serveur, puis seulement le code.
 Règles : pas de code hors du plan visé ; git add du fichier nommé ;
 jamais de git push nu (la branche suivait origin/main) ; suivi.md et decisions.md non modifiés.
 ```
