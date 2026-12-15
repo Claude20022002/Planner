@@ -6,7 +6,7 @@
 | Branche | `doc/vsc-08-etape-4-mobile` |
 | Dossier | `..\travaux-planner\vsc-08-etape-4-mobile` |
 | Rédigé par | agent de Cursor, le 2026-12-15 |
-| **Validé** | en attente du coordinateur (rien sur le téléphone, pas de migration) |
+| **Validé** | **visé par le coordinateur le 15 déc. (fonction S, lecture seule, sans migration ni droit nouveau)** ; le code attend la fusion du serveur et du site |
 
 Plan visé de VSC-08 : `docs/conception/vie-scolaire/vsc-08-evaluations-releves.md` (`bd2b59e9`). Le § 9, point 4, réserve la lecture de la version C à un lot distinct, après le serveur et le site. Ce document ne code rien.
 
@@ -31,12 +31,12 @@ L'étudiant ouvre ses semestres publiés depuis l'application, puis le détail d
 
 ## 3. Questions et réponses
 
-| N° | Question | Proposition | Réponse du chef | Bloque |
+| N° | Question | Proposition | Réponse | Bloque |
 |---|---|---|---|---|
-| 1 | Où vit l'écran ? | Tuile « Résultats » dans Applications, groupe Études, après Examens. Liste `/etudes/resultats`, détail `/etudes/resultat`. Pas un sixième onglet. | | non |
-| 2 | Faut-il « crédits acquis sur crédits possibles » ? | L'API étudiante n'envoie que `credits_acquis`. Le site n'affiche que ce nombre. Même phrase ici. Un total « possibles » serait un champ nouveau, hors de ce lot. | | oui, seulement si le ratio est exigé |
-| 3 | Le titre montre-t-il les identifiants internes ? | Le site écrit le semestre, le niveau et le numéro de contexte, puis tombe sur l'identifiant de filière ou d'année. Pour l'étudiant, les catalogues ne sont pas appelés. Proposition : semestre, niveau et date de publication. `id_contexte` reste le paramètre de route, pas le titre. | | non |
-| 4 | Rien sur le téléphone ? | Confirmé, comme le propose le coordinateur et comme le § 7 ter B2 du plan visé. Pas de cache, pas de file. Sans réseau, aucun chiffre. L'étudiant sans réseau ne voit rien : c'est voulu, le papier reste le chemin hors ligne. | | non |
+| 1 | Où vit l'écran ? | Tuile « Résultats » dans Applications, groupe Études, après Examens. Liste `/etudes/resultats`, détail `/etudes/resultat`. Pas un sixième onglet. | Retenue (coordinateur, 15 déc.) : retire « À venir dans Études : les notes » du commentaire de `rubriques.js`. | non |
+| 2 | Faut-il « crédits acquis sur crédits possibles » ? | L'API étudiante n'envoie que `credits_acquis`. Le site n'affiche que ce nombre. Même phrase ici. Un total « possibles » serait un champ nouveau, hors de ce lot. | Retenue (coordinateur, 15 déc.) : le seul nombre, comme le site. Un ratio serait un choix de produit, à demander au chef s'il le veut. | oui, seulement si le ratio est exigé |
+| 3 | Le titre montre-t-il les identifiants internes ? | Le site écrit le semestre, le niveau et le numéro de contexte, puis tombe sur l'identifiant de filière ou d'année. Pour l'étudiant, les catalogues ne sont pas appelés. Proposition : semestre, niveau et date de publication. `id_contexte` reste le paramètre de route, pas le titre. | Retenue (coordinateur, 15 déc.). | non |
+| 4 | Rien sur le téléphone ? | Confirmé, comme le propose le coordinateur et comme le § 7 ter B2 du plan visé. Pas de cache, pas de file. Sans réseau, aucun chiffre. L'étudiant sans réseau ne voit rien : c'est voulu, le papier reste le chemin hors ligne. | Retenue : conforme au § 7 ter B2 du plan visé (aucune note persistante). | non |
 
 ## 4. Solution
 
