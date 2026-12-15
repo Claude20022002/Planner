@@ -1,3 +1,4 @@
+// Rôle : routes des passations (/api/passations) : rejoindre un quiz, suivre les tentatives, enregistrer les réponses, rendre la copie et lire les médias.
 import express from "express";
 import { authenticateToken } from "../middleware/index.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";
