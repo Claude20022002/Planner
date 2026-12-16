@@ -46,12 +46,15 @@ export function moyennePonderee(lignes, champ) {
     return comparer(poids, zero) > 0 ? diviser(somme, poids) : null;
 }
 
-export function afficherMoyenne({ numerateur, denominateur }) {
-    const centiemes = numerateur * 100n;
-    const releve = 2n * (centiemes % denominateur) >= denominateur;
-    const arrondi = centiemes / denominateur + BigInt(releve);
-    return `${arrondi / 100n}.${String(arrondi % 100n).padStart(2, "0")}`;
+export function afficherArrondi({ numerateur, denominateur }, decimales) {
+    const facteur = 10n ** BigInt(decimales);
+    const valeur = numerateur * facteur;
+    const releve = 2n * (valeur % denominateur) >= denominateur;
+    const arrondi = valeur / denominateur + BigInt(releve);
+    return `${arrondi / facteur}.${String(arrondi % facteur).padStart(decimales, "0")}`;
 }
+
+export const afficherMoyenne = (valeur) => afficherArrondi(valeur, 2);
 
 // Les crédits sont une somme de décimaux finis, sans division ni arrondi.
 export function afficherCredits({ numerateur, denominateur }) {
