@@ -134,7 +134,7 @@ describe('question de classe : « Plus d’actions » (G5-14)', () => {
     await toucher(rendu, 'Plus d’actions');
     expect(bouton(rendu, 'Retirer ma question')).toBeUndefined();
     await toucher(rendu, 'Signaler la question');
-    expect(texteEcrit(rendu)).toContain('Choisissez un motif pour envoyer.');
+    expect(texteEcrit(rendu)).toContain('Choisissez un motif pour envoyer le signalement.');
     await toucher(rendu, 'Comportement');
     const { ErreurApi } = require('../src/api/client');
     mockQuestions.signalerQuestion.mockRejectedValueOnce(new ErreurApi(0, 'brut', 'RESEAU')).mockResolvedValueOnce({ transmis: true });

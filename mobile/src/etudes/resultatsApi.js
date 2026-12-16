@@ -36,7 +36,7 @@ const nombre = (valeur) => {
   return Number.isFinite(n) ? n : null;
 };
 
-/** Moyenne à deux décimales selon la langue. `null` si elle manque : l'écran dit « indisponible ». */
+/** Moyenne à deux décimales selon la langue. `null` si elle manque : l'écran dit qu'il n'y a pas de moyenne. */
 export const formaterMoyenne = (valeur, langue) => {
   const n = nombre(valeur);
   if (n == null) return null;

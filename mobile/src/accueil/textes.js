@@ -21,5 +21,5 @@ const en = {
   nonLue: 'Unread',
   jusquAu: 'Until {{date}}',
   types: { evenement: 'Event', examen: 'Exam', ferie: 'Public holiday', vacances: 'Holidays', stage: 'Internship', ramadan: 'Ramadan', autre: 'No classes that day' },
-  calendrier: 'Academic calendar',
+  calendrier: 'Year calendar',
 };

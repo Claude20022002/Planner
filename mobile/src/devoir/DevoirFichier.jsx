@@ -102,7 +102,7 @@ export default function DevoirFichier() {
                 <ErreurAnnoncee>{erreur}</ErreurAnnoncee>
                 {attente && !copie.envoi ? <BoutonEnvoi titre={t('app.devoirs.renvoyer', { nom: attente.nom })} onPress={() => partir(attente)} /> : null}
                 {attente && !copie.envoi ? (
-                  <Appui onPress={rendre} accessibilityRole="button" className="min-h-12 items-center justify-center rounded-pilule border border-bord px-4">
+                  <Appui onPress={rendre} accessibilityRole="button" className="min-h-12 items-center justify-center rounded-petit border border-bord px-4">
                     <Text className="font-demi text-base text-lettre">{t('app.devoirs.autreFichier')}</Text>
                   </Appui>
                 ) : <BoutonEnvoi titre={t('app.devoirs.rendre')} onPress={rendre} envoi={copie.envoi} />}

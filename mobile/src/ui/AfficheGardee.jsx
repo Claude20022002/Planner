@@ -56,7 +56,7 @@ export default function AfficheGardee({ cle, type, taille, obtenir, libelle, aid
           accessibilityRole="button"
           accessibilityState={{ busy: enCours }}
           accessibilityHint={t('app.pieces.aideMobile')}
-          className="min-h-12 flex-row items-center justify-center gap-2 rounded-pilule bg-accent px-4"
+          className="min-h-12 flex-row items-center justify-center gap-2 rounded-petit bg-accent px-4"
         >
           <Icone de={Download} taille={20} couleur={couleurs.surAccent} />
           <Text className="font-demi text-base text-sur-accent">{enCours ? t('app.pieces.enCours') : t('app.pieces.telecharger', { taille: poids })}</Text>

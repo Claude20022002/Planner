@@ -117,7 +117,7 @@ export default function Jeux() {
                     <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{t('app.jeux.code', { pin: p.pin })}</Text>
                   </View>
                   {p.url ? (
-                    <Appui onPress={() => ouvrir(p)} accessibilityRole="button" accessibilityLabel={`${t('app.jeux.rejoindre')} : ${p.titre}`} className="min-h-12 justify-center rounded-pilule bg-accent px-4">
+                    <Appui onPress={() => ouvrir(p)} accessibilityRole="button" accessibilityLabel={`${t('app.jeux.rejoindre')} : ${p.titre}`} className="min-h-12 justify-center rounded-petit bg-accent px-4">
                       <Text className="font-demi text-base text-sur-accent">{t('app.jeux.rejoindre')}</Text>
                     </Appui>
                   ) : null}

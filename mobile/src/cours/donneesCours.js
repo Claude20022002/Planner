@@ -51,6 +51,37 @@ export const documentsDuCours = (documents, espaces) => {
 export const rangerParType = (documents) =>
   GROUPES_BIBLIOTHEQUE.map((g) => ({ cle: g.cle, documents: (documents ?? []).filter((d) => g.types.includes(d.type)) })).filter((g) => g.documents.length > 0);
 
+const VIDEO_LIEN = /^https?:\/\/(?:www\.)?(?:youtube\.com|youtu\.be|vimeo\.com)\/|\.(?:mp4|webm|mov)(?:[?#]|$)/i;
+
+const typeSupport = (support) => {
+  const lien = support.type === 'lien';
+  if (support.type_mime?.toLowerCase().startsWith('video/') || (lien && VIDEO_LIEN.test(support.url ?? ''))) return 'videos';
+  return lien ? 'liens' : 'documents';
+};
+
+/** Classe les supports publiés, en gardant leur section et leur classe d'origine. */
+export const rangerSupports = (espaces) => ['documents', 'liens', 'videos'].map((type) => ({
+  type,
+  espaces: espaces.map(({ classe, sections }) => ({
+    classe,
+    sections: sections.map((section) => ({
+      ...section,
+      supports: section.supports.filter((support) => typeSupport(support) === type),
+    })).filter((section) => section.supports.length),
+  })).filter((espace) => espace.sections.length),
+})).filter((groupe) => groupe.espaces.length);
+
+/** Résumé des supports visibles. Le serveur donne leurs auteurs, pas les enseignants affectés. */
+export const resumerSupports = (copie) => {
+  const supports = (copie.espaces ?? []).flatMap((e) => e.sections.flatMap((s) => s.supports));
+  const auteurs = new Set();
+  for (const { auteur } of supports) {
+    const nom = [auteur?.prenom, auteur?.nom].filter(Boolean).join(' ').trim();
+    if (nom) auteurs.add(nom);
+  }
+  return { nombre: supports.length + (copie.documents?.length ?? 0), auteurs: [...auteurs] };
+};
+
 const date = (valeur) => {
   const t = valeur ? new Date(valeur).getTime() : NaN;
   return Number.isNaN(t) ? null : t;

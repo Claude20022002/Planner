@@ -1,27 +1,28 @@
-// Rôle : deux sélecteurs, l'année scolaire puis le semestre (ou toute l'année). Rien n'est gardé.
+// Rôle : deux sélecteurs, l'année scolaire puis le semestre, en puces compactes. Rien n'est gardé.
 import { useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { ScrollView, Text } from 'react-native';
 import { aujourdhui } from '../../../shared/dates.js';
 import { planner } from '../api/client';
 import Appui from '../ui/Appui';
 import { choixParDefaut, choixPourAnnee, normaliserAnnees } from './periodesFiltre';
+import FeuilleChoix from './FeuilleChoix';
 
-const puce = (choisi) => (
-  choisi
-    ? 'min-h-12 justify-center rounded-pilule border-2 border-lettre bg-cellule px-4 py-2'
-    : 'min-h-12 justify-center rounded-pilule border border-lettre/40 px-4 py-2'
+const puce = (filtre) => (
+  filtre
+    ? 'min-h-11 flex-row items-center rounded-pilule bg-accent px-3'
+    : 'min-h-11 flex-row items-center rounded-pilule border border-bord bg-cellule px-3'
 );
 
-function Option({ libelle, choisi, onPress }) {
+function Puce({ libelle, filtre, ouvert, onPress }) {
   return (
     <Appui
       onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: choisi }}
+      accessibilityRole="button"
       accessibilityLabel={libelle}
-      className={puce(choisi)}
+      accessibilityState={{ expanded: ouvert, selected: filtre }}
+      className={puce(filtre)}
     >
-      <Text className={choisi ? 'font-demi text-base text-lettre' : 'font-texte text-base text-lettre'}>{libelle}</Text>
+      <Text className={filtre ? 'font-demi text-sm text-sur-accent' : 'font-texte text-sm text-lettre'}>{`${libelle} ▾`}</Text>
     </Appui>
   );
 }
@@ -29,15 +30,25 @@ function Option({ libelle, choisi, onPress }) {
 /**
  * Charge les années. Sans réseau, ou si la liste est vide : rien n'est affiché, `onIndisponible`.
  * `onChoix(choix, annee)` à chaque choix, y compris le défaut.
+ * Une puce ouvre une feuille. Elle est remplie d'accent quand sa valeur n'est pas celle par défaut.
  */
 export default function FiltreAnneeSemestre({ tx, onChoix, onIndisponible, relance = 0 }) {
   const [annees, setAnnees] = useState(null);
   const [choix, setChoix] = useState(null);
+  const [defaut, setDefaut] = useState(null);
   const [jour, setJour] = useState('');
+  const [feuille, setFeuille] = useState(null);
+  const [relanceOuverte, setRelanceOuverte] = useState(relance);
   const auChoix = useRef(onChoix);
   const aLEchec = useRef(onIndisponible);
-  auChoix.current = onChoix;
-  aLEchec.current = onIndisponible;
+  if (relance !== relanceOuverte) {
+    setRelanceOuverte(relance);
+    setFeuille(null);
+  }
+  useEffect(() => {
+    auChoix.current = onChoix;
+    aLEchec.current = onIndisponible;
+  });
 
   useEffect(() => {
     let actif = true;
@@ -46,22 +57,25 @@ export default function FiltreAnneeSemestre({ tx, onChoix, onIndisponible, relan
         const liste = normaliserAnnees(await planner('/calendrier/annees'));
         if (!actif) return;
         const aujourd = aujourdhui();
-        const defaut = choixParDefaut(liste, aujourd);
-        const annee = liste.find((candidat) => candidat.id_annee === defaut.idAnnee) || null;
+        const initial = choixParDefaut(liste, aujourd);
+        const annee = liste.find((candidat) => candidat.id_annee === initial.idAnnee) || null;
         if (!annee) {
           setAnnees([]);
           setChoix(null);
+          setDefaut(null);
           aLEchec.current?.(null);
           return;
         }
         setAnnees(liste);
-        setChoix(defaut);
+        setDefaut(initial);
+        setChoix(initial);
         setJour(aujourd);
-        auChoix.current?.(defaut, annee);
+        auChoix.current?.(initial, annee);
       } catch (erreur) {
         if (!actif) return;
         setAnnees([]);
         setChoix(null);
+        setDefaut(null);
         aLEchec.current?.(erreur);
       }
     })();
@@ -75,41 +89,62 @@ export default function FiltreAnneeSemestre({ tx, onChoix, onIndisponible, relan
   };
   const annee = (annees || []).find((candidat) => candidat.id_annee === choix?.idAnnee);
   if (!annee || !choix) return null;
+
+  const periodeDefaut = choixPourAnnee(annee, jour).idPeriode;
+  const periode = (annee.periodes || []).find((candidat) => candidat.id_periode === choix.idPeriode);
+  const libelleSemestre = periode ? periode.libelle : (tx.tout || tx.touteAnnee);
+  const fermer = () => setFeuille(null);
+  const optionsAnnee = annees.map((candidat) => ({
+    cle: String(candidat.id_annee),
+    libelle: candidat.libelle,
+    choisi: candidat.id_annee === choix.idAnnee,
+    onPress: () => {
+      if (candidat.id_annee !== choix.idAnnee) retenir(choixPourAnnee(candidat, jour));
+    },
+  }));
+  const optionsSemestre = [
+    {
+      cle: 'tout',
+      libelle: tx.touteAnnee,
+      choisi: choix.idPeriode == null,
+      onPress: () => retenir({ idAnnee: choix.idAnnee, idPeriode: null }),
+    },
+    ...(annee.periodes || []).map((candidat) => ({
+      cle: String(candidat.id_periode),
+      libelle: candidat.libelle,
+      choisi: candidat.id_periode === choix.idPeriode,
+      onPress: () => retenir({ idAnnee: choix.idAnnee, idPeriode: candidat.id_periode }),
+    })),
+  ];
+
   return (
-    <View className="gap-3">
-      <View accessibilityRole="radiogroup" accessibilityLabel={tx.annee} className="gap-2">
-        <Text className="font-demi text-base text-lettre">{tx.annee}</Text>
-        <View className="flex-row flex-wrap gap-2">
-          {annees.map((candidat) => (
-            <Option
-              key={String(candidat.id_annee)}
-              libelle={candidat.libelle}
-              choisi={candidat.id_annee === choix.idAnnee}
-              onPress={() => {
-                if (candidat.id_annee !== choix.idAnnee) retenir(choixPourAnnee(candidat, jour));
-              }}
-            />
-          ))}
-        </View>
-      </View>
-      <View accessibilityRole="radiogroup" accessibilityLabel={tx.semestre} className="gap-2">
-        <Text className="font-demi text-base text-lettre">{tx.semestre}</Text>
-        <View className="flex-row flex-wrap gap-2">
-          <Option
-            libelle={tx.touteAnnee}
-            choisi={choix.idPeriode == null}
-            onPress={() => retenir({ idAnnee: choix.idAnnee, idPeriode: null })}
-          />
-          {(annee.periodes || []).map((periode) => (
-            <Option
-              key={String(periode.id_periode)}
-              libelle={periode.libelle}
-              choisi={periode.id_periode === choix.idPeriode}
-              onPress={() => retenir({ idAnnee: choix.idAnnee, idPeriode: periode.id_periode })}
-            />
-          ))}
-        </View>
-      </View>
-    </View>
+    <>
+      <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        <Puce
+          libelle={annee.libelle}
+          filtre={Boolean(defaut) && choix.idAnnee !== defaut.idAnnee}
+          ouvert={feuille === 'annee'}
+          onPress={() => setFeuille((courante) => (courante === 'annee' ? null : 'annee'))}
+        />
+        <Puce
+          libelle={libelleSemestre}
+          filtre={choix.idPeriode !== periodeDefaut}
+          ouvert={feuille === 'semestre'}
+          onPress={() => setFeuille((courante) => (courante === 'semestre' ? null : 'semestre'))}
+        />
+      </ScrollView>
+      <FeuilleChoix
+        visible={feuille === 'annee'}
+        titre={tx.annee}
+        fermer={fermer}
+        options={optionsAnnee}
+      />
+      <FeuilleChoix
+        visible={feuille === 'semestre'}
+        titre={tx.semestre}
+        fermer={fermer}
+        options={optionsSemestre}
+      />
+    </>
   );
 }

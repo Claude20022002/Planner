@@ -55,9 +55,9 @@ const TEXTES = {
     invalide: 'La demande n’a pas été acceptée : une information manque ou n’est pas valide. Vérifiez-la, puis réessayez.',
     anonymise: 'Ce compte ne peut plus faire de demande. Adressez-vous à la scolarité.',
     incompatible: 'Ce retrait n’est plus possible.',
-    horsLigne: 'Hors connexion : la demande ne part pas.',
-    retraitHorsLigne: 'Hors connexion : le retrait ne part pas.',
-    copie: 'Hors connexion : dernière lecture gardée sur ce téléphone.',
+    horsLigne: 'Pas de connexion. La demande ne part pas.',
+    retraitHorsLigne: 'Pas de connexion. Le retrait ne part pas.',
+    copie: 'Pas de connexion. Dernière lecture gardée sur ce téléphone.',
     etats: {
       envoyee: 'Envoyée',
       en_cours: 'En cours',
@@ -69,15 +69,15 @@ const TEXTES = {
     motifs: {
       situation_administrative: 'Situation administrative',
       situation_financiere: 'Situation financière',
-      piece_manquante: 'Pièce manquante',
+      piece_manquante: 'Document manquant',
       autre: 'Autre',
     },
     delai: (n) => `Délai indicatif : ${n} jour${n > 1 ? 's' : ''}.`,
     delivre: (date) => `Délivré le ${date}`,
-    copieA: (heure) => `Hors connexion : dernière lecture à ${heure}.`,
+    copieA: (heure) => `Pas de connexion. Dernière lecture à ${heure}.`,
   },
   en: {
-    scolarite: 'Student office',
+    scolarite: 'Registrar’s office',
     titre: 'My documents',
     aide: 'Certificates and letters you can request',
     vide: 'No request yet. A certificate, a letter? Ask for it here.',
@@ -108,9 +108,9 @@ const TEXTES = {
     invalide: 'The request wasn’t accepted: some information is missing or not valid. Check it, then try again.',
     anonymise: 'This account can no longer make requests. Contact the registrar’s office.',
     incompatible: 'This request can no longer be withdrawn.',
-    horsLigne: 'No connection: the request is not sent.',
-    retraitHorsLigne: 'No connection: the withdrawal is not sent.',
-    copie: 'No connection: last copy kept on this phone.',
+    horsLigne: 'No connection. The request is not sent.',
+    retraitHorsLigne: 'No connection. The withdrawal is not sent.',
+    copie: 'No connection. Last copy kept on this phone.',
     etats: {
       envoyee: 'Sent',
       en_cours: 'In progress',
@@ -127,7 +127,7 @@ const TEXTES = {
     },
     delai: (n) => `Indicative delay: ${n} day${n > 1 ? 's' : ''}.`,
     delivre: (date) => `Issued on ${date}`,
-    copieA: (heure) => `No connection: last copy at ${heure}.`,
+    copieA: (heure) => `No connection. Last copy at ${heure}.`,
   },
 };
 

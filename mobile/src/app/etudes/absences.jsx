@@ -9,21 +9,24 @@ import { ErreurApi } from '../../api/client';
 import Ecran, { Message } from '../../board/Ecran';
 import { mettreEnForme } from '../../etudes/absences';
 import { dateCourte } from '../../etudes/format';
+import Diagrammes from '../../etudes/Diagrammes';
 import { diagrammesDepuisResume } from '../../etudes/diagrammesAbsences';
 import FiltreAnneeSemestre from '../../etudes/FiltreAnneeSemestre';
+import ListeMois from '../../etudes/ListeMois';
+import SyntheseAbsences from '../../etudes/SyntheseAbsences';
 import { phrasesEcran, peutReessayer } from '../../etudes/justificatifsC';
 import { bornesAbsence, suivreChoix } from '../../etudes/periodesFiltre';
 import { estHorsLigne } from '../../etudes/resultatsApi';
 import { remplir, textesEtudes } from '../../etudes/textes';
 import { mesAbsences, mesDepots, retirerDepot } from '../../justificatifs/api';
-import Diagrammes from '../../etudes/Diagrammes';
-import LigneAbsence from '../../etudes/LigneAbsence';
 import {
   SEANCES_MAX, basculer as basculerSelection, cleErreur, cochable, fonctionFermee,
 } from '../../justificatifs/regles';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
+import Groupe from '../../ui/Groupe';
+import PastilleStatut from '../../ui/PastilleStatut';
 import { couleursRoue } from '../../ui/rafraichir';
 import { SqueletteListe } from '../../ui/Squelette';
 import { revenirVersApplications } from '../../navigation/applications';
@@ -36,10 +39,12 @@ export default function EcranAbsences() {
   const { i18n, t } = useTranslation();
   const { couleurs } = useTheme();
   const { width, fontScale } = useWindowDimensions();
+  const empile = width < 360 || (fontScale || 1) >= 2;
   const margeBas = useSafeAreaInsets().bottom;
   const tx = phrasesEcran(t, i18n.language);
-  const filtreTx = textesEtudes(i18n.language).filtre;
-  const empile = width < 360 || (fontScale || 1) >= 2;
+  const etudes = textesEtudes(i18n.language);
+  const filtreTx = etudes.filtre;
+  const absTx = etudes.absences;
   const eteinteRef = useRef(false);
   const deja = useRef(false);
   const bornesRef = useRef(null);
@@ -153,7 +158,6 @@ export default function EcranAbsences() {
     else setEssai((n) => n + 1);
   };
 
-  const figures = resume ? diagrammesDepuisResume(resume) : null;
   const vide = Boolean(resume && resume.totalAbsences === 0 && !etat.chargement && !etat.erreur && !etat.eteinte);
   const peutJoindre = !etat.eteinte && selection.length > 0 && selection.length <= SEANCES_MAX;
 
@@ -170,67 +174,72 @@ export default function EcranAbsences() {
           <RefreshControl refreshing={etat.rafraichit} onRefresh={surTirer} {...couleursRoue(couleurs)} />
         )}
       >
-        <FiltreAnneeSemestre key={essai} tx={filtreTx} onChoix={auChoix} onIndisponible={sansFiltre} />
-        {bornes?.tronquee ? <Message>{remplir(filtreTx.periodeLongue, { date: dateCourte(bornes.au, i18n.language) })}</Message> : null}
-        {envoye ? <Message>{tx.envoye}</Message> : null}
-        {etat.eteinte ? <Message>{tx.eteinte}</Message> : null}
-        {etat.horsLigne && !resume ? <Message>{tx.listeHorsLigne}</Message> : null}
-        {etat.chargement && !resume ? <SqueletteListe nombre={3} libelle={tx.chargement} /> : null}
-        {etat.erreur && !resume && peutReessayer(etat.eteinte) ? (
-          <View className="gap-3">
-            <Message>{tx.echec}</Message>
-            <Appui onPress={() => charger(false)} haptique accessibilityRole="button" accessibilityLabel={tx.reessayer} exterieur="self-start" className="rounded-pilule bg-accent px-4 py-3">
-              <Text className="font-demi text-base text-sur-accent">{tx.reessayer}</Text>
-            </Appui>
-          </View>
-        ) : null}
-        {message ? <Message>{message}</Message> : null}
-        {resume && !etat.eteinte ? (
+        {etat.eteinte ? <Message>{tx.eteinte}</Message> : (
           <>
-            {vide ? <Message>{bornes ? textesEtudes(i18n.language).absences.videPeriode : tx.vide}</Message> : null}
-            <Diagrammes figures={figures} tx={tx} langue={i18n.language} couleurs={couleurs} empile={empile} />
-            {resume.absences.some(cochable) ? (
-              <Text className="font-texte text-base text-lettre">{t('app.justificatifs.intro')}</Text>
+            <FiltreAnneeSemestre key={essai} tx={filtreTx} onChoix={auChoix} onIndisponible={sansFiltre} />
+            {bornes?.tronquee ? <Message>{remplir(filtreTx.periodeLongue, { date: dateCourte(bornes.au, i18n.language) })}</Message> : null}
+            {envoye ? <Message>{tx.envoye}</Message> : null}
+            {etat.horsLigne && !resume ? <Message>{tx.listeHorsLigne}</Message> : null}
+            {etat.chargement && !resume ? <SqueletteListe nombre={3} libelle={tx.chargement} /> : null}
+            {etat.erreur && !resume && peutReessayer(etat.eteinte) ? (
+              <View className="gap-3">
+                <Message>{tx.echec}</Message>
+                <Appui onPress={() => charger(false)} haptique accessibilityRole="button" accessibilityLabel={tx.reessayer} className="min-h-12 items-center justify-center rounded-petit bg-accent px-4">
+                  <Text className="font-demi text-base text-sur-accent">{tx.reessayer}</Text>
+                </Appui>
+              </View>
             ) : null}
-            {resume.absences.map((absence) => (
-              <LigneAbsence
-                key={absence.id}
-                absence={absence}
-                coche={selection.includes(absence.id)}
-                langue={i18n.language}
-                tx={tx}
-                onPress={() => basculer(absence)}
-              />
-            ))}
-            <Text className="font-demi text-base text-lettre">{tx.mesDepots}</Text>
-            {depots.length === 0 ? <Message>{tx.aucunDepot}</Message> : null}
-            {depots.map((depot) => {
-              const motif = depot.motif_refus ? String(depot.motif_refus) : '';
-              const date = dateCourte(depot.depose_le, i18n.language);
-              const nombre = t('app.justificatifs.absencesCouvertes', { count: depot.seances.length });
-              const resumeDepot = [date && t('app.justificatifs.depose', { date }), nombre].filter(Boolean).join(', ');
-              return (
-                <View key={depot.id} className="gap-2 rounded-petit bg-cellule px-4 py-3">
-                  <Text className="font-texte text-base text-lettre">{resumeDepot}</Text>
-                  <Text className="font-texte text-base text-lettre">{depot.statut === 'en_attente' ? tx.enAttente : tx.traite}</Text>
-                  {motif ? <Text className="font-texte text-sm text-lettre">{motif}</Text> : null}
-                  {depot.statut === 'en_attente' ? (
-                    <Appui
-                      onPress={() => demanderRetrait(depot)}
-                      disabled={retrait === depot.id}
-                      accessibilityRole="button"
-                      accessibilityLabel={tx.retirer}
-                      exterieur="self-start"
-                      className="min-h-[44px] justify-center rounded-pilule border border-lettre px-4 py-2"
-                    >
-                      <Text className="font-demi text-base text-lettre">{tx.retirer}</Text>
-                    </Appui>
-                  ) : null}
-                </View>
-              );
-            })}
+            {message ? <Message>{message}</Message> : null}
+            {resume ? (
+              <>
+                {vide ? <Message>{bornes ? absTx.videPeriode : tx.vide}</Message> : null}
+                {resume.absences.length ? <SyntheseAbsences absences={resume.absences} tx={absTx} langue={i18n.language} /> : null}
+                <Diagrammes figures={diagrammesDepuisResume(resume)} tx={absTx} langue={i18n.language} couleurs={couleurs} empile={empile} />
+                {resume.absences.some(cochable) ? (
+                  <Text className="font-texte text-base text-lettre">{absTx.intro}</Text>
+                ) : null}
+                <ListeMois
+                  absences={resume.absences}
+                  langue={i18n.language}
+                  tx={tx}
+                  moisInconnu={absTx.moisInconnu}
+                  selection={selection}
+                  onPress={basculer}
+                />
+                <Text className="font-demi text-base text-lettre">{tx.mesDepots}</Text>
+                {depots.length === 0 ? <Message>{tx.aucunDepot}</Message> : (
+                  <Groupe classe="">
+                    {depots.map((depot) => {
+                      const motif = depot.motif_refus ? String(depot.motif_refus) : '';
+                      const date = dateCourte(depot.depose_le, i18n.language);
+                      const nombre = t('app.justificatifs.absencesCouvertes', { count: depot.seances.length });
+                      const resumeDepot = [date && t('app.justificatifs.depose', { date }), nombre].filter(Boolean).join(', ');
+                      return (
+                        <View key={depot.id} className="gap-2 px-4 py-3">
+                          <Text className="font-texte text-base text-lettre">{resumeDepot}</Text>
+                          <PastilleStatut>{depot.statut === 'en_attente' ? tx.enAttente : tx.traite}</PastilleStatut>
+                          {motif ? <Text className="font-texte text-sm text-lettre">{motif}</Text> : null}
+                          {depot.statut === 'en_attente' ? (
+                            <Appui
+                              onPress={() => demanderRetrait(depot)}
+                              disabled={retrait === depot.id}
+                              accessibilityRole="button"
+                              accessibilityLabel={tx.retirer}
+                              exterieur="self-start"
+                              className="min-h-[44px] justify-center rounded-petit border border-bord px-4"
+                            >
+                              <Text className="font-demi text-base text-lettre">{tx.retirer}</Text>
+                            </Appui>
+                          ) : null}
+                        </View>
+                      );
+                    })}
+                  </Groupe>
+                )}
+              </>
+            ) : null}
           </>
-        ) : null}
+        )}
       </ScrollView>
       {peutJoindre ? (
         <View className="gap-2 border-t border-lettre/20 bg-fond px-4 pt-3" style={{ paddingBottom: margeBas + 12 }}>
@@ -242,7 +251,7 @@ export default function EcranAbsences() {
             haptique
             accessibilityRole="button"
             accessibilityLabel={tx.joindre}
-            className="min-h-[44px] items-center justify-center rounded-pilule bg-accent px-4 py-3"
+            className="min-h-[44px] items-center justify-center rounded-petit bg-accent px-4"
           >
             <Text className="font-demi text-base text-sur-accent">{tx.joindre}</Text>
           </Appui>

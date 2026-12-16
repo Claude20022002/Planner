@@ -67,7 +67,7 @@ export default function QuestionPartie({ question: q, mode, finLe, repondre, tem
   };
 
   const valider = (envoi, desactive = false) => (
-    <Appui onPress={envoi} disabled={desactive} accessibilityRole="button" className={`mt-2 min-h-12 items-center justify-center rounded-pilule bg-accent px-4 ${desactive ? 'opacity-50' : ''}`}>
+    <Appui onPress={envoi} disabled={desactive} accessibilityRole="button" className={`mt-2 min-h-12 items-center justify-center rounded-petit bg-accent px-4 ${desactive ? 'opacity-50' : ''}`}>
       <Text className="font-gras text-lg text-sur-accent">{t('app.quiz.valider')}</Text>
     </Appui>
   );

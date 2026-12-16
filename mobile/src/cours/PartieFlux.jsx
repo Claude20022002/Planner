@@ -30,7 +30,7 @@ function Ligne({ element, tx, langue, onPress }) {
 
 function Bouton({ libelle, onPress }) {
   return (
-    <Appui onPress={onPress} accessibilityRole="button" accessibilityLabel={libelle} exterieur="self-start" className="min-h-12 justify-center">
+    <Appui onPress={onPress} accessibilityRole="button" accessibilityLabel={libelle} exterieur="self-start" className="min-h-12 justify-center rounded-petit">
       <Text className="font-demi text-base text-accent">{libelle}</Text>
     </Appui>
   );

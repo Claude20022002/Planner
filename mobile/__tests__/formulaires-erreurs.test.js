@@ -46,14 +46,14 @@ test('idée : toutes les erreurs d\'un coup, chacune sous son champ, et la saisi
   expect(sous(rendu, 'Titre')).toBe('Le titre compte de 5 à 150 caractères.');
   expect(sous(rendu, 'Description')).toBe('La description compte de 30 à 2 000 caractères.');
   expect(sous(rendu, 'Durée en semaines')).toBe('La durée va de 2 à 52 semaines.');
-  expect(texteEcrit(rendu)).toContain('3 champs à corriger.');
+  expect(texteEcrit(rendu)).toContain('Corrigez les 3 champs indiqués.');
   expect(champ(rendu, 'Titre').props.value).toBe('Abc');
   expect(mockApi.deposerIdee).not.toHaveBeenCalled();
 
   // Corriger un champ n'efface que son erreur
   await ecrire(rendu, 'Titre', 'Un vrai titre');
   expect(sous(rendu, 'Titre')).toBeUndefined();
-  expect(texteEcrit(rendu)).toContain('2 champs à corriger.');
+  expect(texteEcrit(rendu)).toContain('Corrigez les 2 champs indiqués.');
 });
 
 test('convention : les dates se choisissent, et chaque manque se lit sous le champ en cause', async () => {
@@ -93,7 +93,7 @@ test('retour de stage : « Publier » reste actif et dit tout ce qui manque', as
   const lu = texteEcrit(rendu);
   expect(lu).toContain('Choisissez une note, de 1 à 5 étoiles.');
   expect(lu).toContain('Votre accord est nécessaire pour publier ce retour.');
-  expect(lu).toContain('4 champs à corriger.');
+  expect(lu).toContain('Corrigez les 4 champs indiqués.');
   expect(mockApi.partagerStage).not.toHaveBeenCalled();
 });
 
@@ -146,7 +146,7 @@ test('alertes refusées par le téléphone : l\'écran le dit et ouvre les régl
   const { Linking } = require('react-native');
   const ouvrir = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
   const rendu = await monter(require('../src/compte/GroupeAlertes').default);
-  expect(texteEcrit(rendu)).toContain('Les alertes sont coupées dans les réglages du téléphone.');
+  expect(texteEcrit(rendu)).toContain('Les notifications sont coupées dans les réglages du téléphone.');
   await toucher(rendu, 'Ouvrir les réglages');
   expect(ouvrir).toHaveBeenCalled();
 });

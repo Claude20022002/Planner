@@ -29,11 +29,12 @@ beforeEach(() => i18n.changeLanguage('fr'));
 test('un envoi réussi se lit une seule fois, sur le seul écran où l’on revient', async () => {
   const { laisserMessage } = require('../src/ui/messageLaisse');
   laisserMessage('stage', i18n.t('app.stage.merci'));
-  expect(simple(await monter(require('../src/app/idees/index').default))).not.toContain('Retour publié');
-  expect(simple(await monter(require('../src/app/stage/index').default))).toContain('Retour publié. Il paraît dans la Bibliothèque.');
-  expect(simple(await monter(require('../src/app/stage/index').default))).not.toContain('Retour publié');
+  const confirmationStage = 'Votre retour est publié dans la Bibliothèque.';
+  expect(simple(await monter(require('../src/app/idees/index').default))).not.toContain(confirmationStage);
+  expect(simple(await monter(require('../src/app/stage/index').default))).toContain(confirmationStage);
+  expect(simple(await monter(require('../src/app/stage/index').default))).not.toContain(confirmationStage);
   laisserMessage('idees', i18n.t('app.idee.merci'));
-  expect(simple(await monter(require('../src/app/idees/index').default))).toContain('Idée envoyée. Elle paraît dans la Bibliothèque.');
+  expect(simple(await monter(require('../src/app/idees/index').default))).toContain('Votre idée apparaît dans la liste des idées de projet.');
 });
 
 test('une salle encore inconnue se dit, sans tiret ni point d’interrogation', async () => {
@@ -62,7 +63,7 @@ test('scan réussi : la période se lit en mots', async () => {
   mockPlanner.mockResolvedValueOnce({ deja: false, seance: { cours: 'Cours fictif', heure_debut: '08:30', heure_fin: '10:00', salle: 'B12' } });
   const rendu = await monter(require('../src/app/scanner').default);
   await act(async () => rendu.root.findByType('Camera').props.onBarcodeScanned({ data: 'fictif' }));
-  expect(simple(rendu)).toContain('C’est noté : votre présence est enregistrée.');
+  expect(simple(rendu)).toContain('Votre présence est enregistrée.');
   expect(simple(rendu)).toContain('De 8 h 30 à 10 h');
 });
 
