@@ -39,6 +39,11 @@ const Connexion = lazy(() => import('./pages/Connexion'));
 const Accueil = lazy(() => import('./pages/Accueil'));
 const Annonces = lazy(() => import('./pages/Annonces'));
 const ProjetsFiliere = lazy(() => import('./pages/ProjetsFiliere'));
+const EvaluationsMaquette = lazy(() => import('./pages/EvaluationsMaquette'));
+const EvaluationsGestion = lazy(() => import('./pages/EvaluationsGestion'));
+const EvaluationsJury = lazy(() => import('./pages/EvaluationsJury'));
+const EvaluationsSaisie = lazy(() => import('./pages/EvaluationsSaisie'));
+const MesResultats = lazy(() => import('./pages/MesResultats'));
 // Offres de stage (STA-01) : la liste et le formulaire, puis la fiche partagée sans compte
 const OffresStage = lazy(() => import('./pages/offres-stage/OffresStage'));
 const OffreStagePublique = lazy(() => import('./pages/OffreStagePublique'));
@@ -322,6 +327,15 @@ export default function App() {
               <AppPage><ProjetsFiliere /></AppPage>
             </PrivateRoute>
           } />
+          {[
+            ['/evaluations/maquette/:id?', 'notes.maquette.ecrire', EvaluationsMaquette],
+            ['/evaluations/gestion/:id?', 'notes.lire.gestion', EvaluationsGestion],
+            ['/evaluations/jury/:id?', 'notes.lire.gestion', EvaluationsJury],
+            ['/evaluations/saisie/:contexte?/:id?', 'notes.saisir', EvaluationsSaisie],
+            ['/mes-resultats/:id?', 'notes.lire.siennes', MesResultats],
+          ].map(([path, droit, Page]) => (
+            <Route key={path} path={path} element={<PrivateRoute requiredDroit={droit}><AppPage><Page /></AppPage></PrivateRoute>} />
+          ))}
           <Route path="/offres-stage" element={
             <PrivateRoute>
               <AppPage><OffresStage /></AppPage>
