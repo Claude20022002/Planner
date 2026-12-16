@@ -208,5 +208,6 @@ export default {
   datePapierInvalide: "أدخل تاريخ تسليم العمل، على ألا يتجاوز اليوم.",
   papierConflit: "أُغلق التسليم الورقي أو تأكّد تسليم سابق. راجع تسليمات المرحلة.",
   papierEnregistre: "تم إثبات التسليم الورقي.",
+  attestePar: "أثبت التسليم",
   remiseAttestee: "سُلّم ورقيًا في {{date}} · أثبته المشرف رقم {{id}}.",
 };

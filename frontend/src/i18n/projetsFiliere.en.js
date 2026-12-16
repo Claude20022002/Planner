@@ -208,5 +208,6 @@ export default {
   datePapierInvalide: "Enter the date the work was handed in, no later than today.",
   papierConflit: "Paper submissions have closed or work is already confirmed. Check the milestone's submissions.",
   papierEnregistre: "Paper submission recorded.",
+  attestePar: "Recorded by",
   remiseAttestee: "Handed in on paper on {{date}} · recorded by supervisor no. {{id}}.",
 };

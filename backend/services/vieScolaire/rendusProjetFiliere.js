@@ -2,7 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { QueryTypes } from "sequelize";
 import { requete } from "../../models/acces.js";
-import { FichierRenduProjetFiliere, RenduProjetFiliere } from "../../models/index.js";
+import { FichierRenduProjetFiliere, RenduProjetFiliere, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { avecLivrables, consignerProjet } from "./accesProjetFiliere.js";
 import { depotsOuverts, lireJalonsLivrables, verifierCloture } from "./configurationLivrablesProjet.js";
@@ -147,6 +147,23 @@ const equipesSansRendu = async (idProjet, idJalon, { page, limite }, transaction
     return { total: Number(total), equipes };
 };
 
+const metadonneesSuivi = async (rendus, transaction) => {
+    const ids = new Set();
+    for (const rendu of rendus) {
+        if (rendu.id_etudiant != null) ids.add(rendu.id_deposant);
+        if (rendu.id_encadrant != null) ids.add(rendu.id_encadrant);
+    }
+    const personnes = ids.size ? await Users.findAll({
+        where: { id_user: [...ids], anonymise_le: null }, attributes: ["id_user", "prenom", "nom"], raw: true, transaction,
+    }) : [];
+    const noms = new Map(personnes.map(({ id_user, prenom, nom }) => [id_user, { prenom, nom }]));
+    return rendus.map((rendu) => ({
+        ...metadonnees(rendu),
+        ...(rendu.id_etudiant != null && { deposant: noms.get(rendu.id_deposant) ?? null }),
+        ...(rendu.canal === "papier" && { attestant: noms.get(rendu.id_encadrant) ?? null }),
+    }));
+};
+
 export const listerRendus = (user, id, idJalon, pagination) => avecLivrables(user, id, false, async (acces) => {
     await exiger(acces, acces.droits.suiviPrive);
     await cibleJalon(acces, idJalon);
@@ -166,7 +183,7 @@ export const listerRendus = (user, id, idJalon, pagination) => avecLivrables(use
         where: { id_projet: id, id_jalon: idJalon, ...(etat && { retard: etat === "en_retard" }) },
         include: inclureFichier(), order: [["id_rendu", "ASC"]], limit: limite, offset: (page - 1) * limite, transaction,
     });
-    return { page, limite, total: count, rendus: rows.map(metadonnees) };
+    return { page, limite, total: count, rendus: await metadonneesSuivi(rows, transaction) };
 });
 
 export const lireOctetsRendu = (user, id, idJalon, idRendu, contexte) => avecLivrables(user, id, false, async (acces) => {

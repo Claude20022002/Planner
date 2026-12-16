@@ -208,5 +208,6 @@ export default {
   datePapierInvalide: "Indiquez la date à laquelle le travail a été remis, au plus tard aujourd’hui.",
   papierConflit: "La remise papier est close ou un rendu est déjà confirmé. Vérifiez le suivi du jalon.",
   papierEnregistre: "Remise papier attestée.",
+  attestePar: "Remise attestée par",
   remiseAttestee: "Remis sur papier le {{date}} · attestation de l’encadrant n° {{id}}.",
 };

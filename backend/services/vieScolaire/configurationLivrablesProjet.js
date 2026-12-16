@@ -46,7 +46,7 @@ export const configPour = async (projet, jalons, droits, transaction) => {
         capacites: {
             configurer: droits.gere, regler_equipes: droits.encadrant && mode_livrable === "groupe",
             suivre_rendus: droits.suiviPrive, corriger_equipes: droits.encadrant && mode_livrable === "groupe",
-            attester_papier: droits.encadrant, etudiant_cible: droits.etudiant,
+            attester_papier: droits.encadrant && droits.publie, etudiant_cible: droits.etudiant,
         },
         ...(droits.etudiant && mode_livrable === "groupe" && { id_equipe: equipe?.id_equipe ?? null }),
     };

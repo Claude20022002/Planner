@@ -43,7 +43,7 @@ beforeAll(async () => {
 beforeEach(resetRateLimiters);
 afterAll(closeDatabase);
 
-const creer = async ({ groupe = false, type = "lien", dates = [jourRelatif(4)], garder = false } = {}) => {
+const creer = async ({ groupe = false, type = "lien", dates = [jourRelatif(4)], garder = false, publier = true } = {}) => {
     const { body: p } = await sessions.admin.send("post", BASE_PROJETS, {
         id_filiere: classe.fixture.filiere.id_filiere, id_annee: annee.id_annee, id_cours: classe.fixture.cours.id_cours,
         id_encadrant_principal: classe.prof.id_user, titre: "Projet fictif", garder, groupes: [classe.fixture.groupe.id_groupe],
@@ -53,7 +53,7 @@ const creer = async ({ groupe = false, type = "lien", dates = [jourRelatif(4)], 
         mode_livrable: groupe ? "groupe" : "individuel",
         jalons: p.jalons.map(({ id_jalon }) => ({ id_jalon, type_livrable: type })),
     }).expect(200);
-    return (await sessions.admin.send("patch", projetUrl(p), { etat: "publie" }).expect(200)).body;
+    return publier ? (await sessions.admin.send("patch", projetUrl(p), { etat: "publie" }).expect(200)).body : p;
 };
 
 const lien = (session, p, condition = { "If-None-Match": "*" }, rang, url = "https://example.test/rendu") =>
@@ -100,8 +100,11 @@ test("composition exacte, exclusion concurrente, correction et rôles distincts"
 });
 
 test("versions conditionnelles, cibles révoquées, jalons conservés et attestation séparée", async () => {
-    const p = await creer({ dates: [jourRelatif(-1), jourRelatif(2)] });
-    const url = projetUrl(p);
+    const brouillon = await creer({ dates: [jourRelatif(-1), jourRelatif(2)], publier: false });
+    const url = projetUrl(brouillon);
+    expect((await sessions.encadrant.get(url).expect(200)).body.livrables.capacites.attester_papier).toBe(false);
+    const { body: p } = await sessions.admin.send("patch", url, { etat: "publie" }).expect(200);
+    expect((await sessions.encadrant.get(url).expect(200)).body.livrables.capacites.attester_papier).toBe(true);
     const rendu = `${jalonUrl(p)}/mon-rendu`;
     await anonymous().get(rendu).expect(401);
     await lien(sessions.a, p, {}).expect(428);
@@ -129,6 +132,13 @@ test("versions conditionnelles, cibles révoquées, jalons conservés et attesta
     const atteste = await sessions.encadrant.send("put", papier, attestation).expect(200);
     expect(atteste.body).toMatchObject({ canal: "papier", id_encadrant: classe.prof.id_user, remis_le: jourRelatif(0), fichier: null });
     await sessions.encadrant.send("put", papier, { ...attestation, remis_le: jourRelatif(-1) }).expect(409);
+    const suiviPapier = `${jalonUrl(p, 1)}/rendus`;
+    const { body: suiviPrive } = await sessions.encadrant.get(suiviPapier).expect(200).expect("Cache-Control", "private, no-store");
+    const nomDe = ({ prenom, nom }) => ({ prenom, nom });
+    expect(suiviPrive.rendus.map(({ deposant, attestant }) => ({ deposant, attestant })))
+        .toEqual([{ deposant: nomDe(classe.etuTd1), attestant: nomDe(classe.prof) }]);
+    await sessions.gestion.get(suiviPapier).expect(403);
+    expect((await sessions.gestion.get(url).expect(200)).body.livrables.suivi).toEqual({ equipes: 0, rendus: 2, retards: 1, papier: 1 });
 
     await RoleCompte.create({ id_user: classe.profTd2.id_user, role: "etudiant" });
     try {
@@ -140,7 +150,8 @@ test("versions conditionnelles, cibles révoquées, jalons conservés et attesta
     await Appartenir.destroy({ where: { id_user_etudiant: classe.etuTd1.id_user, id_groupe: classe.td1.id_groupe } });
     try {
         await sessions.a.get(rendu).expect(404);
-        await sessions.resp.get(`${jalonUrl(p)}/rendus?etat=en_retard`).expect(200);
+        const { body: suiviNumerique } = await sessions.resp.get(`${jalonUrl(p)}/rendus?etat=en_retard`).expect(200);
+        expect(suiviNumerique.rendus[0].deposant).toEqual(nomDe(classe.etuTd1));
         await classe.prof.update({ actif: false });
         await sessions.encadrant.get(`${jalonUrl(p)}/rendus`).expect(403);
     } finally {

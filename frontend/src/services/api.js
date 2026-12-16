@@ -1,8 +1,8 @@
 /**
  * Service API centralisé pour communiquer avec le backend
  */
-import axios from 'axios';
 import { fetchAll } from '../utils/fetchAll';
+import { envoyerRenduXHR } from './rendusProjet';
 
 // Même origine que le frontend : proxy Vite en dev, nginx en production
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
@@ -367,23 +367,17 @@ export const evenementAPI = {
 const cheminProjet = (id) => `/projets-filiere/${id}`;
 const cheminRendu = (id, jalon) => `${cheminProjet(id)}/jalons/${jalon}`;
 
-// XHR permet de suivre les octets envoyés et d'arrêter le transfert.
 async function envoyerRendu(id, jalon, corps, entetes, signal, surProgression) {
-    const csrf = await ensureCsrfToken();
-    const envoyer = (jeton) => axios.put(`${API_BASE_URL}${cheminRendu(id, jalon)}/mon-rendu`, corps, {
-        adapter: 'xhr', withCredentials: true, signal,
-        headers: { ...entetes, ...(jeton && { 'X-CSRF-Token': jeton }) },
-        onUploadProgress: ({ loaded, total }) => surProgression(total ? Math.round(100 * loaded / total) : null),
-    });
-    let reponse;
+    const url = `${API_BASE_URL}${cheminRendu(id, jalon)}/mon-rendu`;
+    const envoyer = async () => envoyerRenduXHR(url, corps, entetes, await ensureCsrfToken(), signal, surProgression);
+    signal?.throwIfAborted();
     try {
-        reponse = await envoyer(csrf);
+        return await envoyer();
     } catch (erreur) {
-        if (signal.aborted || erreur.response?.status !== 401 || !REFRESH_CODES.has(erreur.response?.data?.code)) throw erreur;
-        await request('/auth/refresh', { method: 'POST' });
-        reponse = await envoyer(await ensureCsrfToken());
+        if (signal?.aborted || erreur.status !== 401 || !REFRESH_CODES.has(erreur.code)) throw erreur;
+        await request('/auth/refresh', { method: 'POST', signal });
+        return envoyer();
     }
-    return { rendu: reponse.data, etag: reponse.headers.etag };
 }
 
 // Projets de filière, pièces privées et livrables par jalon.

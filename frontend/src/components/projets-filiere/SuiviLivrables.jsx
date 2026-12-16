@@ -63,15 +63,17 @@ function ResultatsSuivi({ projet, jalon, etat, annoncer }) {
         const cle = ligne.id_rendu ?? ligne.id_equipe ?? ligne.id_etudiant;
         const groupe = ligne.id_equipe != null;
         const nom = groupe ? t('projetsFiliere.numeroEquipe', { id: ligne.id_equipe })
-          : nomEncadrant(ligne) || t('projetsFiliere.numeroEtudiant', { id: ligne.id_etudiant });
+          : nomEncadrant(ligne.deposant ?? ligne) || t('projetsFiliere.numeroEtudiant', { id: ligne.id_etudiant });
+        const attestant = nomEncadrant(ligne.attestant);
         return <Stack component="li" spacing={1} key={cle} sx={{ overflowWrap: 'anywhere' }}>
           <Typography><bdi>{nom}</bdi>{' · '}{t(`projetsFiliere.etat_${ligne.etat ?? etat}`)}</Typography>
           {ligne.id_rendu && <RenduConfirme id={id} jalon={jalon} rendu={ligne} />}
+          {attestant && <Typography>{t('projetsFiliere.attestePar')}{' '}<bdi>{attestant}</bdi></Typography>}
           {groupe && (equipe === cle
             ? <EquipeSuivie key={ligne.id_equipe} projet={projet} idEquipe={ligne.id_equipe}
               correction={ouverts && etat === 'a_rendre' && projet.livrables.capacites.corriger_equipes} fermer={() => setEquipe(null)} />
             : <Box><Button sx={cible} onClick={() => setEquipe(cle)}>{t('projetsFiliere.voirEquipe', { id: ligne.id_equipe })}</Button></Box>)}
-          {ouverts && projet.etat !== 'brouillon' && etat === 'a_rendre' && projet.livrables.capacites.attester_papier && (papier === cle
+          {ouverts && etat === 'a_rendre' && projet.livrables.capacites.attester_papier && (papier === cle
             ? <AttestationPapier id={id} jalon={jalon} cibleRemise={groupe ? { id_equipe: cle } : { id_etudiant: cle }}
               annuler={() => setPapier(null)} terminer={() => {
                 setPapier(null);
