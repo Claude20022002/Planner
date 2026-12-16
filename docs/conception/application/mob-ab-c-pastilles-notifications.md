@@ -7,7 +7,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) · version C, hors chantier (demande du chef, 16 déc. 2026) |
 | Branche | `doc/mob-ab-c-pastilles` (ce plan). Le code viendra sur deux autres branches, § 5. |
 | Rédigé par | agent de Cursor, le 2026-12-16 |
-| **Validé** | en attente |
+| **Validé** | par le coordinateur le 2026-12-16 vers 7 h 50 (fonction M sans migration ; question 1 répondue par le chef) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -80,11 +80,11 @@ Les notifications de devoirs (« Nouveau devoir », « Devoir corrigé ») sont 
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Planning, Annonces et Activités n'ont pas de tuile. Où va leur nombre ? | Planning : pastille sur l'onglet Planning de la barre. Annonces : pas de pastille, la cloche les compte déjà ; ouvrir une annonce marque déjà l'alerte liée. Activités : pas de pastille (le scan ouvre le jeu) ; ouvrir la partie ou les résultats marque le module lu. Les tuiles Cours, Examens, Absences et Documents portent leur nombre. Pas de nouvelle grille sur Aujourd'hui. | | oui, pour l'application |
-| 2 | La cloche reste-t-elle à « 99+ », alors que les pastilles nouvelles passent à « 9+ » ? | Oui. « 9+ » est pour la pastille petite, sur un logo de 56 px. La cloche, déjà livrée, reste à « 99+ ». Le lecteur d'écran dit le nombre entier partout, jamais « 9+ ». | | non |
-| 3 | Hors réseau, ouvrir un module marque-t-il les alertes ? | Non. Comme le fil aujourd'hui : rien n'est envoyé, la pastille reste. Pas de file d'attente dans ce lot. Au retour du réseau, la prochaine lecture recale. | | non |
-| 4 | Une lecture faite seulement sur le site laisse l'icône en retard. Faut-il un envoi silencieux pour la recaler ? | Non. L'ouverture de l'application recale, comme le chef l'a dit. Un envoi sans texte ferait une notification de plus, ou un second canal. | | non |
-| 5 | Combien d'identifiants la route qui marque un module accepte-t-elle en une fois ? | 100. Au-delà, la demande est refusée (400) et l'application renvoie le reste. Un module ouvert d'un geste en a rarement autant ; 100 tient dans une seule requête. | | non |
+| 1 | Planning, Annonces et Activités n'ont pas de tuile. Où va leur nombre ? | Planning : pastille sur l'onglet Planning de la barre. Annonces : pas de pastille, la cloche les compte déjà ; ouvrir une annonce marque déjà l'alerte liée. Activités : pas de pastille (le scan ouvre le jeu) ; ouvrir la partie ou les résultats marque le module lu. Les tuiles Cours, Examens, Absences et Documents portent leur nombre. Pas de nouvelle grille sur Aujourd'hui. | Comme proposé (chef, 16 déc., 7 h 50). | levée |
+| 2 | La cloche reste-t-elle à « 99+ », alors que les pastilles nouvelles passent à « 9+ » ? | Oui. « 9+ » est pour la pastille petite, sur un logo de 56 px. La cloche, déjà livrée, reste à « 99+ ». Le lecteur d'écran dit le nombre entier partout, jamais « 9+ ». | Oui (*coordinateur*). | levée |
+| 3 | Hors réseau, ouvrir un module marque-t-il les alertes ? | Non. Comme le fil aujourd'hui : rien n'est envoyé, la pastille reste. Pas de file d'attente dans ce lot. Au retour du réseau, la prochaine lecture recale. | Non, rien n'est marqué hors réseau (*coordinateur*). | levée |
+| 4 | Une lecture faite seulement sur le site laisse l'icône en retard. Faut-il un envoi silencieux pour la recaler ? | Non. L'ouverture de l'application recale, comme le chef l'a dit. Un envoi sans texte ferait une notification de plus, ou un second canal. | Non (*coordinateur*). | levée |
+| 5 | Combien d'identifiants la route qui marque un module accepte-t-elle en une fois ? | 100. Au-delà, la demande est refusée (400) et l'application renvoie le reste. Un module ouvert d'un geste en a rarement autant ; 100 tient dans une seule requête. | 100 (*coordinateur*). | levée |
 
 Le serveur (champ `badge`, route des identifiants) ne dépend pas de la question 1. L'application attend sa réponse pour poser les pastilles de Planning, des annonces et des activités.
 
