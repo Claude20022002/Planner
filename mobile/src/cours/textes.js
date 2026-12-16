@@ -3,47 +3,66 @@
 /** Le paquet de la langue de l'écran */
 export const textesCours = (langue) => ((langue || '').startsWith('en') ? en.cours : fr.cours);
 
+const formaterNombre = (nombre, langue) => nombre.toLocaleString(langue);
+
+function resumerAuteurs(auteurs, langue) {
+  const [premier, deuxieme] = auteurs;
+  if (auteurs.length < 2) return premier;
+  const conjonction = langue === 'fr' ? 'et' : 'and';
+  if (auteurs.length === 2) return `${premier} ${conjonction} ${deuxieme}`;
+  const nombre = formaterNombre(auteurs.length - 1, langue);
+  const autres = langue === 'fr' ? 'autres' : 'others';
+  return `${premier} ${conjonction} ${nombre} ${autres}`;
+}
+
 export const fr = {
   cours: {
     titre: 'Mes cours',
-    chargement: 'Chargement de vos cours…',
+    chargement: 'Ouverture de vos cours…',
     echec: 'Vos cours n’ont pas pu s’afficher. Vérifiez votre connexion, puis réessayez.',
     reessayer: 'Réessayer',
-    horsLigne: 'Hors connexion : liste mise à jour à {{heure}}.',
-    vide: 'Aucun cours pour le moment. Un cours apparaît ici dès que votre enseignant y publie un support ou ouvre les questions de la classe.',
+    horsLigne: 'Vous voyez la copie enregistrée à {{heure}}. Revenez en ligne pour actualiser vos cours.',
+    vide: 'Vous n’avez pas encore de cours dans cette liste. Ils apparaissent dès qu’un enseignant partage un support de cours ou ouvre les questions de la classe.',
     actualiser: 'Actualiser',
     nouveau: 'Nouveau',
     carte: '{{nom}}, nouveautés depuis votre dernière visite',
-    parties: { liste: 'Parties du cours', flux: 'Flux', supports: 'Supports', questions: 'Questions' },
+    resume: ({ nombre, auteurs }) => [
+      `${formaterNombre(nombre, 'fr')} support${nombre > 1 ? 's' : ''}`,
+      resumerAuteurs(auteurs, 'fr'),
+    ].filter(Boolean).join(' · '),
+    parties: { liste: 'Parties du cours', flux: 'Flux', supports: 'Supports de cours', questions: 'Questions' },
     espace: {
-      chargement: 'Chargement du cours…',
+      chargement: 'Ouverture du cours…',
       echec: 'Ce cours n’a pas pu s’afficher. Vérifiez votre connexion, puis réessayez.',
-      introuvable: 'Ce cours n’est pas dans votre liste. Revenez à vos cours pour l’ouvrir.',
+      introuvable: 'Ce cours n’est pas dans votre liste. Revenez à Mes cours pour choisir un cours.',
     },
     flux: {
-      support: 'Nouveau support',
+      support: 'Nouveau support de cours',
       lien: 'Nouveau lien',
       document: 'Ajouté à la Bibliothèque',
       le: '{{genre}}, {{date}}',
-      vide: 'Rien de nouveau dans ce cours ces 30 derniers jours.',
-      voirSupports: 'Voir les supports',
-      annonces: 'Les annonces de vos enseignants sont dans Alertes.',
+      vide: 'Aucun nouvel élément ces 30 derniers jours. Les nouveautés apparaissent ici à leur arrivée.',
+      voirSupports: 'Voir les supports de cours',
+      annonces: 'Retrouvez les annonces de vos enseignants dans Alertes.',
       ouvrirAlertes: 'Ouvrir les alertes',
     },
     supports: {
-      vide: 'Aucun support publié pour ce cours pour le moment.',
+      vide: 'Votre enseignant n’a pas encore partagé de supports pour ce cours. Ils apparaîtront ici dès leur mise à disposition.',
       lien: 'Lien',
+      document: 'Document',
+      video: 'Vidéo',
+      groupes: { documents: 'Documents', liens: 'Liens', videos: 'Vidéos' },
       surTelephone: 'Sur le téléphone',
       bibliotheque: 'De la Bibliothèque',
       types: { cours: 'Cours', td: 'TD', tp: 'TP', entrainement: 'Annales et exercices' },
-      indisponible: 'Ce document n’est pas encore disponible dans l’application. Demandez-le à votre enseignant, ou ouvrez-le sur le site.',
-      horsLigne: 'Hors connexion : ce document s’ouvrira quand le réseau reviendra.',
-      retire: 'Ce document a été retiré.',
+      indisponible: 'Ce support ne s’ouvre pas dans l’application. Ouvrez-le sur le site, ou demandez-le à votre enseignant.',
+      horsLigne: 'Vous êtes hors ligne. Revenez en ligne, puis réessayez d’ouvrir ce support.',
+      retire: 'Ce support n’est plus disponible. Ouvrez la Bibliothèque pour chercher un autre document.',
       ouvrirBibliotheque: 'Ouvrir la Bibliothèque',
     },
     questions: {
       titre: 'Questions de la classe',
-      aide: 'Posez une question à vos enseignants. Lisez les réponses.',
+      aide: 'Posez vos questions à vos enseignants et consultez leurs réponses.',
       aideGroupe: 'Groupe {{groupe}}',
     },
   },
@@ -52,44 +71,51 @@ export const fr = {
 export const en = {
   cours: {
     titre: 'My courses',
-    chargement: 'Loading your courses…',
-    echec: 'Your courses could not be loaded. Check your connection, then try again.',
+    chargement: 'Opening your courses…',
+    echec: 'Your courses couldn’t be displayed. Check your connection, then try again.',
     reessayer: 'Try again',
-    horsLigne: 'Offline: list updated at {{heure}}.',
-    vide: 'No courses yet. A course appears here as soon as your teacher publishes material in it or opens class questions.',
+    horsLigne: 'You’re viewing the copy saved at {{heure}}. Go online to refresh your courses.',
+    vide: 'You have no courses in this list yet. They appear when a teacher shares course materials or opens class questions.',
     actualiser: 'Refresh',
     nouveau: 'New',
     carte: '{{nom}}, new since your last visit',
-    parties: { liste: 'Course sections', flux: 'Stream', supports: 'Materials', questions: 'Questions' },
+    resume: ({ nombre, auteurs }) => [
+      `${formaterNombre(nombre, 'en')} ${nombre === 1 ? 'material' : 'materials'}`,
+      resumerAuteurs(auteurs, 'en'),
+    ].filter(Boolean).join(' · '),
+    parties: { liste: 'Course sections', flux: 'Stream', supports: 'Course materials', questions: 'Questions' },
     espace: {
-      chargement: 'Loading the course…',
-      echec: 'This course could not be loaded. Check your connection, then try again.',
-      introuvable: 'This course is not in your list. Go back to your courses to open it.',
+      chargement: 'Opening the course…',
+      echec: 'This course couldn’t be displayed. Check your connection, then try again.',
+      introuvable: 'This course isn’t in your list. Go back to My courses to choose a course.',
     },
     flux: {
-      support: 'New material',
+      support: 'New course material',
       lien: 'New link',
       document: 'Added to the Library',
       le: '{{genre}}, {{date}}',
-      vide: 'Nothing new in this course in the last 30 days.',
-      voirSupports: 'See the materials',
-      annonces: 'Announcements from your teachers are in Alerts.',
+      vide: 'There have been no updates in the past 30 days. New items appear here as they’re added.',
+      voirSupports: 'See course materials',
+      annonces: 'Find announcements from your teachers in Alerts.',
       ouvrirAlertes: 'Open alerts',
     },
     supports: {
-      vide: 'No material published for this course yet.',
+      vide: 'Your teacher hasn’t shared any materials for this course yet. They’ll appear here when available.',
       lien: 'Link',
+      document: 'Document',
+      video: 'Video',
+      groupes: { documents: 'Documents', liens: 'Links', videos: 'Videos' },
       surTelephone: 'On this phone',
       bibliotheque: 'From the Library',
-      types: { cours: 'Lectures', td: 'Tutorials', tp: 'Practicals', entrainement: 'Past exams and exercises' },
-      indisponible: 'This document is not available in the app yet. Ask your teacher for it, or open it on the website.',
-      horsLigne: 'No connection: this document will open when you are back online.',
-      retire: 'This document has been removed.',
+      types: { cours: 'Lectures', td: 'Tutorials', tp: 'Labs', entrainement: 'Past exams and exercises' },
+      indisponible: 'This material can’t be opened in the app. Open it on the website, or ask your teacher for it.',
+      horsLigne: 'You’re offline. Go online, then try opening this material again.',
+      retire: 'This material is no longer available. Open the Library to look for another document.',
       ouvrirBibliotheque: 'Open the Library',
     },
     questions: {
       titre: 'Class questions',
-      aide: 'Ask your teachers a question. Read the answers.',
+      aide: 'Ask your teachers questions and read their replies.',
       aideGroupe: 'Group {{groupe}}',
     },
   },

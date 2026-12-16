@@ -10,19 +10,19 @@ function Rangee({ etiquette, options, valeur, onChoisir }) {
   return (
     <View className="gap-2">
       <Text className="font-texte text-sm text-lettre-attenuee">{etiquette}</Text>
-      <View className="flex-row flex-wrap gap-2">
+      <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup" accessibilityLabel={etiquette}>
         {options.map((option) => {
           const actif = option.id === valeur;
           return (
             <Appui
               key={String(option.id ?? 'tous')}
               onPress={() => onChoisir(option.id)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: actif }}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: actif }}
               accessibilityLabel={option.nom}
-              className={`min-h-12 justify-center rounded-pilule px-3 py-2 ${actif ? 'bg-accent' : 'border border-filet'}`}
+              className={`min-h-11 justify-center rounded-pilule border px-3 py-2 ${actif ? 'border-accent bg-accent' : 'border-bord'}`}
             >
-              <Text className={`font-demi text-base ${actif ? 'text-sur-accent' : 'text-lettre'}`}>{option.nom}</Text>
+              <Text className={`font-demi text-sm ${actif ? 'text-sur-accent' : 'text-lettre'}`}>{option.nom}</Text>
             </Appui>
           );
         })}
@@ -41,10 +41,10 @@ export default function PanneauFiltres({ visible, fermer, filieres, type, idFili
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, gap: 16 }} keyboardShouldPersistTaps="handled">
         <Rangee etiquette={t('app.bibliotheque.type')} options={types} valeur={type} onChoisir={onType} />
         <Rangee etiquette={t('app.bibliotheque.filiere')} options={programmes} valeur={idFiliere} onChoisir={onFiliere} />
-        <Appui onPress={onEffacer} accessibilityRole="button" accessibilityLabel={t('app.bibliotheque.effacerFiltres')} className="min-h-12 justify-center">
+        <Appui onPress={onEffacer} accessibilityRole="button" accessibilityLabel={t('app.bibliotheque.effacerFiltres')} className="min-h-12 justify-center rounded-petit">
           <Text className="font-demi text-base text-lettre">{t('app.bibliotheque.effacerFiltres')}</Text>
         </Appui>
-        <Appui onPress={fermer} accessibilityRole="button" accessibilityLabel={voir} className="mb-2 min-h-12 items-center justify-center rounded-pilule bg-accent px-4">
+        <Appui onPress={fermer} accessibilityRole="button" accessibilityLabel={voir} className="mb-2 min-h-12 items-center justify-center rounded-petit bg-accent px-4">
           <Text className="font-demi text-base text-sur-accent">{voir}</Text>
         </Appui>
       </ScrollView>
