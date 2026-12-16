@@ -38,7 +38,7 @@ export default function MesCours() {
           {vide ? (
             <View className="gap-2">
               <Text className="font-texte text-base leading-6 text-lettre">{tx.vide}</Text>
-              <Appui onPress={recharger} accessibilityRole="button" accessibilityLabel={tx.actualiser} className="min-h-12 justify-center self-start">
+              <Appui onPress={recharger} accessibilityRole="button" accessibilityLabel={tx.actualiser} exterieur="self-start" className="min-h-12 justify-center">
                 <Text className="font-demi text-base text-accent">{tx.actualiser}</Text>
               </Appui>
             </View>

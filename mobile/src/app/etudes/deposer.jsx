@@ -233,7 +233,8 @@ export default function Deposer() {
                 accessibilityRole="button"
                 accessibilityLabel={t('app.justificatifs.depot.enlever')}
                 accessibilityState={{ disabled: occupe }}
-                className="min-h-[44px] justify-center self-start px-1"
+                exterieur="self-start"
+                className="min-h-[44px] justify-center px-1"
               >
                 <Text className="font-demi text-base text-lettre">{t('app.justificatifs.depot.enlever')}</Text>
               </Appui>

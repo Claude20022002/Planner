@@ -61,7 +61,7 @@ export default function GroupeAlertes({ children }) {
       {coupees ? (
         <View className="px-4 pb-2">
           <Text className="font-texte text-base leading-6 text-lettre" accessibilityLiveRegion="polite">{t('app.compte.alertesCoupees')}</Text>
-          <Appui onPress={() => Linking.openSettings().catch(() => {})} accessibilityRole="button" className="min-h-12 justify-center self-start">
+          <Appui onPress={() => Linking.openSettings().catch(() => {})} accessibilityRole="button" exterieur="self-start" className="min-h-12 justify-center">
             <Text className="font-demi text-base text-accent">{t('app.compte.ouvrirReglages')}</Text>
           </Appui>
         </View>

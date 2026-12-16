@@ -180,7 +180,7 @@ export default function QuestionsDeLaClasse() {
         {(erreur || (horsLigne && !fils)) && !chargement ? (
           <View className="gap-3">
             <Message>{messageBloque}</Message>
-            <Appui onPress={() => charger()} haptique accessibilityRole="button" accessibilityLabel={tx.liste.reessayer} className="self-start min-h-[48px] justify-center bg-accent rounded-pilule px-4 py-3">
+            <Appui onPress={() => charger()} haptique accessibilityRole="button" accessibilityLabel={tx.liste.reessayer} exterieur="self-start" className="min-h-[48px] justify-center bg-accent rounded-pilule px-4 py-3">
               <Text className="text-sur-accent font-demi text-base">{tx.liste.reessayer}</Text>
             </Appui>
           </View>
@@ -199,7 +199,7 @@ export default function QuestionsDeLaClasse() {
         ))}
 
         {fils && curseur && !suite ? (
-          <Appui onPress={() => charger(curseur)} accessibilityRole="button" className="self-center rounded-pilule border border-bord px-4 py-3">
+          <Appui onPress={() => charger(curseur)} accessibilityRole="button" exterieur="self-center" className="rounded-pilule border border-bord px-4 py-3">
             <Text className="text-lettre font-demi text-base">{tx.liste.suivantes}</Text>
           </Appui>
         ) : null}

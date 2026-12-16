@@ -179,7 +179,7 @@ export default function EcranAbsences() {
         {etat.erreur && !resume && peutReessayer(etat.eteinte) ? (
           <View className="gap-3">
             <Message>{tx.echec}</Message>
-            <Appui onPress={() => charger(false)} haptique accessibilityRole="button" accessibilityLabel={tx.reessayer} className="self-start rounded-pilule bg-accent px-4 py-3">
+            <Appui onPress={() => charger(false)} haptique accessibilityRole="button" accessibilityLabel={tx.reessayer} exterieur="self-start" className="rounded-pilule bg-accent px-4 py-3">
               <Text className="font-demi text-base text-sur-accent">{tx.reessayer}</Text>
             </Appui>
           </View>
@@ -220,7 +220,8 @@ export default function EcranAbsences() {
                       disabled={retrait === depot.id}
                       accessibilityRole="button"
                       accessibilityLabel={tx.retirer}
-                      className="min-h-[44px] justify-center self-start rounded-pilule border border-lettre px-4 py-2"
+                      exterieur="self-start"
+                      className="min-h-[44px] justify-center rounded-pilule border border-lettre px-4 py-2"
                     >
                       <Text className="font-demi text-base text-lettre">{tx.retirer}</Text>
                     </Appui>
