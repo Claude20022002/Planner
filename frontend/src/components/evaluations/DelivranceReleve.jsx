@@ -23,7 +23,7 @@ export default function DelivranceReleve({ contexte, etudiant, relire }) {
   const imprimer = async () => {
     imprimerEtat('attente');
     try {
-      const labels = ['module', 'moyenne', 'credits', 'total', 'decision', 'valide', 'non_valide', 'ajourne', 'semestre'];
+      const labels = ['module', 'moduleMatiere', 'moyenne', 'credits', 'total', 'decision', 'valide', 'non_valide', 'ajourne', 'semestre'];
       await imprimerDocument(document, {
         code: t('documents.impression.code'),
         delivreLe: t('documents.impression.delivreLe'),
