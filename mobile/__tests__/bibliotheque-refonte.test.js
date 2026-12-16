@@ -28,14 +28,14 @@ test('Reprendre vient de la copie lue à l’entrée et le document ouvre le lec
   await ecrireCache('bibliotheque-documents', { liste: [fiche], total: 1 });
   const rendu = await monter(Bibliotheque);
   expect(texteEcrit(rendu)).toMatch(/Reprendre.*Fiche fictive.*Annales fictives/);
-  await act(async () => bouton(rendu, 'Fiche fictive, Cours, 2 Ko').props.onPress());
+  await act(async () => bouton(rendu, 'Fiche fictive, Support de cours, 2 Ko').props.onPress());
   expect(routeur.push).toHaveBeenCalledWith({
     pathname: '/apercu',
     params: { source: 'bibliotheque', id: 'fiche', titre: 'Fiche fictive', mime: 'application/pdf', taille: '2048' },
   });
   await act(async () => bouton(rendu, 'Mes dépôts').props.onPress());
   expect(listerMesDepots).toHaveBeenCalledWith(1);
-  expect(texteEcrit(rendu)).toContain('Vous n’avez déposé aucun document.');
+  expect(texteEcrit(rendu)).toContain('Les documents que vous déposez apparaîtront ici, avec leur statut.');
   expect(texteEcrit(rendu)).not.toMatch(/Reprendre|Rechercher un document/);
 });
 

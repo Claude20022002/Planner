@@ -199,7 +199,7 @@ export default function Bibliotheque() {
       {liensEcole.ferme ? (
         <>
           {entete}
-          <EtatLecture etat="echec" phrase={t('app.bibliotheque.indisponible')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={lireLiens} />
+          <EtatLecture etat="echec" phrase={t('app.bibliotheque.fermee')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={lireLiens} />
         </>
       ) : (
         <ScrollView

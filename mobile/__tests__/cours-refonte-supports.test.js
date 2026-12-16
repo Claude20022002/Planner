@@ -28,7 +28,7 @@ test('les documents, liens et vidéos gardent leur classe, sans groupe ni sectio
 test('le résumé compte les supports et donne une seule fois chaque auteur connu', () => {
   const resume = resumerSupports({ espaces });
   expect(resume).toEqual({ nombre: 4, auteurs: ['Samir Rami'] });
-  expect(textesCours('fr').resume(resume)).toBe('4 supports · Dépôts de Samir Rami');
-  expect(textesCours('en').resume(resume)).toBe('4 materials · Uploaded by Samir Rami');
+  expect(textesCours('fr').resume(resume)).toBe('4 supports · Supports déposés par Samir Rami');
+  expect(textesCours('en').resume(resume)).toBe('4 materials · Materials from Samir Rami');
   expect(resumerSupports({})).toEqual({ nombre: 0, auteurs: [] });
 });
