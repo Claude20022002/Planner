@@ -146,7 +146,7 @@ test('alertes refusées par le téléphone : l\'écran le dit et ouvre les régl
   const { Linking } = require('react-native');
   const ouvrir = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
   const rendu = await monter(require('../src/compte/GroupeAlertes').default);
-  expect(texteEcrit(rendu)).toContain('Les alertes sont coupées dans les réglages du téléphone.');
+  expect(texteEcrit(rendu)).toContain('Les notifications sont coupées dans les réglages du téléphone.');
   await toucher(rendu, 'Ouvrir les réglages');
   expect(ouvrir).toHaveBeenCalled();
 });

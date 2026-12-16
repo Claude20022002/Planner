@@ -5,7 +5,7 @@
 export const fr = {
   installation: {
     titre: 'Adresse de l’école',
-    aide: 'Saisissez l’adresse Planner que votre école vous a donnée.',
+    aide: 'Saisissez l’adresse que votre école vous a donnée.',
     libelle: 'Adresse de l’école',
     exemple: 'planner.exemple.org',
     exempleAide: 'Par exemple : planner.exemple.org',
@@ -25,7 +25,7 @@ export const fr = {
     erreurs: {
       invalide: 'Cette adresse n’est pas valide. Saisissez-la comme votre école vous l’a donnée, par exemple planner.exemple.org.',
       http: 'Cette adresse n’est pas sécurisée (http://). Demandez à votre école son adresse en https://.',
-      pasPlanner: 'Cette adresse ne mène pas à Planner. Vérifiez-la auprès de votre école.',
+      pasPlanner: 'Cette adresse ne mène pas à l’application. Vérifiez-la auprès de votre école.',
       injoignable: 'Cette adresse ne répond pas. Vérifiez votre connexion, puis réessayez.',
       enregistrement: 'L’adresse n’a pas pu être enregistrée sur le téléphone. Réessayez.',
     },
@@ -35,7 +35,7 @@ export const fr = {
 export const en = {
   installation: {
     titre: 'School address',
-    aide: 'Enter the Planner address your school gave you.',
+    aide: 'Enter the address your school gave you.',
     libelle: 'School address',
     exemple: 'planner.example.org',
     exempleAide: 'For example: planner.example.org',
@@ -55,7 +55,7 @@ export const en = {
     erreurs: {
       invalide: 'This address is not valid. Enter it as your school gave it to you, for example planner.example.org.',
       http: 'This address is not secure (http://). Ask your school for its https:// address.',
-      pasPlanner: 'This address does not lead to Planner. Check it with your school.',
+      pasPlanner: 'This address does not lead to the app. Check it with your school.',
       injoignable: 'This address is not responding. Check your connection, then try again.',
       enregistrement: 'The address could not be saved on the phone. Try again.',
     },

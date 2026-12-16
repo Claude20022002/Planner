@@ -14,6 +14,8 @@ export const RUBRIQUES_ETUDES = [
   { cle: 'resultats', chemin: '/etudes/resultats' },
   { cle: 'calendrier', chemin: '/etudes/calendrier' },
   { cle: 'documents', chemin: '/documents' },
+  // Frais de scolarité (chef, 16 déc.) : l'écran dit ce qui viendra, le serveur n'a pas encore de route.
+  { cle: 'finance', chemin: '/finance' },
 ];
 
 /** Les tuiles Absences et Projets disparaissent quand leurs routes répondent 404 sans code. */
