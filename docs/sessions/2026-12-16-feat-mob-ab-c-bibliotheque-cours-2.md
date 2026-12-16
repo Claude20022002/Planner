@@ -28,6 +28,17 @@ Appliquer les § 1 et 2 du vocabulaire des écoles aux Cours et à la Bibliothè
 
 La réponse du coordinateur sur le crédit aux auteurs est appliquée. Aucune question ouverte.
 
+## Retouches
+
+Le message du coordinateur du 16 décembre à 13 h 58 précise les § 4 et 5 du plan après le passage sur l’émulateur.
+
+- La Bibliothèque choisit l’un des sept dégradés d’après le titre et la couleur principale de l’école, commune aux thèmes clair et sombre. Le titre blanc est limité à trois lignes et le bouton annonce le titre complet. Le type et le poids figurent sous la couverture. Le statut d’un dépôt en attente ou refusé reste visible à côté de l’icône sur la couverture.
+- La ligne secondaire des Cours donne le nombre de supports, puis le nom du premier auteur. Elle affiche les deux noms quand il y en a deux, puis le premier nom et le nombre d’autres auteurs à partir de trois. Le format existe en français et en anglais.
+- Les tests couvrent les sept tons pour chaque couleur de référence, le seuil de contraste, le titre visible et son libellé accessible ainsi que les résumés sans auteur ou avec un, deux ou trois auteurs.
+- Suite mobile en série : 143 suites et 1 116 tests réussis. Contraste minimal sur cinq bases et deux bornes par ton : 4,61:1. Le lint standard rencontre `EPERM` au contrôle de casse des imports. Sur les cinq fichiers modifiés, le lint avec contrôle de casse désactivé et les globales de Jest déclarées passe sans erreur ni avertissement. La commande `tsc --noEmit` affiche l’aide en l’absence de `mobile/tsconfig.json`.
+
+Pour reprendre ces retouches, le coordinateur vérifie le rendu sur l’émulateur en clair et en sombre, y compris les titres longs et les statuts de « Mes dépôts ». Il relance le lint standard, renseigne la grille du § 9 et commite les fichiers listés dans le rapport de boîte, puis cette fiche. Les commandes de publication ci-dessous restent destinées au chef.
+
 ## État laissé
 
 MOB-AB-C, lot 2 : passe de vocabulaire prête pour la relecture du coordinateur. La mission lui confie les deux commits locaux. Le relevé avant/après est dans le rapport de boîte.
