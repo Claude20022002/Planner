@@ -24,8 +24,8 @@ export async function compteEvaluation(role, portee) {
 /** L'année des tests d'intégration ; le parcours du site en passe une autre, pour ne pas prendre celle du parcours du calendrier. */
 const ANNEE_PAR_DEFAUT = { libelle: "2030-2031", debut: "2030-09-01", fin: "2031-08-31", finS1: "2031-01-31" };
 
-export async function referentielEvaluation(suffixe = "", anneeFictive = ANNEE_PAR_DEFAUT) {
-    const filiere = await Filiere.create({ code_filiere: `FIC${suffixe}`, nom_filiere: "Filière fictive" });
+export async function referentielEvaluation(suffixe = "", anneeFictive = ANNEE_PAR_DEFAUT, prefixe = "FIC") {
+    const filiere = await Filiere.create({ code_filiere: `${prefixe}${suffixe}`, nom_filiere: "Filière fictive" });
     const { libelle, debut, fin, finS1 } = anneeFictive;
     const [annee] = await AnneeUniversitaire.findOrCreate({
         where: { libelle }, defaults: { date_debut: debut, date_fin: fin },
