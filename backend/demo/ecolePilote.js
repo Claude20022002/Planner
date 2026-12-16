@@ -1,7 +1,8 @@
+// Initialise l'identité, les campus et les réglages de la démonstration.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { Campus, ConfigurationEtablissement } from "../models/index.js";
+import { Campus, ConfigurationEtablissement, ReglageCatalogueDemandeDocument } from "../models/index.js";
 import { CAMPUS_HESTIM } from "../utils/campus.js";
 import { oublierIdentite } from "../services/etablissement/identite.js";
 
@@ -28,6 +29,9 @@ export const installerEcolePilote = async () => {
     }
     const ligne = await ConfigurationEtablissement.unscoped().findByPk(1);
     if (!ligne || ligne.nom_court !== "Planner") return;
+    const reglages = ["bulletin", "attestation_reussite", "homologation"]
+        .map((code_catalogue) => ({ code_catalogue, exige_reglement_frais: true }));
+    await ReglageCatalogueDemandeDocument.bulkCreate(reglages, { updateOnDuplicate: ["exige_reglement_frais"] });
     const logo = fs.existsSync(LOGO) ? fs.readFileSync(LOGO) : null;
     await ligne.update({ ...IDENTITE, logo, logo_type: logo ? "image/png" : null, logo_maj_le: logo ? new Date() : null });
     oublierIdentite();

@@ -687,3 +687,15 @@ Le [contrat d'API des évaluations](../../api/evaluations.md) donne pour chaque 
 | `POST /api/documents/releves-academiques` | `notes.releve.delivrer` | Scolarité ; session, CSRF, contexte dans la portée et résultat de l’étudiant dans la publication active |
 
 La recherche nominative est filtrée en base, avec un texte lié en paramètre SQL, ignoré par la journalisation. Elle ne renvoie que les identifiants et noms des candidats ainsi que l'indicateur d'enseignement pour les mandats. La lecture de délibération et le rapprochement d'effectif ajoutent les libellés autorisés aux réponses privées. Visa du chef du 15 décembre 2026 à 10 h 48.
+
+### Demandes de documents · DOC-03, avenant 1
+
+Les routes authentifiées ci-dessous sont sous `/api/demandes-documents`. L'ancien administrateur qui
+porte le rôle `scolarite` conserve le droit de traiter la file de son école.
+
+| Route | Garde | Contrôle |
+|---|---|---|
+| `GET /modeles`, `GET /`, `GET /:id`, `POST /` | `documents.demandes.delivrer` pour la file et le guichet | L'étudiant agit pour lui-même. Seule la scolarité peut fournir `id_user` au guichet ou filtrer la file avec ce champ. |
+| `POST /:id/prendre`, `/bloquer`, `/debloquer`, `/refuser`, `/delivrer`, `/reprendre` | `documents.demandes.delivrer` | CSRF en session navigateur. Le droit précède la lecture brute du PDF. Un bulletin exige aussi `notes.releve.delivrer`. |
+| `GET /:id/fichier`, `POST /:id/retirer` | Étudiant propriétaire, ou `documents.demandes.delivrer` pour la seule lecture du PDF | L'accès au PDF ou le retrait d'une demande d'un autre étudiant répond 404. |
+| `GET /catalogue/reglages`, `PUT /catalogue/reglages/:code` | `requireAdmin`, comme le réglage de l'établissement | Réglages de la seule école de la session. CSRF sur l'écriture en navigateur. |

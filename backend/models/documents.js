@@ -1,6 +1,8 @@
+// Modèles DOC, registre scellé, demandes, frise et PDF privés.
 import { DataTypes } from "sequelize";
 import sequelize from "../config/db.js";
-import { ETATS_DEMANDE, MOTIFS_BLOCAGE, STATUTS_DOCUMENT, TYPES_DOCUMENT } from "../../shared/documents.js";
+import { ETATS_DEMANDE, STATUTS_DOCUMENT, TYPES_DOCUMENT } from "../../shared/documents.js";
+import { CODES_CATALOGUE, LIBELLE_DEMANDE_MAX, MODES_DELIVRANCE, MOTIFS_DEMANDE } from "../../shared/catalogueDemandes.js";
 
 /**
  * Documents vérifiables (migration 0094, DOC-01 ; docs/conception/documents/doc-01-certificats.md, § 4.3 ;
@@ -68,11 +70,15 @@ export const DemandeDocument = sequelize.define(
     {
         id_demande: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
         id_user: { type: DataTypes.INTEGER, allowNull: false },
-        id_modele: { type: DataTypes.INTEGER, allowNull: false },
+        id_modele: { type: DataTypes.INTEGER, allowNull: true },
+        code_catalogue: { type: DataTypes.STRING(30), validate: { isIn: [CODES_CATALOGUE] } },
+        libelle_libre: { type: DataTypes.STRING(LIBELLE_DEMANDE_MAX) },
+        mode_delivrance: { type: DataTypes.STRING(12), validate: { isIn: [MODES_DELIVRANCE] } },
+        pret_guichet_le: { type: DataTypes.DATE },
         usage: { type: DataTypes.STRING(300), allowNull: true },
         etat: { type: DataTypes.STRING(12), allowNull: false, validate: { isIn: [ETATS_DEMANDE] } },
         // Dernier blocage ou refus : montré à l'étudiant, jamais un montant (DOC-03, Q7)
-        motif_code: { type: DataTypes.STRING(30), allowNull: true, validate: { isIn: [MOTIFS_BLOCAGE] } },
+        motif_code: { type: DataTypes.STRING(30), allowNull: true, validate: { isIn: [MOTIFS_DEMANDE] } },
         motif_texte: { type: DataTypes.STRING(500), allowNull: true },
         id_document: { type: DataTypes.INTEGER, allowNull: true },
         creee_par: { type: DataTypes.INTEGER, allowNull: true },
@@ -87,12 +93,37 @@ export const EtapeDemandeDocument = sequelize.define(
         id_etape: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
         id_demande: { type: DataTypes.INTEGER, allowNull: false },
         etat: { type: DataTypes.STRING(12), allowNull: false, validate: { isIn: [ETATS_DEMANDE] } },
-        motif_code: { type: DataTypes.STRING(30), allowNull: true, validate: { isIn: [MOTIFS_BLOCAGE] } },
+        motif_code: { type: DataTypes.STRING(30), allowNull: true, validate: { isIn: [MOTIFS_DEMANDE] } },
         motif_texte: { type: DataTypes.STRING(500), allowNull: true },
         par: { type: DataTypes.INTEGER, allowNull: true },
         le: { type: DataTypes.DATE, allowNull: false },
+        frais_confirmes_par: { type: DataTypes.INTEGER },
+        frais_confirmes_le: { type: DataTypes.DATE },
     },
     options("EtapesDemandesDocuments", { timestamps: false })
+);
+
+export const ReglageCatalogueDemandeDocument = sequelize.define(
+    "ReglageCatalogueDemandeDocument",
+    {
+        code_catalogue: { type: DataTypes.STRING(30), primaryKey: true, validate: { isIn: [CODES_CATALOGUE] } },
+        exige_reglement_frais: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+    },
+    options("ReglagesCatalogueDemandesDocuments", { timestamps: false })
+);
+
+export const FichierDemandeDocument = sequelize.define(
+    "FichierDemandeDocument",
+    {
+        id_demande: { type: DataTypes.INTEGER, primaryKey: true },
+        nom: { type: DataTypes.STRING(200), allowNull: false },
+        type_mime: { type: DataTypes.STRING(100), allowNull: false },
+        taille: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
+        empreinte: { type: DataTypes.CHAR(64), allowNull: false },
+        contenu: { type: DataTypes.BLOB("long"), allowNull: false },
+        depose_par: { type: DataTypes.INTEGER },
+    },
+    options("FichiersDemandesDocuments")
 );
 
 /** Relations des documents, appelées par models/definitions.js. */
@@ -105,4 +136,7 @@ export const relierDocuments = ({ Users }) => {
     DemandeDocument.belongsTo(DocumentDelivre, { foreignKey: "id_document", as: "document", targetKey: "id_document" });
     DemandeDocument.hasMany(EtapeDemandeDocument, { foreignKey: "id_demande", as: "etapes", sourceKey: "id_demande" });
     EtapeDemandeDocument.belongsTo(DemandeDocument, { foreignKey: "id_demande", as: "demande", targetKey: "id_demande" });
+    DemandeDocument.hasOne(FichierDemandeDocument, { foreignKey: "id_demande", as: "fichier", onDelete: "CASCADE" });
+    FichierDemandeDocument.belongsTo(DemandeDocument, { foreignKey: "id_demande", as: "demande" });
+    DemandeDocument.belongsTo(ReglageCatalogueDemandeDocument, { foreignKey: "code_catalogue", as: "reglageCatalogue", constraints: false });
 };
