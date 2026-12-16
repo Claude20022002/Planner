@@ -6,14 +6,15 @@ const { resolve } = require('node:path');
 
 const racine = resolve(__dirname, '../dist');
 const modules = {
-  presences: { fichiers: ['appel-manuel'], avant: 'appel' },
-  'emploi-du-temps': { fichiers: ['fiche-seance', 'calcul', 'rapport', 'publication', 'report'], avant: 'calcul' },
+  presences: { segment: 'presences', fichiers: ['appel-manuel'], avant: 'appel' },
+  // Le dossier des vidéos garde le nom de la clé emploiDuTemps ; la page s'appelle Planification depuis VIT-30
+  'emploi-du-temps': { segment: 'planification', fichiers: ['fiche-seance', 'calcul', 'rapport', 'publication', 'report'], avant: 'calcul' },
 };
 
 test('chaque module intègre ses boucles localisées et diffère leur chargement', async () => {
   for (const langue of ['fr', 'en']) {
-    for (const [module, { fichiers, avant }] of Object.entries(modules)) {
-      const html = await readFile(resolve(racine, langue, 'applications', module, 'index.html'), 'utf8');
+    for (const [module, { segment, fichiers, avant }] of Object.entries(modules)) {
+      const html = await readFile(resolve(racine, langue, 'applications', segment, 'index.html'), 'utf8');
       const index = html.indexOf('id="demonstration-module"');
       assert.ok(index > html.indexOf('id="page-titre"'));
       assert.ok(index < html.indexOf('id="' + avant + '"'));
@@ -31,18 +32,18 @@ test('chaque module intègre ses boucles localisées et diffère leur chargement
   }
 });
 
-test('Emploi du temps présente quatre gestes, six étapes et trois questions', async () => {
+test('Planification présente quatre gestes, les six étapes du guide sous leurs boucles, puis quatre questions', async () => {
   for (const langue of ['fr', 'en']) {
-    const html = await readFile(resolve(racine, langue, 'applications/emploi-du-temps/index.html'), 'utf8');
+    const html = await readFile(resolve(racine, langue, 'applications/planification/index.html'), 'utf8');
     const actions = html.indexOf('id="actions-emploi"');
-    const guide = html.indexOf('id="guide"');
     const faq = html.indexOf('id="faq"');
-    assert.ok(actions >= 0 && guide > actions && faq > guide);
-    assert.match(html, /href="#guide"/);
-    const etapes = html.slice(guide, html.indexOf('</section>', guide));
-    assert.equal((etapes.match(/<li[ >]/g) || []).length, 6);
-    assert.match(etapes, new RegExp(`/captures/emploi-du-temps/guide-mois-${langue}\\.webp`));
-    assert.doesNotMatch(etapes, /guide-export/);
-    assert.equal((html.slice(faq, html.indexOf('</section>', faq)).match(/<details[ >]/g) || []).length, 3);
+    assert.ok(actions >= 0 && faq > actions);
+    assert.match(html, /href="#actions-emploi"/, 'le lien « Voir le guide » mène aux boucles');
+    assert.doesNotMatch(html, /id="guide"|href="#guide"|\/captures\/emploi-du-temps\/guide-/);
+    const gestes = html.slice(actions, html.indexOf('</section>', actions));
+    assert.equal((gestes.match(/<h3[ >]/g) || []).length, 4);
+    assert.equal((gestes.match(/<ol class="etapes/g) || []).length, 3, 'calcul, rapport, publication');
+    assert.equal((gestes.match(/<li[ >]/g) || []).length, 6);
+    assert.equal((html.slice(faq, html.indexOf('</section>', faq)).match(/<details[ >]/g) || []).length, 4);
   }
 });

@@ -8,6 +8,56 @@
     "titre": "",
     "accroche": ""
   },
+  "probleme": {
+    "surtitre": "",
+    "titre": "",
+    "cartes": [
+      {
+        "titre": "",
+        "texte": "",
+        "ancre": ""
+      },
+      {
+        "titre": "",
+        "texte": "",
+        "ancre": ""
+      },
+      {
+        "titre": "",
+        "texte": "",
+        "ancre": ""
+      }
+    ]
+  },
+  "cas": {
+    "surtitre": "",
+    "titre": "",
+    "onglets": [
+      {
+        "nom": "",
+        "textes": [
+          "",
+          ""
+        ]
+      },
+      {
+        "nom": "",
+        "textes": [
+          "",
+          ""
+        ],
+        "alt": ""
+      },
+      {
+        "nom": "",
+        "textes": [
+          "",
+          ""
+        ],
+        "alt": ""
+      }
+    ]
+  },
   "calcul": {
     "surtitre": "",
     "titre": "",
@@ -42,6 +92,28 @@
         "titre": "",
         "texte": ""
       },
+      {
+        "titre": "",
+        "texte": ""
+      },
+      {
+        "titre": "",
+        "texte": ""
+      },
+      {
+        "titre": "",
+        "texte": ""
+      },
+      {
+        "titre": "",
+        "texte": ""
+      }
+    ]
+  },
+  "fonctionnement": {
+    "surtitre": "",
+    "titre": "",
+    "cartes": [
       {
         "titre": "",
         "texte": ""
