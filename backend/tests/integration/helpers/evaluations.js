@@ -21,15 +21,18 @@ export async function compteEvaluation(role, portee) {
     return compte;
 }
 
-export async function referentielEvaluation(suffixe = "") {
-    const filiere = await Filiere.create({ code_filiere: `FIC${suffixe}`, nom_filiere: "Filière fictive" });
-    const libelle = "2030-2031";
+/** L'année des tests d'intégration ; le parcours du site en passe une autre, pour ne pas prendre celle du parcours du calendrier. */
+const ANNEE_PAR_DEFAUT = { libelle: "2030-2031", debut: "2030-09-01", fin: "2031-08-31", finS1: "2031-01-31" };
+
+export async function referentielEvaluation(suffixe = "", anneeFictive = ANNEE_PAR_DEFAUT, prefixe = "FIC") {
+    const filiere = await Filiere.create({ code_filiere: `${prefixe}${suffixe}`, nom_filiere: "Filière fictive" });
+    const { libelle, debut, fin, finS1 } = anneeFictive;
     const [annee] = await AnneeUniversitaire.findOrCreate({
-        where: { libelle }, defaults: { date_debut: "2030-09-01", date_fin: "2031-08-31" },
+        where: { libelle }, defaults: { date_debut: debut, date_fin: fin },
     });
     const id_annee = annee.id_annee;
     const [periode] = await Periode.findOrCreate({
-        where: { id_annee, code: "S1" }, defaults: { date_debut: "2030-09-01", date_fin: "2031-01-31", nb_semaines: 16 },
+        where: { id_annee, code: "S1" }, defaults: { date_debut: debut, date_fin: finS1, nb_semaines: 16 },
     });
     const id_filiere = filiere.id_filiere;
     const niveau = "2A";
