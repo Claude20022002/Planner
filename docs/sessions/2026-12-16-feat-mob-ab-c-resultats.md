@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor |
 | Chantier | VSC |
 | Dossier de travail | `..\travaux-planner\mob-ab-c-resultats` |
-| Dernier commit | `fab71d5a` pour le code ; la fiche : voir `git log -1` |
+| Dernier commit | `404d9d55` |
 
 ## Objectif de la session
 
@@ -20,13 +20,13 @@ Code de l'étape 4, partie application, avec l'avenant 1 : Résultats et Absence
 | Commit | Contenu |
 |---|---|
 | `fab71d5a` | Liste `/etudes/resultats`, détail `/etudes/resultat`, filtre partagé, absences en `du` et `au`. Rien n'est écrit sur le téléphone. |
-| voir `git log -1` | Titre et aide de la tuile, nom court, essais de la frise et de la feuille. Icône de repli, pas un logo de module. |
+| `404d9d55` | Titre et aide de la tuile, nom court, essais de la frise et de la feuille. Icône de repli, pas un logo de module. |
 
 ## Vérifié
 
 `npm test -- __tests__/periodesFiltre.test.js __tests__/resultats.test.js __tests__/absences-version-c.test.js __tests__/justificatifsApi.test.js __tests__/etudes-textes.test.js` : 5 suites, 29 essais, verts. Dont les deux fichiers du lot : 11 essais.
 
-Suite entière, premier passage, avant les textes de la tuile : 140 suites (132 vertes, 8 rouges), 1 101 essais (1 092 verts, 9 rouges). Quatre rouges venaient de la tuile ; ils sont repris avec les textes. Quatre délais ont repassé seuls. `alertes-ecran` reste rouge sur l'ordre « Nouvelles » / « Aujourd'hui » : cet écran n'est pas dans le lot. Pas d'émulateur.
+Suite entière après les textes de la tuile : 140 suites, 139 vertes, 1 rouge ; 1 101 essais, 1 100 verts, 1 rouge. Le rouge est `alertes-ecran` (l'ordre « Nouvelles » / « Aujourd'hui ») : cet écran n'est pas dans le lot, et il était déjà rouge avant ces commits. Pas d'émulateur.
 
 ## Questions
 
