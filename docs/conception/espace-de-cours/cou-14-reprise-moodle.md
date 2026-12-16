@@ -5,7 +5,7 @@
 | Module | [COU · Espace de cours](../../plan/modules/COU-espace-de-cours.md) · fonction nouvelle, placement et taille à confirmer |
 | Branche | Étude sur `etude/moodle-reprise` (`094a38c0`) |
 | Rédigé par | Codex, le 16 décembre 2026 |
-| **Validé** | En attente du chef |
+| **Validé** | Chef, 16 décembre 2026, 21 h 20 environ (outil de questions) : les 6 propositions du § 3 retenues ; le code attend l'ouverture de son chantier |
 | Dépendances | Stockage natif des supports validé en recette, contrat QUI [QJE-02](../jeux/qje-02-import-gift-moodle-xml.md) pour les questions |
 
 ## 1. Objet et critère de « terminé »
@@ -27,12 +27,12 @@ Planner est « tous droits réservés ». La conception utilise les formats et c
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Qui lance et qui reçoit le contenu ? | Direction ou administration avec un droit dédié proposé `cours.importer`, cible existante et enseignant de la classe désigné et consentant. Vérifier la permission et l’affectation à chaque reprise. Aucun bouton pour les étudiants. | En attente | Droit et délégation |
-| 2 | Quelles versions et variantes ? | Un cours par `.mbz` sans utilisateurs. Tester des exports Moodle 4.5 et 5.3, TGZ en premier, ZIP après recette. Si la banque intégrée varie selon les versions, livrer avec un export Moodle XML ou GIFT distinct via QJE-02. | En attente | Compatibilité et mise en lots |
-| 3 | Où stocker et comment publier ? | V1 sur le chemin natif COU/BIB, portée classe, sans envoi à StudyLib. Sections et supports masqués à la création. Consignes de devoir en brouillon, échéance choisie dans Planner et notification lors de la publication volontaire. Questions privées et à relire. | En attente | Préconditions et rendu |
-| 4 | Quelles tailles et durées ? | Proposition à mesurer : 250 Mio compressés, 1 Gio décompressé y compris métadonnées, 5 000 entrées, 20 Mio par document ou moins selon le service propriétaire, blocs de dépôt de 4 Mio. Une tâche active par école, brouillons et dépôt conservés 7 jours au plus, résultat technique sans contenu 30 jours. | En attente | Stockage, quotas et conservation |
-| 5 | Quelle preuve avant un fichier réel ? | Mandat de l’école source, droit de copier les contenus, double contrôle de l’export sans utilisateurs et analyse des obligations de l’installation. Contrat et formalités locales avant tout traitement réel qui les requiert. Reporter l’import des données d’apprenants à un chantier légal séparé. | En attente | Visa sécurité et conformité |
-| 6 | Quand ouvrir le chantier ? | Taille L à estimer après la lecture de deux archives fictives. Placer la réalisation après recette du stockage natif, puis raccorder QJE-02 quand son contrat est disponible. | En attente | Priorité et estimation |
+| 1 | Qui lance et qui reçoit le contenu ? | Direction ou administration avec un droit dédié proposé `cours.importer`, cible existante et enseignant de la classe désigné et consentant. Vérifier la permission et l’affectation à chaque reprise. Aucun bouton pour les étudiants. | Retenue (chef, 16 déc.) | Droit et délégation |
+| 2 | Quelles versions et variantes ? | Un cours par `.mbz` sans utilisateurs. Tester des exports Moodle 4.5 et 5.3, TGZ en premier, ZIP après recette. Si la banque intégrée varie selon les versions, livrer avec un export Moodle XML ou GIFT distinct via QJE-02. | Retenue (chef, 16 déc.) | Compatibilité et mise en lots |
+| 3 | Où stocker et comment publier ? | V1 sur le chemin natif COU/BIB, portée classe, sans envoi à StudyLib. Sections et supports masqués à la création. Consignes de devoir en brouillon, échéance choisie dans Planner et notification lors de la publication volontaire. Questions privées et à relire. | Retenue (chef, 16 déc.) | Préconditions et rendu |
+| 4 | Quelles tailles et durées ? | Proposition à mesurer : 250 Mio compressés, 1 Gio décompressé y compris métadonnées, 5 000 entrées, 20 Mio par document ou moins selon le service propriétaire, blocs de dépôt de 4 Mio. Une tâche active par école, brouillons et dépôt conservés 7 jours au plus, résultat technique sans contenu 30 jours. | Retenue (chef, 16 déc.) | Stockage, quotas et conservation |
+| 5 | Quelle preuve avant un fichier réel ? | Mandat de l’école source, droit de copier les contenus, double contrôle de l’export sans utilisateurs et analyse des obligations de l’installation. Contrat et formalités locales avant tout traitement réel qui les requiert. Reporter l’import des données d’apprenants à un chantier légal séparé. | Retenue (chef, 16 déc.) | Visa sécurité et conformité |
+| 6 | Quand ouvrir le chantier ? | Taille L à estimer après la lecture de deux archives fictives. Placer la réalisation après recette du stockage natif, puis raccorder QJE-02 quand son contrat est disponible. | Retenue (chef, 16 déc.) | Priorité et estimation |
 
 ## 4. Solution
 

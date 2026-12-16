@@ -5,7 +5,7 @@
 | Module | [QUI · Quiz](../../plan/modules/QUI-quiz.md) · étape 3, taille M à confirmer après l’essai des formats |
 | Branche | Étude sur `etude/moodle-reprise` (`094a38c0`) |
 | Rédigé par | Codex, le 16 décembre 2026 |
-| **Validé** | En attente du chef |
+| **Validé** | Chef, 16 décembre 2026, 21 h 20 environ (outil de questions) : les 5 propositions du § 3 retenues ; le code attend l'ouverture de son chantier |
 
 ## 1. Objet et critère de « terminé »
 
@@ -26,11 +26,11 @@ Planner est « tous droits réservés ». Les lecteurs seront écrits pour Plann
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Quels types et quelle fidélité ? | Sous-ensemble du § 4.1. Refuser les barèmes incompatibles. Pour les paramètres de présentation ou de correction signalés, importer en brouillon après accord explicite sur les limites. | En attente | Correspondances |
-| 2 | Quel traitement des médias ? | Une image intégrée en base64 dans l’énoncé XML si le Studio accepte son type. Une image manquante rend la question non importable. GIFT texte seul, audio et vidéo hors V1. | En attente | Médias |
-| 3 | Quels volumes et quel découpage ? | 2 Mio GIFT, 10 Mio XML, 5 Mio cumulés d’images décodées par import et 200 questions sources. Un fichier donne un questionnaire dans l’ordre source. Proposer des exports par catégorie si le plafond est dépassé. Mesurer avant de figer. | En attente | Contrat et quotas |
-| 4 | Comment confirmer et rejouer ? | Aperçu puis confirmation explicite du lot valide. Dépôt privé et reçu liés à l’école et à l’auteur, conservés 24 h, quota proposé de 5 analyses par compte et par heure. Une nouvelle analyse volontaire peut créer un autre quiz. | En attente | Sécurité et migration |
-| 5 | Quelles versions tester pour la V1 ? | Exports fictifs de Moodle 4.5 et 5.3 pour les deux formats. Relever les versions réellement utilisées par l’école pilote avant de promettre la compatibilité. | En attente | Recette |
+| 1 | Quels types et quelle fidélité ? | Sous-ensemble du § 4.1. Refuser les barèmes incompatibles. Pour les paramètres de présentation ou de correction signalés, importer en brouillon après accord explicite sur les limites. | Retenue (chef, 16 déc.) | Correspondances |
+| 2 | Quel traitement des médias ? | Une image intégrée en base64 dans l’énoncé XML si le Studio accepte son type. Une image manquante rend la question non importable. GIFT texte seul, audio et vidéo hors V1. | Retenue (chef, 16 déc.) | Médias |
+| 3 | Quels volumes et quel découpage ? | 2 Mio GIFT, 10 Mio XML, 5 Mio cumulés d’images décodées par import et 200 questions sources. Un fichier donne un questionnaire dans l’ordre source. Proposer des exports par catégorie si le plafond est dépassé. Mesurer avant de figer. | Retenue (chef, 16 déc.) | Contrat et quotas |
+| 4 | Comment confirmer et rejouer ? | Aperçu puis confirmation explicite du lot valide. Dépôt privé et reçu liés à l’école et à l’auteur, conservés 24 h, quota proposé de 5 analyses par compte et par heure. Une nouvelle analyse volontaire peut créer un autre quiz. | Retenue (chef, 16 déc.) | Sécurité et migration |
+| 5 | Quelles versions tester pour la V1 ? | Exports fictifs de Moodle 4.5 et 5.3 pour les deux formats. Relever les versions réellement utilisées par l’école pilote avant de promettre la compatibilité. | Retenue (chef, 16 déc.) | Recette |
 
 ## 4. Solution
 
