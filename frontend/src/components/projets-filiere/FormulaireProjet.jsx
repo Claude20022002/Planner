@@ -136,8 +136,8 @@ export default function FormulaireProjet({ projet, fermer, terminer }) {
             {!encadrants.donnees && <EtatLecture lecture={encadrants} referentiel />}
             <FormControlLabel sx={{ m: 0, minBlockSize: 44 }} label={t('projetsFiliere.garder')}
               control={<Checkbox checked={champs.garder} onChange={(e) => changer('garder', e.target.checked)} />} />
-            <Typography role="status">{purge ? t('projetsFiliere.purge', { date: dateCivile(purge, i18n.language) })
-              : t(champs.garder ? 'projetsFiliere.garde' : 'projetsFiliere.purgeSansJalon')}</Typography>
+            <Typography role="status">{purge ? t(projet?.livrables ? 'projetsFiliere.purgeLivrables' : 'projetsFiliere.purge', { date: dateCivile(purge, i18n.language) })
+              : t(champs.garder ? (projet?.livrables ? 'projetsFiliere.gardeLivrables' : 'projetsFiliere.garde') : 'projetsFiliere.purgeSansJalon')}</Typography>
           </>}
         </Stack>
       </DialogContent>

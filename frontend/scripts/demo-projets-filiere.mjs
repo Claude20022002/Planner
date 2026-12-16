@@ -1,5 +1,6 @@
-// Ajoute un projet et son PDF neutres sur la base locale de démonstration, de façon rejouable.
+// Ajoute les projets fictifs individuel et d'équipe sur la base locale de démonstration.
 import { jsPDF } from 'jspdf';
+import { aujourdhui, configurerHorloge, dansJours } from '../../shared/dates.js';
 
 const TITRE = 'Capteur de température';
 const NOM_PDF = 'Consignes-capteur.pdf';
@@ -7,6 +8,10 @@ const MOT_DE_PASSE = 'Cuivre-Velours!39';
 const NIVEAU = '1ère année';
 const CODE = 'DEMO-CAPTEUR';
 const API = '/projets-filiere';
+const TITRE_EQUIPE = 'Cartographie des sons · Projet fictif';
+const RESPONSABLE = 'demo-sons-responsable';
+const COEQUIPIER = 'demo-sons-membre';
+const ENCADRANT = 'demo-sons-encadrant';
 
 const jourALaFraction = (annee, fraction) => {
   const millisecondesParJour = 86_400_000;
@@ -33,6 +38,65 @@ const objetDemo = async (appeler, connexion, { requete, parametres, chemin, corp
   const resultat = await appeler(chemin, { method: 'POST', body: JSON.stringify(corps) });
   return resultat[cle];
 };
+
+const compteFictif = (appeler, connexion, identifiant, { nom, prenom, role, profil }) => objetDemo(appeler, connexion, {
+  requete: 'SELECT id_user FROM Users WHERE identifiant = ?', parametres: [identifiant], chemin: '/users', cle: 'user',
+  corps: { identifiant, nom, prenom, role, password: MOT_DE_PASSE, ...(profil && { profil }) },
+});
+
+const connecter = async (appeler, identifiant) => {
+  const { access_token } = await appeler('/auth/login', { method: 'POST', body: JSON.stringify({ identifiant, password: MOT_DE_PASSE }) });
+  return (chemin, options = {}) => appeler(chemin, { ...options, headers: { ...options.headers, Authorization: `Bearer ${access_token}` } });
+};
+
+async function ajouterEquipeFictive(appeler, connexion, annee, id_filiere, id_groupe) {
+  const { horloge } = await appeler('/etablissement');
+  configurerHorloge(horloge);
+  const encadrant = await compteFictif(appeler, connexion, ENCADRANT, { nom: 'Rivage', prenom: 'Nora', role: 'enseignant' });
+  const membres = [];
+  for (const [identifiant, prenom, nom] of [[RESPONSABLE, 'Mina', 'Verneuil'], [COEQUIPIER, 'Sami', 'Bellelande']]) {
+    const compte = await compteFictif(appeler, connexion, identifiant, {
+      nom, prenom, role: 'etudiant', profil: { niveau: NIVEAU, id_groupe, numero_etudiant: identifiant },
+    });
+    const [[affectation]] = await connexion.execute('SELECT id_groupe FROM Appartenir WHERE id_user_etudiant = ? AND id_groupe = ?', [compte.id_user, id_groupe]);
+    if (!affectation) await appeler(`/etudiants/${compte.id_user}`, { method: 'PUT', body: JSON.stringify({ id_groupe }) });
+    membres.push(compte.id_user);
+  }
+  const [[existant]] = await connexion.execute('SELECT id_projet FROM ProjetsFiliere WHERE id_annee = ? AND id_filiere = ? AND titre = ? ORDER BY id_projet LIMIT 1', [annee.id_annee, id_filiere, TITRE_EQUIPE]);
+  const echeance = [annee.date_fin, dansJours(14)].sort()[0];
+  const dateJalon = [annee.date_debut, echeance].sort().at(-1);
+  const projet = existant ? await appeler(`${API}/${existant.id_projet}`) : await appeler(API, {
+    method: 'POST', body: JSON.stringify({
+      id_filiere, id_annee: annee.id_annee, id_encadrant_principal: encadrant.id_user, titre: TITRE_EQUIPE,
+      nom_projet_annuel: 'Atelier son · Démonstration', groupes: [id_groupe], garder: true,
+      jalons: [{ titre: 'Carte sonore', date_jalon: dateJalon, description: 'Présenter la carte sonore en PDF ou PPTX.' },
+        { titre: 'Carnet de repérage', date_jalon: dateJalon, description: 'Indiquer le lien de votre carnet fictif.' }],
+    }),
+  });
+  const chemin = `${API}/${projet.id_projet}`;
+  if (!projet.livrables) await appeler(`${chemin}/configuration-livrables`, {
+    method: 'PATCH', body: JSON.stringify({ mode_livrable: 'groupe', jalons: projet.jalons.map(({ id_jalon, titre }) => ({
+      id_jalon, type_livrable: titre === 'Carte sonore' ? 'presentation' : 'lien',
+    })) }),
+  });
+  if (projet.etat === 'brouillon') await appeler(chemin, { method: 'PATCH', body: JSON.stringify({ etat: 'publie' }) });
+  const enTantQueResponsable = await connecter(appeler, RESPONSABLE);
+  const { equipe } = await enTantQueResponsable(`${chemin}/mon-equipe`);
+  if (!equipe) {
+    const premierJalon = projet.jalons[0].date_jalon;
+    if (premierJalon < aujourdhui() || (projet.livrables?.date_limite_equipes && projet.livrables.date_limite_equipes < aujourdhui())) {
+      throw new Error('La formation de l’équipe fictive est échue. Relancez la démonstration sur une année active.');
+    }
+    if (!projet.livrables?.date_limite_equipes) {
+      const enTantQuEncadrant = await connecter(appeler, ENCADRANT);
+      await enTantQuEncadrant(`${chemin}/configuration-livrables`, {
+        method: 'PATCH', body: JSON.stringify({ taille_equipe: membres.length, date_limite_equipes: premierJalon }),
+      });
+    }
+    await enTantQueResponsable(`${chemin}/mon-equipe`, { method: 'PUT', body: JSON.stringify({ membres }) });
+  }
+  console.log(`Projet fictif en équipe ${chemin} · responsable ${RESPONSABLE}, membre ${COEQUIPIER}, encadrante ${ENCADRANT} (mot de passe des projets fictifs)`);
+}
 
 export async function ajouterProjetFictif(appeler, connexion, annee) {
   const filiere = async (code, nom) => objetDemo(appeler, connexion, {
@@ -83,6 +147,10 @@ export async function ajouterProjetFictif(appeler, connexion, annee) {
       method: 'PUT', headers: { 'Content-Type': 'application/pdf' }, body: pdfFictif(),
     });
   }
+  if (!projet.livrables) await appeler(`${chemin}/configuration-livrables`, {
+    method: 'PATCH', body: JSON.stringify({ mode_livrable: 'individuel', jalons: [{ id_jalon: projet.jalons.at(-1).id_jalon, type_livrable: 'fichier' }] }),
+  });
   if (projet.etat === 'brouillon') await appeler(chemin, { method: 'PATCH', body: JSON.stringify({ etat: 'publie' }) });
+  await ajouterEquipeFictive(appeler, connexion, annee, id_filiere, id_groupe);
   return { id: projet.id_projet, comptes, motDePasse: MOT_DE_PASSE };
 }
