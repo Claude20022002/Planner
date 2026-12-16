@@ -75,6 +75,8 @@ import offresStageFr from './offresStage.fr.js';
 import offresStageEn from './offresStage.en.js';
 import documentsFr from './documents.fr.js';
 import documentsEn from './documents.en.js';
+import rolesFr from './ressources/roles.fr.js';
+import rolesEn from './ressources/roles.en.js';
 import { fr as appelHorsLigneFr, en as appelHorsLigneEn } from './appelHorsLigne.js';
 import { fr as simulationsFr, en as simulationsEn } from '../../../shared/simulations/i18n.js';
 
@@ -136,6 +138,8 @@ i18n.use(initReactI18next).init({
             conventions: conventionsFr,
             documents: documentsFr,
             suiviStage: suiviStageFr,
+            // Les treize rôles (ADM-01) complètent les trois valeurs de compatibilité de fr.js
+            roles: { ...fr.roles, ...rolesFr },
         },
     },
     en: {
@@ -175,6 +179,7 @@ i18n.use(initReactI18next).init({
             conventions: conventionsEn,
             documents: documentsEn,
             suiviStage: suiviStageEn,
+            roles: { ...en.roles, ...rolesEn },
         },
     },
     // L'arabe n'est pas encore proposé au choix (LANGUAGES) : les écrans de STA-03 et de STA-02 sont

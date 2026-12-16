@@ -1,3 +1,4 @@
+// Rôle : routes des annonces (/api/annonces) : lire, publier, relancer, supprimer et joindre des fichiers aux annonces.
 import express from "express";
 import { lireDepot } from "../utils/depotFichier.js";
 import { authenticateToken } from "../middleware/authMiddleware.js";

@@ -1,3 +1,4 @@
+// Rôle : routes des disponibilités (/api/disponibilites) : lire, créer, modifier ou supprimer les disponibilités des enseignants.
 import express from "express";
 import { Disponibilite, Users, Creneau } from "../models/index.js";
 import {

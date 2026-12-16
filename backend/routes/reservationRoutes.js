@@ -1,3 +1,4 @@
+// Rôle : routes des réservations (/api/reservations) : consulter, vérifier, créer, valider, refuser ou annuler les réservations pour l'administration.
 import express from "express";
 import {
     annulerReservationExistante,

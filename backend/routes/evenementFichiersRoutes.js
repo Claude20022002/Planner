@@ -1,3 +1,4 @@
+// Rôle : routes des fichiers d'événement (/api/evenements/:id/fichiers) : lire, déposer et retirer les affiches et pièces privées.
 // Dépôts bruts et téléchargements privés d'une affiche ou d'une pièce du calendrier.
 import { Router } from "express";
 import { requireAdmin } from "../middleware/roleMiddleware.js";

@@ -1,3 +1,4 @@
+// Rôle : routes d'authentification (/api/auth) : gérer la connexion, les sessions, le mot de passe, la double authentification et la passerelle mobile.
 import express from "express";
 import {
     login,

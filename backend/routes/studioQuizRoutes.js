@@ -1,3 +1,4 @@
+// Rôle : routes du Studio quiz (/api/studio-quiz) : gérer les questionnaires, questions, médias, générations IA, sessions et copies pour les enseignants.
 import express from "express";
 import { lireDepot } from "../utils/depotFichier.js";
 import { authenticateToken, requireRole } from "../middleware/index.js";
