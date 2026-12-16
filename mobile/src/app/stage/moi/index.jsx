@@ -43,7 +43,7 @@ export default function MesConventions() {
   return (
     <Ecran titre={t('app.convention.titre')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }}>
-        <Appui onPress={() => router.push('/stage/moi/saisie')} accessibilityRole="button" className="mx-4 mt-4 min-h-12 items-center justify-center rounded-pilule bg-accent px-4">
+        <Appui onPress={() => router.push('/stage/moi/saisie')} accessibilityRole="button" className="mx-4 mt-4 min-h-12 items-center justify-center rounded-petit bg-accent px-4">
           <Text className="font-demi text-base text-sur-accent">{t('app.convention.declarer')}</Text>
         </Appui>
         {liste === undefined ? <View className="px-4 pt-4"><SqueletteListe nombre={3} libelle={t('app.commun.chargement')} /></View> : null}

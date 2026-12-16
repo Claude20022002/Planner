@@ -12,7 +12,7 @@ export default function QuizFerme() {
     <View>
       <Message>{t('app.jeux.quizFerme')}</Message>
       <Message discret>{t('app.jeux.quizFermeAide')}</Message>
-      <Appui onPress={() => router.replace('/jeux')} accessibilityRole="button" className="mx-4 mt-2 min-h-12 items-center justify-center self-center rounded-pilule bg-accent px-4">
+      <Appui onPress={() => router.replace('/jeux')} accessibilityRole="button" exterieur="mx-4 mt-2 self-center" className="min-h-12 items-center justify-center rounded-petit bg-accent px-4">
         <Text className="font-demi text-base text-sur-accent">{t('app.activites.titre')}</Text>
       </Appui>
     </View>

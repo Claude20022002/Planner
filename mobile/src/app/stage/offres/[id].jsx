@@ -112,7 +112,8 @@ export default function OffreDeStage() {
               accessibilityRole="button"
               accessibilityState={{ selected: estGardee(offre.id) }}
               accessibilityLabel={estGardee(offre.id) ? t('app.stages.retirerGardee') : t('app.stages.garder')}
-              className="min-h-12 self-start justify-center"
+              exterieur="self-start"
+              className="min-h-12 justify-center"
             >
               <Text className="font-demi text-base text-accent">{estGardee(offre.id) ? t('app.stages.gardee') : t('app.stages.garder')}</Text>
             </Appui>
@@ -125,7 +126,7 @@ export default function OffreDeStage() {
               <Appui
                 onPress={() => (action.type === 'lien' ? ouvrirAdresse(action.valeur, couleurs) : Linking.openURL(`mailto:${action.valeur}`).catch(() => {}))}
                 accessibilityRole="link"
-                className="mt-2 min-h-12 flex-row items-center justify-center gap-2 rounded-pilule bg-accent px-4"
+                className="mt-2 min-h-12 flex-row items-center justify-center gap-2 rounded-petit bg-accent px-4"
               >
                 <Icone de={action.type === 'lien' ? ExternalLink : Mail} taille={20} couleur={couleurs.surAccent} />
                 <Text className="font-demi text-base text-sur-accent">{t('app.stages.postuler')}</Text>

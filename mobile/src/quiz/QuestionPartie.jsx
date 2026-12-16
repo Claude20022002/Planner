@@ -49,8 +49,9 @@ export default function QuestionPartie({ question: q, mode, finLe, repondre, tem
       <Appui
         key={origine}
         onPress={onPress}
+        exterieur="w-[48%] grow"
         style={{ backgroundColor: reponse?.color ?? COULEURS_REPONSES[position % 4] }}
-        className={`min-h-32 w-[48%] grow items-center justify-center rounded-petit p-3 ${actif ? 'border-4 border-lettre' : ''}`}
+        className={`min-h-32 h-full w-full items-center justify-center rounded-petit p-3 ${actif ? 'border-4 border-lettre' : ''}`}
         accessibilityRole={q.type === 'CHECK' ? 'checkbox' : 'button'}
         accessibilityState={q.type === 'CHECK' ? { checked: actif } : undefined}
         accessibilityLabel={kahoot ? t('app.quiz.reponse', { n: position + 1 }) : texteSimple(reponse?.answer)}
@@ -66,7 +67,7 @@ export default function QuestionPartie({ question: q, mode, finLe, repondre, tem
   };
 
   const valider = (envoi, desactive = false) => (
-    <Appui onPress={envoi} disabled={desactive} accessibilityRole="button" className={`mt-2 min-h-12 items-center justify-center rounded-pilule bg-accent px-4 ${desactive ? 'opacity-50' : ''}`}>
+    <Appui onPress={envoi} disabled={desactive} accessibilityRole="button" className={`mt-2 min-h-12 items-center justify-center rounded-petit bg-accent px-4 ${desactive ? 'opacity-50' : ''}`}>
       <Text className="font-gras text-lg text-sur-accent">{t('app.quiz.valider')}</Text>
     </Appui>
   );

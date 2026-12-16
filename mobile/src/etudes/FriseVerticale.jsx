@@ -28,7 +28,8 @@ function Ligne({ ligne, langue, tx, theme, ouvert, onOuvrir, avecBande = true })
         accessibilityRole="button"
         accessibilityLabel={nom}
         accessibilityState={ligne.genre === 'semestre' ? { expanded: ouvert } : undefined}
-        className="min-h-12 flex-1 justify-center py-2"
+        exterieur="flex-1"
+        className="min-h-12 justify-center py-2"
       >
         {nature ? <Text className="font-texte text-sm text-lettre-attenuee">{nature}</Text> : null}
         {ligne.titre ? <Text className="font-demi text-base leading-6 text-lettre">{ligne.titre}</Text> : null}

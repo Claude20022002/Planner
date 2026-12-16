@@ -5,28 +5,46 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { useAuth } from '../../auth/AuthContext';
 import Ecran, { Message } from '../../board/Ecran';
-import { localeEcran } from '../../../../shared/dates.js';
 import FiltreAnneeSemestre from '../../etudes/FiltreAnneeSemestre';
 import { parametresPublications, suivreChoix } from '../../etudes/periodesFiltre';
-import { estHorsLigne, estIntrouvable, formaterNombreEvaluation, lirePublications } from '../../etudes/resultatsApi';
-import { remplir, textesEtudes } from '../../etudes/textes';
+import {
+  creditsPublication, datePublication, decisionPublication, lecturePublication, moyennePublication, titrePublication,
+} from '../../etudes/phrasesResultat';
+import { estHorsLigne, estIntrouvable, lirePublications } from '../../etudes/resultatsApi';
+import { textesEtudes } from '../../etudes/textes';
+import { TeteSemestre } from '../../etudes/TeteSemestre';
 import { revenirVersApplications } from '../../navigation/applications';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
+import Icone from '../../ui/Icone';
 import { couleursRoue } from '../../ui/rafraichir';
 import { SqueletteListe } from '../../ui/Squelette';
 
-const titreDe = (publication, tx) => [publication.semestre_cursus !== '' && publication.semestre_cursus != null
-  ? remplir(tx.semestre, { semestre: publication.semestre_cursus }) : '',
-publication.niveau !== '' && publication.niveau != null ? remplir(tx.niveau, { niveau: publication.niveau }) : '']
-  .filter(Boolean).join(', ');
-
-const moyenneDe = (valeur, tx, langue) => (
-  valeur == null || valeur === '' ? tx.moyenneIndisponible : formaterNombreEvaluation(valeur, langue, { moyenne: true })
-);
+function Carte({ publication, tx, langue, onPress }) {
+  const { couleurs } = useTheme();
+  const titre = titrePublication(publication, tx);
+  const date = datePublication(publication.publie_le, tx, langue);
+  const moyenne = moyennePublication(publication.moyenne_semestre, tx, langue);
+  const credits = creditsPublication(publication.credits_acquis, tx, langue);
+  const decision = decisionPublication(publication.decision, tx);
+  return (
+    <Appui
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={lecturePublication({ titre, date, moyenne, credits, decision, tx })}
+      className="min-h-12 flex-row items-center gap-3 rounded-petit bg-cellule px-4 py-3"
+    >
+      <View className="flex-1">
+        <TeteSemestre titre={titre} date={date} moyenne={moyenne} credits={credits} decision={decision} />
+      </View>
+      <Icone de={ChevronRight} taille={20} couleur={couleurs.lettreAttenuee} />
+    </Appui>
+  );
+}
 
 function Corps({ tx, filtre, langue }) {
   const router = useRouter();
@@ -103,43 +121,23 @@ function Corps({ tx, filtre, langue }) {
       {phase === 'horsLigne' || phase === 'echec' ? (
         <View className="gap-3">
           <Message>{phase === 'horsLigne' ? tx.horsLigne : tx.echec}</Message>
-          <Appui onPress={reessayer} haptique accessibilityRole="button" accessibilityLabel={tx.reessayer} className="min-h-12 self-start justify-center rounded-pilule bg-accent px-4">
+          <Appui onPress={reessayer} haptique accessibilityRole="button" accessibilityLabel={tx.reessayer} className="min-h-12 items-center justify-center rounded-petit bg-accent px-4">
             <Text className="font-demi text-base text-sur-accent">{tx.reessayer}</Text>
           </Appui>
         </View>
       ) : null}
       {vide ? <Message>{choix ? tx.videPeriode : tx.vide}</Message> : null}
-      {publications.map((publication) => {
-        const titre = titreDe(publication, tx);
-        const semestre = publication.semestre_cursus != null && publication.semestre_cursus !== ''
-          ? remplir(tx.semestre, { semestre: publication.semestre_cursus }) : '';
-        const jour = publication.publie_le
-          ? new Date(`${String(publication.publie_le).slice(0, 10)}T12:00:00`).toLocaleDateString(localeEcran(langue), { day: 'numeric', month: 'short', year: 'numeric' })
-          : '';
-        const date = jour ? remplir(tx.publieLe, { date: jour }) : '';
-        const moyenne = remplir(tx.moyenneSemestre, { moyenne: moyenneDe(publication.moyenne_semestre, tx, langue) });
-        const credits = formaterNombreEvaluation(publication.credits_acquis, langue);
-        const decision = tx.etats[publication.decision];
-        const phraseDecision = decision ? remplir(tx.decision, { decision }) : '';
-        const phraseCredits = credits !== '' ? remplir(tx.credits, { credits }) : '';
-        return (
-          <Appui
-            key={publication.id_contexte}
-            onPress={() => router.push({ pathname: '/etudes/resultat', params: { id: String(publication.id_contexte) } })}
-            accessibilityRole="button"
-            accessibilityLabel={[semestre, date, moyenne, phraseCredits, phraseDecision].filter(Boolean).join(', ')}
-            className="min-h-12 gap-1 rounded-petit bg-cellule px-4 py-3"
-          >
-            {titre ? <Text className="font-demi text-base text-lettre">{titre}</Text> : null}
-            {date ? <Text className="font-texte text-base text-lettre">{date}</Text> : null}
-            <Text className="font-texte text-base text-lettre">{moyenne}</Text>
-            {phraseCredits ? <Text className="font-texte text-base text-lettre">{phraseCredits}</Text> : null}
-            {phraseDecision ? <Text className="font-texte text-base text-lettre">{phraseDecision}</Text> : null}
-          </Appui>
-        );
-      })}
+      {publications.map((publication) => (
+        <Carte
+          key={publication.id_contexte}
+          publication={publication}
+          tx={tx}
+          langue={langue}
+          onPress={() => router.push({ pathname: '/etudes/resultat', params: { id: String(publication.id_contexte) } })}
+        />
+      ))}
       {suite && phase === 'pret' ? (
-        <Appui onPress={() => lancer(meta.page + 1, true)} accessibilityRole="button" accessibilityLabel={tx.suivante} className="min-h-12 items-center justify-center rounded-pilule border border-lettre px-4">
+        <Appui onPress={() => lancer(meta.page + 1, true)} accessibilityRole="button" accessibilityLabel={tx.suivante} className="min-h-12 items-center justify-center rounded-petit border border-bord px-4">
           <Text className="font-demi text-base text-lettre">{tx.suivante}</Text>
         </Appui>
       ) : null}

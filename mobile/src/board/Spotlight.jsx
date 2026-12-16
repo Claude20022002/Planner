@@ -75,7 +75,7 @@ export default function Spotlight({ seance: s, phase, maintenant, supports, onSu
       {s.teacher ? <Ligne icone={UserRound} texte={s.teacher} couleur={couleurs.lettreAttenuee} /> : null}
       {s.previousLabel ? <Text className="font-texte text-sm text-lettre-attenuee line-through">{t('board.previously', { value: s.previousLabel })}</Text> : null}
       {supports?.documents ? (
-        <Appui onPress={onSupports} accessibilityRole="button" className="min-h-[48px] flex-row items-center gap-2 self-start">
+        <Appui onPress={onSupports} accessibilityRole="button" exterieur="self-start" className="min-h-[48px] flex-row items-center gap-2">
           <Icone de={BookOpen} taille={18} couleur={couleurs.accent} />
           <Text className="font-demi text-base text-accent">{t('board.supports', { count: supports.documents })}</Text>
         </Appui>

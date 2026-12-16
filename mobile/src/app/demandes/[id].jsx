@@ -165,7 +165,7 @@ export default function Suivi() {
               disabled={coupe}
               accessibilityRole="button"
               accessibilityState={{ disabled: coupe }}
-              className="min-h-12 items-center justify-center rounded-pilule bg-cellule px-4"
+              className="min-h-12 items-center justify-center rounded-petit bg-cellule px-4"
             >
               <Text className={`font-demi text-base ${coupe ? 'text-lettre-attenuee' : 'text-annule'}`}>{tx.retirer}</Text>
             </Appui>

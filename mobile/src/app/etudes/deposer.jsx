@@ -208,13 +208,13 @@ export default function Deposer() {
         {raison && raison !== 'horsLigne' ? <Text className="font-texte text-base text-lettre">{tx[raison]}</Text> : null}
         {message ? <Message>{message}</Message> : null}
         <View className={empile ? 'gap-3' : 'flex-row flex-wrap gap-3'}>
-          <Appui onPress={() => choisir(prendrePhoto)} disabled={occupe} accessibilityRole="button" accessibilityLabel={tx.prendre} className="min-h-12 items-center justify-center rounded-pilule border border-lettre px-4 py-3">
+          <Appui onPress={() => choisir(prendrePhoto)} disabled={occupe} accessibilityRole="button" accessibilityLabel={tx.prendre} className="min-h-12 items-center justify-center rounded-petit border border-bord px-4 py-3">
             <Text className="font-demi text-base text-lettre">{tx.prendre}</Text>
           </Appui>
-          <Appui onPress={() => choisir(choisirPhoto)} disabled={occupe} accessibilityRole="button" accessibilityLabel={tx.choisirPhoto} className="min-h-12 items-center justify-center rounded-pilule border border-lettre px-4 py-3">
+          <Appui onPress={() => choisir(choisirPhoto)} disabled={occupe} accessibilityRole="button" accessibilityLabel={tx.choisirPhoto} className="min-h-12 items-center justify-center rounded-petit border border-bord px-4 py-3">
             <Text className="font-demi text-base text-lettre">{tx.choisirPhoto}</Text>
           </Appui>
-          <Appui onPress={() => choisir(choisirPdf, 'pdf')} disabled={occupe} accessibilityRole="button" accessibilityLabel={tx.choisirPdf} className="min-h-12 items-center justify-center rounded-pilule border border-lettre px-4 py-3">
+          <Appui onPress={() => choisir(choisirPdf, 'pdf')} disabled={occupe} accessibilityRole="button" accessibilityLabel={tx.choisirPdf} className="min-h-12 items-center justify-center rounded-petit border border-bord px-4 py-3">
             <Text className="font-demi text-base text-lettre">{tx.choisirPdf}</Text>
           </Appui>
         </View>
@@ -233,7 +233,8 @@ export default function Deposer() {
                 accessibilityRole="button"
                 accessibilityLabel={t('app.justificatifs.depot.enlever')}
                 accessibilityState={{ disabled: occupe }}
-                className="min-h-[44px] justify-center self-start px-1"
+                exterieur="self-start"
+                className="min-h-[44px] justify-center px-1"
               >
                 <Text className="font-demi text-base text-lettre">{t('app.justificatifs.depot.enlever')}</Text>
               </Appui>
@@ -247,7 +248,7 @@ export default function Deposer() {
           accessibilityRole="button"
           accessibilityLabel={libelleEnvoi}
           accessibilityState={{ disabled: desactive, busy: occupe }}
-          className={`min-h-12 flex-row items-center justify-center gap-2 rounded-pilule px-4 py-3 ${desactive ? 'bg-cellule' : 'bg-accent'}`}
+          className={`min-h-12 flex-row items-center justify-center gap-2 rounded-petit px-4 py-3 ${desactive ? 'bg-cellule' : 'bg-accent'}`}
         >
           {attendre ? <ActivityIndicator color={couleurs.lettre} accessible={false} /> : null}
           <Text accessibilityLiveRegion="polite" className={`shrink font-demi text-base ${desactive ? 'text-lettre-attenuee' : 'text-sur-accent'}`}>
@@ -271,7 +272,7 @@ export default function Deposer() {
           </View>
         ) : null}
         {peutArreter && progression !== null && progression < 100 ? (
-          <Appui onPress={arreter} accessibilityRole="button" accessibilityLabel={libelleArret} className="min-h-12 items-center justify-center rounded-pilule border border-lettre px-4 py-3">
+          <Appui onPress={arreter} accessibilityRole="button" accessibilityLabel={libelleArret} className="min-h-12 items-center justify-center rounded-petit border border-bord px-4 py-3">
             <Text className="font-demi text-base text-lettre">{libelleArret}</Text>
           </Appui>
         ) : null}

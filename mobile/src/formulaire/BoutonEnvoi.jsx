@@ -17,7 +17,7 @@ export default function BoutonEnvoi({ titre, onPress, envoi = false, raison = ''
         accessibilityLabel={titre}
         accessibilityHint={raison || undefined}
         accessibilityState={{ busy: envoi, disabled: envoi || bloque }}
-        className={`min-h-12 items-center justify-center rounded-pilule px-4 ${bloque ? 'bg-filet' : 'bg-accent'}`}
+        className={`min-h-12 items-center justify-center rounded-petit px-4 ${bloque ? 'bg-filet' : 'bg-accent'}`}
       >
         {envoi ? <ActivityIndicator color={couleurs.surAccent} /> : <Text className={`font-demi text-base ${bloque ? 'text-lettre' : 'text-sur-accent'}`}>{titre}</Text>}
       </Appui>
