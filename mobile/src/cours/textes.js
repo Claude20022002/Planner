@@ -3,6 +3,8 @@
 /** Le paquet de la langue de l'écran */
 export const textesCours = (langue) => ((langue || '').startsWith('en') ? en.cours : fr.cours);
 
+const formaterNombre = (nombre, langue) => nombre.toLocaleString(langue);
+
 export const fr = {
   cours: {
     titre: 'Mes cours',
@@ -14,6 +16,10 @@ export const fr = {
     actualiser: 'Actualiser',
     nouveau: 'Nouveau',
     carte: '{{nom}}, nouveautés depuis votre dernière visite',
+    resume: ({ nombre, auteurs }) => [
+      `${formaterNombre(nombre, 'fr')} support${nombre > 1 ? 's' : ''}`,
+      auteurs.length ? `Dépôts de ${auteurs.join(', ')}` : '',
+    ].filter(Boolean).join(' · '),
     parties: { liste: 'Parties du cours', flux: 'Flux', supports: 'Supports', questions: 'Questions' },
     espace: {
       chargement: 'Chargement du cours…',
@@ -31,8 +37,11 @@ export const fr = {
       ouvrirAlertes: 'Ouvrir les alertes',
     },
     supports: {
-      vide: 'Aucun support publié pour ce cours pour le moment.',
+      vide: 'Aucun support publié pour ce cours.',
       lien: 'Lien',
+      document: 'Document',
+      video: 'Vidéo',
+      groupes: { documents: 'Documents', liens: 'Liens', videos: 'Vidéos' },
       surTelephone: 'Sur le téléphone',
       bibliotheque: 'De la Bibliothèque',
       types: { cours: 'Cours', td: 'TD', tp: 'TP', entrainement: 'Annales et exercices' },
@@ -60,6 +69,10 @@ export const en = {
     actualiser: 'Refresh',
     nouveau: 'New',
     carte: '{{nom}}, new since your last visit',
+    resume: ({ nombre, auteurs }) => [
+      `${formaterNombre(nombre, 'en')} ${nombre === 1 ? 'material' : 'materials'}`,
+      auteurs.length ? `Uploaded by ${auteurs.join(', ')}` : '',
+    ].filter(Boolean).join(' · '),
     parties: { liste: 'Course sections', flux: 'Stream', supports: 'Materials', questions: 'Questions' },
     espace: {
       chargement: 'Loading the course…',
@@ -77,8 +90,11 @@ export const en = {
       ouvrirAlertes: 'Open alerts',
     },
     supports: {
-      vide: 'No material published for this course yet.',
+      vide: 'No materials published for this course.',
       lien: 'Link',
+      document: 'Document',
+      video: 'Video',
+      groupes: { documents: 'Documents', liens: 'Links', videos: 'Videos' },
       surTelephone: 'On this phone',
       bibliotheque: 'From the Library',
       types: { cours: 'Lectures', td: 'Tutorials', tp: 'Practicals', entrainement: 'Past exams and exercises' },

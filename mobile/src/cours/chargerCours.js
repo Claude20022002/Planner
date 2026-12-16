@@ -2,7 +2,7 @@
 import { chargerDocumentsCours, chargerEspaceCours, chargerMesCours, chargerSondages } from '../api/donnees';
 import { ErreurApi } from '../api/client';
 import { ecrireCache, lireCache } from '../cache';
-import { derniereNouveaute, documentsDuCours, regrouperParCours, reperesDeVisite } from './donneesCours';
+import { derniereNouveaute, documentsDuCours, regrouperParCours, reperesDeVisite, resumerSupports } from './donneesCours';
 
 /**
  * Le bloc « De la Bibliothèque » reste caché tant que la fiche d'un document ne lit pas la
@@ -40,6 +40,11 @@ export const lireListeEnCache = async () => {
 
 /** Dates de dernière visite, par cours */
 export const lireVus = async () => (await lireCache(CLE_VUS))?.donnees ?? {};
+
+export const lireResumeEnCache = async (idCours) => {
+  const copie = (await lireCache(cleCours(idCours)))?.donnees;
+  return copie ? resumerSupports(copie) : null;
+};
 
 export const marquerVu = async (idCours, maintenant = new Date()) => {
   const vus = await lireVus();
@@ -106,7 +111,7 @@ export const lireCoursEnCache = async (idCours) => {
  * chaque cours, trois à la fois, et garde la date la plus récente (la copie sert aussi hors ligne).
  * Rend { idCours: nouveauté ISO }. Un cours en échec garde sa dernière valeur.
  */
-export const lireNouveautes = async (cours, maintenant = new Date()) => {
+export const lireNouveautes = async (cours, maintenant = new Date(), surResume) => {
   const resultat = {};
   const file = [...(cours ?? [])];
   const suivant = async () => {
@@ -118,8 +123,10 @@ export const lireNouveautes = async (cours, maintenant = new Date()) => {
         const nouveaute = derniereNouveaute({ espaces, documents, sondages });
         await ecrireCache(cleCours(c.id_cours), { espaces, documents, nouveaute }, maintenant);
         resultat[c.id_cours] = nouveaute;
+        surResume?.(c.id_cours, resumerSupports({ espaces, documents }));
       } catch {
         resultat[c.id_cours] = copie?.nouveaute ?? null;
+        if (copie) surResume?.(c.id_cours, resumerSupports(copie));
       }
     }
   };

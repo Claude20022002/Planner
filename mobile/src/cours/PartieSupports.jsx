@@ -1,72 +1,104 @@
-// Rôle : partie « Supports » d'un cours : sections de l'enseignant (par classe quand le cours en réunit plusieurs, Q13), puis « De la Bibliothèque » par type (Q1, Q2) ; le poids avant le téléchargement.
+// Rôle : supports du cours groupés par type, avec leur classe et section, et documents de la Bibliothèque.
 import { Fragment } from 'react';
 import { Text, View } from 'react-native';
 import ArrowDownToLine from 'lucide-react-native/icons/arrow-down-to-line';
+import FileText from 'lucide-react-native/icons/file-text';
+import Link from 'lucide-react-native/icons/link';
 import { Message } from '../board/Ecran';
-import Etagere, { Couverture } from '../bibliotheque/Etagere';
 import { dejaTelecharge, formatDe, formatTaille } from '../documents/fichiers';
-import { rangerParType } from './donneesCours';
+import Appui from '../ui/Appui';
+import Icone from '../ui/Icone';
+import { rangerParType, rangerSupports } from './donneesCours';
+
+function Video(props) {
+  const Pictogramme = require('lucide-react-native/icons/video').default;
+  return <Pictogramme {...props} />;
+}
+
+const ICONES = { documents: FileText, liens: Link, videos: Video };
 
 function Titre({ children, petit = false }) {
   return (
-    <Text className={petit ? 'px-4 pb-2 pt-3 font-demi text-sm text-lettre-attenuee' : 'px-4 pb-2 pt-4 font-demi text-base text-lettre'} accessibilityRole="header">
+    <Text className={petit ? 'pb-2 pt-3 font-demi text-sm text-lettre-attenuee' : 'pb-2 pt-4 font-demi text-base text-lettre'} accessibilityRole="header">
       {children}
     </Text>
   );
 }
 
-/** Format, « Sur le téléphone » si le fichier y est déjà, et poids (N3) ; l'étiquette lue dit la même chose */
-const decrire = ({ titre, id, lien, mime, taille, tx }) => {
-  const format = lien ? tx.lien : formatDe(mime).format;
+function LigneSupport({ titre, id, mime, taille, lien, type, couleur, tx, onPress }) {
+  const formatFichier = formatDe(mime).format;
+  const format = type === 'videos' ? tx.video : lien ? tx.lien : formatFichier === 'FICHIER' ? tx.document : formatFichier;
   const local = !lien && Boolean(dejaTelecharge({ id, file_size: taille, mime_type: mime }));
   const poids = lien ? '' : formatTaille(taille);
-  return {
-    titre,
-    etiquette: format,
-    pied: poids,
-    marque: local ? { icone: ArrowDownToLine, texte: tx.surTelephone } : null,
-    accessibilityLabel: [titre, format, local ? tx.surTelephone : null, poids].filter(Boolean).join(', '),
-  };
-};
-
-function Support({ s, couleur, tx, onPress }) {
-  const vu = decrire({ titre: s.titre, id: `classe-${s.id_support}`, lien: s.type === 'lien', mime: s.type_mime, taille: s.taille, tx });
-  return <Couverture {...vu} couleur={couleur} onPress={onPress} />;
-}
-
-function Document({ d, couleur, tx, onPress }) {
-  const vu = decrire({ titre: d.titre, id: `bib-${d.uid}`, lien: false, mime: d.fichier?.type_mime, taille: d.fichier?.taille, tx });
-  return <Couverture {...vu} couleur={couleur} onPress={onPress} />;
-}
-
-/** `espaces` : [{ classe, sections }] ; `documents` : bloc de la Bibliothèque, déjà filtré */
-export default function PartieSupports({ espaces, documents, couleur, tx, onOuvrirSupport, onOuvrirDocument }) {
-  const plusieurs = espaces.length > 1;
-  const sections = espaces.reduce((n, e) => n + e.sections.length, 0);
-  const groupes = rangerParType(documents);
-  if (!sections && !groupes.length) return <Message>{tx.supports.vide}</Message>;
   return (
-    <View>
-      {espaces.map((e) => (
-        <Fragment key={e.classe.id_groupe}>
-          {plusieurs && e.sections.length ? <Titre>{e.classe.nom_groupe}</Titre> : null}
-          {e.sections.map((section) => (
-            <Fragment key={section.id_section}>
-              <Titre petit={plusieurs}>{section.titre}</Titre>
-              <Etagere accessibilityLabel={section.titre}>
-                {section.supports.map((s) => <Support key={s.id_support} s={s} couleur={couleur} tx={tx.supports} onPress={() => onOuvrirSupport(s)} />)}
-              </Etagere>
+    <Appui
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={[titre, format, local ? tx.surTelephone : null, poids].filter(Boolean).join(', ')}
+      className="min-h-12 flex-row items-center gap-3 rounded-petit px-3 py-3"
+    >
+      <Icone de={ICONES[type]} couleur={couleur} taille={22} />
+      <View className="flex-1 gap-1">
+        <Text className="font-demi text-base text-lettre">{titre}</Text>
+        <Text className="font-texte text-sm text-lettre-attenuee">{format}</Text>
+        {local ? (
+          <View className="flex-row items-center gap-1">
+            <Icone de={ArrowDownToLine} taille={14} />
+            <Text className="shrink font-texte text-sm text-lettre-attenuee">{tx.surTelephone}</Text>
+          </View>
+        ) : null}
+      </View>
+      {poids ? <Text className="shrink font-texte text-sm text-lettre-attenuee">{poids}</Text> : null}
+    </Appui>
+  );
+}
+
+function ListeSupports({ elements, cle, rendre }) {
+  return (
+    <View className="rounded-petit bg-cellule">
+      {elements.map((element, index) => (
+        <Fragment key={cle(element)}>
+          {index > 0 ? <View className="mx-3 border-t border-filet" /> : null}
+          {rendre(element)}
+        </Fragment>
+      ))}
+    </View>
+  );
+}
+
+export default function PartieSupports({ espaces, documents, couleur, tx, onOuvrirSupport, onOuvrirDocument }) {
+  const groupes = rangerSupports(espaces);
+  const bibliotheque = rangerParType(documents);
+  const plusieurs = espaces.length > 1;
+  const textes = tx.supports;
+  if (!groupes.length && !bibliotheque.length) return <Message>{textes.vide}</Message>;
+  return (
+    <View className="px-4">
+      {groupes.map(({ type, espaces: classes }) => (
+        <Fragment key={type}>
+          <Titre>{textes.groupes[type]}</Titre>
+          {classes.map(({ classe, sections }) => (
+            <Fragment key={classe.id_groupe}>
+              {plusieurs ? <Titre petit>{classe.nom_groupe}</Titre> : null}
+              {sections.map((section) => (
+                <Fragment key={section.id_section}>
+                  <Titre petit>{section.titre}</Titre>
+                  <ListeSupports elements={section.supports} cle={(s) => s.id_support} rendre={(s) => (
+                    <LigneSupport titre={s.titre} id={`classe-${s.id_support}`} mime={s.type_mime} taille={s.taille} lien={s.type === 'lien'} type={type} couleur={couleur} tx={textes} onPress={() => onOuvrirSupport(s)} />
+                  )} />
+                </Fragment>
+              ))}
             </Fragment>
           ))}
         </Fragment>
       ))}
-      {groupes.length ? <Titre>{tx.supports.bibliotheque}</Titre> : null}
-      {groupes.map((g) => (
-        <Fragment key={g.cle}>
-          <Titre petit>{tx.supports.types[g.cle]}</Titre>
-          <Etagere accessibilityLabel={tx.supports.types[g.cle]}>
-            {g.documents.map((d) => <Document key={d.uid} d={d} couleur={couleur} tx={tx.supports} onPress={() => onOuvrirDocument(d)} />)}
-          </Etagere>
+      {bibliotheque.length ? <Titre>{textes.bibliotheque}</Titre> : null}
+      {bibliotheque.map((groupe) => (
+        <Fragment key={groupe.cle}>
+          <Titre petit>{textes.types[groupe.cle]}</Titre>
+          <ListeSupports elements={groupe.documents} cle={(d) => d.uid} rendre={(d) => (
+            <LigneSupport titre={d.titre} id={`bib-${d.uid}`} mime={d.fichier?.type_mime} taille={d.fichier?.taille} type="documents" couleur={couleur} tx={textes} onPress={() => onOuvrirDocument(d)} />
+          )} />
         </Fragment>
       ))}
     </View>
