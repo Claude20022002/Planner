@@ -1,6 +1,6 @@
 /**
- * Textes de l'espace Études (absences, examens, calendrier, salle), fondus dans
- * l'espace « app » par i18n.js au rendez-vous 1. Français et anglais.
+ * Textes de l'espace Études (absences, examens, résultats, calendrier, salle).
+ * Français et anglais. Arabe : [à fournir par le chef].
  */
 /** Choisit le paquet selon la langue de l’écran. */
 export const textesEtudes = (langue) => ((langue || '').startsWith('en') ? en.etudes : fr.etudes);
@@ -26,6 +26,7 @@ export const fr = {
       echec: 'Les absences n’ont pas pu s’afficher. Réessayez.',
       reessayer: 'Réessayer',
       horsLigne: 'Hors connexion : liste mise à jour à {{heure}}.',
+      videPeriode: 'Aucune absence sur cette période.',
     },
     examens: {
       titre: 'Mes examens',
@@ -71,6 +72,37 @@ export const fr = {
       inconnu: 'Lieu non indiqué',
       campus: 'Campus',
     },
+    filtre: {
+      annee: 'Année scolaire',
+      semestre: 'Semestre',
+      touteAnnee: 'Toute l’année',
+      periodeLongue: 'La période dépasse 366 jours : elle est lue jusqu’au {{date}}.',
+    },
+    resultats: {
+      titre: 'Résultats.',
+      vide: 'Aucun résultat publié.',
+      videPeriode: 'Aucun résultat publié pour cette période.',
+      horsLigne: 'Les résultats demandent une connexion.',
+      echec: 'Les résultats n’ont pas pu s’afficher. Réessayez.',
+      nonPublie: 'Ce semestre n’est pas publié.',
+      reessayer: 'Réessayer',
+      chargement: 'Chargement des résultats…',
+      suivante: 'Page suivante',
+      moyenneSemestre: 'Moyenne du semestre : {{moyenne}}.',
+      moyenneModule: 'Moyenne du module : {{moyenne}}.',
+      moyenneIndisponible: 'indisponible',
+      credits: 'Crédits acquis : {{credits}}.',
+      decision: 'Décision du jury : {{decision}}.',
+      publieLe: 'Publié le {{date}}.',
+      semestre: 'Semestre {{semestre}}',
+      niveau: 'Niveau {{niveau}}',
+      etats: {
+        valide: 'Validé',
+        non_valide: 'Non validé',
+        ajourne: 'Ajourné',
+        incomplet: 'Incomplet',
+      },
+    },
   },
 };
 export const en = {
@@ -92,6 +124,7 @@ export const en = {
       echec: 'Absences could not be shown. Try again.',
       reessayer: 'Try again',
       horsLigne: 'Offline: list updated at {{heure}}.',
+      videPeriode: 'No absence in this period.',
     },
     examens: {
       titre: 'My exams',
@@ -136,6 +169,37 @@ export const en = {
       etageN: 'Floor {{n}}',
       inconnu: 'Location not provided',
       campus: 'Campus',
+    },
+    filtre: {
+      annee: 'School year',
+      semestre: 'Semester',
+      touteAnnee: 'Whole year',
+      periodeLongue: 'This period is longer than 366 days: it is read until {{date}}.',
+    },
+    resultats: {
+      titre: 'Results.',
+      vide: 'No published result.',
+      videPeriode: 'No published result for this period.',
+      horsLigne: 'Results need a connection.',
+      echec: 'Results could not be shown. Try again.',
+      nonPublie: 'This semester is not published.',
+      reessayer: 'Try again',
+      chargement: 'Loading results…',
+      suivante: 'Next page',
+      moyenneSemestre: 'Semester average: {{moyenne}}.',
+      moyenneModule: 'Module average: {{moyenne}}.',
+      moyenneIndisponible: 'unavailable',
+      credits: 'Credits earned: {{credits}}.',
+      decision: 'Board decision: {{decision}}.',
+      publieLe: 'Published on {{date}}.',
+      semestre: 'Semester {{semestre}}',
+      niveau: 'Level {{niveau}}',
+      etats: {
+        valide: 'Passed',
+        non_valide: 'Failed',
+        ajourne: 'Deferred',
+        incomplet: 'Incomplete',
+      },
     },
   },
 };
