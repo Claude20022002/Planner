@@ -10,7 +10,7 @@
         "migrate": "node migrations/cli.js",
         "premier-admin": "node outils/premier-admin.js",
         "lint": "eslint .",
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+        "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
         "test:integration": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config jest.integration.config.js",
         "banc:preparer": "node tests/banc/preparer-base.mjs",
         "banc:requetes": "node tests/banc/mesurer-requetes.mjs",
@@ -24,7 +24,7 @@
     "dependencies": {
         "@aws-sdk/client-s3": "3.1164.0",
         "@aws-sdk/s3-request-presigner": "3.1164.0",
-        "bcryptjs": "^3.0.2",
+        "bcrypt": "^6.0.0",
         "cors": "^2.8.5",
         "dotenv": "^16.4.5",
         "expo-server-sdk": "^3.15.0",
