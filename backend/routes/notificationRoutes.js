@@ -1,3 +1,4 @@
+// Rôle : routes des notifications (/api/notifications) : lire, marquer comme lues ou supprimer les notifications du compte.
 import express from "express";
 import {
     authenticateToken,

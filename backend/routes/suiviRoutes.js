@@ -1,3 +1,4 @@
+// Rôle : routes du suivi (/api/suivi) : actualiser les séances, lire l'avancement et confirmer ou écarter les séances à vérifier.
 import express from "express";
 import {
     getEnseignants,

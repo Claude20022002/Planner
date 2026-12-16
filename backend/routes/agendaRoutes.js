@@ -1,3 +1,4 @@
+// Rôle : routes de l'agenda (/api/agenda) : gérer l'abonnement ICS, publier l'emploi du temps mensuel et servir le flux.
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";

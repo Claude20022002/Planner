@@ -1,3 +1,4 @@
+// Rôle : routes des emplois du temps (/api/emplois-du-temps) : lire les séances, préparer le mois et générer le planning.
 import express from "express";
 import {
     getEmploiDuTempsEnseignant,

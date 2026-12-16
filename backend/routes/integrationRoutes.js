@@ -1,3 +1,4 @@
+// Rôle : routes d'intégration (/api/.well-known/jwks.json, /api/integration/referentiel) : publier les clés publiques et fournir le référentiel avec un jeton.
 import express from "express";
 import { exigerJetonIntegration, jwks, referentiel } from "../controllers/integrationController.js";
 

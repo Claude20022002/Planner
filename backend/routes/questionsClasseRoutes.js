@@ -1,3 +1,4 @@
+// Rôle : routes des questions de classe (/api/questions-classe) : lire, publier, répondre, signaler et modérer les fils de discussion.
 /** Entrées HTTP authentifiées de COU-04, avec les protections de session et CSRF de l'API. */
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";

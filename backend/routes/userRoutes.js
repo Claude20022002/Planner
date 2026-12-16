@@ -1,3 +1,4 @@
+// Rôle : routes des comptes (/api/users) : lire, créer, modifier, supprimer, importer, réinitialiser, désactiver, réactiver et anonymiser les comptes.
 import express from "express";
 import { reinitialiser as reinitialiserMfa } from "../services/mfa.js";
 import { contexteDe } from "../services/journalSecurite.js";

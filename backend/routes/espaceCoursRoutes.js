@@ -1,3 +1,4 @@
+// Rôle : routes de l'espace de cours (/api) : gérer les supports, sections, appels, présences et cours étudiant.
 /** Routes authentifiées des supports et de l'espace de cours. */
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
