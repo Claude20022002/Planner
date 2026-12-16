@@ -16,7 +16,8 @@
     "render:matinee-reseaux": "npm run assets && npm run musique && remotion render MatineeReseaux out/matinee-ecole-9x16.mp4",
     "carrousel": "npm run assets && python scripts/carrousel.py",
     "apercu:accueil": "node scripts/rendre-accueil.mjs",
-    "render:accueil": "node scripts/rendre-accueil.mjs --site"
+    "render:accueil": "node scripts/rendre-accueil.mjs --site",
+    "render:parcours": "remotion render ParcoursApplication out/parcours-application.mp4 && remotion render ParcoursApplicationVertical out/parcours-application-vertical.mp4"
   },
   "dependencies": {
     "@remotion/cli": "4.0.533",

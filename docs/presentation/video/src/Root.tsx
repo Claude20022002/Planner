@@ -17,6 +17,7 @@ import { Keynote, TEMPS_KEYNOTE } from "./Keynote";
 import { Matinee, MatineeReseaux, TEMPS_RESEAUX, TEMPS_SALLE, dureeTotale } from "./Matinee";
 import { DUREE_ELEMENTS, Elements } from "./accueil/Elements";
 import { Accueil, DUREE_ACCUEIL } from "./accueil/Accueil";
+import { CompositionsParcours } from "./parcours/CompositionsParcours";
 
 // ─── Timings (en temps à 120 BPM ; 1 temps = 15 images = 0,5 s) ─────────────────────────
 // Chaque coupe tombe sur un temps. Modifier une durée décale les scènes suivantes.
@@ -99,6 +100,7 @@ export const HestimPlannerAccroche: React.FC = () => (
 
 export const RemotionRoot: React.FC = () => (
   <>
+    <CompositionsParcours />
     <Composition
       id="HestimPlanner"
       component={HestimPlanner}

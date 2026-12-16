@@ -1,0 +1,63 @@
+[
+  {
+    "clip": "01-ouverture.mp4", "debut": 12, "duree": 6,
+    "titre": "Ouverture", "sousTitre": "L’application s’ouvre aux couleurs de l’école.",
+    "zoom": null, "point": null
+  },
+  {
+    "clip": "01-ouverture.mp4", "debut": 33, "duree": 6,
+    "titre": "Connexion", "sousTitre": "L’étudiant se connecte avec le compte créé par l’école.",
+    "zoom": null, "point": { "x": 0.5, "y": 0.61, "a": 3.4 }
+  },
+  {
+    "clip": "03-aujourdhui.mp4", "debut": 0, "duree": 6,
+    "titre": "Aujourd’hui", "sousTitre": "Le cours en cours, la salle, et ce qui a changé.",
+    "zoom": { "x": 0.5, "y": 0.22, "echelle": 1.35, "a": 0.4 }, "point": null
+  },
+  {
+    "clip": "04-notification.mp4", "debut": 0.5, "duree": 8.5,
+    "titre": "Une notification arrive", "sousTitre": "Même application fermée, l’école prévient l’étudiant.",
+    "zoom": { "x": 0.93, "y": 0.12, "echelle": 1.8, "a": 6.8 }, "point": null,
+    "banniere": { "titre": "Examen planifié : Bases de données", "texte": "Mardi 22 décembre, 9 h, amphi B.", "a": 2.2 }
+  },
+  {
+    "clip": "05-cloche.mp4", "debut": 0.5, "duree": 7,
+    "titre": "Alertes", "sousTitre": "Chaque alerte porte le logo de son module.",
+    "zoom": null, "point": { "x": 0.93, "y": 0.12, "a": 0.3 }
+  },
+  {
+    "clip": "06-planning.mp4", "debut": 6.5, "duree": 7,
+    "titre": "Planning", "sousTitre": "La semaine d’un coup d’œil, puis le détail d’une séance.",
+    "zoom": null, "point": { "x": 0.46, "y": 0.52, "a": 4.4 }
+  },
+  {
+    "clip": "07-applications.mp4", "debut": 0.5, "duree": 6,
+    "titre": "Applications", "sousTitre": "Les pastilles montrent où il y a du nouveau.",
+    "zoom": { "x": 0.5, "y": 0.38, "echelle": 1.5, "a": 3.2 }, "point": { "x": 0.68, "y": 0.94, "a": 0.3 }
+  },
+  {
+    "clip": "08-resultats.mp4", "debut": 2.5, "duree": 8.5,
+    "titre": "Résultats", "sousTitre": "Moyennes et crédits du semestre, filtrés par année.",
+    "zoom": null, "point": { "x": 0.21, "y": 0.31, "a": 2.0 }
+  },
+  {
+    "clip": "09-cours.mp4", "debut": 4.5, "duree": 6,
+    "titre": "Cours", "sousTitre": "Les supports de chaque module, au même endroit.",
+    "zoom": null, "point": { "x": 0.5, "y": 0.53, "a": 3.3 }
+  },
+  {
+    "clip": "10-bibliotheque.mp4", "debut": 2.5, "duree": 5,
+    "titre": "Bibliothèque", "sousTitre": "Les documents de l’école, à chercher et à filtrer.",
+    "zoom": null, "point": null
+  },
+  {
+    "clip": "11-stages.mp4", "debut": 3.5, "duree": 7,
+    "titre": "Stages", "sousTitre": "Les offres transmises par l’école, et « Garder » pour plus tard.",
+    "zoom": { "x": 0.8, "y": 0.32, "echelle": 1.6, "a": 1.8 }, "point": { "x": 0.84, "y": 0.31, "a": 2.2 }
+  },
+  {
+    "clip": "12-compte.mp4", "debut": 4, "duree": 8.5,
+    "titre": "Compte", "sousTitre": "Langue, alertes, et le thème sombre en un geste.",
+    "zoom": null, "point": { "x": 0.5, "y": 0.61, "a": 5.2 }
+  }
+]
