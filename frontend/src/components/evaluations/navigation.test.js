@@ -5,6 +5,8 @@ import { entreesEvaluations } from './navigation.js';
 
 test('garde la vue étudiante et la saisie accessibles à leurs seuls droits', () => {
   assert.deepEqual(entreesEvaluations({ role: 'admin' }), []);
+  assert.deepEqual(entreesEvaluations({ droits: ['parametres.modifier'] }).map(({ path }) => path),
+    ['/evaluations/parametres']);
   assert.deepEqual(entreesEvaluations({ droits: ['notes.saisir'] }).map(({ path }) => path), ['/evaluations/saisie']);
   assert.deepEqual(entreesEvaluations({ droits: ['notes.lire.siennes'] }).map(({ path }) => path), ['/mes-resultats']);
 });

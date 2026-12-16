@@ -40,6 +40,7 @@ const Accueil = lazy(() => import('./pages/Accueil'));
 const Annonces = lazy(() => import('./pages/Annonces'));
 const ProjetsFiliere = lazy(() => import('./pages/ProjetsFiliere'));
 const EvaluationsMaquette = lazy(() => import('./pages/EvaluationsMaquette'));
+const EvaluationsParametres = lazy(() => import('./pages/EvaluationsParametres'));
 const EvaluationsGestion = lazy(() => import('./pages/EvaluationsGestion'));
 const EvaluationsJury = lazy(() => import('./pages/EvaluationsJury'));
 const EvaluationsSaisie = lazy(() => import('./pages/EvaluationsSaisie'));
@@ -329,6 +330,7 @@ export default function App() {
           } />
           {[
             ['/evaluations/maquette/:id?', 'notes.maquette.ecrire', EvaluationsMaquette],
+            ['/evaluations/parametres', 'parametres.modifier', EvaluationsParametres],
             ['/evaluations/gestion/:id?', 'notes.lire.gestion', EvaluationsGestion],
             ['/evaluations/jury/:id?', 'notes.lire.gestion', EvaluationsJury],
             ['/evaluations/saisie/:contexte?/:id?', 'notes.saisir', EvaluationsSaisie],

@@ -7,8 +7,8 @@ export const mandat = (id, idMandat) => semestre(id) + '/mandats/' + idMandat;
 
 export const lireEvaluation = (suffixe, signal) => request(chemin(suffixe), { signal });
 
-export const listerEvaluations = (suffixe, page, signal) =>
-  lireEvaluation(suffixe + '?' + new URLSearchParams({ page }), signal);
+export const listerEvaluations = (suffixe, page, signal, filtres) =>
+  lireEvaluation(suffixe + '?' + new URLSearchParams({ ...filtres, page }), signal);
 
 export const ecrireEvaluation = (suffixe, body, method = 'POST') =>
   request(chemin(suffixe), { method, body });
