@@ -37,7 +37,7 @@ beforeEach(() => {
 describe('liste', () => {
   test('vide : une phrase, sans carte', async () => {
     api.chargerProjets.mockResolvedValueOnce(page([]));
-    expect(texteEcrit(await monter(Projets))).toContain('Aucun projet publié pour vos groupes.');
+    expect(texteEcrit(await monter(Projets))).toContain('Les projets apparaîtront ici quand l’école en publiera pour vos groupes.');
   });
 
   test('une carte par projet, lue en une fois, qui ouvre la fiche', async () => {
@@ -67,7 +67,7 @@ describe('liste', () => {
     expect(gardee).toContain('Capteur de température');
 
     api.chargerProjets.mockRejectedValueOnce(horsLigne);
-    expect(texteEcrit(await monter(Projets))).toContain('Hors connexion : les projets s’afficheront quand le réseau reviendra.');
+    expect(texteEcrit(await monter(Projets))).toContain('Vous êtes hors connexion. Réessayez en ligne pour voir vos projets.');
   });
 });
 
