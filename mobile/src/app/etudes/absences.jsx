@@ -10,7 +10,11 @@ import Ecran, { Message } from '../../board/Ecran';
 import { mettreEnForme } from '../../etudes/absences';
 import { dateCourte } from '../../etudes/format';
 import { diagrammesDepuisResume } from '../../etudes/diagrammesAbsences';
+import FiltreAnneeSemestre from '../../etudes/FiltreAnneeSemestre';
 import { phrasesEcran, peutReessayer } from '../../etudes/justificatifsC';
+import { bornesAbsence, suivreChoix } from '../../etudes/periodesFiltre';
+import { estHorsLigne } from '../../etudes/resultatsApi';
+import { remplir, textesEtudes } from '../../etudes/textes';
 import { mesAbsences, mesDepots, retirerDepot } from '../../justificatifs/api';
 import Diagrammes from '../../etudes/Diagrammes';
 import LigneAbsence from '../../etudes/LigneAbsence';
@@ -34,17 +38,24 @@ export default function EcranAbsences() {
   const { width, fontScale } = useWindowDimensions();
   const margeBas = useSafeAreaInsets().bottom;
   const tx = phrasesEcran(t, i18n.language);
+  const filtreTx = textesEtudes(i18n.language).filtre;
   const empile = width < 360 || (fontScale || 1) >= 2;
   const eteinteRef = useRef(false);
   const deja = useRef(false);
+  const bornesRef = useRef(null);
+  const serie = useRef(suivreChoix());
   const [resume, setResume] = useState(null);
+  const [bornes, setBornes] = useState(null);
   const [depots, setDepots] = useState([]);
   const [selection, setSelection] = useState([]);
   const [etat, setEtat] = useState(DEPART);
   const [retrait, setRetrait] = useState(null);
   const [message, setMessage] = useState('');
+  const [essai, setEssai] = useState(0);
 
   const charger = useCallback(async (silencieux) => {
+    const ticket = serie.current.nouveau();
+    const demande = bornesRef.current;
     if (eteinteRef.current) return;
     setEtat((courant) => ({
       ...courant,
@@ -54,7 +65,11 @@ export default function EcranAbsences() {
       horsLigne: false,
     }));
     try {
-      const [liste, mes] = await Promise.all([mesAbsences(), mesDepots()]);
+      const [liste, mes] = await Promise.all([
+        mesAbsences(demande ? { du: demande.du, au: demande.au } : undefined),
+        mesDepots(),
+      ]);
+      if (!serie.current.garde(ticket)) return;
       const forme = mettreEnForme(liste);
       deja.current = true;
       setResume(forme);
@@ -62,6 +77,7 @@ export default function EcranAbsences() {
       setSelection((ids) => ids.filter((id) => forme.absences.some((absence) => absence.id === id && absence.peut_deposer)));
       setEtat({ chargement: false, erreur: false, horsLigne: false, eteinte: false, rafraichit: false });
     } catch (erreur) {
+      if (!serie.current.garde(ticket)) return;
       if (fonctionFermee(erreur)) {
         eteinteRef.current = true;
         setResume(null);
@@ -73,6 +89,31 @@ export default function EcranAbsences() {
       setEtat({ chargement: false, erreur: !horsLigne, horsLigne, eteinte: false, rafraichit: false });
     }
   }, []);
+
+  const auChoix = (choix, annee) => {
+    const suivantes = bornesAbsence(annee, choix.idPeriode);
+    const avant = bornesRef.current;
+    const change = avant?.du !== suivantes?.du || avant?.au !== suivantes?.au;
+    bornesRef.current = suivantes;
+    setBornes(suivantes);
+    if (change) {
+      setResume(null);
+      deja.current = false;
+    }
+    charger(change ? false : deja.current);
+  };
+
+  const sansFiltre = (erreur) => {
+    const avait = bornesRef.current;
+    bornesRef.current = null;
+    setBornes(null);
+    if (avait) {
+      setResume(null);
+      deja.current = false;
+    }
+    if (estHorsLigne(erreur) && !deja.current) return;
+    charger(deja.current);
+  };
 
   useFocusEffect(useCallback(() => { charger(deja.current); }, [charger]));
 
@@ -108,7 +149,8 @@ export default function EcranAbsences() {
 
   const surTirer = () => {
     if (!peutReessayer(eteinteRef.current)) return;
-    charger(true);
+    if (bornesRef.current) charger(true);
+    else setEssai((n) => n + 1);
   };
 
   const figures = resume ? diagrammesDepuisResume(resume) : null;
@@ -128,6 +170,8 @@ export default function EcranAbsences() {
           <RefreshControl refreshing={etat.rafraichit} onRefresh={surTirer} {...couleursRoue(couleurs)} />
         )}
       >
+        <FiltreAnneeSemestre key={essai} tx={filtreTx} onChoix={auChoix} onIndisponible={sansFiltre} />
+        {bornes?.tronquee ? <Message>{remplir(filtreTx.periodeLongue, { date: dateCourte(bornes.au, i18n.language) })}</Message> : null}
         {envoye ? <Message>{tx.envoye}</Message> : null}
         {etat.eteinte ? <Message>{tx.eteinte}</Message> : null}
         {etat.horsLigne && !resume ? <Message>{tx.listeHorsLigne}</Message> : null}
@@ -143,7 +187,7 @@ export default function EcranAbsences() {
         {message ? <Message>{message}</Message> : null}
         {resume && !etat.eteinte ? (
           <>
-            {vide ? <Message>{tx.vide}</Message> : null}
+            {vide ? <Message>{bornes ? textesEtudes(i18n.language).absences.videPeriode : tx.vide}</Message> : null}
             <Diagrammes figures={figures} tx={tx} langue={i18n.language} couleurs={couleurs} empile={empile} />
             {resume.absences.some(cochable) ? (
               <Text className="font-texte text-base text-lettre">{t('app.justificatifs.intro')}</Text>

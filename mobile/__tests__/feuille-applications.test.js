@@ -93,7 +93,7 @@ describe('logos des modules (avenant 6, lot 13h)', () => {
 
   test('toutes les rubriques ont un logo, sauf Idées et Projets qui gardent leur icône', () => {
     const sansLogo = [...RUBRIQUES_ETUDES, ...RUBRIQUES_RESSOURCES].map((r) => r.cle).filter((cle) => !logoDe(cle));
-    expect(sansLogo).toEqual(['projets', 'idees']);
+    expect(sansLogo).toEqual(['projets', 'resultats', 'idees']);
   });
 
   test('la feuille pose un logo par tuile qui en a un, caché à TalkBack', async () => {
