@@ -7,6 +7,7 @@
 | Dossier | `..\travaux-planner\vsc-08-etape-4-mobile` |
 | Rédigé par | agent de Cursor, le 2026-12-15 |
 | **Validé** | **visé par le coordinateur le 15 déc. (fonction S, lecture seule, sans migration ni droit nouveau)** ; le code attend la fusion du serveur et du site |
+| **Avenant 1** | **16 déc., filtre par année scolaire et semestre sur Résultats et sur Absences** (demande du chef, décision du 16 déc. dans `decisions.md`) : § 12, visé par le coordinateur (M, sans migration ni droit nouveau) |
 
 Plan visé de VSC-08 : `docs/conception/vie-scolaire/vsc-08-evaluations-releves.md` (`bd2b59e9`). Le § 9, point 4, réserve la lecture de la version C à un lot distinct, après le serveur et le site. Ce document ne code rien.
 
@@ -141,3 +142,46 @@ Après le visa, avec un faux service, sans réseau réel :
 ## 11. Hors périmètre
 
 Le relevé (DOC-01), les notifications de publication, toute saisie dans l'application, l'alimentation Odoo, les alertes de seuil, les notes d'épreuve, le rang, et un champ « crédits possibles » tant que la question 2 n'est pas tranchée autrement.
+
+## 12. Avenant 1 (16 déc.) : filtrer par année scolaire et semestre
+
+**Demande du chef (16 déc.)** : dans l'application, les absences et les notes se filtrent par année scolaire et par semestre. **Réponse retenue** : deux sélecteurs en tête d'écran, l'année puis le semestre (ou « Toute l'année ») ; par défaut, l'année active et le semestre qui contient aujourd'hui (sinon « Toute l'année ») ; le même motif sur Résultats et sur Absences ; sans migration.
+
+### 12.1 Ce qui existe
+
+- **Années et semestres** : `GET /api/calendrier/annees` (tout compte connecté) rend chaque `AnneeUniversitaire` (`id_annee`, `libelle`, `date_debut`, `date_fin`, `active`) avec ses `periodes` (`id_periode`, `libelle`, `date_debut`, `date_fin`), de la plus récente à la plus ancienne (`backend/controllers/calendrierController.js`, `getAnnees`). L'application l'appelle déjà pour le calendrier (`mobile/src/etudes/calendrierAnnee.js`).
+- **Résultats** : `GET /api/evaluations/mes-publications` ne filtre pas (`listerPublicationsEtudiant`, `backend/services/evaluations/etudiant.js`) ; chaque publication porte `id_annee` et `id_periode`. Filtrer dans le téléphone une liste paginée serait faux : le filtre va au serveur.
+- **Absences** : `GET /api/justificatifs/absences?du=&au=` prend déjà une période, 90 jours par défaut, **366 au plus** (`absencesDe`, `backend/services/absences/etatAbsence.js`). Une année ou un semestre tient dans cette borne : aucun changement du serveur. L'application l'appelle sans période (`mesAbsences()`, `mobile/src/justificatifs/api.js`), donc sur 90 jours.
+
+### 12.2 Solution
+
+1. **Serveur (une branche depuis `main`, après la fusion de #522)** : `listerPublicationsEtudiant` accepte `annee` et `periode` facultatifs, entiers positifs, ajoutés au `where` du contexte (`id_annee`, `id_periode`). Une valeur qui n'est pas un entier positif répond **400** (`FILTRE_INVALIDE`), jamais 500. Pas de droit nouveau ; la portée reste celle de la session. `docs/api/evaluations.md` décrit les deux paramètres.
+2. **Application (version C)** : un composant partagé `FiltreAnneeSemestre` (deux sélecteurs accessibles, cibles de 44 px, texte à 200 %, droite à gauche) et un module pur `periodesFiltre.js` qui calcule le choix par défaut et la période `{ du, au }` d'un choix.
+   - **Résultats** : la liste envoie `annee` et `periode` ; « Toute l'année » n'envoie que `annee`. Toujours rien de gardé sur le téléphone (§ 4 et § 7).
+   - **Absences** : l'écran (`mobile/src/app/etudes/absences.jsx`, qui lit `mesAbsences()` sans cache) envoie `du` et `au` du semestre choisi, ou de l'année entière. L'année se borne à 366 jours ; une année plus longue en base se coupe à `date_debut + 365` et l'écran le dit (aucun cas connu). Une réponse arrivée pour un ancien choix est ignorée (dernier choix gagnant).
+   - La liste des années vient de `/api/calendrier/annees`. Sans réseau : le filtre est caché, l'écran garde son comportement actuel.
+3. **Mots** (fr, en ; arabe entre crochets, fourni par le chef) : « Année scolaire » / « School year » ; « Semestre » / « Semester » ; « Toute l'année » / « Whole year » ; « Aucune absence sur cette période. » / « No absence in this period. » ; « Aucun résultat publié pour cette période. » / « No published result for this period. ».
+
+### 12.3 Fichiers
+
+| Fichier | Créé / modifié | Rôle |
+|---|---|---|
+| `backend/services/evaluations/etudiant.js` | modifié | `annee`, `periode`, 400 sur une valeur invalide |
+| `backend/tests/integration/evaluationsPublication.test.js` (ou un fichier voisin sous 300 lignes) | modifié | filtre par année, par semestre, 400, rien d'une autre école |
+| `docs/api/evaluations.md` | modifié | les deux paramètres |
+| `mobile/src/etudes/periodesFiltre.js` | créé | choix par défaut, bornes `{ du, au }`, borne de 366 jours |
+| `mobile/src/etudes/FiltreAnneeSemestre.jsx` | créé | les deux sélecteurs |
+| `mobile/src/etudes/resultatsApi.js` | créé (§ 5) | reçoit `annee` et `periode` |
+| `mobile/src/justificatifs/api.js` | modifié | `mesAbsences({ du, au })` |
+| `mobile/src/app/etudes/absences.jsx` | modifié | le filtre en tête ; reste sous 300 lignes |
+| `mobile/src/app/etudes/resultats.jsx` | créé (§ 5) | le filtre en tête |
+| `mobile/__tests__/periodesFiltre.test.js` | créé | défaut au milieu d'un semestre, entre deux semestres, hors année ; bornes ; 366 jours |
+
+### 12.4 Tests ajoutés au § 8
+
+- serveur : `annee` seule, `annee` et `periode`, `periode=abc` → 400, un autre étudiant et une autre école → rien ;
+- application : le choix par défaut ; « Toute l'année » ; les absences demandent `du` et `au` du semestre ; une réponse d'un ancien choix n'écrase pas le nouveau ; sans réseau, pas de filtre et pas de plantage.
+
+### 12.5 Livraison
+
+Deux branches, un seul agent (l'agent de Cursor) : le serveur depuis `main` (PR vers `main`), puis l'application depuis `feat/mob-ab-c` avec le reste de l'étape 4. Le site (`MesResultats.jsx`) n'est pas filtré dans ce lot : le chef l'a demandé pour l'application.
