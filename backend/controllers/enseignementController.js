@@ -10,7 +10,8 @@ import {
     Periode,
     Users,
 } from "../models/index.js";
-import { filieresDuResponsable } from "../services/planning/droits.js";
+import { couplesDansPortee } from "../services/habilitations/portee.js";
+import { droitSansPortee, porteesDuDroit } from "../services/habilitations/matrice.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import {
     ErreurMetier,
@@ -65,10 +66,26 @@ export const getEnseignements = asyncHandler(async (req, res) => {
     if (req.query.id_periode) where.id_periode = req.query.id_periode;
 
     let enseignements = await Enseignement.findAll({ where, include: INCLUDES, order: [["id_enseignement", "ASC"]] });
-    // Un responsable de filière ne voit que les enseignements de ses filières
-    if (req.user.role !== "admin") {
-        const siennes = new Set(await filieresDuResponsable(req.user.id_user));
-        enseignements = enseignements.filter((e) => siennes.has(e.composante.cours.id_filiere));
+    // Le rôle 4 ne voit que les enseignements de sa portée (ADM-01, R118, § 4.3) : les couples du
+    // cours et ceux de ses groupes doivent tous être couverts ; direction, observateur à portée école
+    // et scolarité ne sont pas limités.
+    if (!droitSansPortee(req.user, "preparation.lire")) {
+        const cycles = new Map(
+            (
+                await Filiere.findAll({
+                    where: { id_filiere: [...new Set(enseignements.flatMap((e) => [e.composante.cours.id_filiere, ...e.groupes.map((g) => g.id_filiere)]))] },
+                    attributes: ["id_filiere", "cycle"],
+                })
+            ).map((filiere) => [filiere.id_filiere, filiere.cycle])
+        );
+        const portees = porteesDuDroit(req.user, "preparation.lire");
+        const couple = (idFiliere, niveau) => ({ id_filiere: idFiliere, niveau: niveau ?? null, cycle: cycles.get(idFiliere) ?? null });
+        enseignements = enseignements.filter((e) =>
+            couplesDansPortee(portees, [
+                couple(e.composante.cours.id_filiere, e.composante.cours.niveau),
+                ...e.groupes.map((g) => couple(g.id_filiere, g.niveau)),
+            ])
+        );
     }
     if (req.query.id_filiere) {
         const idFiliere = Number(req.query.id_filiere);
