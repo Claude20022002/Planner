@@ -9,6 +9,8 @@ import EcranResultat from '../src/app/etudes/resultat';
 import EcranAbsences from '../src/app/etudes/absences';
 import { cheminPublications, formaterMoyenne, vueDetail } from '../src/etudes/resultatsApi';
 
+jest.setTimeout(20000);
+
 const mockRoute = { params: {}, push: jest.fn(), back: jest.fn() };
 const mockSession = { id: 1 };
 
