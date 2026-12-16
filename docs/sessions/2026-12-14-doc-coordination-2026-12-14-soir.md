@@ -69,7 +69,32 @@ Le 15 décembre (soir, reprise à 23 h 04) :
 - Jonctions : `vsc-08-filtre-resultats` et `doc-03-avenant-1-code` repointées vers `edt-evenement-fichiers\backend\node_modules` (celle du dépôt principal n'a pas `@aws-sdk/client-s3`). Dossier de démo `demo-16dec` (détaché sur `094a38c0`), jonctions vers `mob-ab-c\backend` et le site du dépôt principal.
 - Correction : un commit avait reçu une ligne de co-auteur ; refusé, refait sans.
 
-## État laissé (16 déc., 9 h 37)
+## Tour du 16 déc., de 9 h 37 à 16 h
+
+- **Écran « Offres de stage »** : « Garder » débordait de la carte ; correctif de l'agent de Cursor, vu à l'émulateur (#532, fusionnée).
+- **VSC-09e (Fahd)** : visa `docs/ecole/vit-09e-visa-coordinateur.md` (`ccc45ed8`) ; logo manquant `resultats` demandé (`4324618e`, `docs/ecole/vit-09e-logo-manquant.md`).
+- **Refonte de l'interface** (plan `mob-ab-c-refonte-ui`, vocabulaire `vocabulaire-ecoles.md`) en quatre lots, répartis entre Codex et l'agent de Cursor : relus, testés (1 138 / 1 138 ensemble) et vérifiés à l'émulateur. Commits de coordination : `6613a93d`, `f62d780c`, `239f37db`, `89608f66`, `949a3cd7`. Deux textes corrigés par moi (« Ouverture de vos … ») ; diagrammes des absences rétablis ; « 30 crédits » sans total inventé.
+- **Agents bloqués** de 12 h 20 à 13 h 58 (Cursor au repos, Codex sur une demande d'autorisation du bac à sable) : arrêtés et relancés, finis en 10 min chacun. Les consignes disent maintenant d'arrêter toute commande bloquée plus de 10 min.
+- **Registre** : P-97 et P-98 (`b8b2bf40`).
+- **Vidéo** : reprise à la demande du chef (deux écoles, HESTIM et Nova). Fait : commit de Codex (`4ec5acb1`) et règle d'ignorance (`dac9ea17`) sur `mkt/vid-parcours-application` ; noms d'enseignants fictifs en base (sauvegarde dans `hors-depot\identite-demo\`) ; thème clair réglé ; anciennes prises archivées. **Aucune nouvelle prise** : session interrompue avant le tournage.
+- **Constaté** : #531 et #532 étaient encore ouvertes quand le chef les croyait fusionnées ; fusionnées depuis. Défauts vus et non traités : « En cours » affiché après la fin d'une séance, la pastille 2 du Planning revient, cycle `aVenir.js` ↔ `calendrierAnnee.js`.
+
+## État laissé (16 déc., 16 h)
+
+- **Refonte** : #534, #533, #535, #536 poussées par le chef ; à confirmer fusionnées (`gh pr list`), dans cet ordre, un commit par fusion. Les lots empilés peuvent demander une mise à jour de branche entre deux fusions.
+- **Vidéo** : `mkt/vid-parcours-application` locale (`dac9ea17`), non poussée. `public/parcours/` vide.
+- **DOC-03 lot A** (#530) : CI à suivre. VSC-15b, avenant FIN-01, signatures de service : voir la liste du 16 déc. à 9 h 37 ci-dessous.
+- Émulateur, Metro, serveur 5000, conteneurs de démo : encore démarrés par cette session, à arrêter.
+
+## Reste à faire, dans l'ordre
+
+1. Confirmer la fusion de #533 à #536 ; si un lot conflit, remettre sa branche d'aplomb.
+2. Logo `resultats` de Fahd, puis tuile Notes dans `logosModules.js`.
+3. Vidéo : filmer les 12 prises sous Nova, puis la scène sous HESTIM, rendre avec `npm run render:parcours` sans filtrer la sortie, relire, commiter.
+4. Remettre en état le poste de démonstration (base, Metro, serveur, conteneurs, émulateur, dossiers de travail).
+5. Reprendre la liste du 16 déc. à 9 h 37 : DOC-03 lot A en CI, lots B et C, VSC-15b, plans FIN-01 et signatures, recette sur téléphone, 181 libellés arabes, juriste d'EXP-10, co-auteur du CLI de Cursor.
+
+## État laissé (16 déc., 9 h 37, avant les lots de la refonte)
 
 - **À pousser** : `feat/doc-03-avenant-1` (lot A, PR vers `main`, visa de 0121 déjà donné) ; `feat/mob-ab-c-pastilles-app` (PR vers `feat/mob-ab-c`, pas de CI sur cette base : suite mobile verte en local).
 - **VSC-15b** : PR à ouvrir après MySQL et parcours, ou ouvrir la PR et laisser la CI les lancer.
@@ -77,7 +102,7 @@ Le 15 décembre (soir, reprise à 23 h 04) :
 - Codex et l'agent de Cursor : aucun lancement en cours.
 - Dossiers à retirer (PR fusionnées) : `vsc-08-code`, `vsc-08-filtre-resultats`, `mob-ab-c-resultats`, `vsc-08-etape-4-mobile`, `mob-ab-c-pastilles`, `pastilles-serveur` ; enlever d'abord leurs jonctions `node_modules` (`cmd /c rmdir`).
 
-## Reste à faire, dans l'ordre
+## Reste à faire du 16 déc., 9 h 37
 
 1. Chef : pousser le lot A de DOC-03 et ouvrir sa PR ; pousser les pastilles de l'application et ouvrir leur PR vers `feat/mob-ab-c`.
 2. Coordinateur : suivre la CI du lot A (quatre suites MySQL : 0121, délivrance et concurrence du bulletin, frais, base neuve) ; renvoyer à Codex s'il y a un échec.
@@ -91,38 +116,45 @@ Le 15 décembre (soir, reprise à 23 h 04) :
 
 ```powershell
 $gh="C:\Users\clusa\AppData\Local\Microsoft\WinGet\Packages\GitHub.cli_Microsoft.Winget.Source_8wekyb3d8bbwe\bin\gh.exe"
+& $gh pr list --repo Claude20022002/Planner --state open
 git -C "..\travaux-planner\coordination-2026-12-14-soir" push origin doc/coordination-2026-12-14-soir
-git -C "..\travaux-planner\doc-03-avenant-1-code" push -u origin feat/doc-03-avenant-1 && & $gh pr create --repo Claude20022002/Planner --base main --head feat/doc-03-avenant-1 --title "DOC-03 avenant 1, lot A : catalogue de l'école, délivrance par PDF ou guichet, documents soumis au règlement des frais" --body "Plan visé : doc/doc-03-avenant-1 (eac6aaf0). Migration 0121 (visée). La scolarité tient la file sous documents.demandes.delivrer. Bulletin délivré dans la transaction de la demande. Réglage des frais par l'école, confirmation manuelle avant FIN-01."
-git -C "..\travaux-planner\pastilles-app" push -u origin feat/mob-ab-c-pastilles-app && & $gh pr create --repo Claude20022002/Planner --base feat/mob-ab-c --head feat/mob-ab-c-pastilles-app --title "Pastilles de notifications dans l'application" --body "Plan doc/mob-ab-c-pastilles (b172987e). Cloche, tuiles Cours, Examens, Absences, Documents et onglet Planning ; nombre sur l'icône ; ouvrir un module marque ses alertes lues (PATCH /api/notifications/lire, #529)."
+git -C "..\travaux-planner\vid-parcours-application" push -u origin mkt/vid-parcours-application
 ```
 
 ## Prompt de reprise
 
 ```text
-Tu es le coordinateur de Planner (mandat élargi du chef du 10 déc.). Lis AGENTS.md, CLAUDE.md,
-docs/plan/README.md, le haut de docs/plan/suivi.md, la fin de docs/plan/decisions.md et
-docs/sessions/2026-12-14-doc-coordination-2026-12-14-soir.md (§ Tour du 16 déc., État laissé et Reste à faire)
-sur la branche doc/coordination-2026-12-14-soir (dossier ..\travaux-planner\coordination-2026-12-14-soir).
-Applique les skills coordination et relecture-branche ; clos avec fin-de-session.
-gh : C:\Users\clusa\AppData\Local\Microsoft\WinGet\Packages\GitHub.cli_Microsoft.Winget.Source_8wekyb3d8bbwe\bin\gh.exe
+Tu es le coordinateur de Planner (mandat élargi du chef du 10 déc.). Réponds en français.
+Lis AGENTS.md, CLAUDE.md, docs/plan/README.md, le haut de docs/plan/suivi.md, la fin de docs/plan/decisions.md
+et docs/sessions/2026-12-14-doc-coordination-2026-12-14-soir.md (§ Tour du 16 déc. de 9 h 37 à 16 h, État laissé
+16 h, Reste à faire) sur la branche doc/coordination-2026-12-14-soir
+(dossier ..\travaux-planner\coordination-2026-12-14-soir). Applique les skills coordination et relecture-branche ;
+clos avec fin-de-session. gh : C:\Users\clusa\AppData\Local\Microsoft\WinGet\Packages\GitHub.cli_Microsoft.Winget.Source_8wekyb3d8bbwe\bin\gh.exe
 
-Où on en est (16 déc., 9 h 37) :
-- Fusionnées le 16 déc. : #522, #526, #527 (sur feat/mob-ab-c), #528, #529. Fusions : --admin obligatoire vers main.
-- DOC-03 avenant 1, lot A (Codex) : commité (f1a16734, fiche 729d8716) sur feat/doc-03-avenant-1, migration 0121 visée ;
-  à pousser et en PR ; la CI lance les quatre suites MySQL. Ensuite lots B (site) et C (application) à l'agent de Cursor.
-- Pastilles, application (agent de Cursor) : feat/mob-ab-c-pastilles-app (f2027513), à pousser, PR vers feat/mob-ab-c.
-- VSC-15b (Codex) : poussée (a0f8fbc7), PR à ouvrir, MySQL et parcours par la CI ; puis étape 4 (application).
-- Plans à écrire : avenant FIN-01 (vue étudiant, coordonnées bancaires) et signatures de service (migrations, visa du chef).
-- Règle du chef : certains documents exigent le règlement des frais (decisions.md, 16 déc., 7 h 15).
-- Jonctions node_modules à jour : backend -> travaux-planner\mob-ab-c\backend\node_modules (ou edt-evenement-fichiers) ;
-  celle du dépôt principal est ancienne (pas de @aws-sdk/client-s3).
-- Dossiers à retirer après avoir enlevé leurs jonctions : vsc-08-code, vsc-08-filtre-resultats, mob-ab-c-resultats,
-  vsc-08-etape-4-mobile, mob-ab-c-pastilles, pastilles-serveur.
-- Au chef : 181 libellés arabes, juriste d'EXP-10, co-auteur Grok Build du CLI de Cursor.
+Où on en est (16 déc., 16 h) :
+- Refonte de l'interface (MOB-AB-C) : #531 et #532 fusionnées ; #533 à #536 poussées par le chef, fusion à confirmer
+  avec gh pr list. Vocabulaire commun : docs/conception/application/vocabulaire-ecoles.md. Logo « resultats » attendu
+  de Fahd (VIT-09e), puis tuile Notes dans logosModules.js.
+- Vidéo du parcours : branche mkt/vid-parcours-application (dac9ea17, locale), dossier ..\travaux-planner\vid-parcours-application,
+  projet Remotion dans docs/presentation/video. Deux écoles, HESTIM puis Campus Nova (choix du chef, cette vidéo seulement).
+  Prises à refaire : public/parcours/ est vide, les anciennes sont dans public/parcours-avant-refonte/.
+  Outil de prise : C:\Users\clusa\AppData\Local\Temp\claude\s\000494668504\scratchpad\prise.sh (peut avoir été
+  nettoyé ; sinon le refaire avec adb screenrecord). Émulateur hestim_pixel, Expo Go SDK 58, Metro 8081 depuis
+  ..\travaux-planner\demo-video-app\mobile (à remettre sur l'état fusionné, relancer avec -c), serveur de démo
+  ..\travaux-planner\demo-16dec\backend port 5000, base planner_mobabc. Identité actuelle : Campus Nova.
+  Sauvegardes dans ..\travaux-planner\hors-depot\identite-demo\ (identité HESTIM, enseignants 764 à 775).
+  Le mot de passe du compte de démonstration est dans prive\ : ne jamais l'écrire dans le dépôt, les fiches ni les captures.
+  Rendu : npm run render:parcours depuis docs/presentation/video, sans filtrer la sortie (la dernière erreur
+  de lecture d'une prise est restée cachée). Total : 90 s au plus, cartons compris.
+- Poste de démonstration à remettre en état en fin de travail : base (identité, notifications, résultats ajoutés),
+  Metro, serveur 5000, conteneurs planner_mobabc_*, émulateur, puis les dossiers demo-video-app, fix-carte-offre,
+  refonte-*, pastilles-app (enlever d'abord les jonctions mobile\node_modules).
+- Autres : DOC-03 lot A (#530, CI), lots B et C à l'agent de Cursor, VSC-15b, plans de l'avenant FIN-01 et des signatures
+  de service, 181 libellés arabes, juriste d'EXP-10, co-auteur du CLI de Cursor. Défauts vus : « En cours » après la fin
+  d'une séance, pastille 2 du Planning qui revient, cycle aVenir.js / calendrierAnnee.js. Registre : P-97 et P-98.
 
-Règles : fusion d'une PR relue et à CI verte, en un seul commit ; migration, droits, dépendance, serveur
-ou produit sans visa : au chef. Pas de code hors d'un plan validé ; jamais de --force ; aucune mention
-de Claude ou d'IA dans les commits et les PR ; tu ne pousses rien, le chef pousse. Codex n'écrit pas dans Git :
-tu relis, testes et commites à sa place. Un seul travail lourd à la fois. Vérifie les jonctions node_modules
-avant de retirer un dossier. Lis l'heure réelle avant d'écrire une heure. Le dépôt est public : rien de réel dedans.
+Règles : seul le chef pousse, fusionne et lance /compact ; fusion d'une PR relue et à CI verte, en un seul commit ;
+migration, droits, dépendance, serveur ou produit sans visa : au chef. Pas de code hors d'un plan validé ; jamais de
+--force ; aucune mention de Claude ou d'IA dans les commits et PR ; pas de ligne de co-auteur dans les commits de
+coordination. Codex n'écrit pas dans Git : tu relis, testes et commites à sa place. Le dépôt est public : rien de réel dedans.
 ```

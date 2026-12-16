@@ -6,6 +6,16 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 16 décembre 2026, 16 h (coordinateur)
+
+**Refonte de l'interface de l'application (MOB-AB-C), relue et vérifiée à l'émulateur** (thème sombre, école de démonstration fictive) : suite mobile 1 138 / 1 138 sur les quatre lots fusionnés ensemble (un test à délai dépassé sous charge passe seul). #531 (pastilles) et #532 (signet « Garder ») **fusionnées par le chef**. **#534** (lot 1 : boutons à l'arrondi continu, filtres en pastilles et feuille), **#533** (lot 2 : Bibliothèque façon Livres, Cours), **#535** (lot 3 : tuiles Notes et Finance, écran « Mes frais de scolarité », Compte, diagrammes des absences rétablis, textes de la navigation) et **#536** (lot 4 : textes des stages, séances, devoirs, idées, projets, quiz, jeux, 189 chaînes) : poussées par le chef, fusion en cours d'après lui. À confirmer avec `gh pr list`. Vocabulaire commun aux écoles : `docs/conception/application/vocabulaire-ecoles.md` (« Résultats » devient « Notes »). **Logo `resultats`** demandé à Fahd (27e logo, VIT-09e) ; la tuile Notes garde l'icône de secours jusque-là.
+
+**Vidéo du parcours** (`mkt/vid-parcours-application`, locale, `dac9ea17`) : compositions, manifeste et bannière commités. Deux écoles, HESTIM puis Campus Nova (choix du chef, pour cette vidéo seulement). **Prises à refaire** après la refonte : les anciennes sont dans `public/parcours-avant-refonte/` (hors Git). Rendu à corriger (erreur de lecture d'une prise, message caché par un filtre). Noms d'enseignants de la base de démonstration remplacés par des noms fictifs.
+
+**Registre** : P-97 (veille des offres de stage avec recommandation k-NN) et P-98 (assistant de l'étudiant) notées, pour plus tard.
+
+**Reste local, à remettre en état** : base de démonstration (identité Nova, notifications, résultats ajoutés ; sauvegardes dans `hors-depot\identite-demo\`), Metro (8081), serveur (5000), conteneurs `planner_mobabc_*`, émulateur, dossiers `demo-video-app`, `fix-carte-offre`, `refonte-*`, `pastilles-app` (jonctions `node_modules` d'abord).
+
 ## État au 15 décembre 2026, 23 h 29 (coordinateur)
 
 **Poussées par le chef** : `feat/vsc-08-evaluations-releves` (#522), `doc/vsc-08-etape-4-mobile`, la coordination ; PR **#524** (`test/qua-compteur-comptes`) et **#525** (`doc/qua-roles-routes`) ouvertes, CI en cours.
