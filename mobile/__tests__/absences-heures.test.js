@@ -32,11 +32,26 @@ test('les absences se groupent par mois, le plus récent d’abord', () => {
   expect(groupes[0][1].map((ligne) => ligne.id)).toEqual([1, 3]);
 });
 
-test('le titre Résultats et la date publiée n’ajoutent pas un point', () => {
+test('le titre Mes notes et la date publiée n’ajoutent pas un point', () => {
+  expect(fr.etudes.resultats.titre).toBe('Mes notes');
+  expect(en.etudes.resultats.titre).toBe('My grades');
+  expect(fr.etudes.resultats.releve).toBe('Relevé de notes');
+  expect(en.etudes.resultats.releve).toBe('Transcript');
   expect(fr.etudes.resultats.titre.endsWith('.')).toBe(false);
   expect(en.etudes.resultats.titre.endsWith('.')).toBe(false);
   expect(fr.etudes.resultats.publieLe.endsWith('.')).toBe(false);
   expect(en.etudes.resultats.publieLe.endsWith('.')).toBe(false);
   expect(remplir(fr.etudes.resultats.publieLe, { date: 'mar. 15 déc.' })).toBe('Publié le mar. 15 déc.');
   expect(remplir(fr.etudes.resultats.credits, { credits: '30' })).toBe('30 crédits');
+  expect(remplir(fr.etudes.resultats.noteSur, { moyenne: '13,54' })).toBe('13,54 / 20');
+  expect(fr.etudes.resultats.etats).toEqual({
+    valide: 'Semestre validé',
+    non_valide: 'Semestre non validé',
+    ajourne: 'Ajourné',
+    incomplet: 'Notes incomplètes',
+  });
+  expect(fr.etudes.absences.deposer).toBe('Déposer un justificatif');
+  expect(fr.etudes.absences.etats.justifiee).toBe('Absence justifiée');
+  expect(fr.etudes.absences.etats.a_justifier).toBe('Non justifiée');
+  expect(fr.etudes.absences.etats.en_attente).toBe('Justificatif en cours d’examen');
 });

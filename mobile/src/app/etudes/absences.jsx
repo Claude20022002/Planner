@@ -191,7 +191,7 @@ export default function EcranAbsences() {
                 {vide ? <Message>{bornes ? absTx.videPeriode : tx.vide}</Message> : null}
                 {resume.absences.length ? <SyntheseAbsences absences={resume.absences} tx={absTx} langue={i18n.language} /> : null}
                 {resume.absences.some(cochable) ? (
-                  <Text className="font-texte text-base text-lettre">{t('app.justificatifs.intro')}</Text>
+                  <Text className="font-texte text-base text-lettre">{absTx.intro}</Text>
                 ) : null}
                 <ListeMois
                   absences={resume.absences}

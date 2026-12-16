@@ -112,7 +112,7 @@ function Corps({ id, tx, langue }) {
                 libelle={ligne.libelle}
                 note={moyennePublication(ligne.moyenne, tx, langue)}
                 credits={creditsPublication(ligne.credits_acquis, tx, langue)}
-                etat={decisionPublication(ligne.etat, tx)}
+                etat={decisionPublication(ligne.etat, tx, tx.etatsModule)}
               />
             ))}
           </Groupe>
@@ -130,7 +130,7 @@ export default function EcranResultat() {
   const tx = textesEtudes(i18n.language).resultats;
   return (
     <Ecran
-      titre={tx.titre}
+      titre={tx.releve}
       retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}
       espaces={false}
     >

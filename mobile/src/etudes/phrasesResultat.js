@@ -4,10 +4,12 @@ import { dateLongue } from './format';
 import { formaterNombreEvaluation } from './resultatsApi';
 import { remplir } from './textes';
 
-/** Moyenne affichée, ou le mot qui dit qu'elle manque. */
-export const moyennePublication = (valeur, tx, langue) => (
-  valeur == null || valeur === '' ? tx.moyenneIndisponible : formaterNombreEvaluation(valeur, langue, { moyenne: true })
-);
+/** « 13,54 / 20 », ou le mot qui dit que la moyenne manque. */
+export const moyennePublication = (valeur, tx, langue) => {
+  if (valeur == null || valeur === '') return tx.moyenneIndisponible;
+  const nombre = formaterNombreEvaluation(valeur, langue, { moyenne: true });
+  return nombre ? remplir(tx.noteSur, { moyenne: nombre }) : tx.moyenneIndisponible;
+};
 
 /** « Semestre 1, Niveau 1 », les morceaux vides retirés. */
 export const titrePublication = (publication, tx) => [
@@ -23,8 +25,10 @@ export const creditsPublication = (valeur, tx, langue) => {
   return credits !== '' ? remplir(tx.credits, { credits }) : '';
 };
 
-/** Décision telle que la pastille l'écrit, ou ''. */
-export const decisionPublication = (decision, tx) => (decision && tx.etats[decision] ? tx.etats[decision] : '');
+/** Décision telle que la pastille l'écrit, ou ''. `etats` : le semestre, ou le module. */
+export const decisionPublication = (decision, tx, etats = tx?.etats) => (
+  decision && etats?.[decision] ? etats[decision] : ''
+);
 
 /** « Publié le … », sans point ajouté après une date déjà abrégée. `longue` : jour de la semaine. */
 export const datePublication = (iso, tx, langue, { longue = false } = {}) => {

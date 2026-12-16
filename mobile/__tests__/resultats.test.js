@@ -114,8 +114,8 @@ test('la liste montre la moyenne, les crédits et la décision, pas le rang', as
   ));
   await act(async () => { rendu = create(<EcranResultats />); });
   const lus = textes().join(' ');
-  expect(lus).toContain('10,00');
-  expect(lus).toContain('Validé');
+  expect(lus).toContain('10,00 / 20');
+  expect(lus).toContain('Semestre validé');
   expect(lus).toContain('30');
   expect(lus).not.toContain('premier');
   expect(lus).not.toContain('19,75');
@@ -132,7 +132,7 @@ test('la liste montre la moyenne, les crédits et la décision, pas le rang', as
 test('sans réseau : la phrase de connexion, aucun chiffre, rien dans le cache', async () => {
   planner.mockRejectedValue(new ErreurApi(0, 'coupé', 'RESEAU'));
   await act(async () => { rendu = create(<EcranResultats />); });
-  expect(textes().join(' ')).toContain('Les résultats demandent une connexion.');
+  expect(textes().join(' ')).toContain('Pas de connexion. Vos notes s’afficheront dès votre retour en ligne.');
   expect(textes().join(' ')).not.toContain('10,00');
   expect(planner).toHaveBeenCalledTimes(1);
   const src = ['app/etudes/resultats.jsx', 'app/etudes/resultat.jsx', 'etudes/resultatsApi.js']
@@ -144,12 +144,13 @@ test('un 404 ne garde pas le semestre du compte précédent', async () => {
   mockRoute.params = { id: '4' };
   planner.mockImplementation(async () => (mockSession.id === 1 ? PUBLICATION : Promise.reject(new ErreurApi(404, 'absent'))));
   await act(async () => { rendu = create(<EcranResultat />); });
-  expect(textes().join(' ')).toContain('10,00');
+  expect(textes().join(' ')).toContain('10,00 / 20');
   expect(textes().join(' ')).toContain('Algorithmique');
+  expect(textes().join(' ')).toContain('Module validé');
   mockSession.id = 2;
   await act(async () => { rendu.update(<EcranResultat />); });
   const lus = textes().join(' ');
-  expect(lus).toContain('Ce semestre n’est pas publié.');
+  expect(lus).toContain('Les notes de ce semestre ne sont pas encore publiées.');
   expect(lus).not.toContain('10,00');
   expect(lus).not.toContain('Algorithmique');
 });

@@ -2,6 +2,7 @@
 // La logique du dépôt est celle de main (mobile/src/justificatifs/).
 import { mesAbsences } from '../justificatifs/api';
 import { SEANCES_MAX, TAILLE_MAX_OCTETS, fonctionFermee } from '../justificatifs/regles';
+import { textesEtudes } from './textes';
 
 const SUPPLEMENT = {
   fr: {
@@ -9,17 +10,17 @@ const SUPPLEMENT = {
     parCours: 'Par cours',
     parSemaine: 'Par semaine',
     seance: 'Séance',
-    listeHorsLigne: 'Hors connexion. Les absences ne s’affichent pas.',
-    traite: 'Traité',
+    listeHorsLigne: 'Pas de connexion. Vos absences s’afficheront dès votre retour en ligne.',
+    traite: 'Justificatif examiné',
     fichier: 'Choisissez une photo ou un PDF.',
   },
   en: {
     titre: 'Absences',
     parCours: 'By course',
     parSemaine: 'By week',
-    seance: 'Session',
-    listeHorsLigne: 'No connection. Absences cannot be shown.',
-    traite: 'Reviewed',
+    seance: 'Class',
+    listeHorsLigne: 'No connection. Your absences will appear when you are back online.',
+    traite: 'Absence note reviewed',
     fichier: 'Choose a photo or a PDF.',
   },
 };
@@ -30,21 +31,25 @@ export const supplementJustificatifs = (langue) => (
 );
 
 /**
- * Phrases de l'écran C : les clés communes viennent de main (`app.justificatifs`),
- * les diagrammes et le titre de l'écran restent ici.
+ * Phrases de l'écran C : le vocabulaire des absences vient de `textes.js`,
+ * le dépôt (photo, PDF, retrait) reste sur les clés de main.
  */
 export const phrasesEcran = (t, langue) => {
   const plus = supplementJustificatifs(langue);
+  const abs = textesEtudes(langue).absences;
   return {
     ...plus,
-    envoye: t('app.justificatifs.envoye'),
-    eteinte: t('app.justificatifs.fermee'),
-    chargement: t('app.justificatifs.chargement'),
-    echec: t('app.justificatifs.erreur'),
+    titre: abs.titre,
+    listeHorsLigne: abs.listeHorsLigne,
+    traite: abs.traite,
+    envoye: abs.envoye,
+    eteinte: abs.eteinte,
+    chargement: abs.chargement,
+    echec: abs.echec,
     reessayer: t('app.justificatifs.reessayer'),
-    horsLigne: t('app.justificatifs.erreurs.reseau'),
-    vide: t('app.justificatifs.vide'),
-    joindre: t('app.justificatifs.joindre'),
+    horsLigne: abs.horsLigneDepot,
+    vide: abs.vide,
+    joindre: abs.deposer,
     envoyer: t('app.justificatifs.depot.envoyer'),
     prendre: t('app.justificatifs.depot.photo'),
     choisirPhoto: t('app.justificatifs.depot.galerie'),
@@ -53,18 +58,12 @@ export const phrasesEcran = (t, langue) => {
     garder: t('app.justificatifs.garder'),
     retirerConfirme: t('app.justificatifs.confirmerRetrait'),
     mesDepots: t('app.justificatifs.mesJustificatifs'),
-    aucunDepot: t('app.justificatifs.aucunDepot'),
-    enAttente: t('app.justificatifs.etats.enAttente'),
+    aucunDepot: abs.aucunDepot,
+    enAttente: abs.enAttente,
     choix: t('app.justificatifs.aucuneChoisie'),
     plafond: t('app.justificatifs.erreurs.seancesInvalides'),
     taille: t('app.justificatifs.erreurs.tropLourd'),
-    etats: {
-      a_justifier: t('app.justificatifs.etats.aJustifier'),
-      en_attente: t('app.justificatifs.etats.enAttente'),
-      justifiee: t('app.justificatifs.etats.justifiee'),
-      refusee: t('app.justificatifs.etats.refusee'),
-      delai_depasse: t('app.justificatifs.etats.delaiDepasse'),
-    },
+    etats: abs.etats,
   };
 };
 
