@@ -34,7 +34,7 @@ test('fermée, la feuille ne montre rien', async () => {
 test('ouverte : Études puis Ressources, des tuiles aux noms courts, Absences comprises quand elles sont ouvertes', async () => {
   mockAbsences.ouvertes = true;
   const texte = texteEcrit(await ouvrir());
-  const ordre = ['Applications', 'Études', 'Cours', 'Projets', 'Absences', 'Examens', 'Calendrier', 'Ressources', 'Stage', 'Idées', 'Bibliothèque'];
+  const ordre = ['Applications', 'Études', 'Cours', 'Projets', 'Absences', 'Examens', 'Notes', 'Calendrier', 'Documents', 'Finance', 'Ressources', 'Stage', 'Idées', 'Bibliothèque'];
   const places = ordre.map((mot) => texte.indexOf(mot));
   expect(places.every((p) => p >= 0)).toBe(true);
   expect([...places].sort((a, b) => a - b)).toEqual(places);
@@ -100,7 +100,7 @@ describe('logos des modules (avenant 6, lot 13h)', () => {
     mockAbsences.ouvertes = true;
     const rendu = await ouvrir();
     const logos = rendu.root.findAll((n) => n.props.testID === 'logo-module' && typeof n.type === 'string');
-    expect(logos).toHaveLength(7);
+    expect(logos).toHaveLength(8);
     for (const logo of logos) {
       let cadre = logo.parent;
       while (cadre && cadre.props.importantForAccessibility === undefined) cadre = cadre.parent;

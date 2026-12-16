@@ -115,7 +115,7 @@ test('la photo de profil est un rond local, avec une phrase si l’accès est re
   expect(logique).toMatch(/launchImageLibraryAsync/);
   expect(logique).not.toMatch(/launchCameraAsync/);
   expect(logique).not.toMatch(/planner\(/);
-  expect(textesCompte('fr').photoLabel).toBe('Photo de profil, toucher pour la changer');
+  expect(textesCompte('fr').photoLabel).toBe('Photo de profil. Touchez pour la changer.');
   expect(textesCompte('en').photoLabel).not.toBe(textesCompte('fr').photoLabel);
   expect(textesCompte('fr').photoRefusee).not.toMatch(/ · /);
 });

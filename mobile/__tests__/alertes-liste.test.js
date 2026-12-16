@@ -23,6 +23,6 @@ test("toucher l'alerte d'un report ouvre la semaine de la séance", () => {
 });
 
 test('message hors connexion en français et en anglais', () => {
-  expect(textesAlertes('fr').horsLigne).toMatch(/^Hors connexion/);
+  expect(textesAlertes('fr').horsLigne).toMatch(/^Pas de connexion/);
   expect(textesAlertes('en-GB').horsLigne).toMatch(/^No connection/);
 });

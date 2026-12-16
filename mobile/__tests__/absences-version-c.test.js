@@ -1,4 +1,6 @@
 // Rôle : vérifie la sélection et le retrait d'un justificatif dans les absences de la version C.
+import fs from 'fs';
+import path from 'path';
 import React from 'react';
 import { act, create } from 'react-test-renderer';
 import { Alert, ScrollView, Text, View } from 'react-native';
@@ -119,4 +121,14 @@ test('rien n’est retiré avant la confirmation et Garder conserve le dépôt',
   await act(async () => { await actions[1].onPress(); });
   expect(retirerDepot).toHaveBeenCalledWith(7);
   expect(noeuds(rendu.root, View, prefixe + 'retirer')).toHaveLength(0);
+});
+
+test('les diagrammes restent sous la synthèse et au-dessus de la liste par mois', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'etudes', 'absences.jsx'), 'utf8');
+  const synthese = source.indexOf('<SyntheseAbsences');
+  const diagrammes = source.indexOf('<Diagrammes');
+  const liste = source.indexOf('<ListeMois');
+  expect(synthese).toBeGreaterThan(-1);
+  expect(diagrammes).toBeGreaterThan(synthese);
+  expect(liste).toBeGreaterThan(diagrammes);
 });

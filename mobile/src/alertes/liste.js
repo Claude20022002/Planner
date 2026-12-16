@@ -14,7 +14,7 @@ export const nombreAlertesNonLues = (alertes) => (Array.isArray(alertes) ? alert
 /** Reste-t-il une alerte non lue ? (le fil marque au toucher, lot 13o) */
 export const resteNonLue = (alertes) => nombreAlertesNonLues(alertes) > 0;
 
-/** Étiquette lue de la cloche : le nombre de non lues, ou « Alertes » seul quand tout est lu */
+/** Étiquette lue de la cloche : le nombre de non lues, ou « Notifications » seul quand tout est lu */
 export const libelleCloche = (langue, alertes) => {
   const tx = textesAlertes(langue);
   const n = nombreAlertesNonLues(alertes);
@@ -31,12 +31,12 @@ export const libelleAlerte = (langue, a) => {
 export const textesAlertes = (langue) => ((langue || '').startsWith('en') ? en : fr);
 
 const fr = {
-  titre: 'Alertes',
+  titre: 'Notifications',
   nonLue: 'non lue',
   nonLues: 'non lues',
   enTete: 'Non lue',
-  horsLigne: 'Hors connexion : les alertes s’afficheront quand le réseau reviendra.',
-  erreur: 'Les alertes n’ont pas pu s’afficher. Réessayez.',
+  horsLigne: 'Pas de connexion. Vos notifications s’afficheront dès votre retour en ligne.',
+  erreur: 'Les notifications n’ont pas pu s’afficher. Réessayez.',
   // Fil des alertes (lot 13o)
   sections: { nouvelles: 'Nouvelles', aujourdhui: 'Aujourd’hui', hier: 'Hier', semaine: 'Cette semaine', plusTot: 'Plus tôt' },
   toutLire: 'Tout marquer comme lu',
@@ -51,12 +51,12 @@ const fr = {
 };
 
 const en = {
-  titre: 'Alerts',
+  titre: 'Notifications',
   nonLue: 'unread',
   nonLues: 'unread',
   enTete: 'Unread',
-  horsLigne: 'No connection: alerts will show when you are back online.',
-  erreur: 'Alerts could not be loaded. Try again.',
+  horsLigne: 'No connection. Your notifications will appear when you are back online.',
+  erreur: 'Notifications could not be shown. Try again.',
   // Alerts feed (lot 13o)
   sections: { nouvelles: 'New', aujourdhui: 'Today', hier: 'Yesterday', semaine: 'This week', plusTot: 'Earlier' },
   toutLire: 'Mark all as read',

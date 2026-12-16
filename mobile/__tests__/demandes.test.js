@@ -38,8 +38,8 @@ test('les écrans et le client n’écrivent pas l’identifiant du compte, ni u
 });
 
 test('le motif n’apparaît que pour une demande bloquée ou refusée', () => {
-  expect(motifDe('fr', 'bloquee', MOTIF)).toEqual({ libelle: 'Pièce manquante', texte: 'Apportez la pièce demandée.' });
-  expect(motifDe('fr', 'refusee', MOTIF).libelle).toBe('Pièce manquante');
+  expect(motifDe('fr', 'bloquee', MOTIF)).toEqual({ libelle: 'Document manquant', texte: 'Apportez la pièce demandée.' });
+  expect(motifDe('fr', 'refusee', MOTIF).libelle).toBe('Document manquant');
   for (const etat of ['envoyee', 'en_cours', 'prete', 'retiree']) {
     expect(motifDe('fr', etat, MOTIF)).toBeNull();
   }

@@ -1,6 +1,6 @@
 // Rôle : absences de l'étudiant, lues sur le serveur, et dépôt d'un justificatif.
 import { useCallback, useRef, useState } from 'react';
-import { Alert, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Alert, RefreshControl, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +9,8 @@ import { ErreurApi } from '../../api/client';
 import Ecran, { Message } from '../../board/Ecran';
 import { mettreEnForme } from '../../etudes/absences';
 import { dateCourte } from '../../etudes/format';
+import Diagrammes from '../../etudes/Diagrammes';
+import { diagrammesDepuisResume } from '../../etudes/diagrammesAbsences';
 import FiltreAnneeSemestre from '../../etudes/FiltreAnneeSemestre';
 import ListeMois from '../../etudes/ListeMois';
 import SyntheseAbsences from '../../etudes/SyntheseAbsences';
@@ -36,6 +38,8 @@ export default function EcranAbsences() {
   const envoye = useLocalSearchParams().envoye === '1';
   const { i18n, t } = useTranslation();
   const { couleurs } = useTheme();
+  const { width, fontScale } = useWindowDimensions();
+  const empile = width < 360 || (fontScale || 1) >= 2;
   const margeBas = useSafeAreaInsets().bottom;
   const tx = phrasesEcran(t, i18n.language);
   const etudes = textesEtudes(i18n.language);
@@ -190,6 +194,7 @@ export default function EcranAbsences() {
               <>
                 {vide ? <Message>{bornes ? absTx.videPeriode : tx.vide}</Message> : null}
                 {resume.absences.length ? <SyntheseAbsences absences={resume.absences} tx={absTx} langue={i18n.language} /> : null}
+                <Diagrammes figures={diagrammesDepuisResume(resume)} tx={absTx} langue={i18n.language} couleurs={couleurs} empile={empile} />
                 {resume.absences.some(cochable) ? (
                   <Text className="font-texte text-base text-lettre">{absTx.intro}</Text>
                 ) : null}
