@@ -635,6 +635,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0118 | VSC-15b, livrables et équipes des projets de filière (`doc/vsc-15b-livrables-equipes`, Codex) ; réservée par le coordinateur le 13 déc. ; **plan visé par le chef le 14 déc.** ; code sur `feat/vsc-15b-livrables-equipes` | réservée |
 | 0119 | VSC-08, évaluations, crédits, jurys et relevé de notes du supérieur (`doc/vsc-08-evaluations-releves`, Codex) ; ouverte par le chef le 14 déc. ; réservée par le coordinateur le 14 déc. ; **visée par le chef le 14 déc.** (plan `bd2b59e9`) ; code en cours sur `feat/vsc-08-evaluations-releves` | visée |
 | 0120 | EXP-10, mesure d'audience : réglage d'école « public mineur » (`doc/exp-10-mesure-audience`, agent de Cursor) ; réservée par le coordinateur le 15 déc. ; **plan visé par le chef le 15 déc.** | réservée |
+| 0121 | DOC-03, avenant 1 : catalogue des documents de l'école, demande « autre » en texte libre, délivrance par fichier déposé ou retrait au guichet (`doc/doc-03-avenant-1`, agent de Cursor) ; réservée par le coordinateur le 16 déc. ; plan au visa du chef | réservée |
 | 0121 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
 
 ## Fonctions
