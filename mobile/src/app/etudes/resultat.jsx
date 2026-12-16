@@ -84,7 +84,7 @@ function Corps({ id, tx, langue }) {
       {phase === 'horsLigne' ? (
         <View className="gap-3">
           <Message>{tx.horsLigne}</Message>
-          <Appui onPress={lancer} haptique accessibilityRole="button" accessibilityLabel={tx.reessayer} className="min-h-12 self-start justify-center rounded-pilule bg-accent px-4">
+          <Appui onPress={lancer} haptique accessibilityRole="button" accessibilityLabel={tx.reessayer} exterieur="self-start" className="min-h-12 justify-center rounded-pilule bg-accent px-4">
             <Text className="font-demi text-base text-sur-accent">{tx.reessayer}</Text>
           </Appui>
         </View>
@@ -93,7 +93,7 @@ function Corps({ id, tx, langue }) {
       {phase === 'echec' ? (
         <View className="gap-3">
           <Message>{tx.echec}</Message>
-          <Appui onPress={lancer} haptique accessibilityRole="button" accessibilityLabel={tx.reessayer} className="min-h-12 self-start justify-center rounded-pilule bg-accent px-4">
+          <Appui onPress={lancer} haptique accessibilityRole="button" accessibilityLabel={tx.reessayer} exterieur="self-start" className="min-h-12 justify-center rounded-pilule bg-accent px-4">
             <Text className="font-demi text-base text-sur-accent">{tx.reessayer}</Text>
           </Appui>
         </View>

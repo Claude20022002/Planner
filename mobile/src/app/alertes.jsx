@@ -128,7 +128,7 @@ export default function Alertes() {
   const enTete = charge.garde ? (
     <View className="gap-1 px-4 pt-2">
       <Text className="font-texte text-sm text-lettre-attenuee" accessibilityLiveRegion="polite">{phraseCopie(charge.garde, maintenant, i18n.language)}</Text>
-      <Appui onPress={reessayer} accessibilityRole="button" className="min-h-12 justify-center self-start px-2">
+      <Appui onPress={reessayer} accessibilityRole="button" exterieur="self-start" className="min-h-12 justify-center px-2">
         <Text className="font-demi text-sm text-accent">{t('app.tableau.reessayer')}</Text>
       </Appui>
     </View>

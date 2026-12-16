@@ -112,7 +112,8 @@ export default function OffreDeStage() {
               accessibilityRole="button"
               accessibilityState={{ selected: estGardee(offre.id) }}
               accessibilityLabel={estGardee(offre.id) ? t('app.stages.retirerGardee') : t('app.stages.garder')}
-              className="min-h-12 self-start justify-center"
+              exterieur="self-start"
+              className="min-h-12 justify-center"
             >
               <Text className="font-demi text-base text-accent">{estGardee(offre.id) ? t('app.stages.gardee') : t('app.stages.garder')}</Text>
             </Appui>

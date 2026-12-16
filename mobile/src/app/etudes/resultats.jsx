@@ -103,7 +103,7 @@ function Corps({ tx, filtre, langue }) {
       {phase === 'horsLigne' || phase === 'echec' ? (
         <View className="gap-3">
           <Message>{phase === 'horsLigne' ? tx.horsLigne : tx.echec}</Message>
-          <Appui onPress={reessayer} haptique accessibilityRole="button" accessibilityLabel={tx.reessayer} className="min-h-12 self-start justify-center rounded-pilule bg-accent px-4">
+          <Appui onPress={reessayer} haptique accessibilityRole="button" accessibilityLabel={tx.reessayer} exterieur="self-start" className="min-h-12 justify-center rounded-pilule bg-accent px-4">
             <Text className="font-demi text-base text-sur-accent">{tx.reessayer}</Text>
           </Appui>
         </View>
