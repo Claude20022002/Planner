@@ -176,7 +176,13 @@ export default function EcranAbsences() {
       >
         {etat.eteinte ? <Message>{tx.eteinte}</Message> : (
           <>
-            <FiltreAnneeSemestre key={essai} tx={filtreTx} onChoix={auChoix} onIndisponible={sansFiltre} />
+            <FiltreAnneeSemestre
+              key={essai}
+              tx={{ ...filtreTx, semestreEnCours: t('app.absences.semestreEnCours') }}
+              semestreEnCours
+              onChoix={auChoix}
+              onIndisponible={sansFiltre}
+            />
             {bornes?.tronquee ? <Message>{remplir(filtreTx.periodeLongue, { date: dateCourte(bornes.au, i18n.language) })}</Message> : null}
             {envoye ? <Message>{tx.envoye}</Message> : null}
             {etat.horsLigne && !resume ? <Message>{tx.listeHorsLigne}</Message> : null}

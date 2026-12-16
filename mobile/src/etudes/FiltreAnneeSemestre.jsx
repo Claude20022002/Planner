@@ -1,4 +1,5 @@
 // Rôle : deux sélecteurs, l'année scolaire puis le semestre, en puces compactes. Rien n'est gardé.
+// `semestreEnCours` : bouton de retour au semestre du jour, seulement sur Absences.
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { aujourdhui } from '../../../shared/dates.js';
@@ -32,7 +33,7 @@ function Puce({ libelle, filtre, ouvert, onPress }) {
  * `onChoix(choix, annee)` à chaque choix, y compris le défaut.
  * Une puce ouvre une feuille. Elle est remplie d'accent quand sa valeur n'est pas celle par défaut.
  */
-export default function FiltreAnneeSemestre({ tx, onChoix, onIndisponible, relance = 0 }) {
+export default function FiltreAnneeSemestre({ tx, onChoix, onIndisponible, relance = 0, semestreEnCours = false }) {
   const [annees, setAnnees] = useState(null);
   const [choix, setChoix] = useState(null);
   const [defaut, setDefaut] = useState(null);
@@ -91,6 +92,8 @@ export default function FiltreAnneeSemestre({ tx, onChoix, onIndisponible, relan
   if (!annee || !choix) return null;
 
   const periodeDefaut = choixPourAnnee(annee, jour).idPeriode;
+  const choixDuJour = Boolean(defaut) && choix.idAnnee === defaut.idAnnee && choix.idPeriode === defaut.idPeriode;
+  const montrerSemestre = Boolean(semestreEnCours) && Boolean(tx.semestreEnCours) && defaut?.idPeriode != null && !choixDuJour;
   const periode = (annee.periodes || []).find((candidat) => candidat.id_periode === choix.idPeriode);
   const libelleSemestre = periode ? periode.libelle : (tx.tout || tx.touteAnnee);
   const fermer = () => setFeuille(null);
@@ -132,6 +135,16 @@ export default function FiltreAnneeSemestre({ tx, onChoix, onIndisponible, relan
           ouvert={feuille === 'semestre'}
           onPress={() => setFeuille((courante) => (courante === 'semestre' ? null : 'semestre'))}
         />
+        {montrerSemestre ? (
+          <Appui
+            onPress={() => { setFeuille(null); retenir(defaut); }}
+            accessibilityRole="button"
+            accessibilityLabel={tx.semestreEnCours}
+            className="min-h-12 flex-row items-center rounded-pilule border border-bord bg-cellule px-3"
+          >
+            <Text className="font-texte text-sm text-lettre">{tx.semestreEnCours}</Text>
+          </Appui>
+        ) : null}
       </ScrollView>
       <FeuilleChoix
         visible={feuille === 'annee'}

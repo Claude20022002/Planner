@@ -1,4 +1,4 @@
-// Rôle : onglet Compte (avenant 5, § 3.1) : photo locale, réglages, sites web, scolarité, carrière (CV et LinkedIn), mot de passe, déconnexion.
+// Rôle : onglet Compte (avenant 5, § 3.1) : photo locale, réglages, sites web, carrière (CV et LinkedIn), absences si elles sont ouvertes, mot de passe, déconnexion.
 import { useEffect, useState } from 'react';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +12,6 @@ import GroupeAlertes from '../../compte/GroupeAlertes';
 import GroupeCarriere from '../../compte/GroupeCarriere';
 import GroupeSurLeWeb from '../../compte/GroupeSurLeWeb';
 import { sonderAbsences } from '../../etudes/justificatifsC';
-import GroupeScolarite from '../../documents/GroupeScolarite';
 import PhotoProfil from '../../compte/PhotoProfil';
 import { textesCompte } from '../../compte/textes';
 import { changerLangue } from '../../i18n';
@@ -151,7 +150,6 @@ export default function Compte() {
         </Bloc>
 
         <Bloc rang={5}>
-          <GroupeScolarite />
           {absencesOuvertes ? (
             <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
               <LigneLien titre={t('app.justificatifs.compteTitre')} aide={t('app.justificatifs.compteAide')} onPress={() => router.push('/etudes/absences')} />

@@ -5,6 +5,7 @@ import React from 'react';
 import { act, create } from 'react-test-renderer';
 import { Alert, ScrollView, Text, View } from 'react-native';
 import EcranAbsences from '../src/app/etudes/absences';
+import { plageLue } from '../src/etudes/absences';
 import { fr } from '../src/etudes/textes';
 import { mesAbsences, mesDepots, retirerDepot } from '../src/justificatifs/api';
 
@@ -81,7 +82,7 @@ afterEach(() => {
 test('l’instruction et la case sont lisibles, puis la barre fixe indique le choix', () => {
   const liste = rendu.root.findByType(ScrollView);
   expect(textes()).toContain(fr.etudes.absences.intro);
-  const nom = `3 déc., 08:30, Algorithmique, ${fr.etudes.absences.etats.a_justifier}`;
+  const nom = ['3 déc.', plageLue('08:30', '', 'fr'), 'Algorithmique', fr.etudes.absences.etats.a_justifier].filter(Boolean).join(', ');
   const caseAbsence = () => noeuds(liste, View, nom)[0];
   expect(caseAbsence().props.accessibilityRole).toBe('checkbox');
   expect(caseAbsence().props.accessibilityState).toEqual({ checked: false, disabled: false });

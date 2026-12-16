@@ -41,6 +41,7 @@ const fr = {
       idees: { titre: 'Idées de projet', aide: 'Les idées de l’école, et la vôtre' },
       bibliotheque: { titre: 'Bibliothèque', aide: 'Les documents de l’école' },
     },
+    absences: { semestreEnCours: 'Semestre en cours' },
     finance: {
       bientot: 'Bientôt dans l’application',
       lignes: {
@@ -792,6 +793,7 @@ const en = {
       idees: { titre: 'Project ideas', aide: 'Ideas from the school, and yours' },
       bibliotheque: { titre: 'Library', aide: 'Documents from the school' },
     },
+    absences: { semestreEnCours: 'Current semester' },
     finance: {
       bientot: 'Coming soon in the app',
       lignes: {
