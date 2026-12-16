@@ -159,7 +159,7 @@ export async function request(endpoint, options = {}) {
         // Logger les autres erreurs
         if (error.status !== 0) {
             console.error('API Error:', {
-                endpoint,
+                endpoint: endpoint.startsWith('/evaluations/') ? '/evaluations' : endpoint,
                 method: config.method,
                 status: error.status,
                 message: error.message,
