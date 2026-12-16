@@ -8,7 +8,8 @@ import { changementsOuverture, estOuvert } from "./ouverture.js";
 import { enregistrerOuverture } from "./lecturesSupports.js";
 import { classesQuestions } from "./questions/droits.js";
 import { mesurerPoidsSupport, poidsNouveauSupport, signalerPoids } from "./poidsSupport.js";
-import { chercherDocuments, lienDocument, lireDocument, publierDocument, supprimerDocument, transmettreDepot } from "./studylib.js";
+import { lienFichierSupport } from "./fichierSupport.js";
+import { chercherDocuments, lireDocument, publierDocument, supprimerDocument, transmettreDepot } from "./studylib.js";
 import { chercherNatif, deposerNatif, epinglerNatif, lienNatif, publierNatif, retirerNatif, stockageNatif } from "./documentsCours.js";
 import { formulaireDepot } from "./depotSupport.js";
 import { exigerBibliotheque } from "../etablissement/fonctionnalites.js";
@@ -17,6 +18,7 @@ import { exigerBibliotheque } from "../etablissement/fonctionnalites.js";
  * Supports d'une classe : documents (déposés depuis la classe ou épinglés depuis la Bibliothèque)
  * et liens. Planner range et donne les droits. Les fichiers sont dans StudyLib (chemin historique)
  * ou dans la Bibliothèque interne (chemin natif, documentsCours.js), selon le réglage d'installation.
+ * Chemin historique : un document déjà rangé dans la Bibliothèque de Planner s'ouvre par Planner (fichierSupport.js).
  */
 
 const TITRE_MAX = 200;
@@ -166,9 +168,9 @@ export const ouvrirSupport = async (user, idSupport, { suivre = false } = {}) =>
     let url = support.url;
     let taille = null;
     if (support.type === "document" && stockageNatif()) ({ url, taille } = await lienNatif(support));
-    else if (support.type === "document") url = await lienDocument(support.id_document, user.id_user);
+    else if (support.type === "document") ({ url, taille } = await lienFichierSupport(support, user));
     if (support.type === "document" && support.taille === null) {
-        // Chemin natif : le poids enregistré du fichier, sans mesure réseau
+        // Document de Planner : le poids enregistré du fichier, sans mesure réseau
         taille ??= await mesurerPoidsSupport(url);
         if (taille !== null) {
             // Le résolveur garde l'établissement de la requête, y compris après la mesure réseau.

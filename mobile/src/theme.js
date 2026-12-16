@@ -1,7 +1,7 @@
 import { createContext, createElement, useCallback, useContext, useMemo, useState } from 'react';
 import { StyleSheet, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { couleurs as c, sombre as s, statuts as st, panneau as pn, rayons as r } from '../../shared/charte/index.js';
+import { couleurs as c, sombre as s, statuts as st, panneau as pn, rayons as r, scene as sceneCharte } from '../../shared/charte/index.js';
 import { lineColor } from '../../shared/tokens.js';
 import { contraste, melanger, nuancesMarque } from '../../shared/couleurs.js';
 
@@ -31,12 +31,48 @@ const filetSombre = melanger(s['surface-sombre'], s['texte-sombre'], 0.16);
 /** Texte le plus lisible sur une couleur d'action : blanc, ou le fond sombre de la charte */
 export const texteSurAction = (fond) => (contraste(fond, c.blanc) >= contraste(fond, c.ecran) ? c.blanc : c.ecran);
 
-/** Scène des jeux (décor Kenney teinté) : nuances de la couleur principale, bleu nuit par défaut */
+/** Contraste exigé pour un texte (WCAG AA), sur la scène comme dans les pastilles */
+const SEUIL_TEXTE = 4.5;
+const memeCouleur = (a, b) => String(a || '').toUpperCase() === String(b || '').toUpperCase();
+
+/** Éclaircit une couleur vers le blanc tant qu'elle est sous le seuil sur un des fonds. */
+const versLeBlanc = (couleur, fonds) => {
+  let actuel = couleur;
+  for (let i = 0; i < 24 && fonds.some((fond) => contraste(actuel, fond) < SEUIL_TEXTE); i += 1) {
+    actuel = melanger(actuel, c.blanc, 0.12);
+  }
+  return fonds.some((fond) => contraste(actuel, fond) < SEUIL_TEXTE) ? c.blanc : actuel;
+};
+
+/**
+ * Scène des jeux. La couleur par défaut (bleu nuit) rend les jetons `scene` de la charte.
+ * Avec une couleur d'école, le texte atténué se rapproche du blanc, et les nuages trop clairs
+ * se rapprochent du ciel, jusqu'à 4,5:1 sur le ciel, les nuages et les collines.
+ */
 export const sceneDe = (principale) => {
+  if (!principale || memeCouleur(principale, c['bleu-nuit'])) {
+    return {
+      ciel: c['bleu-nuit'],
+      collines: sceneCharte['scene-collines'],
+      nuages: sceneCharte['scene-nuages'],
+      arbres: sceneCharte['scene-collines'],
+      texte: c.blanc,
+      texteAttenue: sceneCharte['scene-texte-attenue'],
+    };
+  }
   const n = nuancesMarque({ couleur_principale: principale, couleur_accent: principale });
+  const ciel = n.navy;
+  let nuages = melanger(ciel, c.blanc, 0.15);
+  for (let i = 0; i < 24 && contraste(c.blanc, nuages) < SEUIL_TEXTE; i += 1) nuages = melanger(nuages, ciel, 0.12);
+  if (contraste(c.blanc, nuages) < SEUIL_TEXTE) nuages = ciel; // école au ras du seuil : l'arrondi arrêtait les nuages à 4,29
+  const collines = n.navyDeep;
   return {
-    ciel: n.navy, collines: n.navyDeep, nuages: melanger(n.navy, c.blanc, 0.15), arbres: n.navyDeep,
-    texte: c.blanc, texteAttenue: melanger(n.navy, c.blanc, 0.8),
+    ciel,
+    collines,
+    nuages,
+    arbres: collines,
+    texte: c.blanc,
+    texteAttenue: versLeBlanc(melanger(ciel, c.blanc, 0.8), [ciel, nuages, collines]),
   };
 };
 
@@ -150,6 +186,40 @@ export const espace = (theme, valeur) => valeur * theme.espacement;
 
 /** Couleur d'un statut de séance dans le thème courant */
 export const couleurStatut = (theme, statut) => theme.statuts[statut] ?? theme.couleurs.lettre;
+
+const FOND_STATUT = {
+  planifie: 'statut-planifie-fond', confirme: 'statut-confirme-fond', reporte: 'statut-reporte-fond',
+  a_reprogrammer: 'statut-reporte-fond', annule: 'statut-annule-fond', realise: 'statut-realise-fond',
+};
+
+/**
+ * Fond opaque d'une pastille écrite dans `couleur` : la cellule teintée à 13 %, ou moins, tant que
+ * le texte n'y tient pas 4,5:1 (G3-4). Plus de teinte rapproche le fond du texte et nuit au contraste.
+ */
+export const fondTeinte = (theme, couleur) => {
+  const { cellule } = theme.couleurs;
+  for (let pourcent = 13; pourcent > 0; pourcent -= 1) {
+    const fond = melanger(cellule, couleur, pourcent / 100);
+    if (contraste(couleur, fond) >= SEUIL_TEXTE) return fond;
+  }
+  return cellule;
+};
+
+/**
+ * Fond d'une ligne non lue du fil des alertes (lot 13o) : la cellule teintée de l'accent, à 8 % au plus, tant que
+ * le texte, le texte atténué et l'accent y tiennent tous 4,5:1 ; sinon la cellule.
+ */
+export const fondNonLue = (theme) => {
+  const { cellule, lettre, lettreAttenuee, accent } = theme.couleurs;
+  for (let pourcent = 8; pourcent > 0; pourcent -= 1) {
+    const fond = melanger(cellule, accent, pourcent / 100);
+    if ([lettre, lettreAttenuee, accent].every((texte) => contraste(texte, fond) >= SEUIL_TEXTE)) return fond;
+  }
+  return cellule;
+};
+
+/** Fond d'une pastille de statut : celui de la charte en clair, la teinte ajustée en sombre. */
+export const fondStatut = (theme, statut) => (!theme.sombre && st[FOND_STATUT[statut]]) || fondTeinte(theme, couleurStatut(theme, statut));
 
 export { lineColor };
 

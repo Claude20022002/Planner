@@ -7,9 +7,9 @@ import { RELECTURE_MS, ordreDeDepart, secondesRestantes } from './direct';
  * Partie de quiz en direct vue par le joueur (lot SC-1c) : la rejoindre, relire son état chaque
  * seconde tant que l'application est au premier plan, compter le temps d'après l'heure du serveur
  * et envoyer la réponse. Rend { vue, restant, valeur, changer, envoyer, envoi, erreur, termine }.
- * `messageErreur` : texte d'une erreur sans message.
+ * `erreur` est l'erreur telle quelle : l'écran en fait une phrase (refus/phrase.js).
  */
-export default function useDirect(id, messageErreur) {
+export default function useDirect(id) {
   const [vue, setVue] = useState(null);
   const [erreur, setErreur] = useState(null);
   const [termine, setTermine] = useState(false);
@@ -50,11 +50,11 @@ export default function useDirect(id, messageErreur) {
       const code = e?.code;
       if (code === 'PAS_REJOINT') version.current = undefined;
       else if (code === 'DIRECT_TERMINE') setTermine(true);
-      else setErreur(e?.message || messageErreur);
+      else setErreur(e);
     } finally {
       enCours.current = false;
     }
-  }, [id, messageErreur]);
+  }, [id]);
 
   const fini = termine || vue?.etape === 'termine';
   useEffect(() => {
@@ -82,7 +82,7 @@ export default function useDirect(id, messageErreur) {
       await repondreDirect(id, vue.index, reponse);
       setVue((v) => ({ ...v, repondu: true }));
     } catch (e) {
-      setErreur(e?.message || messageErreur);
+      setErreur(e);
     } finally {
       setEnvoi(false);
     }

@@ -1,7 +1,10 @@
+// Rôle : affichage d'un document déjà téléchargé (PDF natif sur iPhone, pdf.js sur Android, image zoomable).
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { creerStyles, useTheme } from '../theme';
+import { useTranslation } from 'react-i18next';
+import { useTheme } from '../theme';
+import { Squelette } from '../ui/Squelette';
 import { chargerPdfJs } from './pdfjs';
 
 /**
@@ -88,7 +91,7 @@ img { max-width: 100%; max-height: 100%; }</style></head>
 /** `surErreur` doit être stable (useCallback) : elle relancerait sinon la lecture de l'image. */
 export default function Lecteur({ fichier, mime, lecture, surErreur }) {
   const { couleurs } = useTheme();
-  const styles = useStyles();
+  const { t } = useTranslation();
   const vue = useRef(null);
   const [htmlImage, setHtmlImage] = useState(null);
   const [pret, setPret] = useState(false);
@@ -137,24 +140,21 @@ export default function Lecteur({ fichier, mime, lecture, surErreur }) {
   };
 
   const attente = !pret && !pdfNatif && lecture === 'pdf';
+  const fond = { flex: 1, backgroundColor: couleurs.fond };
   return (
-    <View style={styles.cadre}>
+    <View className="flex-1 bg-fond">
       {pdfNatif ? (
-        <WebView source={{ uri: fichier.uri }} originWhitelist={['*']} allowingReadAccessToURL={fichier.parentDirectory?.uri ?? fichier.uri} allowFileAccess style={styles.vue} onError={() => surErreur(new Error('lecture'))} />
+        <WebView source={{ uri: fichier.uri }} originWhitelist={['*']} allowingReadAccessToURL={fichier.parentDirectory?.uri ?? fichier.uri} allowFileAccess style={fond} onError={() => surErreur(new Error('lecture'))} />
       ) : html ? (
-        <WebView ref={vue} source={{ html }} originWhitelist={['*']} onMessage={message} style={styles.vue} setBuiltInZoomControls setDisplayZoomControls={false} />
+        <WebView ref={vue} source={{ html }} originWhitelist={['*']} onMessage={message} style={fond} setBuiltInZoomControls setDisplayZoomControls={false} />
       ) : null}
       {attente || (!pdfNatif && !html) ? (
-        <View style={styles.attente} pointerEvents="none">
-          <ActivityIndicator color={couleurs.lettre} />
+        <View className="absolute inset-0 items-center justify-center gap-3 px-10" pointerEvents="none" accessible accessibilityRole="progressbar" accessibilityLabel={t('app.commun.chargement')}>
+          <Squelette className="h-4 w-full" />
+          <Squelette className="h-4 w-4/5" />
+          <Squelette className="h-4 w-3/5" />
         </View>
       ) : null}
     </View>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  cadre: { flex: 1, backgroundColor: t.couleurs.fond },
-  vue: { flex: 1, backgroundColor: t.couleurs.fond },
-  attente: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
-}));

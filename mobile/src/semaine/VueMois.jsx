@@ -1,56 +1,34 @@
-import { Pressable, Text, View } from 'react-native';
+// Rôle : vue Mois du Planning (avenant 2, § 10) : calendrier à points de couleur sous chaque jour, bilan du mois, puis le détail du jour choisi.
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import CalendarCheck from 'lucide-react-native/icons/calendar-check';
+import Flag from 'lucide-react-native/icons/flag';
+import School from 'lucide-react-native/icons/school';
+import TreePalm from 'lucide-react-native/icons/tree-palm';
+import { couleurDeType } from '../etudes/couleursFrise';
 import { estChangee, toLocalISODate } from '../../../shared/session.js';
 import { maintenantEcole } from '../../../shared/dates.js';
-import { couleurStatut, creerStyles, lineColor, useTheme } from '../theme';
-import CarteSeance from './CarteSeance';
+import { couleurStatut, lineColor, useTheme } from '../theme';
+import Appui from '../ui/Appui';
+import Icone from '../ui/Icone';
+import DetailJour from './DetailJour';
+import { evenementsDuJour as evenementsDe, examensDuJour as examensDe } from './jour';
+import { MARGE_CALENDRIER, TYPES_LIBRES, bilanMois, joursGrilleMois, pointsDuJour } from './mois';
 
-const decaler = (date, jours) => {
-  const d = new Date(date);
-  d.setDate(d.getDate() + jours);
-  return d;
-};
-
-/** Premier lundi de la grille d'un mois (6 semaines affichées) */
-export const debutGrilleMois = (mois) => {
-  const premier = new Date(mois.getFullYear(), mois.getMonth(), 1);
-  return decaler(premier, -((premier.getDay() + 6) % 7));
-};
-
-const ETIQUETTES_MAX = 3;
-// Jours sans cours : la case est teintée
-const TYPES_LIBRES = new Set(['vacances', 'ferie']);
-const ICONE_EVENEMENT = { vacances: 'beach', ferie: 'flag-variant-outline', examen: 'school-outline', ramadan: 'moon-waning-crescent', stage: 'briefcase-outline', autre: 'calendar-star' };
-
-/** Nom court d'un cours pour une case du calendrier : CPI-1-ANA1 → ANA1 */
-const nomCourt = (s) => (s.courseCode ? s.courseCode.split('-').pop() : (s.course || '').slice(0, 4)).slice(0, 5);
-
-/** Une étiquette par cours dans la journée (deux séances du même cours n'en font qu'une) ; un report ou une annulation reste visible */
-const coursDuJour = (liste) => {
-  const parCours = new Map();
-  for (const s of liste) {
-    const cle = s.courseCode || s.course;
-    const deja = parCours.get(cle);
-    if (!deja || (estChangee(s.status) && !estChangee(deja.status))) parCours.set(cle, s);
-  }
-  return [...parCours.values()];
-};
-
-const heureCourte = (h) => (typeof h === 'string' ? h.slice(0, 5) : '');
+/** Jours sans cours : une icône par type, dans la case comme dans la légende (RI-20) ; teinte à 15 % */
+const ICONE_LIBRE = { vacances: TreePalm, ferie: Flag };
+const teinteLibre = (type) => `${couleurDeType(type)}26`;
 
 /**
- * Mois en calendrier, à la manière d'un agenda : chaque jour montre ses cours (nom court à la
- * couleur du cours), ses examens et les jours de vacances ou fériés (case teintée). Dessous, le
- * bilan du mois puis le détail du jour choisi : événements, examens et séances.
+ * Chaque jour montre un point par cours (à la couleur du cours, du statut s'il est reporté ou annulé),
+ * un anneau s'il y a un examen ; vacances et jours fériés ajoutent un fond teinté et une icône. Toucher un jour
+ * l'ouvre dessous. Choisir un jour est un geste répété : aucun mouvement.
  */
 export default function VueMois({ mois, chargement = false, seances, evenements = [], examens = [], jourChoisi, choisir, onSeance }) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
-  const styles = useStyles();
   const langue = i18n.language === 'en' ? 'en-GB' : 'fr-FR';
-  const debut = debutGrilleMois(mois);
-  const jours = Array.from({ length: 42 }, (_, i) => decaler(debut, i));
+  const jours = joursGrilleMois(mois);
   const aujourdhui = toLocalISODate(maintenantEcole());
 
   const parJour = new Map();
@@ -59,156 +37,90 @@ export default function VueMois({ mois, chargement = false, seances, evenements 
     const iso = toLocalISODate(s.start);
     parJour.set(iso, [...(parJour.get(iso) ?? []), s]);
   }
-  const examensDuJour = (iso) => examens.filter((x) => x.date === iso);
-  const evenementsDuJour = (iso) => evenements.filter((e) => e.date_debut <= iso && e.date_fin >= iso);
-
-  // Bilan du mois affiché (jours du mois seulement)
-  const duMois = (iso) => iso.slice(0, 7) === toLocalISODate(mois).slice(0, 7);
-  const nbSeances = seances.filter((s) => s.start && duMois(toLocalISODate(s.start)) && !['annule', 'a_reprogrammer'].includes(s.status)).length;
-  const nbExamens = examens.filter((x) => duMois(x.date)).length;
-  const joursLibres = jours.filter((j) => duMois(toLocalISODate(j)) && evenementsDuJour(toLocalISODate(j)).some((e) => TYPES_LIBRES.has(e.type))).length;
-
-  const duJour = (parJour.get(jourChoisi) ?? []).sort((a, b) => a.start - b.start);
-  const nomsJours = Array.from({ length: 7 }, (_, i) => decaler(debut, i).toLocaleDateString(langue, { weekday: 'narrow' }));
+  const bilan = bilanMois({ mois, seances, examens, evenements });
+  const nomsJours = jours.slice(0, 7).map((j) => j.toLocaleDateString(langue, { weekday: 'narrow' }));
   const couleurSeance = (s) => (estChangee(s.status) ? couleurStatut(theme, s.status) : lineColor(s.courseCode));
 
   return (
     <View>
-      <View style={styles.calendrier}>
-        <View style={styles.semaine}>
+      <View className="rounded-carte bg-cellule pb-2" style={{ marginHorizontal: MARGE_CALENDRIER }}>
+        <View className="flex-row">
           {nomsJours.map((n, i) => (
-            <Text key={i} style={styles.nomJour}>{n}</Text>
+            <Text key={i} className="flex-1 py-2 text-center font-demi text-xs text-lettre-attenuee" maxFontSizeMultiplier={1.2}>{n}</Text>
           ))}
         </View>
         {Array.from({ length: 6 }, (_, rang) => (
-          <View key={rang} style={styles.semaine}>
+          <View key={rang} className="flex-row">
             {jours.slice(rang * 7, rang * 7 + 7).map((j) => {
               const iso = toLocalISODate(j);
               const horsMois = j.getMonth() !== mois.getMonth();
               const choisi = iso === jourChoisi;
+              const ceJour = iso === aujourdhui;
               const liste = parJour.get(iso) ?? [];
-              const exams = examensDuJour(iso);
-              const evts = evenementsDuJour(iso);
-              const libre = evts.some((e) => TYPES_LIBRES.has(e.type));
-              const cours = coursDuJour(liste);
-              const etiquettes = cours.slice(0, exams.length ? ETIQUETTES_MAX - 1 : ETIQUETTES_MAX);
-              const reste = cours.length - etiquettes.length;
-              const resume = [
-                t('app.semaine.nbSeances', { count: liste.length }),
-                exams.length ? t('app.mois.nbExamens', { count: exams.length }) : null,
-                ...evts.map((e) => e.titre),
-              ].filter(Boolean);
+              const nbExamens = examensDe(examens, iso).length;
+              const evts = evenementsDe(evenements, iso);
+              const libreDe = evts.find((e) => TYPES_LIBRES.has(e.type));
+              const points = pointsDuJour(liste, nbExamens, Boolean(libreDe));
+              const resume = [t('app.semaine.nbSeances', { count: liste.length }), nbExamens ? t('app.mois.nbExamens', { count: nbExamens }) : null, ...evts.map((e) => e.titre)].filter(Boolean);
               return (
-                <Pressable
+                <Appui
                   key={iso}
+                  exterieur="flex-1"
                   onPress={() => choisir(iso)}
-                  style={[styles.case, libre && styles.caseLibre, choisi && styles.caseChoisie, horsMois && styles.horsMoisCase]}
                   accessibilityRole="button"
                   accessibilityState={{ selected: choisi }}
                   accessibilityLabel={`${j.toLocaleDateString(langue, { weekday: 'long', day: 'numeric', month: 'long' })}, ${resume.join(', ')}`}
+                  className={`m-px min-h-[54px] items-center rounded-petit py-1 ${horsMois ? 'opacity-40' : ''}`}
+                  style={libreDe ? { backgroundColor: teinteLibre(libreDe.type) } : undefined}
                 >
-                  <View style={styles.enTeteCase}>
-                    <View style={[styles.numero, iso === aujourdhui && styles.numeroAujourdhui]}>
-                      <Text style={[styles.numeroTexte, iso === aujourdhui && styles.numeroTexteAujourdhui]}>{j.getDate()}</Text>
-                    </View>
-                    {evts.length ? <MaterialCommunityIcons name={ICONE_EVENEMENT[evts[0].type] ?? 'calendar-star'} size={11} color={theme.couleurs.accent} /> : null}
+                  <View className={choisi ? 'h-8 w-8 items-center justify-center rounded-pilule bg-accent' : ceJour ? 'h-8 w-8 items-center justify-center rounded-pilule border border-accent' : 'h-8 w-8 items-center justify-center rounded-pilule'}>
+                    <Text className={choisi ? 'font-gras text-sm text-sur-accent' : ceJour ? 'font-gras text-sm text-accent' : 'font-texte text-sm text-lettre'} style={{ fontVariant: ['tabular-nums'] }} maxFontSizeMultiplier={1.2}>{j.getDate()}</Text>
                   </View>
-                  {exams.length ? (
-                    <View style={[styles.etiquette, styles.etiquetteExamen]}>
-                      <Text style={styles.etiquetteExamenTexte} numberOfLines={1}>{t('app.mois.exam')}</Text>
-                    </View>
-                  ) : null}
-                  {etiquettes.map((s) => (
-                    <View key={s.id} style={[styles.etiquette, { backgroundColor: `${couleurSeance(s)}${theme.sombre ? '55' : '2E'}`, borderLeftColor: couleurSeance(s) }]}>
-                      <Text style={[styles.etiquetteTexte, s.status === 'annule' && styles.barre]} numberOfLines={1}>{nomCourt(s)}</Text>
-                    </View>
-                  ))}
-                  {reste > 0 ? <Text style={styles.reste}>+{reste}</Text> : null}
-                </Pressable>
+                  <View className="mt-1 h-4 flex-row items-center justify-center gap-1">
+                    {libreDe ? <Icone de={ICONE_LIBRE[libreDe.type]} taille={12} couleur={theme.couleurs.lettre} /> : null}
+                    {points.examen ? <View testID="anneau-examen" className="h-1.5 w-1.5 rounded-pilule border border-lettre" /> : null}
+                    {points.cours.map((s) => (
+                      <View key={s.id} testID="point-cours" className="h-1.5 w-1.5 rounded-pilule" style={{ backgroundColor: couleurSeance(s) }} />
+                    ))}
+                    {points.reste > 0 ? <Text className="font-demi text-xs text-lettre-attenuee" maxFontSizeMultiplier={1.2}>+{points.reste}</Text> : null}
+                  </View>
+                </Appui>
               );
             })}
           </View>
         ))}
       </View>
 
-      {/* Bilan du mois */}
-      <View style={styles.bilan}>
-        {/* Pendant le chargement, un tiret plutôt qu'un zéro trompeur */}
-        <Bilan icone="calendar-check-outline" valeur={chargement ? '–' : nbSeances} libelle={t('app.mois.seances', { count: nbSeances })} />
-        <Bilan icone="school-outline" valeur={chargement ? '–' : nbExamens} libelle={t('app.mois.examens', { count: nbExamens })} />
-        <Bilan icone="beach" valeur={chargement ? '–' : joursLibres} libelle={t('app.mois.joursLibres', { count: joursLibres })} />
+      <View className="flex-row flex-wrap gap-x-4 gap-y-1 px-4 pt-2">
+        {Object.keys(ICONE_LIBRE).map((type) => (
+          <View key={type} className="flex-row items-center gap-2">
+            <View className="h-6 w-6 items-center justify-center rounded-petit" style={{ backgroundColor: teinteLibre(type) }}>
+              <Icone de={ICONE_LIBRE[type]} taille={14} couleur={theme.couleurs.lettre} />
+            </View>
+            <Text className="font-texte text-sm text-lettre">{t(`app.mois.types.${type}`)}</Text>
+          </View>
+        ))}
       </View>
 
-      <Text style={styles.titreJour} accessibilityRole="header">
-        {new Date(`${jourChoisi}T12:00:00`).toLocaleDateString(langue, { weekday: 'long', day: 'numeric', month: 'long' })}
-      </Text>
-      {evenementsDuJour(jourChoisi).map((e) => (
-        <View key={`e${e.id}`} style={styles.evenement}>
-          <MaterialCommunityIcons name={ICONE_EVENEMENT[e.type] ?? 'calendar-star'} size={20} color={theme.couleurs.accent} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.evenementTitre}>{e.titre}</Text>
-            <Text style={styles.evenementDetail}>
-              {[t(`app.mois.types.${e.type}`, { defaultValue: '' }), e.heure_debut ? `${heureCourte(e.heure_debut)}–${heureCourte(e.heure_fin)}` : null, e.date_confirmee === false ? t('app.mois.aConfirmer') : null].filter(Boolean).join(' · ')}
-            </Text>
-          </View>
-        </View>
-      ))}
-      {examensDuJour(jourChoisi).map((x) => (
-        <View key={`x${x.id}`} style={[styles.evenement, styles.examen]}>
-          <MaterialCommunityIcons name="school-outline" size={20} color={theme.couleurs.lettre} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.evenementTitre}>{x.titre}</Text>
-            <Text style={styles.evenementDetail}>{[`${heureCourte(x.heure_debut)}–${heureCourte(x.heure_fin)}`, x.salles.join(', ')].filter(Boolean).join(' · ')}</Text>
-          </View>
-        </View>
-      ))}
-      {duJour.map((s) => (
-        <CarteSeance key={s.id} seance={s} onPress={() => onSeance(s)} />
-      ))}
-      {!duJour.length && !examensDuJour(jourChoisi).length && !evenementsDuJour(jourChoisi).length ? <Text style={styles.vide}>{t('app.semaine.rienCeJour')}</Text> : null}
+      {/* Bilan du mois : pendant le chargement, un tiret plutôt qu'un zéro trompeur */}
+      <View className="flex-row gap-2 px-4 pt-3">
+        <Bilan icone={CalendarCheck} valeur={chargement ? '–' : bilan.seances} libelle={t('app.mois.seances', { count: bilan.seances })} />
+        <Bilan icone={School} valeur={chargement ? '–' : bilan.examens} libelle={t('app.mois.examens', { count: bilan.examens })} />
+        <Bilan icone={TreePalm} valeur={chargement ? '–' : bilan.joursLibres} libelle={t('app.mois.joursLibres', { count: bilan.joursLibres })} />
+      </View>
+
+      <DetailJour jour={jourChoisi} seances={seances} evenements={evenements} examens={examens} onSeance={onSeance} />
     </View>
   );
 }
 
 function Bilan({ icone, valeur, libelle }) {
   const { couleurs } = useTheme();
-  const styles = useStyles();
   return (
-    <View style={styles.bilanCase} accessible accessibilityLabel={`${valeur} ${libelle}`}>
-      <MaterialCommunityIcons name={icone} size={18} color={couleurs.lettreAttenuee} />
-      <Text style={styles.bilanValeur}>{valeur}</Text>
-      <Text style={styles.bilanLibelle} numberOfLines={1}>{libelle}</Text>
+    <View className="flex-1 items-center rounded-petit bg-cellule py-3" accessible accessibilityLabel={`${valeur} ${libelle}`}>
+      <Icone de={icone} taille={18} couleur={couleurs.lettreAttenuee} />
+      <Text className="mt-1 font-gras text-2xl text-lettre" style={{ fontVariant: ['tabular-nums'] }} maxFontSizeMultiplier={1.3}>{valeur}</Text>
+      <Text className="font-texte text-xs text-lettre-attenuee" numberOfLines={1} maxFontSizeMultiplier={1.3}>{libelle}</Text>
     </View>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  calendrier: { paddingHorizontal: 4, paddingBottom: 6, backgroundColor: t.couleurs.cellule, borderBottomWidth: 1, borderBottomColor: t.couleurs.filet },
-  semaine: { flexDirection: 'row' },
-  nomJour: { flex: 1, textAlign: 'center', paddingVertical: 8, color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texteGras, fontSize: 12, textTransform: 'uppercase' },
-  case: { flex: 1, minHeight: 74, margin: 1, padding: 2, borderRadius: 6, gap: 2 },
-  caseLibre: { backgroundColor: `${t.couleurs.accent}${t.sombre ? '26' : '14'}` },
-  caseChoisie: { borderWidth: 1.5, borderColor: t.couleurs.accent },
-  horsMoisCase: { opacity: 0.4 },
-  enTeteCase: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingRight: 1 },
-  numero: { minWidth: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  numeroAujourdhui: { backgroundColor: t.couleurs.accent },
-  numeroTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 13, fontVariant: ['tabular-nums'] },
-  numeroTexteAujourdhui: { color: t.couleurs.surAccent, fontFamily: t.polices.texteGras },
-  etiquette: { borderRadius: 3, borderLeftWidth: 2, paddingHorizontal: 2, paddingVertical: 1 },
-  etiquetteTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 9 },
-  etiquetteExamen: { backgroundColor: t.couleurs.lettre, borderLeftColor: t.couleurs.lettre },
-  etiquetteExamenTexte: { color: t.couleurs.fond, fontFamily: t.polices.texteGras, fontSize: 9, textTransform: 'uppercase' },
-  barre: { textDecorationLine: 'line-through' },
-  reste: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texteGras, fontSize: 9, paddingLeft: 2 },
-  bilan: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingTop: 12 },
-  bilanCase: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: t.rayons.md, backgroundColor: t.couleurs.cellule, borderWidth: 1, borderColor: t.couleurs.filet },
-  bilanValeur: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 22, fontVariant: ['tabular-nums'], marginTop: 2 },
-  bilanLibelle: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 12 },
-  titreJour: { paddingHorizontal: 16, paddingTop: 18, paddingBottom: 8, color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texteGras, fontSize: 14, textTransform: 'capitalize' },
-  evenement: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 12, marginBottom: 8, padding: 12, borderRadius: t.rayons.md, backgroundColor: `${t.couleurs.accent}${t.sombre ? '26' : '14'}` },
-  examen: { backgroundColor: t.couleurs.cellule, borderWidth: 1, borderColor: t.couleurs.lettre },
-  evenementTitre: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15 },
-  evenementDetail: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13, marginTop: 2 },
-  vide: { paddingHorizontal: 16, paddingVertical: 12, color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 15 },
-}));

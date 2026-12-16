@@ -23,6 +23,14 @@ export const ecrireCache = async (cle, donnees, maintenant = new Date()) => {
   }
 };
 
+export const oublierCache = async (cle) => {
+  try {
+    await AsyncStorage.removeItem(PREFIXE + cle);
+  } catch {
+    // rien à faire
+  }
+};
+
 export const viderCache = async () => {
   try {
     const cles = (await AsyncStorage.getAllKeys()).filter((c) => c.startsWith(PREFIXE));

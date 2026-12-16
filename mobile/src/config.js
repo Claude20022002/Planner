@@ -1,5 +1,5 @@
 /**
- * Adresse de la plateforme (Planner et la bibliothèque sur la même origine), lue à chaque appel :
+ * Adresse de la plateforme, lue à chaque appel :
  * c'est l'installation courante, que l'utilisateur peut choisir (MOB-07, installation.js).
  * EXPO_PUBLIC_API_URL, facultative, est l'adresse proposée par la construction (eas.json) : en
  * production l'adresse HTTPS de l'installation, en développement l'adresse IP du PC sur le réseau
@@ -20,7 +20,6 @@ export const definirOrigine = (nouvelle) => {
 };
 
 export const apiPlanner = () => `${courante}/api`;
-export const apiBiblio = () => `${courante}/biblio/api`;
 
 /** Hors développement, seul HTTPS est accepté : les jetons ne circulent jamais en clair. */
 export const configurationSure = () => Boolean(courante) && (__DEV__ || courante.startsWith('https://'));

@@ -86,7 +86,7 @@ test("des jetons gardés en mémoire ne partent jamais vers une autre origine, n
   config.definirOrigine(B);
   fetch.mockImplementation(async () => reponse(401, { code: 'TOKEN_EXPIRED' }));
   await client.planner('/auth/me').catch(() => {});
-  await client.biblio('/documents').catch(() => {});
+  await client.planner('/bibliotheque/documents').catch(() => {});
   expect(fetch.mock.calls.length).toBeGreaterThan(0);
   expect(fetch.mock.calls.every(([url]) => url.startsWith(`${B}/`))).toBe(true);
   expect(jetonsDans(fetch.mock.calls)).toEqual([]);

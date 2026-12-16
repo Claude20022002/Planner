@@ -9,8 +9,17 @@ import { SIMULATIONS } from '../../shared/simulations/catalogue.js';
 import { evaluerSimulation } from '../../shared/simulations/moteur.js';
 import { en } from '../../shared/simulations/i18n.js';
 
+jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('../src/api/client', () => ({ planner: jest.fn() }));
-jest.mock('../src/theme', () => ({ CIBLE_TACTILE: 44, creerStyles: () => () => ({}) }));
+jest.mock('react-native-reanimated', () => {
+  const { View } = require('react-native');
+  return { __esModule: true, default: { View }, useReducedMotion: () => true };
+});
+jest.mock('../src/theme', () => ({
+  CIBLE_TACTILE: 44,
+  creerStyles: () => () => ({}),
+  useTheme: () => ({ couleurs: { lettre: '#111', lettreAttenuee: '#666', enCours: '#0a0', filet: '#ddd', accent: '#00f', surAccent: '#fff' } }),
+}));
 jest.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (cle) => cle, i18n: { language: 'en' } }),
 }));

@@ -3,15 +3,17 @@
  * Un test de rendu : la carte lit les couleurs du thème (chevron) ; sans useTheme, plantage.
  */
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+jest.mock('react-native-reanimated', () => {
+  const { View } = require('react-native');
+  return { __esModule: true, default: { View }, useReducedMotion: () => true };
+});
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (cle, vals) => (vals ? `${cle}:${vals.reussis}/${vals.total}` : cle),
     i18n: { language: 'fr' },
   }),
 }));
-jest.mock('@expo/vector-icons', () => ({
-  MaterialCommunityIcons: 'MaterialCommunityIcons',
-}));
+jest.mock('lucide-react-native/icons/chevron-right', () => 'ChevronRight');
 
 import React from 'react';
 import { act, create } from 'react-test-renderer';
@@ -85,5 +87,5 @@ test('GroupeJeux se rend avec une carte (couleurs du thème pour le chevron)', a
   });
   const json = JSON.stringify(vue.toJSON());
   expect(json).toContain('Pilote des stocks');
-  expect(json).toContain('chevron-right');
+  expect(json).toContain('ChevronRight');
 });

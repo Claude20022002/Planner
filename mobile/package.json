@@ -25,6 +25,7 @@
     "expo-file-system": "~58.0.17",
     "expo-font": "~58.0.12",
     "expo-glass-effect": "~58.0.6",
+    "expo-haptics": "~58.0.8",
     "expo-image-manipulator": "~58.0.16",
     "expo-image-picker": "~58.0.10",
     "expo-intent-launcher": "~58.0.3",
@@ -40,10 +41,14 @@
     "expo-status-bar": "~58.0.6",
     "expo-web-browser": "~58.1.0",
     "i18next": "^26.4.2",
+    "lucide-react-native": "^1.89.0",
+    "nativewind": "^4.2.7",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-i18next": "^17.0.15",
     "react-native": "0.88.1",
+    "react-native-gesture-handler": "~3.3.0",
+    "react-native-paper": "^5.15.5",
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
@@ -60,7 +65,8 @@
     "eslint-config-expo": "~58.0.4",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.16",
-    "react-test-renderer": "^19.3.0"
+    "react-test-renderer": "^19.3.0",
+    "tailwindcss": "^3.4.19"
   },
   "overrides": {
     "postcss": "^8.5.28",

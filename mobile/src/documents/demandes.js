@@ -1,0 +1,195 @@
+// Rôle : règles d'affichage des demandes de documents (DOC-03, lot M4). L'étudiant ne parle qu'à ses routes.
+
+export const ETATS = ['envoyee', 'en_cours', 'bloquee', 'prete', 'refusee', 'retiree'];
+const OUVERTES = new Set(['envoyee', 'en_cours', 'bloquee']);
+const MOTIF = new Set(['bloquee', 'refusee']);
+const RETRAIT = new Set(['envoyee', 'bloquee']);
+
+export const CLE_LISTE = 'demandes-documents';
+export const cleDemande = (id) => `demande-document-${id}`;
+
+export const HAUTEUR_DOIGT = 48;
+const LARGEUR_ETROITE = 360;
+const TEXTE_GRAND = 2;
+
+const CLES_ERREUR = {
+  DEMANDE_EN_DOUBLE: 'doublon',
+  DEMANDES_TROP_NOMBREUSES: 'trop',
+  MODELE_NON_DEMANDABLE: 'modele',
+  DEMANDE_INVALIDE: 'invalide',
+  COMPTE_ANONYMISE: 'anonymise',
+  ETAT_INCOMPATIBLE: 'incompatible',
+  RESEAU: 'horsLigne',
+};
+
+const TEXTES = {
+  fr: {
+    scolarite: 'Scolarité',
+    titre: 'Mes documents',
+    aide: 'Certificats et attestations à demander',
+    vide: 'Aucune demande. Un certificat, une attestation ? Demandez-le ici.',
+    demander: 'Demander un document',
+    nouvelle: 'Nouvelle demande',
+    suivi: 'Suivi',
+    cours: 'En cours',
+    prets: 'Documents prêts',
+    terminees: 'Terminées',
+    choix: 'Document',
+    usage: 'Usage (facultatif)',
+    usageAide: 'Par exemple : stage, visa.',
+    choisirAvant: 'Choisissez d’abord un document.',
+    envoyer: 'Envoyer la demande',
+    retirer: 'Retirer la demande',
+    retirerQuoi: (nom) => `Retirer « ${nom} » ?`,
+    retirerSuite: 'L’école ne traitera plus cette demande. Pour l’obtenir, il faudra en envoyer une nouvelle.',
+    ouvrir: 'Ouvrir',
+    aFaire: 'Ce qu’il faut faire',
+    code: 'Code',
+    aucunModele: 'Aucun document ne se demande en ligne pour le moment.',
+    documentAbsent: 'Le document n’a pas pu être lu.',
+    introuvable: 'Cette demande est introuvable.',
+    erreur: 'La demande n’a pas abouti. Réessayez.',
+    doublon: 'Une demande de ce document est déjà en cours.',
+    trop: 'Vous avez déjà cinq demandes en cours. Attendez qu’une soit prête pour en faire une autre.',
+    modele: 'Ce document ne se demande pas en ligne.',
+    invalide: 'La demande n’a pas été acceptée : une information manque ou n’est pas valide. Vérifiez-la, puis réessayez.',
+    anonymise: 'Ce compte ne peut plus faire de demande. Adressez-vous à la scolarité.',
+    incompatible: 'Ce retrait n’est plus possible.',
+    horsLigne: 'Hors connexion : la demande ne part pas.',
+    retraitHorsLigne: 'Hors connexion : le retrait ne part pas.',
+    copie: 'Hors connexion : dernière lecture gardée sur ce téléphone.',
+    etats: {
+      envoyee: 'Envoyée',
+      en_cours: 'En cours',
+      bloquee: 'Bloquée',
+      prete: 'Prête',
+      refusee: 'Refusée',
+      retiree: 'Retirée',
+    },
+    motifs: {
+      situation_administrative: 'Situation administrative',
+      situation_financiere: 'Situation financière',
+      piece_manquante: 'Pièce manquante',
+      autre: 'Autre',
+    },
+    delai: (n) => `Délai indicatif : ${n} jour${n > 1 ? 's' : ''}.`,
+    delivre: (date) => `Délivré le ${date}`,
+    copieA: (heure) => `Hors connexion : dernière lecture à ${heure}.`,
+  },
+  en: {
+    scolarite: 'Student office',
+    titre: 'My documents',
+    aide: 'Certificates and letters you can request',
+    vide: 'No request yet. A certificate, a letter? Ask for it here.',
+    demander: 'Request a document',
+    nouvelle: 'New request',
+    suivi: 'Request',
+    cours: 'In progress',
+    prets: 'Ready documents',
+    terminees: 'Closed',
+    choix: 'Document',
+    usage: 'Purpose (optional)',
+    usageAide: 'For example: internship, visa.',
+    choisirAvant: 'Choose a document first.',
+    envoyer: 'Send the request',
+    retirer: 'Withdraw the request',
+    retirerQuoi: (nom) => `Withdraw “${nom}”?`,
+    retirerSuite: 'The school will stop processing this request. To get it, you will have to send a new one.',
+    ouvrir: 'Open',
+    aFaire: 'What to do',
+    code: 'Code',
+    aucunModele: 'No document can be requested online at the moment.',
+    documentAbsent: 'The document could not be read.',
+    introuvable: 'This request cannot be found.',
+    erreur: 'The request did not go through. Try again.',
+    doublon: 'A request for this document is already open.',
+    trop: 'You already have five open requests. Wait until one is ready before making another.',
+    modele: 'This document cannot be requested online.',
+    invalide: 'The request wasn’t accepted: some information is missing or not valid. Check it, then try again.',
+    anonymise: 'This account can no longer make requests. Contact the registrar’s office.',
+    incompatible: 'This request can no longer be withdrawn.',
+    horsLigne: 'No connection: the request is not sent.',
+    retraitHorsLigne: 'No connection: the withdrawal is not sent.',
+    copie: 'No connection: last copy kept on this phone.',
+    etats: {
+      envoyee: 'Sent',
+      en_cours: 'In progress',
+      bloquee: 'Blocked',
+      prete: 'Ready',
+      refusee: 'Refused',
+      retiree: 'Withdrawn',
+    },
+    motifs: {
+      situation_administrative: 'Administrative situation',
+      situation_financiere: 'Financial situation',
+      piece_manquante: 'Missing document',
+      autre: 'Other',
+    },
+    delai: (n) => `Indicative delay: ${n} day${n > 1 ? 's' : ''}.`,
+    delivre: (date) => `Issued on ${date}`,
+    copieA: (heure) => `No connection: last copy at ${heure}.`,
+  },
+};
+
+export const langueDe = (langue) => (String(langue || '').startsWith('en') ? 'en' : 'fr');
+
+export const textesDemandes = (langue) => TEXTES[langueDe(langue)];
+
+/** À 320 px ou quand le texte est à 200 %, la pastille passe sous le titre. Le bouton reste à hauteur de doigt. */
+export const dispositionDemande = (largeur, fontScale) => ({
+  empile: (Number(largeur) || 0) <= LARGEUR_ETROITE || (Number(fontScale) || 1) >= TEXTE_GRAND,
+  hauteurBouton: HAUTEUR_DOIGT,
+});
+
+export const reseauCoupe = (etat) => etat?.isConnected === false || etat?.isInternetReachable === false;
+
+export const idDemande = (valeur) => {
+  const id = Array.isArray(valeur) ? valeur[0] : valeur;
+  return /^\d{1,10}$/.test(String(id ?? '')) ? String(id) : '';
+};
+
+export const demandesDe = (reponse) => (Array.isArray(reponse?.data) ? reponse.data : []);
+
+/** Le corps d'une création. Seuls le modèle et l'usage partent. */
+export const corpsCreation = ({ idModele, usage } = {}) => {
+  const corps = { id_modele: Number(idModele) };
+  const texte = String(usage ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  if (texte) corps.usage = texte;
+  return corps;
+};
+
+export const cleErreur = (erreur) => CLES_ERREUR[erreur?.code] || 'erreur';
+
+export const retraitPermis = (etat) => RETRAIT.has(etat);
+
+export const rangerDemandes = (liste) => {
+  const demandes = Array.isArray(liste) ? liste : [];
+  return {
+    cours: demandes.filter((demande) => OUVERTES.has(demande.etat)),
+    prets: demandes.filter((demande) => demande.etat === 'prete'),
+    terminees: demandes.filter((demande) => demande.etat === 'refusee' || demande.etat === 'retiree'),
+  };
+};
+
+/** Libellé et texte, seulement pour une demande bloquée ou refusée. */
+export const motifDe = (langue, etat, source) => {
+  if (!MOTIF.has(etat)) return null;
+  const tx = textesDemandes(langue);
+  const libelle = tx.motifs[source?.motif_code] || (!String(langue || '').startsWith('en') ? source?.motif_libelle : '') || '';
+  const texte = String(source?.motif_texte ?? '').trim();
+  if (!libelle && !texte) return null;
+  return { libelle, texte };
+};
+
+export const delaiIndicatif = (modele) => {
+  const n = Number(modele?.delai_jours);
+  return Number.isInteger(n) && n > 0 ? n : null;
+};
+
+/** Octets d'un document délivré, ou null. Sans ce nombre, aucun lien de fichier. */
+export const octetsDocument = (document) => {
+  const n = Number(document?.taille ?? document?.file_size ?? document?.fichier?.taille);
+  return Number.isFinite(n) && n > 0 ? n : null;
+};
+
+export const classeEtat = (etat) => ({ bloquee: 'text-reporte', refusee: 'text-annule', prete: 'text-en-cours' }[etat] || 'text-lettre');
