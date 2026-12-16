@@ -1,22 +1,28 @@
-// Compare les attributs des modèles et les colonnes déclarées par 0119 sans ouvrir de base.
+// Compare les attributs des modèles et les colonnes déclarées par 0119 et 0122 sans ouvrir de base.
 import { Sequelize } from "sequelize";
 import { definirModelesEvaluation } from "../../models/evaluations/definitions.js";
 import { up } from "../../migrations/0119-evaluations-superieur.js";
+import { up as ajouterUnites } from "../../migrations/0122-evaluations-unites-epreuves.js";
 
-test("les 13 modèles concordent avec les tables, les colonnes et les types de la migration 0119", async () => {
+test("les 16 modèles concordent avec les tables, colonnes et types de 0119 et 0122", async () => {
     const connexion = new Sequelize({ dialect: "mysql", logging: false });
     try {
         const tablesMigration = {};
-        await up({
+        const migration = {
             queryInterface: {
-                tableExists: async () => false,
+                tableExists: async (table) => !!tablesMigration[table],
                 createTable: async (table, colonnes) => { tablesMigration[table] = colonnes; },
+                describeTable: async (table) => tablesMigration[table],
+                addColumn: async (table, champ, attribut) => { tablesMigration[table][champ] = attribut; },
                 showIndex: async () => [],
                 addIndex: async () => {},
                 addConstraint: async () => {},
             },
             sequelize: { query: async () => [] },
-        });
+        };
+        await up(migration);
+        expect(Object.keys(tablesMigration)).toHaveLength(13);
+        await ajouterUnites(migration);
 
         const typeSql = (type) => connexion.normalizeDataType(type).toSql({
             escape: (valeur) => connexion.escape(valeur),
@@ -34,7 +40,7 @@ test("les 13 modèles concordent avec les tables, les colonnes et les types de l
             ])),
         ]));
 
-        expect(Object.keys(typesMigration)).toHaveLength(13);
+        expect(Object.keys(typesMigration)).toHaveLength(16);
         expect(tablesModeles).toEqual(typesMigration);
     } finally {
         await connexion.close();
