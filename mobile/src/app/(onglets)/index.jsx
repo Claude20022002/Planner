@@ -1,5 +1,5 @@
 // Rôle : onglet Aujourd'hui : le bandeau des changements d'aujourd'hui et de demain, puis la prochaine séance, élément principal à la couleur de l'école (avenant 5, § 3.3), les changements, le reste de la journée, le prochain jour de cours, puis ce qui arrive (examens, jours sans cours) et les annonces.
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useSyncExternalStore } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,7 @@ import { useAuth } from '../../auth/AuthContext';
 import useAccueil from '../../accueil/useAccueil';
 import BlocChangements, { ALERTES_AFFICHEES } from '../../accueil/BlocChangements';
 import BandeauChangements from '../../alertes/BandeauChangements';
+import { nonLuesCourantes, relireNonLues, suivreNonLues } from '../../alertes/compteNonLues';
 import { libelleCloche, nombreAlertesNonLues } from '../../alertes/liste';
 import BlocAVenir from '../../accueil/BlocAVenir';
 import { annoncesRecentes, elementsAVenir } from '../../accueil/aVenir';
@@ -43,7 +44,9 @@ export default function Accueil() {
   const router = useRouter();
   const { utilisateur } = useAuth();
   const a = useAccueil(utilisateur);
-  const { etat, vedette, duJour, prochainJour, alertes } = a;
+  const { etat, vedette, duJour, prochainJour } = a;
+  // La cloche lit le compte partagé (liste complète des non lues), pas l'historique plafonné du bandeau.
+  const alertes = useSyncExternalStore(suivreNonLues, nonLuesCourantes);
   const av = useAVenir();
   const aVenir = elementsAVenir({ seances: a.seances, evenements: av.evenements, examens: av.examens, maintenant: a.maintenant });
   const annonces = annoncesRecentes(av.annonces);
@@ -57,10 +60,14 @@ export default function Accueil() {
   // Au retour sur l'onglet (après Alertes, qui marque tout lu), les alertes sont relues ; pas au premier affichage, déjà chargé
   const premierAffichage = useRef(true);
   const { relireAlertes } = a;
+  const idUser = utilisateur?.id_user;
   useFocusEffect(useCallback(() => {
     if (premierAffichage.current) premierAffichage.current = false;
-    else relireAlertes();
-  }, [relireAlertes]));
+    else {
+      relireAlertes();
+      relireNonLues(idUser);
+    }
+  }, [relireAlertes, idUser]));
 
   // Le scan et le compte ont leur onglet (avenant 5, § 3.1) : l'en-tête ne garde que les alertes
   const cloche = (

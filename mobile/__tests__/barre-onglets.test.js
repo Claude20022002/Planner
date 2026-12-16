@@ -80,7 +80,8 @@ describe('la pilule d\'onglets', () => {
     const barre = lire('navigation', 'BarreOnglets.jsx');
     expect(barre).toMatch(/libelle=\{entiers \|\| actif\}/);
     expect(barre).toMatch(/\{libelle \? \(/);
-    expect(barre).toMatch(/accessibilityLabel=\{titre\}/);
+    // Le nom complet reste lu ; le nombre entier s'y ajoute seulement s'il y a des non lues
+    expect(barre).toMatch(/accessibilityLabel=\{libelleAvecNonLues\(langue, titre, nombre\)\}/);
   });
 
   test('dès 412 px, au réglage normal, les cinq colonnes sont égales (chef, 9 déc. ; 412 px depuis « Applications », 13 déc.)', () => {
