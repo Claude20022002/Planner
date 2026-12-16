@@ -39,6 +39,8 @@ jest.mock('lucide-react-native/icons/circle-alert', () => () => null);
 jest.mock('lucide-react-native/icons/circle-check', () => () => null);
 jest.mock('lucide-react-native/icons/circle-x', () => () => null);
 jest.mock('lucide-react-native/icons/hourglass', () => () => null);
+jest.mock('lucide-react-native/icons/x', () => () => null);
+jest.mock('../src/verre/Feuille', () => require('../aides-test/feuille'));
 jest.mock('../src/ui/Icone', () => () => null);
 jest.mock('../src/ui/Squelette', () => ({ SqueletteListe: () => null }));
 jest.mock('../src/etudes/Diagrammes', () => () => null);

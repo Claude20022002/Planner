@@ -8,7 +8,7 @@ export default function PiedAction({ libelle, onPress }) {
   const margeBas = useSafeAreaInsets().bottom;
   return (
     <View className="border-t border-filet bg-fond px-4 pt-3" style={{ paddingBottom: margeBas + 12 }}>
-      <Appui onPress={onPress} haptique accessibilityRole="button" accessibilityLabel={libelle} className="min-h-12 items-center justify-center rounded-pilule bg-accent px-4">
+      <Appui onPress={onPress} haptique accessibilityRole="button" accessibilityLabel={libelle} className="min-h-12 items-center justify-center rounded-petit bg-accent px-4">
         <Text className="text-center font-demi text-base text-sur-accent">{libelle}</Text>
       </Appui>
     </View>

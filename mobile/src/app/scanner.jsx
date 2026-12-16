@@ -135,7 +135,7 @@ export default function Scanner() {
     contenu = (
       <View className="flex-1 items-center justify-center gap-3 px-6">
         <Text className="text-center font-texte text-base leading-6 text-lettre-attenuee">{t('app.appel.permission')}</Text>
-        <Appui onPress={() => (permission.canAskAgain ? demanderPermission() : Linking.openSettings())} accessibilityRole="button" className="min-h-12 justify-center rounded-pilule bg-accent px-4">
+        <Appui onPress={() => (permission.canAskAgain ? demanderPermission() : Linking.openSettings())} accessibilityRole="button" className="min-h-12 justify-center rounded-petit bg-accent px-4">
           <Text className="font-demi text-base text-sur-accent">{t(permission.canAskAgain ? 'app.appel.autoriser' : 'app.appel.reglages')}</Text>
         </Appui>
       </View>
@@ -151,7 +151,7 @@ export default function Scanner() {
         <Appui
           onPress={() => (resultat.ok ? (router.canGoBack() ? router.back() : router.replace('/')) : setResultat(null))}
           accessibilityRole="button"
-          className="min-h-12 justify-center rounded-pilule bg-accent px-4"
+          className="min-h-12 justify-center rounded-petit bg-accent px-4"
         >
           <Text className="font-demi text-base text-sur-accent">{t(resultat.ok ? 'app.commun.fermer' : 'app.appel.recommencer')}</Text>
         </Appui>

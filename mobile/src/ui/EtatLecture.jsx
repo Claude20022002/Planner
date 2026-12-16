@@ -28,7 +28,7 @@ function BoutonBord({ libelle, onPress, compact }) {
       accessibilityRole="button"
       accessibilityLabel={libelle}
       exterieur={compact ? 'self-start' : 'mx-4 self-start'}
-      className="min-h-12 items-center justify-center rounded-pilule border border-filet px-4"
+      className="min-h-12 items-center justify-center rounded-petit border border-filet px-4"
     >
       <Text className="font-demi text-base text-lettre">{libelle}</Text>
     </Appui>

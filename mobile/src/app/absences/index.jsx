@@ -176,8 +176,8 @@ const useStyles = creerStyles((t) => ({
   etatTexte: { fontFamily: t.polices.texteGras, fontSize: 13 },
   section: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 16, padding: 16, paddingBottom: 6, marginTop: 8 },
   depot: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.couleurs.filet },
-  bouton: { marginTop: 10, minHeight: CIBLE_TACTILE + 4, alignItems: 'center', justifyContent: 'center', borderRadius: t.rayons.sm, backgroundColor: t.couleurs.accent },
+  bouton: { marginTop: 10, minHeight: CIBLE_TACTILE + 4, alignItems: 'center', justifyContent: 'center', borderRadius: t.rayons.md, backgroundColor: t.couleurs.accent },
   boutonTexte: { color: t.couleurs.surAccent, fontFamily: t.polices.panneauGras, fontSize: 16 },
-  secondaire: { minHeight: CIBLE_TACTILE, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', borderRadius: t.rayons.sm, borderWidth: 1, borderColor: t.couleurs.filet },
+  secondaire: { minHeight: CIBLE_TACTILE, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', borderRadius: t.rayons.md, borderWidth: 1, borderColor: t.couleurs.filet },
   secondaireTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 14 },
 }));

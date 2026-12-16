@@ -64,7 +64,7 @@ export default function QuizDirect() {
               <Text className="font-demi text-base text-lettre">{t('app.direct.points', { count: j.points })}</Text>
             </View>
           ))}
-          <Appui onPress={quitter} accessibilityRole="button" className="min-h-12 items-center justify-center rounded-pilule bg-accent px-4">
+          <Appui onPress={quitter} accessibilityRole="button" className="min-h-12 items-center justify-center rounded-petit bg-accent px-4">
             <Text className="font-gras text-base text-sur-accent">{t('app.commun.fermer')}</Text>
           </Appui>
         </View>
@@ -105,7 +105,7 @@ export default function QuizDirect() {
             bonneReponse={enQuestion ? undefined : vue.bonne_reponse}
           />
           {enQuestion && !vue.repondu && !ENVOI_IMMEDIAT.includes(question.type) ? (
-            <Appui onPress={() => envoyer(valeur)} disabled={bloque} accessibilityRole="button" className={`min-h-14 items-center justify-center rounded-pilule bg-accent px-4 ${bloque ? 'opacity-60' : ''}`}>
+            <Appui onPress={() => envoyer(valeur)} disabled={bloque} accessibilityRole="button" className={`min-h-14 items-center justify-center rounded-petit bg-accent px-4 ${bloque ? 'opacity-60' : ''}`}>
               <Text className="font-gras text-base text-sur-accent">{t('app.direct.valider')}</Text>
             </Appui>
           ) : null}

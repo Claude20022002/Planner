@@ -59,6 +59,9 @@ jest.mock('lucide-react-native/icons/circle-alert', () => () => null);
 jest.mock('lucide-react-native/icons/circle-check', () => () => null);
 jest.mock('lucide-react-native/icons/circle-x', () => () => null);
 jest.mock('lucide-react-native/icons/hourglass', () => () => null);
+jest.mock('lucide-react-native/icons/chevron-right', () => () => null);
+jest.mock('lucide-react-native/icons/x', () => () => null);
+jest.mock('../src/verre/Feuille', () => require('../aides-test/feuille'));
 
 const { ErreurApi, planner } = require('../src/api/client');
 
@@ -117,6 +120,7 @@ test('la liste montre la moyenne, les crédits et la décision, pas le rang', as
   expect(lus).not.toContain('premier');
   expect(lus).not.toContain('19,75');
   expect(planner).toHaveBeenCalledWith('/evaluations/mes-publications?page=1&limite=20&annee=2&periode=9');
+  await act(async () => { appuyer('S1'); });
   await act(async () => { appuyer('Toute l’année'); });
   expect(planner).toHaveBeenLastCalledWith('/evaluations/mes-publications?page=1&limite=20&annee=2');
   const ligne = rendu.root.findAll((n) => String(n.props.accessibilityLabel || '').includes('10,00'))[0];

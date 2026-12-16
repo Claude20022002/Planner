@@ -196,7 +196,7 @@ export default function Terminal() {
 
 function Bouton({ plein = false, onPress, children }) {
   return (
-    <Appui onPress={onPress} accessibilityRole="button" className={plein ? 'min-h-12 justify-center rounded-pilule bg-accent px-4' : 'min-h-12 justify-center rounded-commande border border-filet px-3'}>
+    <Appui onPress={onPress} accessibilityRole="button" className={plein ? 'min-h-12 justify-center rounded-petit bg-accent px-4' : 'min-h-12 justify-center rounded-commande border border-filet px-3'}>
       <Text className={plein ? 'font-gras text-base text-sur-accent' : 'font-texte text-sm text-lettre'}>{children}</Text>
     </Appui>
   );

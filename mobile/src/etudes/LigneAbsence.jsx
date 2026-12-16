@@ -1,25 +1,13 @@
-// Rôle : une absence, son état en icône et en texte, et la case si le dépôt est permis.
+// Rôle : une absence, son statut en pastille, et la case si le dépôt est permis.
 import { Text, View } from 'react-native';
-import CalendarX from 'lucide-react-native/icons/calendar-x';
 import Check from 'lucide-react-native/icons/check';
-import CircleAlert from 'lucide-react-native/icons/circle-alert';
-import CircleCheck from 'lucide-react-native/icons/circle-check';
-import CircleX from 'lucide-react-native/icons/circle-x';
-import Hourglass from 'lucide-react-native/icons/hourglass';
 import { cochable } from '../justificatifs/regles';
 import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
+import PastilleStatut from '../ui/PastilleStatut';
 import { dateCourte } from './format';
 import { motifAffiche } from './justificatifsC';
-
-const ICONES = {
-  a_justifier: CircleAlert,
-  en_attente: Hourglass,
-  justifiee: CircleCheck,
-  refusee: CircleX,
-  delai_depasse: CalendarX,
-};
 
 export default function LigneAbsence({ absence, coche, langue, tx, onPress }) {
   const { couleurs } = useTheme();
@@ -34,13 +22,12 @@ export default function LigneAbsence({ absence, coche, langue, tx, onPress }) {
       accessibilityRole="checkbox"
       accessibilityState={{ checked: coche, disabled: !peut }}
       accessibilityLabel={motif ? `${nom}, ${etat}, ${motif}` : `${nom}, ${etat}`}
-      className="gap-1 rounded-petit bg-cellule px-4 py-3"
+      className="gap-1 px-4 py-3"
     >
       <View className="flex-row items-center gap-3">
-        <Icone de={ICONES[absence.etat] || CircleAlert} couleur={couleurs.lettre} />
         <View className="flex-1 gap-1">
           <Text className="font-texte text-base text-lettre">{nom}</Text>
-          <Text className="font-demi text-sm text-lettre">{etat}</Text>
+          <PastilleStatut>{etat}</PastilleStatut>
         </View>
         {peut ? (
           <View className={`h-6 w-6 items-center justify-center rounded-petit border-2 ${coche ? 'border-accent bg-accent' : 'border-lettre'}`}>
