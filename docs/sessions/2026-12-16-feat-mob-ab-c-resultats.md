@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor |
 | Chantier | VSC |
 | Dossier de travail | `..\travaux-planner\mob-ab-c-resultats` |
-| Dernier commit | `404d9d55` |
+| Dernier commit | code jusqu'à `4fcd16dd` ; la fiche est `git log -1` |
 
 ## Objectif de la session
 
@@ -21,6 +21,7 @@ Code de l'étape 4, partie application, avec l'avenant 1 : Résultats et Absence
 |---|---|
 | `fab71d5a` | Liste `/etudes/resultats`, détail `/etudes/resultat`, filtre partagé, absences en `du` et `au`. Rien n'est écrit sur le téléphone. |
 | `404d9d55` | Titre et aide de la tuile, nom court, essais de la frise et de la feuille. Icône de repli, pas un logo de module. |
+| `4fcd16dd` | Délai des essais de résultats porté à 20 s, fiche mise au jour. |
 
 ## Vérifié
 
