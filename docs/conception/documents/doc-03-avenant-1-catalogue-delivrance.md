@@ -202,7 +202,7 @@ FichiersDemandesDocuments
 
 Contrainte, dans l'esprit de 0118 : une demande a exactement un ancrage parmi `id_modele`, `code_catalogue`, `libelle_libre`. Le service refuse le reste (libellé en plus d'un code, PDF sur un bulletin, guichet sur un `genere`).
 
-Sur une base déjà peuplée, les demandes existantes ne gagnent ni code, ni fichier, ni date. Leur prochaine délivrance écrit `mode_delivrance = genere`. Les six codes du § 4 sont initialisés à `false` dans chaque base. Une reprise de 0121 après interruption ajoute seulement les lignes manquantes et préserve les valeurs déjà écrites. Les colonnes de confirmation sont nulles sur les étapes existantes. Le motif `frais` tient dans les colonnes `motif_code` existantes de la demande et de la frise.
+Sur une base déjà peuplée, les demandes existantes ne gagnent ni code, ni fichier, ni date. Leur prochaine délivrance écrit `mode_delivrance = genere`. La table des réglages est créée vide : une ligne absente vaut `false` (décision du coordinateur, 16 déc., 9 h 59, pour qu'une base neuve n'ait de lignes que dans `ConfigurationEtablissement` et `SequelizeMeta`). La lecture rend les six codes, `false` quand la ligne manque ; l'écriture crée ou met à jour la ligne. Relancer 0121 ne touche aucune valeur déjà écrite. Les colonnes de confirmation sont nulles sur les étapes existantes. Le motif `frais` tient dans les colonnes `motif_code` existantes de la demande et de la frise.
 
 Avant toute suppression, le retour arrière vérifie les fichiers, les `id_modele` nuls, les nouvelles colonnes remplies, un réglage actif ou une trace du motif `frais` dans la demande ou sa frise. Si l'un de ces contrôles trouve des données, la descente est refusée. Sinon, les deux tables ajoutées et les nouvelles colonnes sont supprimées, puis `id_modele` redevient obligatoire.
 
@@ -293,7 +293,7 @@ Aucun fuseau, aucun format de téléphone et aucun outil de l'État en dur. La d
 
 ### Réglage par école
 
-La question 13 du § 3 s'applique à la délivrance des six entrées du catalogue. La création de la demande reste accessible à l'étudiant. Chaque base d'école possède ses six réglages DOC dans la table du § 6, tous désactivés par défaut. L'initialisation de la démo active `bulletin`, `attestation_reussite` et `homologation`. Pour une démo déjà initialisée, l'administration coche ces trois codes dans le réglage de l'école. « Autre » et les anciens modèles n'ont pas de code de catalogue auquel appliquer ce réglage. Les frais facturés pour un document restent traités au § 11.
+La question 13 du § 3 s'applique à la délivrance des six entrées du catalogue. La création de la demande reste accessible à l'étudiant. Chaque base d'école lit ses six réglages DOC dans la table du § 6 ; une ligne absente vaut « désactivé ». L'initialisation de la démo écrit trois lignes actives : `bulletin`, `attestation_reussite` et `homologation`. Pour une démo déjà initialisée, l'administration coche ces trois codes dans le réglage de l'école. « Autre » et les anciens modèles n'ont pas de code de catalogue auquel appliquer ce réglage. Les frais facturés pour un document restent traités au § 11.
 
 Contrat proposé pour le lot A, sous `/api/demandes-documents` et avec la même garde d'administration que le réglage de l'établissement :
 
