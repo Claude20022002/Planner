@@ -8,6 +8,8 @@ let cheminCourant = '/';
 let moduleOuvert = null;
 let marquePour = null;
 let lecture = 0;
+// Une réponse de non lues partie avant ce numéro est ignorée : elle écraserait un marquage déjà fait.
+let serieMarquage = 0;
 const abonnes = new Set();
 
 const prevenir = () => { abonnes.forEach((abonne) => abonne()); };
@@ -83,6 +85,7 @@ export const marquerModule = async (module, { enLigne = true, envoyer = marquerL
   if (!module || !enLigne) return false;
   const ids = identifiantsDuModule(liste, module);
   if (!ids.length) return false;
+  serieMarquage += 1;
   const retirees = retirer(ids);
   const parId = new Map(retirees.map((a) => [Number(a.id_notification), a]));
   const partis = [];
@@ -135,19 +138,20 @@ export const relireNonLues = async (idUser) => {
     return;
   }
   const tour = ++lecture;
+  const serie = serieMarquage;
   idCompte = idUser;
   const locales = await nonLuesDeLaCopie();
-  if (tour !== lecture) return;
+  if (tour !== lecture || serie !== serieMarquage) return;
   if (locales.length && liste.length === 0) poser(locales, false);
   try {
     const alertes = await charger(idUser);
-    if (tour !== lecture) return;
+    if (tour !== lecture || serie !== serieMarquage) return;
     poser(alertes, false);
     if (moduleDuChemin(cheminCourant)) await poserChemin(cheminCourant, { enLigne: true });
-    if (tour !== lecture) return;
+    if (tour !== lecture || serie !== serieMarquage) return;
     await poserIcone(totalNonLues(liste));
   } catch (erreur) {
-    if (tour !== lecture) return;
+    if (tour !== lecture || serie !== serieMarquage) return;
     const coupe = erreur?.code === 'RESEAU' || Number(erreur?.statut) === 0;
     if (coupe) poser(locales, true);
   }

@@ -1,8 +1,8 @@
 // Rôle : données de l'accueil (Aujourd'hui) : séances et alertes du tableau (lues et non lues), copie hors ligne, séance en vedette, reste de la journée, supports du cours.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { findSpotlight, groupByDay, toLocalISODate } from '../../../shared/session.js';
-import { maintenantEcole } from '../../../shared/dates.js';
 import { chargerAlertes, chargerTableau, compterDocumentsCours } from '../api/donnees';
+import useMaintenant from '../hooks/useMaintenant';
 import { changementsProches } from '../alertes/bandeau';
 import { ErreurApi } from '../api/client';
 import { ecrireCache, lireCache } from '../cache';
@@ -71,15 +71,13 @@ export default function useAccueil(utilisateur) {
   const [alertes, setAlertes] = useState([]);
   const [supports, setSupports] = useState({ cle: '', documents: 0 });
   const [etat, setEtat] = useState({ chargement: true, erreur: false, horsLigne: false, le: null, rafraichit: false });
-  const [maintenant, setMaintenant] = useState(() => maintenantEcole());
+  const maintenant = useMaintenant(seances);
 
   const charger = useCallback(
     ({ silencieux = false } = {}) =>
       lireTableau(utilisateur, silencieux).then((lu) => {
         if (lu.seances) setSeances(lu.seances);
         if (lu.alertes) setAlertes(lu.alertes);
-        // Maintenant à l'heure de l'école, dans le modèle des séances (M-10)
-        setMaintenant(maintenantEcole(lu.le));
         setEtat(lu.etat);
       }),
     [utilisateur]

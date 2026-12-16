@@ -15,25 +15,16 @@
  */
 import { aujourdhui } from '../../../shared/dates.js';
 import { toLocalISODate } from '../../../shared/session.js';
-import { evenementsDeLEtudiant } from '../accueil/aVenir';
 import { planner } from '../api/client';
+import { evenementsDeLEtudiant, normaliserEvenement } from './evenementsEtudiant';
+
+export { normaliserEvenement };
 
 /** Écart le plus large accepté par `/emplois-du-temps/moi` (strictement plus de 62 est refusé). */
 const JOURS_MOI = 62;
 
 /** Types utiles à l'étudiant pour le calendrier annuel. « autre » : invitation ou jour sans cours. */
 export const TYPES_CALENDRIER = new Set(['vacances', 'ferie', 'examen', 'ramadan', 'stage', 'autre']);
-
-export const normaliserEvenement = (e) => ({
-  id: e.id_evenement ?? e.id,
-  titre: e.titre || '',
-  type: e.type_evenement || e.type || '',
-  date_debut: String(e.date_debut || '').slice(0, 10),
-  date_fin: String(e.date_fin || '').slice(0, 10),
-  heure_debut: e.heure_debut ? String(e.heure_debut).slice(0, 5) : null,
-  heure_fin: e.heure_fin ? String(e.heure_fin).slice(0, 5) : null,
-  date_confirmee: e.date_confirmee !== false,
-});
 
 const ajouterJours = (iso, jours) => {
   const [a, m, j] = iso.split('-').map(Number);

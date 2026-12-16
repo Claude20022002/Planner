@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import UserRound from 'lucide-react-native/icons/user-round';
 import { estChangee } from '../../../shared/session.js';
-import { maintenantEcole } from '../../../shared/dates.js';
 import { deA, heure } from '../quand';
+import useMaintenant from '../hooks/useMaintenant';
 import { couleurStatut, fondStatut, lineColor, useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
@@ -30,7 +30,7 @@ export default function CarteSeance({ seance: s, onPress, groupee = false }) {
   const { couleurs } = theme;
   const annule = s.status === 'annule';
   const special = estChangee(s.status);
-  const enCours = estEnCours(s, maintenantEcole());
+  const enCours = estEnCours(s, useMaintenant([s]));
   const lieu = lieuSeance(s, t);
   const cadre = groupee ? 'px-4 py-3' : `mx-4 mb-2 rounded-petit border p-3 ${enCours ? 'border-accent' : 'border-transparent'}`;
   const etat = special ? t(`status.${s.status}`) : enCours ? t('app.semaine.enCours') : null;

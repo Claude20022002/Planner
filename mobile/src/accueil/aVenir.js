@@ -1,8 +1,10 @@
 // Rôle : ce qui arrive bientôt sur l'accueil (examens, jours sans cours, vacances, événements) et les annonces récentes ; sans écran, donc testé seul.
 import { toLocalISODate } from '../../../shared/session.js';
-import { estAVenir } from '../etudes/examens';
-import { normaliserEvenement } from '../etudes/calendrierAnnee';
 import { estInvitation } from '../evenement/lire';
+import { estAVenir } from '../etudes/examens';
+import { normaliserEvenement } from '../etudes/evenementsEtudiant';
+
+export { evenementsDeLEtudiant } from '../etudes/evenementsEtudiant';
 export { couleurDeType as couleurType } from '../etudes/couleursFrise';
 
 /** Fenêtre regardée et nombre de lignes montrées : l'accueil reste court, le détail est dans Études */
@@ -86,19 +88,6 @@ export const annoncesRecentes = (annonces = [], max = MAX_ANNONCES) =>
   [...(Array.isArray(annonces) ? annonces : [])]
     .sort((a, b) => Number(Boolean(a.lu_le)) - Number(Boolean(b.lu_le)) || String(b.date ?? '').localeCompare(String(a.date ?? '')))
     .slice(0, max);
-
-/**
- * GET /evenements renvoie les événements de toute l'école (avec leur description) ; l'emploi du temps
- * de l'étudiant ne garde que les siens (sans description). On garde les premiers dont l'identifiant
- * est dans les seconds : ni la journée d'une autre classe, ni une invitation sans son lieu. Un
- * événement de tout l'établissement est toujours gardé (le serveur n'en rend aucun à un étudiant
- * encore sans groupe). null si l'une des deux lectures a échoué (la copie précédente reste affichée).
- */
-export const evenementsDeLEtudiant = (tous, siens) => {
-  if (!Array.isArray(tous) || !Array.isArray(siens)) return null;
-  const ids = new Set(siens.map((e) => String(e.id ?? e.id_evenement)));
-  return tous.filter((e) => e.portee === 'etablissement' || ids.has(String(e.id_evenement ?? e.id)));
-};
 
 /** Bornes de la requête des événements : aujourd'hui et 30 jours plus loin */
 export const fenetreAVenir = (maintenant = new Date(), jours = JOURS_A_VENIR) => {
