@@ -131,29 +131,37 @@ Deux lots n'écrivent jamais le même fichier. Les lots B et C importent `shared
 
 | Fichier | Lot | Créé / modifié | Rôle | Taille visée |
 |---|---|---|---|---|
-| `backend/migrations/0121-demandes-catalogue-delivrance.js` | A · Codex | créé | colonnes et table du § 6 | 120 |
-| `backend/models/documents.js` | A | modifié | nullité de `id_modele`, fichier, associations | 140 |
-| `shared/catalogueDemandes.js` | A | créé | codes, modes, libellé 200, transitions de mode | 80 |
+| `backend/migrations/0121-demandes-catalogue-delivrance.js` | A · Codex | créé | colonnes et tables du § 6 | 180 |
+| `backend/models/documents.js` | A | modifié | nullité de `id_modele`, fichier, réglage des frais, confirmation dans la frise et associations | 180 |
+| `backend/models/definitions.js`, `backend/models/index.js` | A | modifié | enregistrent et exposent les nouveaux modèles dans la base de l'école courante | ajouts limités aux modèles DOC |
+| `shared/catalogueDemandes.js` | A | créé | codes, modes, libellé 200, transitions de mode, motif `frais` et phrase étudiante | 100 |
 | `backend/services/documents/fichierDemande.js` | A | créé | dépôt, effacement, lecture, plage | 180 |
-| `backend/services/documents/bulletinDemande.js` | A | créé | seul import de `relevesAcademiques.js` | 80 |
+| `backend/services/documents/bulletinDemande.js` | A | créé | raccord DOC-03 au relevé VSC-08 dans la transaction de la demande | 80 |
+| `backend/services/documents/relevesAcademiques.js` | A | modifié | transaction facultative, verrou du contexte et droit VSC-08 conservés, archivage après validation | sous 300 |
+| `backend/services/documents/delivrance.js` | A | modifié | émission scellée partagée entre DOC-01 et la file, chacune avec sa garde (question 11) | sous 300 |
+| `backend/services/documents/fraisDemande.js` | A | créé | réglage du catalogue, décision de délivrance et point d'accroche `fraisEchusRegles` | 120 |
 | `backend/services/documents/demandes.js` | A | modifié | branche catalogue / Autre ; reste sous 300 lignes | 280 |
-| `backend/routes/demandeDocumentRoutes.js` | A | modifié | les quatre routes du § 4.2 | 140 |
+| `backend/services/documents/demandesVues.js` | A | modifié | métadonnées du fichier, motif `frais` dans la demande, la frise et l'alerte, alerte de reprise | sous 300 |
+| `backend/routes/demandeDocumentRoutes.js` | A | modifié | routes du § 4.2, dépôt brut après contrôle du droit, routes de réglage du § 12 | 180 |
+| `backend/demo/ecolePilote.js` | A | modifié | active les trois codes approuvés lors de l'initialisation de la démo | +10 |
 | `backend/tests/utils/catalogueDemandes.test.js` | A | créé | règles pures | 80 |
-| `backend/tests/integration/demandesCatalogue.test.js` | A | créé | 404, PDF, guichet, bulletin | 250 |
+| `backend/tests/integration/demandesCatalogue.test.js` | A | créé | 404, PDF, guichet | 250 |
+| `backend/tests/integration/demandesDelivrance.test.js` | A | créé | bulletin, transaction, concurrence, ancien modèle et droits | 250 |
+| `backend/tests/integration/demandesFrais.test.js` | A | créé | réglage par école, confirmation, blocage et reprise | 250 |
 | `backend/services/habilitations/droitsDocuments.js` | A | créé | droit `documents.demandes.delivrer`, écriture `scolarite`, sur le motif de `droitsEvaluations.js` | 20 |
 | `backend/services/habilitations/matrice.js` | A | modifié | importe `DROITS_DOCUMENTS` | +2 |
 | `docs/conception/administration/adm-01-routes.md` | A | modifié | routes de la file sous `documents.demandes.delivrer` | +10 |
 | `docs/api/documents.md` | A | modifié | contrat | +80 |
 | `docs/conformite/registre-traitements.md` | A | modifié | phrase T-15, pas de T-23 | +8 |
 | `frontend/src/services/demandesDocuments.js` | B · Cursor | créé | client HTTP, sans allonger `api.js` | 80 |
-| `frontend/src/pages/documents/FileDemandes.jsx` | B | créé | onglet Demandes, dépôt, guichet, reprendre | 200 |
-| `frontend/src/pages/documents/MesDemandes.jsx` | B | créé | liste étudiante et détail | 200 |
+| `frontend/src/pages/documents/FileDemandes.jsx` | B | créé | onglet Demandes, dépôt, guichet, reprendre, réglage et confirmation des frais | sous 300 |
+| `frontend/src/pages/documents/MesDemandes.jsx` | B | créé | liste étudiante et détail, dont le motif `frais` | 200 |
 | `frontend/src/pages/Documents.jsx` | B | modifié | onglet et page étudiante | 80 |
 | `frontend/src/pages/DocumentsVerifier.jsx` | B | modifié | phrase sans code | 230 |
 | `frontend/src/i18n/documents.fr.js`, `documents.en.js` | B | modifié | phrases visées | +40 |
-| parcours site de la file | B | créé | prendre, déposer, guichet | 150 |
+| parcours site de la file | B | créé | prendre, déposer, guichet, réglage et blocage pour frais | sous 300 |
 | `mobile/src/app/documents/index.jsx`, `demander.jsx` | C · Cursor | modifié | catalogue et Autre, sur `feat/mob-ab-c` | sous 300 |
-| `mobile/src/app/demandes/[id].jsx` | C | modifié | poids, guichet, absence de code | sous 300 |
+| `mobile/src/app/demandes/[id].jsx` | C | modifié | poids, guichet, absence de code, motif `frais` | sous 300 |
 | `mobile/src/documents/demandes.js`, `demandesApi.js` | C | modifié | textes et appels | sous 300 |
 
 `backend/utils/piecesJointesPrivees.js` et `shared/documents.js` ne sont pas modifiés : le plafond de 5 Mio et les quatre types restent. Le lot C réutilise `mobile/src/documents/reprise.js` s'il reprend déjà une plage, sans réécrire le lecteur de la bibliothèque.
@@ -172,6 +180,14 @@ DemandesDocuments
   mode_delivrance    VARCHAR(12) NULL     (vide jusqu'à prete : genere | fichier | guichet)
   pret_guichet_le    DATETIME NULL
 
+ReglagesCatalogueDemandesDocuments (dans chaque base d'école)
+  code_catalogue           VARCHAR(30) PK
+  exige_reglement_frais    BOOLEAN NOT NULL DEFAULT FALSE
+
+EtapesDemandesDocuments
+  frais_confirmes_par      INT NULL → Users(id_user) ON DELETE SET NULL
+  frais_confirmes_le       DATETIME NULL
+
 FichiersDemandesDocuments
   id_demande         PK → DemandesDocuments ON DELETE CASCADE
   nom                VARCHAR(200) NOT NULL
@@ -185,9 +201,9 @@ FichiersDemandesDocuments
 
 Contrainte, dans l'esprit de 0118 : une demande a exactement un ancrage parmi `id_modele`, `code_catalogue`, `libelle_libre`. Le service refuse le reste (libellé en plus d'un code, PDF sur un bulletin, guichet sur un `genere`).
 
-Sur une base déjà peuplée, les demandes existantes ne gagnent ni code, ni fichier, ni date. Leur prochaine délivrance écrit `mode_delivrance = genere`.
+Sur une base déjà peuplée, les demandes existantes ne gagnent ni code, ni fichier, ni date. Leur prochaine délivrance écrit `mode_delivrance = genere`. Les six codes du § 4 sont initialisés à `false` dans chaque base. Une reprise de 0121 après interruption ajoute seulement les lignes manquantes et préserve les valeurs déjà écrites. Les colonnes de confirmation sont nulles sur les étapes existantes. Le motif `frais` tient dans les colonnes `motif_code` existantes de la demande et de la frise.
 
-Retour arrière : refusé s'il existe un fichier, un `id_modele` nul, ou une des nouvelles colonnes remplie. Sinon la table tombe, les colonnes partent, `id_modele` redevient obligatoire.
+Avant toute suppression, le retour arrière vérifie les fichiers, les `id_modele` nuls, les nouvelles colonnes remplies, un réglage actif ou une trace du motif `frais` dans la demande ou sa frise. Si l'un de ces contrôles trouve des données, la descente est refusée. Sinon, les deux tables ajoutées et les nouvelles colonnes sont supprimées, puis `id_modele` redevient obligatoire.
 
 ## 7. Sécurité, isolation et exigences produit
 
@@ -229,15 +245,24 @@ Aucun fuseau, aucun format de téléphone et aucun outil de l'État en dur. La d
 - **Intégration** :
   - étudiant : 404 sur la demande et sur le fichier d'un autre ;
   - un `id_user` envoyé par l'étudiant est ignoré ;
+  - dépôt brut `application/pdf` avec `?nom=` après contrôle du droit, refus d'un enseignant avant `lireDepot`, JSON accepté dans les autres modes ;
   - PDF qui n'est pas un PDF, ou plus de 20 Mio : 400 ou 413, aucune ligne de fichier ;
   - délivrer en `fichier` puis `GET` avec `Range` : 206, empreinte stable ;
   - délivrer en `guichet` : `pret_guichet_le` rempli, pas de fichier, pas de `id_document` ;
   - `reprendre` : retour `en_cours`, fichier disparu, alerte ;
   - `reprendre` un document `genere` : 409, le sceau reste ;
   - bulletin : `delivrerReleveAcademique` reçoit l'étudiant de la demande ; un `id_contexte` d'un autre étudiant répond 404 ; sans le service VSC-08, 409 et l'état ne change pas ;
+  - bulletin sous transaction partagée : forcer un échec d'écriture de la frise et vérifier qu'aucun relevé, sceau, lien ni archivage de cette tentative ne subsiste et que la demande reste `en_cours` ; soumettre plus de délivrances simultanées que le pool n'a de connexions et vérifier leur achèvement ; tester l'appel direct VSC-08 et le refus du bulletin en l'absence du droit `notes.releve.delivrer` ;
+  - ancien modèle : la scolarité seule délivre depuis la file, l'ancien compte admin garde l'accès, l'enseignant est refusé, et la délivrance directe DOC-01 conserve sa garde ;
+  - migration et réglage des frais : six codes désactivés par défaut sur base neuve et sur base peuplée, trois codes activés par l'initialisation de la démo ; relancer 0121 sans écraser un réglage existant ; refuser le retour arrière en présence d'un réglage actif ou d'une trace de blocage ou de confirmation ;
+  - le réglage d'une école ne touche pas les autres, un appel hors administration est refusé et un code inconnu ou une valeur non booléenne est rejeté ;
+  - un document soumis reste demandable ; à la délivrance, le contrôle est commun au PDF, au guichet et au bulletin ; en l'absence de confirmation, la demande passe à `bloquee` avec motif `frais`, frise et alerte, sans fichier, date de guichet ni document scellé ; le PDF brut et le JSON avec confirmation permettent leur délivrance respective ;
+  - après déblocage, la confirmation positive écrit l'acteur de session et l'heure serveur avec l'étape `prete` ; si l'étape échoue, aucune trace de délivrance ni de confirmation ne subsiste ; après reprise d'un PDF ou d'un guichet, vérifier que l'attestation historique reste dans la frise et qu'une nouvelle délivrance exige une nouvelle confirmation ;
+  - le détail et l'alerte destinés à l'étudiant portent la phrase du § 12 sans montant ni auteur de la confirmation ; une demande non soumise, « Autre » et un ancien modèle restent délivrables sans confirmation ;
+  - raccord FIN-01 : le point d'accroche répond `inconnu` aujourd'hui ; simuler les deux résultats connus pour vérifier qu'une réponse négative bloque même avec une confirmation et qu'une réponse positive dispense de la confirmation. Lors du branchement de FIN-01, vérifier qu'une échéance due aujourd'hui et impayée bloque, et qu'une tranche future seule laisse délivrer ;
   - délivrer une demande retirée : 409, comme DOC-03.
-- **Site (lot B)** : parcours file, dépôt, guichet, phrase de la page publique.
-- **Application (lot C)** : catalogue, Autre, poids avant ouverture, phrase sans code, bouton muet hors ligne.
+- **Site (lot B)** : parcours file, dépôt, guichet, phrase de la page publique ; l'administration règle chacun des six codes, la scolarité confirme ou bloque pour frais, puis l'étudiant voit la phrase et le retour à `en_cours` après déblocage.
+- **Application (lot C)** : catalogue, Autre, poids avant ouverture, phrase sans code, bouton muet hors ligne ; demande possible pour un code soumis et phrase du motif `frais` à l'état `bloquee`.
 
 ## 9. Étapes de livraison
 
@@ -263,6 +288,33 @@ Aucun fuseau, aucun format de téléphone et aucun outil de l'État en dur. La d
 - Un antivirus, et le stockage objet de la Bibliothèque : le PDF reste dans la base de l'école.
 
 
-## 12. Complément du 16 déc. : règlement des frais (à écrire par Codex avant le code)
+## 12. Complément du 16 déc. — règlement des frais
 
-Réponses 10 à 13 du § 3. À décrire ici : où se range le réglage « exige le règlement » par école et par code du catalogue (0121) ; les colonnes de la confirmation manuelle (qui, quand) ; le motif `frais` de l'état `bloquee` et sa phrase ; le point d'accroche que FIN-01 remplira (une fonction `fraisEchusRegles(id_etudiant)` qui répond « inconnu » tant que FIN-01 n'existe pas) ; les fichiers ajoutés au § 5 ; les tests. Relu par le coordinateur avant le code.
+### Réglage par école
+
+La question 13 du § 3 s'applique à la délivrance des six entrées du catalogue. La création de la demande reste accessible à l'étudiant. Chaque base d'école possède ses six réglages DOC dans la table du § 6, tous désactivés par défaut. L'initialisation de la démo active `bulletin`, `attestation_reussite` et `homologation`. Pour une démo déjà initialisée, l'administration coche ces trois codes dans le réglage de l'école. « Autre » et les anciens modèles n'ont pas de code de catalogue auquel appliquer ce réglage. Les frais facturés pour un document restent traités au § 11.
+
+Contrat proposé pour le lot A, sous `/api/demandes-documents` et avec la même garde d'administration que le réglage de l'établissement :
+
+| Route | Contrat |
+|---|---|
+| `GET /catalogue/reglages` | Renvoie les six codes avec leur valeur `exige_reglement_frais`. |
+| `PUT /catalogue/reglages/:code` | Met à jour `{ exige_reglement_frais: boolean }` pour un code du § 4, dans la base de l'école de la session. |
+
+La vue de la file expose à la scolarité le booléen `exige_reglement_frais` de la demande. Le réglage en vigueur au moment du geste s'applique aussi aux demandes ouvertes avant son changement. Le serveur lit la ligne de réglage dans la transaction qui verrouille la demande.
+
+### Confirmation, blocage et reprise
+
+Pour un code soumis, la scolarité confirme « frais réglés » au moment du geste `delivrer`. Proposition de transport sur `POST /:id/delivrer` : booléen `frais_regles: true` dans le JSON du guichet ou du bulletin, et `&frais_regles=true` à côté de `?nom=` pour le PDF en corps brut `application/pdf`. Le droit `documents.demandes.delivrer` est contrôlé avant `lireDepot`. Le bulletin conserve son contrôle `notes.releve.delivrer`. Le PDF brut et le JSON utilisent le même contrôle des frais dans le service. L'identité de la personne qui confirme vient de la session et l'heure vient du serveur.
+
+Lorsque le contrôle est inconnu et que la scolarité confirme, la frise inscrit `frais_confirmes_par` et `frais_confirmes_le` sur l'étape `prete`. La confirmation et la délivrance sont validées ensemble, avec la frise et le fichier, la date de guichet ou le document scellé selon le mode. En cas d'annulation, aucune de ces écritures ne subsiste. Une reprise garde l'étape précédente dans la frise et une nouvelle délivrance exige sa propre confirmation si le contrôle est toujours inconnu.
+
+Lorsque le contrôle est inconnu et que la scolarité ne confirme pas, le serveur passe la demande de `en_cours` à `bloquee`, motif `frais`, avant toute écriture de fichier, de relevé ou de date de guichet. La réponse renvoie la demande bloquée. La scolarité peut aussi choisir le motif `frais` via le geste `bloquer` sur une demande soumise `en_cours`, sans préparer de PDF. La demande, la frise et l'alerte affichent à l'étudiant « Frais de scolarité à régulariser auprès du service financier. » Le serveur fournit cette phrase sans texte libre, montant ou auteur de la confirmation dans la vue étudiante. Le motif historique `situation_financiere` reste lisible. Après règlement, la scolarité débloque la demande avec le geste existant, puis la délivre. L'étudiant garde la même demande.
+
+### Raccord à FIN-01
+
+`fraisEchusRegles(id_etudiant)` reçoit l'identifiant étudiant porté par la demande et travaille dans le périmètre de son école. Le point d'accroche répond `inconnu` tant que FIN-01 ne fournit pas la vérification. Le service de demandes utilise alors la confirmation manuelle décrite ci-dessus.
+
+Quand FIN-01 sera disponible, il comparera les échéances à la date du jour dans le calendrier de l'école. `regles` signifie que toutes les échéances dues au plus tard ce jour sont payées et autorise la délivrance. `non_regles` déclenche le blocage même si une confirmation a été envoyée. Une tranche future avec un solde ouvert laisse délivrer. Le contrat ne transmet aucun montant à DOC.
+
+Les fichiers du lot A et les adaptations des lots B et C sont recensés au § 5. Les vérifications sont au § 8. Le coordinateur relit ce complément avant le lot A.
