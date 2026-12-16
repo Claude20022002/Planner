@@ -11,9 +11,24 @@ import { effacerPushToken, enregistrerPushToken, lirePushToken } from './auth/st
  * le même que celui des envois de Planner (services/push.js).
  */
 
+// shouldSetBadge reste faux : au premier plan, l'application pose elle-même le total (pastilles).
 Notifications?.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
 });
+
+/**
+ * Nombre sur l'icône : un total, pas un ajout. Zéro l'efface.
+ * iOS l'applique ; un lanceur Android peut l'ignorer, ce n'est pas un échec.
+ */
+export const poserNombreIcone = async (nombre) => {
+  if (typeof Notifications?.setBadgeCountAsync !== 'function') return;
+  const n = Number.isInteger(nombre) && nombre > 0 ? nombre : 0;
+  try {
+    await Notifications.setBadgeCountAsync(n);
+  } catch {
+    // Lanceur sans nombre, ou autorisation d'icône refusée.
+  }
+};
 
 export const inscrireAuxNotifications = async () => {
   // Les push n'arrivent que sur un vrai téléphone (pas un émulateur sans services Google), hors Expo Go Android
@@ -36,12 +51,18 @@ export const inscrireAuxNotifications = async () => {
   return token;
 };
 
-/** À la déconnexion : le téléphone ne reçoit plus les alertes de ce compte. */
+/** À la déconnexion : le téléphone ne reçoit plus les alertes de ce compte, et l'icône revient à zéro. */
 export const desinscrireDesNotifications = async () => {
-  const token = await lirePushToken().catch(() => null);
-  if (!token) return;
-  await planner(`/push-tokens/${encodeURIComponent(token)}`, { method: 'DELETE' }).catch(() => {});
-  await effacerPushToken().catch(() => {});
+  try {
+    const token = await lirePushToken();
+    if (token) {
+      await planner(`/push-tokens/${encodeURIComponent(token)}`, { method: 'DELETE' }).catch(() => {});
+      await effacerPushToken().catch(() => {});
+    }
+  } catch {
+    // Le jeton reste : le nombre de l'icône s'efface quand même.
+  }
+  await poserNombreIcone(0);
 };
 
 export const notificationsActives = async () => Boolean(await lirePushToken().catch(() => null));

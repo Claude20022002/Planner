@@ -8,6 +8,7 @@ import Paperclip from 'lucide-react-native/icons/paperclip';
 import X from 'lucide-react-native/icons/x';
 import Ecran from '../../board/Ecran';
 import { chargerAnnonce, marquerAnnonceLue } from '../../api/donnees';
+import { recalibrer } from '../../alertes/compteNonLues';
 import AfficheGardee from '../../ui/AfficheGardee';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
@@ -52,7 +53,7 @@ export default function Annonce() {
       .then((a) => {
         if (!actif) return;
         setLecture({ id, annonce: a, cause: null });
-        if (!a.lu_le && !a.est_auteur) marquerAnnonceLue(id).catch(() => {});
+        if (!a.lu_le && !a.est_auteur) marquerAnnonceLue(id).then(() => recalibrer()).catch(() => {});
       })
       .catch((erreur) => actif && setLecture({ id, annonce: null, cause: classerLecture(erreur) }));
     return () => {

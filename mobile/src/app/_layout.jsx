@@ -1,7 +1,9 @@
 // Classes de NativeWind (avenant 2, réponse 22)
 import '../../global.css';
 import { useCallback, useEffect, useState } from 'react';
-import { Stack, useRouter } from 'expo-router';
+import { AppState } from 'react-native';
+import { Stack, usePathname, useRouter } from 'expo-router';
+import * as Network from 'expo-network';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { Notifications } from '../notifications';
@@ -13,7 +15,9 @@ import { restaurerHaptique } from '../ui/haptique';
 import { restaurerReglagePieces } from '../ui/reglagePieces';
 // Initialise les traductions au chargement du module
 import { nommerEcole, restaurerLangue } from '../i18n';
-import { AuthProvider } from '../auth/AuthContext';
+import { AuthProvider, useAuth } from '../auth/AuthContext';
+import { poserChemin, relireNonLues, viderNonLues } from '../alertes/compteNonLues';
+import { poserNombreIcone } from '../push';
 import { restaurerTheme, ThemeProvider, useTheme } from '../theme';
 import IntroPlanner from '../intro/IntroPlanner';
 import { adresseLogo, chargerIdentite, identiteEcole, nomOuverture } from '../ecole';
@@ -87,8 +91,52 @@ export default function Racine() {
 // L'animation du logo n'est jouée qu'au lancement de l'application
 let introJouee = false;
 
+const reseauCoupe = (etat) => etat?.isConnected === false || etat?.isInternetReachable === false;
+
+/** Compte des non lues : relu au premier plan, envoyé à l'ouverture d'un module, effacé à la déconnexion. */
+function usePastilles() {
+  const chemin = usePathname();
+  const { etat, utilisateur } = useAuth();
+  const id = etat === 'connecte' ? utilisateur?.id_user : null;
+
+  useEffect(() => {
+    // « chargement » : la session n'est pas encore lue, l'icône déjà posée reste.
+    if (etat === 'chargement') return undefined;
+    if (!id) {
+      viderNonLues();
+      poserNombreIcone(0);
+      return undefined;
+    }
+    relireNonLues(id);
+    const abonnement = AppState.addEventListener('change', (phase) => {
+      if (phase === 'active') relireNonLues(id);
+    });
+    return () => abonnement.remove();
+  }, [etat, id]);
+
+  useEffect(() => {
+    if (!id) return undefined;
+    let vivant = true;
+    Network.getNetworkStateAsync()
+      .then((reseau) => vivant && poserChemin(chemin, { enLigne: !reseauCoupe(reseau) }))
+      .catch(() => vivant && poserChemin(chemin, { enLigne: false }));
+    return () => { vivant = false; };
+  }, [chemin, id]);
+
+  useEffect(() => {
+    if (!id || typeof Notifications?.addNotificationReceivedListener !== 'function') return undefined;
+    const recu = Notifications.addNotificationReceivedListener((notification) => {
+      const badge = notification?.request?.content?.badge;
+      if (typeof badge === 'number' && Number.isFinite(badge)) poserNombreIcone(Math.max(0, Math.trunc(badge)));
+      relireNonLues(id);
+    });
+    return () => recu.remove();
+  }, [id]);
+}
+
 /** Navigation de l'application, aux couleurs du thème choisi ; le logo Planner puis celui de l'école passent par-dessus au lancement */
 function Pile() {
+  usePastilles();
   const { couleurs, barreStatut, polices } = useTheme();
   const ecole = identiteEcole();
   const [intro, setIntro] = useState(!introJouee);

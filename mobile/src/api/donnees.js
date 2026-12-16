@@ -61,6 +61,9 @@ export const marquerAlertesLues = async (idUser) => planner(`/notifications/user
 /** Une alerte lue au toucher (lot 13o) ; le serveur vérifie qu'elle appartient au compte (404 sinon). */
 export const marquerAlerteLue = async (id) => planner(`/notifications/${encodeURIComponent(id)}/lire`, { method: 'PATCH' });
 
+/** Marque lues ces notifications du compte (100 au plus). Réponse `{ marquees }`. Un 404 ne dit pas que la route manque : l'appelant garde la pastille. */
+export const marquerNotificationsLues = (ids) => planner('/notifications/lire', { method: 'PATCH', body: { ids } });
+
 /** Le plus que le serveur rend en une fois */
 export const ANNONCES_MAX = 200;
 
