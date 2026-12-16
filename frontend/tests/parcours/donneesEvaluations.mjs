@@ -2,11 +2,17 @@
 import { PASSWORD } from '../../../backend/tests/integration/helpers/testApp.js';
 import { preparerSaisie, referentielEvaluation } from '../../../backend/tests/integration/helpers/evaluations.js';
 
+/**
+ * Une année ancienne, à part : « 2030-2031 » est créée par le parcours du calendrier, et l'année la plus
+ * récente est celle que la page des groupes ouvre par défaut (parcours de désactivation).
+ */
+const ANNEE_DU_PARCOURS = { libelle: '1998-1999', debut: '1998-09-01', fin: '1999-08-31', finS1: '1999-01-31' };
+
 export async function preparerEvaluations() {
   const essais = [];
   const nombre = process.env.CI ? 2 : 1;
   for (let index = 0; index < nombre; index += 1) {
-    const referentiel = await referentielEvaluation('WEB' + index);
+    const referentiel = await referentielEvaluation('WEB' + index, ANNEE_DU_PARCOURS);
     const jeu = await preparerSaisie(referentiel, { attribuerMandats: false });
     const [responsable, scolarite, enseignant, etudiant, autre, direction] = jeu.sessions;
     essais.push({
