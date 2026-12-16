@@ -110,10 +110,12 @@ Les membres du jury portent les champs `prenom` et `nom` du compte. La délibér
 
 | Méthode et chemin | Droit et portée | Résultat |
 |---|---|---|
-| `GET /mes-publications` | `notes.lire.siennes`, étudiant titulaire de la session | Liste paginée `publications` |
+| `GET /mes-publications` | `notes.lire.siennes`, étudiant titulaire de la session | Liste paginée `publications`. `annee` et `periode` facultatifs |
 | `GET /mes-publications/:contexte` | `notes.lire.siennes`, même compte et résultat publié | Instantané actif du semestre |
 
 Chaque instantané contient les coordonnées du semestre, la date de publication, les libellés et moyennes de module, leur état et les crédits acquis, la moyenne semestrielle, les crédits acquis au semestre et la décision. Les réponses utilisent une liste blanche de champs qui exclut les notes d'épreuve et le rang. Les identifiants d'étudiant fournis par un client ne déterminent jamais le compte lu.
+
+`annee` et `periode` sont facultatifs. Chacun, s'il est présent, est un entier positif : `annee` filtre `id_annee`, `periode` filtre `id_periode`. Sans `periode`, la liste couvre toute l'année demandée. Une valeur absente ne filtre pas. Une valeur qui n'est pas un entier positif répond 400 avec le code `FILTRE_INVALIDE`. Le compte lu reste celui de la session.
 
 ## Relevé académique
 
@@ -129,7 +131,7 @@ active les nouveaux résultats.
 |---|---|
 | 200 | Lecture, écriture ou transition réussie |
 | 201 | Création d'un contexte, d'une maquette, d'un mandat ou d'un membre du jury |
-| 400 | Corps invalide, valeur hors barème, données incohérentes ou pagination invalide |
+| 400 | Corps invalide, valeur hors barème, données incohérentes, pagination invalide ou filtre `annee` / `periode` invalide (`FILTRE_INVALIDE`) |
 | 401 | Session requise ou expirée |
 | 403 | Droit ou capacité de jury manquants, ou contrôle CSRF refusé |
 | 404 | Objet absent, hors portée, hors mandat ou non publié pour le compte étudiant |
