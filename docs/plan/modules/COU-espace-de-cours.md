@@ -53,6 +53,7 @@ Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : suppo
 | COU-11 | Classe virtuelle : salle de visio créée avec la séance (outil libre hébergé, ou lien Meet, Zoom ou Teams), présence relevée, enregistrement seulement si l'école l'autorise | — | 4 | M | — | à faire |
 | COU-12 | Annonces de l'école et de la classe. Envoi enseignant rallumé après revue. Un enseignant vise ses groupes de cours. L'administration et le responsable visent la classe, le niveau ou le rôle. L'accusé de lecture des annonces est déjà livré. COU-05 reste les supports. | — | libre | M | — | codé sur feat/cou-12-annonces-enseignants, à relire |
 | COU-13 | Cahier de textes et progression : contenu de chaque séance, travail à faire, progression prévue et réalisée par matière, rempli depuis la séance de l'emploi du temps | — | libre | M | — | à faire |
+| COU-14 | Reprise des cours d'une école qui quitte Moodle (sauvegarde de cours, supports, devoirs, questions), sans copier de code de Moodle | — | libre | M | QJE-02 | plan d'étude demandé par le chef le 16 déc. |
 
 ## Critères de « terminé »
 

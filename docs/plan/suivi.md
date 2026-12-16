@@ -646,7 +646,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0119 | VSC-08, évaluations, crédits, jurys et relevé de notes du supérieur (`doc/vsc-08-evaluations-releves`, Codex) ; ouverte par le chef le 14 déc. ; réservée par le coordinateur le 14 déc. ; **visée par le chef le 14 déc.** (plan `bd2b59e9`) ; **sur `main`** (#522, fusionnée le 16 déc., `738b2d2c`) | sur `main` |
 | 0120 | EXP-10, mesure d'audience : réglage d'école « public mineur » (`doc/exp-10-mesure-audience`, agent de Cursor) ; réservée par le coordinateur le 15 déc. ; **plan visé par le chef le 15 déc.** | réservée |
 | 0121 | DOC-03, avenant 1 : catalogue de l'école, « Autre », délivrance par PDF déposé, guichet ou bulletin, documents soumis au règlement des frais (`doc/doc-03-avenant-1`, plan visé par le chef le 16 déc., `eac6aaf0`) ; lot A (Codex) commité sur `feat/doc-03-avenant-1` (`f1a16734`, fiche `729d8716`), unitaires 1 287/1 287, à pousser ; MySQL dans la CI de la PR | visée |
-| 0122 | VSC-08, avenant 2 : unités d'enseignement, type et date des épreuves, épreuves dans l'instantané de l'étudiant (`doc/vsc-08-avenant-unites-epreuves`, Codex) ; demandé par le chef le 16 déc. ; réservée par le coordinateur le 16 déc. ; plan à viser par le chef | réservée |
+| 0122 | VSC-08, avenant 2 : unités d'enseignement, type et date des épreuves, épreuves dans l'instantané de l'étudiant (`doc/vsc-08-avenant-unites-epreuves`, Codex) ; demandé par le chef le 16 déc. ; réservée par le coordinateur le 16 déc. ; **plan visé par le chef le 16 déc.** (`c98e9202`) | visée |
 | 0123 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
 
 ## Fonctions
