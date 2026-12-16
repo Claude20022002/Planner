@@ -28,7 +28,17 @@ test('les documents, liens et vidéos gardent leur classe, sans groupe ni sectio
 test('le résumé compte les supports et donne une seule fois chaque auteur connu', () => {
   const resume = resumerSupports({ espaces });
   expect(resume).toEqual({ nombre: 4, auteurs: ['Samir Rami'] });
-  expect(textesCours('fr').resume(resume)).toBe('4 supports · Supports déposés par Samir Rami');
-  expect(textesCours('en').resume(resume)).toBe('4 materials · Materials from Samir Rami');
+  expect(textesCours('fr').resume(resume)).toBe('4 supports · Samir Rami');
+  expect(textesCours('en').resume(resume)).toBe('4 materials · Samir Rami');
   expect(resumerSupports({})).toEqual({ nombre: 0, auteurs: [] });
+});
+
+test.each([
+  [0, [], '0 support', '0 materials'],
+  [1, ['Samir Rami'], '1 support · Samir Rami', '1 material · Samir Rami'],
+  [3, ['Samir Rami', 'Nora Salem'], '3 supports · Samir Rami et Nora Salem', '3 materials · Samir Rami and Nora Salem'],
+  [3, ['Samir Rami', 'Nora Salem', 'Lina Karim'], '3 supports · Samir Rami et 2 autres', '3 materials · Samir Rami and 2 others'],
+])('le résumé de %i support(s) avec les auteurs %j en français et en anglais', (nombre, auteurs, fr, en) => {
+  expect(textesCours('fr').resume({ nombre, auteurs })).toBe(fr);
+  expect(textesCours('en').resume({ nombre, auteurs })).toBe(en);
 });

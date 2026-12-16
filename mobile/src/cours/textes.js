@@ -5,6 +5,16 @@ export const textesCours = (langue) => ((langue || '').startsWith('en') ? en.cou
 
 const formaterNombre = (nombre, langue) => nombre.toLocaleString(langue);
 
+function resumerAuteurs(auteurs, langue) {
+  const [premier, deuxieme] = auteurs;
+  if (auteurs.length < 2) return premier;
+  const conjonction = langue === 'fr' ? 'et' : 'and';
+  if (auteurs.length === 2) return `${premier} ${conjonction} ${deuxieme}`;
+  const nombre = formaterNombre(auteurs.length - 1, langue);
+  const autres = langue === 'fr' ? 'autres' : 'others';
+  return `${premier} ${conjonction} ${nombre} ${autres}`;
+}
+
 export const fr = {
   cours: {
     titre: 'Mes cours',
@@ -18,7 +28,7 @@ export const fr = {
     carte: '{{nom}}, nouveautés depuis votre dernière visite',
     resume: ({ nombre, auteurs }) => [
       `${formaterNombre(nombre, 'fr')} support${nombre > 1 ? 's' : ''}`,
-      auteurs.length ? `Supports déposés par ${auteurs.join(', ')}` : '',
+      resumerAuteurs(auteurs, 'fr'),
     ].filter(Boolean).join(' · '),
     parties: { liste: 'Parties du cours', flux: 'Flux', supports: 'Supports de cours', questions: 'Questions' },
     espace: {
@@ -71,7 +81,7 @@ export const en = {
     carte: '{{nom}}, new since your last visit',
     resume: ({ nombre, auteurs }) => [
       `${formaterNombre(nombre, 'en')} ${nombre === 1 ? 'material' : 'materials'}`,
-      auteurs.length ? `Materials from ${auteurs.join(', ')}` : '',
+      resumerAuteurs(auteurs, 'en'),
     ].filter(Boolean).join(' · '),
     parties: { liste: 'Course sections', flux: 'Stream', supports: 'Course materials', questions: 'Questions' },
     espace: {
