@@ -5,13 +5,13 @@ import {
 import { calculerEpreuve } from "./epreuves.js";
 import { alertesSeuil } from "./alertesSeuil.js";
 
-function borne(valeur, echelle, champ) {
+export function borne(valeur, echelle, champ) {
     const decimal = lireDecimal(valeur);
     if (!decimal || comparer(decimal, echelle) > 0) throw new RangeError(`${champ} hors de l'échelle des notes`);
     return decimal;
 }
 
-function lireRegles(regles) {
+export function lireRegles(regles) {
     const echelle = lireDecimal(regles.echelle);
     if (!echelle || comparer(echelle, zero) <= 0) throw new RangeError("Échelle des notes invalide");
     const seuilModule = borne(regles.seuil_module, echelle, "Seuil de module");
@@ -28,7 +28,7 @@ function lireRegles(regles) {
     return { echelle, seuilModule, compensation };
 }
 
-function calculerModule(module, echelle) {
+export function calculerModule(module, echelle) {
     const id_module = module.id_module;
     const incomplet = (motif) => ({ id_module, motif });
     const coefficient = lireDecimal(module.coefficient);
@@ -63,7 +63,7 @@ function modulesDistincts(modules, echelle) {
     return [...resultats.values()];
 }
 
-function calculerCompensation(modules, compensation) {
+export function calculerCompensation(modules, compensation) {
     const perimetre = modules.filter((module) => !compensation.exclusions.has(String(module.id_module)));
     const moyenne = moyennePonderee(perimetre, "moyenne");
     const atteintSeuil = moyenne && comparer(moyenne, compensation.seuil) >= 0;

@@ -8,10 +8,11 @@ import { accorderMandat, listerMandats, listerMesMandats, retirerMandat } from "
 import { creerMaquette, lireMaquette } from "../services/evaluations/maquettes.js";
 import { lireSaisieMandat, saisirNote } from "../services/evaluations/notes.js";
 import { deliberer, lireDeliberation } from "../services/evaluations/deliberation.js";
-import { lirePublicationEtudiant, listerPublicationsEtudiant } from "../services/evaluations/etudiant.js";
+import { lirePublicationEtudiant, listerEpreuvesEtudiant, listerPublicationsEtudiant } from "../services/evaluations/etudiant.js";
 import { designerMembre, listerJury, retirerMembre } from "../services/evaluations/jury.js";
 import { ouvrirCorrection, publier, rouvrirAvantPublication } from "../services/evaluations/publication.js";
 import { ouvrirSaisie, remettreMandat, verrouillerSaisie } from "../services/evaluations/remises.js";
+import { ajouterType, initialiserCatalogue, lireCatalogue, listerTypesActifs, modifierType } from "../services/evaluations/typesEpreuves.js";
 import { identifiant, introuvable } from "../services/evaluations/validation.js";
 import { repondreErreur } from "../utils/erreurs.js";
 import { planification } from "../utils/erreursPlanning.js";
@@ -54,6 +55,14 @@ router.get("/contextes/:contexte/candidats", planification(async (req, res) => {
 }));
 router.get("/contextes/:contexte/maquette", ...lire("notes.lire.gestion", async (req) =>
     lireMaquette(await lireContexte(req.user, "notes.lire.gestion", id(req)))));
+router.get("/contextes/:contexte/types-epreuve", ...lire("notes.maquette.ecrire", async (req) => {
+    await lireContexte(req.user, "notes.maquette.ecrire", id(req));
+    return listerTypesActifs();
+}));
+router.get("/types-epreuve", ...lire("parametres.modifier", (req) => lireCatalogue(req.user)));
+router.post("/types-epreuve", ...ecrire("parametres.modifier", (req) => ajouterType(req.user, req.body), 201));
+router.post("/types-epreuve/initialisation", ...ecrire("parametres.modifier", (req) => initialiserCatalogue(req.user, req.body)));
+router.put("/types-epreuve/:type", ...ecrire("parametres.modifier", (req) => modifierType(req.user, idRoute(req.params.type), req.body)));
 router.post("/contextes/:contexte/maquette", ...ecrire("notes.maquette.ecrire", (req) => creerMaquette(req.user, id(req), req.body), 201));
 router.get("/contextes/:contexte/effectif", ...lire("notes.lire.gestion", (req) => listerEffectif(req.user, id(req), req.query)));
 router.post("/contextes/:contexte/effectif", ...ecrire("notes.effectif.ecrire", (req) => actualiserEffectif(req.user, id(req), req.body)));
@@ -83,6 +92,7 @@ router.post("/contextes/:contexte/reouverture", ...ecrire("notes.jury.deliberer"
 router.post("/contextes/:contexte/correction", ...ecrire("notes.correction.ouvrir", (req) => ouvrirCorrection(req.user, id(req), req.body)));
 router.get("/mes-publications", ...lire("notes.lire.siennes", (req) => listerPublicationsEtudiant(req.user, req.query)));
 router.get("/mes-publications/:contexte", ...lire("notes.lire.siennes", (req) => lirePublicationEtudiant(req.user, id(req))));
+router.get("/mes-epreuves", ...lire("notes.lire.siennes", (req) => listerEpreuvesEtudiant(req.user, req.query)));
 
 router.use((_req, _res, next) => next(introuvable()));
 // Ni le parseur ni les erreurs SQL ne doivent propager le corps ou une valeur de note au journal.

@@ -4,6 +4,7 @@ import { invaliderRelevesAcademiques } from "../documents/relevesAcademiques.js"
 import { modifierContexte, tracer, verifierEtat, verifierRevision } from "./contextes.js";
 import { calculerDossiers, deliberationCourante, validerDecisions } from "./deliberation.js";
 import { lireDossiers } from "./dossiers.js";
+import { enregistrerEpreuvesPubliees } from "./epreuvesPubliees.js";
 import { exigerMembre } from "./jury.js";
 import { conflit, identifiant, objet, texte } from "./validation.js";
 
@@ -35,11 +36,13 @@ export function publier(user, id, corps) {
             id_contexte: id, id_maquette: dossiers.maquette.id_maquette, revision,
             delibere_par: acte.id_acteur, delibere_le: acte.le, publie_par: user.id_user, publie_le,
         }, { transaction });
-        const resultats = calculs.map(({ id_inscription, id_etudiant, lignes_modules, moyenne_semestre, credits_acquis }) => ({
+        const resultats = calculs.map(({ id_inscription, id_etudiant, lignes_modules, moyenne_semestre, credits_acquis, lignes_unites }) => ({
             id_contexte: id, id_publication: publication.id_publication,
             id_inscription, id_etudiant, lignes_modules, moyenne_semestre, credits_acquis, decision: decisions.get(id_inscription),
+            ...(dossiers.maquette.mode_unites && { lignes_unites, echelle_publiee: dossiers.maquette.echelle }),
         }));
         await ResultatEvaluation.bulkCreate(resultats, { transaction, logging: false });
+        if (dossiers.maquette.mode_unites) await enregistrerEpreuvesPubliees(publication.id_publication, dossiers, transaction);
         const avant = contexte.id_publication_active;
         const releves_invalides = await invaliderRelevesAcademiques(contexte, avant, user, publie_le, transaction);
         await contexte.update({ id_publication_active: publication.id_publication, etat: "publie" }, { transaction });
