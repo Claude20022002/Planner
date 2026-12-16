@@ -149,6 +149,85 @@ describe("Envoi", () => {
         await Users.update({ actif: true }, { where: { id_user: admin.id_user } });
     });
 
+    test("chaque compte reçoit son badge, et une non lue déjà là est comptée avec la nouvelle", async () => {
+        const a = await createUser("etudiant");
+        const b = await createUser("etudiant");
+        await PushToken.bulkCreate([
+            { id_user: a.id_user, token: jeton("badge-a") },
+            { id_user: b.id_user, token: jeton("badge-b") },
+        ]);
+        await Notification.create({ id_user: a.id_user, titre: "Déjà là", message: "ancienne", lien: "/absences" });
+        await attendreFilePush();
+        appels.length = 0;
+
+        await creerNotificationsMultiples({
+            id_users: [a.id_user, b.id_user],
+            titre: "Séance reportée",
+            message: "Machine Learning passe au mardi",
+            lien: "/emploi-du-temps/etudiant",
+        });
+        await attendreFilePush();
+
+        const parJeton = Object.fromEntries(envoyes().map((m) => [m.to, m]));
+        expect(appels).toHaveLength(1);
+        expect(parJeton[jeton("badge-a")].badge).toBe(2);
+        expect(parJeton[jeton("badge-b")].badge).toBe(1);
+        expect(parJeton[jeton("badge-a")]).toMatchObject({
+            title: await nomProduit(),
+            body: TEXTE_GENERIQUE,
+            data: { lien: "/emploi-du-temps/etudiant" },
+        });
+        expect(JSON.stringify(parJeton[jeton("badge-a")])).not.toMatch(/Machine Learning|reportée/);
+    });
+
+    test("deux notifications parties ensemble portent le total d'après les deux écritures", async () => {
+        const compte = await createUser("etudiant");
+        await PushToken.bulkCreate([
+            { id_user: compte.id_user, token: jeton("ensemble-1") },
+            { id_user: compte.id_user, token: jeton("ensemble-2") },
+        ]);
+        await sequelize.transaction(async (transaction) => {
+            await Notification.create({ id_user: compte.id_user, titre: "Première", message: "a", lien: "/a" }, { transaction });
+            await Notification.create({ id_user: compte.id_user, titre: "Seconde", message: "b", lien: "/b" }, { transaction });
+        });
+        await attendreFilePush();
+        const siens = envoyes().filter((m) => m.to === jeton("ensemble-1") || m.to === jeton("ensemble-2"));
+        expect(siens).toHaveLength(4);
+        expect(siens.every((m) => m.badge === 2)).toBe(true);
+    });
+
+    test("les devoirs fermés ne comptent pas dans le badge, et comptent dès qu'ils rouvrent", async () => {
+        const compte = await createUser("etudiant");
+        await PushToken.create({ id_user: compte.id_user, token: jeton("devoirs") });
+        const devoirsAvant = process.env.DEVOIRS_ACTIFS;
+        const fichierAvant = process.env.DEVOIRS_FICHIER_ACTIFS;
+        try {
+            process.env.DEVOIRS_ACTIFS = "false";
+            delete process.env.DEVOIRS_FICHIER_ACTIFS;
+            await Notification.bulkCreate([
+                { id_user: compte.id_user, titre: "Nouveau devoir", message: "Quiz" },
+                { id_user: compte.id_user, titre: "Devoir corrigé", message: "Note" },
+                { id_user: compte.id_user, titre: "Séance maintenue", message: "ok" },
+            ]);
+            await Notification.create({ id_user: compte.id_user, titre: "Rappel", message: "x", lien: "/absences" });
+            await attendreFilePush();
+            const ferme = envoyes().find((m) => m.to === jeton("devoirs"));
+            expect(ferme.badge).toBe(2);
+            expect(ferme).toMatchObject({ body: TEXTE_GENERIQUE, data: { lien: "/absences" } });
+
+            appels.length = 0;
+            process.env.DEVOIRS_ACTIFS = "true";
+            await Notification.create({ id_user: compte.id_user, titre: "Suite", message: "y", lien: "/absences" });
+            await attendreFilePush();
+            expect(envoyes().find((m) => m.to === jeton("devoirs")).badge).toBe(5);
+        } finally {
+            if (devoirsAvant === undefined) delete process.env.DEVOIRS_ACTIFS;
+            else process.env.DEVOIRS_ACTIFS = devoirsAvant;
+            if (fichierAvant === undefined) delete process.env.DEVOIRS_FICHIER_ACTIFS;
+            else process.env.DEVOIRS_FICHIER_ACTIFS = fichierAvant;
+        }
+    });
+
     test("Expo injoignable : la notification est créée quand même", async () => {
         definirClientPush({
             chunkPushNotifications: (m) => [m],

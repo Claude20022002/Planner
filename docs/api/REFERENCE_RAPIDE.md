@@ -145,6 +145,7 @@ GET    /api/notifications/user/:id_user
 GET    /api/notifications/user/:id_user/non-lues
 POST   /api/notifications
 PUT    /api/notifications/:id
+PATCH  /api/notifications/lire
 PATCH  /api/notifications/:id/lire
 DELETE /api/notifications/:id
 ```
