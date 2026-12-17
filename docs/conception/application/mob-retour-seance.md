@@ -20,14 +20,19 @@ Le chef vise l’avenant avec les trois modifications ci-dessous. **Elles primen
 2. **Capture dans la transaction qui écrit la publication, sans refondre la publication.** Le repère s’écrit par `INSERT IGNORE` (ou équivalent sur la clé primaire) **dans la même transaction que l’écriture de `EnvoiEdt`**, sous les verrous que cette écriture prend déjà : publication et republication du mois (`lignesDuMois` et l’écriture de `envoiEdt.js`) et publication ponctuelle (`publierSeance`). La première transaction validée gagne ; une publication qui échoue n’écrit aucun repère. **Aucune écriture EDT ne sort de `notifierChangementSeance`** ; les contrôleurs, reports, imprévus, désactivation, créneaux, événements et horaires saisonniers ne changent pas. Le repère se calcule sur la ligne EDT réellement écrite, jamais sur la projection en lecture.
 3. **A1 : toutes les affectations présentes à la bascule sont fermées.** 0123 leur insère un repère nul. Conséquence assumée : dans une école qui a planifié son semestre d’avance, la collecte ne s’ouvre qu’aux séances créées après la bascule, en pratique au semestre suivant.
 
+**Complément du visa (chef, 17 déc., vers 21 h)**, sur les deux écarts relevés par Codex (rapport de 20 h 53) :
+
+- **Modification 2 précisée.** Aucun des deux chemins de publication ne tient aujourd’hui de verrou entre la lecture et l’écriture de `EnvoiEdt`. Chacun reçoit donc une **transaction locale et courte** : relire sous verrou (`FOR UPDATE`) les lignes `EnvoiEdt` concernées, par `id_envoi` croissant ; écrire le JSON à partir de ces valeurs relues ; insérer le repère dans la même transaction. Création concurrente du même groupe-mois : reprise bornée sur la clé unique. Les appelants et les notifications ne changent pas, et les notifications restent hors de la transaction.
+- **`backend/server.js` ajouté** au tableau, pour le seul import et l’appel de la purge dans la boucle quotidienne existante ; la purge par école et son verrou restent dans `periodiques.js`.
+
 **Fichiers de la réalisation serveur** (remplace le périmètre élargi du § 5) :
 
 | Fichiers | Objet |
 |---|---|
 | `backend/migrations/0123-fins-collecte-seance.js`, `backend/models/{FinCollecteSeance,index}.js` | Table, contrainte des deux colonnes, repères nuls à la bascule, retour arrière |
-| `backend/services/calendrier/finCollecte.js` (nouveau), `backend/services/calendrier/{envoiEdt,versionPubliee}.js` | Calcul de l’instant (fuseau de l’école, A4) et `INSERT IGNORE` dans la transaction de l’écriture de `EnvoiEdt` ; ajouts ciblés |
+| `backend/services/calendrier/finCollecte.js` (nouveau), `backend/services/calendrier/{envoiEdt,versionPubliee}.js` | Calcul de l’instant (fuseau de l’école, A4) et `INSERT IGNORE` dans la transaction locale de l’écriture de `EnvoiEdt` (complément du visa) ; ajouts ciblés |
 | `backend/routes/retourSeanceRoutes.js`, `backend/app.js`, `backend/services/retoursSeance/{droits,envoi,synthese,conservation}.js`, `backend/services/habilitations/matrice.js` | API du § 3, fermée par défaut (interrupteur serveur éteint), synthèse et purge selon le visa |
-| `backend/services/taches/periodiques.js`, `backend/middleware/loggerMiddleware.js` | Purge à l’échéance, journaux sans contenu ni identifiant de réponse |
+| `backend/services/taches/periodiques.js`, `backend/server.js`, `backend/middleware/loggerMiddleware.js` | Purge à l’échéance (appel quotidien dans `server.js`), journaux sans contenu ni identifiant de réponse |
 | `backend/tests/integration/{finsCollecteSeanceMigration,finsCollecteSeancePublication,retoursSeance}.test.js` et tests unitaires voisins | Tests du § 8 ramenés au périmètre : bascule et repères nuls ; première publication mensuelle et ponctuelle ; republication et report sans changement du repère ; deux publications concurrentes, un seul repère ; publication en échec, aucun repère ; horaires saisonniers et A4 ; envoi contre première synthèse sur la ligne du repère ; isolation entre écoles et rôles |
 | `docs/conformite/registre-traitements.md`, [fiche du module](../../plan/modules/MOB-application.md) | Registre (T-06) et module à la réalisation |
 
