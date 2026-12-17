@@ -1,7 +1,7 @@
 // Raccorde les instantanés de VSC-08 aux documents scellés de DOC-01.
 import { AnneeUniversitaire, DocumentDelivre, Filiere, ModeleDocument, ReleveEvaluation, ResultatEvaluation } from "../../models/index.js";
 import { aDroit } from "../habilitations/matrice.js";
-import { modifierContexte, tracer } from "../evaluations/contextes.js";
+import { lireContexte, modifierContexte, tracer } from "../evaluations/contextes.js";
 import { identifiant, introuvable, objet, refuse } from "../evaluations/validation.js";
 import { identite } from "../etablissement/identite.js";
 import { presenterDocument } from "./commun.js";
@@ -55,16 +55,14 @@ export function lignesReleveAcademique(resultat) {
     };
 }
 
-export async function delivrerReleveAcademique(user, corps) {
+export async function delivrerReleveAcademique(user, corps, { transaction } = {}) {
     if (!aDroit(user, DROIT_DELIVRER)) throw refuse();
     const donnees = objet(corps);
     const id_contexte = identifiant(donnees.id_contexte);
     const id_publication = identifiant(donnees.id_publication);
     const id_etudiant = identifiant(donnees.id_etudiant);
     const id_modele = donnees.id_modele == null ? null : identifiant(donnees.id_modele);
-    // Charge l'identité avant de prendre le verrou, comme la délivrance d'une demande DOC-03.
-    await identite();
-    return modifierContexte(user, DROIT_DELIVRER, id_contexte, async (contexte, transaction) => {
+    async function delivrer(contexte, transaction) {
         if (contexte.id_publication_active !== id_publication) throw introuvable();
         const resultat = await ResultatEvaluation.findOne({
             where: { id_contexte, id_publication, id_etudiant },
@@ -78,7 +76,8 @@ export async function delivrerReleveAcademique(user, corps) {
         if (!idModeleChoisi) throw introuvable();
         const paire = { id_resultat: resultat.id_resultat, id_modele: idModeleChoisi };
         const existant = await ReleveEvaluation.findOne({
-            where: paire, include: [{ model: DocumentDelivre, as: "document", required: true }], transaction, logging: false,
+            where: paire, include: [{ model: DocumentDelivre, as: "document", required: true }],
+            transaction, logging: false,
         });
         if (existant) {
             programmerArchive(existant.document, transaction);
@@ -96,7 +95,15 @@ export async function delivrerReleveAcademique(user, corps) {
         });
         await document.reload({ transaction, logging: false });
         return presenterDocument(document);
-    });
+    }
+
+    if (transaction) {
+        // L'appelant prépare l'identité avant de prendre le verrou de la demande.
+        const contexte = await lireContexte(user, DROIT_DELIVRER, id_contexte, { transaction, verrou: true });
+        return delivrer(contexte, transaction);
+    }
+    await identite();
+    return modifierContexte(user, DROIT_DELIVRER, id_contexte, delivrer);
 }
 
 /** Appelé sous le même verrou de contexte que la délivrance, dans la transaction de republication. */
