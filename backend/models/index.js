@@ -117,6 +117,7 @@ export const AnnonceDestinataire = resolveur("AnnonceDestinataire");
 export const AnnoncePieceJointe = resolveur("AnnoncePieceJointe");
 export const OffreStage = resolveur("OffreStage");
 export const Questionnaire = resolveur("Questionnaire");
+export const SectionQuestionnaire = resolveur("SectionQuestionnaire");
 export const QuestionQuiz = resolveur("QuestionQuiz");
 export const MediaQuiz = resolveur("MediaQuiz");
 export const SessionQuiz = resolveur("SessionQuiz");

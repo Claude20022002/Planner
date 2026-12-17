@@ -23,6 +23,8 @@ const ConfigurationEtablissement = sequelize.define(
         classquiz_actif: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
         // Sondages des enseignants à leurs classes (lot EC-9, migration 0059) : éteints par défaut
         sondages_actifs: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+        // Questionnaires non notés du Studio (QJE-14a, migration 0084) : éteints partout, aucune route ne les allume
+        questionnaires_actifs: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
         // Bibliothèque pour cette école (BIB-06, migration 0092) : éteinte par défaut, ouverte école par école
         bibliotheque_active: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
         questions_classe_actives: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
