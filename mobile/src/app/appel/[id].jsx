@@ -165,7 +165,7 @@ export default function AppelSeance() {
         </View>
       ) : null}
       {donnees ? (
-        <View className="gap-0.5 px-4 pt-3 pb-2">
+        <View className="gap-1 px-4 pt-3 pb-2">
           <Text className="font-gras text-base text-lettre" style={{ fontVariant: ['tabular-nums'] }}>
             {[tx.appel.compteur(comptes.presents, comptes.attendus), comptes.retards ? tx.appel.retards(comptes.retards) : null].filter(Boolean).join(' · ')}
           </Text>

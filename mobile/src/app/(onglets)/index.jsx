@@ -12,6 +12,7 @@ import DecorFond from '../../navigation/DecorFond';
 import Nuages from '../../navigation/Nuages';
 import { ouvrirSeance } from '../../seance/ouvrir';
 import { useAuth } from '../../auth/AuthContext';
+import { roleDe } from '../../auth/regles';
 import useAccueil from '../../accueil/useAccueil';
 import BlocChangements, { ALERTES_AFFICHEES } from '../../accueil/BlocChangements';
 import BandeauChangements from '../../alertes/BandeauChangements';
@@ -43,6 +44,8 @@ export default function Accueil() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { utilisateur } = useAuth();
+  // L'enseignant suit sa journée : pas de supports de cours ni de devoirs à venir (MOB-02)
+  const enseignant = roleDe(utilisateur) === 'enseignant';
   const a = useAccueil(utilisateur);
   const { etat, vedette, duJour, prochainJour } = a;
   // La cloche lit le compte partagé (liste complète des non lues), pas l'historique plafonné du bandeau.
@@ -106,9 +109,9 @@ export default function Accueil() {
               seance={vedette.session}
               phase={vedette.phase}
               maintenant={a.maintenant}
-              supports={a.supports[a.codeVedette]}
+              supports={enseignant ? undefined : a.supports[a.codeVedette]}
               onPress={() => ouvrir(vedette.session)}
-              onSupports={() => {
+              onSupports={enseignant ? undefined : () => {
                 const id = vedette.session.raw?.cours?.id_cours;
                 if (id) router.push({ pathname: '/cours/[classe]', params: { classe: String(id), nom: vedette.session.course ?? '', ligne: vedette.session.lineKey != null ? String(vedette.session.lineKey) : '' } });
               }}
@@ -142,7 +145,7 @@ export default function Accueil() {
           </View>
         ) : null}
 
-        <BlocAVenir elements={aVenir} annonces={annonces} cascade={CASCADE} rang={rangSeances + duJour.length + (prochainJour?.items.length ?? 0)} />
+        {enseignant ? null : <BlocAVenir elements={aVenir} annonces={annonces} cascade={CASCADE} rang={rangSeances + duJour.length + (prochainJour?.items.length ?? 0)} />}
         {/* Le décor du site, après le contenu (avenant 5, § 3.4) */}
         <DecorFond />
       </ScrollView>

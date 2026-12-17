@@ -62,14 +62,14 @@ function PastilleMobile({ cible, largeur, couleur }) {
  * annulé (le Scanner et Applications s'en servent pour s'ouvrir par-dessus l'onglet courant). Chaque onglet montre son icône et
  * son libellé, comme dans WhatsApp (chef, 9 déc.) : on reconnaît chaque rubrique sans la toucher.
  */
-export default function BarreOnglets({ state, descriptors, emitter, navigateToTab, insets }) {
+export default function BarreOnglets({ state, descriptors, emitter, navigateToTab, insets, role = 'etudiant' }) {
   const { couleurs, verre } = useTheme();
   const { i18n } = useTranslation();
   const { width, fontScale } = useWindowDimensions();
   const nombres = nombresParModule(useSyncExternalStore(suivreNonLues, nonLuesCourantes));
   const [mesure, setMesure] = useState(0);
   const cleActive = state.routes[state.index]?.key;
-  const routes = routesVisibles(state.routes);
+  const routes = routesVisibles(state.routes, role);
   const indexActif = routes.findIndex((r) => r.key === cleActive);
   const titres = routes.map((r) => descriptors[r.key]?.options.title ?? r.name);
   // Avant la première mesure, la largeur de l'écran donne déjà les colonnes : rien ne bouge ensuite. Le liseré du

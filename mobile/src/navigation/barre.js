@@ -8,6 +8,12 @@ import { DUREE_RAPIDE_MS } from '../ui/mouvement';
  */
 export const ONGLETS_VISIBLES = ['index', 'semaine', 'scan', 'applications', 'compte'];
 
+/**
+ * Onglets de l'enseignant (MOB-02) : le scan et les applications restent des écrans étudiants ; un
+ * enseignant a sa journée, sa semaine et son compte. Les routes demeurent déclarées, seule la barre se réduit.
+ */
+export const ONGLETS_ENSEIGNANT = ['index', 'semaine', 'compte'];
+
 /*
  * Mesures en px (dp). La pilule reste détachée des bords (réponse 38), mais chaque onglet montre
  * toujours son icône et son libellé, en colonnes égales quand ils y tiennent, comme dans WhatsApp (chef, 9 déc. : « les
@@ -156,5 +162,9 @@ export const largeurRangee = (largeurEcran) => largeurEcran - 2 * margeCote(larg
  */
 export const styleOnglet = (largeur) => ({ flexGrow: 0, flexShrink: 1, flexBasis: largeur });
 
+/** Onglets de la barre selon le rôle du compte connecté */
+export const ongletsDuRole = (role) => (role === 'enseignant' ? ONGLETS_ENSEIGNANT : ONGLETS_VISIBLES);
+
 /** Les routes à afficher dans la barre, dans l'ordre fixé ci-dessus ; les autres (cachées) sont ignorées */
-export const routesVisibles = (routes) => ONGLETS_VISIBLES.map((nom) => routes.find((r) => r.name === nom)).filter(Boolean);
+export const routesVisibles = (routes, role = 'etudiant') =>
+  ongletsDuRole(role).map((nom) => routes.find((r) => r.name === nom)).filter(Boolean);
