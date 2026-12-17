@@ -132,5 +132,5 @@ test('chaque groupe du Compte a son titre, lu comme un titre (G10-7)', () => {
   for (const cle of ['app.tableau.alertes', 'app.compte.langue', 'app.compte.theme']) {
     expect(compte).toMatch(new RegExp(`accessibilityRole="header">\\{t\\('${cle.replace(/\./g, '\\.')}'\\)\\}`));
   }
-  for (const [dossier, f] of [['compte', 'GroupeCarriere.jsx'], ['compte', 'GroupeSurLeWeb.jsx'], ['documents', 'GroupeScolarite.jsx']]) expect(lire(dossier, f)).toMatch(/accessibilityRole="header"/);
+  for (const [dossier, f] of [['compte', 'GroupeCarriere.jsx'], ['compte', 'GroupeSurLeWeb.jsx']]) expect(lire(dossier, f)).toMatch(/accessibilityRole="header"/);
 });

@@ -3,8 +3,39 @@
  * Le téléphone ne recalcule plus les présences. Il additionne les heures des séances reçues.
  */
 import { localeEcran } from '../../../shared/dates.js';
+import { deA } from '../quand';
+
+const TYPES_SEANCE = new Set(['CM', 'TD', 'TP', 'Projet']);
 
 const nomCours = (ligne) => String(ligne?.cours || '').trim();
+
+/** CM, TD, TP ou Projet. Tout autre texte, y compris vide, reste absent de la ligne. */
+export const typeSeance = (valeur) => {
+  const texte = String(valeur ?? '').trim();
+  return TYPES_SEANCE.has(texte) ? texte : '';
+};
+
+const heureChiffre = (valeur) => {
+  const morceau = /^(\d{1,2}):(\d{2})/.exec(String(valeur || '').trim());
+  if (!morceau) return '';
+  const heures = Number(morceau[1]);
+  const minutes = Number(morceau[2]);
+  if (heures > 23 || minutes > 59) return '';
+  return `${String(heures).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+};
+
+const TIRET_HEURE = ' \u2013 ';
+
+/** « 08:00 – 09:45 », les chiffres du portail. Une seule heure lisible : elle seule, sans tiret. La forme parlée est `plageLue`. */
+export const plageVisible = (debut, fin) => {
+  const a = heureChiffre(debut);
+  const b = heureChiffre(fin);
+  if (a && b) return a + TIRET_HEURE + b;
+  return a || b;
+};
+
+/** « de 8 h à 9 h 45 » pour le lecteur d'écran. Une seule heure : elle seule. */
+export const plageLue = (debut, fin, langue) => deA(heureChiffre(debut), heureChiffre(fin), langue);
 
 /** Une ligne du serveur, prête pour la liste et les diagrammes. Le motif ne sort que si l'état est refusé. */
 const ligneAffichee = (ligne) => ({
@@ -19,6 +50,7 @@ const ligneAffichee = (ligne) => ({
   motif_refus: ligne?.etat === 'refusee' ? String(ligne?.motif_refus || '') : '',
   heure_debut: ligne?.heure_debut || '',
   heure_fin: ligne?.heure_fin || '',
+  type_seance: typeSeance(ligne?.type_seance),
 });
 
 /** Résumé d'affichage. Pas de taux : la route ne rend pas les présences. */

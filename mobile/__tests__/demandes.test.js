@@ -13,7 +13,6 @@ const ECRANS = [
   ['app', 'demandes', '[id].jsx'],
   ['documents', 'demandes.js'],
   ['documents', 'demandesApi.js'],
-  ['documents', 'GroupeScolarite.jsx'],
 ];
 
 const MOTIF = { motif_code: 'piece_manquante', motif_libelle: 'Pièce manquante', motif_texte: 'Apportez la pièce demandée.' };

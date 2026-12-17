@@ -72,10 +72,10 @@ test('Lucide importé icône par icône, jamais en entier (poids, EP-19)', () =>
   }
 });
 
-test('Mes documents est une tuile d\'Études et reste dans le Compte ; son retour est celui des autres tuiles (chef, 13 déc.)', () => {
+test('Mes documents est une tuile d\'Études et n\'est plus une ligne du Compte ; son retour est celui des autres tuiles (chef, 16 déc.)', () => {
   expect(RUBRIQUES_ETUDES.find((r) => r.cle === 'documents')).toEqual({ cle: 'documents', chemin: '/documents' });
   const lireSrc = (...m) => fs.readFileSync(path.join(__dirname, '..', 'src', ...m), 'utf8');
-  expect(lireSrc('documents', 'GroupeScolarite.jsx')).toMatch(/router\.push\('\/documents'\)/);
+  expect(lireSrc('app', '(onglets)', 'compte.jsx')).not.toMatch(/GroupeScolarite|Mes documents/);
   expect(lireSrc('app', 'documents', 'index.jsx')).toMatch(/revenirVersApplications\(router\)/);
   // L'icône Lucide d'attente a laissé place au logo du module (avenant 6, lot 13h)
   expect(require('../src/navigation/logosModules').logoDe('documents').module).toBe('documents');
