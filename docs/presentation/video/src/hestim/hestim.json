@@ -4,10 +4,10 @@
       "numero": "01",
       "titre": "Votre journée",
       "plans": [
-        { "clip": "02-connexion.mp4", "debut": 11.2, "duree": 5, "titre": "Un seul compte", "sousTitre": "Votre identifiant HESTIM, et l’application s’ouvre sur votre journée.", "zoom": { "x": 0.45, "y": 0, "echelle": 1.28, "a": -1, "b": 6 }, "point": null },
+        { "clip": "02-connexion.mp4", "debut": 11.2, "duree": 5, "titre": "Un seul compte", "sousTitre": "Votre identifiant HESTIM, et l’application s’ouvre sur votre journée.", "zoom": null, "point": null, "masque": { "x": 0.15, "y": 0.772, "l": 0.7, "h": 0.036, "couleur": "#F0F4F8" } },
         { "clip": "03-aujourdhui.mp4", "debut": 16, "duree": 6.5, "titre": "Aujourd’hui", "sousTitre": "Le cours du moment, sa salle, l’enseignant et les changements récents.", "zoom": null, "point": null },
         { "clip": "04-notification.mp4", "debut": 6.5, "duree": 7, "titre": "Prévenu à temps", "sousTitre": "Un examen planifié, une salle qui change : vous le savez tout de suite.", "zoom": null, "point": null, "banniere": { "titre": "Examen planifié : Bases de données", "texte": "Mardi 22 décembre, 9 h, amphi B.", "a": 2.5, "appli": "HESTIM Planner" } },
-        { "clip": "05-alertes.mp4", "debut": 3.5, "duree": 7.5, "titre": "Les alertes", "sousTitre": "Toutes les nouvelles de l’école, rangées par jour.", "zoom": { "x": 0.5, "y": 0.76, "echelle": 1.35, "a": 0, "b": 2.4 }, "point": { "x": 0.93, "y": 0.12, "a": 2.8 } },
+        { "clip": "05-alertes.mp4", "debut": 3.5, "duree": 7.5, "titre": "Les alertes", "sousTitre": "Toutes les nouvelles de l’école, rangées par jour.", "zoom": null, "point": { "x": 0.93, "y": 0.12, "a": 2.8 } },
         { "clip": "06-planning.mp4", "debut": 9, "duree": 7.5, "titre": "Votre planning", "sousTitre": "La semaine en un coup d’œil, et le détail de chaque séance.", "zoom": null, "point": { "x": 0.61, "y": 0.44, "a": 2.2 } }
       ]
     },

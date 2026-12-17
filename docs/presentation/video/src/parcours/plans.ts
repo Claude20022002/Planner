@@ -6,6 +6,7 @@ export type Point = { x: number; y: number; a: number };
 // appli : nom affiché en tête de la bannière (« Planner » par défaut).
 export type Banniere = { titre: string; texte: string; a: number; appli?: string };
 // Seconde prise qui recouvre la première par un volet, à l’instant a (changement d’établissement).
+export type Masque = { x: number; y: number; l: number; h: number; couleur: string };
 export type Relais = { clip: string; debut: number; a: number };
 export type Etape = {
   clip: string;
@@ -18,6 +19,8 @@ export type Etape = {
   point: Point | null;
   banniere?: Banniere;
   relais?: Relais;
+  // Rectangle de la couleur du fond, posé sur un détail à cacher (fractions de l’écran).
+  masque?: Masque;
 };
 
 export const enImages = (secondes: number) => Math.round(secondes * FPS);

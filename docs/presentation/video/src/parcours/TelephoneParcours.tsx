@@ -60,6 +60,13 @@ export const TelephoneParcours = ({ etape, source, sourceRelais, vertical }: {
             </AbsoluteFill>
           </Sequence>
         )}
+        {source && etape.masque && (
+          <div style={{
+            position: "absolute", left: `${etape.masque.x * 100}%`, top: `${etape.masque.y * 100}%`,
+            width: `${etape.masque.l * 100}%`, height: `${etape.masque.h * 100}%`,
+            background: etape.masque.couleur,
+          }} />
+        )}
         {source && point && progressionToucher >= 0 && progressionToucher < 1 && (
           <div style={{
             position: "absolute", top: `${point.y * 100}%`, left: `${point.x * 100}%`,
