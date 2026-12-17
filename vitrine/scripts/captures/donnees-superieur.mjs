@@ -18,6 +18,9 @@ const NOMS = {
     aCorriger: 'Travaux de mesure, 2 séances restent à placer. La salle de travaux pratiques est déjà prise sur ce créneau.',
     motif: 'Atelier de la filière.',
     module: 'Travaux de mesure',
+    campus: ['Campus Centre', 'Campus Nord', 'Campus Sud'],
+    adresse: 'Adresse de démonstration',
+    engagement: 'Jury dans un autre établissement.',
   },
   en: {
     ecole: 'Demo school',
@@ -30,6 +33,9 @@ const NOMS = {
     aCorriger: 'Measurement lab, 2 sessions still need a slot. The lab room is already taken for this slot.',
     motif: 'Programme workshop.',
     module: 'Measurement lab',
+    campus: ['City Centre campus', 'North campus', 'South campus'],
+    adresse: 'Demonstration address',
+    engagement: 'Exam board at another school.',
   },
   ar: {
     ecole: 'مدرسة للعرض',
@@ -42,6 +48,9 @@ const NOMS = {
     aCorriger: 'أعمال القياس، حصتان بقيتا بلا مكان. قاعة الأعمال التطبيقية محجوزة في هذا الحيز.',
     motif: 'ورشة المسار.',
     module: 'أعمال القياس',
+    campus: ['حرم الوسط', 'حرم الشمال', 'حرم الجنوب'],
+    adresse: 'عنوان للعرض',
+    engagement: 'لجنة امتحان في مؤسسة أخرى.',
   },
 };
 
@@ -94,6 +103,30 @@ export function creerDemo(langue) {
   const etudiant = {
     id_user: 11, prenom: 'Inès', nom: 'Morel', email: 'etudiant@example.test', role: 'etudiant',
   };
+  // VIT-30 : l'enseignante vacataire des disponibilités, et les trois campus avec leurs temps de trajet
+  const vacataire = {
+    id_user: 2, prenom: 'Camille', nom: 'Arden', email: 'enseignant@example.test', role: 'enseignant', statut: 'vacataire',
+  };
+  const campus = t.campus.map((nom, i) => ({
+    id_campus: i + 1, code: ['CEN', 'NOR', 'SUD'][i], nom, adresse: `${t.adresse} ${i + 1}`, nb_salles: [18, 9, 6][i], actif: true,
+  }));
+  const trajets = {
+    defaut_minutes: 30,
+    trajets: [
+      { id_campus_a: 1, id_campus_b: 2, minutes: 25 },
+      { id_campus_a: 1, id_campus_b: 3, minutes: 40 },
+      { id_campus_a: 2, id_campus_b: 3, minutes: 45 },
+    ],
+  };
+  const jourCreneau = (id, jour, debut, fin) => ({ id_creneau: id, jour_semaine: jour, heure_debut: debut, heure_fin: fin, variante: 'normale' });
+  const S2 = { date_debut: '2027-02-01', date_fin: '2027-06-30' };
+  const disponibilites = [
+    { id_disponibilite: 1, ...S2, disponible: true, preference: 'prefere', creneau: jourCreneau(1, 'lundi', '09:00:00', '10:30:00') },
+    { id_disponibilite: 2, ...S2, disponible: true, preference: 'neutre', creneau: jourCreneau(2, 'lundi', '10:30:00', '12:00:00') },
+    { id_disponibilite: 3, ...S2, disponible: true, preference: 'eviter', creneau: jourCreneau(3, 'mercredi', '14:00:00', '15:30:00') },
+    { id_disponibilite: 4, date_debut: '2027-03-11', date_fin: '2027-03-11', disponible: false, preference: 'neutre',
+      raison_indisponibilite: t.engagement, creneau: jourCreneau(4, 'jeudi', '09:00:00', '10:30:00') },
+  ];
   const profil = { role: 'admin' };
   const rapport = {
     id_snapshot: 3,
@@ -154,6 +187,8 @@ export function creerDemo(langue) {
     raison: t.raison,
     report: langue === 'ar' ? 'مقبولة' : langue === 'en' ? 'Approved' : 'Approuvée',
     appel: ['Inès', langue === 'ar' ? 'المناداة' : langue === 'en' ? 'Roll call' : 'Appel'],
+    campus: [t.campus[0], t.campus[2]],
+    disponibilites: t.engagement,
     ...preuvesPages(langue),
   };
   return {
@@ -163,7 +198,7 @@ export function creerDemo(langue) {
       if (chemin === '/api/etablissement') {
         return { nom: t.ecole, nom_court: 'Planner', produit: 'Planner', logo: null, modele_edt: 'planner' };
       }
-      if (chemin === '/api/auth/me') return { user: profil.role === 'etudiant' ? etudiant : admin };
+      if (chemin === '/api/auth/me') return { user: { etudiant, enseignant: vacataire }[profil.role] ?? admin };
       if (chemin === '/api/auth/csrf-token') return { csrfToken: 'demonstration' };
       if (chemin === '/api/calendrier/annees') return annees;
       if (chemin.startsWith('/api/filieres')) return pageDe([filiere]);
@@ -176,6 +211,9 @@ export function creerDemo(langue) {
       if (chemin.startsWith('/api/demandes-report')) return pageDe([demande]);
       if (chemin.startsWith('/api/notifications/')) return [];
       if (chemin.startsWith('/api/presences/seances/')) return appel;
+      if (chemin === '/api/campus/trajets') return trajets;
+      if (chemin === '/api/campus') return campus;
+      if (chemin.startsWith('/api/disponibilites/enseignant/')) return disponibilites;
       if (chemin === '/api/quiz/config') return { actif: false };
       const page = reponsePage(chemin, langue);
       if (page !== null) return page;

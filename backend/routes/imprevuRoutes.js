@@ -1,3 +1,4 @@
+// Rôle : routes des imprévus (/api/imprevus) : proposer des créneaux, gérer les absences, remplacements, salles et journées pour l'administration.
 import express from "express";
 import {
     creneauxPourReservation,

@@ -1,3 +1,4 @@
+// Rôle : routes des quiz IA (/api/quiz-ia) : vérifier la disponibilité, générer des quiz, relire les brouillons et les créer dans ClassQuiz.
 import express from "express";
 import { lireDepot } from "../utils/depotFichier.js";
 import { authenticateToken, requireRole } from "../middleware/index.js";

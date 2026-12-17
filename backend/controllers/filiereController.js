@@ -2,6 +2,8 @@ import { Filiere, ResponsableFiliere, Users } from "../models/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { getPaginationParams, createPaginationResponse } from "../utils/paginationHelper.js";
 import { pick } from "../utils/validationHelper.js";
+import { ErreurMetier } from "../services/planning/enseignements.js";
+import { estCompteGere } from "../services/habilitations/roles.js";
 
 /**
  * Contrôleur pour les filières
@@ -127,12 +129,20 @@ export const ajouterResponsable = asyncHandler(async (req, res) => {
     if (!user || user.role !== "enseignant") {
         return res.status(400).json({ message: "Erreur de validation", error: "Le responsable doit être un enseignant" });
     }
+    // Un compte géré tient ses rôles de l'attribution (ADM-01) : cette route ne les réécrit pas
+    if (await estCompteGere(user.id_user)) {
+        throw new ErreurMetier("Les rôles de ce compte sont attribués : nommez-le responsable depuis l'écran des rôles", 409, "compte_gere");
+    }
     const [, cree] = await ResponsableFiliere.findOrCreate({ where: { id_user: user.id_user, id_filiere: filiere.id_filiere } });
     res.status(cree ? 201 : 200).json({ message: `${user.prenom} ${user.nom} est responsable de ${filiere.code_filiere}` });
 });
 
 // 🗑️ Retirer un responsable
 export const retirerResponsable = asyncHandler(async (req, res) => {
+    // Même règle qu'à la nomination : le miroir d'un compte géré ne s'écrit pas par l'ancien chemin
+    if (await estCompteGere(req.params.idUser)) {
+        throw new ErreurMetier("Les rôles de ce compte sont attribués : retirez-le depuis l'écran des rôles", 409, "compte_gere");
+    }
     const supprimes = await ResponsableFiliere.destroy({ where: { id_filiere: req.params.id, id_user: req.params.idUser } });
     if (!supprimes) return res.status(404).json({ message: "Responsable non trouvé", error: "Cet enseignant n'est pas responsable de la filière" });
     res.json({ message: "Responsable retiré" });

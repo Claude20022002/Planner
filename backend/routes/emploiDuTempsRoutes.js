@@ -1,3 +1,4 @@
+// Rôle : routes des emplois du temps (/api/emplois-du-temps) : lire les séances, préparer le mois et générer le planning.
 import express from "express";
 import {
     getEmploiDuTempsEnseignant,
@@ -11,11 +12,24 @@ import { requireGroupAccess, requireSelfOrStaff } from "../middleware/accessMidd
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { requireRole } from "../middleware/roleMiddleware.js";
 import { seancesDeLEtudiant } from "../services/planning/monEmploiDuTemps.js";
+import { edtEnseignantMobile } from "../services/planning/edtEnseignant.js";
 import { aujourdhui } from "../services/planning/affectationRules.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { getEdtMensuel } from "../controllers/preparationController.js";
 
 const router = express.Router();
+
+// 📱 GET /api/emplois-du-temps/enseignant/moi?du=&au= — l'enseignant connecté (application mobile,
+// MOB-02) : même forme que `/moi`, annulées comprises, co-enseignement compris, `peut_appeler` par
+// séance. Déclarée AVANT `/enseignant/:id`, sinon « moi » serait lu comme un identifiant.
+router.get(
+    "/enseignant/moi",
+    authenticateToken,
+    requireRole("enseignant"),
+    planification(async (req, res) => {
+        res.json(await edtEnseignantMobile(req.user, { du: req.query.du, au: req.query.au, aujourdhui: aujourdhui() }));
+    })
+);
 
 // 📅 GET /api/emplois-du-temps/enseignant/:id - Emploi du temps d'un enseignant (lui-même ou admin)
 router.get(

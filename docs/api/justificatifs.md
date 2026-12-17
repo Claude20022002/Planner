@@ -32,7 +32,8 @@ Absences constatées à l'appel (séance passée, non annulée, appel fermé, au
 
 ```json
 { "data": [ {
-  "id_affectation": 12, "date": "2026-03-02", "heure_debut": "08:30", "heure_fin": "10:30", "cours": "Algorithmique",
+  "id_affectation": 12, "date": "2026-03-02", "heure_debut": "08:30", "heure_fin": "10:30",
+  "cours": "Algorithmique", "type_seance": "TD",
   "etat": "refusee", "peut_deposer": true, "peut_deposer_jusqu_au": "2026-03-27",
   "id_justificatif": 4, "motif_refus": "Pièce incomplète"
 } ] }
@@ -42,6 +43,10 @@ Absences constatées à l'appel (séance passée, non annulée, appel fermé, au
 lu, jamais un statut de l'appel : le taux de présence ne change pas. Délai : **15 jours** après la séance ;
 après un refus, **7 jours** de plus (ou le délai normal s'il court encore). `motif_refus` n'est rendu que
 sur une absence refusée, à l'étudiant seul.
+
+`type_seance` vaut `CM`, `TD`, `TP` ou `Projet`. C'est le type de la composante de l'enseignement de la
+séance ; à défaut, `Cours.type_cours` lorsqu'il est exactement l'une de ces quatre valeurs ; sinon `null`.
+Le guichet (`GET /guichet/absences`) rend le même champ.
 
 ## Dépôt : `POST /?seances=12,13`
 

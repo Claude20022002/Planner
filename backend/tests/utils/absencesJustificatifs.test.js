@@ -1,11 +1,11 @@
-import { etatAbsence } from "../../services/absences/etatAbsence.js";
+import { etatAbsence, typeSeanceDe } from "../../services/absences/etatAbsence.js";
 import { pdfActif } from "../../services/absences/fichier.js";
 import { echeanceFichier, fichierEchu, limiteDepot, plusJours } from "../../services/absences/regles.js";
 import { lireSeances } from "../../services/absences/depot.js";
 
 /**
- * Règles pures des justificatifs d'absence (VSC-03a, plan § 4) : l'état d'une absence, les délais,
- * l'échéance du fichier, le PDF actif et la liste des absences d'un dépôt. Dates fictives.
+ * Règles pures des justificatifs d'absence (VSC-03a) : l'état d'une absence, le type de séance,
+ * les délais, l'échéance du fichier, le PDF actif et la liste des absences d'un dépôt. Dates fictives.
  */
 
 const SEANCE = "2026-03-02";
@@ -28,6 +28,23 @@ describe("état d'une absence", () => {
         expect(etatAbsence({ date: SEANCE, ligne: ligne(false), decideLe: decision }, "2026-03-28").peut_deposer).toBe(false);
         // Refus rapide : le délai normal de 15 jours court plus longtemps que les 7 jours
         expect(etatAbsence({ date: SEANCE, ligne: ligne(false), decideLe: "2026-03-03" }, "2026-03-17").peut_deposer).toBe(true);
+    });
+});
+
+describe("type de séance", () => {
+    test("une séance de TD prend le type de sa composante", () => {
+        expect(typeSeanceDe({ enseignement: { composante: { type: "TD" } }, cours: { type_cours: "CM" } })).toBe("TD");
+    });
+
+    test("sans composante, le repli est type_cours s'il vaut CM, TD, TP ou Projet", () => {
+        expect(typeSeanceDe({ enseignement: null, cours: { type_cours: "TP" } })).toBe("TP");
+        expect(typeSeanceDe({ cours: { type_cours: "Projet" } })).toBe("Projet");
+    });
+
+    test("un texte libre, ou aucun type, donne null", () => {
+        expect(typeSeanceDe({ cours: { type_cours: "Séminaire" } })).toBeNull();
+        expect(typeSeanceDe({ enseignement: { composante: { type: "atelier" } }, cours: { type_cours: "cours magistral" } })).toBeNull();
+        expect(typeSeanceDe({})).toBeNull();
     });
 });
 

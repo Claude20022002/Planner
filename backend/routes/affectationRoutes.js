@@ -1,3 +1,4 @@
+// Rôle : routes des affectations (/api/affectations) : lire, vérifier, créer, modifier ou supprimer les séances.
 import express from "express";
 import {
     getAllAffectations,

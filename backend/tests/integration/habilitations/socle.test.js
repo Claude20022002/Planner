@@ -102,6 +102,21 @@ describe("attribution", () => {
         expect(await roles(autre.id_user)).toEqual(["enseignant"]);
     });
 
+    test("un compte géré ne change pas Users.role par l'ancien formulaire (409 role_gere)", async () => {
+        const compte = await createUser("enseignant");
+        await remplacerRoles(admin, compte.id_user, {
+            roles: ["enseignant", "resp_planification"],
+            portees: [{ role: "resp_planification", type: "ecole" }],
+        });
+        const client = await loginAs(admin);
+        const change = await client.send("put", `/api/users/${compte.id_user}`, { nom: "Nouveau", role: "admin" });
+        expect([change.status, change.body.code]).toEqual([409, "role_gere"]);
+        expect((await Users.findByPk(compte.id_user)).role).toBe("enseignant");
+        // Un rôle identique reste accepté : le formulaire renvoie l'objet entier
+        const identique = await client.send("put", `/api/users/${compte.id_user}`, { nom: "Nouveau", role: "enseignant" });
+        expect(identique.status).toBe(200);
+    });
+
     test("le dernier administrateur système actif est gardé (409 dernier_admin_systeme)", async () => {
         // Un administrateur système actif qui agit sur un autre compte compte lui-même : la règle
         // protège la désactivation programmée (sans acteur) et les lots de comptes

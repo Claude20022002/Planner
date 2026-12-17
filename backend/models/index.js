@@ -20,7 +20,11 @@ Signalement.belongsTo(Question, { as: "fil", foreignKey: "id_question", constrai
  * L'établissement par défaut est celui de config/db.js, avec les modèles de definitions.js : c'est
  * l'école d'aujourd'hui, utilisée hors contexte tant que le mode strict est éteint.
  */
-definirParDefaut({ nom: "defaut", sequelize, modeles: { ...definitions, ...appelHorsLigne, ...lecturesSupports, ...placementsExamen, ...questionsClasse } });
+const { modelesEvaluation, ...modeles } = definitions;
+definirParDefaut({
+    nom: "defaut", sequelize,
+    modeles: { ...modeles, ...modelesEvaluation, ...appelHorsLigne, ...lecturesSupports, ...placementsExamen, ...questionsClasse },
+});
 
 export const Users = resolveur("Users");
 export const User = resolveur("User");
@@ -145,3 +149,19 @@ export const ProjetFiliere = resolveur("ProjetFiliere");
 export const JalonProjetFiliere = resolveur("JalonProjetFiliere");
 export const CibleProjetFiliere = resolveur("CibleProjetFiliere");
 export const FichierProjetFiliere = resolveur("FichierProjetFiliere");
+export const ContexteEvaluation = resolveur("ContexteEvaluation");
+export const MaquetteEvaluation = resolveur("MaquetteEvaluation");
+export const ModuleEvaluation = resolveur("ModuleEvaluation");
+export const EpreuveEvaluation = resolveur("EpreuveEvaluation");
+export const UniteEvaluation = resolveur("UniteEvaluation");
+export const TypeEpreuveEvaluation = resolveur("TypeEpreuveEvaluation");
+export const EpreuvePublieeEvaluation = resolveur("EpreuvePublieeEvaluation");
+export const InscriptionEvaluation = resolveur("InscriptionEvaluation");
+export const InscriptionModuleEvaluation = resolveur("InscriptionModuleEvaluation");
+export const MandatEvaluation = resolveur("MandatEvaluation");
+export const MembreJuryEvaluation = resolveur("MembreJuryEvaluation");
+export const NoteEvaluation = resolveur("NoteEvaluation");
+export const HistoriqueEvaluation = resolveur("HistoriqueEvaluation");
+export const PublicationEvaluation = resolveur("PublicationEvaluation");
+export const ResultatEvaluation = resolveur("ResultatEvaluation");
+export const ReleveEvaluation = resolveur("ReleveEvaluation");
