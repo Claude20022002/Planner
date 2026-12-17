@@ -169,7 +169,7 @@ const emettre = async (user, donnees, transaction) => {
     return presenterDocument(await creerDocumentScelle(user, modele, donnees, { transaction }), { admin: true });
 };
 
-export const emettreDocument = (user, donnees = {}, { transaction = null } = {}) => {
+export const emettreDocument = async (user, donnees = {}, { transaction = null } = {}) => {
     exigerAdmin(user);
     return emettre(user, donnees, transaction);
 };
