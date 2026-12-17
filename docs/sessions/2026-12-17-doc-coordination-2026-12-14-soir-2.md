@@ -33,6 +33,7 @@ Complet par rapport à la mission (repère par `id_affectation`, verrou, séance
 
 ## Reste à faire
 
+1. **#530 corrigée** (`22b8c8e4`) : `emettreDocument` avait perdu `async`, le refus partait en exception synchrone et le test `documentsDeuxEcoles` échouait ; à pousser, puis fusion à CI verte. **QJE-14f visé** (22 h 15) ; **QJE-14a confié à l'agent de Cursor** (plan court, `doc/qje-14a-plan-court`, dossier `qje-14a-plan`, 22 h 33).
 1. **Retour sur une séance remplacé** (chef, 21 h 10) par des questionnaires d'évaluation (matière ou module, enseignant ou école), créés par la scolarité ou l'enseignant : avenant **QJE-14f** confié à Codex à 21 h 12 (plan seul, `doc/qje-14-evaluation-enseignements`, dossier `qje-14-evaluation`) ; 0123 réaffectée. Le lot serveur du retour par séance s'est arrêté sans code. **Le chef** : répondre aux six questions de l'étude Odoo ; pousser et ouvrir les PR ci-dessous ; transmettre le message d'Alexis.
 2. Ordre des fusions : #540, puis #539, puis `chore/mob-ab-c-avec-main` (commit de fusion), puis `fix/mob-02-role-accueil` dans `feat/mob-02-ecrans`, puis #544.
 3. Essai MOB-01 sur l'Android du chef (APK de MOB-03, trois ouvertures à froid) ; après #541 les notes par unité ; après #530 le lot C de DOC-03.
@@ -48,6 +49,8 @@ git -C '..\travaux-planner\mob-ab-c-avec-main' push -u origin chore/mob-ab-c-ave
 git -C '..\travaux-planner\qua-verifier-sensible' push -u origin chore/qua-verifier-sensible
 git -C '..\travaux-planner\edt-donnees-terrain-odoo' push -u origin etude/edt-donnees-terrain-odoo
 git -C '..\travaux-planner\iag-02-contexte' push -u origin doc/iag-02-contexte-relances
+git -C '..\travaux-planner\doc-03-avenant-1-code' push origin feat/doc-03-avenant-1
+git -C '..\travaux-planner\qje-14-evaluation' push -u origin doc/qje-14-evaluation-enseignements
 gh pr create --base feat/mob-02-ecrans --head fix/mob-02-role-accueil --title "MOB-02 : rôle de l'enseignant hors réseau, accueil sans les routes de l'étudiant" --fill
 gh pr create --base feat/mob-ab-c --head chore/mob-ab-c-avec-main --title "Fusion de main dans feat/mob-ab-c : route de l'enseignant (#523)" --fill
 gh pr create --base main --head chore/qua-verifier-sensible --title "QUA : garde-fou du dépôt public (secrets, données réelles, archives)" --fill
