@@ -1,0 +1,65 @@
+// Partage le budget, les compteurs de recherche et les instantanés des améliorations.
+import java.util.ArrayList;
+import java.util.List;
+import java.util.SplittableRandom;
+
+final class Execution {
+    record Point(double temps, long cout) {}
+
+    final Etat etat;
+    final SplittableRandom hasard;
+    final List<Point> trajectoire = new ArrayList<>();
+    final boolean statistiques;
+    private final Controle controle;
+    private final long intervalle, maximum, echeance, depart;
+    long coups, evaluations, coupsRecuit, acceptations, moyen = Long.MAX_VALUE, cout = Long.MAX_VALUE;
+    int restantes;
+    int[] meilleursC, meilleuresS;
+
+    Execution(Etat etat, long graine, long maximum, long intervalle, double secondes, long lancement, boolean statistiques) {
+        this.etat = etat;
+        this.statistiques = statistiques;
+        hasard = new SplittableRandom(graine);
+        controle = intervalle > 0 ? new Controle(etat.d) : null;
+        this.maximum = maximum;
+        this.intervalle = intervalle;
+        depart = System.nanoTime();
+        echeance = Double.isFinite(secondes) ? lancement + (long)(secondes * 1e9) : Long.MAX_VALUE;
+    }
+
+    boolean continuer() {
+        return coups < maximum && System.nanoTime() < echeance;
+    }
+
+    boolean dernieresSecondes(int secondes) {
+        return echeance != Long.MAX_VALUE && echeance - System.nanoTime() <= secondes * 1_000_000_000L;
+    }
+
+    void avancer() {
+        coups++;
+        if (controle != null && coups % intervalle == 0) controle.verifier(etat, coups);
+    }
+
+    void conserver() {
+        long niveau = etat.moyen(), candidat = etat.cout();
+        if (niveau > moyen || niveau == moyen && candidat >= cout) return;
+        moyen = niveau;
+        cout = candidat;
+        meilleursC = etat.creneau.clone();
+        meilleuresS = etat.salle.clone();
+        trajectoire.add(new Point(temps(), cout));
+    }
+
+    /** Remplace le meilleur témoin sans condition de coût (passe finale de la marge). */
+    void remplacer() {
+        moyen = etat.moyen();
+        cout = etat.cout();
+        meilleursC = etat.creneau.clone();
+        meilleuresS = etat.salle.clone();
+        trajectoire.add(new Point(temps(), cout));
+    }
+
+    double temps() {
+        return (System.nanoTime() - depart) * 1e-9;
+    }
+}
