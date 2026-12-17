@@ -56,3 +56,14 @@ public/parcours/ ; le manifeste fait 87,1 s et les deux MP4 sont rendus dans out
 Applique les retours du chef sur le montage, rends avec npm run render:parcours
 (émulateur fermé), vérifie la durée et la lisibilité, puis commite en local.
 ```
+
+## Suite du 17 décembre (matin) · présentation HESTIM
+
+Demande du chef : une vidéo pour HESTIM seulement, de 1 min 50 à 2 min, qui présente l'application et ce dont elle dispose, avec des écrans qui passent plus lentement et une autre musique. Ses choix : 16:9 seulement ; titres et légendes, sans voix ; musique « Crying Sea » de Mixkit ; découpage en quatre chapitres retenu ; tuile Absences à régler avant le tournage.
+
+- **Tuile Absences** : ce n'était pas un défaut. Le serveur de démonstration tournait avec les justificatifs éteints (`JUSTIFICATIFS_ACTIFS`), et l'application cache alors la tuile, comme prévu. Le serveur de démonstration a été relancé avec ce réglage allumé. Il reste un petit clignotement : la tuile s'affiche pendant le sondage, avant de se cacher quand la fonction est éteinte.
+- **Tournage** : 27 prises, de 9 h 20 à 9 h 45 sur l'émulateur, avec l'application de la version C (`feat/mob-ab-c` + #540 + #539) et le serveur de `main`. La base de démonstration était aux couleurs de HESTIM ; elle a été sauvegardée avant, puis remise sur Campus Nova après le tournage. Le mot de passe est tapé hors enregistrement. Le serveur de `main` a appliqué la migration 0122 à la base de démonstration (sauvegarde dans `prive\demo-mobile\sauvegardes\`).
+- **Montage** : composition `PresentationHestim` (`src/hestim/`), 16 plans en 4 chapitres, 120,2 s, fondus de 0,5 s. Voir [HESTIM.md](../presentation/video/HESTIM.md). Rendu : `out/presentation-hestim.mp4` (1920 × 1080, h264 + aac, 15,3 Mo), vérifié sur planches d'images (connexion, bannière, stages).
+- Non montrés : Documents (rien à demander avant DOC-03), Finance (« Bientôt »), Idées (liste vide).
+
+Prompt de reprise : reprendre `mkt/vid-parcours-application` dans `..\travaux-planner\vid-parcours-application`, lire `docs/presentation/video/HESTIM.md`, appliquer les retours du chef dans `src/hestim/hestim.json`, puis rendre avec `npm run render:hestim`, émulateur fermé.
