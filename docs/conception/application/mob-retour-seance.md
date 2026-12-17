@@ -6,10 +6,32 @@
 | Branche | `doc/mob-retour-seance`, base `feat/mob-ab-c` (`44f0f793`) |
 | Rédigé par | Codex, le 16 décembre 2026 |
 | **Validé** | Claude20022002, le 17 décembre 2026 à 8 h 03 : les huit propositions du § 12 retenues telles quelles |
+| **Avenant 1 visé** | Claude20022002, le 17 décembre 2026 vers 20 h 47 : avec les trois modifications du coordinateur (section « Visa de l’avenant 1 ») ; A1 à A4 retenues telles que proposées |
 
 ## Avenant 1 (17 déc.) : fin de collecte publiée
 
 **Proposition à viser par le chef.** Le 17 décembre vers 10 h 35, le chef a retenu l’option A dans `docs/plan/decisions.md`. Elle fixe la fin de collecte de la première publication et ferme la collecte quand cette fin est inconnue. Le coordinateur a communiqué le numéro 0123. Le visa demandé ici porte sur le contrat de stockage, les transactions de publication et la reprise des séances existantes.
+
+### Visa de l’avenant 1 (chef, 17 déc., vers 20 h 47)
+
+Le chef vise l’avenant avec les trois modifications ci-dessous. **Elles priment sur le reste de l’avenant** (§ 4 points 1 à 4, § 5, § 8, § 9) partout où il les contredit. A1, A2, A3 et A4 sont retenues telles que proposées.
+
+1. **Pas de verrou de planification pour les retours.** L’envoi d’un retour, la lecture de l’état par l’étudiant, la synthèse et la purge ne prennent jamais `prendreVerrouPlanning` : un étudiant n’attend pas la fin d’une génération. Le repère ne change plus une fois écrit (aucune mise à jour, seulement la suppression en cascade) ; il se lit dans la transaction de travail de l’école. La synchronisation à la clôture passe par **la ligne du repère** : l’envoi la lit `FOR SHARE` et lit l’horloge après ce verrou ; la première synthèse et la purge la lisent `FOR UPDATE`. Ordre des verrous de ligne : `FinsCollecteSeance`, puis `RetoursSeanceParticipations`, puis `RetoursSeance`. Le verrou de tâche périodique de la purge, s’il existe, se prend avant la transaction.
+2. **Capture dans la transaction qui écrit la publication, sans refondre la publication.** Le repère s’écrit par `INSERT IGNORE` (ou équivalent sur la clé primaire) **dans la même transaction que l’écriture de `EnvoiEdt`**, sous les verrous que cette écriture prend déjà : publication et republication du mois (`lignesDuMois` et l’écriture de `envoiEdt.js`) et publication ponctuelle (`publierSeance`). La première transaction validée gagne ; une publication qui échoue n’écrit aucun repère. **Aucune écriture EDT ne sort de `notifierChangementSeance`** ; les contrôleurs, reports, imprévus, désactivation, créneaux, événements et horaires saisonniers ne changent pas. Le repère se calcule sur la ligne EDT réellement écrite, jamais sur la projection en lecture.
+3. **A1 : toutes les affectations présentes à la bascule sont fermées.** 0123 leur insère un repère nul. Conséquence assumée : dans une école qui a planifié son semestre d’avance, la collecte ne s’ouvre qu’aux séances créées après la bascule, en pratique au semestre suivant.
+
+**Fichiers de la réalisation serveur** (remplace le périmètre élargi du § 5) :
+
+| Fichiers | Objet |
+|---|---|
+| `backend/migrations/0123-fins-collecte-seance.js`, `backend/models/{FinCollecteSeance,index}.js` | Table, contrainte des deux colonnes, repères nuls à la bascule, retour arrière |
+| `backend/services/calendrier/finCollecte.js` (nouveau), `backend/services/calendrier/{envoiEdt,versionPubliee}.js` | Calcul de l’instant (fuseau de l’école, A4) et `INSERT IGNORE` dans la transaction de l’écriture de `EnvoiEdt` ; ajouts ciblés |
+| `backend/routes/retourSeanceRoutes.js`, `backend/app.js`, `backend/services/retoursSeance/{droits,envoi,synthese,conservation}.js`, `backend/services/habilitations/matrice.js` | API du § 3, fermée par défaut (interrupteur serveur éteint), synthèse et purge selon le visa |
+| `backend/services/taches/periodiques.js`, `backend/middleware/loggerMiddleware.js` | Purge à l’échéance, journaux sans contenu ni identifiant de réponse |
+| `backend/tests/integration/{finsCollecteSeanceMigration,finsCollecteSeancePublication,retoursSeance}.test.js` et tests unitaires voisins | Tests du § 8 ramenés au périmètre : bascule et repères nuls ; première publication mensuelle et ponctuelle ; republication et report sans changement du repère ; deux publications concurrentes, un seul repère ; publication en échec, aucun repère ; horaires saisonniers et A4 ; envoi contre première synthèse sur la ligne du repère ; isolation entre écoles et rôles |
+| `docs/conformite/registre-traitements.md`, [fiche du module](../../plan/modules/MOB-application.md) | Registre (T-06) et module à la réalisation |
+
+Web et application mobile : hors de ce lot, attribués plus tard par le coordinateur.
 
 ### Repère et identité
 
@@ -66,7 +88,7 @@ Les trois routes exigent une session, contrôlent l’activation et répondent `
 
 ## 4. Écriture et lecture
 
-**Avenant 1.** Réutiliser `prendreVerrouPlanning` et le modèle d’`ecrireStructure` dans [structurePlanifiee.js](../../../backend/services/planning/structurePlanifiee.js#L25). Le verrou MySQL nommé `<base>:planning` est pris sur la connexion porteuse avant d’ouvrir la transaction de travail de l’école via [`enTransaction`](../../../backend/models/acces.js#L11), puis libéré après validation ou annulation. La transaction d’[`enregistrerSeance`](../../../backend/services/planning/seances.js#L52) verrouille déjà la ligne `Affectations` en écriture. Aujourd’hui, ni les écritures mensuelles ni la [mise à jour ponctuelle](../../../backend/services/calendrier/versionPubliee.js#L56) ne partagent ce verrou. La transaction [`prevenir`](../../../backend/services/calendrier/envoiEdt.js#L100) porte sur les notifications.
+**Avenant 1** (points 1 à 4 remplacés par la modification 1 du visa pour les retours et par la modification 2 pour la publication). Réutiliser `prendreVerrouPlanning` et le modèle d’`ecrireStructure` dans [structurePlanifiee.js](../../../backend/services/planning/structurePlanifiee.js#L25). Le verrou MySQL nommé `<base>:planning` est pris sur la connexion porteuse avant d’ouvrir la transaction de travail de l’école via [`enTransaction`](../../../backend/models/acces.js#L11), puis libéré après validation ou annulation. La transaction d’[`enregistrerSeance`](../../../backend/services/planning/seances.js#L52) verrouille déjà la ligne `Affectations` en écriture. Aujourd’hui, ni les écritures mensuelles ni la [mise à jour ponctuelle](../../../backend/services/calendrier/versionPubliee.js#L56) ne partagent ce verrou. La transaction [`prevenir`](../../../backend/services/calendrier/envoiEdt.js#L100) porte sur les notifications.
 
 1. Prendre le verrou de planification à l’entrée, avant toute lecture qui décide de publier ou d’accepter un retour et avant tout verrou de ligne. Transmettre la transaction aux lectures des groupes, séances, créneaux, variantes et envois, ainsi qu’à leurs écritures concernées. Réutiliser la transaction passée par l’appelant dans les fonctions internes, sans reprendre le verrou. Pour une mutation qui republie, la modification de séance, la décision de report le cas échéant, le repère et le JSON publié valident ensemble. Les écritures liées d’une classe par mois sont atomiques. Les notifications et courriels existants partent après validation et hors verrou.
 2. Pour les chemins qui en ont besoin, prendre les verrous de ligne dans cet ordre après le verrou de planification. `Affectations` par identifiant croissant, puis `FinsCollecteSeance` dans le même ordre, puis `EnvoiEdt` par identifiant croissant pour les écritures, puis `RetoursSeanceParticipations` avant `RetoursSeance`. Reprendre le verrou `FOR UPDATE` sur l’affectation pour l’envoi et la purge. Ne pas remonter des tables de retours au planning avec un verrou déjà tenu. Si la purge utilise le verrou de tâche périodique, l’ordre est verrou de tâche, puis verrou de planification, puis transaction de travail. Les requêtes interactives ne prennent pas le verrou de tâche. Les lectures de droits et de portée suivent le même contexte et ont lieu avant de rendre l’état ou la synthèse.
@@ -100,7 +122,7 @@ sequenceDiagram
 
 ## 5. Fichiers prévus pour la mise en œuvre après visa
 
-**Avenant 1.** Le périmètre proposé s’étend aux points d’écriture EDT suivants, sous réserve de l’attribution des fichiers par le coordinateur au § 9.
+**Avenant 1** (remplacé par la liste de fichiers du visa). Le périmètre proposé s’étendait aux points d’écriture EDT suivants, sous réserve de l’attribution des fichiers par le coordinateur au § 9.
 
 | Fichiers | Objet | Taille visée |
 |---|---|---|
