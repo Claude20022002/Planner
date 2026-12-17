@@ -41,26 +41,16 @@ Complet par rapport à la mission (repère par `id_affectation`, verrou, séance
 
 ## Pour le chef de projet
 
+Vérifié à 22 h 49 : toutes les branches poussées sont à jour ; #539, #540, #541, #542, #543, #545 et #546 sont fusionnées (#546 par commit de fusion : deux parents, la route `enseignant/moi` est dans `feat/mob-ab-c`). PR ouvertes : #547, #548, #550 (CI en cours), #549 (sur #504), #544 (attend l'essai d'Alexis sur son téléphone), #457 (bloquée tant que #544 n'est pas fusionnée).
+
+#530 était en conflit avec `main` après #541 (VSC-08, `relevesAcademiques.js`). Le conflit est résolu sur la branche (7c30de65) : la projection des unités de VSC-08 et l'option `transaction` du lot A sont gardées toutes les deux. La suite unitaire du serveur passe (105 suites, 1333 tests). À pousser :
+
 ```powershell
-git -C '..\travaux-planner\coordination-2026-12-14-soir' push origin doc/coordination-2026-12-14-soir
-git -C '..\travaux-planner\mob-retour-seance-serveur' push origin feat/mob-retour-seance-serveur
-git -C '..\travaux-planner\mob-02-corrections' push -u origin fix/mob-02-role-accueil
-git -C '..\travaux-planner\mob-ab-c-avec-main' push -u origin chore/mob-ab-c-avec-main
-git -C '..\travaux-planner\qua-verifier-sensible' push -u origin chore/qua-verifier-sensible
-git -C '..\travaux-planner\edt-donnees-terrain-odoo' push -u origin etude/edt-donnees-terrain-odoo
-git -C '..\travaux-planner\iag-02-contexte' push -u origin doc/iag-02-contexte-relances
 git -C '..\travaux-planner\doc-03-avenant-1-code' push origin feat/doc-03-avenant-1
-git -C '..\travaux-planner\qje-14-evaluation' push -u origin doc/qje-14-evaluation-enseignements
-gh pr create --base feat/mob-02-ecrans --head fix/mob-02-role-accueil --title "MOB-02 : rôle de l'enseignant hors réseau, accueil sans les routes de l'étudiant" --fill
-gh pr create --base feat/mob-ab-c --head chore/mob-ab-c-avec-main --title "Fusion de main dans feat/mob-ab-c : route de l'enseignant (#523)" --fill
-gh pr create --base main --head chore/qua-verifier-sensible --title "QUA : garde-fou du dépôt public (secrets, données réelles, archives)" --fill
-gh pr create --base main --head etude/edt-donnees-terrain-odoo --title "Étude : emplois du temps réels d'une école sous Odoo" --fill
-gh pr create --base etude/iag-02-reajustement-cache --head doc/iag-02-contexte-relances --title "IAG-02 : contexte sans RAG, relance d'un enseignant par courriel, banc des modèles (questions 48 à 51)" --fill
+git -C '..\travaux-planner\coordination-2026-12-14-soir' push origin doc/coordination-2026-12-14-soir
 ```
 
-Caches de pytest des 14 anciens dossiers : retirés par le chef en administrateur (vérifié à 20 h 48, plus aucun dossier).
-
-`chore/mob-ab-c-avec-main` se fusionne par **« Create a merge commit »**, jamais par squash.
+Puis fusionner #530 quand sa CI est verte (squash, `--admin`). Ensuite : DOC-03 lot C et les notes par unité dans l'application (VSC-08), confiés à Cursor l'un après l'autre, après son plan court de QJE-14a.
 
 ## Prompt de reprise
 
@@ -68,12 +58,10 @@ Caches de pytest des 14 anciens dossiers : retirés par le chef en administrateu
 Tu es le coordinateur de Planner (skills coordination et relecture-branche).
 Lis AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, docs/plan/decisions.md
 et cette fiche (docs/sessions/2026-12-17-doc-coordination-2026-12-14-soir-2.md),
-sur doc/coordination-2026-12-14-soir. Priorités : (1) relire le plan de QJE-14f écrit par
-Codex (boîte, dossier qje-14-evaluation), le commiter à sa place et le soumettre
-au chef, avec les trois règles du 21 nov. qu'il contredit ;
-(2) les fusions dans l'ordre de la
-fiche (#540, #539, chore/mob-ab-c-avec-main par commit de fusion,
-fix/mob-02-role-accueil, #544) ; (3) l'essai MOB-01 sur l'Android du chef ;
+sur doc/coordination-2026-12-14-soir. Priorités : (1) relire le plan court de QJE-14a
+rendu par Cursor (boîte cursor\sortie, dossier qje-14a-plan) et le soumettre au chef
+(numéro de la migration 0084) ; (2) #530 (conflit résolu, à fusionner), puis #547,
+#548, #550, #549 ; #544 après l'essai d'Alexis ; (3) l'essai MOB-01 sur l'Android du chef ;
 (4) les réponses du chef aux six questions de l'étude Odoo
 (etude/edt-donnees-terrain-odoo). Les fichiers de l'école restent hors du dépôt.
 Ne jamais filmer la frappe d'un mot de passe ; aucun git push ; pas de co-auteur.
