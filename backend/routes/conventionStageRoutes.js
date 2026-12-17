@@ -1,3 +1,4 @@
+// Rôle : routes des conventions de stage (/api/conventions-stage) : créer, lire, modifier, déposer, signer, refuser ou supprimer une convention.
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";

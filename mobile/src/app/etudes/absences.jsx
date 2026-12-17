@@ -1,0 +1,208 @@
+// Rôle : absences de l'étudiant, lues sur le serveur, et dépôt d'un justificatif.
+import { useCallback, useRef, useState } from 'react';
+import { Alert, RefreshControl, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import { ErreurApi } from '../../api/client';
+import Ecran, { Message } from '../../board/Ecran';
+import { mettreEnForme } from '../../etudes/absences';
+import { dateCourte } from '../../etudes/format';
+import { diagrammesDepuisResume } from '../../etudes/diagrammesAbsences';
+import { phrasesEcran, peutReessayer } from '../../etudes/justificatifsC';
+import { mesAbsences, mesDepots, retirerDepot } from '../../justificatifs/api';
+import Diagrammes from '../../etudes/Diagrammes';
+import LigneAbsence from '../../etudes/LigneAbsence';
+import {
+  SEANCES_MAX, basculer as basculerSelection, cleErreur, cochable, fonctionFermee,
+} from '../../justificatifs/regles';
+import { useTheme } from '../../theme';
+import Appui from '../../ui/Appui';
+import BoutonEntete from '../../ui/BoutonEntete';
+import { couleursRoue } from '../../ui/rafraichir';
+import { SqueletteListe } from '../../ui/Squelette';
+import { revenirVersApplications } from '../../navigation/applications';
+
+const DEPART = { chargement: true, erreur: false, horsLigne: false, eteinte: false, rafraichit: false };
+
+export default function EcranAbsences() {
+  const router = useRouter();
+  const envoye = useLocalSearchParams().envoye === '1';
+  const { i18n, t } = useTranslation();
+  const { couleurs } = useTheme();
+  const { width, fontScale } = useWindowDimensions();
+  const margeBas = useSafeAreaInsets().bottom;
+  const tx = phrasesEcran(t, i18n.language);
+  const empile = width < 360 || (fontScale || 1) >= 2;
+  const eteinteRef = useRef(false);
+  const deja = useRef(false);
+  const [resume, setResume] = useState(null);
+  const [depots, setDepots] = useState([]);
+  const [selection, setSelection] = useState([]);
+  const [etat, setEtat] = useState(DEPART);
+  const [retrait, setRetrait] = useState(null);
+  const [message, setMessage] = useState('');
+
+  const charger = useCallback(async (silencieux) => {
+    if (eteinteRef.current) return;
+    setEtat((courant) => ({
+      ...courant,
+      chargement: !deja.current && !silencieux,
+      rafraichit: Boolean(silencieux),
+      erreur: false,
+      horsLigne: false,
+    }));
+    try {
+      const [liste, mes] = await Promise.all([mesAbsences(), mesDepots()]);
+      const forme = mettreEnForme(liste);
+      deja.current = true;
+      setResume(forme);
+      setDepots(mes);
+      setSelection((ids) => ids.filter((id) => forme.absences.some((absence) => absence.id === id && absence.peut_deposer)));
+      setEtat({ chargement: false, erreur: false, horsLigne: false, eteinte: false, rafraichit: false });
+    } catch (erreur) {
+      if (fonctionFermee(erreur)) {
+        eteinteRef.current = true;
+        setResume(null);
+        setDepots([]);
+        setEtat({ chargement: false, erreur: false, horsLigne: false, eteinte: true, rafraichit: false });
+        return;
+      }
+      const horsLigne = erreur instanceof ErreurApi && erreur.code === 'RESEAU';
+      setEtat({ chargement: false, erreur: !horsLigne, horsLigne, eteinte: false, rafraichit: false });
+    }
+  }, []);
+
+  useFocusEffect(useCallback(() => { charger(deja.current); }, [charger]));
+
+  const basculer = (absence) => {
+    if (!cochable(absence)) return;
+    if (!selection.includes(absence.id) && selection.length >= SEANCES_MAX) {
+      setMessage(tx.plafond);
+      return;
+    }
+    setMessage('');
+    setSelection((ids) => basculerSelection(ids, absence.id));
+  };
+
+  const executerRetrait = async (id) => {
+    setRetrait(id);
+    setMessage('');
+    try {
+      await retirerDepot(id);
+      await charger(true);
+    } catch (erreur) {
+      setMessage(t(`app.justificatifs.erreurs.${cleErreur(erreur)}`));
+    } finally {
+      setRetrait(null);
+    }
+  };
+
+  const demanderRetrait = (depot) => {
+    Alert.alert(tx.retirer, tx.retirerConfirme, [
+      { text: tx.garder, style: 'cancel' },
+      { text: tx.retirer, onPress: () => { executerRetrait(depot.id); } },
+    ]);
+  };
+
+  const surTirer = () => {
+    if (!peutReessayer(eteinteRef.current)) return;
+    charger(true);
+  };
+
+  const figures = resume ? diagrammesDepuisResume(resume) : null;
+  const vide = Boolean(resume && resume.totalAbsences === 0 && !etat.chargement && !etat.erreur && !etat.eteinte);
+  const peutJoindre = !etat.eteinte && selection.length > 0 && selection.length <= SEANCES_MAX;
+
+  return (
+    <Ecran
+      titre={tx.titre}
+      espaces={false}
+      retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => revenirVersApplications(router)} />}
+    >
+      <ScrollView
+        className="flex-1 bg-fond"
+        contentContainerStyle={{ paddingBottom: peutJoindre ? 24 : margeBas + 24, paddingHorizontal: 16, paddingTop: 16, gap: 12 }}
+        refreshControl={(
+          <RefreshControl refreshing={etat.rafraichit} onRefresh={surTirer} {...couleursRoue(couleurs)} />
+        )}
+      >
+        {envoye ? <Message>{tx.envoye}</Message> : null}
+        {etat.eteinte ? <Message>{tx.eteinte}</Message> : null}
+        {etat.horsLigne && !resume ? <Message>{tx.listeHorsLigne}</Message> : null}
+        {etat.chargement && !resume ? <SqueletteListe nombre={3} libelle={tx.chargement} /> : null}
+        {etat.erreur && !resume && peutReessayer(etat.eteinte) ? (
+          <View className="gap-3">
+            <Message>{tx.echec}</Message>
+            <Appui onPress={() => charger(false)} haptique accessibilityRole="button" accessibilityLabel={tx.reessayer} className="self-start rounded-pilule bg-accent px-4 py-3">
+              <Text className="font-demi text-base text-sur-accent">{tx.reessayer}</Text>
+            </Appui>
+          </View>
+        ) : null}
+        {message ? <Message>{message}</Message> : null}
+        {resume && !etat.eteinte ? (
+          <>
+            {vide ? <Message>{tx.vide}</Message> : null}
+            <Diagrammes figures={figures} tx={tx} langue={i18n.language} couleurs={couleurs} empile={empile} />
+            {resume.absences.some(cochable) ? (
+              <Text className="font-texte text-base text-lettre">{t('app.justificatifs.intro')}</Text>
+            ) : null}
+            {resume.absences.map((absence) => (
+              <LigneAbsence
+                key={absence.id}
+                absence={absence}
+                coche={selection.includes(absence.id)}
+                langue={i18n.language}
+                tx={tx}
+                onPress={() => basculer(absence)}
+              />
+            ))}
+            <Text className="font-demi text-base text-lettre">{tx.mesDepots}</Text>
+            {depots.length === 0 ? <Message>{tx.aucunDepot}</Message> : null}
+            {depots.map((depot) => {
+              const motif = depot.motif_refus ? String(depot.motif_refus) : '';
+              const date = dateCourte(depot.depose_le, i18n.language);
+              const nombre = t('app.justificatifs.absencesCouvertes', { count: depot.seances.length });
+              const resumeDepot = [date && t('app.justificatifs.depose', { date }), nombre].filter(Boolean).join(', ');
+              return (
+                <View key={depot.id} className="gap-2 rounded-petit bg-cellule px-4 py-3">
+                  <Text className="font-texte text-base text-lettre">{resumeDepot}</Text>
+                  <Text className="font-texte text-base text-lettre">{depot.statut === 'en_attente' ? tx.enAttente : tx.traite}</Text>
+                  {motif ? <Text className="font-texte text-sm text-lettre">{motif}</Text> : null}
+                  {depot.statut === 'en_attente' ? (
+                    <Appui
+                      onPress={() => demanderRetrait(depot)}
+                      disabled={retrait === depot.id}
+                      accessibilityRole="button"
+                      accessibilityLabel={tx.retirer}
+                      className="min-h-[44px] justify-center self-start rounded-pilule border border-lettre px-4 py-2"
+                    >
+                      <Text className="font-demi text-base text-lettre">{tx.retirer}</Text>
+                    </Appui>
+                  ) : null}
+                </View>
+              );
+            })}
+          </>
+        ) : null}
+      </ScrollView>
+      {peutJoindre ? (
+        <View className="gap-2 border-t border-lettre/20 bg-fond px-4 pt-3" style={{ paddingBottom: margeBas + 12 }}>
+          <Text accessibilityLiveRegion="polite" className="font-texte text-base text-lettre">
+            {t('app.justificatifs.choisies', { count: selection.length })}
+          </Text>
+          <Appui
+            onPress={() => router.push({ pathname: '/etudes/deposer', params: { seances: selection.join(',') } })}
+            haptique
+            accessibilityRole="button"
+            accessibilityLabel={tx.joindre}
+            className="min-h-[44px] items-center justify-center rounded-pilule bg-accent px-4 py-3"
+          >
+            <Text className="font-demi text-base text-sur-accent">{tx.joindre}</Text>
+          </Appui>
+        </View>
+      ) : null}
+    </Ecran>
+  );
+}

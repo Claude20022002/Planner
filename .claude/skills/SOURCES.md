@@ -58,6 +58,14 @@ Copiés à la demande du chef, après relecture, pour compléter `conception-mob
 
 Mise à jour : relire ce qui a changé dans les deux dépôts, recopier, puis remettre la note de Planner en tête de chaque `SKILL.md`.
 
+## Skill d'écriture des textes de l'application (9 déc. 2026)
+
+| Dossier | Source | Version copiée | Licence |
+|---|---|---|---|
+| `humanizer` | [blader/humanizer](https://github.com/blader/humanizer), `SKILL.md` seul (consignes sans script ; `scripts/`, `agents/` et les greffons non copiés) | commit `a32f244`, version 4.0.0 | MIT (Siqi Chen, 2025) |
+
+Écrit pour l'anglais, relu avant copie : une note de Planner en tête adapte son usage au français de l'application. Mise à jour : relire ce qui a changé dans le dépôt, recopier, puis remettre la note.
+
 ## Skills juridiques, écrits pour Planner (11 déc. 2026)
 
 `protection-donnees` et `juridique` sont écrits ici le 11 décembre 2026 (QUA-17d, décision du chef du même jour, [plan](../../docs/conception/qualite/qua-17d-skills-juridiques.md)). Aucun skill public n'a été lu ni copié. Ils **renvoient** aux documents de QUA-17 au lieu de les recopier, et ne sont pas un avis juridique.

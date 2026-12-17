@@ -1,6 +1,7 @@
 import { Expo } from "expo-server-sdk";
 import { Op } from "sequelize";
-import { PushToken, Users } from "../models/index.js";
+import { Notification, PushToken, Users } from "../models/index.js";
+import { sansNotificationsDeDevoirs } from "./quiz/devoirsActifs.js";
 
 /**
  * Notifications push de l'application mobile (phase D3), par le service Expo (qui relaie à FCM
@@ -12,7 +13,8 @@ import { PushToken, Users } from "../models/index.js";
  * Contenu (QUA-10, EP-13) : par défaut, un texte générique, le même pour toutes les notifications,
  * et le lien interne (un numéro et un nom d'écran) ; le texte complet se lit dans l'application,
  * servi par Planner. Expo ne reçoit le titre et le message que si l'installation le demande :
- * PUSH_CONTENU=complet.
+ * PUSH_CONTENU=complet. Le champ badge est le nombre de non lues du compte, compté à l'envoi
+ * avec le même filtre que la liste : un total, pas un ajout, et pas un nom ni un motif.
  */
 
 export const TEXTE_GENERIQUE = "Nouvelle alerte. Ouvrez l'application pour la lire.";
@@ -98,8 +100,23 @@ export const enregistrerJeton = async (idUser, token, plateforme = "android") =>
 export const supprimerJeton = async (idUser, token) => PushToken.destroy({ where: { id_user: idUser, token } });
 
 /**
+ * Nombre de notifications non lues par compte, au moment de l'envoi.
+ * Même filtre que GET /notifications/user/:id/non-lues : les devoirs masqués ne comptent pas.
+ * Deux notifications parties ensemble portent ce total, celui d'après les deux écritures.
+ */
+const nombresNonLues = async (idUsers) => {
+    const lignes = await Notification.count({
+        where: sansNotificationsDeDevoirs({ id_user: { [Op.in]: idUsers }, lue: false }),
+        group: ["id_user"],
+    });
+    const liste = Array.isArray(lignes) ? lignes : [];
+    return new Map(liste.map((ligne) => [Number(ligne.id_user), ligne.count]));
+};
+
+/**
  * Envoie un push aux appareils des utilisateurs (comptes actifs seulement).
  * N'échoue jamais : une notification reste créée même si Expo est injoignable.
+ * Chaque jeton reçoit le badge de son compte, qui peut différer de celui du voisin.
  */
 export const envoyerPush = async (idUsers, { titre, message, lien = null }) => {
     if (!actif() || !idUsers.length) return { envoyes: 0 };
@@ -113,12 +130,14 @@ export const envoyerPush = async (idUsers, { titre, message, lien = null }) => {
         // Chargé à l'appel, comme les modèles : l'identité lit la base
         const produit = mode === "complet" ? null : await (await import("./etablissement/identite.js")).nomProduit();
         const texte = contenuPush({ titre, message }, mode, produit);
+        const nombres = await nombresNonLues(idUsers);
         const messages = jetons.map((j) => ({
             to: j.token,
             sound: "default",
             title: texte.titre,
             body: texte.message,
             data: lien ? { lien } : {},
+            badge: nombres.get(Number(j.id_user)) ?? 0,
             channelId: "planning",
         }));
         const expo = clientPush();

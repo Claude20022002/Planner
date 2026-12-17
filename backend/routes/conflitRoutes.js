@@ -1,3 +1,4 @@
+// Rôle : routes des conflits (/api/conflits) : lire, créer, résoudre, supprimer et associer les conflits d'affectations.
 import express from "express";
 import { Conflit, ConflitAffectation, Affectation } from "../models/index.js";
 import { authenticateToken, requireAdmin } from "../middleware/index.js";

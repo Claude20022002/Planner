@@ -1,18 +1,24 @@
+// Rôle : sondages ouverts d'une classe, en cartes du style UIX-10h, en tête de l'écran du cours (lot EC-9 ; avenant 2, § 15.1).
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import Circle from 'lucide-react-native/icons/circle';
+import CircleDot from 'lucide-react-native/icons/circle-dot';
+import Vote from 'lucide-react-native/icons/vote';
 import { repondreSondage } from '../api/donnees';
-import { CIBLE_TACTILE, creerStyles, useTheme } from '../theme';
+import { phraseRefus } from '../refus/phrase';
+import { useTheme } from '../theme';
+import Appui from '../ui/Appui';
+import Icone from '../ui/Icone';
 
 /** Un sondage ouvert : les choix, « Répondre », puis le merci (réponse anonyme et définitive). */
 function Sondage({ sondage, onRecharger }) {
   const { couleurs } = useTheme();
-  const styles = useStyles();
   const { t } = useTranslation();
   const [choix, setChoix] = useState(null);
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState(null);
+  const inactif = !choix || enCours;
 
   const repondre = async () => {
     setEnCours(true);
@@ -20,8 +26,8 @@ function Sondage({ sondage, onRecharger }) {
     try {
       await repondreSondage(sondage.id_sondage, choix);
     } catch (e) {
-      // Fermé ou déjà répondu ailleurs : le message de Planner le dit, la liste se met à jour
-      setErreur(e?.message ?? t('app.sondages.echec'));
+      // Fermé ou déjà répondu ailleurs : la phrase du refus le dit, la liste se met à jour
+      setErreur(phraseRefus(t, e, 'app.sondages.echec'));
     } finally {
       setEnCours(false);
       onRecharger();
@@ -29,47 +35,49 @@ function Sondage({ sondage, onRecharger }) {
   };
 
   return (
-    <View style={styles.carte}>
-      <View style={styles.entete}>
-        <MaterialCommunityIcons name="poll" size={16} color={couleurs.lettreAttenuee} />
-        <Text style={styles.etiquette}>{t('app.sondages.etiquette')}</Text>
+    <View className="mx-4 mt-4 gap-2 rounded-carte bg-cellule p-4">
+      <View className="flex-row">
+        <View className="flex-row items-center gap-1 rounded-pilule bg-fond px-3 py-1">
+          <Icone de={Vote} taille={14} couleur={couleurs.accent} />
+          <Text className="font-demi text-xs text-accent">{t('app.sondages.etiquette')}</Text>
+        </View>
       </View>
-      <Text style={styles.question} accessibilityRole="header">{sondage.question}</Text>
+      <Text className="font-gras text-base text-lettre" accessibilityRole="header">{sondage.question}</Text>
       {sondage.a_repondu ? (
-        <Text style={styles.merci}>{t('app.sondages.dejaRepondu')}</Text>
+        <Text className="font-gras text-sm text-en-cours">{t('app.sondages.dejaRepondu')}</Text>
       ) : (
         <>
-          <View accessibilityRole="radiogroup" style={styles.choix}>
+          <View accessibilityRole="radiogroup" className="gap-2">
             {sondage.choix.map((c) => {
               const coche = choix === c.id_choix;
               return (
-                <Pressable
+                <Appui
                   key={c.id_choix}
                   onPress={() => setChoix(c.id_choix)}
-                  style={[styles.option, coche && styles.optionCochee]}
                   accessibilityRole="radio"
                   accessibilityState={{ checked: coche }}
                   accessibilityLabel={c.libelle}
+                  className={`min-h-12 flex-row items-center gap-3 rounded-carte border px-3 ${coche ? 'border-accent' : 'border-filet'}`}
                 >
-                  <MaterialCommunityIcons name={coche ? 'radiobox-marked' : 'radiobox-blank'} size={22} color={coche ? couleurs.accent : couleurs.lettreAttenuee} />
-                  <Text style={styles.libelle}>{c.libelle}</Text>
-                </Pressable>
+                  <Icone de={coche ? CircleDot : Circle} couleur={coche ? couleurs.accent : couleurs.lettreAttenuee} />
+                  <Text className="flex-1 py-2 font-texte text-base text-lettre">{c.libelle}</Text>
+                </Appui>
               );
             })}
           </View>
-          <Pressable
+          <Appui
             onPress={repondre}
-            disabled={!choix || enCours}
-            style={[styles.bouton, (!choix || enCours) && styles.boutonInactif]}
+            disabled={inactif}
             accessibilityRole="button"
-            accessibilityState={{ disabled: !choix || enCours }}
+            accessibilityState={{ disabled: inactif }}
+            className={`mt-1 min-h-12 items-center justify-center rounded-pilule bg-accent px-4 ${inactif ? 'opacity-45' : ''}`}
           >
-            <Text style={styles.boutonTexte}>{t('app.sondages.repondre')}</Text>
-          </Pressable>
-          <Text style={styles.aide}>{t('app.sondages.anonyme')}</Text>
+            <Text className="font-gras text-base text-sur-accent">{t('app.sondages.repondre')}</Text>
+          </Appui>
+          <Text className="font-texte text-xs text-lettre-attenuee">{t('app.sondages.anonyme')}</Text>
         </>
       )}
-      {erreur ? <Text style={styles.erreur}>{erreur}</Text> : null}
+      {erreur ? <Text className="font-texte text-sm text-annule">{erreur}</Text> : null}
     </View>
   );
 }
@@ -82,20 +90,3 @@ export default function SondagesOuverts({ sondages, onRecharger }) {
   if (!sondages?.length) return null;
   return sondages.map((s) => <Sondage key={s.id_sondage} sondage={s} onRecharger={onRecharger} />);
 }
-
-const useStyles = creerStyles((t) => ({
-  carte: { marginHorizontal: 16, marginTop: 16, padding: 14, gap: 8, borderWidth: 1, borderColor: t.couleurs.filet, borderLeftWidth: 4, borderLeftColor: t.couleurs.accent, borderRadius: 8, backgroundColor: t.couleurs.cellule },
-  entete: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  etiquette: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneauMoyen, fontSize: 12, textTransform: 'uppercase', letterSpacing: 1 },
-  question: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 17, lineHeight: 23 },
-  choix: { gap: 6 },
-  option: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: CIBLE_TACTILE, paddingHorizontal: 10, borderWidth: 1, borderColor: t.couleurs.filet, borderRadius: 8 },
-  optionCochee: { borderColor: t.couleurs.accent },
-  libelle: { flex: 1, color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 15 },
-  bouton: { minHeight: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center', borderRadius: 8, backgroundColor: t.couleurs.accent, marginTop: 4 },
-  boutonInactif: { opacity: 0.45 },
-  boutonTexte: { color: t.couleurs.surAccent, fontFamily: t.polices.texteGras, fontSize: 15 },
-  aide: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 12 },
-  merci: { color: t.couleurs.enCours, fontFamily: t.polices.texteGras, fontSize: 15 },
-  erreur: { color: t.couleurs.annule, fontFamily: t.polices.texte, fontSize: 13 },
-}));

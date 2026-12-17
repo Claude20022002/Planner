@@ -46,7 +46,7 @@ Recopié du [parcours et applications](../parcours-et-applications.md), § 5, va
 |---|---|---|---|---|---|---|
 | EDT-07 | Équipements et matériel : équipements de chaque salle, matériel réservable (ordinateurs, projecteur mobile) ; le besoin d'une séance passe au moteur par MOT-11 | EDT, 4 déc. | libre | M | — | à faire |
 | STK-01 | Inventaire (manuels, uniformes, matériel prêté), bons de commande validés par une seconde personne, lien entre la vente et le reçu de FIN-01 | STK, 4 déc. | 7 | M | FIN-01 | reporté (étape 7, feuille de route du 21 nov.) |
-| RES-01 | Tickets et maintenance : un signalement (salle, matériel) devient un ticket suivi par la logistique, que l'auteur suit ; sans RES, le signalement part en notification (réponse 6) | nouvelle (§ 5, 4 déc.) | — | — | — | à concevoir |
+| RES-01 | Tickets et maintenance : un signalement (salle, matériel) devient un ticket suivi par la logistique, que l'auteur suit ; sans RES, le signalement part en notification (réponse 6) | nouvelle (§ 5, 4 déc.) | — | M + S + S + S | — | plan court écrit le 12 déc. ([res-01-tickets.md](../../conception/ressources/res-01-tickets.md)), **à viser par le chef** ; aucun code |
 | RES-02 | Salles de travail : un étudiant réserve une salle libre, si l'école l'active (réponse 13) | nouvelle (§ 5, 4 déc.) | — | — | — | à concevoir |
 
 **Fonctions liées, restées dans leur module** (réponse 19 du chef, 4 déc.) :

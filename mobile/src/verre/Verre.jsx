@@ -2,6 +2,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { hauteurOnglets } from '../navigation/barre';
 import { useTheme } from '../theme';
 
 /**
@@ -52,8 +53,8 @@ export function FondFlou({ style }) {
   );
 }
 
-/** Hauteur de la barre d'onglets, sans la zone sûre du bas */
-export const HAUTEUR_ONGLETS = 62;
+/** Hauteur que la barre d'onglets flottante occupe depuis le bas, zone sûre comprise (voir navigation/barre.js) */
+export const useHauteurOnglets = () => hauteurOnglets(useSafeAreaInsets().bottom);
 
-/** Marge à laisser sous le contenu d'un onglet : la barre d'onglets, en verre, passe par-dessus */
-export const useMargeOnglets = (supplement = 16) => HAUTEUR_ONGLETS + useSafeAreaInsets().bottom + supplement;
+/** Marge à laisser sous le contenu d'un onglet : la pilule d'onglets, en verre, passe par-dessus */
+export const useMargeOnglets = (supplement = 16) => useHauteurOnglets() + supplement;

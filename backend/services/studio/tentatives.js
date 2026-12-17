@@ -19,7 +19,7 @@ const maintenant = () => new Date();
 
 const sessionParCode = async (code) => {
     const propre = String(code ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-    if (propre.length < 4 || propre.length > 8) throw new ErreurMetier("Code invalide", 400);
+    if (propre.length < 4 || propre.length > 8) throw new ErreurMetier("Code invalide", 400, "CODE_INVALIDE");
     const session = await SessionQuiz.findOne({ where: { code: propre } });
     if (!session) throw new ErreurMetier("Aucun quiz ne porte ce code", 404);
     return session;
@@ -32,7 +32,7 @@ const verifierAcces = async (user, session, { pourCommencer = false } = {}) => {
         return;
     }
     if (user?.role !== "etudiant") throw new ErreurMetier("Ce quiz est réservé aux étudiants", 403);
-    if (session.id_groupe && !(await groupesDeLEtudiant(user.id_user)).includes(session.id_groupe)) throw new ErreurMetier("Ce quiz est réservé à une autre classe", 403);
+    if (session.id_groupe && !(await groupesDeLEtudiant(user.id_user)).includes(session.id_groupe)) throw new ErreurMetier("Ce quiz est réservé à une autre classe", 403, "QUIZ_AUTRE_CLASSE");
     if (!pourCommencer) return;
     const t = maintenant();
     if (session.statut !== "ouverte") throw new ErreurMetier("Ce quiz est fermé", 409, "QUIZ_FERME");

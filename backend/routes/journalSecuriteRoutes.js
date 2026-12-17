@@ -1,3 +1,4 @@
+// Rôle : routes du journal de sécurité (/api/journal-securite) : permettre à l'administration de lire les événements et leurs filtres.
 import express from "express";
 import { authenticateToken, requireAdmin, asyncHandler } from "../middleware/index.js";
 import { EVENEMENTS, lireJournal } from "../services/journalSecurite.js";

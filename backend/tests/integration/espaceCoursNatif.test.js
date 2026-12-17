@@ -1,4 +1,6 @@
+/** Dépôts natifs, documents privés et cycle des supports sans StudyLib. */
 import http from "node:http";
+import { S3RequestPresigner } from "@aws-sdk/s3-request-presigner";
 import { jest } from "@jest/globals";
 import app from "../../app.js";
 import { closeDatabase, loginAs, resetDatabase } from "./helpers/testApp.js";
@@ -9,14 +11,7 @@ import { creerPdf } from "../helpers/supports.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { ConfigurationEtablissement, Cours, DocumentBibliotheque, SectionCours, SupportCours } from "../../models/index.js";
 
-/**
- * Chemin natif des supports de cours (BIB-07a, plan § 4 et § 8) : le fichier d'une classe devient un
- * document de portée « classe » dans le stockage de l'école, invisible de la Bibliothèque ; épingler,
- * publier et retirer suivent les règles du plan ; StudyLib n'est jamais appelé.
- */
-
 jest.setTimeout(180000);
-
 const PDF = creerPdf([["Support natif"]]);
 const PNG = Buffer.from("89504e470d0a1a0a0000000d49484452", "hex");
 let classe, prof, serveur;
@@ -30,16 +25,27 @@ const deposerBibliotheque = (client, titre) =>
         .set("X-CSRF-Token", client.csrf).set("Content-Type", "application/pdf").send(PDF);
 const bibliothequeOuverte = (actif) => ConfigurationEtablissement.update({ bibliotheque_active: actif }, { where: { id: 1 } });
 
-/** Requête brute (corps en flux ou longueur annoncée fausse) : rend le statut reçu. */
-const brute = (chemin, entetes, morceau) => new Promise((resoudre, rejeter) => {
-    const requete = http.request({ port: serveur.address().port, path: chemin, method: "POST", headers: entetes }, (reponse) => {
-        reponse.resume();
-        resoudre(reponse.statusCode);
-        requete.destroy();
+/** Requête dont on peut suspendre le corps pour vérifier une réponse anticipée. */
+const suspendus = [];
+const requeteBrute = (chemin, entetes, morceau) => {
+    const requete = http.request({ port: serveur.address().port, path: chemin, method: "POST", headers: entetes });
+    const reponse = new Promise((resoudre) => {
+        requete.on("response", (res) => {
+            let texte = "";
+            res.setEncoding("utf8").on("data", (fragment) => { texte += fragment; });
+            res.on("end", () => {
+                resoudre({ statut: res.statusCode, connexion: res.headers.connection, texte });
+                requete.destroy();
+            });
+        });
+        requete.on("close", () => resoudre({ statut: "coupé" }));
+        requete.on("error", (erreur) => resoudre({ statut: erreur.message }));
     });
-    requete.on("error", (erreur) => (erreur.code === "ECONNRESET" ? null : rejeter(erreur)));
+    requete.setTimeout(8_000, () => requete.destroy(new Error("Aucune réponse au dépôt suspendu après 8 s")));
     requete.write(morceau);
-});
+    suspendus.push(requete);
+    return { reponse, couper: () => requete.destroy(), finir: (suite) => requete.end(suite) };
+};
 
 beforeAll(async () => {
     await resetDatabase();
@@ -52,11 +58,14 @@ beforeEach(async () => {
     prof = await loginAs(classe.prof);
 });
 afterAll(async () => {
-    expect(mode.studylib).toEqual([]);
-    mode.retirer();
-    serveur.close();
+    if (serveur) {
+        expect(mode.studylib).toEqual([]);
+        mode.retirer();
+        serveur.close();
+    }
     await closeDatabase();
 });
+afterEach(() => suspendus.splice(0).forEach((requete) => requete.destroy()));
 
 describe("Dépôt natif", () => {
     test("le fichier devient un document de classe, sous le préfixe de l'école, absent de la Bibliothèque", async () => {
@@ -88,8 +97,9 @@ describe("Dépôt natif", () => {
     test("longueur : absente 411, annoncée trop grande 413 sans lecture, fichier de plus de 20 Mo 413", async () => {
         mode.releverAppels();
         const entetes = { Cookie: `${prof.accessCookie}; csrf_token=${prof.csrf}`, "X-CSRF-Token": prof.csrf, "Content-Type": "multipart/form-data; boundary=x" };
-        expect(await brute(`${classe.base}/fichiers`, { ...entetes, "Transfer-Encoding": "chunked" }, "--x\r\n")).toBe(411);
-        expect(await brute(`${classe.base}/fichiers`, { ...entetes, "Content-Length": String(30 * 1024 * 1024) }, "--x\r\n")).toBe(413);
+        const chemin = `${classe.base}/fichiers`;
+        expect(await requeteBrute(chemin, { ...entetes, "Transfer-Encoding": "chunked" }, "--x\r\n").reponse).toMatchObject({ statut: 411 });
+        expect(await requeteBrute(chemin, { ...entetes, "Content-Length": String(30 * 1024 * 1024) }, "--x\r\n").reponse).toMatchObject({ statut: 413 });
         const gros = Buffer.concat([PDF, Buffer.alloc(20 * 1024 * 1024 + 1 - PDF.length)]);
         expect((await deposer(prof, `${classe.base}/fichiers`, { contenu: gros })).status).toBe(413);
         expect(mode.releverAppels()).toBe(0);
@@ -124,22 +134,13 @@ describe("Dépôt natif", () => {
 });
 
 /** Dépôt dont le corps reste à moitié envoyé : la place est prise, la lecture attend la suite. */
-const suspendus = [];
 const depotSuspendu = () => {
     const frontiere = "borne-question-8-7d1f0c9a";
     const tete = `--${frontiere}\r\nContent-Disposition: form-data; name="title"\r\n\r\nSuspendu\r\n--${frontiere}\r\nContent-Disposition: form-data; name="file"; filename="s.pdf"\r\nContent-Type: application/pdf\r\n\r\n`;
     const corps = Buffer.concat([Buffer.from(tete), PDF, Buffer.from(`\r\n--${frontiere}--\r\n`)]);
-    const requete = http.request({
-        port: serveur.address().port, path: `${classe.base}/fichiers`, method: "POST",
-        headers: { Cookie: `${prof.accessCookie}; csrf_token=${prof.csrf}`, "X-CSRF-Token": prof.csrf, "Content-Type": `multipart/form-data; boundary=${frontiere}`, "Content-Length": String(corps.length) },
-    });
-    const statut = new Promise((resoudre) => {
-        requete.on("response", (reponse) => { reponse.resume(); resoudre(reponse.statusCode); });
-        requete.on("error", () => resoudre("coupé"));
-    });
-    requete.write(corps.subarray(0, 100));
-    suspendus.push(requete);
-    return { statut, couper: () => requete.destroy(), finir: () => requete.end(corps.subarray(100)) };
+    const entetes = { Cookie: `${prof.accessCookie}; csrf_token=${prof.csrf}`, "X-CSRF-Token": prof.csrf, "Content-Type": `multipart/form-data; boundary=${frontiere}`, "Content-Length": String(corps.length) };
+    const requete = requeteBrute(`${classe.base}/fichiers`, entetes, corps.subarray(0, 100));
+    return { ...requete, finir: () => requete.finir(corps.subarray(100)) };
 };
 /** Attend que le compteur des dépôts natifs en cours vaille `n` (2 s au plus). */
 const attendrePlaces = async (n) => {
@@ -148,9 +149,23 @@ const attendrePlaces = async (n) => {
 };
 
 describe("Borne des dépôts natifs en cours (question 8)", () => {
-    // Même si un test échoue, aucune requête ne reste ouverte (le serveur de test doit pouvoir fermer)
-    afterEach(() => suspendus.splice(0).forEach((requete) => requete.destroy()));
-
+    test("un corps natif à l'arrêt reçoit le 408 JSON et rend sa place sans écrire", async () => {
+        const avant = await compter();
+        const programmer = setTimeout;
+        const chronometre = jest.spyOn(globalThis, "setTimeout")
+            .mockImplementation((rappel, ms, ...args) => programmer(rappel, ms === 120_000 ? 100 : ms, ...args));
+        try {
+            const { statut, connexion, texte } = await depotSuspendu().reponse;
+            expect({ statut, connexion }).toEqual({ statut: 408, connexion: "close" });
+            expect(JSON.parse(texte)).toEqual({ message: "L’envoi du support s’est interrompu. Réessayez quand la connexion est stable.", code: "DELAI_LECTURE_DEPOT" });
+        } finally {
+            chronometre.mockRestore();
+        }
+        await attendrePlaces(0);
+        expect(await compter()).toEqual(avant);
+        expect((await deposer(prof, `${classe.base}/fichiers`)).status).toBe(201);
+        await attendrePlaces(0);
+    });
     test("un troisième dépôt pendant deux lectures reçoit 429 sans rien écrire ; coupure et succès rendent la place", async () => {
         const [a, b] = [depotSuspendu(), depotSuspendu()];
         await attendrePlaces(2);
@@ -164,8 +179,9 @@ describe("Borne des dépôts natifs en cours (question 8)", () => {
         expect(mode.releverAppels()).toBe(0);
         a.couper();
         await attendrePlaces(1);
+        expect(await compter()).toEqual(avant);
         b.finir();
-        expect(await b.statut).toBe(201);
+        expect(await b.reponse).toMatchObject({ statut: 201 });
         await attendrePlaces(0);
         expect((await deposer(prof, `${classe.base}/fichiers`)).status).toBe(201);
         await attendrePlaces(0);
@@ -205,6 +221,7 @@ describe("Borne des dépôts natifs en cours (question 8)", () => {
 });
 
 describe("Cycle des documents natifs", () => {
+    afterEach(() => jest.restoreAllMocks());
     test("épingler un document publié ; régression 409 : la Bibliothèque ne le retire pas tant qu'il est épinglé", async () => {
         const depot = await deposerBibliotheque(prof, "Cours de réseaux");
         expect(depot.status).toBe(201);
@@ -254,12 +271,16 @@ describe("Cycle des documents natifs", () => {
         expect(mode.s3.objets.has(`planner/${cle}`)).toBe(false);
     });
 
-    test("ouverture refusée sans signer : document d'un autre cours, document de la Bibliothèque retiré de la publication", async () => {
+    test("ouverture refusée sans signer : document d'un autre cours, document de classe refusé, document de l'école dépublié", async () => {
         const support = (await deposer(prof, `${classe.base}/fichiers`, { titre: "Hors cours" })).body;
         const autreCours = await Cours.create({ code_cours: "AUTRE-1", nom_cours: "Autre", niveau: "1A", volume_horaire: 10, type_cours: "CM", semestre: "S1", id_filiere: classe.fixture.filiere.id_filiere });
+        const url = `/api/supports-cours/${support.id_support}/ouvrir`;
         await DocumentBibliotheque.update({ id_cours: autreCours.id_cours }, { where: { uid: support.id_document } });
-        expect((await prof.get(`/api/supports-cours/${support.id_support}/ouvrir`)).status).toBe(404);
-
+        expect((await prof.get(url)).status).toBe(404);
+        await DocumentBibliotheque.update({ id_cours: classe.fixture.cours.id_cours, statut: "refuse" }, { where: { uid: support.id_document } });
+        const signature = jest.spyOn(S3RequestPresigner.prototype, "presign");
+        expect(await prof.get(url)).toMatchObject({ status: 404, body: { message: "Document introuvable" } });
+        expect(signature).not.toHaveBeenCalled();
         const depot = await deposerBibliotheque(prof, "Bientôt retiré");
         const epingle = (await prof.send("post", `${classe.base}/bibliotheque`, { id_document: depot.body.uid })).body;
         await DocumentBibliotheque.update({ statut: "refuse" }, { where: { uid: depot.body.uid } });

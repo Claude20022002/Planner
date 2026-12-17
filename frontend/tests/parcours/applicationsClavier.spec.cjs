@@ -25,7 +25,7 @@ test('administration : chercher une rubrique, l’ouvrir et revenir', async ({ p
   await expect(recherche).toHaveValue('');
   await expect(recherche).toBeFocused();
 });
-test('grille à trois colonnes en RTL : les flèches respectent le sens visuel et la rangée incomplète', async ({ page }) => {
+test('grille à trois colonnes en RTL : les flèches respectent le sens visuel et les limites de ligne', async ({ page }) => {
   const { admin, motDePasse } = lireDonnees();
   await page.setViewportSize({ width: 700, height: 900 });
   await seConnecter(page, { email: admin.email, motDePasse, role: 'admin' });
@@ -35,12 +35,12 @@ test('grille à trois colonnes en RTL : les flèches respectent le sens visuel e
   await expect(page.getByRole('searchbox')).toHaveAttribute('placeholder', 'تطبيق أو قسم');
   const nav = page.getByRole('navigation', { name: 'التطبيقات المتاحة' });
   const liens = nav.getByRole('link');
-  await expect(liens).toHaveCount(5);
+  await expect(liens).toHaveCount(6);
   await expect(nav.getByRole('list')).toHaveCSS('--colonnes-applications', '3');
   expect((await liens.nth(0).boundingBox()).x).toBeGreaterThan((await liens.nth(1).boundingBox()).x);
   const tuiles = nav.locator('[data-tuile-application]');
   const debutRangee = await tuiles.nth(3).boundingBox();
-  const finRangee = await tuiles.nth(4).boundingBox();
+  const finRangee = await tuiles.nth(5).boundingBox();
   expect(Math.abs((finRangee.x + debutRangee.x + debutRangee.width) / 2 - 350)).toBeLessThan(1);
 
   const recherche = page.getByRole('searchbox');
@@ -55,7 +55,9 @@ test('grille à trois colonnes en RTL : les flèches respectent le sens visuel e
   await page.keyboard.press('ArrowLeft');
   await expect(liens.nth(4)).toBeFocused();
   await page.keyboard.press('ArrowLeft');
-  await expect(liens.nth(4)).toBeFocused();
+  await expect(liens.nth(5)).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(liens.nth(5)).toBeFocused();
   await expect(nav.locator('a[tabindex="0"]')).toHaveCount(1);
 });
 

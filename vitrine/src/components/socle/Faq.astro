@@ -1,12 +1,13 @@
 ---
-// FAQ du site. Les questions et réponses alimentent les détails natifs et le JSON-LD.
+// FAQ du site. Les questions et réponses alimentent les détails natifs et le JSON-LD ; un lien facultatif suit la réponse
+// (VIT-30 : la page Planification mène à Sécurité), hors du JSON-LD.
 import Section from './Section.astro';
 import Titre from './Titre.astro';
 
 interface Props {
   id?: string;
   titre: string;
-  questions: { question: string; reponse: string }[];
+  questions: { question: string; reponse: string; lien?: { texte: string; href: string } }[];
 }
 
 const { id = 'faq', titre, questions } = Astro.props;
@@ -28,6 +29,7 @@ const schema = JSON.stringify({
       <details>
         <summary>{entree.question}</summary>
         <p>{entree.reponse}</p>
+        {entree.lien && <p><a href={entree.lien.href}>{entree.lien.texte}</a></p>}
       </details>
     ))}
   </div>

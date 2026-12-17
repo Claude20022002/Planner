@@ -1,3 +1,4 @@
+// Rôle : routes des demandes de report (/api/demandes-report) : lire, créer, proposer, traiter et confirmer les reports.
 import express from "express";
 import {
     authenticateToken,

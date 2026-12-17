@@ -1,3 +1,4 @@
+// Rôle : routes de l'appel hors ligne (/api/presences/seances/:id/hors-ligne) : préparer, déverrouiller et envoyer les données hors ligne.
 /** API MOB-08. Les écritures suivent l'authentification et la protection CSRF communes. */
 import express from "express";
 import { contexteCourant } from "../contexte/etablissement.js";

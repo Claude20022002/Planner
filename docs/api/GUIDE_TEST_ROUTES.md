@@ -878,6 +878,13 @@ curl -X GET http://localhost:5000/api/filieres \
 **Description :** Récupère les notifications non lues d'un utilisateur  
 **Accès :** Utilisateur propriétaire ou Admin
 
+#### PATCH `/api/notifications/lire`
+
+**Description :** Marque comme lues les notifications du compte connecté dont les identifiants sont donnés. Une notification d'un autre compte n'est pas modifiée et n'est pas citée.  
+**Accès :** Compte connecté (les siennes seulement, y compris un administrateur)  
+**Body :** `{ "ids": [1, 2] }` — de 1 à 100 entiers. Liste vide, valeur qui n'est pas un entier, ou plus de 100 : 400, rien n'est modifié.  
+**Réponse :** `{ "marquees": 1 }` — nombre de lignes passées de non lues à lues.
+
 #### PATCH `/api/notifications/:id/lire`
 
 **Description :** Marque une notification comme lue  

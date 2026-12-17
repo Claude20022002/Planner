@@ -1,3 +1,4 @@
+// Rôle : routes des jeux (/api/jeux) : gérer le profil, la progression, les défis, les simulations et les propositions pour les enseignants et étudiants.
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";

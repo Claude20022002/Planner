@@ -1,12 +1,14 @@
 /** Catalogue d'interface construit exclusivement depuis les rubriques déjà autorisées. */
 const GROUPES = [
   ['planning', 'calendar', ['nav.planning']],
-  ['pedagogie', 'school', ['nav.programs', 'nav.groups', 'nav.courses', 'nav.teaching', 'nav.myClasses', 'nav.myCourses']],
+  ['pedagogie', 'school', ['nav.programs', 'nav.groups', 'nav.courses', 'nav.teaching', 'nav.myClasses', 'nav.myCourses',
+    'evaluations.titreMaquette', 'evaluations.titreGestion', 'evaluations.titreJury', 'evaluations.titreSaisie', 'evaluations.titreResultats']],
   ['personnes', 'people', ['nav.users', 'nav.securityLog', 'nav.teachers', 'nav.students']],
   ['etablissement', 'settings', ['nav.calendar', 'nav.campus', 'nav.rooms', 'nav.slots', 'nav.planningSettings', 'nav.identity']],
   ['annonces', 'campaign', ['nav.announcements']],
   ['activites', 'quiz', ['nav.myQuizzes', 'nav.takeQuiz', 'nav.games']],
   ['bibliotheque', 'library', ['nav.library']],
+  ['projets', 'school', ['projetsFiliere.titre']],
 ];
 
 /** Classe une rubrique existante, avec repli planning pour toute rubrique non spécialisée. */

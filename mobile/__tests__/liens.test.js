@@ -11,8 +11,8 @@ test('quiz : la partie en cours ou ses résultats, sinon la page Activités', ()
   expect(ecranDeLien('/jeux?autre=42')).toBe('/alertes');
 });
 
-test('justificatif : la décision ouvre l\'écran des absences', () => {
-  expect(ecranDeLien('/absences')).toBe('/absences');
+test('justificatif : la décision ouvre l\'écran des absences de la version C', () => {
+  expect(ecranDeLien('/absences')).toBe('/etudes/absences');
   expect(alerteOuvrable('/absences')).toBe(true);
   // Une adresse voisine n\'ouvre rien
   expect(ecranDeLien('/absences/../alertes')).toBe('/alertes');
@@ -35,6 +35,16 @@ test('nouveau sondage : l’écran du cours de la classe (lot EC-9)', () => {
   expect(ecranDeLien('/mes-cours/3')).toBe('/alertes');
   expect(ecranDeLien('/mes-cours/3/x')).toBe('/alertes');
   expect(ecranDeLien('/mes-cours')).toBe('/alertes');
+});
+
+test('demande de document : l’écran de suivi, pas un geste de la scolarité', () => {
+  expect(ecranDeLien('/demandes/4')).toBe('/demandes/4');
+  expect(ecranDeLien('/demandes/')).toBe('/alertes');
+  expect(ecranDeLien('/demandes/abc')).toBe('/alertes');
+  expect(ecranDeLien('/demandes/4/prendre')).toBe('/alertes');
+  expect(ecranDeLien('/absences')).toBe('/etudes/absences');
+  expect(alerteOuvrable('/absences')).toBe(true);
+  expect(alerteOuvrable('/demandes/4')).toBe(true);
 });
 
 test('seules les alertes qui mènent à un écran précis sont cliquables', () => {

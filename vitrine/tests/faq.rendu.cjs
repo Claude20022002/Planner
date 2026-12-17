@@ -10,7 +10,7 @@ const pages = {
   scolarite: 'scolarite',
   enseignants: 'enseignants',
   etudiants: 'etudiants',
-  'applications/emploi-du-temps': 'presentation-emploi-du-temps',
+  'applications/planification': 'presentation-emploi-du-temps',
 };
 
 const echapper = (texte) => texte
@@ -31,7 +31,8 @@ for (const langue of ['fr', 'en']) {
       assert.match(faq[0], /aria-labelledby="faq-titre"/);
       assert.match(faq[0], /<h2 id="faq-titre"/);
 
-      const details = [...faq[0].matchAll(/<details(?:\s[^>]*)?>\s*<summary[^>]*>(.*?)<\/summary>\s*<p[^>]*>(.*?)<\/p>\s*<\/details>/gs)];
+      // Un lien facultatif peut suivre la réponse (VIT-30, page Planification), dans son propre paragraphe
+      const details = [...faq[0].matchAll(/<details(?:\s[^>]*)?>\s*<summary[^>]*>(.*?)<\/summary>\s*<p[^>]*>(.*?)<\/p>(?:\s*<p[^>]*><a [^>]*>[^<]*<\/a><\/p>)?\s*<\/details>/gs)];
       assert.deepEqual(details.map(([, question, reponse]) => [question, reponse]),
         questions.map(({ question, reponse }) => [echapper(question), echapper(reponse)]));
 

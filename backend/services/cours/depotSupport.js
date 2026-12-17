@@ -36,6 +36,8 @@ const prendrePlace = (res) => {
     const rendre = () => {
         if (rendue) return;
         rendue = true;
+        res.off("finish", rendre);
+        res.off("close", rendre);
         enCours -= 1;
     };
     res.once("finish", rendre);
@@ -50,6 +52,7 @@ const prendrePlace = (res) => {
 export const preparerDepot = (cibleDe) => async (req, res, next) => {
     try {
         const cible = await cibleDe(req);
+        if (res.destroyed) return;
         const taille = Number(req.get("Content-Length"));
         if (!req.get("Content-Length") || !Number.isFinite(taille) || taille <= 0) throw new ErreurMetier("Taille du fichier inconnue", 411);
         if (taille > TAILLE_MAX_DEPOT) throw new ErreurMetier("Fichier trop volumineux (20 Mo au plus)", 413);
@@ -67,7 +70,18 @@ export const preparerDepot = (cibleDe) => async (req, res, next) => {
     }
 };
 
-const lireCorps = lireDepot({ types: ["multipart/form-data"], tailleMax: TAILLE_MAX_DEPOT, libelle: "20 Mo au plus", messageTypeRefuse: "Formulaire de dépôt attendu" });
+const lireCorps = lireDepot({
+    types: ["multipart/form-data"],
+    tailleMax: TAILLE_MAX_DEPOT,
+    libelle: "20 Mo au plus",
+    messageTypeRefuse: "Formulaire de dépôt attendu",
+    delaiLecture: {
+        inactiviteMs: 120_000,
+        totalMs: 600_000,
+        message: "L’envoi du support s’est interrompu. Réessayez quand la connexion est stable.",
+        code: "DELAI_LECTURE_DEPOT",
+    },
+});
 
 /** Second maillon : en chemin natif seulement, lit le corps borné (corps compressé ou tronqué : 400). */
 export const lireCorpsNatif = (req, res, next) => (req.depotCours?.natif ? lireCorps(req, res, next) : next());
