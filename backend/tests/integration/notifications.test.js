@@ -79,3 +79,55 @@ describe("Devoirs fermés : leurs notifications sont masquées (lot D-2)", () =>
         expect(await titres(nonLues)).toEqual(["Devoir corrigé", "Nouveau devoir", "Quiz en cours"]);
     });
 });
+
+describe("PATCH /api/notifications/lire", () => {
+    const creer = (idUser, titre) => Notification.create({ id_user: idUser, titre, message: "Séance déplacée" });
+
+    test("marque les siennes et répond le nombre ; l'autre compte reste non lu et n'est pas cité", async () => {
+        const voisin = await createUser("etudiant");
+        const mienne = await creer(etudiant.id_user, "La mienne");
+        const dejaLue = await creer(etudiant.id_user, "Déjà lue");
+        await dejaLue.update({ lue: true });
+        const sienne = await creer(voisin.id_user, "La sienne");
+
+        const res = await session.send("patch", "/api/notifications/lire", {
+            ids: [mienne.id_notification, dejaLue.id_notification, sienne.id_notification],
+        });
+
+        expect(res.status).toBe(200);
+        expect(res.body).toEqual({ marquees: 1 });
+        expect(JSON.stringify(res.body)).not.toContain(String(sienne.id_notification));
+        expect((await mienne.reload()).lue).toBe(true);
+        expect((await dejaLue.reload()).lue).toBe(true);
+        expect((await sienne.reload()).lue).toBe(false);
+    });
+
+    test("un administrateur ne marque pas celles d'un étudiant", async () => {
+        const admin = await createUser("admin");
+        const client = await loginAs(admin);
+        const cible = await creer(etudiant.id_user, "Pas pour l'admin");
+        const res = await client.send("patch", "/api/notifications/lire", { ids: [cible.id_notification] });
+        expect(res.status).toBe(200);
+        expect(res.body).toEqual({ marquees: 0 });
+        expect(JSON.stringify(res.body)).not.toContain(String(cible.id_notification));
+        expect((await cible.reload()).lue).toBe(false);
+    });
+
+    test("liste vide, valeur non entière ou plus de 100 identifiants : 400, rien n'est modifié", async () => {
+        const cible = await creer(etudiant.id_user, "Reste non lue");
+        const essais = [
+            { ids: [] },
+            { ids: ["2"] },
+            { ids: [1.5] },
+            { ids: [{ $gt: 0 }] },
+            { ids: Array.from({ length: 101 }, () => 9_000_000) },
+            {},
+        ];
+        for (const corps of essais) {
+            const res = await session.send("patch", "/api/notifications/lire", corps);
+            expect(res.status).toBe(400);
+            expect(JSON.stringify(res.body)).not.toContain(String(cible.id_notification));
+        }
+        expect((await cible.reload()).lue).toBe(false);
+    });
+});

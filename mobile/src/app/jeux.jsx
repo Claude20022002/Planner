@@ -1,8 +1,12 @@
+// Rôle : activités (quiz, devoirs, jeux), joignables par lien. Le scan reste le chemin d'ouverture en séance.
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import Pencil from 'lucide-react-native/icons/pencil';
 import Ecran, { Message } from '../board/Ecran';
 import { useAuth } from '../auth/AuthContext';
 import { chargerActivites, chargerHistoriqueQuiz, choisirAvatar } from '../api/donnees';
@@ -14,14 +18,16 @@ import useClassQuiz from '../hooks/useClassQuiz';
 import { SIMULATIONS } from '../../../shared/simulations/catalogue.js';
 import GroupeJeux from '../jeux/GroupeJeux';
 import { DEVOIRS_ACTIFS } from '../../../shared/fonctions.js';
-import { CIBLE_TACTILE, creerStyles, espace, useTheme } from '../theme';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../theme';
+import Appui from '../ui/Appui';
+import BoutonEntete from '../ui/BoutonEntete';
+import Icone from '../ui/Icone';
+import { SqueletteListe } from '../ui/Squelette';
+import { couleursRoue } from '../ui/rafraichir';
+import { jourEtHeure } from '../quand';
 
 const RAFRAICHISSEMENT_QUIZ_MS = 20000;
-// Écran de chaque jeu intégré
 const ECRAN_JEU = { 'terminal-linux': '/terminal', ...Object.fromEntries(SIMULATIONS.map((jeu) => [jeu.code, { pathname: '/simulation', params: { code: jeu.code } }])) };
-// Lecture seule : le composant applique le résultat dans le .then (aucun état modifié ici). Sans le
-// service de quiz pour l'école (lot ME-0c), son historique n'est pas demandé
 const lireTout = (avecQuiz) =>
   Promise.allSettled([chargerActivites(), avecQuiz ? chargerHistoriqueQuiz() : Promise.resolve([])]).then(([activites, historique]) => ({
     activites: activites.status === 'fulfilled' ? activites.value : null,
@@ -29,17 +35,8 @@ const lireTout = (avecQuiz) =>
     erreur: activites.status === 'rejected',
   }));
 
-/**
- * Onglet Activités : quiz, devoirs et jeux forment un même ensemble, choisi par les enseignants
- * dans chaque module pour vérifier la compréhension d'un cours ou d'une notion, ou pour
- * s'entraîner. Le joueur dans sa scène en tête (personnage et décor repris de CatéGO), puis ses
- * modules, ce qui est à faire d'abord (quiz en cours, devoirs à rendre). Aucun son.
- * Les devoirs sont masqués pour le moment (shared/fonctions.js, lot D-1).
- */
 export default function Jeux() {
-  const { couleurs } = useTheme();
-  const styles = useStyles();
-  // Page de la pile (SDK 58 : un onglet caché n'est plus joignable) : pas de barre d'onglets dessous
+  const { couleurs, scene } = useTheme();
   const margeBas = useSafeAreaInsets().bottom + 16;
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -48,10 +45,8 @@ export default function Jeux() {
   const [rafraichit, setRafraichit] = useState(false);
   const [avatarChoisi, setAvatarChoisi] = useState(null);
   const [choix, setChoix] = useState(false);
-  // Quiz en direct et devoirs viennent du service de quiz : masqués quand l'école ne l'a pas (lot ME-0c)
   const { actif: classQuiz } = useClassQuiz();
   const quizDe = (m) => (classQuiz ? m.quiz ?? [] : []);
-  // Devoirs masqués (lot D-1) : ceux que le serveur renvoie encore ne s'affichent pas
   const devoirsDe = (m) => (DEVOIRS_ACTIFS && classQuiz ? m.devoirs ?? [] : []);
 
   const charger = useCallback(
@@ -65,101 +60,83 @@ export default function Jeux() {
 
   useEffect(() => {
     charger();
-    // Une partie se lance en cours de séance : on revérifie toutes les 20 secondes
     const id = setInterval(() => charger(), RAFRAICHISSEMENT_QUIZ_MS);
     return () => clearInterval(id);
   }, [charger]);
 
   const modules = donnees?.activites?.modules ?? [];
   const avatar = avatarChoisi ?? donnees?.activites?.profil?.avatar;
-  // Score : chaque jeu compte une fois, même proposé dans plusieurs modules
   const jeux = [...new Map(modules.flatMap((m) => m.jeux).map((j) => [j.code, j])).values()];
   const total = jeux.reduce((somme, j) => ({ points: somme.points + j.progression.points, reussis: somme.reussis + j.progression.reussis }), { points: 0, reussis: 0 });
   const rien = donnees && !donnees.erreur && !modules.some((m) => quizDe(m).length || devoirsDe(m).length || m.jeux.length);
-  // Vue navigateur ou lecteur natif selon QUIZ_DANS_L_APPLICATION (quiz/ouvrir.js) ; un quiz
-  // n'apparaît que lorsqu'un enseignant lance une partie dans une séance de l'étudiant
   const ouvrir = (p) => ouvrirPartie({ router, partie: p, couleurs });
   const historique = classQuiz ? donnees?.historique ?? [] : [];
-  const dateCourte = (iso) => new Date(iso).toLocaleString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const dateCourte = (iso) => jourEtHeure(iso, i18n.language);
 
   const choisir = (nouvel) => {
     const avant = avatar;
     setAvatarChoisi(nouvel);
     setChoix(false);
-    // Hors ligne : l'ancien personnage revient
     choisirAvatar(nouvel).catch(() => setAvatarChoisi(avant ?? null));
   };
 
   return (
-    <Ecran
-      titre={t('app.activites.titre')}
-      droite={
-        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={{ width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' }} accessibilityRole="button" accessibilityLabel={t('app.commun.fermer')}>
-          <MaterialCommunityIcons name="close" size={24} color={couleurs.surCadre} />
-        </Pressable>
-      }
-    >
-      <ScrollView contentContainerStyle={{ paddingBottom: margeBas }} scrollIndicatorInsets={{ bottom: margeBas }} refreshControl={<RefreshControl refreshing={rafraichit} onRefresh={() => { setRafraichit(true); charger(); }} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}>
-        {/* Le joueur dans sa scène */}
+    <Ecran titre={t('app.activites.titre')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
+      <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }} scrollIndicatorInsets={{ bottom: margeBas }} refreshControl={<RefreshControl refreshing={rafraichit} onRefresh={() => { setRafraichit(true); charger(); }} {...couleursRoue(couleurs)} />}>
         <Scene>
-          <View style={styles.joueur}>
-            <Pressable onPress={() => setChoix(true)} style={styles.personnage} accessibilityRole="button" accessibilityLabel={t('app.jeux.changerPersonnage')}>
+          <View className="flex-1 flex-row items-end gap-3 px-4 pb-4">
+            <Appui onPress={() => setChoix(true)} accessibilityRole="button" accessibilityLabel={t('app.jeux.changerPersonnage')} className="h-16 w-16 items-center justify-end">
               <Personnage avatar={avatar} idUser={utilisateur?.id_user} taille={64} />
-              <View style={styles.crayon}>
-                <MaterialCommunityIcons name="pencil" size={12} color={couleurs.surAccent} />
+              <View className="absolute bottom-0.5 end-0.5 h-5 w-5 items-center justify-center rounded-pilule border-2 bg-accent" style={{ borderColor: scene.ciel }}>
+                <Icone de={Pencil} taille={12} couleur={couleurs.surAccent} />
               </View>
-            </Pressable>
-            <View style={styles.score} accessible accessibilityLabel={t('app.jeux.score', { prenom: utilisateur?.prenom ?? '', points: total.points, reussis: total.reussis })}>
-              <Text style={styles.prenom} numberOfLines={1}>
-                {utilisateur?.prenom}
-              </Text>
-              <Text style={styles.points}>{t('app.jeux.points', { points: total.points })}</Text>
-              <Text style={styles.reussis}>{t('app.jeux.defisReussis', { count: total.reussis })}</Text>
+            </Appui>
+            <View className="flex-1 pb-6" accessible accessibilityLabel={t('app.jeux.score', { prenom: utilisateur?.prenom ?? '', points: total.points, reussis: total.reussis })}>
+              <Text className="font-gras text-2xl" style={{ color: scene.texte }} numberOfLines={1}>{utilisateur?.prenom}</Text>
+              <Text className="font-texte text-base" style={{ color: scene.texte }}>{t('app.jeux.points', { points: total.points })}</Text>
+              <Text className="font-texte text-sm" style={{ color: scene.texteAttenue }}>{t('app.jeux.defisReussis', { count: total.reussis })}</Text>
             </View>
           </View>
         </Scene>
 
         {donnees?.erreur ? <Message>{t('app.jeux.erreur')}</Message> : null}
-        {!donnees ? <Message discret>{t('app.commun.chargement')}</Message> : null}
-
+        {!donnees ? <View className="px-4 pt-4"><SqueletteListe nombre={3} libelle={t('app.commun.chargement')} /></View> : null}
         {rien ? <Message discret>{t('app.activites.rien')}</Message> : null}
 
-        {/* Une section par module : ce que les enseignants y ont proposé */}
         {modules.map((m) => {
           if (!quizDe(m).length && !devoirsDe(m).length && !m.jeux.length) return null;
           return (
-            <View key={m.code}>
-              <Text style={styles.section} accessibilityRole="header">
-                {m.nom}
-              </Text>
+            <View key={m.code} className="mt-2 gap-3">
+              <Text className="px-4 pt-3 font-demi text-base text-lettre" accessibilityRole="header">{m.nom}</Text>
               {quizDe(m).map((p) => (
-                <View key={`quiz-${p.id}`} style={styles.ligne}>
-                  <View style={[styles.lampe, { backgroundColor: couleurs.enCours, borderColor: couleurs.enCours }]} />
-                  <View style={styles.contenu}>
-                    <Text style={styles.statut}>{t('app.jeux.enCours')}</Text>
-                    <Text style={styles.titre}>{p.titre}</Text>
-                    <Text style={styles.code}>{t('app.jeux.code', { pin: p.pin })}</Text>
+                <View key={`quiz-${p.id}`} className="mx-4 flex-row items-center gap-3 rounded-petit bg-cellule px-4 py-3">
+                  <View className="h-2 w-2 rounded-pilule" style={{ backgroundColor: couleurs.enCours }} />
+                  <View className="flex-1">
+                    <Text className="font-texte text-sm text-en-cours">{t('app.jeux.enCours')}</Text>
+                    <Text className="mt-1 font-demi text-base text-lettre">{p.titre}</Text>
+                    <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{t('app.jeux.code', { pin: p.pin })}</Text>
                   </View>
                   {p.url ? (
-                    <Pressable onPress={() => ouvrir(p)} style={styles.plein} accessibilityRole="button" accessibilityLabel={`${t('app.jeux.rejoindre')} : ${p.titre}`}>
-                      <Text style={styles.pleinTexte}>{t('app.jeux.rejoindre')}</Text>
-                    </Pressable>
+                    <Appui onPress={() => ouvrir(p)} accessibilityRole="button" accessibilityLabel={`${t('app.jeux.rejoindre')} : ${p.titre}`} className="min-h-12 justify-center rounded-pilule bg-accent px-4">
+                      <Text className="font-demi text-base text-sur-accent">{t('app.jeux.rejoindre')}</Text>
+                    </Appui>
                   ) : null}
                 </View>
               ))}
               {devoirsDe(m).map((dv) => {
                 const aRendre = dv.ouvert && !dv.rendu;
                 const etat = dv.rendu ? t('app.devoirs.note', { note: dv.rendu.note }) : aRendre ? t('app.devoirs.avant', { date: dateCourte(dv.date_limite) }) : t('app.devoirs.nonRendu');
+                const but = t(`app.activites.buts.${dv.but ?? 'verifier'}`);
                 return (
-                  <Pressable key={`devoir-${dv.id}`} onPress={() => router.push(`/devoir/${dv.id}`)} style={styles.ligne} accessibilityRole="button" accessibilityLabel={`${dv.titre}, ${etat}`}>
-                    <View style={[styles.lampe, aRendre && { backgroundColor: couleurs.lettre, borderColor: couleurs.lettre }, dv.rendu && { backgroundColor: couleurs.enCours, borderColor: couleurs.enCours }]} />
-                    <View style={styles.contenu}>
-                      <Text style={styles.etiquette}>{[t(`app.activites.buts.${dv.but ?? 'verifier'}`), dv.notion].filter(Boolean).join(' · ')}</Text>
-                      <Text style={styles.titre} numberOfLines={2}>{dv.titre}</Text>
-                      <Text style={[styles.code, aRendre && { color: couleurs.lettre }]}>{etat}</Text>
+                  <Appui key={`devoir-${dv.id}`} onPress={() => router.push(`/devoir/${dv.id}`)} accessibilityRole="button" accessibilityLabel={`${dv.titre}, ${etat}`} className="mx-4 flex-row items-center gap-3 rounded-petit bg-cellule px-4 py-3">
+                    <View className="flex-1">
+                      <Text className="font-texte text-sm text-lettre-attenuee">{but}</Text>
+                      {dv.notion ? <Text className="font-texte text-sm text-lettre-attenuee">{dv.notion}</Text> : null}
+                      <Text className="mt-1 font-demi text-base text-lettre" numberOfLines={2}>{dv.titre}</Text>
+                      <Text className={`mt-1 font-texte text-sm ${aRendre ? 'text-lettre' : 'text-lettre-attenuee'}`}>{etat}</Text>
                     </View>
-                    <MaterialCommunityIcons name="chevron-right" size={22} color={couleurs.lettreAttenuee} />
-                  </Pressable>
+                    <Icone de={ChevronRight} taille={20} couleur={couleurs.lettreAttenuee} />
+                  </Appui>
                 );
               })}
               <GroupeJeux jeux={m.jeux} langue={i18n.language} ouvrir={(code) => ECRAN_JEU[code] && router.push(ECRAN_JEU[code])} />
@@ -167,71 +144,23 @@ export default function Jeux() {
           );
         })}
 
-        {/* Mes derniers quiz : score, rang, équipes et nuages */}
         {historique.length ? (
-          <View>
-            <Text style={styles.section} accessibilityRole="header">{t('app.jeux.derniersQuiz')}</Text>
+          <View className="mt-2 gap-3">
+            <Text className="px-4 pt-3 font-demi text-base text-lettre" accessibilityRole="header">{t('app.jeux.derniersQuiz')}</Text>
             {historique.slice(0, 5).map((h) => (
-              <Pressable key={h.id} onPress={() => router.push(`/resultats/${h.id}`)} style={styles.ligne} accessibilityRole="button" accessibilityLabel={`${h.titre}, ${t('app.jeux.resumeQuiz', { score: h.score, count: h.rang, ordinal: true, total: h.nb_joueurs })}`}>
-                <View style={[styles.lampe, h.rang <= 3 && { backgroundColor: couleurs.enCours, borderColor: couleurs.enCours }]} />
-                <View style={styles.contenu}>
-                  <Text style={styles.titre} numberOfLines={1}>{h.titre}</Text>
-                  {h.module ? <Text style={styles.detail} numberOfLines={1}>{h.module.nom}</Text> : null}
-                  <Text style={styles.code}>{t('app.jeux.resumeQuiz', { score: h.score, count: h.rang, ordinal: true, total: h.nb_joueurs })}</Text>
+              <Appui key={h.id} onPress={() => router.push(`/resultats/${h.id}`)} accessibilityRole="button" accessibilityLabel={`${h.titre}, ${t('app.jeux.resumeQuiz', { score: h.score, count: h.rang, ordinal: true, total: h.nb_joueurs })}`} className="mx-4 flex-row items-center gap-3 rounded-petit bg-cellule px-4 py-3">
+                <View className="flex-1">
+                  <Text className="font-demi text-base text-lettre" numberOfLines={1}>{h.titre}</Text>
+                  {h.module ? <Text className="mt-1 font-texte text-sm text-lettre-attenuee" numberOfLines={1}>{h.module.nom}</Text> : null}
+                  <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{t('app.jeux.resumeQuiz', { score: h.score, count: h.rang, ordinal: true, total: h.nb_joueurs })}</Text>
                 </View>
-                <MaterialCommunityIcons name="chevron-right" size={22} color={couleurs.lettreAttenuee} />
-              </Pressable>
+                <Icone de={ChevronRight} taille={20} couleur={couleurs.lettreAttenuee} />
+              </Appui>
             ))}
           </View>
         ) : null}
-
-        <View style={{ height: 24 }} />
       </ScrollView>
       <ChoixPersonnage visible={choix} actuel={avatar} choisir={choisir} fermer={() => setChoix(false)} />
     </Ecran>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  joueur: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', gap: 14, paddingHorizontal: 16, paddingBottom: 18 },
-  personnage: { width: CIBLE_TACTILE + 24, height: CIBLE_TACTILE + 24, alignItems: 'center', justifyContent: 'flex-end' },
-  crayon: {
-    position: 'absolute',
-    right: 2,
-    bottom: 2,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: t.couleurs.accent,
-    borderWidth: 2,
-    borderColor: t.scene.ciel,
-  },
-  score: { flex: 1, paddingBottom: 30 },
-  prenom: { color: t.scene.texte, fontFamily: t.polices.panneauGras, fontSize: 24, textTransform: t.capitales, letterSpacing: espace(t, 1) },
-  points: { color: t.scene.texte, fontFamily: t.polices.panneau, fontSize: 17, letterSpacing: espace(t, 0.6), fontVariant: ['tabular-nums'] },
-  reussis: { color: t.scene.texteAttenue, fontFamily: t.polices.texte, fontSize: 13 },
-  etiquette: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneauGras, fontSize: 11, letterSpacing: espace(t, 1.2), textTransform: t.capitales },
-  section: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneauGras, fontSize: 13, letterSpacing: espace(t, 1.8), textTransform: t.capitales, paddingHorizontal: 16, paddingTop: 18, paddingBottom: 6 },
-  ligne: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14, minHeight: CIBLE_TACTILE + 16, borderTopWidth: 1, borderTopColor: t.couleurs.filet },
-  lampe: { width: 8, height: 8, borderRadius: 4, borderWidth: 1, borderColor: t.couleurs.filet },
-  contenu: { flex: 1 },
-  statut: { color: t.couleurs.enCours, fontFamily: t.polices.panneauGras, fontSize: 13, letterSpacing: espace(t, 1.5), textTransform: t.capitales },
-  titre: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 16, marginTop: 2 },
-  detail: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 14, marginTop: 2, lineHeight: 20 },
-  code: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneauMoyen, fontSize: 14, marginTop: 4, letterSpacing: espace(t, 1) },
-  source: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 12, marginTop: 4 },
-  carte: {
-    marginHorizontal: 16,
-    marginBottom: 12,
-    padding: 14,
-    backgroundColor: t.couleurs.cellule,
-    borderRadius: t.rayons.md,
-    borderWidth: t.sombre ? 0 : 1,
-    borderColor: t.couleurs.filet,
-  },
-  carteEntete: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 },
-  plein: { minHeight: CIBLE_TACTILE, paddingHorizontal: 18, justifyContent: 'center', borderRadius: t.rayons.md, backgroundColor: t.couleurs.accent },
-  pleinTexte: { color: t.couleurs.surAccent, fontFamily: t.polices.panneauGras, fontSize: 16, letterSpacing: espace(t, 1), textTransform: t.capitales },
-}));

@@ -1,6 +1,7 @@
 // Prépare les résultats du jury à partir du moteur pur et conserve la décision de chaque dossier.
 import { HistoriqueEvaluation } from "../../models/index.js";
 import { calculerSemestre } from "./calcul.js";
+import { calculerSemestreUnites } from "./calculUnites.js";
 import { modifierContexte, tracer, verifierEtat, verifierRevision } from "./contextes.js";
 import { lireDossiers, tentativesEpreuve } from "./dossiers.js";
 import { exigerMembre } from "./jury.js";
@@ -33,6 +34,9 @@ export function calculerDossiers({ maquette, inscriptions, tentatives }, options
         });
     }
     return [...dossiers.values()].map(({ id_inscription, id_etudiant, modules: suivis }) => {
+        if (maquette.mode_unites) {
+            return { id_inscription, id_etudiant, ...calculerSemestreUnites(suivis, maquette.unites, regles, options) };
+        }
         const resultat = calculerSemestre(suivis, regles, options);
         return {
             id_inscription, id_etudiant, ...resultat,

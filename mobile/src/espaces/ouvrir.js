@@ -10,7 +10,9 @@ import { origine } from '../config';
  * Sans réseau ou sans passerelle, la page s'ouvre sur la connexion du site.
  */
 
-const optionsNavigateur = (couleurs) => ({ toolbarColor: couleurs.cadre, controlsColor: couleurs.surCadre, dismissButtonStyle: 'close' });
+// createTask: false : sous Android, le navigateur s'ouvre dans la tâche de Planner ; le fermer ramène à Planner
+// (dans une tâche à part, Expo Go ramenait à son propre accueil, 13 déc.)
+const optionsNavigateur = (couleurs) => ({ toolbarColor: couleurs.cadre, controlsColor: couleurs.surCadre, dismissButtonStyle: 'close', createTask: false });
 
 /**
  * Adresse absolue https ouverte telle quelle (quiz, documents signés). Si le navigateur intégré

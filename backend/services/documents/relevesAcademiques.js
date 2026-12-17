@@ -32,10 +32,26 @@ async function contenuAcademique(contexte, resultat, transaction) {
         semestre: contexte.semestre_cursus,
         niveau: contexte.niveau,
         filiere: filiere.nom_filiere,
-        lignes_modules: resultat.lignes_modules.map(({ libelle, moyenne, credits_acquis }) => ({ libelle, moyenne, credits_acquis })),
+        ...lignesReleveAcademique(resultat),
         moyenne_semestre: resultat.moyenne_semestre,
         credits_acquis: resultat.credits_acquis,
         decision: resultat.decision,
+    };
+}
+
+/** Projette l'instantané dans le seul périmètre du relevé privé. */
+export function lignesReleveAcademique(resultat) {
+    if (!Array.isArray(resultat.lignes_unites)) {
+        return {
+            lignes_modules: resultat.lignes_modules.map(({ libelle, moyenne, credits_acquis }) => ({ libelle, moyenne, credits_acquis })),
+        };
+    }
+    const matieres = new Map(resultat.lignes_modules.map(({ id_module, libelle, moyenne }) => [id_module, { libelle, moyenne }]));
+    return {
+        version: 2,
+        lignes_unites: resultat.lignes_unites.map(({ libelle, moyenne, credits_acquis, matieres: ids }) => ({
+            libelle, moyenne, credits_acquis, matieres: ids.map((id) => matieres.get(id)),
+        })),
     };
 }
 

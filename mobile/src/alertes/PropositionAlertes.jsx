@@ -1,25 +1,20 @@
+// Rôle : au premier lancement, une feuille propose les alertes de planning avant la fenêtre du système.
 import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import Bell from 'lucide-react-native/icons/bell';
 import Feuille from '../verre/Feuille';
 import { etatAutorisation, inscrireAuxNotifications } from '../push';
-import { CIBLE_TACTILE, creerStyles, useTheme } from '../theme';
+import { useTheme } from '../theme';
+import Appui from '../ui/Appui';
+import Icone from '../ui/Icone';
 import { doitProposer, propositionFaite, retenirProposition } from './proposition';
 
-/**
- * Au premier lancement, une feuille propose les alertes des reports, annulations et changements
- * de salle, et dit pourquoi, avant la fenêtre d'autorisation du système : un refus sec dans cette
- * fenêtre ne se rattrape plus que dans les réglages du téléphone. « Plus tard » ne redemande pas.
- */
-
-// Après l'animation du logo (2,15 s), pour ne pas la recouvrir
 const DELAI_MS = 2500;
 
 export default function PropositionAlertes() {
   const { t } = useTranslation();
   const { couleurs } = useTheme();
-  const styles = useStyles();
   const [visible, setVisible] = useState(false);
   const [occupe, setOccupe] = useState(false);
 
@@ -43,7 +38,6 @@ export default function PropositionAlertes() {
   const activer = async () => {
     setOccupe(true);
     await retenirProposition();
-    // La fenêtre du système s'ouvre ici ; refusée, l'interrupteur de Compte reste éteint
     await inscrireAuxNotifications().catch(() => null);
     setOccupe(false);
     setVisible(false);
@@ -52,31 +46,18 @@ export default function PropositionAlertes() {
   if (!visible) return null;
   return (
     <Feuille fermer={fermer}>
-      <View style={styles.contenu}>
-        <MaterialCommunityIcons name="bell-ring-outline" size={40} color={couleurs.lettre} />
-        <Text style={styles.titre} accessibilityRole="header">
-          {t('app.propositionAlertes.titre')}
-        </Text>
-        <Text style={styles.texte}>{t('app.propositionAlertes.texte')}</Text>
-        <Pressable onPress={activer} disabled={occupe} style={({ pressed }) => [styles.bouton, (pressed || occupe) && { opacity: 0.7 }]} accessibilityRole="button">
-          <Text style={styles.boutonTexte}>{t('app.propositionAlertes.activer')}</Text>
-        </Pressable>
-        <Pressable onPress={fermer} disabled={occupe} style={({ pressed }) => [styles.lien, pressed && { opacity: 0.7 }]} accessibilityRole="button">
-          <Text style={styles.lienTexte}>{t('app.propositionAlertes.plusTard')}</Text>
-        </Pressable>
-        <Text style={styles.aide}>{t('app.propositionAlertes.aide')}</Text>
+      <View className="items-center gap-3 px-6 pt-4">
+        <Icone de={Bell} taille={40} couleur={couleurs.lettre} />
+        <Text className="text-center font-demi text-lg text-lettre" accessibilityRole="header">{t('app.propositionAlertes.titre')}</Text>
+        <Text className="text-center font-texte text-base leading-6 text-lettre-attenuee">{t('app.propositionAlertes.texte')}</Text>
+        <Appui onPress={activer} disabled={occupe} accessibilityRole="button" className="mt-2 min-h-12 w-full items-center justify-center rounded-pilule bg-accent">
+          <Text className="font-demi text-base text-sur-accent">{t('app.propositionAlertes.activer')}</Text>
+        </Appui>
+        <Appui onPress={fermer} disabled={occupe} accessibilityRole="button" className="min-h-12 justify-center px-4">
+          <Text className="font-demi text-base text-lettre">{t('app.propositionAlertes.plusTard')}</Text>
+        </Appui>
+        <Text className="text-center font-texte text-sm text-lettre-attenuee">{t('app.propositionAlertes.aide')}</Text>
       </View>
     </Feuille>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  contenu: { alignItems: 'center', paddingHorizontal: 24, paddingTop: 20, gap: 12 },
-  titre: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 20, textAlign: 'center' },
-  texte: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 15, lineHeight: 22, textAlign: 'center' },
-  bouton: { alignSelf: 'stretch', minHeight: CIBLE_TACTILE + 8, marginTop: 8, justifyContent: 'center', alignItems: 'center', borderRadius: t.rayons.sm, backgroundColor: t.couleurs.cadre },
-  boutonTexte: { color: t.couleurs.surCadre, fontFamily: t.polices.texteGras, fontSize: 16 },
-  lien: { minHeight: CIBLE_TACTILE, paddingHorizontal: 16, justifyContent: 'center' },
-  lienTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15 },
-  aide: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13, textAlign: 'center' },
-}));

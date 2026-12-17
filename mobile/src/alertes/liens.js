@@ -16,6 +16,7 @@ const ANNONCE = /^\/annonces\/(\d+)$/;
 const QUIZ = /^\/jeux\?(partie|resultats)=(\d+)$/;
 const SEMAINE = /^\/emploi-du-temps(?:\/\w+)?\?date=(\d{4}-\d{2}-\d{2})$/;
 const COURS = /^\/mes-cours\/(\d{1,10})\/(\d{1,10})$/;
+const DEMANDE = /^\/demandes\/(\d{1,10})$/;
 
 /** Chemin de l'application pour le lien d'une alerte. */
 export const ecranDeLien = (lien) => {
@@ -30,6 +31,9 @@ export const ecranDeLien = (lien) => {
   if (cours) return `/cours/${cours[1]}-${cours[2]}`;
   const quiz = QUIZ.exec(lien);
   if (quiz) return quiz[1] === 'partie' ? `/partie/${quiz[2]}` : `/resultats/${quiz[2]}`;
+  const demande = DEMANDE.exec(lien);
+  if (demande) return `/demandes/${demande[1]}`;
+  if (lien === '/absences') return '/etudes/absences';
   return ECRANS_AUTORISES.has(lien) ? lien : '/alertes';
 };
 
