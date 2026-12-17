@@ -77,3 +77,7 @@ Reste : les réponses du chef (31, 33, 35) ; adapter les zones si le chef décri
 Règles : pas de code ; questions avant toute supposition ; rien copié d'un autre produit ;
 aucune ligne de co-auteur ni « généré par » ; git add fichier par fichier ; jamais de push sur main ni de --force.
 ```
+
+## Reprise du 17 décembre (relecture du coordinateur et réponses du chef du 12 déc.)
+
+Cinq points repris : régions nommées au lieu de `main` et `banner` ; indicateur « modifiable » calculé par le serveur dans le jeu de données (question 19) ; refus par défaut quand aucune place n'est trouvée, « Poser quand même » geste à part (même règle qu'IAG-02) ; « Appliquer » au lieu de « Confirmer » ; onglets Lot, Problèmes, Assistant. Réponses du chef : question 31 (section « Ce que le chef veut voir », besoin par besoin, avec l'étape qui le porte), question 35 (oui : ordre 1, 2, 9, 3, 4, 7, 5, 6, 8), un report s'accompagne d'une autre disponibilité sans conflit (question 37). Questions 37 et 38 ajoutées au chef ; le glisser est décrit avec quatre tests de plus.
