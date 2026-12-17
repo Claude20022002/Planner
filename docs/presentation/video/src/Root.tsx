@@ -18,6 +18,8 @@ import { Matinee, MatineeReseaux, TEMPS_RESEAUX, TEMPS_SALLE, dureeTotale } from
 import { DUREE_ELEMENTS, Elements } from "./accueil/Elements";
 import { Accueil, DUREE_ACCUEIL } from "./accueil/Accueil";
 import { CompositionsParcours } from "./parcours/CompositionsParcours";
+import { PresentationHestim } from "./hestim/PresentationHestim";
+import { mesurerHestim } from "./hestim/montageHestim";
 
 // ─── Timings (en temps à 120 BPM ; 1 temps = 15 images = 0,5 s) ─────────────────────────
 // Chaque coupe tombe sur un temps. Modifier une durée décale les scènes suivantes.
@@ -101,6 +103,7 @@ export const HestimPlannerAccroche: React.FC = () => (
 export const RemotionRoot: React.FC = () => (
   <>
     <CompositionsParcours />
+    <Composition id="PresentationHestim" component={PresentationHestim} calculateMetadata={mesurerHestim} fps={30} width={1920} height={1080} />
     <Composition
       id="HestimPlanner"
       component={HestimPlanner}

@@ -23,7 +23,7 @@ export const BanniereNotification = ({ banniere }: { banniere: Banniere }) => {
     }}>
       <Img src={icone} alt="" style={{ width: "2em", height: "2em", borderRadius: "0.48em" }} />
       <div style={{ minWidth: 0, overflowWrap: "anywhere" }}>
-        <div style={{ color: C.grisTexte, fontSize: "0.82em", marginBottom: 3 }}>Planner</div>
+        <div style={{ color: C.grisTexte, fontSize: "0.82em", marginBottom: 3 }}>{banniere.appli ?? "Planner"}</div>
         <div style={{ fontWeight: 700 }}>{banniere.titre}</div>
         <div style={{ marginTop: 3 }}>{banniere.texte}</div>
       </div>

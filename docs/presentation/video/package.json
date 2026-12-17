@@ -17,6 +17,7 @@
     "carrousel": "npm run assets && python scripts/carrousel.py",
     "apercu:accueil": "node scripts/rendre-accueil.mjs",
     "render:accueil": "node scripts/rendre-accueil.mjs --site",
+    "render:hestim": "remotion render PresentationHestim out/presentation-hestim.mp4",
     "render:parcours": "remotion render ParcoursApplication out/parcours-application.mp4 && remotion render ParcoursApplicationVertical out/parcours-application-vertical.mp4"
   },
   "dependencies": {

@@ -1,0 +1,44 @@
+{
+  "chapitres": [
+    {
+      "numero": "01",
+      "titre": "Votre journée",
+      "plans": [
+        { "clip": "02-connexion.mp4", "debut": 11.2, "duree": 5, "titre": "Un seul compte", "sousTitre": "Votre identifiant HESTIM, et l’application s’ouvre sur votre journée.", "zoom": { "x": 0.45, "y": 0, "echelle": 1.28, "a": -1, "b": 6 }, "point": null },
+        { "clip": "03-aujourdhui.mp4", "debut": 16, "duree": 6.5, "titre": "Aujourd’hui", "sousTitre": "Le cours du moment, sa salle, l’enseignant et les changements récents.", "zoom": null, "point": null },
+        { "clip": "04-notification.mp4", "debut": 6.5, "duree": 7, "titre": "Prévenu à temps", "sousTitre": "Un examen planifié, une salle qui change : vous le savez tout de suite.", "zoom": null, "point": null, "banniere": { "titre": "Examen planifié : Bases de données", "texte": "Mardi 22 décembre, 9 h, amphi B.", "a": 2.5, "appli": "HESTIM Planner" } },
+        { "clip": "05-alertes.mp4", "debut": 3.5, "duree": 7.5, "titre": "Les alertes", "sousTitre": "Toutes les nouvelles de l’école, rangées par jour.", "zoom": { "x": 0.5, "y": 0.76, "echelle": 1.35, "a": 0, "b": 2.4 }, "point": { "x": 0.93, "y": 0.12, "a": 2.8 } },
+        { "clip": "06-planning.mp4", "debut": 9, "duree": 7.5, "titre": "Votre planning", "sousTitre": "La semaine en un coup d’œil, et le détail de chaque séance.", "zoom": null, "point": { "x": 0.61, "y": 0.44, "a": 2.2 } }
+      ]
+    },
+    {
+      "numero": "02",
+      "titre": "Vos études",
+      "plans": [
+        { "clip": "08-applications.mp4", "debut": 7.5, "duree": 5, "titre": "Tout à portée de main", "sousTitre": "Cours, notes, absences, examens, stages : une seule feuille pour tout ouvrir.", "zoom": null, "point": null },
+        { "clip": "09-notes.mp4", "debut": 9, "duree": 7.5, "titre": "Vos notes", "sousTitre": "La moyenne du semestre, les crédits, puis chaque module.", "zoom": null, "point": { "x": 0.5, "y": 0.3, "a": 2.4 } },
+        { "clip": "10-absences.mp4", "debut": 9, "duree": 6.5, "titre": "Vos absences", "sousTitre": "Les heures manquées, par cours et par semaine.", "zoom": null, "point": null },
+        { "clip": "10b-justifier.mp4", "debut": 1.2, "duree": 4.5, "titre": "Justifier en un geste", "sousTitre": "Cochez l’absence, puis déposez une photo ou un PDF.", "zoom": null, "point": { "x": 0.89, "y": 0.853, "a": 1 } },
+        { "clip": "11-examens.mp4", "debut": 9, "duree": 5.2, "titre": "Vos examens", "sousTitre": "La date, la salle, votre place et l’heure de convocation.", "zoom": null, "point": null },
+        { "clip": "12-calendrier.mp4", "debut": 10.8, "duree": 5, "titre": "L’année en un fil", "sousTitre": "Semestres, examens, événements et jours fériés.", "zoom": null, "point": null }
+      ]
+    },
+    {
+      "numero": "03",
+      "titre": "Apprendre et avancer",
+      "plans": [
+        { "clip": "13b-module.mp4", "debut": 10.6, "duree": 6, "titre": "Vos cours", "sousTitre": "Les supports de chaque module, dès que l’enseignant les publie.", "zoom": null, "point": null },
+        { "clip": "19-bibliotheque.mp4", "debut": 8.8, "duree": 5, "titre": "La bibliothèque", "sousTitre": "Les documents de l’école, à chercher et à filtrer.", "zoom": null, "point": null },
+        { "clip": "17b-projet.mp4", "debut": 4.2, "duree": 6.5, "titre": "Vos projets", "sousTitre": "L’encadrant, les jalons à venir et les pièces jointes.", "zoom": null, "point": { "x": 0.5, "y": 0.22, "a": 1.5 } },
+        { "clip": "16b-offres.mp4", "debut": 12.5, "duree": 8, "titre": "Les stages", "sousTitre": "Les offres transmises par l’école, et l’avis des anciens stagiaires.", "zoom": null, "point": { "x": 0.5, "y": 0.375, "a": 3.1 } }
+      ]
+    },
+    {
+      "numero": "04",
+      "titre": "Votre compte",
+      "plans": [
+        { "clip": "20b-sombre.mp4", "debut": 7, "duree": 11, "titre": "À votre façon", "sousTitre": "Thème sombre, français ou anglais : l’application s’adapte à vous.", "zoom": null, "point": { "x": 0.28, "y": 0.68, "a": 0.6 } }
+      ]
+    }
+  ]
+}

@@ -3,7 +3,8 @@ import { FPS } from "../theme";
 import parcours from "./parcours.json";
 
 export type Point = { x: number; y: number; a: number };
-export type Banniere = { titre: string; texte: string; a: number };
+// appli : nom affiché en tête de la bannière (« Planner » par défaut).
+export type Banniere = { titre: string; texte: string; a: number; appli?: string };
 // Seconde prise qui recouvre la première par un volet, à l’instant a (changement d’établissement).
 export type Relais = { clip: string; debut: number; a: number };
 export type Etape = {
@@ -12,7 +13,8 @@ export type Etape = {
   duree: number;
   titre: string;
   sousTitre: string;
-  zoom: (Point & { echelle: number }) | null;
+  // b : fin du zoom en secondes (sinon 1,8 s après a).
+  zoom: (Point & { echelle: number; b?: number }) | null;
   point: Point | null;
   banniere?: Banniere;
   relais?: Relais;

@@ -12,8 +12,9 @@ export const TelephoneParcours = ({ etape, source, sourceRelais, vertical }: {
   const frame = useCurrentFrame();
   const { zoom, point, banniere } = etape;
   const instantZoom = enImages(zoom?.a ?? 0);
+  const finZoom = zoom?.b !== undefined ? Math.max(enImages(zoom.b - zoom.a), 25) : 54;
   const echelle = zoom && source
-    ? interpolate(frame - instantZoom, [0, 12, 42, 54], [1, zoom.echelle, zoom.echelle, 1], interpolation)
+    ? interpolate(frame - instantZoom, [0, 12, finZoom - 12, finZoom], [1, zoom.echelle, zoom.echelle, 1], interpolation)
     : 1;
   // L’origine du zoom garde le détail sous le repère du geste pendant le grossissement.
   const origine = zoom ? `${zoom.x * 100}% ${zoom.y * 100}%` : "center";
