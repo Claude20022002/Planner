@@ -6,6 +6,7 @@
 | Branche | `doc/mob-retour-seance`, base `feat/mob-ab-c` (`44f0f793`) |
 | Rédigé par | Codex, le 16 décembre 2026 |
 | **Validé** | Claude20022002, le 17 décembre 2026 à 8 h 03 : les huit propositions du § 12 retenues telles quelles |
+| **Remplacé** | Le 17 décembre 2026 vers 21 h 10, le chef remplace le retour par séance par des questionnaires d’évaluation (matière ou module, enseignant ou école), créés par la scolarité ou l’enseignant : avenant de QJE-14, branche `doc/qje-14-evaluation-enseignements`. Aucun code n’a été écrit ; ce plan reste la référence pour l’anonymat, le seuil et la purge. |
 | **Avenant 1 visé** | Claude20022002, le 17 décembre 2026 vers 20 h 47 : avec les trois modifications du coordinateur (section « Visa de l’avenant 1 ») ; A1 à A4 retenues telles que proposées |
 
 ## Avenant 1 (17 déc.) : fin de collecte publiée
