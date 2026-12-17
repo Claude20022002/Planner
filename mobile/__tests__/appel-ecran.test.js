@@ -87,11 +87,18 @@ test('hors réseau : la phrase et « Réessayer », qui relit la liste', async (
   expect(simple(rendu)).toContain('Analyse fictive');
 });
 
-test('séance sans étudiant : une phrase, et pas de bouton d’appel', async () => {
+test('séance sans étudiant : une phrase, et le bouton d’appel quand même, car elle se ferme aussi', async () => {
   mockDonnees.chargerAppel.mockResolvedValueOnce(donnees({ etudiants: [] }));
   const rendu = await monter(ecran());
   expect(simple(rendu)).toContain('Aucun étudiant inscrit à cette séance.');
-  expect(bouton(rendu, 'Ouvrir l’appel')).toBeUndefined();
+  expect(bouton(rendu, 'Ouvrir l’appel')).toBeDefined();
+});
+
+test('un refus de droit ne propose pas « Réessayer » : la séance n’est pas la sienne', async () => {
+  mockDonnees.chargerAppel.mockRejectedValueOnce({ statut: 403 });
+  const rendu = await monter(ecran());
+  expect(simple(rendu)).toContain('Cette séance ne vous revient pas. Son enseignant seul fait l’appel.');
+  expect(bouton(rendu, 'Réessayer')).toBeUndefined();
 });
 
 test('fermer demande confirmation, puis ferme et relit', async () => {

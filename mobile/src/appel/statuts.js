@@ -6,11 +6,8 @@
 import { maintenantEcole } from '../../../shared/dates.js';
 import { toLocalISODate } from '../../../shared/session.js';
 
-/** Les trois statuts d'une ligne, dans l'ordre du cycle : présent, puis retard, puis absent. */
+/** Les trois statuts d'une ligne, dans l'ordre où ils se proposent : présent, puis retard, puis absent. */
 export const STATUTS_APPEL = ['present', 'retard', 'absent'];
-
-/** Statut suivant d'une ligne ; un statut inconnu repart de « présent ». */
-export const statutSuivant = (statut) => STATUTS_APPEL[(STATUTS_APPEL.indexOf(statut) + 1) % STATUTS_APPEL.length];
 
 /** Statut d'une ligne, ramené à l'un des trois connus. */
 export const statutDe = (etudiant) => (STATUTS_APPEL.includes(etudiant?.statut) ? etudiant.statut : 'absent');

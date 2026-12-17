@@ -15,6 +15,7 @@ import { compter, raisonDuRefus } from '../../appel/statuts';
 import { chargerAppel, fermerAppel, marquerEtudiant, ouvrirAppel } from '../../api/donnees';
 import { textesEnseignant } from '../../enseignant/textes';
 import { deA, heure, jour } from '../../quand';
+import { heureEcole } from '../../../../shared/dates.js';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
@@ -24,6 +25,13 @@ import confirmer from '../../ui/confirmer';
 
 /** Le jour de la séance, écrit en toutes lettres au-dessus de la liste */
 const JOUR_LONG = { weekday: 'long', day: 'numeric', month: 'long' };
+
+/** L'heure de l'école, au format que lit `heure` : le téléphone peut être dans un autre fuseau */
+const heureEcoleDe = (instant) => {
+  if (!instant) return '';
+  const { heures, minutes } = heureEcole(new Date(instant));
+  return `${heures}:${String(minutes).padStart(2, '0')}`;
+};
 
 /**
  * En ligne seulement : les noms ne quittent pas la mémoire de l'écran et rien ne s'écrit sur le
@@ -91,7 +99,8 @@ export default function AppelSeance() {
       poser(avant);
       setRefus(raisonDuRefus(e));
     } finally {
-      setEnAttente(null);
+      // Une autre ligne peut être en vol : seule la sienne libère l'indicateur
+      setEnAttente((cle) => (cle === idUser ? null : cle));
     }
   };
 
@@ -137,9 +146,9 @@ export default function AppelSeance() {
   const comptes = compter(donnees?.etudiants ?? []);
   const raison = refus ? tx.appel.refus[refus] : null;
   const etatAppel = ouvert
-    ? tx.appel.ouvertA(heure(donnees.appel.ouvert_le, i18n.language))
+    ? tx.appel.ouvertA(heure(heureEcoleDe(donnees.appel.ouvert_le), i18n.language))
     : donnees?.appel?.ferme_le
-      ? tx.appel.fermeA(heure(donnees.appel.ferme_le, i18n.language))
+      ? tx.appel.fermeA(heure(heureEcoleDe(donnees.appel.ferme_le), i18n.language))
       : tx.appel.pasOuvert;
 
   const entete = (
@@ -187,7 +196,8 @@ export default function AppelSeance() {
           etat={erreur === 'reseau' ? 'horsLigne' : erreur === 'introuvable' ? 'introuvable' : 'echec'}
           phrase={tx.appel.refus[erreur]}
           libelleReessayer={t('app.tableau.reessayer')}
-          onReessayer={reessayer}
+          // Réessayer n'avance à rien quand la séance n'est pas la sienne
+          onReessayer={erreur === 'reseau' || erreur === 'echec' ? reessayer : undefined}
         />
       ) : null}
       {donnees && !donnees.etudiants?.length ? <Message>{tx.appel.aucunEtudiant}</Message> : null}
@@ -198,11 +208,18 @@ export default function AppelSeance() {
           ListHeaderComponent={entete}
           style={{ flex: 1 }}
           renderItem={({ item }) => (
-            <LigneEtudiant etudiant={item} changer={(statut) => changer(item.id_user, statut)} desactive={action} enAttente={enAttente === item.id_user} tx={tx} />
+            <LigneEtudiant
+              etudiant={item}
+              changer={(statut) => changer(item.id_user, statut)}
+              desactive={action || enAttente === item.id_user}
+              enAttente={enAttente === item.id_user}
+              tx={tx}
+            />
           )}
         />
       ) : null}
-      {donnees?.etudiants?.length ? (
+      {/* Le bouton existe même sans inscrit : une séance sans étudiant se ferme aussi */}
+      {donnees ? (
         <View className="border-t border-filet bg-fond px-4 pt-3" style={{ paddingBottom: margeBas + 12 }}>
           <Appui
             haptique

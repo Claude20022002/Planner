@@ -2,7 +2,7 @@
 import fs from 'fs';
 import path from 'path';
 import {
-  AIR_LIBELLE, LARGEUR_MIN_ONGLET, ONGLETS_VISIBLES, PASTILLE, PILULE_H, largeurPastille, TAILLE_LIBELLE, colonnesOnglets, ecartBas, echelleLibelles, hauteurOnglets, largeurLibelle, largeurRangee, libellesEntiers, routesVisibles,
+  AIR_LIBELLE, LARGEUR_MIN_ONGLET, ONGLETS_VISIBLES, PASTILLE, PILULE_H, largeurPastille, TAILLE_LIBELLE, colonnesOnglets, ecartBas, echelleLibelles, hauteurOnglets, largeurLibelle, largeurRangee, libellesEntiers, ongletsDuRole, routesVisibles,
 } from '../src/navigation/barre';
 import { IDENTITE_PLANNER, badgeEcole, nomOuverture } from '../src/ecole';
 
@@ -28,6 +28,15 @@ describe('la pilule d\'onglets', () => {
 
   test('une route manquante est ignorée, sans erreur', () => {
     expect(routesVisibles([{ name: 'index', key: 'a' }]).map((r) => r.name)).toEqual(['index']);
+  });
+
+  test('l’enseignant ne garde que sa journée, sa semaine et son compte (MOB-02), scan et applications compris', () => {
+    const routes = ONGLETS_VISIBLES.map((name) => ({ name, key: `${name}-1` }));
+    expect(ongletsDuRole('enseignant')).toEqual(['index', 'semaine', 'compte']);
+    expect(routesVisibles(routes, 'enseignant').map((r) => r.name)).toEqual(['index', 'semaine', 'compte']);
+    // Le défaut reste l'étudiant : sans rôle connu, les cinq onglets
+    expect(ongletsDuRole()).toEqual(ONGLETS_VISIBLES);
+    expect(ongletsDuRole('etudiant')).toEqual(ONGLETS_VISIBLES);
   });
 
   // Largeurs relevées dans la police (Inter demi-gras, à 12 px) : l'estimation du code ne doit jamais être en dessous

@@ -25,7 +25,8 @@ import BoutonEntete from '../../ui/BoutonEntete';
  * Ouvert depuis Aujourd'hui ou le Planning (`/seance/<id>?date=AAAA-MM-JJ`). La séance s'affiche tout de
  * suite (celle qu'on vient de toucher, ou la copie de sa semaine) ; chaque bloc du cours charge seul.
  * L'enseignant (MOB-02) y trouve l'entrée de l'appel le jour de la séance, et les blocs de l'étudiant
- * (à rendre, supports, questions) ne sont pas à lui.
+ * (à rendre, supports, questions) ne sont pas à lui. Le nom du titulaire ne s'affiche qu'aux autres
+ * enseignants de la séance.
  */
 export default function DetailSeance() {
   const { t } = useTranslation();
@@ -69,6 +70,8 @@ export default function DetailSeance() {
 
   const classe = seance ? classeDeLaSeance(seance) : null;
   const appel = enseignant && seance ? peutFaireLAppel(seance) : false;
+  // Le titulaire ne relit pas son propre nom ; un co-enseignant, lui, lit à qui la séance revient
+  const sansEnseignant = Boolean(enseignant && seance && utilisateur?.id_user != null && String(seance.teacherId) === String(utilisateur.id_user));
   const retour = (
     <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
   );
@@ -80,7 +83,7 @@ export default function DetailSeance() {
         {seance ? (
           <>
             <EnteteSeance seance={seance} />
-            <InfosSeance seance={seance} misAJour={misAJour} sansEnseignant={enseignant} />
+            <InfosSeance seance={seance} misAJour={misAJour} sansEnseignant={sansEnseignant} />
             {appel ? <AccesAppel seance={seance} /> : null}
             {enseignant ? null : (
               <>

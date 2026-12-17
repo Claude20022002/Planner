@@ -1,22 +1,10 @@
 /** MOB-02 : règles de l'appel d'une séance (statut d'une ligne, compteur, droit d'appel, refus) et son lien. */
-import { compter, peutFaireLAppel, raisonDuRefus, statutDe, statutSuivant } from '../src/appel/statuts';
+import { compter, peutFaireLAppel, raisonDuRefus, statutDe } from '../src/appel/statuts';
 import { alerteOuvrable, ecranDeLien } from '../src/alertes/liens';
 
 // Séance du 8 décembre 2026 à 9 h, telle que la construit shared/session.js (heure murale)
 const seance = (extra = {}) => ({ id: 12, start: new Date(2026, 11, 8, 9, 0), status: 'planifie', peutAppeler: true, ...extra });
 const leJour = new Date(2026, 11, 8, 10, 30);
-
-describe('statutSuivant', () => {
-  test('le cycle est présent, retard, absent, puis de nouveau présent', () => {
-    expect(statutSuivant('present')).toBe('retard');
-    expect(statutSuivant('retard')).toBe('absent');
-    expect(statutSuivant('absent')).toBe('present');
-  });
-  test('un statut inconnu repart de présent', () => {
-    expect(statutSuivant(undefined)).toBe('present');
-    expect(statutSuivant('excuse')).toBe('present');
-  });
-});
 
 describe('statutDe', () => {
   test('les trois statuts passent, une ligne sans statut est absente', () => {
