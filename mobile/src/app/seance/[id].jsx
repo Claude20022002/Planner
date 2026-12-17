@@ -9,7 +9,6 @@ import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran, { Message } from '../../board/Ecran';
 import { lireCache } from '../../cache';
 import { useAuth } from '../../auth/AuthContext';
-import { roleDe } from '../../auth/regles';
 import AccesAppel from '../../appel/AccesAppel';
 import { peutFaireLAppel } from '../../appel/statuts';
 import BlocAFaire from '../../seance/BlocAFaire';
@@ -32,8 +31,8 @@ export default function DetailSeance() {
   const { t } = useTranslation();
   const router = useRouter();
   const margeBas = useSafeAreaInsets().bottom;
-  const { utilisateur } = useAuth();
-  const enseignant = roleDe(utilisateur) === 'enseignant';
+  const { utilisateur, role } = useAuth();
+  const enseignant = role === 'enseignant';
   const { id, date } = useLocalSearchParams();
   // undefined : en cours de lecture (instantané) ; null : introuvable
   const [seance, setSeance] = useState(undefined);

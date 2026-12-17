@@ -1,11 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { chargerJetons, definirJetons, definirSurSessionPerdue, ErreurApi, jetonsCourants, planner } from '../api/client';
 import { desinscrireDesNotifications, inscrireSiAutorise } from '../push';
-import { viderCache } from '../cache';
+import { ecrireCache, lireCache, viderCache } from '../cache';
 import { definirTitulaire, restaurerTitulaire, viderApercu } from '../apercu/dossier';
 import { viderCopiesDocuments } from '../documents/fichiers';
-import { etatApresConnexion } from './regles';
+import { etatApresConnexion, roleDe, roleDeLaSession } from './regles';
 import { lireRefus } from '../refus/phrase';
+
+/** Rôle du dernier compte accueilli, dans le cache de l'application (`planner.cache.role`, vidé à la déconnexion). */
+const CLE_ROLE = 'role';
 
 /** Une étape de purge qui échoue n'empêche pas les suivantes (lot 13u). */
 const etape = (action) => {
@@ -54,11 +57,14 @@ const fermerSession = () => planner('/auth/logout', { method: 'POST', body: { re
 export function AuthProvider({ children }) {
   const [etat, setEtat] = useState('chargement');
   const [utilisateur, setUtilisateur] = useState(null);
+  // Démarrage à froid hors réseau : le rôle gardé tient lieu de compte jusqu'à la première réponse du serveur
+  const [roleGarde, setRoleGarde] = useState(null);
 
   const oublier = useCallback(async () => {
     await definirJetons(null);
     await purgerTelephone();
     setUtilisateur(null);
+    setRoleGarde(null);
     setEtat('deconnecte');
   }, []);
 
@@ -72,6 +78,7 @@ export function AuthProvider({ children }) {
         throw new ErreurConnexion('app.connexion.erreurRole');
       }
       definirTitulaire(user?.id_user);
+      ecrireCache(CLE_ROLE, roleDe(user)).catch(() => {});
       setUtilisateur(user);
       setEtat(suite);
       // Les alertes ne bloquent pas l'entrée ; la première demande vient de PropositionAlertes.jsx
@@ -84,6 +91,7 @@ export function AuthProvider({ children }) {
     definirSurSessionPerdue(() => {
       purgerTelephone().catch(() => {});
       setUtilisateur(null);
+      setRoleGarde(null);
       setEtat('deconnecte');
     });
     (async () => {
@@ -102,6 +110,8 @@ export function AuthProvider({ children }) {
         if (erreur instanceof ErreurApi && erreur.code === 'RESEAU') {
           // Le dernier compte accueilli retrouve ses copies de l'aperçu, lisibles sans réseau
           await restaurerTitulaire();
+          const garde = await lireCache(CLE_ROLE).catch(() => null);
+          setRoleGarde(roleDeLaSession(null, garde?.donnees));
           setEtat('connecte');
         }
         else await oublier();
@@ -175,9 +185,11 @@ export function AuthProvider({ children }) {
     await oublier();
   }, [oublier]);
 
+  // Rôle de la session pour les écrans : celui du compte, ou celui gardé quand le serveur n'a pas répondu au démarrage
+  const role = roleDeLaSession(utilisateur, roleGarde);
   const valeur = useMemo(
-    () => ({ etat, utilisateur, connexion, verifierCode, choisirMotDePasse, deconnexion }),
-    [etat, utilisateur, connexion, verifierCode, choisirMotDePasse, deconnexion]
+    () => ({ etat, utilisateur, role, connexion, verifierCode, choisirMotDePasse, deconnexion }),
+    [etat, utilisateur, role, connexion, verifierCode, choisirMotDePasse, deconnexion]
   );
   return <AuthContext.Provider value={valeur}>{children}</AuthContext.Provider>;
 }

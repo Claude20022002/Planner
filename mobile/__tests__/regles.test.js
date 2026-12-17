@@ -1,5 +1,5 @@
 /** MOB-11, MOB-02 : décision après la connexion et lecture du lien de réinitialisation collé. */
-import { etatApresConnexion, lireLienReinitialisation, roleDe, ROLES } from '../src/auth/regles';
+import { etatApresConnexion, lireLienReinitialisation, roleDe, roleDeLaSession, ROLES } from '../src/auth/regles';
 
 const JETON = 'a'.repeat(32) + '0123456789abcdef'.repeat(2);
 
@@ -51,5 +51,20 @@ describe('lireLienReinitialisation', () => {
     expect(lireLienReinitialisation(`?token=${JETON}ff&id=1`)).toBeNull();
     expect(lireLienReinitialisation('')).toBeNull();
     expect(lireLienReinitialisation(undefined)).toBeNull();
+  });
+});
+
+describe('roleDeLaSession', () => {
+  test('le compte reçu du serveur l’emporte sur le rôle gardé', () => {
+    expect(roleDeLaSession({ role: 'etudiant' }, 'enseignant')).toBe('etudiant');
+    expect(roleDeLaSession({ role: 'enseignant' }, null)).toBe('enseignant');
+  });
+  test('hors réseau au démarrage, sans compte : le rôle gardé de la dernière connexion', () => {
+    expect(roleDeLaSession(null, 'enseignant')).toBe('enseignant');
+    expect(roleDeLaSession(null, 'etudiant')).toBe('etudiant');
+  });
+  test('un rôle gardé inconnu ou absent ne vaut rien', () => {
+    expect(roleDeLaSession(null, 'admin')).toBeNull();
+    expect(roleDeLaSession(null, undefined)).toBeNull();
   });
 });

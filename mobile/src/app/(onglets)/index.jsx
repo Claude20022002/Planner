@@ -12,7 +12,6 @@ import DecorFond from '../../navigation/DecorFond';
 import Nuages from '../../navigation/Nuages';
 import { ouvrirSeance } from '../../seance/ouvrir';
 import { useAuth } from '../../auth/AuthContext';
-import { roleDe } from '../../auth/regles';
 import useAccueil from '../../accueil/useAccueil';
 import BlocChangements, { ALERTES_AFFICHEES } from '../../accueil/BlocChangements';
 import BandeauChangements from '../../alertes/BandeauChangements';
@@ -43,14 +42,15 @@ export default function Accueil() {
   const margeBas = useMargeOnglets();
   const { t, i18n } = useTranslation();
   const router = useRouter();
-  const { utilisateur } = useAuth();
+  const { utilisateur, role } = useAuth();
   // L'enseignant suit sa journée : pas de supports de cours ni de devoirs à venir (MOB-02)
-  const enseignant = roleDe(utilisateur) === 'enseignant';
+  const enseignant = role === 'enseignant';
   const a = useAccueil(utilisateur);
   const { etat, vedette, duJour, prochainJour } = a;
   // La cloche lit le compte partagé (liste complète des non lues), pas l'historique plafonné du bandeau.
   const alertes = useSyncExternalStore(suivreNonLues, nonLuesCourantes);
-  const av = useAVenir();
+  // Examens, annonces et événements de l'étudiant : rien à lire pour l'enseignant (routes étudiantes)
+  const av = useAVenir({ actif: !enseignant });
   const aVenir = elementsAVenir({ seances: a.seances, evenements: av.evenements, examens: av.examens, maintenant: a.maintenant });
   const annonces = annoncesRecentes(av.annonces);
   useCascade(CASCADE, !etat.chargement);

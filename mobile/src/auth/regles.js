@@ -10,6 +10,13 @@ export const ROLES = ['etudiant', 'enseignant'];
 export const roleDe = (user) => (ROLES.includes(user?.role) ? user.role : null);
 
 /**
+ * Rôle de la session : celui du compte reçu du serveur ; à défaut (démarrage à froid hors réseau, `/auth/me`
+ * sans réponse), celui gardé à la dernière connexion ; à défaut, null. Le rôle gardé n'est pas une donnée
+ * nominative ; il suit le cache de l'application, vidé à la déconnexion.
+ */
+export const roleDeLaSession = (user, garde) => roleDe(user) ?? (ROLES.includes(garde) ? garde : null);
+
+/**
  * Après une connexion ou au démarrage : l'application est réservée aux étudiants et aux enseignants ;
  * un mot de passe provisoire doit être changé avant tout le reste (le serveur bloque déjà les autres routes).
  * @returns {'role' | 'motDePasseAChanger' | 'connecte'}
