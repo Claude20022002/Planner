@@ -6,7 +6,7 @@
 | Branche | `doc/qje-14a-plan-court` (ce plan) ; le code, ensuite, sur `feat/qje-14a-modele` |
 | Mission | QJE-14a, premier lot de l'ordre retenu le 17 déc. : 14a, 14b, 14c, puis 14d et 14e, puis 14f |
 | Rédigé par | agent de Cursor, le 2026-12-17 |
-| **Validé** | en attente |
+| **Validé** | **par le chef, le 2026-12-17 vers 23 h 08**, avec les quatre propositions du § 3 retenues telles quelles (inscrit par le coordinateur) |
 
 Plan parent visé : [QJE-14](qje-14-studio-forms.md) (chef, 21 nov., `dfefc613`, 24 réponses). Ce lot prépare le point d'extension de QJE-14f (§ 9, étape 2 du plan `docs/conception/jeux/qje-14f-evaluation-enseignements.md` sur `doc/qje-14-evaluation-enseignements` ; visa du chef le 17 déc. vers 22 h 15) sans en coder aucune partie. **Aucun code dans ce lot de plan.**
 
@@ -49,10 +49,10 @@ Les 24 réponses du 21 nov. et le visa de 14f (17 déc.) sont reprises. Ce qui s
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Quelles bornes pour l'échelle linéaire ? | Entiers seulement. Minimum et maximum entre 0 et 10, minimum strictement inférieur au maximum. Défaut proposé à l'éditeur : 1 et 5. Deux libellés facultatifs, 40 caractères, même nettoyage que les options. | | Les trois types |
-| 2 | La grille à choix permet-elle plusieurs coches par ligne ? | Une seule coche par ligne. 2 à 10 lignes, 2 à 8 colonnes, texte d'une option (300 caractères). Pas de grille à cases dans 14a. | | Les trois types |
-| 3 | L'export JSON change-t-il de version ? | Le nom `hestim-studio-quiz` reste. La version 1 s'importe encore et crée un quiz noté, sans section. Un export qui porte une nature, des sections ou des sauts est en version 2. Un quiz noté sans section explicite continue de sortir en version 1. | | Import et export |
-| 4 | `close_le` est-elle une date civile ? | `DATEONLY`, nulle dans 14a. L'obligation (date requise, 6 mois au plus, 2 semaines proposées) et l'heure de fin dans le fuseau de l'école sont le travail de 14c. 14a enregistre la date si on la lui donne, et n'ouvre aucune réponse d'élève. | | Non pour 14a |
+| 1 | Quelles bornes pour l'échelle linéaire ? | Entiers seulement. Minimum et maximum entre 0 et 10, minimum strictement inférieur au maximum. Défaut proposé à l'éditeur : 1 et 5. Deux libellés facultatifs, 40 caractères, même nettoyage que les options. | **Retenue** (chef, 17 déc.) : entiers de 0 à 10, défaut 1 et 5 | Les trois types |
+| 2 | La grille à choix permet-elle plusieurs coches par ligne ? | Une seule coche par ligne. 2 à 10 lignes, 2 à 8 colonnes, texte d'une option (300 caractères). Pas de grille à cases dans 14a. | **Retenue** (chef, 17 déc.) : une coche par ligne | Les trois types |
+| 3 | L'export JSON change-t-il de version ? | Le nom `hestim-studio-quiz` reste. La version 1 s'importe encore et crée un quiz noté, sans section. Un export qui porte une nature, des sections ou des sauts est en version 2. Un quiz noté sans section explicite continue de sortir en version 1. | **Retenue** (chef, 17 déc.) : version 2 seulement si besoin | Import et export |
+| 4 | `close_le` est-elle une date civile ? | `DATEONLY`, nulle dans 14a. L'obligation (date requise, 6 mois au plus, 2 semaines proposées) et l'heure de fin dans le fuseau de l'école sont le travail de 14c. 14a enregistre la date si on la lui donne, et n'ouvre aucune réponse d'élève. | **Retenue** (chef, 17 déc.) : date seule, règles en 14c | Non pour 14a |
 
 ## 4. Solution
 
