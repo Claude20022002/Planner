@@ -47,10 +47,12 @@ git -C '..\travaux-planner\mob-02-corrections' push -u origin fix/mob-02-role-ac
 git -C '..\travaux-planner\mob-ab-c-avec-main' push -u origin chore/mob-ab-c-avec-main
 git -C '..\travaux-planner\qua-verifier-sensible' push -u origin chore/qua-verifier-sensible
 git -C '..\travaux-planner\edt-donnees-terrain-odoo' push -u origin etude/edt-donnees-terrain-odoo
+git -C '..\travaux-planner\iag-02-contexte' push -u origin doc/iag-02-contexte-relances
 gh pr create --base feat/mob-02-ecrans --head fix/mob-02-role-accueil --title "MOB-02 : rôle de l'enseignant hors réseau, accueil sans les routes de l'étudiant" --fill
 gh pr create --base feat/mob-ab-c --head chore/mob-ab-c-avec-main --title "Fusion de main dans feat/mob-ab-c : route de l'enseignant (#523)" --fill
 gh pr create --base main --head chore/qua-verifier-sensible --title "QUA : garde-fou du dépôt public (secrets, données réelles, archives)" --fill
 gh pr create --base main --head etude/edt-donnees-terrain-odoo --title "Étude : emplois du temps réels d'une école sous Odoo" --fill
+gh pr create --base etude/iag-02-reajustement-cache --head doc/iag-02-contexte-relances --title "IAG-02 : contexte sans RAG, relance d'un enseignant par courriel, banc des modèles (questions 48 à 51)" --fill
 ```
 
 Caches de pytest des 14 anciens dossiers : retirés par le chef en administrateur (vérifié à 20 h 48, plus aucun dossier).
