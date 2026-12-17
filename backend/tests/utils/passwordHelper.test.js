@@ -3,7 +3,7 @@
  * Have I Been Pwned est remplacé par une fausse réponse).
  */
 import crypto from "crypto";
-import bcrypt from "bcryptjs";
+import bcrypt from "bcrypt";
 import {
     hashPassword,
     comparePassword,
@@ -77,7 +77,27 @@ describe("estDivulgue (Have I Been Pwned, k-anonymat)", () => {
     });
 });
 
+// Calculées une fois (coût 4, mot de passe fictif), jamais régénérées par le test.
+// Formats $2a$ et $2b$ : ceux que bcryptjs a pu laisser en base.
+const MOT_FICTIF = "phrase-fictive-cout-4";
+const EMPREINTE_2A = "$2a$04$EY25o3DMQRvI2UrFyUK0V.Hh5DHAoM6KHnJCqqAugzg9g9hYQDQFa";
+const EMPREINTE_2B = "$2b$04$T9k6EMtsSIudfCgVke5jn.rBImuNDgFSCH.PK.Ukl0ckQHpRaD4Zm";
+
 describe("hashPassword, comparePassword et coût bcrypt", () => {
+    test("empreintes $2a$ et $2b$ déjà stockées : le bon mot de passe passe, le mauvais est refusé", async () => {
+        expect(await comparePassword(MOT_FICTIF, EMPREINTE_2A)).toBe(true);
+        expect(await comparePassword(MOT_FICTIF, EMPREINTE_2B)).toBe(true);
+        expect(await comparePassword("autre-mot-fictif", EMPREINTE_2A)).toBe(false);
+        expect(await comparePassword("autre-mot-fictif", EMPREINTE_2B)).toBe(false);
+    });
+
+    // login (authController.js) fait `await comparePassword` puis 401 si le résultat est faux.
+    // Un rejet partirait dans asyncHandler et errorHandler répondrait 500.
+    test("empreinte invalide : false, sans rejet", async () => {
+        await expect(comparePassword(MOT_FICTIF, "pas-une-empreinte")).resolves.toBe(false);
+        await expect(comparePassword(MOT_FICTIF, "")).resolves.toBe(false);
+    });
+
     test("hash puis comparaison", async () => {
         const hashed = await hashPassword("Trompette-Violette", 4);
         expect(hashed).not.toBe("Trompette-Violette");

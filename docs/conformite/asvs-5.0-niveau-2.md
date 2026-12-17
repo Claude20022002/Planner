@@ -272,7 +272,7 @@
 |---|---|---|---|---|
 | `v5.0.0-11.1.1` | Politique de gestion des clés documentée | en partie | rotation de la clé des jetons (`JWT_PREVIOUS_PUBLIC_KEY`) ; clé des sauvegardes hors du serveur | pas de document |
 | `v5.0.0-11.1.2` | Inventaire cryptographique tenu | absent | aucun | — |
-| `v5.0.0-11.2.1` | Implémentations reconnues | couvert | `node:crypto`, bcryptjs, GPG | — |
+| `v5.0.0-11.2.1` | Implémentations reconnues | couvert | `node:crypto`, bcrypt (natif), GPG | — |
 | `v5.0.0-11.2.2` | Agilité cryptographique | en partie | `kid` des jetons ; coût bcrypt relevé à la connexion (`passwordHelper.js`) | — |
 | `v5.0.0-11.2.3` | 128 bits de sécurité au moins | en partie | AES-256, SHA-256 | RSA 2048 (112 bits) pour les jetons |
 | `v5.0.0-11.3.1` | Pas de mode ECB ni de remplissage faible | en partie | AES-GCM | signature RS256 (PKCS#1 v1.5) |

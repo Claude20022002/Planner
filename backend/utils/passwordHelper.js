@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import bcrypt from "bcryptjs";
+import bcrypt from "bcrypt";
 
 /**
  * Mots de passe : empreinte bcrypt et politique de choix (NIST SP 800-63B, OWASP ASVS V2.1).

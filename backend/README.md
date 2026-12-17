@@ -830,7 +830,7 @@ Pour toute question ou problème, contactez :
 ## 📝 Notes importantes
 
 1. **En développement**, les emails sont logués dans la console au lieu d'être envoyés (si nodemailer n'est pas installé).
-2. **Les mots de passe** doivent être hashés avant d'être stockés dans la base de données. Utilisez `bcryptjs` pour cela.
+2. **Les mots de passe** doivent être hashés avant d'être stockés dans la base de données. Utilisez le paquet natif `bcrypt` (`utils/passwordHelper.js`) pour cela.
 3. **Les tokens JWT** doivent être générés lors de l'authentification (non implémenté dans cette version).
 4. **La synchronisation des modèles** utilise `alter: true` en développement. En production, utilisez des migrations Sequelize.
 

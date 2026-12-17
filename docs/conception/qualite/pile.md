@@ -101,7 +101,7 @@
   - Timefold 2.0 (avril 2026) passe à Java 21, déjà en place, et à Spring Boot 4. Il fait passer l'analyse du score (`ScoreAnalysis`, qu'utilise le solveur) dans une édition payante. Les sources de Timefold se contredisent sur le nom de cette édition, « Plus » ou « Enterprise ». Vérifié le 15 nov. dans le jar 2.8.0 : `SolutionManager.analyze` passe par `TimefoldSolverEnterpriseService`.
 - **Verdict : garder jusqu'à MOT-04.** Le choix entre Timefold et CP-SAT (l'OR-Tools de `plan.txt`) se tranche par la mesure dans MOT-04 (Q-05, décision du 3 novembre), et non dans QUA-03. Le fait nouveau : la fin de Timefold 1.x n'est pas « début 2027 », comme le note Q-05, mais **la fin de 2026**. Et Spring Boot 3.3 est déjà sans support. Montées au § 3.
 
-### 2.7 Authentification : JWT maison (jsonwebtoken 9, bcryptjs, helmet)
+### 2.7 Authentification : JWT maison (jsonwebtoken 9, bcrypt natif, helmet)
 
 - **`plan.txt` proposait** Keycloak.
 - **Coût** : il faudrait reprendre les comptes, les rôles, la connexion du site et du mobile, la réinitialisation des mots de passe et les jetons du solveur.
