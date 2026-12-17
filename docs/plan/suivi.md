@@ -10,7 +10,7 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **Fusionnées le 17 déc.** : #539, #540, #541, #542, #543, #545, #546 (commit de fusion), puis **#530** (DOC-03 avenant 1, lot A, 23 h 03). **PR ouvertes à suivre** : #547 (garde-fou du dépôt public), #548 (étude Odoo), #550 (plan visé de QJE-14f), **#551** (plan visé de QJE-14a), CI en cours ; #549 (IAG-02, sur #504) ; #544 (MOB-02, après l'essai d'Alexis), puis #457.
 
-**QJE-14a** : plan visé par le chef (23 h 08), code confié à l'agent de Cursor (`feat/qje-14a-modele`, 23 h 09). **Étude Odoo** : les six questions tranchées (suite dans ADM-03b et MOT-14, banc local hors du dépôt, pas d'accord écrit demandé). **Restent** : l'essai MOB-01 sur l'Android du chef ; à l'agent de Cursor après QJE-14a, DOC-03 lot C puis les notes par unité dans l'application (VSC-08).
+**QJE-14a** : plan visé par le chef (23 h 08), code confié à l'agent de Cursor (`feat/qje-14a-modele`, 23 h 09). **Étude Odoo** : les six questions tranchées (suite dans ADM-03b et MOT-14, banc local hors du dépôt, pas d'accord écrit demandé). **DOC-03 avenant 1, lot C** (application) : confié à Codex par le chef (`feat/doc-03-avenant-1-application`, 23 h 39). **Restent** : l'essai MOB-01 sur l'Android du chef ; à l'agent de Cursor après QJE-14a, DOC-03 lot B (site) puis les notes par unité dans l'application (VSC-08).
 
 ## État au 17 décembre 2026, 1 h 45 (coordinateur)
 
