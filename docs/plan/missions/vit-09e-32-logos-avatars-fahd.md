@@ -18,6 +18,7 @@ Ce que le chef a choisi (11 déc.) :
 - Les **4 logos nouveaux de la planche 2** entrent aussi : `ia.svg`, `ressources.svg`, `suivi.svg`, `jeux.svg`. Ils attendent les modules qui les porteront ; les noms de l'offre (« Planification », « Espace enseignant ») sont une question de produit à part, hors de cette mission.
 - **Fahd dessine lui-même les versions `-petit`** des 24 logos (`<id>-petit.svg`) : dessin simplifié, lisible à 24 et 32 px.
 - Les logos suivants se dessinent **dans le même style**, que Fahd décrit dans un court guide.
+- **Ajout du 13 déc. (chef)** : deux logos de plus, `idees.svg` (« Idées ») et `projets.svg` (« Projets », pour VSC-15), avec leurs `-petit`. Ils servent aussi aux tuiles de la feuille Applications de l'app mobile (rendues par `react-native-svg`) : un dessin lisible à 48 px sur fond clair comme sombre.
 
 Fichiers que la mission peut écrire :
 

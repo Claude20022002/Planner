@@ -45,6 +45,7 @@
 | T-19 | Bibliothèque : dépôts, notes, téléchargements | étudiants, enseignants | non | téléchargements 12 mois ; dépôts tant que publiés (R-13), non codée |
 | T-20 | Sauvegardes | toutes | toutes | 14 jours |
 | T-21 | Prévus, pas encore codés : candidatures, notes, frais, vacataires, familles, santé | — | santé (VSC-14) | à fixer par chaque fonction |
+| T-22 | Projets de filière et échéances (VSC-15) | enseignants, étudiants des groupes concernés | non | dernier jalon + 90 jours, sauf conservation choisie par un gestionnaire habilité |
 
 ## 2. Le détail
 
@@ -178,6 +179,14 @@
 ### T-21 · Prévus, pas encore codés
 Candidatures (INS-01, plan validé : case « j'ai 18 ans, ou mon représentant légal… »), notes et jurys (VSC-08), frais et caisse (FIN-01), relevé des vacataires (RHP-01), familles et parents (ADM-05), santé (VSC-14, éteint par défaut, ouvert après le dossier CNDP de l'école). Chacun entre dans ce registre avec son code (règle proposée, [conformite.md](../plan/conformite.md)).
 
+### T-22 · Projets de filière et échéances
+
+- **Finalité et données**. Communiquer les consignes et les échéances d’un projet à ses groupes. Filière, année, cours ou nom de projet annuel, titre, description pédagogique, jalons, groupes, pièces jointes et identité professionnelle de l’encadrant principal facultatif. Les appartenances se lisent dans le référentiel. La fonction ne conserve aucune liste nominative d’étudiants ni trace applicative d’ouverture.
+- **Base proposée**, à confirmer par l’école. Art. 4 b ou d de la loi 09-08 et art. 6-1-b ou 6-1-e du RGPD. La V1 vise le supérieur. Le plan exige un visa distinct avant tout dépôt ou accès à des données réelles de mineurs. Les consignes pédagogiques sont à rédiger sans données individuelles ni données de santé.
+- **Destinataires et stockage**. Gestion par le responsable de la filière et l’administration habilitée à écrire sur sa planification. Lecture des projets publiés par les groupes et enseignants ciblés. Pièces privées dans la base de l’école. Le journal de sécurité ne reçoit que les identifiants techniques et les actions, selon T-02. Le traitement ne déclenche aucun envoi sortant.
+- **Conservation**. Purge par école 90 jours après le dernier jalon, projet et pièces compris, sauf choix explicite de garder le projet (chef, 13 déc., [conception](../conception/vie-scolaire/vsc-15-projets-filiere.md#10-bis-ce-que-les-réponses-du-chef-changent-au-plan-13-déc)). Un brouillon sans jalon n’a pas encore d’échéance et peut être retiré par son gestionnaire. Les données supprimées sortent des sauvegardes à la rotation de T-20.
+- **Accès, rectification et effacement**. L’école peut faire corriger ou retirer le projet, détacher l’encadrant et remplacer ou retirer une pièce. L’identité d’un encadrant anonymisé disparaît de la fiche. Les quatre modèles ci-dessous sont à inclure dans l’export de l’école quand il sera disponible (EP-12). L’accès individuel et l’effacement demandé passent par l’école.
+
 ## 3. Durées décidées le 11 déc.
 
 Ces durées étaient des propositions ; **le chef les a toutes retenues le 11 déc.** Elles ne sont pas encore codées (fonction à créer : [conformite.md](../plan/conformite.md), § 10). L'école les confirme avec son juriste : les obligations d'archives scolaires peuvent imposer plus long.
@@ -223,6 +232,7 @@ Les 116 modèles de `backend/models/` (91 fichiers ; `acces.js`, `definitions.js
 | T-17 | `AvisStage` (stages.js), `AncienEleve` (stages.js) |
 | T-18 | `DemandeIdeeProjet` (stages.js), `IdeeProjet` (stages.js) |
 | T-19 | `DocumentBibliotheque` (bibliotheque.js), `NoteDocument` (bibliotheque.js), `TelechargementDocument` (bibliotheque.js) |
+| T-22 | `ProjetFiliere`, `JalonProjetFiliere`, `CibleProjetFiliere`, `FichierProjetFiliere` |
 | aucun | `AnneeUniversitaire`, `Campus`, `ConfigurationEtablissement`, `ContrainteDeclaree`, `Cours`, `CoursComposante`, `Creneau`, `Enseignement`, `EnseignementGroupe`, `Filiere`, `Groupe`, `ParametrePlanning`, `Periode`, `Salle`, `SessionExamenGroupe`, `SessionExamenSalle`, `TrajetCampus`, `ValeurParametre`, `ConflitAffectation`, `ModeleDocument` (documents.js) |
 
 « aucun » : aucune donnée personnelle, sauf l'identifiant d'un compte responsable ou auteur (`Cours.id_responsable`) et l'adresse de réponse de l'école (`ConfigurationEtablissement`).

@@ -1,3 +1,4 @@
+// Journal HTTP et masquage des données privées dans les adresses enregistrées.
 import morgan from "morgan";
 import dotenv from "dotenv";
 
@@ -10,9 +11,14 @@ dotenv.config();
  */
 const CHEMIN_DEPOT = /^\/api\/(?:bibliotheque\/documents|devoirs\/[^/?]+\/(?:enonce|copie)|annonces\/[^/?]+\/piece-jointe|avis-stage\/[^/?]+\/photo|quiz-ia\/generations|studio-quiz\/(?:medias|ia\/generations))(?:\?|$)/i;
 
+const CHEMIN_EVALUATIONS = /^\/api\/evaluations(?:[/?].*)?$/i;
+
 export const urlMasquee = (url = "") =>
     (CHEMIN_DEPOT.test(url) ? String(url).replace(/([?&]nom=)[^&#]*/gi, "$1***") : String(url))
+        .replace(CHEMIN_EVALUATIONS, "/api/evaluations")
         .replace(/^\/api\/questions-classe(?:[/?].*)?$/i, "/api/questions-classe")
+        .replace(/^(\/api\/evenements\/[^/?]+\/fichiers\/[^/?]+\/?)\?.*$/i, "$1")
+        .replace(/^(\/api\/projets-filiere(?:\/\d+)?(?:\/fichiers\/\d+)?)(?:[/?].*)?$/i, "$1")
         .replace(/(\/api\/agenda\/)[^/?#]+(\.ics)/i, "$1***$2")
         .replace(/([?&](?:code|token|jeton|c)=)[^&#]*/gi, "$1***");
 
@@ -72,7 +78,9 @@ export const errorLogger = (err, req, res, next) => {
  * Logger pour les requêtes importantes
  */
 export const requestLogger = (req, res, next) => {
-    if (process.env.NODE_ENV === "development") {
+    if (process.env.NODE_ENV === "development" && CHEMIN_EVALUATIONS.test(req.originalUrl || req.url)) {
+        console.log(`📥 ${req.method} ${urlMasquee(req.originalUrl || req.url)}`);
+    } else if (process.env.NODE_ENV === "development") {
         console.log(`📥 ${req.method} ${req.originalUrl}`, {
             body: req.body,
             params: req.params,

@@ -1,6 +1,6 @@
 {
-  "version": 7,
-  "note": "Couleurs du logo relevées sur les SVG officiels du chef (18 nov., originaux dans shared/charte/logos-officiels/) ; bleu-profond : même teinte que bleu, plus sombre. Teintes des applications (version 3, VIT-09a) : celles de la grille d'UIX-09, converties en hexadécimal (logos de VIT-09a). Statuts, lignes des filières et panneau (version 4, UIX-10b) : valeurs d'avant la charte, sauf le panneau, qui passe au fond « ecran ». Pas du téléphone et scène des jeux (version 7, MOB-15b) : deux pas de 4 et 12 px hors du site ; couleurs de la scène telles qu'affichées avant la charte. Augmenter « version » à chaque valeur changée, puis lancer node shared/charte/generer.mjs.",
+  "version": 8,
+  "note": "Couleurs du logo relevées sur les SVG officiels du chef (18 nov., originaux dans shared/charte/logos-officiels/) ; bleu-profond : même teinte que bleu, plus sombre. Teintes des applications (version 3, VIT-09a) : celles de la grille d'UIX-09, converties en hexadécimal (logos de VIT-09a). Statuts, lignes des filières et panneau (version 4, UIX-10b) : valeurs d'avant la charte, sauf le panneau, qui passe au fond « ecran ». Pas du téléphone et scène des jeux (version 7, MOB-15b) : deux pas de 4 et 12 px hors du site ; couleurs de la scène telles qu'affichées avant la charte. Le jeton de texte à 12 px (version 8, MOB-12) est réservé au téléphone. Augmenter « version » à chaque valeur changée, puis lancer node shared/charte/generer.mjs.",
   "familles": {
     "couleurs": {
       "bleu-nuit": { "valeur": "#17395C", "logo": true, "site": true, "role": "couleur principale du logo : titres, bandeaux, fonds forts" },
@@ -74,6 +74,7 @@
       "texte-accroche": { "valeur": "clamp(1.1875rem, 1.05rem + 0.6vw, 1.3125rem)", "site": true, "role": "texte d'accroche sous un titre" },
       "texte": { "valeur": "1.0625rem", "site": true, "role": "texte courant (17 px) : site, web et text-base du téléphone" },
       "texte-petit": { "valeur": "0.875rem", "site": true, "role": "légendes et mentions" },
+      "texte-mini": { "valeur": "0.75rem", "role": "libellés de la barre d'onglets, pastilles et mentions de l'application" },
       "interligne-titre": { "valeur": "1.05", "site": true, "role": "interligne des titres" },
       "interligne-texte": { "valeur": "1.5", "site": true, "role": "interligne du texte" },
       "titre-gestion-grand": { "valeur": "1.75rem", "role": "titre de page des écrans de gestion (échelle fixe, plus serrée)" },

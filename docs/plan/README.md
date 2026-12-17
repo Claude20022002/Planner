@@ -13,6 +13,7 @@
 | [prd-par-role.md](prd-par-role.md) | Ce que chacun des douze rôles peut faire sur le site et sur l'application, fonction par fonction, avec son droit et son état réel (QUA-16a, 11 déc.) |
 | [app-flow.md](app-flow.md) | Les écrans et leurs enchaînements, du site et de l'application, en diagrammes : entrée, parcours, alertes, états vides, d'erreur et hors ligne (QUA-16b) |
 | [design-brief.md](design-brief.md) | Deux pages pour qui dessine un écran : pour qui, le ton, les interdits, comment vérifier ; renvoie aux règles d'interface et à la charte (QUA-16c) |
+| [code-moderne.md](code-moderne.md) | Où vérifier qu'un code est à jour et sûr : guides de Google pour le site, skills Expo pour le mobile, focus, mouvement et boutons, OWASP ASVS (chef, 12 déc.) |
 | [missions/](missions/) | Une fiche par mission donnée à un agent par le coordinateur : agent, branche, fichiers qu'il peut écrire, prompt à coller |
 | [modeles/](modeles/) | Modèles du [plan de conception](modeles/conception.md), de la [fiche de session](modeles/fiche-de-session.md) et de la [fiche de mission](modeles/mission.md) |
 | [../sessions/](../sessions/) | Une fiche par session, avec son prompt de reprise ; les comptes rendus d'avant le 9 novembre |

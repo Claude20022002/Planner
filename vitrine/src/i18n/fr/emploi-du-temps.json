@@ -1,12 +1,62 @@
 {
   "meta": {
-    "titre": "Emploi du temps · Planner",
+    "titre": "Planification · Planner",
     "description": "Planner calcule l'emploi du temps de votre établissement sous contraintes, dit pourquoi une séance ne trouve pas sa place, garde chaque version et l'exporte en PDF ou dans l'agenda de chacun."
   },
   "entete": {
-    "surtitre": "Emploi du temps",
+    "surtitre": "Planification",
     "titre": "Votre semestre, calculé.",
     "accroche": "Vous décrivez vos salles, vos enseignants, vos groupes et vos règles. Planner place les séances, et vous dit pourquoi quand il ne le peut pas."
+  },
+  "probleme": {
+    "surtitre": "Le problème",
+    "titre": "À la main, un emploi du temps n'est jamais fini.",
+    "cartes": [
+      {
+        "titre": "Des conflits vus trop tard",
+        "texte": "Une salle, un enseignant ou un groupe pris deux fois à la même heure : on le découvre à la rentrée.",
+        "ancre": "calcul"
+      },
+      {
+        "titre": "Tout à refaire",
+        "texte": "Une seule disponibilité change, et la semaine entière est à reprendre.",
+        "ancre": "actions-emploi"
+      },
+      {
+        "titre": "Des refus sans raison",
+        "texte": "Une séance ne trouve pas de place, et rien ne dit pourquoi.",
+        "ancre": "refus"
+      }
+    ]
+  },
+  "cas": {
+    "surtitre": "Pour le supérieur",
+    "titre": "Les cas du supérieur, pris en compte.",
+    "onglets": [
+      {
+        "nom": "CM, TD et TP",
+        "textes": [
+          "Un cours magistral occupe sa promotion et tous ses groupes de TD et de TP : aucun d'eux n'a autre chose au même moment.",
+          "Deux TD de la même promotion peuvent, eux, avoir lieu en même temps."
+        ]
+      },
+      {
+        "nom": "Plusieurs campus",
+        "textes": [
+          "Quand un enseignant ou un groupe change de campus dans la journée, le temps de trajet est laissé entre ses deux séances : c'est une règle stricte.",
+          "Garder chaque groupe sur un seul campus dans la journée est une préférence, tenue autant que possible."
+        ],
+        "alt": "La liste des campus, avec leurs salles et les temps de trajet entre eux."
+      },
+      {
+        "nom": "Vacataires",
+        "textes": [
+          "Chaque vacataire marque ses créneaux dans Planner, et aucune séance n'est placée sur un créneau indisponible : c'est une règle stricte.",
+          "Les créneaux préférés et ceux à éviter sont des préférences, tenues autant que possible."
+        ],
+        "alt": "Les disponibilités d'un vacataire : créneaux préférés, à éviter et indisponibles."
+      }
+    ]
   },
   "calcul": {
     "surtitre": "Le calcul",
@@ -57,6 +107,28 @@
       {
         "titre": "Par courriel",
         "texte": "L'emploi du temps peut aussi être envoyé par courriel."
+      }
+    ]
+  },
+  "fonctionnement": {
+    "surtitre": "Comment le calcul fonctionne",
+    "titre": "Ce que fait le calcul.",
+    "cartes": [
+      {
+        "titre": "Vérifié avant le calcul",
+        "texte": "Planner vérifie vos réglages et la place disponible. Une combinaison impossible est refusée, et le message nomme la règle."
+      },
+      {
+        "titre": "Règles strictes, puis préférences",
+        "texte": "Les règles strictes sont toujours tenues. Entre les préférences, celles qui pèsent le plus l'emportent."
+      },
+      {
+        "titre": "Groupes et campus",
+        "texte": "Un cours magistral occupe aussi ses groupes de TD et de TP, et le temps de trajet entre deux campus est compté."
+      },
+      {
+        "titre": "Une raison par refus",
+        "texte": "Chaque séance qui n'a pas trouvé de place est listée avec sa raison."
       }
     ]
   },

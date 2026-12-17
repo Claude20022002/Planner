@@ -345,6 +345,19 @@ document.getElementById("notification-badge").textContent =
 
 ---
 
+### PATCH `/api/notifications/lire` - Marquer une liste du compte
+
+De 1 à 100 entiers, ceux du compte connecté. La réponse `marquees` est le nombre de lignes passées à lues. Un identifiant d'un autre compte ne change rien et n'est pas cité. Liste vide, valeur non entière ou plus de 100 : 400.
+
+```javascript
+async function marquerNotificationsLues(ids) {
+    const reponse = await api.patch("/notifications/lire", { ids });
+    return reponse.marquees;
+}
+```
+
+---
+
 ### PATCH `/api/notifications/:id/lire` - Marquer comme lue
 
 ```javascript

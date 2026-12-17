@@ -1,3 +1,4 @@
+import { Op } from "sequelize";
 import { Notification } from "../models/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { sansNotificationsDeDevoirs } from "../services/quiz/devoirsActifs.js";
@@ -82,4 +83,31 @@ export const marquerToutesCommeLues = asyncHandler(async (req, res) => {
         { where: { id_user: req.params.id_user, lue: false } }
     );
     res.json({ message: "Notifications marquées comme lues", updated });
+});
+
+// Plafond d'une lecture groupée (question 5). Au-delà, 400 : l'application renvoie le reste.
+const MAX_IDENTIFIANTS_LUS = 100;
+
+/**
+ * Entiers du corps, ou null si la liste est vide, trop longue ou mal formée.
+ * Un objet n'est jamais transmis à la requête.
+ */
+const identifiantsALire = (corps) => {
+    const ids = corps?.ids;
+    if (!Array.isArray(ids) || ids.length === 0 || ids.length > MAX_IDENTIFIANTS_LUS) return null;
+    if (!ids.every((id) => Number.isInteger(id))) return null;
+    return ids;
+};
+
+// Marque comme lues les notifications du compte de la session (pas celles d'un autre compte).
+// La réponse est le nombre de lignes changées, sans citer les identifiants ignorés.
+export const marquerListeCommeLue = asyncHandler(async (req, res) => {
+    const ids = identifiantsALire(req.body);
+    if (!ids) return res.status(400).json({ message: "Liste d'identifiants invalide" });
+
+    const [marquees] = await Notification.update(
+        { lue: true },
+        { where: { id_notification: { [Op.in]: ids }, id_user: req.user.id_user, lue: false } }
+    );
+    res.json({ marquees });
 });

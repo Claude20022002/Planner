@@ -1,14 +1,13 @@
+// Rôle : idée de projet, en carte. Le texte se déplie au toucher. L'auteur peut retirer la sienne.
 import { useState } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { creerStyles, espace } from '../theme';
+import Appui from '../ui/Appui';
+import ErreurAnnoncee from '../ui/ErreurAnnoncee';
 
-/** Idée de projet : filière, niveau, durée et difficulté, description dépliée au toucher. */
-export default function CarteIdee({ idee }) {
-  const styles = useStyles();
+export default function CarteIdee({ idee, onRetirer, retrait = false, echec = '' }) {
   const { t } = useTranslation();
   const [deplie, setDeplie] = useState(false);
-  // Planner rend la filière par son nom (texte) ; un code, quand la source le donne
   const filiere = typeof idee.filiere === 'string' ? idee.filiere : idee.filiere?.code;
   const meta = [
     filiere,
@@ -18,21 +17,29 @@ export default function CarteIdee({ idee }) {
   ].filter(Boolean);
 
   return (
-    <Pressable onPress={() => setDeplie((d) => !d)} style={styles.carte} accessibilityRole="button" accessibilityState={{ expanded: deplie }}>
-      <Text style={styles.titre}>{idee.title}</Text>
-      {meta.length ? <Text style={styles.meta}>{meta.join('  ·  ')}</Text> : null}
-      {idee.description ? (
-        <Text style={styles.texte} numberOfLines={deplie ? undefined : 3}>
-          {idee.description}
-        </Text>
+    <View className="mx-4 mb-3 gap-1 rounded-petit bg-cellule p-4">
+      <Appui onPress={() => setDeplie((d) => !d)} accessibilityRole="button" accessibilityState={{ expanded: deplie }} className="gap-1">
+        <Text className="font-demi text-base leading-6 text-lettre">{idee.title}</Text>
+        {meta.map((ligne) => (
+          <Text key={ligne} className="font-texte text-sm text-lettre-attenuee">{ligne}</Text>
+        ))}
+        {idee.description ? (
+          <Text className="font-texte text-sm leading-5 text-lettre-attenuee" numberOfLines={deplie ? undefined : 3}>{idee.description}</Text>
+        ) : null}
+      </Appui>
+      {idee.mine && onRetirer ? (
+        <Appui
+          onPress={() => onRetirer(idee)}
+          disabled={retrait}
+          accessibilityRole="button"
+          accessibilityLabel={t('app.bibliotheque.retirerIdee')}
+          accessibilityState={{ disabled: retrait, busy: retrait }}
+          className="min-h-12 justify-center"
+        >
+          <Text className="font-demi text-sm text-accent">{t('app.bibliotheque.retirerIdee')}</Text>
+        </Appui>
       ) : null}
-    </Pressable>
+      <ErreurAnnoncee>{echec}</ErreurAnnoncee>
+    </View>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  carte: { marginHorizontal: 16, marginBottom: 10, padding: 14, gap: 6, backgroundColor: t.couleurs.cellule, borderRadius: t.rayons.sm, borderWidth: t.sombre ? 0 : 1, borderColor: t.couleurs.filet },
-  titre: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15, lineHeight: 21 },
-  meta: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneauMoyen, fontSize: 12, textTransform: t.capitales, letterSpacing: espace(t, 0.4) },
-  texte: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 14, lineHeight: 20 },
-}));

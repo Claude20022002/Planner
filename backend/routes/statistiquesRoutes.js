@@ -1,3 +1,4 @@
+// Rôle : routes des statistiques (/api/statistiques) : lire les occupations, charges, tableaux de bord, KPI et compteurs d'usage pour l'administration.
 import express from "express";
 import {
     getOccupationSalles,

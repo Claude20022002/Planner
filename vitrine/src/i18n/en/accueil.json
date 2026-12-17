@@ -20,7 +20,7 @@
     }
   },
   "emploi": {
-    "surtitre": "Timetable",
+    "surtitre": "Scheduling",
     "titre": "Planner places the lectures, tutorials and labs of the semester.",
     "texte": "Rooms, teachers, groups, availability, travel between campuses: Planner places every session while respecting your hard and soft rules. Lectures, tutorials and labs follow their groups.",
     "refus": "When a session cannot be placed, Planner says what is in the way, and where to fix it.",

@@ -61,7 +61,7 @@ Liste relue le 16 novembre 2026. Les envois du serveur ont été revérifiés le
 | Déclenché par | **chaque** notification de Planner (annonce, séance annulée ou reportée, changement de salle, examen, devoir, quiz, demande à valider…) destinée à une personne qui a installé l'application |
 | Actif | **par défaut**, sans réglage. Seul `PUSH_DISABLED=true` le coupe |
 | Destinataire | le service Expo, qui transmet à Google (FCM, Android) ou à Apple (APNs, iPhone) |
-| Données | le jeton du téléphone et le lien interne. Par défaut, le titre est le nom du produit et le texte est « Nouvelle alerte. Ouvrez l'application pour la lire. » Avec `PUSH_CONTENU=complet`, Expo reçoit le titre (120 caractères au plus) et le texte de la notification (240 au plus), qui peuvent contenir un nom ou un motif d’absence |
+| Données | le jeton du téléphone, le lien interne et `badge` (un entier : le nombre de notifications non lues du compte, compté à l'envoi ; les notifications de devoirs masquées n'y entrent pas ; ni un nom ni un motif). Par défaut, le titre est le nom du produit et le texte est « Nouvelle alerte. Ouvrez l'application pour la lire. » Avec `PUSH_CONTENU=complet`, Expo reçoit le titre (120 caractères au plus) et le texte de la notification (240 au plus), qui peuvent contenir un nom ou un motif d’absence |
 | Raison | faire sonner le téléphone ; une application ne peut pas recevoir de notification sans passer par Google ou Apple |
 | Pour l'éteindre | `PUSH_DISABLED=true` sur le serveur ; ou, pour une personne, refuser les notifications sur son téléphone |
 | Code | `backend/services/push.js`, `backend/models/definitions.js` (chaque notification créée part aussi en push) |

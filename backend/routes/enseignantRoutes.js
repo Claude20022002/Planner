@@ -1,3 +1,4 @@
+// Rôle : routes des enseignants (/api/enseignants) : lire les profils, les charges, les classes, les compétences et gérer les enseignants.
 import express from "express";
 import {
     getAllEnseignants,

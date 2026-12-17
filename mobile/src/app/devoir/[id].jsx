@@ -1,12 +1,32 @@
+// Rôle : devoir noté sur téléphone ; masqué tant que DEVOIRS_ACTIFS est faux.
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import ArrowDown from 'lucide-react-native/icons/arrow-down';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import ArrowUp from 'lucide-react-native/icons/arrow-up';
+import Circle from 'lucide-react-native/icons/circle';
+import CircleCheck from 'lucide-react-native/icons/circle-check';
+import CircleDot from 'lucide-react-native/icons/circle-dot';
+import CircleX from 'lucide-react-native/icons/circle-x';
+import Minus from 'lucide-react-native/icons/minus';
+import Plus from 'lucide-react-native/icons/plus';
+import Square from 'lucide-react-native/icons/square';
+import SquareCheck from 'lucide-react-native/icons/square-check';
 import Ecran, { Message } from '../../board/Ecran';
 import { chargerDevoir, rendreDevoir } from '../../api/donnees';
-import { CIBLE_TACTILE, creerStyles, espace, useTheme } from '../../theme';
-import { DEVOIRS_ACTIFS } from '../../../../shared/fonctions.js';
+import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
+import { useTheme } from '../../theme';
+import Appui from '../../ui/Appui';
+import BoutonEntete from '../../ui/BoutonEntete';
+import ErreurAnnoncee from '../../ui/ErreurAnnoncee';
+import Icone from '../../ui/Icone';
+import { SqueletteListe } from '../../ui/Squelette';
+import { DEVOIRS_ACTIFS, DEVOIRS_FICHIER_ACTIFS } from '../../../../shared/fonctions.js';
+import DevoirFichier from '../../devoir/DevoirFichier';
+import { garderBrouillon, lireBrouillon, oublierBrouillon } from '../../devoir/brouillon';
+import { jourEtHeure } from '../../quand';
 
 const reponseInitiale = (q) => {
   if (q.type === 'CHECK') return [];
@@ -16,34 +36,28 @@ const reponseInitiale = (q) => {
   return null;
 };
 
-const texteAttendu = (q) => {
+const texteAttendu = (q, t) => {
   if (q.attendue === null || q.attendue === undefined) return null;
-  if (q.type === 'ABCD' || q.type === 'CHECK') return q.attendue.map((i) => q.choix?.[i]).join(' · ');
-  if (q.type === 'RANGE') return q.attendue.min === q.attendue.max ? String(q.attendue.min) : `${q.attendue.min} – ${q.attendue.max}`;
-  if (q.type === 'ORDER') return q.attendue.join(' → ');
-  return q.attendue.join(' / ');
+  if (q.type === 'ABCD' || q.type === 'CHECK') return q.attendue.map((i) => q.choix?.[i]).filter(Boolean).join(', ');
+  if (q.type === 'RANGE') return q.attendue.min === q.attendue.max ? String(q.attendue.min) : t('app.devoirs.intervalle', q.attendue);
+  if (q.type === 'ORDER') return q.attendue.map((element, i) => `${i + 1}. ${element}`).join(', ');
+  return q.attendue.join(t('app.devoirs.ou'));
 };
 
-/** Choix (une ou plusieurs réponses) en grandes cibles tactiles */
 function Choix({ libelle, actif, multiple, fige, onPress }) {
   const { couleurs } = useTheme();
-  const styles = useStyles();
+  const icone = multiple ? (actif ? SquareCheck : Square) : actif ? CircleDot : Circle;
   return (
-    <Pressable onPress={onPress} disabled={fige} style={[styles.choix, actif && styles.choixActif]} accessibilityRole={multiple ? 'checkbox' : 'radio'} accessibilityState={{ checked: actif, disabled: fige }}>
-      <MaterialCommunityIcons
-        name={multiple ? (actif ? 'checkbox-marked' : 'checkbox-blank-outline') : actif ? 'radiobox-marked' : 'radiobox-blank'}
-        size={22}
-        color={actif ? couleurs.accent : couleurs.lettreAttenuee}
-      />
-      <Text style={styles.choixTexte}>{libelle}</Text>
-    </Pressable>
+    <Appui onPress={onPress} disabled={fige} accessibilityRole={multiple ? 'checkbox' : 'radio'} accessibilityState={{ checked: actif, disabled: fige }} className={`min-h-12 flex-row items-center gap-2 rounded-commande border px-2 ${actif ? 'border-2 border-accent' : 'border-filet'}`}>
+      <Icone de={icone} couleur={actif ? couleurs.accent : couleurs.lettreAttenuee} />
+      <Text className="shrink font-texte text-base text-lettre">{libelle}</Text>
+    </Appui>
   );
 }
 
 function Saisie({ question: q, valeur, changer, fige }) {
   const { t } = useTranslation();
   const { couleurs } = useTheme();
-  const styles = useStyles();
   if (q.type === 'ABCD' || q.type === 'VOTING') {
     return q.choix.map((c, i) => <Choix key={i} libelle={c} actif={valeur === i} fige={fige} onPress={() => changer(i)} />);
   }
@@ -51,20 +65,20 @@ function Saisie({ question: q, valeur, changer, fige }) {
     return q.choix.map((c, i) => <Choix key={i} libelle={c} multiple actif={valeur.includes(i)} fige={fige} onPress={() => changer(valeur.includes(i) ? valeur.filter((x) => x !== i) : [...valeur, i])} />);
   }
   if (q.type === 'TEXT') {
-    return <TextInput value={valeur} onChangeText={changer} editable={!fige} maxLength={200} placeholder={t('app.devoirs.votreReponse')} placeholderTextColor={couleurs.lettreAttenuee} style={styles.champ} accessibilityLabel={t('app.devoirs.votreReponse')} />;
+    return <TextInput value={valeur} onChangeText={changer} editable={!fige} maxLength={200} placeholder={t('app.devoirs.votreReponse')} placeholderTextColor={couleurs.lettreAttenuee} className="min-h-12 rounded-commande border border-filet px-3 font-texte text-base text-lettre" accessibilityLabel={t('app.devoirs.votreReponse')} />;
   }
   if (q.type === 'RANGE') {
     const borne = (n) => Math.max(q.min, Math.min(q.max, n));
     return (
-      <View style={styles.plage} accessibilityRole="adjustable" accessibilityValue={{ min: q.min, max: q.max, now: Number(valeur) }}>
-        <Pressable onPress={() => changer(borne(Number(valeur) - 1))} disabled={fige} style={styles.pas} accessibilityRole="button" accessibilityLabel="−1">
-          <MaterialCommunityIcons name="minus" size={24} color={couleurs.lettre} />
+      <View className="flex-row items-center gap-3" accessibilityRole="adjustable" accessibilityValue={{ min: q.min, max: q.max, now: Number(valeur) }}>
+        <Pressable onPress={() => changer(borne(Number(valeur) - 1))} disabled={fige} className="h-12 w-12 items-center justify-center rounded-commande border border-filet" accessibilityRole="button" accessibilityLabel={t('app.devoirs.diminuer')}>
+          <Icone de={Minus} couleur={couleurs.lettre} />
         </Pressable>
-        <Text style={styles.plageValeur}>{valeur}</Text>
-        <Pressable onPress={() => changer(borne(Number(valeur) + 1))} disabled={fige} style={styles.pas} accessibilityRole="button" accessibilityLabel="+1">
-          <MaterialCommunityIcons name="plus" size={24} color={couleurs.lettre} />
+        <Text className="min-w-14 text-center font-gras text-3xl text-lettre">{valeur}</Text>
+        <Pressable onPress={() => changer(borne(Number(valeur) + 1))} disabled={fige} className="h-12 w-12 items-center justify-center rounded-commande border border-filet" accessibilityRole="button" accessibilityLabel={t('app.devoirs.augmenter')}>
+          <Icone de={Plus} couleur={couleurs.lettre} />
         </Pressable>
-        <Text style={styles.plageBornes}>{`${q.min} – ${q.max}`}</Text>
+        <Text className="ms-auto font-texte text-sm text-lettre-attenuee">{t('app.devoirs.intervalle', { min: q.min, max: q.max })}</Text>
       </View>
     );
   }
@@ -75,14 +89,14 @@ function Saisie({ question: q, valeur, changer, fige }) {
       changer(liste);
     };
     return valeur.map((c, i) => (
-      <View key={c} style={styles.ordre}>
-        <Text style={styles.ordreRang}>{i + 1}</Text>
-        <Text style={[styles.choixTexte, { flex: 1 }]}>{c}</Text>
-        <Pressable onPress={() => deplacer(i, -1)} disabled={fige || i === 0} style={styles.pas} accessibilityRole="button" accessibilityLabel={t('app.devoirs.monter', { choix: c })}>
-          <MaterialCommunityIcons name="arrow-up" size={20} color={i === 0 ? couleurs.filet : couleurs.lettre} />
+      <View key={c} className="min-h-12 flex-row items-center gap-2 rounded-commande border border-filet ps-2">
+        <Text className="w-5 font-gras text-base text-lettre-attenuee">{i + 1}</Text>
+        <Text className="flex-1 font-texte text-base text-lettre">{c}</Text>
+        <Pressable onPress={() => deplacer(i, -1)} disabled={fige || i === 0} className="h-12 w-12 items-center justify-center" accessibilityRole="button" accessibilityLabel={t('app.devoirs.monter', { choix: c })}>
+          <Icone de={ArrowUp} taille={20} couleur={i === 0 ? couleurs.filet : couleurs.lettre} />
         </Pressable>
-        <Pressable onPress={() => deplacer(i, 1)} disabled={fige || i === valeur.length - 1} style={styles.pas} accessibilityRole="button" accessibilityLabel={t('app.devoirs.descendre', { choix: c })}>
-          <MaterialCommunityIcons name="arrow-down" size={20} color={i === valeur.length - 1 ? couleurs.filet : couleurs.lettre} />
+        <Pressable onPress={() => deplacer(i, 1)} disabled={fige || i === valeur.length - 1} className="h-12 w-12 items-center justify-center" accessibilityRole="button" accessibilityLabel={t('app.devoirs.descendre', { choix: c })}>
+          <Icone de={ArrowDown} taille={20} couleur={i === valeur.length - 1 ? couleurs.filet : couleurs.lettre} />
         </Pressable>
       </View>
     ));
@@ -90,32 +104,35 @@ function Saisie({ question: q, valeur, changer, fige }) {
   return null;
 }
 
-/** Écran d'un devoir ; devoirs masqués (lot D-1) : une ancienne alerte ramène à l'onglet Activités. */
+/** Écran d'un devoir ; devoirs masqués : une ancienne alerte ramène à l'accueil. */
 export default function DevoirSiActif() {
+  const { type } = useLocalSearchParams();
+  if (String(type) === 'fichier') return DEVOIRS_FICHIER_ACTIFS ? <DevoirFichier /> : <Redirect href="/" />;
   return DEVOIRS_ACTIFS ? <Devoir /> : <Redirect href="/" />;
 }
 
-/**
- * Devoir noté sur téléphone : les questions du quiz (sans les réponses), une copie rendue avant
- * la date limite et notée sur 20 par Planner ; la correction s'affiche après la date limite.
- */
 function Devoir() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
-  const { couleurs } = useTheme();
-  const styles = useStyles();
+  const { couleurs, scene } = useTheme();
   const { id } = useLocalSearchParams();
   const [donnees, setDonnees] = useState(null);
   const [erreur, setErreur] = useState(false);
   const [reponses, setReponses] = useState([]);
   const [envoi, setEnvoi] = useState(false);
+  const [echecRendu, setEchecRendu] = useState(false);
+  const [repris, setRepris] = useState(false);
 
   const charger = useCallback(
     () =>
       chargerDevoir(id).then(
-        (d) => {
+        async (d) => {
+          const modifiable = !d.rendu && d.devoir?.ouvert;
+          if (!modifiable) oublierBrouillon(id);
+          const brouillon = modifiable ? await lireBrouillon(id, d.questions) : null;
+          setRepris(Boolean(brouillon));
+          setReponses(brouillon ?? (d.questions ?? []).map((q) => (d.rendu ? q.ma_reponse : reponseInitiale(q))));
           setDonnees(d);
-          setReponses((d.questions ?? []).map((q) => (d.rendu ? q.ma_reponse : reponseInitiale(q))));
         },
         () => setErreur(true)
       ),
@@ -127,7 +144,13 @@ function Devoir() {
 
   const d = donnees?.devoir;
   const fige = Boolean(donnees?.rendu) || (d && !d.ouvert);
-  const date = (iso) => new Date(iso).toLocaleString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  // Chaque réponse est gardée sur le téléphone jusqu'au rendu (G5-7)
+  const repondre = (index, valeur) => {
+    const suite = reponses.map((x, j) => (j === index ? valeur : x));
+    setReponses(suite);
+    garderBrouillon(id, donnees.questions, suite);
+  };
+  const date = (iso) => jourEtHeure(iso, i18n.language, { weekday: 'long', day: 'numeric', month: 'long' });
 
   const rendre = () =>
     Alert.alert(t('app.devoirs.rendre'), t('app.devoirs.confirmation'), [
@@ -136,11 +159,13 @@ function Devoir() {
         text: t('app.devoirs.rendreDefinitif'),
         onPress: async () => {
           setEnvoi(true);
+          setEchecRendu(false);
           try {
             await rendreDevoir(id, reponses);
+            await oublierBrouillon(id);
             await charger();
           } catch {
-            setErreur(true);
+            setEchecRendu(true);
           } finally {
             setEnvoi(false);
           }
@@ -149,81 +174,63 @@ function Devoir() {
     ]);
 
   const retour = (
-    <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={styles.icone} accessibilityRole="button" accessibilityLabel={t('app.commun.retour')}>
-      <MaterialCommunityIcons name="arrow-left" size={24} color={couleurs.surCadre} />
-    </Pressable>
+    <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
   );
 
   return (
-    <Ecran titre={t('app.devoirs.titre')} droite={retour} espaces={false}>
+    <Ecran titre={t('app.devoirs.titre')} retour={retour} espaces={false}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40 }}>
           {erreur ? <Message>{t('app.devoirs.erreur')}</Message> : null}
-          {!donnees && !erreur ? <Message discret>{t('app.commun.chargement')}</Message> : null}
+          {!donnees && !erreur ? <View className="px-4 pt-4"><SqueletteListe libelle={t('app.commun.chargement')} /></View> : null}
           {d ? (
-            <View style={styles.entete}>
-              <Text style={styles.titre} accessibilityRole="header">{d.titre}</Text>
-              <Text style={styles.detail}>{[d.module?.nom, t(d.ouvert ? 'app.devoirs.avant' : 'app.devoirs.clos', { date: date(d.date_limite) })].filter(Boolean).join(' · ')}</Text>
+            <View className="gap-1 px-4 pt-4">
+              <Text className="font-gras text-2xl text-lettre" accessibilityRole="header">{d.titre}</Text>
+              {d.module?.nom ? <Text className="font-texte text-sm text-lettre-attenuee">{d.module.nom}</Text> : null}
+              <Text className="font-texte text-sm text-lettre-attenuee">{t(d.ouvert ? 'app.devoirs.avant' : 'app.devoirs.clos', { date: date(d.date_limite) })}</Text>
             </View>
           ) : null}
           {donnees?.rendu ? (
-            <View style={styles.note} accessible accessibilityLabel={t('app.devoirs.noteLue', { note: donnees.rendu.note, bonnes: donnees.rendu.bonnes, total: donnees.rendu.notees })}>
-              <Text style={styles.noteValeur}>{donnees.rendu.note.toLocaleString(i18n.language === 'en' ? 'en-GB' : 'fr-FR')}</Text>
-              <Text style={styles.noteSur}>/20</Text>
-              <View style={{ flex: 1 }} />
-              <Text style={styles.noteDetail}>{t('app.devoirs.bonnes', { bonnes: donnees.rendu.bonnes, total: donnees.rendu.notees })}</Text>
+            <View className="mx-4 mt-4 flex-row items-baseline gap-1 rounded-carte p-4" style={{ backgroundColor: scene.ciel }} accessible accessibilityLabel={t('app.devoirs.noteLue', { note: donnees.rendu.note, bonnes: donnees.rendu.bonnes, total: donnees.rendu.notees })}>
+              <Text className="font-gras text-5xl" style={{ color: scene.texte }}>{donnees.rendu.note.toLocaleString(i18n.language === 'en' ? 'en-GB' : 'fr-FR')}</Text>
+              <Text className="font-texte text-lg" style={{ color: scene.texteAttenue }}>/20</Text>
+              <View className="flex-1" />
+              <Text className="font-texte text-sm" style={{ color: scene.texteAttenue }}>{t('app.devoirs.bonnes', { bonnes: donnees.rendu.bonnes, total: donnees.rendu.notees })}</Text>
             </View>
           ) : null}
           {donnees?.rendu && d.ouvert ? <Message discret>{t('app.devoirs.correctionApres', { date: date(d.date_limite) })}</Message> : null}
 
+          {repris && !fige ? <Message discret>{t('app.devoirs.repris')}</Message> : null}
+
           {(donnees?.questions ?? []).map((q, i) => (
-            <View key={q.index} style={styles.question}>
-              <View style={styles.questionEntete}>
-                <Text style={styles.questionNumero}>{i + 1}</Text>
-                <Text style={styles.questionTexte}>{q.question}</Text>
-                {q.juste === true ? <MaterialCommunityIcons name="check-circle" size={22} color={couleurs.enCours} accessibilityLabel={t('app.devoirs.juste')} /> : null}
-                {q.juste === false && q.attendue !== null ? <MaterialCommunityIcons name="close-circle" size={22} color={couleurs.annule} accessibilityLabel={t('app.devoirs.faux')} /> : null}
+            <View key={q.index} className="mx-4 mt-3 gap-2 rounded-carte border border-filet bg-cellule p-3">
+              <View className="flex-row items-start gap-2">
+                <Text className="font-gras text-lg text-lettre-attenuee">{i + 1}</Text>
+                <Text className="flex-1 font-demi text-base leading-6 text-lettre">{q.question}</Text>
+                {q.juste === true ? (
+                  <View accessible accessibilityLabel={t('app.devoirs.juste')}>
+                    <Icone de={CircleCheck} couleur={couleurs.enCours} />
+                  </View>
+                ) : null}
+                {q.juste === false && q.attendue !== null ? (
+                  <View accessible accessibilityLabel={t('app.devoirs.faux')}>
+                    <Icone de={CircleX} couleur={couleurs.annule} />
+                  </View>
+                ) : null}
               </View>
-              <Saisie question={q} valeur={reponses[i] ?? reponseInitiale(q)} fige={fige} changer={(v) => setReponses((r) => r.map((x, j) => (j === i ? v : x)))} />
-              {q.attendue !== undefined && texteAttendu(q) ? <Text style={styles.attendue}>{t('app.devoirs.attendue', { reponse: texteAttendu(q) })}</Text> : null}
+              <Saisie question={q} valeur={reponses[i] ?? reponseInitiale(q)} fige={fige} changer={(v) => repondre(i, v)} />
+              {q.attendue !== undefined && texteAttendu(q) ? <Text className="font-demi text-sm text-en-cours">{t('app.devoirs.attendue', { reponse: texteAttendu(q) })}</Text> : null}
             </View>
           ))}
 
           {donnees && !fige ? (
-            <Pressable onPress={rendre} disabled={envoi} style={[styles.bouton, envoi && { opacity: 0.6 }]} accessibilityRole="button">
-              <Text style={styles.boutonTexte}>{t('app.devoirs.rendre')}</Text>
-            </Pressable>
+            <View className="mx-4 mt-6 gap-3">
+              <ErreurAnnoncee>{echecRendu ? t('app.devoirs.rendreErreur') : ''}</ErreurAnnoncee>
+              <BoutonEnvoi titre={t('app.devoirs.rendre')} onPress={rendre} envoi={envoi} />
+            </View>
           ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
     </Ecran>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  icone: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
-  entete: { paddingHorizontal: 16, paddingTop: 16, gap: 4 },
-  titre: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 24, textTransform: t.capitales, letterSpacing: espace(t, 0.6) },
-  detail: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 14 },
-  note: { flexDirection: 'row', alignItems: 'baseline', gap: 4, margin: 16, padding: 16, borderRadius: t.rayons.md, backgroundColor: t.scene.ciel },
-  noteValeur: { color: t.scene.texte, fontFamily: t.polices.panneauGras, fontSize: 44, fontVariant: ['tabular-nums'] },
-  noteSur: { color: t.scene.texteAttenue, fontFamily: t.polices.panneau, fontSize: 20 },
-  noteDetail: { color: t.scene.texteAttenue, fontFamily: t.polices.texte, fontSize: 13 },
-  question: { marginHorizontal: 16, marginTop: 14, padding: 14, gap: 8, borderRadius: t.rayons.md, backgroundColor: t.couleurs.cellule, borderWidth: t.sombre ? 0 : 1, borderColor: t.couleurs.filet },
-  questionEntete: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  questionNumero: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneauGras, fontSize: 18 },
-  questionTexte: { flex: 1, color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 16, lineHeight: 22 },
-  choix: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: CIBLE_TACTILE, paddingHorizontal: 10, borderRadius: t.rayons.sm, borderWidth: 1, borderColor: t.couleurs.filet },
-  choixActif: { borderColor: t.couleurs.accent, borderWidth: 2 },
-  choixTexte: { flexShrink: 1, color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 15 },
-  champ: { minHeight: CIBLE_TACTILE, paddingHorizontal: 12, borderRadius: t.rayons.sm, borderWidth: 1, borderColor: t.couleurs.filet, color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 16 },
-  plage: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  pas: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center', borderRadius: t.rayons.sm, borderWidth: 1, borderColor: t.couleurs.filet },
-  plageValeur: { minWidth: 56, textAlign: 'center', color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 28 },
-  plageBornes: { marginLeft: 'auto', color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13 },
-  ordre: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: CIBLE_TACTILE, paddingLeft: 10, borderRadius: t.rayons.sm, borderWidth: 1, borderColor: t.couleurs.filet },
-  ordreRang: { width: 18, color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneauGras, fontSize: 16 },
-  attendue: { color: t.couleurs.enCours, fontFamily: t.polices.texteGras, fontSize: 14 },
-  bouton: { margin: 16, marginTop: 24, minHeight: CIBLE_TACTILE + 4, alignItems: 'center', justifyContent: 'center', borderRadius: t.rayons.sm, backgroundColor: t.couleurs.accent },
-  boutonTexte: { color: t.couleurs.surAccent, fontFamily: t.polices.panneauGras, fontSize: 18, textTransform: t.capitales, letterSpacing: espace(t, 1.2) },
-}));

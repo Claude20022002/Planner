@@ -1,3 +1,4 @@
+// Rôle : routes des sondages (/api/classes, /api/sondages) : créer, lire, répondre, clôturer, dépouiller et supprimer les sondages.
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";

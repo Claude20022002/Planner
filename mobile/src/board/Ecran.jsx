@@ -1,24 +1,43 @@
+// Rôle : en-tête commun du nouveau style (avenant 2, § 10) : titre sur le fond, badge de l'école sur les écrans racine, bouton retour à gauche des pages de détail.
 import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import BoutonEspaces from '../espaces/BoutonEspaces';
-import { creerStyles, espace } from '../theme';
+import BadgeEcole from '../ui/BadgeEcole';
 
 /**
- * Écran : barre de titre sur la surface du thème (charte, UIX-10d), puis le
- * sol. Le bouton des espaces (Planner, Bibliothèque, Jeux, Quiz, sites web) ouvre tous les
- * espaces en deux gestes ; les écrans de détail le remplacent par leur bouton retour.
+ * Écran du nouveau style (avenant 2, § 10) : un titre net sur le fond, sans bandeau, puis le contenu.
+ * Écran racine (onglet, `espaces` par défaut) : le badge de l'école (logo et nom court) au-dessus du
+ * titre, et à droite les boutons de l'écran. Plus de bouton des espaces (essai du 9 déc.) : Planner
+ * et la Bibliothèque sont déjà dans la barre et dans Ressources ; les sites web sont dans le Compte.
+ * Écran de détail (`espaces={false}`) : pas de badge, et le bouton passé en `droite` (retour ou fermer)
+ * se place à gauche du titre, là où le pouce et l'habitude l'attendent. `retour` force cette place, `droite`
+ * garde la sienne, `ecole` force ou retire le badge.
  */
-export default function Ecran({ titre, droite, espaces = true, children }) {
+export default function Ecran({ titre, droite, retour, espaces = true, ecole = espaces, children }) {
   const marges = useSafeAreaInsets();
-  const styles = useStyles();
+  const detail = !espaces;
+  const gauche = retour ?? (detail ? droite : null);
+  const aDroite = retour ? droite : detail ? null : droite;
   return (
-    <View style={styles.ecran}>
-      <View style={[styles.barre, { paddingTop: marges.top + 10 }]}>
-        <Text style={styles.titre} accessibilityRole="header" maxFontSizeMultiplier={1.4} numberOfLines={1}>
-          {titre}
-        </Text>
-        {droite}
-        {espaces ? <BoutonEspaces /> : null}
+    <View className="flex-1 bg-fond">
+      <View className="px-4 pb-2" style={{ paddingTop: marges.top + 8 }}>
+        {ecole ? (
+          <View className="mb-1 min-h-[20px] justify-center">
+            <BadgeEcole />
+          </View>
+        ) : null}
+        <View className="flex-row items-center">
+          {gauche ? <View className="-ms-3">{gauche}</View> : null}
+          <Text
+            className={detail || retour ? 'flex-1 font-gras text-lg text-lettre' : 'flex-1 font-gras text-3xl text-lettre'}
+            accessibilityRole="header"
+            maxFontSizeMultiplier={1.4}
+            // Un titre long ou agrandi tient sur deux lignes à la racine ; un détail garde son en-tête court
+            numberOfLines={detail || retour ? 1 : 2}
+          >
+            {titre}
+          </Text>
+          {aDroite ? <View className="-me-3 flex-row items-center">{aDroite}</View> : null}
+        </View>
       </View>
       {children}
     </View>
@@ -27,23 +46,5 @@ export default function Ecran({ titre, droite, espaces = true, children }) {
 
 /** Message d'état (vide, erreur, hors ligne) */
 export function Message({ children, discret = false }) {
-  const styles = useStyles();
-  return <Text style={[styles.message, discret && styles.discret]}>{children}</Text>;
+  return <Text className={discret ? 'px-4 py-2 font-texte text-sm text-lettre-attenuee' : 'p-4 font-texte text-base leading-6 text-lettre'}>{children}</Text>;
 }
-
-const useStyles = creerStyles((t) => ({
-  ecran: { flex: 1, backgroundColor: t.couleurs.fond },
-  barre: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: t.couleurs.cadre,
-    paddingLeft: 16,
-    paddingRight: 4,
-    paddingBottom: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: t.couleurs.bordCadre,
-  },
-  titre: { flex: 1, color: t.couleurs.surCadre, fontFamily: t.polices.panneauGras, fontSize: 22, textTransform: t.capitales, letterSpacing: espace(t, 1.2) },
-  message: { color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 15, padding: 16, lineHeight: 22 },
-  discret: { color: t.couleurs.lettreAttenuee, fontSize: 13, paddingVertical: 8 },
-}));

@@ -1,3 +1,4 @@
+// Rôle : routes des composantes (/api/composantes) : modifier ou supprimer une composante selon les droits sur sa filière.
 import express from "express";
 import { updateComposante, deleteComposante } from "../controllers/index.js";
 import { authenticateToken, asyncHandler, validateComposante } from "../middleware/index.js";

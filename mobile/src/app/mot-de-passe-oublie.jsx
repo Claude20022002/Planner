@@ -19,11 +19,13 @@ export default function MotDePasseOublie() {
   const [identifiant, setIdentifiant] = useState('');
   const [lien, setLien] = useState('');
   const [erreur, setErreur] = useState('');
+  const [manque, setManque] = useState('');
   const [envoi, setEnvoi] = useState(false);
 
   const demander = async () => {
-    if (!identifiant.trim()) return;
     setErreur('');
+    setManque(identifiant.trim() ? '' : t('app.connexion.manqueIdentifiant'));
+    if (!identifiant.trim()) return;
     setEnvoi(true);
     try {
       await planner('/auth/forgot-password', { method: 'POST', body: { identifiant: identifiant.trim() }, auth: false });
@@ -38,7 +40,7 @@ export default function MotDePasseOublie() {
   const continuer = () => {
     const lu = lireLienReinitialisation(lien);
     if (!lu) {
-      setErreur(t('app.oubli.lienInvalide'));
+      setManque(t('app.oubli.lienInvalide'));
       return;
     }
     setErreur('');
@@ -51,18 +53,19 @@ export default function MotDePasseOublie() {
       <EcranAcces titre={t('app.oubli.titre')} aide={t('app.oubli.aide')}>
         <Champ
           libelle={t('app.connexion.identifiant')}
+          aide={t('app.connexion.identifiantAide')}
+          erreur={manque}
           value={identifiant}
-          onChangeText={setIdentifiant}
+          onChangeText={(v) => { setIdentifiant(v); setManque(''); }}
           autoCapitalize="none"
           autoComplete="username"
           textContentType="username"
-          placeholder={t('app.connexion.identifiantAide')}
           returnKeyType="go"
           onSubmitEditing={demander}
         />
         <Message texte={erreur} erreur />
         <Bouton titre={t('app.oubli.demander')} onPress={demander} envoi={envoi} />
-        <Lien titre={t('app.oubli.dejaLien')} onPress={() => { setErreur(''); setEtape('lien'); }} />
+        <Lien titre={t('app.oubli.dejaLien')} onPress={() => { setErreur(''); setManque(''); setEtape('lien'); }} />
         <Lien titre={t('app.oubli.retour')} onPress={() => router.back()} />
       </EcranAcces>
     );
@@ -74,14 +77,14 @@ export default function MotDePasseOublie() {
       <Champ
         libelle={t('app.oubli.lien')}
         aide={t('app.oubli.lienAide')}
+        erreur={manque}
         value={lien}
-        onChangeText={setLien}
+        onChangeText={(v) => { setLien(v); setManque(''); }}
         autoCapitalize="none"
         autoCorrect={false}
         multiline
         style={{ minHeight: 96, paddingVertical: 12, textAlignVertical: 'top' }}
       />
-      <Message texte={erreur} erreur />
       <Bouton titre={t('app.oubli.continuer')} onPress={continuer} />
       <Lien titre={t('app.oubli.retour')} onPress={() => router.back()} />
     </EcranAcces>

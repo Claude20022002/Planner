@@ -1,5 +1,5 @@
 // Contrôle d'accessibilité (axe-core, de frontend) des pages nouvelles de VIT-20, à 390 et 1440 px, menu Applications fermé puis
-// ouvert, comparatif de l'accueil hydraté. Aucune violation tolérée. Lancer après npm run build dans vitrine.
+// ouvert, comparatif de l'accueil hydraté, un onglet de Planification ouvert (VIT-30). Aucune violation tolérée. Lancer après npm run build dans vitrine.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createRequire } = require('node:module');
@@ -15,7 +15,7 @@ const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
 };
-const MODULES = ['emploi-du-temps', 'presences', 'espace-de-cours', 'quiz-et-jeux', 'annonces-et-messages'];
+const MODULES = ['planification', 'presences', 'espace-de-cours', 'quiz-et-jeux', 'annonces-et-messages'];
 const AUTRES = ['', 'applications/', 'socle/', 'faq/', 'solutions/', 'comparer/', 'securite/', 'bientot/', 'fonctionnalites/', 'direction/',
   'scolarite/', 'enseignants/', 'etudiants/', 'bibliotheque-des-jeux/'];
 const PAGES = ['fr', 'en'].flatMap((l) => [...AUTRES, ...MODULES.map((m) => `applications/${m}/`)].map((p) => `/${l}/${p}`));
@@ -59,6 +59,12 @@ test('axe-core ne relève aucune violation', async (t) => {
           }
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), largeur, 'largeur de page');
           assert.deepEqual(await violations(page), [], 'menus fermés');
+          if (adresse.endsWith('/planification/')) {
+            // VIT-30 : un onglet de P6 ouvert, avec sa capture insérée à l'ouverture
+            await page.locator('#cas [role="tab"]').nth(1).click();
+            await page.locator('#cas [role="tabpanel"]:not([hidden]) img').waitFor();
+            assert.deepEqual(await violations(page), [], 'onglet « Plusieurs campus » ouvert');
+          }
           if (largeur < 1024) await page.locator('.menu-bouton').click();
           await page.locator('.entete summary', { hasText: /^(Applications|Apps)$/ }).click();
           assert.deepEqual(await violations(page), [], 'menu Applications ouvert');

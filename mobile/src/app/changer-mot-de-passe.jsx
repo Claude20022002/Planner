@@ -17,23 +17,32 @@ export default function ChangerMotDePasse() {
   const [nouveau, setNouveau] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [erreur, setErreur] = useState('');
+  const [manques, setManques] = useState({});
   const [envoi, setEnvoi] = useState(false);
 
   if (etat === 'deconnecte') return <Redirect href="/connexion" />;
   if (etat === 'connecte') return <Redirect href="/" />;
 
+  // Dès la sortie du champ, sans attendre l'envoi (audit MOB-15, G2-7)
+  const verifierConfirmation = () => {
+    const differents = confirmation && nouveau !== confirmation;
+    setManques((m) => ({ ...m, confirmation: differents ? t('app.motDePasse.differents') : '' }));
+  };
+
   const valider = async () => {
-    if (!actuel || !nouveau) return;
-    if (nouveau !== confirmation) {
-      setErreur(t('app.motDePasse.differents'));
-      return;
-    }
+    const vus = {
+      actuel: actuel ? '' : t('app.motDePasse.manqueActuel'),
+      nouveau: nouveau ? '' : t('app.motDePasse.manqueNouveau'),
+      confirmation: nouveau && nouveau !== confirmation ? t('app.motDePasse.differents') : '',
+    };
     setErreur('');
+    setManques(vus);
+    if (Object.values(vus).some(Boolean)) return;
     setEnvoi(true);
     try {
       await choisirMotDePasse(actuel, nouveau);
     } catch (e) {
-      setErreur(e instanceof ErreurConnexion ? e.texte ?? t(e.cle) : t('app.connexion.erreurReseau'));
+      setErreur(e instanceof ErreurConnexion ? t(e.cle, e.variables) : t('app.connexion.erreurReseau'));
     } finally {
       setEnvoi(false);
     }
@@ -41,19 +50,22 @@ export default function ChangerMotDePasse() {
 
   return (
     <EcranAcces titre={t('app.motDePasse.titre')} aide={t('app.motDePasse.aide')}>
-      <ChampMotDePasse libelle={t('app.motDePasse.actuel')} value={actuel} onChangeText={setActuel} autoComplete="current-password" textContentType="password" />
+      <ChampMotDePasse libelle={t('app.motDePasse.actuel')} erreur={manques.actuel} value={actuel} onChangeText={(v) => { setActuel(v); setManques((m) => ({ ...m, actuel: '' })); }} autoComplete="current-password" textContentType="password" />
       <ChampMotDePasse
         libelle={t('app.motDePasse.nouveau')}
         aide={t('app.motDePasse.regles')}
+        erreur={manques.nouveau}
         value={nouveau}
-        onChangeText={setNouveau}
+        onChangeText={(v) => { setNouveau(v); setManques((m) => ({ ...m, nouveau: '', confirmation: '' })); }}
         autoComplete="new-password"
         textContentType="newPassword"
       />
       <ChampMotDePasse
         libelle={t('app.motDePasse.confirmation')}
+        erreur={manques.confirmation}
         value={confirmation}
-        onChangeText={setConfirmation}
+        onChangeText={(v) => { setConfirmation(v); setManques((m) => ({ ...m, confirmation: '' })); }}
+        onBlur={verifierConfirmation}
         autoComplete="new-password"
         textContentType="newPassword"
         returnKeyType="go"
