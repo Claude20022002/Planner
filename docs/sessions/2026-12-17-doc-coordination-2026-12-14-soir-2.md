@@ -33,7 +33,7 @@ Complet par rapport à la mission (repère par `id_affectation`, verrou, séance
 
 ## Reste à faire
 
-1. **Avenant 0123 visé** par le chef (20 h 47), avec les trois modifications ; code serveur confié à Codex (`ccab59f6`). **Le chef** : répondre aux six questions de l'étude Odoo ; pousser et ouvrir les PR ci-dessous ; transmettre le message d'Alexis.
+1. **Retour sur une séance remplacé** (chef, 21 h 10) par des questionnaires d'évaluation (matière ou module, enseignant ou école), créés par la scolarité ou l'enseignant : avenant **QJE-14f** confié à Codex à 21 h 12 (plan seul, `doc/qje-14-evaluation-enseignements`, dossier `qje-14-evaluation`) ; 0123 réaffectée. Le lot serveur du retour par séance s'est arrêté sans code. **Le chef** : répondre aux six questions de l'étude Odoo ; pousser et ouvrir les PR ci-dessous ; transmettre le message d'Alexis.
 2. Ordre des fusions : #540, puis #539, puis `chore/mob-ab-c-avec-main` (commit de fusion), puis `fix/mob-02-role-accueil` dans `feat/mob-02-ecrans`, puis #544.
 3. Essai MOB-01 sur l'Android du chef (APK de MOB-03, trois ouvertures à froid) ; après #541 les notes par unité ; après #530 le lot C de DOC-03.
 4. Captures de nOS non suivies dans `docs/studio schedule example\` et `docs/studio schedule example.zip` (produit d'un tiers) et article PDF dans `docs/Planning/` : à ranger hors du dépôt si le chef le veut ; ils ne doivent jamais être commités.
@@ -63,9 +63,10 @@ Caches de pytest des 14 anciens dossiers : retirés par le chef en administrateu
 Tu es le coordinateur de Planner (skills coordination et relecture-branche).
 Lis AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, docs/plan/decisions.md
 et cette fiche (docs/sessions/2026-12-17-doc-coordination-2026-12-14-soir-2.md),
-sur doc/coordination-2026-12-14-soir. Priorités : (1) le visa du chef sur
-l'avenant 0123 du retour sur une séance (A1 à A4 et les trois remarques de la
-fiche), puis le code à Codex par sa boîte ; (2) les fusions dans l'ordre de la
+sur doc/coordination-2026-12-14-soir. Priorités : (1) relire le plan de QJE-14f écrit par
+Codex (boîte, dossier qje-14-evaluation), le commiter à sa place et le soumettre
+au chef, avec les trois règles du 21 nov. qu'il contredit ;
+(2) les fusions dans l'ordre de la
 fiche (#540, #539, chore/mob-ab-c-avec-main par commit de fusion,
 fix/mob-02-role-accueil, #544) ; (3) l'essai MOB-01 sur l'Android du chef ;
 (4) les réponses du chef aux six questions de l'étude Odoo
