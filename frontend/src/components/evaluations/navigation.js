@@ -10,6 +10,7 @@ const entrees = [
   ['titreGestion', '/evaluations/gestion', 'notes.lire.gestion'],
   ['titreJury', '/evaluations/jury', null],
   ['titreSaisie', '/evaluations/saisie', 'notes.saisir'],
+  ['titreParametres', '/evaluations/parametres', 'parametres.modifier'],
   ['titreResultats', '/mes-resultats', 'notes.lire.siennes'],
 ];
 
