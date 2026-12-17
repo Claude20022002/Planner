@@ -41,16 +41,22 @@ Complet par rapport à la mission (repère par `id_affectation`, verrou, séance
 
 ## Pour le chef de projet
 
-Vérifié à 22 h 49 : toutes les branches poussées sont à jour ; #539, #540, #541, #542, #543, #545 et #546 sont fusionnées (#546 par commit de fusion : deux parents, la route `enseignant/moi` est dans `feat/mob-ab-c`). PR ouvertes : #547, #548, #550 (CI en cours), #549 (sur #504), #544 (attend l'essai d'Alexis sur son téléphone), #457 (bloquée tant que #544 n'est pas fusionnée).
+Vérifié à 23 h 02 : les branches poussées sont à jour. #539, #540, #541, #542, #543, #545 et #546 sont fusionnées (#546 par commit de fusion). **#530 n'est pas fusionnée** : sa tête `7c30de65` (conflit résolu) est poussée, sa CI est partie à 23 h 02 et la PR reste bloquée tant qu'elle tourne. PR ouvertes : #530, #547, #548, #550 (CI en cours), #549 (sur #504), #544 (attend l'essai d'Alexis), #457 (après #544).
 
-#530 était en conflit avec `main` après #541 (VSC-08, `relevesAcademiques.js`). Le conflit est résolu sur la branche (7c30de65) : la projection des unités de VSC-08 et l'option `transaction` du lot A sont gardées toutes les deux. La suite unitaire du serveur passe (105 suites, 1333 tests). À pousser :
+Quand la CI de #530 est verte :
 
 ```powershell
-git -C '..\travaux-planner\doc-03-avenant-1-code' push origin feat/doc-03-avenant-1
-git -C '..\travaux-planner\coordination-2026-12-14-soir' push origin doc/coordination-2026-12-14-soir
+$gh = "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\GitHub.cli_Microsoft.Winget.Source_8wekyb3d8bbwe\bin\gh.exe"
+& $gh pr merge 530 --squash --admin --match-head-commit 7c30de65dbbe4f95adc4900fd977af06b7446d88
 ```
 
-Puis fusionner #530 quand sa CI est verte (squash, `--admin`). Ensuite : DOC-03 lot C et les notes par unité dans l'application (VSC-08), confiés à Cursor l'un après l'autre, après son plan court de QJE-14a.
+Plan court de QJE-14a (Cursor), relu conforme, à pousser et à viser :
+
+```powershell
+git -C '..\travaux-planner\qje-14a-plan' push -u origin doc/qje-14a-plan-court
+git -C '..\travaux-planner\coordination-2026-12-14-soir' push origin doc/coordination-2026-12-14-soir
+& $gh pr create --base main --head doc/qje-14a-plan-court --title "QJE-14a : plan court du modèle partagé (migration 0084)" --fill
+```
 
 ## Prompt de reprise
 
@@ -58,10 +64,12 @@ Puis fusionner #530 quand sa CI est verte (squash, `--admin`). Ensuite : DOC-03 
 Tu es le coordinateur de Planner (skills coordination et relecture-branche).
 Lis AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, docs/plan/decisions.md
 et cette fiche (docs/sessions/2026-12-17-doc-coordination-2026-12-14-soir-2.md),
-sur doc/coordination-2026-12-14-soir. Priorités : (1) relire le plan court de QJE-14a
-rendu par Cursor (boîte cursor\sortie, dossier qje-14a-plan) et le soumettre au chef
-(numéro de la migration 0084) ; (2) #530 (conflit résolu, à fusionner), puis #547,
-#548, #550, #549 ; #544 après l'essai d'Alexis ; (3) l'essai MOB-01 sur l'Android du chef ;
+sur doc/coordination-2026-12-14-soir. Priorités : (1) faire viser au chef le plan
+court de QJE-14a (Cursor, doc/qje-14a-plan-court, relu conforme le 17 déc.) avec
+les quatre questions de son § 3 ; après le visa, le code sur feat/qje-14a-modele
+par Cursor ; (2) #530 à fusionner si sa CI est verte, puis #547, #548, #550, #549 ;
+#544 après l'essai d'Alexis, puis #457 ; ensuite à Cursor : DOC-03 lot C, puis les
+notes par unité dans l'application (VSC-08) ; (3) l'essai MOB-01 sur l'Android du chef ;
 (4) les réponses du chef aux six questions de l'étude Odoo
 (etude/edt-donnees-terrain-odoo). Les fichiers de l'école restent hors du dépôt.
 Ne jamais filmer la frappe d'un mot de passe ; aucun git push ; pas de co-auteur.
