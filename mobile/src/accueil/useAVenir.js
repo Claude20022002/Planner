@@ -25,23 +25,31 @@ const lire = async () => {
   return { evenements: evenementsDeLEtudiant(tous, siens), examens, annonces };
 };
 
-export default function useAVenir() {
+/**
+ * `actif` faux (l'enseignant, MOB-02) : ni lecture du réseau ni copie ; les trois sources sont des routes de
+ * l'étudiant (`/emplois-du-temps/moi` lui est réservée) et l'accueil de l'enseignant n'affiche pas ce bloc.
+ */
+export default function useAVenir({ actif = true } = {}) {
   const [donnees, setDonnees] = useState(VIDE);
 
   const charger = useCallback(
     () =>
-      lire().then((lu) => {
-        setDonnees((avant) => ({ evenements: lu.evenements ?? avant.evenements, examens: lu.examens ?? avant.examens, annonces: lu.annonces ?? avant.annonces }));
-        if (lu.evenements && lu.examens && lu.annonces) ecrireCache(CLE, lu);
-      }),
-    []
+      actif
+        ? lire().then((lu) => {
+            setDonnees((avant) => ({ evenements: lu.evenements ?? avant.evenements, examens: lu.examens ?? avant.examens, annonces: lu.annonces ?? avant.annonces }));
+            if (lu.evenements && lu.examens && lu.annonces) ecrireCache(CLE, lu);
+          })
+        : Promise.resolve(),
+    [actif]
   );
 
   useEffect(() => {
+    if (!actif) return;
     lireCache(CLE).then((cache) => cache && setDonnees({ ...VIDE, ...cache.donnees }));
     charger();
-  }, [charger]);
+  }, [actif, charger]);
   useRafraichissement(charger);
 
-  return { ...donnees, charger };
+  // Inactif : rien de lu, rien de montré (une copie d'un autre rôle ne s'affiche pas)
+  return { ...(actif ? donnees : VIDE), charger };
 }

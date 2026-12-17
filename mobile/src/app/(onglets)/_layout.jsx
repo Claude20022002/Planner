@@ -4,7 +4,6 @@ import { AppState, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext';
-import { roleDe } from '../../auth/regles';
 import { poserRoleDuCompte } from '../../api/donnees';
 import { origine } from '../../config';
 import PropositionAlertes from '../../alertes/PropositionAlertes';
@@ -30,11 +29,12 @@ import { prechargerSemaines } from '../../semaine/prechargement';
  */
 export default function Onglets() {
   const { t } = useTranslation();
-  const { etat, utilisateur } = useAuth();
+  const { etat, role: roleSession } = useAuth();
   const { couleurs } = useTheme();
   const router = useRouter();
   const reduire = useReducedMotion();
-  const role = roleDe(utilisateur) ?? 'etudiant';
+  // Hors réseau au démarrage, le rôle gardé de la dernière connexion (sinon l'enseignant retomberait étudiant)
+  const role = roleSession ?? 'etudiant';
   const enseignant = role === 'enseignant';
   // Posé pendant le rendu : les écrans enfants lisent le rôle de leur première requête
   poserRoleDuCompte(role);
