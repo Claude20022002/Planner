@@ -6,6 +6,20 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 17 décembre 2026, 1 h 45 (coordinateur)
+
+**Vidéo du parcours étudiant montée** (`mkt/vid-parcours-application`, `2e307556`, locale, **à pousser**) : 13 prises de l'application d'après la refonte, 87,1 s, 16:9 et 9:16, rendues dans `docs/presentation/video/out/` (hors Git), pour l'envoi du chef ce matin. La saisie du mot de passe de démonstration est coupée (Android montre chaque caractère tapé).
+
+**Whissy indisponible : sa mission passe aux agents** (chef, 16 déc.). MOB-03 accepté côté code (`fix/mob-03-image-lancement`, agent de Cursor, locale, **à pousser**, PR vers `feat/mob-ab-c`) ; APK et ouvertures à froid pendant l'essai MOB-01, sur l'Android du chef, le 17 déc. Plan du retour sur une séance (Codex, `doc/mob-retour-seance`, `fea39f86`, **à pousser**) : 8 questions au chef.
+
+**bcrypt natif accepté** (`refactor/exp-08-bcrypt-natif`, agent de Cursor, locale, **à pousser**, PR vers `main`) : 203 ms contre 272 ms par comparaison au coût 12, image Alpine construite.
+
+**Version enseignant** : Alexis la garde (MOB-02 écrans, puis MOB-08).
+
+**À corriger** : la tuile Absences de l'application apparaît pendant le chargement puis disparaît.
+
+**Poste de démonstration remis en état** : émulateur, serveur (5000), Metro (8081) et conteneurs `planner_mobabc_*` arrêtés (gardés) ; `fix-carte-offre`, `pastilles-app` et `refonte-*` retirés après leurs jonctions ; `demo-video-app` est sorti de Git mais un reste du dossier est tenu par un autre processus. Identité de la base de démonstration : Campus Nova (choix HESTIM ou Nova au chef).
+
 ## État au 16 décembre 2026, 16 h (coordinateur)
 
 **Refonte de l'interface de l'application (MOB-AB-C), relue et vérifiée à l'émulateur** (thème sombre, école de démonstration fictive) : suite mobile 1 138 / 1 138 sur les quatre lots fusionnés ensemble (un test à délai dépassé sous charge passe seul). #531 (pastilles) et #532 (signet « Garder ») **fusionnées par le chef**. **#534** (lot 1 : boutons à l'arrondi continu, filtres en pastilles et feuille), **#533** (lot 2 : Bibliothèque façon Livres, Cours), **#535** (lot 3 : tuiles Notes et Finance, écran « Mes frais de scolarité », Compte, diagrammes des absences rétablis, textes de la navigation) et **#536** (lot 4 : textes des stages, séances, devoirs, idées, projets, quiz, jeux, 189 chaînes) : poussées par le chef, fusion en cours d'après lui. À confirmer avec `gh pr list`. Vocabulaire commun aux écoles : `docs/conception/application/vocabulaire-ecoles.md` (« Résultats » devient « Notes »). **Logo `resultats`** demandé à Fahd (27e logo, VIT-09e) ; la tuile Notes garde l'icône de secours jusque-là.
@@ -574,7 +588,7 @@ Qui travaille sur quoi, module par module. Tenu par le **coordinateur** ([organi
 | IAG, EDT | IAG-02 (réajustement automatique, cache, consignes du studio) puis EDT-09 (écran du studio), conception seule | **RLufwa** et sa session Claude Code (demande du chef du 12 déc.) | `etude/iag-02-reajustement-cache`, puis `etude/edt-09-studio-inspire`, depuis `main` | **#504** (`60e1454f`) et **#505** (`08582e29`) ouvertes ; relues : **à corriger**, puis au chef | 12 déc. 13 h 25 | [fiche](missions/iag-02-edt-09-planification-assistee.md) |
 | plusieurs | contribution continue et autonome | **RLufwa** et sa session Claude Code (chef, 12 déc.) | ses branches, trois PR ouvertes au plus | [fiche](missions/rlufwa-contribution-continue.md) écrite, prompt à remettre par le chef | — |
 | MOB | MOB-02 rôle enseignant, MOB-08 appel sans réseau ; #437 d'abord | **Alexis** et son agent (chef, 12 déc.) | `feat/mob-02-serveur`, `feat/mob-02-ecrans`, `feat/mob-08-telephone` | étape 2 : **#523** ouverte | 15 déc., 23 h 59 : #523 prête (fusion avec `--admin`) ; #437 prête, visa de droits au chef | [fiche](missions/mob-02-mob-08-enseignant.md) |
-| MOB | MOB-03 construction Android, MOB-01 essai sur téléphone, retour sur une séance | **Whissy** et son agent (chef, 12 déc.) | depuis `feat/mob-ab-c` | à faire | — | [fiche](missions/mob-whissy-fonctions.md) |
+| MOB | MOB-03 construction Android, MOB-01 essai sur téléphone, retour sur une séance | agents (Whissy indisponible, chef, 16 déc.) : MOB-03 à l'agent de Cursor, plan du retour à Codex, MOB-01 au coordinateur avec le chef | `fix/mob-03-image-lancement`, `doc/mob-retour-seance` | en cours | — | [fiche](missions/mob-whissy-fonctions.md) |
 | MOB, UIX | recette de la version C, UIX-03 accessibilité du site | agent de Cursor, à son retour | `doc/mob-12-recette`, `test/uix-03-axe-parcours` | **ordre changé le 13 déc.** : recette de C **après le lot 13e** de l'avenant 5 ; accessibilité du site d'abord (message déposé) | 13 déc. | [fiche](missions/cursor-recette-et-accessibilite.md) |
 | MOB | **MOB-12, avenant 5** de la version C : barre Applications (Outlook), onglet Compte, élément principal par écran, fond du site, bandeau d'alerte, puis lot 12 | **session Claude neuve** (13a à 13d, intégration, 12), à ouvrir par le chef ; **Codex** (13e) | `feat/mob-ab-c` (`b0ead9d6`, avenant commité, local) ; `feat/mob-ab-c-bandeau` (Codex) | **plan validé par le chef le 13 déc.** ; émulateur, serveur de démo et Metro lancés par le coordinateur | 13 déc. : plan visé | [fiche](missions/mob-12-avenant-5.md) |
 | BIB | **BIB-07a, proxy des dépôts** : les deux Nginx laissent passer les deux POST de dépôt au fil de l'eau, S | **Codex** (sans éditeur, lancé à 13 h 13) | `fix/bib-07a-proxy-depots` (depuis `e230dc70`) | plan court en cours ; visa du chef (serveur) | 13 déc. : lancé | [fiche](missions/bib-07a-proxy-depots.md) |
