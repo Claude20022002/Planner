@@ -1,13 +1,13 @@
 // Cadre, prise portrait, zoom et repère de toucher du parcours étudiant.
-import { AbsoluteFill, interpolate, OffthreadVideo, useCurrentFrame } from "remotion";
+import { AbsoluteFill, interpolate, OffthreadVideo, Sequence, useCurrentFrame } from "remotion";
 import { C, COURBE, OMBRE } from "../accueil/charte";
 import { BanniereNotification } from "./BanniereNotification";
 import { enImages, type Etape } from "./plans";
 
 const interpolation = { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: COURBE } as const;
 
-export const TelephoneParcours = ({ etape, source, vertical }: {
-  etape: Etape; source?: string; vertical: boolean;
+export const TelephoneParcours = ({ etape, source, sourceRelais, vertical }: {
+  etape: Etape; source?: string; sourceRelais?: string; vertical: boolean;
 }) => {
   const frame = useCurrentFrame();
   const { zoom, point, banniere } = etape;
@@ -18,6 +18,9 @@ export const TelephoneParcours = ({ etape, source, vertical }: {
   // L’origine du zoom garde le détail sous le repère du geste pendant le grossissement.
   const origine = zoom ? `${zoom.x * 100}% ${zoom.y * 100}%` : "center";
   const progressionToucher = (frame - enImages(point?.a ?? 0)) / 18;
+  const relais = etape.relais;
+  const instantRelais = enImages(relais?.a ?? 0);
+  const volet = relais ? interpolate(frame - instantRelais, [0, 20], [100, 0], interpolation) : 100;
 
   return (
     <div style={{
@@ -43,6 +46,18 @@ export const TelephoneParcours = ({ etape, source, vertical }: {
             <div style={{ color: C.grisTexte, marginBottom: 14 }}>Prise en attente</div>
             <div style={{ color: C.bleuNuit, fontWeight: 700, fontSize: "1.45em" }}>{etape.titre}</div>
           </AbsoluteFill>
+        )}
+        {relais && sourceRelais && (
+          <Sequence from={instantRelais} layout="none">
+            <AbsoluteFill style={{ clipPath: `inset(0 0 0 ${volet}%)` }}>
+              <OffthreadVideo
+                src={sourceRelais}
+                trimBefore={enImages(relais.debut)}
+                muted
+                style={{ width: "100%", height: "100%", objectFit: "contain" }}
+              />
+            </AbsoluteFill>
+          </Sequence>
         )}
         {source && point && progressionToucher >= 0 && progressionToucher < 1 && (
           <div style={{

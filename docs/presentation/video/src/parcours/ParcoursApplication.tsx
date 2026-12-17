@@ -31,7 +31,9 @@ const Carton = ({ fin = false }: { fin?: boolean }) => {
   );
 };
 
-const PlanTelephone = ({ etape, source }: { etape: Etape; source?: string }) => {
+const PlanTelephone = ({ etape, source, sourceRelais }: {
+  etape: Etape; source?: string; sourceRelais?: string;
+}) => {
   const frame = useCurrentFrame();
   const { fps, width, height, durationInFrames } = useVideoConfig();
   const vertical = height > width;
@@ -67,7 +69,7 @@ const PlanTelephone = ({ etape, source }: { etape: Etape; source?: string }) => 
           </div>
         </div>
         <div style={{ alignSelf: vertical ? "start" : "center", justifySelf: "center" }}>
-          <TelephoneParcours etape={etape} source={source} vertical={vertical} />
+          <TelephoneParcours etape={etape} source={source} sourceRelais={sourceRelais} vertical={vertical} />
         </div>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -85,9 +87,11 @@ export const ParcoursApplication = () => {
       {plans.map(({ etape, debut, duree }) => {
         const clip = `parcours/${etape.clip}`;
         const source = fichiers.has(clip) ? staticFile(clip) : undefined;
+        const clipRelais = etape.relais && `parcours/${etape.relais.clip}`;
+        const sourceRelais = clipRelais && fichiers.has(clipRelais) ? staticFile(clipRelais) : undefined;
         return (
           <Sequence key={debut} from={debut} durationInFrames={duree} name={etape.titre}>
-            <PlanTelephone etape={etape} source={source} />
+            <PlanTelephone etape={etape} source={source} sourceRelais={sourceRelais} />
           </Sequence>
         );
       })}

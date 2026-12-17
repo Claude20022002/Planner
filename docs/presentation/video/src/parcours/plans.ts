@@ -4,6 +4,8 @@ import parcours from "./parcours.json";
 
 export type Point = { x: number; y: number; a: number };
 export type Banniere = { titre: string; texte: string; a: number };
+// Seconde prise qui recouvre la première par un volet, à l’instant a (changement d’établissement).
+export type Relais = { clip: string; debut: number; a: number };
 export type Etape = {
   clip: string;
   debut: number;
@@ -13,6 +15,7 @@ export type Etape = {
   zoom: (Point & { echelle: number }) | null;
   point: Point | null;
   banniere?: Banniere;
+  relais?: Relais;
 };
 
 export const enImages = (secondes: number) => Math.round(secondes * FPS);
