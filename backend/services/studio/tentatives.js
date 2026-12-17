@@ -5,6 +5,7 @@ import { groupesDeLEtudiant } from "../jeux/jeux.js";
 import { melanger, tirerOrdre, vueEtudiant } from "../../../shared/quiz/studio/vueEtudiant.js";
 import { bonneReponse, corriger } from "../../../shared/quiz/studio/correction.js";
 import { estExpiree, questionsDeLaSession, rendreCopie } from "./copies.js";
+import { refuserPassationQuestionnaire } from "./natureQuestionnaire.js";
 
 /**
  * Épreuve de l'étudiant (Studio quiz), sur le modèle de l'examen Cisco : une question à la fois,
@@ -67,6 +68,7 @@ const resumeSession = (session, copies) => ({
 /** Écran d'accueil d'un quiz rejoint par son code : consignes, temps, tentatives restantes. */
 export const rejoindre = async (user, code) => {
     const session = await sessionParCode(code);
+    refuserPassationQuestionnaire(session);
     await verifierAcces(user, session);
     return resumeSession(session, await mesCopies(user, session));
 };
@@ -79,6 +81,7 @@ export const rejoindre = async (user, code) => {
 export const commencer = async (user, idSession) => {
     const trouvee = await SessionQuiz.findByPk(Number(idSession) || 0);
     if (!trouvee) throw new ErreurMetier("Quiz introuvable", 404);
+    refuserPassationQuestionnaire(trouvee);
     if (trouvee.mode === "direct") throw new ErreurMetier("Ce quiz se joue en direct : rejoignez-le avec son code", 409, "QUIZ_EN_DIRECT");
     await verifierAcces(user, trouvee, { pourCommencer: true });
     return sequelize.transaction(async (transaction) => {
