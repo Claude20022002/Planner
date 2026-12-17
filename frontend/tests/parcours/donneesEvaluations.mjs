@@ -21,7 +21,8 @@ export async function preparerEvaluations() {
     essais.push({
       idContexte: jeu.id_contexte,
       idEtudiant: etudiant.user.id_user,
-      epreuve: jeu.id_epreuve,
+      idAnnee: referentiel.contexte.id_annee,
+      idPeriode: referentiel.contexte.id_periode,
       nomsGroupes: [referentiel.td.nom_groupe, referentiel.tdBis.nom_groupe],
       noms: Object.fromEntries(Object.entries({ enseignant, etudiant, autre, direction })
         .map(([role, { user }]) => [role, user.prenom + " " + user.nom])),

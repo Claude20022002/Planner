@@ -1,4 +1,7 @@
+// Délivre et présente les documents scellés de l'école.
 import { DocumentDelivre, ModeleDocument } from "../../models/index.js";
+import { aDroit } from "../habilitations/matrice.js";
+import { DROIT_TRAITER_DEMANDES } from "../habilitations/droitsDocuments.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { LIMITES_DOCUMENT, champsImprimes, verifierModele } from "../../../shared/documents.js";
 import { documentIntrouvable, exigerAdmin, presenterDocument } from "./commun.js";
@@ -158,11 +161,20 @@ export const detailDocument = async (user, id) => {
  * sont validés ensemble ou pas du tout. L'archive attend alors la validation (MinIO ne retient ni la
  * demande verrouillée ni la connexion). Sans transaction, rien ne change.
  */
-export const emettreDocument = async (user, donnees = {}, { transaction = null } = {}) => {
-    exigerAdmin(user);
+const emettre = async (user, donnees, transaction) => {
     const dans = transaction ? { transaction } : {};
     const modele = await ModeleDocument.findByPk(Number(donnees.id_modele), dans);
     if (!modele || !modele.actif) throw new ErreurMetier("Modèle introuvable ou désactivé", 404);
 
     return presenterDocument(await creerDocumentScelle(user, modele, donnees, { transaction }), { admin: true });
+};
+
+export const emettreDocument = async (user, donnees = {}, { transaction = null } = {}) => {
+    exigerAdmin(user);
+    return emettre(user, donnees, transaction);
+};
+
+export const emettreDocumentDeDemande = (user, donnees, transaction) => {
+    if (!aDroit(user, DROIT_TRAITER_DEMANDES)) throw new ErreurMetier("Accès refusé", 403, "DROIT_REQUIS");
+    return emettre(user, donnees, transaction);
 };
