@@ -674,3 +674,16 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 | R397 | `POST /api/users/desactivations` | admin | SYS | rôles et portées : SYS seul, jamais sur son propre compte |
 | R398 | `DELETE /api/users/:id` | admin | SYS | rôles et portées : SYS seul, jamais sur son propre compte |
 | R399 | `POST /api/users/import` | admin | SYS | rôles et portées : SYS seul, jamais sur son propre compte |
+
+### evaluation · VSC-08
+
+Le [contrat d'API des évaluations](../../api/evaluations.md) donne pour chaque nouvelle route le droit nommé, le rôle et la portée. Les routes nominatives exigent une session, le CSRF pour les écritures en navigateur, et le contrôle du mandat, du jury ou de l'identité étudiante selon l'acte. Les essais de la matrice VSC-08 sont dans les suites d'intégration de saisie, de publication et des deux écoles.
+
+| Route | Droit nommé | Contrôle |
+|---|---|---|
+| `GET /api/evaluations/contextes/:contexte/candidats?usage=mandat` | `notes.mandats.gerer` | Responsable pédagogique dans la portée du contexte ; rôles actifs d'enseignant ou d'intervenant dans la base de l'école avant pagination |
+| `GET /api/evaluations/contextes/:contexte/candidats?usage=jury` | `notes.jury.designer` | Direction ; rôles actifs de direction ou de responsable pédagogique couvrant le contexte dans la base de l'école avant pagination |
+
+| `POST /api/documents/releves-academiques` | `notes.releve.delivrer` | Scolarité ; session, CSRF, contexte dans la portée et résultat de l’étudiant dans la publication active |
+
+La recherche nominative est filtrée en base, avec un texte lié en paramètre SQL, ignoré par la journalisation. Elle ne renvoie que les identifiants et noms des candidats ainsi que l'indicateur d'enseignement pour les mandats. La lecture de délibération et le rapprochement d'effectif ajoutent les libellés autorisés aux réponses privées. Visa du chef du 15 décembre 2026 à 10 h 48.

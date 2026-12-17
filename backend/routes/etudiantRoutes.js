@@ -1,3 +1,4 @@
+// Rôle : routes des étudiants (/api/etudiants) : lire, créer, modifier, supprimer, importer et synchroniser les étudiants selon les droits.
 import express from "express";
 import {
     getAllEtudiants,

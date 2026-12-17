@@ -1,3 +1,4 @@
+// Rôle : routes des sessions de jeu (/api/sessions-jeu) : lancer, suivre, piloter, rejoindre et répondre aux sessions de jeu en classe.
 import express from "express";
 import { authenticateToken } from "../middleware/index.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";

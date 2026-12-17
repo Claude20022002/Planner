@@ -1,3 +1,4 @@
+// Rôle : routes des avis de stage (/api/avis-stage) : lire, publier, retirer les avis et gérer leurs photos.
 import express from "express";
 import { lireDepot } from "../utils/depotFichier.js";
 import { authenticateToken } from "../middleware/authMiddleware.js";

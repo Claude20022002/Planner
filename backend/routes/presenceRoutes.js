@@ -1,3 +1,4 @@
+// Rôle : routes des présences (/api/presences) : gérer les appels, les vérifications, les présences et les changements de téléphone.
 /** Routes authentifiées de l’appel et du changement de téléphone. */
 import appelsHorsLigne from "./appelHorsLigneRoutes.js";
 import express from "express";

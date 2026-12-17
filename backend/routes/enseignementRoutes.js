@@ -1,3 +1,4 @@
+// Rôle : routes des enseignements (/api/enseignements) : lire, générer, fusionner, scinder et gérer les services des enseignements.
 import express from "express";
 import {
     getEnseignements,

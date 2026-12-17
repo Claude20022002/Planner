@@ -159,7 +159,7 @@ export async function request(endpoint, options = {}) {
         // Logger les autres erreurs
         if (error.status !== 0) {
             console.error('API Error:', {
-                endpoint,
+                endpoint: endpoint.startsWith('/evaluations/') ? '/evaluations' : endpoint,
                 method: config.method,
                 status: error.status,
                 message: error.message,
@@ -205,6 +205,10 @@ export const userAPI = {
     importBulk: (data) => request('/users/import', { method: 'POST', body: data }),
     // Téléphone perdu : retire la double authentification du compte et ferme ses sessions
     reinitialiserMfa: (id) => request(`/users/${id}/mfa`, { method: 'DELETE' }),
+    // Rôles et portées d'un compte (ADM-01) : lecture, puis remplacement d'un bloc ; le serveur
+    // renvoie les rôles écrits, le catalogue des règles et les portées
+    getRoles: (id) => request(`/users/${id}/roles`),
+    setRoles: (id, corps) => request(`/users/${id}/roles`, { method: 'PUT', body: corps }),
     // Désactivation (ME-17) : aperçu de ce qu'elle touche, puis désactivation immédiate ou programmée
     apercuDesactivation: (id, date) => request(`/users/${id}/desactivation${date ? `?date=${encodeURIComponent(date)}` : ''}`),
     desactiver: (id, corps) => request(`/users/${id}/desactivation`, { method: 'POST', body: corps }),

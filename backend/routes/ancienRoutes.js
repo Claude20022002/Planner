@@ -1,3 +1,4 @@
+// Rôle : routes des anciens (/api/anciens) : lire et gérer les fiches d'anciens élèves, avec statistiques pour l'administration.
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { requireAdmin } from "../middleware/roleMiddleware.js";

@@ -1,3 +1,4 @@
+// Rôle : routes des paramètres de planning (/api/parametres-planning) : lire, modifier et réinitialiser les paramètres pour l'administration.
 import express from "express";
 import { getParametresPlanning, updateParametrePlanning, resetParametrePlanning } from "../controllers/index.js";
 import { authenticateToken, requireAdmin, asyncHandler } from "../middleware/index.js";

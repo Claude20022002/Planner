@@ -1,3 +1,4 @@
+// Rôle : routes des demandes de documents (/api/demandes-documents) : créer, suivre, retirer, traiter et délivrer les demandes.
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";

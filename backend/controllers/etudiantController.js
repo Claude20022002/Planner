@@ -4,6 +4,7 @@ import { getPaginationParams, createPaginationResponse } from "../utils/paginati
 import { hashPassword, verifierMotDePasse } from "../utils/passwordHelper.js";
 import { pick } from "../utils/validationHelper.js";
 import { collisionCleConnexion, creerLienInvitation, empreinteInutilisable, envoyerInvitation, verifierIdentifiant } from "../services/comptes.js";
+import { estCompteGere } from "../services/habilitations/roles.js";
 import { accorder } from "../../shared/accords.js";
 
 /**
@@ -334,6 +335,13 @@ export const importEtudiants = asyncHandler(async (req, res) => {
             const collision = await collisionCleConnexion({ identifiant, email, idExclu: user?.id_user ?? null });
             if (collision) {
                 results.errors.push({ identifiant, error: collision.error });
+                continue;
+            }
+
+            // Un compte géré tient ses rôles de l'attribution (ADM-01, § 4.6) : l'import ne change
+            // pas son rôle. La ligne est refusée sans rien écrire pour ce compte ; les autres passent.
+            if (user && user.role !== "etudiant" && (await estCompteGere(user.id_user))) {
+                results.errors.push({ identifiant, error: "Les rôles de ce compte sont attribués : changez-les depuis l'écran des rôles" });
                 continue;
             }
 

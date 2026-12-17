@@ -1,3 +1,4 @@
+// Rôle : routes des salles (/api/salles) : lire les salles et leur référentiel, puis créer, modifier, supprimer ou importer les salles.
 import express from "express";
 import {
     getAllSalles,

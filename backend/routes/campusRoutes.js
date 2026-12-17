@@ -1,3 +1,4 @@
+// Rôle : routes des campus (/api/campus) : lire les campus et leurs trajets, puis gérer ces données pour l'administration.
 import express from "express";
 import {
     getAllCampus,

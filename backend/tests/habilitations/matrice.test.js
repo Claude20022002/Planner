@@ -15,7 +15,8 @@ test("chaque droit a au moins un rôle, et chaque rôle cité existe", () => {
             expect(CODES_ROLES).toContain(role);
             if (restriction) expect(restriction).toBe("ecole");
         }
-        if (nom !== "bibliotheque.liens.ecrire") expect(nom).toMatch(/^[a-z_]+\.[a-z_]+$/);
+        if (nom.startsWith("notes.")) expect(nom).toMatch(/^notes(?:\.[a-z_]+){1,2}$/);
+        else if (nom !== "bibliotheque.liens.ecrire") expect(nom).toMatch(/^[a-z_]+\.[a-z_]+$/);
     }
 });
 
@@ -27,7 +28,8 @@ test("l'administrateur système n'a aucun droit sur les étudiants, les notes ni
 
 test("la direction écrit dans la configuration, la validation, les annonces et les liens de l'école", () => {
     const ecritures = droitsDuRole("direction").filter((d) => DROITS[d].ecriture && !["notifications.soi"].includes(d));
-    expect(ecritures.sort()).toEqual(["annonces.ecole", "annonces.toutes", "bibliotheque.liens.ecrire", "moteur.appliquer", "parametres.modifier", "planning.valider"]);
+    expect(ecritures.sort()).toEqual(["annonces.ecole", "annonces.toutes", "bibliotheque.liens.ecrire", "moteur.appliquer", "notes.jury.deliberer", "notes.jury.designer",
+        "notes.jury.publier", "parametres.modifier", "planning.valider"]);
 });
 
 test("la gestion des liens de l'école est réservée à l'administrateur système et à la direction", () => {

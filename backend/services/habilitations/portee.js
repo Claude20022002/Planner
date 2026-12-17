@@ -23,9 +23,13 @@ export const normaliserPortee = ({ role = "resp_pedagogique", type, id_filiere =
         case "filiere":
             if (!Number.isInteger(idFiliere) || idFiliere <= 0) throw invalide("Portée « filière » sans filière");
             return { role, type, id_filiere: idFiliere, niveau: null, cycle: null };
-        case "filiere_niveau":
-            if (!Number.isInteger(idFiliere) || idFiliere <= 0 || !String(niveau ?? "").trim()) throw invalide("Portée « filière et niveau » incomplète");
-            return { role, type, id_filiere: idFiliere, niveau: String(niveau).trim(), cycle: null };
+        case "filiere_niveau": {
+            const nomNiveau = String(niveau ?? "").trim();
+            if (!Number.isInteger(idFiliere) || idFiliere <= 0 || !nomNiveau) throw invalide("Portée « filière et niveau » incomplète");
+            // La colonne est un VARCHAR(255) : un niveau plus long serait une erreur de base (500)
+            if (nomNiveau.length > 255) throw invalide("Portée « filière et niveau » : niveau trop long");
+            return { role, type, id_filiere: idFiliere, niveau: nomNiveau, cycle: null };
+        }
         case "cycle":
             if (!CYCLES.includes(cycle)) throw invalide("Portée « cycle » : cycle inconnu");
             return { role, type, id_filiere: null, niveau: null, cycle };

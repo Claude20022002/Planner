@@ -1,3 +1,4 @@
+// Rôle : routes des offres de stage (/api/offres-stage) : lire, créer, modifier, publier et supprimer les offres, avec une fiche publique par jeton.
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";

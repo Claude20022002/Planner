@@ -42,6 +42,7 @@ import {
   Quiz as QuizIcon,
 } from '@mui/icons-material';
 import { entreesJustificatifsPour, estResponsable } from '../../utils/droits';
+import { entreesEvaluations, titresEvaluations } from '../evaluations/navigation';
 import { ANNONCES_ENSEIGNANTS_ACTIVES, JUSTIFICATIFS_ACTIFS, SURVEILLANCES_ACTIVES } from '../../../../shared/fonctions.js';
 
 /*
@@ -198,7 +199,7 @@ const entreesJustificatifs = (user) =>
  */
 export const navigationFor = (user) => {
   let sections = navigationParRole(user);
-  const entrees = entreesJustificatifs(user);
+  const entrees = [...entreesJustificatifs(user), ...entreesEvaluations(user).map((item) => ({ ...item, icon: <FactCheck /> }))];
   if (entrees.length) {
     const [premiere, ...reste] = sections;
     sections = [{ ...premiere, items: [...premiere.items, ...entrees] }, ...reste];
@@ -210,7 +211,6 @@ export const navigationFor = (user) => {
   }
   return [...sections, { items }];
 };
-
 /** Onglets du bas sur téléphone (étudiant et enseignant) */
 export const bottomTabsFor = (role) => {
   const base = role === 'enseignant' ? 'enseignant' : 'etudiant';
@@ -226,9 +226,8 @@ export const bottomTabsFor = (role) => {
   );
   return tabs;
 };
-
 // Rubriques dont les sous-pages gardent le titre et l'entrée de menu active
-export const RUBRIQUES_PARENTES = ['/jeux', '/annonces', '/mes-classes', '/mes-cours', '/gestion/justificatifs', '/projets-filiere'];
+export const RUBRIQUES_PARENTES = ['/jeux', '/annonces', '/mes-classes', '/mes-cours', '/gestion/justificatifs', '/projets-filiere', ...Object.keys(titresEvaluations)];
 
 const TITLE_KEYS = {
   '/applications': 'applications.titre',
@@ -261,6 +260,7 @@ const TITLE_KEYS = {
   '/presence': 'nav.presence',
   '/annonces': 'nav.announcements',
   '/projets-filiere': 'projetsFiliere.titre',
+  ...titresEvaluations,
   '/offres-stage': 'nav.offerStages',
   '/conventions-stage': 'nav.conventions',
   '/avis-stage': 'nav.reviews',

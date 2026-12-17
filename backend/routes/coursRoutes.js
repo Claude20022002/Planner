@@ -1,3 +1,4 @@
+// Rôle : routes des cours (/api/cours) : lire les cours et leurs composantes, puis gérer les cours et la maquette selon les droits.
 import express from "express";
 import {
     getAllCours,

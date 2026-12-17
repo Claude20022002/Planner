@@ -1,3 +1,4 @@
+// Rôle : routes des créneaux (/api/creneaux) : lire les créneaux et permettre à l'administration de les créer, modifier ou supprimer.
 import express from "express";
 import {
     getAllCreneaux,

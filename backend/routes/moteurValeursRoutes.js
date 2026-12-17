@@ -1,3 +1,4 @@
+// Rôle : routes des valeurs du moteur (/api/moteur/valeurs) : lire les réglages et gérer les versions du moteur pour l'administration.
 import express from "express";
 import { abandonnerVersionMoteur, annulerVersionMoteur, appliquerVersionMoteur, getReglagesMoteur, getValeursMoteur, getVersionMoteur, getVersionsMoteur, postApercuVersionMoteur, postVersionMoteur } from "../controllers/index.js";
 import { authenticateToken, requireAdmin, asyncHandler } from "../middleware/index.js";

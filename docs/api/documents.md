@@ -16,14 +16,15 @@ Base : `/api/documents`. Toutes les routes ci-dessous exigent une session **sauf
 | `/api/documents/modeles/:id` | PUT | administration | modifier un modèle |
 | `/api/documents` | GET | administration, étudiant | le registre (tout, ou ses documents) |
 | `/api/documents` | POST | administration | délivrer un document |
+| `/api/documents/releves-academiques` | POST | scolarité (`notes.releve.delivrer`) | délivrer le relevé de notes d'une publication active |
 | `/api/documents/:id` | GET | administration, ou la personne concernée | un document du registre |
 | `/api/documents/:id/revocation` | POST | administration | révoquer un document (DOC-02) |
 | `/api/documents/:id/archive` | POST | administration | (re)déposer l'archive HTML (DOC-02) |
 | `/api/documents/:id/archive` | GET | administration | relire l'archive HTML (DOC-02) |
 
-Droits : l'**administration seule** écrit les modèles et délivre (plan, Q4). L'**étudiant** lit ses
-propres documents ; un document qui n'est pas le sien répond **404**, jamais 403 : la réponse ne dit
-pas s'il existe.
+L'administration écrit les modèles et délivre les documents classiques (DOC-01 Q4). La scolarité
+délivre les relevés académiques sous le droit nommé `notes.releve.delivrer`. L'étudiant relit ses
+propres documents. Un document hors de son accès répond **404**.
 
 ## Vérification publique
 
@@ -77,6 +78,29 @@ empreinte, ni motif de révocation. Les clés publiées sont l'intersection de l
 modèle (`champs_publics`, DOC-02) et des variables réellement imprimées (`champsImprimes`,
 `champsPublies` dans `shared/documents.js`). Une liste vide ne publie aucun champ : la page ne montre
 alors que le statut.
+
+Pour un relevé académique, les seules clés publiques sont les champs approuvés par le modèle et
+imprimés sur le document. L'année et le semestre peuvent en faire partie. Le texte du modèle,
+les lignes, les moyennes, les crédits et la décision restent dans le relevé privé.
+
+## Délivrance du relevé académique
+
+`POST /api/documents/releves-academiques` reçoit `id_contexte`, `id_publication`, `id_etudiant`
+et, facultativement, `id_modele` (modèle actif de type `releve`). En son absence, le premier
+modèle actif de ce type par identifiant est utilisé. Le modèle standard de relevé d'inscription
+utilise un titre et un corps adaptés à la délivrance académique. Les modèles d'école gardent
+leurs réglages de validité et de champs publics.
+
+La route vérifie `notes.releve.delivrer`, CSRF en session navigateur, la portée du contexte et
+l'inscription de l'étudiant dans la publication active. Un résultat manquant, une publication
+hors de ce contexte ou devenue inactive et un modèle indisponible répondent 404. La réponse
+privée (201) contient le document délivré, son code et `releve_academique`, qui conserve l'année,
+le semestre, les libellés, les moyennes et crédits des modules, les totaux et la décision.
+
+Une nouvelle demande pour le même résultat publié et le même modèle retrouve le document
+existant. La délivrance, son lien et la trace sont enregistrés ensemble. À la republication, les
+relevés encore délivrés liés à la publication remplacée sont révoqués dans la transaction qui
+active la nouvelle publication. Délivrer à partir de celle-ci produit un nouveau code.
 
 ## Modèles
 
@@ -252,7 +276,30 @@ la liste.
 seulement en `envoyee` ou `bloquee`). `prete`, `refusee` et `retiree` sont finaux. Chaque changement
 ajoute une étape à la frise.
 
-### Modèles demandables
+#Pour un relevé académique, les seules clés publiques sont les champs approuvés par le modèle et
+imprimés sur le document. L'année et le semestre peuvent en faire partie. Le texte du modèle,
+les lignes, les moyennes, les crédits et la décision restent dans le relevé privé.
+
+## Délivrance du relevé académique
+
+`POST /api/documents/releves-academiques` reçoit `id_contexte`, `id_publication`, `id_etudiant`
+et, facultativement, `id_modele` (modèle actif de type `releve`). En son absence, le premier
+modèle actif de ce type par identifiant est utilisé. Le modèle standard de relevé d'inscription
+utilise un titre et un corps adaptés à la délivrance académique. Les modèles d'école gardent
+leurs réglages de validité et de champs publics.
+
+La route vérifie `notes.releve.delivrer`, CSRF en session navigateur, la portée du contexte et
+l'inscription de l'étudiant dans la publication active. Un résultat manquant, une publication
+hors de ce contexte ou devenue inactive et un modèle indisponible répondent 404. La réponse
+privée (201) contient le document délivré, son code et `releve_academique`, qui conserve l'année,
+le semestre, les libellés, les moyennes et crédits des modules, les totaux et la décision.
+
+Une nouvelle demande pour le même résultat publié et le même modèle retrouve le document
+existant. La délivrance, son lien et la trace sont enregistrés ensemble. À la republication, les
+relevés encore délivrés liés à la publication remplacée sont révoqués dans la transaction qui
+active la nouvelle publication. Délivrer à partir de celle-ci produit un nouveau code.
+
+## Modèles demandables
 
 ```json
 { "data": [ { "id": 1, "type": "certificat_scolarite", "titre": "Certificat de scolarité", "delai_jours": 3 } ] }

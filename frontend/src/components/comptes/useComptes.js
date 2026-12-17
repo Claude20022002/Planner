@@ -22,6 +22,8 @@ export default function useComptes() {
     const [confirmDialog, setConfirmDialog] = useState({ open: false, id: null });
     const [invitation, setInvitation] = useState(null);
     const [mfaAReinitialiser, setMfaAReinitialiser] = useState(null);
+    // Compte dont le panneau « Rôles » est ouvert (ADM-01, § 4.6)
+    const [rolesDe, setRolesDe] = useState(null);
     const { sorted: sortedUsers, requestSort, getSortDir } = useSortableTable(utilisateurs);
 
     const loadUtilisateurs = useCallback(async () => {
@@ -98,5 +100,5 @@ export default function useComptes() {
     };
 
 
-    return { t, moi, utilisateurs, loading, erreurChargement, page, setPage, rowsPerPage, setRowsPerPage, total, open, setOpen, editing, search, setSearch, error, setError, success, setSuccess, confirmDialog, setConfirmDialog, invitation, setInvitation, mfaAReinitialiser, setMfaAReinitialiser, requestSort, getSortDir, loadUtilisateurs, actions, visibles, cochables, ouvrirFormulaire, compteEnregistre, reinitialiserMfa, handleDeleteConfirm };
+    return { t, moi, utilisateurs, loading, erreurChargement, page, setPage, rowsPerPage, setRowsPerPage, total, open, setOpen, editing, search, setSearch, error, setError, success, setSuccess, confirmDialog, setConfirmDialog, invitation, setInvitation, mfaAReinitialiser, setMfaAReinitialiser, rolesDe, setRolesDe, requestSort, getSortDir, loadUtilisateurs, actions, visibles, cochables, ouvrirFormulaire, compteEnregistre, reinitialiserMfa, handleDeleteConfirm };
 }
