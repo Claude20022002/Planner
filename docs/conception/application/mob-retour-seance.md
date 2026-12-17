@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md), bloc D, lot 3 de la mission Whissy repris par Codex |
 | Branche | `doc/mob-retour-seance`, base `feat/mob-ab-c` (`44f0f793`) |
 | Rédigé par | Codex, le 16 décembre 2026 |
-| **Validé** | En attente de Claude20022002 |
+| **Validé** | Claude20022002, le 17 décembre 2026 à 8 h 03 : les huit propositions du § 12 retenues telles quelles |
 
 ## 1. Objet et critère de « terminé »
 
@@ -141,11 +141,11 @@ Notes scolaires et décisions RH, tableau de bord et exports de synthèses, sais
 
 | N° | Question | Proposition | Réponse du chef |
 |---|---|---|---|
-| 1 | Quel niveau de confidentialité doit tenir, y compris pour l’exploitant ? | Valider la séparation dans les données et les accès métier, avec la limite explicite du journal binaire. Si le lien doit aussi être impossible pour l’exploitant, garder la collecte fermée et revoir la conception. | En attente |
-| 2 | À partir de quand et sous quelle forme publier le résultat ? | Après clôture, à partir de cinq réponses, moyenne arrondie pour la séance entière et catégories choisies au moins cinq fois. | En attente |
-| 3 | Qui d’autre peut consulter le résultat ? | L’enseignant affecté seul en V1. Aucun accès pour un autre rôle, y compris la direction et la scolarité. | En attente |
-| 4 | Quand ouvrir et fermer la saisie, qui peut répondre ? | De la fin effective du créneau publié à 48 h après, pour tout étudiant majeur éligible de la classe, indépendamment de l’appel. Une correction ne rouvre pas le même identifiant. | En attente |
-| 5 | Combien de temps garder chaque donnée ? | Participation jusqu’à clôture, réponses 90 jours après clôture, purge quotidienne et T-20 pour les copies. Vérifier les durées locales des journaux d’exploitation. | En attente |
-| 6 | Faut-il accepter un mot libre ? | Mot facultatif choisi dans une liste pédagogique, codes d’au plus 40 caractères. Soumettre un avenant avec modération humaine si le chef souhaite plus tard du texte libre. | En attente |
-| 7 | Quels sites et quelles conditions d’ouverture ? | Une école pilote du supérieur, population majeure vérifiée, saisie depuis le web et le mobile, synthèse enseignante dans les deux, sans envoi différé automatique. | En attente |
-| 8 | Quelle rédaction de T-06 et quelle validation avant collecte ? | Approuver la rédaction du § 6 comme proposition. Faire confirmer à l’école et à son juriste la base applicable, les formalités, la notice et l’analyse d’impact éventuelle avant activation. | En attente |
+| 1 | Quel niveau de confidentialité doit tenir, y compris pour l’exploitant ? | Valider la séparation dans les données et les accès métier, avec la limite explicite du journal binaire. Si le lien doit aussi être impossible pour l’exploitant, garder la collecte fermée et revoir la conception. | Retenue telle quelle (17 déc.) |
+| 2 | À partir de quand et sous quelle forme publier le résultat ? | Après clôture, à partir de cinq réponses, moyenne arrondie pour la séance entière et catégories choisies au moins cinq fois. | Retenue telle quelle (17 déc.) |
+| 3 | Qui d’autre peut consulter le résultat ? | L’enseignant affecté seul en V1. Aucun accès pour un autre rôle, y compris la direction et la scolarité. | Retenue telle quelle (17 déc.) |
+| 4 | Quand ouvrir et fermer la saisie, qui peut répondre ? | De la fin effective du créneau publié à 48 h après, pour tout étudiant majeur éligible de la classe, indépendamment de l’appel. Une correction ne rouvre pas le même identifiant. | Retenue telle quelle (17 déc.) |
+| 5 | Combien de temps garder chaque donnée ? | Participation jusqu’à clôture, réponses 90 jours après clôture, purge quotidienne et T-20 pour les copies. Vérifier les durées locales des journaux d’exploitation. | Retenue telle quelle (17 déc.) |
+| 6 | Faut-il accepter un mot libre ? | Mot facultatif choisi dans une liste pédagogique, codes d’au plus 40 caractères. Soumettre un avenant avec modération humaine si le chef souhaite plus tard du texte libre. | Retenue telle quelle (17 déc.) |
+| 7 | Quels sites et quelles conditions d’ouverture ? | Une école pilote du supérieur, population majeure vérifiée, saisie depuis le web et le mobile, synthèse enseignante dans les deux, sans envoi différé automatique. | Retenue telle quelle (17 déc.) |
+| 8 | Quelle rédaction de T-06 et quelle validation avant collecte ? | Approuver la rédaction du § 6 comme proposition. Faire confirmer à l’école et à son juriste la base applicable, les formalités, la notice et l’analyse d’impact éventuelle avant activation. | Retenue telle quelle (17 déc.) |
