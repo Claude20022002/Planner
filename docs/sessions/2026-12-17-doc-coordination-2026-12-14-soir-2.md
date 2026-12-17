@@ -13,7 +13,7 @@
 - **Retour sur une séance** : migration **0123** réservée (`decisions.md`, `suivi.md`) ; avenant confié à Codex et lancé par `envoyer.ps1` ; livré à 19 h 14, commité à sa place (`3bb691c6`, fiche `f4750103`, `index.lock` refusé dans son bac à sable) ; relu (trois remarques, ci-dessous).
 - **MOB-02, questions d'Alexis** : (1) fichiers hors liste relus, gardés ; (2) et (3) corrigés sur `fix/mob-02-role-accueil` (`ad78d574`) ; (4) `main` fusionnée dans `feat/mob-ab-c` sur `chore/mob-ab-c-avec-main` (`b7c2af3b`). Message déposé dans `boites\alexis\entree\`.
 - **Garde-fou du dépôt public** sur `chore/qua-verifier-sensible` (`1e3ad340`, `416d22ee`) : `scripts/verifier-sensible.mjs`, étape de CI, crochet `pre-commit` (installé dans le dossier des crochets du dépôt), `.gitignore`, AGENTS.md point 8.
-- **Ménage** : dossiers de travail inutiles copiés vers `G:\archives-planner\travaux-2026-12-17\` puis supprimés du PC (bilan dans `INDEX.txt` de l'archive).
+- **Ménage** : 91 dossiers de travail et 18 fichiers isolés copiés vers `G:\archives-planner\travaux-2026-12-17\` (bilan dans `INDEX.txt`, paquets git des têtes non poussées dans `bundles\`) puis supprimés du PC ; 45 dossiers de travail restent inscrits. Dans 14 dossiers anciens (`cx-02-proprietes`, `cx-30-recette`, douze `mot-14-*`), seuls subsistent des caches de pytest créés par le bac à sable de Codex, illisibles par le compte du chef : une commande en administrateur les retire (ci-dessous).
 
 ## Vérifié
 
@@ -50,6 +50,18 @@ gh pr create --base feat/mob-02-ecrans --head fix/mob-02-role-accueil --title "M
 gh pr create --base feat/mob-ab-c --head chore/mob-ab-c-avec-main --title "Fusion de main dans feat/mob-ab-c : route de l'enseignant (#523)" --fill
 gh pr create --base main --head chore/qua-verifier-sensible --title "QUA : garde-fou du dépôt public (secrets, données réelles, archives)" --fill
 gh pr create --base main --head etude/edt-donnees-terrain-odoo --title "Étude : emplois du temps réels d'une école sous Odoo" --fill
+```
+
+Caches de pytest restants, dans un PowerShell **lancé en administrateur** :
+
+```powershell
+$base = 'C:\Users\clusa\Desktop\Github Project\travaux-planner'
+'cx-02-proprietes','cx-30-recette','mot-14-borne-cm','mot-14-calendrier-banc','mot-14-codex-local','mot-14-cpsat-declarees','mot-14-deplacements','mot-14-e6','mot-14-epinglees','mot-14-fenetres','mot-14-noyau','mot-14-noyau-calendrier','mot-14-noyau-moyen','mot-14-segments' | ForEach-Object {
+  $d = Join-Path $base $_
+  takeown /f $d /r /d O | Out-Null
+  icacls $d /grant "${env:USERNAME}:(OI)(CI)F" /t /c /q | Out-Null
+  Remove-Item $d -Recurse -Force
+}
 ```
 
 `chore/mob-ab-c-avec-main` se fusionne par **« Create a merge commit »**, jamais par squash.
