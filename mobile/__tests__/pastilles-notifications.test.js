@@ -8,7 +8,7 @@ jest.mock('../src/api/donnees', () => ({
 jest.mock('../src/push', () => ({ poserNombreIcone: jest.fn(async () => {}) }));
 jest.mock('../src/cache', () => ({ lireCache: jest.fn(async () => null) }));
 
-const { marquerModule, nonLuesCourantes, relireNonLues, viderNonLues } = require('../src/alertes/compteNonLues');
+const { marquerModule, nonLuesCourantes, poserChemin, relireNonLues, viderNonLues } = require('../src/alertes/compteNonLues');
 const { chargerAlertes } = require('../src/api/donnees');
 
 const alerte = (id, lien, titre = 'Note') => ({ id_notification: id, lue: false, lien, titre });
@@ -93,4 +93,29 @@ test('au-delà de 100, le reste part dans un second envoi ; un échec du second 
   expect(envoyer.mock.calls[0][0]).toHaveLength(100);
   expect(envoyer.mock.calls[1][0]).toEqual([101]);
   expect(nonLuesCourantes().map((a) => a.id_notification)).toEqual([101]);
+});
+
+const planning = [
+  alerte(1, '/emploi-du-temps/etudiant', 'Séance reportée'),
+  alerte(2, '/emploi-du-temps/etudiant', 'Changement de salle'),
+];
+
+/** Attend que la lecture en vol ait bien appelé le serveur. */
+const attendreAppel = async (nombre) => {
+  for (let i = 0; i < 20 && chargerAlertes.mock.calls.length < nombre; i += 1) {
+    await new Promise((r) => setImmediate(r));
+  }
+};
+
+test('une lecture des non lues partie avant le marquage du Planning ne ramène pas la pastille', async () => {
+  await remplir(planning);
+  let relacher;
+  chargerAlertes.mockReturnValue(new Promise((resolve) => { relacher = resolve; }));
+  const enVol = relireNonLues(4);
+  await attendreAppel(2);
+  await poserChemin('/semaine', { enLigne: true, envoyer: async () => {} });
+  expect(nonLuesCourantes()).toHaveLength(0);
+  relacher(planning);
+  await enVol;
+  expect(nombresParModule(nonLuesCourantes()).planning ?? 0).toBe(0);
 });
