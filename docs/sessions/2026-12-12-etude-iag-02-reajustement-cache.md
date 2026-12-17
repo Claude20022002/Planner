@@ -33,7 +33,7 @@ Lot 1 de la mission [iag-02-edt-09-planification-assistee](../plan/missions/iag-
 
 ## Questions
 
-Les questions **29 à 45** sont dans le § 3 du plan, chacune avec sa proposition. Réponses prises de l'utilisateur le 12 déc. : adresse git `rlufwa@cxconsultingltd.com` (dépôt seulement) ; réajustement **autour d'un geste** (une proposition non demandée reste une proposition) ; **pas de cache chez le fournisseur** ; lot 2 sans attendre le visa du lot 1. Autres propositions maintenues. **Pour le chef** : 29 (sens de « saisir »), 31 (mots), 32 (exclusions et plafond N), 34 (cache), 35 et 36 (prose du modèle et contrat), 38 (fournisseur), 41 (demandes de disponibilité), 42 (report et circuit existant).
+Les questions **29 à 45** sont dans le § 3 du plan, chacune avec sa proposition. Réponses prises de l'utilisateur le 12 déc. : adresse git du compte (dépôt seulement) ; réajustement **autour d'un geste** (une proposition non demandée reste une proposition) ; **pas de cache chez le fournisseur** ; lot 2 sans attendre le visa du lot 1. Autres propositions maintenues. **Pour le chef** : 29 (sens de « saisir »), 31 (mots), 32 (exclusions et plafond N), 34 (cache), 35 et 36 (prose du modèle et contrat), 38 (fournisseur), 41 (demandes de disponibilité), 42 (report et circuit existant).
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
@@ -74,3 +74,7 @@ Reste : les réponses du chef aux questions 29 à 45 ; le lot 2 (écran du studi
 Règles : pas de code ; questions avant toute supposition ; aucune ligne de co-auteur ni « généré par » ;
 git add fichier par fichier ; jamais de push sur main ni de --force ; suivi.md et decisions.md non modifiés.
 ```
+
+## Reprise du 17 décembre (relecture du coordinateur et réponses du chef du 12 déc.)
+
+Huit points repris dans le plan : adresse retirée de cette fiche ; report sur mois publié (le groupe reste dans le lot jusqu'à la confirmation de l'enseignant, question 46 au chef) ; exclusion « demande de report en cours » limitée aux séances voisines ; version du cache par identifiants et dates, table par table (deux tests ajoutés) ; `raison` retirée de l'intention d'indisponibilité ; pièces jointes ajoutées au tableau des envois et aux deux variantes du contrat ; « repères (pseudonymes) » et sous-traitance conditionnée à QJE-07 ; une place pour chaque chose (Lot, Problèmes, Assistant ; une seule feuille de raccourcis). Détails corrigés (P-93, « une séance »). Réponses du chef : E7 avant E5, report toujours accompagné d'une autre disponibilité sans conflit (question 47 : « plus tard » seulement sans créneau libre), l'assistant annonce puis propose dans le même lot avec origine et effet mesuré. Questions 46 et 47 ajoutées.
