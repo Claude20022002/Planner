@@ -6,6 +6,14 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 18 décembre 2026, 16 h 44 (coordinateur)
+
+**Démo en ligne sur `iplanner.fr`** (serveur Debian, commit `bf70091`, derrière le Traefik de n8n avec l'accord de son propriétaire, rien de n8n touché) : premier admin, comptes `prof.essai` et `etudiant.essai`, **référentiel de l'école chargé** (3 campus, 43 salles, 3 classes ; fichiers hors du dépôt), 23 séances d'essai publiées en décembre. Fichier provisoire `/opt/hestim-essai/sans-studylib.yml` à retirer au redéploiement qui suivra la fusion d'EXP-02c (#556). APK d'essai : `C:\pb\planner-iplanner-essai02-mob17-arm64.apk` (#558 et #562 réunies, hors Git).
+
+**PR ouvertes du jour** : #552 `fix/mob-adresse-iplanner`, puis #558 `fix/mob-essai-01` empilée dessus (fusionner #552 par commit de fusion, pas en squash) ; #553 VSC-08 av. 2 mobile, #554 DOC-03 lot C, #562 **MOB-17** code (relu, conforme), toutes vers `feat/mob-ab-c` ; #555 QJE-14a, #556 **EXP-02c** (correctifs de mise en ligne), #559 plan **MOB-16** (visé), #560 plan **STA-05** (visé), #561 plan **MOB-17** (visé, piste A), #557 coordination, vers `main`.
+
+**En cours** : **DOC-03 lot B** (`feat/doc-03-avenant-1-site`, Codex ; 4 commits locaux à pousser, `2f271468` à `23a61b30`) en recette par une session Claude d'appoint (`test/recettes-18-dec`, avec VSC-15b). **En attente** : code de STA-05 après la fusion de VSC-15b (numéro de migration à réserver) ; lots de MOB-16 après l'accord d'Alexis sur les fichiers de navigation partagés. Sur Android, le retour reste le geste du système (chef, 15 h 03).
+
 ## État au 17 décembre 2026, 23 h 10 (coordinateur)
 
 **Fusionnées le 17 déc.** : #539, #540, #541, #542, #543, #545, #546 (commit de fusion), puis **#530** (DOC-03 avenant 1, lot A, 23 h 03). **PR ouvertes à suivre** : #547 (garde-fou du dépôt public), #548 (étude Odoo), #550 (plan visé de QJE-14f), **#551** (plan visé de QJE-14a), CI en cours ; #549 (IAG-02, sur #504) ; #544 (MOB-02, après l'essai d'Alexis), puis #457.
