@@ -94,7 +94,7 @@ export default function Installation() {
 
   if (verifiee) {
     return (
-      <EcranAcces titre={t('app.installation.confirmerTitre')}>
+      <EcranAcces decor="adresse" titre={t('app.installation.confirmerTitre')}>
         <View className="my-2 items-center gap-2">
           {verifiee.logo ? (
             <View className="rounded-carte px-3 py-2" style={{ backgroundColor: couleurs.blanc }}>
@@ -115,7 +115,7 @@ export default function Installation() {
   }
 
   return (
-    <EcranAcces titre={t('app.installation.titre')} aide={t('app.installation.aide')}>
+    <EcranAcces decor="adresse" titre={t('app.installation.titre')} aide={t('app.installation.aide')}>
       <Champ
         libelle={t('app.installation.libelle')}
         aide={t('app.installation.exempleAide')}

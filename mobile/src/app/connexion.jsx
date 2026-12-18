@@ -129,7 +129,7 @@ export default function Connexion() {
 
   if (defi) {
     return (
-      <EcranAcces entete={entete} pied={pied}>
+      <EcranAcces decor="connexion" entete={entete} pied={pied}>
         {titreCarte(t('app.connexion.titre'))}
         <Text className="font-texte text-base leading-6 text-lettre">{t('app.code.aide')}</Text>
         <Champ
@@ -154,7 +154,7 @@ export default function Connexion() {
   }
 
   return (
-    <EcranAcces entete={entete} pied={pied}>
+    <EcranAcces decor="connexion" entete={entete} pied={pied}>
       {titreCarte(t('app.connexion.titre'))}
       <Champ
         libelle={t('app.connexion.identifiant')}
