@@ -10,7 +10,7 @@ C'est l'étape **EXP-02b** (le premier `up`), jamais faite : EXP-02a n'a prépar
 
 ## Décisions du chef (prises le 18 déc.)
 
-1. **Domaine `iplanner.fr`.** Trois hôtes pointent vers `51.81.84.192` (enregistrements A) : `planner.iplanner.fr` (site et API), `fichiers.iplanner.fr` (liens signés), `quiz.iplanner.fr` (réservé aux jeux, non démarré ici mais exigé par la configuration). Traefik (de n8n) termine le HTTPS automatiquement. **Créer les trois A avant de commencer.** `iplanner.fr` va aussi avec le lien profond `iplanner://` de l'app.
+1. **Domaine `iplanner.fr`** = l'adresse de Planner elle-même (racine, pas un sous-domaine). La configuration attend trois noms, mais en pile Planner seule **seul `iplanner.fr` doit résoudre maintenant** (site + API) → un enregistrement **A** `iplanner.fr` vers `51.81.84.192`. `fichiers.iplanner.fr` et `quiz.iplanner.fr` sont écrits dans `.env.docker` par la configuration mais leurs services ne tournent pas ici : leurs A ne sont nécessaires qu'au jour où StudyLib et ClassQuiz seront ajoutés. Traefik (de n8n) termine le HTTPS. `iplanner.fr` va aussi avec le lien profond `iplanner://` de l'app.
 2. **Base vide + premier administrateur** (vrai pilote, pas la démo). Voir l'encadré ci-dessus : écrans vides tant que l'école n'est pas configurée.
 3. **Pile Planner seule** : MySQL, backend, solveur, site, Caddy. StudyLib et ClassQuiz ne sont pas démarrés (la tuile Bibliothèque et les jeux répondront indisponibles).
 4. **Fuseau** : `APP_TIMEZONE` obligatoire (ex. `Africa/Casablanca`). Sans lui le serveur refuse de démarrer.
@@ -28,9 +28,9 @@ Dans `/opt/hestim` (ou le dossier retenu), cloner/mettre à jour le dépôt Plan
 
 ### 2. Écrire `.env.docker`
 ```sh
-sh deploy/vps/generer-env.sh planner.iplanner.fr fichiers.iplanner.fr quiz.iplanner.fr Africa/Casablanca
+sh deploy/vps/generer-env.sh iplanner.fr fichiers.iplanner.fr quiz.iplanner.fr Africa/Casablanca
 ```
-Le script crée `.env.docker` (secrets aléatoires, fuseau, trois hôtes). Il refuse d'écraser un fichier existant. Vérifier ensuite `FRONTEND_URL=https://planner.iplanner.fr` (base du lien du premier admin) ; l'ajouter si le script ne l'a pas posé.
+Le script crée `.env.docker` (secrets aléatoires, fuseau, trois hôtes). Il refuse d'écraser un fichier existant. Vérifier ensuite `FRONTEND_URL=https://iplanner.fr` (base du lien du premier admin) ; l'ajouter si le script ne l'a pas posé.
 
 ### 3. Contrôle à blanc (ne démarre rien)
 ```sh
@@ -49,7 +49,7 @@ Nommer les services évite de démarrer StudyLib, ClassQuiz, Redis, MinIO et Mei
 ```sh
 docker ps --format '{{.Names}} {{.CreatedAt}}' | grep -i n8n   # photo APRÈS : n8n inchangé
 docker logs hestim_backend 2>&1 | grep "fuseau de l'école"
-curl -sSI https://planner.iplanner.fr/ | head
+curl -sSI https://iplanner.fr/ | head
 ```
 
 ### 5. Créer le premier administrateur (base vide)
@@ -61,11 +61,11 @@ docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker
 La sortie donne un **lien à usage unique (24 h)** pour choisir le mot de passe, puis la double authentification. Le lien ne s'écrit que dans ce terminal. Détail et écarts : [DEPLOIEMENT.md](../../DEPLOIEMENT.md), § « Premier administrateur ». Avant : `MFA_ADMINS_OBLIGATOIRE` ≠ `false`, et vérifier qu'aucun journal d'accès de Traefik ne garde le lien (`token=`).
 
 ### 6. Configurer l'école, pour voir la version prof
-Via le site `https://planner.iplanner.fr`, en administrateur : un **campus** et des **salles**, un **enseignant** (compte), une **filière/un groupe**, puis **générer et publier un emploi du temps**. Sans cela, les écrans prof restent vides (encadré en tête).
+Via le site `https://iplanner.fr`, en administrateur : un **campus** et des **salles**, un **enseignant** (compte), une **filière/un groupe**, puis **générer et publier un emploi du temps**. Sans cela, les écrans prof restent vides (encadré en tête).
 
 ### 7. Pointer l'application mobile
-- Au premier lancement, l'app demande l'adresse de l'école → saisir `https://planner.iplanner.fr` (l'adresse par défaut d'un build se fixe dans `mobile/eas.json`).
-- Essai rapide par l'émulateur du PC, sans build : `EXPO_PUBLIC_API_URL=https://planner.iplanner.fr npx expo start` dans `mobile/`.
+- Au premier lancement, l'app demande l'adresse de l'école → saisir `https://iplanner.fr` (l'adresse par défaut d'un build se fixe dans `mobile/eas.json`).
+- Essai rapide par l'émulateur du PC, sans build : `EXPO_PUBLIC_API_URL=https://iplanner.fr npx expo start` dans `mobile/`.
 - **Version prof** : elle est dans MOB-02 (PR #544, base `feat/mob-ab-c`), pas encore fusionnée. Pour la voir, construire l'APK depuis `feat/mob-02-ecrans` (ou fusionner #544 d'abord) ; sinon l'APK actuel est la version étudiante.
 
 ## Vérifier, puis l'essai MOB-01
@@ -81,6 +81,6 @@ docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker
 - Mises à jour ultérieures : `bash deploy/vps/deployer.sh --essai <commit>` puis `… <commit>` ; retour `… --retour` (voir DEPLOIEMENT.md, § ME-0b).
 
 ## Reste au chef
-- Créer les trois enregistrements A sous `iplanner.fr` → `51.81.84.192`.
+- Créer l'enregistrement A `iplanner.fr` → `51.81.84.192` (les sous-domaines `fichiers.`/`quiz.` plus tard, avec StudyLib et ClassQuiz).
 - Choisir la source des images : `up -d` (images `:latest` de Docker Hub, décrit ici pour EXP-02b) ou `deployer.sh <commit>` (images ghcr au commit de `main`, § ME-0b de DEPLOIEMENT.md).
 - Décider plus tard de l'ajout de StudyLib et ClassQuiz (ils demandent Redis, MinIO, Meilisearch et leurs images).
