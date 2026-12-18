@@ -13,6 +13,8 @@
 // « /absences » : la décision d'un justificatif (VSC-03a) ouvre l'écran des absences
 const ECRANS_AUTORISES = new Set(['/', '/semaine', '/alertes', '/jeux', '/absences']);
 const ANNONCE = /^\/annonces\/(\d+)$/;
+// « /appel/<id> » : le rappel d'appel d'une séance, ouvert à son enseignant (MOB-02)
+const APPEL = /^\/appel\/(\d{1,10})$/;
 const QUIZ = /^\/jeux\?(partie|resultats)=(\d+)$/;
 const SEMAINE = /^\/emploi-du-temps(?:\/\w+)?\?date=(\d{4}-\d{2}-\d{2})$/;
 const COURS = /^\/mes-cours\/(\d{1,10})\/(\d{1,10})$/;
@@ -27,6 +29,8 @@ export const ecranDeLien = (lien) => {
   if (lien.startsWith('/emploi-du-temps')) return '/semaine';
   const annonce = ANNONCE.exec(lien);
   if (annonce) return `/annonce/${annonce[1]}`;
+  const appel = APPEL.exec(lien);
+  if (appel) return `/appel/${appel[1]}`;
   const cours = COURS.exec(lien);
   if (cours) return `/cours/${cours[1]}-${cours[2]}`;
   const quiz = QUIZ.exec(lien);

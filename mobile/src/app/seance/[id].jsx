@@ -8,6 +8,9 @@ import * as Network from 'expo-network';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran, { Message } from '../../board/Ecran';
 import { lireCache } from '../../cache';
+import { useAuth } from '../../auth/AuthContext';
+import AccesAppel from '../../appel/AccesAppel';
+import { peutFaireLAppel } from '../../appel/statuts';
 import BlocAFaire from '../../seance/BlocAFaire';
 import BlocQuestions from '../../seance/BlocQuestions';
 import BlocSupports from '../../seance/BlocSupports';
@@ -20,11 +23,16 @@ import BoutonEntete from '../../ui/BoutonEntete';
 /**
  * Ouvert depuis Aujourd'hui ou le Planning (`/seance/<id>?date=AAAA-MM-JJ`). La séance s'affiche tout de
  * suite (celle qu'on vient de toucher, ou la copie de sa semaine) ; chaque bloc du cours charge seul.
+ * L'enseignant (MOB-02) y trouve l'entrée de l'appel le jour de la séance, et les blocs de l'étudiant
+ * (à rendre, supports, questions) ne sont pas à lui. Le nom du titulaire ne s'affiche qu'aux autres
+ * enseignants de la séance.
  */
 export default function DetailSeance() {
   const { t } = useTranslation();
   const router = useRouter();
   const margeBas = useSafeAreaInsets().bottom;
+  const { utilisateur, role } = useAuth();
+  const enseignant = role === 'enseignant';
   const { id, date } = useLocalSearchParams();
   // undefined : en cours de lecture (instantané) ; null : introuvable
   const [seance, setSeance] = useState(undefined);
@@ -60,6 +68,9 @@ export default function DetailSeance() {
   }, [date]);
 
   const classe = seance ? classeDeLaSeance(seance) : null;
+  const appel = enseignant && seance ? peutFaireLAppel(seance) : false;
+  // Le titulaire ne relit pas son propre nom ; un co-enseignant, lui, lit à qui la séance revient
+  const sansEnseignant = Boolean(enseignant && seance && utilisateur?.id_user != null && String(seance.teacherId) === String(utilisateur.id_user));
   const retour = (
     <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
   );
@@ -71,10 +82,15 @@ export default function DetailSeance() {
         {seance ? (
           <>
             <EnteteSeance seance={seance} />
-            <InfosSeance seance={seance} misAJour={misAJour} />
-            <BlocAFaire idCours={classe?.idCours} />
-            {classe ? <BlocSupports classe={classe} nomCours={seance.course} code={seance.courseCode} /> : null}
-            {classe ? <BlocQuestions classe={classe} nomCours={seance.course} code={seance.courseCode} /> : null}
+            <InfosSeance seance={seance} misAJour={misAJour} sansEnseignant={sansEnseignant} />
+            {appel ? <AccesAppel seance={seance} /> : null}
+            {enseignant ? null : (
+              <>
+                <BlocAFaire idCours={classe?.idCours} />
+                {classe ? <BlocSupports classe={classe} nomCours={seance.course} code={seance.courseCode} /> : null}
+                {classe ? <BlocQuestions classe={classe} nomCours={seance.course} code={seance.courseCode} /> : null}
+              </>
+            )}
           </>
         ) : null}
       </ScrollView>

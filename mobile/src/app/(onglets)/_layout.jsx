@@ -4,6 +4,7 @@ import { AppState, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext';
+import { poserRoleDuCompte } from '../../api/donnees';
 import { origine } from '../../config';
 import PropositionAlertes from '../../alertes/PropositionAlertes';
 import BarreOnglets from '../../navigation/BarreOnglets';
@@ -22,13 +23,21 @@ import { prechargerSemaines } from '../../semaine/prechargement';
  * La barre est une pilule flottante en verre (§ 10, validé le 9 déc.) : voir navigation/BarreOnglets.jsx.
  * Au changement d'onglet, l'écran se décale légèrement et la pastille glisse (chef, 9 déc. : « une
  * animation fluide »), sauf si le téléphone demande moins de mouvement.
+ *
+ * L'enseignant (MOB-02) garde sa journée, sa semaine et son compte : le scan et les applications
+ * restent des écrans étudiants, et les routes demeurent déclarées pour ne pas casser les liens reçus.
  */
 export default function Onglets() {
   const { t } = useTranslation();
-  const { etat } = useAuth();
+  const { etat, role: roleSession } = useAuth();
   const { couleurs } = useTheme();
   const router = useRouter();
   const reduire = useReducedMotion();
+  // Hors réseau au démarrage, le rôle gardé de la dernière connexion (sinon l'enseignant retomberait étudiant)
+  const role = roleSession ?? 'etudiant';
+  const enseignant = role === 'enseignant';
+  // Posé pendant le rendu : les écrans enfants lisent le rôle de leur première requête
+  poserRoleDuCompte(role);
 
   // MOB-06 : précharger les semaines à l'ouverture, puis au retour au premier plan
   useEffect(() => {
@@ -48,36 +57,40 @@ export default function Onglets() {
 
   return (
     <>
-      <Tabs screenOptions={{ headerShown: false, animation: animationOnglets(reduire) }} tabBar={(props) => <BarreOnglets {...props} />}>
+      <Tabs screenOptions={{ headerShown: false, animation: animationOnglets(reduire) }} tabBar={(props) => <BarreOnglets {...props} role={role} />}>
         <Tabs.Screen name="index" options={{ title: t('app.onglets.aujourdhui') }} />
         <Tabs.Screen name="semaine" options={{ title: t('app.onglets.planning') }} />
         {/* L'onglet n'affiche pas d'écran à lui : le toucher pose le scanner par-dessus les onglets, sans
             changer d'onglet. Le bouton Fermer et le retour d'Android ramènent ainsi à l'onglet d'où l'on vient. */}
-        <Tabs.Screen
-          name="scan"
-          options={{ title: t('app.onglets.scanner') }}
-          listeners={{
-            tabPress: (evenement) => {
-              evenement.preventDefault();
-              router.push('/scanner');
-            },
-          }}
-        />
+        {enseignant ? null : (
+          <Tabs.Screen
+            name="scan"
+            options={{ title: t('app.onglets.scanner') }}
+            listeners={{
+              tabPress: (evenement) => {
+                evenement.preventDefault();
+                router.push('/scanner');
+              },
+            }}
+          />
+        )}
         {/* Même principe : la feuille s'ouvre sur l'onglet courant, la fermer y ramène */}
-        <Tabs.Screen
-          name="applications"
-          options={{ title: t('app.onglets.applications') }}
-          listeners={{
-            tabPress: (evenement) => {
-              evenement.preventDefault();
-              ouvrirApplications();
-            },
-          }}
-        />
+        {enseignant ? null : (
+          <Tabs.Screen
+            name="applications"
+            options={{ title: t('app.onglets.applications') }}
+            listeners={{
+              tabPress: (evenement) => {
+                evenement.preventDefault();
+                ouvrirApplications();
+              },
+            }}
+          />
+        )}
         <Tabs.Screen name="compte" options={{ title: t('app.onglets.compte') }} />
       </Tabs>
-      {/* Études et Ressources, par-dessus l'onglet courant (avenant 5, § 3.2) */}
-      <FeuilleApplications />
+      {/* Études et Ressources, par-dessus l'onglet courant (avenant 5, § 3.2) ; rien pour l'enseignant */}
+      {enseignant ? null : <FeuilleApplications />}
       {/* Premier lancement : proposer les alertes des changements (R-11) */}
       <PropositionAlertes />
     </>

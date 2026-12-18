@@ -25,8 +25,8 @@ function Ligne({ icone, children, barre = false }) {
   );
 }
 
-/** `misAJour` : heure de la copie gardée, montrée hors ligne (MOB-06) */
-export default function InfosSeance({ seance: s, misAJour }) {
+/** `misAJour` : heure de la copie gardée, montrée hors ligne (MOB-06) ; `sansEnseignant` : son propre nom ne lui est pas redit (MOB-02) */
+export default function InfosSeance({ seance: s, misAJour, sansEnseignant = false }) {
   const { t, i18n } = useTranslation();
   const { couleurs } = useTheme();
   const annulee = s.status === 'annule';
@@ -43,7 +43,7 @@ export default function InfosSeance({ seance: s, misAJour }) {
         <Ligne icone={Calendar} barre={annulee}>{dateLongue(s.date, i18n.language)}</Ligne>
         <Ligne icone={Clock} barre={annulee}>{deA(s.startLabel, s.endLabel, i18n.language, { majuscule: true })}</Ligne>
         {s.distanciel ? <Ligne icone={Video}>{[t('app.distanciel'), s.mention].filter(Boolean).join(', ')}</Ligne> : null}
-        {s.teacher ? <Ligne icone={UserRound}>{s.teacher}</Ligne> : null}
+        {s.teacher && !sansEnseignant ? <Ligne icone={UserRound}>{s.teacher}</Ligne> : null}
         {s.group ? <Ligne icone={Users}>{s.group}</Ligne> : null}
         {s.aDistance && !s.lienVisio && !annulee ? <Ligne icone={VideoOff}>{t('app.fiche.visioPasEncore')}</Ligne> : null}
       </View>

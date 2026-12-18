@@ -17,6 +17,18 @@ const ajouterJours = (date, n) => {
   return d;
 };
 
+/**
+ * Rôle du compte connecté, dans cette session. La disposition des onglets le pose pendant son rendu,
+ * donc avant les effets de lecture des écrans : chaque lecture part sur la route de son rôle.
+ */
+let roleCourant = 'etudiant';
+
+export const poserRoleDuCompte = (role) => {
+  roleCourant = role === 'enseignant' ? 'enseignant' : 'etudiant';
+};
+
+export const roleDuCompte = () => roleCourant;
+
 /** Séance API → ligne de panneau, avec le type CM/TD/TP et le distanciel */
 export const versSeance = (a) => {
   const seance = toBoardSession(a);
@@ -26,12 +38,18 @@ export const versSeance = (a) => {
     courseType: composante?.type || seance.courseType,
     distanciel: composante?.modalite === 'distanciel',
     mention: composante?.mention || null,
+    // MOB-02 : le serveur décide du droit d'appel de l'enseignant, l'application le lit tel quel
+    peutAppeler: a.peut_appeler === true,
   };
 };
 
-/** Séances de l'étudiant connecté entre deux dates (annulées comprises) */
-export const chargerSeances = async (du, au) => {
-  const reponse = await planner(`/emplois-du-temps/moi?du=${toLocalISODate(du)}&au=${toLocalISODate(au)}`);
+/**
+ * Séances du compte connecté entre deux dates (annulées comprises). `/moi` reste réservé aux
+ * étudiants côté serveur : l'enseignant a sa propre route, de la même forme, avec `peut_appeler`.
+ */
+export const chargerSeances = async (du, au, role = roleCourant) => {
+  const chemin = role === 'enseignant' ? '/emplois-du-temps/enseignant/moi' : '/emplois-du-temps/moi';
+  const reponse = await planner(`${chemin}?du=${toLocalISODate(du)}&au=${toLocalISODate(au)}`);
   return {
     groupes: reponse.groupes,
     seances: (reponse.seances || []).map(versSeance).sort(byStart),
@@ -47,7 +65,7 @@ export const chargerTrajets = async () => {
   return { defaut_minutes: reponse?.defaut_minutes, trajets: reponse?.trajets ?? [] };
 };
 
-export const chargerTableau = async (horizonJours, maintenant = new Date()) => chargerSeances(maintenant, ajouterJours(maintenant, horizonJours));
+export const chargerTableau = async (horizonJours, maintenant = new Date(), role = roleCourant) => chargerSeances(maintenant, ajouterJours(maintenant, horizonJours), role);
 
 /** Alertes non lues (reports, annulations, changements) */
 export const chargerAlertes = async (idUser, { nonLues = true } = {}) => {
@@ -335,6 +353,26 @@ export const sourceMediaDirect = (id, idMedia) => ({
   uri: `${apiPlanner()}/quiz-direct/${encodeURIComponent(id)}/medias/${encodeURIComponent(idMedia)}`,
   headers: entetesAuthentifies(),
 });
+
+// ── Appel d'une séance par son enseignant (MOB-02) : en ligne seulement, et aucun nom d'étudiant
+// ne s'écrit sur le téléphone (rien ne passe par le cache) ──────────────────────────────────
+
+/**
+ * Liste d'appel : { seance, appel: { ouvert, ouvert_le, ferme_le } | null, presents, retards,
+ * etudiants: [{ id_user, nom, prenom, present, statut, motif, source, marque_le, verifie }] }.
+ * Le serveur décide (403 quand la séance n'est pas la sienne, 404 quand elle n'existe plus).
+ */
+export const chargerAppel = (id) => planner(`/presences/seances/${encodeURIComponent(id)}`);
+
+/** Ouvre (ou rouvre) l'appel ; un autre jour que celui de la séance, le serveur refuse (409). */
+export const ouvrirAppel = (id) => planner(`/presences/seances/${encodeURIComponent(id)}/ouvrir`, { method: 'POST' });
+
+/** Statut d'un étudiant attendu : { statut, present } ; un statut se retouche, rien n'est définitif. */
+export const marquerEtudiant = (id, idUser, statut) =>
+  planner(`/presences/seances/${encodeURIComponent(id)}/etudiants/${encodeURIComponent(idUser)}`, { method: 'PUT', body: { statut } });
+
+/** Ferme l'appel : { presents, statut }, la séance passant à « réalisé ». */
+export const fermerAppel = (id) => planner(`/presences/seances/${encodeURIComponent(id)}/fermer`, { method: 'POST' });
 
 /** Dernière demande de changement de téléphone (R-10) : { id, statut, motif, demandee_le, decidee_le }, ou null. */
 export const chargerDemandeTelephone = async () => (await planner('/presences/telephone/demande'))?.data ?? null;
