@@ -6,6 +6,14 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 18 décembre 2026, 22 h 52 (coordinateur)
+
+**Fusionnées dans `feat/mob-ab-c`** (20 h 56, commit de fusion, ordre vérifié) : #552, #558, #553, #554, #562 ; tête `acfd19ae`. Avant #457 (`feat/mob-ab-c` vers `main`) : corriger `alertes-ecran`.
+
+**Prêtes pour la PR, à pousser par le chef** : `feat/doc-03-avenant-1-site` (DOC-03 lot B, Codex, `882f6cff`, 6 commits locaux) et `fix/uix-champs-44-tactile` (RI-18 global, agent de Cursor, `7ff9a126`), vers `main`.
+
+**En attente** : reprise de **VSC-15b** chez Codex (consigne en file) ; **mesure du solveur sur le cas réel** (`etude/mot-14-cas-reel`, CX-31 intégrée, 108 calculs, quand aucun agent ne tourne), puis le rapport interne et la version courte pour l'école ; redéploiement sans `sans-studylib.yml` après #556 ; STA-05 (migration à réserver après VSC-15b) ; MOB-16 (accord d'Alexis) ; l'œil du mot de passe à 320 px (correctif du mobile à planifier).
+
 ## État au 18 décembre 2026, 16 h 44 (coordinateur)
 
 **Démo en ligne sur `iplanner.fr`** (serveur Debian, commit `bf70091`, derrière le Traefik de n8n avec l'accord de son propriétaire, rien de n8n touché) : premier admin, comptes `prof.essai` et `etudiant.essai`, **référentiel de l'école chargé** (3 campus, 43 salles, 3 classes ; fichiers hors du dépôt), 23 séances d'essai publiées en décembre. Fichier provisoire `/opt/hestim-essai/sans-studylib.yml` à retirer au redéploiement qui suivra la fusion d'EXP-02c (#556). APK d'essai : `C:\pb\planner-iplanner-essai02-mob17-arm64.apk` (#558 et #562 réunies, hors Git).
