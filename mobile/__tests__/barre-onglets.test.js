@@ -2,7 +2,7 @@
 import fs from 'fs';
 import path from 'path';
 import {
-  AIR_LIBELLE, LARGEUR_MIN_ONGLET, ONGLETS_VISIBLES, PASTILLE, PILULE_H, largeurPastille, TAILLE_LIBELLE, colonnesOnglets, ecartBas, echelleLibelles, hauteurOnglets, largeurLibelle, largeurRangee, libellesEntiers, ongletsDuRole, routesVisibles,
+  AIR_LIBELLE, BARRE_ANDROID_H, ECART_SYSTEME, LARGEUR_MIN_ONGLET, ONGLETS_VISIBLES, PASTILLE, PILULE_H, cadreBarre, largeurPastille, TAILLE_LIBELLE, colonnesOnglets, couleursAvatar, ecartBas, echelleLibelles, hauteurOnglets, largeurLibelle, largeurRangee, libellesEntiers, margeCote, margeContenuOnglets, ongletsDuRole, routesVisibles,
 } from '../src/navigation/barre';
 import { IDENTITE_PLANNER, badgeEcole, nomOuverture } from '../src/ecole';
 
@@ -112,11 +112,49 @@ describe('la pilule d\'onglets', () => {
     expect(barre).not.toMatch(/adjustsFontSizeToFit|minimumFontScale/);
   });
 
-  test('l\'écart sous la pilule suit la zone sûre sans descendre sous 12 px ; le contenu laisse cette place', () => {
-    expect(ecartBas(0)).toBe(12);
-    expect(ecartBas(34)).toBe(26);
-    expect(hauteurOnglets(34)).toBe(PILULE_H + 26);
-    expect(hauteurOnglets()).toBe(PILULE_H + 12);
+  test('la pilule entière reste au-dessus de la barre du système, et le contenu aussi (essai MOB-01)', () => {
+    // L'ancienne formule retirait 8 px : le bas de la pilule passait sous la marge
+    const ancienne = (inset) => Math.max(inset - 8, 12);
+    const auDessus = (ecart, inset) => ecart >= inset + ECART_SYSTEME;
+    for (const inset of [48, 24]) {
+      expect(auDessus(ecartBas(inset), inset)).toBe(true);
+      expect(auDessus(ancienne(inset), inset)).toBe(false);
+      expect(margeContenuOnglets(inset)).toBe(PILULE_H + ecartBas(inset) + 16);
+    }
+    expect(ecartBas(48)).toBe(56);
+    expect(ecartBas(24)).toBe(32);
+    expect(ecartBas(0)).toBe(ECART_SYSTEME);
+    expect(hauteurOnglets(48)).toBe(PILULE_H + 56);
+    expect(lire('verre', 'Verre.jsx')).toMatch(/margeContenuOnglets\(useSafeAreaInsets\(\)\.bottom, supplement, Platform\.OS\)/);
+  });
+
+  test('iOS garde la pilule flottante ; Android pose une barre pleine au-dessus du système (essai MOB-01, 2 bis)', () => {
+    const ios = cadreBarre('ios', 34, 390);
+    expect(ios.variante).toBe('pilule');
+    expect(ios.opaque).toBe(false);
+    expect(ios.bottom).toBe(34 + ECART_SYSTEME);
+    expect(ios.left).toBe(margeCote(390));
+    expect(ios.hauteur).toBe(PILULE_H);
+    expect(margeContenuOnglets(34, 16, 'ios')).toBe(PILULE_H + ios.bottom + 16);
+    for (const inset of [48, 24]) {
+      const android = cadreBarre('android', inset, 390);
+      // L'ancienne pilule flottait (bas = marge + 8, bords rentrés) et laissait la marge système transparente
+      expect(android.variante).toBe('pleine');
+      expect(android.opaque).toBe(true);
+      expect(android.bottom).toBe(0);
+      expect(android.left).toBe(0);
+      expect(android.right).toBe(0);
+      expect(android.paddingBas).toBe(inset);
+      expect(android.hauteur).toBe(BARRE_ANDROID_H);
+      expect(android.bottom).not.toBe(ecartBas(inset));
+      expect(hauteurOnglets(inset, 'android')).toBe(BARRE_ANDROID_H + inset);
+      expect(margeContenuOnglets(inset, 16, 'android')).toBe(BARRE_ANDROID_H + inset + 16);
+    }
+    const barre = lire('navigation', 'BarreOnglets.jsx');
+    expect(barre).toMatch(/cadreBarre\(Platform\.OS, insets\?\.bottom, width\)/);
+    expect(barre).toMatch(/cadre\.variante === 'pleine'/);
+    expect(barre).toMatch(/paddingBottom: cadre\.paddingBas/);
+    expect(barre).toMatch(/backgroundColor: couleurs\.cellule/);
   });
 
   test('transition fluide au changement d\'onglet (chef, 9 déc.), rien quand le téléphone demande moins de mouvement', () => {
@@ -235,6 +273,28 @@ describe('régression (essai du 9 déc.) : onglets tassés à gauche', () => {
   });
 });
 
+describe('avatar du Compte', () => {
+  const couleurs = { accent: '#17395C', surAccent: '#FFFFFF', lettre: '#1C1917', filet: '#E7E5E4' };
+
+  test('au repos, le rond n\'est pas en couleur vive : une seule marque d\'onglet actif (essai MOB-01)', () => {
+    const repos = couleursAvatar(false, couleurs);
+    const allume = couleursAvatar(true, couleurs);
+    // L'ancienne règle peignait le rond en accent même quand un autre onglet portait la pastille
+    expect(repos.fond).toBe(couleurs.filet);
+    expect(repos.fond).not.toBe(couleurs.accent);
+    expect(repos.encre).toBe(couleurs.lettre);
+    expect(repos.icone).toBe(couleurs.lettre);
+    expect(repos.bordure).toBe(0);
+    expect(allume.fond).toBe(couleurs.accent);
+    expect(allume.encre).toBe(couleurs.surAccent);
+    expect(allume.icone).toBe(couleurs.surAccent);
+    expect(allume.bordure).toBe(2);
+    const icone = lire('navigation', 'IconeCompte.jsx');
+    expect(icone).toMatch(/couleursAvatar\(actif, couleurs\)/);
+    expect(icone).not.toMatch(/backgroundColor: couleurs\.accent/);
+  });
+});
+
 describe('transitions de la pile', () => {
   // eslint-disable-next-line global-require
   const { ECRANS_EN_FONDU, OPTIONS_PILE, OPTIONS_FONDU } = require('../src/navigation/transitions');
@@ -253,6 +313,19 @@ describe('transitions de la pile', () => {
     expect(ECRANS_EN_FONDU).toEqual(expect.arrayContaining(['(onglets)', 'scanner', 'connexion']));
     expect(ECRANS_EN_FONDU).not.toContain('seance/[id]');
     expect(ECRANS_EN_FONDU).not.toContain('cours/[classe]');
+  });
+
+  test('les écrans empilés portent le geste de retour ; les onglets et la racine en fondu non (essai MOB-01)', () => {
+    expect(OPTIONS_PILE.gestureEnabled).toBe(true);
+    expect(OPTIONS_FONDU.gestureEnabled).toBe(false);
+    expect(ECRANS_EN_FONDU).toContain('(onglets)');
+    const racine = lire('app', '_layout.jsx');
+    expect(racine).toMatch(/screenOptions=\{\{ \.\.\.OPTIONS_PILE/);
+    expect(racine).toMatch(/options=\{OPTIONS_FONDU\}/);
+    // La pile native installée ignore le geste sur Android : le drapeau est forcé à false
+    const pile = fs.readFileSync(path.join(__dirname, '..', 'node_modules', 'expo-router', 'build', 'react-navigation', 'native-stack', 'views', 'NativeStackView.native.js'), 'utf8');
+    expect(pile).toMatch(/Platform\.OS === 'android' \?/);
+    expect(pile).toMatch(/false : gestureEnabled/);
   });
 
   test('la pile racine lit ce tableau au lieu de poser un fondu partout', () => {

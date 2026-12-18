@@ -1,4 +1,4 @@
-// Rôle : barre d'onglets flottante en pilule (avenant 2, § 10) : cinq colonnes, icône et libellé (celui de l'onglet actif seul si la barre est trop étroite), pastille qui glisse vers l'onglet choisi, icône qui rebondit (à la Facebook).
+// Rôle : barre d'onglets (avenant 2, § 10) : pilule flottante sur iOS, barre pleine posée sur Android. Cinq colonnes, icône et libellé (celui de l'onglet actif seul si la barre est trop étroite), pastille qui glisse vers l'onglet choisi, icône qui rebondit (à la Facebook).
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
@@ -15,8 +15,8 @@ import Icone from '../ui/Icone';
 import PastilleNombre from '../ui/PastilleNombre';
 import IconeCompte from './IconeCompte';
 import {
-  HAUT_PASTILLE, PAD_PILULE, PASTILLE, PILULE_H, REBOND, RESSORT_PASTILLE, TAILLE_ICONE, TAILLE_LIBELLE, colonnesOnglets, ecartBas,
-  echelleLibelles, largeurPastille, largeurRangee, libellesEntiers, margeCote, routesVisibles, styleOnglet, tailleRebond, xPastille,
+  HAUT_PASTILLE, PAD_PILULE, PASTILLE, PILULE_H, REBOND, RESSORT_PASTILLE, TAILLE_ICONE, TAILLE_LIBELLE, cadreBarre, colonnesOnglets,
+  echelleLibelles, largeurPastille, largeurRangee, libellesEntiers, routesVisibles, styleOnglet, tailleRebond, xPastille,
 } from './barre';
 
 // Animated.View passe par NativeWind (cssInterop, ui/FournisseurUi.jsx), qui perd le style fixe mêlé au style
@@ -75,19 +75,19 @@ export default function BarreOnglets({ state, descriptors, emitter, navigateToTa
   // Avant la première mesure, la largeur de l'écran donne déjà les colonnes : rien ne bouge ensuite. Le liseré du
   // verre est compté : sans lui, « Applications » tenait dans l'estimation et plus dans la mesure, et la pastille
   // ne suivait plus les colonnes dessinées (13 déc.)
-  const largeur = mesure || largeurRangee(width) - 2 * StyleSheet.hairlineWidth;
+  // insets : prop tabBar (SafeAreaInsetsContext, le même que useSafeAreaInsets ; SafeAreaProvider dans app/_layout.jsx)
+  const cadre = cadreBarre(Platform.OS, insets?.bottom, width);
+  const largeur = mesure || (cadre.variante === 'pleine' ? width : largeurRangee(width) - 2 * StyleSheet.hairlineWidth);
   const echelle = echelleLibelles(titres, largeur, fontScale);
   // Barre trop étroite pour les cinq libellés (320 dp, texte agrandi) : seul l'onglet actif garde le sien (chef, 13 déc.)
   const entiers = libellesEntiers(titres, largeur, echelle);
   const colonnes = colonnesOnglets(titres, largeur, echelle, indexActif);
-  return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: margeCote(width), right: margeCote(width), bottom: ecartBas(insets?.bottom) }}>
-      <View style={[{ borderRadius: PILULE_H / 2 }, OMBRE]}>
-        <Verre style={{ borderRadius: PILULE_H / 2, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: verre.bord }} opacite={0.86}>
+  const pose = { position: 'absolute', left: cadre.left, right: cadre.right, bottom: cadre.bottom };
+  const rangee = (
           <View
             role="tablist"
             onLayout={(e) => setMesure(e.nativeEvent.layout.width)}
-            style={{ flexDirection: 'row', alignItems: 'stretch', alignSelf: 'stretch', height: PILULE_H, padding: PAD_PILULE }}
+            style={{ flexDirection: 'row', alignItems: 'stretch', alignSelf: 'stretch', height: cadre.hauteur, padding: PAD_PILULE }}
           >
             <PastilleMobile cible={mesure && indexActif >= 0 ? xPastille(indexActif, colonnes) : null} largeur={indexActif >= 0 ? largeurPastille(colonnes[indexActif]) : PASTILLE.largeur} couleur={couleurs.accent} />
             {routes.map((route, rang) => {
@@ -114,6 +114,21 @@ export default function BarreOnglets({ state, descriptors, emitter, navigateToTa
               );
             })}
           </View>
+  );
+  if (cadre.variante === 'pleine') {
+    return (
+      <View pointerEvents="box-none" style={pose}>
+        <View style={{ backgroundColor: couleurs.cellule, paddingBottom: cadre.paddingBas, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: couleurs.filet }}>
+          {rangee}
+        </View>
+      </View>
+    );
+  }
+  return (
+    <View pointerEvents="box-none" style={pose}>
+      <View style={[{ borderRadius: PILULE_H / 2 }, OMBRE]}>
+        <Verre style={{ borderRadius: PILULE_H / 2, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: verre.bord }} opacite={0.86}>
+          {rangee}
         </Verre>
       </View>
     </View>

@@ -22,6 +22,7 @@ import DecorFond from './DecorFond';
 import Nuages from './Nuages';
 import { logoDe } from './logosModules';
 import { RUBRIQUES_RESSOURCES, rubriquesEtudesVisibles } from './rubriques';
+import { ECHELLE_MIN_TITRE, PLAFOND_TITRE, TAILLE_TITRE_TUILE } from './titresTuiles';
 
 /** Les rubriques sans logo de module (avenant 6, lot 13h) : Idées, Projets (lot 13m), et le repli d'une rubrique future */
 const ICONES = { idees: Lightbulb, projets: FolderKanban };
@@ -62,7 +63,16 @@ function Tuile({ cle, onPress, nombre }) {
           <Pictogramme cle={cle} />
           <PastilleNombre nombre={nombre} />
         </View>
-        <Text className="text-center font-moyen text-sm text-lettre" numberOfLines={2}>{t(`app.applications.noms.${cle}`)}</Text>
+        <Text
+          className="text-center font-moyen text-lettre"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={ECHELLE_MIN_TITRE}
+          maxFontSizeMultiplier={PLAFOND_TITRE}
+          style={{ fontSize: TAILLE_TITRE_TUILE, alignSelf: 'stretch' }}
+        >
+          {t(`app.applications.noms.${cle}`)}
+        </Text>
       </Appui>
     </View>
   );
