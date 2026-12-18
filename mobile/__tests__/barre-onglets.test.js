@@ -2,7 +2,7 @@
 import fs from 'fs';
 import path from 'path';
 import {
-  AIR_LIBELLE, ECART_SYSTEME, LARGEUR_MIN_ONGLET, ONGLETS_VISIBLES, PASTILLE, PILULE_H, largeurPastille, TAILLE_LIBELLE, colonnesOnglets, couleursAvatar, ecartBas, echelleLibelles, hauteurOnglets, largeurLibelle, largeurRangee, libellesEntiers, margeContenuOnglets, ongletsDuRole, routesVisibles,
+  AIR_LIBELLE, BARRE_ANDROID_H, ECART_SYSTEME, LARGEUR_MIN_ONGLET, ONGLETS_VISIBLES, PASTILLE, PILULE_H, cadreBarre, largeurPastille, TAILLE_LIBELLE, colonnesOnglets, couleursAvatar, ecartBas, echelleLibelles, hauteurOnglets, largeurLibelle, largeurRangee, libellesEntiers, margeCote, margeContenuOnglets, ongletsDuRole, routesVisibles,
 } from '../src/navigation/barre';
 import { IDENTITE_PLANNER, badgeEcole, nomOuverture } from '../src/ecole';
 
@@ -125,7 +125,36 @@ describe('la pilule d\'onglets', () => {
     expect(ecartBas(24)).toBe(32);
     expect(ecartBas(0)).toBe(ECART_SYSTEME);
     expect(hauteurOnglets(48)).toBe(PILULE_H + 56);
-    expect(lire('verre', 'Verre.jsx')).toMatch(/margeContenuOnglets\(useSafeAreaInsets\(\)\.bottom, supplement\)/);
+    expect(lire('verre', 'Verre.jsx')).toMatch(/margeContenuOnglets\(useSafeAreaInsets\(\)\.bottom, supplement, Platform\.OS\)/);
+  });
+
+  test('iOS garde la pilule flottante ; Android pose une barre pleine au-dessus du système (essai MOB-01, 2 bis)', () => {
+    const ios = cadreBarre('ios', 34, 390);
+    expect(ios.variante).toBe('pilule');
+    expect(ios.opaque).toBe(false);
+    expect(ios.bottom).toBe(34 + ECART_SYSTEME);
+    expect(ios.left).toBe(margeCote(390));
+    expect(ios.hauteur).toBe(PILULE_H);
+    expect(margeContenuOnglets(34, 16, 'ios')).toBe(PILULE_H + ios.bottom + 16);
+    for (const inset of [48, 24]) {
+      const android = cadreBarre('android', inset, 390);
+      // L'ancienne pilule flottait (bas = marge + 8, bords rentrés) et laissait la marge système transparente
+      expect(android.variante).toBe('pleine');
+      expect(android.opaque).toBe(true);
+      expect(android.bottom).toBe(0);
+      expect(android.left).toBe(0);
+      expect(android.right).toBe(0);
+      expect(android.paddingBas).toBe(inset);
+      expect(android.hauteur).toBe(BARRE_ANDROID_H);
+      expect(android.bottom).not.toBe(ecartBas(inset));
+      expect(hauteurOnglets(inset, 'android')).toBe(BARRE_ANDROID_H + inset);
+      expect(margeContenuOnglets(inset, 16, 'android')).toBe(BARRE_ANDROID_H + inset + 16);
+    }
+    const barre = lire('navigation', 'BarreOnglets.jsx');
+    expect(barre).toMatch(/cadreBarre\(Platform\.OS, insets\?\.bottom, width\)/);
+    expect(barre).toMatch(/cadre\.variante === 'pleine'/);
+    expect(barre).toMatch(/paddingBottom: cadre\.paddingBas/);
+    expect(barre).toMatch(/backgroundColor: couleurs\.cellule/);
   });
 
   test('transition fluide au changement d\'onglet (chef, 9 déc.), rien quand le téléphone demande moins de mouvement', () => {

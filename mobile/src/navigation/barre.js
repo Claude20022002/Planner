@@ -1,4 +1,4 @@
-// Rôle : mesures et règles de la barre d'onglets flottante (avenant 2, § 10, revue après l'essai du 9 déc.) ; sans écran, donc testées seules.
+// Rôle : mesures et règles de la barre d'onglets (avenant 2, § 10, revue après l'essai du 9 déc.) : pilule flottante sur iOS, barre pleine posée sur Android ; sans écran, donc testées seules.
 import { TAILLES_TEXTE } from '../../echelle';
 import { DUREE_RAPIDE_MS } from '../ui/mouvement';
 
@@ -154,20 +154,60 @@ export const ECART_SYSTEME = 8;
 /** Le bas de la pilule reste au-dessus de la marge système (`insets.bottom`), de cet écart */
 export const ecartBas = (insetBas = 0) => Math.max(0, insetBas) + ECART_SYSTEME;
 
-/** Hauteur que la pilule occupe depuis le bas de l'écran : le contenu d'un onglet laisse cette place */
-export const hauteurOnglets = (insetBas = 0) => PILULE_H + ecartBas(insetBas);
-
-/** Air entre le dernier élément d'une liste et le haut de la pilule */
-export const AIR_CONTENU = 16;
-
-/** Marge basse du contenu d'un écran à onglets : pilule, écart système, et cet air */
-export const margeContenuOnglets = (insetBas = 0, air = AIR_CONTENU) => hauteurOnglets(insetBas) + air;
-
 /** Marge entre la pilule et chaque bord de l'écran */
 export const margeCote = (largeurEcran) => (largeurEcran < ECRAN_ETROIT ? MARGE_COTE_ETROIT : MARGE_COTE);
 
 /** Largeur de la rangée d'onglets sur un écran de cette largeur */
 export const largeurRangee = (largeurEcran) => largeurEcran - 2 * margeCote(largeurEcran);
+
+/** Hauteur du contenu de la barre Android, au-dessus de la marge du système (barre Material 3). */
+export const BARRE_ANDROID_H = 80;
+
+/**
+ * Cadre selon le système (essai MOB-01, correctif 2 bis).
+ * iOS : pilule flottante, au-dessus de l'indicateur d'accueil.
+ * Android : barre pleine largeur, posée en bas. Le padding bas a la couleur de la barre
+ * et comble la marge du système : rien de transparent entre le contenu et la barre de l'appareil.
+ * `largeurEcran` sert à la marge latérale de la pilule ; la barre pleine touche les bords.
+ */
+export const cadreBarre = (plateforme, insetBas = 0, largeurEcran = 0) => {
+  const inset = Math.max(0, insetBas || 0);
+  if (plateforme === 'ios') {
+    return {
+      variante: 'pilule',
+      left: margeCote(largeurEcran),
+      right: margeCote(largeurEcran),
+      bottom: ecartBas(inset),
+      hauteur: PILULE_H,
+      paddingBas: 0,
+      opaque: false,
+    };
+  }
+  return {
+    variante: 'pleine',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    hauteur: BARRE_ANDROID_H,
+    paddingBas: inset,
+    opaque: true,
+  };
+};
+
+/**
+ * Hauteur occupée depuis le bas de l'écran, marge du système comprise.
+ * Sans plateforme : la pilule iOS, pour les mesures déjà établies.
+ */
+export const hauteurOnglets = (insetBas = 0, plateforme = 'ios') => {
+  const cadre = cadreBarre(plateforme, insetBas);
+  return cadre.hauteur + (cadre.variante === 'pilule' ? cadre.bottom : cadre.paddingBas);
+};
+
+/** Air entre le dernier élément d'une liste et le haut de la barre */
+export const AIR_CONTENU = 16;
+
+/** Marge basse du contenu d'un écran à onglets : hauteur réelle de la barre de la plateforme, plus cet air */
+export const margeContenuOnglets = (insetBas = 0, air = AIR_CONTENU, plateforme = 'ios') => hauteurOnglets(insetBas, plateforme) + air;
 
 /**
  * Place d'un onglet dans la rangée : la largeur de sa colonne. Objet fixe, posé sur une vue simple : le
