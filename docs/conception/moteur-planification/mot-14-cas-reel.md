@@ -36,13 +36,14 @@ Le travail est terminé quand :
 | 2 | Disponibilités des enseignants, non demandées à l'école | Déduites du réel : les demi-journées de la semaine où chaque enseignant a enseigné au moins une fois dans le semestre | **Retenue** (18 déc.) | — |
 | 3 | Livrable | Rapport interne hors du dépôt, puis une version courte pour l'école après relecture du chef | **Retenue** (18 déc.) | — |
 | 4 | Qui fait le travail ? | Le coordinateur code les données sur le poste. Codex ne voit que l'instance codée : il écrit l'adaptateur et lance la mesure. Le coordinateur relit et écrit le rapport. | **Retenue** (18 déc.) | — |
-| 5 | Budget de calcul par essai | Celui d'E6 (même limite de temps, 5 graines par moteur), pour que les deux mesures se lisent ensemble | **Retenue** (18 déc.) | — |
+| 5 | Budget de calcul par essai | Celui d'E6 : **60 s par calcul, 3 répétitions par moteur**, 1 fil, conteneur neuf à 2 processeurs et 1 Gio (`bench/tasks/E6-PROTOCOLE.md`). *Correction du coordinateur : la question posée disait « 5 graines », E6 en prévoit 3 répétitions.* | **Retenue** (18 déc.) | — |
 | 6 | Grille de créneaux | Les débuts observés après l'arrondi, par classe et par jour, avec les durées réelles (1 h 45, 1 h 30, 2 h). Aucune grille inventée. | **Retenue** (18 déc.) | — |
 | 7 | Séances d'examen réparties en plusieurs salles | ~~Leçons d'ombre liées par `EN_MEME_TEMPS`~~ : le calendrier v1.3 refuse les contraintes déclarées. **Avenant 1** : tout examen (15 leçons, ombres comprises) est **épinglé** à sa date et dans ses salles réelles ; le solveur place le reste | | oui |
 | 8 | Salles de l'école dans son propre planning | **Avenant 1** : le nom affiché de chaque séance porte la salle réelle. 457 séances sur 560 ont une salle connue, et 103 n'en ont pas dans Odoo (« + », « Salle par défaut », « Non défini »). L'occupation des salles **se compare** donc, sur les séances qui ont une salle | | oui |
 | 9 | Samedi réservé aux classes qui l'utilisent | **Avenant 1** : `d_plage` est refusée avec un calendrier. Le samedi est tenu par les disponibilités (Q2) : un enseignant qui n'a jamais enseigné le samedi y est indisponible. Le rapport compte les samedis par classe | | oui |
 | 10 | Groupes A et B | **Avenant 1** : le nom de la séance dit le groupe (« Groupe A (…) ») pour 118 séances. On s'en sert à la place d'une règle sur les chevauchements. La classe partagée, qui n'a pas d'effectif dans les fichiers, reçoit aussi deux groupes, puisque les noms en citent | | oui |
 | 11 | Effectif de la classe partagée avec la 1re année (122 séances communes), absent du fichier des effectifs | À demander à l'école ; d'ici là, un effectif provisoire, signalé dans le rapport | | oui |
+| 12 | Par quel chemin mesurer ? | **Avenant 2** : le service du produit (noyau et Timefold, chemin d'E6) ne transmet pas le calendrier ; seul le noyau du banc le lit, et Timefold jamais. Chaque leçon n'a lieu qu'une semaine : le semestre se **découpe exactement en 18 instances hebdomadaires** sans calendrier (`semaines/instance-wNN.json`). Vérifié : la somme des fautes des 18 références égale celle du semestre. Les deux moteurs se mesurent alors par le service, comme dans E6 : 18 × 2 × 3 = 108 calculs, environ 2 h sur le poste | | oui |
 
 ## 4. Solution
 
@@ -68,7 +69,8 @@ Le script fait les corrections suivantes, et chacune est listée dans `correctio
 
 - **Lecture** : `bench/reel/` accepte une instance passée par son chemin, hors du dépôt. Les tests tournent sur un petit jeu synthétique de même forme (`bench/reel/fixtures/`).
 - **Comparaison** : `bench/reel/comparer.py` lit une solution et la référence, et sort les critères du § 4.3 en JSON, sans aucun libellé de l'instance.
-- **Mesure** : le noyau et Timefold, chacun avec 5 graines et le budget d'E6 (Q5). La mesure est lancée sur le poste quand aucun agent ne tourne.
+- **Mesure** : `bench/runner/cas_reel.py` passe chaque instance hebdomadaire au noyau puis à Timefold par le service (adaptateur `planner_noyau` d'E6), au budget d'E6 (Q5, Q12), et agrège les 18 semaines. Codex ne lance ni Docker ni le service : le coordinateur lance la mesure sur le poste quand aucun agent ne tourne.
+- **Point de départ, mesuré le 18 déc. par le vérificateur du banc sur le planning de l'école** (effectif provisoire 16, Q11) : 8 conflits de salle, 45 d'enseignant, 70 de groupe, 67 dépassements de capacité, 103 séances sans salle, 2 séances un jour férié.
 
 ### 4.3 Critères mesurés, pour le noyau, Timefold et l'école
 
