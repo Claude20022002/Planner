@@ -144,11 +144,24 @@ export const xPastille = (index, colonnes) => PAD_PILULE + somme(colonnes.slice(
 /** Transition des écrans d'onglet : léger décalage, rien si le téléphone demande moins de mouvement */
 export const animationOnglets = (reduire) => (reduire ? 'none' : 'shift');
 
-/** Écart sous la pilule : proche de la zone sûre du bas sur iPhone, jamais moins de 12 px */
-export const ecartBas = (insetBas = 0) => Math.max(insetBas - 8, 12);
+/**
+ * Écart constant entre le bas de la pilule et le haut de la barre du système.
+ * L'essai MOB-01 : retirer 8 px de la marge faisait passer les libellés dessous,
+ * avec trois boutons (marge 48) comme avec les gestes (marge 24).
+ */
+export const ECART_SYSTEME = 8;
+
+/** Le bas de la pilule reste au-dessus de la marge système (`insets.bottom`), de cet écart */
+export const ecartBas = (insetBas = 0) => Math.max(0, insetBas) + ECART_SYSTEME;
 
 /** Hauteur que la pilule occupe depuis le bas de l'écran : le contenu d'un onglet laisse cette place */
 export const hauteurOnglets = (insetBas = 0) => PILULE_H + ecartBas(insetBas);
+
+/** Air entre le dernier élément d'une liste et le haut de la pilule */
+export const AIR_CONTENU = 16;
+
+/** Marge basse du contenu d'un écran à onglets : pilule, écart système, et cet air */
+export const margeContenuOnglets = (insetBas = 0, air = AIR_CONTENU) => hauteurOnglets(insetBas) + air;
 
 /** Marge entre la pilule et chaque bord de l'écran */
 export const margeCote = (largeurEcran) => (largeurEcran < ECRAN_ETROIT ? MARGE_COTE_ETROIT : MARGE_COTE);

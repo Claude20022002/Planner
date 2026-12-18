@@ -2,7 +2,7 @@
 import fs from 'fs';
 import path from 'path';
 import {
-  AIR_LIBELLE, LARGEUR_MIN_ONGLET, ONGLETS_VISIBLES, PASTILLE, PILULE_H, largeurPastille, TAILLE_LIBELLE, colonnesOnglets, ecartBas, echelleLibelles, hauteurOnglets, largeurLibelle, largeurRangee, libellesEntiers, ongletsDuRole, routesVisibles,
+  AIR_LIBELLE, ECART_SYSTEME, LARGEUR_MIN_ONGLET, ONGLETS_VISIBLES, PASTILLE, PILULE_H, largeurPastille, TAILLE_LIBELLE, colonnesOnglets, ecartBas, echelleLibelles, hauteurOnglets, largeurLibelle, largeurRangee, libellesEntiers, margeContenuOnglets, ongletsDuRole, routesVisibles,
 } from '../src/navigation/barre';
 import { IDENTITE_PLANNER, badgeEcole, nomOuverture } from '../src/ecole';
 
@@ -112,11 +112,20 @@ describe('la pilule d\'onglets', () => {
     expect(barre).not.toMatch(/adjustsFontSizeToFit|minimumFontScale/);
   });
 
-  test('l\'écart sous la pilule suit la zone sûre sans descendre sous 12 px ; le contenu laisse cette place', () => {
-    expect(ecartBas(0)).toBe(12);
-    expect(ecartBas(34)).toBe(26);
-    expect(hauteurOnglets(34)).toBe(PILULE_H + 26);
-    expect(hauteurOnglets()).toBe(PILULE_H + 12);
+  test('la pilule entière reste au-dessus de la barre du système, et le contenu aussi (essai MOB-01)', () => {
+    // L'ancienne formule retirait 8 px : le bas de la pilule passait sous la marge
+    const ancienne = (inset) => Math.max(inset - 8, 12);
+    const auDessus = (ecart, inset) => ecart >= inset + ECART_SYSTEME;
+    for (const inset of [48, 24]) {
+      expect(auDessus(ecartBas(inset), inset)).toBe(true);
+      expect(auDessus(ancienne(inset), inset)).toBe(false);
+      expect(margeContenuOnglets(inset)).toBe(PILULE_H + ecartBas(inset) + 16);
+    }
+    expect(ecartBas(48)).toBe(56);
+    expect(ecartBas(24)).toBe(32);
+    expect(ecartBas(0)).toBe(ECART_SYSTEME);
+    expect(hauteurOnglets(48)).toBe(PILULE_H + 56);
+    expect(lire('verre', 'Verre.jsx')).toMatch(/margeContenuOnglets\(useSafeAreaInsets\(\)\.bottom, supplement\)/);
   });
 
   test('transition fluide au changement d\'onglet (chef, 9 déc.), rien quand le téléphone demande moins de mouvement', () => {

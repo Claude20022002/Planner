@@ -81,6 +81,7 @@ export default function BarreOnglets({ state, descriptors, emitter, navigateToTa
   const entiers = libellesEntiers(titres, largeur, echelle);
   const colonnes = colonnesOnglets(titres, largeur, echelle, indexActif);
   return (
+    {/* insets : prop tabBar (SafeAreaInsetsContext, le même que useSafeAreaInsets ; SafeAreaProvider dans app/_layout.jsx) */}
     <View pointerEvents="box-none" style={{ position: 'absolute', left: margeCote(width), right: margeCote(width), bottom: ecartBas(insets?.bottom) }}>
       <View style={[{ borderRadius: PILULE_H / 2 }, OMBRE]}>
         <Verre style={{ borderRadius: PILULE_H / 2, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: verre.bord }} opacite={0.86}>
