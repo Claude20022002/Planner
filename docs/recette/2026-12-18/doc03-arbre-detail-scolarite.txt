@@ -1,0 +1,30 @@
+- dialog "Convention de stage":
+  - heading "Convention de stage" [level=2]
+  - paragraph: Prenom4 Nom4
+  - list:
+    - listitem:
+      - text: Envoyée ·
+      - time: 18/12/2026 11:41
+    - listitem:
+      - text: En cours ·
+      - time: 18/12/2026 11:41
+    - listitem:
+      - text: Prête ·
+      - time: 18/12/2026 11:41
+    - listitem:
+      - text: En cours ·
+      - time: 18/12/2026 11:41
+    - listitem:
+      - text: Bloquée ·
+      - time: 18/12/2026 11:41
+      - paragraph: Pièce manquante · Il manque la page de garde fictive.
+    - listitem:
+      - text: En cours ·
+      - time: 18/12/2026 11:42
+    - listitem:
+      - text: Bloquée ·
+      - time: 18/12/2026 11:42
+      - paragraph: Frais de scolarité à régulariser auprès du service financier.
+  - button "Fermer"
+  - button "Débloquer"
+  - button "Refuser"
