@@ -38,14 +38,17 @@ Le travail est terminé quand :
 | 4 | Qui fait le travail ? | Le coordinateur code les données sur le poste. Codex ne voit que l'instance codée : il écrit l'adaptateur et lance la mesure. Le coordinateur relit et écrit le rapport. | **Retenue** (18 déc.) | — |
 | 5 | Budget de calcul par essai | Celui d'E6 (même limite de temps, 5 graines par moteur), pour que les deux mesures se lisent ensemble | **Retenue** (18 déc.) | — |
 | 6 | Grille de créneaux | Les débuts observés après l'arrondi, par classe et par jour, avec les durées réelles (1 h 45, 1 h 30, 2 h). Aucune grille inventée. | **Retenue** (18 déc.) | — |
-| 7 | Séances d'examen réparties en plusieurs salles | Une leçon principale et des leçons d'ombre au même moment (règle E3-11 de MOT-16a) | | non |
-| 8 | Salles de l'école dans son propre planning | Inconnues (aucune colonne de salle) : on ne compare pas l'occupation des salles, on la mesure pour le solveur seulement | | non |
+| 7 | Séances d'examen réparties en plusieurs salles | ~~Leçons d'ombre liées par `EN_MEME_TEMPS`~~ : le calendrier v1.3 refuse les contraintes déclarées. **Avenant 1** : tout examen (15 leçons, ombres comprises) est **épinglé** à sa date et dans ses salles réelles ; le solveur place le reste | | oui |
+| 8 | Salles de l'école dans son propre planning | **Avenant 1** : le nom affiché de chaque séance porte la salle réelle. 457 séances sur 560 ont une salle connue, et 103 n'en ont pas dans Odoo (« + », « Salle par défaut », « Non défini »). L'occupation des salles **se compare** donc, sur les séances qui ont une salle | | oui |
+| 9 | Samedi réservé aux classes qui l'utilisent | **Avenant 1** : `d_plage` est refusée avec un calendrier. Le samedi est tenu par les disponibilités (Q2) : un enseignant qui n'a jamais enseigné le samedi y est indisponible. Le rapport compte les samedis par classe | | oui |
+| 10 | Groupes A et B | **Avenant 1** : le nom de la séance dit le groupe (« Groupe A (…) ») pour 118 séances. On s'en sert à la place d'une règle sur les chevauchements. La classe partagée, qui n'a pas d'effectif dans les fichiers, reçoit aussi deux groupes, puisque les noms en citent | | oui |
+| 11 | Effectif de la classe partagée avec la 1re année (122 séances communes), absent du fichier des effectifs | À demander à l'école ; d'ici là, un effectif provisoire, signalé dans le rapport | | oui |
 
 ## 4. Solution
 
 ### 4.1 Conversion, sur le poste, par le coordinateur (hors du dépôt)
 
-Un script `donnees-terrain\cas-reel-s1\convertir.py` lit les 3 tableurs, les salles nettoyées et les effectifs, puis écrit trois fichiers :
+Un script `donnees-terrain\cas-reel-s1\outils\convertir.py` (et ses modules `seances.py`, `groupes.py`, `construire.py`) lit les 3 tableurs, les salles nettoyées et les effectifs, puis écrit trois fichiers :
 
 - `correspondance.json` : les noms et leurs codes (Enseignant 1, Module 3, Classe 2, Campus 1, Salle 14). Ce fichier ne quitte jamais le poste.
 - `instance-s1.json` : l'instance au format `instance.v1`, **entièrement codée**.
@@ -53,12 +56,12 @@ Un script `donnees-terrain\cas-reel-s1\convertir.py` lit les 3 tableurs, les sal
 
 Le script fait les corrections suivantes, et chacune est listée dans `corrections.md` :
 
-- **Heures** : passage de l'UTC au fuseau `Africa/Casablanca`, puis arrondi au quart d'heure.
+- **Heures** : passage de l'UTC au fuseau `Africa/Casablanca`, puis arrondi au quart d'heure. Les tableurs sont déjà au quart d'heure (les débuts décalés de l'étude venaient de l'export API).
+- **Une leçon par séance réelle**, active sa seule semaine (le contrat raisonne en semaine type) ; la durée passe par le régime du créneau (`d105`, `d90`, `d120`…), les créneaux sont les couples (jour, début, durée) observés.
 - **Fin absente ou incohérente** : recalculée à partir des heures allouées. Si les heures allouées manquent, la ligne est rejetée et listée.
 - **Classes** : une séance commune à deux classes devient une leçon à plusieurs groupes. Quand les groupes A et B d'une classe ont cours au même moment, ce n'est pas un conflit.
 - **Volumes** : le volume horaire de chaque module est la somme de ses séances.
 - **Semaines** : les semaines de chaque leçon sont celles où elle a réellement lieu. Les jours fermés sont les jours fériés marocains de la période.
-- **Samedi** : il est permis pour une classe seulement si cette classe a eu cours un samedi dans le semestre.
 - **Disponibilités** : un enseignant est disponible les demi-journées de la semaine où il a enseigné au moins une fois (Q2).
 
 ### 4.2 Adaptateur et mesure, par Codex (dans le dépôt, sans donnée réelle)
@@ -77,7 +80,7 @@ Le script fait les corrections suivantes, et chacune est listée dans `correctio
 | Volume horaire | Écart entre le volume dû et le volume placé, par module |
 | Trous des étudiants | Minutes creuses par classe et par jour |
 | Samedis | Nombre de séances le samedi, par classe |
-| Salles | Capacité respectée, taux d'occupation, changements de campus dans une même journée (solveur seulement, Q8) |
+| Salles | Capacité respectée, taux d'occupation, changements de campus dans une même journée ; pour l'école, sur ses 457 séances qui ont une salle (Q8) |
 | Temps | Temps de calcul jusqu'au premier planning complet, puis jusqu'au meilleur |
 
 ### 4.4 Rapport, puis E6b
