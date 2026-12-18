@@ -7,7 +7,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) · fonction demandée le 18 déc. 2026, pas encore inscrite dans `suivi.md` |
 | Branche | `doc/mob-17-accueil-illustre` (ce plan). Le code, après le visa, partira de `origin/feat/mob-ab-c`, pas de cette branche |
 | Rédigé par | agent de Cursor, le 2026-12-18 |
-| **Validé** | en attente du chef |
+| **Validé** | **Visé** par le chef le 18 déc. (15 h 03, outil de questions) : piste A, la nuée, sur les deux écrans ; les cinq autres propositions telles quelles (huit objets, pas d'animation, nuée masquée dès l'échelle 1,3 ou sous 360 px, logo de `connexion.jsx`, écrans de mot de passe sans motif). |
 
 ## 1. Objet et critère de « terminé »
 
