@@ -5,7 +5,7 @@
 | Module | [MOT](../../plan/modules/MOT-moteur.md) · MOT-14, programme v2 du solveur |
 | Branche | `etude/mot-14-cas-reel` (partie de `etude/mot-14-e6`, `e2a37cba`) |
 | Rédigé par | le coordinateur, le 2026-12-18 |
-| **Validé** | en attente |
+| **Validé** | par Claude20022002 le 2026-12-18 (outil de questions, inscrit à 17 h 12) |
 
 Les données réelles restent sur le poste du chef, dans `travaux-planner\donnees-terrain\`, hors du dépôt. Le dépôt est public : on n'y écrit ni le nom de l'école, ni ses classes, ni ses salles, ni aucun nom de personne. Dans ce plan, l'école s'appelle « l'école pilote ».
 
@@ -36,8 +36,8 @@ Le travail est terminé quand :
 | 2 | Disponibilités des enseignants, non demandées à l'école | Déduites du réel : les demi-journées de la semaine où chaque enseignant a enseigné au moins une fois dans le semestre | **Retenue** (18 déc.) | — |
 | 3 | Livrable | Rapport interne hors du dépôt, puis une version courte pour l'école après relecture du chef | **Retenue** (18 déc.) | — |
 | 4 | Qui fait le travail ? | Le coordinateur code les données sur le poste. Codex ne voit que l'instance codée : il écrit l'adaptateur et lance la mesure. Le coordinateur relit et écrit le rapport. | **Retenue** (18 déc.) | — |
-| 5 | Budget de calcul par essai | Celui d'E6 (même limite de temps, 5 graines par moteur), pour que les deux mesures se lisent ensemble | | oui |
-| 6 | Grille de créneaux | Les débuts observés après l'arrondi, par classe et par jour, avec les durées réelles (1 h 45, 1 h 30, 2 h). Aucune grille inventée. | | oui |
+| 5 | Budget de calcul par essai | Celui d'E6 (même limite de temps, 5 graines par moteur), pour que les deux mesures se lisent ensemble | **Retenue** (18 déc.) | — |
+| 6 | Grille de créneaux | Les débuts observés après l'arrondi, par classe et par jour, avec les durées réelles (1 h 45, 1 h 30, 2 h). Aucune grille inventée. | **Retenue** (18 déc.) | — |
 | 7 | Séances d'examen réparties en plusieurs salles | Une leçon principale et des leçons d'ombre au même moment (règle E3-11 de MOT-16a) | | non |
 | 8 | Salles de l'école dans son propre planning | Inconnues (aucune colonne de salle) : on ne compare pas l'occupation des salles, on la mesure pour le solveur seulement | | non |
 
