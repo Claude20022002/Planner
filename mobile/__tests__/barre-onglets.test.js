@@ -2,7 +2,7 @@
 import fs from 'fs';
 import path from 'path';
 import {
-  AIR_LIBELLE, ECART_SYSTEME, LARGEUR_MIN_ONGLET, ONGLETS_VISIBLES, PASTILLE, PILULE_H, largeurPastille, TAILLE_LIBELLE, colonnesOnglets, ecartBas, echelleLibelles, hauteurOnglets, largeurLibelle, largeurRangee, libellesEntiers, margeContenuOnglets, ongletsDuRole, routesVisibles,
+  AIR_LIBELLE, ECART_SYSTEME, LARGEUR_MIN_ONGLET, ONGLETS_VISIBLES, PASTILLE, PILULE_H, largeurPastille, TAILLE_LIBELLE, colonnesOnglets, couleursAvatar, ecartBas, echelleLibelles, hauteurOnglets, largeurLibelle, largeurRangee, libellesEntiers, margeContenuOnglets, ongletsDuRole, routesVisibles,
 } from '../src/navigation/barre';
 import { IDENTITE_PLANNER, badgeEcole, nomOuverture } from '../src/ecole';
 
@@ -241,6 +241,28 @@ describe('régression (essai du 9 déc.) : onglets tassés à gauche', () => {
 
   test('la barre pose la place de chaque onglet par styleOnglet', () => {
     expect(lire('navigation', 'BarreOnglets.jsx')).toMatch(/style=\{styleOnglet\(largeur\)\}/);
+  });
+});
+
+describe('avatar du Compte', () => {
+  const couleurs = { accent: '#17395C', surAccent: '#FFFFFF', lettre: '#1C1917', filet: '#E7E5E4' };
+
+  test('au repos, le rond n\'est pas en couleur vive : une seule marque d\'onglet actif (essai MOB-01)', () => {
+    const repos = couleursAvatar(false, couleurs);
+    const allume = couleursAvatar(true, couleurs);
+    // L'ancienne règle peignait le rond en accent même quand un autre onglet portait la pastille
+    expect(repos.fond).toBe(couleurs.filet);
+    expect(repos.fond).not.toBe(couleurs.accent);
+    expect(repos.encre).toBe(couleurs.lettre);
+    expect(repos.icone).toBe(couleurs.lettre);
+    expect(repos.bordure).toBe(0);
+    expect(allume.fond).toBe(couleurs.accent);
+    expect(allume.encre).toBe(couleurs.surAccent);
+    expect(allume.icone).toBe(couleurs.surAccent);
+    expect(allume.bordure).toBe(2);
+    const icone = lire('navigation', 'IconeCompte.jsx');
+    expect(icone).toMatch(/couleursAvatar\(actif, couleurs\)/);
+    expect(icone).not.toMatch(/backgroundColor: couleurs\.accent/);
   });
 });
 

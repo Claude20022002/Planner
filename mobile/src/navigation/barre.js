@@ -175,6 +175,15 @@ export const largeurRangee = (largeurEcran) => largeurEcran - 2 * margeCote(larg
  */
 export const styleOnglet = (largeur) => ({ flexGrow: 0, flexShrink: 1, flexBasis: largeur });
 
+/**
+ * Avatar de l'onglet Compte. Au repos, le rond et le signe prennent la couleur neutre des autres
+ * icônes : un rond accent en même temps qu'une autre pastille faisait deux onglets actifs
+ * (essai MOB-01, correctif 3). La couleur vive ne revient que si Compte est l'onglet actif.
+ */
+export const couleursAvatar = (actif, couleurs) => (actif
+  ? { fond: couleurs.accent, encre: couleurs.surAccent, bordure: 2, bord: couleurs.surAccent, icone: couleurs.surAccent, epaisseur: 2.25 }
+  : { fond: couleurs.filet, encre: couleurs.lettre, bordure: 0, bord: 'transparent', icone: couleurs.lettre, epaisseur: 2 });
+
 /** Onglets de la barre selon le rôle du compte connecté */
 export const ongletsDuRole = (role) => (role === 'enseignant' ? ONGLETS_ENSEIGNANT : ONGLETS_VISIBLES);
 
