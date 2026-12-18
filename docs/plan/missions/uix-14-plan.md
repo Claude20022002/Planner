@@ -1,0 +1,60 @@
+# Mission · UIX-14 · Écrans de chaque rôle (conception seule)
+
+| | |
+|---|---|
+| État | ouverte, pas encore remise |
+| Agent | une session Claude à ouvrir (VS Code) |
+| Modèle recommandé | Opus 5.5 (ou Fable 5.2) : conception large, douze rôles, et elle conditionne les portails |
+| Attribuée le | 18 déc. 2026, par le coordinateur ; **décision du chef** : 18 déc., 23 h 54 (« Concevoir UIX-14 maintenant »), [decisions.md](../decisions.md) |
+| Module et chantier | [UIX](../modules/UIX-interface.md) · bloc **B** (portails par rôle, mandat du 10 déc.) |
+| Fonction | UIX-14 : l'accueil, la grille et les rubriques de chaque rôle d'ADM-01, avec un tableau de bord court par application · M ou L |
+| Branche | `doc/uix-14-ecrans-roles`, depuis `origin/main` |
+| Dossier de travail | `..\travaux-planner\uix-14-plan` |
+| Plan de conception | à écrire, dans `docs/conception/interface/uix-14-ecrans-roles.md`, au **visa du chef** |
+
+## Ce qui déclenche la mission
+
+Le chef, le 18 déc., d'après une capture du tableau de bord de l'administration : il est **trop chargé**, c'est **le premier écran** après la mise en route du compte, et il montre **des éléments de la planification** et d'autres, qui ne sont pas les tâches de l'administration. On y trouve aujourd'hui : le mois de suivi et le campus, « Planifier une séance », « À traiter », le panneau « Prochains départs », « Cette semaine » (occupation des salles, séances planifiées, enseignants qui ont cours) et « Suivi ». Le menu de l'application « Emploi du temps » montre aussi les offres et conventions de stage, les paramètres des notes et la préparation, parce que la navigation par application (ADM-01, lot d) n'est pas codée.
+
+L'arrivée sur la grille des applications est traitée à part (`fix/uix-arrivee-grille`, plan court visé).
+
+## Critère de « terminé » (de la conception)
+
+- Pour chacune des **douze applications du § 4.5** d'ADM-01 : son rôle propriétaire, ses rubriques, son écran d'accueil et **ce que son tableau de bord montre**, avec pour chaque bloc la question à laquelle il répond pour ce rôle. Rien d'un autre rôle.
+- Le tableau de la **direction** ne garde que ce qui sert à la direction. « Prochains départs » et « Planifier une séance » vont à l'application **Planification** (rôle 9). Chaque bloc déplacé ou retiré est nommé.
+- Un compte qui cumule plusieurs rôles : ce qu'il voit en arrivant et comment il passe d'une application à l'autre.
+- Les règles d'interface RI-01 à RI-59 et la charte appliquées ; une maquette par écran dans le dépôt (images neutres, aucune donnée réelle).
+- La liste des fichiers du site touchés, et ce qui attend le lot d d'ADM-01 (le code d'UIX-14 vient après lui, plan d'ADM-01, § 9).
+- Questions au chef numérotées, chacune avec sa proposition.
+
+## Périmètre d'écriture
+
+- `docs/conception/interface/uix-14-ecrans-roles.md` et ses maquettes, sous `docs/conception/interface/uix-14/`
+- `docs/plan/modules/UIX-interface.md` (ligne UIX-14) et sa fiche de session
+- Aucun code. Pas `docs/plan/suivi.md`.
+
+## Ce qui est déjà décidé
+
+- ADM-01 § 4.5 : une application, un rôle propriétaire ; les autres rôles y entrent avec leurs droits de l'annexe.
+- Orientations du 9 déc. : interface par rôle façon Odoo ; IA par rôle.
+- Un compte arrive toujours sur la grille des applications (chef, 18 déc.).
+
+## Prompt à donner à l'agent
+
+```text
+Tu travailles sur Planner. Ta mission : UIX-14 (écrans de chaque rôle), conception seule, bloc B.
+Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
+puis ta fiche de mission docs/plan/missions/uix-14-plan.md (branche doc/coordination-2026-12-14-soir tant qu'elle n'est pas sur main),
+le § 4.5 de docs/conception/administration/adm-01-roles-habilitations.md, docs/plan/regles-interface.md et la charte (shared/charte/).
+Lis aussi le tableau de bord actuel (frontend/src/pages/dashboard/AdminDashboard.jsx, frontend/src/components/dashboard/) et la navigation (frontend/src/components/layouts/navigation.jsx).
+Branche : doc/uix-14-ecrans-roles, depuis origin/main, dans le dossier ..\travaux-planner\uix-14-plan.
+Pose d'abord tes questions au chef (numérotées, chacune avec sa proposition), puis écris le plan ; aucun code.
+Règles : questions avant toute supposition ; fiche de session en fin de session, suivi.md non modifié ; tout est commité ; jamais de git push ; pas de co-auteur.
+Quand le plan est écrit, dis-le : le coordinateur le relit, puis le chef le vise.
+```
+
+## Suivi
+
+| Date | Relecture ou événement | Verdict |
+|---|---|---|
+| 18 déc., 23 h 58 | fiche écrite | — |
