@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<!-- Pictogramme MOB-17, dessin original Planner. Objet : toque. -->
+<path d="M18 30c0-3 6-8 14-8s14 5 14 8v8c0 7-6 13-14 13s-14-6-14-13z" fill="#A6CAEE" stroke="#17395C" stroke-width="2.5"/>
+<rect x="4" y="18" width="56" height="13" rx="2" fill="#FFFFFF" stroke="#17395C" stroke-width="2.5"/>
+<circle cx="32" cy="18" r="3.2" fill="#2A679F" stroke="#17395C" stroke-width="1.7"/>
+<path d="M32 18c14 2 18 10 14 20" fill="none" stroke="#2A679F" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M42 40v10M46 38v12M50 40v10" stroke="#17395C" stroke-width="2" stroke-linecap="round"/>
+</svg>
