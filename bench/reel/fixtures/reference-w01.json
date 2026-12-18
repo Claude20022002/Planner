@@ -1,0 +1,16 @@
+{
+  "schema_version": "solution.v1",
+  "instance_hash": "6e02174a710caf491765c9599d4ff1d8bad6396dfc48a4c2e8a147f331b15c3a",
+  "solver": "FICTIF_NOM_REFERENCE",
+  "assignments": [
+    {"lesson_id": "l1", "slot_id": 1, "room_id": 1},
+    {"lesson_id": "l2", "slot_id": 2, "room_id": 1},
+    {"lesson_id": "l3", "slot_id": 3, "room_id": 2},
+    {"lesson_id": "l4", "slot_id": 4, "room_id": 3},
+    {"lesson_id": "l5", "slot_id": null, "room_id": null},
+    {"lesson_id": "l6", "slot_id": 5, "room_id": null},
+    {"lesson_id": "l7", "slot_id": 6, "room_id": 2},
+    {"lesson_id": "l8", "slot_id": 6, "room_id": 3},
+    {"lesson_id": "l9", "slot_id": 1, "room_id": 3}
+  ]
+}
