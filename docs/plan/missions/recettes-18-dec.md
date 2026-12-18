@@ -45,3 +45,9 @@ Pour chaque recette, un rapport : ce qui a été joué (commande et résultat ch
 - **Rapports rendus** : `abd74f21` sur `test/recettes-18-dec`. Mission terminée.
 - **DOC-03 lot B** : à corriger avant la PR (D-1, D-3, D-4, D-5), renvoyé à Codex à 18 h 09 ; D-2 passe au correctif global RI-18 (décision du chef).
 - **VSC-15b** : à reprendre (parcours et démo sur base neuve, D-5, question 2 tranchée par le chef, écran du 503) ; consigne en attente chez Codex. D-3 accepté pour le pilote (chef).
+
+## Suite (18 déc., 22 h 52)
+
+- **DOC-03 lot B** : corrections de Codex relues, **prête pour la PR** (`c6f90c87`, `882f6cff`).
+- **RI-18 global** : `fix/uix-champs-44-tactile` (agent de Cursor), **prête pour la PR** ; mesurer `/documents` et une fiche de projet en recette.
+- **VSC-15b** : consigne de reprise toujours en attente chez Codex (`boites\codex\entree\en-attente\2026-12-18-1809-vsc-15b-reprise.md`).
