@@ -1,23 +1,38 @@
 // Appels DOC-03, avec la session et la protection CSRF du client commun.
 import { useSyncExternalStore } from 'react';
-import { request } from './api';
+import { authAPI, ensureCsrfToken, request } from './api';
+import { deposerPdfDemande } from './depotPdfDemande';
 
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 const BASE = '/demandes-documents';
 const REGLAGES = BASE + '/catalogue/reglages';
 const demande = (id) => BASE + '/' + encodeURIComponent(id);
-const post = (url, body, headers) => request(url, { method: 'POST', body, headers });
+const post = (url, body) => request(url, { method: 'POST', body });
+const CODES_RENOUVELLEMENT = new Set(['TOKEN_EXPIRED', 'TOKEN_MISSING', 'TOKEN_INVALID']);
 
 export const demandesDocuments = {
   lister: (etat, signal) => request(etat ? BASE + '?etat=' + encodeURIComponent(etat) : BASE, { signal }),
   detail: (id, signal) => request(demande(id), { signal }),
   creer: (corps) => post(BASE, corps),
   geste: (id, geste, corps) => post(demande(id) + '/' + geste, corps),
-  deposer: (id, fichier, fraisRegles) => {
-    const params = new URLSearchParams({ nom: fichier.name });
-    if (fraisRegles) params.set('frais_regles', 'true');
-    return post(demande(id) + '/delivrer?' + params, fichier, { 'Content-Type': 'application/pdf' });
+  deposer: async (id, fichier, fraisRegles, { signal, surProgression } = {}) => {
+    const envoyer = async () => deposerPdfDemande(API_BASE, demande(id), fichier, fraisRegles, await ensureCsrfToken(), signal, surProgression);
+    signal?.throwIfAborted();
+    try {
+      return await envoyer();
+    } catch (erreur) {
+      if (signal?.aborted || erreur.status !== 401 || !CODES_RENOUVELLEMENT.has(erreur.response?.data?.code)) throw erreur;
+      try {
+        await authAPI.refreshToken();
+      } catch {
+        throw erreur;
+      }
+      signal?.throwIfAborted();
+      surProgression?.(0);
+      return envoyer();
+    }
   },
-  fichier: (id) => (import.meta.env.VITE_API_URL || '/api') + demande(id) + '/fichier',
+  fichier: (id) => API_BASE + demande(id) + '/fichier',
   reglages: () => request(REGLAGES),
   regler: (code, actif) => request(REGLAGES + '/' + encodeURIComponent(code), {
     method: 'PUT', body: { exige_reglement_frais: actif },

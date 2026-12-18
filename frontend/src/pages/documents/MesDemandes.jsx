@@ -1,6 +1,6 @@
 // Catalogue, création et suivi des demandes de l’étudiant.
-import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Paper, Skeleton, Stack, TextField, Typography } from '@mui/material';
 import { CODES_CATALOGUE, LIBELLE_DEMANDE_MAX } from '../../../../shared/catalogueDemandes.js';
@@ -35,7 +35,9 @@ export function NouvelleDemande({ guichet = false, enLigne, onCreee, onAnnuler }
     }
   }
   return (
-    <Box component="form" onSubmit={envoyer}>
+    <Dialog open aria-labelledby="nouvelle-demande" fullWidth
+      onClose={(_, raison) => { if (raison === 'escapeKeyDown' && !envoi) onAnnuler(); }}
+      slotProps={{ paper: { component: 'form', onSubmit: envoyer } }}>
       <DialogTitle id="nouvelle-demande">{t(guichet ? 'demandes.nouvelleGuichet' : 'demandes.nouvelle')}</DialogTitle>
       <DialogContent><Stack spacing={2} sx={{ pt: 1 }}>
         {erreur && <Alert severity="error">{erreur}</Alert>}
@@ -52,7 +54,7 @@ export function NouvelleDemande({ guichet = false, enLigne, onCreee, onAnnuler }
         <Button onClick={onAnnuler} disabled={envoi}>{t('demandes.annuler')}</Button>
         <Button type="submit" variant="contained" disabled={!enLigne || envoi || !choix}>{t('demandes.envoyer')}</Button>
       </DialogActions>
-    </Box>
+    </Dialog>
   );
 }
 
@@ -75,12 +77,23 @@ export function Frise({ demande }) {
 function Suivi({ id }) {
   const { t, i18n } = useTranslation(undefined, { keyPrefix: 'documents' });
   const navigate = useNavigate();
+  const { state } = useLocation();
   const enLigne = useEnLigne();
   const [lecture, setLecture] = useState(null);
   const [erreur, setErreur] = useState(null);
   const [tentative, relire] = useState(0);
   const [dialogue, setDialogue] = useState(null);
   const [envoi, setEnvoi] = useState(false);
+  const [retraitConfirme, setRetraitConfirme] = useState(false);
+  const titreListe = useRef(null);
+  useEffect(() => {
+    if (!id && state?.retraitConfirme) {
+      setRetraitConfirme(true);
+      titreListe.current?.focus();
+      navigate('/documents', { replace: true });
+    }
+  }, [id, navigate, state]);
+
   useEffect(() => {
     const controle = new AbortController();
     if (enLigne) {
@@ -101,9 +114,8 @@ function Suivi({ id }) {
   async function retirer() {
     setEnvoi(true);
     try {
-      setLecture({ contenu: await api.geste(id, 'retirer'), le: new Date() });
-      setErreur(null);
-      setDialogue(null);
+      await api.geste(id, 'retirer');
+      navigate('/documents', { replace: true, state: { retraitConfirme: true } });
     } catch (echec) {
       setErreur(echec);
     } finally {
@@ -115,6 +127,12 @@ function Suivi({ id }) {
   const fichier = id && contenu?.fichier;
   return (
     <Stack spacing={2} aria-label={t('onglets.mesDemandes')}>
+      {!id && <>
+        <Typography component="h2" variant="h5" tabIndex={-1} ref={titreListe}>{t('onglets.mesDemandes')}</Typography>
+        <Typography role="status" sx={{ '&:empty': { marginBlockStart: 0 } }}>
+          {retraitConfirme && t('demandes.retraitConfirme')}
+        </Typography>
+      </>}
       <Box>{id
         ? <Button component={Link} to="/documents">{t('onglets.mesDemandes')}</Button>
         : <Button variant="contained" disabled={!enLigne} onClick={() => setDialogue('nouvelle')}>{t('demandes.nouvelle')}</Button>}
@@ -147,9 +165,8 @@ function Suivi({ id }) {
           {transitionPermise(contenu.etat, 'retiree') && <Button disabled={!enLigne} onClick={() => { setErreur(null); setDialogue('retrait'); }}>{t('demandes.gestes.retirer')}</Button>}
         </Stack>
       )}
-      <Dialog open={dialogue === 'nouvelle'} aria-labelledby="nouvelle-demande" fullWidth>
-        {dialogue === 'nouvelle' && <NouvelleDemande enLigne={enLigne} onAnnuler={() => setDialogue(null)} onCreee={(d) => navigate('/demandes/' + d.id)} />}
-      </Dialog>
+      {dialogue === 'nouvelle' && <NouvelleDemande enLigne={enLigne} onAnnuler={() => setDialogue(null)}
+        onCreee={(d) => navigate('/demandes/' + d.id)} />}
       <Dialog open={dialogue === 'retrait'} onClose={envoi ? undefined : () => setDialogue(null)} aria-labelledby="confirmer-retrait">
         <DialogTitle id="confirmer-retrait">{t('demandes.gestes.retirer')}</DialogTitle>
         <DialogContent>{t('demandes.retraitConsequences')}{erreur && <Alert severity="error">{erreurDemande(t, erreur)}</Alert>}</DialogContent>

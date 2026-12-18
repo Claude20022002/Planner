@@ -180,3 +180,117 @@ test('suivi des frais côté étudiant et aide sur la vérification publique', a
   const resultat = await page.evaluate(() => globalThis.axe.run());
   expect(resultat.violations).toEqual([]);
 });
+
+test('un dépôt PDF lent peut être arrêté et relancé depuis le même formulaire', async ({ page }) => {
+  await preparer(page, 'personnel', [DROIT]);
+  const d = { id: 29, code_catalogue: 'convention_stage', etat: 'en_cours', cree_le: DATE };
+  await page.route(BASE + '?*', (route) => route.fulfill({ json: { data: [d] } }));
+  await page.route(BASE + '/29', (route) => route.fulfill({ json: d }));
+  let nombreEnvois = 0;
+  let liberer;
+  const attente = new Promise((resolve) => { liberer = resolve; });
+  await page.route(BASE + '/29/delivrer?*', async (route) => {
+    nombreEnvois += 1;
+    if (nombreEnvois === 1) {
+      await attente;
+      // Le navigateur peut avoir déjà abandonné cette requête.
+      await route.abort().catch(() => {});
+    } else {
+      await route.fulfill({ json: { ...d, etat: 'prete', mode_delivrance: 'fichier' } });
+    }
+  });
+  try {
+    await page.goto('/documents');
+    await page.getByRole('button', { name: /^Ouvrir la demande / }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Délivrer' }).click();
+    const dialogue = page.getByRole('dialog', { name: 'Délivrer' });
+    await dialogue.getByRole('combobox', { name: 'Mode de délivrance' }).click();
+    await page.getByRole('option', { name: 'Déposer un PDF' }).click();
+    await dialogue.getByLabel('Fichier PDF (20 Mio maximum)').setInputFiles({
+      name: 'attestation.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7'),
+    });
+    const delivrer = dialogue.getByRole('button', { name: 'Délivrer', exact: true });
+    await delivrer.click();
+    const barre = dialogue.getByRole('progressbar', { name: 'Progression de l’envoi du PDF' });
+    await expect(barre).toHaveAttribute('aria-valuenow', /^\d+$/);
+    await expect(dialogue.getByRole('status')).toHaveText('Envoi du PDF en cours…');
+    const interrompu = page.waitForEvent('requestfailed', {
+      predicate: (req) => new URL(req.url()).pathname.endsWith('/29/delivrer'),
+    });
+    await dialogue.getByRole('button', { name: 'Arrêter' }).click();
+    expect((await interrompu).failure().errorText).toBe('net::ERR_ABORTED');
+    await expect(barre).toHaveCount(0);
+    await expect(dialogue.getByRole('status')).toHaveText('Envoi arrêté.');
+    await expect(delivrer).toBeFocused();
+    await delivrer.click();
+    await expect(page.getByRole('status').filter({ hasText: 'Prête' })).toBeVisible();
+    expect(nombreEnvois).toBe(2);
+  } finally {
+    liberer();
+  }
+});
+
+test('la scolarité ferme les fenêtres avec Échap et peut faire défiler le détail au clavier', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 400 });
+  await preparer(page, 'personnel', [DROIT]);
+  const d = { id: 29, code_catalogue: 'convention_stage', etat: 'en_cours', cree_le: DATE };
+  await page.route(BASE + '?*', (route) => route.fulfill({ json: { data: [d] } }));
+  await page.route(BASE + '/29', (route) => route.fulfill({ json: {
+    ...d, etapes: Array.from({ length: 20 }, (_, i) => ({ etat: 'en_cours', le: DATE, motif_texte: String(i) })),
+  } }));
+  await page.goto('/documents');
+  const dialogue = page.getByRole('dialog');
+  await page.getByRole('button', { name: 'Enregistrer une demande au guichet' }).click();
+  await expect(dialogue).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialogue).toHaveCount(0);
+
+  const ouvrir = page.getByRole('button', { name: /^Ouvrir la demande / });
+  await ouvrir.click();
+  const zone = dialogue.getByRole('region', { name: 'Convention de stage' });
+  await expect(zone).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(zone).toBeFocused();
+  await page.keyboard.press('PageDown');
+  await expect.poll(() => zone.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await page.keyboard.press('Escape');
+  await expect(dialogue).toHaveCount(0);
+  await ouvrir.click();
+  await dialogue.getByRole('button', { name: 'Délivrer' }).click();
+  await expect(page.getByRole('dialog', { name: 'Délivrer' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialogue).toHaveCount(0);
+});
+
+test('l’étudiant ferme les fenêtres avec Échap puis retrouve le titre et l’annonce après retrait', async ({ page }) => {
+  await preparer(page, 'etudiant');
+  const d = { id: 82, etat: 'envoyee', code_catalogue: 'attestation_scolarite', cree_le: DATE };
+  let retraits = 0;
+  await page.route(BASE, (route) => route.fulfill({ json: { data: [d] } }));
+  await page.route(BASE + '/82', (route) => route.fulfill({ json: d }));
+  await page.route(BASE + '/82/retirer', (route) => {
+    retraits += 1;
+    d.etat = 'retiree';
+    return route.fulfill({ json: d });
+  });
+  await page.goto('/documents');
+  const dialogue = page.getByRole('dialog');
+  await page.getByRole('button', { name: 'Demander un document' }).click();
+  await expect(dialogue).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialogue).toHaveCount(0);
+  await page.getByRole('link', { name: 'Attestation de scolarité' }).click();
+  const retirer = page.getByRole('button', { name: 'Retirer la demande' });
+  await retirer.click();
+  await expect(dialogue).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialogue).toHaveCount(0);
+  expect(retraits).toBe(0);
+  await retirer.click();
+  await dialogue.getByRole('button', { name: 'Retirer la demande' }).click();
+  await expect(page).toHaveURL(/\/documents$/);
+  await expect(page.getByRole('heading', { name: 'Mes demandes' })).toBeFocused();
+  await expect(page.getByRole('status').filter({ hasText: 'La demande a été retirée.' })).toBeVisible();
+  await expect(page.getByText(/^Retirée · /)).toBeVisible();
+  expect(retraits).toBe(1);
+});

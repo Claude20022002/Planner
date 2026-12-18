@@ -1,9 +1,9 @@
 // File DOC-03 : traitement, délivrance et réglages de l’école.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Alert, Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, MenuItem,
-  Paper, Skeleton, Stack, TextField, Typography,
+  LinearProgress, Paper, Skeleton, Stack, TextField, Typography,
 } from '@mui/material';
 import { CODES_CATALOGUE, modePermis, reprisePermise } from '../../../../shared/catalogueDemandes.js';
 import { ETATS_DEMANDE, LIMITES_DEMANDE, MOTIFS_BLOCAGE, transitionPermise } from '../../../../shared/documents.js';
@@ -16,7 +16,7 @@ const GESTES = [
 ];
 const PDF_MAX = 20 * 1024 * 1024;
 
-function Traitement({ demande, geste, enLigne, onTermine, onAnnuler }) {
+function Traitement({ demande, geste, enLigne, onTermine, onAnnuler, onFermer }) {
   const { t } = useTranslation(undefined, { keyPrefix: 'documents' });
   const [mode, setMode] = useState('');
   const [fichier, setFichier] = useState(null);
@@ -25,6 +25,10 @@ function Traitement({ demande, geste, enLigne, onTermine, onAnnuler }) {
   const [contexte, setContexte] = useState('');
   const [erreur, setErreur] = useState('');
   const [envoi, setEnvoi] = useState(false);
+  const [progres, setProgres] = useState(0);
+  const [statutDepot, setStatutDepot] = useState(null);
+  const depot = useRef(null);
+  const boutonDelivrer = useRef(null);
   const delivrance = geste === 'delivrer';
   const modeAuChoix = delivrance && !modePermis({ id_modele: demande.modele?.id, code_catalogue: demande.code_catalogue }, 'genere');
   const motifRequis = ['bloquer', 'refuser'].includes(geste);
@@ -32,8 +36,21 @@ function Traitement({ demande, geste, enLigne, onTermine, onAnnuler }) {
   const confirmationFrais = delivrance && demande.exige_reglement_frais;
   const blocageFrais = confirmationFrais && !frais;
 
+  useEffect(() => () => depot.current?.abort(), []);
+  useEffect(() => {
+    if (statutDepot === 'depotArrete') boutonDelivrer.current?.focus();
+  }, [statutDepot]);
+
+  function arreterDepot() {
+    depot.current.abort();
+    depot.current = null;
+    setEnvoi(false);
+    setStatutDepot('depotArrete');
+  }
+
   async function soumettre(e) {
     e.preventDefault();
+    if (envoi) return;
     if (mode === 'fichier' && fichier?.size > PDF_MAX && !blocageFrais) {
       setErreur(t('demandes.erreurs.TROP_VOLUMINEUX'));
       return;
@@ -41,12 +58,20 @@ function Traitement({ demande, geste, enLigne, onTermine, onAnnuler }) {
     const champs = new FormData(e.currentTarget);
     setEnvoi(true);
     setErreur('');
+    setStatutDepot(null);
+    const controle = mode === 'fichier' && !blocageFrais ? new AbortController() : null;
+    depot.current = controle;
+    let attente;
     try {
       let resultat;
       if (blocageFrais) {
         resultat = await api.geste(demande.id, 'bloquer', { motif: 'frais' });
-      } else if (mode === 'fichier') {
-        resultat = await api.deposer(demande.id, fichier, frais);
+      } else if (controle) {
+        setProgres(0);
+        attente = setTimeout(() => {
+          if (!controle.signal.aborted) setStatutDepot('depotEnCours');
+        }, 1000);
+        resultat = await api.deposer(demande.id, fichier, frais, { signal: controle.signal, surProgression: setProgres });
       } else {
         const corps = motifRequis ? { motif: champs.get('motif'), texte: champs.get('texte').trim() } : {};
         if (delivrance) {
@@ -56,8 +81,9 @@ function Traitement({ demande, geste, enLigne, onTermine, onAnnuler }) {
         }
         resultat = await api.geste(demande.id, geste, corps);
       }
-      onTermine(resultat);
+      if (!controle?.signal.aborted) onTermine(resultat);
     } catch (echec) {
+      if (controle?.signal.aborted) return;
       const donnees = echec.response?.data;
       if (echec.status === 409 && donnees?.code === 'BULLETIN_CONTEXTE_REQUIS') {
         setSemestres(donnees.semestres ?? []);
@@ -65,27 +91,38 @@ function Traitement({ demande, geste, enLigne, onTermine, onAnnuler }) {
       }
       setErreur(erreurDemande(t, echec));
     } finally {
-      setEnvoi(false);
+      clearTimeout(attente);
+      if (!controle?.signal.aborted) {
+        depot.current = null;
+        setStatutDepot(null);
+        setEnvoi(false);
+      }
     }
   }
 
   const incomplet = !blocageFrais && ((modeAuChoix && !mode) || (mode === 'fichier' && !fichier) || (semestres.length > 0 && !contexte));
   return (
-    <Box component="form" onSubmit={soumettre}>
+    <Dialog open aria-labelledby="traiter-demande" fullWidth
+      onClose={(_, raison) => { if (raison === 'escapeKeyDown' && !envoi) onFermer(); }}
+      slotProps={{ paper: { component: 'form', onSubmit: soumettre } }}>
       <DialogTitle id="traiter-demande">{t('demandes.gestes.' + geste)}</DialogTitle>
       <DialogContent><Stack spacing={2} sx={{ pt: 1 }}>
         <Typography dir="auto">{titre}</Typography>
         {erreur && <Alert severity="error">{erreur}</Alert>}
-        {confirmationFrais && <FormControlLabel control={<Checkbox checked={frais} onChange={(e) => setFrais(e.target.checked)} />}
+        {confirmationFrais && <FormControlLabel control={<Checkbox checked={frais} disabled={envoi} onChange={(e) => setFrais(e.target.checked)} />}
           label={t('demandes.confirmerFrais')} />}
         {blocageFrais && <Typography>{t('demandes.fraisAction')}</Typography>}
-        {modeAuChoix && !blocageFrais && <TextField select required label={t('demandes.mode')} value={mode} onChange={(e) => setMode(e.target.value)}>
+        {modeAuChoix && !blocageFrais && <TextField select required disabled={envoi} label={t('demandes.mode')} value={mode} onChange={(e) => setMode(e.target.value)}>
           {['fichier', 'guichet'].map((m) => <MenuItem value={m} key={m}>{t('demandes.modes.' + m)}</MenuItem>)}
         </TextField>}
         {mode === 'fichier' && !blocageFrais && <Stack spacing={0.5}>
           <Typography component="label" htmlFor="pdf-demande">{t('demandes.pdf')}</Typography>
-          <input id="pdf-demande" type="file" accept=".pdf,application/pdf" onChange={(e) => setFichier(e.target.files[0] ?? null)} />
+          <input id="pdf-demande" type="file" accept=".pdf,application/pdf" disabled={envoi}
+            onChange={(e) => setFichier(e.target.files[0] ?? null)} />
           {fichier && <Typography variant="body2" dir="auto">{fichier.name}</Typography>}
+          <Typography role="status" variant="body2">{statutDepot && t('demandes.' + statutDepot)}</Typography>
+          {statutDepot === 'depotEnCours' && <LinearProgress variant="determinate" value={progres}
+            aria-label={t('demandes.progressionDepot')} />}
         </Stack>}
         {semestres.length > 0 && !blocageFrais && <TextField select required label={t('demandes.semestre')} value={contexte}
           onChange={(e) => setContexte(e.target.value)}>
@@ -101,11 +138,13 @@ function Traitement({ demande, geste, enLigne, onTermine, onAnnuler }) {
         {geste === 'reprendre' && <Typography>{t('demandes.reprise.' + demande.mode_delivrance)}</Typography>}
       </Stack></DialogContent>
       <DialogActions>
-        <Button onClick={onAnnuler} disabled={envoi}>{t('demandes.annuler')}</Button>
-        <Button type="submit" variant="contained" color={['refuser', 'reprendre'].includes(geste) ? 'error' : 'primary'}
+        {statutDepot === 'depotEnCours'
+          ? <Button onClick={arreterDepot}>{t('demandes.arreter')}</Button>
+          : <Button onClick={onAnnuler} disabled={envoi}>{t('demandes.annuler')}</Button>}
+        <Button ref={boutonDelivrer} type="submit" variant="contained" color={['refuser', 'reprendre'].includes(geste) ? 'error' : 'primary'}
           disabled={envoi || !enLigne || incomplet}>{t('demandes.gestes.' + (blocageFrais ? 'bloquer' : geste))}</Button>
       </DialogActions>
-    </Box>
+    </Dialog>
   );
 }
 
@@ -221,13 +260,11 @@ export default function FileDemandes({ admin }) {
           </Box>
         </Stack>
       ))}
-      <Dialog open={geste === 'nouvelle'} aria-labelledby="nouvelle-demande" fullWidth>
-        {geste === 'nouvelle' && <NouvelleDemande guichet enLigne={enLigne} onAnnuler={() => setGeste(null)} onCreee={termine} />}
-      </Dialog>
+      {geste === 'nouvelle' && <NouvelleDemande guichet enLigne={enLigne} onAnnuler={() => setGeste(null)} onCreee={termine} />}
       <Dialog open={geste === 'detail'} onClose={() => setGeste(null)} aria-labelledby="detail-demande" fullWidth>
         {geste === 'detail' && <>
           <DialogTitle id="detail-demande" dir="auto">{titreDemande(t, detail)}</DialogTitle>
-          <DialogContent><Stack spacing={2}>
+          <DialogContent role="region" aria-labelledby="detail-demande" tabIndex={0} sx={{ outlineOffset: '-3px' }}><Stack spacing={2}>
             <Typography dir="auto">{detail.etudiant?.prenom} {detail.etudiant?.nom}</Typography>
             {detail.usage && <Typography dir="auto">{detail.usage}</Typography>}
             <Frise demande={detail} />
@@ -243,10 +280,8 @@ export default function FileDemandes({ admin }) {
           </DialogActions>
         </>}
       </Dialog>
-      <Dialog open={Boolean(geste && !['nouvelle', 'detail'].includes(geste))} aria-labelledby="traiter-demande" fullWidth>
-        {geste && !['nouvelle', 'detail'].includes(geste) && <Traitement demande={detail} geste={geste} enLigne={enLigne}
-          onAnnuler={() => setGeste('detail')} onTermine={termine} />}
-      </Dialog>
+      {geste && !['nouvelle', 'detail'].includes(geste) && <Traitement demande={detail} geste={geste} enLigne={enLigne}
+        onAnnuler={() => setGeste('detail')} onFermer={() => setGeste(null)} onTermine={termine} />}
     </Stack>
   );
 }
