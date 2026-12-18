@@ -87,10 +87,6 @@ function Corps({ tx, filtre, langue }) {
       setPhase('pret');
     } catch (erreur) {
       if (!serie.current.garde(ticket)) return;
-      if (estHorsLigne(erreur) && copieRef.current.marque === marque && copieRef.current.lignes.length > 0) {
-        setPhase('pret');
-        return;
-      }
       copieRef.current = { marque, lignes: [] };
       setLignes([]);
       setPhase(estHorsLigne(erreur) ? 'horsLigne' : estIntrouvable(erreur) ? 'introuvable' : 'echec');

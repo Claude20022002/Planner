@@ -44,11 +44,6 @@ function Corps({ id, tx, langue }) {
         setPhase('pret');
       } catch (erreur) {
         if (!actif) return;
-        if (estHorsLigne(erreur) && copie.current) {
-          setPublication(copie.current);
-          setPhase('pret');
-          return;
-        }
         copie.current = null;
         setPublication(null);
         setPhase(estHorsLigne(erreur) ? 'horsLigne' : estIntrouvable(erreur) ? 'introuvable' : 'echec');

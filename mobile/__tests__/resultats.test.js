@@ -275,7 +275,7 @@ test('une publication historique reste une liste plate, avec la mention', async 
   expect(lus).not.toContain('19,75');
 });
 
-test('une réponse ancienne est ignorée et, hors réseau, la copie de la sélection reste', async () => {
+test('une réponse ancienne est ignorée et, hors réseau, aucun chiffre ne reste', async () => {
   let finAncien;
   let lectures = 0;
   planner.mockImplementation(async (chemin) => {
@@ -303,7 +303,33 @@ test('une réponse ancienne est ignorée et, hors réseau, la copie de la sélec
   const { RefreshControl } = require('react-native');
   await act(async () => { rendu.root.findByType(RefreshControl).props.onRefresh(); });
   const lus = textes().join(' ');
-  expect(lus).toContain('10,00 / 20');
-  expect(lus).toContain('Semestre validé');
-  expect(lus).not.toContain('Pas de connexion');
+  const etiquettes = rendu.root.findAll((n) => n.props.accessibilityLabel).map((n) => String(n.props.accessibilityLabel)).join(' ');
+  const ecran = `${lus} ${etiquettes}`;
+  expect(ecran).toContain('Pas de connexion. Vos notes s’afficheront dès votre retour en ligne.');
+  expect(ecran).not.toContain('10,00 / 20');
+  expect(ecran).not.toMatch(/moyenne/i);
+  expect(ecran).not.toMatch(/crédit/i);
+});
+
+test('hors réseau, le détail affiché ne laisse aucun chiffre', async () => {
+  mockRoute.params = { id: '4' };
+  let lectures = 0;
+  planner.mockImplementation(async () => {
+    lectures += 1;
+    if (lectures === 1) return PUBLICATION;
+    return Promise.reject(new ErreurApi(0, 'coupé', 'RESEAU'));
+  });
+  await act(async () => { rendu = create(<EcranResultat />); });
+  expect(textes().join(' ')).toContain('10,00 / 20');
+  expect(textes().join(' ')).toContain('30 crédits');
+  const { RefreshControl } = require('react-native');
+  await act(async () => { rendu.root.findByType(RefreshControl).props.onRefresh(); });
+  const lus = textes().join(' ');
+  const etiquettes = rendu.root.findAll((n) => n.props.accessibilityLabel).map((n) => String(n.props.accessibilityLabel)).join(' ');
+  const ecran = `${lus} ${etiquettes}`;
+  expect(ecran).toContain('Pas de connexion. Vos notes s’afficheront dès votre retour en ligne.');
+  expect(ecran).not.toContain('10,00 / 20');
+  expect(ecran).not.toContain('12,00 / 20');
+  expect(ecran).not.toMatch(/moyenne/i);
+  expect(ecran).not.toMatch(/crédit/i);
 });
