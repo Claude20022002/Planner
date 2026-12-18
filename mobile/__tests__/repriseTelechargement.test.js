@@ -6,11 +6,18 @@ import { fetch as mockFetch } from 'expo/fetch';
 import { __disque } from 'expo-file-system';
 import { decider, ficheReprise, repriseValide, TAILLE_MORCEAU } from '../src/documents/reprise';
 import { dejaTelecharge, octetsGardes, telecharger } from '../src/documents/fichiers';
+import { telechargerPdfDemande } from '../src/documents/demandesApi';
 
 jest.mock('expo/fetch', () => ({ fetch: jest.fn() }));
 jest.mock('expo-network', () => ({}));
 jest.mock('expo-sharing', () => ({}));
 jest.mock('expo-intent-launcher', () => ({}));
+jest.mock('../src/api/client', () => ({
+  entetesAuthentifies: () => ({ Authorization: 'Bearer jeton-fictif' }),
+  renouvelerJetons: jest.fn(),
+}));
+jest.mock('../src/config', () => ({ apiPlanner: () => 'https://ecole.test/api', configurationSure: () => true }));
+jest.mock('../src/apercu/dossier', () => ({ dossierApercu: () => ({ uri: 'cache/apercu/fictive/12' }) }));
 jest.mock('expo-file-system', () => {
   const disque = new Map();
   const ecritures = [];
@@ -105,6 +112,20 @@ beforeEach(() => {
   adresses = 0;
   obtenirUrl.mockClear();
   mockFetch.mockReset();
+});
+
+test('une demande reprend le PDF privé à l’octet gardé, avec la session et If-Range', async () => {
+  const contenu = contenuDe(12345);
+  const s = serveur({ contenu });
+  s.couperApres = 8500;
+  const demande = { id: 27, etat: 'prete', mode_delivrance: 'fichier', fichier: { taille: contenu.length }, modifie_le: '2099-03-15T10:00:00Z' };
+  await expect(telechargerPdfDemande(demande).promesse).rejects.toThrow('réseau');
+  const fichier = await telechargerPdfDemande(demande).promesse;
+  expect(debutDe(s.requetes[1])).toBe(8500);
+  expect(mockFetch.mock.calls[1][0]).toBe('https://ecole.test/api/demandes-documents/27/fichier');
+  expect(mockFetch.mock.calls[1][1].headers).toMatchObject({ Authorization: 'Bearer jeton-fictif', 'If-Range': '"v1"' });
+  expect(fichier.uri).toMatch(/^cache\/apercu\/fictive\/12\/demande-27-/);
+  expect(memes(__disque.disque.get(fichier.uri), contenu)).toBe(true);
 });
 
 describe('décision pure', () => {
