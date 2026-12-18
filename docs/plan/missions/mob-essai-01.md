@@ -36,3 +36,11 @@ Fichiers permis en plus : `mobile/src/navigation/barre.js`, `mobile/src/navigati
 Fichiers permis : `mobile/assets/{icon,adaptive-icon,favicon,splash-icon}.png`, `mobile/app.json` (couleur de fond de l'icône adaptative seulement), le script, le test, `mobile/package.json` (dépendance de développement), ta fiche `docs/sessions/2026-12-18-fix-mob-essai-01.md`. Commits sur la branche, sans push et sans co-auteur. Rapport dans `sortie/`. Le coordinateur reconstruira l'APK.
 
 Modèle : rapide, effort moyen.
+
+## Correctif 3 · deux onglets allumés en même temps (ajout de 10 h 07)
+
+Constat du chef (capture du prof, 9 h 55) : « Aujourd'hui » a sa pastille, et l'avatar de « Compte » est aussi en couleur vive. On dirait deux onglets actifs. Une seule marque d'onglet actif à la fois : l'avatar de « Compte » au repos prend la couleur neutre des autres icônes et ne passe en couleur que si « Compte » est actif. Il faut un test de régression qui vérifie le style de l'avatar quand l'onglet actif est un autre.
+
+## Correctif 4 · revenir à l'écran précédent en glissant (ajout de 10 h 07)
+
+Le chef : « on doit pouvoir retourner sur l'écran précédent, chez tous les utilisateurs, juste en glissant ». Sur iOS, la pile native le fait déjà (vérifie que rien ne le coupe). Sur Android, active un glissement depuis le bord gauche vers la droite qui revient en arrière, sur les écrans empilés (pas entre les onglets), si `react-native-screens` ou la pile d'expo-router le permettent sans nouvelle dépendance majeure (par exemple `gestureEnabled` avec `fullScreenGestureEnabled` ou `gestureDirection`, selon la version installée). Le geste ne doit jamais faire quitter l'application depuis la racine, et le retour du système reste disponible. **Si c'est impossible sans une dépendance nouvelle ou un changement de navigateur, arrête-toi et écris-le dans ton rapport, avec les options.** Test : la configuration des écrans empilés porte l'option de geste.
