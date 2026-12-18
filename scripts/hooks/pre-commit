@@ -1,0 +1,7 @@
+#!/bin/sh
+# Rôle : avant chaque commit, refuse un secret, une donnée réelle ou une archive (scripts/verifier-sensible.mjs).
+# Installé par scripts/hooks/installer.sh dans le dossier des crochets de git ; sans le script (branche ancienne), ne fait rien.
+racine=$(git rev-parse --show-toplevel) || exit 0
+[ -f "$racine/scripts/verifier-sensible.mjs" ] || exit 0
+command -v node >/dev/null 2>&1 || { echo "verifier-sensible : node introuvable, vérification sautée" >&2; exit 0; }
+exec node "$racine/scripts/verifier-sensible.mjs" --indexe
