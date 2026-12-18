@@ -39,3 +39,9 @@ Rien d'autre : pas de `git push`, pas de co-auteur dans les commits, pas de modi
 ## Rendre
 
 Pour chaque recette, un rapport : ce qui a été joué (commande et résultat chiffré), les défauts trouvés (gravité, étapes, fichier et ligne), la grille RI § 9 remplie, et un verdict : **prête pour la PR**, **prête avec réserves** ou **à reprendre**. Commits sur `test/recettes-18-dec`. À la fin, donner au chef dans la conversation le résumé des deux verdicts et la fiche de session avec son prompt de reprise (AGENTS.md, points 9 à 12).
+
+## Verdicts du coordinateur (18 déc., 18 h 10)
+
+- **Rapports rendus** : `abd74f21` sur `test/recettes-18-dec`. Mission terminée.
+- **DOC-03 lot B** : à corriger avant la PR (D-1, D-3, D-4, D-5), renvoyé à Codex à 18 h 09 ; D-2 passe au correctif global RI-18 (décision du chef).
+- **VSC-15b** : à reprendre (parcours et démo sur base neuve, D-5, question 2 tranchée par le chef, écran du 503) ; consigne en attente chez Codex. D-3 accepté pour le pilote (chef).
