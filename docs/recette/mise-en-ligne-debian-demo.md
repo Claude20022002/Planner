@@ -2,15 +2,15 @@
 
 Runbook préparé par le coordinateur le 17 déc. 2026, à la demande du chef, mis à jour avec ses choix (18 déc.) : **domaine `iplanner.fr`**, **base vide + premier administrateur**, **pile Planner seule** (sans StudyLib ni ClassQuiz). **Le chef lance toutes les commandes** (serveur). Le coordinateur ne se connecte pas et ne pousse rien.
 
-But : faire tourner la pile Planner sur `debian@51.81.84.192` sous `iplanner.fr`, pour **voir la version prof de l'app** et faire **l'essai MOB-01 sur l'Android du chef**, le téléphone se connectant au serveur par HTTPS depuis Internet.
+Ce parcours permet de voir la version prof de l'app et de faire l'essai MOB-01 sur l'Android du chef, connecté à `iplanner.fr` par HTTPS.
 
 > **Base vide = écrans vides.** Avec le choix « base vide + premier admin » (et non la démo), l'app se connecte mais le Tableau et la Semaine n'affichent rien tant que l'école n'est pas configurée. Pour voir la version prof avec du contenu, il faut, après l'étape 5 : créer un campus et des salles, un enseignant, une filière/un groupe, puis **générer et publier un emploi du temps**. Sinon, choisir plutôt la démo (`npm run seed`) sur cette base.
 
-C'est l'étape **EXP-02b** (le premier `up`), jamais faite : EXP-02a n'a préparé que les fichiers. Référence canonique : [DEPLOIEMENT.md](../../DEPLOIEMENT.md), § « Nouveau serveur Debian, à côté de n8n ».
+Cette procédure reprend le premier démarrage EXP-02b du 18 décembre avec les correctifs EXP-02c. La section « Nouveau serveur Debian, à côté de n8n » décrit les mêmes commandes de démarrage. [DEPLOIEMENT.md](../../DEPLOIEMENT.md)
 
 ## Décisions du chef (prises le 18 déc.)
 
-1. **Domaine `iplanner.fr`** = l'adresse de Planner elle-même (racine, pas un sous-domaine). La configuration attend trois noms, mais en pile Planner seule **seul `iplanner.fr` doit résoudre maintenant** (site + API) → un enregistrement **A** `iplanner.fr` vers `51.81.84.192`. `fichiers.iplanner.fr` et `quiz.iplanner.fr` sont écrits dans `.env.docker` par la configuration mais leurs services ne tournent pas ici : leurs A ne sont nécessaires qu'au jour où StudyLib et ClassQuiz seront ajoutés. Traefik (de n8n) termine le HTTPS. `iplanner.fr` va aussi avec le lien profond `iplanner://` de l'app.
+1. **Domaine `iplanner.fr`** pour le site et l'API. L'enregistrement **A** pointe vers l'adresse IPv4 du Debian. Traefik termine le HTTPS. Il demande aussi des certificats pour `fichiers.iplanner.fr` et `quiz.iplanner.fr`. Sans DNS pour ces deux hôtes, Let's Encrypt refuse leurs certificats. `iplanner.fr` et n8n continuent de fonctionner. Ajouter les enregistrements de ces sous-domaines lors de la mise en service de leurs modules. `iplanner.fr` va aussi avec le lien profond `iplanner://` de l'app.
 2. **Base vide + premier administrateur** (vrai pilote, pas la démo). Voir l'encadré ci-dessus : écrans vides tant que l'école n'est pas configurée.
 3. **Pile Planner seule** : MySQL, backend, solveur, site, Caddy. StudyLib et ClassQuiz ne sont pas démarrés (la tuile Bibliothèque et les jeux répondront indisponibles).
 4. **Fuseau** : `APP_TIMEZONE=Africa/Casablanca` (choix du chef, 18 déc. — Maroc). Obligatoire ; sans lui le serveur refuse de démarrer.
@@ -21,41 +21,61 @@ C'est l'étape **EXP-02b** (le premier `up`), jamais faite : EXP-02a n'a prépar
 - Planner se lance **toujours** avec les deux fichiers : `-f docker-compose.yml -f deploy/vps/docker-compose.vps.yml`. Le fichier de base seul publierait 80 et 443 et entrerait en conflit avec Traefik.
 - La surcharge retire les ports publics de Caddy, pose les labels Traefik, et rejoint le réseau externe `n8n_default`.
 
-## Étapes (toutes par le chef, en SSH `ssh debian@51.81.84.192`, scripts `deploy/vps/` avec `sudo`)
+## Connexion depuis le poste du chef
+
+Remplacer `ADRESSE_DU_VPS` par l'adresse du Debian et lancer la connexion seule depuis PowerShell.
+
+```powershell
+ssh debian@ADRESSE_DU_VPS
+```
+
+## Étapes sur Debian
+
+Exécuter les commandes suivantes **une fois connecté en SSH**, depuis le dossier du déploiement Planner.
 
 ### 1. Le code sur le serveur
-Dans `/opt/hestim` (ou le dossier retenu), cloner/mettre à jour le dépôt Planner sur le commit de `main` dont le job « Publier » de la CI est vert (ici `bf700917`). StudyLib et ClassQuiz : seulement si la Bibliothèque et les jeux sont voulus dans la démo ; sinon la pile Planner (site + app + API) suffit à l'essai.
+Dans `/opt/hestim` (ou le dossier retenu), cloner le dépôt Planner ou le mettre à jour sur le commit de `main` qui contient EXP-02c et dont le job de publication GHCR est vert.
 
 ### 2. Écrire `.env.docker`
 ```sh
-sh deploy/vps/generer-env.sh iplanner.fr fichiers.iplanner.fr quiz.iplanner.fr Africa/Casablanca
+sudo sh deploy/vps/generer-env.sh iplanner.fr fichiers.iplanner.fr quiz.iplanner.fr Africa/Casablanca
 ```
-Le script crée `.env.docker` (secrets aléatoires, fuseau, trois hôtes). Il refuse d'écraser un fichier existant. Vérifier ensuite `FRONTEND_URL=https://iplanner.fr` (base du lien du premier admin) ; l'ajouter si le script ne l'a pas posé.
+Sur un nouvel environnement, le script prépare `secrets/google` et crée `.env.docker` avec les secrets aléatoires, dont `DOCUMENTS_CLE_HMAC`, le fuseau et les trois hôtes. Il refuse d'écraser un fichier existant. Compose déduit `FRONTEND_URL` de `SITE_ADDRESS` pour le lien du premier administrateur.
 
 ### 3. Contrôle à blanc (ne démarre rien)
 ```sh
-docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml config
-docker network inspect n8n_default
-docker ps --format '{{.Names}} {{.CreatedAt}}' | grep -i n8n   # photo AVANT
+sudo docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml config --quiet
+sudo docker network inspect n8n_default
+sudo docker ps -q --filter name=n8n | xargs -r sudo docker inspect --format '{{.Id}} {{.State.StartedAt}}'
 ```
-Dans la sortie `config`, le bloc Caddy **ne doit montrer ni port 80 ni port 443** sur l'hôte.
+Conserver le relevé des conteneurs n8n pour la comparaison après le démarrage. La surcharge Compose retire les ports publics de Caddy.
 
 ### 4. Le premier `up` (EXP-02b), pile Planner seule
 ```sh
-docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml \
-  up -d mysql backend solver frontend caddy
+commit=$(git rev-parse HEAD | cut -c1-7)
+sudo bash deploy/vps/deployer.sh --essai "$commit" &&
+sudo docker pull mysql:8.4.13 &&
+sudo docker pull caddy:2-alpine &&
+(
+  for service in backend frontend solver; do
+    sudo docker tag "ghcr.io/claude20022002/hestim-$service:$commit" "claude20022002/hestim-$service:latest" || exit 1
+  done
+  sudo docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml \
+    up -d --pull never mysql backend solver frontend caddy
+)
 ```
-Nommer les services évite de démarrer StudyLib, ClassQuiz, Redis, MinIO et Meilisearch. Les images du backend et du site se tirent (Docker Hub `claude20022002/*`) ; le solveur et Caddy se construisent. Puis :
+`--essai` vérifie les quatre images GHCR du commit. Utiliser exactement les 7 premiers caractères, même si `git log --oneline` en affiche 8. Les cinq services nommés suffisent au pilote. Après leur démarrage, comparer le relevé n8n au précédent et vérifier le site. La racine répond 200 et `/biblio/` répond 502 tant que StudyLib est absent.
 ```sh
-docker ps --format '{{.Names}} {{.CreatedAt}}' | grep -i n8n   # photo APRÈS : n8n inchangé
-docker logs hestim_backend 2>&1 | grep "fuseau de l'école"
-curl -sSI https://iplanner.fr/ | head
+sudo docker ps -q --filter name=n8n | xargs -r sudo docker inspect --format '{{.Id}} {{.State.StartedAt}}'
+sudo docker logs hestim_backend 2>&1 | grep "fuseau de l'école"
+curl -sS -o /dev/null -w '%{http_code}\n' https://iplanner.fr/
+curl -sS -o /dev/null -w '%{http_code}\n' https://iplanner.fr/biblio/
 ```
 
 ### 5. Créer le premier administrateur (base vide)
 Une fois le serveur démarré (base migrée). Depuis le dossier du déploiement :
 ```sh
-docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml \
+sudo docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml \
   exec -T backend npm run --silent premier-admin -- --email prenom.nom@exemple.org --prenom Prénom --nom Nom
 ```
 La sortie donne un **lien à usage unique (24 h)** pour choisir le mot de passe, puis la double authentification. Le lien ne s'écrit que dans ce terminal. Détail et écarts : [DEPLOIEMENT.md](../../DEPLOIEMENT.md), § « Premier administrateur ». Avant : `MFA_ADMINS_OBLIGATOIRE` ≠ `false`, et vérifier qu'aucun journal d'accès de Traefik ne garde le lien (`token=`).
@@ -75,12 +95,11 @@ Via le site `https://iplanner.fr`, en administrateur : un **campus** et des **sa
 ## Retour arrière
 - Arrêter sans toucher n8n :
 ```sh
-docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml down
+sudo docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml down
 ```
 (garder les volumes ; `down -v` effacerait la base de démo). Vérifier que n8n est intact.
-- Mises à jour ultérieures : `bash deploy/vps/deployer.sh --essai <commit>` puis `… <commit>` ; retour `… --retour` (voir DEPLOIEMENT.md, § ME-0b).
+- Pour les mises à jour ultérieures, exécuter `sudo bash deploy/vps/deployer.sh --essai <commit>` puis `sudo bash deploy/vps/deployer.sh <commit>`. Le retour utilise `sudo bash deploy/vps/deployer.sh --retour`. [DEPLOIEMENT.md, § ME-0b](../../DEPLOIEMENT.md)
 
 ## Reste au chef
-- Créer l'enregistrement A `iplanner.fr` → `51.81.84.192` (les sous-domaines `fichiers.`/`quiz.` plus tard, avec StudyLib et ClassQuiz).
-- Choisir la source des images : `up -d` (images `:latest` de Docker Hub, décrit ici pour EXP-02b) ou `deployer.sh <commit>` (images ghcr au commit de `main`, § ME-0b de DEPLOIEMENT.md).
+- Sur une nouvelle installation, vérifier l'enregistrement A de `iplanner.fr` vers l'IPv4 du Debian.
 - Décider plus tard de l'ajout de StudyLib et ClassQuiz (ils demandent Redis, MinIO, Meilisearch et leurs images).
