@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) · bloc D ouvert le 9 décembre 2026 |
 | Branche | `doc/mob-16-prof-mobile` |
 | Rédigé par | Codex, le 18 décembre 2026 |
-| **Validé** | Réponses du chef le 18 décembre à 10 h 18. Visa après révision des libellés et relecture du coordinateur. |
+| **Validé** | **Visé** : réponses du chef le 18 déc. (10 h 18), révision des libellés relue par le coordinateur (14 h 12), conformément à la condition du chef. |
 
 ## 1. Objet et critère de « terminé »
 
