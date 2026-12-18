@@ -13,7 +13,7 @@ C'est l'étape **EXP-02b** (le premier `up`), jamais faite : EXP-02a n'a prépar
 1. **Domaine `iplanner.fr`** = l'adresse de Planner elle-même (racine, pas un sous-domaine). La configuration attend trois noms, mais en pile Planner seule **seul `iplanner.fr` doit résoudre maintenant** (site + API) → un enregistrement **A** `iplanner.fr` vers `51.81.84.192`. `fichiers.iplanner.fr` et `quiz.iplanner.fr` sont écrits dans `.env.docker` par la configuration mais leurs services ne tournent pas ici : leurs A ne sont nécessaires qu'au jour où StudyLib et ClassQuiz seront ajoutés. Traefik (de n8n) termine le HTTPS. `iplanner.fr` va aussi avec le lien profond `iplanner://` de l'app.
 2. **Base vide + premier administrateur** (vrai pilote, pas la démo). Voir l'encadré ci-dessus : écrans vides tant que l'école n'est pas configurée.
 3. **Pile Planner seule** : MySQL, backend, solveur, site, Caddy. StudyLib et ClassQuiz ne sont pas démarrés (la tuile Bibliothèque et les jeux répondront indisponibles).
-4. **Fuseau** : `APP_TIMEZONE` obligatoire (ex. `Africa/Casablanca`). Sans lui le serveur refuse de démarrer.
+4. **Fuseau** : `APP_TIMEZONE=Africa/Casablanca` (choix du chef, 18 déc. — Maroc). Obligatoire ; sans lui le serveur refuse de démarrer.
 
 ## Garde-fous n8n (DEPLOIEMENT.md)
 
