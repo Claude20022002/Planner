@@ -44,3 +44,14 @@ Constat du chef (capture du prof, 9 h 55) : « Aujourd'hui » a sa pastille, et 
 ## Correctif 4 · revenir à l'écran précédent en glissant (ajout de 10 h 07)
 
 Le chef : « on doit pouvoir retourner sur l'écran précédent, chez tous les utilisateurs, juste en glissant ». Sur iOS, la pile native le fait déjà (vérifie que rien ne le coupe). Sur Android, active un glissement depuis le bord gauche vers la droite qui revient en arrière, sur les écrans empilés (pas entre les onglets), si `react-native-screens` ou la pile d'expo-router le permettent sans nouvelle dépendance majeure (par exemple `gestureEnabled` avec `fullScreenGestureEnabled` ou `gestureDirection`, selon la version installée). Le geste ne doit jamais faire quitter l'application depuis la racine, et le retour du système reste disponible. **Si c'est impossible sans une dépendance nouvelle ou un changement de navigateur, arrête-toi et écris-le dans ton rapport, avec les options.** Test : la configuration des écrans empilés porte l'option de geste.
+
+## Correctif 2 bis · une barre du bas propre à chaque système (ajout de 10 h 19)
+
+Le chef : « la barre de navigation sur Apple et Android ne peut pas être la même, vu que sur Android la barre de navigation de l'appareil reste présente ». Donc :
+- **iOS** : la pilule flottante actuelle est gardée, au-dessus de l'indicateur d'accueil ;
+- **Android** : une barre **pleine largeur, posée** (sans flotter) juste au-dessus de la barre du système, dans l'esprit de la barre de navigation Material 3 : même icônes, même libellés et un seul onglet actif. Son fond est opaque, et la marge basse du système est comblée par la couleur de la barre ou celle de la page, jamais laissée transparente au-dessus du contenu.
+Un seul composant, avec une variante par `Platform.OS`, et un test pour chaque variante (position, marge, hauteur). Le contenu des onglets garde une marge basse égale à la hauteur réelle de la barre de la plateforme.
+
+## Correctif 5 · les titres des applications tiennent sur une ligne (ajout de 10 h 19)
+
+Constat du chef (capture du 18 déc., feuille Applications de l'étudiant) : les titres se coupent au milieu d'un mot (« Document / s », « Bibliothèq / ue »). Le chef demande de **réduire la police pour que chaque titre tienne sur une ligne**. Dans `mobile/src/navigation/FeuilleApplications.jsx:65` : `numberOfLines={1}`, une taille de base plus petite que `text-sm`, `adjustsFontSizeToFit` avec un `minimumFontScale` qui reste lisible (0,8 au plus bas), et la largeur de la colonne pour le titre entier. Vérifie le plus long titre en français, en anglais et en arabe, avec la plus grande taille de police du système. Il faut un test de régression qui vérifie `numberOfLines={1}` et l'ajustement sur le libellé des tuiles. Vérifie aussi les autres grilles de tuiles de l'app (s'il y en a) et applique-leur la même règle.
