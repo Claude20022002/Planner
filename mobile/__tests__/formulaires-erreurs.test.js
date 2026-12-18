@@ -178,6 +178,17 @@ describe('connexion : le mot de passe', () => {
   test('s\'efface après un refus', async () => {
     expect(await tenter('app.connexion.erreurIdentifiants')).toBe('');
   });
+  test('l’œil reste dans le champ : le texte peut rétrécir, le bouton non', async () => {
+    const { StyleSheet } = require('react-native');
+    const { CIBLE_TACTILE } = require('../src/theme');
+    const rendu = await monterConnexion();
+    const saisie = StyleSheet.flatten(champ(rendu, 'Mot de passe').props.style);
+    const oeil = StyleSheet.flatten(parEtiquette(rendu, 'Afficher le mot de passe')[0].props.style);
+    expect(saisie.minWidth).toBe(0);
+    expect(oeil.flexShrink).toBe(0);
+    expect(oeil.width).toBe(CIBLE_TACTILE + 4);
+    expect(oeil.height).toBe(CIBLE_TACTILE + 4);
+  });
 });
 
 test('chaque formulaire garde ses champs dans un seul bloc, en tête de ce qui défile : la place mesurée est la bonne', async () => {
