@@ -1,16 +1,19 @@
-# Première mise en ligne de Planner sur le Debian (démo + essai MOB-01)
+# Première mise en ligne de Planner sur le Debian (pilote iplanner.fr + essai MOB-01)
 
-Runbook préparé par le coordinateur le 17 déc. 2026, à la demande du chef. **Le chef lance toutes les commandes** (serveur). Le coordinateur ne se connecte pas et ne pousse rien.
+Runbook préparé par le coordinateur le 17 déc. 2026, à la demande du chef, mis à jour avec ses choix (18 déc.) : **domaine `iplanner.fr`**, **base vide + premier administrateur**, **pile Planner seule** (sans StudyLib ni ClassQuiz). **Le chef lance toutes les commandes** (serveur). Le coordinateur ne se connecte pas et ne pousse rien.
 
-But : faire tourner la pile Planner sur `debian@51.81.84.192` avec les **données de démonstration** (école fictive, Campus Nova), pour **voir la version prof de l'app** et faire **l'essai MOB-01 sur l'Android du chef**, le téléphone se connectant au serveur par HTTPS depuis Internet.
+But : faire tourner la pile Planner sur `debian@51.81.84.192` sous `iplanner.fr`, pour **voir la version prof de l'app** et faire **l'essai MOB-01 sur l'Android du chef**, le téléphone se connectant au serveur par HTTPS depuis Internet.
+
+> **Base vide = écrans vides.** Avec le choix « base vide + premier admin » (et non la démo), l'app se connecte mais le Tableau et la Semaine n'affichent rien tant que l'école n'est pas configurée. Pour voir la version prof avec du contenu, il faut, après l'étape 5 : créer un campus et des salles, un enseignant, une filière/un groupe, puis **générer et publier un emploi du temps**. Sinon, choisir plutôt la démo (`npm run seed`) sur cette base.
 
 C'est l'étape **EXP-02b** (le premier `up`), jamais faite : EXP-02a n'a préparé que les fichiers. Référence canonique : [DEPLOIEMENT.md](../../DEPLOIEMENT.md), § « Nouveau serveur Debian, à côté de n8n ».
 
-## Trois décisions du chef, avant tout
+## Décisions du chef (prises le 18 déc.)
 
-1. **Noms de domaine et DNS.** La pile attend trois hôtes qui pointent vers `51.81.84.192` (enregistrements A), par exemple `planner.finadmintech.fr`, `fichiers.finadmintech.fr`, `quiz.finadmintech.fr`. Traefik (de n8n) termine le HTTPS automatiquement. **Sans DNS, le téléphone ne peut pas se connecter en HTTPS**, et l'app refuse `http://` hors build de développement. → confirmer les trois noms et créer les A avant de commencer.
-2. **Démo ou base réelle.** Pour voir l'app et l'essai MOB-01 : **la démo** (comptes à mot de passe connu, école fictive). Elle ne s'active jamais sur une vraie base. L'autre voie (base vide + `premier-admin`) est pour un vrai pilote, pas pour cet essai.
-3. **Fuseau de l'école.** `APP_TIMEZONE`, obligatoire (ex. `Africa/Casablanca`). Sans lui le serveur refuse de démarrer.
+1. **Domaine `iplanner.fr`.** Trois hôtes pointent vers `51.81.84.192` (enregistrements A) : `planner.iplanner.fr` (site et API), `fichiers.iplanner.fr` (liens signés), `quiz.iplanner.fr` (réservé aux jeux, non démarré ici mais exigé par la configuration). Traefik (de n8n) termine le HTTPS automatiquement. **Créer les trois A avant de commencer.** `iplanner.fr` va aussi avec le lien profond `iplanner://` de l'app.
+2. **Base vide + premier administrateur** (vrai pilote, pas la démo). Voir l'encadré ci-dessus : écrans vides tant que l'école n'est pas configurée.
+3. **Pile Planner seule** : MySQL, backend, solveur, site, Caddy. StudyLib et ClassQuiz ne sont pas démarrés (la tuile Bibliothèque et les jeux répondront indisponibles).
+4. **Fuseau** : `APP_TIMEZONE` obligatoire (ex. `Africa/Casablanca`). Sans lui le serveur refuse de démarrer.
 
 ## Garde-fous n8n (DEPLOIEMENT.md)
 
@@ -25,9 +28,9 @@ Dans `/opt/hestim` (ou le dossier retenu), cloner/mettre à jour le dépôt Plan
 
 ### 2. Écrire `.env.docker`
 ```sh
-sh deploy/vps/generer-env.sh planner.finadmintech.fr fichiers.finadmintech.fr quiz.finadmintech.fr Africa/Casablanca
+sh deploy/vps/generer-env.sh planner.iplanner.fr fichiers.iplanner.fr quiz.iplanner.fr Africa/Casablanca
 ```
-Le script crée `.env.docker` (secrets aléatoires, fuseau, trois hôtes). Il refuse d'écraser un fichier existant.
+Le script crée `.env.docker` (secrets aléatoires, fuseau, trois hôtes). Il refuse d'écraser un fichier existant. Vérifier ensuite `FRONTEND_URL=https://planner.iplanner.fr` (base du lien du premier admin) ; l'ajouter si le script ne l'a pas posé.
 
 ### 3. Contrôle à blanc (ne démarre rien)
 ```sh
@@ -37,32 +40,37 @@ docker ps --format '{{.Names}} {{.CreatedAt}}' | grep -i n8n   # photo AVANT
 ```
 Dans la sortie `config`, le bloc Caddy **ne doit montrer ni port 80 ni port 443** sur l'hôte.
 
-### 4. Le premier `up` (EXP-02b)
+### 4. Le premier `up` (EXP-02b), pile Planner seule
 ```sh
-docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml up -d
+docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml \
+  up -d mysql backend solver frontend caddy
 ```
-Les images du backend, du site, de StudyLib et de ClassQuiz se tirent (Docker Hub `claude20022002/*`) ; le solveur et Caddy se construisent. Puis :
+Nommer les services évite de démarrer StudyLib, ClassQuiz, Redis, MinIO et Meilisearch. Les images du backend et du site se tirent (Docker Hub `claude20022002/*`) ; le solveur et Caddy se construisent. Puis :
 ```sh
 docker ps --format '{{.Names}} {{.CreatedAt}}' | grep -i n8n   # photo APRÈS : n8n inchangé
 docker logs hestim_backend 2>&1 | grep "fuseau de l'école"
-curl -sSI https://planner.finadmintech.fr/ | head
+curl -sSI https://planner.iplanner.fr/ | head
 ```
 
-### 5. Amorcer la démonstration (NODE_ENV=production : le seed ne part pas tout seul)
+### 5. Créer le premier administrateur (base vide)
+Une fois le serveur démarré (base migrée). Depuis le dossier du déploiement :
 ```sh
 docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml \
-  exec -T backend npm run seed
+  exec -T backend npm run --silent premier-admin -- --email prenom.nom@exemple.org --prenom Prénom --nom Nom
 ```
-Mots de passe de démonstration : `deploy/vps/renouveler-demo.sh` (voir son en-tête) ; la liste des comptes et de leurs mots de passe est donnée par `deploy/vps/mots-de-passe-demo.mjs`. L'identité « Campus Nova » est celle du jeu de démonstration.
+La sortie donne un **lien à usage unique (24 h)** pour choisir le mot de passe, puis la double authentification. Le lien ne s'écrit que dans ce terminal. Détail et écarts : [DEPLOIEMENT.md](../../DEPLOIEMENT.md), § « Premier administrateur ». Avant : `MFA_ADMINS_OBLIGATOIRE` ≠ `false`, et vérifier qu'aucun journal d'accès de Traefik ne garde le lien (`token=`).
 
-### 6. Pointer l'application mobile
-- Build de production : l'adresse par défaut est dans `mobile/eas.json` (`EXPO_PUBLIC_API_URL`) ; sinon l'app demande l'adresse de l'école au premier lancement → saisir `https://planner.finadmintech.fr`.
-- Pour un essai rapide par l'émulateur du PC, sans build : `EXPO_PUBLIC_API_URL=https://planner.finadmintech.fr npx expo start` dans `mobile/`.
-- **Version prof** : se connecter avec un compte enseignant de la démo (MOB-02, PR #544, base `feat/mob-ab-c`) — à fusionner avant si on la veut dans le build.
+### 6. Configurer l'école, pour voir la version prof
+Via le site `https://planner.iplanner.fr`, en administrateur : un **campus** et des **salles**, un **enseignant** (compte), une **filière/un groupe**, puis **générer et publier un emploi du temps**. Sans cela, les écrans prof restent vides (encadré en tête).
+
+### 7. Pointer l'application mobile
+- Au premier lancement, l'app demande l'adresse de l'école → saisir `https://planner.iplanner.fr` (l'adresse par défaut d'un build se fixe dans `mobile/eas.json`).
+- Essai rapide par l'émulateur du PC, sans build : `EXPO_PUBLIC_API_URL=https://planner.iplanner.fr npx expo start` dans `mobile/`.
+- **Version prof** : elle est dans MOB-02 (PR #544, base `feat/mob-ab-c`), pas encore fusionnée. Pour la voir, construire l'APK depuis `feat/mob-02-ecrans` (ou fusionner #544 d'abord) ; sinon l'APK actuel est la version étudiante.
 
 ## Vérifier, puis l'essai MOB-01
-- Site joignable en HTTPS, connexion d'un compte de démo, Tableau et Semaine qui chargent.
-- Sur l'Android du chef : installer l'APK de démonstration (MOB-03), ouvrir trois fois à froid, se connecter en enseignant, parcourir Accueil / Semaine / Appel. **Ne jamais filmer la frappe du mot de passe.**
+- Site joignable en HTTPS, connexion de l'administrateur, école configurée, un emploi du temps publié.
+- Sur l'Android du chef : installer l'APK (MOB-03), ouvrir trois fois à froid, se connecter en enseignant, parcourir Accueil / Semaine / Appel. **Ne jamais filmer la frappe du mot de passe.**
 
 ## Retour arrière
 - Arrêter sans toucher n8n :
@@ -72,7 +80,7 @@ docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker
 (garder les volumes ; `down -v` effacerait la base de démo). Vérifier que n8n est intact.
 - Mises à jour ultérieures : `bash deploy/vps/deployer.sh --essai <commit>` puis `… <commit>` ; retour `… --retour` (voir DEPLOIEMENT.md, § ME-0b).
 
-## À confirmer par le chef / points non tranchés par le coordinateur
-- Les trois noms de domaine et leurs A (étape 1 des décisions).
-- StudyLib + ClassQuiz dans la démo, ou pile Planner seule.
-- Déployer par `up -d` (images `:latest` de Docker Hub) ou par `deployer.sh <commit>` (images ghcr au commit) : la doc décrit `up -d` pour EXP-02b ; au chef de choisir la source d'images.
+## Reste au chef
+- Créer les trois enregistrements A sous `iplanner.fr` → `51.81.84.192`.
+- Choisir la source des images : `up -d` (images `:latest` de Docker Hub, décrit ici pour EXP-02b) ou `deployer.sh <commit>` (images ghcr au commit de `main`, § ME-0b de DEPLOIEMENT.md).
+- Décider plus tard de l'ajout de StudyLib et ClassQuiz (ils demandent Redis, MinIO, Meilisearch et leurs images).
