@@ -3,6 +3,7 @@ import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { exigerDroit } from "../middleware/habilitationMiddleware.js";
 import { requireAdmin } from "../middleware/roleMiddleware.js";
+import { repondreErreur } from "../utils/erreurs.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { lireDepot } from "../utils/depotFichier.js";
 import { normaliserType } from "../utils/fichiers.js";
@@ -88,7 +89,12 @@ router.post("/:id/delivrer", traiter, lireSiPdf, planification(async (req, res) 
         depot: { contenu: req.body, nom: req.query.nom, type: req.get("Content-Type") },
         frais_regles: frais === "true" || frais === "false" ? frais === "true" : frais,
     } : req.body ?? {};
-    res.json(await delivrerDemande(req.user, idDe(req), donnees));
+    try {
+        res.json(await delivrerDemande(req.user, idDe(req), donnees));
+    } catch (erreur) {
+        if (erreur?.status !== 409 || erreur.code !== "BULLETIN_CONTEXTE_REQUIS") throw erreur;
+        repondreErreur(res, 409, erreur.message, { code: erreur.code, donnees: { semestres: erreur.semestres } });
+    }
 }));
 
 router.post("/:id/reprendre", traiter, planification(async (req, res) => {
