@@ -286,6 +286,19 @@ describe('transitions de la pile', () => {
     expect(ECRANS_EN_FONDU).not.toContain('cours/[classe]');
   });
 
+  test('les écrans empilés portent le geste de retour ; les onglets et la racine en fondu non (essai MOB-01)', () => {
+    expect(OPTIONS_PILE.gestureEnabled).toBe(true);
+    expect(OPTIONS_FONDU.gestureEnabled).toBe(false);
+    expect(ECRANS_EN_FONDU).toContain('(onglets)');
+    const racine = lire('app', '_layout.jsx');
+    expect(racine).toMatch(/screenOptions=\{\{ \.\.\.OPTIONS_PILE/);
+    expect(racine).toMatch(/options=\{OPTIONS_FONDU\}/);
+    // La pile native installée ignore le geste sur Android : le drapeau est forcé à false
+    const pile = fs.readFileSync(path.join(__dirname, '..', 'node_modules', 'expo-router', 'build', 'react-navigation', 'native-stack', 'views', 'NativeStackView.native.js'), 'utf8');
+    expect(pile).toMatch(/Platform\.OS === 'android' \?/);
+    expect(pile).toMatch(/false : gestureEnabled/);
+  });
+
   test('la pile racine lit ce tableau au lieu de poser un fondu partout', () => {
     const racine = lire('app', '_layout.jsx');
     expect(racine).toMatch(/ECRANS_EN_FONDU\.map/);
