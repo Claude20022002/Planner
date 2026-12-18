@@ -1,7 +1,7 @@
 // Rôle : phrases d'un semestre publié pour la carte et le détail. Aucun appel réseau.
 import { localeEcran } from '../../../shared/dates.js';
 import { dateLongue } from './format';
-import { formaterNombreEvaluation } from './resultatsApi';
+import { formaterNote, formaterNombreEvaluation } from './resultatsApi';
 import { remplir } from './textes';
 
 /** « 13,54 / 20 », ou le mot qui dit que la moyenne manque. */
@@ -9,6 +9,32 @@ export const moyennePublication = (valeur, tx, langue) => {
   if (valeur == null || valeur === '') return tx.moyenneIndisponible;
   const nombre = formaterNombreEvaluation(valeur, langue, { moyenne: true });
   return nombre ? remplir(tx.noteSur, { moyenne: nombre }) : tx.moyenneIndisponible;
+};
+
+/** Date civile, sans décalage de jour : le calendrier UTC, dans la langue de l'écran. */
+export const dateCivile = (iso, langue) => {
+  const jour = String(iso || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(jour)) return '';
+  return new Date(`${jour}T00:00:00Z`).toLocaleDateString(localeEcran(langue), {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+  });
+};
+
+/** « 12 / 20 » sur le barème de l'épreuve. */
+export const noteSurBareme = (note, bareme, tx, langue) => {
+  const gauche = formaterNote(note, langue);
+  const droite = formaterNote(bareme, langue);
+  if (!gauche || !droite) return tx.moyenneIndisponible;
+  return remplir(tx.noteSurBareme, { note: gauche, bareme: droite });
+};
+
+/** Moyenne du module ou de la matière, sur l'échelle figée quand elle est connue. */
+export const moyenneSurEchelle = (valeur, echelle, tx, langue) => {
+  if (echelle == null || echelle === '') return moyennePublication(valeur, tx, langue);
+  if (valeur == null || valeur === '') return tx.moyenneIndisponible;
+  const nombre = formaterNombreEvaluation(valeur, langue, { moyenne: true });
+  const bareme = formaterNote(echelle, langue);
+  return nombre && bareme ? remplir(tx.noteSurBareme, { note: nombre, bareme }) : tx.moyenneIndisponible;
 };
 
 /** « Semestre 1, Niveau 1 », les morceaux vides retirés. */

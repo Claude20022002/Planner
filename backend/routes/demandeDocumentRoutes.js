@@ -1,7 +1,15 @@
 // Rôle : routes des demandes de documents (/api/demandes-documents) : créer, suivre, retirer, traiter et délivrer les demandes.
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
+import { exigerDroit } from "../middleware/habilitationMiddleware.js";
+import { requireAdmin } from "../middleware/roleMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
+import { lireDepot } from "../utils/depotFichier.js";
+import { normaliserType } from "../utils/fichiers.js";
+import { envoyerPieceJointe } from "../utils/piecesJointesPrivees.js";
+import { lirePdfDemande, REGLES_PDF_DEMANDE } from "../services/documents/fichierDemande.js";
+import { modifierReglageCatalogue, reglagesCatalogue } from "../services/documents/fraisDemande.js";
+import { DROIT_TRAITER_DEMANDES } from "../services/habilitations/droitsDocuments.js";
 import {
     bloquerDemande,
     creerDemande,
@@ -12,25 +20,15 @@ import {
     listeModelesDemandables,
     prendreDemande,
     refuserDemande,
+    reprendreDemande,
     retirerDemande,
 } from "../services/documents/demandes.js";
 
-/**
- * Demandes de documents et leur suivi (DOC-03, docs/conception/documents/doc-03-demandes.md, § 4.1 ;
- * contrat : docs/api/documents.md). Les droits, les transitions et les alertes sont dans le service ;
- * ce routeur ne fait que traduire.
- *  - GET  /api/demandes-documents/modeles          modèles demandables et actifs (étudiant, administration)
- *  - POST /api/demandes-documents                  { id_modele, usage? } ; administration : + id_user (guichet)
- *  - GET  /api/demandes-documents                  ses demandes (étudiant) ; la file (administration, ?etat=)
- *  - GET  /api/demandes-documents/:id              une demande et sa frise (l'étudiant concerné, administration)
- *  - POST /api/demandes-documents/:id/retirer      l'étudiant, si envoyee ou bloquee
- *  - POST /api/demandes-documents/:id/prendre      administration
- *  - POST /api/demandes-documents/:id/bloquer      administration, { motif, texte }
- *  - POST /api/demandes-documents/:id/debloquer    administration
- *  - POST /api/demandes-documents/:id/refuser      administration, { motif, texte }
- *  - POST /api/demandes-documents/:id/delivrer     administration, { filiere?, mention? }
- */
 const router = express.Router();
+const traiter = exigerDroit(DROIT_TRAITER_DEMANDES);
+const lirePdf = lireDepot(REGLES_PDF_DEMANDE);
+const lireSiPdf = (req, res, next) => normaliserType(req.get("Content-Type")) === "application/pdf"
+    ? lirePdf(req, res, next) : next();
 
 router.use(authenticateToken);
 
@@ -41,6 +39,14 @@ const idDe = (req) => {
 
 router.get("/modeles", planification(async (req, res) => {
     res.json({ data: await listeModelesDemandables(req.user) });
+}));
+
+router.get("/catalogue/reglages", requireAdmin, planification(async (req, res) => {
+    res.set("Cache-Control", "no-store").json({ data: await reglagesCatalogue(req.user) });
+}));
+
+router.put("/catalogue/reglages/:code", requireAdmin, planification(async (req, res) => {
+    res.json(await modifierReglageCatalogue(req.user, req.params.code, req.body));
 }));
 
 router.get("/", planification(async (req, res) => {
@@ -59,24 +65,38 @@ router.post("/:id/retirer", planification(async (req, res) => {
     res.json(await retirerDemande(req.user, idDe(req)));
 }));
 
-router.post("/:id/prendre", planification(async (req, res) => {
+router.post("/:id/prendre", traiter, planification(async (req, res) => {
     res.json(await prendreDemande(req.user, idDe(req)));
 }));
 
-router.post("/:id/bloquer", planification(async (req, res) => {
+router.post("/:id/bloquer", traiter, planification(async (req, res) => {
     res.json(await bloquerDemande(req.user, idDe(req), req.body ?? {}));
 }));
 
-router.post("/:id/debloquer", planification(async (req, res) => {
+router.post("/:id/debloquer", traiter, planification(async (req, res) => {
     res.json(await debloquerDemande(req.user, idDe(req)));
 }));
 
-router.post("/:id/refuser", planification(async (req, res) => {
+router.post("/:id/refuser", traiter, planification(async (req, res) => {
     res.json(await refuserDemande(req.user, idDe(req), req.body ?? {}));
 }));
 
-router.post("/:id/delivrer", planification(async (req, res) => {
-    res.json(await delivrerDemande(req.user, idDe(req), req.body ?? {}));
+router.post("/:id/delivrer", traiter, lireSiPdf, planification(async (req, res) => {
+    const frais = req.query.frais_regles;
+    const donnees = Buffer.isBuffer(req.body) ? {
+        mode: "fichier",
+        depot: { contenu: req.body, nom: req.query.nom, type: req.get("Content-Type") },
+        frais_regles: frais === "true" || frais === "false" ? frais === "true" : frais,
+    } : req.body ?? {};
+    res.json(await delivrerDemande(req.user, idDe(req), donnees));
+}));
+
+router.post("/:id/reprendre", traiter, planification(async (req, res) => {
+    res.json(await reprendreDemande(req.user, idDe(req)));
+}));
+
+router.get("/:id/fichier", planification(async (req, res) => {
+    envoyerPieceJointe(req, res, await lirePdfDemande(req.user, idDe(req)));
 }));
 
 export default router;

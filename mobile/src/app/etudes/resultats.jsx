@@ -1,4 +1,4 @@
-// Rôle : liste des semestres publiés, filtrée par année. Rien n'est gardé sur le téléphone.
+// Rôle : Mes notes, par semestre ou par date. Rien n'est écrit sur le téléphone.
 import { useCallback, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -13,8 +13,10 @@ import { parametresPublications, suivreChoix } from '../../etudes/periodesFiltre
 import {
   creditsPublication, datePublication, decisionPublication, lecturePublication, moyennePublication, titrePublication,
 } from '../../etudes/phrasesResultat';
-import { estHorsLigne, estIntrouvable, lirePublications } from '../../etudes/resultatsApi';
+import { ListeEpreuves } from '../../etudes/notesPubliees';
+import { estHorsLigne, estIntrouvable, lireEpreuves, lirePublications } from '../../etudes/resultatsApi';
 import { textesEtudes } from '../../etudes/textes';
+import VuesNotes from '../../etudes/VuesNotes';
 import { TeteSemestre } from '../../etudes/TeteSemestre';
 import { revenirVersApplications } from '../../navigation/applications';
 import { useTheme } from '../../theme';
@@ -46,31 +48,47 @@ function Carte({ publication, tx, langue, onPress }) {
   );
 }
 
+const marqueDe = (vue, choix) => `${vue}:${choix?.idAnnee ?? ''}:${choix?.idPeriode ?? ''}`;
+
 function Corps({ tx, filtre, langue }) {
   const router = useRouter();
   const { couleurs } = useTheme();
   const margeBas = useSafeAreaInsets().bottom;
   const serie = useRef(suivreChoix());
   const choixRef = useRef(null);
+  const vueRef = useRef('semestre');
+  const copieRef = useRef({ marque: '', lignes: [] });
   const [choix, setChoix] = useState(null);
-  const [publications, setPublications] = useState([]);
+  const [vue, setVue] = useState('semestre');
+  const [lignes, setLignes] = useState([]);
   const [meta, setMeta] = useState({ page: 1, limite: 20, total: 0 });
   const [phase, setPhase] = useState('attente');
   const [essai, setEssai] = useState(0);
 
   const lancer = useCallback(async (page, suite) => {
     const ticket = serie.current.nouveau();
-    if (!suite) setPublications([]);
+    const vueDemandee = vueRef.current;
+    const marque = marqueDe(vueDemandee, choixRef.current);
+    const meme = marque === copieRef.current.marque && copieRef.current.lignes.length > 0;
+    if (!suite && !meme) {
+      copieRef.current = { marque, lignes: [] };
+      setLignes([]);
+    }
     setPhase('chargement');
     try {
-      const lot = await lirePublications({ ...parametresPublications(choixRef.current), page });
+      const filtrePage = { ...parametresPublications(choixRef.current), page };
+      const lot = vueDemandee === 'date' ? await lireEpreuves(filtrePage) : await lirePublications(filtrePage);
       if (!serie.current.garde(ticket)) return;
-      setPublications((liste) => (suite ? [...liste, ...lot.publications] : lot.publications));
+      const recues = vueDemandee === 'date' ? lot.epreuves : lot.publications;
+      const suivantes = suite ? [...copieRef.current.lignes, ...recues] : recues;
+      copieRef.current = { marque, lignes: suivantes };
+      setLignes(suivantes);
       setMeta(lot);
       setPhase('pret');
     } catch (erreur) {
       if (!serie.current.garde(ticket)) return;
-      setPublications([]);
+      copieRef.current = { marque, lignes: [] };
+      setLignes([]);
       setPhase(estHorsLigne(erreur) ? 'horsLigne' : estIntrouvable(erreur) ? 'introuvable' : 'echec');
     }
   }, []);
@@ -78,11 +96,19 @@ function Corps({ tx, filtre, langue }) {
   const retenir = (suivant) => {
     choixRef.current = suivant;
     setChoix(suivant);
-    lancer(1, false, true);
+    lancer(1, false);
+  };
+
+  const choisirVue = (suivante) => {
+    if (suivante === vueRef.current) return;
+    vueRef.current = suivante;
+    setVue(suivante);
+    if (choixRef.current) lancer(1, false);
   };
 
   const reessayer = () => {
-    setPublications([]);
+    copieRef.current = { marque: '', lignes: [] };
+    setLignes([]);
     if (choixRef.current) lancer(1, false);
     else {
       setPhase('attente');
@@ -91,14 +117,16 @@ function Corps({ tx, filtre, langue }) {
   };
 
   const suite = meta.page * meta.limite < meta.total;
-  const vide = phase === 'pret' && publications.length === 0;
+  const vide = phase === 'pret' && lignes.length === 0;
+  const parDate = vue === 'date';
+  const ouvrir = (id) => router.push({ pathname: '/etudes/resultat', params: { id: String(id) } });
 
   return (
     <ScrollView
       className="flex-1 bg-fond"
       contentContainerStyle={{ paddingBottom: margeBas + 24, paddingHorizontal: 16, paddingTop: 16, gap: 12 }}
       refreshControl={(
-        <RefreshControl refreshing={phase === 'chargement' && publications.length > 0} onRefresh={() => (choixRef.current ? lancer(1, false) : setEssai((n) => n + 1))} {...couleursRoue(couleurs)} />
+        <RefreshControl refreshing={phase === 'chargement' && lignes.length > 0} onRefresh={() => (choixRef.current ? lancer(1, false) : setEssai((n) => n + 1))} {...couleursRoue(couleurs)} />
       )}
     >
       <FiltreAnneeSemestre
@@ -108,15 +136,17 @@ function Corps({ tx, filtre, langue }) {
         onIndisponible={(erreur) => {
           choixRef.current = null;
           setChoix(null);
+          copieRef.current = { marque: '', lignes: [] };
+          setLignes([]);
           if (estHorsLigne(erreur)) {
-            setPublications([]);
             setPhase('horsLigne');
             return;
           }
           lancer(1, false);
         }}
       />
-      {publications.length === 0 && (phase === 'attente' || phase === 'chargement') ? <SqueletteListe nombre={3} libelle={tx.chargement} /> : null}
+      <VuesNotes vue={vue} tx={tx} onChoisir={choisirVue} />
+      {lignes.length === 0 && (phase === 'attente' || phase === 'chargement') ? <SqueletteListe nombre={3} libelle={tx.chargement} /> : null}
       {phase === 'introuvable' ? <Message>{tx.nonPublie}</Message> : null}
       {phase === 'horsLigne' || phase === 'echec' ? (
         <View className="gap-3">
@@ -126,14 +156,14 @@ function Corps({ tx, filtre, langue }) {
           </Appui>
         </View>
       ) : null}
-      {vide ? <Message>{choix ? tx.videPeriode : tx.vide}</Message> : null}
-      {publications.map((publication) => (
+      {vide ? <Message>{parDate ? tx.videEpreuves : (choix ? tx.videPeriode : tx.vide)}</Message> : null}
+      {parDate ? <ListeEpreuves epreuves={lignes} tx={tx} langue={langue} onOuvrir={ouvrir} /> : lignes.map((publication) => (
         <Carte
           key={publication.id_contexte}
           publication={publication}
           tx={tx}
           langue={langue}
-          onPress={() => router.push({ pathname: '/etudes/resultat', params: { id: String(publication.id_contexte) } })}
+          onPress={() => ouvrir(publication.id_contexte)}
         />
       ))}
       {suite && phase === 'pret' ? (
