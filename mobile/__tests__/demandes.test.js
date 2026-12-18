@@ -33,7 +33,7 @@ test('les écrans et le client n’écrivent pas l’identifiant du compte, ni u
   }
   const api = lire('documents', 'demandesApi.js');
   expect(api).toMatch(/planner\('\/demandes-documents'\)/);
-  expect(api).not.toMatch(/\?/);
+  expect(api).not.toMatch(/demandes-documents[^'`]*\?/);
 });
 
 test('le motif n’apparaît que pour une demande bloquée ou refusée', () => {

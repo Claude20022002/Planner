@@ -31,7 +31,10 @@ export function doublerEcrans(jest, { routeur = {}, parametres = {}, langue = 'f
     Redirect: () => null,
   }));
   jest.doMock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
-  jest.doMock('expo-network', () => ({ getNetworkStateAsync: jest.fn(async () => ({ isConnected: true })) }));
+  jest.doMock('expo-network', () => {
+    const etat = { isConnected: true };
+    return { useNetworkState: jest.fn(() => etat), getNetworkStateAsync: jest.fn(async () => etat) };
+  });
   jest.doMock('react-native-reanimated', () => {
     const { View } = jest.requireActual('react-native');
     const valeur = (v) => ({ value: v, get: () => v, set: () => {} });
