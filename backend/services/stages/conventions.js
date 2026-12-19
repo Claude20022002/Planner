@@ -1,3 +1,4 @@
+import { Op } from "sequelize";
 import { enTransaction } from "../../models/acces.js";
 import { Appartenir, ConventionStage, Filiere, Groupe, OffreStage, TuteurStage, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
@@ -19,6 +20,10 @@ import {
  * Un tuteur appartient à l'entreprise, jamais à Planner : ses coordonnées sont facultatives et ne
  * sortent que par la convention. Une convention d'un autre étudiant répond 404, comme une offre
  * close de STA-01.
+ *
+ * STA-05 : un enseignant voit aussi les conventions dont il est le référent actif, même hors de
+ * ses filières. Hors filière, la vue se limite aux champs du suivi. Signer et refuser restent
+ * réservés à l'administration et au responsable de la filière.
  */
 
 const MESSAGES = {
@@ -42,6 +47,8 @@ const AVEC = [
 
 const introuvable = () => new ErreurMetier("Convention de stage introuvable", 404);
 const enDate = (valeur) => (valeur ? String(valeur).slice(0, 10) : null);
+const compteActif = (user) => Boolean(user?.actif && !user.anonymise_le);
+const nomAffiche = (compte) => (compte ? `${compte.prenom} ${compte.nom}`.trim() : null);
 
 // ── Droits ───────────────────────────────────────────────────────────────
 
@@ -96,7 +103,7 @@ const presenter = (convention) => ({
               telephone: convention.tuteur.telephone,
           }
         : null,
-    etudiant: convention.etudiant ? `${convention.etudiant.prenom} ${convention.etudiant.nom}`.trim() : null,
+    etudiant: nomAffiche(convention.etudiant),
     id_user_etudiant: convention.id_user_etudiant,
     deposee_le: convention.deposee_le,
     signee_le: convention.signee_le,
@@ -107,19 +114,44 @@ const presenter = (convention) => ({
 
 const relire = (id) => ConventionStage.findByPk(id, { include: AVEC });
 
+/** Vue du référent hors filière : les champs du suivi, sans missions, tuteur ni lien de présence. */
+const presenterReferent = (convention) => ({
+    id: convention.id_convention,
+    etudiant: nomAffiche(convention.etudiant),
+    entreprise: convention.entreprise,
+    date_debut: enDate(convention.date_debut),
+    date_fin: enDate(convention.date_fin),
+    statut: convention.statut,
+    filiere: convention.filiere?.nom_filiere ?? null,
+    role_vue: "referent",
+});
+
+const dansSesFilieres = (filieres, idFiliere) => idFiliere !== null && filieres.has(idFiliere);
+
 // ── Lecture ──────────────────────────────────────────────────────────────
 
 /**
- * Liste : l'étudiant ne voit que les siennes ; l'administration toutes ; un responsable de filière,
- * celles de ses filières. Filtres : `statut`.
+ * Liste : l'étudiant ne voit que les siennes ; l'administration toutes ; un enseignant celles de
+ * ses filières et celles dont il est le référent. Ni responsable ni référent : liste vide (200).
+ * Filtres : `statut`.
  */
 export const conventionsVisibles = async (user, { statut } = {}) => {
     const where = {};
+    let filieres = null;
     if (user.role === "etudiant") {
         where.id_user_etudiant = user.id_user;
+    } else if (user.role === "admin") {
+        // toutes
+    } else if (user.role === "enseignant") {
+        const ids = await filieresDuResponsable(user.id_user);
+        filieres = new Set(ids);
+        const ou = [];
+        if (ids.length) ou.push({ id_filiere: ids });
+        if (compteActif(user)) ou.push({ referent_id_user: user.id_user });
+        if (!ou.length) return [];
+        where[Op.or] = ou;
     } else {
-        const droits = await droitsDe(user);
-        if (!droits.tout) where.id_filiere = [...droits.filieres];
+        throw new ErreurMetier("Réservé à l'administration et aux enseignants", 403);
     }
     if (statut) {
         if (!STATUTS_CONVENTION.includes(statut)) throw new ErreurMetier("Statut inconnu", 400, "CONVENTION_INVALIDE");
@@ -133,20 +165,27 @@ export const conventionsVisibles = async (user, { statut } = {}) => {
             ["id_convention", "DESC"],
         ],
     });
-    return conventions.map(presenter);
+    return conventions.map((convention) =>
+        filieres && !dansSesFilieres(filieres, convention.id_filiere) ? presenterReferent(convention) : presenter(convention)
+    );
 };
 
-/** Une convention : son auteur, ou un signataire de sa filière. Tout autre répond 404. */
+/**
+ * Une convention : son auteur, un signataire de sa filière, ou son référent actif (vue limitée
+ * hors filière). Tout autre répond 404.
+ */
 export const detailConvention = async (user, id) => {
     const convention = await ConventionStage.findByPk(id, { include: AVEC });
     if (!convention) throw introuvable();
-    if (convention.id_user_etudiant !== user.id_user) {
-        // Un étudiant ne lit jamais la convention d'un autre : même réponse qu'une convention absente
-        if (user.role === "etudiant") throw introuvable();
-        const droits = await droitsDe(user);
-        if (!peutSigner(droits, convention.id_filiere)) throw introuvable();
-    }
-    return presenter(convention);
+    if (convention.id_user_etudiant === user.id_user) return presenter(convention);
+    // Un étudiant ne lit jamais la convention d'un autre : même réponse qu'une convention absente
+    if (user.role === "etudiant") throw introuvable();
+    if (user.role === "admin") return presenter(convention);
+    if (user.role !== "enseignant") throw new ErreurMetier("Réservé à l'administration et aux enseignants", 403);
+    const filieres = new Set(await filieresDuResponsable(user.id_user));
+    if (dansSesFilieres(filieres, convention.id_filiere)) return presenter(convention);
+    if (compteActif(user) && convention.referent_id_user === user.id_user) return presenterReferent(convention);
+    throw introuvable();
 };
 
 // ── Écriture ─────────────────────────────────────────────────────────────

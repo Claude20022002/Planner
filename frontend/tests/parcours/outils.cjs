@@ -122,4 +122,4 @@ const jourEcole = async () => {
 /** Veille civile du jour de l'école, au moment de l'appel. */
 const hierEcole = async () => plusJours(await jourEcole(), -1);
 
-module.exports = { lireDonnees, seConnecter, scannerCommeMobile, publierMois, supprimerModule, enTeteCsrf, ouvrirClasse, jourEcole, hierEcole };
+module.exports = { lireDonnees, seConnecter, scannerCommeMobile, publierMois, supprimerModule, enTeteCsrf, ouvrirClasse, plusJours, jourEcole, hierEcole };
