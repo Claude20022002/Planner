@@ -13,6 +13,11 @@ const { act, monter } = doublerEcrans(jest, { routeur });
 const stockage = () => { const m = require('@react-native-async-storage/async-storage'); return m.default ?? m; };
 const copie = () => require('../src/alertes/garde');
 
+// Seule Date est simulée : les minuteries restent réelles, pour le montage des écrans
+const MINUTERIES_REELLES = ['nextTick', 'performance', 'queueMicrotask', 'requestAnimationFrame', 'cancelAnimationFrame', 'requestIdleCallback', 'cancelIdleCallback', 'hrtime', 'setImmediate', 'clearImmediate', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'];
+const MIDI = new Date(2026, 11, 18, 14, 30, 0);
+const reglerHorloge = (instant) => jest.useFakeTimers({ now: instant, doNotFake: MINUTERIES_REELLES });
+reglerHorloge(MIDI);
 const MAINTENANT = new Date();
 const il = (heures) => new Date(MAINTENANT.getTime() - heures * 3600 * 1000).toISOString();
 const alerte = (id, extra = {}) => ({ id_notification: id, titre: 'Changement de salle', message: `Salle B${id}.`, type_notification: 'warning', lue: false, lien: '/emploi-du-temps/etudiant', date_envoi: il(1), ...extra });
@@ -42,11 +47,16 @@ const toucher = (rendu, motif) => act(async () => {
 });
 
 beforeEach(async () => {
+  reglerHorloge(MIDI);
   await stockage().clear();
   jest.clearAllMocks();
   routeur.push.mockClear();
   mockDonnees.marquerAlerteLue.mockImplementation(async () => {});
   charger();
+});
+
+afterAll(() => {
+  jest.useRealTimers();
 });
 
 test('à l’ouverture rien n’est marqué lu ; les non lues sont dans Nouvelles, le reste par jour', async () => {
@@ -59,6 +69,16 @@ test('à l’ouverture rien n’est marqué lu ; les non lues sont dans Nouvelle
   expect(texte).toContain('Annonce fictive 7');
   // Le fil a lu 30 annonces au plus
   expect(mockDonnees.chargerAnnonces).toHaveBeenCalledWith(30);
+});
+
+test('à 0 h 30, un élément lu d’il y a une heure est rangé sous Hier', async () => {
+  reglerHorloge(new Date(2026, 11, 18, 0, 30, 0));
+  const ilYaUneHeure = new Date(Date.now() - 3600 * 1000).toISOString();
+  charger({ alertes: [alerte(2, { lue: true, titre: 'Séance relue', date_envoi: ilYaUneHeure })] });
+  const texte = texteEcrit(await monter(ecran()));
+  expect(texte).toContain('Hier');
+  expect(texte).not.toContain('Aujourd’hui');
+  expect(texte.indexOf('Hier')).toBeLessThan(texte.indexOf('Séance relue'));
 });
 
 test('une ligne non lue est lue par TalkBack « Non lue », une ligne lue non', async () => {
