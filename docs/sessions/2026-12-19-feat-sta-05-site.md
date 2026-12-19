@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | STA · Stages et alternance, lot B site |
 | Dossier de travail | `..\travaux-planner\sta-05-site` |
-| Dernier commit | `065ebcf6` |
+| Dernier commit | `695a9d52` |
 
 ## Objectif de la session
 
