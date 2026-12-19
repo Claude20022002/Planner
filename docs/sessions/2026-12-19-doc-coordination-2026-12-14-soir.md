@@ -48,6 +48,7 @@
 3. **MOB-16** : lever le « pas encore » quand Alexis aura répondu sur #508. Cela libère aussi le lot C de STA-05.
 4. **Écrire `PHRASE=` dans `/root/hestim-sauvegarde.conf` sur le Debian**, pour que `deployer.sh` remarche.
 5. Relire `rapport-ecole.md` (hors du dépôt), puis viser les plans d'IAG-02 et d'EDT-09 et trancher la question 46 d'IAG-02.
+6. **Adresse IP du serveur dans l'historique public** (retirée de l'arbre par #572) : réécrire l'historique ou non, et ajouter ou non une règle d'adresse IP à `verifier-sensible` (plan court). Proposition : ne pas réécrire (le nom `iplanner.fr` donne déjà l'adresse), ajouter la règle.
 
 ## Reste à faire, dans l'ordre
 
