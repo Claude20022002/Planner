@@ -12,6 +12,8 @@ Ce plan reprend le brouillon du 5 décembre. Il corrige trois points arrêtés d
 
 **Corrigé le 9 déc.** d'après la relecture du coordinateur et deux décisions du chef du 7 déc. : **A** : **hors du studio, rien ne change** (sur un mois publié, une séance annulée, déplacée ou remplacée depuis les écrans actuels reste publiée et notifiée aussitôt) ; **B** : une séance **créée** depuis l'écran actuel sur un mois publié est **publiée aussitôt**, enseignant et étudiants prévenus. Le plan ne dit plus que les modifications « suivent la même règle à l'étape 9 » ; **l'étape 9 passe avant l'étape 3** ; les deux gestes de « Retirer de la grille » et de « Placer » sont revus (question 28) ; la séance qui change de mois est réglée (question 29).
 
+**Repris le 12 déc.** (mission « planification assistée », lot 2) : l'**écran du studio** est refait dans le § 4 (zones, geste pas à pas, équivalent clavier de chaque geste, états), d'après l'étude 20 (#447, analyse écrite seulement) ; le **réarrangement local** (E7) devient celui d'IAG-02 : il entre dans le lot **comme un groupe** que la personne garde, ajuste ou annule (champs `groupe` et `revue` de la carte, liste de ce qu'il ne touche jamais seul) ; les décisions A et B du 7 déc. et l'ordre des étapes 1, 2, 9, 3 **ne changent pas**. Questions 31 à 38 ajoutées. Le § 9 finit par le plus petit premier pas codable.
+
 Sources de cadrage : la [vision d'ensemble](studio-planification.md) ; [`regles-interface.md`](../../plan/regles-interface.md) (RI-01 à RI-59) ; **EDT-03** (plan d'explication des conflits, `docs/conception/emploi-du-temps/edt-03-explication-conflits.md`, **sur la branche `feat/edt-03-explication-conflits`, pas encore sur `main`** : le plan l'attend avant tout code) ; [ADM-01](../administration/adm-01-roles-habilitations.md) (avenant des douze rôles) ; `docs/plan/decisions.md` (5 déc., « Studio de planification, entrées du plan d'EDT-09 » ; 6 déc., ligne EDT-09 du coordinateur).
 
 ## 1. Objet et critère de « terminé »
@@ -87,7 +89,7 @@ Les **questions 1 à 23 de la [vision](studio-planification.md#63-questions-au-c
 | V2 | Appliquer = construction ou publication (vision, question 2) | **construction** : `planning.ecrire` à la portée de chaque séance du lot | **Acceptée (7 déc.)** | E3 |
 | V3 à V17 | Voir la vision, § 6.3, questions 3 à 17 (génération en lot, publication du studio, série ou date, CM et descendants, forçage, droit de l'assistant, verrou, historique, concurrence, contraintes, menu, test, chiffres arabes) | les propositions de la vision | **Acceptées (7 déc.)**, sauf **12** (modèles de contraintes) et **16** (planificateurs testeurs), ouvertes | selon la ligne |
 | 18 | **Un seul évaluateur**, partagé entre le navigateur et le serveur : où vit-il, et comment refondre `validerAffectation` sans la casser ? (vision, § 3.5) | `shared/planning/verdict/` (le dépôt a déjà `shared/`) : un module pur, sans accès à la base, qui lit un **jeu de données** et rend les violations avec les mêmes codes que `validerAffectation`, **que celle-ci appelle elle-même** après avoir chargé ses données. **Étape 1 : tests de caractérisation de `validerAffectation`, un par code, sur le comportement actuel ; la refonte n'a lieu qu'une fois ces tests verts.** Repli : si la refonte dépasse une étape M, second module et test de parité (le plan le réécrit alors) | | E1, E2 |
-| 19 | **Combien de données charger pour une semaine ?** | seulement ce que le verdict lit : séances de la semaine et de la ressource, salles, indisponibilités, plages, événements, effectifs ; **sans coordonnées ni données de contact**. Le poids est mesuré en E1 et écrit dans la PR ; au-delà d'un seuil fixé après mesure, chargement par vue | | E1 |
+| 19 | **Combien de données charger pour une semaine ?** | seulement ce que le verdict lit : séances de la semaine et de la ressource, salles, indisponibilités, plages, événements, effectifs ; **sans coordonnées ni données de contact** ; **et, par séance, un indicateur « modifiable » calculé par le serveur, avec sa raison** (appel commencé, demande de report en cours, hors de la portée du compte, verrouillée) : le navigateur ne connaît ni l'appel ni les demandes de report, et ne doit pas les connaître ; la raison est un **code**, jamais un détail personnel. Le poids est mesuré en E1 et écrit dans la PR ; au-delà d'un seuil fixé après mesure, chargement par vue | | E1 |
 | 20 | **Garder FullCalendar pour la grille, sous la contrainte d'un seul arrêt de tabulation (RI-17) ?** | oui pour le rendu et le glisser (`interaction`, sans dépendance nouvelle) ; une **couche clavier** de Planner : un seul `tabindex` dans la grille, flèches entre séances, mode déplacement. Les créneaux se montrent en **événements d'arrière-plan**. Si E4 montre que la couche ne tient pas, la question revient avec une grille propre en CSS | | E4 |
 | 21 | **Valeur des 5 commandes visibles** | celles du § 3.15 de la vision ; vérifiées par le test de cinq planificateurs avant le code d'E4 | | E4 |
 | 22 | **Arabe** : RI-28 (bloquante) demande l'arabe pour tout texte ajouté ; l'application n'a pas d'arabe (UIX-04) | **les textes du studio sont écrits en français, anglais et arabe** dans leurs fichiers dès E2 ; l'affichage de droite à gauche et la police arabe viennent avec UIX-04, mais le studio n'utilise que des propriétés logiques et règle `direction` de FullCalendar | | E2 |
@@ -99,6 +101,14 @@ Les **questions 1 à 23 de la [vision](studio-planification.md#63-questions-au-c
 | 28 | **Retirer de la grille, et placer une séance « à reprogrammer » : quels gestes ?** (revu le 9 déc. : le report « plus tard » ne peut pas servir) | `reporterPlusTard(demande, user)` exige une **demande de report en attente** et **notifie et publie aussitôt** : il ne peut pas servir dans un lot. **Retirer** : une carte **`retirer`** (sixième type) ; à « Appliquer », `lots.js` écrit le statut `a_reprogrammer`, date et créneau d'origine gardés, **sans demande ni notification** ; refusé si une demande de report est en cours sur la séance. **Placer** : une séance « à reprogrammer » **sans demande** (retirée par le studio) se place par une carte `placer` du lot ; une séance « à reprogrammer » **avec demande** (report « plus tard ») se place par **`reprogrammer`**, hors lot : la demande passe « à confirmer », l'enseignant confirme, la séance ne bouge qu'alors. Écrire cette dernière par `enregistrerSeance` sauterait sa confirmation et laisserait la demande bloquée | | E5 |
 | 29 | **Une séance déplacée dans le studio d'un mois publié vers un mois jamais publié (ou l'inverse) : quel mois décide ?** (vision, question 29) | **tant qu'elle a une ligne publiée, l'enseignant lit cette ligne**, où qu'elle soit allée ; sans ligne, le mois actuel décide ; le studio prévient à l'application quand une séance passe d'un mois non publié à un mois publié ; le résumé de publication lie les deux mois d'un déplacement | | E9, E6 |
 | 30 | **Un geste depuis un écran actuel (liste des séances, report, imprévu) sur une séance qui porte un changement du studio appliqué mais non publié : que fait-il ?** `publierSeance` écrit la séance telle qu'elle est en travail : le geste publierait en passant le changement du studio. Aucune décision ne couvre ce cas (vision, question 30) | **refuser le geste**, avec la raison : « Cette séance a un changement du studio non publié : publiez-le ou modifiez-la dans le studio » et un lien vers le studio. Autre choix : **publier l'état de travail** (changement du studio compris), le message disant l'état complet. Un troisième (publier seulement le geste, sur la ligne publiée) est écarté : il faudrait recomposer une ligne qui n'a jamais existé en travail | | E9 |
+| 31 | **Pourquoi la maquette de la vision a-t-elle été écartée, et quelles captures ou vidéos le chef veut-il qu'on lise ?** Le dépôt n'a que l'analyse écrite (#447) ; le motif du refus n'est écrit nulle part. | **demander au chef** : (a) ce qui ne convenait pas (disposition, densité, couleurs, nombre de commandes, autre) ; (b) les captures et les vidéos à lire, **déposées hors dépôt** et **décrites en mots** dans la fiche de session. En attendant, la présente disposition (bandeau, « À placer », grille, volet à trois onglets) est une proposition, facile à changer : elle ne fige ni fichier ni schéma | **Chef, 12 déc. : voir « Ce que le chef veut voir ».** | E2 |
+| 32 | **Où mettre le volet : à droite en trois onglets (Lot, Problèmes, Assistant), ou en bas ?** | **à droite**, repliable : la grille garde sa hauteur (8 h 30 à 18 h 30 tient sans défiler) et le volet reste lisible à côté ; en bas, il mangerait la hauteur | **Tranché par le coordinateur, 12 déc.** | E2 |
+| 33 | **Le réajustement après un dépôt est-il automatique, ou sur demande ?** | **automatique quand les seuls bloquants sont des conflits entre séances modifiables** (c'est la consigne du chef du 9 déc.), **toujours visible, annulable en un geste, jamais écrit avant « Appliquer »** ; un bouton « Réarranger autour » reste dans le menu de la séance pour le recalculer ou pour partir d'un créneau impossible |  | E7 |
+| 34 | **« Appliquer » avec des réajustements non relus** : l'interdire, ou le permettre en le disant ? | **le permettre en le disant** (« dont 3 à vérifier ») : forcer à tout relire ralentit sans rien protéger, puisque rien n'est publié avant « Publier » ; **« Publier » rappelle le compte** s'il en reste | **Tranché par le coordinateur, 12 déc.** | E3, E7 |
+| 35 | **Ordre des étapes : amener le réarrangement (E7) avant « À placer » et le verrou (E5) ?** Le chef attend « l'IA réajuste » ; IAG-02 (étape 5) dépend d'E3 et E7. | **Décidé par le chef le 12 déc. : oui.** Ordre 1, 2, 9, 3, 4, **7**, 5, 6, 8. E7 n'a besoin ni du verrou ni de « À placer ». | | ordre |
+| 36 | **Raccourcis : mêmes touches pour le studio et pour l'assistant ?** | **oui, un seul jeu** (tableau du § 4) ; touches simples **seulement dans la liste du lot** (WCAG 2.1.4) ; aucune combinaison Ctrl+Alt ; feuille Ctrl+/ | **Tranché par le coordinateur, 12 déc.** | E4 |
+| 37 | **Un report s'accompagne toujours d'une autre disponibilité** (chef, 12 déc.) : que devient le report « plus tard » ? | le studio propose aussitôt des créneaux **sans conflit** pour le groupe, l'enseignant et la salle, classés du moins au plus dérangeant, avec ce que chacun déplace ; la séance quitte son créneau et prend le nouveau **dans le même geste**. **Le report « plus tard » ne reste permis que si aucun créneau sans conflit n'existe** ; la séance garde une date limite et remonte dans Problèmes jusqu'à ce qu'elle soit placée. Même question que la 47 d'IAG-02 : **au chef** | | E3, E7 |
+| 38 | **Quatre temps (Recueillir, Construire, Résultats, Retoucher) : un plan d'accueil, quand ?** (besoin 1 du chef) | **un plan à part, après l'étape 4 du studio** : l'accueil ne se code qu'avec des écrans de préparation et de résultat qui existent ; d'ici là, la page du studio affiche l'état de l'emploi du temps en tête (vision, § 3.1) | **chef** | accueil |
 
 ## 4. Solution
 
@@ -180,7 +190,7 @@ Les services vivent dans `backend/services/planning/studio/`, les routes sous `/
 
 ### Format de la carte de changement (partagé avec IAG-02)
 
-Une carte est un objet JSON sans effet par lui-même. **Une seule enveloppe** pour les propositions du studio et celles d'IAG-02 : le champ **`objet`** dit sur quoi elle porte. **`seance`** : un changement de séance, avec les **six types** ci-dessous (`retirer` met la séance « à reprogrammer » sans demande de report ; l'assistant d'IAG-02 n'en propose pas) ; **`disponibilite`** et **`effectif`** : propositions de l'assistant (disponibilité d'enseignant, effectif de groupe), qui ne passent **ni par `validerAffectation` ni par le lot** et s'appliquent par leur service à « Confirmer » (IAG-02). **Le lot n'accepte que `objet = seance`.** Pour une carte `disponibilite` ou `effectif`, `type`, `seance` et `apres` portent la même forme réduite à leur objet (définie dans IAG-02).
+Une carte est un objet JSON sans effet par lui-même. **Une seule enveloppe** pour les propositions du studio et celles d'IAG-02 : le champ **`objet`** dit sur quoi elle porte. **`seance`** : un changement de séance, avec les **six types** ci-dessous (`retirer` met la séance « à reprogrammer » sans demande de report ; l'assistant d'IAG-02 n'en propose pas) ; **`disponibilite`** et **`effectif`** : propositions de l'assistant (disponibilité d'enseignant, effectif de groupe), qui ne passent **ni par `validerAffectation` ni par le lot** et s'appliquent par leur service à « Appliquer » (IAG-02, question 24). **Le lot n'accepte que `objet = seance`.** Pour une carte `disponibilite` ou `effectif`, `type`, `seance` et `apres` portent la même forme réduite à leur objet (définie dans IAG-02).
 
 ```json
 {
@@ -193,11 +203,115 @@ Une carte est un objet JSON sans effet par lui-même. **Une seule enveloppe** po
   "verdict": "possible" | "possible_mais" | "impossible",
   "violations": [ { "code": "conflit_salle", "ressource": "…", "solution": "…" } ],
   "forcable": false,
-  "ecart_au_publie": 1
+  "ecart_au_publie": 1,
+  "groupe": "…",
+  "revue": "a_verifier" | "gardee" | "ajustee" | null
 }
 ```
 
 Une carte porte **tous** les changements d'une séance (`apres` donne les nouvelles valeurs) ; son `type` est le principal, dans l'ordre `deplacer` (date ou créneau), `changer_salle`, `changer_enseignant`. Les `code` sont ceux du catalogue d'EDT-03 ; le texte vient de lui (la raison « une demande de report est en cours » est à y ajouter pour `retirer`). Une carte n'est **jamais appliquée seule** : « Appliquer » envoie les cartes retenues, le serveur **revalide chacune** (patron de `verifierPlace`, `reportDecision.js:27`). Les cartes de l'assistant ajoutent une signature (IAG-02) ; le corps est identique.
+
+### L'écran du studio (repris le 12 décembre)
+
+**Pourquoi cette reprise.** Le chef a écarté le 9 décembre la maquette tirée de la vision et demande un studio **inspiré** de ce qui se fait de plus clair dans les outils du genre, sans rien en copier (le dépôt est public : on reprend l'ordre et la clarté, ni phrase, ni image, ni mise en page reconnaissable). **Ce que cette reprise a lu** : l'analyse écrite de l'étude 20 (#447, `docs/etude-marche/20-analyse-ux-nos.md`, branche `etude/analyse-ux-nos`, pas encore sur `main`). **Ce qu'elle n'a pas** : les captures et les vidéos du chef ni celles de Whissy, qui sont hors du dépôt ; le **motif exact du refus de la maquette** n'est écrit nulle part (question 31). Les choix ci-dessous sont donc **des propositions**, pas une réponse au refus.
+
+**Ce que l'analyse enseigne, dit avec nos mots, et ce que le studio en fait :**
+
+| Leçon (étude 20, § 4 et § 5) | Ce que fait le studio |
+|---|---|
+| La structure suit le parcours du métier | trois zones qui suivent le travail : **Préparer, Construire, Publier** (vision, § 3.1) ; l'état de l'emploi du temps reste en tête |
+| Les problèmes se voient avant le calcul, avec leur nombre, et chaque ligne a son action | onglet **Problèmes (n)** : chaque ligne dit la cause (raison d'EDT-03), la ressource, **une solution**, et porte son bouton (« Voir les créneaux possibles », « Réarranger autour ») |
+| Chaque chiffre a son explication | le résumé du lot dit **quoi, combien, pourquoi** ; une séance non placée porte sa raison ; l'écart au publié se lit |
+| L'assistant propose, la personne décide ; il ne masque pas les données | volet **à côté** de la grille, jamais par-dessus ; il propose des changements que l'on garde, ajuste ou annule |
+| La confiance se travaille | le studio dit au bon moment ce qui part chez le fournisseur d'IA et ce qui n'en part jamais (IAG-02, § 4) |
+| *Limite relevée par l'étude* : un conflit signalé par la seule couleur exclut les personnes daltoniennes | **icône et mot** sur chaque état (RI-20) ; la couleur n'est qu'un renfort |
+| *Limite relevée* : un tableau dense devient illisible | **une densité fixe**, cibles de 24 px au moins dans les cellules, 44 px pour les actions ; pas de réglage de densité (§ 3.15 de la vision) |
+
+**Les zones de l'écran de construction.** Une seule page, quatre zones. **Elle vit dans `<main>` de l'application** (`DashboardLayout.jsx:253`) et sous l'en-tête de l'application, qui est déjà le bandeau de la page : le studio **n'ajoute ni `main` ni `banner`** (axe-core signalerait le doublon). Chaque zone est une **région nommée** (`role="region"` et `aria-label`), les commandes du haut une **barre d'outils** (`role="toolbar"`) :
+
+| Zone | Contenu | Repère |
+|---|---|---|
+| **Bandeau** (haut) | état de l'emploi du temps ; la vue (groupe, enseignant, salle) ; semaine précédente et suivante ; **Annuler, Refaire** ; **Appliquer *n* changements** ; **Publier** ; « Plus » | `toolbar` « Commandes du studio » |
+| **À placer (n)** (gauche, repliable) | séances `a_reprogrammer` et séances non placées, chacune avec sa raison ; elle s'efface quand *n* = 0 | région « À placer » |
+| **Grille** (centre) | la semaine ; chaque séance est une carte qui dit son module, son groupe, sa salle, son enseignant et son état (icône et mot) ; **un seul arrêt de tabulation** | région « Grille » |
+| **Volet** (droite, repliable) | trois onglets, **une place pour chaque chose** (avec IAG-02, #504) : **Lot (n)** (changements à la main et **réajustements en groupe**), **Problèmes (n)** (dont « À signaler » de l'assistant), **Assistant** (dialogue et propositions) ; le **lot** montre chaque carte avec son avant et son après, et **les réajustements en groupe** (ci-dessous) | région « Volet » |
+
+Le volet ne passe jamais sur la grille, sauf sous 700 px (vision, § 3.14, tiroir). **F6** et **Maj+F6** passent d'une zone à l'autre ; le focus revient où il était. La barre d'état sous la grille (`role="status"`) annonce le verdict du créneau, le résultat d'un geste et le compte du lot.
+
+**Le geste, pas à pas** (grille, souris ou doigt ; chaque pas a son équivalent clavier dans le tableau suivant) :
+
+1. **Repos.** Chaque séance porte un signe d'état (au repos, modifiée non publiée, en conflit, verrouillée, § 9 bis de l'étude 18). Rien ne bouge.
+2. **Saisie.** On prend la séance (appui sur la séance, ou clic). Elle devient « saisie » : un contour, une icône « prise », le mot **« Saisie »**, et la barre d'état dit « Séance de [module] saisie. Choisissez un créneau. » Les séances **verrouillées** ne se saisissent pas : le cadenas dit pourquoi.
+3. **Survol d'un créneau.** Sous le curseur, ou au pas du clavier, le créneau montre **son verdict, en moins de 400 ms** (RI-51) : coche et « Libre » ; point d'exclamation et « Possible, mais » + la préférence ; croix et la raison courte. Pendant la vérification, « vérification… » (au-delà de 400 ms).
+4. **Conflit.** Sur un créneau impossible, une bulle au focus ou au survol donne **la raison** (EDT-03), **la ressource en cause** et **une solution** (« La salle B14 est libre à 10 h 15 »). Deux issues :
+   - **les seuls bloquants sont des conflits avec d'autres séances modifiables** (`conflit_enseignant`, `conflit_groupe`, `conflit_salle`) : au dépôt, le studio **réajuste autour** (point 5) ;
+   - **un autre bloquant** (créneau hors régime, enseignant indisponible, salle trop petite, date passée…) : le dépôt est **refusé avec sa raison** ; la séance reste saisie, rien n'est perdu. **Même règle que IAG-02 : refus par défaut, rien n'entre dans le lot.** « Poser quand même (en conflit) » est un **geste à part** (menu de la séance, jamais un bouton du refus), prévu par la vision (§ 3.6) ; la séance posée est marquée en conflit, et « Appliquer » refuse tant qu'un bloquant demeure, sauf forçage justifié.
+5. **Dépôt.** La séance prend sa place **dans le lot** (rien n'est écrit dans les données). **Si le dépôt dérange d'autres séances**, le code (E7, chaîne de profondeur 2) cherche une nouvelle place valide à chacune, avec **le même évaluateur** que le survol. Le résultat entre dans le lot comme **un groupe** : la carte principale (celle que la personne a déposée) et, dessous, **une carte par séance réajustée**, chacune avec **sa raison** (« déplacée parce que M. X était pris à ce créneau »). Chaque carte réajustée porte la marque **« À vérifier »** (icône et mot) et un contour sur la grille. **Rien d'écrit, rien de notifié.**
+6. **Relecture du groupe.** Trois gestes, par carte ou pour tout le groupe : **Garder** (la carte passe à « Gardée »), **Ajuster** (ouvre « Déplacer vers… » sur cette séance, qui devient « Ajustée »), **Annuler** (la modification disparaît ; **si une autre en dépendait, elle est nommée et recalculée** : IAG-02, question 33). Annuler le groupe entier rend l'état d'avant le dépôt. La séance déposée par la personne n'est **jamais** une carte « À vérifier » : c'est son geste.
+7. **Annuler, Refaire.** `Ctrl+Z` et `Ctrl+Maj+Z`, ou les deux boutons du bandeau : un pas à la fois ; **un dépôt avec son groupe est un seul pas**.
+8. **Appliquer.** Le bouton dit combien : « Appliquer 4 changements ». S'il reste des cartes « À vérifier », **la ligne d'état le dit** (« dont 3 à vérifier ») ; **il n'y a pas de fenêtre de confirmation** (RI-07) ; la fin dit « 4 séances déplacées. Annuler ce lot. » en `role="status"`. **Appliquer n'écrit rien en notification et ne publie rien.**
+9. **Publier.** Seul geste qui confirme par une fenêtre, parce qu'il prévient des personnes (§ 3.8 de la vision).
+
+**Chaque geste a son équivalent clavier** (aucune fonction n'est réservée à la souris, RI-17 et RI-50) :
+
+| Geste | Souris ou doigt | Clavier |
+|---|---|---|
+| Entrer dans la grille | clic | **Tab** : un seul arrêt ; puis les flèches vont de séance en séance |
+| Aller à un autre jour ou à une autre heure | clic | flèches ; **Début, Fin** : premier et dernier créneau du jour ; **Page précédente, Page suivante** : semaine précédente et suivante |
+| Saisir | appui ou clic | **Espace** ou **Entrée** sur la séance |
+| Choisir un créneau | survol | flèches, **un créneau par pas** ; chaque pas annonce le verdict en `role="status"` |
+| Voir la raison d'un refus | bulle au survol | elle s'annonce au pas ; **Maj+F10** ou la touche Menu ouvre le détail et « Voir les créneaux possibles » |
+| Déposer | relâcher ou clic | **Entrée** |
+| Renoncer | glisser hors de la grille | **Échap** |
+| Passer à la zone suivante | clic | **F6**, **Maj+F6** |
+| Menu de la séance | clic droit | **Maj+F10** ou la touche Menu : « Déplacer vers… », « Verrouiller », « Changer de salle », « Réarranger autour », « Historique » |
+| Garder, Ajuster, Annuler un réajustement | boutons de la carte | focus **dans la liste du lot** : **G**, **A**, **Suppr** sur la carte ; **Maj+G** et **Maj+Suppr** pour tout le groupe ; **Entrée** ouvre la carte |
+| Annuler, Refaire | boutons | **Ctrl+Z**, **Ctrl+Maj+Z** (au niveau du studio ; dans un champ de saisie, le défaire du champ garde son sens) |
+| Appliquer | bouton | **Tab** jusqu'au bouton du bandeau, puis **Entrée** ou **Espace** (aucun raccourci global) |
+| Palette de commandes | bouton « Plus » | **Ctrl+K** |
+| Feuille des raccourcis | « Plus » | **Ctrl+/** |
+
+**Règle WCAG 2.1.4 (touches simples).** Les lettres **G**, **A** et les touches simples ne valent **que lorsque le focus est dans la liste du lot** ; dans la grille, seules les touches d'un composant (flèches, Espace, Entrée, Échap, Début, Fin, pages) agissent. **Aucun raccourci avec Ctrl+Alt** ; chacun est déclaré par `aria-keyshortcuts` et écrit dans la feuille Ctrl+/. **Un seul jeu de raccourcis** pour le studio et pour l'assistant d'IAG-02 (il ne s'ajoute rien de son côté).
+
+**États de l'écran** (en complément du § 3.12 de la vision, zone par zone) :
+
+| Zone | Première utilisation | Chargement | Vide | Erreur |
+|---|---|---|---|---|
+| **Grille** | une phrase qui dit à quoi sert la page + trois gestes (déplacer, placer, générer) | squelette de grille, `role="status"` ; la grille garde sa taille | « Aucune séance cette semaine pour ce groupe » + « Placer une séance » ou « Générer » | « La semaine n'a pas pu être chargée. Réessayer. » ; **le lot est gardé** (RI-32) |
+| **À placer** | « Rien à placer pour l'instant. » | squelette de liste | la zone **disparaît** | « La liste n'a pas pu être chargée. Réessayer. » ; la grille reste utilisable |
+| **Lot** | « Vos changements apparaîtront ici. Rien n'est enregistré avant « Appliquer ». » | — (le lot est local) | idem | « Appliquer » refusé : la raison, la séance en cause, **le lot est gardé** ; 409 : « La semaine a changé depuis votre ouverture : 2 séances modifiées par une autre personne. Recharger. » |
+| **Problèmes** | « Aucun problème à signaler. » | squelette | idem | « Les problèmes n'ont pas pu être calculés. Réessayer. » |
+| **Réajustement** | — | « Je cherche où placer les séances touchées… » au-delà de 1 s | « Rien n'a besoin de bouger. » | « Je n'ai pas trouvé de place pour [séance] : [raison]. » + ce qu'il faut du planificateur (IAG-02, § 4) |
+
+Les textes passent par la traduction **français, anglais, arabe** (RI-28) ; l'écran est symétrique en `dir="rtl"` (propriétés logiques, RI-59).
+
+**Ce qui part chez le fournisseur d'IA depuis cet écran : rien.** Saisir, survoler, déposer, réajuster, garder, ajuster et annuler **ne font aucun appel externe** : le verdict est calculé dans le navigateur et la chaîne de réajustement est du code (IAG-02, § 4). Seule une phrase écrite dans l'onglet « Assistant » part, après son aperçu.
+
+### Ce que le chef veut voir (12 déc., décrit d'après ses captures)
+
+Réponse à la **question 31** : le studio suit l'**organisation** de celui de nOS, **dans le style de Planner** (charte, composants, vocabulaire). Les captures restent hors du dépôt ; cette liste les remplace, avec nos mots. Elle dit des besoins, jamais une mise en page à recopier. La maquette écartée manquait surtout de ce fil conducteur. **Chaque besoin renvoie à l'étape qui le porte** ; ce qui dépasse le studio de retouche (1 à 5) est **proposé comme étape à ouvrir**, pas décidé.
+
+| Besoin du chef | Où il vit dans ce plan |
+|---|---|
+| 1. **Un fil en quatre temps** : recueillir, construire, résultats, retoucher ; l'accueil dit où en est chacun et reprend là où l'on s'est arrêté | les trois zones **Préparer, Construire, Publier** de la vision (§ 3.1) deviennent quatre : **Recueillir** (données), **Construire** (règles, génération), **Résultats**, **Retoucher** (le studio). **À ouvrir : un plan d'accueil**, après l'étape 4 ; question 38 |
+| 2. **Une barre haute fixe** : temps du fil, assistant, notes, changements en attente (nombre), recherche, export | la barre d'outils du § 4 (déjà : état, vue, Annuler/Refaire, Appliquer *n*, Publier, Plus) **gagne** l'assistant, le compteur et la palette de commandes (Ctrl+K, étape 4) ; **notes** et **export** : **hors des étapes actuelles, à ouvrir** (les notes demandent probablement une migration : au chef) |
+| 3. **Avant de construire** : année passée, import ou saisie ; état par lot de données ; contrôle qui sépare **ce qui bloque** de **ce qui est à savoir**, action sur la ligne | **hors du studio de retouche** : l'étape « Préparer » de la vision et MOT-13c ; **à ouvrir : plan « Recueillir »** ; le studio n'y touche pas |
+| 4. **Les règles en phrases** : chacune se lit en français courant, se modifie, se suspend, montre ce qu'elle coûte | MOT-13c (règles de génération, étape c3, en attente de la question 12) ; le studio **lit** les règles, ne les écrit pas (§ 3.4 de la vision) |
+| 5. **Après le calcul** : quatre indicateurs au plus, puis pourquoi des séances n'ont pas trouvé de place, **groupées par cause**, chacune avec une action ; lecture par groupe, enseignant, salle | `generation-vue-utilisateur.md` (résultat de génération) ; la vue par groupe, enseignant ou salle est celle du bandeau ; **les causes viennent du catalogue d'EDT-03** |
+| 6. **Retoucher** : la grille occupe l'écran ; volet à droite (Lot, Problèmes, Assistant) ; **indicateurs mis à jour pendant le geste** | § 4 « L'écran du studio » ; **nouveau** : une rangée d'indicateurs sous le bandeau (séances en conflit, séances changées, écart au publié) recalculée par le même évaluateur à chaque pas, **annoncée en `role="status"`** ; **portée par l'étape 3** (lot et verdict recalculé à chaque pas) |
+| 7. **Suivi des ajustements** : barre flottante (compte, annuler, tout vider, appliquer) ; détail par changement : avant, après, **origine** (personne ou assistant), **effet mesuré** ; garder ou annuler un à un, ou tout | l'onglet **Lot** et la carte (`origine` existe ; **à ajouter : `effet`** = séances touchées, heures déplacées, conflits créés, calculé par le serveur) ; « Garder » et « Annuler » (**un seul mot, « Annuler »**, celui d'IAG-02) ; **le champ `effet` est écrit à l'étape 7** avec le groupe ; barre de suivi : étape 3 |
+| 8. **L'assistant annonce avant d'agir** ; ses propositions arrivent **dans le même lot** que les gestes à la main | IAG-02 (« L'assistant annonce, puis propose dans le même lot ») ; ici : la même carte et le même onglet |
+| 9. **Confort** : notes sur une séance, plein écran, recherche au clavier, thème clair et sombre, animations réduites | **notes** : à ouvrir (migration probable, au chef) ; palette de commandes (Ctrl+K), plein écran, thèmes et `prefers-reduced-motion` : étape 4 |
+
+#### Le glisser : ce que l'on mesure
+
+- **La séance suit le pointeur sans attendre le serveur** : le verdict est calculé dans le navigateur (400 ms au 95e centile, RI-51) ; aucun aller-retour réseau pendant le geste.
+- **Les créneaux se lisent d'un coup d'œil** : possible, possible avec réserve, impossible, chacun avec une **icône et un mot**, pas la seule couleur (RI-51, RI-52).
+- **À la dépose, la séance se place tout de suite** ; **un refus la ramène à sa place, visiblement, avec sa raison et une solution** (RI-36).
+- **Le mouvement montre où va chaque séance** : ce qui se décale glisse vers sa nouvelle place en **150 à 250 ms** (repère à mesurer) ; **rien ne bouge** si la personne a réduit les animations (`prefers-reduced-motion`), la séance apparaît alors à sa place.
+- **Focus toujours visible**, équivalent clavier de chaque geste (tableau du § 4 ; RI-16, RI-17, RI-19).
+- **Une seule action pleine par zone** : « Appliquer » dans le lot, « Publier » ailleurs ; **le rouge ne sert qu'à retirer** (RI-01, RI-03).
+- **Guides lus avant d'écrire cette partie** : `docs/plan/code-moderne.md` (guides de Chrome pour le site) et les règles d'interface.
 
 ### Déplacer sans glisser (RI-50, RI-19, RI-40)
 
@@ -250,7 +364,7 @@ Le module `backend/services/planning/seancesDeLEnseignant.js` (sœur de `seances
 
 ### Réarrangement local (E7)
 
-Un déplacement impossible (violations `conflit_*`) propose le **plus petit enchaînement** : (1) la séance va à sa place ; (2) pour chaque séance bousculée, chercher une position valide dans la même semaine avec le module d'évaluation partagé ; (3) recommencer une fois. Profondeur 2 au plus ; **au plus N cartes**, N à fixer après mesure ; classées par le plus petit écart au publié. Les cartes montrent **avant et après** ; rien ne s'applique sans « Appliquer ». Ce n'est pas un solveur : si rien n'est trouvé, la raison s'affiche telle quelle.
+Un déplacement dont les seuls bloquants sont des conflits avec d'autres séances modifiables (`conflit_*`) déclenche le **réarrangement local** : (1) la séance va à sa place ; (2) pour chaque séance bousculée, chercher une position valide dans la même semaine avec le module d'évaluation partagé ; (3) recommencer une fois. Profondeur 2 au plus ; **au plus N séances**, N à fixer après mesure ; classées par le plus petit écart au publié. **Depuis le 12 déc. le résultat n'attend plus un geste avant d'entrer dans le lot** : il y entre **comme un groupe** (champs `groupe` et `revue` de la carte), chaque carte réajustée avec **sa raison** et la marque « À vérifier », et la personne **garde, ajuste ou annule** (écran du studio, § 4). Les cartes montrent **avant et après** ; **rien n'est écrit ni notifié avant « Appliquer »**. **Ce que le réarrangement ne touche jamais seul** : séance passée ou du jour, statut `realise`, `annule` ou `a_reprogrammer`, appel commencé, séance verrouillée, séance avec une demande de report en cours, séance hors des droits ou de la portée du compte, **changement d'enseignant**, examens et réservations (liste de IAG-02, question 32). Ce n'est pas un solveur : si rien n'est trouvé, la raison s'affiche telle quelle.
 
 ### Contrat attendu du moteur (E8, décrit ici, écrit par MOT-14)
 
@@ -265,6 +379,7 @@ Le noyau garde son contrat actuel pour la génération. Pour la réorganisation,
 | `backend/services/planning/studio/lots.js` | créé | transaction : droits et portée, concurrence, revalidation, journal, lot inverse ; les six types de carte (`placer` et `retirer` avec E5) ; `retirer` écrit `a_reprogrammer` **sans demande ni notification** et refuse une séance qui a une demande en cours | ≤ 250 |
 | `backend/services/planning/studio/verrou.js` | créé | pose et retrait du verrou, refus d'un geste sur une séance verrouillée | ≤ 120 |
 | `backend/services/planning/studio/local.js` | créé | réarrangement local, profondeur 2 (E7), contrat réutilisable par le noyau (E8) | ≤ 250 |
+| `frontend/src/components/studio-planification/ZonesStudio.jsx`, `VoletLot.jsx`, `CarteReajustee.jsx`, `BarreEtat.jsx`, `FeuilleRaccourcis.jsx` | créés | repères et ordre du focus (F6), volet à trois onglets, carte avec « Garder, Ajuster, Annuler » et la marque `revue`, annonceur `role="status"`, feuille des raccourcis | ≤ 200 chacun |
 | `backend/controllers/studioPlanificationController.js`, `backend/routes/studioPlanificationRoutes.js` | créés | les routes du § 4, `exigerDroit` et `exigerPortee`, limiteur de débit | ≤ 200, ≤ 50 |
 | `backend/services/planning/seances.js` | modifié | accepter une transaction extérieure ; un lot n'appelle pas `notifierChangementSeance` ; `validerAffectation` (`affectationRules.js`) est refondue pour appeler le module partagé (étape 1) | +30 |
 | `backend/services/planning/seancesDeLEnseignant.js` | créé | ligne publiée si la séance en a une, sinon absente si son mois est publié, sinon travail (question 29) ; source rendue ; décide pour l'écran, l'agenda, l'appel et le quiz | ≤ 200 |
@@ -325,7 +440,7 @@ Public d'abord : **le supérieur** (étape 3) — CM, TD, TP, groupes emboîtés
 | RI-51 | verdict dans le navigateur, indicateur au-delà de 400 ms, mesure au 95e centile | E1, E2 |
 | RI-52 | raison, ressource et solution d'EDT-03, annoncées en `role="status"` ; un test par raison | E2 |
 | RI-53 | Ctrl+Z, Ctrl+Maj+Z, boutons visibles, historique de la session lisible | E3, E6 |
-| RI-54 | réarrangement et assistant en cartes ; « Appliquer » ou « Garder tel quel » ; refuser laisse tout en place | E3, E7 |
+| RI-54 | réarrangement et assistant en cartes, **groupe que l'on garde, ajuste ou annule** ; « Appliquer » ; tout annuler laisse tout en place | E3, E7 |
 | RI-55 | brouillon visible en permanence ; résumé avant publication | E6 |
 | RI-56 | cinq commandes visibles au plus ; le reste dans « Plus », clic droit, Ctrl+K | E4 |
 | RI-57 | panneau « À placer (n) » | E5 |
@@ -359,6 +474,8 @@ Aucun pays supposé : jours, créneaux, régimes, fériés et campus viennent de
 - **Parcours Playwright** : glisser à la souris ; au doigt (tablette) ; au clavier ; clic puis clic ; toucher puis toucher (390 px) ; annuler trois gestes ; réseau coupé ; arabe en `dir="rtl"`.
 - **axe-core** : studio, grille et mode déplacement ouverts, à 1 280 px et 390 px ; cibles (`target-size`).
 - **Banc des temps** (`bench/studio/`) : verdict de survol, jeu de données, application d'un lot, sur les deux campus de `mesures.md` ; p50 et p95 ; écrit dans la PR.
+- **Écran et réajustement (12 déc.)** : (a) les repères existent et **F6** parcourt les quatre zones dans l'ordre, le focus revient où il était ; (b) **chaque geste du tableau du § 4 se fait sans souris** (parcours Playwright) ; (c) un dépôt qui crée un conflit avec une autre séance donne **un groupe** : la carte principale + une carte réajustée avec sa raison, **aucune écriture** (compte de lignes avant et après), **aucune notification** ; (d) « Garder », « Ajuster », « Annuler » d'une carte et du groupe ; annuler une carte dont une autre dépend **la nomme** et recalcule ; (e) `Ctrl+Z` défait **le dépôt et son groupe en un pas** ; (f) un bloquant autre qu'un conflit entre séances **refuse le dépôt** avec sa raison et garde la séance saisie ; (g) **chaque exclusion** de la liste de l'E7 (passée, du jour, `realise`, `annule`, `a_reprogrammer`, appel commencé, hors portée, demande en cours, examen, changement d'enseignant) est testée ; (h) **les touches simples sont inactives hors de la liste du lot et dans un champ de saisie** ; (i) états vide, chargement et erreur de chaque zone ; (j) `dir="rtl"` ; (k) un dépôt, un survol et un réajustement **n'appellent aucun service externe** (client d'IA simulé : zéro appel) ; (l) axe-core sans violation sur la page, volet ouvert et fermé.
+- **Glisser et suivi (12 déc.)** : (m) réduction des animations : aucune transition, séance à sa place ; (n) un refus ramène la séance à sa place **et** annonce sa raison ; (o) les indicateurs se mettent à jour à chaque pas, annoncés en `role="status"` ; (p) la barre de suivi compte les changements, avec origine et effet.
 
 ## 9. Étapes de livraison
 
@@ -366,15 +483,28 @@ Chaque étape est une PR de taille M au plus, avec sa fiche de session et **la g
 
 1. **Caractérisation, mesure et contrat** (M) : **tests de caractérisation de `validerAffectation`**, puis module partagé (squelette) et refonte de `validerAffectation` pour l'appeler, `semaine.js`, banc `bench/studio/` ; mesure du verdict et du jeu de données ; **les seuils autres que 400 ms et le poids maximal sont écrits ici**. Si les tests montrent que la refonte dépasse une étape M, repli sur un second module avec test de parité.
 2. **Verdict et raisons** (M) : page du studio en lecture, trois états sur la grille, raisons d'EDT-03, textes en trois langues, propriétés logiques.
-3. **Glisser, lot, « Appliquer »** (M, **après l'étape 9**) : `interaction` en import dynamique, lot, annuler et refaire, `lots.js`, sans publication.
+3. **Glisser, lot, « Appliquer »** (M, **après l'étape 9**) : `interaction` en import dynamique, lot, annuler et refaire, `lots.js`, sans publication ; **rangée d'indicateurs recalculée à chaque pas** et **barre de suivi** (compte, annuler, tout vider, appliquer).
 4. **Clavier, « Déplacer vers… », tactile** (M) : couche clavier, `role="status"`, clic puis clic, toucher puis toucher, palette, axe-core.
 5. **« À placer » et verrou** (M, **migration du verrou seule**) : colonnes, `verrou.js`, `aPlacer.js`, cartes `placer` et `retirer`, proposition de date par `reprogrammer`, panneau, cadenas, génération qui respecte le verrou.
 6. **Historique, annulation d'un lot, écart au publié, résumé de publication** (M) : lot inverse, journal des lots, point « publier ».
-7. **Réarrangement local** (M) : `local.js`, cartes avant et après.
+7. **Réarrangement local** (M, **avant l'étape 5** : réponse du chef du 12 déc., question 35) : `local.js`, cartes avant et après, **groupe et marque `revue`**, gestes Garder, Ajuster, Annuler, exclusions de la liste de l'E7 (question 33). **Sans verrou ni « À placer »** : l'exclusion « verrouillée » est sans objet tant que l'étape 5 n'existe pas ; une séance que le réarrangement ne peut pas placer **reste où elle est et sa raison s'affiche** (elle n'est pas envoyée dans « À placer », qui n'existe pas encore).
 8. **Noyau** (M, après MOT-14 E4) : même contrat branché sur `Deplacements`, mesuré.
 9. **Lectures de l'enseignant et notification à la publication** (M) : `seancesDeLEnseignant.js` (règle par séance, question 29), les lectures du § 4, **`createAffectation` qui publie aussitôt et prévient sur un mois publié (décision B)** ; `updateAffectation`, `deleteAffectation` et les reports **ne changent pas** (décision A) ; la notification des enseignants (**un message par enseignant**) branchée sur la publication actuelle (`publierEdtDuMois`). Le résumé par (filière, mois) de `publication.js` vient avec l'étape 6. **À faire avant l'étape 3** (donc avant la 6) : tant qu'elle manque, « Appliquer » écrirait sans notifier alors que l'enseignant lit encore le travail, et son emploi du temps et son appel changeraient sans qu'il en soit prévenu. Numérotée 9 pour garder les références des autres plans. Elle ne dépend pas du verdict et peut avancer pendant l'étape 2.
 
-**Ordre d'exécution : 1, 2, 9, 3, 4, 5, 6, 7, 8.** Aucun code d'« Appliquer » (étape 3) avant que l'étape 9 soit fusionnée.
+**Ordre d'exécution : 1, 2, 9, 3, 4, 7, 5, 6, 8** (chef, 12 déc. : le réarrangement passe avant « À placer » et le verrou). Aucun code d'« Appliquer » (étape 3) avant que l'étape 9 soit fusionnée.
+
+**Le plus petit premier pas codable** (étape 1, découpée ; aucune interface, aucun changement de comportement) :
+
+| | |
+|---|---|
+| **Objectif** | figer ce que fait `validerAffectation` pour les trois conflits que le studio réajuste, puis poser le module pur qui les évalue, **sans rien changer pour les écrans actuels** |
+| **Fichiers créés** | `backend/tests/studio-planification/caracterisation-valider-affectation.test.js` ; `shared/planning/verdict/index.js` ; `shared/planning/verdict/conflits.js` (conflit d'enseignant, de groupe et de salle sur un jeu de séances en mémoire) ; `backend/tests/studio-planification/verdict-conflits.test.js` |
+| **Fichier modifié** | aucun dans cette PR (`validerAffectation` n'appelle le module qu'à l'étape suivante, après les tests de caractérisation complets) |
+| **Tests** | (1) **caractérisation** : pour chacun de `conflit_enseignant`, `conflit_groupe`, `conflit_salle`, un cas qui le déclenche et un cas voisin qui ne le déclenche pas, sur `validerAffectation` **telle qu'elle est** ; (2) **parité** : sur les mêmes jeux, `shared/planning/verdict` rend **les mêmes codes** ; (3) un créneau qui touche deux séances donne **deux violations**, pas une ; (4) aucune lecture de base dans le module (il reçoit un jeu de données) |
+| **Hors de cette PR** | les autres codes, `semaine.js`, le banc, la page, le réajustement : suivent dans l'étape 1, puis 2 |
+| **Mesure à écrire** | durée du verdict d'un créneau sur un jeu de la taille d'une filière (seuil de 400 ms au 95e centile, RI-51) |
+
+Ce pas est **d'abord un filet de tests** : s'il échoue sur du code existant, c'est que le comportement actuel n'est pas celui que décrit le plan, et le plan se corrige avant tout code.
 
 ## 10. Risques et retour arrière
 
