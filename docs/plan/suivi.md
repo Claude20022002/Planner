@@ -701,7 +701,8 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0121 | DOC-03, avenant 1 : catalogue de l'école, « Autre », délivrance par PDF déposé, guichet ou bulletin, documents soumis au règlement des frais (`doc/doc-03-avenant-1`, plan visé par le chef le 16 déc., `eac6aaf0`) ; lot A (Codex) commité sur `feat/doc-03-avenant-1` (`f1a16734`, fiche `729d8716`), unitaires 1 287/1 287, à pousser ; MySQL dans la CI de la PR | visée |
 | 0122 | VSC-08, avenant 2 : unités d'enseignement, type et date des épreuves, épreuves dans l'instantané de l'étudiant (`doc/vsc-08-avenant-unites-epreuves`, Codex) ; demandé par le chef le 16 déc. ; réservée par le coordinateur le 16 déc. ; **plan visé par le chef le 16 déc.** (`c98e9202`) | visée |
 | 0123 | Questionnaires d'évaluation des enseignements (avenant de QJE-14) : réaffectée le 17 déc. ; d'abord réservée au retour sur une séance, remplacé par décision du chef | réservée |
-| 0124 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
+| 0124 | STA-05, « Mon stage » : remises, fichiers de remise et messages du stage (trois tables additives : RemisesStage, FichiersRemiseStage, MessagesStage ; plan `eafa47e7`, `doc/sta-05-mon-stage`, **visé par le chef le 18 déc.**) ; réservée par le coordinateur le 19 déc., code après VSC-15b | réservée |
+| 0125 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
 
 ## Fonctions
 
