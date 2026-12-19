@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | STA · Stages et alternance, lot A serveur |
 | Dossier de travail | `..\travaux-planner\sta-05-serveur` |
-| Dernier commit | `fc03b3d8` |
+| Dernier commit | `85ab1024` |
 
 ## Objectif de la session
 
@@ -20,6 +20,7 @@ Livrer le lot A de [STA-05 Mon stage](../conception/stages/sta-05-mon-stage.md),
 - `b221f037` — migration 0124, modèles `RemiseStage`, `FichierRemiseStage`, `MessageStage`, registre T-23
 - `ff0d5a14` — services, routes, journal, purge périodique
 - `67063fa0` — tests unitaires et d’intégration (`monStage*.test.js`)
+- `fc03b3d8` — contrat `docs/api/mon-stage.md` et ligne STA-05 du module
 
 Pas d’extraction depuis VSC-15b : le dépôt reprend le même contrat (précondition, reçu, `Range`) dans le service STA.
 
