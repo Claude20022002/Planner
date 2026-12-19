@@ -16,6 +16,7 @@ const BASE_B = "planner_mon_stage_b_test";
 const HOTE_A = "stage-a.planner.test";
 const HOTE_B = "stage-b.planner.test";
 const PDF = Buffer.from("%PDF-1.4\nRapport fictif\n");
+const jour = (decalage) => new Date(Date.now() + decalage * 864e5).toISOString().slice(0, 10);
 let connexionB, ecoleB, serveur, alpha, beta;
 
 const peupler = (ecole) => dansEtablissement(ecole, async () => {
@@ -45,7 +46,7 @@ const signer = async (école) => {
     const creee = await école.etudiant("post", "/api/conventions-stage").send({
         entreprise: "Atelier Fictif", ville: "Rabat", poste: "Développeur",
         missions: "Maintenance d'une plateforme de planning, du back-office à l'API et à ses tests.",
-        date_debut: "2026-03-02", date_fin: "2026-08-31", tuteur: { nom: "Nadia Alaoui" },
+        date_debut: jour(-5), date_fin: jour(20), tuteur: { nom: "Nadia Alaoui" },
     }).expect(201);
     await école.etudiant("post", `/api/conventions-stage/${creee.body.id}/depot`).expect(200);
     await école.admin("post", `/api/conventions-stage/${creee.body.id}/signature`).expect(200);
