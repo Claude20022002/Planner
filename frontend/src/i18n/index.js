@@ -78,6 +78,7 @@ import offresStageFr from './offresStage.fr.js';
 import offresStageEn from './offresStage.en.js';
 import documentsFr from './documents.fr.js';
 import documentsEn from './documents.en.js';
+import documentsAr from './documents.ar.js';
 import rolesFr from './ressources/roles.fr.js';
 import rolesEn from './ressources/roles.en.js';
 import { fr as appelHorsLigneFr, en as appelHorsLigneEn } from './appelHorsLigne.js';
@@ -205,6 +206,7 @@ i18n.use(initReactI18next).init({
             annuaire: annuaireAr,
             conventions: conventionsAr,
             suiviStage: suiviStageAr,
+            documents: documentsAr,
         },
     },
   },

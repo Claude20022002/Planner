@@ -100,6 +100,7 @@ test("le bulletin reprend l'étudiant de la demande et exige le droit VSC-08", a
     const id = await prendre(etudiant, { code_catalogue: "bulletin" });
     const { body: indisponible } = await geste(scolarite, id, "delivrer").expect(409);
     expect(indisponible.code).toBe("BULLETIN_INDISPONIBLE");
+    expect(indisponible).not.toHaveProperty("semestres");
     expect((await etudiant.get(`${BASE}/${id}`).expect(200)).body.etat).toBe("en_cours");
     await geste(scolarite, id, "delivrer", { mode: "guichet" }).expect(400);
     const autreSemestre = await publier("-AUTRE-DOC", [autreEtudiant.user]);
@@ -111,9 +112,18 @@ test("le bulletin reprend l'étudiant de la demande et exige le droit VSC-08", a
     } finally {
         droit.restore();
     }
-    await publier("-DOC-BIS", [etudiant.user]);
+    const second = await publier("-DOC-BIS", [etudiant.user]);
+    const troisieme = await publier("-DOC-TER", [etudiant.user]);
+    const inactif = await publier("-DOC-INACTIF", [etudiant.user]);
+    await ContexteEvaluation.update({ id_publication_active: null }, { where: { id_contexte: inactif.id_contexte } });
     const { body: ambigu } = await geste(scolarite, id, "delivrer").expect(409);
-    expect(ambigu.code).toBe("BULLETIN_CONTEXTE_REQUIS");
+    expect(ambigu).toEqual({
+        message: "Choisissez le semestre du bulletin.",
+        code: "BULLETIN_CONTEXTE_REQUIS",
+        semestres: [semestre, second, troisieme].map(({ id_contexte }) => ({
+            id_contexte, libelle: "S3 · 2030-2031 · Filière fictive",
+        })),
+    });
     const { body } = await geste(scolarite, id, "delivrer", {
         id_contexte: semestre.id_contexte, id_etudiant: autreEtudiant.user.id_user,
     }).expect(200);

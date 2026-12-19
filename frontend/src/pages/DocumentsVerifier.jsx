@@ -91,7 +91,7 @@ export default function DocumentsVerifier() {
     nom === 'type' ? t(`documents.types.${valeur}`, valeur) : nom === 'delivre_le' ? dateLongue(valeur, i18n.language) : String(valeur);
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', py: { xs: 3, md: 6 }, px: 2 }}>
+    <Box component="main" sx={{ minHeight: '100vh', bgcolor: 'background.default', py: { xs: 3, md: 6 }, px: 2 }}>
       <Box sx={{ maxWidth: 720, mx: 'auto' }}>
         <Stack direction="row" spacing={1} sx={{ mb: 2, alignItems: 'center', justifyContent: 'center' }}>
           <VerifiedUser fontSize="small" color="primary" />
@@ -106,6 +106,10 @@ export default function DocumentsVerifier() {
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1, mb: 3 }}>
             {t('documents.verification.sousTitre', { ecole: ecole.nom })}
+          </Typography>
+
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+            {t('documents.demandes.verification')}
           </Typography>
 
           <Box component="form" onSubmit={envoyer} sx={{ mb: 3 }}>
