@@ -39,6 +39,9 @@ import conventionsAr from './conventions.ar.js';
 import suiviStageFr from './suiviStage.fr.js';
 import suiviStageEn from './suiviStage.en.js';
 import suiviStageAr from './suiviStage.ar.js';
+import monStageFr from './monStage.fr.js';
+import monStageEn from './monStage.en.js';
+import monStageAr from './monStage.ar.js';
 import { fr as liensFr, en as liensEn, ar as liensAr } from './liensEcole.js';
 import { LANGUES_ECRITES, directionDe } from './langues.js';
 /**
@@ -143,6 +146,7 @@ i18n.use(initReactI18next).init({
             conventions: conventionsFr,
             documents: documentsFr,
             suiviStage: suiviStageFr,
+            monStage: monStageFr,
             // Les treize rôles (ADM-01) complètent les trois valeurs de compatibilité de fr.js
             roles: { ...fr.roles, ...rolesFr },
         },
@@ -185,6 +189,7 @@ i18n.use(initReactI18next).init({
             conventions: conventionsEn,
             documents: documentsEn,
             suiviStage: suiviStageEn,
+            monStage: monStageEn,
             roles: { ...en.roles, ...rolesEn },
         },
     },
@@ -206,6 +211,7 @@ i18n.use(initReactI18next).init({
             annuaire: annuaireAr,
             conventions: conventionsAr,
             suiviStage: suiviStageAr,
+            monStage: monStageAr,
             documents: documentsAr,
         },
     },
