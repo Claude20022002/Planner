@@ -51,7 +51,7 @@ Règles de structure (`docs/plan/README.md`, § 5) : la page assemble, le hook c
 ```mermaid
 flowchart TB
     U["Navigateurs et téléphones"] -->|HTTPS 443| T["Relais d'entrée du serveur"]
-    subgraph SRV["Serveur de référence : Debian 12, 4 cœurs, 7,6 Gio, 75 Go"]
+    subgraph SRV["Serveur de référence"]
         T --> C["Caddy, sans port public"]
         C --> F["Site"]
         C --> A["API"]

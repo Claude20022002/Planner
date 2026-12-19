@@ -41,14 +41,14 @@ Le tableau ci-dessous donne le **nombre de fonctions** du plan et leur état, te
 
 ```mermaid
 flowchart TB
-    subgraph U["Une installation par école (D-01)"]
+    subgraph U["Une école seule"]
         E1["École A<br/>base A"]
     end
-    subgraph M["Plusieurs écoles, une installation"]
+    subgraph M["Plusieurs écoles"]
         E2["École B<br/>base B"]
         E3["École C<br/>base C"]
     end
-    subgraph H["Instance dédiée dans le pays de l'école"]
+    subgraph H["Instance dédiée"]
         E4["École D<br/>base D"]
     end
     CODE["Même code, mêmes images"] --> U

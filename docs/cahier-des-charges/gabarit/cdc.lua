@@ -10,11 +10,19 @@ function Blocks(blocs)
     if b.t == "CodeBlock" and b.classes:includes("mermaid") then
       local h = pandoc.sha1(b.text)
       local legende = {}
+      -- la légende précède le bloc (lecture sur GitHub) ou le suit
+      local precedent = sortie[#sortie]
       local suivant = blocs[i + 1]
-      if suivant and suivant.t == "Para" and #suivant.content == 1 and suivant.content[1].t == "Emph" then
-        local texte = pandoc.utils.stringify(suivant.content[1])
-        if texte:sub(1, 6) == "Figure" then
-          legende = suivant.content[1].content
+      local source, avant = nil, false
+      local function estLegende(p)
+        return p and p.t == "Para" and #p.content == 1 and p.content[1].t == "Emph"
+          and pandoc.utils.stringify(p.content[1]):sub(1, 6) == "Figure"
+      end
+      if estLegende(precedent) then source, avant = precedent, true
+      elseif estLegende(suivant) then source = suivant end
+      if source then
+        do
+          legende = source.content[1].content
           -- « Figure 8.1 — texte » : le préfixe sert à GitHub ; LaTeX numérote lui-même
           for k, el in ipairs(legende) do
             if el.t == "Str" and el.text == "—" then
@@ -26,7 +34,7 @@ function Blocks(blocs)
               break
             end
           end
-          i = i + 1
+          if avant then table.remove(sortie) else i = i + 1 end
         end
       end
       local image = pandoc.Image(legende, "build/figures/" .. h .. ".png", "fig:", pandoc.Attr("", {}, { width = "100%", height = "80%" }))
@@ -50,4 +58,78 @@ function Header(h)
     end
   end
   return h
+end
+
+-- Une image de légende « Figure 8.1 — texte » (figure du dépôt) : même retrait du préfixe.
+function Figure(f)
+  local inlines = f.caption.long[1] and f.caption.long[1].content or {}
+  for k, el in ipairs(inlines) do
+    if el.t == "Str" and el.text == "—" then
+      local reste = {}
+      for j = k + 1, #inlines do
+        if not (j == k + 1 and inlines[j].t == "Space") then table.insert(reste, inlines[j]) end
+      end
+      if inlines[1] and inlines[1].t == "Str" and inlines[1].text == "Figure" then
+        f.caption.long = { pandoc.Plain(reste) }
+      end
+      break
+    end
+  end
+  return f
+end
+
+-- Largeur des colonnes d'un tableau : proportionnelle à la longueur du texte (moyenne et maximum,
+-- bornés), car les séparateurs du Markdown sont tous égaux et gaspillent la place.
+local function longueur(cellule)
+  return #pandoc.utils.stringify(cellule.contents)
+end
+
+function Table(t)
+  local n = #t.colspecs
+  if n < 2 then return t end
+  local somme, maxi, lignes = {}, {}, 0
+  for i = 1, n do somme[i] = 0; maxi[i] = 0 end
+  local function lire(rangees)
+    for _, r in ipairs(rangees) do
+      lignes = lignes + 1
+      for i, c in ipairs(r.cells) do
+        local l = longueur(c)
+        somme[i] = (somme[i] or 0) + l
+        if l > maxi[i] then maxi[i] = l end
+      end
+    end
+  end
+  lire(t.head.rows)
+  for _, corps in ipairs(t.bodies) do lire(corps.body) end
+  if lignes == 0 then return t end
+  local poids, total = {}, 0
+  for i = 1, n do
+    local moyenne = somme[i] / lignes
+    local p = (moyenne + math.min(maxi[i], 70)) / 2
+    if p < 6 then p = 6 end
+    poids[i] = p
+    total = total + p
+  end
+  for i = 1, n do
+    t.colspecs[i] = { t.colspecs[i][1], poids[i] / total }
+  end
+  return t
+end
+
+-- Un code en ligne long (chemin de fichier) peut se couper après « / », « - », « _ » et « . ».
+local function echapper(s)
+  s = s:gsub("[\\{}$&#^_%%~]", function(c)
+    if c == "\\" then return "\\textbackslash{}" end
+    if c == "^" then return "\\textasciicircum{}" end
+    if c == "~" then return "\\textasciitilde{}" end
+    return "\\" .. c
+  end)
+  return s
+end
+
+function Code(c)
+  if #c.text < 24 then return c end
+  local s = echapper(c.text)
+  s = s:gsub("([/%-%.])", "%1\\allowbreak{}"):gsub("(\\_)", "%1\\allowbreak{}")
+  return pandoc.RawInline("latex", "{\\small\\texttt{" .. s .. "}}")
 end

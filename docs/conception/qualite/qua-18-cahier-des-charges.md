@@ -29,8 +29,8 @@ Lu sur `origin/main` (`0f8d8803`) et sur la branche de coordination du 19 déc. 
 | Besoin du cahier | Source | Remarque |
 |---|---|---|
 | Produit, modules, étapes, EP-1 à EP-19 | [docs/plan/README.md](../../plan/README.md), `docs/plan/modules/*.md`, `docs/plan/decisions.md` | 31 modules ; l'ordre « supérieur d'abord » (21 nov.) |
-| PRD, parcours, design | `docs/prd-par-role.md`, `docs/app-flow.md`, `docs/design-brief.md` (QUA-16, #482) | base des acteurs et des besoins par rôle |
-| Conformité | `docs/conformite.md`, `docs/conformite/` (QUA-17, #485) | loi 09-08, RGPD, ASVS niveau 2 |
+| PRD, parcours, design | `docs/plan/prd-par-role.md`, `docs/plan/app-flow.md`, `docs/plan/design-brief.md` (QUA-16, #482) | base des acteurs et des besoins par rôle |
+| Conformité | `docs/plan/conformite.md`, `docs/conformite/` (QUA-17, #485) | loi 09-08, RGPD, ASVS niveau 2 |
 | Envois sortants | `docs/envois-sortants.md` (QUA-09) | EP-13 |
 | Architecture | `docs/architecture/vue-d-ensemble/` (conteneurs, d'après `docker-compose.yml`), `docs/architecture/*.png` | le reste de `docs/architecture/README.md` date d'octobre (trois tiers) : à ne pas reprendre |
 | Serveur | `docs/recette/serveur-2026-11.md` (profil Debian : 4 cœurs, 7,6 Gio, pas de swap, 75 Go) ; `deploy/vps/docker-compose.vps.yml` (limites mémoire par conteneur) ; `DEPLOIEMENT.md` | `docs/SERVER_PROFILE.md`, cité par la fiche, **n'existe pas** : `serveur-2026-11.md` en tient lieu (question 6) |
@@ -129,9 +129,10 @@ Tous sous le périmètre de la fiche de mission.
 | `docs/cahier-des-charges/01-contexte.md` … `14-glossaire.md`, `A-annexes.md` | créés | une partie par fichier (300 lignes au plus chacun) | 15 fichiers |
 | `docs/cahier-des-charges/figures/*.mmd` | créés | sources Mermaid | 8 fichiers |
 | `docs/cahier-des-charges/figures/*.png` | copiés ou générés (ignorés par git s'ils sont générés) | images | |
-| `docs/cahier-des-charges/gabarit/cdc.tex` | créé | gabarit LaTeX (page de garde, en-têtes, tables, légendes) | 150 lignes |
+| `docs/cahier-des-charges/gabarit/cdc.latex`, `cdc.lua` | créés | gabarit pandoc (le gabarit par défaut demande des paquets absents de MiKTeX) et filtre : figures Mermaid, largeur des tableaux, codes longs | 60 et 110 lignes |
 | `docs/cahier-des-charges/generer.ps1` | créé | chaîne Docker + xelatex, versions d'images épinglées | 100 lignes |
 | `docs/cahier-des-charges/verifier.mjs` | créé | liens, neutralité, somme des limites mémoire | 150 lignes |
+| `docs/cahier-des-charges/etat-modules.mjs`, `figures.mjs` | créés | état des modules tiré du suivi ; extraction des diagrammes | 90 et 30 lignes |
 | `docs/cahier-des-charges/.gitignore` | créé | ignore le PDF, le `.tex`, les images générées | 5 lignes |
 | `docs/conception/qualite/qua-18-cahier-des-charges.md` | créé | ce plan | |
 | `docs/plan/modules/QUA-qualite-docs.md` | modifié | ligne de QUA-18 | 1 ligne |
@@ -218,3 +219,13 @@ Révisions suivantes (hors de cette session) : V1.1 avec E6b ; V1.2 avec l'essai
 - les fichiers de `donnees-terrain\` ;
 - une version en anglais ou en arabe ;
 - une version à destination commerciale (pas de prix : ils sont gelés avec la vente).
+
+## Écarts constatés à la réalisation (19 déc.)
+
+Aucun ne change le périmètre ni une décision du chef.
+
+1. **Gabarit** : `cdc.latex` et `cdc.lua` à la place de `cdc.tex`. Le gabarit par défaut de pandoc charge `footnote`, `bookmark` et d'autres paquets que le MiKTeX du poste n'a pas, et son miroir de paquets est injoignable : le gabarit maison ne charge que des paquets présents.
+2. **Diagrammes** : rendus en **PNG à l'échelle 3** et non en SVG ou PDF : le PDF « ajusté » de Mermaid sortait déformé.
+3. **Ajouts** : `etat-modules.mjs` (tableau de la partie 6 produit à partir du suivi, pour qu'il se tienne à jour) et `figures.mjs`.
+4. **Annexes** : la table des routes d'API prévue n'est pas écrite en V1 (liste en annexe B des variables d'environnement à la place) ; elle viendra en V1.1.
+5. **Liens du § 2** corrigés : le PRD, l'app flow, le design brief et la conformité sont sous `docs/plan/`.

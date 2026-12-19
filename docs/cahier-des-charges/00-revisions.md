@@ -1,6 +1,6 @@
 # Suivi des révisions
 
-Version courante : **1.0** (brouillon, en cours de rédaction)
+Version courante : **1.0** (V1, à relire par le coordinateur)
 
 | Version | Date | Auteur | Changements |
 |---|---|---|---|
