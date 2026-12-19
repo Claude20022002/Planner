@@ -17,6 +17,7 @@
 - **UIX-01a (PR #184 fusionnée, CI verte)** : accueil des applications après connexion, recherche FR/EN et navigation contextuelle par rôle ; conception validée par le chef le 15 novembre. Ce lot ne réalise pas la migration du socle neutre.
 
 - **Site** : React 19, Vite 7, MUI. Les jetons sont dans [la charte](../../../shared/charte/README.md) ; les règles sont dans [regles-interface.md](../regles-interface.md). [DESIGN.md](../../../DESIGN.md) ne fait que renvoyer vers les deux.
+- **Champs au toucher (RI-18)** : le thème pose `min-height: 44` sur `MuiInputBase` sous `@media (pointer: coarse)` ; à la souris, la hauteur MUI reste. Plan court : [fix-uix-champs-44-tactile](../../conception/interface/fix-uix-champs-44-tactile.md).
 - **Textes** : `frontend/src/i18n/fr.js` compte 2 575 lignes ; il existe un `en.js` ; il n'y a pas d'arabe. 133 styles dépendent du sens de lecture, dans 81 fichiers.
 - **Identité de l'école** : migration 0055 et `shared/couleurs.js`. Aucun nom d'école n'est écrit en dur (contrôle CI `scripts/verifier-neutre.mjs`).
 - **Socle neutre** : la conception est fusionnée ([conception-socle-neutre](../../conception/interface/conception-socle-neutre.md)), **aucun code n'est écrit**. La migration 0060 est réservée.
