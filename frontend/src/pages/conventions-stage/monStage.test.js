@@ -81,3 +81,11 @@ test('le site branche le français, l’anglais et l’arabe de Mon stage', () =
     assert.match(index, /monStage: monStageEn/);
     assert.match(index, /monStage: monStageAr/);
 });
+
+test('le titre de la fiche Mon stage ne contient pas le bouton Fermer', () => {
+    const source = sources['MonStage.jsx'];
+    const titre = source.match(/<DialogTitle[\s\S]*?<\/DialogTitle>/);
+    assert.ok(titre, 'DialogTitle introuvable');
+    assert.doesNotMatch(titre[0], /IconButton/);
+    assert.match(source, /<\/DialogTitle>\s*<IconButton/);
+});

@@ -53,10 +53,10 @@ export default function MonStage({ convention, onFermer }) {
     <Dialog open onClose={onFermer} fullWidth maxWidth="md" aria-labelledby="mon-stage-titre">
       <DialogTitle id="mon-stage-titre" component="h2" sx={{ pe: 7 }}>
         {t('monStage.titre')}
-        <IconButton aria-label={t('monStage.fermer')} onClick={onFermer} sx={{ position: 'absolute', insetInlineEnd: 8, top: 8, ...cible }}>
-          <Close />
-        </IconButton>
       </DialogTitle>
+      <IconButton aria-label={t('monStage.fermer')} onClick={onFermer} sx={{ position: 'absolute', insetInlineEnd: 8, top: 8, ...cible }}>
+        <Close />
+      </IconButton>
       <DialogContent dividers>
         {!reseau ? <Alert severity="warning" sx={{ mb: 2 }}>{t('monStage.horsLigne')}</Alert> : null}
         {etat === 'chargement' && !fiche ? (
