@@ -1,0 +1,3 @@
+# Sorties de la génération (le PDF est produit, pas commité : QUA-18, réponse du chef du 19 déc.)
+build/
+*.pdf
