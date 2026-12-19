@@ -154,7 +154,9 @@ const lireCorpsStructure = express.Router().use(
     express.urlencoded({ extended: true, limit: "10mb" }),
 );
 // Les projets lisent leur corps dans le routeur, après authentification et contrôle de la cible.
+const CHEMIN_FICHIER_REMISE_STAGE = /^\/api\/conventions-stage\/\d+\/remises\/(?:rapport|presentation)\/fichier$/i;
 app.use((req, res, next) => (CHEMIN_EVALUATIONS.test(req.path) || CHEMIN_PROJETS_FILIERE.test(req.path) || (req.method === "PUT" && CHEMIN_FICHIERS_EVENEMENT.test(req.path))
+    || (req.method === "PUT" && CHEMIN_FICHIER_REMISE_STAGE.test(req.path))
     ? next()
     : lireCorpsStructure(req, res, next)));
 app.use(parseCookies);

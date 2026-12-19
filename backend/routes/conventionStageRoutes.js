@@ -12,6 +12,7 @@ import {
     signerConvention,
     supprimerConvention,
 } from "../services/stages/conventions.js";
+import remisesStageRoutes from "./remisesStageRoutes.js";
 
 /**
  * Conventions de stage (STA-02, lot 1) :
@@ -27,6 +28,7 @@ import {
 const router = express.Router();
 
 router.use(authenticateToken);
+router.use(remisesStageRoutes);
 
 const idConvention = (req) => {
     const id = Number(req.params.id);
