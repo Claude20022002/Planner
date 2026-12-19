@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | STA · Stages et alternance, lot B site |
 | Dossier de travail | `..\travaux-planner\sta-05-site` |
-| Dernier commit | `90a24cf6` |
+| Dernier commit | `3a44a0a0` |
 
 ## Objectif de la session
 
@@ -33,6 +33,7 @@ Livrer le lot B de [STA-05 Mon stage](../conception/stages/sta-05-mon-stage.md),
 - `e6c3a9d3` — ligne STA-05 du module et fiche de session
 - `6b5afd84` — sha de la fiche du parcours
 - `90a24cf6` — le bouton Fermer sort du titre de la fiche Mon stage
+- `3a44a0a0` — ligne STA-05 du module et fiche de session
 
 Le bouton « Suivi du stage » de STA-02 reste le seul bouton d’une carte signée, pour ne pas casser `conventions.spec.cjs`. Mon stage s’ouvre par le lien « Ouvrir Mon stage ». Les actions suivent les `capacites` du serveur. L’envoi de fichier réutilise `envoyerRenduXHR`. `SuiviStagePublique.jsx` n’est pas modifié. `suivi.md` n’est pas modifié. Signer et refuser restent inchangés : le référent n’y gagne aucun droit.
 
