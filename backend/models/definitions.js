@@ -82,7 +82,7 @@ import ResponsableFiliere from "./ResponsableFiliere.js";
 import RoleCompte from "./RoleCompte.js";
 import PorteeRole from "./PorteeRole.js";
 import { relierHabilitations } from "../services/habilitations/synchro.js";
-import { MediaQuiz, Questionnaire, QuestionQuiz, SessionQuiz, TentativeQuiz, UsageIaQuiz, relierStudio } from "./studio.js";
+import { MediaQuiz, Questionnaire, QuestionQuiz, SectionQuestionnaire, SessionQuiz, TentativeQuiz, UsageIaQuiz, relierStudio } from "./studio.js";
 import { ParticipationJeu, PropositionJeu, SessionJeu, relierSessionsJeu } from "./sessionsJeu.js";
 import { JoueurDirect, ReponseDirect, relierQuizDirect } from "./quizDirect.js";
 import { DocumentBibliotheque, LienBibliotheque, NoteDocument, TelechargementDocument, relierBibliotheque } from "./bibliotheque.js";
@@ -752,6 +752,7 @@ export {
     EvenementFichier,
     OffreStage,
     Questionnaire,
+    SectionQuestionnaire,
     QuestionQuiz,
     MediaQuiz,
     SessionQuiz,
