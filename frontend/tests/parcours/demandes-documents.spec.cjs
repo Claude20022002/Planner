@@ -34,7 +34,7 @@ for (const [role, droits, libelle] of [
 test('un enseignant sans le droit est redirigé', async ({ page }) => {
   await preparer(page, 'enseignant');
   await page.goto('/documents');
-  await expect(page).toHaveURL(/\/dashboard\/enseignant$/);
+  await expect(page).toHaveURL(/\/applications$/);
 });
 
 test('une alerte conserve la destination au login et un détail étranger reste inaccessible', async ({ page }) => {

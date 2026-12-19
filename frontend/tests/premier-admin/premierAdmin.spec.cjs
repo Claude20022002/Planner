@@ -2,7 +2,7 @@
  * Parcours du premier administrateur d'une base neuve (EXP-06) : la commande d'exploitation crée le
  * compte et rend le lien (sortie JSON, gardée en mémoire, jamais écrite) ; la personne choisit son
  * mot de passe, se connecte, configure la double authentification (code calculé depuis la clé
- * affichée en clair), range ses codes de secours, arrive sur son tableau, puis revient avec un code
+ * affichée en clair), range ses codes de secours, arrive sur la grille des applications, puis revient avec un code
  * de secours. Étape 1 du profil « administrateur » de la recette QUA-13.
  */
 const path = require("node:path");
@@ -75,7 +75,7 @@ test("de la commande au tableau de l'administration, double authentification com
   const secours = (await codes.first().textContent()).trim();
   await page.getByLabel("J’ai rangé ces codes en lieu sûr").check();
   await page.getByRole("button", { name: "Continuer" }).click();
-  await expect(page).toHaveURL(/\/dashboard\/admin$/);
+  await expect(page).toHaveURL(/\/applications$/);
 
   // 5. Retour le lendemain : mot de passe puis code (ici un code de secours)
   await context.clearCookies();
