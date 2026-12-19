@@ -16,7 +16,7 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **Décisions du chef de la nuit** ([decisions.md](decisions.md)) : arrivée sur la grille dans tous les cas ; **UIX-14 se conçoit maintenant**, en partant des tâches de chaque rôle ([fiche](missions/uix-14-plan.md)) ; **la pile ADM-01 (lot c) passe à une nouvelle session Claude avec Codex** ([fiche d'équipe](missions/adm-01c-reprise-equipe.md), une seule PR, reprise par le diff de chaque lot). Les deux sessions sont à ouvrir par le chef.
 
-**Fait le 19 déc. (6 h 53)** : démo redéployée sur `d51ccbc`, sans `sans-studylib.yml`, images changées à la main (phrase de sauvegarde absente du Debian, à régler par le chef). Cas réel du solveur mesuré (108 calculs, tous résolus), rapports hors du dépôt. **Ensuite** : E6b sur le serveur (environ 12 h 25). **En attente** : STA-05 (numéro de migration après la fusion de VSC-15b) ; MOB-16 (accord d'Alexis, pas encore obtenu le 19 déc.).
+**Fait le 19 déc. (6 h 53)** : démo redéployée sur `d51ccbc`, sans `sans-studylib.yml`, images changées à la main (phrase de sauvegarde absente du Debian, à régler par le chef). Cas réel du solveur mesuré (108 calculs, tous résolus), rapports hors du dépôt. **E6b en cours** sur le serveur depuis 7 h 23 (720 calculs, fin vers 19 h 45) : aucun changement de la démo ni de n8n d'ici là. **En attente** : STA-05 (numéro de migration après la fusion de VSC-15b) ; MOB-16 (accord d'Alexis, pas encore obtenu le 19 déc.).
 
 ## État au 18 décembre 2026, 22 h 52 (coordinateur)
 
