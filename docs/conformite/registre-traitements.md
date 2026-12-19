@@ -46,6 +46,7 @@
 | T-20 | Sauvegardes | toutes | toutes | 14 jours |
 | T-21 | Prévus, pas encore codés : candidatures, notes, frais, vacataires, familles, santé | — | santé (VSC-14) | à fixer par chaque fonction |
 | T-22 | Projets de filière, équipes et livrables (VSC-15 et VSC-15b) | étudiants ciblés, enseignants, encadrants et gestionnaires habilités | non | dernier jalon + 90 jours, sauf conservation choisie par un gestionnaire habilité |
+| T-23 | Mon stage : remises, reçus et fil (STA-05) | étudiants, référents, scolarité habilitée | non | clôture + 90 jours (visa du 18 déc.) |
 
 ## 2. Le détail
 
@@ -188,6 +189,13 @@ Candidatures (INS-01, plan validé : case « j'ai 18 ans, ou mon représentant l
 - **Conservation**. Clôture au 30e jour après le dernier jalon. Purge par école au 90e jour, avec le projet, les pièces, les équipes et les rendus, y compris leurs octets. Le choix explicite « Garder ce projet » conserve cet ensemble et la clôture s’applique à la date prévue ([visa du 14 déc.](../conception/vie-scolaire/vsc-15b-livrables-equipes.md)). Le gestionnaire peut retirer un brouillon sans jalon. Les données effacées sortent des sauvegardes à la rotation de T-20.
 - **Accès, rectification et effacement**. L’école répond aux demandes d’accès individuel, de correction et d’effacement. La rectification d’équipe et le remplacement du rendu suivent les étapes et les échéances du projet. Un compte désactivé ou anonymisé perd l’accès. Son nom ne figure plus dans la composition d’équipe, et les références techniques et livrables suivent la conservation du projet. L’école examine le contenu et traite tout identifiant personnel restant lors d’une demande d’effacement. Les modèles ci-dessous sont à inclure dans l’export EP-12 avec leurs liens et octets et la portée propre à chaque destinataire.
 
+### T-23 · Mon stage : remises, reçus et fil
+
+- **Finalité et données**. Recueillir le rapport PDF et la présentation PPTX d’un stage, leurs reçus, les échéances et le fil texte entre l’étudiant et le référent — `remisesStage.js`.
+- **Base proposée**, à confirmer par l’école. Art. 4 b de la loi 09-08 et art. 6-1-b du RGPD. Un étudiant mineur possible : pas de donnée réelle avant le contrat, le dossier CNDP et le test d’intrusion.
+- **Destinataires**. L’étudiant de la convention ; le référent assigné et actif ; la scolarité habilitée pour les états et l’attestation papier. Pièces privées dans la base de l’école. Le journal T-02 garde l’action et les identifiants techniques, jamais le texte ni le nom de fichier.
+- **Conservation**. Fichiers, reçus et fil effacés 90 jours après la clôture (visa du chef du 18 déc.). Les échéances restent pour calculer cette clôture. Convention, présences et jalons suivent T-16.
+
 ## 3. Durées décidées le 11 déc.
 
 Ces durées étaient des propositions ; **le chef les a toutes retenues le 11 déc.** Elles ne sont pas encore codées (fonction à créer : [conformite.md](../plan/conformite.md), § 10). L'école les confirme avec son juriste : les obligations d'archives scolaires peuvent imposer plus long.
@@ -210,7 +218,7 @@ Ces durées étaient des propositions ; **le chef les a toutes retenues le 11 d�
 
 ## 4. Table de correspondance : modèle → traitement
 
-Les 116 modèles de `backend/models/` (91 fichiers ; `acces.js`, `definitions.js` et `index.js` n'en définissent pas). Chaque modèle apparaît une fois (vérifié par script, fiche de session). Le nom du fichier est donné quand il diffère du nom du modèle.
+Les 119 modèles de `backend/models/` (92 fichiers ; `acces.js`, `definitions.js` et `index.js` n'en définissent pas). Chaque modèle apparaît une fois (vérifié par script, fiche de session). Le nom du fichier est donné quand il diffère du nom du modèle.
 
 | Traitement | Modèles |
 |---|---|
@@ -234,6 +242,7 @@ Les 116 modèles de `backend/models/` (91 fichiers ; `acces.js`, `definitions.js
 | T-18 | `DemandeIdeeProjet` (stages.js), `IdeeProjet` (stages.js) |
 | T-19 | `DocumentBibliotheque` (bibliotheque.js), `NoteDocument` (bibliotheque.js), `TelechargementDocument` (bibliotheque.js) |
 | T-22 | `ProjetFiliere`, `JalonProjetFiliere`, `CibleProjetFiliere`, `FichierProjetFiliere`, `EquipeProjetFiliere`, `MembreEquipeProjetFiliere`, `RenduProjetFiliere`, `FichierRenduProjetFiliere` |
+| T-23 | `RemiseStage` (remisesStage.js), `FichierRemiseStage` (remisesStage.js), `MessageStage` (remisesStage.js) |
 | aucun | `AnneeUniversitaire`, `Campus`, `ConfigurationEtablissement`, `ContrainteDeclaree`, `Cours`, `CoursComposante`, `Creneau`, `Enseignement`, `EnseignementGroupe`, `Filiere`, `Groupe`, `ParametrePlanning`, `Periode`, `Salle`, `SessionExamenGroupe`, `SessionExamenSalle`, `TrajetCampus`, `ValeurParametre`, `ConflitAffectation`, `ModeleDocument` (documents.js) |
 
 « aucun » : aucune donnée personnelle, sauf l'identifiant d'un compte responsable ou auteur (`Cours.id_responsable`) et l'adresse de réponse de l'école (`ConfigurationEtablissement`).

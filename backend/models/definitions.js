@@ -87,6 +87,7 @@ import { ParticipationJeu, PropositionJeu, SessionJeu, relierSessionsJeu } from 
 import { JoueurDirect, ReponseDirect, relierQuizDirect } from "./quizDirect.js";
 import { DocumentBibliotheque, LienBibliotheque, NoteDocument, TelechargementDocument, relierBibliotheque } from "./bibliotheque.js";
 import { AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve, TuteurStage, ConventionStage, PresenceStage, JalonStage, relierStages } from "./stages.js";
+import { RemiseStage, FichierRemiseStage, MessageStage, relierRemisesStage } from "./remisesStage.js";
 // Documents vérifiables (migration 0094, DOC-01)
 import { ModeleDocument, DocumentDelivre, DemandeDocument, EtapeDemandeDocument, FichierDemandeDocument, ReglageCatalogueDemandeDocument, relierDocuments } from "./documents.js";
 import { JustificatifAbsence, JustificatifSeance, relierJustificatifs } from "./justificatifs.js";
@@ -654,6 +655,7 @@ relierQuizDirect({ Users, SessionQuiz });
 relierBibliotheque({ Users, Cours }); // Bibliothèque reconstruite (migration 0087, BIB-05)
 // Avis de stage, idées de projet (0103, STA-03), anciens élèves (0104, STA-04), conventions (0105, STA-02), présences et jalons (0106, STA-02)
 relierStages({ Users, Filiere, OffreStage });
+relierRemisesStage({ ConventionStage });
 
 // Modèles et registre des documents délivrés (0094, DOC-01)
 relierDocuments({ Users });
@@ -765,6 +767,7 @@ export {
     DocumentBibliotheque, LienBibliotheque, NoteDocument, TelechargementDocument,
     AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve,
     TuteurStage, ConventionStage, PresenceStage, JalonStage,
+    RemiseStage, FichierRemiseStage, MessageStage,
     ModeleDocument, DocumentDelivre, DemandeDocument, EtapeDemandeDocument, FichierDemandeDocument, ReglageCatalogueDemandeDocument,
     JustificatifAbsence, JustificatifSeance,
     ProjetFiliere, JalonProjetFiliere, CibleProjetFiliere, FichierProjetFiliere, modelesEvaluation,
