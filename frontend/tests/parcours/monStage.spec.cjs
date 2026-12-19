@@ -18,6 +18,9 @@ async function verifierAxe(page) {
   })).violations.map(({ id }) => id))).toEqual([]);
 }
 
+/** Un emplacement de remise : le titre Rapport ou Présentation, puis le bloc qui le porte. */
+const emplacement = (fiche, titre) => fiche.getByRole("heading", { name: titre, exact: true }).locator("..");
+
 test("l'étudiant dépose le rapport, relit le reçu, écrit au référent, et la scolarité atteste le papier", async ({ browser }) => {
   const { admin, enseignante, etudiants, motDePasse } = lireDonnees();
   const jour = await jourEcole();
@@ -40,6 +43,7 @@ test("l'étudiant dépose le rapport, relit le reçu, écrit au référent, et l
   await etu.goto("/conventions-stage");
   await carte(etu).getByRole("link", { name: "Ouvrir Mon stage", exact: true }).click();
   const fiche = etu.getByRole("dialog");
+  await expect(fiche.getByRole("heading", { name: "Mon stage", exact: true })).toBeVisible();
   await expect(fiche.getByText("Le suivi, les échanges et les dépôts s’ouvrent une fois la convention signée.")).toBeVisible();
   await fiche.getByRole("button", { name: "Fermer", exact: true }).click();
 
@@ -49,6 +53,7 @@ test("l'étudiant dépose le rapport, relit le reçu, écrit au référent, et l
   expect((await adm.request.post(`/api/conventions-stage/${id}/signature`, { headers: await enTeteCsrf(adm) })).ok()).toBeTruthy();
   const profs = await adm.request.get("/api/enseignants?limit=100");
   const referent = (await profs.json()).data.find((e) => e.user.email === enseignante.email);
+  expect(referent, "l'enseignante des parcours figure dans la liste").toBeTruthy();
   expect((await adm.request.post(`/api/conventions-stage/${id}/referent`, {
     headers: await enTeteCsrf(adm), data: { referent_id_user: referent.id_user },
   })).ok()).toBeTruthy();
@@ -56,13 +61,14 @@ test("l'étudiant dépose le rapport, relit le reçu, écrit au référent, et l
   await etu.reload();
   await carte(etu).getByRole("link", { name: "Ouvrir Mon stage", exact: true }).click();
   await fiche.getByRole("tab", { name: "Dépôts", exact: true }).click();
-  await expect(fiche.getByText("Rapport", { exact: true })).toBeVisible();
-  await fiche.getByRole("button", { name: "Choisir le fichier" }).first().click();
-  await fiche.locator('input[type="file"]').first().setInputFiles({ name: "Rapport.pdf", mimeType: "application/pdf", buffer: PDF });
-  await expect(fiche.getByText(/Rapport\.pdf/)).toBeVisible();
-  await fiche.getByRole("button", { name: "Déposer le fichier", exact: true }).click();
-  await expect(fiche.getByText("Rendu", { exact: true }).first()).toBeVisible();
-  await expect(fiche.getByText(/Rapport\.pdf/)).toBeVisible();
+  const rapport = emplacement(fiche, "Rapport");
+  await expect(rapport.getByText("Rapport", { exact: true })).toBeVisible();
+  await rapport.getByRole("button", { name: "Choisir le fichier", exact: true }).click();
+  await rapport.locator('input[type="file"]').setInputFiles({ name: "Rapport.pdf", mimeType: "application/pdf", buffer: PDF });
+  await expect(rapport.getByText(/Rapport\.pdf/)).toBeVisible();
+  await rapport.getByRole("button", { name: "Déposer le fichier", exact: true }).click();
+  await expect(rapport.getByText("Rendu", { exact: true })).toBeVisible();
+  await expect(rapport.getByText(/Rapport\.pdf/)).toBeVisible();
   await verifierAxe(etu);
 
   await fiche.getByRole("tab", { name: "Échanges", exact: true }).click();
@@ -75,7 +81,9 @@ test("l'étudiant dépose le rapport, relit le reçu, écrit au référent, et l
   await carte(adm).getByRole("link", { name: "Ouvrir Mon stage", exact: true }).click();
   const ficheAdmin = adm.getByRole("dialog");
   await ficheAdmin.getByRole("tab", { name: "Dépôts", exact: true }).click();
-  await ficheAdmin.getByLabel("Date effective de remise").fill(jour);
-  await ficheAdmin.getByRole("button", { name: "Attester la remise papier", exact: true }).click();
-  await expect(ficheAdmin.getByText(/Remise papier attestée/)).toBeVisible();
+  // Le rapport est déjà rendu par fichier : le papier ne reste offert que sur la présentation.
+  const presentation = emplacement(ficheAdmin, "Présentation");
+  await presentation.getByLabel("Date effective de remise").fill(jour);
+  await presentation.getByRole("button", { name: "Attester la remise papier", exact: true }).click();
+  await expect(presentation.getByText("Remise papier attestée.", { exact: true })).toBeVisible();
 });
