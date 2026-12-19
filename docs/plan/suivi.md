@@ -559,7 +559,7 @@ Qui travaille sur quoi, module par module. Tenu par le **coordinateur** ([organi
 
 | Module | Fonction | Agent | Branche ou PR | État | Dernière relecture | Fiche |
 |---|---|---|---|---|---|---|
-| STA | STA-05 lot A, serveur de « Mon stage » (migration 0124, plan visé le 18 déc.) | agent de Cursor (sans éditeur) | `feat/sta-05-serveur`, depuis `bf2d689a`, dossier `sta-05-serveur` | en cours depuis 9 h 25 | 19 déc. (consigne) | boîte `cursor/entree/2026-12-19-0925-sta-05-serveur.md` |
+| STA | STA-05 lot A, serveur de « Mon stage » (migration 0124, plan visé le 18 déc.) | agent de Cursor (sans éditeur) | `feat/sta-05-serveur`, depuis `bf2d689a`, dossier `sta-05-serveur` | lot A commité (`4f51d1e1`) ; relu à 10 h 08 : unitaires 1 350/1 350, intégration 77/78 ; retouche demandée (date en dur dans le test des deux écoles), Cursor relancé | 19 déc., 10 h 08 | boîte `cursor/entree/2026-12-19-0925-sta-05-serveur.md` |
 | QUA | QUA-18 cahier des charges d'ingénieur (Markdown → LaTeX → PDF, besoins matériels mesurés) | Claude, nouvelle session (à ouvrir) | `doc/qua-18-cahier-des-charges` | questions puis plan au visa du chef | 19 déc. (fiche) | [qua-18-cahier-des-charges.md](missions/qua-18-cahier-des-charges.md) |
 | ADM | ADM-01 lot c, reprise de la pile #438 à #445 (droits nommés à portée, route par route) | **équipe** : nouvelle session Claude (intégratrice, c1a, c3b) et Codex (c2a, c2c, c3a, c3d) | `feat/adm-01c-reprise` (à créer depuis `main` à R0) | fiche écrite ; **session à ouvrir par le chef** ; Codex après VSC-15b | 19 déc. 0 h 30 : R0 pas lancé | [adm-01c-reprise-equipe](missions/adm-01c-reprise-equipe.md) |
 | UIX | UIX-14 écrans de chaque rôle, conception seule, par les tâches de chaque rôle | session Claude à ouvrir | `doc/uix-14-ecrans-roles` (à créer) | fiche écrite ; session à ouvrir par le chef | 19 déc. 0 h 30 : pas commencée | [uix-14-plan](missions/uix-14-plan.md) |
@@ -656,7 +656,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0081 | MOT-13b reprise de la pause du vendredi et du samedi après-midi en contraintes déclarées | écrite (`feat/mot-13b-solveur`) |
 | 0082 | QJE-04 : solution vue d'un défi de jeu (contrat des jeux, § 1.0) ; réservée le 10 nov. sous le numéro 0080, renumérotée le 15 nov. (0080 et 0081 prises par MOT-13) | écrite le 18 nov. (`backend/migrations/0082-jeux-solutions.js`), non appliquée |
 | 0083 | STA-01 offres de stage (`OffresStage`), réservée par le coordinateur le 21 nov. ; plan validé par le chef le 26 nov. (devise sans défaut) | écrite (#230), à corriger |
-| 0084 | QJE-14a : migration A (nature, anonyme, sections, sauts, « obligatoire », copie figée, interrupteur `questionnaires_actifs`) ; réservée par le coordinateur le 22 nov. | réservée |
+| 0084 | QJE-14a : migration A (nature, anonyme, sections, sauts, « obligatoire », copie figée, interrupteur `questionnaires_actifs`) ; réservée par le coordinateur le 22 nov. | sur `main` (#555, `a59e5beb`, 19 déc.) |
 | 0085 | QJE-14c : migration B (`ReponsesAnonymes`, `ParticipationsAnonymes`, sans horodatage) ; réservée le 22 nov. | réservée |
 | 0086 | QJE-14e : migration C (`SessionsQuizGroupes`, recopie de `id_groupe`) ; réservée le 22 nov. | réservée |
 | 0087 | BIB-05 : documents, notes, téléchargements de la Bibliothèque reconstruite, avec `uid` ; réservée le 22 nov. ; un deuxième numéro se demande au coordinateur | écrite (`feat/bib-05-modele-stockage`, `5691fe48`), non appliquée |
