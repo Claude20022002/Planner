@@ -121,13 +121,10 @@ const navigationParRole = (user) => {
           // Annonces aux classes : pas d'entrée tant que l'envoi est fermé (lot EC-5), sauf pour le
           // responsable de filière, qui écrit à sa filière même envoi fermé (relecture de A)
           ...(ANNONCES_ENSEIGNANTS_ACTIVES || estResponsable(user) ? [{ key: 'nav.announcements', icon: <Campaign />, path: '/annonces' }] : []),
-          // Offres de stage et conventions : les responsables de filière publient et signent (STA-01, STA-02)
-          ...(estResponsable(user)
-            ? [
-                { key: 'nav.offerStages', icon: <BusinessCenter />, path: '/offres-stage' },
-                { key: 'nav.conventions', icon: <Description />, path: '/conventions-stage' },
-              ]
-            : []),
+          // Offres de stage : les responsables de filière publient (STA-01)
+          ...(estResponsable(user) ? [{ key: 'nav.offerStages', icon: <BusinessCenter />, path: '/offres-stage' }] : []),
+          // Conventions et Mon stage : le responsable signe ; le référent suit les stages qui lui sont assignés (STA-05)
+          { key: 'nav.conventions', icon: <Description />, path: '/conventions-stage' },
           { key: 'nav.timetable', icon: <ViewWeek />, path: '/emploi-du-temps/enseignant' },
           { key: 'nav.myClasses', icon: <Groups />, path: '/mes-classes' },
           { key: 'nav.myQuizzes', icon: <QuizIcon />, path: '/studio-quiz' },

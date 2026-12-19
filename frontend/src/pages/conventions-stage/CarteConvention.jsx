@@ -1,4 +1,4 @@
-import { Alert, Box, Button, Chip, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, Chip, Link, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { dureeEnJours } from '../../../../shared/conventionsStage.js';
 import { localeEcran } from '../../utils/dates';
@@ -12,7 +12,7 @@ const enDate = (valeur) => (valeur ? new Date(`${valeur}T00:00:00`) : null);
  * Les libellés libres (missions, motif, tuteur) restent isolés par `dir="auto"` ; la durée est
  * écrite, jamais portée par une seule couleur. Les actions viennent de la page, selon le rôle.
  */
-export default function CarteConvention({ convention, actions = [], personnel = false }) {
+export default function CarteConvention({ convention, actions = [], personnel = false, onMonStage }) {
   const { t, i18n } = useTranslation();
   const date = (valeur) =>
     enDate(valeur)?.toLocaleDateString(localeEcran(i18n.language), { day: 'numeric', month: 'short', year: 'numeric' }) ?? null;
@@ -64,8 +64,8 @@ export default function CarteConvention({ convention, actions = [], personnel = 
         </Alert>
       ) : null}
 
-      {actions.length > 0 && (
-        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 2 }}>
+      {(actions.length > 0 || onMonStage) && (
+        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 2 }} alignItems="center">
           {actions.map((action) => (
             <Button
               key={action.label}
@@ -78,6 +78,18 @@ export default function CarteConvention({ convention, actions = [], personnel = 
               {action.label}
             </Button>
           ))}
+          {onMonStage ? (
+            <Link
+              href="#mon-stage"
+              onClick={(evenement) => {
+                evenement.preventDefault();
+                onMonStage(convention);
+              }}
+              sx={{ minHeight: 44, display: 'inline-flex', alignItems: 'center' }}
+            >
+              {t('monStage.ouvrir')}
+            </Link>
+          ) : null}
         </Stack>
       )}
     </Box>
