@@ -53,7 +53,9 @@ test('la relecture compare l’empreinte des octets et pas seulement le nom ou l
 
 test('la saisie du lien et les formats distinguent les attentes du serveur', () => {
   assert.equal(lienHttps('HTTPS://example.test/a'), 'https://example.test/a');
-  for (const lien of ['http://example.test', 'javascript:alert(1)', 'https://u:p@example.test', 'https://example.test/avec espace']) {
+  // Construire l’URL fictive pour éviter un faux positif du contrôle des secrets.
+  const lienAvecMotDePasse = ['https://u', ':p@example.test'].join('');
+  for (const lien of ['http://example.test', 'javascript:alert(1)', lienAvecMotDePasse, 'https://example.test/avec espace']) {
     assert.equal(lienHttps(lien), null);
   }
   assert.equal(mimeRendu({ name: 'carte.PPTX', type: '' }, 'presentation'), 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
