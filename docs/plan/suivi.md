@@ -6,6 +6,18 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 19 décembre 2026, 0 h 30 (coordinateur)
+
+**Fusionnées sur `main`** (0 h 12 à 0 h 14, un seul commit chacune, contrôles verts) : **#565** RI-18 (`8f04b44b`), **#556** EXP-02c (`ebb88688`), **#564** DOC-03 lot B (`d51ccbcc`). DOC-03 lot B et RI-18 : **faits**.
+
+**Prêtes pour la PR, à pousser par le chef** : `feat/vsc-15b-livrables-equipes` (VSC-15b, Codex, `6a49f004`, recette refaite sur MySQL : parcours vert sur base neuve, démo complète), vers `main` ; `fix/mob-ab-c-avant-main` (agent de Cursor, `6822ccf4` : `alertes-ecran` qui dépendait de l'heure, œil du mot de passe à 320 px), vers `feat/mob-ab-c`.
+
+**En cours** : **mesure du solveur sur le cas réel** (lancée à 0 h 25, 108 calculs de 60 s au plus, aucun agent lancé pendant ce temps). **En file chez l'agent de Cursor** : `fix/uix-arrivee-grille` (un compte arrive toujours sur la grille des applications, plan visé `9ea3cdb6`), après la mesure.
+
+**Décisions du chef de la nuit** ([decisions.md](decisions.md)) : arrivée sur la grille dans tous les cas ; **UIX-14 se conçoit maintenant**, en partant des tâches de chaque rôle ([fiche](missions/uix-14-plan.md)) ; **la pile ADM-01 (lot c) passe à une nouvelle session Claude avec Codex** ([fiche d'équipe](missions/adm-01c-reprise-equipe.md), une seule PR, reprise par le diff de chaque lot). Les deux sessions sont à ouvrir par le chef.
+
+**Après la publication des images de `d51ccbc`** : redéploiement de la démo sans `sans-studylib.yml` (commandes du serveur au chef). **En attente** : STA-05 (numéro de migration après la fusion de VSC-15b) ; MOB-16 (accord d'Alexis, pas encore obtenu le 19 déc.).
+
 ## État au 18 décembre 2026, 22 h 52 (coordinateur)
 
 **Fusionnées dans `feat/mob-ab-c`** (20 h 56, commit de fusion, ordre vérifié) : #552, #558, #553, #554, #562 ; tête `acfd19ae`. Avant #457 (`feat/mob-ab-c` vers `main`) : corriger `alertes-ecran`.
@@ -547,6 +559,10 @@ Qui travaille sur quoi, module par module. Tenu par le **coordinateur** ([organi
 
 | Module | Fonction | Agent | Branche ou PR | État | Dernière relecture | Fiche |
 |---|---|---|---|---|---|---|
+| ADM | ADM-01 lot c, reprise de la pile #438 à #445 (droits nommés à portée, route par route) | **équipe** : nouvelle session Claude (intégratrice, c1a, c3b) et Codex (c2a, c2c, c3a, c3d) | `feat/adm-01c-reprise` (à créer depuis `main` à R0) | fiche écrite ; **session à ouvrir par le chef** ; Codex après VSC-15b | 19 déc. 0 h 30 : R0 pas lancé | [adm-01c-reprise-equipe](missions/adm-01c-reprise-equipe.md) |
+| UIX | UIX-14 écrans de chaque rôle, conception seule, par les tâches de chaque rôle | session Claude à ouvrir | `doc/uix-14-ecrans-roles` (à créer) | fiche écrite ; session à ouvrir par le chef | 19 déc. 0 h 30 : pas commencée | [uix-14-plan](missions/uix-14-plan.md) |
+| UIX | Arrivée sur la grille des applications dans tous les cas (correctif S) | agent de Cursor | `fix/uix-arrivee-grille` (`9ea3cdb6`, plan visé) | consigne en boîte, lancement après la mesure du solveur | 19 déc. 0 h 30 : plan seul | — |
+| MOB | Deux défauts avant #457 (`alertes-ecran` et l'heure, œil à 320 px) | agent de Cursor | `fix/mob-ab-c-avant-main` (`6822ccf4`, vers `feat/mob-ab-c`) | **prête pour la PR** | 19 déc. 0 h 25 : prête | — |
 | PLA | PLA-03b schéma de départ | Claude Code (VS Code, Fable 5.2) | `feat/pla-03b-schema-depart` | plan **validé par le chef** dans sa session (variante R-3) ; code en cours. **Écart du 18 nov.** : trois fichiers modifiés et non commités dans le dossier depuis le 15 nov. (`DEPLOIEMENT.md`, `baseNeuve.test.js`, `contexteEtablissement.test.js`) | 9 déc. : **le chef garde cette branche** (plan du 15 nov., R-3) : à mettre à jour depuis `main` et à finir ; #446 (Qoder) sert de relevé à jour, sans fusion comme plan | [pla-03b](missions/pla-03b.md) |
 | PLA | PLA-06 mesure de D-01 | Codex | #164 (brouillon) | banc adapté, sonde A-2 codée (`1cbdfaa`), 24 tests verts ; relu et poussé ; ensuite recette et séries sur le serveur, par le chef | 15 nov. 14 h 05 : prêt | [pla-06](missions/pla-06.md) |
 | VSC | VSC-01 modèle de données du scolaire (conception C-5, étude d'impact Q-20) | Codex | #215 (`ac930aea`, poussée le 21 nov.) | plan et sept arbitrages validés par le chef ; N7 écrit (C-5 § 2.1 : périodes différentes par classe ; VSC-04 et VSC-08 partagent inscription, barème, résultat) ; **se termine comme conception, puis se gèle sans code** ; fusion après l'avis des groupes A et B | 21 nov. soir : poussée ; attend les avis A et B | [module](modules/VSC-vie-scolaire.md) |
