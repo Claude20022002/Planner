@@ -559,6 +559,7 @@ Qui travaille sur quoi, module par module. Tenu par le **coordinateur** ([organi
 
 | Module | Fonction | Agent | Branche ou PR | État | Dernière relecture | Fiche |
 |---|---|---|---|---|---|---|
+| QUA | QUA-18 cahier des charges d'ingénieur (Markdown → LaTeX → PDF, besoins matériels mesurés) | Claude, nouvelle session (à ouvrir) | `doc/qua-18-cahier-des-charges` | questions puis plan au visa du chef | 19 déc. (fiche) | [qua-18-cahier-des-charges.md](missions/qua-18-cahier-des-charges.md) |
 | ADM | ADM-01 lot c, reprise de la pile #438 à #445 (droits nommés à portée, route par route) | **équipe** : nouvelle session Claude (intégratrice, c1a, c3b) et Codex (c2a, c2c, c3a, c3d) | `feat/adm-01c-reprise` (à créer depuis `main` à R0) | fiche écrite ; **session à ouvrir par le chef** ; Codex après VSC-15b | 19 déc. 0 h 30 : R0 pas lancé | [adm-01c-reprise-equipe](missions/adm-01c-reprise-equipe.md) |
 | UIX | UIX-14 écrans de chaque rôle, conception seule, par les tâches de chaque rôle | session Claude à ouvrir | `doc/uix-14-ecrans-roles` (à créer) | fiche écrite ; session à ouvrir par le chef | 19 déc. 0 h 30 : pas commencée | [uix-14-plan](missions/uix-14-plan.md) |
 | UIX | Arrivée sur la grille des applications dans tous les cas (correctif S) | agent de Cursor | `fix/uix-arrivee-grille` (`9ea3cdb6`, plan visé) | consigne en boîte, lancement après la mesure du solveur | 19 déc. 0 h 30 : plan seul | — |
