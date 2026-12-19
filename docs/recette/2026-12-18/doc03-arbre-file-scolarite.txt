@@ -1,0 +1,71 @@
+- link "Aller au contenu":
+  - /url: "#contenu"
+- navigation "Menu":
+  - text: Planner
+  - img "Planner"
+  - link "Toutes les applications":
+    - /url: /applications
+  - heading "Emploi du temps" [level=2]
+  - list:
+    - listitem:
+      - button "Tableau"
+    - listitem:
+      - button "Emploi du temps"
+    - listitem:
+      - button "Mes examens"
+    - listitem:
+      - button "Offres de stage"
+    - listitem:
+      - button "Documents vérifiables"
+    - listitem:
+      - button "Conventions de stage"
+    - listitem:
+      - button "Avis de stage"
+    - listitem:
+      - button "Idées de projet"
+    - listitem:
+      - button "Anciens élèves"
+    - listitem:
+      - button "Liens de l’école"
+  - button "Applications"
+  - button "PN Prenom2 Nom2 evaluation-1@exemple.test":
+    - text: PN
+    - paragraph: Prenom2 Nom2
+    - text: evaluation-1@exemple.test
+  - group "Langue":
+    - button "Français" [pressed]: FR
+    - button "English": EN
+  - button "Mode sombre"
+  - button "Se déconnecter"
+- banner:
+  - link "Toutes les applications":
+    - /url: /applications
+  - navigation "Applications":
+    - list:
+      - listitem:
+        - link "Applications":
+          - /url: /applications
+      - listitem:
+        - link "Emploi du temps":
+          - /url: /dashboard/etudiant
+  - heading "Documents vérifiables" [level=1]
+  - button "Changer d’espace"
+  - button "Votre compte"
+  - button "Notifications"
+- main:
+  - heading "Documents vérifiables" [level=2]
+  - button "Enregistrer une demande au guichet"
+  - text: État des demandes
+  - combobox "État des demandes Demandes ouvertes": Demandes ouvertes
+  - heading "Convention de stage" [level=2]
+  - paragraph: Prenom4 Nom4 · Bloquée
+  - button "Ouvrir la demande Convention de stage": Ouvrir
+  - heading "Bulletin" [level=2]
+  - paragraph: Prenom6 Nom6 · En cours
+  - button "Ouvrir la demande Bulletin": Ouvrir
+  - heading "Attestation de scolarité" [level=2]
+  - paragraph: Prenom4 Nom4 · En cours
+  - button "Ouvrir la demande Attestation de scolarité": Ouvrir
+  - heading "Bulletin" [level=2]
+  - paragraph: Prenom4 Nom4 · Envoyée
+  - button "Ouvrir la demande Bulletin": Ouvrir
