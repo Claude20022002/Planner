@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | ouverte, R0 pas encore lancé |
+| État | ouverte, R0 pas encore lancé ; **inventaire de R0 fait par Codex le 19 déc.** ([adm-01c-inventaire-r0.md](adm-01c-inventaire-r0.md), lu sur `890e198d` : 152 routes absentes de l'annexe, aucune disparue ; c1 33, c2b 85, c3c 162 routes) : l'intégratrice le vérifie et en tire l'avenant de l'annexe, au visa du chef |
 | Équipe | une **nouvelle session Claude** (intégratrice) et **Codex** (membre) |
 | Modèles recommandés | Claude : le plus capable disponible (Fable 5.2, sinon Opus 5.5). Codex : son modèle le plus fort, effort `xhigh`. Raison : droits et sécurité, sur 399 routes |
 | Attribuée le | 18 déc. 2026, 23 h 57, par le coordinateur ; **décision du chef** : 18 déc., 23 h 54 (« codex et claude dans une nouvelle session »), [decisions.md](../decisions.md) |
