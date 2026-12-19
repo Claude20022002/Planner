@@ -41,12 +41,14 @@ Recopié du [parcours et applications](../parcours-et-applications.md), § 5, va
 | STA-02 | Conventions de stage, tuteur, présence en entreprise, jalons de l'apprentissage | — | 7 | M | STA-01, FOR-01 | lot 1 livré : conventions et tuteur, [plan](../../conception/stages/sta-02-conventions.md), PR #400 fusionnée le 6 décembre (`7b9b0d4f`, migration 0105) ; lot 2 (présence et jalons) à faire, dès que FOR-01 existe |
 | STA-03 | Avis de stage (entreprise, poste, note, photo, consentement) et idées de projet (dont trois proposées par le service d'IA de Planner), venus de StudyLib | — | 3 | M | STA-01, EDT-04 | livrée sur le site : [plan](../../conception/stages/sta-03-avis-idees.md), PR #373 fusionnée le 6 décembre (`f3269747`) ; part mobile prête : PR #411 (avis et idées lus sur l'API interne, photo comprise), en attente de relecture |
 | STA-04 | Anciens élèves : annuaire des diplômés qui l'acceptent, sans aucune coordonnée | — | 7 | M | aucune : l'annuaire ne dépend ni de STA-01 (offres d'emploi) ni de DOC-02 (pastille « diplôme vérifié »), tous deux hors de cette livraison | livrée : [plan](../../conception/stages/sta-04-anciens-eleves.md), PR #399 fusionnée le 6 décembre (`0bed7340`) ; la part mobile attend BIB-10 |
+| STA-05 | Mon stage : déclaration, suivi, échanges, rapport PDF et présentation PPTX | — | 3 | L | STA-02, VSC-15b | lot A serveur en cours sur `feat/sta-05-serveur` : [plan](../../conception/stages/sta-05-mon-stage.md) visé le 18 déc., migration 0124 ; lots site et application ensuite |
 
 ## Critères de « terminé »
 
 - **STA-02** : une convention signée ne se modifie plus ; la présence en entreprise alimente l'assiduité de l'apprenant sans ressaisie. *Première moitié tenue par le lot 1 : une convention signée ne se modifie plus (409 `CONVENTION_SIGNEE`, testé). La seconde attend le lot 2 et FOR-01.*
 - **STA-03** : un avis ne paraît qu'avec le consentement daté de son auteur ; rien d'identifiant ne part à l'IA, et aucun nom d'école n'est dans le prompt ; 404 hors de l'école, avec un test à deux écoles.
 - **STA-04** : une fiche ne paraît qu'avec le consentement daté de son auteur ; la vue ne porte ni coordonnée ni identifiant de compte ; retrait et anonymisation invisibles, avec un test à deux écoles.
+- **STA-05** : l’étudiant d’une convention signée dépose rapport et présentation, relit le reçu après coupure ; le référent lit les contenus ; hors portée, 404 ; purge 90 jours après la clôture.
 
 ## Références
 
