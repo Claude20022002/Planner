@@ -88,7 +88,7 @@ import { JoueurDirect, ReponseDirect, relierQuizDirect } from "./quizDirect.js";
 import { DocumentBibliotheque, LienBibliotheque, NoteDocument, TelechargementDocument, relierBibliotheque } from "./bibliotheque.js";
 import { AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve, TuteurStage, ConventionStage, PresenceStage, JalonStage, relierStages } from "./stages.js";
 // Documents vérifiables (migration 0094, DOC-01)
-import { ModeleDocument, DocumentDelivre, DemandeDocument, EtapeDemandeDocument, relierDocuments } from "./documents.js";
+import { ModeleDocument, DocumentDelivre, DemandeDocument, EtapeDemandeDocument, FichierDemandeDocument, ReglageCatalogueDemandeDocument, relierDocuments } from "./documents.js";
 import { JustificatifAbsence, JustificatifSeance, relierJustificatifs } from "./justificatifs.js";
 import { ProjetFiliere, JalonProjetFiliere, CibleProjetFiliere, FichierProjetFiliere } from "./projetsFiliere.js";
 import {
@@ -765,7 +765,7 @@ export {
     DocumentBibliotheque, LienBibliotheque, NoteDocument, TelechargementDocument,
     AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve,
     TuteurStage, ConventionStage, PresenceStage, JalonStage,
-    ModeleDocument, DocumentDelivre, DemandeDocument, EtapeDemandeDocument,
+    ModeleDocument, DocumentDelivre, DemandeDocument, EtapeDemandeDocument, FichierDemandeDocument, ReglageCatalogueDemandeDocument,
     JustificatifAbsence, JustificatifSeance,
     ProjetFiliere, JalonProjetFiliere, CibleProjetFiliere, FichierProjetFiliere, modelesEvaluation,
     EquipeProjetFiliere, MembreEquipeProjetFiliere, RenduProjetFiliere, FichierRenduProjetFiliere,

@@ -7,7 +7,7 @@
     "icon": "./assets/icon.png",
     "scheme": "iplanner",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#0B0B0D",
+    "backgroundColor": "#0F1A2B",
     "android": {
       "package": "fr.iplanner.app",
       "versionCode": 1,
@@ -56,7 +56,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0B0B0D"
+          "backgroundColor": "#0F1A2B"
         }
       ],
       [

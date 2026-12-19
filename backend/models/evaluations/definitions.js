@@ -24,8 +24,11 @@ export const relierEvaluations = (modeles) => {
             filiere: ["Filiere", "id_filiere"], publicationActive: ["PublicationEvaluation", "id_publication_active"],
         },
         MaquetteEvaluation: { contexte: ["ContexteEvaluation", "id_contexte"], valideePar: ["Users", "validee_par"] },
-        ModuleEvaluation: { maquette: ["MaquetteEvaluation", "id_maquette"], cours: ["Cours", "id_cours"] },
-        EpreuveEvaluation: { module: ["ModuleEvaluation", "id_module"] },
+        ModuleEvaluation: {
+            maquette: ["MaquetteEvaluation", "id_maquette"], cours: ["Cours", "id_cours"], unite: ["UniteEvaluation", "id_unite"],
+        },
+        UniteEvaluation: { maquette: ["MaquetteEvaluation", "id_maquette"] },
+        EpreuveEvaluation: { module: ["ModuleEvaluation", "id_module"], typeEpreuve: ["TypeEpreuveEvaluation", "id_type_epreuve"] },
         InscriptionEvaluation: { contexte: ["ContexteEvaluation", "id_contexte"], etudiant: ["Etudiant", "id_etudiant"] },
         InscriptionModuleEvaluation: {
             inscription: ["InscriptionEvaluation", "id_inscription"], module: ["ModuleEvaluation", "id_module"],
@@ -54,6 +57,7 @@ export const relierEvaluations = (modeles) => {
             publication: ["PublicationEvaluation", "id_publication"], inscription: ["InscriptionEvaluation", "id_inscription"],
             etudiant: ["Etudiant", "id_etudiant"],
         },
+        EpreuvePublieeEvaluation: { resultat: ["ResultatEvaluation", "id_resultat"] },
         ReleveEvaluation: {
             resultat: ["ResultatEvaluation", "id_resultat"], modele: ["ModeleDocument", "id_modele"],
             document: ["DocumentDelivre", "id_document"],

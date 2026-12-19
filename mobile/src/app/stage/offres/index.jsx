@@ -1,205 +1,206 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+// Rôle : offres de stage. Recherche en tête, un bouton Filtres, puis les cartes. Le niveau part au serveur ; le reste se filtre sur le téléphone.
+import { useEffect, useMemo, useState } from 'react';
+import { RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import Ecran, { Message } from '../../../board/Ecran';
-import { chargerOffresStage } from '../../../api/donnees';
-import { filieresDesOffres, offresFiltrees, periodeOffre, prixOffre } from '../../../stage/offres';
-import { CIBLE_TACTILE, creerStyles, useTheme } from '../../../theme';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import Search from 'lucide-react-native/icons/search';
+import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
+import X from 'lucide-react-native/icons/x';
+import { toLocalISODate } from '../../../../../shared/session.js';
+import Ecran from '../../../board/Ecran';
+import { ErreurApi, planner } from '../../../api/client';
+import { ecrireCache, lireCache } from '../../../cache';
+import CarteOffre from '../../../stage/CarteOffre';
+import {
+  cheminOffres,
+  cleCacheOffres,
+  filtrerSurLeTelephone,
+  nombreFiltresActifs,
+  offresDepuisCache,
+  valeursDistinctes,
+} from '../../../stage/offres';
+import { filtrerGardees, useOffresGardees } from '../../../stage/offresGardees';
+import PanneauFiltres from '../../../stage/PanneauFiltres';
+import { useTheme } from '../../../theme';
+import Appui from '../../../ui/Appui';
+import BoutonEntete from '../../../ui/BoutonEntete';
+import Icone from '../../../ui/Icone';
+import EtatLecture from '../../../ui/EtatLecture';
+import { couleursRoue } from '../../../ui/rafraichir';
+import { heure } from '../../../quand';
+import { revenirVersApplications } from '../../../navigation/applications';
 
-/**
- * Offres de stage (STA-01, espace Carrière) : ce que l'école publie pour les étudiants, par filière.
- * La rédaction et la publication restent sur le site, comme les annonces ; l'application lit et
- * ouvre le lien de candidature ou le courriel de contact.
- */
 export default function OffresDeStage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const { couleurs } = useTheme();
-  const styles = useStyles();
   const margeBas = useSafeAreaInsets().bottom;
+  const { ids: gardees, basculer, estGardee } = useOffresGardees();
   const [offres, setOffres] = useState(null);
+  const [catalogue, setCatalogue] = useState(null);
   const [erreur, setErreur] = useState(false);
   const [rafraichit, setRafraichit] = useState(false);
+  const [horsLigne, setHorsLigne] = useState(null);
   const [recherche, setRecherche] = useState('');
-  const [idFiliere, setIdFiliere] = useState(null);
-
-  const charger = useCallback(
-    () =>
-      chargerOffresStage()
-        .then((liste) => {
-          setOffres(liste);
-          setErreur(false);
-        })
-        .catch(() => setErreur(true))
-        .finally(() => setRafraichit(false)),
-    []
-  );
+  const [niveau, setNiveau] = useState(null);
+  const [ville, setVille] = useState(null);
+  const [periode, setPeriode] = useState('toutes');
+  const [gratification, setGratification] = useState('toutes');
+  const [tri, setTri] = useState('recente');
+  const [seulementGardees, setSeulementGardees] = useState(false);
+  const [panneau, setPanneau] = useState(false);
+  const [essai, setEssai] = useState(0);
+  const quand = toLocalISODate();
 
   useEffect(() => {
-    charger();
-  }, [charger]);
+    let actif = true;
+    const chemin = cheminOffres({ niveau });
+    const cle = cleCacheOffres({ niveau });
+    (async () => {
+      try {
+        const recues = (await planner(chemin))?.data ?? [];
+        if (!actif) return;
+        const liste = Array.isArray(recues) ? recues : [];
+        setOffres(liste);
+        setErreur(false);
+        setHorsLigne(null);
+        if (!niveau) setCatalogue(liste);
+        ecrireCache(cle, liste);
+      } catch (erreurRecue) {
+        if (!actif) return;
+        const reseau = erreurRecue instanceof ErreurApi && erreurRecue.code === 'RESEAU';
+        if (reseau) {
+          const stockFiltre = await lireCache(cle);
+          const stockComplet = niveau ? await lireCache(cleCacheOffres()) : null;
+          if (!actif) return;
+          const reprise = offresDepuisCache(stockFiltre, stockComplet, { niveau });
+          if (reprise) {
+            setOffres(reprise.offres);
+            setErreur(false);
+            setHorsLigne(reprise.le);
+            if (!niveau) setCatalogue(reprise.offres);
+            return;
+          }
+        }
+        setHorsLigne(null);
+        setErreur(true);
+      } finally {
+        if (actif) setRafraichit(false);
+      }
+    })();
+    return () => {
+      actif = false;
+    };
+  }, [niveau, essai]);
 
-  const filieres = useMemo(() => filieresDesOffres(offres), [offres]);
-  const visibles = useMemo(() => offresFiltrees(offres ?? [], { recherche, idFiliere }), [offres, recherche, idFiliere]);
-
-  const periode = (offre) => {
-    const p = periodeOffre(offre);
-    if (p.type === 'periode') return t('app.stages.periode', { debut: p.debut, fin: p.fin });
-    if (p.type === 'debut') return t('app.stages.aPartirDu', { debut: p.debut });
-    if (p.type === 'fin') return t('app.stages.jusquAu', { fin: p.fin });
-    return null;
+  const sourcePuces = useMemo(() => catalogue ?? offres ?? [], [catalogue, offres]);
+  const niveaux = useMemo(() => valeursDistinctes(sourcePuces, 'niveau'), [sourcePuces]);
+  const villes = useMemo(() => valeursDistinctes(sourcePuces, 'ville'), [sourcePuces]);
+  const visibles = useMemo(() => {
+    const filtre = filtrerSurLeTelephone(offres ?? [], { recherche, ville, periode, gratification, tri, quand });
+    return filtrerGardees(filtre, gardees, seulementGardees);
+  }, [offres, recherche, ville, periode, gratification, tri, quand, gardees, seulementGardees]);
+  const actifs = nombreFiltresActifs({ ville, niveau, periode, gratification, gardees: seulementGardees });
+  const libelleFiltres = actifs ? t('app.stages.filtresActifs', { count: actifs }) : t('app.stages.filtres');
+  const effacer = () => {
+    setVille(null);
+    setNiveau(null);
+    setPeriode('toutes');
+    setGratification('toutes');
+    setTri('recente');
+    setSeulementGardees(false);
   };
+  const retour = (
+    <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => revenirVersApplications(router)} />
+  );
 
   return (
-    <Ecran titre={t('app.stages.titre')}>
+    <Ecran titre={t('app.stages.titre')} retour={retour} espaces={false}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: margeBas + 24 }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        refreshControl={
-          <RefreshControl
-            refreshing={rafraichit}
-            onRefresh={() => {
-              setRafraichit(true);
-              charger();
-            }}
-            tintColor={couleurs.lettre}
-            colors={[couleurs.cadre]}
-          />
-        }
+        refreshControl={<RefreshControl refreshing={rafraichit} onRefresh={() => { setRafraichit(true); setEssai((n) => n + 1); }} {...couleursRoue(couleurs)} />}
       >
-        <View style={styles.recherche}>
-          <MaterialCommunityIcons name="magnify" size={20} color={couleurs.lettreAttenuee} />
+        <View className="mx-4 mt-3 min-h-12 flex-row items-center gap-2 rounded-commande bg-cellule px-3">
+          <Icone de={Search} taille={20} couleur={couleurs.lettreAttenuee} />
           <TextInput
             value={recherche}
             onChangeText={setRecherche}
             placeholder={t('app.stages.rechercher')}
             placeholderTextColor={couleurs.lettreAttenuee}
-            style={styles.champ}
+            className="min-h-12 flex-1 font-texte text-base text-lettre"
             returnKeyType="search"
             autoCorrect={false}
             accessibilityLabel={t('app.stages.rechercher')}
           />
           {recherche ? (
-            <Pressable onPress={() => setRecherche('')} style={styles.effacer} accessibilityRole="button" accessibilityLabel={t('app.commun.fermer')}>
-              <MaterialCommunityIcons name="close-circle" size={18} color={couleurs.lettreAttenuee} />
-            </Pressable>
+            <Appui onPress={() => setRecherche('')} accessibilityRole="button" accessibilityLabel={t('app.bibliotheque.effacer')} className="h-12 w-12 items-center justify-center">
+              <Icone de={X} taille={18} couleur={couleurs.lettreAttenuee} />
+            </Appui>
           ) : null}
         </View>
 
-        {filieres.length > 0 ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtres}>
-            {[{ id: null, nom: t('app.stages.toutesFilieres') }, ...filieres].map((filiere) => {
-              const actif = idFiliere === filiere.id;
-              return (
-                <Pressable
-                  key={filiere.id ?? 'toutes'}
-                  onPress={() => setIdFiliere(filiere.id)}
-                  style={[styles.puce, actif && styles.puceActive]}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: actif }}
-                >
-                  <Text style={[styles.puceTexte, actif && styles.puceTexteActif]}>{filiere.nom}</Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
+        <Appui
+          onPress={() => setPanneau(true)}
+          accessibilityRole="button"
+          accessibilityLabel={libelleFiltres}
+          className="mx-4 mb-3 mt-3 min-h-12 flex-row items-center gap-2 self-start rounded-pilule border border-filet px-4"
+        >
+          <Icone de={SlidersHorizontal} taille={18} couleur={couleurs.lettre} />
+          <Text className="font-demi text-base text-lettre">{libelleFiltres}</Text>
+        </Appui>
+
+        {horsLigne ? (
+          <EtatLecture
+            etat="horsLigne"
+            phrase={t(typeof horsLigne === 'string' ? 'app.stages.horsLigne' : 'app.stages.horsLigneSansHeure', { heure: typeof horsLigne === 'string' ? heure(horsLigne, i18n.language) : '' })}
+            heure={typeof horsLigne === 'string' ? horsLigne : undefined}
+            libelleReessayer={t('app.tableau.reessayer')}
+            onReessayer={() => setEssai((n) => n + 1)}
+          />
+        ) : null}
+        {!offres && !erreur ? <EtatLecture etat="chargement" libelleChargement={t('app.commun.chargement')} /> : null}
+        {erreur ? <EtatLecture etat="echec" phrase={t('app.stages.erreur')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => setEssai((n) => n + 1)} /> : null}
+        {offres && visibles.length === 0 ? (
+          (catalogue ?? offres).length === 0
+            ? <EtatLecture etat="vide" phrase={t('app.stages.aucune')} />
+            : <EtatLecture etat="filtre" phrase={t('app.stages.aucunFiltre')} libelleEffacer={t('app.stages.effacerFiltres')} onEffacer={effacer} />
         ) : null}
 
-        {!offres && !erreur ? (
-          <View style={styles.centre}>
-            <ActivityIndicator color={couleurs.lettre} />
-          </View>
-        ) : null}
-
-        {erreur ? (
-          <View>
-            <Message>{t('app.stages.erreur')}</Message>
-            <Pressable onPress={charger} style={styles.reessayer} accessibilityRole="button">
-              <Text style={styles.reessayerTexte}>{t('app.tableau.reessayer')}</Text>
-            </Pressable>
-          </View>
-        ) : null}
-
-        {offres && visibles.length === 0 ? <Message>{offres.length === 0 ? t('app.stages.aucune') : t('app.stages.aucunFiltre')}</Message> : null}
-
-        {visibles.map((offre) => {
-          const prix = prixOffre(offre);
-          return (
-            <Pressable
-              key={offre.id}
-              onPress={() => router.push({ pathname: '/stage/offres/[id]', params: { id: offre.id } })}
-              style={({ pressed }) => [styles.carte, pressed && { opacity: 0.7 }]}
-              accessibilityRole="button"
-              accessibilityLabel={[offre.titre, offre.entreprise, prix].filter(Boolean).join(', ')}
-            >
-              <View style={styles.carteEntete}>
-                <Text style={styles.titre} numberOfLines={2}>
-                  {offre.titre}
-                </Text>
-                {prix ? <Text style={styles.prix}>{t('app.stages.parMois', { montant: prix })}</Text> : null}
-              </View>
-              <Text style={styles.meta} numberOfLines={1}>
-                {[offre.entreprise, offre.ville].filter(Boolean).join(' · ')}
-              </Text>
-              <Text style={styles.meta} numberOfLines={1}>
-                {[offre.filiere, offre.niveau, periode(offre)].filter(Boolean).join(' · ')}
-              </Text>
-              <MaterialCommunityIcons name="chevron-right" size={22} color={couleurs.lettreAttenuee} style={styles.chevron} />
-            </Pressable>
-          );
-        })}
+        {visibles.map((offre) => (
+          <CarteOffre
+            key={offre.id}
+            offre={offre}
+            quand={quand}
+            gardee={estGardee(offre.id)}
+            onOuvrir={() => router.push({ pathname: '/stage/offres/[id]', params: { id: offre.id } })}
+            onGarder={() => basculer(offre.id)}
+          />
+        ))}
       </ScrollView>
+      <PanneauFiltres
+        visible={panneau}
+        fermer={() => setPanneau(false)}
+        villes={villes}
+        niveaux={niveaux}
+        ville={ville}
+        niveau={niveau}
+        periode={periode}
+        gratification={gratification}
+        tri={tri}
+        gardees={seulementGardees}
+        onVille={setVille}
+        onNiveau={setNiveau}
+        onPeriode={setPeriode}
+        onGratification={setGratification}
+        onTri={setTri}
+        onGardees={setSeulementGardees}
+        onEffacer={effacer}
+        nombre={visibles.length}
+      />
     </Ecran>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  recherche: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginHorizontal: 16,
-    marginTop: 12,
-    paddingHorizontal: 12,
-    minHeight: CIBLE_TACTILE,
-    backgroundColor: t.couleurs.cellule,
-    borderRadius: t.rayons.sm,
-    borderWidth: t.sombre ? 0 : 1,
-    borderColor: t.couleurs.filet,
-  },
-  champ: { flex: 1, minHeight: CIBLE_TACTILE, color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 16 },
-  effacer: { width: CIBLE_TACTILE - 8, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
-  filtres: { gap: 8, paddingHorizontal: 16, paddingVertical: 12 },
-  puce: {
-    minHeight: CIBLE_TACTILE - 8,
-    paddingHorizontal: 14,
-    justifyContent: 'center',
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: t.couleurs.filet,
-  },
-  puceActive: { backgroundColor: t.couleurs.accent, borderColor: t.couleurs.accent },
-  puceTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 14 },
-  puceTexteActif: { color: t.couleurs.surAccent },
-  centre: { paddingVertical: 32, alignItems: 'center' },
-  reessayer: { marginHorizontal: 16, minHeight: CIBLE_TACTILE, justifyContent: 'center' },
-  reessayerTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15, textDecorationLine: 'underline' },
-  carte: {
-    marginHorizontal: 16,
-    marginBottom: 10,
-    padding: 14,
-    borderRadius: t.rayons.sm,
-    backgroundColor: t.couleurs.cellule,
-    borderWidth: t.sombre ? 0 : 1,
-    borderColor: t.couleurs.filet,
-  },
-  carteEntete: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingRight: 20 },
-  titre: { flex: 1, color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 16, lineHeight: 21 },
-  prix: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 15 },
-  meta: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13, marginTop: 3 },
-  chevron: { position: 'absolute', right: 6, top: '50%', marginTop: -11 },
-}));

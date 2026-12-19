@@ -1,7 +1,7 @@
-<!-- Généré par shared/charte/generer.mjs, version 7, empreinte e20bcea8dd31 : ne pas modifier ; changer shared/charte/jetons.json -->
+<!-- Généré par shared/charte/generer.mjs, version 8, empreinte b8f76a01c43f : ne pas modifier ; changer shared/charte/jetons.json -->
 # Charte de Planner
 
-Guide généré depuis [jetons.json](jetons.json), version 7. Couleurs du logo relevées sur les SVG officiels du chef (18 nov., originaux dans shared/charte/logos-officiels/) ; bleu-profond : même teinte que bleu, plus sombre. Teintes des applications (version 3, VIT-09a) : celles de la grille d'UIX-09, converties en hexadécimal (logos de VIT-09a). Statuts, lignes des filières et panneau (version 4, UIX-10b) : valeurs d'avant la charte, sauf le panneau, qui passe au fond « ecran ». Pas du téléphone et scène des jeux (version 7, MOB-15b) : deux pas de 4 et 12 px hors du site ; couleurs de la scène telles qu'affichées avant la charte. Augmenter « version » à chaque valeur changée, puis lancer node shared/charte/generer.mjs.
+Guide généré depuis [jetons.json](jetons.json), version 8. Couleurs du logo relevées sur les SVG officiels du chef (18 nov., originaux dans shared/charte/logos-officiels/) ; bleu-profond : même teinte que bleu, plus sombre. Teintes des applications (version 3, VIT-09a) : celles de la grille d'UIX-09, converties en hexadécimal (logos de VIT-09a). Statuts, lignes des filières et panneau (version 4, UIX-10b) : valeurs d'avant la charte, sauf le panneau, qui passe au fond « ecran ». Pas du téléphone et scène des jeux (version 7, MOB-15b) : deux pas de 4 et 12 px hors du site ; couleurs de la scène telles qu'affichées avant la charte. Le jeton de texte à 12 px (version 8, MOB-12) est réservé au téléphone. Augmenter « version » à chaque valeur changée, puis lancer node shared/charte/generer.mjs.
 
 ## Changer une valeur
 
@@ -97,6 +97,7 @@ Le fond du mode sombre est `ecran` ; l'action est `bleu-clair`, avec le texte `e
 | `texte-accroche` | `clamp(1.1875rem, 1.05rem + 0.6vw, 1.3125rem)` | texte d'accroche sous un titre | oui |
 | `texte` | `1.0625rem` | texte courant (17 px) : site, web et text-base du téléphone | oui |
 | `texte-petit` | `0.875rem` | légendes et mentions | oui |
+| `texte-mini` | `0.75rem` | libellés de la barre d'onglets, pastilles et mentions de l'application | — |
 | `interligne-titre` | `1.05` | interligne des titres | oui |
 | `interligne-texte` | `1.5` | interligne du texte | oui |
 | `titre-gestion-grand` | `1.75rem` | titre de page des écrans de gestion (échelle fixe, plus serrée) | — |

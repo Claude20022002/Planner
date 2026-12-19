@@ -2,7 +2,27 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { chargerJetons, definirJetons, definirSurSessionPerdue, ErreurApi, jetonsCourants, planner } from '../api/client';
 import { desinscrireDesNotifications, inscrireSiAutorise } from '../push';
 import { viderCache } from '../cache';
+import { definirTitulaire, restaurerTitulaire, viderApercu } from '../apercu/dossier';
+import { viderCopiesDocuments } from '../documents/fichiers';
 import { etatApresConnexion } from './regles';
+import { lireRefus } from '../refus/phrase';
+
+/** Une étape de purge qui échoue n'empêche pas les suivantes (lot 13u). */
+const etape = (action) => {
+  try {
+    return Promise.resolve(action()).catch(() => {});
+  } catch {
+    return Promise.resolve();
+  }
+};
+
+/** Même chemin que la déconnexion : clés planner.cache.*, aperçu, bibliothèque. */
+const purgerTelephone = async () => {
+  await etape(() => definirTitulaire(null));
+  await etape(() => viderApercu());
+  await etape(() => viderCopiesDocuments());
+  await etape(() => viderCache());
+};
 
 /**
  * Session de l'étudiant : jetons dans le trousseau sécurisé, profil relu au démarrage (/auth/me).
@@ -13,12 +33,12 @@ import { etatApresConnexion } from './regles';
  */
 const AuthContext = createContext(null);
 
-/** Erreur à afficher : une clé de traduction, ou le texte du serveur (règles du mot de passe). */
+/** Erreur à afficher : une clé de traduction et ses variables. */
 export class ErreurConnexion extends Error {
-  constructor(cle, texte = null) {
+  constructor(cle, variables = {}) {
     super(cle);
     this.cle = cle;
-    this.texte = texte;
+    this.variables = variables;
   }
 }
 
@@ -37,7 +57,7 @@ export function AuthProvider({ children }) {
 
   const oublier = useCallback(async () => {
     await definirJetons(null);
-    await viderCache();
+    await purgerTelephone();
     setUtilisateur(null);
     setEtat('deconnecte');
   }, []);
@@ -51,6 +71,7 @@ export function AuthProvider({ children }) {
         await oublier();
         throw new ErreurConnexion('app.connexion.erreurRole');
       }
+      definirTitulaire(user?.id_user);
       setUtilisateur(user);
       setEtat(suite);
       // Les alertes ne bloquent pas l'entrée ; la première demande vient de PropositionAlertes.jsx
@@ -61,19 +82,28 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     definirSurSessionPerdue(() => {
-      viderCache();
+      purgerTelephone().catch(() => {});
       setUtilisateur(null);
       setEtat('deconnecte');
     });
     (async () => {
       const jetons = await chargerJetons().catch(() => null);
-      if (!jetons) return setEtat('deconnecte');
+      if (!jetons) {
+        await purgerTelephone();
+        setUtilisateur(null);
+        setEtat('deconnecte');
+        return;
+      }
       try {
         const { user } = await planner('/auth/me');
         await accueillir(user).catch(() => {});
       } catch (erreur) {
         // Hors ligne : on garde la session, le cache s'affichera
-        if (erreur instanceof ErreurApi && erreur.code === 'RESEAU') setEtat('connecte');
+        if (erreur instanceof ErreurApi && erreur.code === 'RESEAU') {
+          // Le dernier compte accueilli retrouve ses copies de l'aperçu, lisibles sans réseau
+          await restaurerTitulaire();
+          setEtat('connecte');
+        }
         else await oublier();
       }
     })();
@@ -129,7 +159,10 @@ export function AuthProvider({ children }) {
         await accueillir(user);
       } catch (erreur) {
         if (erreur instanceof ErreurConnexion) throw erreur;
-        if (erreur.statut === 400) throw new ErreurConnexion('app.motDePasse.refuse', erreur.message);
+        if (erreur.statut === 400) {
+          const refus = lireRefus(erreur);
+          throw new ErreurConnexion(refus?.cle ?? 'app.motDePasse.refuse', refus?.variables);
+        }
         throw erreurDeConnexion(erreur);
       }
     },

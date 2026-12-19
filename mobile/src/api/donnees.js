@@ -1,11 +1,13 @@
 import { byStart, toBoardSession, toLocalISODate } from '../../../shared/session.js';
 import { apiPlanner } from '../config';
-import { ErreurApi, biblio, entetesAuthentifies, planner } from './client';
+import { ErreurApi, entetesAuthentifies, planner } from './client';
+import { cheminDepots, cheminDocuments } from '../bibliotheque/lire';
+import { cheminLiens } from '../bibliotheque/liensEcole';
 import { lireFichierLocal } from '../justificatifs/lecture';
 
 /**
  * Données de l'application : emploi du temps, alertes, avis de stage et idées de projet (Planner),
- * documents de cours (StudyLib jusqu'à BIB-10). Les séances passent par la même normalisation que
+ * documents de la Bibliothèque sur Planner. Les séances passent par la même normalisation que
  * le web (shared/session.js).
  */
 
@@ -39,6 +41,12 @@ export const chargerSeances = async (du, au) => {
   };
 };
 
+/** Temps entre campus : { defaut_minutes, trajets: [{ minutes, campus_a, campus_b }] } */
+export const chargerTrajets = async () => {
+  const reponse = await planner('/campus/trajets');
+  return { defaut_minutes: reponse?.defaut_minutes, trajets: reponse?.trajets ?? [] };
+};
+
 export const chargerTableau = async (horizonJours, maintenant = new Date()) => chargerSeances(maintenant, ajouterJours(maintenant, horizonJours));
 
 /** Alertes non lues (reports, annulations, changements) */
@@ -47,9 +55,18 @@ export const chargerAlertes = async (idUser, { nonLues = true } = {}) => {
   return reponse?.data || reponse || [];
 };
 
+/** Toutes les alertes de l'utilisateur passent en lues (ouverture de l'écran Alertes) */
+export const marquerAlertesLues = async (idUser) => planner(`/notifications/user/${idUser}/tout-lire`, { method: 'PATCH' });
+
+/** Une alerte lue au toucher (lot 13o) ; le serveur vérifie qu'elle appartient au compte (404 sinon). */
+export const marquerAlerteLue = async (id) => planner(`/notifications/${encodeURIComponent(id)}/lire`, { method: 'PATCH' });
+
+/** Le plus que le serveur rend en une fois */
+export const ANNONCES_MAX = 200;
+
 /** Annonces reçues (R1) : { annonces: [{ id, titre, corps, cible, auteur, date, lu_le, piece_jointe }], non_lues } */
-export const chargerAnnonces = async () => {
-  const reponse = await planner('/annonces?limite=30');
+export const chargerAnnonces = async (limite = 30) => {
+  const reponse = await planner(`/annonces?limite=${limite}`);
   return { annonces: reponse?.annonces || [], non_lues: reponse?.non_lues || 0 };
 };
 
@@ -66,26 +83,26 @@ export const chargerOffresStage = async () => (await planner('/offres-stage'))?.
 /** Une offre : { titre, entreprise, ville, description, filiere, niveau, debut, fin, gratification, devise, lien_candidature, contact_email } */
 export const chargerOffreStage = (id) => planner(`/offres-stage/${encodeURIComponent(id)}`);
 
-// ── Documents de cours (StudyLib ; BIB-10 les fera passer à Planner) ────
+// ── Bibliothèque Planner (BIB-10, docs/api/bibliotheque.md) ────
 
-/** { CODE: { module_id, documents, url } } pour les codes de modules demandés (50 au plus) */
-export const chargerSupports = async (codes) => {
-  const uniques = [...new Set(codes.filter(Boolean))].slice(0, 50);
-  if (!uniques.length) return {};
-  const requete = uniques.map((c) => `codes[]=${encodeURIComponent(c)}`).join('&');
-  return (await biblio(`/modules/supports?${requete}`)).supports || {};
+/** Liste publiée : recherche, type, filière. Le dépôt d'un document n'est pas ici. */
+export const listerDocumentsBibliotheque = (filtres) => planner(cheminDocuments(filtres));
+
+/** Liens de l'école, tels que le contrat les pagine. Pas de gestion, pas de dépôt. */
+export const listerLiensEcole = () => planner(cheminLiens());
+
+/** Dépôts du compte, tous statuts. */
+export const listerMesDepots = (page = 1) => planner(cheminDepots(page));
+
+/** Retrait définitif. L'écran ne le propose que si `mine` est vrai. */
+export const retirerDocumentBibliotheque = (uid) => planner(`/bibliotheque/documents/${encodeURIComponent(uid)}`, { method: 'DELETE' });
+
+/** Nombre de documents publiés d'un cours. Un seul élément est demandé, le total est dans la pagination. */
+export const compterDocumentsCours = async (idCours) => {
+  const reponse = await planner(cheminDocuments({ idCours, page: 1, limit: 1 }));
+  const total = Number(reponse?.pagination?.total);
+  return Number.isFinite(total) && total >= 0 ? total : 0;
 };
-
-/** Un document (titre, format, taille), pour ouvrir le lecteur sans passer par la liste */
-export const chargerDocument = async (id) => (await biblio(`/documents/${encodeURIComponent(id)}`))?.data;
-
-export const chargerDocuments = async (moduleId) => (await biblio(`/documents?module_id=${encodeURIComponent(moduleId)}`)).data || [];
-
-/** Documents publiés dont le titre ou le module contient le texte (2 caractères au moins) */
-export const rechercherDocuments = async (q) => (await biblio(`/documents/search?q=${encodeURIComponent(q)}`))?.data ?? [];
-
-/** URL signée de 5 minutes, ouverte dans le navigateur du téléphone */
-export const lienTelechargement = async (idDocument) => (await biblio(`/documents/${encodeURIComponent(idDocument)}/download`, { method: 'POST' })).url;
 
 // ── Mes cours : supports déposés par les enseignants pour ma classe (espace de cours) ─────────
 
@@ -103,6 +120,13 @@ export const chargerSondages = async (idCours, idGroupe) => planner(`/classes/${
 
 /** Réponse anonyme et définitive à un sondage */
 export const repondreSondage = (id, idChoix) => planner(`/sondages/${encodeURIComponent(id)}/reponse`, { method: 'POST', body: { id_choix: idChoix } });
+
+/**
+ * Documents publiés de la Bibliothèque de Planner pour un module (BIB-06, docs/api/bibliotheque.md, § 5) :
+ * { data: [vue], pagination: { page, totalPages, hasNext } } ; 503 tant que l'école n'a pas ouvert la Bibliothèque.
+ */
+export const chargerDocumentsCours = (idCours, page = 1) =>
+  planner(`/bibliotheque/documents?id_cours=${encodeURIComponent(idCours)}&limit=50&page=${encodeURIComponent(page)}`);
 
 // ── Avis de stage et idées de projet (STA-03, espace Carrière : Planner) ──
 
@@ -123,6 +147,69 @@ export const chargerIdeesProjet = async (q = '', page = 1) => {
   const reponse = await planner(`/idees-projet?q=${encodeURIComponent(q)}&page=${page}`);
   return { idees: reponse?.data ?? [], suite: Boolean(reponse?.pagination?.hasNext) };
 };
+
+/** Dépôt d'une idée : le serveur la publie tout de suite. Rend la carte. */
+export const deposerIdee = async (corps) => (await planner('/idees-projet', { method: 'POST', body: corps }))?.idee;
+
+/** Retrait de sa propre idée. La ligne reste côté serveur, elle sort des listes. */
+export const retirerIdee = (id) => planner(`/idees-projet/${encodeURIComponent(id)}/retrait`, { method: 'POST' });
+
+/** Filières de l'école, toutes les pages (100 au plus par appel), sans les responsables. */
+export const chargerFilieres = async () => {
+  const liste = [];
+  let page = 1;
+  let suite = true;
+  while (suite && page <= 20) {
+    const reponse = await planner(`/filieres?page=${page}&limit=100`);
+    liste.push(...(reponse?.data ?? []));
+    suite = Boolean(reponse?.pagination?.hasNext);
+    page += 1;
+  }
+  return liste.map((filiere) => ({ id: filiere.id_filiere, code: filiere.code_filiere, nom: filiere.nom_filiere }));
+};
+
+/** Conventions de stage de l'étudiant. */
+export const chargerConventions = async () => (await planner('/conventions-stage'))?.data ?? [];
+
+/** Une convention, avec son tuteur. */
+export const chargerConvention = (id) => planner(`/conventions-stage/${encodeURIComponent(id)}`);
+
+/** Crée un brouillon. Le corps est déjà passé par le contrôle partagé. */
+export const creerConvention = (corps) => planner('/conventions-stage', { method: 'POST', body: corps });
+
+/** Corrige un brouillon ou une convention refusée. */
+export const modifierConvention = (id, corps) => planner(`/conventions-stage/${encodeURIComponent(id)}`, { method: 'PUT', body: corps });
+
+/** Dépose un brouillon. Il devient en lecture seule. */
+export const deposerConvention = (id) => planner(`/conventions-stage/${encodeURIComponent(id)}/depot`, { method: 'POST' });
+
+/** Supprime un brouillon ou une convention refusée. */
+export const supprimerConvention = (id) => planner(`/conventions-stage/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+/** Suivi en lecture seule : taux, jalons, demi-journées. Le lien du tuteur n'est pas dans cette réponse pour l'étudiant. */
+export const chargerSuiviStage = (id) => planner(`/conventions-stage/${encodeURIComponent(id)}/suivi`);
+
+/** Annuaire des anciens, 20 par page. */
+export const chargerAnciens = async ({ recherche = '', filiere = '', promotion = '', secteur = '', page = 1 } = {}) => {
+  const params = new URLSearchParams();
+  if (recherche) params.set('recherche', recherche);
+  if (filiere) params.set('filiere', String(filiere));
+  if (promotion) params.set('promotion', String(promotion));
+  if (secteur) params.set('secteur', secteur);
+  params.set('page', String(page));
+  const reponse = await planner(`/anciens?${params}`);
+  const total = Number(reponse?.pagination?.total ?? NaN);
+  return { fiches: reponse?.data ?? [], suite: Boolean(reponse?.pagination?.hasNext), total: Number.isInteger(total) ? total : null };
+};
+
+/** Sa fiche, même retirée : { fiche, retire, nom_complet }. */
+export const chargerMaFiche = () => planner('/anciens/moi');
+
+/** Publie ou reprend sa fiche. Le consentement est dans le corps. */
+export const enregistrerMaFiche = (corps) => planner('/anciens/moi', { method: 'PUT', body: corps });
+
+/** Retire sa fiche de l'annuaire. La ligne reste. */
+export const retirerMaFiche = () => planner('/anciens/moi', { method: 'DELETE' });
 
 /** Délai d'envoi d'une photo : une image réduite part en quelques secondes, un réseau faible prend plus */
 const DELAI_PHOTO_MS = 60_000;
@@ -183,6 +270,9 @@ export const chargerHistoriqueQuiz = async () => (await planner('/quiz/parties/h
 
 /** Mes devoirs : [{ id, titre, module, date_limite, ouvert, rendu: { note } | null }] */
 export const chargerDevoirs = async () => (await planner('/devoirs')).data || [];
+
+/** Devoirs « fichier » de l'étudiant (COU-02, derrière DEVOIRS_FICHIER_ACTIFS) */
+export const chargerDevoirsFichier = async () => (await planner('/devoirs/fichiers')).data || [];
 
 /** Sujet sans les réponses ; correction après la date limite : { devoir, questions, rendu } */
 export const chargerDevoir = (id) => planner(`/devoirs/${encodeURIComponent(id)}`);
@@ -251,3 +341,11 @@ export const chargerDemandeTelephone = async () => (await planner('/presences/te
  * part dans l'en-tête X-Appareil, comme pour le scan. Rend la demande enregistrée.
  */
 export const demanderChangementTelephone = (motif) => planner('/presences/telephone/demande', { method: 'POST', body: motif ? { motif } : {} });
+
+/** Questions de classe d'un cours et d'un groupe (COU-04) : { fils, curseur } ; filtre `sans_reponse` ou `avec_reponse` */
+export const chargerFilsQuestions = (idCours, idGroupe, { filtre, curseur } = {}) => {
+  // Écrit à la main : URLSearchParams de React Native ne sait pas tout faire
+  const recherche = Object.entries({ filtre, curseur }).filter(([, v]) => v != null).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+  const suite = recherche ? `?${recherche}` : '';
+  return planner(`/questions-classe/classes/${encodeURIComponent(idCours)}/${encodeURIComponent(idGroupe)}/fils${suite}`);
+};

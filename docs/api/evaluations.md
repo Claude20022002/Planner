@@ -56,6 +56,26 @@ Les exclusions sont des identifiants de cours du contexte. Sans configuration, l
 
 Le rapprochement d'effectif utilise les appartenances et les composantes suivies pour la période. Les groupes imbriqués et les enseignements mutualisés ne dupliquent pas les inscriptions. Si des anomalies bloquent l'enregistrement, la route renvoie 409 avec `enregistre: false` et les références à vérifier. Les codes sont `groupe_sans_annee`, `groupe_orphelin`, `groupe_niveau_incoherent`, `cours_sans_module`, `module_sans_groupe`, `rattachement_ambigu`, `module_sans_rattachement`, `etudiant_sans_module`, `transfert_a_confirmer` et `revision_a_rouvrir`. Le rapprochement conserve les identités des inscriptions pouvant être utilisées par les résultats historiques.
 
+### Maquette par unités
+
+Le choix se fait en brouillon avec `mode_unites: true`. Le tableau `unites` contient `ref_unite` (entier positif propre à la requête), `libelle`, `credits` et `coefficient`. L'ordre des tableaux définit l'ordre des unités, des matières et des épreuves. Chaque entrée de `modules` reste liée à un cours et porte `ref_unite`, `coefficient` et `epreuves`. Chaque unité contient au moins une matière. La réponse remplace les références temporaires par `id_unite` dans les unités et matières. Le champ `credits` des matières vaut zéro dans ce format.
+
+`regles.seuil_module` fixe le seuil direct des matières. `regles.seuil_unite` fixe celui des unités. La compensation facultative s'applique au sein de chaque unité aux matières suivies et admissibles. Les exclusions sont des identifiants de cours. Le semestre pondère les unités par leur coefficient. Une unité validée accorde ses crédits en bloc.
+
+Une épreuve porte `id_type_epreuve`, `date_epreuve` et, si une règle de rattrapage est définie, éventuellement `date_rattrapage`. Les dates sont civiles, au format `AAAA-MM-JJ`. La date de rattrapage peut être égale ou postérieure à la date normale. Pour réutiliser un type devenu inactif, reprendre `id_epreuve` depuis la dernière maquette du contexte sur la même matière, avec le même identifiant de type. Le serveur reprend alors le libellé figé. Dans les autres cas, le type choisi doit être actif. Les réponses de maquette portent `libelle_type`.
+
+### Catalogue des types d'épreuve
+
+| Méthode et chemin | Droit et portée | Corps ou résultat |
+|---|---|---|
+| `GET /types-epreuve` | `parametres.modifier`, école courante | `types`, actifs et inactifs |
+| `POST /types-epreuve` | `parametres.modifier`, école courante | Crée un type avec `code`, `libelle`, `ordre` et `actif` (facultatif, vrai par défaut) |
+| `PUT /types-epreuve/:type` | `parametres.modifier`, école courante | Remplace `libelle`, `ordre` et `actif` (vrai par défaut). Le code est permanent |
+| `POST /types-epreuve/initialisation` | `parametres.modifier`, école courante | Enregistre `{ "types": [...] }` après confirmation, si le catalogue est vide. Renvoie le catalogue courant à chaque appel |
+| `GET /contextes/:contexte/types-epreuve` | `notes.maquette.ecrire`, portée du contexte | `types` actifs |
+
+Un type contient `id_type_epreuve`, `code`, `libelle`, `ordre` et `actif`. Le code est unique dans l'école et utilise des lettres minuscules ASCII, des chiffres et des traits de soulignement séparant les mots. Les libellés actifs sont uniques après normalisation des espaces, accents et casse. Les listes trient par ordre, puis par identifiant.
+
 ## Recherche nominative du personnel
 
 | Méthode et chemin | Droit et portée | Corps ou résultat |
@@ -106,14 +126,25 @@ Les décisions sont `valide`, `non_valide` et `ajourne`. Un dossier incomplet do
 
 Les membres du jury portent les champs `prenom` et `nom` du compte. La délibération porte `prenom` et `nom` de l’étudiant dans chaque dossier. Les dossiers de la seule réponse de délibération portent `alertes_seuil` (un tableau, éventuellement vide). Chaque alerte donne `portee` (`module`, `compensation` ou `plancher`), le `seuil` de la maquette et le `cote` (`dessous` ou `dessus`). Une alerte de module ou de plancher donne également `id_module`. La comparaison utilise la valeur exacte côté serveur. La marge inclusive s'ajuste à l'échelle, à raison de 0,25 point sur 20. L'égalité est rendue par `dessus` et un dossier incomplet n'a pas d'alerte. Le seuil de compensation se compare à la moyenne des modules admissibles. Le plancher se compare aux modules de ce périmètre sous le seuil individuel. Les moyennes exactes et leurs écarts ne sont jamais transmis. Les instantanés publiés excluent les alertes.
 
+En mode unités, les dossiers incluent `lignes_unites`. Chaque ligne porte la moyenne, les crédits prévus et acquis, l'état, le libellé et les identifiants de ses matières dans `matieres`. Les alertes portent `id_unite`, avec une portée `matiere` pour le seuil direct, `unite` pour le seuil d'unité, `compensation` pour le seuil de compensation et `plancher` pour les matières admissibles sous le seuil direct. Les alertes de matière et de plancher ajoutent `id_module`. Les alertes restent disponibles pour les moyennes qui peuvent être calculées dans un dossier incomplet.
+
 ## Lecture du compte étudiant
 
 | Méthode et chemin | Droit et portée | Résultat |
 |---|---|---|
-| `GET /mes-publications` | `notes.lire.siennes`, étudiant titulaire de la session | Liste paginée `publications` |
+| `GET /mes-publications` | `notes.lire.siennes`, étudiant titulaire de la session | Liste paginée `publications`. `annee` et `periode` facultatifs |
 | `GET /mes-publications/:contexte` | `notes.lire.siennes`, même compte et résultat publié | Instantané actif du semestre |
+| `GET /mes-epreuves` | `notes.lire.siennes`, étudiant titulaire de la session | Liste paginée `epreuves` des publications actives. `annee` et `periode` facultatifs |
 
-Chaque instantané contient les coordonnées du semestre, la date de publication, les libellés et moyennes de module, leur état et les crédits acquis, la moyenne semestrielle, les crédits acquis au semestre et la décision. Les réponses utilisent une liste blanche de champs qui exclut les notes d'épreuve et le rang. Les identifiants d'étudiant fournis par un client ne déterminent jamais le compte lu.
+Chaque instantané contient les coordonnées du semestre, la date de publication, les libellés et moyennes de module, leur état et les crédits acquis, la moyenne semestrielle, les crédits acquis au semestre et la décision. Le détail historique et la liste par semestre conservent cette structure. Le rang, les données de saisie et les identifiants de compte sont exclus des réponses étudiantes. Le compte provient de la session.
+
+Le détail d'une publication au format unités ajoute `format: "unites"`, `echelle` et `unites`. Une unité contient `id_unite`, `libelle`, `moyenne`, `credits`, `credits_acquis`, `etat` et `matieres`. Chaque matière contient `id_module`, `libelle`, `moyenne`, `etat` et `epreuves`. Dans la liste plate `lignes_modules`, les crédits des matières valent zéro pour ce format.
+
+Chaque ligne d'épreuve représente une tentative notée ou une absence déclarée et expose `id_epreuve`, `libelle`, `type` (libellé figé), `date` (date civile ou `null`), `tentative` (1 ou 2), `etat` (`note` ou `absent`), `note` et `bareme`. Une absence donne `note: null`. Lorsqu'un plafond réduit la seconde note, `note_retenue` donne la valeur ramenée au barème de l'épreuve, à six décimales. Une ligne à saisir est omise.
+
+La liste par date ajoute `id_contexte`, `id_unite`, `id_module`, `libelle_unite` et `libelle_matiere`. La base trie les dates de la plus récente à la plus ancienne, place les dates inconnues à la fin et départage les dates identiques par identifiant de ligne décroissant. Les publications historiques ne produisent aucune ligne dans cette liste.
+
+`annee` et `periode` sont facultatifs. Chacun, s'il est présent, est un entier positif : `annee` filtre `id_annee`, `periode` filtre `id_periode`. Sans `periode`, la liste couvre toute l'année demandée. Une valeur absente ne filtre pas. Une valeur qui n'est pas un entier positif répond 400 avec le code `FILTRE_INVALIDE`. Le compte lu reste celui de la session.
 
 ## Relevé académique
 
@@ -129,7 +160,7 @@ active les nouveaux résultats.
 |---|---|
 | 200 | Lecture, écriture ou transition réussie |
 | 201 | Création d'un contexte, d'une maquette, d'un mandat ou d'un membre du jury |
-| 400 | Corps invalide, valeur hors barème, données incohérentes ou pagination invalide |
+| 400 | Corps invalide, valeur hors barème, données incohérentes, pagination invalide ou filtre `annee` / `periode` invalide (`FILTRE_INVALIDE`) |
 | 401 | Session requise ou expirée |
 | 403 | Droit ou capacité de jury manquants, ou contrôle CSRF refusé |
 | 404 | Objet absent, hors portée, hors mandat ou non publié pour le compte étudiant |

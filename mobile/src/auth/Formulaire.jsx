@@ -1,129 +1,164 @@
-// Rôle : pièces de formulaire communes aux écrans d'accès (mise en page, champs, bouton, lien, message).
+// Rôle : pièces de formulaire communes aux écrans d'accès (mise en page en carte sobre, champs, bouton, lien, message).
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { CIBLE_TACTILE, creerStyles, espace, useTheme } from '../theme';
+import Eye from 'lucide-react-native/icons/eye';
+import EyeOff from 'lucide-react-native/icons/eye-off';
+import { CIBLE_TACTILE, useTheme } from '../theme';
+import Appui from '../ui/Appui';
+import ErreurAnnoncee from '../ui/ErreurAnnoncee';
+import Icone from '../ui/Icone';
+import { useAnnonceIphone } from '../ui/annoncer';
 
 /**
  * Pièces communes des écrans d'accès (connexion, code, mot de passe provisoire, mot de passe
- * oublié, réinitialisation) : même sol, mêmes champs et même bouton que le panneau de connexion.
+ * oublié, réinitialisation, adresse de l'école), en « carte sobre » (avenant 2 du plan, § 15) :
+ * le titre ou l'en-tête de l'école au-dessus, les champs et l'action groupés dans une carte,
+ * le reste (aide, adresse de l'école, « avec Planner ») en pied, sous la carte.
+ * Ni capitales forcées, ni espacement de lettres, ni couleur écrite en dur.
  */
 
-/** Écran défilant qui laisse la place au clavier ; `entete` remplace le titre (logo de la connexion). */
-export function EcranAcces({ titre, aide, entete, children }) {
+/** Écran défilant qui laisse la place au clavier ; `entete` remplace le titre (école de la connexion). */
+export function EcranAcces({ titre, aide, entete, pied, children }) {
   const { sombre } = useTheme();
-  const styles = useStyles();
   const marges = useSafeAreaInsets();
   return (
-    <KeyboardAvoidingView style={styles.ecran} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView className="flex-1 bg-fond" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <StatusBar style={sombre ? 'light' : 'dark'} />
-      <ScrollView contentContainerStyle={[styles.contenu, { paddingTop: marges.top + 32, paddingBottom: marges.bottom + 24 }]} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 20, paddingTop: marges.top + 32, paddingBottom: marges.bottom + 24 }}
+        keyboardShouldPersistTaps="handled"
+      >
         {entete ?? (
-          <Text style={styles.titre} accessibilityRole="header">
+          <Text className="font-gras text-3xl text-lettre" accessibilityRole="header">
             {titre}
           </Text>
         )}
-        {aide ? <Text style={styles.aide}>{aide}</Text> : null}
-        <View style={styles.formulaire}>{children}</View>
+        {aide ? <Text className="mt-2 font-texte text-base leading-6 text-lettre-attenuee">{aide}</Text> : null}
+        <View className="mt-6 gap-1 rounded-carte bg-cellule p-4">{children}</View>
+        {pied}
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
-export function Champ({ libelle, aide, style, ...props }) {
+/** Champ sur le fond de l'écran, pour qu'il se détache de la carte ; libellé au-dessus, aide dessous. */
+const CHAMP = 'rounded-commande border bg-fond';
+const bordure = (erreur) => (erreur ? 'border-annule' : 'border-bord');
+
+function Libelle({ texte }) {
+  return <Text className="mb-1 mt-3 font-moyen text-sm text-lettre-attenuee">{texte}</Text>;
+}
+
+/** Sous le champ : l'erreur prend la place de l'aide, et s'annonce (audit MOB-15, G2-2) */
+function Dessous({ texte, erreur }) {
+  if (erreur) return <ErreurAnnoncee classe="mt-1" compact>{erreur}</ErreurAnnoncee>;
+  return texte ? <Text className="mt-1 font-texte text-sm leading-5 text-lettre-attenuee">{texte}</Text> : null;
+}
+
+export function Champ({ libelle, aide, erreur, style, ...props }) {
   const { couleurs } = useTheme();
-  const styles = useStyles();
   return (
     <>
-      <Text style={styles.libelle}>{libelle}</Text>
-      <TextInput style={[styles.champ, style]} placeholderTextColor={couleurs.lettreAttenuee} accessibilityLabel={libelle} {...props} />
-      {aide ? <Text style={styles.aideChamp}>{aide}</Text> : null}
+      <Libelle texte={libelle} />
+      <TextInput
+        className={`${CHAMP} ${bordure(erreur)} px-4 font-texte text-base text-lettre`}
+        style={[{ minHeight: CIBLE_TACTILE + 4 }, style]}
+        placeholderTextColor={couleurs.lettreAttenuee}
+        accessibilityLabel={libelle}
+        accessibilityHint={erreur || aide}
+        {...props}
+      />
+      <Dessous texte={aide} erreur={erreur} />
     </>
   );
 }
 
-/** Mot de passe masqué, avec le bouton qui l'affiche. */
-export function ChampMotDePasse({ libelle, aide, ...props }) {
+/** Mot de passe masqué ; l'œil qui l'affiche est dans le champ, à droite. */
+export function ChampMotDePasse({ libelle, aide, erreur, ...props }) {
   const { t } = useTranslation();
-  const styles = useStyles();
+  const { couleurs } = useTheme();
   const [visible, setVisible] = useState(false);
   return (
     <>
-      <Text style={styles.libelle}>{libelle}</Text>
-      <View style={styles.ligneMdp}>
-        <TextInput style={[styles.champ, styles.champMdp]} secureTextEntry={!visible} autoCapitalize="none" autoCorrect={false} accessibilityLabel={libelle} {...props} />
-        <Pressable onPress={() => setVisible((v) => !v)} style={styles.oeil} accessibilityRole="button" accessibilityLabel={t(visible ? 'app.connexion.masquer' : 'app.connexion.afficher')}>
-          <Text style={styles.oeilTexte}>{visible ? '◉' : '○'}</Text>
+      <Libelle texte={libelle} />
+      <View className={`${CHAMP} ${bordure(erreur)} flex-row items-center`}>
+        <TextInput
+          className="flex-1 font-texte text-base text-lettre"
+          style={{ minHeight: CIBLE_TACTILE + 4, paddingStart: 16 }}
+          placeholderTextColor={couleurs.lettreAttenuee}
+          secureTextEntry={!visible}
+          autoCapitalize="none"
+          autoCorrect={false}
+          accessibilityLabel={libelle}
+          accessibilityHint={erreur || aide}
+          {...props}
+        />
+        <Pressable
+          onPress={() => setVisible((v) => !v)}
+          style={{ width: CIBLE_TACTILE + 4, height: CIBLE_TACTILE + 4, alignItems: 'center', justifyContent: 'center' }}
+          accessibilityRole="button"
+          accessibilityLabel={t(visible ? 'app.connexion.masquer' : 'app.connexion.afficher')}
+        >
+          <Icone de={visible ? EyeOff : Eye} taille={22} couleur={couleurs.lettreAttenuee} />
         </Pressable>
       </View>
-      {aide ? <Text style={styles.aideChamp}>{aide}</Text> : null}
+      <Dessous texte={aide} erreur={erreur} />
     </>
   );
 }
 
-/** Action principale ; `desactive` tant qu'il manque une saisie (MOB-07, champ vide). */
+/**
+ * Action principale, en pilule ; `desactive` tant qu'il manque une saisie (MOB-07, champ vide). Style
+ * fixe et retour d'appui d'`Appui` : le style-fonction d'un Pressable était ignoré sur téléphone
+ * (NativeWind), et le bouton s'affichait en blanc sans fond, invisible (essai du 9 déc.).
+ */
 export function Bouton({ titre, onPress, envoi = false, desactive = false }) {
   const { couleurs } = useTheme();
-  const styles = useStyles();
   return (
-    <Pressable onPress={onPress} disabled={envoi || desactive} style={({ pressed }) => [styles.bouton, (pressed || envoi) && styles.boutonPresse, desactive && styles.boutonDesactive]} accessibilityRole="button" accessibilityState={{ busy: envoi, disabled: desactive }}>
-      {envoi ? <ActivityIndicator color={couleurs.surAccent} accessibilityLabel={titre} /> : <Text style={styles.boutonTexte}>{titre}</Text>}
-    </Pressable>
+    <Appui
+      onPress={onPress}
+      disabled={envoi || desactive}
+      style={{
+        marginTop: 20,
+        minHeight: CIBLE_TACTILE + 8,
+        borderRadius: 9999,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: couleurs.accent,
+        opacity: desactive ? 0.45 : envoi ? 0.8 : 1,
+      }}
+      accessibilityRole="button"
+      accessibilityState={{ busy: envoi, disabled: desactive }}
+    >
+      {envoi ? (
+        <ActivityIndicator color={couleurs.surAccent} accessibilityLabel={titre} />
+      ) : (
+        <Text className="font-demi text-lg" style={{ color: couleurs.surAccent }}>
+          {titre}
+        </Text>
+      )}
+    </Appui>
   );
 }
 
-/** Action secondaire (retour, autre chemin) : texte souligné, cible tactile pleine. */
+/** Action secondaire (retour, autre chemin) : texte discret à la couleur d'action, cible tactile pleine. */
 export function Lien({ titre, onPress }) {
-  const styles = useStyles();
   return (
-    <Pressable onPress={onPress} style={styles.lien} accessibilityRole="link">
-      <Text style={styles.lienTexte}>{titre}</Text>
+    <Pressable onPress={onPress} style={{ minHeight: CIBLE_TACTILE, justifyContent: 'center', alignSelf: 'center', paddingHorizontal: 8, marginTop: 4 }} accessibilityRole="link">
+      <Text className="text-center font-moyen text-base text-accent">{titre}</Text>
     </Pressable>
   );
 }
 
-/** Message annoncé par le lecteur d'écran : erreur (rouge) ou information. */
+/** Message annoncé par le lecteur d'écran : erreur en « annule » avec une icône, ou information. */
 export function Message({ texte, erreur = false }) {
-  const styles = useStyles();
+  useAnnonceIphone(erreur ? '' : texte);
   if (!texte) return null;
-  return (
-    <Text style={erreur ? styles.erreur : styles.info} accessibilityLiveRegion="polite">
-      {texte}
-    </Text>
-  );
+  if (!erreur) {
+    return <Text className="mt-3 font-texte text-sm leading-5 text-lettre" accessibilityLiveRegion="polite">{texte}</Text>;
+  }
+  return <ErreurAnnoncee classe="mt-3" compact>{texte}</ErreurAnnoncee>;
 }
-
-const useStyles = creerStyles((t) => ({
-  ecran: { flex: 1, backgroundColor: t.couleurs.fond },
-  contenu: { paddingHorizontal: 24 },
-  titre: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 26, textTransform: t.capitales, letterSpacing: espace(t, 1.2), marginBottom: 8 },
-  aide: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 15, lineHeight: 21, marginBottom: 8 },
-  formulaire: { gap: 8 },
-  libelle: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneau, fontSize: 14, textTransform: t.capitales, letterSpacing: espace(t, 1), marginTop: 8 },
-  champ: {
-    minHeight: CIBLE_TACTILE,
-    backgroundColor: t.couleurs.cellule,
-    borderRadius: t.rayons.sm,
-    borderWidth: t.sombre ? 0 : 1,
-    borderColor: t.couleurs.bord,
-    color: t.couleurs.lettre,
-    fontFamily: t.polices.texte,
-    fontSize: 16,
-    paddingHorizontal: 14,
-  },
-  aideChamp: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13, lineHeight: 18 },
-  ligneMdp: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  champMdp: { flex: 1 },
-  oeil: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center', backgroundColor: t.couleurs.cellule, borderRadius: t.rayons.sm, borderWidth: t.sombre ? 0 : 1, borderColor: t.couleurs.bord },
-  oeilTexte: { color: t.couleurs.lettre, fontSize: 18 },
-  erreur: { color: t.couleurs.annule, fontFamily: t.polices.texte, fontSize: 14, marginTop: 8, lineHeight: 20 },
-  info: { color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 14, marginTop: 8, lineHeight: 20 },
-  bouton: { marginTop: 20, minHeight: CIBLE_TACTILE + 4, backgroundColor: t.couleurs.accent, borderRadius: t.rayons.sm, alignItems: 'center', justifyContent: 'center' },
-  boutonPresse: { opacity: 0.8 },
-  boutonDesactive: { opacity: 0.45 },
-  boutonTexte: { color: t.couleurs.surAccent, fontFamily: t.polices.panneauGras, fontSize: 18, textTransform: t.capitales, letterSpacing: espace(t, 1.2) },
-  lien: { minHeight: CIBLE_TACTILE, justifyContent: 'center', alignSelf: 'center', marginTop: 8 },
-  lienTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 15, textDecorationLine: 'underline' },
-}));

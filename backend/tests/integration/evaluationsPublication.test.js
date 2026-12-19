@@ -91,6 +91,9 @@ test("jury désigné, échec atomique, rejeu, correction et réouverture sans le
     expect(ancienne).not.toHaveProperty("alertes_seuil");
     expect(ancienne).not.toHaveProperty("nom");
     expect(ancienne).not.toHaveProperty("prenom");
+    expect(ancienne).not.toHaveProperty("format");
+    expect(ancienne).not.toHaveProperty("unites");
+    await etudiant.get(API_EVALUATIONS + "/mes-epreuves").expect(200, { epreuves: [], total: 0, page: 1, limite: 20 });
     expect((await etudiant.get(API_EVALUATIONS + "/mes-publications").expect(200)).body.publications[0]).not.toHaveProperty("alertes_seuil");
     await autreEtudiant.get(cible).expect(404);
 
