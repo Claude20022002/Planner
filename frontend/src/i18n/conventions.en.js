@@ -11,6 +11,7 @@ export default {
     erreur: 'The agreements could not be loaded.',
     reessayer: 'Try again',
     aucun: 'No agreement yet.',
+    aucunAssigne: 'No internship is assigned to you',
     aucunDescription: 'Create the first one: company, dates, duties and tutor, then submit it for signature.',
     aucunFiltre: 'No agreement matches these filters.',
     total_one: '{{count}} agreement',

@@ -20,6 +20,7 @@ export default function CarteConvention({ convention, actions = [], personnel = 
   const fin = date(convention.date_fin);
   const duree = dureeEnJours(convention.date_debut, convention.date_fin);
   const statut = t(`conventions.statut.${convention.statut}`, { defaultValue: convention.statut });
+  const vueReferent = convention.role_vue === 'referent';
 
   return (
     <Box
@@ -46,15 +47,17 @@ export default function CarteConvention({ convention, actions = [], personnel = 
         ) : null}
         {duree ? <Chip size="small" variant="outlined" label={t('conventions.carte.duree', { count: duree })} /> : null}
         {convention.filiere ? <Chip size="small" variant="outlined" label={convention.filiere} /> : null}
-        {personnel && convention.etudiant ? (
+        {(personnel || vueReferent) && convention.etudiant ? (
           <Chip size="small" label={t('conventions.carte.etudiant', { nom: convention.etudiant })} sx={{ marginInlineStart: 'auto' }} />
         ) : null}
       </Stack>
 
-      <Typography variant="body2" color="text.secondary" dir="auto" sx={{ mt: 1.25 }}>
-        {convention.tuteur?.nom ? t('conventions.carte.tuteur', { nom: convention.tuteur.nom }) : t('conventions.carte.tuteurAbsent')}
-        {convention.tuteur?.fonction ? ` · ${convention.tuteur.fonction}` : ''}
-      </Typography>
+      {vueReferent ? null : (
+        <Typography variant="body2" color="text.secondary" dir="auto" sx={{ mt: 1.25 }}>
+          {convention.tuteur?.nom ? t('conventions.carte.tuteur', { nom: convention.tuteur.nom }) : t('conventions.carte.tuteurAbsent')}
+          {convention.tuteur?.fonction ? ` · ${convention.tuteur.fonction}` : ''}
+        </Typography>
+      )}
 
       {convention.statut === 'refusee' && convention.motif_refus ? (
         <Alert severity="warning" sx={{ mt: 1.5 }}>

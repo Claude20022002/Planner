@@ -104,5 +104,4 @@ export default {
   messagesTotal_few: '{{count}} رسائل',
   messagesTotal_many: '{{count}} رسالة',
   messagesTotal_other: '{{count}} رسالة',
-  enseignantListeRefusee: 'قائمة الاتفاقيات غير مفتوحة بعد للمشرف الذي لا يدير الشعبة. يمكن للإدارة فتح المتابعة من قائمتها.',
 };

@@ -34,9 +34,11 @@ export default function DeclarationStage({ convention, fiche }) {
           {convention.missions}
         </Typography>
       ) : null}
-      <Typography variant="body2" color="text.secondary" dir="auto">
-        {convention.tuteur?.nom ? t('monStage.tuteur', { nom: convention.tuteur.nom }) : t('monStage.tuteurAbsent')}
-      </Typography>
+      {convention.role_vue === 'referent' ? null : (
+        <Typography variant="body2" color="text.secondary" dir="auto">
+          {convention.tuteur?.nom ? t('monStage.tuteur', { nom: convention.tuteur.nom }) : t('monStage.tuteurAbsent')}
+        </Typography>
+      )}
       {!fiche?.suivi_ouvert ? <Typography variant="body2">{t('monStage.suiviFerme')}</Typography> : null}
     </Stack>
   );

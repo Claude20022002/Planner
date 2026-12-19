@@ -100,5 +100,4 @@ export default {
   pageSuivante: 'Messages suivants',
   messagesTotal_one: '{{count}} message',
   messagesTotal_other: '{{count}} messages',
-  enseignantListeRefusee: 'La liste des conventions n’est pas encore ouverte au référent qui ne gère pas la filière. La scolarité peut ouvrir le suivi depuis sa liste.',
 };

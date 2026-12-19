@@ -58,8 +58,8 @@ export default function Conventions() {
     try {
       const reponse = await conventionStageAPI.lister();
       setConventions(reponse.data ?? []);
-    } catch (cause) {
-      setErreur(cause?.status === 403 || cause?.response?.status === 403 ? 'interdit' : true);
+    } catch {
+      setErreur(true);
     } finally {
       setChargement(false);
     }
@@ -136,6 +136,8 @@ export default function Conventions() {
 
   /** Les actions d'une carte viennent du rôle et du statut ; le serveur tranche de toute façon. */
   const actionsDe = (convention) => {
+    // Vue limitée du référent hors filière : seul « Ouvrir Mon stage »
+    if (convention.role_vue === 'referent') return [];
     // Le suivi ne s'ouvre que sur une convention signée : avant, il n'y a rien à constater
     const suivre =
       convention.statut === 'signee'
@@ -191,7 +193,7 @@ export default function Conventions() {
             </Button>
           }
         >
-          {erreur === 'interdit' ? t('monStage.enseignantListeRefusee') : t('conventions.liste.erreur')}
+          {t('conventions.liste.erreur')}
         </Alert>
       )}
 
@@ -233,8 +235,8 @@ export default function Conventions() {
 
       {!erreur && conventions && conventions.length === 0 && (
         <EmptyState
-          title={t('conventions.liste.aucun')}
-          description={estEtudiant ? t('conventions.liste.aucunDescription') : t('conventions.liste.aucun')}
+          title={user?.role === 'enseignant' ? t('conventions.liste.aucunAssigne') : t('conventions.liste.aucun')}
+          description={estEtudiant ? t('conventions.liste.aucunDescription') : user?.role === 'enseignant' ? t('conventions.liste.aucunAssigne') : t('conventions.liste.aucun')}
           actionLabel={estEtudiant ? t('conventions.liste.nouvelle') : undefined}
           onAction={estEtudiant ? () => setFormulaire({ convention: null }) : undefined}
         />
@@ -252,7 +254,7 @@ export default function Conventions() {
           <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 1.5 }}>
             {visibles.map((convention) => (
               <CarteConvention key={convention.id} convention={convention} actions={actionsDe(convention)} personnel={personnel}
-                onMonStage={(estEtudiant && convention.id_user_etudiant === user?.id_user) || convention.statut === 'signee' ? setAvecMonStage : undefined} />
+                onMonStage={(estEtudiant && convention.id_user_etudiant === user?.id_user) || convention.statut === 'signee' || convention.role_vue === 'referent' ? setAvecMonStage : undefined} />
             ))}
           </Box>
         </>

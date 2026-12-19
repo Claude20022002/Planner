@@ -100,5 +100,4 @@ export default {
   pageSuivante: 'Next messages',
   messagesTotal_one: '{{count}} message',
   messagesTotal_other: '{{count}} messages',
-  enseignantListeRefusee: 'The agreement list is not yet open to a supervisor who does not manage the programme. The school office can open follow-up from its list.',
 };
