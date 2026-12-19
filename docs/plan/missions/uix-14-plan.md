@@ -18,8 +18,22 @@ Le chef, le 18 déc., d'après une capture du tableau de bord de l'administratio
 
 L'arrivée sur la grille des applications est traitée à part (`fix/uix-arrivee-grille`, plan court visé).
 
+## Méthode imposée : partir du rôle (chef, 19 déc.)
+
+> « Il faut une déstructuration des tâches selon les rôles. Mets-toi toujours dans le rôle et demande-toi ce qu'il faut pour occuper ce rôle avec ces outils. »
+
+Pour **chaque rôle**, avant tout écran :
+
+1. **Se mettre à sa place** : qui est cette personne dans une école, sa journée, sa semaine, ses pics (rentrée, examens, fin de semestre).
+2. **Lister ses tâches**, de la plus fréquente à la plus rare, chacune avec sa fréquence et ce qui la déclenche (une demande, une échéance, une alerte).
+3. **Pour chaque tâche, dire ce qu'il lui faut dans Planner** : l'outil qui existe déjà (écran, route), ou ce qui manque. Un manque se nomme, sans s'inventer de solution hors du plan.
+4. **Seulement ensuite**, en déduire son accueil, son tableau de bord et ses rubriques. Un bloc qui ne sert aucune tâche du rôle n'y figure pas.
+
+Le plan contient, par rôle, le tableau « tâche → fréquence → outil dans Planner → manque ». Les questions au chef portent sur les tâches dont on n'est pas sûr. On ne suppose aucune tâche : on demande.
+
 ## Critère de « terminé » (de la conception)
 
+- Le tableau des tâches de chacun des **douze rôles**, fait par la méthode ci-dessus.
 - Pour chacune des **douze applications du § 4.5** d'ADM-01 : son rôle propriétaire, ses rubriques, son écran d'accueil et **ce que son tableau de bord montre**, avec pour chaque bloc la question à laquelle il répond pour ce rôle. Rien d'un autre rôle.
 - Le tableau de la **direction** ne garde que ce qui sert à la direction. « Prochains départs » et « Planifier une séance » vont à l'application **Planification** (rôle 9). Chaque bloc déplacé ou retiré est nommé.
 - Un compte qui cumule plusieurs rôles : ce qu'il voit en arrivant et comment il passe d'une application à l'autre.
