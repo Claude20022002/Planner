@@ -5,15 +5,15 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | STA · Stages et alternance, lot B site |
 | Dossier de travail | `..\travaux-planner\sta-05-site` |
-| Dernier commit | `0a6c4dd0` |
+| Dernier commit | `e42a6f0f` |
 
 ## Objectif de la session
 
-Livrer le lot B de [STA-05 Mon stage](../conception/stages/sta-05-mon-stage.md), plan visé par le chef le 18 déc. : site sur le contrat `docs/api/mon-stage.md`, après la fusion du lot A (#570, `a7549827`). Puis, consigne du coordinateur du 19 déc. 11 h 04 : ouvrir la liste et le détail des conventions au référent, y compris hors filière, avant la PR.
+Livrer le lot B de [STA-05 Mon stage](../conception/stages/sta-05-mon-stage.md), plan visé par le chef le 18 déc. : site sur le contrat `docs/api/mon-stage.md`, après la fusion du lot A (#570, `a7549827`). Puis, consignes du coordinateur du 19 déc. : ouvrir la liste et le détail des conventions au référent, puis faire démarrer le parcours `monStage.spec.cjs`.
 
 ## Plan
 
-[docs/conception/stages/sta-05-mon-stage.md](../conception/stages/sta-05-mon-stage.md), § 3, 4, 5 (ligne B), 7, 7 ter et 8. Consignes du coordinateur du 19 déc., 10 h 55 puis 11 h 04.
+[docs/conception/stages/sta-05-mon-stage.md](../conception/stages/sta-05-mon-stage.md), § 3, 4, 5 (ligne B), 7, 7 ter et 8. Consignes du coordinateur du 19 déc., 10 h 55, 11 h 04 puis 11 h 24.
 
 ## Fait
 
@@ -27,21 +27,25 @@ Livrer le lot B de [STA-05 Mon stage](../conception/stages/sta-05-mon-stage.md),
 - `42b2645c` — serveur : liste et détail du référent, vue limitée hors filière, tests d’intégration
 - `e17cf4fa` — site : état vide du référent, carte limitée à « Ouvrir Mon stage »
 - `0a6c4dd0` — ligne STA-05 du module et fiche de session
+- `75d3eb4f` — sha de la fiche du complément référent
+- `446d39df` — parcours : exporter `plusJours` depuis `outils.cjs`
+- `e42a6f0f` — parcours de Mon stage aligné sur les libellés réels
 
 Le bouton « Suivi du stage » de STA-02 reste le seul bouton d’une carte signée, pour ne pas casser `conventions.spec.cjs`. Mon stage s’ouvre par le lien « Ouvrir Mon stage ». Les actions suivent les `capacites` du serveur. L’envoi de fichier réutilise `envoyerRenduXHR`. `SuiviStagePublique.jsx` n’est pas modifié. `suivi.md` n’est pas modifié. Signer et refuser restent inchangés : le référent n’y gagne aucun droit.
 
 Hors filière, la liste et le détail ne portent que identifiant, étudiant, entreprise, dates, statut, filière et `role_vue: "referent"`. Un enseignant ni responsable ni référent reçoit une liste vide (200) ; le détail hors portée reste 404.
 
+Le parcours visait `plusJours`, présent dans `outils.cjs` mais absent de `module.exports`. Relu contre `MonStage.jsx`, `DepotsStage.jsx`, `EchangesStage.jsx`, `CarteConvention.jsx` et `monStage.fr.js` : onglets « Dépôts » et « Échanges », boutons « Fermer », « Choisir le fichier », « Déposer le fichier », « Envoyer le message », « Attester la remise papier », champ « Message », lien « Ouvrir Mon stage ». Deux emplacements portent les mêmes boutons : le parcours cible désormais le bloc « Rapport » puis, pour le papier, le bloc « Présentation » (le rapport déjà rendu par fichier n’offre plus l’attestation). Le message de succès est « Remise papier attestée. », distinct du reçu « Remise papier attestée le … ».
+
 ## Vérifié
 
-- Tests unitaires du serveur : **1350 / 1350**.
 - Tests unitaires du site : **374 / 374**.
-- ESLint site : **0 erreur** ; avertissement déjà présent sur `DialogueSuivi.jsx` (431 lignes).
-- ESLint serveur : **0 erreur**.
+- ESLint sur le parcours, `outils.cjs` et les écrans de Mon stage : **0 erreur** ; avertissement déjà présent sur `DialogueSuivi.jsx` (431 lignes).
 - `verifier-sensible.mjs` : aucun constat.
-- `verifier-neutre.mjs` : aucun constat.
-- Tests d’intégration des conventions : **écrits, non rejoués** (MySQL `ECONNREFUSED` sur 3307). Le coordinateur les rejoue.
-- Parcours Playwright : **écrit, non lancé** (même cause). Le coordinateur le rejoue, avec les parcours STA-02.
+- `plusJours` exporté : `typeof` = function.
+- Tests unitaires du serveur : **non rejoués** dans cette passe (aucun fichier serveur modifié). Dernier chiffre connu : 1350 / 1350, rejoué par le coordinateur.
+- Tests d’intégration : **non rejoués** (MySQL `ECONNREFUSED` sur 3307). Le coordinateur les a déjà rejoués à 77/77 avant cette retouche.
+- Parcours Playwright : **écrit et aligné, non lancé** (même cause). Le coordinateur le rejoue.
 
 ## Questions
 
@@ -52,12 +56,12 @@ Hors filière, la liste et le détail ne portent que identifiant, étudiant, ent
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : STA-05 → lot B site et complément référent écrits en local sur `feat/sta-05-site`, intégration et parcours à rejouer
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : STA-05 → lot B site et complément référent écrits en local sur `feat/sta-05-site` ; `plusJours` exporté ; parcours aligné ; parcours à rejouer
 - Lot C application : ensuite, sur le même contrat
 
 ## Reste à faire, dans l’ordre
 
-1. Rejouer `conventionsStage.test.js`, `monStage.spec.cjs` et les parcours STA-02 sur une base jetable.
+1. Rejouer `monStage.spec.cjs` (et, si besoin, `conventions.spec.cjs` et `suiviStage.spec.cjs`) sur une base jetable.
 2. Relecture du coordinateur, puis lot C.
 
 ## Commandes pour le chef de projet
@@ -75,9 +79,10 @@ dans le dossier ..\travaux-planner\sta-05-site.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/stages/sta-05-mon-stage.md, le contrat docs/api/mon-stage.md
 et cette fiche (docs/sessions/2026-12-19-feat-sta-05-site.md).
-Fait : lot B site (fiche, dépôts, fil, FR/EN/AR, parcours écrit) ; liste et détail
-du référent côté serveur, vue limitée hors filière ; état vide et carte limitée côté site.
-Reste : rejeu des tests d’intégration et du parcours, relecture, lot C.
+Fait : lot B site (fiche, dépôts, fil, FR/EN/AR, parcours) ; liste et détail
+du référent côté serveur, vue limitée hors filière ; plusJours exporté ;
+parcours aligné sur les libellés (Rapport, Présentation, messages exacts).
+Reste : rejeu du parcours, relecture, lot C.
 Questions en attente : aucune.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
