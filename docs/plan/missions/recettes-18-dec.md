@@ -33,7 +33,7 @@ Rien d'autre : pas de `git push`, pas de co-auteur dans les commits, pas de modi
 
 - Avant d'écrire une heure, lire l'horloge du poste (`date +%H:%M`).
 - Aucune donnée réelle : noms fictifs, aucun fichier de l'école (ils restent hors du dépôt), aucun secret.
-- **Ne jamais toucher au serveur en ligne** (`iplanner.fr`, `debian@51.81.84.192`), ni à n8n. Les recettes tournent sur le poste.
+- **Ne jamais toucher au serveur en ligne** (`iplanner.fr`, le serveur Debian), ni à n8n. Les recettes tournent sur le poste.
 - Ne filme pas et ne capture pas la frappe d'un mot de passe.
 
 ## Rendre

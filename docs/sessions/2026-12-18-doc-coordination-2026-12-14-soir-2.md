@@ -65,7 +65,7 @@ Tu es le coordinateur de Planner (skills coordination et relecture-branche ; fin
 Priorités :
 (1) Le rapport de recette de DOC-03 lot B et de VSC-15b par la session d'appoint (mission docs/plan/missions/recettes-18-dec.md) : verdict sur feat/doc-03-avenant-1-site (4 commits à pousser par le chef) et sur VSC-15b.
 (2) Ordre de fusion du mobile, à donner au chef : #552 puis #558 (commit de fusion, pas de squash), #553, #554 et #562 ; vérifier la CI avant chaque fusion.
-(3) Après la fusion d'EXP-02c (#556), préparer le redéploiement de iplanner.fr sans /opt/hestim-essai/sans-studylib.yml (le chef autorise ou lance les commandes serveur ; SSH par C:\Windows\System32\OpenSSH\ssh.exe, debian@51.81.84.192 ; trois fichiers compose, voir docs/recette/mise-en-ligne-debian-demo.md).
+(3) Après la fusion d'EXP-02c (#556), préparer le redéploiement de iplanner.fr sans /opt/hestim-essai/sans-studylib.yml (le chef autorise ou lance les commandes serveur ; SSH par C:\Windows\System32\OpenSSH\ssh.exe, le compte debian du serveur (adresse hors du dépôt) ; trois fichiers compose, voir docs/recette/mise-en-ligne-debian-demo.md).
 (4) STA-05 : réserver le numéro de migration et confier le code quand VSC-15b est fusionnée. MOB-16 : demander au chef l'accord d'Alexis avant les lots.
 (5) Correctif mobile à planifier : l'œil du mot de passe hors du champ à 320 px (rendu web).
 
