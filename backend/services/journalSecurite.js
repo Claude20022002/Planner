@@ -69,6 +69,12 @@ export const EVENEMENTS = [
     "projet_filiere_rendu_depose",
     "projet_filiere_rendu_papier_atteste",
     "projet_filiere_rendu_telecharge",
+    // Mon stage (STA-05) : identifiants techniques, jamais le texte ni le nom de fichier
+    "stage_echeance_modifiee",
+    "stage_remise_deposee",
+    "stage_remise_papier_attestee",
+    "stage_remise_telechargee",
+    "stage_message_envoye",
     // Documents vérifiables (DOC-02) : révocation d'un document délivré
     "document_revoque",
     // Rôles et portées (ADM-01)
