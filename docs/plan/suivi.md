@@ -6,6 +6,18 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 19 décembre 2026, 10 h 57 (coordinateur, mandat du chef du 19 déc., 8 h 36)
+
+**Fusionnées sur `main` ce matin** (CI verte et relecture, sans aucune ligne de co-auteur) : #566 arrivée sur la grille (`0f8d8803`), #567 VSC-15b (`bf2d689a`), #568 (`e973f0a2`), #559 MOB-16 plan (`58e99340`), #560 STA-05 plan (`299de0c1`), #561 MOB-17 plan (`890e198d`), #563 recettes (`46bac778`), #504 et #505 plans de RLufwa (à valider par le chef), **#457 version C de l'application mobile** (`367dc39b`), #549 IAG-02 questions 48 à 51 (`f487d364`), **#555 QJE-14a** (`a59e5beb`, migration 0084), **#570 STA-05 lot A** (`a7549827`, migration 0124).
+
+**En cours** : **STA-05 lot B** (site) chez l'agent de Cursor (`feat/sta-05-site`, depuis 10 h 55) ; **E6b** sur le serveur (720 calculs depuis 7 h 23, environ un par minute, fin vers 19 h 30 ; rien ne change sur le serveur d'ici là).
+
+**Au visa du chef** : #571 plan court de **QJE-14b** (Codex, neuf questions) ; plans d'IAG-02 et d'EDT-09 ; question 46 d'IAG-02 ; `rapport-ecole.md` du cas réel (hors du dépôt).
+
+**Sessions Claude à ouvrir par le chef** : intégratrice d'ADM-01c ([fiche](missions/adm-01c-reprise-equipe.md), inventaire de R0 prêt), UIX-14 ([fiche](missions/uix-14-plan.md)), QUA-18 ([fiche](missions/qua-18-cahier-des-charges.md)).
+
+**En attente d'une réponse** : Alexis (#508 : accord sur les fichiers de navigation partagés avec MOB-16, départ de MOB-02 et MOB-08 depuis `main`) ; RLufwa (#357). **Codex sans mission** une fois le plan de QJE-14b rendu : ADM-01c attend R0, MOB-16 l'accord du chef, STA-05 lot C (application) MOB-16 et le fichier `mobile/src/api/donnees.js` d'Alexis, EXP-10 le juriste.
+
 ## État au 19 décembre 2026, 0 h 30 (coordinateur)
 
 **Fusionnées sur `main`** (0 h 12 à 0 h 14, un seul commit chacune, contrôles verts) : **#565** RI-18 (`8f04b44b`), **#556** EXP-02c (`ebb88688`), **#564** DOC-03 lot B (`d51ccbcc`). DOC-03 lot B et RI-18 : **faits**.
