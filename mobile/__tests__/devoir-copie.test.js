@@ -123,6 +123,6 @@ describe('copie en fichier (G5-11)', () => {
     expect(mockCopie.envoyerCopie).toHaveBeenCalledTimes(2);
     expect(mockCopie.choisirCopie).toHaveBeenCalledTimes(1);
     await act(async () => envoi.resoudre({ ok: false, raison: 'echec' }));
-    expect(texteEcrit(rendu)).toContain('Votre copie n’est pas partie. Le fichier est gardé');
+    expect(texteEcrit(rendu)).toContain('Votre copie n’a pas été envoyée. Le fichier est conservé. Réessayez.');
   });
 });

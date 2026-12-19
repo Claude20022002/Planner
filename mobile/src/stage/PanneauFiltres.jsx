@@ -81,7 +81,7 @@ export default function PanneauFiltres({
         <Appui onPress={onEffacer} accessibilityRole="button" accessibilityLabel={t('app.stages.effacer')} className="min-h-12 justify-center">
           <Text className="font-demi text-base text-lettre">{t('app.stages.effacer')}</Text>
         </Appui>
-        <Appui onPress={fermer} accessibilityRole="button" accessibilityLabel={voir} className="mb-2 min-h-12 items-center justify-center rounded-pilule bg-accent px-4">
+        <Appui onPress={fermer} accessibilityRole="button" accessibilityLabel={voir} className="mb-2 min-h-12 items-center justify-center rounded-petit bg-accent px-4">
           <Text className="font-demi text-base text-sur-accent">{voir}</Text>
         </Appui>
       </ScrollView>

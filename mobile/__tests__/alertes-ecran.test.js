@@ -149,7 +149,7 @@ test('« Toutes les annonces » n’apparaît que quand le fil a lu autant d’a
 
 test('hors réseau, l’écran le dit ; vide, il le dit aussi', async () => {
   mockDonnees.chargerAlertes.mockRejectedValue(reseau);
-  expect(texteEcrit(await monter(ecran()))).toContain('Hors connexion');
+  expect(texteEcrit(await monter(ecran()))).toContain('Pas de connexion');
   charger();
   expect(texteEcrit(await monter(ecran()))).toContain('Aucune');
 });
@@ -207,7 +207,7 @@ test('une erreur du serveur n’est pas cachée par la copie', async () => {
   await garder([alerte(1)]);
   mockDonnees.chargerAlertes.mockRejectedValue(serveurEnPanne);
   const texte = texteEcrit(await monter(ecran()));
-  expect(texte).toContain('Les alertes n’ont pas pu s’afficher');
+  expect(texte).toContain('Les notifications n’ont pas pu s’afficher');
   expect(texte).not.toContain('Salle B1.');
 });
 

@@ -9,9 +9,12 @@ import FolderKanban from 'lucide-react-native/icons/folder-kanban';
 import Lightbulb from 'lucide-react-native/icons/lightbulb';
 import { sonderAbsences } from '../etudes/justificatifsC';
 import { sonderProjets } from '../projets/api';
+import { nonLuesCourantes, suivreNonLues } from '../alertes/compteNonLues';
+import { libelleAvecNonLues, moduleDeTuile, nombresParModule } from '../alertes/pastilles';
 import { fondTeinte, useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
+import PastilleNombre from '../ui/PastilleNombre';
 import { annoncer } from '../ui/annoncer';
 import Feuille from '../verre/Feuille';
 import { applicationsOuvertes, fermerApplications, suivreApplications } from './applications';
@@ -19,6 +22,7 @@ import DecorFond from './DecorFond';
 import Nuages from './Nuages';
 import { logoDe } from './logosModules';
 import { RUBRIQUES_RESSOURCES, rubriquesEtudesVisibles } from './rubriques';
+import { ECHELLE_MIN_TITRE, PLAFOND_TITRE, TAILLE_TITRE_TUILE } from './titresTuiles';
 
 /** Les rubriques sans logo de module (avenant 6, lot 13h) : Idées, Projets (lot 13m), et le repli d'une rubrique future */
 const ICONES = { idees: Lightbulb, projets: FolderKanban };
@@ -43,30 +47,45 @@ function Pictogramme({ cle }) {
   );
 }
 
-/** Tuile : le logo du module, le nom court dessous ; lue avec le titre complet et l'aide */
-function Tuile({ cle, onPress }) {
-  const { t } = useTranslation();
+/** Tuile : le logo du module, le nom court dessous ; lue avec le titre complet, l'aide, puis le nombre entier */
+function Tuile({ cle, onPress, nombre }) {
+  const { t, i18n } = useTranslation();
+  const libelle = `${t(`app.rubriques.${cle}.titre`)}. ${t(`app.rubriques.${cle}.aide`)}`;
   return (
     <View style={{ width: '33.333%' }} className="p-1">
       <Appui
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={`${t(`app.rubriques.${cle}.titre`)}. ${t(`app.rubriques.${cle}.aide`)}`}
+        accessibilityLabel={libelleAvecNonLues(i18n.language, libelle, nombre)}
         className="min-h-12 items-center gap-2 rounded-petit px-1 py-3"
       >
-        <Pictogramme cle={cle} />
-        <Text className="text-center font-moyen text-sm text-lettre" numberOfLines={2}>{t(`app.applications.noms.${cle}`)}</Text>
+        <View style={{ width: TAILLE_LOGO, height: TAILLE_LOGO }}>
+          <Pictogramme cle={cle} />
+          <PastilleNombre nombre={nombre} />
+        </View>
+        <Text
+          className="text-center font-moyen text-lettre"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={ECHELLE_MIN_TITRE}
+          maxFontSizeMultiplier={PLAFOND_TITRE}
+          style={{ fontSize: TAILLE_TITRE_TUILE, alignSelf: 'stretch' }}
+        >
+          {t(`app.applications.noms.${cle}`)}
+        </Text>
       </Appui>
     </View>
   );
 }
 
-function Groupe({ titre, rubriques, ouvrir }) {
+function Groupe({ titre, rubriques, ouvrir, nombres }) {
   return (
     <View className="mt-2 px-3">
       <Text className="px-1 pb-1 pt-2 font-demi text-sm text-lettre-attenuee" accessibilityRole="header">{titre}</Text>
       <View className="flex-row flex-wrap">
-        {rubriques.map((r) => <Tuile key={r.cle} cle={r.cle} onPress={() => ouvrir(r.chemin)} />)}
+        {rubriques.map((r) => (
+          <Tuile key={r.cle} cle={r.cle} nombre={nombres[moduleDeTuile(r.cle)] || 0} onPress={() => ouvrir(r.chemin)} />
+        ))}
       </View>
     </View>
   );
@@ -83,6 +102,7 @@ export default function FeuilleApplications() {
   const ouverte = useSyncExternalStore(suivreApplications, applicationsOuvertes);
   const [absencesVisibles, setAbsencesVisibles] = useState(true);
   const [projetsVisibles, setProjetsVisibles] = useState(true);
+  const nombres = nombresParModule(useSyncExternalStore(suivreNonLues, nonLuesCourantes));
   const titre = t('app.applications.titre');
 
   useEffect(() => {
@@ -107,8 +127,8 @@ export default function FeuilleApplications() {
       <View style={{ flexShrink: 1 }}>
       <Nuages />
       <ScrollView contentContainerStyle={{ paddingBottom: 8 }}>
-        <Groupe titre={t('app.applications.groupes.etudes')} rubriques={rubriquesEtudesVisibles(absencesVisibles, projetsVisibles)} ouvrir={ouvrir} />
-        <Groupe titre={t('app.applications.groupes.ressources')} rubriques={RUBRIQUES_RESSOURCES} ouvrir={ouvrir} />
+        <Groupe titre={t('app.applications.groupes.etudes')} rubriques={rubriquesEtudesVisibles(absencesVisibles, projetsVisibles)} ouvrir={ouvrir} nombres={nombres} />
+        <Groupe titre={t('app.applications.groupes.ressources')} rubriques={RUBRIQUES_RESSOURCES} ouvrir={ouvrir} nombres={nombres} />
         <DecorFond />
       </ScrollView>
       </View>

@@ -3,9 +3,9 @@
 export const textesRessources = (langue) => ((langue || '').startsWith('en') ? en : fr);
 
 const fr = {
-  vide: 'Rien à ouvrir pour le moment.',
+  vide: 'Les ressources apparaîtront ici quand l’école vous y donnera accès.',
 };
 
 const en = {
-  vide: 'Nothing to open right now.',
+  vide: 'Resources will appear here when your school gives you access.',
 };

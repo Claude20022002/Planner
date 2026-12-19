@@ -1,6 +1,6 @@
 // Rôle : état des deux écrans de « Mes cours et supports » : la liste (copie d'abord, puis le serveur, puis les pastilles) et l'espace d'un cours.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { lireCours, lireCoursEnCache, lireListe, lireListeEnCache, lireNouveautes, lireSondages, lireVus, marquerVu } from './chargerCours';
+import { lireCours, lireCoursEnCache, lireListe, lireListeEnCache, lireNouveautes, lireResumeEnCache, lireSondages, lireVus, marquerVu } from './chargerCours';
 import { estNouveau } from './donneesCours';
 
 const ETAT_INITIAL = { chargement: true, erreur: false, horsLigne: false, rafraichit: false };
@@ -9,12 +9,21 @@ const ETAT_INITIAL = { chargement: true, erreur: false, horsLigne: false, rafrai
 export function useListeCours() {
   const [donnees, setDonnees] = useState(null);
   const [nouveaux, setNouveaux] = useState(new Set());
+  const [resumes, setResumes] = useState({});
   const [etat, setEtat] = useState(ETAT_INITIAL);
   const actif = useRef(true);
 
   const allumerPastilles = useCallback(async (cours) => {
-    const [nouveautes, vus] = await Promise.all([lireNouveautes(cours), lireVus()]);
+    const surResume = (id, resume) => {
+      if (actif.current) setResumes((courants) => ({ ...courants, [id]: resume }));
+    };
+    const [nouveautes, vus] = await Promise.all([lireNouveautes(cours, undefined, surResume), lireVus()]);
     if (actif.current) setNouveaux(new Set(cours.filter((c) => estNouveau(nouveautes[c.id_cours], vus[c.id_cours])).map((c) => c.id_cours)));
+  }, []);
+
+  const lireResumesEnCache = useCallback(async (cours) => {
+    const copies = await Promise.all(cours.map(async (c) => [c.id_cours, await lireResumeEnCache(c.id_cours)]));
+    if (actif.current) setResumes((courants) => ({ ...Object.fromEntries(copies), ...courants }));
   }, []);
 
   // En promesse, comme useAccueil : l'état ne change qu'à la réponse, jamais pendant l'effet
@@ -25,22 +34,27 @@ export function useListeCours() {
           if (!actif.current) return;
           setDonnees(lu);
           setEtat({ chargement: false, erreur: false, horsLigne: lu.horsLigne, rafraichit: false });
-          if (!lu.horsLigne) allumerPastilles(lu.cours);
+          if (lu.horsLigne) lireResumesEnCache(lu.cours);
+          else allumerPastilles(lu.cours);
         },
         () => actif.current && setEtat({ chargement: false, erreur: true, horsLigne: false, rafraichit: false })
       ),
-    [allumerPastilles]
+    [allumerPastilles, lireResumesEnCache]
   );
 
   useEffect(() => {
     actif.current = true;
     // La copie s'affiche tout de suite, la mise à jour arrive ensuite
-    lireListeEnCache().then((copie) => actif.current && copie && setDonnees((d) => d ?? copie));
+    lireListeEnCache().then((copie) => {
+      if (!actif.current || !copie) return;
+      setDonnees((d) => d ?? copie);
+      lireResumesEnCache(copie.cours);
+    });
     charger();
     return () => {
       actif.current = false;
     };
-  }, [charger]);
+  }, [charger, lireResumesEnCache]);
 
   const recharger = () => {
     setEtat((e) => ({ ...e, chargement: true, erreur: false }));
@@ -50,7 +64,7 @@ export function useListeCours() {
     setEtat((e) => ({ ...e, rafraichit: true }));
     charger();
   };
-  return { donnees, nouveaux, etat, recharger, tirer };
+  return { donnees, nouveaux, resumes, etat, recharger, tirer };
 }
 
 /**

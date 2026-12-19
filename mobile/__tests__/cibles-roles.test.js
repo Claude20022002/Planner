@@ -22,12 +22,12 @@ const hautMinimal = (classe) => Math.max(0, ...[...String(classe).matchAll(/min-
 const zone = (n) => n.find((x) => typeof x.props.className === 'string' && x.props.className.includes('min-h'));
 
 describe('alertes (G3-2, G3-13)', () => {
-  test('la cloche dit combien sont non lues, et « Alertes » seul quand tout est lu', () => {
-    expect(libelleCloche('fr', [{ lue: false }, { lue: false }, { lue: true }])).toBe('Alertes, 2 non lues');
-    expect(libelleCloche('fr', [{ lue: false }])).toBe('Alertes, 1 non lue');
-    expect(libelleCloche('en', [{ lue: false }])).toBe('Alerts, 1 unread');
-    expect(libelleCloche('fr', [{ lue: true }])).toBe('Alertes');
-    expect(libelleCloche('fr', null)).toBe('Alertes');
+  test('la cloche dit combien sont non lues, et « Notifications » seul quand tout est lu', () => {
+    expect(libelleCloche('fr', [{ lue: false }, { lue: false }, { lue: true }])).toBe('Notifications, 2 non lues');
+    expect(libelleCloche('fr', [{ lue: false }])).toBe('Notifications, 1 non lue');
+    expect(libelleCloche('en', [{ lue: false }])).toBe('Notifications, 1 unread');
+    expect(libelleCloche('fr', [{ lue: true }])).toBe('Notifications');
+    expect(libelleCloche('fr', null)).toBe('Notifications');
   });
 
   test('une alerte non lue le dit, une alerte lue non', () => {
@@ -132,5 +132,5 @@ test('chaque groupe du Compte a son titre, lu comme un titre (G10-7)', () => {
   for (const cle of ['app.tableau.alertes', 'app.compte.langue', 'app.compte.theme']) {
     expect(compte).toMatch(new RegExp(`accessibilityRole="header">\\{t\\('${cle.replace(/\./g, '\\.')}'\\)\\}`));
   }
-  for (const [dossier, f] of [['compte', 'GroupeCarriere.jsx'], ['compte', 'GroupeSurLeWeb.jsx'], ['documents', 'GroupeScolarite.jsx']]) expect(lire(dossier, f)).toMatch(/accessibilityRole="header"/);
+  for (const [dossier, f] of [['compte', 'GroupeCarriere.jsx'], ['compte', 'GroupeSurLeWeb.jsx']]) expect(lire(dossier, f)).toMatch(/accessibilityRole="header"/);
 });

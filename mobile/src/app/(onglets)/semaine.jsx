@@ -64,7 +64,7 @@ export default function Semaine() {
   const attente = <EtatLecture etat="chargement" libelleChargement={t('app.commun.chargement')} />;
 
   return (
-    <Ecran titre={t('app.onglets.planning')}>
+    <Ecran titre={t('app.semaine.titre')}>
       {vue ? <BarreVues vue={vue} choisirVue={p.choisirVue} libelle={libelle} actuel={p.actuel} avancer={p.avancer} revenir={p.revenir} /> : null}
 
       {aJour && resultat.horsLigne ? (

@@ -34,7 +34,7 @@ test('fermée, la feuille ne montre rien', async () => {
 test('ouverte : Études puis Ressources, des tuiles aux noms courts, Absences comprises quand elles sont ouvertes', async () => {
   mockAbsences.ouvertes = true;
   const texte = texteEcrit(await ouvrir());
-  const ordre = ['Applications', 'Études', 'Cours', 'Projets', 'Absences', 'Examens', 'Calendrier', 'Ressources', 'Stage', 'Idées', 'Bibliothèque'];
+  const ordre = ['Applications', 'Études', 'Cours', 'Projets', 'Absences', 'Examens', 'Notes', 'Calendrier', 'Documents', 'Finance', 'Ressources', 'Stage', 'Idées', 'Bibliothèque'];
   const places = ordre.map((mot) => texte.indexOf(mot));
   expect(places.every((p) => p >= 0)).toBe(true);
   expect([...places].sort((a, b) => a - b)).toEqual(places);
@@ -93,14 +93,14 @@ describe('logos des modules (avenant 6, lot 13h)', () => {
 
   test('toutes les rubriques ont un logo, sauf Idées et Projets qui gardent leur icône', () => {
     const sansLogo = [...RUBRIQUES_ETUDES, ...RUBRIQUES_RESSOURCES].map((r) => r.cle).filter((cle) => !logoDe(cle));
-    expect(sansLogo).toEqual(['projets', 'idees']);
+    expect(sansLogo).toEqual(['projets', 'resultats', 'idees']);
   });
 
   test('la feuille pose un logo par tuile qui en a un, caché à TalkBack', async () => {
     mockAbsences.ouvertes = true;
     const rendu = await ouvrir();
     const logos = rendu.root.findAll((n) => n.props.testID === 'logo-module' && typeof n.type === 'string');
-    expect(logos).toHaveLength(7);
+    expect(logos).toHaveLength(8);
     for (const logo of logos) {
       let cadre = logo.parent;
       while (cadre && cadre.props.importantForAccessibility === undefined) cadre = cadre.parent;
@@ -108,6 +108,33 @@ describe('logos des modules (avenant 6, lot 13h)', () => {
       expect(cadre.props.accessibilityElementsHidden).toBe(true);
     }
   });
+});
+
+test('chaque titre de tuile tient sur une ligne, sous text-sm (essai MOB-01)', async () => {
+  const { TAILLES_TEXTE } = require('../echelle');
+  const textes = require('../src/navigation/textes');
+  const {
+    ECHELLE_MIN_TITRE, PLAFOND_TITRE, TAILLE_TITRE_TUILE, largeurTitreTuile, titreTient, titresApplications,
+  } = require('../src/navigation/titresTuiles');
+  const { largeurLibelle } = require('../src/navigation/barre');
+  expect(textes.ar).toBeUndefined();
+  expect(TAILLE_TITRE_TUILE).toBeLessThan(TAILLES_TEXTE.sm.px);
+  expect(ECHELLE_MIN_TITRE).toBe(0.8);
+  const rendu = await ouvrir();
+  const noms = titresApplications();
+  const noeuds = rendu.root.findAll((n) => n.props.adjustsFontSizeToFit === true && noms.includes(n.props.children));
+  expect(new Set(noeuds.map((n) => n.props.children)).size).toBe(11);
+  for (const noeud of noeuds) {
+    expect(noeud.props.numberOfLines).toBe(1);
+    expect(noeud.props.adjustsFontSizeToFit).toBe(true);
+    expect(noeud.props.minimumFontScale).toBe(ECHELLE_MIN_TITRE);
+    const styles = [noeud.props.style].flat();
+    expect(styles.some((s) => s && s.fontSize === TAILLE_TITRE_TUILE)).toBe(true);
+  }
+  const etroit = largeurTitreTuile(320);
+  // L'ancienne taille text-sm coupait « Bibliothèque » au milieu du mot sur un écran de 320 dp
+  expect(largeurLibelle('Bibliothèque', TAILLES_TEXTE.sm.px)).toBeGreaterThan(etroit);
+  for (const nom of noms) expect(titreTient(nom, etroit, PLAFOND_TITRE * ECHELLE_MIN_TITRE)).toBe(true);
 });
 
 test('la croix, à gauche du titre, ferme la feuille', async () => {

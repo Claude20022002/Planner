@@ -1,10 +1,9 @@
 // Rôle : semaine en grille horaire du Planning (avenant 2, § 10) : une colonne par jour, blocs arrondis aux couleurs des cours, curseur « maintenant ».
-import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { estChangee, toLocalISODate } from '../../../shared/session.js';
-import { maintenantEcole } from '../../../shared/dates.js';
 import { deA, douzeHeures, heure } from '../quand';
+import useMaintenant from '../hooks/useMaintenant';
 import { couleurStatut, lineColor, useTheme } from '../theme';
 import { useMargeOnglets } from '../verre/Verre';
 import { abregerCours } from './abreger';
@@ -23,7 +22,7 @@ const decaler = (date, jours) => {
  * Du lundi au vendredi, et le samedi s'il a une séance. Titres abrégés (abreger.js) selon la largeur
  * du bloc, pour qu'aucun mot ne soit coupé au milieu. Reportée ou annulée,
  * une séance prend la couleur de son statut. Le curseur « maintenant » (trait et point d'action) n'est
- * posé que sur aujourd'hui ; il avance toutes les minutes. Aucun mouvement : lecture seule.
+ * posé que sur aujourd'hui ; il avance à la prochaine borne, au plus tard chaque minute. Aucun mouvement : lecture seule.
  */
 export default function GrilleSemaine({ lundi, seances, onSeance }) {
   const { i18n } = useTranslation();
@@ -33,11 +32,7 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
   // Texte des blocs : agrandi comme le réglage du téléphone, jusqu'à 1,2 ; taille et interligne posées ici
   // (avec maxFontSizeMultiplier, Android agrandissait l'interligne sans plafond, et les mots se recoupaient)
   const echelle = Math.min(Math.max(fontScale || 1, 1), TEXTE_MAX);
-  const [maintenant, setMaintenant] = useState(() => maintenantEcole());
-  useEffect(() => {
-    const id = setInterval(() => setMaintenant(maintenantEcole()), 60_000);
-    return () => clearInterval(id);
-  }, []);
+  const maintenant = useMaintenant(seances);
 
   const valides = seances.filter((s) => s.start && s.end);
   const nbJours = nombreJours(valides);

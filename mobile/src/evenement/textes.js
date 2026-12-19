@@ -4,9 +4,9 @@ export const textesEvenement = (langue) => ((langue || '').startsWith('en') ? en
 
 const fr = {
   titre: 'Événement',
-  introuvable: 'Cet événement n’existe plus ou ne vous est pas destiné.',
+  introuvable: 'Cet événement n’est plus accessible. Revenez au calendrier pour voir les autres événements.',
   erreur: 'Cet événement n’a pas pu s’afficher. Réessayez.',
-  horsLigne: 'Hors connexion : cet événement s’affichera quand le réseau revient.',
+  horsLigne: 'Vous êtes hors connexion. Réessayez en ligne pour voir cet événement.',
   quand: 'Quand',
   lieu: 'Où',
   programme: 'Au programme',
@@ -22,15 +22,15 @@ const fr = {
   afficheAide: 'Ouvre l’affiche en plein écran.',
   piecesJointes: 'Pièces jointes',
   pieceAide: 'Ouvre l’aperçu. Le fichier se télécharge d’abord.',
-  piecesIndisponibles: 'Les pièces jointes n’ont pas pu s’afficher.',
+  piecesIndisponibles: 'Les pièces jointes n’ont pas pu s’afficher. Réessayez.',
   types: { evenement: 'Événement', examen: 'Examen', ferie: 'Jour férié', vacances: 'Vacances', stage: 'Stage', ramadan: 'Ramadan', autre: 'Journée banalisée' },
 };
 
 const en = {
   titre: 'Event',
-  introuvable: 'This event no longer exists or is not meant for you.',
+  introuvable: 'This event is no longer available to you. Return to the calendar to see other events.',
   erreur: 'This event could not be shown. Try again.',
-  horsLigne: 'No connection: this event will show when you are back online.',
+  horsLigne: 'You’re offline. Try again when you’re back online to see this event.',
   quand: 'When',
   lieu: 'Where',
   programme: 'Programme',
@@ -46,6 +46,6 @@ const en = {
   afficheAide: 'Opens the poster full screen.',
   piecesJointes: 'Attachments',
   pieceAide: 'Opens the preview. The file downloads first.',
-  piecesIndisponibles: 'The attachments could not be shown.',
+  piecesIndisponibles: 'The attachments couldn’t be shown. Try again.',
   types: { evenement: 'Event', examen: 'Exam', ferie: 'Public holiday', vacances: 'Holidays', stage: 'Internship', ramadan: 'Ramadan', autre: 'No-class day' },
 };

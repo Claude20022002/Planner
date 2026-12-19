@@ -1,4 +1,4 @@
-// Rôle : mesures et règles de la barre d'onglets flottante (avenant 2, § 10, revue après l'essai du 9 déc.) ; sans écran, donc testées seules.
+// Rôle : mesures et règles de la barre d'onglets (avenant 2, § 10, revue après l'essai du 9 déc.) : pilule flottante sur iOS, barre pleine posée sur Android ; sans écran, donc testées seules.
 import { TAILLES_TEXTE } from '../../echelle';
 import { DUREE_RAPIDE_MS } from '../ui/mouvement';
 
@@ -7,6 +7,12 @@ import { DUREE_RAPIDE_MS } from '../ui/mouvement';
  * Études et Ressources sont des groupes de la feuille Applications ; la bibliothèque et les jeux, des pages de la pile.
  */
 export const ONGLETS_VISIBLES = ['index', 'semaine', 'scan', 'applications', 'compte'];
+
+/**
+ * Onglets de l'enseignant (MOB-02) : le scan et les applications restent des écrans étudiants ; un
+ * enseignant a sa journée, sa semaine et son compte. Les routes demeurent déclarées, seule la barre se réduit.
+ */
+export const ONGLETS_ENSEIGNANT = ['index', 'semaine', 'compte'];
 
 /*
  * Mesures en px (dp). La pilule reste détachée des bords (réponse 38), mais chaque onglet montre
@@ -138,11 +144,15 @@ export const xPastille = (index, colonnes) => PAD_PILULE + somme(colonnes.slice(
 /** Transition des écrans d'onglet : léger décalage, rien si le téléphone demande moins de mouvement */
 export const animationOnglets = (reduire) => (reduire ? 'none' : 'shift');
 
-/** Écart sous la pilule : proche de la zone sûre du bas sur iPhone, jamais moins de 12 px */
-export const ecartBas = (insetBas = 0) => Math.max(insetBas - 8, 12);
+/**
+ * Écart constant entre le bas de la pilule et le haut de la barre du système.
+ * L'essai MOB-01 : retirer 8 px de la marge faisait passer les libellés dessous,
+ * avec trois boutons (marge 48) comme avec les gestes (marge 24).
+ */
+export const ECART_SYSTEME = 8;
 
-/** Hauteur que la pilule occupe depuis le bas de l'écran : le contenu d'un onglet laisse cette place */
-export const hauteurOnglets = (insetBas = 0) => PILULE_H + ecartBas(insetBas);
+/** Le bas de la pilule reste au-dessus de la marge système (`insets.bottom`), de cet écart */
+export const ecartBas = (insetBas = 0) => Math.max(0, insetBas) + ECART_SYSTEME;
 
 /** Marge entre la pilule et chaque bord de l'écran */
 export const margeCote = (largeurEcran) => (largeurEcran < ECRAN_ETROIT ? MARGE_COTE_ETROIT : MARGE_COTE);
@@ -150,11 +160,73 @@ export const margeCote = (largeurEcran) => (largeurEcran < ECRAN_ETROIT ? MARGE_
 /** Largeur de la rangée d'onglets sur un écran de cette largeur */
 export const largeurRangee = (largeurEcran) => largeurEcran - 2 * margeCote(largeurEcran);
 
+/** Hauteur du contenu de la barre Android, au-dessus de la marge du système (barre Material 3). */
+export const BARRE_ANDROID_H = 80;
+
+/**
+ * Cadre selon le système (essai MOB-01, correctif 2 bis).
+ * iOS : pilule flottante, au-dessus de l'indicateur d'accueil.
+ * Android : barre pleine largeur, posée en bas. Le padding bas a la couleur de la barre
+ * et comble la marge du système : rien de transparent entre le contenu et la barre de l'appareil.
+ * `largeurEcran` sert à la marge latérale de la pilule ; la barre pleine touche les bords.
+ */
+export const cadreBarre = (plateforme, insetBas = 0, largeurEcran = 0) => {
+  const inset = Math.max(0, insetBas || 0);
+  if (plateforme === 'ios') {
+    return {
+      variante: 'pilule',
+      left: margeCote(largeurEcran),
+      right: margeCote(largeurEcran),
+      bottom: ecartBas(inset),
+      hauteur: PILULE_H,
+      paddingBas: 0,
+      opaque: false,
+    };
+  }
+  return {
+    variante: 'pleine',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    hauteur: BARRE_ANDROID_H,
+    paddingBas: inset,
+    opaque: true,
+  };
+};
+
+/**
+ * Hauteur occupée depuis le bas de l'écran, marge du système comprise.
+ * Sans plateforme : la pilule iOS, pour les mesures déjà établies.
+ */
+export const hauteurOnglets = (insetBas = 0, plateforme = 'ios') => {
+  const cadre = cadreBarre(plateforme, insetBas);
+  return cadre.hauteur + (cadre.variante === 'pilule' ? cadre.bottom : cadre.paddingBas);
+};
+
+/** Air entre le dernier élément d'une liste et le haut de la barre */
+export const AIR_CONTENU = 16;
+
+/** Marge basse du contenu d'un écran à onglets : hauteur réelle de la barre de la plateforme, plus cet air */
+export const margeContenuOnglets = (insetBas = 0, air = AIR_CONTENU, plateforme = 'ios') => hauteurOnglets(insetBas, plateforme) + air;
+
 /**
  * Place d'un onglet dans la rangée : la largeur de sa colonne. Objet fixe, posé sur une vue simple : le
  * style-fonction d'un Pressable n'était pas appliqué sur téléphone (9 déc.).
  */
 export const styleOnglet = (largeur) => ({ flexGrow: 0, flexShrink: 1, flexBasis: largeur });
 
+/**
+ * Avatar de l'onglet Compte. Au repos, le rond et le signe prennent la couleur neutre des autres
+ * icônes : un rond accent en même temps qu'une autre pastille faisait deux onglets actifs
+ * (essai MOB-01, correctif 3). La couleur vive ne revient que si Compte est l'onglet actif.
+ */
+export const couleursAvatar = (actif, couleurs) => (actif
+  ? { fond: couleurs.accent, encre: couleurs.surAccent, bordure: 2, bord: couleurs.surAccent, icone: couleurs.surAccent, epaisseur: 2.25 }
+  : { fond: couleurs.filet, encre: couleurs.lettre, bordure: 0, bord: 'transparent', icone: couleurs.lettre, epaisseur: 2 });
+
+/** Onglets de la barre selon le rôle du compte connecté */
+export const ongletsDuRole = (role) => (role === 'enseignant' ? ONGLETS_ENSEIGNANT : ONGLETS_VISIBLES);
+
 /** Les routes à afficher dans la barre, dans l'ordre fixé ci-dessus ; les autres (cachées) sont ignorées */
-export const routesVisibles = (routes) => ONGLETS_VISIBLES.map((nom) => routes.find((r) => r.name === nom)).filter(Boolean);
+export const routesVisibles = (routes, role = 'etudiant') =>
+  ongletsDuRole(role).map((nom) => routes.find((r) => r.name === nom)).filter(Boolean);

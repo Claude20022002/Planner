@@ -17,7 +17,7 @@ export default function Appui({ onPress, haptique = false, className, exterieur,
     <Pressable className={exterieur} onPress={appuyer} onPressIn={() => setPresse(true)} onPressOut={() => setPresse(false)} {...props}>
       <Animated.View
         className={className}
-        style={[style, { transform: [{ scale: presse && !reduire ? 0.97 : 1 }], transitionProperty: 'transform', transitionDuration: reduire ? 0 : DUREE_RAPIDE_MS }]}
+        style={[style, { borderCurve: 'continuous', transform: [{ scale: presse && !reduire ? 0.97 : 1 }], transitionProperty: 'transform', transitionDuration: reduire ? 0 : DUREE_RAPIDE_MS }]}
       >
         {children}
       </Animated.View>

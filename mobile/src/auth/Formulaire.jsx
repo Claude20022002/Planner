@@ -1,11 +1,12 @@
 // Rôle : pièces de formulaire communes aux écrans d'accès (mise en page en carte sobre, champs, bouton, lien, message).
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import Eye from 'lucide-react-native/icons/eye';
 import EyeOff from 'lucide-react-native/icons/eye-off';
+import Nuee, { debutContenu } from '../acces/Nuee';
 import { CIBLE_TACTILE, useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import ErreurAnnoncee from '../ui/ErreurAnnoncee';
@@ -20,15 +21,21 @@ import { useAnnonceIphone } from '../ui/annoncer';
  * Ni capitales forcées, ni espacement de lettres, ni couleur écrite en dur.
  */
 
-/** Écran défilant qui laisse la place au clavier ; `entete` remplace le titre (école de la connexion). */
-export function EcranAcces({ titre, aide, entete, pied, children }) {
+/**
+ * Écran défilant qui laisse la place au clavier ; `entete` remplace le titre (école de la connexion).
+ * `decor` (« adresse » ou « connexion ») pose la nuée ; absent, l'écran est celui d'aujourd'hui.
+ */
+export function EcranAcces({ titre, aide, entete, pied, children, decor }) {
   const { sombre } = useTheme();
   const marges = useSafeAreaInsets();
+  const { width, fontScale } = useWindowDimensions();
+  const haut = decor ? debutContenu(decor, width, fontScale, marges.top) : marges.top + 32;
   return (
     <KeyboardAvoidingView className="flex-1 bg-fond" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <StatusBar style={sombre ? 'light' : 'dark'} />
+      {decor ? <Nuee variante={decor} /> : null}
       <ScrollView
-        contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 20, paddingTop: marges.top + 32, paddingBottom: marges.bottom + 24 }}
+        contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 20, paddingTop: haut, paddingBottom: marges.bottom + 24 }}
         keyboardShouldPersistTaps="handled"
       >
         {entete ?? (
@@ -87,7 +94,7 @@ export function ChampMotDePasse({ libelle, aide, erreur, ...props }) {
       <View className={`${CHAMP} ${bordure(erreur)} flex-row items-center`}>
         <TextInput
           className="flex-1 font-texte text-base text-lettre"
-          style={{ minHeight: CIBLE_TACTILE + 4, paddingStart: 16 }}
+          style={{ minHeight: CIBLE_TACTILE + 4, paddingStart: 16, minWidth: 0 }}
           placeholderTextColor={couleurs.lettreAttenuee}
           secureTextEntry={!visible}
           autoCapitalize="none"
@@ -98,7 +105,7 @@ export function ChampMotDePasse({ libelle, aide, erreur, ...props }) {
         />
         <Pressable
           onPress={() => setVisible((v) => !v)}
-          style={{ width: CIBLE_TACTILE + 4, height: CIBLE_TACTILE + 4, alignItems: 'center', justifyContent: 'center' }}
+          style={{ width: CIBLE_TACTILE + 4, height: CIBLE_TACTILE + 4, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}
           accessibilityRole="button"
           accessibilityLabel={t(visible ? 'app.connexion.masquer' : 'app.connexion.afficher')}
         >

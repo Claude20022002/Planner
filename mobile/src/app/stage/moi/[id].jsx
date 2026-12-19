@@ -133,7 +133,7 @@ export default function Convention() {
               </Appui>
             ) : null}
             {actions.deposer ? (
-              <Appui onPress={deposer} disabled={occupe} accessibilityRole="button" accessibilityState={{ busy: action === 'depot' }} className="min-h-12 items-center justify-center rounded-pilule bg-accent px-4">
+              <Appui onPress={deposer} disabled={occupe} accessibilityRole="button" accessibilityState={{ busy: action === 'depot' }} className="min-h-12 items-center justify-center rounded-petit bg-accent px-4">
                 {action === 'depot' ? <Squelette className="h-4 w-24" /> : <Text className="font-demi text-base text-sur-accent">{t('app.convention.deposer')}</Text>}
               </Appui>
             ) : null}

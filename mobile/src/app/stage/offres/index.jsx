@@ -147,7 +147,8 @@ export default function OffresDeStage() {
           onPress={() => setPanneau(true)}
           accessibilityRole="button"
           accessibilityLabel={libelleFiltres}
-          className="mx-4 mb-3 mt-3 min-h-12 flex-row items-center gap-2 self-start rounded-pilule border border-filet px-4"
+          exterieur="mx-4 mb-3 mt-3 self-start"
+          className="min-h-12 flex-row items-center gap-2 rounded-pilule border border-filet px-4"
         >
           <Icone de={SlidersHorizontal} taille={18} couleur={couleurs.lettre} />
           <Text className="font-demi text-base text-lettre">{libelleFiltres}</Text>

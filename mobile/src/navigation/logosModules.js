@@ -12,6 +12,7 @@ export const LOGOS_RUBRIQUES = {
   examens: { module: 'evaluations', ressource: require('../../../shared/icones/modules/evaluations.svg') },
   calendrier: { module: 'planning', ressource: require('../../../shared/icones/modules/planning.svg') },
   documents: { module: 'documents', ressource: require('../../../shared/icones/modules/documents.svg') },
+  finance: { module: 'frais', ressource: require('../../../shared/icones/modules/frais.svg') },
   stage: { module: 'stages', ressource: require('../../../shared/icones/modules/stages.svg') },
   bibliotheque: { module: 'bibliotheque', ressource: require('../../../shared/icones/modules/bibliotheque.svg') },
 };

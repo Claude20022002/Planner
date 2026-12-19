@@ -174,7 +174,7 @@ export default function Evenement() {
                 onPress={() => ouvrirAdresse(lu.lien, couleurs)}
                 accessibilityRole="link"
                 accessibilityHint={tx.sInscrireAide}
-                className="mt-1 min-h-12 flex-row items-center justify-center gap-2 rounded-pilule bg-accent px-4 py-3"
+                className="mt-1 min-h-12 flex-row items-center justify-center gap-2 rounded-petit bg-accent px-4 py-3"
               >
                 <Text className="font-demi text-base text-sur-accent">{tx.sInscrire}</Text>
                 <Icone de={ExternalLink} taille={18} couleur={couleurs.surAccent} />

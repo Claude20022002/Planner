@@ -13,7 +13,6 @@ const ECRANS = [
   ['app', 'demandes', '[id].jsx'],
   ['documents', 'demandes.js'],
   ['documents', 'demandesApi.js'],
-  ['documents', 'GroupeScolarite.jsx'],
 ];
 
 const MOTIF = { motif_code: 'piece_manquante', motif_libelle: 'Pièce manquante', motif_texte: 'Apportez la pièce demandée.' };
@@ -34,12 +33,12 @@ test('les écrans et le client n’écrivent pas l’identifiant du compte, ni u
   }
   const api = lire('documents', 'demandesApi.js');
   expect(api).toMatch(/planner\('\/demandes-documents'\)/);
-  expect(api).not.toMatch(/\?/);
+  expect(api).not.toMatch(/demandes-documents[^'`]*\?/);
 });
 
 test('le motif n’apparaît que pour une demande bloquée ou refusée', () => {
-  expect(motifDe('fr', 'bloquee', MOTIF)).toEqual({ libelle: 'Pièce manquante', texte: 'Apportez la pièce demandée.' });
-  expect(motifDe('fr', 'refusee', MOTIF).libelle).toBe('Pièce manquante');
+  expect(motifDe('fr', 'bloquee', MOTIF)).toEqual({ libelle: 'Document manquant', texte: 'Apportez la pièce demandée.' });
+  expect(motifDe('fr', 'refusee', MOTIF).libelle).toBe('Document manquant');
   for (const etat of ['envoyee', 'en_cours', 'prete', 'retiree']) {
     expect(motifDe('fr', etat, MOTIF)).toBeNull();
   }

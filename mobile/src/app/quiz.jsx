@@ -113,7 +113,7 @@ function Partie({ origine, lien, idPartie }) {
           <Text className="text-center font-gras text-2xl text-lettre">{t('app.quiz.fin')}</Text>
           <Text className="text-center font-texte text-base leading-6 text-lettre-attenuee">{t('app.quiz.bilan', { points: partie.bilan.points, count: partie.bilan.bonnes })}</Text>
           {idPartie ? (
-            <Appui onPress={() => router.replace({ pathname: '/resultats/[id]', params: { id: idPartie } })} accessibilityRole="button" className="mt-2 min-h-12 items-center justify-center self-stretch rounded-pilule bg-accent px-4">
+            <Appui onPress={() => router.replace({ pathname: '/resultats/[id]', params: { id: idPartie } })} accessibilityRole="button" exterieur="mt-2 self-center" className="min-h-12 items-center justify-center rounded-petit bg-accent px-4">
               <Text className="font-gras text-lg text-sur-accent">{t('app.quiz.classement')}</Text>
             </Appui>
           ) : null}

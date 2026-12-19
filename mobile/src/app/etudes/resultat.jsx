@@ -1,0 +1,121 @@
+// Rôle : détail d'un semestre publié. L'adresse ne porte que l'identifiant de contexte.
+import { useEffect, useRef, useState } from 'react';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import { useAuth } from '../../auth/AuthContext';
+import Ecran, { Message } from '../../board/Ecran';
+import { DetailNotes } from '../../etudes/notesPubliees';
+import {
+  creditsPublication, datePublication, decisionPublication, moyennePublication, titrePublication,
+} from '../../etudes/phrasesResultat';
+import { estHorsLigne, estIntrouvable, lirePublication } from '../../etudes/resultatsApi';
+import { textesEtudes } from '../../etudes/textes';
+import { TeteSemestre } from '../../etudes/TeteSemestre';
+import { useTheme } from '../../theme';
+import Appui from '../../ui/Appui';
+import BoutonEntete from '../../ui/BoutonEntete';
+import { couleursRoue } from '../../ui/rafraichir';
+import { SqueletteListe } from '../../ui/Squelette';
+
+const identifiant = (valeur) => (Array.isArray(valeur) ? valeur[0] : valeur);
+
+function Corps({ id, tx, langue }) {
+  const { couleurs } = useTheme();
+  const margeBas = useSafeAreaInsets().bottom;
+  const copie = useRef(null);
+  const [publication, setPublication] = useState(null);
+  const [phase, setPhase] = useState('chargement');
+  const [essai, setEssai] = useState(0);
+
+  useEffect(() => {
+    if (!id) return undefined;
+    let actif = true;
+    (async () => {
+      if (!copie.current) setPublication(null);
+      setPhase('chargement');
+      try {
+        const lot = await lirePublication(id);
+        if (!actif) return;
+        copie.current = lot;
+        setPublication(lot);
+        setPhase('pret');
+      } catch (erreur) {
+        if (!actif) return;
+        copie.current = null;
+        setPublication(null);
+        setPhase(estHorsLigne(erreur) ? 'horsLigne' : estIntrouvable(erreur) ? 'introuvable' : 'echec');
+      }
+    })();
+    return () => { actif = false; };
+  }, [id, essai]);
+
+  const phaseVue = id ? phase : 'introuvable';
+  const publicationVue = id ? publication : null;
+  const titre = titrePublication(publicationVue, tx);
+  const credits = publicationVue ? creditsPublication(publicationVue.credits_acquis, tx, langue) : '';
+  const decision = publicationVue ? decisionPublication(publicationVue.decision, tx) : '';
+  const moyenne = publicationVue ? moyennePublication(publicationVue.moyenne_semestre, tx, langue) : '';
+
+  return (
+    <ScrollView
+      className="flex-1 bg-fond"
+      contentContainerStyle={{ paddingBottom: margeBas + 24, paddingHorizontal: 16, paddingTop: 16, gap: 12 }}
+      refreshControl={(
+        <RefreshControl refreshing={false} onRefresh={() => setEssai((n) => n + 1)} {...couleursRoue(couleurs)} />
+      )}
+    >
+      {phaseVue === 'chargement' && !publicationVue ? <SqueletteListe nombre={3} libelle={tx.chargement} /> : null}
+      {phaseVue === 'horsLigne' ? (
+        <View className="gap-3">
+          <Message>{tx.horsLigne}</Message>
+          <Appui onPress={() => setEssai((n) => n + 1)} haptique accessibilityRole="button" accessibilityLabel={tx.reessayer} className="min-h-12 items-center justify-center rounded-petit bg-accent px-4">
+            <Text className="font-demi text-base text-sur-accent">{tx.reessayer}</Text>
+          </Appui>
+        </View>
+      ) : null}
+      {phaseVue === 'introuvable' ? <Message>{tx.nonPublie}</Message> : null}
+      {phaseVue === 'echec' ? (
+        <View className="gap-3">
+          <Message>{tx.echec}</Message>
+          <Appui onPress={() => setEssai((n) => n + 1)} haptique accessibilityRole="button" accessibilityLabel={tx.reessayer} className="min-h-12 items-center justify-center rounded-petit bg-accent px-4">
+            <Text className="font-demi text-base text-sur-accent">{tx.reessayer}</Text>
+          </Appui>
+        </View>
+      ) : null}
+      {publicationVue && (phaseVue === 'pret' || phaseVue === 'chargement') ? (
+        <>
+          <View className="rounded-petit bg-cellule px-4 py-3">
+            <TeteSemestre
+              titre={titre}
+              date={datePublication(publicationVue.publie_le, tx, langue, { longue: true })}
+              moyenne={moyenne}
+              credits={credits}
+              decision={decision}
+            />
+          </View>
+          <DetailNotes publication={publicationVue} tx={tx} langue={langue} />
+        </>
+      ) : null}
+    </ScrollView>
+  );
+}
+
+export default function EcranResultat() {
+  const router = useRouter();
+  const id = identifiant(useLocalSearchParams().id);
+  const { utilisateur } = useAuth();
+  const { i18n, t } = useTranslation();
+  const tx = textesEtudes(i18n.language).resultats;
+  return (
+    <Ecran
+      titre={tx.releve}
+      retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}
+      espaces={false}
+    >
+      <Corps key={`${utilisateur?.id_user ?? 'aucun'}/${id ?? ''}`} id={id} tx={tx} langue={i18n.language} />
+    </Ecran>
+  );
+}

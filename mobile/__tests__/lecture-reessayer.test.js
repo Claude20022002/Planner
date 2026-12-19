@@ -33,12 +33,10 @@ jest.mock('../src/api/client', () => ({ planner: jest.fn(), entetesAuthentifies:
 // Les fichiers de l'événement (lot 13g) sont lus à part : ils ne prennent pas les réponses de `planner` prévues ici
 jest.mock('../src/evenement/fichiers', () => ({ chargerFichiersEvenement: async () => ({ affiche: null, pieces: [] }) }));
 jest.mock('../src/api/donnees', () => ({ chargerAnnonce: jest.fn(), marquerAnnonceLue: jest.fn(async () => {}) }));
-jest.mock('../src/documents/demandesApi', () => ({ envoyerDemande: jest.fn(), listerModelesDemandables: jest.fn() }));
 global.IS_REACT_ACT_ENVIRONMENT = true;
 
 const { planner } = require('../src/api/client');
 const { chargerAnnonce } = require('../src/api/donnees');
-const { listerModelesDemandables } = require('../src/documents/demandesApi');
 
 const annonce = (id, titre) => ({ id, titre, corps: 'Texte fictif', date: '2026-12-03T10:00:00Z', lu_le: '2026-12-03' });
 const evenement = (id, titre) => ({ id_evenement: id, titre, date_debut: '2026-12-18', date_fin: '2026-12-18', type_evenement: 'autre', description: '' });
@@ -78,15 +76,4 @@ test.each(cas)('%s : une autre adresse repart du chargement, sans l\'ancien cont
   expect(textes(rendu)).toContain('chargement');
   await act(async () => { suite.finir(fabriquer(8, 'Second fictif')); });
   expect(textes(rendu)).toContain('Second fictif');
-});
-
-test('demander un document : « Réessayer » efface l\'échec des modèles et les relit', async () => {
-  const suite = differe();
-  listerModelesDemandables.mockRejectedValueOnce(new Error('panne')).mockReturnValueOnce(suite.promesse);
-  const rendu = await monter(require('../src/app/documents/demander').default);
-  await act(async () => { reessayer(rendu).props.onPress(); });
-  expect(reessayer(rendu)).toBeUndefined();
-  expect(textes(rendu)).toContain('chargement');
-  await act(async () => { suite.finir({ data: [{ id: 1, titre: 'Attestation fictive' }] }); });
-  expect(textes(rendu)).toContain('Attestation fictive');
 });

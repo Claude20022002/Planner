@@ -208,7 +208,7 @@ export default function Apercu() {
               disabled={sansPoids}
               accessibilityRole="button"
               accessibilityState={{ disabled: sansPoids, busy: sansPoids && !lienLu }}
-              className={`min-h-12 flex-row items-center justify-center gap-2 rounded-pilule px-4 ${sansPoids ? 'bg-filet' : 'bg-accent'}`}
+              className={`min-h-12 flex-row items-center justify-center gap-2 rounded-petit px-4 ${sansPoids ? 'bg-filet' : 'bg-accent'}`}
             >
               <Icone de={fichier ? BookOpen : Download} taille={20} couleur={sansPoids ? couleurs.lettre : couleurs.surAccent} />
               <Text className={`font-demi text-base ${sansPoids ? 'text-lettre' : 'text-sur-accent'}`}>{libelle}</Text>

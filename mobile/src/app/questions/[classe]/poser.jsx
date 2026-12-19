@@ -127,7 +127,7 @@ export default function PoserQuestion() {
             accessibilityRole="button"
             accessibilityState={{ disabled: envoi.en_cours, busy: envoi.en_cours }}
             accessibilityLabel={envoi.en_cours ? tx.poser.envoi : tx.poser.envoyer}
-            className="min-h-[48px] w-full flex-row items-center justify-center gap-2 rounded-pilule bg-accent"
+            className="min-h-[48px] w-full flex-row items-center justify-center gap-2 rounded-petit bg-accent"
           >
             {envoi.en_cours ? <ActivityIndicator color={couleurs.surAccent} /> : null}
             <Text className="text-sur-accent font-demi text-base">{envoi.en_cours ? tx.poser.envoi : tx.poser.envoyer}</Text>

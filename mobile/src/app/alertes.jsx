@@ -12,6 +12,7 @@ import { chargerAlertes, chargerAnnonces, marquerAlerteLue, marquerAlertesLues }
 import { elementsDuFil, figerSections, sectionsDuFil } from '../alertes/fil';
 import { garderFil, lireFilGarde, phraseCopie } from '../alertes/garde';
 import { alerteOuvrable, ecranDeLien } from '../alertes/liens';
+import { recalibrer, retirerMarquees } from '../alertes/compteNonLues';
 import { textesAlertes } from '../alertes/liste';
 import LigneFil from '../alertes/LigneFil';
 import { useTheme } from '../theme';
@@ -98,7 +99,13 @@ export default function Alertes() {
     if (!charge.garde && !e.lue && !lues.has(e.cle)) {
       marquer([e.cle]);
       // Une annonce se marque lue sur son écran, qui marque aussi l'alerte liée : le fil n'envoie rien
-      if (e.genre === 'alerte') marquerAlerteLue(e.id).catch((erreur) => { remettre([e.cle]); noterEchec(erreur); });
+      // Le compte partagé ne bouge qu'après succès : un échec laisse la pastille.
+      if (e.genre === 'alerte') {
+        marquerAlerteLue(e.id).then(
+          () => retirerMarquees([e.id]),
+          (erreur) => { remettre([e.cle]); noterEchec(erreur); }
+        );
+      }
     }
     if (e.genre === 'annonce') router.push(`/annonce/${e.id}`);
     else if (alerteOuvrable(e.lien)) router.push(ecranDeLien(e.lien));
@@ -107,7 +114,10 @@ export default function Alertes() {
   const toutLire = () => {
     const cles = elements.filter((e) => e.genre === 'alerte' && !e.lue).map((e) => e.cle);
     marquer(cles);
-    marquerAlertesLues(utilisateur.id_user).catch((erreur) => { remettre(cles); noterEchec(erreur); });
+    marquerAlertesLues(utilisateur.id_user).then(
+      () => recalibrer(),
+      (erreur) => { remettre(cles); noterEchec(erreur); }
+    );
   };
 
   const retour = (
@@ -118,7 +128,7 @@ export default function Alertes() {
   const enTete = charge.garde ? (
     <View className="gap-1 px-4 pt-2">
       <Text className="font-texte text-sm text-lettre-attenuee" accessibilityLiveRegion="polite">{phraseCopie(charge.garde, maintenant, i18n.language)}</Text>
-      <Appui onPress={reessayer} accessibilityRole="button" className="min-h-12 justify-center self-start px-2">
+      <Appui onPress={reessayer} accessibilityRole="button" exterieur="self-start" className="min-h-12 justify-center px-2">
         <Text className="font-demi text-sm text-accent">{t('app.tableau.reessayer')}</Text>
       </Appui>
     </View>

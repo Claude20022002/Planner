@@ -16,7 +16,7 @@ export default function ProgressionEnvoi({ pourcent, onArreter }) {
         <Text className="font-texte text-sm text-lettre">{t('app.envoi.progression', { pourcent })}</Text>
       </View>
       {onArreter && pourcent < 100 ? (
-        <Appui onPress={onArreter} accessibilityRole="button" accessibilityLabel={t('app.envoi.arreter')} className="min-h-12 items-center justify-center rounded-pilule border border-bord px-4">
+        <Appui onPress={onArreter} accessibilityRole="button" accessibilityLabel={t('app.envoi.arreter')} className="min-h-12 items-center justify-center rounded-petit border border-bord px-4">
           <Text className="font-demi text-base text-lettre">{t('app.envoi.arreter')}</Text>
         </Appui>
       ) : null}

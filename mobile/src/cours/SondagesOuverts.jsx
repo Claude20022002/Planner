@@ -70,7 +70,7 @@ function Sondage({ sondage, onRecharger }) {
             disabled={inactif}
             accessibilityRole="button"
             accessibilityState={{ disabled: inactif }}
-            className={`mt-1 min-h-12 items-center justify-center rounded-pilule bg-accent px-4 ${inactif ? 'opacity-45' : ''}`}
+            className={`mt-1 min-h-12 items-center justify-center rounded-petit bg-accent px-4 ${inactif ? 'opacity-45' : ''}`}
           >
             <Text className="font-gras text-base text-sur-accent">{t('app.sondages.repondre')}</Text>
           </Appui>

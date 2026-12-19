@@ -11,7 +11,13 @@ import { lireFichierLocal } from './lecture';
 
 const DELAI_ENVOI_MS = 60_000;
 
-export const mesAbsences = async () => (await planner('/justificatifs/absences'))?.data ?? [];
+/** Sans `du` et `au` ensemble, le serveur garde sa fenêtre de 90 jours. Avec les deux, la période choisie. */
+export const mesAbsences = async (periode) => {
+  const du = periode?.du;
+  const au = periode?.au;
+  const suite = du && au ? `?du=${encodeURIComponent(du)}&au=${encodeURIComponent(au)}` : '';
+  return (await planner(`/justificatifs/absences${suite}`))?.data ?? [];
+};
 export const mesDepots = async () => (await planner('/justificatifs/mes'))?.data ?? [];
 export const retirerDepot = (id) => planner(`/justificatifs/${encodeURIComponent(id)}`, { method: 'DELETE' });
 

@@ -118,7 +118,7 @@ export default function Anciens() {
               <Text className="font-demi text-base text-lettre" accessibilityRole="header">{t('app.anciens.maFiche')}</Text>
             </View>
           ) : (
-            <Appui onPress={() => router.push('/stage/anciens/saisie')} accessibilityRole="button" className="min-h-12 items-center justify-center rounded-pilule bg-accent px-4">
+            <Appui onPress={() => router.push('/stage/anciens/saisie')} accessibilityRole="button" className="min-h-12 items-center justify-center rounded-petit bg-accent px-4">
               <Text className="font-demi text-base text-sur-accent">{t('app.anciens.paraitre')}</Text>
             </Appui>
           )}

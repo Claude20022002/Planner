@@ -22,9 +22,8 @@ jest.mock('../src/api/donnees', () => mockApi);
 jest.mock('../src/stage/photo', () => ({ choisirPhoto: jest.fn(), formatTaille: () => '5 Mo', PHOTO_MAX_OCTETS: 1, PhotoTropLourde: class extends Error {} }));
 const mockPush = { notificationsActives: jest.fn(async () => false), etatAutorisation: jest.fn(async () => 'refusee'), inscrireAuxNotifications: jest.fn(), desinscrireDesNotifications: jest.fn() };
 jest.mock('../src/push', () => mockPush);
-const mockModeles = jest.fn(async () => ({ data: [{ id: 7, titre: 'Attestation' }] }));
 const mockDemander = jest.fn();
-jest.mock('../src/documents/demandesApi', () => ({ listerModelesDemandables: (...a) => mockModeles(...a), envoyerDemande: (...a) => mockDemander(...a) }));
+jest.mock('../src/documents/demandesApi', () => ({ envoyerDemande: (...a) => mockDemander(...a) }));
 
 const routeur = {};
 const { act, monter } = doublerEcrans(jest, { routeur });
@@ -46,14 +45,14 @@ test('idée : toutes les erreurs d\'un coup, chacune sous son champ, et la saisi
   expect(sous(rendu, 'Titre')).toBe('Le titre compte de 5 à 150 caractères.');
   expect(sous(rendu, 'Description')).toBe('La description compte de 30 à 2 000 caractères.');
   expect(sous(rendu, 'Durée en semaines')).toBe('La durée va de 2 à 52 semaines.');
-  expect(texteEcrit(rendu)).toContain('3 champs à corriger.');
+  expect(texteEcrit(rendu)).toContain('Corrigez les 3 champs indiqués.');
   expect(champ(rendu, 'Titre').props.value).toBe('Abc');
   expect(mockApi.deposerIdee).not.toHaveBeenCalled();
 
   // Corriger un champ n'efface que son erreur
   await ecrire(rendu, 'Titre', 'Un vrai titre');
   expect(sous(rendu, 'Titre')).toBeUndefined();
-  expect(texteEcrit(rendu)).toContain('2 champs à corriger.');
+  expect(texteEcrit(rendu)).toContain('Corrigez les 2 champs indiqués.');
 });
 
 test('convention : les dates se choisissent, et chaque manque se lit sous le champ en cause', async () => {
@@ -93,7 +92,7 @@ test('retour de stage : « Publier » reste actif et dit tout ce qui manque', as
   const lu = texteEcrit(rendu);
   expect(lu).toContain('Choisissez une note, de 1 à 5 étoiles.');
   expect(lu).toContain('Votre accord est nécessaire pour publier ce retour.');
-  expect(lu).toContain('4 champs à corriger.');
+  expect(lu).toContain('Corrigez les 4 champs indiqués.');
   expect(mockApi.partagerStage).not.toHaveBeenCalled();
 });
 
@@ -137,7 +136,7 @@ test('demande de document : grisé tant que rien n\'est choisi, avec la raison ;
   const tx = textesDemandes('fr');
   expect(grise(rendu, tx.envoyer)).toBe(true);
   expect(texteEcrit(rendu)).toContain(tx.choisirAvant);
-  await toucher(rendu, 'Attestation');
+  await toucher(rendu, 'Attestation de scolarité');
   expect(grise(rendu, tx.envoyer)).toBe(false);
   expect(texteEcrit(rendu)).not.toContain(tx.choisirAvant);
 });
@@ -146,7 +145,7 @@ test('alertes refusées par le téléphone : l\'écran le dit et ouvre les régl
   const { Linking } = require('react-native');
   const ouvrir = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
   const rendu = await monter(require('../src/compte/GroupeAlertes').default);
-  expect(texteEcrit(rendu)).toContain('Les alertes sont coupées dans les réglages du téléphone.');
+  expect(texteEcrit(rendu)).toContain('Les notifications sont coupées dans les réglages du téléphone.');
   await toucher(rendu, 'Ouvrir les réglages');
   expect(ouvrir).toHaveBeenCalled();
 });
@@ -178,6 +177,17 @@ describe('connexion : le mot de passe', () => {
   });
   test('s\'efface après un refus', async () => {
     expect(await tenter('app.connexion.erreurIdentifiants')).toBe('');
+  });
+  test('l’œil reste dans le champ : le texte peut rétrécir, le bouton non', async () => {
+    const { StyleSheet } = require('react-native');
+    const { CIBLE_TACTILE } = require('../src/theme');
+    const rendu = await monterConnexion();
+    const saisie = StyleSheet.flatten(champ(rendu, 'Mot de passe').props.style);
+    const oeil = StyleSheet.flatten(parEtiquette(rendu, 'Afficher le mot de passe')[0].props.style);
+    expect(saisie.minWidth).toBe(0);
+    expect(oeil.flexShrink).toBe(0);
+    expect(oeil.width).toBe(CIBLE_TACTILE + 4);
+    expect(oeil.height).toBe(CIBLE_TACTILE + 4);
   });
 });
 

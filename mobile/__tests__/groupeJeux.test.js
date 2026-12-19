@@ -45,7 +45,7 @@ test('sans image, le titre, le domaine et l\'accroche restent', () => {
   expect(informatique.map((jeu) => jeu.code)).toEqual(['big-o-lab', 'quete-sql']);
   expect(informatique.every((jeu) => jeu.image === false)).toBe(true);
   expect(informatique[0].titre).toBe('Labo Big-O');
-  expect(informatique[0].accroche).toBe('Devine : à quelle vitesse ce programme grandit ?');
+  expect(informatique[0].accroche).toBe('Estimez le temps de calcul quand la taille augmente.');
   expect(groupes[0].domaines[1].jeux[0]).toMatchObject({
     code: 'stock-pilot',
     titre: 'Pilote des stocks',
@@ -61,7 +61,7 @@ test('la langue ne change pas le rang', () => {
   expect(codesAnglais).toEqual(francais);
   expect(anglais[0].titre).toBe('Higher education');
   expect(anglais[0].domaines[0].titre).toBe('Computer science');
-  expect(accrocheDe('robot-route', 'en')).toBe("Plot the path: don't hit an obstacle.");
+  expect(accrocheDe('robot-route', 'en')).toBe("Plot a path that avoids obstacles.");
 });
 
 test('chaque accroche tient en 60 caractères', () => {

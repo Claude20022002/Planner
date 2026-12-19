@@ -60,6 +60,7 @@
   "private": true,
   "devDependencies": {
     "@react-native/jest-preset": "^0.88.2",
+    "@resvg/resvg-js": "^2.6.2",
     "babel-preset-expo": "~58.0.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",

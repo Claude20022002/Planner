@@ -18,7 +18,7 @@ export default function CarteOffre({ offre, quand, gardee, onOuvrir, onGarder })
   const nom = [carte.titre, carte.entreprise, carte.ville, ...textes].filter(Boolean).join(', ');
   return (
     <View className="mx-4 mb-3 flex-row items-start gap-2 rounded-petit bg-cellule p-4">
-      <Appui onPress={onOuvrir} accessibilityRole="button" accessibilityLabel={nom} className="min-h-12 flex-1 gap-1">
+      <Appui onPress={onOuvrir} accessibilityRole="button" accessibilityLabel={nom} exterieur="flex-1" className="min-h-12 gap-1">
         <Text className="font-demi text-base leading-6 text-lettre">{carte.titre}</Text>
         {carte.entreprise ? <Text className="font-texte text-sm text-lettre-attenuee">{carte.entreprise}</Text> : null}
         {carte.ville ? <Text className="font-texte text-sm text-lettre-attenuee">{carte.ville}</Text> : null}
@@ -34,6 +34,7 @@ export default function CarteOffre({ offre, quand, gardee, onOuvrir, onGarder })
       </Appui>
       <Appui
         onPress={onGarder}
+        exterieur="shrink-0"
         accessibilityRole="button"
         accessibilityState={{ selected: gardee }}
         accessibilityLabel={gardee ? t('app.stages.retirerGardee') : t('app.stages.garder')}

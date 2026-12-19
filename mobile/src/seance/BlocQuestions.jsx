@@ -48,7 +48,7 @@ export default function BlocQuestions({ classe, nomCours, code }) {
       })}
       {ECRAN_QUESTIONS ? (
         <View className="px-4 py-3 border-t border-filet">
-          <Appui onPress={aller('/questions/[classe]/poser')} accessibilityRole="button" className="min-h-[48px] items-center justify-center rounded-pilule border border-bord">
+          <Appui onPress={aller('/questions/[classe]/poser')} accessibilityRole="button" className="min-h-[48px] items-center justify-center rounded-petit border border-bord">
             <Text className="text-lettre font-demi text-base">{t('app.seance.poser')}</Text>
           </Appui>
         </View>

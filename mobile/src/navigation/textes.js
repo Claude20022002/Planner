@@ -5,7 +5,7 @@ export const fr = {
   applications: {
     titre: 'Applications',
     groupes: { etudes: 'Études', ressources: 'Ressources' },
-    noms: { cours: 'Cours', projets: 'Projets', absences: 'Absences', examens: 'Examens', calendrier: 'Calendrier', documents: 'Documents', stage: 'Stage', idees: 'Idées', bibliotheque: 'Bibliothèque' },
+    noms: { cours: 'Cours', projets: 'Projets', absences: 'Absences', examens: 'Examens', resultats: 'Notes', calendrier: 'Calendrier', documents: 'Documents', finance: 'Finance', stage: 'Stage', idees: 'Idées', bibliotheque: 'Bibliothèque' },
   },
 };
 
@@ -13,6 +13,6 @@ export const en = {
   applications: {
     titre: 'Apps',
     groupes: { etudes: 'Studies', ressources: 'Resources' },
-    noms: { cours: 'Courses', projets: 'Projects', absences: 'Absences', examens: 'Exams', calendrier: 'Calendar', documents: 'Documents', stage: 'Internship', idees: 'Ideas', bibliotheque: 'Library' },
+    noms: { cours: 'Courses', projets: 'Projects', absences: 'Absences', examens: 'Exams', resultats: 'Grades', calendrier: 'Calendar', documents: 'Documents', finance: 'Finance', stage: 'Internship', idees: 'Ideas', bibliotheque: 'Library' },
   },
 };

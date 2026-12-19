@@ -22,6 +22,16 @@ test('sections attendues présentes', () => {
   }
 });
 
+test('les écrans vides des notes, des absences et des examens disent pourquoi', () => {
+  expect(fr.etudes.resultats.vide).toMatch(/apparaîtront ici/);
+  expect(fr.etudes.absences.vide).toMatch(/apparaîtra ici/);
+  expect(fr.etudes.examens.vide).toMatch(/apparaîtront ici/);
+  expect(fr.etudes.resultats.horsLigne).toMatch(/^Pas de connexion/);
+  expect(en.etudes.resultats.titre).toBe('My grades');
+  expect(en.etudes.absences.etats.justifiee).toBe('Excused');
+  expect(en.etudes.absences.etats.en_attente).toBe('Under review');
+});
+
 test('textesEtudes et remplir', () => {
   expect(textesEtudes('en').absences.titre).toBe(en.etudes.absences.titre);
   expect(textesEtudes('fr-FR').absences.titre).toBe(fr.etudes.absences.titre);

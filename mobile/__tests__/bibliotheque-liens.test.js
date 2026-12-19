@@ -132,7 +132,7 @@ test('503 : le message d’indisponibilité, et rien d’autre', async () => {
   listerLiensEcole.mockRejectedValue({ statut: 503 });
   const rendu = await monter();
   const lu = textes(rendu).join(' ');
-  expect(lu).toMatch(/app\.bibliotheque\.indisponible/);
+  expect(lu).toMatch(/app\.bibliotheque\.fermee/);
   expect(lu).not.toMatch(/Cours|liensEcole|rechercher/);
   expect(liens(rendu)).toEqual([]);
 });

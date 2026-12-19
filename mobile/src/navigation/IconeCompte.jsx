@@ -6,19 +6,21 @@ import { useAuth } from '../auth/AuthContext';
 import { initialesDe, lirePhoto } from '../compte/photo';
 import { useTheme } from '../theme';
 import Icone from '../ui/Icone';
-import { TAILLE_ICONE } from './barre';
+import { TAILLE_ICONE, couleursAvatar } from './barre';
 
 /** Rond un peu plus grand que les icônes voisines, pour qu'un visage se reconnaisse */
 const ROND = TAILLE_ICONE + 4;
 
 /**
  * La photo est relue quand l'onglet change d'état : une photo changée dans le Compte paraît dans la
- * barre dès qu'on le quitte. Actif, le rond prend un liseré de la couleur du texte sur l'accent, pour
- * rester visible sur la pastille. Sans nom ni photo, l'icône d'une personne.
+ * barre dès qu'on le quitte. Au repos, le rond est neutre (couleursAvatar). Actif, il prend la
+ * couleur vive et un liseré, pour rester visible sur la pastille. Sans nom ni photo, l'icône
+ * d'une personne, de la même couleur que les autres icônes au repos.
  */
 export default function IconeCompte({ actif }) {
   const { couleurs } = useTheme();
   const { utilisateur } = useAuth();
+  const teinte = couleursAvatar(actif, couleurs);
   const id = utilisateur?.id_user;
   const [uri, setUri] = useState(null);
   useEffect(() => {
@@ -28,7 +30,7 @@ export default function IconeCompte({ actif }) {
   }, [id, actif]);
   const initiales = initialesDe(utilisateur?.prenom, utilisateur?.nom);
   if (!uri && !initiales) {
-    return <Icone de={UserRound} taille={TAILLE_ICONE} couleur={actif ? couleurs.surAccent : couleurs.lettre} epaisseur={actif ? 2.25 : 2} />;
+    return <Icone de={UserRound} taille={TAILLE_ICONE} couleur={teinte.icone} epaisseur={teinte.epaisseur} />;
   }
   const rond = {
     width: ROND,
@@ -37,16 +39,16 @@ export default function IconeCompte({ actif }) {
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: couleurs.accent,
-    borderWidth: actif ? 2 : 0,
-    borderColor: couleurs.surAccent,
+    backgroundColor: teinte.fond,
+    borderWidth: teinte.bordure,
+    borderColor: teinte.bord,
   };
   return (
     <View style={rond} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
       {uri ? (
         <Image source={{ uri }} style={{ width: ROND, height: ROND }} accessibilityIgnoresInvertColors />
       ) : (
-        <Text allowFontScaling={false} className="font-demi" style={{ fontSize: 11, color: couleurs.surAccent }}>{initiales}</Text>
+        <Text allowFontScaling={false} className="font-demi" style={{ fontSize: 11, color: teinte.encre }}>{initiales}</Text>
       )}
     </View>
   );

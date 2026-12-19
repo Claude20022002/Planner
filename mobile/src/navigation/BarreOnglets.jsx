@@ -1,18 +1,22 @@
-// Rôle : barre d'onglets flottante en pilule (avenant 2, § 10) : cinq colonnes, icône et libellé (celui de l'onglet actif seul si la barre est trop étroite), pastille qui glisse vers l'onglet choisi, icône qui rebondit (à la Facebook).
-import { useEffect, useRef, useState } from 'react';
+// Rôle : barre d'onglets (avenant 2, § 10) : pilule flottante sur iOS, barre pleine posée sur Android. Cinq colonnes, icône et libellé (celui de l'onglet actif seul si la barre est trop étroite), pastille qui glisse vers l'onglet choisi, icône qui rebondit (à la Facebook).
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { useTranslation } from 'react-i18next';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import LayoutGrid from 'lucide-react-native/icons/layout-grid';
 import ScanLine from 'lucide-react-native/icons/scan-line';
 import Sun from 'lucide-react-native/icons/sun';
+import { nonLuesCourantes, suivreNonLues } from '../alertes/compteNonLues';
+import { libelleAvecNonLues, moduleDOnglet, nombresParModule } from '../alertes/pastilles';
 import { useTheme } from '../theme';
 import { Verre } from '../verre/Verre';
 import Icone from '../ui/Icone';
+import PastilleNombre from '../ui/PastilleNombre';
 import IconeCompte from './IconeCompte';
 import {
-  HAUT_PASTILLE, PAD_PILULE, PASTILLE, PILULE_H, REBOND, RESSORT_PASTILLE, TAILLE_ICONE, TAILLE_LIBELLE, colonnesOnglets, ecartBas,
-  echelleLibelles, largeurPastille, largeurRangee, libellesEntiers, margeCote, routesVisibles, styleOnglet, tailleRebond, xPastille,
+  HAUT_PASTILLE, PAD_PILULE, PASTILLE, PILULE_H, REBOND, RESSORT_PASTILLE, TAILLE_ICONE, TAILLE_LIBELLE, cadreBarre, colonnesOnglets,
+  echelleLibelles, largeurPastille, largeurRangee, libellesEntiers, routesVisibles, styleOnglet, tailleRebond, xPastille,
 } from './barre';
 
 // Animated.View passe par NativeWind (cssInterop, ui/FournisseurUi.jsx), qui perd le style fixe mêlé au style
@@ -58,30 +62,32 @@ function PastilleMobile({ cible, largeur, couleur }) {
  * annulé (le Scanner et Applications s'en servent pour s'ouvrir par-dessus l'onglet courant). Chaque onglet montre son icône et
  * son libellé, comme dans WhatsApp (chef, 9 déc.) : on reconnaît chaque rubrique sans la toucher.
  */
-export default function BarreOnglets({ state, descriptors, emitter, navigateToTab, insets }) {
+export default function BarreOnglets({ state, descriptors, emitter, navigateToTab, insets, role = 'etudiant' }) {
   const { couleurs, verre } = useTheme();
+  const { i18n } = useTranslation();
   const { width, fontScale } = useWindowDimensions();
+  const nombres = nombresParModule(useSyncExternalStore(suivreNonLues, nonLuesCourantes));
   const [mesure, setMesure] = useState(0);
   const cleActive = state.routes[state.index]?.key;
-  const routes = routesVisibles(state.routes);
+  const routes = routesVisibles(state.routes, role);
   const indexActif = routes.findIndex((r) => r.key === cleActive);
   const titres = routes.map((r) => descriptors[r.key]?.options.title ?? r.name);
   // Avant la première mesure, la largeur de l'écran donne déjà les colonnes : rien ne bouge ensuite. Le liseré du
   // verre est compté : sans lui, « Applications » tenait dans l'estimation et plus dans la mesure, et la pastille
   // ne suivait plus les colonnes dessinées (13 déc.)
-  const largeur = mesure || largeurRangee(width) - 2 * StyleSheet.hairlineWidth;
+  // insets : prop tabBar (SafeAreaInsetsContext, le même que useSafeAreaInsets ; SafeAreaProvider dans app/_layout.jsx)
+  const cadre = cadreBarre(Platform.OS, insets?.bottom, width);
+  const largeur = mesure || (cadre.variante === 'pleine' ? width : largeurRangee(width) - 2 * StyleSheet.hairlineWidth);
   const echelle = echelleLibelles(titres, largeur, fontScale);
   // Barre trop étroite pour les cinq libellés (320 dp, texte agrandi) : seul l'onglet actif garde le sien (chef, 13 déc.)
   const entiers = libellesEntiers(titres, largeur, echelle);
   const colonnes = colonnesOnglets(titres, largeur, echelle, indexActif);
-  return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: margeCote(width), right: margeCote(width), bottom: ecartBas(insets?.bottom) }}>
-      <View style={[{ borderRadius: PILULE_H / 2 }, OMBRE]}>
-        <Verre style={{ borderRadius: PILULE_H / 2, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: verre.bord }} opacite={0.86}>
+  const pose = { position: 'absolute', left: cadre.left, right: cadre.right, bottom: cadre.bottom };
+  const rangee = (
           <View
             role="tablist"
             onLayout={(e) => setMesure(e.nativeEvent.layout.width)}
-            style={{ flexDirection: 'row', alignItems: 'stretch', alignSelf: 'stretch', height: PILULE_H, padding: PAD_PILULE }}
+            style={{ flexDirection: 'row', alignItems: 'stretch', alignSelf: 'stretch', height: cadre.hauteur, padding: PAD_PILULE }}
           >
             <PastilleMobile cible={mesure && indexActif >= 0 ? xPastille(indexActif, colonnes) : null} largeur={indexActif >= 0 ? largeurPastille(colonnes[indexActif]) : PASTILLE.largeur} couleur={couleurs.accent} />
             {routes.map((route, rang) => {
@@ -102,10 +108,27 @@ export default function BarreOnglets({ state, descriptors, emitter, navigateToTa
                   appuyer={appuyer}
                   appuyerLong={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
                   couleurs={couleurs}
+                  nombre={nombres[moduleDOnglet(route.name)] || 0}
+                  langue={i18n.language}
                 />
               );
             })}
           </View>
+  );
+  if (cadre.variante === 'pleine') {
+    return (
+      <View pointerEvents="box-none" style={pose}>
+        <View style={{ backgroundColor: couleurs.cellule, paddingBottom: cadre.paddingBas, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: couleurs.filet }}>
+          {rangee}
+        </View>
+      </View>
+    );
+  }
+  return (
+    <View pointerEvents="box-none" style={pose}>
+      <View style={[{ borderRadius: PILULE_H / 2 }, OMBRE]}>
+        <Verre style={{ borderRadius: PILULE_H / 2, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: verre.bord }} opacite={0.86}>
+          {rangee}
         </Verre>
       </View>
     </View>
@@ -138,7 +161,7 @@ function useRebond(actif) {
   };
 }
 
-function Onglet({ nom, titre, largeur, echelle, libelle, actif, appuyer, appuyerLong, couleurs }) {
+function Onglet({ nom, titre, largeur, echelle, libelle, actif, appuyer, appuyerLong, couleurs, nombre, langue }) {
   const rebond = useRebond(actif);
   // La place de l'onglet est portée par une vue simple, en style fixe : le style en fonction d'un
   // Pressable n'était pas appliqué sur téléphone (essai du 9 déc. : onglets tassés à gauche)
@@ -151,7 +174,7 @@ function Onglet({ nom, titre, largeur, echelle, libelle, actif, appuyer, appuyer
         onPressOut={rebond.relacher}
         accessibilityRole="tab"
         accessibilityState={{ selected: actif }}
-        accessibilityLabel={titre}
+        accessibilityLabel={libelleAvecNonLues(langue, titre, nombre)}
         style={{ flex: 1, alignItems: 'center', paddingTop: HAUT_PASTILLE, gap: 2 }}
       >
         <Bloc style={[{ width: largeurPastille(largeur), height: PASTILLE.hauteur, alignItems: 'center', justifyContent: 'center' }, rebond.style]}>
@@ -160,6 +183,7 @@ function Onglet({ nom, titre, largeur, echelle, libelle, actif, appuyer, appuyer
           ) : (
             <Icone de={ICONES[nom]} taille={TAILLE_ICONE} couleur={actif ? couleurs.surAccent : couleurs.lettre} epaisseur={actif ? 2.25 : 2} />
           )}
+          <PastilleNombre nombre={nombre} />
         </Bloc>
         {libelle ? (
           <Text

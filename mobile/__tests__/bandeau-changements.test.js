@@ -128,9 +128,9 @@ test('utilise le jour de l’école et franchit le nouvel an pour demain', () =>
 test('le nombre de la pastille et son étiquette comptent les alertes non lues de la cloche', () => {
   const luesEtNonLues = [annulation, salle, { lien: '/annonces/8', lue: false }, null];
   expect(nombreAlertesNonLues(luesEtNonLues)).toBe(2);
-  expect(libelleCloche('fr', luesEtNonLues)).toBe('Alertes, 2 non lues');
-  expect(libelleCloche('en', [annulation])).toBe('Alerts, 1 unread');
-  expect(libelleCloche('fr', [salle])).toBe('Alertes');
+  expect(libelleCloche('fr', luesEtNonLues)).toBe('Notifications, 2 non lues');
+  expect(libelleCloche('en', [annulation])).toBe('Notifications, 1 unread');
+  expect(libelleCloche('fr', [salle])).toBe('Notifications');
   expect(nombreAlertesNonLues(null)).toBe(0);
   expect(resteNonLue([salle])).toBe(false);
 });
@@ -158,7 +158,7 @@ test('libellé et aide du bandeau en anglais', async () => {
   await act(async () => { rendu = create(<BandeauChangements alertes={[reportDemo]} maintenant={maintenant} />); });
   const bouton = rendu.root.findAllByType(View).find((vue) => vue.props.accessibilityRole === 'button');
   expect(bouton.props.accessibilityLabel).toBe('Class rescheduled tomorrow. Cours fictif. ' + reportDemo.message);
-  expect(bouton.props.accessibilityHint).toBe('Opens the relevant day in your schedule.');
+  expect(bouton.props.accessibilityHint).toBe('Opens the day in the timetable.');
 });
 
 test('la tuile dit le mois abrégé et le jour, en français et en anglais, sans passer par le fuseau du téléphone', () => {

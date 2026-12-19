@@ -126,7 +126,7 @@ export default function FilDeQuestion() {
         {(erreur || horsLigne) && !fil && !chargement ? (
           <View className="gap-3">
             <Message>{horsLigne ? tx.fil.horsLigne : (cle === 'indisponible' ? tx.liste.indisponible : tx.fil.echec)}</Message>
-            <Appui onPress={recharger} haptique accessibilityRole="button" accessibilityLabel={tx.fil.reessayer} className="self-start min-h-[48px] justify-center bg-accent rounded-pilule px-4 py-3">
+            <Appui onPress={recharger} haptique accessibilityRole="button" accessibilityLabel={tx.fil.reessayer} exterieur="self-start" className="min-h-[48px] justify-center bg-accent rounded-petit px-4 py-3">
               <Text className="text-sur-accent font-demi text-base">{tx.fil.reessayer}</Text>
             </Appui>
           </View>
