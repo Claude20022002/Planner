@@ -94,7 +94,7 @@ export function ChampMotDePasse({ libelle, aide, erreur, ...props }) {
       <View className={`${CHAMP} ${bordure(erreur)} flex-row items-center`}>
         <TextInput
           className="flex-1 font-texte text-base text-lettre"
-          style={{ minHeight: CIBLE_TACTILE + 4, paddingStart: 16 }}
+          style={{ minHeight: CIBLE_TACTILE + 4, paddingStart: 16, minWidth: 0 }}
           placeholderTextColor={couleurs.lettreAttenuee}
           secureTextEntry={!visible}
           autoCapitalize="none"
@@ -105,7 +105,7 @@ export function ChampMotDePasse({ libelle, aide, erreur, ...props }) {
         />
         <Pressable
           onPress={() => setVisible((v) => !v)}
-          style={{ width: CIBLE_TACTILE + 4, height: CIBLE_TACTILE + 4, alignItems: 'center', justifyContent: 'center' }}
+          style={{ width: CIBLE_TACTILE + 4, height: CIBLE_TACTILE + 4, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}
           accessibilityRole="button"
           accessibilityLabel={t(visible ? 'app.connexion.masquer' : 'app.connexion.afficher')}
         >
