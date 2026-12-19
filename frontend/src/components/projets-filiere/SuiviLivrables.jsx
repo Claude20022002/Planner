@@ -101,6 +101,8 @@ export default function SuiviLivrables({ projet, jalons }) {
   const etats = projet.livrables.mode_livrable === 'groupe' ? ETATS : ETATS.filter((s) => s !== 'sans_equipe');
   return <Stack spacing={1}>
     <Typography component="h4" variant="h6">{t('projetsFiliere.suiviLivrables')}</Typography>
+    {projet.livrables.motif_attestation_papier === 'projet_non_publie' &&
+      <Typography>{t('projetsFiliere.papierApresPublication')}</Typography>}
     {!jalon ? <Typography>{t('projetsFiliere.aucunJalonLivrable')}</Typography> : <>
       <ChampProjet nom="filtreJalon" value={jalon} options={jalons.map((j) => ({ id: j.id_jalon, nom: j.titre }))}
         onChange={(e) => { setChoix(Number(e.target.value)); setStatut(false); }} />

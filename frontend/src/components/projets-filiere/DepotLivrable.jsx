@@ -142,7 +142,8 @@ export default function DepotLivrable({ id, jalon }) {
         </>}
       <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
         <Button variant="contained" sx={cible} type="submit" disabled={envoi || !!relireAvant || (type === 'lien' ? !lien.trim() : !fichier)}>
-          {t(reference.rendu ? 'projetsFiliere.remplacerRendu' : 'projetsFiliere.deposerRendu')}
+          {t(erreur === 'depotOccupe' ? 'projetsFiliere.reessayer'
+            : reference.rendu ? 'projetsFiliere.remplacerRendu' : 'projetsFiliere.deposerRendu')}
         </Button>
         {!envoi && (fichier || lien) && <Button sx={cible} onClick={() => { vider(); setErreur(null); }}>{t('projetsFiliere.annuler')}</Button>}
         {phase === 'depotEnCours' && <Button sx={cible} onClick={() => controleEnvoi.current?.abort()}>{t('projetsFiliere.arreter')}</Button>}

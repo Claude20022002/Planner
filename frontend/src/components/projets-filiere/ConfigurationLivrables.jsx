@@ -37,7 +37,7 @@ export default function ConfigurationLivrables({ projet, fermer, terminer }) {
     <DialogTitle id={titre}>{t('projetsFiliere.configurerLivrables')}</DialogTitle>
     <Stack component="form" onSubmit={sauver} sx={{ minBlockSize: 0 }}>
       <DialogContent dividers>
-        <Stack spacing={2}>
+        <Stack spacing={2} sx={{ '& .MuiFormHelperText-root.Mui-disabled': { color: 'text.primary' } }}>
           {erreur && <Alert severity="error">{t(`projetsFiliere.${erreur}`)}</Alert>}
           <ChampProjet nom="modeLivrable" value={mode} options={choixLivrables(t, MODES, 'mode')}
             onChange={(event) => { setMode(event.target.value); setErreur(null); }} disabled={envoi || modeFige}

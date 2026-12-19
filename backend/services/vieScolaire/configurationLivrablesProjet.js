@@ -48,6 +48,7 @@ export const configPour = async (projet, jalons, droits, transaction) => {
             suivre_rendus: droits.suiviPrive, corriger_equipes: droits.encadrant && mode_livrable === "groupe",
             attester_papier: droits.encadrant && droits.publie, etudiant_cible: droits.etudiant,
         },
+        ...(droits.encadrant && !droits.publie && { motif_attestation_papier: "projet_non_publie" }),
         ...(droits.etudiant && mode_livrable === "groupe" && { id_equipe: equipe?.id_equipe ?? null }),
     };
     if (droits.gere) {

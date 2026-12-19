@@ -9,6 +9,7 @@ const NIVEAU = '1ère année';
 const CODE = 'DEMO-CAPTEUR';
 const API = '/projets-filiere';
 const TITRE_EQUIPE = 'Cartographie des sons · Projet fictif';
+const MOT_DE_PASSE_EQUIPE = 'Silex-Mousson!74';
 const RESPONSABLE = 'demo-sons-responsable';
 const COEQUIPIER = 'demo-sons-membre';
 const ENCADRANT = 'demo-sons-encadrant';
@@ -40,26 +41,35 @@ const objetDemo = async (appeler, connexion, { requete, parametres, chemin, corp
 };
 
 const compteFictif = (appeler, connexion, identifiant, { nom, prenom, role, profil }) => objetDemo(appeler, connexion, {
-  requete: 'SELECT id_user FROM Users WHERE identifiant = ?', parametres: [identifiant], chemin: '/users', cle: 'user',
+  requete: 'SELECT id_user, must_change_password FROM Users WHERE identifiant = ?', parametres: [identifiant], chemin: '/users', cle: 'user',
   corps: { identifiant, nom, prenom, role, password: MOT_DE_PASSE, ...(profil && { profil }) },
 });
 
-const connecter = async (appeler, identifiant) => {
-  const { access_token } = await appeler('/auth/login', { method: 'POST', body: JSON.stringify({ identifiant, password: MOT_DE_PASSE }) });
-  return (chemin, options = {}) => appeler(chemin, { ...options, headers: { ...options.headers, Authorization: `Bearer ${access_token}` } });
+const connecter = async (appeler, identifiant, compte) => {
+  const password = compte.must_change_password ? MOT_DE_PASSE : MOT_DE_PASSE_EQUIPE;
+  const { access_token } = await appeler('/auth/login', { method: 'POST', body: JSON.stringify({ identifiant, password }) });
+  const session = (chemin, options = {}) => appeler(chemin, { ...options, headers: { ...options.headers, Authorization: `Bearer ${access_token}` } });
+  if (compte.must_change_password) await session('/auth/change-password', {
+    method: 'POST', body: JSON.stringify({ current_password: MOT_DE_PASSE, password: MOT_DE_PASSE_EQUIPE }),
+  });
+  return session;
 };
 
 async function ajouterEquipeFictive(appeler, connexion, annee, id_filiere, id_groupe) {
   const { horloge } = await appeler('/etablissement');
   configurerHorloge(horloge);
   const encadrant = await compteFictif(appeler, connexion, ENCADRANT, { nom: 'Rivage', prenom: 'Nora', role: 'enseignant' });
+  const enTantQuEncadrant = await connecter(appeler, ENCADRANT, encadrant);
   const membres = [];
+  let enTantQueResponsable;
   for (const [identifiant, prenom, nom] of [[RESPONSABLE, 'Mina', 'Verneuil'], [COEQUIPIER, 'Sami', 'Bellelande']]) {
     const compte = await compteFictif(appeler, connexion, identifiant, {
       nom, prenom, role: 'etudiant', profil: { niveau: NIVEAU, id_groupe, numero_etudiant: identifiant },
     });
     const [[affectation]] = await connexion.execute('SELECT id_groupe FROM Appartenir WHERE id_user_etudiant = ? AND id_groupe = ?', [compte.id_user, id_groupe]);
     if (!affectation) await appeler(`/etudiants/${compte.id_user}`, { method: 'PUT', body: JSON.stringify({ id_groupe }) });
+    const session = await connecter(appeler, identifiant, compte);
+    if (identifiant === RESPONSABLE) enTantQueResponsable = session;
     membres.push(compte.id_user);
   }
   const [[existant]] = await connexion.execute('SELECT id_projet FROM ProjetsFiliere WHERE id_annee = ? AND id_filiere = ? AND titre = ? ORDER BY id_projet LIMIT 1', [annee.id_annee, id_filiere, TITRE_EQUIPE]);
@@ -80,7 +90,6 @@ async function ajouterEquipeFictive(appeler, connexion, annee, id_filiere, id_gr
     })) }),
   });
   if (projet.etat === 'brouillon') await appeler(chemin, { method: 'PATCH', body: JSON.stringify({ etat: 'publie' }) });
-  const enTantQueResponsable = await connecter(appeler, RESPONSABLE);
   const { equipe } = await enTantQueResponsable(`${chemin}/mon-equipe`);
   if (!equipe) {
     const premierJalon = projet.jalons[0].date_jalon;
@@ -88,14 +97,24 @@ async function ajouterEquipeFictive(appeler, connexion, annee, id_filiere, id_gr
       throw new Error('La formation de l’équipe fictive est échue. Relancez la démonstration sur une année active.');
     }
     if (!projet.livrables?.date_limite_equipes) {
-      const enTantQuEncadrant = await connecter(appeler, ENCADRANT);
       await enTantQuEncadrant(`${chemin}/configuration-livrables`, {
         method: 'PATCH', body: JSON.stringify({ taille_equipe: membres.length, date_limite_equipes: premierJalon }),
       });
     }
     await enTantQueResponsable(`${chemin}/mon-equipe`, { method: 'PUT', body: JSON.stringify({ membres }) });
   }
-  console.log(`Projet fictif en équipe ${chemin} · responsable ${RESPONSABLE}, membre ${COEQUIPIER}, encadrante ${ENCADRANT} (mot de passe des projets fictifs)`);
+  const carte = projet.jalons.find(({ titre }) => titre === 'Carte sonore');
+  const cheminRendu = `${chemin}/jalons/${carte.id_jalon}/mon-rendu`;
+  const { rendu } = await enTantQueResponsable(cheminRendu);
+  if (!rendu) {
+    const pdf = new jsPDF();
+    pdf.text('Carte sonore fictive : atelier, cour et bibliothèque', 20, 27);
+    await enTantQueResponsable(cheminRendu, {
+      method: 'PUT', headers: { 'Content-Type': 'application/pdf', 'X-Nom-Fichier': 'Carte-sonore.pdf', 'If-None-Match': '*' },
+      body: Buffer.from(pdf.output('arraybuffer')),
+    });
+  }
+  return { id: projet.id_projet, comptes: [RESPONSABLE, COEQUIPIER, ENCADRANT], motDePasse: MOT_DE_PASSE_EQUIPE };
 }
 
 export async function ajouterProjetFictif(appeler, connexion, annee) {
@@ -151,6 +170,6 @@ export async function ajouterProjetFictif(appeler, connexion, annee) {
     method: 'PATCH', body: JSON.stringify({ mode_livrable: 'individuel', jalons: [{ id_jalon: projet.jalons.at(-1).id_jalon, type_livrable: 'fichier' }] }),
   });
   if (projet.etat === 'brouillon') await appeler(chemin, { method: 'PATCH', body: JSON.stringify({ etat: 'publie' }) });
-  await ajouterEquipeFictive(appeler, connexion, annee, id_filiere, id_groupe);
-  return { id: projet.id_projet, comptes, motDePasse: MOT_DE_PASSE };
+  const projetEquipe = await ajouterEquipeFictive(appeler, connexion, annee, id_filiere, id_groupe);
+  return { id: projet.id_projet, comptes, motDePasse: MOT_DE_PASSE, projetEquipe };
 }

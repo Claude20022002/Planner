@@ -17,11 +17,20 @@ const lireDonnees = () => JSON.parse(fs.readFileSync(path.join(__dirname, ".donn
  * Se connecte par le formulaire du site et attend le tableau de bord du rôle. Le champ
  * « Identifiant » depuis VSC-03 (Q-3) : il accepte aussi l'adresse, que ces comptes ont.
  */
-const seConnecter = async (page, { email, motDePasse, role }) => {
+const seConnecter = async (page, { email, motDePasse, role, nouveauMotDePasse }) => {
   await page.goto("/connexion");
   await page.getByRole("textbox", { name: "Identifiant" }).fill(email);
   await page.getByRole("textbox", { name: "Mot de passe", exact: true }).fill(motDePasse);
   await page.getByRole("button", { name: "Connexion", exact: true }).click();
+  if (nouveauMotDePasse) {
+    await expect(page).toHaveURL(/\/changer-mot-de-passe$/);
+    await page.getByLabel(/^Mot de passe provisoire/).fill(motDePasse);
+    await page.getByLabel(/^Nouveau mot de passe/).fill(nouveauMotDePasse);
+    await page.getByLabel(/^Confirmer le nouveau mot de passe/).fill(nouveauMotDePasse);
+    await page.getByRole("button", { name: "Enregistrer et continuer" }).click();
+    await expect(page).toHaveURL(new RegExp(`/dashboard/${role}$`), { timeout: 20_000 });
+    return;
+  }
   await expect(page).toHaveURL(/\/applications$/, { timeout: 20_000 });
   await page.goto(`/dashboard/${role}`);
 };

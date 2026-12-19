@@ -182,6 +182,7 @@ export default {
   depotClos: "Le dépôt n’est plus ouvert pour ce jalon. Vérifiez la clôture et demandez à l’encadrant si nécessaire.",
   delaiRendu: "L’envoi a pris trop de temps. Vérifiez votre connexion et réessayez.",
   depotOccupe: "Un autre fichier est en cours de dépôt. Réessayez dans un instant.",
+  papierApresPublication: "L’attestation papier s’ouvre quand le projet est publié.",
   depotArrete: "Envoi arrêté. Vous pouvez déposer la sélection de nouveau.",
   depotARejouer: "L’envoi n’a pas été confirmé. Vérifiez votre connexion, puis déposez la sélection de nouveau.",
   renduModifie: "Le rendu affiché a changé. Vérifiez-le avant de décider de le remplacer.",

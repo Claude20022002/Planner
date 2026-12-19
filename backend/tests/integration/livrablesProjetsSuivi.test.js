@@ -60,9 +60,18 @@ test("composition exacte, exclusion concurrente, correction et rôles distincts"
 test("versions conditionnelles, cibles révoquées, jalons conservés et attestation séparée", async () => {
     const brouillon = await creer({ dates: [jourRelatif(-1), jourRelatif(2)], publier: false });
     const url = projetUrl(brouillon);
-    expect((await sessions.encadrant.get(url).expect(200)).body.livrables.capacites.attester_papier).toBe(false);
+    const { body: ficheBrouillon } = await sessions.encadrant.get(url).expect(200).expect("Cache-Control", "private, no-store");
+    expect(ficheBrouillon.livrables).toMatchObject({
+        capacites: { suivre_rendus: true, attester_papier: false }, motif_attestation_papier: "projet_non_publie",
+    });
+    expect((await sessions.admin.get(url).expect(200)).body.livrables).not.toHaveProperty("motif_attestation_papier");
+    await sessions.encadrant.send("put", `${jalonUrl(brouillon, 1)}/rendus-papier`, {
+        id_etudiant: classe.etuTd1.id_user, remis_le: jourRelatif(0),
+    }).expect(404);
     const { body: p } = await sessions.admin.send("patch", url, { etat: "publie" }).expect(200);
-    expect((await sessions.encadrant.get(url).expect(200)).body.livrables.capacites.attester_papier).toBe(true);
+    const { body: fichePubliee } = await sessions.encadrant.get(url).expect(200);
+    expect(fichePubliee.livrables.capacites.attester_papier).toBe(true);
+    expect(fichePubliee.livrables).not.toHaveProperty("motif_attestation_papier");
     const rendu = `${jalonUrl(p)}/mon-rendu`;
     await anonymous().get(rendu).expect(401);
     await lien(sessions.a, p, {}).expect(428);

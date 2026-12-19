@@ -182,6 +182,7 @@ export default {
   depotClos: "Submissions are closed for this milestone. Check the closing date and ask the supervisor if needed.",
   delaiRendu: "The upload took too long. Check your connection and try again.",
   depotOccupe: "Another file is being submitted. Try again in a moment.",
+  papierApresPublication: "You can record a paper submission once the project is published.",
   depotArrete: "Upload stopped. You can submit the selection again.",
   depotARejouer: "The upload was unconfirmed. Check your connection and submit the selection again.",
   renduModifie: "The displayed submission has changed. Review it before deciding whether to replace it.",

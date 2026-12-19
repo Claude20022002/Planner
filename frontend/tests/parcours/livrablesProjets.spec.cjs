@@ -1,6 +1,7 @@
 // Étape 3 VSC-15b, de la configuration au rendu de groupe, à la coupure et à la remise papier.
 const { test, expect } = require('@playwright/test');
 const { jsPDF } = require('jspdf');
+const { randomUUID } = require('node:crypto');
 const { lireDonnees, seConnecter, enTeteCsrf, jourEcole } = require('./outils.cjs');
 
 const API = '/api/projets-filiere';
@@ -11,10 +12,9 @@ const json = async (reponse) => {
 
 async function verifierAxe(page, region) {
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  const violations = await page.evaluate(async (selecteur) => (await window.axe.run(selecteur, {
+  await expect.poll(() => page.evaluate(async (selecteur) => (await window.axe.run(selecteur, {
     runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
-  })).violations.map(({ id }) => id), region);
-  expect(violations).toEqual([]);
+  })).violations.map(({ id }) => id), region)).toEqual([]);
 }
 
 test('seul le responsable rend, le remplacement interrompu conserve le PDF et l’encadrant atteste le papier', async ({ page, browser, baseURL }) => {
@@ -34,14 +34,17 @@ test('seul le responsable rend, le remplacement interrompu conserve le PDF et l�
   const jour = await jourEcole();
   const date = [annee.date_fin, [jour, annee.date_debut].sort().at(-1)].sort()[0];
   const suffixe = Date.now();
+  const motDePasseProvisoire = randomUUID();
+  const nouveauMotDePasse = randomUUID();
   const comptes = [];
   const contextes = [];
   let cheminApi;
-  const connecter = async (email, role) => {
+  const connecter = async (email, role, premiereConnexion = false) => {
     const contexte = await browser.newContext({ baseURL });
     contextes.push(contexte);
     const onglet = await contexte.newPage();
-    await seConnecter(onglet, { email, motDePasse, role });
+    await seConnecter(onglet, { email, role, ...(premiereConnexion
+      ? { motDePasse: motDePasseProvisoire, nouveauMotDePasse } : { motDePasse }) });
     return onglet;
   };
 
@@ -49,7 +52,7 @@ test('seul le responsable rend, le remplacement interrompu conserve le PDF et l�
     for (const prenom of ['Mina', 'Sami', 'Noa']) {
       const identifiant = `vsc15b-${prenom.toLowerCase()}-${suffixe}`;
       const { user } = await post('/api/users', {
-        identifiant, nom: 'Bellelande', prenom, role: 'etudiant', password: motDePasse,
+        identifiant, nom: 'Bellelande', prenom, role: 'etudiant', password: motDePasseProvisoire,
         profil: { niveau: groupe.niveau, id_groupe: groupe.id_groupe, numero_etudiant: identifiant },
       });
       comptes.push({ ...user, identifiant });
@@ -72,10 +75,17 @@ test('seul le responsable rend, le remplacement interrompu conserve le PDF et l�
     await verifierAxe(page, '[role="dialog"]');
     await formulaire.getByRole('button', { name: 'Enregistrer les livrables' }).click();
     await expect(page.getByText('Attentes de remise enregistrées.')).toBeVisible();
-    expect((await page.request.patch(cheminApi, { headers, data: { etat: 'publie' } })).ok()).toBeTruthy();
 
     const encadrante = await connecter(enseignante.email, 'enseignant');
     await encadrante.goto(chemin);
+    const papierApresPublication = encadrante.getByText('L’attestation papier s’ouvre quand le projet est publié.');
+    await expect(papierApresPublication).toBeVisible();
+    await encadrante.getByLabel('État du rendu').selectOption('a_rendre');
+    await expect(encadrante.getByRole('button', { name: /Attester la remise papier/ })).toHaveCount(0);
+    expect((await page.request.patch(cheminApi, { headers, data: { etat: 'publie' } })).ok()).toBeTruthy();
+    await encadrante.reload();
+    await expect(encadrante.getByRole('heading', { name: 'Suivi des rendus' })).toBeVisible();
+    await expect(papierApresPublication).toHaveCount(0);
     await encadrante.getByLabel(/Nombre de personnes par équipe/).fill('2');
     await encadrante.getByLabel('Date limite de formation').fill(date);
     await encadrante.getByRole('button', { name: 'Enregistrer les réglages' }).click();
@@ -83,7 +93,7 @@ test('seul le responsable rend, le remplacement interrompu conserve le PDF et l�
     await encadrante.getByLabel('État du rendu').selectOption('sans_equipe');
     await expect(encadrante.getByText('Noa Bellelande')).toBeVisible();
 
-    const responsable = await connecter(comptes[0].identifiant, 'etudiant');
+    const responsable = await connecter(comptes[0].identifiant, 'etudiant', true);
     await responsable.goto(chemin);
     await responsable.getByRole('button', { name: 'Former mon équipe' }).press('Enter');
     await responsable.getByLabel('Nom ou prénom').fill('Sami');
@@ -91,6 +101,14 @@ test('seul le responsable rend, le remplacement interrompu conserve le PDF et l�
     await responsable.getByRole('checkbox', { name: 'Sami Bellelande' }).check();
     await responsable.getByRole('button', { name: 'Enregistrer l’équipe' }).click();
     await expect(responsable.getByText('Composition de l’équipe enregistrée.')).toBeVisible();
+
+    await page.reload();
+    await page.getByRole('button', { name: 'Configurer les livrables' }).click();
+    await expect(formulaire.getByLabel('Mode de remise')).toBeDisabled();
+    await expect(formulaire.getByText('Une équipe ou un rendu existe déjà. Le mode de remise est fixé.')).toBeVisible();
+    await verifierAxe(page, '[role="dialog"]');
+    await formulaire.getByRole('button', { name: 'Annuler' }).click();
+
     await responsable.locator('summary').filter({ hasText: 'Carte sonore' }).click();
     const pdf = new jsPDF();
     pdf.text('Prototype fictif', 20, 20);
@@ -98,11 +116,20 @@ test('seul le responsable rend, le remplacement interrompu conserve le PDF et l�
       const [choix] = await Promise.all([responsable.waitForEvent('filechooser'), responsable.getByRole('button', { name: 'Choisir le fichier du rendu' }).click()]);
       await choix.setFiles({ name: nom, mimeType: 'application/pdf', buffer: Buffer.from(pdf.output('arraybuffer')) });
     };
-    await deposer('Carte.pdf');
-    await responsable.getByRole('button', { name: 'Déposer le rendu' }).click();
-    await expect(responsable.getByRole('link', { name: 'Carte.pdf' })).toBeVisible();
     const carte = projet.jalons.find((j) => j.titre === 'Carte sonore');
     const monRendu = `${cheminApi}/jalons/${carte.id_jalon}/mon-rendu`;
+    await responsable.route(`**${monRendu}`, async (route) => {
+      if (route.request().method() !== 'PUT') return route.continue();
+      await route.fulfill({ status: 503, headers: { 'Retry-After': '5' },
+        json: { code: 'INDISPONIBLE', message: 'Un dépôt de fichier est en cours. Réessayez.' } });
+    });
+    await deposer('Carte.pdf');
+    await responsable.getByRole('button', { name: 'Déposer le rendu' }).click();
+    await expect(responsable.getByRole('alert')).toContainText('Un autre fichier est en cours de dépôt.');
+    await expect(responsable.getByText('Carte.pdf', { exact: true })).toBeVisible();
+    await responsable.unroute(`**${monRendu}`);
+    await responsable.getByRole('button', { name: 'Réessayer', exact: true }).click();
+    await expect(responsable.getByRole('link', { name: 'Carte.pdf' })).toBeVisible();
     const etag = (await responsable.request.get(monRendu)).headers().etag;
     await responsable.route(`**${monRendu}`, (route) => route.request().method() === 'PUT' ? route.abort('connectionaborted') : route.continue());
     await deposer('Carte-reprise.pdf');
@@ -129,7 +156,7 @@ test('seul le responsable rend, le remplacement interrompu conserve le PDF et l�
     expect(premierDepot.headers()['if-none-match']).toBe('*');
     await expect(responsable.getByRole('link', { name: lien })).toHaveAttribute('href', lien);
 
-    const membre = await connecter(comptes[1].identifiant, 'etudiant');
+    const membre = await connecter(comptes[1].identifiant, 'etudiant', true);
     await membre.goto(chemin);
     await membre.locator('summary').filter({ hasText: 'Carte sonore' }).click();
     await expect(membre.getByRole('link', { name: 'Carte-reprise.pdf' })).toBeVisible();
@@ -150,7 +177,10 @@ test('seul le responsable rend, le remplacement interrompu conserve le PDF et l�
   } finally {
     try {
       if (cheminApi) expect((await page.request.delete(cheminApi, { headers })).status()).toBe(204);
-      for (const compte of comptes) expect((await page.request.delete(`/api/users/${compte.id_user}`, { headers })).status()).toBe(200);
+      for (const compte of comptes) {
+        const desactivation = await post(`/api/users/${compte.id_user}/desactivation`, { motif: 'autre' });
+        expect(desactivation).toMatchObject({ statut: 'desactive', seances_annulees: 0 });
+      }
     } finally {
       for (const contexte of contextes) await contexte.close();
     }
