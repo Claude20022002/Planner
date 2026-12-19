@@ -24,8 +24,8 @@ const texte = (valeur, libelle, { requis = false, long = false } = {}) => {
 };
 
 const facultatif = (valeur, lire) => valeur === null ? null : lire(valeur);
-const dateValide = (valeur) => {
-    if (typeof valeur !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(valeur)) return false;
+export const dateValide = (valeur) => {
+    if (typeof valeur !== "string" || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(valeur)) return false;
     const date = new Date(`${valeur}T00:00:00Z`);
     return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === valeur;
 };
@@ -35,6 +35,7 @@ const lireJalons = (liste) => {
     return liste.map((jalon) => {
         if (!objet(jalon) || !dateValide(jalon.date_jalon)) throw invalide("Chaque jalon doit avoir une date civile valide.");
         return {
+            ...(jalon.id_jalon != null && { id_jalon: identifiant(jalon.id_jalon, "Jalon") }),
             titre: texte(jalon.titre, "Titre du jalon", { requis: true }),
             description: facultatif(jalon.description ?? null, (v) => texte(v, "Consigne du jalon", { long: true })),
             date_jalon: jalon.date_jalon,

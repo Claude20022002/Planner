@@ -42,6 +42,7 @@ export default function FicheImprimable({ projet, erreurImpression }) {
         {projet.jalons.map((jalon) => <Box component="li" key={jalon.id_jalon} sx={{ marginBlockEnd: 1 }}>
           <time dateTime={jalon.date_jalon}>{date(jalon.date_jalon)}</time>{' · '}<strong><bdi>{jalon.titre}</bdi></strong>
           {jalon.description && <Typography dir="auto" sx={{ whiteSpace: 'pre-wrap' }}>{jalon.description}</Typography>}
+          {jalon.type_livrable && <Typography>{t(`projetsFiliere.attendu_${jalon.type_livrable}`)}</Typography>}
         </Box>)}
       </Box>}
     </Box>

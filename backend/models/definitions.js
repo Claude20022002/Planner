@@ -91,7 +91,11 @@ import { AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve, TuteurStage, Con
 import { ModeleDocument, DocumentDelivre, DemandeDocument, EtapeDemandeDocument, FichierDemandeDocument, ReglageCatalogueDemandeDocument, relierDocuments } from "./documents.js";
 import { JustificatifAbsence, JustificatifSeance, relierJustificatifs } from "./justificatifs.js";
 import { ProjetFiliere, JalonProjetFiliere, CibleProjetFiliere, FichierProjetFiliere } from "./projetsFiliere.js";
+import {
+    EquipeProjetFiliere, MembreEquipeProjetFiliere, RenduProjetFiliere, FichierRenduProjetFiliere, relierLivrablesProjets,
+} from "./livrablesProjetsFiliere.js";
 import { modelesEvaluation, relierEvaluationsParDefaut } from "./evaluations/definitions.js";
+
 // ==================== RELATIONS USER ====================
 
 // User -> Enseignant (1:1)
@@ -658,6 +662,7 @@ relierDocuments({ Users });
 relierJustificatifs({ Users, Affectation });
 
 CibleProjetFiliere.belongsTo(ProjetFiliere, { as: "projet", foreignKey: "id_projet", constraints: false });
+relierLivrablesProjets({ ProjetFiliere, JalonProjetFiliere });
 relierEvaluationsParDefaut();
 
 // Rôles et portées (migration 0108, ADM-01)
@@ -763,4 +768,5 @@ export {
     ModeleDocument, DocumentDelivre, DemandeDocument, EtapeDemandeDocument, FichierDemandeDocument, ReglageCatalogueDemandeDocument,
     JustificatifAbsence, JustificatifSeance,
     ProjetFiliere, JalonProjetFiliere, CibleProjetFiliere, FichierProjetFiliere, modelesEvaluation,
+    EquipeProjetFiliere, MembreEquipeProjetFiliere, RenduProjetFiliere, FichierRenduProjetFiliere,
 };
