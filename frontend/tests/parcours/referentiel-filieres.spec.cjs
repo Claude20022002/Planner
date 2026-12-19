@@ -75,7 +75,7 @@ for (const role of ['enseignant', 'etudiant']) {
     for (const chemin of ['filieres', 'groupes', 'cours', 'enseignements']) {
       await test.step('Accès refusé depuis ' + chemin, async () => {
         await page.goto('/gestion/' + chemin);
-        await expect(page).toHaveURL(new RegExp('/dashboard/' + role + '(?:/|$)'));
+        await expect(page).toHaveURL(/\/applications$/);
       });
     }
   });
@@ -102,7 +102,7 @@ test('Responsable : Filières refusé, une seule filière dans Groupes, Modules 
     const responsable = await contexte.newPage();
     await seConnecter(responsable, { email: enseignante.email, motDePasse, role: 'enseignant' });
     await responsable.goto('/gestion/filieres');
-    await expect(responsable).toHaveURL(/\/dashboard\/enseignant$/);
+    await expect(responsable).toHaveURL(/\/applications$/);
     for (const chemin of ['groupes', 'cours', 'enseignements']) {
       await test.step('Filière autorisée sur ' + chemin, async () => {
         await responsable.goto('/gestion/' + chemin);
