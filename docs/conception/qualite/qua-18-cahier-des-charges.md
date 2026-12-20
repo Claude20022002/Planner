@@ -229,3 +229,19 @@ Aucun ne change le périmètre ni une décision du chef.
 3. **Ajouts** : `etat-modules.mjs` (tableau de la partie 6 produit à partir du suivi, pour qu'il se tienne à jour) et `figures.mjs`.
 4. **Annexes** : la table des routes d'API prévue n'est pas écrite en V1 (liste en annexe B des variables d'environnement à la place) ; elle viendra en V1.1.
 5. **Liens du § 2** corrigés : le PRD, l'app flow, le design brief et la conformité sont sous `docs/plan/`.
+
+## Révision 1.1 (20 déc.) : E6b et table des routes
+
+Le verdict d'E6b est lu par le coordinateur le 20 déc. (16 h 26) ; le chef rouvre la session QUA-18 le même jour. La révision 1.1 suit le § 9 (« V1.1 avec E6b ») et l'écart 4 (table des routes).
+
+| N° | Question | Proposition | Réponse du chef (20 déc., vers 17 h 15, outil de questions) |
+|---|---|---|---|
+| 9 | La 1.0 n'est pas publiée et E6b est lu : quel numéro ? | 1.1, seule publiée | **Oui** : le tableau des révisions garde 1.0 (19 déc.) et 1.1 (E6b) ; le chef ne pose que la marque `doc-cdc-V1.1` et ne joint que ce PDF |
+| 10 | Table des routes d'API : 602 routes dans 72 fichiers. Quelle forme ? | un résumé par préfixe, produit par script | **Oui** : une ligne par fichier de routes (préfixe, nombre de routes par verbe, rôle), produite par `routes-api.mjs` à chaque génération, comme l'état des modules ; le détail reste dans `backend/routes/` |
+
+Contenu de la 1.1 :
+
+1. **Partie 9** : résultats d'E6b (serveur de référence, 19 déc.), avec la provenance « mesuré » ; la contre-mesure demandée par le chef le 20 déc. (graines 301 à 303 et ITC-2007) et la bascule du noyau restent « à mesurer » et « décision du chef ». E6b ne remplit pas le tableau par taille d'école : la taille des scénarios synthétiques n'est pas écrite sur `main`, elle n'est donc pas reprise.
+2. **Parties 12 et 13** : risques R8 et R14, ligne de recette du solveur.
+3. **Annexe D** : `routes-api.md`, produit par `routes-api.mjs`. Le rôle de chaque ligne est celui du commentaire de tête du fichier de routes (lu dans le code, pas réécrit) ; le préfixe vient de ce commentaire, ou de la constante de montage exportée par le fichier.
+4. `verifier.mjs` contrôle aussi les deux tableaux produits (`etat-modules.md`, `routes-api.md`).
