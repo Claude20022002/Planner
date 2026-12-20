@@ -19,25 +19,28 @@ import {
 } from "../controllers/index.js";
 import {
     authenticateToken,
-    requireAdmin,
-    requireOwnResourceOrAdmin,
     asyncHandler,
     validateUserCreation,
     validateUserUpdate,
     handleValidationErrors,
 } from "../middleware/index.js";
-import { exigerDroit } from "../middleware/habilitationMiddleware.js";
+import { exigerDroit, exigerDroitOuSoi } from "../middleware/habilitationMiddleware.js";
 
 const router = express.Router();
 
-// 🔍 Récupérer tous les utilisateurs (Admin seulement)
-router.get("/", authenticateToken, requireAdmin, asyncHandler(getAllUsers));
+// ADM-01 (annexe, R385 à R399) : comptes et rôles sous droit nommé. `comptes.lire` et
+// `comptes.ecrire` n'ont que l'administrateur système ; chacun lit et modifie son propre profil
+// par `compte.soi` (champs limités, contrôleur).
 
-// 🔍 Récupérer un utilisateur par ID (Admin ou propriétaire)
+// 🔍 Récupérer tous les utilisateurs (administrateur système)
+router.get("/", authenticateToken, exigerDroit("comptes.lire"), asyncHandler(getAllUsers));
+
+// 🔍 Récupérer un utilisateur par ID (soi-même, ou administrateur système)
 router.get(
     "/:id",
     authenticateToken,
-    requireOwnResourceOrAdmin("id"),
+    exigerDroit("compte.soi"),
+    exigerDroitOuSoi("comptes.lire", "id"),
     asyncHandler(getUserById)
 );
 
@@ -46,60 +49,65 @@ router.get(
 router.get("/:id/roles", authenticateToken, exigerDroit("comptes.lire"), planification(getRolesCompte));
 router.put("/:id/roles", authenticateToken, exigerDroit("comptes.roles"), planification(putRolesCompte));
 
-// ➕ Créer un utilisateur (Admin seulement)
+// ➕ Créer un utilisateur (administrateur système)
 router.post(
     "/",
     authenticateToken,
-    requireAdmin,
+    exigerDroit("comptes.ecrire"),
     validateUserCreation,
     handleValidationErrors,
     asyncHandler(createUser)
 );
 
-// ✏️ Mettre à jour un utilisateur (Admin ou propriétaire)
+// ✏️ Mettre à jour un utilisateur (soi-même, ou administrateur système)
 router.put(
     "/:id",
     authenticateToken,
-    requireOwnResourceOrAdmin("id"),
+    exigerDroit("compte.soi"),
+    exigerDroitOuSoi("comptes.lire", "id"),
     validateUserUpdate,
     handleValidationErrors,
     asyncHandler(updateUser)
 );
 
-// Réinitialiser la double authentification d'un compte (téléphone perdu) : sessions fermées (Admin seulement)
+// Réinitialiser la double authentification d'un compte (téléphone perdu) : sessions fermées
+// (administrateur système)
 router.delete(
     "/:id/mfa",
     authenticateToken,
-    requireAdmin,
+    exigerDroit("comptes.ecrire"),
     planification(async (req, res) => res.json(await reinitialiserMfa(req.user, req.params.id, contexteDe(req))))
 );
 
-// Désactivation des comptes (lot ME-17, Admin seulement) : aperçu de ce qu'elle touche, désactivation
-// immédiate ou programmée, annulation d'une programmation, réactivation, anonymisation ; en lot :
-// aperçu (?ids=1,2 ou ?id_groupe=, &date=), désactivation, rétablissement d'un lot fait par erreur
-const admin = [authenticateToken, requireAdmin];
-router.get("/desactivations/apercu", ...admin, planification(async (req, res) => res.json(await apercuLot(req.user, req.query))));
-router.post("/reactivations", ...admin, planification(async (req, res) => res.json(await retablirEnLot(req.user, req.body ?? {}, contexteDe(req)))));
-router.get("/:id/desactivation", ...admin, planification(async (req, res) => res.json(await apercuDesactivation(req.params.id, { date: req.query.date }))));
-router.post("/:id/desactivation", ...admin, planification(async (req, res) => res.json(await desactiver(req.user, req.params.id, req.body ?? {}, contexteDe(req)))));
-router.delete("/:id/desactivation", ...admin, planification(async (req, res) => res.json(await annulerProgrammation(req.user, req.params.id, contexteDe(req)))));
-router.post("/:id/reactivation", ...admin, planification(async (req, res) => res.json(await reactiver(req.user, req.params.id, contexteDe(req)))));
-router.post("/:id/anonymisation", ...admin, planification(async (req, res) => res.json(await anonymiser(req.user, req.params.id, contexteDe(req)))));
-router.post("/desactivations", ...admin, planification(async (req, res) => res.json(await desactiverEnLot(req.user, req.body ?? {}, contexteDe(req)))));
+// Désactivation des comptes (lot ME-17, administrateur système) : aperçu de ce qu'elle touche,
+// désactivation immédiate ou programmée, annulation d'une programmation, réactivation,
+// anonymisation ; en lot : aperçu (?ids=1,2 ou ?id_groupe=, &date=), désactivation, rétablissement
+// d'un lot fait par erreur
+const sysLecture = [authenticateToken, exigerDroit("comptes.lire")];
+const sysEcriture = [authenticateToken, exigerDroit("comptes.ecrire")];
+router.get("/desactivations/apercu", ...sysLecture, planification(async (req, res) => res.json(await apercuLot(req.user, req.query))));
+router.post("/reactivations", ...sysEcriture, planification(async (req, res) => res.json(await retablirEnLot(req.user, req.body ?? {}, contexteDe(req)))));
+router.get("/:id/desactivation", ...sysLecture, planification(async (req, res) => res.json(await apercuDesactivation(req.params.id, { date: req.query.date }))));
+router.post("/:id/desactivation", ...sysEcriture, planification(async (req, res) => res.json(await desactiver(req.user, req.params.id, req.body ?? {}, contexteDe(req)))));
+router.delete("/:id/desactivation", ...sysEcriture, planification(async (req, res) => res.json(await annulerProgrammation(req.user, req.params.id, contexteDe(req)))));
+router.post("/:id/reactivation", ...sysEcriture, planification(async (req, res) => res.json(await reactiver(req.user, req.params.id, contexteDe(req)))));
+router.post("/:id/anonymisation", ...sysEcriture, planification(async (req, res) => res.json(await anonymiser(req.user, req.params.id, contexteDe(req)))));
+router.post("/desactivations", ...sysEcriture, planification(async (req, res) => res.json(await desactiverEnLot(req.user, req.body ?? {}, contexteDe(req)))));
 
-// 🗑️ Supprimer un utilisateur (Admin seulement) : seulement un compte sans historique (sinon le désactiver)
+// 🗑️ Supprimer un utilisateur (administrateur système) : seulement un compte sans historique
+// (sinon le désactiver)
 router.delete(
     "/:id",
     authenticateToken,
-    requireAdmin,
+    exigerDroit("comptes.ecrire"),
     asyncHandler(deleteUser)
 );
 
-// 📥 Importer des utilisateurs en masse (Admin seulement)
+// 📥 Importer des utilisateurs en masse (administrateur système)
 router.post(
     "/import",
     authenticateToken,
-    requireAdmin,
+    exigerDroit("comptes.ecrire"),
     asyncHandler(importUsers)
 );
 
