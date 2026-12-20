@@ -10,13 +10,16 @@ E6c est une contre-mesure scellée d’E6b, préparée sur la révision `e2a37cb
 
 `--jeu itc2007 --itc-dossier <dossier>` lit comp02, comp04, …, comp20. Les dix sources restent hors du dépôt. Un fichier `.ctt` ou `.ectt` par instance est attendu. Les dix instances converties passent sans épinglage, dans les profils core et full, avec trois répétitions par moteur, soit 120 passages. Le SHA-256 de chaque source est enregistré dans `environnement.json`.
 
-Le convertisseur CB-CTT applique la capacité dure de Planner, avec écrêtage à la plus grande salle. Il ne fournit ni règles déclarées, ni trajets intercampus, ni épinglées, ni témoin planté. Les règles sans données appropriées ne sont pas exercées, même en full. Une instance convertie infaisable reste dans la grille. Toute preuve disponible à la conversion est signalée et un échec des deux moteurs ne suffit pas à établir l’infaisabilité.
+Le convertisseur CB-CTT applique la capacité dure de Planner, avec écrêtage à la plus grande salle. Le lecteur .ectt exploite les champs communs à UD2. La conversion n’exploite pas les extensions comme les bâtiments, les séances doubles ou les restrictions de salle propres au cours. Elle ne crée ni règles déclarées, ni trajets intercampus, ni épinglées, ni témoin planté. Une instance convertie infaisable reste dans la grille. Les cours écrêtés et les bornes de capacité ou de disponibilité qui prouvent une infaisabilité à la conversion sont signalés. Un échec des deux moteurs ne suffit pas à établir l’infaisabilité.
 
-Chaque ligne contient la borne et le meilleur coût connus en UD2, ainsi que le coût UD2 recalculé pour un témoin complet dont les références permettent le calcul. Ce coût décrit les affectations. Sa présence ne garantit pas leur faisabilité. Les coûts UD2 et les références publiées servent de repères et les verdicts utilisent les critères de Planner.
+Le poids de `s09_room_change` reste la différence entre core et full. Le profil full n’exerce pas les règles à campus multiples (`s01`), d’ordre CM/TD (`s03`), de créneau à éviter ou préféré (`s05`, `s06`) ni de salle en distanciel (`s07`). La conversion produit des TD en présentiel sur un seul campus et ne crée que des vœux d’indisponibilité.
+
+Chaque ligne contient la borne et le meilleur coût connus en UD2, ainsi que le coût UD2 recalculé sur les affectations évaluables. `itc_complet` indique si toutes les séances ont été placées. Un coût sur affectations partielles ou infaisables ne se compare pas au coût d’une solution ITC faisable. Les coûts UD2 et les références publiées servent de repères. Les verdicts utilisent les critères de Planner.
 
 ## Critères proposés avant mesure
 
 Les dénominateurs des taux sont tous les passages du moteur dans la strate indiquée. Chaque répétition compte. Une paire associe même empreinte, profil et répétition.
+
 | Critère | Seuil proposé | Raison |
 |---|---|---|
 | Complétude | Au moins 95 % de `resolu` pour le noyau dans chaque profil, et au moins le taux de Timefold dans chaque combinaison profil × variante. | Fixer un niveau de service et empêcher qu’un gain global masque une régression sur l’épinglage. |
@@ -39,3 +42,5 @@ python -m bench.runner.e6_rapport <sortie-b>
 ```
 
 Le rapport produit `rapport.md` et `rapport.json` dans le dossier de mesure. La réservation des cœurs et la stabilité des services voisins se contrôlent sur le serveur. Le rapport vérifie les éléments traçables.
+
+Le verdict global applique les seuils de temps et de qualité par profil. Le détail par variante montre les mêmes indicateurs, à titre descriptif hors seuil de complétude. Pour la qualité, une strate sans paire admissible à niveau égal reste indéterminée, sauf si le seuil de niveau moyen a déjà échoué.
