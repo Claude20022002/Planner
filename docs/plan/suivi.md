@@ -8,6 +8,8 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 ## État au 20 décembre 2026, 17 h 21 (coordinateur)
 
+**18 h 21** : **CX-33 relue et acceptée** (`etude/mot-14-cas-reel`, `dd12bd91`, avancée sur le poste) : suite complète du banc 897 tests et 1 916 sous-tests ; vérificateur d'E6 inchangé quand le crochet des surveillances n'est pas passé. **Calibration ITC** (impaires comp01 à comp21, 814 cours) : médiane **0,20** des périodes interdites, 90ᵉ centile **0,48**, recoupées. Codex prépare les cinq variantes (lancé à 18 h 21) ; **mesure après E6c**.
+
 **18 h 05** : **UIX-14 relue** (`doc/uix-14-ecrans-roles`, `2160c3b0`, plan visé par le chef le 20 déc.) : le fond tient ; **quatre retouches de texte** demandées avant la PR. L'ancien plan du 8 déc. est **archivé** (étiquette `archive/uix-14-modules-applications`). **La mission UIX-14a de l'agent de Cursor est close, remplacée** : elle refaisait les maquettes qu'UIX-14 contient déjà, et ses propositions 3, 4 et 5 contredisent le plan visé (Q7, Q12) ; sa branche reste locale, non poussée.
 
 **18 h 00** : **#574 fusionnée** (`cd74fbb0`, règle d'adresse IP du contrôle des secrets). **QJE-07 relue** (#575) : **à corriger** (Haiku ≈ 2,4 $ par école et non 2,7 $, seuil du GPU ≈ 88 écoles, pire cas des quotas ≈ 177 $ au-dessus du plafond, option Claude par Vertex ou Bedrock en Europe à ajouter) ; la méthode tient, la recommandation ne change pas.

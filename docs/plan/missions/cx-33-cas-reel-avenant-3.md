@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | ouverte, en file chez Codex après CX-32 |
+| État | code relu et accepté (`dd12bd91`) ; variantes en préparation chez Codex ; mesure après E6c |
 | Agent | Codex (par sa boîte) |
 | Modèle recommandé | le plus fort de Codex : données réelles, hors du dépôt |
 | Attribuée le | 2026-12-20, par le coordinateur ; accord du chef du 20 déc. (17 h 05 : « pour les disponibilités je te laisse libre choix, ainsi que pour les autres ; vois si on peut en trouver dans le jeu ITC ») |
@@ -29,3 +29,5 @@ Les outils du cas réel (hors du dépôt), le vérificateur et le comparateur su
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-20 | fiche écrite ; en file après CX-32 | — |
+| 2026-12-20, 17 h 45 | rapport et bundle de Codex (`b949da7`, `dd12bd9`) | — |
+| 2026-12-20, 18 h 21 | relecture du coordinateur : bundle intègre (SHA-256 conforme), avance rapide sur le poste ; suite complète du banc 897 tests et 1 916 sous-tests réussis ; `bench/verifier/__init__.py` reçoit un crochet `conflits_enseignants` sans effet par défaut (E6 et E6c inchangés), et la règle des surveillances compte les conflits comme `h02` d'origine (paires, fautes héritées) sauf ombre et principale au même créneau ; `verifier-sensible` sans constat, aucun co-auteur, données de l'école hors du dépôt. Calibration ITC calculée par le coordinateur (11 impaires, 814 cours) : médiane 0,20, 90ᵉ centile 0,48, recoupées par un calcul indépendant ; transmise à Codex avec la graine 0 | **acceptée** |
