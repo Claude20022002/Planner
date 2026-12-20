@@ -23,6 +23,7 @@ Révision 1.1 du cahier des charges : les résultats d'E6b (verdict du coordinat
 - **Annexe D** : `routes-api.mjs` produit `routes-api.md` (préfixe, nombre de routes, routes par verbe, rôle et fichier) depuis `backend/routes/`. 614 routes montées, 71 fichiers sur 72 (l'historique des affectations est désactivé). `generer.ps1` le lance ; `verifier.mjs` contrôle aussi les deux tableaux produits.
 - **Gabarit** : dans un tableau, tout code en ligne est sécable (`cdc.lua`).
 - Tableau des révisions : version courante 1.1, la 1.0 n'est pas publiée.
+- **Révision 1.2 (20 déc. au soir, demande du chef)** : partie 9, section « Machine de mesure (banc) », marquée « décidé » (chef, 20 déc., 22 h 54) ; provenance « décidé » ajoutée au tableau des provenances ; ligne 1.2 au tableau des révisions (la 1.1 n'est plus publiée) ; section « Révision 1.2 » au plan (question 11).
 - Ligne QUA-18 du module QUA ; nom d'école retiré d'une ligne du plan (réponse 8).
 
 ## Vérifié
@@ -40,10 +41,11 @@ Révision 1.1 du cahier des charges : les résultats d'E6b (verdict du coordinat
 |---|---|---|---|
 | 9 | Numéro de la révision avec E6b | 1.1, seule publiée (marque `doc-cdc-V1.1`) | tranchée, chef, 20 déc. |
 | 10 | Forme de la table des routes | résumé par préfixe, produit par script | tranchée, chef, 20 déc. |
+| 11 | Numéro de la révision avec la machine de mesure | 1.2, seule publiée (marque `doc-cdc-V1.2`) | tranchée, chef, 20 déc. au soir |
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` : QUA-18 → **V1.1 écrite** (E6b, annexe des routes), relecture du coordinateur à faire.
+- État de la fonction, pour `suivi.md` : QUA-18 → **V1.2 écrite** (E6b, annexe des routes, machine de mesure du solveur), relecture du coordinateur à faire.
 - Chantier QUA : QUA-13, QUA-15 restent.
 
 ## À savoir pour le coordinateur
@@ -52,18 +54,19 @@ Révision 1.1 du cahier des charges : les résultats d'E6b (verdict du coordinat
 2. **Taille des scénarios S3 et S5** : si le banc l'écrit un jour sur `main`, E6b pourra entrer dans le tableau de dimensionnement par taille.
 3. **Le chiffre de 602 routes** donné au chef dans la question 10 venait d'un comptage à la main ; le bon est 614 (écart 7 du plan).
 4. `etat-modules.md` est produit d'après le `suivi.md` de `main` : il retarde sur la branche de coordination tant qu'elle n'est pas fusionnée.
+5. **E6c et CX-33** sont cités tels que le chef les a donnés (nombre de calculs, durées) ; le glossaire ne les définit pas encore.
 
 ## Reste à faire, dans l'ordre
 
 1. Relecture du coordinateur (périmètre, chiffres d'E6b, annexe D).
-2. Le chef pousse, ouvre la PR, pose la marque `doc-cdc-V1.1` après la fusion et joint le PDF à la version.
+2. Le chef pousse, ouvre la PR, pose la marque `doc-cdc-V1.2` après la fusion et joint le PDF à la version.
 3. Révisions suivantes : contre-mesure d'E6 (graines 301 à 303, ITC-2007), essai de charge quand son plan existera, consommation réelle des conteneurs.
 
 ## Commandes pour le chef de projet
 
 ```powershell
 git -C "C:\Users\clusa\Desktop\Github Project\travaux-planner\qua-18-cahier" push -u origin doc/qua-18-cahier-des-charges
-gh pr create --repo Claude20022002/Planner --base main --head doc/qua-18-cahier-des-charges --title "QUA-18 : cahier des charges d'ingénieur (V1.1)" --fill
+gh pr create --repo Claude20022002/Planner --base main --head doc/qua-18-cahier-des-charges --title "QUA-18 : cahier des charges d'ingénieur (V1.2)" --fill
 # Produire le PDF (Docker, Node et MiKTeX requis) :
 powershell -File "C:\Users\clusa\Desktop\Github Project\travaux-planner\qua-18-cahier\docs\cahier-des-charges\generer.ps1"
 ```
@@ -74,9 +77,9 @@ powershell -File "C:\Users\clusa\Desktop\Github Project\travaux-planner\qua-18-c
 Tu reprends QUA-18 (cahier des charges d'ingénieur) du chantier QUA, sur la branche doc/qua-18-cahier-des-charges,
 dans le dossier ..\travaux-planner\qua-18-cahier.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
-le plan docs/conception/qualite/qua-18-cahier-des-charges.md (dont « Révision 1.1 »), docs/cahier-des-charges/README.md
+le plan docs/conception/qualite/qua-18-cahier-des-charges.md (dont « Révision 1.1 » et « Révision 1.2 »), docs/cahier-des-charges/README.md
 et la fiche docs/sessions/2026-12-20-doc-qua-18-cahier-des-charges.md.
-Fait : V1.1 (14 parties, annexes A à D, E6b en partie 9, routes de l'API produites par routes-api.mjs, chaîne de génération).
+Fait : V1.2 (14 parties, annexes A à D, E6b et machine de mesure en partie 9, routes de l'API produites par routes-api.mjs, chaîne de génération).
 Reste : corriger après la relecture du coordinateur ; révisions suivantes avec la contre-mesure d'E6, l'essai de charge, la consommation réelle des conteneurs.
 Règles : dépôt public (aucune IP, aucun nom d'école, rien de donnees-terrain) ; tout chiffre avec sa provenance ;
 node docs/cahier-des-charges/verifier.mjs avant chaque génération ; suivi.md non modifié ; jamais de git push ; aucun co-auteur dans les commits.

@@ -251,3 +251,13 @@ Contenu de la 1.1 :
 5. **Annexe D en quatre colonnes** (préfixe, nombre de routes, routes par verbe, rôle suivi du nom du fichier) au lieu d'une colonne par verbe et d'une colonne « fichier » : à neuf colonnes, le tableau débordait en A4 portrait. Le compte par verbe est gardé (« 3 GET, 2 POST »).
 6. **Filtre `cdc.lua`** : dans un tableau, tout code en ligne devient sécable (après « / », « - », « _ », « . », « : » et entre une minuscule et une majuscule), en petit caractère, quelle que soit sa longueur. Hors des tableaux, rien ne change (seuil de 24 caractères gardé). Les autres tableaux ont été relus à l'image.
 7. **Compte des routes** : 614 routes montées dans 71 fichiers sur 72 (un fichier non monté, l'historique des affectations, désactivé dans `app.js`). Le chiffre de 602 posé dans la question 10 était un premier comptage à la main, qui ne voyait pas les routes déclarées par une fonction d'aide ; le script les compte, et un `grep` indépendant redonne 614.
+
+## Révision 1.2 (20 déc., soir) : machine de mesure du solveur
+
+Ajout demandé par le chef le 20 déc. au soir. Partie 9, section « Machine de mesure (banc) », marquée « décidé » (chef, 20 déc., 22 h 54) : budget fixe de 60 s par calcul (un processeur plus rapide n'abrège pas une campagne, seul le nombre de calculs simultanés l'abrège) ; durées d'E6c (840 calculs, environ 14 h 30) et du cas réel CX-33 (540, environ 9 h 20) sur le serveur de référence, un calcul à la fois ; un calcul par cœur réservé dès la prochaine campagne ; machine dédiée visée (8 cœurs physiques dédiés, 16 si possible ; 16 à 32 Go ; aucune carte graphique, QJE-07 écartant pour l'instant un modèle d'IA hébergé) ; une campagne entière sur une même machine, sur des cœurs dédiés et non partagés.
+
+| N° | Question | Proposition | Réponse du chef (20 déc. au soir) |
+|---|---|---|---|
+| 11 | La 1.1 n'est pas publiée : la ligne de la machine de mesure ouvre-t-elle une 1.2 ? | 1.2, seule publiée | **Oui** : version courante 1.2, marque `doc-cdc-V1.2` ; ni la 1.0 ni la 1.1 ne sont publiées |
+
+Le tableau des provenances de la partie 9 gagne la valeur « décidé » : choix daté du chef, règle ou cible, pas une mesure.

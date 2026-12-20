@@ -8,6 +8,7 @@ Cette partie dit ce qu'il faut pour faire tourner Planner, et **ce qui a été m
 | réel agrégé | tiré d'un cas réel, en chiffres agrégés seulement (aucun nom, aucune donnée individuelle) |
 | configuré | lu dans un fichier du dépôt (limite posée, valeur par défaut) ; c'est un plafond ou un réglage, pas un usage constaté |
 | calculé | déduit de lignes de ce tableau, avec la règle écrite |
+| décidé | choix du chef de projet, avec sa date ; c'est une règle ou une cible, pas une mesure |
 | à mesurer | aucun chiffre : la mesure n'existe pas encore |
 
 ## Le serveur de référence
@@ -161,6 +162,25 @@ Le **PAR10** compte un calcul résolu à sa durée, et tout autre résultat (éc
 **Les sept critères sont tenus par le noyau.** Les 132 calculs de Timefold classés « invalides » ne sont pas une panne du banc : au bout de 60 s sur un fil, Timefold rend un planning complet mais encore infaisable (de 1 à 29 fautes dures selon son propre score, que le vérificateur recompte exactement) ; sur les cas serrés qu'il résout, sa première solution faisable arrive en 45 s de médiane, et jamais sur le scénario S5 serré. Le protocole les compte 600 s.
 
 **Portée, et ce qui reste avant la production.** E6b porte sur des cas **synthétiques** de développement. Elle ne dit rien de la taille d'une école réelle et n'entre donc pas dans le tableau de dimensionnement ci-dessous. Le chef a demandé le 20 décembre une **contre-mesure** sur les instances encore scellées (graines 301 à 303 et jeu public ITC-2007, instances paires), avec les mêmes seuils. Le passage du noyau en production (Timefold gardé en relais) est **une décision du chef**, prise après le verdict de cette contre-mesure. Le serveur de référence fait tourner le solveur avec une limite de 640 Mio : le pic relevé pendant E6b, 211,5 Mio au plus, y tient (*calculé* : 211,5 sur 640, soit un tiers de la limite).
+
+## Machine de mesure (banc)
+
+Cette section est **décidée** (chef de projet, 20 décembre, 22 h 54). Elle dit sur quelle machine tournent les campagnes de mesure du solveur, et pourquoi.
+
+**Ce qui fait la durée d'une campagne.** Chaque calcul a un budget fixe de 60 s. Un processeur plus rapide améliore les solutions trouvées dans ce budget, mais ne raccourcit pas une campagne. Seul le nombre de calculs menés en même temps la raccourcit.
+
+| Élément | Valeur | Provenance |
+|---|---|---|
+| Durée d'E6c (840 calculs) sur le serveur de référence, un calcul à la fois | environ 14 h 30 | décidé, chef, 20 déc. (estimation) |
+| Durée du cas réel CX-33 (540 calculs) sur le serveur de référence, un calcul à la fois | environ 9 h 20 | décidé, chef, 20 déc. (estimation) |
+| Calculs menés en même temps, à partir de la prochaine campagne | un calcul par cœur réservé | décidé, chef, 20 déc. |
+| Machine dédiée visée : processeur | 8 cœurs physiques dédiés (16 si possible) | décidé, chef, 20 déc. |
+| Machine dédiée visée : mémoire | 16 à 32 Go (1 Go par calcul, plus 4 Go) | décidé, chef, 20 déc. |
+| Machine dédiée visée : carte graphique | aucune | décidé, chef, 20 déc. |
+
+**Pas de carte graphique.** Le solveur ne tourne que sur le processeur. Une carte graphique ne servirait qu'à un modèle d'IA hébergé par Planner, que QJE-07 écarte pour l'instant.
+
+**Conditions.** Une campagne tourne entière sur une même machine, sur des cœurs dédiés et non partagés.
 
 ## Dimensionnement par taille d'école
 
