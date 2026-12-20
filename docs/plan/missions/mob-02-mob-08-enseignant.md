@@ -3,6 +3,7 @@
 | | |
 |---|---|
 | État | **ouverte** le 2026-12-12 |
+| Dernière relecture | 20 déc., 22 h 02 : #579 (étape 4) pas prête à fusionner, voir `decisions.md` |
 | Agent | **Alexis** et son agent |
 | Modèle recommandé | le plus capable, effort élevé : accès par rôle, données d'étudiants, stockage sur le téléphone |
 | Attribuée le | 2026-12-12, par le chef : Alexis **arrête la version B** ; son agent avance sur les fonctions de l'application |
