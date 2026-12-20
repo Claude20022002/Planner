@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | QUA · outil de sécurité du dépôt public ; plan visé par le chef le 20 déc. 2026 (proposition 6) |
 | Dossier de travail | `..\travaux-planner\fix-verifier-sensible-ip` |
-| Dernier commit | `635167e1` |
+| Dernier commit | `439c1959` |
 
 ## Objectif de la session
 
@@ -20,13 +20,14 @@ Plan court de la [fiche de mission](../plan/missions/fix-verifier-sensible-ip.md
 - `2490ce10` — règle `adresse-ip` dans `scripts/verifier-sensible-regles.mjs` ; tests dans `scripts/tests/verifier-sensible.test.mjs` ; trois exceptions justifiées dans `scripts/verifier-sensible.mjs` pour des numéros de version à quatre nombres.
 - `fcf789f0` — retrait de l’adresse IPv4 publique dans `docs/sessions/compte-rendu-2026-10-13.md` et `docs/sessions/compte-rendu-2026-10-14.md` (remplacée par `root@serveur`).
 - `635167e1` — cette fiche de session.
+- `439c1959` — sha de la fiche.
 
 `docs/plan/suivi.md` et le fichier du module QUA non modifiés (hors périmètre).
 
 ## Vérifié
 
 - `node --test scripts/tests/verifier-sensible.test.mjs` : **12 tests, 12 passés, 0 échec**.
-- `node scripts/verifier-sensible.mjs` : **5020 fichiers suivis, 8 exceptions, aucun constat**.
+- `node scripts/verifier-sensible.mjs` : **5021 fichiers suivis, 8 exceptions, aucun constat**.
 - `node scripts/verifier-neutre.mjs` : aucun constat.
 - Premier passage du contrôle, avant exceptions et retrait : **11 constats** `adresse-ip` (7 vraies adresses dans les deux comptes rendus, 4 faux positifs de versions).
 
@@ -60,7 +61,7 @@ Tu reprends le correctif verifier-sensible-ip du chantier QUA, sur la branche fi
 dans le dossier ..\travaux-planner\fix-verifier-sensible-ip.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la fiche docs/plan/missions/fix-verifier-sensible-ip.md et cette fiche (docs/sessions/2026-12-20-fix-verifier-sensible-ip.md).
-Fait : règle adresse-ip, tests, trois exceptions de versions, retrait de l'adresse dans deux comptes rendus d'octobre ; commits locaux 2490ce10 et fcf789f0, plus cette fiche.
+Fait : règle adresse-ip, tests, trois exceptions de versions, retrait de l'adresse dans deux comptes rendus d'octobre ; commits locaux jusqu'à 439c1959.
 Reste : relecture du coordinateur ; push et PR par le chef.
 Questions en attente : versions à quatre nombres, exception de fichier ou règle plus tard.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
