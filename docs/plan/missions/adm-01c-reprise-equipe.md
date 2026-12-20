@@ -45,7 +45,7 @@ Recopié du plan, § 1 et § 9 :
 | nouvelle session Claude | **intégratrice** | R0 (fichiers communs, inventaire), puis **c1a**, **c3b**, l'intégration | `feat/adm-01c-reprise` | `adm-01c-reprise` |
 | Codex | membre | **c2a**, puis **c2c**, **c3a**, **c3d**, un à la fois | `feat/adm-01c-reprise-<lot>` | `adm-01c-<lot>` |
 
-**Consigne du chef (20 déc., 23 h 27)** : le coordinateur dépose la consigne de Codex avec le point de départ **`d37ff820`** (R0), **un lot à la fois** : c2a, puis c2c, c3a et c3d. Chaque lot part de `d37ff820`, sur sa branche `feat/adm-01c-reprise-<lot>` et dans son dossier `adm-01c-<lot>`. Le lot suivant ne part qu'après la relecture du précédent. **c2a est déposé et lancé le 20 déc. à 22 h 54.**
+**Consigne du chef (20 déc., 23 h 25)** : le coordinateur dépose la consigne de Codex avec le point de départ **`d37ff820`** (R0), **un lot à la fois** : c2a, puis c2c, c3a et c3d. Chaque lot part de `d37ff820`, sur sa branche `feat/adm-01c-reprise-<lot>` et dans son dossier `adm-01c-<lot>`. Le lot suivant ne part qu'après la relecture du précédent. **c2a est déposé et lancé le 20 déc. à 22 h 54.**
 
 Codex commence **après** la reprise de VSC-15b qu'il fait aujourd'hui. Son bac à sable ne commite plus (`index.lock`) : il laisse le lot rangé et testé, non commité, et le coordinateur le commite après relecture.
 
