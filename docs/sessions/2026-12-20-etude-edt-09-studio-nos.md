@@ -34,21 +34,21 @@ Points forts de l'avenant : quatre temps sous « Planification » ; studio en on
 | N° | Question | Réponse | État |
 |---|---|---|---|
 | N1 à N12 | voir l'avenant, § 2 | répondues le 20 déc., 17 h 48 | Faites |
-| N13 | « Complètement prêt avant l'essai » comprend-il l'assistant ? | proposition : non, l'assistant après QJE-07 | Au visa |
-| N14 | Dédoubler : le studio répartit-il les étudiants ? | proposition : non, écran des groupes (rôle 4) | Au visa |
-| N15 | Durée de garde des notes | proposition : fin de l'année de l'école | Au visa |
-| N16 | Troisième migration pour la question 46 (`groupe_reajuste` sur les demandes de report) | proposition : oui | Au visa |
+| N13 | « Complètement prêt avant l'essai » comprend-il l'assistant ? | **non** : l'assistant après QJE-07 (chef, 18 h 02) | Répondue |
+| N14 | Dédoubler : le studio répartit-il les étudiants ? | **non** : écran des groupes, rôle 4 (chef, 18 h 02) | Répondue |
+| N15 | Durée de garde des notes : fin de l'année de l'école ? | **oui** (chef, 18 h 02) | Répondue |
+| N16 | Troisième migration pour la question 46 (`groupe_reajuste` sur les demandes de report) ? | **oui** (chef, 18 h 02) | Répondue |
 | N17 | Questions ouvertes de la vision et d'EDT-09 (12, 16, 23, 29, 30, 33, 34, 37) | l'essai tient lieu de la question 16 | Au visa |
 
 ## État laissé
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : EDT-09 → avenant nOS écrit, **en attente de relecture du coordinateur puis du visa du chef** ; aucune ligne de code.
-- Deux numéros de migration à réserver auprès du coordinateur **après le visa** : notes et signets (N-d) ; groupe du report (question 46, si N16 est acceptée). Le verrou (E5) reste la migration déjà prévue.
+- Deux numéros de migration à réserver auprès du coordinateur **après le visa** : notes et signets (N-d) ; groupe du report (question 46, acceptée : N16). Le verrou (E5) reste la migration déjà prévue.
 - Chantier EDT : inchangé par ailleurs.
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture du coordinateur (skill `relecture-branche`), puis visa du chef sur l'avenant et les maquettes, et réponses à N13 à N17.
+1. Relecture du coordinateur (skill `relecture-branche`), puis visa du chef sur l'avenant et les maquettes, et réponse à N17 (N13 à N16 répondues le 20 déc. à 18 h 02).
 2. Quand le disque `G:` est rebranché : compléter le relevé hors du dépôt sur les captures et les vidéos de Whissy, corriger l'avenant là où elles le contredisent (§ 11).
 3. Reporter dans les plans visés les changements du § 6 (EDT-09, vision, IAG-02, MOT-13c, génération vue de l'utilisateur) ; écrire le plan d'accueil (N-e) et le plan court de l'installation d'essai (N-f).
 
@@ -70,10 +70,11 @@ studio-planification.md et ../ia/iag-02-assistant-planification.md), les maquett
 docs/maquettes/studio-planification/ et cette fiche (docs/sessions/2026-12-20-etude-edt-09-studio-nos.md).
 Le relevé de nOS est hors du dépôt : travaux-planner\etudes-hors-depot\nos-studio\releve-nos-studio.md.
 Fait : relevé (sans le disque G:), questions N1 à N12 répondues le 20 déc., avenant et six maquettes (30ca79e7).
-Reste : relecture du coordinateur, visa du chef ; réponses à N13 à N17 ; relevé sur G:\usenos quand le disque
+N13 à N16 répondues comme proposé (20 déc., 18 h 02 : assistant après l'essai, pas de répartition des étudiants,
+notes gardées jusqu'à la fin de l'année, migration du groupe de report acceptée).
+Reste : relecture du coordinateur, visa du chef ; réponse à N17 ; relevé sur G:\usenos quand le disque
 est rebranché, et corrections de l'avenant (§ 11) ; puis report des changements du § 6 dans les plans visés.
-Questions en attente : N13 (assistant avant l'essai ?), N14 (répartition des étudiants au dédoublement),
-N15 (durée de garde des notes), N16 (migration du groupe de report), N17 (questions ouvertes de la vision).
+Questions en attente : N17 (questions ouvertes de la vision et d'EDT-09).
 Règles : aucun code du produit ; dépôt public (aucune capture, image, vidéo ni phrase de nOS, aucune IP,
 aucune donnée réelle) ; questions avant toute supposition ; fiche de session à jour en fin de session,
 suivi.md non modifié ; jamais de git push ; aucun co-auteur Claude dans les commits ; écrire au chef en français.

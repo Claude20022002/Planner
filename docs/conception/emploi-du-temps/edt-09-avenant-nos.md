@@ -54,7 +54,7 @@ Le chef veut un studio « comme celui de nOS », dans le style de Planner, puis 
 | N11 | Notes et signets | **partagés entre les planificateurs, enregistrés** (une table, une migration) ; listés à l'accueil ; cochés « fait » ; jamais envoyés à l'IA |
 | N12 | Ajouts | **une séance de plus**, **dédoubler un groupe**, **enseignant manquant** ; et : « le studio doit être **complètement prêt avant l'essai**, donc on va le concevoir » |
 
-**Lecture de N8 et N12 ensemble.** L'essai attend que **tout le studio** soit prêt (N12), **sauf l'assistant**, que N8 fait venir après QJE-07. Si « complètement prêt » comprend l'assistant, l'essai attend QJE-07 : **point à confirmer au visa** (§ 12, question N13).
+**Lecture de N8 et N12 ensemble.** L'essai attend que **tout le studio** soit prêt (N12), **sauf l'assistant**, que N8 fait venir après QJE-07. « Complètement prêt » **ne comprend pas l'assistant** : l'essai n'attend pas QJE-07 (chef, 20 déc., 18 h 02, question N13).
 
 ## 3. Le parcours en quatre temps
 
@@ -215,7 +215,7 @@ Chez nOS, un ajout **donne quelque chose de neuf** à l'emploi du temps (une sec
 | **Dédoubler un groupe** | quand un groupe ne tient dans aucune salle libre, ou sur demande : **créer un groupe frère** (même parent, même nature TD ou TP), répartir l'effectif entre les deux, puis placer les séances du nouveau groupe (cartes `placer`, proposées par le studio sur les créneaux où le groupe d'origine a les siennes, quand c'est possible) | **rôle 4** (groupes) **et** rôle 9 ; un compte qui n'a que le rôle 9 voit **« Demander au responsable pédagogique »** : le studio prépare le texte, rien n'est créé | **nouveau** : `objet: groupe`, `type: dedoubler` |
 | **Enseignant manquant** | pour un enseignement sans enseignant : les enseignants **compétents et libres** sur ses séances, classés du moins au plus chargé (logique de `remplacantsPossibles`) ; on en choisit un | **rôle 4** (enseignements) **et** rôle 9 ; sinon « Demander au responsable pédagogique » | **nouveau** : `objet: enseignement`, `type: choisir_enseignant` |
 
-**Les étudiants d'un groupe dédoublé.** Un étudiant appartient à un groupe par `Appartenir`. Le studio crée le groupe et son effectif ; **il ne répartit pas les étudiants** : la répartition se fait dans l'écran des groupes (rôle 4). Tant qu'elle n'est pas faite, le nouveau groupe a un effectif mais aucun étudiant ; la publication de ses séances le signale (« Groupe TD2b : aucun étudiant rattaché, personne ne sera prévenu »). **Question N14** au chef : faut-il que le studio propose une répartition (par ordre alphabétique, par exemple) ?
+**Les étudiants d'un groupe dédoublé.** Un étudiant appartient à un groupe par `Appartenir`. Le studio crée le groupe et son effectif ; **il ne répartit pas les étudiants** : la répartition se fait dans l'écran des groupes (rôle 4). Tant qu'elle n'est pas faite, le nouveau groupe a un effectif mais aucun étudiant ; la publication de ses séances le signale (« Groupe TD2b : aucun étudiant rattaché, personne ne sera prévenu »). Le studio **ne propose pas** de répartition (chef, 20 déc., 18 h 02, question N14).
 
 **Ce qui change dans la carte (EDT-09 § 4, IAG-02 q.6).** Le champ `objet` gagne `groupe` et `enseignement`. **Le lot accepte désormais ces deux objets** en plus de `seance` (il n'acceptait que `seance`) : un nouveau groupe doit exister avant que ses séances soient écrites. À « Appliquer », le serveur applique **dans l'ordre des dépendances** (groupes, puis enseignements, puis séances), **en une transaction**, chacun par son service et avec **son droit relu** ; un seul refus refuse tout (409 en bloc, comme aujourd'hui). Les cartes `disponibilite` et `effectif` de l'assistant restent hors du lot (IAG-02 q.23).
 
@@ -229,7 +229,7 @@ Chez nOS, un ajout **donne quelque chose de neuf** à l'emploi du temps (une sec
 | **Clavier** | **N** : nouvelle note sur la case ou la carte qui a le focus ; **B** : signet sur la vue ou la séance. Ces lettres n'agissent **que lorsque le focus est dans le tableau** (WCAG 2.1.4 permet une touche simple active seulement au focus d'un composant) ; partout ailleurs : le menu de la séance (Maj+F10) et la palette (Ctrl+K, « Nouvelle note ») |
 | **Données** | **une table nouvelle** (migration, numéro à demander au coordinateur) : `NotesPlanification` : `id`, `nature` (`note` ou `signet`), `cible_type` (`seance`, `case`, `probleme`, `vue`), `cible` (JSON court : identifiant, ou ressource, date et créneau, ou code et clé du problème, ou paramètres de la vue), `texte` (500 caractères au plus ; facultatif pour un signet), `id_auteur`, `fait`, `fait_par`, `fait_le`, horodatages. Étendre seulement : table neuve, rien n'est modifié ailleurs |
 | **Droits** | lire : `planning.lire` ; écrire, cocher : `planning.ecrire` ; supprimer : l'auteur, ou un compte à portée école ; portée : une note sur une séance hors portée n'est pas visible (404) |
-| **Données personnelles** | le texte est libre : l'écran rappelle « Pas de nom d'étudiant » ; **il ne part jamais à l'IA** (IAG-02 : le contexte du modèle ne lit pas cette table) ; ligne à ajouter au registre des traitements ; **durée de garde : question N15** (proposition : jusqu'à la fin de l'année de l'école, puis effacement) |
+| **Données personnelles** | le texte est libre : l'écran rappelle « Pas de nom d'étudiant » ; **il ne part jamais à l'IA** (IAG-02 : le contexte du modèle ne lit pas cette table) ; ligne à ajouter au registre des traitements ; **durée de garde : jusqu'à la fin de l'année de l'école, puis effacement** ; une note cochée « fait » reste lisible jusque-là (chef, 20 déc., 18 h 02, question N15) |
 
 ### 4.8 Publier
 
@@ -310,7 +310,7 @@ Chez nOS, un ajout **donne quelque chose de neuf** à l'emploi du temps (une sec
 
 **Tests** : acceptation avec groupe (tout appliqué et publié, un message par enseignant) ; place prise entre-temps (rien ne bouge, 409, retour au planificateur) ; refus (groupe abandonné) ; séance du groupe touchée dans le studio pendant l'attente (refus avec sa raison) ; report sans dérangement (comportement d'aujourd'hui, inchangé).
 
-**Question N16** au chef : la troisième migration (voie a) est-elle acceptée ?
+**La troisième migration (voie a) est acceptée** (chef, 20 déc., 18 h 02, question N16) ; son numéro est à demander au coordinateur.
 
 ## 8. Le déploiement « studio seul » (N5 à N8)
 
@@ -376,14 +376,21 @@ Dans [`docs/maquettes/studio-planification/`](../../maquettes/studio-planificati
 8. Le studio sur un téléphone ; le thème sombre.
 9. **Ce que montrent les captures du chef et les vidéos de Whissy** : inconnu à ce jour ; elles peuvent montrer des écrans absents de cet avenant.
 
-## 12. Questions encore ouvertes (au visa)
+## 12. Questions de la relecture
+
+N13 à N16 ont été répondues par le chef le 20 déc. à 18 h 02, chacune comme proposé.
+
+| N° | Question | Réponse |
+|---|---|---|
+| N13 | « Le studio complètement prêt avant l'essai » (N12) comprend-il l'assistant ? | **non** : l'essai commence sans l'assistant (N8) ; il s'ajoute quand QJE-07 est tranché |
+| N14 | Dédoubler un groupe : le studio propose-t-il une répartition des étudiants ? | **non** : la répartition se fait dans l'écran des groupes (rôle 4) ; la publication signale un groupe sans étudiant |
+| N15 | Durée de garde des notes : jusqu'à la fin de l'année de l'école, puis effacement ? | **oui** ; une note cochée « fait » reste lisible jusque-là |
+| N16 | Report avec groupe : troisième migration (colonne `groupe_reajuste` sur les demandes de report) ? | **oui**, voie (a) du § 7 |
+
+Encore ouverte, avec sa proposition :
 
 | N° | Question | Proposition |
 |---|---|---|
-| N13 | « Le studio complètement prêt avant l'essai » (N12) comprend-il l'assistant ? | **non** : l'essai commence sans l'assistant (N8) ; il s'ajoute quand QJE-07 est tranché |
-| N14 | Dédoubler un groupe : le studio propose-t-il une répartition des étudiants ? | **non** pendant l'essai : la répartition se fait dans l'écran des groupes (rôle 4) ; la publication signale un groupe sans étudiant |
-| N15 | Durée de garde des notes | jusqu'à la fin de l'année de l'école, puis effacement ; une note cochée « fait » reste lisible jusque-là |
-| N16 | Report avec groupe : troisième migration (colonne `groupe_reajuste` sur les demandes de report) | **oui**, voie (a) du § 7 |
 | N17 | Questions encore ouvertes des plans d'EDT-09 et de la vision (12 : modèles de contraintes ; 16 : cinq planificateurs testeurs ; 23, 29, 30, 33, 34, 37) | l'essai **tient lieu** du test de la question 16 : les testeurs sont les membres de la planification de l'école ; les autres restent au visa du plan d'EDT-09 |
 
 ## 13. Grille de relecture d'écran (`regles-interface.md`, § 9), pour les écrans ajoutés
