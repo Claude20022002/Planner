@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | QUA · outil de sécurité du dépôt public ; plan visé par le chef le 20 déc. 2026 (proposition 6) |
 | Dossier de travail | `..\travaux-planner\fix-verifier-sensible-ip` |
-| Dernier commit | `fcf789f0` |
+| Dernier commit | `635167e1` |
 
 ## Objectif de la session
 
@@ -19,6 +19,7 @@ Plan court de la [fiche de mission](../plan/missions/fix-verifier-sensible-ip.md
 
 - `2490ce10` — règle `adresse-ip` dans `scripts/verifier-sensible-regles.mjs` ; tests dans `scripts/tests/verifier-sensible.test.mjs` ; trois exceptions justifiées dans `scripts/verifier-sensible.mjs` pour des numéros de version à quatre nombres.
 - `fcf789f0` — retrait de l’adresse IPv4 publique dans `docs/sessions/compte-rendu-2026-10-13.md` et `docs/sessions/compte-rendu-2026-10-14.md` (remplacée par `root@serveur`).
+- `635167e1` — cette fiche de session.
 
 `docs/plan/suivi.md` et le fichier du module QUA non modifiés (hors périmètre).
 
