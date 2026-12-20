@@ -6,6 +6,10 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 20 décembre 2026, 17 h 21 (coordinateur)
+
+**Priorités du chef (17 h 05)** : pages d'accueil de chaque rôle d'abord ; le studio de planification d'après nOS, déployé seul pour les planificateurs, après l'étude du modèle d'IA ; l'application mobile pour l'école. **En cours** : CX-32 (E6c) chez Codex, puis [CX-33](missions/cx-33-cas-reel-avenant-3.md) (cas réel, avenant 3) ; [UIX-14a](missions/uix-14a-accueils-roles.md) (maquettes des douze accueils) chez l'agent de Cursor. **#574** (règle d'adresse IP) prête, fusion à CI verte. **À ouvrir par le chef** (agent supplémentaire) : [studio d'après nOS](missions/edt-09-studio-nos.md) (brancher `G:`), [QJE-07](missions/qje-07-etude-modele-ia.md), puis ADM-01c, UIX-14, QUA-18.
+
 ## État au 20 décembre 2026, 16 h 55 (coordinateur)
 
 **Le chef a validé les sept propositions** ([decisions.md](decisions.md), 20 déc.). **#571 fusionnée** (QJE-14b visé ; code à attribuer). **En cours** : **CX-32, E6c** chez Codex ([fiche](missions/cx-32-e6c-contre-mesure.md) ; graines 301 à 303 et ITC-2007 paires, puis 840 calculs sur le serveur, environ 14 h) ; **règle d'adresse IP** chez l'agent de Cursor ([fiche](missions/fix-verifier-sensible-ip.md)). **Sessions à ouvrir par le chef** (agent supplémentaire) : intégratrice d'ADM-01c, UIX-14, QUA-18, étude QJE-07 du modèle d'IA ([fiche](missions/qje-07-etude-modele-ia.md)). **À confirmer par le chef** : la cause du blocage des comptes de l'essai de l'APK (mot de passe provisoire, requête en lecture donnée).
