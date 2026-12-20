@@ -148,6 +148,8 @@ export const DROITS = Object.freeze({
     "espace_cours.lire": lire(ENS, PED, DIR, INT, VIE, OBS, ETU),
     "espace_cours.ecrire": ecrire(ENS, PED),
     "devoirs.lire": lire(ENS, PED),
+    // R87 et R91 : donner un devoir et le supprimer restent à l'enseignant seul (le rôle 4 lit)
+    "devoirs.ecrire": ecrire(ENS),
     "devoirs.rendre": ecrire(ETU),
     "sondages.repondre": ecrire(ETU),
 

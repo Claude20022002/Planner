@@ -89,10 +89,20 @@ test("INT : lit le planning et l'espace de cours, crée des quiz, sans y écrire
     expect(droits).toEqual(expect.arrayContaining(["planning.lire", "espace_cours.lire", "quiz.creer", "presences.saisir", "seances.viser", "changements.demander", "examens.lire"]));
     expect(droits).not.toContain("espace_cours.ecrire");
     expect(droits).not.toContain("devoirs.lire"); // les services de l'enseignant restent à lui
+    expect(droits).not.toContain("devoirs.ecrire");
     expect(droits).not.toContain("devoirs.rendre");
     expect(droits).not.toContain("sondages.repondre");
     expect(droits).not.toContain("annonces.groupes");
     expect(droits).not.toContain("etudiants.lire");
+});
+
+test("devoirs : l'enseignant seul donne et supprime, le rôle 4 lit, l'étudiant rend (R85 à R91)", () => {
+    expect(droitsDuRole("enseignant")).toEqual(expect.arrayContaining(["devoirs.lire", "devoirs.ecrire"]));
+    expect(droitsDuRole("resp_pedagogique")).toContain("devoirs.lire");
+    expect(droitsDuRole("resp_pedagogique")).not.toContain("devoirs.ecrire");
+    expect(droitsDuRole("etudiant")).toContain("devoirs.rendre");
+    expect(droitsDuRole("etudiant")).not.toContain("devoirs.lire"); // l'élève lit par son droit de rendre
+    expect(droitsDuRole("etudiant")).not.toContain("devoirs.ecrire");
 });
 
 test("VIE : la vie scolaire corrige et signale les présences, tient le téléphone ; l'enseignant saisit (A13)", () => {
