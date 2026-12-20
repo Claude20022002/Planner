@@ -119,7 +119,7 @@ Un modèle local (b) pour U4 et pour tout texte libre de U1, l'API (a ou a′) p
 | Option | 1 école | 3 écoles | 10 écoles | Dans le plafond du chef (50 € / 200 €) ? |
 |---|---|---|---|---|
 | **a. Haiku 5.5** | **≈ 2,7 $** | ≈ 8 $ | ≈ 27 $ | **oui, très largement** |
-| a. Sonnet 5.5 partout (20 × Haiku) | ≈ 54 $ | ≈ 162 $ | ≈ 540 $ | **non** pour 1 et 10 écoles |
+| a. Sonnet 5.5 partout (20 × Haiku) | ≈ 54 $ (≈ 47 €) | ≈ 162 $ | ≈ 540 $ (≈ 470 €) | **à la limite** pour 1 école, **non** pour 10 |
 | a. Opus 5.5 partout (40 × Haiku) | ≈ 107 $ | ≈ 320 $ | ≈ 1 070 $ | non |
 | a. **Mixte** : Sonnet 5.5 pour U1 seul, Haiku pour le reste | ≈ 10 $ | ≈ 30 $ | ≈ 100 $ | oui |
 | **a′. Mistral Small 3.2 (Scaleway)** | **≈ 2,1 €** | ≈ 6,3 € | ≈ 21 € | **oui** |
@@ -156,7 +156,7 @@ Un modèle local (b) pour U4 et pour tout texte libre de U1, l'API (a ou a′) p
 
 1. **Maintenant (aucun développement)** : Haiku 5.5 (famille `anthropic`) pour U1, U2 et U3, comme le visent Q-16 et Q-24, **sous la règle « aucune donnée d'élève »** que le chef vient de confirmer (Q2). Coût ≈ 2,7 $ par école et par mois.
 2. **Avant de figer le modèle** : **le banc de 20 demandes** (annexe A), rejoué **par le chef** sur Haiku 5.5, Sonnet 5.5, Mistral Small 3.2 et Qwen3 (Scaleway) : compte jetable, **demandes fictives seulement**, 4 modèles × 20 demandes ≈ **quelques centimes**. Le chef choisit sur les chiffres (qualité, délai, coût). Si Haiku 5.5 échoue sur le français ou sur le JSON, Sonnet 5.5 pour U1 seul (≈ 10 $ par école).
-3. **Écartés** : le CPU sur le serveur actuel (mémoire, vitesse, décision du 11 nov.) ; Sonnet 5.5 ou Opus 5.5 **partout** (hors plafond dès 1 école) ; un GPU **en continu** avant plusieurs dizaines d'écoles (80 écoles pour égaler Haiku 5.5).
+3. **Écartés** : le CPU sur le serveur actuel (mémoire, vitesse, décision du 11 nov.) ; Sonnet 5.5 ou Opus 5.5 **partout** (à la limite du plafond dès 1 école, très au-dessus à 10) ; un GPU **en continu** avant plusieurs dizaines d'écoles (80 écoles pour égaler Haiku 5.5).
 4. **Condition à lever avant le pilote** : le juriste de C-1 répond à **trois questions** : (i) un envoi de phrases pseudonymisées vers un fournisseur étranger est-il un transfert de données personnelles ? (ii) si oui, l'Europe est-elle acceptable avec clauses types, ou faut-il l'autorisation de la CNDP ? (iii) la mention de santé dans un texte libre suffit-elle à nous y soumettre ? **Sans réponse, U1 reste éteint par école** (QJE-16).
 5. **Déclencheurs du local (b), écrits d'avance** : (A) le juriste répond « autorisation de la CNDP obligatoire » **et** le délai ou le refus bloque une école ; (B) le tuteur (QJE-13) est décidé ; (C) une école exige le traitement sur site ; (D) plus de ≈ 18 écoles sur un modèle de 70 Md (§ 5). Tant qu'aucun ne joue, **aucun achat**.
 
