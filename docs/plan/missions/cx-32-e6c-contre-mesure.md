@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | ouverte |
+| État | en mesure sur le serveur (depuis le 20 déc., 17 h 27) |
 | Agent | Codex (sans éditeur, par sa boîte) |
 | Modèle recommandé | le plus fort de Codex, effort élevé : une erreur d'appariement rendrait la mesure inexploitable (14 h de serveur) |
 | Attribuée le | 2026-12-20, par le coordinateur ; accord du chef : oui, le 2026-12-20 (16 h 45 : « lance la contre-mesure sur les graines 301 à 303 », avec le jeu public ITC-2007) |
@@ -51,3 +51,4 @@ Le message déposé dans `boites\codex\entree\` le 20 déc. (sujet `cx-32-e6c`).
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-20 | mission remise par la boîte | — |
+| 2026-12-20, 17 h 30 | relue : seuils identiques, 42 tests, e6_rapport fidèle sur E6b ; recette serveur conforme ; E6c lancée | acceptée |
