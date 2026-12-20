@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VIE · Accueil · Campus Nova</title>
+  <link rel="stylesheet" href="commun.css">
+</head>
+<body>
+  <a class="saut" href="#contenu">Aller au contenu</a>
+  <header class="bandeau">
+    <div class="bandeau-interne">
+      <p class="marque">Campus Nova <span>· Vie scolaire</span></p>
+      <a href="index.html">Tous les rôles</a>
+    </div>
+  </header>
+  <main id="contenu" class="page">
+    <aside class="pourquoi">
+      <h2>Pourquoi ces blocs</h2>
+      <p>Julien Roche tient les présences de toute l’école : signalements, téléphones, corrections.</p>
+      <ul>
+        <li>Traiter un signalement de présence → Signalements</li>
+        <li>Traiter un changement de téléphone → Téléphones</li>
+        <li>Corriger un appel → action principale</li>
+        <li>Recevoir un justificatif → Justificatifs (prévu)</li>
+      </ul>
+    </aside>
+    <div class="entete-page">
+      <h1>Accueil · Vie scolaire</h1>
+      <p class="qui">Julien Roche · VIE</p>
+      <p class="quand">Jeudi 15 octobre · Campus Nova</p>
+    </div>
+    <div class="actions">
+      <a class="bouton bouton-plein" href="#corriger">Corriger un appel</a>
+      <a class="bouton bouton-ligne" href="#sign">Ouvrir les signalements</a>
+    </div>
+    <div class="blocs">
+      <section class="bloc" aria-labelledby="t-sign" id="sign">
+        <h2 id="t-sign">Signalements</h2>
+        <p class="periode">Ouverts</p>
+        <ul class="liste">
+          <li><div><strong>Appel incomplet · Algorithmique · groupe B2</strong><div class="meta">Hier 10 h · 4 étudiants sans état</div></div><span class="pastille pastille-attente">À traiter</span></li>
+          <li><div><strong>Écart de liste · Bases de données · groupe A1</strong><div class="meta">Yanis Belkacem signalé absent puis présent</div></div><span class="pastille pastille-attente">À traiter</span></li>
+        </ul>
+      </section>
+      <section class="bloc" aria-labelledby="t-tel">
+        <h2 id="t-tel">Téléphones d’appel</h2>
+        <p class="periode">Demandes en attente</p>
+        <ul class="liste">
+          <li><div><strong>Changement demandé · groupe A1</strong><div class="meta">Nouveau téléphone déclaré hier</div></div><span class="pastille pastille-attente">À délier</span></li>
+        </ul>
+      </section>
+      <section class="bloc" aria-labelledby="t-just">
+        <h2 id="t-just">Justificatifs</h2>
+        <p class="periode">Prévu</p>
+        <div class="vide">
+          <p>Aucun justificatif en attente.</p>
+          <p>Les pièces déjà traitées restent dans le dossier de l’étudiant.</p>
+        </div>
+      </section>
+      <section class="bloc" aria-labelledby="t-corr" id="corriger">
+        <h2 id="t-corr">Appels à corriger</h2>
+        <p class="periode">Aujourd’hui</p>
+        <ul class="liste">
+          <li><div><strong>Bases de données · groupe A1 · 8 h 30</strong><div class="meta">Appel fermé · une correction demandée</div></div><span class="pastille pastille-info">À relire</span></li>
+        </ul>
+      </section>
+    </div>
+    <p class="note-pied"><a href="index.html">Retour à la liste des rôles</a></p>
+  </main>
+</body>
+</html>

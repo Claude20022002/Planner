@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SAL · Accueil · Campus Nova</title>
+  <link rel="stylesheet" href="commun.css">
+</head>
+<body>
+  <a class="saut" href="#contenu">Aller au contenu</a>
+  <header class="bandeau">
+    <div class="bandeau-interne">
+      <p class="marque">Campus Nova <span>· Salles</span></p>
+      <a href="index.html">Tous les rôles</a>
+    </div>
+  </header>
+  <main id="contenu" class="page">
+    <aside class="pourquoi">
+      <h2>Pourquoi ces blocs</h2>
+      <p>Paul Rivière tient les salles : ce qui casse aujourd’hui, ce qui est réservé, ce qui est occupé.</p>
+      <ul>
+        <li>Traiter un imprévu de salle → Imprévus</li>
+        <li>Gérer les réservations du jour → Aujourd’hui</li>
+        <li>Lire l’occupation → Cette semaine</li>
+        <li>Traiter l’imprévu → action principale</li>
+      </ul>
+    </aside>
+    <div class="entete-page">
+      <h1>Accueil · Responsable des salles</h1>
+      <p class="qui">Paul Rivière · SAL</p>
+      <p class="quand">Jeudi 15 octobre · Campus Nova</p>
+    </div>
+    <div class="actions">
+      <a class="bouton bouton-plein" href="#imprevu">Traiter l’imprévu</a>
+      <a class="bouton bouton-ligne" href="#resa">Ouvrir les réservations</a>
+    </div>
+    <div class="blocs">
+      <section class="bloc" aria-labelledby="t-imp" id="imprevu">
+        <h2 id="t-imp">Imprévus de salle</h2>
+        <p class="periode">Ouverts</p>
+        <ul class="liste">
+          <li><div><strong>Salle B12 · vidéoprojecteur hors service</strong><div class="meta">Séance de 14 h · Algorithmique · groupe B2</div></div><span class="pastille pastille-alerte">Urgent</span></li>
+        </ul>
+      </section>
+      <section class="bloc" aria-labelledby="t-resa" id="resa">
+        <h2 id="t-resa">Réservations</h2>
+        <p class="periode">Aujourd’hui</p>
+        <div class="vide">
+          <p>Aucune réservation hors emploi du temps aujourd’hui.</p>
+          <p><a class="bouton bouton-ligne" href="#resa">Réserver une salle</a></p>
+        </div>
+      </section>
+      <section class="bloc bloc-large" aria-labelledby="t-occ">
+        <h2 id="t-occ">Occupation</h2>
+        <p class="periode">Cette semaine</p>
+        <div class="chiffres">
+          <div class="chiffre"><b>18</b><span>salles ouvertes</span></div>
+          <div class="chiffre"><b>71 %</b><span>des créneaux occupés</span></div>
+          <div class="chiffre"><b>1</b><span>salle indisponible</span></div>
+        </div>
+      </section>
+    </div>
+    <p class="note-pied"><a href="index.html">Retour à la liste des rôles</a></p>
+  </main>
+</body>
+</html>

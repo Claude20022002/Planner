@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PLN · Accueil · Campus Nova</title>
+  <link rel="stylesheet" href="commun.css">
+</head>
+<body>
+  <a class="saut" href="#contenu">Aller au contenu</a>
+  <header class="bandeau">
+    <div class="bandeau-interne">
+      <p class="marque">Campus Nova <span>· Planification</span></p>
+      <a href="index.html">Tous les rôles</a>
+    </div>
+  </header>
+  <main id="contenu" class="page">
+    <aside class="pourquoi">
+      <h2>Pourquoi ces blocs</h2>
+      <p>Claire Fontaine calcule, ajuste et publie. Les départs et la grille sont ici, plus sur la direction.</p>
+      <ul>
+        <li>Régler les conflits → Conflits</li>
+        <li>Traiter reports et imprévus → À traiter</li>
+        <li>Voir les séances du jour → Aujourd’hui</li>
+        <li>Ouvrir la grille → action principale</li>
+      </ul>
+    </aside>
+    <div class="entete-page">
+      <h1>Accueil · Responsable de planification</h1>
+      <p class="qui">Claire Fontaine · PLN · toute l’école</p>
+      <p class="quand">Jeudi 15 octobre · Campus Nova</p>
+    </div>
+    <div class="actions">
+      <a class="bouton bouton-plein" href="#grille">Ouvrir la grille</a>
+      <a class="bouton bouton-ligne" href="#conflits">Voir les conflits</a>
+    </div>
+    <div class="blocs">
+      <section class="bloc" aria-labelledby="t-conf" id="conflits">
+        <h2 id="t-conf">Conflits</h2>
+        <p class="periode">Non résolus</p>
+        <div class="vide">
+          <p>Aucun conflit ouvert.</p>
+          <p>La dernière génération n’a laissé aucun refus.</p>
+        </div>
+      </section>
+      <section class="bloc" aria-labelledby="t-traiter">
+        <h2 id="t-traiter">À traiter</h2>
+        <p class="periode">Reports et imprévus</p>
+        <ul class="liste">
+          <li><div><strong>Report · Algorithmique, groupe B2</strong><div class="meta">Inès Caron · vendredi 10 h</div></div><span class="pastille pastille-attente">À traiter</span></li>
+          <li><div><strong>Imprévu · salle B12</strong><div class="meta">Aujourd’hui 14 h · séance à replacer</div></div><span class="pastille pastille-attente">À traiter</span></li>
+        </ul>
+      </section>
+      <section class="bloc bloc-large" aria-labelledby="t-jour" id="grille">
+        <h2 id="t-jour">Aujourd’hui</h2>
+        <p class="periode">Prochaines séances · campus Nord et Sud</p>
+        <ul class="liste">
+          <li><div><strong>8 h 30 · Bases de données · A1 · salle A04</strong><div class="meta">Inès Caron</div></div><span class="pastille pastille-ok">Confirmée</span></li>
+          <li><div><strong>10 h 00 · Algorithmique · B2 · salle B12</strong><div class="meta">Inès Caron</div></div><span class="pastille pastille-info">Planifiée</span></li>
+          <li><div><strong>14 h 00 · Travaux pratiques réseaux · B12</strong><div class="meta">Salle indisponible · à replacer</div></div><span class="pastille pastille-attente">À replacer</span></li>
+        </ul>
+      </section>
+    </div>
+    <p class="note-pied"><a href="index.html">Retour à la liste des rôles</a></p>
+  </main>
+</body>
+</html>

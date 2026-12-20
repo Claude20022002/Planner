@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PED · Accueil · Campus Nova</title>
+  <link rel="stylesheet" href="commun.css">
+</head>
+<body>
+  <a class="saut" href="#contenu">Aller au contenu</a>
+  <header class="bandeau">
+    <div class="bandeau-interne">
+      <p class="marque">Campus Nova <span>· Pédagogie</span></p>
+      <a href="index.html">Tous les rôles</a>
+    </div>
+  </header>
+  <main id="contenu" class="page">
+    <aside class="pourquoi">
+      <h2>Pourquoi ces blocs</h2>
+      <p>Hugo Marchand décrit l’enseignement de sa portée et vise les séances.</p>
+      <ul>
+        <li>Viser les séances et suivre les heures → À viser</li>
+        <li>Répartir un enseignement sans enseignant → Enseignements</li>
+        <li>Lire la charge des enseignants → Cette semaine</li>
+        <li>Répartir les enseignements → action principale</li>
+      </ul>
+    </aside>
+    <div class="entete-page">
+      <h1>Accueil · Responsable pédagogique</h1>
+      <p class="qui">Hugo Marchand · PED · Licence Informatique</p>
+      <p class="quand">Jeudi 15 octobre · Campus Nova</p>
+    </div>
+    <div class="actions">
+      <a class="bouton bouton-plein" href="#ens">Répartir les enseignements</a>
+      <a class="bouton bouton-ligne" href="#viser">Ouvrir le suivi</a>
+    </div>
+    <div class="blocs">
+      <section class="bloc" aria-labelledby="t-viser" id="viser">
+        <h2 id="t-viser">Séances à viser</h2>
+        <p class="periode">Ce mois</p>
+        <div class="vide">
+          <p>Aucune séance à viser dans votre portée.</p>
+          <p>Les heures déjà visées restent dans le suivi.</p>
+        </div>
+      </section>
+      <section class="bloc" aria-labelledby="t-ens" id="ens">
+        <h2 id="t-ens">Enseignements</h2>
+        <p class="periode">Préparation en cours</p>
+        <ul class="liste">
+          <li><div><strong>Réseaux · groupe B2 · 24 h de TD</strong><div class="meta">Aucun enseignant affecté</div></div><span class="pastille pastille-attente">À répartir</span></li>
+          <li><div><strong>Bases de données · groupe A1</strong><div class="meta">Inès Caron · volume complet</div></div><span class="pastille pastille-ok">Prêt</span></li>
+        </ul>
+      </section>
+      <section class="bloc bloc-large" aria-labelledby="t-charge">
+        <h2 id="t-charge">Charge des enseignants</h2>
+        <p class="periode">Cette semaine</p>
+        <ul class="liste">
+          <li><div><strong>Inès Caron</strong><div class="meta">14 h prévues · 2 h au-dessus de sa charge habituelle</div></div><span class="pastille pastille-info">À lire</span></li>
+          <li><div><strong>Omar Diallo · intervenant</strong><div class="meta">6 h prévues · disponibilités reçues</div></div><span class="pastille pastille-ok">Dans la charge</span></li>
+        </ul>
+      </section>
+    </div>
+    <p class="note-pied"><a href="index.html">Retour à la liste des rôles</a></p>
+  </main>
+</body>
+</html>

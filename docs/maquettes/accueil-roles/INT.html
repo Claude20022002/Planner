@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>INT · Accueil · Campus Nova</title>
+  <link rel="stylesheet" href="commun.css">
+</head>
+<body>
+  <a class="saut" href="#contenu">Aller au contenu</a>
+  <header class="bandeau">
+    <div class="bandeau-interne">
+      <p class="marque">Campus Nova <span>· Espace enseignant</span></p>
+      <a href="index.html">Tous les rôles</a>
+    </div>
+  </header>
+  <main id="contenu" class="page">
+    <aside class="pourquoi">
+      <h2>Pourquoi ces blocs</h2>
+      <p>Omar Diallo n’intervient que sur ses séances : l’appel, son service, ses reports. Il n’écrit pas le cours.</p>
+      <ul>
+        <li>Lire ses séances du jour → Aujourd’hui</li>
+        <li>Faire l’appel → action principale</li>
+        <li>Confirmer son service → Service</li>
+        <li>Suivre un report demandé → Reports</li>
+      </ul>
+    </aside>
+    <div class="entete-page">
+      <h1>Accueil · Intervenant</h1>
+      <p class="qui">Omar Diallo · INT</p>
+      <p class="quand">Jeudi 15 octobre · Campus Nova</p>
+    </div>
+    <div class="actions">
+      <a class="bouton bouton-plein" href="#appel">Faire l’appel</a>
+      <a class="bouton bouton-ligne" href="#jour">Voir mes séances</a>
+    </div>
+    <div class="blocs">
+      <section class="bloc bloc-large" aria-labelledby="t-jour" id="jour">
+        <h2 id="t-jour">Aujourd’hui</h2>
+        <p class="periode">Jeudi 15 octobre · vos séances seulement</p>
+        <ul class="liste">
+          <li><div><strong>16 h 00 · Réseaux · TD · groupe A1</strong><div class="meta">Salle C03 · appel non commencé</div></div><span class="pastille pastille-attente" id="appel">Appel à faire</span></li>
+        </ul>
+      </section>
+      <section class="bloc" aria-labelledby="t-service">
+        <h2 id="t-service">Service</h2>
+        <p class="periode">Novembre</p>
+        <ul class="liste">
+          <li><div><strong>18 h proposées</strong><div class="meta">À confirmer avant le 20 octobre</div></div><span class="pastille pastille-attente">À confirmer</span></li>
+        </ul>
+      </section>
+      <section class="bloc" aria-labelledby="t-report">
+        <h2 id="t-report">Reports</h2>
+        <p class="periode">Vos demandes</p>
+        <div class="vide">
+          <p>Aucun report en attente.</p>
+          <p><a class="bouton bouton-ligne" href="#report">Demander un report</a></p>
+        </div>
+      </section>
+    </div>
+    <p class="note-pied"><a href="index.html">Retour à la liste des rôles</a></p>
+  </main>
+</body>
+</html>

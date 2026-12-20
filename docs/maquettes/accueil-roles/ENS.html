@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ENS · Accueil · Campus Nova</title>
+  <link rel="stylesheet" href="commun.css">
+</head>
+<body>
+  <a class="saut" href="#contenu">Aller au contenu</a>
+  <header class="bandeau">
+    <div class="bandeau-interne">
+      <p class="marque">Campus Nova <span>· Espace enseignant</span></p>
+      <a href="index.html">Tous les rôles</a>
+    </div>
+  </header>
+  <main id="contenu" class="page">
+    <aside class="pourquoi">
+      <h2>Pourquoi ces blocs</h2>
+      <p>Inès Caron arrive pour sa journée : où elle enseigne, l’appel, ce que la classe attend.</p>
+      <ul>
+        <li>Lire ses séances du jour → Aujourd’hui</li>
+        <li>Faire l’appel → action principale</li>
+        <li>Répondre aux questions de la classe → Questions</li>
+        <li>Confirmer un report ou son service → À confirmer</li>
+      </ul>
+    </aside>
+    <div class="entete-page">
+      <h1>Accueil · Enseignant</h1>
+      <p class="qui">Inès Caron · ENS</p>
+      <p class="quand">Jeudi 15 octobre · Campus Nova</p>
+    </div>
+    <div class="actions">
+      <a class="bouton bouton-plein" href="#appel">Faire l’appel</a>
+      <a class="bouton bouton-ligne" href="#jour">Voir la semaine</a>
+    </div>
+    <div class="blocs">
+      <section class="bloc bloc-large" aria-labelledby="t-jour" id="jour">
+        <h2 id="t-jour">Aujourd’hui</h2>
+        <p class="periode">Jeudi 15 octobre</p>
+        <ul class="liste">
+          <li><div><strong>8 h 30 · Bases de données · groupe A1</strong><div class="meta">Salle A04 · appel non commencé</div></div><span class="pastille pastille-attente" id="appel">Appel à faire</span></li>
+          <li><div><strong>14 h 00 · Algorithmique · groupe B2</strong><div class="meta">Salle B12 · report demandé, en attente</div></div><span class="pastille pastille-info">Report demandé</span></li>
+        </ul>
+      </section>
+      <section class="bloc" aria-labelledby="t-quest">
+        <h2 id="t-quest">Questions de la classe</h2>
+        <p class="periode">Non lues</p>
+        <div class="vide">
+          <p>Aucune question en attente.</p>
+          <p>Les questions déjà traitées restent dans chaque classe.</p>
+        </div>
+      </section>
+      <section class="bloc" aria-labelledby="t-conf">
+        <h2 id="t-conf">À confirmer</h2>
+        <p class="periode">Service et reports</p>
+        <ul class="liste">
+          <li><div><strong>Service de novembre</strong><div class="meta">Proposé · 48 h · à confirmer avant le 20 octobre</div></div><span class="pastille pastille-attente">À confirmer</span></li>
+        </ul>
+      </section>
+    </div>
+    <p class="note-pied"><a href="index.html">Retour à la liste des rôles</a></p>
+  </main>
+</body>
+</html>
