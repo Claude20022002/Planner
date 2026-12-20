@@ -13,7 +13,7 @@ Concevoir UIX-14 (écrans de chaque rôle), conception seule : tâches des douze
 
 ## Plan
 
-[uix-14-ecrans-roles.md](../conception/interface/uix-14-ecrans-roles.md), avec [taches-par-role.md](../conception/interface/uix-14/taches-par-role.md) et [13 maquettes](../conception/interface/uix-14/maquettes/) (HTML et PNG à 1440 et 390 px). **En attente** : relecture du coordinateur, puis visa du chef.
+[uix-14-ecrans-roles.md](../conception/interface/uix-14-ecrans-roles.md), avec [taches-par-role.md](../conception/interface/uix-14/taches-par-role.md) et [13 maquettes](../conception/interface/uix-14/maquettes/) (HTML et PNG à 1440 et 390 px). **Validé par le chef le 20 déc.**, avec les propositions Q9 à Q17 et T1 à T14 ; relecture du coordinateur en attente.
 
 ## Fait
 
@@ -31,8 +31,8 @@ Concevoir UIX-14 (écrans de chaque rôle), conception seule : tâches des douze
 | N° | Question | Réponse | État |
 |---|---|---|---|
 | Q1 à Q8 | tuiles, ancien plan, rôles sans tuile, blocs de la direction, source des tâches, maquettes, applications maigres, rôle non propriétaire | selon les propositions (chef, 20 déc.) | **répondues** |
-| Q9 à Q17 | rubriques sans application, file « À traiter », noms, tableau de la direction, sélecteur de rôle, pastille, comptes à traiter, observateur, IA | propositions dans le plan, § 3.2 | **à viser par le chef** |
-| T1 à T14 | tâches non établies par un document | propositions dans l'annexe | **à viser par le chef** |
+| Q9 à Q17 | rubriques sans application, file « À traiter », noms, tableau de la direction, sélecteur de rôle, pastille, comptes à traiter, observateur, IA | propositions dans le plan, § 3.2 | **validées par le chef (20 déc.)** |
+| T1 à T14 | tâches non établies par un document | propositions dans l'annexe | **validées par le chef (20 déc.)** |
 
 ## À signaler au coordinateur
 

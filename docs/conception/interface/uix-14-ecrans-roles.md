@@ -9,7 +9,7 @@
 | Rédigé par | Claude Code (Sonnet 5.5), le 2026-12-20 (la fiche recommandait Opus 5.5 ou Fable 5.2 : à signaler à la relecture) |
 | Taille | L (douze applications, une Vue d'ensemble chacune) ; ce plan est de la conception seule |
 | Annexe | [taches-par-role.md](uix-14/taches-par-role.md) : les tâches des douze rôles ; [maquettes](uix-14/maquettes/) : treize pages et leurs captures |
-| **Validé** | en attente : relecture du coordinateur, puis visa du chef (choix de produit) |
+| **Validé** | **par Claude20022002 le 2026-12-20** (« Je valide le plan »), propositions Q9 à Q17 et T1 à T14 comprises ; **relecture du coordinateur demandée** avant tout code |
 | Remplace | [uix-14-modules-applications.md](https://github.com/Claude20022002/plan_B_projet_PACTE/blob/feat/uix-14-modules-applications/docs/conception/interface/uix-14-modules-applications.md) (branche `feat/uix-14-modules-applications`, 8 déc., jamais visé en entier) : réponse Q2 du chef |
 
 ## 1. Objet et critère de « terminé »
