@@ -8,7 +8,7 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 ## État au 20 décembre 2026, 17 h 21 (coordinateur)
 
-**23 h 47** : **#450** (plan de MOB-02) est mise à jour sur `main`, avec une fusion automatique à CI verte. Message à **Alexis** sur #508 (#579, #450, #372 à remettre à jour, #446 à confirmer, #269 gelée, pile ADM-01 reprise). **Cursor** relit QUA-18 (`0efa5a77`) ; la branche est gelée à `8e9cfd3b`, avec le glossaire relu. **Codex** est sur c2a. APK d'avant MOB-08 : 47 707 142 octets ; celui d'après se reconstruit. La fiche de session est à jour, avec son prompt de reprise.
+**23 h 47** : **#450** (plan de MOB-02) est mise à jour sur `main`, avec une fusion automatique à CI verte. Message à **Alexis** sur #508 (#579, #450, #372 à remettre à jour, #446 à confirmer, #269 gelée, pile ADM-01 reprise). **Cursor** relit QUA-18 (`0efa5a77`) ; la branche est gelée à `8e9cfd3b`, avec le glossaire relu. **Codex** est sur c2a. APK d'avant MOB-08 : 47 707 142 octets ; celui d'après fait 54 678 099 octets (+6,65 Mio, +14,6 %), relevé déposé sur #579 ; la preuve du chiffrement attend le téléphone du chef. La fiche de session est à jour, avec son prompt de reprise.
 
 **22 h 54** : le chef suit les recommandations du coordinateur (`decisions.md`). **Codex** reçoit le lot c2a d'ADM-01c (`adm-01c-c2a`). Les **APK avant et après MOB-08** se construisent sur le poste. La relecture de #579 est déposée sur la PR. **Cursor** n'a aucune mission en cours.
 
