@@ -20,7 +20,7 @@ Fiche [qje-07-etude-modele-ia](../plan/missions/qje-07-etude-modele-ia.md) ; liv
 - `docs/etude-marche/21-modele-ia-gestion.md` : usages, cinq options (a, a′, b, c, d), coût pour 1, 3 et 10 écoles, loi 09-08, recommandation, plan local par étapes, banc de 20 demandes fictives.
 - Cette fiche.
 
-- Reprise du 20 déc. (relecture du coordinateur, 18 h 00) : coûts recalculés (Haiku 5.5 ≈ 2,4 $, Sonnet ≈ 48 $, Opus ≈ 96 $, seuil du GEX44 ≈ 88 écoles) ; pire cas des quotas ≈ 222 $ par école (le 177 $ du coordinateur n'est pas reproduit, détail donné) ; plafond mensuel par école proposé (10 €) ; option a″ (Claude par Bedrock EU ou Vertex « eu », demande du code) ; ⚠ retiré des prix d'Anthropic, `inference_geo: us` à 1,1 ×. Demande du chef : OpenAI, DeepSeek et Google ajoutés (option a‴), DeepSeek à écarter pour le légal.
+- Reprise du 20 déc. (relecture du coordinateur, 18 h 00) : coûts recalculés (Haiku 5.5 ≈ 2,4 $, Sonnet ≈ 48 $, Opus ≈ 96 $, seuil du GEX44 ≈ 88 écoles) ; pire cas des quotas ≈ 177 $ (≈ 154 €) par école, avec le coût d une question tiré de l hypothèse H (0,000455 $), correction du coordinateur de 18 h 23 ; plafond mensuel par école proposé (10 €) ; option a″ (Claude par Bedrock EU ou Vertex « eu », demande du code) ; ⚠ retiré des prix d'Anthropic, `inference_geo: us` à 1,1 ×. Demande du chef : OpenAI, DeepSeek et Google ajoutés (option a‴), DeepSeek à écarter pour le légal.
 
 ## Vérifié
 
