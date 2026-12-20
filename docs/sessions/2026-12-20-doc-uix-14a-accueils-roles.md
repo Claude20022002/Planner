@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | UIX · UIX-14, premier lot : maquettes des accueils, demande du chef du 20 déc. |
 | Dossier de travail | `..\travaux-planner\uix-14a-accueils` |
-| Dernier commit | `98dffad0` |
+| Dernier commit | `1b94f769` |
 
 ## Objectif de la session
 
@@ -61,7 +61,7 @@ dans le dossier ..\travaux-planner\uix-14a-accueils.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la fiche docs/plan/missions/uix-14a-accueils-roles.md (branche doc/coordination-2026-12-14-soir)
 et cette fiche (docs/sessions/2026-12-20-doc-uix-14a-accueils-roles.md).
-Fait : maquettes HTML des douze accueils et QUESTIONS.md, commits locaux 69ab29a3 et 98dffad0.
+Fait : maquettes HTML des douze accueils et QUESTIONS.md, commits locaux 69ab29a3, 98dffad0 et 1b94f769.
 Reste : relecture du coordinateur ; corrections du chef ; push et PR par le chef.
 Questions en attente : les dix de docs/maquettes/accueil-roles/QUESTIONS.md.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
