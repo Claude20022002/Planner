@@ -33,6 +33,34 @@ export const peutFaireLAppel = (seance, maintenant = maintenantEcole()) =>
   toLocalISODate(seance.start) === toLocalISODate(maintenant);
 
 /**
+ * Fenêtre de préparation hors ligne (MOB-08, réponse 3 du chef) : la séance du jour ou jusqu'à sept
+ * jours à l'avance, dans la limite de vingt préparations par enseignant, tenue par le serveur.
+ */
+export const FENETRE_PREPARATION_JOURS = 7;
+
+// Le jour d'une séance, qu'elle vienne du tableau (`start`, un Date) ou d'une fiche (`date`, du texte)
+const jourDe = (seance) => (seance?.start ? toLocalISODate(new Date(seance.start)) : String(seance?.date ?? '').slice(0, 10) || null);
+
+// Deux dates d'école comparées à midi UTC : ni heure, ni changement d'heure ne s'en mêlent
+const ecartEnJours = (jour, reference) => {
+  const a = Date.parse(`${jour}T12:00:00Z`);
+  const b = Date.parse(`${reference}T12:00:00Z`);
+  return Number.isNaN(a) || Number.isNaN(b) ? null : Math.round((a - b) / 86_400_000);
+};
+
+/**
+ * Une séance se prépare en ligne le jour même ou dans les sept jours qui viennent, si le serveur en a
+ * donné le droit (`peut_appeler`) : la préparation elle-même relit les droits côté serveur.
+ */
+export const peutPreparerHorsLigne = (seance, maintenant = maintenantEcole()) => {
+  if (!seance?.peutAppeler || seance.status === 'annule') return false;
+  const jour = jourDe(seance);
+  if (!jour) return false;
+  const ecart = ecartEnJours(jour, toLocalISODate(maintenant));
+  return ecart !== null && ecart >= 0 && ecart <= FENETRE_PREPARATION_JOURS;
+};
+
+/**
  * Raison lisible d'un refus : une clé de phrase, jamais un code du serveur. Le réseau manque, la
  * séance n'est pas la sienne, ou ce n'est pas le jour ; sinon l'échec générique.
  */
