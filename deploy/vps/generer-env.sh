@@ -1,5 +1,5 @@
 #!/bin/sh
-# Génère /opt/hestim/.env.docker sur le serveur : tous les secrets sont tirés au hasard ici,
+# Génère .env.docker à la racine du déploiement : tous les secrets sont tirés au hasard ici,
 # ne transitent jamais ailleurs, et le fichier n'est lisible que par root.
 # Ne remplace jamais un fichier existant (les bases sont chiffrées avec ces valeurs).
 # Usage : sh deploy/vps/generer-env.sh planner.finadmintech.fr fichiers.finadmintech.fr quiz.finadmintech.fr <fuseau>
@@ -8,14 +8,22 @@
 set -eu
 SITE="$1"; FICHIERS="$2"; QUIZ="$3"; FUSEAU="${4:-}"
 [ -n "$FUSEAU" ] || { echo "Donnez le fuseau de l'école en quatrième argument (par exemple Africa/Casablanca)." >&2; exit 1; }
-CIBLE="$(dirname "$0")/../../.env.docker"
+DOSSIER="$(cd "$(dirname "$0")/../.." && pwd)"
+CIBLE="$DOSSIER/.env.docker"
 [ -e "$CIBLE" ] && { echo "$CIBLE existe déjà : rien n'est modifié." >&2; exit 1; }
 
+umask 077
+if ! mkdir -p "$DOSSIER/secrets/google" || ! chmod 700 "$DOSSIER/secrets"; then
+    echo "Impossible de préparer $DOSSIER/secrets/google. Relancez ce script avec sudo." >&2
+    exit 1
+fi
+
 hex() { openssl rand -hex "${1:-32}"; }
+CLE_DOCUMENTS="$(hex 32)"
 # Clé RSA des jetons (PKCS#8), sur une ligne avec des \n littéraux comme l'attend le backend
 JWT_KEY="$(openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 2>/dev/null | awk 'BEGIN{ORS="\\n"} {print}')"
 
-umask 077
+set -C
 cat > "$CIBLE" <<EOF
 # Généré le $(date -u +%Y-%m-%dT%H:%MZ) par deploy/vps/generer-env.sh — secrets, ne pas copier ailleurs
 DB_NAME=hestim_planner
@@ -23,6 +31,7 @@ DB_USER=hestim
 DB_PASSWORD=$(hex 24)
 DB_ROOT_PASSWORD=$(hex 24)
 JWT_PRIVATE_KEY="$JWT_KEY"
+DOCUMENTS_CLE_HMAC=v1:$CLE_DOCUMENTS
 CSRF_SECRET=$(hex)
 INTEGRATION_TOKEN=$(hex)
 SOLVER_TOKEN=$(hex)
@@ -36,7 +45,7 @@ REDIS_PASSWORD=$(hex 24)
 MINIO_ROOT_USER=hestim$(hex 4)
 MINIO_ROOT_PASSWORD=$(hex 24)
 MEILI_MASTER_KEY=$(hex)
-GOOGLE_DRIVE_KEY_DIR=/opt/hestim/secrets/google
+GOOGLE_DRIVE_KEY_DIR=$DOSSIER/secrets/google
 QUIZ_SECRET_KEY=$(hex)
 QUIZ_DB_PASSWORD=$(hex 24)
 CLASSQUIZ_OIDC_CLIENT_SECRET=$(hex)
@@ -45,6 +54,4 @@ OIDC_COOKIE_KEYS=$(hex)
 SUPERVISION_TOKEN=$(hex)
 VITE_API_URL=/api
 EOF
-mkdir -p /opt/hestim/secrets/google
-chmod 700 /opt/hestim/secrets
 echo "$CIBLE créé (lisible par root seulement)."

@@ -1,0 +1,53 @@
+// Rôle : textes des écrans Projets (lot 13m), fondus dans l'espace « app » par i18n.js. Français, puis anglais sur le même sens.
+
+export const fr = {
+  projets: {
+    titre: 'Mes projets',
+    annuel: 'Projet annuel : {{nom}}',
+    prochainJalon: 'Prochain jalon : {{titre}}, {{date}}',
+    aucunJalon: 'Aucun jalon à venir',
+    vide: 'Les projets apparaîtront ici quand l’école en publiera pour vos groupes.',
+    echec: 'Les projets n’ont pas pu s’afficher. Réessayez.',
+    horsLigne: 'Vous êtes hors connexion. Réessayez en ligne pour voir vos projets.',
+    garde: 'Gardé sur ce téléphone, mis à jour à {{heure}}',
+    plus: 'Voir plus de projets',
+    suite: 'La suite n’a pas pu s’afficher. Réessayez.',
+    ouvrirAide: 'Ouvre la fiche du projet',
+    fiche: 'Projet',
+    introuvable: 'Ce projet n’est plus disponible. Revenez à Mes projets pour voir les autres.',
+    echecFiche: 'Le projet n’a pas pu s’afficher. Réessayez.',
+    horsLigneFiche: 'Vous êtes hors connexion. Réessayez en ligne pour ouvrir le projet.',
+    encadrant: 'Encadrant : {{nom}}',
+    description: 'Description',
+    jalons: 'Jalons',
+    jalonPasse: 'passé',
+    pieces: 'Pièces jointes',
+    pieceAide: 'Ouvre la pièce dans l’aperçu',
+  },
+};
+
+export const en = {
+  projets: {
+    titre: 'My projects',
+    annuel: 'Annual project: {{nom}}',
+    prochainJalon: 'Next milestone: {{titre}}, {{date}}',
+    aucunJalon: 'No upcoming milestone',
+    vide: 'Projects will appear here when the school publishes them for your groups.',
+    echec: 'Projects could not be shown. Try again.',
+    horsLigne: 'You’re offline. Try again when you’re back online to see your projects.',
+    garde: 'Kept on this phone, updated at {{heure}}',
+    plus: 'Show more projects',
+    suite: 'More projects could not be shown. Try again.',
+    ouvrirAide: 'Opens the project',
+    fiche: 'Project',
+    introuvable: 'This project is no longer available. Go back to My projects to see the others.',
+    echecFiche: 'The project could not be shown. Try again.',
+    horsLigneFiche: 'You’re offline. Try again when you’re back online to open the project.',
+    encadrant: 'Supervisor: {{nom}}',
+    description: 'Description',
+    jalons: 'Milestones',
+    jalonPasse: 'past',
+    pieces: 'Attachments',
+    pieceAide: 'Opens the file in the preview',
+  },
+};

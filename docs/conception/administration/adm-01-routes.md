@@ -674,3 +674,28 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 | R397 | `POST /api/users/desactivations` | admin | SYS | rôles et portées : SYS seul, jamais sur son propre compte |
 | R398 | `DELETE /api/users/:id` | admin | SYS | rôles et portées : SYS seul, jamais sur son propre compte |
 | R399 | `POST /api/users/import` | admin | SYS | rôles et portées : SYS seul, jamais sur son propre compte |
+
+### evaluation · VSC-08
+
+Le [contrat d'API des évaluations](../../api/evaluations.md) donne pour chaque nouvelle route le droit nommé, le rôle et la portée. Les routes nominatives exigent une session, le CSRF pour les écritures en navigateur, et le contrôle du mandat, du jury ou de l'identité étudiante selon l'acte. Les essais de la matrice VSC-08 sont dans les suites d'intégration de saisie, de publication et des deux écoles.
+
+| Route | Droit nommé | Contrôle |
+|---|---|---|
+| `GET /api/evaluations/contextes/:contexte/candidats?usage=mandat` | `notes.mandats.gerer` | Responsable pédagogique dans la portée du contexte ; rôles actifs d'enseignant ou d'intervenant dans la base de l'école avant pagination |
+| `GET /api/evaluations/contextes/:contexte/candidats?usage=jury` | `notes.jury.designer` | Direction ; rôles actifs de direction ou de responsable pédagogique couvrant le contexte dans la base de l'école avant pagination |
+
+| `POST /api/documents/releves-academiques` | `notes.releve.delivrer` | Scolarité ; session, CSRF, contexte dans la portée et résultat de l’étudiant dans la publication active |
+
+La recherche nominative est filtrée en base, avec un texte lié en paramètre SQL, ignoré par la journalisation. Elle ne renvoie que les identifiants et noms des candidats ainsi que l'indicateur d'enseignement pour les mandats. La lecture de délibération et le rapprochement d'effectif ajoutent les libellés autorisés aux réponses privées. Visa du chef du 15 décembre 2026 à 10 h 48.
+
+### Demandes de documents · DOC-03, avenant 1
+
+Les routes authentifiées ci-dessous sont sous `/api/demandes-documents`. L'ancien administrateur qui
+porte le rôle `scolarite` conserve le droit de traiter la file de son école.
+
+| Route | Garde | Contrôle |
+|---|---|---|
+| `GET /modeles`, `GET /`, `GET /:id`, `POST /` | `documents.demandes.delivrer` pour la file et le guichet | L'étudiant agit pour lui-même. Seule la scolarité peut fournir `id_user` au guichet ou filtrer la file avec ce champ. |
+| `POST /:id/prendre`, `/bloquer`, `/debloquer`, `/refuser`, `/delivrer`, `/reprendre` | `documents.demandes.delivrer` | CSRF en session navigateur. Le droit précède la lecture brute du PDF. Un bulletin exige aussi `notes.releve.delivrer`. |
+| `GET /:id/fichier`, `POST /:id/retirer` | Étudiant propriétaire, ou `documents.demandes.delivrer` pour la seule lecture du PDF | L'accès au PDF ou le retrait d'une demande d'un autre étudiant répond 404. |
+| `GET /catalogue/reglages`, `PUT /catalogue/reglages/:code` | `requireAdmin`, comme le réglage de l'établissement | Réglages de la seule école de la session. CSRF sur l'écriture en navigateur. |

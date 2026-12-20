@@ -8,7 +8,7 @@ import {
     PASSWORD,
 } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
-import { PasswordResetToken, AuthSession, Users } from "../../models/index.js";
+import { AnneeUniversitaire, Appartenir, Filiere, Groupe, PasswordResetToken, AuthSession, Users } from "../../models/index.js";
 import crypto from "crypto";
 
 beforeAll(resetDatabase);
@@ -103,6 +103,100 @@ describe("Connexion", () => {
             const response = await anonymous().post("/api/auth/login").set("X-Forwarded-For", "203.0.113.8").send({ email: user.email, password: PASSWORD });
             expect(response.status).toBe(200);
         }
+    });
+});
+
+describe("Filière du profil (GET /api/auth/me)", () => {
+    let anneeCourante;
+    let td, tp, concurrent, ancien, sansAnnee;
+
+    beforeAll(async () => {
+        // Années révolues de la fixture pour tester aussi le cas où aucune année ne couvre aujourd'hui.
+        anneeCourante = await AnneeUniversitaire.create({ libelle: "2001-2002", date_debut: "2001-09-01", date_fin: "2002-08-31", active: true });
+        const passee = await AnneeUniversitaire.create({ libelle: "2000-2001", date_debut: "2000-09-01", date_fin: "2001-08-31" });
+        const info = await Filiere.create({ code_filiere: "INFO", nom_filiere: "Informatique" });
+        const maths = await Filiere.create({ code_filiere: "MATH", nom_filiere: "Mathématiques" });
+        const groupe = (nom, annee, filiere, options = {}) => Groupe.create({
+            nom_groupe: nom,
+            niveau: "3A",
+            annee_scolaire: annee,
+            id_filiere: filiere.id_filiere,
+            ...options,
+        });
+        td = await groupe("INFO TD", anneeCourante.libelle, info);
+        tp = await groupe("INFO TP", anneeCourante.libelle, info, { type_groupe: "tp", id_groupe_parent: td.id_groupe });
+        concurrent = await groupe("MATH TD", anneeCourante.libelle, maths);
+        ancien = await groupe("MATH ancien", passee.libelle, maths);
+        sansAnnee = await groupe("MATH sans année", "promo spéciale", maths);
+    });
+
+    const inscrire = (etudiant, ...groupes) => Appartenir.bulkCreate(groupes.map(({ id_groupe }) => ({
+        id_user_etudiant: etudiant.id_user,
+        id_groupe,
+    })));
+
+    const profil = async (client, chemin = "/api/auth/me") => {
+        const reponse = await client.get(chemin);
+        expect(reponse.status).toBe(200);
+        return reponse.body.user;
+    };
+
+    test("préfère l'année courante à l'année passée et inconnue, puis se replie sur l'année inconnue", async () => {
+        const etudiant = await createUser("etudiant");
+        await inscrire(etudiant, td, ancien, sansAnnee);
+        const connexion = await anonymous().post("/api/auth/login").send({ email: etudiant.email, password: PASSWORD });
+        expect(connexion.status).toBe(200);
+        expect(connexion.body.user).not.toHaveProperty("filiere");
+
+        const client = await loginAs(etudiant);
+        expect((await profil(client)).filiere).toEqual({ code: "INFO", nom: "Informatique" });
+
+        await Appartenir.destroy({ where: { id_user_etudiant: etudiant.id_user, id_groupe: td.id_groupe } });
+        expect((await profil(client)).filiere).toEqual({ code: "MATH", nom: "Mathématiques" });
+    });
+
+    test("déduplique les groupes de TD et TP de la même filière", async () => {
+        const etudiant = await createUser("etudiant");
+        await inscrire(etudiant, td, tp);
+
+        expect((await profil(await loginAs(etudiant))).filiere).toEqual({ code: "INFO", nom: "Informatique" });
+    });
+
+    test("renvoie null quand deux filières sont admissibles", async () => {
+        const etudiant = await createUser("etudiant");
+        await inscrire(etudiant, td, concurrent);
+
+        expect((await profil(await loginAs(etudiant))).filiere).toBeNull();
+    });
+
+    test("ignore l'inscription passée seule tant qu'une année courante est définie", async () => {
+        const etudiant = await createUser("etudiant");
+        await inscrire(etudiant, ancien);
+        const client = await loginAs(etudiant);
+
+        expect((await profil(client)).filiere).toBeNull();
+        await anneeCourante.update({ active: false });
+        try {
+            expect((await profil(client)).filiere).toEqual({ code: "MATH", nom: "Mathématiques" });
+        } finally {
+            await anneeCourante.update({ active: true });
+        }
+    });
+
+    test("renvoie null sans groupe, même avec l'identifiant d'un autre étudiant dans la requête", async () => {
+        const etudiant = await createUser("etudiant");
+        const autre = await createUser("etudiant");
+        await inscrire(autre, td);
+
+        const utilisateur = await profil(await loginAs(etudiant), `/api/auth/me?id_user=${autre.id_user}`);
+        expect(utilisateur.id_user).toBe(etudiant.id_user);
+        expect(utilisateur.filiere).toBeNull();
+    });
+
+    test("omet le champ pour un enseignant", async () => {
+        const enseignant = await createUser("enseignant");
+
+        expect(await profil(await loginAs(enseignant))).not.toHaveProperty("filiere");
     });
 });
 

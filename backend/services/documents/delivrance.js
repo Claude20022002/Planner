@@ -1,11 +1,11 @@
-import { DocumentDelivre, Etudiant, ModeleDocument, Users } from "../../models/index.js";
+// Délivre et présente les documents scellés de l'école.
+import { DocumentDelivre, ModeleDocument } from "../../models/index.js";
+import { aDroit } from "../habilitations/matrice.js";
+import { DROIT_TRAITER_DEMANDES } from "../habilitations/droitsDocuments.js";
 import { ErreurMetier } from "../planning/enseignements.js";
-import { identite } from "../etablissement/identite.js";
-import { LIMITES_DOCUMENT, anneeScolaire, champsImprimes, rendre, verifierModele } from "../../../shared/documents.js";
-import { sceller } from "./empreinte.js";
-import { tirerCodeLibre } from "./numerotation.js";
-import { documentIntrouvable, enDate, exigerAdmin, presenterDocument } from "./commun.js";
-import { archiverSansBloquer } from "./archive.js";
+import { LIMITES_DOCUMENT, champsImprimes, verifierModele } from "../../../shared/documents.js";
+import { documentIntrouvable, exigerAdmin, presenterDocument } from "./commun.js";
+import { creerDocumentScelle } from "./emission.js";
 import { assurerModelesDeDepart } from "./modelesDeDepart.js";
 
 /**
@@ -29,21 +29,6 @@ const MESSAGES_MODELE = {
     validite: `La validité : un nombre de jours entre 1 et ${LIMITES_DOCUMENT.validiteJoursMax}, ou vide`,
     delai: `Le délai indicatif : un nombre de jours entre 1 et ${LIMITES_DOCUMENT.delaiJoursMax}, ou vide`,
     champs: "Les champs publics : des clés connues, sans doublon",
-};
-
-const dansNJours = (date, jours) => {
-    const fin = new Date(date);
-    fin.setDate(fin.getDate() + jours);
-    return enDate(fin);
-};
-
-const dateEnFrancais = (date) => new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" }).format(date);
-
-/** Un texte libre borné, ou null s'il est vide. */
-const texteLibre = (valeur, { max, champ }) => {
-    const propre = String(valeur ?? "").replace(/\s+/g, " ").trim();
-    if (propre.length > max) throw new ErreurMetier(`${champ} : ${max} caractères au plus`, 400, "DOCUMENT_INVALIDE");
-    return propre || null;
 };
 
 // ── Vues ─────────────────────────────────────────────────────────────────
@@ -176,83 +161,20 @@ export const detailDocument = async (user, id) => {
  * sont validés ensemble ou pas du tout. L'archive attend alors la validation (MinIO ne retient ni la
  * demande verrouillée ni la connexion). Sans transaction, rien ne change.
  */
-export const emettreDocument = async (user, donnees = {}, { transaction = null } = {}) => {
-    exigerAdmin(user);
+const emettre = async (user, donnees, transaction) => {
     const dans = transaction ? { transaction } : {};
     const modele = await ModeleDocument.findByPk(Number(donnees.id_modele), dans);
     if (!modele || !modele.actif) throw new ErreurMetier("Modèle introuvable ou désactivé", 404);
 
-    const personne = await Users.findByPk(Number(donnees.id_user), { include: [{ model: Etudiant, as: "etudiant" }], ...dans });
-    if (!personne) throw new ErreurMetier("Étudiant introuvable", 404);
-    if (personne.role !== "etudiant") throw new ErreurMetier("Un document se délivre à un étudiant", 400, "DOCUMENT_INVALIDE");
-    // Compte anonymisé (plan, Q14) : le nom n'existe plus, rien ne se délivre à nouveau
-    if (personne.anonymise_le) throw new ErreurMetier("Ce compte a été anonymisé : aucun document ne peut plus lui être délivré", 409, "COMPTE_ANONYMISE");
+    return presenterDocument(await creerDocumentScelle(user, modele, donnees, { transaction }), { admin: true });
+};
 
-    const filiere = texteLibre(donnees.filiere, { max: LIMITES_DOCUMENT.filiereMax, champ: "La filière" });
-    const mention = texteLibre(donnees.mention, { max: LIMITES_DOCUMENT.mentionMax, champ: "La mention" });
-    const ecole = await identite();
+export const emettreDocument = async (user, donnees = {}, { transaction = null } = {}) => {
+    exigerAdmin(user);
+    return emettre(user, donnees, transaction);
+};
 
-    const delivreLe = new Date();
-    const jour = enDate(delivreLe);
-    const annee = anneeScolaire(delivreLe);
-    const texte = rendre(modele.corps_modele, {
-        nom: personne.nom,
-        prenom: personne.prenom,
-        numero_etudiant: personne.etudiant?.numero_etudiant ?? "",
-        niveau: personne.etudiant?.niveau ?? "",
-        filiere: filiere ?? "",
-        mention: mention ?? "",
-        annee,
-        date_delivrance: dateEnFrancais(delivreLe),
-        ecole: ecole.nom,
-        titre: modele.titre,
-    });
-
-    const code = await tirerCodeLibre({
-        existe: async (essai) => Boolean(await DocumentDelivre.findOne({ where: { code_verification: essai }, attributes: ["id_document"], ...dans })),
-    });
-    if (!code) throw new ErreurMetier("Aucun code de vérification n'a pu être attribué, réessayez", 503, "CODE_INDISPONIBLE");
-
-    const contenu = {
-        type: modele.code_type,
-        ecole: { nom: ecole.nom, nom_court: ecole.nom_court },
-        personne: {
-            nom: personne.nom,
-            prenom: personne.prenom,
-            numero_etudiant: personne.etudiant?.numero_etudiant ?? null,
-            niveau: personne.etudiant?.niveau ?? null,
-        },
-        titre: modele.titre,
-        filiere,
-        mention,
-        annee,
-        texte,
-        delivre_le: jour,
-        code,
-        // Ce que ce papier montre : la vérification ne publiera jamais davantage (DOC-02, Q6)
-        champs: champsImprimes({ corps: modele.corps_modele }),
-    };
-
-    try {
-        const document = await DocumentDelivre.create({
-            id_modele: modele.id_modele,
-            id_user: personne.id_user,
-            code_verification: code,
-            contenu_fige: contenu,
-            empreinte: sceller(contenu),
-            delivre_le: delivreLe,
-            delivre_par: user.id_user,
-            statut: "delivre",
-            expire_le: modele.validite_jours ? dansNJours(delivreLe, modele.validite_jours) : null,
-        }, dans);
-        // Archive HTML figée du papier (DOC-02, Q8) : un stockage muet ne défait pas un document
-        // déjà scellé ; l'administration le réarchive quand MinIO répond.
-        if (transaction) transaction.afterCommit(() => archiverSansBloquer(document));
-        else await archiverSansBloquer(document);
-        return presenterDocument(document, { admin: true });
-    } catch (erreur) {
-        // Course avec un autre guichet sur le même code : la contrainte UNIQUE tranche
-        if (erreur.name === "SequelizeUniqueConstraintError") throw new ErreurMetier("Aucun code de vérification n'a pu être attribué, réessayez", 503, "CODE_INDISPONIBLE");
-        throw erreur;
-    }
+export const emettreDocumentDeDemande = (user, donnees, transaction) => {
+    if (!aDroit(user, DROIT_TRAITER_DEMANDES)) throw new ErreurMetier("Accès refusé", 403, "DROIT_REQUIS");
+    return emettre(user, donnees, transaction);
 };

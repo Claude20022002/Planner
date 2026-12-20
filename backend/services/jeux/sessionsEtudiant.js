@@ -15,7 +15,7 @@ import { ligneOuErreur, vueSession } from "./sessions.js";
 const exigerPasSimulationCollective = (session) => {
     const jeu = jeuParCode(session.code_jeu);
     if (session.mode === "collectif" && jeu?.type === "simulation") {
-        throw new ErreurMetier("Cette partie se joue au tableau : suivez-la sur l'écran de la classe.", 409);
+        throw new ErreurMetier("Cette partie se joue au tableau : suivez-la sur l'écran de la classe.", 409, "JEU_AU_TABLEAU");
     }
 };
 
@@ -23,7 +23,7 @@ const exigerPasSimulationCollective = (session) => {
 export const LONGUEUR_PROPOSITION_MAX = 300;
 
 const exigerEtudiant = (user) => {
-    if (user.role !== "etudiant") throw new ErreurMetier("Réservé aux étudiants", 403);
+    if (user.role !== "etudiant") throw new ErreurMetier("Réservé aux étudiants", 403, "ETUDIANTS_SEULEMENT");
 };
 
 const avecModule = { include: [{ model: Cours, as: "cours", attributes: ["id_cours", "code_cours", "nom_cours"] }] };
@@ -36,10 +36,10 @@ export const rejoindreSession = async (user, code) => {
     exigerEtudiant(user);
     const valeur = normaliserCode(code);
     const session = /^[A-Z0-9]{6}$/.test(valeur) ? await SessionJeu.findOne({ where: { code: valeur }, ...avecModule }) : null;
-    if (!session) throw new ErreurMetier("Aucune session de jeu ne porte ce code", 404);
-    if (session.statut !== "ouverte") throw new ErreurMetier("Cette session de jeu est terminée", 409);
+    if (!session) throw new ErreurMetier("Aucune session de jeu ne porte ce code", 404, "SESSION_JEU_INTROUVABLE");
+    if (session.statut !== "ouverte") throw new ErreurMetier("Cette session de jeu est terminée", 409, "SESSION_JEU_TERMINEE");
     exigerPasSimulationCollective(session);
-    if (!(await modulesDuJoueur(user)).includes(session.id_cours)) throw new ErreurMetier("Cette session est lancée pour un module que vous ne suivez pas", 403);
+    if (!(await modulesDuJoueur(user)).includes(session.id_cours)) throw new ErreurMetier("Cette session est lancée pour un module que vous ne suivez pas", 403, "MODULE_NON_SUIVI");
     await ParticipationJeu.findOrCreate({ where: { id_session_jeu: session.id_session_jeu, id_user: user.id_user } });
     return vueSession(session);
 };
@@ -49,7 +49,7 @@ const maSession = async (user, id) => {
     exigerEtudiant(user);
     const session = await SessionJeu.findOne({ where: { id_session_jeu: Number(id) || 0 }, ...avecModule });
     const inscrit = session && (await ParticipationJeu.count({ where: { id_session_jeu: session.id_session_jeu, id_user: user.id_user } }));
-    if (!inscrit) throw new ErreurMetier("Session introuvable", 404);
+    if (!inscrit) throw new ErreurMetier("Session introuvable", 404, "SESSION_JEU_INTROUVABLE");
     return session;
 };
 
@@ -71,9 +71,9 @@ export const vueEtudiant = async (user, id) => {
  */
 export const proposer = async (user, id, texte) => {
     const session = await maSession(user, id);
-    if (session.mode !== "collectif") throw new ErreurMetier("Dans cette session, chacun joue sur son téléphone", 409);
+    if (session.mode !== "collectif") throw new ErreurMetier("Dans cette session, chacun joue sur son téléphone", 409, "JEU_SUR_TELEPHONE");
     exigerPasSimulationCollective(session);
-    if (session.statut !== "ouverte") throw new ErreurMetier("Cette session de jeu est terminée", 409);
+    if (session.statut !== "ouverte") throw new ErreurMetier("Cette session de jeu est terminée", 409, "SESSION_JEU_TERMINEE");
     const ligne = ligneOuErreur(texte, LONGUEUR_PROPOSITION_MAX);
     const enAttente = await PropositionJeu.findOne({ where: { id_session_jeu: session.id_session_jeu, id_user: user.id_user, id_defi: session.id_defi, statut: "attente" } });
     if (enAttente) await enAttente.update({ texte: ligne });

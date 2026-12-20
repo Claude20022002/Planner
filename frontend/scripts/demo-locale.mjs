@@ -20,8 +20,10 @@
  */
 import crypto from "node:crypto";
 import { execFileSync, spawn } from "node:child_process";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
+import { ajouterProjetFictif } from "./demo-projets-filiere.mjs";
 
 const ici = path.dirname(fileURLToPath(import.meta.url));
 const racine = path.resolve(ici, "../..");
@@ -101,11 +103,45 @@ const attendre = async (url, nom, secondes = 180) => {
 const appeler = async (jeton, chemin, options = {}) => {
   const reponse = await fetch(`${API}${chemin}`, {
     ...options,
-    headers: { "Content-Type": "application/json", "X-Client": "mobile", ...(jeton ? { Authorization: `Bearer ${jeton}` } : {}) },
+    headers: {
+      "Content-Type": "application/json", "X-Client": "mobile", ...(jeton ? { Authorization: `Bearer ${jeton}` } : {}),
+      ...options.headers,
+    },
   });
   const corps = await reponse.json().catch(() => ({}));
   if (!reponse.ok) throw new Error(`${chemin} : ${reponse.status} ${corps.message ?? ""}`);
   return corps;
+};
+
+const ajouterEvenementsFictifs = async (jeton, annee) => {
+  const parametres = new URLSearchParams({ date_from: annee.date_debut, date_to: annee.date_fin, type_evenement: "autre" });
+  const existants = await appeler(jeton, `/evenements?${parametres}`);
+  const garantir = async (titre) => {
+    const dejaLa = existants.find((e) => e.titre === titre);
+    if (dejaLa) return dejaLa;
+    const { evenement } = await appeler(jeton, "/evenements", {
+      method: "POST",
+      body: JSON.stringify({
+        titre, date_debut: annee.date_debut, date_fin: annee.date_debut,
+        bloque_affectations: false, type_evenement: "autre", portee: "etablissement",
+      }),
+    });
+    return evenement;
+  };
+  const atelier = await garantir("Atelier des idées · Démonstration");
+  await garantir("Accueil des nouveaux étudiants · Démonstration");
+  const chemin = `/evenements/${atelier.id_evenement}/fichiers`;
+  const { affiche, pieces_jointes: pieces } = await appeler(jeton, chemin);
+  const depots = [
+    [0, "Affiche-atelier.png", "image/png", affiche],
+    [1, "Programme-atelier.pdf", "application/pdf", pieces.find((p) => p.rang === 1)],
+  ];
+  for (const [rang, nom, type, present] of depots) {
+    if (present) continue;
+    await appeler(jeton, `${chemin}/${rang}?${new URLSearchParams({ nom })}`, {
+      method: "PUT", headers: { "Content-Type": type }, body: await readFile(path.join(ici, "demo-evenements", nom)),
+    });
+  }
 };
 
 // 1. La base, vide ou conservée
@@ -126,13 +162,16 @@ enfants.push(spawn(process.execPath, ["server.js"], { cwd: path.join(racine, "ba
 await attendre(`http://127.0.0.1:${portApi}/health`, "Le serveur", 600);
 await attendre(`http://127.0.0.1:${portSolveur}/health`, "Le solveur");
 
-// 3. Une génération du S1 si la base n'a encore aucune séance
+// 3. Les exemples du calendrier et une génération du S1 si la base n'a encore aucune séance
 await connexion.changeUser({ database: base });
+const { access_token: jeton } = await appeler(null, "/auth/login", { method: "POST", body: JSON.stringify({ email: "admin@hestim.ma", password: MOT_DE_PASSE }) });
+const annees = await appeler(jeton, "/calendrier/annees");
+const annee = annees.find((a) => a.active);
+if (!annee) throw new Error("La démonstration attend une année universitaire active.");
+await ajouterEvenementsFictifs(jeton, annee);
 const [[{ seances }]] = await connexion.query("SELECT COUNT(*) AS seances FROM Affectations");
 if (seances === 0) {
-  const { access_token: jeton } = await appeler(null, "/auth/login", { method: "POST", body: JSON.stringify({ email: "admin@hestim.ma", password: MOT_DE_PASSE }) });
-  const annees = await appeler(jeton, "/calendrier/annees");
-  const periode = annees.filter((a) => a.active).flatMap((a) => a.periodes).find((p) => p.code === "S1");
+  const periode = annee.periodes.find((p) => p.code === "S1");
   console.log(`Génération du ${periode.code} de toutes les filières (une à deux minutes)…`);
   const { session } = await appeler(jeton, "/generation-automatique/generer", { method: "POST", body: JSON.stringify({ id_periode: periode.id_periode, duree_secondes: 60 }) });
   let suivi = session;
@@ -142,6 +181,7 @@ if (seances === 0) {
   }
   console.log(`Génération : ${suivi.last_message}`);
 }
+const projetFictif = await ajouterProjetFictif((chemin, options) => appeler(jeton, chemin, options), connexion, annee);
 
 // 4. Le site
 enfants.push(
@@ -166,4 +206,8 @@ Démonstration prête : http://localhost:${portSite}   (mot de passe de tous les
   Enseignant          ${enseignant?.email ?? "—"}
   Responsable ${String(responsable?.code_filiere ?? "").padEnd(8)}${responsable?.email ?? "—"}
   Étudiant            ${etudiant?.email ?? "—"}
+  Projet fictif       http://localhost:${portSite}/projets-filiere/${projetFictif.id}
+  Étudiants du projet ${projetFictif.comptes.join(" / ")} (ciblé / hors filière, mot de passe provisoire : ${projetFictif.motDePasse})
+  Projet d’équipe     http://localhost:${portSite}/projets-filiere/${projetFictif.projetEquipe.id}
+  Comptes de l’équipe ${projetFictif.projetEquipe.comptes.join(" / ")} (responsable / membre / encadrante, mot de passe : ${projetFictif.projetEquipe.motDePasse})
 Ctrl+C pour tout arrêter.`);

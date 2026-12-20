@@ -1,3 +1,4 @@
+// Rôle : routes des jetons push (/api/push-tokens) : enregistrer ou supprimer le jeton push du compte connecté.
 import express from "express";
 import { authenticateToken } from "../middleware/index.js";
 import { enregistrer, supprimer } from "../controllers/pushTokenController.js";

@@ -16,6 +16,7 @@ import path from "node:path";
 import { creerGrille } from "./grille.mjs";
 import { preparerGeneration } from "./donneesGeneration.mjs";
 import { preparerIiia } from "./donneesIiia.mjs";
+import { preparerHoraires } from "./donneesHoraires.mjs";
 
 // La séance doit tomber « aujourd'hui » pour le serveur : le même fuseau que lui (M-10), lu à l'appel,
 // après setupEnv.js (APP_TIMEZONE=UTC si la CI ne l'a pas posé)
@@ -29,7 +30,7 @@ const ETUDIANTS = [["Salma", "Bennani"], ["Yassine", "Alami"], ["Imane", "Tazi"]
 export const preparerDonnees = async (racine) => {
   const serveur = (chemin) => import(pathToFileURL(path.join(racine, "backend", chemin)).href);
   const { resetDatabase, createUser, createPlanningFixture, PASSWORD } = await serveur("tests/integration/helpers/testApp.js");
-  const { Affectation, AnneeUniversitaire, AppareilEtudiant, Appartenir, ConfigurationEtablissement, CoursComposante, Creneau, Enseignement, EnseignementEnseignant, EnvoiEdt, Periode } = await serveur("models/index.js");
+  const { Affectation, AnneeUniversitaire, AppareilEtudiant, Appartenir, ConfigurationEtablissement, Cours, CoursComposante, Creneau, Enseignement, EnseignementEnseignant, EnvoiEdt, Filiere, Groupe, Periode } = await serveur("models/index.js");
   const { empreinteAppareil } = await serveur("services/presences/appareil.js");
 
   await resetDatabase();
@@ -95,6 +96,8 @@ export const preparerDonnees = async (racine) => {
   const generation = await preparerGeneration(racine, admin, grille);
   // Après la génération GEN, qui crée l'année 2026-2027
   const iiia = await preparerIiia(racine);
+  // Horaires saisonniers (EDT-02) : leur filière, leur grille et leur enseignant, à part
+  const horaires = await preparerHoraires({ createUser, Filiere, Groupe, Cours, Creneau, Affectation }, { admin, salle: fixture.salle });
 
   // La classe du jour est aussi un enseignement de l'enseignante, comme dans les vraies données :
   // « Créer un quiz » n'accepte qu'un groupe qui suit le module. Sur une autre année, inactive, pour
@@ -120,5 +123,6 @@ export const preparerDonnees = async (racine) => {
     seanceFixe: { date: String(fixture.affectation.date_seance).slice(0, 10), salle: fixture.salle.nom_salle, groupe: fixture.groupe.nom_groupe, autreGroupe: fixture.autreGroupe.nom_groupe },
     generation,
     iiia,
+    horaires,
   };
 };

@@ -1,3 +1,4 @@
+// Rôle : routes OpenID Connect (/api/oidc) : interaction avec session optionnelle, puis découverte, autorisation, jetons et fin de session par le fournisseur.
 import express from "express";
 import { parseCookies } from "../middleware/cookieMiddleware.js";
 import { optionalAuth } from "../middleware/authMiddleware.js";

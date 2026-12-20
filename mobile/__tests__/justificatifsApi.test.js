@@ -17,9 +17,14 @@ jest.mock('../src/api/client', () => {
 const { planner } = require('../src/api/client');
 const { deposer, mesAbsences, mesDepots, retirerDepot } = require('../src/justificatifs/api');
 
-const FICHIER = { uri: 'file:///cache/photo-1.jpg', type: 'image/jpeg' };
-const BLOB = { taille: 'blob-de-test' };
-const lecture = { ok: true, blob: async () => BLOB };
+const FICHIER = { uri: 'file:///cache/photo-1.jpg', type: 'image/jpeg', octets: 1234 };
+const BLOB = { size: 1234, taille: 'blob-de-test' };
+const lecture = { ok: true, status: 200, blob: async () => BLOB };
+// Ce que renvoie l'intercepteur de fichiers d'Expo quand il ne trouve pas le fichier : un 404 et 14 octets de texte
+const LECTURE_RATEE = { ok: false, status: 404, blob: async () => ({ size: 14 }) };
+// Le serveur accepterait tout : seule la lecture du fichier peut empêcher l'envoi
+const serveurAccepte = (lectures) => global.fetch.mockImplementation(async (url, options) => (options?.method === 'POST' ? reponse(201, { id: 1 }) : lectures.shift()));
+const envois = () => global.fetch.mock.calls.filter(([, options]) => options?.method === 'POST');
 const reponse = (status, corps) => ({ status, ok: status >= 200 && status < 300, text: async () => JSON.stringify(corps) });
 
 beforeEach(() => {
@@ -75,4 +80,46 @@ test('lectures et retrait passent par le client partagé, sans motif ni fichier 
   expect(await mesDepots()).toEqual([{ id: 3 }]);
   await retirerDepot(3);
   expect(planner).toHaveBeenLastCalledWith('/justificatifs/3', { method: 'DELETE' });
+});
+
+describe('lecture du fichier avant l\'envoi (recette VSC-03a, D-1)', () => {
+  test('une lecture en échec (404 « File not found ») ne part JAMAIS : erreur LECTURE, aucun POST', async () => {
+    serveurAccepte([LECTURE_RATEE]);
+    await expect(deposer([1, 2], FICHIER)).rejects.toMatchObject({ code: 'LECTURE' });
+    expect(envois()).toHaveLength(0);
+  });
+
+  test('une réponse « ok » dont la taille n\'est pas celle du fichier choisi ne part pas non plus', async () => {
+    serveurAccepte([{ ok: true, status: 200, blob: async () => ({ size: 14 }) }]);
+    await expect(deposer([1], FICHIER)).rejects.toMatchObject({ code: 'LECTURE' });
+    expect(envois()).toHaveLength(0);
+  });
+
+  test('un fichier lu vide ne part pas', async () => {
+    serveurAccepte([{ ok: true, status: 200, blob: async () => ({ size: 0 }) }]);
+    await expect(deposer([1], FICHIER)).rejects.toMatchObject({ code: 'LECTURE' });
+    expect(envois()).toHaveLength(0);
+  });
+
+  test('une lecture qui lève (fichier effacé du cache) donne LECTURE, pas RESEAU, et rien ne part', async () => {
+    global.fetch.mockRejectedValue(new Error('Cannot read file'));
+    await expect(deposer([1], FICHIER)).rejects.toMatchObject({ code: 'LECTURE' });
+    expect(envois()).toHaveLength(0);
+  });
+
+  test('adresse à « % » : si la première lecture échoue, la seconde passe par decodeURI(uri) et le bon fichier part', async () => {
+    const uri = 'file:///cache/ExperienceData/%2540anonymous%252Fiplanner-1/ImageManipulator/photo.jpg';
+    serveurAccepte([LECTURE_RATEE, lecture]);
+    await expect(deposer([1], { ...FICHIER, uri })).resolves.toEqual({ id: 1 });
+    expect(global.fetch.mock.calls[0][0]).toBe(uri);
+    expect(global.fetch.mock.calls[1][0]).toBe(decodeURI(uri));
+    expect(envois()).toHaveLength(1);
+    expect(envois()[0][1].body).toBe(BLOB);
+  });
+
+  test('une adresse mal encodée ne fait pas planter la seconde lecture : erreur LECTURE', async () => {
+    serveurAccepte([LECTURE_RATEE, LECTURE_RATEE]);
+    await expect(deposer([1], { ...FICHIER, uri: 'file:///cache/100%.jpg' })).rejects.toMatchObject({ code: 'LECTURE' });
+    expect(envois()).toHaveLength(0);
+  });
 });

@@ -1,3 +1,4 @@
+// Rôle : routes des examens (/api/examens) : lire les examens et surveillances, puis gérer les épreuves, les surveillants et les impressions.
 import express from "express";
 import {
     autoSurveillants,

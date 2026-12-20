@@ -7,6 +7,7 @@ import { pick } from "../utils/validationHelper.js";
 import { chargesEnseignants, disponibiliteEnseignant } from "../services/planning/enseignants.js";
 import { collisionCleConnexion, creerLienInvitation, empreinteInutilisable, envoyerInvitation } from "../services/comptes.js";
 import { verifierLigne } from "../services/enseignants/ligneImport.js";
+import { estCompteGere } from "../services/habilitations/roles.js";
 import { accorder } from "../../shared/accords.js";
 
 /**
@@ -266,6 +267,13 @@ export const importEnseignants = asyncHandler(async (req, res) => {
             });
             if (collision) {
                 results.errors.push({ email: enseignantData.email, error: collision.error });
+                continue;
+            }
+
+            // Un compte géré tient ses rôles de l'attribution (ADM-01, § 4.6) : l'import ne change
+            // pas son rôle. La ligne est refusée sans rien écrire pour ce compte ; les autres passent.
+            if (user && user.role !== "enseignant" && (await estCompteGere(user.id_user))) {
+                results.errors.push({ email: enseignantData.email, error: "Les rôles de ce compte sont attribués : changez-les depuis l'écran des rôles" });
                 continue;
             }
 

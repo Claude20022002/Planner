@@ -15,7 +15,9 @@ test("chaque droit a au moins un rôle, et chaque rôle cité existe", () => {
             expect(CODES_ROLES).toContain(role);
             if (restriction) expect(restriction).toBe("ecole");
         }
-        if (nom !== "bibliotheque.liens.ecrire") expect(nom).toMatch(/^[a-z_]+\.[a-z_]+$/);
+        if (nom.startsWith("notes.")) expect(nom).toMatch(/^notes(?:\.[a-z_]+){1,2}$/);
+        else if (nom.startsWith("documents.")) expect(nom).toMatch(/^documents(?:\.[a-z_]+){1,2}$/);
+        else if (nom !== "bibliotheque.liens.ecrire") expect(nom).toMatch(/^[a-z_]+\.[a-z_]+$/);
     }
 });
 
@@ -27,7 +29,8 @@ test("l'administrateur système n'a aucun droit sur les étudiants, les notes ni
 
 test("la direction écrit dans la configuration, la validation, les annonces et les liens de l'école", () => {
     const ecritures = droitsDuRole("direction").filter((d) => DROITS[d].ecriture && !["notifications.soi"].includes(d));
-    expect(ecritures.sort()).toEqual(["annonces.ecole", "annonces.toutes", "bibliotheque.liens.ecrire", "moteur.appliquer", "parametres.modifier", "planning.valider"]);
+    expect(ecritures.sort()).toEqual(["annonces.ecole", "annonces.toutes", "bibliotheque.liens.ecrire", "moteur.appliquer", "notes.jury.deliberer", "notes.jury.designer",
+        "notes.jury.publier", "parametres.modifier", "planning.valider"]);
 });
 
 test("la gestion des liens de l'école est réservée à l'administrateur système et à la direction", () => {
@@ -40,6 +43,15 @@ test("la gestion des liens de l'école est réservée à l'administrateur systè
 
 test("le parent n'a aucun droit avant ADM-05", () => {
     expect(droitsDuRole("parent")).toEqual([]);
+});
+
+test("la scolarité traite la file des demandes de documents", () => {
+    const droit = "documents.demandes.delivrer";
+    expect(DROITS[droit].ecriture).toBe(true);
+    expect(droitsDuRole("scolarite")).toContain(droit);
+    for (const role of ["enseignant", "etudiant", "admin_systeme"]) {
+        expect(droitsDuRole(role)).not.toContain(droit);
+    }
 });
 
 test("le rôle 4 n'écrit plus l'emploi du temps : il le lit et envoie le mois (V13, A3, V4)", () => {

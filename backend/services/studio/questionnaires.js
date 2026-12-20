@@ -1,9 +1,22 @@
 import { Op } from "sequelize";
 import sequelize from "../../config/db.js";
-import { MediaQuiz, Questionnaire, QuestionQuiz, SessionQuiz, TentativeQuiz } from "../../models/index.js";
+import { MediaQuiz, Questionnaire, QuestionQuiz, SectionQuestionnaire, SessionQuiz, TentativeQuiz } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
-import { validerQuestion } from "../../../shared/quiz/studio/types.js";
 import { lireDescription, lireEtiquettes, lireReglages, lireTitre } from "./reglages.js";
+import {
+    RAPPEL_SUJETS_INTERDITS,
+    corpsExport,
+    estQuestionnaire,
+    exigerOuvertSiQuestionnaire,
+    exigerQuestionnairesOuverts,
+    lireAnonyme,
+    lireNature,
+    planDImport,
+    preparerQuestion,
+    questionnairesActifs,
+    refuserAnonymeFige,
+    refuserNatureDifferente,
+} from "./natureQuestionnaire.js";
 
 /**
  * Banque de quiz de l'enseignant (Studio quiz). Un quiz appartient à son auteur seul (décision du
@@ -41,11 +54,24 @@ const verifierMedia = async (user, idMedia, typeAttendu = null) => {
     if (typeAttendu && media.type !== typeAttendu) throw new ErreurMetier("Cette question demande une image", 400);
 };
 
-const questionValide = async (user, brute, numero = null) => {
-    const resultat = validerQuestion(brute);
-    if (!resultat.ok) throw new ErreurMetier(numero ? `Question ${numero} : ${resultat.raison}` : resultat.raison, 400);
-    await verifierMedia(user, resultat.question.id_media, resultat.question.type === "zone_image" ? "image" : null);
-    return resultat.question;
+const sectionsDe = (id, transaction) => SectionQuestionnaire.findAll({ where: { id_questionnaire: id }, order: [["ordre", "ASC"], ["id_section", "ASC"]], transaction, raw: true });
+
+const questionValide = async (user, quiz, brute, { numero = null, creation = false, actuelle = null } = {}) => {
+    const sections = await sectionsDe(quiz.id_questionnaire);
+    let question;
+    try {
+        question = preparerQuestion(quiz, brute, sections, {
+            creation,
+            idSectionActuel: actuelle?.id_section ?? null,
+            obligatoireActuel: actuelle?.obligatoire === true,
+            sautsActuels: actuelle?.sauts ?? null,
+        });
+    } catch (erreur) {
+        if (numero && erreur instanceof ErreurMetier) throw new ErreurMetier(`Question ${numero} : ${erreur.message}`, erreur.status, erreur.code);
+        throw erreur;
+    }
+    await verifierMedia(user, question.id_media, question.type === "zone_image" ? "image" : null);
+    return question;
 };
 
 export const vueQuestion = (q) => ({
@@ -62,6 +88,9 @@ export const vueQuestion = (q) => ({
     a_relire: q.a_relire,
     origine: q.origine,
     source: q.source,
+    id_section: q.id_section ?? null,
+    obligatoire: q.obligatoire === true,
+    sauts: q.sauts ?? {},
 });
 
 const vueQuiz = (quiz) => ({
@@ -72,6 +101,8 @@ const vueQuiz = (quiz) => ({
     reglages: lireReglages(quiz.reglages),
     generation: quiz.generation_statut ? { statut: quiz.generation_statut, erreur: quiz.generation_erreur } : null,
     archive: quiz.archive,
+    nature: quiz.nature ?? "quiz",
+    anonyme: quiz.anonyme === true,
     cree_le: quiz.createdAt,
     modifie_le: quiz.updatedAt,
 });
@@ -79,6 +110,7 @@ const vueQuiz = (quiz) => ({
 /** Liste de la banque, avec ce que la carte affiche : questions, à relire, passations ouvertes. */
 export const listerQuestionnaires = async (user, { recherche, etiquette, archives } = {}) => {
     exigerEnseignant(user);
+    const actifs = await questionnairesActifs();
     const where = { id_user: user.id_user, archive: archives === "1" || archives === true };
     const texte = String(recherche ?? "").trim().slice(0, 100);
     if (texte) where.titre = { [Op.like]: `%${texte.replace(/[\\%_]/g, (c) => `\\${c}`)}%` };
@@ -92,7 +124,7 @@ export const listerQuestionnaires = async (user, { recherche, etiquette, archive
         : [[], []];
     const filtre = String(etiquette ?? "").trim().toLowerCase();
     return quiz
-        .filter((q) => !filtre || (q.etiquettes ?? []).some((e) => e.toLowerCase() === filtre))
+        .filter((q) => (actifs || !estQuestionnaire(q)) && (!filtre || (q.etiquettes ?? []).some((e) => e.toLowerCase() === filtre)))
         .map((q) => {
             const siennes = questions.filter((x) => x.id_questionnaire === q.id_questionnaire);
             const passations = sessions.filter((s) => s.id_questionnaire === q.id_questionnaire);
@@ -107,21 +139,31 @@ export const listerQuestionnaires = async (user, { recherche, etiquette, archive
         });
 };
 
-export const creerQuestionnaire = async (user, { titre, description, etiquettes, reglages } = {}) => {
+export const creerQuestionnaire = async (user, { titre, description, etiquettes, reglages, nature, anonyme } = {}) => {
     exigerEnseignant(user);
-    const quiz = await Questionnaire.create({ id_user: user.id_user, titre: lireTitre(titre), description: lireDescription(description), etiquettes: lireEtiquettes(etiquettes), reglages: lireReglages(reglages) });
-    return { ...vueQuiz(quiz), questions: [] };
+    const natureLue = lireNature(nature);
+    const anonymeLu = lireAnonyme(anonyme, natureLue);
+    if (natureLue === "questionnaire") await exigerQuestionnairesOuverts();
+    const quiz = await Questionnaire.create({ id_user: user.id_user, titre: lireTitre(titre), description: lireDescription(description), etiquettes: lireEtiquettes(etiquettes), reglages: lireReglages(reglages), nature: natureLue, anonyme: anonymeLu });
+    return { ...vueQuiz(quiz), sections: [], questions: [], ...(natureLue === "questionnaire" ? { rappel: RAPPEL_SUJETS_INTERDITS } : {}) };
 };
 
 export const detailQuestionnaire = async (user, id) => {
     const quiz = await questionnaireDe(user, id);
-    const questions = await QuestionQuiz.findAll({ where: { id_questionnaire: quiz.id_questionnaire }, order: [["ordre", "ASC"], ["id_question", "ASC"]] });
-    return { ...vueQuiz(quiz), questions: questions.map(vueQuestion) };
+    const [questions, sections] = await Promise.all([
+        QuestionQuiz.findAll({ where: { id_questionnaire: quiz.id_questionnaire }, order: [["ordre", "ASC"], ["id_question", "ASC"]] }),
+        sectionsDe(quiz.id_questionnaire),
+    ]);
+    const vueSection = (s) => ({ id_section: s.id_section, ordre: s.ordre, titre: s.titre, description: s.description, suite: s.suite, id_section_suite: s.id_section_suite });
+    return { ...vueQuiz(quiz), sections: sections.map(vueSection), questions: questions.map(vueQuestion) };
 };
 
 export const modifierQuestionnaire = async (user, id, champs = {}) => {
     const quiz = await questionnaireDe(user, id);
+    await exigerOuvertSiQuestionnaire(quiz);
+    refuserNatureDifferente(quiz, champs.nature);
     const maj = {};
+    if (champs.anonyme !== undefined) maj.anonyme = await refuserAnonymeFige(quiz, champs.anonyme);
     if (champs.titre !== undefined) maj.titre = lireTitre(champs.titre);
     if (champs.description !== undefined) maj.description = lireDescription(champs.description);
     if (champs.etiquettes !== undefined) maj.etiquettes = lireEtiquettes(champs.etiquettes);
@@ -134,6 +176,7 @@ export const modifierQuestionnaire = async (user, id, champs = {}) => {
 /** Supprime un quiz ; refusé s'il a déjà des copies d'étudiants (l'archiver garde leurs résultats). */
 export const supprimerQuestionnaire = async (user, id) => {
     const quiz = await questionnaireDe(user, id);
+    await exigerOuvertSiQuestionnaire(quiz);
     const copies = await TentativeQuiz.count({ include: [{ model: SessionQuiz, as: "session", where: { id_questionnaire: quiz.id_questionnaire, essai: false }, required: true }] });
     if (copies) throw new ErreurMetier("Des étudiants ont déjà passé ce quiz : archivez-le plutôt, pour garder leurs résultats", 409, "QUIZ_DEJA_PASSE");
     await quiz.destroy();
@@ -148,9 +191,10 @@ const verifierPlace = async (idQuestionnaire, ajout = 1) => {
 
 /** Ajoute des questions validées (éditeur, IA, import) à la fin du quiz. */
 export const insererQuestions = async (user, quiz, brutes, { origine = "manuel", aRelire = false } = {}) => {
+    await exigerOuvertSiQuestionnaire(quiz);
     await verifierPlace(quiz.id_questionnaire, brutes.length);
     const valides = [];
-    for (const [i, brute] of brutes.entries()) valides.push({ ...(await questionValide(user, brute, brutes.length > 1 ? i + 1 : null)), source: brute.source ? String(brute.source).slice(0, 50) : null });
+    for (const [i, brute] of brutes.entries()) valides.push({ ...(await questionValide(user, quiz, brute, { numero: brutes.length > 1 ? i + 1 : null, creation: true })), source: brute.source ? String(brute.source).slice(0, 50) : null });
     return sequelize.transaction(async (transaction) => {
         let ordre = await prochainOrdre(quiz.id_questionnaire, transaction);
         const creees = [];
@@ -164,21 +208,30 @@ export const insererQuestions = async (user, quiz, brutes, { origine = "manuel",
 export const ajouterQuestion = async (user, id, brute) => (await insererQuestions(user, await questionnaireDe(user, id), [brute]))[0];
 
 /** Enregistrer une question vaut relecture : elle n'est plus « à relire ». */
+const quizOuvertDe = async (user, question) => {
+    const quiz = await questionnaireDe(user, question.id_questionnaire);
+    await exigerOuvertSiQuestionnaire(quiz);
+    return quiz;
+};
+
 export const modifierQuestion = async (user, idQuestion, brute) => {
     const question = await questionDe(user, idQuestion);
-    const valide = await questionValide(user, brute);
+    const quiz = await quizOuvertDe(user, question);
+    const valide = await questionValide(user, quiz, brute, { actuelle: question });
     await question.update({ ...valide, a_relire: false });
     return vueQuestion(question);
 };
 
 export const marquerRelue = async (user, idQuestion) => {
     const question = await questionDe(user, idQuestion);
+    await quizOuvertDe(user, question);
     await question.update({ a_relire: false });
     return vueQuestion(question);
 };
 
 export const supprimerQuestion = async (user, idQuestion) => {
     const question = await questionDe(user, idQuestion);
+    await quizOuvertDe(user, question);
     await question.destroy();
 };
 
@@ -191,6 +244,7 @@ export const dupliquerQuestion = async (user, idQuestion) => {
 /** Nouvel ordre : la liste complète des identifiants des questions du quiz. */
 export const reordonnerQuestions = async (user, id, ids) => {
     const quiz = await questionnaireDe(user, id);
+    await exigerOuvertSiQuestionnaire(quiz);
     const existantes = await QuestionQuiz.findAll({ where: { id_questionnaire: quiz.id_questionnaire }, attributes: ["id_question"] });
     const attendu = new Set(existantes.map((q) => q.id_question));
     if (!Array.isArray(ids) || ids.length !== attendu.size || new Set(ids).size !== ids.length || !ids.every((x) => attendu.has(Number(x)))) {
@@ -202,40 +256,72 @@ export const reordonnerQuestions = async (user, id, ids) => {
     return detailQuestionnaire(user, id);
 };
 
+const traduireSauts = (sauts, correspondance) => {
+    if (!sauts || typeof sauts !== "object") return {};
+    const propre = {};
+    for (const [option, saut] of Object.entries(sauts)) {
+        if (saut?.vers === "envoi") propre[option] = { vers: "envoi" };
+        else if (saut?.vers === "section") propre[option] = { vers: "section", id_section: correspondance.get(saut.id_section) };
+    }
+    return propre;
+};
+
+const poserSections = async (idQuestionnaire, sections) => {
+    const correspondance = new Map();
+    for (const [index, section] of sections.entries()) {
+        const creee = await SectionQuestionnaire.create({ id_questionnaire: idQuestionnaire, ordre: index, titre: section.titre, description: section.description, suite: "suivante", id_section_suite: null });
+        correspondance.set(section.cle, creee.id_section);
+    }
+    for (const section of sections) {
+        if (!section.suite || section.suite === "suivante") continue;
+        await SectionQuestionnaire.update(
+            { suite: section.suite, id_section_suite: section.suite === "section" ? correspondance.get(section.suite_cle) ?? null : null },
+            { where: { id_section: correspondance.get(section.cle) } }
+        );
+    }
+    return correspondance;
+};
+
 export const dupliquerQuestionnaire = async (user, id) => {
     const source = await detailQuestionnaire(user, id);
-    const copie = await creerQuestionnaire(user, { titre: `${source.titre} (copie)`.slice(0, 200), description: source.description, etiquettes: source.etiquettes, reglages: source.reglages });
+    await exigerOuvertSiQuestionnaire(source);
+    const copie = await creerQuestionnaire(user, { titre: `${source.titre} (copie)`.slice(0, 200), description: source.description, etiquettes: source.etiquettes, reglages: source.reglages, nature: source.nature, anonyme: source.anonyme });
     const quiz = await questionnaireDe(user, copie.id_questionnaire);
-    if (source.questions.length) await insererQuestions(user, quiz, source.questions, { origine: "manuel" });
+    const anciennes = await sectionsDe(source.id_questionnaire);
+    const correspondance = new Map();
+    for (const section of anciennes) {
+        const creee = await SectionQuestionnaire.create({ id_questionnaire: quiz.id_questionnaire, ordre: section.ordre, titre: section.titre, description: section.description, suite: "suivante", id_section_suite: null });
+        correspondance.set(section.id_section, creee.id_section);
+    }
+    for (const section of anciennes) {
+        if (section.suite === "suivante") continue;
+        await SectionQuestionnaire.update({ suite: section.suite, id_section_suite: section.id_section_suite == null ? null : correspondance.get(section.id_section_suite) ?? null }, { where: { id_section: correspondance.get(section.id_section) } });
+    }
+    if (source.questions.length) {
+        const questions = source.questions.map((q) => ({ ...q, id_section: q.id_section == null ? null : correspondance.get(q.id_section) ?? null, sauts: traduireSauts(q.sauts, correspondance) }));
+        await insererQuestions(user, quiz, questions, { origine: "manuel" });
+    }
     return detailQuestionnaire(user, copie.id_questionnaire);
 };
 
 /** Export en JSON (sans les médias, qui restent sur le serveur) : sauvegarde ou partage entre collègues. */
 export const exporterQuestionnaire = async (user, id) => {
     const quiz = await detailQuestionnaire(user, id);
-    return {
-        format: FORMAT_EXPORT,
-        version: 1,
-        titre: quiz.titre,
-        description: quiz.description,
-        etiquettes: quiz.etiquettes,
-        reglages: quiz.reglages,
-        questions: quiz.questions.map(({ type, enonce, points, explication, extrait, donnees }) => ({ type, enonce, points, explication, extrait, donnees })),
-    };
+    return corpsExport(quiz, await sectionsDe(quiz.id_questionnaire), FORMAT_EXPORT);
 };
 
 export const importerQuestionnaire = async (user, donnees) => {
     exigerEnseignant(user);
-    if (donnees?.format !== FORMAT_EXPORT || donnees.version !== 1 || !Array.isArray(donnees.questions)) throw new ErreurMetier("Ce fichier n'est pas un export du Studio quiz", 400);
-    if (donnees.questions.length > QUESTIONS_MAX) throw new ErreurMetier(`Un quiz compte ${QUESTIONS_MAX} questions au plus`, 400);
-    // Toutes les questions sont vérifiées avant de créer quoi que ce soit
-    const questions = donnees.questions.map((q) => ({ ...q, id_media: null }));
-    for (const [i, q] of questions.entries()) {
-        const r = validerQuestion(q);
-        if (!r.ok) throw new ErreurMetier(`Question ${i + 1} : ${r.raison}`, 400);
-    }
-    const cree = await creerQuestionnaire(user, { titre: donnees.titre, description: donnees.description, etiquettes: donnees.etiquettes, reglages: donnees.reglages });
+    const plan = planDImport(donnees);
+    if (plan.questions.length > QUESTIONS_MAX) throw new ErreurMetier(`Un quiz compte ${QUESTIONS_MAX} questions au plus`, 400);
+    const cree = await creerQuestionnaire(user, { ...plan.meta, nature: plan.nature, anonyme: plan.anonyme });
     const quiz = await questionnaireDe(user, cree.id_questionnaire);
+    const correspondance = await poserSections(quiz.id_questionnaire, plan.sections);
+    const questions = plan.questions.map((q) => ({
+        ...q,
+        id_section: q.id_section == null ? null : correspondance.get(q.id_section) ?? null,
+        sauts: traduireSauts(q.sauts, correspondance),
+    }));
     if (questions.length) await insererQuestions(user, quiz, questions, { origine: "import" });
     return detailQuestionnaire(user, cree.id_questionnaire);
 };

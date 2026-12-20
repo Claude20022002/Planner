@@ -1,3 +1,4 @@
+// Rôle : routes des devoirs fichier (/api/devoirs) : créer, lister, déposer, lire et noter les énoncés et les copies.
 import express from "express";
 import { lireDepot } from "../utils/depotFichier.js";
 import { planification } from "../utils/erreursPlanning.js";

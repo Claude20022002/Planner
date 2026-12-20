@@ -57,11 +57,19 @@ jobs:
       - name: Nom de l'école jamais écrit en dur
         run: node ../scripts/verifier-neutre.mjs
 
+      # Dépôt public : ni secret, ni donnée réelle (export d'école, téléphone), ni archive (décision du 17 déc.)
+      - name: Aucun secret ni donnée réelle
+        run: node ../scripts/verifier-sensible.mjs && node --test ../scripts/tests/verifier-sensible.test.mjs
+
       # Charte (UIX-10a) : sorties générées à jour et paires de contraste au seuil, puis ses tests
       - name: Charte à jour
         run: node ../shared/charte/generer.mjs --verifier
       - name: Tests de la charte
         run: node --test ../shared/charte/charte.test.js
+
+      # Tests unitaires du site (node:test) : un écart entre un test et le code ne passe plus inaperçu
+      - name: Tests unitaires du site
+        run: npm run test:unit
 
       - name: Build de production
         run: npm run build

@@ -30,7 +30,7 @@ const exigerEnseignant = (user) => {
 /** Ligne de commande envoyée : texte non vide, borné ; renvoie la ligne sans espaces autour. */
 export const ligneOuErreur = (texte, max = LONGUEUR_COMMANDE_MAX) => {
     const ligne = typeof texte === "string" ? texte.trim() : "";
-    if (!ligne || ligne.length > max) throw new ErreurMetier(`La réponse doit faire de 1 à ${max} caractères`, 400);
+    if (!ligne || ligne.length > max) throw new ErreurMetier(`La réponse doit faire de 1 à ${max} caractères`, 400, "REPONSE_JEU_LONGUEUR");
     return ligne;
 };
 
@@ -56,12 +56,12 @@ const avecModule = { include: [{ model: Cours, as: "cours", attributes: ["id_cou
 export const sessionDe = async (user, id) => {
     exigerEnseignant(user);
     const session = await SessionJeu.findOne({ where: { id_session_jeu: Number(id) || 0, id_user: user.id_user }, ...avecModule });
-    if (!session) throw new ErreurMetier("Session introuvable", 404);
+    if (!session) throw new ErreurMetier("Session introuvable", 404, "SESSION_JEU_INTROUVABLE");
     return session;
 };
 
 const exigerOuverte = (session) => {
-    if (session.statut !== "ouverte") throw new ErreurMetier("Cette session est terminée", 409);
+    if (session.statut !== "ouverte") throw new ErreurMetier("Cette session est terminée", 409, "SESSION_JEU_TERMINEE");
 };
 
 const exigerCollectif = (session) => {

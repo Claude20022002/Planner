@@ -2,19 +2,53 @@
 
 Deux parties. La première décrit le **serveur de production** (le VPS de `planner.finadmintech.fr`) : mise à jour, changement de dépendances, retour arrière. La seconde, à partir de « Comparatif des plateformes », décrit l'hébergement gratuit d'origine (Railway et Vercel). Le nouveau serveur Debian, partagé avec n8n, est la section qui suit.
 
-## Nouveau serveur Debian, à côté de n8n (EXP-02a)
+## Nouveau serveur Debian, à côté de n8n (EXP-02)
 
 Reconnaissance : [docs/recette/serveur-2026-11.md](docs/recette/serveur-2026-11.md). Conception : [docs/conception/exploitation/conception-exp-02a-traefik.md](docs/conception/exploitation/conception-exp-02a-traefik.md).
 
-EXP-02a prépare les fichiers. Elle **ne lance pas Planner** et ne se connecte pas au serveur. Le `up` est EXP-02b, lancé par le chef de projet.
+Le chef de projet lance le premier démarrage. La [recette du pilote Debian](docs/recette/mise-en-ligne-debian-demo.md) détaille les contrôles et la création du premier administrateur.
 
 - Système : Debian. Compte `debian` (groupe `docker`, `sudo`). Les scripts de `deploy/vps/` écrits pour `root` s'y lancent avec `sudo`.
 - Traefik de n8n tient déjà 80 et 443. On ne réinstalle pas Docker et on ne le met pas à jour : n8n redémarrerait.
 - **Interdit** : dans le dossier de n8n, `docker compose --profile cpu up`. Ce profil ramènerait Ollama. On n'édite pas le compose de n8n, on ne redémarre pas ses conteneurs, et on ne branche pas son réseau à la main.
 - Planner s'utilise **toujours** avec les deux fichiers : `-f docker-compose.yml -f deploy/vps/docker-compose.vps.yml`. Le fichier de base seul publie 80 et 443.
 - La surcharge retire les ports publics de Caddy, pose les labels Traefik et déclare le réseau externe `n8n_default`. Les noms publics sont lus dans `.env.docker` : `SITE_ADDRESS`, `FICHIERS_ADDRESS`, `QUIZ_ADDRESS`. Caddy rejoint ce réseau et reste aussi sur `hestim_net`. La vitrine y accède via son propre profil.
-- Contrôle local, sans rien démarrer : `docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml config`. Le YAML de Caddy ne doit montrer ni port 80 ni port 443 sur l'hôte.
-- EXP-02b, par le chef de projet, et seulement avec la surcharge : `docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml up -d`. Avant cette commande : `docker network inspect n8n_default`, puis une photo des conteneurs n8n (identifiant court et heure de démarrage). Après : la même photo. n8n doit être inchangé.
+- Pour le pilote, Traefik demande aussi des certificats pour `fichiers.iplanner.fr` et `quiz.iplanner.fr`. Tant que ces sous-domaines n'ont pas de DNS, Let's Encrypt refuse leurs certificats. `iplanner.fr` et n8n continuent de fonctionner.
+
+Depuis le poste, ouvrir la connexion SSH et remplacer `ADRESSE_DU_VPS` par l'adresse du Debian.
+
+```powershell
+ssh debian@ADRESSE_DU_VPS
+```
+
+**Une fois connecté en SSH**, dans le dossier du déploiement sur le commit de `main` dont la publication GHCR est verte, créer l'environnement si `.env.docker` est absent. Exemple pour le pilote, depuis `/opt/hestim`.
+
+```sh
+sudo sh deploy/vps/generer-env.sh iplanner.fr fichiers.iplanner.fr quiz.iplanner.fr Africa/Casablanca
+```
+
+Valider la configuration et inspecter le réseau externe. Relever l'identifiant et l'heure de démarrage des conteneurs n8n avant le premier démarrage, puis les comparer après.
+
+```sh
+sudo docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml config --quiet
+sudo docker network inspect n8n_default
+```
+
+Démarrer la pile Planner seule avec les images GHCR vérifiées. La CI publie une étiquette à 7 caractères, extraite ici du commit courant. Compose utilise les étiquettes locales `:latest` des images récupérées et `--pull never` empêche leur remplacement depuis Docker Hub.
+
+```sh
+commit=$(git rev-parse HEAD | cut -c1-7)
+sudo bash deploy/vps/deployer.sh --essai "$commit" &&
+sudo docker pull mysql:8.4.13 &&
+sudo docker pull caddy:2-alpine &&
+(
+  for service in backend frontend solver; do
+    sudo docker tag "ghcr.io/claude20022002/hestim-$service:$commit" "claude20022002/hestim-$service:latest" || exit 1
+  done
+  sudo docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml \
+    up -d --pull never mysql backend solver frontend caddy
+)
+```
 
 ## Vitrine publique sur le VPS (VIT-06)
 
@@ -87,7 +121,49 @@ Les scripts de cette section sont écrits pour `root`. Sur le nouveau serveur, l
   docker logs hestim_backend 2>&1 | grep "fuseau de l'école"
   ```
   Un serveur neuf la reçoit de `deploy/vps/generer-env.sh`, qui la demande en quatrième argument.
+- **`SUPPORTS_COURS_STOCKAGE`** (BIB-07a) : absent ou `studylib`, les supports de cours restent dans StudyLib. La valeur `bibliotheque` range les nouveaux supports dans MinIO. Elle se pose seulement sur décision du chef, avant le premier dépôt, sur une installation dont aucune école n'a de support StudyLib (plan `docs/conception/bibliotheque/bib-07-cours-service-interne.md`, § 6 et § 10). Toute autre valeur répond 503 aux dépôts et aux ouvertures de documents. En chemin natif, chaque dépôt garde son fichier en mémoire pendant l'envoi : au plus 2 dépôts natifs en cours, les suivants reçoivent 429. Ce compteur vaut pour une instance du serveur : avec deux instances du serveur, la borne serait à revoir.
+  Le dépôt natif répond 408 (`DELAI_LECTURE_DEPOT`) après 120 s sans nouvel octet ou 600 s de lecture au total, puis ferme la connexion. Le `requestTimeout` de Node passe de 300 à 660 s pour la réception de toute requête sur ce serveur, y compris sur le chemin historique. Les 60 s supplémentaires au-delà du plafond de lecture laissent une marge pour les en-têtes et les contrôles avant la lecture. La borne de réception des en-têtes reste de 60 s. Avant l'activation, vérifier à travers le proxy de recette qu'un envoi à 400 kbit/s peut aboutir et que le site affiche le message du 408 lors d'un envoi interrompu.
+
 - **Les envois chez un tiers** (QUA-10) : le courriel (`SMTP_*` ou `EMAIL_*`) et l'IA (`IA_URL`, `IA_MODELE`, `IA_CLE`) n'ont plus d'adresse ni de modèle par défaut. Ce qui n'est pas réglé ne part pas. Au démarrage, le résumé des envois dit ce qui part et vers qui (`docs/envois-sortants.md`).
+
+### Proxy des dépôts de supports (BIB-07a)
+
+Les deux Nginx (`deploy/vps/nginx-hestim.conf` et `frontend/nginx.conf`) transmettent le corps au
+fil de l'eau en HTTP/1.1 pour les seuls POST sur `/api/classes/:idCours/:idGroupe/fichiers` et
+`/api/sections-cours/:id/fichiers`. Le VPS applique ce réglage à l'hôte Planner. Le slash final est
+facultatif et les paramètres de requête sont transmis. L'emplacement `@depot_support` garde le
+plafond de 25 Mio et règle à 720 s chacun les délais entre opérations de lecture du corps, d'écriture
+vers l'amont et de lecture de sa réponse. Il transmet le statut et le corps de la réponse applicative.
+[Plan et recette](docs/conception/bibliotheque/bib-07a-proxy-depots.md), [mise en tampon Nginx](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_request_buffering).
+
+Les deux journaux d’accès masquent la chaîne de requête qui contient `nom=`, `code=`, `token=` ou `c=`. En recette, vérifier le masquage dans les deux journaux avec un nom de fichier fictif.
+
+1. Vérifier la syntaxe sur une installation de recette avec les versions en service (`nginx:1.27-alpine`
+   pour le site, version à relever avec `docker exec finadmintech-web-1 nginx -v` pour le VPS).
+   Vérifier la configuration effective du trajet, Caddy compris, ainsi que les pages d'erreur
+   héritées sur le VPS. Sur la chaîne de test, vérifier l'arrivée des premiers octets à l'amont avant
+   la fin du corps, avec et sans `Content-Length`. En recette, à 400 kbit/s avec des supports fictifs
+   sur les deux routes, vérifier un dépôt qui aboutit, puis vérifier le
+   408 JSON de Node et le message du site après plus de 120 s de silence et après plus de 600 s avec
+   des octets réguliers. Vérifier aussi un dépôt StudyLib.
+2. Le chef déploie l'image du site et vérifie sa configuration depuis `/opt/hestim`.
+
+   ```bash
+   docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml \
+     exec -T frontend nginx -t
+   ```
+
+3. Le chef sauvegarde le bloc VPS en service, installe le bloc versionné, puis vérifie et recharge
+   le Nginx d'entrée.
+
+   ```bash
+   docker exec finadmintech-web-1 nginx -t && docker exec finadmintech-web-1 nginx -s reload
+   ```
+
+4. En cas de régression, restaurer le bloc VPS sauvegardé, relancer la vérification et le rechargement
+   ci-dessus, puis remettre l'image précédente avec `bash /opt/hestim/deploy/vps/deployer.sh --retour`.
+   L'activation de `SUPPORTS_COURS_STOCKAGE=bibliotheque` sur l'installation du pilote relève du chef
+   après validation de la recette.
 
 ### Mettre en ligne par la commande (lot ME-0b)
 

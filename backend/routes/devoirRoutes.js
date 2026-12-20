@@ -1,3 +1,4 @@
+// Rôle : routes des devoirs (/api/devoirs) : lire les quiz disponibles, gérer les devoirs quiz et monter les routes des devoirs fichier.
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";

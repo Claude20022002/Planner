@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<!-- Pictogramme MOB-17, dessin original Planner. Objet : cloche. -->
+<rect x="29" y="7" width="6" height="9" rx="3" fill="#A6CAEE" stroke="#17395C" stroke-width="2"/>
+<path d="M16 42c1.2-13 7.2-22 16-22s14.8 9 16 22z" fill="#FFFFFF" stroke="#17395C" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="12" y="39" width="40" height="8" rx="4" fill="#A6CAEE" stroke="#17395C" stroke-width="2"/>
+<circle cx="32" cy="48" r="3.4" fill="#17395C"/>
+</svg>

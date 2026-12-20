@@ -1,3 +1,4 @@
+// Rôle : routes de l'établissement (/api/etablissement) : lire publiquement l'identité et permettre à l'administration de gérer la configuration et le logo.
 import express from "express";
 import { lireDepot } from "../utils/depotFichier.js";
 import { authenticateToken, requireAdmin } from "../middleware/index.js";

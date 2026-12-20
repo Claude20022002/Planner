@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | **remise** le 2026-12-09 : déposée dans la boîte de Codex, sans lancement (limite d'usage jusqu'au 10 déc.) |
+| État | **remplacée** le 2026-12-12, jamais lancée : le travail passe à RLufwa ([iag-02-edt-09-planification-assistee](iag-02-edt-09-planification-assistee.md)) ; le contenu ci-dessous reste la consigne du lot 1 |
 | Agent | **Codex** sans éditeur (chef, 9 déc. : « IAG-02 avance en parallèle chez Codex ») |
 | Modèle recommandé | le plus fort de Codex, effort élevé : données personnelles envoyées à un fournisseur, droits, et une règle du plan qui s'inverse (réajustement automatique) |
 | Attribuée le | 2026-12-09, par le coordinateur ; accord du chef : oui, le 9 déc. au soir (réponses du chef sur IAG-02, `decisions.md`) |

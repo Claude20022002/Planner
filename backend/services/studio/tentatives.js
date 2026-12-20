@@ -5,6 +5,7 @@ import { groupesDeLEtudiant } from "../jeux/jeux.js";
 import { melanger, tirerOrdre, vueEtudiant } from "../../../shared/quiz/studio/vueEtudiant.js";
 import { bonneReponse, corriger } from "../../../shared/quiz/studio/correction.js";
 import { estExpiree, questionsDeLaSession, rendreCopie } from "./copies.js";
+import { refuserPassationQuestionnaire } from "./natureQuestionnaire.js";
 
 /**
  * Épreuve de l'étudiant (Studio quiz), sur le modèle de l'examen Cisco : une question à la fois,
@@ -19,7 +20,7 @@ const maintenant = () => new Date();
 
 const sessionParCode = async (code) => {
     const propre = String(code ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-    if (propre.length < 4 || propre.length > 8) throw new ErreurMetier("Code invalide", 400);
+    if (propre.length < 4 || propre.length > 8) throw new ErreurMetier("Code invalide", 400, "CODE_INVALIDE");
     const session = await SessionQuiz.findOne({ where: { code: propre } });
     if (!session) throw new ErreurMetier("Aucun quiz ne porte ce code", 404);
     return session;
@@ -32,7 +33,7 @@ const verifierAcces = async (user, session, { pourCommencer = false } = {}) => {
         return;
     }
     if (user?.role !== "etudiant") throw new ErreurMetier("Ce quiz est réservé aux étudiants", 403);
-    if (session.id_groupe && !(await groupesDeLEtudiant(user.id_user)).includes(session.id_groupe)) throw new ErreurMetier("Ce quiz est réservé à une autre classe", 403);
+    if (session.id_groupe && !(await groupesDeLEtudiant(user.id_user)).includes(session.id_groupe)) throw new ErreurMetier("Ce quiz est réservé à une autre classe", 403, "QUIZ_AUTRE_CLASSE");
     if (!pourCommencer) return;
     const t = maintenant();
     if (session.statut !== "ouverte") throw new ErreurMetier("Ce quiz est fermé", 409, "QUIZ_FERME");
@@ -67,6 +68,7 @@ const resumeSession = (session, copies) => ({
 /** Écran d'accueil d'un quiz rejoint par son code : consignes, temps, tentatives restantes. */
 export const rejoindre = async (user, code) => {
     const session = await sessionParCode(code);
+    refuserPassationQuestionnaire(session);
     await verifierAcces(user, session);
     return resumeSession(session, await mesCopies(user, session));
 };
@@ -79,6 +81,7 @@ export const rejoindre = async (user, code) => {
 export const commencer = async (user, idSession) => {
     const trouvee = await SessionQuiz.findByPk(Number(idSession) || 0);
     if (!trouvee) throw new ErreurMetier("Quiz introuvable", 404);
+    refuserPassationQuestionnaire(trouvee);
     if (trouvee.mode === "direct") throw new ErreurMetier("Ce quiz se joue en direct : rejoignez-le avec son code", 409, "QUIZ_EN_DIRECT");
     await verifierAcces(user, trouvee, { pourCommencer: true });
     return sequelize.transaction(async (transaction) => {

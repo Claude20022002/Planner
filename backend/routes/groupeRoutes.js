@@ -1,3 +1,4 @@
+// Rôle : routes des groupes (/api/groupes) : lire les groupes et leur arbre, puis gérer les groupes selon les droits sur la filière.
 import express from "express";
 import {
     getAllGroupes,

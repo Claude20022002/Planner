@@ -4,6 +4,7 @@ import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginA
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { Appartenir, CoursComposante, Enseignement, EnseignementEnseignant, Groupe, SupportCours } from "../../models/index.js";
 import { definirClientStudyLib, transmettreDepot } from "../../services/cours/studylib.js";
+import { cheminStockageCours } from "../../services/cours/documentsCours.js";
 
 /**
  * Espace de cours d'une classe (docs/archives/plans/espace-de-cours.md, lot E-2). La promotion a deux TD ;
@@ -141,6 +142,19 @@ describe("Espace de cours : supports d'une classe", () => {
         expect((await etu.get(`/api/supports-cours/${support.id_support}/ouvrir`)).status).toBe(404);
         expect((await client.get(`/api/supports-cours/${support.id_support}/ouvrir`)).status).toBe(200);
         await client.send("put", `/api/supports-cours/${support.id_support}`, { visible: true });
+    });
+
+    test("réglage par défaut (BIB-07a) : un support dans une section masquée garde sa référence et sa lecture par StudyLib", async () => {
+        expect(cheminStockageCours()).toBe("studylib");
+        const support = await SupportCours.findOne({ where: { titre: "Chapitre 1" } });
+        const client = await loginAs(prof);
+        await client.send("put", `/api/sections-cours/${support.id_section}`, { visible: false });
+        appelsStudyLib();
+        const ouvert = await client.get(`/api/supports-cours/${support.id_support}/ouvrir`);
+        await client.send("put", `/api/sections-cours/${support.id_section}`, { visible: true });
+        expect(ouvert.body.url).toBe(`https://fichiers.test/${support.id_document}`);
+        expect(appelsStudyLib()).toEqual([expect.objectContaining({ chemin: `/interne/documents/${support.id_document}/lien` })]);
+        expect((await support.reload()).id_document).toBe(support.id_document);
     });
 
     test("un document déposé dans un autre module est retiré de StudyLib et refusé", async () => {

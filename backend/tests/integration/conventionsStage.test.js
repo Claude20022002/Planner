@@ -224,8 +224,10 @@ describe("Voir, lister, supprimer", () => {
         const tout = await (await loginAs(admin)).get("/api/conventions-stage");
         expect(tout.body.data.length).toBeGreaterThanOrEqual(liste.body.data.length);
 
-        // Un enseignant sans responsabilité de filière n'entre pas dans la revue
-        expect((await (await loginAs(enseignant)).get("/api/conventions-stage")).status).toBe(403);
+        // Un enseignant ni responsable ni référent voit une liste vide, plus un 403
+        const vide = await (await loginAs(enseignant)).get("/api/conventions-stage");
+        expect(vide.status).toBe(200);
+        expect(vide.body.data).toEqual([]);
     });
 
     test("le filtre de statut est contrôlé", async () => {
@@ -252,5 +254,107 @@ describe("Voir, lister, supprimer", () => {
 
     test("un identifiant invalide répond 404", async () => {
         expect((await (await loginAs(admin)).get("/api/conventions-stage/abc")).status).toBe(404);
+    });
+});
+
+describe("Liste du référent (STA-05)", () => {
+    const champsSuivi = ["date_debut", "date_fin", "entreprise", "etudiant", "filiere", "id", "role_vue", "statut"];
+
+    const signerEtAssigner = async (idReferent) => {
+        const convention = await creerBrouillon();
+        await deposer(convention.id);
+        expect((await signer(convention.id, await loginAs(admin))).status).toBe(200);
+        const pose = await (await loginAs(admin)).send("post", `/api/conventions-stage/${convention.id}/referent`, {
+            referent_id_user: idReferent,
+        });
+        expect(pose.status).toBe(200);
+        return convention;
+    };
+
+    test("le référent hors filière voit sa convention, champs limités, et ne signe pas", async () => {
+        const convention = await signerEtAssigner(enseignant.id_user);
+        const session = await loginAs(enseignant);
+
+        const liste = await session.get("/api/conventions-stage");
+        expect(liste.status).toBe(200);
+        const vue = liste.body.data.find((c) => c.id === convention.id);
+        expect(vue).toMatchObject({
+            id: convention.id,
+            entreprise: "Hestim Digital",
+            etudiant: `${etudiant.prenom} ${etudiant.nom}`,
+            date_debut: "2026-03-02",
+            date_fin: "2026-08-31",
+            statut: "signee",
+            filiere: "Informatique & IA",
+            role_vue: "referent",
+        });
+        expect(Object.keys(vue).sort()).toEqual(champsSuivi);
+        expect(vue.missions).toBeUndefined();
+        expect(vue.tuteur).toBeUndefined();
+
+        const detail = await session.get(`/api/conventions-stage/${convention.id}`);
+        expect(detail.status).toBe(200);
+        expect(Object.keys(detail.body).sort()).toEqual(champsSuivi);
+        expect(detail.body.role_vue).toBe("referent");
+
+        const signature = await signer(convention.id, session);
+        expect([403, 404]).toContain(signature.status);
+        const refus = await refuser(convention.id, "Le référent ne refuse pas", session);
+        expect([403, 404]).toContain(refus.status);
+    });
+
+    test("un enseignant ni responsable ni référent : liste vide, détail 404", async () => {
+        const convention = await signerEtAssigner(enseignant.id_user);
+        const autre = await createUser("enseignant");
+        const session = await loginAs(autre);
+
+        const liste = await session.get("/api/conventions-stage");
+        expect(liste.status).toBe(200);
+        expect(liste.body.data).toEqual([]);
+
+        const absente = await session.get("/api/conventions-stage/999999");
+        const detail = await session.get(`/api/conventions-stage/${convention.id}`);
+        expect(detail.status).toBe(404);
+        expect(detail.body).toEqual(absente.body);
+    });
+
+    test("le responsable garde la présentation complète de sa filière", async () => {
+        const convention = await signerEtAssigner(enseignant.id_user);
+        const session = await loginAs(responsable);
+
+        const liste = await session.get("/api/conventions-stage");
+        expect(liste.status).toBe(200);
+        const vue = liste.body.data.find((c) => c.id === convention.id);
+        expect(vue.role_vue).toBeUndefined();
+        expect(vue.missions).toBeTruthy();
+        expect(vue.tuteur?.nom).toBe("Nadia Alaoui");
+        expect(vue.filiere).toBe("Informatique & IA");
+
+        const detail = await session.get(`/api/conventions-stage/${convention.id}`);
+        expect(detail.status).toBe(200);
+        expect(detail.body.missions).toBeTruthy();
+        expect(detail.body.tuteur?.email).toBe("n.alaoui@entreprise.ma");
+        expect(detail.body.role_vue).toBeUndefined();
+    });
+
+    test("un référent remplacé ne voit plus la convention", async () => {
+        const convention = await signerEtAssigner(enseignant.id_user);
+        const suivant = await createUser("enseignant");
+        expect(
+            (await (await loginAs(admin)).send("post", `/api/conventions-stage/${convention.id}/referent`, {
+                referent_id_user: suivant.id_user,
+            })).status
+        ).toBe(200);
+
+        const ancien = await loginAs(enseignant);
+        const liste = await ancien.get("/api/conventions-stage");
+        expect(liste.status).toBe(200);
+        expect(liste.body.data.map((c) => c.id)).not.toContain(convention.id);
+        expect((await ancien.get(`/api/conventions-stage/${convention.id}`)).status).toBe(404);
+
+        const nouveau = await loginAs(suivant);
+        const vue = (await nouveau.get(`/api/conventions-stage/${convention.id}`)).body;
+        expect(vue.role_vue).toBe("referent");
+        expect(vue.id).toBe(convention.id);
     });
 });

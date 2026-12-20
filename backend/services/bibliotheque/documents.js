@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { Cours, DocumentBibliotheque, TelechargementDocument } from "../../models/index.js";
+import { Cours, DocumentBibliotheque, SupportCours, TelechargementDocument } from "../../models/index.js";
 import { enTransaction } from "../../models/acces.js";
 import { FORME_UID } from "../../models/bibliotheque.js";
 import { ErreurMetier } from "../planning/enseignements.js";
@@ -25,9 +25,13 @@ export const statutDuDepot = (role) => (role === "etudiant" ? "en_attente" : "pu
  * pour garder l'identifiant de StudyLib ; sinon il est tiré au hasard.
  * @param {{ id_user: number, role: string }} auteur
  * @param {{ contenu: Buffer, type: string, nom: string }} fichier
+ * `ensuite(document, transaction)`, s'il est donné, écrit dans la même transaction que la ligne
+ * (le support de cours de BIB-07a) : si l'une ou l'autre échoue, rien n'est écrit et le fichier
+ * est effacé. Une clé qu'on n'a pas pu effacer est consignée pour l'exploitant.
  * @param {{ id_cours: number, type: string, titre: string, description?: string, annee_concernee?: number, portee?: string, origine?: string, uid?: string }} donnees
+ * @param {{ ensuite?: (document: object, transaction: object) => Promise<void> }} [options]
  */
-export const enregistrerDocument = async (auteur, fichier, donnees) => {
+export const enregistrerDocument = async (auteur, fichier, donnees, { ensuite } = {}) => {
     if (!ROLES_DEPOSANTS.includes(auteur?.role)) throw new ErreurMetier("Vous ne pouvez pas déposer de document dans la Bibliothèque", 403);
     const verifie = verifierDocument(fichier);
     const cours = Number.isInteger(Number(donnees.id_cours)) ? await Cours.findByPk(Number(donnees.id_cours), { attributes: ["id_cours"] }) : null;
@@ -56,9 +60,14 @@ export const enregistrerDocument = async (auteur, fichier, donnees) => {
 
     document.cle_fichier = await deposerObjet("bibliotheque", uid, verifie);
     try {
-        return await document.save();
+        if (!ensuite) return await document.save();
+        return await enTransaction(async (transaction) => {
+            await document.save({ transaction });
+            await ensuite(document, transaction);
+            return document;
+        });
     } catch (erreur) {
-        await supprimerObjet(document.cle_fichier).catch(() => {});
+        await supprimerObjet(document.cle_fichier).catch(() => console.error("BIB-07a : fichier orphelin à effacer du stockage", document.cle_fichier));
         throw erreur;
     }
 };
@@ -82,10 +91,16 @@ export const lienTelechargement = async (document, utilisateur) => {
 
 /**
  * Supprime un document pour de bon (réponse 10) : la ligne, ses notes et ses téléchargements (en
- * cascade dans la base), puis le fichier. Si le stockage refuse, rien n'est supprimé.
+ * cascade dans la base), puis le fichier. Si le stockage refuse, rien n'est supprimé. Un document
+ * qu'un support de cours référence répond 409 (BIB-07a, question 6) : la ligne est verrouillée
+ * avant de compter, comme à l'épinglage, pour qu'aucune épingle n'arrive entre les deux.
  */
 export const supprimerDocument = (document) =>
     enTransaction(async (transaction) => {
+        await DocumentBibliotheque.findOne({ where: { id_document: document.id_document }, attributes: ["id_document"], transaction, lock: transaction.LOCK.UPDATE });
+        if (await SupportCours.count({ where: { type: "document", id_document: document.uid }, transaction })) {
+            throw new ErreurMetier("Ce document est épinglé dans un cours : retirez-le d'abord du cours", 409);
+        }
         await DocumentBibliotheque.destroy({ where: { id_document: document.id_document }, transaction });
         await supprimerObjet(document.cle_fichier);
     });

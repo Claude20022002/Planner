@@ -14,6 +14,9 @@ import { codesRoles, porteesDe } from "./roles.js";
  * tableau du § 4.2. Les routes qui s'en servent viennent avec les lots c : ce fichier dit le droit, il
  * ne branche rien.
  */
+import { DROITS_EVALUATIONS } from "./droitsEvaluations.js";
+import { DROITS_DOCUMENTS } from "./droitsDocuments.js";
+
 const SYS = "admin_systeme";
 const DIR = "direction";
 const SCO = "scolarite";
@@ -38,6 +41,8 @@ const lire = (...roles) => ({ roles, ecriture: false });
 const ecrire = (...roles) => ({ roles, ecriture: true });
 
 export const DROITS = Object.freeze({
+    ...DROITS_DOCUMENTS,
+    ...DROITS_EVALUATIONS,
     // Tout compte connecté, sur lui-même (profil, notifications, agenda, appareils)
     "compte.soi": lire(...TOUS),
     "notifications.soi": ecrire(...TOUS),

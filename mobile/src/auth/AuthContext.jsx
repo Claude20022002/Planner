@@ -1,24 +1,47 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { chargerJetons, definirJetons, definirSurSessionPerdue, ErreurApi, jetonsCourants, planner } from '../api/client';
 import { desinscrireDesNotifications, inscrireSiAutorise } from '../push';
-import { viderCache } from '../cache';
-import { etatApresConnexion } from './regles';
+import { ecrireCache, lireCache, viderCache } from '../cache';
+import { definirTitulaire, restaurerTitulaire, viderApercu } from '../apercu/dossier';
+import { viderCopiesDocuments } from '../documents/fichiers';
+import { etatApresConnexion, roleDe, roleDeLaSession } from './regles';
+import { lireRefus } from '../refus/phrase';
+
+/** Rôle du dernier compte accueilli, dans le cache de l'application (`planner.cache.role`, vidé à la déconnexion). */
+const CLE_ROLE = 'role';
+
+/** Une étape de purge qui échoue n'empêche pas les suivantes (lot 13u). */
+const etape = (action) => {
+  try {
+    return Promise.resolve(action()).catch(() => {});
+  } catch {
+    return Promise.resolve();
+  }
+};
+
+/** Même chemin que la déconnexion : clés planner.cache.*, aperçu, bibliothèque. */
+const purgerTelephone = async () => {
+  await etape(() => definirTitulaire(null));
+  await etape(() => viderApercu());
+  await etape(() => viderCopiesDocuments());
+  await etape(() => viderCache());
+};
 
 /**
- * Session de l'étudiant : jetons dans le trousseau sécurisé, profil relu au démarrage (/auth/me).
- * L'application V1 est réservée aux étudiants ; un autre rôle est refusé et sa session fermée.
+ * Session de l'étudiant et de l'enseignant (MOB-02) : jetons dans le trousseau sécurisé, profil relu au démarrage (/auth/me).
+ * L'application est réservée à ces deux rôles ; un autre est refusé et sa session fermée.
  * MOB-11 : un mot de passe provisoire garde la session (état « motDePasseAChanger ») jusqu'à son
  * changement dans l'application ; un compte à double authentification saisit son code ici.
  * États : chargement · deconnecte · motDePasseAChanger · connecte.
  */
 const AuthContext = createContext(null);
 
-/** Erreur à afficher : une clé de traduction, ou le texte du serveur (règles du mot de passe). */
+/** Erreur à afficher : une clé de traduction et ses variables. */
 export class ErreurConnexion extends Error {
-  constructor(cle, texte = null) {
+  constructor(cle, variables = {}) {
     super(cle);
     this.cle = cle;
-    this.texte = texte;
+    this.variables = variables;
   }
 }
 
@@ -34,11 +57,14 @@ const fermerSession = () => planner('/auth/logout', { method: 'POST', body: { re
 export function AuthProvider({ children }) {
   const [etat, setEtat] = useState('chargement');
   const [utilisateur, setUtilisateur] = useState(null);
+  // Démarrage à froid hors réseau : le rôle gardé tient lieu de compte jusqu'à la première réponse du serveur
+  const [roleGarde, setRoleGarde] = useState(null);
 
   const oublier = useCallback(async () => {
     await definirJetons(null);
-    await viderCache();
+    await purgerTelephone();
     setUtilisateur(null);
+    setRoleGarde(null);
     setEtat('deconnecte');
   }, []);
 
@@ -51,6 +77,8 @@ export function AuthProvider({ children }) {
         await oublier();
         throw new ErreurConnexion('app.connexion.erreurRole');
       }
+      definirTitulaire(user?.id_user);
+      ecrireCache(CLE_ROLE, roleDe(user)).catch(() => {});
       setUtilisateur(user);
       setEtat(suite);
       // Les alertes ne bloquent pas l'entrée ; la première demande vient de PropositionAlertes.jsx
@@ -61,19 +89,31 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     definirSurSessionPerdue(() => {
-      viderCache();
+      purgerTelephone().catch(() => {});
       setUtilisateur(null);
+      setRoleGarde(null);
       setEtat('deconnecte');
     });
     (async () => {
       const jetons = await chargerJetons().catch(() => null);
-      if (!jetons) return setEtat('deconnecte');
+      if (!jetons) {
+        await purgerTelephone();
+        setUtilisateur(null);
+        setEtat('deconnecte');
+        return;
+      }
       try {
         const { user } = await planner('/auth/me');
         await accueillir(user).catch(() => {});
       } catch (erreur) {
         // Hors ligne : on garde la session, le cache s'affichera
-        if (erreur instanceof ErreurApi && erreur.code === 'RESEAU') setEtat('connecte');
+        if (erreur instanceof ErreurApi && erreur.code === 'RESEAU') {
+          // Le dernier compte accueilli retrouve ses copies de l'aperçu, lisibles sans réseau
+          await restaurerTitulaire();
+          const garde = await lireCache(CLE_ROLE).catch(() => null);
+          setRoleGarde(roleDeLaSession(null, garde?.donnees));
+          setEtat('connecte');
+        }
         else await oublier();
       }
     })();
@@ -129,7 +169,10 @@ export function AuthProvider({ children }) {
         await accueillir(user);
       } catch (erreur) {
         if (erreur instanceof ErreurConnexion) throw erreur;
-        if (erreur.statut === 400) throw new ErreurConnexion('app.motDePasse.refuse', erreur.message);
+        if (erreur.statut === 400) {
+          const refus = lireRefus(erreur);
+          throw new ErreurConnexion(refus?.cle ?? 'app.motDePasse.refuse', refus?.variables);
+        }
         throw erreurDeConnexion(erreur);
       }
     },
@@ -142,9 +185,11 @@ export function AuthProvider({ children }) {
     await oublier();
   }, [oublier]);
 
+  // Rôle de la session pour les écrans : celui du compte, ou celui gardé quand le serveur n'a pas répondu au démarrage
+  const role = roleDeLaSession(utilisateur, roleGarde);
   const valeur = useMemo(
-    () => ({ etat, utilisateur, connexion, verifierCode, choisirMotDePasse, deconnexion }),
-    [etat, utilisateur, connexion, verifierCode, choisirMotDePasse, deconnexion]
+    () => ({ etat, utilisateur, role, connexion, verifierCode, choisirMotDePasse, deconnexion }),
+    [etat, utilisateur, role, connexion, verifierCode, choisirMotDePasse, deconnexion]
   );
   return <AuthContext.Provider value={valeur}>{children}</AuthContext.Provider>;
 }

@@ -34,7 +34,7 @@ Pour chaque route ou service touché, répondre par une preuve (fichier:ligne, o
 - Stockage dans MinIO de l'installation de l'école (COU-02, BIB-06), **jamais** chez un tiers ; lien signé de courte durée, vers la seule origine de l'école.
 - Type vérifié **par le contenu** (signature du fichier), pas par l'extension ; taille bornée avant la lecture ; une archive se lit en flux, entrée par entrée (bombe ZIP).
 - Lisible par son auteur et le rôle qui doit le traiter, rien d'autre ; un test le prouve pour un autre étudiant, un enseignant et un compte sans droit.
-- Durée de garde fixée par le chef, purge par tâche planifiée, et un test qui la prouve.
+- Durée de garde fixée par le chef, purge par tâche planifiée, et un test qui la prouve. La durée, sa base et l'effacement (purge, anonymisation, droits des personnes) se relisent avec le skill `protection-donnees` et le registre `docs/conformite/registre-traitements.md`.
 
 ## 4. Application mobile
 

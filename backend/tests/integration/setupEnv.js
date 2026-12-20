@@ -52,6 +52,8 @@ const defaults = {
     // Annonces enseignants ouvertes dans les tests (COU-12). Le bloc « envoi fermé »
     // de annonces.test.js pose « false » le temps de vérifier la fermeture.
     ANNONCES_ENSEIGNANTS_ACTIVES: "true",
+    // Supports de cours sur StudyLib, le défaut (BIB-07a) : les tests du chemin natif le changent
+    SUPPORTS_COURS_STOCKAGE: "",
 };
 
 for (const [key, value] of Object.entries(defaults)) {

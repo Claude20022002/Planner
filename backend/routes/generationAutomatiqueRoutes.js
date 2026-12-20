@@ -1,3 +1,4 @@
+// Rôle : routes de la génération automatique (/api/generation-automatique) : lancer le calcul, suivre les sessions et gérer les snapshots.
 import express from "express";
 import {
     activerSnapshot,

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Box, Button, CircularProgress, Link, TextField, Typography } from '@mui/material';
 import { useAuth } from '../contexts/AuthContext';
 import { cheminSuivantSur } from '../utils/redirection';
+import { adresseArrivee } from '../routes/arrivee';
 import EcranPublic, { TitreEcran } from '../components/auth/EcranPublic';
 import ChampMotDePasse from '../components/auth/ChampMotDePasse';
 
@@ -49,7 +50,7 @@ export default function Connexion() {
     // Le rôle vient du compte : aucune saisie de « fonction » n'est demandée
     const role = data?.user?.role;
     if (suivant) window.location.assign(suivant);
-    else navigate(role ? '/applications' : '/');
+    else navigate(adresseArrivee(role));
   };
 
   const envoyerCode = async (event) => {

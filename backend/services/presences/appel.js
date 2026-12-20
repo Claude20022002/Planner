@@ -63,8 +63,12 @@ export const seanceOuErreur = async (id, transaction) => {
     return seance;
 };
 
-/** Enseignant principal ou co-enseignant de la séance, ou administration. */
-const peutFaireAppel = (user, seance) =>
+/**
+ * Enseignant principal ou co-enseignant de la séance, ou administration.
+ * Exportée : l'emploi du temps de l'enseignant (MOB-02) en tire `peut_appeler` par séance, plutôt
+ * que de recopier la règle dans une seconde fonction.
+ */
+export const peutFaireAppel = (user, seance) =>
     user.role === "admin" ||
     (user.role === "enseignant" &&
         (seance.id_user_enseignant === user.id_user || (seance.enseignement?.services ?? []).some((s) => s.id_user === user.id_user && s.role === "co_enseignant" && s.statut_service !== "refuse")));

@@ -60,7 +60,7 @@ function Deposer() {
   };
 
   const envoyer = async () => {
-    if (!fichier || erreur || etape) return;
+    if (!fichier || avisFichier(fichier) || etape) return;
     setErreur(null);
     setEtape('envoi');
     try {
@@ -83,6 +83,9 @@ function Deposer() {
     </Pressable>
   );
   const occupe = Boolean(etape);
+  // Seul un fichier qui ne peut pas partir (vide, trop lourd) éteint « Envoyer » ; une erreur d'envoi (réseau, refus,
+  // lecture) ne l'éteint pas : un seul appui relance avec le même fichier (recette VSC-03a, D-2)
+  const peutEnvoyer = Boolean(fichier) && !avisFichier(fichier) && !occupe;
 
   return (
     <Ecran titre={t('app.justificatifs.depot.titre')} droite={retour} espaces={false}>
@@ -125,7 +128,7 @@ function Deposer() {
           </View>
         )}
 
-        <Pressable onPress={envoyer} disabled={!fichier || Boolean(erreur) || occupe} style={[styles.bouton, (!fichier || erreur || occupe) && { opacity: 0.4 }]} accessibilityRole="button" accessibilityState={{ disabled: !fichier || Boolean(erreur) || occupe }}>
+        <Pressable onPress={envoyer} disabled={!peutEnvoyer} style={[styles.bouton, !peutEnvoyer && { opacity: 0.4 }]} accessibilityRole="button" accessibilityState={{ disabled: !peutEnvoyer }}>
           <Text style={styles.boutonTexte}>{t('app.justificatifs.depot.envoyer')}</Text>
         </Pressable>
       </ScrollView>
@@ -137,13 +140,13 @@ const useStyles = creerStyles((t) => ({
   icone: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
   titre: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 18 },
   detail: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 14, lineHeight: 20 },
-  choix: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: CIBLE_TACTILE + 4, paddingHorizontal: 14, borderRadius: t.rayons.sm, borderWidth: 1, borderColor: t.couleurs.filet },
+  choix: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: CIBLE_TACTILE + 4, paddingHorizontal: 14, borderRadius: t.rayons.md, borderWidth: 1, borderColor: t.couleurs.filet },
   choixTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 16 },
   apercu: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   vignette: { width: 72, height: 72, borderRadius: t.rayons.sm },
   statut: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   erreur: { color: t.couleurs.annule, fontFamily: t.polices.texteGras, fontSize: 14, lineHeight: 20 },
-  bouton: { marginTop: 8, minHeight: CIBLE_TACTILE + 4, alignItems: 'center', justifyContent: 'center', borderRadius: t.rayons.sm, backgroundColor: t.couleurs.accent },
+  bouton: { marginTop: 8, minHeight: CIBLE_TACTILE + 4, alignItems: 'center', justifyContent: 'center', borderRadius: t.rayons.md, backgroundColor: t.couleurs.accent },
   boutonTexte: { color: t.couleurs.surAccent, fontFamily: t.polices.panneauGras, fontSize: 16 },
   secondaire: { alignSelf: 'flex-start', minHeight: CIBLE_TACTILE, justifyContent: 'center', paddingHorizontal: 12 },
   secondaireTexte: { color: t.couleurs.accent, fontFamily: t.polices.texteGras, fontSize: 14 },

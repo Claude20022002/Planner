@@ -97,7 +97,7 @@ const ROUTES = [
     ["enseignant", "/api/services/mes-services", 2],
     ["enseignant", `/api/disponibilites/enseignant/${enseignant.id_user}`, 2],
     ["enseignant", "/api/quiz/parties/en-cours", 2],
-    ["etudiant", "/api/auth/me", 4],
+    ["etudiant", "/api/auth/me", 6], // + appartenances et année courante (filière du profil, 13 déc.)
     ["etudiant", `/api/emplois-du-temps/moi?du=${debut}&au=${finMois}`, 11],
     ["etudiant", `/api/emplois-du-temps/etudiant/${etudiant.id_user}?date_debut=${debut}&date_fin=${finMois}`, 5],
     ["etudiant", "/api/activites", 16],

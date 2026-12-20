@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<!-- Pictogramme MOB-17, dessin original Planner. Objet : cahier. -->
+<rect x="6" y="12" width="24" height="40" rx="4" fill="#FFFFFF" stroke="#17395C" stroke-width="2.5"/>
+<rect x="34" y="12" width="24" height="40" rx="4" fill="#A6CAEE" stroke="#17395C" stroke-width="2.5"/>
+<path d="M12 24h12M12 32h12M12 40h9" stroke="#A6CAEE" stroke-width="2.2" stroke-linecap="round"/>
+<g fill="none" stroke="#17395C" stroke-width="2.3" stroke-linecap="round">
+<path d="M27 18c6 0 6 8 0 8"/><path d="M27 30c6 0 6 8 0 8"/><path d="M27 42c6 0 6 8 0 8"/>
+</g>
+</svg>

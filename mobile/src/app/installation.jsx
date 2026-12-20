@@ -9,7 +9,7 @@ import { origine } from '../config';
 import { adopterIdentite } from '../ecole';
 import { nommerEcole } from '../i18n';
 import { choisirInstallation, domaineDe, issueEnSession, normaliserAdresse, verifierInstallation } from '../installation';
-import { creerStyles } from '../theme';
+import { couleurs } from '../../../shared/charte/index.js';
 
 /**
  * L'adresse saisie, ou reçue par le lien iplanner://installation?adresse=…, qui ne fait que
@@ -27,7 +27,6 @@ const lireLien = (valeur) => {
 };
 
 export default function Installation() {
-  const styles = useStyles();
   const { t } = useTranslation();
   const router = useRouter();
   const { etat } = useAuth();
@@ -95,19 +94,19 @@ export default function Installation() {
 
   if (verifiee) {
     return (
-      <EcranAcces titre={t('app.installation.confirmerTitre')}>
-        <View style={styles.ecole}>
+      <EcranAcces decor="adresse" titre={t('app.installation.confirmerTitre')}>
+        <View className="my-2 items-center gap-2">
           {verifiee.logo ? (
-            <View style={styles.cadreLogo}>
-              <Image source={{ uri: verifiee.logo }} style={styles.logo} resizeMode="contain" accessibilityIgnoresInvertColors accessibilityLabel={verifiee.nom} />
+            <View className="rounded-carte px-3 py-2" style={{ backgroundColor: couleurs.blanc }}>
+              <Image source={{ uri: verifiee.logo }} style={{ width: 200, height: 44 }} resizeMode="contain" accessibilityIgnoresInvertColors accessibilityLabel={verifiee.nom} />
             </View>
           ) : null}
-          <Text style={styles.nom}>{verifiee.nom}</Text>
-          <Text style={styles.domaine}>
+          <Text className="text-center font-gras text-2xl text-lettre">{verifiee.nom}</Text>
+          <Text className="text-center font-moyen text-base text-lettre-attenuee">
             {t('app.installation.domaine', { domaine: domaineDe(verifiee.origine) })}
           </Text>
         </View>
-        <Text style={styles.aide}>{t('app.installation.confirmerAide')}</Text>
+        <Text className="mt-2 font-texte text-sm leading-5 text-lettre-attenuee">{t('app.installation.confirmerAide')}</Text>
         <Message texte={texteErreur} erreur />
         <Bouton titre={t('app.installation.utiliser')} onPress={utiliser} envoi={envoi} />
         <Lien titre={t('app.installation.modifier')} onPress={() => { setVerifiee(null); setErreur(null); }} />
@@ -116,9 +115,11 @@ export default function Installation() {
   }
 
   return (
-    <EcranAcces titre={t('app.installation.titre')} aide={t('app.installation.aide')}>
+    <EcranAcces decor="adresse" titre={t('app.installation.titre')} aide={t('app.installation.aide')}>
       <Champ
         libelle={t('app.installation.libelle')}
+        aide={t('app.installation.exempleAide')}
+        erreur={texteErreur}
         value={saisie}
         onChangeText={(texte) => { setSaisie(texte); setErreur(null); }}
         placeholder={t('app.installation.exemple')}
@@ -132,19 +133,9 @@ export default function Installation() {
         onSubmitEditing={continuer}
         editable={!envoi}
       />
-      <Message texte={texteErreur} erreur />
       <Bouton titre={t(erreur === 'injoignable' ? 'app.installation.reessayer' : 'app.installation.continuer')} onPress={continuer} envoi={envoi} desactive={!saisie.trim()} />
       {envoi ? <Lien titre={t('app.installation.arreter')} onPress={arreter} /> : null}
       {!envoi && courante ? <Lien titre={t('app.installation.annuler')} onPress={annuler} /> : null}
     </EcranAcces>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  ecole: { alignItems: 'center', gap: 12, marginVertical: 16 },
-  cadreLogo: { backgroundColor: '#FFFFFF', borderRadius: t.rayons.md, paddingHorizontal: 14, paddingVertical: 10 },
-  logo: { width: 200, height: 44 },
-  nom: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 22, textAlign: 'center' },
-  domaine: { color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 16, textAlign: 'center' },
-  aide: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 14, lineHeight: 20 },
-}));

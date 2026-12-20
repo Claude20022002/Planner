@@ -49,6 +49,10 @@ export const composantsCharte = (j) => {
         MuiTableRow: { styleOverrides: { root: { '&.MuiTableRow-hover:hover': { backgroundColor: j.entete } } } },
         MuiTablePagination: { styleOverrides: { selectLabel: { fontSize: '0.8125rem' }, displayedRows: { fontSize: '0.8125rem' } } },
         MuiTextField: { defaultProps: { size: 'small' } },
+        // RI-18 : au toucher, champs et listes font 44 px ; à la souris, la hauteur MUI reste
+        MuiInputBase: {
+            styleOverrides: { root: { '@media (pointer: coarse)': { minHeight: 44 } } },
+        },
         MuiOutlinedInput: {
             styleOverrides: { root: { borderRadius: commande, caretColor: j.action }, notchedOutline: { borderColor: j.bord } },
         },
