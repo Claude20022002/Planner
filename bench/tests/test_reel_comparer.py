@@ -8,7 +8,7 @@ import pytest
 from bench.reel.agreger import agreger
 from bench.reel.charger import charger_instance, charger_semaine
 from bench.reel.comparer import comparer
-from bench.verifier import InputError
+from bench.verifier import InputError, verify
 
 FIXTURES = Path(__file__).resolve().parents[1] / "reel" / "fixtures"
 
@@ -35,6 +35,33 @@ def test_fautes_dures_et_souples(resultat):
                          h03_group_clash=1, h04_capacity=1, h07_room_required=1)
     assert resultat["fautes_souples"]["s01_one_campus"] == 2
     assert comparer(*semaine(2))["fautes_heritees"] == {"h07_room_required": 1}
+
+
+@pytest.mark.parametrize("salle_ombre, conflits_salle", [(2, 0), (1, 1)])
+def test_surveillance_declaree_dispensee_du_seul_conflit_enseignant(salle_ombre, conflits_salle):
+    instance, solution = semaine(2)
+    probleme = instance["problem"]
+    principale = dict(probleme["lecons"][0], epinglee=True, creneau={"id": 1}, salle={"id": 1})
+    ombre = dict(principale, id="ombre", salle={"id": salle_ombre},
+                 feuilles=[], groupes=[], groupesDirects=[])
+    tiers = dict(ombre, id="tiers", salle={"id": 3})
+    probleme["lecons"] = [principale, ombre, tiers]
+    solution["assignments"] = [
+        dict(lesson_id=l["id"], slot_id=1, room_id=l["salle"]["id"]) for l in probleme["lecons"]
+    ]
+    instance["meta"]["spec"]["surveillances"] = {"ombre": principale["id"]}
+    resultat = comparer(instance, solution)
+    assert resultat["fautes_dures"]["h02_teacher_clash"] == 2
+    assert resultat["fautes_heritees"]["h02_teacher_clash"] == 2
+    assert resultat["fautes_dures"]["h01_room_clash"] == conflits_salle
+    assert verify(instance, solution)["hard"]["h02_teacher_clash"] == 3
+
+    tiers["epinglee"] = False
+    assert not comparer(instance, solution, annonce_faisable=True)["faisable"]
+    assert comparer(instance, solution)["fautes_dures"]["h02_teacher_clash"] == 2
+    instance["meta"]["spec"]["surveillances"]["ombre"] = "inconnue"
+    with pytest.raises(InputError, match="incohérente"):
+        comparer(instance, solution)
 
 
 def test_faux_conflits_de_groupes_disjoints(resultat):

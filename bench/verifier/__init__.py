@@ -14,7 +14,7 @@ HARD_CODES = (
 DECLARED_CODES = tuple(declared.CODES.values())
 
 
-def verify(instance, solution):
+def verify(instance, solution, *, conflits_enseignants=None):
     """Retourne les compteurs bruts, les détails bornés et le coût décalé."""
     try:
         problem, slots, rooms, lessons = parse(instance, solution)
@@ -32,7 +32,9 @@ def verify(instance, solution):
         preferred, unplaced_preferred, overcapacity, avoidable = calendar.evaluate(facts, report)
     else:
         for code in HARD_CODES:
-            getattr(hard, code)(facts, report)
+            regle = (conflits_enseignants if code == "h02_teacher_clash" and conflits_enseignants is not None
+                     else getattr(hard, code))
+            regle(facts, report)
         for code in WEIGHTS:
             getattr(soft, code)(facts, report)
         overcapacity, avoidable = capacity.evaluate(facts, report)

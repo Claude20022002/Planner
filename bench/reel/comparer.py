@@ -7,7 +7,7 @@ from pathlib import Path
 
 from bench.adapters.records import canonical
 from bench.reel.charger import charger_semaine
-from bench.verifier import verify
+from bench.reel.surveillances import verifier_semaine
 from bench.verifier.capacity import capacity_limit
 from bench.verifier.facts import Facts, chronological, feuilles_de, situe
 from bench.verifier.inputs import parse
@@ -104,7 +104,7 @@ def trous(faits):
 
 def comparer(instance, solution, *, annonce_faisable=False, t_premier=None, t_meilleur=None):
     """Produit des compteurs et identifiants, sans transférer les libellés ou la réponse brute."""
-    rapport = verify(instance, solution)
+    rapport = verifier_semaine(instance, solution)
     faits = Facts(*parse(instance, solution), solution["assignments"])
     faux, par_feuille, samedis = groupes(faits)
     return dict(faisable=rapport["feasible"], partiel=rapport["partial"],
