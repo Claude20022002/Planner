@@ -8,7 +8,9 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 ## État au 20 décembre 2026, 17 h 21 (coordinateur)
 
-**Priorités du chef (17 h 05)** : pages d'accueil de chaque rôle d'abord ; le studio de planification d'après nOS, déployé seul pour les planificateurs, après l'étude du modèle d'IA ; l'application mobile pour l'école. **En cours** : **E6c en mesure sur le serveur** (CX-32 relue ; depuis 17 h 27, environ 14 h), puis [CX-33](missions/cx-33-cas-reel-avenant-3.md) (cas réel, avenant 3) ; [UIX-14a](missions/uix-14a-accueils-roles.md) (maquettes des douze accueils) chez l'agent de Cursor. **#574** (règle d'adresse IP) prête, fusion à CI verte. **À ouvrir par le chef** (agent supplémentaire) : [studio d'après nOS](missions/edt-09-studio-nos.md) (brancher `G:`), [QJE-07](missions/qje-07-etude-modele-ia.md), puis ADM-01c, UIX-14, QUA-18.
+**18 h 00** : **#574 fusionnée** (`cd74fbb0`, règle d'adresse IP du contrôle des secrets). **QJE-07 relue** (#575) : **à corriger** (Haiku ≈ 2,4 $ par école et non 2,7 $, seuil du GPU ≈ 88 écoles, pire cas des quotas ≈ 177 $ au-dessus du plafond, option Claude par Vertex ou Bedrock en Europe à ajouter) ; la méthode tient, la recommandation ne change pas.
+
+**Priorités du chef (17 h 05)** : pages d'accueil de chaque rôle d'abord ; le studio de planification d'après nOS, déployé seul pour les planificateurs, après l'étude du modèle d'IA ; l'application mobile pour l'école. **En cours** : **E6c en mesure sur le serveur** (CX-32 relue ; depuis 17 h 27, environ 14 h), puis [CX-33](missions/cx-33-cas-reel-avenant-3.md) (cas réel, avenant 3) ; [UIX-14a](missions/uix-14a-accueils-roles.md) (maquettes des douze accueils) chez l'agent de Cursor. **À ouvrir par le chef** (agent supplémentaire) : [studio d'après nOS](missions/edt-09-studio-nos.md) (brancher `G:`), puis ADM-01c, UIX-14, QUA-18.
 
 ## État au 20 décembre 2026, 16 h 55 (coordinateur)
 
@@ -815,7 +817,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [QJE-04](modules/JEU-jeux-pedagogiques.md) | Fusion de `jeux-pedagogique` et ses quatre corrections | libre | M | fait : #196 fusionnée le 18 nov. ; migration 0082 écrite, à appliquer au prochain déploiement | `jeux-pedagogique` (Alexis) |
 | [QJE-05](modules/JEU-jeux-pedagogiques.md) | Service des jeux à part, avec des gabarits | libre | L + M + M | à faire |  |
 | [QJE-06](modules/QUI-quiz.md) | Sortie complète de ClassQuiz | 2 | M | à faire, exception hors chantier accordée le 18 nov. ([sortie-classquiz](missions/sortie-classquiz.md)) |  |
-| [QJE-07](modules/IAG-ia.md) | Fournisseur d'IA en production | 3 | M | à faire |  |
+| [QJE-07](modules/IAG-ia.md) | Fournisseur d'IA en production | 3 | M | en cours : étude écrite, PR #575, à corriger (relue le 20 déc.) |  |
 | [QJE-08](modules/JEU-jeux-pedagogiques.md) | Créateurs de jeux et leur rémunération | — | — | gelé |  |
 | [QJE-09](modules/QUI-quiz.md) | Défis Linux dans un quiz | — | M | reporté |  |
 | [QJE-15](modules/JEU-jeux-pedagogiques.md) | Jeux rangés par niveau, puis par filière (site, web, mobile) | libre, exception du 18 nov. | M | en cours : plan visé (cycles, tableau, images, accroches ludiques, 27-28 nov.) ; catalogue `shared/` fait (`6cea20bf`) ; écrans mobile et site en cours ; web après #229 | #285 |

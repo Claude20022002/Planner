@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | ouverte, à remettre par le chef à l'agent de son choix |
+| État | étude écrite (`etude/qje-07-modele-ia`, PR #575) ; à corriger après la relecture du 20 déc. |
 | Agent | session Claude (ou l'agent supplémentaire du chef) |
 | Modèle recommandé | le plus capable : choix de pile, coût et loi 09-08 |
 | Attribuée le | 2026-12-20, par le coordinateur ; demande du chef du 20 déc. (« l'étude sur le modèle pour la gestion a-t-elle été faite ? notre propre modèle en local sur un serveur ? ») |
@@ -42,3 +42,4 @@ Quand tu as fini, dis-le : le coordinateur relit, puis le chef tranche.
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-20 | fiche écrite par le coordinateur | — |
+| 2026-12-20, 18 h 00 | relecture de #575 (`cf33932f`) par le coordinateur | **à corriger** : (a) Haiku ≈ 2,4 $ par école (pas 2,7 $), Sonnet partout ≈ 48 $, Opus ≈ 96 $, seuil du GEX44 ≈ 88 écoles ; (b) pire cas des quotas ≈ 177 $ par école avec les questions, au-dessus du plafond : le dire et proposer un plafond par école ; (c) ajouter Claude par Vertex AI (« eu ») ou Bedrock (Europe), à vérifier, avec le code qu'il demande ; (d) retirer ⚠ des prix d'Anthropic, confirmés. Méthode et recommandation tiennent |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | ouverte |
+| État | close : #574 fusionnée le 20 déc. (`cd74fbb0`) |
 | Agent | agent de Cursor (sans éditeur, par sa boîte) |
 | Modèle recommandé | moyen : règle courte, plan fixé ci-dessous |
 | Attribuée le | 2026-12-20, par le coordinateur ; accord du chef : oui, le 2026-12-20 (proposition 6 : ne pas réécrire l'historique, ajouter la règle) |
@@ -33,3 +33,5 @@ Tests verts, `node scripts/verifier-sensible.mjs` sans constat sur l'arbre de la
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-20 | mission remise par la boîte | — |
+| 2026-12-20 | relecture de #574 par le coordinateur (12 tests, aucun constat sur l'arbre, règle vérifiée à la main) | prête |
+| 2026-12-20, 18 h 00 | CI entièrement verte, fusion en squash | **fusionnée** (`cd74fbb0`) |
