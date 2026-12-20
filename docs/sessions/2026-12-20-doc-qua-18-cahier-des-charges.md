@@ -54,7 +54,7 @@ Révision 1.1 du cahier des charges : les résultats d'E6b (verdict du coordinat
 2. **Taille des scénarios S3 et S5** : si le banc l'écrit un jour sur `main`, E6b pourra entrer dans le tableau de dimensionnement par taille.
 3. **Le chiffre de 602 routes** donné au chef dans la question 10 venait d'un comptage à la main ; le bon est 614 (écart 7 du plan).
 4. `etat-modules.md` est produit d'après le `suivi.md` de `main` : il retarde sur la branche de coordination tant qu'elle n'est pas fusionnée.
-5. **E6c et CX-33** sont cités tels que le chef les a donnés (nombre de calculs, durées) ; le glossaire ne les définit pas encore.
+5. **E6c et CX-33** sont définis au glossaire (demande du chef du 20 déc. au soir), d'après les fiches de mission CX-32 et CX-33 et `decisions.md` de la branche de coordination (17 h 30 et 18 h 32) ; aucun nom d'école, aucune donnée du cas réel.
 
 ## Reste à faire, dans l'ordre
 
