@@ -6,6 +6,10 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 20 décembre 2026, 16 h 55 (coordinateur)
+
+**Le chef a validé les sept propositions** ([decisions.md](decisions.md), 20 déc.). **#571 fusionnée** (QJE-14b visé ; code à attribuer). **En cours** : **CX-32, E6c** chez Codex ([fiche](missions/cx-32-e6c-contre-mesure.md) ; graines 301 à 303 et ITC-2007 paires, puis 840 calculs sur le serveur, environ 14 h) ; **règle d'adresse IP** chez l'agent de Cursor ([fiche](missions/fix-verifier-sensible-ip.md)). **Sessions à ouvrir par le chef** (agent supplémentaire) : intégratrice d'ADM-01c, UIX-14, QUA-18, étude QJE-07 du modèle d'IA ([fiche](missions/qje-07-etude-modele-ia.md)). **À confirmer par le chef** : la cause du blocage des comptes de l'essai de l'APK (mot de passe provisoire, requête en lecture donnée).
+
 ## État au 20 décembre 2026, 16 h 26 (coordinateur)
 
 **MOT-14, E6b fait et jugé** ([decisions.md](decisions.md), 20 déc., 16 h 26) : 720 passages, aucune exécution invalide, **les sept critères figés sont tenus par le noyau** (360/360 résolus, 0 faute nouvelle, 0 relais, pic de 211,5 Mio, PAR10 0,97 et 0,99 de Timefold, coût médian apparié 0,55). Les 132 « invalide » de Timefold sont des plannings complets mais encore infaisables à 60 s (S3-tight avec épinglées, tout S5-tight), comptés 600 s comme le veut le protocole. **Au chef** : le passage du noyau en production. L'étape 5 de MOT-16a, qui attendait ce verdict, est libre.
