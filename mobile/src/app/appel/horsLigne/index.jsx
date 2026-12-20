@@ -21,6 +21,7 @@ import { textesEnseignant } from '../../../enseignant/textes';
 import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
 import BoutonEntete from '../../../ui/BoutonEntete';
+import EtatLecture from '../../../ui/EtatLecture';
 import Icone from '../../../ui/Icone';
 import { couleursRoue } from '../../../ui/rafraichir';
 
@@ -98,6 +99,12 @@ export default function AppelsHorsLigne() {
     }
   };
 
+  const reessayer = () => {
+    setErreur(null);
+    setLignes(null);
+    charger();
+  };
+
   const retour = (
     <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
   );
@@ -149,7 +156,7 @@ export default function AppelsHorsLigne() {
             <Text className="font-demi text-xs" style={{ color: couleurDe(couleurs, item.etat) }} maxFontSizeMultiplier={1.4}>
               {etatTexte}
             </Text>
-            {item.etat === 'brouillon' && dernier ? (
+            {item.etat === 'brouillon' && dernier && Object.keys(item.choisis ?? {}).length ? (
               <Text className="font-texte text-xs text-lettre-attenuee">{tx.horsLigne.dernierChoix(dernier)}</Text>
             ) : null}
             {item.etat === 'envoye' && item.recu_le ? (
@@ -195,7 +202,15 @@ export default function AppelsHorsLigne() {
           <Text className="font-texte text-sm leading-5 text-lettre">{tx.horsLigne.envoyeTexte}</Text>
         </View>
       ) : null}
-      {erreur ? <Message>{tx.horsLigne[erreur]}</Message> : null}
+      {erreur ? (
+        <EtatLecture
+          compact
+          etat="echec"
+          phrase={tx.horsLigne[erreur]}
+          libelleReessayer={t('app.tableau.reessayer')}
+          onReessayer={erreur === 'echec' ? reessayer : undefined}
+        />
+      ) : null}
       {sansCompte ? <Message>{tx.horsLigne.sansCompte}</Message> : null}
       {!erreur && !sansCompte && lignes === null ? <Message discret>{t('app.commun.chargement')}</Message> : null}
       {aPreparer.length ? (

@@ -1,20 +1,17 @@
 // Rôle : cycle de vie d'un appel hors ligne (MOB-08) : préparer en ligne, cocher sur le téléphone,
-// sceller, envoyer, puis conclure ; les noms sont effacés dès le reçu.
+// sceller, envoyer, puis conclure ; les noms sont effacés dès le reçu. Le coffre garde l'instantané
+// et l'ancrage client du verrou d'horloge ; le serveur juge les droits, les heures et l'état de la
+// séance. Rien n'est envoyé deux fois : le lot scellé garde son identifiant et son contenu jusqu'à la
+// réponse, et le serveur restitue le reçu d'un lot déjà appliqué.
 import { appelHorsLigneDisponible, deverrouillerAppelHorsLigne, envoyerAppelHorsLigne, preparerAppelHorsLigne } from './api';
 import { appareilHorsLigne } from './appareil';
 import * as coffre from './coffre';
-import { creerHorloge, mesurerSaisie } from './horloge';
+import { creerHorloge, mesurerSaisie, maintenantMonotone } from './horloge';
 import { uuidV4 } from './identifiants';
-import { choixAnterieurs, choixComplet, decisionApresEnvoi, lotDe, manquants } from './regles';
+import { choixAnterieurs, choixComplet, decisionApresEnvoi, lotDe, manquants, preparationExpiree } from './regles';
 
-/**
- * Cycle de vie d'un appel hors ligne (MOB-08) : préparer en ligne, cocher sur le téléphone, sceller,
- * envoyer, puis conclure. Le coffre garde l'instantané, le serveur juge les droits, les heures et
- * l'état de la séance. Rien n'est envoyé deux fois : le lot scellé garde son identifiant et son
- * contenu jusqu'à la réponse, et le serveur restitue le reçu d'un lot déjà appliqué.
- */
-
-const horlogeDe = (ligne) => creerHorloge(ligne);
+// L'ancrage client est gardé dans la ligne : sans lui, l'écart depuis le verrou vaudrait zéro à chaque mesure
+const horlogeDe = (ligne) => creerHorloge(ligne, ligne.ancre_mur ?? undefined, ligne.ancre_monotone ?? undefined);
 
 /** Le serveur a-t-il configuré le secret dédié ? Sinon le parcours en ligne et la feuille M-1 restent. */
 export const disponible = async () => Boolean((await appelHorsLigneDisponible())?.disponible);
@@ -25,7 +22,18 @@ export const preparations = async (compte) => {
   return coffre.lireToutes(compte);
 };
 
-export const preparation = (compte, id) => coffre.lire(compte, id);
+/** Lit une préparation ; une préparation échue perd ses noms et son lot dès la lecture. */
+export const preparation = async (compte, id) => {
+  const ligne = await coffre.lire(compte, id);
+  if (!ligne || !preparationExpiree(ligne.expire_le)) return ligne;
+  if (!ligne.attendus.length && !Object.keys(ligne.choisis).length && !ligne.lot) return ligne;
+  await coffre.conclure(
+    compte, id, ligne.etat,
+    { code: ligne.code, recu_le: ligne.recu_le, termine_declare_le: ligne.termine_declare_le, provenance: ligne.provenance },
+    true
+  );
+  return { ...ligne, attendus: [], choisis: {}, lot: null, fin: null };
+};
 
 /**
  * Prépare une séance : le serveur relit les droits et rend l'instantané minimal (en-tête, attendus,
@@ -35,6 +43,7 @@ export const preparer = async (compte, id) => {
   const appareil = await appareilHorsLigne();
   const reponse = await preparerAppelHorsLigne(id, { compte: String(compte), appareil });
   const maintenant = Date.now();
+  const ancre_monotone = maintenantMonotone();
   const ligne = {
     compte: String(compte),
     id: String(id),
@@ -44,6 +53,8 @@ export const preparer = async (compte, id) => {
     repere_le: Number(reponse.repere_le),
     expire_le: Number(reponse.expire_le),
     session_expire_le: Number(reponse.session_expire_le),
+    ancre_mur: maintenant,
+    ancre_monotone,
     jour: String(reponse.seance?.date ?? '').slice(0, 10),
     fuseau: reponse.fuseau ?? null,
     seance: reponse.seance ?? null,
@@ -72,7 +83,7 @@ export const rafraichir = async (compte, id) => {
   if (!ligne) return null;
   try {
     const verrou = await deverrouillerAppelHorsLigne(id, { compte: String(compte), appareil: ligne.appareil, repere: ligne.repere });
-    await coffre.majHorloge(compte, id, verrou);
+    await coffre.majHorloge(compte, id, verrou, { ancre_mur: Date.now(), ancre_monotone: maintenantMonotone() });
     return verrou;
   } catch (erreur) {
     if (erreur?.code === 'DROIT_RETIRE' || erreur?.code === 'REPERE_INDISPONIBLE') {
@@ -115,25 +126,26 @@ export const terminer = async (compte, id) => {
 /** Envoie un lot scellé. Un refus métier laisse une trace, une panne réseau laisse « en attente ». */
 export const envoyer = async (ligne) => {
   if (ligne?.etat !== 'attente' || !ligne.lot) return null;
+  let reçu;
   try {
-    const reçu = await envoyerAppelHorsLigne(ligne.id, {
+    reçu = await envoyerAppelHorsLigne(ligne.id, {
       compte: ligne.compte,
       appareil: ligne.appareil,
       repere: ligne.repere,
       ...ligne.lot,
     });
-    // Reçu stable : les noms n'ont plus à rester sur le téléphone.
-    await coffre.conclure(
-      ligne.compte, ligne.id, 'envoye',
-      { recu_le: reçu.recu_le, termine_declare_le: reçu.termine_declare_le, provenance: reçu.provenance },
-      true
-    );
-    return { etat: 'envoye', ...reçu };
   } catch (erreur) {
     const issue = decisionApresEnvoi(erreur);
-    await coffre.conclure(ligne.compte, ligne.id, issue.etat, { code: issue.code }, issue.purger);
+    await coffre.conclure(ligne.compte, ligne.id, issue.etat, { code: issue.code }, issue.purger, true);
     return { etat: issue.etat, code: issue.code };
   }
+  // Reçu stable : les noms n'ont plus à rester sur le téléphone.
+  await coffre.conclure(
+    ligne.compte, ligne.id, 'envoye',
+    { recu_le: reçu.recu_le, termine_declare_le: reçu.termine_declare_le, provenance: reçu.provenance },
+    true, true
+  );
+  return { etat: 'envoye', ...reçu };
 };
 
 /** Relance tout ce qui attend, puis purge les préparations échues. */

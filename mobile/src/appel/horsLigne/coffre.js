@@ -1,10 +1,9 @@
+// Rôle : coffre local chiffré des appels hors ligne (MOB-08) : une base SQLite par SQLCipher, dont la
+// clé vit dans le trousseau de l'appareil ; les noms des étudiants ne sont écrits nulle part ailleurs.
 import * as SQLite from 'expo-sqlite';
 import { cleDuCoffre } from './appareil';
 
 /**
- * Coffre local des appels hors ligne (MOB-08) : une base SQLite chiffrée par SQLCipher, dont la clé
- * vit dans le trousseau de l'appareil. Les noms des étudiants ne sont écrits nulle part ailleurs.
- *
  * Le chiffrement n'est pas supposé, il est vérifié : sans SQLCipher compilé (`useSQLCipher` du
  * greffon `expo-sqlite`, donc un prebuild), la base serait lisible sur l'appareil et le coffre refuse
  * de s'ouvrir. L'appel en ligne reste alors disponible, et la feuille d'appel aussi.
@@ -16,6 +15,7 @@ const HEXA = /^[0-9a-f]{64}$/;
 const COLONNES = [
   'compte', 'id', 'appareil', 'repere', 'serveur_le', 'repere_le', 'expire_le', 'session_expire_le', 'jour', 'fuseau',
   'seance', 'attendus', 'choisis', 'etat', 'lot', 'fin', 'code', 'recu_le', 'termine_declare_le', 'provenance', 'cree_le', 'modifie_le',
+  'ancre_mur', 'ancre_monotone',
 ];
 const LISTE = COLONNES.join(', ');
 const MARQUES = COLONNES.map(() => '?').join(', ');
@@ -66,6 +66,8 @@ const versLigne = (brut) =>
         repere_le: Number(brut.repere_le),
         expire_le: Number(brut.expire_le),
         session_expire_le: Number(brut.session_expire_le),
+        ancre_mur: brut.ancre_mur == null ? null : Number(brut.ancre_mur),
+        ancre_monotone: brut.ancre_monotone == null ? null : Number(brut.ancre_monotone),
         cree_le: Number(brut.cree_le),
         modifie_le: Number(brut.modifie_le),
         seance: json(brut.seance),
@@ -99,13 +101,13 @@ export const ecrire = async (ligne) => {
   await base.runAsync(`INSERT OR REPLACE INTO preparations (${LISTE}) VALUES (${MARQUES})`, valeurs);
 };
 
-/** Verrou d'horloge rafraîchi en ligne (droits relus par le serveur au même moment). */
-export const majHorloge = async (compte, id, verrou) => {
+/** Verrou d'horloge rafraîchi en ligne, avec l'instant client où il a été reçu. */
+export const majHorloge = async (compte, id, verrou, ancres = {}) => {
   const base = await ouvrir();
   await base.runAsync(
-    'UPDATE preparations SET serveur_le = ?, repere_le = ?, expire_le = ?, session_expire_le = ?, modifie_le = ? WHERE compte = ? AND id = ?',
+    'UPDATE preparations SET serveur_le = ?, repere_le = ?, expire_le = ?, session_expire_le = ?, ancre_mur = COALESCE(?, ancre_mur), ancre_monotone = COALESCE(?, ancre_monotone) WHERE compte = ? AND id = ?',
     Number(verrou.serveur_le), Number(verrou.repere_le), Number(verrou.expire_le), Number(verrou.session_expire_le),
-    Date.now(), String(compte), String(id)
+    ancres.ancre_mur ?? null, ancres.ancre_monotone ?? null, String(compte), String(id)
   );
 };
 
@@ -123,15 +125,18 @@ export const sceller = async (compte, id, lot) => {
   );
 };
 
-/** Résultat d'un envoi. `purger` efface les noms : le reçu suffit, un refus de droit les interdit. */
-export const conclure = async (compte, id, etat, champs = {}, purger = false) => {
+/**
+ * Résultat d'un envoi. `purger` efface noms, choix, lot et fin (le reçu suffit, un refus de droit les
+ * interdit) ; `siAttente` n'écrit que si le lot attend encore, pour qu'un envoi concurrent ne
+ * remplace jamais un reçu ou un refus déjà écrit.
+ */
+export const conclure = async (compte, id, etat, champs = {}, purger = false, siAttente = false) => {
   const base = await ouvrir();
-  const noms = purger ? { attendus: '[]', choisis: '{}' } : {};
+  const vider = purger ? ", attendus = '[]', choisis = '{}', lot = NULL, fin = NULL" : '';
   await base.runAsync(
-    `UPDATE preparations SET etat = ?, code = ?, recu_le = ?, termine_declare_le = ?, provenance = ?,
-       attendus = COALESCE(?, attendus), choisis = COALESCE(?, choisis), modifie_le = ? WHERE compte = ? AND id = ?`,
+    `UPDATE preparations SET etat = ?, code = ?, recu_le = ?, termine_declare_le = ?, provenance = ?${vider}, modifie_le = ? WHERE compte = ? AND id = ?${siAttente ? " AND etat = 'attente'" : ''}`,
     etat, champs.code ?? null, champs.recu_le ?? null, champs.termine_declare_le ?? null, champs.provenance ?? null,
-    noms.attendus ?? null, noms.choisis ?? null, Date.now(), String(compte), String(id)
+    Date.now(), String(compte), String(id)
   );
 };
 

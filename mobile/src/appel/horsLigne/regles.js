@@ -1,8 +1,6 @@
+// Rôle : règles pures du brouillon et du lot scellé hors ligne (MOB-08) : choix complet, contenu du
+// lot, issue d'un envoi, échéance. Aucune règle de droits n'est recopiée ici, le serveur les relit.
 /**
- * Règles du brouillon hors ligne (MOB-08) : ce qu'est un choix complet, ce que contient un lot scellé,
- * et ce que devient une préparation après une réponse du serveur. Règles pures : aucune règle de droits
- * n'est recopiée ici, le serveur les relit à chaque préparation et à chaque envoi.
- *
  * Les codes sont ceux du serveur (`backend/services/presences/horsLigne.js` et `repereHorsLigne.js`).
  */
 

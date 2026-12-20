@@ -45,6 +45,7 @@ const prep = (extra = {}) => ({
   recu_le: null,
   code: null,
   seance: seance(),
+  choisis: { 1: { statut: 'present' } },
   ...extra,
 });
 
@@ -126,7 +127,21 @@ test('sans coffre chiffré, l’écran le dit et ne propose rien à préparer', 
   mockDonnees.chargerTableau.mockResolvedValue({ seances: [seance({ id: 13 })] });
   const rendu = await monter(ecran());
   expect(simple(rendu)).toContain('L’appel hors ligne n’est pas disponible sur cette version de l’application.');
+  expect(simple(rendu)).toContain('Faites l’appel en ligne.');
   expect(simple(rendu)).not.toContain('À préparer');
+});
+
+test('une lecture en échec dit pourquoi, propose de réessayer et relit le coffre', async () => {
+  mockFile.preparations.mockRejectedValueOnce(new Error('LECTURE')).mockResolvedValue([prep()]);
+  const rendu = await monter(ecran());
+  expect(simple(rendu)).toContain('La liste des préparations n’a pas pu être lue sur ce téléphone. Réessayez.');
+  const cible = bouton(rendu, 'Réessayer');
+  expect(cible).toBeDefined();
+  await act(async () => {
+    await cible.props.onPress();
+  });
+  expect(mockFile.preparations).toHaveBeenCalledTimes(2);
+  expect(simple(rendu)).toContain('Analyse fictive');
 });
 
 test('sans compte retrouvé, l’écran invite à se reconnecter et ne lit pas le coffre', async () => {

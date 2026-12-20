@@ -1,9 +1,8 @@
+// Rôle : horloge d'une saisie hors ligne (MOB-08) : l'instant serveur reçu avec la préparation, le
+// temps écoulé depuis l'ancrage, et la mesure d'une coche. Règles pures, sans réseau ni stockage.
 import { aujourdhui } from '../../../../shared/dates.js';
 
 /**
- * Horloge d'une saisie hors ligne (MOB-08) : l'instant serveur reçu avec la préparation, le temps
- * écoulé depuis, et la mesure d'une coche. Règles pures, sans réseau ni stockage.
- *
  * Le serveur ne fait pas confiance à ces mesures, il les contrôle
  * (`backend/services/presences/repereHorsLigne.js`, `heuresValides`) : heure déclarée dans la journée
  * de la séance, jamais avant l'ancre, à moins de dix minutes de l'instant ancré. Rien ici ne prolonge
@@ -30,9 +29,14 @@ export const creerHorloge = (verrou, mur = Date.now(), monotone = maintenantMono
 
 /**
  * Temps écoulé depuis l'ancrage, à l'horloge monotone : c'est lui qui donne l'instant estimé, sinon
- * la comparaison avec l'heure déclarée ne dirait rien (une heure d'appareil fausse la suivrait).
+ * la comparaison avec l'heure déclarée ne dirait rien (une heure d'appareil fausse la suivrait). Si
+ * l'horloge monotone a redémarré avec l'application (écart négatif), l'écart mural depuis l'ancrage
+ * prend le relais ; `horlogeValide` a déjà refusé une heure murale revenue avant l'ancrage.
  */
-export const ecoule = (horloge, mur, monotone) => Math.floor(monotone - horloge.monotone);
+export const ecoule = (horloge, mur = Date.now(), monotone = maintenantMonotone()) => {
+  const monotoneEcoule = Math.floor(monotone - horloge.monotone);
+  return monotoneEcoule >= 0 ? monotoneEcoule : Math.floor(mur - horloge.mur);
+};
 
 /** Instant serveur estimé à cette mesure. */
 export const instantEstime = (horloge, mur = Date.now(), monotone = maintenantMonotone()) =>

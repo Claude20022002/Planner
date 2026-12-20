@@ -68,6 +68,12 @@ describe('horloge de saisie', () => {
     expect(mesurerSaisie(horloge, JOUR, BASE + 240_000, 5000)).toEqual({ declare: BASE + 240_000, ecoule: 65_000 });
   });
 
+  test('après un redémarrage, l écart mural reprend quand la monotone est repartie de zéro', () => {
+    const horloge = creerHorloge(verrou(), BASE, 5000);
+    // redémarrage : la monotone repart à 100 ms, une heure s'est écoulée côté mur
+    expect(mesurerSaisie(horloge, JOUR, BASE + 3600_000, 100)).toEqual({ declare: BASE + 3600_000, ecoule: 3_660_000 });
+  });
+
   test('plus de dix minutes d écart entre déclaré et estimé : refus', () => {
     const horloge = creerHorloge(verrou(), BASE, 0);
     expect(mesurerSaisie(horloge, JOUR, BASE + TOLERANCE_MS + 1000, 0)).toBeNull();

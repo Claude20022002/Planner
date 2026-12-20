@@ -19,6 +19,7 @@ import { textesEnseignant } from '../../../enseignant/textes';
 import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
 import BoutonEntete from '../../../ui/BoutonEntete';
+import EtatLecture from '../../../ui/EtatLecture';
 import confirmer from '../../../ui/confirmer';
 import Icone from '../../../ui/Icone';
 
@@ -32,11 +33,6 @@ const raisonPreparation = (erreur) => {
   return 'echec';
 };
 
-/**
- * Appel d'une séance hors ligne (MOB-08) : préparation avec du réseau, saisie sans réseau, envoi au
- * retour. Le brouillon vit dans le coffre chiffré ; l'écran ne fait qu'afficher ce que le coffre a
- * écrit, et chaque coche attend cette écriture avant de s'afficher.
- */
 export default function AppelHorsLigne() {
   const { id } = useLocalSearchParams();
   const { t, i18n } = useTranslation();
@@ -56,29 +52,27 @@ export default function AppelHorsLigne() {
   const [action, setAction] = useState(false);
   const [enAttente, setEnAttente] = useState(null);
 
-  const relire = useCallback(() => {
-    const locale = preparation(compte, cle);
-    return locale.then((l) => {
-      setLigne(l);
-      return l;
-    });
-  }, [compte, cle]);
+  const relire = useCallback(
+    () => preparation(compte, cle).then((l) => (setLigne(l), l)),
+    [compte, cle]
+  );
 
-  // Première lecture : le coffre d'abord, puis la reprise en ligne du verrou d'horloge
+  // Première lecture : le coffre d'abord, puis la reprise en ligne du verrou d'horloge ; un refus
+  // de droit ou un repère perdu purge les noms au coffre, la relecture les efface donc de l'écran
   const charger = useCallback(
     () =>
       preparation(compte, cle).then(
         (locale) => {
           setLigne(locale);
           setLecture('fait');
-          if (locale) rafraichir(compte, cle).catch(() => null);
+          if (locale) rafraichir(compte, cle).catch(() => null).then(relire).catch(() => null);
         },
         (e) => {
           setErreur(etatCoffre(e));
           setLecture('fait');
         }
       ),
-    [compte, cle]
+    [compte, cle, relire]
   );
 
   useEffect(() => {
@@ -234,7 +228,14 @@ export default function AppelHorsLigne() {
       {!idValide ? <Message>{tx.horsLigne.refus.introuvable}</Message> : null}
       {attenteLecture ? <Message discret>{t('app.commun.chargement')}</Message> : null}
       {idValide && sansCompte ? <Message>{tx.horsLigne.sansCompte}</Message> : null}
-      {erreur ? <Message>{tx.horsLigne[erreur]}</Message> : null}
+      {erreur ? (
+        <EtatLecture
+          etat="echec"
+          phrase={tx.horsLigne[erreur === 'echec' ? 'echecPreparation' : erreur]}
+          libelleReessayer={t('app.tableau.reessayer')}
+          onReessayer={erreur === 'echec' ? () => (setErreur(null), setLecture('attente'), charger()) : undefined}
+        />
+      ) : null}
       {!attenteLecture && !erreur && !sansCompte && !ligne && idValide ? (
         <View className="mx-4 mt-3 gap-3 rounded-petit bg-cellule p-4">
           <Text className="font-gras text-lg text-lettre" accessibilityRole="header">
@@ -284,7 +285,7 @@ export default function AppelHorsLigne() {
           {bouton(CloudUpload, tx.horsLigne.envoyer, () => expedier(ligne))}
         </View>
       ) : null}
-      {ligne && (expiree || etat === 'refuse') ? (
+      {ligne && (expiree || (etat === 'refuse' && ligne.code !== 'DROIT_RETIRE')) ? (
         <View className="gap-1 border-t border-filet bg-fond px-4 pt-3" style={{ paddingBottom: margeBas + 12 }}>
           {bouton(ClipboardCheck, tx.horsLigne.reprendreEnLigne, () => router.replace(`/appel/${cle}`))}
           <Appui onPress={supprimer} className="min-h-12 items-center justify-center" accessibilityRole="button" accessibilityLabel={tx.horsLigne.supprimer}>

@@ -131,6 +131,7 @@ test('terminer avec des lignes sans choix prévient sans rien sceller', async ()
 test('un brouillon complet se scelle, s’envoie aussitôt et annonce le reçu', async () => {
   mockFile.preparation
     .mockResolvedValueOnce(prep())
+    .mockResolvedValueOnce(prep())
     .mockResolvedValueOnce(prep({ etat: 'attente', lot: { lot: 'L1', fin: {}, choix: [] } }))
     .mockResolvedValueOnce(prep({ etat: 'envoye', recu_le: '2026-12-20T09:10:00.000Z' }));
   const rendu = await monter(ecran());
@@ -143,8 +144,10 @@ test('un brouillon complet se scelle, s’envoie aussitôt et annonce le reçu',
 });
 
 test('un appel scellé en attente montre son motif et « Envoyer maintenant » relance puis relit', async () => {
+  const enAttente = prep({ etat: 'attente', code: null, lot: { lot: 'L1', fin: {}, choix: [] } });
   mockFile.preparation
-    .mockResolvedValueOnce(prep({ etat: 'attente', code: null, lot: { lot: 'L1', fin: {}, choix: [] } }))
+    .mockResolvedValueOnce(enAttente)
+    .mockResolvedValueOnce(enAttente)
     .mockResolvedValueOnce(prep({ etat: 'envoye', recu_le: '2026-12-20T09:10:00.000Z' }));
   const rendu = await monter(ecran());
   const texte = simple(rendu);
@@ -152,12 +155,12 @@ test('un appel scellé en attente montre son motif et « Envoyer maintenant » r
   expect(texte).toContain('Pas de réseau : l’appel reste en attente sur ce téléphone.');
   await toucher(rendu, 'Envoyer maintenant');
   expect(mockFile.envoyer).toHaveBeenCalledWith(expect.objectContaining({ etat: 'attente' }));
-  expect(mockFile.preparation).toHaveBeenCalledTimes(2);
+  expect(mockFile.preparation).toHaveBeenCalledTimes(3);
   expect(simple(rendu)).toContain('Enregistré à');
 });
 
 test('un refus d’envoi est lu, puis « Reprendre en ligne » ouvre l’appel en ligne', async () => {
-  mockFile.preparation.mockResolvedValueOnce(prep({ etat: 'refuse', code: 'APPEL_MODIFIE' }));
+  mockFile.preparation.mockResolvedValue(prep({ etat: 'refuse', code: 'APPEL_MODIFIE' }));
   const rendu = await monter(ecran());
   expect(parRole(rendu, 'alert')).toHaveLength(1);
   expect(simple(rendu)).toContain('L’appel a changé en ligne depuis la préparation. Rien n’a été appliqué : comparez et reprenez en ligne.');
@@ -165,8 +168,28 @@ test('un refus d’envoi est lu, puis « Reprendre en ligne » ouvre l’appel e
   expect(routeur.replace).toHaveBeenLastCalledWith('/appel/12');
 });
 
+test('un retrait de droit au rafraîchissement efface les noms de l’écran', async () => {
+  mockFile.preparation
+    .mockResolvedValueOnce(prep())
+    .mockResolvedValueOnce(prep({ etat: 'refuse', code: 'DROIT_RETIRE', attendus: [], choisis: {} }));
+  const rendu = await monter(ecran());
+  await act(async () => {});
+  expect(parRole(rendu, 'alert')).toHaveLength(1);
+  expect(simple(rendu)).toContain('Vous n’avez plus le droit de faire cet appel.');
+  expect(parEtiquette(rendu, 'Ada Nom, À renseigner')).toHaveLength(0);
+});
+
+test('un retrait de droit n’affiche que l’avis, sans action de reprise ni de suppression', async () => {
+  mockFile.preparation.mockResolvedValue(prep({ etat: 'refuse', code: 'DROIT_RETIRE' }));
+  const rendu = await monter(ecran());
+  expect(parRole(rendu, 'alert')).toHaveLength(1);
+  expect(simple(rendu)).toContain('Vous n’avez plus le droit de faire cet appel. Rien n’a été appliqué : l’enseignant actuel le reprend en ligne.');
+  expect(bouton(rendu, 'Reprendre en ligne')).toBeUndefined();
+  expect(bouton(rendu, 'Supprimer de ce téléphone')).toBeUndefined();
+});
+
 test('une préparation expirée le dit, ne se termine plus et propose l’appel en ligne', async () => {
-  mockFile.preparation.mockResolvedValueOnce(prep({ expire_le: Date.now() - 1000 }));
+  mockFile.preparation.mockResolvedValue(prep({ expire_le: Date.now() - 1000 }));
   const rendu = await monter(ecran());
   expect(simple(rendu)).toContain('Cette préparation a expiré : les noms ont été effacés du téléphone.');
   expect(bouton(rendu, 'Terminer l’appel')).toBeUndefined();
@@ -176,7 +199,7 @@ test('une préparation expirée le dit, ne se termine plus et propose l’appel 
 
 test('supprimer demande confirmation, puis abandonne et revient à la liste', async () => {
   const alerte = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-  mockFile.preparation.mockResolvedValueOnce(prep({ etat: 'refuse', code: 'REFUS' }));
+  mockFile.preparation.mockResolvedValue(prep({ etat: 'refuse', code: 'REFUS' }));
   const rendu = await monter(ecran());
   await toucher(rendu, 'Supprimer de ce téléphone');
   expect(alerte).toHaveBeenCalledTimes(1);
@@ -201,7 +224,22 @@ test('sans coffre chiffré, l’écran le dit et ne propose pas de préparer', a
   mockFile.preparation.mockRejectedValueOnce(new Error('COFFRE_NON_CHIFFRE'));
   const rendu = await monter(ecran());
   expect(simple(rendu)).toContain('L’appel hors ligne n’est pas disponible sur cette version de l’application.');
+  expect(simple(rendu)).toContain('Faites l’appel en ligne.');
   expect(bouton(rendu, 'Préparer hors ligne')).toBeUndefined();
+  expect(bouton(rendu, 'Réessayer')).toBeUndefined();
+});
+
+test('une lecture en échec dit pourquoi, propose de réessayer et relit le coffre', async () => {
+  mockFile.preparation.mockRejectedValueOnce(new Error('LECTURE')).mockResolvedValue(prep());
+  const rendu = await monter(ecran());
+  expect(simple(rendu)).toContain('Cette préparation n’a pas pu être lue sur ce téléphone. Réessayez.');
+  const cible = bouton(rendu, 'Réessayer');
+  expect(cible).toBeDefined();
+  await act(async () => {
+    await cible.props.onPress();
+  });
+  expect(mockFile.preparation.mock.calls.length).toBeGreaterThanOrEqual(2);
+  expect(parEtiquette(rendu, 'Ada Nom, À renseigner')).toHaveLength(1);
 });
 
 test('sans compte retrouvé, l’écran invite à se reconnecter sans lire le coffre', async () => {

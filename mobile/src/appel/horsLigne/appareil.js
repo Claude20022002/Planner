@@ -1,11 +1,10 @@
+// Rôle : identité et clé du coffre hors ligne (MOB-08), gardées par le trousseau de l'appareil et
+// jamais recopiées dans une sauvegarde (`WHEN_UNLOCKED_THIS_DEVICE_ONLY` : lisible seulement quand le
+// téléphone est déverrouillé, et seulement sur cet appareil).
 import * as SecureStore from 'expo-secure-store';
 import { hexa, octets, uuidV4 } from './identifiants';
 
 /**
- * Identité et clé du coffre hors ligne (MOB-08), gardées par le trousseau de l'appareil et jamais
- * recopiées dans une sauvegarde (`WHEN_UNLOCKED_THIS_DEVICE_ONLY` : lisible seulement quand le
- * téléphone est déverrouillé, et seulement sur cet appareil).
- *
  * L'appareil de confiance est un UUID v4 propre à l'installation hors ligne : le serveur refuse un
  * autre format (`backend/services/presences/repereHorsLigne.js`, `UUID`) et s'en sert pour lier le
  * repère signé à cette installation. Il est distinct de l'identifiant de scan, qui n'est pas un UUID.

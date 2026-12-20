@@ -1,13 +1,16 @@
+// Rôle : aléa et identifiants du hors-ligne (MOB-08), fonctions pures vérifiables sans appareil : le
+// trousseau et la base, eux, ne le sont pas.
 /**
- * Alea et identifiants du hors-ligne (MOB-08). Rien d'autre : ces fonctions sont pures et vérifiables
- * sans appareil, alors que le trousseau et la base, eux, ne le sont pas.
+ * Rien d'autre que ces fonctions : elles servent à tirer l'appareil, la clé du coffre et le lot, qui
+ * ne doivent jamais venir d'un générateur prévisible.
  */
 
-/** Octets tirés au hasard, par la source cryptographique de la plateforme quand elle existe. */
+/** Octets tirés au hasard par la source cryptographique de la plateforme ; refus si elle manque. */
 export const octets = (taille) => {
+  const source = globalThis.crypto;
+  if (typeof source?.getRandomValues !== 'function') throw new Error('ALEA_INDISPONIBLE');
   const valeurs = new Uint8Array(taille);
-  if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(valeurs);
-  else for (let i = 0; i < taille; i += 1) valeurs[i] = Math.floor(Math.random() * 256);
+  source.getRandomValues(valeurs);
   return valeurs;
 };
 
