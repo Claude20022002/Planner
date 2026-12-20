@@ -38,7 +38,7 @@ Points forts de l'avenant : quatre temps sous « Planification » ; studio en on
 | N14 | Dédoubler : le studio répartit-il les étudiants ? | **non** : écran des groupes, rôle 4 (chef, 18 h 02) | Répondue |
 | N15 | Durée de garde des notes : fin de l'année de l'école ? | **oui** (chef, 18 h 02) | Répondue |
 | N16 | Troisième migration pour la question 46 (`groupe_reajuste` sur les demandes de report) ? | **oui** (chef, 18 h 02) | Répondue |
-| N17 | Questions ouvertes de la vision et d'EDT-09 (12, 16, 23, 29, 30, 33, 34, 37) | l'essai tient lieu de la question 16 | Au visa |
+| N17 | Questions ouvertes de la vision et d'EDT-09 (12, 16, 23, 29, 30, 33, 34, 37) : l'essai tient-il lieu de la question 16 ? | **oui** (chef, 18 h 03) ; les autres restent au visa du plan d'EDT-09 | Répondue |
 
 ## État laissé
 
@@ -48,7 +48,7 @@ Points forts de l'avenant : quatre temps sous « Planification » ; studio en on
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture du coordinateur (skill `relecture-branche`), puis visa du chef sur l'avenant et les maquettes, et réponse à N17 (N13 à N16 répondues le 20 déc. à 18 h 02).
+1. Relecture du coordinateur (skill `relecture-branche`), puis visa du chef sur l'avenant et les maquettes, (N13 à N17 répondues le 20 déc., 18 h 02 et 18 h 03).
 2. Quand le disque `G:` est rebranché : compléter le relevé hors du dépôt sur les captures et les vidéos de Whissy, corriger l'avenant là où elles le contredisent (§ 11).
 3. Reporter dans les plans visés les changements du § 6 (EDT-09, vision, IAG-02, MOT-13c, génération vue de l'utilisateur) ; écrire le plan d'accueil (N-e) et le plan court de l'installation d'essai (N-f).
 
@@ -72,9 +72,10 @@ Le relevé de nOS est hors du dépôt : travaux-planner\etudes-hors-depot\nos-st
 Fait : relevé (sans le disque G:), questions N1 à N12 répondues le 20 déc., avenant et six maquettes (30ca79e7).
 N13 à N16 répondues comme proposé (20 déc., 18 h 02 : assistant après l'essai, pas de répartition des étudiants,
 notes gardées jusqu'à la fin de l'année, migration du groupe de report acceptée).
-Reste : relecture du coordinateur, visa du chef ; réponse à N17 ; relevé sur G:\usenos quand le disque
+N17 répondue (18 h 03) : l'essai tient lieu de la question 16.
+Reste : relecture du coordinateur, visa du chef ; relevé sur G:\usenos quand le disque
 est rebranché, et corrections de l'avenant (§ 11) ; puis report des changements du § 6 dans les plans visés.
-Questions en attente : N17 (questions ouvertes de la vision et d'EDT-09).
+Questions en attente : aucune de l'avenant ; celles du plan d'EDT-09 et de la vision restent à leur visa.
 Règles : aucun code du produit ; dépôt public (aucune capture, image, vidéo ni phrase de nOS, aucune IP,
 aucune donnée réelle) ; questions avant toute supposition ; fiche de session à jour en fin de session,
 suivi.md non modifié ; jamais de git push ; aucun co-auteur Claude dans les commits ; écrire au chef en français.

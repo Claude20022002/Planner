@@ -378,7 +378,7 @@ Dans [`docs/maquettes/studio-planification/`](../../maquettes/studio-planificati
 
 ## 12. Questions de la relecture
 
-N13 à N16 ont été répondues par le chef le 20 déc. à 18 h 02, chacune comme proposé.
+N13 à N16 ont été répondues par le chef le 20 déc. à 18 h 02, N17 à 18 h 03, chacune comme proposé.
 
 | N° | Question | Réponse |
 |---|---|---|
@@ -387,11 +387,7 @@ N13 à N16 ont été répondues par le chef le 20 déc. à 18 h 02, chacune comm
 | N15 | Durée de garde des notes : jusqu'à la fin de l'année de l'école, puis effacement ? | **oui** ; une note cochée « fait » reste lisible jusque-là |
 | N16 | Report avec groupe : troisième migration (colonne `groupe_reajuste` sur les demandes de report) ? | **oui**, voie (a) du § 7 |
 
-Encore ouverte, avec sa proposition :
-
-| N° | Question | Proposition |
-|---|---|---|
-| N17 | Questions encore ouvertes des plans d'EDT-09 et de la vision (12 : modèles de contraintes ; 16 : cinq planificateurs testeurs ; 23, 29, 30, 33, 34, 37) | l'essai **tient lieu** du test de la question 16 : les testeurs sont les membres de la planification de l'école ; les autres restent au visa du plan d'EDT-09 |
+| N17 | Questions encore ouvertes des plans d'EDT-09 et de la vision (12 : modèles de contraintes ; 16 : cinq planificateurs testeurs ; 23, 29, 30, 33, 34, 37) : l'essai tient-il lieu du test de la question 16 ? | **oui** (chef, 20 déc., 18 h 03) : les testeurs sont les membres de la planification de l'école ; les autres questions restent au visa du plan d'EDT-09 |
 
 ## 13. Grille de relecture d'écran (`regles-interface.md`, § 9), pour les écrans ajoutés
 
