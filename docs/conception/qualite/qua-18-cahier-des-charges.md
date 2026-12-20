@@ -51,7 +51,7 @@ Ce qui manque et sera dit « à mesurer » : E6b (en cours le 19 déc., fin vers
 | 5 | Essai de charge | cité « à mesurer », plan à part | **Oui** : le cahier le cite ; le coordinateur ouvre son plan (EXP ou MOT) | non |
 | 6 | **Nouvelle** : `docs/SERVER_PROFILE.md` n'existe pas. Je prends `docs/recette/serveur-2026-11.md` et les limites de `docker-compose.vps.yml` comme profil du serveur. | accepter | **Accepté** | non (proposition appliquée) |
 | 7 | **Nouvelle** : le cas réel (19 déc.) et E6b ne sont pas sur `main`. Puis-je citer la ligne de 2 h 00 de `decisions.md` depuis la branche de coordination, en chiffres agrégés, avec la provenance « décision du 19 déc. » ? | oui ; si la branche est fusionnée avant mon rendu, le lien pointe sur `main` | **Accepté** | non |
-| 8 | **Nouvelle** : nom du projet dans le texte. Le dépôt dit « Planner » ; les anciens documents disent « HESTIM Planning ». | « Planner » partout ; aucun nom d'école, « l'école pilote » au besoin | **Accepté** | non |
+| 8 | **Nouvelle** : nom du projet dans le texte. Le dépôt dit « Planner » ; les anciens documents portent le nom de l'école pilote suivi de « Planning ». | « Planner » partout ; aucun nom d'école, « l'école pilote » au besoin | **Accepté** | non |
 
 ## 4. Solution
 
