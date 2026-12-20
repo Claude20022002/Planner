@@ -36,9 +36,9 @@ Tu travailles sur Planner. Ta mission : EDT-09, reprise du studio de planificati
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 puis ta fiche docs/plan/missions/edt-09-studio-nos.md (branche doc/coordination-2026-12-14-soir tant qu'elle n'est pas sur main),
 docs/conception/emploi-du-temps/studio-planification.md, docs/conception/emploi-du-temps/edt-09-studio-planification.md, docs/conception/ia/iag-02-assistant-planification.md (question 46 comprise) et la charte (shared/charte/).
-Sources de nOS sur le disque externe G:\usenos : index.html, medias.html, pages.html, captures et vidéos. Si G: n'est pas branché, arrête-toi et demande-le au chef.
+Le disque G: (captures et vidéos de nOS) n'est pas disponible pour le moment (chef, 20 déc.). Pars de l'étude 20, docs/etude-marche/20-analyse-ux-nos.md (branche etude/analyse-ux-nos, PR #447), qui décrit nOS écran par écran, et des pages publiques du site de nOS si besoin. Marque « à confirmer sur les captures » tout ce que ces sources ne montrent pas ; le relevé complet sur G:\usenos se fera quand le chef rebranchera le disque.
 Branche : etude/edt-09-studio-nos, depuis origin/main, dans le dossier ..\travaux-planner\edt-09-studio-nos.
-Fais d'abord le relevé écran par écran (hors du dépôt, travaux-planner\etudes-hors-depot\nos-studio\), puis pose tes questions au chef (numérotées, chacune avec ta proposition), puis écris l'avenant et les maquettes HTML dans le style de Planner.
+Fais d'abord le relevé écran par écran à partir de ces sources (hors du dépôt, travaux-planner\etudes-hors-depot\nos-studio\), puis pose tes questions au chef (numérotées, chacune avec ta proposition), puis écris l'avenant et les maquettes HTML dans le style de Planner.
 Dépôt public : aucune capture, vidéo, image ou phrase de nOS dans le dépôt ; aucune IP ; aucune donnée réelle d'école.
 Règles : aucun code du produit ; questions avant toute supposition ; fiche de session en fin de session ; suivi.md non modifié ; tout est commité ; jamais de git push ; aucun co-auteur Claude dans les commits ; écrire au chef en français.
 Quand tu as fini, dis-le : le coordinateur relit, puis le chef vise.
@@ -49,3 +49,4 @@ Quand tu as fini, dis-le : le coordinateur relit, puis le chef vise.
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-20 | fiche écrite par le coordinateur ; `G:` absent du poste à 17 h 10 | — |
+| 2026-12-20 | disque indisponible pour le moment (chef) : départ sur l'étude 20 et les pages publiques, relevé des captures plus tard | — |
