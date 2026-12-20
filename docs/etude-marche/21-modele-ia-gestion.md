@@ -19,9 +19,9 @@
 
 ## 1. Résumé pour le chef
 
-1. **Le coût ne justifie pas l'hébergement local.** Pour une école de taille moyenne, l'IA coûte **environ 2 à 3 $ par mois** avec Haiku 5.5 ou avec un modèle ouvert servi par un fournisseur européen, contre **184 à 232 € par mois** pour le plus petit serveur à GPU de Hetzner (loué en continu). Il faudrait environ **80 écoles** pour que le GPU égale Haiku 5.5 (§ 5).
+1. **Le coût ne justifie pas l'hébergement local.** Pour une école de taille moyenne, l'IA coûte **environ 2,4 $ par mois (≈ 2,1 €)** avec Haiku 5.5 ou avec un modèle ouvert servi par un fournisseur européen, contre **184 à 232 € par mois** pour le plus petit serveur à GPU de Hetzner (loué en continu). Il faudrait environ **80 écoles** pour que le GPU égale Haiku 5.5 (§ 5). **Le pire cas des quotas, lui, dépasse le plafond du chef** : un plafond mensuel par école est proposé (§ 5).
 2. **Le seul vrai argument pour le local est légal**, pas économique : la loi 09-08 encadre le transfert de données personnelles hors du Maroc. La règle du chef (aucune donnée d'élève, noms remplacés par des jetons) réduit fortement ce risque mais ne l'efface pas (texte libre de la phrase, § 6).
-3. **Anthropic ne propose ni région européenne ni région marocaine** pour l'API : la résidence se choisit entre `global` et `us` (documentation d'Anthropic, relevée le 20 déc.). C'est la limite de Haiku 5.5 sur la conformité. Un **fournisseur européen d'API de modèles ouverts** (Scaleway, Mistral) coûte la même chose et traite en Europe.
+3. **L'API d'Anthropic en direct ne propose ni région européenne ni région marocaine** : la résidence se choisit entre `global` et `us`, et `us` coûte **1,1 fois** le prix (documentation d'Anthropic, relevée le 20 déc.). C'est la limite de Haiku 5.5 sur la conformité. **Deux voies traitent en Europe** : un **fournisseur européen de modèles ouverts** (Scaleway, Mistral), au même coût, sans code ; ou **Claude par Amazon Bedrock (régions européennes) ou Google Vertex AI (multi-région « eu »)**, à prix de partenaire. Cette seconde voie **demande du code** (`client.js` ne sait pas s'authentifier auprès d'AWS ni de Google), et la présence de Haiku 5.5 dans ces régions reste à vérifier sur les pages officielles. Elle touche le seul argument retenu pour le local : le lieu du traitement.
 4. **Le CPU seul sur le serveur actuel est écarté** : 6,5 Gio de mémoire libres, et 3 à 7 jetons par seconde attendus, soit 45 à 100 s pour une réponse de 300 jetons (§ 4, option c).
 5. **Recommandation : option (a) d'abord, avec une sortie prête vers un fournisseur européen (a′), et le local seulement si un déclencheur légal ou commercial se produit** (§ 7). Choix du modèle par le banc de 20 demandes (annexe A), pas à l'aveugle : le dépôt n'a jamais comparé la compétence des modèles, seulement leur prix (IAG-02, question 51).
 
@@ -47,6 +47,8 @@ Le client actuel ([client.js](../../backend/services/ia/client.js)) parle déjà
 | | Option | Quoi |
 |---|---|---|
 | **a** | Fournisseur d'API, Anthropic | Haiku 5.5 (visé par Q-16 et Q-24), Sonnet 5.5 ou Opus 5.5, selon la tâche |
+| **a″** | **Claude par un partenaire** : Amazon Bedrock (régions européennes) ou Google Vertex AI (multi-région « eu ») | mêmes modèles Claude, traités en Europe ; **demande du code** (authentification AWS ou Google) |
+| **a‴** | Autres fournisseurs d'API : **OpenAI** (le modèle derrière ChatGPT), **DeepSeek**, **Google Gemini** | même mode d'emploi qu'en (a), traitement hors d'Europe sauf Vertex « eu » |
 | **a′** | Fournisseur d'API **européen** de modèles ouverts | Scaleway (« Generative APIs », France) ou Mistral : modèles Mistral Small 3.2, Qwen3, Llama 3.3, via l'interface `openai-compatible` |
 | **b** | Modèle ouvert sur **un serveur à nous avec GPU loué** | Hetzner GEX44 (20 Go) ou GEX130 (48 Go), en continu ; ou GPU à l'heure (Scaleway L4, L40S) |
 | **c** | Modèle ouvert sur **processeur seul**, serveur actuel | llama.cpp, modèle de 3 à 8 milliards de paramètres |
@@ -60,15 +62,45 @@ Toutes les données externes ont été relevées **le 20 décembre 2026** par re
 
 | Modèle | Entrée ($/M jetons) | Sortie ($/M jetons) | Source |
 |---|---|---|---|
-| Haiku 5.5 (demande ≤ 100 000 jetons) | **0,10** | **0,50** | [Anthropic, grille de novembre 2026, citée dans 13-offre § 13.3](../archives/plans/planner-multi-etablissements/13-offre-et-exploitation.md) ; recoupé le 20 déc. par [apidog](https://apidog.com/blog/claude-haiku-5-5-pricing/) et [techenclave](https://techenclave.com/news/items/claude-haiku-5-5-launches-with-0-10-input-pricing-for-shorter-prompts) ⚠ (relevés tiers ; la page officielle n'a pas pu être lue) |
-| Haiku 5.5 au-delà de 100 000 jetons | 0,50 | 2,50 | mêmes sources ⚠ ; un relevé dit que le tarif haut s'applique à **toute** la demande. **Sans objet pour nous** : U2 envoie 40 000 jetons |
+| Haiku 5.5 (demande ≤ 100 000 jetons) | **0,10** | **0,50** | [Anthropic, grille de novembre 2026, citée dans 13-offre § 13.3](../archives/plans/planner-multi-etablissements/13-offre-et-exploitation.md) ; recoupé le 20 déc. par [apidog](https://apidog.com/blog/claude-haiku-5-5-pricing/) et [techenclave](https://techenclave.com/news/items/claude-haiku-5-5-launches-with-0-10-input-pricing-for-shorter-prompts) ; **prix d'Anthropic confirmés par le coordinateur (20 déc.)** |
+| Haiku 5.5 au-delà de 100 000 jetons | 0,50 | 2,50 | mêmes sources, confirmées ; un relevé dit que le tarif haut s'applique à **toute** la demande. **Sans objet pour nous** : U2 envoie 40 000 jetons |
 | Sonnet 5.5 | 2 | 10 | IAG-02, question 51 (grille d'Anthropic, novembre 2026) |
 | Opus 5.5 | 4 | 20 | idem |
 
 - **Délai de réponse** : non sourcé, **à mesurer** au banc. La conception prévoit un indicateur après 1 s et un arrêt possible ; le client coupe à 90 s (`IA_DELAI_MS`).
 - **Exploitation** : aucune (le client existe). Dépendance : un compte, une clé de serveur, un contrat annuel.
-- **Où traite Anthropic** : l'API a deux réglages, `inference_geo` (`global` par défaut, ou `us`) et la région de stockage de l'espace de travail (`us` seulement aujourd'hui) ([documentation d'Anthropic, relevée le 20 déc.](https://platform.claude.com/docs/en/manage-claude/data-residency)). **Aucune option Europe ni Maroc.** La non-conservation des données (« zero data retention ») dépend d'un accord conclu avec Anthropic : à demander.
+- **Où traite Anthropic** : l'API a deux réglages, `inference_geo` (`global` par défaut, ou `us`) et la région de stockage de l'espace de travail (`us` seulement aujourd'hui) ([documentation d'Anthropic, relevée le 20 déc.](https://platform.claude.com/docs/en/manage-claude/data-residency)). **Aucune option Europe ni Maroc en direct.** Le réglage `inference_geo: "us"` coûte **1,1 fois** le prix standard sur toutes les catégories de jetons (Claude 4.6 et suivants, même page, relevée le 20 déc.). La non-conservation des données (« zero data retention ») dépend d'un accord conclu avec Anthropic : à demander.
 - **Ce qui reste chez l'école** : tout, sauf la phrase envoyée.
+
+### Option a″ : Claude par Amazon Bedrock ou Google Vertex AI
+
+| Voie | Prix Haiku 5.5 ($/M jetons, entrée / sortie) | Source |
+|---|---|---|
+| Amazon Bedrock, préfixe `eu.` (profil d'inférence des régions européennes, dont Francfort) | **0,11 / 0,55** (≈ **+10 %**) | agrégateurs tiers : [futureagi](https://futureagi.com/models/bedrock/eu-anthropic-claude-haiku-5-5/), [requesty](https://www.requesty.ai/models/bedrock/claude-haiku-5-5-eu-west-2) ⚠ |
+| Amazon Bedrock, sans préfixe régional | 0,10 / 0,50 | idem ⚠ |
+| Google Vertex AI | 0,10 / 0,50 ; **tarif de la multi-région « eu » non trouvé** | agrégateurs tiers ⚠ |
+
+- **Aucune page officielle d'AWS ni de Google n'a été lue pour Haiku 5.5** : sa disponibilité en Europe est indiquée par des agrégateurs, **à vérifier avant toute décision**. Coût estimé via Bedrock EU : **≈ 2,65 $ (≈ 2,3 €)** par école et par mois, soit 10 % de plus que l'API directe.
+- **Ce que cela change** : le traitement reste en Europe avec les **modèles Claude**, donc sans repasser par un modèle ouvert dont le français et l'arabe sont à mesurer. C'est l'option qui touche le plus directement l'argument du local.
+- **Ce que cela coûte en travail** : `client.js` n'a que deux familles (`anthropic`, `openai-compatible`) et ne sait pas signer les appels AWS ni s'authentifier auprès de Google : **un code à écrire** (nouvelle famille de fournisseur, gestion de clés ou de comptes de service), donc un plan court à valider (**sécurité** : la clé reste celle du serveur). Un compte AWS ou Google Cloud, un contrat et une facturation supplémentaires.
+- **Délai** et **exploitation** : comme (a), à mesurer.
+- **Où traite le partenaire** : régions européennes ; reste un transfert hors du Maroc (§ 6).
+
+### Option a‴ : OpenAI (ChatGPT), DeepSeek, Google Gemini
+
+ChatGPT est l'application grand public ; ce qu'on brancherait est l'**API d'OpenAI**. Tous ces prix sont **à vérifier sur les pages officielles** (relevés de recherche du 20 déc.).
+
+| Modèle | Entrée ($/M) | Sortie ($/M) | Source et réserve |
+|---|---|---|---|
+| OpenAI **GPT-6 Luna** (le petit modèle) | 0,10 | 0,50 | [The New Stack, 22 sept. 2026](https://thenewstack.io/gpt-5-6-api-price-cuts/) ⚠ : les sources se contredisent sur le prix de lancement (GPT-5.6 Luna : 0,20 / 1,20 le 30 juil.) ; GPT-6 Sol 2 / 10 |
+| **DeepSeek V4.1 Flash**, heures creuses | 0,15 | 0,60 | [Tencent Cloud](https://www.tencentcloud.com/document/product/1300/78937), [Puter](https://developer.puter.com/tutorials/deepseek-api-pricing/) ⚠ |
+| DeepSeek V4.1 Flash, heures pleines | 0,30 | 1,20 | idem ⚠ (heures pleines de 07 h à 11 h au Maroc, [13-offre § 13.3](../archives/plans/planner-multi-etablissements/13-offre-et-exploitation.md)) |
+| Google **Gemini 3.1 Flash-Lite** | 0,25 | 1,50 | [macaron.im](https://macaron.im/blog/gemini-flash-lite-pricing) ⚠ (relevé tiers ; le prix du 3.5 n'a pas été trouvé) |
+
+- **Coût** (jetons de l'école de référence, sans majoration de +30 %, propre aux Claude) : **GPT-6 Luna ≈ 1,9 $**, **DeepSeek ≈ 2,5 $ (creuses) à 5,0 $ (pleines)**, **Gemini 3.1 Flash-Lite ≈ 5,1 $** par école et par mois : tous sous le plafond du chef et du même ordre que Haiku 5.5. **Le prix ne départage pas**.
+- **Qualité** : aucune mesure ici ; je n'ai trouvé **aucun classement du français ni de l'arabe** pour ces modèles. Ils entrent au banc.
+- **Loi 09-08** : **OpenAI et Google** traitent hors d'Europe par défaut (Google propose l'Europe par Vertex AI, option a″). **DeepSeek est l'option la plus risquée** : les données partent sur les serveurs de DeepSeek, opérateur chinois, **lieu exact non confirmé**, et le projet l'avait déjà relevé (13-offre § 13.3). **À écarter pour une école réelle, surtout avec des mineurs**, quelle que soit sa qualité ; **à garder seulement comme point de comparaison au banc**, avec des demandes fictives.
+- **Exploitation** : GPT et DeepSeek parlent l'interface `openai-compatible` que le client connaît : **aucun code**. Gemini en direct a sa propre interface : un code serait à écrire, sauf passage par son interface compatible OpenAI (non vérifiée).
 
 ### Option a′ : API européenne de modèles ouverts
 
@@ -118,10 +150,14 @@ Un modèle local (b) pour U4 et pour tout texte libre de U1, l'API (a ou a′) p
 
 | Option | 1 école | 3 écoles | 10 écoles | Dans le plafond du chef (50 € / 200 €) ? |
 |---|---|---|---|---|
-| **a. Haiku 5.5** | **≈ 2,7 $** | ≈ 8 $ | ≈ 27 $ | **oui, très largement** |
-| a. Sonnet 5.5 partout (20 × Haiku) | ≈ 54 $ (≈ 47 €) | ≈ 162 $ | ≈ 540 $ (≈ 470 €) | **à la limite** pour 1 école, **non** pour 10 |
-| a. Opus 5.5 partout (40 × Haiku) | ≈ 107 $ | ≈ 320 $ | ≈ 1 070 $ | non |
-| a. **Mixte** : Sonnet 5.5 pour U1 seul, Haiku pour le reste | ≈ 10 $ | ≈ 30 $ | ≈ 100 $ | oui |
+| **a. Haiku 5.5** | **≈ 2,4 $ (≈ 2,1 €)** | ≈ 7 $ | ≈ 24 $ | **oui, très largement** |
+| a. Sonnet 5.5 partout (20 × Haiku) | ≈ 48 $ (≈ 42 €) | ≈ 145 $ | ≈ 480 $ (≈ 420 €) | **à la limite** pour 1 école, **non** pour 10 |
+| a. Opus 5.5 partout (40 × Haiku) | ≈ 96 $ (≈ 84 €) | ≈ 290 $ | ≈ 960 $ | non |
+| a. **Mixte** : Sonnet 5.5 pour U1 seul, Haiku pour le reste | ≈ 10 $ | ≈ 29 $ | ≈ 98 $ | oui |
+| a‴. OpenAI GPT-6 Luna (⚠) | ≈ 1,9 $ | ≈ 6 $ | ≈ 19 $ | oui |
+| a‴. DeepSeek V4.1 Flash (creuses / pleines, ⚠) | ≈ 2,5 à 5,0 $ | ≈ 7,5 à 15 $ | ≈ 25 à 50 $ | oui, **mais exclu pour des raisons légales** |
+| a‴. Gemini 3.1 Flash-Lite (⚠) | ≈ 5,1 $ | ≈ 15 $ | ≈ 51 $ | oui |
+| **a″. Haiku 5.5 par Bedrock EU** (+ 10 %, ⚠) | ≈ 2,65 $ | ≈ 8 $ | ≈ 27 $ | oui (prix de partenaire à vérifier) |
 | **a′. Mistral Small 3.2 (Scaleway)** | **≈ 2,1 €** | ≈ 6,3 € | ≈ 21 € | **oui** |
 | a′. Llama 3.3 70B (Scaleway) | ≈ 10,4 € | ≈ 31 € | ≈ 104 € | oui |
 | a′. Qwen3-235B (Scaleway) | ≈ 11,3 € | ≈ 34 € | ≈ 113 € | oui |
@@ -131,9 +167,13 @@ Un modèle local (b) pour U4 et pour tout texte libre de U1, l'API (a ou a′) p
 | b. Scaleway L40S en heures ouvrées | ≈ 246 € | idem | idem | non |
 | **c. CPU, serveur actuel** | 0 € | 0 € | 0 € | **oui, mais inutilisable** (§ 4) |
 
-**Où le local rattrape l'API** : GEX44 (184 €) ÷ coût par école de Haiku 5.5 (≈ 2,3 €) ≈ **80 écoles** ; ÷ Mistral Small 3.2 (2,1 €) ≈ **88 écoles** ; ÷ Llama 3.3 70B (10,4 €) ≈ **18 écoles**, mais le GEX44 ne fait pas tourner un 70 B. **À 10 écoles, le coût seul ne justifie jamais le local.**
+**Où le local rattrape l'API** : GEX44 (184 €) ÷ coût par école de Haiku 5.5 (≈ 2,1 €) ≈ **88 écoles** ; ÷ Mistral Small 3.2 (2,1 €) ≈ **88 écoles** aussi ; ÷ Llama 3.3 70B (10,4 €) ≈ **18 écoles**, mais le GEX44 ne fait pas tourner un 70 B. **À 10 écoles, le coût seul ne justifie jamais le local.**
 
-**Sensibilité** : si le volume réel est **10 fois** celui de H, Haiku reste à ≈ 27 $ par école. Les quotas de l'application (20 quiz et 100 questions par jour et par enseignant) bornent le pire cas : 40 enseignants × 20 quiz × 22 jours × 0,0078 $ ≈ **137 $ par mois et par école**, atteint seulement en abus.
+**Sensibilité** : si le volume réel est **10 fois** celui de H, Haiku 5.5 reste à ≈ 24 $ par école (≈ 21 €).
+
+**Pire cas des quotas** : les quotas de l'application sont **par enseignant et par jour** et **séparés par nature** (`iaGeneration.js:23` : 20 quiz, 100 questions). Si les 40 enseignants les épuisent chaque jour ouvré (22 jours) : quiz 40 × 20 × 22 × 0,0078 $ ≈ **137 $** ; questions 40 × 100 × 22 × 0,00097 $ ≈ **85 $** ; **total ≈ 222 $ (≈ 193 €) par école et par mois, soit près de quatre fois le plafond de 50 €**. C'est un abus, non un usage attendu, mais **les quotas par jour ne bornent pas le coût mensuel de l'école**. (Le chiffre de 177 $ du coordinateur n'est pas reproduit par ce calcul ; le détail est donné pour que chacun le refasse.)
+
+**Proposition au chef : un plafond mensuel par école.** Une **enveloppe en dollars par école et par mois**, comptée à partir des jetons déjà enregistrés (`UsageIaQuiz`), qui **coupe l'IA de l'école** (U1 à U3) au plafond et prévient l'administrateur à 80 %. Valeur proposée : **10 € par mois**, soit environ 5 fois le coût de référence et un cinquième du plafond de 50 € ; le chef la règle. Elle prolonge l'enveloppe de 0,41 MAD par compte actif de [13-offre § 13.4](../archives/plans/planner-multi-etablissements/13-offre-et-exploitation.md) (≈ 12 $ pour 300 comptes à 1 $ = 10 MAD, hypothèse du même document). **Elle demande du code** (compteur et coupure) : un plan court à écrire et à valider, hors de cette étude.
 
 ## 6. Loi 09-08 et transfert hors du Maroc
 
@@ -147,15 +187,18 @@ Un modèle local (b) pour U4 et pour tout texte libre de U1, l'API (a ou a′) p
 | Option | Où part la phrase | Autorisation de la CNDP probable ? |
 |---|---|---|
 | a (Anthropic) | États-Unis ou « global », **sans choix européen** | **à demander à un juriste** : on ne maîtrise pas le lieu |
+| a″ (Claude par Bedrock EU ou Vertex « eu ») | Europe | à demander, comme a′ ; **mêmes modèles Claude** qu'en (a) |
+| a‴ (OpenAI, Google en direct) | États-Unis ou hors d'Europe | **à demander à un juriste**, comme a |
+| a‴ (DeepSeek) | serveurs de DeepSeek, **lieu non confirmé**, opérateur chinois | **à écarter** pour une école réelle |
 | a′ (Scaleway, Mistral) | Europe (France) | à demander : l'Europe est plus simple à défendre, mais ce n'est pas le Maroc |
 | b, c (nous) | **notre serveur**, dans le pays choisi | **pas de transfert** si le serveur est au Maroc ; un serveur en Europe est lui aussi hors du Maroc |
 
 ## 7. Recommandation au chef
 
-**Retenir l'option a pour démarrer, avec l'option a′ prête, et laisser le local en réserve avec des déclencheurs écrits.**
+**Retenir l'option a pour démarrer, avec la sortie vers l'Europe prête (a′ sans code, a″ avec un code à écrire), et laisser le local en réserve avec des déclencheurs écrits.**
 
-1. **Maintenant (aucun développement)** : Haiku 5.5 (famille `anthropic`) pour U1, U2 et U3, comme le visent Q-16 et Q-24, **sous la règle « aucune donnée d'élève »** que le chef vient de confirmer (Q2). Coût ≈ 2,7 $ par école et par mois.
-2. **Avant de figer le modèle** : **le banc de 20 demandes** (annexe A), rejoué **par le chef** sur Haiku 5.5, Sonnet 5.5, Mistral Small 3.2 et Qwen3 (Scaleway) : compte jetable, **demandes fictives seulement**, 4 modèles × 20 demandes ≈ **quelques centimes**. Le chef choisit sur les chiffres (qualité, délai, coût). Si Haiku 5.5 échoue sur le français ou sur le JSON, Sonnet 5.5 pour U1 seul (≈ 10 $ par école).
+1. **Maintenant (aucun développement)** : Haiku 5.5 (famille `anthropic`) pour U1, U2 et U3, comme le visent Q-16 et Q-24, **sous la règle « aucune donnée d'élève »** que le chef vient de confirmer (Q2). Coût ≈ 2,4 $ par école et par mois.
+2. **Avant de figer le modèle** : **le banc de 20 demandes** (annexe A), rejoué **par le chef** sur Haiku 5.5, Sonnet 5.5, Mistral Small 3.2 et Qwen3 (Scaleway), plus GPT-6 Luna et DeepSeek V4.1 Flash pour comparaison : compte jetable, **demandes fictives seulement**, 6 modèles × 20 demandes ≈ **quelques centimes**. Le chef choisit sur les chiffres (qualité, délai, coût). Si Haiku 5.5 échoue sur le français ou sur le JSON, Sonnet 5.5 pour U1 seul (≈ 10 $ par école).
 3. **Écartés** : le CPU sur le serveur actuel (mémoire, vitesse, décision du 11 nov.) ; Sonnet 5.5 ou Opus 5.5 **partout** (à la limite du plafond dès 1 école, très au-dessus à 10) ; un GPU **en continu** avant plusieurs dizaines d'écoles (80 écoles pour égaler Haiku 5.5).
 4. **Condition à lever avant le pilote** : le juriste de C-1 répond à **trois questions** : (i) un envoi de phrases pseudonymisées vers un fournisseur étranger est-il un transfert de données personnelles ? (ii) si oui, l'Europe est-elle acceptable avec clauses types, ou faut-il l'autorisation de la CNDP ? (iii) la mention de santé dans un texte libre suffit-elle à nous y soumettre ? **Sans réponse, U1 reste éteint par école** (QJE-16).
 5. **Déclencheurs du local (b), écrits d'avance** : (A) le juriste répond « autorisation de la CNDP obligatoire » **et** le délai ou le refus bloque une école ; (B) le tuteur (QJE-13) est décidé ; (C) une école exige le traitement sur site ; (D) plus de ≈ 18 écoles sur un modèle de 70 Md (§ 5). Tant qu'aucun ne joue, **aucun achat**.
@@ -171,7 +214,7 @@ Un modèle local (b) pour U4 et pour tout texte libre de U1, l'API (a ou a′) p
 ## 8. Ce que l'étude ne dit pas
 
 - **Aucune mesure de qualité ni de délai** : les colonnes du banc sont vides (Q4). Les chiffres de vitesse viennent de relevés tiers sur d'autres machines.
-- **Aucun prix officiel lu directement** pour Anthropic, Scaleway, Mistral et RunPod : tous viennent de résultats de recherche, marqués ⚠. À revérifier sur les pages officielles au moment de signer.
+- **Aucun prix officiel lu directement** pour Scaleway, Mistral, RunPod, Bedrock et Vertex : **ceux d'Anthropic sont confirmés par le coordinateur (20 déc.)** ; les autres viennent de résultats de recherche, marqués ⚠. À revérifier sur les pages officielles au moment de signer.
 - **Les volumes sont des hypothèses (H)** : les vrais viendront de la mesure de l'étape 3 d'IAG-02 et de la table `UsageIaQuiz`.
 - **Pas d'avis juridique**.
 - **L'« aide à la gestion »** (U5) n'a ni plan ni code : la chiffrer demande de la définir.
@@ -215,11 +258,13 @@ Un modèle local (b) pour U4 et pour tout texte libre de U1, l'API (a ou a′) p
 | Sonnet 5.5 | à mesurer | | | | | | |
 | Mistral Small 3.2 (Scaleway) | à mesurer | | | | | | |
 | Qwen3 (Scaleway) | à mesurer | | | | | | |
+| OpenAI GPT-6 Luna (comparaison) | à mesurer | | | | | | |
+| DeepSeek V4.1 Flash (comparaison, **demandes fictives seulement**) | à mesurer | | | | | | |
 | Qwen3 8B, GPU loué (étape 1 du plan local) | à mesurer | | | | | | |
 
 ## Annexe B · Sources (relevées le 20 décembre 2026)
 
 - Dépôt : `backend/services/ia/client.js`, `backend/.env.example` (variables `IA_*`), `docs/conception/ia/iag-02-assistant-planification.md` (questions 38, 48, 51, § 4), `docs/plan/decisions.md` (Q-16 et Q-24, ligne du 15 nov. sur Ollama, QUA-17 du 11 déc.), `docs/recette/serveur-2026-11.md`, `docs/archives/plans/planner-multi-etablissements/13-offre-et-exploitation.md` § 13.3.
-- Prix et modèles : [apidog](https://apidog.com/blog/claude-haiku-5-5-pricing/), [techenclave](https://techenclave.com/news/items/claude-haiku-5-5-launches-with-0-10-input-pricing-for-shorter-prompts), [Anthropic, résidence des données](https://platform.claude.com/docs/en/manage-claude/data-residency), [Scaleway, model as a service](https://scaleway.com/en/pricing/model-as-a-service), [Scaleway, GPU](https://scaleway.com/en/pricing/gpu), [Mistral](https://mistral.ai/pricing/api/), [Hetzner GPU](https://www.hetzner.com/gpu), [Hetzner, ajustement des prix](https://docs.hetzner.com/general/infrastructure-and-availability/price-adjustment/), [RunPod](https://docs.runpod.io/serverless/pricing).
+- Prix et modèles : [apidog](https://apidog.com/blog/claude-haiku-5-5-pricing/), [techenclave](https://techenclave.com/news/items/claude-haiku-5-5-launches-with-0-10-input-pricing-for-shorter-prompts), [Anthropic, résidence des données](https://platform.claude.com/docs/en/manage-claude/data-residency), [Scaleway, model as a service](https://scaleway.com/en/pricing/model-as-a-service), [Scaleway, GPU](https://scaleway.com/en/pricing/gpu), [Mistral](https://mistral.ai/pricing/api/), [The New Stack (OpenAI)](https://thenewstack.io/gpt-5-6-api-price-cuts/), [Tencent Cloud (DeepSeek)](https://www.tencentcloud.com/document/product/1300/78937), [macaron.im (Gemini)](https://macaron.im/blog/gemini-flash-lite-pricing), [futureagi (Bedrock EU)](https://futureagi.com/models/bedrock/eu-anthropic-claude-haiku-5-5/), [Hetzner GPU](https://www.hetzner.com/gpu), [Hetzner, ajustement des prix](https://docs.hetzner.com/general/infrastructure-and-availability/price-adjustment/), [RunPod](https://docs.runpod.io/serverless/pricing).
 - Performance : [HELM Arabic](https://crfm.stanford.edu/2025/12/18/helm-arabic.html), [willitrunai, Qwen3 8B sur RTX 4000 Ada](https://willitrunai.com/can-run/qwen-3-8b-on-rtx-4000-ada-20gb), [dev.to, CPU à 4 cœurs](https://dev.to/manoir_yantai_f22f01340f0/-running-llms-on-cpu-in-2026-real-benchmarks-from-a-4-core-xeon-server-a-4-57c6).
 - Loi 09-08 : [CMS](https://cms.law/fr/mar/legal-updates/flash-info-maroc-etat-des-lieux-de-la-protection-des-donnees-a-caractere-personnel-au-maroc-loi-n-09-08), [Upsilon](https://upsilon-consulting.com/transfert-international-donnees-personnelles-maroc/), [CNDP](https://www.cndp.ma/rgpd/) ; texte officiel : portail du ministère de la Justice (adala.justice.gov.ma), **non lu**.
