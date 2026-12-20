@@ -113,10 +113,13 @@ function Table(t)
   for i = 1, n do
     t.colspecs[i] = { t.colspecs[i][1], poids[i] / total }
   end
-  return t
+  -- Dans une cellule, tout code en ligne peut se couper : une colonne étroite ne doit pas déborder.
+  -- (codeSecable est global, défini plus bas, appelé à l'exécution)
+  return t:walk({ Code = function(c) return codeSecable(c.text) end })
 end
 
--- Un code en ligne long (chemin de fichier) peut se couper après « / », « - », « _ » et « . ».
+-- Un code en ligne long (chemin de fichier), ou tout code dans un tableau, peut se couper après
+-- « / », « - », « _ », « . » et « : », et entre une minuscule et une majuscule.
 local function echapper(s)
   s = s:gsub("[\\{}$&#^_%%~]", function(c)
     if c == "\\" then return "\\textbackslash{}" end
@@ -127,9 +130,14 @@ local function echapper(s)
   return s
 end
 
+function codeSecable(texte)
+  local s = echapper(texte)
+  s = s:gsub("([/%-%.:])", "%1\\allowbreak{}"):gsub("(\\_)", "%1\\allowbreak{}")
+  s = s:gsub("(%l)(%u)", "%1\\allowbreak{}%2")
+  return pandoc.RawInline("latex", "{\\small\\texttt{" .. s .. "}}")
+end
+
 function Code(c)
   if #c.text < 24 then return c end
-  local s = echapper(c.text)
-  s = s:gsub("([/%-%.])", "%1\\allowbreak{}"):gsub("(\\_)", "%1\\allowbreak{}")
-  return pandoc.RawInline("latex", "{\\small\\texttt{" .. s .. "}}")
+  return codeSecable(c.text)
 end

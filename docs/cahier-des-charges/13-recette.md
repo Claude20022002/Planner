@@ -34,6 +34,7 @@ Un parcours écrit sans être lancé coûte des allers-retours : tout parcours e
 | Supervision | alerte de panne simulée en moins de 5 minutes | `docs/recette/essais-supervision.md` |
 | Mise à jour avec retour arrière | l'ancienne image revient en une commande | `DEPLOIEMENT.md` |
 | Solveur sur le serveur de référence | six calculs de recette résolus avant la campagne E6b | 19 déc. : six lignes résolues |
+| Moteur du solveur (E6b) | les sept critères gelés le 5 déc., sur 720 calculs | 20 déc. : les sept tenus par le noyau (partie 9) ; contre-mesure sur les instances scellées à faire avant la bascule |
 
 ## Les mesures d'exigences et leur état
 

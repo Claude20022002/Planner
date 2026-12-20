@@ -35,6 +35,7 @@ if (-not $Xelatex) {
 
 # 1. Contrôles : liens, neutralité, chiffres de la partie 9
 Executer 'etat-modules.mjs' { node (Join-Path $Ici 'etat-modules.mjs') }
+Executer 'routes-api.mjs' { node (Join-Path $Ici 'routes-api.mjs') }
 Executer 'verifier.mjs' { node (Join-Path $Ici 'verifier.mjs') }
 
 # 2. Version et date
@@ -77,6 +78,8 @@ $fichiers = @(Get-ChildItem $Ici -Filter *.md | Where-Object { $_.Name -match '^
 # Le tableau de l'état des modules (produit par etat-modules.mjs) suit la partie 6
 $i6 = [array]::FindIndex($fichiers, [Predicate[string]]{ param($n) $n.StartsWith('06-') })
 if ($i6 -ge 0) { $fichiers = $fichiers[0..$i6] + 'etat-modules.md' + $fichiers[($i6 + 1)..($fichiers.Count - 1)] }
+# La table des routes (produite par routes-api.mjs) clôt l'annexe D, dernière section de A-annexes.md
+$fichiers += 'routes-api.md'
 $racineDocker = ($Racine -replace '\\', '/')
 Executer 'pandoc' {
   docker run --rm -v "${racineDocker}:/repo" -w /repo/docs/cahier-des-charges $ImagePandoc `

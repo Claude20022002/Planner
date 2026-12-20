@@ -2,7 +2,8 @@
 /**
  * Rôle : contrôles du cahier des charges (QUA-18), lancés avant chaque génération du PDF.
  *  1. tout lien ou image relatif pointe un fichier qui existe ;
- *  2. le dépôt est public : aucune adresse IP, aucun nom d'école pilote, aucun fichier de terrain ;
+ *  2. le dépôt est public : aucune adresse IP, aucun nom d'école pilote, aucun fichier de terrain
+ *     (dans les parties et dans les deux tableaux produits, etat-modules.md et routes-api.md) ;
  *  3. la somme des limites mémoire écrite en partie 9 est celle de deploy/vps/docker-compose.vps.yml ;
  *  4. chaque tableau « Provenance » de la partie 9 a toutes ses cellules remplies.
  * Lancement : node verifier.mjs (depuis n'importe quel dossier). Code de sortie 1 au premier écart.
@@ -14,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 const dossier = path.dirname(fileURLToPath(import.meta.url));
 const racine = path.resolve(dossier, '..', '..');
 const erreurs = [];
-const fichiers = fs.readdirSync(dossier).filter((f) => /^(\d\d|A)-.*\.md$/.test(f)).sort();
+const fichiers = fs.readdirSync(dossier).filter((f) => /^((\d\d|A)-.*|etat-modules|routes-api)\.md$/.test(f)).sort();
 
 // Motifs interdits : adresses IPv4 (hors boucle locale), école pilote (mêmes motifs que scripts/verifier-neutre.mjs),
 // dossier de terrain, chemins de poste.

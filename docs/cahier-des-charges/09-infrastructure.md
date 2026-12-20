@@ -93,7 +93,7 @@ Deux conséquences de conception :
 
 ## Mesures du solveur
 
-Le solveur est le composant qui demande le plus de calcul. Quatre séries existent.
+Le solveur est le composant qui demande le plus de calcul. Quatre séries existent ; seule E6b a tourné sur le serveur de référence.
 
 ### Série MOT-02 (21 nov.) : supérieur sur deux campus
 
@@ -132,10 +132,35 @@ Un semestre réel de 18 semaines, rejoué avec les deux moteurs (Timefold et le 
 
 Le planning de l'école, pris comme référence, compte 8 685 minutes de trous, 103 séances sans salle, 70 conflits de classe et 67 dépassements de capacité (à lire avec les réserves du rapport interne). Quinze leçons d'examen épinglées portent des fautes héritées (45 d'enseignant, 7 de salle) que la référence et les deux moteurs conservent. **Seul recul** : une classe a deux fois plus de trous avec les deux moteurs (840 minutes contre environ 410). Le banc tournait sur un poste, pas sur le serveur de référence.
 
-### E6a et E6b
+### E6a et E6b : les deux moteurs sur le serveur de référence
 
-- **E6a (fait)** : la mesure est préparée sans être lancée ; elle fixe le protocole, la grille et les seuils, gelés par le chef le 5 décembre.
-- **E6b (en cours le 19 déc.)** : 720 calculs sur le serveur de référence, jeu vérifié (120 témoins sur 120) ; la recette préalable de six calculs sur le serveur a donné six lignes résolues. Tout changement des services voisins pendant la campagne invalide la mesure. **Résultats : à mesurer** tant que le coordinateur ne les a pas lus ; ils entreront à la version 1.1.
+- **E6a (fait)** : la mesure est préparée sans être lancée ; elle fixe le protocole, la grille et les seuils, gelés par le chef le 5 décembre (`bench/tasks/E6-PROTOCOLE.md`, révision `e2a37cba`, sur la branche d'étude du moteur).
+- **E6b (fait)** : la campagne a tourné sur le serveur de référence le 19 décembre, de 7 h 21 à 20 h 19 (heure du serveur) ; le coordinateur en a rendu le verdict le 20 décembre, contre le protocole gelé et **sans changer les seuils** (`docs/plan/decisions.md`, ligne du 20 déc., 16 h 26).
+
+**La grille.** 120 instances synthétiques de développement : deux scénarios (S3 et S5), deux tensions (facile et serrée), trois graines (201 à 203), deux profils de règles (`core`, `full`) et cinq cas de séances figées d'avance (aucune, saine, collision de salle, indisponibilité, salle hors liste ; les trois derniers portent chacun une faute héritée voulue). Chaque instance est calculée trois fois par chaque moteur : **720 calculs, 360 paires**.
+
+**Les conditions.** Les deux moteurs reçoivent la même instance, un seul fil de recherche et le même budget de **60 s**. Chaque calcul part d'un conteneur neuf de la même image, plafonné à 2 processeurs et 1 Gio, sur deux cœurs réservés au banc ; l'ordre des moteurs alterne d'une paire à l'autre. Les services voisins n'ont pas été touchés pendant la campagne. **Aucune exécution invalide** : une seule image, un seul hôte, une seule révision sans modification locale, budget demandé et accepté partout, moteur demandé égal au moteur utilisé, aucun doublon, aucun arrêt externe, aucune erreur.
+
+| Critère gelé | Seuil | Noyau | Timefold | Provenance |
+|---|---|---|---|---|
+| Complétude (calculs résolus) | au moins 95 % par profil, et au moins le taux de Timefold | 180 sur 180 dans chaque profil (100 %) | 58 à 75 %, selon la strate | mesuré, serveur de référence, 19 déc. |
+| Planning utilisable quand Timefold en rend un | aucun témoin vide ou inutilisable | 0 sur 228 paires | sans objet | mesuré, idem |
+| Fautes nouvelles | 0 faute dure, 0 référence invalide, 0 séance figée déplacée | 0, 0 et 0 | sans objet | mesuré, idem |
+| Fautes héritées | publiées à part | gardées à l'identique (une par cas de collision, d'indisponibilité et de salle hors liste) | gardées à l'identique | mesuré, idem |
+| Relais vers Timefold | 0 | 0 | sans objet | mesuré, idem |
+| Mémoire | pic sous 1 024 Mio, aucun arrêt pour manque de mémoire | pic au plus 211,5 Mio (maximum relevé de la campagne), 0 arrêt | non détaillé dans le verdict | mesuré, idem |
+| Temps : PAR10 médian, rapporté à celui de Timefold | au plus 1,10 | 0,970 (`core`) et 0,994 (`full`) | 1 (référence) | mesuré, idem |
+| Temps : P95 du PAR10 | publié | 60,3 s | 600 s | mesuré, idem |
+| Temps de la première solution faisable (médiane) | publié | 0,5 à 0,6 s | 9 à 10 s | mesuré, idem |
+| Qualité : paires résolues des deux côtés | publiée | 114 par profil | 114 par profil | mesuré, idem |
+| Qualité : niveau moyen | au moins 95 % des paires au niveau de Timefold ou mieux | 0 dans toutes les paires (100 %) | 0 | mesuré, idem |
+| Qualité : coût médian apparié, `(C noyau + 1) / (C Timefold + 1)` | au plus 1,10 | 0,555 (`core`) et 0,549 (`full`), aucune paire au-dessus de 1 | 1 (référence) | mesuré, idem |
+
+Le **PAR10** compte un calcul résolu à sa durée, et tout autre résultat (échec, résultat partiel ou invalide, expiration, relais) à dix fois la limite, soit 600 s : il pénalise un moteur qui échoue au lieu de l'ignorer. Le P95 du noyau (60,3 s) est voisin du budget demandé de 60 s.
+
+**Les sept critères sont tenus par le noyau.** Les 132 calculs de Timefold classés « invalides » ne sont pas une panne du banc : au bout de 60 s sur un fil, Timefold rend un planning complet mais encore infaisable (de 1 à 29 fautes dures selon son propre score, que le vérificateur recompte exactement) ; sur les cas serrés qu'il résout, sa première solution faisable arrive en 45 s de médiane, et jamais sur le scénario S5 serré. Le protocole les compte 600 s.
+
+**Portée, et ce qui reste avant la production.** E6b porte sur des cas **synthétiques** de développement. Elle ne dit rien de la taille d'une école réelle et n'entre donc pas dans le tableau de dimensionnement ci-dessous. Le chef a demandé le 20 décembre une **contre-mesure** sur les instances encore scellées (graines 301 à 303 et jeu public ITC-2007, instances paires), avec les mêmes seuils. Le passage du noyau en production (Timefold gardé en relais) est **une décision du chef**, prise après le verdict de cette contre-mesure. Le serveur de référence fait tourner le solveur avec une limite de 640 Mio : le pic relevé pendant E6b, 211,5 Mio au plus, y tient (*calculé* : 211,5 sur 640, soit un tiers de la limite).
 
 ## Dimensionnement par taille d'école
 
@@ -150,17 +175,20 @@ C'est la question que pose un directeur : « quel serveur pour mon école ? ». 
 | Collège de 600 élèves (EP-10) | cible : moins de 10 min | à mesurer | à mesurer | à mesurer |
 | 20 000 étudiants, jeu simplifié | non résolu en 600 s | 195 à 260 Mio | à mesurer | mesuré, poste, 15 nov. |
 
+Les mesures d'E6b ne figurent pas dans ce tableau : leurs instances sont synthétiques, et leur taille en élèves n'est pas écrite dans le dépôt principal (voir plus haut).
+
 **L'essai de charge** (nombre d'utilisateurs simultanés par taille d'école, sur le serveur de référence) est la mesure qui manque pour remplir la colonne « Utilisateurs simultanés ». Il n'a pas encore de plan ; le coordinateur l'ouvrira (EXP ou MOT). Le cahier le cite ici comme mesure attendue et sera mis à jour quand ses chiffres existeront.
 
 ## Hypothèse de travail, à confirmer
 
-**Hypothèse, non démontrée** : une installation d'une école du supérieur tient sur le serveur de référence (4 cœurs, 7,6 Gio), car la somme des plafonds de mémoire (4,1 Gio) y tient et les pics mesurés du solveur (260 Mio au plus) sont très en dessous de sa limite. Elle reste à confirmer par E6b, par la mesure de la consommation réelle des conteneurs et par l'essai de charge. **Aucun niveau de service ne s'engage sur cette hypothèse.**
+**Hypothèse, non démontrée** : une installation d'une école du supérieur tient sur le serveur de référence (4 cœurs, 7,6 Gio), car la somme des plafonds de mémoire (4,1 Gio) y tient et les pics mesurés du solveur (260 Mio au plus sur un poste, 211,5 Mio au plus pendant E6b, sur le serveur de référence) sont très en dessous de sa limite. E6b confirme la part du solveur, sur des cas synthétiques et **un calcul à la fois**. L'hypothèse reste à confirmer par la mesure de la consommation réelle des conteneurs et par l'essai de charge. **Aucun niveau de service ne s'engage sur cette hypothèse.**
 
 ## Ce qui reste à mesurer
 
 | Mesure | Pourquoi | Qui l'ouvre | État |
 |---|---|---|---|
-| Résultats d'E6b sur le serveur | confirmer le choix du moteur et les seuils sur la machine de référence | coordinateur | en cours le 19 déc. |
+| Contre-mesure d'E6 sur les instances scellées (graines 301 à 303, ITC-2007) | confirmer E6b hors du jeu de développement, avant la bascule du noyau | coordinateur (MOT-14), demande du chef du 20 déc. | à mesurer |
+| Plusieurs calculs du solveur en même temps sur le serveur | E6b en mesure un seul à la fois | à planifier (avec l'essai de charge) | à mesurer |
 | Consommation réelle de chaque conteneur, au repos et en charge | passer du plafond à l'usage | à planifier | à mesurer |
 | Essai de charge : utilisateurs simultanés par taille d'école | colonne vide du tableau de dimensionnement | coordinateur (plan EXP ou MOT) | sans plan |
 | Mesure de D-01 à 200 bases (PLA-06) | taille et coût d'une base par école | fonction PLA-06 | à faire |

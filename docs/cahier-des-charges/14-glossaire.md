@@ -12,7 +12,7 @@
 | Coordinateur | session désignée par le chef pour répartir, suivre et relire le travail |
 | D-01 | décision d'architecture : une base de données par école |
 | DSI | direction des systèmes d'information d'une école |
-| E6a, E6b | mesure du solveur : E6a la prépare, E6b la joue sur le serveur de référence |
+| E6a, E6b | mesure du solveur : E6a la prépare, E6b la joue sur le serveur de référence (720 calculs, 19 déc.) |
 | EP | exigence produit (EP-1 à EP-19) |
 | Fonction | unité de travail du plan (identifiant `MOT-03`), une branche, une revue |
 | Fiche de session | compte rendu écrit à la fin de chaque session de travail, avec son prompt de reprise |
@@ -21,6 +21,7 @@
 | MOT-02, MOT-10 | mesure du solveur ; cible de grande échelle |
 | Module | ensemble de fonctions d'un domaine (code de trois lettres) ; peut être activé par école |
 | Noyau | moteur de planification autonome, comparé à Timefold |
+| PAR10 | temps d'un calcul résolu, ou dix fois la limite (600 s) pour tout autre résultat ; sa médiane compare deux moteurs sans ignorer leurs échecs |
 | Pilote | première école du supérieur, sur sa propre installation |
 | PRD | document qui décrit le produit rôle par rôle |
 | Profil pédagogique | jeu de réglages du moteur selon le niveau (primaire, collège, lycée, formation, université) |

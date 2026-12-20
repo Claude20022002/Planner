@@ -9,6 +9,7 @@ Fonction QUA-18 ([plan visé le 19 déc. 2026](../conception/qualite/qua-18-cahi
 | `00-revisions.md` | version courante et tableau des révisions |
 | `01-contexte.md` à `14-glossaire.md`, `A-annexes.md` | les quatorze parties et les annexes |
 | `etat-modules.md` | état des fonctions par module, **produit** par `etat-modules.mjs` à partir de `docs/plan/suivi.md` |
+| `routes-api.md` | annexe D, routes de l'API par fichier, **produite** par `routes-api.mjs` à partir de `backend/routes/` |
 | `generer.ps1` | la chaîne complète, jusqu'au PDF |
 | `verifier.mjs` | contrôles : liens, neutralité, somme des limites mémoire, provenance des chiffres |
 | `figures.mjs`, `gabarit/` | extraction des diagrammes, filtre pandoc, préambule LaTeX |
@@ -27,7 +28,7 @@ La première génération télécharge les deux images (environ 1,5 Go) et peut 
 ## Corriger le cahier
 
 1. Modifier le fichier de la partie. Les diagrammes sont des blocs ` ```mermaid ` suivis d'une ligne `*Figure N.M — légende.*` ; GitHub les affiche tels quels.
-2. Mettre à jour `etat-modules.md` : `node docs/cahier-des-charges/etat-modules.mjs`.
+2. Mettre à jour les deux tableaux produits : `node docs/cahier-des-charges/etat-modules.mjs` et `node docs/cahier-des-charges/routes-api.mjs` (`generer.ps1` les lance aussi).
 3. `node docs/cahier-des-charges/verifier.mjs`. Il refuse une adresse IP, un nom d'école, un lien cassé, une somme de mémoire qui ne suit pas `deploy/vps/docker-compose.vps.yml`, une cellule « Provenance » vide.
 4. Ajouter une ligne au tableau de `00-revisions.md`. Pour une version publiée : nouveau numéro dans « Version courante », puis le chef pose la marque `doc-cdc-V<numéro>` et joint le PDF.
 
