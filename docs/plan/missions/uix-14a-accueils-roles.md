@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | ouverte |
+| État | **close, remplacée** par les maquettes du plan UIX-14 visé le 20 déc. ; branche `doc/uix-14a-accueils-roles` gardée en local, non poussée |
 | Agent | agent de Cursor (par sa boîte), après la règle d'adresse IP |
 | Modèle recommandé | le plus fort de Cursor : douze écrans à tirer des tâches de chaque rôle |
 | Attribuée le | 2026-12-20, par le coordinateur ; demande du chef du 20 déc. (17 h 05) : « fais d'abord les pages d'accueil de chaque rôle pour que l'on puisse les corriger » |
@@ -33,3 +33,5 @@ Le message déposé dans `boites\cursor\entree\` (sujet `uix-14a-accueils`).
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-20 | fiche écrite ; envoi après la règle d'adresse IP | — |
+| 2026-12-20, 17 h 27 | rapport de l'agent de Cursor : 13 pages, 10 questions, contrôles verts (`a6415e70`) | — |
+| 2026-12-20, 18 h 05 | le coordinateur clôt la mission : doublon des maquettes d'UIX-14 (visé par le chef le même jour) ; propositions 3, 4 et 5 contraires au plan visé (Q7 : seulement ce qui existe ; Q12 : la direction garde deux blocs). Erreur de coordination : mission écrite sans voir que la session UIX-14 faisait ses maquettes | **close** |

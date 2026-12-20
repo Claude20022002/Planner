@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | ouverte, pas encore remise |
+| État | plan visé par le chef le 20 déc. ; relu le 20 déc. : quatre retouches avant la PR |
 | Agent | une session Claude à ouvrir (VS Code) |
 | Modèle recommandé | Opus 5.5 (ou Fable 5.2) : conception large, douze rôles, et elle conditionne les portails |
 | Attribuée le | 18 déc. 2026, par le coordinateur ; **décision du chef** : 18 déc., 23 h 54 (« Concevoir UIX-14 maintenant »), [decisions.md](../decisions.md) |
@@ -72,3 +72,4 @@ Quand le plan est écrit, dis-le : le coordinateur le relit, puis le chef le vis
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 18 déc., 23 h 58 | fiche écrite | — |
+| 20 déc., 18 h 05 | relecture de `2160c3b0` par le coordinateur | **à corriger** (texte seul) : (1) fichier de module, ligne UIX-14 : état « visé par le chef le 20 déc. », plus « à relire puis à viser » ; (2) § 3.2 : titre « Validées au visa du 20 déc. » ; (3) § 12, ligne 00 : la grille montre **huit** tuiles (quatre en propre, quatre en lecture seule), pas quatre ; (4) ligne « Remplace » : lien vers l'étiquette `archive/uix-14-modules-applications` du dépôt `Claude20022002/Planner`. Fond conforme : périmètre, douze rôles, quatre blocs au plus, tout élément du tableau actuel placé (§ 4.4, § 4.6), aucune migration, routes de lecture renvoyées à leurs modules (§ 6), neutralité et contrôle des secrets verts. Modèle : Sonnet 5.5 au lieu d'Opus 5.5 ou Fable 5.2, sans effet visible |
