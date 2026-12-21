@@ -195,7 +195,8 @@ describe("Services : proposition, co-enseignement, réponse, charge", () => {
 
         const surF = await clients.admin.get(`/api/enseignements/${enseignement.id_enseignement}/candidats`);
         expect(surF.body.map((c) => c.id_user)).not.toEqual(expect.arrayContaining([permanent.id_user]));
-        expect((await clients.responsable.get(`/api/enseignements/${autre.id_enseignement}/candidats`)).status).toBe(403);
+        // R124 : 404 hors portée (annexe d'ADM-01, lot c2a)
+        expect((await clients.responsable.get(`/api/enseignements/${autre.id_enseignement}/candidats`)).status).toBe(404);
     });
 
     test("la liste des enseignements montre les services", async () => {
@@ -223,11 +224,11 @@ describe("Responsable de filière : préparation limitée à sa filière", () =>
         const ailleurs = await clients.responsable.send("post", "/api/cours", {
             code_cours: "GGG-NEW", nom_cours: "Intrus", niveau: "4ème année", volume_horaire: 10, type_cours: "TD", semestre: "S7", id_filiere: filiereG.filiere.id_filiere,
         });
-        expect(ailleurs.status).toBe(403);
+        expect(ailleurs.status).toBe(404); // R62 : PED, 404 hors portée (annexe d'ADM-01)
         const groupeAilleurs = await clients.responsable.send("put", `/api/groupes/${filiereG.promo.id_groupe}`, { effectif: 1 });
-        expect(groupeAilleurs.status).toBe(403);
+        expect(groupeAilleurs.status).toBe(404); // R199 : PED, 404 hors portée (annexe d'ADM-01)
         const deplacement = await clients.responsable.send("put", `/api/cours/${chezLui.body.cours.id_cours}`, { id_filiere: filiereG.filiere.id_filiere });
-        expect(deplacement.status).toBe(403);
+        expect(deplacement.status).toBe(404); // R63 : la destination hors portée, 404 (annexe d'ADM-01)
     });
 
     test("enseignements : il ne voit et ne gère que ceux de sa filière", async () => {
@@ -236,13 +237,13 @@ describe("Responsable de filière : préparation limitée à sa filière", () =>
         expect(new Set(liste.body.map((e) => e.composante.cours.id_filiere))).toEqual(new Set([filiereF.filiere.id_filiere]));
 
         const sansFiliere = await clients.responsable.send("post", "/api/enseignements/generer", { id_periode: periode.id_periode });
-        expect(sansFiliere.status).toBe(403);
+        expect(sansFiliere.status).toBe(404); // R119 : sans filière, une portée bornée ne couvre pas l'école (404 hors portée)
         const saFiliere = await clients.responsable.send("post", "/api/enseignements/generer", { id_periode: periode.id_periode, id_filiere: filiereF.filiere.id_filiere });
         expect([200, 201]).toContain(saFiliere.status);
 
         const autre = await enseignementDe(clients.admin, filiereG);
         const proposer = await clients.responsable.send("post", `/api/enseignements/${autre.id_enseignement}/enseignants`, { id_user: permanent.id_user });
-        expect(proposer.status).toBe(403);
+        expect(proposer.status).toBe(404); // R125 : 404 hors portée (annexe d'ADM-01)
     });
 
     test("un enseignant qui n'est responsable de rien n'accède pas à la préparation", async () => {
