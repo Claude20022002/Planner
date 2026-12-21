@@ -105,3 +105,16 @@ Pas de push, aucun co-auteur, fiche de session à la fin de chaque étape.
 ### Agent de Cursor
 
 Rien dans la vague 1 avant la première fin d'étape : il reçoit alors la relecture croisée de la branche, par sa boîte.
+
+## 8. Code d'écran : les guides du web moderne (chef, 21 déc.)
+
+Règle pour **tout agent** (session Claude, Codex, agent de Cursor) dès qu'une étape écrit dans `frontend/` (HTML, CSS, JavaScript du navigateur) :
+
+1. **Avant d'écrire le code d'un écran**, l'agent lit les guides du web moderne qui s'appliquent : le guide de la discipline (accessibilité, CSS, HTML, JavaScript, formulaires, performance, sécurité), puis celui du cas (glisser, dialogue, popover, focus, tableau, mouvement réduit, annonce d'un état…).
+   - **Session Claude** : skill `modern-web-guidance` (recherche, puis `retrieve`).
+   - **Codex et agent de Cursor** : copie locale, hors du dépôt, `travaux-planner\references-design\modern-web-guidance\` : `INDEX.md` (un guide par ligne), puis les fichiers de `guides\`. Le bac à sable de Codex n'a pas de réseau : il ne lance pas `npx`.
+2. **Ordre de priorité** : le plan visé, puis `docs/plan/regles-interface.md` (RI-01 à RI-60), puis `DESIGN.md`, puis les guides. Un guide qui contredit une règle de Planner ne s'applique pas ; **un désaccord est une question au coordinateur**, jamais un choix seul. Pas de nouvelle dépendance (polyfill compris) sans l'accord du chef.
+3. **Rapport de fin d'étape** : une ligne « Guides du web moderne : <guides lus> ; appliqués ; écarts et leur raison ».
+4. **Relecture** : Cursor (relecture croisée) et le coordinateur vérifient cette ligne et l'application des guides cités, en plus de la grille du § 9 de `regles-interface.md`.
+
+Le code du serveur, les scripts et les tests n'en relèvent pas.
