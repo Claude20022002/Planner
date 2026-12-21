@@ -40,15 +40,15 @@
 | `backend/routes/notificationRoutes.js` | la garde de `PATCH /lire` |
 | `backend/tests/integration/offresStageLecture.test.js` (nouveau ; `offresStage.test.js` a déjà 242 lignes) | les tests du § 4 |
 | `backend/tests/integration/notifications.test.js` | test de régression de A059 |
-| `backend/tests/habilitations/matrice.test.js` | le nouveau droit, s'il y est énuméré |
+| `backend/tests/habilitations/matrice.test.js` | `stages.offres.lire` dans la liste des noms à trois segments admis (contrôle de nommage) |
 
 Aucune migration, aucun changement du site ni de l'application mobile.
 
 ## 4. Tests (régression d'abord : chaque test échoue sur `d0bbd691`)
 
-1. `PATCH /api/notifications/lire` sans session, corps valide : **401**, plus jamais 500 ; avec session : inchangé (marque les siennes, ignore celles d'un autre compte).
+1. `PATCH /api/notifications/lire` sans session, corps valide, par une requête qui franchit le contrôle CSRF global (`app.js`, monté avant les routes : il reste en place et garde son 403 pour un navigateur sans jeton) : **401**, plus jamais 500 ; avec session : inchangé (marque les siennes, ignore celles d'un autre compte).
 2. Liste et détail des offres pour un compte **DIR seul**, **PLN seul**, **VIE seul** : 403 `DROIT_REQUIS`.
-3. **SCO** : la liste contient brouillons et offres de toutes les filières ; le détail d'un brouillon répond 200.
+3. **SCO** : la liste contient brouillons et offres de toutes les filières ; le détail d'un brouillon répond 200. Ce test est un **contrôle de compatibilité** : il passe déjà sur `d0bbd691` et doit rester vert ; c'est la seule exception à « chaque test échoue sur `d0bbd691` » (précision du coordinateur, 21 déc., 15 h 04, sur la remarque de Codex).
 4. **ENS responsable** de la filière A : la liste contient les offres de A (brouillons compris), ses propres offres et les offres sans filière publiées ; jamais un brouillon de la filière B ni un brouillon sans filière ; détail de ces brouillons : 404.
 5. **ENS non responsable**, sans offre écrite : liste vide ; détail : 404.
 6. **ETU** et **SYS** : inchangés (les tests existants de `offresStage.test.js` passent sans retouche).
