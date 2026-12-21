@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio · Règles et ajouts (maquette EDT-09)</title>
+<link rel="stylesheet" href="commun.css">
+<style>
+/* Onglet Règles : règles lues en phrases, effet, réajustement ; les trois ajouts */
+.deux { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
+.boite { background: var(--blanc); border: 1px solid var(--gris-trait); border-radius: var(--rayon-petit); padding: 14px 16px; display: grid; gap: 10px; align-content: start; }
+.boite h2 { margin: 0; font-size: 1.125rem; color: var(--bleu-nuit); display: flex; align-items: center; gap: 8px; }
+.regles { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.regles li { border: 1px solid var(--gris-trait); border-radius: var(--rayon-commande); padding: 10px 12px; display: grid; gap: 6px; }
+.regles .phrase { font-weight: 600; }
+.regles .ligne { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.regles .actions { margin-inline-start: auto; display: flex; gap: 4px; }
+.regles li.touche-seances { border-color: var(--alerte); }
+.regles li.retiree { opacity: 0.65; }
+.ajout { border: 1px solid var(--gris-trait); border-radius: var(--rayon-commande); padding: 12px; display: grid; gap: 6px; }
+.ajout h3 { margin: 0; font-size: 1rem; }
+.ajout p { margin: 0; color: var(--gris-texte); font-size: 0.88rem; }
+.demande { background: var(--neutre-fond); border-radius: var(--rayon-commande); padding: 8px 10px; font-size: 0.86rem; }
+.champ { display: grid; gap: 4px; font-size: 0.88rem; }
+.champ select, .champ input { min-height: 44px; border: 1px solid var(--trait-fort); border-radius: var(--rayon-commande); padding: 0 10px; font: inherit; }
+.repartition { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+</style>
+</head>
+<body>
+<p class="essai" role="note">Installation d'essai : personne ne reçoit de courriel ni de notification sur son téléphone.</p>
+<header class="app">
+  <span class="marque">Planner</span><span class="ecole">École d'exemple</span>
+  <nav aria-label="Menu principal"><a href="accueil.html" aria-current="page">Planification</a><a href="#">Compte</a></nav>
+  <span class="compte">S. Planificatrice · planification</span>
+</header>
+<section class="studio-tete" aria-label="Commandes du studio">
+  <div class="ligne1">
+    <h1>Retoucher</h1>
+    <span class="etat info">● Publié · 3 changements non publiés</span>
+    <div class="outils" role="toolbar" aria-label="Commandes du studio">
+      <button class="btn">↶ Annuler</button><button class="btn">↷ Refaire</button>
+      <button class="btn plein">Appliquer 3 changements</button><a class="btn" href="publier.html">Publier…</a><button class="btn">Plus ▾</button>
+    </div>
+  </div>
+</section>
+<nav class="onglets" role="tablist" aria-label="Studio">
+  <a role="tab" aria-selected="false" href="studio-tableau.html">Tableau</a>
+  <a role="tab" aria-selected="false" href="studio-problemes.html">Problèmes <span class="compte-badge">5</span></a>
+  <a role="tab" aria-selected="false" href="studio-seance.html">Séance</a>
+  <a role="tab" aria-selected="true" href="studio-regles.html">Règles</a>
+</nav>
+<main class="contenu deux" aria-label="Règles et ajouts">
+  <section class="boite" aria-labelledby="t-regles">
+    <h2 id="t-regles">Règles de génération <span class="compte-badge">5</span></h2>
+    <p class="aide">Les règles sont lues en phrases. Les modifier crée un brouillon de règles : rien ne change avant « Appliquer les règles ».</p>
+    <ul class="regles">
+      <li class="touche-seances">
+        <span class="phrase">M. Diallo n'enseigne pas le jeudi après-midi, du 18 janvier au 30 juin.</span>
+        <div class="ligne"><span class="etat erreur">✕ Obligatoire</span><span class="etat alerte">! 3 séances actuelles ne la respectent pas</span>
+          <span class="actions"><button class="btn petit">Modifier</button><button class="btn petit">Retirer</button></span></div>
+        <div class="ligne"><button class="btn">Réajuster ces 3 séances</button><span class="aide">Le résultat entre dans les changements, « à vérifier ».</span></div>
+      </li>
+      <li>
+        <span class="phrase">Pas de cours le vendredi après 15 h 30 pour la filière Gestion.</span>
+        <div class="ligne"><span class="etat erreur">✕ Obligatoire</span><span class="etat ok">✓ Respectée</span>
+          <span class="actions"><button class="btn petit">Modifier</button><button class="btn petit">Retirer</button></span></div>
+      </li>
+      <li>
+        <span class="phrase">Éviter le mardi après-midi pour M. Diallo.</span>
+        <div class="ligne"><span class="etat neutre">○ Préférence</span><span class="etat alerte">! 1 séance ne la suit pas</span>
+          <span class="actions"><button class="btn petit">Modifier</button><button class="btn petit">Retirer</button></span></div>
+      </li>
+      <li>
+        <span class="phrase">Pas plus de 6 h de cours par jour pour un groupe de L1.</span>
+        <div class="ligne"><span class="etat erreur">✕ Obligatoire</span><span class="etat ok">✓ Respectée</span>
+          <span class="actions"><button class="btn petit">Modifier</button><button class="btn petit">Retirer</button></span></div>
+      </li>
+      <li class="retiree">
+        <span class="phrase">Pas de cours pour toute l'école le lundi, de 12 h à 13 h 30.</span>
+        <div class="ligne"><span class="etat neutre">Retirée le 8 janvier par A. Ndiaye</span>
+          <span class="actions"><button class="btn petit">Reprendre</button></span></div>
+      </li>
+    </ul>
+    <div class="ligne" style="display:flex; gap:8px; flex-wrap:wrap">
+      <button class="btn">+ Ajouter une règle…</button>
+      <span class="aide">Six modèles : plage interdite, plage à éviter, moment de la journée, plafond par jour, répartition dans la semaine, ensemble ou séparé. La phrase libre viendra avec l'assistant.</span>
+    </div>
+  </section>
+
+  <section class="boite" id="ajouts" aria-labelledby="t-ajouts">
+    <h2 id="t-ajouts">Ajouts</h2>
+    <p class="aide">Chaque ajout entre dans les changements comme un déplacement.</p>
+    <div class="ajout">
+      <h3>Une séance de plus</h3>
+      <p>Placer une séance d'un enseignement sur un créneau libre.</p>
+      <div class="repartition">
+        <label class="champ">Enseignement<select><option>Réseaux · TD</option></select></label>
+        <label class="champ">Groupe<select><option>L2 Info TD1</option></select></label>
+      </div>
+      <span class="etat alerte">! 2 h au-delà du volume prévu (24 h)</span>
+      <button class="btn">Voir les créneaux possibles</button>
+    </div>
+    <div class="ajout">
+      <h3>Dédoubler un groupe</h3>
+      <p>L2 Info TD1 (38) devient deux groupes frères sous L2 Info. Les étudiants se répartissent ensuite dans l'écran des groupes.</p>
+      <div class="repartition">
+        <label class="champ">L2 Info TD1a<input value="19" inputmode="numeric"></label>
+        <label class="champ">L2 Info TD1b<input value="19" inputmode="numeric"></label>
+      </div>
+      <div class="demande">Ce geste demande aussi le rôle de responsable pédagogique. Vous ne l'avez pas : le studio prépare la demande, rien n'est créé.</div>
+      <button class="btn">Demander au responsable pédagogique…</button>
+    </div>
+    <div class="ajout">
+      <h3>Enseignant manquant</h3>
+      <p>Gestion de projet · L3 Gestion · 24 h prévues · aucun enseignant.</p>
+      <ol class="aide" style="margin:0; padding-inline-start:18px">
+        <li>Mme Benali · compétente · 14 h sur 20 h · libre sur 11 séances sur 12</li>
+        <li>M. Haddad · compétent · 17 h sur 20 h · libre sur 12 séances sur 12</li>
+      </ol>
+      <button class="btn">Choisir Mme Benali</button>
+    </div>
+  </section>
+</main>
+<aside class="note-maquette"><strong>Maquette EDT-09 (avenant nOS, § 4.5.5 et § 4.6), données fictives.</strong> Les règles se lisent en phrases, avec leur nature (obligatoire ou préférence, en mot) et ce qu'elles touchent ; « Réajuster ces séances » relie une règle au réajustement local. Les trois ajouts de N12 ; dédoubler et choisir un enseignant exigent aussi le rôle 4. <a href="index.html">Sommaire</a></aside>
+</body>
+</html>

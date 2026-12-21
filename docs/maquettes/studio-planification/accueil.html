@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planification · Accueil (maquette EDT-09)</title>
+<link rel="stylesheet" href="commun.css">
+<style>
+/* Accueil de la planification : quatre temps, notes ouvertes, reprise */
+.page { max-width: 1180px; margin: 0 auto; padding: 24px 16px 40px; display: grid; gap: 20px; }
+.page h1 { font-size: 1.75rem; margin: 0; color: var(--bleu-nuit); }
+.entete { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.temps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; list-style: none; padding: 0; margin: 0; }
+.temps li { background: var(--blanc); border: 1px solid var(--gris-trait); border-radius: 1.25rem; padding: 16px; display: grid; gap: 8px; align-content: start; box-shadow: var(--ombre-carte); }
+.temps li.encours { border: 2px solid var(--bleu); }
+.temps h2 { margin: 0; font-size: 1.125rem; color: var(--bleu-nuit); display: flex; gap: 8px; align-items: center; }
+.temps .num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--neutre-fond); color: var(--neutre); font-weight: 700; font-size: 0.9rem; }
+.temps .encours .num { background: var(--bleu-nuit); color: var(--blanc); }
+.temps p { margin: 0; color: var(--gris-texte); font-size: 0.9rem; }
+.temps .chiffre { font-size: 1.05rem; font-weight: 700; color: var(--encre); }
+.deux { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+.boite { background: var(--blanc); border: 1px solid var(--gris-trait); border-radius: var(--rayon-petit); padding: 14px 16px; }
+.boite h2 { margin: 0 0 10px; font-size: 1.125rem; color: var(--bleu-nuit); }
+.notes { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.notes li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; border-block-end: 1px solid var(--gris-trait); padding-block-end: 8px; }
+.notes .cible { font-size: 0.8rem; color: var(--gris-texte); }
+.case { width: 22px; height: 22px; border: 2px solid var(--trait-fort); border-radius: 4px; margin-top: 2px; }
+@media (max-width: 900px) { .temps { grid-template-columns: 1fr 1fr; } .deux { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<p class="essai" role="note">Installation d'essai : personne ne reçoit de courriel ni de notification sur son téléphone.</p>
+<header class="app">
+  <span class="marque">Planner</span><span class="ecole">École d'exemple</span>
+  <nav aria-label="Menu principal"><a href="accueil.html" aria-current="page">Planification</a><a href="#">Compte</a></nav>
+  <span class="compte">S. Planificatrice · planification</span>
+</header>
+<main class="page">
+  <div class="entete">
+    <h1>Planification · semestre 2</h1>
+    <span class="etat info">● Publié · 3 changements non publiés</span>
+  </div>
+
+  <ol class="temps" aria-label="Les quatre temps">
+    <li>
+      <h2><span class="num">1</span>Recueillir</h2>
+      <p>Salles, enseignants, disponibilités, enseignements, groupes.</p>
+      <span class="chiffre">5 lots sur 6 prêts</span>
+      <span class="etat alerte">! Disponibilités : 4 vacataires sans déclaration</span>
+      <a class="btn" href="#">Voir l'état des données</a>
+    </li>
+    <li>
+      <h2><span class="num">2</span>Construire</h2>
+      <p>Règles, contrôle avant calcul, génération.</p>
+      <span class="chiffre">Prêt à générer</span>
+      <span class="etat neutre">1 point à savoir</span>
+      <a class="btn" href="#">Règles et génération</a>
+    </li>
+    <li>
+      <h2><span class="num">3</span>Résultats</h2>
+      <p>Dernière génération : lundi 4 janvier.</p>
+      <span class="chiffre">408 séances placées sur 420</span>
+      <span class="etat alerte">! 12 séances sans place, 3 causes</span>
+      <a class="btn" href="#">Lire les résultats</a>
+    </li>
+    <li class="encours" aria-current="step">
+      <h2><span class="num">4</span>Retoucher</h2>
+      <p>Le studio : tableau du jour, problèmes, règles.</p>
+      <span class="chiffre">3 changements non publiés</span>
+      <span class="etat neutre">5 problèmes</span>
+      <a class="btn plein" href="studio-tableau.html">Reprendre : mardi 12 janvier, par salle</a>
+    </li>
+  </ol>
+
+  <div class="deux">
+    <section class="boite" aria-labelledby="t-notes">
+      <h2 id="t-notes">Notes ouvertes (3)</h2>
+      <ul class="notes">
+        <li><span class="case" role="checkbox" aria-checked="false" tabindex="0" aria-label="Marquer fait"></span>
+          <div><b>Vérifier avec le service technique si C03 a ses vidéoprojecteurs.</b><div class="cible">Case C03, mardi 12 janv., 8 h 30 · A. Ndiaye, hier</div></div>
+          <a href="studio-tableau.html" class="btn petit">Ouvrir</a></li>
+        <li><span class="case" role="checkbox" aria-checked="false" tabindex="0" aria-label="Marquer fait"></span>
+          <div><b>Le TP Java manque de salle : attendre l'ouverture de Labo 4 ?</b><div class="cible">Problème « Aucune salle de TP libre » · S. Planificatrice, 8 janv.</div></div>
+          <a href="studio-problemes.html" class="btn petit">Ouvrir</a></li>
+        <li><span class="case" role="checkbox" aria-checked="false" tabindex="0" aria-label="Marquer fait"></span>
+          <div><b>Mme Benali demande d'éviter le vendredi après-midi en février.</b><div class="cible">Séance TD Algorithmique, L1 Info TD3 · A. Ndiaye, 7 janv.</div></div>
+          <a href="studio-seance.html" class="btn petit">Ouvrir</a></li>
+      </ul>
+    </section>
+    <section class="boite" aria-labelledby="t-signets">
+      <h2 id="t-signets">Signets</h2>
+      <ul class="notes">
+        <li><span>★</span><div><b>Labos, semaine du 18 janvier</b><div class="cible">Vue · regroupé par salles, campus Nord</div></div><a href="#" class="btn petit">Ouvrir</a></li>
+        <li><span>★</span><div><b>CM Analyse, L2 Info</b><div class="cible">Séance</div></div><a href="#" class="btn petit">Ouvrir</a></li>
+      </ul>
+    </section>
+  </div>
+</main>
+<aside class="note-maquette"><strong>Maquette EDT-09 (avenant nOS, § 3), données fictives.</strong> Quatre temps dans l'ordre du métier ; chaque carte dit son état en chiffres ; la seule action pleine est celle du temps où l'on en est. Notes partagées entre planificateurs, cochées « fait » (N11). <a href="index.html">Sommaire</a></aside>
+</body>
+</html>

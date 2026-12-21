@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio · Tableau du jour (maquette EDT-09)</title>
+<link rel="stylesheet" href="commun.css">
+<style>
+/* Tableau du jour : une ligne par ressource, une colonne par créneau */
+.tableau { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; background: var(--blanc); border: 1px solid var(--gris-trait); border-radius: var(--rayon-petit); }
+.tableau th, .tableau td { border-block-end: 1px solid var(--gris-trait); border-inline-end: 1px solid var(--gris-trait); padding: 4px; vertical-align: top; height: 64px; }
+.tableau thead th { height: auto; background: var(--gris-fond); font-size: 0.8rem; color: var(--gris-texte); text-align: start; padding: 6px 8px; }
+.tableau th[scope="row"] { width: 190px; text-align: start; font-weight: 600; font-size: 0.85rem; background: var(--blanc); }
+.tableau th[scope="row"] span { display: block; font-weight: 400; color: var(--gris-texte); font-size: 0.78rem; }
+.tableau tr.groupe th { height: auto; background: var(--bleu-pale); color: var(--bleu-nuit); font-size: 0.8rem; padding: 4px 8px; }
+.verdict { height: 100%; border-radius: var(--rayon-commande); padding: 4px 6px; font-size: 0.76rem; line-height: 1.25; display: flex; gap: 4px; align-items: flex-start; }
+.verdict.libre { background: var(--ok-fond); color: var(--ok); font-weight: 600; }
+.verdict.mais { background: var(--alerte-fond); color: var(--alerte); }
+.verdict.non { background: repeating-linear-gradient(-45deg, #FBEDEE, #FBEDEE 6px, #FFF 6px, #FFF 12px); color: var(--erreur); }
+.verdict .ic { font-weight: 800; }
+.verdict.focus { outline: 3px solid var(--bleu); outline-offset: -3px; }
+.bulle { margin-top: 6px; background: var(--blanc); border: 1px solid var(--trait-fort); border-radius: var(--rayon-commande); box-shadow: var(--ombre-carte); padding: 8px 10px; font-size: 0.8rem; color: var(--encre); }
+.jour { display: flex; align-items: center; gap: 8px; margin-block-end: 10px; flex-wrap: wrap; }
+.jour h2 { margin: 0; font-size: 1.125rem; color: var(--bleu-nuit); }
+.choix { min-height: 44px; border: 1px solid var(--trait-fort); border-radius: var(--rayon-commande); padding: 0 10px; background: var(--blanc); font: inherit; }
+.aplacer { display: grid; gap: 8px; }
+.aplacer li { list-style: none; border: 1px solid var(--gris-trait); border-radius: var(--rayon-commande); padding: 8px; font-size: 0.82rem; display: grid; gap: 4px; }
+.aplacer ul { padding: 0; margin: 0; display: grid; gap: 8px; }
+.carte-chg { border: 1px solid var(--gris-trait); border-radius: var(--rayon-commande); padding: 8px 10px; display: grid; gap: 4px; font-size: 0.83rem; }
+.carte-chg.verif { border-color: var(--alerte); background: #FFFBF8; }
+.carte-chg .av-ap { color: var(--gris-texte); }
+.carte-chg .av-ap del { color: var(--gris-texte); }
+.carte-chg .av-ap ins { text-decoration: none; color: var(--encre); font-weight: 600; }
+.carte-chg .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.groupe-chg { border-inline-start: 3px solid var(--alerte); padding-inline-start: 8px; display: grid; gap: 8px; }
+.volet-onglets { display: flex; border-block-end: 1px solid var(--gris-trait); }
+.volet-onglets a { flex: 1; text-align: center; padding: 12px; text-decoration: none; color: var(--gris-texte); font-weight: 600; border-block-end: 3px solid transparent; }
+.volet-onglets a[aria-selected="true"] { color: var(--bleu-nuit); border-block-end-color: var(--bleu); }
+.volet-corps { padding: 12px; display: grid; gap: 10px; overflow: auto; }
+</style>
+</head>
+<body>
+<p class="essai" role="note">Installation d'essai : personne ne reçoit de courriel ni de notification sur son téléphone.</p>
+<header class="app">
+  <span class="marque">Planner</span><span class="ecole">École d'exemple</span>
+  <nav aria-label="Menu principal"><a href="accueil.html" aria-current="page">Planification</a><a href="#">Compte</a></nav>
+  <span class="compte">S. Planificatrice · planification</span>
+</header>
+
+<section class="studio-tete" aria-label="Commandes du studio">
+  <div class="ligne1">
+    <h1>Retoucher</h1>
+    <ol class="fil" aria-label="Les quatre temps">
+      <li class="fait"><span class="num">✓</span><a href="accueil.html">Recueillir</a></li>
+      <li class="fait"><span class="num">✓</span><a href="accueil.html">Construire</a></li>
+      <li class="fait"><span class="num">✓</span><a href="accueil.html">Résultats</a></li>
+      <li aria-current="step"><span class="num">4</span>Retoucher</li>
+    </ol>
+    <span class="etat info">● Publié · 3 changements non publiés</span>
+    <div class="outils" role="toolbar" aria-label="Commandes du studio">
+      <span class="recherche">Rechercher, commande… <span class="touche">Ctrl K</span></span>
+      <button class="btn" aria-keyshortcuts="Control+Z">↶ Annuler</button>
+      <button class="btn" aria-keyshortcuts="Control+Shift+Z">↷ Refaire</button>
+      <button class="btn plein">Appliquer 3 changements</button>
+      <a class="btn" href="publier.html">Publier…</a>
+      <button class="btn" aria-haspopup="menu">Plus ▾</button>
+    </div>
+  </div>
+</section>
+
+<section class="indicateurs" aria-label="Indicateurs">
+  <div class="indic"><div class="mot">Séances placées <span>période</span></div><div class="chiffre">408 <small>sur 420</small></div></div>
+  <div class="indic"><div class="mot">Conflits</div><div class="chiffre">0</div></div>
+  <div class="indic"><div class="mot">Enseignants dans leur charge</div><div class="chiffre">31 <small>sur 32</small></div></div>
+  <div class="indic"><div class="mot">Changements non publiés</div><div class="chiffre">3</div></div>
+</section>
+
+<nav class="onglets" role="tablist" aria-label="Studio">
+  <a role="tab" aria-selected="true" href="studio-tableau.html">Tableau</a>
+  <a role="tab" aria-selected="false" href="studio-problemes.html">Problèmes <span class="compte-badge">5</span></a>
+  <a role="tab" aria-selected="false" href="studio-seance.html">Séance</a>
+  <a role="tab" aria-selected="false" href="studio-regles.html">Règles</a>
+</nav>
+
+<div class="corps">
+  <aside class="colonne" aria-label="À placer">
+    <h2 class="titre-zone">À placer <span class="compte-badge">3</span></h2>
+    <ul class="aplacer">
+      <li><b>TP Java · L3 Info TP1</b><span class="sous">2 h · M. Ndiaye</span><span class="etat erreur">✕ Aucune salle de TP libre cette semaine</span><button class="btn petit">Placer…</button></li>
+      <li><b>CM Droit · L1 Gestion</b><span class="sous">1 h 45 · M. Haddad</span><span class="etat neutre">Retirée du tableau le 8 janv.</span><button class="btn petit">Placer…</button></li>
+      <li><b>TD Statistiques · L2 Info TD2</b><span class="sous">Mme Martin</span><span class="etat alerte">↻ Reportée · demande en cours</span><button class="btn petit">Proposer une date…</button></li>
+    </ul>
+  </aside>
+
+  <main class="contenu" aria-label="Tableau du jour">
+    <div class="jour">
+      <button class="btn petit" aria-label="Jour précédent">◀</button>
+      <h2>Mardi 12 janvier 2027</h2>
+      <button class="btn petit" aria-label="Jour suivant">▶</button>
+      <label>Regrouper par <select class="choix"><option>Salles</option><option>Enseignants</option><option>Groupes</option></select></label>
+      <label>Portée <select class="choix"><option>Tous les campus</option><option>Campus Centre</option></select></label>
+      <a href="#" class="btn discret petit">Voir la semaine d'une salle…</a>
+    </div>
+
+    <table class="tableau" aria-label="Mardi 12 janvier, par salle. Une séance est saisie : chaque case montre si elle peut l'accueillir.">
+      <thead><tr><th scope="col">Salle</th><th scope="col">8 h 30 – 10 h 15</th><th scope="col">10 h 30 – 12 h 15</th><th scope="col">13 h 30 – 15 h 15</th><th scope="col">15 h 30 – 17 h 15</th></tr></thead>
+      <tbody>
+        <tr class="groupe"><th colspan="5" scope="colgroup">Campus Centre</th></tr>
+        <tr>
+          <th scope="row">Amphi A<span>120 places · amphi</span></th>
+          <td><div class="seance l2"><b>CM Analyse</b><span class="sous">L2 Info · Mme Martin</span></div></td>
+          <td><div class="seance l3"><b>CM Gestion</b><span class="sous">L1 Gestion · M. Haddad</span><span class="signes"><span class="etat info">✎ Modifiée</span></span></div></td>
+          <td><div class="verdict mais"><span class="ic">!</span>Possible, mais : M. Diallo préfère éviter le mardi après-midi</div></td>
+          <td><div class="verdict mais"><span class="ic">!</span>Possible, mais : même préférence</div></td>
+        </tr>
+        <tr>
+          <th scope="row">B12<span>40 places · TD</span></th>
+          <td><div class="seance l2 saisie"><b>TD Réseaux</b><span class="sous">L2 Info TD1 · 38 · M. Diallo</span><span class="signes"><span class="etat info">✥ Saisie</span></span></div></td>
+          <td><div class="verdict non"><span class="ic">✕</span>M. Diallo a déjà cours (TD Réseaux TD2)</div></td>
+          <td><div class="verdict libre focus"><span class="ic">✓</span>Libre</div></td>
+          <td><div class="seance l3"><b>TD Comptabilité</b><span class="sous">L1 Gestion TD1 · Mme Benali</span></div></td>
+        </tr>
+        <tr>
+          <th scope="row">B14<span>30 places · TD</span></th>
+          <td><div class="verdict non"><span class="ic">✕</span>30 places, groupe de 38</div></td>
+          <td><div class="seance l2"><b>TD Réseaux</b><span class="sous">L2 Info TD2 · M. Diallo</span></div></td>
+          <td><div class="verdict non"><span class="ic">✕</span>30 places, groupe de 38
+            <div class="bulle" role="tooltip"><b>Salle trop petite.</b> B14 : 30 places ; L2 Info TD1 : 38 étudiants.<br>Solution : C03 (40 places) est libre à la même heure.</div></div></td>
+          <td><div class="verdict non"><span class="ic">✕</span>30 places, groupe de 38</div></td>
+        </tr>
+        <tr>
+          <th scope="row">C03<span>40 places · TD</span></th>
+          <td><div class="seance l1"><b>TD Algorithmique</b><span class="sous">L1 Info TD3 · Mme Benali</span><span class="signes"><span class="etat neutre">✉ 1 note</span></span></div></td>
+          <td><div class="verdict non"><span class="ic">✕</span>M. Diallo a déjà cours (TD Réseaux TD2)</div></td>
+          <td><div class="verdict libre"><span class="ic">✓</span>Libre</div></td>
+          <td><div class="seance l3"><b>TD Droit</b><span class="sous">L1 Gestion TD2 · M. Haddad</span></div></td>
+        </tr>
+        <tr class="groupe"><th colspan="5" scope="colgroup">Campus Nord · 20 min de trajet</th></tr>
+        <tr>
+          <th scope="row">B21<span>40 places · TD</span></th>
+          <td><div class="verdict non"><span class="ic">✕</span>Trajet : M. Diallo doit être au Campus Centre à 10 h 30</div></td>
+          <td><div class="verdict non"><span class="ic">✕</span>M. Diallo a déjà cours</div></td>
+          <td><div class="verdict libre"><span class="ic">✓</span>Libre</div></td>
+          <td><div class="verdict mais"><span class="ic">!</span>Possible, mais : préférence de M. Diallo</div></td>
+        </tr>
+        <tr>
+          <th scope="row">Labo 2<span>24 places · TP</span></th>
+          <td><div class="seance l2 fantome"><b>TP Bases de données</b><span class="sous">ancienne place</span></div></td>
+          <td><div class="verdict non"><span class="ic">✕</span>Salle de TP ; il faut une salle de TD</div></td>
+          <td><div class="verdict non"><span class="ic">✕</span>Salle de TP</div></td>
+          <td><div class="seance l2"><b>TP Bases de données</b><span class="sous">L2 Info TP1 · Mme Martin</span><span class="signes"><span class="etat info">✎ Modifiée</span></span></div></td>
+        </tr>
+        <tr>
+          <th scope="row">Labo 3<span>24 places · TP</span></th>
+          <td><div class="verdict non"><span class="ic">✕</span>Salle de TP</div></td>
+          <td><div class="verdict non"><span class="ic">✕</span>Salle de TP</div></td>
+          <td><div class="verdict non"><span class="ic">✕</span>Salle de TP</div></td>
+          <td><div class="seance l4 a-verifier"><b>TP Java</b><span class="sous">L3 Info TP2 · M. Ndiaye</span><span class="signes"><span class="etat alerte">⚑ À vérifier</span></span></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+
+  <aside class="volet" aria-label="Volet">
+    <nav class="volet-onglets" role="tablist" aria-label="Volet">
+      <a role="tab" aria-selected="true" href="#">Changements <span class="compte-badge">3</span></a>
+      <a role="tab" aria-selected="false" href="#">Assistant</a>
+    </nav>
+    <div class="volet-corps">
+      <p class="aide">Rien n'est enregistré avant « Appliquer ». Rien n'est publié avant « Publier ».</p>
+      <div class="carte-chg">
+        <div><span class="etat neutre">Vous</span> <b>CM Gestion · L1 Gestion</b></div>
+        <div class="av-ap"><del>Lundi 11, 13 h 30, Amphi A</del> → <ins>Mardi 12, 10 h 30, Amphi A</ins></div>
+        <div class="aide">Effet : 1 séance déplacée · 0 conflit</div>
+        <div class="actions"><button class="btn petit">Annuler</button></div>
+      </div>
+      <div class="groupe-chg" role="group" aria-label="Déplacement et son réajustement">
+        <div class="carte-chg">
+          <div><span class="etat neutre">Vous</span> <b>TP Bases de données · L2 Info TP1</b></div>
+          <div class="av-ap"><del>Mardi 8 h 30, Labo 2</del> → <ins>Mardi 15 h 30, Labo 2</ins></div>
+          <div class="aide">Effet : 2 séances touchées · 0 conflit</div>
+        </div>
+        <div class="carte-chg verif">
+          <div><span class="etat alerte">⚑ À vérifier</span> <span class="etat neutre">Réajustement</span></div>
+          <b>TP Java · L3 Info TP2</b>
+          <div class="av-ap"><del>Mardi 15 h 30, Labo 2</del> → <ins>Mardi 15 h 30, Labo 3</ins></div>
+          <div class="aide">Déplacée parce que Labo 2 est pris par TP Bases de données. Même heure, même campus.</div>
+          <div class="actions"><button class="btn petit" aria-keyshortcuts="G">Garder</button><button class="btn petit" aria-keyshortcuts="A">Ajuster…</button><button class="btn petit" aria-keyshortcuts="Delete">Annuler</button></div>
+        </div>
+        <div class="actions"><button class="btn petit discret">Garder tout le groupe</button><button class="btn petit discret">Annuler le groupe</button></div>
+      </div>
+    </div>
+    <div class="pied" role="status">3 changements, dont 1 à vérifier <button class="btn petit discret" style="margin-inline-start:auto">Tout annuler</button></div>
+  </aside>
+</div>
+<p class="barre-etat" role="status">TD Réseaux, L2 Info TD1, saisie. Case B12, 13 h 30 : libre. Entrée pour déposer, Échap pour renoncer.</p>
+
+<aside class="note-maquette"><strong>Maquette EDT-09 (avenant nOS), données fictives.</strong> Le tableau du jour (une ligne par salle) est la vue par défaut (N2). Une séance est saisie : chaque case dit si elle peut l'accueillir, avec une icône et un mot (jamais la couleur seule) ; la case qui a le focus est entourée ; une bulle donne la raison et une solution. Le volet montre un déplacement précédent et son réajustement « À vérifier ». « Appliquer » est la seule action pleine du studio. Menu réduit de l'installation d'essai : Planification et Compte (N6). <a href="index.html">Sommaire</a></aside>
+</body>
+</html>
