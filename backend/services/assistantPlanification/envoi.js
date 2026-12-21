@@ -4,10 +4,11 @@
  *     aperçu avant l'envoi. Un nom d'étudiant bloque : rien n'est préparé, l'événement à journaliser
  *     ne contient pas le texte.
  *  2. `envoyerAuFournisseur` : envoie **exactement** l'aperçu, **sans transaction ni verrou de base**
- *     (ce module n'importe ni la base ni les modèles), puis lit la réponse par le schéma fermé.
+ *     (ce module n'importe ni la base ni les modèles), puis lit la réponse par le schéma fermé. Il
+ *     rend l'événement `assistant_envoi_ia` à journaliser : des nombres et des repères, jamais le texte.
  * Étape 1 : seul le client simulé (`definirClientIa`) est appelé, dans les tests.
  */
-import { genererJson } from "../client.js";
+import { genererJson } from "../ia/client.js";
 import { consigneSysteme, messageUtilisateur } from "./consigne.js";
 import { lireIntentions } from "./intentions.js";
 import { pseudonymiser } from "./pseudonymiser.js";
@@ -31,12 +32,21 @@ export const preparerEnvoi = ({ demande, annuaire, aujourdhui, annee }) => {
  * Envoie l'aperçu préparé et lit les intentions.
  * @param {object} preparation le résultat non bloqué de `preparerEnvoi`
  * @param {object} [options] aucune transaction n'est acceptée : l'appel se fait toujours hors transaction
- * @returns {Promise<{ intentions: object[], rejetees: number, usage: { jetons: object, modele: string } }>}
+ * @returns {Promise<{ intentions: object[], rejetees: number, usage: { jetons: object, modele: string }, evenement: object }>}
  */
 export const envoyerAuFournisseur = async (preparation, options = {}) => {
     if (options.transaction) throw new Error("L'appel au fournisseur d'IA ne se fait jamais dans une transaction (IAG-02, question 21)");
     if (!preparation || preparation.bloque) throw new Error("Demande bloquée : rien ne part");
     const { donnees, jetons, modele } = await genererJson({ ...preparation.envoi, temperature: 0, maxJetons: 1024 });
     const { intentions, rejetees } = lireIntentions(donnees, preparation.jetons);
-    return { intentions, rejetees, usage: { jetons, modele } };
+    const details = {
+        longueur: preparation.apercu.length,
+        reperes: [...preparation.jetons],
+        retires: preparation.retires,
+        intentions: intentions.map((i) => i.type),
+        rejetees,
+        modele,
+        jetons,
+    };
+    return { intentions, rejetees, usage: { jetons, modele }, evenement: { evenement: "assistant_envoi_ia", details } };
 };

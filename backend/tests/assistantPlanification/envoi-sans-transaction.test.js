@@ -9,10 +9,10 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import sequelize from "../../config/db.js";
 import { definirClientIa } from "../../services/ia/client.js";
-import { envoyerAuFournisseur, preparerEnvoi } from "../../services/ia/assistant/envoi.js";
+import { envoyerAuFournisseur, preparerEnvoi } from "../../services/assistantPlanification/envoi.js";
 import { ANNUAIRE, CONTEXTE } from "./annuaire-fictif.js";
 
-const DOSSIER = fileURLToPath(new URL("../../services/ia/assistant/", import.meta.url));
+const DOSSIER = fileURLToPath(new URL("../../services/assistantPlanification/", import.meta.url));
 const preparation = () => preparerEnvoi({ demande: "M. Valmont est indisponible jeudi matin", annuaire: ANNUAIRE, ...CONTEXTE });
 
 afterEach(() => {

@@ -7,8 +7,8 @@ import { ANNUAIRE } from "./annuaire-fictif.js";
 
 const findAll = jest.fn(async () => []);
 jest.unstable_mockModule("../../models/index.js", () => ({ Users: { findAll }, Groupe: { findAll }, Filiere: { findAll } }));
-const { pseudonymiser, plier } = await import("../../services/ia/assistant/pseudonymiser.js");
-const { lireAnnuaire } = await import("../../services/ia/assistant/annuaire.js");
+const { pseudonymiser, plier } = await import("../../services/assistantPlanification/pseudonymiser.js");
+const { lireAnnuaire } = await import("../../services/assistantPlanification/annuaire.js");
 
 test("un même enseignant garde un seul repère, nommé en entier ou par son nom", () => {
     const r = pseudonymiser("Hélène Valmont puis Mme Valmont, et valmont encore", ANNUAIRE);

@@ -4,7 +4,7 @@
  * ni courriel, ni téléphone, ni identifiant d'étudiant. L'annuaire reste sur le serveur ; il ne part
  * jamais chez le fournisseur. Une base par école : la lecture ne voit que l'école de la requête.
  */
-import { Filiere, Groupe, Users } from "../../../models/index.js";
+import { Filiere, Groupe, Users } from "../../models/index.js";
 
 const plat = (x) => (typeof x?.get === "function" ? x.get({ plain: true }) : x);
 

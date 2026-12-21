@@ -87,7 +87,10 @@ const reperesAPoser = (plie, annuaire) => {
 export const pseudonymiser = (texte, annuaire = {}) => {
     const brut = String(texte ?? "").trim();
     if (!brut) throw new RangeError("Demande vide");
-    if (brut.length > TEXTE_MAX) throw new RangeError(`Demande : ${TEXTE_MAX} caractères au plus`);
+    if (brut.length > TEXTE_MAX) {
+        const [longueur, plafond] = [brut.length, TEXTE_MAX].map((n) => n.toLocaleString("fr-FR"));
+        throw new RangeError(`La demande fait ${longueur} caractères : ${plafond} au plus. Raccourcissez-la.`);
+    }
     const retires = { courriels: 0, telephones: 0 };
     const nettoye = brut
         .replace(COURRIEL, () => (retires.courriels++, "[courriel retiré]"))

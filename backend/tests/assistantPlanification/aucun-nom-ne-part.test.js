@@ -4,7 +4,7 @@
  * message ; aucun vrai fournisseur n'est appelé.
  */
 import { definirClientIa } from "../../services/ia/client.js";
-import { envoyerAuFournisseur, preparerEnvoi } from "../../services/ia/assistant/envoi.js";
+import { envoyerAuFournisseur, preparerEnvoi } from "../../services/assistantPlanification/envoi.js";
 import { ANNUAIRE, CONTEXTE, NOMS_DE_PERSONNES } from "./annuaire-fictif.js";
 
 const envois = [];

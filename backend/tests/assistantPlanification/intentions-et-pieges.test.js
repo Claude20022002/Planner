@@ -3,10 +3,10 @@
  * réponse piégée ne fait rien d'autre qu'une question (questions 5 et 19). Client simulé seulement.
  */
 import { definirClientIa } from "../../services/ia/client.js";
-import { envoyerAuFournisseur, preparerEnvoi } from "../../services/ia/assistant/envoi.js";
-import { lireIntentions, MAX_INTENTIONS } from "../../services/ia/assistant/intentions.js";
-import { consigneSysteme } from "../../services/ia/assistant/consigne.js";
-import { TEXTE_MAX } from "../../services/ia/assistant/pseudonymiser.js";
+import { envoyerAuFournisseur, preparerEnvoi } from "../../services/assistantPlanification/envoi.js";
+import { lireIntentions, MAX_INTENTIONS } from "../../services/assistantPlanification/intentions.js";
+import { consigneSysteme } from "../../services/assistantPlanification/consigne.js";
+import { TEXTE_MAX } from "../../services/assistantPlanification/pseudonymiser.js";
 import { ANNUAIRE, CONTEXTE } from "./annuaire-fictif.js";
 
 const connus = new Set(["ENS-1", "GRP-1", "FIL-1"]);
@@ -88,7 +88,12 @@ describe("les demandes et les réponses piégées", () => {
     });
 
     test(`un texte énorme est refusé avant tout envoi (${TEXTE_MAX} caractères au plus)`, () => {
+        expect(TEXTE_MAX).toBe(2000);
+        expect(preparerEnvoi({ demande: "a".repeat(TEXTE_MAX), annuaire: ANNUAIRE, ...CONTEXTE }).bloque).toBe(false);
         expect(() => preparerEnvoi({ demande: "a".repeat(TEXTE_MAX + 1), annuaire: ANNUAIRE, ...CONTEXTE })).toThrow(RangeError);
+        expect(() => preparerEnvoi({ demande: "a".repeat(TEXTE_MAX + 1), annuaire: ANNUAIRE, ...CONTEXTE })).toThrow(
+            /La demande fait 2\s001 caractères : 2\s000 au plus\. Raccourcissez-la\./
+        );
         expect(() => preparerEnvoi({ demande: "   ", annuaire: ANNUAIRE, ...CONTEXTE })).toThrow(RangeError);
         expect(envois).toHaveLength(0);
     });
