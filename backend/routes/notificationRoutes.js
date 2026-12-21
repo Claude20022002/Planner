@@ -30,7 +30,7 @@ router.get("/user/:id_user/non-lues", ...lire, exigerSoi("id_user"), getNotifica
 router.patch("/user/:id_user/tout-lire", ...modifier, exigerSoi("id_user"), marquerToutesCommeLues);
 
 // Avant "/:id" : « lire » n'est pas un identifiant. Le compte est celui de la session.
-router.patch("/lire", marquerListeCommeLue);
+router.patch("/lire", ...modifier, marquerListeCommeLue);
 
 // Pas de création ni de liste globale à la main : le serveur crée les notifications, et
 // l'administration écrit par les annonces
