@@ -5,7 +5,7 @@ import { Add, AutoAwesome, KeyboardArrowDown, KeyboardArrowUp } from '@mui/icons
 import { IconeType } from '../typesQuestion';
 import { questionInitiale, typeCompatible, TYPES_ORDONNES, typesSelonNature } from '../outils';
 import { studioAPI } from '../../../services/studioApi';
-import { appliquerGeste, conserverOrdreSiRefus, destinationsQuestion, destinationsSection, grouperParSection } from './ordreEditeur';
+import { appliquerGeste, cibleSautFautive, conserverOrdreSiRefus, destinationsQuestion, destinationsSection, grouperParSection } from './ordreEditeur';
 import CommandeDeplacement from './CommandeDeplacement';
 import EditeurQuestion from './EditeurQuestion';
 import SectionEditeur from './SectionEditeur';
@@ -133,9 +133,11 @@ function ListeCartes({ quiz, medias = {}, dispo, onQuiz, onMediaMaj }) {
         return;
       }
       onQuiz({ ...quiz, questions: resultat.questions, sections: resultat.sectionsListe ?? quiz.sections });
+      let premiereFaite = false;
       try {
         if (geste.objet === 'section') {
           await studioAPI.reordonnerSections(quiz.id_questionnaire, resultat.idsSections);
+          premiereFaite = true;
           if ((quiz.sections ?? []).length) await studioAPI.reordonner(quiz.id_questionnaire, resultat.ids, resultat.sections);
         } else {
           await studioAPI.reordonner(quiz.id_questionnaire, resultat.ids, (quiz.sections ?? []).length ? resultat.sections : undefined);
@@ -148,7 +150,7 @@ function ListeCartes({ quiz, medias = {}, dispo, onQuiz, onMediaMaj }) {
       } catch (e) {
         const code = e.response?.data?.code;
         const message = e.response?.data?.message || e.message;
-        if (!e.status) {
+        if (!e.status || premiereFaite) {
           try {
             await recharger();
           } catch {
@@ -158,8 +160,14 @@ function ListeCartes({ quiz, medias = {}, dispo, onQuiz, onMediaMaj }) {
           const garde = conserverOrdreSiRefus(confirme.current);
           onQuiz({ ...quiz, questions: garde.questions, sections: garde.sections });
         }
-        setRefus(code === 'SAUT_EN_ARRIERE' || code === 'SAUT_INTERDIT' ? message : message);
-        setAnnonce(message);
+        const fautive = code === 'SAUT_EN_ARRIERE' || code === 'SAUT_INTERDIT' ? cibleSautFautive({ questions: resultat.questions, sections: resultat.sectionsListe ?? quiz.sections ?? [] }) : null;
+        const texte = fautive
+          ? fautive.genre === 'suite'
+            ? t('studio.editeur.suiteRefusee', { section: fautive.section, titre: fautive.titre })
+            : t('studio.editeur.sautRefuse', { question: fautive.question, titre: fautive.titre })
+          : message;
+        setRefus(texte);
+        setAnnonce(texte);
       }
     });
 

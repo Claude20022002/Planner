@@ -148,3 +148,31 @@ export const conserverOrdreSiRefus = (confirme) => ({
   questions: questionsTriees(confirme?.questions ?? []),
   sections: sectionsTriees(confirme?.sections ?? []),
 });
+
+/**
+ * Sur l'ordre refusé, trouve la suite ou le saut qui ne vise plus une section plus loin.
+ * Le serveur ne renvoie que la règle ; le titre de la cible et la question se lisent ici.
+ */
+export const cibleSautFautive = ({ questions = [], sections = [] } = {}) => {
+  const secs = sectionsTriees(sections);
+  const parId = new Map(secs.map((s) => [s.id_section, s]));
+  for (const section of secs) {
+    if (section.suite !== 'section' || section.id_section_suite == null) continue;
+    const cible = parId.get(Number(section.id_section_suite));
+    if (!cible || cible.ordre <= section.ordre) {
+      return { genre: 'suite', section: section.titre, titre: cible?.titre ?? String(section.id_section_suite) };
+    }
+  }
+  for (const question of questionsTriees(questions)) {
+    const ici = parId.get(question.id_section);
+    if (!ici) continue;
+    for (const saut of Object.values(question.sauts ?? {})) {
+      if (saut?.vers !== 'section') continue;
+      const cible = parId.get(Number(saut.id_section));
+      if (!cible || cible.ordre <= ici.ordre) {
+        return { genre: 'saut', question: question.enonce || '', titre: cible?.titre ?? String(saut.id_section) };
+      }
+    }
+  }
+  return null;
+};

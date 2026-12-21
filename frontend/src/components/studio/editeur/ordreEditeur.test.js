@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import {
   appliquerGeste,
   carteDesSections,
+  cibleSautFautive,
   conserverOrdreSiRefus,
   deplacerQuestion,
   deplacerSection,
@@ -94,4 +95,21 @@ test('déplacer une section : l’ordre des sections change et les questions sui
   assert.equal(r.ok, true);
   assert.deepEqual(r.idsSections, [20, 10]);
   assert.deepEqual(r.ids, [2, 1]);
+});
+
+test('cible fautive d’un saut : sur l’ordre refusé, la question et la section visée sont nommées', () => {
+  const sections = [s(10, 0, 'Participation'), s(20, 1, 'Suite')];
+  const questions = [
+    { ...q(1, 0, 20), type: 'choix_unique', sauts: { o2: { vers: 'section', id_section: 20 } } },
+    q(2, 1, 20),
+  ];
+  assert.deepEqual(cibleSautFautive({ questions, sections }), { genre: 'saut', question: 'Q1', titre: 'Suite' });
+});
+
+test('cible fautive d’une suite : la section d’origine et la section visée sont nommées', () => {
+  const sections = [
+    { ...s(20, 0, 'Suite'), suite: 'suivante' },
+    { ...s(10, 1, 'Participation'), suite: 'section', id_section_suite: 20 },
+  ];
+  assert.deepEqual(cibleSautFautive({ questions: [], sections }), { genre: 'suite', section: 'Participation', titre: 'Suite' });
 });

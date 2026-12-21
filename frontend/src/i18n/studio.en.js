@@ -169,6 +169,8 @@ const studio = {
     carteVide: 'Question without a prompt',
     cibleBloquee: 'This place is not possible.',
     deplace: 'Moved to place {{n}}',
+    sautRefuse: 'A jump can only target a later section. The question “{{question}}” targets “{{titre}}”: change the jump, or move the question back.',
+    suiteRefusee: 'The next step can only target a later section. The section “{{section}}” targets “{{titre}}”: change the next step, or move the section back.',
   },
   question: {
     enonce: 'Question',

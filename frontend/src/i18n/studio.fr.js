@@ -169,6 +169,8 @@ const studio = {
     carteVide: 'Question sans énoncé',
     cibleBloquee: 'Cette place n’est pas possible.',
     deplace: 'Déplacé en place {{n}}',
+    sautRefuse: 'Un saut ne vise qu’une section plus loin. La question « {{question}} » vise « {{titre}} » : changez le saut, ou replacez la question.',
+    suiteRefusee: 'La suite ne peut viser qu’une section plus loin. La section « {{section}} » vise « {{titre}} » : changez la suite, ou replacez la section.',
   },
   question: {
     enonce: 'Énoncé',
