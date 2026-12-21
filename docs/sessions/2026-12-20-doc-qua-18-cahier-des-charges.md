@@ -25,11 +25,13 @@ Révision 1.1 du cahier des charges : les résultats d'E6b (verdict du coordinat
 - Tableau des révisions : version courante 1.1, la 1.0 n'est pas publiée.
 - **Révision 1.2 (20 déc. au soir, demande du chef)** : partie 9, section « Machine de mesure (banc) », marquée « décidé » (chef, 20 déc., 22 h 54) ; provenance « décidé » ajoutée au tableau des provenances ; ligne 1.2 au tableau des révisions (la 1.1 n'est plus publiée) ; section « Révision 1.2 » au plan (question 11).
 - Ligne QUA-18 du module QUA ; nom d'école retiré d'une ligne du plan (réponse 8).
+- **Relecture de l'agent de Cursor (21 déc., « à corriger », transmise par le coordinateur)** : point 1 déjà fait (glossaire) ; MOT-02 limitée à la version après #182, dans la série et dans le dimensionnement ; 96 fichiers de migration numérotés (dernier 0124), numéro réservé lu dans le `suivi.md` du coordinateur ; durées d'E6c et de CX-33 en « calculé (estimation du coordinateur) » ; « 16 à 32 Go » sans règle de calcul ; six provenances dans le `README.md` ; critère de « terminé » de QUA-18 au module ; écarts 8 à 11 au plan. Puis fusion d'`origin/main` dans la branche.
 
 ## Vérifié
 
 - `verifier.mjs` : 18 fichiers contrôlés, aucun écart (dont la somme mémoire 4 224 Mio).
-- `generer.ps1` de bout en bout, trois fois : `build\cahier-des-charges-V1.1.pdf`, 49 pages, environ 2 Mo. Pages relues à l'image : tableau d'E6b, annexe D, annexe A et B (codes dans les tableaux).
+- `generer.ps1` de bout en bout pour la 1.1, puis régénéré le 21 déc. pour la 1.2 après la fusion de `origin/main` : `build\cahier-des-charges-V1.2.pdf`, 49 pages, environ 2 Mo. Pages relues à l'image : tableau d'E6b, annexe D, annexes A et B (codes dans les tableaux), machine de mesure et dimensionnement (p. 32), série MOT-02 (p. 29).
+- 21 déc., après la fusion de `origin/main` (#574, #575) : `scripts/verifier-neutre.mjs`, `scripts/verifier-sensible.mjs` (5 053 fichiers suivis) et `verifier.mjs` passent.
 - Total des routes recompté par `grep`, indépendamment du script : 614.
 - Chaque chiffre d'E6b recoupé avec la ligne du 20 déc., 16 h 26, de `decisions.md` (branche de coordination) et le protocole `e2a37cba`. Le pic de 211,5 Mio est écrit « au plus » pour le noyau, car le verdict ne dit pas de quel moteur il est.
 - Aucune adresse IP dans ce qu'ajoute la branche (recherche à la main sur le diff) ; le contrôle de secrets du dépôt a passé à chaque commit.
