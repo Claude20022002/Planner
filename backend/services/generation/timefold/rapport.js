@@ -94,7 +94,7 @@ export const bilanCalcul = ({ calcul, etat, index, probleme }) => {
     return {
         message_calcul,
         ...(etat.fautesHeritees?.dur < 0 && { fautes_heritees: fautesHeritees(etat.fautesHeritees, probleme) }),
-        ...(etat.partiel && { semaine_partielle: semainePartielle(etat.leconsNonPlacees, index) }),
+        ...(etat.partiel && { semaine_partielle: semainePartielle(etat.leconsNonPlacees ?? [], index) }),
     };
 };
 

@@ -62,23 +62,23 @@ export const formeCible = (cible) => {
     return portee ? { portee, id: String(cible[portee]) } : null;
 };
 
-const habiller = (erreur, cible, probleme) => {
+const habiller = (erreur, cible, probleme, avecPreuves) => {
     const c = formeCible(cible);
     if (!c) return erreur;
     const nom = nomDeCible(probleme, c.portee, c.id);
     const qui = nom ? `${ARTICLES[c.portee]} ${nom}` : ARTICLES[c.portee];
-    return { ...erreur, cible: c, message: `Pour ${qui} : ${erreur.message}` };
+    return { ...erreur, cible: c, ...(avecPreuves && { libelleCible: nom }), message: `Pour ${qui} : ${erreur.message}` };
 };
 
 const cleDedoublonnage = (r) => `${r.code}|${r.de}|${r.vers}|${r.cle}|${r.cible?.portee ?? ""}|${r.cible?.id ?? ""}`;
 
 /** Un refus par règle et par cible : deux individus en faute ne se confondent pas. */
-export const retenirRefus = (probleme, lots) => {
+export const retenirRefus = (probleme, lots, { avecPreuves = false } = {}) => {
     const vus = new Set();
     const liste = [];
     for (const { cible, erreurs } of lots) {
         for (const brut of erreurs) {
-            const r = habiller(brut, cible, probleme);
+            const r = habiller(brut, cible, probleme, avecPreuves);
             const k = cleDedoublonnage(r);
             if (vus.has(k)) continue;
             vus.add(k);
@@ -92,7 +92,7 @@ export const retenirRefus = (probleme, lots) => {
  * @param {object} o parametres, dependances, valeurs (Map), actives (ids de règles), resultats (Map MOT-01)
  * @returns {{ code: string, cle: string, de: string, vers: string, message: string }[]}
  */
-export const validerValeurs = ({ parametres, dependances, valeurs, actives = [], resultats = new Map() }) => {
+export const validerValeurs = ({ parametres, dependances, valeurs, actives = [], resultats = new Map(), avecPreuves = false }) => {
     const parId = new Map(parametres.map((p) => [p.id, p]));
     const erreurs = [];
     for (const d of dependances) {
@@ -103,14 +103,20 @@ export const validerValeurs = ({ parametres, dependances, valeurs, actives = [],
         const nomA = nomDe(parId, d.de);
         const nomB = nomDe(parId, d.vers);
         if (d.type === "requiert" && aEvaluer(a, valeurs, actives, resultats) && !HORS_MOT01.has(b?.etat) && !renseigne(vb)) {
-            erreurs.push(refus("requiert_manquant", d, `${nomA} ne peut pas être évalué : il manque ${nomB}. Renseignez ${nomB} avant de lancer le calcul.`));
+            const message = `${nomA} ne peut pas être évalué : il manque ${nomB}. Renseignez ${nomB} avant de lancer le calcul.`;
+            const reglages = { de: { libelle: nomA, valeur: va }, vers: { libelle: nomB } };
+            erreurs.push({ ...refus("requiert_manquant", d, message), ...(avecPreuves && { reglages }) });
         }
         if (d.type === "borne" && renseigne(va) && renseigne(vb) && !compare(va, d.op, vb)) {
             const op = OPS[d.op] ?? d.op;
-            erreurs.push(refus("borne_depassee", d, `${nomA} (${va}) doit être ${op} ${nomB} (${vb}). ${correctionBorne(d.op, nomA, nomB)}`));
+            const message = `${nomA} (${va}) doit être ${op} ${nomB} (${vb}). ${correctionBorne(d.op, nomA, nomB)}`;
+            const reglages = { de: { libelle: nomA, valeur: va }, vers: { libelle: nomB, valeur: vb }, operateur: d.op };
+            erreurs.push({ ...refus("borne_depassee", d, message), ...(avecPreuves && { reglages }) });
         }
         if (d.type === "exclut" && va === true && vb === true) {
-            erreurs.push(refus("exclusion_mutuelle", d, `${nomA} et ${nomB} ne peuvent pas être actifs ensemble. Désactivez l'un des deux.`));
+            const message = `${nomA} et ${nomB} ne peuvent pas être actifs ensemble. Désactivez l'un des deux.`;
+            const reglages = { de: { libelle: nomA, valeur: va }, vers: { libelle: nomB, valeur: vb } };
+            erreurs.push({ ...refus("exclusion_mutuelle", d, message), ...(avecPreuves && { reglages }) });
         }
     }
     return erreurs;
@@ -154,8 +160,8 @@ export const exigerValeursCoherentes = async ({ probleme, periode }) => {
     const lots = [];
     for (const cible of ciblesDuProbleme(probleme)) {
         const resolu = resoudreTout({ parametres, profils, dependances, lignes, date, cible, faits });
-        lots.push({ cible, erreurs: validerValeurs({ parametres, dependances, ...resolu }) });
+        lots.push({ cible, erreurs: validerValeurs({ parametres, dependances, ...resolu, avecPreuves: true }) });
     }
-    const refus = retenirRefus(probleme, lots);
+    const refus = retenirRefus(probleme, lots, { avecPreuves: true });
     if (refus.length) throw new ErreurValidation(refus);
 };

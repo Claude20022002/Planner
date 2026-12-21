@@ -1,3 +1,4 @@
+// Rôle : lancer la génération et servir le suivi, les explications et les snapshots.
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { GenerationSession } from "../models/index.js";
 import { SnapshotService } from "../services/generation/SnapshotService.js";
@@ -5,6 +6,16 @@ import { arreterGeneration, lancerGeneration, progressionEnMemoire } from "../se
 import { SolveurIndisponible } from "../services/generation/timefold/solveurClient.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { ErreurMetier } from "../services/planning/enseignements.js";
+import { createPaginationResponse, getPaginationParams } from "../utils/paginationHelper.js";
+
+const introuvable = (res) => res.status(404).json({ message: "Génération introuvable", error: "Génération introuvable" });
+
+const avecCompteur = (session) => {
+    const donnees = session.toJSON();
+    if (!donnees.config) return { ...donnees, nb_explications: null };
+    const { explications, ...config } = donnees.config;
+    return { ...donnees, config, nb_explications: explications?.lignes?.length ?? null };
+};
 
 /**
  * Génération automatique (phase E) : la semaine type est calculée par le service Timefold,
@@ -33,16 +44,32 @@ export const genererAffectations = planification(async (req, res) => {
 
 /** GET /api/generation-automatique/sessions — dernières générations */
 export const listerSessions = asyncHandler(async (req, res) => {
-    res.json(await GenerationSession.findAll({ order: [["id_generation_session", "DESC"]], limit: 20 }));
+    const sessions = await GenerationSession.findAll({ order: [["id_generation_session", "DESC"]], limit: 20 });
+    res.json(sessions.map(avecCompteur));
 });
 
 /** GET /api/generation-automatique/sessions/:id — avancement et rapport */
 export const getSession = asyncHandler(async (req, res) => {
     const session = await GenerationSession.findByPk(req.params.id);
-    if (!session) return res.status(404).json({ message: "Génération introuvable", error: "Génération introuvable" });
+    if (!session) return introuvable(res);
     const progression = session.status === "running" ? progressionEnMemoire(session.id_generation_session) : null;
     // Pendant le placement, l'avancement est en mémoire (voir generation.js) ; l'étape reste « placement »
-    res.json({ ...session.toJSON(), ...(progression ?? {}) });
+    res.json({ ...avecCompteur(session), ...(progression ?? {}) });
+});
+
+/** GET /api/generation-automatique/sessions/:id/explications — détail en ordre d'enregistrement. */
+export const getExplications = asyncHandler(async (req, res) => {
+    const session = await GenerationSession.findByPk(req.params.id, { attributes: ["config"] });
+    if (!session) return introuvable(res);
+    const detail = session.config?.explications;
+    const lignes = detail?.lignes ?? [];
+    const { page, limit } = getPaginationParams(req);
+    const debut = (page - 1) * limit;
+    res.json({
+        ...createPaginationResponse(lignes.slice(debut, debut + limit), lignes.length, page, limit),
+        disponible: Boolean(detail),
+        etat_preparation: detail?.etatPreparation ?? null,
+    });
 });
 
 /** POST /api/generation-automatique/sessions/:id/arreter — garde la meilleure solution connue */

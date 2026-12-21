@@ -17,6 +17,7 @@ import ai.timefold.solver.core.api.score.analysis.ScoreAnalysis;
 import ai.timefold.solver.core.api.score.buildin.hardmediumsoft.HardMediumSoftScore;
 import ai.timefold.solver.core.api.score.stream.DefaultConstraintJustification;
 import ma.hestim.solver.contraintes.ContraintesDeclarees;
+import ma.hestim.solver.contraintes.ContraintesEmploiDuTemps.Journee;
 import ma.hestim.solver.contraintes.ContraintesDeclarees.JustificationDeclaree;
 import ma.hestim.solver.domain.ContrainteDeclaree.Famille;
 import ma.hestim.solver.domain.ContrainteDeclaree.Niveau;
@@ -82,6 +83,7 @@ final class ExplicationsCalcul {
         if (correspondance.justification() instanceof JustificationDeclaree declaree) {
             ids = declaree.lecons().stream().distinct().sorted().toList();
             if (declaree.contrainte() != null) faits.put("contrainteId", declaree.contrainte());
+            partielle = !"plage_interdite".equals(code) || ids.size() != 1 || declaree.contrainte() == null;
         } else if (correspondance.justification() instanceof DefaultConstraintJustification justification) {
             List<Object> sources = justification.getFacts();
             List<Lecon> lecons = sources.stream()
@@ -98,6 +100,10 @@ final class ExplicationsCalcul {
                 faits.put("jour", jour);
                 faits.put("minutes", minutes);
                 faits.put("limiteMinutes", groupe ? parametres.getMaxMinutesJourGroupe() : parametres.getMaxMinutesJourEnseignant());
+            } else if ("trajet_campus".equals(code) && sources.getFirst() instanceof Journee journee
+                    && journee.qui() instanceof Ressource ressource) {
+                faits.put("ressource", ressource(ressource));
+                faits.put("jour", journee.jour());
             } else {
                 partielle = !faitsPlacement(code, sources, lecons, faits, bornes) || code.equals("motif_non_etabli");
             }

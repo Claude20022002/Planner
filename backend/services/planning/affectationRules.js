@@ -1,3 +1,4 @@
+// Rôle : valider les séances selon les règles de planification de l'école.
 import { FUSEAU_ECOLE as FUSEAU } from "../../config/fuseau.js";
 import { Op } from "sequelize";
 import {
@@ -19,7 +20,7 @@ import { plagesDeLaSeance } from "../moteur/contraintes/plagesDeLaSeance.js";
 import { groupesLies, ligneesDe } from "./groupes.js";
 import { lireParametre, minutesTrajet } from "./referentiel.js";
 import { disponibiliteEnseignant } from "./enseignants.js";
-import { occupationsDuJour } from "./occupations.js";
+import { libelleSeance, preuveOccupation, verifierChevauchements } from "./violationsAffectation.js";
 import { appliquerRamadan, creneauEffectif } from "./ramadan.js";
 import { evaluerCapaciteSalle, lireMargeSalle } from "./capaciteSalle.js";
 
@@ -46,7 +47,6 @@ export const minutes = (heure) => {
     const [h, m] = String(heure).split(":").map(Number);
     return h * 60 + (m || 0);
 };
-const hhmm = (heure) => String(heure).slice(0, 5);
 export const jourDe = (date) => JOURS[new Date(`${date}T12:00:00Z`).getUTCDay()];
 export const aujourdhui = () => new Date().toLocaleDateString("en-CA", { timeZone: FUSEAU });
 export const seChevauchent = (a, b) => minutes(a.heure_debut) < minutes(b.heure_fin) && minutes(b.heure_debut) < minutes(a.heure_fin);
@@ -169,22 +169,22 @@ export const evenementConcerne = (evenement, { salle, groupe, groupesOccupes, cr
  * enseignants et des groupes sont verrouillées dans `transaction` : deux enregistrements
  * concurrents sur les mêmes ressources passent l'un après l'autre.
  */
-export const validerAffectation = async (seance, { transaction, verrouiller = false, cache = null } = {}) => {
+export const validerAffectation = async (seance, { transaction, verrouiller = false, cache = null, avecPreuves = false } = {}) => {
     const violations = [];
-    const signaler = (code, message, extra = {}, bloquant = true) => violations.push({ code, bloquant, message, ...extra });
-    const options = { transaction };
+    const signaler = (code, message, { preuve, ...extra } = {}, bloquant = true) =>
+        violations.push({ code, bloquant, message, ...extra, ...(avecPreuves && preuve && { preuve }) });
     const lu = (cle, charger) => memo(cache, cle, charger);
     const parametre = (cle) => lu(`parametre|${cle}`, () => lireParametre(cle));
 
     const [creneauNormal, groupe, salle, cours, enseignement] = await Promise.all([
-        lu(`creneau|${seance.id_creneau}`, () => Creneau.findByPk(seance.id_creneau, options)),
-        lu(`groupe|${seance.id_groupe}`, () => Groupe.findByPk(seance.id_groupe, { ...options, include: [{ model: Filiere, as: "filiere" }] })),
-        seance.id_salle ? lu(`salle|${seance.id_salle}`, () => Salle.findByPk(seance.id_salle, options)) : null,
-        lu(`cours|${seance.id_cours}`, () => Cours.findByPk(seance.id_cours, options)),
+        lu(`creneau|${seance.id_creneau}`, () => Creneau.findByPk(seance.id_creneau, { transaction })),
+        lu(`groupe|${seance.id_groupe}`, () => Groupe.findByPk(seance.id_groupe, { transaction, include: [{ model: Filiere, as: "filiere" }] })),
+        seance.id_salle ? lu(`salle|${seance.id_salle}`, () => Salle.findByPk(seance.id_salle, { transaction })) : null,
+        lu(`cours|${seance.id_cours}`, () => Cours.findByPk(seance.id_cours, { transaction })),
         seance.id_enseignement
             ? lu(`enseignement|${seance.id_enseignement}`, () =>
                   Enseignement.findByPk(seance.id_enseignement, {
-                      ...options,
+                      transaction,
                       include: [
                           { model: Groupe, as: "groupes", through: { attributes: [] } },
                           { model: CoursComposante, as: "composante" },
@@ -194,11 +194,12 @@ export const validerAffectation = async (seance, { transaction, verrouiller = fa
               )
             : null,
     ]);
-    if (!creneauNormal) signaler("introuvable", "Créneau introuvable");
-    if (!groupe) signaler("introuvable", "Groupe introuvable");
-    if (seance.id_salle && !salle) signaler("introuvable", "Salle introuvable");
-    if (!cours) signaler("introuvable", "Module introuvable");
-    if (seance.id_enseignement && !enseignement) signaler("introuvable", "Enseignement introuvable");
+    const manquant = (type, id, message) => signaler("introuvable", message, { preuve: { reference: { type, id } } });
+    if (!creneauNormal) manquant("creneau", seance.id_creneau, "Créneau introuvable");
+    if (!groupe) manquant("groupe", seance.id_groupe, "Groupe introuvable");
+    if (seance.id_salle && !salle) manquant("salle", seance.id_salle, "Salle introuvable");
+    if (!cours) manquant("cours", seance.id_cours, "Module introuvable");
+    if (seance.id_enseignement && !enseignement) manquant("enseignement", seance.id_enseignement, "Enseignement introuvable");
     if (violations.length) return { violations, bloquant: true };
     // Pendant le Ramadan, même rang mais horaires réduits (variante de la grille)
     const creneau = await lu(`effectif|${creneauNormal.id_creneau}|${seance.date_seance}`, () => creneauEffectif(creneauNormal, seance.date_seance, { transaction, cache }));
@@ -231,12 +232,10 @@ export const validerAffectation = async (seance, { transaction, verrouiller = fa
 
     // ── Calendrier et grille ──────────────────────────────────────────────
     if (date < aujourdhui()) signaler("date_passee", `La date ${date} est passée`);
-    if (jour !== creneau.jour_semaine) {
-        signaler("jour_creneau", `Le ${date} est un ${jour}, le créneau choisi est celui du ${creneau.jour_semaine}`);
-    }
-    if (creneau.regime !== regime) {
-        signaler("grille_regime", `Ce créneau appartient à la grille « ${creneau.regime} », la filière suit la grille « ${regime} »`);
-    }
+    if (jour !== creneau.jour_semaine) signaler("jour_creneau", `Le ${date} est un ${jour}, le créneau choisi est celui du ${creneau.jour_semaine}`,
+        { preuve: { jour, jourCreneau: creneau.jour_semaine } });
+    if (creneau.regime !== regime) signaler("grille_regime", `Ce créneau appartient à la grille « ${creneau.regime} », la filière suit la grille « ${regime} »`,
+        { preuve: { regime, regimeCreneau: creneau.regime } });
     // Plages déclarées par l'école (MOT-13b) : interdite → bloquant, à éviter → avertissement
     const plages = await plagesDeLaSeance(
         { date, jour, creneau, regime, idCours: cours.id_cours, idFiliere: cours.id_filiere, feuilles: lignees.map((l) => l.feuille), enseignants: idsEnseignants, idSalle: salle?.id_salle ?? null },
@@ -250,19 +249,25 @@ export const validerAffectation = async (seance, { transaction, verrouiller = fa
         ? enseignement.groupes.reduce((total, g) => total + (g.effectif || 0), 0)
         : groupe.effectif || 0;
     if (salle) {
-        if (salle.disponible === false) signaler("salle_indisponible", `La salle ${salle.nom_salle} est hors service`);
+        const salleVisee = { type: "salle", id: salle.id_salle, libelle: salle.nom_salle };
+        if (salle.disponible === false) signaler("salle_indisponible", `La salle ${salle.nom_salle} est hors service`,
+            { preuve: { cibles: [salleVisee] } });
         const marge = await lu(`margeSalle|${date}`, () => lireMargeSalle({ date, transaction }));
         const { limite, admis, exces, exces_pct } = evaluerCapaciteSalle(salle, effectif, marge);
-        if (!admis) signaler("capacite", `${effectif} étudiants pour ${limite} places en ${salle.nom_salle}`, salle.capacite_max != null && effectif > salle.capacite_max ? { forceable: false } : {});
+        if (!admis) signaler("capacite", `${effectif} étudiants pour ${limite} places en ${salle.nom_salle}`, {
+            ...(salle.capacite_max != null && effectif > salle.capacite_max && { forceable: false }),
+            preuve: { cibles: [salleVisee], effectif, limite },
+        });
         else if (exces > 0) {
             signaler("marge_capacite", `${salle.nom_salle} : ${exces} place${exces === 1 ? "" : "s"} de trop (${exces_pct} %).`,
                 { id_salle: salle.id_salle, nom_salle: salle.nom_salle, exces, exces_pct }, false);
         }
-        if (composante?.type_salle_requis && salle.type_salle !== composante.type_salle_requis) {
-            signaler("type_salle", `Ce ${composante.type} demande une salle « ${composante.type_salle_requis} », ${salle.nom_salle} est « ${salle.type_salle} »`);
-        }
+        if (composante?.type_salle_requis && salle.type_salle !== composante.type_salle_requis) signaler("type_salle",
+            `Ce ${composante.type} demande une salle « ${composante.type_salle_requis} », ${salle.nom_salle} est « ${salle.type_salle} »`,
+            { preuve: { cibles: [salleVisee], typeRequis: composante.type_salle_requis, typeSalle: salle.type_salle } });
         const manquants = (composante?.equipements_requis ?? []).filter((e) => !(salle.equipements ?? []).includes(e));
-        if (manquants.length) signaler("equipements", `Équipements absents de ${salle.nom_salle} : ${manquants.join(", ")}`);
+        if (manquants.length) signaler("equipements", `Équipements absents de ${salle.nom_salle} : ${manquants.join(", ")}`,
+            { preuve: { cibles: [salleVisee], equipementsManquants: manquants } });
         if (composante?.modalite === "distanciel") signaler("salle_distanciel", "Cette composante est en distanciel : une salle n'est pas nécessaire", {}, false);
     } else if (!composante || composante.modalite === "presentiel") {
         signaler("salle_requise", "Une séance en présentiel a besoin d'une salle");
@@ -276,39 +281,10 @@ export const validerAffectation = async (seance, { transaction, verrouiller = fa
         enseignants: enseignantsDe(a, a.enseignement),
         groupes: groupesDe(a, a.enseignement),
     }));
-    const libelle = (a) => `${a.cours?.nom_cours ?? "une séance"} (${hhmm(a.creneau.heure_debut)}-${hhmm(a.creneau.heure_fin)})`;
-
-    for (const autre of autres) {
-        const a = autre.seance;
-        if (!seChevauchent(creneau, a.creneau)) continue;
-        if (salle && a.id_salle === salle.id_salle) {
-            signaler("conflit_salle", `${salle.nom_salle} est déjà occupée : ${libelle(a)}`, { id_affectation: a.id_affectation, type_conflit: "salle" });
-        }
-        for (const idUser of autre.enseignants.filter((id) => idsEnseignants.includes(id))) {
-            signaler("conflit_enseignant", `${nomComplet(parIdEnseignant.get(idUser))} a déjà cours : ${libelle(a)}`, {
-                id_affectation: a.id_affectation,
-                type_conflit: "enseignant",
-                id_user: idUser,
-            });
-        }
-        if (autre.groupes.some((id) => groupesOccupes.has(id))) {
-            signaler("conflit_groupe", `Le groupe (ou un groupe qui le contient ou qu'il contient) a déjà cours : ${libelle(a)}`, {
-                id_affectation: a.id_affectation,
-                type_conflit: "groupe",
-            });
-        }
-    }
-
-    // Réservations validées et épreuves d'examen (phase P5) : elles bloquent comme une séance
-    const horsCours = await lu(`horsCours|${date}`, () => occupationsDuJour(date, { transaction, sources: ["reservation", "examen"] }));
-    for (const o of horsCours.filter((x) => seChevauchent(creneau, x))) {
-        const reference = { source: o.source, id_occupation: o.id };
-        if (salle && o.salles.some((x) => x.id_salle === salle.id_salle)) signaler("conflit_salle", `${salle.nom_salle} est réservée : ${o.libelle}`, reference);
-        for (const idUser of o.personnes.filter((id) => idsEnseignants.includes(id))) {
-            signaler("conflit_enseignant", `${nomComplet(parIdEnseignant.get(idUser))} est pris : ${o.libelle}`, { ...reference, id_user: idUser });
-        }
-        if (o.groupes.some((id) => groupesOccupes.has(id))) signaler("conflit_groupe", `Le groupe est pris : ${o.libelle}`, reference);
-    }
+    await verifierChevauchements({
+        autres, salle, creneau, idsEnseignants, groupesOccupes, date, transaction, lu, signaler, seChevauchent,
+        nomEnseignant: (id) => nomComplet(parIdEnseignant.get(id)),
+    });
 
     // Trajet entre campus pour les enseignants et les groupes, entre deux séances qui se suivent
     if (salle) {
@@ -324,8 +300,16 @@ export const validerAffectation = async (seance, { transaction, verrouiller = fa
             const ecart = avant ? minutes(creneau.heure_debut) - minutes(o.seance.creneau.heure_fin) : minutes(o.seance.creneau.heure_debut) - minutes(creneau.heure_fin);
             const necessaire = await lu(`trajet|${o.seance.salle.id_campus}|${salle.id_campus}`, () => minutesTrajet(o.seance.salle.id_campus, salle.id_campus));
             if (ecart < necessaire) {
-                signaler("trajet_campus", `${ecart} min pour changer de campus ${avant ? "après" : "avant"} ${libelle(o.seance)} (${necessaire} min nécessaires)`, {
+                const message = `${ecart} min pour changer de campus ${avant ? "après" : "avant"} ${libelleSeance(o.seance)} (${necessaire} min nécessaires)`;
+                signaler("trajet_campus", message, {
                     id_affectation: o.seance.id_affectation,
+                    preuve: {
+                        occupation: preuveOccupation(o.seance), ecart, necessaire, campus: [salle.id_campus, o.seance.salle.id_campus],
+                        cibles: [
+                            ...o.enseignants.filter((id) => idsEnseignants.includes(id)).map((id) => ({ type: "enseignant", id })),
+                            ...o.groupes.filter((id) => groupesOccupes.has(id)).map((id) => ({ type: "groupe", id })),
+                        ],
+                    },
                 });
             }
         }
@@ -340,14 +324,15 @@ export const validerAffectation = async (seance, { transaction, verrouiller = fa
         ...lignees.map(({ lignee }) => autres.filter((o) => o.groupes.some((id) => lignee.includes(id))).reduce((t, o) => t + duree(o.seance.creneau), 0))
     );
     if (minutesGroupe + dureeSeance > maxGroupe) {
-        signaler("max_heures_groupe", `Le groupe aurait ${((minutesGroupe + dureeSeance) / 60).toFixed(1)} h de cours ce jour-là (maximum ${maxGroupe / 60} h)`);
+        signaler("max_heures_groupe", `Le groupe aurait ${((minutesGroupe + dureeSeance) / 60).toFixed(1)} h de cours ce jour-là (maximum ${maxGroupe / 60} h)`,
+            { preuve: { minutes: minutesGroupe + dureeSeance, limiteMinutes: maxGroupe } });
     }
     const maxEnseignant = (await parametre("max_heures_jour_enseignant")) * 60;
     for (const idUser of idsEnseignants) {
         const minutesProf = autres.filter((o) => o.enseignants.includes(idUser)).reduce((t, o) => t + duree(o.seance.creneau), 0);
         if (minutesProf + dureeSeance > maxEnseignant) {
             signaler("max_heures_enseignant", `${nomComplet(parIdEnseignant.get(idUser))} aurait ${((minutesProf + dureeSeance) / 60).toFixed(1)} h de cours ce jour-là (maximum ${maxEnseignant / 60} h)`, {
-                id_user: idUser,
+                id_user: idUser, preuve: { minutes: minutesProf + dureeSeance, limiteMinutes: maxEnseignant },
             });
         }
     }

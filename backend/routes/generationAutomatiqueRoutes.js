@@ -4,6 +4,7 @@ import {
     activerSnapshot,
     arreterSession,
     genererAffectations,
+    getExplications,
     getSession,
     listerSessions,
     getSnapshot,
@@ -12,11 +13,16 @@ import {
 } from "../controllers/generationAutomatiqueController.js";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { requireRole } from "../middleware/roleMiddleware.js";
+import { exigerDroit } from "../middleware/habilitationMiddleware.js";
 
 const router = express.Router();
 
-// Toutes les routes nécessitent une authentification et le rôle admin
 router.use(authenticateToken);
+const lire = exigerDroit("planning.generation_lire");
+router.get("/sessions", lire, listerSessions);
+router.get("/sessions/:id", lire, getSession);
+router.get("/sessions/:id/explications", lire, getExplications);
+
 router.use(requireRole("admin"));
 
 /**
@@ -26,8 +32,6 @@ router.use(requireRole("admin"));
 router.post("/generer", genererAffectations);
 
 // Suivi d'une génération (avancement, rapport) et arrêt anticipé
-router.get("/sessions", listerSessions);
-router.get("/sessions/:id", getSession);
 router.post("/sessions/:id/arreter", arreterSession);
 
 router.get("/snapshots", listerSnapshots);
