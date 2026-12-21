@@ -1,6 +1,6 @@
 // ADM-01 (plan, § 8.1) : la matrice des droits nommés, seule source des droits par rôle.
 import { CODES_ROLES } from "../../services/habilitations/codes.js";
-import { DROITS, aDroit, droitSansPortee, droitsDe, porteesDuDroit } from "../../services/habilitations/matrice.js";
+import { DROITS, aDroit, droitSansPortee, droitsDe, porteesDuDroit, rolesDuDroit } from "../../services/habilitations/matrice.js";
 import { compte } from "./compte.js";
 
 const droitsDuRole = (role, portees) => droitsDe(compte([role], portees));
@@ -17,7 +17,7 @@ test("chaque droit a au moins un rôle, et chaque rôle cité existe", () => {
         }
         if (nom.startsWith("notes.")) expect(nom).toMatch(/^notes(?:\.[a-z_]+){1,2}$/);
         else if (nom.startsWith("documents.")) expect(nom).toMatch(/^documents(?:\.[a-z_]+){1,2}$/);
-        else if (nom !== "bibliotheque.liens.ecrire") expect(nom).toMatch(/^[a-z_]+\.[a-z_]+$/);
+        else if (!["bibliotheque.liens.ecrire", "enseignants.competences.lire"].includes(nom)) expect(nom).toMatch(/^[a-z_]+\.[a-z_]+$/);
     }
 });
 
@@ -43,6 +43,11 @@ test("la gestion des liens de l'école est réservée à l'administrateur systè
 
 test("le parent n'a aucun droit avant ADM-05", () => {
     expect(droitsDuRole("parent")).toEqual([]);
+});
+
+test("jeux.jouer est réservé à ENS, INT et ETU", () => {
+    const roles = CODES_ROLES.filter((role) => aDroit(compte([role]), "jeux.jouer"));
+    expect(roles.sort()).toEqual(["enseignant", "etudiant", "intervenant"]);
 });
 
 test("la scolarité traite la file des demandes de documents", () => {
@@ -89,10 +94,20 @@ test("INT : lit le planning et l'espace de cours, crée des quiz, sans y écrire
     expect(droits).toEqual(expect.arrayContaining(["planning.lire", "espace_cours.lire", "quiz.creer", "presences.saisir", "seances.viser", "changements.demander", "examens.lire"]));
     expect(droits).not.toContain("espace_cours.ecrire");
     expect(droits).not.toContain("devoirs.lire"); // les services de l'enseignant restent à lui
+    expect(droits).not.toContain("devoirs.ecrire");
     expect(droits).not.toContain("devoirs.rendre");
     expect(droits).not.toContain("sondages.repondre");
     expect(droits).not.toContain("annonces.groupes");
     expect(droits).not.toContain("etudiants.lire");
+});
+
+test("devoirs : l'enseignant seul donne et supprime, le rôle 4 lit, l'étudiant rend (R85 à R91)", () => {
+    expect(droitsDuRole("enseignant")).toEqual(expect.arrayContaining(["devoirs.lire", "devoirs.ecrire"]));
+    expect(droitsDuRole("resp_pedagogique")).toContain("devoirs.lire");
+    expect(droitsDuRole("resp_pedagogique")).not.toContain("devoirs.ecrire");
+    expect(droitsDuRole("etudiant")).toContain("devoirs.rendre");
+    expect(droitsDuRole("etudiant")).not.toContain("devoirs.lire"); // l'élève lit par son droit de rendre
+    expect(droitsDuRole("etudiant")).not.toContain("devoirs.ecrire");
 });
 
 test("VIE : la vie scolaire corrige et signale les présences, tient le téléphone ; l'enseignant saisit (A13)", () => {
@@ -115,7 +130,21 @@ test("OBS : lecture seule, dans sa portée école, jamais de nominatif (A9, V15)
 
 test("OBS : la liste de ses lectures est connue (A9) — l'absence de nominatif se prouve route par route", () => {
     const droits = Object.keys(DROITS).filter((d) => DROITS[d].roles.some((entree) => entree.split(":")[0] === "observateur"));
-    expect(droits.sort()).toEqual(["annonces.lire", "compte.soi", "espace_cours.lire", "notifications.soi", "observation.lire", "planning.lire", "preparation.lire", "statistiques.ecole"]);
+    expect(droits.sort()).toEqual(["annonces.lire", "compte.soi", "enseignements.lire", "espace_cours.lire", "notifications.soi", "observation.lire",
+        "planning.lire", "preparation.lire", "statistiques.ecole"]);
+});
+
+test("R118 : la direction lit les enseignements de l'école, PED et OBS dans leur portée", () => {
+    const droit = "enseignements.lire";
+    expect(droitSansPortee(compte(["direction"]), droit)).toBe(true);
+    for (const role of ["resp_pedagogique", "observateur"]) {
+        const borne = compte([role], [portee(role, "filiere_niveau", { id_filiere: 3, niveau: "L1" })]);
+        expect(aDroit(borne, droit)).toBe(true);
+        expect(droitSansPortee(borne, droit)).toBe(false);
+    }
+    for (const role of ["scolarite", "resp_planification"]) {
+        expect(aDroit(compte([role], [portee(role, "ecole")]), droit)).toBe(false);
+    }
 });
 
 test("porteesDuDroit : seules comptent les portées des rôles qui donnent le droit (§ 4.3)", () => {
@@ -153,4 +182,16 @@ test("un compte cumulant a la réunion des droits de ses rôles", () => {
 
 test("un droit inconnu est une erreur de programmation", () => {
     expect(() => aDroit(compte(["direction"]), "inconnu.droit")).toThrow("Droit inconnu");
+});
+test.each([
+    ["enseignants.fiche", ["direction", "scolarite", "resp_pedagogique"]],
+    ["enseignants.competences.lire", ["enseignant", "direction", "resp_pedagogique"]],
+    ["enseignants.disponibilite", ["resp_planification", "resp_pedagogique"]],
+    ["conflits.consulter", ["direction", "resp_planification:ecole"]],
+    ["examens.consulter", ["direction", "scolarite", "resp_planification:ecole"]],
+    ["changements.demandes_autrui", ["scolarite"]],
+    ["reservations.consulter", ["resp_salles", "direction"]],
+    ["reservations.examens", ["resp_salles", "resp_pedagogique:ecole"]],
+])("%s : seuls les rôles et portées de l'annexe sont admis", (droit, roles) => {
+    expect(rolesDuDroit(droit)).toEqual(roles);
 });

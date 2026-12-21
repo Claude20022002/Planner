@@ -10,11 +10,12 @@ import {
     refuserDemande,
     validerDemande,
     validerReservation,
+    verifierDroitReservation,
 } from "../services/planning/reservations.js";
 
 /**
- * Réservations de salles hors cours (phase P5) : les enseignants demandent, l'administration
- * valide ; mêmes règles d'occupation que les séances (409 + liste, forçage justifié).
+ * Réservations de salles hors cours (phase P5) : vérification, création et traitement
+ * des anciennes demandes. Mêmes règles d'occupation que les séances.
  */
 
 const CHAMPS = ["type", "titre", "description", "id_salle", "date", "heure_debut", "heure_fin", "id_affectation_origine"];
@@ -56,15 +57,18 @@ export const getReservation = asyncHandler(async (req, res) => {
 
 // 🧪 Vérifier sans enregistrer
 export const verifierReservation = asyncHandler(async (req, res) => {
-    res.json(await validerReservation({ ...lire(req.body), participants: lireParticipants(req.body) }));
+    const donnees = lire(req.body);
+    try {
+        verifierDroitReservation(req.user, donnees.type, req.body.forcer === true);
+        res.json(await validerReservation({ ...donnees, participants: lireParticipants(req.body) }));
+    } catch (error) {
+        return repondreErreur(res, error);
+    }
 });
 
 // ➕ Réserver (administration)
 export const createReservation = asyncHandler(async (req, res) => {
     const donnees = lire(req.body);
-    if (donnees.type === "examen" && req.user.role !== "admin") {
-        return res.status(403).json({ message: "Accès interdit", error: "Les examens sont planifiés par l'administration" });
-    }
     try {
         const resultat = await creerReservation({
             donnees,
@@ -74,7 +78,7 @@ export const createReservation = asyncHandler(async (req, res) => {
             justification: req.body.justification,
         });
         res.status(201).json({
-            message: resultat.reservation.statut === "validee" ? "Réservation enregistrée" : "Demande envoyée à l'administration",
+            message: "Réservation enregistrée",
             ...resultat,
         });
     } catch (error) {

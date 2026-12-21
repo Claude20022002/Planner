@@ -21,6 +21,7 @@ import { enregistrerSeance, notifierChangementSeance } from "./seances.js";
 import { notifierAdministrateurs } from "../../utils/notificationHelper.js";
 import { accorder } from "../../../shared/accords.js";
 import { evaluerCapaciteSalle, lireMargeSalle } from "./capaciteSalle.js";
+import { aDroit } from "../habilitations/matrice.js";
 
 /**
  * Imprévus du semestre (phase P6) : absence d'un enseignant (remplaçant ou rattrapage), salle
@@ -67,7 +68,8 @@ export const remplacantsPossibles = async (seance, { limite = 5 } = {}) => {
  * avec des remplaçants possibles.
  */
 export const declarerAbsence = async ({ id_user, date_debut, date_fin, motif, user }) => {
-    if (user.role !== "admin" && user.id_user !== Number(id_user)) throw new ErreurMetier("Vous ne pouvez déclarer que votre propre absence", 403);
+    const peutTraiter = aDroit(user, "changements.traiter");
+    if (!peutTraiter && user.id_user !== Number(id_user)) throw new ErreurMetier("Vous ne pouvez déclarer que votre propre absence", 403);
     if (date_fin < date_debut) throw new ErreurMetier("La date de fin précède la date de début", 400);
     const enseignant = await Enseignant.findByPk(id_user, { include: [{ model: Users, as: "user" }] });
     if (!enseignant) throw new ErreurMetier("Enseignant introuvable", 404);
@@ -88,7 +90,7 @@ export const declarerAbsence = async ({ id_user, date_debut, date_fin, motif, us
     const touchees = [];
     for (const s of seances) touchees.push({ seance: s, remplacants: await remplacantsPossibles(s) });
 
-    if (user.role !== "admin" && touchees.length) {
+    if (!peutTraiter && touchees.length) {
         await notifierAdministrateurs({
             titre: "Absence d'enseignant",
             message: `${nomComplet(enseignant.user)} sera absent du ${date_debut} au ${date_fin} (${motif}) : ${accorder(touchees.length, "séance à traiter", "séances à traiter")}.`,
