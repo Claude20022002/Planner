@@ -98,12 +98,12 @@ Le solveur est le composant qui demande le plus de calcul. Quatre séries existe
 
 ### Série MOT-02 (21 nov.) : supérieur sur deux campus
 
-Jeux synthétiques, CM, TD, TP et fenêtres de vacataires. Banc sur un poste, conteneur neuf limité à 1,5 cœur et 640 Mio, trois passages par taille et par version. Ce n'est **pas** une mesure sur le serveur de référence (`docs/conception/moteur-planification/mesures.md`).
+Jeux synthétiques, CM, TD, TP et fenêtres de vacataires. Banc sur un poste, conteneur neuf limité à 1,5 cœur et 640 Mio, trois passages par taille et par version. Ce n'est **pas** une mesure sur le serveur de référence (`docs/conception/moteur-planification/mesures.md`). Le tableau ne garde que la version après #182, la plus récente ; la version d'avant est dans la source.
 
 | Taille (étudiants, séances) | Durée du calcul | Pic de mémoire du conteneur | Résultat | Provenance |
 |---|---|---|---|---|
-| 480 étudiants, 84 séances | 81 à 100 s | 156 à 164 Mio | complet, aucune faute dure | mesuré, poste, 21 nov. |
-| 960 étudiants, 168 séances | 156 à 227 s | 166 à 172 Mio | complet, aucune faute dure ; alerte de qualité souple sur la règle des journées sans trous | mesuré, poste, 21 nov. |
+| 480 étudiants, 84 séances | 86,3 à 99,5 s | 159,1 à 163,6 Mio | complet, aucune faute dure | mesuré, poste, 21 nov., version après #182 |
+| 960 étudiants, 168 séances | 164,1 à 194,6 s | 169,0 à 172,4 Mio | complet, aucune faute dure ; alerte de qualité souple (journées sans trous, ordre des CM) | mesuré, poste, 21 nov., version après #182 |
 
 ### Jeu simplifié de 20 000 étudiants (15 nov.)
 
@@ -165,17 +165,17 @@ Le **PAR10** compte un calcul résolu à sa durée, et tout autre résultat (éc
 
 ## Machine de mesure (banc)
 
-Cette section est **décidée** (chef de projet, 20 décembre, 22 h 54). Elle dit sur quelle machine tournent les campagnes de mesure du solveur, et pourquoi.
+Les règles de cette section sont **décidées** (chef de projet, 20 décembre, 22 h 54) ; les deux durées sont des estimations du coordinateur. Elle dit sur quelle machine tournent les campagnes de mesure du solveur, et pourquoi.
 
 **Ce qui fait la durée d'une campagne.** Chaque calcul a un budget fixe de 60 s. Un processeur plus rapide améliore les solutions trouvées dans ce budget, mais ne raccourcit pas une campagne. Seul le nombre de calculs menés en même temps la raccourcit.
 
 | Élément | Valeur | Provenance |
 |---|---|---|
-| Durée d'E6c (840 calculs) sur le serveur de référence, un calcul à la fois | environ 14 h 30 | décidé, chef, 20 déc. (estimation) |
-| Durée du cas réel CX-33 (540 calculs) sur le serveur de référence, un calcul à la fois | environ 9 h 20 | décidé, chef, 20 déc. (estimation) |
+| Durée d'E6c (840 calculs) sur le serveur de référence, un calcul à la fois | environ 14 h 30 | calculé (estimation du coordinateur, 20 déc. : 840 calculs de 60 s au plus, plus la préparation) |
+| Durée du cas réel CX-33 (540 calculs) sur le serveur de référence, un calcul à la fois | environ 9 h 20 | calculé (estimation du coordinateur, 20 déc. : 540 calculs de 60 s au plus, plus la préparation) |
 | Calculs menés en même temps, à partir de la prochaine campagne | un calcul par cœur réservé | décidé, chef, 20 déc. |
 | Machine dédiée visée : processeur | 8 cœurs physiques dédiés (16 si possible) | décidé, chef, 20 déc. |
-| Machine dédiée visée : mémoire | 16 à 32 Go (1 Go par calcul, plus 4 Go) | décidé, chef, 20 déc. |
+| Machine dédiée visée : mémoire | 16 à 32 Go | décidé, chef, 20 déc. |
 | Machine dédiée visée : carte graphique | aucune | décidé, chef, 20 déc. |
 
 **Pas de carte graphique.** Le solveur ne tourne que sur le processeur. Une carte graphique ne servirait qu'à un modèle d'IA hébergé par Planner, que QJE-07 écarte pour l'instant.
@@ -189,9 +189,9 @@ C'est la question que pose un directeur : « quel serveur pour mon école ? ». 
 | Taille de référence | Calcul de l'emploi du temps | Mémoire du solveur | Utilisateurs simultanés | Provenance |
 |---|---|---|---|---|
 | École de 300 élèves (référence de l'exigence EP-1) | à mesurer | à mesurer | à mesurer | à mesurer |
-| 480 étudiants, 84 séances (deux campus) | 81 à 100 s | 156 à 164 Mio | à mesurer | mesuré, poste, 21 nov. |
+| 480 étudiants, 84 séances (deux campus) | 86,3 à 99,5 s | 159,1 à 163,6 Mio | à mesurer | mesuré, poste, 21 nov., version après #182 |
 | Semestre réel du supérieur, 560 séances | premier résultat complet en 0,33 s (noyau) ou 4,4 s (Timefold), somme des 18 semaines | non relevée dans la synthèse | à mesurer | réel agrégé, 19 déc. |
-| 960 étudiants, 168 séances | 156 à 227 s | 166 à 172 Mio | à mesurer | mesuré, poste, 21 nov. |
+| 960 étudiants, 168 séances | 164,1 à 194,6 s | 169,0 à 172,4 Mio | à mesurer | mesuré, poste, 21 nov., version après #182 |
 | Collège de 600 élèves (EP-10) | cible : moins de 10 min | à mesurer | à mesurer | à mesurer |
 | 20 000 étudiants, jeu simplifié | non résolu en 600 s | 195 à 260 Mio | à mesurer | mesuré, poste, 15 nov. |
 

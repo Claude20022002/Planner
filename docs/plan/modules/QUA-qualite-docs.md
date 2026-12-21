@@ -74,6 +74,7 @@
 - **QUA-11** : aucun nom de domaine réel dans `deploy/` ; `verifier-neutre` lit `deploy/` et échoue si une adresse réelle y revient ; `appliquer-maj.sh` et `appliquer-quiz.sh` vérifient toujours les mêmes adresses, lues dans le `.env`.
 - **QUA-12** : en production, aucun lien secret ni corps de courriel dans le journal du serveur ; un test le fige.
 - **QUA-14** : un passage de minuit pendant la suite ne fait échouer aucun parcours ; la preuve hors CI est rouge sur les tests d'avant le correctif et verte après.
+- **QUA-18** : les 14 parties écrites, chacune avec ses sources ; au moins 6 diagrammes légendés et renvoyés dans le texte ; `generer.ps1` produit le PDF sur le poste du chef sans autre installation ; tableau des révisions, version et date dans le PDF ; chaque chiffre de la partie 9 porte sa provenance (mesuré, réel agrégé, configuré, calculé, décidé, à mesurer), aucun n'est inventé ; `verifier-neutre` passe, et `docs/cahier-des-charges/` ne contient aucune adresse IP, aucun nom de personne ni d'école réelle, aucune donnée de `donnees-terrain` ; liens relatifs valides. Révisions comprises : 1.1 (E6b, annexe D des routes de l'API) et 1.2 (machine de mesure du solveur, glossaire E6c et CX-33).
 - **QUA-15**. La suite d’intégration passe en un seul lancement au jour courant et au 5 janvier 2027 simulé. La mémoire entre les suites est mesurée, expliquée et corrigée ou bornée.
 
 ## Références

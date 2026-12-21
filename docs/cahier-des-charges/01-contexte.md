@@ -32,7 +32,7 @@ Le tableau ci-dessous donne le **nombre de fonctions** du plan et leur état, te
 |---|---|---|
 | Modules du plan | 31 (QJE, ancien nom de trois modules, exclu) | calculé, `docs/plan/README.md` |
 | Fonctions suivies | voir le total de la partie 6 | calculé, `docs/plan/suivi.md` |
-| Migrations de la base | 99 fichiers dans `backend/migrations/` ; dernier numéro réservé au suivi : 0119 | lu, `backend/migrations/` et `docs/plan/suivi.md` (13 déc.) |
+| Migrations de la base | 96 fichiers numérotés dans `backend/migrations/` (dernier fichier : 0124) ; dernier numéro réservé : 0124, d'après le tableau des réservations du `suivi.md` du coordinateur (le `suivi.md` de `main` s'arrête à 0119) | lu, `backend/migrations/` et `docs/plan/suivi.md` de la branche de coordination (21 déc.) |
 | Tests du serveur (unitaires) | 1 350 réussis le 19 déc. | relevé du coordinateur dans `docs/plan/decisions.md` (19 déc.) |
 | Tests du site (unitaires) | 375 réussis le 19 déc. | idem (19 déc.) |
 | Tests de l'application mobile | 956 réussis, 126 suites (14 déc.) | `docs/plan/suivi.md` |

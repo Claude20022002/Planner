@@ -35,6 +35,6 @@ La première génération télécharge les deux images (environ 1,5 Go) et peut 
 ## Règles d'écriture
 
 - Le cahier **renvoie** aux fichiers du dépôt, il ne les recopie pas. Il cite la date de sa source.
-- Tout chiffre de la partie 9 dit sa **provenance** : *mesuré* (banc, date, machine), *réel agrégé* (décision datée), *configuré* (lu dans un fichier du dépôt), *à mesurer* (aucun chiffre).
+- Tout chiffre de la partie 9 dit sa **provenance** : *mesuré* (banc, date, machine), *réel agrégé* (cas réel, chiffres agrégés seulement), *configuré* (lu dans un fichier du dépôt), *calculé* (déduit d'autres lignes, avec la règle écrite), *décidé* (choix daté du chef), *à mesurer* (aucun chiffre).
 - Dépôt public : aucune adresse IP, aucun nom d'hôte, aucun nom de personne ni d'école, aucun fichier de `donnees-terrain`. La machine est « le serveur de référence ».
 - « Planner » partout. Le Maroc n'apparaît que comme premier marché, daté de la décision.

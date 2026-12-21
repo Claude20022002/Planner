@@ -261,3 +261,10 @@ Ajout demandé par le chef le 20 déc. au soir. Partie 9, section « Machine de 
 | 11 | La 1.1 n'est pas publiée : la ligne de la machine de mesure ouvre-t-elle une 1.2 ? | 1.2, seule publiée | **Oui** : version courante 1.2, marque `doc-cdc-V1.2` ; ni la 1.0 ni la 1.1 ne sont publiées |
 
 Le tableau des provenances de la partie 9 gagne la valeur « décidé » : choix daté du chef, règle ou cible, pas une mesure.
+
+Corrections après la relecture de l'agent de Cursor (21 déc., transmise par le coordinateur) :
+
+8. Les durées d'E6c et de CX-33 sont des estimations du coordinateur (840 et 540 calculs de 60 s au plus, plus la préparation) : provenance « calculé », pas « décidé ». La mémoire visée reste « 16 à 32 Go », sans la règle de calcul, absente de la décision du chef dans `decisions.md`.
+9. Mesures de MOT-02 : seule la version après #182 est gardée, version écrite dans la provenance (les plages d'avant mêlaient les deux versions).
+10. Partie 1 : 96 fichiers de migration numérotés (dernier : 0124), et non 99 entrées ; le dernier numéro réservé est lu dans le `suivi.md` du coordinateur.
+11. La liste des provenances du `README.md` du cahier a les six valeurs ; le module QUA reçoit le critère de « terminé » de QUA-18.
