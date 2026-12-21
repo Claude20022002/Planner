@@ -64,7 +64,7 @@ router.put(
     "/:id",
     authenticateToken,
     exigerDroit("compte.soi"),
-    exigerDroitOuSoi("comptes.lire", "id"),
+    exigerDroitOuSoi("comptes.ecrire", "id"),
     validateUserUpdate,
     handleValidationErrors,
     asyncHandler(updateUser)

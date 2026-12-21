@@ -2,9 +2,11 @@
 // R385 à R399). Un cas par ligne : le compte admis atteint le contrôleur (ou la validation), un
 // compte d'un autre rôle reçoit 403 `DROIT_REQUIS`. Les lignes « soi » (R386, R388, R238 à R240)
 // n'ont pas de rôle refusé : le refus porte sur l'objet, d'où leurs cas dédiés.
+import { jest } from "@jest/globals";
 import { Filiere, Notification } from "../../../models/index.js";
 import { resetRateLimiters } from "../../../middleware/rateLimiterMiddleware.js";
 import { remplacerRoles } from "../../../services/habilitations/attribution.js";
+import { DROITS } from "../../../services/habilitations/matrice.js";
 import { closeDatabase, createUser, loginAs, resetDatabase } from "../helpers/testApp.js";
 
 let sys;
@@ -96,6 +98,19 @@ describe("profil : soi-même, ou administrateur système (R386, R388)", () => {
         const autre = await appel("etu", "get", "/api/users/999999");
         expect(autre.status).toBe(403);
         expect(autre.body.code).toBe("DROIT_REQUIS");
+    });
+
+    // Aujourd'hui comptes.lire et comptes.ecrire n'ont que SYS : la matrice de test donne
+    // comptes.lire à l'enseignant, sans comptes.ecrire, pour que R388 exige l'écriture.
+    test("R388 : comptes.lire sans comptes.ecrire reçoit 403 sur PUT du compte d'un autre", async () => {
+        const lecture = jest.replaceProperty(DROITS["comptes.lire"], "roles", ["admin_systeme", "enseignant"]);
+        try {
+            const refus = await clients.ens.send("put", `/api/users/${comptes.etu.id_user}`, { prenom: "PrenomRefuse" });
+            expect(refus.status).toBe(403);
+            expect(refus.body.code).toBe("DROIT_REQUIS");
+        } finally {
+            lecture.restore();
+        }
     });
 });
 

@@ -6,6 +6,8 @@ const classeAutorisee = jest.fn();
 jest.unstable_mockModule("../../services/cours/droits.js", () => ({
     classeAutorisee, chargerClasse: jest.fn(), groupesVisiblesPar: jest.fn(),
     peutVoirLecteurs: jest.fn(), etudiantsDuReleve: jest.fn(),
+    // Enseignant et étudiant de ces cas : la modération PED ne s'applique pas
+    modereClasse: jest.fn(() => false),
 }));
 
 const { lireEspace } = await import("../../services/cours/sections.js");
