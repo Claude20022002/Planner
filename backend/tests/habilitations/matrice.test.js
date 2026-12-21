@@ -115,7 +115,21 @@ test("OBS : lecture seule, dans sa portée école, jamais de nominatif (A9, V15)
 
 test("OBS : la liste de ses lectures est connue (A9) — l'absence de nominatif se prouve route par route", () => {
     const droits = Object.keys(DROITS).filter((d) => DROITS[d].roles.some((entree) => entree.split(":")[0] === "observateur"));
-    expect(droits.sort()).toEqual(["annonces.lire", "compte.soi", "espace_cours.lire", "notifications.soi", "observation.lire", "planning.lire", "preparation.lire", "statistiques.ecole"]);
+    expect(droits.sort()).toEqual(["annonces.lire", "compte.soi", "enseignements.lire", "espace_cours.lire", "notifications.soi", "observation.lire",
+        "planning.lire", "preparation.lire", "statistiques.ecole"]);
+});
+
+test("R118 : la direction lit les enseignements de l'école, PED et OBS dans leur portée", () => {
+    const droit = "enseignements.lire";
+    expect(droitSansPortee(compte(["direction"]), droit)).toBe(true);
+    for (const role of ["resp_pedagogique", "observateur"]) {
+        const borne = compte([role], [portee(role, "filiere_niveau", { id_filiere: 3, niveau: "L1" })]);
+        expect(aDroit(borne, droit)).toBe(true);
+        expect(droitSansPortee(borne, droit)).toBe(false);
+    }
+    for (const role of ["scolarite", "resp_planification"]) {
+        expect(aDroit(compte([role], [portee(role, "ecole")]), droit)).toBe(false);
+    }
 });
 
 test("porteesDuDroit : seules comptent les portées des rôles qui donnent le droit (§ 4.3)", () => {

@@ -8,7 +8,8 @@ import {
     getTrajets,
     upsertTrajet,
 } from "../controllers/index.js";
-import { authenticateToken, requireAdmin, asyncHandler, validateCampus, validateTrajet } from "../middleware/index.js";
+import { authenticateToken, asyncHandler, validateCampus, validateTrajet } from "../middleware/index.js";
+import { exigerDroit } from "../middleware/habilitationMiddleware.js";
 
 const router = express.Router();
 
@@ -18,10 +19,11 @@ router.use(authenticateToken);
 router.get("/", asyncHandler(getAllCampus));
 router.get("/trajets", asyncHandler(getTrajets));
 
-// ✏️ Écriture réservée à l'administration
-router.put("/trajets", requireAdmin, validateTrajet, asyncHandler(upsertTrajet));
-router.post("/", requireAdmin, validateCampus(true), asyncHandler(createCampus));
-router.put("/:id", requireAdmin, validateCampus(false), asyncHandler(updateCampus));
-router.delete("/:id", requireAdmin, asyncHandler(deleteCampus));
+// ✏️ Écriture : responsable des salles (ADM-01, R46 à R49) ; la lecture reste ouverte à tout compte
+const ecriture = exigerDroit("salles.ecrire");
+router.put("/trajets", ecriture, validateTrajet, asyncHandler(upsertTrajet));
+router.post("/", ecriture, validateCampus(true), asyncHandler(createCampus));
+router.put("/:id", ecriture, validateCampus(false), asyncHandler(updateCampus));
+router.delete("/:id", ecriture, asyncHandler(deleteCampus));
 
 export default router;

@@ -1,3 +1,4 @@
+// Rôle : lire les enseignements et gérer leur composition et leurs services.
 import {
     Affectation,
     Cours,
@@ -10,8 +11,8 @@ import {
     Periode,
     Users,
 } from "../models/index.js";
-import { filieresDuResponsable } from "../services/planning/droits.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
+import { filtrerEnseignementsDansPortee } from "../middleware/porteeReferentiel.js";
 import {
     ErreurMetier,
     effectifEnseignement,
@@ -34,7 +35,11 @@ const INCLUDES = [
         as: "composante",
         include: [{ model: Cours, as: "cours", include: [{ model: Filiere, as: "filiere", attributes: ["id_filiere", "code_filiere", "nom_filiere"] }] }],
     },
-    { model: Groupe, as: "groupes", attributes: ["id_groupe", "nom_groupe", "type_groupe", "effectif", "id_filiere", "annee"], through: { attributes: [] } },
+    {
+        model: Groupe, as: "groupes",
+        attributes: ["id_groupe", "nom_groupe", "type_groupe", "effectif", "id_filiere", "annee", "niveau"],
+        through: { attributes: [] },
+    },
     { model: Periode, as: "periode", attributes: ["id_periode", "code", "id_annee"] },
     {
         model: EnseignementEnseignant,
@@ -44,11 +49,15 @@ const INCLUDES = [
     },
 ];
 
-const serialiser = (enseignement, seancesParId = new Map()) => ({
-    ...enseignement.toJSON(),
-    effectif: effectifEnseignement(enseignement),
-    nb_seances: seancesParId.get(enseignement.id_enseignement) || 0,
-});
+const serialiser = (enseignement, seancesParId = new Map()) => {
+    const donnees = enseignement.toJSON();
+    for (const groupe of donnees.groupes) delete groupe.niveau;
+    return {
+        ...donnees,
+        effectif: effectifEnseignement(enseignement),
+        nb_seances: seancesParId.get(enseignement.id_enseignement) || 0,
+    };
+};
 
 const repondreErreur = (res, error) => {
     if (error instanceof ErreurMetier) {
@@ -64,12 +73,8 @@ export const getEnseignements = asyncHandler(async (req, res) => {
     const where = {};
     if (req.query.id_periode) where.id_periode = req.query.id_periode;
 
-    let enseignements = await Enseignement.findAll({ where, include: INCLUDES, order: [["id_enseignement", "ASC"]] });
-    // Un responsable de filière ne voit que les enseignements de ses filières
-    if (req.user.role !== "admin") {
-        const siennes = new Set(await filieresDuResponsable(req.user.id_user));
-        enseignements = enseignements.filter((e) => siennes.has(e.composante.cours.id_filiere));
-    }
+    const tous = await Enseignement.findAll({ where, include: INCLUDES, order: [["id_enseignement", "ASC"]] });
+    let enseignements = await filtrerEnseignementsDansPortee(req.user, tous);
     if (req.query.id_filiere) {
         const idFiliere = Number(req.query.id_filiere);
         enseignements = enseignements.filter(

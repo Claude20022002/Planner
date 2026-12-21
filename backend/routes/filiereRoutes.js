@@ -12,7 +12,6 @@ import {
 } from "../controllers/index.js";
 import {
     authenticateToken,
-    requireAdmin,
     asyncHandler,
     validateFiliereCreation,
     validateFiliereUpdate,
@@ -34,31 +33,35 @@ router.get("/", authenticateToken, asyncHandler(getAllFilieres));
 // 🔍 Récupérer une filière par ID (Tous les utilisateurs authentifiés)
 router.get("/:id", authenticateToken, asyncHandler(getFiliereById));
 
-// ➕ Créer une filière (Admin seulement)
+// ✏️ Référentiel des filières : responsable pédagogique à portée école (ADM-01, R184 à R186) ;
+// une portée plus étroite reçoit 403, la filière étant elle-même l'objet de la portée.
+const ecriture = exigerDroit("filieres.ecrire");
+
+// ➕ Créer une filière
 router.post(
     "/",
     authenticateToken,
-    requireAdmin,
+    ecriture,
     validateFiliereCreation,
     validateFiliereUpdate,
     handleValidationErrors,
     asyncHandler(createFiliere)
 );
 
-// ✏️ Mettre à jour une filière (Admin seulement)
+// ✏️ Mettre à jour une filière
 router.put(
     "/:id",
     authenticateToken,
-    requireAdmin,
+    ecriture,
     validateFiliereUpdate,
     asyncHandler(updateFiliere)
 );
 
-// 🗑️ Supprimer une filière (Admin seulement)
+// 🗑️ Supprimer une filière
 router.delete(
     "/:id",
     authenticateToken,
-    requireAdmin,
+    ecriture,
     asyncHandler(deleteFiliere)
 );
 

@@ -75,6 +75,7 @@ export const DROITS = Object.freeze({
     "filieres.ecrire": ecrire(PED_ECOLE),
     "filieres.responsables": ecrire(SYS),
     "referentiel.ecrire": ecrire(PED, SCO),
+    "enseignements.lire": lire(PED, DIR, OBS),
     "preparation.lire": lire(PED, DIR, SCO, PLN, OBS),
     "preparation.ecrire": ecrire(PED),
 
