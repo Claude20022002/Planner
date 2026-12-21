@@ -182,6 +182,11 @@ test.each([
     ["enseignants.fiche", ["direction", "scolarite", "resp_pedagogique"]],
     ["enseignants.competences.lire", ["enseignant", "direction", "resp_pedagogique"]],
     ["enseignants.disponibilite", ["resp_planification", "resp_pedagogique"]],
-])("%s : la matrice suit l'annexe des routes", (droit, roles) => {
+    ["conflits.consulter", ["direction", "resp_planification:ecole"]],
+    ["examens.consulter", ["direction", "scolarite", "resp_planification:ecole"]],
+    ["changements.demandes_autrui", ["scolarite"]],
+    ["reservations.consulter", ["resp_salles", "direction"]],
+    ["reservations.examens", ["resp_salles", "resp_pedagogique:ecole"]],
+])("%s : seuls les rôles et portées de l'annexe sont admis", (droit, roles) => {
     expect(rolesDuDroit(droit)).toEqual(roles);
 });

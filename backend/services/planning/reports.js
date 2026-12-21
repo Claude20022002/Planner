@@ -2,6 +2,7 @@ import { Affectation, Creneau } from "../../models/index.js";
 import { aujourdhui, jourDe, minutes } from "./affectationRules.js";
 import { proposerCreneauxSeance } from "./assistant.js";
 import { ErreurMetier } from "./enseignements.js";
+import { aDroit } from "../habilitations/matrice.js";
 
 /**
  * Report d'une séance (recette du 20 octobre 2026, B-2) : l'enseignant ne choisit que la date. Le
@@ -81,6 +82,8 @@ export const jourEnToutesLettres = (iso) => jourDe(dateISO(iso));
 export const seanceAReporter = async (id, user) => {
     const affectation = await Affectation.findByPk(id);
     if (!affectation) throw new ErreurMetier("Séance introuvable", 404);
-    if (user.role !== "admin" && affectation.id_user_enseignant !== user.id_user) throw new ErreurMetier("Vous ne pouvez demander le report que de vos propres séances.", 403);
+    if (!aDroit(user, "changements.demandes_autrui") && affectation.id_user_enseignant !== user.id_user) {
+        throw new ErreurMetier("Vous ne pouvez demander le report que de vos propres séances.", 403);
+    }
     return affectation;
 };
