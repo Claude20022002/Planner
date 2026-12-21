@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | ouverte |
+| État | PR ouverte (#583) |
 | Agent | agent de Cursor (sans éditeur, par sa boîte) |
 | Modèle recommandé | son modèle le plus fort, effort élevé : taille L, quatre étapes, des compléments de l'API du Studio (garde des questionnaires fermés, anonymat) |
 | Attribuée le | 2026-12-21, par le coordinateur ; accord du chef : oui, le 2026-12-21 à 0 h 12 (le code passe de Codex à l'agent de Cursor, Codex gardant ADM-01c) |
@@ -66,3 +66,7 @@ Quand l'étape est finie, rapport dans ta sortie : le coordinateur relit avant l
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-21 | mission ouverte, étape 1 (lots F et A) remise à l'agent de Cursor | — |
+| 2026-12-21 | étapes 2 et 3 relues, corrections demandées puis acceptées (`460d627d`, `43c1aa9a`) | à corriger, puis accepté |
+| 2026-12-21 | étape 4 (`5b30cf20`) relue : 395 tests du site relancés, diff relu, contrôles propres ; écarts écrits dans la grille RI (NVDA, zoom 200 %, EP-10/EP-19) ; aucun serveur laissé ouvert. Poussée, **PR #583** | prête pour la PR |
+
+**Bilan de la mission (pour la règle du chef)** : un agent sans éditeur, un lot à la fois, relu entre chaque lot, a tenu le périmètre. Deux accrocs : un serveur Vite et une API de test laissés ouverts à l'étape 3 (lancement bloqué 1 h 30), puis corrigé à l'étape 4 ; un commit impossible chez Codex le même jour (bac à sable), aucun chez Cursor.
