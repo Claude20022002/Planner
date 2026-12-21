@@ -7,11 +7,12 @@ import { idLibre } from '../outils';
 
 const LETTRES = 'ABCDEFGH';
 
-export function ChampsChoix({ question, maj }) {
+export function ChampsChoix({ question, maj, nature }) {
   const { t } = useTranslation();
   const d = question.donnees;
   const multiple = question.type === 'choix_multiple';
-  const bonnes = multiple ? d.bonnes ?? [] : d.bonne ? [d.bonne] : [];
+  const note = nature !== 'questionnaire';
+  const bonnes = !note ? [] : multiple ? d.bonnes ?? [] : d.bonne ? [d.bonne] : [];
   const changerTexte = (id, texte) => maj({ ...d, options: d.options.map((o) => (o.id === id ? { ...o, texte } : o)) });
   const basculerBonne = (id) => {
     if (!multiple) return maj({ ...d, bonne: id });
@@ -25,13 +26,13 @@ export function ChampsChoix({ question, maj }) {
       <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
         {t('studio.question.options')}
       </Typography>
-      <Stack spacing={1} role={multiple ? 'group' : 'radiogroup'} aria-label={t('studio.question.bonne')}>
+      <Stack spacing={1} role={note ? (multiple ? 'group' : 'radiogroup') : undefined} aria-label={note ? t('studio.question.bonne') : t('studio.question.options')}>
         {d.options.map((o, i) => {
           const juste = bonnes.includes(o.id);
           const Marque = multiple ? Checkbox : Radio;
           return (
             <Stack key={o.id} direction="row" spacing={1} alignItems="center">
-              <Marque checked={juste} onChange={() => basculerBonne(o.id)} color="success" inputProps={{ 'aria-label': `${t('studio.question.bonne')} : ${LETTRES[i]}` }} />
+              {note && <Marque checked={juste} onChange={() => basculerBonne(o.id)} color="success" inputProps={{ 'aria-label': `${t('studio.question.bonne')} : ${LETTRES[i]}` }} />}
               <TextField
                 fullWidth
                 size="small"
@@ -52,7 +53,7 @@ export function ChampsChoix({ question, maj }) {
       <Button startIcon={<Add />} onClick={ajouter} disabled={d.options.length >= 8} sx={{ mt: 1 }}>
         {t('studio.question.ajouterOption')}
       </Button>
-      {multiple && (
+      {note && multiple && (
         <FormControlLabel sx={{ display: 'flex', mt: 1 }} control={<Switch checked={d.annoncer_nombre !== false} onChange={(e) => maj({ ...d, annoncer_nombre: e.target.checked })} />} label={t('studio.question.annoncerNombre')} />
       )}
     </Box>

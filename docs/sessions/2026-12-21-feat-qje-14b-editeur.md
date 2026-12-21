@@ -9,45 +9,49 @@
 
 ## Objectif de la session
 
-Coder QJE-14b, étape 1 sur 4 : lots F (contrat du Studio) et A (banque et entrée). Reprise après une coupure du lancement de 5 h 59. `origin/main` était déjà fusionnée (`e7c39e7c`).
+Coder QJE-14b, étape 2 sur 4 : lots C (cartes et types) et D (sections et ordre). L'étape 1 (`97540fc2`) a été relue et acceptée par le coordinateur.
 
 ## Plan
 
-[docs/conception/jeux/qje-14b-editeur.md](../conception/jeux/qje-14b-editeur.md), visé par le chef le 20 déc. Les neuf réponses du § 3 sont retenues. Les neuf questions du 21 déc. à 5 h 40 ont été tranchées par le coordinateur à 5 h 59 (réponses 4, 5 et 9 précisées).
+[docs/conception/jeux/qje-14b-editeur.md](../conception/jeux/qje-14b-editeur.md), visé par le chef le 20 déc. Réponses 3, 4, 5 et 8 du § 3. Lots C et D du § 5. Tests du § 8 pour `ordreEditeur.test.js`.
 
 ## Fait
 
-- Contrat serveur : `GET /api/studio-quiz/capacite` ; détail d'un questionnaire fermé en 403 `QUESTIONNAIRES_FERMES` après le 404 hors auteur ; `position` facultative dans le POST d'une question ; `sections` facultatif dans `PUT .../ordre`, sauts et suites rejoués, statut 400 et codes `SAUT_EN_ARRIERE` / `SAUT_INTERDIT` ; passage en anonyme refusé en 400 `TYPE_INTERDIT_EN_ANONYME`.
-- Client : `studioApi.js` branche la capacité, les routes de sections et l'ordre avec sections.
-- Banque : capacité inconnue ou fermée, dialogue noté seul ; ouverte, choix Quiz noté / Questionnaire non noté ; carte d'un questionnaire sans points ni Diffuser.
-- Libellés nouveaux de la banque et du dialogue en FR, EN et AR ; `studio.ar.js` créé et enregistré dans `index.js`.
+- Cartes : `ListeQuestions.jsx` rend les cartes dès qu'on lui passe `quiz` ; une carte ouverte à la fois ; brouillons en mémoire par carte ; « + » sous une carte ouvre une carte du dernier type compatible, ou « Choix unique » au premier ajout. Sans `quiz`, la liste latérale actuelle reste, pour que `EditeurQuiz.jsx` (lot B, étape 3) continue de fonctionner.
+- Types : `EditeurQuestion.jsx`, `ChampsChoix.jsx`, `ChampsSaisie.jsx`, `ChampsQuestionnaire.jsx` (nouveau), `outils.js`, `typesQuestion.jsx` : saisie selon la nature, obligatoire, sauts par option, types liste / échelle / grille.
+- Sections et ordre : `SectionEditeur.jsx`, `CommandeDeplacement.jsx`, `ordreEditeur.js` : première section qui reprend le bloc existant, conséquence affichée avant création, sections suivantes vides à la fin ; une commande pour le glisser, le menu « Déplacer » et Alt+↑/↓ ; `PUT .../ordre` avec `sections` ; refus de saut montré, ordre confirmé rétabli ; écritures sérialisées ; relecture après un résultat réseau incertain.
+- Libellés nouveaux en FR, EN et AR.
 
 ## Vérifié
 
-- Suite unitaire du site : **375 tests, 375 passés**.
-- Suite unitaire du serveur : **108 suites, 101 passées, 1188 tests passés**. **7 suites n'ont pas démarré** : `@aws-sdk/client-s3` est absent de la jonction `backend/node_modules` (et du dépôt principal). Aucun test unitaire n'a échoué parmi ceux qui ont tourné.
-- `questionnairesNature.test.js` : la suite n'a pas démarré, même cause (`@aws-sdk/client-s3`). MySQL répond sur `127.0.0.1:3382` ; `3307` est fermé. La mission interdit `npm install` dans la jonction.
-- ESLint : aucune erreur sur les fichiers touchés. Avertissement : `questionnaires.js` a 329 lignes utiles (repère 300) ; non découpé, comme demandé.
+- Suite unitaire du site : **382 tests, 382 passés** (dont 7 de `ordreEditeur.test.js`).
+- Suite unitaire du serveur : non relancée (aucun fichier serveur modifié).
+- ESLint : aucune erreur sur les fichiers touchés. Tous sous 300 lignes.
 - `verifier-neutre.mjs` et `verifier-sensible.mjs` : aucun signalement.
-- Banque non ouverte dans le navigateur : pas de serveur applicatif en cours. La recette Playwright est à l'étape 4.
+- Cartes non ouvertes dans le navigateur : `EditeurQuiz.jsx` n'est pas encore branché (étape 3). Recette Playwright à l'étape 4.
+
+## Écarts
+
+- Le « + » ouvre une carte locale ; l'enregistrement avec `position` a lieu au premier « Enregistrer », parce qu'une question sans énoncé est refusée par la validation actuelle.
+- `EditeurQuiz.jsx` n'est pas modifié (lot B). Les cartes s'activent quand la page passe `quiz`.
 
 ## Questions
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
-| 1 | Installer `@aws-sdk/client-s3` dans le dépôt principal pour relancer `questionnairesNature` et `studioQuiz` sur le port 3382 ? Proposition : oui, par le chef, hors de la jonction de ce dossier. | | au chef |
+| 1 | Le « + » doit-il créer tout de suite une question sur le serveur, malgré l'énoncé encore vide ? Proposition : non, garder la carte locale et envoyer `position` au premier enregistrement. | | au coordinateur |
+| 2 | Brancher dès maintenant `EditeurQuiz.jsx` sur les cartes, hors lot B ? Proposition : non, laisser l'étape 3 composer la page. | | au coordinateur |
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : QJE-14b → étape 1 codée en local sur `feat/qje-14b-editeur`, à relire ; intégration non lancée (dépendance absente de la jonction).
-- Chantier QUI : QJE-14b en cours ; étapes 2 à 4 ensuite.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : QJE-14b → étape 2 codée en local sur `feat/qje-14b-editeur`, à relire.
+- Chantier QUI : QJE-14b en cours ; étapes 3 et 4 ensuite.
 
 ## Reste à faire, dans l'ordre
 
-1. Relance des tests d'intégration dès que `@aws-sdk/client-s3` est présent, puis relecture de l'étape 1 par le coordinateur.
-2. Étape 2 : lots C et D (cartes, sections, déplacements).
-3. Étape 3 : lots E et B (aperçu, page et réglages).
-4. Étape 4 : lot G, recettes FR/EN/AR, grille RI § 9.
+1. Relecture de l'étape 2 par le coordinateur.
+2. Étape 3 : lots E et B (aperçu, page et réglages).
+3. Étape 4 : lot G, recettes FR/EN/AR, grille RI § 9.
 
 ## Commandes pour le chef de projet
 
@@ -56,7 +60,7 @@ git -C "..\travaux-planner\qje-14b-editeur" push -u origin feat/qje-14b-editeur
 gh pr create --base main --head feat/qje-14b-editeur --title "QJE-14b : l'éditeur du Studio sur une page" --fill
 ```
 
-L'étape 1 seule n'est pas une PR : le coordinateur relit avant l'étape 2. Le push attend la fin des quatre étapes, sauf consigne contraire.
+L'étape 2 seule n'est pas une PR : le coordinateur relit avant l'étape 3. Le push attend la fin des quatre étapes, sauf consigne contraire.
 
 ## Prompt de reprise
 
@@ -65,11 +69,10 @@ Tu reprends QJE-14b (éditeur du Studio) du chantier QUI, sur la branche feat/qj
 dans le dossier ..\travaux-planner\qje-14b-editeur.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/jeux/qje-14b-editeur.md (visée le 20 déc.) et cette fiche.
-Fait : étape 1, lots F et A (contrat du Studio et banque). origin/main fusionnée (e7c39e7c).
-Suite unitaire du site : 375 tests passés. Serveur : 101 suites et 1188 tests passés ;
-7 suites et questionnairesNature n'ont pas démarré (@aws-sdk/client-s3 absent de la jonction).
-Reste : relecture de l'étape 1, puis étape 2 (lots C et D). Pas de push.
-Questions en attente : installer @aws-sdk/client-s3 dans le dépôt principal.
+Fait : étape 1 (lots F et A) et étape 2 (lots C et D : cartes, types, sections, déplacements).
+Suite unitaire du site : 382 tests passés. Serveur non retouché à l'étape 2.
+Reste : relecture de l'étape 2, puis étape 3 (lots E et B). Pas de push.
+Questions en attente : le « + » crée-t-il tout de suite côté serveur ; brancher EditeurQuiz avant l'étape 3.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
 ```
