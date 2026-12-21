@@ -31,7 +31,7 @@ Module né le 27 nov. de la séparation des quiz et des jeux (QJE-17, [conceptio
   - passation par QR code ou par code ;
   - quiz en direct (migration 0046) ;
   - feuille imprimable sans les réponses (`shared/quiz/studio/feuille.js`, bouton « Imprimer » de l'éditeur) : l'ordre est celui de la vue étudiant, et un média est annoncé sans être imprimé ;
-  - éditeur sur une page (QJE-14b, en cours sur `feat/qje-14b-editeur`) : cartes, sections, aperçu local, onglets Questions | Réglages ;
+  - éditeur sur une page (QJE-14b, prêt pour relecture et PR sur `feat/qje-14b-editeur`) : cartes, sections, aperçu local, onglets Questions | Réglages, traductions FR/EN/AR ;
   - **copie saisie par l'enseignant** (EP-18, migration 0090) : tentative `origine = enseignant` sans chronomètre, hors mode direct ([conception](../../conception/qualite/ep18-copie-saisie.md)) ;
   - import des quiz de ClassQuiz (`deploy/vps/importer-classquiz.mjs`).
 - **Préparation par l'IA** : `quizIaRoutes`, `services/studio/iaGeneration.js` ; écran « Mes quiz » (`GenererIaDialog`). Le client d'IA lui-même est dans IAG.
@@ -50,7 +50,7 @@ Module né le 27 nov. de la séparation des quiz et des jeux (QJE-17, [conceptio
 | QJE-09 | Défis Linux dans un quiz (une question qui reprend le terminal des jeux) | J-1 | — | M | QJE-04 | reporté |
 | QJE-10 | Évaluation en ligne notée : quiz du Studio passé comme évaluation (minuté, ordre aléatoire, une tentative), note versée au carnet de VSC-08 | — | 3 | M | VSC-08 (VSC-04 remplacée le 26 nov., décision du chef : barème et résultat communs, N7) | à faire |
 | QJE-11 | Correction de QCM papier par photo : feuille-réponse imprimable, photo prise par le téléphone de l'enseignant, note proposée puis validée | — | 6 | L | QJE-10 | à faire |
-| QJE-14 | Le Studio quiz « comme Google Forms » : sections et sauts, questionnaires non notés (anonymes possibles), tableau des réponses et export CSV et Excel, éditeur sur une page, questionnaires de l'administration ; découpée en QJE-14a à 14e ([conception](../../conception/jeux/qje-14-studio-forms.md)) | — | libre (exception de la sortie de ClassQuiz) | M + L + L + M + M | — | plan validé par le chef le 21 nov. ; 14a livrée (modèle 0084) ; 14b : plan visé le 20 déc., étape 3 (aperçu local, page et réglages) sur `feat/qje-14b-editeur` |
+| QJE-14 | Le Studio quiz « comme Google Forms » : sections et sauts, questionnaires non notés (anonymes possibles), tableau des réponses et export CSV et Excel, éditeur sur une page, questionnaires de l'administration ; découpée en QJE-14a à 14e ([conception](../../conception/jeux/qje-14-studio-forms.md)) | — | libre (exception de la sortie de ClassQuiz) | M + L + L + M + M | — | plan validé par le chef le 21 nov. ; 14a livrée (modèle 0084) ; 14b : plan visé le 20 déc., quatre étapes codées sur `feat/qje-14b-editeur`, prête pour relecture et PR |
 
 La séparation elle-même (QJE-17) est rangée dans [JEU](JEU-jeux-pedagogiques.md), avec le module qu'elle crée.
 

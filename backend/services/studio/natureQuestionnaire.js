@@ -2,9 +2,8 @@
  * Nature d'une entrée de la banque (QJE-14a) : interrupteur, nature figée, anonymat figé,
  * question prête à enregistrer. Les quiz notés ne lisent pas l'interrupteur.
  */
-import { TentativeQuiz, SessionQuiz } from "../../models/index.js";
+import { ConfigurationEtablissement, TentativeQuiz, SessionQuiz } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
-import { identite } from "../etablissement/identite.js";
 import { RAPPEL_SUJETS_INTERDITS, validerSelonNature, versionDExport } from "../../../shared/quiz/studio/typesQuestionnaire.js";
 import { verifierSauts, verifierSuite } from "../../../shared/quiz/studio/sections.js";
 
@@ -16,7 +15,11 @@ const FORMAT = "hestim-studio-quiz";
 
 export const estQuestionnaire = (entree) => (entree?.nature ?? "quiz") === "questionnaire";
 
-export const questionnairesActifs = async () => (await identite()).questionnaires_actifs === true;
+/** Lu à chaque appel : l'exploitant allume ou éteint sans redémarrer le serveur. */
+export const questionnairesActifs = async () => {
+    const ligne = await ConfigurationEtablissement.findByPk(1, { attributes: ["questionnaires_actifs"] });
+    return ligne?.questionnaires_actifs === true;
+};
 
 /** Capacité lue par le Studio : l'interrupteur de l'école, sans changer la liste. */
 export const lireCapacite = async () => ({ questionnaires_ouverts: await questionnairesActifs() });

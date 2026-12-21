@@ -139,6 +139,11 @@ export default function EditeurQuiz() {
           </Typography>
           <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap" alignItems="center" sx={{ mt: 0.75 }}>
             <Chip size="small" label={note ? t('studio.banque.natureQuiz') : t('studio.banque.natureQuestionnaire')} />
+            {note && (
+              <Typography variant="body2" color="text.secondary">
+                {t('studio.editeur.total', { questions: questions.length, points: questions.reduce((s, q) => s + (Number(q.points) || 0), 0) })}
+              </Typography>
+            )}
             <Typography variant="body2" color="text.secondary" role="status">
               {sale ? t('studio.question.modifiee') : t('studio.editeur.modificationsGardees')}
             </Typography>

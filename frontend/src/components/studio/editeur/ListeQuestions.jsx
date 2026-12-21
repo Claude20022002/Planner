@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Button, Paper, Stack, Typography } from '@mui/material';
+import { Box, Button, Menu, MenuItem, Paper, Stack, Typography } from '@mui/material';
 import { Add, AutoAwesome } from '@mui/icons-material';
 import { questionInitiale, typeCompatible, typesSelonNature } from '../outils';
 import { studioAPI } from '../../../services/studioApi';
@@ -28,6 +28,7 @@ function ListeCartes({ quiz, medias = {}, dispo, onQuiz, onMediaMaj, onSale, onG
   const [dernierType, setDernierType] = useState(null);
   const [annonce, setAnnonce] = useState('');
   const [refus, setRefus] = useState('');
+  const [ajout, setAjout] = useState(null);
   const file = useRef(Promise.resolve());
   const glisse = useRef(null);
   const confirme = useRef({ questions: quiz.questions, sections: quiz.sections ?? [] });
@@ -58,8 +59,8 @@ function ListeCartes({ quiz, medias = {}, dispo, onQuiz, onMediaMaj, onSale, onG
     return typesSelonNature(nature, anonyme).includes(candidat) ? candidat : 'choix_unique';
   };
 
-  const ajouterSous = (carte, groupe, index) => {
-    const type = typeAjout();
+  const ajouterSous = (carte, groupe, index, typeForce) => {
+    const type = typeForce && typeCompatible(typeForce, nature, anonyme) ? typeForce : typeAjout();
     const cle = `n-${Date.now()}`;
     const suivantes = (quiz.sections ?? []).filter((s) => groupe.id_section && s.ordre > (groupe.ordre ?? -1));
     const premiereSuivante = suivantes.length ? quiz.questions.find((q) => q.id_section === suivantes.sort((a, b) => a.ordre - b.ordre)[0].id_section) : null;
@@ -179,7 +180,7 @@ function ListeCartes({ quiz, medias = {}, dispo, onQuiz, onMediaMaj, onSale, onG
                       <Box sx={{ mt: 1.5 }}>
                         <EditeurQuestion
                           idQuestionnaire={quiz.id_questionnaire}
-                          question={carte.id_question ? carte : { ...brouillon, id_question: null }}
+                          question={carte}
                           numero={index + 1}
                           medias={medias}
                           dispo={dispo}
@@ -204,14 +205,14 @@ function ListeCartes({ quiz, medias = {}, dispo, onQuiz, onMediaMaj, onSale, onG
                       </Box>
                     )}
                   </Paper>
-                  <Button startIcon={<Add />} onClick={() => ajouterSous(carte, groupe, index)} sx={{ mt: 0.5, minHeight: 44 }} aria-label={t('studio.editeur.ajouterSous')}>
-                    {t('studio.editeur.ajouterSous')}
+                  <Button startIcon={<Add />} onClick={(e) => setAjout({ ancre: e.currentTarget, carte, groupe, index })} sx={{ mt: 0.5, minHeight: 44 }}>
+                    {t('studio.editeur.ajouter')}
                   </Button>
                 </Box>
               );
             })}
             {cartesDe(groupe).length === 0 && (
-              <Button startIcon={<Add />} onClick={() => ajouterSous(null, groupe, -1)} sx={{ minHeight: 44 }}>{t('studio.editeur.ajouter')}</Button>
+              <Button startIcon={<Add />} onClick={(e) => setAjout({ ancre: e.currentTarget, carte: null, groupe, index: -1 })} sx={{ minHeight: 44 }}>{t('studio.editeur.ajouter')}</Button>
             )}
           </Stack>
         );
@@ -239,6 +240,19 @@ function ListeCartes({ quiz, medias = {}, dispo, onQuiz, onMediaMaj, onSale, onG
       )}
       {refus && <Typography role="alert" color="error">{refus}</Typography>}
       <Typography role="status" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{annonce}</Typography>
+      <Menu anchorEl={ajout?.ancre} open={Boolean(ajout)} onClose={() => setAjout(null)} MenuListProps={{ 'aria-label': t('studio.editeur.choisirType') }}>
+        {typesSelonNature(nature, anonyme).map((type) => (
+          <MenuItem
+            key={type}
+            onClick={() => {
+              ajouterSous(ajout.carte, ajout.groupe, ajout.index, type);
+              setAjout(null);
+            }}
+          >
+            {t(`studio.types.${type}.nom`)}
+          </MenuItem>
+        ))}
+      </Menu>
     </Stack>
   );
 }
