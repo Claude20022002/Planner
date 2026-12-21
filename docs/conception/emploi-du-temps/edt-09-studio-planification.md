@@ -6,7 +6,7 @@
 | Branche | `etude/edt-09-studio-planification` |
 | Rédigé par | la session Claude Code de RLufwa, le 2026-12-05 ; **repris le 2026-12-07** sur la [vision d'ensemble](studio-planification.md) |
 | Taille | L (huit étapes, aucune au-dessus de M) |
-| **Validé** | en attente. **La vision est visée sous réserve (7 déc.)** ; ce plan en reprend les réponses (questions 1 à 23, hors 12 et 16 restées ouvertes). Il reste **à valider par le chef** |
+| **Validé** | **visé par le chef le 21 déc. 2026, vers 19 h 30** (outil de questions, « tels quels »), avec son [avenant d'après nOS](edt-09-avenant-nos.md) (visé le 21 déc. à 10 h 17) et la [vision](studio-planification.md). Ordre des étapes : § 9 de l'avenant |
 
 Ce plan reprend le brouillon du 5 décembre. Il corrige trois points arrêtés depuis : **le verdict se calcule dans le navigateur**, avec **un seul évaluateur** partagé avec le serveur ; **les droits sont ceux d'ADM-01** (rôle 9, au lieu de `requireAdmin`) ; **les raisons de refus sont celles d'EDT-03** (pas de table `raisons.js`). Il ajoute la liste « À placer » et la séance verrouillée (RI-57, RI-58), sépare **appliquer** de **publier**, et applique la **règle du chef du 7 déc.** : sur un mois publié, l'enseignant voit le publié et l'appel le suit ; sur un mois jamais publié, rien ne change (§ 4, « Ce que voient l'enseignant et l'appel »).
 
