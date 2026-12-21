@@ -8,6 +8,8 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 ## État au 21 décembre 2026, 0 h 15 (coordinateur)
 
+**13 h 56** : **`SOLVER_TOKEN` changé** sur le serveur (autorisation du chef, 13 h 50 ; aucune valeur affichée, vérifié par empreintes et par un appel authentifié) ; règle « liste blanche » au skill `coordination` (§ 6 bis). **#581 visé** : le coordinateur lancera la bascule du noyau après CX-33 (364 calculs sur 540 à 13 h 55).
+
 **12 h 25** : **#580 ADM-01c fusionnée** (`20f124a6`, après relance d'un job) ; dossiers des lots c2a, c2c, c3a, c3d retirés. **#583 QJE-14b fusionnée** (`d0bbd691`, après relance d'un job) : mission close, dossier retiré. Restent au chef : #581 (bascule, après CX-33), #582 (avenant, 15 questions), essai de MOB-08.
 
 **11 h 21** : **#578 EDT-09 fusionnée** (`5d6621c4`). **QJE-14b** : étape 4 relue, prête ; branche poussée, **PR #583** (fusion à CI verte). **#580** : « Test Backend » a échoué sur un délai (`anciens.test.js`, création de la base d'une seconde école en plus de 30 s, job de 59 min ; aucun fichier du serveur venu de `main`) : job relancé. **PR #581** : plan de la bascule du noyau, au visa du chef. **PR #582** (brouillon) : avenant des 174 routes absentes, rédigé par Codex (65 écarts, 15 questions au chef), commité par le coordinateur (le bac à sable de Codex refusait `.git`) ; la route `GET /api/studio-quiz/capacite` de QJE-14b s'y ajoutera.
