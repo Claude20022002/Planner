@@ -8,6 +8,8 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 ## État au 21 décembre 2026, 0 h 15 (coordinateur)
 
+**14 h 16** : **#582** : `main` (`d0bbd691`) fusionnée dans `doc/adm-01-avenant-routes` (`ff5afeeb`, local). **Codex** complète l'avenant avec les routes de QJE-14b (`GET /api/studio-quiz/capacite`, relevé refait à `d0bbd691`), dossier `adm-01-avenant`, lancé à 14 h 14. **Cursor** : relecture contradictoire de l'avenant (exhaustivité, gardes, écarts, questions), lecture seule dans `adm-01-avenant-relecture` (copie détachée à `ff5afeeb`), lancée après Codex. CX-33 : semaine 10 à 14 h 12 (heure du serveur). Les 15 questions partent au chef après ces deux rendus.
+
 **13 h 56** : **`SOLVER_TOKEN` changé** sur le serveur (autorisation du chef, 13 h 50 ; aucune valeur affichée, vérifié par empreintes et par un appel authentifié) ; règle « liste blanche » au skill `coordination` (§ 6 bis). **#581 visé** : le coordinateur lancera la bascule du noyau après CX-33 (364 calculs sur 540 à 13 h 55).
 
 **12 h 25** : **#580 ADM-01c fusionnée** (`20f124a6`, après relance d'un job) ; dossiers des lots c2a, c2c, c3a, c3d retirés. **#583 QJE-14b fusionnée** (`d0bbd691`, après relance d'un job) : mission close, dossier retiré. Restent au chef : #581 (bascule, après CX-33), #582 (avenant, 15 questions), essai de MOB-08.
