@@ -99,7 +99,7 @@ test("studio quiz : création, passation par QR code sur téléphone et par code
 
   // Résultats : deux copies, toutes deux réussies
   await acces.getByRole("button", { name: "Fermer" }).click();
-  await page.getByRole("tab", { name: "Diffusions" }).click();
+  await page.getByRole("button", { name: "Diffusions" }).click();
   await page.getByRole("button", { name: "Résultats" }).click();
   await expect(page.getByRole("row").filter({ hasText: "Réussi" })).toHaveCount(2);
 
@@ -112,8 +112,55 @@ test("studio quiz : création, passation par QR code sur téléphone et par code
 
   // Page Activités : plus de quiz (SC-3) ; « Mes quiz » est dans le menu et diffuse en direct ou au rythme de chacun
   await page.goto("/jeux");
-  await expect(page.getByRole("heading", { name: "Activités", level: 2 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Activités", level: 2 })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("region", { name: "Mes quiz" })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Quiz en direct" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Lancer un quiz" })).toHaveCount(0);
+});
+
+test("studio quiz : aperçu local, import v1 et impression sans correction", async ({ page }) => {
+  const { enseignante, motDePasse } = lireDonnees();
+  await seConnecter(page, { email: enseignante.email, motDePasse, role: "enseignant" });
+  await page.goto("/studio-quiz");
+  await expect(page.locator("#contenu").getByRole("heading", { name: "Mes quiz" })).toBeVisible({ timeout: 20_000 });
+
+  await page.getByRole("heading", { name: "Réseaux, contrôle 1" }).click();
+  await expect(page.getByRole("heading", { name: "Réseaux, contrôle 1" })).toBeVisible();
+  await page.getByRole("button", { name: "Aperçu" }).click();
+  const apercu = page.getByRole("complementary", { name: "Aperçu élève" });
+  await expect(apercu).toBeVisible();
+  await expect(apercu.getByText("Quel port utilise SSH ?")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Commencer", exact: true })).toHaveCount(0);
+
+  await page.goto("/studio-quiz");
+  await page.getByRole("button", { name: "Créer un quiz" }).first().click();
+  const nouveau = page.getByRole("dialog", { name: "Nouveau quiz" });
+  const fichier = {
+    name: "quiz-v1.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        format: "hestim-studio-quiz",
+        version: 1,
+        titre: "Import reseaux v1",
+        questions: [{ type: "vrai_faux", enonce: "Le port 22 est celui de SSH", points: 1, donnees: { reponse: true } }],
+      }),
+    ),
+  };
+  const choix = page.waitForEvent("filechooser");
+  await nouveau.getByRole("button", { name: /Importer un fichier/ }).click();
+  await (await choix).setFiles(fichier);
+  await expect(page.getByRole("heading", { name: "Import reseaux v1" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("textbox", { name: "Énoncé" })).toHaveValue("Le port 22 est celui de SSH");
+
+  const popupPromise = page.waitForEvent("popup");
+  await page.getByRole("button", { name: "Imprimer" }).click();
+  const feuille = await popupPromise;
+  await feuille.waitForLoadState("domcontentloaded");
+  const html = await feuille.content();
+  expect(html).toContain("Le port 22 est celui de SSH");
+  expect(html).toContain("Vrai");
+  expect(html).toContain("Faux");
+  expect(html).not.toMatch(/bonne réponse|correction|réponse juste/i);
+  await feuille.close();
 });

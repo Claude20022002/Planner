@@ -19,6 +19,7 @@ const typeDe = (fichier) => typeDuFichier(fichier) || 'application/octet-stream'
 
 export const studioAPI = {
   // Banque
+  capacite: () => request('/studio-quiz/capacite'),
   lister: (params) => request(avecQuery('/studio-quiz/questionnaires', params)),
   creer: (data) => request('/studio-quiz/questionnaires', { method: 'POST', body: data }),
   detail: (id) => request(`/studio-quiz/questionnaires/${id}`),
@@ -27,6 +28,11 @@ export const studioAPI = {
   dupliquer: (id) => request(`/studio-quiz/questionnaires/${id}/dupliquer`, { method: 'POST' }),
   exporter: (id, titre) => telecharger(`/studio-quiz/questionnaires/${id}/export`, `${titre || 'quiz'}.json`),
   importer: (donnees) => request('/studio-quiz/import', { method: 'POST', body: donnees }),
+  // Sections (QJE-14a, branchées par 14b)
+  creerSection: (id, data) => request(`/studio-quiz/questionnaires/${id}/sections`, { method: 'POST', body: data }),
+  reordonnerSections: (id, ids) => request(`/studio-quiz/questionnaires/${id}/sections/ordre`, { method: 'PUT', body: { ids } }),
+  modifierSection: (idSection, data) => request(`/studio-quiz/sections/${idSection}`, { method: 'PUT', body: data }),
+  supprimerSection: (idSection) => request(`/studio-quiz/sections/${idSection}`, { method: 'DELETE' }),
   // Quiz du service de quiz (ClassQuiz) : ceux qui restent à importer, puis l'import (en brouillon)
   classquizAImporter: () => request('/studio-quiz/classquiz'),
   classquizImporter: () => request('/studio-quiz/classquiz/importer', { method: 'POST' }),
@@ -37,7 +43,7 @@ export const studioAPI = {
   supprimerQuestion: (idQuestion) => request(`/studio-quiz/questions/${idQuestion}`, { method: 'DELETE' }),
   dupliquerQuestion: (idQuestion) => request(`/studio-quiz/questions/${idQuestion}/dupliquer`, { method: 'POST' }),
   marquerRelue: (idQuestion) => request(`/studio-quiz/questions/${idQuestion}/relue`, { method: 'POST' }),
-  reordonner: (id, ids) => request(`/studio-quiz/questionnaires/${id}/ordre`, { method: 'PUT', body: { ids } }),
+  reordonner: (id, ids, sections) => request(`/studio-quiz/questionnaires/${id}/ordre`, { method: 'PUT', body: sections === undefined ? { ids } : { ids, sections } }),
 
   // Médias
   medias: (type) => request(avecQuery('/studio-quiz/medias', { type })),
