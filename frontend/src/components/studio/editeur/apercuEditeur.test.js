@@ -4,6 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { vueEtudiant } from '../../../../../shared/quiz/studio/vueEtudiant.js';
 import { allerApercu, envoyerApercu, etatInitialApercu, projectionApercu, questionDuChemin, repondreApercu } from './apercuEditeur.js';
 
 const s = (id, ordre, titre, suite = 'suivante', id_section_suite = null) => ({ id_section: id, ordre, titre, suite, id_section_suite });
@@ -100,4 +101,20 @@ test('projection du quiz noté : ordre séquentiel, sans saut', () => {
   assert.deepEqual(proj.dehors, []);
   const etat = allerApercu(etatInitialApercu(), 1, proj);
   assert.equal(questionDuChemin(proj, quiz.questions, etat.index).id_question, 2);
+});
+
+test('aperçu : une question d’éditeur n’a pas d’options en tête ; la vue étudiant les expose', () => {
+  const question = {
+    id_question: 1,
+    type: 'choix_unique',
+    enonce: 'As-tu participe ?',
+    donnees: { options: [{ id: 'o1', texte: 'Oui' }, { id: 'o2', texte: 'Non' }] },
+  };
+  assert.equal(question.options, undefined);
+  assert.throws(() => question.options.map((o) => o.id), { name: 'TypeError', message: /reading 'map'|Cannot read properties of undefined/ });
+  const vue = vueEtudiant(question);
+  assert.deepEqual(
+    vue.options.map((o) => o.texte),
+    ['Oui', 'Non'],
+  );
 });

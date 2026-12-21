@@ -105,7 +105,7 @@ export default function ApercuEditeur({ quiz, medias = {}, enAttente = false, on
           {t('studio.editeur.recommencer')}
         </Button>
         {onFermer && (
-          <Button ref={fermerRef} onClick={onFermer} sx={{ minHeight: 44 }}>
+          <Button ref={fermerRef} variant="outlined" color="primary" onClick={onFermer} sx={{ minHeight: 44, borderWidth: 2, fontWeight: 700 }}>
             {t('studio.editeur.fermerApercu')}
           </Button>
         )}

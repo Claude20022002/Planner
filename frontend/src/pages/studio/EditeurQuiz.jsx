@@ -72,7 +72,9 @@ export default function EditeurQuiz() {
     if (apercu && !large) fermerApercu.current?.focus();
   }, [apercu, large]);
 
-  const aRelire = useMemo(() => (quiz ? quiz.questions.filter((q) => q.a_relire).length : 0), [quiz]);
+  const questions = quiz?.questions ?? [];
+  const etiquettes = quiz?.etiquettes ?? [];
+  const aRelire = useMemo(() => (quiz?.questions ?? []).filter((q) => q.a_relire).length, [quiz]);
   const note = (quiz?.nature ?? 'quiz') !== 'questionnaire';
 
   const imprimer = () => {
@@ -123,8 +125,10 @@ export default function EditeurQuiz() {
   }
 
   const montrerApercu = apercu && onglet === 'questions';
+  const fermerDansLaBarre = apercu && large;
   return (
     <DashboardLayout>
+      <Box sx={{ pb: { xs: 'calc(64px + env(safe-area-inset-bottom, 0px))', md: 0 } }}>
       <Button startIcon={<ArrowBack />} onClick={partir} sx={{ mb: 1, minHeight: 44 }}>
         {t('studio.editeur.retourBanque')}
       </Button>
@@ -138,19 +142,27 @@ export default function EditeurQuiz() {
             <Typography variant="body2" color="text.secondary" role="status">
               {sale ? t('studio.question.modifiee') : t('studio.editeur.modificationsGardees')}
             </Typography>
-            {quiz.etiquettes.map((e) => (
+            {etiquettes.map((e) => (
               <Chip key={e} size="small" label={e} sx={{ bgcolor: 'action.hover' }} />
             ))}
           </Stack>
         </Box>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
           {note && (
-            <Button variant="outlined" startIcon={<Print />} onClick={imprimer} disabled={!quiz.questions.length || enGeneration} title={t('studio.editeur.feuille.aide')} sx={{ minHeight: 44 }}>
+            <Button variant="outlined" startIcon={<Print />} onClick={imprimer} disabled={!questions.length || enGeneration} title={t('studio.editeur.feuille.aide')} sx={{ minHeight: 44 }}>
               {t('studio.editeur.feuille.imprimer')}
             </Button>
           )}
-          <Button ref={boutonApercu} variant={apercu ? 'contained' : 'outlined'} onClick={basculerApercu} disabled={!quiz.questions.length || enGeneration} sx={{ minHeight: 44 }}>
-            {apercu ? t('studio.editeur.fermerApercu') : t('studio.editeur.apercu')}
+          <Button
+            ref={boutonApercu}
+            variant="outlined"
+            color="primary"
+            aria-pressed={apercu}
+            onClick={basculerApercu}
+            disabled={!questions.length || enGeneration}
+            sx={{ minHeight: 44, ...(apercu ? { borderWidth: 2, fontWeight: 700 } : {}) }}
+          >
+            {fermerDansLaBarre ? t('studio.editeur.fermerApercu') : t('studio.editeur.apercu')}
           </Button>
           {note && (
             <Button variant="outlined" onClick={() => setParams({ onglet: 'passations' }, { replace: true })} sx={{ minHeight: 44 }}>
@@ -158,7 +170,7 @@ export default function EditeurQuiz() {
             </Button>
           )}
           {note && (
-            <Button variant="contained" startIcon={<Send />} onClick={() => setOuvrir(true)} disabled={!quiz.questions.length || aRelire > 0 || enGeneration} sx={{ minHeight: 44 }}>
+            <Button variant="contained" startIcon={<Send />} onClick={() => setOuvrir(true)} disabled={!questions.length || aRelire > 0 || enGeneration} sx={{ minHeight: 44 }}>
               {t('studio.editeur.ouvrir')}
             </Button>
           )}
@@ -214,6 +226,7 @@ export default function EditeurQuiz() {
         onCancel={() => setQuitter(false)}
         onConfirm={() => navigate('/studio-quiz')}
       />
+      </Box>
     </DashboardLayout>
   );
 }
