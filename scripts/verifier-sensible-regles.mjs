@@ -28,6 +28,24 @@ const TELEPHONE_FICTIF = /^(6123456\d\d|698765432|623456789|600000000|700000000|
 const TELEPHONE = /(?<![\d.,+])(?:(?:\+212|00212)[ .-]?([5-7](?:[ .-]?\d{2}){4})|0([5-7](?:\d{8}|([ .-])\d{2}(?:\3\d{2}){3})))(?![\d.,])/g;
 // Valeur d'exemple dans une adresse avec identifiants (« nom:secret@ »)
 const MOT_DE_PASSE_EXEMPLE = /^(secret|password|motdepasse|mot-de-passe|mdp|x+|\*+|changeme|example|exemple|pass|pwd|<[^>]*>|\$\{[^}]*\}|\$[A-Z_]+|…|\.\.\.)$/i;
+// Quatre octets 0-255, hors chiffre, point ou lettre (pas une version à cinq nombres, ni un « v » collé).
+// Le point de fin de phrase reste permis : seul « . » suivi d'un chiffre prolonge une version.
+const OCTET_IP = '(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)';
+const ADRESSE_IPV4 = new RegExp(`(?<![0-9A-Za-z.])(?:${OCTET_IP}\\.){3}${OCTET_IP}(?![0-9A-Za-z]|\\.\\d)`, 'g');
+
+/** Plages privées, réservées, de documentation, et masques (premier octet 255). */
+const estIpv4NonPublique = (adresse) => {
+  const [a, b, c] = adresse.split('.').map(Number);
+  if (a === 0 || a === 10 || a === 127 || a >= 224) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 169 && b === 254) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true;
+  if (a === 192 && b === 0 && c === 2) return true;
+  if (a === 198 && b === 51 && c === 100) return true;
+  if (a === 203 && b === 0 && c === 113) return true;
+  return false;
+};
 
 const premier = (motif) => (ligne) => {
   const m = motif.exec(ligne);
@@ -66,5 +84,15 @@ export const REGLES_CONTENU = [
     nom: 'export-odoo',
     raison: "export d'Odoo (champ Studio, jeton de portail ou abonnés d'un enregistrement)",
     trouver: premier(/"(?:x_studio_[a-z0-9_]+|message_follower_ids|message_partner_ids)"\s*:|"access_token"\s*:\s*"[0-9a-f]{8}-[0-9a-f]{4}-/),
+  },
+  {
+    nom: 'adresse-ip',
+    raison: 'adresse IPv4 publique',
+    trouver: (ligne) => {
+      for (const m of ligne.matchAll(ADRESSE_IPV4)) {
+        if (!estIpv4NonPublique(m[0])) return masquer(m[0]);
+      }
+      return null;
+    },
   },
 ];

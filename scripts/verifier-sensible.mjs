@@ -29,6 +29,9 @@ const EXCEPTIONS = [
   { chemin: 'docs/presentation/video/public/audio/', regle: 'taille', raison: 'bande son de la vidéo de présentation (VIT-08), voix de synthèse' },
   { chemin: 'scripts/verifier-sensible', regle: '*', raison: 'les règles elles-mêmes contiennent les motifs cherchés' },
   { chemin: 'scripts/tests/verifier-sensible', regle: '*', raison: 'tests des règles, avec des valeurs fabriquées' },
+  { chemin: 'docs/etude-marche/research_notes/Failles des ERP scolaires/madata.md', regle: 'adresse-ip', raison: "numéro de version d'application à quatre nombres, pas une adresse" },
+  { chemin: 'reports/OpenEduCat face à Planner.md', regle: 'adresse-ip', raison: 'version de manifeste Odoo à quatre nombres, pas une adresse' },
+  { chemin: 'research_notes/OpenEduCat face à Planner/produit_editions_architecture.md', regle: 'adresse-ip', raison: 'version de manifeste Odoo à quatre nombres, pas une adresse' },
 ];
 
 const git = (...args) => execFileSync('git', args, { cwd: RACINE, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
