@@ -7,7 +7,7 @@
 | Rédigé par | coordinateur (session Claude Code), le 21 déc. 2026 |
 | Taille | S : un réglage du serveur, aucun code |
 | Décision | **chef, 21 déc. 2026, 10 h 17** (outil de questions) : le noyau passe en production, après le verdict réussi d'E6c ([decisions.md](../../plan/decisions.md), 21 déc., 9 h 04) |
-| **Validé** | en attente : **visa du chef** (serveur) |
+| **Validé** | **visé par le chef le 21 déc. 2026 à 13 h 50** (message) ; commandes lancées par le coordinateur, sur autorisation du chef |
 
 ## 1. Ce qui change
 
