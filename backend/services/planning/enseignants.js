@@ -1,3 +1,4 @@
+// Rôle : calculer les disponibilités et les charges d'enseignement.
 import { Op } from "sequelize";
 import {
     AnneeUniversitaire,
@@ -8,6 +9,7 @@ import {
     Periode,
     Users,
 } from "../../models/index.js";
+import { composanteDansPortee } from "../enseignants/portee.js";
 
 /**
  * Disponibilité d'un enseignant sur un créneau à une date :
@@ -59,18 +61,22 @@ const periodesDeLAnnee = async (idAnnee) => {
  * Charge des enseignants sur une année : heures acceptées et proposées face au service dû.
  * Un co-enseignant compte les heures entières (il est présent à chaque séance) sauf si
  * une part (`heures`) a été fixée sur son service.
+ * Quand une portée est donnée (null pour l'école), seuls les enseignants ayant un service
+ * retenu dans l'année apparaissent. Les appelants sans portée gardent la liste complète.
  */
-export const chargesEnseignants = async ({ idAnnee = null, idUser = null } = {}) => {
+export const chargesEnseignants = async ({ idAnnee = null, idUser = null, porteeCours } = {}) => {
     const { annee, ids } = await periodesDeLAnnee(idAnnee);
-    const enseignants = await Enseignant.findAll({
-        where: idUser ? { id_user: idUser } : {},
-        include: [{ model: Users, as: "user", attributes: ["id_user", "nom", "prenom", "email", "actif"] }],
-    });
 
     const services = ids.length
         ? await EnseignementEnseignant.findAll({
               where: { ...(idUser ? { id_user: idUser } : {}), statut_service: { [Op.ne]: "refuse" } },
-              include: [{ model: Enseignement, as: "enseignement", where: { id_periode: ids }, attributes: ["heures_prevues"] }],
+              include: [{
+                  model: Enseignement,
+                  as: "enseignement",
+                  where: { id_periode: ids },
+                  attributes: ["heures_prevues"],
+                  include: porteeCours ? [composanteDansPortee(porteeCours)] : [],
+              }],
           })
         : [];
 
@@ -82,6 +88,14 @@ export const chargesEnseignants = async ({ idAnnee = null, idUser = null } = {})
         else total.proposees += heures;
         totaux.set(service.id_user, total);
     }
+
+    const filtreEnseignants = porteeCours === undefined
+        ? (idUser ? { id_user: idUser } : {})
+        : { id_user: [...totaux.keys()] };
+    const enseignants = await Enseignant.findAll({
+        where: filtreEnseignants,
+        include: [{ model: Users, as: "user", attributes: ["id_user", "nom", "prenom", "email", "actif"] }],
+    });
 
     return {
         annee: annee ? { id_annee: annee.id_annee, libelle: annee.libelle } : null,

@@ -1,6 +1,6 @@
 // ADM-01 (plan, § 8.1) : la matrice des droits nommés, seule source des droits par rôle.
 import { CODES_ROLES } from "../../services/habilitations/codes.js";
-import { DROITS, aDroit, droitSansPortee, droitsDe, porteesDuDroit } from "../../services/habilitations/matrice.js";
+import { DROITS, aDroit, droitSansPortee, droitsDe, porteesDuDroit, rolesDuDroit } from "../../services/habilitations/matrice.js";
 import { compte } from "./compte.js";
 
 const droitsDuRole = (role, portees) => droitsDe(compte([role], portees));
@@ -17,7 +17,7 @@ test("chaque droit a au moins un rôle, et chaque rôle cité existe", () => {
         }
         if (nom.startsWith("notes.")) expect(nom).toMatch(/^notes(?:\.[a-z_]+){1,2}$/);
         else if (nom.startsWith("documents.")) expect(nom).toMatch(/^documents(?:\.[a-z_]+){1,2}$/);
-        else if (nom !== "bibliotheque.liens.ecrire") expect(nom).toMatch(/^[a-z_]+\.[a-z_]+$/);
+        else if (!["bibliotheque.liens.ecrire", "enseignants.competences.lire"].includes(nom)) expect(nom).toMatch(/^[a-z_]+\.[a-z_]+$/);
     }
 });
 
@@ -177,4 +177,11 @@ test("un compte cumulant a la réunion des droits de ses rôles", () => {
 
 test("un droit inconnu est une erreur de programmation", () => {
     expect(() => aDroit(compte(["direction"]), "inconnu.droit")).toThrow("Droit inconnu");
+});
+test.each([
+    ["enseignants.fiche", ["direction", "scolarite", "resp_pedagogique"]],
+    ["enseignants.competences.lire", ["enseignant", "direction", "resp_pedagogique"]],
+    ["enseignants.disponibilite", ["resp_planification", "resp_pedagogique"]],
+])("%s : la matrice suit l'annexe des routes", (droit, roles) => {
+    expect(rolesDuDroit(droit)).toEqual(roles);
 });
