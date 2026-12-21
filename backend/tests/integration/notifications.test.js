@@ -1,4 +1,4 @@
-import { resetDatabase, closeDatabase, createUser, loginAs } from "./helpers/testApp.js";
+import { resetDatabase, closeDatabase, createUser, loginAs, anonymous } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { Notification } from "../../models/index.js";
 
@@ -82,6 +82,23 @@ describe("Devoirs fermés : leurs notifications sont masquées (lot D-2)", () =>
 
 describe("PATCH /api/notifications/lire", () => {
     const creer = (idUser, titre) => Notification.create({ id_user: idUser, titre, message: "Séance déplacée" });
+
+    test("sans session, le contrôle CSRF précède le refus d'authentification", async () => {
+        const route = "/api/notifications/lire";
+        const corps = { ids: [1] };
+        const sansJeton = await anonymous().patch(route).send(corps);
+        expect(sansJeton.status).toBe(403);
+        expect(sansJeton.body.code).toBe("CSRF_INVALID");
+
+        const jeton = await anonymous().get("/api/auth/csrf-token");
+        expect(jeton.status).toBe(200);
+        const sansSession = await anonymous().patch(route)
+            .set("Cookie", jeton.headers["set-cookie"].map((cookie) => cookie.split(";")[0]).join("; "))
+            .set("X-CSRF-Token", jeton.body.csrfToken)
+            .send(corps);
+        expect(sansSession.status).toBe(401);
+        expect(sansSession.body.code).toBe("TOKEN_MISSING");
+    });
 
     test("marque les siennes et répond le nombre ; l'autre compte reste non lu et n'est pas cité", async () => {
         const voisin = await createUser("etudiant");

@@ -17,7 +17,7 @@ test("chaque droit a au moins un rôle, et chaque rôle cité existe", () => {
         }
         if (nom.startsWith("notes.")) expect(nom).toMatch(/^notes(?:\.[a-z_]+){1,2}$/);
         else if (nom.startsWith("documents.")) expect(nom).toMatch(/^documents(?:\.[a-z_]+){1,2}$/);
-        else if (!["bibliotheque.liens.ecrire", "enseignants.competences.lire"].includes(nom)) expect(nom).toMatch(/^[a-z_]+\.[a-z_]+$/);
+        else if (!["bibliotheque.liens.ecrire", "enseignants.competences.lire", "stages.offres.lire"].includes(nom)) expect(nom).toMatch(/^[a-z_]+\.[a-z_]+$/);
     }
 });
 

@@ -167,6 +167,7 @@ export const DROITS = Object.freeze({
     "jeux.jouer": ecrire(ENS, INT, ETU),
     "activites.lire": lire(ENS, INT, ETU),
     "services.repondre": ecrire(ENS, INT),
+    "stages.offres.lire": lire(SYS, SCO, ENS, ETU),
 
     // Observateur (A9) : lecture seule, dans sa portée, jamais de donnée nominative d'étudiant
     "observation.lire": lire(OBS_ECOLE),
