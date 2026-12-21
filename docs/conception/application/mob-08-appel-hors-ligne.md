@@ -198,7 +198,7 @@ Le 8 décembre, **avant ce visa**, la branche `feat/mob-08-socle` a installé ce
 
 Ce que la dépendance engage :
 
-- `mobile/package.json` : `expo-sqlite` `~57.0.7`, avec sa serrure (21 lignes de `package-lock.json`) ;
+- `mobile/package.json` : `expo-sqlite` `~58.0.19` (aligné sur Expo SDK 58), avec sa serrure (21 lignes de `package-lock.json`) ;
 - `mobile/app.json` : le greffon `["expo-sqlite", { "useSQLCipher": true }]` ;
 - **plus d’Expo Go** pour l’application : `useSQLCipher` demande un prebuild et une reconstruction. D8 le permet, l’appareil de recette étant un Android natif, mais tout essai rapide sur Expo Go devient impossible ;
 - un binaire natif de plus dans l’APK ;
