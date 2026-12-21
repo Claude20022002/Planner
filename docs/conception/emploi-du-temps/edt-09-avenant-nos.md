@@ -7,7 +7,7 @@
 | Mission | [edt-09-studio-nos](../../plan/missions/edt-09-studio-nos.md) (branche `doc/coordination-2026-12-14-soir`) |
 | Rédigé par | session Claude Code, le 2026-12-20 |
 | Taille | XL au total (l'avenant ajoute cinq étapes au plan d'EDT-09 ; aucune au-dessus de M) |
-| **Validé** | en attente. **Visa du chef** (produit, migration, serveur) ; relecture du coordinateur avant |
+| **Validé** | **visé par le chef le 21 déc. 2026 à 10 h 17** (outil de questions), après la relecture du coordinateur |
 | Plans qu'il modifie | [EDT-09](edt-09-studio-planification.md) (§ 4, § 5, § 6, § 9), [vision](studio-planification.md) (§ 3.1, § 3.15), [IAG-02](../ia/iag-02-assistant-planification.md) (questions 6, 42, 46 ; cas 1), MOT-13c (étape c1), [génération vue de l'utilisateur](generation-vue-utilisateur.md) (G2) |
 
 **Règle du dépôt public.** Ce document décrit nOS **avec nos mots** : son organisation, ses parcours, ses comportements. Il ne contient ni capture, ni vidéo, ni image, ni phrase de nOS. Le relevé détaillé, avec les renvois aux pages et aux minutes, reste **hors du dépôt** (`travaux-planner\etudes-hors-depot\nos-studio\releve-nos-studio.md`). Les maquettes sont dessinées avec la charte de Planner, sur des données fictives.
@@ -386,7 +386,6 @@ N13 à N16 ont été répondues par le chef le 20 déc. à 18 h 02, N17 à 18 h 
 | N14 | Dédoubler un groupe : le studio propose-t-il une répartition des étudiants ? | **non** : la répartition se fait dans l'écran des groupes (rôle 4) ; la publication signale un groupe sans étudiant |
 | N15 | Durée de garde des notes : jusqu'à la fin de l'année de l'école, puis effacement ? | **oui** ; une note cochée « fait » reste lisible jusque-là |
 | N16 | Report avec groupe : troisième migration (colonne `groupe_reajuste` sur les demandes de report) ? | **oui**, voie (a) du § 7 |
-
 | N17 | Questions encore ouvertes des plans d'EDT-09 et de la vision (12 : modèles de contraintes ; 16 : cinq planificateurs testeurs ; 23, 29, 30, 33, 34, 37) : l'essai tient-il lieu du test de la question 16 ? | **oui** (chef, 20 déc., 18 h 03) : les testeurs sont les membres de la planification de l'école ; les autres questions restent au visa du plan d'EDT-09 |
 
 ## 13. Grille de relecture d'écran (`regles-interface.md`, § 9), pour les écrans ajoutés
