@@ -1,0 +1,55 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maquette UIX-14 · Planification</title><style>
+:root{--nuit:#17395C;--bleu:#2A679F;--clair:#A6CAEE;--fond:#F2F5F9;--texte2:#5A6472;--trait:#D9E0E8;--fort:#7D8A9C;--encre:#1D1D1F;--rayon:20px;--cmd:8px}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Inter Variable',Inter,system-ui,sans-serif;color:var(--encre);background:var(--fond);line-height:1.5;font-size:16px}
+a{color:var(--bleu)}
+header.barre{background:#fff;border-bottom:1px solid var(--trait);display:flex;align-items:center;gap:16px;padding:0 24px;min-height:52px;flex-wrap:wrap}
+header.barre .ecole{font-weight:700;color:var(--nuit)}
+header.barre .lien{margin-inline-start:auto;display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 52px)}
+nav.menu{background:#fff;border-inline-end:1px solid var(--trait);padding:16px}
+nav.menu .nom{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--nuit);margin-bottom:12px}
+nav.menu .pastille-app{width:28px;height:28px;border-radius:8px;display:inline-block}
+nav.menu ul{list-style:none;margin:0;padding:0}
+nav.menu li a{display:flex;align-items:center;min-height:40px;padding:0 10px;border-radius:var(--cmd);text-decoration:none;color:var(--encre)}
+nav.menu li a[aria-current]{background:#E6EFF8;color:var(--nuit);font-weight:700}
+nav.menu .groupe{font-size:.8125rem;color:var(--texte2);margin:12px 10px 4px}
+main{padding:24px;max-width:1180px}
+.titre{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;margin-bottom:20px}
+h1{font-size:1.75rem;margin:0;color:var(--nuit)}
+.etat{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--fort);border-radius:999px;padding:2px 12px;font-size:.875rem;background:#fff}
+.bouton{background:var(--bleu);color:#fff;border:0;border-radius:var(--cmd);min-height:44px;padding:0 18px;font-weight:600;font:inherit;font-weight:600}
+.bandeau{background:#fff;border:1px solid var(--fort);border-radius:var(--cmd);padding:10px 14px;margin-bottom:16px;font-size:.9375rem}
+.grille{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.bloc{background:#fff;border-radius:var(--rayon);box-shadow:0 1px 2px rgb(23 57 92/6%),0 8px 24px rgb(23 57 92/8%);padding:18px 20px;min-width:0}
+.bloc h2{font-size:1.125rem;margin:0 0 2px;color:var(--nuit)}
+.bloc .q{margin:0 0 12px;color:var(--texte2);font-size:.875rem}
+.chiffres{display:flex;flex-wrap:wrap;gap:16px 28px}
+.chiffre{min-width:110px}
+.chiffre b{display:block;font-size:2rem;line-height:1.1;color:var(--nuit)}
+.chiffre span{font-size:.875rem;color:var(--texte2)}
+.lignes{list-style:none;margin:0;padding:0}
+.lignes li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--trait)}
+.lignes li:first-child{border-top:0}
+.lignes .t{font-weight:600}
+.lignes .d{font-size:.875rem;color:var(--texte2)}
+.tag{flex:none;font-size:.75rem;font-weight:700;border:1px solid var(--fort);border-radius:6px;padding:1px 8px;margin-top:2px;background:#fff}
+.tag.urgent::before{content:'▲ '}
+.tag.attente::before{content:'● '}
+.tag.ok::before{content:'✓ '}
+.voir{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-weight:600}
+.note{color:var(--texte2);font-size:.875rem;margin:0}
+.tuiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px}
+.tuile{background:#fff;border-radius:var(--rayon);padding:18px;text-align:center;box-shadow:0 1px 2px rgb(23 57 92/6%),0 8px 24px rgb(23 57 92/8%)}
+.tuile i{display:block;width:64px;height:64px;border-radius:16px;margin:0 auto 10px}
+.tuile b{display:block;color:var(--nuit)}
+.tuile span{font-size:.8125rem;color:var(--texte2)}
+.legende{margin-top:24px;color:var(--texte2);font-size:.875rem}
+@media (max-width:700px){.app{display:block}nav.menu{border-inline-end:0;border-bottom:1px solid var(--trait)}nav.menu ul{display:flex;gap:6px;overflow-x:auto}nav.menu .groupe{display:none}main{padding:16px}.grille{grid-template-columns:minmax(0,1fr)}h1{font-size:1.375rem}header.barre{padding:0 16px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header class="barre"><span class="ecole">École exemple</span><a class="lien" href="#">Applications</a></header>
+<div class="app"><nav class="menu" aria-label="Menu de l'application"><div class="nom"><span class="pastille-app" style="background:#0B66D6" aria-hidden="true"></span>Planification</div><ul><li><a href="#" aria-current="page">Vue d’ensemble</a></li><li class="groupe">Générer</li><li><a href="#">Génération</a></li><li><a href="#">Conflits</a></li><li class="groupe">Ajuster</li><li><a href="#">Emplois du temps</a></li><li><a href="#">Reports et imprévus</a></li><li><a href="#">Examens</a></li><li class="groupe">Préparer</li><li><a href="#">Calendrier</a></li><li><a href="#">Créneaux</a></li><li><a href="#">Disponibilités</a></li><li><a href="#">Studio de planification</a></li></ul></nav><main><div class="titre"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h1>Vue d’ensemble</h1><span class="etat">Version 3 : brouillon</span></div><button class="bouton" type="button">Planifier une séance</button></div>
+
+<div class="grille"><section class="bloc" aria-labelledby="b-traiter"><h2 id="b-traiter">À traiter</h2><p class="q">Que dois-je résoudre ?</p><ul class="lignes"><li><span class="tag urgent">Conflit</span><div><div class="t">2 conflits ouverts</div><div class="d">Salle A12 occupée deux fois, jeudi 10 h</div></div></li><li><span class="tag attente">Report</span><div><div class="t">1 report accepté à replacer</div><div class="d">Groupe L2-A, séance du mardi</div></div></li></ul></section><section class="bloc" aria-labelledby="b-prochaines"><h2 id="b-prochaines">Prochaines séances</h2><p class="q">Qu’est-ce qui démarre ? · aujourd’hui et 2 jours · Campus Nord</p><ul class="lignes"><li><span class="tag ">8 h 30</span><div><div class="t">Mathématiques · L2-A · Salle A12</div></div></li><li><span class="tag ">10 h 15</span><div><div class="t">Algorithmique · L1-B · Salle B03</div></div></li></ul></section><section class="bloc" aria-labelledby="b-semaine"><h2 id="b-semaine">Cette semaine</h2><p class="q">Où en est ma semaine ? · semaine du 1er au 7</p><div class="chiffres"><div class="chiffre"><b>412</b><span>séances planifiées</span></div><div class="chiffre"><b>58</b><span>enseignants qui ont cours</span></div></div></section><section class="bloc" aria-labelledby="b-examens"><h2 id="b-examens">Examens à venir</h2><p class="q">Quelles épreuves approchent ? · 14 prochains jours</p><div class="chiffres"><div class="chiffre"><b>5</b><span>épreuves</span></div></div><a class="voir" href="#">Ouvrir les examens</a></section></div>
+<p class="legende">Maquette du plan UIX-14 (données inventées). L’état de la version (brouillon, proposée, validée, publiée) est affiché en permanence dans l’en-tête (RI-09).</p></main></div></body></html>
