@@ -45,6 +45,11 @@ test("le parent n'a aucun droit avant ADM-05", () => {
     expect(droitsDuRole("parent")).toEqual([]);
 });
 
+test("jeux.jouer est réservé à ENS, INT et ETU", () => {
+    const roles = CODES_ROLES.filter((role) => aDroit(compte([role]), "jeux.jouer"));
+    expect(roles.sort()).toEqual(["enseignant", "etudiant", "intervenant"]);
+});
+
 test("la scolarité traite la file des demandes de documents", () => {
     const droit = "documents.demandes.delivrer";
     expect(DROITS[droit].ecriture).toBe(true);
