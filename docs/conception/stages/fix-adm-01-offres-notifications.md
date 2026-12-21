@@ -7,7 +7,7 @@
 | Rédigé par | coordinateur (session Claude Code), le 21 déc. 2026 |
 | Taille | S : deux routes, un droit nommé, des tests ; aucune migration |
 | Décision | **chef, 21 déc. 2026, 14 h 51** (outil de questions) : corriger tout de suite les deux défauts trouvés par la relecture de l'avenant #582, sans attendre le lot de code qui alignera les 175 routes ([decisions.md](../../plan/decisions.md)) ; avenant visé le même jour (Q16, Q17) |
-| **Validé** | **à viser par le chef** (enjeu de sécurité) |
+| **Validé** | **visé par le chef le 21 déc. 2026** (outil de questions, réponse lue à 14 h 58), avec les propositions des deux questions du § 5 |
 
 ## 1. Les deux défauts
 
@@ -25,7 +25,7 @@
 2. Les deux routes de lecture l'exigent : `router.get("/", exigerDroit("stages.offres.lire"), …)` et de même pour `/:id`. Un compte sans ce droit (DIR, PED, PLN, INT, OBS, VIE, SAL, CPT seuls) reçoit **403 `DROIT_REQUIS`** : c'est une capacité, pas l'existence d'une offre (règle du 404 du service, inchangée).
 3. Dans le service, la portée, par rôle, du plus large au plus étroit :
    - **SYS** (compatibilité `admin`) et **SCO** : toutes les offres de l'école, brouillons compris (aujourd'hui pour SYS ; nouveau pour SCO, qui n'a pas encore d'écran : il viendra avec le lot de l'avenant) ;
-   - **ENS** : les offres des filières dont il est responsable (`filieresDuResponsable`), tous statuts, et celles qu'il a écrites (`id_user_auteur`, comme `offreModifiable`) ; les offres sans filière : voir la question 2. Un ENS qui n'est responsable d'aucune filière et n'a écrit aucune offre reçoit une liste vide, et 404 sur un détail hors de sa portée ;
+   - **ENS** : les offres des filières dont il est responsable (`filieresDuResponsable`), tous statuts, celles qu'il a écrites (`id_user_auteur`, comme `offreModifiable`), et les offres **sans filière publiées** (pas leurs brouillons ; question 2). Un ENS qui n'est responsable d'aucune filière et n'a écrit aucune offre reçoit une liste vide, et 404 sur un détail hors de sa portée ;
    - **ETU** : inchangé (publiées seulement, 404 sur un brouillon ou une offre close).
    Un compte qui cumule des rôles prend la portée la plus large.
 4. Les écritures (création, modification, publication, suppression) ne changent pas : elles relèvent de Q9 et du lot de l'avenant.
@@ -49,14 +49,14 @@ Aucune migration, aucun changement du site ni de l'application mobile.
 1. `PATCH /api/notifications/lire` sans session, corps valide : **401**, plus jamais 500 ; avec session : inchangé (marque les siennes, ignore celles d'un autre compte).
 2. Liste et détail des offres pour un compte **DIR seul**, **PLN seul**, **VIE seul** : 403 `DROIT_REQUIS`.
 3. **SCO** : la liste contient brouillons et offres de toutes les filières ; le détail d'un brouillon répond 200.
-4. **ENS responsable** de la filière A : la liste contient les offres de A (brouillons compris) et ses propres offres, jamais un brouillon de la filière B ; détail d'un brouillon de B : 404.
+4. **ENS responsable** de la filière A : la liste contient les offres de A (brouillons compris), ses propres offres et les offres sans filière publiées ; jamais un brouillon de la filière B ni un brouillon sans filière ; détail de ces brouillons : 404.
 5. **ENS non responsable**, sans offre écrite : liste vide ; détail : 404.
 6. **ETU** et **SYS** : inchangés (les tests existants de `offresStage.test.js` passent sans retouche).
 7. Le budget de requêtes du banc, s'il couvre `/api/offres-stage`, est relu ; tout relèvement est justifié dans la PR.
 
 Suite du serveur complète, `verifier-neutre`, `verifier-sensible`, recherche manuelle d'adresses IP.
 
-## 5. Questions au chef (chacune avec une proposition)
+## 5. Questions au chef (tranchées le 21 déc. : les deux propositions)
 
 1. **SYS garde-t-il la lecture des offres pendant ce correctif ?** L'avenant visé (A063, A065) ne l'admet plus, mais le compte `admin` est aujourd'hui le seul personnel à avoir l'écran des offres, et Q9 confie ses actes à SCO dans le lot de l'avenant. *Proposition : oui, SYS garde la lecture jusqu'au lot de l'avenant, qui la retire en même temps qu'il donne l'écran à SCO.*
 2. **L'ENS responsable lit-il les offres sans filière** (offres de toute l'école, que seul `admin` peut créer) ? *Proposition : oui pour les offres publiées, comme un étudiant ; non pour leurs brouillons.*
