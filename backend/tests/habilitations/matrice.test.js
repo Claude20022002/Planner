@@ -1,6 +1,6 @@
 // ADM-01 (plan, § 8.1) : la matrice des droits nommés, seule source des droits par rôle.
 import { CODES_ROLES } from "../../services/habilitations/codes.js";
-import { DROITS, aDroit, droitSansPortee, droitsDe, porteesDuDroit } from "../../services/habilitations/matrice.js";
+import { DROITS, aDroit, droitSansPortee, droitsDe, porteesDuDroit, rolesDuDroit } from "../../services/habilitations/matrice.js";
 import { compte } from "./compte.js";
 
 const droitsDuRole = (role, portees) => droitsDe(compte([role], portees));
@@ -153,4 +153,14 @@ test("un compte cumulant a la réunion des droits de ses rôles", () => {
 
 test("un droit inconnu est une erreur de programmation", () => {
     expect(() => aDroit(compte(["direction"]), "inconnu.droit")).toThrow("Droit inconnu");
+});
+
+test.each([
+    ["conflits.consulter", ["direction", "resp_planification:ecole"]],
+    ["examens.consulter", ["direction", "scolarite", "resp_planification:ecole"]],
+    ["changements.demandes_autrui", ["scolarite"]],
+    ["reservations.consulter", ["resp_salles", "direction"]],
+    ["reservations.examens", ["resp_salles", "resp_pedagogique:ecole"]],
+])("%s : seuls les rôles et portées de l'annexe sont admis", (droit, roles) => {
+    expect(rolesDuDroit(droit)).toEqual(roles);
 });

@@ -167,27 +167,36 @@ test("l'administration requiert le droit dans la portée, sauf la lecture ouvert
 });
 
 test("déplacer un événement avec fichier exige les droits sur la source et la destination", async () => {
+    const { verifierChangementCible } = await import("../../services/calendrier/droitsFichiersEvenement.js");
     const source = await creer("groupe", fixture.groupe.id_groupe);
     const destination = await creer("groupe", fixture.autreGroupe.id_groupe);
     await deposer(sessionAdmin, source, 1).expect(200);
     await deposer(sessionAdmin, destination, 1).expect(200);
 
     const limitee = await loginAs(gestionLimitee);
-    const modifier = (evenement, cible) => limitee.send("put", cheminEvenement(evenement), cible);
-    await modifier(source, { id_cible: fixture.autreGroupe.id_groupe }).expect(403);
-    await modifier(destination, { id_cible: fixture.groupe.id_groupe }).expect(403);
-    expect((await source.reload()).id_cible).toBe(fixture.groupe.id_groupe);
-    expect((await destination.reload()).id_cible).toBe(fixture.autreGroupe.id_groupe);
-
-    await modifier(destination, { titre: "Nouveau titre" }).expect(200);
+    const modifier = (session, evenement, cible) => session.send("put", cheminEvenement(evenement), cible);
     const cible = { portee: "niveau", id_cible: fixture.filiere.id_filiere, niveau: "3A" };
-    const deplace = await modifier(source, cible).expect(200);
+    await modifier(limitee, source, cible).expect(403);
+    await modifier(limitee, destination, { titre: "Nouveau titre" }).expect(403);
+    expect((await source.reload()).id_cible).toBe(fixture.groupe.id_groupe);
+    expect(source.portee).toBe("groupe");
+    expect((await destination.reload()).titre).toBe("Journée fictive");
+
+    const cibleGroupe = (id) => ({ portee: "groupe", id_cible: id, niveau: null });
+    await expect(verifierChangementCible(gestionLimitee, source, cibleGroupe(fixture.autreGroupe.id_groupe)))
+        .rejects.toMatchObject({ status: 403 });
+    await expect(verifierChangementCible(gestionLimitee, destination, cibleGroupe(fixture.groupe.id_groupe)))
+        .rejects.toMatchObject({ status: 403 });
+    await expect(verifierChangementCible(gestionLimitee, source, cible)).resolves.toBeUndefined();
+    await expect(verifierChangementCible(gestionLimitee, destination, destination.toJSON())).resolves.toBeUndefined();
+
+    const deplace = await modifier(sessionAdmin, source, cible).expect(200);
     expect(deplace.body.evenement).toMatchObject(cible);
     expect((await lire(limitee, source, 1).expect(200)).body).toEqual(PDF);
 
     const sansFichier = await creer("groupe", fixture.groupe.id_groupe);
-    const autreGroupe = { id_cible: fixture.autreGroupe.id_groupe };
-    expect((await modifier(sansFichier, autreGroupe).expect(200)).body.evenement).toMatchObject(autreGroupe);
+    await expect(verifierChangementCible(gestionLimitee, sansFichier, cibleGroupe(fixture.autreGroupe.id_groupe)))
+        .resolves.toBeUndefined();
 });
 
 test("un compte aux deux rôles peut lire comme enseignant hors de son groupe étudiant", async () => {
