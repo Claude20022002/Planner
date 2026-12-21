@@ -3,7 +3,9 @@ import React from 'react';
 import { act, create } from 'react-test-renderer';
 
 const mockSession = { me: null };
+const mockQuitter = jest.fn(async () => {});
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+jest.mock('../src/appel/horsLigne/file', () => ({ quitter: (...args) => mockQuitter(...args) }));
 jest.mock('../src/config', () => ({ origine: () => 'https://ecole-a.exemple.org', apiPlanner: () => 'https://ecole-a.exemple.org/api' }));
 jest.mock('../src/apercu/dossier', () => ({ definirTitulaire: jest.fn(), restaurerTitulaire: jest.fn(async () => null), viderApercu: jest.fn() }));
 jest.mock('../src/api/client', () => {
@@ -44,11 +46,17 @@ beforeEach(async () => {
 
 describe('rôle de la session', () => {
   test('connecté : le rôle du compte, gardé pour un démarrage sans réseau', async () => {
-    mockSession.me = async () => ({ user: { id_user: 7, role: 'enseignant' } });
+    mockSession.me = async () => ({
+      user: { id_user: 7, role: 'enseignant', prenom: 'Ada', access_token: 'jeton-secret', refresh_token: 'renouvellement-secret' },
+    });
     const vue = await monterSession();
     expect(vue.etat).toBe('connecte');
     expect(vue.role).toBe('enseignant');
+    expect(vue.compte).toBe(7);
     expect((await lireCache('role')).donnees).toBe('enseignant');
+    const compte = await lireCache('compte');
+    expect(compte.donnees).toEqual({ id_user: 7, role: 'enseignant', etat: 'connecte' });
+    expect(JSON.stringify(compte)).not.toMatch(/jeton-secret|renouvellement-secret|Ada/);
   });
 
   test('démarrage à froid hors réseau : l’enseignant reste enseignant', async () => {
@@ -59,20 +67,46 @@ describe('rôle de la session', () => {
     expect(vue.etat).toBe('connecte');
     expect(vue.utilisateur).toBeNull();
     expect(vue.role).toBe('enseignant');
+    expect(vue.compte).toBe(7);
   });
 
-  test('la déconnexion oublie le rôle gardé', async () => {
+  test('démarrage hors réseau : l’état gardé du compte est restauré', async () => {
+    mockSession.me = async () => ({ user: { id_user: 9, role: 'etudiant', must_change_password: true } });
+    await monterSession();
+    mockSession.me = async () => { throw new ErreurApi(0, 'réseau', 'RESEAU'); };
+    const vue = await monterSession();
+    expect(vue.etat).toBe('motDePasseAChanger');
+    expect(vue.compte).toBe(9);
+    expect(vue.role).toBe('etudiant');
+  });
+
+  test('la déconnexion oublie le rôle et le compte gardés, et purge le coffre du compte', async () => {
     mockSession.me = async () => ({ user: { id_user: 7, role: 'enseignant' } });
     const vue = await monterSession();
     await act(async () => { await vue.deconnexion(); });
     expect(vue.role).toBeNull();
+    expect(vue.compte).toBeNull();
+    expect(mockQuitter).toHaveBeenCalledWith(7);
     expect(await lireCache('role')).toBeNull();
+    expect(await lireCache('compte')).toBeNull();
+  });
+
+  test('la déconnexion hors réseau purge le coffre avec l’identifiant gardé', async () => {
+    mockSession.me = async () => ({ user: { id_user: 7, role: 'enseignant' } });
+    await monterSession();
+    mockSession.me = async () => { throw new ErreurApi(0, 'réseau', 'RESEAU'); };
+    const vue = await monterSession();
+    expect(vue.utilisateur).toBeNull();
+    await act(async () => { await vue.deconnexion(); });
+    expect(mockQuitter).toHaveBeenCalledWith(7);
+    expect(vue.etat).toBe('deconnecte');
   });
 
   test('hors réseau sans rôle gardé : aucun rôle, la barre retombe sur l’étudiant', async () => {
     mockSession.me = async () => { throw new ErreurApi(0, 'réseau', 'RESEAU'); };
     const vue = await monterSession();
     expect(vue.role).toBeNull();
+    expect(vue.compte).toBeNull();
   });
 });
 

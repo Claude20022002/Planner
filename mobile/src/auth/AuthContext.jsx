@@ -10,6 +10,27 @@ import { lireRefus } from '../refus/phrase';
 /** Rôle du dernier compte accueilli, dans le cache de l'application (`planner.cache.role`, vidé à la déconnexion). */
 const CLE_ROLE = 'role';
 
+/**
+ * Dernier compte gardé pour rouvrir le coffre hors ligne : identifiant, rôle et état seulement,
+ * jamais de jeton ni de profil. Vidé avec le cache à la déconnexion.
+ */
+const CLE_COMPTE = 'compte';
+const ETATS_COMPTE = ['connecte', 'motDePasseAChanger'];
+const ROLES_COMPTE = ['etudiant', 'enseignant'];
+
+const compteMinimal = (user, suite) => {
+  const id = Number(user?.id_user);
+  const role = roleDe(user);
+  if (!Number.isSafeInteger(id) || id <= 0 || !role) return null;
+  return { id_user: id, role, etat: suite };
+};
+
+const compteRelu = (donnees) => {
+  const id = Number(donnees?.id_user);
+  if (!Number.isSafeInteger(id) || id <= 0 || !ROLES_COMPTE.includes(donnees?.role)) return null;
+  return { id_user: id, role: donnees.role, etat: ETATS_COMPTE.includes(donnees?.etat) ? donnees.etat : 'connecte' };
+};
+
 /** Une étape de purge qui échoue n'empêche pas les suivantes (lot 13u). */
 const etape = (action) => {
   try {
@@ -57,14 +78,16 @@ const fermerSession = () => planner('/auth/logout', { method: 'POST', body: { re
 export function AuthProvider({ children }) {
   const [etat, setEtat] = useState('chargement');
   const [utilisateur, setUtilisateur] = useState(null);
-  // Démarrage à froid hors réseau : le rôle gardé tient lieu de compte jusqu'à la première réponse du serveur
+  // Démarrage à froid hors réseau : le rôle et le compte gardés tiennent lieu de session jusqu'à la première réponse du serveur
   const [roleGarde, setRoleGarde] = useState(null);
+  const [dernierCompte, setDernierCompte] = useState(null);
 
   const oublier = useCallback(async () => {
     await definirJetons(null);
     await purgerTelephone();
     setUtilisateur(null);
     setRoleGarde(null);
+    setDernierCompte(null);
     setEtat('deconnecte');
   }, []);
 
@@ -79,6 +102,9 @@ export function AuthProvider({ children }) {
       }
       definirTitulaire(user?.id_user);
       ecrireCache(CLE_ROLE, roleDe(user)).catch(() => {});
+      const garde = compteMinimal(user, suite);
+      if (garde) ecrireCache(CLE_COMPTE, garde).catch(() => {});
+      setDernierCompte(garde);
       setUtilisateur(user);
       setEtat(suite);
       // Les alertes ne bloquent pas l'entrée ; la première demande vient de PropositionAlertes.jsx
@@ -92,6 +118,7 @@ export function AuthProvider({ children }) {
       purgerTelephone().catch(() => {});
       setUtilisateur(null);
       setRoleGarde(null);
+      setDernierCompte(null);
       setEtat('deconnecte');
     });
     (async () => {
@@ -108,11 +135,13 @@ export function AuthProvider({ children }) {
       } catch (erreur) {
         // Hors ligne : on garde la session, le cache s'affichera
         if (erreur instanceof ErreurApi && erreur.code === 'RESEAU') {
-          // Le dernier compte accueilli retrouve ses copies de l'aperçu, lisibles sans réseau
+          // Le dernier compte accueilli retrouve ses copies de l'aperçu et son coffre, lisibles sans réseau
           await restaurerTitulaire();
-          const garde = await lireCache(CLE_ROLE).catch(() => null);
-          setRoleGarde(roleDeLaSession(null, garde?.donnees));
-          setEtat('connecte');
+          const gardeCompte = compteRelu((await lireCache(CLE_COMPTE).catch(() => null))?.donnees);
+          const gardeRole = gardeCompte ? null : (await lireCache(CLE_ROLE).catch(() => null))?.donnees;
+          setDernierCompte(gardeCompte);
+          setRoleGarde(roleDeLaSession(null, gardeCompte?.role ?? gardeRole));
+          setEtat(gardeCompte?.etat ?? 'connecte');
         }
         else await oublier();
       }
@@ -180,16 +209,25 @@ export function AuthProvider({ children }) {
   );
 
   const deconnexion = useCallback(async () => {
-    await desinscrireDesNotifications();
-    await fermerSession();
+    const compte = utilisateur?.id_user ?? dernierCompte?.id_user ?? null;
+    await etape(() => desinscrireDesNotifications());
+    await etape(() => fermerSession());
+    if (compte != null) {
+      await etape(async () => {
+        const { quitter } = require('../appel/horsLigne/file');
+        await quitter(compte);
+      });
+    }
     await oublier();
-  }, [oublier]);
+  }, [oublier, utilisateur, dernierCompte]);
 
   // Rôle de la session pour les écrans : celui du compte, ou celui gardé quand le serveur n'a pas répondu au démarrage
   const role = roleDeLaSession(utilisateur, roleGarde);
+  // Compte de la session : celui du serveur, ou l'identifiant gardé pour rouvrir le coffre sans réseau
+  const compte = utilisateur?.id_user ?? dernierCompte?.id_user ?? null;
   const valeur = useMemo(
-    () => ({ etat, utilisateur, role, connexion, verifierCode, choisirMotDePasse, deconnexion }),
-    [etat, utilisateur, role, connexion, verifierCode, choisirMotDePasse, deconnexion]
+    () => ({ etat, utilisateur, compte, role, connexion, verifierCode, choisirMotDePasse, deconnexion }),
+    [etat, utilisateur, compte, role, connexion, verifierCode, choisirMotDePasse, deconnexion]
   );
   return <AuthContext.Provider value={valeur}>{children}</AuthContext.Provider>;
 }

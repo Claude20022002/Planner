@@ -105,6 +105,8 @@ describe('la session tient le titulaire et purge les copies', () => {
     };
   });
   jest.doMock('../src/documents/fichiers', () => ({ viderCopiesDocuments: jest.fn() }));
+  const mockQuitter = jest.fn(async () => {});
+  jest.doMock('../src/appel/horsLigne/file', () => ({ quitter: (...args) => mockQuitter(...args) }));
   jest.doMock('../src/push', () => ({ desinscrireDesNotifications: jest.fn(async () => {}), inscrireSiAutorise: jest.fn(async () => {}) }));
   jest.doMock('../src/refus/phrase', () => ({ lireRefus: () => null }));
 
@@ -127,6 +129,7 @@ describe('la session tient le titulaire et purge les copies', () => {
     expect(suivi.definirTitulaire).toHaveBeenLastCalledWith(null);
     expect(suivi.viderApercu).toHaveBeenCalledTimes(1);
     expect(require('../src/documents/fichiers').viderCopiesDocuments).toHaveBeenCalledTimes(1);
+    expect(mockQuitter).toHaveBeenCalledWith(42);
   });
 
   test('une session perdue vide aussi les copies', async () => {
