@@ -1,12 +1,16 @@
 /**
  * IAG-02, étape 1 : repères posés par la pseudonymisation (enseignants, groupes, filières),
- * homonymes, accents, et annuaire lu sans coordonnées. Aucune base : les modèles sont simulés.
+ * homonymes, accents, et annuaire lu sans coordonnées (identifiant et numéro d'étudiant lus pour le
+ * détecteur, jamais envoyés). Aucune base : les modèles sont simulés.
  */
 import { jest } from "@jest/globals";
 import { ANNUAIRE } from "./annuaire-fictif.js";
 
 const findAll = jest.fn(async () => []);
-jest.unstable_mockModule("../../models/index.js", () => ({ Users: { findAll }, Groupe: { findAll }, Filiere: { findAll } }));
+const numeros = jest.fn(async () => [{ id_user: 40, numero_etudiant: "ETU-2034-1842" }]);
+jest.unstable_mockModule("../../models/index.js", () => ({
+    Users: { findAll }, Groupe: { findAll }, Filiere: { findAll }, Etudiant: { findAll: numeros },
+}));
 const { pseudonymiser, plier } = await import("../../services/assistantPlanification/pseudonymiser.js");
 const { lireAnnuaire } = await import("../../services/assistantPlanification/annuaire.js");
 
@@ -48,11 +52,14 @@ test("plier garde la longueur du texte, émojis et majuscules spéciales compris
     expect(plier("Hélène DUCHÂTEL")).toBe("helene duchatel");
 });
 
-test("l'annuaire ne lit que les noms : ni courriel, ni téléphone, ni identifiant d'étudiant", async () => {
-    await lireAnnuaire();
-    const attributs = findAll.mock.calls.map(([options]) => options.attributes).flat();
-    expect(attributs).not.toEqual(expect.arrayContaining(["email"]));
+test("l'annuaire lit noms, identifiant et numéro des étudiants, jamais courriel ni téléphone", async () => {
+    findAll.mockImplementation(async ({ where }) =>
+        where?.role === "etudiant" ? [{ id_user: 40, nom: "Belkacemi", prenom: "Yanis", identifiant: "yanis.belkacemi" }] : []);
+    const annuaire = await lireAnnuaire();
+    const attributs = [...findAll.mock.calls, ...numeros.mock.calls].map(([options]) => options.attributes).flat();
+    expect(attributs).not.toContain("email");
     expect(attributs).not.toContain("telephone");
-    const etudiants = findAll.mock.calls.find(([o]) => o.where?.role === "etudiant")[0];
-    expect(etudiants.attributes).toEqual(["nom", "prenom"]);
+    expect(numeros.mock.calls[0][0].attributes).toEqual(["id_user", "numero_etudiant"]);
+    // le numéro est joint par l'identifiant interne, qui n'est pas gardé
+    expect(annuaire.etudiants).toEqual([{ nom: "Belkacemi", prenom: "Yanis", identifiant: "yanis.belkacemi", numero: "ETU-2034-1842" }]);
 });

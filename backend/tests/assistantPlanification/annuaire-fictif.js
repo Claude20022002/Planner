@@ -11,10 +11,12 @@ export const ANNUAIRE = {
         { id_user: 15, prenom: "Nadia", nom: "Ferrandi" },
     ],
     etudiants: [
-        { prenom: "Yanis", nom: "Belkacemi" },
-        { prenom: "Léa", nom: "Duchâtel" },
-        { prenom: "Omar", nom: "Ferrandi" }, // même nom de famille qu'une enseignante
-        { prenom: "Inès", nom: "Ko" }, // nom très court
+        { prenom: "Yanis", nom: "Belkacemi", identifiant: "yanis.belkacemi", numero: "ETU-2034-1842" },
+        { prenom: "Léa", nom: "Duchâtel", identifiant: "lduchatel", numero: "ETU-2034-0007" },
+        { prenom: "Omar", nom: "Ferrandi", identifiant: "o.ferrandi", numero: "ETU-2034-0311" }, // même nom qu'une enseignante
+        { prenom: "Inès", nom: "Ko", identifiant: "ines.ko", numero: "ETU-2034-0412" }, // nom très court
+        { prenom: "Chloé", nom: "Dupont-Martin", identifiant: "c.dupontmartin", numero: "ETU-2034-0520" }, // nom composé
+        { prenom: "Rayan", nom: "El Amrani", identifiant: "relamrani", numero: "ETU-2034-0633" }, // nom en deux mots
     ],
     groupes: [
         { id_groupe: 21, nom_groupe: "L2 Info TD1" },

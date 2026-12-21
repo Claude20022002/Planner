@@ -30,20 +30,64 @@ const demander = async (demande) => {
 };
 const toutCeQuiEstParti = () => envois.map((e) => `${e.systeme}\n${e.utilisateur}`).join("\n");
 
+// Chaque forme de contournement a son test : le client simulé ne reçoit rien, l'événement ne dit pas le nom
+const SECRETS = /Belkacemi|Duch|Omar|Yanis|Léa|Dupont|Martin|Amrani|Chlo|Rayan|ETU-|yanis\.|lduchatel/i;
+const bloqueSansEnvoi = async (demande, raison) => {
+    const preparation = await demander(demande);
+    expect(preparation).toMatchObject({ bloque: true, raisons: [raison] });
+    expect(envois).toHaveLength(0);
+    expect(JSON.stringify(preparation.evenement)).not.toMatch(SECRETS);
+    expect(preparation.evenement.evenement).toBe("assistant_envoi_bloque");
+};
+
 describe("un nom d'étudiant bloque l'envoi : rien ne part", () => {
+    describe.each([
+        ["prénom puis nom", ["Yanis Belkacemi ne peut pas venir mardi, déplace son TD", "Léa Duchâtel demande un autre créneau"]],
+        ["nom puis prénom", ["belkacemi yanis est absent le 12 janvier", "Ferrandi Omar a un examen ce jour-là"]],
+        ["nom seul avec une majuscule", ["Déplace le cours où va Belkacemi", "Duchâtel a cours en B12"]],
+        ["sans accents", ["lea duchatel demande un autre créneau", "Le groupe de Duchatel change de salle"]],
+        ["casse mêlée ou capitales", ["BELKACEMI Yanis est absent", "yAnIs bElKaCeMi est absent", "Le TD de BELKACEMI passe lundi"]],
+        ["ponctuation collée", [
+            "Absents : (Belkacemi), Ferrandi.", "«Belkacemi» change de groupe", "Belkacemi, puis le TD1", "Voir Yanis Belkacemi: absent",
+        ]],
+        ["texte d'une pièce collé", [
+            "Pièce jointe :\nNom;Prénom;Groupe\nBELKACEMI;Yanis;TD1\nmerci de déplacer",
+            "> De : scolarité\n> Objet : Duchâtel Léa, absence",
+        ]],
+        ["nom composé, trait d'union ou espace", [
+            "Chloé Dupont-Martin est absente", "Chloé Dupont Martin est absente",
+            "DUPONT-MARTIN Chloé change de TD", "Le TD de Dupont Martin passe lundi",
+        ]],
+        ["nom en deux mots, avec ou sans séparateur", ["Rayan El Amrani est absent", "Le TD de El-Amrani passe lundi", "Le TD de ElAmrani passe lundi"]],
+        ["nom collé au prénom", ["YanisBelkacemi est absent", "BelkacemiYanis est absent", "chloedupontmartin est absente"]],
+        ["nom collé à des chiffres", ["BELKACEMI1842 est absent", "Liste : 1842Belkacemi, TD1"]],
+    ])("%s", (_forme, demandes) => {
+        test.each(demandes)("« %s »", (demande) => bloqueSansEnvoi(demande, "nom_etudiant"));
+    });
+});
+
+describe("un identifiant ou un numéro d'étudiant bloque l'envoi : rien ne part", () => {
     test.each([
-        "Yanis Belkacemi ne peut pas venir mardi, déplace son TD",
-        "belkacemi yanis est absent le 12 janvier",
-        "Déplace le cours où va Belkacemi",
-        "Léa Duchâtel demande un autre créneau",
-        "lea duchatel demande un autre créneau", // sans accents ni majuscules
-        "Omar Ferrandi a un examen ce jour-là",
-    ])("« %s »", async (demande) => {
-        const preparation = await demander(demande);
-        expect(preparation).toMatchObject({ bloque: true, raisons: ["nom_etudiant"] });
-        expect(envois).toHaveLength(0);
-        expect(JSON.stringify(preparation.evenement)).not.toMatch(/Belkacemi|Duch|Omar|Yanis|Léa/i);
-        expect(preparation.evenement.evenement).toBe("assistant_envoi_bloque");
+        "Le compte yanis.belkacemi n'a pas accès au TD",
+        "YANIS.BELKACEMI n'a pas accès au TD", // casse
+        "Écris à yanis.belkacemi@ecole-fictive.test pour le TD", // dans une adresse, avant son retrait
+        "lduchatel demande un autre créneau", // identifiant sans point
+        "L'étudiant ETU-2034-1842 change de groupe",
+        "numéro etu-2034-0007, absent mardi", // casse
+        "Liste :\nETU-2034-0311;TD1", // texte d'une pièce
+    ])("« %s »", (demande) => bloqueSansEnvoi(demande, "identifiant_etudiant"));
+});
+
+describe("restent acceptés (règle du chef du 21 déc. ; risque écrit dans la fiche)", () => {
+    test.each([
+        ["prénom seul", "Yanis a demandé un créneau"],
+        ["nom en minuscules", "le mot belkacemi en minuscules"],
+        ["nom de moins de trois lettres", "Ko est absente"],
+        ["nom aussi porté par une enseignante", "Ferrandi est absente lundi"],
+        ["moitié d'un nom composé", "Martin a demandé le TD2"],
+    ])("%s", async (_cas, demande) => {
+        expect((await demander(demande)).bloque).toBe(false);
+        expect(envois).toHaveLength(1);
     });
 });
 
@@ -60,6 +104,12 @@ describe("un nom d'enseignant part sous forme de repère seulement", () => {
         expect(envois[0].utilisateur).toContain(attendu);
         for (const nom of NOMS_DE_PERSONNES) expect(toutCeQuiEstParti()).not.toMatch(new RegExp(`\\b${nom}\\b`, "i"));
     });
+});
+
+test("un courriel sans point dans le domaine est retiré aussi", async () => {
+    const preparation = await demander("Réponds à scolarite@localhost pour le TD1");
+    expect(preparation.retires.courriels).toBe(1);
+    expect(toutCeQuiEstParti()).not.toMatch(/@|localhost/);
 });
 
 test("courriels et téléphones sont retirés avant l'envoi ; une date reste", async () => {
