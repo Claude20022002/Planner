@@ -19,6 +19,7 @@ Concevoir UIX-14 (écrans de chaque rôle), conception seule : tâches des douze
 
 - `535a2ba7` : le plan, l'annexe des tâches, les maquettes, la ligne UIX-14 de `UIX-interface.md`.
 - Huit questions posées au chef par l'outil de questions (Q1 à Q8), toutes répondues selon la proposition.
+- Les quatre retouches de la relecture du 20 déc., 18 h 05, faites par l'agent de Cursor le 21 déc.
 
 ## Vérifié
 

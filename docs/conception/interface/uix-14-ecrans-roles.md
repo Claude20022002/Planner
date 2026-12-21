@@ -10,7 +10,7 @@
 | Taille | L (douze applications, une Vue d'ensemble chacune) ; ce plan est de la conception seule |
 | Annexe | [taches-par-role.md](uix-14/taches-par-role.md) : les tâches des douze rôles ; [maquettes](uix-14/maquettes/) : treize pages et leurs captures |
 | **Validé** | **par Claude20022002 le 2026-12-20** (« Je valide le plan »), propositions Q9 à Q17 et T1 à T14 comprises ; **relecture du coordinateur demandée** avant tout code |
-| Remplace | [uix-14-modules-applications.md](https://github.com/Claude20022002/plan_B_projet_PACTE/blob/feat/uix-14-modules-applications/docs/conception/interface/uix-14-modules-applications.md) (branche `feat/uix-14-modules-applications`, 8 déc., jamais visé en entier) : réponse Q2 du chef |
+| Remplace | [uix-14-modules-applications.md](https://github.com/Claude20022002/Planner/blob/archive/uix-14-modules-applications/docs/conception/interface/uix-14-modules-applications.md) (étiquette `archive/uix-14-modules-applications`, 8 déc., jamais visé en entier) : réponse Q2 du chef |
 
 ## 1. Objet et critère de « terminé »
 
@@ -59,7 +59,7 @@
 | Q7 | Que montrent les applications maigres (Comptabilité, Observation, Vie scolaire, Administration système) ? | **Seulement ce qui existe** ; ce que les modules à venir ajouteront est décrit au § 4.3, pas à l'écran |
 | Q8 | Un rôle non propriétaire entre dans l'application d'un autre | **Le tableau du propriétaire, filtré par ses droits**, bandeau « Lecture seule » ; un bloc dont aucune donnée n'est permise est retiré, pas grisé |
 
-### 3.2. À trancher au visa (une réponse par ligne ; la proposition vaut si le chef vise sans autre réponse)
+### 3.2. Tranchées au visa du 20 déc. (selon la proposition)
 
 | N° | Question | Proposition |
 |---|---|---|
@@ -326,7 +326,7 @@ Treize pages **HTML statiques**, images et chiffres **neutres** (noms inventés,
 
 | N° | Page | Montre |
 |---|---|---|
-| 00 | [Grille d'un compte cumulé](uix-14/maquettes/00-grille-cumul.html) | une direction d'études (DIR, PED, PLN) : quatre tuiles, propriétaires d'abord |
+| 00 | [Grille d'un compte cumulé](uix-14/maquettes/00-grille-cumul.html) | une direction d'études (DIR, PED, PLN) : huit tuiles, propriétaires d'abord |
 | 01 | [Administration système](uix-14/maquettes/01-administration-systeme.html) | usage, journal, identité |
 | 02 | [Direction](uix-14/maquettes/02-direction.html) | « À décider » et « L'école cette semaine » |
 | 03 | [Scolarité](uix-14/maquettes/03-scolarite.html) | à traiter, étudiants |
