@@ -8,6 +8,8 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 ## État au 21 décembre 2026, 0 h 15 (coordinateur)
 
+**15 h 20** : **#584 prête** : Codex s'était arrêté avant le code sur deux écarts (test SCO déjà vert sur la base ; 403 CSRF devant le 401), tranchés par le coordinateur dans le plan (`9c108de8`) ; code rendu à 15 h 14, commité par le coordinateur (`0e4d7c21`, fiche `9ab58d11` ; bac à sable sans `.git` ni MySQL). Relu : portée calculée une fois (`porteeLecture`), filtres combinés par un ET, 404 hors portée. Intégration sur la base de test 3383 : 32/32 ; sans le correctif, les 6 tests de régression échouent, seuls le contrôle SCO et les tests existants passent. Fusion à CI verte. Attendent aussi leur CI : #582, #585.
+
 **15 h 05** : **RI-60 [B]** (décision du chef, 15 h 03) : les textes des interfaces suivent les règles du skill `unslop` ; règle ajoutée à `docs/plan/regles-interface.md` et renvoi au point 8 d'`AGENTS.md`, sur une branche partie de `main` (`doc/ri-60-unslop`, `58cb5d9b`, **PR #585**) pour que tout dossier de travail la lise ; fusion à CI verte. Codex a rendu le correctif #584 : relecture en cours.
 
 **14 h 59** : **#584 correctif des offres de stage et des notifications** : plan court écrit par le coordinateur (`69886e69`), **visé par le chef à 14 h 58** (`dc168b39`, SYS garde la lecture jusqu'au lot de l'avenant, offres sans filière publiées pour l'ENS responsable) ; code confié à **Codex** (dossier `fix-offres-notifications`, lancé à 14 h 59). #582 : CI en cours.
