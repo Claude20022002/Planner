@@ -2,16 +2,18 @@ import { FUSEAU_ECOLE as FUSEAU } from "../../config/fuseau.js";
 import { Op } from "sequelize";
 import { JeuModule, JeuProgression, Cours } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
+import { aRole } from "../habilitations/roles.js";
 import { historiqueQuiz } from "../quiz/parties.js";
 import { devoirsDe } from "../quiz/devoirs.js";
 import { devoirsActifs } from "../quiz/devoirsActifs.js";
-import { inscritsDuModule, modulesDuJoueur } from "./jeux.js";
+import { estAnimateur, inscritsDuModule, modulesDuJoueur } from "./jeux.js";
 import { jeuParCode } from "../../../shared/jeux/catalogue.js";
 
 /**
- * Petit historique des jeux d'un enseignant, du plus récent au plus ancien : ses quiz terminés,
- * les devoirs qu'il a donnés et, jour par jour, les défis réussis par les étudiants dans les
- * modules où il a proposé un jeu. Ni noms ni scores individuels : le détail reste dans le suivi.
+ * Petit historique des jeux d'un animateur (enseignant ou intervenant), du plus récent au plus
+ * ancien : ses quiz terminés, les devoirs qu'il a donnés et, jour par jour, les défis réussis par
+ * les étudiants dans les modules où il a proposé un jeu. Ni noms ni scores individuels : le détail
+ * reste dans le suivi.
  */
 
 const FENETRE_DEFIS_JOURS = 30;
@@ -20,7 +22,7 @@ const EVENEMENTS_MAX = 15;
 const jourLocal = (date) => new Intl.DateTimeFormat("en-CA", { timeZone: FUSEAU }).format(date);
 
 const defisDesModules = async (user) => {
-    const idsModules = await modulesDuJoueur(user);
+    const idsModules = await modulesDuJoueur(user, { inclureIntervenant: true });
     if (!idsModules.length) return [];
     const propositions = await JeuModule.findAll({ where: { id_cours: idsModules }, include: [{ model: Cours, as: "cours", attributes: ["id_cours", "code_cours", "nom_cours"] }] });
     const depuis = new Date(Date.now() - FENETRE_DEFIS_JOURS * 24 * 3600 * 1000);
@@ -60,9 +62,13 @@ const defisDesModules = async (user) => {
 
 /** @returns {Promise<object[]>} événements { type: quiz|devoir|defis, id, date, titre, module, … } */
 export const historiqueEnseignant = async (user) => {
-    if (user.role !== "enseignant") throw new ErreurMetier("Réservé aux enseignants", 403);
-    // Devoirs fermés (lot D-2) : ceux déjà donnés ne remontent plus dans l'historique
-    const [quiz, devoirs, defis] = await Promise.all([historiqueQuiz(user, EVENEMENTS_MAX), devoirsActifs() ? devoirsDe(user) : [], defisDesModules(user)]);
+    if (!estAnimateur(user)) throw new ErreurMetier("Réservé aux enseignants et aux intervenants", 403);
+    // Les devoirs restent réservés aux enseignants (ADM-01, A6) quand le module est activé.
+    const [quiz, devoirs, defis] = await Promise.all([
+        historiqueQuiz(user, EVENEMENTS_MAX),
+        devoirsActifs() && aRole(user, "enseignant") ? devoirsDe(user) : [],
+        defisDesModules(user),
+    ]);
     return [
         ...quiz.map((q) => ({ type: "quiz", id: `quiz-${q.id}`, id_partie: q.id, date: q.terminee_le, titre: q.titre, module: q.module, nb_joueurs: q.nb_joueurs, moyenne: q.moyenne })),
         ...devoirs.map((d) => ({ type: "devoir", id: `devoir-${d.id}`, id_devoir: d.id, date: d.donne_le, titre: d.titre, module: d.module, date_limite: d.date_limite, rendus: d.rendus, moyenne: d.moyenne })),
