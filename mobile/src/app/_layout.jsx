@@ -25,6 +25,7 @@ import { lireInstallation } from '../installation';
 import { ECRANS_EN_FONDU, OPTIONS_FONDU, OPTIONS_PILE } from '../navigation/transitions';
 import { appliquerMarque } from '../marque';
 import { ecranDeLien } from '../alertes/liens';
+import useEnvoiAutomatique from '../appel/horsLigne/useEnvoiAutomatique';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -137,6 +138,7 @@ function usePastilles() {
 /** Navigation de l'application, aux couleurs du thème choisi ; le logo Planner puis celui de l'école passent par-dessus au lancement */
 function Pile() {
   usePastilles();
+  useEnvoiAutomatique();
   const { couleurs, barreStatut, polices } = useTheme();
   const ecole = identiteEcole();
   const [intro, setIntro] = useState(!introJouee);
