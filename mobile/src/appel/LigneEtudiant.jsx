@@ -22,13 +22,14 @@ const ICONES = { present: Check, retard: Clock, absent: CircleX };
  * Hors ligne (MOB-08), l'écran passe le statut lui-même : `null` veut dire « pas encore renseigné »,
  * ce qui n'est pas une absence (seule une absence touchée en est une).
  */
-export default function LigneEtudiant({ etudiant, changer, statut: statutDonne, desactive = false, enAttente = false, tx }) {
+export default function LigneEtudiant({ etudiant, changer, statut: statutDonne, desactive = false, enAttente = false, provisoire = false, tx }) {
   const { couleurs } = useTheme();
   const [ouvert, setOuvert] = useState(false);
   const statut = statutDonne === undefined ? statutDe(etudiant) : statutDonne;
   const couleur = statut === 'present' ? couleurs.enCours : statut === 'retard' ? couleurs.reporte : statut === 'absent' ? couleurs.annule : couleurs.lettreAttenuee;
   const nom = `${etudiant.prenom ?? ''} ${etudiant.nom ?? ''}`.trim();
   const etat = statut === null ? tx.appel.aRenseigner : tx.appel.statuts[statut];
+  const marque = provisoire ? tx.horsLigne?.provisoireTag : null;
 
   return (
     <View className="border-b border-filet">
@@ -38,13 +39,20 @@ export default function LigneEtudiant({ etudiant, changer, statut: statutDonne, 
         className="min-h-14 flex-row items-center gap-3 ps-4 pe-3"
         accessibilityRole="button"
         accessibilityState={{ expanded: ouvert, disabled: desactive, busy: enAttente }}
-        accessibilityLabel={`${nom}, ${etat}`}
+        accessibilityLabel={`${nom}, ${etat}${marque ? `, ${marque}` : ''}`}
         accessibilityHint={tx.appel.ligneAide}
       >
         <Icone de={ICONES[statut] ?? CircleDashed} taille={22} couleur={couleur} />
-        <Text className="flex-1 font-texte text-base text-lettre" numberOfLines={1} maxFontSizeMultiplier={1.4}>
-          {nom}
-        </Text>
+        <View className="flex-1">
+          <Text className="font-texte text-base text-lettre" numberOfLines={1} maxFontSizeMultiplier={1.4}>
+            {nom}
+          </Text>
+          {marque ? (
+            <Text className="font-demi text-xs" style={{ color: couleurs.reporte }} maxFontSizeMultiplier={1.4}>
+              {marque}
+            </Text>
+          ) : null}
+        </View>
         <Text className="font-demi text-xs" style={{ color: couleur }} maxFontSizeMultiplier={1.4}>
           {etat}
         </Text>

@@ -116,6 +116,32 @@ test('une coche refusée par l’horloge le dit en bandeau lu', async () => {
   expect(parEtiquette(rendu, 'Ada Nom, À renseigner')).toHaveLength(1);
 });
 
+test('après un redémarrage, la préparation le dit et propose la reprise en ligne', async () => {
+  mockFile.preparation.mockResolvedValue(
+    prep({ repere_rompu: true, choisis: { 1: { statut: 'present', declare: 1000, ecoule: 5000, provisoire: true } } })
+  );
+  const rendu = await monter(ecran());
+  expect(parRole(rendu, 'alert')).toHaveLength(1);
+  expect(simple(rendu)).toContain('Le téléphone a redémarré : l’heure ne peut plus être vérifiée par l’horloge de l’appareil.');
+  expect(parEtiquette(rendu, 'Ada Nom, Présent, Provisoire')).toHaveLength(1);
+  await toucher(rendu, 'Reprendre en ligne');
+  expect(routeur.replace).toHaveBeenLastCalledWith('/appel/12');
+});
+
+test('un lot provisoire en attente affiche l avertissement et reste envoyable', async () => {
+  mockFile.preparation.mockResolvedValue(
+    prep({
+      etat: 'attente',
+      repere_rompu: true,
+      lot: { lot: '11111111-1111-4111-8111-111111111111', fin: {}, choix: [], provisoire: true },
+    })
+  );
+  const rendu = await monter(ecran());
+  expect(simple(rendu)).toContain('Les nouvelles coches sont provisoires');
+  expect(bouton(rendu, 'Envoyer maintenant')).toBeDefined();
+  expect(bouton(rendu, 'Reprendre en ligne')).toBeDefined();
+});
+
 test('terminer avec des lignes sans choix prévient sans rien sceller', async () => {
   const alerte = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   mockFile.terminer.mockResolvedValueOnce({ manquants: [1, 2] });
@@ -247,4 +273,11 @@ test('sans compte retrouvé, l’écran invite à se reconnecter sans lire le co
   const rendu = await monter(ecran());
   expect(mockFile.preparation).not.toHaveBeenCalled();
   expect(simple(rendu)).toContain('Reconnectez-vous en ligne une fois pour retrouver vos appels préparés sur ce téléphone.');
+});
+
+test('compte gardé hors réseau : l’écran de saisie relit le coffre avec cet identifiant', async () => {
+  auth = { utilisateur: null, compte: 7, etat: 'connecte' };
+  const rendu = await monter(ecran());
+  expect(mockFile.preparation).toHaveBeenCalledWith(7, '12');
+  expect(simple(rendu)).toContain('Analyse fictive');
 });

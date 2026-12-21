@@ -19,21 +19,29 @@ export const maintenantMonotone = () =>
  * Horloge d'une préparation, à partir du verrou rendu par le serveur :
  * `{ serveur_le, repere_le, session_expire_le, expire_le }` (heures en millisecondes epoch).
  */
-export const creerHorloge = (verrou, mur = Date.now(), monotone = maintenantMonotone()) => ({
+export const creerHorloge = (verrou, mur = Date.now(), monotone = maintenantMonotone(), rompu = false) => ({
   serveur: Number(verrou?.serveur_le) || 0,
   ancre: Number(verrou?.repere_le) || 0,
   fin: Math.min(Number(verrou?.session_expire_le) || 0, Number(verrou?.expire_le) || 0),
   mur,
   monotone,
+  rompu: Boolean(rompu),
 });
 
 /**
- * Temps écoulé depuis l'ancrage, à l'horloge monotone : c'est lui qui donne l'instant estimé, sinon
- * la comparaison avec l'heure déclarée ne dirait rien (une heure d'appareil fausse la suivrait). Si
- * l'horloge monotone a redémarré avec l'application (écart négatif), l'écart mural depuis l'ancrage
- * prend le relais ; `horlogeValide` a déjà refusé une heure murale revenue avant l'ancrage.
+ * Vrai quand l'horloge monotone ne peut plus servir de référence : elle a redémarré avec
+ * l'application (écart négatif) ou le repère a déjà été marqué rompu et gardé dans le coffre.
+ */
+export const ruptureMonotone = (horloge, monotone = maintenantMonotone()) =>
+  Boolean(horloge?.rompu) || Math.floor(monotone - (horloge?.monotone ?? monotone)) < 0;
+
+/**
+ * Temps écoulé depuis l'ancrage. Normalement l'horloge monotone, qui ne suit pas une heure murale
+ * fausse. Après un redémarrage (ou un repère déjà rompu), l'écart mural prend le relais : la mesure
+ * qui en sort est alors marquée provisoire par `mesurerSaisie`.
  */
 export const ecoule = (horloge, mur = Date.now(), monotone = maintenantMonotone()) => {
+  if (ruptureMonotone(horloge, monotone)) return Math.floor(mur - horloge.mur);
   const monotoneEcoule = Math.floor(monotone - horloge.monotone);
   return monotoneEcoule >= 0 ? monotoneEcoule : Math.floor(mur - horloge.mur);
 };
@@ -46,20 +54,24 @@ export const instantEstime = (horloge, mur = Date.now(), monotone = maintenantMo
  * Vrai tant que la saisie est couverte : session encore ouverte, préparation pas échue, et horloge
  * de l'appareil qui n'a pas reculé avant l'ancrage. Fail closed : un verrou incomplet vaut échéance.
  */
-export const horlogeValide = (horloge, mur = Date.now(), monotone = maintenantMonotone()) =>
-  Boolean(horloge) &&
-  horloge.fin > 0 &&
-  mur >= horloge.mur &&
-  horloge.serveur + Math.max(mur - horloge.mur, Math.floor(monotone - horloge.monotone)) < horloge.fin;
+export const horlogeValide = (horloge, mur = Date.now(), monotone = maintenantMonotone()) => {
+  if (!horloge || !(horloge.fin > 0) || mur < horloge.mur) return false;
+  const ecart = ruptureMonotone(horloge, monotone)
+    ? Math.floor(mur - horloge.mur)
+    : Math.max(mur - horloge.mur, Math.floor(monotone - horloge.monotone));
+  return horloge.serveur + ecart < horloge.fin;
+};
 
 /**
- * Mesure d'une coche : `{ declare, ecoule }`, ou null si elle n'est pas couverte. `declare` est
- * l'heure de l'appareil, `ecoule` le temps écoulé depuis l'ancre ; le serveur compare les deux.
+ * Mesure d'une coche : `{ declare, ecoule }`, ou `${provisoire: true}` en plus si l'horloge monotone
+ * a redémarré et que seul l'écart mural a pu être mesuré. Le serveur compare les deux et relit les
+ * droits avant l'envoi d'un lot provisoire.
  */
 export const mesurerSaisie = (horloge, jour, declare = Date.now(), monotone = maintenantMonotone()) => {
   if (!horlogeValide(horloge, declare, monotone)) return null;
   const estime = instantEstime(horloge, declare, monotone);
   if (aujourdhui(new Date(declare)) !== jour || aujourdhui(new Date(estime)) !== jour) return null;
   if (Math.abs(estime - declare) > TOLERANCE_MS || estime < horloge.ancre || declare < horloge.ancre) return null;
-  return { declare, ecoule: estime - horloge.ancre };
+  const mesure = { declare, ecoule: estime - horloge.ancre };
+  return ruptureMonotone(horloge, monotone) ? { ...mesure, provisoire: true } : mesure;
 };

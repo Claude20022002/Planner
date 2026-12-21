@@ -12,6 +12,7 @@ const mockCoffre = {
   ecrire: jest.fn(),
   majHorloge: jest.fn(),
   majChoix: jest.fn(),
+  marquerRompu: jest.fn(),
   sceller: jest.fn(),
   conclure: jest.fn(),
   supprimer: jest.fn(),
@@ -99,6 +100,22 @@ test('une coche une heure après le verrou reste recevable grâce à l ancrage g
   });
 });
 
+test('une coche après un redémarrage est provisoire et garde le repère rompu', async () => {
+  mockCoffre.lire.mockResolvedValue(ligne({ ancre_monotone: 1e12 }));
+  const resultat = await file.choisir(7, '12', 1, 'present');
+  expect(resultat).toEqual({
+    choisis: { 1: { statut: 'present', declare: MIDI, ecoule: 60_000, provisoire: true } },
+  });
+  expect(mockCoffre.majChoix).toHaveBeenCalledWith(7, '12', resultat.choisis, true);
+});
+
+test('un repère déjà marqué rompu reste provisoire pour la coche suivante', async () => {
+  mockCoffre.lire.mockResolvedValue(ligne({ repere_rompu: true }));
+  const resultat = await file.choisir(7, '12', 1, 'present');
+  expect(resultat.choisis[1]).toEqual(expect.objectContaining({ provisoire: true }));
+  expect(mockCoffre.majChoix).toHaveBeenCalledWith(7, '12', resultat.choisis, true);
+});
+
 test('une préparation échue perd ses noms et son lot dès la lecture', async () => {
   mockCoffre.lire.mockResolvedValue(
     ligne({ expire_le: MIDI - 1, attendus: [{ id_user: 1, prenom: 'Ada', nom: 'Nom' }], choisis: { 1: { statut: 'present' } }, lot: { lot: 'L' } })
@@ -106,6 +123,13 @@ test('une préparation échue perd ses noms et son lot dès la lecture', async (
   const lue = await file.preparation(7, '12');
   expect(mockCoffre.conclure).toHaveBeenCalledWith(7, '12', 'brouillon', expect.objectContaining({ code: null }), true);
   expect(lue).toMatchObject({ attendus: [], choisis: {}, lot: null, fin: null });
+});
+
+test('une lecture après un redémarrage marque le brouillon rompu sans toucher au dernier choix', async () => {
+  mockCoffre.lire.mockResolvedValue(ligne({ ancre_monotone: 1e12 }));
+  const lue = await file.preparation(7, '12');
+  expect(lue.repere_rompu).toBe(true);
+  expect(mockCoffre.marquerRompu).toHaveBeenCalledWith(7, '12');
 });
 
 test('une préparation encore valable n est pas purgée à la lecture', async () => {
@@ -134,6 +158,7 @@ test('un envoi reçu conclut une seule fois, en effaçant les noms', async () =>
   const scellee = ligne({ etat: 'attente', lot: { lot: 'L', fin: {}, choix: [] } });
   const resultat = await file.envoyer(scellee);
   expect(resultat).toEqual(expect.objectContaining({ etat: 'envoye', provenance: 'hors_ligne' }));
+  expect(mockApi.deverrouillerAppelHorsLigne).not.toHaveBeenCalled();
   expect(mockCoffre.conclure).toHaveBeenCalledWith(
     '7',
     '12',
@@ -142,6 +167,48 @@ test('un envoi reçu conclut une seule fois, en effaçant les noms', async () =>
     true,
     true
   );
+});
+
+test('un lot provisoire passe par deverrouiller avant l envoi', async () => {
+  const ordre = [];
+  mockApi.deverrouillerAppelHorsLigne.mockImplementation(async () => {
+    ordre.push('deverrouiller');
+    return verrou();
+  });
+  mockApi.envoyerAppelHorsLigne.mockImplementation(async () => {
+    ordre.push('envoyer');
+    return { recu_le: 'r', termine_declare_le: 't', provenance: 'hors_ligne' };
+  });
+  const scellee = ligne({
+    etat: 'attente',
+    lot: { lot: 'L', fin: { declare: MIDI, ecoule: 60_000, provisoire: true }, choix: [], provisoire: true },
+  });
+  const resultat = await file.envoyer(scellee);
+  expect(ordre).toEqual(['deverrouiller', 'envoyer']);
+  expect(mockApi.deverrouillerAppelHorsLigne).toHaveBeenCalledWith('12', {
+    compte: '7',
+    appareil: '11111111-1111-4111-8111-111111111111',
+    repere: 'rep',
+  });
+  expect(resultat.etat).toBe('envoye');
+});
+
+test('un droit retiré au deverrouiller d un lot provisoire refuse et purge sans envoyer', async () => {
+  mockApi.deverrouillerAppelHorsLigne.mockRejectedValueOnce({ statut: 403, code: 'DROIT_RETIRE' });
+  const scellee = ligne({ etat: 'attente', lot: { lot: 'L', fin: {}, choix: [], provisoire: true } });
+  const resultat = await file.envoyer(scellee);
+  expect(resultat).toEqual({ etat: 'refuse', code: 'DROIT_RETIRE' });
+  expect(mockApi.envoyerAppelHorsLigne).not.toHaveBeenCalled();
+  expect(mockCoffre.conclure).toHaveBeenCalledWith('7', '12', 'refuse', { code: 'DROIT_RETIRE' }, true, true);
+});
+
+test('un deverrouiller hors réseau laisse le lot provisoire en attente', async () => {
+  mockApi.deverrouillerAppelHorsLigne.mockRejectedValueOnce({ code: 'RESEAU' });
+  const scellee = ligne({ etat: 'attente', lot: { lot: 'L', fin: {}, choix: [], provisoire: true } });
+  const resultat = await file.envoyer(scellee);
+  expect(resultat).toEqual({ etat: 'attente', code: 'RESEAU' });
+  expect(mockApi.envoyerAppelHorsLigne).not.toHaveBeenCalled();
+  expect(mockCoffre.conclure).toHaveBeenCalledWith('7', '12', 'attente', { code: 'RESEAU' }, false, true);
 });
 
 test('un envoi hors réseau laisse le lot en attente et conclut avec le garde', async () => {

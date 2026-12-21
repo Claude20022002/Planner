@@ -36,11 +36,26 @@ export const lotDe = (attendus = [], choisis = {}, id, fin) => {
   const choix = attendus
     .map((e) => {
       const coche = choisis[e.id_user];
-      return { id: e.id_user, statut: coche.statut, declare: coche.declare, ecoule: coche.ecoule };
+      return {
+        id: e.id_user,
+        statut: coche.statut,
+        declare: coche.declare,
+        ecoule: coche.ecoule,
+        ...(coche.provisoire ? { provisoire: true } : {}),
+      };
     })
     .sort((a, b) => a.id - b.id);
-  return { lot: id, fin, choix };
+  const provisoire = Boolean(fin?.provisoire) || choix.some((c) => c.provisoire);
+  return { lot: id, fin, choix, ...(provisoire ? { provisoire: true } : {}) };
 };
+
+/** Vrai quand la préparation porte au moins une mesure mesurée sur l'heure murale après redémarrage. */
+export const cochesProvisoires = (ligne) =>
+  Boolean(ligne) &&
+  (Boolean(ligne.repere_rompu) ||
+    Boolean(ligne.lot?.provisoire) ||
+    Boolean(ligne.fin?.provisoire) ||
+    Object.values(ligne.choisis ?? {}).some((choix) => Boolean(choix?.provisoire)));
 
 /** Un choix postérieur au scellement n'a pas de sens : le serveur le refuserait. */
 export const choixAnterieurs = (choisis = {}, fin) =>

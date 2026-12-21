@@ -14,7 +14,7 @@ import { chargerTableau } from '../../../api/donnees';
 import { useAuth } from '../../../auth/AuthContext';
 import useRafraichissement from '../../../hooks/useRafraichissement';
 import { envoyer, preparations, synchroniser } from '../../../appel/horsLigne/file';
-import { preparationExpiree } from '../../../appel/horsLigne/regles';
+import { cochesProvisoires, preparationExpiree } from '../../../appel/horsLigne/regles';
 import { peutPreparerHorsLigne } from '../../../appel/statuts';
 import { detailSeance, echeanceDe, etatCoffre, heureDe } from '../../../appel/horsLigne/affichage';
 import { textesEnseignant } from '../../../enseignant/textes';
@@ -39,8 +39,8 @@ export default function AppelsHorsLigne() {
   const router = useRouter();
   const { couleurs } = useTheme();
   const margeBas = useSafeAreaInsets().bottom;
-  const { utilisateur, etat: etatSession } = useAuth();
-  const compte = utilisateur?.id_user;
+  const { utilisateur, compte: compteSession, etat: etatSession } = useAuth();
+  const compte = compteSession ?? utilisateur?.id_user;
   const tx = textesEnseignant(i18n.language);
   const sansCompte = !compte && Boolean(etatSession) && etatSession !== 'chargement';
   const [lignes, setLignes] = useState(null);
@@ -139,6 +139,7 @@ export default function AppelsHorsLigne() {
     const echeance = echeanceDe(item.expire_le, i18n.language);
     const detail = detailSeance(s, i18n.language);
     const occupe = envoi === item.id;
+    const provisoire = cochesProvisoires(item);
     return (
       <View className="flex-row items-center border-b border-filet">
         <Appui
@@ -146,7 +147,7 @@ export default function AppelsHorsLigne() {
           onPress={() => router.push(`/appel/horsLigne/${item.id}`)}
           className="min-h-14 flex-row items-center gap-3 ps-4 pe-3 py-3"
           accessibilityRole="button"
-          accessibilityLabel={`${s.cours ?? tx.horsLigne.titre}, ${etatTexte}`}
+          accessibilityLabel={`${s.cours ?? tx.horsLigne.titre}, ${etatTexte}${provisoire ? `, ${tx.horsLigne.provisoireCourt}` : ''}`}
         >
           <View className="flex-1 gap-1">
             <Text className="font-demi text-base text-lettre" numberOfLines={1} maxFontSizeMultiplier={1.4}>
@@ -156,6 +157,9 @@ export default function AppelsHorsLigne() {
             <Text className="font-demi text-xs" style={{ color: couleurDe(couleurs, item.etat) }} maxFontSizeMultiplier={1.4}>
               {etatTexte}
             </Text>
+            {provisoire ? (
+              <Text className="font-texte text-xs text-lettre-attenuee" maxFontSizeMultiplier={1.4}>{tx.horsLigne.provisoireCourt}</Text>
+            ) : null}
             {item.etat === 'brouillon' && dernier && Object.keys(item.choisis ?? {}).length ? (
               <Text className="font-texte text-xs text-lettre-attenuee">{tx.horsLigne.dernierChoix(dernier)}</Text>
             ) : null}

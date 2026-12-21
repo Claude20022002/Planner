@@ -13,7 +13,8 @@ import Ecran, { Message } from '../../../board/Ecran';
 import LigneEtudiant from '../../../appel/LigneEtudiant';
 import { useAuth } from '../../../auth/AuthContext';
 import { abandonner, choisir, envoyer, preparer, preparation, rafraichir, terminer } from '../../../appel/horsLigne/file';
-import { preparationExpiree, resumeChoix, statutChoisi } from '../../../appel/horsLigne/regles';
+import { cochesProvisoires, preparationExpiree, resumeChoix, statutChoisi } from '../../../appel/horsLigne/regles';
+import BandeauProvisoire from './BandeauProvisoire';
 import { detailSeance, etatCoffre, heureDe } from '../../../appel/horsLigne/affichage';
 import { textesEnseignant } from '../../../enseignant/textes';
 import { useTheme } from '../../../theme';
@@ -32,15 +33,14 @@ const raisonPreparation = (erreur) => {
   if (erreur?.statut === 409) return 'moment';
   return 'echec';
 };
-
 export default function AppelHorsLigne() {
   const { id } = useLocalSearchParams();
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { couleurs } = useTheme();
   const margeBas = useSafeAreaInsets().bottom;
-  const { utilisateur, etat: etatSession } = useAuth();
-  const compte = utilisateur?.id_user;
+  const { utilisateur, compte: compteSession, etat: etatSession } = useAuth();
+  const compte = compteSession ?? utilisateur?.id_user;
   const tx = textesEnseignant(i18n.language);
   const cle = String(id ?? '');
   const idValide = /^\d{1,10}$/.test(cle);
@@ -254,6 +254,7 @@ export default function AppelHorsLigne() {
           <Text className="font-texte text-sm leading-5 text-lettre">{tx.horsLigne.refus[refus]}</Text>
         </View>
       ) : null}
+      {cochesProvisoires(ligne) && (etat === 'brouillon' || etat === 'attente') ? <BandeauProvisoire tx={tx} onReprendre={() => router.replace(`/appel/${cle}`)} /> : null}
       {ligne && ligne.attendus.length ? (
         <FlatList
           data={ligne.attendus}
@@ -267,6 +268,7 @@ export default function AppelHorsLigne() {
               changer={(statut) => cocher(item.id_user, statut)}
               enAttente={enAttente === item.id_user}
               desactive={Boolean(action) || etat !== 'brouillon' || expiree}
+              provisoire={Boolean(ligne.choisis?.[item.id_user]?.provisoire)}
               tx={tx}
             />
           )}

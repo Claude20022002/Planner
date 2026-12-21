@@ -6,26 +6,42 @@
 import { appelHorsLigneDisponible, deverrouillerAppelHorsLigne, envoyerAppelHorsLigne, preparerAppelHorsLigne } from './api';
 import { appareilHorsLigne } from './appareil';
 import * as coffre from './coffre';
-import { creerHorloge, mesurerSaisie, maintenantMonotone } from './horloge';
+import { creerHorloge, mesurerSaisie, maintenantMonotone, ruptureMonotone } from './horloge';
 import { uuidV4 } from './identifiants';
 import { choixAnterieurs, choixComplet, decisionApresEnvoi, lotDe, manquants, preparationExpiree } from './regles';
 
 // L'ancrage client est gardé dans la ligne : sans lui, l'écart depuis le verrou vaudrait zéro à chaque mesure
-const horlogeDe = (ligne) => creerHorloge(ligne, ligne.ancre_mur ?? undefined, ligne.ancre_monotone ?? undefined);
+const horlogeDe = (ligne) =>
+  creerHorloge(ligne, ligne.ancre_mur ?? undefined, ligne.ancre_monotone ?? undefined, Boolean(ligne.repere_rompu));
+
+const lotProvisoire = (lot) =>
+  Boolean(lot?.provisoire || lot?.fin?.provisoire || (lot?.choix ?? []).some((c) => c?.provisoire));
 
 /** Le serveur a-t-il configuré le secret dédié ? Sinon le parcours en ligne et la feuille M-1 restent. */
 export const disponible = async () => Boolean((await appelHorsLigneDisponible())?.disponible);
 
+/** Après un redémarrage, un brouillon dont la monotone est repartie est marqué rompu au coffre. */
+const signalerRupture = async (compte, ligne) => {
+  if (!ligne || ligne.etat !== 'brouillon' || ligne.repere_rompu || !ruptureMonotone(horlogeDe(ligne))) return ligne;
+  try {
+    await coffre.marquerRompu?.(compte, ligne.id);
+  } catch {
+    // le drapeau sera de nouveau posé à la première coche
+  }
+  return { ...ligne, repere_rompu: true };
+};
+
 /** Préparations d'un compte, échues purgées. Lève COFFRE_NON_CHIFFRE si SQLCipher n'est pas compilé. */
 export const preparations = async (compte) => {
   await coffre.purgerExpirees();
-  return coffre.lireToutes(compte);
+  return Promise.all((await coffre.lireToutes(compte)).map((ligne) => signalerRupture(compte, ligne)));
 };
 
 /** Lit une préparation ; une préparation échue perd ses noms et son lot dès la lecture. */
 export const preparation = async (compte, id) => {
   const ligne = await coffre.lire(compte, id);
-  if (!ligne || !preparationExpiree(ligne.expire_le)) return ligne;
+  if (!ligne) return ligne;
+  if (!preparationExpiree(ligne.expire_le)) return signalerRupture(compte, ligne);
   if (!ligne.attendus.length && !Object.keys(ligne.choisis).length && !ligne.lot) return ligne;
   await coffre.conclure(
     compte, id, ligne.etat,
@@ -55,6 +71,7 @@ export const preparer = async (compte, id) => {
     session_expire_le: Number(reponse.session_expire_le),
     ancre_mur: maintenant,
     ancre_monotone,
+    repere_rompu: false,
     jour: String(reponse.seance?.date ?? '').slice(0, 10),
     fuseau: reponse.fuseau ?? null,
     seance: reponse.seance ?? null,
@@ -101,7 +118,8 @@ export const choisir = async (compte, id, idUser, statut) => {
   const mesure = mesurerSaisie(horlogeDe(ligne), ligne.jour);
   if (!mesure) return { refus: 'HEURE_INCOHERENTE' };
   const choisis = { ...ligne.choisis, [idUser]: { statut, ...mesure } };
-  await coffre.majChoix(compte, id, choisis);
+  if (mesure.provisoire) await coffre.majChoix(compte, id, choisis, true);
+  else await coffre.majChoix(compte, id, choisis);
   return { choisis };
 };
 
@@ -128,6 +146,10 @@ export const envoyer = async (ligne) => {
   if (ligne?.etat !== 'attente' || !ligne.lot) return null;
   let reçu;
   try {
+    // Un lot mesuré après redémarrage passe d'abord par la relecture des droits et du repère.
+    if (lotProvisoire(ligne.lot)) {
+      await deverrouillerAppelHorsLigne(ligne.id, { compte: ligne.compte, appareil: ligne.appareil, repere: ligne.repere });
+    }
     reçu = await envoyerAppelHorsLigne(ligne.id, {
       compte: ligne.compte,
       appareil: ligne.appareil,

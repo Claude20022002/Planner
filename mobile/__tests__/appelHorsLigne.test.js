@@ -5,6 +5,7 @@ import {
   bandeauDe,
   choixAnterieurs,
   choixComplet,
+  cochesProvisoires,
   decisionApresEnvoi,
   lotDe,
   manquants,
@@ -71,7 +72,12 @@ describe('horloge de saisie', () => {
   test('après un redémarrage, l écart mural reprend quand la monotone est repartie de zéro', () => {
     const horloge = creerHorloge(verrou(), BASE, 5000);
     // redémarrage : la monotone repart à 100 ms, une heure s'est écoulée côté mur
-    expect(mesurerSaisie(horloge, JOUR, BASE + 3600_000, 100)).toEqual({ declare: BASE + 3600_000, ecoule: 3_660_000 });
+    expect(mesurerSaisie(horloge, JOUR, BASE + 3600_000, 100)).toEqual({ declare: BASE + 3600_000, ecoule: 3_660_000, provisoire: true });
+  });
+
+  test('un repère déjà marqué rompu reste provisoire même si la monotone a dépassé l ancien ancrage', () => {
+    const horloge = creerHorloge(verrou(), BASE, 0, true);
+    expect(mesurerSaisie(horloge, JOUR, BASE + 5000, 60_000)).toEqual({ declare: BASE + 5000, ecoule: 65_000, provisoire: true });
   });
 
   test('plus de dix minutes d écart entre déclaré et estimé : refus', () => {
@@ -117,6 +123,25 @@ describe('brouillon et lot scellé', () => {
     expect(lot.fin).toEqual(fin);
     expect(lot.choix.map((c) => c.id)).toEqual([1, 3]);
     expect(lot.choix[0]).toEqual({ id: 1, statut: 'present', declare: BASE + 4000, ecoule: 64_000 });
+  });
+
+  test('un lot provisoire garde la marque dans le lot et dans ses choix', () => {
+    const fin = coche(BASE + 6000, 66_000);
+    const avecProvisoire = { ...choisis, 3: { ...choisis[3], provisoire: true } };
+    const lot = lotDe(attendus, avecProvisoire, '11111111-1111-4111-8111-111111111111', fin);
+    expect(lot.provisoire).toBe(true);
+    expect(lot.choix.find((c) => c.id === 3)).toEqual(expect.objectContaining({ provisoire: true }));
+    expect(lot.choix.find((c) => c.id === 1)).not.toHaveProperty('provisoire');
+    expect(lotDe(attendus, choisis, '11111111-1111-4111-8111-111111111111', { ...fin, provisoire: true }).provisoire).toBe(true);
+    expect(lotDe(attendus, choisis, '11111111-1111-4111-8111-111111111111', fin)).not.toHaveProperty('provisoire');
+  });
+
+  test('une préparation est dite provisoire par son repère, ses choix ou son lot', () => {
+    expect(cochesProvisoires(null)).toBe(false);
+    expect(cochesProvisoires({ repere_rompu: false, choisis: {}, lot: null })).toBe(false);
+    expect(cochesProvisoires({ repere_rompu: true })).toBe(true);
+    expect(cochesProvisoires({ choisis: { 1: { statut: 'present', provisoire: true } } })).toBe(true);
+    expect(cochesProvisoires({ lot: { provisoire: true } })).toBe(true);
   });
 
   test('un choix postérieur à la fin du lot est refusé', () => {

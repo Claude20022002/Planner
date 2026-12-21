@@ -1,4 +1,4 @@
-// Rôle : coffre chiffré (MOB-08) : refus sans SQLCipher ou avec une clé invalide, purge complète au reçu, réancrage du verrou.
+// Rôle : coffre chiffré (MOB-08) : refus sans SQLCipher ou avec une clé invalide, purge complète au reçu, réancrage du verrou, base illisible recréée.
 const mockBase = {
   getFirstAsync: jest.fn(),
   execAsync: jest.fn(),
@@ -6,7 +6,7 @@ const mockBase = {
   getAllAsync: jest.fn(),
   closeAsync: jest.fn(),
 };
-const mockSqlite = { openDatabaseAsync: jest.fn() };
+const mockSqlite = { openDatabaseAsync: jest.fn(), deleteDatabaseAsync: jest.fn() };
 const mockAppareil = { cleDuCoffre: jest.fn() };
 jest.doMock('expo-sqlite', () => ({ __esModule: true, ...mockSqlite }));
 jest.doMock('../src/appel/horsLigne/appareil', () => ({ __esModule: true, ...mockAppareil }));
@@ -19,6 +19,7 @@ beforeEach(() => {
   jest.resetModules();
   mockAppareil.cleDuCoffre.mockResolvedValue(CLE);
   mockSqlite.openDatabaseAsync.mockResolvedValue(mockBase);
+  mockSqlite.deleteDatabaseAsync.mockResolvedValue(undefined);
   mockBase.getFirstAsync.mockResolvedValue({ cipher_version: '4.5.6' });
   mockBase.execAsync.mockResolvedValue(undefined);
   mockBase.runAsync.mockResolvedValue(undefined);
@@ -63,6 +64,35 @@ test('un verrou rafraîchi enregistre l ancrage client sans toucher au dernier c
   const [requete, ...valeurs] = mockBase.runAsync.mock.calls[0];
   expect(requete).toContain('ancre_mur = COALESCE(?, ancre_mur)');
   expect(requete).toContain('ancre_monotone = COALESCE(?, ancre_monotone)');
+  expect(requete).toContain('repere_rompu = 0');
   expect(requete).not.toContain('modifie_le');
   expect(valeurs).toEqual([1000, 900, 5000, 4000, 1004, 44, '7', '12']);
+});
+
+test('un choix marqué rompu enregistre le drapeau sans effacer celui déjà posé', async () => {
+  await coffre.majChoix(7, '12', { 1: { statut: 'present', provisoire: true } }, true);
+  const [requete, ...valeurs] = mockBase.runAsync.mock.calls[0];
+  expect(requete).toContain('repere_rompu = COALESCE(?, repere_rompu)');
+  expect(valeurs.slice(0, 2)).toEqual([JSON.stringify({ 1: { statut: 'present', provisoire: true } }), 1]);
+});
+
+test('une base illisible avec la nouvelle clé est fermée, effacée puis recréée', async () => {
+  const neuve = {
+    getFirstAsync: jest.fn().mockResolvedValueOnce({ cipher_version: '4.5.6' }).mockResolvedValueOnce(null),
+    execAsync: jest.fn().mockResolvedValue(undefined),
+    closeAsync: jest.fn().mockResolvedValue(undefined),
+  };
+  mockSqlite.openDatabaseAsync.mockResolvedValueOnce(mockBase).mockResolvedValueOnce(neuve);
+  mockBase.execAsync
+    .mockResolvedValueOnce(undefined)
+    .mockRejectedValueOnce(new Error('file is not a database'));
+  const lue = await coffre.lire(7, '12');
+  expect(lue).toBeNull();
+  expect(mockBase.closeAsync).toHaveBeenCalled();
+  expect(mockSqlite.deleteDatabaseAsync).toHaveBeenCalledWith('iplanner-appels.db');
+  expect(mockSqlite.openDatabaseAsync).toHaveBeenCalledTimes(2);
+  expect(neuve.execAsync.mock.calls.map(([requete]) => requete)).toEqual([
+    `PRAGMA key = "x'${CLE}'"`,
+    expect.stringContaining('CREATE TABLE IF NOT EXISTS preparations'),
+  ]);
 });
