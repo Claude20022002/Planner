@@ -18,6 +18,9 @@ export const estQuestionnaire = (entree) => (entree?.nature ?? "quiz") === "ques
 
 export const questionnairesActifs = async () => (await identite()).questionnaires_actifs === true;
 
+/** Capacité lue par le Studio : l'interrupteur de l'école, sans changer la liste. */
+export const lireCapacite = async () => ({ questionnaires_ouverts: await questionnairesActifs() });
+
 export const exigerQuestionnairesOuverts = async () => {
     if (!(await questionnairesActifs())) throw new ErreurMetier(MESSAGE_FERMES, 403, "QUESTIONNAIRES_FERMES");
 };
@@ -52,6 +55,86 @@ export const refuserAnonymeFige = async (quiz, demande) => {
     const copies = await TentativeQuiz.count({ include: [{ model: SessionQuiz, as: "session", where: { id_questionnaire: quiz.id_questionnaire, essai: false }, required: true }] });
     if (copies) throw new ErreurMetier("L'anonymat ne change plus : des copies existent déjà", 409);
     return voulu;
+};
+
+/** Type nominatif : celui que la règle partagée refuse déjà en anonyme, sans recopier la liste. */
+export const estTypeNominatif = (question) => validerSelonNature(
+    { type: question?.type, enonce: question?.enonce || "Question", donnees: question?.donnees ?? {} },
+    { nature: "questionnaire", anonyme: true, politique: "qje14" },
+).code === "TYPE_INTERDIT_EN_ANONYME";
+
+/** Passage en anonyme : refus tant qu'il reste une réponse courte ou rédigée. Statut 400, comme à l'écriture. */
+export const refuserPassageAnonyme = (questions) => {
+    const n = (questions ?? []).filter(estTypeNominatif).length;
+    if (!n) return;
+    const message = n === 1
+        ? "Modifiez d'abord 1 question à réponse courte ou rédigée."
+        : `Modifiez d'abord les ${n} questions à réponse courte ou rédigée.`;
+    throw new ErreurMetier(message, 400, "TYPE_INTERDIT_EN_ANONYME");
+};
+
+/** Position d'insertion : omise = ajout en fin ; sinon un entier de 0 au nombre de questions. */
+export const lirePosition = (brut, nombre) => {
+    if (brut === undefined || brut === null) return null;
+    if (typeof brut !== "number" || !Number.isInteger(brut) || brut < 0 || brut > nombre) {
+        throw new ErreurMetier("Position : un entier de 0 au nombre de questions", 400);
+    }
+    return brut;
+};
+
+/** Carte facultative id_question → id_section ou null, pour l'écriture d'ordre. */
+export const lireCarteSections = (brut, questions, sections) => {
+    if (brut === undefined || brut === null) return null;
+    if (!brut || typeof brut !== "object" || Array.isArray(brut)) throw new ErreurMetier("Sections : un objet par question", 400);
+    const idsQuestions = new Set(questions.map((q) => q.id_question));
+    const idsSections = new Set(sections.map((s) => s.id_section));
+    const carte = new Map();
+    for (const [cle, valeur] of Object.entries(brut)) {
+        const idQuestion = Number(cle);
+        if (!idsQuestions.has(idQuestion)) throw new ErreurMetier("Question introuvable dans cet ordre", 400);
+        if (valeur === null) {
+            carte.set(idQuestion, null);
+            continue;
+        }
+        const idSection = Number(valeur);
+        if (!Number.isInteger(idSection) || !idsSections.has(idSection)) throw new ErreurMetier("Section introuvable", 404);
+        carte.set(idQuestion, idSection);
+    }
+    return carte;
+};
+
+const titreDeSection = (sections, id) => sections.find((s) => s.id_section === Number(id))?.titre ?? String(id);
+
+const refusDeplacement = (erreur, sections, idCible) => {
+    const cible = idCible == null ? "" : ` Section visée : « ${titreDeSection(sections, idCible)} ».`;
+    throw new ErreurMetier(`${erreur.message}.${cible}`, 400, erreur.code);
+};
+
+/** Rejoue les sauts et les suites après un déplacement ; le message nomme la règle et la section cible. */
+export const rejouerSautsEtSuites = (sections, questions) => {
+    for (const section of sections) {
+        try {
+            verifierSuite(section, sections);
+        } catch (erreur) {
+            refusDeplacement(erreur, sections, section.suite === "section" ? section.id_section_suite : null);
+        }
+    }
+    for (const question of questions) {
+        if (!question.sauts || !Object.keys(question.sauts).length) continue;
+        try {
+            verifierSauts({
+                nature: "questionnaire",
+                type: question.type,
+                sauts: question.sauts,
+                idSection: question.id_section,
+                sections,
+                options: Object.keys(question.sauts),
+            });
+        } catch (erreur) {
+            const visee = Object.values(question.sauts).find((saut) => saut?.vers === "section")?.id_section ?? null;
+            refusDeplacement(erreur, sections, visee);
+        }
+    }
 };
 
 export const refuserSessionReelle = (quiz, essai) => {

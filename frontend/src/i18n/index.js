@@ -64,6 +64,7 @@ import evaluationsAr from './evaluations.ar.js';
 import en from './en.js';
 import studioFr from './studio.fr.js';
 import studioEn from './studio.en.js';
+import studioAr from './studio.ar.js';
 import sessionsJeuFr from './sessionsJeu.fr.js';
 import sessionsJeuEn from './sessionsJeu.en.js';
 import directFr from './direct.fr.js';
@@ -213,6 +214,7 @@ i18n.use(initReactI18next).init({
             suiviStage: suiviStageAr,
             monStage: monStageAr,
             documents: documentsAr,
+            studio: studioAr,
         },
     },
   },

@@ -10,12 +10,17 @@ import {
     exigerOuvertSiQuestionnaire,
     exigerQuestionnairesOuverts,
     lireAnonyme,
+    lireCarteSections,
+    lireCapacite,
     lireNature,
+    lirePosition,
     planDImport,
     preparerQuestion,
     questionnairesActifs,
     refuserAnonymeFige,
     refuserNatureDifferente,
+    refuserPassageAnonyme,
+    rejouerSautsEtSuites,
 } from "./natureQuestionnaire.js";
 
 /**
@@ -107,6 +112,12 @@ const vueQuiz = (quiz) => ({
     modifie_le: quiz.updatedAt,
 });
 
+/** Capacité de l'école pour le Studio : questionnaires ouverts ou non. Même garde que la liste. */
+export const capaciteStudio = async (user) => {
+    exigerEnseignant(user);
+    return lireCapacite();
+};
+
 /** Liste de la banque, avec ce que la carte affiche : questions, à relire, passations ouvertes. */
 export const listerQuestionnaires = async (user, { recherche, etiquette, archives } = {}) => {
     exigerEnseignant(user);
@@ -150,6 +161,7 @@ export const creerQuestionnaire = async (user, { titre, description, etiquettes,
 
 export const detailQuestionnaire = async (user, id) => {
     const quiz = await questionnaireDe(user, id);
+    await exigerOuvertSiQuestionnaire(quiz);
     const [questions, sections] = await Promise.all([
         QuestionQuiz.findAll({ where: { id_questionnaire: quiz.id_questionnaire }, order: [["ordre", "ASC"], ["id_question", "ASC"]] }),
         sectionsDe(quiz.id_questionnaire),
@@ -163,7 +175,10 @@ export const modifierQuestionnaire = async (user, id, champs = {}) => {
     await exigerOuvertSiQuestionnaire(quiz);
     refuserNatureDifferente(quiz, champs.nature);
     const maj = {};
-    if (champs.anonyme !== undefined) maj.anonyme = await refuserAnonymeFige(quiz, champs.anonyme);
+    if (champs.anonyme !== undefined) {
+        maj.anonyme = await refuserAnonymeFige(quiz, champs.anonyme);
+        if (maj.anonyme && quiz.anonyme !== true) refuserPassageAnonyme(await QuestionQuiz.findAll({ where: { id_questionnaire: quiz.id_questionnaire }, attributes: ["type", "enonce", "donnees"] }));
+    }
     if (champs.titre !== undefined) maj.titre = lireTitre(champs.titre);
     if (champs.description !== undefined) maj.description = lireDescription(champs.description);
     if (champs.etiquettes !== undefined) maj.etiquettes = lireEtiquettes(champs.etiquettes);
@@ -205,7 +220,28 @@ export const insererQuestions = async (user, quiz, brutes, { origine = "manuel",
     });
 };
 
-export const ajouterQuestion = async (user, id, brute) => (await insererQuestions(user, await questionnaireDe(user, id), [brute]))[0];
+export const ajouterQuestion = async (user, id, brute = {}) => {
+    const quiz = await questionnaireDe(user, id);
+    const nombre = await QuestionQuiz.count({ where: { id_questionnaire: quiz.id_questionnaire } });
+    const position = lirePosition(brute.position, nombre);
+    if (position === null) return (await insererQuestions(user, quiz, [brute]))[0];
+    await exigerOuvertSiQuestionnaire(quiz);
+    await verifierPlace(quiz.id_questionnaire, 1);
+    const valide = await questionValide(user, quiz, brute, { creation: true });
+    return sequelize.transaction(async (transaction) => {
+        const existantes = await QuestionQuiz.findAll({ where: { id_questionnaire: quiz.id_questionnaire }, order: [["ordre", "ASC"], ["id_question", "ASC"]], transaction });
+        lirePosition(brute.position, existantes.length);
+        existantes.splice(position, 0, null);
+        const creee = await QuestionQuiz.create({ ...valide, id_questionnaire: quiz.id_questionnaire, ordre: position, origine: "manuel", a_relire: false }, { transaction });
+        for (const [ordre, question] of existantes.entries()) {
+            if (question) await question.update({ ordre }, { transaction });
+        }
+        await creee.update({ ordre: position }, { transaction });
+        await quiz.changed("updatedAt", true);
+        await quiz.save({ transaction });
+        return vueQuestion(creee);
+    });
+};
 
 /** Enregistrer une question vaut relecture : elle n'est plus « à relire ». */
 const quizOuvertDe = async (user, question) => {
@@ -241,17 +277,28 @@ export const dupliquerQuestion = async (user, idQuestion) => {
     return (await insererQuestions(user, quiz, [vueQuestion(question)], { origine: question.origine }))[0];
 };
 
-/** Nouvel ordre : la liste complète des identifiants des questions du quiz. */
-export const reordonnerQuestions = async (user, id, ids) => {
+/** Nouvel ordre : la liste complète des identifiants des questions du quiz. `sections` facultatif. */
+export const reordonnerQuestions = async (user, id, ids, sectionsBrutes) => {
     const quiz = await questionnaireDe(user, id);
     await exigerOuvertSiQuestionnaire(quiz);
-    const existantes = await QuestionQuiz.findAll({ where: { id_questionnaire: quiz.id_questionnaire }, attributes: ["id_question"] });
+    const existantes = await QuestionQuiz.findAll({ where: { id_questionnaire: quiz.id_questionnaire } });
     const attendu = new Set(existantes.map((q) => q.id_question));
     if (!Array.isArray(ids) || ids.length !== attendu.size || new Set(ids).size !== ids.length || !ids.every((x) => attendu.has(Number(x)))) {
         throw new ErreurMetier("Donnez l'ordre de toutes les questions du quiz", 400);
     }
+    const sections = await sectionsDe(quiz.id_questionnaire);
+    const carte = lireCarteSections(sectionsBrutes, existantes, sections);
     await sequelize.transaction(async (transaction) => {
-        for (const [ordre, idQuestion] of ids.entries()) await QuestionQuiz.update({ ordre }, { where: { id_question: Number(idQuestion) }, transaction });
+        for (const [ordre, idQuestion] of ids.entries()) {
+            const maj = { ordre };
+            if (carte?.has(Number(idQuestion))) maj.id_section = carte.get(Number(idQuestion));
+            await QuestionQuiz.update(maj, { where: { id_question: Number(idQuestion) }, transaction });
+        }
+        if (carte) {
+            const apres = await sectionsDe(quiz.id_questionnaire, transaction);
+            const questions = await QuestionQuiz.findAll({ where: { id_questionnaire: quiz.id_questionnaire }, transaction });
+            rejouerSautsEtSuites(apres, questions);
+        }
     });
     return detailQuestionnaire(user, id);
 };
