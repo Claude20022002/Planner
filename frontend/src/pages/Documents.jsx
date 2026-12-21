@@ -1,0 +1,67 @@
+// Portail des documents délivrés et des demandes, selon les accès du compte.
+import { lazy, Suspense, useId, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Box, Skeleton, Tab, Tabs } from '@mui/material';
+import PrivateRoute from '../components/common/PrivateRoute';
+import DashboardLayout from '../components/layouts/DashboardLayout';
+import PageHeader from '../design-system/components/PageHeader';
+import { useAuth } from '../contexts/AuthContext';
+import useTitreOnglet from '../hooks/useTitreOnglet';
+import { aDroit } from '../utils/droits';
+
+const DocumentsDelivrance = lazy(() => import('./DocumentsDelivrance'));
+const DocumentsRegistre = lazy(() => import('./DocumentsRegistre'));
+const DocumentsModeles = lazy(() => import('./DocumentsModeles'));
+const FileDemandes = lazy(() => import('./documents/FileDemandes'));
+const MesDemandes = lazy(() => import('./documents/MesDemandes'));
+
+function PortailDocuments() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const prefixe = useId();
+  const [parametres] = useSearchParams();
+  const [choix, setChoix] = useState(() => parametres.get('onglet'));
+  const admin = user?.role === 'admin';
+  const etudiant = user?.role === 'etudiant';
+  const file = aDroit(user, 'documents.demandes.delivrer');
+  useTitreOnglet(t('documents.titre'));
+
+  const onglets = [
+    ...(file ? [{ cle: 'demandes', contenu: <FileDemandes admin={admin} /> }] : []),
+    ...(etudiant ? [{ cle: 'mesDemandes', contenu: <MesDemandes /> }] : []),
+    ...(admin ? [{ cle: 'delivrer', contenu: <DocumentsDelivrance /> }] : []),
+    ...(admin || etudiant ? [{ cle: 'registre', contenu: <DocumentsRegistre admin={admin} /> }] : []),
+    ...(admin ? [{ cle: 'modeles', contenu: <DocumentsModeles /> }] : []),
+  ];
+  const actif = onglets.find(({ cle }) => cle === choix) ?? onglets[0];
+
+  return (
+    <DashboardLayout>
+      <PageHeader title={t('documents.titre')} />
+      {onglets.length > 1 && (
+        <Tabs value={actif.cle} onChange={(_, valeur) => setChoix(valeur)} aria-label={t('documents.titre')}
+          variant="scrollable" scrollButtons="auto" sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}>
+          {onglets.map(({ cle }) => (
+            <Tab key={cle} value={cle} id={prefixe + cle} aria-controls={prefixe + 'panneau'}
+              label={t('documents.onglets.' + cle)} />
+          ))}
+        </Tabs>
+      )}
+      <Box id={prefixe + 'panneau'} role={onglets.length > 1 ? 'tabpanel' : undefined}
+        aria-labelledby={onglets.length > 1 ? prefixe + actif.cle : undefined}>
+        <Suspense fallback={<Skeleton height={80} />}>{actif.contenu}</Suspense>
+      </Box>
+    </DashboardLayout>
+  );
+}
+
+export default function Documents() {
+  const { user } = useAuth();
+  const accesParRole = ['admin', 'etudiant'].includes(user?.role);
+  return (
+    <PrivateRoute requiredDroit={accesParRole ? null : 'documents.demandes.delivrer'}>
+      <PortailDocuments />
+    </PrivateRoute>
+  );
+}

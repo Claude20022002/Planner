@@ -2,6 +2,12 @@
 
 Ce dossier contient la documentation détaillée et les exemples d'utilisation de l'API backend pour l'équipe frontend.
 
+## Profil du compte connecté
+
+`GET /api/auth/me` exige une session et renvoie le profil du compte dans `user`. Pour un étudiant, `user.filiere` vaut par exemple `{ "code": "INFO", "nom": "Informatique" }`. Il vaut `null` si les inscriptions retenues ne permettent pas d'établir une filière unique. Le champ est absent pour les autres rôles.
+
+La route privilégie les groupes explicitement rattachés à l'année courante, puis les groupes d'année inconnue. Si aucune année courante n'est définie, toutes les inscriptions sont prises en compte.
+
 ## 📁 Fichiers disponibles
 
 ### 📖 Documentation principale
@@ -38,6 +44,9 @@ Ce dossier contient la documentation détaillée et les exemples d'utilisation d
     -   Gestion d'erreurs
 
 ### ⚡ Référence rapide
+
+-   [Affiche et pièces jointes des événements](./evenements.md)
+-   [Projets de filière, jalons et pièces jointes](./projets-filiere.md)
 
 -   **`REFERENCE_RAPIDE.md`** : Liste rapide de toutes les routes
     -   Toutes les routes organisées par module

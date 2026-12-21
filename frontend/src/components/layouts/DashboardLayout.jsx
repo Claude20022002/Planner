@@ -1,5 +1,6 @@
+/** Assemble la navigation, la barre d’outils et le contenu des pages connectées. */
 import { useEffect, useMemo, useState } from 'react';
-import { NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { Link as RouterLink, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   AppBar,
@@ -16,22 +17,38 @@ import {
   useMediaQuery,
 } from '@mui/material';
 import { Apps, Notifications, Search, Menu as MenuIcon } from '@mui/icons-material';
+import { alpha } from '@mui/material/styles';
+import { ds } from '../../design-system/tokens';
 import useFaviconPlanner from '../common/useFaviconPlanner';
 import GlobalSearch from '../common/GlobalSearch';
+import MarquePlanner from '../common/MarquePlanner';
 import SelecteurEspaces from '../espaces/SelecteurEspaces';
 import Aide from '../aide/Aide';
 import LienEvitement, { ID_CONTENU } from './LienEvitement';
 import OngletsDuBas from './OngletsDuBas';
 import MenuApplication from '../applications/MenuApplication';
 import CompteApplications from '../applications/CompteApplications';
+import DecorApplications from '../applications/DecorApplications';
 import { construireApplications, trouverApplication } from '../applications/catalogue';
-import { Link as RouterLink } from 'react-router-dom';
 import { bottomTabsFor, cleDuTitre, navigationFor } from './navigation';
 import { useAuth } from '../../contexts/AuthContext';
 import { notificationAPI } from '../../services/api';
 import useTitreOnglet from '../../hooks/useTitreOnglet';
 
 const RAIL_WIDTH = 248;
+const NUAGES_APPLICATIONS = [
+  'radial-gradient(ellipse 17% var(--hauteur-nuage) at 9% 27%, var(--nuage-applications) 18%, transparent)',
+  'radial-gradient(ellipse 8% var(--hauteur-lobe) at 7% calc(27% - var(--ecart-nuage)), var(--nuage-applications) 12%, transparent)',
+  'radial-gradient(ellipse 6% var(--hauteur-nuage) at 16% calc(27% - var(--ecart-nuage)), var(--nuage-applications) 12%, transparent)',
+  'radial-gradient(ellipse 15% var(--hauteur-nuage) at 91% 28%, var(--nuage-applications) 18%, transparent)',
+  'radial-gradient(ellipse 7% var(--hauteur-lobe) at 88% calc(28% - var(--ecart-nuage)), var(--nuage-applications) 12%, transparent)',
+  'radial-gradient(ellipse 16% var(--hauteur-nuage) at 30% 55%, var(--nuage-applications) 18%, transparent)',
+  'radial-gradient(ellipse 8% var(--hauteur-lobe) at 26% calc(55% - var(--ecart-nuage)), var(--nuage-applications) 12%, transparent)',
+  'radial-gradient(ellipse 14% var(--hauteur-nuage) at 71% 73%, var(--nuage-applications) 18%, transparent)',
+  'radial-gradient(ellipse 7% var(--hauteur-lobe) at 75% calc(73% - var(--ecart-nuage)), var(--nuage-applications) 12%, transparent)',
+  'radial-gradient(ellipse 16% var(--hauteur-nuage) at 10% 87%, var(--nuage-applications) 18%, transparent)',
+  'radial-gradient(ellipse 8% var(--hauteur-lobe) at 12% calc(87% - var(--ecart-nuage)), var(--nuage-applications) 12%, transparent)',
+].join(', ');
 
 /** Coquille commune : barre d’outils, accueil des applications et menu du module courant. */
 export default function DashboardLayout({ children }) {
@@ -101,12 +118,43 @@ function ContenuDashboard({ children }) {
     setDrawerOpen(false);
   };
 
-  const title = t(cleDuTitre(location.pathname));
+  const title = t(accueilApplications ? 'applications.titre' : cleDuTitre(location.pathname));
   useTitreOnglet(title);
   const rail = <MenuApplication application={application} sections={navigation} chemin={location.pathname} aller={go} deconnecter={handleLogout} />;
 
+  const libelleNotifications = t(accueilApplications ? 'applications.notifications' : 'nav.notifications');
+  const allerAuxNotifications = () => go('/notifications');
+  const cloche = <Badge badgeContent={unread} color="secondary"><Notifications /></Badge>;
+  const notifications = accueilApplications ? (
+    <Button color="inherit" startIcon={cloche} onClick={allerAuxNotifications}>{libelleNotifications}</Button>
+  ) : !showBottomTabs && (
+    <Tooltip title={libelleNotifications}>
+      <IconButton onClick={allerAuxNotifications} aria-label={libelleNotifications} sx={{ color: 'inherit' }}>
+        {cloche}
+      </IconButton>
+    </Tooltip>
+  );
+
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
+    <Box data-fond-applications={accueilApplications ? '' : undefined} sx={(theme) => ({
+      display: 'flex',
+      minHeight: '100vh',
+      bgcolor: 'background.default',
+      ...(accueilApplications && {
+        '--nuage-applications': alpha(ds.brand.navyNight, theme.palette.mode === 'light' ? 0.22 : 0.09),
+        '--hauteur-nuage': '6%',
+        '--hauteur-lobe': '7%',
+        '--ecart-nuage': '4%',
+        '@media (orientation: portrait)': {
+          '--hauteur-nuage': '6vw',
+          '--hauteur-lobe': '7vw',
+          '--ecart-nuage': '4vw',
+        },
+        backgroundImage: theme.palette.mode === 'light'
+          ? `${NUAGES_APPLICATIONS}, linear-gradient(135deg, ${theme.palette.background.default}, ${theme.palette.background.paper})`
+          : NUAGES_APPLICATIONS,
+      }),
+    })}>
       <LienEvitement />
       {!accueilApplications && (isDesktop ? (
         <Box sx={{ width: RAIL_WIDTH, flexShrink: 0 }}>
@@ -125,7 +173,7 @@ function ContenuDashboard({ children }) {
 
       <Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         <AppBar
-          position="sticky"
+          position={accueilApplications ? 'static' : 'sticky'}
           sx={{
             top: 0,
             zIndex: (theme) => theme.zIndex.appBar,
@@ -134,53 +182,68 @@ function ContenuDashboard({ children }) {
             borderBottomColor: 'divider',
           }}
         >
-          <Toolbar sx={{ minHeight: { xs: 56, md: 64 }, px: { xs: 1, sm: 2, md: 3 }, gap: afficherNavigationAdmin ? { xs: 0, md: 0.5 } : 0.5, flexWrap: 'wrap', py: { xs: 0.5, md: 0 } }}>
+          <Toolbar sx={{
+            minHeight: { xs: 56, md: 64 },
+            px: { xs: 1, sm: 2, md: 3 },
+            gap: accueilApplications ? 0.5 : afficherNavigationAdmin ? { xs: 0, md: 0.5 } : 0.5,
+            flexWrap: 'wrap',
+            py: accueilApplications ? 0.5 : { xs: 0.5, md: 0 },
+          }}>
             {!isDesktop && !accueilApplications && (
               <IconButton aria-label={t('nav.menu')} onClick={() => setDrawerOpen(true)} sx={{ color: 'inherit' }}>
                 <MenuIcon />
               </IconButton>
             )}
-            {!afficherNavigationAdmin && (
+            {!accueilApplications && !afficherNavigationAdmin && (
               <Tooltip title={t('applications.retour')}>
                 <IconButton component={RouterLink} to="/applications" aria-label={t('applications.retour')} sx={{ color: 'inherit', minWidth: 44, minHeight: 44 }}><Apps /></IconButton>
               </Tooltip>
             )}
-            <Box sx={{ flexGrow: 1, minWidth: afficherNavigationAdmin ? { xs: 0, md: 80 } : 80, marginInlineStart: 1 }}>
+            <Box sx={accueilApplications ? {
+              flexGrow: 1,
+              flexBasis: { xs: '100%', md: 'auto' },
+              minInlineSize: 0,
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              columnGap: 2,
+              paddingInline: 1,
+            } : { flexGrow: 1, minWidth: afficherNavigationAdmin ? { xs: 0, md: 80 } : 80, marginInlineStart: 1 }}>
+              {accueilApplications && <MarquePlanner hauteur={24} ecoleSeule />}
               {application && <Breadcrumbs aria-label={t('applications.titre')} sx={{ fontSize: 12, display: { xs: 'none', sm: 'block' } }}>
                 <Link component={RouterLink} to="/applications" color="inherit" underline="hover">{t('applications.titre')}</Link>
                 <Link component={RouterLink} to={application.chemin} color="inherit" underline="hover">{t(`applications.${application.id}.titre`)}</Link>
               </Breadcrumbs>}
-              <Typography component="h1" noWrap sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 600, fontSize: { xs: 16, md: 18 } }}>{title}</Typography>
+              <Typography component="h1" noWrap={!accueilApplications} sx={{ fontFamily: accueilApplications ? 'inherit' : 'Inter, system-ui, sans-serif', fontWeight: 600, fontSize: { xs: 16, md: 18 }, overflowWrap: accueilApplications ? 'anywhere' : undefined }}>{title}</Typography>
             </Box>
-            {accueilApplications && !afficherNavigationAdmin && <Button component={RouterLink} to={`/dashboard/${role}`} sx={{ display: { xs: 'none', md: 'inline-flex' }, textTransform: 'none', fontFamily: 'Inter, sans-serif' }}>{t('nav.board')}</Button>}
-            <Aide aller={go} />
-            <SelecteurEspaces role={role} />
-            <CompteApplications aller={go} deconnecter={handleLogout} />
-            {role === 'admin' && (
+            {accueilApplications && notifications}
+            {accueilApplications && <CompteApplications aller={go} deconnecter={handleLogout} avecLibelle />}
+            <Aide aller={go} avecLibelle={accueilApplications} />
+            <SelecteurEspaces role={role} avecLibelle={accueilApplications} />
+            {!accueilApplications && <CompteApplications aller={go} deconnecter={handleLogout} />}
+            {accueilApplications && (role === 'etudiant' || role === 'enseignant') && (
+              <Button component={RouterLink} to={`/dashboard/${role}`}>{t('applications.tableauDeBord')}</Button>
+            )}
+            {role === 'admin' && (accueilApplications ? (
+              <Button color="inherit" onClick={() => setSearchOpen(true)}>{t('applications.rechercheGlobale')}</Button>
+            ) : (
               <Tooltip title={t('nav.search')}>
                 <IconButton onClick={() => setSearchOpen(true)} aria-label={t('nav.search')} sx={{ color: 'inherit' }}>
                   <Search />
                 </IconButton>
               </Tooltip>
-            )}
-            {!showBottomTabs && (
-              <Tooltip title={t('nav.notifications')}>
-                <IconButton onClick={() => go('/notifications')} aria-label={t('nav.notifications')} sx={{ color: 'inherit' }}>
-                  <Badge badgeContent={unread} color="secondary">
-                    <Notifications />
-                  </Badge>
-                </IconButton>
-              </Tooltip>
-            )}
+            ))}
+            {!accueilApplications && notifications}
             {afficherNavigationAdmin && (
-              <Box component="nav" aria-label={t('tableauDeBord.navigationAdmin')} sx={{
-                display: 'flex', flexBasis: { xs: '100%', md: 'auto' }, gap: 0.5,
-                order: { xs: 1, md: 0 },
+              <Box component="nav" aria-label={t(accueilApplications ? 'applications.navigationAdmin' : 'tableauDeBord.navigationAdmin')} sx={{
+                display: 'flex',
+                flexBasis: accueilApplications ? 'auto' : { xs: '100%', md: 'auto' },
+                order: accueilApplications ? 0 : { xs: 1, md: 0 },
                 '& a': { minHeight: 44, px: 1.5, textTransform: 'none' },
-                '& a[aria-current="page"]': { bgcolor: 'action.selected', fontWeight: 700 },
               }}>
-                <Button component={NavLink} to="/applications" end>{t('applications.titre')}</Button>
-                <Button component={NavLink} to="/dashboard/admin" end>{t('nav.dashboard')}</Button>
+                <Button component={RouterLink} to={accueilApplications ? '/dashboard/admin' : '/applications'}>
+                  {t(accueilApplications ? 'applications.tableauDeBord' : 'applications.titre')}
+                </Button>
               </Box>
             )}
           </Toolbar>
@@ -203,6 +266,7 @@ function ContenuDashboard({ children }) {
         >
           {children}
         </Box>
+        {accueilApplications && <DecorApplications />}
       </Box>
 
       {showBottomTabs && <OngletsDuBas onglets={bottomTabs} nonLues={unread} aller={go} />}

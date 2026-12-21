@@ -1,6 +1,7 @@
 /** Génération automatique en tâche de fond, avec suivi de la semaine type et du déploiement. */
 import { Filiere, GenerationSession, Periode } from "../../../models/index.js";
 import { ErreurMetier } from "../../planning/enseignements.js";
+import { prendreVerrouPlanning } from "../../planning/structurePlanifiee.js";
 import { dateDesContraintes, preparerContraintes } from "../../moteur/contraintes/avantGeneration.js";
 import { bilanDesContraintes } from "../../moteur/contraintes/bilan.js";
 import { exigerValeursCoherentes } from "../../moteur/valeurs/validation.js";
@@ -28,7 +29,7 @@ const majSession = (session, champs) => session.update(champs).catch(() => {});
 /** Passe à une étape lisible (preparation, calcul, placement), avec l'avancement et le message. */
 const etape = (session, cle, champs) => majSession(session, { ...champs, config: { ...(session.config || {}), etape: cle } });
 
-const executer = async (session, { id_periode, id_filieres, dureeSecondes, user }) => {
+const executer = async (session, { id_periode, id_filieres, dureeSecondes, user }, liberer) => {
     const debut = Date.now();
     try {
         await etape(session, "preparation", { progress: 5, last_message: "Préparation : enseignements, salles et disponibilités" });
@@ -114,6 +115,7 @@ const executer = async (session, { id_periode, id_filieres, dureeSecondes, user 
         await session.update({ status: "failed", progress: 100, last_message: error.message.slice(0, 250), duration_ms: Date.now() - debut, config }).catch(() => {});
     } finally {
         enCours.delete(session.id_generation_session);
+        await liberer().catch(() => {});
     }
 };
 
@@ -122,19 +124,27 @@ export const lancerGeneration = async ({ id_periode, id_filieres = [], dureeSeco
     if (enCours.size) throw new ErreurMetier("Une génération est déjà en cours : attendez qu'elle se termine", 409);
     const periode = await Periode.findByPk(id_periode);
     if (!periode) throw new ErreurMetier("Période introuvable", 404);
-    const session = await GenerationSession.create({
-        label: `Génération automatique ${periode.code}`,
-        date_debut: periode.date_debut,
-        date_fin: periode.date_fin,
-        status: "running",
-        progress: 1,
-        last_message: "Génération démarrée",
-        config: { moteur: "timefold", id_periode, id_filieres, dureeSecondes },
-        id_user_admin: user.id_user,
-    });
+    // EDT-01 : la structure ne change pas entre sa lecture et le déploiement des séances
+    const liberer = await prendreVerrouPlanning();
+    let session;
+    try {
+        session = await GenerationSession.create({
+            label: `Génération automatique ${periode.code}`,
+            date_debut: periode.date_debut,
+            date_fin: periode.date_fin,
+            status: "running",
+            progress: 1,
+            last_message: "Génération démarrée",
+            config: { moteur: "timefold", id_periode, id_filieres, dureeSecondes },
+            id_user_admin: user.id_user,
+        });
+    } catch (erreur) {
+        await liberer();
+        throw erreur;
+    }
     const travail = { calcul: null };
     enCours.set(session.id_generation_session, travail);
-    travail.promesse = executer(session, { id_periode, id_filieres, dureeSecondes, user });
+    travail.promesse = executer(session, { id_periode, id_filieres, dureeSecondes, user }, liberer);
     return session;
 };
 

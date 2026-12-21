@@ -1,18 +1,30 @@
+// Rôle : routes de l'espace de cours (/api) : gérer les supports, sections, appels, présences et cours étudiant.
+/** Routes authentifiées des supports et de l'espace de cours. */
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
+import { exigerDroit } from "../middleware/habilitationMiddleware.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { contexteDe } from "../services/journalSecurite.js";
 import { creerSection, lireEspace, modifierSection, ordonnerSections, supprimerSection } from "../services/cours/sections.js";
-import { ajouterLien, chercherBibliotheque, deposerFichier, epinglerDocument, mesCours, modifierSupport, ouvrirSupport, publierSupport, retirerSupport } from "../services/cours/supports.js";
+import { ajouterLien, chercherBibliotheque, cibleDuDepot, deposerFichier, epinglerDocument, mesCours, modifierSupport, ouvrirSupport, publierSupport, retirerSupport } from "../services/cours/supports.js";
 import { jetonDe } from "../services/cours/studylib.js";
+import { lireCorpsNatif, preparerDepot } from "../services/cours/depotSupport.js";
+import { lecteursDuSupport } from "../services/cours/lecturesSupports.js";
 import { appelsDeLaClasse, elevesDeLaClasse, exporterPresences } from "../services/presences/historique.js";
 
 /**
  * Espace de cours d'une classe (docs/archives/plans/espace-de-cours.md, § 7). Une classe est désignée par
  * son module et son groupe ; les droits sont vérifiés dans services/cours/droits.js. Les fichiers
- * vont dans StudyLib : le dépôt est transmis en flux, sans être lu ici (pas de lecteur de corps
- * multipart dans Planner).
+ * vont dans StudyLib (dépôt transmis en flux) ou, en chemin natif, dans la Bibliothèque interne
+ * (BIB-07a, contrat docs/api/espace-cours.md) : le droit est vérifié avant toute lecture du corps.
+ *
+ * ADM-01 (annexe adm-01-routes.md, R128 à R147) : chaque route exige un droit nommé avant d'atteindre
+ * le service. `espace_cours.lire` (R128, R133, R135, R136, R137, R146, R147) : enseignants et
+ * intervenants de la classe, responsables pédagogiques dans leur portée, direction et vie scolaire,
+ * observateur dans sa portée, étudiant de la classe. `espace_cours.ecrire` (R129 à R132, R134, R138 à
+ * R145) : enseignant de la classe et responsable pédagogique dans sa portée. Le service dit ensuite
+ * « cette classe » (404 hors de ses classes, hors de sa portée).
  */
 const router = express.Router();
 
@@ -28,82 +40,89 @@ const limiteDepots = createRateLimiter({
 
 const classe = (req) => ({ idCours: req.params.idCours, idGroupe: req.params.idGroupe, jeton: jetonDe(req) });
 const section = (req) => ({ idSection: req.params.id, jeton: jetonDe(req) });
+const depot = (cible) => [limiteDepots, preparerDepot((req) => cibleDuDepot(req.user, cible(req))), lireCorpsNatif];
 
 // ── Espace d'une classe ────────────────────────────────────────────────
-router.get("/classes/:idCours/:idGroupe/supports", authenticateToken, planification(async (req, res) => {
+router.get("/classes/:idCours/:idGroupe/supports", authenticateToken, exigerDroit("espace_cours.lire"), planification(async (req, res) => {
     res.json(await lireEspace(req.user, req.params.idCours, req.params.idGroupe));
 }));
-router.post("/classes/:idCours/:idGroupe/sections", authenticateToken, planification(async (req, res) => {
+router.post("/classes/:idCours/:idGroupe/sections", authenticateToken, exigerDroit("espace_cours.ecrire"), planification(async (req, res) => {
     res.status(201).json(await creerSection(req.user, req.params.idCours, req.params.idGroupe, req.body));
 }));
-router.put("/classes/:idCours/:idGroupe/sections/ordre", authenticateToken, planification(async (req, res) => {
+router.put("/classes/:idCours/:idGroupe/sections/ordre", authenticateToken, exigerDroit("espace_cours.ecrire"), planification(async (req, res) => {
     await ordonnerSections(req.user, req.params.idCours, req.params.idGroupe, req.body?.ids);
     res.status(204).end();
 }));
 // Ajouts sans section choisie : dans « Général »
-router.post("/classes/:idCours/:idGroupe/fichiers", authenticateToken, limiteDepots, planification(async (req, res) => {
+router.post("/classes/:idCours/:idGroupe/fichiers", authenticateToken, exigerDroit("espace_cours.ecrire"), ...depot(classe), planification(async (req, res) => {
     res.status(201).json(await deposerFichier(req, classe(req)));
 }));
-router.post("/classes/:idCours/:idGroupe/liens", authenticateToken, planification(async (req, res) => {
+router.post("/classes/:idCours/:idGroupe/liens", authenticateToken, exigerDroit("espace_cours.ecrire"), planification(async (req, res) => {
     res.status(201).json(await ajouterLien(req.user, classe(req), req.body));
 }));
 // Recherche des documents de la Bibliothèque à épingler (lot E-9)
-router.get("/classes/:idCours/:idGroupe/bibliotheque", authenticateToken, planification(async (req, res) => {
+router.get("/classes/:idCours/:idGroupe/bibliotheque", authenticateToken, exigerDroit("espace_cours.lire"), planification(async (req, res) => {
     res.json(await chercherBibliotheque(req.user, classe(req), req.query.q));
 }));
-router.post("/classes/:idCours/:idGroupe/bibliotheque", authenticateToken, planification(async (req, res) => {
+router.post("/classes/:idCours/:idGroupe/bibliotheque", authenticateToken, exigerDroit("espace_cours.ecrire"), planification(async (req, res) => {
     res.status(201).json(await epinglerDocument(req.user, classe(req), req.body));
 }));
 
 // ── Appel de la classe (lot E-6) ───────────────────────────────────────
-router.get("/classes/:idCours/:idGroupe/appels", authenticateToken, planification(async (req, res) => {
+router.get("/classes/:idCours/:idGroupe/appels", authenticateToken, exigerDroit("espace_cours.lire"), planification(async (req, res) => {
     res.json(await appelsDeLaClasse(req.user, req.params.idCours, req.params.idGroupe));
 }));
-router.get("/classes/:idCours/:idGroupe/eleves", authenticateToken, planification(async (req, res) => {
+router.get("/classes/:idCours/:idGroupe/eleves", authenticateToken, exigerDroit("espace_cours.lire"), planification(async (req, res) => {
     res.json(await elevesDeLaClasse(req.user, req.params.idCours, req.params.idGroupe));
 }));
-router.get("/classes/:idCours/:idGroupe/presences.csv", authenticateToken, planification(async (req, res) => {
+router.get("/classes/:idCours/:idGroupe/presences.csv", authenticateToken, exigerDroit("espace_cours.lire"), planification(async (req, res) => {
     const { nom, contenu } = await exporterPresences(req.user, req.params.idCours, req.params.idGroupe, contexteDe(req));
     res.set({ "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${nom}"`, "Cache-Control": "no-store" }).send(contenu);
 }));
 
 // ── Sections ───────────────────────────────────────────────────────────
-router.put("/sections-cours/:id", authenticateToken, planification(async (req, res) => {
+router.put("/sections-cours/:id", authenticateToken, exigerDroit("espace_cours.ecrire"), planification(async (req, res) => {
     res.json(await modifierSection(req.user, req.params.id, req.body));
 }));
-router.delete("/sections-cours/:id", authenticateToken, planification(async (req, res) => {
+router.delete("/sections-cours/:id", authenticateToken, exigerDroit("espace_cours.ecrire"), planification(async (req, res) => {
     await supprimerSection(req.user, req.params.id);
     res.status(204).end();
 }));
-router.post("/sections-cours/:id/fichiers", authenticateToken, limiteDepots, planification(async (req, res) => {
+router.post("/sections-cours/:id/fichiers", authenticateToken, exigerDroit("espace_cours.ecrire"), ...depot(section), planification(async (req, res) => {
     res.status(201).json(await deposerFichier(req, section(req)));
 }));
-router.post("/sections-cours/:id/liens", authenticateToken, planification(async (req, res) => {
+router.post("/sections-cours/:id/liens", authenticateToken, exigerDroit("espace_cours.ecrire"), planification(async (req, res) => {
     res.status(201).json(await ajouterLien(req.user, section(req), req.body));
 }));
-router.post("/sections-cours/:id/bibliotheque", authenticateToken, planification(async (req, res) => {
+router.post("/sections-cours/:id/bibliotheque", authenticateToken, exigerDroit("espace_cours.ecrire"), planification(async (req, res) => {
     res.status(201).json(await epinglerDocument(req.user, section(req), req.body));
 }));
 
 // ── Supports ───────────────────────────────────────────────────────────
-router.put("/supports-cours/:id", authenticateToken, planification(async (req, res) => {
+router.put("/supports-cours/:id", authenticateToken, exigerDroit("espace_cours.ecrire"), planification(async (req, res) => {
     res.json(await modifierSupport(req.user, req.params.id, req.body));
 }));
-router.delete("/supports-cours/:id", authenticateToken, planification(async (req, res) => {
+router.delete("/supports-cours/:id", authenticateToken, exigerDroit("espace_cours.ecrire"), planification(async (req, res) => {
     await retirerSupport(req.user, jetonDe(req), req.params.id, contexteDe(req));
     res.status(204).end();
 }));
-router.post("/supports-cours/:id/publier", authenticateToken, planification(async (req, res) => {
+router.post("/supports-cours/:id/publier", authenticateToken, exigerDroit("espace_cours.ecrire"), planification(async (req, res) => {
     res.json(await publierSupport(req.user, jetonDe(req), req.params.id, contexteDe(req)));
 }));
 // Le site ouvre l'adresse rendue ; l'application aussi (pas de redirection : le lien signé expire vite)
-router.get("/supports-cours/:id/ouvrir", authenticateToken, planification(async (req, res) => {
+router.get("/supports-cours/:id/ouvrir", authenticateToken, exigerDroit("espace_cours.lire"), planification(async (req, res) => {
     res.set("Cache-Control", "no-store").json({ url: await ouvrirSupport(req.user, req.params.id) });
+}));
+router.post("/supports-cours/:id/ouvrir", authenticateToken, planification(async (req, res) => {
+    res.set("Cache-Control", "no-store").json({ url: await ouvrirSupport(req.user, req.params.id, { suivre: true }) });
+}));
+router.get("/supports-cours/:id/lecteurs", authenticateToken, planification(async (req, res) => {
+    res.set("Cache-Control", "no-store").json(await lecteursDuSupport(req.user, req.params.id));
 }));
 
 // ── Étudiant ───────────────────────────────────────────────────────────
-router.get("/etudiant/cours", authenticateToken, planification(async (req, res) => {
-    res.json(await mesCours(req.user));
+router.get("/etudiant/cours", authenticateToken, exigerDroit("espace_cours.lire"), planification(async (req, res) => {
+    res.set("Cache-Control", "no-store").json(await mesCours(req.user));
 }));
 
 export default router;

@@ -1,9 +1,10 @@
 import { UniqueConstraintError } from "sequelize";
-import { Appartenir, JoueurDirect, QuestionQuiz, ReponseDirect, SessionQuiz, Users } from "../../models/index.js";
+import { Appartenir, JoueurDirect, QuestionQuiz, ReponseDirect, SectionQuestionnaire, SessionQuiz, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { groupesANotifier } from "../planning/seances.js";
 import { creerNotificationsMultiples } from "../../utils/notificationHelper.js";
 import { exigerEnseignant, questionnaireDe } from "./questionnaires.js";
+import { refuserHorsQuizNote } from "./natureQuestionnaire.js";
 import { lireReglages, lireTitre } from "./reglages.js";
 import { tirerCode, verifierGroupe, verifierSeance } from "./sessions.js";
 import { actualiser, changerEtape, diffusionDirect, dureeDe, equipes, infosMedia, maintenantMs, scores } from "./directEtat.js";
@@ -47,6 +48,7 @@ const prevenirLaClasse = async (session, idGroupe) => {
  */
 export const lancerDirect = async (user, idQuestionnaire, { titre, id_groupe, id_affectation, duree_question_s } = {}) => {
     const quiz = await questionnaireDe(user, idQuestionnaire);
+    await refuserHorsQuizNote(quiz, "Un questionnaire ne se lance pas en direct");
     if (quiz.generation_statut === "en_cours") throw new ErreurMetier("L'IA écrit encore les questions de ce quiz", 409);
     const questions = await QuestionQuiz.findAll({ where: { id_questionnaire: quiz.id_questionnaire }, order: [["ordre", "ASC"], ["id_question", "ASC"]] });
     if (!questions.length) throw new ErreurMetier("Ajoutez au moins une question avant de lancer le quiz", 400);
@@ -57,11 +59,16 @@ export const lancerDirect = async (user, idQuestionnaire, { titre, id_groupe, id
         throw new ErreurMetier(`${hors} question${hors > 1 ? "s" : ""} ne se ${hors > 1 ? "posent" : "pose"} pas en direct (réponse rédigée, zone sur image, association ou texte à trous) : diffusez ce quiz chacun à son rythme, ou retirez-les`, 409, "QUESTIONS_HORS_DIRECT");
     }
     const groupe = await verifierGroupe(user, id_groupe);
+    const lignesSections = await SectionQuestionnaire.findAll({ where: { id_questionnaire: quiz.id_questionnaire }, order: [["ordre", "ASC"], ["id_section", "ASC"]], raw: true });
     const donnees = {
         id_questionnaire: quiz.id_questionnaire,
         id_user: user.id_user,
+        nature: quiz.nature ?? "quiz",
+        anonyme: quiz.anonyme === true,
+        sections: lignesSections.map((s) => ({ id_section: s.id_section, ordre: s.ordre, titre: s.titre, description: s.description, suite: s.suite, id_section_suite: s.id_section_suite })),
+        close_le: null,
         titre: lireTitre(titre, { requis: false }) || quiz.titre,
-        questions: questions.map((q) => ({ id_question: q.id_question, type: q.type, enonce: q.enonce, points: q.points, explication: q.explication, id_media: q.id_media, extrait: q.extrait, duree_s: q.duree_s ?? null, donnees: q.donnees })),
+        questions: questions.map((q) => ({ id_question: q.id_question, type: q.type, enonce: q.enonce, points: q.points, explication: q.explication, id_media: q.id_media, extrait: q.extrait, duree_s: q.duree_s ?? null, donnees: q.donnees, id_section: q.id_section ?? null, obligatoire: q.obligatoire === true, sauts: q.sauts ?? {} })),
         reglages: { ...lireReglages({}, quiz.reglages), duree_question_s: dureeQuestion(duree_question_s) },
         id_groupe: groupe,
         id_affectation: await verifierSeance(user, id_affectation),

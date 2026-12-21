@@ -10,6 +10,7 @@
 | Fonction | VIT-16 : une vraie page `/contact/` et une page `/a-propos/` · taille S |
 | Branche | `feat/vit-16-contact-a-propos`, depuis `origin/main` après la fusion de VIT-10 (#219) |
 | Plan de conception | plan court `docs/conception/vitrine/vit-16-contact-a-propos.md` · **validé par le chef**, chaque texte et chaque coordonnée compris |
+| Skill | `.claude/skills/audit-vitrine` (§ 1 à 3 ; sortie collée dans la PR avant la fusion). Il complète `docs/plan/regles-interface.md`, EP-19 et les décisions du chef, qui priment (ajouté par le coordinateur le 8 déc.) |
 
 ## Ce que doit contenir la page Contact (inspirée de celle d'OpenEduCat, [relevé](../../etude-marche/11-chemins-site-openeducat.md), § 2)
 

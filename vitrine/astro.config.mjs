@@ -6,8 +6,10 @@ import { LANGUES_PUBLIEES } from './src/i18n/langues.js';
 
 // Anciennes pages de fonction → nouvelle page (plan VIT-20, § 4.6). Astro écrit une page de renvoi sans script (CSP de VIT-06).
 // La Bibliothèque est « Bientôt » : son ancienne adresse mène à « Toutes les applications ».
+// VIT-30 : la page « Emploi du temps » devient « Planification » ; ses deux anciennes adresses y mènent directement.
 const RENVOIS = {
-  'emploi-du-temps': 'applications/emploi-du-temps',
+  'emploi-du-temps': 'applications/planification',
+  'applications/emploi-du-temps': 'applications/planification',
   'en-classe': 'applications/presences',
   'cours-et-annonces': 'applications/espace-de-cours',
   'quiz-et-jeux': 'applications/quiz-et-jeux',
@@ -28,6 +30,14 @@ export default defineConfig({
   integrations: [react()],
   devToolbar: { enabled: false },
   // Les logos des modules sont lus dans ../shared/icones/modules (VIT-09a) ; le serveur de développement doit pouvoir les servir.
-  vite: { server: { fs: { allow: ['..'] } } },
+  // img-src 'self' interdit les images en data:. Le reste garde le seuil Vite de 4 Ko.
+  vite: {
+    server: { fs: { allow: ['..'] } },
+    build: {
+      assetsInlineLimit: (fichier) => (
+        /\.(svg|png|jpe?g|webp|gif|avif)$/i.test(fichier) ? false : undefined
+      ),
+    },
+  },
   build: { format: 'directory', inlineStylesheets: 'auto' },
 });

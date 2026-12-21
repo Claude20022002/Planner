@@ -33,9 +33,12 @@ export function ChampsCourte({ question, maj }) {
   );
 }
 
-export function ChampsNumerique({ question, maj }) {
+export function ChampsNumerique({ question, maj, nature }) {
   const { t } = useTranslation();
   const d = question.donnees;
+  if (nature === 'questionnaire') {
+    return <TextField label={t('studio.question.unite')} value={d.unite ?? ''} onChange={(e) => maj({ ...d, unite: e.target.value })} inputProps={{ maxLength: 20 }} sx={{ maxWidth: 240 }} />;
+  }
   return (
     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
       <TextField label={t('studio.question.valeur')} value={d.valeur ?? ''} onChange={(e) => maj({ ...d, valeur: e.target.value })} inputProps={{ inputMode: 'decimal' }} required />

@@ -3,6 +3,7 @@
 // possible), accroche, boutons, ligne d'après, et un visuel : à côté dès 960 px, dessous en deçà (choix du chef, 26 nov.).
 // Marges resserrées par rapport à Section. Sans visuel, la colonne reste centrée.
 // L'image vient de shared/icones/images/ (VIT-09c), copiée par Vite dans dist/_astro/ ; décorative (alt vide), dimensions écrites.
+// VIT-31 : empilee (faux par défaut) empile texte et visuel, plafonne le titre à 4,5 rem et n'anime pas ce premier écran.
 import Titre from './Titre.astro';
 import Accroche from './Accroche.astro';
 import Apparition from './Apparition.astro';
@@ -17,9 +18,10 @@ interface Props {
   accrocheForte?: boolean;
   image?: string;
   ton?: 'clair' | 'gris' | 'sombre';
+  empilee?: boolean;
 }
 
-const { id, surtitre, titre, relief, accroche, accrocheForte = false, image, ton = 'clair' } = Astro.props;
+const { id, surtitre, titre, relief, accroche, accrocheForte = false, image, ton = 'clair', empilee = false } = Astro.props;
 const fichiers = import.meta.glob('../../../../shared/icones/images/*.webp', { query: '?url', import: 'default', eager: true });
 const url = image ? fichiers[cheminIllustration(image)] : undefined;
 if (image && !url) throw new Error(`Illustration absente : shared/icones/images/${image}.webp`);
@@ -27,11 +29,13 @@ if (image && !url) throw new Error(`Illustration absente : shared/icones/images/
 const place = relief ? titre.indexOf(relief) : -1;
 const morceaux = place < 0 ? null : [titre.slice(0, place), relief, titre.slice(place + relief.length)];
 const avecVisuel = Boolean(url) || Astro.slots.has('visuel');
+// L'apparition commune dure 0,9 s : sur l'accueil empilé, le cadre doit être là tout de suite.
+const Enveloppe = empilee ? 'div' : Apparition;
 ---
-<section class:list={['ouverture', ton, { 'avec-visuel': avecVisuel }]} aria-labelledby={id}>
+<section class:list={['ouverture', ton, { 'avec-visuel': avecVisuel, empilee }]} aria-labelledby={id}>
   <div class="interieur">
     {Astro.slots.has('haut') && <div class="haut"><slot name="haut" /></div>}
-    <Apparition>
+    <Enveloppe class={empilee ? 'plat' : undefined}>
       <div class="corps">
         <div class="texte">
           <slot name="marque" />
@@ -48,7 +52,7 @@ const avecVisuel = Boolean(url) || Astro.slots.has('visuel');
           </div>
         )}
       </div>
-    </Apparition>
+    </Enveloppe>
   </div>
 </section>
 
@@ -59,6 +63,7 @@ const avecVisuel = Boolean(url) || Astro.slots.has('visuel');
   .sombre { background: var(--bleu-nuit); color: var(--blanc); --couleur-surtitre: var(--bleu-clair); --couleur-secondaire: var(--bleu-pale); --couleur-relief: var(--bleu-clair); }
   .interieur { display: grid; gap: var(--espace-4); max-inline-size: var(--largeur-contenu); margin-inline: auto; }
   .haut { display: flex; justify-content: center; }
+  .plat { inline-size: 100%; }
   .corps { display: grid; gap: var(--espace-4); justify-items: center; text-align: center; }
   .texte { display: grid; gap: var(--espace-3); justify-items: center; max-inline-size: var(--largeur-lecture); }
   .texte :global(h1) { font-size: clamp(2.25rem, 1rem + 6vw, var(--titre-geant)); overflow-wrap: break-word; }
@@ -75,4 +80,11 @@ const avecVisuel = Boolean(url) || Astro.slots.has('visuel');
     .avec-visuel .actions { justify-content: start; }
     .visuel { inline-size: min(100%, 26rem); justify-self: center; }
   }
+
+  /* Accueil : une colonne à toutes les largeurs, titre plafonné, visuel jusqu'au cadre (56 rem). */
+  .empilee.avec-visuel .corps { grid-template-columns: none; align-items: center; justify-items: center; text-align: center; }
+  .empilee .texte { justify-items: center; }
+  .empilee .texte :global(h1) { font-size: clamp(2.25rem, 1rem + 3.6vw, 4.5rem); }
+  .empilee .actions { justify-content: center; }
+  .empilee .visuel { inline-size: min(100%, 56rem); }
 </style>

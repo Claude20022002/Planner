@@ -12,8 +12,8 @@ import { ErreurMetier } from "../planning/enseignements.js";
  * l'école (D-01). Sans configuration, le stockage répond 503 sans rien tenter (échec fermé).
  */
 
-/** Domaines rangés dans le stockage ; BIB-03 et COU-02 en ajouteront. */
-export const DOMAINES = ["bibliotheque"];
+/** Domaines rangés dans le stockage. `devoirs` : COU-02 (énoncés et copies) ; `stages` : photos d'avis (STA-03) ; `justificatifs` : VSC-03a (lus par le serveur, jamais par lien signé). */
+export const DOMAINES = ["bibliotheque", "devoirs", "stages", "justificatifs"];
 export const DUREE_LIEN_SECONDES = 300;
 const FORME_ECOLE = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const FORME_RESTE = new RegExp(`^(${DOMAINES.join("|")})/(${FORME_UID.source.slice(1, -1)})$`);
@@ -39,7 +39,7 @@ const creerClient = (endpoint, { region, identifiants }) =>
 let memoire = { empreinte: null, clients: null };
 const clients = () => {
     const config = lireConfiguration();
-    if (!config) throw new ErreurMetier("La Bibliothèque n'est pas encore configurée sur ce serveur", 503);
+    if (!config) throw new ErreurMetier("Le stockage des fichiers n'est pas encore configuré sur ce serveur", 503);
     const empreinte = JSON.stringify(config);
     if (memoire.empreinte !== empreinte) {
         memoire = { empreinte, clients: { seau: config.seau, interne: creerClient(config.interne, config), publique: creerClient(config.publique, config) } };
@@ -105,6 +105,8 @@ export const deposerObjet = async (domaine, uid, { contenu, type_mime: typeMime,
  */
 export const lienSigne = async (cle, { nom, type_mime: typeMime }) => {
     exigerCleDeLEcole(cle);
+    // Les justificatifs d'absence (données de santé possibles) se lisent par le serveur seulement, jamais par un lien
+    if (cle.slice(prefixeEcole().length).startsWith("justificatifs/")) throw new ErreurMetier("Document introuvable", 404);
     const { seau, publique } = clients();
     const commande = new GetObjectCommand({
         Bucket: seau,
@@ -120,4 +122,17 @@ export const supprimerObjet = async (cle) => {
     exigerCleDeLEcole(cle);
     const { seau } = clients();
     await envoyer(new DeleteObjectCommand({ Bucket: seau, Key: cle }));
+};
+
+/**
+ * Lit un objet de l'école courante et rend son flux. Pour les fichiers qu'aucun lien ne doit
+ * désigner (justificatifs d'absence, VSC-03a) : le serveur contrôle le droit, puis relaie le
+ * contenu ; MinIO n'est jamais atteint par le client.
+ */
+export const lireObjet = async (cle) => {
+    exigerCleDeLEcole(cle);
+    const { seau } = clients();
+    const reponse = await envoyer(new GetObjectCommand({ Bucket: seau, Key: cle }));
+    if (!reponse?.Body) throw new ErreurMetier("Fichier introuvable", 404);
+    return reponse.Body;
 };

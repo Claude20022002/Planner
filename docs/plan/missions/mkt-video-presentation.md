@@ -48,7 +48,7 @@
 
 1. Un **argumentaire** d'une page : douleurs, promesse, preuves (existant), feuille de route (prévu), objections et réponses.
 2. **Deux ou trois scripts vidéo** de 30 à 60 s, avec un découpage plan par plan : un sur les douleurs, un sur « le logiciel s'adapte à l'école », et un sur les modules à la carte (facultatif).
-3. **La vidéo principale réalisée**, avec Remotion (skills `video` et `remotion-best-practices` du dépôt). Le fichier rendu (`.mp4`) va dans `..\planner-marketing`, **pas dans ce dépôt public**.
+3. **La vidéo principale réalisée**, avec Remotion (skills `video` et `remotion-best-practices` de `..\planner-marketing` ; retirés de ce dépôt le 10 déc.). Le fichier rendu (`.mp4`) va dans `..\planner-marketing`, **pas dans ce dépôt public**.
 4. **La présentation `.pptx`** : 12 à 18 diapositives, avec les notes de l'orateur. Elle va dans `..\planner-marketing` ; le plan des diapositives et les notes, en Markdown, vont dans ce dépôt.
 
 ## Périmètre d'écriture

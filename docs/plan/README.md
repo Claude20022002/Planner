@@ -10,6 +10,10 @@
 | [decisions.md](decisions.md) | Décisions en vigueur et questions ouvertes, en un seul endroit |
 | [modules/](modules/) | Un fichier par module : ce qui existe, les fonctions à faire, leur critère de « terminé » |
 | [parite-openeducat.md](parite-openeducat.md) | Correspondance entre chaque domaine d'OpenEduCat et la fonction de Planner qui le couvre, et ce que Planner fait en plus (décision du 17 nov.) |
+| [prd-par-role.md](prd-par-role.md) | Ce que chacun des douze rôles peut faire sur le site et sur l'application, fonction par fonction, avec son droit et son état réel (QUA-16a, 11 déc.) |
+| [app-flow.md](app-flow.md) | Les écrans et leurs enchaînements, du site et de l'application, en diagrammes : entrée, parcours, alertes, états vides, d'erreur et hors ligne (QUA-16b) |
+| [design-brief.md](design-brief.md) | Deux pages pour qui dessine un écran : pour qui, le ton, les interdits, comment vérifier ; renvoie aux règles d'interface et à la charte (QUA-16c) |
+| [code-moderne.md](code-moderne.md) | Où vérifier qu'un code est à jour et sûr : guides de Google pour le site, skills Expo pour le mobile, focus, mouvement et boutons, OWASP ASVS (chef, 12 déc.) |
 | [missions/](missions/) | Une fiche par mission donnée à un agent par le coordinateur : agent, branche, fichiers qu'il peut écrire, prompt à coller |
 | [modeles/](modeles/) | Modèles du [plan de conception](modeles/conception.md), de la [fiche de session](modeles/fiche-de-session.md) et de la [fiche de mission](modeles/mission.md) |
 | [../sessions/](../sessions/) | Une fiche par session, avec son prompt de reprise ; les comptes rendus d'avant le 9 novembre |
@@ -78,6 +82,8 @@ Les douze derniers modules (COM à STK) viennent de l'inventaire du 11 novembre 
 ## 2. L'ordre : des étapes, pas des dates
 
 **Décision du 21 novembre : le supérieur jusqu'au bout, puis on descend** (elle remplace l'ordre du 7 novembre, « plusieurs écoles d'abord, puis le scolaire »). On **conçoit pour tous et on construit pour le supérieur** : le modèle de données et le moteur restent « par profil », le modèle du scolaire est conçu (VSC-01) mais pas codé, et le code écrit est sûr pour plusieurs écoles dès sa création. Ensuite : la formation professionnelle, puis le lycée, puis le collège, puis le primaire et la maternelle. La cible des écoles privées de la maternelle au lycée vient après ([decisions.md](decisions.md), 21 nov.).
+
+**Décision du 7 décembre : le pilote du supérieur, bloc par bloc** ([decisions.md](decisions.md), 7 déc.). Pour le pilote, **une seule école du supérieur**, sur sa propre installation (D-01) : plusieurs écoles sur une installation (étape 2, PLA) attendent la fin du pilote, sauf PLA-03. Le cœur du pilote est la planification avec son studio, l'appel, les devoirs et les supports de cours. Il avance en **blocs courts**, qui tiennent lieu de chantiers : A. héberger une école seule ; B. l'école se configure seule ; C. la planification et son studio ; D. l'appel ; E. les devoirs et les supports de cours. Le détail des blocs est dans [suivi.md](suivi.md), « Chantiers ». Le tableau ci-dessous reste la carte des étapes ; **pour l'ordre du travail, les blocs font foi**.
 
 | Étape | Jalon | Fonctions |
 |---|---|---|

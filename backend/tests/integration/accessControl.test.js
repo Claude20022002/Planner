@@ -1,3 +1,4 @@
+import { DATE_SEANCE_ESSAI, decalerJour } from "./helpers/calendrierEssai.js";
 import {
     resetDatabase,
     closeDatabase,
@@ -129,7 +130,7 @@ describe("Demandes de report", () => {
     test("l'enseignant est déduit de la séance, le statut est forcé à en_attente", async () => {
         const response = await clients.enseignant.send("post", "/api/demandes-report", {
             id_affectation: fixture.affectation.id_affectation,
-            nouvelle_date: "2027-01-11",
+            nouvelle_date: decalerJour(DATE_SEANCE_ESSAI, 7),
             motif: "Conférence",
             id_user_enseignant: autreEnseignant.id_user,
             statut_demande: "approuve",
@@ -142,7 +143,7 @@ describe("Demandes de report", () => {
     test("un enseignant ne demande pas le report de la séance d'un collègue", async () => {
         const response = await clients.autreEnseignant.send("post", "/api/demandes-report", {
             id_affectation: fixture.affectation.id_affectation,
-            nouvelle_date: "2027-01-11",
+            nouvelle_date: decalerJour(DATE_SEANCE_ESSAI, 7),
             motif: "Usurpation",
         });
         expect(response.status).toBe(403);
@@ -151,7 +152,7 @@ describe("Demandes de report", () => {
     test("un étudiant ne crée pas de demande", async () => {
         const response = await clients.etudiant.send("post", "/api/demandes-report", {
             id_affectation: fixture.affectation.id_affectation,
-            nouvelle_date: "2027-01-11",
+            nouvelle_date: decalerJour(DATE_SEANCE_ESSAI, 7),
             motif: "x",
         });
         expect(response.status).toBe(403);
@@ -205,7 +206,7 @@ describe("Affectations et emplois du temps", () => {
 
     test("id_user_admin est pris dans la session, pas dans le corps", async () => {
         const response = await clients.admin.send("post", "/api/affectations", {
-            date_seance: "2027-01-18",
+            date_seance: decalerJour(DATE_SEANCE_ESSAI, 14),
             id_cours: fixture.cours.id_cours,
             id_groupe: fixture.autreGroupe.id_groupe,
             id_user_enseignant: autreEnseignant.id_user,

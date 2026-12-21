@@ -11,6 +11,7 @@ import { ds } from './tokens.js';
 import { texteSur } from '../../../shared/couleurs.js';
 import { jetonsInterface, POLICE, variablesMenu } from './jetonsInterface.js';
 import { composantsCharte } from './composantsCharte.js';
+import { directionDe } from '../i18n/langues.js';
 
 const titre = { fontFamily: POLICE, fontWeight: 700, letterSpacing: '-0.02em', textTransform: 'none' };
 
@@ -20,6 +21,8 @@ export const construireTheme = (mode, langue, identite = {}) => {
     const b = ds.boardBrut;
     return createTheme(
         {
+            // L'arabe écrit la page de droite à gauche : MUI inverse placements et ornements (RI-42)
+            direction: directionDe(langue),
             palette: {
                 mode: clair ? 'light' : 'dark',
                 primary: { main: j.action, dark: j.action, contrastText: j.surAction },

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, List, ListItem, ListItemText, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, List, ListItem, ListItemText, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import { Assessment, QrCode2 } from '@mui/icons-material';
 import { studioAPI } from '../../../services/studioApi';
 import { useToast } from '../../../contexts/ToastContext';
@@ -11,17 +11,19 @@ import CodeAcces from './CodeAcces';
 import { ChampEtiquettes } from './NouveauQuizDialog';
 import { localeEcran } from '../../../utils/dates';
 
-/** Onglet « Réglages » : titre, consignes, étiquettes et réglages par défaut du quiz. */
+/** Onglet « Réglages » : titre, consignes, étiquettes ; anonymat du questionnaire ; réglages du quiz noté. */
 export function OngletReglages({ quiz, onModifie }) {
   const { t } = useTranslation();
   const toast = useToast();
-  const [champs, setChamps] = useState({ titre: quiz.titre, description: quiz.description ?? '', etiquettes: quiz.etiquettes, reglages: quiz.reglages });
+  const questionnaire = quiz.nature === 'questionnaire';
+  const [champs, setChamps] = useState({ titre: quiz.titre, description: quiz.description ?? '', etiquettes: quiz.etiquettes, reglages: quiz.reglages, anonyme: quiz.anonyme === true });
   const [envoi, setEnvoi] = useState(false);
   const enregistrer = async (e) => {
     e.preventDefault();
     setEnvoi(true);
     try {
-      onModifie(await studioAPI.modifier(quiz.id_questionnaire, champs));
+      const corps = questionnaire ? { titre: champs.titre, description: champs.description, etiquettes: champs.etiquettes, anonyme: champs.anonyme } : champs;
+      onModifie(await studioAPI.modifier(quiz.id_questionnaire, corps));
       toast.success(t('studio.reglages.enregistres'));
     } catch (err) {
       toast.error(err.message);
@@ -35,17 +37,32 @@ export function OngletReglages({ quiz, onModifie }) {
         <TextField label={t('studio.reglages.titreQuiz')} value={champs.titre} onChange={(e) => setChamps({ ...champs, titre: e.target.value })} required inputProps={{ maxLength: 200 }} />
         <TextField label={t('studio.reglages.description')} value={champs.description} onChange={(e) => setChamps({ ...champs, description: e.target.value })} multiline minRows={2} inputProps={{ maxLength: 2000 }} />
         <ChampEtiquettes valeur={champs.etiquettes} onChange={(etiquettes) => setChamps({ ...champs, etiquettes })} />
+        {questionnaire ? (
+          <Box>
+            <Typography variant="subtitle1" component="h3" sx={{ fontWeight: 700 }}>
+              {t('studio.reglages.anonymat')}
+            </Typography>
+            <TextField select fullWidth label={t('studio.reglages.anonymat')} value={champs.anonyme ? 'anonyme' : 'nominatif'} onChange={(e) => setChamps({ ...champs, anonyme: e.target.value === 'anonyme' })} sx={{ mt: 1 }}>
+              <MenuItem value="nominatif">{t('studio.reglages.nominatif')}</MenuItem>
+              <MenuItem value="anonyme">{t('studio.reglages.anonyme')}</MenuItem>
+            </TextField>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+              {t('studio.reglages.anonymatAide')}
+            </Typography>
+          </Box>
+        ) : (
+          <Box>
+            <Typography variant="subtitle1" component="h3" sx={{ fontWeight: 700 }}>
+              {t('studio.reglages.titre')}
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              {t('studio.reglages.aide')}
+            </Typography>
+            <FormReglages reglages={champs.reglages} onChange={(reglages) => setChamps({ ...champs, reglages })} />
+          </Box>
+        )}
         <Box>
-          <Typography variant="subtitle1" component="h3" sx={{ fontWeight: 700 }}>
-            {t('studio.reglages.titre')}
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            {t('studio.reglages.aide')}
-          </Typography>
-          <FormReglages reglages={champs.reglages} onChange={(reglages) => setChamps({ ...champs, reglages })} />
-        </Box>
-        <Box>
-          <Button type="submit" variant="contained" disabled={envoi || !champs.titre.trim()}>
+          <Button type="submit" variant="contained" disabled={envoi || !champs.titre.trim()} sx={{ minHeight: 44 }}>
             {t('studio.reglages.enregistrer')}
           </Button>
         </Box>

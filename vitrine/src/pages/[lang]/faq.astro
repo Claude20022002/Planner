@@ -1,7 +1,7 @@
 ---
- // FAQ publique et données structurées produites à partir des mêmes réponses validées.
+// FAQ publique. Le socle rend les réponses et les données structurées.
 import Gabarit from '../../components/socle/Gabarit.astro';
-import FaqRole from '../../components/fonctions/FaqRole.astro';
+import Faq from '../../components/socle/Faq.astro';
 import { chemin, cheminContact, cheminsLangues } from '../../i18n/langues.js';
 import { traductions } from '../../i18n/index.js';
 
@@ -19,7 +19,7 @@ const commun = traductions(lang, 'commun');
       <a href={cheminContact(lang)}>{commun('navigation.contact')}</a>
     </nav>
   </header>
-  <FaqRole titre={t('description')} questions={t('questions')} />
+  <Faq titre={t('description')} questions={t('questions')} />
 </Gabarit>
 
 <style>

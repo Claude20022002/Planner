@@ -23,8 +23,26 @@ export const Questionnaire = sequelize.define(
         generation_erreur: { type: DataTypes.STRING(500), allowNull: true },
         id_usage_ia: { type: DataTypes.INTEGER, allowNull: true },
         archive: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+        // QJE-14a : quiz noté ou questionnaire, choisie à la création
+        nature: { type: DataTypes.STRING(20), allowNull: false, defaultValue: "quiz" },
+        anonyme: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
     },
     options("Questionnaires")
+);
+
+/** Une section du questionnaire (ou du quiz). Sans ligne, les questions restent dans la section implicite. */
+export const SectionQuestionnaire = sequelize.define(
+    "SectionQuestionnaire",
+    {
+        id_section: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
+        id_questionnaire: { type: DataTypes.INTEGER, allowNull: false },
+        ordre: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+        titre: { type: DataTypes.STRING(200), allowNull: false },
+        description: { type: DataTypes.TEXT, allowNull: true },
+        suite: { type: DataTypes.STRING(20), allowNull: false, defaultValue: "suivante" },
+        id_section_suite: { type: DataTypes.INTEGER, allowNull: true },
+    },
+    options("SectionsQuestionnaire")
 );
 
 /** Une question ; `donnees` dépend du type (shared/quiz/studio/types.js). */
@@ -47,6 +65,10 @@ export const QuestionQuiz = sequelize.define(
         a_relire: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
         origine: { type: DataTypes.STRING(20), allowNull: false, defaultValue: "manuel" },
         source: { type: DataTypes.STRING(50), allowNull: true },
+        // Vide tant qu'aucune section n'existe : la question est dans la section implicite
+        id_section: { type: DataTypes.INTEGER, allowNull: true },
+        obligatoire: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+        sauts: { type: DataTypes.JSON, allowNull: true },
     },
     options("QuestionsQuestionnaire")
 );
@@ -98,6 +120,11 @@ export const SessionQuiz = sequelize.define(
         direct_index: { type: DataTypes.INTEGER, allowNull: true },
         direct_debut_ms: { type: DataTypes.BIGINT, allowNull: true },
         direct_version: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+        // Copie figée à l'ouverture (QJE-14a). close_le est une date civile, nulle sur un quiz noté.
+        nature: { type: DataTypes.STRING(20), allowNull: false, defaultValue: "quiz" },
+        anonyme: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+        sections: { type: DataTypes.JSON, allowNull: true },
+        close_le: { type: DataTypes.DATEONLY, allowNull: true },
     },
     options("SessionsQuiz")
 );
@@ -154,6 +181,9 @@ export const UsageIaQuiz = sequelize.define(
 export const relierStudio = ({ Users }) => {
     Questionnaire.hasMany(QuestionQuiz, { foreignKey: "id_questionnaire", as: "questions", onDelete: "CASCADE" });
     QuestionQuiz.belongsTo(Questionnaire, { foreignKey: "id_questionnaire", as: "questionnaire" });
+    Questionnaire.hasMany(SectionQuestionnaire, { foreignKey: "id_questionnaire", as: "sections", onDelete: "CASCADE" });
+    SectionQuestionnaire.belongsTo(Questionnaire, { foreignKey: "id_questionnaire", as: "questionnaire" });
+    QuestionQuiz.belongsTo(SectionQuestionnaire, { foreignKey: "id_section", as: "section", onDelete: "RESTRICT" });
     QuestionQuiz.belongsTo(MediaQuiz, { foreignKey: "id_media", as: "media" });
     Questionnaire.hasMany(SessionQuiz, { foreignKey: "id_questionnaire", as: "sessions", onDelete: "CASCADE" });
     SessionQuiz.belongsTo(Questionnaire, { foreignKey: "id_questionnaire", as: "questionnaire" });

@@ -5,6 +5,8 @@ import {
   Apartment,
   AssignmentInd,
   BookOnline,
+  BusinessCenter,
+  Description,
   FactCheck,
   Healing,
   Print,
@@ -12,6 +14,7 @@ import {
   Checklist,
   AutoAwesome,
   Event,
+  EventBusy,
   Hub,
   Tune,
   Palette,
@@ -28,15 +31,19 @@ import {
   Notifications,
   People,
   PersonOutline,
+  Lightbulb,
+  RateReview,
   School,
   SportsEsports,
   ViewWeek,
   WarningAmber,
   DepartureBoard as BoardIcon,
+  Diversity3,
   Quiz as QuizIcon,
 } from '@mui/icons-material';
-import { estResponsable } from '../../utils/droits';
-import { ANNONCES_ENSEIGNANTS_ACTIVES, SURVEILLANCES_ACTIVES } from '../../../../shared/fonctions.js';
+import { aDroit, entreesJustificatifsPour, estResponsable } from '../../utils/droits';
+import { entreesEvaluations, titresEvaluations } from '../evaluations/navigation';
+import { ANNONCES_ENSEIGNANTS_ACTIVES, JUSTIFICATIFS_ACTIFS, SURVEILLANCES_ACTIVES } from '../../../../shared/fonctions.js';
 
 /*
  * Navigation de Planner, par rôle : le menu latéral, les onglets du bas sur téléphone, et le titre
@@ -44,7 +51,7 @@ import { ANNONCES_ENSEIGNANTS_ACTIVES, SURVEILLANCES_ACTIVES } from '../../../..
  */
 
 /** Navigation par rôle : sections (libellé) et entrées (icône, chemin, clé de traduction) */
-export const navigationFor = (user) => {
+const navigationParRole = (user) => {
   const role = user?.role;
   if (role === 'admin') {
     return [
@@ -52,6 +59,9 @@ export const navigationFor = (user) => {
         items: [
           { key: 'nav.dashboard', icon: <BoardIcon />, path: '/dashboard/admin' },
           { key: 'nav.announcements', icon: <Campaign />, path: '/annonces' },
+          { key: 'nav.offerStages', icon: <BusinessCenter />, path: '/offres-stage' },
+          // Conventions de stage : l'administration les reçoit toutes et les signe (STA-02)
+          { key: 'nav.conventions', icon: <Description />, path: '/conventions-stage' },
         ],
       },
       {
@@ -111,6 +121,10 @@ export const navigationFor = (user) => {
           // Annonces aux classes : pas d'entrée tant que l'envoi est fermé (lot EC-5), sauf pour le
           // responsable de filière, qui écrit à sa filière même envoi fermé (relecture de A)
           ...(ANNONCES_ENSEIGNANTS_ACTIVES || estResponsable(user) ? [{ key: 'nav.announcements', icon: <Campaign />, path: '/annonces' }] : []),
+          // Offres de stage : les responsables de filière publient (STA-01)
+          ...(estResponsable(user) ? [{ key: 'nav.offerStages', icon: <BusinessCenter />, path: '/offres-stage' }] : []),
+          // Conventions et Mon stage : le responsable signe ; le référent suit les stages qui lui sont assignés (STA-05)
+          { key: 'nav.conventions', icon: <Description />, path: '/conventions-stage' },
           { key: 'nav.timetable', icon: <ViewWeek />, path: '/emploi-du-temps/enseignant' },
           { key: 'nav.myClasses', icon: <Groups />, path: '/mes-classes' },
           { key: 'nav.myQuizzes', icon: <QuizIcon />, path: '/studio-quiz' },
@@ -145,6 +159,7 @@ export const navigationFor = (user) => {
         { key: 'nav.announcements', icon: <Campaign />, path: '/annonces' },
         { key: 'nav.timetable', icon: <ViewWeek />, path: '/emploi-du-temps/etudiant' },
         { key: 'nav.myExams', icon: <FactCheck />, path: '/mes-examens' },
+        { key: 'nav.offerStages', icon: <BusinessCenter />, path: '/offres-stage' },
         // Supports de ses classes (Planner), puis documents de toute l'école (Bibliothèque)
         { key: 'nav.myCourses', icon: <MenuBook />, path: '/mes-cours' },
         { key: 'nav.takeQuiz', icon: <QuizIcon />, path: '/quiz' },
@@ -152,9 +167,50 @@ export const navigationFor = (user) => {
         // Pas d'« Activités » pour l'étudiant : quiz et jeux se rejoignent par leur code, dans « Quiz »
       ],
     },
+    {
+      // Espace Carrière : ses conventions (STA-02), les avis de stage, les idées de projet (STA-03)
+      // et l'annuaire des anciens (STA-04)
+      section: 'nav.career',
+      items: [
+        { key: 'nav.conventions', icon: <Description />, path: '/conventions-stage' },
+        { key: 'nav.reviews', icon: <RateReview />, path: '/avis-stage' },
+        { key: 'nav.projectIdeas', icon: <Lightbulb />, path: '/idees-projet' },
+        { key: 'nav.alumni', icon: <Diversity3 />, path: '/anciens', aussi: ['/anciens/ma-fiche'] },
+      ],
+    },
   ];
 };
 
+/**
+ * Justificatifs d'absence (VSC-03a) : l'entrée de la scolarité et celle de l'étudiant se lisent dans les droits
+ * nommés du compte (ADM-01), pas dans son rôle d'ancien modèle. Absentes tant que la fonction est éteinte.
+ * Le serveur applique les mêmes droits : masquer une entrée n'est pas une protection.
+ */
+const ICONES_JUSTIFICATIFS = { scolarite: <FactCheck />, absences: <EventBusy /> };
+const entreesJustificatifs = (user) =>
+  entreesJustificatifsPour(user, JUSTIFICATIFS_ACTIFS).map((e) => ({ key: e.cle, icon: ICONES_JUSTIFICATIFS[e.icone], path: e.chemin, ...(e.aussi.length ? { aussi: e.aussi } : {}) }));
+
+/**
+ * Navigation du compte : celle de son rôle, puis les entrées que ses droits ouvrent (justificatifs), puis les liens
+ * de l'école quand l'école a ouvert sa Bibliothèque (S3).
+ */
+export const navigationFor = (user) => {
+  let sections = navigationParRole(user);
+  const entrees = [...entreesJustificatifs(user), ...entreesEvaluations(user).map((item) => ({ ...item, icon: <FactCheck /> }))];
+  if (['admin', 'etudiant'].includes(user?.role) || aDroit(user, 'documents.demandes.delivrer')) {
+    entrees.push({ key: 'documents.titre', icon: <Description />, path: '/documents', aussi: ['/demandes'] });
+  }
+  if (entrees.length) {
+    const [premiere, ...reste] = sections;
+    sections = [{ ...premiere, items: [...premiere.items, ...entrees] }, ...reste];
+  }
+  if (!user?.bibliotheque_active) return sections;
+  const items = [{ key: 'liensEcole.titre', icon: <LocalLibrary />, path: '/bibliotheque/liens' }];
+  if (user.droits?.includes('bibliotheque.liens.ecrire')) {
+    items.push({ key: 'liensEcole.gestion', icon: <Book />, path: '/gestion/liens-ecole' });
+  }
+  return [...sections, { items }];
+};
 /** Onglets du bas sur téléphone (étudiant et enseignant) */
 export const bottomTabsFor = (role) => {
   const base = role === 'enseignant' ? 'enseignant' : 'etudiant';
@@ -170,9 +226,8 @@ export const bottomTabsFor = (role) => {
   );
   return tabs;
 };
-
 // Rubriques dont les sous-pages gardent le titre et l'entrée de menu active
-export const RUBRIQUES_PARENTES = ['/jeux', '/annonces', '/mes-classes', '/mes-cours'];
+export const RUBRIQUES_PARENTES = ['/demandes', '/jeux', '/annonces', '/mes-classes', '/mes-cours', '/gestion/justificatifs', '/projets-filiere', ...Object.keys(titresEvaluations)];
 
 const TITLE_KEYS = {
   '/applications': 'applications.titre',
@@ -197,11 +252,21 @@ const TITLE_KEYS = {
   '/gestion/parametres-planning': 'nav.planningSettings',
   '/gestion/configuration': 'nav.planningSettings',
   '/gestion/identite': 'nav.identity',
+  '/bibliotheque/liens': 'liensEcole.titre',
+  '/gestion/liens-ecole': 'liensEcole.gestion',
   '/gestion/enseignements': 'nav.teaching',
   '/statistiques': 'nav.statistics',
   '/notifications': 'nav.notifications',
   '/presence': 'nav.presence',
   '/annonces': 'nav.announcements',
+  '/projets-filiere': 'projetsFiliere.titre',
+  ...titresEvaluations,
+  '/offres-stage': 'nav.offerStages',
+  '/conventions-stage': 'nav.conventions',
+  '/avis-stage': 'nav.reviews',
+  '/idees-projet': 'nav.projectIdeas',
+  '/anciens': 'nav.alumni',
+  '/anciens/ma-fiche': 'nav.alumni',
   '/parametres': 'nav.settings',
   '/mes-affectations': 'nav.mySessions',
   '/mes-classes': 'nav.myClasses',
@@ -216,6 +281,10 @@ const TITLE_KEYS = {
   '/gestion/suivi': 'nav.tracking',
   '/gestion/signalements-presence': 'nav.attendanceReports',
   '/gestion/journal-securite': 'nav.securityLog',
+  '/gestion/justificatifs': 'justificatifs.navScolarite',
+  '/mes-absences': 'justificatifs.navMesAbsences',
+  '/documents': 'documents.titre',
+  '/demandes': 'documents.onglets.mesDemandes',
   '/gestion/preparation': 'nav.preparation',
   '/emploi-du-temps/mensuel': 'nav.monthly',
   '/disponibilites': 'nav.myService',

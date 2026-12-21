@@ -1,0 +1,57 @@
+- main:
+  - link "Revenir aux projets":
+    - /url: /projets-filiere?page=1
+  - article "Projet de grille 1797615611510":
+    - heading "Projet de grille 1797615611510" [level=2]
+    - paragraph: Atelier fictif
+    - heading "Encadrant principal" [level=3]
+    - paragraph: Nadia Sefrioui
+    - heading "Jalons" [level=3]
+    - list:
+      - listitem:
+        - time: 18 décembre 2026
+        - text: ·
+        - strong: Carte sonore
+        - paragraph: Livrable attendu · PDF ou PPTX, 20 Mio au plus.
+      - listitem:
+        - time: 18 décembre 2026
+        - text: ·
+        - strong: Carnet papier
+        - paragraph: Livrable attendu · lien HTTPS.
+      - listitem:
+        - time: 18 décembre 2026
+        - text: ·
+        - strong: Carnet en ligne
+        - paragraph: Livrable attendu · lien HTTPS.
+  - button "Imprimer la fiche"
+  - separator
+  - region "Pièces jointes":
+    - heading "Pièces jointes" [level=3]
+    - paragraph: Aucune pièce jointe.
+  - region "Livrables":
+    - heading "Livrables" [level=3]
+    - paragraph: Remise en équipe
+    - paragraph: Clôture des dépôts le 17 janvier 2027.
+    - separator
+    - heading "Mon équipe" [level=4]
+    - paragraph: Équipe de 2 personnes à former au plus tard le 18 décembre 2026.
+    - list:
+      - listitem: Mina Grillon · Responsable de l’équipe
+      - listitem: Sami Grillon
+    - status
+    - separator
+    - heading "Mes rendus" [level=4]
+    - group:
+      - text: Carte sonore · 18 décembre 2026
+      - paragraph: Rendu
+      - paragraph: Rendu confirmé le 18 décembre 2026.
+      - paragraph:
+        - link "carte.pdf":
+          - /url: /api/projets-filiere/7/jalons/13/rendus/10/fichier
+        - text: · 2 Kio
+      - button "Choisir le fichier du rendu"
+      - paragraph: PDF ou PPTX. 20 Mio au plus.
+      - button "Remplacer le rendu" [disabled]
+      - status
+    - group: Carnet papier · 18 décembre 2026
+    - group: Carnet en ligne · 18 décembre 2026

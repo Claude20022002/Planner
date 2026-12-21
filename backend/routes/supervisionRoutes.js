@@ -1,3 +1,4 @@
+// Rôle : routes de supervision (/api/supervision) : donner la santé publiquement et les mesures à la sonde avec le jeton X-Supervision-Jeton.
 import crypto from "node:crypto";
 import express from "express";
 import { asyncHandler } from "../middleware/asyncHandler.js";

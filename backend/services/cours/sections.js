@@ -1,7 +1,9 @@
+/** Sections de cours et composition de la vue de classe. */
 import { Op } from "sequelize";
 import { SectionCours, SupportCours, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
-import { classeAutorisee } from "./droits.js";
+import { classeAutorisee, modereClasse } from "./droits.js";
+import { permissionsLectures } from "./lecturesSupports.js";
 import { changementsOuverture, conditionOuverte } from "./ouverture.js";
 
 /**
@@ -20,7 +22,7 @@ const titreValide = (titre) => {
 
 const ordreSuivant = async (Modele, where) => ((await Modele.max("ordre", { where })) ?? -1) + 1;
 
-const versSupport = (s, user) => ({
+const versSupport = (s, user, { moderateur }) => ({
     id_support: s.id_support,
     type: s.type,
     titre: s.titre,
@@ -33,13 +35,15 @@ const versSupport = (s, user) => ({
     visible_du: s.visible_du,
     visible_jusqu_au: s.visible_jusqu_au,
     auteur: s.auteur ? { id_user: s.auteur.id_user, nom: s.auteur.nom, prenom: s.auteur.prenom } : null,
-    modifiable: user.role === "admin" || s.id_user_auteur === user.id_user,
+    modifiable: moderateur || s.id_user_auteur === user.id_user,
     createdAt: s.createdAt,
 });
 
 /** Espace d'une classe : { classe, gere, sections: [{ …, supports }] }. */
 export const lireEspace = async (user, idCours, idGroupe) => {
     const { cours, groupe, gere } = await classeAutorisee(user, idCours, idGroupe);
+    // L'auteur modifie son support ; le responsable pédagogique modère toute la classe (annexe R143)
+    const moderateur = modereClasse(user, cours, groupe);
     const sections = await SectionCours.findAll({
         // L'étudiant ne voit que ce qui est publié et ouvert aujourd'hui (interrupteur et dates, lot EC-1)
         where: { id_cours: cours.id_cours, id_groupe: groupe.id_groupe, ...(gere ? {} : conditionOuverte()) },
@@ -49,10 +53,11 @@ export const lireEspace = async (user, idCours, idGroupe) => {
     return {
         classe: { id_cours: cours.id_cours, code_cours: cours.code_cours, nom_cours: cours.nom_cours, id_groupe: groupe.id_groupe, nom_groupe: groupe.nom_groupe },
         gere,
+        ...(await permissionsLectures(user, cours.id_cours, groupe.id_groupe)),
         sections: sections
             // L'étudiant ne voit pas une section vide
             .filter((s) => gere || s.supports.length > 0)
-            .map((s) => ({ id_section: s.id_section, titre: s.titre, ordre: s.ordre, visible: s.visible, visible_du: s.visible_du, visible_jusqu_au: s.visible_jusqu_au, supports: s.supports.map((x) => versSupport(x, user)) })),
+            .map((s) => ({ id_section: s.id_section, titre: s.titre, ordre: s.ordre, visible: s.visible, visible_du: s.visible_du, visible_jusqu_au: s.visible_jusqu_au, supports: s.supports.map((x) => versSupport(x, user, { moderateur })) })),
     };
 };
 

@@ -28,6 +28,20 @@ Liste relue le 16 novembre 2026. Les envois du serveur ont été revérifiés le
 | Pour l'éteindre | laisser `IA_CLE` vide |
 | Code | `backend/services/ia/client.js`, `backend/services/ia/quiz.js`, `backend/services/studio/iaGeneration.js` |
 
+### Idées de projet proposées par l'IA
+
+| | |
+|---|---|
+| Déclenché par | un étudiant qui demande trois idées de projet (écran « Idées de projet », STA-03) |
+| Actif | **seulement si** `IA_CLE`, `IA_MODELE` et `IA_URL` sont réglés ; sinon la fonction répond 503 et rien ne part |
+| Destinataire | `IA_URL` (ou `api.anthropic.com` si `IA_FOURNISSEUR=anthropic`) |
+| Données | le code et le nom de la filière, le niveau et les centres d'intérêt saisis par l'étudiant |
+| Ne part pas | nom, adresse, identifiant de compte, nom d'école, note, avis de stage |
+| Raison | proposer trois idées, que l'étudiant et l'école peuvent réutiliser |
+| Quota | trois demandes par étudiant et par jour, comptées sur `DemandeIdeeProjet` (la trace de l'envoi) |
+| Pour l'éteindre | laisser `IA_CLE` vide |
+| Code | `backend/services/ia/client.js`, `backend/services/stages/idees.js` |
+
 ### Images, voix et transcription par l'IA (Studio)
 
 | | |
@@ -47,7 +61,7 @@ Liste relue le 16 novembre 2026. Les envois du serveur ont été revérifiés le
 | Déclenché par | **chaque** notification de Planner (annonce, séance annulée ou reportée, changement de salle, examen, devoir, quiz, demande à valider…) destinée à une personne qui a installé l'application |
 | Actif | **par défaut**, sans réglage. Seul `PUSH_DISABLED=true` le coupe |
 | Destinataire | le service Expo, qui transmet à Google (FCM, Android) ou à Apple (APNs, iPhone) |
-| Données | le jeton du téléphone et le lien interne. Par défaut, le titre est le nom du produit et le texte est « Nouvelle alerte. Ouvrez l'application pour la lire. » Avec `PUSH_CONTENU=complet`, Expo reçoit le titre (120 caractères au plus) et le texte de la notification (240 au plus), qui peuvent contenir un nom ou un motif d’absence |
+| Données | le jeton du téléphone, le lien interne et `badge` (un entier : le nombre de notifications non lues du compte, compté à l'envoi ; les notifications de devoirs masquées n'y entrent pas ; ni un nom ni un motif). Par défaut, le titre est le nom du produit et le texte est « Nouvelle alerte. Ouvrez l'application pour la lire. » Avec `PUSH_CONTENU=complet`, Expo reçoit le titre (120 caractères au plus) et le texte de la notification (240 au plus), qui peuvent contenir un nom ou un motif d’absence |
 | Raison | faire sonner le téléphone ; une application ne peut pas recevoir de notification sans passer par Google ou Apple |
 | Pour l'éteindre | `PUSH_DISABLED=true` sur le serveur ; ou, pour une personne, refuser les notifications sur son téléphone |
 | Code | `backend/services/push.js`, `backend/models/definitions.js` (chaque notification créée part aussi en push) |
@@ -75,7 +89,6 @@ Ces envois partent du navigateur ou du téléphone de la personne, pas du serveu
 | Envoi | Destinataire | Données | Quand | Code |
 |---|---|---|---|---|
 | Inscription aux notifications | Expo | le jeton du téléphone, l'identifiant du projet | à la connexion dans l'application, si la personne accepte les notifications | `mobile/src/push.js` |
-| Lecteur de PDF (Android) | `cdnjs.cloudflare.com` | aucune donnée de l'école : le téléphone télécharge le programme pdf.js (contrôle d'intégrité). Le document reste sur le téléphone | à l'ouverture d'un PDF | `mobile/src/documents/Lecteur.jsx` |
 | Bouton « Google Agenda » | Google | l'**adresse secrète** de l'agenda personnel ; Google lit ensuite l'emploi du temps de la personne, et ses mises à jour | **seulement si** la personne clique | `frontend/src/components/agenda/AbonnementAgenda.jsx` |
 
 Le site ne charge aucun script, aucune police ni aucune image d'un autre domaine.

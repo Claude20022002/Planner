@@ -28,7 +28,7 @@ Tout le reste remonte au chef : produit, schéma partagé entre modules, migrati
 ## Pendant la session
 
 7. Suivre le plan. Si le code le contredit : s'arrêter, corriger le plan, le refaire valider.
-8. Règles de code : fichiers courts (300 lignes, 200 pour un contrôleur), commentaire de rôle en tête, noms en français, un test de régression par correctif, `git add <fichiers>` (jamais `git add .`), rien de réel dans le dépôt (il est public). Le reste : [docs/plan/README.md](docs/plan/README.md), § 4 et § 5.
+8. Règles de code : fichiers courts (300 lignes, 200 pour un contrôleur), commentaire de rôle en tête, noms en français, un test de régression par correctif, `git add <fichiers>` (jamais `git add .`), rien de réel dans le dépôt (il est public) : ni secret, ni export d'école, ni archive ; `node scripts/verifier-sensible.mjs` le vérifie dans la CI et avant chaque commit (crochet : `sh scripts/hooks/installer.sh`), et les données réelles se rangent hors du dépôt. **Toute interface** (site, application mobile, site vitrine, jeux) suit [docs/plan/regles-interface.md](docs/plan/regles-interface.md) : la grille du § 9 est remplie dans la PR, et une règle marquée [B] non tenue arrête la PR (décision du chef du 5 déc.). Tout texte montré qu'on ajoute ou change suit les règles du skill **unslop** (`%USERPROFILE%\.agents\skills\unslop\SKILL.md`) : RI-60, bloquante (décision du chef du 21 déc.). **Code moderne et sécurité** : consulter les références de [docs/plan/code-moderne.md](docs/plan/code-moderne.md) avant d'écrire (décision du chef du 12 déc.). Le reste : [docs/plan/README.md](docs/plan/README.md), § 4 et § 5.
 
 ## À la fin de chaque session : obligatoire
 

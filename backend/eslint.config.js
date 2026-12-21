@@ -24,7 +24,6 @@ const CONNEXION_DEJA_IMPORTEE = [
     "controllers/creneauController.js",
     "controllers/enseignantController.js",
     "controllers/enseignementController.js",
-    "controllers/salleController.js",
     "controllers/statistiquesController.js",
     "controllers/userController.js",
     "services/annonces/annonces.js",
@@ -88,7 +87,8 @@ export default defineConfig([
     {
         files: ["models/**/*.js"],
         // definitions.js relie les modèles ; index.js en exporte les résolveurs (essai de ME-3a)
-        ignores: ["models/index.js", "models/definitions.js"],
+        // evaluations/definitions.js : même rôle pour le registre de VSC-08 (attributs.js n'est pas un modèle)
+        ignores: ["models/index.js", "models/definitions.js", "models/evaluations/definitions.js"],
         rules: {
             "no-restricted-imports": interdire(
                 "^\\./",

@@ -1,7 +1,7 @@
 /** Textes du panneau « Identité et marque » (français), fusionnés sous la clé « etablissement » par i18n/index.js. */
 const etablissement = {
   intro: "Le nom, le logo et les couleurs de l'école apparaissent sur toutes les pages, dans les courriels, les PDF et l'application. Après un enregistrement, la page se recharge pour les appliquer ; les autres utilisateurs les voient à leur prochaine visite.",
-  sections: { identite: 'Identité', couleurs: 'Couleurs', logo: 'Logo', courriels: 'Courriels' },
+  sections: { identite: 'Identité', couleurs: 'Couleurs', logo: 'Logo', documents: 'Documents', courriels: 'Courriels' },
   champs: {
     nom: "Nom complet de l'école",
     nomAide: 'Pied des pages, PDF, page de connexion, nom de l’expéditeur des courriels.',
@@ -20,6 +20,10 @@ const etablissement = {
     paysAucun: 'Aucun pays',
     paysFR: 'France',
     paysMA: 'Maroc',
+    modeleEdt: 'Modèle de l’emploi du temps du mois',
+    modeleEdtAide: 'Le document imprimé et son aide à l’impression. Le format du supérieur garde sa mise en page (« Année Universitaire », filière, cycle et semestre : « 4A | IIIA (S7) ») ; le format neutre n’écrit que le nom du groupe.',
+    modeleNeutre: 'Format neutre',
+    modeleOfficiel: 'Format du supérieur',
   },
   contraste: 'Contraste {{valeur}}:1 (au moins {{seuil}}:1)',
   apercu: 'Aperçu',

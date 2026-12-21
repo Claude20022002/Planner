@@ -9,7 +9,7 @@ const registre = require('../src/donnees/fonctionnalites.json');
 
 const DIST = resolve(__dirname, '../dist');
 const page = (adresse) => readFileSync(resolve(DIST, '.' + adresse, 'index.html'), 'utf8');
-const MODULES = { 'emploi-du-temps': 'emploiDuTemps', presences: 'presences', 'espace-de-cours': 'espaceDeCours', 'quiz-et-jeux': 'quizEtJeux',
+const MODULES = { planification: 'emploiDuTemps', presences: 'presences', 'espace-de-cours': 'espaceDeCours', 'quiz-et-jeux': 'quizEtJeux',
   'annonces-et-messages': 'annoncesEtMessages' };
 const compter = (html, motif) => (html.match(motif) || []).length;
 const logoAffiche = (html) => html.match(/<span class="logo"[^>]*>\s*(<svg\b[\s\S]*?<\/svg>)/)?.[1].replaceAll('\r\n', '\n');
@@ -35,20 +35,17 @@ for (const langue of ['fr', 'en']) {
       const attendu = registre.filter((entree) => entree.module === cle).length;
       const cartes = html.match(/<section id="fonctionnalites"[^>]*>[\s\S]*?<\/section>/)?.[0];
       assert.equal(compter(cartes, /<li[ >]/g), attendu);
-      assert.equal(attendu, segment === 'emploi-du-temps' ? 4 : 3);
+      assert.equal(attendu, segment === 'planification' ? 4 : 3);
       const autres = html.match(/<section id="autres-applications"[^>]*>[\s\S]*?<\/section>/)?.[0];
       const liens = [...autres.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]);
       assert.deepEqual(liens, [
         ...Object.keys(MODULES).filter((nom) => nom !== segment).map((nom) => '/' + langue + '/applications/' + nom + '/'),
         '/' + langue + '/applications/',
       ]);
-      if (segment === 'emploi-du-temps') {
-        assert.match(html, /href="#guide"/);
-        assert.match(html, /<section id="guide"/);
-        assert.ok(html.indexOf('id="guide"') < html.indexOf('id="equipement"'));
-      } else {
-        assert.doesNotMatch(html, /href="#guide"|id="guide"/);
-      }
+      // VIT-30 : plus d'emplacement « guide » ; seule la page Planification a ses questions, avant les blocs communs
+      assert.doesNotMatch(html, /href="#guide"|id="guide"/);
+      if (segment === 'planification') assert.ok(html.indexOf('id="faq"') < html.indexOf('id="fonctionnalites"'));
+      else assert.doesNotMatch(html, /id="faq"/);
       assert.ok(html.indexOf('id="page-titre"') < html.indexOf('id="fonctionnalites"'));
       assert.ok(html.indexOf('id="equipement"') < html.indexOf('id="autres-applications"'));
       const equipement = html.match(/<section id="equipement"[^>]*>([\s\S]*?)<\/section>/g) || [];
@@ -141,6 +138,52 @@ for (const langue of ['fr', 'en']) {
       assert.ok(html.includes(`url=/${langue}/${nouveau}/`), ancien);
       assert.equal(html.includes('<script'), false, ancien);
     }
+  });
+}
+
+for (const langue of ['fr', 'en']) {
+  test(`${langue} · Présences montre la capture de l'appel, sans le dessin du téléphone`, () => {
+    const html = page(`/${langue}/applications/presences/`);
+    assert.ok(html.includes(`/captures/appel-seance/${langue}-1440.webp`));
+    assert.ok(html.includes(`/captures/appel-seance/${langue}-720.webp`));
+    assert.equal(html.includes('ecran-appel'), false);
+  });
+
+  test(`${langue} · Quiz et jeux reste en texte, sans le dessin du quiz`, () => {
+    const html = page(`/${langue}/applications/quiz-et-jeux/`);
+    assert.equal(html.includes('ecran-quiz'), false);
+    assert.equal(html.includes('/captures/'), false);
+  });
+
+  test(`${langue} · le socle montre l'occupation des salles, sans le dessin`, () => {
+    const html = page(`/${langue}/socle/`);
+    assert.ok(html.includes(`/captures/occupation-salles/${langue}-1440.webp`));
+    assert.ok(html.includes(`/captures/occupation-salles/${langue}-720.webp`));
+    assert.equal(html.includes('class="statistiques"'), false);
+    assert.equal((html.match(/\/captures\/[^"]+-1440\.webp/g) || []).length, 1);
+  });
+
+  test(`${langue} · Espace de cours montre les supports publiés, à côté du texte`, () => {
+    const html = page(`/${langue}/applications/espace-de-cours/`);
+    assert.ok(html.includes(`/captures/supports-publies/${langue}-1440.webp`));
+    assert.ok(html.includes('class="cadre-ordinateur"'));
+    assert.ok(html.includes('id="supports"'));
+    assert.equal((html.match(/\/captures\/[^"]+-1440\.webp/g) || []).length, 1);
+  });
+
+  test(`${langue} · Annonces montre la liste, à côté du texte`, () => {
+    const html = page(`/${langue}/applications/annonces-et-messages/`);
+    assert.ok(html.includes(`/captures/liste-annonces/${langue}-1440.webp`));
+    assert.ok(html.includes('id="annonces"'));
+    assert.equal((html.match(/\/captures\/[^"]+-1440\.webp/g) || []).length, 1);
+  });
+
+  test(`${langue} · Planification ne charge qu'une capture de 1 440 px`, () => {
+    const html = page(`/${langue}/applications/planification/`);
+    assert.ok(html.includes(`/captures/semaine-groupe/${langue}-1440.webp`));
+    // « Report » est retiré de la page (VIT-30) : la boucle « report » montre le même geste
+    assert.equal(html.includes('/captures/report-valide/'), false);
+    assert.equal(html.includes('id="report"'), false);
   });
 }
 

@@ -1,8 +1,9 @@
 ---
-// Page d'accueil, dans chaque langue (plan VIT-20, § 4.3) : ouverture, grille des modules, vidéo, trois arguments, « Pourquoi
-// Planner » interactif, types d'établissement, appel final. Les sections sont dans src/components/accueil/.
+// Page d'accueil, dans chaque langue (plan VIT-20, § 4.3 ; VIT-31) : ouverture, ligne des rôles, grille des modules,
+// vidéo, trois arguments, « Pourquoi Planner » interactif, types d'établissement, appel final.
 import Gabarit from '../../components/socle/Gabarit.astro';
 import Ouverture from '../../components/accueil/Ouverture.astro';
+import Roles from '../../components/accueil/Roles.astro';
 import Applications from '../../components/accueil/Applications.astro';
 import Video from '../../components/accueil/Video.astro';
 import EmploiDuTemps from '../../components/accueil/EmploiDuTemps.astro';
@@ -21,6 +22,7 @@ const t = traductions(lang, 'accueil');
 ---
 <Gabarit langue={lang} page="accueil" titre={t('meta.titre')} description={t('meta.description')}>
   <Ouverture t={t} langue={lang} />
+  <Roles t={t} langue={lang} />
   <Applications langue={lang} />
   <Video t={t} langue={lang} />
   <EmploiDuTemps t={t} langue={lang} />

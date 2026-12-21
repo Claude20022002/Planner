@@ -22,8 +22,8 @@ export const premiereConnexionEnseignant = async ({ profils }) => {
   await page.getByRole("textbox", { name: "Nouveau mot de passe", exact: true }).fill(ENSEIGNANT.motDePasse);
   await page.getByRole("textbox", { name: "Confirmer le nouveau mot de passe" }).fill(ENSEIGNANT.motDePasse);
   await page.getByRole("button", { name: "Enregistrer et continuer" }).click();
-  await expect(page).toHaveURL(/\/dashboard\/enseignant$/);
-  return "Page « Choisissez votre mot de passe » à la connexion ; mot de passe choisi, arrivée sur le tableau de bord de l'enseignant.";
+  await expect(page).toHaveURL(/\/applications$/);
+  return "Page « Choisissez votre mot de passe » à la connexion ; mot de passe choisi, arrivée sur la grille des applications.";
 };
 
 export const accepterService = async ({ profils, page: admin, calendrier: cal }) => {

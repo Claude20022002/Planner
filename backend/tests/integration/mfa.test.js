@@ -112,10 +112,49 @@ describe("Connexion en deux temps", () => {
         expect((await anonymous().post("/api/auth/mfa/verifier").send({ defi: "inconnu", code: "123456" })).status).toBe(401);
     });
 
-    test("l'application mobile renvoie vers le site web", async () => {
-        const res = await anonymous().post("/api/auth/login").set("X-Client", "mobile").send({ email: admin.email, password: PASSWORD });
-        expect(res.status).toBe(403);
-        expect(res.body.code).toBe("MFA_SITE_WEB");
+});
+
+// MOB-11 : le code se saisit dans l'application ; ses jetons arrivent dans le corps, jamais en cookies
+describe("Connexion en deux temps depuis l'application mobile", () => {
+    const loginMobile = () => anonymous().post("/api/auth/login").set("X-Client", "mobile").send({ email: admin.email, password: PASSWORD });
+
+    test("mot de passe puis code : jetons dans le corps, aucun cookie de session", async () => {
+        const premier = await loginMobile();
+        expect(premier.status).toBe(200);
+        expect(premier.body).toMatchObject({ mfa_requis: true });
+        expect(premier.body.access_token).toBeUndefined();
+        const second = await anonymous().post("/api/auth/mfa/verifier").set("X-Client", "mobile").send({ defi: premier.body.defi, code: codesSecours[6] });
+        expect(second.status).toBe(200);
+        expect(second.body).toMatchObject({ token_type: "Bearer", user: { id_user: admin.id_user } });
+        expect(second.body.access_token).toEqual(expect.any(String));
+        expect(second.body.refresh_token).toEqual(expect.any(String));
+        expect(cookieDe(second, "access_token")).toBeNull();
+        expect(cookieDe(second, "refresh_token")).toBeNull();
+        const moi = await anonymous().get("/api/auth/me").set("X-Client", "mobile").set("Authorization", `Bearer ${second.body.access_token}`);
+        expect(moi.body.user).toMatchObject({ id_user: admin.id_user });
+    });
+
+    test("un défi de l'application ne s'ouvre pas sur le site, ni l'inverse", async () => {
+        const mobile = await loginMobile();
+        const surLeSite = await anonymous().post("/api/auth/mfa/verifier").send({ defi: mobile.body.defi, code: codesSecours[7] });
+        expect(surLeSite.status).toBe(401);
+        expect(cookieDe(surLeSite, "access_token")).toBeNull();
+
+        const site = await anonymous().post("/api/auth/login").send({ email: admin.email, password: PASSWORD });
+        const dansLApp = await anonymous().post("/api/auth/mfa/verifier").set("X-Client", "mobile").send({ defi: site.body.defi, code: codesSecours[8] });
+        expect(dansLApp.status).toBe(401);
+        expect(dansLApp.body.access_token).toBeUndefined();
+    });
+
+    test("un navigateur ne peut pas se faire passer pour l'application", async () => {
+        const mobile = await loginMobile();
+        const res = await anonymous()
+            .post("/api/auth/mfa/verifier")
+            .set("X-Client", "mobile")
+            .set("Origin", "http://localhost:5173")
+            .send({ defi: mobile.body.defi, code: codesSecours[9] });
+        expect(res.status).toBe(400);
+        expect(res.body.code).toBe("CLIENT_INVALIDE");
     });
 });
 

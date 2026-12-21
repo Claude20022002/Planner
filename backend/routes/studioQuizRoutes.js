@@ -1,11 +1,13 @@
+// Rôle : routes du Studio quiz (/api/studio-quiz) : gérer les questionnaires, questions, médias, générations IA, sessions et copies pour les enseignants.
 import express from "express";
+import { lireDepot } from "../utils/depotFichier.js";
 import { authenticateToken, requireRole } from "../middleware/index.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
-import { repondreErreur } from "../utils/erreurs.js";
 import { contexteDe } from "../services/journalSecurite.js";
 import { TAILLE_MAX, TYPES_SUPPORTS } from "../services/ia/extraction.js";
 import * as banque from "../services/studio/questionnaires.js";
+import * as sectionsBanque from "../services/studio/sections.js";
 import * as medias from "../services/studio/medias.js";
 import * as sessions from "../services/studio/sessions.js";
 import * as copieSaisie from "../services/studio/copieSaisie.js";
@@ -16,8 +18,10 @@ import * as classquiz from "../services/studio/importClassQuiz.js";
  * Studio quiz, côté enseignant (docs/archives/plans/studio-quiz.md). Tout est réservé à l'auteur : un quiz,
  * un média, une passation ou une copie d'un collègue répond 404.
  *
- *  Banque       GET/POST /questionnaires · GET/PUT/DELETE /questionnaires/:id
+ *  Banque       GET /capacite · GET/POST /questionnaires · GET/PUT/DELETE /questionnaires/:id
  *               POST /questionnaires/:id/dupliquer · GET /questionnaires/:id/export · POST /import
+ *  Sections     POST /questionnaires/:id/sections · PUT /questionnaires/:id/sections/ordre
+ *               PUT /sections/:id · DELETE /sections/:id
  *  Questions    POST /questionnaires/:id/questions · PUT /questionnaires/:id/ordre
  *               PUT/DELETE /questions/:id · POST /questions/:id/relue · POST /questions/:id/dupliquer
  *  Médias       GET /medias · POST /medias (corps brut, ?nom=&description=&duree=) · GET/PUT/DELETE /medias/:id
@@ -37,13 +41,8 @@ const parEnseignant = (req) => (req.user ? `enseignant:${req.user.id_user}` : nu
 const limiteIa = createRateLimiter({ nom: "studio-ia", persistant: true, windowMs: 15 * 60 * 1000, max: 30, keyGenerator: parEnseignant, message: "Trop de demandes à l'IA : réessayez dans quelques minutes." });
 const limiteDepot = createRateLimiter({ nom: "studio-depot", persistant: true, windowMs: 60 * 60 * 1000, max: 60, keyGenerator: parEnseignant, message: "Trop de fichiers déposés : réessayez dans une heure." });
 
-/** Corps brut limité ; au-delà, 413 avant toute lecture. */
-const corpsBrut = (types, limite, libelle) => {
-    const lire = express.raw({ type: types, limit: limite + 1024 });
-    return (req, res, next) => lire(req, res, (err) => (err ? repondreErreur(res, err.status === 413 ? 413 : 400, err.status === 413 ? `${libelle} : ${Math.round(limite / 1024 / 1024)} Mo au plus` : "Fichier illisible") : next()));
-};
-const lireMedia = corpsBrut(medias.TYPES_MEDIAS_ACCEPTES, medias.TAILLE_MAX_DEPOT, "Média");
-const lireSupport = corpsBrut(TYPES_SUPPORTS, TAILLE_MAX, "Support");
+const lireMedia = lireDepot({ types: medias.TYPES_MEDIAS_ACCEPTES, tailleMax: medias.TAILLE_MAX_DEPOT, libelle: "média selon son format", taillePourType: medias.tailleMaxPourMedia });
+const lireSupport = lireDepot({ types: TYPES_SUPPORTS, tailleMax: TAILLE_MAX, libelle: "support de 20 Mo au plus", facultatif: true });
 const fichierDe = (req) => ({ contenu: Buffer.isBuffer(req.body) ? req.body : null, type: req.get("Content-Type"), nom: req.query.nom });
 
 const route = (fn, statut = 200) => planification(async (req, res) => res.status(statut).json(await fn(req)));
@@ -53,6 +52,7 @@ const sansContenu = (fn) => planification(async (req, res) => {
 });
 
 // ── Banque ──
+router.get("/capacite", route((req) => banque.capaciteStudio(req.user)));
 router.get("/questionnaires", route((req) => banque.listerQuestionnaires(req.user, req.query)));
 router.post("/questionnaires", route((req) => banque.creerQuestionnaire(req.user, req.body), 201));
 router.post("/import", route((req) => banque.importerQuestionnaire(req.user, req.body), 201));
@@ -60,6 +60,10 @@ router.get("/questionnaires/:id", route((req) => banque.detailQuestionnaire(req.
 router.put("/questionnaires/:id", route((req) => banque.modifierQuestionnaire(req.user, req.params.id, req.body)));
 router.delete("/questionnaires/:id", sansContenu((req) => banque.supprimerQuestionnaire(req.user, req.params.id)));
 router.post("/questionnaires/:id/dupliquer", route((req) => banque.dupliquerQuestionnaire(req.user, req.params.id), 201));
+router.post("/questionnaires/:id/sections", route((req) => sectionsBanque.creerSection(req.user, req.params.id, req.body), 201));
+router.put("/questionnaires/:id/sections/ordre", route((req) => sectionsBanque.reordonnerSections(req.user, req.params.id, req.body?.ids)));
+router.put("/sections/:id", route((req) => sectionsBanque.modifierSection(req.user, req.params.id, req.body)));
+router.delete("/sections/:id", sansContenu((req) => sectionsBanque.supprimerSection(req.user, req.params.id)));
 router.get(
     "/questionnaires/:id/export",
     planification(async (req, res) => {
@@ -75,7 +79,7 @@ router.post("/classquiz/importer", route((req) => classquiz.importerMesQuiz(req.
 
 // ── Questions ──
 router.post("/questionnaires/:id/questions", route((req) => banque.ajouterQuestion(req.user, req.params.id, req.body), 201));
-router.put("/questionnaires/:id/ordre", route((req) => banque.reordonnerQuestions(req.user, req.params.id, req.body?.ids)));
+router.put("/questionnaires/:id/ordre", route((req) => banque.reordonnerQuestions(req.user, req.params.id, req.body?.ids, req.body?.sections)));
 router.put("/questions/:id", route((req) => banque.modifierQuestion(req.user, req.params.id, req.body)));
 router.delete("/questions/:id", sansContenu((req) => banque.supprimerQuestion(req.user, req.params.id)));
 router.post("/questions/:id/relue", route((req) => banque.marquerRelue(req.user, req.params.id)));

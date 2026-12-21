@@ -1,6 +1,8 @@
 import crypto from "crypto";
 import Provider from "oidc-provider";
 import { Users } from "../../models/index.js";
+import { aDroit } from "../habilitations/matrice.js";
+import { avecRoles } from "../habilitations/roles.js";
 import { clePriveeJwk } from "../../utils/jetons.js";
 import SequelizeAdapter from "./adapter.js";
 
@@ -60,8 +62,14 @@ const clesCookies = () => {
 const trouverCompte = async (ctx, accountId) => {
     const idUser = idUserDe(accountId);
     const user = idUser ? await Users.findByPk(idUser) : null;
-    // Un compte désactivé ou devenu étudiant ne peut plus obtenir de jeton
-    if (!user || !user.actif || !ROLES_AUTORISES.includes(user.role)) return undefined;
+    // Un compte désactivé, ou sans le droit de créer un quiz, n'obtient pas de jeton. La valeur de
+    // compatibilité garde l'accès d'aujourd'hui (enseignant, admin ; retirée au lot f) et le droit
+    // `quiz.creer`, lu en base, ouvre l'entrée à l'intervenant (A6, V14).
+    if (!user?.actif) return undefined;
+    if (!ROLES_AUTORISES.includes(user.role)) {
+        await avecRoles(user);
+        if (!aDroit(user, "quiz.creer")) return undefined;
+    }
     const identifiant = user.identifiant ?? user.email;
     return {
         accountId,

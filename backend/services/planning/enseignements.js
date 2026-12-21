@@ -12,6 +12,7 @@ import {
 } from "../../models/index.js";
 import { anneeDepuisNiveau, normaliserAnnee, periodeDuSemestre } from "../../config/referentiel.js";
 import { contientParentEtEnfant } from "./groupes.js";
+import { refuserSiPlanifies } from "./structurePlanifiee.js";
 
 // Groupes d'un enseignement avec la composante que chacun suit d'après sa maquette
 const GROUPES_AVEC_ORIGINE = { model: Groupe, as: "groupes", through: { attributes: ["id_composante_origine"] } };
@@ -131,6 +132,9 @@ export const genererEnseignements = async ({ id_periode, id_filiere = null }) =>
     return rapport;
 };
 
+// La transaction d'EDT-01 (structurePlanifiee.js) quand l'appelant en tient une, sinon une nouvelle
+const dansTransaction = (exterieure, travail) => (exterieure ? travail(exterieure) : sequelize.transaction(travail));
+
 const chargerAvecGroupes = (ids, transaction) =>
     Enseignement.findAll({
         where: { id_enseignement: ids },
@@ -150,13 +154,14 @@ const chargerAvecGroupes = (ids, transaction) =>
  * différents) ; les enseignants des enseignements absorbés rejoignent l'enseignement
  * mutualisé, en co-enseignants s'il a déjà un principal.
  */
-export const fusionnerEnseignements = async (ids) => {
+export const fusionnerEnseignements = async (ids, exterieure = null) => {
     const uniques = [...new Set(ids.map(Number))];
     if (uniques.length < 2) throw new ErreurMetier("Sélectionnez au moins deux enseignements à mutualiser");
 
-    return sequelize.transaction(async (transaction) => {
+    return dansTransaction(exterieure, async (transaction) => {
         const enseignements = await chargerAvecGroupes(uniques, transaction);
         if (enseignements.length !== uniques.length) throw new ErreurMetier("Enseignement introuvable", 404);
+        await refuserSiPlanifies(enseignements, transaction);
         if (new Set(enseignements.map((e) => e.id_periode ?? "aucune")).size > 1) {
             throw new ErreurMetier("Les enseignements à mutualiser doivent être sur la même période");
         }
@@ -231,10 +236,11 @@ export const fusionnerEnseignements = async (ids) => {
  * Les séances déjà planifiées suivent leur groupe ; l'équipe pédagogique est reprise sur chaque
  * nouvel enseignement, au statut « proposé » puisque la charge de chacun change.
  */
-export const scinderEnseignement = async (id) =>
-    sequelize.transaction(async (transaction) => {
+export const scinderEnseignement = async (id, exterieure = null) =>
+    dansTransaction(exterieure, async (transaction) => {
         const [enseignement] = await chargerAvecGroupes([id], transaction);
         if (!enseignement) throw new ErreurMetier("Enseignement introuvable", 404);
+        await refuserSiPlanifies([enseignement], transaction);
         if (enseignement.groupes.length < 2) throw new ErreurMetier("Cet enseignement ne concerne qu'un groupe");
 
         // Reste sur l'enseignement d'origine : le premier groupe qui suit sa composante

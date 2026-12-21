@@ -131,3 +131,36 @@ test('10. le fond du panneau de shared/couleurs.js est « ecran » ; un accent s
     assert.ok(verifierCouleur('#137D3F', 'accent').valide);
     assert.match(verifierCouleur('#8B0000', 'accent').message, /panneau sombre/);
 });
+
+// MOB-15b : deux pas du téléphone, texte courant à 17 px, scène des jeux dans la charte
+test('11. les pas du téléphone valent 4 et 12 px et ne sortent pas dans le site', () => {
+    const { espaces } = source.familles;
+    assert.equal(espaces['espace-0-5'].valeur, '0.25rem');
+    assert.equal(espaces['espace-1-5'].valeur, '0.75rem');
+    for (const nom of ['espace-0-5', 'espace-1-5']) {
+        assert.ok(!espaces[nom].site, `${nom} sans drapeau « site »`);
+        assert.ok(!nomsDuCss.includes(nom), `${nom} absent du CSS du site`);
+    }
+});
+
+test('12. le texte courant vaut 17 px et le texte à 12 px est réservé au téléphone', () => {
+    const { typographie } = source.familles;
+    assert.equal(typographie.texte.valeur, '1.0625rem');
+    assert.equal(typographie['texte-mini'].valeur, '0.75rem');
+    assert.ok(!Object.hasOwn(typographie['texte-mini'], 'site'));
+    assert.ok(!nomsDuCss.includes('texte-mini'));
+});
+
+test('13. chaque texte de la scène a sa paire à 4,5:1 sur chaque fond de la scène, hors du site', () => {
+    const scene = source.paires.scene.map(([texte, fond, seuil]) => `${texte} sur ${fond} à ${seuil}`);
+    for (const texte of ['blanc', 'scene-texte-attenue']) {
+        for (const fond of ['bleu-nuit', 'scene-collines', 'scene-nuages']) {
+            assert.ok(scene.includes(`${texte} sur ${fond} à 4.5`), `${texte} sur ${fond}`);
+        }
+    }
+    assert.ok(Object.values(source.familles.scene).every((j) => !j.site), 'scène hors du site');
+
+    const tropSombre = structuredClone(source);
+    tropSombre.familles.scene['scene-texte-attenue'].valeur = '#8A9AAB';
+    assert.match(controlerPaires(tropSombre).join('\n'), /scene : scene-texte-attenue sur scene-nuages donne .* sous 4\.5:1/);
+});

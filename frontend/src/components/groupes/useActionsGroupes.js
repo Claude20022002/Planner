@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { groupeAPI } from '../../services/api';
 import { useToast } from '../../contexts/ToastContext';
+import { messageErreurReferentiel } from '../../utils/erreurReferentiel';
 import { fetchAll } from '../../utils/fetchAll';
 import { exportToExcelLazy } from '../../utils/lazyExports';
 import { COLS_GROUPES } from '../../utils/exportColumns';
@@ -13,7 +14,7 @@ export default function useActionsGroupes({ t, filiere, filieres, filtre, anneeS
     const [aSupprimer, setASupprimer] = useState(null);
     const [importOuvert, setImportOuvert] = useState(false);
 
-    const erreur = (error) => toast.error(error.response?.data?.error || error.response?.data?.errors?.[0]?.message || error.message);
+    const erreur = (error) => toast.error(messageErreurReferentiel(error, t));
 
     const ouvrir = ({ groupe = null, parent = null } = {}) => {
         if (groupe) {

@@ -9,6 +9,20 @@
 export const DEVOIRS_ACTIFS = false;
 
 /**
+ * Devoirs avec rendu de fichier (COU-02). Éteint : les écrans du lot b restent dans le code
+ * mais ne s'affichent pas. Le serveur a son propre drapeau. Les allumer est un commit
+ * à part, à la mise en service. Passer à true pour montrer les écrans.
+ */
+export const DEVOIRS_FICHIER_ACTIFS = false;
+
+/**
+ * Justificatifs d'absence (VSC-03a) : l'étudiant dépose, la scolarité décide. Éteint : aucune entrée de menu,
+ * aucune page, aucun appel au serveur, qui a son propre drapeau (JUSTIFICATIFS_ACTIFS). Les deux s'ouvrent
+ * ensemble, jamais l'un sans l'autre, avec l'accord écrit du chef et la liste de contrôle d'activation.
+ */
+export const JUSTIFICATIFS_ACTIFS = false;
+
+/**
  * Contexte i18next des textes qui citent les devoirs : rend 'sansDevoirs' quand ils sont masqués,
  * undefined sinon. t('cle', { context: CONTEXTE_DEVOIRS }) lit alors 'cle_sansDevoirs' s'il existe,
  * et 'cle' sinon : seuls les textes qui parlent de devoirs ont besoin d'une variante.
@@ -34,10 +48,10 @@ export const QUIZ_DANS_L_APPLICATION = false;
 export const SURVEILLANCES_ACTIVES = false;
 
 /**
- * Annonces écrites par les enseignants à leurs classes (plan multi-établissements, lot EC-5). Décision
- * du chef de projet, le 20 octobre : pas d'annonces d'enseignant pour le moment, et pas d'entrée de menu.
- * Le code reste : le serveur ferme l'envoi par sa variable ANNONCES_ENSEIGNANTS_ACTIVES, et les deux se
- * rallument ensemble. Un responsable de filière écrit toujours à sa filière ; tous lisent leurs
- * annonces reçues. Passer à true pour rendre l'entrée « Annonces » du menu de l'enseignant.
+ * Annonces écrites par les enseignants à leurs classes (COU-12, visa du chef le 5 décembre 2026).
+ * L'entrée « Annonces » du menu enseignant est visible. Le serveur n'accepte l'envoi que si sa
+ * variable ANNONCES_ENSEIGNANTS_ACTIVES vaut « true ». Les deux se règlent ensemble à la mise en
+ * service, puis le site est reconstruit. Un responsable de filière voit le menu même si l'envoi
+ * est fermé. Tout le monde lit les annonces reçues.
  */
-export const ANNONCES_ENSEIGNANTS_ACTIVES = false;
+export const ANNONCES_ENSEIGNANTS_ACTIVES = true;

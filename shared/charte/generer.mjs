@@ -77,8 +77,11 @@ export const cssSite = (source) => {
 const TITRES = {
     couleurs: 'Couleurs', sombre: 'Mode sombre', applications: 'Teintes des applications (logos)', typographie: 'Typographie', espaces: 'Espaces et largeurs',
     rayons: 'Rayons', ombres: 'Ombres', mouvement: 'Mouvement',
-    statuts: 'Statuts des séances', lignes: 'Lignes des filières', panneau: 'Panneau des départs',
+    statuts: 'Statuts des séances', lignes: 'Lignes des filières', panneau: 'Panneau des départs', scene: 'Scène des jeux',
 };
+
+// Titres des listes de paires ; la scène des jeux est la même dans les deux thèmes (MOB-15b)
+const MODES_PAIRES = { clair: 'Clair', sombre: 'Sombre', scene: 'Scène des jeux (clair et sombre)' };
 
 const tableau = (entetes, lignes) => [
     `| ${entetes.join(' | ')} |`,
@@ -118,12 +121,15 @@ export const guide = (source) => {
         if (famille === 'panneau') {
             parties.push('Le panneau reste sombre, même en thème clair : fond `ecran`, cases `surface-sombre`, lettres `texte-sombre` et `texte-sombre-second`, cadre à la couleur de l\'école ou `bleu-nuit`. Seules ses couleurs propres sont ici.', '');
         }
+        if (famille === 'scene') {
+            parties.push('La scène des jeux est la même en clair et en sombre : ciel `bleu-nuit`, texte `blanc`. Seules ses couleurs propres sont ici. Avec les couleurs de l\'école, l\'application calcule la scène et garde 4,5:1 pour son texte.', '');
+        }
         parties.push(tableauFamille(famille, jetons));
     }
     parties.push('', '## Contrastes vérifiés', '', 'Seuils WCAG 2.2 : 4,5:1 pour le texte, 3:1 pour les traits, le focus et les composants. Le rapport est calculé sans arrondi ; il est arrondi ici pour la lecture.');
     const paires = pairesCalculees(source);
     for (const mode of Object.keys(source.paires)) {
-        parties.push('', `### ${mode === 'clair' ? 'Clair' : 'Sombre'}`, '', tableau(['Texte ou trait', 'Fond', 'Rapport', 'Seuil'],
+        parties.push('', `### ${MODES_PAIRES[mode] ?? mode}`, '', tableau(['Texte ou trait', 'Fond', 'Rapport', 'Seuil'],
             paires.filter((p) => p.mode === mode).map((p) => [`\`${p.texte}\``, `\`${p.fond}\``, `${rapportAffiche(p.rapport)}:1`, `${String(p.seuil).replace('.', ',')}:1`])));
     }
     parties.push('', '## Paires interdites', '', tableau(['Texte', 'Fond', 'Rapport', 'Pourquoi'],

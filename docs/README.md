@@ -18,7 +18,7 @@ Par où commencer, selon ce que vous venez faire. Tout ce qui est listé ici est
 |---|---|
 | [Vision à long terme](ecole/plan.txt) | Planner comme ERP modulaire pour les écoles d'Afrique. C'est une vision, pas un plan : ses choix de pile et de prix ne s'appliquent pas |
 | [PRODUCT.md](../PRODUCT.md) | Utilisateurs, usages, principes du produit (à mettre à jour, QUA-01) |
-| [DESIGN.md](../DESIGN.md) | Système visuel « panneau à volets » : couleurs, typographie, composants |
+| [DESIGN.md](../DESIGN.md) | Charte et règles d'interface |
 | [Étude de marché](etude-marche/README.md) | Concurrents, problèmes des établissements, arguments ; registre des propositions P-01 à P-83 (figé le 7 novembre) |
 | [Cahier des charges PACTE](ecole/Descriptif%20du%20projet%20PACTE%20-%203A-IIIA.pdf) | Le sujet d'origine ; aussi le [livrable 2](ecole/Livrable%202%20projet%20pacte.pdf) et les [remarques reçues](ecole/Remarques.pdf) |
 | Emploi du temps d'exemple | Les [données d'un mois réel](exemple_emploi_du_temps_donnee.yaml), sans nom de personne ; les PDF d'origine sont gardés hors du dépôt, qui est public (27 nov. 2026) |

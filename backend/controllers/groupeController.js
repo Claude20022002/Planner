@@ -4,6 +4,7 @@ import { getPaginationParams, createPaginationResponse } from "../utils/paginati
 import { pick } from "../utils/validationHelper.js";
 import { anneeDepuisNiveau } from "../config/referentiel.js";
 import { construireArbre, verifierParent } from "../services/planning/groupes.js";
+import { change, ecrireStructure, exigerNonPlanifiee, lignee } from "../services/planning/structurePlanifiee.js";
 import { accorder } from "../../shared/accords.js";
 
 /**
@@ -11,6 +12,19 @@ import { accorder } from "../../shared/accords.js";
  */
 
 const GROUPE_FIELDS = ["nom_groupe", "niveau", "effectif", "annee_scolaire", "id_filiere", "type_groupe", "id_groupe_parent", "annee"];
+// EDT-01 : tout sauf le nom est figé une fois des séances générées ; les trois derniers déplacent le groupe dans l'arbre
+const CHAMPS_STRUCTURE = ["niveau", "effectif", "annee_scolaire", "annee", "type_groupe", "id_groupe_parent", "id_filiere"];
+const CHAMPS_POSITION = ["type_groupe", "id_groupe_parent", "id_filiere"];
+
+/** Groupes touchés par un changement (EDT-01, § 5) : le groupe et ses sous-groupes ; s'il bouge, ses anciens et nouveaux parents. */
+const groupesTouches = async (groupe, data, transaction) => {
+    if (!change(groupe, data, CHAMPS_POSITION)) return lignee(groupe.id_groupe, { transaction });
+    const nouveauParent = "id_groupe_parent" in data ? data.id_groupe_parent : null;
+    return [
+        ...(await lignee(groupe.id_groupe, { ascendants: true, transaction })),
+        ...(await lignee(nouveauParent, { descendants: false, ascendants: true, transaction })),
+    ];
+};
 
 const INCLUDES = [
     { model: Filiere, as: "filiere" },
@@ -79,7 +93,11 @@ export const createGroupe = asyncHandler(async (req, res) => {
     const probleme = await verifierParent(data, data.id_groupe_parent);
     if (probleme) return res.status(400).json({ message: "Erreur de validation", error: probleme });
 
-    const { id_groupe } = await Groupe.create(data);
+    // Un sous-groupe nouveau sous un parent déjà planifié changerait sa structure (EDT-01)
+    const { id_groupe } = await ecrireStructure(async (transaction) => {
+        await exigerNonPlanifiee({ groupes: [data.id_groupe_parent] }, transaction);
+        return Groupe.create(data, { transaction });
+    });
     const groupe = await Groupe.findByPk(id_groupe, { include: INCLUDES });
 
     res.status(201).json({
@@ -107,7 +125,14 @@ export const updateGroupe = asyncHandler(async (req, res) => {
         if (probleme) return res.status(400).json({ message: "Erreur de validation", error: probleme });
     }
 
-    await groupe.update(data);
+    if (change(groupe, data, CHAMPS_STRUCTURE)) {
+        await ecrireStructure(async (transaction) => {
+            await exigerNonPlanifiee({ groupes: await groupesTouches(groupe, data, transaction) }, transaction);
+            await groupe.update(data, { transaction });
+        });
+    } else {
+        await groupe.update(data);
+    }
     const groupeAJour = await Groupe.findByPk(groupe.id_groupe, { include: INCLUDES });
 
     res.json({
@@ -121,24 +146,29 @@ export const deleteGroupe = asyncHandler(async (req, res) => {
     const groupe = await Groupe.findOne({ where: { id_groupe: req.params.id } });
     if (!groupe) return introuvable(res, req.params.id);
 
-    const [sousGroupes, seances, etudiants] = await Promise.all([
-        Groupe.count({ where: { id_groupe_parent: groupe.id_groupe } }),
-        Affectation.count({ where: { id_groupe: groupe.id_groupe } }),
-        Appartenir.count({ where: { id_groupe: groupe.id_groupe } }),
-    ]);
-    const raisons = [
-        sousGroupes && accorder(sousGroupes, "sous-groupe", "sous-groupes"),
-        seances && accorder(seances, "séance", "séances"),
-        etudiants && accorder(etudiants, "étudiant", "étudiants"),
-    ].filter(Boolean);
+    const raisons = await ecrireStructure(async (transaction) => {
+        // Séances générées, y compris par un enseignement mutualisé : la règle d'EDT-01 d'abord
+        await exigerNonPlanifiee({ groupes: [groupe.id_groupe] }, transaction);
+        const where = { id_groupe: groupe.id_groupe };
+        const [sousGroupes, seances, etudiants] = await Promise.all([
+            Groupe.count({ where: { id_groupe_parent: groupe.id_groupe }, transaction }),
+            Affectation.count({ where, transaction }),
+            Appartenir.count({ where, transaction }),
+        ]);
+        const refus = [
+            sousGroupes && accorder(sousGroupes, "sous-groupe", "sous-groupes"),
+            seances && accorder(seances, "séance", "séances"),
+            etudiants && accorder(etudiants, "étudiant", "étudiants"),
+        ].filter(Boolean);
+        if (!refus.length) await groupe.destroy({ transaction });
+        return refus;
+    });
     if (raisons.length) {
         return res.status(409).json({
             message: "Groupe utilisé",
             error: `Ce groupe a encore ${raisons.join(", ")} : déplacez-les avant de le supprimer`,
         });
     }
-
-    await groupe.destroy();
 
     res.json({
         message: "Groupe supprimé avec succès",

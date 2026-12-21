@@ -1,9 +1,13 @@
+import { creerCatalogueOle } from "../helpers/fichiers.js";
+import { creerDocx, creerPptx } from "../helpers/supports.js";
 import { TAILLE_MAX_DOCUMENT, TYPES_FICHIER_DOCUMENT, empreinte, verifierDocument } from "../../services/bibliotheque/fichiers.js";
 
 // Fichiers déposés dans la Bibliothèque (BIB-05, plan § 6.1 et § 10) : cinq formats, 20 Mo, signature
 const PDF = Buffer.from("%PDF-1.7\n%contenu de test\n");
 const ZIP = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x06, 0x00]);
-const OLE = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0x00, 0x00]);
+const OLE = creerCatalogueOle("doc");
+const DOCX_VALIDE = await creerDocx(["Document témoin"]);
+const PPTX_VALIDE = await creerPptx([["Présentation témoin"]]);
 const EXE = Buffer.from("MZ\x90\x00\x03\x00\x00\x00");
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const PPTX = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
@@ -24,10 +28,10 @@ describe("formats acceptés", () => {
 
     test.each([
         ["PDF", "application/pdf", PDF],
-        ["Word récent", DOCX, ZIP],
-        ["PowerPoint récent", PPTX, ZIP],
+        ["Word récent", DOCX, DOCX_VALIDE],
+        ["PowerPoint récent", PPTX, PPTX_VALIDE],
         ["Word 97-2003", "application/msword", OLE],
-        ["PowerPoint 97-2003", "application/vnd.ms-powerpoint", OLE],
+        ["PowerPoint 97-2003", "application/vnd.ms-powerpoint", creerCatalogueOle("ppt")],
     ])("%s accepté, avec son poids et son empreinte", (_, type, contenu) => {
         const fichier = verifierDocument({ contenu, type, nom: "support.bin" });
         expect(fichier).toMatchObject({ type_mime: type, taille: contenu.length, contenu, empreinte: empreinte(contenu) });
@@ -40,12 +44,11 @@ describe("formats acceptés", () => {
 
 describe("refus", () => {
     test.each([
-        ["une image", "image/png"],
         ["un tableur", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
         ["aucun type", undefined],
         ["un nom de propriété d'objet", "constructor"],
-    ])("%s : 415", (_, type) => {
-        expect(statut(() => verifierDocument({ contenu: PDF, type, nom: "a" })).status).toBe(415);
+    ])("%s : 400", (_, type) => {
+        expect(statut(() => verifierDocument({ contenu: PDF, type, nom: "a" })).status).toBe(400);
     });
 
     test("fichier vide : 400", () => {
@@ -64,10 +67,14 @@ describe("refus", () => {
         ["exécutable renommé en PDF", "application/pdf", EXE],
         ["PDF annoncé comme Word 97-2003", "application/msword", PDF],
         ["fichier OLE annoncé comme DOCX", DOCX, OLE],
+        ["archive ZIP générique annoncée comme DOCX", DOCX, ZIP],
+        ["PowerPoint annoncé comme DOCX", DOCX, PPTX_VALIDE],
+        ["Word binaire annoncé comme PowerPoint", "application/vnd.ms-powerpoint", OLE],
+        ["format connu hors de la liste", "image/png", PDF],
         ["PDF annoncé comme PowerPoint 97-2003", "application/vnd.ms-powerpoint", PDF],
-    ])("%s : 415", (_, type, contenu) => {
+    ])("%s : 400", (_, type, contenu) => {
         const erreur = statut(() => verifierDocument({ contenu, type, nom: "a" }));
-        expect(erreur).toEqual({ status: 415, message: "Le contenu du fichier ne correspond pas à son type" });
+        expect(erreur.status).toBe(400);
     });
 });
 

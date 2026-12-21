@@ -76,10 +76,12 @@ describe("Base neuve (aucun compte)", () => {
         }
     });
 
-    test("l'identité est neutre, sans logo, et ClassQuiz est éteint", async () => {
+    test("l'identité est neutre, sans logo, ClassQuiz et la Bibliothèque sont éteints", async () => {
         const [identite] = await lignes(sequelize, "SELECT * FROM ConfigurationEtablissement");
         expect(identite).toMatchObject({ id: 1, ...NEUTRE, logo: null, logo_type: null, logo_maj_le: null, expediteur_nom: null, adresse_reponse: null });
         expect(Number(identite.classquiz_actif)).toBe(0);
+        // La Bibliothèque s'ouvre école par école (0092) : fermée pour toute installation, sans exception
+        expect(Number(identite.bibliotheque_active)).toBe(0);
     });
 });
 

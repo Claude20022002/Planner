@@ -13,6 +13,7 @@ Statut : **décisions du chef de projet au § 7 ; l'ordre de travail suit `docs/
 | [mot-13-contraintes-declarees.md](mot-13-contraintes-declarees.md) | MOT-13 : l'école déclare ses contraintes à partir de six modèles, au lieu de régler les 498 paramètres |
 | [mot-03-validation.md](mot-03-validation.md) | MOT-03 : `requiert`, `borne` et `exclut` refusés avant le calcul, avec une phrase |
 | [mot-13b-solveur.md](mot-13b-solveur.md) | MOT-13b : le solveur tient les contraintes déclarées (`HardMediumSoftScore`, poids du profil, bilan hors du solveur, collège fictif) |
+| [mot-15-solveur-vendu.md](mot-15-solveur-vendu.md) | 5 déc. 2026 : le solveur vendu seul en API hébergée (MOT-15), benchmark public sur instances publiques (MOT-16), rubrique « Solveur » du site (VIT-28) ; étude et plan d'ensemble au visa du chef, sans code |
 
 Les fichiers JSON de `backend/services/moteur/catalogue/` font foi. Les pages de `catalogue/` en sont générées (`node scripts/catalogue-moteur-doc.mjs`), et un test échoue si elles ne sont plus à jour.
 

@@ -1,0 +1,32 @@
+---
+// Accueil (VIT-31) : la ligne « Vous êtes », entre l'ouverture et les applications. Quatre liens inchangés.
+import { chemin } from '../../i18n/langues.js';
+
+interface Props {
+  t: (cle: string) => any;
+  langue: string;
+}
+
+const { t, langue } = Astro.props;
+const roles = ['direction', 'scolarite', 'enseignants', 'etudiants'];
+---
+<section class="roles-ligne">
+  <nav class="roles" aria-label={t('ouverture.roles.intro')}>
+    <span>{t('ouverture.roles.intro')}</span>
+    <ul>
+      {roles.map((role) => <li><a href={chemin(langue, role)}>{t(`ouverture.roles.${role}`)}</a></li>)}
+    </ul>
+  </nav>
+</section>
+
+<style>
+  .roles-ligne { padding-block: var(--espace-4); padding-inline: var(--gouttiere); text-align: center; }
+  /* Une phrase qui coule : chaque rôle garde son point à sa suite, aucune ligne ne commence par « · » */
+  .roles { color: var(--gris-texte); line-height: 1.8; }
+  .roles ul { display: inline; margin: 0; padding: 0; }
+  .roles span { margin-inline-end: 0.4rem; white-space: nowrap; }
+  /* inline-block : la ligne peut se couper entre deux rôles (les <li> se suivent sans espace) */
+  .roles li { display: inline-block; white-space: nowrap; }
+  .roles li:not(:last-child)::after { content: '·' / ''; padding-inline: 0.5rem; }
+  .roles a { display: inline-block; min-block-size: 1.5rem; padding-block: 0.125rem; color: var(--bleu); font-weight: 500; }
+</style>

@@ -4,7 +4,9 @@
 // la carte « Sondages » déjà présente, elle n'est pas répétée (voir la fiche de session).
 import { MessageCircleQuestion } from 'lucide-react';
 import PageModule from '../../../components/applications/PageModule.astro';
+import Presentation from '../../../components/fonctions/Presentation.astro';
 import GrilleCartes from '../../../components/fonctions/GrilleCartes.astro';
+import CadreOrdinateur from '../../../components/socle/CadreOrdinateur.astro';
 import { traductions } from '../../../i18n/index.js';
 import { cheminsLangues } from '../../../i18n/langues.js';
 
@@ -13,8 +15,18 @@ export const getStaticPaths = cheminsLangues;
 const { lang } = Astro.params;
 const t = traductions(lang, 'cours-et-annonces');
 const nom = traductions(lang, 'modules')('noms.espaceDeCours');
+const langueCapture = lang === 'en' ? 'en' : 'fr';
+const supports = `/captures/supports-publies/${langueCapture}`;
+const sondage = t('supports.cartes')[0];
 ---
 <PageModule langue={lang} cle="espaceDeCours" titre={`${nom} · Planner`} description={t('entete.accroche')} accroche={t('entete.accroche')}>
-  <GrilleCartes id="supports" ton="gris" surtitre={t('supports.surtitre')} titre={t('supports.titre')} texte={t('supports.texte')}
-    cartes={t('supports.cartes')} icones={[MessageCircleQuestion]} />
+  <Presentation id="supports" ton="gris" surtitre={t('supports.surtitre')} titre={t('supports.titre')} texte={t('supports.texte')}>
+    <CadreOrdinateur
+      petite={{ src: `${supports}-720.webp`, largeur: 720 }}
+      grande={{ src: `${supports}-1440.webp`, largeur: 1440, hauteur: 900 }}
+      alt={t('supports.capture')}
+      tailles="(min-width: 900px) 40rem, 90vw"
+    />
+  </Presentation>
+  <GrilleCartes id="sondages" titre={sondage.titre} cartes={[sondage]} icones={[MessageCircleQuestion]} />
 </PageModule>

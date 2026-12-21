@@ -7,6 +7,8 @@ import Accroche from '../socle/Accroche.astro';
 import Apparition from '../socle/Apparition.astro';
 import BoutonPrincipal from '../socle/BoutonPrincipal.astro';
 import Logo from '../socle/Logo.astro';
+import textesIllustrations from '../illustrations/textes.json';
+import faireLePoint from '../illustrations/faire-le-point.svg?url';
 import { traductions } from '../../i18n/index.js';
 import { cheminContact } from '../../i18n/langues.js';
 
@@ -17,10 +19,12 @@ interface Props {
 
 const { t, langue } = Astro.props;
 const commun = traductions(langue, 'commun');
+const altPoint = (textesIllustrations[langue] ?? textesIllustrations.fr)['faire-le-point'];
 ---
 <Section id="contact" ton="sombre" etiquette="contact-titre">
   <Apparition>
     <div class="contenu">
+      <img class="illustration" src={faireLePoint} width="640" height="420" alt={altPoint} loading="lazy" decoding="async" />
       <Logo variante="icone" class="contact-logo" />
       <Titre id="contact-titre">{t('contact.titre')}</Titre>
       <Accroche>{t('contact.texte')}</Accroche>
@@ -31,5 +35,6 @@ const commun = traductions(langue, 'commun');
 
 <style>
   .contenu { display: grid; gap: var(--espace-3); justify-items: center; }
+  .illustration { inline-size: min(100%, 16rem); block-size: auto; }
   :global(.contact-logo) { inline-size: 5rem; border-radius: 1.1rem; box-shadow: 0 0 0 1px rgb(166 202 238 / 25%); }
 </style>

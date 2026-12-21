@@ -1,3 +1,4 @@
+import { DATE_SEANCE_ESSAI, decalerJour } from "./helpers/calendrierEssai.js";
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { Affectation, Appartenir, CoursComposante, Enseignement, EnseignementEnseignant, Groupe } from "../../models/index.js";
@@ -31,7 +32,7 @@ beforeAll(async () => {
     fixture = await createPlanningFixture({ admin });
     promo = fixture.groupe;
     await promo.update({ type_groupe: "promotion" });
-    const commun = { niveau: "3A", effectif: 12, annee_scolaire: "2026-2027", id_filiere: fixture.filiere.id_filiere };
+    const commun = { niveau: "3A", effectif: 12, annee_scolaire: fixture.groupe.annee_scolaire, id_filiere: fixture.filiere.id_filiere };
     td1 = await Groupe.create({ ...commun, nom_groupe: "TD1", id_groupe_parent: promo.id_groupe, type_groupe: "td" });
     td2 = await Groupe.create({ ...commun, nom_groupe: "TD2", id_groupe_parent: promo.id_groupe, type_groupe: "td" });
     tp1 = await Groupe.create({ ...commun, nom_groupe: "TP1", id_groupe_parent: td1.id_groupe, type_groupe: "tp" });
@@ -47,8 +48,8 @@ beforeAll(async () => {
     }
     // Séances à venir : TD1 par son enseignant ; TD2 par le remplaçant (sans service)
     const seance = { statut: "planifie", id_cours: fixture.cours.id_cours, id_salle: fixture.salle.id_salle, id_creneau: fixture.creneau.id_creneau, id_user_admin: admin.id_user };
-    await Affectation.create({ ...seance, date_seance: "2027-01-04", id_groupe: td1.id_groupe, id_user_enseignant: profTd1.id_user });
-    await Affectation.create({ ...seance, date_seance: "2027-01-11", id_groupe: td2.id_groupe, id_user_enseignant: remplacant.id_user });
+    await Affectation.create({ ...seance, date_seance: DATE_SEANCE_ESSAI, id_groupe: td1.id_groupe, id_user_enseignant: profTd1.id_user });
+    await Affectation.create({ ...seance, date_seance: decalerJour(DATE_SEANCE_ESSAI, 7), id_groupe: td2.id_groupe, id_user_enseignant: remplacant.id_user });
 });
 beforeEach(resetRateLimiters);
 afterAll(closeDatabase);
@@ -66,7 +67,7 @@ describe("Mes classes", () => {
                 effectif: 5,
                 sources: ["emploi_du_temps", "service"],
                 en_cours: false,
-                prochaine_seance: expect.objectContaining({ date: "2027-01-04", heure_debut: "09:00", heure_fin: "10:45", salle: fixture.salle.nom_salle }),
+                prochaine_seance: expect.objectContaining({ date: DATE_SEANCE_ESSAI, heure_debut: "09:00", heure_fin: "10:45", salle: fixture.salle.nom_salle }),
             }),
         ]);
     });
@@ -77,10 +78,10 @@ describe("Mes classes", () => {
     });
 
     test("séance du jour en cours : la classe passe en premier, marquée en cours", async () => {
-        const classes = await mesClasses(profTd1, { jour: "2027-01-04", heure: "09:30" });
+        const classes = await mesClasses(profTd1, { jour: DATE_SEANCE_ESSAI, heure: "09:30" });
         expect(classes[0]).toMatchObject({ nom_groupe: "TD1", en_cours: true });
         // Après la fin de la séance, elle n'est plus la prochaine
-        expect((await mesClasses(profTd1, { jour: "2027-01-04", heure: "11:00" }))[0].prochaine_seance).toBeNull();
+        expect((await mesClasses(profTd1, { jour: DATE_SEANCE_ESSAI, heure: "11:00" }))[0].prochaine_seance).toBeNull();
     });
 
     test("réservé aux enseignants", async () => {

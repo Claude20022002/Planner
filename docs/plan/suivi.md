@@ -6,6 +6,239 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 14 décembre 2026, 6 h 55 (coordinateur, nuit)
+
+**Fusionnées** : **#519** (coordination du 13 au soir, `e41341ab`) ; **#520** VSC-15, projets de filière (`d3d6f65f`, **migration 0117 à appliquer par le chef au déploiement**). Le conflit de #520 avec `main` (ligne VSC-15 du module) a été réuni par le coordinateur (`5952b226`). La grille d'interface du § 9 de VSC-15 reste à jouer, après fusion (le chef a demandé la fusion à CI verte) : le poste n'a pas eu 2 Go libres de la nuit.
+
+**VSC-15b** : plan relu et commité à la place de Codex (`9742ab22`, fiche `04b62efd`), **visé par le chef le 14 déc., 1 h 33**, avec les propositions du § 3 sauf Q4 : clôture des dépôts **30 jours** après le dernier jalon (`421d3bb1`). Étape 2 (0118, serveur, contrat, T-22) chez **Codex** sur `feat/vsc-15b-livrables-equipes` (`..\travaux-planner\vsc-15b-code`, à jour de `main`, `e253d236`). Un premier lancement (1 h 38) s'est arrêté sans coder : la consigne de mémoire était ambiguë ; relancé à 6 h 51.
+
+**Version C, avenant 6 (MOB-13)** : plan de la session de la version C **visé par le coordinateur** (S, sans migration ni serveur ni dépendance ; `6370d812`), questions 2, 6 et 10 tranchées par le chef (Wi-Fi comme aujourd'hui, libellés des rôles proposés, un seul créneau d'émulateur). Ajout du coordinateur : lot **13l** (copies de `cache/bibliotheque` effacées à la déconnexion). **Faits et relus** : 13h logos des tuiles (`3760a3e6`), 13j signature (`b7680b03`), 13i pièces sur données mobiles, reprise par `Range`, copies isolées par école et par compte et purgées (`93c4845b`, cinq écarts acceptés), 13l (`ba819714`) ; suite mobile verte (126 suites, 956 tests). **Reste 13k** (affiche des annonces) : son constat à l'émulateur attend un créneau, **« plus tard »** (chef) faute de mémoire ; le serveur de démo (port 5000) est arrêté.
+
+## État au 13 décembre 2026, 21 h 25 (coordinateur, soir)
+
+**Fusionnée** : **#518** (coordination de l'après-midi, `b4e612fd`), CI verte.
+
+**VSC-15, projets de filière** (`feat/vsc-15-projets-filiere`, locale, non poussée) : **lot du site accepté** (`6b7424f1`, fiche `8f8760b0`), relu, testé et commité par le coordinateur à la place de Codex. Il comprend la liste, le formulaire, la fiche imprimable, les pièces, la démo fictive et les parcours (13 sur 13 sur MySQL 8.4, après un correctif du parcours). La branche est **prête pour la PR**. Le chef appliquera la **migration 0117** au déploiement. Avant la fusion : la grille du § 9 des règles d'interface. Après #445 (R106) : la recette d'un compte qui n'a que la planification.
+
+**Version C** (`feat/mob-ab-c`, locale) : **13g accepté** (`8f97412f`, `35b9f599`, fiche `f8bf6517`). L'affiche et les pièces jointes d'un événement sont vues à l'émulateur (clair, sombre, 200 %), suite mobile verte (925 tests). L'affiche passe par le téléchargement authentifié : sur Android, `<Image>` part sans le jeton. La session a clos ; **l'avenant 6 (MOB-13) demande une session neuve** (prompt dans la fiche `2026-12-13-feat-mob-ab-c-4.md`). Il ajoute le lot **13k** (affiche des annonces, même défaut probable) et l'isolement de la copie gardée par école et par compte.
+
+**Poste** : émulateur arrêté ; Metro et le serveur de démo (5000) tournent encore, lancés par la session de la version C.
+
+## État au 13 décembre 2026, 20 h 16 (coordinateur, clôture)
+
+**Fusionnées** : **#515** proxy des dépôts BIB-07a (`1e0a2bab`, sans migration ; chemin natif éteint jusqu'à la recette du chef sur le trajet complet) ; **#517** filière de l'étudiant dans `GET /api/auth/me` (`a69d8092`) ; **#516** S1, affiche et pièces jointes d'un événement (`e2dc78b2`, **migration 0116 à appliquer par le chef**). Missions `bib-07a-proxy-depots` et S1 closes.
+
+**Version C** (`feat/mob-ab-c`, locale, non poussée) : 13a à 13f intégrés ; navigateur intégré fermé sur Planner ; pastille du Compte ; tuile Documents ; charte version 8 (`texte-mini`, `776cbc49`) ; **lot 12 fini** (échelle de la charte, 1 rem = 16 px, barre étroite : libellé de l'onglet actif seul), tête `9b7525fe` (fiche `docs/sessions/2026-12-13-feat-mob-ab-c-3.md`). Reste : 13g (écran de l'événement, contrat S1 sur `main`), puis l'avenant 6 ([MOB-13](missions/mob-13-logos-pieces-signature.md) : logos, pièces jointes sur données mobiles, signature), puis la recette de Cursor (360 dp à 200 % à revoir).
+
+**VSC-15, projets de filière** (`feat/vsc-15-projets-filiere`, locale) : plan visé par le chef (encadrant principal dès la V1, purge 90 jours après le dernier jalon sauf « garder », administration habilitée) ; **serveur accepté** (`b405319e`, migration 0117, 23 tests d'intégration). Reste : le lot du site (Codex), puis une PR. **VSC-15b** (livrables et équipes) ensuite, plan à écrire.
+
+**Poste** : avec l'émulateur, Metro et une suite de tests, la mémoire tombe à 0,4 Go et Android a redémarré deux fois : une seule suite lourde à la fois. **À voir** : Compte › Sur le web › Bibliothèque ouvre le serveur de démo en https.
+
+## État au 13 décembre 2026, 13 h 15 (coordinateur)
+
+**Fusionnée** : **#513** (coordination du 13 déc., `e230dc70`), CI verte.
+
+**Le chef a essayé la version C sur téléphone** : « encore plein de travail ». **Avenant 5 validé** (outil de questions) : barre Aujourd'hui · Planning · Scanner · Applications · Compte ; Études et Ressources dans une feuille Applications, comme Outlook ; un élément principal par écran ; le fond du site ; un bandeau d'alerte ([plan](../conception/application/mob-ab-c-avenant-5.md) sur `feat/mob-ab-c`, `b0ead9d6`, local). Une **session Claude neuve** code les lots 13a à 13d (prompt dans la [fiche](missions/mob-12-avenant-5.md)), **Codex** le lot 13e ; l'agent de Cursor fait la recette après. Émulateur `hestim_pixel`, serveur de démo et Metro tournent pour que le chef voie chaque modification.
+
+**Codex** : lancé à 13 h 13 sur le plan court du proxy des dépôts ([fiche](missions/bib-07a-proxy-depots.md)), puis le lot 13e. **Whissy** : a continué la version A le 12 au soir ; rappel de #507 sur #471, avec l'accord du chef. **Protection de `main`** : accordée par le chef, il l'active ; `CODEOWNERS` ajouté ici.
+
+**Ménage** : dossiers retirés après vérification des jonctions : `codes-refus`, `bib-07a-delai-lecture`, `bib-07a-document-refuse`, `edt-02-horaires-saisonniers`.
+
+## État au 13 décembre 2026, 12 h 27 (coordinateur, clôture)
+
+**Fusionnées le 12 déc. au soir, CI verte** : **#509** (missions de l'équipe mobile, `f83dd6e2`), **#510** (BIB-07a, document refusé : 404 sans lien signé, `6aff26f3`), **#391** (EDT-02a, horaires saisonniers, `99ca6fec`), **#512** (MOB-12, codes des refus du serveur, 29 codes, `c10bb7f4`), **#511** (BIB-07a, délai de lecture des dépôts : 408 après 120 s sans progrès ou 600 s, `7479c7c5`). Le chemin natif reste éteint.
+
+**Version C** (#457, `dd7cf94b`, poussée, CI verte, brouillon) : lots 3 à 9 de l'audit relus et acceptés, retouches comprises ; codes de refus branchés (`83bbbc1a`) ; « Déclarer ce téléphone » proposé seulement si le compte est lié à un autre téléphone (`05734110`). Aucun essai sur téléphone. **La session de la version C s'est arrêtée** : le lot 12 attend l'essai du chef.
+
+**Alexis** : signal donné sur #508 (partir de `5e817877`, fichiers partagés à lui). **Whissy** : mission sur #507. **Ami du chef** : #391 fusionnée, lot 2 (EDT-03) à lancer par le chef. **Codex** : libre. **Agent de Cursor** : à son retour, recette de la version C.
+
+**Au chef** : l'essai de la version C sur téléphone ; deux questions : la protection de `main` (jeu de règles proposé) et le correctif du proxy (Nginx garde le corps entier : à régler avant d'activer le chemin natif).
+
+## État au 12 décembre 2026, 14 h 44 (coordinateur)
+
+**L'application mobile, à quatre en parallèle**, sans fichier commun :
+
+| Qui | Quoi | Fiche |
+|---|---|---|
+| session de la version C | lots 7 à 9 et 12 de l'audit ; lots 3 à 6 commités en local (`90d80d7f`), à relire et à pousser | [MOB-12](missions/mob-12-finir-version-c.md) |
+| **Alexis** | #437, puis le rôle enseignant (MOB-02), puis l'appel sans réseau (MOB-08) ; la version B s'arrête | [MOB-02, MOB-08](missions/mob-02-mob-08-enseignant.md) |
+| **Whissy** | la construction pour Android (MOB-03), l'essai sur téléphone (MOB-01), le retour sur une séance ; la version A s'arrête là où elle est | [fonctions](missions/mob-whissy-fonctions.md) |
+| **Codex** | G6-9, document refusé, puis le délai de lecture (plan visé) | [délai](missions/bib-07a-delai-lecture.md) |
+
+**Agent de Cursor**, à son retour : recette de la version C, puis accessibilité du site ([fiche](missions/cursor-recette-et-accessibilite.md)). **RLufwa** : #504 et #505, puis contribution continue.
+
+**Au chef** : remettre le dépôt en public, puis la protection de `main` ; envoyer #391 et `feat/mob-ab-c`.
+
+## État au 12 décembre 2026, 14 h 01 (coordinateur)
+
+**Décisions du chef** : studio comme nOS dans le style de Planner ; un report s'accompagne d'une autre disponibilité ; réajustement (E7) avant « À placer » et le verrou (E5) ; code moderne et OWASP pour tous ; tickets (RES-01) au plan seulement ([decisions.md](decisions.md)).
+
+**RLufwa** : contribution continue ([fiche](missions/rlufwa-contribution-continue.md)), prompt à remettre par le chef. D'abord #504 et #505.
+
+**Codex** : lancé à 13 h 57 sur G6-9, puis le document refusé (`lienNatif`), puis le plan du délai de lecture.
+
+**Version C** (#457) : lots 3 à 5 commités en local (`975ff20f`), à relire ; lots 6 à 8 en cours. `mobile/__tests__/barre-onglets.test.js` porte une modification d'auteur inconnu, non commitée.
+
+**Ami du chef** (#391) : `main` fusionné et avis en lot commités en local (`dff019b9`), relus : bon. Reste la fiche de session, l'envoi par le chef et la CI.
+
+**Dépôt privé**, constaté ce jour : `main` n'est pas protégée par GitHub et les minutes de CI sont comptées.
+
+**Avancement** (compté dans ce tableau, en nombre de fonctions) : 48 fonctions fusionnées sur 190 à faire sans date reportée, soit **25 %** ; environ 19 % en pondérant par la taille. Ce qui existait avant ce tableau n'y est pas compté.
+
+## État au 12 décembre 2026, 13 h 25 (coordinateur)
+
+**Version C** (#457, `2ac7990a`, poussée) : lot 2, fusion de `main` et du lot 10 **relus, acceptés**. Deux corrections avant le lot 3 : les trois erreurs ESLint (la CI mobile s'arrête au lint, ses tests sont sautés) et la vue Mois (un jour férié ou de vacances cache l'examen et les séances). Les lots 3 à 9 suivent.
+
+**RLufwa** : **#504** (IAG-02, huit points) et **#505** (écran du studio, EDT-09, cinq points) relues : **à corriger**, puis au chef. Détail en commentaire sur chaque PR.
+
+**Codex** : signal de **G6-9 donné** ; ensuite le correctif `fix/bib-07a-document-refuse`, puis le plan du délai de lecture.
+
+**Au chef** : pourquoi la maquette du studio a été écartée (EDT-09, question 31) ; réarrangement avant ou après « À placer » (question 35) ; puis les visas d'IAG-02, d'EDT-09 (écran) et de MOT-13c.
+
+## État au 12 décembre 2026, 12 h 29 (coordinateur)
+
+**Fusionnées** : **#501** (textes de VSC-03a, `ffa70578`) et **#502** (coordination du matin, `4be59141`), CI verte.
+
+**Version C** (#457) : **personne ne la tient**, session Claude à ouvrir par le chef ([fiche](missions/mob-12-finir-version-c.md), étapes réécrites). Le lot 2 reste non commité. La fusion de `main` et du lot 10 est essayée : deux conflits résolus, tests verts.
+
+**Relues** : **#500** (lot 10, `96b4dc97`) : prête, s'intègre en local dans C, pas sur GitHub. **#437** (ADM-01 lot b, `55482080`) : les cinq points du 10 déc. sont corrigés, **un point de la même famille reste** (les imports d'enseignants et d'étudiants changent le rôle d'un compte géré). **#391** (EDT-02a, `df36c3b4`) : verte depuis le 8 déc., points du 6 déc. corrigés ; reste `main` à fusionner et l'écriture des avis.
+
+**Ami du chef** : #391 à finir, puis EDT-03 ([fiche](missions/edt-02a-edt-03-ami-du-chef.md)). **Codex** : plan court du délai de lecture des dépôts ([fiche](missions/bib-07a-delai-lecture.md)), puis G6-9 au signal, après la fusion dans C. **RLufwa** : IAG-02 puis EDT-09, rien de poussé. **ADM-03b** : session à ouvrir par le chef.
+
+**Au chef** : ouvrir la session de la version C ; le plan du délai de lecture, puis l'activation du stockage interne ; les visas d'IAG-02, d'EDT-09 (écran) et de MOT-13c.
+
+## État au 12 décembre 2026, 10 h 50 (coordinateur, clôture)
+
+**Cap du chef** : finir l'application mobile (version C, étudiant), puis la planification avec l'IA. **Version B en pause** (Alexis prévenu dans #450) ; Whissy continue la version A.
+
+**Fusionnées ce matin** : #498 (BIB-07a), **#495** (UIX-15, `f5602fb8`), **#499** (VSC-03a, lecture du fichier, `24c465eb`), **#467** (conception du studio, corrections visées par le chef, `30af516d`).
+
+**Relue, prête** : **#501** (VSC-03a, textes, `f4d39dfc`), à fusionner à CI verte.
+
+**À relire** : **#500** (lot 10, Codex, `75455c00`, vers `feat/mob-ab-c` : ne pas la fusionner sur GitHub) ; **#437** (correctifs de sécurité d'Alexis, 11 déc.).
+
+**En cours** : version C (#457), lots 2 à 9 de l'audit, session Claude à ouvrir par le chef ([fiche](missions/mob-12-finir-version-c.md)) ; ADM-03b, plan à écrire, session à rouvrir ; **RLufwa** : IAG-02 puis EDT-09, conception seule ([fiche](missions/iag-02-edt-09-planification-assistee.md)).
+
+**Au chef** : visas d'IAG-02, de l'écran du studio (EDT-09), de MOT-13c et des questions de #450 ; activation du stockage interne des supports, après un délai de lecture des envois.
+
+## État au 12 décembre 2026, 9 h 47 (coordinateur)
+
+**La version C est l'application mobile** (chef). **Fusionnée** : **#498** (BIB-07a, `4fdd75d9`) ; le chemin natif reste éteint, l'activation est au chef (délai de lecture d'un envoi à régler avant).
+
+**En cours** : **version C** (#457) : lot 1 de l'audit fait et relu, lot 2 commencé et non commité ; l'agent de Cursor est arrêté jusqu'au 14 déc. environ, une session Claude neuve reprend ([fiche](missions/mob-12-finir-version-c.md)). **Codex** : lot 10 (`deb2098d`, écran de dépôt non commité). **ADM-03b** : rien de commité, session à rouvrir par le chef.
+
+**À pousser par le chef** : `fix/vsc-03a-lecture-fichier` (relue, prête), `feat/uix-15-accueil-applications` (#495, corrections faites, `71df7fcf`). Ensuite `fix/vsc-03a-textes` (relue, à remettre sur `main`).
+
+## État au 12 décembre 2026, 0 h 29 (coordinateur)
+
+**Fusionnée** : **#497** (coordination du 11 déc. au soir, `0700aaea`).
+
+**Ouvertes** : **#495** (UIX-15, Codex dans VS Code) : relue à 1 h 16 (`d04ac6c7`) : à corriger (fusion de `main`, fichier de parcours à 319 lignes) ; le poids se mesure, EP-19 ne borne que le site vitrine (548 Ko, en baisse). **#498** (BIB-07a) : CI rouge sur le parcours `espaceCours` (repli dans le même onglet au lieu d'un nouvel onglet) ; renvoyée à la session BIB-07a. Codex : lot 10 de l'audit MOB-15 ensuite (`feat/mob-ab-c-absences`).
+
+**En cours** : **BIB-07a** (session Claude) : étapes 1 à 3 et reprise du téléchargement relues, conformes ; question 8 tranchée par le chef (2 dépôts natifs en cours au plus), avenant visé (`f5d14b3e`), borne codée et relue (`cd7dbfcd`) : **branche prête, PR à ouvrir par le chef** (`953f302c`). **Priorité du chef (0 h 50) : finir la version C côté étudiant, le reste ensuite.** **Cursor** (#457) : liens de l'école faits et relus ; relancé à 0 h 48 sur les lots 1 à 10 de l'audit MOB-15, puis G11-7 et le lot 12 (le lot 11, l'arabe, attend une personne qui parle arabe). **ADM-03b** (lot 6 de MOB-13) : session Claude ouverte par le chef, plan seul, au chef. **Ami du chef** : `fix/vsc-03a-lecture-fichier`, puis `fix/vsc-03a-textes`. **Fahd** : VIT-09e puis VIT-32. **Alexis** : date limite **aujourd'hui à midi** ; la reprise de ses branches par Codex attend la fin de C (étudiant). **Whissy** : rien depuis le 10 déc.
+
+## État au 11 décembre 2026, 23 h 35 (coordinateur, clôture de la session du soir)
+
+**Fusionnées le 11 déc. au soir**, chacune en un seul commit, CI verte : #490 (S6, 400), #489 (avenant SQLCipher, visé en principe), #491 (clôture de QUA-17d), #484 (coordination du matin), **#493** (audit MOB-15, `4edd3fd0`), **#494** (MOB-15b, charte du téléphone, `8b1173e4`), **#492** (arabe hors du sélecteur et tests unitaires du site en CI, `5254f096`), **#496** (recette de VSC-03a, `b79b7aca`). #483 fermée.
+
+**Ouvertes** : **#495** (UIX-15, Codex, plan validé par le chef) : à relire, poids à examiner. Cette coordination : `doc/coordination-2026-12-11-soir`.
+
+**En cours** : **BIB-07a** (session Claude) : étape 3 et reprise du téléchargement sur le site ; commit à part pour OPTIONS dans les Caddyfile, à relire. **Cursor** (#457) : section 14 (liens de l'école) visée à 23 h 35, puis lots 1 à 11 de l'audit, puis lots 2 (G11-7) et 12. **Ami du chef** : D-1 et D-2 (`fix/vsc-03a-lecture-fichier`), puis textes du § 11.2. **Fahd** : VIT-09e (Codex a essayé ses logos dans UIX-15 : pas de `-petit`, commentaires d'un autre éditeur à nettoyer) puis VIT-32. **Alexis** : date limite le **12 déc. à midi**. **Whissy** : rien depuis le 10 déc.
+
+## État au 11 décembre 2026, 19 h 04 (coordinateur, session du soir)
+
+**Fusionnées le 11 déc. au soir**, chacune en un seul commit, CI verte : **#490** (S6, type de fichier refusé = 400, Codex, `d6a3aaa6`), **#489** (MOB-08, avenant `expo-sqlite` avec SQLCipher, **visé en principe par le chef**, `6a11b200`), **#491** (clôture de QUA-17d, `7c644550`), **#484** (coordination du matin, `acd5f91b`). **#483** fermée sans fusion (plans déjà sur `main`, dans leur version validée). **QUA-16, QUA-17 et QUA-17d : fait** ; leur mission est close.
+
+**Ouvertes** : **#492** (arabe hors du sélecteur et tests unitaires du site en CI, ami du chef) : relue, mais « Build Frontend » rouge sur un défaut ancien que la nouvelle étape révèle (`choixMarque.test.js` hache `favicon.svg` en CRLF ; en CI le fichier est en LF) ; correctif visé, à pousser par l'ami. **#493** (audit MOB-15) et **#494** (MOB-15b, charte du téléphone) : relues, prêtes, fusion à CI verte.
+
+**En cours** : **Codex** : BIB-07a, plan **visé par le chef** (questions 1, 5, 6, 7 comme proposé), code lancé à 18 h 27 sans éditeur. **Cursor** (#457) : rapprochement avec `main` (ses `LigneAbsence.jsx` et `Diagrammes.jsx` vont dans `mobile/src/etudes/`), envoi réel d'un justificatif, liens de l'école, puis les lots 1 à 11 de MOB-15 ; lot 12 après #494. **Ami du chef** : favicon de #492, puis textes de `mobile/src/justificatifs/textes.js` (§ 11.2 de l'audit, `fix/vsc-03a-textes`), puis **recette de bout en bout de VSC-03a** (`test/vsc-03a-recette`, sans code). **Fahd** : VIT-09e puis VIT-32. **Alexis** : date limite le 12 déc. à midi. **Whissy** : rien depuis le 10 déc.
+
+## État au 11 décembre 2026, 18 h 30 (coordinateur, clôture de la session du matin)
+
+**Fusionnées le 11 déc.**, chacune en un seul commit, CI verte : **#480** (S3, liens HTTPS de l'école, 0114, `6011a864`), **#482** (QUA-16, `8aafa2da`), **#485** (QUA-17, `5331dd22`), **#488** (VSC-03a lot 2, téléphone, `767158f8`), **#487** (VSC-03a lot 3, site, `d1a199f4`), **#486** (QUA-17d, skills `protection-donnees` et `juridique`, `1bd460dc`). La fonction des justificatifs est sur `main`, **éteinte**.
+
+**Ouvertes, à relire ou fusionner** : **#490** (S6, type de fichier refusé = 400, Codex, relu : prêt, fusion à CI verte) ; **#491** (QUA-17d, clôture) ; **#489** (MOB-08, avenant `expo-sqlite` avec SQLCipher : dépendance, au chef) ; **#484** (cette coordination) ; **#483** (plans des lots 2 et 3, déjà portés par #487 et #488 : à fermer ou fusionner).
+
+**En cours** : **Cursor** (version C, #457) : rapprochement de M5 avec le socle de #488 (garder `main` pour `mobile/src/justificatifs/**`), refaire l'envoi d'un justificatif (il n'atteignait pas le serveur), puis les liens de l'école. **Codex** : BIB-07a, plan coupé (`b8ae065e`), questions 1, 5, 6, 7 **au chef**. **Ami du chef** : `fix/uix-arabe-hors-selecteur` (plan `a600225e` visé : `ar` hors du sélecteur, tests unitaires du site dans la CI). **MOB-15** (session Claude) : audit de design de la version C, plan `cbd41dc5` visé avec quatre ajouts. **Fahd** : VIT-09e (ses logos remplacent ceux de VIT-09d, 20 + 4 nouveaux, `-petit` à dessiner par lui) puis VIT-32 (avatars sur la vitrine) ; message envoyé par le chef.
+
+**Alexis** : date limite le **12 déc. à midi** ; rien poussé depuis le 9 déc. Ensuite, Codex reprend ses branches sans les réécrire. **Whissy** (#471) : rien depuis le 10 déc., 12 h 19.
+
+## État au 11 décembre 2026, 1 h (coordinateur)
+
+**Fusionnées depuis le 10 déc. au soir** : #461, #464 (DOC-03 lot 1, 0113), #475 (plan VSC-03a), #384 (MOB-09, après l'essai en mode avion), #474 (coordination, skill `securite-droits`), #477 (avatars 3D de Fahd, `.blend` gardés : décision du chef), **#473** (QUA-15), **#479** (S6). Les PR dont des commits portent une ligne de co-auteur Claude se fusionnent en un seul commit au message propre.
+
+**Plans validés par le chef le 10 déc.** : VSC-03a (0115), S6, S3 (0114). Visas du coordinateur : plan B de la version C, section M4.
+
+**Ouvertes** : **#478** (VSC-03a lot 1, ami du chef) : relue, corrigée, CI verte ; il reste à fusionner `main` et à passer à 400 les refus de contenu (réponse 3 du chef pour S6), puis fusion. **#480** (S3, Codex) : **rouge**, la Bibliothèque d'une seconde école répond 503 ; correctif demandé, toute la suite d'intégration à lancer. **#457** (version C, Cursor) : verte ; M4 en cours, puis M5 et les liens de l'école ; fusion en un seul commit à la fin.
+
+**Alexis** : date limite le **12 déc. à midi** (MOB-02 lot 2, MOB-08 natif, correctifs de #437) ; ensuite, Codex reprend ses branches sans les réécrire. **IAG-02** reste en attente.
+
+**11 déc., 1 h 10** (coordinateur) : **M4 de la version C relu, prêt** (`24c487f6`, écart « Ouvrir sans fichier » accepté ; Metro à relancer avec `--clear`). **#480** : cause trouvée (le test reposait sur le cache `identite()` partagé entre écoles), correctif envoyé à Codex. **Chef** : PRD par rôle, app flow, design brief, feuille de route et plan de conformité (loi 09-08, RGPD, ASVS niveau 2) à écrire par une **session Claude neuve** (QUA-16 et QUA-17, [fiche](missions/qua-16-17-prd-conformite.md)).
+
+**11 déc., 3 h 30** (coordinateur) : **#481** (coordination) et **#478** (VSC-03a lot 1, 0115) **fusionnées**, chacune en un seul commit, CI verte. **#480** (S3) : correctif de Codex (`5b288b89`, fiche `50c603f5`) prêt, à pousser par le chef (Codex est sans réseau ; poussée refusée au coordinateur par le contrôle des permissions). **Version C** : M4 prêt (CI verte) ; M5 lancé, plan d'abord. **BIB-07** : plan de Codex (`eae68772`, non poussé) au chef. **Mémoire du poste** : 115 Mo libres pendant les tests de l'ami du chef ; les suites d'intégration locales ne sont pas probantes, la CI fait foi.
+
+**11 déc., 10 h 15** (coordinateur, après le redémarrage du poste) : **#480** (S3) poussée par le chef (`50c603f5`), CI en cours, fusion à CI verte. **#482** (QUA-16) ouverte : plan validé par le chef, cinq documents écrits, contenu à relire. **QUA-17** : plan validé par le chef, documents à écrire. **#483** (plans des lots 2 et 3 de VSC-03a, session de l'ami du chef, Sonnet 5.5) : lot 2 confirmé à Cursor (M5), le plan sert de référence ; lot 3 au chef. **M5 de la version C visé** avec sept ajouts. **Metro** : le surveillant expirait (240 s) sur le poste surchargé ; à relancer après le redémarrage. **BIB-07** : plan de Codex au chef (non poussé).
+## État au 10 décembre 2026, soir (coordinateur)
+
+**Mandat élargi** (chef, 10 déc. au soir) : le coordinateur reprend tout le projet. **Ordre : D (mobile), puis B (ADM-01, rôles et droits, un portail par rôle). C en pause** ; ses PR déjà codées se finissent. **A : pas pour l'instant.** Fusion par le coordinateur d'une PR relue « prête », CI verte, sans conflit ; migration ou droits sans visa : au chef ([decisions.md](decisions.md), 10 déc.).
+
+**Fusionnées** : #456 (coordination du 9 déc.) ; #461 (plan DOC-03, visé) ; **#464** (DOC-03 lot 1, 0113, `8377af33`, en un seul commit) ; **#475** (plan VSC-03a, `9ec11a4b`) ; **#384** (MOB-09, pdf.js dans l'application, `506cfe23`, en un seul commit, après l'essai en mode avion sur l'émulateur) ; **#435** (ADM-01, douze rôles, migration 0112 : `3fef053c`, CI verte). **Remises à jour de `main` et poussées** (sans réécriture) : #435 (ADM-01, douze rôles, `323f6398`), #384 (MOB-09, `3139eab0`, `expo-asset` en SDK 58, mobile 182/182). **Ouverte** : #473 (QUA-15, poussée pour Codex, qui est sans réseau).
+
+**Sécurité** : #435 tient seule. **#437 est bloquante** : trois défauts importants, dont un retrait de responsable de filière qui laisse les droits ; détail sur la PR. Nouveau skill `securite-droits`.
+
+**Application C vue sur l'émulateur** (`hestim_pixel`, démo fictive) : connexion, Aujourd'hui, Planning (semaine), Études, Ressources, sans défaut bloquant. **Défaut** : « À venir » montre deux fois l'examen du 14 déc. (13 h 30, G-Salle Polyvalente), une fois sous le nom « Examen écrit : … », une fois sous le nom du cours. À corriger dans C (session de la version C).
+
+**Alexis** : aucun commit depuis le 9 déc., 8 h 49. Il tient le lot 2 (MOB-02), le lot 3 (MOB-08 natif) et ADM-01. Une date de reprise est à fixer par le chef (question 17 de MOB-13).
+
+## État au 9 décembre 2026 (coordinateur)
+
+**10 déc., 0 h** (coordinateur) : **#472** (SDK 58) **fusionnée** par le chef (`06dc43a1`) ; son essai sur émulateur ou téléphone se fait sur `main` par la session de la version C (chef). **#470** (MOB-06) **fusionnée** (`5d6a4ad8`, 9 déc. 23 h 53). Le chef : **finir toute la version C** (données fictives et données du chef), chaque écran suivi sur l'émulateur et sur son téléphone. **MOB-14** ouverte : instance de démonstration du mobile sur le VPS, à part de la production (chef) ; plan par une session Claude neuve, au chef. #450 (Alexis) sans commit depuis le 9 déc., 8 h 49 : ses messages de 22 h 10 et 22 h 18 attendent d'être transmis.
+
+**9 déc., 22 h 50** (coordinateur) : **#472** (SDK 58) et **#470** (MOB-06, préchargement, socle) ouvertes par la session de la version C ; #469 : le chef la fusionne (le parcours de démonstration tournait encore à 22 h 45). **Version A (MOB-12a, #471) : plan validé** ; Whissy gère désormais elle-même sa branche et ses plans, la coordination ne vérifie que ce qui entre sur `main` (chef).
+
+**9 déc., 22 h 35** (coordinateur) : **le coordinateur ne coordonne plus que le mobile** (chef). Préalable au socle : `main` en **SDK Expo 58**, PR à part, par la session de la version C ; puis le socle (lot 2 d'Alexis, lot 1 de C). Les écrans d'enseignant de C viennent après l'étudiant ; Alexis prépare son socle en parallèle. **Codex indisponible** : QUA-15 et IAG-02 restent dans sa boîte, non lancées ; leur suivi est hors du mandat du coordinateur pour le moment.
+
+**9 déc., 22 h 15** (coordinateur) : **le mobile d'abord.** Le plan **MOB-13** « Finir l'application mobile » est **validé par le chef** (#469, avenant 1 : données suivies depuis Odoo en continu pendant le pilote) ; il fusionne dès sa CI verte. Répartition ([fiche](missions/mob-13-finir-application.md)) : Alexis, lot 0 (#450 à corriger), puis lots 2 et 3 et la version B ; Whissy, MOB-09, MOB-01 et la version A ; la session de la version C (MOB-12), lots 1 et 5 et la version C ; **deux sessions Claude neuves**, à ouvrir par le chef : **VSC-03a** (justificatifs d'absence) et **ADM-03b** (synchronisation avec Odoo), plans au chef. **IAG-02** : mission déposée chez Codex (conception seule), après le plan court de QUA-15. #467 attend toujours le visa du chef.
+
+**9 déc.** (coordinateur) : **le chef suit les six recommandations** ([decisions.md](decisions.md), 9 déc.). #452 (EDT-06) fusionne (0111) ; pile ADM-01 : accord de principe (0112), #435 fusionne `main` d'abord ; PLA-03b reprend la branche du 15 nov., #446 reste un relevé ; MOB-02 à Alexis (#450) ; #448 reportée après le pilote ; **QUA-15 à Codex** (déposée le 9 déc., lancée le 10 déc.). Aucun commit nouveau sur les PR depuis la nuit ; #452 toujours à `4752c039`, la tête relue, six contrôles requis verts.
+
+**Nuit du 8 au 9 déc.** (coordinateur) : **#455** (coordination) fusionnée par le chef à 20 h 08, CI requise verte. **Relu**. ADM-01 : les trois correctifs d'Alexis tiennent (`conditionPortee` exige le droit, `49c4657f` ; 400 au lieu de 500, `23712aaa` ; droit `devoirs.ecrire`, `5bafbbc2`). Restent `origin/main` à fusionner dans #435 (CI rouge de l'ancien `main`) et la pile à remettre sur sa nouvelle tête ; la migration 0112 et la pile restent au chef. **#452 (EDT-06) prête** : fusion au chef (migration 0111, visée avec le plan). **#450 (MOB-02) au chef** : plan juste, à compléter par le skill `conception-mobile` ; MOB-02 figure aussi dans la liste de l'agent de Whissy. **#446 (PLA-03b) au chef** : il contredit le plan validé le 15 nov. (C-1 réintroduite) ; la branche locale `feat/pla-03b-schema-depart`, jamais poussée, porte ce plan, deux étapes sur quatre et dix fichiers non commités. **#447 prête** dès que sa CI est verte (`main` à fusionner). **#448 au chef** (plans VIT-16 et VIT-02 non validés, code écrit avant). **#426** toujours en conflit, sans commit depuis le 7 déc. ; rappel sur #422. **Skills** : `audit-vitrine` cité dans les fiches VIT-30 et VIT-16 ; le bloc D et UIX-10h n'ont pas encore de fiche : `conception-mobile` y sera cité à leur écriture. **Dette** : fiche QUA-15 proposée (`missions/qua-15-tests-dates-memoire.md`) : la séance du jeu d'essai (4 janv. 2027) fera tomber la suite d'intégration dès le 5 janv. ; la fuite de mémoire reste contournée par les lots de #434. Agent au chef.
+
+**Fusions du 8 déc. au soir** (même règle) : #451 (skills d'interface : `conception-mobile`, `audit-vitrine`, six skills d'Expo et un de Callstack), #454 (**VIT-31**, la première section de l'accueil, phrases validées par le chef ; mission close) et #453 (coordination). **#426 (VIT-30) est en conflit** depuis VIT-31, dans `vitrine/tests/accueil.test.js` : garder les deux côtés, résolution donnée sur #422 ; EDT-06 reste d'abord. **Nettoyage des branches et des dossiers** (chef) : voir `decisions.md`, 8 déc.
+
+**Fusions du 8 déc.** (coordinateur, mandat permanent du chef ; CI requise verte et aucun conflit à chaque fois) : #449 (dates du test de la marge relatives au jour : `main` redevient verte), #443 (coordination), #436 (MOT-13c, conception), #381 (EDT-09, conception) et #382 (IAG-02, conception). **Les trois conceptions entrent comme documents : la fusion n'est pas un visa.** Leur ligne « Validé » reste vide et aucun code ne commence avant le visa du chef. Restent ouverts : les questions 1, 5 et 7 de MOT-13c, et la demande d'EDT-09 relayée à RLufwa (captures du chef, étude 20 de #447).
+
+**Avant les fusions, le 7 déc. au soir** : aucune fusion. **`main` était rouge sur « Test Backend »** (lot 3) depuis le 8 déc. : `margeActivation.test.js` écrivait une date d'effet en dur (2026-12-07), passée depuis ; toutes les PR tombent dessus (#443, #447, #448). Correctif de test seul, relancé en local sur MySQL 8.4.13 (7 sur 7 ; l'ancien test échoue 2 fois sur 7) : `fix/mot-14-marge-date` (`45867e98`), **à pousser par le chef**, puis à fusionner avant toute autre PR.
+
+**Relu** : #436 (MOT-13c, conception) **au chef** ; la pile ADM-01 (#435, #437, #438 à #441, #444, #445) **au chef**, deux corrections demandées à Alexis (`conditionPortee` sans droit ; création et suppression d'un devoir gardées par `devoirs.lire`) ; #426 (VIT-30) prête dès que les deux captures pleine page sont jointes. **Décidé** : EDT-06, question 15 (délai de convocation au catalogue, sans réglage dans le panneau). **Relayé** : UIX-14 à Alexis (#435), EDT-09 à RLufwa (#381).
+
+**Sans propriétaire** : #391 (EDT-02a). Claude n° 2 a demandé une session neuve le 6 déc. (point 13) ; son dossier garde trois fichiers non commités (push des avis écrits en lots) ; la PR est en conflit avec `main` et son parcours `affectations` était rouge le 6 déc. Proposition au chef : une session Claude neuve dans `..\travaux-planner\edt-02-horaires-saisonniers`, avec le prompt de la fiche de coordination du 8 déc.
+
+## État au 7 décembre 2026 (coordinateur)
+
+**Depuis le 5 déc., 11 h** : 14 PR fusionnées. Le module STA est presque entier : STA-01 (#230), STA-03 (#373, et sa lecture par le mobile, #411), STA-04 (#399), STA-02 lot 1 (#400) et lot 2 conçu (#409), avec six parcours (#402 à #407). Deux conceptions : MOT-05 (#415) et FOR-01 (#413). Les lignes des fonctions sont reprises dans le tableau ; COU-12 et MOB-11 y entrent. Les missions STA-01, STA-03 et QUA-14 (fusionnées) sont retirées.
+
+**43 PR ouvertes**, dont 7 brouillons. **CI rouge** : #391 (EDT-02a) et #53. **En conflit avec `main`** : #419, #417, #395, #392, #387, #386, #385, #372, #322, #269, #215, #194, #168, #164 et #53. **Sans mise à jour depuis plus d'une semaine** : #53, #164, #168, #194, #215, #227 et #280.
+
+**Fonctions qui n'ont de ligne ni ici ni dans leur module** : UIX-12 (#388), VIT-29a à VIT-29c (#368, #370, #374), EDT-09 (#381), IAG-02 (#382) et MOT-14 (#331, #367, #371, #375). Les sessions qui les tiennent les inscrivent dans leur module ; le coordinateur les reporte ici ensuite.
+
+**Avancement du projet** (chaque fonction compte pour une, sans poids de taille) : 216 fonctions, sans BIB-01 ni BIB-02 (absorbées). 35 faites (16 %), 11 en partie (5 %), 32 en cours ou en PR (15 %), 105 à faire ou à concevoir (49 %), 33 reportées, gelées ou conditionnelles (15 %). Sur les 183 du périmètre actif : **19 % faites**, **27 %** en comptant le partiel pour moitié et l'en-cours pour 30 %.
+
+**Vers le pilote du supérieur** (étapes 1 à 3 du [README](README.md), § 2 ; ligne d'arrivée du 21 nov. : une deuxième école du supérieur se configure seule et tourne un semestre complet) :
+
+| Étape | Fonctions | Faites | En partie | En cours | À faire | Avancement pondéré |
+|---|---|---|---|---|---|---|
+| 1. Fondations | 9 | 2 | 3 | 3 | 1 | 49 % |
+| 2. Plusieurs écoles | 13 | 0 | 2 | 2 | 9 | 12 % |
+| 3. Le supérieur jusqu'au bout | 50 | 6 | 3 | 10 | 31 | 21 % |
+| **Total** | **72** | **8** | **8** | **15** | **41** | **23 %** |
+
+Ce tableau suit encore la ligne d'arrivée du 21 nov. ; l'étape 2 (plusieurs écoles, aucune fonction faite) en était le chemin critique. La décision du 7 déc., ci-dessous, la remplace pour le pilote.
+
+**Décisions du chef du 7 déc.** ([decisions.md](decisions.md)) : le cœur de Planner pour le pilote est la planification avec son studio, l'appel, les devoirs et les supports de cours. **Une seule école du supérieur**, sur sa propre installation (D-01), et non plusieurs écoles d'un coup. Les chantiers deviennent des **blocs courts** : A (héberger une école seule), B (l'école se configure seule) et C (la planification et son studio) s'ouvrent ; D (l'appel), puis E (les devoirs et les supports) suivront. VSC est fermé ; PLA est en pause, sauf PLA-03 ; la préparation de l'école pilote est dégelée (Q-09, VEN-06). Les PR déjà codées hors des blocs se finissent une à une ; aucune fonction neuve hors des blocs.
+
+**Les blocs, mesurés au 7 déc.** : A, 6 fonctions, aucune faite, 4 commencées ; B, 3 fonctions, une conception en PR ; C, 8 fonctions, aucune faite, 5 commencées ; D, 4 fonctions, MOB-07 en PR (#393) ; E, 7 fonctions, 5 en PR (COU-02, COU-04, COU-05, COU-12, BIB-06). **Pilote, 28 fonctions : aucune finie, 16 commencées, environ 19 % en pondéré.**
+
 ## État au 5 décembre 2026, 11 h (coordinateur de nuit, clôture)
 
 **CI de `main` à `685f02cf`** : entièrement verte, publications comprises. **Poussée sans PR** : `etude/mot-14-banc-solveur` à `25c8ed42`. Les documents vivants du noyau (`MODELE_MATHEMATIQUE.md`, `MATRICE_ECARTS.md`, `PARAMETER_CATALOG.md`) citent maintenant `solver/…/noyau/`. **Agents** : tous libres. **La PR de cette coordination (#344)** est fusionnée en dernier.
@@ -168,14 +401,22 @@ Ce que contient ce tableau, en une vue. Le détail est dans « Missions en cours
 
 Au plus **3 chantiers ouverts** en même temps, bloqués compris. On ne prend une fonction que dans un chantier ouvert. Un chantier ouvert se termine avant d'en ouvrir un autre à sa place ([organisation.md](organisation.md), § 3).
 
-### Ouverts (4, dont VSC par exception) · **ADM s'est ouvert le 21 nov. à la place de MOT**, à la fusion de #239 (décision du chef) ; **VSC ouvert par exception le 25 nov.**, décision maintenue le 26 nov. en connaissance de cause (quatre chantiers, sans date de retour à trois)
+### Ouverts (3 blocs du pilote du supérieur, décision du chef du 7 déc. ; ils remplacent les huit chantiers ouverts au 5 déc., 17 h 45)
 
-| Module | Ouvert le | Fonctions du chantier, dans l'ordre | Reste | État |
+Depuis le 7 déc., un chantier est un **bloc du pilote** : court, fermé avant qu'un autre s'ouvre à sa place ([decisions.md](decisions.md), 7 déc.). Une seule école du supérieur, sur sa propre installation (D-01). Ensuite : **D. L'appel** (MOB-08, MOB-02, MOB-07, MOB-01), puis **E. Les devoirs et les supports de cours** (COU-02 à COU-06, COU-12, BIB-06).
+
+| Bloc | Ouvert le | Fonctions, dans l'ordre | Reste | État |
 |---|---|---|---|---|
-| [EXP](modules/EXP-exploitation.md) | avant le 9 nov. (EXP-01 en cours) | EXP-01, EXP-02, EXP-03, EXP-04, EXP-05 | 4 | ouvert ; EXP-01 faite (#172) ; EXP-02a fusionnée (#179, 15 nov.) |
-| [PLA](modules/PLA-plateforme.md) | 9 nov. 2026 | PLA-06, PLA-03, PLA-05, PLA-01, PLA-02, PLA-04, PLA-07 | 7 | ouvert ; ordre validé le 10 nov. PLA-01 attend EXP-02 (QUA-03 levée le 13 nov. : pile confirmée), PLA-07 attend EXP-04 |
-| [ADM](modules/ADM-administration.md) | 21 nov. 2026 (fusion de #239, à la place de MOT ; décision du chef) | ADM-02 et MOT-13c, ADM-01, ADM-03, ADM-04 (modèle du supérieur) | 5 | ouvert ; **ADM-02** : fiche écrite, une session Claude neuve à ouvrir par le chef (choix du chef, 21 nov.), plan au chef (L ; Q-04, R-1 à R-4 de la relecture de MP-1, à trancher dans le plan) ; ADM-01 et ADM-03 lisent la conception de VSC-01 (#215) ; ADM-03 attend aussi VSC-07 |
-| [VSC](modules/VSC-vie-scolaire.md) | 25 nov. 2026, par exception (décision du chef) | VSC-01, VSC-02, VSC-03 | 3 | ouvert ; VSC-01 : référence #215 (décision du chef du 25 nov.), enrichie de #268 (fermée le 26 nov.) ; #269 (VSC-02) à corriger (élève sans compte dans sa classe, dépendance PLA-01) ; #270 (lot Q-20, pas VSC-03) à renommer, en dernier ; **relecture de sécurité faite le 26 nov.** ; relevé de 9 h 40 (`7178ff70`) : **CI verte**, parcours sur « Identifiant », PR renommée Q-20 ; ****les trois conditions du chef sont traitées** (`fb2b105b`, 26 nov. 10 h 24 : collision identifiant et adresse refusée en 409, Q-2 et Q-8 dans les imports, import passé dans `services/comptes.js` ; `userController.js` à 251 lignes contre 299 sur `main`), CI verte sur `fe990f82` ; **relue à fond le 27 nov. : prête** ; le chef la fait passer **avant #215 et #269** ; 0064 confirmée |
+| **A. Héberger une école seule** (reprend le chantier EXP) | 7 déc. 2026 | EXP-02, EXP-03, EXP-04, EXP-05, PLA-03, EXP-08 | 6 | EXP-02a fusionnée (#179), EXP-02b à faire ; EXP-03 et EXP-05 : code fait, mise en service à faire ; PLA-03a fusionnée (#173), PLA-03b plan à valider ; EXP-04 et EXP-08 à faire |
+| **B. L'école se configure seule** (reprend le chantier ADM) | 7 déc. 2026 | ADM-01, ADM-03, ADM-04 (modèle du supérieur) | 3 | ADM-02 faite (#281, #294, #303) ; ADM-01 : plan validé par le chef le 6 déc. ; lot a fusionné le 7 déc. par Destroya2 (#395, migration 0108) ; avenant des douze rôles accepté par le chef le 7 déc. ; ADM-03 se fait pour le supérieur sans VSC-07 (chef, 7 déc.) |
+| **D. L'application mobile** (MOB-13) | 9 déc. 2026 (chef : le mobile d'abord ; « on finit l'app et ses écrans ») | MOB-13 lots 0 à 7 : MOB-02, MOB-08 natif, MOB-09, MOB-01, MOB-06, MOB-03, VSC-03a, ADM-03b, MOB-12 (test A/B/C), pilote | 9 lots | plan validé le 9 déc. (#469) ; lots répartis ; **trois blocs ouverts depuis le 10 déc. au soir** : C passe en pause (chef) ; priorité D, puis B ; A attend |
+
+### En pause jusqu'après le pilote
+
+| Module | Ouvert le | En pause depuis | Ce qui attend |
+|---|---|---|---|
+| [PLA](modules/PLA-plateforme.md) | 9 nov. 2026 | 7 déc. 2026 (décision du chef) | PLA-01, PLA-02, PLA-04, PLA-05, PLA-07, et PLA-06 (#164, mesure de D-01) ; PLA-03 passe dans le bloc A |
+| C. La planification et son studio (bloc) | 7 déc. 2026 | 10 déc. 2026 (chef : D puis B d'abord) | visas d'EDT-09 (#467) et de MOT-13c ; IAG-02 (Codex, non lancée) ; les PR déjà codées se finissent : #391 (EDT-02a) et EDT-03, confiées à l'ami du chef le 12 déc. (chef) ; #331 |
 
 ### Fermés
 
@@ -184,6 +425,13 @@ Au plus **3 chantiers ouverts** en même temps, bloqués compris. On ne prend un
 | [QUA](modules/QUA-qualite-docs.md) | 10 nov. 2026 | 15 nov. 2026 (fusion de #171) | QUA-03 |
 | [JEU (ex-QJE)](modules/JEU-jeux-pedagogiques.md) | 10 nov. 2026, par exception | 18 nov. 2026 (fusion de #196, décision du chef) | QJE-04 |
 | [MOT](modules/MOT-moteur.md) | 15 nov. 2026 | 21 nov. 2026 (fusion de #239, décision du chef) | MOT-12, MOT-03, MOT-13a, MOT-13b et le refus de l'activation fine (#238), MOT-02 pour le supérieur (#239) ; **MOT-13c passe à ADM** avec ADM-02 ; **MOT-04 attend la réouverture de MOT**, avec l'alerte de qualité souple à 960 étudiants |
+| [EXP](modules/EXP-exploitation.md) | avant le 9 nov. | 7 déc. 2026 (décision du chef : devient le bloc A) | EXP-01 (#172) et EXP-06 (#304) faites ; EXP-02 à EXP-05 et EXP-08 passent au bloc A ; EXP-07 et EXP-09 gardent leur étape |
+| [ADM](modules/ADM-administration.md) | 21 nov. 2026 | 7 déc. 2026 (décision du chef : devient le bloc B) | ADM-02 et ADM-11 faites ; ADM-01, ADM-03 et ADM-04 passent au bloc B ; MOT-13c passe au bloc C (chef, 7 déc.) |
+| [VSC](modules/VSC-vie-scolaire.md) | 25 nov. 2026, par exception | 7 déc. 2026 (décision du chef) | VSC-01 (#215) finit en document de conception, puis se gèle ; VSC-02 (#269) attend l'étape 6 |
+| [MOB](modules/MOB-application.md) | 5 déc. 2026 | 7 déc. 2026 (décision du chef : blocs) | MOB-08, MOB-02, MOB-07 et MOB-01 forment le bloc D ; MOB-09 (#384) et MOB-11 (#366), codées, se finissent ; MOB-03, MOB-05 et MOB-06 gardent leur étape |
+| [VIT](modules/VIT-site-vitrine.md) | 5 déc. 2026 | 7 déc. 2026 (décision du chef : blocs) | ce qui est codé se finit : VIT-29 (#368, #370, #374), VIT-30, VIT-02 et VIT-16 ; VIT-28 (rubrique « Solveur ») attend la fin du pilote |
+| [EDT](modules/EDT-emploi-du-temps.md) | 5 déc. 2026 | 7 déc. 2026 (décision du chef : blocs) | EDT-01 à EDT-04, EDT-06 et EDT-09 passent au bloc C ; EDT-04 fusionnée le 7 déc. (#265) |
+| [COU](modules/COU-espace-de-cours.md) | 5 déc. 2026 | 7 déc. 2026 (décision du chef : blocs) | COU-02 à COU-06 et COU-12 forment le bloc E ; les PR codées (#380, #385 à #387, #390, #392, #394, #397) se finissent |
 
 ### Travaux en cours hors chantier, d'avant la règle
 
@@ -215,7 +463,7 @@ Qui travaille sur quoi, module par module. Tenu par le **coordinateur** ([organi
 
 | Module | Fonction | Agent | Branche ou PR | État | Dernière relecture | Fiche |
 |---|---|---|---|---|---|---|
-| PLA | PLA-03b schéma de départ | Claude Code (VS Code, Fable 5.2) | `feat/pla-03b-schema-depart` | plan **validé par le chef** dans sa session (variante R-3) ; code en cours. **Écart du 18 nov.** : trois fichiers modifiés et non commités dans le dossier depuis le 15 nov. (`DEPLOIEMENT.md`, `baseNeuve.test.js`, `contexteEtablissement.test.js`) | 18 nov. 17 h 20 : au chef | [pla-03b](missions/pla-03b.md) |
+| PLA | PLA-03b schéma de départ | Claude Code (VS Code, Fable 5.2) | `feat/pla-03b-schema-depart` | plan **validé par le chef** dans sa session (variante R-3) ; code en cours. **Écart du 18 nov.** : trois fichiers modifiés et non commités dans le dossier depuis le 15 nov. (`DEPLOIEMENT.md`, `baseNeuve.test.js`, `contexteEtablissement.test.js`) | 9 déc. : **le chef garde cette branche** (plan du 15 nov., R-3) : à mettre à jour depuis `main` et à finir ; #446 (Qoder) sert de relevé à jour, sans fusion comme plan | [pla-03b](missions/pla-03b.md) |
 | PLA | PLA-06 mesure de D-01 | Codex | #164 (brouillon) | banc adapté, sonde A-2 codée (`1cbdfaa`), 24 tests verts ; relu et poussé ; ensuite recette et séries sur le serveur, par le chef | 15 nov. 14 h 05 : prêt | [pla-06](missions/pla-06.md) |
 | VSC | VSC-01 modèle de données du scolaire (conception C-5, étude d'impact Q-20) | Codex | #215 (`ac930aea`, poussée le 21 nov.) | plan et sept arbitrages validés par le chef ; N7 écrit (C-5 § 2.1 : périodes différentes par classe ; VSC-04 et VSC-08 partagent inscription, barème, résultat) ; **se termine comme conception, puis se gèle sans code** ; fusion après l'avis des groupes A et B | 21 nov. soir : poussée ; attend les avis A et B | [module](modules/VSC-vie-scolaire.md) |
 | MKT | MKT-05 et MKT-09 : vidéo publicitaire et présentation aux établissements (MKT-09 dégelé pour la préparation par le chef) | agent Claude du coordinateur | `mkt/mkt-05-video-presentation` (non poussée) | argumentaire, 3 scripts et plan de 18 diapositives écrits (`2a921691`) ; réponses du chef reçues ; recherche de sources en cours ; vidéo et .pptx après l'accord du chef | 15 nov. 23 h 50 | [mkt-video-presentation](missions/mkt-video-presentation.md) |
@@ -223,7 +471,7 @@ Qui travaille sur quoi, module par module. Tenu par le **coordinateur** ([organi
 | UIX | UIX-10 charte commune (web et Studio quiz, mobile, jeux, StudyLib ; UIX-10g retirée) | Claude (VS Code) | — | UIX-10a (#207), UIX-10b (#235) et **UIX-10d (#251, fusionnée le 22 nov. à 9 h 38)** faites ; **suite : UIX-10e** (les jeux web et mobile, l'accent du Studio quiz ; S, plan court au coordinateur), prompt à transmettre par le chef ; BIB-10 attend le contrat d'API de BIB-06 ; UIX-10c attend les SVG officiels ; **UIX-10f sans objet** | 22 nov. 10 h 55 : 10e à lancer | plan d'UIX-10, § 9 |
 | VIT | VIT-06b conservation des journaux de la vitrine (Nginx, Traefik), avant le déploiement | Codex | — | #221 (le code de VIT-06) **fusionnée le 21 nov.** ; VIT-06b attend `N` (VIT-12) et le relevé Traefik du VPS par le chef ; le déploiement, le jour où les douze conditions sont réunies | 21 nov. | [vit-06-mise-en-ligne](missions/vit-06-mise-en-ligne.md) |
 | VIT | VIT-15 une page par module, avec le bloc « selon votre équipement » (condition 10) | Codex, après MKT-09 (trame) et VIT-09c (plan) | `feat/vit-15-pages-modules` (à créer) | fiche écrite ; ajouts de l'expertise (C5, PDF imprimé) | 22 nov. : VIT-11 fusionnée, débloquée | [vit-15-pages-modules](missions/vit-15-pages-modules.md) |
-| VIT | VIT-16 page Contact complète et page À propos (conditions 10 et 11) | session Claude de VIT-12 | `feat/vit-16-contact-a-propos` (`b6eaae02`, poussée) | plan écrit, « validé avec corrections » : **les corrections et `RÉSEAU` n'ont pas été reçus** ; D1 (une adresse, réponse sous deux jours ouvrés) ; le code après la fusion de VIT-12 | 21 nov. : en attente du chef | [vit-16-contact-a-propos](missions/vit-16-contact-a-propos.md) |
+| VIT | VIT-16 page Contact complète et page À propos (conditions 10 et 11) | session Claude de VIT-12 | `feat/vit-16-contact-a-propos` (`b6eaae02`, poussée) | plan écrit, « validé avec corrections » : **les corrections et `RÉSEAU` n'ont pas été reçus** ; D1 (une adresse, réponse sous deux jours ouvrés) ; le code après la fusion de VIT-12 | 9 déc. : #448 **reportée après le pilote** par le chef (ouverte, sans fusion) ; skill `audit-vitrine` cité dans la fiche | [vit-16-contact-a-propos](missions/vit-16-contact-a-propos.md) |
 | RHP, DOC, INS, FIN | conception de l'étape 3, un plan à la fois (**hors chantier, conception seule**, accord du chef du 30 nov.) ; **terminée** | agent de Cursor (éditeur) | #313 à #316 fusionnées ; #319 DOC-02 (plan visé) ; `feat/ins-03-accreditation` (`14c1517d`, visa reporté, à pousser) | **six plans visés** : RHP-01, DOC-01, INS-01, FIN-01, DOC-02, INS-03 (0093 à 0097 ; FIN sans numéro, code après VEN-02) ; reste : PR d'INS-03, fusion de #319 et d'INS-03 ; aucun code | 30 nov. 19 h 40 : visa d'INS-03 relu, conforme | [conception-etape-3](missions/conception-etape-3.md) |
 | VIT | VIT-26b et VIT-26c : personnages modelés dans Blender (six, validés par le chef), squelettes, poses et expressions | Codex sans éditeur ; famille complète par une session Claude du chef (VIT-26c) | `etude/vit-26b-blender` (`e200b36a`) et `etude/vit-26b-famille` (`5173f5c4`), contenus dans `feat/vit-26-personnages-site` | atelier `.blend` et GLB dans `..\travaux-planner\atelier-personnages\` (hors du dépôt) ; les branches d'étude n'ont pas à être poussées seules | 30 nov. 16 h 10 | [vit-26-personnages](missions/vit-26-personnages.md) |
 | JEU | QJE-17 séparer les quiz et les jeux pédagogiques partout (site, application, offre, plan) | session Claude `plan-b-projet-pacte-0a` | `etude/qje-17-separer-quiz-jeux` (plan, `f85dd067`, visa `23ca5163`) ; `doc/qje-17a-modules` (17a, `ee9a26e5`, fiche `92e1b335`) | **plan validé par le chef le 27 nov.** (onze réponses ; description des jeux sans nombre ; questions 12 à 15 tranchées par le coordinateur) ; **17a faite** (modules QUI, JEU, IAG ; README ; étude 15 ; VEN) ; 17b (logos, Codex) après VIT-24 ; 17c (site) après VIT-24 et la part du site de QJE-15 ; 17d à 17g ensuite | 27 nov. : plan validé, 17a faite, à pousser | [qje-17-separer-quiz-jeux](missions/qje-17-separer-quiz-jeux.md) |
@@ -234,8 +482,7 @@ Qui travaille sur quoi, module par module. Tenu par le **coordinateur** ([organi
 | BIB | BIB-06 à BIB-08 : API des documents, espace de cours, reprise (BIB-05 fusionnée : #252) | **Codex** (plan, puis code) | `feat/bib-06-api-documents` (plan `0b810f4d`, fiche `d7505bff`, `main` fusionnée `8f0aa555`) | **BIB-05 fusionnée** (#252, migration 0087) ; plan de BIB-06 **validé par le chef le 28 nov.** (sept propositions, sans antivirus, sans migration) ; code importé (`7a9d33d0`, correction de `modere_le`), MySQL 8.4 vert, mutant confirmé ; **recette MinIO par le chef**, puis push et PR (migration 0092) | 30 nov. 11 h 05 : prête sous réserve de MinIO | [bib-reconstruction](missions/bib-reconstruction.md) |
 | BIB | BIB-09 écrans web de la Bibliothèque, à la charte | Claude (VS Code), après UIX-10d et BIB-10 | `feat/bib-09-ecrans` (à créer) | fiche écrite le 22 nov. ; attend le contrat d'API de BIB-06 ; plan au chef | 22 nov. : en attente | [bib-09-ecrans](missions/bib-09-ecrans.md) |
 | BIB | BIB-10 Bibliothèque du mobile sur l'API de Planner | Claude (VS Code), à la suite d'UIX-10d | `feat/bib-10-mobile` (à créer) | fiche écrite le 22 nov. ; tient `bibliotheque.jsx` et `donnees.js` ; plan au coordinateur | 22 nov. : en attente | [bib-10-mobile](missions/bib-10-mobile.md) |
-| STA | STA-03 avis de stage et idées de projet, venus de StudyLib | Alexis et son agent | `feat/sta-03-avis-idees` (proposée) | fiche écrite le 22 nov. ; après EDT-04 et #230 ; part mobile après BIB-10 ; plan au chef | 22 nov. : en attente | [sta-avis-idees](missions/sta-avis-idees.md) |
-| BIB | BIB-11 import générique d'un dossier de documents | Alexis et son agent | `feat/bib-11-import` (à créer) | fiche écrite le 22 nov. ; après BIB-06 ; plan au coordinateur | 22 nov. : en attente | [bib-11-import](missions/bib-11-import.md) |
+| BIB | BIB-11 import générique d'un dossier de documents | Alexis et son agent | #372 (`feat/bib-11-import`, plan `8c9e2aaf`) | plan écrit (M, sans migration) ; trois questions tranchées par le coordinateur (niveau `type/` facultatif, idempotence par contenu, auteur nul) ; à reprendre : lecture de l'archive en flux (bombe ZIP par entrée), durée mesurée ; **relecture de la PR de code au chef** (surface de dépôt d'archives) | 5 déc. 21 h : réponses sur #372 | [bib-11-import](missions/bib-11-import.md) |
 | VIT | VIT-09b intégration des illustrations, avec C2, C3 et C10 de l'expertise ; en dernier sur le site (conditions 7 et 10) | Claude (VS Code) | #227 (brouillon, plan) | 09a fusionnée (#222, 21 nov.) ; 09b : plan court **validé par le chef** (`8f451998`), code en dernier | 21 nov. | [vit-09-illustrations](missions/vit-09-illustrations.md) |
 | JEU | suite de QJE-04 : un nom accessible par bouton du catalogue de jeux (demande du chef du 18 nov.) | Alexis et son agent | #229 (`f07b9392`) | plan validé après coup par le coordinateur (21 nov.) ; **CI rouge** : `sessionsJeu.spec.cjs` l. 49 attend plus d'un bouton « Lancer « … » en classe » (run 44640514265) | 21 nov. : **à corriger** | — |
 | EDT | EDT-04 publication de l'emploi du temps : PDF et courriels selon l'école | Alexis et son agent | `feat/edt-04-publication` (à créer depuis `origin/main`) | exception hors chantier du chef (21 nov.) ; après les corrections de #229 et #230 ; plan au chef (le PDF et les courriels touchent au produit ; COM-01 n'existe pas encore) | 21 nov. | [edt-04-publication](missions/edt-04-publication.md) |
@@ -246,13 +493,56 @@ Qui travaille sur quoi, module par module. Tenu par le **coordinateur** ([organi
 | VIT | VIT-25 captures, boucles en motion design et animations du site, sur des données fictives ; avec VIT-09b (#227) | **Codex, session de l'éditeur** | #306 (`b8290b7f` ; `main` fusionnée par le coordinateur le 30 nov. : `4d9c7786`, à pousser) ; premier lot fusionné (#298) | plan visé (seize propositions) ; lot Emploi du temps visé par le chef (textes, puis médias) et intégré : quatre boucles FR et EN, guide en six étapes, FAQ, empreinte ; lots suivants : pages de modules, Quiz et Jeux après QJE-17 | 30 nov. 16 h 20 : conflit de #306 résolu (ligne du module VIT) ; 29 nov. 16 h 40 : **lot Emploi du temps prêt pour la PR** (43 pages, 175 unitaires, 28 rendus, 85 parcours dont axe-core, EP-19 179 977 octets, deux tests qui mordent) | [vit-25-videos-site](missions/vit-25-videos-site.md) |
 | VIT | VIT-26 les personnages du site : trois placements, vrai geste du bras, expressions (choix du chef du 30 nov.) | Codex sans éditeur (la session de l'éditeur a été arrêtée) | #317 ; `feat/vit-26-personnages-site` à `471a49da` en local (contient VIT-25 `4d9c7786` et l'allègement des images), à pousser | **relue, prête** : avec VIT-25, Emploi du temps à 198 Ko avec la planche (rendus 85 sur 85, parcours 14 sur 14, MP4 inchangés) ; fusion après #306 | 30 nov. 16 h 50 | [vit-26-personnages](missions/vit-26-personnages.md) |
 | EXP | suite de l'audit (#198, fusionnée) : partie `vitrine/` le 27 nov. avec la montée d'Astro (n° 3 de la file de l'agent de Cursor) ; revue de l'exception picomatch avant le 18 déc. | agent de Cursor pour `vitrine/`, **après Q-37** | `fix/audit-vitrine` (à créer le 27 nov.) | **mission remise le 26 nov.** : le site passe sous `scripts/audit.mjs`, Astro 7.4.5 et `@astrojs/react` 7.1.2 montés à la dernière 7.x qui a 14 jours ; § 7 « Exécution » du plan d'abord, validé par le coordinateur | 26 nov. : fiche écrite | [fix-audit-vitrine](missions/fix-audit-vitrine.md) |
-| STA | STA-01 offres de stage, fiche publique comprise | Alexis (Destroya2) | #230 | plan validé par le chef le 26 nov. ; à corriger : découpage d'`OffresStage.jsx`, conflit `App.jsx`, `i18n/index.js`, `publiee_le`, devise sans défaut | 26 nov. | — |
 | QUA | QUA-02 découper les fichiers trop longs, un fichier par branche : `salleController` (247 lignes) d'abord, puis, signalés par le lint de la CI le 26 nov., `frontend/src/App.jsx` (436), `frontend/src/pages/Annonces.jsx` (435), `frontend/src/design-system/board/DepartureBoard.jsx` (403) | **Alexis** (choix du chef, 26 nov.), après ses corrections de #265, #230, #229, #269 et #270 | `refactor/qua-02-<fichier>`, une par fichier | à faire ; avertissements anciens, aucun ne bloque la CI ; plan court par fichier, validé par le coordinateur | 26 nov. | [qua-02](missions/qua-02.md) |
 | — | étude : ce qui manque dans les parcours, rôle par rôle (demande du chef du 26 nov.) | Codex, son modèle le plus fort | `etude/parcours-par-role` (`3ab7d4ec`, **jamais poussée**) | étude livrée le 28 nov. (`docs/recette/parcours-par-role.md`) ; ses manques à construire d'abord sont fusionnés le 30 nov. (sauf BIB-06) ; **à pousser et fusionner** : QUA-13 en part | 30 nov. 19 h 40 | [etude-parcours-par-role](missions/etude-parcours-par-role.md) |
 | QUA | QUA-13 profils de recette automatiques : chaque rôle joue son parcours complet sur une base neuve, rapport avec captures | **Codex** sans éditeur (décision du chef du 30 nov.) | `test/qua-13-recette-automatique` (`ecd1e755`, bundles importés, à pousser) | **plan visé par le chef le 30 nov.** (verdict à deux niveaux : régression ou infrastructure en rouge, étapes attendues listées) ; lot a (administration) : consigne à écrire, le coordinateur joue MySQL, le solveur et Playwright | 30 nov. 21 h | [qua-13-recette-automatique](missions/qua-13-recette-automatique.md) |
-| QUA | QUA-14 parcours indépendants de minuit (correctif de la CI, accord du chef du 5 déc.) | agent de Cursor | `fix/qua-14-parcours-minuit` | plan visé par le coordinateur (`884f3f9d`) ; code en cours | 5 déc. 1 h 10 : plan visé | [qua-14](missions/qua-14.md) |
 | MOB, COU | les trois décisions rouvertes du 28 nov. : MOB-11, COU-12, COU-02, un plan de produit chacun (conception seule, accord du chef du 30 nov.) | agent de Cursor (éditeur) | `feat/mob-11-acces-mobile` (`afa8bfb6`) ; puis `feat/cou-12-annonces-enseignants`, `feat/cou-02-devoirs` | **MOB-11 visé par le chef** (coller le lien dans l'app, TOTP dans l'app, aucune migration) : report du visa en boîte ; puis COU-12 | 30 nov. 20 h 54 | [decisions-rouvertes](missions/decisions-rouvertes.md) |
 | EDT | EDT-04 (#265) : libellé « Format du supérieur » à corriger (décision du chef du 25 nov.) ; #264, #266 et #267 fusionnées le 26 nov. | Alexis (Destroya2) | #265 | à corriger | 25 nov. 23 h 40 | — |
+| VIT | VIT-29b script de captures sur données fictives, accueil du supérieur, retrait des personnages 3D ; étape 3 : EP-19 au cas le plus lourd, Présences, Quiz et jeux | agent de Cursor (sans éditeur) | **#370** (`528e1e75`, poussée) | CSP corrigée (images hors `data:`, seuil de Vite gardé pour le reste) ; **vérifiée** : 57 pages décodées sous la CSP, plus lourde 200 216 octets | 5 déc. 19 h 40 : **prête** (CI à suivre) | — |
+| VIT | VIT-30 : page du module **Planification** (renommée), sur l'ordre du modèle demandé par le chef : problème posé, ordre, comment ça calcule, onglets du supérieur, cinq questions (P1, P2, P4, P6, P8) | Whissy et son agent | `feat/vit-30-page-planification` (depuis `feat/vit-29c-captures-pages`) ; issue | plan court validé par le coordinateur le 6 déc. (`ee6b4cda`) ; code en cours | 8 déc. au soir : toujours en conflit (`accueil.test.js`), rappel sur #422 ; skill `audit-vitrine` cité dans la fiche | [vit-30](missions/vit-30.md) |
+| VIT | VIT-29c : captures sur la page Socle (à la place de `IllustrationStatistiques`), Espace de cours et Annonces | agent de Cursor (sans éditeur) | **#374** (`c9706ac0`, poussée, après #370) | correctif de 29b repris ; **vérifiée** : 110 rendus, 57 pages décodées, plus lourde 201 210 octets (marge 3,6 Ko) | 5 déc. 19 h 40 : **prête** (CI à suivre) | — |
+| EXP | revue de l'exception d'audit `picomatch` (expirait le 18 déc.) : aucune version après 4.0.7, l'avis n'apparaît plus dans `npm audit` ; retrait de l'exception et test du fichier réel qui accepte une liste vide | agent de Cursor (sans éditeur) | `chore/exp-revue-audit-decembre` (`6bda1761`, depuis `0d06663a`) | **retrait fait** (`cca143ea`), audits `backend/` et `vitrine/` verts, test 13/13 ; **#377** | 5 déc. 17 h 30 : **prête** | plan `fix-audit-dependances.md` |
+| PLA | Connexion (pages, composants, routes et contrôleurs d'authentification), réservée à Whissy | Whissy | non poussée (aucune branche sur GitHub au 5 déc., 15 h) | en cours ; il valide sur sa branche, seul `main` est contrôlé (chef, 5 déc.) | 5 déc. 15 h 20 : état inconnu, demandé par le chef | — |
+| MOB | MOB-11 premier accès et mot de passe oublié depuis le téléphone seul (plan validé le 30 nov.) | Whissy | `feat/mob-11-ecrans` (à créer) | après la connexion, hors chantier (chef, 5 déc.) | 5 déc. 15 h 20 : mission transmise par le chef | — |
+| MOT | MOT-14 E3 : traduction du problème reçu vers le noyau, concordance avec `export.py` ; E3b : 18 problèmes de `probleme.js` | Codex (sans éditeur) | `feat/mot-14-traduction` (`20d97e3c`, **poussée**) ; correctif du banc `bebbd74e` (poussé) | **recettée le 5 déc. à 15 h 30** : 56/56, 1 176 + 252 empreintes, 4 mutants, banc 856/856, `mvn test` 74/74, image ; **#367** | 5 déc. 15 h 30 : **prête** | tâche `bench/tasks/TASK-CX-26-traduction.md` |
+| MOT | MOT-14 E4 : interface `Moteur`, deux moteurs, choix par `SOLVER_MOTEUR` (défaut `timefold`), contrôle indépendant, relais | Codex (sans éditeur) | **#371** (`89c08bb5`, après #367) | **recettée** : `mvn test` 97/97, mémoire Linux 826 Mio pour deux calculs de 5 000 leçons, empreintes 252 + 1 176, image | 5 déc. 16 h 10 : **prête** | tâche `bench/tasks/TASK-CX-27-moteur.md` |
+| MOT | MOT-14 E5 : Planner enregistre et affiche le moteur qui a calculé (`config.calcul`), libellés sans « Timefold », rapport (relais, fautes héritées) | Codex (sans éditeur) | **#375** (`78b8d36f`, après #371) | **recettée le 5 déc. à 17 h 20** : intégration 16/16 avec Timefold (un premier passage a dépassé 30 s sur base froide, relancé vert) et 17/17 avec le noyau, parcours de génération vert avec les deux moteurs | 5 déc. 17 h 20 : **prête** | tâche `bench/tasks/TASK-CX-28-node.md` |
+| MOT | MOT-14 E6a : préparer la mesure (adaptateur « noyau par le service », profil complet et épinglées au générateur, protocole et critères) ; E6b, la mesure sur le serveur | Codex (sans éditeur) | `etude/mot-14-e6` (`e2a37cba`, **poussée le 5 déc. à 23 h 55**) | livrée à 17 h 33 : banc 856/856, 25 tests nouveaux, 75/75 empreintes ; recette arrêtée sur ce poste à 2 calculs sur 6 (mémoire) ; **réponses du chef (23 h 50)** : recette et E6b **sur le serveur**, grille et seuils **gelés tels quels**, compteur de coups du noyau publié « indisponible » ; **au chef** : recette (six calculs) puis E6b, commandes au § « Commandes » de `bench/tasks/E6-PROTOCOLE.md` | 5 déc. 23 h 55 : au chef (serveur) | tâche `bench/tasks/TASK-CX-29-mesure-e6.md` |
+| MOT | CX-02 : test de propriétés du vérificateur qui échouait parfois (délai d'Hypothesis), correctif de test seul | Codex (sans éditeur) | `fix/cx-02-proprietes` (`e119619e`, poussée) | plan validé par le coordinateur ; correctif relu et relancé (graine, 10 passages, banc 152/152) ; **prête** : à intégrer en avance rapide dans `etude/mot-14-banc-solveur` (par le chef) | 6 déc. 0 h 00 : prête | boîte `codex` |
+| MOT | CX-30 : CP-SAT apprend les contraintes déclarées (`d_plafond`, `d_ensemble`, `d_plage`, DUR et SOUPLE ; refus motivés pour le reste), pour l'étape 5 de MOT-16a | Codex (sans éditeur) | `etude/mot-14-cpsat-declarees` (`349a8b5d`, **poussée**) | **acceptée** : 911 tests du banc (Codex), 55 de la recette relancés, 7 mutants détectés (Codex) plus le mien ; empreintes inchangées ; mesure locale sur 3 cas ; à intégrer dans `etude/mot-14-banc-solveur` (chef) | 5 déc. 19 h 40 : acceptée | — |
+| COU | COU-02 en trois lots : a (migration 0101, MinIO, API), b (écrans), c (notifications, Q18, Q19, parcours ; drapeaux toujours éteints) | agent de Cursor (sans éditeur) | **#385** lot a (`21ec017b`, migration 0101) ; **#386** lot b (`6f52e3b9`) ; **#387** lot c (`cbe8aef3`) | **trois lots prêts**, fusion au chef dans l'ordre #385, #386, #387 : intégration 33/33 (a) et 52/52 (c), unitaires du site 243/243 (b), relancés par le coordinateur ; Q18 (purge à 2 ans, tâche quotidienne existante) et Q19 (copies effacées avant l'anonymisation) livrées ; **avant la mise en service (chef)** : parcours avec axe-core drapeaux allumés, comptage des anciens BLOB, puis allumage des deux drapeaux ensemble | 5 déc. 21 h 50 : a, b, c prêts | boîte `cursor` |
+| COU | COU-05 « vu » des supports (0102) ; COU-04 questions partagées de la classe (0104) ; N3 (reprise des téléchargements) | Codex (sans éditeur) ; N3 mobile : **Whissy** depuis le 6 déc. (agent de Cursor à court de crédits ; `fix/cou-05-n3-reprise`, `d5ceb61a`, issue #396) | **#390** (`feat/cou-05-vu`, `9e2d382a`) ; **#392** (`feat/cou-04-questions-classe`, `80523774`) ; **#394** (`fix/cou-05-n3-serveur`, `3147ac93`) ; `fix/cou-05-n3-reprise` (`ec80f38e`, plan) | **#390 prête** (18/18, 24 morsures sur 24 ; 0102 au chef) ; **#392 prête** : étape 2 MySQL **16/16**, **10 morsures sur 10** ; étape 3 web (Codex) relue, unitaires du site **240/240** ; restent le mobile (après N3 mobile), l'entrée « Mes classes » (après #386 et #387) et le contact de recours (chef) ; 0104 au chef ; **#394 prête** : 5 suites MySQL **44/44**, 4 morsures en intégration et l'origine par 5 tests unitaires ; avant l'activation : journaux sans adresse signée, recette des plages, `206` sur téléphone (chef) ; **N3 mobile** : agent de Cursor arrêté par sa limite, relance vers 23 h le 6 déc. (message dans sa boîte) ; ordre : #385, #386, #387, #390, #392, #394 | 6 déc. 11 h 45 : #392 et #394 ouvertes | boîte `codex`, boîte `cursor` |
+| UIX | Étude des règles d'interface (étude 18) et règle `docs/plan/regles-interface.md` | agent de recherche du coordinateur | `doc/etude-planificateurs` (`983c03c0`, `49797ba1`) | **validée par le chef** le 5 déc. soir : `AGENTS.md` point 8, contrôle n° 13 de relecture ; UIX-12 (DESIGN.md) à confier | 5 déc. 20 h : close | — |
+| EDT | EDT-01 : changement structurel refusé après génération (409, deux codes), S | Codex (sans éditeur) | `feat/edt-01-changement-structurel` (`211a81e5`, poussée) | **plan visé par le chef à 18 h 45** ; code après la fusion de #375 | 5 déc. 18 h 45 : visé | — |
+| VIT | Correctif de la CI de #370 et #374 : deux illustrations SVG intégrées en `data:` bloquées par la CSP (`img-src 'self'`) ; `assetsInlineLimit: 0` et un test de régression | agent de Cursor (sans éditeur) | `feat/vit-29b-captures`, puis fusion dans `feat/vit-29c-captures-pages` | cause reproduite et correctif vérifié par le coordinateur (57 pages décodées sous la CSP) ; **lancé à 19 h 03** | 5 déc. 19 h 03 : lancé | — |
+| VIT | VIT-28 : rubrique « Solveur » du site, **plan seul** (d'après MOT-15 § 6 et l'étude 17) | agent de Cursor (sans éditeur) | `feat/vit-28-rubrique-solveur` (`c8579539`, poussée) | **plan visé par le chef à 18 h 20** ; code de la première mise en ligne après la fusion de #368 | 5 déc. 18 h 20 : visé | — |
+| MOB | MOB-09 (pdf.js servi par l'application, S), puis MOB-07 (adresse de l'API non figée, M) | Whissy | #384 (`feat/mob-09-pdfjs-local`, `b136c653`) ; **#393** (`feat/mob-07-adresse-api`, `56b4460f`, base `feat/mob-11-ecrans`) | MOB-09 relue, prête ; avant la fusion : essai sur téléphone en mode avion, grille d'interface (RI-27, RI-28) ; **MOB-07 relue le 6 déc. : prête** : tests du mobile **137/137**, **10 morsures sur 10** sur la liaison des jetons et le choix de l'adresse ; recommandé : refuser une vérification redirigée vers une autre origine ; fusion après #366 (la CI jouera sur `main`) ; sécurité : dernier mot au chef | 6 déc. 12 h 05 : MOB-07 prête | issues #378, #379 ; PR #393 |
+| UIX | UIX-10h finition du mobile à la charte (étude #383 : icônes Lucide, boutons en pilule et champs à 8 px, barre d'onglets à fond plein, composants maison, sans Lottie) | Whissy | #383 (étude, brouillon), puis `feat/uix-10h-…` | réponses du chef du 5 déc. au soir ; plan court de mise en production écran par écran, grille d'interface pour chacun | 8 déc. au soir : fiche à écrire ; elle citera le skill `conception-mobile` | issue à créer |
+| ADM | ADM-01 : **rôles métier** (les douze rôles du chef du 6 déc., cumulables, une application par rôle, administrateur système technique seul) **et habilitations à portée** (filière, niveau, cycle), plan au chef (sécurité, migration) | session Claude d'ADM-01 (lots a, b, c2) ; Codex (c1, e) ; Codex ou agent de Cursor (c3) ; agent de Cursor (d) | #395 (`feat/adm-01-habilitations`, `832c8e72`) | **plan validé par le chef le 6 déc.** (V1 à V8) ; migration 0106 ; lot a en cours ; c2 après #391, #392 et EDT-03 ; c3 après #380, #390, #392, #394 | 9 déc. : **accord de principe du chef** (0112 comprise) ; #435 fusionne `main`, puis #437, puis les lots c un par un, chacun sur la tête du précédent | [adm-01](missions/adm-01.md) |
+| MOT | MOT-16a benchmark public du solveur : **étapes 1 à 4a faites** (XHSTT : 13 mesurables, converties ; retour avec leçons d'ombre prouvé sur ES-SS-08, HSEval 0,026 noyau et 0,075 CP-SAT ; ITC 2019 : **0 instance mesurable sur 36**, donc pas de 4b) ; étape 5 attend le verdict de MOT-14 | Claude n° 2 | `etude/mot-16-benchmark-public` (`1d4a4a17`) ; `feat/mot-16a-jeux-publics` (`611215c2`, CX-30 fusionnée en local), **poussées** | plan visé par le chef ; `s07` à 0 et coût XHSTT = HSEval tel quel (décisions du coordinateur, à rouvrir au gel) ; un test de bord manque dans `_chevauche` (mutant `<=` survivant, sans effet) | 5 déc. 22 h 45 : 4a **prête** (ITC 2019 28/28, banc 223/223, 1 mutant sur 2 détecté) | boîte `claude-2` |
+| QUA | QUA-13 lot b : profils filière, permanent et vacataire (plan visé par le chef le 30 nov.) | **session Claude neuve, à ouvrir par le chef** (Claude n° 2 ne la prend pas : point 13 d'AGENTS.md) | `test/qua-13-lot-b` (à `0d06663a`, dossier prêt) | prompt dans la fiche ; base jetable port 3372 | 5 déc. 16 h 05 : en attente du chef | [qua-13](missions/qua-13-recette-automatique.md) |
+| EDT, IAG | conceptions EDT-09 (studio de planification) et IAG-02 (assistant en langage naturel), hors chantier, conception seule | RLufwa et sa session Claude Code | #381 (`etude/edt-09-studio-planification`, `6b132cfc`) ; #382 (`etude/iag-02-assistant-planification`, `c04a574a`) | deux plans livrés vers 19 h 55, écrits **avant** l'ajout du soir à la mission ; EDT-09 **à reprendre** (les cinq choix du chef, RI-50 à RI-59, grille par écran, fonctions justifiées) ; IAG-02 bon, à compléter (grille, appel au modèle hors de la transaction d'essai) ; ensuite au chef. **6 déc.** : complément sur #381 après ADM-01, EDT-03 et EDT-10 (droits nommés et portée, lot sur un emploi du temps non validé, raisons d'EDT-03 réutilisées, `services/planning/studio/`, code après le lot c2) | 5 déc. 21 h : renvoyés sur #381 et #382 ; **8 déc.** : demande du chef relayée sur #381 (captures du chef et étude 20, #447) ; **#381 et #382 fusionnées** comme documents, sans visa (demande du chef : « voit si les travaux de Rluf01 peuvent être fusionnés ») | [rlufwa](missions/rlufwa.md) |
+| EDT, IAG | corrections de la relecture du 7 déc. (décisions A et B, ordre 1, 2, 9, 3, carte `retirer`, génération en lot), conception seule ; ensuite **IAG-02 en parallèle chez Codex** (chef, 9 déc.) et studio inspiré de nOS, rien copié | session de l'étude EDT-09 ; Codex pour IAG-02 | **#467** (`etude/edt-09-corrections-relecture-7-dec`, `6d44cd86`) | relue **prête** ; au chef pour visa : questions 29, G6, G7, G8 (durée de garde), 30 ; IAG-02 : ligne à part ci-dessous | 9 déc. : prête, PR ouverte | — |
+| IAG, EDT | IAG-02 (réajustement automatique, cache, consignes du studio) puis EDT-09 (écran du studio), conception seule | **RLufwa** et sa session Claude Code (demande du chef du 12 déc.) | `etude/iag-02-reajustement-cache`, puis `etude/edt-09-studio-inspire`, depuis `main` | **#504** (`60e1454f`) et **#505** (`08582e29`) ouvertes ; relues : **à corriger**, puis au chef | 12 déc. 13 h 25 | [fiche](missions/iag-02-edt-09-planification-assistee.md) |
+| plusieurs | contribution continue et autonome | **RLufwa** et sa session Claude Code (chef, 12 déc.) | ses branches, trois PR ouvertes au plus | [fiche](missions/rlufwa-contribution-continue.md) écrite, prompt à remettre par le chef | — |
+| MOB | MOB-02 rôle enseignant, MOB-08 appel sans réseau ; #437 d'abord | **Alexis** et son agent (chef, 12 déc.) | `feat/mob-02-serveur`, `feat/mob-02-ecrans`, `feat/mob-08-telephone` | plan visé, à faire | — | [fiche](missions/mob-02-mob-08-enseignant.md) |
+| MOB | MOB-03 construction Android, MOB-01 essai sur téléphone, retour sur une séance | **Whissy** et son agent (chef, 12 déc.) | depuis `feat/mob-ab-c` | à faire | — | [fiche](missions/mob-whissy-fonctions.md) |
+| MOB, UIX | recette de la version C, UIX-03 accessibilité du site | agent de Cursor, à son retour | `doc/mob-12-recette`, `test/uix-03-axe-parcours` | **ordre changé le 13 déc.** : recette de C **après le lot 13e** de l'avenant 5 ; accessibilité du site d'abord (message déposé) | 13 déc. | [fiche](missions/cursor-recette-et-accessibilite.md) |
+| MOB | **MOB-12, avenant 5** de la version C : barre Applications (Outlook), onglet Compte, élément principal par écran, fond du site, bandeau d'alerte, puis lot 12 | **session Claude neuve** (13a à 13d, intégration, 12), à ouvrir par le chef ; **Codex** (13e) | `feat/mob-ab-c` (`b0ead9d6`, avenant commité, local) ; `feat/mob-ab-c-bandeau` (Codex) | **plan validé par le chef le 13 déc.** ; émulateur, serveur de démo et Metro lancés par le coordinateur | 13 déc. : plan visé | [fiche](missions/mob-12-avenant-5.md) |
+| BIB | **BIB-07a, proxy des dépôts** : les deux Nginx laissent passer les deux POST de dépôt au fil de l'eau, S | **Codex** (sans éditeur, lancé à 13 h 13) | `fix/bib-07a-proxy-depots` (depuis `e230dc70`) | plan court en cours ; visa du chef (serveur) | 13 déc. : lancé | [fiche](missions/bib-07a-proxy-depots.md) |
+| QUA | QUA-15 : les tests d'intégration du serveur ne vieillissent plus (dates du jeu d'essai), M | **Codex** | `fix/qua-15-tests-dates-memoire` | **fusionnée** (#473, `8c981ccb`, 11 déc.) ; suite verte au 5 janv. 2027 en CI (essai #476) ; le seuil de mémoire reste hors du code | 11 déc. : close | [qua-15](missions/qua-15-tests-dates-memoire.md) |
+| MOB | **MOB-13** finir l'application mobile : feuille de route, lots 0 à 7 (validée par le chef le 9 déc., avenant 1) | plusieurs (voir la fiche) | #469 (`doc/mob-finir-application`, `f133aeb1`) | #469 **fusionnée** (`f1a2b25e`) ; **#472** (SDK 58) relue : à corriger, un essai sur émulateur ou téléphone avant la fusion ; **#470** (MOB-06) relue : **prête**, fusion après #472 | 9 déc. 23 h 20 : #472 et #470 relues | [mob-13](missions/mob-13-finir-application.md) |
+| MOB | **MOB-12a** version A de l'application (« Maintenant ») | Whissy et sa session | #471 (`feat/mob-version-a`, plan `628b0e43`) | **arrêtée** (chef, 12 déc.) ; Whissy a poussé A21 à A30 le 12 au soir (`a4c30341`, client seul, relu : propre), gardé tel quel ; rappel de #507 sur #471 le 13 déc. | 13 déc. : rappel de #507 | [mob-13](missions/mob-13-finir-application.md) |
+| MOB | **MOB-12** version C et test A/B/C | session de la version C (fiche 19) ; agent de Cursor (sans éditeur) | #457 (`feat/mob-ab-c`, brouillon) ; #468 (Whissy, Mes cours et supports, base `feat/mob-ab-c`) | coordonnée par la session de sa fiche 19 ; absences de l'agent de Cursor acceptées par l'intégratrice (`2a2372c5`), cache des semaines `db283edf` **relu par le coordinateur : bon** (consigne et périmètre tenus, 16 tests relancés, neutre OK) ; reste un import circulaire `absences.js` et `diagrammesAbsences.js` (avertissement de Metro) ; ligne « Co-authored-by: Cursor » sur 54 commits de la branche, **au chef** ; #468 fusionnée dans C (`713e0c03`) : **Q11 déposée chez Cursor** (12 h 49 ; retrait des étagères, moitié de M3 ; les liens attendent S3), après son lot en cours (frise, offres, import circulaire déjà corrigé dans `semainesAbsences.js`, non commités) | 10 déc. : `db283edf` bon ; Q11 remise | plan `mob-ab-c-version-c.md` |
+| MOB | Version C, suite : A et B **faits** ; M4 « Mes documents » **fait** ; **M5** (absences et dépôt) codé (`adc6efe8`), **rapprochement avec le socle de #488** (garder `main` pour `mobile/src/justificatifs/**` ; `LigneAbsence.jsx` et `Diagrammes.jsx` dans `mobile/src/etudes/`) ; envoi réel d'un justificatif ; liens de l'école ; puis **lots 1 à 11 de MOB-15** (audit, § 13), lot 12 après MOB-15b (#494) | **Cursor** | `feat/mob-ab-c` (#457) | en cours (consignes de 18 h 17 et 18 h 39) | coordinateur, 11 déc. (M5 visé avec sept ajouts) | [plan](../conception/application/mob-ab-c-bibliotheque-stage.md) |
+| MOB, BIB | Lots serveur de C : **S6** (#479, #490) et **S3** (#480) fusionnées ; **BIB-07a** (plan `b8ae065e` visé par le chef ; aucune migration) : étapes 1 (contrat, `a0fa63b1`) et 2 (chemin natif, `00f6ccd1`) **relues** ; avenant de la question 7 (le site redemande `/ouvrir` puis reprend) **visé** ; OPTIONS sur l'hôte des fichiers dans les deux Caddyfile **accepté par le chef** ; étape 3 en cours | **session Claude** (VS Code, Opus 5.5) | `feat/bib-07-cours-interne` | en cours | coordinateur, 11 déc., 23 h 33 | décisions du 11 déc. |
+| VSC | **VSC-03a** justificatifs d'absence (lot 1b de MOB-13) | **l'ami du chef** (lots 1, 2 socle, 3, recette) ; **Cursor** habille le lot 2 dans la version C | lots 1, 2, 3 **fusionnés** (#478, #488, #487) ; arabe hors du sélecteur **fusionné** (#492) ; **recette fusionnée** (#496) : site et refus conformes, PDF conforme ; **D-1** (la photo sous Expo Go : `deposer` envoyait une lecture ratée) et **D-2** (bouton grisé après une erreur) **visés**, **fusionnés** (#499) ; textes du § 11.2 **fusionnés** (#501) ; activation selon la liste de contrôle du lot 3 | fait, éteint | coordinateur, 11 déc., 23 h 35 | [recette](../conception/vie-scolaire/vsc-03a-recette.md) |
+| EDT | **EDT-03** (explication des refus et des conflits, plan validé le 5 déc.) ; EDT-02a fait (#391) | **l'ami du chef** | `feat/edt-03-explication-conflits` (`9adc1022`, locale) | lot 2 à lancer : fusionner `main`, comparer les champs du solveur au plan | coordinateur, 12 déc. soir : #391 fusionnée | [fiche](missions/edt-02a-edt-03-ami-du-chef.md) |
+| VIT | **VIT-09e** logos de Fahd (20 de sa planche 1 + `ia`, `ressources`, `suivi`, `jeux` ; `-petit` par lui), puis **VIT-32** avatars sur la vitrine | **Fahd** | à créer par lui | à faire (plan court au coordinateur) | — | [mission](missions/vit-09e-32-logos-avatars-fahd.md) |
+| ADM | **ADM-03b** données de l'école suivies depuis Odoo en continu (lot 6 de MOB-13) | **session Claude neuve**, à ouvrir par le chef (Fable 5.2, sinon Opus 5.5) | `doc/adm-03b-synchro-odoo` (dossier créé depuis `f133aeb1`) | plan à écrire, **au chef** ; questions A1 à A6 d'abord (école) ; migration à réserver le moment venu | 9 déc. : ouverte | [adm-03b](missions/adm-03b-synchro-odoo.md) |
+| VSC | **VSC-15b** livrables et équipes des projets de filière (migration 0118) | Codex | plan `doc/vsc-15b-livrables-equipes` ; code `feat/vsc-15b-livrables-equipes` (`e253d236`) | **plan visé par le chef** (14 déc., 1 h 33 ; clôture à 30 jours) ; étape 2 (serveur) **faite** : 4 commits `54f522ee`→`39d0ef08`, 15 tests d'intégration et 1219 unitaires verts ; push et PR par le chef | 14 déc., 7 h 50 : relue et commitée | [fiche](missions/vsc-15b-livrables-equipes.md) |
+| VSC | **VSC-08** évaluations, crédits, jurys et relevé de notes du supérieur : l'étudiant voit ses notes par semestre (ouverte par le chef le 14 déc. ; migration 0119) | Codex | `doc/vsc-08-evaluations-releves` (plan, `bd2b59e9`) puis `feat/vsc-08-evaluations-releves` | plan **visé** par le chef (14 déc., 8 h 08) ; étape 2a (migration 0119, modèles, moteur de calcul) écrite par Codex, relue, commitée en local (`207a5aa8`), **tests à lancer** (unitaires puis MySQL) ; étape 2b ensuite | 14 déc., 19 h 35 : 2a relue, non testée faute de mémoire | [fiche](missions/vsc-08-evaluations-releves.md) |
+| MOB | **MOB-14** instance de démonstration du mobile sur le VPS, à part de la production (chef, 10 déc.) | **session Claude neuve**, à ouvrir par le chef (Fable 5.2, sinon Opus 5.5) | `doc/mob-14-demo-vps` (dossier créé depuis `06dc43a1`) | plan à écrire, **au chef** (serveur) ; aucune connexion au VPS par l'agent | 10 déc. : ouverte | [mob-14](missions/mob-14-demo-vps.md) |
 
 Hors chantier, PR ouvertes : #194 (essai PostgreSQL, brouillon), #193 (plan de parité avec OpenEduCat, fusion automatique), #242 (étude 15, modules vendables et packs), #168 (kit vidéo MKT-05 et MKT-09), #53 (vidéo promo, octobre). Fusionnées le 21 nov. : #222, #226, #232, #233, #191, #192, #221, #189 et #186 (8 h 33), puis #235, #228, #238, #239 (18 h 42 à 18 h 48), **#237 (20 h 21), #243 (VIT-18b, 20 h 58), #190 (22 h 46), #240 (UIX-11, 22 h 49), #246 (correction de `/ar/`, 23 h 27), #241 (QUA-10, 23 h 55), #245 (UIX-06c, 23 h 56), #247 (correctif d'UIX-11, 23 h 59)** ; le 22 nov. : **#169 (modèle économique, 0 h 58), #234 (études 13 et 14, 1 h 06), #250 (VIT-19, 8 h 52), #236 (VIT-11), #248 (plan de QJE-14), #249 (étude StudyLib), #244 (cache Maven), 9 h 28, #251 (UIX-10d, 9 h 38)** ; #188 fermée. La CI du site est de nouveau verte sur `main` depuis #246. La PR de coordination est #211.
 
@@ -280,14 +570,33 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0091 | EP-18, sondage papier : colonne `papier` de `SondagesChoix` (défaut 0) ; réservée par le coordinateur le 29 nov. | écrite (`feat/ep18-sondage-papier`, `39ba1513`) ; branche à corriger (anonymat) |
 | 0092 | BIB-06 : colonne `bibliotheque_active` de `ConfigurationEtablissement` (défaut faux, ouverture école par école) ; réservée par le coordinateur le 29 nov. sur la décision du chef | réservée |
 | 0093 | RHP-01 : relevés mensuels des vacataires (`ReleveVacataire`, `LigneReleveVacataire`) ; réservée par le coordinateur le 30 nov. au visa du chef ; code à l'ouverture du chantier RHP | réservée |
-| 0094 | DOC-01 : modèles de documents, documents délivrés (contenu figé, sceau HMAC), demandes ; réservée par le coordinateur le 30 nov. au visa du chef ; code à l'ouverture du chantier DOC | réservée |
+| 0094 | DOC-01 : modèles de documents, documents délivrés (contenu figé, sceau HMAC), demandes ; réservée par le coordinateur le 30 nov. au visa du chef ; code à l'ouverture du chantier DOC | sur `main` (#419, 7 déc.) |
 | 0095 | INS-01, lot a : sessions de candidature, candidatures, pièces attendues et pièces ; réservée par le coordinateur le 30 nov. au visa du chef (les lots b et c demanderont un numéro s'il le faut) ; code à l'ouverture du chantier INS | réservée |
-| 0096 | DOC-02 : statut `revoque`, type `diplome`, colonnes d'archive, `ModeleDocument.champs_publics` ; réservée par le coordinateur le 30 nov. au visa du chef ; code après DOC-01, à l'ouverture du chantier DOC | réservée |
+| 0096 | DOC-02 : statut `revoque`, type `diplome`, colonnes d'archive, `ModeleDocument.champs_publics` ; réservée par le coordinateur le 30 nov. au visa du chef ; code après DOC-01, à l'ouverture du chantier DOC | sur `main` (#419, 7 déc.) |
 | 0097 | INS-03 : catalogue `EtatAccreditation` et table `AccreditationFiliere` (`Filiere` inchangée) ; réservée par le coordinateur le 30 nov. au visa du chef ; code après INS-01, à l'ouverture du chantier INS | réservée |
 | 0098 | ADM-11 : pays facultatif des jours fériés dans `ConfigurationEtablissement` ; réservée par le coordinateur le 2 déc. ; réponses 2 à 6 du plan confirmées par le chef le 2 déc. ; écrite (`0098-pays-feries.js`), fusionnée (#341, 5 déc.) | utilisée |
 | 0099 | MOT-14 calendrier du supérieur : `GroupesPeriodes`, dates sur `EnseignementGroupes` ; réservée par le coordinateur le 3 déc. au visa du chef | réservée |
 | 0100 | MOT-14 marge de capacité : `Salles.marge_places`, `Salles.capacite_max` ; réservée par le coordinateur le 3 déc. au visa du chef | réservée |
-| 0101 et plus | libres | — |
+| 0101 | COU-02 : `FichiersDevoirs` sans BLOB `contenu` (colonne retirée, migration arrêtée si elle contient des données), clé d'objet MinIO et empreinte ; réservée par le coordinateur le 5 déc. au visa du chef ; **avant la production, le chef compte les anciens fichiers** (commande du plan, Q8) | **sur `main`** (#385, 7 déc., feu vert du chef) |
+| 0102 | COU-05 : première ouverture d'un support par un étudiant (support, compte, instant), conservée 90 jours ; réservée par le coordinateur le 5 déc., après le visa du chef | **sur `main`** (#390, 7 déc., feu vert du chef) |
+| 0103 | STA-03 : avis de stage et idées de projet (modèle du plan, #373) ; réservée par le coordinateur le 5 déc., après les réponses du chef | **sur `main`** (#373, 6 déc.) |
+| 0104 | STA-04 : anciens élèves (`0104-anciens-eleves.js`) ; **prise sur `main` le 6 déc. (#399) alors qu'elle était réservée à COU-04**, qui passe à 0109 | **sur `main`** |
+| 0105 | STA-02 lot 1 : conventions de stage (`0105-conventions-stage.js`) ; **prise sur `main` le 6 déc. (#400) alors qu'elle était réservée à EDT-02b**, qui passe à 0110 | **sur `main`** |
+| 0106 | STA-02 : présences et jalons de stage (`0106-presences-stage.js`) ; **prise sur `main` le 6 déc. alors qu'elle était réservée à ADM-01**, qui passe à 0108 | **sur `main`** |
+| 0107 | FOR-01 : sessions et cohortes, six tables (plan fusionné le 6 déc., #413, qui la propose) ; réservée par le coordinateur le 7 déc. | réservée |
+| 0108 | ADM-01 lot a : rôles et portées (ex-0106 ; renumérotée par Alexis le 7 déc., arbitrage du chef du 6 déc.) | **sur `main`** (#395, 7 déc.) |
+| 0109 | COU-04 : questions partagées de la classe (ex-0104 ; renumérotée par le coordinateur le 7 déc., demande du chef) | **sur `main`** (#392, 7 déc., feu vert du chef) |
+| 0110 | EDT-02b : horaires d'hiver et d'été (ex-0105 ; réservée de nouveau le 7 déc.) | réservée |
+| 0111 | EDT-06 : table `PlacementsExamen` (salle et place de chaque étudiant à la publication d'une épreuve) ; réservée par le coordinateur le 7 déc. ; plan visé par le chef le 7 déc. (#429) ; fusion accordée le 9 déc. | réservée (#452) |
+| 0112 | ADM-01, avenant des douze rôles : quatre rôles de plus, colonne `fin_le`, reprise des comptes ; **prise par Alexis sans réservation le 7 déc.**, inscrite après coup par le coordinateur ; feu vert de principe du chef le 9 déc. (pile ADM-01) | **sur `main`** (#435, fusionnée le 10 déc. au soir par le coordinateur, CI verte, accord du chef du 9 déc.) |
+| 0113 | DOC-03 lot 1 : demandes de documents (#464 ; plan visé par le chef le 9 déc., #461 fusionnée le 10 déc.) | **sur `main`** (#464, fusionnée le 10 déc. au soir, `8377af33`) |
+| 0114 | S3 de l'avenant 4 de C : liens de l'école (Bibliothèque) ; réservée par le coordinateur le 10 déc. pour Codex ; **plan validé par le chef le 10 déc.** | réservée |
+| 0115 | VSC-03a, justificatifs d'absence (plan de l'ami du chef, `doc/vsc-03a-justificatifs`, question 17) ; réservée par le coordinateur le 10 déc., **plan validé par le chef le 10 déc.** | **sur `main`** (#478) |
+| 0116 | S1 de l'avenant 4 de C : affiche et pièces jointes d'un événement (`feat/edt-evenement-fichiers`, Codex) ; réservée par le coordinateur le 13 déc. ; plan court à viser par le chef | réservée |
+| 0117 | VSC-15, projets de filière (`feat/vsc-15-projets-filiere`) ; réservée par le coordinateur le 13 déc., **plan visé par le chef le 13 déc.** ; serveur et site acceptés (`b405319e`, `6b7424f1`) | **sur `main`** (#520), à appliquer |
+| 0118 | VSC-15b, livrables et équipes des projets de filière (`doc/vsc-15b-livrables-equipes`, Codex) ; réservée par le coordinateur le 13 déc. ; **plan visé par le chef le 14 déc.** ; code sur `feat/vsc-15b-livrables-equipes` | réservée |
+| 0119 | VSC-08, évaluations, crédits, jurys et relevé de notes du supérieur (`doc/vsc-08-evaluations-releves`, Codex) ; ouverte par le chef le 14 déc. ; réservée par le coordinateur le 14 déc. ; **visée par le chef le 14 déc.** (plan `bd2b59e9`) ; code en cours sur `feat/vsc-08-evaluations-releves` | visée |
+| 0120 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
 
 ## Fonctions
 
@@ -295,10 +604,10 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 |---|---|---|---|---|---|
 | [PLA-01](modules/PLA-plateforme.md) | Contexte d'école en production | 2 | L | à faire (essai fusionné le 10 nov.) | #142 (essai) |
 | [PLA-02](modules/PLA-plateforme.md) | Fermer les canaux de l'étape 2 | 2 | L | à faire |  |
-| [PLA-03](modules/PLA-plateforme.md) | Base neuve sans données d'école | 2 | M | en cours : PLA-03a (données) **fusionnée le 15 nov.** (#173) ; PLA-03b (schéma de départ) conçue, plan à valider | #173 |
+| [PLA-03](modules/PLA-plateforme.md) | Base neuve sans données d'école | 2 | M | en cours : PLA-03a (données) **fusionnée le 15 nov.** (#173) ; PLA-03b (schéma de départ) : plan validé le 15 nov., deux étapes sur quatre sur la branche locale `feat/pla-03b-schema-depart` ; reprise décidée par le chef le 9 déc. | #173 |
 | [PLA-04](modules/PLA-plateforme.md) | Tests d'isolation de chaque route dans la CI, côté serveur et parcours | 2 | M + S | à faire |  |
 | [PLA-05](modules/PLA-plateforme.md) | Registre des écoles et création d'une école par une commande (base, migrations,… | 2 | L | à faire |  |
-| [PLA-06](modules/PLA-plateforme.md) | Mesure de D-01 | 1 | M | à faire |  |
+| [PLA-06](modules/PLA-plateforme.md) | Mesure de D-01 | 1 | M | PR ouverte (brouillon) : banc et sonde A-2 ; recette et séries sur le serveur par le chef ; sans mise à jour depuis le 15 nov. | #164 |
 | [PLA-07](modules/PLA-plateforme.md) | Sauvegarde et restauration par école (canal I-11) | 2 | M | à faire |  |
 | [PLA-08](modules/PLA-plateforme.md) | Console de l'équipe Planner (créer, suspendre, voir l'état des écoles) | 7 | M | reporté |  |
 | [PLA-09](modules/PLA-plateforme.md) | Migrations par vagues, hors du démarrage du serveur | 7 | M | reporté |  |
@@ -319,7 +628,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [MOT-02](modules/MOT-moteur.md) | Mesurer le solveur sur un jeu du supérieur (plusieurs campus, CM, TD, TP, vacataires), puis sur 20 000 étudiants ; le collège passe à l'étape 5 | 1 | M | **fait pour le supérieur** (#239, fusionnée le 21 nov.) : 12 passages complets et faisables sous 600 s (480 étudiants : 86 à 100 s ; 960 : 164 à 195 s ; pic 172 Mio) ; alerte de qualité souple à 960 transmise à MOT-04 ; 20 000 étudiants avec MOT-10 ; le collège à l'étape 5 | #239 |
 | [MOT-03](modules/MOT-moteur.md) | Validation avant le calcul | 3 | M | fait : #183 fusionnée le 18 nov. | #183 |
 | [MOT-04](modules/MOT-moteur.md) | Modèle neutre et évaluateur indépendant | 3 | L + M | à faire |  |
-| [MOT-05](modules/MOT-moteur.md) | Profils et nomenclatures lus dans la base (cycle, niveau, classe, demi-groupe, groupe transversal), à la… | 2 | M + L | à faire |  |
+| [MOT-05](modules/MOT-moteur.md) | Profils et nomenclatures lus dans la base (cycle, niveau, classe, demi-groupe, groupe transversal), à la… | 2 | M + L | en cours : conception fusionnée le 6 déc. (#415) ; code à faire | #415 |
 | [MOT-06](modules/MOT-moteur.md) | Collège | 5 | XL | à faire |  |
 | [MOT-07](modules/MOT-moteur.md) | Lycée | 5 | L | à faire |  |
 | [MOT-08](modules/MOT-moteur.md) | File simple des calculs | 2 | M | à faire |  |
@@ -328,14 +637,15 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [MOT-11](modules/MOT-moteur.md) | Règles nouvelles, famille par famille (examens dans le calcul F-8, ressources F-7,… | 7 | M par famille | à faire |  |
 | [MOT-12](modules/MOT-moteur.md) | Montée du solveur : Spring Boot 3.3.5 vers 4.1, Timefold 1.15 vers 1.35 (cœur, sans le starter), Java 21 inchangé | 1 | M | fait (15 nov.) | #181 |
 | [MOT-13](modules/MOT-moteur.md) | Contraintes déclarées par l'école (six modèles, liste « Déjà pris en compte », contrôle de place), en trois étapes 13a, 13b, 13c | 3 | M + L + M | 13a (#178) et 13b (#182) fusionnées le 15 nov. ; refus de l'activation fine (réponses 23 à 25) fusionné (#238, 21 nov.) ; **13c dans le chantier ADM, avec ADM-02** (chef, 21 nov.) | #238 |
-| [EDT-01](modules/EDT-emploi-du-temps.md) | Changement structurel refusé une fois les séances générées (groupes, volumes), avec un… | 3 | S | à faire |  |
-| [EDT-02](modules/EDT-emploi-du-temps.md) | Horaires saisonniers (ramadan, hiver, été) appliqués sans tout regénérer | 3 | M | à faire |  |
-| [EDT-03](modules/EDT-emploi-du-temps.md) | Écran d'explication des conflits et des refus | 3 | M | à faire |  |
-| [EDT-04](modules/EDT-emploi-du-temps.md) | Publication, PDF et courriels selon l'école | 3 | M | à faire : Alexis, après ses corrections de #229 et #230 (exception hors chantier du chef, 21 nov.) | |
+| [EDT-01](modules/EDT-emploi-du-temps.md) | Changement structurel refusé une fois les séances générées (groupes, volumes), avec un… | 3 | S | fait : structure figée après génération, verrou de planification par école (#425, fusionnée le 7 déc.) | #425 |
+| [EDT-02](modules/EDT-emploi-du-temps.md) | Horaires saisonniers (ramadan, hiver, été) appliqués sans tout regénérer | 3 | M | en cours : EDT-02a fait (#391, 12 déc.) ; EDT-02b à faire | #391 |
+| [EDT-03](modules/EDT-emploi-du-temps.md) | Écran d'explication des conflits et des refus | 3 | M | à faire ; plan validé par le chef le 5 déc. | `feat/edt-03-explication-conflits` (locale) |
+| [EDT-04](modules/EDT-emploi-du-temps.md) | Publication, PDF et courriels selon l'école | 3 | M | fait (#265, fusionnée le 7 déc.) | #265 |
 | [EDT-05](modules/EDT-emploi-du-temps.md) | Paramètres datés complets | 7 | L | reporté |  |
-| [ADM-01](modules/ADM-administration.md) | Habilitations à portée | 3 | M | à faire |  |
+| [ADM-01](modules/ADM-administration.md) | Rôles métier (douze rôles) et habilitations à portée | 3 | L | en cours : plan validé par le chef le 6 déc. ; lot a fusionné le 7 déc. (Destroya2, migration 0108) ; avenant des douze rôles accepté par le chef le 7 déc. | #395 |
 | [ADM-02](modules/ADM-administration.md) | Panneau de configuration de l'école | 3 | L | fait : 02a (#281), 02b (#294), 02c (#303, 29 nov.) fusionnées | #281, #294, #303 |
-| [ADM-03](modules/ADM-administration.md) | Import | 3 | L | à faire |  |
+| [ADM-03](modules/ADM-administration.md) | Import | 3 | L | à faire : bloc B, pour le supérieur sans VSC-07 (chef, 7 déc.) |  |
+| [ADM-03b](modules/ADM-administration.md) | Données de l'école suivies depuis Odoo en continu pendant le pilote (lot 6 de MOB-13, avenant 1) | bloc D | à estimer | à faire : plan par une session Claude neuve, au chef ; A1 à A6 d'abord |  |
 | [ADM-04](modules/ADM-administration.md) | Assistant de démarrage avec un modèle par type d'école (EP-1) | 3 et 5 | L | à faire |  |
 | [ADM-05](modules/ADM-administration.md) | Rôle parent | 6 | M | à faire |  |
 | [ADM-06](modules/ADM-administration.md) | Clôture d'une année (lecture seule) et préparation de la suivante | 7 | L + M | à faire |  |
@@ -344,17 +654,18 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [ADM-09](modules/ADM-administration.md) | Échanges OneRoster | — | M | reporté |  |
 | [ADM-11](modules/ADM-administration.md) | Fériés selon le pays choisi par l'école, ou aucun (EP-5) | 3 | M | fait : #341 fusionnée le 5 déc. (5 h 01) | #341 |
 | [VSC-01](modules/VSC-vie-scolaire.md) | Modèle de données du scolaire (conception seule, avec diagrammes) | 1 | L | en cours : plan validé (chef, 18 nov.), conception écrite et corrigée, N7 ajouté (#215, poussée le 21 nov.) ; à relire par les groupes A et B, puis gelée sans code | #215 |
-| [VSC-02](modules/VSC-vie-scolaire.md) | Élèves et familles | 6 | L | à faire |  |
-| [VSC-03](modules/VSC-vie-scolaire.md) | Absences prévenues aux parents, justificatifs, saisie déléguée (EP-6) | 6 | M | à faire |  |
+| [VSC-02](modules/VSC-vie-scolaire.md) | Élèves et familles | 6 | L | PR ouverte : conception seule ; en conflit avec `main` ; dépend de PLA-01 | #269 |
+| [VSC-03](modules/VSC-vie-scolaire.md) | Absences prévenues aux parents, justificatifs, saisie déléguée (EP-6) | 6 | M | à faire ; la part des justificatifs avance en VSC-03a |  |
+| [VSC-03a](modules/VSC-vie-scolaire.md) | Justificatifs d'absence : l'étudiant dépose, la scolarité accepte ou refuse (lot 1b de MOB-13), sans les parents | bloc D | à estimer | à faire : plan par une session Claude neuve, au chef |  |
 | [VSC-04](modules/VSC-vie-scolaire.md) | Notes et bulletins | 6 | XL | à faire |  |
 | [VSC-06](modules/VSC-vie-scolaire.md) | Formation professionnelle | 4 | M | à faire |  |
 | [VSC-07](modules/VSC-vie-scolaire.md) | Affectation des élèves aux groupes de langue et d'option | 5 | M | à faire |  |
 | [VSC-08](modules/VSC-vie-scolaire.md) | Évaluations, crédits et jurys du supérieur (modèle commun avec VSC-04) | 3 | L | à faire : fonction créée par le chef le 21 nov. | |
 | [COU-01](modules/COU-espace-de-cours.md) | Sondage de l'enseignant à sa classe | libre | S | fait (#148) | #148 |
-| [COU-02](modules/COU-espace-de-cours.md) | Devoirs avec rendu de fichier, après une revue de sécurité (taille, type, antivirus,… | 3 | L | à faire |  |
+| [COU-02](modules/COU-espace-de-cours.md) | Devoirs avec rendu de fichier, après une revue de sécurité (taille, type, antivirus,… | 3 | L | fusionnée le 7 déc. : lots a (serveur, migration 0101), b (écrans) et c (notifications), drapeaux éteints ; mise en service : parcours axe-core drapeaux allumés, comptage des anciens BLOB (chef) | #385, #386, #387 |
 | [COU-03](modules/COU-espace-de-cours.md) | Commentaires sur un support ou un devoir | 3 | M | à faire |  |
-| [COU-04](modules/COU-espace-de-cours.md) | Questions partagées de la classe | 3 | M | à faire |  |
-| [COU-05](modules/COU-espace-de-cours.md) | « Vu » | 3 | M | à faire |  |
+| [COU-04](modules/COU-espace-de-cours.md) | Questions partagées de la classe | 3 | M | socle serveur et écrans web fusionnés le 7 déc. (migration 0109, éteint) ; restent l'entrée mobile, « Mes classes » et le contact de recours (chef) | #392 |
+| [COU-05](modules/COU-espace-de-cours.md) | « Vu » | 3 | M | fusionnée le 7 déc. : « Vu » côté serveur (migration 0102, éteint), N3 serveur (#394) et N3 mobile (#397) ; avant l'activation : recette des plages et essai `206` sur téléphone (chef) | #390, #394, #397 |
 | [COU-06](modules/COU-espace-de-cours.md) | Export des notes d'un devoir | 3 | S | à faire |  |
 | [COU-08](modules/COU-espace-de-cours.md) | Messagerie, si les règles de modération sont tranchées (Q-17) | 5 | L | conditionnel |  |
 | [COU-09](modules/COU-espace-de-cours.md) | LTI | — | L | reporté |  |
@@ -363,12 +674,12 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [BIB-03](modules/BIB-bibliotheque.md) | Médias du Studio quiz (images, sons, vidéos) hors de la base, dans le stockage de fichiers | 3 | M | à faire |  |
 | [BIB-04](modules/BIB-bibliotheque.md) | Quiz généré par l'IA à partir d'un document de la Bibliothèque | 3 | M | à faire |  |
 | [BIB-05](modules/BIB-bibliotheque.md) | Modèle et stockage S3 de la Bibliothèque reconstruite (B1, B2) | 3 | M + M | fait (#252, 22 nov.) | #252 |
-| [BIB-06](modules/BIB-bibliotheque.md) | API des documents (B3) | 3 | L | à faire : session « BIB » | |
+| [BIB-06](modules/BIB-bibliotheque.md) | API des documents (B3) | 3 | L | fusionnée le 7 déc. par Destroya2 contre la relecture « à corriger » : **correctif dû** (`fix/bib-06-ouverture-moderation` : ouverture école par école, migration 0092 ; course entre deux modérateurs) : PR #432 | #417, #432 |
 | [BIB-07](modules/BIB-bibliotheque.md) | Espace de cours sur le service interne (B5) | 3 | M | à faire : session « BIB » | |
 | [BIB-08](modules/BIB-bibliotheque.md) | Reprise des données de l'école pilote (B7) | 3 | M | à faire : session « BIB », lancée par le chef | |
 | [BIB-09](modules/BIB-bibliotheque.md) | Écrans web de la Bibliothèque (B4) | 3 | L | à faire : Claude (VS Code) | |
 | [BIB-10](modules/BIB-bibliotheque.md) | Bibliothèque du mobile sur l'API de Planner (B6) | 3 | M | à faire : Claude (VS Code), après UIX-10d | |
-| [BIB-11](modules/BIB-bibliotheque.md) | Import générique d'un dossier de documents (B8) | 3 | M | à faire : Alexis | |
+| [BIB-11](modules/BIB-bibliotheque.md) | Import générique d'un dossier de documents (B8) | 3 | M | PR ouverte : import d'une archive ; en conflit avec `main` | #372 |
 | [QJE-01](modules/QUI-quiz.md) | L'entrée « Quiz » du sélecteur d'espaces ouvre le Studio, plus ClassQuiz… | libre | S | fait : #208 fusionnée le 18 nov. (exception hors chantier) | #208 |
 | [QJE-02](modules/QUI-quiz.md) | Import des formats GIFT et Moodle XML dans le Studio | 3 | M | à faire |  |
 | [QJE-03](modules/QUI-quiz.md) | Joueur natif dans l'application, sans passer par le site | 2 | M | PR ouverte : #280 ; code de Codex (`92582bf1`, 95 tests mobiles), visa du chef inscrit ; **recette Android au chef** | #280 |
@@ -383,27 +694,30 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [QJE-16](modules/IAG-ia.md) | Interrupteur de l'IA par école (aujourd'hui, la clé du serveur l'allume pour toutes) | 3 | à estimer | à faire, sans date : décision D2 du chef (18 nov.) ; une migration est probable, donc au chef | |
 | [QJE-18](modules/JEU-jeux-pedagogiques.md) | L'atelier des jeux : nouveaux jeux par matière, conçus un à un, chacun avec son image | libre, demande du chef du 27 nov. | M, puis un S ou M par jeu | en cours : étude commitée (`bc44598e`, onze jeux, trois pour commencer), **au chef** (neuf questions) | `etude/qje-18-atelier-jeux` |
 | [MOB-01](modules/MOB-application.md) | Essai sur un vrai téléphone (Android d'entrée de gamme), noté dans la recette | 3 | S | à faire |  |
-| [MOB-02](modules/MOB-application.md) | Rôle enseignant | 3 | L | à faire |  |
+| [MOB-02](modules/MOB-application.md) | Rôle enseignant | 3 | L | **en pause** (chef, 12 déc.) : plan écrit par Alexis, qui code (chef, 9 déc.) ; **relu à corriger** (lot 0 de MOB-13, § 4.6) ; code gardé, sans PR | #450 |
 | [MOB-03](modules/MOB-application.md) | Thème neutre et thème de l'école | 2 | M | à faire |  |
 | [MOB-04](modules/MOB-application.md) | Trouver son école | 5 | M | reporté |  |
 | [MOB-05](modules/MOB-application.md) | Espace parents | 6 | L | à faire |  |
 | [MOB-06](modules/MOB-application.md) | Emploi du temps lisible hors ligne (EP-3) | 3 | M | à faire |  |
-| [MOB-07](modules/MOB-application.md) | Adresse de l'API qui n'est plus figée à la construction (une application pour toutes… | 3 | M | à faire |  |
+| [MOB-07](modules/MOB-application.md) | Adresse de l'API qui n'est plus figée à la construction (une application pour toutes… | 3 | M | fusionnée le 7 déc. (#393, après #366) ; première fonction du bloc D | #393 |
 | [MOB-08](modules/MOB-application.md) | Appel à la main sans réseau, envoyé au retour du réseau avec l'heure de la saisie (N2) | 3 | M | à faire : fonction créée par le chef le 21 nov. (N2) ; plan avec l'étude EP-18 | |
-| [MOB-09](modules/MOB-application.md) | pdf.js servi par l'application, plus aucun envoi vers cdnjs à la lecture d'un PDF (EP-13) ; numérotée MOB-08 le 16 nov., renumérotée le 21 nov. (coordinateur) | libre | S | à faire |  |
+| [MOB-09](modules/MOB-application.md) | pdf.js servi par l'application, plus aucun envoi vers cdnjs à la lecture d'un PDF (EP-13) ; numérotée MOB-08 le 16 nov., renumérotée le 21 nov. (coordinateur) | libre | S | PR ouverte : pdf.js servi par l'application ; CI verte | #384 |
 | [UIX-01](modules/UIX-interface.md) | Socle neutre | 2 | L | conçu, à coder ; UIX-01a (navigation, #184) fusionnée le 15 nov. ; UIX-06a (interface unifiée, #185) fusionnée le 16 nov. |  |
 | [UIX-01a](modules/UIX-interface.md) | Accueil des applications et navigation web, exception autorisée par le chef le 15 nov. | libre | M | fait : #184 fusionnée, CI verte, 43 parcours | #184 |
 | [UIX-02](modules/UIX-interface.md) | Vocabulaire des écrans selon le profil de l'école (classe et non groupe, matière et… | 5 | M | à faire |  |
 | [UIX-03](modules/UIX-interface.md) | Accessibilité AA | 3 | M | en partie |  |
 | [UIX-04](modules/UIX-interface.md) | Arabe complet | 6 | XL | à faire |  |
-| [UIX-05](modules/UIX-interface.md) | Ton des messages du serveur | 3 | M | à faire |  |
-| [UIX-06](modules/UIX-interface.md) | Style unifié entre les pages anciennes et récentes | 3 | M | en partie : UIX-06a (#185) et UIX-06b (#199) fusionnées ; UIX-06c à faire, sur la charte d'UIX-10b | #185, #199 |
+| [UIX-05](modules/UIX-interface.md) | Ton des messages du serveur | 3 | M | fait (#264, 26 nov.) |  |
+| [UIX-06](modules/UIX-interface.md) | Style unifié entre les pages anciennes et récentes | 3 | M | fait : UIX-06a (#185), UIX-06b (#199) et UIX-06c (#245, 21 nov.) fusionnées | #185, #199, #245 |
 | [UIX-06a](modules/UIX-interface.md) | Pilote web : marque mosaïque, connexion/navigation et Personnes | libre | — | fait : #185 fusionnée le 16 nov. | #185 |
 | [UIX-06b](modules/UIX-interface.md) | Référentiel pédagogique : Filières, Groupes, Modules et Enseignements | libre | L | fait : #199 fusionnée le 18 nov. | #199 |
 | [UIX-06c](modules/UIX-interface.md) | Salles, Campus, Créneaux et Calendrier | libre | M | **fait** (#245, fusionnée le 21 nov.) ; l'écart EP-5 des fériés passe à ADM-11 | #245 |
 | [UIX-09](modules/UIX-interface.md) | Grille d'applications façon iCloud | libre | M | fait (#213) | #213 |
 | [UIX-10](modules/UIX-interface.md) | Charte commune à toutes les plateformes, en cinq fonctions (10a à 10e ; 10g retirée, 10f sans objet le 22 nov.) | 3 | L | en cours : plan validé (#206) ; **UIX-10a** (#207) et **UIX-10b** (#235, 21 nov.) **faites** ; **10d en cours** (`feat/uix-10d-mobile-charte`) ; ensuite 10c, 10e | #206, #207, #235 |
 | [UIX-11](modules/UIX-interface.md) | Tableau de bord de l'administration : refait à la charte, complété des données qui existent déjà, chaque chiffre menant à ses lignes | 3 | M | **fait** (#240, puis le correctif #247, fusionnées le 21 nov.) | #240, #247 |
+| [UIX-12](modules/UIX-interface.md) | DESIGN.md réduit à un renvoi vers la charte et les règles d'interface, sans nom ni photo d'école (décision du chef du 5 déc.) | libre | S | fait (#388, fusionnée le 7 déc.) | #388 |
+| [UIX-13](modules/UIX-interface.md) | Guide animé dans les formulaires (figurines de VIT-26, sans envoi ni dépendance), d'abord sur les candidatures (INS-01) | libre | S ou M | à faire, **non ouverte** (chef, 6 déc. : plus tard) | #389 |
+| [UIX-14](../conception/interface/uix-14-modules-applications.md) | Navigation par application, façon Odoo : les tuiles sont les applications du site vitrine (plus un socle Établissement et Personnes), le rôle ne décide que ce que chacun voit ; l'ancien tableau de bord devient la « Vue d'ensemble » de l'application Emploi du temps | 3 | L | plan écrit, **en attente de validation du chef** (branche `feat/uix-14-modules-applications`) ; aucun code avant le lot d d'ADM-01, sauf les quatre renvois `/dashboard/<rôle>` ; ADM-01 § 4.5 à reprendre en table « rôle → applications autorisées » | — |
 | [VIT-01](modules/VIT-site-vitrine.md) | Conception | libre | M | fait : socle, accueil et cinq pages de fonctions (VIT-05 en préparation), #195 fusionnée le 18 nov. ; rien n'est en ligne | #195 |
 | [VIT-02](modules/VIT-site-vitrine.md) | Une page et un formulaire de contact | libre | M | à faire |  |
 | [VIT-03](modules/VIT-site-vitrine.md) | Centre d'aide | libre | M | à faire |  |
@@ -420,7 +734,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [VIT-13](modules/VIT-site-vitrine.md) | Fonctionnalités par type d'établissement (condition 10) | libre | M | fait (#254) | #254 |
 | [VIT-14](modules/VIT-site-vitrine.md) | « Pourquoi Planner » : comparatif par approche, accueil et `/comparer/` (condition 10) ; VIT-14b, deux critères de plus | libre | M | fait : #224 (19 nov.) et #233 (21 nov.) | #224, #233 |
 | [VIT-15](modules/VIT-site-vitrine.md) | Une page par module, avec le bloc « selon votre équipement » (condition 10) | libre | M | à faire : fiche écrite le 18 nov. ; **n'attend pas VIT-09c** : une place pour le logo et l'image (chef, 21 nov.) | |
-| [VIT-16](modules/VIT-site-vitrine.md) | Page Contact complète et page À propos (conditions 10 et 11) | libre | S | plan écrit, attend les corrections du chef | `feat/vit-16-contact-a-propos` |
+| [VIT-16](modules/VIT-site-vitrine.md) | Page Contact complète et page À propos (conditions 10 et 11) | libre | S | reporté après le pilote (chef, 9 déc.) ; code écrit dans #448 avant le plan validé | `feat/vit-16-contact-a-propos`, #448 |
 | [VIT-17](modules/VIT-site-vitrine.md) | Correctifs techniques du site : saut du menu, vidéo sur demande, pages `/ar/`, Open Graph, grilles, `README.md` (condition 12) | libre | S | **fait** (#237, puis #246 pour le contrôle de l'image, fusionnées le 21 nov.) | #237, #246 |
 | [VIT-18](modules/VIT-site-vitrine.md) | Textes exacts du site : P1 à P6, D2, D3, D4, récit EP-18 (condition 10) | libre | S | **fait** (#228, fusionnée le 21 nov.) ; suite : VIT-18b | #228 |
 | [VIT-19](modules/VIT-site-vitrine.md) | Contrôle d'EP-19 dans la CI du site : 200 Ko transférés au plus par page (N1) | 3 | S | en cours : plan validé par le coordinateur (21 nov.) ; code fait, **à corriger** (image fixe à compter, 22 nov.) ; agent de Cursor | `feat/vit-19-ep19-poids` |
@@ -429,7 +743,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [VEN-03](modules/VEN-vente-modules.md) | Abonnements et factures | — | L | gelé |  |
 | [VEN-04](modules/VEN-vente-modules.md) | Essai gratuit avec filigrane, effacé après 60 jours | — | M | gelé |  |
 | [VEN-05](modules/VEN-vente-modules.md) | Contrats (sous-traitance, conditions générales) | — | M | gelé |  |
-| [VEN-06](modules/VEN-vente-modules.md) | Installation d'une école pilote | — | L | gelé |  |
+| [VEN-06](modules/VEN-vente-modules.md) | Installation d'une école pilote | — | L | à faire : préparation dégelée le 7 déc. (pilote du supérieur, une seule école), sans signature ni tarif avant VEN-02 |  |
 | [VEN-07](modules/VEN-vente-modules.md) | Démonstration aux directeurs | — | M | gelé |  |
 | [VEN-08](modules/VEN-vente-modules.md) | Offre d'IA payante (les plafonds techniques restent, dans QJE-07) | — | M | gelé |  |
 | [VEN-09](modules/VEN-vente-modules.md) | Vidéos par lien dans le Studio quiz | — | M | gelé |  |
@@ -447,12 +761,12 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [RHP-01](modules/RHP-personnel-paie.md) | Relevé mensuel des heures des vacataires, à partir des séances visées (ancienne FIN-03) | 3 | M | à faire |  |
 | [RHP-02](modules/RHP-personnel-paie.md) | Dossier de l'intervenant : contrat, autorisation de cumul, plafond d'heures, déclaration à l'AREF | 4 | M | à faire |  |
 | [RHP-03](modules/RHP-personnel-paie.md) | Chaîne « prévu, fait, visé, payé », état signé, double validation des comptes bancaires, export vers la paie | 4 | L | à faire |  |
-| [FOR-01](modules/FOR-formation-continue.md) | Sessions et cohortes, conventions, convocations | 4 | L | à faire |  |
+| [FOR-01](modules/FOR-formation-continue.md) | Sessions et cohortes, conventions, convocations | 4 | L | en cours : conception fusionnée le 6 déc. (#413) ; code à l'étape 4 | #413 |
 | [FOR-02](modules/FOR-formation-continue.md) | Émargement signé par demi-journée, attestations | 4 | M | à faire |  |
 | [FOR-03](modules/FOR-formation-continue.md) | Dossiers des financeurs (CSF, FDFP, 3FPT, OPCO, CPF), facturation à plusieurs payeurs | 4 | L | à faire |  |
 | [FOR-04](modules/FOR-formation-continue.md) | Preuves qualité rangées par indicateur | 4 | M | à faire |  |
-| [DOC-01](modules/DOC-documents-verifiables.md) | Certificats, attestations et relevés avec code de vérification | 3 | M | à faire |  |
-| [DOC-02](modules/DOC-documents-verifiables.md) | Diplômes vérifiables, page de vérification, archivage, révocation | 3 | M | à faire |  |
+| [DOC-01](modules/DOC-documents-verifiables.md) | Certificats, attestations et relevés avec code de vérification | 3 | M | fusionnée le 7 déc. par Destroya2, avec DOC-02, sans les deux corrections de la relecture : **correctif dû** (`document_revoque` au journal : PR #431 ; clé du sceau : 503 sans `DOCUMENTS_CLE_HMAC`, plus de repli sur `JWT_SECRET`, chef 7 déc.) | #419, #431 |
+| [DOC-02](modules/DOC-documents-verifiables.md) | Diplômes vérifiables, page de vérification, archivage, révocation | 3 | M | code fusionné avec DOC-01 dans #419 le 7 déc. ; correctif dû (voir DOC-01) | #319, #419 |
 | [INS-01](modules/INS-admissions.md) | Candidature en ligne, pièces, suivi des candidats, liste d'attente | 3 | L | à faire |  |
 | [INS-02](modules/INS-admissions.md) | Acompte, contrat annuel signé, réinscription | 3 | M | à faire |  |
 | [INS-03](modules/INS-admissions.md) | État d'accréditation de chaque filière | 3 | S | à faire |  |
@@ -460,23 +774,23 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [PIL-02](modules/PIL-pilotage.md) | Présence des enseignants, avancement des notes, somme due aux vacataires | 7 | M | reporté |  |
 | [GRP-01](modules/GRP-groupes-reseaux.md) | Vue consolidée sur plusieurs écoles | 7 | L | reporté |  |
 | [GRP-02](modules/GRP-groupes-reseaux.md) | Paramètres communs avec dérogations, marque du réseau | 7 | M | reporté |  |
-| [STA-01](modules/STA-stages-alternance.md) | Offres de stage (espace Carrière) (ancienne COU-07) | 3 | M | PR ouverte ; plan validé par le chef le 26 nov. (fiche publique acceptée, pas de devise par défaut) ; relue : à corriger | #230 |
-| [STA-02](modules/STA-stages-alternance.md) | Conventions de stage, tuteur, présence en entreprise, apprentissage | 7 | M | reporté |  |
-| [STA-03](modules/STA-stages-alternance.md) | Avis de stage et idées de projet, venus de StudyLib | 3 | M | à faire : Alexis, après EDT-04 et #230 | |
+| [STA-01](modules/STA-stages-alternance.md) | Offres de stage (espace Carrière) (ancienne COU-07) | 3 | M | fait : #230 fusionnée le 6 déc. | #230 |
+| [STA-02](modules/STA-stages-alternance.md) | Conventions de stage, tuteur, présence en entreprise, apprentissage | 7 | M | en cours : lot 1 (conventions et tuteur) fusionné le 6 déc. (#400) ; lot 2 conçu « sans séance » (#409, fusionnée le 6 déc.) ; reprise du report par le chef à confirmer | #400, #409 |
+| [STA-03](modules/STA-stages-alternance.md) | Avis de stage et idées de projet, venus de StudyLib | 3 | M | fait : #373 fusionnée le 6 déc. ; lecture par le mobile, #411 fusionnée le 6 déc. | #373, #411 |
 | [SER-01](modules/SER-services-annexes.md) | Cantine, transport et internat liés au compte famille, sans refus d'accès automatique | 7 | L | reporté |  |
 | [STK-01](modules/STK-stocks-achats.md) | Inventaire, bons de commande validés, lien avec la vente | 7 | M | reporté |  |
 | [MKT-01](modules/MKT-marketing.md) | Sauvegarder l'agence (premier commit, dépôt privé, règles de l'équipe) | libre | S | à faire |  |
 | [MKT-02](modules/MKT-marketing.md) | Contexte produit et personas à la cible du 7 novembre | libre | M | à faire |  |
 | [MKT-03](modules/MKT-marketing.md) | Argumentaire par cible, tiré des exigences produit | libre | M | à faire |  |
 | [MKT-04](modules/MKT-marketing.md) | Textes du site vitrine et du formulaire de contact | libre | M | à faire |  |
-| [MKT-05](modules/MKT-marketing.md) | Vidéo de démonstration sur une école fictive | libre | M | à faire |  |
+| [MKT-05](modules/MKT-marketing.md) | Vidéo de démonstration sur une école fictive | libre | M | PR ouverte : kit vidéo, avec MKT-09 ; sans mise à jour depuis le 11 nov. | #168 |
 | [MKT-06](modules/MKT-marketing.md) | Charte visuelle et gabarits de visuels | libre | M | à faire |  |
 | [MKT-07](modules/MKT-marketing.md) | Plan de mesure à coût nul | libre | S | à faire |  |
 | [MKT-08](modules/MKT-marketing.md) | Calendrier éditorial et publications | quand la vente reprend | M | gelé |  |
 | [MKT-09](modules/MKT-marketing.md) | Supports commerciaux pour les directeurs | quand la vente reprend | M | gelé |  |
 | [MKT-10](modules/MKT-marketing.md) | Campagne de lancement auprès des écoles | quand la vente reprend | L | gelé |  |
 | [QUA-01](modules/QUA-qualite-docs.md) | `README.md` et `PRODUCT.md` à jour | libre | M | à faire |  |
-| [QUA-02](modules/QUA-qualite-docs.md) | Découper les contrôleurs trop longs, sans changer leur comportement, chacun couvert… | libre | M par contrôleur | à faire |  |
+| [QUA-02](modules/QUA-qualite-docs.md) | Découper les contrôleurs trop longs, sans changer leur comportement, chacun couvert… | libre | M par contrôleur | PR ouverte : `salleController.js` découpé (233 vers 125 lignes) ; CI verte | #369 |
 | [QUA-03](modules/QUA-qualite-docs.md) | Clore l'étude de la pile | 1 | S | fait (#171, 15 nov.) | #171 |
 | [QUA-04](modules/QUA-qualite-docs.md) | Reste des dates | libre | S | en cours : code fait, 51 tests unitaires verts | `refactor/qua-04-dates` |
 | [QUA-05](modules/QUA-qualite-docs.md) | Supprimer les branches et les dossiers de travail morts, après vérification de leur… | libre | S | à faire |  |
@@ -487,13 +801,15 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [VSC-11](modules/VSC-vie-scolaire.md) | Mémoires et projets de fin d'études (sans VSC-02 depuis le 26 nov.) | 3 | M | à faire ; parité, placée le 26 nov. |  |
 | [VSC-12](modules/VSC-vie-scolaire.md) | Choix des options et matières facultatives | 5 | M | à faire ; parité, placée le 26 nov. |  |
 | [VSC-13](modules/VSC-vie-scolaire.md) | Discipline | 6 | M | à faire ; parité, placée le 26 nov. |  |
+| [VSC-15](modules/VSC-vie-scolaire.md) | Projets de filière (cours et projets annuels : PACTE, PIC…), jalons, vus dans l'app | libre | M | plan visé par le chef le 13 déc. (`feat/vsc-15-projets-filiere`, `e88e240b`) ; code après la fusion de S1 ; VSC-15b (livrables, équipes) ensuite |  |
 | [COU-10](modules/COU-espace-de-cours.md) | Cours en ligne | 4 | XL | à faire ; parité, placée le 26 nov. |  |
 | [COU-11](modules/COU-espace-de-cours.md) | Classe virtuelle | 4 | M | à faire ; parité, placée le 26 nov. |  |
+| [COU-12](modules/COU-espace-de-cours.md) | Annonces de l'école et de la classe, rallumées après revue | libre | M | fait : plafond de 20 courriels par jour par enseignant (#380, fusionnée le 7 déc.) | #380 |
 | [QJE-10](modules/QUI-quiz.md) | Évaluation en ligne notée (note versée à VSC-08 depuis le 26 nov.) | 3 | M | à faire ; parité, placée le 26 nov. |  |
 | [QJE-11](modules/QUI-quiz.md) | Correction de QCM papier par photo | 6 | L | à faire ; parité, placée le 26 nov. |  |
 | [SER-02](modules/SER-services-annexes.md) | Transport | 7 | M | reporté (avec SER-01) ; parité, placée le 26 nov. |  |
 | [SER-03](modules/SER-services-annexes.md) | Internat | 7 | M | reporté (avec SER-01) ; parité, placée le 26 nov. |  |
-| [EDT-06](modules/EDT-emploi-du-temps.md) | Convocations aux examens (sans VSC-02 depuis le 26 nov.) | 3 | S | à faire ; parité, placée le 26 nov. |  |
+| [EDT-06](modules/EDT-emploi-du-temps.md) | Convocations aux examens (sans VSC-02 depuis le 26 nov.) | 3 | S | plan visé par le chef le 7 déc. (migration 0111 ; liste « à afficher » au supérieur seul) ; PR ouverte, relue prête le 8 déc. ; fusion accordée par le chef le 9 déc. (0111) | #429, #452 |
 | [INS-04](modules/INS-admissions.md) | Prospects et campagnes | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [COM-04](modules/COM-communication.md) | Guichet des demandes | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [COM-05](modules/COM-communication.md) | Réunions parents-enseignants | 6 | M | à faire ; parité, placée le 26 nov. |  |
@@ -502,8 +818,12 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [FIN-04](modules/FIN-finance-ecole.md) | Bourses, remises et remboursements (après VEN-02) | 3 | M | à faire ; parité, placée le 26 nov. |  |
 | [FIN-05](modules/FIN-finance-ecole.md) | Échange comptable relu | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [RHP-04](modules/RHP-personnel-paie.md) | Congés et absences du personnel | 6 | M | à faire ; parité, placée le 26 nov. |  |
-| [STA-04](modules/STA-stages-alternance.md) | Anciens élèves | 7 | M | à faire ; parité, placée le 26 nov. |  |
+| [STA-04](modules/STA-stages-alternance.md) | Anciens élèves | 7 | M | fait : #399 fusionnée le 6 déc. (opt-in, sans coordonnées), avant son étape 7 | #399 |
 | [MOB-10](modules/MOB-application.md) | Rôle de la scolarité et de la direction sur le téléphone | 6 | M | à faire ; parité, placée le 26 nov. |  |
+| [MOB-11](modules/MOB-application.md) | Premier accès et mot de passe oublié depuis le téléphone seul | 3 | M | fusionnée le 7 déc. (#366) ; essai sur émulateur Android 15 par l'agent de Whissy, essai sur téléphone physique à faire | #326, #366 |
+| [MOB-12](modules/MOB-application.md) | Version C de l'application et test A/B/C (A = Whissy, B = Alexis, C = chef) | bloc D | L | en cours : plan C validé le 9 déc., coordonné par la session de sa fiche 19 | #457, #468 |
+| [MOB-13](modules/MOB-application.md) | Finir l'application mobile : feuille de route en lots 0 à 7, pilote avec les données d'Odoo (avenant 1) | bloc D | XL | plan validé par le chef le 9 déc. ; lots répartis ([fiche](missions/mob-13-finir-application.md)) | #469 |
+| [MOB-14](modules/MOB-application.md) | Instance de démonstration de l'application sur le VPS, à part de la production (démos du chef, testeurs des tours A/B/C) | bloc D | M (à confirmer) | à faire : plan par une session Claude neuve, au chef ([fiche](missions/mob-14-demo-vps.md)) | `doc/mob-14-demo-vps` |
 | [RES-01](modules/RES-ressources.md) | Tickets et maintenance des salles et du matériel | — | à estimer | à concevoir (T5, réponse 20, chef, 4 déc.) |  |
 | [RES-02](modules/RES-ressources.md) | Salles de travail (réservation par les étudiants) | — | à estimer | à concevoir (T5, réponse 20) |  |
 | [SUI-01](modules/SUI-suivi.md) | Alertes d'assiduité | — | à estimer | à concevoir (T5, réponse 20) |  |

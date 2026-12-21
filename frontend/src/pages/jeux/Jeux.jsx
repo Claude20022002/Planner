@@ -22,6 +22,7 @@ import Panneau, { Capitales, LignePanneau } from '../../components/jeux/Panneau'
 import SceneJoueur from '../../components/jeux/SceneJoueur';
 import ResultatsQuiz from '../../components/jeux/ResultatsQuiz';
 import ZoneQuizEtDevoirs from '../../components/jeux/ZoneQuizEtDevoirs';
+import ZoneDevoirsFichier from '../../components/devoirsFichier/ZoneDevoirsFichier';
 import PanneauSessions from '../../components/jeux/session/PanneauSessions';
 import LancerJeuDialog from '../../components/jeux/session/LancerJeuDialog';
 import SuiviModuleDialog from '../../components/jeux/session/SuiviModuleDialog';
@@ -170,6 +171,7 @@ export default function Jeux() {
 
         {/* ── Mes quiz (créer, relire) : la zone quiz de l'enseignant, en haut (R-6) ── */}
         {accueil && <ZoneQuizEtDevoirs enseignant={enseignant} />}
+        {accueil && <ZoneDevoirsFichier enseignant={enseignant} />}
 
         {/* ── Jeux de mes modules ─────────────────────────────────────── */}
         {(enseignant || modules.length > 0) && (
@@ -223,7 +225,13 @@ export default function Jeux() {
                     premier={i === 0 && j === 0}
                     lampe={ds.board.live}
                     action={
-                      <Button size="small" variant="contained" sx={boutonPanneauPlein} onClick={() => jouer(code)}>
+                      <Button
+                        size="small"
+                        variant="contained"
+                        sx={boutonPanneauPlein}
+                        aria-label={t('jeux.jouerNom', { jeu: titreJeu(code) })}
+                        onClick={() => jouer(code)}
+                      >
                         {t('jeux.jouer')}
                       </Button>
                     }
@@ -259,7 +267,12 @@ export default function Jeux() {
                       {t('sessionsJeu.lancer.bouton')}
                     </Button>
                   ) : (
-                    <Button variant="contained" sx={boutonPanneauPlein} onClick={() => jouer(jeu.code)}>
+                    <Button
+                      variant="contained"
+                      sx={boutonPanneauPlein}
+                      aria-label={t(p.reussis > 0 ? 'jeux.continuerNom' : 'jeux.jouerNom', { jeu: libelle(jeu.titre, i18n.language) })}
+                      onClick={() => jouer(jeu.code)}
+                    >
                       {p.reussis > 0 ? t('jeux.continuer') : t('jeux.jouer')}
                     </Button>
                   )

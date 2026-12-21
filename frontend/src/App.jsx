@@ -15,6 +15,8 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import PrivateRoute from './components/common/PrivateRoute';
+import { routesEcole } from './routes/RoutesEcole';
+import { routesDocuments } from './routes/RoutesDocuments';
 import VersTableau from './components/espaces/VersTableau';
 import { routesApplications } from './routes/applications';
 import { routesProjection } from './routes/projection';
@@ -25,7 +27,7 @@ import { routesJeux } from './routes/jeux';
 import PageSkeleton from './components/common/PageSkeleton';
 import AuthSkeleton from './components/common/AuthSkeleton';
 import ErrorBoundary from './components/common/ErrorBoundary';
-import { SURVEILLANCES_ACTIVES } from '../../shared/fonctions.js';
+import { JUSTIFICATIFS_ACTIFS, SURVEILLANCES_ACTIVES } from '../../shared/fonctions.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // LAZY IMPORTS — 1 chunk par groupe logique
@@ -37,6 +39,28 @@ const Connexion = lazy(() => import('./pages/Connexion'));
 // Mot de passe oublié, réinitialisation, changement : routes/motDePasse.jsx
 const Accueil = lazy(() => import('./pages/Accueil'));
 const Annonces = lazy(() => import('./pages/Annonces'));
+const ProjetsFiliere = lazy(() => import('./pages/ProjetsFiliere'));
+const EvaluationsMaquette = lazy(() => import('./pages/EvaluationsMaquette'));
+const EvaluationsParametres = lazy(() => import('./pages/EvaluationsParametres'));
+const EvaluationsGestion = lazy(() => import('./pages/EvaluationsGestion'));
+const EvaluationsJury = lazy(() => import('./pages/EvaluationsJury'));
+const EvaluationsSaisie = lazy(() => import('./pages/EvaluationsSaisie'));
+const MesResultats = lazy(() => import('./pages/MesResultats'));
+// Offres de stage (STA-01) : la liste et le formulaire, puis la fiche partagée sans compte
+const OffresStage = lazy(() => import('./pages/offres-stage/OffresStage'));
+const OffreStagePublique = lazy(() => import('./pages/OffreStagePublique'));
+// Espace Carrière (STA-03), écrit après les offres de STA-01 : deux écrans autonomes
+const AvisStage = lazy(() => import('./pages/avis-stage/AvisStage'));
+const IdeesProjet = lazy(() => import('./pages/avis-stage/IdeesProjet'));
+// Annuaire des anciens (STA-04), même espace
+const Annuaire = lazy(() => import('./pages/anciens/Annuaire'));
+const MaFicheAncien = lazy(() => import('./pages/anciens/MaFiche'));
+// Conventions de stage (STA-02, lot 1) : le contrat, son tuteur et sa revue
+const Conventions = lazy(() => import('./pages/conventions-stage/Conventions'));
+// Documents vérifiables (DOC-01) : l'émission et le registre, puis la vérification par code, sans compte
+const DocumentsVerifier = lazy(() => import('./pages/DocumentsVerifier'));
+// Suivi du stage (STA-02, lot 2) : page du tuteur, sans compte, par le jeton de la convention
+const SuiviStagePublique = lazy(() => import('./pages/SuiviStagePublique'));
 const Appel = lazy(() => import('./pages/Appel'));
 const Presence = lazy(() => import('./pages/Presence'));
 
@@ -59,7 +83,6 @@ const GenerationAuto = lazy(() => import('./pages/gestion/GenerationAutomatique'
 const Campus = lazy(() => import('./pages/gestion/Campus'));
 const Calendrier = lazy(() => import('./pages/gestion/Calendrier'));
 const ParametresPlanning = lazy(() => import('./pages/gestion/ParametresPlanning'));
-const IdentiteEcole = lazy(() => import('./pages/gestion/IdentiteEcole'));
 const Enseignements = lazy(() => import('./pages/gestion/Enseignements'));
 
 // ── Emplois du temps (chunk "calendar" — FullCalendar isolé) ─────────────
@@ -89,6 +112,10 @@ const Suivi = lazy(() => import('./pages/gestion/Suivi'));
 const Preparation = lazy(() => import('./pages/gestion/Preparation'));
 const SignalementsPresence = lazy(() => import('./pages/gestion/SignalementsPresence'));
 const JournalSecurite = lazy(() => import('./pages/gestion/JournalSecurite'));
+// Justificatifs d'absence (VSC-03a) : la scolarité traite, l'étudiant dépose ; routes absentes tant que la fonction est éteinte
+const Justificatifs = lazy(() => import('./pages/gestion/Justificatifs'));
+const JustificatifsGuichet = lazy(() => import('./pages/gestion/JustificatifsGuichet'));
+const MesAbsences = lazy(() => import('./pages/MesAbsences'));
 // Studio quiz : banque, éditeur et résultats (enseignant) ; rejoindre et passer un quiz (étudiant)
 const MesQuiz = lazy(() => import('./pages/studio/MesQuiz'));
 const EditeurQuiz = lazy(() => import('./pages/studio/EditeurQuiz'));
@@ -148,6 +175,21 @@ export default function App() {
             <PublicPage><Connexion /></PublicPage>
           } />
           {routesMotDePasse()}
+
+          {/* Fiche partagée d'une offre de stage : sans compte, par son jeton (STA-01) */}
+          <Route path="/offres-stage/p/:jeton" element={
+            <PublicPage><OffreStagePublique /></PublicPage>
+          } />
+
+          {/* Vérification d'un document délivré, par le code imprimé : sans compte (DOC-01) */}
+          <Route path="/verifier-document" element={
+            <PublicPage><DocumentsVerifier /></PublicPage>
+          } />
+
+          {/* Suivi d'un stage : le tuteur saisit la semaine en cours, sans compte (STA-02, lot 2) */}
+          <Route path="/suivi-stage/p/:jeton" element={
+            <PublicPage><SuiviStagePublique /></PublicPage>
+          } />
 
           {routesApplications()}
 
@@ -234,11 +276,7 @@ export default function App() {
           } />
           {/* Ancienne adresse de la page « Configuration » (ADM-02b) */}
           <Route path="/gestion/parametres-planning" element={<Navigate to="/gestion/configuration" replace />} />
-          <Route path="/gestion/identite" element={
-            <PrivateRoute requiredRole="admin">
-              <AppPage><IdentiteEcole /></AppPage>
-            </PrivateRoute>
-          } />
+          {routesEcole(AppPage)}
 
           {/* ── Emplois du temps (FullCalendar lazy) ──────────────────── */}
           <Route path="/gestion/emplois-du-temps" element={
@@ -285,6 +323,52 @@ export default function App() {
               <AppPage><Annonces /></AppPage>
             </PrivateRoute>
           } />
+          <Route path="/projets-filiere/:id?" element={
+            <PrivateRoute>
+              <AppPage><ProjetsFiliere /></AppPage>
+            </PrivateRoute>
+          } />
+          {[
+            ['/evaluations/maquette/:id?', 'notes.maquette.ecrire', EvaluationsMaquette],
+            ['/evaluations/parametres', 'parametres.modifier', EvaluationsParametres],
+            ['/evaluations/gestion/:id?', 'notes.lire.gestion', EvaluationsGestion],
+            ['/evaluations/jury/:id?', 'notes.lire.gestion', EvaluationsJury],
+            ['/evaluations/saisie/:contexte?/:id?', 'notes.saisir', EvaluationsSaisie],
+            ['/mes-resultats/:id?', 'notes.lire.siennes', MesResultats],
+          ].map(([path, droit, Page]) => (
+            <Route key={path} path={path} element={<PrivateRoute requiredDroit={droit}><AppPage><Page /></AppPage></PrivateRoute>} />
+          ))}
+          <Route path="/offres-stage" element={
+            <PrivateRoute>
+              <AppPage><OffresStage /></AppPage>
+            </PrivateRoute>
+          } />
+          <Route path="/avis-stage" element={
+            <PrivateRoute>
+              <AppPage><AvisStage /></AppPage>
+            </PrivateRoute>
+          } />
+          <Route path="/idees-projet" element={
+            <PrivateRoute>
+              <AppPage><IdeesProjet /></AppPage>
+            </PrivateRoute>
+          } />
+          <Route path="/anciens" element={
+            <PrivateRoute>
+              <AppPage><Annuaire /></AppPage>
+            </PrivateRoute>
+          } />
+          <Route path="/anciens/ma-fiche" element={
+            <PrivateRoute>
+              <AppPage><MaFicheAncien /></AppPage>
+            </PrivateRoute>
+          } />
+          <Route path="/conventions-stage" element={
+            <PrivateRoute>
+              <AppPage><Conventions /></AppPage>
+            </PrivateRoute>
+          } />
+          {routesDocuments(AppPage)}
           <Route path="/parametres" element={
             <PrivateRoute>
               <AppPage><Parametres /></AppPage>
@@ -439,6 +523,27 @@ export default function App() {
               <AppPage><SignalementsPresence /></AppPage>
             </PrivateRoute>
           } />
+          {JUSTIFICATIFS_ACTIFS && (
+            <>
+              <Route path="/gestion/justificatifs" element={
+                <PrivateRoute requiredDroit="justificatifs.traiter">
+                  <AppPage><Justificatifs /></AppPage>
+                </PrivateRoute>
+              } />
+              <Route path="/gestion/justificatifs/guichet" element={
+                <PrivateRoute requiredDroit="justificatifs.traiter">
+                  <AppPage><JustificatifsGuichet /></AppPage>
+                </PrivateRoute>
+              } />
+              {/* La notification d'une décision pointe vers « /absences » (serveur, téléphone) : le site l'envoie sur sa page */}
+              <Route path="/absences" element={<Navigate to="/mes-absences" replace />} />
+              <Route path="/mes-absences" element={
+                <PrivateRoute requiredDroit="justificatifs.deposer">
+                  <AppPage><MesAbsences /></AppPage>
+                </PrivateRoute>
+              } />
+            </>
+          )}
           <Route path="/gestion/journal-securite" element={
             <PrivateRoute requiredRole="admin">
               <AppPage><JournalSecurite /></AppPage>

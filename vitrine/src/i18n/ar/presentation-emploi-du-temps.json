@@ -4,17 +4,29 @@
     "calcul": {
       "titre": "",
       "description": "",
-      "image": ""
+      "image": "",
+      "etapes": [
+        "",
+        ""
+      ]
     },
     "rapport": {
       "titre": "",
       "description": "",
-      "image": ""
+      "image": "",
+      "etapes": [
+        ""
+      ]
     },
     "publication": {
       "titre": "",
       "description": "",
-      "image": ""
+      "image": "",
+      "etapes": [
+        "",
+        "",
+        ""
+      ]
     },
     "report": {
       "titre": "",
@@ -23,18 +35,7 @@
     }
   },
   "guide": {
-    "lien": "",
-    "titre": "",
-    "etapes": [
-      "",
-      "",
-      "",
-      "",
-      "",
-      ""
-    ],
-    "grille": "",
-    "mois": ""
+    "lien": ""
   },
   "faq": {
     "titre": "",
@@ -50,6 +51,14 @@
       {
         "question": "",
         "reponse": ""
+      },
+      {
+        "question": "",
+        "reponse": "",
+        "lien": {
+          "texte": "",
+          "page": ""
+        }
       }
     ]
   }
