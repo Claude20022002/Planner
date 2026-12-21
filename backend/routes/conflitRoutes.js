@@ -1,20 +1,26 @@
 // Rôle : routes des conflits (/api/conflits) : lire, créer, résoudre, supprimer et associer les conflits d'affectations.
 import express from "express";
 import { Conflit, ConflitAffectation, Affectation } from "../models/index.js";
-import { authenticateToken, requireAdmin } from "../middleware/index.js";
+import { authenticateToken } from "../middleware/index.js";
+import { exigerDroit } from "../middleware/habilitationMiddleware.js";
 import { detailErreur } from "../middleware/errorHandler.js";
 import { getPaginationParams, createPaginationResponse } from "../utils/paginationHelper.js";
 import { pick } from "../utils/validationHelper.js";
 
 const router = express.Router();
 
-// La gestion des conflits est réservée à l'administration
-router.use(authenticateToken, requireAdmin);
+// Conflits de séances (ADM-01, annexe R52 à R59) : lecture par la direction et le responsable de
+// planification à portée école (`conflits.consulter`), traitement par ce seul dernier (`conflits.gerer`).
+// Un responsable de planification à portée filière reçoit 403 : le droit s'arrête à l'école.
+router.use(authenticateToken);
+
+const LIRE = exigerDroit("conflits.consulter");
+const GERER = exigerDroit("conflits.gerer");
 
 const CONFLIT_FIELDS = ["type_conflit", "description", "resolu", "date_resolution"];
 
-// 🔍 Récupérer tous les conflits (paginé) — admin uniquement
-router.get("/", async (req, res) => {
+// 🔍 Récupérer tous les conflits (paginé)
+router.get("/", LIRE, async (req, res) => {
     try {
         const { page, limit, offset } = getPaginationParams(req, 10);
 
@@ -44,7 +50,7 @@ router.get("/", async (req, res) => {
 });
 
 // 🔍 Récupérer les conflits non résolus (paginé) — avant /:id pour éviter le shadowing
-router.get("/non-resolus/liste", async (req, res) => {
+router.get("/non-resolus/liste", LIRE, async (req, res) => {
     try {
         const { page, limit, offset } = getPaginationParams(req, 10);
 
@@ -69,7 +75,7 @@ router.get("/non-resolus/liste", async (req, res) => {
 });
 
 // 🔍 Récupérer un conflit par ID
-router.get("/:id", async (req, res) => {
+router.get("/:id", LIRE, async (req, res) => {
     try {
         const conflit = await Conflit.findByPk(req.params.id, {
             include: [
@@ -89,8 +95,8 @@ router.get("/:id", async (req, res) => {
     }
 });
 
-// ➕ Créer un conflit — admin uniquement
-router.post("/", async (req, res) => {
+// ➕ Créer un conflit
+router.post("/", GERER, async (req, res) => {
     try {
         const conflit = await Conflit.create(pick(req.body, CONFLIT_FIELDS));
         const conflitComplete = await Conflit.findByPk(conflit.id_conflit, {
@@ -108,8 +114,8 @@ router.post("/", async (req, res) => {
     }
 });
 
-// ✏️ Mettre à jour un conflit (résolution) — admin uniquement
-router.put("/:id", async (req, res) => {
+// ✏️ Mettre à jour un conflit (résolution)
+router.put("/:id", GERER, async (req, res) => {
     try {
         const conflit = await Conflit.findByPk(req.params.id);
         if (!conflit) {
@@ -131,8 +137,8 @@ router.put("/:id", async (req, res) => {
     }
 });
 
-// 🗑️ Supprimer un conflit — admin uniquement
-router.delete("/:id", async (req, res) => {
+// 🗑️ Supprimer un conflit
+router.delete("/:id", GERER, async (req, res) => {
     try {
         const conflit = await Conflit.findByPk(req.params.id);
         if (!conflit) {
@@ -145,8 +151,8 @@ router.delete("/:id", async (req, res) => {
     }
 });
 
-// ➕ Associer une affectation à un conflit — admin uniquement
-router.post("/:id_conflit/affectation/:id_affectation", async (req, res) => {
+// ➕ Associer une affectation à un conflit
+router.post("/:id_conflit/affectation/:id_affectation", GERER, async (req, res) => {
     try {
         const conflitAffectation = await ConflitAffectation.create({
             id_conflit: req.params.id_conflit,
@@ -158,8 +164,8 @@ router.post("/:id_conflit/affectation/:id_affectation", async (req, res) => {
     }
 });
 
-// 🗑️ Dissocier une affectation d'un conflit — admin uniquement
-router.delete("/:id_conflit/affectation/:id_affectation", async (req, res) => {
+// 🗑️ Dissocier une affectation d'un conflit
+router.delete("/:id_conflit/affectation/:id_affectation", GERER, async (req, res) => {
     try {
         const conflitAffectation = await ConflitAffectation.findOne({
             where: {

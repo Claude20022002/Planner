@@ -9,9 +9,12 @@ import { justifieesParmi } from "../absences/etatAbsence.js";
 
 /**
  * Historique de l'appel d'une classe (docs/archives/plans/espace-de-cours.md, lot E-6), pour l'enseignant de
- * la classe et l'administration : les séances et leur bilan, le taux de présence de chaque étudiant,
- * l'export en CSV. Seules les séances dont l'appel est fermé comptent dans les taux : un appel non
- * fait ne rend personne absent.
+ * la classe, l'intervenant affecté et l'administration : les séances et leur bilan, le taux de
+ * présence de chaque étudiant, l'export en CSV. Seules les séances dont l'appel est fermé comptent
+ * dans les taux : un appel non fait ne rend personne absent.
+ *
+ * ADM-01 (annexe R135 à R137, A14) : lecture d'assiduité, plus large que l'espace de cours — la vie
+ * scolaire y entre, l'observateur non (des noms d'étudiants). Le contrôle est dans services/cours/droits.js.
  */
 
 const heure = (h) => String(h ?? "").slice(0, 5);
@@ -49,7 +52,7 @@ const etudiantsDeLaClasse = async (groupe) => {
 };
 
 export const appelsDeLaClasse = async (user, idCours, idGroupe) => {
-    const { cours, groupe } = await classeAutorisee(user, idCours, idGroupe, { gerer: true });
+    const { cours, groupe } = await classeAutorisee(user, idCours, idGroupe, { assiduite: true });
     const [{ seances, appels, presences }, etudiants] = await Promise.all([seancesDeLaClasse(cours, groupe, { aVenir: JOURS_A_VENIR }), etudiantsDeLaClasse(groupe)]);
     const jour = aujourdhui();
     // Absences que la scolarité a justifiées (VSC-03a) : une seule lecture pour toute la classe
@@ -82,7 +85,7 @@ export const appelsDeLaClasse = async (user, idCours, idGroupe) => {
 
 /** Bilan par étudiant sur les appels fermés ; les plus absents d'abord. */
 const bilan = async (user, idCours, idGroupe) => {
-    const { cours, groupe } = await classeAutorisee(user, idCours, idGroupe, { gerer: true });
+    const { cours, groupe } = await classeAutorisee(user, idCours, idGroupe, { assiduite: true });
     const [{ seances, appels, presences }, etudiants] = await Promise.all([seancesDeLaClasse(cours, groupe), etudiantsDeLaClasse(groupe)]);
     const comptees = seances.filter((s) => appels.get(s.id_affectation)?.ferme_le).reverse();
     const idsComptes = new Set(comptees.map((s) => s.id_affectation));

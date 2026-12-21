@@ -5,6 +5,7 @@ import { ViolationsBloquantes } from "../services/planning/seances.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { repondreErreur } from "../utils/erreurs.js";
 import { demandeComplete, repondreSansCreneau } from "./reportCommun.js";
+import { aDroit } from "../services/habilitations/matrice.js";
 
 /**
  * Réponse de l'enseignant à un report validé par l'administration (décision du 21 octobre 2026) :
@@ -22,7 +23,8 @@ export const confirmerReport = planification(async (req, res) => {
         return repondreErreur(res, 400, "Action invalide : « accepter » ou « proposer ».");
     }
     const demande = await DemandeReport.findByPk(req.params.id);
-    if (!demande || (req.user.role !== "admin" && demande.id_user_enseignant !== req.user.id_user)) {
+    // Le secrétariat confirme à la place de l'enseignant ; les autres n'agissent que sur leurs demandes
+    if (!demande || (!aDroit(req.user, "changements.demandes_autrui") && demande.id_user_enseignant !== req.user.id_user)) {
         return repondreErreur(res, 404, "Demande de report non trouvée");
     }
     if (demande.statut_demande !== "a_confirmer") {

@@ -1,6 +1,7 @@
 import sequelize from "../../config/db.js";
 import { MediaQuiz, SessionQuiz, TentativeQuiz } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
+import { aRole } from "../habilitations/roles.js";
 import { groupesDeLEtudiant } from "../jeux/jeux.js";
 import { melanger, tirerOrdre, vueEtudiant } from "../../../shared/quiz/studio/vueEtudiant.js";
 import { bonneReponse, corriger } from "../../../shared/quiz/studio/correction.js";
@@ -32,7 +33,7 @@ const verifierAcces = async (user, session, { pourCommencer = false } = {}) => {
         if (session.id_user !== user?.id_user) throw new ErreurMetier("Aucun quiz ne porte ce code", 404);
         return;
     }
-    if (user?.role !== "etudiant") throw new ErreurMetier("Ce quiz est réservé aux étudiants", 403);
+    if (!aRole(user, "etudiant")) throw new ErreurMetier("Ce quiz est réservé aux étudiants", 403);
     if (session.id_groupe && !(await groupesDeLEtudiant(user.id_user)).includes(session.id_groupe)) throw new ErreurMetier("Ce quiz est réservé à une autre classe", 403, "QUIZ_AUTRE_CLASSE");
     if (!pourCommencer) return;
     const t = maintenant();

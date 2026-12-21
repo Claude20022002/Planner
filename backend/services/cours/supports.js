@@ -2,7 +2,7 @@
 import { SectionCours, SupportCours } from "../../models/index.js";
 import { journaliser } from "../journalSecurite.js";
 import { ErreurMetier } from "../planning/enseignements.js";
-import { chargerClasse, classeAutorisee, groupesVisiblesPar } from "./droits.js";
+import { chargerClasse, classeAutorisee, groupesVisiblesPar, modereClasse } from "./droits.js";
 import { ordreSuivant, sectionGeree, sectionGenerale, sectionsPubliees } from "./sections.js";
 import { changementsOuverture, estOuvert } from "./ouverture.js";
 import { enregistrerOuverture } from "./lecturesSupports.js";
@@ -74,11 +74,13 @@ export const ajouterLien = async (user, cible, { titre, url } = {}) => {
 };
 
 /**
- * Documents de la Bibliothèque à épingler dans une classe (lot E-9) : seulement pour qui gère la
- * classe, et la recherche part vers StudyLib après ce contrôle. 2 à 80 caractères, comme StudyLib.
+ * Documents de la Bibliothèque à épingler dans une classe (lot E-9) : la route lit la classe sans
+ * la gérer (annexe R133 : enseignants, intervenants affectés, PED*, DIR, OBS*, étudiants de la
+ * classe), puis la recherche part vers StudyLib, qui ne rend que les documents publiés. 2 à 80
+ * caractères, comme StudyLib.
  */
 export const chercherBibliotheque = async (user, { idCours, idGroupe, jeton }, q) => {
-    await classeAutorisee(user, idCours, idGroupe, { gerer: true });
+    await classeAutorisee(user, idCours, idGroupe);
     const texte = String(q ?? "").trim();
     if (texte.length < 2 || texte.length > 80) throw new ErreurMetier("Tapez de 2 à 80 caractères", 400);
     if (stockageNatif()) {
@@ -109,12 +111,15 @@ export const epinglerDocument = async (user, cible, { id_document, titre } = {})
     });
 };
 
-/** Support que l'utilisateur peut modifier : sa classe, et son propre support (ou l'administration). */
+/**
+ * Support que l'utilisateur peut modifier : sa classe, et son propre support (ou le responsable
+ * pédagogique qui modère cette classe dans sa portée, annexe R143 à R145).
+ */
 const supportModifiable = async (user, idSupport) => {
     const support = await SupportCours.findByPk(Number(idSupport) || 0, { include: [{ model: SectionCours, as: "section" }] });
     if (!support) throw new ErreurMetier("Support introuvable", 404);
-    await classeAutorisee(user, support.section.id_cours, support.section.id_groupe, { gerer: true });
-    if (user.role !== "admin" && support.id_user_auteur !== user.id_user) throw new ErreurMetier("Seul l'auteur de ce support peut le modifier", 403);
+    const { cours, groupe } = await classeAutorisee(user, support.section.id_cours, support.section.id_groupe, { gerer: true });
+    if (support.id_user_auteur !== user.id_user && !modereClasse(user, cours, groupe)) throw new ErreurMetier("Seul l'auteur de ce support peut le modifier", 403);
     return support;
 };
 

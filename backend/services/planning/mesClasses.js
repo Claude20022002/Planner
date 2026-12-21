@@ -1,6 +1,9 @@
+// Rôle : retrouver les classes d'un compte à partir de ses services et séances.
 import { FUSEAU_ECOLE as FUSEAU } from "../../config/fuseau.js";
 import { Op } from "sequelize";
 import { Affectation, AppelSeance, Appartenir, Cours, CoursComposante, Creneau, Enseignement, EnseignementEnseignant, Groupe, Salle } from "../../models/index.js";
+import { aDroit } from "../habilitations/matrice.js";
+import { avecRoles } from "../habilitations/roles.js";
 import { STATUTS_ACTIFS, aujourdhui, minutes } from "./affectationRules.js";
 import { descendants } from "./groupes.js";
 import { peutGererFiliere } from "./droits.js";
@@ -33,7 +36,7 @@ const decaler = (date, jours) => {
  *   séance en cours d'abord, puis par prochaine séance, puis par module et groupe
  */
 export const mesClasses = async (user, { jour = aujourdhui(), heure = heureCourante() } = {}) => {
-    if (user?.role !== "enseignant") return [];
+    if (!aDroit(await avecRoles(user), "presences.saisir")) return [];
 
     // 1. Services : enseignement → module (composante) et groupes
     const services = await EnseignementEnseignant.findAll({

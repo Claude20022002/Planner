@@ -15,27 +15,27 @@ import { sansNotificationsDeDevoirs } from "../services/quiz/devoirsActifs.js";
 const notFound = (res) => res.status(404).json({ message: "Notification non trouvée" });
 
 /**
- * Charge la notification si elle appartient à l'utilisateur courant (ou si c'est un admin).
+ * Charge la notification si elle appartient à l'utilisateur courant.
  * Renvoie null (avec la réponse déjà envoyée) sinon. Une notification d'autrui répond 404
- * plutôt que 403 pour ne pas révéler son existence.
+ * plutôt que 403 pour ne pas révéler son existence (ADM-01, annexe R238 à R240 : l'administrateur
+ * système lui-même ne lit plus celles des autres, moindre privilège).
  */
 const findOwnedNotification = async (req, res) => {
     const notification = await Notification.findByPk(req.params.id);
-    const isAdmin = req.user.role === "admin";
-    if (!notification || (!isAdmin && notification.id_user !== req.user.id_user)) {
+    if (!notification || notification.id_user !== req.user.id_user) {
         notFound(res);
         return null;
     }
     return notification;
 };
 
-// 🔍 Une notification (propriétaire ou admin)
+// 🔍 Une notification (propriétaire seulement)
 export const getNotificationById = asyncHandler(async (req, res) => {
     const notification = await findOwnedNotification(req, res);
     if (notification) res.json(notification);
 });
 
-// 🗑️ Supprimer une notification (propriétaire ou admin)
+// 🗑️ Supprimer une notification (propriétaire seulement)
 export const deleteNotification = asyncHandler(async (req, res) => {
     const notification = await findOwnedNotification(req, res);
     if (!notification) return;
@@ -48,7 +48,7 @@ export const deleteNotification = asyncHandler(async (req, res) => {
 // la liste grandirait sans fin). Les non lues restent toutes renvoyées : le badge les compte.
 const HISTORIQUE_MAX = 200;
 
-// 🔍 Notifications d'un utilisateur (propriétaire ou admin, contrôlé par la route)
+// 🔍 Notifications d'un utilisateur (propriétaire, contrôlé par la route)
 export const getNotificationsByUser = asyncHandler(async (req, res) => {
     const notifications = await Notification.findAll({
         where: sansNotificationsDeDevoirs({ id_user: req.params.id_user }),
@@ -58,7 +58,7 @@ export const getNotificationsByUser = asyncHandler(async (req, res) => {
     res.json(notifications);
 });
 
-// 🔍 Notifications non lues d'un utilisateur (propriétaire ou admin, contrôlé par la route)
+// 🔍 Notifications non lues d'un utilisateur (propriétaire, contrôlé par la route)
 export const getNotificationsNonLuesByUser = asyncHandler(async (req, res) => {
     const notifications = await Notification.findAll({
         where: sansNotificationsDeDevoirs({ id_user: req.params.id_user, lue: false }),
@@ -67,7 +67,7 @@ export const getNotificationsNonLuesByUser = asyncHandler(async (req, res) => {
     res.json(notifications);
 });
 
-// ✅ Marquer une notification comme lue (propriétaire ou admin)
+// ✅ Marquer une notification comme lue (propriétaire)
 export const marquerNotificationCommeLue = asyncHandler(async (req, res) => {
     const notification = await findOwnedNotification(req, res);
     if (!notification) return;
@@ -76,7 +76,7 @@ export const marquerNotificationCommeLue = asyncHandler(async (req, res) => {
     res.json(notification);
 });
 
-// ✅ Marquer toutes les notifications d'un utilisateur comme lues (propriétaire ou admin)
+// ✅ Marquer toutes les notifications d'un utilisateur comme lues (propriétaire)
 export const marquerToutesCommeLues = asyncHandler(async (req, res) => {
     const [updated] = await Notification.update(
         { lue: true },

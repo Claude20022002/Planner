@@ -1,6 +1,7 @@
 // Rôle : routes des jeux (/api/jeux) : gérer le profil, la progression, les défis, les simulations et les propositions pour les enseignants et étudiants.
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
+import { exigerDroit } from "../middleware/habilitationMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
 import {
     accueilJeux,
@@ -16,8 +17,8 @@ import { historiqueEnseignant } from "../services/jeux/historique.js";
 import { essayerSimulation, voirSolutionSimulation } from "../services/jeux/simulations.js";
 
 /**
- * Jeux intégrés à Planner (terminal Linux…), pour les étudiants et les enseignants : l'administration
- * ne gère pas les jeux. Les quiz en direct restent dans ClassQuiz (/api/quiz).
+ * Jeux intégrés à Planner (terminal Linux…), pour les étudiants, les enseignants et les intervenants :
+ * l'administration ne gère pas les jeux. Les quiz en direct restent dans ClassQuiz (/api/quiz).
  *  - GET  /api/jeux                              mon personnage, catalogue, progression et jeux de mes modules
  *  - GET  /api/jeux/historique                    petit historique de l'enseignant (quiz, devoirs, défis)
  *  - PUT  /api/jeux/profil                       { avatar } : choisir mon personnage
@@ -31,19 +32,16 @@ import { essayerSimulation, voirSolutionSimulation } from "../services/jeux/simu
 const router = express.Router();
 
 router.use(authenticateToken);
-
-router.use((req, res, next) =>
-    ["etudiant", "enseignant"].includes(req.user.role) ? next() : res.status(403).json({ message: "Accès interdit", error: "Les jeux sont réservés aux enseignants et aux étudiants" })
-);
-
-const enseignantSeul = (req, res, next) =>
-    req.user.role === "enseignant" ? next() : res.status(403).json({ message: "Accès interdit", error: "Réservé aux enseignants" });
+// Droit nommé (ADM-01, annexe R209 à R219) : enseignant, intervenant, étudiant. Le partage des
+// objets reste dans les services (services/jeux) : l'élève ne lit que ses modules et sa session,
+// l'enseignant et l'intervenant n'animent que les leurs.
+router.use(exigerDroit("jeux.jouer"));
 
 router.get("/", planification(async (req, res) => {
-    res.json(await accueilJeux(req.user));
+    res.json(await accueilJeux(req.user, { inclureIntervenant: true }));
 }));
 
-router.get("/historique", enseignantSeul, planification(async (req, res) => {
+router.get("/historique", planification(async (req, res) => {
     res.json({ data: await historiqueEnseignant(req.user) });
 }));
 
@@ -71,21 +69,21 @@ router.post('/:code/defis/:idDefi/solution', planification(async (req, res) => {
     res.json(await voirSolutionSimulation(req.user, req.params.code, req.params.idDefi, req.body));
 }));
 
-router.get("/:code/modules", enseignantSeul, planification(async (req, res) => {
-    res.json({ data: await modulesDuJeu(req.params.code) });
+router.get("/:code/modules", planification(async (req, res) => {
+    res.json({ data: await modulesDuJeu(req.user, req.params.code) });
 }));
 
-router.post("/:code/modules", enseignantSeul, planification(async (req, res) => {
+router.post("/:code/modules", planification(async (req, res) => {
     const resultat = await proposerDansModule(req.user, req.params.code, req.body?.id_cours, { but: req.body?.but, notion: req.body?.notion });
     res.status(resultat.cree ? 201 : 200).json(resultat);
 }));
 
-router.delete("/:code/modules/:idCours", enseignantSeul, planification(async (req, res) => {
+router.delete("/:code/modules/:idCours", planification(async (req, res) => {
     const retires = await retirerDuModule(req.user, req.params.code, req.params.idCours);
     res.json({ retires });
 }));
 
-router.get("/:code/modules/:idCours/suivi", enseignantSeul, planification(async (req, res) => {
+router.get("/:code/modules/:idCours/suivi", planification(async (req, res) => {
     res.json(await suiviDuModule(req.user, req.params.code, req.params.idCours));
 }));
 
