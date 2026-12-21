@@ -62,7 +62,7 @@ public final class BancRecherchePlacements {
         var etat = calcul.etat();
         double dureeCalcul = (System.nanoTime() - debutCalcul) / 1e6;
         if (!"NOT_SOLVING".equals(etat.statut()) || !nom.equals(etat.utilise())) throw new AssertionError(etat);
-        var solution = restaurer(etat.donnees());
+        var solution = restaurer(jeu(), etat.donnees());
         var mesure = new LinkedHashMap<>(etat.donnees());
         for (int i = 0; i < 15; i++) RecherchePlacements.verifier(solutions, solution, LIMITE_ESSAIS_RECETTE, DUREE_RECETTE);
         long[] durees = new long[REPETITIONS];
@@ -84,8 +84,7 @@ public final class BancRecherchePlacements {
                 diagnostics.stream().map(RecherchePlacements.Diagnostic::code).toList());
     }
 
-    private static EmploiDuTemps restaurer(Map<String, Object> etat) {
-        var solution = jeu();
+    static EmploiDuTemps restaurer(EmploiDuTemps solution, Map<String, Object> etat) {
         Map<String, Lecon> lecons = solution.getLecons().stream().collect(Collectors.toMap(Lecon::getId, Function.identity()));
         Map<Long, Creneau> creneaux = solution.getCreneaux().stream().collect(Collectors.toMap(Creneau::getId, Function.identity()));
         Map<Long, Salle> salles = solution.getSalles().stream().collect(Collectors.toMap(Salle::getId, Function.identity()));
