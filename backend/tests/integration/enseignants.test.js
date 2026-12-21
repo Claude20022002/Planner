@@ -1,6 +1,6 @@
 import { resetDatabase, closeDatabase, createUser, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
-import { Creneau, Disponibilite, Enseignant, Notification, PasswordResetToken, Users } from "../../models/index.js";
+import { Creneau, Disponibilite, Enseignant, EnseignementEnseignant, Notification, PasswordResetToken, Users } from "../../models/index.js";
 
 let admin;
 let permanent;
@@ -84,6 +84,27 @@ describe("Enseignants : statut, service dû, compétences", () => {
 
 describe("Disponibilités : permanent opt-out, vacataire opt-in", () => {
     const verifier = (id) => clients.admin.get(`/api/enseignants/${id}/disponibilite?date=2026-10-05&id_creneau=${creneau.id_creneau}`);
+    let idEnseignement;
+
+    beforeAll(async () => {
+        const enseignement = await enseignementDe(clients.admin, filiereF);
+        idEnseignement = enseignement.id_enseignement;
+        await EnseignementEnseignant.bulkCreate([
+            { id_enseignement: idEnseignement, id_user: permanent.id_user, role: "principal", statut_service: "accepte" },
+            { id_enseignement: idEnseignement, id_user: vacataire.id_user, role: "co_enseignant", statut_service: "accepte" },
+        ]);
+    });
+
+    afterAll(async () => {
+        await EnseignementEnseignant.destroy({ where: {
+            id_enseignement: idEnseignement,
+            id_user: [permanent.id_user, vacataire.id_user],
+        } });
+    });
+
+    test("R113 : sans service dans la portée, la disponibilité répond 404", async () => {
+        expect((await verifier(responsable.id_user)).status).toBe(404);
+    });
 
     test("un permanent est disponible sauf indisponibilité déclarée", async () => {
         expect((await verifier(permanent.id_user)).body).toMatchObject({ disponible: true });
