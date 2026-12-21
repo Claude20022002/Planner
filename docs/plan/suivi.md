@@ -8,6 +8,8 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 ## État au 21 décembre 2026, 0 h 15 (coordinateur)
 
+**15 h 05** : **RI-60 [B]** (décision du chef, 15 h 03) : les textes des interfaces suivent les règles du skill `unslop` ; règle ajoutée à `docs/plan/regles-interface.md` et renvoi au point 8 d'`AGENTS.md`, sur une branche partie de `main` (`doc/ri-60-unslop`, `58cb5d9b`, **PR #585**) pour que tout dossier de travail la lise ; fusion à CI verte. Codex a rendu le correctif #584 : relecture en cours.
+
 **14 h 59** : **#584 correctif des offres de stage et des notifications** : plan court écrit par le coordinateur (`69886e69`), **visé par le chef à 14 h 58** (`dc168b39`, SYS garde la lecture jusqu'au lot de l'avenant, offres sans filière publiées pour l'ENS responsable) ; code confié à **Codex** (dossier `fix-offres-notifications`, lancé à 14 h 59). #582 : CI en cours.
 
 **14 h 53** : **#582 visée** par le chef (14 h 51, [decisions.md](decisions.md)) : relecture de Cursor à 14 h 33 « à corriger » (relevé identique à celui de Codex, dix points), corrections de Codex commitées par le coordinateur (`96c525e6`, **175 routes, 63 écarts, 17 questions**), visa inscrit (`64812242`), PR passée en prête, fusion à CI verte ; copie `adm-01-avenant-relecture` retirée. **Correctif** des offres de stage lisibles par tout compte non étudiant (A063, A065) et du 500 de A059 : plan court à écrire par le coordinateur, au visa du chef. **PR #438 à #441, #444, #445 fermées** (renvoi à #580). MOB-08 : champ `provisoire` laissé pour plus tard.
