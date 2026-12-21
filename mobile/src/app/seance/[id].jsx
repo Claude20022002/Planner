@@ -10,7 +10,7 @@ import Ecran, { Message } from '../../board/Ecran';
 import { lireCache } from '../../cache';
 import { useAuth } from '../../auth/AuthContext';
 import AccesAppel from '../../appel/AccesAppel';
-import { peutFaireLAppel } from '../../appel/statuts';
+import { peutFaireLAppel, peutPreparerHorsLigne } from '../../appel/statuts';
 import BlocAFaire from '../../seance/BlocAFaire';
 import BlocQuestions from '../../seance/BlocQuestions';
 import BlocSupports from '../../seance/BlocSupports';
@@ -69,6 +69,7 @@ export default function DetailSeance() {
 
   const classe = seance ? classeDeLaSeance(seance) : null;
   const appel = enseignant && seance ? peutFaireLAppel(seance) : false;
+  const horsLigne = enseignant && seance ? peutPreparerHorsLigne(seance) : false;
   // Le titulaire ne relit pas son propre nom ; un co-enseignant, lui, lit à qui la séance revient
   const sansEnseignant = Boolean(enseignant && seance && utilisateur?.id_user != null && String(seance.teacherId) === String(utilisateur.id_user));
   const retour = (
@@ -83,7 +84,7 @@ export default function DetailSeance() {
           <>
             <EnteteSeance seance={seance} />
             <InfosSeance seance={seance} misAJour={misAJour} sansEnseignant={sansEnseignant} />
-            {appel ? <AccesAppel seance={seance} /> : null}
+            {appel || horsLigne ? <AccesAppel seance={seance} appelPossible={appel} /> : null}
             {enseignant ? null : (
               <>
                 <BlocAFaire idCours={classe?.idCours} />

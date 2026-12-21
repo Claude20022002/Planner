@@ -5,10 +5,20 @@ const routeur = {};
 const parametres = {};
 const mockDonnees = { chargerTableau: jest.fn() };
 const mockFile = { preparations: jest.fn(), synchroniser: jest.fn(), envoyer: jest.fn() };
+const mockSeance = { seance: null };
 let auth = { utilisateur: { id_user: 7 }, etat: 'connecte' };
 jest.doMock('../src/api/donnees', () => mockDonnees);
 jest.doMock('../src/appel/horsLigne/file', () => mockFile);
 jest.doMock('../src/auth/AuthContext', () => ({ useAuth: () => auth }));
+jest.doMock('../src/seance/donnees', () => ({
+  retrouverSeance: jest.fn(async () => mockSeance.seance),
+  classeDeLaSeance: jest.fn(() => null),
+}));
+jest.doMock('../src/seance/EnteteSeance', () => () => null);
+jest.doMock('../src/seance/InfosSeance', () => () => null);
+jest.doMock('../src/seance/BlocAFaire', () => () => null);
+jest.doMock('../src/seance/BlocQuestions', () => () => null);
+jest.doMock('../src/seance/BlocSupports', () => () => null);
 const { act, monter } = doublerEcrans(jest, { routeur, parametres });
 
 const ecran = () => require('../src/app/appel/horsLigne/index').default;
@@ -69,6 +79,15 @@ test('la liste lue dans le coffre : le cours, son détail, l’état et le derni
   expect(texte).toContain('Brouillon');
   expect(texte).toContain('Dernier choix à');
   expect(parEtiquette(rendu, 'Analyse fictive, Brouillon')).toHaveLength(1);
+});
+
+test('les coches provisoires après redémarrage sont signalées dans la liste', async () => {
+  mockFile.preparations.mockResolvedValue([
+    prep({ repere_rompu: true, choisis: { 1: { statut: 'present', provisoire: true } } }),
+  ]);
+  const rendu = await monter(ecran());
+  expect(simple(rendu)).toContain('Coches provisoires');
+  expect(parEtiquette(rendu, 'Analyse fictive, Brouillon, Coches provisoires')).toHaveLength(1);
 });
 
 test('une préparation partie au retour du réseau s’annonce et montre son état', async () => {
@@ -172,4 +191,46 @@ test('une séance sans droit ou hors fenêtre ne propose pas de préparation, ma
   expect(bouton(rendu, 'Préparer hors ligne')).toBeUndefined();
   await toucher(rendu, 'Appels hors ligne');
   expect(routeur.push).toHaveBeenLastCalledWith('/appel/horsLigne');
+});
+
+test('compte gardé hors réseau : la liste lit le coffre avec cet identifiant sans inviter à se reconnecter', async () => {
+  auth = { utilisateur: null, compte: 7, etat: 'connecte' };
+  mockFile.preparations.mockResolvedValue([]);
+  const rendu = await monter(ecran());
+  expect(mockFile.preparations).toHaveBeenCalledWith(7);
+  expect(simple(rendu)).not.toContain('Reconnectez-vous en ligne une fois');
+});
+
+test('AccesAppel sans appel possible le jour même ne montre que la préparation et la liste', async () => {
+  const AccesAppel = require('../src/appel/AccesAppel').default;
+  const rendu = await monter(AccesAppel, { seance: seance({ id: 12 }), appelPossible: false });
+  expect(bouton(rendu, 'Faire l’appel')).toBeUndefined();
+  await toucher(rendu, 'Préparer hors ligne');
+  expect(routeur.push).toHaveBeenLastCalledWith('/appel/horsLigne/12');
+  await toucher(rendu, 'Appels hors ligne');
+  expect(routeur.push).toHaveBeenLastCalledWith('/appel/horsLigne');
+});
+
+test('la fiche d’une séance future propose « Préparer hors ligne » sans « Faire l’appel »', async () => {
+  auth = { utilisateur: { id_user: 7 }, role: 'enseignant', etat: 'connecte' };
+  Object.assign(parametres, { id: '12' });
+  mockSeance.seance = seance({ id: 12, date: dansJours(2) });
+  const DetailSeance = require('../src/app/seance/[id]').default;
+  const rendu = await monter(DetailSeance);
+  expect(bouton(rendu, 'Préparer hors ligne')).toBeDefined();
+  expect(bouton(rendu, 'Faire l’appel')).toBeUndefined();
+  await toucher(rendu, 'Préparer hors ligne');
+  expect(routeur.push).toHaveBeenLastCalledWith('/appel/horsLigne/12');
+});
+
+test('la fiche d’une séance du jour garde « Faire l’appel » et propose la préparation', async () => {
+  auth = { utilisateur: { id_user: 7 }, role: 'enseignant', etat: 'connecte' };
+  Object.assign(parametres, { id: '12' });
+  mockSeance.seance = { ...seance({ id: 12, date: dansJours(0) }), start: new Date() };
+  const DetailSeance = require('../src/app/seance/[id]').default;
+  const rendu = await monter(DetailSeance);
+  expect(bouton(rendu, 'Faire l’appel')).toBeDefined();
+  expect(bouton(rendu, 'Préparer hors ligne')).toBeDefined();
+  await toucher(rendu, 'Faire l’appel');
+  expect(routeur.push).toHaveBeenLastCalledWith('/appel/12');
 });

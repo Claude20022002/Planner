@@ -11,23 +11,25 @@ import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
 
-export default function AccesAppel({ seance }) {
+export default function AccesAppel({ seance, appelPossible = true }) {
   const { i18n } = useTranslation();
   const router = useRouter();
   const { couleurs } = useTheme();
   const tx = textesEnseignant(i18n.language);
   return (
     <View className="mx-4 mt-3 gap-2">
-      <Appui
-        haptique
-        onPress={() => router.push(`/appel/${seance.id}`)}
-        className="min-h-[52px] flex-row items-center justify-center gap-2 rounded-petit bg-accent px-4"
-        accessibilityRole="button"
-        accessibilityLabel={tx.appel.faire}
-      >
-        <Icone de={ClipboardCheck} taille={22} couleur={couleurs.surAccent} />
-        <Text className="font-gras text-base text-sur-accent">{tx.appel.faire}</Text>
-      </Appui>
+      {appelPossible ? (
+        <Appui
+          haptique
+          onPress={() => router.push(`/appel/${seance.id}`)}
+          className="min-h-[52px] flex-row items-center justify-center gap-2 rounded-petit bg-accent px-4"
+          accessibilityRole="button"
+          accessibilityLabel={tx.appel.faire}
+        >
+          <Icone de={ClipboardCheck} taille={22} couleur={couleurs.surAccent} />
+          <Text className="font-gras text-base text-sur-accent">{tx.appel.faire}</Text>
+        </Appui>
+      ) : null}
       {peutPreparerHorsLigne(seance) ? (
         <Appui
           onPress={() => router.push(`/appel/horsLigne/${seance.id}`)}
