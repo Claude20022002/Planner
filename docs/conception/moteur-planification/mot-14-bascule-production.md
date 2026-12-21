@@ -30,9 +30,11 @@ grep -c '^SOLVER_MOTEUR=' .env.docker          # attendu : 0 (sinon, corriger la
 cp .env.docker .env.docker.avant-noyau
 echo 'SOLVER_MOTEUR=noyau' >> .env.docker
 $COMPOSE config --quiet && $COMPOSE up -d --no-deps --force-recreate solver
-docker inspect hestim_solver --format '{{range .Config.Env}}{{println .}}{{end}}' | grep '^SOLVER_MOTEUR='   # attendu : SOLVER_MOTEUR=noyau
-docker inspect hestim_solver --format '{{.State.Health.Status}}'                                          # attendu : healthy (après une minute)
+docker exec hestim_solver printenv SOLVER_MOTEUR                 # attendu : noyau (une variable nommée, jamais l'environnement complet : skill coordination, § 6 bis)
+docker inspect hestim_solver --format '{{.State.Health.Status}}'  # attendu : healthy (après une minute)
 ```
+
+**Fait le 21 déc. 2026 à 16 h 27** (heure du serveur) par le coordinateur, après la fin de CX-33 (16 h 22) : aucune ligne `SOLVER_MOTEUR` avant ; copie `.env.docker.avant-noyau` ; solveur recréé seul ; `printenv` donne `noyau`, conteneur `healthy`, journaux sans erreur, site 200. Le serveur et le site sont ensuite passés à `ed20c127` par `deployer.sh` (16 h 47), le solveur gardé tel quel, toujours sur `noyau`.
 
 ## 4. La vérification
 
@@ -44,8 +46,9 @@ docker inspect hestim_solver --format '{{.State.Health.Status}}'                
 
 ```bash
 cd /opt/hestim
-cp .env.docker.avant-noyau .env.docker
+sed -i '/^SOLVER_MOTEUR=/d' .env.docker    # retire la seule ligne ajoutée, sans perdre un réglage changé depuis
 $COMPOSE up -d --no-deps --force-recreate solver
+docker exec hestim_solver printenv SOLVER_MOTEUR   # attendu : timefold
 ```
 
 À faire si la vérification échoue, ou si un calcul de production passe en relais Timefold de façon répétée. Le relais reste de toute façon actif : un échec du noyau ne laisse pas l'école sans planning.
