@@ -14,8 +14,27 @@ jest.mock('../src/api/client', () => {
     ErreurApi,
     entetesAuthentifies: () => ({ 'X-Client': 'mobile', Authorization: 'Bearer acces-1' }),
     planner: jest.fn(),
+    renouvelerJetons: jest.fn(),
   };
 });
+jest.mock('expo-file-system', () => ({
+  UploadType: { BINARY_CONTENT: 0 },
+  File: class {
+    constructor(uri) {
+      this.uri = uri;
+    }
+    async upload(url, options = {}) {
+      options.onProgress?.({ bytesSent: 512, totalBytes: 2048 });
+      const reponse = await fetch(url, {
+        method: options.httpMethod || 'PUT',
+        headers: options.headers,
+        body: this.uri,
+        signal: options.signal,
+      });
+      return { status: reponse.status, body: await reponse.text(), headers: { ETag: reponse.headers.get('ETag') } };
+    }
+  },
+}));
 jest.mock('../src/justificatifs/lecture', () => ({ lireFichierLocal: jest.fn() }));
 jest.mock('../src/justificatifs/depot', () => ({
   ChoixRefuse: class ChoixRefuse extends Error {
@@ -35,8 +54,9 @@ jest.mock('expo-network', () => ({
   useNetworkState: () => mockReseau,
 }));
 
-const { planner, ErreurApi } = require('../src/api/client');
+const { planner, renouvelerJetons, ErreurApi } = require('../src/api/client');
 const { lireFichierLocal } = require('../src/justificatifs/lecture');
+const { effacerCopie } = require('../src/justificatifs/depot');
 const DocumentPicker = require('expo-document-picker');
 const {
   choisirDocument, cleErreur, deposerFichier, deposerLien, lireMonRendu,
@@ -57,6 +77,7 @@ beforeEach(() => {
   global.fetch = jest.fn();
   lireFichierLocal.mockResolvedValue(BLOB);
   planner.mockResolvedValue({});
+  renouvelerJetons.mockResolvedValue(true);
 });
 
 describe('envoi', () => {
@@ -70,7 +91,7 @@ describe('envoi', () => {
     expect(options.headers['If-Match']).toBeUndefined();
     expect(options.headers['Content-Type']).toBe('application/pdf');
     expect(options.headers['X-Nom-Fichier']).toBe(encodeURIComponent('rapport.pdf'));
-    expect(options.body).toBe(BLOB);
+    expect(options.body).toBeTruthy();
   });
 
   test('remplacement : If-Match avec l’ETag lu', async () => {
@@ -107,7 +128,16 @@ describe('envoi', () => {
     expect(cleErreur({ statut: 412 })).toBe('version');
     expect(cleErreur({ statut: 415 })).toBe('typeRefuse');
     expect(cleErreur({ statut: 428 })).toBe('version');
+    expect(cleErreur({ statut: 503 })).toBe('occupe');
     expect(cleErreur(new ErreurApi(0, 'Réseau indisponible', 'RESEAU'))).toBe('reseau');
+  });
+
+  test('premier 401 puis renouvellement en échec : un seul PUT', async () => {
+    global.fetch.mockResolvedValueOnce(json(401, { message: 'expire' }));
+    renouvelerJetons.mockResolvedValueOnce(false);
+    await expect(deposerFichier(9, 3, FICHIER, { etag: null })).rejects.toMatchObject({ statut: 401 });
+    expect(puts()).toHaveLength(1);
+    expect(renouvelerJetons).toHaveBeenCalledTimes(1);
   });
 
   test('réseau coupé : erreur RESEAU, le fichier n’est pas renvoyé tout seul', async () => {
@@ -245,6 +275,47 @@ describe('écran', () => {
     const put = puts()[0];
     expect(put[1].headers['Content-Type']).toBe('application/json');
     expect(JSON.parse(put[1].body)).toEqual({ lien: 'https://exemple.test/rendu' });
+  });
+
+  test('refus 503 : la saisie reste et le dépôt peut être relancé', async () => {
+    global.fetch.mockImplementation(async (url, options) => {
+      if (options?.method === 'PUT') return json(503, { message: 'occupe' });
+      return getRendu({ etat: 'a_rendre', peut_rendre: true, rendu: null });
+    });
+    const rendu = await pret();
+    await act(async () => bouton(rendu, 'Choisir un fichier').props.onPress());
+    await act(async () => bouton(rendu, 'Déposer mon rendu').props.onPress());
+    expect(texteEcrit(rendu)).toContain('Un autre dépôt est en cours. Réessayez dans quelques secondes.');
+    expect(texteEcrit(rendu)).toMatch(/2\s*Ko/);
+    expect(bouton(rendu, 'Déposer mon rendu')).toBeDefined();
+  });
+
+  test('arrêt après 10 s : la copie locale est effacée et rien n’a été déposé', async () => {
+    global.fetch.mockImplementation(async (url, options) => {
+      if (options?.method === 'PUT') {
+        return new Promise((_, reject) => {
+          const stop = () => {
+            const erreur = new Error('aborted');
+            erreur.name = 'AbortError';
+            reject(erreur);
+          };
+          if (options.signal?.aborted) stop();
+          else options.signal?.addEventListener('abort', stop);
+        });
+      }
+      return getRendu({ etat: 'a_rendre', peut_rendre: true, rendu: null });
+    });
+    const rendu = await pret();
+    await act(async () => bouton(rendu, 'Choisir un fichier').props.onPress());
+    jest.useFakeTimers();
+    await act(async () => { bouton(rendu, 'Déposer mon rendu').props.onPress(); });
+    expect(bouton(rendu, 'Arrêter')).toBeUndefined();
+    await act(async () => { jest.advanceTimersByTime(10_000); });
+    expect(bouton(rendu, 'Arrêter')).toBeDefined();
+    await act(async () => bouton(rendu, 'Arrêter').props.onPress());
+    expect(effacerCopie).toHaveBeenCalled();
+    expect(texteEcrit(rendu)).toContain('L’envoi a été arrêté. Rien n’a été déposé.');
+    jest.useRealTimers();
   });
 
   test('hors réseau : le bouton est désactivé et la raison est écrite', async () => {

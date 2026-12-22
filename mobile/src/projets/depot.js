@@ -1,8 +1,9 @@
 // Rôle : dépôt d'un rendu de projet (MOB-21, lot A1) : choix du fichier ou de la photo, lecture de l'ETag, envoi PUT avec le contrat de VSC-15b. Le serveur décide des droits.
 import * as DocumentPicker from 'expo-document-picker';
+import { File, UploadType } from 'expo-file-system';
 import * as Network from 'expo-network';
 import { apiPlanner, configurationSure } from '../config';
-import { ErreurApi, entetesAuthentifies, planner } from '../api/client';
+import { ErreurApi, entetesAuthentifies, planner, renouvelerJetons } from '../api/client';
 import { lireFichierLocal } from '../justificatifs/lecture';
 import { ChoixRefuse, choisirPhoto, effacerCopie, prendrePhoto } from '../justificatifs/depot';
 import { poidsLisible } from '../justificatifs/regles';
@@ -11,6 +12,8 @@ export { ChoixRefuse, effacerCopie, poidsLisible };
 
 /** Plafond du serveur pour un rendu (VSC-15b) : 20 Mio. */
 export const TAILLE_MAX_OCTETS = 20 * 1024 * 1024;
+/** RI-35 : progression et « Arrêter » après 10 s d'envoi. */
+export const DELAI_ARRET_MS = 10_000;
 const DELAI_MS = 600_000;
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const PPTX = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
@@ -21,11 +24,18 @@ const TYPES = {
 const PAR_EXT = {
   pdf: 'application/pdf', docx: DOCX, pptx: PPTX, png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp',
 };
-const PAR_STATUT = { 400: 'refuse', 403: 'interdit', 409: 'clos', 412: 'version', 413: 'tropLourd', 415: 'typeRefuse', 428: 'version' };
+const PAR_STATUT = { 400: 'refuse', 403: 'interdit', 409: 'clos', 412: 'version', 413: 'tropLourd', 415: 'typeRefuse', 428: 'version', 503: 'occupe' };
 
 const erreurReseau = () => new ErreurApi(0, 'Réseau indisponible', 'RESEAU');
+const erreurArret = () => new ErreurApi(0, 'Envoi arrêté', 'ARRET');
 const adresse = (id, jalon) => `${apiPlanner()}/projets-filiere/${encodeURIComponent(id)}/jalons/${encodeURIComponent(jalon)}/mon-rendu`;
 const condition = (etag) => (etag ? { 'If-Match': etag } : { 'If-None-Match': '*' });
+const lireEntete = (headers, nom) => {
+  if (!headers) return null;
+  if (typeof headers.get === 'function') return headers.get(nom);
+  const cle = Object.keys(headers).find((k) => k.toLowerCase() === nom.toLowerCase());
+  return cle ? headers[cle] : null;
+};
 
 /** Type MIME du fichier choisi, d'après le sélecteur ou l'extension. */
 export const mimeDe = (mime, nom, typeLivrable) => {
@@ -51,6 +61,7 @@ export const lienHttps = (texte) => {
 export const cleErreur = (erreur) => {
   if (erreur?.code === 'LECTURE') return 'lecture';
   if (erreur?.code === 'LIEN') return 'lien';
+  if (erreur?.code === 'ARRET') return 'arrete';
   if (erreur?.code === 'RESEAU' || Number(erreur?.statut) === 0) return 'reseau';
   return PAR_STATUT[erreur?.statut] ?? 'echec';
 };
@@ -118,26 +129,71 @@ const lireErreur = async (reponse) => {
   return new ErreurApi(reponse.status, donnees?.message, donnees?.code);
 };
 
-const fetchSur = async (url, options) => {
+const commeReponse = (resultat) => ({
+  status: resultat.status,
+  ok: resultat.status >= 200 && resultat.status < 300,
+  headers: { get: (nom) => lireEntete(resultat.headers, nom) },
+  text: async () => resultat.body ?? '',
+});
+
+const avecDelai = async (signalUtilisateur, travail) => {
   if (!configurationSure()) throw new ErreurApi(0, 'Configuration non sécurisée', 'CONFIG_HTTP');
+  if (signalUtilisateur?.aborted) throw erreurArret();
   const controleur = new AbortController();
-  const minuterie = setTimeout(() => controleur.abort(), DELAI_MS);
+  const relayer = () => controleur.abort();
+  signalUtilisateur?.addEventListener('abort', relayer);
+  const minuterie = setTimeout(relayer, DELAI_MS);
   try {
-    return await fetch(url, { ...options, signal: options.signal ?? controleur.signal });
-  } catch {
+    return await travail(controleur.signal);
+  } catch (erreur) {
+    if (signalUtilisateur?.aborted) throw erreurArret();
+    if (erreur instanceof ErreurApi) throw erreur;
     throw erreurReseau();
   } finally {
     clearTimeout(minuterie);
+    signalUtilisateur?.removeEventListener('abort', relayer);
   }
 };
 
-const avecJeton = async (faire) => {
-  let reponse = await faire();
-  if (reponse.status === 401) {
-    await planner('/projets-filiere?page=1&limite=1').catch(() => {});
-    reponse = await faire();
+const fetchSur = (url, options) => avecDelai(options.signal, (signal) => fetch(url, { ...options, signal }));
+
+/** `File.upload` d'Expo donne les octets partis. S'il manque, l'envoi passe par fetch, sans pourcentage. */
+const televerser = async (url, fichier, headers, { signal, surProgression } = {}) => {
+  let local = null;
+  try {
+    local = new File(fichier.uri);
+  } catch {
+    local = null;
   }
-  return reponse;
+  if (local && typeof local.upload === 'function') {
+    return avecDelai(signal, async (interne) => {
+      let vu = false;
+      const resultat = await local.upload(url, {
+        httpMethod: 'PUT',
+        uploadType: UploadType.BINARY_CONTENT,
+        headers,
+        mimeType: fichier.type,
+        signal: interne,
+        onProgress: ({ bytesSent, totalBytes }) => {
+          vu = true;
+          const pourcent = totalBytes > 0 ? Math.min(100, Math.floor((100 * bytesSent) / totalBytes)) : null;
+          surProgression?.({ octets: bytesSent, pourcent });
+        },
+      });
+      if (!vu) surProgression?.({ octets: fichier.octets ?? 0, pourcent: null });
+      return commeReponse(resultat);
+    });
+  }
+  const contenu = await lireFichierLocal(fichier.uri, fichier.octets);
+  surProgression?.({ octets: fichier.octets ?? 0, pourcent: null });
+  return fetchSur(url, { method: 'PUT', headers, body: contenu, signal });
+};
+
+const avecJeton = async (faire) => {
+  const reponse = await faire();
+  if (reponse.status !== 401) return reponse;
+  if (!(await renouvelerJetons())) return reponse;
+  return faire();
 };
 
 const lireCorps = async (reponse) => {
@@ -168,34 +224,30 @@ export const lireMonRendu = async (id, jalon) => {
   if (reponse.status === 404) return null;
   if (!reponse.ok) throw await lireErreur(reponse);
   const donnees = await lireCorps(reponse);
-  return { etat: donnees?.etat, peut_rendre: donnees?.peut_rendre === true, rendu: donnees?.rendu ?? null, etag: reponse.headers.get('ETag') };
+  return { etat: donnees?.etat, peut_rendre: donnees?.peut_rendre === true, rendu: donnees?.rendu ?? null, etag: lireEntete(reponse.headers, 'ETag') };
 };
 
-const envoyer = async (id, jalon, { headers, body }, etag) => {
-  const reponse = await avecJeton(() => fetchSur(adresse(id, jalon), {
-    method: 'PUT',
-    headers: { Accept: 'application/json', ...entetesAuthentifies(), ...headers, ...condition(etag) },
-    body,
-  }));
+const conclure = async (reponse) => {
   if (!reponse.ok) throw await lireErreur(reponse);
-  return { rendu: await lireCorps(reponse), etag: reponse.headers.get('ETag') };
+  return { rendu: await lireCorps(reponse), etag: lireEntete(reponse.headers, 'ETag') };
 };
 
 /** Premier dépôt : `If-None-Match: *`. Remplacement : `If-Match` avec l'ETag lu. */
-export const deposerFichier = async (id, jalon, fichier, { etag } = {}) => {
-  const contenu = await lireFichierLocal(fichier.uri, fichier.octets);
-  return envoyer(id, jalon, {
-    headers: { 'Content-Type': fichier.type, 'X-Nom-Fichier': encodeURIComponent(fichier.nom || 'rendu') },
-    body: contenu,
-  }, etag);
+export const deposerFichier = async (id, jalon, fichier, { etag, signal, surProgression } = {}) => {
+  await lireFichierLocal(fichier.uri, fichier.octets);
+  const headers = {
+    Accept: 'application/json', ...entetesAuthentifies(),
+    'Content-Type': fichier.type, 'X-Nom-Fichier': encodeURIComponent(fichier.nom || 'rendu'), ...condition(etag),
+  };
+  return conclure(await avecJeton(() => televerser(adresse(id, jalon), fichier, headers, { signal, surProgression })));
 };
 
 /** Jalon `lien` : corps JSON `{ lien }`, HTTPS seulement. */
-export const deposerLien = async (id, jalon, lien, { etag } = {}) => {
+export const deposerLien = async (id, jalon, lien, { etag, signal } = {}) => {
   const propre = lienHttps(lien);
   if (!propre) throw new ErreurApi(400, 'Adresse HTTPS invalide', 'LIEN');
-  return envoyer(id, jalon, {
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ lien: propre }),
-  }, etag);
+  const headers = { Accept: 'application/json', ...entetesAuthentifies(), 'Content-Type': 'application/json', ...condition(etag) };
+  return conclure(await avecJeton(() => fetchSur(adresse(id, jalon), {
+    method: 'PUT', headers, body: JSON.stringify({ lien: propre }), signal,
+  })));
 };

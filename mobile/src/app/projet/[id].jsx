@@ -1,6 +1,6 @@
 // Rôle : fiche d'un projet de filière (lot 13m) et dépôt du rendu d'un jalon (MOB-21, lot A1) : le serveur dit qui peut déposer ; écriture en ligne seulement ; copie du cache effacée après l'envoi, l'abandon ou la fermeture.
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,7 +15,7 @@ import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import ChampTexte from '../../formulaire/ChampTexte';
 import { chargerProjet } from '../../projets/api';
 import {
-  ChoixRefuse, avisFichier, choisirDocument, choisirPhotoRendu, cleErreur, deposerFichier, deposerLien,
+  ChoixRefuse, DELAI_ARRET_MS, avisFichier, choisirDocument, choisirPhotoRendu, cleErreur, deposerFichier, deposerLien,
   effacerCopie, horsReseau, lireMonRendu, lireTypesJalons, poidsLisible, prendrePhotoRendu,
 } from '../../projets/depot';
 import { copieFichierProjet, routeApercuProjet } from '../../projets/fichiers';
@@ -26,6 +26,7 @@ import BoutonEntete from '../../ui/BoutonEntete';
 import ErreurAction from '../../ui/ErreurAction';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 import Icone from '../../ui/Icone';
+import ProgressionEnvoi from '../../ui/ProgressionEnvoi';
 
 function Bloc({ icone, titre, children }) {
   return (
@@ -55,7 +56,10 @@ function Jalon({ jalon, passe, livrable, coupe }) {
   const [lien, setLien] = useState('');
   const [erreur, setErreur] = useState('');
   const [envoi, setEnvoi] = useState(false);
+  const [suivi, setSuivi] = useState(null);
+  const [arretable, setArretable] = useState(false);
   const copie = useRef(null);
+  const controleur = useRef(null);
   const courant = livrable?.rendu;
   const etiquette = courant ? t('app.projets.remplacer') : t('app.projets.deposer');
   const unites = { ko: t('app.projets.kilo'), mo: t('app.projets.mega') };
@@ -91,22 +95,40 @@ function Jalon({ jalon, passe, livrable, coupe }) {
     }
     setErreur('');
     setEnvoi(true);
+    setSuivi(null);
+    setArretable(false);
+    const celui = new AbortController();
+    controleur.current = celui;
+    const minuterie = setTimeout(() => setArretable(true), DELAI_ARRET_MS);
     try {
       const relu = await lireMonRendu(livrable.idProjet, jalon.id);
       const etag = relu?.rendu ? relu.etag : null;
-      if (type === 'lien') await deposerLien(livrable.idProjet, jalon.id, lien, { etag });
-      else await deposerFichier(livrable.idProjet, jalon.id, fichier, { etag });
+      const options = { etag, signal: celui.signal, surProgression: setSuivi };
+      if (type === 'lien') await deposerLien(livrable.idProjet, jalon.id, lien, options);
+      else await deposerFichier(livrable.idProjet, jalon.id, fichier, options);
       if (copie.current) effacerCopie(copie.current);
       copie.current = null;
       setFichier(null);
       setLien('');
       await livrable.recharger();
     } catch (e) {
-      setErreur(t(`app.projets.erreurs.${cleErreur(e)}`));
+      if (e?.code === 'ARRET' || celui.signal.aborted) {
+        if (copie.current) effacerCopie(copie.current);
+        copie.current = null;
+        setFichier(null);
+        setLien('');
+        setErreur(t('app.projets.erreurs.arrete'));
+      } else setErreur(t(`app.projets.erreurs.${cleErreur(e)}`));
     } finally {
+      clearTimeout(minuterie);
+      if (controleur.current === celui) controleur.current = null;
+      setSuivi(null);
+      setArretable(false);
       setEnvoi(false);
     }
   };
+
+  const arreter = () => controleur.current?.abort();
 
   const pret = type === 'lien' ? Boolean(lien.trim()) : Boolean(fichier) && !avisFichier(fichier, type);
   const raison = coupe ? t('app.projets.horsLigneDepot') : '';
@@ -139,6 +161,14 @@ function Jalon({ jalon, passe, livrable, coupe }) {
             </>
           )}
           {erreur ? <ErreurAction>{erreur}</ErreurAction> : null}
+          {arretable && suivi?.pourcent != null ? <ProgressionEnvoi pourcent={suivi.pourcent} onArreter={arreter} /> : null}
+          {arretable && suivi?.pourcent == null ? (
+            <View className="gap-2">
+              <ActivityIndicator />
+              <Text className="font-texte text-sm text-lettre">{t('app.projets.envoiPoids', { poids: poidsLisible(suivi?.octets ?? fichier?.octets ?? 0, unites) })}</Text>
+              <Choix libelle={t('app.projets.arreter')} onPress={arreter} />
+            </View>
+          ) : null}
           <BoutonEnvoi titre={etiquette} onPress={envoyer} envoi={envoi} raison={raison || (!pret && !coupe ? (type === 'lien' ? t('app.projets.adresseAide') : t('app.projets.choisirFichier')) : '')} />
         </View>
       ) : erreur ? <ErreurAction>{erreur}</ErreurAction> : null}
