@@ -1,5 +1,5 @@
-// Rôle : fiche d'un projet de filière (lot 13m) : titre, rattachement, encadrant, description en texte simple, jalons triés par date, pièces jointes ouvertes dans l'aperçu (règle des données mobiles de 13i) ; hors réseau, la fiche gardée.
-import { useEffect, useState } from 'react';
+// Rôle : fiche d'un projet de filière (lot 13m) et dépôt du rendu d'un jalon (MOB-21, lot A1) : le serveur dit qui peut déposer ; écriture en ligne seulement ; copie du cache effacée après l'envoi, l'abandon ou la fermeture.
+import { useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -11,10 +11,19 @@ import { toLocalISODate } from '../../../../shared/session.js';
 import Ecran, { Message } from '../../board/Ecran';
 import { PiecesJointes } from '../../evenement/AfficheEtPieces';
 import { dateLongue, heureCourte } from '../../etudes/format';
+import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
+import ChampTexte from '../../formulaire/ChampTexte';
 import { chargerProjet } from '../../projets/api';
+import {
+  ChoixRefuse, avisFichier, choisirDocument, choisirPhotoRendu, cleErreur, deposerFichier, deposerLien,
+  effacerCopie, horsReseau, lireMonRendu, lireTypesJalons, poidsLisible, prendrePhotoRendu,
+} from '../../projets/depot';
 import { copieFichierProjet, routeApercuProjet } from '../../projets/fichiers';
 import { libelleRattachement } from '../../projets/lire';
+import { PhotoTropLourde } from '../../stage/photo';
+import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
+import ErreurAction from '../../ui/ErreurAction';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 import Icone from '../../ui/Icone';
 
@@ -30,20 +39,113 @@ function Bloc({ icone, titre, children }) {
   );
 }
 
-/** Un jalon lu en une fois : date, titre, consigne ; un jalon passé est atténué et dit « passé ». */
-function Jalon({ jalon, passe }) {
+function Choix({ libelle, onPress, disabled }) {
+  return (
+    <Appui onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={libelle} className="min-h-12 items-center justify-center rounded-petit border border-bord px-4">
+      <Text className="font-demi text-base text-lettre">{libelle}</Text>
+    </Appui>
+  );
+}
+
+/** Un jalon : date, titre, consigne, rendu déjà déposé, et le dépôt si le serveur l'autorise. */
+function Jalon({ jalon, passe, livrable, coupe }) {
   const { t, i18n } = useTranslation();
   const date = dateLongue(jalon.date, i18n.language);
+  const [fichier, setFichier] = useState(null);
+  const [lien, setLien] = useState('');
+  const [erreur, setErreur] = useState('');
+  const [envoi, setEnvoi] = useState(false);
+  const copie = useRef(null);
+  const courant = livrable?.rendu;
+  const etiquette = courant ? t('app.projets.remplacer') : t('app.projets.deposer');
+  const unites = { ko: t('app.projets.kilo'), mo: t('app.projets.mega') };
+  const type = livrable?.type;
+
+  useEffect(() => () => {
+    if (copie.current) effacerCopie(copie.current);
+  }, []);
+
+  const garder = (nouveau) => {
+    if (copie.current && copie.current !== nouveau?.uri) effacerCopie(copie.current);
+    copie.current = nouveau?.uri ?? null;
+    setFichier(nouveau);
+    const avis = nouveau ? avisFichier(nouveau, type) : null;
+    setErreur(avis ? t(`app.projets.erreurs.${avis}`) : '');
+  };
+
+  const choisir = async (source) => {
+    if (envoi || coupe) return;
+    try {
+      const choisi = await source();
+      if (choisi) garder(choisi);
+    } catch (e) {
+      setErreur(t(`app.projets.erreurs.${e instanceof ChoixRefuse ? e.cle : e instanceof PhotoTropLourde ? 'tropLourd' : 'echec'}`));
+    }
+  };
+
+  const envoyer = async () => {
+    if (envoi || !livrable?.peut_rendre) return;
+    if (coupe) {
+      setErreur(t('app.projets.horsLigneDepot'));
+      return;
+    }
+    setErreur('');
+    setEnvoi(true);
+    try {
+      const relu = await lireMonRendu(livrable.idProjet, jalon.id);
+      const etag = relu?.rendu ? relu.etag : null;
+      if (type === 'lien') await deposerLien(livrable.idProjet, jalon.id, lien, { etag });
+      else await deposerFichier(livrable.idProjet, jalon.id, fichier, { etag });
+      if (copie.current) effacerCopie(copie.current);
+      copie.current = null;
+      setFichier(null);
+      setLien('');
+      await livrable.recharger();
+    } catch (e) {
+      setErreur(t(`app.projets.erreurs.${cleErreur(e)}`));
+    } finally {
+      setEnvoi(false);
+    }
+  };
+
+  const pret = type === 'lien' ? Boolean(lien.trim()) : Boolean(fichier) && !avisFichier(fichier, type);
+  const raison = coupe ? t('app.projets.horsLigneDepot') : '';
+
   return (
-    <View accessible accessibilityLabel={[date, jalon.titre, jalon.consigne, passe ? t('app.projets.jalonPasse') : ''].filter(Boolean).join('. ')} className="gap-1 py-1">
-      <Text className={passe ? 'font-texte text-sm text-lettre-attenuee' : 'font-demi text-sm text-accent'}>{date}</Text>
-      <Text className={passe ? 'font-texte text-base text-lettre-attenuee' : 'font-demi text-base text-lettre'}>{jalon.titre}</Text>
-      {jalon.consigne ? <Text className="font-texte text-sm text-lettre-attenuee">{jalon.consigne}</Text> : null}
+    <View className="gap-2 py-2">
+      <View accessible accessibilityLabel={[date, jalon.titre, jalon.consigne, passe ? t('app.projets.jalonPasse') : ''].filter(Boolean).join('. ')} className="gap-1">
+        <Text className={passe ? 'font-texte text-sm text-lettre-attenuee' : 'font-demi text-sm text-accent'}>{date}</Text>
+        <Text className={passe ? 'font-texte text-base text-lettre-attenuee' : 'font-demi text-base text-lettre'}>{jalon.titre}</Text>
+        {jalon.consigne ? <Text className="font-texte text-sm text-lettre-attenuee">{jalon.consigne}</Text> : null}
+      </View>
+      {courant?.confirme_le || courant?.remis_le ? (
+        <Text className="font-texte text-sm text-lettre">{t('app.projets.deposeLe', { date: dateLongue(String(courant.confirme_le || courant.remis_le).slice(0, 10), i18n.language) })}</Text>
+      ) : null}
+      {livrable?.peut_rendre ? (
+        <View className="gap-2">
+          {type === 'lien' ? (
+            <ChampTexte libelle={t('app.projets.adresse')} aide={t('app.projets.adresseAide')} value={lien} onChangeText={setLien} autoCapitalize="none" keyboardType="url" />
+          ) : (
+            <>
+              <Text className="font-texte text-sm text-lettre-attenuee">{t(type === 'presentation' ? 'app.projets.formatsPresentation' : 'app.projets.formatsFichier')}</Text>
+              <Choix libelle={t('app.projets.choisirFichier')} onPress={() => choisir(() => choisirDocument(type))} disabled={envoi || coupe} />
+              {type === 'fichier' ? (
+                <>
+                  <Choix libelle={t('app.projets.prendrePhoto')} onPress={() => choisir(prendrePhotoRendu)} disabled={envoi || coupe} />
+                  <Choix libelle={t('app.projets.choisirPhoto')} onPress={() => choisir(choisirPhotoRendu)} disabled={envoi || coupe} />
+                </>
+              ) : null}
+              {fichier ? <Text className="font-texte text-sm text-lettre">{t('app.projets.poidsAvant', { poids: poidsLisible(fichier.octets, unites) })}</Text> : null}
+            </>
+          )}
+          {erreur ? <ErreurAction>{erreur}</ErreurAction> : null}
+          <BoutonEnvoi titre={etiquette} onPress={envoyer} envoi={envoi} raison={raison || (!pret && !coupe ? (type === 'lien' ? t('app.projets.adresseAide') : t('app.projets.choisirFichier')) : '')} />
+        </View>
+      ) : erreur ? <ErreurAction>{erreur}</ErreurAction> : null}
     </View>
   );
 }
 
-/** Ce qui est lu vaut pour une seule adresse : une autre `id` repart du chargement */
 const RIEN = { id: null, projet: undefined, garde: null, cause: null };
 
 export default function Projet() {
@@ -53,10 +155,13 @@ export default function Projet() {
   const margeBas = useSafeAreaInsets().bottom;
   const [lecture, setLecture] = useState(RIEN);
   const [essai, setEssai] = useState(0);
+  const [livrables, setLivrables] = useState({});
+  const [coupe, setCoupe] = useState(false);
   const { projet, garde, cause } = lecture.id === id ? lecture : RIEN;
 
   useEffect(() => {
     let actif = true;
+    horsReseau().then((coupeLu) => actif && setCoupe(coupeLu));
     chargerProjet(id)
       .then((lu) => actif && setLecture({ id, projet: lu.projet, garde: lu.garde, cause: null }))
       .catch((erreur) => actif && setLecture({ id, projet: undefined, garde: null, cause: classerLecture(erreur) }));
@@ -64,6 +169,34 @@ export default function Projet() {
       actif = false;
     };
   }, [id, essai]);
+
+  useEffect(() => {
+    if (!projet?.jalons?.length || garde) return undefined;
+    let actif = true;
+    (async () => {
+      const types = await lireTypesJalons(projet.id);
+      const lus = {};
+      for (const jalon of types) {
+        try {
+          const rendu = await lireMonRendu(projet.id, jalon.id);
+          if (rendu) lus[jalon.id] = { ...rendu, type: jalon.type, idProjet: projet.id };
+        } catch {
+          // Un jalon illisible n'empêche pas d'afficher la fiche
+        }
+      }
+      if (actif) setLivrables(lus);
+    })();
+    return () => {
+      actif = false;
+    };
+  }, [projet, garde, essai]);
+
+  const recharger = async (idJalon) => {
+    const types = await lireTypesJalons(projet.id);
+    const type = types.find((j) => j.id === idJalon)?.type;
+    const rendu = await lireMonRendu(projet.id, idJalon);
+    if (rendu && type) setLivrables((avant) => ({ ...avant, [idJalon]: { ...rendu, type, idProjet: projet.id, recharger: () => recharger(idJalon) } }));
+  };
 
   const ouvrir = (route) => router.push(route);
   const aujourdhui = toLocalISODate();
@@ -99,7 +232,15 @@ export default function Projet() {
             ) : null}
             {projet.jalons.length ? (
               <Bloc icone={Flag} titre={t('app.projets.jalons')}>
-                {projet.jalons.map((jalon) => <Jalon key={jalon.id} jalon={jalon} passe={jalon.date < aujourdhui} />)}
+                {projet.jalons.map((jalon) => (
+                  <Jalon
+                    key={jalon.id}
+                    jalon={jalon}
+                    passe={jalon.date < aujourdhui}
+                    coupe={coupe || Boolean(garde)}
+                    livrable={livrables[jalon.id] ? { ...livrables[jalon.id], recharger: () => recharger(jalon.id) } : null}
+                  />
+                ))}
               </Bloc>
             ) : null}
             {projet.pieces.length ? (
