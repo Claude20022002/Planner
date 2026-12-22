@@ -180,9 +180,11 @@ export function AuthProvider({ children }) {
   );
 
   const deconnexion = useCallback(async () => {
-    await desinscrireDesNotifications();
-    await fermerSession();
+    const jetons = jetonsCourants();
     await oublier();
+    const options = { jetons, delaiMs: 5_000 };
+    desinscrireDesNotifications(options).catch(() => {});
+    planner('/auth/logout', { method: 'POST', body: { refresh_token: jetons?.renouvellement }, ...options }).catch(() => {});
   }, [oublier]);
 
   // Rôle de la session pour les écrans : celui du compte, ou celui gardé quand le serveur n'a pas répondu au démarrage

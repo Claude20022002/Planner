@@ -2,12 +2,13 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import Check from 'lucide-react-native/icons/check';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Ecran from '../../board/Ecran';
 import { useAuth } from '../../auth/AuthContext';
+import { Message } from '../../auth/Formulaire';
 import GroupeAlertes from '../../compte/GroupeAlertes';
 import GroupeCarriere from '../../compte/GroupeCarriere';
 import GroupeSurLeWeb from '../../compte/GroupeSurLeWeb';
@@ -62,6 +63,8 @@ export default function Compte() {
   const { t, i18n } = useTranslation();
   const { utilisateur, deconnexion } = useAuth();
   const router = useRouter();
+  const parametres = useLocalSearchParams();
+  const motDePasseChange = parametres.motDePasseChange === '1';
   const { preference, changer } = usePreferenceTheme();
   const textes = textesCompte(i18n.language);
   const [erreurAgenda, setErreurAgenda] = useState(false);
@@ -80,6 +83,12 @@ export default function Compte() {
   return (
     <Ecran titre={t('app.onglets.compte')}>
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas }} scrollIndicatorInsets={{ bottom: margeBas }}>
+        {motDePasseChange ? (
+          <View className="mx-4 mt-4">
+            <Message texte={t('app.compte.motDePasseChange')} />
+          </View>
+        ) : null}
+
         <Bloc rang={0}>
           <PhotoProfil key={utilisateur?.id_user ?? 'aucun'} utilisateur={utilisateur} textes={textes} />
         </Bloc>
@@ -170,7 +179,7 @@ export default function Compte() {
 
         <Bloc rang={7}>
           <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
-            <LigneLien titre={t('app.connexion.motDePasse')} aide={textes.motDePasseAide} onPress={() => router.push('/changer-mot-de-passe')} />
+            <LigneLien titre={t('app.connexion.motDePasse')} aide={textes.motDePasseAide} onPress={() => router.push('/compte/mot-de-passe')} />
           </View>
         </Bloc>
 

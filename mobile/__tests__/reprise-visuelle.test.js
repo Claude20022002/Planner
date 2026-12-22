@@ -75,7 +75,7 @@ test('le Compte groupe les réglages et met la déconnexion en couleur annule', 
   const compte = lire('app', '(onglets)', 'compte.jsx');
   expect(compte).toMatch(/text-annule/);
   expect(compte).toMatch(/bg-cellule/);
-  expect(compte).toMatch(/\/changer-mot-de-passe/);
+  expect(compte).toMatch(/\/compte\/mot-de-passe/);
   expect(compte).not.toMatch(/etablissement|nom_ecole|nomEcole/);
   expect(textesCompte('fr').motDePasseAide.length).toBeGreaterThan(0);
   expect(textesCompte('en').motDePasseAide).not.toBe(textesCompte('fr').motDePasseAide);

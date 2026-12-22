@@ -52,17 +52,20 @@ export const inscrireAuxNotifications = async () => {
 };
 
 /** À la déconnexion : le téléphone ne reçoit plus les alertes de ce compte, et l'icône revient à zéro. */
-export const desinscrireDesNotifications = async () => {
+export const desinscrireDesNotifications = async ({ jetons, delaiMs } = {}) => {
   try {
     const token = await lirePushToken();
     if (token) {
-      await planner(`/push-tokens/${encodeURIComponent(token)}`, { method: 'DELETE' }).catch(() => {});
+      const options = { method: 'DELETE' };
+      if (jetons) options.jetons = jetons;
+      if (delaiMs) options.delaiMs = delaiMs;
+      await planner(`/push-tokens/${encodeURIComponent(token)}`, options).catch(() => {});
       await effacerPushToken().catch(() => {});
     }
   } catch {
     // Le jeton reste : le nombre de l'icône s'efface quand même.
   }
-  await poserNombreIcone(0);
+  poserNombreIcone(0);
 };
 
 export const notificationsActives = async () => Boolean(await lirePushToken().catch(() => null));

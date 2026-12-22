@@ -66,12 +66,13 @@ export const sessionOuverte = () => Boolean(jetons);
 /** En-têtes d'une image ou d'un fichier lu hors de fetch (composant Image, téléchargement) */
 export const entetesAuthentifies = () => ({ 'X-Client': 'mobile', ...(jetonsSurs()?.acces ? { Authorization: `Bearer ${jetonsSurs().acces}` } : {}) });
 
-const appeler = async (url, { method = 'GET', body, auth = true } = {}) => {
+const appeler = async (url, { method = 'GET', body, auth = true, delaiMs = DELAI_MS, jetons: jetonsAppel } = {}) => {
   if (!configurationSure()) throw new ErreurApi(0, 'Configuration non sécurisée', 'CONFIG_HTTP');
-  const surs = jetonsSurs();
+  // Jetons passés : la déconnexion les a lus avant d'effacer la session
+  const surs = jetonsAppel !== undefined ? jetonsAppel : jetonsSurs();
   const appareil = url.startsWith(`${apiPlanner()}/`) ? await identifiantInstallation() : null;
   const controleur = new AbortController();
-  const minuterie = setTimeout(() => controleur.abort(), DELAI_MS);
+  const minuterie = setTimeout(() => controleur.abort(), delaiMs);
   try {
     const reponse = await fetch(url, {
       method,
@@ -131,7 +132,8 @@ export const renouvelerJetons = () => renouveler().catch(() => false);
 
 export const requete = async (base, chemin, options = {}) => {
   let { reponse, donnees } = await appeler(`${base}${chemin}`, options);
-  const aRenouveler = reponse.status === 401 && options.auth !== false && CODES_RENOUVELLEMENT.has(donnees?.code);
+  // Des jetons passés : la session locale est déjà fermée, on ne renouvelle pas
+  const aRenouveler = options.jetons === undefined && reponse.status === 401 && options.auth !== false && CODES_RENOUVELLEMENT.has(donnees?.code);
   if (aRenouveler && (await renouveler())) {
     ({ reponse, donnees } = await appeler(`${base}${chemin}`, options));
   }
