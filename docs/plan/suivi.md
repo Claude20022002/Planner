@@ -24,6 +24,8 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **13 h 40** : **#596** (Vite 7.3.8 et nginx 1.30.9) codée et relue, **prête** ; à pousser, CI, fusion ; mise en ligne au prochain déploiement.
 
+**13 h 41** : la session de coordination se clôt ([fiche](../sessions/2026-12-22-doc-coordination-2026-12-14-soir.md)) ; la suivante fait le **bilan de l'application mobile**. En attente de fusion : #593, #596 (CI), #597 (tâche à relancer). Codex travaille sur E9.
+
 ## État au 21 décembre 2026, 0 h 15 (coordinateur)
 
 **23 h 30** : **CI de main rouge depuis 20 h 49** à cause de deux alertes « high » (mysql2, papaparse) : correctif **#591** (`fix/audit-mysql2-papaparse`, `85a770d1`, verrous et plage `~3.25.0` de mysql2 ; 3.26 et plus cassent la connexion MySQL sans TLS), CI en cours ; ensuite relancer la CI de **#590 IAG-02 I1** (R-C3, `540a203c`, relue « prête », 81/81) et la fusionner. **EDT-03** : R-A2b (`e1312af1`) et R-A3 (`d42c8b53`, mesure en grand) commités, main fusionné (`0bd8fedc`) ; **budget moyen** fixé par le chef (200 essais, 1,5 s, 384 Kio, recette à 960 étudiants) ; branche locale, à pousser en PR brouillon pour la recette MySQL en CI après #591. **Défaut du noyau** (salle donnée à un TD à distance) : correctif séparé `fix/mot-noyau-td-distance` pour Codex après EDT-03. **Stockage** : étude Garage et SeaweedFS au lieu de MinIO (archivé), plus revue de toutes les dépendances, dans une **nouvelle session** (chef, 23 h 26).
