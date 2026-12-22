@@ -47,6 +47,7 @@
 | T-21 | Prévus, pas encore codés : candidatures, notes, frais, vacataires, familles, santé | — | santé (VSC-14) | à fixer par chaque fonction |
 | T-22 | Projets de filière, équipes et livrables (VSC-15 et VSC-15b) | étudiants ciblés, enseignants, encadrants et gestionnaires habilités | non | dernier jalon + 90 jours, sauf conservation choisie par un gestionnaire habilité |
 | T-23 | Mon stage : remises, reçus et fil (STA-05) | étudiants, référents, scolarité habilitée | non | clôture + 90 jours (visa du 18 déc.) |
+| T-24 | Assistant de planification par IA (IAG-02), **pas encore activé** | personnel de planification, enseignants ; noms d'étudiants lus sur le serveur pour bloquer un envoi | texte libre à risque | demande non conservée ; usage comme T-12 |
 
 ## 2. Le détail
 
@@ -195,6 +196,17 @@ Candidatures (INS-01, plan validé : case « j'ai 18 ans, ou mon représentant l
 - **Base proposée**, à confirmer par l’école. Art. 4 b de la loi 09-08 et art. 6-1-b du RGPD. Un étudiant mineur possible : pas de donnée réelle avant le contrat, le dossier CNDP et le test d’intrusion.
 - **Destinataires**. L’étudiant de la convention ; le référent assigné et actif ; la scolarité habilitée pour les états et l’attestation papier. Pièces privées dans la base de l’école. Le journal T-02 garde l’action et les identifiants techniques, jamais le texte ni le nom de fichier.
 - **Conservation**. Fichiers, reçus et fil effacés 90 jours après la clôture (visa du chef du 18 déc.). Les échéances restent pour calculer cette clôture. Convention, présences et jalons suivent T-16.
+
+### T-24 · Assistant de planification par IA
+
+État : **prévu, pas encore activé**. Le code de l'étape 1 (IAG-02) prépare l'envoi et le teste sur un client simulé ; l'assistant ne s'active qu'avec le choix du fournisseur (QJE-07) et l'interrupteur de l'école (QJE-16), éteint par défaut. Plan : [IAG-02](../conception/ia/iag-02-assistant-planification.md), questions 3, 11, 19, 21 et 36.
+
+- **Finalité** : comprendre une demande du personnel de planification, écrite en langage naturel (« M. X ne peut plus enseigner le mardi matin »), pour que Planner propose des changements que la personne relit et applique.
+- **Données** : la demande saisie ; l'annuaire de l'école lu sur le serveur (noms d'enseignants, d'étudiants, de groupes et de filières : ni courriel, ni téléphone, ni identifiant d'étudiant), seulement pour poser les repères et bloquer un envoi ; la table repère → identifiants, en mémoire pendant la demande — `backend/services/assistantPlanification/`.
+- **Base proposée** : b (contrat entre l'école et Planner, organisation des cours) ou e (intérêt légitime de l'école à planifier) ; RGPD 6-1-b ou 6-1-f. À confirmer par l'école et son juriste ; pour une école dont des élèves sont mineurs, **avis juridique avant l'activation** (IAG-02, question 4).
+- **Hors de l'installation** : le fournisseur d'IA reçoit la demande **après pseudonymisation** (noms d'enseignants, de groupes et de filières remplacés par des repères ENS-1, GRP-1, FIL-1 ; courriels et téléphones retirés), la date du jour, les bornes de l'année et la liste des repères cités. **Une demande qui contient le nom d'un étudiant est bloquée** : rien ne part. **Ne part jamais** : nom ou identifiant d'étudiant, nom d'enseignant, motif d'une indisponibilité saisi dans Planner, emploi du temps, table des repères, clé. Le reste de la phrase part tel quel : un motif de santé écrit par la personne partirait, ce que l'aperçu montré avant l'envoi lui dit.
+- **Donnée sensible** : texte libre à risque (motif de santé écrit dans la demande), comme T-04 et T-05.
+- **Conservation** : la demande et la conversation **ne sont pas conservées** (IAG-02, question 11) ; l'usage (jetons, durée, modèle) suit T-12 ; un envoi bloqué se journalise **sans son texte** (T-02).
 
 ## 3. Durées décidées le 11 déc.
 

@@ -83,6 +83,10 @@ export const EVENEMENTS = [
     "role_attribue",
     "role_retire",
     "portee_modifiee",
+    // Assistant de planification (IAG-02, question 8) : des comptes et des repères, jamais le texte d'une demande
+    "assistant_envoi_ia",
+    "assistant_envoi_bloque",
+    "assistant_carte_appliquee",
 ];
 
 const borne = (texte, max) => (texte == null ? null : String(texte).slice(0, max));
