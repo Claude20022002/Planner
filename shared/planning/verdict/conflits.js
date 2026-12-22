@@ -71,3 +71,18 @@ export const conflitsDeLaSeance = (index, seance) => {
         index
     );
 };
+
+/** Verdict d'une pose : « possible » sans violation, « possible_mais » si rien ne bloque, sinon « impossible ». */
+export const verdictDe = (violations) => {
+    if (violations.some((v) => v.bloquant)) return "impossible";
+    return violations.length ? "possible_mais" : "possible";
+};
+
+/**
+ * Évalue une pose sur un jeu déjà indexé (le cas du survol : un index, des milliers d'appels).
+ * @returns {{ verdict: string, violations: object[] }}
+ */
+export const evaluer = (index, seance) => {
+    const violations = conflitsDeLaSeance(index, seance);
+    return { verdict: verdictDe(violations), violations };
+};
