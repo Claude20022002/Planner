@@ -30,10 +30,10 @@ describe('la pilule d\'onglets', () => {
     expect(routesVisibles([{ name: 'index', key: 'a' }]).map((r) => r.name)).toEqual(['index']);
   });
 
-  test('l’enseignant ne garde que sa journée, sa semaine et son compte (MOB-02), scan et applications compris', () => {
+  test('l’enseignant garde sa journée, sa semaine, Applications et son compte (MOB-02, MOB-16 lot 1a), sans le scan', () => {
     const routes = ONGLETS_VISIBLES.map((name) => ({ name, key: `${name}-1` }));
-    expect(ongletsDuRole('enseignant')).toEqual(['index', 'semaine', 'compte']);
-    expect(routesVisibles(routes, 'enseignant').map((r) => r.name)).toEqual(['index', 'semaine', 'compte']);
+    expect(ongletsDuRole('enseignant')).toEqual(['index', 'semaine', 'applications', 'compte']);
+    expect(routesVisibles(routes, 'enseignant').map((r) => r.name)).toEqual(['index', 'semaine', 'applications', 'compte']);
     // Le défaut reste l'étudiant : sans rôle connu, les cinq onglets
     expect(ongletsDuRole()).toEqual(ONGLETS_VISIBLES);
     expect(ongletsDuRole('etudiant')).toEqual(ONGLETS_VISIBLES);

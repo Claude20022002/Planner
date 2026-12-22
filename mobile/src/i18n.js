@@ -40,6 +40,7 @@ const fr = {
       projets: { titre: 'Mes projets', aide: 'Projets de vos cours et de l’année, leurs jalons et leurs pièces' },
       idees: { titre: 'Idées de projet', aide: 'Les idées de l’école, et la vôtre' },
       bibliotheque: { titre: 'Bibliothèque', aide: 'Les documents de l’école' },
+      classes: { titre: 'Mes classes', aide: 'Les cours et les groupes qui vous sont confiés' },
     },
     absences: { semestreEnCours: 'Semestre en cours' },
     finance: {
@@ -792,6 +793,7 @@ const en = {
       projets: { titre: 'My projects', aide: 'Projects for your courses and the year, their milestones and files' },
       idees: { titre: 'Project ideas', aide: 'Ideas from the school, and yours' },
       bibliotheque: { titre: 'Library', aide: 'Documents from the school' },
+      classes: { titre: 'My classes', aide: 'The courses and groups you teach' },
     },
     absences: { semestreEnCours: 'Current semester' },
     finance: {

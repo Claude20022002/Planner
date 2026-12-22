@@ -24,8 +24,8 @@ import { prechargerSemaines } from '../../semaine/prechargement';
  * Au changement d'onglet, l'écran se décale légèrement et la pastille glisse (chef, 9 déc. : « une
  * animation fluide »), sauf si le téléphone demande moins de mouvement.
  *
- * L'enseignant (MOB-02) garde sa journée, sa semaine et son compte : le scan et les applications
- * restent des écrans étudiants, et les routes demeurent déclarées pour ne pas casser les liens reçus.
+ * L'enseignant (MOB-02, MOB-16 lot 1a) garde sa journée, sa semaine, Applications et son compte : le scan
+ * reste un écran étudiant, et les routes demeurent déclarées pour ne pas casser les liens reçus.
  */
 export default function Onglets() {
   const { t } = useTranslation();
@@ -74,23 +74,23 @@ export default function Onglets() {
             }}
           />
         )}
-        {/* Même principe : la feuille s'ouvre sur l'onglet courant, la fermer y ramène */}
-        {enseignant ? null : (
-          <Tabs.Screen
-            name="applications"
-            options={{ title: t('app.onglets.applications') }}
-            listeners={{
-              tabPress: (evenement) => {
-                evenement.preventDefault();
-                ouvrirApplications();
-              },
-            }}
-          />
-        )}
+        {/* Même principe : la feuille s'ouvre sur l'onglet courant, la fermer y ramène. L'enseignant l'a
+            aussi (MOB-16, lot 1a) : sa feuille montre ses classes. */}
+        <Tabs.Screen
+          name="applications"
+          options={{ title: t('app.onglets.applications') }}
+          listeners={{
+            tabPress: (evenement) => {
+              evenement.preventDefault();
+              ouvrirApplications();
+            },
+          }}
+        />
         <Tabs.Screen name="compte" options={{ title: t('app.onglets.compte') }} />
       </Tabs>
-      {/* Études et Ressources, par-dessus l'onglet courant (avenant 5, § 3.2) ; rien pour l'enseignant */}
-      {enseignant ? null : <FeuilleApplications />}
+      {/* Feuille Applications, par-dessus l'onglet courant (avenant 5, § 3.2) : Études et Ressources pour
+          l'étudiant, Classes pour l'enseignant (MOB-16, lot 1a) */}
+      <FeuilleApplications role={role} />
       {/* Premier lancement : proposer les alertes des changements (R-11) */}
       <PropositionAlertes />
     </>
