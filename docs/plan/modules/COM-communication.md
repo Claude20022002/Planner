@@ -24,6 +24,7 @@ Un module qui prévient quelqu'un (report, absence, frais, annonce) **passe par 
 - **Push** : `services/push.js`. Chaque `Notification` part aussi vers les téléphones du destinataire par Expo ; un jeton d'appareil désinstallé est supprimé.
 - **Courriel** : `utils/sendEmail.js` (nodemailer), avec un compteur d'échecs pour la supervision.
 - **Annonces** : `services/annonces/` (destinataires, pièces jointes, interrupteur par école).
+- **Signatures des annonces** (MOB-21 B2, migration 0126) : l'administration gère une signature par service dans les réglages de l'école. L'auteur choisit une signature active à la rédaction. Les annonces publiées gardent le texte et les coordonnées de service tels qu'ils étaient à la publication.
 - **Envoi de l'emploi du temps par courriel** : `services/calendrier/envoiEdt.js`.
 - **Absent** :
   - aucun SMS, aucun WhatsApp ;
