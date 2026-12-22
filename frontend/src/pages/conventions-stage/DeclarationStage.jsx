@@ -1,16 +1,19 @@
-import { Chip, Stack, Typography } from '@mui/material';
+// Rôle : présenter la déclaration et les contacts du stage.
+import { Chip, Link, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { localeEcran } from '../../utils/dates';
+import { cible } from './modeleMonStage';
 
 const enDate = (valeur) => (valeur ? new Date(`${valeur}T00:00:00`) : null);
 
 /** Déclaration de Mon stage : l’état de la convention, dès le brouillon. */
-export default function DeclarationStage({ convention, fiche }) {
+export default function DeclarationStage({ convention, fiche, estEtudiant }) {
   const { t, i18n } = useTranslation();
   const date = (valeur) =>
     enDate(valeur)?.toLocaleDateString(localeEcran(i18n.language), { day: 'numeric', month: 'short', year: 'numeric' }) ?? null;
   const debut = date(convention.date_debut);
   const fin = date(convention.date_fin ?? fiche?.date_fin);
+  const referent = estEtudiant ? convention.referent : null;
   const statut = t(`conventions.statut.${fiche?.statut ?? convention.statut}`, {
     defaultValue: fiche?.statut ?? convention.statut,
   });
@@ -39,6 +42,22 @@ export default function DeclarationStage({ convention, fiche }) {
           {convention.tuteur?.nom ? t('monStage.tuteur', { nom: convention.tuteur.nom }) : t('monStage.tuteurAbsent')}
         </Typography>
       )}
+      {referent ? (
+        <Stack direction="row" useFlexGap flexWrap="wrap" gap={1} alignItems="center">
+          <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+            {t('monStage.referentEcole')}{' '}<bdi>{referent.nom}</bdi>
+          </Typography>
+          <Link
+            variant="body2"
+            underline="always"
+            dir="ltr"
+            href={`mailto:${encodeURIComponent(referent.email).replace('%40', '@')}`}
+            sx={{ ...cible, display: 'inline-grid', alignItems: 'center', maxInlineSize: '100%' }}
+          >
+            {referent.email}
+          </Link>
+        </Stack>
+      ) : null}
       {!fiche?.suivi_ouvert ? <Typography variant="body2">{t('monStage.suiviFerme')}</Typography> : null}
     </Stack>
   );
