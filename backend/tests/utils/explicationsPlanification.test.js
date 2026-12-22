@@ -1,5 +1,8 @@
 // Rôle : contrôler le catalogue fermé et les textes disponibles pour une explication EDT-03.
+import { readFileSync } from "node:fs";
+import { Linter } from "eslint";
 import { CATALOGUE_MOTIFS } from "../../services/generation/timefold/explications.js";
+import { plagesDeLaSeance } from "../../services/moteur/contraintes/plagesDeLaSeance.js";
 
 const codes = [
     "requiert_manquant", "borne_depassee", "exclusion_mutuelle", "place_insuffisante",
@@ -32,4 +35,55 @@ test.each(codes)("%s possède une règle et une action en français et en anglai
     expect(solution.cle).toMatch(/^[a-z_]+$/);
     expect(solution.fr).toMatch(/\S/);
     expect(solution.en).toMatch(/\S/);
+});
+
+test("chaque code bloquant que peut émettre validerAffectation est dans le catalogue bilingue", async () => {
+    const bloquants = new Set();
+    let gabarits = [];
+    const relever = {
+        create: () => ({
+            "CallExpression[callee.name='signaler']"(appel) {
+                const [code, , , niveau] = appel.arguments;
+                if (niveau?.type === "Literal" && niveau.value === false) return;
+                // Ce relais est couvert ci-dessous en appelant plagesDeLaSeance.
+                if (code.type === "MemberExpression" && code.object.name === "p" && code.property.name === "code"
+                    && niveau?.object?.name === "p" && niveau.property?.name === "bloquant") return;
+                expect(code.value).toEqual(expect.any(String));
+                bloquants.add(code.value);
+            },
+            "ObjectExpression"(objet) {
+                const propriete = (nom) => objet.properties.find((p) => p.key?.name === nom || p.key?.value === nom)?.value;
+                const code = propriete("code");
+                if (code && propriete("bloquant")?.value === true) {
+                    expect(code.value).toEqual(expect.any(String));
+                    bloquants.add(code.value);
+                }
+            },
+            "VariableDeclarator[id.name='PLAGES']"(declaration) {
+                gabarits = declaration.init.elements.map((e) => e.value);
+            },
+        }),
+    };
+    const linter = new Linter();
+    for (const module of ["planning/affectationRules.js", "planning/violationsAffectation.js", "moteur/contraintes/plagesDeLaSeance.js"]) {
+        const source = readFileSync(new URL(`../../services/${module}`, import.meta.url), "utf8");
+        expect(linter.verify(source, { plugins: { edt: { rules: { relever } } }, rules: { "edt/relever": "error" } })).toEqual([]);
+    }
+    const creneau = { heure_debut: "09:00", heure_fin: "10:00" };
+    const contraintes = gabarits.map((gabarit, i) => ({
+        gabarit, id_contrainte: i + 1, cibles: [{ type: "salle", id: 1 }],
+        parametres: { jours: ["lundi"], debut: "09:00", fin: "10:00" },
+    }));
+    const plages = await plagesDeLaSeance({ creneau, jour: "lundi", idSalle: 1 }, {
+        lu: (cle) => cle.startsWith("plages|") ? contraintes : new Map(),
+    });
+    for (const { code, bloquant } of plages) if (bloquant) bloquants.add(code);
+    expect([...bloquants]).toEqual(expect.arrayContaining(["introuvable", "conflit_salle", "plage_interdite"]));
+    for (const code of bloquants) {
+        expect(Object.hasOwn(CATALOGUE_MOTIFS, code)).toBe(true);
+        expect(CATALOGUE_MOTIFS[code]).toMatchObject({
+            libelle: { fr: expect.stringMatching(/\S/), en: expect.stringMatching(/\S/) },
+            solution: { fr: expect.stringMatching(/\S/), en: expect.stringMatching(/\S/) },
+        });
+    }
 });

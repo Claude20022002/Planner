@@ -10,7 +10,11 @@ const REGLAGES = new Set(["requiert_manquant", "borne_depassee", "exclusion_mutu
 
 /** Forme commune des explications. Les destinations sont des pages internes connues. */
 export const ligneExplication = (code, { source, cibles = [], seances = [], faits = {}, partielle = false }) => {
-    const motif = Object.hasOwn(CATALOGUE_MOTIFS, code) ? CATALOGUE_MOTIFS[code] : CATALOGUE_MOTIFS.motif_non_etabli;
+    if (code !== "deja_planifie" && !Object.hasOwn(CATALOGUE_MOTIFS, code)) {
+        faits = { ...faits, codeSource: code };
+        code = "motif_non_etabli";
+    }
+    const motif = CATALOGUE_MOTIFS[code];
     const cours = cibles.find((c) => c.type === "enseignement");
     let lien = PLANNING;
     if (REGLAGES.has(code)) lien = CONFIGURATION;
@@ -85,11 +89,34 @@ const preuveCalcul = (preuve, source, lecons, libelles, index) => {
     });
 };
 
+const preuvesDiagnostic = (diagnostic, base, lecons, libelles, index) => {
+    if (diagnostic.code === "placement_a_verifier") {
+        const [{ creneauId, salleId }] = diagnostic.candidats;
+        return [ligneExplication(diagnostic.code, { ...base, faits: { ...base.faits, creneauId, salleId } })];
+    }
+    if (diagnostic.code === "refuse") {
+        const motifs = new Map();
+        for (const { creneauId, salleId, preuves } of diagnostic.candidats) {
+            for (const preuve of preuves) {
+                const cle = JSON.stringify(preuve);
+                if (!motifs.has(cle)) motifs.set(cle, { preuve, portee: [] });
+                const { portee } = motifs.get(cle);
+                if (portee.at(-1)?.creneauId !== creneauId || portee.at(-1)?.salleId !== salleId) portee.push({ creneauId, salleId });
+            }
+        }
+        return [...motifs.values()].map(({ preuve, portee }) => preuveCalcul({
+            ...preuve, faits: { ...base.faits, ...preuve.faits, portee },
+        }, base.source, lecons, libelles, index));
+    }
+    return [ligneExplication("motif_non_etabli", { ...base, faits: { ...base.faits, diagnostic: diagnostic.diagnostic ?? diagnostic.code } })];
+};
+
 /** Preuves du résultat final et leçons dont le placement est incomplet. */
 export const preuvesCalcul = ({ etat, probleme, index }) => {
     if (etat.statut !== "NOT_SOLVING" || !etat.score) return [];
     const lecons = new Map(probleme.lecons.map((l) => [l.id, l]));
     const placements = new Map(etat.lecons.map((l) => [l.id, l]));
+    const diagnostics = new Map((etat.diagnosticsPlacements ?? []).map((d) => [d.leconId, d]));
     const noms = new Map();
     for (const [type, liste] of [["groupe", probleme.groupes], ["enseignant", probleme.enseignants], ["salle", probleme.salles]]) {
         for (const { id, nom } of liste ?? []) noms.set(`${type}:${id}`, nom);
@@ -117,7 +144,7 @@ export const preuvesCalcul = ({ etat, probleme, index }) => {
         const placement = placements.get(lecon.id);
         if (placement?.creneauId != null && (placement.salleId != null || lecon.distanciel)) continue;
         const salleRequise = placement?.creneauId != null;
-        lignes.push(ligneExplication(salleRequise ? "salle_requise" : "motif_non_etabli", {
+        const base = {
             source: "semaine_type",
             cibles: [
                 cible("enseignement", lecon.enseignementId, index[lecon.id]?.module),
@@ -125,7 +152,11 @@ export const preuvesCalcul = ({ etat, probleme, index }) => {
             ],
             seances: [{ id: lecon.id, ...(salleRequise && { creneauId: placement.creneauId }) }],
             faits: { etatPlacement: salleRequise ? "salle_requise" : "creneau_absent" },
-        }));
+        };
+        const restant = etat.diagnosticPlacementsRestants;
+        const diagnostic = diagnostics.get(lecon.id) ?? (restant && { code: "motif_non_etabli", diagnostic: restant });
+        if (diagnostic) lignes.push(...preuvesDiagnostic(diagnostic, base, lecons, libelles, index));
+        else lignes.push(ligneExplication(salleRequise ? "salle_requise" : "motif_non_etabli", base));
     }
     return lignes;
 };

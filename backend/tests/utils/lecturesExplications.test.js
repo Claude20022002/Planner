@@ -19,6 +19,8 @@ jest.unstable_mockModule("../../middleware/authMiddleware.js", () => ({
 }));
 const { default: generation } = await import("../../routes/generationAutomatiqueRoutes.js");
 const { default: conflits } = await import("../../routes/conflitRoutes.js");
+const { ciblesDuConflit, resoudreConflitsObsoletes } = await import("../../services/planning/seances.js");
+const { expliquerConflit } = await import("../../services/planning/explicationsConflits.js");
 
 const ligne = (type, donnees) => ({ ...donnees, toJSON: () => ({ ...donnees, type }) });
 const ecole = (nom, taille, type) => {
@@ -43,6 +45,39 @@ const ecole = (nom, taille, type) => {
 
 const a = ecole("Alpha", 105, "salle");
 const b = ecole("Beta", 2, "groupe");
+
+test.each(["enseignant commun", "enseignant retiré", "créneau absent"])(
+    "le conflit d’enseignant est réévalué avec %s", async (cas) => {
+        const creneau = { heure_debut: "09:00", heure_fin: "10:00", variante: "ramadan" };
+        const seance = (id, services, horaire) => ({
+            id_affectation: id, date_seance: "2030-03-04", statut: "planifie", id_user_enseignant: null,
+            enseignement: { services: services.map((id_user) => ({ role: "co_enseignant", id_user })) },
+            creneau: horaire,
+        });
+        const partage = cas === "enseignant commun";
+        const paire = [seance(1, [9], creneau), seance(2, cas === "enseignant retiré" ? [] : [9],
+            cas === "créneau absent" ? null : creneau)];
+        const conflit = { affectations: paire, type_conflit: "enseignant", resolu: false, update: jest.fn() };
+        const modeles = {
+            Affectation: { findByPk: async (id) => paire.find((a) => a.id_affectation === id) },
+            Conflit: { findAll: async () => [conflit] },
+            ConflitAffectation: { findAll: async () => [{ id_conflit: 1 }] },
+            Users: { findAll: async ({ where }) => {
+                expect(where.id_user).toEqual([9]);
+                return [{ id_user: 9, prenom: "Camille", nom: "Roy" }];
+            } },
+        };
+        await dansEtablissement({ sequelize: {}, modeles }, async () => {
+            expect(await ciblesDuConflit("enseignant", ...paire)).toEqual(partage ? [9] : []);
+            const explication = await expliquerConflit(conflit);
+            expect(explication.cibles).toEqual(partage ? [{ type: "enseignant", id: 9, libelle: "Camille Roy" }] : []);
+            expect(await resoudreConflitsObsoletes(1)).toBe(partage ? 0 : 1);
+            if (partage) expect(conflit.update).not.toHaveBeenCalled();
+            else expect(conflit.update).toHaveBeenCalledWith({ resolu: true, date_resolution: expect.any(Date) }, { transaction: undefined });
+        });
+    },
+);
+
 const app = express();
 app.use((req, res, next) => dansEtablissement(req.get("Ecole") === "B" ? b : a, next));
 app.use("/generation", generation);

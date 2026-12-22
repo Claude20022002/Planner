@@ -17,6 +17,7 @@ import ma.hestim.solver.domain.Salle;
 import ma.hestim.solver.noyau.Calcul.Affectations;
 import ma.hestim.solver.noyau.Calcul.Resultat;
 import ma.hestim.solver.rest.ProblemeRecu;
+import ma.hestim.solver.rest.RecherchePlacements;
 import ma.hestim.solver.rest.ReponseCalcul;
 
 final class ControleNoyau {
@@ -98,6 +99,10 @@ final class ControleNoyau {
 
     boolean aucunPlacementNouveau() {
         return !placementInitial.isEmpty() && placementInitial.stream().noneMatch(p -> p.lecon().getCreneau() != null);
+    }
+
+    void ajouterDiagnostic(Map<String, Object> reponse) {
+        RecherchePlacements.ajouter(solutions, probleme, reponse);
     }
 
     void restaurer() {

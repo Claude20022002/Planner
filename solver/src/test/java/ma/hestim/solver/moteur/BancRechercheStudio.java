@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import ai.timefold.solver.core.api.score.buildin.hardmediumsoft.HardMediumSoftScore;
 import ai.timefold.solver.core.api.solver.SolutionManager;
@@ -33,11 +34,12 @@ public final class BancRechercheStudio {
 
     private BancRechercheStudio() {}
 
-    /** Arguments : fichier du problème, promotions, répétitions. */
+    /** Arguments : fichier du problème, promotions, répétitions, puis éventuellement --raccorde. */
     public static void main(String[] args) throws Exception {
         Path chemin = Path.of(args[0]);
         int promotions = Integer.parseInt(args[1]);
         int repetitions = Integer.parseInt(args[2]);
+        boolean raccorde = args.length == 4 && "--raccorde".equals(args[3]);
         if (repetitions < 1) throw new IllegalArgumentException("Il faut au moins une répétition.");
         var config = new SolverConfig().withSolutionClass(EmploiDuTemps.class)
                 .withEntityClasses(Lecon.class).withConstraintProviderClass(ContraintesEmploiDuTemps.class)
@@ -48,8 +50,8 @@ public final class BancRechercheStudio {
             var timefold = new MoteurTimefold(gestion, solutions);
             var noyau = new MoteurNoyau(solutions, timefold, 1);
             try {
-                mesurer(Moteur.TIMEFOLD, timefold, solutions, chemin, promotions, repetitions);
-                mesurer(Moteur.NOYAU, noyau, solutions, chemin, promotions, repetitions);
+                mesurer(Moteur.TIMEFOLD, timefold, solutions, chemin, promotions, repetitions, raccorde);
+                mesurer(Moteur.NOYAU, noyau, solutions, chemin, promotions, repetitions, raccorde);
             } finally {
                 noyau.fermer();
             }
@@ -57,7 +59,7 @@ public final class BancRechercheStudio {
     }
 
     private static void mesurer(String nom, Moteur moteur, SolutionManager<EmploiDuTemps, HardMediumSoftScore> solutions,
-            Path chemin, int promotions, int repetitions) throws IOException, InterruptedException {
+            Path chemin, int promotions, int repetitions, boolean raccorde) throws IOException, InterruptedException {
         var probleme = lire(chemin);
         String refus = ProblemeRecu.verifier(probleme);
         if (refus != null || probleme.getLecons().size() != promotions * 21) {
@@ -79,6 +81,15 @@ public final class BancRechercheStudio {
         var solution = BancRecherchePlacements.restaurer(lire(chemin), etat.donnees());
         var placementInitial = ReponseCalcul.former(solution, solution.getScore());
         var reponse = new LinkedHashMap<>(etat.donnees());
+        reponse.remove("diagnosticsPlacements");
+        reponse.remove("diagnosticPlacementsRestants");
+        if (raccorde) {
+            mesurerRaccordement(nom, solutions, solution, reponse, repetitions);
+            if (!placementInitial.equals(ReponseCalcul.former(solution, solution.getScore()))) {
+                throw new AssertionError("Le diagnostic raccordé a modifié le résultat final.");
+            }
+            return;
+        }
         int poidsInitial = JSON.writeValueAsBytes(reponse).length;
         var mesures = new LinkedHashMap<Budget, List<Mesure>>();
         for (Budget budget : BUDGETS) mesures.put(budget, new java.util.ArrayList<>());
@@ -110,6 +121,43 @@ public final class BancRechercheStudio {
                 solution.getLecons().size(), solution.getCreneaux().size(), solution.getSalles().size(), nonPlacees,
                 calculMs, solution.getScore(), repetitions, poidsInitial);
         for (var entree : mesures.entrySet()) afficher(entree.getKey(), entree.getValue(), nonPlacees);
+    }
+
+    private static void mesurerRaccordement(String moteur, SolutionManager<EmploiDuTemps, HardMediumSoftScore> solutions,
+            EmploiDuTemps solution, Map<String, Object> resultat, int repetitions) {
+        int avant = JSON.writeValueAsBytes(resultat).length;
+        long[] durees = new long[repetitions];
+        int minOctets = Integer.MAX_VALUE;
+        int maxOctets = 0;
+        int examens = 0;
+        int indetermines = 0;
+        int total = 0;
+        for (int tour = -3; tour < repetitions; tour++) {
+            var copie = new LinkedHashMap<>(resultat);
+            long debut = System.nanoTime();
+            RecherchePlacements.ajouter(solutions, solution, copie);
+            if (tour < 0) continue;
+            durees[tour] = System.nanoTime() - debut;
+            int octets = JSON.writeValueAsBytes(copie).length - avant;
+            minOctets = Math.min(minOctets, octets);
+            maxOctets = Math.max(maxOctets, octets);
+            List<?> diagnostics = (List<?>) copie.getOrDefault("diagnosticsPlacements", List.of());
+            int inachevees = (int) solution.getLecons().stream().filter(l -> !l.isEpinglee()
+                    && (l.getCreneau() == null || (!l.isDistanciel() && l.getSalle() == null))).count();
+            total += inachevees;
+            indetermines += inachevees - diagnostics.size();
+            for (Object ligne : diagnostics) {
+                var diagnostic = (RecherchePlacements.Diagnostic) ligne;
+                examens += diagnostic.examines();
+                if ("motif_non_etabli".equals(diagnostic.code())) indetermines++;
+            }
+        }
+        if (examens == 0) throw new AssertionError("Aucun candidat vérifié par le budget raccordé.");
+        Arrays.sort(durees);
+        System.out.printf(Locale.ROOT, "RACCORDE %s lecons=%d repetitions=%d mediane_ms=%.2f p95_ms=%.2f "
+                        + "octets_ajoutes=%d..%d indetermines=%d/%d part_pct=%.2f%n", moteur,
+                solution.getLecons().size(), repetitions, centile(durees, .5), centile(durees, .95),
+                minOctets, maxOctets, indetermines, total, 100.0 * indetermines / total);
     }
 
     private static EmploiDuTemps lire(Path chemin) throws IOException {

@@ -165,6 +165,10 @@ Les deux journaux d’accès masquent la chaîne de requête qui contient `nom=`
    L'activation de `SUPPORTS_COURS_STOCKAGE=bibliotheque` sur l'installation du pilote relève du chef
    après validation de la recette.
 
+### Diagnostic du solveur
+
+Le solveur diagnostique par défaut les leçons incomplètes des problèmes de 300 leçons au plus. Le budget par résultat est de 200 essais, 1,5 s et 384 Kio de JSON ajouté. Pour le couper, définir `SOLVER_DIAGNOSTIC=non` dans l'environnement du solveur (`.env.docker` sous Compose). Toute autre valeur le laisse actif. Avec Compose, recréer le conteneur du solveur avec la même image pour appliquer cette variable.
+
 ### Mettre en ligne par la commande (lot ME-0b)
 
 Conception et diagrammes : `docs/conception/exploitation/conception-me0b-deploiement.md`. Après chaque fusion sur `main`, la CI publie, une fois tous les contrôles verts, les images du serveur, du site, du solveur et des scripts d'exploitation sur `ghcr.io/claude20022002`, au nom du commit. Il n'y a rien à construire sur le PC.

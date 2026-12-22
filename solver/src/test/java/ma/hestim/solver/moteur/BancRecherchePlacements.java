@@ -99,7 +99,7 @@ public final class BancRecherchePlacements {
         return solution;
     }
 
-    private static EmploiDuTemps jeu() {
+    static EmploiDuTemps jeu() {
         var emploi = new EmploiDuTemps();
         Salle labo = new Salle(1L, "Labo", 24, "Labo", 1L);
         emploi.setSalles(List.of(labo, new Salle(2L, "Salle A", 60, "Cours", 1L), new Salle(3L, "Salle B", 60, "Cours", 2L)));

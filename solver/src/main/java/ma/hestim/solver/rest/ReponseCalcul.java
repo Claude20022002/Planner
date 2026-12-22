@@ -47,6 +47,7 @@ public final class ReponseCalcul {
             var analyse = gestion.analyze(solution);
             AnalyseDesRegles.analyser(analyse, reponse, score -> true);
             ajouterPreuves(reponse, solution, analyse, referenceEpinglees(gestion, solution));
+            RecherchePlacements.ajouter(gestion, solution, reponse);
         }
         return reponse;
     }

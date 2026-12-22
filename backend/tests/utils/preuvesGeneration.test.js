@@ -1,5 +1,5 @@
 // Rôle : vérifier les explications produites aux différentes étapes et les anciens rapports.
-import { preuvesCalcul, preuvesPreparation, preuvesRefus } from "../../services/generation/timefold/preuvesGeneration.js";
+import { ligneExplication, preuvesCalcul, preuvesPreparation, preuvesRefus } from "../../services/generation/timefold/preuvesGeneration.js";
 import { preuvesDeploiement } from "../../services/generation/timefold/preuvesDeploiement.js";
 
 const lecon = (id, extra = {}) => ({ id, enseignementId: 12, groupesDirects: [7], ...extra });
@@ -28,6 +28,61 @@ test("les agrégats hérités et la semaine type restent distincts, sans invente
         expect.objectContaining({ source: "heritee", faits: preuve.faits, partielle: true }),
     ]);
     expect(lignes[0].seances[0]).not.toHaveProperty("date");
+});
+
+test("un diagnostic final donne la portée attestée, la piste ou le motif indéterminé", () => {
+    const indisponible = { code: "enseignant_indisponible", lecons: ["e12-1"], faits: { enseignantId: 9 } };
+    const sallePrise = { code: "conflit_salle", lecons: ["e12-1", "fixe"], faits: { salleId: 4 } };
+    const etat = {
+        statut: "NOT_SOLVING", score: "-1hard", lecons: [{ id: "e12-2", creneauId: 2 }],
+        preuvesCalcul: [indisponible],
+        diagnosticsPlacements: [
+            { leconId: "e12-1", code: "refuse", candidats: [
+                { creneauId: 1, salleId: 4, preuves: [indisponible, sallePrise] },
+                { creneauId: 1, salleId: 5, preuves: [indisponible] },
+            ] },
+            { leconId: "e12-2", code: "placement_a_verifier", candidats: [{ creneauId: 3, salleId: 8 }] },
+        ],
+        diagnosticPlacementsRestants: "volume",
+    };
+    expect(preuvesCalcul({ etat, probleme, index: {} })).toMatchObject([
+        { source: "calcul", code: "enseignant_indisponible" },
+        { source: "semaine_type", code: "enseignant_indisponible", faits: {
+            portee: [{ creneauId: 1, salleId: 4 }, { creneauId: 1, salleId: 5 }],
+        } },
+        { source: "semaine_type", code: "conflit_salle", faits: { portee: [{ creneauId: 1, salleId: 4 }] } },
+        { code: "placement_a_verifier", faits: { creneauId: 3, salleId: 8, etatPlacement: "salle_requise" } },
+        { code: "motif_non_etabli", faits: { diagnostic: "volume" }, seances: [{ id: "e12-3" }] },
+    ]);
+    expect(preuvesCalcul({ etat: { ...etat, statut: "SOLVING_ACTIVE" }, probleme, index: {} })).toEqual([]);
+});
+
+test.each(["borne", "motif_non_etabli"])("l'état %s explique une leçon incomplète", (diagnostic) => {
+    const etat = {
+        statut: "NOT_SOLVING", score: "0hard", lecons: [],
+        diagnosticsPlacements: [{ leconId: "e12-1", code: "motif_non_etabli", diagnostic }],
+    };
+    expect(preuvesCalcul({ etat, probleme, index: {} })[0]).toMatchObject({
+        code: "motif_non_etabli", faits: { diagnostic },
+    });
+});
+
+test("un diagnostic non lancé s'applique à chaque leçon incomplète non épinglée", () => {
+    const etat = {
+        statut: "NOT_SOLVING", score: "0hard",
+        lecons: [{ id: "e12-2", creneauId: 2 }, { id: "e12-3", creneauId: 3 }],
+        diagnosticPlacementsRestants: "non_lance",
+    };
+    expect(preuvesCalcul({ etat, probleme, index: {} })).toMatchObject([
+        { code: "motif_non_etabli", faits: { diagnostic: "non_lance" }, seances: [{ id: "e12-1" }] },
+        { code: "motif_non_etabli", faits: { diagnostic: "non_lance" }, seances: [{ id: "e12-2", creneauId: 2 }] },
+    ]);
+});
+
+test("un code source inconnu conserve son fait sous un code du catalogue", () => {
+    expect(ligneExplication("code_inattendu", { source: "calcul", faits: { limite: 25 } })).toMatchObject({
+        code: "motif_non_etabli", faits: { codeSource: "code_inattendu", limite: 25 },
+    });
 });
 
 test("la préparation conserve la sélection vide, les exclusions et les valeurs des réglages", () => {

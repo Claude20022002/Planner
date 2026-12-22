@@ -22,6 +22,8 @@ let connexionB;
 let direction;
 let planificateur;
 let sansDroit;
+let adminRepris;
+let adminSysteme;
 
 const creerCompte = async (role) => {
     const user = await createUser("enseignant");
@@ -65,6 +67,13 @@ beforeAll(async () => {
     direction = await peupler({ hote: HOTE_A, role: "direction", context: a, prefixe: "Alpha", type: "salle", taille: 3 });
     planificateur = await peupler({ hote: HOTE_B, role: "resp_planification", context: b, prefixe: "Beta", type: "groupe", taille: 1 });
     sansDroit = await connecter(HOTE_A, await dansEtablissement(a, () => creerCompte(null)));
+    adminRepris = await connecter(HOTE_A, await dansEtablissement(a, () => createUser("admin")));
+    const technique = await dansEtablissement(a, async () => {
+        const compte = await createUser("personnel");
+        await RoleCompte.create({ id_user: compte.id_user, role: "admin_systeme", attribue_par: compte.id_user });
+        return compte;
+    });
+    adminSysteme = await connecter(HOTE_A, technique);
 }, 90000);
 
 afterAll(async () => {
@@ -100,3 +109,10 @@ test("un compte sans droit ne peut ouvrir aucune des quatre lectures", async () 
     const chemins = [SESSION, `${SESSION}/${ID}`, `${SESSION}/${ID}/explications`, `${CONFLITS}/${ID}`];
     expect((await Promise.all(chemins.map(sansDroit))).map((r) => r.status)).toEqual([403, 403, 403, 403]);
 });
+
+test.each([SESSION, `${SESSION}/${ID}`, `${SESSION}/${ID}/explications`])(
+    "R188/R189 sur %s, le compte admin repris lit et le compte admin système seul reçoit 403", async (chemin) => {
+        expect((await adminRepris(chemin)).status).toBe(200);
+        expect((await adminSysteme(chemin)).status).toBe(403);
+    },
+);
