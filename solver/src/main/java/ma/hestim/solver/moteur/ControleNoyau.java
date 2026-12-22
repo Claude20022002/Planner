@@ -17,6 +17,7 @@ import ma.hestim.solver.domain.Salle;
 import ma.hestim.solver.noyau.Calcul.Affectations;
 import ma.hestim.solver.noyau.Calcul.Resultat;
 import ma.hestim.solver.rest.ProblemeRecu;
+import ma.hestim.solver.rest.RecherchePlacements;
 import ma.hestim.solver.rest.ReponseCalcul;
 
 final class ControleNoyau {
@@ -47,11 +48,7 @@ final class ControleNoyau {
         salles = dansOrdre(traduction.salles(), probleme.getSalles(), Salle::getId);
         placementInitial = probleme.getLecons().stream().filter(l -> !l.isEpinglee())
                 .map(l -> new Placement(l, l.getCreneau(), l.getSalle())).toList();
-        for (Placement placement : placementInitial) {
-            placement.lecon().setCreneau(null);
-            placement.lecon().setSalle(null);
-        }
-        heritees = probleme.getLecons().size() == placementInitial.size() ? null : solutions.analyze(probleme);
+        heritees = ReponseCalcul.referenceEpinglees(solutions, probleme);
     }
 
     Map<String, Object> verifier(Affectations affectations, Resultat resultat) {
@@ -74,6 +71,7 @@ final class ControleNoyau {
         if (resultat != null && (resultat.nonPlacees() != nonPlacees.size() || resultat.dur() != 0)) {
             throw new IllegalStateException("Le témoin du noyau ne correspond pas aux affectations.");
         }
+        if (resultat != null) ReponseCalcul.ajouterPreuves(reponse, probleme, analyse, heritees);
         return reponse;
     }
 
@@ -101,6 +99,10 @@ final class ControleNoyau {
 
     boolean aucunPlacementNouveau() {
         return !placementInitial.isEmpty() && placementInitial.stream().noneMatch(p -> p.lecon().getCreneau() != null);
+    }
+
+    void ajouterDiagnostic(Map<String, Object> reponse) {
+        RecherchePlacements.ajouter(solutions, probleme, reponse);
     }
 
     void restaurer() {

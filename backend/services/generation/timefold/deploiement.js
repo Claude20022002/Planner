@@ -1,10 +1,11 @@
 /** Déploiement transactionnel de la semaine type sur le semestre. */
 import { FUSEAU_ECOLE } from "../../../config/fuseau.js";
 import { Op } from "sequelize";
-import sequelize from "../../../config/db.js";
+import { enTransaction } from "../../../models/acces.js";
 import { Affectation, Creneau, Groupe, PlanningSnapshot, Salle, Users } from "../../../models/index.js";
 import { STATUTS_ACTIFS, retenirDansCache, validerAffectation } from "../../planning/affectationRules.js";
 import { ajouterJours, creneauxDansLeVolume, debutDeploiement, heuresDe } from "./volume.js";
+import { preuvesDeploiement } from "./preuvesDeploiement.js";
 
 /**
  * Déploiement de la semaine type sur le semestre (phase E) : chaque leçon placée par le solveur
@@ -35,7 +36,7 @@ export const deployerSemaineType = async ({ periode, placements, index, user, se
     // Pas de séance dans le passé, ni aujourd'hui : une régénération en cours de semestre ne touche que la suite
     const debutEffectif = debutDeploiement(periode.date_debut, aujourdhui());
 
-    return sequelize.transaction(async (transaction) => {
+    return enTransaction(async (transaction) => {
         const idsEnseignements = [...new Set(Object.values(index).map((i) => i.id_enseignement))];
 
         // Les séances sont écrites en lot à la fin : on verrouille d'abord les ressources concernées,
@@ -72,6 +73,7 @@ export const deployerSemaineType = async ({ periode, placements, index, user, se
         // Lectures stables mises en cache pour toute la passe (voir validerAffectation)
         const cache = new Map();
         const aEcrire = [];
+        const preuves = [];
 
         // Leçons d'un même enseignement : déployées ensemble (séances par semaine). Une leçon que le
         // calcul n'a pas pu placer (sans créneau, ou sans salle en présentiel) n'est pas déployée :
@@ -125,18 +127,23 @@ export const deployerSemaineType = async ({ periode, placements, index, user, se
                     }));
                     // Les deux créneaux d'une demi-journée passent ensemble, ou pas du tout
                     const refus = [];
+                    const blocages = [];
                     let depassement;
                     for (const s of seances) {
-                        const { violations } = await validerAffectation(s, { transaction, cache });
-                        refus.push(...violations.filter((v) => v.bloquant));
+                        const { violations } = await validerAffectation(s, { transaction, cache, avecPreuves: true });
+                        for (const violation of violations.filter((v) => v.bloquant)) {
+                            refus.push(violation);
+                            blocages.push({ creneauId: s.id_creneau, violation });
+                        }
                         depassement ??= violations.find((v) => v.code === "marge_capacite");
                     }
                     if (refus.length) {
                         ligne.sautees.push({ date, raisons: [...new Set(refus.map((v) => v.code))], message: refus[0].message });
+                        preuves.push(...preuvesDeploiement({ lecon, date, creneaux: aPlacer, blocages }));
                         continue;
                     }
                     for (const s of seances) {
-                        await retenirDansCache(cache, s);
+                        await retenirDansCache(cache, { ...s, id_lecon: lecon.id });
                         aEcrire.push({ ...s, statut: "planifie", id_user_admin: user.id_user, id_snapshot: snapshot.id_snapshot, id_generation_session: session?.id_generation_session ?? null, is_generated: true });
                     }
                     if (depassement) {
@@ -166,6 +173,6 @@ export const deployerSemaineType = async ({ periode, placements, index, user, se
             await Affectation.bulkCreate(aEcrire.slice(i, i + 500), { transaction });
         }
         await snapshot.update({ nb_affectations: creees, nb_conflits: 0 }, { transaction });
-        return { creees, snapshot, enseignements: [...rapportParEnseignement.values()] };
+        return { creees, snapshot, enseignements: [...rapportParEnseignement.values()], preuves };
     });
 };
