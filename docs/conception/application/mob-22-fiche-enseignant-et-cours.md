@@ -5,8 +5,8 @@
 | Module | [MOB](../../plan/modules/MOB-application.md), avec [PLA](../../plan/modules/PLA-plateforme.md) pour la migration et le site |
 | Branches | `feat/mob-22-fiche-enseignant` (serveur et site), `feat/mob-22-cours` (téléphone) |
 | Rédigé par | le coordinateur (session Claude), le 22 déc. 2026, après l'essai du chef sur son iPhone |
-| Migration | 0128, à réserver dans `suivi.md` après le visa |
-| **Validé** | en attente du chef (migration, donnée personnelle, choix de produit) |
+| Migration | 0128, réservée dans `suivi.md` le 22 déc. |
+| **Validé** | par le chef, le 22 déc. 2026 à 22 h 17, avec la migration 0128 et les propositions de Q5 à Q9 |
 
 ## 1. Objet et critère de « terminé »
 
@@ -41,10 +41,10 @@ C'est terminé quand :
 | Q2 | Qui voit la fiche ? | Les étudiants de l'enseignant seulement : ceux d'un groupe où il a une séance publiée ou un espace de cours (le chef, 22 déc.). |
 | Q3 | Qui la remplit ? | L'enseignant lui-même, sur le site et sur le téléphone (le chef, 22 déc.). |
 | Q4 | Que change-t-on dans l'espace de cours ? | Tous les cours de l'emploi du temps, un en-tête, un onglet « À propos », les annonces dans le Flux (le chef, 22 déc.). |
-| Q5 | Quel cours compte pour la liste ? | Proposition : chaque cours d'une séance publiée de l'année scolaire en cours. **À trancher par le chef.** |
-| Q6 | Quelles annonces vont dans le Flux d'un cours ? | Proposition : les annonces de portée « groupe » adressées au groupe de l'étudiant, dont l'auteur enseigne ce cours à ce groupe. Une annonce d'un enseignant qui a deux cours avec le même groupe apparaît dans les deux. L'annonce reste aussi dans Alertes. La règle Q4 de `mob-ab-c` change. **À trancher par le chef.** |
-| Q7 | Le bureau de l'administration s'affiche-t-il si l'enseignant n'a rien écrit ? | Proposition : non. La fiche ne montre que ce que l'enseignant a rempli. **À trancher par le chef.** |
-| Q8 | Combien de temps garde-t-on la fiche ? | Proposition : tant que le compte est actif. L'enseignant vide un champ quand il veut. L'anonymisation du compte efface la fiche entière. **À trancher par le chef** (protection-donnees, point 4). |
+| Q5 | Quel cours compte pour la liste ? | Proposition : chaque cours d'une séance publiée de l'année scolaire en cours. **Retenu par le chef le 22 déc.** |
+| Q6 | Quelles annonces vont dans le Flux d'un cours ? | Proposition : les annonces de portée « groupe » adressées au groupe de l'étudiant, dont l'auteur enseigne ce cours à ce groupe. Une annonce d'un enseignant qui a deux cours avec le même groupe apparaît dans les deux. L'annonce reste aussi dans Alertes. La règle Q4 de `mob-ab-c` change. **Retenu par le chef le 22 déc.** |
+| Q7 | Le bureau de l'administration s'affiche-t-il si l'enseignant n'a rien écrit ? | Proposition : non. La fiche ne montre que ce que l'enseignant a rempli. **Retenu par le chef le 22 déc.** |
+| Q8 | Combien de temps garde-t-on la fiche ? | Proposition : tant que le compte est actif. L'enseignant vide un champ quand il veut. L'anonymisation du compte efface la fiche entière. **Retenu par le chef le 22 déc.** (protection-donnees, point 4). |
 | Q9 | La photo ? | Proposition : la photo du compte (`avatar_url`), montrée seulement si l'enseignant coche « Montrer ma photo à mes étudiants ». La case n'est pas cochée par défaut. |
 
 ## 4. Solution

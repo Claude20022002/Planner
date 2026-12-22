@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) |
 | Branche | `fix/mob-mot-de-passe-deconnexion` |
 | Rédigé par | le coordinateur (session Claude), le 22 déc. 2026, après l'essai du chef sur son iPhone |
-| **Validé** | en attente du chef (le correctif touche à la session) |
+| **Validé** | par le chef, le 22 déc. 2026 à 22 h 17 |
 
 ## 1. Les deux défauts
 
