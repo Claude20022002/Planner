@@ -19,6 +19,7 @@ import { jourEtHeure } from '../../quand';
 import { signatureDe, signatureLue } from '../../annonces/signature';
 import { copieAnnonce, obtenirAfficheAnnonce } from '../../apercu/charge';
 import { useModeTelechargement } from '../../apercu/reseau';
+import Vignette from '../../apercu/Vignette';
 import { formatTaille } from '../../documents/fichiers';
 
 /** Le bloc final : le nom de l'auteur, puis son rôle, lus en une fois (avenant 6, lot 13j) */
@@ -119,19 +120,30 @@ export default function Annonce() {
             ) : null}
             {annonce.piece_jointe && !estAffiche(annonce.piece_jointe) ? (
               <View className="mt-2 gap-1">
-                <Appui
-                  onPress={ouvrirPiece}
-                  accessibilityRole="button"
-                  accessibilityHint={t('app.annonces.pieceJointeAide')}
-                  className="min-h-12 flex-row items-center gap-3 rounded-petit border border-filet bg-cellule px-4 py-3"
+                <Vignette
+                  source="annonce"
+                  id={String(annonce.id)}
+                  mime={piece.type}
+                  taille={piece.taille}
+                  titre={piece.nom}
+                  poids={formatTaille(Number(piece.taille))}
+                  icone={Paperclip}
+                  onOuvrir={ouvrirPiece}
                 >
-                  <Icone de={Paperclip} taille={20} />
-                  <View className="flex-1">
-                    <Text className="font-demi text-base text-lettre">{t('app.annonces.pieceJointe')}</Text>
-                    <Text className="mt-1 font-texte text-sm text-lettre-attenuee" numberOfLines={1}>{annonce.piece_jointe.nom}</Text>
-                    {telechargerPiece ? <Text className="mt-1 font-demi text-sm text-accent">{telechargerPiece}</Text> : null}
-                  </View>
-                </Appui>
+                  <Appui
+                    onPress={ouvrirPiece}
+                    accessibilityRole="button"
+                    accessibilityHint={t('app.annonces.pieceJointeAide')}
+                    className="min-h-12 flex-row items-center gap-3 rounded-petit border border-filet bg-cellule px-4 py-3"
+                  >
+                    <Icone de={Paperclip} taille={20} />
+                    <View className="flex-1">
+                      <Text className="font-demi text-base text-lettre">{t('app.annonces.pieceJointe')}</Text>
+                      <Text className="mt-1 font-texte text-sm text-lettre-attenuee" numberOfLines={1}>{annonce.piece_jointe.nom}</Text>
+                      {telechargerPiece ? <Text className="mt-1 font-demi text-sm text-accent">{telechargerPiece}</Text> : null}
+                    </View>
+                  </Appui>
+                </Vignette>
                 <Text className="font-texte text-sm text-lettre-attenuee">{t('app.annonces.pieceJointeAide')}</Text>
               </View>
             ) : null}

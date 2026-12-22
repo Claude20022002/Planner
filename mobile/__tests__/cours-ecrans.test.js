@@ -5,7 +5,9 @@ import { Text, View } from 'react-native';
 
 const mockRouteur = { push: jest.fn(), setParams: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true };
 let mockParametres = {};
+jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('expo-router', () => ({ useRouter: () => mockRouteur, useLocalSearchParams: () => mockParametres }));
+jest.mock('../src/apercu/reseau', () => ({ useModeTelechargement: () => 'appui' }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (cle) => cle, i18n: { language: 'fr' } }) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
 jest.mock('../src/theme', () => ({ useTheme: () => ({ couleurs: { accent: 'a', lettre: 'l', lettreAttenuee: 'la', filet: 'f', cadre: 'c' } }), lineColor: () => 'ligne' }));
