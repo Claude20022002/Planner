@@ -78,7 +78,7 @@ Relevé sur `origin/main` `71a07faf`.
 - **B1 · Crédits ou coefficients** (R5, question 2).
   - Un réglage de l'école choisit ce qu'affichent les résultats : `credits` (défaut) ou `coefficients`. Il est stocké dans `ConfigurationEtablissement`, modifiable par l'administration sur le site, et renvoyé par `GET /api/etablissement`.
   - En mode `coefficients`, le téléphone et le site montrent le coefficient de chaque module (unité), puis ses matières avec leur moyenne et leur coefficient.
-  - La règle de VSC-08 tient : ni note d'épreuve ni rang.
+  - Les règles de VSC-08 et de son avenant (0122, chef, 16 déc.) tiennent dans les deux modes : les notes d'épreuve publiées restent lisibles comme aujourd'hui (détail et vue « Par date »), jamais le rang. B1 ne change que ce qui s'affiche : coefficients à la place des crédits, lus dans la maquette liée à la publication, sans aucun recalcul (correction du coordinateur, 22 déc., après la question de Codex).
 - **B2 · Signatures par service** (R8b, question 3).
   - Une table des signatures de l'école : service, texte de la signature, téléphone et e-mail facultatifs, active ou non.
   - L'administration les gère sur le site. L'auteur choisit l'une de celles de son service en publiant une annonce de l'école.
@@ -169,6 +169,6 @@ Les lots A touchent des fichiers distincts. Seul `mobile/src/i18n.js` est commun
 ## 11. Hors périmètre
 
 - Une candidature déposée dans Planner (CV, lettre, suivi par l'entreprise) : refusée le 22 déc.
-- Les notes d'épreuve et le rang (VSC-08).
+- Le rang (VSC-08), et tout changement de l'accès aux notes d'épreuve décidé le 16 déc.
 - L'iPhone en construction autonome (décision du 22 déc. : Android d'abord).
 - Les notifications (première version sans notifications).
