@@ -32,6 +32,11 @@ Vérifier si `pgsty/minio` (image de production) reçoit encore des correctifs, 
 - Pas lancé : le trajet complet derrière Traefik et TLS ; aucune mesure sur le serveur.
 - `scripts/verifier-sensible.mjs` : aucun secret ; banc Docker arrêté et retiré.
 
+## Reprise du 22 déc. (même jour)
+
+- Plans courts écrits, sans code : [exp-silo-passage-image.md](../conception/exploitation/exp-silo-passage-image.md) et [exp-caddy-hote-fichiers.md](../conception/exploitation/exp-caddy-hote-fichiers.md). Identifiants non attribués (c'est au coordinateur) ; **validation du chef en attente** (serveur et sécurité). Leurs questions numérotées sont dans chaque plan (Silo : 1 à 5 ; Caddy : 1 à 4).
+- Aucune branche de code créée avant le « validé ».
+
 ## Questions
 
 | N° | Question | Réponse | État |
@@ -50,6 +55,7 @@ Vérifier si `pgsty/minio` (image de production) reçoit encore des correctifs, 
 ## Reste à faire, dans l'ordre
 
 1. Relecture du coordinateur.
+1 bis. Le chef vise les deux plans courts (réponses à leurs questions).
 2. Le coordinateur inscrit les décisions du 22 déc. dans `decisions.md` et les deux fonctions EXP dans `suivi.md`.
 3. Fonction EXP « Silo » (dans l'ordre accepté : après #591 et le correctif Vite et nginx).
 4. Fonction EXP « règle de Caddy », avant toute activation du chemin natif de BIB-07a.
