@@ -29,8 +29,9 @@ export default function Vignette({ source, id, mime, taille, titre, poids, icone
   useEffect(() => {
     if (!utile) return undefined;
     let actif = true;
+    const controle = new AbortController();
     const tic = setTimeout(() => actif && setEcoule(DELAI_SQUELETTE_MS), DELAI_SQUELETTE_MS);
-    obtenirVignette({ mode, source, id, mime, taille }).then(
+    obtenirVignette({ mode, source, id, mime, taille, signal: controle.signal }).then(
       (fichier) => {
         if (!actif) return;
         setUri(fichier.uri);
@@ -40,6 +41,7 @@ export default function Vignette({ source, id, mime, taille, titre, poids, icone
     );
     return () => {
       actif = false;
+      controle.abort();
       clearTimeout(tic);
     };
   }, [utile, mode, source, id, mime, taille]);

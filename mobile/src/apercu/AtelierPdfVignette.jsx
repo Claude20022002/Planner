@@ -1,8 +1,27 @@
-// Rôle : monte le moteur pdf.js d'une vignette quand un rendu de première page est demandé ; un seul à la fois.
+// Rôle : monte le moteur pdf.js d'une vignette quand un rendu de première page est demandé ; un seul hôte, transmis s'il disparaît.
 import { useEffect, useRef, useState } from 'react';
-import { finirRenduPdf, souscrirePdf } from './atelierPdf';
+import { abandonnerRenduPdf, finirRenduPdf, souscrirePdf } from './atelierPdf';
 
 let hote = null;
+const montes = new Set();
+const ecouteursHote = new Set();
+
+const prevenirHote = () => {
+  for (const ecouter of ecouteursHote) ecouter();
+};
+
+/** Choisit un hôte parmi les ateliers encore montés. */
+const elireHote = () => {
+  if (hote && montes.has(hote)) return;
+  hote = montes.size ? montes.values().next().value : null;
+  prevenirHote();
+};
+
+/** Tests : oublier les hôtes restés d'un rendu précédent. */
+export const reinitialiserHotesPdf = () => {
+  hote = null;
+  montes.clear();
+};
 
 export default function AtelierPdfVignette() {
   const id = useRef({});
@@ -11,12 +30,21 @@ export default function AtelierPdfVignette() {
 
   useEffect(() => {
     const moi = id.current;
-    if (!hote) hote = moi;
-    setMien(hote === moi);
+    montes.add(moi);
+    elireHote();
+    const maj = () => setMien(hote === moi);
+    maj();
+    ecouteursHote.add(maj);
     const stop = souscrirePdf(setTravail);
     return () => {
       stop();
-      if (hote === moi) hote = null;
+      ecouteursHote.delete(maj);
+      montes.delete(moi);
+      if (hote === moi) {
+        abandonnerRenduPdf();
+        hote = null;
+      }
+      elireHote();
     };
   }, []);
 

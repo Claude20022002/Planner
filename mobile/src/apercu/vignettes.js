@@ -34,9 +34,29 @@ const fichierDejaLa = (source, id, mime, taille) => {
   return dejaLa(source, id, mime, taille);
 };
 
-const telechargerSource = (source, id, mime, taille) => {
-  if (source === 'annonce') return telechargerAnnonce(id, taille, mime).promesse;
-  return lancerLien(source, id, mime, taille).promesse;
+const lancerTelechargement = (source, id, mime, taille) => {
+  if (source === 'annonce') return telechargerAnnonce(id, taille, mime);
+  return lancerLien(source, id, mime, taille);
+};
+
+const abandonne = (signal) => Boolean(signal?.aborted);
+
+/** Télécharge si besoin ; un signal déjà levé n'ouvre aucune lecture, un signal levé pendant coupe le moteur. */
+const telechargerSiBesoin = async (source, id, mime, taille, signal) => {
+  const locale = fichierDejaLa(source, id, mime, taille);
+  if (locale) return locale;
+  if (abandonne(signal)) throw new Error('abandon');
+  const tache = lancerTelechargement(source, id, mime, taille);
+  const couper = () => tache.interrompre();
+  if (signal) signal.addEventListener('abort', couper);
+  try {
+    return await tache.promesse;
+  } catch (erreur) {
+    if (abandonne(signal)) throw new Error('abandon');
+    throw erreur;
+  } finally {
+    if (signal) signal.removeEventListener('abort', couper);
+  }
 };
 
 const reduireImage = async (fichier) => {
@@ -57,18 +77,20 @@ const rendre = async (fichier, mime) => {
 /**
  * Vignette du fichier : cache d'abord, sinon téléchargement puis rendu, un à la fois.
  * Mode autre que `auto` : refus `appui`, aucune lecture.
+ * `signal` : au démontage, un travail pas commencé ne télécharge rien.
  */
-export const obtenirVignette = async ({ mode, source, id, mime, taille }) => {
+export const obtenirVignette = async ({ mode, source, id, mime, taille, signal }) => {
   if (mode !== 'auto') throw new Error('appui');
   if (!peutAvoirVignette(mime)) throw new Error('type');
   const cle = cleVignette(source, id, taille);
   const cachee = lireVignette(cle);
   if (cachee) return cachee;
   return enfilerRendu(async () => {
+    if (abandonne(signal)) throw new Error('abandon');
     const encore = lireVignette(cle);
     if (encore) return encore;
-    const locale = fichierDejaLa(source, id, mime, taille);
-    const fichier = locale || (await telechargerSource(source, id, mime, taille));
+    const fichier = await telechargerSiBesoin(source, id, mime, taille, signal);
+    if (abandonne(signal)) throw new Error('abandon');
     const octets = await rendre(fichier, mime);
     return ecrireVignette(cle, octets);
   });
