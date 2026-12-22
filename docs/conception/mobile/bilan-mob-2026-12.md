@@ -124,4 +124,16 @@ Le **pilote réel** demande en plus le lot 6 (synchronisation avec Odoo, ADM-03b
 | — | Mise à jour de `MOB-application.md` et des lignes MOB de `suivi.md` | S | coordinateur | après la fusion de #579 |
 | — | Test instable `formulaires-erreurs.test.js` (délai de 30 s sous charge) | S | coordinateur | correctif court avec son test |
 
-Ordre proposé : MOB-18, puis l'essai complet (MOB-01, avec #579 et MOB-20), puis MOB-03, puis MOB-19. MOB-16 avance en parallèle dès qu'Alexis répond sur #508.
+Ordre proposé avant les décisions du § 9 : MOB-18, puis l'essai complet (MOB-01, avec #579 et MOB-20), puis MOB-03, puis MOB-19. MOB-16 avance en parallèle dès qu'Alexis répond sur #508.
+
+## 9. Décisions du chef (22 déc., réponses inscrites à 15 h 29, outil de questions)
+
+1. **Notifications** : la première version publiable part **sans notifications**. MOB-18 est gardée pour plus tard ; le critère de MOB-01 ne compte pas la notification reçue pour cette version, et B1 n'est plus un blocage.
+2. **Enseignant** : semaine, journée, appel en ligne et appel sans réseau (#579), comme la question 6 de MOB-13. MOB-16 vient pendant le pilote.
+3. **Arabe** : après la première version, quand un relecteur est trouvé, avant la fin du pilote.
+4. **#471 et #383** : fermées sans fusion, branches gardées.
+5. **Téléphone de référence** : l'Android du chef pour la première mesure de MOB-03 ; un Android d'entrée de gamme devient la référence d'EP-3 avant le pilote.
+6. **iPhone** : Android seul d'abord ; iOS après le pilote Android.
+7. **MOB-14** : close, couverte par l'installation d'essai.
+
+Ce qui bloque encore la version publiable, dans l'ordre : l'essai complet (MOB-01, avec #579 et MOB-20), la mesure de MOB-03, puis la publication (MOB-19).
