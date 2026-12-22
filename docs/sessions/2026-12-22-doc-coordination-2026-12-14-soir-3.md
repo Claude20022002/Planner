@@ -51,6 +51,19 @@ Aucune en attente du chef. La précision de B2 lui est signalée.
   - `feat/mob-21-b1-coefficients` ;
   - la branche de coordination (`2e86654f` et cette fiche).
 
+## Mise à jour de 23 h 15
+
+- **Prêts, à pousser par le chef** :
+  - `fix/mob-mot-de-passe-deconnexion` (`68d75a87`) ;
+  - `feat/mob-21-b2-signatures` (`783b0be7`) ;
+  - `feat/mob-21-a1-livrables` (`e25b27a4`).
+- **En cours** : A4 chez l'agent de Cursor (`feat/mob-21-a4-apercu-wifi`, dossier `mob-21-a4`, lancé à 23 h 15).
+- **Question au chef** : B3 sans migration. L'encadrant de l'école existe déjà (`referent_id_user`) ; il reste à l'exposer à l'étudiant et à l'afficher dans « Mon stage ». Codex attend la réponse.
+- **Ensuite** :
+  - relire A4 ;
+  - lancer B3 selon la réponse du chef, puis le serveur de MOB-22 chez Codex ;
+  - les écrans du téléphone de B1 et B2 chez l'agent de Cursor.
+
 ## Reste à faire, dans l'ordre
 
 1. Relire le rapport de Cursor (correctif du mot de passe), puis lui envoyer A1 et A4 de MOB-21.
