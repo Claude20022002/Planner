@@ -138,7 +138,7 @@ vers l'amont et de lecture de sa réponse. Il transmet le statut et le corps de 
 
 Les deux journaux d’accès masquent la chaîne de requête qui contient `nom=`, `code=`, `token=` ou `c=`. En recette, vérifier le masquage dans les deux journaux avec un nom de fichier fictif.
 
-1. Vérifier la syntaxe sur une installation de recette avec les versions en service (`nginx:1.27-alpine`
+1. Vérifier la syntaxe sur une installation de recette avec les versions en service (`nginx:1.30.9-alpine`
    pour le site, version à relever avec `docker exec finadmintech-web-1 nginx -v` pour le VPS).
    Vérifier la configuration effective du trajet, Caddy compris, ainsi que les pages d'erreur
    héritées sur le VPS. Sur la chaîne de test, vérifier l'arrivée des premiers octets à l'amont avant
