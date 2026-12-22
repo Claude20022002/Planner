@@ -52,6 +52,7 @@
 | MOB-10 | Rôle de la scolarité et de la direction sur le téléphone : valider un report, voir les absences du jour, prévenir une classe | — | 6 | M | MOB-02, COM-01 | à faire |
 | MOB-11 | Premier accès (mot de passe provisoire) et mot de passe oublié depuis le téléphone seul | — (décision rouverte 28 nov.) | 3 | M | — | codé, PR à ouvrir (`feat/mob-11-ecrans`) |
 | MOB-15b | Charte du téléphone : pas de 4 et 12 px (`espace-0-5`, `espace-1-5`, hors du site), texte courant à 17 px, couleurs de la scène des jeux et leurs paires de contraste dans `shared/charte/jetons.json` (version 7) ; les lots 2 et 12 de Cursor les appliquent ([plan](../../conception/application/mob-15b-charte-telephone.md)) | — (réponses 2 et 9 du chef à l'audit MOB-15, 11 déc.) | 3 | S | MOB-15 | codée sur `feat/mob-15b-charte-telephone`, PR à ouvrir |
+| MOB-21 | Retours de la démo du 22 déc. Lot A5 : étape d’une demande visible sur la liste et sur l’accueil ([plan](../../conception/application/mob-21-retours-demo-hestim.md)) | — | 3 | S | DOC-03 | A5 arrêté avant le code sur `feat/mob-21-a5-suivi-demandes` : la liste ne renvoie pas `etapes` ; questions dans la fiche du 22 déc. |
 
 ## Critères de « terminé »
 
