@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | **ouverte** le 2026-12-21, vague 1 |
+| État | **ouverte** le 2026-12-21. Vague 1 : E1 (#589) et I1 (#590) fusionnées, EDT-03 en relecture (#592). **Vague 2 préparée le 22 déc.** (§ 9), elle part à la fusion d'EDT-03 |
 | Demande du chef | 21 déc. 2026, vers 19 h 25 : « construisons le studio avec tout ce qu'il faut ; je branche DeepSeek pour tester la gestion, avant de mettre le modèle prévu » |
 | Accord du chef | 21 déc., outil de questions : visas de la vision, d'EDT-09 et d'IAG-02 « tels quels » ; équipe Codex, Claude et Cursor ; assistant **en parallèle** du studio ; DeepSeek sur **données fictives seules** ([decisions.md](../decisions.md), 21 déc.) |
 | Module et chantier | [EDT](../modules/EDT-emploi-du-temps.md) et [IAG](../modules/IAG-ia.md) · bloc C, « la planification et son studio », rouvert par la demande du chef du 21 déc. |
@@ -28,7 +28,7 @@ Ordre visé (avenant, § 9), préalables compris :
 
 **EDT-03** → 1, 2, 9, 3, 4, **N-a**, 7, 5, 6, **N-b**, MOT-13c c1 et c2, **N-c**, G1, G2, G3, **N-d**, **N-e**, report avec groupe (IAG-02), **N-f** ; puis l'essai ; E8 quand MOT-14 E4 est fusionnée.
 
-**IAG-02 en parallèle** (décision du chef) : I1 (contrat des données, sans dépendance), I2 après E1, I3 après I2 (premier panneau : **c'est là que DeepSeek se teste**), I4 après E3 et E4, I5 après E3 et E7, puis I6 à I10.
+**IAG-02 en parallèle** (décision du chef) : I1 (contrat des données, sans dépendance), I2 **après E1 et E2** (plan d'IAG-02, § 9 ; la fiche disait « après E1 », corrigé le 22 déc.), I3 après I2 (premier panneau : **c'est là que DeepSeek se teste**), I4 après E3 et E4, I5 après E3 et E7, puis I6 à I10.
 
 **Décision du coordinateur (structure, réversible)** : l'étape **E1 d'EDT-09** commence **avant** la fusion d'EDT-03. Elle ne crée que des tests de caractérisation et un module pur (`shared/planning/verdict/`), sans modifier aucun fichier existant ni utiliser les raisons d'EDT-03. **E2**, qui affiche les raisons, attend EDT-03.
 
@@ -54,7 +54,7 @@ Ordre visé (avenant, § 9), préalables compris :
 | **R-C1** | session Claude | I1 : test « aucun nom d'étudiant ne part », documents piégés, phrase du contrat pour le chef |
 | **Relecture** | Cursor, puis coordinateur | à chaque rendez-vous de fin d'étape : relecture croisée de Cursor, puis `relecture-branche`, puis fusion à CI verte |
 
-Après la vague 1 : **vague 2** = E2 (écrans en lecture, session Claude) et E9 (lectures de l'enseignant, Codex), puis I2 (Codex). La fiche est mise à jour avant chaque vague.
+Après la vague 1 : **vague 2** (§ 9) = suite d'E1 et E2 (écrans en lecture, session Claude), E9 (lectures de l'enseignant, Codex), puis I2 (**session Claude**, chef, 22 déc. ; la fiche disait Codex). La fiche est mise à jour avant chaque vague.
 
 ## 5. DeepSeek pour les essais de l'assistant
 
@@ -118,3 +118,37 @@ Règle pour **tout agent** (session Claude, Codex, agent de Cursor) dès qu'une 
 4. **Relecture** : Cursor (relecture croisée) et le coordinateur vérifient cette ligne et l'application des guides cités, en plus de la grille du § 9 de `regles-interface.md`.
 
 Le code du serveur, les scripts et les tests n'en relèvent pas.
+
+## 9. Vague 2 (préparée le 22 déc.)
+
+**Départ : à la fusion d'EDT-03 (#592).** Chaque lot part d'`origin/main` après cette fusion. `affectationRules.js`, `seances.js` et `violationsAffectation.js` quittent alors le lot A.
+
+| Lot | Agent | Branche (depuis `origin/main`) | Fichiers à lui |
+|---|---|---|---|
+| **D1. Suite d'E1** : tous les codes de `validerAffectation` dans le module partagé, refonte de `validerAffectation` qui l'appelle, **découpage d'`affectationRules.js` sous 300 lignes** (380 après EDT-03), puis les trois points de #589 sur `semaine.js` (enseignements de toute l'école ou de la pose, `semaine.js:126-128` ; co-enseignants et groupes dans le numéro de version, `:31-36` ; grille calculée par tâches de 50 ms au plus, en E2) | session Claude « studio » | `feat/edt-09-e1b-refonte-validation` | `shared/planning/verdict/`, `backend/services/planning/{affectationRules,violationsAffectation}.js` et les fichiers qu'en sort le découpage, `backend/services/planning/studio/semaine.js`, `backend/tests/studio-planification/`, `bench/studio/` |
+| **D2. E2, écrans en lecture**, d'après le plan de travail #593 (réponses ci-dessous) | session Claude « studio », **après D1** | `feat/edt-09-e2-lecture` | ceux du § 5 de #593 : route de lecture (`studioPlanificationController.js`, `studioPlanificationRoutes.js`, `studio/libelles.js`), `frontend/src/pages/emploi-du-temps/StudioPlanification.jsx`, `frontend/src/components/studio-planification/`, `frontend/src/i18n/studioPlanification.{fr,en,ar}.js`, **`frontend/src/i18n/planification/explications.{fr,en,ar}.js`** (créés par E2, repris par l'étape 3 d'EDT-03), le parcours ; **fichiers communs rouverts pour ce lot seul** : `App.jsx`, le menu, `i18n/index.js`, `services/api.js`, l'enregistrement des routes du serveur |
+| **E. E9, lectures de l'enseignant et notification à la publication** | Codex (boîte), après le raccordement du budget d'EDT-03 | `feat/edt-09-e9-lectures-enseignant` | `backend/services/planning/seancesDeLEnseignant.js` (créé) ; les lectures du § 4 du plan d'EDT-09 (`ics.js`, `mesClasses.js`, `appel.js`, `horsLigne.js`, `rappelAppel.js`, `lancement.js`, `sessions.js`, `parties.js`, `lienVisio.js` et la lecture de l'écran de l'enseignant) ; `backend/controllers/affectationController.js` (**`createAffectation` seul**, décision B) ; `backend/services/calendrier/envoiEdt.js` (un message par enseignant sur `publierEdtDuMois`) ; leurs tests, dont `backend/tests/studio-planification/lecturesEnseignant*.test.js`. **Aucun** fichier de D1 ou D2, ni `seances.js`, ni `frontend/`, ni l'enregistrement des routes : un besoin est une question |
+| **F. IAG-02 I2, indisponibilité d'un enseignant** | session Claude « studio », **après la fusion d'E2** (plan d'IAG-02, § 9) | `feat/iag-02-i2-indisponibilite` | `backend/services/assistantPlanification/{resoudre,etSi,cartes,confirmer}.js`, quota et usage, `backend/tests/assistantPlanification/` ; fiche complétée avant son départ |
+
+**Codex, dans l'ordre** : (1) raccordement du budget d'EDT-03 sur #592 ; (2) E9 ; (3) `fix/mot-noyau-td-distance` (plan court, puis test de régression avec `problemeDiagnostic(100, 15, true)`). **Cursor** : relecture croisée de chaque PR. **Étape 3 d'EDT-03** (brancher les écrans existants) : pas encore attribuée.
+
+**E9 avant E3** (plan d'EDT-09, § 9) : aucun code d'« Appliquer » tant qu'E9 n'est pas fusionnée.
+
+### Réponses du coordinateur au plan de travail d'E2 (#593, 22 déc.)
+
+1. Emplacement accepté (`doc/edt-09-e2-plan-travail`) ; le plan est relu, il fusionne avec la vague 2.
+2. **Oui** : la suite d'E1 (lot D1) passe avant le code d'E2, en PR à part.
+3. Le navigateur lit les **clés** (`code`, clé de solution) dans la réponse ; les **textes** vont dans `frontend/src/i18n/planification/explications.{fr,en,ar}.js`, créés par E2 (lot D2), avec un test qui vérifie les mêmes codes et les mêmes clés que `CATALOGUE_MOTIFS`. L'arabe est ajouté par E2. Le catalogue du serveur ne change pas en vague 2.
+3 bis. Accepté : texte du catalogue et ressource nommée ; la proposition calculée vient avec N-b.
+4. Accepté : bloc `libelles` à part, noms seulement.
+5. Accepté : E2 écrit la route de lecture.
+6. Accepté : bandeau, grille et barre d'état, sans commande éteinte.
+7. Accepté : E2 livre la navigation, E4 le déplacement.
+8. Accepté : si l'essai du pas 0 échoue, rapport au coordinateur avant tout écran (la question 20 remonte au chef).
+9. Accepté : le plan l'emporte, trois régions au plus.
+10. Accepté : `aria-busy`, puis une annonce du résultat ; la ligne du plan d'EDT-09 se corrige dans la PR d'E2.
+11. Accepté : aucun polyfill, aucune dépendance nouvelle.
+12. Accepté : Chrome, processeur ralenti six fois, réseau « Slow 3G », par Playwright, pour toutes les étapes du studio.
+13. **Au chef** (qui voit l'entrée de menu : choix de produit). En attendant, la route reste sous `planning.lire`.
+14. Accepté : chemin du plan.
+15. Oui, pour le lot D2 seul (tableau ci-dessus).
