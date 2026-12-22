@@ -1,7 +1,10 @@
-// Lit uniquement les instantanés actifs du compte étudiant.
+// Lit les instantanés actifs du compte étudiant et les coefficients de leur maquette publiée.
 import { col, Op, Transaction } from "sequelize";
 import { enTransaction } from "../../models/acces.js";
-import { ContexteEvaluation, EpreuvePublieeEvaluation, PublicationEvaluation, ResultatEvaluation } from "../../models/index.js";
+import {
+    ConfigurationEtablissement, ContexteEvaluation, EpreuvePublieeEvaluation, ModuleEvaluation,
+    PublicationEvaluation, ResultatEvaluation, UniteEvaluation,
+} from "../../models/index.js";
 import { aDroit } from "../habilitations/matrice.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { introuvable, pagination, refuse } from "./validation.js";
@@ -65,6 +68,7 @@ export async function listerPublicationsEtudiant(user, query) {
 
 export async function lirePublicationEtudiant(user, idContexte) {
     const options = publicationsActives(user);
+    options.include[0].attributes.push("id_maquette");
     return enTransaction({ isolationLevel: Transaction.ISOLATION_LEVELS.REPEATABLE_READ, readOnly: true }, async (transaction) => {
         const resultat = await ResultatEvaluation.findOne({
             ...options, where: { ...options.where, id_contexte: idContexte },
@@ -72,20 +76,44 @@ export async function lirePublicationEtudiant(user, idContexte) {
         });
         if (!resultat) throw introuvable();
         const vue = vueEtudiante(resultat);
+        const reglage = await ConfigurationEtablissement.findByPk(1, {
+            attributes: ["mode_affichage_resultats"], raw: true, transaction,
+        });
+        const avecCoefficients = reglage?.mode_affichage_resultats === "coefficients";
+        const idMaquette = resultat.publication.id_maquette;
+        const coefficientsMatieres = avecCoefficients
+            ? await coefficientsDe(ModuleEvaluation, "id_module", idMaquette, transaction) : new Map();
+        if (avecCoefficients) vue.mode_affichage_resultats = "coefficients";
+        if (avecCoefficients && resultat.lignes_unites == null) {
+            // Les publications antérieures à 0122 n'ont qu'un niveau de modules.
+            vue.lignes_modules = vue.lignes_modules.map((ligne) => ({ ...ligne, coefficient: coefficientsMatieres.get(ligne.id_module) }));
+        }
         if (resultat.lignes_unites == null) return vue;
         const epreuves = await EpreuvePublieeEvaluation.findAll({
             where: { id_resultat: resultat.id_resultat }, order: [["id_epreuve_publiee", "ASC"]],
             transaction, logging: false,
         });
-        return { ...vue, format: "unites", echelle: resultat.echelle_publiee, unites: vueUnites(resultat, epreuves) };
+        const coefficientsUnites = avecCoefficients
+            ? await coefficientsDe(UniteEvaluation, "id_unite", idMaquette, transaction) : new Map();
+        return {
+            ...vue, format: "unites", echelle: resultat.echelle_publiee,
+            unites: vueUnites(resultat, epreuves, coefficientsUnites, coefficientsMatieres),
+        };
     });
+}
+
+async function coefficientsDe(modele, cle, idMaquette, transaction) {
+    const lignes = await modele.findAll({
+        where: { id_maquette: idMaquette }, attributes: [cle, "coefficient"], raw: true, transaction,
+    });
+    return new Map(lignes.map((ligne) => [ligne[cle], ligne.coefficient]));
 }
 
 function vueEpreuve({ id_epreuve, libelle, type, date, tentative, etat, note, bareme, note_retenue }) {
     return { id_epreuve, libelle, type, date, tentative, etat, note, bareme, ...(note_retenue != null && { note_retenue }) };
 }
 
-function vueUnites(resultat, epreuves) {
+function vueUnites(resultat, epreuves, coefficientsUnites, coefficientsMatieres) {
     const modules = new Map(resultat.lignes_modules.map((ligne) => [ligne.id_module, ligne]));
     const parMatiere = new Map();
     for (const epreuve of epreuves) {
@@ -94,9 +122,13 @@ function vueUnites(resultat, epreuves) {
     }
     return resultat.lignes_unites.map(({ id_unite, libelle, moyenne, credits, credits_acquis, etat, matieres }) => ({
         id_unite, libelle, moyenne, credits, credits_acquis, etat,
+        ...(coefficientsUnites.has(id_unite) && { coefficient: coefficientsUnites.get(id_unite) }),
         matieres: matieres.map((id) => {
             const { id_module, libelle, moyenne, etat } = modules.get(id);
-            return { id_module, libelle, moyenne, etat, epreuves: parMatiere.get(id) ?? [] };
+            return {
+                id_module, libelle, moyenne, etat, epreuves: parMatiere.get(id) ?? [],
+                ...(coefficientsMatieres.has(id) && { coefficient: coefficientsMatieres.get(id) }),
+            };
         }),
     }));
 }
