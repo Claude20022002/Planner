@@ -77,7 +77,7 @@ sequenceDiagram
 
 1. Après le visa, modifier les deux configurations puis décrire le réglage dans `DEPLOIEMENT.md` et
    `docs/api/espace-cours.md`. Tester la syntaxe à la version Nginx de chaque image en service
-   (`nginx:1.27-alpine` pour le site d’après le Dockerfile, version du VPS à relever par le chef).
+   (`nginx:1.30.9-alpine` pour le site d’après le Dockerfile, version du VPS à relever par le chef).
 2. Sur une chaîne de test des deux configurations, prouver le choix de l’emplacement et l’arrivée
    des premiers octets à l’amont avant la fin du corps pour chacun des deux POST, avec et sans
    `Content-Length`, ainsi que pour le slash final et une chaîne de requête. Couvrir GET, OPTIONS,
