@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | D, application mobile (MOB-21, retours de la démo du 22 déc.) |
 | Dossier de travail | `..\travaux-planner\mob-21-a5` |
-| Dernier commit | `ca1156a0` (fiche ensuite, voir `git log`) |
+| Dernier commit | `8a03ed0e` |
 
 ## Objectif de la session
 
@@ -18,6 +18,7 @@ Coder A5 d’après les réponses du coordinateur du 22 déc. à 21 h 43 : pasti
 ## Fait
 
 - `ca1156a0` : pastilles, ordre des rubriques, carte d’accueil, test A5.
+- `8a03ed0e` : fichier du module et cette fiche.
 - Parcours `envoyee` → `en_cours` → `prete`, tiré de `ETATS_DEMANDE` (`PARCOURS_DEMANDE` dans `mobile/src/documents/demandes.js`).
 - Liste : trois pastilles, étape en cours nommée, lecteur d’écran « Étape 2 sur 3 : En cours ». `bloquee`, `refusee` et `retiree` : l’état en toutes lettres, motif comme sur la fiche, sans pastilles.
 - Rubriques : Documents prêts, puis En cours, puis Terminées.
