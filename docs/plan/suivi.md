@@ -14,7 +14,7 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **10 h 45** : décisions du chef ([decisions.md](decisions.md)) : diagnostic d'EDT-03 lancé **jusqu'à 300 leçons**, actif par défaut, coupé par `SOLVER_DIAGNOSTIC=non` ; **MOT-13c visé pour c1 et c2** (question 12 ouverte, bloque c3) ; #587 : clé GPG, B2 et rclone faits par le chef aujourd'hui. **Production à `61fde397`** (10 h 44, `deployer.sh`, sans migration, solveur gardé) : le correctif d'audit est en ligne.
 
-**11 h 11** : **EDT-03** : raccordement du budget et corrections relus, commités pour Codex (`e169f74e`) ; à pousser, puis CI. **Génération d'essai sur le noyau** : pas lancée (chef, 11 h 05) ; la base de production n'a encore aucune session de génération. **Second PC de calcul** : plan court écrit (`chore/exp-second-pc-calculs`, `51b3ac07`), au visa du chef.
+**11 h 11** : **EDT-03** : raccordement du budget et corrections relus, commités pour Codex (`e169f74e`) ; à pousser, puis CI. **Génération d'essai sur le noyau** : pas lancée (chef, 11 h 05) ; la base de production n'a encore aucune session de génération. **Second PC de calcul** : plan court **visé** (`chore/exp-second-pc-calculs`, `5d2df18e`). **Revue des dépendances (#595)** relue, **prête** ; décisions du chef reportées : MOT-04 devient la sortie de Timefold ; trois fonctions EXP (OSV sur l'arbre Maven, actions figées par SHA, Node 24), plan d'abord ; prochain correctif urgent : Vite 7.3.8 et nginx 1.30 du site.
 
 ## État au 21 décembre 2026, 0 h 15 (coordinateur)
 
