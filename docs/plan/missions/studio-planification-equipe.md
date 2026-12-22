@@ -121,7 +121,7 @@ Le code du serveur, les scripts et les tests n'en relèvent pas.
 
 ## 9. Vague 2 (préparée le 22 déc.)
 
-**Départ : à la fusion d'EDT-03 (#592).** Chaque lot part d'`origin/main` après cette fusion. `affectationRules.js`, `seances.js` et `violationsAffectation.js` quittent alors le lot A.
+**Départ : à la fusion d'EDT-03 (#592).** **Lancée le 22 déc. à 13 h 35** : EDT-03 fusionné (`fc1cd1cb`), `main` à `91b2acc4` ; E9 remis à Codex (dossier `edt-09-e9`) ; D1 remis à la session « studio » par le chef. Chaque lot part d'`origin/main` après cette fusion. `affectationRules.js`, `seances.js` et `violationsAffectation.js` quittent alors le lot A.
 
 | Lot | Agent | Branche (depuis `origin/main`) | Fichiers à lui |
 |---|---|---|---|
