@@ -20,7 +20,7 @@ const groupesPropres = (s) => s.groupes;
  */
 export const conflitsSur = (
     { creneau, idSalle, enseignants, groupesOccupes, seances, occupations, soi = null },
-    { enseignantsDe = enseignantsPropres, groupesDe = groupesPropres } = {}
+    { enseignantsDe = enseignantsPropres, groupesDe = groupesPropres } = {},
 ) => {
     const violations = [];
     for (const autre of seances) {
@@ -30,10 +30,18 @@ export const conflitsSur = (
             violations.push({ code: "conflit_salle", bloquant: true, ...reference, type_conflit: "salle", faits: { seance: autre } });
         }
         for (const idUser of enseignantsDe(autre).filter((id) => enseignants.includes(id))) {
-            violations.push({ code: "conflit_enseignant", bloquant: true, ...reference, type_conflit: "enseignant", id_user: idUser, faits: { seance: autre } });
+            violations.push({
+                code: "conflit_enseignant",
+                bloquant: true,
+                ...reference,
+                type_conflit: "enseignant",
+                id_user: idUser,
+                faits: { seance: autre },
+            });
         }
         const groupes = groupesDe(autre).filter((id) => groupesOccupes.has(id));
-        if (groupes.length) violations.push({ code: "conflit_groupe", bloquant: true, ...reference, type_conflit: "groupe", faits: { seance: autre, groupes } });
+        if (groupes.length)
+            violations.push({ code: "conflit_groupe", bloquant: true, ...reference, type_conflit: "groupe", faits: { seance: autre, groupes } });
     }
     for (const o of occupations) {
         if (!seChevauchent(creneau, o)) continue;
@@ -68,7 +76,7 @@ export const conflitsDeLaSeance = (index, seance) => {
             occupations: index.occupationsDuJour(seance.date_seance),
             soi: seance.id_affectation == null ? null : Number(seance.id_affectation),
         },
-        index
+        index,
     );
 };
 

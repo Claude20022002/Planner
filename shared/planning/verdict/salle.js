@@ -28,7 +28,11 @@ export const reglesSalle = ({ salle, capacite, effectif, composante }) => {
         violations.push({ code: "marge_capacite", bloquant: false, id_salle: salle.id_salle, exces, exces_pct });
     }
     if (composante?.type_salle_requis && salle.type_salle !== composante.type_salle_requis) {
-        violations.push({ code: "type_salle", bloquant: true, faits: { typeComposante: composante.type, typeRequis: composante.type_salle_requis, typeSalle: salle.type_salle } });
+        violations.push({
+            code: "type_salle",
+            bloquant: true,
+            faits: { typeComposante: composante.type, typeRequis: composante.type_salle_requis, typeSalle: salle.type_salle },
+        });
     }
     const manquants = (composante?.equipements_requis ?? []).filter((e) => !(salle.equipements ?? []).includes(e));
     if (manquants.length) violations.push({ code: "equipements", bloquant: true, faits: { equipementsManquants: manquants } });

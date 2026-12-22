@@ -39,7 +39,9 @@ export const INCLUDE_EQUIPE = {
 
 /** Enseignants qu'une séance occupe : le titulaire et les co-enseignants de son enseignement. */
 export const enseignantsDe = (seance, enseignement) =>
-    [...new Set([seance.id_user_enseignant, ...(enseignement?.services ?? []).filter((s) => s.role === "co_enseignant").map((s) => s.id_user)])].filter(Boolean);
+    [...new Set([seance.id_user_enseignant, ...(enseignement?.services ?? []).filter((s) => s.role === "co_enseignant").map((s) => s.id_user)])].filter(
+        Boolean,
+    );
 
 /** Groupes qu'une séance réunit : ceux de son enseignement (mutualisation), sinon son groupe. */
 export const groupesDe = (seance, enseignement) => [...new Set([seance.id_groupe, ...(enseignement?.groupes ?? []).map((g) => g.id_groupe)])].filter(Boolean);
@@ -69,7 +71,10 @@ const chargerSeances = async (where, transaction) => {
 
 /** Séances actives d'une date, avec celles retenues dans la passe ; en cache, la liste est lue une fois. */
 export const seancesDuJour = (date, { lu, cache, transaction }) =>
-    lu(`duJour|${date}`, async () => [...(await chargerSeances({ date_seance: date }, transaction)), ...enAttente(cache).filter((a) => a.date_seance === date)]);
+    lu(`duJour|${date}`, async () => [
+        ...(await chargerSeances({ date_seance: date }, transaction)),
+        ...enAttente(cache).filter((a) => a.date_seance === date),
+    ]);
 
 /**
  * Retient une séance que l'on vient de valider avec `cache` et que l'on écrira plus tard (en lot) :

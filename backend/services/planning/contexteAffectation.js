@@ -32,7 +32,7 @@ export const chargerContexte = async (seance, { transaction, verrouiller = false
                   Enseignement.findByPk(seance.id_enseignement, {
                       transaction,
                       include: [{ model: Groupe, as: "groupes", through: { attributes: [] } }, { model: CoursComposante, as: "composante" }, INCLUDE_EQUIPE],
-                  })
+                  }),
               )
             : null,
     ]);
@@ -61,32 +61,70 @@ export const chargerContexte = async (seance, { transaction, verrouiller = false
         await Groupe.findAll({ where: { id_groupe: [...groupesOccupes] }, transaction, lock });
     }
     const enseignants = await lu(`enseignants|${[...idsEnseignants].sort().join(",")}`, () =>
-        Users.findAll({ where: { id_user: idsEnseignants }, attributes: ["id_user", "nom", "prenom"], include: [{ model: Enseignant, as: "enseignant" }], transaction })
+        Users.findAll({
+            where: { id_user: idsEnseignants },
+            attributes: ["id_user", "nom", "prenom"],
+            include: [{ model: Enseignant, as: "enseignant" }],
+            transaction,
+        }),
     );
     const parIdEnseignant = new Map(enseignants.map((u) => [u.id_user, u]));
     const regime = groupe.filiere?.regime ?? "initiale";
 
     // Plages déclarées par l'école (MOT-13b), retenues par le moteur des contraintes
     const plages = await plagesDeLaSeance(
-        { date, jour: jourDe(date), creneau, regime, idCours: cours.id_cours, idFiliere: cours.id_filiere, feuilles: lignees.map((l) => l.feuille), enseignants: idsEnseignants, idSalle: salle?.id_salle ?? null },
-        { lu, transaction }
+        {
+            date,
+            jour: jourDe(date),
+            creneau,
+            regime,
+            idCours: cours.id_cours,
+            idFiliere: cours.id_filiere,
+            feuilles: lignees.map((l) => l.feuille),
+            enseignants: idsEnseignants,
+            idSalle: salle?.id_salle ?? null,
+        },
+        { lu, transaction },
     );
     const composante = enseignement?.composante ?? null;
     const effectif = enseignement ? enseignement.groupes.reduce((total, g) => total + (g.effectif || 0), 0) : groupe.effectif || 0;
     const capacite = salle ? evaluerCapaciteSalle(salle, effectif, await lu(`margeSalle|${date}`, () => lireMargeSalle({ date, transaction }))) : null;
 
     // Séances du jour (la séance validée exclue) ; en cache, la liste du jour suit les écritures
-    const duJour = (await seancesDuJour(date, { lu, cache, transaction })).filter((a) => !seance.id_affectation || a.id_affectation !== Number(seance.id_affectation));
+    const duJour = (await seancesDuJour(date, { lu, cache, transaction })).filter(
+        (a) => !seance.id_affectation || a.id_affectation !== Number(seance.id_affectation),
+    );
     const autres = duJour.map((a) => ({
-        id_affectation: a.id_affectation, heure_debut: a.creneau.heure_debut, heure_fin: a.creneau.heure_fin, id_salle: a.id_salle,
-        salle: a.salle ? { id_campus: a.salle.id_campus } : null, enseignants: enseignantsDe(a, a.enseignement), groupes: groupesDe(a, a.enseignement), ligne: a,
+        id_affectation: a.id_affectation,
+        heure_debut: a.creneau.heure_debut,
+        heure_fin: a.creneau.heure_fin,
+        id_salle: a.id_salle,
+        salle: a.salle ? { id_campus: a.salle.id_campus } : null,
+        enseignants: enseignantsDe(a, a.enseignement),
+        groupes: groupesDe(a, a.enseignement),
+        ligne: a,
     }));
     const horsCours = await lu(`horsCours|${date}`, () => occupationsDuJour(date, { transaction, sources: ["reservation", "examen"] }));
     const occupations = horsCours.map((o) => ({ ...o, salles: o.salles.map((x) => x.id_salle) }));
 
     const regles = {
-        manquants: [], date, regime, creneau, plages, salle, capacite, effectif, composante, groupe, groupesOccupes, lignees, autres, occupations,
-        enseignants: idsEnseignants, titulaire: seance.id_user_enseignant, equipe: enseignement ? enseignement.services.map((s) => s.id_user) : null,
+        manquants: [],
+        date,
+        regime,
+        creneau,
+        plages,
+        salle,
+        capacite,
+        effectif,
+        composante,
+        groupe,
+        groupesOccupes,
+        lignees,
+        autres,
+        occupations,
+        enseignants: idsEnseignants,
+        titulaire: seance.id_user_enseignant,
+        equipe: enseignement ? enseignement.services.map((s) => s.id_user) : null,
     };
     // Trajet entre campus : seulement les paires que les règles vont comparer
     regles.trajets = {};
@@ -95,7 +133,7 @@ export const chargerContexte = async (seance, { transaction, verrouiller = false
     }
     regles.maxHeures = { groupe: await parametre("max_heures_jour_groupe"), enseignant: await parametre("max_heures_jour_enseignant") };
     regles.evenements = await lu(`evenements|${date}`, () =>
-        Evenement.findAll({ where: { bloque_affectations: true, date_debut: { [Op.lte]: date }, date_fin: { [Op.gte]: date } }, transaction })
+        Evenement.findAll({ where: { bloque_affectations: true, date_debut: { [Op.lte]: date }, date_fin: { [Op.gte]: date } }, transaction }),
     );
 
     // Enseignants : disponibilité et vœux, charge de la semaine si un plafond est fixé
@@ -117,7 +155,9 @@ export const chargerContexte = async (seance, { transaction, verrouiller = false
                 await appliquerRamadan(liste, { transaction });
                 return [...liste, ...enAttente(cache).filter((a) => a.id_user_enseignant === idUser && a.date_seance >= lundi && a.date_seance <= dimanche)];
             };
-            const semaine = (await lu(`semaine|${idUser}|${lundi}`, chargerSemaine)).filter((a) => !seance.id_affectation || a.id_affectation !== Number(seance.id_affectation));
+            const semaine = (await lu(`semaine|${idUser}|${lundi}`, chargerSemaine)).filter(
+                (a) => !seance.id_affectation || a.id_affectation !== Number(seance.id_affectation),
+            );
             minutesSemaine = semaine.reduce((t, a) => t + duree(a.creneau), 0);
         }
         regles.personnes.push({ id_user: idUser, disponible: dispo.disponible, preference: dispo.preference, plafond: plafond || null, minutesSemaine });

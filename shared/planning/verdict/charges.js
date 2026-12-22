@@ -16,7 +16,7 @@ const concerneesParLeTrajet = ({ salle, creneau, autres, enseignants, groupesOcc
                   o.salle &&
                   o.salle.id_campus !== salle.id_campus &&
                   !seChevauchent(creneau, o) &&
-                  (o.enseignants.some((id) => enseignants.includes(id)) || o.groupes.some((id) => groupesOccupes.has(id)))
+                  (o.enseignants.some((id) => enseignants.includes(id)) || o.groupes.some((id) => groupesOccupes.has(id))),
           )
         : [];
 
@@ -37,7 +37,11 @@ export const reglesTrajet = (c) => {
             bloquant: true,
             id_affectation: o.id_affectation,
             faits: {
-                seance: o, avant, ecart, necessaire, campus: [salle.id_campus, o.salle.id_campus],
+                seance: o,
+                avant,
+                ecart,
+                necessaire,
+                campus: [salle.id_campus, o.salle.id_campus],
                 cibles: [
                     ...o.enseignants.filter((id) => enseignants.includes(id)).map((id) => ({ type: "enseignant", id })),
                     ...o.groupes.filter((id) => groupesOccupes.has(id)).map((id) => ({ type: "groupe", id })),
@@ -65,7 +69,12 @@ export const reglesHeuresParJour = ({ creneau, autres, lignees, enseignants, max
     for (const idUser of enseignants) {
         const minutesProf = total(autres.filter((o) => o.enseignants.includes(idUser)));
         if (minutesProf + dureeSeance > maxEnseignant) {
-            violations.push({ code: "max_heures_enseignant", bloquant: true, id_user: idUser, faits: { minutes: minutesProf + dureeSeance, limiteMinutes: maxEnseignant } });
+            violations.push({
+                code: "max_heures_enseignant",
+                bloquant: true,
+                id_user: idUser,
+                faits: { minutes: minutesProf + dureeSeance, limiteMinutes: maxEnseignant },
+            });
         }
     }
     return violations;

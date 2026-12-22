@@ -13,8 +13,16 @@ const MARDI = "2035-01-02";
 
 const CRENEAU = { id_creneau: 1, jour_semaine: "lundi", heure_debut: "09:00", heure_fin: "10:00", regime: "initiale" };
 const salle = (id, champs = {}) => ({
-    id_salle: id, nom_salle: `Salle B${id}`, capacite: 40, capacite_max: null, marge_places: null,
-    type_salle: "cours", equipements: ["tableau"], disponible: true, id_campus: 1, ...champs,
+    id_salle: id,
+    nom_salle: `Salle B${id}`,
+    capacite: 40,
+    capacite_max: null,
+    marge_places: null,
+    type_salle: "cours",
+    equipements: ["tableau"],
+    disponible: true,
+    id_campus: 1,
+    ...champs,
 });
 const SALLES = { 3: salle(3), 6: salle(6), 7: salle(7, { id_campus: 2, nom_salle: "Salle C7" }) };
 const NOMS = { 5: ["Ens", "Cinq"], 9: ["Ens", "Neuf"], 11: ["Ens", "Onze"] };
@@ -23,21 +31,42 @@ const NOMS = { 5: ["Ens", "Cinq"], 9: ["Ens", "Neuf"], 11: ["Ens", "Onze"] };
 const ENSEIGNEMENTS = {
     40: { groupes: [2, 7], co_enseignants: [] },
     42: { groupes: [2], co_enseignants: [11] },
-    43: { groupes: [2], co_enseignants: [], composante: { type: "TP", type_salle_requis: "labo", equipements_requis: ["tableau", "projecteur"], modalite: "presentiel" } },
+    43: {
+        groupes: [2],
+        co_enseignants: [],
+        composante: { type: "TP", type_salle_requis: "labo", equipements_requis: ["tableau", "projecteur"], modalite: "presentiel" },
+    },
     44: { groupes: [2], co_enseignants: [], composante: { type: "CM", type_salle_requis: null, equipements_requis: [], modalite: "distanciel" } },
     45: { groupes: [2], co_enseignants: [], titulaire: 9 },
 };
 
 const base = { id_creneau: 1, id_salle: 3, id_groupe: 2, id_user_enseignant: 5, id_cours: 4 };
 const autre = (id, champs = {}) => ({
-    id_affectation: id, heure_debut: "10:00", heure_fin: "11:00", id_salle: 6, id_groupe: 8, id_user_enseignant: 9, ...champs,
+    id_affectation: id,
+    heure_debut: "10:00",
+    heure_fin: "11:00",
+    id_salle: 6,
+    id_groupe: 8,
+    id_user_enseignant: 9,
+    ...champs,
 });
 const plage = (id, gabarit, champs = {}) => ({
-    id_contrainte: id, gabarit, cibles: [{ type: "ecole" }], parametres: { jours: ["lundi"], debut: "08:00", fin: "12:00" }, ...champs,
+    id_contrainte: id,
+    gabarit,
+    cibles: [{ type: "ecole" }],
+    parametres: { jours: ["lundi"], debut: "08:00", fin: "12:00" },
+    ...champs,
 });
 const evenement = (id, champs = {}) => ({
-    id_evenement: id, titre: `Événement ${id}`, portee: "etablissement", id_cible: null, niveau: null,
-    heure_debut: null, heure_fin: null, date_confirmee: true, ...champs,
+    id_evenement: id,
+    titre: `Événement ${id}`,
+    portee: "etablissement",
+    id_cible: null,
+    niveau: null,
+    heure_debut: null,
+    heure_fin: null,
+    date_confirmee: true,
+    ...champs,
 });
 const declaration = (champs) => ({ id_creneau: 1, date_debut: "2035-01-01", date_fin: "2035-01-31", disponible: true, preference: "neutre", ...champs });
 
@@ -67,7 +96,8 @@ export const SCENARIOS_REGLES = {
     salle_requise: { candidat: { id_salle: null } },
     trajet_campus: { autres: [autre(201, { id_salle: 7, id_user_enseignant: 5 })], trajets: { "2|1": 30 } },
     trajet_campus_du_groupe_avant: {
-        autres: [autre(202, { id_salle: 7, id_groupe: 1, heure_debut: "08:00", heure_fin: "08:45" })], trajets: { "2|1": 30 },
+        autres: [autre(202, { id_salle: 7, id_groupe: 1, heure_debut: "08:00", heure_fin: "08:45" })],
+        trajets: { "2|1": 30 },
     },
     trajet_suffisant: { autres: [autre(203, { id_salle: 7, id_user_enseignant: 5, heure_debut: "11:00", heure_fin: "12:00" })], trajets: { "2|1": 30 } },
     trajet_meme_campus: { autres: [autre(204, { id_salle: 6, id_user_enseignant: 5 })] },
@@ -155,12 +185,23 @@ export const cacheRegles = (s) => {
     const cache = new Map([
         ["creneau|1", manque("creneau") ? null : creneau],
         [`effectif|1|${date}`, creneau],
-        [`groupe|${seance.id_groupe}`, manque("groupe") ? null : { id_groupe: seance.id_groupe, effectif: s.effectif ?? 15, id_filiere: 1, niveau: "L2", annee: null, filiere: { regime: "initiale" } }],
+        [
+            `groupe|${seance.id_groupe}`,
+            manque("groupe")
+                ? null
+                : { id_groupe: seance.id_groupe, effectif: s.effectif ?? 15, id_filiere: 1, niveau: "L2", annee: null, filiere: { regime: "initiale" } },
+        ],
         [`salle|${seance.id_salle}`, manque("salle") ? null : seance.id_salle ? salleVue(seance.id_salle) : null],
         ["cours|4", manque("cours") ? null : { id_cours: 4, id_filiere: 1, nom_cours: "Module fictif" }],
-        [`enseignants|${[...ids].sort().join(",")}`, ids.map((id) => ({
-            id_user: id, prenom: NOMS[id][0], nom: NOMS[id][1], enseignant: { max_heures_semaine: s.plafonds?.[id] ?? null },
-        }))],
+        [
+            `enseignants|${[...ids].sort().join(",")}`,
+            ids.map((id) => ({
+                id_user: id,
+                prenom: NOMS[id][0],
+                nom: NOMS[id][1],
+                enseignant: { max_heures_semaine: s.plafonds?.[id] ?? null },
+            })),
+        ],
         [`plages|${date}`, s.plages ?? []],
         [`margeSalle|${date}`, s.marge ?? { active: false }],
         ["parametre|max_heures_jour_groupe", s.parametres?.max_heures_jour_groupe ?? 8],
@@ -178,14 +219,24 @@ export const cacheRegles = (s) => {
     for (const id of ids) {
         cache.set(`fiche|${id}`, s.fiches?.[id] ?? { statut: "permanent" });
         cache.set(`declarations|${id}`, s.declarations?.[id] ?? []);
-        cache.set(`semaine|${id}|${DATE}`, (s.semaine?.[id] ?? []).map((a) => ({ ...a, date_seance: DATE, creneau: { heure_debut: a.heure_debut, heure_fin: a.heure_fin } })));
+        cache.set(
+            `semaine|${id}|${DATE}`,
+            (s.semaine?.[id] ?? []).map((a) => ({ ...a, date_seance: DATE, creneau: { heure_debut: a.heure_debut, heure_fin: a.heure_fin } })),
+        );
     }
     for (const [paire, minutes] of Object.entries(s.trajets ?? {})) cache.set(`trajet|${paire}`, minutes);
-    cache.set(`duJour|${date}`, (s.autres ?? []).map((a) => ({
-        ...a, statut: "planifie", date_seance: date, id_creneau: 2,
-        creneau: { heure_debut: a.heure_debut, heure_fin: a.heure_fin },
-        salle: SALLES[a.id_salle], cours: { nom_cours: `Module ${a.id_affectation}` },
-        enseignement: enseignementServeur(a.id_enseignement, a.id_user_enseignant),
-    })));
+    cache.set(
+        `duJour|${date}`,
+        (s.autres ?? []).map((a) => ({
+            ...a,
+            statut: "planifie",
+            date_seance: date,
+            id_creneau: 2,
+            creneau: { heure_debut: a.heure_debut, heure_fin: a.heure_fin },
+            salle: SALLES[a.id_salle],
+            cours: { nom_cours: `Module ${a.id_affectation}` },
+            enseignement: enseignementServeur(a.id_enseignement, a.id_user_enseignant),
+        })),
+    );
     return cache;
 };
