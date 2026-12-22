@@ -810,7 +810,10 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0122 | VSC-08, avenant 2 : unités d'enseignement, type et date des épreuves, épreuves dans l'instantané de l'étudiant (`doc/vsc-08-avenant-unites-epreuves`, Codex) ; demandé par le chef le 16 déc. ; réservée par le coordinateur le 16 déc. ; **plan visé par le chef le 16 déc.** (`c98e9202`) | visée |
 | 0123 | Questionnaires d'évaluation des enseignements (avenant de QJE-14) : réaffectée le 17 déc. ; d'abord réservée au retour sur une séance, remplacé par décision du chef | réservée |
 | 0124 | STA-05, « Mon stage » : remises, fichiers de remise et messages du stage (trois tables additives : RemisesStage, FichiersRemiseStage, MessagesStage ; plan `eafa47e7`, `doc/sta-05-mon-stage`, **visé par le chef le 18 déc.**) ; réservée par le coordinateur le 19 déc., code après VSC-15b | sur `main` (#570, `a7549827`, 19 déc.) |
-| 0125 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
+| 0125 | MOB-21, lot B1 : crédits ou coefficients au choix de l’école, matières d’un module et leurs coefficients (`etude/mob-presentation`, plan `44bb6fff`, Codex) ; réservée par le coordinateur le 22 déc. ; **tranche B validée par le chef le 22 déc. (21 h 20)** | réservée |
+| 0126 | MOB-21, lot B2 : signatures des annonces par service, écrites par l’administration (même plan, Codex) ; réservée par le coordinateur le 22 déc. ; **validée par le chef le 22 déc.** | réservée |
+| 0127 | MOB-21, lot B3 : encadrant de l’école pour chaque stage (même plan, Codex) ; réservée par le coordinateur le 22 déc. ; **validée par le chef le 22 déc.** | réservée |
+| 0128 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
 
 ## Fonctions
 
