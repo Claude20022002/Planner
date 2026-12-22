@@ -149,6 +149,6 @@ Le code du serveur, les scripts et les tests n'en relèvent pas.
 10. Accepté : `aria-busy`, puis une annonce du résultat ; la ligne du plan d'EDT-09 se corrige dans la PR d'E2.
 11. Accepté : aucun polyfill, aucune dépendance nouvelle.
 12. Accepté : Chrome, processeur ralenti six fois, réseau « Slow 3G », par Playwright, pour toutes les étapes du studio.
-13. **Au chef** (qui voit l'entrée de menu : choix de produit). En attendant, la route reste sous `planning.lire`.
+13. **Chef, 22 déc. vers 10 h 57** : l'entrée de menu est pour le planificateur, la direction et l'observateur ; la route reste sous `planning.lire`.
 14. Accepté : chemin du plan.
 15. Oui, pour le lot D2 seul (tableau ci-dessus).
