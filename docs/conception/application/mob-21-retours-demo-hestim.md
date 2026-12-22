@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) · suite du [bilan du 22 déc.](../mobile/bilan-mob-2026-12.md) (PR #598) |
 | Branche | `etude/mob-presentation` (plan) ; une branche par lot ensuite (§ 9) |
 | Rédigé par | le coordinateur (session Claude), le 22 déc. 2026, après l'essai du chef sur son iPhone (Expo Go, base de démo locale, identité HESTIM) |
-| **Validé** | réponses du chef le 22 déc. (outil de questions, vers 21 h), § 3 ; **tranche A visée par le coordinateur** le 22 déc. à 21 h 16 (S et M sans migration ni enjeu de sécurité, choix de produit tranchés par le chef) ; **tranche B** : en attente du chef (migrations) |
+| **Validé** | réponses du chef le 22 déc. (outil de questions, vers 21 h), § 3 ; **tranche A visée par le coordinateur** le 22 déc. à 21 h 16 (S et M sans migration ni enjeu de sécurité, choix de produit tranchés par le chef) ; **tranche B validée par le chef** le 22 déc. à 21 h 20, avec ses trois migrations (0125, 0126, 0127) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -108,7 +108,7 @@ Chaque fichier reste sous 300 lignes, et commence par son commentaire de rôle.
 ## 6. Données et migration
 
 - **Tranche A** : aucune migration, aucun droit nouveau. Les routes existantes suffisent : rendu des livrables, offres, demandes, supports.
-- **Tranche B** : trois migrations, une par lot. Les numéros sont à réserver auprès du coordinateur, et chacune demande l'accord du chef. Valeurs par défaut :
+- **Tranche B** : trois migrations, une par lot, réservées le 22 déc. et validées par le chef : **0125** (B1), **0126** (B2), **0127** (B3). Valeurs par défaut :
   - B1 : `credits` ;
   - B2 : aucune signature ;
   - B3 : encadrant vide.
@@ -155,7 +155,8 @@ Chaque fichier reste sous 300 lignes, et commence par son commentaire de rôle.
 | 2 | A5 | Cursor | `feat/mob-21-a5-suivi-demandes` |
 | 3 | A1 | Cursor | `feat/mob-21-a1-livrables` |
 | 4 | A4 | Cursor, ou Claude si Cursor est pris | `feat/mob-21-a4-apercu-wifi` |
-| 5 | B1, B2, B3 : plans de migration détaillés, au chef | Codex | une branche par lot |
+| 5 | B1 (0125), puis B2 (0126), puis B3 (0127) : serveur, migration et site ; le schéma exact est écrit en tête de la PR | Codex | `feat/mob-21-b1-coefficients`, `feat/mob-21-b2-signatures`, `feat/mob-21-b3-encadrant` |
+| 6 | Écrans du téléphone de B1, B2 et B3 | Cursor | une branche par lot, après chaque lot de Codex |
 
 Les lots A touchent des fichiers distincts. Seul `mobile/src/i18n.js` est commun, et c'est le coordinateur qui l'intègre s'il y a conflit.
 
