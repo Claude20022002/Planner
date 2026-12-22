@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<!-- Pictogramme MOB-17, dessin original Planner. Objet : livre. -->
+<path d="M7 28c7-8 16-10 25-7v30c-9-3-18 0-25 7V28z" fill="#A6CAEE" stroke="#17395C" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M32 21c9-3 18 0 25 7v30c-7-8-16-10-25-7V21z" fill="#FFFFFF" stroke="#17395C" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M30.5 22h3v30h-3z" fill="#17395C"/>
+<path d="M42 24h6v13l-3-2.2-3 2.2V24z" fill="#2A679F"/>
+</svg>

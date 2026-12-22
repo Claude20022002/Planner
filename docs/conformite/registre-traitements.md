@@ -45,7 +45,9 @@
 | T-19 | Bibliothèque : dépôts, notes, téléchargements | étudiants, enseignants | non | téléchargements 12 mois ; dépôts tant que publiés (R-13), non codée |
 | T-20 | Sauvegardes | toutes | toutes | 14 jours |
 | T-21 | Prévus, pas encore codés : candidatures, notes, frais, vacataires, familles, santé | — | santé (VSC-14) | à fixer par chaque fonction |
-| T-22 | Projets de filière et échéances (VSC-15) | enseignants, étudiants des groupes concernés | non | dernier jalon + 90 jours, sauf conservation choisie par un gestionnaire habilité |
+| T-22 | Projets de filière, équipes et livrables (VSC-15 et VSC-15b) | étudiants ciblés, enseignants, encadrants et gestionnaires habilités | non | dernier jalon + 90 jours, sauf conservation choisie par un gestionnaire habilité |
+| T-23 | Mon stage : remises, reçus et fil (STA-05) | étudiants, référents, scolarité habilitée | non | clôture + 90 jours (visa du 18 déc.) |
+| T-24 | Assistant de planification par IA (IAG-02), **pas encore activé** | personnel de planification, enseignants ; noms d'étudiants lus sur le serveur pour bloquer un envoi | texte libre à risque | demande non conservée ; usage comme T-12 |
 
 ## 2. Le détail
 
@@ -145,6 +147,7 @@
 
 ### T-15 · Demandes et documents délivrés
 - **Données** : demandes (usage, état, motifs) et leurs étapes ; documents délivrés (contenu figé, empreinte, **code de vérification**, révocation, archive) — `documents.js`.
+- Le PDF privé déposé et la date de disponibilité au guichet font partie de la demande. La confirmation du règlement des frais ajoute l'auteur et l'heure dans la frise.
 - **Base proposée** : b ou d, ou a si une loi impose le document ; RGPD 6-1-b, 6-1-c ou 6-1-e.
 - **Destinataires** : la scolarité ; l'étudiant ; un tiers qui vérifie un document avec son code (seulement les champs publics du modèle, `ModeleDocument.champs_publics`).
 - **Conservation** : 5 ans après l'année close, en attendant l'avis du juriste (R-11, décidée le 11 déc., pas encore codée) ; la « validité » d'un document n'est pas sa durée de conservation (R-11). Un compte anonymisé ne reçoit plus de document (`COMPTE_ANONYMISE`).
@@ -179,13 +182,31 @@
 ### T-21 · Prévus, pas encore codés
 Candidatures (INS-01, plan validé : case « j'ai 18 ans, ou mon représentant légal… »), notes et jurys (VSC-08), frais et caisse (FIN-01), relevé des vacataires (RHP-01), familles et parents (ADM-05), santé (VSC-14, éteint par défaut, ouvert après le dossier CNDP de l'école). Chacun entre dans ce registre avec son code (règle proposée, [conformite.md](../plan/conformite.md)).
 
-### T-22 · Projets de filière et échéances
+### T-22 · Projets de filière, équipes et livrables
 
-- **Finalité et données**. Communiquer les consignes et les échéances d’un projet à ses groupes. Filière, année, cours ou nom de projet annuel, titre, description pédagogique, jalons, groupes, pièces jointes et identité professionnelle de l’encadrant principal facultatif. Les appartenances se lisent dans le référentiel. La fonction ne conserve aucune liste nominative d’étudiants ni trace applicative d’ouverture.
+- **Finalité et données**. Communiquer les consignes et les échéances, former les équipes, recueillir les livrables et permettre leur suivi pédagogique. Filière, année, cours ou nom de projet annuel, titre, consignes, jalons, groupes, pièces et encadrant principal. Les inscriptions viennent du référentiel. Les équipes conservent les identifiants de leurs membres et du responsable. Les rendus conservent le propriétaire, le déposant, le canal, les dates, le retard, la version et le lien ou le fichier privé. L’attestation papier conserve la date de remise et l’identifiant de l’encadrant.
 - **Base proposée**, à confirmer par l’école. Art. 4 b ou d de la loi 09-08 et art. 6-1-b ou 6-1-e du RGPD. La V1 vise le supérieur. Le plan exige un visa distinct avant tout dépôt ou accès à des données réelles de mineurs. Les consignes pédagogiques sont à rédiger sans données individuelles ni données de santé.
-- **Destinataires et stockage**. Gestion par le responsable de la filière et l’administration habilitée à écrire sur sa planification. Lecture des projets publiés par les groupes et enseignants ciblés. Pièces privées dans la base de l’école. Le journal de sécurité ne reçoit que les identifiants techniques et les actions, selon T-02. Le traitement ne déclenche aucun envoi sortant.
-- **Conservation**. Purge par école 90 jours après le dernier jalon, projet et pièces compris, sauf choix explicite de garder le projet (chef, 13 déc., [conception](../conception/vie-scolaire/vsc-15-projets-filiere.md#10-bis-ce-que-les-réponses-du-chef-changent-au-plan-13-déc)). Un brouillon sans jalon n’a pas encore d’échéance et peut être retiré par son gestionnaire. Les données supprimées sortent des sauvegardes à la rotation de T-20.
-- **Accès, rectification et effacement**. L’école peut faire corriger ou retirer le projet, détacher l’encadrant et remplacer ou retirer une pièce. L’identité d’un encadrant anonymisé disparaît de la fiche. Les quatre modèles ci-dessous sont à inclure dans l’export de l’école quand il sera disponible (EP-12). L’accès individuel et l’effacement demandé passent par l’école.
+- **Destinataires et stockage**. Lecture des consignes par les groupes et enseignants ciblés. Accès au rendu individuel pour son auteur inscrit et au rendu d’équipe pour les membres inscrits. Suivi nominatif par l’encadrant actif assigné et le responsable de filière habilité. Gestion du projet et suivi agrégé par l’administration habilitée à écrire sur sa planification. Pièces et rendus privés dans la base de l’école. Le journal T-02 contient les actions, identifiants techniques et codes de correction des équipes. Les noms de fichiers, liens et contenus restent dans le traitement T-22. Le serveur conserve les liens HTTPS sans les consulter.
+- **Conservation**. Clôture au 30e jour après le dernier jalon. Purge par école au 90e jour, avec le projet, les pièces, les équipes et les rendus, y compris leurs octets. Le choix explicite « Garder ce projet » conserve cet ensemble et la clôture s’applique à la date prévue ([visa du 14 déc.](../conception/vie-scolaire/vsc-15b-livrables-equipes.md)). Le gestionnaire peut retirer un brouillon sans jalon. Les données effacées sortent des sauvegardes à la rotation de T-20.
+- **Accès, rectification et effacement**. L’école répond aux demandes d’accès individuel, de correction et d’effacement. La rectification d’équipe et le remplacement du rendu suivent les étapes et les échéances du projet. Un compte désactivé ou anonymisé perd l’accès. Son nom ne figure plus dans la composition d’équipe, et les références techniques et livrables suivent la conservation du projet. L’école examine le contenu et traite tout identifiant personnel restant lors d’une demande d’effacement. Les modèles ci-dessous sont à inclure dans l’export EP-12 avec leurs liens et octets et la portée propre à chaque destinataire.
+
+### T-23 · Mon stage : remises, reçus et fil
+
+- **Finalité et données**. Recueillir le rapport PDF et la présentation PPTX d’un stage, leurs reçus, les échéances et le fil texte entre l’étudiant et le référent — `remisesStage.js`.
+- **Base proposée**, à confirmer par l’école. Art. 4 b de la loi 09-08 et art. 6-1-b du RGPD. Un étudiant mineur possible : pas de donnée réelle avant le contrat, le dossier CNDP et le test d’intrusion.
+- **Destinataires**. L’étudiant de la convention ; le référent assigné et actif ; la scolarité habilitée pour les états et l’attestation papier. Pièces privées dans la base de l’école. Le journal T-02 garde l’action et les identifiants techniques, jamais le texte ni le nom de fichier.
+- **Conservation**. Fichiers, reçus et fil effacés 90 jours après la clôture (visa du chef du 18 déc.). Les échéances restent pour calculer cette clôture. Convention, présences et jalons suivent T-16.
+
+### T-24 · Assistant de planification par IA
+
+État : **prévu, pas encore activé**. Le code de l'étape 1 (IAG-02) prépare l'envoi et le teste sur un client simulé ; l'assistant ne s'active qu'avec le choix du fournisseur (QJE-07) et l'interrupteur de l'école (QJE-16), éteint par défaut. Plan : [IAG-02](../conception/ia/iag-02-assistant-planification.md), questions 3, 11, 19, 21 et 36.
+
+- **Finalité** : comprendre une demande du personnel de planification, écrite en langage naturel (« M. X ne peut plus enseigner le mardi matin »), pour que Planner propose des changements que la personne relit et applique.
+- **Données** : la demande saisie ; l'annuaire de l'école lu sur le serveur (noms d'enseignants, d'étudiants, de groupes et de filières : ni courriel, ni téléphone, ni identifiant d'étudiant), seulement pour poser les repères et bloquer un envoi ; la table repère → identifiants, en mémoire pendant la demande — `backend/services/assistantPlanification/`.
+- **Base proposée** : b (contrat entre l'école et Planner, organisation des cours) ou e (intérêt légitime de l'école à planifier) ; RGPD 6-1-b ou 6-1-f. À confirmer par l'école et son juriste ; pour une école dont des élèves sont mineurs, **avis juridique avant l'activation** (IAG-02, question 4).
+- **Hors de l'installation** : le fournisseur d'IA reçoit la demande **après pseudonymisation** (noms d'enseignants, de groupes et de filières remplacés par des repères ENS-1, GRP-1, FIL-1 ; courriels et téléphones retirés), la date du jour, les bornes de l'année et la liste des repères cités. **Une demande qui contient le nom d'un étudiant est bloquée** : rien ne part. **Ne part jamais** : nom ou identifiant d'étudiant, nom d'enseignant, motif d'une indisponibilité saisi dans Planner, emploi du temps, table des repères, clé. Le reste de la phrase part tel quel : un motif de santé écrit par la personne partirait, ce que l'aperçu montré avant l'envoi lui dit.
+- **Donnée sensible** : texte libre à risque (motif de santé écrit dans la demande), comme T-04 et T-05.
+- **Conservation** : la demande et la conversation **ne sont pas conservées** (IAG-02, question 11) ; l'usage (jetons, durée, modèle) suit T-12 ; un envoi bloqué se journalise **sans son texte** (T-02).
 
 ## 3. Durées décidées le 11 déc.
 
@@ -209,7 +230,7 @@ Ces durées étaient des propositions ; **le chef les a toutes retenues le 11 d�
 
 ## 4. Table de correspondance : modèle → traitement
 
-Les 116 modèles de `backend/models/` (91 fichiers ; `acces.js`, `definitions.js` et `index.js` n'en définissent pas). Chaque modèle apparaît une fois (vérifié par script, fiche de session). Le nom du fichier est donné quand il diffère du nom du modèle.
+Les 119 modèles de `backend/models/` (92 fichiers ; `acces.js`, `definitions.js` et `index.js` n'en définissent pas). Chaque modèle apparaît une fois (vérifié par script, fiche de session). Le nom du fichier est donné quand il diffère du nom du modèle.
 
 | Traitement | Modèles |
 |---|---|
@@ -227,12 +248,13 @@ Les 116 modèles de `backend/models/` (91 fichiers ; `acces.js`, `definitions.js
 | T-12 | `GenerationQuiz`, `UsageIaQuiz` (studio.js), `MediaQuiz` (studio.js) |
 | T-13 | `JeuEtatDefi`, `JeuModule`, `JeuProfil`, `JeuProgression`, `SessionJeu` (sessionsJeu.js), `ParticipationJeu` (sessionsJeu.js), `PropositionJeu` (sessionsJeu.js) |
 | T-14 | `Annonce`, `AnnonceDestinataire`, `AnnoncePieceJointe`, `Notification`, `PushToken` |
-| T-15 | `DemandeDocument` (documents.js), `EtapeDemandeDocument` (documents.js), `DocumentDelivre` (documents.js) |
+| T-15 | `DemandeDocument`, `EtapeDemandeDocument`, `FichierDemandeDocument`, `DocumentDelivre` (documents.js) |
 | T-16 | `OffreStage`, `ConventionStage` (stages.js), `TuteurStage` (stages.js), `PresenceStage` (stages.js), `JalonStage` (stages.js) |
 | T-17 | `AvisStage` (stages.js), `AncienEleve` (stages.js) |
 | T-18 | `DemandeIdeeProjet` (stages.js), `IdeeProjet` (stages.js) |
 | T-19 | `DocumentBibliotheque` (bibliotheque.js), `NoteDocument` (bibliotheque.js), `TelechargementDocument` (bibliotheque.js) |
-| T-22 | `ProjetFiliere`, `JalonProjetFiliere`, `CibleProjetFiliere`, `FichierProjetFiliere` |
+| T-22 | `ProjetFiliere`, `JalonProjetFiliere`, `CibleProjetFiliere`, `FichierProjetFiliere`, `EquipeProjetFiliere`, `MembreEquipeProjetFiliere`, `RenduProjetFiliere`, `FichierRenduProjetFiliere` |
+| T-23 | `RemiseStage` (remisesStage.js), `FichierRemiseStage` (remisesStage.js), `MessageStage` (remisesStage.js) |
 | aucun | `AnneeUniversitaire`, `Campus`, `ConfigurationEtablissement`, `ContrainteDeclaree`, `Cours`, `CoursComposante`, `Creneau`, `Enseignement`, `EnseignementGroupe`, `Filiere`, `Groupe`, `ParametrePlanning`, `Periode`, `Salle`, `SessionExamenGroupe`, `SessionExamenSalle`, `TrajetCampus`, `ValeurParametre`, `ConflitAffectation`, `ModeleDocument` (documents.js) |
 
 « aucun » : aucune donnée personnelle, sauf l'identifiant d'un compte responsable ou auteur (`Cours.id_responsable`) et l'adresse de réponse de l'école (`ConfigurationEtablissement`).

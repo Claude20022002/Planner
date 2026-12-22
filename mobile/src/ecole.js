@@ -79,5 +79,35 @@ export const adopterIdentite = async (identite) => {
 /** Identité chargée au lancement. */
 export const identiteEcole = () => courante;
 
+/**
+ * Ce que montre le badge de l'école en haut des onglets (§ 10, question 44) : son nom court et son logo,
+ * tels que le serveur les donne. Sans identité reçue (Planner seul, serveur injoignable au premier
+ * lancement), rien : le badge ne devine pas une école. Retourne `{ nom, logo }` ou null.
+ */
+export const badgeEcole = (identite = courante) => {
+  const nom = String(identite?.nom_court ?? '').trim();
+  const logo = adresseLogo(identite);
+  if (!nom || (identite === IDENTITE_PLANNER && !logo)) return null;
+  return { nom, logo };
+};
+
+/**
+ * Nom que montre l'ouverture au lancement : le nom complet que le serveur donne, ou son nom court ; rien
+ * tant qu'aucune école n'est connue (Planner seul).
+ */
+export const nomOuverture = (identite = courante) => {
+  if (identite === IDENTITE_PLANNER) return null;
+  return String(identite?.nom || identite?.nom_court || '').trim() || null;
+};
+
 /** Adresse du logo de l'école, ou null (l'application affiche alors le nom seul). */
 export const adresseLogo = (identite = courante) => (identite.logo ? `${apiPlanner()}/etablissement/logo?v=${identite.logo.version}` : null);
+
+/*
+ * Taille du logo dans l'en-tête (chef, 9 déc. : « trop petit » dans un carré de 20 px) : hauteur fixe,
+ * largeur selon les proportions de l'image, plafonnée pour un logo très allongé (32 px : « trop grand »).
+ */
+export const HAUTEUR_LOGO = 24;
+export const LARGEUR_MAX_LOGO = 110;
+export const largeurLogo = (largeur, hauteur) =>
+  largeur > 0 && hauteur > 0 ? Math.min(LARGEUR_MAX_LOGO, Math.round((HAUTEUR_LOGO * largeur) / hauteur)) : HAUTEUR_LOGO;

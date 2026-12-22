@@ -14,6 +14,9 @@ import { codesRoles, porteesDe } from "./roles.js";
  * tableau du § 4.2. Les routes qui s'en servent viennent avec les lots c : ce fichier dit le droit, il
  * ne branche rien.
  */
+import { DROITS_EVALUATIONS } from "./droitsEvaluations.js";
+import { DROITS_DOCUMENTS } from "./droitsDocuments.js";
+
 const SYS = "admin_systeme";
 const DIR = "direction";
 const SCO = "scolarite";
@@ -38,6 +41,8 @@ const lire = (...roles) => ({ roles, ecriture: false });
 const ecrire = (...roles) => ({ roles, ecriture: true });
 
 export const DROITS = Object.freeze({
+    ...DROITS_DOCUMENTS,
+    ...DROITS_EVALUATIONS,
     // Tout compte connecté, sur lui-même (profil, notifications, agenda, appareils)
     "compte.soi": lire(...TOUS),
     "notifications.soi": ecrire(...TOUS),
@@ -70,6 +75,7 @@ export const DROITS = Object.freeze({
     "filieres.ecrire": ecrire(PED_ECOLE),
     "filieres.responsables": ecrire(SYS),
     "referentiel.ecrire": ecrire(PED, SCO),
+    "enseignements.lire": lire(PED, DIR, OBS),
     "preparation.lire": lire(PED, DIR, SCO, PLN, OBS),
     "preparation.ecrire": ecrire(PED),
 
@@ -77,6 +83,9 @@ export const DROITS = Object.freeze({
     "enseignants.lire": lire(ENS, DIR, SCO, PED, PLN, INT, SAL),
     "enseignants.ecrire": ecrire(PED_ECOLE),
     "enseignants.charges": lire(PED, DIR),
+    "enseignants.fiche": lire(DIR, SCO, PED),
+    "enseignants.competences.lire": lire(ENS, DIR, PED),
+    "enseignants.disponibilite": lire(PLN, PED),
     "etudiants.lire": lire(SCO, DIR, PED, VIE),
     "etudiants.ecrire": ecrire(SCO),
     "appartenances.ecrire": ecrire(SCO),
@@ -87,7 +96,9 @@ export const DROITS = Object.freeze({
     // Salles, campus, réservations
     "salles.ecrire": ecrire(SAL),
     "reservations.lire": lire(SAL, DIR, PLN),
+    "reservations.consulter": lire(SAL, DIR),
     "reservations.gerer": ecrire(SAL),
+    "reservations.examens": ecrire(SAL, PED_ECOLE),
 
     // Planification : le rôle 4 lit sa portée et envoie le mois (V13, A3) ; le rôle 9 écrit, génère
     // et publie dans sa portée ; la direction valide (EDT-10, A4)
@@ -102,13 +113,16 @@ export const DROITS = Object.freeze({
     "edt_mensuel.publier": ecrire(PED, PLN_ECOLE),
     "edt_mensuel.etat": lire(PED, DIR, PLN),
     "conflits.lire": lire(PED_ECOLE, DIR, PLN_ECOLE),
+    "conflits.consulter": lire(DIR, PLN_ECOLE),
     "conflits.gerer": ecrire(PLN_ECOLE),
     "examens.lire": lire(DIR, SCO, PLN_ECOLE, INT),
+    "examens.consulter": lire(DIR, SCO, PLN_ECOLE),
     "examens.gerer": ecrire(PLN_ECOLE),
 
     // Changements : reports, imprévus, disponibilités (V11 : la part du rôle 4 passe au rôle 9)
     "changements.traiter": ecrire(SCO, PLN_ECOLE),
     "changements.demander": ecrire(ENS, INT),
+    "changements.demandes_autrui": ecrire(SCO),
     "imprevus.salles": ecrire(SCO, SAL),
     // V13 : le responsable pédagogique lit les disponibilités pour répartir les cours, le rôle 9 les gère
     "disponibilites.lire": lire(PED, PLN_ECOLE),
@@ -143,6 +157,8 @@ export const DROITS = Object.freeze({
     "espace_cours.lire": lire(ENS, PED, DIR, INT, VIE, OBS, ETU),
     "espace_cours.ecrire": ecrire(ENS, PED),
     "devoirs.lire": lire(ENS, PED),
+    // R87 et R91 : donner un devoir et le supprimer restent à l'enseignant seul (le rôle 4 lit)
+    "devoirs.ecrire": ecrire(ENS),
     "devoirs.rendre": ecrire(ETU),
     "sondages.repondre": ecrire(ETU),
 
@@ -151,6 +167,7 @@ export const DROITS = Object.freeze({
     "jeux.jouer": ecrire(ENS, INT, ETU),
     "activites.lire": lire(ENS, INT, ETU),
     "services.repondre": ecrire(ENS, INT),
+    "stages.offres.lire": lire(SYS, SCO, ENS, ETU),
 
     // Observateur (A9) : lecture seule, dans sa portée, jamais de donnée nominative d'étudiant
     "observation.lire": lire(OBS_ECOLE),

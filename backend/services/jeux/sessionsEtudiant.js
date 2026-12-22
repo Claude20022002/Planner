@@ -1,7 +1,7 @@
 import { Cours, ParticipationJeu, PropositionJeu, SessionJeu } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { jeuParCode } from "../../../shared/jeux/catalogue.js";
-import { modulesDuJoueur } from "./jeux.js";
+import { estEtudiant, modulesDuJoueur } from "./jeux.js";
 import { ligneOuErreur, vueSession } from "./sessions.js";
 
 /**
@@ -23,7 +23,7 @@ const exigerPasSimulationCollective = (session) => {
 export const LONGUEUR_PROPOSITION_MAX = 300;
 
 const exigerEtudiant = (user) => {
-    if (user.role !== "etudiant") throw new ErreurMetier("Réservé aux étudiants", 403, "ETUDIANTS_SEULEMENT");
+    if (!estEtudiant(user)) throw new ErreurMetier("Réservé aux étudiants", 403, "ETUDIANTS_SEULEMENT");
 };
 
 const avecModule = { include: [{ model: Cours, as: "cours", attributes: ["id_cours", "code_cours", "nom_cours"] }] };

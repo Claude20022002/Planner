@@ -5,6 +5,7 @@ import { AnneeUniversitaire, Appartenir, CoursComposante, Devoir, DevoirRendu, E
 import { configurerS3DeTest, installerFauxS3 } from "../helpers/fauxS3.js";
 import sequelize from "../../config/db.js";
 import { down as descendre0101 } from "../../migrations/0101-devoirs-fichier-minio.js";
+import { remplacerRoles } from "../../services/habilitations/attribution.js";
 
 /**
  * COU-02, lot a : devoir fichier (MinIO, taille, signature, isolation, retard, note papier).
@@ -89,6 +90,11 @@ describe("devoir fichier", () => {
     test("l'enseignant le crée dans sa classe ; un autre enseignant non", async () => {
         expect((await (await loginAs(autreEnseignant)).send("post", "/api/devoirs", corps())).status).toBe(403);
         expect((await (await loginAs(etudiant)).send("post", "/api/devoirs", corps())).status).toBe(403);
+        // ADM-01 (R87) : le rôle 4 lit, il ne donne pas
+        const admin = await createUser("admin");
+        const ped = await createUser("enseignant");
+        await remplacerRoles(admin, ped.id_user, { roles: ["resp_pedagogique"], portees: [{ role: "resp_pedagogique", type: "ecole" }] });
+        expect((await (await loginAs(ped)).send("post", "/api/devoirs", corps())).status).toBe(403);
         const res = await (await loginAs(enseignant)).send("post", "/api/devoirs", corps());
         expect(res.status).toBe(201);
         expect(res.body.devoir).toMatchObject({ titre: "Dossier 2099", type: "fichier", id_cours: fixture.cours.id_cours });

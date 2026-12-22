@@ -39,6 +39,9 @@ import conventionsAr from './conventions.ar.js';
 import suiviStageFr from './suiviStage.fr.js';
 import suiviStageEn from './suiviStage.en.js';
 import suiviStageAr from './suiviStage.ar.js';
+import monStageFr from './monStage.fr.js';
+import monStageEn from './monStage.en.js';
+import monStageAr from './monStage.ar.js';
 import { fr as liensFr, en as liensEn, ar as liensAr } from './liensEcole.js';
 import { LANGUES_ECRITES, directionDe } from './langues.js';
 /**
@@ -55,9 +58,13 @@ import applicationsAr from './applications.ar.js';
 import projetsFiliereFr from './projetsFiliere.fr.js';
 import projetsFiliereEn from './projetsFiliere.en.js';
 import projetsFiliereAr from './projetsFiliere.ar.js';
+import evaluationsFr from './evaluations.fr.js';
+import evaluationsEn from './evaluations.en.js';
+import evaluationsAr from './evaluations.ar.js';
 import en from './en.js';
 import studioFr from './studio.fr.js';
 import studioEn from './studio.en.js';
+import studioAr from './studio.ar.js';
 import sessionsJeuFr from './sessionsJeu.fr.js';
 import sessionsJeuEn from './sessionsJeu.en.js';
 import directFr from './direct.fr.js';
@@ -75,6 +82,9 @@ import offresStageFr from './offresStage.fr.js';
 import offresStageEn from './offresStage.en.js';
 import documentsFr from './documents.fr.js';
 import documentsEn from './documents.en.js';
+import documentsAr from './documents.ar.js';
+import rolesFr from './ressources/roles.fr.js';
+import rolesEn from './ressources/roles.en.js';
 import { fr as appelHorsLigneFr, en as appelHorsLigneEn } from './appelHorsLigne.js';
 import { fr as simulationsFr, en as simulationsEn } from '../../../shared/simulations/i18n.js';
 
@@ -119,6 +129,7 @@ i18n.use(initReactI18next).init({
             personnes: personnesFr,
             applications: { ...applicationsFr, projets: projetsFiliereFr },
             projetsFiliere: projetsFiliereFr,
+            evaluations: evaluationsFr,
             studio: studioFr,
             sessionsJeu: sessionsJeuFr,
             direct: directFr,
@@ -136,6 +147,9 @@ i18n.use(initReactI18next).init({
             conventions: conventionsFr,
             documents: documentsFr,
             suiviStage: suiviStageFr,
+            monStage: monStageFr,
+            // Les treize rôles (ADM-01) complètent les trois valeurs de compatibilité de fr.js
+            roles: { ...fr.roles, ...rolesFr },
         },
     },
     en: {
@@ -158,6 +172,7 @@ i18n.use(initReactI18next).init({
             personnes: personnesEn,
             applications: { ...applicationsEn, projets: projetsFiliereEn },
             projetsFiliere: projetsFiliereEn,
+            evaluations: evaluationsEn,
             studio: studioEn,
             sessionsJeu: sessionsJeuEn,
             direct: directEn,
@@ -175,6 +190,8 @@ i18n.use(initReactI18next).init({
             conventions: conventionsEn,
             documents: documentsEn,
             suiviStage: suiviStageEn,
+            monStage: monStageEn,
+            roles: { ...en.roles, ...rolesEn },
         },
     },
     // L'arabe n'est pas encore proposé au choix (LANGUAGES) : les écrans de STA-03 et de STA-02 sont
@@ -187,6 +204,7 @@ i18n.use(initReactI18next).init({
             liensEcole: liensAr,
             applications: { ...applicationsAr, projets: projetsFiliereAr },
             projetsFiliere: projetsFiliereAr,
+            evaluations: evaluationsAr,
             questionsClasse: questionsClasseAr,
             justificatifs: justificatifsAr,
             avisStage: avisStageAr,
@@ -194,6 +212,9 @@ i18n.use(initReactI18next).init({
             annuaire: annuaireAr,
             conventions: conventionsAr,
             suiviStage: suiviStageAr,
+            monStage: monStageAr,
+            documents: documentsAr,
+            studio: studioAr,
         },
     },
   },

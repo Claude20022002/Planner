@@ -66,16 +66,18 @@ export const resetDatabase = async ({ neuve = false } = {}) => {
 export const closeDatabase = () => sequelize.close();
 
 let userCounter = 0;
+let jeuCounter = 0;
 
 /**
  * Crée un compte (et son profil enseignant/étudiant) avec le mot de passe de test.
  */
 export const createUser = async (role, overrides = {}) => {
-    userCounter += 1;
+    const numero = ++userCounter;
+    // Le compteur ne doit pas être relu après un await.
     const user = await Users.create({
-        nom: `Nom${userCounter}`,
-        prenom: `Prenom${userCounter}`,
-        email: `${role}${userCounter}@hestim.test`,
+        nom: `Nom${numero}`,
+        prenom: `Prenom${numero}`,
+        email: `${role}${numero}@hestim.test`,
         role,
         actif: true,
         password_hash: await hashPassword(PASSWORD),
@@ -86,7 +88,7 @@ export const createUser = async (role, overrides = {}) => {
         await Enseignant.create({ id_user: user.id_user, specialite: "Informatique", departement: "Informatique" });
     }
     if (role === "etudiant") {
-        await Etudiant.create({ id_user: user.id_user, numero_etudiant: `E${1000 + userCounter}`, niveau: "3A" });
+        await Etudiant.create({ id_user: user.id_user, numero_etudiant: `E${1000 + numero}`, niveau: "3A" });
     }
     return user;
 };
@@ -130,19 +132,21 @@ export const anonymous = () => request(app);
  * une salle, un créneau, un cours et une séance pour l'enseignant fourni.
  */
 export const createPlanningFixture = async ({ admin, enseignant, etudiant } = {}) => {
+    const numero = ++jeuCounter;
+    // Le compteur ne doit pas être relu après un await.
     const scoped = (Model, data) => Model.create(data);
     const dateSeance = dateSeanceDeLaFixture();
 
-    const filiere = await scoped(Filiere, { code_filiere: `IIA${userCounter}`, nom_filiere: "Informatique & IA" });
+    const filiere = await scoped(Filiere, { code_filiere: `IIA${numero}`, nom_filiere: "Informatique & IA" });
     const groupe = await scoped(Groupe, {
-        nom_groupe: `IIA-3A-${userCounter}`,
+        nom_groupe: `IIA-3A-${numero}`,
         niveau: "3A",
         effectif: 25,
         annee_scolaire: anneeScolaire(dateSeance),
         id_filiere: filiere.id_filiere,
     });
     const autreGroupe = await scoped(Groupe, {
-        nom_groupe: `IIA-3B-${userCounter}`,
+        nom_groupe: `IIA-3B-${numero}`,
         niveau: "3A",
         effectif: 25,
         annee_scolaire: anneeScolaire(dateSeance),
@@ -151,7 +155,7 @@ export const createPlanningFixture = async ({ admin, enseignant, etudiant } = {}
     // Campus Nord : créé par resetDatabase
     const nord = await Campus.findOne({ where: { code: "N" } });
     const salle = await scoped(Salle, {
-        nom_salle: `N-10${userCounter}`,
+        nom_salle: `N-10${numero}`,
         type_salle: "Salle de cours",
         capacite: 40,
         id_campus: nord.id_campus,
@@ -163,7 +167,7 @@ export const createPlanningFixture = async ({ admin, enseignant, etudiant } = {}
         duree_minutes: 105,
     });
     const cours = await scoped(Cours, {
-        code_cours: `INF${userCounter}`,
+        code_cours: `INF${numero}`,
         nom_cours: "Algorithmique",
         niveau: "3A",
         volume_horaire: 30,

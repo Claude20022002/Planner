@@ -208,4 +208,6 @@ Démonstration prête : http://localhost:${portSite}   (mot de passe de tous les
   Étudiant            ${etudiant?.email ?? "—"}
   Projet fictif       http://localhost:${portSite}/projets-filiere/${projetFictif.id}
   Étudiants du projet ${projetFictif.comptes.join(" / ")} (ciblé / hors filière, mot de passe provisoire : ${projetFictif.motDePasse})
+  Projet d’équipe     http://localhost:${portSite}/projets-filiere/${projetFictif.projetEquipe.id}
+  Comptes de l’équipe ${projetFictif.projetEquipe.comptes.join(" / ")} (responsable / membre / encadrante, mot de passe : ${projetFictif.projetEquipe.motDePasse})
 Ctrl+C pour tout arrêter.`);

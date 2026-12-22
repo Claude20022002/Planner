@@ -1,34 +1,30 @@
+// Rôle : déclarer un nouveau téléphone pour l'appel. L'administration accepte ou refuse.
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Ecran, { Message } from '../board/Ecran';
+import X from 'lucide-react-native/icons/x';
+import Ecran from '../board/Ecran';
 import { chargerDemandeTelephone, demanderChangementTelephone } from '../api/donnees';
+import { phraseRefus } from '../refus/phrase';
 import { cleEtat } from '../telephone/etat';
-import { CIBLE_TACTILE, creerStyles, useTheme } from '../theme';
+import BoutonEnvoi from '../formulaire/BoutonEnvoi';
+import ChampTexte from '../formulaire/ChampTexte';
+import BoutonEntete from '../ui/BoutonEntete';
+import ErreurAnnoncee from '../ui/ErreurAnnoncee';
+import { Squelette } from '../ui/Squelette';
 
-/**
- * Changement de téléphone (lot R-10). Un compte est lié à un seul téléphone pour l'appel ; après un
- * changement, l'étudiant déclare ici, avec le nouveau téléphone en main, que c'est désormais le sien.
- * L'administration accepte ou refuse ; tant qu'elle n'a pas décidé, l'ancien téléphone reste lié.
- * Ouvert depuis le Compte, ou depuis le scanner après un refus.
- */
 export default function Telephone() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
-  const { couleurs } = useTheme();
-  const styles = useStyles();
-  const margeBas = useSafeAreaInsets().bottom; // écran hors onglets : pas de barre d'onglets
+  const margeBas = useSafeAreaInsets().bottom;
   const [demande, setDemande] = useState(undefined);
   const [motif, setMotif] = useState('');
   const [envoi, setEnvoi] = useState({ enCours: false, erreur: null, ok: false });
 
   useEffect(() => {
-    chargerDemandeTelephone()
-      .then(setDemande)
-      .catch(() => setDemande(null));
+    chargerDemandeTelephone().then(setDemande).catch(() => setDemande(null));
   }, []);
 
   const declarer = async () => {
@@ -37,68 +33,36 @@ export default function Telephone() {
       setDemande(await demanderChangementTelephone(motif.trim()));
       setEnvoi({ enCours: false, erreur: null, ok: true });
     } catch (e) {
-      setEnvoi({ enCours: false, erreur: e?.message || t('app.telephone.erreur'), ok: false });
+      setEnvoi({ enCours: false, erreur: phraseRefus(t, e, 'app.telephone.erreur'), ok: false });
     }
   };
 
   const date = (valeur) => (valeur ? new Date(valeur).toLocaleDateString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long' }) : '');
-  const fermer = (
-    <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/compte'))} style={styles.icone} accessibilityRole="button" accessibilityLabel={t('app.commun.fermer')}>
-      <MaterialCommunityIcons name="close" size={24} color={couleurs.surCadre} />
-    </Pressable>
+  const retour = (
+    <BoutonEntete icone={X} libelle={t('app.commun.fermer')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/compte'))} />
   );
 
   return (
-    <Ecran titre={t('app.telephone.titre')} droite={fermer}>
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: margeBas + 24 }} keyboardShouldPersistTaps="handled">
-        <Text style={styles.texte}>{t('app.telephone.explication')}</Text>
-
-        {demande === undefined ? (
-          <Message discret>{t('app.commun.chargement')}</Message>
-        ) : (
-          <View style={styles.etat} accessibilityLiveRegion="polite">
-            <Text style={styles.etatTexte}>{t(`app.telephone.etats.${cleEtat(demande)}`, { le: date(demande?.decidee_le ?? demande?.demandee_le) })}</Text>
-            {demande?.statut === 'refusee' ? <Text style={styles.texte}>{t('app.telephone.refusAide')}</Text> : null}
-          </View>
-        )}
-
-        <Text style={styles.libelle}>{t('app.telephone.motif')}</Text>
-        <TextInput
-          value={motif}
-          onChangeText={setMotif}
-          placeholder={t('app.telephone.motifExemple')}
-          placeholderTextColor={couleurs.lettreAttenuee}
-          maxLength={255}
-          style={styles.champ}
-          accessibilityLabel={t('app.telephone.motif')}
-        />
-
-        <Pressable
-          onPress={declarer}
-          disabled={envoi.enCours}
-          style={({ pressed }) => [styles.bouton, (pressed || envoi.enCours) && { opacity: 0.7 }]}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: envoi.enCours, busy: envoi.enCours }}
-        >
-          {envoi.enCours ? <ActivityIndicator color={couleurs.surCadre} /> : <Text style={styles.boutonTexte}>{t('app.telephone.declarer')}</Text>}
-        </Pressable>
-
-        {envoi.ok ? <Text style={styles.succes}>{t('app.telephone.envoyee')}</Text> : null}
-        {envoi.erreur ? <Text style={styles.erreur}>{envoi.erreur}</Text> : null}
+    <Ecran titre={t('app.telephone.titre')} retour={retour} espaces={false}>
+      <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }} keyboardShouldPersistTaps="handled">
+        <View className="gap-3 px-4 pt-4">
+          <Text className="font-texte text-base leading-6 text-lettre-attenuee">{t('app.telephone.explication')}</Text>
+          {demande === undefined ? (
+            <View accessible accessibilityRole="progressbar" accessibilityLabel={t('app.commun.chargement')}>
+              <Squelette className="h-16 w-full" />
+            </View>
+          ) : (
+            <View className="gap-1 rounded-petit bg-cellule px-4 py-3" accessibilityLiveRegion="polite">
+              <Text className="font-demi text-base leading-6 text-lettre">{t(`app.telephone.etats.${cleEtat(demande)}`, { le: date(demande?.decidee_le ?? demande?.demandee_le) })}</Text>
+              {demande?.statut === 'refusee' ? <Text className="font-texte text-base leading-6 text-lettre-attenuee">{t('app.telephone.refusAide')}</Text> : null}
+            </View>
+          )}
+          <ChampTexte libelle={t('app.telephone.motif')} aide={t('app.telephone.motifExemple')} value={motif} onChangeText={setMotif} maxLength={255} />
+          <BoutonEnvoi titre={t('app.telephone.declarer')} onPress={declarer} envoi={envoi.enCours} />
+          {envoi.ok ? <Text accessibilityLiveRegion="polite" className="font-demi text-base leading-6 text-en-cours">{t('app.telephone.envoyee')}</Text> : null}
+          <ErreurAnnoncee>{envoi.erreur}</ErreurAnnoncee>
+        </View>
       </ScrollView>
     </Ecran>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  icone: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
-  texte: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 15, lineHeight: 22 },
-  etat: { padding: 14, borderRadius: t.rayons.sm, borderWidth: 1, borderColor: t.couleurs.filet, gap: 6 },
-  etatTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 16, lineHeight: 22 },
-  libelle: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 14 },
-  champ: { minHeight: CIBLE_TACTILE, paddingHorizontal: 12, borderRadius: t.rayons.sm, borderWidth: 1, borderColor: t.couleurs.bord, color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 15 },
-  bouton: { minHeight: CIBLE_TACTILE, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center', borderRadius: t.rayons.sm, backgroundColor: t.couleurs.cadre },
-  boutonTexte: { color: t.couleurs.surCadre, fontFamily: t.polices.texteGras, fontSize: 15 },
-  succes: { color: t.couleurs.enCours, fontFamily: t.polices.texteGras, fontSize: 15, lineHeight: 22 },
-  erreur: { color: t.couleurs.reporte, fontFamily: t.polices.texteGras, fontSize: 15, lineHeight: 22 },
-}));

@@ -43,7 +43,7 @@ import ma.hestim.solver.domain.Voeu;
 public class ContraintesEmploiDuTemps implements ConstraintProvider {
 
     /** Clé « étudiants (ou enseignant) × jour » des règles par journée. */
-    record Journee(Object qui, int jour) {
+    public record Journee(Object qui, int jour) {
     }
 
     /** Paire non ordonnée comptée une fois (après les jointures indexées, moins coûteux qu'un lessThan). */

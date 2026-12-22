@@ -74,14 +74,14 @@ Une PR qui passe derrière une autre peut demander `gh pr update-branch <n>` ava
 
 ## 4. Déployer
 
-Le chef de projet lance les commandes. Le serveur est `root@89.167.44.85`. **Les `scp` se lancent depuis `plan_B_projet_PACTE` sur le PC ; les autres commandes sur le serveur, après `ssh root@89.167.44.85`.**
+Le chef de projet lance les commandes. Le serveur est `root@serveur`. **Les `scp` se lancent depuis `plan_B_projet_PACTE` sur le PC ; les autres commandes sur le serveur, après `ssh root@serveur`.**
 
 ### 4.1 Le moteur de quiz : `quiz-correctif3` (d'abord, hors des heures de cours)
 
 Correctif de la prise de main d'une partie, compteur de réponses par partie, route de mise à jour d'un quiz. Python seul : ni migration, ni Planner.
 
 ```bash
-scp deploy/vps/paquets/quiz-correctif3.tar.gz root@89.167.44.85:/root/
+scp deploy/vps/paquets/quiz-correctif3.tar.gz root@serveur:/root/
 # sur le serveur
 cd /root && tar -xzf quiz-correctif3.tar.gz && bash quiz-correctif3/deploy-vps/appliquer-quiz.sh /root/quiz-correctif3
 ```
@@ -101,7 +101,7 @@ Depuis maj27, le serveur appliquera **sept migrations** au démarrage (0035 à 0
 **Le solveur** : l'image `hestim-solver-maj30.tar.gz` reste à jour (le solveur n'a pas changé depuis, seulement ses tests). Aucune image en ligne n'a encore la règle des salles.
 
 ```bash
-scp deploy/vps/paquets/maj31.tar.gz deploy/vps/paquets/hestim-solver-maj30.tar.gz root@89.167.44.85:/root/
+scp deploy/vps/paquets/maj31.tar.gz deploy/vps/paquets/hestim-solver-maj30.tar.gz root@serveur:/root/
 # sur le serveur
 docker tag claude20022002/hestim-solver:latest claude20022002/hestim-solver:avant-maj31
 gunzip -c /root/hestim-solver-maj30.tar.gz | docker load

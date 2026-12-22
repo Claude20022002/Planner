@@ -1,3 +1,4 @@
+// Rôle : routes des idées de projet (/api/idees-projet) : lire les idées publiées, déposer une idée ou demander des idées à l'IA.
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";

@@ -9,6 +9,7 @@ import { TYPES, validerQuestion } from "../../../shared/quiz/studio/types.js";
 import { LANGUES, consigneStudio, depuisIa, difficulteConnue, messageStudio, transcriptionMinutee, typesDemandes } from "./iaConsigne.js";
 import { genererImage, genererVoix, mediaDisponible, transcrire } from "./iaFournisseurs.js";
 import { creerQuestionnaire, exigerEnseignant, insererQuestions, questionnaireDe, vueQuestion } from "./questionnaires.js";
+import { refuserHorsQuizNote } from "./natureQuestionnaire.js";
 import { detailMedia, enregistrerMedia, mediaDe } from "./medias.js";
 
 /**
@@ -182,6 +183,7 @@ export const lancerGenerationStudio = async (user, { id_questionnaire, titre, et
     const quiz = id_questionnaire
         ? await questionnaireDe(user, id_questionnaire)
         : await questionnaireDe(user, (await creerQuestionnaire(user, { titre: titre || sujet || preparee.nom?.replace(/\.[a-z0-9]{1,5}$/i, "") || preparee.media?.nom || "Quiz généré", etiquettes })).id_questionnaire);
+    await refuserHorsQuizNote(quiz, "L'IA ne génère pas un questionnaire");
     const usage = await UsageIaQuiz.create({ id_user: user.id_user, nature: "quiz", id_questionnaire: quiz.id_questionnaire, reglages: { ...reglages, source: preparee.source, sujet: sujet ?? null, id_media: preparee.media?.id_media ?? null }, contexte: preparee.support ?? null });
     await quiz.update({ generation_statut: "en_cours", generation_erreur: null, id_usage_ia: usage.id_usage });
     enTache(executer(user, quiz, usage, preparee, reglages, contexte));
@@ -194,6 +196,7 @@ export const regenererQuestion = async (user, idQuestion, contexte = null) => {
     const question = await QuestionQuiz.findByPk(Number(idQuestion) || 0);
     const quiz = question ? await questionnaireDe(user, question.id_questionnaire) : null;
     if (!question || !quiz) throw new ErreurMetier("Question introuvable", 404);
+    await refuserHorsQuizNote(quiz, "L'IA ne génère pas un questionnaire");
     if (!estConfigure()) throw new ErreurMetier("La génération par IA n'est pas configurée sur ce serveur", 503);
     await verifierQuota(user, "question");
     const origine = quiz.id_usage_ia ? await UsageIaQuiz.findByPk(quiz.id_usage_ia) : null;
@@ -250,6 +253,7 @@ export const illustrerQuestion = async (user, idQuestion, { consigne } = {}, con
     exigerEnseignant(user);
     const question = await QuestionQuiz.findByPk(Number(idQuestion) || 0);
     if (!question || !(await questionnaireDe(user, question.id_questionnaire))) throw new ErreurMetier("Question introuvable", 404);
+    await refuserHorsQuizNote(await questionnaireDe(user, question.id_questionnaire), "L'IA ne génère pas un questionnaire");
     if (!mediaDisponible("image")) throw new ErreurMetier("La génération d'images n'est pas configurée sur ce serveur", 503);
     await verifierQuota(user, "image");
     const demande = String(consigne ?? "").replace(/<[^>]*>/g, "").trim().slice(0, 600);

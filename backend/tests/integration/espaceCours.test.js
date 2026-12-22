@@ -112,7 +112,11 @@ describe("Espace de cours : supports d'une classe", () => {
         expect((await autre.send("post", `${base}/liens`, { url: "https://exemple.org" })).status).toBe(404);
         const etranger = await loginAs(etuTd2);
         expect((await etranger.get(`${base}/supports`)).status).toBe(404);
-        expect((await deposer(etranger)).status).toBe(404);
+        // ADM-01 : publier dans une classe est réservé à l'enseignant et au responsable pédagogique ;
+        // un étudiant est refusé par le routeur (403 DROIT_REQUIS) avant même la classe
+        const refus = await deposer(etranger);
+        expect(refus.status).toBe(403);
+        expect(refus.body.code).toBe("DROIT_REQUIS");
         expect(appelsStudyLib()).toEqual([]);
     });
 
@@ -206,12 +210,16 @@ describe("Espace de cours : supports d'une classe", () => {
         expect(appel).toMatchObject({ methode: "GET", chemin: "/documents/search", parametres: { q: "Réseaux" } });
         expect(String(appel.jeton.sub)).toBe(String(prof.id_user));
 
-        // Trop court, un étudiant de la classe, l'enseignant d'un autre TD : refusés sans appel à StudyLib
-        // (une classe qu'on ne gère pas est « introuvable », comme pour les autres ajouts)
+        // Trop court, l'enseignant d'un autre TD : refusés sans appel à StudyLib (une classe qu'on ne
+        // gère pas est « introuvable », comme pour les autres ajouts). L'étudiant de la classe lit
+        // (ADM-01, annexe R133) : StudyLib ne lui rend que les documents publiés, avec son jeton.
         expect((await (await loginAs(prof)).get(recherche("R"))).status).toBe(400);
-        expect((await (await loginAs(etuTd1)).get(recherche("Réseaux"))).status).toBe(404);
         expect((await (await loginAs(profTd2)).get(recherche("Réseaux"))).status).toBe(404);
         expect(appelsStudyLib()).toEqual([]);
+        const etudiant = await loginAs(etuTd1);
+        expect((await etudiant.get(recherche("Réseaux"))).status).toBe(200);
+        const [appelEtudiant] = appelsStudyLib();
+        expect(String(appelEtudiant.jeton.sub)).toBe(String(etuTd1.id_user));
     });
 
     test("un co-enseignant ajoute mais ne retire pas le support d'un autre ; l'auteur publie puis retire", async () => {

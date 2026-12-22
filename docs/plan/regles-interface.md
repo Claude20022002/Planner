@@ -48,6 +48,7 @@
 - **RI-26** L'essentiel en tête, phrases courtes, casse normale (pas de texte en capitales), nombres accordés. *Vérifier* : relecture ; `verifier-ton.mjs` côté serveur. (§ 4.4, 4.5, 4.7)
 - **RI-27** [B] Chargement, échec (avec nouvelle tentative), liste vide (avec l'action utile) et filtre sans résultat sont quatre états distincts. *Vérifier* : parcours ou test de rendu de chacun. (§ 4.6)
 - **RI-28** [B] Tout texte montré passe par la traduction, en français, anglais et arabe (EP-16). *Vérifier* : CI (UIX-08 quand elle existe) ; aucune chaîne en dur dans le diff.
+- **RI-60** [B] Tout texte montré qu'une PR ajoute ou change, en français, anglais et arabe, suit les règles du skill **unslop** (`%USERPROFILE%\.agents\skills\unslop\SKILL.md`, sur le poste, hors du dépôt), avec le ton de Planner ([README](README.md), § 5). Exemples : ni tiret ni flèche à la place d'un mot (« du 3 au 7 déc. », pas « 3 – 7 déc. »), des phrases entières, le mot simple, un seul nom par chose, pas de formule de robot. En français, les guillemets « » restent ; la règle 19 (guillemets droits) vaut pour l'anglais. Le texte déjà en place se corrige quand un écran est repris. *Vérifier* : relire chaque clé ajoutée ou changée contre les règles d'unslop, et citer le numéro de la règle dans un retour de relecture. (Chef, 21 déc. 2026)
 
 ## 5. Formulaires et erreurs
 
@@ -89,7 +90,7 @@
 7. Une action réversible propose-t-elle « Annuler », et seule une action irréversible est-elle confirmée, avec des boutons-verbes ? (RI-07)
 8. Les quatre états (chargement, échec, vide, aucun résultat) sont-ils distincts et utiles ? (RI-27)
 9. Chaque message d'erreur ou de refus dit-il quoi faire, garde-t-il la saisie, et propose-t-il une solution ? (RI-31, RI-32, RI-34)
-10. Les textes sont-ils dans les mots de l'école, traduits, sans capitales ni jargon ? (RI-24, RI-26, RI-28)
+10. Les textes sont-ils dans les mots de l'école, traduits, sans capitales ni jargon, et chaque texte ajouté ou changé tient-il les règles d'unslop ? (RI-24, RI-26, RI-28, RI-60)
 11. Une attente de plus de 1 s montre-t-elle un indicateur, et de plus de 10 s une progression et « Arrêter » ? (RI-35)
 12. L'écran marche-t-il sous 700 px et à 200 % de zoom, sans rien qui dépende du survol ? (RI-23, RI-38, RI-39)
 13. Le diff est-il sans propriété gauche ou droite, et l'écran tient-il en `dir="rtl"` ? (RI-41, RI-42)

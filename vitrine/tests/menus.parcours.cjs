@@ -47,7 +47,7 @@ test('les menus de la barre fonctionnent au clavier et au toucher, avec ou sans 
           assert.equal(await panneau.locator('a.tuile').count(), 5);
           assert.equal(await panneau.locator('div.tuile[href], div.tuile[role], div.tuile[tabindex]').count(), 0);
           await page.keyboard.press('Tab');
-          assert.match(await page.locator(':focus').getAttribute('href'), /^\/fr\/applications\/emploi-du-temps\/$/);
+          assert.match(await page.locator(':focus').getAttribute('href'), /^\/fr\/applications\/planification\/$/);
           assert.ok(await panneau.getByText('Inclus dans tout abonnement').first().isVisible());
           // Échap ferme et rend le focus au titre (avec JavaScript) ; sans JavaScript, Entrée referme
           if (scripts) {

@@ -57,7 +57,10 @@ export default function FormulaireCompteDialog({ open, editing, onClose, onSaved
                 const { niveau, ...dataToSend } = values;
                 if (!dataToSend.password) delete dataToSend.password;
                 if (editing) {
-                    onSaved(await userAPI.update(editing.id_user, dataToSend), values);
+                    // Le rôle ne s'écrit plus par ce formulaire : l'attribution des rôles (ADM-01) le
+                    // décide, et le serveur refuse (409 role_gere) d'en changer pour un compte géré
+                    const { role: _role, ...modifications } = dataToSend;
+                    onSaved(await userAPI.update(editing.id_user, modifications), values);
                 } else {
                     // La fiche étudiant ou enseignant est créée avec le compte
                     onSaved(await userAPI.create({ ...dataToSend, ...(values.role === 'etudiant' && niveau ? { profil: { niveau } } : {}) }), values);

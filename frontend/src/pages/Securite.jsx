@@ -5,6 +5,7 @@ import QRCode from 'qrcode';
 import { Alert, Box, Button, Checkbox, Container, FormControlLabel, Paper, Stack, TextField, Typography } from '@mui/material';
 import { authAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
+import { adresseArrivee } from '../routes/arrivee';
 import { ds } from '../design-system/tokens';
 import useTitreOnglet from '../hooks/useTitreOnglet';
 
@@ -129,7 +130,7 @@ export default function Securite() {
         setCodes(null);
         await checkAuth();
         await charger();
-        navigate(`/dashboard/${user.role}`, { replace: true });
+        navigate(adresseArrivee(user.role), { replace: true });
     };
 
     const titre = (cle) => (

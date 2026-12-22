@@ -1,5 +1,7 @@
 import crypto from "node:crypto";
+import { Op } from "sequelize";
 import { Filiere, OffreStage, Users } from "../../models/index.js";
+import { codesRoles } from "../habilitations/roles.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { filieresDuResponsable } from "../planning/droits.js";
 import { STATUTS_OFFRE_STAGE, manquesPourPublier, verifierOffre } from "../../../shared/offresStage.js";
@@ -11,9 +13,8 @@ import { STATUTS_OFFRE_STAGE, manquesPourPublier, verifierOffre } from "../../..
  * Deux secrets distincts : le partage passe par `jeton_partage` (16 octets aléatoires), jamais par
  * l'identifiant numérique, et le jeton ne donne que la lecture d'une offre publiée.
  *
- * Règle du 404 hors de ses classes (plan, § 5) : un brouillon vu par un étudiant, l'offre d'un
- * autre auteur et une offre inexistante répondent le même corps 404. Le 403 est réservé à la
- * capacité (qui a le droit de publier), jamais à l'existence d'une offre.
+ * Une offre hors de la portée du compte et une offre inexistante répondent le même corps 404.
+ * Le 403 signale un droit manquant sur la route ou une écriture interdite par les règles métier.
  */
 
 const MESSAGES = {
@@ -118,29 +119,41 @@ const relire = (id) => OffreStage.findByPk(id, { include: AVEC });
 
 // ── Lecture ──────────────────────────────────────────────────────────────
 
-/**
- * Liste : un étudiant ne voit que les offres publiées ; le personnel les voit toutes.
- * Filtres : `statut`, `id_filiere`, `niveau`.
- */
+/** Portée commune à la liste et au détail, du rôle le plus large au plus étroit. */
+const porteeLecture = async (user) => {
+    const roles = codesRoles(user);
+    if (roles.includes("admin_systeme") || roles.includes("scolarite")) return {};
+    if (roles.includes("enseignant")) {
+        const filieres = await filieresDuResponsable(user.id_user);
+        const conditions = [{ id_user_auteur: user.id_user }];
+        if (filieres.length) {
+            conditions.push({ id_filiere: filieres }, { id_filiere: null, statut: "publiee" });
+        }
+        return { [Op.or]: conditions };
+    }
+    if (roles.includes("etudiant")) return { statut: "publiee" };
+    throw new ErreurMetier("Votre rôle ne permet pas cette action", 403, "DROIT_REQUIS");
+};
+
+/** Liste des offres, avec les filtres `statut`, `id_filiere` et `niveau` bornés par la portée. */
 export const offresVisibles = async (user, { statut, id_filiere: idFiliere, niveau } = {}) => {
-    const where = {};
-    if (user.role === "etudiant") {
-        // Un étudiant qui demande un autre statut ne voit rien : on ne révèle pas les brouillons
-        if (statut && statut !== "publiee") return [];
-        where.statut = "publiee";
-    } else if (statut) {
+    const portee = await porteeLecture(user);
+    // Un étudiant qui demande un autre statut reçoit toujours une liste vide.
+    if (portee.statut && statut && statut !== portee.statut) return [];
+    const filtres = {};
+    if (statut) {
         if (!STATUTS_OFFRE_STAGE.includes(statut)) throw new ErreurMetier("Statut inconnu", 400, "OFFRE_INVALIDE");
-        where.statut = statut;
+        filtres.statut = statut;
     }
     if (idFiliere !== undefined && idFiliere !== null && idFiliere !== "") {
         const id = Number(idFiliere);
         if (!Number.isInteger(id) || id <= 0) throw new ErreurMetier("Filière invalide", 400, "OFFRE_INVALIDE");
-        where.id_filiere = id;
+        filtres.id_filiere = id;
     }
-    if (typeof niveau === "string" && niveau.trim()) where.niveau = niveau.trim();
+    if (typeof niveau === "string" && niveau.trim()) filtres.niveau = niveau.trim();
 
     const offres = await OffreStage.findAll({
-        where,
+        where: { [Op.and]: [portee, filtres] },
         include: AVEC,
         // Les offres publiées d'abord ; les brouillons, sans date de publication, en fin de liste
         order: [
@@ -151,11 +164,11 @@ export const offresVisibles = async (user, { statut, id_filiere: idFiliere, nive
     return offres.map(presenter);
 };
 
-/** Une offre : un étudiant sur un brouillon ou une offre close reçoit le 404 d'une offre inexistante. */
+/** Détail dans la portée du compte, avec la même réponse 404 pour toute offre invisible. */
 export const detailOffre = async (user, id) => {
-    const offre = await OffreStage.findByPk(id, { include: AVEC });
+    const portee = await porteeLecture(user);
+    const offre = await OffreStage.findOne({ where: { ...portee, id_offre_stage: id }, include: AVEC });
     if (!offre) throw introuvable();
-    if (user.role === "etudiant" && offre.statut !== "publiee") throw introuvable();
     return presenter(offre);
 };
 

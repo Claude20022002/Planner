@@ -31,7 +31,7 @@ export const CODE_CARACTERES = CODE_GROUPE * CODE_GROUPES;
 const FORME_CODE = /^[A-Z0-9]{4}(-[A-Z0-9]{4}){2}$/;
 
 /** Variables qu'un modèle peut utiliser dans son corps ({{nom}}, {{niveau}}…). */
-export const VARIABLES_MODELE = ["nom", "prenom", "numero_etudiant", "niveau", "filiere", "mention", "annee", "date_delivrance", "ecole", "titre"];
+export const VARIABLES_MODELE = ["nom", "prenom", "numero_etudiant", "niveau", "filiere", "mention", "annee", "semestre", "date_delivrance", "ecole", "titre"];
 
 /** Bornes des modèles et des champs saisis à la délivrance. */
 export const LIMITES_DOCUMENT = {
@@ -112,6 +112,7 @@ export const CLES_PUBLIQUES = [
     "filiere",
     "mention",
     "annee",
+    "semestre",
     "delivre_le",
     "code",
     "texte",
@@ -124,6 +125,7 @@ const VARIABLES_IMPRIMEES = {
     filiere: "filiere",
     mention: "mention",
     annee: "annee",
+    semestre: "semestre",
 };
 
 /**
@@ -154,6 +156,7 @@ export const champsPublies = (contenu, autorisees = null) => {
     const champs = {};
     for (const cle of voulues) {
         if (!imprimees.includes(cle) || !CLES_PUBLIQUES.includes(cle)) continue;
+        if (contenu.releve_academique && cle === "texte") continue;
         const valeur = valeurDeCle(contenu, cle);
         if (valeur === null || valeur === undefined || valeur === "") continue;
         champs[cle] = valeur;

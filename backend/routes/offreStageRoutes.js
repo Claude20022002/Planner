@@ -1,5 +1,7 @@
+// Rôle : routes des offres de stage, avec un droit nommé pour les lectures privées et une fiche publique par jeton.
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
+import { exigerDroit } from "../middleware/habilitationMiddleware.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
 import {
@@ -14,8 +16,8 @@ import {
 
 /**
  * Offres de stage (STA-01, espace Carrière) :
- *  - GET    /api/offres-stage                    les offres (étudiant : publiées ; personnel : toutes)
- *  - GET    /api/offres-stage/:id                une offre (brouillon ou offre close : 404 pour un étudiant)
+ *  - GET    /api/offres-stage                    les offres visibles dans la portée du compte
+ *  - GET    /api/offres-stage/:id                une offre (404 hors de la portée du compte)
  *  - POST   /api/offres-stage                    { titre, entreprise, ville, description, … } en brouillon
  *  - PUT    /api/offres-stage/:id                modification (auteur ou administration ; autre auteur : 404)
  *  - POST   /api/offres-stage/:id/publication    { statut: "publiee" | "close" }
@@ -30,7 +32,7 @@ const idOffre = (req) => {
     return Number.isInteger(id) && id > 0 ? id : -1;
 };
 
-router.get("/", planification(async (req, res) => {
+router.get("/", exigerDroit("stages.offres.lire"), planification(async (req, res) => {
     res.json({ data: await offresVisibles(req.user, req.query) });
 }));
 
@@ -38,7 +40,7 @@ router.post("/", planification(async (req, res) => {
     res.status(201).json(await creerOffre(req.user, req.body ?? {}));
 }));
 
-router.get("/:id", planification(async (req, res) => {
+router.get("/:id", exigerDroit("stages.offres.lire"), planification(async (req, res) => {
     res.json(await detailOffre(req.user, idOffre(req)));
 }));
 

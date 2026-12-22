@@ -2,19 +2,53 @@
 
 Deux parties. La première décrit le **serveur de production** (le VPS de `planner.finadmintech.fr`) : mise à jour, changement de dépendances, retour arrière. La seconde, à partir de « Comparatif des plateformes », décrit l'hébergement gratuit d'origine (Railway et Vercel). Le nouveau serveur Debian, partagé avec n8n, est la section qui suit.
 
-## Nouveau serveur Debian, à côté de n8n (EXP-02a)
+## Nouveau serveur Debian, à côté de n8n (EXP-02)
 
 Reconnaissance : [docs/recette/serveur-2026-11.md](docs/recette/serveur-2026-11.md). Conception : [docs/conception/exploitation/conception-exp-02a-traefik.md](docs/conception/exploitation/conception-exp-02a-traefik.md).
 
-EXP-02a prépare les fichiers. Elle **ne lance pas Planner** et ne se connecte pas au serveur. Le `up` est EXP-02b, lancé par le chef de projet.
+Le chef de projet lance le premier démarrage. La [recette du pilote Debian](docs/recette/mise-en-ligne-debian-demo.md) détaille les contrôles et la création du premier administrateur.
 
 - Système : Debian. Compte `debian` (groupe `docker`, `sudo`). Les scripts de `deploy/vps/` écrits pour `root` s'y lancent avec `sudo`.
 - Traefik de n8n tient déjà 80 et 443. On ne réinstalle pas Docker et on ne le met pas à jour : n8n redémarrerait.
 - **Interdit** : dans le dossier de n8n, `docker compose --profile cpu up`. Ce profil ramènerait Ollama. On n'édite pas le compose de n8n, on ne redémarre pas ses conteneurs, et on ne branche pas son réseau à la main.
 - Planner s'utilise **toujours** avec les deux fichiers : `-f docker-compose.yml -f deploy/vps/docker-compose.vps.yml`. Le fichier de base seul publie 80 et 443.
 - La surcharge retire les ports publics de Caddy, pose les labels Traefik et déclare le réseau externe `n8n_default`. Les noms publics sont lus dans `.env.docker` : `SITE_ADDRESS`, `FICHIERS_ADDRESS`, `QUIZ_ADDRESS`. Caddy rejoint ce réseau et reste aussi sur `hestim_net`. La vitrine y accède via son propre profil.
-- Contrôle local, sans rien démarrer : `docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml config`. Le YAML de Caddy ne doit montrer ni port 80 ni port 443 sur l'hôte.
-- EXP-02b, par le chef de projet, et seulement avec la surcharge : `docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml up -d`. Avant cette commande : `docker network inspect n8n_default`, puis une photo des conteneurs n8n (identifiant court et heure de démarrage). Après : la même photo. n8n doit être inchangé.
+- Pour le pilote, Traefik demande aussi des certificats pour `fichiers.iplanner.fr` et `quiz.iplanner.fr`. Tant que ces sous-domaines n'ont pas de DNS, Let's Encrypt refuse leurs certificats. `iplanner.fr` et n8n continuent de fonctionner.
+
+Depuis le poste, ouvrir la connexion SSH et remplacer `ADRESSE_DU_VPS` par l'adresse du Debian.
+
+```powershell
+ssh debian@ADRESSE_DU_VPS
+```
+
+**Une fois connecté en SSH**, dans le dossier du déploiement sur le commit de `main` dont la publication GHCR est verte, créer l'environnement si `.env.docker` est absent. Exemple pour le pilote, depuis `/opt/hestim`.
+
+```sh
+sudo sh deploy/vps/generer-env.sh iplanner.fr fichiers.iplanner.fr quiz.iplanner.fr Africa/Casablanca
+```
+
+Valider la configuration et inspecter le réseau externe. Relever l'identifiant et l'heure de démarrage des conteneurs n8n avant le premier démarrage, puis les comparer après.
+
+```sh
+sudo docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml config --quiet
+sudo docker network inspect n8n_default
+```
+
+Démarrer la pile Planner seule avec les images GHCR vérifiées. La CI publie une étiquette à 7 caractères, extraite ici du commit courant. Compose utilise les étiquettes locales `:latest` des images récupérées et `--pull never` empêche leur remplacement depuis Docker Hub.
+
+```sh
+commit=$(git rev-parse HEAD | cut -c1-7)
+sudo bash deploy/vps/deployer.sh --essai "$commit" &&
+sudo docker pull mysql:8.4.13 &&
+sudo docker pull caddy:2-alpine &&
+(
+  for service in backend frontend solver; do
+    sudo docker tag "ghcr.io/claude20022002/hestim-$service:$commit" "claude20022002/hestim-$service:latest" || exit 1
+  done
+  sudo docker compose --env-file .env.docker -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml \
+    up -d --pull never mysql backend solver frontend caddy
+)
+```
 
 ## Vitrine publique sur le VPS (VIT-06)
 
@@ -104,7 +138,7 @@ vers l'amont et de lecture de sa réponse. Il transmet le statut et le corps de 
 
 Les deux journaux d’accès masquent la chaîne de requête qui contient `nom=`, `code=`, `token=` ou `c=`. En recette, vérifier le masquage dans les deux journaux avec un nom de fichier fictif.
 
-1. Vérifier la syntaxe sur une installation de recette avec les versions en service (`nginx:1.27-alpine`
+1. Vérifier la syntaxe sur une installation de recette avec les versions en service (`nginx:1.30.9-alpine`
    pour le site, version à relever avec `docker exec finadmintech-web-1 nginx -v` pour le VPS).
    Vérifier la configuration effective du trajet, Caddy compris, ainsi que les pages d'erreur
    héritées sur le VPS. Sur la chaîne de test, vérifier l'arrivée des premiers octets à l'amont avant
@@ -130,6 +164,10 @@ Les deux journaux d’accès masquent la chaîne de requête qui contient `nom=`
    ci-dessus, puis remettre l'image précédente avec `bash /opt/hestim/deploy/vps/deployer.sh --retour`.
    L'activation de `SUPPORTS_COURS_STOCKAGE=bibliotheque` sur l'installation du pilote relève du chef
    après validation de la recette.
+
+### Diagnostic du solveur
+
+Le solveur diagnostique par défaut les leçons incomplètes des problèmes de 300 leçons au plus. Le budget par résultat est de 200 essais, 1,5 s et 384 Kio de JSON ajouté. Pour le couper, définir `SOLVER_DIAGNOSTIC=non` dans l'environnement du solveur (`.env.docker` sous Compose). Toute autre valeur le laisse actif. Avec Compose, recréer le conteneur du solveur avec la même image pour appliquer cette variable.
 
 ### Mettre en ligne par la commande (lot ME-0b)
 

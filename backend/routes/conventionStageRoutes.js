@@ -1,3 +1,4 @@
+// Rôle : routes des conventions de stage (/api/conventions-stage) : créer, lire, modifier, déposer, signer, refuser ou supprimer une convention.
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
@@ -11,6 +12,7 @@ import {
     signerConvention,
     supprimerConvention,
 } from "../services/stages/conventions.js";
+import remisesStageRoutes from "./remisesStageRoutes.js";
 
 /**
  * Conventions de stage (STA-02, lot 1) :
@@ -26,6 +28,7 @@ import {
 const router = express.Router();
 
 router.use(authenticateToken);
+router.use(remisesStageRoutes);
 
 const idConvention = (req) => {
     const id = Number(req.params.id);

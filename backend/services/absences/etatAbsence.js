@@ -1,5 +1,6 @@
 import { Op } from "sequelize";
-import { Affectation, AppelSeance, Cours, Creneau, EnseignementGroupe, JustificatifAbsence, JustificatifSeance, Presence } from "../../models/index.js";
+import { Affectation, AppelSeance, Cours, CoursComposante, Creneau, Enseignement, EnseignementGroupe, JustificatifAbsence, JustificatifSeance, Presence } from "../../models/index.js";
+import { TYPES_COMPOSANTE } from "../../config/referentiel.js";
 import { FUSEAU_ECOLE } from "../../config/fuseau.js";
 import { aujourdhui } from "../planning/affectationRules.js";
 import { groupesDeLAnnee } from "../annees/annees.js";
@@ -17,6 +18,16 @@ const NON_ABSENCES = ["annule", "a_reprogrammer"];
 const FORME_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const FENETRE_PAR_DEFAUT_JOURS = 90;
 const FENETRE_MAX_JOURS = 366;
+const TYPES_SEANCE = new Set(TYPES_COMPOSANTE);
+
+/** CM, TD, TP ou Projet, et rien d'autre : un texte libre ne devient jamais un type. */
+const typeReconnu = (valeur) => (TYPES_SEANCE.has(valeur) ? valeur : null);
+
+/**
+ * Type de la séance : la composante de son enseignement, sinon le type du cours
+ * s'il est l'un des quatre, sinon null.
+ */
+export const typeSeanceDe = (seance) => typeReconnu(seance.enseignement?.composante?.type) ?? typeReconnu(seance.cours?.type_cours);
 
 /**
  * État d'une absence pour l'étudiant. `ligne` : son rattachement (ou rien), `decideLe` : jour de l'école
@@ -45,8 +56,16 @@ const seancesAttendues = async (idUser, where, optionsGroupes) => {
         where: { ...where, [Op.or]: racines },
         attributes: ["id_affectation", "date_seance", "statut"],
         include: [
-            { model: Cours, as: "cours", attributes: ["nom_cours"] },
+            { model: Cours, as: "cours", attributes: ["nom_cours", "type_cours"] },
             { model: Creneau, as: "creneau", attributes: ["heure_debut", "heure_fin"] },
+            // Une inclusion de plus, dans la même requête : le type de la composante, pas une lecture par séance
+            {
+                model: Enseignement,
+                as: "enseignement",
+                attributes: ["id_enseignement", "id_composante"],
+                required: false,
+                include: [{ model: CoursComposante, as: "composante", attributes: ["type"], required: false }],
+            },
         ],
         order: [["date_seance", "DESC"], ["id_affectation", "DESC"]],
     });
@@ -103,6 +122,7 @@ export const absencesDe = async (idUser, { du, au } = {}, jour = aujourdhui()) =
             heure_debut: String(s.creneau?.heure_debut ?? "").slice(0, 5),
             heure_fin: String(s.creneau?.heure_fin ?? "").slice(0, 5),
             cours: s.cours?.nom_cours ?? "Séance",
+            type_seance: typeSeanceDe(s),
             ...etatAbsence({ date, ligne, decideLe }, jour),
             id_justificatif: ligne?.id_justificatif ?? null,
             // Le motif ne se lit que sur une absence refusée, et seulement par l'étudiant (cette liste est la sienne)

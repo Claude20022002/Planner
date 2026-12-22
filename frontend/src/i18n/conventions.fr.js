@@ -11,6 +11,7 @@ export default {
     erreur: 'Les conventions n’ont pas pu se charger.',
     reessayer: 'Réessayer',
     aucun: 'Aucune convention pour l’instant.',
+    aucunAssigne: 'Aucun stage ne vous est assigné',
     aucunDescription: 'Créez la première : entreprise, dates, missions et tuteur, puis déposez-la pour signature.',
     aucunFiltre: 'Aucune convention ne correspond à ces filtres.',
     total_one: '{{count}} convention',

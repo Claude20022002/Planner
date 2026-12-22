@@ -162,6 +162,6 @@ for (const role of ['enseignant', 'etudiant']) {
     const compte = role === 'enseignant' ? enseignante : etudiants[0];
     await seConnecter(page, { email: compte.email, motDePasse, role });
     await page.goto('/gestion/calendrier');
-    await expect(page).toHaveURL(new RegExp('/dashboard/' + role + '(?:/|$)'));
+    await expect(page).toHaveURL(/\/applications$/);
   });
 }

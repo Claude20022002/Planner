@@ -1,179 +1,155 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+// Rôle : onglet Aujourd'hui : le bandeau des changements d'aujourd'hui et de demain, puis la prochaine séance, élément principal à la couleur de l'école (avenant 5, § 3.3), les changements, le reste de la journée, le prochain jour de cours, puis ce qui arrive (examens, jours sans cours) et les annonces.
+import { useCallback, useRef, useSyncExternalStore } from 'react';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { findSpotlight, formatDayLabel, groupByDay, toLocalISODate } from '../../../../shared/session.js';
-import { maintenantEcole } from '../../../../shared/dates.js';
+import Bell from 'lucide-react-native/icons/bell';
+import { formatDayLabel } from '../../../../shared/session.js';
 import Ecran, { Message } from '../../board/Ecran';
 import Spotlight from '../../board/Spotlight';
-import DepartureRow from '../../board/DepartureRow';
-import FicheSeance from '../../semaine/FicheSeance';
+import SpotlightVide from '../../board/SpotlightVide';
+import DecorFond from '../../navigation/DecorFond';
+import Nuages from '../../navigation/Nuages';
+import { ouvrirSeance } from '../../seance/ouvrir';
 import { useAuth } from '../../auth/AuthContext';
-import { chargerAlertes, chargerSupports, chargerTableau } from '../../api/donnees';
-import { ErreurApi } from '../../api/client';
-import { ecrireCache, lireCache } from '../../cache';
-import useRafraichissement from '../../hooks/useRafraichissement';
-import { HORIZON_TABLEAU_JOURS } from '../../config';
-import { CIBLE_TACTILE, creerStyles, espace, useTheme } from '../../theme';
+import useAccueil from '../../accueil/useAccueil';
+import BlocChangements, { ALERTES_AFFICHEES } from '../../accueil/BlocChangements';
+import BandeauChangements from '../../alertes/BandeauChangements';
+import { nonLuesCourantes, relireNonLues, suivreNonLues } from '../../alertes/compteNonLues';
+import { libelleCloche, nombreAlertesNonLues } from '../../alertes/liste';
+import BlocAVenir from '../../accueil/BlocAVenir';
+import { annoncesRecentes, elementsAVenir } from '../../accueil/aVenir';
+import useAVenir from '../../accueil/useAVenir';
+import CarteSeance from '../../semaine/CarteSeance';
+import { CIBLE_TACTILE, useTheme } from '../../theme';
+import Apparition, { useCascade } from '../../ui/Apparition';
+import Appui from '../../ui/Appui';
+import Groupe from '../../ui/Groupe';
+import Icone from '../../ui/Icone';
+import EtatLecture from '../../ui/EtatLecture';
 import { useMargeOnglets } from '../../verre/Verre';
+import { couleursRoue } from '../../ui/rafraichir';
+import { heure } from '../../quand';
 
-const heure = (iso) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-// Les dates reviennent du cache en texte : on refait des objets Date
-const reviver = (s) => ({ ...s, start: s.start ? new Date(s.start) : null, end: s.end ? new Date(s.end) : null });
+const CASCADE = 'accueil';
 
-/**
- * Séances et alertes du tableau ; en cas d'échec, la dernière copie en cache (lecture seule).
- * Retourne de quoi mettre l'écran à jour en une fois.
- */
-const lireTableau = async (utilisateur, silencieux) => {
-  try {
-    const [{ seances }, alertes] = await Promise.all([chargerTableau(HORIZON_TABLEAU_JOURS), utilisateur ? chargerAlertes(utilisateur.id_user).catch(() => []) : []]);
-    const le = new Date();
-    ecrireCache('tableau', { seances, alertes }, le);
-    return { seances, alertes, le, etat: { chargement: false, erreur: false, horsLigne: false, le: le.toISOString(), rafraichit: false } };
-  } catch (erreur) {
-    const cache = await lireCache('tableau');
-    const horsLigne = erreur instanceof ErreurApi && erreur.code === 'RESEAU';
-    return {
-      seances: cache ? cache.donnees.seances.map(reviver) : null,
-      alertes: cache ? cache.donnees.alertes || [] : null,
-      le: new Date(),
-      etat: { chargement: false, erreur: !cache && !silencieux, horsLigne: Boolean(cache) && horsLigne, le: cache?.le ?? null, rafraichit: false },
-    };
-  }
-};
+/** Le nombre affiché sur la pastille de la cloche ; au-delà de 99, « 99+ » */
+const textePastille = (n) => (n > 99 ? '99+' : String(n));
 
-/** Tableau : prochaine séance, aujourd'hui et le prochain jour de cours, changements récents. */
-export default function Tableau() {
+/** Aujourd'hui : prochaine séance, changements récents, reste de la journée et prochain jour de cours. */
+export default function Accueil() {
   const { couleurs } = useTheme();
-  const styles = useStyles();
   const margeBas = useMargeOnglets();
   const { t, i18n } = useTranslation();
   const router = useRouter();
-  const { utilisateur } = useAuth();
-  const [seances, setSeances] = useState([]);
-  const [alertes, setAlertes] = useState([]);
-  const [supports, setSupports] = useState({});
-  const [etat, setEtat] = useState({ chargement: true, erreur: false, horsLigne: false, le: null, rafraichit: false });
-  const [maintenant, setMaintenant] = useState(() => maintenantEcole());
-  const [fiche, setFiche] = useState(null);
+  const { utilisateur, role } = useAuth();
+  // L'enseignant suit sa journée : pas de supports de cours ni de devoirs à venir (MOB-02)
+  const enseignant = role === 'enseignant';
+  const a = useAccueil(utilisateur);
+  const { etat, vedette, duJour, prochainJour } = a;
+  // La cloche lit le compte partagé (liste complète des non lues), pas l'historique plafonné du bandeau.
+  const alertes = useSyncExternalStore(suivreNonLues, nonLuesCourantes);
+  // Examens, annonces et événements de l'étudiant : rien à lire pour l'enseignant (routes étudiantes)
+  const av = useAVenir({ actif: !enseignant });
+  const aVenir = elementsAVenir({ seances: a.seances, evenements: av.evenements, examens: av.examens, maintenant: a.maintenant });
+  const annonces = annoncesRecentes(av.annonces);
+  useCascade(CASCADE, !etat.chargement);
+  const ouvrir = (s) => ouvrirSeance(router, s);
+  // Rang d'apparition continu d'un bloc à l'autre : la vedette, les alertes, puis les séances
+  const rangAlertes = vedette ? 1 : 0;
+  const rangSeances = rangAlertes + Math.min(a.changementsAnciens.length, ALERTES_AFFICHEES);
+  const nonLues = nombreAlertesNonLues(alertes);
 
-  const charger = useCallback(
-    ({ silencieux = false } = {}) =>
-      lireTableau(utilisateur, silencieux).then((lu) => {
-        if (lu.seances) setSeances(lu.seances);
-        if (lu.alertes) setAlertes(lu.alertes);
-        // Maintenant à l'heure de l'école, dans le modèle des séances (M-10)
-        setMaintenant(maintenantEcole(lu.le));
-        setEtat(lu.etat);
-      }),
-    [utilisateur]
-  );
+  // Au retour sur l'onglet (après Alertes, qui marque tout lu), les alertes sont relues ; pas au premier affichage, déjà chargé
+  const premierAffichage = useRef(true);
+  const { relireAlertes } = a;
+  const idUser = utilisateur?.id_user;
+  useFocusEffect(useCallback(() => {
+    if (premierAffichage.current) premierAffichage.current = false;
+    else {
+      relireAlertes();
+      relireNonLues(idUser);
+    }
+  }, [relireAlertes, idUser]));
 
-  useEffect(() => {
-    // Le cache s'affiche tout de suite, la mise à jour arrive ensuite
-    lireCache('tableau').then((cache) => {
-      if (cache) {
-        setSeances(cache.donnees.seances.map(reviver));
-        setAlertes(cache.donnees.alertes || []);
-        setEtat((e) => ({ ...e, chargement: false, le: cache.le }));
-      }
-    });
-    charger();
-  }, [charger]);
-  useRafraichissement(charger);
-
-  const aVenir = useMemo(() => seances.filter((s) => !s.end || s.end > maintenant), [seances, maintenant]);
-  const vedette = useMemo(() => findSpotlight(aVenir, maintenant), [aVenir, maintenant]);
-  const aujourdhui = toLocalISODate(maintenant);
-  const jours = useMemo(() => groupByDay(aVenir), [aVenir]);
-  const duJour = jours.find((j) => j.date === aujourdhui)?.items ?? [];
-  const prochainJour = jours.find((j) => j.date > aujourdhui);
-  const codeVedette = vedette?.session.courseCode;
-
-  // Supports du cours en vedette (bibliothèque) : discret si StudyLib est indisponible
-  useEffect(() => {
-    if (!codeVedette) return;
-    chargerSupports([codeVedette]).then(setSupports).catch(() => setSupports({}));
-  }, [codeVedette]);
-
-  // Le scan a son onglet, au milieu de la barre du bas : la barre de titre ne garde que les alertes
+  // Le scan et le compte ont leur onglet (avenant 5, § 3.1) : l'en-tête ne garde que les alertes
   const cloche = (
-    <Pressable onPress={() => router.push('/alertes')} style={styles.cloche} accessibilityRole="button" accessibilityLabel={`${t('app.tableau.alertes')} : ${alertes.length}`}>
-      <MaterialCommunityIcons name="bell-outline" size={24} color={couleurs.surCadre} />
-      {alertes.length > 0 ? <View style={styles.pastille} /> : null}
-    </Pressable>
+    <Appui onPress={() => router.push('/alertes')} accessibilityRole="button" accessibilityLabel={libelleCloche(i18n.language, alertes)} style={{ width: CIBLE_TACTILE, height: CIBLE_TACTILE }} className="items-center justify-center">
+      <Icone de={Bell} />
+      {/* La pastille chiffrée (avenant 5, § 3.5) ; le nombre est déjà dans le nom du bouton */}
+      {nonLues > 0 ? (
+        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden className="items-center justify-center rounded-pilule border-2 border-fond bg-accent px-1" style={{ position: 'absolute', top: 4, start: 24, height: 20, minWidth: 20 }}>
+          <Text className="font-demi text-xs text-sur-accent" maxFontSizeMultiplier={1.2}>{textePastille(nonLues)}</Text>
+        </View>
+      ) : null}
+    </Appui>
   );
 
   return (
-    <Ecran titre={t('board.title')} droite={cloche}>
-      <ScrollView contentContainerStyle={{ paddingBottom: margeBas }} scrollIndicatorInsets={{ bottom: margeBas }} refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={() => { setEtat((e) => ({ ...e, rafraichit: true })); charger(); }} tintColor={couleurs.lettre} colors={[couleurs.cadre]} />}>
-        {etat.le ? <Message discret>{t(etat.horsLigne ? 'app.tableau.horsLigne' : 'app.tableau.misAJour', { heure: heure(etat.le) })}</Message> : null}
+    <Ecran titre={t('app.onglets.aujourdhui')} droite={cloche}>
+      {/* Les nuages du site, fixes derrière le contenu (chef, 13 déc.) */}
+      <View className="flex-1">
+      <Nuages />
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: margeBas }}
+        scrollIndicatorInsets={{ bottom: margeBas }}
+        refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={() => { a.rafraichir(); av.charger(); }} {...couleursRoue(couleurs)} />}
+      >
+        {/* Les changements d'aujourd'hui et de demain, lus ou non, au-dessus de la séance principale (avenant 5, § 3.5) */}
+        <BandeauChangements alertes={a.toutesAlertes} maintenant={a.maintenant} />
+        {etat.le ? <Message discret>{t(etat.horsLigne ? 'app.tableau.horsLigne' : 'app.tableau.misAJour', { heure: heure(etat.le, i18n.language) })}</Message> : null}
         {etat.erreur ? (
-          <View>
-            <Message>{t('app.tableau.erreur')}</Message>
-            <Pressable onPress={() => charger()} style={styles.reessayer} accessibilityRole="button">
-              <Text style={styles.reessayerTexte}>{t('app.tableau.reessayer')}</Text>
-            </Pressable>
-          </View>
+          <EtatLecture etat="echec" phrase={t('app.tableau.erreur')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => a.charger()} />
         ) : null}
+        {etat.chargement && !vedette && !etat.erreur ? <EtatLecture etat="chargement" nombreSquelette={2} libelleChargement={t('app.commun.chargement')} /> : null}
 
         {vedette ? (
-          <Spotlight seance={vedette.session} phase={vedette.phase} maintenant={maintenant} supports={supports[codeVedette]} onSupports={() => router.push(`/module/${encodeURIComponent(codeVedette)}`)} />
+          <Apparition cle={CASCADE} rang={0}>
+            <Spotlight
+              seance={vedette.session}
+              phase={vedette.phase}
+              maintenant={a.maintenant}
+              supports={enseignant ? undefined : a.supports[a.codeVedette]}
+              onPress={() => ouvrir(vedette.session)}
+              onSupports={enseignant ? undefined : () => {
+                const id = vedette.session.raw?.cours?.id_cours;
+                if (id) router.push({ pathname: '/cours/[classe]', params: { classe: String(id), nom: vedette.session.course ?? '', ligne: vedette.session.lineKey != null ? String(vedette.session.lineKey) : '' } });
+              }}
+            />
+          </Apparition>
         ) : !etat.chargement && !etat.erreur ? (
-          <View>
-            <Text style={styles.videTitre}>{t('board.noSessionsTitle')}</Text>
-            <Message>{t('board.noSessionsBody')}</Message>
-          </View>
+          <Apparition cle={CASCADE} rang={0}><SpotlightVide /></Apparition>
         ) : null}
+
+        <BlocChangements alertes={a.changementsAnciens} cascade={CASCADE} rang={rangAlertes} />
 
         {duJour.length > 0 ? (
           <View>
-            <Text style={styles.section}>{t('app.tableau.aujourdhui')}</Text>
-            {duJour.map((s) => (
-              <DepartureRow key={s.id} seance={s} enVedette={vedette?.session.id === s.id && vedette.phase === 'live'} onPress={() => setFiche(s)} />
-            ))}
+            <Text className="px-4 pb-1 pt-4 font-moyen text-sm text-lettre-attenuee" accessibilityRole="header">{t('app.tableau.aujourdhui')}</Text>
+            <Groupe>
+              {duJour.map((s, i) => (
+                <Apparition key={s.id} cle={CASCADE} rang={rangSeances + i}><CarteSeance groupee seance={s} onPress={() => ouvrir(s)} /></Apparition>
+              ))}
+            </Groupe>
           </View>
         ) : null}
 
         {prochainJour ? (
           <View>
-            <Text style={styles.section}>{formatDayLabel(prochainJour.date, i18n.language)}</Text>
-            {prochainJour.items.map((s) => (
-              <DepartureRow key={s.id} seance={s} onPress={() => setFiche(s)} />
-            ))}
+            <Text className="px-4 pb-1 pt-4 font-moyen text-sm capitalize text-lettre-attenuee" accessibilityRole="header">{formatDayLabel(prochainJour.date, i18n.language)}</Text>
+            <Groupe>
+              {prochainJour.items.map((s, i) => (
+                <Apparition key={s.id} cle={CASCADE} rang={rangSeances + duJour.length + i}><CarteSeance groupee seance={s} onPress={() => ouvrir(s)} /></Apparition>
+              ))}
+            </Groupe>
           </View>
         ) : null}
 
-        {alertes.length > 0 ? (
-          <View style={styles.changements}>
-            <Text style={styles.section}>{t('board.changesTitle')}</Text>
-            {alertes.slice(0, 3).map((a) => (
-              <Pressable key={a.id_notification} onPress={() => router.push('/alertes')} style={styles.alerte} accessibilityRole="button">
-                <Text style={styles.alerteTitre}>{a.titre}</Text>
-                <Text style={styles.alerteTexte} numberOfLines={2}>
-                  {a.message}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-        ) : null}
+        {enseignant ? null : <BlocAVenir elements={aVenir} annonces={annonces} cascade={CASCADE} rang={rangSeances + duJour.length + (prochainJour?.items.length ?? 0)} />}
+        {/* Le décor du site, après le contenu (avenant 5, § 3.4) */}
+        <DecorFond />
       </ScrollView>
-      <FicheSeance seance={fiche} fermer={() => setFiche(null)} />
+      </View>
     </Ecran>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  cloche: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
-  pastille: { position: 'absolute', top: 10, right: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: t.couleurs.reporte },
-  section: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneau, fontSize: 14, textTransform: t.capitales, letterSpacing: espace(t, 1.2), paddingHorizontal: 16, paddingTop: 20, paddingBottom: 6 },
-  videTitre: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 22, textTransform: t.capitales, paddingHorizontal: 16, paddingTop: 24 },
-  reessayer: { marginHorizontal: 16, minHeight: CIBLE_TACTILE, justifyContent: 'center' },
-  reessayerTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15, textDecorationLine: 'underline' },
-  changements: { paddingBottom: 24 },
-  alerte: { paddingHorizontal: 16, paddingVertical: 10, minHeight: CIBLE_TACTILE, borderBottomWidth: 1, borderBottomColor: t.couleurs.filet },
-  alerteTitre: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15 },
-  alerteTexte: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 14, marginTop: 2 },
-}));

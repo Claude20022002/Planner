@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { htmlReleveAcademique } from "../../../shared/releveAcademique.js";
 import { DocumentDelivre } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { identite } from "../etablissement/identite.js";
@@ -26,6 +27,7 @@ const lignes = (valeur) => String(valeur ?? "").split(/\r?\n/).map((ligne) => li
 export const htmlArchive = ({ document, ecole, archiveLe = new Date() }) => {
     const contenu = document.contenu_fige ?? {};
     const personne = contenu.personne ?? {};
+    const nomEcole = contenu.releve_academique ? contenu.ecole?.nom : ecole?.nom;
     const couleur = /^#[0-9a-f]{3,8}$/i.test(String(ecole?.couleur_principale ?? "")) ? ecole.couleur_principale : "#001861";
     const identiteLignes = [
         ["Nom", [personne.prenom, personne.nom].filter(Boolean).join(" ")],
@@ -43,18 +45,18 @@ export const htmlArchive = ({ document, ecole, archiveLe = new Date() }) => {
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<title>${echapper(contenu.titre ?? "Document")} — ${echapper(ecole?.nom ?? "")}</title>
+<title>${echapper(contenu.titre ?? "Document")} — ${echapper(nomEcole ?? "")}</title>
 </head>
 <body style="margin:0;padding:32px;background:#f6f7fb;font-family:Georgia,'Times New Roman',serif;color:#1b1b1b;">
 <article style="max-width:720px;margin:0 auto;background:#fff;padding:40px 44px;border-top:6px solid ${couleur};">
-<p style="margin:0 0 4px;font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${couleur};">${echapper(ecole?.nom ?? "")}</p>
+<p style="margin:0 0 4px;font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${couleur};">${echapper(nomEcole ?? "")}</p>
 <h1 style="margin:0 0 26px;font-size:26px;line-height:1.25;">${echapper(contenu.titre ?? "Document")}</h1>
 ${lignes(contenu.texte).map((ligne) => `<p style="margin:0 0 14px;font-size:16px;line-height:1.6;">${echapper(ligne)}</p>`).join("\n")}
 <table style="width:100%;margin:26px 0 0;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:13px;">
 ${identiteLignes.map(([libelle, valeur]) => `<tr><td style="padding:6px 10px 6px 0;color:#6b6b6b;white-space:nowrap;vertical-align:top;">${echapper(libelle)}</td><td style="padding:6px 0;font-weight:600;">${echapper(valeur)}</td></tr>`).join("\n")}
-</table>
+</table>${contenu.releve_academique ? "\n" + htmlReleveAcademique(contenu.releve_academique) : ""}
 <p style="margin:30px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#6b6b6b;">
-Ce document est archivé par ${echapper(ecole?.nom ?? "")} le ${echapper(enDate(archiveLe))}. Son authenticité se vérifie sur la page de vérification de l'école, avec le code imprimé ci-dessus.
+Ce document est archivé par ${echapper(nomEcole ?? "")} le ${echapper(enDate(archiveLe))}. Son authenticité se vérifie sur la page de vérification de l'école, avec le code imprimé ci-dessus.
 </p>
 </article>
 </body>

@@ -1,3 +1,4 @@
+// Rôle : contrôler la place disponible et compiler les contraintes avant le calcul.
 import { Groupe } from "../../../models/index.js";
 import { ErreurMetier } from "../../planning/enseignements.js";
 import { aujourdhui } from "../valeurs/lecture.js";
@@ -30,7 +31,7 @@ export const dateDesContraintes = (periode) => {
 };
 
 /** Contexte et phrases, puis les manques de place, chacun avec les numéros des contraintes en cause. */
-const lireEtControler = async ({ probleme, toutes }) => {
+const lireEtControler = async ({ probleme, toutes, avecPreuves = false }) => {
     const contexte = await contexteDuControle(probleme.lecons, toutes);
     const avecPhrases = toutes.map((c) => ({ ...c, phrase: phraseDe(c, contexte.noms) }));
     const manques = controlerPlace({ lecons: probleme.lecons, creneaux: probleme.creneaux, salles: probleme.salles, voeux: probleme.voeux, contraintes: avecPhrases, contexte });
@@ -39,6 +40,15 @@ const lireEtControler = async ({ probleme, toutes }) => {
         avecPhrases,
         manques: manques.map((m) => ({
             ...m,
+            ...(avecPreuves && {
+                libelleCible: m.type === "groupe" ? contexte.noms.get(cleDeNom("groupe", m.id)) : m.id,
+                plages: m.contraintes.map((i) => ({
+                    id: avecPhrases[i].id_contrainte,
+                    cibles: avecPhrases[i].cibles,
+                    parametres: avecPhrases[i].parametres,
+                    phrase: avecPhrases[i].phrase,
+                })),
+            }),
             contraintes: m.contraintes.map((i) => avecPhrases[i].id_contrainte).filter(Boolean),
             contraintes_en_plus: m.contraintes.map((i) => avecPhrases[i].en_plus).filter((x) => x !== undefined),
         })),
@@ -89,7 +99,7 @@ const libellesDes = (lecons, nomsDesCibles, nomsDesGroupes) =>
 export const preparerContraintes = async ({ probleme, periode }) => {
     const toutes = await lireContraintesEnVigueur(dateDesContraintes(periode));
     if (!toutes.length) return { contraintes: [], compilees: [], libelles: new Map() };
-    const { contexte, avecPhrases, manques } = await lireEtControler({ probleme, toutes });
+    const { contexte, avecPhrases, manques } = await lireEtControler({ probleme, toutes, avecPreuves: true });
     if (manques.length) throw new ErreurPlace(manques);
     const classes = await lireClasses();
     const compilees = compilerContraintes({ contraintes: avecPhrases, probleme, contexte: { ...contexte, racineDuGroupe: classes.racineDuGroupe } });

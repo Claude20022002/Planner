@@ -1,3 +1,4 @@
+// Rôle : routes de la préparation (/api/preparation) : lire la préparation du semestre et relancer les calculs selon les droits.
 import express from "express";
 import { getPreparation, postRelancer } from "../controllers/preparationController.js";
 import { authenticateToken } from "../middleware/index.js";

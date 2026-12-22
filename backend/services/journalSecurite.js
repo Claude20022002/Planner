@@ -63,6 +63,18 @@ export const EVENEMENTS = [
     "projet_filiere_acces_refuse",
     "projet_filiere_fichier_depose",
     "projet_filiere_fichier_retire",
+    "projet_filiere_livrables_configures",
+    "projet_filiere_equipe_enregistree",
+    "projet_filiere_equipe_corrigee",
+    "projet_filiere_rendu_depose",
+    "projet_filiere_rendu_papier_atteste",
+    "projet_filiere_rendu_telecharge",
+    // Mon stage (STA-05) : identifiants techniques, jamais le texte ni le nom de fichier
+    "stage_echeance_modifiee",
+    "stage_remise_deposee",
+    "stage_remise_papier_attestee",
+    "stage_remise_telechargee",
+    "stage_message_envoye",
     // Documents vérifiables (DOC-02) : révocation d'un document délivré
     "document_revoque",
     // Rôles et portées (ADM-01)
@@ -71,6 +83,10 @@ export const EVENEMENTS = [
     "role_attribue",
     "role_retire",
     "portee_modifiee",
+    // Assistant de planification (IAG-02, question 8) : des comptes et des repères, jamais le texte d'une demande
+    "assistant_envoi_ia",
+    "assistant_envoi_bloque",
+    "assistant_carte_appliquee",
 ];
 
 const borne = (texte, max) => (texte == null ? null : String(texte).slice(0, max));

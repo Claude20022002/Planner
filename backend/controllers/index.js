@@ -5,6 +5,9 @@
 // User
 export * from "./userController.js";
 
+// Rôles d'un compte (ADM-01, lot b)
+export * from "./rolesCompteController.js";
+
 // Enseignant
 export * from "./enseignantController.js";
 

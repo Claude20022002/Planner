@@ -39,6 +39,20 @@ export const ROLE_A_DATE_FIN = "observateur";
 
 export const TYPES_PORTEE = ["ecole", "filiere", "filiere_niveau", "cycle"];
 
+/**
+ * Catalogue des rôles attribuables et de leurs règles (lot b, écran « Rôles ») : le site ne réécrit
+ * aucune règle de cumul, il grise ce que le serveur refuse et dit pourquoi (RI-34).
+ */
+export const catalogueRoles = () =>
+    ROLES_ATTRIBUABLES.map((code) => ({
+        code,
+        personnel: ROLES_PERSONNEL.includes(code),
+        aPortee: ROLES_A_PORTEE.includes(code),
+        seul: ROLES_SEULS.includes(code),
+        exclusif: ROLES_EXCLUSIFS.filter((couple) => couple.includes(code)).flat().filter((r) => r !== code),
+        dateFin: code === ROLE_A_DATE_FIN,
+    }));
+
 /** Rôles que donne l'ancienne valeur de Users.role (reprise, ancien chemin d'écriture). */
 export const rolesDepuisAncien = (ancien) => {
     if (ancien === "admin") return [...ROLES_PERSONNEL];

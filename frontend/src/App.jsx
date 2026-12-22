@@ -16,6 +16,7 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import PrivateRoute from './components/common/PrivateRoute';
 import { routesEcole } from './routes/RoutesEcole';
+import { routesDocuments } from './routes/RoutesDocuments';
 import VersTableau from './components/espaces/VersTableau';
 import { routesApplications } from './routes/applications';
 import { routesProjection } from './routes/projection';
@@ -39,6 +40,12 @@ const Connexion = lazy(() => import('./pages/Connexion'));
 const Accueil = lazy(() => import('./pages/Accueil'));
 const Annonces = lazy(() => import('./pages/Annonces'));
 const ProjetsFiliere = lazy(() => import('./pages/ProjetsFiliere'));
+const EvaluationsMaquette = lazy(() => import('./pages/EvaluationsMaquette'));
+const EvaluationsParametres = lazy(() => import('./pages/EvaluationsParametres'));
+const EvaluationsGestion = lazy(() => import('./pages/EvaluationsGestion'));
+const EvaluationsJury = lazy(() => import('./pages/EvaluationsJury'));
+const EvaluationsSaisie = lazy(() => import('./pages/EvaluationsSaisie'));
+const MesResultats = lazy(() => import('./pages/MesResultats'));
 // Offres de stage (STA-01) : la liste et le formulaire, puis la fiche partagée sans compte
 const OffresStage = lazy(() => import('./pages/offres-stage/OffresStage'));
 const OffreStagePublique = lazy(() => import('./pages/OffreStagePublique'));
@@ -51,7 +58,6 @@ const MaFicheAncien = lazy(() => import('./pages/anciens/MaFiche'));
 // Conventions de stage (STA-02, lot 1) : le contrat, son tuteur et sa revue
 const Conventions = lazy(() => import('./pages/conventions-stage/Conventions'));
 // Documents vérifiables (DOC-01) : l'émission et le registre, puis la vérification par code, sans compte
-const Documents = lazy(() => import('./pages/Documents'));
 const DocumentsVerifier = lazy(() => import('./pages/DocumentsVerifier'));
 // Suivi du stage (STA-02, lot 2) : page du tuteur, sans compte, par le jeton de la convention
 const SuiviStagePublique = lazy(() => import('./pages/SuiviStagePublique'));
@@ -322,6 +328,16 @@ export default function App() {
               <AppPage><ProjetsFiliere /></AppPage>
             </PrivateRoute>
           } />
+          {[
+            ['/evaluations/maquette/:id?', 'notes.maquette.ecrire', EvaluationsMaquette],
+            ['/evaluations/parametres', 'parametres.modifier', EvaluationsParametres],
+            ['/evaluations/gestion/:id?', 'notes.lire.gestion', EvaluationsGestion],
+            ['/evaluations/jury/:id?', 'notes.lire.gestion', EvaluationsJury],
+            ['/evaluations/saisie/:contexte?/:id?', 'notes.saisir', EvaluationsSaisie],
+            ['/mes-resultats/:id?', 'notes.lire.siennes', MesResultats],
+          ].map(([path, droit, Page]) => (
+            <Route key={path} path={path} element={<PrivateRoute requiredDroit={droit}><AppPage><Page /></AppPage></PrivateRoute>} />
+          ))}
           <Route path="/offres-stage" element={
             <PrivateRoute>
               <AppPage><OffresStage /></AppPage>
@@ -352,12 +368,7 @@ export default function App() {
               <AppPage><Conventions /></AppPage>
             </PrivateRoute>
           } />
-          {/* Documents vérifiables (DOC-01) : l'administration délivre, l'étudiant relit ses documents */}
-          <Route path="/documents" element={
-            <PrivateRoute requiredRole={['admin', 'etudiant']}>
-              <AppPage><Documents /></AppPage>
-            </PrivateRoute>
-          } />
+          {routesDocuments(AppPage)}
           <Route path="/parametres" element={
             <PrivateRoute>
               <AppPage><Parametres /></AppPage>

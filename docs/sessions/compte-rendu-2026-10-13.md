@@ -29,16 +29,16 @@ Rédigé par le groupe A. L'index de toute la documentation est dans [docs/READM
 
 ## 3. Déployer : deux paquets, dans cet ordre
 
-Dans `deploy/vps/paquets/` (non versionné). Le chef de projet les lance ; le serveur est `root@89.167.44.85`.
+Dans `deploy/vps/paquets/` (non versionné). Le chef de projet les lance ; le serveur est `root@serveur`.
 
-**Les commandes `scp` se lancent depuis `plan_B_projet_PACTE` sur le PC ; les autres, sur le serveur, après `ssh root@89.167.44.85`.** Le 11 octobre au soir, une tentative depuis `ClassQuiz`, sans `ssh`, a échoué sans rien toucher.
+**Les commandes `scp` se lancent depuis `plan_B_projet_PACTE` sur le PC ; les autres, sur le serveur, après `ssh root@serveur`.** Le 11 octobre au soir, une tentative depuis `ClassQuiz`, sans `ssh`, a échoué sans rien toucher.
 
 ### 3.1 Le moteur de quiz : `quiz-correctif3`
 
 Correctif de la prise de main, compteur de réponses par partie, route de mise à jour d'un quiz (IA-4). Python seul : ni migration, ni Planner. Remplace `quiz-correctif1` et `2`. Hors des heures de cours (les parties en cours sont coupées).
 
 ```bash
-scp deploy/vps/paquets/quiz-correctif3.tar.gz root@89.167.44.85:/root/
+scp deploy/vps/paquets/quiz-correctif3.tar.gz root@serveur:/root/
 # sur le serveur
 cd /root && tar -xzf quiz-correctif3.tar.gz && bash quiz-correctif3/deploy-vps/appliquer-quiz.sh /root/quiz-correctif3
 ```
@@ -53,7 +53,7 @@ Puis jouer une partie d'essai avec la télécommande : le compteur avance, la qu
 - **Solveur** : la règle des salles (salle à la taille du groupe, même salle pour deux cours qui se suivent) n'est dans aucune image en ligne. Nouvelle image : `hestim-solver-maj30.tar.gz`.
 
 ```bash
-scp deploy/vps/paquets/maj30.tar.gz deploy/vps/paquets/hestim-solver-maj30.tar.gz root@89.167.44.85:/root/
+scp deploy/vps/paquets/maj30.tar.gz deploy/vps/paquets/hestim-solver-maj30.tar.gz root@serveur:/root/
 # sur le serveur
 docker tag claude20022002/hestim-solver:latest claude20022002/hestim-solver:avant-maj30
 gunzip -c /root/hestim-solver-maj30.tar.gz | docker load

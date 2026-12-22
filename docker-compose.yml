@@ -124,6 +124,7 @@ services:
     environment:
       SOLVER_TOKEN: ${SOLVER_TOKEN:?SOLVER_TOKEN requis dans .env.docker}
       SOLVER_MOTEUR: ${SOLVER_MOTEUR:-timefold}
+      SOLVER_DIAGNOSTIC: ${SOLVER_DIAGNOSTIC:-oui}
       JAVA_OPTS: -XX:MaxRAMPercentage=75
     # Calcul gourmand en CPU : borné pour ne pas affamer l'API et la base
     deploy:

@@ -7,6 +7,7 @@ import { notifierNouvelleDemande, notifierPropositionAConfirmer, verifierPlace }
 import { planification } from "../utils/erreursPlanning.js";
 import { repondreErreur } from "../utils/erreurs.js";
 import { LIBELLE_REFUS, demandeComplete, inclusionsDemande, repondreSansCreneau } from "./reportCommun.js";
+import { aDroit } from "../services/habilitations/matrice.js";
 
 /**
  * Demandes de report : l'enseignant demande (le système retient un créneau et une salle libres),
@@ -29,7 +30,7 @@ export const getAllDemandesReport = asyncHandler(async (req, res) => {
 export const getDemandeReportById = asyncHandler(async (req, res) => {
     const demande = await demandeComplete(req.params.id);
     const isOwner = demande?.id_user_enseignant === req.user.id_user;
-    if (!demande || (req.user.role !== "admin" && !isOwner)) {
+    if (!demande || (!aDroit(req.user, "changements.traiter") && !isOwner)) {
         return res.status(404).json({ message: "Demande de report non trouvée" });
     }
     res.json(demande);
@@ -41,18 +42,18 @@ const EDITABLE_FIELDS = ["motif", "nouvelle_date", "id_creneau_nouveau"];
 
 /**
  * Charge une demande modifiable par l'utilisateur courant :
- * l'admin peut tout gérer, un enseignant seulement ses demandes encore en attente.
+ * le secrétariat peut tout gérer, un enseignant seulement ses demandes encore en attente.
  * Envoie la réponse d'erreur et renvoie null si l'accès est refusé.
  */
 const loadEditableDemande = async (req, res) => {
     const demande = await DemandeReport.findByPk(req.params.id);
-    const isAdmin = req.user.role === "admin";
+    const traiteLesAutres = aDroit(req.user, "changements.demandes_autrui");
 
-    if (!demande || (!isAdmin && demande.id_user_enseignant !== req.user.id_user)) {
+    if (!demande || (!traiteLesAutres && demande.id_user_enseignant !== req.user.id_user)) {
         res.status(404).json({ message: "Demande de report non trouvée" });
         return null;
     }
-    if (!isAdmin && demande.statut_demande !== "en_attente") {
+    if (!traiteLesAutres && demande.statut_demande !== "en_attente") {
         res.status(400).json({
             message: "Demande déjà traitée",
             error: "Une demande validée ou refusée ne peut plus être modifiée",
@@ -86,8 +87,7 @@ export const createDemandeReport = planification(async (req, res) => {
     }
 
     // L'enseignant et le statut sont déterminés par le serveur, jamais par le client
-    const isAdmin = req.user.role === "admin";
-    if (!isAdmin && affectation.id_user_enseignant !== req.user.id_user) {
+    if (!aDroit(req.user, "changements.demandes_autrui") && affectation.id_user_enseignant !== req.user.id_user) {
         return res.status(403).json({
             message: "Accès interdit",
             error: "Vous ne pouvez demander le report que de vos propres séances",

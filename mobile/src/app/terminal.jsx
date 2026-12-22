@@ -1,43 +1,38 @@
+// Rôle : jeu Terminal Linux sur téléphone, défi en haut et console sombre en bas.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import Check from 'lucide-react-native/icons/check';
 import Ecran from '../board/Ecran';
 import { useAuth } from '../auth/AuthContext';
 import { chargerAccueilJeux, chargerProgressionJeu, enregistrerReussite } from '../api/donnees';
+import BandeTerminal from '../jeux/BandeTerminal';
 import Personnage from '../jeux/Personnage';
 import { INDICES_MAX, NIVEAU_REPONSE, PartieTerminal, defisLinux, pointsPour } from '../../../shared/terminal/jeu.js';
-import { CIBLE_TACTILE, creerStyles, espace, THEMES, useTheme } from '../theme';
+import { THEMES, useTheme } from '../theme';
+import Appui from '../ui/Appui';
+import BoutonEntete from '../ui/BoutonEntete';
+import EtatLecture from '../ui/EtatLecture';
+import Icone from '../ui/Icone';
 
 const CODE = 'terminal-linux';
 const MONO = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' });
-
-/** Touches de raccourci sous le terminal : Tab, caractères difficiles à taper, dernière commande */
-const TOUCHES = [
-  { libelle: 'Tab', action: 'tab' },
-  { libelle: '|', texte: ' | ' },
-  { libelle: '>', texte: ' > ' },
-  { libelle: '~', texte: '~' },
-  { libelle: '/', texte: '/' },
-  { libelle: '↑', action: 'derniere' },
-];
+const NUIT = THEMES.sombre.couleurs;
 
 /** État d'une partie : remis à zéro quand le défi ou l'essai change (clé de la partie) */
 const partieNeuve = (cle) => ({ cle, lignes: [], saisie: '', indices: 0, retour: null });
 
 /**
- * Jeu « Terminal Linux » sur téléphone : le défi en haut, le terminal simulé dessous (même moteur
- * que le web, shared/terminal). L'objectif est vérifié après chaque commande ; Planner rejoue la
- * partie avant d'enregistrer la réussite. Raccourcis en bas du terminal pour Tab et les
- * caractères difficiles à taper sur un clavier de téléphone (| > ~ /). Le terminal reste sombre
- * dans tous les thèmes ; une réussite fait sauter le personnage du joueur (sans son).
+ * Le défi en haut, le terminal simulé dessous (même moteur que le web). L'objectif est vérifié
+ * après chaque commande. Le terminal reste sombre dans tous les thèmes ; une réussite fait
+ * apparaître le personnage du joueur, une seule fois.
  */
 export default function Terminal() {
-  const { couleurs } = useTheme();
-  const styles = useStyles();
+  const { couleurs, scene } = useTheme();
   const marges = useSafeAreaInsets();
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -46,6 +41,8 @@ export default function Terminal() {
   const langue = i18n.language;
   const defis = useMemo(() => defisLinux(langue), [langue]);
   const [reussis, setReussis] = useState(() => new Map());
+  const [progression, setProgression] = useState(null);
+  const [essaiProgression, setEssaiProgression] = useState(0);
   const [avatar, setAvatar] = useState(null);
   const [choisi, setChoisi] = useState(typeof demande === 'string' ? demande : null);
   const courantId = defis.some((d) => d.id === choisi) ? choisi : (defis.find((d) => !reussis.has(d.id)) ?? defis[0]).id;
@@ -67,17 +64,19 @@ export default function Terminal() {
 
   useEffect(() => {
     chargerProgressionJeu(CODE)
-      .then((p) => setReussis(new Map((p?.defis ?? []).map((d) => [d.id, d]))))
-      .catch(() => {});
+      .then((p) => {
+        setReussis(new Map((p?.defis ?? []).map((d) => [d.id, d])));
+        setProgression('ok');
+      })
+      .catch(() => setProgression('echec'));
     chargerAccueilJeux()
       .then((a) => setAvatar(a?.profil?.avatar ?? null))
       .catch(() => {});
-  }, []);
+  }, [essaiProgression]);
 
   const executer = async () => {
     const ligne = saisie;
     if (!ligne.trim()) return majPartie({ saisie: '' });
-    // Invite d'avant la commande (cd la change)
     const invite = partie.invite;
     const r = partie.executer(ligne);
     const sorties = [];
@@ -85,8 +84,6 @@ export default function Terminal() {
     if (r.sortie) sorties.push({ type: 'sortie', texte: r.sortie.replace(/\n$/, '') });
     majPartie((e) => ({ saisie: '', lignes: r.effacer ? sorties : [...e.lignes, { type: 'commande', invite, texte: ligne }, ...sorties].slice(-300) }));
     if (retour?.ok || !partie.verifier().ok) return undefined;
-    // Le défi courant est « le premier non réussi » tant qu'aucun n'est choisi : on le fige, sinon
-    // l'écran passerait au suivant dès la réussite sans montrer le personnage et les points
     if (!choisi) setChoisi(defi.id);
     let points = reussis.get(defi.id)?.points ?? pointsPour(defi.xp, indices);
     if (!reussis.has(defi.id)) {
@@ -119,158 +116,88 @@ export default function Terminal() {
 
   const suivant = defis[index + 1];
   const fermer = (
-    <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={styles.icone} accessibilityRole="button" accessibilityLabel={t('app.commun.retour')}>
-      <MaterialCommunityIcons name="arrow-left" size={24} color={couleurs.surCadre} />
-    </Pressable>
+    <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
   );
 
   return (
-    <Ecran titre={t('app.terminal.titre')} droite={fermer} espaces={false}>
+    <Ecran titre={t('app.terminal.titre')} retour={fermer} espaces={false}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        {/* Parcours : un défi par pastille, réussis marqués d'une lampe */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.parcours} contentContainerStyle={{ paddingHorizontal: 12, gap: 8 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="grow-0 border-b border-filet py-2" contentContainerStyle={{ paddingHorizontal: 12, gap: 8 }}>
           {defis.map((d, i) => {
             const actif = d.id === courantId;
             return (
-              <Pressable key={d.id} onPress={() => setChoisi(d.id)} style={[styles.pastille, actif && styles.pastilleActive]} accessibilityRole="button" accessibilityState={{ selected: actif }} accessibilityLabel={`${i + 1}. ${d.titre}${reussis.has(d.id) ? `, ${t('app.terminal.reussi')}` : ''}`}>
-                <View style={[styles.lampe, reussis.has(d.id) && { backgroundColor: couleurs.enCours, borderColor: couleurs.enCours }]} />
-                <Text style={[styles.pastilleTexte, actif && styles.pastilleTexteActif]}>{i + 1}</Text>
-              </Pressable>
+              <Appui key={d.id} onPress={() => setChoisi(d.id)} className={`h-12 min-w-12 flex-row items-center justify-center gap-1 rounded-commande border px-2 ${actif ? 'border-accent bg-cellule' : 'border-filet'}`} accessibilityRole="button" accessibilityState={{ selected: actif }} accessibilityLabel={`${i + 1}. ${d.titre}${reussis.has(d.id) ? `, ${t('app.terminal.reussi')}` : ''}`}>
+                {reussis.has(d.id) ? <Icone de={Check} taille={16} couleur={couleurs.accent} /> : null}
+                <Text className={`font-gras text-base ${actif ? 'text-lettre' : 'text-lettre-attenuee'}`}>{i + 1}</Text>
+              </Appui>
             );
           })}
         </ScrollView>
 
-        <ScrollView style={styles.defi} contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
-          <Text style={styles.niveau}>
-            {t('app.terminal.niveau', { n: defi.niveau })} · {defi.niveauNom}
-            {defi.boss ? ` · ${t('app.terminal.boss')}` : ''}
-          </Text>
-          <Text style={styles.titre} accessibilityRole="header">{defi.titre}</Text>
-          <Text style={styles.texte}>{defi.explication}</Text>
-          <Text style={styles.objectif}>{defi.objectif}</Text>
-          {defi.indices.slice(0, Math.min(indices, INDICES_MAX)).map((indice, i) => (
-            <Text key={i} style={styles.indice}>{`${i + 1}. ${indice}`}</Text>
-          ))}
-          {indices >= NIVEAU_REPONSE ? <Text style={styles.solution}>{defi.solution}</Text> : null}
+        <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
+          <View className="gap-1 p-4">
+            <Text className="font-texte text-sm text-lettre-attenuee">{t('app.terminal.niveau', { n: defi.niveau })}, {defi.niveauNom}</Text>
+            {defi.boss ? <Text className="font-demi text-sm text-lettre">{t('app.terminal.boss')}</Text> : null}
+            <Text className="font-gras text-lg text-lettre" accessibilityRole="header">{defi.titre}</Text>
+            {progression === 'echec' ? (
+              <EtatLecture compact etat="echec" phrase={t('app.terminal.progression')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => setEssaiProgression((n) => n + 1)} />
+            ) : null}
+            <Text className="font-texte text-base leading-6 text-lettre-attenuee">{defi.explication}</Text>
+            <Text className="rounded-petit bg-accent/10 px-2 font-demi text-base leading-6 text-lettre">{defi.objectif}</Text>
+            {defi.indices.slice(0, Math.min(indices, INDICES_MAX)).map((indice, i) => (
+              <Text key={i} className="font-texte text-sm text-lettre-attenuee">{`${i + 1}. ${indice}`}</Text>
+            ))}
+            {indices >= NIVEAU_REPONSE ? (
+              <Text className="mt-1 rounded-petit p-2" style={{ color: NUIT.lettre, fontFamily: MONO, fontSize: 14, backgroundColor: NUIT.cellule }}>{defi.solution}</Text>
+            ) : null}
 
-          {/* Réussite : le personnage du joueur saute, les points s'affichent */}
-          {retour?.ok ? (
-            <Animated.View entering={ZoomIn.springify().damping(14)} style={styles.victoire} accessibilityLiveRegion="polite" accessible accessibilityLabel={t('app.terminal.reussite', { points: retour.points })}>
-              <Personnage avatar={avatar} idUser={utilisateur?.id_user} taille={56} anime />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.victoireTitre}>{t('app.terminal.bravo')}</Text>
-                <Text style={styles.victoirePoints}>{t('app.terminal.plusPoints', { points: retour.points })}</Text>
-              </View>
-            </Animated.View>
-          ) : null}
-          {retour && !retour.ok ? <Text style={styles.echec}>{retour.message}</Text> : null}
+            {retour?.ok ? (
+              <Animated.View entering={ZoomIn.springify().damping(14)} className="mt-2 flex-row items-center gap-3 rounded-carte p-3" style={{ backgroundColor: scene.ciel }} accessibilityLiveRegion="polite" accessible accessibilityLabel={t('app.terminal.reussite', { points: retour.points })}>
+                <Personnage avatar={avatar} idUser={utilisateur?.id_user} taille={56} anime />
+                <View className="flex-1">
+                  <Text className="font-gras text-lg" style={{ color: scene.texte }}>{t('app.terminal.bravo')}</Text>
+                  <Text className="font-texte text-base" style={{ color: scene.texteAttenue }}>{t('app.terminal.plusPoints', { points: retour.points })}</Text>
+                </View>
+              </Animated.View>
+            ) : null}
+            {retour && !retour.ok ? <Text className="mt-2 font-texte text-sm text-lettre">{retour.message}</Text> : null}
 
-          <View style={styles.actions}>
-            {retour?.ok && suivant ? (
-              <Bouton plein onPress={() => setChoisi(suivant.id)}>{t('app.terminal.suivant')}</Bouton>
-            ) : (
-              <Bouton plein onPress={verifier}>{t('app.terminal.verifier')}</Bouton>
-            )}
-            {!retour?.ok && indices < INDICES_MAX ? <Bouton onPress={() => majPartie((e) => ({ indices: e.indices + 1 }))}>{t('app.terminal.indice', { n: indices + 1, total: INDICES_MAX })}</Bouton> : null}
-            {!retour?.ok && indices === INDICES_MAX ? <Bouton onPress={() => majPartie({ indices: NIVEAU_REPONSE })}>{t('app.terminal.reponse')}</Bouton> : null}
-            <Bouton onPress={() => setEssai((n) => n + 1)}>{t('app.terminal.recommencer')}</Bouton>
+            <View className="mt-2 flex-row flex-wrap gap-2">
+              {retour?.ok && suivant ? (
+                <Bouton plein onPress={() => setChoisi(suivant.id)}>{t('app.terminal.suivant')}</Bouton>
+              ) : (
+                <Bouton plein onPress={verifier}>{t('app.terminal.verifier')}</Bouton>
+              )}
+              {!retour?.ok && indices < INDICES_MAX ? <Bouton onPress={() => majPartie((e) => ({ indices: e.indices + 1 }))}>{t('app.terminal.indice', { n: indices + 1, total: INDICES_MAX })}</Bouton> : null}
+              {!retour?.ok && indices === INDICES_MAX ? <Bouton onPress={() => majPartie({ indices: NIVEAU_REPONSE })}>{t('app.terminal.reponse')}</Bouton> : null}
+              <Bouton onPress={() => setEssai((n) => n + 1)}>{t('app.terminal.recommencer')}</Bouton>
+            </View>
           </View>
         </ScrollView>
 
-        {/* Terminal */}
-        {/* Les touches restent au-dessus de la barre de navigation du téléphone */}
-        <View style={[styles.cadre, { paddingBottom: marges.bottom + 6 }]}>
-          <ScrollView ref={ecran} style={styles.terminal} onContentSizeChange={() => ecran.current?.scrollToEnd({ animated: false })} keyboardShouldPersistTaps="handled" accessibilityLiveRegion="polite">
-            {lignes.map((l, i) => (
-              <Text key={i} style={[styles.mono, l.type === 'erreur' && styles.monoErreur]} selectable>
-                {l.type === 'commande' ? <Text style={styles.monoInvite}>{`${l.invite} `}</Text> : null}
-                {l.texte}
-              </Text>
-            ))}
-            <View style={styles.saisie}>
-              <Text style={[styles.mono, styles.monoInvite]} numberOfLines={1}>{partie.invite}</Text>
-              <TextInput
-                ref={champ}
-                value={saisie}
-                onChangeText={(valeur) => majPartie({ saisie: valeur })}
-                onSubmitEditing={executer}
-                submitBehavior="submit"
-                returnKeyType="send"
-                autoCapitalize="none"
-                autoCorrect={false}
-                spellCheck={false}
-                style={[styles.mono, styles.champ]}
-                selectionColor={couleurs.reporte}
-                accessibilityLabel={t('app.terminal.saisie')}
-              />
-            </View>
-          </ScrollView>
-          <View style={styles.touches}>
-            {TOUCHES.map((touche) => (
-              <Pressable key={touche.libelle} onPress={() => toucher(touche)} style={styles.touche} accessibilityRole="button" accessibilityLabel={touche.action === 'derniere' ? t('app.terminal.derniere') : touche.libelle}>
-                <Text style={styles.toucheTexte}>{touche.libelle}</Text>
-              </Pressable>
-            ))}
-          </View>
-        </View>
+        <BandeTerminal
+          lignes={lignes}
+          invite={partie.invite}
+          saisie={saisie}
+          onSaisie={(valeur) => majPartie({ saisie: valeur })}
+          onExecuter={executer}
+          champ={champ}
+          ecran={ecran}
+          onTouche={toucher}
+          margeBas={marges.bottom}
+          selection={NUIT.accent}
+          libelleSaisie={t('app.terminal.saisie')}
+          libelleDerniere={t('app.terminal.derniere')}
+        />
       </KeyboardAvoidingView>
     </Ecran>
   );
 }
 
 function Bouton({ plein = false, onPress, children }) {
-  const styles = useStyles();
   return (
-    <Pressable onPress={onPress} style={plein ? styles.plein : styles.contour} accessibilityRole="button">
-      <Text style={plein ? styles.pleinTexte : styles.contourTexte}>{children}</Text>
-    </Pressable>
+    <Appui onPress={onPress} accessibilityRole="button" className={plein ? 'min-h-12 justify-center rounded-petit bg-accent px-4' : 'min-h-12 justify-center rounded-commande border border-filet px-3'}>
+      <Text className={plein ? 'font-gras text-base text-sur-accent' : 'font-texte text-sm text-lettre'}>{children}</Text>
+    </Appui>
   );
 }
-
-const useStyles = creerStyles((t) => {
-  // Le terminal garde les couleurs du thème sombre, quel que soit le mode
-  const nuit = THEMES.sombre.couleurs;
-  return {
-    icone: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
-    parcours: { flexGrow: 0, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.couleurs.filet },
-    pastille: { minWidth: CIBLE_TACTILE, height: 40, borderRadius: t.rayons.sm, borderWidth: 1, borderColor: t.couleurs.filet, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 8 },
-    pastilleActive: { borderColor: t.couleurs.accent, backgroundColor: t.couleurs.cellule },
-    pastilleTexte: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneauGras, fontSize: 15 },
-    pastilleTexteActif: { color: t.couleurs.lettre },
-    lampe: { width: 8, height: 8, borderRadius: 4, borderWidth: 1, borderColor: t.couleurs.filet },
-    defi: { flex: 1 },
-    niveau: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.panneauGras, fontSize: 12, letterSpacing: espace(t, 1.6), textTransform: t.capitales },
-    titre: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 20, letterSpacing: espace(t, 0.6), textTransform: t.capitales, marginTop: 4 },
-    texte: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 15, lineHeight: 22, marginTop: 6 },
-    objectif: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15, lineHeight: 22, marginTop: 10, paddingLeft: 10, borderLeftWidth: 3, borderLeftColor: t.couleurs.accent },
-    indice: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 14, marginTop: 6 },
-    solution: { color: nuit.lettre, fontFamily: MONO, fontSize: 14, marginTop: 8, padding: 10, backgroundColor: nuit.cellule, borderRadius: t.rayons.sm },
-    echec: { color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 14, marginTop: 10 },
-    victoire: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 12,
-      marginTop: 14,
-      padding: 12,
-      borderRadius: t.rayons.md,
-      backgroundColor: t.scene.ciel,
-    },
-    victoireTitre: { color: t.scene.texte, fontFamily: t.polices.panneauGras, fontSize: 20, textTransform: t.capitales, letterSpacing: espace(t, 1) },
-    victoirePoints: { color: t.scene.texteAttenue, fontFamily: t.polices.panneau, fontSize: 16, fontVariant: ['tabular-nums'] },
-    actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
-    plein: { minHeight: CIBLE_TACTILE, paddingHorizontal: 16, justifyContent: 'center', borderRadius: t.rayons.sm, backgroundColor: t.couleurs.accent },
-    pleinTexte: { color: t.couleurs.surAccent, fontFamily: t.polices.panneauGras, fontSize: 15, letterSpacing: espace(t, 1), textTransform: t.capitales },
-    contour: { minHeight: CIBLE_TACTILE, paddingHorizontal: 12, justifyContent: 'center', borderRadius: t.rayons.sm, borderWidth: 1, borderColor: t.couleurs.filet },
-    contourTexte: { color: t.couleurs.lettre, fontFamily: t.polices.panneau, fontSize: 14, letterSpacing: espace(t, 0.8), textTransform: t.capitales },
-    cadre: { backgroundColor: nuit.cellule, padding: 6 },
-    terminal: { height: 220, backgroundColor: nuit.fond, borderRadius: t.rayons.xs + 2, paddingHorizontal: 10, paddingVertical: 8 },
-    mono: { color: nuit.lettre, fontFamily: MONO, fontSize: 13, lineHeight: 19 },
-    monoInvite: { color: nuit.lettreAttenuee },
-    monoErreur: { color: nuit.lettreAttenuee, fontStyle: 'italic' },
-    saisie: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    champ: { flex: 1, padding: 0, minHeight: 32 },
-    touches: { flexDirection: 'row', gap: 6, paddingTop: 6 },
-    touche: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: t.rayons.sm, backgroundColor: nuit.cellule },
-    toucheTexte: { color: nuit.lettre, fontFamily: MONO, fontSize: 15 },
-  };
-});

@@ -1,3 +1,4 @@
+// Rôle : routes des justificatifs (/api/justificatifs) : déposer, lire, retirer et décider des absences selon les droits.
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { exigerDroit } from "../middleware/habilitationMiddleware.js";
