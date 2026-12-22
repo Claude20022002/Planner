@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | D, application mobile (MOB-21, retours de la démo du 22 déc.) |
 | Dossier de travail | `..\travaux-planner\mob-21-a5` |
-| Dernier commit | voir `git log -1` après le commit de cette fiche |
+| Dernier commit | `55049bfd` |
 
 ## Objectif de la session
 
