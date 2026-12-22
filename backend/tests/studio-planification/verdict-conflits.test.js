@@ -1,7 +1,8 @@
 /**
  * Parité du module partagé `shared/planning/verdict` avec `validerAffectation` (EDT-09, étape 1) :
  * sur les scénarios de la caractérisation, le module rend les mêmes violations de conflit (codes,
- * références, ordre), sans message ; il ne lit aucune base et ne modifie pas le jeu reçu.
+ * références, ordre), sans message ; ses `faits` désignent la séance ou l'occupation en cause ; il
+ * ne lit aucune base et ne modifie pas le jeu reçu.
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -27,7 +28,11 @@ describe("parité avec validerAffectation", () => {
     test.each(Object.keys(SCENARIOS))("scénario %s : mêmes violations de conflit", async (nom) => {
         const scenario = SCENARIOS[nom];
         const { violations } = evaluerSurJeu(jeuPour(scenario), candidatPour(scenario));
-        expect(violations).toEqual(await conflitsServeur(scenario));
+        expect(violations.map(({ faits, ...reste }) => reste)).toEqual(await conflitsServeur(scenario));
+        for (const { faits, id_affectation, id_occupation } of violations) {
+            if (id_affectation !== undefined) expect(faits.seance.id_affectation).toBe(id_affectation);
+            else expect(faits.occupation.id).toBe(id_occupation);
+        }
     });
 
     test("les statuts qui occupent un créneau sont ceux du serveur", () => {

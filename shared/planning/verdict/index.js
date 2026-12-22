@@ -1,14 +1,17 @@
 /**
  * Verdict du studio de planification (EDT-09) : un seul évaluateur pour le navigateur et le serveur.
- * Il lit un jeu de données (jamais la base) et rend les violations avec les codes de
- * `validerAffectation`. Étape 1 : les trois conflits que le studio réajuste ; les autres codes
- * suivent, puis `validerAffectation` appellera ce module (refonte après la fusion d'EDT-03).
+ * Il ne lit jamais la base. `evaluerRegles` rend toutes les violations de `validerAffectation`,
+ * qui l'appelle après ses lectures ; `evaluer` rend, sur un jeu de la semaine indexé, les conflits
+ * que le studio réajuste au survol. Les textes ne sont pas ici (catalogue d'EDT-03, messages du serveur).
  */
 import { indexerJeu } from "./jeu.js";
-import { conflitsDeLaSeance, CODES_CONFLIT } from "./conflits.js";
+import { conflitsDeLaSeance, conflitsSur, CODES_CONFLIT } from "./conflits.js";
 
-export { indexerJeu, STATUTS_ACTIFS, seChevauchent, minutes } from "./jeu.js";
-export { conflitsDeLaSeance, CODES_CONFLIT };
+export { indexerJeu, STATUTS_ACTIFS, seChevauchent, minutes, duree, jourDe } from "./jeu.js";
+export { conflitsDeLaSeance, conflitsSur, CODES_CONFLIT };
+export { evaluerRegles } from "./regles.js";
+export { evenementConcerne, anneeDuNiveau } from "./calendrier.js";
+export { pairesDeTrajet } from "./charges.js";
 
 /** Verdict d'une pose : « possible » sans violation, « possible_mais » si rien ne bloque, sinon « impossible ». */
 export const verdictDe = (violations) => {

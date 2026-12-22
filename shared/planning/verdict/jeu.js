@@ -21,6 +21,11 @@ export const minutes = (heure) => {
     return h * 60 + (m || 0);
 };
 export const seChevauchent = (a, b) => minutes(a.heure_debut) < minutes(b.heure_fin) && minutes(b.heure_debut) < minutes(a.heure_fin);
+export const duree = (plage) => minutes(plage.heure_fin) - minutes(plage.heure_debut);
+
+const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+/** Jour de la semaine d'une date « AAAA-MM-JJ » (« lundi »). */
+export const jourDe = (date) => JOURS[new Date(`${date}T12:00:00Z`).getUTCDay()];
 
 const parCle = (liste, cle) => new Map((liste ?? []).map((x) => [x[cle], x]));
 const grouperPar = (liste, cle) => {
