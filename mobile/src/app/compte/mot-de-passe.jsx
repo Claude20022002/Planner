@@ -62,36 +62,36 @@ export default function MotDePasseCompte() {
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }} keyboardShouldPersistTaps="handled">
           <View className="px-4 pt-2">
-          <ChampMotDePasse
-            libelle={t('app.compte.motDePasseActuel')}
-            erreur={manques.actuel}
-            value={actuel}
-            onChangeText={(v) => { setActuel(v); setManques((m) => ({ ...m, actuel: '' })); }}
-            autoComplete="current-password"
-            textContentType="password"
-          />
-          <ChampMotDePasse
-            libelle={t('app.motDePasse.nouveau')}
-            aide={t('app.motDePasse.regles')}
-            erreur={manques.nouveau}
-            value={nouveau}
-            onChangeText={(v) => { setNouveau(v); setManques((m) => ({ ...m, nouveau: '', confirmation: '' })); }}
-            autoComplete="new-password"
-            textContentType="newPassword"
-          />
-          <ChampMotDePasse
-            libelle={t('app.motDePasse.confirmation')}
-            erreur={manques.confirmation}
-            value={confirmation}
-            onChangeText={(v) => { setConfirmation(v); setManques((m) => ({ ...m, confirmation: '' })); }}
-            onBlur={verifierConfirmation}
-            autoComplete="new-password"
-            textContentType="newPassword"
-            returnKeyType="go"
-            onSubmitEditing={valider}
-          />
-          <Message texte={erreur} erreur />
-          <Bouton titre={t('app.motDePasse.valider')} onPress={valider} envoi={envoi} />
+            <ChampMotDePasse
+              libelle={t('app.compte.motDePasseActuel')}
+              erreur={manques.actuel}
+              value={actuel}
+              onChangeText={(v) => { setActuel(v); setManques((m) => ({ ...m, actuel: '' })); }}
+              autoComplete="current-password"
+              textContentType="password"
+            />
+            <ChampMotDePasse
+              libelle={t('app.motDePasse.nouveau')}
+              aide={t('app.motDePasse.regles')}
+              erreur={manques.nouveau}
+              value={nouveau}
+              onChangeText={(v) => { setNouveau(v); setManques((m) => ({ ...m, nouveau: '', confirmation: '' })); }}
+              autoComplete="new-password"
+              textContentType="newPassword"
+            />
+            <ChampMotDePasse
+              libelle={t('app.motDePasse.confirmation')}
+              erreur={manques.confirmation}
+              value={confirmation}
+              onChangeText={(v) => { setConfirmation(v); setManques((m) => ({ ...m, confirmation: '' })); }}
+              onBlur={verifierConfirmation}
+              autoComplete="new-password"
+              textContentType="newPassword"
+              returnKeyType="go"
+              onSubmitEditing={valider}
+            />
+            <Message texte={erreur} erreur />
+            <Bouton titre={t('app.motDePasse.valider')} onPress={valider} envoi={envoi} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

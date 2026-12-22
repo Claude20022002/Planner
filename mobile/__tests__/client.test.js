@@ -101,3 +101,12 @@ test('sans installation, aucun appel ne part', async () => {
   await expect(client.planner('/auth/me')).rejects.toMatchObject({ code: 'CONFIG_HTTP' });
   expect(fetch).not.toHaveBeenCalled();
 });
+
+test("des jetons passés d'une autre origine partent sans en-tête Authorization", async () => {
+  fetch.mockResolvedValueOnce(reponse(200, { ok: true }));
+  const jetonsEcole = { acces: 'acces-1', renouvellement: 'renouv-1', origine: 'https://planner.test' };
+  require('../src/config').definirOrigine('https://autre.test');
+  await client.planner('/auth/logout', { method: 'POST', body: { refresh_token: 'renouv-1' }, jetons: jetonsEcole });
+  expect(fetch.mock.calls[0][0]).toBe('https://autre.test/api/auth/logout');
+  expect(fetch.mock.calls[0][1].headers.Authorization).toBeUndefined();
+});

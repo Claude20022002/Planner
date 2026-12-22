@@ -68,9 +68,12 @@ export const entetesAuthentifies = () => ({ 'X-Client': 'mobile', ...(jetonsSurs
 
 const appeler = async (url, { method = 'GET', body, auth = true, delaiMs = DELAI_MS, jetons: jetonsAppel } = {}) => {
   if (!configurationSure()) throw new ErreurApi(0, 'Configuration non sécurisée', 'CONFIG_HTTP');
-  // Jetons passés : la déconnexion les a lus avant d'effacer la session
-  const surs = jetonsAppel !== undefined ? jetonsAppel : jetonsSurs();
   const appareil = url.startsWith(`${apiPlanner()}/`) ? await identifiantInstallation() : null;
+  // Jetons passés : la déconnexion les a lus avant d'effacer la session.
+  // Ils ne partent que si leur origine est encore celle de l'installation courante.
+  const surs = jetonsAppel !== undefined
+    ? (jetonsAppel?.origine === origine() ? jetonsAppel : null)
+    : jetonsSurs();
   const controleur = new AbortController();
   const minuterie = setTimeout(() => controleur.abort(), delaiMs);
   try {

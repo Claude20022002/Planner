@@ -10,6 +10,7 @@
 - **Écrans** :
   - onglets `index` (Aujourd’hui), `semaine` (Planning), `scan`, `etudes`, `ressources` ; `compte`, `bibliotheque` et les activités (`jeux`) sont des pages de la pile, la dernière joignable par une notification de quiz (un onglet caché n’est plus joignable en expo-router 58) ;
   - écrans `connexion` (avec le code de double authentification), `changer-mot-de-passe`, `mot-de-passe-oublie`, `reinitialiser-mot-de-passe` (MOB-11), `alertes`, `annonce`, `cours`, `devoir`, `document`, `idee`, `module`, `partie`, `quiz`, `quiz-direct`, `jeu-direct`, `resultats`, `scanner`, `telephone`, `terminal`, `stage/partager`, `stage/moi`, `stage/anciens`.
+  - écran `compte/mot-de-passe` : un compte connecté change son mot de passe depuis le Compte. La déconnexion passe tout de suite à déconnecté, sans attendre le serveur.
   - la fiche `document` lit aussi un document de la Bibliothèque de Planner quand l'adresse porte `bibliotheque=<uid>` : le poids vient de la vue, le lien de `…/telechargement`, puis la reprise déjà en place (N3).
   - l'écran Absences montre le taux de présence, les absences par cours et par semaine, chacun avec son chiffre en texte. La route ne donne pas le statut justifié.
   - le temps jusqu'au campus suivant est masqué (`TRAJET_ACTIF` faux dans `etudes/trajet.js`) : la ligne ne s'affiche pas et n'appelle pas le réseau.
