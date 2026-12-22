@@ -9,7 +9,8 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { STATUTS_ACTIFS as STATUTS_SERVEUR, validerAffectation } from "../../services/planning/affectationRules.js";
 import { ancetres, descendants } from "../../services/planning/groupes.js";
-import { CODES_CONFLIT, STATUTS_ACTIFS, evaluer, evaluerSurJeu, indexerJeu, verdictDe } from "../../../shared/planning/verdict/index.js";
+import { anneeDepuisNiveau } from "../../config/referentiel.js";
+import { anneeDuNiveau, CODES_CONFLIT, STATUTS_ACTIFS, evaluer, evaluerSurJeu, indexerJeu, verdictDe } from "../../../shared/planning/verdict/index.js";
 import { GROUPES, SCENARIOS, cachePour, candidatPour, jeuPour, seancePour } from "./scenarios-conflits.js";
 
 const DOSSIER_MODULE = fileURLToPath(new URL("../../../shared/planning/verdict/", import.meta.url));
@@ -85,6 +86,12 @@ describe("le module seul", () => {
     test("verdictDe : un avertissement seul donne « possible, mais »", () => {
         expect(verdictDe([{ code: "voeu_eviter", bloquant: false }])).toBe("possible_mais");
         expect(verdictDe([{ code: "voeu_eviter", bloquant: false }, { code: "conflit_salle", bloquant: true }])).toBe("impossible");
+    });
+
+    test("l'année d'un niveau est celle du serveur (événements de portée « niveau »)", () => {
+        for (const niveau of ["L1", "L2", "M1", "3e année", "Licence", "", null, undefined, "S7"]) {
+            expect(anneeDuNiveau(niveau)).toBe(anneeDepuisNiveau(niveau));
+        }
     });
 
     test("aucune lecture de base : le module n'importe que ses propres fichiers", () => {
