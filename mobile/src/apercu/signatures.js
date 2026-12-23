@@ -24,11 +24,17 @@ export const modeDe = (nature) => {
   return null;
 };
 
-/** Même choix à partir du type annoncé, avant d'avoir lu le fichier. */
+/** Même choix à partir du type annoncé, avant d'avoir lu le fichier. Égalité stricte pour PDF et images. */
 export const modeDuType = (mime) => {
-  const m = String(mime ?? '').toLowerCase();
-  if (m.includes('pdf')) return 'pdf';
-  if (m.startsWith('image/png') || m.startsWith('image/jpeg') || m.startsWith('image/webp') || m === 'image/jpg') return 'image';
+  const m = String(mime ?? '').split(';')[0].trim().toLowerCase();
+  if (m === 'application/pdf') return 'pdf';
+  if (m === 'image/png' || m === 'image/jpeg' || m === 'image/jpg' || m === 'image/webp') return 'image';
+  if (
+    m === 'application/msword'
+    || m === 'application/vnd.ms-powerpoint'
+    || m === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    || m === 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+  ) return 'externe';
   return 'externe';
 };
 
