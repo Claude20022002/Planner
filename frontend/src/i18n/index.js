@@ -77,6 +77,9 @@ import devoirsFichierFr from './devoirsFichier.fr.js';
 import devoirsFichierEn from './devoirsFichier.en.js';
 import justificatifsFr from './justificatifs.fr.js';
 import justificatifsEn from './justificatifs.en.js';
+import ficheEnseignantFr from './ficheEnseignant.fr.js';
+import ficheEnseignantEn from './ficheEnseignant.en.js';
+import ficheEnseignantAr from './ficheEnseignant.ar.js';
 import justificatifsAr from './justificatifs.ar.js';
 import offresStageFr from './offresStage.fr.js';
 import offresStageEn from './offresStage.en.js';
@@ -137,6 +140,7 @@ i18n.use(initReactI18next).init({
             tableauDeBord: tableauDeBordFr,
             devoirsFichier: devoirsFichierFr,
             justificatifs: justificatifsFr,
+            ficheEnseignant: ficheEnseignantFr,
             appelHorsLigne: appelHorsLigneFr,
             offresStage: offresStageFr,
             simulations: simulationsFr,
@@ -180,6 +184,7 @@ i18n.use(initReactI18next).init({
             tableauDeBord: tableauDeBordEn,
             devoirsFichier: devoirsFichierEn,
             justificatifs: justificatifsEn,
+            ficheEnseignant: ficheEnseignantEn,
             appelHorsLigne: appelHorsLigneEn,
             offresStage: offresStageEn,
             simulations: simulationsEn,
@@ -207,6 +212,7 @@ i18n.use(initReactI18next).init({
             evaluations: evaluationsAr,
             questionsClasse: questionsClasseAr,
             justificatifs: justificatifsAr,
+            ficheEnseignant: ficheEnseignantAr,
             avisStage: avisStageAr,
             convocations: convocationsAr,
             annuaire: annuaireAr,
