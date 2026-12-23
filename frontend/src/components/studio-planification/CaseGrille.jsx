@@ -2,7 +2,7 @@
  * Une case (jour, bande) de la grille du studio (EDT-09 E2). Avant le choix d'une séance, ses séances portent le
  * focus ; après, la case elle-même le porte et montre son verdict (icône et mot). Sans créneau ce jour-là, la case
  * le dit et ne reçoit jamais le focus. Une case « possible, mais » ou « impossible » montre sa raison dans une bulle,
- * au focus comme au survol (RI-38), et son détail par Entrée ou un clic.
+ * au focus comme au survol (RI-38), et son détail par Entrée ou un clic. `data-verdict` sert au parcours et aux mesures.
  */
 import { Box, Tooltip, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
@@ -21,6 +21,7 @@ export default function CaseGrille({ laCase, nav, choisie, verdict, lent, libell
   const caseRendue = (
     <Box
       role="gridcell"
+      data-verdict={choisie && etat ? etat : undefined}
       ref={focusable ? nav.refDe(cle) : undefined}
       tabIndex={focusable ? (nav.cleActive === cle ? 0 : -1) : undefined}
       onFocus={focusable ? (e) => e.target === e.currentTarget && (nav.surFocus(cle), onAnnonce(laCase, etat)) : undefined}
