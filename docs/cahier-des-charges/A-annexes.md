@@ -29,6 +29,7 @@
 | `SOLVER_URL` | adresse interne du solveur |
 | `SOLVER_MOTEUR` | moteur du solveur : Timefold (défaut) ou noyau |
 | `SOLVER_RECHERCHES` | noyau : recherches en parallèle d'un calcul seul (1 par défaut) |
+| `SOLVER_LNS` | noyau : LNS par fenêtres F2 et F4, `oui` ou `non` (`non` par défaut) |
 | `IA_URL`, `IA_MODELE`, `IA_CLE` | fournisseur d'IA ; vides, rien ne part |
 | `SMTP_*`, `EMAIL_*` | courriel ; vides, rien ne part |
 | `PUSH_DISABLED`, `PUSH_CONTENU` | notifications : éteindre, ou texte complet |
