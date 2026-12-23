@@ -19,8 +19,9 @@ MUTANTS_VOISINAGES = [
      "d.lecons[b].fixe || !accepte(b, autre)"),
     ("chevauchements", "KEMPE", "d.lecons[b].fixe || refuserGelee(b) ? -1",
      "d.lecons[b].fixe ? -1"),
-    ("reaffectation", "FILTRE", "for (int autre : mobiles)",
-     "for (int autre : new Fenetre(d, null).mobiles)"),
+    # Depuis P2 (index par position), la réaffectation filtre par masqueMobiles : le mutant le remplit sans la fenêtre.
+    ("reaffectation", "FILTRE", "for (int l : mobiles) masqueMobiles[l >>> 6] |= 1L << l;",
+     "for (int l : new Fenetre(d, null).mobiles) masqueMobiles[l >>> 6] |= 1L << l;"),
 ]
 
 MUTANTS_DELTA = [
