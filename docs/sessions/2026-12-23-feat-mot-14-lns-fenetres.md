@@ -5,7 +5,7 @@
 | Fait par | Claude Code (Opus 5.5) |
 | Chantier | MOT |
 | Dossiers de travail | `..\travaux-planner\mot-14-lns-fenetres` (P3) et `..\travaux-planner\mot-14-p3-mesure` (banc) |
-| Dernier commit | P3 : fiche commitée après `0b3ea6a2` ; banc : `8bbb9651` |
+| Dernier commit | P3 : fiche commitée après `0b3ea6a2` ; banc : `2f1f35fe` (dont `e1a5c775` de Codex) |
 
 ## Objectif de la session
 
@@ -71,6 +71,36 @@ Sur ce poste, données fictives seulement, aucune mesure de performance.
 | 2 | Qui écrit l'outil de CX-36 ? | Codex, comme le prévoit l'étude pour CX-35 ; si CX-35 a déjà un rapport à deux bras du noyau, le reprendre. | ouverte |
 | 3 | Le budget de R5, $50k$ coups, reste toujours sous le plancher de 20 000 (à $k = 64$, 3 200 coups) : seul le plancher compte. Faut-il le dire dans le calibrage ? | Oui : CX-36 essaie 5 000, 20 000 et 50 000 coups comme budget minimal. | proposée dans CX-36 |
 
+## Suite de la session (11 h – 12 h) : CX-36 confié à Codex, relu, correctif de M0 fusionné
+
+- Le chef a poussé les deux branches et ouvert la PR brouillon de P3 (base `feat/mot-14-portefeuille`).
+- À sa demande, la mission CX-36 a été déposée dans `boites\codex\entree\2026-12-23-1055-cx-36-mesure-p3.md`. Codex l'a livrée à 11 h 18 : commit `e1a5c775` sur `etude/mot-14-p3-mesure` (local, non poussé). Son rapport est `boites\codex\sortie\2026-12-23-1118-cx-36-p3-rapport.md`.
+- `2f1f35fe` (même branche, local) : fusion de `origin/etude/mot-14-m0` (`f71cc176`). La fausse alerte « adresse » de `verifier-sensible`, sur « Java 17.0… » dans la fiche du 3 déc., disparaît. `node scripts/verifier-sensible.mjs --tout` : aucune alerte sur 5 617 fichiers. Cela répond à la question 4 de Codex.
+
+**Relecture de `e1a5c775`** (pour le coordinateur, qui rend le verdict) :
+- **Périmètre tenu** : quatre fichiers (`NoyauBanc.java`, `p3.py`, `p3_rapport.py`, `test_p3.py`), aucun fichier de `solver/` ni `e6_rapport.py`. Tous font moins de 300 lignes, avec un commentaire de rôle. Pas de co-auteur.
+- **`NoyauBanc`** :
+  - sans `--lns`, le chemin est celui d'avant ;
+  - avec `--lns`, il refait la boucle de `Noyau.main` avec `Lns.alterner(execution, reglage)` : même construction, même marge, même relecture finale du témoin ;
+  - la sortie copie `Noyau.imprimer`, à la ligne `ACCEPTES` près, qui n'apparaît qu'avec `--stats` ;
+  - les types inconnus et les budgets invalides sont refusés.
+- **`p3.py`** :
+  - graines vérifiées par jeu : 1 à 99 au calibrage, 201 à 203 en développement, 501 à 503 seulement pour `verdict-p3` avec `--accord-chef` et un développement favorable sur la même image, la même révision et le même réglage ;
+  - `calibrage.json` doit être commité avant la grille ;
+  - les constantes de `Lns` doivent être égales au réglage retenu avant de construire l'image ;
+  - l'ordre des bras alterne ;
+  - le cœur est réservé (`taskset` et `BENCH_CPUSET`), l'arbre doit être propre hors recette ;
+  - un « NON FIABLE » ou une exécution invalide arrête toutes les parties (arrêt partagé).
+- **`p3_rapport.py`** :
+  - « NON FIABLE » sur une faute nouvelle, une référence inconnue, un résultat invalide ou un invalide annoncé faisable ;
+  - la grille complète et la provenance sont vérifiées avant l'appariement ;
+  - la médiane de $(C+1)/(C'+1)$ doit être ≤ 0,95 ; Wilcoxon bilatéral, p < 0,01 ; aucune perte de faisabilité ; les sept critères d'E6, avec un pic mémoire sous 640 Mio.
+- **Tests** : `test_p3.py`, **16 sur 16**, relancé ici. Les 4 erreurs du premier essai venaient du dossier temporaire de pytest, créé par le compte du bac à sable de Codex ; avec `--basetemp` à part, tout passe.
+- **Remarque 1, écart de ma consigne et non de Codex** : la question 8 visée ajoute « **aucune famille au-dessus de 1,02** ». Le § 9.4 de l'étude et ma consigne CX-36 ne l'ont pas repris, et l'outil ne le calcule pas. Proposition : l'ajouter au verdict de développement comme critère bloquant, avant la grille ; ce n'est pas utile au calibrage.
+- **Remarque 2** : le calibrage et les ablations passent par `NoyauBanc`, sans arrêt sans progrès, sur les 60 s entières pour tous les bras. La comparaison reste juste, mais elle favorise un peu les réglages qui gagnent tard ; la grille de développement, faite par le service, garde l'arrêt de production. À garder en tête en lisant le calibrage.
+- **Verdict proposé** : conforme. Le calibrage peut être lancé ; la remarque 1 est à trancher avant la grille de développement.
+- **Questions 1 et 2 de Codex** : je propose d'accepter les graines 1 à 7 et les scénarios S1 à S3 faciles, privé 300 serré et 800 moyen ; c'est au chef de valider le protocole de calibrage.
+
 ## État laissé
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOT-14 P3 → code fait, sans PR, réglage à `non` par défaut. Mesure à outiller (CX-36), puis à lancer sur le serveur.
@@ -79,38 +109,49 @@ Sur ce poste, données fictives seulement, aucune mesure de performance.
 
 ## Reste à faire, dans l'ordre
 
-1. Le chef pousse `feat/mot-14-lns-fenetres` et `etude/mot-14-p3-mesure`. Il ouvre la PR de P3 en brouillon, **base `feat/mot-14-portefeuille`** tant que #618 n'est pas fusionnée.
-2. Le coordinateur vise la précision 10 et confirme le numéro CX-36.
-3. CX-36 : l'outil de mesure (Codex). Puis le calibrage et la grille sur le serveur, lancés par le chef, puis le verdict.
-4. L'activation de `SOLVER_LNS=oui` : décision du chef.
+1. Le chef pousse `etude/mot-14-p3-mesure` (commits locaux `e1a5c775` et `2f1f35fe`), puis cette fiche (`feat/mot-14-lns-fenetres`).
+2. Le coordinateur rend le verdict de relecture de CX-36, vise la précision 10, confirme le numéro CX-36 et tranche la remarque 1 (famille ≤ 1,02).
+3. Le chef valide le protocole de calibrage (graines 1 à 7, cinq scénarios), puis le lance sur le serveur avec les commandes du rapport de Codex (environ 3 h sur deux cœurs) ; il commite `calibrage.json`.
+4. Si le critère de famille est retenu, il s'ajoute à `p3_rapport.py` avant la grille. Ensuite : la grille de développement et les ablations, le verdict, puis la confirmation sur 501 à 503 avec l'accord du chef.
+5. L'activation de `SOLVER_LNS=oui` : décision du chef.
+6. En parallèle, pour tout le chantier : lancer M0 sur le serveur (première mesure qui manque à P1, P2 et P3), mesurer le débit de P2, écrire l'outil de mesure de P1 (CX-35).
 
 ## Commandes pour le chef de projet
 
 ```powershell
-git -C "..\travaux-planner\mot-14-lns-fenetres" push -u origin feat/mot-14-lns-fenetres
-git -C "..\travaux-planner\mot-14-p3-mesure" push -u origin etude/mot-14-p3-mesure
-gh pr create --draft --base feat/mot-14-portefeuille --head feat/mot-14-lns-fenetres --title "MOT-14 P3 : LNS par fenêtres F2 et F4 (SOLVER_LNS, non par défaut)" --fill
+git -C "..\travaux-planner\mot-14-p3-mesure" push origin etude/mot-14-p3-mesure
+git -C "..\travaux-planner\mot-14-lns-fenetres" push origin feat/mot-14-lns-fenetres
 ```
+
+Commandes du serveur (calibrage, puis grille et ablations) : dans `boites\codex\sortie\2026-12-23-1118-cx-36-p3-rapport.md`, à lancer après la validation du protocole.
 
 ## Prompt de reprise
 
 ```text
-Tu reprends MOT-14 (optimisation du noyau), piste P3 (LNS par fenêtres F2 et F4), chantier MOT,
-sur feat/mot-14-lns-fenetres (dossier ..\travaux-planner\mot-14-lns-fenetres, partie de
-feat/mot-14-portefeuille), avec le banc sur etude/mot-14-p3-mesure (dossier
-..\travaux-planner\mot-14-p3-mesure).
-Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
-docs/conception/moteur-planification/mot-14-lns-fenetres.md, l'étude mot-14-optimisation-noyau.md
-(branche etude/mot-14-optimisation-noyau, § 9.4), bench/tasks/TASK-CX-36-p3-lns-fenetres.md et cette fiche
-(docs/sessions/2026-12-23-feat-mot-14-lns-fenetres.md).
-Fait : Fenetres, Lns, Recuit à limite locale, réglage SOLVER_LNS (non par défaut), tests Java
-(FenetresTest, LnsTest, MoteurNoyauLnsTest), 5 mutants tués, mvn verify 167/169 (2 échecs de durée
-sous charge : ControleNoyauTest 10/10 seul, CollegeFictifTest Timefold seul, à confirmer par la CI) ; adaptateur du banc avec
-lns=True/False ; tâche CX-36 écrite.
-Reste : visa du coordinateur sur la précision 10 et le numéro CX-36 ; outil CX-36 ; calibrage, grille et
-verdict sur le serveur (chef seulement) ; PR ; activation par le chef.
+Tu reprends MOT-14 (optimisation du noyau), chantier MOT, piste P3 (LNS par fenêtres F2 et F4), au stade
+de la mesure. Code de P3 : feat/mot-14-lns-fenetres (dossier ..\travaux-planner\mot-14-lns-fenetres,
+PR brouillon de base feat/mot-14-portefeuille). Banc : etude/mot-14-p3-mesure (dossier
+..\travaux-planner\mot-14-p3-mesure), outil CX-36 livré par Codex (e1a5c775) et correctif de M0 fusionné
+(2f1f35fe).
+Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, cette fiche
+(docs/sessions/2026-12-23-feat-mot-14-lns-fenetres.md, surtout « Suite de la session »),
+docs/conception/moteur-planification/mot-14-lns-fenetres.md, bench/tasks/TASK-CX-36-p3-lns-fenetres.md,
+l'étude mot-14-optimisation-noyau.md (branche origin/etude/mot-14-optimisation-noyau, § 9.1, 9.4,
+question 8) et le rapport de Codex (..\travaux-planner\boites\codex\sortie\2026-12-23-1118-cx-36-p3-rapport.md).
+État : P3 codée (SOLVER_LNS à non), 5 mutants tués, mvn verify 167/169 (2 échecs de durée sous charge,
+à confirmer par la CI) ; CX-36 relu, conforme ; test_p3 16/16.
+Vérifie d'abord avec git ls-remote si le chef a poussé etude/mot-14-p3-mesure, et l'état de la CI de la PR.
+Reste, dans l'ordre : verdict du coordinateur sur CX-36, visa de la précision 10 et du numéro CX-36 ;
+remarque 1 (critère « aucune famille au-dessus de 1,02 » de la question 8, absent de l'outil) à trancher,
+puis à ajouter à p3_rapport.py avant la grille si elle est retenue ; validation du protocole de calibrage
+par le chef (graines 1 à 7, S1 à S3 faciles, privé 300 serré et 800 moyen) ; calibrage sur le serveur
+(chef seulement), calibrage.json commité ; grille de développement et ablations ; verdict ;
+confirmation sur 501 à 503 avec l'accord du chef ; activation par le chef. Pour le chantier : M0 à lancer,
+débit de P2, outil CX-35 de P1.
 Règles : aucune modification de Controle, de G1 ni de G2 ; un planning annoncé faisable et invalide est
-une faute bloquante ; données fictives seulement sur le poste, et seulement quand aucun autre agent ne
-tourne ; rien lancé sur le serveur par l'agent ; données d'écoles réelles jamais copiées ; suivi.md non
-modifié ; pas de git push sans demande du chef ; pas de co-auteur dans les commits.
+une faute bloquante (NON FIABLE) ; seuils jamais changés après une mesure ; mesures locales seulement sur
+données fictives et quand aucun autre agent ne tourne ; rien lancé sur le serveur par l'agent ; données
+d'écoles réelles jamais copiées ; fichiers de moins de 300 lignes, noms en français, git add <fichiers> ;
+suivi.md non modifié ; pas de git push sans demande du chef ; pas de co-auteur dans les commits ;
+fiche de session et prompt de reprise en fin de session.
 ```
