@@ -52,20 +52,27 @@ Reprendre la liste « Reste à faire » de la fiche précédente : le blocage de
 - Sur ce poste chargé, la suite d'intégration complète dépasse ses délais : il faut jouer les fichiers un par un avec `--testTimeout=400000`, et laisser la CI juger le reste.
 - Contourner la relecture de `main` pour fusionner a été refusé, à juste titre. Les fusions restent au chef, même avec une consigne de nuit.
 
-## État laissé
+## État laissé (7 h 51)
 
-| Agent | Où | État |
+| Agent ou dossier | Où | État |
 |---|---|---|
-| Codex | `mob-23-l7a`, `feat/mob-23-l7a-documents-enseignant` | serveur de 7a (0129, droits, parcours, anonymisation, tests, contrat), relancé à 7 h 12 ; rien de commité encore (brouillon dans le dossier) |
-| Cursor | `mob-23-l7a-ecrans`, `feat/mob-23-l7a-ecrans` | écrans de 7a (site et téléphone), lancés à 7 h 23 |
-| Conteneur | `planner_jetable_mob22c` (port 3307) | en marche, à garder pour la recette de 7a |
+| Cursor | `mob-23-l7a-ecrans`, `feat/mob-23-l7a-ecrans` | écrans de 7a (site et téléphone) en cours depuis 7 h 23 ; rapport à lire à la fin de `boites\cursor\journal\2026-12-23-0723-mob-23-7a-ecrans-reponse.md` |
+| Codex | — | **libre** depuis 7 h 30 |
+| Serveur de 7a | `mob-23-l7a`, `feat/mob-23-l7a-documents-enseignant` | livré par Codex (rapport `sortie\2026-12-23-0729-mob-23-7a-suite-rapport.md`), **34 fichiers non commités**. Recette sur MySQL (conteneur `planner_jetable_7a`, port 3313, `DB_PORT=3313`) : migration 3 sur 3, `documentsEnseignants` 7 sur 7, `desactivation` 12 sur 12. Joués seuls : `documentsDemandes` 15 sur 15, `demandesCatalogue` 3 sur 3, et `documentsEnseignants` puis `documentsDemandes` dans la même commande, 22 sur 22. Le premier passage avait échoué pendant que la suite d'E9 chargeait le poste. **Reste à rejouer** le cas de migration de `documentsDeuxEcoles` (« down puis up sur la base de B »), en échec au premier passage |
+| E9 | `edt-09-e9`, `feat/edt-09-e9-lectures-enseignant` | rendu par Codex **le 22 déc. à 15 h 26** (rapport R-E2), oublié depuis. Commité pour lui (`1e7ffc22`, `1743efe3`), mis à jour depuis `main` sans conflit (`9d70d002`), verrou repris (`1e57d539`). Suite serveur 121 sur 121 suites, 1 583 tests. **Non poussé.** Restent : relecture du diff (lectures publiées, `publierSeance` en transaction, création sur un mois publié) et `lecturesEnseignantPublication` sur MySQL. La jonction `backend\node_modules` pointe maintenant vers `mob-presentation` |
+| Conteneurs | `planner_jetable_mob22c` (3307), `planner_jetable_7a` (3313) | en marche ; à retirer après les recettes |
 
 ## Reste à faire, dans l'ordre
 
-1. **7a, serveur** (Codex) : relire, commiter pour lui, jouer 0129 (base neuve et base peuplée DOC-03 ; down, up, double up) et l'intégration (`documentsDemandes`, `demandesCatalogue`, `documentsDeuxEcoles`, plus ses nouveaux tests) avec `--testTimeout=400000`.
-2. **7a, écrans** (Cursor) : relire, puis réunir les deux branches (écrans au-dessus du serveur, comme MOB-22) et ouvrir les deux PR.
-3. File de Codex ensuite : E9 d'EDT-09 (`feat/edt-09-e9-lectures-enseignant`).
-4. #609 (MOT-14 P2) à relire quand elle sort du brouillon ; essai Android de #579 ; plan de MOB-19 (au chef : comptes, clés, légal) ; travaux d'Alexis (MOB-16, #372, #446, #269).
+1. **Serveur de 7a** :
+   - rejouer seul `documentsDeuxEcoles` ; si le cas de migration échoue encore, le renvoyer à Codex avec la sortie ;
+   - relire le diff : portée par profil (`porteeDemandes.js`, `porteeRegistre.js`), délivrance, vérification publique bornée, anonymisation ;
+   - commiter pour Codex, fichier par fichier ;
+   - réponses à ses deux questions : (1) la purge R-11 attend la règle du juriste, à porter au chef ; (2) le découpage de `documentsDeuxEcoles.test.js` (548 lignes) en relecture dédiée, accepté.
+2. **Écrans de 7a** (Cursor) : relire, puis réunir les deux branches (écrans au-dessus du serveur, comme MOB-22) et ouvrir deux PR empilées.
+3. **E9** : finir la relecture, jouer `lecturesEnseignantPublication` sur MySQL, pousser `feat/edt-09-e9-lectures-enseignant` et ouvrir sa PR. **E3 attend E9** : aucun « Appliquer » avant sa fusion.
+4. **Codex est libre** : lui donner les corrections qui sortiront des relectures de 7a et d'E9 ; sinon, le plan de MOB-19 avec ses questions au chef.
+5. #609 (MOT-14 P2) à relire quand elle sort du brouillon ; essai Android de #579 ; travaux d'Alexis (MOB-16, #372, #446, #269).
 
 ## Ordre des fusions proposé au chef
 
@@ -90,5 +97,5 @@ Puis, une PR à la fois, dans l'ordre ci-dessus : `& $gh pr checks <numéro>`, p
 ## Prompt de reprise
 
 ```text
-Tu es le coordinateur de Planner (skills coordination, relecture-branche, equipe ; fin-de-session à la clôture). Branche doc/coordination-2026-12-14-soir (PR #557), dossier C:\Users\clusa\Desktop\Github Project\travaux-planner\coordination-2026-12-14-soir. Lis AGENTS.md, puis docs/sessions/2026-12-23-doc-coordination-2026-12-14-soir-2.md (cette fiche) et la fin de docs/plan/decisions.md (23 déc.). Écris au chef en français. Lance envoyer.ps1 avec pwsh, -Etat avant chaque envoi, un envoi par appel, en arrière-plan ; Codex n'a ni git ni réseau : tu commites pour lui. Jamais de push sur main ni de fusion ; commandes au chef avec des chemins complets. Lis l'heure avant de l'écrire. Reprends « Reste à faire » dans l'ordre : relire et recetter le serveur de 7a chez Codex (mob-23-l7a, 0129 sur base jetable), relire les écrans de 7a chez Cursor (mob-23-l7a-ecrans) et réunir les deux branches, puis E9 chez Codex.
+Tu es le coordinateur de Planner (skills coordination, relecture-branche, equipe ; fin-de-session à la clôture). Branche doc/coordination-2026-12-14-soir (PR #557), dossier C:\Users\clusa\Desktop\Github Project\travaux-planner\coordination-2026-12-14-soir. Lis AGENTS.md, puis docs/sessions/2026-12-23-doc-coordination-2026-12-14-soir-2.md (la fiche de la session précédente : « État laissé » et « Reste à faire ») et la fin de docs/plan/decisions.md (23 déc., jusqu'à 7 h 23). Écris au chef en français. Lance envoyer.ps1 avec pwsh, -Etat avant chaque envoi, un envoi par appel, en arrière-plan ; Codex n'a ni git ni réseau : tu commites pour lui, fichier par fichier. Tu peux pousser tes branches et les branches relues des agents ; jamais de push sur main, jamais de --force, aucune fusion (elles restent au chef) ; pas de co-auteur ni de ligne d'attribution. Commandes au chef avec des chemins complets. Lis l'heure (date +%H:%M) avant de l'écrire. Tests d'intégration : un fichier à la fois, --testTimeout=400000, base jetable (DB_PORT), jamais en même temps qu'une autre suite lourde. Reprends « Reste à faire » dans l'ordre : finir la recette et la relecture du serveur de 7a (mob-23-l7a, 34 fichiers non commités, conteneur planner_jetable_7a sur 3313), relire les écrans de 7a chez Cursor (mob-23-l7a-ecrans) et réunir les deux branches, puis finir E9 (edt-09-e9, commité, non poussé) et ouvrir sa PR. Codex est libre.
 ```
