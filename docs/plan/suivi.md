@@ -6,6 +6,10 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 23 décembre 2026, 12 h 22 (coordinateur)
+
+**MOT-14 P3** (LNS par fenêtres F2 et F4) : code fait (PR brouillon #622, base `feat/mot-14-portefeuille`), `SOLVER_LNS=non` par défaut ; le solveur compte 169 tests sur 169. **CX-36** (banc de P3, `etude/mot-14-p3-mesure`) : relu, **prêt**, critère de famille compris ; précision 10 visée ; protocole de calibrage validé par le chef. **Au chef** : le calibrage sur le serveur. **M0 (CX-34, #607) n'est toujours pas lancé.** **QUA-20** (Codex, `test/qua-20-reset-base`) : plan validé, code en cours. **Écran d'E9** (Cursor, `feat/edt-09-e9-publication-ecran`, au-dessus de #626) : plan validé, code en cours.
+
 ## État au 23 décembre 2026, 11 h 50 (coordinateur)
 
 **#614** (audit du site) et **#620** (QUA-19, lot 0 : Dependabot, CodeQL, gitleaks, actions épinglées) sont **fusionnées**. Le Test Backend de main a échoué une fois (`resetDatabase` a dépassé 30 s) ; relancé, il est **vert**. **QUA-19** : plan validé, lot 0 fait ; restent les lots A (coordinateur), B (Codex), C (Cursor) et D (CI et GitHub, puis le serveur en lecture seule, avec #621). **QUA-20** (nouveau numéro) : remise à zéro rapide de la base de test, chez Codex (`test/qua-20-reset-base`), plan court demandé. **MOB-23 7a** : serveur **#624** (empilée sur #613), écrans **#625** (empilée sur #624), tous deux relus et prêts. **MOB-23 lot 1** : corrections du pilotage relues, #610 poussée. **E9** : **#626**, recettée sur MySQL ; E3 attend sa fusion. L'écran de l'issue de la publication est chez Cursor (`feat/edt-09-e9-publication-ecran`), plan court demandé. **#623** (audit du mobile, une autre session) : verte. Réponses du chef : R-11 ira dans un lot DOC à part ; #621 n'est pas fusionnée, elle passe au lot D.
