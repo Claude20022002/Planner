@@ -3,7 +3,7 @@
  * dans l'adresse (`?vue=groupe&id=12&semaine=2035-01-08`), la lecture dans `useSemaineStudio`, le reste dans les
  * composants de `components/studio-planification`. Rien ne s'écrit depuis cette page.
  */
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Stack, Typography } from '@mui/material';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -13,7 +13,9 @@ import EtatSemaine from '../../components/studio-planification/EtatSemaine.jsx';
 import GrilleSemaine from '../../components/studio-planification/GrilleSemaine.jsx';
 import useSemaineStudio from '../../components/studio-planification/useSemaineStudio.js';
 import useGroupesStudio from '../../components/studio-planification/useGroupesStudio.js';
-import { aujourdhuiIso, dateValide, formaterDate } from '../../components/studio-planification/formats.js';
+import useVerdictsGrille from '../../components/studio-planification/useVerdictsGrille.js';
+import { messageDeLaBarre } from '../../components/studio-planification/messagesStudio.js';
+import { aujourdhuiIso, dateValide } from '../../components/studio-planification/formats.js';
 import { dateDuJour, lundiDe, modeleGrille } from '../../components/studio-planification/modeleGrille.js';
 
 const TYPES = ['groupe', 'enseignant', 'salle'];
@@ -30,11 +32,13 @@ export default function StudioPlanification() {
   const modele = useMemo(() => (donnees ? modeleGrille(donnees.jeu, donnees.vue) : null), [donnees]);
   // Pendant une nouvelle lecture, la semaine affichée reste (la zone porte aria-busy) ; le squelette, seulement au début
   const montrerGrille = modele && (lecture.etat === 'pret' || (lecture.etat === 'chargement' && lecture.nombre > 0));
+  // Le choix d'une séance et la case atteinte valent pour la semaine lue : une nouvelle lecture les efface
+  const [choix, setChoix] = useState({ pour: null, seance: null, caseAtteinte: null });
+  const ici = choix.pour === donnees ? choix : { seance: null, caseAtteinte: null };
+  const { verdicts, lent } = useVerdictsGrille({ donnees, modele, choisie: ici.seance, premiere: null });
 
   const aller = (suite) => setParams({ vue: type, ...(id ? { id: String(id) } : {}), semaine, ...suite });
-  const message = ['pret', 'vide'].includes(lecture.etat)
-    ? t('annonce.chargee', { date: formaterDate(semaine, i18n.language), nombre: lecture.nombre })
-    : ['erreur', 'introuvable', 'interdit'].includes(lecture.etat) ? t(`etats.${lecture.etat}`) : '';
+  const message = messageDeLaBarre(t, i18n.language, { lecture, semaine, choisie: ici.seance, caseAtteinte: ici.caseAtteinte, verdicts, lent });
 
   return (
     <Stack spacing={2}>
@@ -50,7 +54,11 @@ export default function StudioPlanification() {
           />
         )}
         grille={(idTitre) => (montrerGrille
-          ? <GrilleSemaine modele={modele} libelles={donnees.libelles} vue={donnees.vue} idTitre={idTitre} />
+          ? <GrilleSemaine
+            modele={modele} libelles={donnees.libelles} vue={donnees.vue} idTitre={idTitre} choisie={ici.seance} verdicts={verdicts} lent={lent}
+            onChoisir={(seance) => setChoix({ pour: donnees, seance, caseAtteinte: null })}
+            onAnnonce={(laCase) => setChoix((c) => ({ ...c, caseAtteinte: laCase }))}
+          />
           : <EtatSemaine etat={lecture.etat} onReessayer={lecture.recharger} />)}
       />
     </Stack>

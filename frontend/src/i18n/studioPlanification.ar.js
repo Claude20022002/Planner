@@ -27,8 +27,17 @@ export default {
   },
   annonce: {
     chargee: 'أسبوع {{date}}: عدد الحصص {{nombre}}.',
+    case: '{{jour}}، {{heures}}: {{verdict}}',
+  },
+  verdict: {
+    possible: 'شاغر',
+    possible_mais: 'ممكن، ولكن',
+    impossible: 'غير ممكن',
+    actuel: 'الحصة الزمنية الحالية',
+    calcul: 'جارٍ التحقق…',
   },
   grille: {
+    aide: 'اضغط Enter أو انقر لاختيار حصة: تبيّن كل خانة عندئذ هل يمكن نقلها إليها. يعيدك Escape إلى الحصص.',
     jour: '{{jour}} {{date}}',
     heures: '{{debut}} – {{fin}}',
     caseVide: 'شاغر',
@@ -37,6 +46,7 @@ export default {
   },
   seance: {
     sansSalle: 'دون قاعة',
+    choisie: 'الحصة المختارة',
     statut: {
       planifie: 'مبرمجة',
       confirme: 'مؤكدة',

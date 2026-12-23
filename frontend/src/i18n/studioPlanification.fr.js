@@ -30,8 +30,17 @@ export default {
   },
   annonce: {
     chargee: 'Semaine du {{date}} · séances : {{nombre}}.',
+    case: '{{jour}}, {{heures}} : {{verdict}}',
+  },
+  verdict: {
+    possible: 'Libre',
+    possible_mais: 'Possible, mais',
+    impossible: 'Impossible',
+    actuel: 'Créneau actuel',
+    calcul: 'Vérification…',
   },
   grille: {
+    aide: 'Entrée ou un clic choisit une séance : chaque case dit alors si elle peut y aller. Échap revient aux séances.',
     jour: '{{jour}} {{date}}',
     heures: '{{debut}} – {{fin}}',
     caseVide: 'Libre',
@@ -40,6 +49,7 @@ export default {
   },
   seance: {
     sansSalle: 'Sans salle',
+    choisie: 'séance choisie',
     statut: {
       planifie: 'Planifiée',
       confirme: 'Confirmée',

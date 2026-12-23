@@ -1,7 +1,7 @@
 /**
  * Carte d'une séance dans la grille du studio (EDT-09 E2, pas 3) : module, groupe, salle et enseignant (sauf
  * l'entité de la vue, déjà dans le titre), et son statut, icône et mot (jamais la couleur seule, RI-20). La carte
- * reçoit le focus de la grille (tabindex itinérant) ; elle ne fait encore rien : le choix vient au pas 4.
+ * reçoit le focus de la grille (tabindex itinérant) ; un clic, Entrée ou Espace la choisit (`aria-pressed`).
  */
 import { forwardRef } from 'react';
 import { Box, Typography } from '@mui/material';
@@ -13,7 +13,7 @@ const ICONES = {
   planifie: EventAvailable, confirme: CheckCircleOutline, realise: TaskAlt, annule: Block, reporte: EventRepeat, a_reprogrammer: Schedule,
 };
 
-const CarteSeance = forwardRef(function CarteSeance({ seance, libelles, vue, actif, onFocus }, ref) {
+const CarteSeance = forwardRef(function CarteSeance({ seance, libelles, vue, actif, choisie, onFocus, onClick }, ref) {
   const { t } = useTranslation('translation', { keyPrefix: 'studioPlanification.seance' });
   const cours = libelles?.cours?.[seance.id_cours];
   const details = [
@@ -25,13 +25,17 @@ const CarteSeance = forwardRef(function CarteSeance({ seance, libelles, vue, act
   return (
     <Box
       ref={ref}
+      role="button"
+      aria-pressed={choisie}
       tabIndex={actif ? 0 : -1}
       onFocus={onFocus}
+      onClick={onClick}
       data-seance={seance.id_affectation}
       sx={{
         display: 'grid', gap: 0.25, padding: 1, borderRadius: 1, border: 1, borderColor: 'divider',
         borderInlineStartWidth: 4, borderInlineStartColor: 'primary.main', backgroundColor: 'background.paper',
-        minBlockSize: 44, cursor: 'default', textAlign: 'start',
+        minBlockSize: 44, cursor: 'pointer', textAlign: 'start',
+        ...(choisie && { outline: '2px dashed', outlineColor: 'primary.main', outlineOffset: 1 }),
         '&:focus-visible': { outline: '3px solid', outlineColor: 'primary.main', outlineOffset: 2 },
       }}
     >
@@ -44,6 +48,7 @@ const CarteSeance = forwardRef(function CarteSeance({ seance, libelles, vue, act
       <Typography variant="caption" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: 'text.secondary' }}>
         <Icone fontSize="inherit" aria-hidden="true" />
         {t(`statut.${seance.statut}`)}
+        {choisie && ` · ${t('choisie')}`}
       </Typography>
     </Box>
   );

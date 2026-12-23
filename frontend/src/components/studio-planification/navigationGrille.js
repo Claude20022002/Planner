@@ -45,5 +45,15 @@ export const voisin = (elements, cle, touche, { rtl = false, ctrl = false } = {}
 export const elementsDe = ({ colonnes, lignes, cases }) => colonnes.flatMap((c, colonne) => lignes.flatMap((l, ligne) =>
   (cases.get(`${c.date}|${l.cle}`)?.seances ?? []).map((s, rang) => ({ cle: `s${s.id_affectation}`, colonne, ligne, rang, seance: s }))));
 
+/** Cases de la grille (après le choix d'une séance), repérées par jour et bande. */
+export const elementsCasesDe = ({ colonnes, lignes, cases }) => colonnes.flatMap((c, colonne) => lignes.flatMap((l, ligne) =>
+  (cases.has(`${c.date}|${l.cle}`) ? [{ cle: `c${c.date}|${l.cle}`, colonne, ligne, rang: 0, laCase: cases.get(`${c.date}|${l.cle}`) }] : [])));
+
+/** Clé de la case qui porte cette séance. */
+export const cleDeLaCaseDe = ({ cases }, seance) => {
+  const ici = [...cases.values()].find((c) => c.seances.some((s) => s.id_affectation === seance.id_affectation));
+  return ici ? `c${ici.date}|${ici.ligne}` : null;
+};
+
 /** Touches que la grille traite ; les autres (Tab, lettres, Échap) passent. */
 export const TOUCHES_DE_NAVIGATION = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];

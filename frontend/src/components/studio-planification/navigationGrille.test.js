@@ -56,3 +56,12 @@ test('les séances du modèle deviennent des éléments repérés par jour, band
   assert.deepEqual(elementsDe(modele).map(({ cle, colonne, ligne, rang }) => [cle, colonne, ligne, rang]),
     [['s1', 0, 0, 0], ['s2', 0, 0, 1], ['s3', 1, 1, 0]]);
 });
+
+test('après le choix : une clé par case existante, et la case de la séance', async () => {
+  const { cleDeLaCaseDe, elementsCasesDe } = await import('./navigationGrille.js');
+  const cases = new Map([['2035-01-08|A', { date: '2035-01-08', ligne: 'A', seances: [{ id_affectation: 4 }] }]]);
+  const modele = { colonnes: [{ date: '2035-01-08' }, { date: '2035-01-09' }], lignes: [{ cle: 'A' }], cases };
+  assert.deepEqual(elementsCasesDe(modele).map((e) => e.cle), ['c2035-01-08|A']);
+  assert.equal(cleDeLaCaseDe(modele, { id_affectation: 4 }), 'c2035-01-08|A');
+  assert.equal(cleDeLaCaseDe(modele, { id_affectation: 5 }), null);
+});

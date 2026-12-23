@@ -27,8 +27,17 @@ export default {
   },
   annonce: {
     chargee: 'Week of {{date}} · sessions: {{nombre}}.',
+    case: '{{jour}}, {{heures}}: {{verdict}}',
+  },
+  verdict: {
+    possible: 'Free',
+    possible_mais: 'Possible, but',
+    impossible: 'Not possible',
+    actuel: 'Current slot',
+    calcul: 'Checking…',
   },
   grille: {
+    aide: 'Press Enter or click to choose a session: each cell then says whether it can go there. Escape goes back to the sessions.',
     jour: '{{jour}} {{date}}',
     heures: '{{debut}} – {{fin}}',
     caseVide: 'Free',
@@ -37,6 +46,7 @@ export default {
   },
   seance: {
     sansSalle: 'No room',
+    choisie: 'chosen session',
     statut: {
       planifie: 'Planned',
       confirme: 'Confirmed',
