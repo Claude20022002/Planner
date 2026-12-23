@@ -1,3 +1,4 @@
+// Reprise des anciens paramètres de génération par migration.
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -89,7 +90,7 @@ const apresLaBascule = async () =>
     );
 
 beforeAll(async () => {
-    await resetDatabase();
+    await resetDatabase({ reconstruire: true });
     const [prof, vacataire] = [await createUser("enseignant"), await createUser("enseignant")];
     await Enseignant.update({ statut: "vacataire" }, { where: { id_user: vacataire.id_user } });
     const [nord, sud] = await Promise.all(["N", "S"].map((code) => Campus.findOne({ where: { code } })));

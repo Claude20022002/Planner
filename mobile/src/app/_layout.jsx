@@ -16,6 +16,7 @@ import { restaurerReglagePieces } from '../ui/reglagePieces';
 // Initialise les traductions au chargement du module
 import { nommerEcole, restaurerLangue } from '../i18n';
 import { AuthProvider, useAuth } from '../auth/AuthContext';
+import { GardeSession } from '../auth/garde';
 import { poserChemin, relireNonLues, viderNonLues } from '../alertes/compteNonLues';
 import { poserNombreIcone } from '../push';
 import { restaurerTheme, ThemeProvider, useTheme } from '../theme';
@@ -147,12 +148,14 @@ function Pile() {
   return (
     <>
       <StatusBar style={intro ? 'light' : barreStatut} />
-      <Stack screenOptions={{ ...OPTIONS_PILE, contentStyle: { backgroundColor: couleurs.fond } }}>
-        {/* Poussée native pour toute page de détail ; fondu pour les onglets, le scanner et les parcours de connexion (avenant 2, § 10) */}
-        {ECRANS_EN_FONDU.map((nom) => (
-          <Stack.Screen key={nom} name={nom} options={OPTIONS_FONDU} />
-        ))}
-      </Stack>
+      <GardeSession>
+        <Stack screenOptions={{ ...OPTIONS_PILE, contentStyle: { backgroundColor: couleurs.fond } }}>
+          {/* Poussée native pour toute page de détail ; fondu pour les onglets, le scanner et les parcours de connexion (avenant 2, § 10) */}
+          {ECRANS_EN_FONDU.map((nom) => (
+            <Stack.Screen key={nom} name={nom} options={OPTIONS_FONDU} />
+          ))}
+        </Stack>
+      </GardeSession>
       {intro ? <IntroPlanner logo={adresseLogo(ecole)} nom={nomOuverture(ecole)} produit={ecole.produit} police={polices.panneauGras} onFin={finIntro} /> : null}
     </>
   );

@@ -36,7 +36,7 @@ const creer = (portee = "etablissement", id_cible = null, niveau = null) =>
     });
 
 beforeAll(async () => {
-    await resetDatabase();
+    await resetDatabase({ reconstruire: true });
     admin = await createUser("admin");
     prof = await createUser("enseignant");
     etudiant = await createUser("etudiant");
