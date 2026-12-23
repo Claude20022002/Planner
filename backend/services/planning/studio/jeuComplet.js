@@ -30,7 +30,12 @@ export const completerJeu = (jeu, { groupes, enseignements, cours, regles, perso
         enseignements: jeu.enseignements.map((e) => {
             const lu = enseignementLu.get(e.id_enseignement);
             const c = lu?.composante;
-            const composante = c && { type: c.type, type_salle_requis: c.type_salle_requis ?? null, equipements_requis: c.equipements_requis ?? [], modalite: c.modalite };
+            const composante = c && {
+                type: c.type,
+                type_salle_requis: c.type_salle_requis ?? null,
+                equipements_requis: c.equipements_requis ?? [],
+                modalite: c.modalite,
+            };
             return {
                 ...e,
                 composante: composante || null,
