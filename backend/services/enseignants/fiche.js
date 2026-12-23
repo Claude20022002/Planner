@@ -1,8 +1,8 @@
 // Rôle : écrire sa propre fiche et rendre les coordonnées aux étudiants du cours.
 import { FicheEnseignant, Users } from "../../models/index.js";
 import { enTransaction } from "../../models/acces.js";
-import { isValidEmail } from "../../utils/validationHelper.js";
 import { detecterType } from "../../utils/fichiers.js";
+import { courrielContactSur } from "./courriel.js";
 import { aRole, avecRoles } from "../habilitations/roles.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { donneesCoursEtudiant, nomsEnseignants } from "../cours/supports.js";
@@ -51,7 +51,7 @@ const texteValide = (valeur, champ, max) => {
     if (!texte) return null;
     if (Array.from(texte).length > max) throw ficheInvalide(`Un champ dépasse la limite de ${max} caractères.`);
     if (/<(?:\/?[a-z]|[!?])/iu.test(texte) || texte.includes("\0")) throw ficheInvalide("La fiche accepte uniquement du texte brut.");
-    if (champ === "email_contact" && (!isValidEmail(texte) || /[?#%<>]/u.test(texte))) throw ficheInvalide("Saisissez une adresse e-mail valide.");
+    if (champ === "email_contact" && !courrielContactSur(texte)) throw ficheInvalide("Saisissez une adresse e-mail valide.");
     return champ.startsWith("lien_") ? lireLien(texte, champ, max) : texte;
 };
 

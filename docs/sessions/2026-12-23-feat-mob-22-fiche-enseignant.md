@@ -5,7 +5,7 @@
 | Fait par | Codex |
 | Chantier | MOB, lot serveur |
 | Dossier de travail | `..\travaux-planner\mob-22-serveur` |
-| Dernier commit | `d195f294`, fiche du plan d'avenant. Le coordinateur commite le code et cette fiche. |
+| Dernier commit | `e026ae6a`, refus serveur des adresses de contact piégées. |
 
 ## Objectif et plan
 
@@ -93,3 +93,8 @@ Avant un down sur une base contenant des CV, retire leurs objets privés avec
 les clés de la table. Transmets le contrat à Cursor et la recette au chef.
 Le chef seul pousse, ouvre la PR et fusionne. Le coordinateur tient suivi.md.
 ```
+
+## Correctif du 23 décembre, 7 h 12
+
+`e026ae6a` : le serveur refuse les adresses de contact piégées pour un `mailto:` (même règle que le téléphone) ; le test unitaire échoue sur l'ancienne ligne 54.
+
