@@ -187,13 +187,11 @@ jobs:
       - name: Installer les dépendances
         run: npm ci
 
-      # Les vulnérabilités hautes connues sont dans l'outillage de build d'Expo (Metro, Jest, CLI),
-      # absent de l'application installée, et le correctif proposé par npm rétrograderait Expo :
-      # seule une vulnérabilité critique bloque ; le détail reste affiché dans le journal
+      # Comme le serveur : une faille haute ou critique bloque, sauf exception datée de
+      # deploy/audit-exceptions.json ; un correctif publié mais bloqué par un parent n'est accepté que si
+      # la chaîne « bloque_par » le prouve à chaque passage (QUA-19, D3, décision du chef du 23 déc. 2026)
       - name: Audit des dépendances
-        run: |
-          npm audit --omit=dev || true
-          npm audit --omit=dev --audit-level=critical
+        run: node ../scripts/audit.mjs mobile
 
       - name: Lint
         run: npx eslint src
