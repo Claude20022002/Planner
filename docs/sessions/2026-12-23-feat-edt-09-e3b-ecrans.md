@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | EDT, bloc C |
 | Dossier de travail | `..\travaux-planner\edt-09-e3b` |
-| Dernier commit | `181d4c6a` |
+| Dernier commit | `99d47fb9` |
 
 ## Objectif de la session
 
@@ -47,7 +47,7 @@ Livrer E3b, les écrans du glisser, du lot et d’« Appliquer ». Premier rende
 ## État laissé
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : EDT-09 E3b → lot local livré, écrans en attente de R-E3b-1
-- Branche `feat/edt-09-e3b-ecrans`, tête `181d4c6a`, partie de `488e410d`
+- Branche `feat/edt-09-e3b-ecrans`, tête `99d47fb9`, partie de `488e410d`
 
 ## Reste à faire, dans l’ordre
 
