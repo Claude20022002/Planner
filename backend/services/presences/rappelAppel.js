@@ -1,7 +1,7 @@
 import { FUSEAU_ECOLE as FUSEAU } from "../../config/fuseau.js";
-import { Affectation, AppelSeance, Cours, Creneau, Enseignement, EnseignementEnseignant, Groupe, Notification } from "../../models/index.js";
+import { AppelSeance, Cours, Creneau, Enseignement, EnseignementEnseignant, Groupe, Notification } from "../../models/index.js";
 import { minutes } from "../planning/affectationRules.js";
-import { horairesSurPlage } from "../planning/ramadan.js";
+import { seancesDeLEnseignant } from "../planning/seancesDeLEnseignant.js";
 import { passage } from "../taches/periodiques.js";
 import { accorder } from "../../../shared/accords.js";
 
@@ -40,9 +40,8 @@ export const rappelerAppels = async (maintenant = new Date(), delai = delaiRappe
     if (!delai) return 0;
     const jour = jourLocal(maintenant);
     const heure = heureLocale(maintenant);
-    const seances = await Affectation.findAll({
-        where: { date_seance: jour, statut: STATUTS_A_RAPPELER },
-        attributes: ["id_affectation", "id_user_enseignant", "date_seance"],
+    const seances = await seancesDeLEnseignant({
+        du: jour, au: jour,
         include: [
             { model: Creneau, as: "creneau" },
             { model: Cours, as: "cours", attributes: ["nom_cours"] },
@@ -58,10 +57,10 @@ export const rappelerAppels = async (maintenant = new Date(), delai = delaiRappe
     if (!seances.length) return 0;
 
     // Séances commencées qui finissent dans le délai, aux horaires du jour (Ramadan compris)
-    const horaires = await horairesSurPlage(jour, jour);
     const proches = seances
+        .filter((seance) => STATUTS_A_RAPPELER.includes(seance.statut))
         .map((seance) => {
-            const creneau = horaires(seance.creneau, jour);
+            const creneau = seance.creneau;
             return { seance, debut: String(creneau?.heure_debut ?? "").slice(0, 5), fin: String(creneau?.heure_fin ?? "").slice(0, 5) };
         })
         .filter(({ debut, fin }) => {
