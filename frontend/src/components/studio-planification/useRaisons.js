@@ -1,9 +1,10 @@
 /**
  * Raisons d'un verdict dans la langue de l'écran (EDT-09 E2, pas 5) : la fonction rend, pour un verdict
  * « possible_mais » ou « impossible », ses raisons (libellé, solution, ressource) ; pour les autres, aucune.
- * La même fonction sert à la bulle, au détail et à la barre d'état : un seul texte partout (RI-38).
+ * La même fonction sert à la bulle, au détail et à la barre d'état : un seul texte partout (RI-38). L'objet rendu garde
+ * son identité tant que la séance choisie et la langue ne changent pas : les cases mémorisées n'en dépendent qu'ainsi.
  */
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { raisonCourte, raisonsDe } from './raisons.js';
 
@@ -16,5 +17,5 @@ export default function useRaisons({ donnees, choisie }) {
     : []), [t, i18n, choisie, donnees]);
   const formater = useCallback((raison, ressource) => t('studioPlanification.detail.raison', { raison, ressource }), [t]);
   const courte = useCallback((verdict) => raisonCourte(raisons(verdict), formater), [raisons, formater]);
-  return { raisons, courte, formater, t };
+  return useMemo(() => ({ raisons, courte, formater, t }), [raisons, courte, formater, t]);
 }

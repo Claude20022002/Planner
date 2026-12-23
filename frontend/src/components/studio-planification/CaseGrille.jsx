@@ -3,7 +3,10 @@
  * focus ; après, la case elle-même le porte et montre son verdict (icône et mot). Sans créneau ce jour-là, la case
  * le dit et ne reçoit jamais le focus. Une case « possible, mais » ou « impossible » montre sa raison dans une bulle,
  * au focus comme au survol (RI-38), et son détail par Entrée ou un clic. `data-verdict` sert au parcours et aux mesures.
+ * Case mémorisée : `actif` ne vaut que si l'élément actif est le sien, et ses rappels sont stables ; quand le focus
+ * bouge, seules la case quittée et la case atteinte se rendent à nouveau.
  */
+import { memo } from 'react';
 import { Box, Tooltip, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import CarteSeance from './CarteSeance.jsx';
@@ -11,7 +14,7 @@ import CreneauVerdict from './CreneauVerdict.jsx';
 
 const focusVisible = { '&:focus-visible': { outline: '3px solid', outlineColor: 'primary.main', outlineOffset: -3 } };
 
-export default function CaseGrille({ laCase, nav, choisie, verdict, lent, libelles, vue, onAnnonce, raisons, onDetail }) {
+function CaseGrille({ laCase, actif, refDe, surFocus, choisir, choisie, verdict, lent, libelles, vue, onAnnonce, raisons, onDetail }) {
   const { t } = useTranslation('translation', { keyPrefix: 'studioPlanification.grille' });
   const cle = laCase && `c${laCase.date}|${laCase.ligne}`;
   const focusable = Boolean(choisie && laCase);
@@ -22,9 +25,9 @@ export default function CaseGrille({ laCase, nav, choisie, verdict, lent, libell
     <Box
       role="gridcell"
       data-verdict={choisie && etat ? etat : undefined}
-      ref={focusable ? nav.refDe(cle) : undefined}
-      tabIndex={focusable ? (nav.cleActive === cle ? 0 : -1) : undefined}
-      onFocus={focusable ? (e) => e.target === e.currentTarget && (nav.surFocus(cle), onAnnonce(laCase, etat)) : undefined}
+      ref={focusable ? refDe(cle) : undefined}
+      tabIndex={focusable ? (actif === cle ? 0 : -1) : undefined}
+      onFocus={focusable ? (e) => e.target === e.currentTarget && (surFocus(cle), onAnnonce(laCase, etat)) : undefined}
       onKeyDown={ici.length ? (e) => e.key === 'Enter' && e.target === e.currentTarget && (e.preventDefault(), ouvrir()) : undefined}
       onClick={ici.length ? ouvrir : undefined}
       sx={{ padding: 0.5, display: 'grid', gap: 0.5, alignContent: 'start', minBlockSize: 56, ...focusVisible }}
@@ -37,13 +40,13 @@ export default function CaseGrille({ laCase, nav, choisie, verdict, lent, libell
       {laCase?.seances.map((s) => (
         <CarteSeance
           key={s.id_affectation} seance={s} libelles={libelles} vue={vue}
-          actif={!choisie && nav.cleActive === `s${s.id_affectation}`}
+          actif={!choisie && actif === `s${s.id_affectation}`}
           choisie={choisie?.id_affectation === s.id_affectation}
-          ref={choisie ? undefined : nav.refDe(`s${s.id_affectation}`)}
-          onFocus={() => !choisie && nav.surFocus(`s${s.id_affectation}`)}
+          ref={choisie ? undefined : refDe(`s${s.id_affectation}`)}
+          onFocus={() => !choisie && surFocus(`s${s.id_affectation}`)}
           onClick={(e) => {
             e.stopPropagation();
-            nav.choisir(s);
+            choisir(s);
           }}
         />
       ))}
@@ -53,3 +56,5 @@ export default function CaseGrille({ laCase, nav, choisie, verdict, lent, libell
   const titre = ici.length ? `${raisons.courte(verdict)} · ${raisons.t('studioPlanification.detail.ouvrir')}` : '';
   return <Tooltip title={titre} describeChild disableInteractive>{caseRendue}</Tooltip>;
 }
+
+export default memo(CaseGrille);

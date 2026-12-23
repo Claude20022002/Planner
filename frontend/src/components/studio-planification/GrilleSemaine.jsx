@@ -39,7 +39,7 @@ export default function GrilleSemaine({ modele, idTitre, idAide, nav, propsDeLaC
               </Typography>
             </Box>
             {modele.colonnes.map((c) => (
-              <CaseGrille key={c.date} laCase={modele.cases.get(`${c.date}|${l.cle}`)} nav={nav} {...propsDeLaCase(`${c.date}|${l.cle}`)} />
+              <CaseGrille key={c.date} {...propsDeLaCase(`${c.date}|${l.cle}`)} />
             ))}
           </Box>
         ))}

@@ -34,7 +34,7 @@ export default function ListeSemaine({ modele, idTitre, idAide, nav, propsDeLaCa
                     {t('heures', { debut: laCase.heure_debut, fin: laCase.heure_fin })}
                   </Typography>
                 </Box>
-                <CaseGrille laCase={laCase} nav={nav} {...propsDeLaCase(`${laCase.date}|${laCase.ligne}`)} />
+                <CaseGrille {...propsDeLaCase(`${laCase.date}|${laCase.ligne}`)} />
               </Box>
             ))}
           </Box>

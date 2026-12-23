@@ -4,7 +4,7 @@
  * composants de `components/studio-planification`. Rien ne s'écrit depuis cette page. Le `main` et le menu sont ceux de
  * `DashboardLayout`, hors du contenu : choisir une séance ou bouger le focus ne rend que le studio, pas toute la page.
  */
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Stack, Typography } from '@mui/material';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -40,8 +40,13 @@ function ContenuStudio() {
   const ici = choix.pour === donnees ? choix : { seance: null, caseAtteinte: null };
   const { verdicts, lent } = useVerdictsGrille({ donnees, modele, choisie: ici.seance, premiere: null });
   const raisons = useRaisons({ donnees, choisie: ici.seance });
+  // Rappels stables : les cases de la grille et le bandeau sont mémorisés
+  const choisir = useCallback((seance) => setChoix({ pour: donnees, seance, caseAtteinte: null }), [donnees]);
+  const annoncer = useCallback((laCase) => setChoix((c) => ({ ...c, caseAtteinte: laCase })), []);
+  const changerVue = useCallback((v, nouvelId) => setParams({ vue: v, ...(nouvelId ? { id: String(nouvelId) } : {}), semaine }), [setParams, semaine]);
+  const changerSemaine = useCallback((jours) => setParams({ vue: type, ...(id ? { id: String(id) } : {}), semaine: dateDuJour(semaine, jours) }), [
+    setParams, type, id, semaine]);
 
-  const aller = (suite) => setParams({ vue: type, ...(id ? { id: String(id) } : {}), semaine, ...suite });
   const message = messageDeLaBarre(t, i18n.language, {
     lecture, semaine, choisie: ici.seance, caseAtteinte: ici.caseAtteinte, verdicts, lent, raisonCourte: raisons.courte,
   });
@@ -55,16 +60,14 @@ function ContenuStudio() {
         bandeau={(idTitre) => (
           <BandeauStudio
             idTitre={idTitre} type={type} id={id} semaine={semaine} libelles={lecture.donnees?.libelles} groupes={groupes}
-            onChoisir={(v, nouvelId) => setParams({ vue: v, ...(nouvelId ? { id: String(nouvelId) } : {}), semaine })}
-            onSemaine={(jours) => aller({ semaine: dateDuJour(semaine, jours) })}
+            onChoisir={changerVue} onSemaine={changerSemaine}
           />
         )}
         grille={(idTitre) => (montrerGrille
           ? <VueSemaine
             modele={modele} libelles={donnees.libelles} vue={donnees.vue} idTitre={idTitre}
             choisie={ici.seance} verdicts={verdicts} lent={lent} raisons={raisons}
-            onChoisir={(seance) => setChoix({ pour: donnees, seance, caseAtteinte: null })}
-            onAnnonce={(laCase) => setChoix((c) => ({ ...c, caseAtteinte: laCase }))}
+            onChoisir={choisir} onAnnonce={annoncer}
           />
           : <EtatSemaine etat={lecture.etat} onReessayer={lecture.recharger} />)}
       />

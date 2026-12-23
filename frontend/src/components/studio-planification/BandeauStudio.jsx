@@ -1,8 +1,10 @@
 /**
  * Bandeau du studio (EDT-09 E2, question 6) : la vue, la semaine affichée, semaine précédente et suivante. Rien
  * d'autre : ni indicateurs, ni commande d'écriture avant leurs étapes. Les flèches suivent le sens de lecture :
- * en arabe, « précédente » pointe à droite (RI-42) ; les dates ne s'inversent pas.
+ * en arabe, « précédente » pointe à droite (RI-42) ; les dates ne s'inversent pas. Mémorisé : choisir une séance ou
+ * bouger dans la grille ne le rend pas à nouveau (profil du 23 déc. : le sélecteur coûtait à chaque geste).
  */
+import { memo } from 'react';
 import { Box, Button, Stack, Typography } from '@mui/material';
 import { NavigateBefore, NavigateNext } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
@@ -11,7 +13,7 @@ import { formaterDate } from './formats.js';
 
 const sensDeLecture = { '&:dir(rtl) svg': { transform: 'scaleX(-1)' } };
 
-export default function BandeauStudio({ idTitre, type, id, semaine, libelles, groupes, onChoisir, onSemaine }) {
+function BandeauStudio({ idTitre, type, id, semaine, libelles, groupes, onChoisir, onSemaine }) {
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'studioPlanification' });
   return (
     <Stack spacing={1.5}>
@@ -32,3 +34,5 @@ export default function BandeauStudio({ idTitre, type, id, semaine, libelles, gr
     </Stack>
   );
 }
+
+export default memo(BandeauStudio);

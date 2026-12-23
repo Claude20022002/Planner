@@ -61,5 +61,12 @@ export const cleDeLaCaseDe = ({ cases }, seance) => {
  */
 export const enListe = (elements, nombreDeLignes) => elements.map((e) => ({ ...e, colonne: 0, ligne: e.colonne * nombreDeLignes + e.ligne }));
 
+/**
+ * L'élément actif, s'il est dans cette case (la case elle-même ou l'une de ses séances), sinon null. Une case ne reçoit
+ * que ce qui la concerne : quand le focus bouge, seules la case quittée et la case atteinte se rendent à nouveau.
+ */
+export const cleActiveDans = (cle, laCase) => (laCase && cle
+  && (cle === `c${laCase.date}|${laCase.ligne}` || laCase.seances.some((s) => cle === `s${s.id_affectation}`)) ? cle : null);
+
 /** Touches que la grille traite ; les autres (Tab, lettres, Échap) passent. */
 export const TOUCHES_DE_NAVIGATION = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];

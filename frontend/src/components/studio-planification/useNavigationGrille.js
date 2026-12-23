@@ -4,16 +4,22 @@
  * s'annonce), Échap rend le focus à la séance.
  * Sous 700 px (`enUneColonne`), les mêmes éléments en liste : haut et bas suivent les jours l'un après l'autre (§ 13).
  * Sans voisin, aucun `preventDefault()` : le défilement natif continue.
+ * `refDe`, `surFocus` et `choisir` gardent la même identité d'un rendu à l'autre : les cases, mémorisées, ne se rendent
+ * à nouveau que si ce qui les concerne change (mesure du 23 déc., bench/studio/mesures.md).
  */
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { TOUCHES_DE_NAVIGATION, cleDeLaCaseDe, elementsCasesDe, elementsDe, enListe, voisin } from './navigationGrille.js';
 
 export default function useNavigationGrille({ modele, choisie, onChoisir, enUneColonne = false }) {
-  const tous = choisie ? elementsCasesDe(modele) : elementsDe(modele);
-  const elements = enUneColonne ? enListe(tous, modele.lignes.length) : tous;
+  const elements = useMemo(() => {
+    const tous = choisie ? elementsCasesDe(modele) : elementsDe(modele);
+    return enUneColonne ? enListe(tous, modele.lignes.length) : tous;
+  }, [modele, choisie, enUneColonne]);
   const [actif, setActif] = useState(null);
   const refs = useRef(new Map());
+  const rappels = useRef(new Map());
   const refocaliser = useRef(false);
+  const dernier = useRef({ modele, choisie, onChoisir });
   const cleActive = elements.some((e) => e.cle === actif) ? actif : elements[0]?.cle;
 
   // Après un changement de mode, le focus suit l'élément actif (la case de la séance, ou la séance)
@@ -23,11 +29,17 @@ export default function useNavigationGrille({ modele, choisie, onChoisir, enUneC
     refs.current.get(cleActive)?.focus();
   });
 
-  const choisir = (seance) => {
+  // Les valeurs du dernier rendu, lues par `choisir` sans changer son identité
+  useLayoutEffect(() => {
+    dernier.current = { modele, choisie, onChoisir };
+  });
+
+  const choisir = useCallback((seance) => {
+    const { modele: m, choisie: c, onChoisir: rappel } = dernier.current;
     refocaliser.current = true;
-    setActif(seance ? cleDeLaCaseDe(modele, seance) : `s${choisie?.id_affectation}`);
-    onChoisir(seance);
-  };
+    setActif(seance ? cleDeLaCaseDe(m, seance) : `s${c?.id_affectation}`);
+    rappel(seance);
+  }, []);
 
   const surTouche = (e) => {
     if (e.altKey || e.metaKey || e.defaultPrevented) return;
@@ -54,6 +66,10 @@ export default function useNavigationGrille({ modele, choisie, onChoisir, enUneC
     cible?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   };
 
-  const refDe = (cle) => (noeud) => (noeud ? refs.current.set(cle, noeud) : refs.current.delete(cle));
+  // Un rappel par clé, toujours le même : React ne détache ni ne rattache la référence à chaque rendu
+  const refDe = useCallback((cle) => {
+    if (!rappels.current.has(cle)) rappels.current.set(cle, (noeud) => (noeud ? refs.current.set(cle, noeud) : refs.current.delete(cle)));
+    return rappels.current.get(cle);
+  }, []);
   return { cleActive, refDe, surTouche, surFocus: setActif, choisir };
 }

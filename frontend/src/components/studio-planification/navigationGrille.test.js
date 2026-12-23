@@ -77,3 +77,13 @@ test('en liste (sous 700 px) : haut et bas suivent les jours l’un après l’a
   assert.equal(voisin(liste, 'c', 'ArrowLeft', { rtl: true }), null);
   assert.equal(voisin(liste, 'd', 'Home', { ctrl: true }), 'a');
 });
+
+test('une case ne reçoit l’élément actif que s’il est le sien (la case ou l’une de ses séances)', async () => {
+  const { cleActiveDans } = await import('./navigationGrille.js');
+  const laCase = { date: '2035-01-08', ligne: 'b1', seances: [{ id_affectation: 7 }] };
+  assert.equal(cleActiveDans('c2035-01-08|b1', laCase), 'c2035-01-08|b1');
+  assert.equal(cleActiveDans('s7', laCase), 's7');
+  assert.equal(cleActiveDans('s8', laCase), null);
+  assert.equal(cleActiveDans('c2035-01-09|b1', laCase), null);
+  assert.equal(cleActiveDans('s7', undefined), null, 'jour sans créneau');
+});
