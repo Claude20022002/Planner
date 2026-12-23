@@ -1,6 +1,6 @@
 """Instances universitaires réelles d'ITC-2007 (CB-CTT, université d'Udine, cours anonymes) converties en instance.v1.
 
-Les fichiers .ctt restent hors du dépôt (aucune licence jointe). Différences avec le problème d'origine, assumées :
+Les fichiers .ctt et .ectt restent hors du dépôt (aucune licence jointe). Différences avec le problème d'origine, assumées :
 capacité dure ici (molle là-bas : un cours plus grand que la plus grande salle prend sa capacité) ; objectif de Planner, pas celui
 d'ITC-2007. Les bornes publiées ne s'appliquent donc pas à C ; `itc_cost` recalcule le coût d'ITC-2007 d'une solution, à titre de repère.
     python -m bench.public.cbctt comp01.ctt sortie.json
@@ -23,14 +23,17 @@ DEVELOPMENT = [f"comp{i:02d}" for i in range(1, 22, 2)]  # les numéros pairs re
 
 
 def parse(path) -> dict:
-    """Lit le format .ctt (sections COURSES, ROOMS, CURRICULA, UNAVAILABILITY_CONSTRAINTS)."""
+    """Lit les champs UD2 communs aux formats .ctt et .ectt."""
+    path = pathlib.Path(path)
     head, sections, current = {}, defaultdict(list), None
-    for line in pathlib.Path(path).read_text(encoding="latin-1").splitlines():
+    for line in path.read_bytes().removeprefix(b"\xef\xbb\xbf").decode("latin-1").splitlines():
         line = line.strip()
-        if not line or line == "END.":
+        if not line or (path.suffix.lower() == ".ectt" and line.startswith("#")):
             continue
-        if line.endswith(":") and line[:-1].isupper():
-            current = line[:-1]
+        if line == "END.":
+            break
+        if line.endswith(":") and line[:-1].rstrip().isupper():
+            current = line[:-1].rstrip()
         elif current is None:
             key, value = line.split(":", 1)
             head[key.strip()] = value.strip()
