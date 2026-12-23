@@ -7,7 +7,8 @@ final class Lns {
     static final int TAILLE_DEPART = 16, TAILLE_MIN = 8, TAILLE_MAX = 64, ECHECS_AVANT_HAUSSE = 10;
     /** Cycles du recuit global sans meilleur global avant une phase de LNS. */
     static final int CYCLES_SANS_GAIN = 2;
-    static final long COUPS_PAR_LECON = 50, COUPS_MIN_FENETRE = 20_000;
+    /** Budget minimal d'une fenêtre : 5 000 coups, retenu par le calibrage de CX-36 (23 déc., graines 1 à 7). */
+    static final long COUPS_PAR_LECON = 50, COUPS_MIN_FENETRE = 5_000;
 
     /** Types permis, taille de départ et budget minimal d'une fenêtre : le produit n'a que le défaut ; le banc
      *  s'en sert pour le calibrage et les ablations (§ 9.4). */
