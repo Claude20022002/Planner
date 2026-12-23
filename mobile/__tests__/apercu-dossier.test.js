@@ -105,6 +105,8 @@ describe('la session tient le titulaire et purge les copies', () => {
     };
   });
   jest.doMock('../src/documents/fichiers', () => ({ viderCopiesDocuments: jest.fn() }));
+  jest.doMock('../src/compte/carriere', () => ({ oublierCarriere: jest.fn(async () => {}) }));
+  jest.doMock('../src/compte/photo', () => ({ oublierPhotos: jest.fn(async () => {}) }));
   jest.doMock('../src/push', () => ({ desinscrireDesNotifications: jest.fn(async () => {}), inscrireSiAutorise: jest.fn(async () => {}) }));
   jest.doMock('../src/refus/phrase', () => ({ lireRefus: () => null }));
 
