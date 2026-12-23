@@ -6,7 +6,7 @@
 | Branche | `etude/mob-23-l7-documents-enseignant` |
 | Rédigé par | Codex, le 23 décembre 2026 |
 | Plan parent | [MOB-23, § 4.4](mob-23-applications-enseignant.md), visé le 23 décembre à 0 h 14. Découpage décidé par le chef à 1 h 33. |
-| **Validé** | En attente du visa du chef sur 7a, ses choix, ses droits et sa migration. |
+| **Validé** | **Par le chef, le 23 déc. 2026 à 2 h 02** (outil de questions), avec toutes les propositions de Q1 à Q3 et de Q6 à Q10 ; migration **0129** réservée par le coordinateur |
 
 ## 1. Objet et critère de « terminé »
 
@@ -40,7 +40,7 @@ La réponse Q4 du plan parent fixe les documents du lot 7. La numérotation ci-d
 | Q7 | Que voit le tiers qui saisit le code ? Quelle validité porte l’attestation ? | Afficher statut, type, établissement et date de délivrance, ainsi que la date de révocation prévue par DOC-02. Garder le nom et la période privés. Le tiers peut demander à l’école de confirmer les mentions. Prévoir une validité sans expiration métier par défaut, avec révocation puis nouvelle demande pour une correction. | En attente | Vérification |
 | Q8 | Quelles données conserver et jusqu’à quand ? | Étendre T-15. À l’anonymisation, retirer les demandes, les frises, les PDF privés et le lien au compte dans le registre. Conserver le contenu scellé et l’archive selon la règle de conservation validée avec le juriste, puis les purger. Faire confirmer le point de départ proposé au § 7. | En attente | Conservation |
 | Q9 | Quel rendu proposer pour l’attestation de travail ? | Rendu HTML imprimable DOC-02 à partir du contenu figé, avec code lisible et QR, en FR et EN. L’arabe suit la règle de l’application. L’agent choisit la langue active du document à la délivrance. Sur téléphone, lire l’attestation puis ouvrir le site de l’école pour imprimer selon les capacités du navigateur. | HTML, code, QR et périmètre de langues fixés par le découpage. Parcours et choix de langue proposés. | Rendu |
-| Q10 | Quand activer 7a et quand réserver sa migration ? | Activer la création par installation d’école après la recette serveur, site et téléphone. Prévoir une option serveur pour interrompre les nouveaux dépôts et laisser le suivi et le traitement accessibles. Le coordinateur réserve le numéro au visa. | En attente pour l’activation, numéro `NNNN` jusqu’au visa | Mise en service |
+| Q10 | Quand activer 7a et quand réserver sa migration ? | Activer la création par installation d’école après la recette serveur, site et téléphone. Prévoir une option serveur pour interrompre les nouveaux dépôts et laisser le suivi et le traitement accessibles. Le coordinateur réserve le numéro au visa. | En attente pour l’activation, numéro `0129` jusqu’au visa | Mise en service |
 
 ## 4. Solution
 
@@ -100,7 +100,7 @@ sequenceDiagram
 
 | Fichiers | Action | Rôle et taille visée |
 |---|---|---|
-| `backend/migrations/NNNN-demandes-documents-enseignants.js`, `backend/models/documents.js` | Créer, modifier | Schéma additif et validations. Cible de 300 lignes par fichier. |
+| `backend/migrations/0129-demandes-documents-enseignants.js`, `backend/models/documents.js` | Créer, modifier | Schéma additif et validations. Cible de 300 lignes par fichier. |
 | `shared/catalogueDemandes.js`, `shared/documents.js`, `backend/services/habilitations/droitsDocuments.js` | Modifier | Codes propres à chaque catalogue, type d’attestation et droits. |
 | `backend/routes/demandeDocumentRoutes.js`, `backend/routes/documentRoutes.js`, `backend/services/documents/`, `backend/services/desactivation/anonymisation.js` | Adapter les routes et les services concernés | Contrat, traitement, émission, rendu d’archive, vérification et purge. Cible de 200 lignes pour les contrôleurs et de 300 pour les services. |
 | `frontend/src/pages/Documents.jsx`, `frontend/src/pages/DocumentsPdf.jsx`, `frontend/src/pages/documents/`, `frontend/src/routes/RoutesDocuments.jsx`, `frontend/src/services/demandesDocuments.js`, `mobile/src/app/documents/`, `mobile/src/app/demandes/`, `mobile/src/documents/` et entrées de navigation | Adapter | Formulaire, file, aperçu, impression et remise. |
@@ -108,7 +108,7 @@ sequenceDiagram
 
 ## 6. Données et migration
 
-Une migration additive DOC `NNNN`. Le coordinateur réserve le numéro au visa. `periode_debut` et `periode_fin` restent toutes les deux, car l’attestation de travail doit reproduire la période demandée puis confirmée par la direction.
+Une migration additive DOC `0129`. Le coordinateur réserve le numéro au visa. `periode_debut` et `periode_fin` restent toutes les deux, car l’attestation de travail doit reproduire la période demandée puis confirmée par la direction.
 
 | Table | Colonnes et contraintes nécessaires à 7a |
 |---|---|
@@ -119,7 +119,7 @@ Une migration additive DOC `NNNN`. Le coordinateur réserve le numéro au visa. 
 
 La migration initialise les dossiers existants par la valeur par défaut du profil. Les autres colonnes ajoutées sont nulles pour les lignes existantes. À l’usage, installer le modèle enseignant par clé unique, même quand l’école a déjà ses modèles étudiants. Son titre et son corps FR et EN viennent de modèles de départ maintenus ensemble dans le code. L’enregistrement dédié fournit l’ancrage DOC et garde son état `actif`. L’émission directe et les écritures de modèles du circuit étudiant refusent ce type réservé. Une désactivation du modèle est respectée lors des ouvertures suivantes et signalée au gestionnaire si elle empêche une délivrance.
 
-La création verrouille le compte et vérifie la référence avant le plafond et les doublons. Pour la délivrance et l’anonymisation, prendre les verrous dans l’ordre compte puis demande et vérifier de nouveau l’état et le titulaire. La transaction valide le document, la demande prête et la frise, ou le dépôt PDF et la frise pour une réponse manuelle. L’archive HTML et les alertes suivent la validation. Un échec d’archivage se traite par le réarchivage DOC-02 à partir du même contenu figé, avec la clé d’école d’origine. La descente de `NNNN` est réservée à une base sans données 7a. Après usage, conserver ce schéma et suivre le repli du § 10.
+La création verrouille le compte et vérifie la référence avant le plafond et les doublons. Pour la délivrance et l’anonymisation, prendre les verrous dans l’ordre compte puis demande et vérifier de nouveau l’état et le titulaire. La transaction valide le document, la demande prête et la frise, ou le dépôt PDF et la frise pour une réponse manuelle. L’archive HTML et les alertes suivent la validation. Un échec d’archivage se traite par le réarchivage DOC-02 à partir du même contenu figé, avec la clé d’école d’origine. La descente de `0129` est réservée à une base sans données 7a. Après usage, conserver ce schéma et suivre le repli du § 10.
 
 ## 7. Sécurité, isolation et exigences produit
 
@@ -165,7 +165,7 @@ Le lot sert d’abord les enseignants du supérieur. Les dates civiles suivent l
 
 ## 9. Étapes de livraison
 
-1. Le coordinateur relit et transmet les questions en attente au chef. Le chef vise 7a. Le coordinateur réserve `NNNN` et fait consigner le visa dans la conception avant le code.
+1. Le coordinateur relit et transmet les questions en attente au chef. Le chef vise 7a. Le coordinateur réserve `0129` et fait consigner le visa dans la conception avant le code.
 2. Livrer le schéma DOC, les droits, le catalogue et les parcours serveur avec leurs tests d’intégration. Documenter le contrat pour le site et le téléphone.
 3. Raccorder les deux interfaces. Recetter l’isolation, la conservation, l’impression, la coupure réseau et la remise sur une base existante et une base neuve. Le chef décide de l’activation.
 
