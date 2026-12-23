@@ -25,6 +25,9 @@ from bench.verifier import WEIGHTS, verify
 
 GRAINES = (201, 202, 203)
 GRAINES_SCELLEES = (301, 302, 303)
+# Scellées le 23 déc. (chef, étude d'optimisation du noyau, question 7) pour les verdicts de ses pistes :
+# aucun jeu de cet outil ne les génère.
+GRAINES_VERDICT = (501, 502, 503)
 ITC = tuple(f"comp{i:02d}" for i in range(2, 21, 2))
 JEUX = {"developpement": "e6", "scelle": "e6-scelle", "itc2007": "e6-itc2007"}
 SCENARIOS = ("S3-easy", "S3-tight", "S5-easy", "S5-tight")
@@ -63,6 +66,8 @@ def instance_de(scenario, graine, profil, variante, *, jeu="developpement"):
         "developpement": (GRAINES, (*SCENARIOS, "S1-easy")),
         "scelle": (GRAINES_SCELLEES, SCENARIOS),
     }[jeu]
+    if graine in GRAINES_VERDICT:
+        raise ValueError(f"Graine {graine} scellée pour les verdicts de l'optimisation du noyau.")
     if graine not in graines or scenario not in scenarios or variante not in VARIANTES:
         raise ValueError(f"Cas hors du jeu E6 {jeu}.")
     instance = generate(dict(normalize(scenario), rule_profile=profil, variant=variante,

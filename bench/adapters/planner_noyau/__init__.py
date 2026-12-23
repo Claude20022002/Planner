@@ -102,8 +102,10 @@ def juger(compte, mesure, instance, suivi, trace, moteur):
 
 
 def solve(instance, time_limit, threads, seed, profile="core", warm_start=None, *,
-          moteur="noyau", image=IMAGE_E6, telemetrie=None, poll=0.2):
-    """API du banc. E6 ajoute les champs de réponse dans la télémétrie, à côté de run_record.v1."""
+          moteur="noyau", image=IMAGE_E6, telemetrie=None, poll=0.2, limites="e6"):
+    """API du banc. E6 ajoute les champs de réponse dans la télémétrie, à côté de run_record.v1.
+
+    `limites` : profil de conteneur du service (`e6` pour E6 ; `vps`, celui de la production, pour M0)."""
     if moteur not in MOTEURS or threads != 1 or type(time_limit) is not int or not 5 <= time_limit <= 600:
         raise ValueError("E6 exige un moteur connu, un fil de recherche et un budget entier de 5 à 600 secondes.")
     solveur = MOTEURS[moteur]
@@ -114,7 +116,7 @@ def solve(instance, time_limit, threads, seed, profile="core", warm_start=None, 
     suivi = Suivi(instance, solveur, moteur)
     debut = perf_counter()
     solution = None
-    with SolverService(limits="e6", image=image, env={"SOLVER_MOTEUR": moteur}) as service:
+    with SolverService(limits=limites, image=image, env={"SOLVER_MOTEUR": moteur}) as service:
         _warm_jvm(service)
         before, known = service.cpu_seconds(), len(phases(service.logs()))
         compte.update(image_digest=image_digest(image), t_prepare=perf_counter() - debut)
