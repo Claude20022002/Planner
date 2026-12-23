@@ -69,6 +69,13 @@ test('un lien se range dans la section choisie', async () => {
   expect(planner).toHaveBeenCalledWith('/sections-cours/3/liens', { method: 'POST', body: { titre: 'Cours', url: 'https://exemple.test/cours' } });
 });
 
+test('un lien en brouillon masque le support après l’ajout', async () => {
+  planner.mockResolvedValueOnce({ id_support: 12, visible: true });
+  planner.mockResolvedValueOnce({ id_support: 12, visible: false });
+  await deposerLien({ idSection: 3, titre: 'Cours', url: 'https://exemple.test/cours', publier: false });
+  expect(planner).toHaveBeenCalledWith('/supports-cours/12', { method: 'PUT', body: { visible: false } });
+});
+
 test('Arrêter coupe l’envoi', async () => {
   const controle = new AbortController();
   FauxXhr.prototype.send = function send() {
@@ -97,4 +104,12 @@ test('un brouillon masque le support après le dépôt', async () => {
     idSection: 3, uri: 'file://cours.pdf', nom: 'cours.pdf', type: 'application/pdf', octets: 4, publier: false,
   });
   expect(planner).toHaveBeenCalledWith('/supports-cours/12', { method: 'PUT', body: { visible: false } });
+});
+
+test('si le masquage du brouillon échoue, le dépôt le dit et garde l’identifiant', async () => {
+  planner.mockResolvedValueOnce({ id_support: 12, visible: true });
+  planner.mockRejectedValueOnce(Object.assign(new Error('refus'), { statut: 403 }));
+  await expect(deposerLien({
+    idSection: 3, titre: 'Cours', url: 'https://exemple.test/cours', publier: false,
+  })).rejects.toMatchObject({ name: 'BrouillonNonMasque', id_support: 12 });
 });

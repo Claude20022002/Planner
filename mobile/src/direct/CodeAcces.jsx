@@ -2,7 +2,7 @@
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Svg, { Rect } from 'react-native-svg';
-import { matriceQr } from './qr';
+import { matriceQr } from './modulesQr';
 
 const TAILLE_QR = 240;
 const TAILLE_CODE = 48;

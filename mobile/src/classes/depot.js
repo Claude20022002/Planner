@@ -47,9 +47,21 @@ const envoyerFormulaire = ({ url, corps, signal, surProgression }) =>
     requete.send(corps);
   });
 
+export class BrouillonNonMasque extends Error {
+  constructor(idSupport) {
+    super('brouillon');
+    this.name = 'BrouillonNonMasque';
+    this.id_support = idSupport;
+  }
+}
+
 const masquerSiBrouillon = async (support, publier) => {
   if (publier !== false || !support?.id_support) return support;
-  return planner(`/supports-cours/${support.id_support}`, { method: 'PUT', body: { visible: false } });
+  try {
+    return await planner(`/supports-cours/${support.id_support}`, { method: 'PUT', body: { visible: false } });
+  } catch {
+    throw new BrouillonNonMasque(support.id_support);
+  }
 };
 
 /** Dépose un fichier dans la section, puis le publie ou le garde en brouillon. */

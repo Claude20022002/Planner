@@ -1,9 +1,9 @@
-// Rôle : onglet Supports d'une classe (MOB-23, lot 1) : sections, dépôt fichier/photo/lien, publier ou brouillon, progression et Arrêter après 10 s.
+// Rôle : onglet Supports d'une classe (MOB-23, lot 1) : sections, dépôt fichier ou lien, publier ou brouillon, progression et Arrêter après 10 s.
 import { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { creerSection, lecteursDuSupport, TITRES_SECTIONS } from './api';
-import { choisirFichierSupport, choisirPhotoSupport, prendrePhotoSupport } from './choix';
+import { creerSection, lecteursDuSupport, publierSupport, TITRES_SECTIONS } from './api';
+import { choisirFichierSupport } from './choix';
 import { cleRefusDepot, deposerFichier, deposerLien } from './depot';
 import ChampTexte from '../formulaire/ChampTexte';
 import BoutonEnvoi from '../formulaire/BoutonEnvoi';
@@ -24,6 +24,7 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
   const [pourcent, setPourcent] = useState(null);
   const [peutArreter, setPeutArreter] = useState(false);
   const [refus, setRefus] = useState('');
+  const [idBrouillon, setIdBrouillon] = useState(null);
   const [lecteurs, setLecteurs] = useState({});
   const controle = useRef(null);
 
@@ -50,13 +51,22 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
     onReessayer?.();
   };
 
+  const reessayerBrouillon = async () => {
+    if (!idBrouillon) return;
+    try {
+      await publierSupport(idBrouillon, false);
+      setIdBrouillon(null);
+      setRefus('');
+      onReessayer?.();
+    } catch {
+      setRefus(t('app.classes.brouillonPublie'));
+    }
+  };
+
   const lancerDepot = async () => {
     if (!section) return;
     setRefus('');
-    if (fichier && String(fichier.type).startsWith('image/')) {
-      setRefus(t('app.classes.photoRefusee'));
-      return;
-    }
+    setIdBrouillon(null);
     const abort = new AbortController();
     controle.current = abort;
     const debut = Date.now();
@@ -84,7 +94,13 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
       onReessayer?.();
     } catch (erreur) {
       if (erreur?.name === 'AbortError') setRefus(t('app.classes.depotArrete'));
-      else setRefus(t(cleRefusDepot(erreur)));
+      else if (erreur?.name === 'BrouillonNonMasque') {
+        setIdBrouillon(erreur.id_support);
+        setRefus(t('app.classes.brouillonPublie'));
+        setChoix(null);
+        setFichier(null);
+        onReessayer?.();
+      } else setRefus(t(cleRefusDepot(erreur)));
     } finally {
       clearTimeout(timer);
       setPourcent(null);
@@ -109,7 +125,6 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
         <View className="mx-4 gap-2">
           {[
             ['fichier', t('app.classes.fichier'), async () => { setFichier(await choisirFichierSupport()); setChoix('fichier'); }],
-            ['photo', t('app.classes.photo'), async () => { setChoix('photo'); }],
             ['lien', t('app.classes.lien'), () => setChoix('lien')],
           ].map(([cle, libelle, action]) => (
             <Appui key={cle} onPress={action} accessibilityRole="button" accessibilityLabel={libelle} className="min-h-12 items-center justify-center rounded-petit border border-filet px-4">
@@ -118,14 +133,14 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
           ))}
         </View>
       ) : null}
-      {choix === 'photo' ? (
-        <View className="mx-4 gap-2">
-          <Appui onPress={async () => { setFichier(await prendrePhotoSupport()); setChoix('fichier'); }} accessibilityRole="button" className="min-h-12 items-center justify-center rounded-petit border border-filet px-4">
-            <Text className="font-demi text-base text-lettre">{t('app.classes.appareil')}</Text>
-          </Appui>
-          <Appui onPress={async () => { setFichier(await choisirPhotoSupport()); setChoix('fichier'); }} accessibilityRole="button" className="min-h-12 items-center justify-center rounded-petit border border-filet px-4">
-            <Text className="font-demi text-base text-lettre">{t('app.classes.galerie')}</Text>
-          </Appui>
+      {refus ? (
+        <View className="gap-2 px-4">
+          <Text className="font-texte text-sm text-lettre">{refus}</Text>
+          {idBrouillon ? (
+            <Appui onPress={reessayerBrouillon} accessibilityRole="button" accessibilityLabel={t('app.tableau.reessayer')} className="min-h-12 items-center justify-center rounded-petit border border-filet px-4">
+              <Text className="font-demi text-base text-lettre">{t('app.tableau.reessayer')}</Text>
+            </Appui>
+          ) : null}
         </View>
       ) : null}
       {choix === 'lien' || choix === 'fichier' ? (
@@ -151,7 +166,6 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
             <Text className="font-texte text-base text-lettre">{!publier ? '● ' : ''}{t('app.classes.brouillon')}</Text>
           </Appui>
           {pourcent != null ? <ProgressionEnvoi pourcent={pourcent} onArreter={peutArreter ? () => controle.current?.abort() : undefined} /> : null}
-          {refus ? <Text className="font-texte text-sm text-lettre">{refus}</Text> : null}
           <BoutonEnvoi titre={t('app.classes.deposer')} onPress={lancerDepot} raison={!section ? t('app.classes.section') : ''} />
         </View>
       ) : null}
