@@ -8,7 +8,8 @@ import { Block, CheckCircleOutline, HourglassEmpty, PlaceOutlined, WarningAmber 
 import { useTranslation } from 'react-i18next';
 
 const ASPECT = {
-  possible: { Icone: CheckCircleOutline, couleur: 'success.main' },
+  // Teintes foncées : le mot garde un contraste AA sur son fond teinté (axe-core, pas 7)
+  possible: { Icone: CheckCircleOutline, couleur: 'success.dark' },
   possible_mais: { Icone: WarningAmber, couleur: 'warning.dark' },
   impossible: { Icone: Block, couleur: 'error.main' },
   actuel: { Icone: PlaceOutlined, couleur: 'primary.main' },

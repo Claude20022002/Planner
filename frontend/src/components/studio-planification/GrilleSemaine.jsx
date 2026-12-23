@@ -33,7 +33,10 @@ export default function GrilleSemaine({ modele, idTitre, idAide, nav, propsDeLaC
         {modele.lignes.map((l) => (
           <Box key={l.cle} role="row" sx={{ ...ligneDeGrille, borderBlockEnd: 1, borderColor: 'divider' }}>
             <Box role="rowheader" sx={{ ...enTete, insetInlineStart: 0 }}>
-              <Typography variant="body2">{t('heures', { debut: l.heure_debut, fin: l.heure_fin })}</Typography>
+              {/* Les heures ne s'inversent pas en arabe (RI-59) : seules, elles se liraient « 10:30 – 09:00 » */}
+              <Typography variant="body2" component="span" dir="ltr" sx={{ display: 'inline-block' }}>
+                {t('heures', { debut: l.heure_debut, fin: l.heure_fin })}
+              </Typography>
             </Box>
             {modele.colonnes.map((c) => (
               <CaseGrille key={c.date} laCase={modele.cases.get(`${c.date}|${l.cle}`)} nav={nav} {...propsDeLaCase(`${c.date}|${l.cle}`)} />

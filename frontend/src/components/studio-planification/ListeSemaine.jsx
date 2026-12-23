@@ -30,7 +30,7 @@ export default function ListeSemaine({ modele, idTitre, idAide, nav, propsDeLaCa
               <Box key={laCase.ligne} role="row" sx={{ display: 'grid', borderBlockEnd: 1, borderColor: 'divider', paddingBlockEnd: 0.5 }}>
                 <Box role="rowheader" sx={{ paddingInline: 0.5 }}>
                   <Box component="span" sx={visuallyHidden}>{`${jourDe(jour)}, `}</Box>
-                  <Typography variant="body2" component="span" sx={{ color: 'text.secondary' }}>
+                  <Typography variant="body2" component="span" dir="ltr" sx={{ color: 'text.secondary', display: 'inline-block' }}>
                     {t('heures', { debut: laCase.heure_debut, fin: laCase.heure_fin })}
                   </Typography>
                 </Box>
