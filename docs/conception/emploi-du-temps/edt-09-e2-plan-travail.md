@@ -129,3 +129,42 @@ La description de la PR porte la grille du § 9 de `regles-interface.md`, le mod
 - **Le catalogue change à la fin d'EDT-03** : E2 ne recopie aucun texte du catalogue ; elle lit ses clés.
 - **Les fichiers communs se croisent avec E9** : ordre des fusions fixé par le coordinateur (question 15).
 - **Retour arrière** : une page, une route de lecture, un dossier de composants ; les retirer suffit, rien n'est écrit en base.
+
+## 11. Avenant du 23 déc. : le jeu complet
+
+| | |
+|---|---|
+| Décidé par | **le chef, le 23 déc. 2026** (outil de questions) : cette session prend le lot D2 à la place de la session « studio » ; la branche `feat/edt-09-e2-lecture` part **au-dessus de D1** (`feat/edt-09-e1b-refonte-validation`, `a2bffb97`), sans la modifier, et sa PR ne s'ouvre qu'après la fusion de D1 ; le verdict du navigateur est **complet** (proposition de la question 2 de la fiche de D1) |
+| Dossier | `travaux-planner\edt-09-e2-lecture` |
+
+**Constat du pas 0.** Le jeu de la semaine de D1 ne porte que ce que lisent les trois conflits (`evaluer`, `conflits.js`). Les autres règles de `evaluerRegles` (capacité et sa marge, type de salle, équipements, distanciel, disponibilité et vœux, plafond de la semaine, trajet, heures par jour, événements, plages déclarées, grille du régime, date passée, équipe) attendent un contexte que le jeu n'a pas. Sans lui, « Possible, mais » ne paraît jamais et le critère 2 du § 1 n'est pas tenu.
+
+**Ce que le jeu gagne** (identifiants, heures et nombres seulement) :
+
+| Champ | Contenu | Lu par |
+|---|---|---|
+| `aujourdhui` | la date du jour à l'école (`FUSEAU_ECOLE`) | `date_passee` |
+| `salles` | toutes les salles : `id_salle`, `id_campus`, `disponible`, `capacite`, `capacite_max`, `marge_places`, `type_salle`, `equipements` | salle, capacité, trajet |
+| `marges` | la marge de capacité de chaque date (`lireMargeSalle`) | capacité |
+| `trajets` | minutes de chaque paire de campus, et la valeur par défaut | `trajet_campus` |
+| `maxHeures` | `{ groupe, enseignant }` en heures | heures par jour |
+| `evenements` | événements bloquants de la semaine : `id_evenement`, dates, heures, `portee`, `id_cible`, `niveau` (**sans titre**) | `evenement` |
+| `plages` | par date, les plages déclarées en vigueur : `id_contrainte`, `gabarit`, `jours`, `debut`, `fin`, `cibles` (**sans phrase**) | plages |
+| `groupes` (complété) | `effectif`, `niveau`, `annee`, `regime` de la filière | effectif, événements, grille |
+| `enseignements` (complété) | `composante` (`type`, `type_salle_requis`, `equipements_requis`, `modalite`), `equipe` (services non refusés) | salle, équipe |
+| `cours` | `{ id_cours, id_filiere }` | plages |
+| `enseignants` | `id_user`, `statut` (permanent ou vacataire), `plafond` (heures par semaine) | disponibilité, plafond |
+| `declarations` | déclarations qui chevauchent la semaine : `id_user`, `id_creneau`, `date_debut`, `date_fin`, `disponible`, `preference` (**sans raison**) | disponibilité, vœux |
+
+**Ce qu'il ne porte jamais** : un nom, une coordonnée, un texte libre (raison d'indisponibilité, titre d'événement, phrase d'une plage). Les noms affichés viennent du bloc `libelles` de la route (réponse 4) ; le texte d'une raison vient des traductions d'après son code.
+
+**Fichiers** :
+
+- `shared/planning/verdict/capacite.js` : `evaluerCapaciteSalle` y passe ; `backend/services/planning/capaciteSalle.js` la réexporte (rien ne change pour ses appelants).
+- `shared/planning/verdict/plages.js` : la partie pure de `plagesDeLaSeance` (jour, heures, salle visée, `concerne`) ; `concerne` y passe et `moteur/contraintes/place.js` la réexporte ; `plagesDeLaSeance.js` appelle le module. Fichiers du moteur touchés **pour ce seul déplacement**, sans changement de comportement (tests de MOT-13b inchangés).
+- `shared/planning/verdict/contexte.js` : `contexteDePose(index, pose)` construit le contexte de `evaluerRegles` à partir du jeu indexé, comme `chargerContexte` le fait en base ; `evaluerPose(index, pose)` rend `{ verdict, violations }` et se passe à `evaluerGrille` (`evaluerPose`).
+- `backend/services/planning/studio/semaineRegles.js` et `semainePersonnes.js` : les lectures nouvelles ; `semaine.js` les appelle et reste sous 300 lignes. Le numéro de version du jeu ne change pas : il sert au contrôle de concurrence des séances, pas au référentiel.
+
+**Test de parité** : chaque scénario de `scenarios-regles.js` (D1) est rejoué deux fois, par `validerAffectation` et par `evaluerPose` sur un jeu bâti des mêmes données ; codes, ordre et `bloquant` doivent être identiques. Seul `introuvable` en est exclu : le navigateur ne pose que des entités du jeu.
+
+**Blocs, un commit chacun, tests verts** : (1) `capacite.js` et `plages.js` déplacés ; (2) `contexte.js` et la parité ; (3) lectures du serveur ; puis le pas 1 du § 4 (route et libellés), et la suite du § 4. Le poids du jeu complet se mesure au pas 7 (seuil de 100 Kio, sinon chargement par vue, question 19 du plan d'EDT-09).
