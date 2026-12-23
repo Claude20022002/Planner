@@ -112,7 +112,7 @@ Sur ce poste, données fictives seulement, aucune mesure de performance.
   - Ajouté **avant toute mesure** : aucun seuil n'est changé après une mesure.
 - **Protocole de calibrage validé par le chef** : graines 1 à 7 ; S1, S2, S3 faciles, privé 300 serré, privé 800 moyen ; les 9 réglages (8/16/32 × 5 000/20 000/50 000 coups) ; 350 calculs à 60 s, environ 3 h sur deux cœurs.
 - **Le chef laisse à la session coordinatrice** le verdict de relecture de CX-36 (proposé : conforme), le visa de la précision 10 (`Lns.Reglage`) et la confirmation du numéro CX-36.
-- **Tests de durée** : le chef demande de relancer seuls `ControleNoyauTest` et `CollegeFictifTest` **à poste libre**. À 14 h, poste à 94 % avec Codex et une JVM en cours : pas relancés.
+- **Tests de durée** : le chef demande de relancer seuls `ControleNoyauTest` et `CollegeFictifTest` **à poste libre**. Relancés seuls à 12 h, après la poussée de `751825bf` et `5e99b388`, poste libre (processus `codex` et `java` des extensions au repos, conteneurs sous 3 %), `maven:3.9-eclipse-temurin-21`, révision `5e99b388` : **`ControleNoyauTest` 10 sur 10 (31,2 s)**, **`CollegeFictifTest` 1 sur 1 (20,5 s, pour 31 s permis)**. Les deux échecs du `mvn verify` étaient bien dus à la charge ; avec les 167 autres tests, la suite du solveur est complète.
 
 ## État laissé
 
@@ -125,7 +125,7 @@ Sur ce poste, données fictives seulement, aucune mesure de performance.
 1. Le chef pousse `etude/mot-14-p3-mesure` (`751825bf`) et cette fiche (`feat/mot-14-lns-fenetres`).
 2. La session coordinatrice rend le verdict de CX-36, vise la précision 10 et confirme le numéro CX-36.
 3. Le chef lance le calibrage sur le serveur, depuis `etude/mot-14-p3-mesure` à jour (`751825bf`), puis commite `calibrage.json` à la racine de la branche. Si le réglage retenu n'est pas 16 / 20 000, retoucher les deux constantes de `Lns.Reglage.DEFAUT` avant de construire l'image (demande au coordinateur).
-4. Relancer seuls `ControleNoyauTest` et `CollegeFictifTest` quand aucun autre agent ne tourne.
+4. ~~Relancer seuls `ControleNoyauTest` et `CollegeFictifTest`~~ : fait, les deux passent.
 5. Grille de développement et ablations (serveur, chef), verdict par `p3_rapport` ; puis confirmation sur 501 à 503 avec l'accord du chef ; activation de `SOLVER_LNS=oui` : décision du chef.
 6. Pour tout le chantier : lancer M0 sur le serveur, mesurer le débit de P2, écrire l'outil de mesure de P1 (CX-35).
 
@@ -160,13 +160,12 @@ Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, cette fiche
 (docs/sessions/2026-12-23-feat-mot-14-lns-fenetres.md, surtout les deux « Suite de la session »),
 docs/conception/moteur-planification/mot-14-lns-fenetres.md, bench/tasks/TASK-CX-36-p3-lns-fenetres.md
 et le rapport de Codex (..\travaux-planner\boites\codex\sortie\2026-12-23-1118-cx-36-p3-rapport.md).
-État : P3 codée (SOLVER_LNS à non) ; CX-36 prêt, test_p3 17/17 ; critère « aucune famille au-dessus
+État : P3 codée (SOLVER_LNS à non), solveur 169/169 (les 2 tests de durée relancés seuls à poste libre) ; CX-36 prêt, test_p3 17/17 ; critère « aucune famille au-dessus
 de 1,02 » confirmé par le chef et codé ; protocole de calibrage validé par le chef (graines 1 à 7, S1 à S3
 faciles, privé 300 serré, privé 800 moyen, 9 réglages).
 Vérifie d'abord avec git ls-remote que 751825bf est poussé, et si calibrage.json est commité sur la branche
 du banc. Reste : verdict de la session coordinatrice sur CX-36, visa de la précision 10 et du numéro ;
-calibrage (chef, serveur) ; relance seule de ControleNoyauTest et CollegeFictifTest à poste libre ;
-retouche de Lns.Reglage.DEFAUT si le calibrage ne retient pas 16 / 20 000 ; grille et ablations (chef) ;
+calibrage (chef, serveur) ; retouche de Lns.Reglage.DEFAUT si le calibrage ne retient pas 16 / 20 000 ; grille et ablations (chef) ;
 verdict ; confirmation sur 501 à 503 avec l'accord du chef ; activation par le chef. Pour le chantier :
 M0, débit de P2, outil CX-35 de P1.
 Règles : aucune modification de Controle, de G1 ni de G2 ; un planning annoncé faisable et invalide est
