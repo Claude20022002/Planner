@@ -34,7 +34,7 @@ const porteesDe = async (idUser) => (await lignes("SELECT role, type, id_filiere
 const tableExiste = async (nom) => (await lignes("SELECT COUNT(*) AS n FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :nom", { nom }))[0].n > 0;
 
 beforeEach(async () => {
-    await resetDatabase();
+    await resetDatabase({ reconstruire: true });
 });
 
 afterAll(async () => {
